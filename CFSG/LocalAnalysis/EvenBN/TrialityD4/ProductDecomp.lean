@@ -3,6 +3,14 @@ module
 public import CFSG.LocalAnalysis.EvenBN.TrialityD4.ProductN1Quot
 public import CFSG.LocalAnalysis.EvenBN.TrialityD4.ProductCommute
 import CFSG.LocalAnalysis.EvenBN.TrialityD4.FieldCaseSylow
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.GroupTheory.Solvable
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Shared.Mathlib.FieldTheory.Normal.Defs_2
+import CFSG.Shared.Mathlib.GroupTheory.Index_3
 
 public section
 
@@ -32,12 +40,9 @@ section Conj
 
 variable {G : Type*} [Group G]
 
-theorem inv_eq_of_involution {t : G} (ht : t * t = 1) : t⁻¹ = t :=
-  inv_eq_of_mul_eq_one_right ht
-
 theorem mem_conjT_iff {t : G} (ht : t * t = 1) {A : Subgroup G} {x : G} :
     x ∈ Aᵍ[t] ↔ t * x * t ∈ A := by
-  rw [mem_map_conj_inv_iff, inv_eq_of_involution ht]
+  rw [mem_conjMap, inv_eq_of_sq ht]
 
 theorem conj_mem_conjT {t : G} (ht : t * t = 1) {A : Subgroup G} {x : G} (hx : x ∈ A) :
     t * x * t ∈ Aᵍ[t] := by
@@ -48,17 +53,11 @@ theorem conj_mem_conjT {t : G} (ht : t * t = 1) {A : Subgroup G} {x : G} (hx : x
   rw [this]
   exact hx
 
-theorem conjT_conjT {t : G} (ht : t * t = 1) (A : Subgroup G) : (Aᵍ[t])ᵍ[t] = A :=
-  map_conj_inv_map_conj_inv ht A
-
 theorem conjT_sup (t : G) (A B : Subgroup G) : (A ⊔ B)ᵍ[t] = Aᵍ[t] ⊔ Bᵍ[t] :=
   Subgroup.map_sup _ _ _
 
 theorem conjT_inf (t : G) (A B : Subgroup G) : (A ⊓ B)ᵍ[t] = Aᵍ[t] ⊓ Bᵍ[t] :=
   Subgroup.map_inf_eq A B _ (MulAut.conj t⁻¹).injective
-
-theorem conjT_bot (t : G) : (⊥ : Subgroup G)ᵍ[t] = ⊥ :=
-  Subgroup.map_bot _
 
 theorem conjT_commutator (t : G) (A B : Subgroup G) : (⁅A, B⁆ : Subgroup G)ᵍ[t] = ⁅Aᵍ[t], Bᵍ[t]⁆ :=
   Subgroup.map_commutator _ _ _
@@ -69,69 +68,24 @@ theorem card_conjT (t : G) (A : Subgroup G) : Nat.card (Aᵍ[t] : Subgroup G) = 
 theorem conjT_eq_of_mem_normalizer {t : G} {A : Subgroup G}
     (ht : t ∈ normalizer (A : Set G)) : Aᵍ[t] = A := by
   ext x
-  rw [mem_map_conj_inv_iff]
+  rw [mem_conjMap]
   exact (mem_normalizer_iff.1 ht x).symm
-
-theorem commutator_eq_bot_iff {A B : Subgroup G} :
-    ⁅A, B⁆ = ⊥ ↔ ∀ a ∈ A, ∀ b ∈ B, a * b = b * a := by
-  rw [commutator_eq_bot_iff_le_centralizer]
-  constructor
-  · intro h a ha b hb
-    exact (mem_centralizer_iff.1 (h ha) b hb).symm
-  · intro h a ha
-    exact mem_centralizer_iff.2 fun b hb => (h a ha b hb).symm
 
 theorem mem_normalizer_map_conj_of {A : Subgroup G} {g j : G}
     (hj : g * j * g⁻¹ ∈ normalizer (A : Set G)) :
     j ∈ normalizer ((A.map (MulAut.conj g⁻¹).toMonoidHom : Subgroup G) : Set G) := by
   rw [mem_normalizer_iff]
   intro x
-  rw [mem_map_conj_inv_iff, mem_map_conj_inv_iff]
+  rw [mem_conjMap, mem_conjMap]
   have e : g * (j * x * j⁻¹) * g⁻¹ = (g * j * g⁻¹) * (g * x * g⁻¹) * (g * j * g⁻¹)⁻¹ := by group
   rw [e]
   exact mem_normalizer_iff.1 hj (g * x * g⁻¹)
-
-theorem commutator_sup_sup_eq_bot {A B C D : Subgroup G} (hAC : ⁅A, C⁆ = ⊥) (hAD : ⁅A, D⁆ = ⊥)
-    (hBC : ⁅B, C⁆ = ⊥) (hBD : ⁅B, D⁆ = ⊥) : ⁅A ⊔ B, C ⊔ D⁆ = ⊥ := by
-  rw [commutator_eq_bot_iff_le_centralizer] at hAC hAD hBC hBD ⊢
-  refine sup_le ?_ ?_
-  · exact le_centralizer_iff.2 (sup_le (le_centralizer_iff.1 hAC) (le_centralizer_iff.1 hAD))
-  · exact le_centralizer_iff.2 (sup_le (le_centralizer_iff.1 hBC) (le_centralizer_iff.1 hBD))
 
 end Conj
 
 section Generic
 
 variable {G : Type} [Group G] [Finite G]
-
-omit [Finite G] in
-theorem mem_sup_of_forall_commute {A B : Subgroup G} (h : ∀ a ∈ A, ∀ b ∈ B, a * b = b * a)
-    {x : G} : x ∈ A ⊔ B ↔ ∃ a ∈ A, ∃ b ∈ B, a * b = x := by
-  constructor
-  · intro hx
-    let S : Subgroup G :=
-      { carrier := {x | ∃ a ∈ A, ∃ b ∈ B, a * b = x}
-        mul_mem' := fun {x y} hx hy => by
-          obtain ⟨a₁, ha₁, b₁, hb₁, rfl⟩ := hx
-          obtain ⟨a₂, ha₂, b₂, hb₂, rfl⟩ := hy
-          refine ⟨a₁ * a₂, mul_mem ha₁ ha₂, b₁ * b₂, mul_mem hb₁ hb₂, ?_⟩
-          have e := h a₂ ha₂ b₁ hb₁
-          calc a₁ * a₂ * (b₁ * b₂) = a₁ * (a₂ * b₁) * b₂ := by group
-            _ = a₁ * (b₁ * a₂) * b₂ := by rw [e]
-            _ = a₁ * b₁ * (a₂ * b₂) := by group
-        one_mem' := ⟨1, one_mem _, 1, one_mem _, mul_one 1⟩
-        inv_mem' := fun {x} hx => by
-          obtain ⟨a, ha, b, hb, rfl⟩ := hx
-          refine ⟨a⁻¹, inv_mem ha, b⁻¹, inv_mem hb, ?_⟩
-          have e := h a ha b hb
-          calc a⁻¹ * b⁻¹ = (b * a)⁻¹ := by group
-            _ = (a * b)⁻¹ := by rw [e] }
-    have hle : A ⊔ B ≤ S := sup_le
-      (fun a ha => ⟨a, ha, 1, one_mem _, mul_one a⟩)
-      (fun b hb => ⟨1, one_mem _, b, hb, one_mul b⟩)
-    exact hle hx
-  · rintro ⟨a, ha, b, hb, rfl⟩
-    exact mul_mem (mem_sup_left ha) (mem_sup_right hb)
 
 omit [Finite G] in
 theorem inf_sup_eq_of_le_of_commute {A B C : Subgroup G} (hAC : A ≤ C)
@@ -143,7 +97,7 @@ theorem inf_sup_eq_of_le_of_commute {A B C : Subgroup G} (hAC : A ≤ C)
     have hbC : b ∈ C := by
       have := mul_mem (inv_mem (hAC ha)) hxC
       simpa using this
-    exact mul_mem (mem_sup_left ha) (mem_sup_right (mem_inf.2 ⟨hbC, hb⟩))
+    exact mul_mem (Subgroup.mem_sup_left ha) (Subgroup.mem_sup_right (mem_inf.2 ⟨hbC, hb⟩))
   · exact sup_le (le_inf hAC le_sup_left)
       (le_inf inf_le_left (inf_le_right.trans le_sup_right))
 
@@ -194,7 +148,7 @@ theorem eq_sup_commutator_of_complement {C O E E' J : Subgroup G}
         rw [← hee, he'1, mul_one]
       rwa [this]
     have hnO : n ∈ ⁅O, J⁆ := commutator_mono hCO le_rfl hn
-    exact mul_mem (mem_sup_left hcE) (mem_sup_right hnO)
+    exact mul_mem (Subgroup.mem_sup_left hcE) (Subgroup.mem_sup_right hnO)
   · refine sup_le hEC (commutator_le.2 fun o ho j hj => ?_)
     show o * j * o⁻¹ * j⁻¹ ∈ C
     have ho' : o ∈ C ⊔ E' := hCsup ▸ ho
@@ -291,60 +245,6 @@ theorem commutator_inf_eq_bot_of_sylow_complement {T V S₀ P₀ : Subgroup G}
   rw [mem_bot, ← hkz, hk1]
   rfl
 
-omit [Finite G] in
-private theorem aux_G2_exists_mul_of_mem_sup {A B : Subgroup G}
-    (h : ∀ a ∈ A, ∀ b ∈ B, a * b = b * a) {x : G} (hx : x ∈ A ⊔ B) :
-    ∃ a ∈ A, ∃ b ∈ B, a * b = x := by
-  rw [Subgroup.sup_eq_closure] at hx
-  refine Subgroup.closure_induction (p := fun x _ => ∃ a ∈ A, ∃ b ∈ B, a * b = x)
-    ?_ ?_ ?_ ?_ hx
-  · rintro x (hx | hx)
-    · exact ⟨x, hx, 1, B.one_mem, by simp⟩
-    · exact ⟨1, A.one_mem, x, hx, by simp⟩
-  · exact ⟨1, A.one_mem, 1, B.one_mem, by simp⟩
-  · rintro _ _ _ _ ⟨a₁, ha₁, b₁, hb₁, rfl⟩ ⟨a₂, ha₂, b₂, hb₂, rfl⟩
-    refine ⟨a₁ * a₂, A.mul_mem ha₁ ha₂, b₁ * b₂, B.mul_mem hb₁ hb₂, ?_⟩
-    have := h a₂ ha₂ b₁ hb₁
-    calc a₁ * a₂ * (b₁ * b₂) = a₁ * (a₂ * b₁) * b₂ := by group
-      _ = a₁ * (b₁ * a₂) * b₂ := by rw [this]
-      _ = a₁ * b₁ * (a₂ * b₂) := by group
-  · rintro _ _ ⟨a, ha, b, hb, rfl⟩
-    refine ⟨a⁻¹, A.inv_mem ha, b⁻¹, B.inv_mem hb, ?_⟩
-    have := h a ha b hb
-    calc a⁻¹ * b⁻¹ = (b * a)⁻¹ := by group
-      _ = (a * b)⁻¹ := by rw [this]
-
-omit [Finite G] in
-private theorem aux_G2_mem_normalizer_inf {A B : Subgroup G} {g : G}
-    (hA : g ∈ normalizer (A : Set G)) (hB : g ∈ normalizer (B : Set G)) :
-    g ∈ normalizer ((A ⊓ B : Subgroup G) : Set G) := by
-  rw [Subgroup.mem_normalizer_iff] at hA hB ⊢
-  intro x
-  rw [Subgroup.mem_inf, Subgroup.mem_inf, hA x, hB x]
-
-theorem pCoreOf_eq_inf_of_normal {N T : Subgroup G} (hNT : N ≤ T)
-    (hTN : T ≤ normalizer (N : Set G)) : pCoreOf 2 N = N ⊓ pCoreOf 2 T := by
-  refine le_antisymm (le_inf (CFSG.LieType.BorelTits.pCoreOf_le 2 N) ?_) ?_
-  · exact CFSG.LieType.BorelTits.le_pCoreOf_of_le_normalizer 2
-      ((CFSG.LieType.BorelTits.pCoreOf_le 2 N).trans hNT)
-      (fun g hg => CFSG.LieType.BorelTits.normalizer_le_normalizer_pCoreOf 2 N (hTN hg))
-      (CFSG.LieType.BorelTits.pCoreOf_isPGroup 2 N)
-  · exact CFSG.LieType.BorelTits.le_pCoreOf_of_le_normalizer 2 inf_le_left
-      (fun g hg => aux_G2_mem_normalizer_inf (Subgroup.le_normalizer hg)
-        (CFSG.LieType.BorelTits.le_normalizer_pCoreOf 2 T (hNT hg)))
-      ((CFSG.LieType.BorelTits.pCoreOf_isPGroup 2 T).to_le inf_le_right)
-
-omit [Finite G] in
-theorem mem_normalizer_pCoreOf {H : Subgroup G} {g : G} (hg : g ∈ normalizer (H : Set G)) :
-    g ∈ normalizer (pCoreOf 2 H : Set G) :=
-  CFSG.LieType.BorelTits.normalizer_le_normalizer_pCoreOf 2 H hg
-
-omit [Finite G] in
-theorem pCoreOf_map_conj (H : Subgroup G) (g : G) :
-    pCoreOf 2 (H.map (MulAut.conj g).toMonoidHom) =
-      (pCoreOf 2 H).map (MulAut.conj g).toMonoidHom :=
-  CFSG.LieType.BorelTits.pCoreOf_map_mulEquiv 2 (MulAut.conj g) H
-
 theorem pCoreOf_sup_of_central {A Z : Subgroup G} (hZ : IsPGroup 2 Z)
     (hZc : Z ≤ centralizer ((A ⊔ Z : Subgroup G) : Set G)) :
     pCoreOf 2 (A ⊔ Z) = pCoreOf 2 A ⊔ Z := by
@@ -361,14 +261,14 @@ theorem pCoreOf_sup_of_central {A Z : Subgroup G} (hZ : IsPGroup 2 Z)
     refine CFSG.LieType.BorelTits.le_pCoreOf_of_le_normalizer 2
       ((CFSG.LieType.BorelTits.pCoreOf_le 2 A).trans le_sup_left) (fun g hg => ?_)
       (CFSG.LieType.BorelTits.pCoreOf_isPGroup 2 A)
-    obtain ⟨a, ha, z, hz, rfl⟩ := aux_G2_exists_mul_of_mem_sup hAcomm hg
+    obtain ⟨a, ha, z, hz, rfl⟩ := exists_mul_of_mem_sup' hAcomm hg
     refine mul_mem (CFSG.LieType.BorelTits.le_normalizer_pCoreOf 2 A ha) ?_
     exact Subgroup.centralizer_le_normalizer _
       (Subgroup.mem_centralizer_iff.mpr fun x hx =>
         hAcomm x (CFSG.LieType.BorelTits.pCoreOf_le 2 A hx) z hz)
   refine le_antisymm ?_ (sup_le hAle hZle)
   intro x hx
-  obtain ⟨a, ha, z, hz, rfl⟩ := aux_G2_exists_mul_of_mem_sup hAcomm
+  obtain ⟨a, ha, z, hz, rfl⟩ := exists_mul_of_mem_sup' hAcomm
     (CFSG.LieType.BorelTits.pCoreOf_le 2 (A ⊔ Z) hx)
   have haO : a ∈ pCoreOf 2 (A ⊔ Z) := by
     simpa using mul_mem hx (inv_mem (hZle hz))
@@ -377,7 +277,7 @@ theorem pCoreOf_sup_of_central {A Z : Subgroup G} (hZ : IsPGroup 2 Z)
     exact Subgroup.centralizer_le_normalizer _
       (Subgroup.mem_centralizer_iff.mpr fun a ha => hAcomm a ha z hz)
   have hA : a ∈ pCoreOf 2 A := by
-    rw [pCoreOf_eq_inf_of_normal (le_sup_left : A ≤ A ⊔ Z) hAN]
+    rw [Quasithin.S152Y.pCoreOf_eq_inf_of_normalizer (le_sup_left : A ≤ A ⊔ Z) hAN]
     exact ⟨ha, haO⟩
   exact Subgroup.mul_mem_sup hA hz
 
@@ -439,13 +339,6 @@ section Local
 variable {G : Type} [Group G] [Finite G] {L : Subgroup G} {f : ℕ} {t : G}
 
 omit [Finite G] in
-theorem odd_card_jZeroG {q : ℕ} (d : TrialityD4Data L q) :
-    Odd (Nat.card (jZeroG d : Subgroup G)) := by
-  unfold jZeroG
-  rw [Subgroup.card_map_of_injective L.subtype_injective]
-  exact d.odd_card_J₀
-
-omit [Finite G] in
 theorem jZeroG_le_cLV {q : ℕ} (d : TrialityD4Data L q) :
     (jZeroG d : Subgroup G) ≤ cLV d := by
   unfold jZeroG cLV
@@ -454,24 +347,11 @@ theorem jZeroG_le_cLV {q : ℕ} (d : TrialityD4Data L q) :
 omit [Finite G] in
 theorem vG_mem_normalizer_jZeroG {q : ℕ} (d : TrialityD4Data L q) :
     vG d ∈ normalizer ((jZeroG d : Subgroup G) : Set G) :=
-  Setup.coe_mem_normalizer_map d.v_mem_normalizer_J₀
-
-theorem jZeroG_le_normalizer_yamadaP (h : Setup G L f t) (d : TrialityD4Data L (2 ^ f))
-    (hlay : h.LayerHyp d) :
-    (jZeroG d : Subgroup G) ≤ normalizer ((yamadaP d t : Subgroup G) : Set G) := fun _x hx =>
-  ncs_le_normalizer_yamadaP h d hlay
-    ⟨Setup.J₀_map_le_centralizer h d hx, Setup.J₀_map_le_normalizer_S d hx⟩
+  Quasithin.H13.Ch4.E443.coe_mem_normalizer_map d.v_mem_normalizer_J₀
 
 theorem jZeroG_le_centralizer_t (h : Setup G L f t) {q : ℕ} (d : TrialityD4Data L q) :
     (jZeroG d : Subgroup G) ≤ centralizer ({t} : Set G) :=
   Setup.J₀_map_le_centralizer h d
-
-omit [Finite G] in
-theorem uG_mem_cLV {q : ℕ} (d : TrialityD4Data L q) : uG d ∈ cLV d := by
-  refine ⟨d.u, mem_centralizer_iff.2 ?_, rfl⟩
-  rintro y ⟨a, rfl⟩
-  calc d.x₆ a * d.u = d.u * d.x₆ a * d.u * d.u := by rw [d.u_x₆ a]
-    _ = d.u * d.x₆ a := by rw [mul_assoc, d.u_mul_self, mul_one]
 
 open scoped commutatorElement in
 omit [Finite G] in
@@ -547,19 +427,6 @@ theorem card_Y_map {q : ℕ} (d : TrialityD4Data L q) : Nat.card (d.Y.map L.subt
   rw [Subgroup.card_map_of_injective L.subtype_injective]
   exact d.card_Y
 
-theorem qThree_le_kThree (h : Setup G L f t) (d : TrialityD4Data L (2 ^ f))
-    (hp : ProductHyp h d) {K : Subgroup G} (hK : IsLayerComponent d t K) :
-    qThree d t K ≤ kThree d t K := by
-  obtain ⟨-, ⟨-, -, -, -, hcard⟩, ⟨-, -, -, -, hEQ, hNorm, -⟩⟩ := A2_sylow h d hp hK
-  intro x hx
-  have hxN : x ∈ normalizer ((eOne d t K : Subgroup G) : Set G) :=
-    (Subgroup.normal_subgroupOf_iff_le_normalizer hEQ).1 hNorm hx
-  have hx2 : x ^ (2 ^ (f * 3)) = 1 := by
-    have h1 : (⟨x, hx⟩ : ↥(qThree d t K)) ^ Nat.card ↥(qThree d t K) = 1 := pow_card_eq_one'
-    rw [hcard, ← pow_mul] at h1
-    simpa using congrArg Subtype.val h1
-  exact Subgroup.subset_closure ⟨Subgroup.mem_inf.2 ⟨(Subgroup.mem_inf.1 hx).2, hxN⟩, f * 3, hx2⟩
-
 omit [Finite G] in
 theorem isPerfect_sl2_Γ₀ (d : TrialityD4Data L (2 ^ f)) (hf : 2 ≤ f) :
     Group.IsPerfect SL(2, d.Γ₀) := by
@@ -609,29 +476,8 @@ theorem nOne_le_normalizer {q : ℕ} {d : TrialityD4Data L q} {K₁ : Subgroup G
     rw [hK₁.sup_eq]
     exact sup_le le_normalizer (aux_L2a_conj_le_normalizer hK₁)
   have h2 : nOne d t ≤ normalizer ((⁅K₁, K₁⁆ : Subgroup G) : Set G) :=
-    h1.trans (Setup.normalizer_le_normalizer_commutator_C8 K₁)
-  exact ⟨h1, h2, h2.trans (Setup.normalizer_le_normalizer_commutator_C8 _)⟩
-
-private theorem aux_L2a_cLV_le_normalizer_D5 (h : Setup G L f t)
-    (d : TrialityD4Data L (2 ^ f)) (hlay : h.LayerHyp d) :
-    cLV d ≤ normalizer ((yamadaD₅ d t : Subgroup G) : Set G) := by
-  rintro _ ⟨l, hl, rfl⟩
-  exact (h.coe_mem_normalizer_yamadaD₅_C9 d (h.yamada_5_6_1 d hlay)
-    (Subgroup.centralizer_le_normalizer _ hl)).2.2
-
-theorem cLV_le_nOne (h : Setup G L f t) (d : TrialityD4Data L (2 ^ f)) (hp : ProductHyp h d) :
-    cLV d ≤ nOne d t := by
-  have hN := aux_L2a_cLV_le_normalizer_D5 h d hp.layer
-  obtain ⟨-, -, ⟨⟨e⟩, -⟩, -⟩ := D1_centralizer_tbar h d hp
-  have hperf : Group.IsPerfect ↥(kBar d t) := by
-    have := isPerfect_sl2_Γ d hp.two_le
-    exact Group.IsPerfect.ofSurjective (f := e.symm.toMonoidHom) e.symm.surjective
-  have hk : kBar d t ≤ nOneBar d t :=
-    CFSG.RankThreeCoreUniqueness.Helpers.perfect_subgroup_le_perfectResidualOf _ _ hperf
-      subset_normalClosure
-  intro x hx
-  exact NormalizerQuotient.mem_lift_of_proj_mem (x := ⟨x, hN hx⟩)
-    (hk (NormalizerQuotient.proj_mem_bar hx))
+    h1.trans (normalizer_le_normalizer_commutator K₁)
+  exact ⟨h1, h2, h2.trans (normalizer_le_normalizer_commutator _)⟩
 
 theorem card_yamadaV₁ (h : Setup G L f t) (d : TrialityD4Data L (2 ^ f)) (hp : ProductHyp h d) :
     Nat.card (yamadaV₁ d t) = (2 ^ f) ^ 2 := by
@@ -683,9 +529,9 @@ private theorem aux_L2b_card_cLV (d : TrialityD4Data L (2 ^ f)) :
 private theorem aux_L2b_card_qOne (h : Setup G L f t) (d : TrialityD4Data L (2 ^ f))
     (hp : ProductHyp h d) {K K₁ : Subgroup G} (hL : Labelled d t K K₁) :
     Nat.card (qOne d t K₁) = (2 ^ f) ^ 13 := by
-  obtain ⟨hPsup, hinf, hcomm, -⟩ := (F0_sylow h d hp hL.comp hL.factor).1
+  obtain ⟨hPsup, hinf, hcomm, -⟩ := (ProductN1SylowAux.F0_sylow' h d hp hL.comp hL.factor).1
   have hP24 : Nat.card (yamadaP d t) = (2 ^ f) ^ 24 :=
-    (T4_series_free h d hp).2.2.2.2.2.2.2.2.2.1
+    (ProductToolboxAux.P04.main h d hp).2.2.2.2.2.2.2.2.2.1
   have hV₁ : Nat.card (yamadaV₁ d t) = (2 ^ f) ^ 2 := card_yamadaV₁ h d hp
   have hV₁Q : yamadaV₁ d t ≤ qOne d t K₁ := hinf ▸ inf_le_left
   have hnorm : (qOne d t K₁)ᵍ[t] ≤ normalizer ((qOne d t K₁ : Subgroup G) : Set G) := by
@@ -697,7 +543,7 @@ private theorem aux_L2b_card_qOne (h : Setup G L f t) (d : TrialityD4Data L (2 ^
     have e : y * x * y⁻¹ = (y * x * y⁻¹ * x⁻¹) * x := by group
     rw [SetLike.mem_coe, e]
     exact mul_mem h2 hx
-  have hcard := card_sup_mul_card_inf_eq hnorm
+  have hcard := GH74.GLS.Stage1.Thm3.Sec4.M.card_sup_mul_card_inf hnorm
   have hQt : Nat.card ((qOne d t K₁)ᵍ[t] : Subgroup G) = Nat.card (qOne d t K₁) :=
     Subgroup.card_map_of_injective (MulEquiv.injective _)
   rw [← hPsup, hinf, hP24, hV₁, hQt] at hcard
@@ -788,23 +634,11 @@ theorem card_dg {A : Subgroup G} {t : G} {hc : ⁅A, Aᵍ[t]⁆ = ⊥} (hi : A �
   exact Nat.card_congr (Subgroup.subgroupOfEquivOfLe hB).toEquiv
 
 omit [Finite G] in
-theorem subgroupOf_commutator {A B B' : Subgroup G} (hB : B ≤ A) (hB' : B' ≤ A) :
-    (⁅B, B'⁆ : Subgroup G).subgroupOf A = ⁅B.subgroupOf A, B'.subgroupOf A⁆ := by
-  have hle : (⁅B, B'⁆ : Subgroup G) ≤ A := by
-    refine Subgroup.commutator_le.2 fun g hg h hh => ?_
-    rw [commutatorElement_def]
-    exact A.mul_mem (A.mul_mem (A.mul_mem (hB hg) (hB' hh)) (A.inv_mem (hB hg)))
-      (A.inv_mem (hB' hh))
-  apply Subgroup.map_injective A.subtype_injective
-  rw [Subgroup.map_commutator, Subgroup.map_subgroupOf_eq_of_le hle,
-    Subgroup.map_subgroupOf_eq_of_le hB, Subgroup.map_subgroupOf_eq_of_le hB']
-
-omit [Finite G] in
 theorem dg_commutator {A : Subgroup G} {t : G} {hc : ⁅A, Aᵍ[t]⁆ = ⊥} {B B' : Subgroup G}
     (hB : B ≤ A) (hB' : B' ≤ A) :
     dg A t hc ⁅B, B'⁆ = ⁅dg A t hc B, dg A t hc B'⁆ := by
   unfold dg
-  rw [subgroupOf_commutator hB hB', Subgroup.map_commutator]
+  rw [commutator_subgroupOf_insp hB hB', Subgroup.map_commutator]
 
 omit [Finite G] in
 theorem dg_eq_inf_centralizer {A : Subgroup G} {t : G} (ht : t * t = 1)
@@ -814,7 +648,7 @@ theorem dg_eq_inf_centralizer {A : Subgroup G} {t : G} (ht : t * t = 1)
     refine le_bot_iff.1 ?_
     rw [← hc]
     exact Subgroup.commutator_mono hBA (Subgroup.map_mono hBA)
-  have hcomm : ∀ a ∈ B, ∀ b ∈ Bᵍ[t], a * b = b * a := commutator_eq_bot_iff.1 hBc
+  have hcomm : ∀ a ∈ B, ∀ b ∈ Bᵍ[t], a * b = b * a := commutator_eq_bot_iff_commute.1 hBc
   have hBi : B ⊓ Bᵍ[t] = ⊥ := by
     refine le_bot_iff.1 ?_
     rw [← hi]
@@ -824,14 +658,14 @@ theorem dg_eq_inf_centralizer {A : Subgroup G} {t : G} (ht : t * t = 1)
   constructor
   · rintro ⟨b, hbA, hbB, rfl⟩
     refine ⟨?_, ?_⟩
-    · exact mul_mem (mem_sup_left hbB) (mem_sup_right (conj_mem_map_conj_inv t hbB))
+    · exact mul_mem (Subgroup.mem_sup_left hbB) (Subgroup.mem_sup_right (conj_mem_map_conj_inv t hbB))
     · have := range_diagonalHom_le hc ht ⟨⟨b, hbA⟩, rfl⟩
       exact this
   · rintro ⟨hy, hyt⟩
     obtain ⟨b, hb, c, hc', rfl⟩ := (mem_sup_of_forall_commute hcomm).1 hy
     obtain ⟨b', hb'0, rfl⟩ := hc'
     have hb' : b' ∈ B := hb'0
-    have hti : t⁻¹ = t := inv_eq_of_involution ht
+    have hti : t⁻¹ = t := inv_eq_of_sq ht
     have hcb : (MulEquiv.toMonoidHom (MulAut.conj t⁻¹)) b' = t * b' * t := by
       simp [MulAut.conj_apply, hti]
     rw [hcb] at hyt ⊢
@@ -888,14 +722,14 @@ theorem dg_K3_E1 (h : Setup G L f t) (d : TrialityD4Data L (2 ^ f)) (hp : Produc
   have ht2 : t * t = 1 := h.t_mul_t
   obtain ⟨-, -, ⟨hE1, hE2, hE3, hE4, hE5, hE6, hE7⟩⟩ := A2_sylow h d hp hK
   obtain ⟨⟨hK3E, hK3O, hK3Q, hK3Z, hN3, hK3i, hK3c, hN3Q⟩, -, -⟩ := A3_structure h d hp hK
-  have hT4Y := (T4_series_free h d hp).2.1
+  have hT4Y := (ProductToolboxAux.P04.main h d hp).2.1
   have hle : dg (kThree d t K) t hc (eOne d t K) ≤ d.Y.map L.subtype := by
     intro y hy
     obtain ⟨e, heK3, heE, rfl⟩ := mem_dg_iff.1 hy
     rw [← hT4Y]
     refine mem_inf.2 ⟨?_, ?_⟩
     · rw [hE1]
-      exact mul_mem (mem_sup_left heE) (mem_sup_right (conj_mem_map_conj_inv t heE))
+      exact mul_mem (Subgroup.mem_sup_left heE) (Subgroup.mem_sup_right (conj_mem_map_conj_inv t heE))
     · exact range_diagonalHom_le hc ht2 ⟨⟨e, heK3⟩, rfl⟩
   refine Subgroup.eq_of_le_of_card_ge hle ?_
   rw [card_dg hK3i hK3E, hE4, card_Y_map d]
@@ -946,7 +780,7 @@ theorem commutator_self_le (H : Subgroup G) : ⁅H, H⁆ ≤ H := by
 omit [Finite G] in
 theorem commutator_self_eq_bot_of_isElemAbelian {E : Subgroup G} (hE : IsElemAbelian 2 E) :
     ⁅E, E⁆ = ⊥ := by
-  rw [commutator_eq_bot_iff]
+  rw [commutator_eq_bot_iff_commute]
   intro a ha b hb
   have := hE.1
   exact congrArg Subtype.val (mul_comm' (⟨a, ha⟩ : E) ⟨b, hb⟩)
@@ -954,7 +788,7 @@ theorem commutator_self_eq_bot_of_isElemAbelian {E : Subgroup G} (hE : IsElemAbe
 omit [Finite G] in
 theorem commutator_conjT_self_eq_bot {t : G} (_ht : t * t = 1) {E : Subgroup G}
     (hE : IsElemAbelian 2 E) : ⁅Eᵍ[t], Eᵍ[t]⁆ = ⊥ := by
-  rw [← conjT_commutator, commutator_self_eq_bot_of_isElemAbelian hE, conjT_bot]
+  rw [← conjT_commutator, commutator_self_eq_bot_of_isElemAbelian hE, ProductCommuteAux.conjSub_bot]
 
 theorem E1t_le_centralizer_K5 (h : Setup G L f t) (d : TrialityD4Data L (2 ^ f))
     (hp : ProductHyp h d) {K K₁ : Subgroup G} (hL : Labelled d t K K₁) :
@@ -963,8 +797,8 @@ theorem E1t_le_centralizer_K5 (h : Setup G L f t) (d : TrialityD4Data L (2 ^ f))
   have hK := hL.comp
   obtain ⟨-, -, ⟨hE1, hE2, hE3, hE4, hE5, hE6, hE7⟩⟩ := A2_sylow h d hp hK
   obtain ⟨⟨hK3E, hK3O, hK3Q, hK3Z, hN3, hK3i, hK3c, hN3Q⟩, -, -⟩ := A3_structure h d hp hK
-  obtain ⟨-, ⟨hK5a, hK5b, hK5c⟩, -⟩ := G1_decomposition_mod_Y2 h d hp hL
-  obtain ⟨⟨hX1, hX2, hX3, hX4, hX5, hX6⟩, -⟩ := G2_structure_Q1 h d hp hL
+  obtain ⟨-, ⟨hK5a, hK5b, hK5c⟩, -⟩ := ProductN1QuotAux.G1_aux h d hp hL
+  obtain ⟨⟨hX1, hX2, hX3, hX4, hX5, hX6⟩, -⟩ := ProductN1QuotAux.G2_aux h d hp hL
   have hE1t_c : ⁅(eOne d t K)ᵍ[t], (eOne d t K)ᵍ[t]⁆ = ⊥ := commutator_conjT_self_eq_bot ht2 hE3
   have key : kFive d t K ≤ centralizer (((eOne d t K)ᵍ[t] : Subgroup G) : Set G) := by
     rw [hK5a]
@@ -992,9 +826,9 @@ theorem K5_split (h : Setup G L f t) (d : TrialityD4Data L (2 ^ f))
   obtain ⟨⟨hK3E, hK3O, hK3Q, hK3Z, hN3, hK3i, hK3c, hN3Q⟩, -, ⟨-, -, -, hPsyl, -⟩⟩ :=
     A3_structure h d hp hK
   obtain ⟨⟨hG1a, hG1b, hG1c, hG1d, hG1e, hG1f, hG1g⟩, ⟨hK5a, hK5b, hK5c⟩, ⟨hP5a, hP5b⟩⟩ :=
-    G1_decomposition_mod_Y2 h d hp hL
+    ProductN1QuotAux.G1_aux h d hp hL
   obtain ⟨⟨hX1, hX2, hX3, hX4, hX5, hX6⟩, ⟨hQ1, hQ2, hQ3, hQ4, hQ5, hQ6⟩⟩ :=
-    G2_structure_Q1 h d hp hL
+    ProductN1QuotAux.G2_aux h d hp hL
   obtain ⟨hE1K3, hK3K3⟩ := E1_le_commutator_K3 h d hp hK
   have hcen := E1t_le_centralizer_K5 h d hp hL
   have hK3K5 : kThree d t K ≤ kFive d t K := by rw [hK5a]; exact le_sup_left
@@ -1045,33 +879,33 @@ theorem jZero_le_normalizer_kFive (h : Setup G L f t) (d : TrialityD4Data L (2 ^
     (hp : ProductHyp h d) {K : Subgroup G} (hK : IsLayerComponent d t K) :
     (jZeroG d : Subgroup G) ≤ normalizer (kFive d t K : Set G) := by
   have hlay := hp.layer
-  have hJP := jZeroG_le_normalizer_yamadaP h d hlay
+  have hJP := ProductToolboxAux.P05.jZeroG_le_normalizer_P h d hlay
   have hM6 : (jZeroG d : Subgroup G) ≤ normalizer (yamadaM₆ d t : Set G) := fun x hx =>
-    (B1_decomposition h d hp hK).2.2.2 (hJP hx)
+    (ProductN2Aux.B1_proof h d hp hK).2.2.2 (hJP hx)
   have hK3 : (jZeroG d : Subgroup G) ≤ normalizer (kThree d t K : Set G) := fun x hx =>
     Subgroup.centralizer_le_normalizer _
       (Subgroup.centralizer_le (kThree_le d t K) (jZero_le_centralizer_K d hK hx))
   have hY2 : (jZeroG d : Subgroup G) ≤ normalizer (yamadaY₂ d t : Set G) := fun x hx =>
-    Subgroup.centralizer_le_normalizer _ (le_centralizer_iff.1 (T5_J₀ h d hp).1 hx)
+    Subgroup.centralizer_le_normalizer _ (le_centralizer_iff.1 (ProductToolboxAux.P05.main h d hp).1 hx)
   have hK2 : (jZeroG d : Subgroup G) ≤ normalizer (kTwo d t K : Set G) := fun x hx =>
-    Common.mem_normalizer_sup (hK3 hx) (hM6 hx)
+    BenderSuzuki.PFchapter2.chapter2_claim15_mem_normalizer_sup_of_normalizes (hK3 hx) (hM6 hx)
   have hK4 : (jZeroG d : Subgroup G) ≤ normalizer (kFour d t K : Set G) := fun x hx =>
-    Common.mem_normalizer_sup (Setup.normalizer_le_normalizer_commutator_C8 _ (hK2 hx))
+    BenderSuzuki.PFchapter2.chapter2_claim15_mem_normalizer_sup_of_normalizes (normalizer_le_normalizer_commutator _ (hK2 hx))
       (hK3 hx)
   intro x hx
-  exact Common.mem_normalizer_sup (Common.mem_normalizer_sup
-    (Setup.normalizer_le_normalizer_commutator_C8 _ (hK4 hx)) (hK3 hx)) (hY2 hx)
+  exact BenderSuzuki.PFchapter2.chapter2_claim15_mem_normalizer_sup_of_normalizes (BenderSuzuki.PFchapter2.chapter2_claim15_mem_normalizer_sup_of_normalizes
+    (normalizer_le_normalizer_commutator _ (hK4 hx)) (hK3 hx)) (hY2 hx)
 
 theorem jZero_le_normalizer_xQ (h : Setup G L f t) (d : TrialityD4Data L (2 ^ f))
     (hp : ProductHyp h d) {K₁ : Subgroup G} (hK₁ : IsN1Factor d t K₁) :
     (jZeroG d : Subgroup G) ≤ normalizer (xQ d t K₁ : Set G) := by
-  have hJP := jZeroG_le_normalizer_yamadaP h d hp.layer
+  have hJP := ProductToolboxAux.P05.jZeroG_le_normalizer_P h d hp.layer
   have hJK₁ : (jZeroG d : Subgroup G) ≤ normalizer ((⁅K₁, K₁⁆ : Subgroup G) : Set G) :=
-    ((jZeroG_le_cLV d).trans (cLV_le_nOne h d hp)).trans (nOne_le_normalizer hK₁).2.1
+    ((jZeroG_le_cLV d).trans (ProductN1Aux.cLV_le_nOne h d hp)).trans (nOne_le_normalizer hK₁).2.1
   have hQ : (jZeroG d : Subgroup G) ≤ normalizer (qOne d t K₁ : Set G) := fun x hx =>
-    Common.mem_normalizer_inf (hJP hx) (hJK₁ hx)
+    mem_normalizer_inf_of_mem (hJP hx) (hJK₁ hx)
   intro x hx
-  refine Common.mem_normalizer_inf (hQ hx) (mem_normalizer_map_conj_of ?_)
+  refine mem_normalizer_inf_of_mem (hQ hx) (mem_normalizer_map_conj_of ?_)
   have hv := vG_mem_normalizer_jZeroG (G := G) d
   have : vG d * x * (vG d)⁻¹ ∈ (jZeroG d : Subgroup G) := (mem_normalizer_iff.1 hv x).1 hx
   exact hQ this
@@ -1084,10 +918,10 @@ theorem pCoreOf_commutator_K5_eq_xQ (h : Setup G L f t) (d : TrialityD4Data L (2
   obtain ⟨hE1K5', hK3K5', hK5eq, hK5inf⟩ := K5_split h d hp hL
   obtain ⟨-, -, ⟨hE1, hE2, hE3, hE4, hE5, hE6, hE7⟩⟩ := A2_sylow h d hp hK
   obtain ⟨-, -, ⟨-, -, -, -, hM6Y⟩⟩ := A3_structure h d hp hK
-  obtain ⟨-, ⟨hK5a, hK5b, hK5c⟩, -⟩ := G1_decomposition_mod_Y2 h d hp hL
-  obtain ⟨⟨hX1, hX2, hX3, hX4, hX5, hX6⟩, -⟩ := G2_structure_Q1 h d hp hL
+  obtain ⟨-, ⟨hK5a, hK5b, hK5c⟩, -⟩ := ProductN1QuotAux.G1_aux h d hp hL
+  obtain ⟨⟨hX1, hX2, hX3, hX4, hX5, hX6⟩, -⟩ := ProductN1QuotAux.G2_aux h d hp hL
   have hcen := E1t_le_centralizer_K5 h d hp hL
-  have hT5 := T5_J₀ h d hp
+  have hT5 := ProductToolboxAux.P05.main h d hp
   set O := pCoreOf 2 (kFive d t K) with hO
   have hOK5 : O ≤ kFive d t K := LieType.BorelTits.pCoreOf_le 2 _
   have hE1tO : (eOne d t K)ᵍ[t] ≤ O := by rw [hX3]; exact le_sup_right
@@ -1095,9 +929,9 @@ theorem pCoreOf_commutator_K5_eq_xQ (h : Setup G L f t) (d : TrialityD4Data L (2
   have hXQO : xQ d t K₁ ≤ O := by rw [hX3]; exact le_sup_left
   have hE1O : eOne d t K ≤ O := hE1XQ.trans hXQO
   have hK5N : kFive d t K ≤ normalizer ((⁅kFive d t K, kFive d t K⁆ : Subgroup G) : Set G) :=
-    fun x hx => Setup.normalizer_le_normalizer_commutator_C8 _ (le_normalizer hx)
+    fun x hx => normalizer_le_normalizer_commutator _ (le_normalizer hx)
   have hO' : pCoreOf 2 ⁅kFive d t K, kFive d t K⁆ = ⁅kFive d t K, kFive d t K⁆ ⊓ O :=
-    pCoreOf_eq_inf_of_normal (commutator_self_le _) hK5N
+    Quasithin.S152Y.pCoreOf_eq_inf_of_normalizer (commutator_self_le _) hK5N
   have hcomm5 : ∀ a ∈ (⁅kFive d t K, kFive d t K⁆ : Subgroup G), ∀ b ∈ (eOne d t K)ᵍ[t],
       a * b = b * a := fun a ha b hb =>
     mem_centralizer_iff.1 (hcen hb) a (commutator_self_le _ ha)
@@ -1109,8 +943,8 @@ theorem pCoreOf_commutator_K5_eq_xQ (h : Setup G L f t) (d : TrialityD4Data L (2
     have haO : a ∈ O := by
       have := mul_mem hx (inv_mem (hE1tO he))
       simpa using this
-    exact mul_mem (mem_sup_left (mem_inf.2 ⟨ha, haO⟩)) (mem_sup_right he)
-  have hJodd := odd_card_jZeroG (G := G) d
+    exact mul_mem (Subgroup.mem_sup_left (mem_inf.2 ⟨ha, haO⟩)) (Subgroup.mem_sup_right he)
+  have hJodd := ProductN1SylowAux.odd_card_jZeroG (G := G) d
   have hJE : (jZeroG d : Subgroup G) ≤ centralizer (((eOne d t K)ᵍ[t] : Subgroup G) : Set G) := by
     refine le_centralizer_iff.1 ?_
     have hE1tY : (eOne d t K)ᵍ[t] ≤ yamadaY₂ d t := by rw [hE1]; exact le_sup_right
@@ -1129,7 +963,7 @@ theorem pCoreOf_commutator_K5_eq_xQ (h : Setup G L f t) (d : TrialityD4Data L (2
       hE1XQ hE1tO hE1tc hJE hX4 hX3.symm hfix
   have hJO' : (jZeroG d : Subgroup G) ≤
       normalizer ((pCoreOf 2 ⁅kFive d t K, kFive d t K⁆ : Subgroup G) : Set G) := fun x hx =>
-    mem_normalizer_pCoreOf (Setup.normalizer_le_normalizer_commutator_C8 _
+    Quasithin.zb_normalizes_pCoreOf (normalizer_le_normalizer_commutator _
       (jZero_le_normalizer_kFive h d hp hK hx))
   have hO'O : pCoreOf 2 ⁅kFive d t K, kFive d t K⁆ ≤ O := by rw [hO']; exact inf_le_right
   have hE1O' : eOne d t K ≤ pCoreOf 2 ⁅kFive d t K, kFive d t K⁆ := by
@@ -1147,8 +981,8 @@ theorem aTwo_eq (h : Setup G L f t) (d : TrialityD4Data L (2 ^ f)) (hp : Product
     aTwo d t K = ⁅kFive d t K, kFive d t K⁆ ∧ aTwo d t K = kThree d t K ⊔ xQ d t K₁ := by
   have hK := hL.comp
   obtain ⟨hE1K5', hK3K5', hK5eq, hK5inf⟩ := K5_split h d hp hL
-  obtain ⟨-, ⟨hK5a, hK5b, hK5c⟩, -⟩ := G1_decomposition_mod_Y2 h d hp hL
-  obtain ⟨⟨hX1, hX2, hX3, hX4, hX5, hX6⟩, -⟩ := G2_structure_Q1 h d hp hL
+  obtain ⟨-, ⟨hK5a, hK5b, hK5c⟩, -⟩ := ProductN1QuotAux.G1_aux h d hp hL
+  obtain ⟨⟨hX1, hX2, hX3, hX4, hX5, hX6⟩, -⟩ := ProductN1QuotAux.G2_aux h d hp hL
   have hcen := E1t_le_centralizer_K5 h d hp hL
   have hA : aTwo d t K = kThree d t K ⊔ xQ d t K₁ := by
     unfold aTwo
@@ -1227,12 +1061,12 @@ theorem commutator_aTwo_conjT (h : Setup G L f t) (d : TrialityD4Data L (2 ^ f))
   have hK := hL.comp
   obtain ⟨-, hA⟩ := aTwo_eq h d hp hL
   obtain ⟨⟨hK3E, hK3O, hK3Q, hK3Z, hN3, hK3i, hK3c, hN3Q⟩, -, -⟩ := A3_structure h d hp hK
-  obtain ⟨⟨hX1, hX2, hX3, hX4, hX5, hX6⟩, -⟩ := G2_structure_Q1 h d hp hL
+  obtain ⟨⟨hX1, hX2, hX3, hX4, hX5, hX6⟩, -⟩ := ProductN1QuotAux.G2_aux h d hp hL
   have hcK1 := commutator_K1'_conjT h d hp hL.factor
   have hXQK1 : xQ d t K₁ ≤ ⁅K₁, K₁⁆ := (inf_le_left : xQ d t K₁ ≤ qOne d t K₁).trans inf_le_right
   have hAD : ⁅kThree d t K, (xQ d t K₁)ᵍ[t]⁆ = ⊥ := by
     have := congrArg (fun A : Subgroup G => Aᵍ[t]) hX6
-    simp only [conjT_commutator, conjT_conjT ht2, conjT_bot] at this
+    simp only [conjT_commutator, map_conj_inv_map_conj_inv ht2, ProductCommuteAux.conjSub_bot] at this
     rwa [Subgroup.commutator_comm] at this
   rw [hA, conjT_sup]
   refine commutator_sup_sup_eq_bot hK3c hAD hX6 ?_
@@ -1245,7 +1079,7 @@ theorem E1_commute_E1t (h : Setup G L f t) (d : TrialityD4Data L (2 ^ f))
     (hp : ProductHyp h d) {K : Subgroup G} (hK : IsLayerComponent d t K) :
     ∀ a ∈ eOne d t K, ∀ b ∈ (eOne d t K)ᵍ[t], a * b = b * a := by
   obtain ⟨⟨hK3E, hK3O, hK3Q, hK3Z, hN3, hK3i, hK3c, hN3Q⟩, -, -⟩ := A3_structure h d hp hK
-  exact commutator_eq_bot_iff.1 (le_bot_iff.1 (hK3c ▸
+  exact commutator_eq_bot_iff_commute.1 (le_bot_iff.1 (hK3c ▸
     Subgroup.commutator_mono hK3E (Subgroup.map_mono hK3E)))
 
 theorem aTwo_inf_Y2 (h : Setup G L f t) (d : TrialityD4Data L (2 ^ f))
@@ -1268,8 +1102,8 @@ theorem aTwo_inf_conjT (h : Setup G L f t) (d : TrialityD4Data L (2 ^ f))
   have hK := hL.comp
   obtain ⟨hA, -⟩ := aTwo_eq h d hp hL
   obtain ⟨-, -, ⟨hE1, hE2, hE3, hE4, hE5, hE6, hE7⟩⟩ := A2_sylow h d hp hK
-  obtain ⟨-, ⟨hK5a, hK5b, hK5c⟩, -⟩ := G1_decomposition_mod_Y2 h d hp hL
-  obtain ⟨⟨hG1a, hG1b, hG1c, hG1d, hG1e, hG1f, hG1g⟩, -, -⟩ := G1_decomposition_mod_Y2 h d hp hL
+  obtain ⟨-, ⟨hK5a, hK5b, hK5c⟩, -⟩ := ProductN1QuotAux.G1_aux h d hp hL
+  obtain ⟨⟨hG1a, hG1b, hG1c, hG1d, hG1e, hG1f, hG1g⟩, -, -⟩ := ProductN1QuotAux.G1_aux h d hp hL
   have hY2t : (yamadaY₂ d t)ᵍ[t] = yamadaY₂ d t :=
     conjT_eq_of_mem_normalizer (h.t_mem_normalizer_yamadaY₂ d)
   have h1 := aTwo_inf_Y2 h d hp hL
@@ -1293,11 +1127,11 @@ theorem nTwo_eq_aTwo (h : Setup G L f t) (d : TrialityD4Data L (2 ^ f))
   have hK := hL.comp
   obtain ⟨hE1K5', hK3K5', hK5eq, hK5inf⟩ := K5_split h d hp hL
   obtain ⟨hA, -⟩ := aTwo_eq h d hp hL
-  obtain ⟨⟨hG1a, hG1b, hG1c, hG1d, hG1e, hG1f, hG1g⟩, -, -⟩ := G1_decomposition_mod_Y2 h d hp hL
+  obtain ⟨⟨hG1a, hG1b, hG1c, hG1d, hG1e, hG1f, hG1g⟩, -, -⟩ := ProductN1QuotAux.G1_aux h d hp hL
   have hE1A : eOne d t K ≤ aTwo d t K := hA ▸ hE1K5'
   have hK5A : kFive d t K = aTwo d t K ⊔ (eOne d t K)ᵍ[t] := by rw [hA]; exact hK5eq
   have hK5tA : (kFive d t K)ᵍ[t] = (aTwo d t K)ᵍ[t] ⊔ eOne d t K := by
-    rw [hK5A, conjT_sup, conjT_conjT ht2]
+    rw [hK5A, conjT_sup, map_conj_inv_map_conj_inv ht2]
   have hAK5 : aTwo d t K ≤ kFive d t K := hA ▸ commutator_self_le _
   rw [hG1a]
   refine le_antisymm (sup_le ?_ ?_) (sup_le_sup hAK5 (Subgroup.map_mono hAK5))
@@ -1317,10 +1151,10 @@ theorem yamadaM₆_eq_aTwo (h : Setup G L f t) (d : TrialityD4Data L (2 ^ f))
     yamadaM₆ d t = pCoreOf 2 (aTwo d t K) ⊔ pCoreOf 2 ((aTwo d t K)ᵍ[t]) := by
   have ht2 : t * t = 1 := h.t_mul_t
   obtain ⟨h1, h2⟩ := pCoreOf_aTwo h d hp hL
-  obtain ⟨-, ⟨hK5a, hK5b, hK5c⟩, -⟩ := G1_decomposition_mod_Y2 h d hp hL
-  obtain ⟨⟨hX1, hX2, hX3, hX4, hX5, hX6⟩, -⟩ := G2_structure_Q1 h d hp hL
+  obtain ⟨-, ⟨hK5a, hK5b, hK5c⟩, -⟩ := ProductN1QuotAux.G1_aux h d hp hL
+  obtain ⟨⟨hX1, hX2, hX3, hX4, hX5, hX6⟩, -⟩ := ProductN1QuotAux.G2_aux h d hp hL
   have hE1XQ : eOne d t K ≤ xQ d t K₁ := by rw [← hX2]; exact inf_le_left
-  rw [h1, h2, hK5b, pCoreOf_map_conj, hX3, conjT_sup, conjT_conjT ht2]
+  rw [h1, h2, hK5b, pCoreOf_map_conj, hX3, conjT_sup, map_conj_inv_map_conj_inv ht2]
   show (xQ d t K₁ ⊔ (eOne d t K)ᵍ[t]) ⊔ ((xQ d t K₁)ᵍ[t] ⊔ eOne d t K) = _
   refine le_antisymm
     (sup_le (sup_le le_sup_left ?_) (sup_le le_sup_right (hE1XQ.trans le_sup_left)))
@@ -1339,7 +1173,7 @@ theorem pZero_le_aTwo (h : Setup G L f t) (d : TrialityD4Data L (2 ^ f))
     (hp : ProductHyp h d) {K K₁ : Subgroup G} (hL : Labelled d t K K₁) :
     pZero d t K K₁ ≤ aTwo d t K := by
   rw [(aTwo_eq h d hp hL).2]
-  exact sup_le_sup_right (qThree_le_kThree h d hp hL.comp) _
+  exact sup_le_sup_right (ProductLayerAux.qThree_le_kThree h d hp hL.comp) _
 
 theorem yamadaP_inf_aTwo (h : Setup G L f t) (d : TrialityD4Data L (2 ^ f))
     (hp : ProductHyp h d) {K K₁ : Subgroup G} (hL : Labelled d t K K₁) :
@@ -1347,9 +1181,9 @@ theorem yamadaP_inf_aTwo (h : Setup G L f t) (d : TrialityD4Data L (2 ^ f))
   have hK := hL.comp
   obtain ⟨hE1K5', hK3K5', hK5eq, hK5inf⟩ := K5_split h d hp hL
   obtain ⟨hA, -⟩ := aTwo_eq h d hp hL
-  obtain ⟨-, ⟨hK5a, hK5b, hK5c⟩, ⟨hP5a, hP5b⟩⟩ := G1_decomposition_mod_Y2 h d hp hL
+  obtain ⟨-, ⟨hK5a, hK5b, hK5c⟩, ⟨hP5a, hP5b⟩⟩ := ProductN1QuotAux.G1_aux h d hp hL
   obtain ⟨⟨hX1, hX2, hX3, hX4, hX5, hX6⟩, ⟨hQ1, hQ2, hQ3, hQ4, hQ5, hQ6⟩⟩ :=
-    G2_structure_Q1 h d hp hL
+    ProductN1QuotAux.G2_aux h d hp hL
   have hP0A := pZero_le_aTwo h d hp hL
   have hAE : aTwo d t K ⊓ (eOne d t K)ᵍ[t] = ⊥ := by
     refine le_bot_iff.1 ?_
@@ -1367,7 +1201,7 @@ theorem yamadaP_inf_aTwo (h : Setup G L f t) (d : TrialityD4Data L (2 ^ f))
     rw [sup_assoc]
     exact hxK5
   have hx3 : x ∈ aTwo d t K ⊓ (pZero d t K K₁ ⊔ (eOne d t K)ᵍ[t]) := mem_inf.2 ⟨hxA, hx2⟩
-  rw [inf_sup_eq_of_le_of_commute hP0A (commutator_eq_bot_iff.1 hQ3), hAE, sup_bot_eq] at hx3
+  rw [inf_sup_eq_of_le_of_commute hP0A (commutator_eq_bot_iff_commute.1 hQ3), hAE, sup_bot_eq] at hx3
   exact hx3
 
 end Phase3
@@ -1381,8 +1215,8 @@ theorem yamadaP_eq_pZero_sup (h : Setup G L f t) (d : TrialityD4Data L (2 ^ f))
     yamadaP d t = pZero d t K K₁ ⊔ (pZero d t K K₁)ᵍ[t] := by
   have ht2 : t * t = 1 := h.t_mul_t
   have hK := hL.comp
-  have hF1 := (F0_sylow h d hp hK hL.factor).1.1
-  have hQ4 := (G2_structure_Q1 h d hp hL).2.2.2.2.1
+  have hF1 := (ProductN1SylowAux.F0_sylow' h d hp hK hL.factor).1.1
+  have hQ4 := (ProductN1QuotAux.G2_aux h d hp hL).2.2.2.2.1
   have hZP0 : zc (qThree d t K) ≤ pZero d t K K₁ :=
     (inf_le_left : zc (qThree d t K) ≤ qThree d t K).trans le_sup_left
   have hP0P := pZero_le_yamadaP d t K K₁
@@ -1397,7 +1231,7 @@ theorem yamadaP_eq_pZero_sup (h : Setup G L f t) (d : TrialityD4Data L (2 ^ f))
     exact sup_le le_sup_left ((Subgroup.map_mono hZP0).trans le_sup_right)
   have hQ1tP0 : (qOne d t K₁)ᵍ[t] ≤ pZero d t K K₁ ⊔ (pZero d t K K₁)ᵍ[t] := by
     have := Subgroup.map_mono (f := (MulAut.conj t⁻¹).toMonoidHom) hQ1P0
-    rw [conjT_sup, conjT_conjT ht2, sup_comm] at this
+    rw [conjT_sup, map_conj_inv_map_conj_inv ht2, sup_comm] at this
     exact this
   rw [hF1]
   exact sup_le hQ1P0 hQ1tP0
@@ -1420,7 +1254,7 @@ theorem dg_aTwo_pZero (h : Setup G L f t) (d : TrialityD4Data L (2 ^ f))
   have ht2 : t * t = 1 := h.t_mul_t
   rw [dg_eq_inf_centralizer ht2 hc (aTwo_inf_conjT h d hp hL) (pZero_le_aTwo h d hp hL),
     ← (yamadaP_eq_pZero h d hp hL).1]
-  exact (T4_series_free h d hp).2.2.2.2.2.2.1
+  exact (ProductToolboxAux.P04.main h d hp).2.2.2.2.2.2.1
 
 end Phase4
 
@@ -1445,14 +1279,14 @@ theorem eOne_le_commutator_pZero (h : Setup G L f t) (d : TrialityD4Data L (2 ^ 
   obtain ⟨-, -, ⟨hE1, hE2, hE3, hE4, hE5, hE6, hE7⟩⟩ := A2_sylow h d hp hK
   have hE1A : eOne d t K ≤ aTwo d t K := hA ▸ hE1K5'
   have hP0A := pZero_le_aTwo h d hp hL
-  have hT4Y := (T4_series_free h d hp).2.1
+  have hT4Y := (ProductToolboxAux.P04.main h d hp).2.1
   have h1 : dg (aTwo d t K) t hc (eOne d t K) ≤ d.Y.map L.subtype := by
     intro y hy
     obtain ⟨e, heA, heE, rfl⟩ := mem_dg_iff.1 hy
     rw [← hT4Y]
     refine mem_inf.2 ⟨?_, ?_⟩
     · rw [hE1]
-      exact mul_mem (mem_sup_left heE) (mem_sup_right (conj_mem_map_conj_inv t heE))
+      exact mul_mem (Subgroup.mem_sup_left heE) (Subgroup.mem_sup_right (conj_mem_map_conj_inv t heE))
     · exact range_diagonalHom_le hc ht2 ⟨⟨e, heA⟩, rfl⟩
   have h2 : d.Y.map L.subtype ≤ dg (aTwo d t K) t hc ⁅pZero d t K K₁, pZero d t K K₁⁆ := by
     rw [dg_commutator hP0A hP0A, dg_aTwo_pZero h d hp hL hc]
@@ -1462,7 +1296,7 @@ theorem eOne_le_commutator_pZero (h : Setup G L f t) (d : TrialityD4Data L (2 ^ 
 theorem eOne_le_aOne (h : Setup G L f t) (d : TrialityD4Data L (2 ^ f))
     (hp : ProductHyp h d) {K K₁ : Subgroup G} (hL : Labelled d t K K₁) :
     eOne d t K ≤ aOne K₁ := by
-  have hQ4 := (G2_structure_Q1 h d hp hL).2.2.2.2.1
+  have hQ4 := (ProductN1QuotAux.G2_aux h d hp hL).2.2.2.2.1
   have hP0Q1 : pZero d t K K₁ ≤ qOne d t K₁ := by
     rw [hQ4]; exact le_sup_left
   have hP0K1 : pZero d t K K₁ ≤ ⁅K₁, K₁⁆ := hP0Q1.trans inf_le_right
@@ -1507,7 +1341,7 @@ theorem aOne_inf_Zt (h : Setup G L f t) (d : TrialityD4Data L (2 ^ f))
   have hK := hL.comp
   obtain ⟨-, ⟨hN1, hcV, hK1', hK1''⟩⟩ := E3_commutators h d hp hL.factor
   obtain ⟨⟨hV1K, hV1z⟩, -⟩ := E3_commutators h d hp hL.factor
-  obtain ⟨-, ⟨hQ1, hQ2, hQ3, hQ4, hQ5, hQ6⟩⟩ := G2_structure_Q1 h d hp hL
+  obtain ⟨-, ⟨hQ1, hQ2, hQ3, hQ4, hQ5, hQ6⟩⟩ := ProductN1QuotAux.G2_aux h d hp hL
   have hZtV := zc_qThree_conjT_le_V1 h d hp hK
   exact commutator_inf_eq_bot_of_sylow_complement (P₀ := pZero d t K K₁)
     (hZtV.trans hV1K) (zc_qThree_conjT_le_centralizer_K1 h d hp hL)
@@ -1562,7 +1396,7 @@ theorem nOne_eq_aOne (h : Setup G L f t) (d : TrialityD4Data L (2 ^ f))
   · rw [hK1eq]
     exact sup_le le_sup_left ((Subgroup.map_mono hZA).trans le_sup_right)
   · have := Subgroup.map_mono (f := (MulAut.conj t⁻¹).toMonoidHom) hK1eq.le
-    rw [conjT_sup, conjT_conjT ht2] at this
+    rw [conjT_sup, map_conj_inv_map_conj_inv ht2] at this
     refine this.trans (sup_le le_sup_right ?_)
     exact hZA.trans le_sup_left
 
@@ -1604,7 +1438,7 @@ theorem yamadaD₅_eq_aOne (h : Setup G L f t) (d : TrialityD4Data L (2 ^ f))
     refine LieType.BorelTits.le_pCoreOf_of_le_normalizer 2 hZA (fun x hx => ?_)
       (isPGroup_zc_qThree h d hp hK)
     exact Subgroup.centralizer_le_normalizer _ (le_centralizer_iff.1 hZN (hAN hx))
-  rw [hD5a, hcM, hOK1, conjT_sup, conjT_conjT ht2, pCoreOf_map_conj]
+  rw [hD5a, hcM, hOK1, conjT_sup, map_conj_inv_map_conj_inv ht2, pCoreOf_map_conj]
   exact le_antisymm (sup_le (sup_le le_sup_left ((Subgroup.map_mono hZO).trans le_sup_right))
     (sup_le le_sup_right (hZO.trans le_sup_left))) (sup_le_sup le_sup_left le_sup_left)
 
@@ -1619,7 +1453,7 @@ theorem card_aOne (h : Setup G L f t) (d : TrialityD4Data L (2 ^ f))
   have hAK1 : aOne K₁ ≤ ⁅K₁, K₁⁆ := commutator_self_le _
   have hnorm : (zc (qThree d t K))ᵍ[t] ≤ normalizer ((aOne K₁ : Subgroup G) : Set G) := fun x hx =>
     Subgroup.centralizer_le_normalizer _ (Subgroup.centralizer_le hAK1 (hZc hx))
-  have h1 := card_sup_mul_card_inf_eq hnorm
+  have h1 := GH74.GLS.Stage1.Thm3.Sec4.M.card_sup_mul_card_inf hnorm
   rw [← hK1eq, hAZ, card_bot, mul_one, card_commutator_K₁ h d hp hL.factor, card_conjT, hZ2] at h1
   have hpos : 0 < 2 ^ f := by positivity
   apply Nat.eq_of_mul_eq_mul_left hpos
@@ -1636,7 +1470,7 @@ theorem dg_aOne_eq_cLV (h : Setup G L f t) (d : TrialityD4Data L (2 ^ f))
   rw [← nOne_eq_aOne h d hp hL] at hdg
   have hcLV : cLV d ≤ dg (aOne K₁) t hc (aOne K₁) := by
     rw [hdg]
-    refine le_inf (cLV_le_nOne h d hp) ?_
+    refine le_inf (ProductN1Aux.cLV_le_nOne h d hp) ?_
     exact (Subgroup.map_subtype_le _).trans h.L_le_centralizer
   refine (Subgroup.eq_of_le_of_card_ge hcLV ?_).symm
   rw [card_dg hi (le_refl _), card_aOne h d hp hL]
@@ -1650,8 +1484,8 @@ theorem pZero_inf_centralizer_le_qThree (h : Setup G L f t) (d : TrialityD4Data 
   have hc := commutator_aTwo_conjT h d hp hL
   have hi := aTwo_inf_conjT h d hp hL
   have hP0A := pZero_le_aTwo h d hp hL
-  have hT5P := (T5_J₀ h d hp).2.2.2.2.2.2.2.2.2.2.1
-  have hT4P := (T4_series_free h d hp).2.2.2.2.2.2.1
+  have hT5P := (ProductToolboxAux.P05.main h d hp).2.2.2.2.2.2.2.2.2.2.1
+  have hT4P := (ProductToolboxAux.P04.main h d hp).2.2.2.2.2.2.1
   have hQ3P0 : qThree d t K ≤ pZero d t K K₁ := le_sup_left
   intro p hp'
   obtain ⟨hpP0, hpJ⟩ := mem_inf.1 hp'
@@ -1692,7 +1526,7 @@ theorem qThree_le_aOne (h : Setup G L f t) (d : TrialityD4Data L (2 ^ f))
   obtain ⟨-, hKu, hQ3⟩ := A4_u_component h d hp hK
   have hE1A := eOne_le_aOne h d hp hL
   have hu : uG d ∈ normalizer ((aOne K₁ : Subgroup G) : Set G) :=
-    (nOne_le_normalizer hL.factor).2.2 (cLV_le_nOne h d hp (uG_mem_cLV d))
+    (nOne_le_normalizer hL.factor).2.2 (ProductN1Aux.cLV_le_nOne h d hp (ProductCommuteAux.u_mem_cLV d))
   rw [hQ3]
   refine sup_le hE1A ?_
   calc (eOne d t K)ᵍ[uG d] ≤ (aOne K₁)ᵍ[uG d] := Subgroup.map_mono hE1A
@@ -1710,7 +1544,7 @@ theorem qOne_eq_inf_aOne (h : Setup G L f t) (d : TrialityD4Data L (2 ^ f))
   have hK := hL.comp
   have hK1eq := commutator_K1_eq_aOne h d hp hL
   have hZc := zc_qThree_conjT_le_centralizer_K1 h d hp hL
-  have hQ4 := (G2_structure_Q1 h d hp hL).2.2.2.2.1
+  have hQ4 := (ProductN1QuotAux.G2_aux h d hp hL).2.2.2.2.1
   have hZtQ : (zc (qThree d t K))ᵍ[t] ≤ qOne d t K₁ := by rw [hQ4]; exact le_sup_right
   have hQP : qOne d t K₁ ≤ yamadaP d t := inf_le_left
   have hAK1 : aOne K₁ ≤ ⁅K₁, K₁⁆ := commutator_self_le _
@@ -1722,7 +1556,7 @@ theorem qOne_eq_inf_aOne (h : Setup G L f t) (d : TrialityD4Data L (2 ^ f))
     have haP : a ∈ yamadaP d t := by
       have := mul_mem (hQP hx) (inv_mem (hQP (hZtQ hz)))
       simpa using this
-    exact mul_mem (mem_sup_left (mem_inf.2 ⟨haP, ha⟩)) (mem_sup_right hz)
+    exact mul_mem (Subgroup.mem_sup_left (mem_inf.2 ⟨haP, ha⟩)) (Subgroup.mem_sup_right hz)
   · have hB0Q : yamadaP d t ⊓ aOne K₁ ≤ qOne d t K₁ :=
       le_inf inf_le_left (inf_le_right.trans hAK1)
     exact sup_le hB0Q hZtQ
@@ -1732,7 +1566,7 @@ theorem jZero_le_normalizer_pZero (h : Setup G L f t) (d : TrialityD4Data L (2 ^
     (jZeroG d : Subgroup G) ≤ normalizer (pZero d t K K₁ : Set G) := by
   have hK := hL.comp
   intro x hx
-  refine Common.mem_normalizer_sup ?_ (jZero_le_normalizer_xQ h d hp hL.factor hx)
+  refine BenderSuzuki.PFchapter2.chapter2_claim15_mem_normalizer_sup_of_normalizes ?_ (jZero_le_normalizer_xQ h d hp hL.factor hx)
   exact Subgroup.centralizer_le_normalizer _ (Subgroup.centralizer_le
     ((inf_le_right : qThree d t K ≤ K)) (jZero_le_centralizer_K d hK hx))
 
@@ -1741,13 +1575,13 @@ theorem yamadaP_inf_aOne (h : Setup G L f t) (d : TrialityD4Data L (2 ^ f))
     yamadaP d t ⊓ aOne K₁ = pZero d t K K₁ := by
   have hK := hL.comp
   have hlay := hp.layer
-  obtain ⟨-, ⟨hQ1, hQ2, hQ3, hQ4, hQ5, hQ6⟩⟩ := G2_structure_Q1 h d hp hL
+  obtain ⟨-, ⟨hQ1, hQ2, hQ3, hQ4, hQ5, hQ6⟩⟩ := ProductN1QuotAux.G2_aux h d hp hL
   have hAK1 : aOne K₁ ≤ ⁅K₁, K₁⁆ := commutator_self_le _
   have hQ1K1 : qOne d t K₁ ≤ ⁅K₁, K₁⁆ := inf_le_right
   have hQ1P : qOne d t K₁ ≤ yamadaP d t := inf_le_left
   have hO2 : IsPGroup 2 (qOne d t K₁) :=
     (h.yamada_5_32_of_layerHyp d hlay).2.1.to_le hQ1P
-  have hJodd := odd_card_jZeroG (G := G) d
+  have hJodd := ProductN1SylowAux.odd_card_jZeroG (G := G) d
   have hZtQ : (zc (qThree d t K))ᵍ[t] ≤ qOne d t K₁ := by rw [hQ4]; exact le_sup_right
   have hZc : (zc (qThree d t K))ᵍ[t] ≤ centralizer ((qOne d t K₁ : Subgroup G) : Set G) :=
     (zc_qThree_conjT_le_centralizer_K1 h d hp hL).trans (Subgroup.centralizer_le hQ1K1)
@@ -1755,26 +1589,26 @@ theorem yamadaP_inf_aOne (h : Setup G L f t) (d : TrialityD4Data L (2 ^ f))
       centralizer (((zc (qThree d t K))ᵍ[t] : Subgroup G) : Set G) := by
     refine le_centralizer_iff.1 ?_
     exact (zc_qThree_conjT_le_V1 h d hp hK).trans
-      ((Setup.yamadaV₁_le_yamadaY₂ d).trans (T5_J₀ h d hp).1)
+      ((Setup.yamadaV₁_le_yamadaY₂ d).trans (ProductToolboxAux.P05.main h d hp).1)
   have hfix : qOne d t K₁ ⊓ centralizer ((jZeroG d : Subgroup G) : Set G) ≤
       qThree d t K ⊔ (zc (qThree d t K))ᵍ[t] := by
     intro x hx
     obtain ⟨hxQ, hxJ⟩ := mem_inf.1 hx
     have hxQ' : x ∈ pZero d t K K₁ ⊔ (zc (qThree d t K))ᵍ[t] := hQ4 ▸ hxQ
-    obtain ⟨a, ha, z, hz, rfl⟩ := (mem_sup_of_forall_commute (commutator_eq_bot_iff.1 hQ6)).1 hxQ'
+    obtain ⟨a, ha, z, hz, rfl⟩ := (mem_sup_of_forall_commute (commutator_eq_bot_iff_commute.1 hQ6)).1 hxQ'
     have hzJ : z ∈ centralizer ((jZeroG d : Subgroup G) : Set G) :=
       le_centralizer_iff.1 hJZ hz
     have haJ : a ∈ centralizer ((jZeroG d : Subgroup G) : Set G) := by
       have := mul_mem hxJ (inv_mem hzJ)
       simpa using this
-    exact mul_mem (mem_sup_left (pZero_inf_centralizer_le_qThree h d hp hL (mem_inf.2 ⟨ha, haJ⟩)))
-      (mem_sup_right hz)
+    exact mul_mem (Subgroup.mem_sup_left (pZero_inf_centralizer_le_qThree h d hp hL (mem_inf.2 ⟨ha, haJ⟩)))
+      (Subgroup.mem_sup_right hz)
   have hB0Q : yamadaP d t ⊓ aOne K₁ ≤ qOne d t K₁ :=
     le_inf inf_le_left (inf_le_right.trans hAK1)
   have hJB0 : (jZeroG d : Subgroup G) ≤ normalizer ((yamadaP d t ⊓ aOne K₁ : Subgroup G) : Set G) :=
-    fun x hx => Common.mem_normalizer_inf (jZeroG_le_normalizer_yamadaP h d hlay hx)
+    fun x hx => mem_normalizer_inf_of_mem (ProductToolboxAux.P05.jZeroG_le_normalizer_P h d hlay hx)
       ((nOne_le_normalizer hL.factor).2.2
-        (cLV_le_nOne h d hp (jZeroG_le_cLV d hx)))
+        (ProductN1Aux.cLV_le_nOne h d hp (jZeroG_le_cLV d hx)))
   have hB0 := eq_sup_commutator_of_complement (C := yamadaP d t ⊓ aOne K₁) (O := qOne d t K₁)
     (E := qThree d t K) (E' := (zc (qThree d t K))ᵍ[t]) (J := (jZeroG d : Subgroup G))
     hB0Q hO2 hJodd hJB0 (le_inf (qThree_le_yamadaP d t K) (qThree_le_aOne h d hp hL)) hZtQ hZc hJZ
@@ -1822,12 +1656,12 @@ theorem H1_decomposition (h : Setup G L f t) (d : TrialityD4Data L (2 ^ f)) (hp 
   have hrange₂ : (diagonalHom (aTwo d t K) t hc₂).range = lvM d := by
     rw [diagonalHom_range_eq_dg, dg_eq_inf_centralizer ht2 hc₂ hi₂ le_rfl,
       ← nTwo_eq_aTwo h d hp hL]
-    exact (C2_decomposition h d hp hK).2.1.2.2.2.2.2.1
+    exact (ProductN2Aux.C2_proof h d hp hK).2.1.2.2.2.2.2.1
   have hrangeP : (pZero d t K K₁ |>.subgroupOf (aOne K₁)).map (diagonalHom (aOne K₁) t hc₁) =
       d.S.map L.subtype := by
     show dg (aOne K₁) t hc₁ (pZero d t K K₁) = _
     rw [dg_eq_inf_centralizer ht2 hc₁ hi₁ hP₀A₁, ← (yamadaP_eq_pZero h d hp hL).1]
-    exact (T4_series_free h d hp).2.2.2.2.2.2.1
+    exact (ProductToolboxAux.P04.main h d hp).2.2.2.2.2.2.1
   refine ⟨⟨aOne K₁, aTwo d t K, pZero d t K K₁, hc₁, hc₂, hP₀A₁, hP₀A₂,
     diagonalHom_injective_of_inf_eq_bot hc₁ hi₁, diagonalHom_injective_of_inf_eq_bot hc₂ hi₂,
     hrange₁, hrange₂, hrangeP⟩, rfl, rfl, rfl, ?_, ?_, yamadaP_eq_pZero h d hp hL⟩

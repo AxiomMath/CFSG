@@ -44,7 +44,7 @@ theorem form_neg_left' (v w : V4) : form (-v) w = -form v w := by
 noncomputable instance : Group Heis where
   mul_assoc x y z := by
     ext
-    · simp only [mul_def, form_add_left, form_add_right]
+    · simp only [mul_def, form_add_left, HardMathSupport.Meierfrankenfeld.LieOdd.form_add_right]
       ring
     · simp only [mul_def, add_assoc]
   one_mul x := by
@@ -53,7 +53,7 @@ noncomputable instance : Group Heis where
     · simp [mul_def, one_def]
   mul_one x := by
     ext
-    · simp [mul_def, one_def, form_zero_right]
+    · simp [mul_def, one_def, HardMathSupport.Meierfrankenfeld.LieOdd.form_zero_right]
     · simp [mul_def, one_def]
   inv_mul_cancel x := by
     ext
@@ -74,7 +74,7 @@ theorem center_mul (x : Heis) : center * x = ⟨x.c + 1, x.v⟩ := by
 
 theorem mul_center (x : Heis) : x * center = ⟨x.c + 1, x.v⟩ := by
   ext
-  · simp [mul_def, center, form_zero_right]
+  · simp [mul_def, center, HardMathSupport.Meierfrankenfeld.LieOdd.form_zero_right]
   · simp [mul_def, center]
 
 theorem center_mul_comm (x : Heis) : center * x = x * center := by
@@ -118,3 +118,25 @@ theorem heisAct_apply (s : StatedSp 2 F3) (x : Heis) :
   rfl
 
 end CFSG.ClassicalInvolution.Q3.Q3ZA
+
+end
+
+namespace CFSG.ClassicalInvolution.Q3.Q3ZB
+open CFSG.ClassicalInvolution.Q3.Q3ZA
+
+public theorem f3_eq_zero_or_one_or_neg_one (a : F3) : a = 0 ∨ a = 1 ∨ a = -1 := by
+  classical
+  have : Fintype F3 := Fintype.ofFinite _
+  have hcard : Fintype.card F3 = 3 := by
+    rw [← Nat.card_eq_fintype_card, GaloisField.card 3 1 one_ne_zero]
+    norm_num
+  have h := FiniteField.pow_card a
+  rw [hcard] at h
+  have h3 : a * (a - 1) * (a + 1) = 0 := by linear_combination h
+  rcases mul_eq_zero.mp h3 with h4 | h4
+  · rcases mul_eq_zero.mp h4 with h5 | h5
+    · exact Or.inl h5
+    · exact Or.inr (Or.inl (sub_eq_zero.mp h5))
+  · exact Or.inr (Or.inr (eq_neg_of_add_eq_zero_left h4))
+
+end CFSG.ClassicalInvolution.Q3.Q3ZB

@@ -58,7 +58,7 @@ theorem center_statedProj_statedSp_eq_bot (hr : 2 ≤ r) :
   by_cases hk : r = 2 ∧ Nat.card k = 2
   ·
     have hchar : CharP k 2 := by
-      have := charP_two_of_card (K := k) (f := 1) (by rw [hk.2]; rfl)
+      have := HardMathSupport.Solomon.Coordinator.YS08.LieQ.charP_two_of_card_two_pow' (F := k) (f := 1) (by rw [hk.2]; rfl)
       exact this
     have hinj : Function.Injective (proj r k) :=
       proj_injective_sp (f := 1) (by rw [hk.2]; rfl) le_rfl NeZero.one_le

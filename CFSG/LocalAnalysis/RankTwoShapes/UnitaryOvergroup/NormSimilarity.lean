@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.RankTwoShapes.UnitaryFour.NormCoordinates
 public import CFSG.LinearAlgebra.ScalarGraphAction
 public import TauCeti.GroupTheory.OrderOfElement.Basic
+import CFSG.Mathlib.Algebra.CharP.Invertible
 
 public section
 
@@ -105,11 +106,6 @@ theorem mem_subfield_of_pow_four_eq_self (hL : Nat.card L = 16) {K : Subfield L}
     change Nat.card {t : L // t ^ 4 = t} ≤ Nat.card K
     rw [natCard_pow_four_eq_self hL, hK]
   have : t ∈ (K : Set L) := by rw [heq]; exact ht
-  exact this
-
-theorem add_pow_four_of_charTwo [CharP L 2] (a b : L) : (a + b) ^ 4 = a ^ 4 + b ^ 4 := by
-  have := add_pow_char_pow (R := L) a b 2 2
-  norm_num at this
   exact this
 
 theorem fieldSixteen_coeffs_eq_zero_of_forall_eval (hL : Nat.card L = 16)
@@ -277,12 +273,6 @@ theorem eq_and_eq_of_mul_pow_two_pow_eq (hL : Nat.card L = 16) {c c' : L} {i i' 
     exact ⟨hii, rfl⟩
   · simp only [Pi.single_eq_same, Pi.single_apply, hi, ite_false] at hii
     exact absurd hii hc
-
-theorem pow_two_pow_injective_of_charTwo [CharP L 2] (i : ℕ) :
-    Function.Injective (fun x : L => x ^ 2 ^ i) := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  intro x y h
-  exact (iterateFrobenius L 2 i).injective (by simpa [iterateFrobenius_def] using h)
 
 theorem exists_addEquiv_norm_comp_eq (hL : Nat.card L = 16) (K : Subfield L)
     (hK : Nat.card K = 4) (c : Lˣ) (i : Fin 4) :

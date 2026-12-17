@@ -3,6 +3,8 @@ module
 public import Certificates.Data.J4M3.Three
 public import Certificates.Kernel.J4F2.J4Std
 import CFSG.Certificates.Kernel.Common.Harness
+import CFSG.Init.Data.List.Basic
+import CFSG.Certificates.Kernel.J4Q.RepQT2B
 
 public section
 
@@ -102,15 +104,15 @@ theorem chkY3_eq : chkY3 () = chkY3K (wK xWord) (wK (invWord xWord)) (wK y3Word)
       simp only [List.getElem?_toArray, List.getElem?_eq_none (Nat.le_of_not_lt hn),
         Option.getD_none, hj, ite_false]
       exact mkId
-  rw [mkEq (mkMul (mkMul hY hY) hY) mkId]
+  rw [CFSG.KC.J4Q.eqRows_of (mkMul (mkMul hY hY) hY) mkId]
   congr 1
   · congr 1
     congr 1
     funext cm
-    exact mkEq (mkMul hY (etaU_enc cm)) (mkMul (etaU_enc cm) hY)
-  · apply mkRange_congr
+    exact CFSG.KC.J4Q.eqRows_of (mkMul hY (etaU_enc cm)) (mkMul (etaU_enc cm) hY)
+  · apply CFSG.mkRange_congr
     intro i _
-    exact mkEq (mkMul (a3_enc hQ _) hY)
+    exact CFSG.KC.J4Q.eqRows_of (mkMul (a3_enc hQ _) hY)
       (mkMul (mkMul (mkMul (hQ i) (etaU_enc _)) hY) (a3_enc hQ _))
 
 open CFSG.Quasithin.J4M3 in

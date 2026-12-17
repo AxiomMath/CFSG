@@ -4,6 +4,8 @@ public import CFSG.Quasithin.EmptyFaithful.Stellmacher.S35N9Base
 public import CFSG.Quasithin.EmptyFaithful.Stellmacher.S35Ch2UC
 public import CFSG.Quasithin.EmptyFaithful.Stellmacher.S35Defs
 public import CFSG.Quasithin.EmptyFaithful.Stellmacher.S35Std4
+import CFSG.Mathlib.Algebra.Pointwise.Stabilizer
+import CFSG.Mathlib.GroupTheory.Index
 
 public section
 
@@ -37,17 +39,10 @@ theorem relIndex_preθ2 {δ : Geo H M} (c : Chart2 δ) {A : Subgroup G} (hA : A 
   rw [← Subgroup.relIndex_subgroupOf hA (H := c.preθ D), e1, Subgroup.relIndex_comap]
   rfl
 
-omit [Finite G] in
-theorem isPGroup_bar2 {δ : Geo H M} (c : Chart2 δ) {A : Subgroup G} (hA : A ≤ stab δ)
-    (h : IsPGroup 2 A) : IsPGroup 2 (c.bar A) := by
-  have h1 : IsPGroup 2 (A.subgroupOf (stab δ)) :=
-    h.of_equiv (Subgroup.subgroupOfEquivOfLe hA).symm
-  exact h1.map c.θ
-
 theorem mem_normalizer_X {γ : Geo H M} {R Z : Subgroup G} (hZV : Z ≤ Vn γ) {q : G}
     (hq : q ∈ stab γ) (hqR : ∀ r ∈ R, ⁅q, r⁆ ∈ Z) :
     q ∈ Subgroup.normalizer ((R ⊔ Vn γ : Subgroup G) : Set G) := by
-  refine mem_normalizer_sup (fun r hr => ?_) (fun v hv => ?_)
+  refine mem_normalizer_sup_of' (fun r hr => ?_) (fun v hv => ?_)
   · have e : q * r * q⁻¹ = ⁅q, r⁆ * r := by simp only [commutatorElement_def]; group
     rw [e]
     exact Subgroup.mul_mem _ (Subgroup.mem_sup_right (hZV (hqR r hr))) (Subgroup.mem_sup_left hr)
@@ -67,7 +62,7 @@ theorem claim9T_core (hS : Sit H M S) (hII : CaseII H M) (h6b : Claim6b H M)
   have hne' : α' ≠ γ' := fun h => hne h.symm
   have hWst : Wb β ≤ stab γ' := Back.Wb_le_stab hS hp hb
   have hβst : Vn β ≤ stab γ' := (Vn_le_Wb_self hS hvβ).trans hWst
-  have hVγst : Vn γ' ≤ stab γ' := (Vn_le_Qv_self hS γ').trans (Ch.Qv_le_stab' γ')
+  have hVγst : Vn γ' ≤ stab γ' := (Vn_le_Qv_self hS γ').trans (S29.S29Step5.Qv_le_stab_self γ')
   set R : Subgroup G := ⁅Vn β, Vn α'⁆ with hRdef
   set X : Subgroup G := R ⊔ Vn γ' with hXdef
   have hRle : R ≤ Vn β ⊓ Vn α' := PD_comm_le hS hp
@@ -75,7 +70,7 @@ theorem claim9T_core (hS : Sit H M S) (hII : CaseII H M) (h6b : Claim6b H M)
   have hRα : R ≤ Vn α' := hRle.trans inf_le_right
   have hVX : Vn γ' ≤ X := le_sup_right
   have hRX : R ≤ X := le_sup_left
-  have hZV : Zv α' ≤ Vn γ' := (Zv_le_Zv_of_nbr hS hvα hmα).trans (Zv_le_Vn hml)
+  have hZV : Zv α' ≤ Vn γ' := (Zv_le_Zv_of_nbr hS hvα hmα).trans (S34.Zv_le_Vn_nbr hml)
   obtain ⟨c'⟩ := exists_chart2 hS hvα
   have hPl : R ≤ Plane2 α' m := by
     have := c'.commutator_le_Plane2' hS hvα hmα hT
@@ -98,8 +93,8 @@ theorem claim9T_core (hS : Sit H M S) (hII : CaseII H M) (h6b : Claim6b H M)
       rw [comm_Vn_Qv hS hvα] at h1
       rw [← commutatorElement_inv]; exact Subgroup.inv_mem _ h1), hAst hq⟩
   have hN₀N : (Qv γ' ⊓ Qv m) ⊓ That2 α' m ≤ Nn := fun q hq =>
-    ⟨mem_normalizer_X (R := R) hZV (Ch.Qv_le_stab' γ' hq.1.1) (fun r hr => hRC r hr q hq.2),
-      Ch.Qv_le_stab' γ' hq.1.1⟩
+    ⟨mem_normalizer_X (R := R) hZV (S29.S29Step5.Qv_le_stab_self γ' hq.1.1) (fun r hr => hRC r hr q hq.2),
+      S29.S29Step5.Qv_le_stab_self γ' hq.1.1⟩
   have e1 : Wb β ⊓ stab m = Wb β ⊓ c.preθ (c.Dl m) := by
     rw [hDpre]
     ext g
@@ -108,9 +103,9 @@ theorem claim9T_core (hS : Sit H M S) (hII : CaseII H M) (h6b : Claim6b H M)
   have hidxW : (Wb β ⊓ stab m).relIndex (Wb β) = (c.Dl m).relIndex (c.bar (Wb β)) := by
     rw [e1, Subgroup.inf_relIndex_left, relIndex_preθ2 c hWst]
   have hWp : IsPGroup 2 (Wb β) := IsPGroup.to_le (pCoreOf_isPGroup 2 (stab β)) (Wb_le_Qv hS β)
-  have hgen := hG4 hD8 (isPGroup_bar2 c hWst hWp) (by rw [← hidxW]; omega)
+  have hgen := hG4 hD8 (L16.isPGroup_bar2 c hWst hWp) (by rw [← hidxW]; omega)
   have hT2 := hNb α' m γ' hvα hmα hml hne
-  have hQγst : Qv γ' ≤ stab γ' := Ch.Qv_le_stab' γ'
+  have hQγst : Qv γ' ≤ stab γ' := S29.S29Step5.Qv_le_stab_self γ'
   set P : Subgroup G := Nn ⊔ Qv γ' with hP
   have hPst : P ≤ stab γ' := sup_le inf_le_right hQγst
   have hT2P : That2 γ' m ≤ P := hT2.trans (sup_le_sup_right hAN _)
@@ -129,13 +124,13 @@ theorem claim9T_core (hS : Sit H M S) (hII : CaseII H M) (h6b : Claim6b H M)
   have hTF := thatFacts hS α' m hvα hmα
   have hAD : Qv γ' ⊓ Qv m ≤ stab α' ⊓ stab m :=
     le_inf (inf_le_right.trans (Qv_le_stab hS (mem_nbrs_symm.mp hmα))) (inf_le_right.trans
-      (Ch.Qv_le_stab' m))
+      (S29.S29Step5.Qv_le_stab_self m))
   have hN₀idx : ((Qv γ' ⊓ Qv m) ⊓ That2 α' m).relIndex (Qv γ') ≤ 4 := by
     have h1 := Subgroup.relIndex_mul_relIndex (H := (Qv γ' ⊓ Qv m) ⊓ That2 α' m)
       (K := Qv γ' ⊓ Qv m) (L := Qv γ') inf_le_left inf_le_left
     rw [← h1, hA2, Subgroup.inf_relIndex_left]
     have h3 := Subgroup.relIndex_le_of_le_right hAD
-      (relIndex_ne_zero' (That2 α' m) (stab α' ⊓ stab m))
+      (Stroth.s1_relIndex_ne_zero (That2 α' m) (stab α' ⊓ stab m))
     rw [hTF.2.2] at h3
     omega
   have hidxN : Nn.relIndex (stab γ') ≤ 4 :=
@@ -146,13 +141,13 @@ theorem claim9T_core (hS : Sit H M S) (hII : CaseII H M) (h6b : Claim6b H M)
   have hXst : X ≤ stab γ' := sup_le (hRβ.trans hβst) hVγst
   have hLX : Lr γ' ≤ Subgroup.normalizer (X : Set G) := hLN.trans inf_le_left
   have hXc : (Vn γ').relIndex X ≤ 4 := by
-    have h1 := F53.Stellmacher.relIndex_inf_eq_relIndex_sup (K := R) (Q := Vn γ')
+    have h1 := relIndex_inf_eq_of_le_normalizer (K := R) (Q := Vn γ')
       ((hRβ.trans hβst).trans (Vn_normal γ'))
     rw [← h1]
     have h2 : R ⊓ Zv α' ≤ R ⊓ Vn γ' := inf_le_inf_left R hZV
-    refine (Subgroup.relIndex_le_of_le_left h2 (relIndex_ne_zero' _ _)).trans ?_
+    refine (Subgroup.relIndex_le_of_le_left h2 (Stroth.s1_relIndex_ne_zero _ _)).trans ?_
     rw [Subgroup.inf_relIndex_left]
-    refine (Subgroup.relIndex_le_of_le_right hPl (relIndex_ne_zero' _ _)).trans ?_
+    refine (Subgroup.relIndex_le_of_le_right hPl (Stroth.s1_relIndex_ne_zero _ _)).trans ?_
     rw [c'.relIndex_Zv_Plane2' hS hvα hmα]
   have hcomm := comm_trivial_of_card_le_four hS hvγ hXst hLX hXc
   have hd2 : dist α' γ' = 2 := dist_eq_two_iff.mpr ⟨m, hml, mem_nbrs_symm.mp hmα, hne'⟩

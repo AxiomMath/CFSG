@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Quasithin.Vol2.Ch10SecDXI5
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -24,7 +25,7 @@ theorem factXIrred
     T_le_normalizer_Xz (T_le_centralizer_z h37 h38 h h3 hc hd)
   have htr : ∀ g ∈ kOf (fsuUL T L I) v₁,
       t⁻¹ * g * t ∈ kOf ⁅fsuVM T L I, CFSG.conjugate L t⁆ v₂ := fun g hg =>
-    conj_mem_kOf_of (fun w => by rw [V2_eq_conjugate ht, SecA.mem_conjugate_iff])
+    conj_mem_kOf_of (fun w => by rw [V2_eq_conjugate ht, ASVolI.ChIJK.burnsideI2BN_mem_conjugate])
       (conj_v2 h37 h38 h h3 hc hd) hg
   have hKQ := kOf_inf_le_pCoreOf h37 h38 h hc hd
   have hpow3 : ∀ {i : ℕ} {g : G}, i % 3 = 0 → x ^ i * g ∈ kOf (fsuUL T L I) v₁ →
@@ -53,17 +54,17 @@ theorem factXIrred
     have h1 := (Subgroup.mem_normalizer_iff.mp (hTY (T.inv_mem ht)) x).mp hxY
     rwa [inv_inv] at h1
   have htt : t * t ∈ Subgroup.normalizer (fsuUL T L I : Set G) :=
-    SecA.le_normalizer_commutator (X := T1 T L)
+    A5.le_normalizer_commutator (N := T1 T L)
       (inf_le_left.trans (SecA.le_normalizer_fsuVM T L I)) inf_le_right
       ⟨T.mul_mem ht ht, SecA.mul_self_mem_normalizer h37 h38 h ht htn⟩
   have hx'C : t⁻¹ * x * t ∈ Subgroup.centralizer (fsuUL T L I : Set G) := by
     rw [Subgroup.mem_centralizer_iff]
     intro u hu
     have hu2 : t * u * t⁻¹ ∈ ⁅fsuVM T L I, CFSG.conjugate L t⁆ := by
-      rw [← SecA.conjugate_commutator_fsuVM (SecA.le_fsuM T L ht), SecA.mem_conjugate_iff]
+      rw [← SecA.conjugate_commutator_fsuVM (SecA.le_fsuM T L ht), ASVolI.ChIJK.burnsideI2BN_mem_conjugate]
       have h1 := (Subgroup.mem_normalizer_iff.mp htt u).mp hu
       rwa [show t * (t * u * t⁻¹) * t⁻¹ = t * t * u * (t * t)⁻¹ by group]
-    have hxu := (Subgroup.mem_centralizer_iff.mp (V2_le_centralizer_L h37 h38 h ht htn hu2)) x hxL
+    have hxu := (Subgroup.mem_centralizer_iff.mp (SecA.commutator_conjugate_le_centralizer h37 h38 h ht htn hu2)) x hxL
     calc u * (t⁻¹ * x * t) = t⁻¹ * ((t * u * t⁻¹) * x) * t := by group
       _ = t⁻¹ * (x * (t * u * t⁻¹)) * t := by rw [hxu]
       _ = t⁻¹ * x * t * u := by group

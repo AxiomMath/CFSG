@@ -41,6 +41,8 @@ public import Mathlib.Tactic.NormNum.Parity
 public import Mathlib.Tactic.NormNum.Prime
 public import Mathlib.Tactic.NormNum.RealSqrt
 public import Mathlib.Topology.Sheaves.Presheaf
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Mathlib.Algebra.Ring.Parity
 
 public section
 
@@ -59,7 +61,7 @@ theorem subgroup_cases {p : ℕ} (hp : p.Prime) (hodd : Odd p)
   have hK : Nat.card (GaloisField 3 p) = 3 ^ p := GaloisField.card 3 p hp.ne_zero
   have hg : Nat.gcd (3 ^ p - 1) 2 = 2 := by
     refine Nat.gcd_eq_right ?_
-    obtain ⟨k, hk⟩ := odd_three_pow p
+    obtain ⟨k, hk⟩ := three_pow_odd p
     exact ⟨k, by omega⟩
   rcases CFSG.Glauberman.Dickson.huppert_II_8_27_dickson_psl2_subgroup_classification hK H with
     hEl | ⟨z, -, -, hcyc⟩ | ⟨z, hz, hHz, -⟩ | ⟨-, ⟨eA4⟩⟩ | ⟨h16, -⟩ | ⟨h5, -⟩ |
@@ -73,7 +75,7 @@ theorem subgroup_cases {p : ℕ} (hp : p.Prime) (hodd : Odd p)
     exact hz
   · right; right; left
     rw [Nat.card_congr eA4.toEquiv]
-    exact a4_card
+    exact card_alternatingGroup_four
   · exact absurd h16 (not_sixteen_dvd hodd)
   · exfalso
     rcases h5 with h | h
@@ -172,7 +174,7 @@ theorem isMulCommutative_of_coprime_six
   · exfalso
     rw [hRcard] at hR
     have h2 : 2 ∣ (3 ^ m) ^ 2 - 1 := by
-      obtain ⟨a, ha⟩ := odd_three_pow m
+      obtain ⟨a, ha⟩ := three_pow_odd m
       exact ⟨2 * a * a + 2 * a, by rw [ha]; ring_nf; omega⟩
     rw [Nat.mul_div_assoc _ h2] at hR
     have := Nat.Coprime.coprime_dvd_left ((dvd_pow_self 3 hm).mul_right _) hR

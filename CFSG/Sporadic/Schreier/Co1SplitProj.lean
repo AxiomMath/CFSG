@@ -3,6 +3,7 @@ module
 public import CFSG.Sporadic.Schreier.Co1SplitMono
 public import Certificates.Certificate16013
 public import CFSG.Sporadic.Schreier.Co1SignedCover
+import Certificates.Kernel.SporSch.Co1.Split
 
 public section
 
@@ -18,7 +19,7 @@ theorem split_data :
         (Data.liftPerms.getD i []).getD j 0 ∧
       Native.msSgn (Native.gRows i) j = (Data.liftSigns.getD i []).getD j 0) ∧
     ∀ j < 12, (Native.msSearch (Native.gRows 2) j).1 = j ∧ Native.msSgn (Native.gRows 2) j = 2 := by
-  have h := split_data_check
+  have h := CertificateChecks.KernelSporSch.Co1Split.data
   simp only [Native.splitDataCheck, Bool.and_eq_true, beq_iff_eq, List.all_eq_true,
     List.mem_range] at h
   exact ⟨h.1.1, h.1.2, h.2⟩
@@ -132,16 +133,13 @@ theorem proj_g
   rw [(msData_g i).1, (msData_g i).2]
   rfl
 
-theorem signedMatrix_two : signedMatrix id (fun _ => 2) = -1 :=
-  Certificates.certificate16013
-
 theorem proj_r :
     proj ⟨r, r_mem_A⟩ = -1 := by
   apply Units.ext
   rw [proj_val, neg_one_val]
   change signedMatrix (msData ((r : GL24) : Mat24)).1 (msData ((r : GL24) : Mat24)).2.2 = -1
   rw [msData_r.1, msData_r.2]
-  exact signedMatrix_two
+  exact CertificateChecks.Batch16013.signedMatrix_two_0
 
 theorem signedMatrix_eq_one {p : Fin 12 → Fin 12} {ε : Fin 12 → ZMod 3} (hε : ∀ j, ε j ≠ 0)
     (h : signedMatrix p ε = 1) : p = id ∧ ε = 1 := by
@@ -209,7 +207,7 @@ theorem ker_pow_three :
   · simp only [Pi.one_apply, one_mul]
 
 theorem r_sq : r ^ 2 = 1 := by
-  have h := split_conj_check
+  have h := CertificateChecks.KernelSporSch.Co1Split.conj
   simp only [Native.splitConjCheck, Bool.and_eq_true, beq_iff_eq, bne_iff_ne, ne_eq] at h
   have h1 : MRep (Native.mul (Native.gRows 2) (Native.gRows 2)) (g 2 * g 2) :=
     (g_rep 2).mul (g_rep 2)

@@ -1,6 +1,9 @@
 module
 
 public import CFSG.Quasithin.EmptyFaithful.S143LB
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
 
 public section
 
@@ -43,19 +46,6 @@ theorem fixed_gens : ∀ a : N6, n6Act (swap 0 1 * swap 1 2) a = a →
     n6Act (swap 3 4 * swap 4 5) a = a → a.1 = 1 := by
   decide +kernel
 
-theorem center_gens : ∀ σ : Perm (Fin 6), σ * (swap 0 1 * swap 1 2) = (swap 0 1 * swap 1 2) * σ →
-    σ * (swap 1 2 * swap 2 3) = (swap 1 2 * swap 2 3) * σ →
-    σ * (swap 2 3 * swap 3 4) = (swap 2 3 * swap 3 4) * σ →
-    σ * (swap 3 4 * swap 4 5) = (swap 3 4 * swap 4 5) * σ → σ = 1 := by
-  decide +kernel
-
-theorem gens_mem : swap (0 : Fin 6) 1 * swap 1 2 ∈ alternatingGroup (Fin 6) ∧
-    swap (1 : Fin 6) 2 * swap 2 3 ∈ alternatingGroup (Fin 6) ∧
-    swap (2 : Fin 6) 3 * swap 3 4 ∈ alternatingGroup (Fin 6) ∧
-    swap (3 : Fin 6) 4 * swap 4 5 ∈ alternatingGroup (Fin 6) := by
-  simp only [Perm.mem_alternatingGroup]
-  decide
-
 theorem c0123_sq_ne : c0123 ^ 2 ≠ 1 := by decide
 
 theorem c0123_pow_four : c0123 ^ 4 = 1 := by decide
@@ -63,14 +53,6 @@ theorem c0123_pow_four : c0123 ^ 4 = 1 := by decide
 theorem fixed_alt6 (a : N6) (h : ∀ σ ∈ alternatingGroup (Fin 6), n6Act σ a = a) : a = 1 :=
   Subtype.ext (fixed_gens a (h _ gens_mem.1) (h _ gens_mem.2.1) (h _ gens_mem.2.2.1)
     (h _ gens_mem.2.2.2))
-
-theorem center_alt6 (σ : Perm (Fin 6))
-    (h : ∀ τ ∈ alternatingGroup (Fin 6), σ * τ = τ * σ) : σ = 1 :=
-  center_gens σ (h _ gens_mem.1) (h _ gens_mem.2.1) (h _ gens_mem.2.2.1) (h _ gens_mem.2.2.2)
-
-theorem card_perm_six : Nat.card (Perm (Fin 6)) = 720 := by
-  rw [Nat.card_perm, Nat.card_eq_fintype_card, Fintype.card_fin]
-  rfl
 
 theorem isPGroup_of_sq {B : Subgroup (Perm (Fin 6))} (hB : ∀ b ∈ B, b * b = 1) :
     IsPGroup 2 ↥B := by

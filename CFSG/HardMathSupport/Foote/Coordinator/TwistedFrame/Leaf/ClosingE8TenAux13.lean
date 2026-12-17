@@ -103,14 +103,14 @@ theorem pair_pos2 {β₀ β₁ u₀ u₁ : Fin Tag.E8.rank → ℤ} (hu₀ : u�
     group
   have hQ : pinnedX Tag.E8 D.L u₀ (sgn νW u₀ * s) * pinnedX Tag.E8 D.L u₁ (sgn νW u₁ * d) ∈
       Qθ Tag.E8 D.L :=
-    mul_mem (pinnedX_mem_Qθ_of_mem_Deg1 hu₀ _) (pinnedX_mem_Qθ_of_mem_Deg1 hu₁ _)
+    mul_mem (IrredE6Aux.pinnedX_mem_Qθ_of_Deg1 hu₀ _) (IrredE6Aux.pinnedX_mem_Qθ_of_Deg1 hu₁ _)
   refine ⟨?_, ?_⟩
   · show (toSetup2 D H).h⁻¹ * baseChangeGL (algebraMap K D.L) l * (toSetup2 D H).h ∈ Qθ Tag.E8 D.L
     rw [e]
     exact hQ
   · unfold Cc
-    rw [e, (heisCoord_spec Tag.E8 D.L).mul _ (pinnedX_mem_Qθ_of_mem_Deg1 hu₀ _) _
-      (pinnedX_mem_Qθ_of_mem_Deg1 hu₁ _), (heisCoord_spec Tag.E8 D.L).pinnedX_deg1 u₀ hu₀,
+    rw [e, (heisCoord_spec Tag.E8 D.L).mul _ (IrredE6Aux.pinnedX_mem_Qθ_of_Deg1 hu₀ _) _
+      (IrredE6Aux.pinnedX_mem_Qθ_of_Deg1 hu₁ _), (heisCoord_spec Tag.E8 D.L).pinnedX_deg1 u₀ hu₀,
       (heisCoord_spec Tag.E8 D.L).pinnedX_deg1 u₁ hu₁]
 
 end Pos2

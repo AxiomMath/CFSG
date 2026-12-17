@@ -27,12 +27,9 @@ public import CFSG.LocalAnalysis.ComponentClassification.CatalogueBOrthogonalSca
 public import CFSG.LocalAnalysis.ComponentClassification.CatalogueBOrthogonalScalarSquareStructure
 public import CFSG.LocalAnalysis.ComponentClassification.CatalogueBOrthogonalSixStructure
 public import CFSG.LocalAnalysis.ComponentInitial.UnitaryHigherScalarSquareSplit
-public import CFSG.Sporadic.M23.M23Group
 public import CFSG.Sporadic.Th.Max3.Packet
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.External.Huppert.IV.theorem_3_3
 public import CFSG.ThirdParty.QiuzhenCFSG.Glauberman.DicksonSplitTorus
-public import Certificates.Certificate1
-public import Certificates.Certificate2
 
 public section
 

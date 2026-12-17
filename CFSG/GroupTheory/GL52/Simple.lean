@@ -19,25 +19,8 @@ theorem det_G52 (g : G52) : (g : M5).det = 1 := by
   have key : ∀ x : ZMod 2, x ≠ 0 → x = 1 := by decide
   exact key _ h
 
-theorem bijective_toGL_G52 :
-    Function.Bijective
-      (Matrix.SpecialLinearGroup.toGL : Matrix.SpecialLinearGroup (Fin 5) (ZMod 2) →* G52) :=
-  ⟨Matrix.SpecialLinearGroup.toGL_injective, fun g =>
-    ⟨⟨(g : M5), det_G52 g⟩, Units.ext (Matrix.SpecialLinearGroup.coe_GL_coe_matrix _)⟩⟩
-
-theorem center_SL_five_two_eq_bot :
-    Subgroup.center (Matrix.SpecialLinearGroup (Fin 5) (ZMod 2)) = ⊥ := by
-  refine eq_bot_iff.2 fun A hA => ?_
-  obtain ⟨r, hr, hrA⟩ := Matrix.SpecialLinearGroup.mem_center_iff.1 hA
-  have key : ∀ x : ZMod 2, x ^ 5 = 1 → x = 1 := by decide
-  rw [Fintype.card_fin] at hr
-  rw [Subgroup.mem_bot]
-  ext i j
-  rw [← hrA, key r hr]
-  simp
-
 @[expose] def G52EquivPSL : G52 ≃* Matrix.ProjectiveSpecialLinearGroup (Fin 5) (ZMod 2) :=
-  ((MulEquiv.ofBijective _ bijective_toGL_G52).symm.trans
+  ((MulEquiv.ofBijective _ Literature.GL52.bijective_toGL).symm.trans
     (QuotientGroup.quotientBot (G := Matrix.SpecialLinearGroup (Fin 5) (ZMod 2))).symm).trans
     (QuotientGroup.quotientMulEquivOfEq center_SL_five_two_eq_bot.symm)
 

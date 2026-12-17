@@ -15,6 +15,10 @@ public import CFSG.LocalAnalysis.StandardType.GGDepARefl
 public import CFSG.LocalAnalysis.StandardType.GGQTwoTransport
 public import CFSG.LocalAnalysis.StandardType.GGQ2S08CoreAbs
 public import Mathlib.LinearAlgebra.Basis.VectorSpace
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.RingTheory.Polynomial.Dickson
+import CFSG.Shared.LocalAnalysis.StandardType.GGQTwoTransport
+import CFSG.Shared.Mathlib.GroupTheory.Nilpotent
 
 public section
 
@@ -26,10 +30,6 @@ attribute [-instance] instAddCommGroupOfIsSimpleAddGroupOfIsNilpotent
 
 variable {G : Type} [Group G] {Bs L : Subgroup G} {x : G}
 
-private theorem ggQ2s08ct_zmod3_eq_one_or_neg_one :
-    ∀ c : ZMod 3, c ≠ 0 → c = 1 ∨ c = -1 := by
-  decide
-
 private theorem ggQ2s08ct_isRefl_ggLinRefl {n : ℕ} {g : Vn n ≃ₗ[ZMod 3] Vn n}
     (hg : IsRefl g) : GGLinRefl g := by
   obtain ⟨c, a, hac, hv⟩ := hg
@@ -37,41 +37,10 @@ private theorem ggQ2s08ct_isRefl_ggLinRefl {n : ℕ} {g : Vn n ≃ₗ[ZMod 3] Vn
   · rw [ggQ2CellDot_apply]; exact hac
   · intro v; rw [hv v, ggQ2CellDot_apply]
 
-private theorem ggQ2s08ct_isLinRefl_of_isReflLin {V : Type} [AddCommGroup V] [Module (ZMod 3) V]
-    {T : V ≃ₗ[ZMod 3] V} (h : IsReflLin T) : IsLinRefl T := by
-  obtain ⟨c, f, hfc, rfl⟩ := h
-  exact ⟨c, f, hfc, fun v => by rw [Module.reflection_apply]⟩
-
 private theorem ggQ2s08ct_isReflLin_of_isLinRefl {V : Type} [AddCommGroup V] [Module (ZMod 3) V]
     {T : V ≃ₗ[ZMod 3] V} (h : IsLinRefl T) : IsReflLin T := by
   obtain ⟨c, f, hfc, hT⟩ := h
   exact ⟨c, f, hfc, LinearEquiv.ext (fun v => by rw [hT v, Module.reflection_apply])⟩
-
-private theorem ggQ2s08ct_linRefl_conj {V V' : Type} [AddCommGroup V] [Module (ZMod 3) V]
-    [AddCommGroup V'] [Module (ZMod 3) V'] (κ : V ≃ₗ[ZMod 3] V')
-    {T : V ≃ₗ[ZMod 3] V} (h : GGLinRefl T) : GGLinRefl (ggLinConj κ T) := by
-  have h1 : IsLinRefl T := (ggDepA_linRefl_iff (p := 3) (by norm_num) T).mp h
-  have h2 : IsReflLin T := ggQ2s08ct_isReflLin_of_isLinRefl h1
-  have h3 : IsReflLin (ggLinConj κ T) := (ggLinConj_isReflLin κ T).mpr h2
-  exact (ggDepA_linRefl_iff (p := 3) (by norm_num) (ggLinConj κ T)).mpr
-    (ggQ2s08ct_isLinRefl_of_isReflLin h3)
-
-private lemma ggQ2s08ct_mem_span_map {V V' : Type} [AddCommGroup V] [Module (ZMod 3) V]
-    [AddCommGroup V'] [Module (ZMod 3) V'] (κ : V ≃ₗ[ZMod 3] V') (y : V) (v : V') :
-    v ∈ Submodule.span (ZMod 3) {κ y} ↔ κ.symm v ∈ Submodule.span (ZMod 3) {y} := by
-  have hmap : (Submodule.span (ZMod 3) {y}).map κ.toLinearMap =
-      Submodule.span (ZMod 3) {κ y} := by
-    rw [Submodule.map_span]
-    simp
-  rw [← hmap, Submodule.mem_map]
-  constructor
-  · rintro ⟨z, hz, hzv⟩
-    have hzv' : κ.symm v = z := by
-      rw [← hzv]
-      exact LinearEquiv.symm_apply_apply κ z
-    simpa [hzv'] using hz
-  · intro hv
-    exact ⟨κ.symm v, hv, by simp⟩
 
 private theorem ggQ2s08ct_isTransv_of_rank_one {n : ℕ} {a : Vn n ≃ₗ[ZMod 3] Vn n}
     (hrank : Module.finrank (ZMod 3) (ggLinMove a) = 1)
@@ -345,7 +314,7 @@ theorem ggQ2s08_bigC_test (hKG : GGReflClassLargeThree) [Finite G] (M : GGQ2LDat
       (ggQ2s08d_simple_refl M (e i)).2.1
     have hconv : s i = ggLinConj κ (ggLin (p := 3) M.model (M.simple (e i))) := rfl
     rw [hconv]
-    exact ggQ2s08ct_linRefl_conj κ hT'
+    exact ggQ2s08at_linRefl_conj κ hT'
   have hrrGGLin : GGLinRefl r := ggQ2s08ct_isRefl_ggLinRefl hrr
   have htrGGLin : GGLinRefl t := ggQ2s08ct_isRefl_ggLinRefl htr
   have hgen : R = Subgroup.closure {a | a ∈ R ∧ GGLinRefl a} := by
@@ -373,7 +342,7 @@ theorem ggQ2s08_bigC_test (hKG : GGReflClassLargeThree) [Finite G] (M : GGQ2LDat
     intro v
     constructor
     · intro hv
-      apply (ggQ2s08ct_mem_span_map κ M.xV v).mpr
+      apply (ggQ2s08at_mem_span_map κ M.xV v).mpr
       have hfix : κ.symm v ∈ ggFixedSubmodule (p := 3) M.model (ggAutomizer L Bs) := by
         rw [mem_ggFixedSubmodule_iff]
         intro φ hφ
@@ -388,7 +357,7 @@ theorem ggQ2s08_bigC_test (hKG : GGReflClassLargeThree) [Finite G] (M : GGQ2LDat
       rw [hWdef] at hw
       obtain ⟨φ, hφ, rfl⟩ := Subgroup.mem_map.mp hw
       have hmem : κ.symm v ∈ Submodule.span (ZMod 3) {M.xV} :=
-        (ggQ2s08ct_mem_span_map κ M.xV v).mp hv
+        (ggQ2s08at_mem_span_map κ M.xV v).mp hv
       have hfix : ggLin (p := 3) M.model φ (κ.symm v) = κ.symm v := by
         have hmem' : κ.symm v ∈ ggFixedSubmodule (p := 3) M.model (ggAutomizer L Bs) := by
           rwa [M.fixed_x]
@@ -490,7 +459,7 @@ theorem ggQ2s08_bigC_test (hKG : GGReflClassLargeThree) [Finite G] (M : GGQ2LDat
     rcases ggQ2s08_big_dichotomy M hlab hMW U hU with hle | hle
     · left
       intro s hs
-      apply (ggQ2s08ct_mem_span_map κ M.xV s).mpr
+      apply (ggQ2s08at_mem_span_map κ M.xV s).mpr
       exact hle (Submodule.mem_comap.mpr (by simpa using hs))
     · right
       have hmap : (M.coSpan).map κ.toLinearMap ≤ S := by
@@ -570,7 +539,7 @@ theorem ggQ2s08_bigC_test (hKG : GGReflClassLargeThree) [Finite G] (M : GGQ2LDat
     · exfalso
       have : g x₀ = 0 := by rw [hc, h0, zero_smul]
       exact hx0ne (g.injective (by rw [this, map_zero]))
-    · rcases ggQ2s08ct_zmod3_eq_one_or_neg_one c h0 with h1 | h1
+    · rcases omm_sign_eq c h0 with h1 | h1
       · left; exact hc.trans (by rw [h1]; simp)
       · right; exact hc.trans (by rw [h1]; exact neg_one_smul (ZMod 3) x₀)
   have hsmall_irr : 8 * Nat.card R < 3 ^ ((lab.rank + 1) * lab.rank / 2) := by
@@ -637,7 +606,7 @@ theorem ggQ2s08_bigC_test (hKG : GGReflClassLargeThree) [Finite G] (M : GGQ2LDat
       · obtain ⟨haR, cc, hcc0, hccx⟩ := ha
         refine hT.stab_mem a (hRA haR) ?_
         change a x₀ = x₀ ∨ a x₀ = -x₀
-        rcases ggQ2s08ct_zmod3_eq_one_or_neg_one cc hcc0 with h1 | h1
+        rcases omm_sign_eq cc hcc0 with h1 | h1
         · left; rw [hccx, h1, one_smul]
         · right; rw [hccx, h1, neg_one_smul]
     exact hle (by rw [hM0eq]; exact htR)
@@ -671,7 +640,7 @@ theorem ggQ2s08_bigC_test (hKG : GGReflClassLargeThree) [Finite G] (M : GGQ2LDat
       · exfalso
         have h1 : t x₀ = 0 := by rw [hc, h0, zero_smul]
         exact hx0ne (t.injective (by rw [h1, map_zero]))
-      · rcases ggQ2s08ct_zmod3_eq_one_or_neg_one c h0 with h1 | h1
+      · rcases omm_sign_eq c h0 with h1 | h1
         · left; exact hc.trans (by rw [h1]; simp)
         · right; exact hc.trans (by rw [h1]; exact neg_one_smul (ZMod 3) x₀)
     exact (htx (by simpa only [hx0def] using hfl)).elim

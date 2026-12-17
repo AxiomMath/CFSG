@@ -2,6 +2,9 @@ module
 
 public import CFSG.LocalAnalysis.StandardType.GGTableBTypeA
 public import CFSG.LocalAnalysis.StandardType.GGTableBTypeAEndDvd
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
+import CFSG.Mathlib.RingTheory.RootsOfUnity.Basic
 
 public section
 
@@ -35,7 +38,7 @@ theorem card_le_of_toral [Finite K] (hp : p.Prime) (hpK : p ∣ Nat.card K - 1) 
     congr 1
     funext k
     exact (hδ x k).symm
-  have hδ0 : ∀ x k, δ x k ≠ 0 := fun x k => diag_ne_zero (hDdiag x) k
+  have hδ0 : ∀ x k, δ x k ≠ 0 := fun x k => ne_zero_of_diagonal (hDdiag x) k
   set i₀ : Fin d := ⟨0, hd⟩ with hi₀
   have hpow : ∀ x k, δ x k ^ p = δ x i₀ ^ p := by
     intro x k
@@ -97,7 +100,7 @@ theorem card_le_of_toral [Finite K] (hp : p.Prime) (hpK : p ∣ Nat.card K - 1) 
     apply Subtype.ext
     rw [← hB x, ← hB y, hBy, map_mul, conjAut_scalar, one_mul]
   have hcard : Nat.card (S → rootsOfUnity p K) = p ^ (d - 1) := by
-    rw [Nat.card_fun, card_rootsOfUnity_of_dvd hp hpK, Nat.card_eq_fintype_card, Fintype.card_coe,
+    rw [Nat.card_fun, card_rootsOfUnity_prime hp hpK, Nat.card_eq_fintype_card, Fintype.card_coe,
       hS, Finset.card_compl, Finset.card_singleton, Fintype.card_fin]
   exact hcard ▸ Nat.card_le_card_of_injective f hinj
 
@@ -161,7 +164,7 @@ theorem recipeLinear_tableB_dvd (htor : GGPGLToralityInput) {d N p : ℕ} (hp : 
     · rw [h0, pow_zero] at hK
       omega
     · exact h0
-  have hp2 : p ≠ 2 := TypeA.prime_ne_two_of_dvd_two_pow_sub_one hm (hK ▸ hpK)
+  have hp2 : p ≠ 2 := ne_two_of_dvd_two_pow_sub_one hm (hK ▸ hpK)
   have hp3 : 3 ≤ p := by
     have := hp.two_le
     omega
@@ -175,7 +178,7 @@ theorem recipeLinear_tableB_dvd (htor : GGPGLToralityInput) {d N p : ℕ} (hp : 
     TypeA.congr_recipeEquiv_mem hφ
   rcases (show d = 3 ∨ d = 4 ∨ 5 ≤ d by omega) with h3 | h4' | h5
   · subst h3
-    exact ⟨0, TypeA.ggTorusLift_of_mulEquiv (TypeA.recipeEquiv 3 K)
+    exact ⟨0, TableBF4.ggTorusLift_of_mulEquiv (TypeA.recipeEquiv 3 K)
         (TypeA.ggTorusLift_zero (TypeA.two_dvd_card_projectiveSL (by norm_num))),
       TypeA.ggBstarBound_of_mulEquiv (TypeA.recipeEquiv 3 K) hI
         (TypeA.ggBstarBound_small_of_torality hp hpK (by norm_num) le_rfl htor'),
@@ -186,7 +189,7 @@ theorem recipeLinear_tableB_dvd (htor : GGPGLToralityInput) {d N p : ℕ} (hp : 
     have h1 : p ∣ 2 ^ 2 := by norm_num; exact hpd
     exact hp2 ((Nat.prime_dvd_prime_iff_eq hp Nat.prime_two).mp (hp.dvd_of_dvd_pow h1))
   · have hsec : TypeA.SLHasSections d K := TypeA.slHasSections_of_five_le h5
-    exact ⟨d - 2, TypeA.ggTorusLift_of_mulEquiv (TypeA.recipeEquiv d K)
+    exact ⟨d - 2, TableBF4.ggTorusLift_of_mulEquiv (TypeA.recipeEquiv d K)
         (TypeA.ggTorusLift_sub_two hp hpK hd hsec),
       TypeA.ggBstarBound_of_mulEquiv (TypeA.recipeEquiv d K) hI
         (TypeA.ggBstarBound_of_torality hp hp2 hd3 htor'),

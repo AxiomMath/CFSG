@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec5B513Dec
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec5B513Iso
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
 
 public section
 
@@ -9,25 +11,15 @@ namespace CFSG.OddStandard.SmallF3.Omega
 
 variable {G : Type} [Group G]
 
-private lemma sec5b513_prod_mul {K₃ K₄ : Subgroup G}
-    (hcomm : ∀ a ∈ K₃, ∀ b ∈ K₄, a * b = b * a)
-    {a a' : G} (_ha : a ∈ K₃) (ha' : a' ∈ K₃) {b b' : G} (hb : b ∈ K₄) (_hb' : b' ∈ K₄) :
-    (a * b) * (a' * b') = (a * a') * (b * b') := by
-  rw [mul_assoc a b (a' * b'), ← mul_assoc b a' b', (hcomm a' ha' b hb).symm,
-    mul_assoc a' b b', ← mul_assoc a a' (b * b')]
-
-private lemma sec5b513_conj_eq_of_comm {a x : G} (h : a * x = x * a) : x⁻¹ * a * x = a := by
-  rw [mul_assoc, h, ← mul_assoc, inv_mul_cancel, one_mul]
-
 private lemma sec5b513_conj_prod {K₃ K₄ : Subgroup G}
     (hcomm : ∀ a ∈ K₃, ∀ b ∈ K₄, a * b = b * a)
     {a u₃ : G} (ha : a ∈ K₃) (hu₃ : u₃ ∈ K₃) {b u₄ : G} (hb : b ∈ K₄) (hu₄ : u₄ ∈ K₄) :
     (u₃ * u₄)⁻¹ * (a * b) * (u₃ * u₄) = (u₃⁻¹ * a * u₃) * (u₄⁻¹ * b * u₄) := by
   have hu₃X : u₃⁻¹ * a * u₃ ∈ K₃ :=
     K₃.mul_mem (K₃.mul_mem (K₃.inv_mem hu₃) ha) hu₃
-  have h1 : u₃⁻¹ * b * u₃ = b := sec5b513_conj_eq_of_comm (hcomm u₃ hu₃ b hb).symm
+  have h1 : u₃⁻¹ * b * u₃ = b := sec5b_conj_eq_of_comm (hcomm u₃ hu₃ b hb).symm
   have h2 : u₄⁻¹ * (u₃⁻¹ * a * u₃) * u₄ = u₃⁻¹ * a * u₃ :=
-    sec5b513_conj_eq_of_comm (hcomm (u₃⁻¹ * a * u₃) hu₃X u₄ hu₄)
+    sec5b_conj_eq_of_comm (hcomm (u₃⁻¹ * a * u₃) hu₃X u₄ hu₄)
   have hconj₃ : u₃⁻¹ * (a * b) * u₃ = (u₃⁻¹ * a * u₃) * (u₃⁻¹ * b * u₃) := by
     simpa [inv_inv] using (conj_mul (b := u₃⁻¹) (a := a) (c := b)).symm
   have hconj₄ : u₄⁻¹ * ((u₃⁻¹ * a * u₃) * b) * u₄ =
@@ -69,10 +61,10 @@ private lemma sec5b513_gen_comm {K₃ K₄ : Subgroup G} (e₃ : ↥K₃ ≃* SL
     rw [hzX, mul_assoc, ← mul_assoc z z (b' * b₀), hz2, one_mul]
   calc ((v₃ * v₄)⁻¹ * (a₀ * b₀) * (v₃ * v₄)) * (a₀ * b₀)
       = (a' * b') * (a₀ * b₀) := by rw [hy]
-    _ = (a' * a₀) * (b' * b₀) := sec5b513_prod_mul hcomm ha'_mem ha₀ hb'_mem hb₀
+    _ = (a' * a₀) * (b' * b₀) := sec5b_mul_comm_prod hcomm ha'_mem ha₀ hb'_mem hb₀
     _ = (z * (a' * a₀)) * (z * (b' * b₀)) := key.symm
     _ = (a₀ * a') * (b₀ * b') := by rw [← ha_anti, ← hb_anti]
-    _ = (a₀ * b₀) * (a' * b') := (sec5b513_prod_mul hcomm ha₀ ha'_mem hb₀ hb'_mem).symm
+    _ = (a₀ * b₀) * (a' * b') := (sec5b_mul_comm_prod hcomm ha₀ ha'_mem hb₀ hb'_mem).symm
     _ = (a₀ * b₀) * ((v₃ * v₄)⁻¹ * (a₀ * b₀) * (v₃ * v₄)) := by rw [hy]
 
 theorem sec5b513_trans {K₃ K₄ : Subgroup G} (e₃ : ↥K₃ ≃* SL23) (e₄ : ↥K₄ ≃* SL23)
@@ -103,7 +95,7 @@ theorem sec5b513_gen {K₃ K₄ : Subgroup G} (e₃ : ↥K₃ ≃* SL23) (e₄ :
         (y₂⁻¹ * t * y₂) * t = t * (y₂⁻¹ * t * y₂) ∧ g = y₁ * y₂ := by
   obtain ⟨a₀, ha₀, b₀, hb₀, ht_eq, ha0, hb0⟩ :=
     sec5b513_decomp e₃ e₄ hcomm hz3 hz4 hz2 hz1 ht ht2 ht1 htz
-  obtain ⟨g₃, hg₃, g₄, hg₄, hg_eq⟩ := sec5b_mem_sup_of_comm hcomm hg
+  obtain ⟨g₃, hg₃, g₄, hg₄, hg_eq⟩ := LocalAnalysis.RankThreeTheoremC.u3l42_decomp hcomm hg
   obtain ⟨u₃, hu₃, hu₃4, hu₃g₃4⟩ := sec5b513_split e₃ hg₃
   obtain ⟨u₄, hu₄, hu₄4, hu₄g₄4⟩ := sec5b513_split e₄ hg₄
   have hX : u₃⁻¹ * g₃ ∈ K₃ := K₃.mul_mem (K₃.inv_mem hu₃) hg₃

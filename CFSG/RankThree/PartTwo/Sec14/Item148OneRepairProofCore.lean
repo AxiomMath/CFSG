@@ -2,6 +2,14 @@ module
 
 public import CFSG.RankThree.PartTwo.KFacts.AutKinds
 import CFSG.RankThree.PartTwo.Sec14.Item148OneRepairProofSylow
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.RankThree.PartTwo.Sec4.Notation
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Shared.Mathlib.Algebra.Group.End
 
 public section
 
@@ -12,79 +20,6 @@ open CFSG CFSG.RankThree.PartTwo.KFacts
 section General
 
 variable {G : Type*} [Group G]
-
-theorem card_sup_mul_card_inf148 {A B : Subgroup G}
-    (hAB : A ≤ Subgroup.normalizer (B : Set G)) :
-    Nat.card (A ⊔ B : Subgroup G) * Nat.card (A ⊓ B : Subgroup G) = Nat.card A * Nat.card B := by
-  have : (B.subgroupOf (A ⊔ B)).Normal := Subgroup.normal_subgroupOf_sup_of_le_normalizer hAB
-  have : (B.subgroupOf A).Normal := Subgroup.normal_subgroupOf_of_le_normalizer hAB
-  have e := QuotientGroup.quotientInfEquivProdNormalizerQuotient A B hAB
-  have h1 := Subgroup.card_eq_card_quotient_mul_card_subgroup (B.subgroupOf A)
-  have h2 := Subgroup.card_eq_card_quotient_mul_card_subgroup (B.subgroupOf (A ⊔ B))
-  have h3 : Nat.card (B.subgroupOf A) = Nat.card (A ⊓ B : Subgroup G) := by
-    rw [← Subgroup.card_map_of_injective A.subtype_injective, Subgroup.subgroupOf_map_subtype,
-      inf_comm]
-  have h4 : Nat.card (B.subgroupOf (A ⊔ B)) = Nat.card B :=
-    Nat.card_congr (Subgroup.subgroupOfEquivOfLe le_sup_right).toEquiv
-  rw [h2, h4, h1, h3, Nat.card_congr e.toEquiv]
-  ring
-
-theorem exists_mul_of_mem_sup148 {A B : Subgroup G}
-    (hBA : B ≤ Subgroup.normalizer (A : Set G)) {x : G} (hx : x ∈ A ⊔ B) :
-    ∃ a ∈ A, ∃ b ∈ B, x = a * b := by
-  let S : Subgroup G :=
-    { carrier := {x | ∃ a ∈ A, ∃ b ∈ B, x = a * b}
-      mul_mem' := by
-        rintro _ _ ⟨a, ha, b, hb, rfl⟩ ⟨a', ha', b', hb', rfl⟩
-        refine ⟨a * (b * a' * b⁻¹), A.mul_mem ha ((Subgroup.mem_normalizer_iff.mp (hBA hb) a').mp
-          ha'), b * b', B.mul_mem hb hb', by group⟩
-      one_mem' := ⟨1, A.one_mem, 1, B.one_mem, by simp⟩
-      inv_mem' := by
-        rintro _ ⟨a, ha, b, hb, rfl⟩
-        refine ⟨b⁻¹ * a⁻¹ * b⁻¹⁻¹, (Subgroup.mem_normalizer_iff.mp
-          ((Subgroup.normalizer _).inv_mem (hBA hb)) a⁻¹).mp (A.inv_mem ha), b⁻¹, B.inv_mem hb,
-          by group⟩ }
-  have hle : A ⊔ B ≤ S := sup_le (fun a ha => ⟨a, ha, 1, B.one_mem, by simp⟩)
-    (fun b hb => ⟨1, A.one_mem, b, hb, by simp⟩)
-  exact hle hx
-
-theorem le_normalizer_of_commute148 {A B : Subgroup G} (h : ∀ b ∈ B, ∀ a ∈ A, b * a = a * b) :
-    B ≤ Subgroup.normalizer (A : Set G) := by
-  intro b hb
-  rw [Subgroup.mem_normalizer_iff]
-  intro x
-  constructor
-  · intro hx
-    rw [h b hb x hx, mul_inv_cancel_right]
-    exact hx
-  · intro hx
-    have hc := h b hb (b * x * b⁻¹) hx
-    have h1 : x = b * x * b⁻¹ := by
-      calc x = b⁻¹ * ((b * x * b⁻¹) * b) := by group
-        _ = b⁻¹ * (b * (b * x * b⁻¹)) := by rw [hc]
-        _ = b * x * b⁻¹ := by group
-    rw [h1]
-    exact hx
-
-theorem mul_conj_mul_inv148 (σ : MulAut G) (w : G) :
-    σ * MulAut.conj w * σ⁻¹ = MulAut.conj (σ w) := by
-  ext y
-  simp only [MulAut.mul_apply, MulAut.conj_apply, map_mul, map_inv, MulAut.apply_inv_self]
-
-theorem conj_injective148 (hZ : Subgroup.center G = ⊥) :
-    Function.Injective (MulAut.conj : G →* MulAut G) := by
-  intro w w' h
-  have hc : w'⁻¹ * w ∈ Subgroup.center G := by
-    rw [Subgroup.mem_center_iff]
-    intro y
-    have h1 := congrArg (fun σ : MulAut G => σ y) h
-    simp only [MulAut.conj_apply] at h1
-    calc y * (w'⁻¹ * w) = w'⁻¹ * (w' * y * w'⁻¹) * w := by group
-      _ = w'⁻¹ * (w * y * w⁻¹) * w := by rw [h1]
-      _ = w'⁻¹ * w * y := by group
-  rw [hZ, Subgroup.mem_bot] at hc
-  calc w = w' * (w'⁻¹ * w) := by group
-    _ = w' := by rw [hc, mul_one]
 
 theorem zpow_eq_one_of_isInnerAut148 {α : MulAut G} (h3 : α ^ 3 = 1) (hα : ¬ IsInnerAut α)
     {j : ℤ} (hj : IsInnerAut (α ^ j)) : α ^ j = 1 := by
@@ -110,20 +45,11 @@ section Action
 
 variable {Γ : Type*} [Group Γ] {X E : Subgroup Γ}
 
-theorem coe_normalizerMonoidHom148 {g : Γ} (hg : g ∈ Subgroup.normalizer (X : Set Γ)) (x : X) :
-    ((X.normalizerMonoidHom ⟨g, hg⟩ x : X) : Γ) = g * x * g⁻¹ :=
-  rfl
-
-theorem normalizerMonoidHom_of_mem148 (w : X) :
-    X.normalizerMonoidHom ⟨(w : Γ), Subgroup.le_normalizer w.2⟩ = MulAut.conj w := by
-  ext y
-  rfl
-
 theorem normalizerMonoidHom_of_mem_centralizer148 {c : Γ}
     (hc : c ∈ Subgroup.centralizer (X : Set Γ)) (hcN : c ∈ Subgroup.normalizer (X : Set Γ)) :
     X.normalizerMonoidHom ⟨c, hcN⟩ = 1 := by
   ext y
-  rw [coe_normalizerMonoidHom148, MulAut.one_apply,
+  rw [StandardType.GGRootNorm.coe_normalizerMonoidHom, MulAut.one_apply,
     ← Subgroup.mem_centralizer_iff.mp hc y y.2, mul_inv_cancel_right]
 
 theorem mem_centralizer_of_normalizerMonoidHom148 {c : Γ}
@@ -132,7 +58,7 @@ theorem mem_centralizer_of_normalizerMonoidHom148 {c : Γ}
   rw [Subgroup.mem_centralizer_iff]
   intro y hy
   have h2 := congrArg (fun σ : MulAut X => ((σ ⟨y, hy⟩ : X) : Γ)) h1
-  simp only [coe_normalizerMonoidHom148, MulAut.one_apply] at h2
+  simp only [CFSG.StandardType.GGRootNorm.coe_normalizerMonoidHom, MulAut.one_apply] at h2
   calc y * c = c * y * c⁻¹ * c := by rw [h2]
     _ = c * y := by group
 
@@ -152,9 +78,9 @@ theorem mem_of_normalizerMonoidHom_eq_conj148 (hZ : Subgroup.center X = ⊥)
       apply Subtype.ext
       change b * g * b⁻¹ = g
       rw [hEc b hb g hg, mul_inv_cancel_right]
-    rw [mul_conj_mul_inv148] at h1
-    have h2 := congrArg Subtype.val (conj_injective148 hZ h1)
-    rw [coe_normalizerMonoidHom148] at h2
+    rw [Fischer.mul_conj_mul_inv] at h1
+    have h2 := congrArg Subtype.val (conj_injective_of_center_bot hZ h1)
+    rw [StandardType.GGRootNorm.coe_normalizerMonoidHom] at h2
     calc b * (w : Γ) = b * w * b⁻¹ * b := by group
       _ = w * b := by rw [h2]
   have hw3 : (w : Γ) ^ 3 = 1 := by
@@ -163,7 +89,7 @@ theorem mem_of_normalizerMonoidHom_eq_conj148 (hZ : Subgroup.center X = ⊥)
       have : (⟨g, hEN hg⟩ : Subgroup.normalizer (X : Set Γ)) ^ 3 = 1 :=
         Subtype.ext (by simpa using hE3 g hg)
       rw [this, map_one]
-    have h2 := congrArg Subtype.val (conj_injective148 hZ h1)
+    have h2 := congrArg Subtype.val (conj_injective_of_center_bot hZ h1)
     simpa using h2
   refine ⟨hcent _ hwE hw3, ?_⟩
   have hgw : g * (w : Γ)⁻¹ ∈ Subgroup.normalizer (X : Set Γ) :=
@@ -171,7 +97,7 @@ theorem mem_of_normalizerMonoidHom_eq_conj148 (hZ : Subgroup.center X = ⊥)
   refine mem_centralizer_of_normalizerMonoidHom148 hgw ?_
   have h1 : (⟨g * (w : Γ)⁻¹, hgw⟩ : Subgroup.normalizer (X : Set Γ)) =
       ⟨g, hEN hg⟩ * (⟨(w : Γ), Subgroup.le_normalizer w.2⟩)⁻¹ := rfl
-  rw [h1, map_mul, map_inv, hw, normalizerMonoidHom_of_mem148, mul_inv_cancel]
+  rw [h1, map_mul, map_inv, hw, normalizerMonoidHom_conj, mul_inv_cancel]
 
 theorem normalizerMonoidHom_pow_three148 (hEN : E ≤ Subgroup.normalizer (X : Set Γ))
     {g : Γ} (hg : g ∈ E) (hg3 : g ^ 3 = 1) : X.normalizerMonoidHom ⟨g, hEN hg⟩ ^ 3 = 1 := by
@@ -218,7 +144,7 @@ theorem zpow_eq_one_of_mul_mem148 (hEN : E ≤ Subgroup.normalizer (X : Set Γ))
     rw [this, map_mul, map_zpow, normalizerMonoidHom_of_mem_centralizer148 hc hcN, mul_one]
   have h2 : IsInnerAut (α ^ j) := by
     rw [← h1]
-    exact ⟨⟨a ^ j * c, hx⟩, (normalizerMonoidHom_of_mem148 ⟨a ^ j * c, hx⟩).symm⟩
+    exact ⟨⟨a ^ j * c, hx⟩, (normalizerMonoidHom_conj ⟨a ^ j * c, hx⟩).symm⟩
   have hαj := zpow_eq_one_of_isInnerAut148 hα3 ha h2
   have hα1 : α ≠ 1 := fun h => ha (h ▸ ⟨1, map_one _⟩)
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
@@ -266,9 +192,9 @@ theorem exists_inf_eq_zpowers148 [Finite Γ] (hZ : Subgroup.center X = ⊥)
   have haE' : Subgroup.zpowers a ≤ E := Subgroup.zpowers_le.mpr haE
   have hzE' : Subgroup.zpowers z ≤ E := Subgroup.zpowers_le.mpr hz
   have haNz : Subgroup.zpowers a ≤ Subgroup.normalizer (Subgroup.zpowers z : Set Γ) :=
-    le_normalizer_of_commute148 fun b hb y hy => hEc b (haE' hb) y (hzE' hy)
+    le_normalizer_of_forall_comm fun b hb y hy => hEc b (haE' hb) y (hzE' hy)
   have hcard_Z1 : Nat.card (Subgroup.zpowers a ⊔ Subgroup.zpowers z : Subgroup Γ) = 9 := by
-    have h := card_sup_mul_card_inf148 haNz
+    have h := card_sup_mul_card_inf_of_normalizes haNz
     rw [hinf_az, Subgroup.card_bot, mul_one, hcard_a, hcard_z] at h
     exact h
   have hZ1E : Subgroup.zpowers a ⊔ Subgroup.zpowers z ≤ E := sup_le haE' hzE'
@@ -276,8 +202,8 @@ theorem exists_inf_eq_zpowers148 [Finite Γ] (hZ : Subgroup.center X = ⊥)
     rw [eq_bot_iff]
     rintro x ⟨⟨-, hxX⟩, hxZ1⟩
     have hzNa : Subgroup.zpowers z ≤ Subgroup.normalizer (Subgroup.zpowers a : Set Γ) :=
-      le_normalizer_of_commute148 fun b hb y hy => hEc b (hzE' hb) y (haE' hy)
-    obtain ⟨y, hy, c, hc, rfl⟩ := exists_mul_of_mem_sup148 hzNa hxZ1
+      le_normalizer_of_forall_comm fun b hb y hy => hEc b (hzE' hb) y (haE' hy)
+    obtain ⟨y, hy, c, hc, rfl⟩ := exists_mul_of_sup hzNa hxZ1
     obtain ⟨j, rfl⟩ := Subgroup.mem_zpowers_iff.mp hy
     have h1 := zpow_eq_one_of_mul_mem148 hEN haE (hE3 a haE) ha (hzCX hc) (hzNX hc) hxX
     rw [h1, one_mul] at hxX ⊢
@@ -291,10 +217,10 @@ theorem exists_inf_eq_zpowers148 [Finite Γ] (hZ : Subgroup.center X = ⊥)
     exact congrArg Subtype.val hcen
   have hWN : E ⊓ X ≤ Subgroup.normalizer
       ((Subgroup.zpowers a ⊔ Subgroup.zpowers z : Subgroup Γ) : Set Γ) :=
-    le_normalizer_of_commute148 fun b hb y hy => hEc b hb.1 y (hZ1E hy)
+    le_normalizer_of_forall_comm fun b hb y hy => hEc b hb.1 y (hZ1E hy)
   have hcard : Nat.card ((E ⊓ X) ⊔ (Subgroup.zpowers a ⊔ Subgroup.zpowers z) : Subgroup Γ) =
       Nat.card (E ⊓ X : Subgroup Γ) * 9 := by
-    have h := card_sup_mul_card_inf148 hWN
+    have h := card_sup_mul_card_inf_of_normalizes hWN
     rw [hinf_W, Subgroup.card_bot, mul_one, hcard_Z1] at h
     exact h
   have hle : Nat.card ((E ⊓ X) ⊔ (Subgroup.zpowers a ⊔ Subgroup.zpowers z) : Subgroup Γ) ≤
@@ -352,7 +278,7 @@ theorem mem_of_not_isInnerAut148 [Finite Γ] (D : Subgroup (MulAut X))
   have huM : u ∈ M := by
     rw [hmemM]
     apply Subtype.ext
-    rw [hαdef, coe_normalizerMonoidHom148, hEc a haE u huE, mul_inv_cancel_right]
+    rw [hαdef, StandardType.GGRootNorm.coe_normalizerMonoidHom, hEc a haE u huE, mul_inv_cancel_right]
   have hsM : s ∈ M := (hmemM s).mpr hs
   have htM : t ∈ M := (hmemM t).mpr ht
   obtain ⟨v, hvu, hv3, hvn⟩ := exists_commute_pow_three_not_mem148 (M := M)
@@ -370,7 +296,7 @@ theorem mem_of_not_isInnerAut148 [Finite Γ] (D : Subgroup (MulAut X))
   have hvM : α (v : X) = (v : X) := (hmemM _).mp v.2
   have hva : a * v' = v' * a := by
     have h1 := congrArg Subtype.val hvM
-    rw [hαdef, coe_normalizerMonoidHom148] at h1
+    rw [hαdef, StandardType.GGRootNorm.coe_normalizerMonoidHom] at h1
     calc a * v' = a * v' * a⁻¹ * a := by group
       _ = v' * a := by rw [h1]
   have hvu' : (u : Γ) * v' = v' * (u : Γ) := by
@@ -423,11 +349,11 @@ theorem injective_and_range148 (D : Subgroup (MulAut X)) (hZ : Subgroup.center X
     rw [MonoidHom.comp_apply]
     have : Subgroup.inclusion hHN h =
         ⟨(x : Γ), Subgroup.le_normalizer x.2⟩ * ⟨a, hEN haE⟩ ^ j := Subtype.ext hxj
-    rw [this, map_mul, map_zpow, normalizerMonoidHom_of_mem148]
+    rw [this, map_mul, map_zpow, normalizerMonoidHom_conj]
   refine ⟨?_, ?_⟩
   · rw [injective_iff_map_eq_one]
     intro h h1
-    obtain ⟨x, hx, y, hy, hxy⟩ := exists_mul_of_mem_sup148 haN h.2
+    obtain ⟨x, hx, y, hy, hxy⟩ := exists_mul_of_sup haN h.2
     obtain ⟨j, rfl⟩ := Subgroup.mem_zpowers_iff.mp hy
     rw [himg h ⟨x, hx⟩ j hxy] at h1
     have hαj : IsInnerAut (α ^ j) := ⟨(⟨x, hx⟩ : X)⁻¹, by
@@ -435,7 +361,7 @@ theorem injective_and_range148 (D : Subgroup (MulAut X)) (hZ : Subgroup.center X
     have hαj1 := zpow_eq_one_of_isInnerAut148
       (normalizerMonoidHom_pow_three148 hEN haE (hE3 a haE)) ha hαj
     rw [hαj1, mul_one] at h1
-    have hx1 : (⟨x, hx⟩ : X) = 1 := conj_injective148 hZ (h1.trans (map_one _).symm)
+    have hx1 : (⟨x, hx⟩ : X) = 1 := conj_injective_of_center_bot hZ (h1.trans (map_one _).symm)
     have hajC : a ^ j ∈ Subgroup.centralizer (X : Set Γ) := by
       refine mem_centralizer_of_normalizerMonoidHom148 (Subgroup.zpow_mem _ (hEN haE) j) ?_
       have : (⟨a ^ j, Subgroup.zpow_mem _ (hEN haE) j⟩ : Subgroup.normalizer (X : Set Γ)) =
@@ -451,7 +377,7 @@ theorem injective_and_range148 (D : Subgroup (MulAut X)) (hZ : Subgroup.center X
   · ext d
     constructor
     · rintro ⟨h, rfl⟩
-      obtain ⟨x, hx, y, hy, hxy⟩ := exists_mul_of_mem_sup148 haN h.2
+      obtain ⟨x, hx, y, hy, hxy⟩ := exists_mul_of_sup haN h.2
       obtain ⟨j, rfl⟩ := Subgroup.mem_zpowers_iff.mp hy
       rw [himg h ⟨x, hx⟩ j hxy]
       exact D.mul_mem (hInn _) (D.zpow_mem haD j)
@@ -563,15 +489,6 @@ structure AutFacts148 (L : Type*) [Group L] (D : Subgroup (MulAut L)) : Prop whe
 
 variable {L M : Type*} [Group L] [Group M]
 
-theorem congr_conj148 (e : L ≃* M) (w : L) :
-    MulAut.congr e (MulAut.conj w) = MulAut.conj (e w) := by
-  ext x
-  simp [MulAut.congr_apply, MulAut.conj_apply, map_mul, map_inv]
-
-theorem congr_apply_apply148 (e : L ≃* M) (α : MulAut L) (x : L) :
-    MulAut.congr e α (e x) = e (α x) := by
-  simp [MulAut.congr_apply]
-
 theorem AutFacts148.congr (e : L ≃* M) {D : Subgroup (MulAut M)} (h : AutFacts148 M D) :
     AutFacts148 L (D.comap (MulAut.congr e).toMonoidHom) where
   center_eq_bot := by
@@ -586,7 +503,7 @@ theorem AutFacts148.congr (e : L ≃* M) {D : Subgroup (MulAut M)} (h : AutFacts
     rw [Subgroup.mem_bot]
     exact e.injective (hex.trans (map_one e).symm)
   conj_mem := fun w => by
-    rw [Subgroup.mem_comap, MulEquiv.coe_toMonoidHom, congr_conj148]
+    rw [Subgroup.mem_comap, MulEquiv.coe_toMonoidHom, congr_conj_eq]
     exact h.conj_mem (e w)
   inner_mul_pow := fun α β hα3 hβ3 hαβ hα => by
     obtain ⟨k, hk⟩ := h.inner_mul_pow (MulAut.congr e α) (MulAut.congr e β)
@@ -600,7 +517,7 @@ theorem AutFacts148.congr (e : L ≃* M) {D : Subgroup (MulAut M)} (h : AutFacts
     have hfix : ∀ y : M, MulAut.congr e α y = y → α (e.symm y) = e.symm y := by
       intro y hy
       apply e.injective
-      rw [← congr_apply_apply148, MulEquiv.apply_symm_apply]
+      rw [← mulAut_congr_apply_apply, MulEquiv.apply_symm_apply]
       exact hy
     refine ⟨e.symm s, e.symm t, hfix s hs, hfix t ht, ?_, ?_, ?_, ?_, ?_⟩
     · intro h1

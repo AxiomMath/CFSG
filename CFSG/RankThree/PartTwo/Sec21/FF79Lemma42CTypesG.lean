@@ -6,6 +6,13 @@ public import CFSG.GroupTheory.LocalCores.Layer.CentralExtension
 public import CFSG.Open.StatedZModTwo
 public import CFSG.LocalAnalysis.ComponentClassification.GHarrisGL3
 public import CFSG.GroupTheory.GL52.OrderThreeTwo
+import CFSG.Mathlib.GroupTheory.GroupAction.Iwasawa
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.GroupTheory.Sylow
+import CFSG.Shared.GroupTheory.GL52.OrderThreeFour
+import CFSG.Shared.LinearAlgebra.LinearGroups.ProjectiveSimple_2
+import CFSG.Shared.Mathlib.Tactic.Group
+import CFSG.Shared.RankThree.PartTwo.Sec21.FF79Vocab_3
 
 public section
 
@@ -59,7 +66,7 @@ theorem trace_of_mem_K4 {k : G52} (hk : k ∈ ord3K4) (h3 : orderOf k = 3) :
   have hP₀card : Nat.card P₀ = 3 := card_sylow_of_card_eq_prime_mul hcard (by norm_num) P₀
   have hP₀eq : (P₀ : Subgroup ↥ord3K4) = Subgroup.zpowers y' :=
     (Subgroup.eq_of_le_of_card_ge hP₀ (by rw [hP₀card, Nat.card_zpowers, hy'3])).symm
-  obtain ⟨c, hc⟩ := exists_eq_map_conj_sylow P₀ Q
+  obtain ⟨c, hc⟩ := sylow_eq_map_conj P₀ Q
   have hkQ : k' ∈ (Q : Subgroup ↥ord3K4) := hQ (Subgroup.mem_zpowers k')
   rw [hc, hP₀eq] at hkQ
   obtain ⟨z, hz, hzk⟩ := Subgroup.mem_map.mp hkQ
@@ -95,22 +102,6 @@ theorem trace_of_mem_K4 {k : G52} (hk : k ∈ ord3K4) (h3 : orderOf k = 3) :
       exact ⟨d, by rw [← hd, conj_pow]⟩
     rw [show (2 : ℤ) = ((2 : ℕ) : ℤ) from rfl, zpow_natCast, trace_eq_of_isConj h2,
       Units.val_pow_eq_pow_val, coe_ord3T4, trace_T4_sq]
-
-private theorem layer_eq_of_normal_quasisimple {Y : Type*} [Group Y] (E : Subgroup Y) [E.Normal]
-    (hE : CFSG.IsQuasisimple ↥E) (hsolv : Group.IsSolvable (Y ⧸ E)) : CFSG.layer Y = E := by
-  refine le_antisymm (sSup_le fun K hK => ?_)
-    (le_sSup ⟨hE, Subgroup.Normal.isSubnormal inferInstance⟩)
-  have : Group.IsPerfect ↥K := hK.1.1
-  let f : ↥K →* Y ⧸ E := (QuotientGroup.mk' E).comp K.subtype
-  have : Group.IsPerfect ↥f.range := Group.IsPerfect.range f
-  have := hsolv
-  intro x hx
-  by_contra hxE
-  have hnt : Nontrivial ↥f.range := by
-    refine ⟨⟨⟨f ⟨x, hx⟩, ⟨⟨x, hx⟩, rfl⟩⟩, 1, fun h => hxE ?_⟩⟩
-    have h1 : f ⟨x, hx⟩ = 1 := congrArg Subtype.val h
-    exact (QuotientGroup.eq_one_iff x).mp h1
-  exact Group.IsPerfect.not_isSolvable ↥f.range inferInstance
 
 private theorem lay_eq_of_sup {A K C : Subgroup G} (hsup : A ⊔ K = C)
     (hcomm : ∀ a ∈ A, ∀ k ∈ K, a * k = k * a) (hA : ∀ a ∈ A, ∀ b ∈ A, a * b = b * a)
@@ -155,31 +146,10 @@ private theorem lay_eq_of_sup {A K C : Subgroup G} (hsup : A ⊔ K = C)
   have : Group.IsSolvable ↥(A.subgroupOf C) := Group.isSolvable_of_comm fun a b =>
     Subtype.ext (Subtype.ext (hA _ (Subgroup.mem_subgroupOf.mp a.2) _
       (Subgroup.mem_subgroupOf.mp b.2)))
-  have hlay := layer_eq_of_normal_quasisimple (K.subgroupOf C) hE
+  have hlay := OddStandard.SmallF3.Omega.LayerS6.layer_eq_of_normal_quasisimple (K.subgroupOf C) hE
     (Group.isSolvable_of_surjective hψ)
   show (CFSG.layer ↥C).map C.subtype = K
   rw [hlay, Subgroup.subgroupOf_map_subtype, inf_of_le_left hKC]
-
-private theorem exists_mul_ne_of_not_prime {Q : Type*} [Group Q] [IsSimpleGroup Q]
-    (hQ : ¬ (Nat.card Q).Prime) : ∃ a b : Q, a * b ≠ b * a := by
-  by_contra h
-  simp only [not_exists, ne_eq, not_not] at h
-  let : CommGroup Q := { (inferInstance : Group Q) with mul_comm := h }
-  exact hQ IsSimpleGroup.prime_card
-
-private theorem isLnq_of_equiv_SL2F4 {K : Subgroup G}
-    (e : K ≃* Matrix.SpecialLinearGroup (Fin 2) F4) : IsLnq 2 2 2 K :=
-  ⟨⟨Nat.prime_two, by norm_num, le_rfl, by decide, by decide⟩, F4, inferInstance, inferInstance,
-    card_F4.trans (by norm_num),
-    ⟨e.trans (((QuotientGroup.quotientMulEquivOfEq ord3_center_SL2_F4).trans
-      QuotientGroup.quotientBot).symm.trans
-        (CFSG.Assembly.LowTwoRank.projectiveSpecialLinearGroupEquivStatedProj 2 F4))⟩⟩
-
-private theorem isLnq_of_equiv_GL3 {K : Subgroup G} (e : K ≃* GL (Fin 3) (ZMod 2)) :
-    IsLnq 3 2 1 K :=
-  CFSG.Open.StatedAPI.statedClassicalModel_psl_of_mulEquiv_statedSL_zmod_two le_rfl
-    (e.trans (Subgroup.topEquiv.symm.trans (MulEquiv.subgroupCongr
-      (CFSG.Open.StatedAPI.statedSL_eq_top_of_card_two (K := ZMod 2) (by simp) 3).symm)))
 
 
 private theorem isInnerDirectProduct_map' {A B C : Subgroup G52} (f : G52 →* G52)
@@ -205,13 +175,13 @@ theorem g52_type {y : G52} (hy : orderOf y = 3) :
     have hdp : IsInnerDirectProduct (Subgroup.zpowers (c * ord3T2 * c⁻¹)) (ord3K2.map f)
         (Cen (c * ord3T2 * c⁻¹)) := by
       have h := isInnerDirectProduct_map' f hinj ord3_centralizer_T2
-      rwa [MonoidHom.map_zpowers, hf, ← centralizer_conj] at h
+      rwa [MonoidHom.map_zpowers, hf, ← Assembly.Dichotomy.centralizer_conj_eq] at h
     obtain ⟨e2⟩ := ord3_K2_equiv_GL
-    have := CFSG.ComponentClassification.GHarris.isSimpleGroup_GL32_gh
+    have := ProperTwoGeneratedCore.CosetNormalizerSinger.isSimpleGroup_GL_three_zmod_two
     let eK : ↥(ord3K2.map f) ≃* GL (Fin 3) (ZMod 2) :=
       (Subgroup.equivMapOfInjective ord3K2 f hinj).symm.trans e2
     have : IsSimpleGroup ↥(ord3K2.map f) := eK.isSimpleGroup
-    have hnab : ∃ a b : ↥(ord3K2.map f), a * b ≠ b * a := exists_mul_ne_of_not_prime (by
+    have hnab : ∃ a b : ↥(ord3K2.map f), a * b ≠ b * a := exists_noncomm_of_simple_of_not_prime (by
       rw [Nat.card_congr eK.toEquiv, CFSG.ComponentClassification.GHarris.card_GL32_gh]
       norm_num)
     refine ⟨ord3K2.map f, lay_eq_of_sup hdp.1 hdp.2.2 ?_ hnab, hdp, Or.inr ⟨?_, ?_⟩, ?_⟩
@@ -221,7 +191,7 @@ theorem g52_type {y : G52} (hy : orderOf y = 3) :
       exact (Commute.zpow_zpow_self _ i j).eq
     · rw [trace_eq_of_isConj (isConj_iff.mpr ⟨c, rfl⟩), coe_ord3T2]
       exact syl3_trace_ab.1
-    · exact isLnq_of_equiv_GL3 eK
+    · exact FF81.isLnq_of_mulEquiv_gl_three_two eK
     · rintro _ ⟨k₀, hk₀, rfl⟩ h3
       have h3' : orderOf k₀ = 3 := (orderOf_injective f hinj k₀).symm.trans h3
       rw [trace_eq_of_isConj (isConj_iff.mpr ⟨c, rfl⟩), coe_ord3T2, syl3_trace_ab.1,
@@ -235,13 +205,13 @@ theorem g52_type {y : G52} (hy : orderOf y = 3) :
     have hdp : IsInnerDirectProduct (Subgroup.zpowers (c * ord3T4 * c⁻¹)) (ord3K4.map f)
         (Cen (c * ord3T4 * c⁻¹)) := by
       have h := isInnerDirectProduct_map' f hinj ord3_centralizer_T4
-      rwa [MonoidHom.map_zpowers, hf, ← centralizer_conj] at h
+      rwa [MonoidHom.map_zpowers, hf, ← Assembly.Dichotomy.centralizer_conj_eq] at h
     obtain ⟨e4⟩ := ord3_K4_equiv
     have := ord3_isSimple_SL2_F4
     let eK : ↥(ord3K4.map f) ≃* Matrix.SpecialLinearGroup (Fin 2) F4 :=
       (Subgroup.equivMapOfInjective ord3K4 f hinj).symm.trans e4
     have : IsSimpleGroup ↥(ord3K4.map f) := eK.isSimpleGroup
-    have hnab : ∃ a b : ↥(ord3K4.map f), a * b ≠ b * a := exists_mul_ne_of_not_prime (by
+    have hnab : ∃ a b : ↥(ord3K4.map f), a * b ≠ b * a := exists_noncomm_of_simple_of_not_prime (by
       rw [Nat.card_congr eK.toEquiv, ord3_card_SL2_F4]
       norm_num)
     refine ⟨ord3K4.map f, lay_eq_of_sup hdp.1 hdp.2.2 ?_ hnab, hdp, Or.inl ⟨?_, ?_⟩, ?_⟩

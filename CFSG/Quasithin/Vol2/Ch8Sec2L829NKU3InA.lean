@@ -8,20 +8,6 @@ namespace CFSG.Quasithin.H13.L829NK.U3In
 
 open CFSG.Open CFSG.SectionRank.ClassicalEven Matrix
 
-theorem charP_two_of_natCard_eq {K : Type} [Field K] [Finite K] {n : ℕ}
-    (h : Nat.card K = (2 ^ n) ^ 2) : CharP K 2 := by
-  have := Fintype.ofFinite K
-  obtain ⟨k, hp, hk⟩ := FiniteField.card K (ringChar K)
-  have h2 : ringChar K ^ (k : ℕ) = 2 ^ (2 * n) := by
-    rw [← hk, ← Nat.card_eq_fintype_card, h, ← pow_mul, mul_comm]
-  have hdvd : ringChar K ∣ 2 := by
-    refine hp.dvd_of_dvd_pow (n := 2 * n) ?_
-    rw [← h2]
-    exact dvd_pow_self _ k.ne_zero
-  have hr : ringChar K = 2 := (Nat.prime_dvd_prime_iff_eq hp Nat.prime_two).1 hdvd
-  have := ringChar.charP K
-  rwa [hr] at this
-
 section Witness
 
 variable {K : Type} [Field K]

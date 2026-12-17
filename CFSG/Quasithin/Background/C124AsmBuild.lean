@@ -4,6 +4,8 @@ public import CFSG.Quasithin.Background.C124AsmEntry
 public import CFSG.Quasithin.Background.C124AsmNormal
 public import CFSG.Quasithin.Background.C124B51Hyp
 public import CFSG.Quasithin.Background.C1GNNotation
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.GroupTheory.IsPerfect
 
 set_option linter.unusedSectionVars false
 
@@ -35,7 +37,7 @@ theorem concl1_of_baum_eq {X T V L R : Subgroup G} (hT : IsSylowTwoOf T X)
 theorem pCoreOf_eq_pCoreOf_inf {X V : Subgroup G} (hred : IsTwoReducedIn X V) :
     pCoreOf 2 X = pCoreOf 2 (X ⊓ Subgroup.centralizer (V : Set G)) := by
   have hQC : pCoreOf 2 X ≤ X ⊓ Subgroup.centralizer (V : Set G) :=
-    le_inf (pCoreOf_le 2 X) (pCoreOf_le_centralizer hred)
+    le_inf (pCoreOf_le 2 X) (H13.U3.pCoreOf_le_centralizer_of_reduced hred)
   have hXC : X ≤
       Subgroup.normalizer ((X ⊓ Subgroup.centralizer (V : Set G) : Subgroup G) : Set G) :=
     fun x hx => by

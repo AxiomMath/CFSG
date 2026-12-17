@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec5CNPair
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
 
 public section
 
@@ -16,16 +18,6 @@ variable {G : Type} [Group G]
 theorem sec5cn_comm_of_conj {g x : G} (h : g⁻¹ * x * g = x) : g * x = x * g := by
   calc g * x = g * (g⁻¹ * x * g) := by rw [h]
     _ = x * g := by group
-
-theorem sec5cn_pow4_of_mul_self {x : G} (h : x * x = 1) : x ^ 4 = 1 := by
-  have h2 : x ^ 2 = 1 := by rw [pow_two]; exact h
-  calc x ^ 4 = (x ^ 2) ^ 2 := by rw [← pow_mul]
-    _ = 1 := by rw [h2, one_pow]
-
-theorem sec5cn_conj_mem {N : Subgroup G} {g x : G} (hg : g ∈ normalizer (N : Set G))
-    (hx : x ∈ N) : g⁻¹ * x * g ∈ N := by
-  have := (Subgroup.mem_normalizer_iff.mp (inv_mem hg) x).mp hx
-  simpa using this
 
 section Swap
 
@@ -72,7 +64,7 @@ theorem sec5cn_odd_cent (hπ : Sec5CNPi π K₁ K₂ z) (hz1 : z ≠ 1)
     (hρ : ρ ∈ normalizer ((K₁ ⊔ K₂ : Subgroup G) : Set G))
     (hρQ : ∀ q ∈ K₁ ⊔ K₂, q ^ 4 = 1 → q * ρ = ρ * q) {κ : G} (hκ : κ ∈ K₁ ⊔ K₂)
     (hodd : Odd (orderOf κ)) : κ * ρ = ρ * κ := by
-  have hκ' : ρ⁻¹ * κ * ρ ∈ K₁ ⊔ K₂ := sec5cn_conj_mem hρ hκ
+  have hκ' : ρ⁻¹ * κ * ρ ∈ K₁ ⊔ K₂ := conj_inv_mem_of_mem_normalizer hρ hκ
   have hw : κ⁻¹ * (ρ⁻¹ * κ * ρ) = 1 ∨ κ⁻¹ * (ρ⁻¹ * κ * ρ) = z := by
     refine hπ.cent_q (mul_mem (inv_mem hκ) hκ') fun q hq hq4 => ?_
     have hq2 : κ * q * κ⁻¹ ∈ K₁ ⊔ K₂ := mul_mem (mul_mem hκ hq) (inv_mem hκ)
@@ -114,7 +106,7 @@ theorem sec5cn_odd_cent (hπ : Sec5CNPi π K₁ K₂ z) (hz1 : z ≠ 1)
 theorem sec5cn_agree (hπ : Sec5CNPi π K₁ K₂ z) {q s : G} (hq : q ∈ K₁ ⊔ K₂) (hq4 : q ^ 4 = 1)
     (hs : s ∈ K₁ ⊔ K₂) (hs2 : s * s = 1) (hρs : ρ * s = s * ρ) (hρz : ρ * z = z * ρ) :
     (q⁻¹ * (ρ⁻¹ * q * ρ)) * s = s * (q⁻¹ * (ρ⁻¹ * q * ρ)) := by
-  have hs4 : s ^ 4 = 1 := sec5cn_pow4_of_mul_self hs2
+  have hs4 : s ^ 4 = 1 := pow_four_of_mul_self_eq_one hs2
   have hρs' : ρ⁻¹ * s * ρ = s := by
     calc ρ⁻¹ * s * ρ = ρ⁻¹ * (s * ρ) := by group
       _ = ρ⁻¹ * (ρ * s) := by rw [hρs]
@@ -177,7 +169,7 @@ theorem sec5cn_fix_Q (hπ : Sec5CNPi π K₁ K₂ z) {a b : G} {E : Subgroup G} 
     (hzE : z ∈ E) (haE : a ∈ E) (hbE : b ∈ E) (hE2 : ∀ x ∈ E, x * x = 1)
     (hEρ : ∀ x ∈ E, x * ρ = ρ * x) (hρ : ρ ∈ normalizer ((K₁ ⊔ K₂ : Subgroup G) : Set G))
     (hρ3 : ρ ^ 3 = 1) {q : G} (hq : q ∈ K₁ ⊔ K₂) (hq4 : q ^ 4 = 1) : q * ρ = ρ * q := by
-  have hq' : ρ⁻¹ * q * ρ ∈ K₁ ⊔ K₂ := sec5cn_conj_mem hρ hq
+  have hq' : ρ⁻¹ * q * ρ ∈ K₁ ⊔ K₂ := conj_inv_mem_of_mem_normalizer hρ hq
   have hq'4 : (ρ⁻¹ * q * ρ) ^ 4 = 1 := by
     rw [show ρ⁻¹ * q * ρ = ρ⁻¹ * q * ρ⁻¹⁻¹ from by rw [inv_inv], conj_pow, hq4]
     group

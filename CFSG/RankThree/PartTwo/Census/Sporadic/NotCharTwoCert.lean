@@ -1,6 +1,7 @@
 module
 
 public import CFSG.RankThree.PartTwo.Census.Sporadic.RankFourCert
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -516,30 +517,6 @@ theorem not_isCharTwoType_of_nc2Check [Inhabited M] (D : NC2Data) (h : NC2Data.c
   exact not_isCharTwoType_of_sylow_inf hL (hSC.trans hCL) (hS₂C.trans hCL) hc₁ hc₂ (hCL hx) hx1
     hxo hxc
 
-omit Sp in
-theorem normalizer_zpowers_eq_centralizer {U : Type*} [Group U] {t : U} (ht : orderOf t = 2) :
-    Subgroup.normalizer ((Subgroup.zpowers t : Subgroup U) : Set U) =
-      Subgroup.centralizer ({t} : Set U) := by
-  apply le_antisymm
-  · intro g hg
-    have hmem := (Subgroup.mem_normalizer_iff.mp hg t).mp (Subgroup.mem_zpowers t)
-    obtain ⟨k, e⟩ := Subgroup.mem_zpowers_iff.mp hmem
-    rw [← zpow_mod_orderOf, ht] at e
-    rw [Subgroup.mem_centralizer_singleton_iff]
-    have hk : k % ((2 : ℕ) : ℤ) = 0 ∨ k % ((2 : ℕ) : ℤ) = 1 := by omega
-    rcases hk with hk | hk
-    · exfalso
-      rw [hk, zpow_zero, eq_comm, conj_eq_one_iff] at e
-      rw [e, orderOf_one] at ht
-      omega
-    · rw [hk, zpow_one] at e
-      calc g * t = g * t * g⁻¹ * g := by group
-        _ = t * g := by rw [← e]
-  · intro g hg
-    refine Subgroup.centralizer_le_normalizer _ (Subgroup.mem_centralizer_iff.mpr ?_)
-    rintro _ ⟨m, rfl⟩
-    exact (Commute.zpow_left (Subgroup.mem_centralizer_singleton_iff.1 hg).symm m).eq
-
 theorem not_isCharTwoType_of_nc2Check' [Inhabited M] (D : NC2Data) (h : NC2Data.check O D = true)
     [Finite (NativeSporadic.seedMonoid p d 1 D.base.seedA D.base.seedB)ˣ]
     (hC : ∀ u : (NativeSporadic.seedMonoid p d 1 D.base.seedA D.base.seedB)ˣ, orderOf u = 2 →
@@ -571,13 +548,6 @@ theorem not_isCharTwoType_of_nc2Check' [Inhabited M] (D : NC2Data) (h : NC2Data.
     (hLC.ge hx) hx1 hxo hxc
 
 end OpsSpec
-
-theorem factorization_two_of_eq {n a m : ℕ} (h : n = 2 ^ a * m) (hm : m % 2 = 1) :
-    n.factorization 2 = a := by
-  have hm0 : m ≠ 0 := by omega
-  rw [h, Nat.factorization_mul (by positivity) hm0, Finsupp.add_apply,
-    Nat.Prime.factorization_pow Nat.prime_two, Finsupp.single_eq_same,
-    Nat.factorization_eq_zero_of_not_dvd (by omega), add_zero]
 
 theorem excluded433_sporadic_of_not_isCharTwoType {s : TauCeti.SporadicName} {T : Type}
     [Group T] (e : IsSimpleGroup s.Group → Nonempty (s.Group ≃* T)) (hT : ¬ IsCharTwoType T) :

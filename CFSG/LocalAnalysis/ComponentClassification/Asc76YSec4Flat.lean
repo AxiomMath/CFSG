@@ -7,6 +7,7 @@ public import CFSG.LocalAnalysis.ComponentClassification.Asc76XMain
 public import CFSG.LocalAnalysis.ComponentClassification.Asc76HallDihedral
 public import CFSG.LocalAnalysis.ComponentClassification.Asc76YSec4D16
 public import CFSG.LocalAnalysis.ComponentClassification.Asc76YSec4D24
+import CFSG.Shared.Goldschmidt.Final
 
 public section
 

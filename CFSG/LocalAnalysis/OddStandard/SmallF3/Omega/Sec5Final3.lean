@@ -17,7 +17,6 @@ public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec5L512H
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec5L510
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec5BZClass
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec5InputsB2
-public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec5BFact59Spec
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec5OFacts
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec5OFinal
 public import CFSG.ClassicalInvolution.QuaternionStructure
@@ -55,7 +54,7 @@ public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Section4.SecondCaseEq
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Section4.SecondCaseEquationTenStructuralIdentities
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Section4.SecondCasePSL2FieldProjectionArithmetic
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Section4.SecondCasePSL2OrderPSubgroupCount
-public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Suzuki.OddGraphReconstruction
+import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec5BFact59Star
 
 public section
 
@@ -90,9 +89,9 @@ theorem aschOmega6MinusZ2_of_inputs3 (h3 : Asc82Sec3Results) (h34a : Asc82Lemma3
   have hs56 : Asc82Step56 := asc82Step56_of h52b h53 h54 h3.l37 hZ i.tab i.tab56
   have h56 : Asc82Lemma56 := asc82Lemma56_of h52b h55 i.tab hs56
   have hy : Sec5B59Hyp := ⟨h3.l36, h3.l37, h52b, h53, i.tab, h54, i.l58b⟩
-  have h510 : Asc82Lemma510 := asc82Lemma510_of hy i.l58d asc82Fact59_holds i.f510
+  have h510 : Asc82Lemma510 := asc82Lemma510_of hy i.l58d asc82Fact59_proof i.f510
   have h512b : Asc82Lemma512b :=
-    asc82Lemma512b_of h34a hy h52a i.l58d asc82Fact59_holds i.f510 i.facts6.pockets
+    asc82Lemma512b_of h34a hy h52a i.l58d asc82Fact59_proof i.f510 i.facts6.pockets
       i.facts6.qcent i.facts6.frame i.facts6.outZeta
   obtain ⟨S, z, r, B, A, hr⟩ := sec5_exists_rctx h52b h56 hZ i.factB h
   have hc : centerIn L = zpowers t := h512b G t L S z r B A hr

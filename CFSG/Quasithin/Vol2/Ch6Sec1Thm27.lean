@@ -5,6 +5,7 @@ public import CFSG.Quasithin.Vol2.Ch6Sec1Lem25Comp
 public import CFSG.Quasithin.Vol2.Ch6Sec1Lem14
 public import CFSG.LocalAnalysis.QuasithinUnique.Ch1.Vol2NativeLocalNormal
 public import CFSG.Quasithin.Vol2.Ch6Skeleton
+import CFSG.Shared.LocalAnalysis.QuasithinUnique.Ch1.A134Final
 
 public section
 

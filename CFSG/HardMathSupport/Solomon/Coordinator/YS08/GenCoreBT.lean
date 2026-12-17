@@ -4,6 +4,7 @@ public import CFSG.HardMathSupport.Solomon.Coordinator.YS08.BorelTitsConstrained
 public import CFSG.HardMathSupport.Timmesfeld.Coordinator.LocalThreeReduction
 public import CFSG.Quasithin.EmptyFaithful.S1422Basic
 public import CFSG.ThirdParty.QiuzhenCFSG.FeitThompson.GroupAction.NoncyclicAbelianPGroup
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -36,36 +37,13 @@ theorem lieQConstrained_inner {q : ℕ} (hL : LieQConstrained q) {S : Type} [Gro
   intro x hx hc
   exact hL S ⊤ inferInstance hsimple hnonab hChevTop hcent Q le_top hQ hQp x hx hc
 
-theorem conj_injective_of_simple {S : Type} [Group S] (hS : IsSimpleGroup S)
-    (hnab : ∃ a b : S, a * b ≠ b * a) :
-    Function.Injective (MulAut.conj : S →* MulAut S) := by
-  have hZ : Subgroup.center S = ⊥ := by
-    rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal (Subgroup.center S) with h | h
-    · exact h
-    · exfalso
-      obtain ⟨a, b, hab⟩ := hnab
-      exact hab ((Subgroup.mem_center_iff.mp (h ▸ Subgroup.mem_top b)) a)
-  rw [← MonoidHom.ker_eq_bot_iff, ← hZ]
-  ext s
-  rw [MonoidHom.mem_ker, Subgroup.mem_center_iff]
-  constructor
-  · intro h g
-    have := congrArg (fun φ : MulAut S => φ g) h
-    simp only [MulAut.conj_apply, MulAut.one_apply] at this
-    exact (mul_inv_eq_iff_eq_mul.1 this).symm
-  · intro h
-    ext g
-    simp only [MulAut.conj_apply, MulAut.one_apply]
-    rw [mul_inv_eq_iff_eq_mul]
-    exact (h g).symm
-
 theorem lieQConstrained_aut {q : ℕ} [Fact q.Prime] (hL : LieQConstrained q) {S : Type} [Group S] [Finite S]
     (hS : IsSimpleGroup S) (hnab : ∃ a b : S, a * b ≠ b * a) (hChev : IsChevOfChar q S)
     (β : MulAut S) {m : ℕ} (hm : Nat.Coprime m q) (hβ : β ^ m = 1)
     {Q : Subgroup S} (hQ : Q ≠ ⊥) (hQp : IsPGroup q ↥Q) (hQfix : ∀ x ∈ Q, β x = x)
     (hfix : ∀ s ∈ pCoreOf q (Subgroup.normalizer (Q : Set S)), β s = s) : β = 1 := by
   classical
-  have hinj := conj_injective_of_simple hS hnab
+  have hinj := conj_injective_of_isSimpleGroup hS hnab
   have : Finite (MulAut S) := MulEquiv.finite_left
   set C : Subgroup (MulAut S) := (MulAut.conj : S →* MulAut S).range with hC
   have hCn : C.Normal := ⟨fun n hn g => by
@@ -313,10 +291,6 @@ end KLevel
 
 section PerfectTools
 
-theorem isQuasisimple_native' {Q : Type*} [Group Q] (hQ : CFSG.Open.IsQuasisimple Q) :
-    CFSG.IsQuasisimple Q :=
-  ⟨⟨hQ.1⟩, hQ.2, ComponentClassification.Helpers.quasisimple_central_quotient_nonabelian Q hQ⟩
-
 theorem commute_of_forall_commutator_mem_center {Y : Type*} [Group Y] {J : Subgroup Y}
     (hperf : commutator ↥J = ⊤) {y : Y}
     (h : ∀ j : ↥J, ∃ c ∈ Subgroup.center ↥J, (c : Y) = (j : Y) * y * (j : Y)⁻¹ * y⁻¹) :
@@ -361,7 +335,7 @@ theorem mem_center_of_mem_pGroup {Y : Type*} [Group Y] [Finite Y] {J T : Subgrou
   have hUn : U.Normal := ⟨fun n hn g => by
     rw [hU, Subgroup.mem_subgroupOf] at hn ⊢
     exact ⟨(g * n * g⁻¹).2, hJT g g.2 n hn.2⟩⟩
-  rcases CFSG.LocalCores.quasisimple_normal_subgroups (isQuasisimple_native' hJq) hUn
+  rcases CFSG.LocalCores.quasisimple_normal_subgroups (ClassicalInvolution.ModelFacts.native_isQuasisimple hJq) hUn
     with htop | hcen
   · exfalso
     have hJT' : J ≤ T := by
@@ -380,16 +354,6 @@ end PerfectTools
 
 section Generation
 
-theorem not_isCyclic_of_elemAbelian_nine {Y : Type*} [Group Y] {E : Subgroup Y}
-    (hE : IsElemAbelian 3 E) (hE9 : Nat.card E = 9) : ¬ IsCyclic ↥E := by
-  intro hc
-  obtain ⟨g, hg⟩ := IsCyclic.exists_ofOrder_eq_natCard (α := ↥E)
-  have h3 : g ^ 3 = 1 := Subtype.ext (hE.2 g g.2)
-  have hdvd : Nat.card E ∣ 3 := hg ▸ orderOf_dvd_of_pow_eq_one h3
-  rw [hE9] at hdvd
-  have := Nat.le_of_dvd (by norm_num) hdvd
-  omega
-
 theorem le_of_inf_centralizer_le_three {Y : Type*} [Group Y] [Finite Y] {E T P : Subgroup Y}
     (hE : IsElemAbelian 3 E) (hE9 : Nat.card E = 9) (hT : IsPGroup 2 ↥T)
     (hET : E ≤ Subgroup.normalizer (T : Set Y))
@@ -405,7 +369,7 @@ theorem le_of_inf_centralizer_le_three {Y : Type*} [Group Y] [Finite Y] {E T P :
     rw [hn]
     exact Nat.Coprime.pow_right n (by norm_num)
   have hgen := CFSG.iSup_fixedPointSubgroup_zpowers_eq_top_of_noncyclic_abelian_pGroup_action
-    (G := ↥T) (A := ↥E) 3 hcop (not_isCyclic_of_elemAbelian_nine hE hE9)
+    (G := ↥T) (A := ↥E) 3 hcop (LocalAnalysis.UniquenessCase.PartTwo.s15_Three_not_isCyclic_card9 hE hE9)
   have hle' : (⨆ (a : ↥E) (_ : a ≠ 1), CFSG.fixedPointSubgroup (Subgroup.zpowers a) ↥T) ≤
       P.comap T.subtype := by
     refine iSup_le fun a => iSup_le fun ha => ?_

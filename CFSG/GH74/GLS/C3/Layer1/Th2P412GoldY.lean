@@ -6,6 +6,8 @@ public import CFSG.Adapters.ProjectiveSpecialLinear
 public import CFSG.Goldschmidt.Statements
 public import CFSG.Goldschmidt.Steps.GoldTypeBender
 public import CFSG.LocalAnalysis.ComponentClassification.ComponentAutomorphisms
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -37,20 +39,6 @@ theorem omega1_mono {G : Type*} [Group G] {P Q : Subgroup G} (h : P ≤ Q) :
     Omega1 P ≤ Omega1 Q :=
   Subgroup.closure_mono fun _ ht => ⟨h ht.1, ht.2⟩
 
-theorem isMulCommutative_of_le {G : Type*} [Group G] {H N : Subgroup G} (hHN : H ≤ N)
-    (hN : IsMulCommutative N) : IsMulCommutative H :=
-  ⟨⟨fun a b => Subtype.ext (by
-    have h := hN.is_comm.comm ⟨a, hHN a.2⟩ ⟨b, hHN b.2⟩
-    exact congrArg (fun x : N => (x : G)) h)⟩⟩
-
-theorem isMulCommutative_of_map {A B : Type*} [Group A] [Group B] (f : A →* B)
-    (hf : Function.Injective f) {H : Subgroup A} (h : IsMulCommutative (H.map f)) :
-    IsMulCommutative H :=
-  ⟨⟨fun a b => Subtype.ext (hf (by
-    have h2 := congrArg Subtype.val (h.is_comm.comm ⟨f a, Subgroup.mem_map_of_mem f a.2⟩
-      ⟨f b, Subgroup.mem_map_of_mem f b.2⟩)
-    simpa [map_mul] using h2))⟩⟩
-
 theorem exists_sylow_quotient {Y : Type} [Group Y] [Finite Y] (K : Subgroup Y) [K.Normal]
     (hZ : Subgroup.center ↥K = ⊥) (T : Sylow 2 Y) :
     ∃ TQ : Sylow 2 (↥K ⧸ Subgroup.center ↥K),
@@ -74,10 +62,10 @@ theorem exists_sylow_quotient {Y : Type} [Group Y] [Finite Y] (K : Subgroup Y) [
       card_omega1_map _ K.subtype_injective]
   · intro hcomm
     rw [Sylow.coe_mapSurjective, omega1_map _ hπinj]
-    refine isMulCommutative_map ?_ _
+    refine isMulCommutative_map_conjSub ?_ _
     refine isMulCommutative_of_map K.subtype K.subtype_injective ?_
     rw [← omega1_map _ K.subtype_injective, hS]
-    exact isMulCommutative_of_le (omega1_mono inf_le_left) hcomm
+    exact abelian_of_le (omega1_mono inf_le_left) hcomm
 
 theorem center_eq_bot {Y : Type} [Group Y] [Finite Y]
     (hO2 : CFSG.Open.pCore 2 Y = ⊥) (hO2' : goldschmidtOddCore Y = ⊥)

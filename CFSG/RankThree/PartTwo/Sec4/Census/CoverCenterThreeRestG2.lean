@@ -2,6 +2,7 @@ module
 
 public import CFSG.GH74.Generic.GKFTables
 public import CFSG.Adapters.TauCetiExceptional.BridgeG2
+import CFSG.Shared.LocalAnalysis.ComponentClassification.TBLitInputs
 
 public section
 

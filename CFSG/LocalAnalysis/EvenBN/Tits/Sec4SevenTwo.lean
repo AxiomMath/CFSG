@@ -2,6 +2,9 @@ module
 
 public import CFSG.LocalAnalysis.EvenBN.Tits.Sec4Seven
 import CFSG.GroupTheory.ElementaryAbelianTransport
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
 
 public section
 
@@ -14,11 +17,6 @@ namespace Data
 
 variable {G : Type} [Group G] [Finite G] {d : Data G}
 
-omit [Finite G] in
-theorem isElemAbelian_map_conj {X : Subgroup G} (hX : CFSG.Open.IsElemAbelian 2 X) (g : G) :
-    CFSG.Open.IsElemAbelian 2 (X.map (MulAut.conj g).toMonoidHom) :=
-  CFSG.Open.IsElemAbelian.map hX _
-
 theorem Hyp.fusion_A_B
     (hd : d.Hyp) {D : Subgroup G} (hD : D = d.A ∨ D = d.B) {g : G}
     (hg : D.map (MulAut.conj g).toMonoidHom ≤ centralizer ({d.t} : Set G)) :
@@ -28,13 +26,13 @@ theorem Hyp.fusion_A_B
     rcases hD with rfl | rfl
     · exact ⟨hd.A_facts.2.2.1, hd.A_facts.2.2.2.1⟩
     · exact ⟨hd.B_facts.2.2.1, hd.B_facts.2.2.2.1⟩
-  obtain ⟨c, hc, hY⟩ := hd.exists_map_conj_eq_A_or_B hg (isElemAbelian_map_conj hDa.1 g)
-    (by rw [Model.card_map_conj, hDa.2])
-  rw [Model.map_conj_map_conj] at hY
+  obtain ⟨c, hc, hY⟩ := hd.exists_map_conj_eq_A_or_B hg (ComponentClassification.GMS78.isElemAbelian_map_mulAutConj hDa.1 g)
+    (by rw [card_map_conj, hDa.2])
+  rw [Subgroup.map_conj_map_conj] at hY
   have back : ∀ {X : Subgroup G}, D.map (MulAut.conj (c * g)).toMonoidHom = X →
       X.map (MulAut.conj c⁻¹).toMonoidHom = D.map (MulAut.conj g).toMonoidHom := by
     intro X hX
-    rw [← hX, Model.map_conj_map_conj, show c⁻¹ * (c * g) = g by group]
+    rw [← hX, Subgroup.map_conj_map_conj, show c⁻¹ * (c * g) = g by group]
   rcases hD with rfl | rfl
   · rcases hY with h | h
     · exact ⟨c⁻¹, inv_mem hc, back h⟩
@@ -42,7 +40,7 @@ theorem Hyp.fusion_A_B
   · rcases hY with h | h
     · exfalso
       apply hd.map_conj_A_ne_B_of_G (c * g)⁻¹
-      rw [← h, Model.map_conj_map_conj, inv_mul_cancel, Model.map_conj_one]
+      rw [← h, Subgroup.map_conj_map_conj, inv_mul_cancel, map_conj_one']
     · exact ⟨c⁻¹, inv_mem hc, back h⟩
 
 theorem Hyp.transitive
@@ -73,8 +71,8 @@ theorem Hyp.conj_mem_of_t_mul_mem_tG
     (hn : n ∈ normalizer ((d.liftSub X ⊔ zpowers d.t : Subgroup G) : Set G)) {u : G}
     (hu : u ∈ d.liftSub X) (htu : d.t * u ∈ d.tG) : n * u * n⁻¹ ∈ d.liftSub X := by
   have hPL := d.liftSub_le X
-  have htD : d.t ∈ d.liftSub X ⊔ zpowers d.t := mem_sup_right (mem_zpowers _)
-  have htuD : d.t * u ∈ d.liftSub X ⊔ zpowers d.t := mul_mem htD (mem_sup_left hu)
+  have htD : d.t ∈ d.liftSub X ⊔ zpowers d.t := Subgroup.mem_sup_right (mem_zpowers _)
+  have htuD : d.t * u ∈ d.liftSub X ⊔ zpowers d.t := mul_mem htD (Subgroup.mem_sup_left hu)
   have h1 := hd.t_mul_mem_of_mem_tG hPL (s := n * d.t * n⁻¹) ⟨n, rfl⟩
     ((mem_normalizer_iff.1 hn _).1 htD)
   have h2 := hd.t_mul_mem_of_mem_tG hPL (s := n * (d.t * u) * n⁻¹)
@@ -88,7 +86,7 @@ theorem Hyp.M_le_normalizer
     (hd : d.Hyp) : d.M ≤ normalizer ((d.A ⊓ d.L : Subgroup G) : Set G) := by
   rw [hd.A_inf_L]
   intro n hn
-  apply CFSG.Quasithin.mem_normalizer_of_forall_conj_mem_f4
+  apply mem_normalizer_of_forall
   have hED : Model.hatE ≤ titsD := Model.hatE_le_titsJ.trans titsJ_le_titsD
   have hlong : ∀ u ∈ d.E, u ∈ d.zL → n * u * n⁻¹ ∈ d.E := fun u hu hz =>
     hd.conj_mem_of_t_mul_mem_tG hn hu (hd.t_mul_mem_tG_of_zL hz)
@@ -174,13 +172,13 @@ theorem Hyp.N_le_normalizer
     (hd : d.Hyp) : d.N ≤ normalizer ((d.B ⊓ d.L : Subgroup G) : Set G) := by
   rw [hd.B_inf_L]
   intro n hn
-  apply CFSG.Quasithin.mem_normalizer_of_forall_conj_mem_f4
+  apply mem_normalizer_of_forall
   have ht2 := hd.t_mul_self
   have hF : ∀ x ∈ Model.parrottF, x ≠ 1 → Model.IsLong x ∨ Model.IsShort x :=
     fun x hx hx1 => Model.parrottF_long_or_short hx hx1
   have hCN : ∀ c ∈ d.N, c ∈ centralizer ({d.t} : Set G) → ∀ f ∈ d.F, c * f * c⁻¹ ∈ d.F := by
     intro c hcN hcC f hf
-    refine hd.B_facts.2.2.2.2 _ ((mem_normalizer_iff.1 hcN f).1 (mem_sup_left hf)) ?_
+    refine hd.B_facts.2.2.2.2 _ ((mem_normalizer_iff.1 hcN f).1 (Subgroup.mem_sup_left hf)) ?_
     exact hd.conj_mem ⟨c, hcC⟩ (d.liftSub_le _ hf)
   by_cases hτ : d.t * d.v ∈ d.tG
   · intro f hf
@@ -194,7 +192,7 @@ theorem Hyp.N_le_normalizer
     exact hd.conj_mem_of_t_mul_mem_tG hn hf htf
   · have hs : n * d.t * n⁻¹ ∈ d.tG := ⟨n, rfl⟩
     have hsB : n * d.t * n⁻¹ ∈ d.B :=
-      (mem_normalizer_iff.1 hn _).1 (mem_sup_right (mem_zpowers _))
+      (mem_normalizer_iff.1 hn _).1 (Subgroup.mem_sup_right (mem_zpowers _))
     have he := hd.t_mul_mem_of_mem_tG (d.liftSub_le _) hs hsB
     have hnts : n * d.t * n⁻¹ = d.t * (d.t * (n * d.t * n⁻¹)) := by
       rw [← mul_assoc, ht2, one_mul]
@@ -206,7 +204,7 @@ theorem Hyp.N_le_normalizer
           _ = d.t * n := by rw [hnt]
       exact hCN n hn hnC
     rcases d.mem_zL_or_vL hF he he1 with hz | hv
-    · have heB : d.t * (n * d.t * n⁻¹) ∈ d.zL ∩ d.B := ⟨hz, mem_sup_left he⟩
+    · have heB : d.t * (n * d.t * n⁻¹) ∈ d.zL ∩ d.B := ⟨hz, Subgroup.mem_sup_left he⟩
       rw [← hd.orbits_B.1] at heB
       obtain ⟨c, hc, hce⟩ := heB
       obtain ⟨hcN, hcC⟩ := mem_inf.1 hc
@@ -220,11 +218,11 @@ theorem Hyp.N_le_normalizer
           _ = c⁻¹ * (c * d.t) * d.z := by rw [hct]
           _ = d.t * d.z := by group
       have hk1 : (c⁻¹ * n)⁻¹ ∈ normalizer (d.F : Set G) := by
-        apply CFSG.Quasithin.mem_normalizer_of_forall_conj_mem_f4
+        apply mem_normalizer_of_forall
         intro f hf
         have hL := hd.conj_inv_mem_L_of_mem_F hkt hf
         have hB : (c⁻¹ * n)⁻¹ * f * (c⁻¹ * n) ∈ d.B := by
-          have := (mem_normalizer_iff.1 (inv_mem hkN) f).1 (mem_sup_left hf)
+          have := (mem_normalizer_iff.1 (inv_mem hkN) f).1 (Subgroup.mem_sup_left hf)
           simpa using this
         rw [inv_inv]
         exact hd.B_facts.2.2.2.2 _ hB hL
@@ -246,9 +244,9 @@ theorem Hyp.thm47_two
   refine ⟨fun s hs => ?_, fun s hs => hd.transitive hD hs.1 hs.2, ?_⟩
   · rcases hD with rfl | rfl
     · have h := hd.t_mul_mem_of_mem_tG (d.liftSub_le _) hs.1 hs.2
-      exact mem_inf.2 ⟨mem_sup_left h, d.liftSub_le _ h⟩
+      exact mem_inf.2 ⟨Subgroup.mem_sup_left h, d.liftSub_le _ h⟩
     · have h := hd.t_mul_mem_of_mem_tG (d.liftSub_le _) hs.1 hs.2
-      exact mem_inf.2 ⟨mem_sup_left h, d.liftSub_le _ h⟩
+      exact mem_inf.2 ⟨Subgroup.mem_sup_left h, d.liftSub_le _ h⟩
   · rcases hD with rfl | rfl
     · exact hd.M_le_normalizer
     · exact hd.N_le_normalizer

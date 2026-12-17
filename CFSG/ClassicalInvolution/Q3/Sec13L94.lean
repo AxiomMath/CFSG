@@ -9,6 +9,9 @@ import CFSG.ClassicalInvolution.Asc77.AscE187B2a
 import CFSG.ClassicalInvolution.Q3.Q3T7C231Clique
 import CFSG.ClassicalInvolution.Q3.Q3T7P24A00
 public import CFSG.ClassicalInvolution.Asc77.AscT7EC23
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -26,119 +29,6 @@ section Q8
 
 variable {L : Subgroup G} {s : G}
 
-omit [Finite G] in
-private theorem comm_of_mem (hs : IsUniqueInvolution L s) {x : G} (hx : x ∈ L) : x * s = s * x :=
-  mul_inv_eq_iff_eq_mul.1 (hs.conj_eq (conjSub_eq_self_of_mem hx))
-
-private theorem orderOf_eq_four_of_sq (h8 : Nat.card L = 8) (hnab : ∃ x ∈ L, ∃ y ∈ L, x * y ≠ y * x)
-    {w : G} (hw : w ∈ L) (hw2 : w * w ≠ 1) : orderOf w = 4 := by
-  have hdvd : orderOf w ∣ 8 := h8 ▸ L.orderOf_dvd_natCard hw
-  have h1 : orderOf w ≠ 1 := fun h => hw2 (by rw [orderOf_eq_one_iff.1 h, mul_one])
-  have h2 : orderOf w ≠ 2 := fun h => hw2 (by rw [← sq, ← h, pow_orderOf_eq_one])
-  have h8' : orderOf w ≠ 8 := by
-    intro h
-    have heq : Subgroup.zpowers w = L :=
-      Subgroup.eq_of_le_of_card_ge (Subgroup.zpowers_le.2 hw) (by rw [h8, Nat.card_zpowers, h])
-    obtain ⟨x, hx, y, hy, hxy⟩ := hnab
-    rw [← heq, Subgroup.mem_zpowers_iff] at hx hy
-    obtain ⟨m, rfl⟩ := hx
-    obtain ⟨n, rfl⟩ := hy
-    exact hxy (Commute.zpow_zpow_self w m n).eq
-  obtain ⟨k, hk⟩ : ∃ k, orderOf w = k := ⟨_, rfl⟩
-  rw [hk] at hdvd h1 h2 h8' ⊢
-  have hpos : 0 < k := Nat.pos_of_dvd_of_pos hdvd (by norm_num)
-  have hle : k ≤ 8 := Nat.le_of_dvd (by norm_num) hdvd
-  interval_cases k <;> omega
-
-private theorem mul_self_eq (hs : IsUniqueInvolution L s) (h8 : Nat.card L = 8)
-    (hnab : ∃ x ∈ L, ∃ y ∈ L, x * y ≠ y * x) {w : G} (hw : w ∈ L) (hw1 : w ≠ 1) (hws : w ≠ s) :
-    w * w = s := by
-  have hw2 : w * w ≠ 1 := fun h => (hs.unique w hw h).elim hw1 hws
-  have h4 : w ^ 4 = 1 := by
-    rw [← orderOf_eq_four_of_sq h8 hnab hw hw2]
-    exact pow_orderOf_eq_one w
-  rw [show (4 : ℕ) = 2 + 2 from rfl, pow_add, sq] at h4
-  exact (hs.unique _ (L.mul_mem hw hw) h4).resolve_left hw2
-
-private theorem orderOf_eq_four (hs : IsUniqueInvolution L s) (h8 : Nat.card L = 8)
-    (hnab : ∃ x ∈ L, ∃ y ∈ L, x * y ≠ y * x) {w : G} (hw : w ∈ L) (hw1 : w ≠ 1) (hws : w ≠ s) :
-    orderOf w = 4 :=
-  orderOf_eq_four_of_sq h8 hnab hw fun h => (hs.unique w hw h).elim hw1 hws
-
-private theorem commutator_eq (hs : IsUniqueInvolution L s) (h8 : Nat.card L = 8)
-    (hnab : ∃ x ∈ L, ∃ y ∈ L, x * y ≠ y * x) {x y : G} (hx : x ∈ L) (hy : y ∈ L) :
-    x * y * x⁻¹ * y⁻¹ = 1 ∨ x * y * x⁻¹ * y⁻¹ = s := by
-  have key : ∀ a ∈ L, a = 1 ∨ a = s → ∀ b ∈ L, a * b = b * a := by
-    rintro a - (rfl | rfl) b hb
-    · rw [one_mul, mul_one]
-    · exact (comm_of_mem hs hb).symm
-  by_cases hx1 : x = 1 ∨ x = s
-  · left
-    rw [key x hx hx1 y hy, mul_inv_cancel_right, mul_inv_cancel]
-  by_cases hy1 : y = 1 ∨ y = s
-  · left
-    rw [← key y hy hy1 x hx, mul_inv_cancel_right, mul_inv_cancel]
-  push Not at hx1 hy1
-  have hxs := mul_self_eq hs h8 hnab hx hx1.1 hx1.2
-  have hys := mul_self_eq hs h8 hnab hy hy1.1 hy1.2
-  have hxi : x⁻¹ = x * s := by
-    rw [inv_eq_iff_mul_eq_one, ← mul_assoc, hxs, hs.sq]
-  have hyi : y⁻¹ = y * s := by
-    rw [inv_eq_iff_mul_eq_one, ← mul_assoc, hys, hs.sq]
-  have hxy : x * y * x⁻¹ * y⁻¹ = x * y * (x * y) := by
-    rw [hxi, hyi]
-    calc x * y * (x * s) * (y * s) = x * y * x * (s * y) * s := by group
-      _ = x * y * x * (y * s) * s := by rw [comm_of_mem hs hy]
-      _ = x * y * (x * y) * (s * s) := by group
-      _ = x * y * (x * y) := by rw [hs.sq, mul_one]
-  rw [hxy]
-  by_cases h : x * y = 1 ∨ x * y = s
-  · left
-    rcases h with h | h <;> rw [h]
-    · rw [mul_one]
-    · exact hs.sq
-  · push Not at h
-    exact Or.inr (mul_self_eq hs h8 hnab (L.mul_mem hx hy) h.1 h.2)
-
-private theorem exists_fixed (hs : IsUniqueInvolution L s) (h8 : Nat.card L = 8)
-    (hnab : ∃ x ∈ L, ∃ y ∈ L, x * y ≠ y * x) {y : G} (hyL : ∀ l ∈ L, y * l * y⁻¹ ∈ L)
-    (hy2 : y * y = 1) :
-    ∃ x ∈ L, orderOf x = 4 ∧ (y * x * y⁻¹ = x ∨ y * x * y⁻¹ = x * s) := by
-  obtain ⟨a, ha, b, hb, hab⟩ := hnab
-  have hnab : ∃ x ∈ L, ∃ y ∈ L, x * y ≠ y * x := ⟨a, ha, b, hb, hab⟩
-  have ha1 : a ≠ 1 := by rintro rfl; exact hab (by rw [one_mul, mul_one])
-  have has : a ≠ s := by rintro rfl; exact hab (comm_of_mem hs hb).symm
-  have ha4 := orderOf_eq_four hs h8 hnab ha ha1 has
-  have hasq := mul_self_eq hs h8 hnab ha ha1 has
-  have hai : a⁻¹ = a * s := by
-    rw [inv_eq_iff_mul_eq_one, ← mul_assoc, hasq, hs.sq]
-  set a' := y * a * y⁻¹ with ha'
-  have ha'L : a' ∈ L := hyL a ha
-  by_cases hfix : a' = a ∨ a' = a * s
-  · exact ⟨a, ha, ha4, hfix⟩
-  push Not at hfix
-  have hx1 : a * a' ≠ 1 := by
-    intro h
-    apply hfix.2
-    rw [← hai]
-    exact eq_inv_of_mul_eq_one_right h
-  have hxs : a * a' ≠ s := by
-    intro h
-    apply hfix.1
-    have : a' = a⁻¹ * s := by rw [← h, inv_mul_cancel_left]
-    rw [this, hai, mul_assoc, hs.sq, mul_one]
-  refine ⟨a * a', L.mul_mem ha ha'L, orderOf_eq_four hs h8 hnab (L.mul_mem ha ha'L) hx1 hxs, ?_⟩
-  have hconj : y * (a * a') * y⁻¹ = a' * a := by
-    calc y * (a * a') * y⁻¹ = a' * ((y * y) * a * (y * y)⁻¹) := by rw [ha']; group
-      _ = a' * a := by rw [hy2, one_mul, inv_one, mul_one]
-  rw [hconj]
-  have hc : a' * a = (a' * a * a'⁻¹ * a⁻¹) * (a * a') := by group
-  rcases commutator_eq hs h8 hnab ha'L ha with h | h
-  · left
-    rw [hc, h, one_mul]
-  · right
-    rw [hc, h, ← comm_of_mem hs (L.mul_mem ha ha'L)]
-
 end Q8
 
 omit [Finite G] in
@@ -150,37 +40,6 @@ private theorem exists_noncomm (hΩ : HypOmegaGen Ω) {L : Subgroup G} (hL : L �
   by_contra h
   push Not at h
   exact hPnab (IsMulCommutative.of_comm fun a b => Subtype.ext (h a a.2 b b.2))
-
-omit [Finite G] in
-private theorem eq_one_or_eq_of_mem_zpowers {s w : G} (hs : s * s = 1)
-    (hw : w ∈ Subgroup.zpowers s) : w = 1 ∨ w = s := by
-  obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.mp hw
-  have hs2 : s ^ (2 : ℤ) = 1 := by rw [zpow_two, hs]
-  rw [← Int.emod_add_mul_ediv k 2, zpow_add, zpow_mul, hs2, one_zpow, mul_one]
-  rcases Int.emod_two_eq_zero_or_one k with h | h <;> rw [h]
-  · exact Or.inl (zpow_zero s)
-  · exact Or.inr (zpow_one s)
-
-omit [Finite G] in
-private theorem comm_of_conj_eq {x y : G} (h : y * x * y⁻¹ = x) : x * y = y * x := by
-  calc x * y = y * x * y⁻¹ * y := by rw [h]
-    _ = y * x := by group
-
-omit [Finite G] in
-private theorem conj_eq_of_comm {x y : G} (h : x * y = y * x) : y * x * y⁻¹ = x := by
-  rw [← h, mul_inv_cancel_right]
-
-omit [Finite G] in
-private theorem isPGroup_zpowers_of_mul_self {x : G} (hx : x * x = 1) :
-    IsPGroup 2 (Subgroup.zpowers x) := by
-  have hdvd : orderOf x ∣ 2 := orderOf_dvd_of_pow_eq_one (by rw [sq, hx])
-  rcases (Nat.dvd_prime Nat.prime_two).mp hdvd with h | h
-  · exact IsPGroup.of_card (n := 0) (by rw [Nat.card_zpowers, h, pow_zero])
-  · exact IsPGroup.of_card (n := 1) (by rw [Nat.card_zpowers, h, pow_one])
-
-omit [Finite G] in
-private theorem orderOf_inv_conj (y x : G) : orderOf (y⁻¹ * x * y) = orderOf x := by
-  simpa [MulAut.conj_apply] using MulEquiv.orderOf_eq (MulAut.conj y⁻¹) x
 
 private theorem mem_dSet_of_orderOf_four (hΩ : HypOmegaGen Ω) (h2 : ∀ L ∈ Ω, IsPGroup 2 L)
     (h8 : ∀ L ∈ Ω, Nat.card L = 8) {W : Subgroup G} (hW : W ∈ WSet Ω) {P : Subgroup G}
@@ -220,7 +79,7 @@ private theorem false_of_forall_conj_ne (hΩ : HypOmegaGen Ω) (h2 : ∀ L ∈ �
     intro w hw hw'
     have hmem : w ∈ L ⊓ L' := ⟨hw, hw'⟩
     rw [PhilipHall.Frame.twin_inf_eq hΩ hL hL' hLL' hs hs' (h2 L hL)] at hmem
-    exact eq_one_or_eq_of_mem_zpowers hs.sq hmem
+    exact eq_one_or_eq_of_mem_zpowers_of_mul_self hs.sq hmem
   have hdec : ∀ a ∈ L, ∀ a' ∈ L, ∀ b ∈ L', ∀ b' ∈ L', a * b = a' * b' →
       a' = a ∨ a' = a * s := by
     intro a ha a' ha' b hb b' hb' h
@@ -255,14 +114,14 @@ private theorem false_of_forall_conj_ne (hΩ : HypOmegaGen Ω) (h2 : ∀ L ∈ �
     obtain ⟨P, hP, hWP⟩ := IsSylow2In.exists_ge hW2 hWe
     have hx2 : IsPGroup 2 (Subgroup.zpowers x) :=
       IsPGroup.of_card (n := 2) (by rw [Nat.card_zpowers, hx4]; norm_num)
-    obtain ⟨y, hy, hxy⟩ := exists_conj_of_isSylow2In hP hx2
+    obtain ⟨y, hy, hxy⟩ := Sec7.exists_conj_le_of_isSylow2In hP hx2
       (Subgroup.zpowers_le.mpr (Subgroup.mem_centralizer_singleton_iff.mpr hxe))
     have hx' : y⁻¹ * x * y ∈ P := mem_conjSub_iff.mp (hxy (Subgroup.mem_zpowers x))
     have hM' : conjSub y⁻¹ M ∈ Ω := hΩ.conjInvariant y⁻¹ M hM
     have hxM' : y⁻¹ * x * y ∈ conjSub y⁻¹ M := by
       simpa using conj_mem_conjSub (n := y⁻¹) hxM
     have hD := mem_dSet_of_orderOf_four hΩ h2 h8 hW hP.2.1 hWP hM' hxM' hx'
-      (by rw [orderOf_inv_conj]; exact hx4)
+      (by rw [orderOf_kconj]; exact hx4)
     obtain ⟨n, hn, hnz⟩ := hT _ hM' hD _ (hsM.conj y⁻¹)
     refine hbad 1 (Subgroup.one_mem _) (y * n) (Subgroup.mul_mem _ hy hn) ?_
     calc 1 * s * 1⁻¹ = y * (y⁻¹ * s * y⁻¹⁻¹) * y⁻¹ := by group
@@ -271,14 +130,14 @@ private theorem false_of_forall_conj_ne (hΩ : HypOmegaGen Ω) (h2 : ∀ L ∈ �
     intro M hM hsM x hxM hx4 hxz
     have hx2 : IsPGroup 2 (Subgroup.zpowers x) :=
       IsPGroup.of_card (n := 2) (by rw [Nat.card_zpowers, hx4]; norm_num)
-    obtain ⟨y, hy, hxy⟩ := exists_conj_of_isSylow2In hS hx2
+    obtain ⟨y, hy, hxy⟩ := Sec7.exists_conj_le_of_isSylow2In hS hx2
       (Subgroup.zpowers_le.mpr (Subgroup.mem_centralizer_singleton_iff.mpr hxz))
     have hx' : y⁻¹ * x * y ∈ S := mem_conjSub_iff.mp (hxy (Subgroup.mem_zpowers x))
     have hM' : conjSub y⁻¹ M ∈ Ω := hΩ.conjInvariant y⁻¹ M hM
     have hxM' : y⁻¹ * x * y ∈ conjSub y⁻¹ M := by
       simpa using conj_mem_conjSub (n := y⁻¹) hxM
     have hD := mem_dSet_of_orderOf_four hΩ h2 h8 hW hS.2.1 hWS hM' hxM' hx'
-      (by rw [orderOf_inv_conj]; exact hx4)
+      (by rw [orderOf_kconj]; exact hx4)
     obtain ⟨n, hn, hnz⟩ := hT _ hM' hD _ (hsM.conj y⁻¹)
     exact hbad y⁻¹ (Subgroup.inv_mem _ hy) n hn hnz.symm
   have hcz : ∀ y : G, ∀ M N : Subgroup G, conjSub y M = N → ∀ m ∈ M, y * m * y⁻¹ ∈ N :=
@@ -326,7 +185,7 @@ private theorem false_of_forall_conj_ne (hΩ : HypOmegaGen Ω) (h2 : ∀ L ∈ �
         apply comm_of_conj_eq
         calc z * (x₁ * x₂) * z⁻¹ = (z * x₁ * z⁻¹) * (z * x₂ * z⁻¹) := by group
           _ = x₁ * (s * x₂) * s := by rw [hzx₁', hzx₂']; group
-          _ = x₁ * (x₂ * s) * s := by rw [comm_of_mem hs' hx₂]
+          _ = x₁ * (x₂ * s) * s := by rw [comm_uniqueInvolution hs' hx₂]
           _ = x₁ * x₂ * (s * s) := by group
           _ = x₁ * x₂ := by rw [hs.sq, mul_one]
       have hdS : x₁ * x₂ ∈ S := hV ⟨Subgroup.mul_mem _ (Subgroup.mem_sup_left hx₁)
@@ -334,7 +193,7 @@ private theorem false_of_forall_conj_ne (hΩ : HypOmegaGen Ω) (h2 : ∀ L ∈ �
       have hde : x₁ * x₂ * e = e * (x₁ * x₂) := Subgroup.mem_centralizer_singleton_iff.mp (hSe hdS)
       have hex : e * x₁ * e⁻¹ = x₁ ∨ e * x₁ * e⁻¹ = x₁ * s := by
         refine hdec x₁ hx₁ _ (hcz e L L heL x₁ hx₁) x₂ hx₂ _ (hcz e L' L' heL' x₂ hx₂) ?_
-        calc x₁ * x₂ = e * (x₁ * x₂) * e⁻¹ := (conj_eq_of_comm hde).symm
+        calc x₁ * x₂ = e * (x₁ * x₂) * e⁻¹ := (conj_eq_of_comm' hde).symm
           _ = e * x₁ * e⁻¹ * (e * x₂ * e⁻¹) := by group
       rcases hex with h | h
       · exact F1 L hL hs x₁ hx₁ hx₁4 (comm_of_conj_eq h)
@@ -360,7 +219,7 @@ private theorem false_of_forall_conj_ne (hΩ : HypOmegaGen Ω) (h2 : ∀ L ∈ �
           (Subgroup.mem_sup_right hl')) hd
         refine hdec l hl _ (hcz z L L hzL l hl) _ hl' _ (hcz z L' L' hzL' _ hl') ?_
         calc l * (e * z * l * (e * z)⁻¹) = z * (l * (e * z * l * (e * z)⁻¹)) * z⁻¹ :=
-              (conj_eq_of_comm hdz).symm
+              (conj_eq_of_comm' hdz).symm
           _ = z * l * z⁻¹ * (z * (e * z * l * (e * z)⁻¹) * z⁻¹) := by group
       obtain ⟨x, hx, hx4, hxz⟩ := Sec13.exists_comm_orderOf_four hs (h8 L hL) hnab key
       exact F2 L hL hs x hx hx4 hxz.symm
@@ -385,7 +244,7 @@ private theorem false_of_forall_conj_ne (hΩ : HypOmegaGen Ω) (h2 : ∀ L ∈ �
         intro l hl
         have hl' : z * l * z⁻¹ ∈ L' := hcz z L L' hzL l hl
         refine hdec l hl _ (hcz e L L heL l hl) _ hl' _ (hcz e L' L' heL' _ hl') ?_
-        calc l * (z * l * z⁻¹) = e * (l * (z * l * z⁻¹)) * e⁻¹ := (conj_eq_of_comm (hdle l hl)).symm
+        calc l * (z * l * z⁻¹) = e * (l * (z * l * z⁻¹)) * e⁻¹ := (conj_eq_of_comm' (hdle l hl)).symm
           _ = e * l * e⁻¹ * (e * (z * l * z⁻¹) * e⁻¹) := by group
       obtain ⟨x, hx, hx4, hxe⟩ := Sec13.exists_comm_orderOf_four hs (h8 L hL) hnab key
       exact F1 L hL hs x hx hx4 hxe.symm
@@ -398,7 +257,7 @@ private theorem false_of_forall_conj_ne (hΩ : HypOmegaGen Ω) (h2 : ∀ L ∈ �
         have hel : e * l * e⁻¹ ∈ L' := hcz e L L' heL l hl
         have hwl : e * z * l * (e * z)⁻¹ ∈ L := hcz (e * z) L L hwL l hl
         refine hdec l hl _ hwl _ hl' _ hel ?_
-        calc l * (z * l * z⁻¹) = e * (l * (z * l * z⁻¹)) * e⁻¹ := (conj_eq_of_comm (hdle l hl)).symm
+        calc l * (z * l * z⁻¹) = e * (l * (z * l * z⁻¹)) * e⁻¹ := (conj_eq_of_comm' (hdle l hl)).symm
           _ = e * l * e⁻¹ * (e * z * l * (e * z)⁻¹) := by group
           _ = e * z * l * (e * z)⁻¹ * (e * l * e⁻¹) := (hcomm _ hwl _ hel).symm
       obtain ⟨x, hx, hx4, hxw⟩ := Sec13.exists_comm_orderOf_four hs (h8 L hL) hnab key
@@ -429,7 +288,7 @@ theorem exists_conj_fusion (hΩ : HypOmegaGen Ω) (h2 : ∀ L ∈ Ω, IsPGroup 2
   have hx : IsUniqueInvolution L x := hz.conj g
   have hX2 : IsPGroup 2 (L ⊔ L' : Subgroup G) := IsPGroup.to_sup_of_normal_right' (h2 L hL)
     (h2 L' hL') (Sec6Gen.le_normalizer_of_twin hΩ hL hL' hne hx hx')
-  obtain ⟨c, hc, hcV⟩ := exists_conj_of_isSylow2In hS
+  obtain ⟨c, hc, hcV⟩ := Sec7.exists_conj_le_of_isSylow2In hS
     (hX2.to_le (inf_le_left : (L ⊔ L') ⊓ Subgroup.centralizer ({z} : Set G) ≤ L ⊔ L'))
     inf_le_right
   have hcz : c * z = z * c := Subgroup.mem_centralizer_singleton_iff.mp hc
@@ -657,14 +516,14 @@ theorem exists_isSylow2In_le_normalizer (hP : Q3CL.PartIHypG Ω)
     obtain ⟨S, hS, hWS⟩ := IsSylow2In.exists_ge (S₀.isPGroup.to_le hWS₀) hWH
     obtain ⟨S₁, hSS₁⟩ := hS.2.1.exists_le_sylow
     refine ⟨S, hS, hWS, fun s hs => ?_⟩
-    obtain ⟨x, hx⟩ := exists_conjSub_eq_of_sylow S₀ S₁
+    obtain ⟨x, hx⟩ := AscP1Nine3.exists_conjSub_eq_sylow S₀ S₁
     have hUW : ∀ U ∈ η, U ≤ W := fun U hU => hWη ▸ le_iSup₂_of_le (f := fun V (_ : V ∈ η) => V)
       U hU le_rfl
     have hx1 : ∀ U ∈ η, conjSub x⁻¹ U ∈ η := by
       refine hwc x⁻¹ fun U hU => ?_
       rw [conjSub_le_iff, inv_inv, hx]
       exact (hUW U hU).trans (hWS.trans hSS₁)
-    have e2 : conjSub x⁻¹ W = W := hWη ▸ Sec7.conjSub_iSup_eq_of_forall_mem hx1
+    have e2 : conjSub x⁻¹ W = W := hWη ▸ S1911.conjSub_iSup_eq hx1
     have e3 : conjSub x W = W := by
       conv_lhs => rw [← e2]
       exact conjSub_conjSub_inv x W
@@ -672,7 +531,7 @@ theorem exists_isSylow2In_le_normalizer (hP : Q3CL.PartIHypG Ω)
       have := hSS₁ hs
       rw [← hx] at this
       exact mem_conjSub_iff.mp this
-    have e4 : conjSub (x⁻¹ * s * x) W = W := hWη ▸ Sec7.conjSub_iSup_eq_of_forall_mem (hinv _ hs₀)
+    have e4 : conjSub (x⁻¹ * s * x) W = W := hWη ▸ S1911.conjSub_iSup_eq (hinv _ hs₀)
     have e5 : conjSub s W = W := by
       have : s = x * (x⁻¹ * s * x) * x⁻¹ := by group
       conv_lhs => rw [this]

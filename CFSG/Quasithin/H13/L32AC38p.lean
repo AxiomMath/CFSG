@@ -4,6 +4,8 @@ public import CFSG.Quasithin.H13.L32AC38o
 public import CFSG.Quasithin.H13.L32AC38a
 public import CFSG.Quasithin.H13.L32AC38k
 public import CFSG.Quasithin.H13.L32AC38n
+import CFSG.Mathlib.GroupTheory.GroupAction.Basic
+import CFSG.Mathlib.Topology.EMetricSpace.PairReduction
 
 public section
 
@@ -14,11 +16,6 @@ open CFSG.Quasithin.Vol2.Ch10.SecF.C10E4
 
 theorem iSup_fin_one' {α : Type*} [CompleteLattice α] (f : Fin 1 → α) : (⨆ i, f i) = f 0 :=
   le_antisymm (iSup_le fun i => by fin_cases i; exact le_rfl) (le_iSup f 0)
-
-theorem iSup_fin_two' {α : Type*} [CompleteLattice α] (f : Fin 2 → α) :
-    (⨆ i, f i) = f 0 ⊔ f 1 :=
-  le_antisymm (iSup_le fun i => by fin_cases i; exacts [le_sup_left, le_sup_right])
-    (sup_le (le_iSup f 0) (le_iSup f 1))
 
 theorem indep_of_inf_eq_bot {X : Type*} [Group X] {K₀ K₁ : Subgroup X} (hdisj : K₀ ⊓ K₁ = ⊥)
     {e₀ e₁ : X} (he₀ : e₀ ∈ K₀) (he₁ : e₁ ∈ K₁) (h30 : e₀ ^ 3 = 1) (h10 : e₀ ≠ 1)
@@ -92,7 +89,7 @@ theorem false_of_two (h1222 : Stmt12_2_2) (h1332 : Stmt13_3_2) (h1334 : A6.Stmt1
   have hKeq : conjClosure (Subgroup.zpowers (C.ψ ⟨b, C.bH⟩))
       (autI C.hUe (tildeOf (fsuV1 T V) H)) = ((H1 H b).subgroupOf H).map C.ψ := C.map_H1.symm
   have hK01 : Ks 0 ⊔ Ks 1 = conjClosure (Subgroup.zpowers (C.ψ ⟨b, C.bH⟩))
-      (autI C.hUe (tildeOf (fsuV1 T V) H)) := by rw [← iSup_fin_two' Ks, hsup]
+      (autI C.hUe (tildeOf (fsuV1 T V) H)) := by rw [← iSup_fin_two Ks, hsup]
   have hK₀ : Ks 0 ≤ ((H1 H b).subgroupOf H).map C.ψ := hKeq ▸ hK01 ▸ le_sup_left
   have hK₁ : Ks 1 ≤ ((H1 H b).subgroupOf H).map C.ψ := hKeq ▸ hK01 ▸ le_sup_right
   have hdisj : Ks 0 ⊓ Ks 1 = ⊥ := (hind.pairwiseDisjoint (by decide : (0 : Fin 2) ≠ 1)).eq_bot
@@ -133,13 +130,13 @@ theorem false_of_two (h1222 : Stmt12_2_2) (h1332 : Stmt13_3_2) (h1334 : A6.Stmt1
   · exact hsolv (hmapS 1 0 (by decide) hs1) hs1
   have hMod := stmtL32NModule_of_inputs h1332 h1334
   have : IsMulCommutative ↥V := (hMod G T L V C.S.hyp.hyp C.S.hyp.fsu).1.1
-  obtain ⟨V₂, hV2⟩ := Hyp147.exists_V2 C.S.hyp (stmt13_3_2_two_of h1332) hMod h1222
+  obtain ⟨V₂, hV2⟩ := Hyp147.exists_V2 C.S.hyp (CFSG.Quasithin.H13.stmt13_3_2_two_of_stmt13_3_2 h1332) hMod h1222
   have S14 := Hyp147.set14 C.S.hyp h1222 h1332 h1334 hV2
   obtain ⟨-, a, -, -, -, ha, haV, -, -⟩ := S14.exists_basis
   set w₀ : IntMod C.Wt C.hUe :=
     IntMod.mk C.hUe ⟨_, C.tilde_mem_Wt hW (le_conjClosure V H (hV2.2.1 ha))⟩ with hw₀
   have hw₀s : w₀ ∈ commV (Ks 0) ⊔ commV (Ks 1) := by
-    rw [← iSup_fin_two' (fun i => commV (Ks i)), hcommV]
+    rw [← iSup_fin_two (fun i => commV (Ks i)), hcommV]
     exact Subgroup.mem_top _
   obtain ⟨u₀, hu₀, u₁, hu₁, hu⟩ := Subgroup.mem_sup.mp hw₀s
   obtain ⟨e₀, he₀, h30, h10, hf₀⟩ := hf0 u₀ hu₀

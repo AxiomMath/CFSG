@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.H13.NQBlockRadicalR2Max
 public import CFSG.Quasithin.EmptyFaithfulMultiple.L3213Setup
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
 
 public section
 
@@ -34,7 +35,7 @@ theorem relIndex_eq_of_isXi {T X : Subgroup G} (hX : IsXi T X) {p : ℕ} (hp : p
     exact hidx
   by_contra hne
   have hXle : X ≤ pCoreOf 2 X := fun x hx =>
-    EmptyFaithfulMultiple.L3213.mem_of_pow_mem_of_pow_mem
+    mem_of_pow_mem_of_pow_mem
       ((Nat.coprime_primes hq hp).mpr hne) (hqpow x hx) (hpow x hx)
   have h1 : (pCoreOf 2 X).relIndex X = 1 := Subgroup.relIndex_eq_one.mpr hXle
   have hq1 := hq.one_lt
@@ -77,7 +78,7 @@ theorem pCoreOf_sup_eq_inf_centralizer_vOf {T X : Subgroup G} (hT : quasithinIsS
       fun x hx => hR ⟨?_, ?_⟩
     · exact X.mul_mem ((mem_normalizer_iff.mp (hX.2.1 ht) x).mp hx) (X.inv_mem hx)
     · have h1 : x * t⁻¹ * x⁻¹ ∈ centralizer (V : Set G) :=
-        (mem_normalizer_iff.mp (A4.mem_normalizer_centralizer
+        (mem_normalizer_iff.mp (RankThree.GF2n.mem_normalizer_centralizer
           (hXTV (le_sup_left (b := T) hx))) t⁻¹).mp (inv_mem htV)
       have e : t * x * t⁻¹ * x⁻¹ = t * (x * t⁻¹ * x⁻¹) := by group
       rw [e]

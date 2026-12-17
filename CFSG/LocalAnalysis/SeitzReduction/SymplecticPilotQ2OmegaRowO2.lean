@@ -3,6 +3,11 @@ module
 public import CFSG.LocalAnalysis.SeitzReduction.SymplecticPilotQ2OmegaRowPlane
 public import CFSG.LocalAnalysis.SeitzReduction.SymplecticPilotHR14OmegaO2Even
 public import CFSG.LocalAnalysis.SeitzReduction.SymplecticPilotHR14LagC
+import CFSG.Mathlib.Algebra.CharP.Invertible
+import CFSG.Mathlib.Data.Nat.Factorial.NatCast
+import CFSG.Mathlib.Order.Hom.PowersetCard
+import CFSG.Shared.Mathlib.Algebra.CharP.Defs
+import CFSG.Shared.Mathlib.LinearAlgebra.QuadraticForm.Basic
 
 public section
 
@@ -12,20 +17,6 @@ open QuadraticMap CFSG.ClassicalGroups.Orthogonal Module
 open CFSG.RankThree.OrthogonalInvolutions (two_mul_finrank_commSpace_le mem_omegaGroup)
 
 variable {K V : Type*} [Field K] [AddCommGroup V] [Module K V] {Q : QuadraticForm K V}
-
-theorem omegaTwo_eq_zero_or_eq_one (hK : Nat.card K = 2) (c : K) : c = 0 ∨ c = 1 := by
-  have : Finite K := Nat.finite_of_card_ne_zero (by omega)
-  have : Fintype K := Fintype.ofFinite K
-  have h := FiniteField.pow_card c
-  rw [← Nat.card_eq_fintype_card, hK, _root_.sq] at h
-  rcases eq_or_ne c 0 with h0 | h0
-  · exact Or.inl h0
-  · right
-    have h1 : c * c = c * 1 := by rw [h, mul_one]
-    exact mul_left_cancel₀ h0 h1
-
-theorem omegaTwo_eq_one_of_ne_zero (hK : Nat.card K = 2) {c : K} (hc : c ≠ 0) : c = 1 :=
-  (omegaTwo_eq_zero_or_eq_one hK c).resolve_left hc
 
 theorem exists_partner_of_not_mem [FiniteDimensional K V] (hQ : (polarBilin Q).Nondegenerate)
     {s : V ≃ₗ[K] V} (hs : s ∈ TauCeti.QuadraticMap.orthogonalGroup Q) (hss : s * s = 1) {p : V}
@@ -66,7 +57,7 @@ theorem eichler_mem_omegaO2Cent_of_aniso [Finite K] [CharP K 2] [FiniteDimension
   have hsumW : p + p' ∉ omegaInvSpace s := by
     intro hW
     have h0 := polar_eq_zero_of_mem_of_nil hQ hs hss hW hp
-    rw [polar_add_left, polar_self_eq_two_mul, omegaInv_two_eq_zero, zero_mul, zero_add,
+    rw [polar_add_left, HardMathSupport.Solomon.Coordinator.LBID4.polar_self_eq, RankThree.GF2n.Smith81.A5Cube.two_eq_zero_K, zero_mul, zero_add,
       polar_comm, hpp'] at h0
     exact one_ne_zero h0
   exact eichler_mem_omegaO2Cent_of_plane_two hQ hs hss hu hp hp' hpp' (hani p hp hpW)
@@ -75,13 +66,13 @@ theorem eichler_mem_omegaO2Cent_of_aniso [Finite K] [CharP K 2] [FiniteDimension
 theorem polar_proj_left [CharP K 2] {p p' : V} (hpp' : polar Q p p' = 1) (y : V) :
     polar Q p (y - polar Q y p' • p - polar Q y p • p') = 0 := by
   rw [polar_sub_right, polar_sub_right, polar_smul_right_eq, polar_smul_right_eq,
-    polar_self_eq_two_mul, omegaInv_two_eq_zero, zero_mul, mul_zero, hpp', mul_one, sub_zero,
+    HardMathSupport.Solomon.Coordinator.LBID4.polar_self_eq, RankThree.GF2n.Smith81.A5Cube.two_eq_zero_K, zero_mul, mul_zero, hpp', mul_one, sub_zero,
     polar_comm, sub_self]
 
 theorem polar_proj_right [CharP K 2] {p p' : V} (hpp' : polar Q p p' = 1) (y : V) :
     polar Q p' (y - polar Q y p' • p - polar Q y p • p') = 0 := by
   rw [polar_sub_right, polar_sub_right, polar_smul_right_eq, polar_smul_right_eq,
-    polar_self_eq_two_mul (Q := Q) p', omegaInv_two_eq_zero, zero_mul, mul_zero, sub_zero,
+    HardMathSupport.Solomon.Coordinator.LBID4.polar_self_eq (Q := Q) p', RankThree.GF2n.Smith81.A5Cube.two_eq_zero_K, zero_mul, mul_zero, sub_zero,
     polar_comm Q p' p, hpp', mul_one, polar_comm Q p' y, sub_self]
 
 theorem exists_perp_not_mem [CharP K 2] [FiniteDimensional K V] {s : V ≃ₗ[K] V}
@@ -119,7 +110,7 @@ theorem exists_perp_not_mem [CharP K 2] [FiniteDimensional K V] {s : V ≃ₗ[K]
 
 theorem omegaTwo_map_eq_one_or [CharP K 2] (hK : Nat.card K = 2) {x c : V} (hc : Q c = 1)
     (hxc : polar Q x c = 0) : Q x = 1 ∨ Q (x + c) = 1 := by
-  rcases omegaTwo_eq_zero_or_eq_one hK (Q x) with h | h
+  rcases CFSG.eq_zero_or_eq_one_of_card_eq_two hK (Q x) with h | h
   · right
     rw [QuadraticMap.map_add Q, h, hc, hxc, zero_add, add_zero]
   · exact Or.inl h
@@ -143,12 +134,12 @@ theorem exists_nonsingular_pair_perp [CharP K 2] [FiniteDimensional K V] (hK : N
     rw [hb, polar_sub_right, polar_sub_right, polar_smul_right_eq, polar_smul_right_eq,
       polar_comm Q a p, hpa, polar_comm Q a p', hp'a, mul_zero, mul_zero, sub_zero, sub_zero, hay]
   have hba : polar Q b a = 1 := by rw [polar_comm, hab]
-  rcases omegaTwo_eq_zero_or_eq_one hK (Q a) with hQa | hQa
-  · rcases omegaTwo_eq_zero_or_eq_one hK (Q b) with hQb | hQb
+  rcases CFSG.eq_zero_or_eq_one_of_card_eq_two hK (Q a) with hQa | hQa
+  · rcases CFSG.eq_zero_or_eq_one_of_card_eq_two hK (Q b) with hQb | hQb
     · refine ⟨a + b, a, by rw [map_add, ha, hb0, add_zero], ha,
         by rw [polar_add_right, hpa, hpb, add_zero], by rw [polar_add_right, hp'a, hp'b, add_zero],
         hpa, hp'a, ?_, ?_⟩
-      · rw [polar_add_left, polar_self_eq_two_mul, omegaInv_two_eq_zero, zero_mul, zero_add, hba]
+      · rw [polar_add_left, HardMathSupport.Solomon.Coordinator.LBID4.polar_self_eq, RankThree.GF2n.Smith81.A5Cube.two_eq_zero_K, zero_mul, zero_add, hba]
       · rw [QuadraticMap.map_add Q, hQa, hQb, hab, zero_add, zero_add]
     · exact ⟨b, a, hb0, ha, hpb, hp'b, hpa, hp'a, hba, hQb⟩
   · exact ⟨a, b, ha, hb0, hpa, hp'a, hpb, hp'b, hab, hQa⟩
@@ -166,7 +157,7 @@ theorem eichler_mem_omegaO2Cent_of_four_le [Finite K] [CharP K 2] [FiniteDimensi
       Q x = 1 → Q x' = 1 → eichler Q u x ∈ omegaO2Cent Q s := fun hx hx' hxx' h1 h2 =>
     eichler_mem_omegaO2Cent_of_good hQ hs hss hu hx hx' hxx' h1 h2
   have hp'cnil : omegaInvNil s (p' + c) = 0 := by rw [map_add, hp', hc, add_zero]
-  rcases omegaTwo_eq_zero_or_eq_one hK (Q p) with hQp | hQp
+  rcases CFSG.eq_zero_or_eq_one_of_card_eq_two hK (Q p) with hQp | hQp
   ·
     have hpcnil : omegaInvNil s (p + c) = 0 := by rw [map_add, hp, hc, add_zero]
     have hQpc : Q (p + c) = 1 := by
@@ -176,7 +167,7 @@ theorem eichler_mem_omegaO2Cent_of_four_le [Finite K] [CharP K 2] [FiniteDimensi
       · exact hgood hpcnil hp' (by rw [polar_add_left, hpp', polar_comm, hp'c, add_zero]) hQpc h
       · refine hgood hpcnil hp'cnil ?_ hQpc h
         rw [polar_add_left, polar_add_right, polar_add_right, hpp', hpc, polar_comm Q c p', hp'c,
-          polar_self_eq_two_mul, omegaInv_two_eq_zero, zero_mul]
+          HardMathSupport.Solomon.Coordinator.LBID4.polar_self_eq, RankThree.GF2n.Smith81.A5Cube.two_eq_zero_K, zero_mul]
         simp
     have e2 : eichler Q u c ∈ omegaO2Cent Q s := by
       have hdp'nil : omegaInvNil s (d + p') = 0 := by rw [map_add, hd, hp', add_zero]
@@ -191,7 +182,7 @@ theorem eichler_mem_omegaO2Cent_of_four_le [Finite K] [CharP K 2] [FiniteDimensi
         rw [polar_add_right, hcd, polar_comm, hp'c, add_zero]
       have hc2 : polar Q c (d + p' + p) = 1 := by
         rw [polar_add_right, hc1, polar_comm, hpc, add_zero]
-      rcases omegaTwo_eq_zero_or_eq_one hK (Q d + Q p') with h | h
+      rcases CFSG.eq_zero_or_eq_one_of_card_eq_two hK (Q d + Q p') with h | h
       · refine hgood hc hdpp'nil hc2 hQc ?_
         rw [hQ2, h, zero_add]
       · exact hgood hc hdp'nil hc1 hQc (hQ1.trans h)

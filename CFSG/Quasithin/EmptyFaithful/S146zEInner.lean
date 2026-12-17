@@ -2,6 +2,8 @@ module
 
 public import CFSG.Quasithin.EmptyFaithful.S146zECount
 public import CFSG.Quasithin.EmptyFaithful.S146zEPure
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
 
 public section
 
@@ -32,7 +34,7 @@ theorem exists_decomp_three (S : Setting146 G T M) (hc23 : Conc14623 T M)
   obtain ⟨a, ha, b, hb, c, hc, rfl⟩ := exists_decomp_two S hc23 hcomps cK.hKc hKp hv
   rw [cK.hsup] at ha
   have hUN : U₁ ≤ Subgroup.normalizer (U₂ : Set G) :=
-    le_normalizer_of_forall_commute fun x hx y hy =>
+    CFSG.q_normalizes_of_comm fun x hx y hy =>
       S.comm_of_mem_conjClosure (cK.hU₁U hx) (cK.hU₂U hy)
   have ha' : a ∈ ((U₁ ⊔ U₂ : Subgroup G) : Set G) := ha
   rw [Subgroup.coe_mul_of_left_le_normalizer_right _ _ hUN] at ha'
@@ -70,7 +72,7 @@ theorem exists_mul_of_mem_cPart (S : Setting146 G T M) (hKp : Kp ≤ mcOf T) {y 
     ∃ p ∈ ⁅uOfL22 T M, Kp⁆ ⊔ Zz, ∃ c ∈ cuOf T M, y = p * c := by
   have hUp := commutator_sup_le_U (T := T) (M := M) hKp
   have hN : ⁅uOfL22 T M, Kp⁆ ⊔ Zz ≤ Subgroup.normalizer ((cuOf T M : Subgroup G) : Set G) :=
-    le_normalizer_of_forall_commute fun x hx y hy =>
+    CFSG.q_normalizes_of_comm fun x hx y hy =>
       S.comm_of_mem_conjClosure (hUp hx) (cuOf_le T M hy)
   have hy' : y ∈ ((⁅uOfL22 T M, Kp⁆ ⊔ Zz ⊔ cuOf T M : Subgroup G) : Set G) := hy
   rw [Subgroup.coe_mul_of_left_le_normalizer_right _ _ hN] at hy'
@@ -127,8 +129,8 @@ theorem all_inner3 (S : Setting146 G T M) (hc23 : Conc14623 T M)
     intro c' hc' hin
     have hc'H : c' ∈ mcOf T := hUgH hc'
     have hin₂ := cK.conjSub_U₂ S (hUgK hc') (hNU c' hc') (hNZ c' hc') hin
-    have haN₁ : c' ∈ Subgroup.normalizer (U₁ : Set G) := mem_normalizer_of_conjSub_eq hin
-    have haN₂ : c' ∈ Subgroup.normalizer (U₂ : Set G) := mem_normalizer_of_conjSub_eq hin₂
+    have haN₁ : c' ∈ Subgroup.normalizer (U₁ : Set G) := SBc13.mem_normalizer_of_conjSub_eq_self hin
+    have haN₂ : c' ∈ Subgroup.normalizer (U₂ : Set G) := SBc13.mem_normalizer_of_conjSub_eq_self hin₂
     have haNU : c' ∈ Subgroup.normalizer (uOfL22 T M : Set G) := hNU c' hc'
     have haEU : ∀ a ∈ uOfL22 T M, c' * a * c'⁻¹ ∈ uOfL22 T M := fun a ha =>
       (Subgroup.mem_normalizer_iff.mp haNU a).mp ha

@@ -94,7 +94,7 @@ theorem exists_complement (h1110 : Stmt11_1_0) (h1154 : Stmt11_5_4) (h1155 : Stm
   have hnat' := hnat i
   rw [C.hK] at hnat'
   have hKW : LOf L V₁ ≤ Subgroup.normalizer (W i : Set G) := hnat'.1
-  have hKV : LOf L V₁ ≤ Subgroup.normalizer (fsuV T I : Set G) := lOf_le_L.trans C.St.D.hnorm
+  have hKV : LOf L V₁ ≤ Subgroup.normalizer (fsuV T I : Set G) := SecA.lOf_le_L.trans C.St.D.hnorm
   have hX : W i ⊓ fsuV T I = V₁ := by
     rcases eq_of_isNaturalSection hnat' (le_inf (hW i).1 hV₁V) inf_le_left
         (fun k hk => Subgroup.inf_normalizer_le_normalizer_inf ⟨hKW hk, hKV hk⟩) with h | h

@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.EmptyFaithful.SBd2NoA5
 public import CFSG.Quasithin.EmptyFaithful.SBc5Common
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -68,7 +69,7 @@ theorem V₂_facts (h113 : StageLemma14113) (c : Ctx15330 T Mc M V₁ V₂ Yp I 
     exact inf_le_right
   have hMN : M ⊓ I ≤ Subgroup.normalizer (V₂ : Set G) := fun m hm => by
     rw [← hV₂eq]
-    exact S153H.mem_normalizer_commutator (hMV hm.1) (hMIYp hm)
+    exact cf_mem_normalizer_commutator (hMV hm.1) (hMIYp hm)
   refine ⟨hV₂UI, hV₂U, hMN, D.card₂, fun v hv hv1 => ?_⟩
   obtain ⟨y, hy, hne⟩ := SBd2.exists_not_commute_V₂ h113 hh D v hv hv1
   exact ⟨y, by rw [hYp]; exact hy, hne⟩

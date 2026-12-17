@@ -118,7 +118,6 @@ public import CFSG.LieType.OutStructureI713
 public import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.ONanAltTwoPGamma
 public import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.ONanCoverThreeCases
 public import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.ONanIdentOffCharGen
-public import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.ONanMonsterThreeCase
 public import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.ONanP1ThreeLieOffCharNonNormal
 public import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.ONanSeitzCyc
 public import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.ONanSmallAutFix
@@ -152,11 +151,8 @@ public import CFSG.LocalAnalysis.RankThreeTheoremC.D1Frontier3
 public import CFSG.LocalAnalysis.RankThreeTheoremC.D2AltFiveBlock3
 public import CFSG.LocalAnalysis.RankThreeTheoremC.D2Families3
 public import CFSG.LocalAnalysis.RankThreeTheoremC.D2HSFive3
-public import CFSG.LocalAnalysis.RankThreeTheoremC.D2L34Msd3Cover
 public import CFSG.LocalAnalysis.RankThreeTheoremC.D2L34Msd3Fusion
 public import CFSG.LocalAnalysis.RankThreeTheoremC.D2L34Msd3Impure
-public import CFSG.LocalAnalysis.RankThreeTheoremC.D2L34Msd3Kmax
-public import CFSG.LocalAnalysis.RankThreeTheoremC.D2L34Port3CoreFree
 public import CFSG.LocalAnalysis.RankThreeTheoremC.D2L34Residue3
 public import CFSG.LocalAnalysis.RankThreeTheoremC.D2LeavesNarrow3
 public import CFSG.LocalAnalysis.RankThreeTheoremC.D2SporDatum3
@@ -234,11 +230,10 @@ public import CFSG.RankThree.PartTwo.Sec4.RonanK432WitArr
 public import CFSG.RankThree.PartTwo.Sec4.RonanKChevTwoDFourThreeA
 public import CFSG.RankThree.PartTwo.Sec4.T444.Item4443SLUsed
 public import CFSG.RankThree.PartTwo.Sec8.Item8KFacts2ProofReeConj
-public import Certificates.Certificate19800
 public import Certificates.Certificate41505
 public import Certificates.Certificate41506
-public import Certificates.Certificate9551
-public import Certificates.Certificate9552
+public import CFSG.LocalAnalysis.RankThreeTheoremC.D1AlphaListLiftsG2Data
+import CFSG.Shared.RankThree.PartOne.TCB.SchreierFinal
 
 public section
 
@@ -270,12 +265,12 @@ theorem Ctx82E3.false_dataOfSetup_of_exits
   · exact hON G hS hUC hC S hMS c h811 hthree hsig
   · obtain ⟨F⟩ := c.nonempty_a10Frame h811 hK2 hZ h10 hsig
     have hG3 := RankThreeTheoremC.KFactProofs.gls3StronglyThreeEmbeddedPlus_holds
-    have hSE3 := StronglyEmbeddedThree_of_KIB hG3 CFSG.AGLEmbedding.kFactCatalogSchreier_holds
+    have hSE3 := StronglyEmbeddedThree_of_KIB hG3 AGLEmbedding.kFactCatalogSchreier
       (StronglyEmbeddedThreeKIB_of_small hG3 KIB3Small_holds)
     have hSQ : Section7.StronglyEmbeddedSolvableQ :=
       Section7.stronglyEmbeddedSolvableQ_of_kFacts UCK.kFactSmallIdent_holds
         UCK.kFactOneLieTorus_holds UCK.stronglyEmbeddedCyclicOuter_holds
-        CFSG.AGLEmbedding.kFactCatalogSchreier_holds
+        AGLEmbedding.kFactCatalogSchreier
         CFSG.AGLEmbeddingD2.Wilson.Coordinator.d2HeisLocalAt_J4
     have hKF7 := UC22.kf7Use_dataOfSetup hSQ Section7.SEFive.stronglyEmbeddedFive_holds hSE3 hS S
     have hstar : KFactE27SignalizerLayer :=

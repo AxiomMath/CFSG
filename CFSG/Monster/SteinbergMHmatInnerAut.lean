@@ -15,13 +15,6 @@ open CFSG CFSG.Monster CFSG.Monster.Spin CFSG.Monster.Visible CFSG.Monster.Gener
   CFSG.LocalAnalysis.ComponentInitial.NativeCo1Centralizer
 open scoped IsMulCommutative
 
-theorem center_rhoQvis_eq_zRho : center rhoQvis = zRho := by
-  have hzz : rhoQvisEquivQ.symm zQ = rhoN zQ :=
-    Subtype.ext (Subtype.ext (rhoQvisEquivQ_symm_zQ.trans (xmat_eq_xB.trans
-      coe_coe_rhoN_zQ.symm)))
-  rw [center_rhoQvis, hzz]
-  rfl
-
 theorem centralizer_rhoQvis_eq :
     centralizer (rhoQvis : Set Gvis) = (center rhoQvis).map rhoQvis.subtype := by
   ext g
@@ -39,7 +32,7 @@ theorem mem_rhoQvis_of_forall_conj_mem (h : Gvis)
     h ∈ rhoQvis := by
   rw [← ker_conjVis, MonoidHom.mem_ker, conjVis_eq_one_iff]
   intro x
-  rw [QuotientGroup.eq, ← center_rhoQvis_eq_zRho]
+  rw [QuotientGroup.eq, ← B.CTIB.center_rhoQvis_eq]
   obtain ⟨c, hc, hce⟩ := hh x x.2
   have h1 : MulAut.conjNormal h x = c * x := by
     apply Subtype.ext
@@ -84,7 +77,7 @@ theorem visModProj_surjective : Function.Surjective visModProj := fun w => by
     rfl⟩
 
 theorem ker_visModProj : visModProj.ker = center rhoQvis := by
-  rw [center_rhoQvis_eq_zRho]
+  rw [B.CTIB.center_rhoQvis_eq]
   ext x
   rw [MonoidHom.mem_ker]
   change (QuotientGroup.mk x : VisMod) = 1 ↔ x ∈ zRho

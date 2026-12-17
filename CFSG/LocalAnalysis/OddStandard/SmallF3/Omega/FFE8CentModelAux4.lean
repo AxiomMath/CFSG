@@ -15,16 +15,6 @@ open Subgroup CFSG.Blueprint
 variable {V : Type} [AddCommGroup V] [Module (ZMod 3) V] [FiniteDimensional (ZMod 3) V]
   {Q : QuadraticForm (ZMod 3) V}
 
-theorem ffOutFFE8CentModel_elemAb2_map {H K : Type} [Group H] [Group K] (f : H →* K)
-    (hf : Function.Injective f) {U : Subgroup H} {k : ℕ} (h : IsElemAb2 U k) :
-    IsElemAb2 (U.map f) k := by
-  have : IsMulCommutative U := h.1.1
-  refine ⟨⟨inferInstance, ?_⟩, ?_⟩
-  · intro x hx
-    obtain ⟨u, hu, rfl⟩ := Subgroup.mem_map.mp hx
-    rw [← map_pow, h.1.2 u hu, map_one]
-  · rw [Nat.card_congr (U.equivMapOfInjective f hf).toEquiv.symm, h.2]
-
 theorem ffOutFFE8CentModel_sylow_map {H K : Type} [Group H] [Group K] (f : H →* K)
     (hf : Function.Injective f) {S T : Subgroup H} (h : IsSylow2Of S T) :
     IsSylow2Of (S.map f) (T.map f) := by
@@ -36,7 +26,7 @@ theorem ffOutFFE8CentModel_normalE16_map {H K : Type} [Group H] [Group K] (f : H
     (hf : Function.Injective f) {P B : Subgroup H} (h : IsNormalE16In P B) :
     IsNormalE16In (P.map f) (B.map f) := by
   have hle : B.map f ≤ P.map f := Subgroup.map_mono h.1
-  refine ⟨hle, ffOutFFE8CentModel_elemAb2_map f hf h.2.1, ?_⟩
+  refine ⟨hle, ffE8Stab_isElemAb2_map f hf h.2.1, ?_⟩
   rw [Subgroup.normal_subgroupOf_iff hle]
   rintro _ _ ⟨b, hb, rfl⟩ ⟨p, hp, rfl⟩
   exact ⟨p * b * p⁻¹, (Subgroup.normal_subgroupOf_iff h.1).mp h.2.2 b p hb hp,

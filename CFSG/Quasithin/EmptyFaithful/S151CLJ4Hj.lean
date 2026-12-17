@@ -2,6 +2,9 @@ module
 
 public import CFSG.LocalAnalysis.QuasithinUnique.Ch1.L239PairsSporJ4
 public import CFSG.Quasithin.EmptyFaithful.S151CLJ4Tr
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.GroupTheory.GroupAction.Iwasawa
+import Certificates.Kernel.J4Count.StarsBase2
 
 public section
 
@@ -17,15 +20,6 @@ theorem hj_minimal :
   intro D hDE hD
   exact minimal_of_orbits (elem_uJ hM) Hj XJ act letters (fun ℓ hℓ => XJ_mem hℓ)
     (fun ℓ hℓ c => hX_all hM hℓ c) orbits orbit_words orbit_cover orbit_span D hDE hD
-
-theorem commutator_eq_top_of_simple {Q : Type*} [Group Q] [IsSimpleGroup Q]
-    (hp : ¬ (Nat.card Q).Prime) : commutator Q = ⊤ := by
-  rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal (commutator Q) with h | h
-  · exfalso
-    have hc : Subgroup.center Q = ⊤ := (commutator_eq_bot_iff_center_eq_top Q).1 h
-    have : IsMulCommutative Q := Subgroup.center_eq_top_iff.1 hc
-    exact hp (Group.is_simple_iff_prime_card.1 inferInstance)
-  · exact h
 
 theorem hj_perfect :
     ⁅Hj, Hj⁆ = Hj := by
@@ -53,14 +47,14 @@ theorem hj_perfect :
         exact hmem
       have hHE : Hj ≤ Eg uJ 11 := fun h hh => centralizer_Hj hM j4Facts h hh (hcent h hh)
       have h1 := Subgroup.card_le_of_le hHE
-      rw [card_Hj j4Facts, card_Eg_uJ hM] at h1
+      rw [J4Facts.cardHj j4Facts, card_Eg_uJ hM] at h1
       norm_num at h1
     · rw [← h0]
       exact inf_le_right
   have hQs : IsSimpleGroup (↥Hj ⧸ (Eg uJ 11).subgroupOf Hj) := isSimpleGroup_Hj_quotient
   have hQp : commutator (↥Hj ⧸ (Eg uJ 11).subgroupOf Hj) = ⊤ := by
-    refine commutator_eq_top_of_simple ?_
-    rw [card_Hj_quotient]
+    refine commutator_eq_top_of_simple_card ?_
+    rw [CertificateChecks.KernelJ4Count.Stars.card_Hj_quotient]
     norm_num
   let π : ↥Hj →* ↥Hj ⧸ (Eg uJ 11).subgroupOf Hj := QuotientGroup.mk' _
   have hCsub : (commutator ↥Hj).map Hj.subtype = ⁅Hj, Hj⁆ := by

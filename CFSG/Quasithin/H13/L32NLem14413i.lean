@@ -83,12 +83,6 @@ theorem not_seven_dvd (b : ℕ) : ¬ 7 ∣ 36 * 2 ^ b := by
   · norm_num at h
   · exact absurd (Nat.Prime.dvd_of_dvd_pow (by norm_num) h) (by norm_num)
 
-theorem not_nine_dvd (c : ℕ) : ¬ 9 ∣ 168 * 2 ^ c := by
-  intro h
-  have hc : Nat.Coprime 9 (2 ^ c) := Nat.Coprime.pow_right c (by norm_num)
-  have := hc.dvd_of_dvd_mul_right h
-  norm_num at this
-
 theorem not_nine_dvd' (n : ℕ) : ¬ 9 ∣ 3 * 2 ^ n := by
   intro h
   have hc : Nat.Coprime 9 (2 ^ n) := Nat.Coprime.pow_right n (by norm_num)
@@ -104,13 +98,5 @@ theorem not_le_of_relIndex_three {Y T : Subgroup G} (hY : (pCoreOf 2 Y).relIndex
       (hT.to_le hle)
   rw [Subgroup.relIndex_eq_one.mpr hYp] at hY
   omega
-
-theorem card_of_relIndex_three {Y : Subgroup G} (hY : (pCoreOf 2 Y).relIndex Y = 3) :
-    ∃ m : ℕ, Nat.card Y = 3 * 2 ^ m := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  obtain ⟨m, hm⟩ := (CFSG.LieType.BorelTits.pCoreOf_isPGroup 2 Y).exists_card_eq
-  have h := Subgroup.relIndex_mul_card (pCoreOf 2 Y) Y
-  rw [inf_eq_left.mpr (CFSG.LieType.BorelTits.pCoreOf_le 2 Y), hY, hm] at h
-  exact ⟨m, h.symm⟩
 
 end CFSG.Quasithin.H13.L14413

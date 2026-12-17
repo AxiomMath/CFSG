@@ -1,6 +1,8 @@
 module
 
 public import CFSG.Quasithin.EmptyFaithful.S153WSet
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
 
 public section
 
@@ -28,12 +30,12 @@ theorem comm_elem : ∀ a ∈ L, ∀ b ∈ conjR L t, a * b = b * a := by
   have := Subgroup.commutator_eq_bot_iff_le_centralizer.mp D.hcomm
   exact (Subgroup.mem_centralizer_iff.mp (this ha) b hb).symm
 
-theorem L₂_le_K : conjR L t ≤ conjJoin S L := conjR_le_conjJoin' D.ht
+theorem L₂_le_K : conjR L t ≤ conjJoin S L := YG.DoubleA3.conjR_le_conjJoin' D.ht
 
 theorem K_le_N_L : conjJoin S L ≤ normalizer (L : Set G) := by
   rw [D.hjoin]
   exact sup_le Subgroup.le_normalizer
-    (C5.le_normalizer_of_commute (fun u hu a ha => (D.comm_elem a ha u hu).symm))
+    (shift_le_normalizer_of_comm (fun u hu a ha => (D.comm_elem a ha u hu).symm))
 
 theorem K_le_N_conjR {g : G} (hg : g ∈ S) :
     conjJoin S L ≤ normalizer ((conjR L g : Subgroup G) : Set G) := by
@@ -48,7 +50,7 @@ theorem conjR_cases {g : G} (hg : g ∈ S) : conjR L g = L ∨ conjR L g = conjR
   set N := conjR L g with hNdef
   have hLs := D.hL
   have hN5 : IsAltType N 5 := isAltType_conjR D.h5 g
-  have hNK : N ≤ conjJoin S L := conjR_le_conjJoin' hg
+  have hNK : N ≤ conjJoin S L := YG.DoubleA3.conjR_le_conjJoin' hg
   have hNn : conjJoin S L ≤ normalizer (N : Set G) := D.K_le_N_conjR hg
   have hLK : L ≤ conjJoin S L := C56.le_conjJoin L S.one_mem
   have hL₂K := D.L₂_le_K
@@ -80,7 +82,7 @@ theorem conjR_cases {g : G} (hg : g ∈ S) : conjR L g = L ∨ conjR L g = conjR
   exfalso
   have hcommLL : ∀ a ∈ L, ∀ b ∈ L₂, a * b = b * a := D.comm_elem
   have hLN : L ≤ normalizer (L₂ : Set G) :=
-    C5.le_normalizer_of_commute (fun u hu a ha => D.comm_elem u hu a ha)
+    shift_le_normalizer_of_comm (fun u hu a ha => D.comm_elem u hu a ha)
   have hpow : ∀ x ∈ N, ∃ k : ℕ, x ^ (2 ^ k) = 1 := by
     intro x hx
     have hxK : x ∈ conjJoin S L := hNK hx
@@ -144,33 +146,20 @@ theorem conjR_cases {g : G} (hg : g ∈ S) : conjR L g = L ∨ conjR L g = conjR
   have := Nat.Prime.dvd_of_dvd_pow Nat.prime_three h3
   omega
 
-omit [Finite G] D in
-theorem mem_normalizer_iff_conjR {g : G} : g ∈ normalizer (L : Set G) ↔ conjR L g = L :=
-  conjSubgroup_eq_iff_mem_normalizer.symm
-
 theorem conjR_eq_t_of_not_mem {g : G} (hg : g ∈ S) (hn : g ∉ normalizer (L : Set G)) :
     conjR L g = conjR L t := by
   rcases D.conjR_cases hg with h | h
-  · exact absurd (mem_normalizer_iff_conjR.2 h) hn
+  · exact absurd (DoubleA3.mem_normalizer_iff_conjR_eq.2 h) hn
   · exact h
-
-omit [Finite G] D in
-theorem conjR_conjR (X : Subgroup G) (g h : G) : conjR (conjR X g) h = conjR X (g * h) :=
-  conjSubgroup_conjSubgroup X g h
-
-omit [Finite G] D in
-theorem conjR_conjR_inv (X : Subgroup G) (g : G) : conjR (conjR X g) g⁻¹ = X := by
-  rw [conjR_conjR, mul_inv_cancel]
-  exact conjSubgroup_one _
 
 theorem conjR_L₂_cases {g : G} (hg : g ∈ S) :
     (conjR L g = L ∧ conjR (conjR L t) g = conjR L t) ∨
       (conjR L g = conjR L t ∧ conjR (conjR L t) g = L) := by
   have hne := D.hne
-  have h2 : conjR (conjR L t) g = conjR L (t * g) := conjR_conjR L t g
+  have h2 : conjR (conjR L t) g = conjR L (t * g) := DoubleA3.conjR_conjR_eq L t g
   have htg : t * g ∈ S := S.mul_mem D.ht hg
-  have hid : conjR (conjR L g) g⁻¹ = L := conjR_conjR_inv L g
-  have hid2 : conjR (conjR (conjR L t) g) g⁻¹ = conjR L t := conjR_conjR_inv (conjR L t) g
+  have hid : conjR (conjR L g) g⁻¹ = L := Dbl.conjR_conjR_inv L g
+  have hid2 : conjR (conjR (conjR L t) g) g⁻¹ = conjR L t := Dbl.conjR_conjR_inv (conjR L t) g
   rcases D.conjR_cases hg with h | h
   · left
     refine ⟨h, ?_⟩
@@ -193,20 +182,20 @@ theorem conjR_L₂_cases {g : G} (hg : g ∈ S) :
 
 theorem s2SI_le_normalizer_L₂ : s2SI S L ≤ normalizer ((conjR L t : Subgroup G) : Set G) := by
   intro g hg
-  rw [mem_normalizer_iff_conjR]
-  have hgN : conjR L g = L := mem_normalizer_iff_conjR.1 hg.2
+  rw [DoubleA3.mem_normalizer_iff_conjR_eq]
+  have hgN : conjR L g = L := DoubleA3.mem_normalizer_iff_conjR_eq.1 hg.2
   rcases D.conjR_L₂_cases hg.1 with h | h
   · exact h.2
   · exact absurd hgN (by rw [h.1]; exact D.hne)
 
 theorem thompsonJ_le_s2SI : thompsonJ S ≤ s2SI S L :=
-  fun _ hy => ⟨GammaExtra.thompsonJ_le_self S hy, C56.le_normalizer_of_commutator_eq D.hcs.thompson hy⟩
+  fun _ hy => ⟨GammaExtra.thompsonJ_le_self S hy, le_normalizer_of_commutator_eq1521 D.hcs.thompson hy⟩
 
 theorem blockU_inf_blockU₂ : blockU L ⊓ conjR (blockU L) t = ⊥ := by
   refine eq_bot_iff.2 fun u hu => ?_
   have hu₂ : u ∈ conjR L t := by
-    have : u ∈ blockU (conjR L t) := by rw [blockU_conjR]; exact hu.2
-    exact C1.blockQ_le _ (C1.blockU_le_blockQ D.hL₂ this)
+    have : u ∈ blockU (conjR L t) := by rw [YG.DoubleA3.blockU_conjR]; exact hu.2
+    exact Setup.Campbell.blockQ_le_self _ (H13.Ch4.G2Ru.blockU_le_blockQ D.hL₂ this)
   have hZ : u ∈ blockZ L := ⟨hu.1, Subgroup.mem_centralizer_iff.2 fun l hl =>
     D.comm_elem l hl u hu₂⟩
   rw [blockZ_eq_bot_of_alt5 D.hL D.h5] at hZ
@@ -216,13 +205,13 @@ theorem s2SI_normal {g s : G} (hg : g ∈ S) (hs : s ∈ s2SI S L) : g * s * g�
   have hgsS : g * s * g⁻¹ ∈ S := S.mul_mem (S.mul_mem hg hs.1) (S.inv_mem hg)
   refine ⟨hgsS, ?_⟩
   show g * s * g⁻¹ ∈ normalizer (L : Set G)
-  rw [mem_normalizer_iff_conjR]
-  have hsN : conjR L s = L := mem_normalizer_iff_conjR.1 hs.2
+  rw [DoubleA3.mem_normalizer_iff_conjR_eq]
+  have hsN : conjR L s = L := DoubleA3.mem_normalizer_iff_conjR_eq.1 hs.2
   have hsN₂ : conjR (conjR L t) s = conjR L t :=
-    mem_normalizer_iff_conjR.1 (D.s2SI_le_normalizer_L₂ hs)
+    DoubleA3.mem_normalizer_iff_conjR_eq.1 (D.s2SI_le_normalizer_L₂ hs)
   have e : conjR L (g * s * g⁻¹) = conjR (conjR (conjR L g) s) g⁻¹ := by
-    rw [conjR_conjR, conjR_conjR, mul_assoc]
-  have hid : conjR (conjR L g) g⁻¹ = L := conjR_conjR_inv L g
+    rw [DoubleA3.conjR_conjR_eq, DoubleA3.conjR_conjR_eq, mul_assoc]
+  have hid : conjR (conjR L g) g⁻¹ = L := Dbl.conjR_conjR_inv L g
   rw [e]
   rcases D.conjR_cases hg with h | h
   · rw [h, hsN]

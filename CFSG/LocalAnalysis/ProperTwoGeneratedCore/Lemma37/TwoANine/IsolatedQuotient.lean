@@ -58,7 +58,7 @@ omit [Finite X] in
 theorem isCentralInvolution_map_mk {N : Subgroup X} [N.Normal] (hN : Odd (Nat.card N))
     {S : Subgroup X} {t : X} (ht : IsCentralInvolution S t) :
     IsCentralInvolution (S.map (QuotientGroup.mk' N)) (QuotientGroup.mk' N t) := by
-  refine ⟨Subgroup.mem_map_of_mem _ ht.1, orderOf_mk_eq_two hN ht.2.1, ?_⟩
+  refine ⟨Subgroup.mem_map_of_mem _ ht.1, ComponentClassification.UnbalancedLayer.orderOf_mk_eq_two hN ht.2.1, ?_⟩
   rintro _ ⟨s, hs, rfl⟩
   rw [← map_mul, ← map_mul, ht.2.2 s hs]
 
@@ -127,9 +127,6 @@ theorem conj_eq_of_quotient {N : Subgroup X} [N.Normal] (hN : Odd (Nat.card N)) 
   · rw [Sylow.coe_mapSurjective]
     exact isCentralInvolution_map_mk hN ht
   · rwa [Sylow.coe_mapSurjective]
-
-theorem odd_card_pPrimeCore_two : Odd (Nat.card (CFSG.pPrimeCore 2 X)) :=
-  Nat.coprime_two_left.mp CFSG.pPrimeCore_coprime_card
 
 theorem card_quotient_lt {N : Subgroup X} (hN1 : N ≠ ⊥) : Nat.card (X ⧸ N) < Nat.card X := by
   rw [Subgroup.card_eq_card_quotient_mul_card_subgroup N]

@@ -8,6 +8,7 @@ import CFSG.Quasithin.Recognition.Stroth.Str86AbOdd
 import CFSG.Quasithin.Recognition.F112Crit.Lemma65
 import CFSG.Quasithin.Background.D15Chief
 import CFSG.GroupTheory.ElementaryAbelianTransport
+import CFSG.Mathlib.GroupTheory.Index
 
 public section
 
@@ -55,7 +56,7 @@ theorem str86_displacement_far_even {L1 L2 S : Subgroup G}
   set A3 : Subgroup G := A2 ⊓ pCoreOf 2 (stab ν) with hA3
   have h1 : A1.relIndex (Vv (Z2 L1 L2 S) (lam 1)) ≤ 2 ^ m := by
     rw [hA1, Subgroup.inf_relIndex_left, ← (str86_edge_facts hI hvb1 hadjb).2.2.2.1]
-    exact Subgroup.relIndex_le_of_le_right hVα (D15Proof.relIndex_ne_zero _ _)
+    exact Subgroup.relIndex_le_of_le_right hVα (relIndex_ne_zero_of_finite' _ _)
   have hA1e : IsElemAbelian 2 A1 := (hAB2 (by omega) _ hv1).mono inf_le_left
   have hA1S : A1 ≤ pCoreOf 2 (stab μ ⊓ stab (lam (str86CritB L1 L2 S))) := by
     rw [inf_comm]
@@ -66,7 +67,7 @@ theorem str86_displacement_far_even {L1 L2 S : Subgroup G}
   have h3 : A3.relIndex A2 ≤ 2 ^ m := by
     rw [hA3, Subgroup.inf_relIndex_left, ← (str86_edge_facts hI hvμ hν).2.2.2.1]
     exact Subgroup.relIndex_le_of_le_right
-      (inf_le_right.trans (str86_pCoreOf_le_pCoreOf_inf hI hν)) (D15Proof.relIndex_ne_zero _ _)
+      (inf_le_right.trans (str86_pCoreOf_le_pCoreOf_inf hI hν)) (relIndex_ne_zero_of_finite' _ _)
   have ht' : t ∈ omegaOneCenterOf (pCoreOf 2 (stab ν)) := by
     rw [← hD41 ν hvν]
     exact ht
@@ -78,7 +79,7 @@ theorem str86_displacement_far_even {L1 L2 S : Subgroup G}
     (inf_le_left.trans inf_le_left) inf_le_left
   calc (Subgroup.centralizer ((Subgroup.zpowers t : Subgroup G) : Set G)).relIndex
         (Vv (Z2 L1 L2 S) (lam 1)) ≤ A3.relIndex (Vv (Z2 L1 L2 S) (lam 1)) :=
-        Subgroup.relIndex_le_of_le_left hC (D15Proof.relIndex_ne_zero _ _)
+        Subgroup.relIndex_le_of_le_left hC (relIndex_ne_zero_of_finite' _ _)
     _ = A3.relIndex A2 * A2.relIndex A1 * A1.relIndex (Vv (Z2 L1 L2 S) (lam 1)) := by
         rw [← hmul2, ← hmul1]
     _ ≤ 2 ^ m * 2 ^ k * 2 ^ m := Nat.mul_le_mul (Nat.mul_le_mul h3 h2) h1

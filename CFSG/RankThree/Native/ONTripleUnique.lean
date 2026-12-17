@@ -4,6 +4,7 @@ public import CFSG.RankThree.Native.ONTripleModel
 public import CFSG.RankThree.Native.ONTripleCollapseA
 public import CFSG.RankThree.Native.ONTripleCollapseB
 public import CFSG.Certificates.PerfectCoverBound
+import CFSG.Mathlib.Algebra.Group.Basic
 
 public noncomputable section
 
@@ -16,13 +17,6 @@ attribute [local irreducible] dotProduct
 
 variable {G : Type*} [Group G]
 
-theorem pow_mod_three_of_cube {g : G} (hg : g ^ 3 = 1) (n : ℕ) : g ^ (n % 3) = g ^ n := by
-  conv_rhs => rw [← Nat.div_add_mod n 3, pow_add, pow_mul, hg, one_pow, one_mul]
-
-theorem eq_one_of_sq_of_cube {ζ : G} (h3 : ζ ^ 3 = 1) (h2 : ζ ^ 2 = 1) : ζ = 1 := by
-  calc ζ = ζ ^ 3 * (ζ ^ 2)⁻¹ := by group
-    _ = 1 := by rw [h3, h2]; group
-
 theorem coxeter_exact {u v ζ : G} (hu : u ^ 2 = 1) (hv : v ^ 2 = 1)
     (hζ : ζ ∈ Subgroup.center G) (h3 : ζ ^ 3 = 1) {m : ℕ} (h : (u * v) ^ m = ζ) : ζ = 1 := by
   have hui : u⁻¹ = u := inv_eq_of_mul_eq_one_left (by rw [← sq]; exact hu)
@@ -33,7 +27,7 @@ theorem coxeter_exact {u v ζ : G} (hu : u ^ 2 = 1) (hv : v ^ 2 = 1)
     rw [← h, ← conj_pow, hc, inv_pow]
   have h2 : u * ζ * u⁻¹ = ζ := by
     rw [Subgroup.mem_center_iff.1 hζ u, mul_assoc, mul_inv_cancel, mul_one]
-  apply eq_one_of_sq_of_cube h3
+  apply eq_one_of_cube_sq h3
   rw [sq]
   nth_rewrite 2 [← h2]
   rw [h1, mul_inv_cancel]
@@ -210,7 +204,7 @@ theorem exact22 (hX : LiftData X K) : wordProd X (onRels.getD 22 []) = 1 := by
   have h4 := hX.g4
   rw [show X 6 ^ 4 = (X 6 ^ 2) ^ 2 by group, hg, center_sq_mul (hX.central hmem), h14,
     one_mul] at h4
-  exact eq_one_of_sq_of_cube (hX.cube _ hmem) h4
+  exact eq_one_of_cube_sq (hX.cube _ hmem) h4
 
 theorem exact23 (hX : LiftData X K) : wordProd X (onRels.getD 23 []) = 1 := by
   have hmem := hX.rel_get 23 (by norm_num)
@@ -232,7 +226,7 @@ theorem exact23 (hX : LiftData X K) : wordProd X (onRels.getD 23 []) = 1 := by
       _ = X 0 * X 5 * (X 5 * (X 0 * (X 2 * X 3) ^ 4)) := by group
   rw [show (X 2 * X 3) ^ 8 = ((X 2 * X 3) ^ 4) ^ 2 by group, hcd,
     center_sq_mul (hX.central hmem), h14, one_mul] at h8
-  exact eq_one_of_sq_of_cube (hX.cube _ hmem) h8
+  exact eq_one_of_cube_sq (hX.cube _ hmem) h8
 
 theorem conj_exact (hX : LiftData X K) {c u ζ : G} (hc : c ^ 2 = 1) (hmem : ζ ∈ K)
     (h : c * u⁻¹ * c * u = ζ) : ζ = 1 := by
@@ -245,7 +239,7 @@ theorem conj_exact (hX : LiftData X K) {c u ζ : G} (hc : c ^ 2 = 1) (hmem : ζ 
     rw [sq, show u⁻¹ * c * u * (u⁻¹ * c * u) = u⁻¹ * (c * c) * u by group, ← sq, hc]
     group
   rw [h1, center_sq_mul (hX.central hmem), hc, one_mul] at h2
-  exact eq_one_of_sq_of_cube (hX.cube _ hmem) h2
+  exact eq_one_of_cube_sq (hX.cube _ hmem) h2
 
 theorem exact24 (hX : LiftData X K) : wordProd X (onRels.getD 24 []) = 1 := by
   have hmem := hX.rel_get 24 (by norm_num)
@@ -295,18 +289,6 @@ theorem lift_mk_fin8 (X : ℕ → G) (w : List (Fin 8 × Bool)) :
       rw [show FreeGroup.mk [(i, false)] = (FreeGroup.of i)⁻¹ from rfl, map_inv,
         FreeGroup.lift_apply_of]
       simp only [wordProd, List.map_cons, List.prod_cons, Bool.false_eq_true, ↓reduceIte]
-
-theorem wordProd_append (X : ℕ → G) (v w : List (ℕ × Bool)) :
-    wordProd X (v ++ w) = wordProd X v * wordProd X w := by
-  simp [wordProd]
-
-theorem wordProd_congr {X Y : ℕ → G} {v : List (ℕ × Bool)} (h : ∀ l ∈ v, X l.1 = Y l.1) :
-    wordProd X v = wordProd Y v := by
-  induction v with
-  | nil => rfl
-  | cons l v ih =>
-    simp only [wordProd, List.map_cons, List.prod_cons] at ih ⊢
-    rw [h l List.mem_cons_self, ih fun l' hl' => h l' (List.mem_cons_of_mem _ hl')]
 
 @[expose] def toF8 (v : List (ℕ × Bool)) : List (Fin 8 × Bool) :=
   v.map fun l => (Fin.ofNat 8 l.1, l.2)
@@ -372,11 +354,11 @@ theorem lift_relators {X : ℕ → G} {K : Subgroup G} (hX : LiftData X K) (hz :
   · simp only [List.mem_cons, List.not_mem_nil, or_false] at hw
     have hmem : ∀ j < 29, onRels.getD j [] ∈ onRels := fun j hj => onRels_getD_mem hj
     rcases hw with rfl | rfl | rfl | rfl
-    · rw [List.map_append, wordProd_append, map_toF8 (hlt _ (hmem 26 (by norm_num))),
+    · rw [List.map_append, HardMathSupport.Dickson.I271.TabMThreeA.km_wordProd_append, map_toF8 (hlt _ (hmem 26 (by norm_num))),
         wordProd_zInv, h₁, inv_pow, mul_inv_cancel]
-    · rw [List.map_append, wordProd_append, map_toF8 (hlt _ (hmem 27 (by norm_num))),
+    · rw [List.map_append, HardMathSupport.Dickson.I271.TabMThreeA.km_wordProd_append, map_toF8 (hlt _ (hmem 27 (by norm_num))),
         wordProd_zInv, h₂, inv_pow, mul_inv_cancel]
-    · rw [List.map_append, wordProd_append, map_toF8 (hlt _ (hmem 28 (by norm_num))),
+    · rw [List.map_append, HardMathSupport.Dickson.I271.TabMThreeA.km_wordProd_append, map_toF8 (hlt _ (hmem 28 (by norm_num))),
         wordProd_zInv, h₃, inv_pow, mul_inv_cancel]
     · have h3 := hX.cube _ hz
       rw [pow_three] at h3
@@ -510,7 +492,7 @@ theorem nonempty_equiv_FHat [Finite G] [Group.IsPerfect G] (K : Subgroup G) [K.N
       map_wordProd (QuotientGroup.mk' K) X0 v
     have hmap := map_wordProd eP.toMonoidHom (pGen PON) v
     simp only [MulEquiv.coe_toMonoidHom] at hmap
-    rw [hmk, wordProd_congr (Y := fun i => eP (pGen PON i)) (fun l hl => hq _
+    rw [hmk, ComponentClassification.GMS78.RuCz.wordProd_congr (y := fun i => eP (pGen PON i)) (fun l hl => hq _
       (onRels_lt v hv l hl)), ← hmap]
     have := wordProd_pGen_relator PON (by rwa [CFSG.Sporadic.Bridge.ON.relatorLetters_eq])
     rw [this, map_one]
@@ -553,7 +535,7 @@ theorem nonempty_equiv_FHat [Finite G] [Group.IsPerfect G] (K : Subgroup G) [K.N
     have h03 : ζ0 ^ 3 = 1 := hcube _ hζ0K
     have hsq : ∀ a : ℕ, (ζ0 ^ 2) ^ ((2 * a) % 3) = ζ0 ^ a := by
       intro a
-      rw [← pow_mul, ← pow_mod_three_of_cube h03, ← pow_mod_three_of_cube h03 a]
+      rw [← pow_mul, ← pow_mod3 h03, ← pow_mod3 h03 a]
       congr 1
       omega
     by_cases h2 : a₁ = 2
@@ -565,7 +547,7 @@ theorem nonempty_equiv_FHat [Finite G] [Group.IsPerfect G] (K : Subgroup G) [K.N
   set X : ℕ → G := fun i => if i = 7 then ζ else X0 i with hXdef
   have hXlt : ∀ i < 7, X i = X0 i := fun i hi => by simp [hXdef]; omega
   have hcongr : ∀ v ∈ onRels, wordProd X v = wordProd X0 v := fun v hv =>
-    wordProd_congr fun l hl => hXlt _ (onRels_lt v hv l hl)
+    ComponentClassification.GMS78.RuCz.wordProd_congr fun l hl => hXlt _ (onRels_lt v hv l hl)
   have hXD : LiftData X K :=
     { central := hKc
       cube := hcube

@@ -272,8 +272,8 @@ open CFSG.LieType.Steinberg.Adjoint in
 theorem isA2Pair_E6_of_iform_eq_neg_one {α β : Fin Tag.E6.rank → ℤ} (hα : IsRoot .E6 α)
     (hβ : IsRoot .E6 β) (h : iform α β = -1) :
     CFSG.HardMathSupport.Timmesfeld.CrossChar.IsA2Pair α β := by
-  have hαα := CFSG.HardMathSupport.Timmesfeld.CrossChar.iform_self_E6 hα
-  have hββ := CFSG.HardMathSupport.Timmesfeld.CrossChar.iform_self_E6 hβ
+  have hαα := HardMathSupport.Solomon.Coordinator.ChevQ.E6ThreeInner.fd_iform_self hα
+  have hββ := HardMathSupport.Solomon.Coordinator.ChevQ.E6ThreeInner.fd_iform_self hβ
   have hadd : rootReflection β • α = α + β := by
     rw [rootReflection_smul hβ, corootPair, iform_comm β α, h, hββ,
       show (2 * -1 / 2 : ℤ) = -1 by norm_num, neg_one_smul, sub_neg_eq_add]
@@ -287,12 +287,12 @@ theorem exists_isA2Pair_of_not_commute_rootReflection {α β : Fin Tag.E6.rank �
     (h : ¬ Commute (rootReflection α) (rootReflection β)) :
     ∃ β' : Fin Tag.E6.rank → ℤ, (β' = β ∨ β' = -β) ∧
       CFSG.HardMathSupport.Timmesfeld.CrossChar.IsA2Pair α β' := by
-  have h0 : iform α β ≠ 0 := fun h0 => h (rootReflection_commute_of_iform_eq_zero hα hβ h0)
+  have h0 : iform α β ≠ 0 := fun h0 => h (Chevalley.rootReflection_commute hα hβ h0)
   have hne : β - α ≠ 0 := sub_ne_zero.mpr fun he => h (by simp only [he, Commute.refl])
   have hne' : β + α ≠ 0 := fun he => h (by
     simp only [eq_neg_of_add_eq_zero_left he, rootReflection_neg hα, Commute.refl])
-  have hαα := CFSG.HardMathSupport.Timmesfeld.CrossChar.iform_self_E6 hα
-  have hββ := CFSG.HardMathSupport.Timmesfeld.CrossChar.iform_self_E6 hβ
+  have hαα := HardMathSupport.Solomon.Coordinator.ChevQ.E6ThreeInner.fd_iform_self hα
+  have hββ := HardMathSupport.Solomon.Coordinator.ChevQ.E6ThreeInner.fd_iform_self hβ
   have h1 := iform_self_pos hne
   have h2 := iform_self_pos hne'
   rw [iform_sub_left, iform_sub_right, iform_sub_right, iform_comm β α, hαα, hββ] at h1

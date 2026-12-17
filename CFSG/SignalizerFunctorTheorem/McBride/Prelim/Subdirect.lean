@@ -1,6 +1,7 @@
 module
 
 public import CFSG.SignalizerFunctorTheorem.McBride.Prelim.SemisimpleFactors
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -9,12 +10,6 @@ open scoped commutatorElement
 namespace CFSG.SignalizerFunctorTheorem.McBride
 
 variable {G : Type*} [Group G]
-
-private theorem isDirectProduct_of_subset {S T : Set (Subgroup G)} {K : Subgroup G}
-    (hK : IsDirectProduct S K) (hT : T ⊆ S) : IsDirectProduct T (sSup T) where
-  commute J hJ L hL hne := hK.commute J (hT hJ) L (hT hL) hne
-  indep := hK.indep.mono hT
-  sSup_eq := rfl
 
 private theorem commute_sSup_of_disjoint {S T₁ T₂ : Set (Subgroup G)} {K : Subgroup G}
     (hK : IsDirectProduct S K) (h₁ : T₁ ⊆ S) (h₂ : T₂ ⊆ S) (hd : Disjoint T₁ T₂) :
@@ -62,7 +57,7 @@ private theorem mem_sSup_union_iff {S T₁ T₂ : Set (Subgroup G)} {K : Subgrou
     (hK : IsDirectProduct S K) (h₁ : T₁ ⊆ S) (h₂ : T₂ ⊆ S) (hd : Disjoint T₁ T₂) {z : G} :
     z ∈ sSup (T₁ ∪ T₂) ↔ ∃ a ∈ sSup T₁, ∃ b ∈ sSup T₂, a * b = z := by
   rw [sSup_union]
-  exact mem_sup_iff_of_commute (commute_sSup_of_disjoint hK h₁ h₂ hd)
+  exact OddTranspositions.PartThree.DerivedShared.mem_sup_of_commute (commute_sSup_of_disjoint hK h₁ h₂ hd)
 
 private theorem conj_mem_sSup [Finite G] {S T : Set (Subgroup G)} {K : Subgroup G}
     (hK : IsDirectProduct S K) (hT : T ⊆ S) {k x : G} (hk : k ∈ K) (hx : x ∈ sSup T) :
@@ -118,7 +113,7 @@ private theorem isDirectProduct_insert {S₁ : Set (Subgroup G)} {K₁ X : Subgr
         exact sSup_le_sSup hsub hz
       have hcomm : ∀ x ∈ X, ∀ y ∈ sSup (S₁ \ {a}), Commute x y := fun x hx y hy =>
         hc x hx y (h.sSup_diff_le _ Set.sdiff_subset hy)
-      obtain ⟨x, hx, l, hl, rfl⟩ := (mem_sup_iff_of_commute hcomm).mp hz'
+      obtain ⟨x, hx, l, hl, rfl⟩ := (OddTranspositions.PartThree.DerivedShared.mem_sup_of_commute hcomm).mp hz'
       have hl1 : l ∈ K₁ := h.sSup_diff_le _ Set.sdiff_subset hl
       have hx1 : x ∈ K₁ := by
         have h2 : x = (x * l) * l⁻¹ := by group
@@ -134,36 +129,6 @@ private theorem isDirectProduct_insert {S₁ : Set (Subgroup G)} {K₁ X : Subgr
       rw [(h.indep ha).eq_bot] at this
       exact this
   sSup_eq := by rw [sSup_insert, h.sSup_eq]
-
-private theorem eq_bot_or_eq_of_conj_mem {J N : Subgroup G} (hJ : IsSimpleGroup J)
-    (hNJ : N ≤ J) (hN : ∀ p ∈ N, ∀ j ∈ J, j * p * j⁻¹ ∈ N) : N = ⊥ ∨ N = J := by
-  have hnorm : (N.subgroupOf J).Normal :=
-    (Subgroup.normal_subgroupOf_iff hNJ).mpr fun p j hp hj => hN p hp j hj
-  rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal (N.subgroupOf J) with h | h
-  · left
-    refine eq_bot_iff.mpr fun x hx => ?_
-    have hx' : (⟨x, hNJ hx⟩ : J) ∈ N.subgroupOf J := hx
-    rw [h, Subgroup.mem_bot] at hx'
-    exact Subgroup.mem_bot.mpr (congrArg Subtype.val hx')
-  · right
-    refine le_antisymm hNJ fun x hx => ?_
-    have hmem : (⟨x, hx⟩ : J) ∈ N.subgroupOf J := by rw [h]; trivial
-    exact hmem
-
-private theorem eq_one_of_forall_mul_comm_of_simple {J : Subgroup G} (hJ : IsSimpleGroup J)
-    (hnc : ∃ x ∈ J, ∃ y ∈ J, x * y ≠ y * x) {z : G} (hz : z ∈ J)
-    (hc : ∀ t ∈ J, t * z = z * t) : z = 1 := by
-  have hZ : Subgroup.center J = ⊥ := by
-    rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal (Subgroup.center J) with h | h
-    · exact h
-    · exfalso
-      obtain ⟨x, hx, y, hy, hxy⟩ := hnc
-      have := Subgroup.mem_center_iff.mp (h ▸ Subgroup.mem_top (⟨y, hy⟩ : J)) ⟨x, hx⟩
-      exact hxy (congrArg Subtype.val this)
-  have : (⟨z, hz⟩ : J) ∈ Subgroup.center J :=
-    Subgroup.mem_center_iff.mpr fun t => Subtype.ext (hc t t.2)
-  rw [hZ, Subgroup.mem_bot] at this
-  exact congrArg Subtype.val this
 
 private theorem mem_of_conj_mem_of_isDiagonal [Finite G] {T : Set (Subgroup G)}
     {K X : Subgroup G} (hT : IsDirectProduct T K)
@@ -208,7 +173,7 @@ private theorem mem_of_conj_mem_of_isDiagonal [Finite G] {T : Set (Subgroup G)}
     intro J hJ
     have hJs := hS J hJ
     refine Subtype.ext ?_
-    refine eq_one_of_forall_mul_comm_of_simple hJs.1 hJs.2 (hT.coord hJ e).2 fun t ht => ?_
+    refine eq_one_of_commute_of_simple hJs.1 hJs.2 (hT.coord hJ e).2 fun t ht => ?_
     obtain ⟨x, hxX, hxt⟩ := hsurj J hJ t ht
     have h1 := congrArg (fun y : K => ((hT.coord hJ y : J) : G)) (hecomm x hxX)
     simp only [map_mul, map_inv, Subgroup.coe_mul, Subgroup.coe_inv, hxt] at h1
@@ -249,7 +214,7 @@ private theorem isDiagonal_of_minimal [Finite G] {S : Set (Subgroup G)} {H : Sub
     (hH : ∀ J ∈ S, projIn S J H = J) {T₀ : Set (Subgroup G)} (hT₀S : T₀ ⊆ S)
     (hD : H ⊓ sSup T₀ ≠ ⊥) (hmin : ∀ J ∈ T₀, H ⊓ sSup (T₀ \ {J}) = ⊥) :
     IsDiagonal T₀ (H ⊓ sSup T₀) := by
-  have hT₀K : IsDirectProduct T₀ (sSup T₀) := isDirectProduct_of_subset hK hT₀S
+  have hT₀K : IsDirectProduct T₀ (sSup T₀) := Near.Thm210.isDirectProduct_of_subset hK hT₀S
   refine ⟨inf_le_right, fun J hJ => ⟨?_, ?_⟩⟩
   · refine eq_bot_iff.mpr fun z hz => ?_
     have h1 : z ∈ H ⊓ sSup (T₀ \ {J}) := ⟨(Subgroup.mem_inf.mp hz.1).1, hz.2⟩
@@ -310,9 +275,9 @@ private theorem exists_split [Finite G] {S : Set (Subgroup G)} {H : Subgroup G}
     (hdiag : IsDiagonal T₀ (H ⊓ sSup T₀)) :
     H = (H ⊓ sSup T₀) ⊔ (H ⊓ sSup (S \ T₀)) ∧
       ∀ J ∈ S \ T₀, projIn (S \ T₀) J (H ⊓ sSup (S \ T₀)) = J := by
-  have hT₀K : IsDirectProduct T₀ (sSup T₀) := isDirectProduct_of_subset hK hT₀S
+  have hT₀K : IsDirectProduct T₀ (sSup T₀) := Near.Thm210.isDirectProduct_of_subset hK hT₀S
   have hS'K : IsDirectProduct (S \ T₀) (sSup (S \ T₀)) :=
-    isDirectProduct_of_subset hK Set.sdiff_subset
+    Near.Thm210.isDirectProduct_of_subset hK Set.sdiff_subset
   have hdisj : Disjoint T₀ (S \ T₀) := Set.disjoint_sdiff_right
   have hsplit : ∀ a ∈ sSup T₀, ∀ b ∈ sSup (S \ T₀), a * b ∈ H → a ∈ H ⊓ sSup T₀ := by
     intro a ha b hb hab
@@ -388,7 +353,7 @@ private theorem exists_partition_aux [Finite G] (S : Set (Subgroup G))
       refine ⟨∅, by simp, by simp, Set.pairwiseDisjoint_empty, ?_, by simp⟩
       rw [Set.image_empty]
       exact ⟨fun J hJ => absurd hJ (Set.notMem_empty J), sSupIndep_empty, sSup_empty⟩
-    have hSne : S.Nonempty := Set.nonempty_iff_ne_empty.mpr hS0
+    have hSne : S.Nonempty := Set.ne_empty_iff_nonempty.mp hS0
     have hHne : H ⊓ sSup S ≠ ⊥ := by
       obtain ⟨J, hJ⟩ := hSne
       rw [inf_eq_left.mpr hHK]
@@ -414,7 +379,7 @@ private theorem exists_partition_aux [Finite G] (S : Set (Subgroup G))
       obtain ⟨J₀, hJ₀⟩ := hT₀ne
       exact (Set.ssubset_iff_of_subset Set.sdiff_subset).mpr ⟨J₀, hT₀S hJ₀, fun h => h.2 hJ₀⟩
     obtain ⟨P', h1, h2, h3, h4, h5⟩ := ih (S \ T₀) hlt (fun J hJ => hS J hJ.1)
-      (isDirectProduct_of_subset hK Set.sdiff_subset) (H ⊓ sSup (S \ T₀)) inf_le_right hproj
+      (Near.Thm210.isDirectProduct_of_subset hK Set.sdiff_subset) (H ⊓ sSup (S \ T₀)) inf_le_right hproj
     have hP'S : ∀ T ∈ P', T ⊆ S \ T₀ := fun T hT => h2 ▸ Set.subset_sUnion_of_mem hT
     have hHT : ∀ T ∈ P', H ⊓ sSup T = (H ⊓ sSup (S \ T₀)) ⊓ sSup T := by
       intro T hT

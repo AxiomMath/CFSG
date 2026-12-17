@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.ComponentClassification.BurgoyneOEvenInner
 public import CFSG.LocalAnalysis.ComponentClassification.HarrisLit82T1F3ThetaOTorus
 public import Certificates.Kernel.ThCent.Leaves
+import CFSG.Mathlib.Data.Matrix.Mul
 
 public noncomputable section
 
@@ -86,7 +87,7 @@ theorem inner_split_pow_eq_one (hK : ringChar K ≠ 2) {ℓ e : ℕ} [Fact ℓ.P
         ((hNFc (by omega)).blockOK (by omega) fun h => by omega), mem_bot] at hy'
       rw [hy', one_pow]
     · have hK5 : 5 ≤ Nat.card K := by
-        have hodd := CatalogueBLinearHigherB.odd_card_of_ringChar_ne_two K hK
+        have hodd := Semidihedral.ProjectiveSL2Cover.odd_card_of_odd_characteristic K hK
         have h1 : 2 ≤ Nat.card K := Finite.one_lt_card
         obtain ⟨k, hk⟩ := hodd
         omega
@@ -234,7 +235,7 @@ theorem pc_pow_eq_one (hK : ringChar K ≠ 2) {ℓ e : ℕ} [Fact ℓ.Prime] [Ch
   obtain ⟨hr, α, β, hl⟩ := pc_core hK (by omega) hc hR₁m hker₁ hinj₁ hB₁ hg₁1 hg₁A hcd₁ hmem
   have : Nonempty (Fin (2 * n)) := ⟨⟨0, by omega⟩⟩
   have hA₁2 : A₁ * A₁ = c • 1 := by
-    rw [hA₁, blkDiag_mul, jMat_mul_self, blkDiag_smul, blkDiag_one']
+    rw [hA₁, blkDiag_mul, jMat_mul_self, blkDiag_smul, blkDiag_one]
   exact oκ_pow_card_sq_sub_one_of_sq hKc hℓ2 hr hc hA₁2 hl
 
 theorem inner_even_pow_eq_one (hK : ringChar K ≠ 2) {ℓ e : ℕ} (hℓ : ℓ.Prime)

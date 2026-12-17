@@ -8,6 +8,7 @@ import CFSG.HardMathSupport.Cooperstein.Proving.QuotientPCoreRigid
 public import CFSG.ClassicalInvolution.SmallCases.UpgradeCoverClassical
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Section19.NineteenSixteenSetting
 public import CFSG.RankThree.PartTwo.Sec19.Item19Res3ProofCensus194
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
 
 public section
 
@@ -181,13 +182,13 @@ theorem p19_16_of_nineThreeEight
           omega
         have hzKb : ((z : ↥Jb) : ↥H ⧸ CFSG.pCore 2 ↥H) ∈ Kb := hJle z.2
         have hC_le : Nat.card (Subgroup.centralizer ({z} : Set ↥Jb)) ≤ 192 := by
-          have h1 := CFSG.CGT.A8S.Perm8.card_centralizer_subtype Jb z
-          have h2 := CFSG.CGT.A8S.Perm8.card_centralizer_subtype Kb
+          have h1 := card_centralizer_subgroup Jb z
+          have h2 := card_centralizer_subgroup Kb
             ⟨((z : ↥Jb) : ↥H ⧸ CFSG.pCore 2 ↥H), hzKb⟩
           rw [h1]
           refine (Subgroup.card_le_of_le (inf_le_inf_right _ hJle)).trans ?_
           rw [← h2,
-            CFSG.CGT.A8S.Perm8.card_centralizer_mulEquiv eN
+            card_centralizer_congr eN
               ⟨((z : ↥Jb) : ↥H ⧸ CFSG.pCore 2 ↥H), hzKb⟩]
           refine Nat.le_of_dvd (by norm_num)
             (CFSG.GroupTheory.card_centralizer_dvd_one_ninety_two ?_ ?_)

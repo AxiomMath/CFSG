@@ -8,6 +8,7 @@ public import CFSG.HardMathSupport.Solomon.Coordinator.LieComp.FactorSL
 public import CFSG.HardMathSupport.Solomon.Coordinator.LieComp.FactorSU
 public import CFSG.HardMathSupport.Solomon.Coordinator.LieComp.FactorOmega
 public import CFSG.RankThree.PartOne.S11d.LieCentralizerPOmega
+import CFSG.TauCeti.GroupTheory.SpecificGroups.CFSG.Index
 
 public section
 
@@ -193,13 +194,6 @@ theorem catalogueOver_component_conj_omega {t : CFSG.Open.StatedLieTag}
   obtain ⟨j, hj, hcat⟩ := catalogueOver_of_orthFactorOver hfac
   exact ⟨j, hj, hcat.of_surjective hX.perfect g hg hk⟩
 
-private theorem primePower_prime_of_card_eq {q : TauCeti.PrimePower} {ℓ f : ℕ}
-    (hp : ℓ.Prime) (hq : q.card = ℓ ^ f) : q.p = ℓ := by
-  have hcard := hq
-  rw [TauCeti.PrimePower.card_def] at hcard
-  have hdvd : q.p ∣ ℓ ^ f := hcard ▸ dvd_pow_self q.p q.exponent_pos.ne'
-  exact (Nat.prime_dvd_prime_iff_eq q.prime_p hp).mp (q.prime_p.dvd_of_dvd_pow hdvd)
-
 theorem matrixModel_facts_pomegaOdd {n ℓ f : ℕ} {G : Type} [Group G] [Finite G]
     (hG : CFSG.Open.StatedClassicalModel G .POmegaOdd n ℓ f) {K : Type} [Field K] [Finite K]
     (hK : Nat.card K = ℓ ^ f)
@@ -328,7 +322,7 @@ theorem compIdxAt_pomegaOdd {n ℓ f p : ℕ} {G : Type} [Group G] [Finite G]
     have hfield_eq : fieldSize (.B n q : TauCeti.LieTypeIndex) = ℓ ^ f := hq
     have hchar_eq : (.B n q : TauCeti.LieTypeIndex).characteristic = ℓ := by
       rw [TauCeti.LieTypeIndex.characteristic_B]
-      exact primePower_prime_of_card_eq hadm.1 hq
+      exact lieSOrd_p_eq hadm.1 hq
     exact compRelC_of_idxOver (d := .B n q) (i := i) (j := j) hj (by
       simpa [hfield_eq, hchar_eq] using hidx)
   exact compIdxAt_of_mulEquiv (coordinateOddWitnessEquiv K e).symm hcoord
@@ -363,7 +357,7 @@ theorem compIdxAt_pomegaPlus {n ℓ f p : ℕ} {G : Type} [Group G] [Finite G]
     have hfield_eq : fieldSize (.D n q : TauCeti.LieTypeIndex) = ℓ ^ f := hq
     have hchar_eq : (.D n q : TauCeti.LieTypeIndex).characteristic = ℓ := by
       rw [TauCeti.LieTypeIndex.characteristic_D]
-      exact primePower_prime_of_card_eq hadm.1 hq
+      exact lieSOrd_p_eq hadm.1 hq
     exact compRelC_of_idxOver (d := .D n q) (i := i) (j := j) hj (by
       simpa [hfield_eq, hchar_eq] using hidx)
   exact compIdxAt_of_mulEquiv (coordinatePlusWitnessEquiv K e).symm hcoord
@@ -401,7 +395,7 @@ theorem compIdxAt_pomegaMinus {n ℓ f p : ℕ} {G : Type} [Group G] [Finite G]
     have hfield_eq : fieldSize (.twistedD n q : TauCeti.LieTypeIndex) = ℓ ^ f := hq
     have hchar_eq : (.twistedD n q : TauCeti.LieTypeIndex).characteristic = ℓ := by
       rw [TauCeti.LieTypeIndex.characteristic_twistedD]
-      exact primePower_prime_of_card_eq hadm.1 hq
+      exact lieSOrd_p_eq hadm.1 hq
     exact compRelC_of_idxOver (d := .twistedD n q) (i := i) (j := j) hj (by
       simpa [hfield_eq, hchar_eq] using hidx)
   exact compIdxAt_of_mulEquiv (coordinateMinusWitnessEquiv K hn1 b c e).symm hcoord

@@ -4,6 +4,12 @@ public import Mathlib.GroupTheory.Perm.Centralizer
 public import Mathlib.GroupTheory.SpecificGroups.Alternating
 public import Mathlib.GroupTheory.Sylow
 import all Mathlib.GroupTheory.Perm.Cycle.Factors
+import CFSG.Mathlib.GroupTheory.Exponent
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.GroupTheory.GroupAction.ConjAct
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.SetTheory.Cardinal.Finite_5
 
 public section
 
@@ -25,32 +31,6 @@ theorem rho0_cycleType : rho0.cycleType = {4, 2} := by decide
 theorem card_centralizer_rho : Nat.card (centralizer ({rho0} : Set (Perm (Fin 7)))) = 8 := by
   rw [Equiv.Perm.nat_card_centralizer, rho0_cycleType]
   simp
-
-theorem card_sup_eq_mul_of_le_normalizer {G : Type*} [Group G] {N H : Subgroup G}
-    (hle : H ≤ normalizer (N : Set G)) (hdisj : N ⊓ H = ⊥) :
-    Nat.card (N ⊔ H : Subgroup G) = Nat.card N * Nat.card H := by
-  rw [← Nat.card_prod]
-  symm
-  refine Nat.card_congr (Equiv.ofBijective
-    (fun p : N × H => (⟨p.1 * p.2, mul_mem_sup p.1.2 p.2.2⟩ : (N ⊔ H : Subgroup G))) ⟨?_, ?_⟩)
-  · rintro ⟨n, k⟩ ⟨n', k'⟩ he
-    have he' : (n : G) * k = n' * k' := congrArg Subtype.val he
-    have hmem : (n' : G)⁻¹ * n ∈ N ⊓ H := by
-      refine ⟨N.mul_mem (N.inv_mem n'.2) n.2, ?_⟩
-      have heq : (n' : G)⁻¹ * n = k' * (k : G)⁻¹ := by
-        rw [inv_mul_eq_iff_eq_mul, ← mul_assoc, ← he', mul_inv_cancel_right]
-      rw [heq]
-      exact H.mul_mem k'.2 (H.inv_mem k.2)
-    rw [hdisj, mem_bot, inv_mul_eq_one] at hmem
-    have hn : n' = n := Subtype.ext hmem
-    subst hn
-    rw [Subtype.ext (mul_left_cancel he')]
-  · rintro ⟨g, hg⟩
-    have hg' : g ∈ (N : Set G) * (H : Set G) := by
-      rw [← coe_mul_of_right_le_normalizer_left N H hle]
-      exact hg
-    obtain ⟨n, hn, k, hk, rfl⟩ := hg'
-    exact ⟨(⟨n, hn⟩, ⟨k, hk⟩), rfl⟩
 
 theorem a0_c0_comm : a0 * c0 = c0 * a0 := by decide
 
@@ -112,63 +92,15 @@ theorem centralizer_rho0_eq :
       have := hfix c0 hga
       revert this
       decide
-  rw [card_sup_eq_mul_of_le_normalizer hcN hdisj, Nat.card_zpowers, Nat.card_zpowers, orderOf_a0,
+  rw [inv_card_sup hcN hdisj, Nat.card_zpowers, Nat.card_zpowers, orderOf_a0,
     orderOf_eq_prime (by decide : c0 ^ 2 = 1) (by decide : c0 ≠ 1)]
 
 abbrev P0 : Subgroup (Perm (Fin 7)) := normalizer (zpowers rho0 : Set (Perm (Fin 7)))
 
 abbrev R0 : Subgroup (Perm (Fin 7)) := P0 ⊓ alternatingGroup (Fin 7)
 
-theorem eq_or_eq_inv_of_orderOf_eq_four {G : Type*} [Group G] {x u : G} (hx4 : orderOf x = 4)
-    (hu : u ∈ zpowers x) (hu4 : orderOf u = 4) : u = x ∨ u = x⁻¹ := by
-  obtain ⟨i, rfl⟩ := mem_zpowers_iff.mp hu
-  rw [← zpow_mod_orderOf, hx4] at hu4 ⊢
-  have h0 : 0 ≤ i % ((4 : ℕ) : ℤ) := Int.emod_nonneg _ (by norm_num)
-  have h4 : i % ((4 : ℕ) : ℤ) < 4 := Int.emod_lt_of_pos _ (by norm_num)
-  obtain ⟨r, hr⟩ : ∃ r : ℕ, i % ((4 : ℕ) : ℤ) = r := ⟨(i % ((4 : ℕ) : ℤ)).toNat, by omega⟩
-  rw [hr] at hu4 ⊢
-  have hr4 : r < 4 := by omega
-  rw [zpow_natCast] at hu4 ⊢
-  have hx4' : x ^ 4 = 1 := by rw [← hx4, pow_orderOf_eq_one]
-  interval_cases r
-  · rw [pow_zero, orderOf_one] at hu4; norm_num at hu4
-  · exact Or.inl (pow_one x)
-  · exfalso
-    have h2 : (x ^ 2) ^ 2 = 1 := by rw [← pow_mul]; exact hx4'
-    have := orderOf_dvd_of_pow_eq_one h2
-    rw [hu4] at this
-    norm_num at this
-  · right
-    rw [eq_inv_iff_mul_eq_one, ← pow_succ, hx4']
-
-theorem mem_normalizer_zpowers_of_conj_mem {G : Type*} [Group G] [Finite G] {g x : G}
-    (h : g * x * g⁻¹ ∈ zpowers x) : g ∈ normalizer (zpowers x : Set G) := by
-  have hle : (zpowers x).map (MulAut.conj g).toMonoidHom ≤ zpowers x := by
-    rw [MonoidHom.map_zpowers, zpowers_le]
-    exact h
-  have heq : (zpowers x).map (MulAut.conj g).toMonoidHom = zpowers x :=
-    Subgroup.eq_of_le_of_card_ge hle (by
-      rw [card_map_of_injective (MulAut.conj g).injective])
-  rw [mem_normalizer_iff]
-  intro y
-  constructor
-  · intro hy
-    rw [← heq]
-    exact ⟨y, hy, rfl⟩
-  · intro hy
-    rw [← heq] at hy
-    obtain ⟨w, hw, hwy⟩ := hy
-    have : w = y := by
-      have := congrArg (fun z => g⁻¹ * z * g) hwy
-      simpa [MulAut.conj_apply, mul_assoc] using this
-    rw [← this]; exact hw
-
-theorem centralizer_zpowers_eq_singleton {G : Type*} [Group G] (x : G) :
-    centralizer (zpowers x : Set G) = centralizer ({x} : Set G) := by
-  rw [zpowers_eq_closure, centralizer_closure]
-
 theorem b0_mem_P0 : b0 ∈ P0 :=
-  mem_normalizer_zpowers_of_conj_mem (by rw [b0_rho0]; exact inv_mem (mem_zpowers _))
+  normalizer_zpowers_of_conj_mem (by rw [b0_rho0]; exact inv_mem (mem_zpowers _))
 
 theorem mem_P0_iff (σ : Perm (Fin 7)) :
     σ ∈ P0 ↔ σ ∈ centralizer ({rho0} : Set (Perm (Fin 7))) ∨
@@ -193,16 +125,16 @@ theorem mem_P0_iff (σ : Perm (Fin 7)) :
         _ = σ * (b0 * rho0) := by rw [hb]; group
         _ = σ * b0 * rho0 := by group
   · rintro (h1 | h1)
-    · rw [← centralizer_zpowers_eq_singleton] at h1
+    · rw [← centralizer_zpowers_om] at h1
       exact centralizer_le_normalizer _ h1
-    · rw [← centralizer_zpowers_eq_singleton] at h1
+    · rw [← centralizer_zpowers_om] at h1
       have h2 := centralizer_le_normalizer _ h1
       have := mul_mem h2 b0_mem_P0
       rwa [mul_assoc, ← sq, show b0 ^ 2 = 1 by decide, mul_one] at this
 
 theorem card_P0 : Nat.card P0 = 16 := by
   have hC : centralizer ({rho0} : Set (Perm (Fin 7))) ≤ P0 := by
-    rw [← centralizer_zpowers_eq_singleton]; exact centralizer_le_normalizer _
+    rw [← centralizer_zpowers_om]; exact centralizer_le_normalizer _
   have hidx : ((centralizer ({rho0} : Set (Perm (Fin 7)))).subgroupOf P0).index = 2 := by
     rw [Subgroup.index_eq_two_iff]
     refine ⟨⟨b0, b0_mem_P0⟩, fun σ => ?_⟩
@@ -223,13 +155,13 @@ theorem c0_mem_centralizer : c0 ∈ centralizer ({rho0} : Set (Perm (Fin 7))) :=
 
 theorem c0_mem_P0 : c0 ∈ P0 := by
   have h := c0_mem_centralizer
-  rw [← centralizer_zpowers_eq_singleton] at h
+  rw [← centralizer_zpowers_om] at h
   exact centralizer_le_normalizer _ h
 
 theorem a0_mem_P0 : a0 ∈ P0 := by
   have h : a0 ∈ centralizer ({rho0} : Set (Perm (Fin 7))) := by
     rw [mem_centralizer_singleton_iff, Commute, SemiconjBy]; decide
-  rw [← centralizer_zpowers_eq_singleton] at h
+  rw [← centralizer_zpowers_om] at h
   exact centralizer_le_normalizer _ h
 
 theorem c0_comm_of_mem_P0 {σ : Perm (Fin 7)} (hσ : σ ∈ P0) : σ * c0 = c0 * σ := by
@@ -300,12 +232,6 @@ theorem c0_not_mem_alternating : c0 ∉ alternatingGroup (Fin 7) := by
   have := Perm.mem_alternatingGroup.mp h
   rw [sign_c0] at this
   exact absurd this (by decide)
-
-theorem factorization_card_perm_seven : (Nat.card (Perm (Fin 7))).factorization 2 = 4 := by
-  rw [Nat.card_perm, Nat.card_fin, show Nat.factorial 7 = 2 ^ 4 * 315 by decide,
-    Nat.factorization_mul (by norm_num) (by norm_num), Nat.factorization_pow]
-  simp [Nat.prime_two.factorization_self,
-    Nat.factorization_eq_zero_of_not_dvd (by norm_num : ¬ 2 ∣ (315 : ℕ))]
 
 noncomputable def sylowP0 : Sylow 2 (Perm (Fin 7)) :=
   Sylow.ofCard (p := 2) P0 (by rw [card_P0, factorization_card_perm_seven]; norm_num)

@@ -4,6 +4,9 @@ public import CFSG.LocalAnalysis.ComponentClassification.RankTwoClassicalOpen
 public import CFSG.StandardComponent.AschbacherSeitz.Main
 public import CFSG.StandardComponent.AschbacherSeitz.L3NF
 public import CFSG.StandardComponent.AschbacherSeitz.Cfg76NF
+import CFSG.Mathlib.GroupTheory.GroupAction.Basic
+import CFSG.Mathlib.GroupTheory.PGroup
+import Certificates.Kernel.LocalComp.J2Std.Std
 
 public noncomputable section
 
@@ -101,7 +104,7 @@ theorem false_of_triality_fourNF (hSuz : SuzL34DiagInput) (h32 : AS76b.Lemma32)
   refine inducesInner_subgroupOf hLW (y := ⟨y, hyW⟩) ?_
   refine inducesInner_of_l34DiagFact (X₀ := NativeSporadic.Carrier .Suz) hSuz
     (X := rankTwoX (L.subgroupOf W)) (R := R.subgroupOf W)
-    (commutator_rankTwoX hstd.1.1) e Subgroup.le_normalClosure hstd.1 hTL' ?_ ?_ ?_ ?_ ?_ ?_
+    (RankTwoL3Four.commutator_rankTwoX_eq_top hstd.1.1) e Subgroup.le_normalClosure hstd.1 hTL' ?_ ?_ ?_ ?_ ?_ ?_
     ⟨k, Subtype.ext (by simpa using hk)⟩
   · intro r hr
     rw [mem_centralizer_iff]
@@ -115,7 +118,7 @@ theorem false_of_triality_fourNF (hSuz : SuzL34DiagInput) (h32 : AS76b.Lemma32)
     · simpa using hRe.2 _ (mem_subgroupOf.mp hr)
   · rw [Nat.card_congr (subgroupOfEquivOfLe hRW).toEquiv]
     exact four_le_card_of_isSylowOf hR hH.rank
-  · refine AschbacherTightEmbedding.two_subgroup_of_odd_eq_bot _ _ ?_
+  · refine two_in_odd_eq_bot _ _ ?_
       (odd_card_centralizer_rankTwoX hstd hnn) inf_le_right
     intro x
     refine ⟨1, Subtype.ext (Subtype.ext ?_)⟩
@@ -380,7 +383,7 @@ theorem step76NF_of_certs
         RankTwoHypNF G' A' → standardComponentOddCore G' = ⊥ →
           ¬ RankTwoClassicalEvenType (rankTwoQuot A')) → False :=
   step76NF_of_inputs h2 h4 hSuz h75 h32 h34 h5
-    (J2Std.j2StdFacts_of_check J2Std.j2_stdCheck) hSp44
+    (J2Std.j2StdFacts_of_check CertificateChecks.KernelLC.J2Std.j2StdCheck_eq_true) hSp44
 
 theorem rankTwoClassicalEvenStandardNF_of_steps (hII : ClassicalHypII) (h74 : Step74)
     (h75 : Step75Y)

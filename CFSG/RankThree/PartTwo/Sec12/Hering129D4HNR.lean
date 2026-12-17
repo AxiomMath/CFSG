@@ -4,6 +4,7 @@ public import CFSG.RankThree.PartTwo.Sec12.Hering129D4HTits
 public import CFSG.RankThree.Chevalley.SteinbergBID4A2CharCentralizer
 public import CFSG.RankThree.PartTwo.Sec11.KS11Lie6ProofFix
 public import CFSG.LocalAnalysis.ComponentClassification.CatalogueBHeldSmallCoreLinear
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -22,10 +23,6 @@ open CFSG.Blueprint CFSG.Blueprint.Chevalley CFSG.LieType.Chevalley CFSG.RankThr
 section NR
 
 variable {Ω : Type} [Field Ω]
-
-theorem torusGroup_le_adjointGroup_D4 :
-    torusGroup TwistTag.D4.tag Ω ≤ adjointGroup TwistTag.D4.tag Ω :=
-  (Subgroup.closure_le _).2 fun _ ⟨p, hp⟩ => hp ▸ torusElt_mem_adjointGroup p.1 p.2
 
 theorem nw_inv_021 [CharP Ω 2] : (nw Ω [0, 2, 1])⁻¹ = nw Ω [1, 2, 0] := nw_inv _
 
@@ -54,11 +51,11 @@ theorem noRefl_alg [IsAlgClosed Ω] [CharP Ω 2] {ζ : Ωˣ} (hζ : orderOf ζ =
   have hmM : m ∈ toralCentralizer TwistTag.D4.tag Ω (tup ζ gT) :=
     mem_toralCentralizer.2 ⟨hmG, by rw [← hc, mul_inv_eq_iff_eq_mul]; exact hmc'.symm⟩
   have hbM : b ∈ toralCentralizer TwistTag.D4.tag Ω (tup ζ gT) :=
-    mem_toralCentralizer.2 ⟨torusGroup_le_adjointGroup_D4 hbT, by
+    mem_toralCentralizer.2 ⟨Chevalley.torusGroup_le_adjointGroup_triality hbT, by
       rw [← hc, mul_inv_eq_iff_eq_mul]
       exact CFSG.RankThree.PartTwo.Sec11.KS11Lie6Proof.torusGroup_mul_comm hcT hbT⟩
   have hb3 : b ^ 3 = 1 := by
-    rw [hb, ← rootDiagUnit_pow', tup_pow_three hζ3, rootDiagUnit_one]
+    rw [hb, ← StandardType.SmallExcC12.rootDiagUnit_pow_eq, tup_pow_three hζ3, rootDiagUnit_one]
   have hcomm : m * b * m⁻¹ * b⁻¹ = b := by
     rw [hmb]
     have : b⁻¹ * b⁻¹ = b := by

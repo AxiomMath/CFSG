@@ -3,6 +3,11 @@ module
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec10Bundles
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec10S109W
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec4L46
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.LocalAnalysis.OddStandard.SmallF3.Omega.Sec4L46
 
 public section
 
@@ -12,48 +17,11 @@ open Subgroup CFSG.Blueprint
 
 variable {G : Type} [Group G]
 
-theorem sec10A_jElem_mem {P : Subgroup G} {n : G} (hn : n ∈ normalizer (P : Set G)) :
-    ∀ x ∈ JElem P, n * x * n⁻¹ ∈ JElem P := by
-  have hP : ∀ x, x ∈ P → n * x * n⁻¹ ∈ P := fun x hx => (Subgroup.mem_normalizer_iff.mp hn x).mp hx
-  intro x hx
-  have hle : (JElem P).map (MulAut.conj n).toMonoidHom ≤ JElem P := by
-    rw [JElem, MonoidHom.map_closure]
-    refine Subgroup.closure_mono ?_
-    rintro y ⟨x', ⟨A, hA, hxA⟩, rfl⟩
-    refine ⟨CFSG.conjugate A n⁻¹, sec4_isMaxElemAbelianIn_conjugate hA n⁻¹ ?_, ?_⟩
-    · intro u hu
-      have hu' : n⁻¹ * u * n ∈ A := by simpa using mem_conjugate_iff'.mp hu
-      have e : u = n * (n⁻¹ * u * n) * n⁻¹ := by group
-      rw [e]
-      exact hP _ (hA.1 hu')
-    · rw [mem_conjugate_iff']
-      have e : n⁻¹ * (n * x' * n⁻¹) * n = x' := by group
-      simpa [MulAut.conj_apply, e] using hxA
-  simpa [MulAut.conj_apply] using hle (Subgroup.mem_map_of_mem _ hx)
-
 theorem sec10A_mem_normalizer_jElem {P : Subgroup G} {n : G} (hn : n ∈ normalizer (P : Set G)) :
     n ∈ normalizer ((JElem P : Subgroup G) : Set G) :=
-  sec10W_mem_normalizer_of (sec10A_jElem_mem hn) (by
+  mem_normalizer_of_conj' (sec12_conj_mem_jElem hn) (by
     intro x hx
-    simpa using sec10A_jElem_mem ((normalizer (P : Set G)).inv_mem hn) x hx)
-
-theorem sec10A_mem_normalizer_inf {X Y : Subgroup G} {n : G} (hX : n ∈ normalizer (X : Set G))
-    (hY : n ∈ normalizer (Y : Set G)) : n ∈ normalizer ((X ⊓ Y : Subgroup G) : Set G) := by
-  rw [Subgroup.mem_normalizer_iff] at hX hY ⊢
-  intro x
-  rw [Subgroup.mem_inf, Subgroup.mem_inf, hX x, hY x]
-
-theorem sec10A_conj_sup {X Y : Subgroup G} {c : G} (hX : ∀ x ∈ X, c * x * c⁻¹ ∈ X)
-    (hY : ∀ y ∈ Y, c * y * c⁻¹ ∈ Y) : ∀ x ∈ X ⊔ Y, c * x * c⁻¹ ∈ X ⊔ Y := by
-  intro x hx
-  have hle : (X ⊔ Y).map (MulAut.conj c).toMonoidHom ≤ X ⊔ Y := by
-    rw [Subgroup.map_sup]
-    refine sup_le_sup ?_ ?_
-    · rintro _ ⟨a, ha, rfl⟩
-      simpa [MulAut.conj_apply] using hX a ha
-    · rintro _ ⟨a, ha, rfl⟩
-      simpa [MulAut.conj_apply] using hY a ha
-  simpa [MulAut.conj_apply] using hle (Subgroup.mem_map_of_mem _ hx)
+    simpa using sec12_conj_mem_jElem ((normalizer (P : Set G)).inv_mem hn) x hx)
 
 theorem sec10A_mem_omega1 {S : Subgroup G} {x : G} (hxS : x ∈ S) (hxc : ∀ s ∈ S, s * x = x * s)
     (hx2 : x * x = 1) : x ∈ omega1 (centerIn S) := by
@@ -79,7 +47,7 @@ theorem sec10A_fix_z [Finite G] (h37 : Asc82Lemma37) (h103 : Asc82Lemma103)
   have hconj_sup : n⁻¹ * z * n ∈ zpowers z ⊔ zpowers t := by
     rwa [h103 G t L S z hctx.toSec10Z] at hconj_omega
   have hconj_ord : orderOf (n⁻¹ * z * n) = 2 := by
-    rw [orderOf_conjugate_eq]
+    rw [GF2Type.CenterFour.orderOf_conj_eq']
     exact hz2
   rcases sec10_two_elem_cases htzc.symm hz2 ht2 hconj_sup hconj_ord with h | h | h
   · exact h
@@ -108,7 +76,7 @@ theorem sec10A_t_cases [Finite G] (h37 : Asc82Lemma37) (h103 : Asc82Lemma103)
   have hconj_sup : n⁻¹ * t * n ∈ zpowers z ⊔ zpowers t := by
     rwa [h103 G t L S z hctx.toSec10Z] at hconj_omega
   have hconj_ord : orderOf (n⁻¹ * t * n) = 2 := by
-    rw [orderOf_conjugate_eq]
+    rw [GF2Type.CenterFour.orderOf_conj_eq']
     exact ht2
   rcases sec10_two_elem_cases htzc.symm hz2 ht2 hconj_sup hconj_ord with h | h | h
   · exfalso
@@ -127,7 +95,7 @@ theorem sec10A_cent_mem_M [Finite G] (h36 : Asc82Lemma36) {t : G} {L S : Subgrou
     sec4_mem_normalizer h36 hctx.toSec3SettingLB n
       (Subgroup.mem_centralizer_singleton_iff.mpr hnt)
   have hnB : n ∈ normalizer ((JElem (S ⊓ L) : Subgroup G) : Set G) :=
-    sec10A_mem_normalizer_jElem (sec10A_mem_normalizer_inf hnS hnL)
+    sec10A_mem_normalizer_jElem (LocalAnalysis.WeakClosure81.seven_twelve_root_mem_normalizer_inf hnS hnL)
   have hnBi : n⁻¹ ∈ normalizer ((JElem (S ⊓ L) : Subgroup G) : Set G) :=
     (normalizer ((JElem (S ⊓ L) : Subgroup G) : Set G)).inv_mem hnB
   have hct : ∀ c : G, c * t = t * c → ∀ x ∈ zpowers t, c * x * c⁻¹ ∈ zpowers t := by
@@ -144,11 +112,11 @@ theorem sec10A_cent_mem_M [Finite G] (h36 : Asc82Lemma36) {t : G} {L S : Subgrou
       _ = n⁻¹ * (n * t) * n⁻¹ := by rw [hnt]
       _ = t * n⁻¹ := by group
   show n ∈ normalizer ((JElem (S ⊓ L) ⊔ zpowers t : Subgroup G) : Set G)
-  refine sec10W_mem_normalizer_of ?_ ?_
-  · exact sec10A_conj_sup (fun x hx => (Subgroup.mem_normalizer_iff.mp hnB x).mp hx)
+  refine mem_normalizer_of_conj' ?_ ?_
+  · exact keyRR_fwd (fun x hx => (Subgroup.mem_normalizer_iff.mp hnB x).mp hx)
       (hct n hnt)
   · intro x hx
-    have := sec10A_conj_sup (c := n⁻¹) (fun x hx => (Subgroup.mem_normalizer_iff.mp hnBi x).mp hx)
+    have := keyRR_fwd (f := n⁻¹) (fun x hx => (Subgroup.mem_normalizer_iff.mp hnBi x).mp hx)
       (hct n⁻¹ hnti) x hx
     simpa using this
 
@@ -161,9 +129,9 @@ theorem sec10A_normalE32_conj {S X : Subgroup G} {g : G} (hg : g ∈ normalizer 
       (MulAut.conj g⁻¹).injective).toEquiv).symm
   refine ⟨?_, ⟨sec4_isElemAbelian_conjugate hXe.1 g, hcard.trans hXe.2⟩, ?_⟩
   · intro u hu
-    exact (hg' u).mpr (hXS (mem_conjugate_iff'.mp hu))
+    exact (hg' u).mpr (hXS (ASVolI.ChIJK.burnsideI2BN_mem_conjugate.mp hu))
   · refine ⟨fun a ha s => ?_⟩
-    have ha' : g * (a : G) * g⁻¹ ∈ X := mem_conjugate_iff'.mp (Subgroup.mem_subgroupOf.mp ha)
+    have ha' : g * (a : G) * g⁻¹ ∈ X := ASVolI.ChIJK.burnsideI2BN_mem_conjugate.mp (Subgroup.mem_subgroupOf.mp ha)
     have hs' : g * (s : G) * g⁻¹ ∈ S := (hg' s).mp s.2
     have hmem : (⟨g * (s : G) * g⁻¹, hs'⟩ : ↥S) *
         (⟨g * (a : G) * g⁻¹, hXS ha'⟩ : ↥S) * (⟨g * (s : G) * g⁻¹, hs'⟩ : ↥S)⁻¹ ∈
@@ -172,7 +140,7 @@ theorem sec10A_normalE32_conj {S X : Subgroup G} {g : G} (hg : g ∈ normalizer 
     have hmem' : (g * (s : G) * g⁻¹) * (g * (a : G) * g⁻¹) * (g * (s : G) * g⁻¹)⁻¹ ∈ X :=
       Subgroup.mem_subgroupOf.mp hmem
     rw [Subgroup.mem_subgroupOf]
-    rw [mem_conjugate_iff']
+    rw [ASVolI.ChIJK.burnsideI2BN_mem_conjugate]
     have e : g * ((s * a * s⁻¹ : ↥S) : G) * g⁻¹ =
         (g * (s : G) * g⁻¹) * (g * (a : G) * g⁻¹) * (g * (s : G) * g⁻¹)⁻¹ := by
       push_cast
@@ -194,7 +162,7 @@ theorem sec10A_sq_mem_M [Finite G] (h107c : Asc82Lemma107c) {t : G} {L S : Subgr
     have hninv : n⁻¹ ∈ normalizer (S : Set G) := (normalizer (S : Set G)).inv_mem hn
     have hmem : ∀ (X : Subgroup G) (y : G), y ∈ CFSG.conjugate X n⁻¹ ↔ n⁻¹ * y * n ∈ X := by
       intro X y
-      simpa using (mem_conjugate_iff' (H := X) (g := n⁻¹) (x := y))
+      simpa using (ASVolI.ChIJK.burnsideI2BN_mem_conjugate (X := X) (g := n⁻¹) (x := y))
     have h1 : CFSG.conjugate (secA t S L) n⁻¹ = secA2 t r K1 K2 := by
       rcases (hX _).mp (sec10A_normalE32_conj hninv hA) with h | h
       · exfalso
@@ -237,23 +205,13 @@ theorem sec10A_sq_mem_M [Finite G] (h107c : Asc82Lemma107c) {t : G} {L S : Subgr
     rw [e3]
     exact (a2.trans a1).symm
 
-theorem sec10A_exists_odd_pow [Finite G] (g0 : G) :
-    ∃ m : ℕ, Odd m ∧ IsPGroup 2 ↥(zpowers (g0 ^ m)) := by
-  obtain ⟨k, m, hm, hk⟩ := Nat.exists_eq_two_pow_mul_odd (orderOf_pos g0).ne'
-  refine ⟨m, hm, ?_⟩
-  have hpow : (g0 ^ m) ^ (2 ^ k) = 1 := by
-    rw [← pow_mul, mul_comm, ← hk]
-    exact pow_orderOf_eq_one g0
-  obtain ⟨j, -, hj⟩ := (Nat.dvd_prime_pow Nat.prime_two).mp (orderOf_dvd_of_pow_eq_one hpow)
-  exact IsPGroup.of_card (by rw [Nat.card_zpowers]; exact hj)
-
 theorem sec10A_part1 [Finite G] (h3 : Asc82Sec3Res10) (h : Asc82Res10a) (hb : Asc82Basic10)
     {t : G} {L S : Subgroup G} {z : G} {K1 K2 : Subgroup G}
     (hctx : Sec10Ctx G t L S z K1 K2) (hneg : ¬ normalizer (S : Set G) ≤ secM t S L) :
     ∃ g : G, g ∈ normalizer (S : Set G) ∧ g ∉ secM t S L ∧ IsPGroup 2 ↥(zpowers g) ∧
       g⁻¹ * t * g = t * z ∧ g⁻¹ * z * g = z := by
-  obtain ⟨g0, hg0N, hg0M⟩ := IsConcreteLE.not_le_iff_exists.mp hneg
-  obtain ⟨m, hm, hg2⟩ := sec10A_exists_odd_pow g0
+  obtain ⟨g0, hg0N, hg0M⟩ := not_le_iff_exists_mem_notMem.mp hneg
+  obtain ⟨m, hm, hg2⟩ := ksm_two_part g0
   have hgN : g0 ^ m ∈ normalizer (S : Set G) := Subgroup.pow_mem _ hg0N m
   have hsq : g0 * g0 ∈ secM t S L := sec10A_sq_mem_M h.l107c hctx hg0N hg0M
   have hgM : g0 ^ m ∉ secM t S L := by

@@ -5,6 +5,8 @@ public import CFSG.GH74.GLS.Basic
 import CFSG.GH74.GLS.Bg.Pu5.ZStructBasic
 import CFSG.Adapters.Involutions
 import CFSG.GH74.GLS.C3.Layer1.U1aRank
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 set_option autoImplicit false
 
@@ -96,7 +98,7 @@ theorem elementary_rank_conjugate_closure_of_le_zStar
   have hx'T : x' ∈ T := hcT
   have hx'2 : orderOf x' = 2 := by
     change orderOf (c * x * c⁻¹) = 2
-    rw [CFSG.GH74.GLS.Bg.Pu5.orderOf_conj_eq', hx2]
+    rw [ClassicalInvolution.Asc77.orderOf_conj_mul_inv_eq, hx2]
   have hx'conj : IsConj x x' := isConj_iff.mpr ⟨c, rfl⟩
   have hexists : ∃ y : G, y ∈ T ∧ IsConj x' y ∧ y ≠ x' := by
     by_contra hno
@@ -167,7 +169,7 @@ theorem elementary_rank_conjugate_closure_of_le_zStar
   have hyB : y ∈ B := hgenB y (Subgroup.subset_closure ⟨hyT, hyconj⟩)
   have hy2 : orderOf y = 2 := by
     obtain ⟨d, rfl⟩ := isConj_iff.mp hyconjx'
-    rw [CFSG.GH74.GLS.Bg.Pu5.orderOf_conj_eq', hx'2]
+    rw [ClassicalInvolution.Asc77.orderOf_conj_mul_inv_eq, hx'2]
   have hxy_comm : x' * y = y * x' := hcommB x' hx'B y hyB
   have hne : x' ≠ y := fun h => hyne h.symm
   have hrank : 2 ≤ CFSG.pRank 2 ↥B :=

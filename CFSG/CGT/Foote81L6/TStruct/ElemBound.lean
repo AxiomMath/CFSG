@@ -3,6 +3,10 @@ module
 public import CFSG.CGT.Foote81L6.Basic
 public import CFSG.GH74.GLS.IVK.L2.DihedralAux
 public import CFSG.CharacterTheory.Semidihedral.ElementStructure
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Cyclic.Subgroup
+import CFSG.Shared.Mathlib.SetTheory.Cardinal.Finite_5
 
 public section
 
@@ -12,81 +16,47 @@ open Subgroup
 
 variable {G : Type*} [Group G]
 
-theorem comm_of_mul_self {F : Subgroup G} (hF : ∀ x ∈ F, x * x = 1) {x y : G} (hx : x ∈ F)
-    (hy : y ∈ F) : x * y = y * x := by
-  have hx' : x⁻¹ = x := inv_eq_of_mul_eq_one_right (hF x hx)
-  have hy' : y⁻¹ = y := inv_eq_of_mul_eq_one_right (hF y hy)
-  have h : x * y = (x * y)⁻¹ := eq_inv_of_mul_eq_one_left (hF _ (mul_mem hx hy))
-  rw [h, mul_inv_rev, hx', hy']
-
-theorem isElemAbelian_two_iff {F : Subgroup G} :
-    CFSG.Open.IsElemAbelian 2 F ↔ ∀ x ∈ F, x * x = 1 := by
-  constructor
-  · intro h x hx
-    rw [← pow_two]
-    exact h.2 x hx
-  · intro h
-    refine ⟨⟨⟨fun a b => Subtype.ext (comm_of_mul_self h a.2 b.2)⟩⟩, fun x hx => ?_⟩
-    rw [pow_two]
-    exact h x hx
-
-theorem eq_one_or_eq_of_mem_zpowers {x g : G} (hx : x * x = 1) (hg : g ∈ zpowers x) :
-    g = 1 ∨ g = x := by
-  obtain ⟨k, rfl⟩ := mem_zpowers_iff.1 hg
-  have hx2 : x ^ 2 = 1 := by rw [pow_two]; exact hx
-  rw [zpow_eq_zpow_emod' k hx2]
-  rcases Int.emod_two_eq_zero_or_one k with h0 | h1
-  · left; rw [show ((2 : ℕ) : ℤ) = 2 from rfl, h0, zpow_zero]
-  · right; rw [show ((2 : ℕ) : ℤ) = 2 from rfl, h1, zpow_one]
-
 theorem mul_self_of_mem_sup {H K : Subgroup G} (hH : ∀ x ∈ H, x * x = 1)
     (hK : ∀ x ∈ K, x * x = 1) (hc : ∀ x ∈ H, ∀ y ∈ K, x * y = y * x) {g : G}
     (hg : g ∈ H ⊔ K) : g * g = 1 := by
-  obtain ⟨x, hx, y, hy, rfl⟩ := (mem_sup_iff_of_le_normalizer (le_normalizer_of_comm hc)).1 hg
+  obtain ⟨x, hx, y, hy, rfl⟩ := (SignalizerFunctorTheorem.McBride.Near.mem_sup_iff_mul_of_le_normalizer' (le_normalizer_of_elementwise_commute hc)).1 hg
   calc x * y * (x * y) = x * (y * x) * y := by group
     _ = x * (x * y) * y := by rw [hc x hx y hy]
     _ = (x * x) * (y * y) := by group
     _ = 1 := by rw [hH x hx, hK y hy, one_mul]
-
-theorem comm_of_mem_sup {H K : Subgroup G} {g : G} (hH : ∀ x ∈ H, x * g = g * x)
-    (hK : ∀ x ∈ K, x * g = g * x) {y : G} (hy : y ∈ H ⊔ K) : y * g = g * y := by
-  have hle : H ⊔ K ≤ centralizer ({g} : Set G) :=
-    sup_le (fun x hx => mem_centralizer_singleton_iff.2 (hH x hx))
-      (fun x hx => mem_centralizer_singleton_iff.2 (hK x hx))
-  exact mem_centralizer_singleton_iff.1 (hle hy)
 
 theorem card_zpowers_sup_zpowers {x y : G} (hx : x * x = 1) (hy : y * y = 1) (hx1 : x ≠ 1)
     (hy1 : y ≠ 1) (hxy : x ≠ y) (hc : x * y = y * x) :
     Nat.card ↥(zpowers x ⊔ zpowers y) = 4 := by
   have hcomm : ∀ u ∈ zpowers x, ∀ v ∈ zpowers y, u * v = v * u := by
     intro u hu v hv
-    rcases eq_one_or_eq_of_mem_zpowers hx hu with rfl | rfl <;>
-      rcases eq_one_or_eq_of_mem_zpowers hy hv with rfl | rfl <;> simp [hc]
+    rcases mem_zpowers_involution hx hu with rfl | rfl <;>
+      rcases mem_zpowers_involution hy hv with rfl | rfl <;> simp [hc]
   have hinf : zpowers x ⊓ zpowers y = ⊥ := by
     rw [eq_bot_iff]
     rintro g ⟨hgx, hgy⟩
     rw [mem_bot]
-    rcases eq_one_or_eq_of_mem_zpowers hx hgx with h | rfl
+    rcases mem_zpowers_involution hx hgx with h | rfl
     · exact h
-    · rcases eq_one_or_eq_of_mem_zpowers hy hgy with h | h
+    · rcases mem_zpowers_involution hy hgy with h | h
       · exact absurd h hx1
       · exact absurd h hxy
   have hox : orderOf x = 2 := orderOf_eq_prime (by rw [pow_two]; exact hx) hx1
   have hoy : orderOf y = 2 := orderOf_eq_prime (by rw [pow_two]; exact hy) hy1
-  rw [card_sup_of_le_normalizer (le_normalizer_of_comm hcomm) hinf, Nat.card_zpowers,
+  rw [inv_card_sup (le_normalizer_of_elementwise_commute hcomm) hinf, Nat.card_zpowers,
     Nat.card_zpowers, hox, hoy]
 
 theorem mul_self_of_mem_zpowers_sup_zpowers {x y : G} (hx : x * x = 1) (hy : y * y = 1)
     (hc : x * y = y * x) {g : G} (hg : g ∈ zpowers x ⊔ zpowers y) : g * g = 1 := by
   refine mul_self_of_mem_sup (fun u hu => ?_) (fun u hu => ?_) (fun u hu v hv => ?_) hg
-  · rcases eq_one_or_eq_of_mem_zpowers hx hu with rfl | rfl
+  · rcases mem_zpowers_involution hx hu with rfl | rfl
     · exact mul_one 1
     · exact hx
-  · rcases eq_one_or_eq_of_mem_zpowers hy hu with rfl | rfl
+  · rcases mem_zpowers_involution hy hu with rfl | rfl
     · exact mul_one 1
     · exact hy
-  · rcases eq_one_or_eq_of_mem_zpowers hx hu with rfl | rfl <;>
-      rcases eq_one_or_eq_of_mem_zpowers hy hv with rfl | rfl <;> simp [hc]
+  · rcases mem_zpowers_involution hx hu with rfl | rfl <;>
+      rcases mem_zpowers_involution hy hv with rfl | rfl <;> simp [hc]
 
 theorem eq_and_eq_of_mul_eq_mul {H K : Subgroup G} (hd : H ⊓ K = ⊥) {x x' y y' : G}
     (hx : x ∈ H) (hx' : x' ∈ H) (hy : y ∈ K) (hy' : y' ∈ K) (h : x * y = x' * y') :
@@ -207,7 +177,7 @@ theorem ElemBound.card_le_of_conj {K F : Subgroup G} {k : ℕ} {c g h : G}
     simp only [MulEquiv.coe_toMonoidHom, MulAut.conj_apply, inv_inv]
     refine mem_inf.2 ⟨mul_mem (mul_mem (inv_mem hhK) (hFK hf)) hhK, ?_⟩
     rw [mem_centralizer_singleton_iff, hcg]
-    have hfg : f * g = g * f := comm_of_mul_self hF2 hf hgF
+    have hfg : f * g = g * f := comm_of_sq hF2 hf hgF
     calc h⁻¹ * f * h * (h⁻¹ * g * h) = h⁻¹ * (f * g) * h := by group
       _ = h⁻¹ * (g * f) * h := by rw [hfg]
       _ = h⁻¹ * g * h * (h⁻¹ * f * h) := by group
@@ -226,7 +196,7 @@ theorem map_le_self_of_gen {K : Subgroup G} (P : Subgroup G → Prop)
 theorem card_le_four_of_mulEquiv_dihedral {K : Type*} [Group K] {k : ℕ} [NeZero k]
     (e : K ≃* DihedralGroup k) (E : Subgroup K) (hE : ∀ x ∈ E, x * x = 1) : Nat.card E ≤ 4 := by
   have h := CFSG.GH74.GLS.IVK.DihedralAux.card_le_four_of_elemAbelian (E.map e.toMonoidHom)
-    (fun x hx y hy => comm_of_mul_self (F := E.map e.toMonoidHom) (by
+    (fun x hx y hy => comm_of_sq (A := E.map e.toMonoidHom) (by
       rintro _ ⟨z, hz, rfl⟩
       rw [← map_mul, hE z hz, map_one]) hx hy) (by
       rintro _ ⟨z, hz, rfl⟩

@@ -94,7 +94,7 @@ theorem v6Collapse_of_tables (h : ∀ k : Fin 24, gluingComplete k = false →
     mul_comm := comm_of_genSub_eq_top (genSub_eq_top (by norm_num) (h k hk)) hc }
   have hone : ∀ j, (PresentedGroup.of j : PG 12 (v6aWords k)) = 1 := fun j =>
     Q3V.eq_one_of_lattice (fun j => (PresentedGroup.of j : PG 12 (v6aWords k)))
-      (Q3V.relsHold_of (v6aWords k)) (Q3V.collLatticeOK_v6a k) j
+      (Q3TW.relsHold_of (v6aWords k)) (Q3V.collLatticeOK_v6a k) j
   obtain ⟨f, hf⟩ := exists_hom_of_relsHold (v6aWords k) g hg
   rw [← hf i, hone i, map_one]
 

@@ -140,7 +140,7 @@ theorem orbit_eq_one_E8 (hp : p.Prime) (hp2 : p ≠ 2) (hZ : Subgroup.center ↥
       let eZ := QuotientGroup.congr (Subgroup.center ↥L)
         (Subgroup.center ↥(rationalComponent F.setup.ρ F.setup.Γ (rootCharHom (F.coord x)) i)) e
         (Subgroup.map_center_eq e)
-      have hhasL := ggHasLabel_of_mulEquiv eZ.symm hhas'
+      have hhasL := ggTP_hasLabel_of_mulEquiv eZ.symm hhas'
       have hi := ggLabelRigidInput_holds lab lab' _ hlab hlab' hhas hhasL
       exact not_guarded_of_labelIso_typeA hg hi htag (by omega)
   | D m =>
@@ -154,7 +154,7 @@ theorem orbit_eq_one_E8 (hp : p.Prime) (hp2 : p ≠ 2) (hZ : Subgroup.center ↥
       subst hm4
       have hpL : ((p : ℕ) : GGL) ≠ 0 := RCKRP.rck_natCast_ne_zero_GGL hp hp2
       have hTp : rootDiagUnit (langTag StatedLieTag.E8) (F.coord x) ^ p = 1 :=
-        CFSG.HardMathSupport.Solomon.Coordinator.LieSemisimple.rootDiagUnit_pow_eq_one_of_forall hap
+        HardMathSupport.Dickson.Sec6.I1431.excOth_rootDiagUnit_pow_eq_one hap
       have hc : (componentRoots (rootCharHom (F.coord x)) i).ncard = 24 := by
         rw [hN]
       let S : LangSetup Tag.E8 GGL 5 := F.setup

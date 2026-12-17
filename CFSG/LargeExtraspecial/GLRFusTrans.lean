@@ -4,6 +4,7 @@ public import CFSG.LargeExtraspecial.GLRFusFix
 public import CFSG.LargeExtraspecial.GLRFusInj
 public import CFSG.LargeExtraspecial.GLRLinGL
 public import CFSG.LargeExtraspecial.GLRLinRoot
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -124,7 +125,7 @@ theorem apply_K (hM : Mixed S X A B k α β) {e : S.O} (he : e ∈ S.Lbar k ⊓ 
   have hu₀U : u₀ ∉ Submodule.span (ZMod 2) ({α, d} : Set S.Qt) := by
     intro hm
     obtain ⟨a, b, hab⟩ := Submodule.mem_span_pair.mp hm
-    rcases zmod2_eq_zero_or_one b with rfl | rfl
+    rcases zmod2_cases b with rfl | rfl
     · rw [zero_smul, add_zero] at hab
       exact hu₀α (hab ▸ Nα.smul_mem _ (Submodule.mem_span_singleton_self α))
     · rw [one_smul, hd_def] at hab

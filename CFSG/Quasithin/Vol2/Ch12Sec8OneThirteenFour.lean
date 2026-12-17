@@ -5,6 +5,11 @@ public import CFSG.Quasithin.Vol2.Ch12Sec2Statements
 public import CFSG.LieType.SteinbergBRAltFiveGL3TwoRank
 public import CFSG.LocalAnalysis.ComponentInitial.SmallLinearIsomorphisms
 public import CFSG.Quasithin.SteinbergCBAlternatingFive
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.LocalAnalysis.QuasithinUnique.Constrained.Setup.FamilyLinearBinary_2
+import CFSG.Shared.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Card_2
 
 public section
 
@@ -35,11 +40,11 @@ theorem mem_of_pow_three_pow_eq_one (h1228 : Stmt12_2_8) {T L V : Subgroup G} {n
   · exfalso
     rcases h2 with hf | hlie
     · obtain ⟨f⟩ := hf
-      rw [Nat.card_congr f.toEquiv, SteinbergCB.nat_card_alternating_five] at hcard
+      rw [Nat.card_congr f.toEquiv, card_alternatingGroup_fin_five] at hcard
       omega
     · obtain ⟨f⟩ := CFSG.LieType.SteinbergBR.AltFiveGL3.nonempty_equiv_GL32 hlie
       rw [Nat.card_congr f.toEquiv,
-        CFSG.LocalAnalysis.ComponentInitial.card_GL_three_zmod_two] at hcard
+        card_gl32] at hcard
       omega
   · exfalso
     obtain ⟨hsimple, a, b, hab⟩ := isSimpleGroup_sl_zmod_two (m := n) (by omega)
@@ -70,7 +75,7 @@ theorem lOne_le_closure_three (h1222 : Stmt12_2_2) {T L V : Subgroup G} {n : ℕ
   have hNL : N ≤ L₁ := (Subgroup.closure_le _).2 fun x hx => hx.1
   have hLN : L₁ ≤ Subgroup.normalizer (N : Set G) := by
     intro l hl
-    refine mem_normalizer_of_conj_mem_of_finite fun x hx => ?_
+    refine mem_normalizer_of_forall_conj_mem fun x hx => ?_
     have key : N ≤ N.comap (MulAut.conj l).toMonoidHom := by
       refine (Subgroup.closure_le _).2 fun y hy => ?_
       obtain ⟨hyL, k, hyk⟩ := hy
@@ -168,7 +173,7 @@ theorem thirteen_four (h1222 : Stmt12_2_2) (h12213 : Stmt12_2_13) (h1228 : Stmt1
   have hCM : Subgroup.centralizer (zU128 V V₁ : Set G) ≤ Subgroup.normalizer (L : Set G) := by
     intro c hc
     apply hNJ
-    exact mem_normalizer_of_conj_mem_of_finite fun w hw => by
+    exact mem_normalizer_of_forall_conj_mem fun w hw => by
       rw [← Subgroup.mem_centralizer_iff.1 hc w (hJZ hw), mul_inv_cancel_right]
       exact hw
   have hNZ : Subgroup.normalizer (V₁ : Set G) ≤ Subgroup.normalizer (zU128 V V₁ : Set G) :=
@@ -176,7 +181,7 @@ theorem thirteen_four (h1222 : Stmt12_2_2) (h12213 : Stmt12_2_13) (h1228 : Stmt1
   have hgen := lOne_le_closure_three h1222 hyp hn hs.v1
   have hHL₁ : Subgroup.normalizer (V₁ : Set G) ≤ Subgroup.normalizer (lOne L V₁ : Set G) := by
     intro h hh
-    refine mem_normalizer_of_conj_mem_of_finite fun y hy => ?_
+    refine mem_normalizer_of_forall_conj_mem fun y hy => ?_
     have key : ∀ x ∈ Subgroup.closure {x | x ∈ lOne L V₁ ∧ ∃ k : ℕ, x ^ 3 ^ k = 1},
         h * x * h⁻¹ ∈ lOne L V₁ := by
       intro x hx
@@ -184,7 +189,7 @@ theorem thirteen_four (h1222 : Stmt12_2_2) (h12213 : Stmt12_2_13) (h1228 : Stmt1
       | mem x hx =>
         obtain ⟨hxL, j, hxj⟩ := hx
         have hxC : h * x * h⁻¹ ∈ Subgroup.centralizer (zU128 V V₁ : Set G) :=
-          (Subgroup.mem_normalizer_iff.1 (normalizer_le_normalizer_centralizer'' _ (hNZ hh))
+          (Subgroup.mem_normalizer_iff.1 (normalizer_le_centralizer_normalizer _ (hNZ hh))
             x).1 (hL₁C hxL)
         have hx3 : (h * x * h⁻¹) ^ 3 ^ j = 1 := by
           rw [conj_pow, hxj]

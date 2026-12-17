@@ -2,6 +2,8 @@ module
 
 public import CFSG.Quasithin.Vol2.Ch12Sec1Lem7
 public import CFSG.Quasithin.Vol2.Ch12Sec1H9Conj
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Shared.GroupTheory.ElementaryAbelianTransport_2
 
 public section
 
@@ -29,9 +31,9 @@ theorem false_of_card_comm (hComm : LemH9Comm) {T L V V₁ V₂ : Subgroup G} {n
     rwa [conjSubgroup_normalizer, conjSubgroup_conj_inv] at h1
   have hXM : conjSubgroup Y h⁻¹ ≤ Subgroup.normalizer (L : Set G) := hXN.trans hNV.le
   have hXe : IsElemAbelian 2 (conjSubgroup Y h⁻¹) :=
-    isElemAbelian_conjSubgroup (B2F.isElemAbelian_mono hYV hV) h⁻¹
+    isElemAbelian_conjSubgroup (Fan86.Sigma3.elem_mono hYV hV) h⁻¹
   have hcomm : Nat.card (commV (autI hV (conjSubgroup Y h⁻¹))) ≤ 2 ^ 2 := by
-    rw [card_commV_autI hV hXN, ← E3.card_conjSubgroup _ h, conjSubgroup_commutator,
+    rw [card_commV_autI hV hXN, ← S153E.card_conjSubgroup153 _ h, conjSubgroup_commutator,
       conjSubgroup_inv_conj]
     exact hc
   have h2 := hComm _ _ _ _ _ _ _ hH9 _ (autI_mono hV hXM) (isElemAbelian2_autI hV hXe hXN) hcomm
@@ -42,7 +44,7 @@ theorem false_of_card_comm (hComm : LemH9Comm) {T L V V₁ V₂ : Subgroup G} {n
     rwa [conjSubgroup_conj_inv] at h5
   have hpos : 0 < Nat.card ↥(Y ⊓ Subgroup.centralizer (conjSubgroup V h : Set G)) :=
     Nat.card_pos
-  rw [h4, E3.card_conjSubgroup Y h⁻¹] at h3
+  rw [h4, S153E.card_conjSubgroup153 Y h⁻¹] at h3
   nlinarith
 
 end Sec1213
@@ -55,7 +57,7 @@ theorem lem1213_of (h1001 : Stmt10_0_1) (h331 : Stmt3_3_1) (h1211 : Lem1211) (hH
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   by_contra hW
   obtain ⟨hTL, hNV⟩ := Sec121Thm.normalizer_eq_of_hyp121 h1001 h331 hyp
-  have hV := Sec121Thm.isElemAbelian_of_isPrimeReduced hyp.le hyp.reduced
+  have hV := S126L1b.isElemAbelian_of_reduced hyp.le hyp.reduced
   have hcV : IsMulCommutative ↥V := hV.1
   have hV2 : IsPGroup 2 ↥V := fun x => ⟨1, Subtype.ext (by simpa using hV.2 x x.2)⟩
   have hMV : Subgroup.normalizer (L : Set G) ≤ Subgroup.normalizer (V : Set G) := hNV.ge
@@ -73,7 +75,7 @@ theorem lem1213_of (h1001 : Stmt10_0_1) (h331 : Stmt3_3_1) (h1211 : Lem1211) (hH
       ∀ {b : G} (hbN : b ∈ Subgroup.normalizer (V : Set G)),
         convI hV ⟨b, hbN⟩ ∈ autI hV L → b ∈ Subgroup.normalizer (Y : Set G) := by
     intro Y hYV hinv b hbN hbL
-    refine Sec121Swap.mem_normalizer_of_conj_mem fun a ha => ?_
+    refine mem_normalizer_of_forall_conj_mem fun a ha => ?_
     have h1 := hinv hbL (IntMod.mk hV ⟨a, hYV ha⟩)
     rw [mem_subI, mem_subI, convI_apply_val] at h1
     exact h1.mp ha
@@ -107,7 +109,7 @@ theorem lem1213_of (h1001 : Stmt10_0_1) (h331 : Stmt3_3_1) (h1211 : Lem1211) (hH
     have hVB : V ≤ Subgroup.normalizer (conjSubgroup V h : Set G) := by
       intro v hv
       have h1 : IntMod.mk hV ⟨v, hv⟩ ∈ gammaCheck 4 (autI hV (conjSubgroup V h)) := by
-        refine H9Conj.gammaCheck_mono (k := 3) (by norm_num) _ ?_
+        refine Sec1217.gammaCheck_mono (k := 3) (by norm_num) _ ?_
         rw [htop]
         exact Subgroup.mem_top _
       exact (h332 (Subgroup.mem_map_of_mem (valHom hV) h1)).2
@@ -126,7 +128,7 @@ theorem lem1213_of (h1001 : Stmt10_0_1) (h331 : Stmt3_3_1) (h1211 : Lem1211) (hH
           exact (conjSubgroup V h).mul_mem
             ((Subgroup.mem_normalizer_iff.mp (hVB (hYV hy)) b).mp hb)
             ((conjSubgroup V h).inv_mem hb)
-        refine ⟨?_, Subgroup.mem_centralizer_iff.mpr fun c hc => B2F.isElemAbelian_comm hBe hc h1⟩
+        refine ⟨?_, Subgroup.mem_centralizer_iff.mpr fun c hc => LocalAnalysis.RankThreeTheoremC.parity_comm hBe hc h1⟩
         rw [commutatorElement_def]
         have h2 : b * y⁻¹ * b⁻¹ ∈ Y := (Subgroup.mem_normalizer_iff.mp hbY y⁻¹).mp (Y.inv_mem hy)
         have e : y * b * y⁻¹ * b⁻¹ = y * (b * y⁻¹ * b⁻¹) := by group
@@ -166,7 +168,7 @@ theorem lem1213_of (h1001 : Stmt10_0_1) (h331 : Stmt3_3_1) (h1211 : Lem1211) (hH
     by_cases h4 : Nat.card (autI hV (conjSubgroup V h)) ≤ 2 ^ 4
     · exact hff h hBM hVB hBb1 h4 hFFc
     · refine hmain h hBM ?_
-      have hp := isPGroup_of_isElemAbelian2
+      have hp := IsElemAbelian2.isPGroup
         (isElemAbelian2_autI hV (isElemAbelian_conjSubgroup hV h) (hBM.trans hMV))
       rw [card_eq_two_pow_of_isPGroup hp] at h4 ⊢
       have h5 : 5 ≤ rk ↥(autI hV (conjSubgroup V h)) := by
@@ -187,8 +189,8 @@ theorem lem1213_of (h1001 : Stmt10_0_1) (h331 : Stmt3_3_1) (h1211 : Lem1211) (hH
       have h1 := conjSubgroup_mono_left g⁻¹ hAN
       rwa [conjSubgroup_normalizer, hVA'] at h1
     have hA'M : conjSubgroup V g⁻¹ ≤ Subgroup.normalizer (L : Set G) := hA'N.trans hNV.le
-    have hcardA : Nat.card (conjSubgroup V g) = Nat.card V := E3.card_conjSubgroup V g
-    have hcardA' : Nat.card (conjSubgroup V g⁻¹) = Nat.card V := E3.card_conjSubgroup V g⁻¹
+    have hcardA : Nat.card (conjSubgroup V g) = Nat.card V := S153E.card_conjSubgroup153 V g
+    have hcardA' : Nat.card (conjSubgroup V g⁻¹) = Nat.card V := S153E.card_conjSubgroup153 V g⁻¹
     have h1 := card_autI_mul_card_inf hV hAN
     have h2 := card_autI_mul_card_inf hV hA'N
     have hb : Nat.card ↥(conjSubgroup V g⁻¹ ⊓ Subgroup.centralizer (V : Set G)) =

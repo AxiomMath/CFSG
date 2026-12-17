@@ -7,6 +7,7 @@ import CFSG.RankThree.PartTwo.KFacts.OutFixCentralThreeTools
 import CFSG.RankThree.PartTwo.Sec4.Item462ProofCent
 import CFSG.RankThree.PartTwo.Sec11.Item113
 import CFSG.RankThree.PartTwo.Sec13.Item137Tools
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -34,7 +35,7 @@ theorem exists_conj_of_pow_three_pow {X Y : Type*} [Group X] [Finite X] [Group.I
       Subgroup.center X := fun τ => Subgroup.map_center_eq τ
   have hout : Nat.card (Outer (X ⧸ Subgroup.center X)) ≤ 2 := by
     rwa [Nat.card_congr (CFSG.ComponentClassification.OuterAutomorphisms.equivalence e).toEquiv]
-  have := KFacts.OutFixCentralThree.finite_outer (X ⧸ Subgroup.center X)
+  have := LocalAnalysis.RankThreeTheoremC.Hyp111.finite_outer (X ⧸ Subgroup.center X)
   set σ' := KFacts.OutFixCentralThree.quotientAut (Subgroup.center X) hN σ with hσ'
   have hq3 : (σ' : Outer (X ⧸ Subgroup.center X)) ^ 3 ^ k = 1 := by
     rw [← QuotientGroup.mk_pow, hσ', ← map_pow, hσ, map_one, QuotientGroup.mk_one]
@@ -185,9 +186,9 @@ theorem item217InLSylowCover_of
   have hinj : Set.InjOn π (A.subgroupOf L : Set L) :=
     CFSG.RankThree.injOn_mk_of_isPGroup Nat.prime_three hA3.comap_subtype
   have hFe : IsElemAbelian 3 F :=
-    Sec4.Item462Proof.isElemAbelian_map' π (Item211Res3Proof.isElemAbelian_subgroupOf L hAe)
+    StandardType.ExcFrames.isElemAbelian_map_frame π (Item211Res3Proof.isElemAbelian_subgroupOf L hAe)
   have hF81 : Nat.card F = 3 ^ 4 := by
-    rw [hF, Item211Res3Proof.card_map_of_injOn π _ hinj,
+    rw [hF, card_subgroup_map_eq_of_injOn π _ hinj,
       Nat.card_congr (Subgroup.subgroupOfEquivOfLe hAL).toEquiv, h81]
   obtain ⟨K, hKn, ⟨eK⟩, ⟨eQ⟩⟩ := hext
   have hK9 : Nat.card K = 3 ^ 2 := by

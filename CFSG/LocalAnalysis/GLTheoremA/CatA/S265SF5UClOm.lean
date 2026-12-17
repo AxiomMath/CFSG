@@ -17,7 +17,6 @@ import CFSG.Timmesfeld.Orders.Classical
 public import CFSG.HardMathSupport.Dickson.DefCharOuter.TrialityChar3.Setup
 public import CFSG.HardMathSupport.Seitz.G2Anisotropic.Coordinator.Cover
 public import CFSG.HardMathSupport.Seitz.G2Anisotropic.ExceptionsTransport.FamilyProved
-public import CFSG.HardMathSupport.Solomon.Coordinator.LieComp.Exc.Certs
 public import CFSG.HardMathSupport.Solomon.Coordinator.LieComp.FactorDataCongr
 public import CFSG.HardMathSupport.Solomon.Coordinator.LieSemisimple.ExcAssemblyFG
 public import CFSG.HardMathSupport.Solomon.Coordinator.LieSemisimple.OrthAut
@@ -29,7 +28,6 @@ public import CFSG.HardMathSupport.Timmesfeld.LangTorus.RigidNorm
 public import CFSG.HardMathSupport.Timmesfeld.LocalTwo.CrossLin
 public import CFSG.HardMathSupport.Timmesfeld.LocalTwo.ExcInnerTorus
 public import CFSG.HardMathSupport.Timmesfeld.LocalTwo.LangFrame
-public import CFSG.LargeExtraspecial.OrthoF2
 public import CFSG.LargeExtraspecial.S2Basic
 public import CFSG.LargeExtraspecial.S5Defs
 public import CFSG.LieType.Chevalley.E6SecondGraphFullCentralizer
@@ -79,7 +77,6 @@ public import CFSG.RankThree.PartTwo.Sec4.Item4Res6ProofSeitzRest
 public import CFSG.RankThree.PartTwo.Sec4.T444.Item434RowsProofSeitzSz
 public import CFSG.RankThree.PartTwo.Sec8.Item87Proof84
 public import CFSG.Sporadic.Schreier.J4SNoCompCover
-public import Certificates.Certificate10050
 public import Certificates.Certificate13659
 public import Certificates.Certificate13660
 public import Certificates.Certificate8117
@@ -98,6 +95,7 @@ import CFSG.LargeExtraspecial.S4TwoInput
 import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.ONanP1ThreeLieOffCharOuterCubeUnitary
 import CFSG.RankThree.PartOne.CTP.StdSub
 import CFSG.RankThree.PartOne.SEITZ2.OmegaSetup
+public import CFSG.RankThree.PartOne.KE.TitsFiveCheckInputs
 
 public section
 
@@ -105,8 +103,7 @@ namespace CFSG.LocalAnalysis.GLTheoremA.S265.SF5U
 
 open CFSG.Open CFSG.Blueprint.Chevalley
 open CFSG.ComponentClassification.OuterAutomorphisms (innAutDerived inner mem_innAutDerived_congr
-  exists_pow_eq_one_of_mem_inner congr_mem_inner_iff congr_conj
-  exists_conj_eq_of_mem_innAutDerived_D4)
+  exists_pow_eq_one_of_mem_inner congr_conj exists_conj_eq_of_mem_innAutDerived_D4)
 open CFSG.HardMathSupport.Solomon.Coordinator (fixSubgroup)
 open CFSG.ClassicalGroups.Orthogonal (scalars)
 open CFSG.RankThree.Classical2 (ProjOrthDerived orthDerived)
@@ -134,7 +131,7 @@ theorem false_of_classicalModel_pomega {G : Type} [Group G] [Finite G] {t : Stat
           (by rw [← map_pow, hβ5, map_one])
         have hmem : MulAut.congr θ β ∈ inner (adjointGroup Tag.D4 K) :=
           MonoidHom.mem_range.2 ⟨g, hg.symm⟩
-        exact (congr_mem_inner_iff θ β).1 hmem
+        exact (HardMathSupport.Dickson.Sec6.I923.congr_mem_inner_iff_of_equiv θ β).1 hmem
     · exact CFSG.LocalAnalysis.GLTheoremA.S8.L84.ClsRed.mem_inner_of_mem_innAutDerived_omegaMinus
         hG (p := 5) (by norm_num) (by norm_num) hβ hβ5
   obtain ⟨a, ha5, rfl⟩ := exists_pow_eq_one_of_mem_inner
@@ -142,7 +139,7 @@ theorem false_of_classicalModel_pomega {G : Type} [Group G] [Finite G] {t : Stat
     hinner hβ5
   obtain ⟨K, _, _, V, _, _, _, Q, hQ, hT, hK, -, ⟨eG⟩⟩ :=
     CFSG.HardMathSupport.Solomon.Coordinator.LieComp.exists_projOrth_model_card (Or.inr ht) hG
-  have : CharP K 2 := CFSG.Timmesfeld.ClassicalOrders.charP_two_of_card_eq hK
+  have : CharP K 2 := HardMathSupport.Solomon.Coordinator.YS08.LieQ.charP_two_of_card_two_pow' hK
   have : Nontrivial V := by
     obtain ⟨U, hU, -⟩ := hT
     exact Module.nontrivial_of_finrank_pos (R := K) (by have := Submodule.finrank_le U; omega)
@@ -159,8 +156,8 @@ theorem false_of_classicalModel_pomega {G : Type} [Group G] [Finite G] {t : Stat
   have hJ' : IsComponentOf (J.map (eG : G →* ProjOrthDerived Q))
       (Subgroup.centralizer {(QuotientGroup.mk x : ProjOrthDerived Q)}) := by
     have h1 := CFSG.SignalizerFunctorTheorem.TransportA.isComponentOf_map eG hJ
-    rw [← CFSG.HardMathSupport.Solomon.Coordinator.LieComp.fixSubgroup_congr eG, congr_conj,
-      CFSG.HardMathSupport.Solomon.Coordinator.LieComp.fixSubgroup_conj_eq_centralizer] at h1
+    rw [← GLTheoremB.MovingAround.Inputs256k.fixSubgroup_congr_k eG, congr_conj,
+      HardMathSupport.Solomon.Coordinator.b3Lie_fixSubgroup_conj] at h1
     rwa [hxa']
   let eJ := J.equivMapOfInjective (eG : G →* ProjOrthDerived Q) eG.injective
   refine false_of_component_orthDerived_five hK hQ hT hx5 hJ' ?_ h5 ?_

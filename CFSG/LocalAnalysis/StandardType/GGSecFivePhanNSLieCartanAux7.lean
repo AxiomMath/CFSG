@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.StandardType.GGSecFivePhanNSLieCartanAux3
+import CFSG.Mathlib.Algebra.Group.End
 
 public section
 
@@ -13,18 +14,6 @@ variable {G : Type} [Group G] {p N : ℕ} {Bs : Subgroup G}
 
 @[expose] noncomputable def ggNSLiePI2_simpleSwap (N : ℕ) (i : Fin (N - 1)) : Equiv.Perm (Fin N) :=
   Equiv.swap ⟨i.1, by omega⟩ ⟨i.1 + 1, by omega⟩
-
-lemma ggNSLiePI2_swap_comm_of_ne {α : Type*} [DecidableEq α] {a b c d : α}
-    (hab : a ≠ b) (hcd : c ≠ d) (hac : a ≠ c) (had : a ≠ d) (hbc : b ≠ c) (hbd : b ≠ d) :
-    Equiv.swap a b * Equiv.swap c d = Equiv.swap c d * Equiv.swap a b := by
-  apply Equiv.Perm.Disjoint.commute
-  apply Equiv.Perm.disjoint_swap_swap
-  rw [List.nodup_cons, List.nodup_cons, List.nodup_cons]
-  refine ⟨?_, ?_, ?_, ?_⟩
-  · simp [List.mem_cons, hab, hac, had]
-  · simp [List.mem_cons, hbc, hbd]
-  · simp [List.mem_cons, hcd]
-  · simp [List.nodup_cons]
 
 lemma ggNSLiePI2_swap_braid_of_ne {α : Type*} [DecidableEq α] {a b c : α}
     (hab : a ≠ b) (hbc : b ≠ c) (hac : a ≠ c) :
@@ -44,7 +33,7 @@ lemma ggNSLiePI2_simpleSwap_comm (N : ℕ) (i j : Fin (N - 1))
     (hi1j : (i : ℕ) ≠ (j : ℕ) + 1) :
     ggNSLiePI2_simpleSwap N i * ggNSLiePI2_simpleSwap N j =
       ggNSLiePI2_simpleSwap N j * ggNSLiePI2_simpleSwap N i := by
-  apply ggNSLiePI2_swap_comm_of_ne
+  apply CFSG.swap_commute_of_ne
   · intro h; exact Nat.succ_ne_self _ (congrArg (fun x : Fin N => x.val) h).symm
   · intro h; exact Nat.succ_ne_self _ (congrArg (fun x : Fin N => x.val) h).symm
   · intro h; exact hij (by simpa using congrArg Fin.val h)

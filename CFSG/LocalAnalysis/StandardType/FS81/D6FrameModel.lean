@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.StandardType.FS81.D6FrameAux
 public import CFSG.LocalAnalysis.StandardType.FS81.D6ModelRel
 public import CFSG.LocalAnalysis.StandardType.FS81.D6ModelTorus
 public import CFSG.LocalAnalysis.StandardType.FS81.D6Plane
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
 
 public section
 
@@ -24,10 +25,10 @@ theorem support_split {Z o : Subgroup (V12 ≃ₗ[ZMod 2] V12)} {P : Finset (Fin
   obtain ⟨W₁, hW₁⟩ := h₁
   obtain ⟨W₂, hW₂⟩ := h₂
   have hW₁O : W₁ ≤ TauCeti.QuadraticMap.orthogonalGroup Q12 := by
-    rw [CFSG.StandardType.linearBlockStandardPair_eq_sup hW₁]
+    rw [ClassicalInvolution.Asc77.T7Z.linearBlockStandardPair_range_eq_sup hW₁]
     exact (sup_le hZ (node_le_Om12 2)).trans Om12_le_O12
   have hW₂O : W₂ ≤ TauCeti.QuadraticMap.orthogonalGroup Q12 := by
-    rw [CFSG.StandardType.linearBlockStandardPair_eq_sup hW₂]
+    rw [ClassicalInvolution.Asc77.T7Z.linearBlockStandardPair_range_eq_sup hW₂]
     exact (sup_le hZ ho).trans Om12_le_O12
   have hdim : Module.finrank (ZMod 2) (subCommSpace (node 2)) = 4 := by
     rw [subCommSpace_node2]
@@ -136,7 +137,7 @@ theorem exists_Z6 {Z₄ : Subgroup (V12 ≃ₗ[ZMod 2] V12)} (hZ₄ : Z₄ ≤ O
     exact ⟨_, h⟩
   · obtain ⟨W, hW⟩ := flip0_pair_node1
     have h := pair_map_conj hW (m * c)
-    rw [map_conj_eq_of_commute (comm_n
+    rw [map_conj_eq_of_forall_commute (comm_n
       (fun x hx => (flip0_commute_node (by decide : (2 : Fin 6) ≠ 1) x hx m hm).symm)
       (fun x hx => (flip0_commute_flip2 x hx c hc).symm))] at h
     exact ⟨_, h⟩

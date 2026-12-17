@@ -2,6 +2,9 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.CTUSol76SigDich
 public import CFSG.LocalAnalysis.ComponentClassification.CTUSol76SigFunctor
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Pointwise
 
 public section
 
@@ -20,13 +23,6 @@ theorem normalizer_le_normalizer_twoLayerIn (X : Subgroup G) :
   rw [hg'] at h
   exact h
 
-omit [Finite G] in
-theorem le_normalizer_sup {A B X : Subgroup G} (hA : X ≤ normalizer (A : Set G))
-    (hB : X ≤ normalizer (B : Set G)) : X ≤ normalizer ((A ⊔ B : Subgroup G) : Set G) :=
-  fun g hg => by
-    rw [mem_normalizer_iff_map_conj_eq, Subgroup.map_sup,
-      mem_normalizer_iff_map_conj_eq.mp (hA hg), mem_normalizer_iff_map_conj_eq.mp (hB hg)]
-
 theorem mem_sup_inf_centralizer {M O : Subgroup G} {a : G} (ha2 : orderOf a = 2)
     (haM : a ∈ normalizer (M : Set G)) (haO : a ∈ normalizer (O : Set G))
     (hOM : O ≤ normalizer (M : Set G)) (hO : Odd (Nat.card O)) {x : G} (hx : x ∈ M ⊔ O)
@@ -34,7 +30,7 @@ theorem mem_sup_inf_centralizer {M O : Subgroup G} {a : G} (ha2 : orderOf a = 2)
     x ∈ (M ⊓ centralizer ({a} : Set G)) ⊔ (O ⊓ centralizer ({a} : Set G)) := by
   classical
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  obtain ⟨m, hm, o, ho, rfl⟩ := exists_mul_of_mem_sup_normalizer hOM hx
+  obtain ⟨m, hm, o, ho, rfl⟩ := Quasithin.SBd8.mem_sup_of_le_normalizer hOM hx
   have hxa' : a * (m * o) = m * o * a := (mem_centralizer_singleton_iff.mp hxa).symm
   set S : Set G := {y | y ∈ M ∧ m⁻¹ * y ∈ O} with hS
   have hmam : m⁻¹ * (a * m * a⁻¹) ∈ O := by
@@ -93,7 +89,7 @@ theorem mem_sup_inf_centralizer {M O : Subgroup G} {a : G} (ha2 : orderOf a = 2)
   have hwa : c⁻¹ * (m * o) ∈ centralizer ({a} : Set G) := mul_mem (inv_mem hca) hxa
   have e : m * o = c * (c⁻¹ * (m * o)) := by group
   rw [e]
-  exact mul_mem (mem_sup_left ⟨hcM, hca⟩) (mem_sup_right ⟨hw, hwa⟩)
+  exact mul_mem (Subgroup.mem_sup_left ⟨hcM, hca⟩) (Subgroup.mem_sup_right ⟨hw, hwa⟩)
 
 theorem ncard_pumpSet_eq_one (hq : QuasisimpleTwoPartInput)
     (hR1 : Lemma32ConditionTwoInputFor simpleAmbient) (hG : SimpleAmbient G)
@@ -162,7 +158,7 @@ theorem mem_coreActionKernel_pump (hq : QuasisimpleTwoPartInput)
         mem_normalizer_iff.mp (le_normalizer haCe) y]
     exact normalizer_le_normalizer_twoLayerIn _ hKC
   refine ⟨haM, fun m hm => ?_⟩
-  obtain ⟨o, ho, k, hk, rfl⟩ := exists_mul_of_mem_sup_normalizer (hKeL.trans hOLn) (hMle hm)
+  obtain ⟨o, ho, k, hk, rfl⟩ := Quasithin.SBd8.mem_sup_of_le_normalizer (hKeL.trans hOLn) (hMle hm)
   have e1 : (o * k)⁻¹ * a⁻¹ * (o * k) * a =
       (k⁻¹ * (o⁻¹ * (a⁻¹ * o * a)) * k) * (k⁻¹ * a⁻¹ * k * a) := by group
   have hX : k⁻¹ * (o⁻¹ * (a⁻¹ * o * a)) * k ∈ oddCoreIn Ce := by
@@ -218,7 +214,7 @@ theorem exists_pumpSet_subset_pair (hq : QuasisimpleTwoPartInput)
   have hza2 : IsPGroup 2 (zpowers a) :=
     IsPGroup.of_card (n := 1) (by rw [Nat.card_zpowers, ha2, pow_one])
   have hcov := inf_centralizer_sup_oddCoreIn_eq hza2 (zpowers_le.mpr haMe)
-  rw [centralizer_zpowers_eq] at hcov
+  rw [centralizer_zpowers'] at hcov
   have hMeq : IsQuasisimple (↥Me ⧸ pPrimeCore 2 ↥Me) :=
     isQuasisimple_quotient_of_isPComponent hMe.1.1.1 hMe.1.1.2
   obtain ⟨hJ2, hJL, hJsup, -⟩ := cover_facts hMeq inf_le_left hcov
@@ -260,7 +256,7 @@ theorem exists_pumpSet_subset_pair (hq : QuasisimpleTwoPartInput)
   have hze2 : IsPGroup 2 (zpowers e) :=
     IsPGroup.of_card (n := 1) (by rw [Nat.card_zpowers, he2, pow_one])
   have hcovY := inf_centralizer_sup_oddCoreIn_eq hze2 (zpowers_le.mpr hYQe)
-  rw [centralizer_zpowers_eq] at hcovY
+  rw [centralizer_zpowers'] at hcovY
   have hYq : IsQuasisimple (↥Y ⧸ pPrimeCore 2 ↥Y) :=
     isQuasisimple_quotient_of_isPComponent hY2.1 hY2.2
   obtain ⟨-, -, hYTsup, -⟩ := cover_facts hYq inf_le_left hcovY
@@ -280,15 +276,15 @@ theorem exists_pumpSet_subset_pair (hq : QuasisimpleTwoPartInput)
   have hY'le : Me ⊓ Ca ≤ J ⊔ Ω := by
     intro y hy
     have hyM : y ∈ oddCoreIn Me ⊔ J := by rw [sup_comm, hJsup]; exact hy.1
-    obtain ⟨o, ho, j, hj, rfl⟩ := exists_mul_of_mem_sup_normalizer
+    obtain ⟨o, ho, j, hj, rfl⟩ := Quasithin.SBd8.mem_sup_of_le_normalizer
       ((hJ2.1.trans inf_le_left).trans (le_normalizer_oddCoreIn Me)) hyM
     have hjCa : j ∈ Ca := (hJ2.1 hj).2
     have hoCa : o ∈ Ca := by
       have e1 : o = o * j * j⁻¹ := by group
       rw [e1]
       exact mul_mem hy.2 (inv_mem hjCa)
-    have hoCe : o ∈ oddCoreIn Ce := oddCoreIn_le_of_isTwoComponentIn hMe.1.1 ho
-    exact mul_mem (mem_sup_right ⟨hoCe, hoCa⟩) (mem_sup_left hj)
+    have hoCe : o ∈ oddCoreIn Ce := FooteLit.oddCoreIn_le_of_isTwoComponentIn hMe.1.1 ho
+    exact mul_mem (Subgroup.mem_sup_right ⟨hoCe, hoCa⟩) (Subgroup.mem_sup_left hj)
   have hYTJ : oddResidualIn (Y ⊓ Ce) ≤ J := by
     rw [oddResidualIn, closure_le]
     rintro x ⟨hxY, k, hk⟩
@@ -307,9 +303,9 @@ theorem exists_pumpSet_subset_pair (hq : QuasisimpleTwoPartInput)
     exact mem_of_mem_sup_of_coprime_index hΩJ (Nat.Coprime.coprime_dvd_right
       (Subgroup.index_dvd_card _) (Nat.coprime_two_left.mpr hΩodd)) hxJΩ hk
   have hLB : twoLayerIn Ca ≤ normalizer ((B ⊔ conjugate B e : Subgroup G) : Set G) :=
-    le_normalizer_sup (twoLayerIn_le_normalizer hB.1 hB.2) (twoLayerIn_le_normalizer hBe.1 hBe.2)
+    le_normalizer_sup_of (twoLayerIn_le_normalizer hB.1 hB.2) (twoLayerIn_le_normalizer hBe.1 hBe.2)
   have hYB : Y ≤ B ⊔ conjugate B e :=
-    le_of_perfect_of_le_sup (UnbalancedCorr.commutator_eq_of_isPComponent hY2.1 hY2.2)
+    le_of_perfect_of_le_sup (GH74.GLS.Stage2.Final.Thm6.L2011.perfect_of_pCompIn hY2.1 hY2.2)
       (hYL.trans hLB) (((map_subtype_le _).trans hYL).trans hLB)
       (Nat.coprime_two_left.mp (coprime_card_oddCoreIn Y))
       (hYTsup.symm.le.trans (sup_le_sup_right (hYTJ.trans hJB) _))
@@ -331,15 +327,15 @@ theorem ncard_pumpSet_le_one (hq : QuasisimpleTwoPartInput)
   obtain ⟨M₁, M₂, hM₁, hM₂, h12⟩ := (Set.one_lt_ncard_iff (Set.toFinite _)).mp hlt
   have hswap : ∀ e ∈ E, e ≠ 1 → conjugate M₁ e = M₂ := by
     intro e he he1
-    have he2 : orderOf e = 2 := orderOf_eq_two_of_isKleinFour hE he he1
+    have he2 : orderOf e = 2 := Walter.Bender44.orderOf_eq_two_of_isKleinFour hE he he1
     have hae : a * e = e * a := (mem_centralizer_singleton_iff.mp (hEa he)).symm
     obtain ⟨B, -, hPB⟩ :=
       exists_pumpSet_subset_pair hq hR1 hG hN hK hK' hne haQ ha2 (hEK' he) he2 hae
-    have hee : e * e = 1 := by rw [← pow_two, sq_eq_one_of_orderOf_eq_two he2]
+    have hee : e * e = 1 := by rw [← pow_two, OddStandard.Solomon75.Sec6Fus.sq_eq_one_of_orderOf he2]
     rcases hPB M₁ hM₁ with h1 | h1 <;> rcases hPB M₂ hM₂ with h2 | h2
     · exact (h12 (h1.trans h2.symm)).elim
     · rw [h1, h2]
-    · rw [h1, h2, conjugate_conjugate_mul, hee, conjugate_one']
+    · rw [h1, h2, GF2Type.CenterFour.cj_conj_conj, hee, OddStandard.SmallF3.Omega.sec5b517_conjugate_one]
     · exact (h12 (h1.trans h2.symm)).elim
   have := Fintype.ofFinite ↥E
   have h4 : Fintype.card ↥E = 4 := by rw [← Nat.card_eq_fintype_card]; exact hE.card_four
@@ -361,9 +357,9 @@ theorem ncard_pumpSet_le_one (hq : QuasisimpleTwoPartInput)
       _ = u := by rw [h, mul_one]
   have hv2 : (v : G) * v = 1 := by rw [← pow_two]; exact sq_eq_one_of_isKleinFour hE v.2
   have h1 := hswap _ (mul_mem u.2 v.2) huv1
-  rw [← conjugate_conjugate_mul, hswap _ u.2 hu1'] at h1
+  rw [← GF2Type.CenterFour.cj_conj_conj, hswap _ u.2 hu1'] at h1
   have h2 : conjugate M₂ v = M₁ := by
-    rw [← hswap _ v.2 hv1', conjugate_conjugate_mul, hv2, conjugate_one']
+    rw [← hswap _ v.2 hv1', GF2Type.CenterFour.cj_conj_conj, hv2, OddStandard.SmallF3.Omega.sec5b517_conjugate_one]
   rw [h2] at h1
   exact h12 h1
 

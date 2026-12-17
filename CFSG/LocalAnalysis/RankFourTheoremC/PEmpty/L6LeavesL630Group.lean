@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.RankThreeTheoremC.GL83SmallRank62xDefs
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
 
 public section
 
@@ -116,23 +117,6 @@ theorem smallRankIsQ8D8_map_of_injOn {H K : Type} [Group H] [Group K] (φ : H �
     rw [← Subgroup.map_map, hmap_top]
   rw [hcomp] at h
   exact h
-
-theorem mem_zpowers_of_sq_one {H : Type} [Group H] {c e : H} (hc2 : c ^ 2 = 1) (hc1 : c ≠ 1)
-    (he : e ∈ zpowers c) : e = 1 ∨ e = c := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have hoc : orderOf c = 2 := orderOf_eq_prime hc2 hc1
-  obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.mp he
-  have hmod : c ^ k = c ^ (k % (orderOf c : ℤ)) := (zpow_mod_orderOf c k).symm
-  rw [hoc] at hmod
-  have hk : k % ((2 : ℕ) : ℤ) = 0 ∨ k % ((2 : ℕ) : ℤ) = 1 := by
-    push_cast
-    exact Int.emod_two_eq_zero_or_one k
-  rw [hmod]
-  rcases hk with h | h
-  · left
-    rw [h, zpow_zero]
-  · right
-    rw [h, zpow_one]
 
 theorem exists_conj_of_involution {Γ : Type} [Group Γ] [Finite Γ] {a b : Γ}
     (ha2 : a ^ 2 = 1) (ha1 : a ≠ 1) (hb2 : b ^ 2 = 1) (hb1 : b ≠ 1)

@@ -27,3 +27,12 @@ theorem card_autOn_eq_relIndex {A V : Subgroup G} (hA : A ≤ Subgroup.normalize
   rw [card_autOn_eq_relIndex_centralizer hA, Subgroup.inf_relIndex_left]
 
 end CFSG.Quasithin.AutOn
+
+end
+
+namespace CFSG.Quasithin.H13
+open CFSG.Quasithin
+open scoped IsMulCommutative MatrixGroups Matrix
+variable {G : Type} [Group G]
+
+end CFSG.Quasithin.H13

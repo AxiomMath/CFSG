@@ -69,8 +69,8 @@ theorem e189_twinE4_alt2' (hmodel : E189E4ModelT) (hΩ : HypOmegaGen Φ)
   let e : (X ⧸ f.ker) ≃* Q := QuotientGroup.quotientKerEquivOfSurjective f hfs
   have hMq : CFSG.Blueprint.LieModel (X ⧸ f.ker) .PSp 3 2 1 ∨
       CFSG.Blueprint.LieModel (X ⧸ f.ker) .POmegaPlus 4 2 1 :=
-    hM.imp (fun h => CFSG.LieType.CurtisTits.lieModel_of_mulEquiv e.symm h)
-      (fun h => CFSG.LieType.CurtisTits.lieModel_of_mulEquiv e.symm h)
+    hM.imp (fun h => Blueprint.LieModel.of_mulEquiv e.symm h)
+      (fun h => Blueprint.LieModel.of_mulEquiv e.symm h)
   have hnab := exists_noncomm hΩ h2 hK
   have hinvK : IsUniqueInvolution (K.map mk) (mk z) :=
     AscQuot.isUniqueInvolution_map_mk (hmeet K hK) hz

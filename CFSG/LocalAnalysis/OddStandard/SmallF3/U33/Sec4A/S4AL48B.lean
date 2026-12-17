@@ -12,23 +12,6 @@ open Subgroup
 
 variable {G : Type} [Group G] [Finite G] {t : G} {L S : Subgroup G} {x₁ x₂ lam rho tau : G}
 
-private lemma mem_normalizer_closure_pair_of_conj_mem {g : G}
-    (ht : g * t * g⁻¹ ∈ closure ({t, tau} : Set G))
-    (htau : g * tau * g⁻¹ ∈ closure ({t, tau} : Set G)) :
-    g ∈ normalizer ((closure ({t, tau} : Set G) : Subgroup G) : Set G) := by
-  rw [Subgroup.mem_normalizer_iff_map_conj_eq]
-  apply Subgroup.eq_of_le_of_card_ge
-  · rw [MonoidHom.map_closure, closure_le]
-    rintro x hx
-    rw [Set.mem_image] at hx
-    obtain ⟨y, hy, rfl⟩ := hx
-    rw [Set.mem_insert_iff, Set.mem_singleton_iff] at hy
-    rcases hy with rfl | rfl
-    · simpa [MulAut.conj_apply] using ht
-    · simpa [MulAut.conj_apply] using htau
-  · exact le_of_eq (Subgroup.card_map_of_injective (K := closure ({t, tau} : Set G))
-      (f := (MulAut.conj g).toMonoidHom) (MulAut.conj g).injective).symm
-
 omit [Finite G] in
 private lemma conj_tau_mem_closure_of {g u : G} (hu : u = tau ∨ u = t * tau)
     (ht2 : t * t = 1) (hgu : g * u * g⁻¹ = t)
@@ -86,7 +69,7 @@ theorem no_conj_pair_tz (h : Ctx t L S x₁ x₂ lam rho tau) (h43 : twoCore t =
           exact Subgroup.subset_closure (by simp)
         · rw [hx2]
           have htau : tau = t * (t * tau) := by
-            rw [← mul_assoc, t_mul_self h.hyp, one_mul]
+            rw [← mul_assoc, S4B.p12a_hyp_t_sq h.hyp, one_mul]
           have hmem : t * (t * tau) ∈ closure ({t, t * tau} : Set G) :=
             Subgroup.mul_mem _ (Subgroup.subset_closure (by simp))
               (Subgroup.subset_closure (by simp))
@@ -112,7 +95,7 @@ theorem no_conj_pair_tz (h : Ctx t L S x₁ x₂ lam rho tau) (h43 : twoCore t =
       rcases hx with rfl | rfl
       · exact Subgroup.subset_closure (by simp)
       · have hz : (x₁ * x₂) ^ 2 = t * (t * (x₁ * x₂) ^ 2) := by
-          rw [← mul_assoc, t_mul_self h.hyp, one_mul]
+          rw [← mul_assoc, S4B.p12a_hyp_t_sq h.hyp, one_mul]
         have hmem : t * (t * (x₁ * x₂) ^ 2) ∈
             closure ({t * (x₁ * x₂) ^ 2, t} : Set G) :=
           Subgroup.mul_mem _ (Subgroup.subset_closure (by simp))
@@ -185,7 +168,7 @@ theorem exists_normalizer_V_of_conj (h : Ctx t L S x₁ x₂ lam rho tau)
   have ht'sq : (g₀ * t * g₀⁻¹) * (g₀ * t * g₀⁻¹) = 1 := by
     calc (g₀ * t * g₀⁻¹) * (g₀ * t * g₀⁻¹)
         = g₀ * (t * t) * g₀⁻¹ := by group
-      _ = g₀ * 1 * g₀⁻¹ := by rw [t_mul_self h.hyp]
+      _ = g₀ * 1 * g₀⁻¹ := by rw [S4B.p12a_hyp_t_sq h.hyp]
       _ = 1 := by group
   have ht'ne : g₀ * t * g₀⁻¹ ≠ 1 := by
     intro h1
@@ -218,9 +201,9 @@ theorem exists_normalizer_V_of_conj (h : Ctx t L S x₁ x₂ lam rho tau)
       exact h.tau_not_mem (by rw [hut]; exact Subgroup.mem_sup_left h.hyp.mem_twoCore)
     · rw [hu2] at hut
       have htau1 : tau = 1 := by
-        calc tau = t * (t * tau) := by rw [← mul_assoc, t_mul_self h.hyp, one_mul]
+        calc tau = t * (t * tau) := by rw [← mul_assoc, S4B.p12a_hyp_t_sq h.hyp, one_mul]
           _ = t * t := by rw [hut]
-          _ = 1 := t_mul_self h.hyp
+          _ = 1 := S4B.p12a_hyp_t_sq h.hyp
       exact h.tau_not_mem (by rw [htau1]; exact Subgroup.one_mem _)
   ·
     rw [hw] at hg₁t
@@ -231,7 +214,7 @@ theorem exists_normalizer_V_of_conj (h : Ctx t L S x₁ x₂ lam rho tau)
     refine ⟨g₁, hg₁u, ?_⟩
     apply mem_normalizer_closure_pair_of_conj_mem
     · rw [hg₁t]; exact Subgroup.subset_closure (by simp)
-    · exact conj_tau_mem_closure_of hu (t_mul_self h.hyp) hg₁u
+    · exact conj_tau_mem_closure_of hu (S4B.p12a_hyp_t_sq h.hyp) hg₁u
         (by rw [hg₁t]; exact Subgroup.subset_closure (by simp))
   ·
     rw [hw] at hg₁t
@@ -248,6 +231,6 @@ theorem exists_normalizer_V_of_conj (h : Ctx t L S x₁ x₂ lam rho tau)
         rw [hg₁t]
         exact Subgroup.mul_mem _ (Subgroup.subset_closure (by simp))
           (Subgroup.subset_closure (by simp))
-      exact conj_tau_mem_closure_of hu (t_mul_self h.hyp) hg₁u hconjt
+      exact conj_tau_mem_closure_of hu (S4B.p12a_hyp_t_sq h.hyp) hg₁u hconjt
 
 end CFSG.OddStandard.SmallF3.HarrisU33.S4A

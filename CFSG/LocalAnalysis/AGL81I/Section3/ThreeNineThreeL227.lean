@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.AGL81I.Section3.ThreeNineMemberTits
 import CFSG.Adapters.StatedPSLTwo
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Mathlib.GroupTheory.Sylow
 
 public section
 
@@ -38,8 +40,8 @@ theorem card_normalizer_sylow_three_psl_two_twentySeven [Finite G] (hF : Nat.car
   let W : Sylow 3 PSL(2, F) := T.mapSurjective (f := ψ.toMonoidHom) ψ.surjective
   have hW : (W : Subgroup PSL(2, F)) = (T : Subgroup G).map ψ.toMonoidHom := rfl
   obtain ⟨c, hc⟩ := CFSG.GH74.GLS.IVK.L2Borel.exists_conj_eq_unipotent hF W
-  have hN := CFSG.GH74.GLS.IVK.L2Borel.normalizer_map_equiv ψ (T : Subgroup G)
-  rw [← hW, hc, CFSG.GH74.GLS.IVK.L2Borel.normalizer_map_equiv (MulAut.conj c),
+  have hN := normalizer_map_equiv ψ (T : Subgroup G)
+  rw [← hW, hc, normalizer_map_equiv (MulAut.conj c),
     CFSG.GH74.GLS.IVK.L2Borel.normalizer_unipotent_eq h2] at hN
   have h3 : Nat.card ((CFSG.PSL2Table.borel F).map (MulAut.conj c).toMonoidHom) =
       Nat.card ((Subgroup.normalizer ((T : Subgroup G) : Set G)).map ψ.toMonoidHom) := by

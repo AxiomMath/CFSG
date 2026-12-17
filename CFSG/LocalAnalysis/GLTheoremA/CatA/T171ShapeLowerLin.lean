@@ -6,6 +6,7 @@ public import CFSG.Adapters.TauCetiLieModels
 public import CFSG.Models.Blueprint
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.S172AGrp
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.T171ShapeDefs
+import CFSG.Mathlib.Data.ZMod.Defs
 
 public section
 
@@ -184,7 +185,7 @@ theorem p_dvd_card_psl (hp : p.Prime) (_hp2 : p ≠ 2) (hm : 2 ≤ m)
       rw [show torusElem ζ hζ (Pi.single (⟨0, by omega⟩ : Fin m) (1 : ZMod p)) =
           torusSL ζ hζ m (Multiplicative.ofAdd (Pi.single (⟨0, by omega⟩ : Fin m)
             (1 : ZMod p))) from rfl,
-        ← map_pow, CFSG.RankThree.CentralCover.pow_eq_one_of_zmod, map_one]
+        ← map_pow, pow_eq_one_zmod, map_one]
     rw [h1, map_one]
   have hy1 : y ≠ 1 := torusElem_single_proj_ne_one hp hζo hζ hm
   have hyo : orderOf y = p := orderOf_eq_prime hyp hy1

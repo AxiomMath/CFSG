@@ -4,6 +4,7 @@ public import CFSG.Quasithin.H13.NQSetupDeletedModule
 public import CFSG.Quasithin.H13.NQSetupCcomponent
 public import CFSG.Quasithin.H13.NQSetupPlaneAction
 public import CFSG.Quasithin.SteinbergCCLocalSylowAction
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
 
 public section
 

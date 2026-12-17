@@ -3,6 +3,10 @@ module
 public import CFSG.Timmesfeld.Orders.ClassicalLinear
 public import CFSG.LocalAnalysis.ComponentClassification.AS76bLemma21Basic
 public import CFSG.LocalAnalysis.ComponentClassification.AS81Sec4Defs
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.LocalAnalysis.ComponentClassification.AS76bInputs
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -11,17 +15,6 @@ namespace CFSG.ComponentClassification.AS81
 open Subgroup CFSG.Open CFSG.ABGLocalTools CFSG.ComponentClassification.AschbacherTightEmbedding
 open CFSG.ComponentClassification.RankTwoStandard CFSG.ComponentClassification.RankTwoL3Four
 open scoped Pointwise
-
-theorem eq_one_or_eq_of_mem_zpowers {G : Type*} [Group G] {z y : G} (hz : orderOf z = 2)
-    (hy : y ∈ zpowers z) : y = 1 ∨ y = z := by
-  obtain ⟨k, rfl⟩ := hy
-  show z ^ k = 1 ∨ z ^ k = z
-  rw [← zpow_mod_orderOf, hz]
-  rcases Int.emod_two_eq_zero_or_one k with h | h
-  · left
-    simp only [Nat.cast_ofNat, h, zpow_zero]
-  · right
-    simp only [Nat.cast_ofNat, h, zpow_one]
 
 theorem mem_centerIn {G : Type} [Group G] {H : Subgroup G} {x : G} :
     x ∈ centerIn H ↔ x ∈ H ∧ x ∈ centralizer (H : Set G) :=
@@ -71,7 +64,7 @@ theorem normalizer_le_centralizer (hQ : Sec4Q G A R g E F S₁ Q z) :
       _ = n * z * n⁻¹ * q := by group
   rw [hQ.center_Q] at h1
   rw [mem_centralizer_singleton_iff]
-  rcases eq_one_or_eq_of_mem_zpowers hQ.order_z h1 with h | h
+  rcases ProperTwoGeneratedCore.involution_zpowers_elements hQ.order_z h1 with h | h
   · refine absurd ?_ hQ.z_ne_one
     calc z = n⁻¹ * (n * z * n⁻¹) * n := by group
       _ = 1 := by rw [h]; group
@@ -115,7 +108,7 @@ theorem z_mem_E (h46 : Step46) (hQ : Sec4Q G A R g E F S₁ Q z) : z ∈ E := by
     refine mem_centerIn.mpr ⟨(y : Q).2, mem_centralizer_iff.mpr fun w hw => ?_⟩
     exact congrArg Subtype.val ((mem_center_iff.mp (mem_inf.mp y.2).2) ⟨w, hw⟩)
   rw [hQ.center_Q] at hyZ
-  rcases eq_one_or_eq_of_mem_zpowers hQ.order_z hyZ with h | h
+  rcases ProperTwoGeneratedCore.involution_zpowers_elements hQ.order_z hyZ with h | h
   · exact absurd (Subtype.ext (Subtype.ext h)) hy1
   · rwa [← h]
 
@@ -128,34 +121,11 @@ theorem card_rankTwoQuot_of_typeL34 {G : Type} [Group G] {A : Subgroup G}
     CFSG.Timmesfeld.ClassicalOrders.card_statedProj_statedSL (by norm_num), hK]
   decide
 
-theorem le_center_or_eq_top_of_isQuasisimple {H : Type*} [Group H] (hH : Open.IsQuasisimple H)
-    {N : Subgroup H} (hN : N.Normal) : N ≤ center H ∨ N = ⊤ := by
-  obtain ⟨hp, hs⟩ := hH
-  have := hN.map (QuotientGroup.mk' (center H)) (QuotientGroup.mk'_surjective _)
-  rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal (N.map (QuotientGroup.mk' (center H))) with
-    h | h
-  · left
-    rwa [Subgroup.map_eq_bot_iff, QuotientGroup.ker_mk'] at h
-  · right
-    have hsup : N ⊔ center H = ⊤ := by
-      have := Subgroup.comap_map_eq (QuotientGroup.mk' (center H)) N
-      rw [h, Subgroup.comap_top, QuotientGroup.ker_mk'] at this
-      exact this.symm
-    have hZ : ⁅center H, center H⁆ = ⊥ :=
-      Subgroup.commutator_eq_bot_iff_le_centralizer.mpr (Subgroup.center_le_centralizer _)
-    have hmap : (⊤ : Subgroup H).map (QuotientGroup.mk' N) =
-        (center H).map (QuotientGroup.mk' N) := by
-      rw [← hsup, Subgroup.map_sup, QuotientGroup.map_mk'_self, bot_sup_eq]
-    have hcomm : commutator H ≤ N := by
-      rw [_root_.commutator_def, ← QuotientGroup.ker_mk' N, ← Subgroup.map_eq_bot_iff,
-        Subgroup.map_commutator, hmap, ← Subgroup.map_commutator, hZ, Subgroup.map_bot]
-    exact eq_top_iff.mpr (hp ▸ hcomm)
-
 theorem le_center_or_eq_of_isQuasisimple {G : Type*} [Group G] {A N : Subgroup G}
     (hA : Open.IsQuasisimple A) (hNA : N ≤ A) (hAN : A ≤ normalizer (N : Set G)) :
     N ≤ (center A).map A.subtype ∨ N = A := by
   have hn : (N.subgroupOf A).Normal := (normal_subgroupOf_iff_le_normalizer hNA).mpr hAN
-  rcases le_center_or_eq_top_of_isQuasisimple hA hn with h | h
+  rcases ClassicalInvolution.Q3.Q3T.normal_le_center_or_eq_top_qs hA hn with h | h
   · left
     intro x hx
     exact ⟨⟨x, hNA hx⟩, h hx, rfl⟩
@@ -262,22 +232,6 @@ theorem false_of_quasisimple_le {G : Type*} [Group G] [Finite G] {A Z T C M O Q 
       · rw [hn, pow_succ] at hodd
         exact absurd hodd (by simp [Nat.not_odd_iff_even, parity_simps])
 
-theorem map_conj_centralizer {G : Type*} [Group G] (x z : G) :
-    (centralizer ({z} : Set G)).map (MulAut.conj x).toMonoidHom =
-      centralizer ({x * z * x⁻¹} : Set G) := by
-  ext y
-  rw [mem_map_equiv, mem_centralizer_singleton_iff, mem_centralizer_singleton_iff,
-    MulAut.conj_symm_apply]
-  constructor
-  · intro h
-    calc y * (x * z * x⁻¹) = x * ((x⁻¹ * y * x) * z) * x⁻¹ := by group
-      _ = x * (z * (x⁻¹ * y * x)) * x⁻¹ := by rw [h]
-      _ = x * z * x⁻¹ * y := by group
-  · intro h
-    calc x⁻¹ * y * x * z = x⁻¹ * (y * (x * z * x⁻¹)) * x := by group
-      _ = x⁻¹ * ((x * z * x⁻¹) * y) * x := by rw [h]
-      _ = z * (x⁻¹ * y * x) := by group
-
 namespace Sec4Q
 
 variable {G : Type} [Group G] [Finite G] {A R : Subgroup G} {g : G} {E F S₁ Q : Subgroup G}
@@ -308,8 +262,8 @@ theorem not_mem_rightConjugate (h16 : Step16) (h44 : Step44ii) (hQ : Sec4Q G A R
   have hAR : A ⊔ R = A := sup_eq_left.mpr hRA
   obtain ⟨O, hO⟩ : ∃ O, O = AS76b.oddCoreIn (centralizer ({z} : Set G)) := ⟨_, rfl⟩
   rw [← hO] at hM
-  have hC := map_conj_centralizer x z
-  have hOC : O ≤ centralizer ({z} : Set G) := hO ▸ AS76b.oddCoreIn_le _
+  have hC := map_conj_cen x z
+  have hOC : O ≤ centralizer ({z} : Set G) := hO ▸ Asc76X.oddCoreIn_le _
   have hMC : Q ⊔ O ≤ centralizer ({z} : Set G) := sup_le hQ.Q_le_centralizer hOC
   have hCO : centralizer ({z} : Set G) ≤ normalizer (O : Set G) :=
     hO ▸ AS76b.le_normalizer_oddCoreIn _

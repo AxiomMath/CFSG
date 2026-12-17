@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.SeitzReduction.E7PilotClassUF5
 public import CFSG.LocalAnalysis.SeitzReduction.E7PilotClassVF3
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Lin2.InBlk2
 public import CFSG.LocalAnalysis.SeitzReduction.E7PilotClassURankClassLift
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
 
 public section
 
@@ -69,8 +70,8 @@ theorem commutator_zpowers_leviAutOfAut_eq
   rw [mem_commutator_zpowers_iff hQ (uLevi_le_normalizer_uCoreRadical (ι m).2) hm2]
   constructor
   · rintro ⟨q, hq, rfl⟩
-    set y := β.symm ⟨q, mem_sup_left hq⟩ with hy
-    have hβy : β y = ⟨q, mem_sup_left hq⟩ := β.apply_symm_apply _
+    set y := β.symm ⟨q, Subgroup.mem_sup_left hq⟩ with hy
+    have hβy : β y = ⟨q, Subgroup.mem_sup_left hq⟩ := β.apply_symm_apply _
     have hyQ : (y : adjointGroup .E7 K) ∈ uCoreRadical K :=
       (EPilot.coe_mem_iff_of_map_eq hβ y).1 (by rw [hβy]; exact hq)
     have h := EPilot.leviAutOfAut_commutatorElement_eq disjoint_uCoreRadical_uLevi
@@ -81,11 +82,11 @@ theorem commutator_zpowers_leviAutOfAut_eq
   · rintro ⟨_, ⟨z, hz, rfl⟩, rfl⟩
     obtain ⟨q, hq, hqz⟩ := (mem_commutator_zpowers_iff hQ (uLevi_le_normalizer_uCoreRadical m.2)
       hm).1 (mem_subgroupOf.1 hz)
-    have hz' : z = ⁅(⟨q, mem_sup_left hq⟩ : (uCoreRadical K ⊔ uLevi K : Subgroup _)),
+    have hz' : z = ⁅(⟨q, Subgroup.mem_sup_left hq⟩ : (uCoreRadical K ⊔ uLevi K : Subgroup _)),
         inclusion le_sup_right m⁆ := Subtype.ext hqz.symm
     have h := EPilot.leviAutOfAut_commutatorElement_eq disjoint_uCoreRadical_uLevi
-      uLevi_le_normalizer_uCoreRadical hβ hQ m ⟨q, mem_sup_left hq⟩ hq
-    refine ⟨_, (EPilot.coe_mem_iff_of_map_eq hβ ⟨q, mem_sup_left hq⟩).2 hq, ?_⟩
+      uLevi_le_normalizer_uCoreRadical hβ hQ m ⟨q, Subgroup.mem_sup_left hq⟩ hq
+    refine ⟨_, (EPilot.coe_mem_iff_of_map_eq hβ ⟨q, Subgroup.mem_sup_left hq⟩).2 hq, ?_⟩
     rw [h, hz']
     rfl
 
@@ -96,9 +97,9 @@ theorem rootSubgroup_smul_highRoot_le_uLevi (ε : ℤ) (hε : ε = 1 ∨ ε = -1
   rw [mem_subgroupOf] at hx ⊢
   rcases hε with rfl | rfl
   · rw [one_smul] at hx
-    exact mem_sup_left hx
+    exact Subgroup.mem_sup_left hx
   · rw [neg_one_smul] at hx
-    exact mem_sup_right hx
+    exact Subgroup.mem_sup_right hx
 
 theorem exists_map_leviAutOfAut_le (hq : 4 ≤ Nat.card K)
     (β : (uCoreRadical K ⊔ uLevi K : Subgroup (adjointGroup .E7 K)) ≃*
@@ -133,7 +134,7 @@ theorem exists_map_leviAutOfAut_le (hq : 4 ≤ Nat.card K)
     ((congrArg Subtype.val h).trans (pinnedX_zero .E7 K _).symm))
   have hWΛ : W ≤ uCoreRadical K ⊔ uLevi K := by
     rw [← hQa a₀ ha₀ ha₀1]
-    exact (commutator_mono le_sup_left ((zpowers_le).2 (mem_sup_right (hXεM ha₀)))).trans
+    exact (commutator_mono le_sup_left ((zpowers_le).2 (Subgroup.mem_sup_right (hXεM ha₀)))).trans
       (commutator_le_self _)
   have hcardW : Nat.card W = Nat.card (uTopGroup K) :=
     card_commutator_radicalU_leviURootSubgroup hXεN
@@ -235,14 +236,14 @@ theorem f5aut_u (hq : 4 ≤ Nat.card K)
   obtain ⟨d, -, hXp⟩ := rootSubgroup_smul_highRoot_mem_leviURootSubgroups (K := K) 1 (Or.inl rfl)
   rw [one_smul] at hXp
   have hU : uRootGroup K = Xp.map (MulAut.conj d⁻¹).toMonoidHom := by
-    rw [hXpdef, hXp, CFSG.LieType.Chevalley.map_conj_map_conj, inv_mul_cancel,
-      CFSG.LieType.Chevalley.map_conj_one]
+    rw [hXpdef, hXp, ct2_map_map, inv_mul_cancel,
+      map_conj_one']
   set g := (c₀ * d⁻¹)⁻¹ * (c₁ * d⁻¹) with hg
   have hsup : (uRootGroup K).map (MulAut.conj c₀).toMonoidHom ⊔
       (uRootGroup K).map (MulAut.conj c₁).toMonoidHom =
         (Xp ⊔ Xp.map (MulAut.conj g).toMonoidHom).map (MulAut.conj (c₀ * d⁻¹)).toMonoidHom := by
-    rw [hU, CFSG.LieType.Chevalley.map_conj_map_conj, CFSG.LieType.Chevalley.map_conj_map_conj,
-      Subgroup.map_sup, CFSG.LieType.Chevalley.map_conj_map_conj, hg]
+    rw [hU, ct2_map_map, ct2_map_map,
+      Subgroup.map_sup, ct2_map_map, hg]
     congr 3
     group
   have hle : ((J.subgroupOf (uLevi K)).map ι.toMonoidHom).map (uLevi K).subtype ≤
@@ -263,7 +264,7 @@ theorem f5aut_u (hq : 4 ≤ Nat.card K)
   rcases isPGroup_or_eq_conj_highRoot_pair_subgroupOf (τ := .E7) (K := K) 2 g with hp | ⟨c, hc⟩
   · exact absurd ((hp.map _).to_le hle) hnp
   · refine ⟨c₀ * d⁻¹ * c, ?_⟩
-    rw [hc, CFSG.LieType.Chevalley.map_conj_map_conj, ← hJ] at hle
+    rw [hc, ct2_map_map, ← hJ] at hle
     have : Finite (ModGL .E7 K) := finite_modGL
     exact eq_of_le_of_card_ge hle (by rw [card_map_of_injective (MulAut.conj _).injective, hcard])
 

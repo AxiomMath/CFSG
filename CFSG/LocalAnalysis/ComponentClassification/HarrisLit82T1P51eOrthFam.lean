@@ -10,20 +10,30 @@ public import Certificates.Kernel.ThCent.Leaves
 public import CFSG.LocalAnalysis.ComponentClassification.GSFMMaximal
 public import CFSG.LocalAnalysis.ComponentClassification.GrSLitHeSteps
 public import CFSG.LocalAnalysis.ComponentClassification.HarrisLitFrontier46
-public import CFSG.LocalAnalysis.ComponentClassification.HarrisLitKGFieldClass
 public import CFSG.LocalAnalysis.ComponentClassification.HarrisLitLit39b
 public import CFSG.LocalAnalysis.RankThreeEvenClassification.ComponentCore
 public import CFSG.LocalAnalysis.RankThreeEvenClassification.SignalizerImageCompletion
 public import CFSG.LocalAnalysis.RankThreeEvenClassification.SignalizerPreimages
 public import CFSG.LocalAnalysis.RankThreeEvenClassification.SignalizerRestrictionCompletion
 public import CFSG.LocalAnalysis.RankTwoShapes.UnitaryFourPresentation
-public import CFSG.LocalAnalysis.SignalizerFunctor
 public import CFSG.Open.GorensteinHaradaSectionalRankFourMilestoneDefs
 import CFSG.GH74.GLS.Classes
 import CFSG.GH74.Generic.Shapes
 import CFSG.GH74.Statements
 import CFSG.LocalAnalysis.ComponentClassification.GSThmB7QPUClOData
 import CFSG.LocalAnalysis.ComponentClassification.GSThmBCatalog81X10RecChar
+import CFSG.Mathlib.Order.Hom.PowersetCard
+public import CFSG.LocalAnalysis.SignalizerFunctor.CoprimeElementaryProjectiveRank
+public import CFSG.LocalAnalysis.SignalizerFunctor.ElementaryAutomorphismEnd
+public import CFSG.LocalAnalysis.SignalizerFunctor.FrattiniQuotientActions
+public import CFSG.LocalAnalysis.SignalizerFunctor.LinearPrimeExtension
+public import CFSG.LocalAnalysis.SignalizerFunctor.LinearScalarExtension
+public import CFSG.LocalAnalysis.SignalizerFunctor.MinimalIncomplete
+public import CFSG.LocalAnalysis.SignalizerFunctor.PGroupFrattini
+public import CFSG.LocalAnalysis.SignalizerFunctor.RankTransport
+public import CFSG.LocalAnalysis.SignalizerFunctor.SolvableConjugatePairCore
+public import CFSG.LocalAnalysis.SignalizerFunctor.SurjectiveSylowLifting
+public import CFSG.LocalAnalysis.SignalizerFunctor.TwoQuadraticEigenvectorSpan
 
 public noncomputable section
 
@@ -41,14 +51,6 @@ open scoped MatrixGroups
 
 variable {K : Type} [Field K] [Finite K] {d : ℕ}
 
-omit [Finite K] in
-theorem exists_lift_sq (h2 : (2 : K) ≠ 0) (hd : 0 < d) {R : GL (Fin d) K}
-    (hR : (R : Matrix (Fin d) (Fin d) K)ᵀ = R) {t : StatedProj (matrixDerived (oQ R))}
-    (ht2 : t * t = 1) :
-    ∃ (T : GL (Fin d) K) (hT : T ∈ matrixDerived (oQ R)), t = projH _ ⟨T, hT⟩ ∧
-      ((T : Matrix (Fin d) (Fin d) K) * T = 1 ∨ (T : Matrix (Fin d) (Fin d) K) * T = -1) :=
-  CFSG.ComponentClassification.GSThmB.QPUCl.exists_lift_sq h2 hd hR ht2
-
 theorem comp_types_of_model (hK : ringChar K ≠ 2) {p f : ℕ} (hp : p.Prime)
     (hKc : Nat.card K = p ^ f) (hd : 7 ≤ d) {R : GL (Fin d) K}
     (hR : (R : Matrix (Fin d) (Fin d) K)ᵀ = R) {z : StatedProj (matrixDerived (oQ R))}
@@ -58,7 +60,7 @@ theorem comp_types_of_model (hK : ringChar K ≠ 2) {p f : ℕ} (hp : p.Prime)
         Nonempty (L ≃* blockP K hw I)) ∨ (Nat.card K ≠ 3 ∧ Nonempty (L ≃* SL(2, K))) ∨
       ∃ m, d = 2 * m ∧ (CentralModel p .PSL m f L ∨ CentralModel p .PSU m f L) := by
   have h2 : (2 : K) ≠ 0 := Ring.two_ne_zero hK
-  obtain ⟨T, hT, rfl, hT2 | hT2⟩ := exists_lift_sq h2 (by omega) hR hz2
+  obtain ⟨T, hT, rfl, hT2 | hT2⟩ := GSThmB.QPUCl.exists_lift_sq h2 (by omega) hR hz2
   · rcases sign_comp_cases_of_model hK hR hT hT2 hz1 hLH hL with h | h
     · exact Or.inl h
     · exact Or.inr (Or.inl h)
@@ -86,7 +88,7 @@ theorem comp_N_of_model {N : ℕ → (L : Type) → [Group L] → Prop}
   · exact hN e (hT1b hK hp hKc hw hIc hNF)
   · have hodd : Odd (p ^ f) := (hp.odd_of_ne_two hp2).pow
     have hadm : StatedLieAdmissible .PSL 2 p f :=
-      ⟨hp, one_le_of_card_eq hKc, le_rfl, fun h => by
+      ⟨hp, one_le_of_card_eq_pow hKc, le_rfl, fun h => by
         have := (Prod.mk.inj h).2
         rw [this] at hodd
         exact (by decide : ¬ Odd 2) hodd, fun h => hK3 (by rw [hKc]; exact (Prod.mk.inj h).2)⟩
@@ -127,7 +129,7 @@ theorem fam_pomegaOdd_of {N : ℕ → (L : Type) → [Group L] → Prop}
     (X : Type) [Group X] (n p f : ℕ) (hp : p.Prime) (hp2 : p ≠ 2)
     (hX : Blueprint.LieModel X .POmegaOdd n p f) (g : X) (hg : orderOf (MulAut.conj g) = 2)
     (L : Subgroup (fixedSubgroup (MulAut.conj g))) (hL : IsComponent L) : N p L := by
-  have hmod := Comp.statedClassicalModel_of_lieModel (by decide) hX
+  have hmod := F3FG.lieModel_classical (by decide) hX
   have := (ClassicalGroups.Orthogonal.isSimpleGroup_of_statedClassicalModel_POmegaOdd X n p f
     hmod).2
   obtain ⟨⟨-, -, hn, -⟩, F, _, _, hFc, ⟨e⟩⟩ := hmod
@@ -156,7 +158,7 @@ theorem fam_pomegaMinus_of {N : ℕ → (L : Type) → [Group L] → Prop}
     (X : Type) [Group X] (n p f : ℕ) (hp : p.Prime) (hp2 : p ≠ 2)
     (hX : Blueprint.LieModel X .POmegaMinus n p f) (g : X) (hg : orderOf (MulAut.conj g) = 2)
     (L : Subgroup (fixedSubgroup (MulAut.conj g))) (hL : IsComponent L) : N p L := by
-  have hmod := Comp.statedClassicalModel_of_lieModel (by decide) hX
+  have hmod := F3FG.lieModel_classical (by decide) hX
   have := (ClassicalGroups.Orthogonal.isSimpleGroup_of_statedClassicalModel_POmegaMinus X n p f
     hmod).2
   obtain ⟨⟨-, -, hn⟩, F, _, _, hFc, b, c, hirr, ⟨e⟩⟩ := hmod
@@ -186,7 +188,7 @@ theorem fam_pomegaPlus_of {N : ℕ → (L : Type) → [Group L] → Prop}
     (X : Type) [Group X] (n p f : ℕ) (hp : p.Prime) (hp2 : p ≠ 2)
     (hX : Blueprint.LieModel X .POmegaPlus n p f) (g : X) (hg : orderOf (MulAut.conj g) = 2)
     (L : Subgroup (fixedSubgroup (MulAut.conj g))) (hL : IsComponent L) : N p L := by
-  have hmod := Comp.statedClassicalModel_of_lieModel (by decide) hX
+  have hmod := F3FG.lieModel_classical (by decide) hX
   have := (ClassicalGroups.Orthogonal.isSimpleGroup_of_statedClassicalModel_POmegaPlus X n p f
     hmod).2
   obtain ⟨⟨-, -, hn⟩, F, _, _, hFc, ⟨e⟩⟩ := hmod

@@ -2,6 +2,7 @@ module
 
 public import CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.TwinPerpV3A6cLayer
 public import CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.TwinPerpV3A6cCore
+import TauCeti.SetTheory.Cardinal.Finite
 
 public section
 
@@ -59,7 +60,7 @@ theorem LayerCtx.conj_X (L : LayerCtx Ω c) {g y : Y} (hg : g ∈ Subgroup.centr
 theorem LayerCtx.rho_ae (L : LayerCtx Ω c) {y : Y} (hy : y ∈ pSpan (PY Ω c)) :
     L.ρ y ∈ TL4.aeModel 6 := by
   rw [L.hρ.onSpan y hy]
-  exact TL4.AECov.mem_aeModel L.I ⟨y, hy⟩
+  exact AEIdent.mem_aeModel L.I ⟨y, hy⟩
 
 theorem LayerCtx.rho_surj (L : LayerCtx Ω c) {x : AEQ 6} (hx : x ∈ TL4.aeModel 6) :
     ∃ y ∈ pSpan (PY Ω c), L.ρ y = x := by
@@ -86,7 +87,7 @@ theorem LayerCtx.perm_of_mem_pCoreOf (L : LayerCtx Ω c) {y : Y}
   have hTM : ((pCore 2 ↥(pSpan (PY Ω c))).map L.I.φ) ≤ aeBarOver (alternatingGroup (Fin 6)) := by
     rw [← TL4.aeModel_eq]
     rintro _ ⟨p, -, rfl⟩
-    exact TL4.AECov.mem_aeModel L.I p
+    exact AEIdent.mem_aeModel L.I p
   have hTn : ∀ x ∈ aeBarOver (alternatingGroup (Fin 6)), ∀ t ∈ (pCore 2 ↥(pSpan (PY Ω c))).map L.I.φ,
       x * t * x⁻¹ ∈ (pCore 2 ↥(pSpan (PY Ω c))).map L.I.φ := by
     intro x hx t ht
@@ -134,23 +135,6 @@ theorem LayerCtx.mem_pCoreOf_iff (L : LayerCtx Ω c) {y : Y} :
   · rintro ⟨hyX, hp⟩
     exact L.mem_pCoreOf_of_perm hyX (by rw [← L.hρ.onSpan y hyX]; exact hp)
 
-theorem eq_or_eq_of_card_le_two {α : Type*} [Finite α] (hcard : Nat.card α ≤ 2) {a b : α} (hab : a ≠ b)
-    (z : α) : z = a ∨ z = b := by
-  by_contra hz
-  push Not at hz
-  have hinj : Function.Injective (![a, b, z] : Fin 3 → α) := by
-    intro i j hij
-    fin_cases i <;> fin_cases j <;> first
-      | rfl
-      | (exfalso
-         simp at hij
-         first
-           | exact hab hij | exact hab hij.symm | exact hz.1 hij | exact hz.1 hij.symm
-           | exact hz.2 hij | exact hz.2 hij.symm)
-  have := Nat.card_le_card_of_injective _ hinj
-  simp at this
-  omega
-
 theorem LayerCtx.rho_ker (L : LayerCtx Ω c) (hcard : Nat.card ↥(pCoreOf 2 (pSpan (PY Ω c))) = 32)
     (hcX : c ∈ pSpan (PY Ω c)) (hc1 : c ≠ 1) :
     ∀ y ∈ pSpan (PY Ω c), L.ρ y = 1 → y = 1 ∨ y = c := by
@@ -191,7 +175,7 @@ theorem LayerCtx.rho_ker (L : LayerCtx Ω c) (hcard : Nat.card ↥(pCoreOf 2 (pS
   have hne : (⟨1, ψ.ker.one_mem⟩ : ↥ψ.ker) ≠ ⟨⟨c, hcE⟩, hck⟩ := by
     intro h
     exact hc1 (congrArg (fun z : ↥ψ.ker => ((z : ↥(pCoreOf 2 X)) : Y)) h).symm
-  rcases eq_or_eq_of_card_le_two hker hne ⟨⟨y, hyE⟩, hyk⟩ with h | h
+  rcases Finite.eq_or_eq_of_card_le_two hker hne ⟨⟨y, hyE⟩, hyk⟩ with h | h
   · left
     exact congrArg (fun z : ↥ψ.ker => ((z : ↥(pCoreOf 2 X)) : Y)) h
   · right

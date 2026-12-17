@@ -38,7 +38,7 @@ theorem eq_of_mul_eq_one (hu : u ∈ D) (h : u * v = 1) : u = v := by
 theorem commute_or_odd (hu : u ∈ D) (hv : v ∈ D) : Commute u v ∨ Odd (orderOf (u * v)) := by
   rcases hD.2 u hu v hv with h | h
   · left
-    rw [commute_iff_mul_sq_eq_one (hD.mul_self_eq_one hu) (hD.mul_self_eq_one hv)]
+    rw [commute_iff_sq_eq_one (hD.mul_self_eq_one hu) (hD.mul_self_eq_one hv)]
     exact orderOf_dvd_iff_pow_eq_one.mp h
   · exact Or.inr h
 
@@ -49,7 +49,7 @@ theorem odd_of_not_commute (hu : u ∈ D) (hv : v ∈ D) (h : ¬ Commute u v) :
 theorem orderOf_mul_eq_two (hu : u ∈ D) (hv : v ∈ D) (hne : u ≠ v) (hc : Commute u v) :
     orderOf (u * v) = 2 := by
   apply orderOf_eq_prime
-  · rw [← commute_iff_mul_sq_eq_one (hD.mul_self_eq_one hu) (hD.mul_self_eq_one hv)]
+  · rw [← commute_iff_sq_eq_one (hD.mul_self_eq_one hu) (hD.mul_self_eq_one hv)]
     exact hc
   · exact fun h => hne (hD.eq_of_mul_eq_one hu h)
 

@@ -1,6 +1,7 @@
 module
 
 public import CFSG.RankThree.GF2n.Smith81.S81E7Basic
+import CFSG.Shared.Mathlib.Algebra.CharP.Two
 
 public noncomputable section
 
@@ -132,9 +133,6 @@ theorem rootOp_comm_NOp {α : Rt} (hα : IsRoot .E7 α) {S : List Rt} (hS : ∀ 
 
 variable [CharP K 2]
 
-theorem add_self_eq_zero_of_charTwo {M : Type*} [AddCommGroup M] [Module K M] (x : M) : x + x = 0 := by
-  rw [← two_smul K x, CharTwo.two_eq_zero, zero_smul]
-
 theorem one_add_rootOp_mul_self (β : Rt) :
     ((1 : Module.End K (V K)) + e7Data.rootOp K β) * (1 + e7Data.rootOp K β) = 1 := by
   have h := e7Data_valid.xu_add K β 1 1
@@ -183,17 +181,17 @@ theorem tOp_single_apply {S : List Rt} (hS : ∀ β ∈ S, IsRoot .E7 β) (a b :
     by_cases h : a = b
     · subst h; simp
     · have h' : e7Data.wt a ≠ e7Data.wt b := fun e => h (wt_injective e)
-      simp [h, h']
+      simp [Ne.symm h, h']
   | cons β S ih =>
     have hβ := hS β (List.mem_cons_self ..)
     have hS' : ∀ γ ∈ S, IsRoot .E7 γ := fun γ hγ => hS γ (List.mem_cons_of_mem _ hγ)
-    rw [tOp_cons, mul_apply_eq_comp, LinearMap.add_apply, one_apply_eq_self, Finsupp.add_apply,
+    rw [tOp_cons, mul_apply_eq_comp, LinearMap.add_apply, one_apply_eq_self, add_apply,
       rootOp_apply hβ, ih hS' b]
     simp only [cntW]
     by_cases h : pr b β = 1
     · have h' : e7Data.wt b ⬝ᵥ β = 1 := h
       have hw : e7Data.wt (shift (-β) b) = e7Data.wt b - MinData.toWeight β := by
-        have := wt_shift (isRoot_neg hβ) (show pr b (-β) = -1 by rw [pr_neg, h])
+        have := wt_shift (GF2Type.SmithTypeE.E8.F.isRoot_neg hβ) (show pr b (-β) = -1 by rw [pr_neg, h])
         rw [this, MinData.toWeight_neg, sub_eq_add_neg]
       rw [ite_eq_left h, ite_eq_left h', ih hS' (shift (-β) b), hw]
       push_cast
@@ -285,5 +283,16 @@ theorem projP_NOp_apply {S : List Rt} (hS : ∀ β ∈ S, IsRoot .E7 β) (p : Fi
   LinearMap.congr_fun (projP_mul_NOp hS p hp) v
 
 end Basic
+
+end CFSG.RankThree.GF2n.Smith81.MinuscT
+
+end
+
+namespace CFSG.RankThree.GF2n.Smith81.MinuscT
+open CFSG.Blueprint.Chevalley
+
+public theorem aux_clq_isRoot_rt (k : Fin 126) : IsRoot .E7 (rt k) := by
+  have hlen : (Tag.rootCertificate .E7).roots.length = 126 := Tag.rootCertificate_length .E7
+  exact RootCertificate.isRoot_root (Tag.rootCertificate_check .E7) k (by omega)
 
 end CFSG.RankThree.GF2n.Smith81.MinuscT

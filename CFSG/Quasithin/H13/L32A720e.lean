@@ -2,6 +2,9 @@ module
 
 public import CFSG.Quasithin.H13.L32A720d
 public import CFSG.Quasithin.H13.L32A720a
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.FieldTheory.Normal.Defs_2
 
 public section
 
@@ -22,8 +25,8 @@ theorem le_normalizer_centralizer : hz T V ≤ Subgroup.normalizer
   have hMod := stmtL32NModule_of_inputs E.h1332 E.h1334
   have hUN : hz T V ≤ Subgroup.normalizer (fsuU T V : Set G) := hz_le_normalizer_U E.S.hyp hMod
   intro g hg
-  refine mem_normalizer_of_forall_conj
-    (R := hz T V ⊓ Subgroup.centralizer (fsuU T V : Set G)) (fun x hx c hc => ?_) hg
+  refine GH74.GLS.C3.Layer1.U1a.mem_normalizer_of_norm
+    (L := hz T V ⊓ Subgroup.centralizer (fsuU T V : Set G)) (fun x hx c hc => ?_) hg
   refine Subgroup.mem_inf.mpr ⟨mul_mem (mul_mem hx hc.1) (inv_mem hx),
     Subgroup.mem_centralizer_iff.mpr fun u hu => ?_⟩
   have hu' : x⁻¹ * u * x ∈ fsuU T V := by
@@ -130,7 +133,7 @@ theorem cases_720 :
     hYK (commutator_le_of_series hY₀Y.le hYQ hUN hYn h hY₀K)
   have hYP : Y ≤ pCoreOf 2 (oTwoUpper (hz T V)) := by
     have hY'n : hz T V ≤ Subgroup.normalizer ((⁅Y, K⁆ ⊔ fsuU T V : Subgroup G) : Set G) :=
-      fun x hx => mem_normalizer_sup_of (mem_normalizer_commutator (hYn hx)
+      fun x hx => mem_normalizer_sup_of_mem (mem_normalizer_commutator_of_mem (hYn hx)
         ((le_normalizer_oTwoUpper _) hx)) (hUN hx)
     have hY'Y : ⁅Y, K⁆ ⊔ fsuU T V ≤ Y := sup_le (commutator_le_self hYn) hUY
     have hY'P : ⁅Y, K⁆ ⊔ fsuU T V ≤ pCoreOf 2 (oTwoUpper (hz T V)) := by

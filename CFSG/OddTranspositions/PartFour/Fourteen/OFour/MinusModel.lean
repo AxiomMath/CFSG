@@ -11,8 +11,8 @@ public import CFSG.LocalAnalysis.WeakClosure81.SevenElevenInputs
 public import CFSG.LocalAnalysis.WeakClosure81.SevenFour
 public import CFSG.LocalAnalysis.WeakClosure81.SevenNineDefs
 public import CFSG.SignalizerFunctorTheorem.McBride.Prelim.Basic
-public import CFSG.SignalizerFunctorTheorem.Nonsolvable.SolComponent
 import CFSG.Quasithin.Vol2.Ch11SecBK10A
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
 
 public section
 
@@ -44,7 +44,7 @@ theorem slGL_injective (h4 : 4 ≤ Nat.card K) : Function.Injective D.slGL := by
       D.psiN_injective h4 (h1.trans (map_one D.psiN).symm)
     have h3 : A ∈ Subgroup.center (Matrix.SpecialLinearGroup (Fin 2) K) :=
       (QuotientGroup.eq_one_iff A).mp h2
-    rw [CFSG.Quasithin.Vol2.Ch11.SecD.BK10.L2.center_sl_eq_bot, Subgroup.mem_bot] at h3
+    rw [center_SL2_eq_bot', Subgroup.mem_bot] at h3
     exact h3
   rw [← MonoidHom.ker_eq_bot_iff, eq_bot_iff]
   intro A hA

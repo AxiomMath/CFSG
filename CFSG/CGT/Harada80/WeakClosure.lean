@@ -1,6 +1,7 @@
 module
 
 public import CFSG.CGT.Harada80.Fusion
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -91,7 +92,7 @@ private theorem exists_mem_blockW_conj_mem_blockW (S : Setting G M J m)
   let aA : ↥(blockU J) := ⟨a, ha⟩
   have ha1 : aA = 1 := by
     by_contra ha1
-    rcases CFSG.RankThree.Literature.FSmith.zmod2_eq_zero_or_eq_one
+    rcases zmod2_cases
       (quadQ m (S.vec aA)) with hq | hq
     · refine conj_ne_of_singular (S := S) hBC ha1 hq hw' hzW hz1 g⁻¹ ?_
       simpa [aA] using hzw
@@ -205,7 +206,7 @@ theorem centralizer_le_of_mem_vOmega (S : Setting G M J m) (hE : EvenCase J m) {
       intro hw1
       exact hx1 (by rw [ha', hw1]; simp)
     simpa [ha'] using centralizer_le_of_mem_blockW (S := S) hw hw1
-  · rcases CFSG.RankThree.Literature.FSmith.zmod2_eq_zero_or_eq_one
+  · rcases zmod2_cases
       (quadQ m (S.vec aA)) with hq | hq
     · exact centralizer_le_of_singular (S := S) hE ha1 hq hw
     · exact centralizer_le_of_nonsingular (S := S) hE hq hw

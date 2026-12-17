@@ -126,7 +126,7 @@ theorem exists_sylow_SUgram_wreath (hU : UnitaryFieldData p 1 K) (hp2 : p ≠ 2)
   set D := (StatedScalars (Fin 3) K).subgroupOf (SUgram hU.bar (1 : Matrix (Fin 3) (Fin 3) K))
     with hD
   have hmodels := odd_unitary_three_exact_coordinate_and_Sylow_models hU hp2 (G₀ := 1)
-    (bar_one_apply' hU) hdet D le_rfl
+    (SteinbergCD.bar_one_apply hU) hdet D le_rfl
   obtain ⟨⟨P, hP⟩, -, -, ⟨htwoS, -⟩, h3part, -⟩ := hmodels
   obtain ⟨⟨l, hl, hlo⟩, hall⟩ := h3part h3
   obtain ⟨u, v, τ, -, -, -, hvu, huv, hou, hov, hτ2, -, -, -, -, -, hWcard, hinj, hWbar2,

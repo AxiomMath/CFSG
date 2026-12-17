@@ -4,6 +4,7 @@ public import CFSG.Quasithin.H13.A7Nat1233KInputs
 public import CFSG.Quasithin.H13.A7Nat1233KCases
 public import CFSG.Quasithin.H13.A7Nat1233KXi
 public import CFSG.Quasithin.H13.A7Nat1233Mod
+import CFSG.Shared.Quasithin.Background.AutOnBasics
 
 public section
 
@@ -40,14 +41,14 @@ theorem autOn_Kv_four (h1222 : Stmt12_2_2) {T L V : Subgroup G}
   have hSperf := commutator_fourStab hW2 hcard hΓ hz'
   have hKz : autOn (Kv hyp z) V = fourStab (autOn L V) ⟨z, hzV⟩ := by
     change autOn (perfectCore (hyp.Lv z)) V = _
-    rw [autOn_perfectCore_eq hLzV, hLz, perfectCore_eq_self_of_perfect hSperf]
+    rw [Vol2.Ch11.SecA.autOn_perfectCore hLzV, hLz, perfectCore_eq_self_of_perfect hSperf]
   have hZC : quasithinOmegaOneCenter T ≤ centralizer (T : Set G) :=
     (Subgroup.closure_le _).2 fun x hx => (mem_inf.1 hx.1).2
   have hT : autOn T V ≤ fourStab (autOn L V) ⟨z, hzV⟩ := by
     intro a ha
     obtain ⟨t, rfl⟩ := (A4.mem_autOn_iff hTV).1 ha
     refine ⟨mem_of_mem_normalizer_four hW2 hcard hΓ
-      (autOn_le_normalizer_autOn hLV hTV hyp.normalizes
+      (autOn_le_normalizer hLV hTV hyp.normalizes
         ((A4.mem_autOn_iff hTV).2 ⟨t, rfl⟩)), MulAction.mem_stabilizer_iff.2 ?_⟩
     apply Subtype.ext
     change (t : G) * z * (t : G)⁻¹ = z
@@ -106,7 +107,7 @@ theorem insp1233K_of
       exact ⟨t⁻¹ * k * t, hKzK hk', by simp [MulAut.conj_apply, mul_assoc]⟩
     have heq := QuasithinUnique.Vol2Native.lemma_1_2_4_unique hLocal
       QuasithinUnique.Vol2Native.a37ForSQTKCat_proved hH2 hKzL hKt hK hKzt hKzK
-    exact A38.map_conj_eq_iff.1 heq
+    exact LocalAnalysis.WeakClosure81.NGM.map_conj_eq_self_iff.1 heq
   have hKM : ¬ K ≤ hyp.Mv z := by
     intro hKM
     obtain ⟨-, hMzN, -, -, -⟩ := h1225 G T L V hyp z hzV hz1

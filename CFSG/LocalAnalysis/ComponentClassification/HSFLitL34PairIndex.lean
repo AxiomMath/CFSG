@@ -41,7 +41,7 @@ theorem relIndex_sup_le_two {N C : Subgroup G} {t : G} (htN : t ∈ N) (htC : t 
   have hmul := relIndex_mul_relIndex (N ⊓ C) (zpowers t ⊔ N ⊓ C) N hAB hBN
   have hAB2 : 2 ≤ (N ⊓ C).relIndex (zpowers t ⊔ N ⊓ C) := by
     have hne1 : (N ⊓ C).relIndex (zpowers t ⊔ N ⊓ C) ≠ 1 := fun h1 =>
-      htC (mem_inf.mp (relIndex_eq_one.mp h1 (mem_sup_left (mem_zpowers t)))).2
+      htC (mem_inf.mp (relIndex_eq_one.mp h1 (Subgroup.mem_sup_left (mem_zpowers t)))).2
     have hne0 : (N ⊓ C).relIndex (zpowers t ⊔ N ⊓ C) ≠ 0 := by
       intro h0
       have h1 := relIndex_mul_card (N ⊓ C) (zpowers t ⊔ N ⊓ C)
@@ -70,12 +70,12 @@ theorem mem_zpowers_sup_inf_iff {N C : Subgroup G} {t : G} (htN : t ∈ N) (ht2 
       rw [h1, mul_assoc, htc w (mem_inf.mp hw).1, ← mul_assoc, ht2, one_mul]
       exact (mem_inf.mp hw).2
   · rintro (h | h)
-    · exact mem_sup_right (mem_inf.mpr ⟨hx, h⟩)
+    · exact Subgroup.mem_sup_right (mem_inf.mpr ⟨hx, h⟩)
     · have h1 : x = t * (x * t) := by
         rw [← mul_assoc, ← htc x hx, mul_assoc, ht2, mul_one]
       rw [h1]
-      exact mul_mem (mem_sup_left (mem_zpowers t))
-        (mem_sup_right (mem_inf.mpr ⟨mul_mem hx htN, h⟩))
+      exact mul_mem (Subgroup.mem_sup_left (mem_zpowers t))
+        (Subgroup.mem_sup_right (mem_inf.mpr ⟨mul_mem hx htN, h⟩))
 
 theorem twoClass_mul {N C : Subgroup G} {t : G} (htN : t ∈ N) (ht2 : t * t = 1)
     (htc : ∀ n ∈ N, n * t = t * n) (htC : t ∉ C) (h4 : Nat.card N ≤ 4 * Nat.card ↥(N ⊓ C))
@@ -94,9 +94,9 @@ theorem conj_pair {S K₁ : Subgroup G} {s : G} (hs : s ∈ S) (hsK : conjugate 
   have hinj : ∀ A B : Subgroup G, conjugate A g = conjugate B g → A = B := by
     intro A B h
     have h1 := congrArg (fun H => conjugate H g⁻¹) h
-    simpa only [conjugate_conjugate'', mul_inv_cancel, conjugate_one] using h1
+    simpa only [GF2Type.CenterFour.cj_conj_conj, mul_inv_cancel, LiteratureLocal.conjugate_one'] using h1
   have h2 := horb (s * g) (mul_mem hs hg)
-  rw [← conjugate_conjugate''] at h2
+  rw [← GF2Type.CenterFour.cj_conj_conj] at h2
   rcases horb g hg with h1 | h1
   · exact Or.inl ⟨h1, h2.resolve_left fun h => hsK (hinj _ _ (h.trans h1.symm))⟩
   · exact Or.inr ⟨h1, h2.resolve_right fun h => hsK (hinj _ _ (h.trans h1.symm))⟩

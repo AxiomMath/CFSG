@@ -5,6 +5,8 @@ public import CFSG.GH74.Uniqueness.Section15FactsBasic
 public import CFSG.GH74.Uniqueness.Section15FactsNY
 public import CFSG.GH74.Uniqueness.Section15Bender
 public import CFSG.GH74.Uniqueness.Section15BenderJ
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Pointwise
 
 public section
 
@@ -42,8 +44,8 @@ theorem LData.out_cyclic_D {c : Ctx12 Z M} {n : ℕ} (hL : LData c n 1) :
       rw [hli]
       group
     rw [e]
-    exact mul_mem hi (mem_sup_left hl)
-  obtain ⟨l', hl', j, hj, hlj⟩ := exists_mul_of_sup_eq hJn hmem
+    exact mul_mem hi (Subgroup.mem_sup_left hl)
+  obtain ⟨l', hl', j, hj, hlj⟩ := mem_sup_of_normalizes hJn hmem
   have hdD : d * (d₀ ^ i)⁻¹ ∈ c.D := mul_mem hd (inv_mem (pow_mem hd₀ i))
   have hjD : j ∈ c.D := hL.centralizer_le hj
   have hl'D : l' ∈ c.D := by
@@ -52,7 +54,7 @@ theorem LData.out_cyclic_D {c : Ctx12 Z M} {n : ℕ} (hL : LData c n 1) :
     exact mul_mem hdD (inv_mem hjD)
   refine ⟨i, ?_⟩
   rw [hlj]
-  exact mul_mem (mem_sup_left (mem_inf.mpr ⟨hl'D, hl'⟩)) (mem_sup_right hj)
+  exact mul_mem (Subgroup.mem_sup_left (mem_inf.mpr ⟨hl'D, hl'⟩)) (Subgroup.mem_sup_right hj)
 
 theorem ZDSetup.facts15
     (S : ZDSetup X Z M) (h12 : Sec12Results Z M) (h131 : Prop131Stmt Z M)
@@ -119,7 +121,7 @@ theorem ZDSetup.facts15
       J_frob := bender_J_frob hL.bender _ f hf
       V_le := oTwoIn_le M
       V_normal := fun g hg v hv => oTwoIn_conj_mem M hg hv
-      V_pgroup := oTwoIn_isPGroup M
+      V_pgroup := isPGroup_oTwoIn M
       V_max := fun N hNM hn hp => le_oTwoIn hNM hn hp
       V_comm := S.oTwoIn_comm hL }
 

@@ -16,3 +16,17 @@ namespace CFSG.Sporadic.Co2Jc
 @[expose] def dWord (w : List ℕ) : List ℕ := w.flatMap fun l => if l = 0 then g1w else g2w
 
 end CFSG.Sporadic.Co2Jc
+
+end
+
+namespace CFSG.Sporadic.Co2Jc
+
+public theorem g2w_lt : ∀ k ∈ g2w, k < 3 := by decide
+
+end CFSG.Sporadic.Co2Jc
+
+namespace CFSG.Sporadic.Co2Jc
+
+public theorem g1w_lt : ∀ k ∈ g1w, k < 3 := by decide
+
+end CFSG.Sporadic.Co2Jc

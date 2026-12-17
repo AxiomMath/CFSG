@@ -120,7 +120,7 @@ theorem exists_partner_fund {t : StatedLieTag} (Y : LieUniversal) (ht : t ≠ .G
   rintro R ⟨g, γ, hγ | ⟨hG2, -⟩ | ⟨hD4, -⟩, rfl⟩
   · obtain ⟨δ, hδ, W, hW⟩ := h γ hγ
     exact ⟨conjSub g (Y.D.rootGroup δ ⊔ Y.D.rootGroup (-δ)), ⟨g, δ, Or.inl hδ, rfl⟩, _,
-      CFSG.ClassicalInvolution.ModelFacts.linearBlockStandardPair_map_conj hW g⟩
+      StandardType.ggLinearBlockPair_map_conj hW g⟩
   · exact absurd hG2 ht
   · exact absurd hD4 ht'
 

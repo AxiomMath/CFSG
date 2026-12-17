@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentClassification.CatFactsSp4TCClass
+import CFSG.Adapters.StatedSmallProjOrders
 
 public noncomputable section
 
@@ -84,7 +85,7 @@ theorem twoCentral_main (H : Type) [Group H] [Finite H] (p f : ℕ) (hp : p.Prim
   have hYn : Y.Normal := LocalCores.generalized_fitting_characteristic.2
   obtain ⟨-, -, K, _, _, hK, ⟨e⟩⟩ := GH74.Generic.lieModel_psp_data hY
   have hodd : Odd (Nat.card K) := odd_card_of_card_eq hp hp2 hK
-  have h2 := two_ne_zero_of_odd_card hodd
+  have h2 := ClassicalInvolution.Models.two_ne_zero_of_odd_natCard hodd
   have h4 : 4 ≤ Nat.card K := by omega
   have hs : IsSimpleGroup (StatedProj (StatedSp 2 K)) := e.isSimpleGroup_congr.mp hsimple
   set φ : MulAut Y := MulAut.conjNormal a with hφdef
@@ -175,7 +176,7 @@ theorem twoCentral_main (H : Type) [Group H] [Finite H] (p f : ℕ) (hp : p.Prim
       rw [← Nat.card_congr (J₀.equivMapOfInjective _ e.injective).toEquiv, ← hJ₀map]
       exact Nat.card_congr (J₀.equivMapOfInjective _ Y.subtype_injective).toEquiv
     rw [c1, (pPrimeCore 2 J).card_eq_card_quotient_mul_card_subgroup, mul_comm,
-      Nat.card_congr eJ.toEquiv, card_statedProj_statedSL_two_odd hFodd, hF]
+      Nat.card_congr eJ.toEquiv, Open.StatedAPI.card_statedProj_statedSL_two_of_odd hFodd, hF]
   have hw := tcWitness_of_involution hp hp2 hf hK h5 hs α hα2 hα1 hJ'X hJ' hJcard
   obtain ⟨t₀, ht₀2, ht₀1, ht₀φ, ht₀J, M₀, hM₀t, hM₀, hM₀φ, hJM₀⟩ :=
     TCWitness.of_comm hcomm hw

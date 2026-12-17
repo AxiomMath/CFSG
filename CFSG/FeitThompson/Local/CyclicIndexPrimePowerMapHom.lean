@@ -7,6 +7,7 @@ public import CFSG.FeitThompson.Local.FrattiniQuotientPPowerElementaryAbelian
 public import CFSG.FeitThompson.Local.PrimePowerMapHomClassThree
 public import CFSG.FeitThompson.Local.PrimeOrderUnitsModOddPrimePower
 public import CFSG.FeitThompson.Local.MaximalSubgroupsPGroupPrimeIndex
+import CFSG.Mathlib.Algebra.Group.Basic
 
 namespace CFSG.FeitThompson
 
@@ -59,24 +60,6 @@ theorem pow_eq_one_of_mem_zpowers {d x : M} (hd : d ^ p = 1) (hx : x ∈ Subgrou
     x ^ p = 1 := by
   obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.mp hx
   rw [← zpow_natCast (d ^ k) p, ← zpow_mul, mul_comm, zpow_mul, zpow_natCast, hd, one_zpow]
-
-theorem commutator_eq_closure_setOf_inv_mul_inv_mul_mul :
-    commutator M = Subgroup.closure {g : M | ∃ x y : M, x⁻¹ * y⁻¹ * x * y = g} := by
-  rw [commutator_def, ← closure_setOf_inv_mul_inv_mul_mul (⊤ : Subgroup M) ⊤]
-  congr 1
-  ext g
-  constructor
-  · rintro ⟨x, -, y, -, h⟩
-    exact ⟨x, y, h⟩
-  · rintro ⟨x, y, h⟩
-    exact ⟨x, Subgroup.mem_top x, y, Subgroup.mem_top y, h⟩
-
-theorem conj_zpow_eq_zpow_mul (hu : b⁻¹ * a * b = a ^ u) (k : ℤ) :
-    b⁻¹ * a ^ k * b = a ^ (u * k) := by
-  have h := conj_zpow (α := M) (i := k) (a := b⁻¹) (b := a)
-  simp only [inv_inv] at h
-  rw [zpow_mul, ← hu]
-  exact h.symm
 
 theorem conj_pow_eq_zpow_pow (hu : b⁻¹ * a * b = a ^ u) (k : ℕ) :
     (b ^ k)⁻¹ * a * b ^ k = a ^ (u ^ k) := by
@@ -171,7 +154,7 @@ theorem exists_central_of_zpowers_index_eq_prime (hp : p.Prime) (hp2 : p ≠ 2) 
       _ ∣ (u - 1) ^ 2 := pow_dvd_pow_of_dvd hdvd 2
   have hdle : Subgroup.zpowers d ≤ Subgroup.center M := Subgroup.zpowers_le.mpr hdcentral
   refine ⟨hcentral_pow, d, hdp, hdle, ?_⟩
-  have hnormal : (Subgroup.zpowers d).Normal := normal_of_le_center hdle
+  have hnormal : (Subgroup.zpowers d).Normal := Subgroup.normal_of_le_center hdle
   have := hnormal
   have hquot : IsMulCommutative (M ⧸ Subgroup.zpowers d) := by
     refine isMulCommutative_of_closure_pair

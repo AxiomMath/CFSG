@@ -16,10 +16,8 @@ public import CFSG.CharacterTheory.BrauerThirdMainTheorem.NormalizerClassLifting
 public import CFSG.CharacterTheory.BrauerThirdMainTheorem.PrincipalClassDefects
 public import CFSG.CharacterTheory.Semidihedral.Principal.DegreeZeroGram
 public import CFSG.CharacterTheory.TwoRankLowerBound.BrauerCharacterCriterion
-public import CFSG.ClassicalGroups
 public import CFSG.ClassicalInvolution.ModelFacts.ClassicalIsFundamentalAdjoint
 public import CFSG.ClassicalInvolution.QuaternionStructure
-public import CFSG.GH74.GLS.Defs
 public import CFSG.GH74.GLS.Stage1.Thm3.Sec5.Closed
 public import CFSG.GH74.GLS.Stage1.Thm3.Sec5.Statements
 public import CFSG.GH74.GLS.Stage1.Thm6.Sec12.Defs
@@ -71,16 +69,10 @@ public import CFSG.RankThree.PartTwo.Census.Classical.EvenUnitary
 public import CFSG.Sporadic.Bridge.LyData
 public import CFSG.Sporadic.Fi24.Faithful
 public import CFSG.Sporadic.Fi24.SepSpec
-public import CFSG.Sporadic.HN.CertificateBase
-public import CFSG.Sporadic.J4Base
 public import CFSG.Sporadic.Ly.ActionBase
-public import CFSG.Sporadic.Ly.CertificateBase
 public import CFSG.Sporadic.Ly.FaithSpec
 public import CFSG.Sporadic.Ly.OrbitSpec
 public import CFSG.Sporadic.Ly.Simple
-public import CFSG.Sporadic.LyBase
-public import CFSG.Sporadic.ON.SimpleBase
-public import CFSG.Sporadic.Presentation.Ly
 public import CFSG.Sporadic.Schreier.LyChain11
 public import CFSG.Sporadic.Schreier.TitsOther
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.FiniteFieldPrimeOrderFixedSubfield
@@ -94,14 +86,11 @@ public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Section4.SecondCaseEq
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Section4.SecondCaseEquationTenStructuralIdentities
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Section4.SecondCasePSL2FieldProjectionArithmetic
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Section4.SecondCasePSL2OrderPSubgroupCount
-public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Suzuki.OddGraphReconstruction
 public import Certificates.Certificate10
-public import Certificates.Certificate1016Base
 public import Certificates.Certificate1021
 public import Certificates.Certificate11
 public import Certificates.Certificate12
 public import Certificates.Certificate3
-public import Certificates.Certificate3085Base
 public import Certificates.Certificate4
 public import Certificates.Certificate42
 public import Certificates.Certificate44
@@ -110,6 +99,12 @@ public import Certificates.Certificate6
 public import Certificates.Certificate7
 public import Certificates.Certificate8
 public import Certificates.Certificate9
+public import CFSG.ClassicalGroups.SpecialLinear.InvolutionTransvectionClass
+public import CFSG.ClassicalGroups.SpecialLinear.TransvectionConjugacy
+public import CFSG.Sporadic.Presentation.LyInputs
+import CFSG.Mathlib.Algebra.BigOperators.Group.Finset.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.Order.Hom.PowersetCard
 
 public section
 
@@ -146,25 +141,6 @@ private theorem l10se2b2_root_facts
 private theorem l10se2b2_a_facts :
     IsRoot .E6 l10se2b2_a ∧ proj l10se2b2_a = twE6Alpha ∧ rho l10se2b2_a ≠ l10se2b2_a := by
   refine ⟨mem_rootFinset.1 (by decide +kernel), by decide +kernel, by decide +kernel⟩
-
-private theorem l10se2b2_mem_normalizer_of_forall {G : Type*} [Group G] [Finite G]
-    {X : Subgroup G} {z : G} (h : ∀ x ∈ X, z * x * z⁻¹ ∈ X) :
-    z ∈ Subgroup.normalizer (X : Set G) := by
-  have hle : X.map (MulAut.conj z).toMonoidHom ≤ X := by
-    rintro _ ⟨x, hx, rfl⟩
-    exact h x hx
-  have heq : X.map (MulAut.conj z).toMonoidHom = X :=
-    Subgroup.eq_of_le_of_card_ge hle
-      (by rw [Subgroup.card_map_of_injective (MulAut.conj z).injective])
-  rw [Subgroup.mem_normalizer_iff]
-  intro x
-  refine ⟨h x, fun hx => ?_⟩
-  rw [← heq] at hx
-  obtain ⟨x', hx', hxx'⟩ := hx
-  have e : x' = x := by
-    have e1 : z * x' * z⁻¹ = z * x * z⁻¹ := hxx'
-    simpa using e1
-  rwa [← e]
 
 private theorem l10se2b2_coe_pi_xPair
     {f : ℕ} {k : Type} [Field k] [Finite k] [CharP k 2] (hf : 2 ≤ f)
@@ -229,18 +205,10 @@ private theorem l10se2b2_root_commute
   obtain ⟨hr, -, -, -, -, h1, h2, h3, h4, h5, h6⟩ := l10se2b2_root_facts hγ
   have hA : IsRoot TwistTag.E6.tag l10se2b2_a := l10se2b2_a_facts.1
   have hA' : IsRoot TwistTag.E6.tag (rho l10se2b2_a) := isRoot_rho l10se2b2_a_facts.1
-  exact ⟨CFSG.LieType.Chevalley.E6GraphLevi.commute_pinnedX_of_not_isRoot
+  exact ⟨LocalAnalysis.UniquenessCase.PartTwo.Inputs1719.TenFive.pinnedX_commute_E6
       (mem_rootFinset.1 hr) hA h1 h2 (fun h => h3 (mem_rootFinset.2 h)) 1 c,
-    CFSG.LieType.Chevalley.E6GraphLevi.commute_pinnedX_of_not_isRoot
+    LocalAnalysis.UniquenessCase.PartTwo.Inputs1719.TenFive.pinnedX_commute_E6
       (mem_rootFinset.1 hr) hA' h4 h5 (fun h => h6 (mem_rootFinset.2 h)) 1 c⟩
-
-private theorem l10se2b2_prod_zpow {G : Type*} [CommGroup G] {ι : Type*} (t : Finset ι)
-    (y : G) (e : ι → ℤ) : (∏ i ∈ t, y ^ e i) = y ^ (∑ i ∈ t, e i) := by
-  classical
-  refine Finset.induction_on t ?_ ?_
-  · simp
-  · intro a t ha ih
-    rw [Finset.prod_insert ha, Finset.sum_insert ha, zpow_add, ih]
 
 private theorem l10se2b2_levelSum : ∀ j : Fin Tag.E6.rank,
     (∑ l, (twE6LevelNu (orbitMap l) : ℤ) * Tag.cartan Tag.E6 l j) =
@@ -255,7 +223,7 @@ private theorem l10se2b2_rad_centralizer
       x * CFSG.SeitzReduction.F4Pilot.twistedIsogenyC (by omega) hK θ hσ (twE6LevelTorus θ μ) =
         CFSG.SeitzReduction.F4Pilot.twistedIsogenyC (by omega) hK θ hσ (twE6LevelTorus θ μ) * x →
       x = 1 := by
-  have hθ : ∀ c, θ (θ c) = c := CFSG.SeitzReduction.F4Pilot.involutive_of_natCard_eq hK hσ
+  have hθ : ∀ c, θ (θ c) = c := involutive_of_natCard_eq hK hσ
   have hf1 : 1 ≤ f := by omega
   have : Finite ↥(e6Data_valid.minGroup k) :=
     CFSG.ClassicalInvolution.ModelFacts.ChevAut.finite_minGroup e6Data_valid k
@@ -357,7 +325,7 @@ theorem twE6_short_levelTorus_adj
             (CFSG.SeitzReduction.F4Pilot.twistedIsogenyC (by omega) hK θ hσ) :
             Subgroup (graphFixedRootGroup TwistTag.E6 k θ)) :
             Set (graphFixedRootGroup TwistTag.E6 k θ)) ∧ z * t = t * z := by
-  have hθ : ∀ c, θ (θ c) = c := CFSG.SeitzReduction.F4Pilot.involutive_of_natCard_eq hK hσ
+  have hθ : ∀ c, θ (θ c) = c := involutive_of_natCard_eq hK hσ
   obtain ⟨μ, hμ⟩ := l10se2b2_exists_mu hf hK θ hσ
   have hXex : ∀ {y : graphFixedRootGroup TwistTag.E6 k θ},
       y ∈ ((twistedDatum k θ).rootGroup twE6Alpha).map
@@ -386,7 +354,7 @@ theorem twE6_short_levelTorus_adj
         coeU θ μ ^ ((twE6LevelNu (orbitMap l) : ℤ) * Tag.cartan Tag.E6 l j) := fun l => by
       rw [← zpow_natCast, ← zpow_mul]
     simp only [e]
-    rw [l10se2b2_prod_zpow, l10se2b2_levelSum j]
+    rw [prod_zpow_eq_zpow_finsetSum, l10se2b2_levelSum j]
     have h6 : Tag.E6.rank = 6 := rfl
     fin_cases j <;> simp [d4CentralDiag, Pi.mulSingle_apply, Fin.ext_iff, h6]
   have hXmem : ∀ c, CFSG.SeitzReduction.F4Pilot.twistedIsogenyC (by omega) hK θ hσ
@@ -410,7 +378,7 @@ theorem twE6_short_levelTorus_adj
           CFSG.SeitzReduction.F4Pilot.twistedIsogenyC (by omega) hK θ hσ (twE6LevelTorus θ μ) *
             z := by
     intro z b hzb
-    refine ⟨l10se2b2_mem_normalizer_of_forall fun x hx => ?_, Subtype.ext ?_⟩
+    refine ⟨mem_normalizer_of_forall fun x hx => ?_, Subtype.ext ?_⟩
     · obtain ⟨c, rfl⟩ := hXex hx
       rw [l10se2b2_diag_conj hf hK θ hσ hθ hzb c]
       exact hXmem _
@@ -428,7 +396,7 @@ theorem twE6_short_levelTorus_adj
     exact hdiag z b hb
   · obtain ⟨l, hl⟩ := mem_shortRootTorus.1 hzW
     exact hdiag z _ hl.symm
-  · refine ⟨l10se2b2_mem_normalizer_of_forall fun x hx => ?_, Subtype.ext ?_⟩
+  · refine ⟨mem_normalizer_of_forall fun x hx => ?_, Subtype.ext ?_⟩
     · obtain ⟨c, rfl⟩ := hXex hx
       have e : z * CFSG.SeitzReduction.F4Pilot.twistedIsogenyC (by omega) hK θ hσ
           (xPair θ hθ l10se2b2_a_facts.1 l10se2b2_a_facts.2.2 c) * z⁻¹ =

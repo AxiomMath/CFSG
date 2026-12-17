@@ -33,7 +33,7 @@ theorem mul_signDiagE8_theta_of_mem_h1E8 {g : ModGL .E8 k} (hg : g ∈ h1E8 k) :
       signDiagE8 k thetaE8 * rootSL2 .E8 k thetaE8 A := by
     have hd : signDiagE8 k thetaE8 = rootSL2 .E8 k thetaE8 (HSL (-1)) :=
       (rootTorusSL2_thetaE8 (-1)).symm
-    rw [hd, ← map_mul, ← map_mul, HSL_neg_one_mul_comm_A2]
+    rw [hd, ← map_mul, ← map_mul, E7Model.HSL_neg_one_mul]
   calc n * rootSL2 .E8 k thetaE8 A * signDiagE8 k thetaE8 =
       n * (rootSL2 .E8 k thetaE8 A * signDiagE8 k thetaE8) := by group
     _ = n * (signDiagE8 k thetaE8 * rootSL2 .E8 k thetaE8 A) := by rw [h2]
@@ -139,7 +139,7 @@ theorem exists_split_or_anti_E8 {p e : ℕ} [Fact p.Prime] [NeZero e] (hp2 : p �
     mul_mem (entrywiseFrobGL_mem_h1E8 p e hv) (inv_mem hv)
   have hFd : entrywiseFrobGL .E8 (AlgClosGF p e) p e (signDiagE8 (AlgClosGF p e) deltaE8) =
       signDiagE8 (AlgClosGF p e) deltaE8 :=
-    entrywiseFrobGL_rootDiagUnit_of_sign p e (thetaDiag_neg_one_sign deltaE8)
+    LieType.AlgebraicGroups.entrywiseFrobGL_rootDiagUnit p e (thetaDiag_neg_one_sign deltaE8)
   have hud : (entrywiseFrobGL .E8 (AlgClosGF p e) p e v * v⁻¹) *
       signDiagE8 (AlgClosGF p e) deltaE8 =
       signDiagE8 (AlgClosGF p e) deltaE8 *
@@ -177,7 +177,7 @@ theorem exists_split_or_anti_E8 {p e : ℕ} [Fact p.Prime] [NeZero e] (hp2 : p �
     set D := baseChangeGL ι (rootDiagUnit .E8 a) with hD
     have hdiag : ∀ b : Fin (Tag.rank .E8) → (AlgClosGF p e)ˣ,
         D * rootDiagUnit .E8 b = rootDiagUnit .E8 b * D := fun b => by
-      rw [hD, baseChangeGL_rootDiagUnit, ← rootDiagUnit_mul, ← rootDiagUnit_mul, mul_comm]
+      rw [hD, SeitzReduction.F4Pilot.baseChangeGL_rootDiagUnit_eq_map, ← rootDiagUnit_mul, ← rootDiagUnit_mul, mul_comm]
     have hDi : ∀ b : Fin (Tag.rank .E8) → (AlgClosGF p e)ˣ,
         D⁻¹ * rootDiagUnit .E8 b = rootDiagUnit .E8 b * D⁻¹ := fun b => by
       have := hdiag b

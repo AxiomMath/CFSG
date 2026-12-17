@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.DoubleA3.Claim1A4
+import CFSG.Mathlib.GroupTheory.Index
+import CFSG.Shared.Mathlib.GroupTheory.Index
 
 public section
 
@@ -83,7 +85,7 @@ theorem sup_eq_of_two_A4 {K L U L' U' : Subgroup G} (hK : IsSimpleGroup ↥K)
     have := C5.card_eq_card_mul_relIndex hLW
     rw [hW24, hL.card_L] at this
     omega
-  have hN : L ⊔ L' ≤ normalizer (L : Set G) := normalizer_of_relIndex_two hLW hrel
+  have hN : L ⊔ L' ≤ normalizer (L : Set G) := le_normalizer_of_relIndex_two hLW hrel
   have hL'N : L' ≤ normalizer (L : Set G) := le_sup_right.trans hN
   have h144 := C5.card_sup_mul_card_inf_of_le_normalizer hL'N
   rw [sup_comm, hW24, hL.card_L, hL'.card_L] at h144

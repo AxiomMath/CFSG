@@ -76,8 +76,8 @@ theorem bootNoManyTwins_of_models
     exists_fund_conj_twin hno hb mb hg m₂.hN.1 hT₂cl fun y hy =>
       nb_comm_of_range he₂b mb (hT₂mod ▸ hy)
   have hmsq : (g⁻¹ * z * g) * (g⁻¹ * z * g) = 1 :=
-    (isCentralInvolution_of_isClassicalMember h0cl).sq
-  have hm1 : g⁻¹ * z * g ≠ 1 := (isCentralInvolution_of_isClassicalMember h0cl).ne_one
+    (IsClassicalMember.isCentralInvolution h0cl).sq
+  have hm1 : g⁻¹ * z * g ≠ 1 := (IsClassicalMember.isCentralInvolution h0cl).ne_one
   have hi₀ := isInvIn_of_psi_eq hb hR₀ hr₀R hm₀ hmsq hm1 hr₀
   have hi₁ := isInvIn_of_psi_eq hb hR₁ hr₁R hm₁' hmsq hm1 hr₁
   have hi₂ := isInvIn_of_psi_eq hb hR₂ hr₂R hm₂' hmsq hm1 hr₂

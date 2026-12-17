@@ -6,8 +6,6 @@ public import CFSG.Sporadic.Schreier.TitsQTCheckInputs
 meta import CFSG.Sporadic.Schreier.TitsQTCheckInputs
 public import CFSG.Certificates.Kernel.Spor.SiftRSound
 import CFSG.Certificates.Kernel.Common.Harness
-public import CFSG.Sporadic.Schreier.TitsCentralCheck
-meta import CFSG.Sporadic.Schreier.TitsCentralCheck
 
 public section
 
@@ -94,9 +92,9 @@ theorem facts : siftA 1755 titsSLevels (baseArr 1755 titsSBase) 0 conjXArr = tru
       sx,
     siftK_soundR bindsS permS TitsS.hl y_eq (Nat.eq_of_beq_eq_true hy) (range_of_canonK cy) sy,
     ?_, ?_⟩
-  · rw [x_eq, y_eq, cu cx cy, unpack_get (by norm_num)]
+  · rw [x_eq, y_eq, cu cx cy, SporSch.unpack_getT (by norm_num)]
     exact Nat.eq_of_beq_eq_true pxy
-  · rw [x_eq, y_eq, cu cy cx, unpack_get (by norm_num)]
+  · rw [x_eq, y_eq, cu cy cx, SporSch.unpack_getT (by norm_num)]
     exact Nat.eq_of_beq_eq_true pyx
 
 end CertificateChecks.KernelSporSch.TitsQT

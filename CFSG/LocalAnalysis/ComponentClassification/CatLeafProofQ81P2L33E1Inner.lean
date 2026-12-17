@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentClassification.CatLeafProofQ81P2L33E1Base
+import CFSG.RankThree.PartOne.KE.CTTorusFixed
 
 public noncomputable section
 
@@ -12,11 +13,6 @@ open CFSG.ComponentClassification.FixedCommutingProduct (fixedSubgroup)
 
 variable {τ : Tag} {K : Type} [Field K]
 
-theorem rootChar_single' (b : Fin τ.rank → Kˣ) (i : Fin τ.rank) :
-    rootChar b (Pi.single i 1) = b i := by
-  rw [rootChar, Finset.prod_eq_single i (fun k _ hk => by rw [Pi.single_eq_of_ne hk, zpow_zero])
-    (fun h => absurd (Finset.mem_univ i) h), Pi.single_eq_same, zpow_one]
-
 theorem reflect_single_of_cartan {i j : Fin τ.rank} (hij : τ.cartan i j = -1) :
     reflect τ i (Pi.single j 1) = Pi.single j 1 + Pi.single i 1 := by
   rw [reflect, Finset.sum_eq_single j (fun k _ hk => by rw [Pi.single_eq_of_ne hk, mul_zero])
@@ -27,11 +23,11 @@ theorem exists_rootChar_eq_one_of_cartan {i j : Fin τ.rank} (hij : τ.cartan i 
     (b : Fin τ.rank → Kˣ) (hb : ∀ k, b k = 1 ∨ b k = -1) :
     ∃ β, IsRoot τ β ∧ rootChar b β = 1 := by
   rcases hb i with hi | hi
-  · exact ⟨_, .basis i, by rw [rootChar_single', hi]⟩
+  · exact ⟨_, .basis i, by rw [RankThree.PartOne.KE.CTTorus.rootChar_single, hi]⟩
   rcases hb j with hj | hj
-  · exact ⟨_, .basis j, by rw [rootChar_single', hj]⟩
+  · exact ⟨_, .basis j, by rw [RankThree.PartOne.KE.CTTorus.rootChar_single, hj]⟩
   refine ⟨_, (IsRoot.basis j).reflect i, ?_⟩
-  rw [reflect_single_of_cartan hij, rootChar_add, rootChar_single', rootChar_single', hi, hj]
+  rw [reflect_single_of_cartan hij, rootChar_add, RankThree.PartOne.KE.CTTorus.rootChar_single, RankThree.PartOne.KE.CTTorus.rootChar_single, hi, hj]
   simp
 
 theorem exists_rootChar_eq_one (hτ : τ = .G2 ∨ τ = .F4 ∨ τ = .E6 ∨ τ = .E8)
@@ -53,7 +49,7 @@ theorem range_rootSL2_le_toralCentralizer
   have hk : β ∈ rootCharKernel b := ⟨hβ, hb1⟩
   have hk' : -β ∈ rootCharKernel b := by
     refine ⟨CFSG.LieType.Chevalley.IsRoot.neg hβ, ?_⟩
-    rw [show -β = (-1 : ℤ) • β by simp, rootChar_zsmul, hb1, one_zpow]
+    rw [show -β = (-1 : ℤ) • β by simp, HardMathSupport.Solomon.Coordinator.ChevQ.E6ThreeInner.fd_rootChar_zsmul, hb1, one_zpow]
   rw [ExcSelector.range_rootSL2_eq hβ]
   refine le_trans ?_ (rootSpan_rootCharKernel_le_toralCentralizer b)
   exact sup_le (le_iSup₂ (f := fun γ (_ : γ ∈ rootCharKernel b) => rootSubgroup τ K γ) β hk)
@@ -95,7 +91,7 @@ theorem not_isPGroup_inner_diagonal
   have hgG : baseChangeGL ι (g : ModGL τ K) ∈ adjointGroup τ Lc := hHG ⟨g, g.2, rfl⟩
   have hxG : x ∈ adjointGroup τ Lc :=
     mul_mem hgG (exceptional_Lang_adjoint_diagonal_lift τ Lc b).1
-  have hdb : baseChangeGL ι (rootDiagUnit τ a) = rootDiagUnit τ b := baseChangeGL_rootDiagUnit ι a
+  have hdb : baseChangeGL ι (rootDiagUnit τ a) = rootDiagUnit τ b := SeitzReduction.F4Pilot.baseChangeGL_rootDiagUnit_eq_map ι a
   have hxconj : ∀ h : adjointGroup τ K,
       x * baseChangeGL ι (h : ModGL τ K) * x⁻¹ = baseChangeGL ι (α h : ModGL τ K) := by
     intro h

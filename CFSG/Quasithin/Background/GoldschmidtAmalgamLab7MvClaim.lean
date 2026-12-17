@@ -3,6 +3,7 @@ module
 public import CFSG.Quasithin.Background.GoldschmidtAmalgamLab7MvE
 public import CFSG.Quasithin.Background.GoldschmidtAmalgamLab6Claim
 public import CFSG.Quasithin.Background.GoldschmidtAmalgamLab7Crit
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
 
 public section
 
@@ -34,7 +35,7 @@ theorem exists_nbr_not_le_mv (h : TwoSys A B z V c V₂) (hmv : ∃ g ∈ A, g *
   have hαst : ∀ a ∈ Nm A B V V₂ α, a ∈ stab α' := fun a ha =>
     ballStab_le_stab_of_dist_le (n := 1) (γ := ε) (δ := α')
       (dist_eq_one_iff_adj.mpr hα'ε.symm).le (hαε ha)
-  obtain ⟨F, hFα, hFn⟩ := IsConcreteLE.not_le_iff_exists.mp hnot
+  obtain ⟨F, hFα, hFn⟩ := not_le_iff_exists_mem_notMem.mp hnot
   have hFst : F ∈ stab α' := hαst F hFα
   have hFstε : F ∈ stab ε := ballStab_le_stab 1 ε (hαε hFα)
   obtain ⟨μ₁, hμ₁adj, hμ₁ne⟩ := exists_adj_ne hEα'ε hα'ε
@@ -49,7 +50,7 @@ theorem exists_nbr_not_le_mv (h : TwoSys A B z V c V₂) (hmv : ∃ g ∈ A, g *
   have hNμ₂ : Nm A B V V₂ μ₂ ≤ ballStab 1 β := hcon μ₂ hμ₂adj hμ₂neε
   have hnot' : ¬ Nm A B V V₂ α' ≤ ballStab 1 α :=
     not_nm_le_symm hVα hVα' (fun a ha => hαst a ha) hnot
-  obtain ⟨ν, hνα', hνn⟩ := IsConcreteLE.not_le_iff_exists.mp hnot'
+  obtain ⟨ν, hνα', hνn⟩ := not_le_iff_exists_mem_notMem.mp hnot'
   have hQβ : ∀ x ∈ ballStab 1 β, x ∈ stab α ⊓ stab β := fun x hx =>
     ⟨ballStab_le_stab_of_dist_le (n := 1) (γ := β) (δ := α)
       (dist_eq_one_iff_adj.mpr hαβ.symm).le hx, ballStab_le_stab 1 β hx⟩
@@ -96,7 +97,7 @@ theorem exists_nbr_not_le_mv (h : TwoSys A B z V c V₂) (hmv : ∃ g ∈ A, g *
       _ = (n * q) * (n⁻¹ * F⁻¹ * n * F) := by group
   have hne₁ : ¬ ballStab 1 α' ≤ ballStab 1 μ₁ := (goodE0_all h hμ₁adj).ne
   have hne₂ : ¬ ballStab 1 α' ≤ ballStab 1 μ₂ := (goodE0_all h hμ₂adj).ne
-  obtain ⟨qs, hqsQ, hqs1, hqs2⟩ := exists_mem_not_mem_two hne₁ hne₂
+  obtain ⟨qs, hqsQ, hqs1, hqs2⟩ := exists_mem_notMem_notMem hne₁ hne₂
   have hqs_α' : qs ∈ stab α' := ballStab_le_stab 1 α' hqsQ
   have hqs_μ₁ : qs ∈ stab μ₁ := ballStab_le_stab_of_dist_le (n := 1) (γ := α') (δ := μ₁)
     (dist_eq_one_iff_adj.mpr hμ₁adj).le hqsQ

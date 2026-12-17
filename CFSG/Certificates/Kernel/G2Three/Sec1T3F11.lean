@@ -17,16 +17,9 @@ open scoped commutatorElement
 variable {Γ : Type} [Group Γ] [Finite Γ] {elt : ℕ → Γ} {P C V Q : ℕ}
 
 omit [Finite Γ] in
-theorem f11_e1 {fr : Frame Γ} (hg : ∀ s < 5, elt (s + 1) = sGen fr s) :
-    elt 1 = fr.a₁ ∧ elt 2 = fr.b₁ ∧ elt 3 = fr.a₂ ∧ elt 4 = fr.b₂ ∧ elt 5 = fr.h₀ :=
-  ⟨by rw [hg 0 (by norm_num), sGen_zero], by rw [hg 1 (by norm_num), sGen_one],
-    by rw [hg 2 (by norm_num), sGen_two], by rw [hg 3 (by norm_num), sGen_three],
-    by rw [hg 4 (by norm_num), sGen_four]⟩
-
-omit [Finite Γ] in
 theorem f11_gens5 {fr : Frame Γ} (hg : ∀ s < 5, elt (s + 1) = sGen fr s) :
     {x | ∃ g ∈ [1, 2, 3, 4, 5], elt g = x} = {fr.a₁, fr.b₁, fr.a₂, fr.b₂, fr.h₀} := by
-  obtain ⟨h1, h2, h3, h4, h5⟩ := f11_e1 hg
+  obtain ⟨h1, h2, h3, h4, h5⟩ := f14ab_gens hg
   ext x
   simp only [Set.mem_ofPred_eq, Set.mem_insert_iff, Set.mem_singleton_iff, List.mem_cons,
     List.not_mem_nil, or_false]
@@ -48,7 +41,7 @@ theorem f11_gens5 {fr : Frame Γ} (hg : ∀ s < 5, elt (s + 1) = sGen fr s) :
 omit [Finite Γ] in
 theorem f11_gens6 {fr : Frame Γ} (hg : ∀ s < 6, elt (s + 1) = sGen fr s) :
     {x | ∃ g ∈ [1, 2, 3, 4, 5, 6], elt g = x} = {fr.a₁, fr.b₁, fr.a₂, fr.b₂, fr.h₀, fr.σ} := by
-  obtain ⟨h1, h2, h3, h4, h5⟩ := f11_e1 (fun s hs => hg s (by omega))
+  obtain ⟨h1, h2, h3, h4, h5⟩ := f14ab_gens (fun s hs => hg s (by omega))
   have h6 : elt 6 = fr.σ := by rw [hg 5 (by norm_num), sGen_five]
   ext x
   simp only [Set.mem_ofPred_eq, Set.mem_insert_iff, Set.mem_singleton_iff, List.mem_cons,
@@ -71,12 +64,6 @@ theorem f11_gens6 {fr : Frame Γ} (hg : ∀ s < 6, elt (s + 1) = sGen fr s) :
     · exact ⟨6, Or.inr (Or.inr (Or.inr (Or.inr (Or.inr rfl)))), h6⟩
 
 omit [Finite Γ] in
-theorem f11_card (hR : RealT elt P C V Q) {M : ℕ} {K : Subgroup Γ}
-    (hM : mset elt M = (K : Set Γ)) : Nat.card K = pop M := by
-  rw [← pop_sound hR.inj (repM_mset hR.inj M), hM]
-  exact Nat.card_coe_set_eq (K : Set Γ)
-
-omit [Finite Γ] in
 theorem f11_S {fr : Frame Γ} (hR : RealT elt P C V Q) (hg : ∀ s < 5, elt (s + 1) = sGen fr s)
     {R : ℕ} (hc : closOK C [1, 2, 3, 4, 5] R = true) :
     mset elt (closK C [1, 2, 3, 4, 5] R) = (fr.S : Set Γ) := by
@@ -93,7 +80,7 @@ theorem f11_Ss {fr : Frame Γ} (hR : RealT elt P C V Q) (hg : ∀ s < 6, elt (s 
 omit [Finite Γ] in
 theorem f11_rels {fr : Frame Γ} (hR : RealT elt P C V Q) (hg : ∀ s < 6, elt (s + 1) = sGen fr s)
     (h : rel11K P C V Q 1 2 3 4 5 6 = true) : ∀ r ∈ Frame.rels11, FreeGroup.lift fr.gens11 r = 1 := by
-  obtain ⟨h1, h2, h3, h4, h5⟩ := f11_e1 (fun s hs => hg s (by omega))
+  obtain ⟨h1, h2, h3, h4, h5⟩ := f14ab_gens (fun s hs => hg s (by omega))
   have h6 : elt 6 = fr.σ := by rw [hg 5 (by norm_num), sGen_five]
   have g0 : fr.gens11 0 = elt 1 := by simp [Frame.gens11, h1]
   have g1 : fr.gens11 1 = elt 2 := by simp [Frame.gens11, h2]
@@ -102,7 +89,7 @@ theorem f11_rels {fr : Frame Γ} (hR : RealT elt P C V Q) (hg : ∀ s < 6, elt (
   have g4 : fr.gens11 4 = elt 5 := by simp [Frame.gens11, h5]
   have g5 : fr.gens11 5 = elt 6 := by simp [Frame.gens11, h6]
   unfold rel11K at h
-  simp only [bAnd_eq, Bool.and_eq_true] at h
+  simp only [C690.gcBA, Bool.and_eq_true] at h
   obtain ⟨r1, r2, r3, r4, r5, r6, r7, r8, r9, r10, r11, r12, r13, r14, r15, r16, r17, r18, r19,
     r20, r21⟩ := h
   have hz : elt (atR Q 2) = elt 2 * elt 2 := hR.sq (by norm_num)
@@ -173,7 +160,7 @@ theorem fact11_of_twin {fr : Frame Γ} {L : Subgroup Γ} {R : ℕ}
     (hpg : Finite (PG 6 ws11) ∧ Nat.card (PG 6 ws11) ≤ 128) (hSL : fr.S ≤ L)
     (hL : Nat.card L = 4245696) (hΓ : Nat.card Γ = 8491392) : fr.Fact11 L := by
   unfold f11K at h
-  simp only [bAnd_eq, Bool.and_eq_true, Nat.beq_eq] at h
+  simp only [C690.gcBA, Bool.and_eq_true, Nat.beq_eq] at h
   obtain ⟨hrl, c5, p5, c6, p6⟩ := h
   have hcardS : Nat.card fr.S = 64 := by
     rw [f11_card hR (f11_S hR (fun s hs => hg s (by omega)) c5), p5]

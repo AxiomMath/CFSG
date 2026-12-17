@@ -285,10 +285,10 @@ theorem w183b2_no_mixed_section_of_quasi
     have hval : (ρ_R ⟨l, hL⟩ ⟨u, hu⟩ : V) = l u := rfl
     rwa [hval] at hmem'
   have hq₁' : CFSG.Open.IsQuasisimple ↥A₁ :=
-    CFSG.ComponentClassification.Components.quasisimple_of_equiv
+    Open.IsQuasisimple.of_mulEquiv
       (Subgroup.subgroupOfEquivOfLe hL₁Gs) hq₁
   have hq₂' : CFSG.Open.IsQuasisimple ↥A₂ :=
-    CFSG.ComponentClassification.Components.quasisimple_of_equiv
+    Open.IsQuasisimple.of_mulEquiv
       (Subgroup.subgroupOfEquivOfLe hL₂Gs) hq₂
   have hAbs' : AbsIrrOverF4 ↥A₁ :=
     w183b2_absIrrOverF4_of_mulEquiv (Subgroup.subgroupOfEquivOfLe hL₁Gs) hAbs

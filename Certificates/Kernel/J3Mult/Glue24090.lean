@@ -3,6 +3,7 @@ module
 public import Certificates.Kernel.J3Mult.Words24090
 public import CFSG.Sporadic.J3
 public import CFSG.Certificates.Kernel.TabMatGrpSound
+import CFSG.Shared.Certificates.Kernel.TabMatGrpSound
 
 public section
 
@@ -51,18 +52,8 @@ theorem relCheck_of_words (hn : n < 2 ^ 32) (hx : Rep n α x) (hxi : Rep n αi x
 
 end Tables
 
-theorem MatP_A : MatP 80 SA.M = CFSG.Sporadic.J3.mA j3Data := by
-  unfold MatP
-  rw [← CFSG.KC.Co1F2.bind_sound SA.bind, ← SA.eq]
-  exact CFSG.Sporadic.SmallF2.rowsMatrix_rowsOfPayload _ _
-
-theorem MatP_B : MatP 80 SB.M = CFSG.Sporadic.J3.mB j3Data := by
-  unfold MatP
-  rw [← CFSG.KC.Co1F2.bind_sound SB.bind, ← SB.eq]
-  exact CFSG.Sporadic.SmallF2.rowsMatrix_rowsOfPayload _ _
-
 theorem dets : (CFSG.Sporadic.J3.mA j3Data).det ≠ 0 ∧ (CFSG.Sporadic.J3.mB j3Data).det ≠ 0 := by
-  rw [← MatP_A, ← MatP_B]
+  rw [← KernelJ3E27.MatP_A, ← KernelJ3E27.MatP_B]
   exact seedsK_det Words24090.ch24090_words
 
 noncomputable abbrev σ : Fin 2 → J j3Data := ![a j3Data, b j3Data]
@@ -70,12 +61,12 @@ noncomputable abbrev σ : Fin 2 → J j3Data := ![a j3Data, b j3Data]
 theorem hA : MatP 80 SA.M = matOf (J j3Data).subtype (σ 0) := by
   have e : (σ 0 : J j3Data) = a j3Data := rfl
   rw [e, matOf, Subgroup.subtype_apply, CFSG.Sporadic.J3.coe_a, CFSG.Sporadic.J3.gA,
-    dite_eq_left dets.1, Matrix.GeneralLinearGroup.val_mkOfDetNeZero, MatP_A]
+    dite_eq_left dets.1, Matrix.GeneralLinearGroup.val_mkOfDetNeZero, KernelJ3E27.MatP_A]
 
 theorem hB : MatP 80 SB.M = matOf (J j3Data).subtype (σ 1) := by
   have e : (σ 1 : J j3Data) = b j3Data := rfl
   rw [e, matOf, Subgroup.subtype_apply, CFSG.Sporadic.J3.coe_b, CFSG.Sporadic.J3.gB,
-    dite_eq_left dets.2, Matrix.GeneralLinearGroup.val_mkOfDetNeZero, MatP_B]
+    dite_eq_left dets.2, Matrix.GeneralLinearGroup.val_mkOfDetNeZero, KernelJ3E27.MatP_B]
 
 theorem gen_words {w : List (Fin 2 × Bool)} (hw : w ∈ checkWords) :
     signedProd (fun i : Fin 2 => segVal σ genWords i.val) w = 1 := by

@@ -112,3 +112,39 @@ theorem specialLinearEquivFrobeniusFixedPoints_coe
       Matrix ι ι d.Closure) = (g : Matrix ι ι _).map d.galoisFieldEmbedding := rfl
 
 end CFSG.ClassicalModels
+
+end
+end
+
+namespace CFSG.LocalAnalysis.GLTheoremA.S172C
+open TauCeti
+
+public theorem _root_.CFSG.LocalAnalysis.GLTheoremA.S172C.exists_omegaPlus_model_aux1 {q : PrimePower} {k : ℕ} (hk : 1 ≤ k) (h : q.card = 2 ^ k) :
+    q = ⟨2, k, Nat.prime_two, hk⟩ := by
+  rw [PrimePower.card_def] at h
+  have h1 : q.p ∣ 2 ^ k := h ▸ dvd_pow_self q.p (Nat.pos_iff_ne_zero.mp q.exponent_pos)
+  have hp2 : q.p = 2 :=
+    (Nat.prime_dvd_prime_iff_eq q.prime_p Nat.prime_two).1 (q.prime_p.dvd_of_dvd_pow h1)
+  rw [hp2] at h
+  exact PrimePower.ext hp2 (Nat.pow_right_injective le_rfl h)
+
+end CFSG.LocalAnalysis.GLTheoremA.S172C
+
+namespace CFSG
+
+public theorem primePower_card_two {Q : TauCeti.PrimePower} (h : Q.card = 2) :
+    Q.p = 2 ∧ Q.exponent = 1 :=
+  (Nat.Prime.pow_eq_iff Nat.prime_two).mp (by rw [← TauCeti.PrimePower.card_def]; exact h)
+
+end CFSG
+
+namespace CFSG
+
+public theorem _root_.CFSG.LocalAnalysis.GLTheoremA.I137C3.Core3Arith.primePower_p_eq_two_of_card {q : TauCeti.PrimePower} {n : ℕ}
+    (h : q.card = 2 ^ n) : q.p = 2 := by
+  have hdvd : q.p ∣ 2 ^ n := by
+    rw [← h, TauCeti.PrimePower.card_def]
+    exact dvd_pow_self q.p (Nat.ne_of_gt q.exponent_pos)
+  exact Nat.prime_eq_prime_of_dvd_pow q.prime_p Nat.prime_two hdvd
+
+end CFSG

@@ -26,12 +26,6 @@ section Gen
 
 variable {τ : Tag}
 
-theorem iform_self_nonneg' (x : Fin τ.rank → ℤ) : 0 ≤ iform x x := by
-  by_cases h : x = 0
-  · rw [h]
-    simp [iform]
-  · exact (iform_self_pos h).le
-
 theorem rootSubgroup_add_le (hτ : τ = .D4 ∨ τ = .E6 ∨ τ = .E7 ∨ τ = .E8) {K : Type} [Field K]
     (G : Subgroup (ModGL τ K)) {δ ε : Fin τ.rank → ℤ} (hδ : IsRoot τ δ) (hε : IsRoot τ ε)
     (hne : δ ≠ ε) (hne' : δ ≠ -ε) (hsum : IsRoot τ (δ + ε))
@@ -65,10 +59,10 @@ theorem rootSpan_rootsOfFam_le (hτ : τ = .D4 ∨ τ = .E6 ∨ τ = .E7 ∨ τ 
     intro b hb
     have h : (rootSL2 τ K (β b)).range ≤ G := le_iSup₂ (f := fun b (_ : b ∈ s) =>
       (rootSL2 τ K (β b)).range) b hb
-    rw [CFSG.RankThree.Chevalley.range_rootSL2_of_isRoot (hβ b)] at h
+    rw [ComponentClassification.ExcSelector.range_rootSL2_eq (hβ b)] at h
     exact ⟨le_sup_left.trans h, le_sup_right.trans h⟩
   have hββ : ∀ b, iform (β b) (β b) = 2 := fun b =>
-    CFSG.LieType.Chevalley.EvenOddRadical.iform_self_eq_two hτ (hβ b)
+    Dickson.Sec6.I1431.excOth_iform_self hτ (hβ b)
   have key : ∀ N : ℕ, ∀ n : ι → ℕ, (∀ b, n b ≠ 0 → b ∈ s) → ∑ b, n b = N →
       IsRoot τ (∑ b, (n b : ℤ) • β b) →
         rootSubgroup τ K (∑ b, (n b : ℤ) • β b) ≤ G ∧
@@ -78,7 +72,7 @@ theorem rootSpan_rootsOfFam_le (hτ : τ = .D4 ∨ τ = .E6 ∨ τ = .E7 ∨ τ 
     | _ N ih =>
       intro n hn hN hroot
       set γ : Fin τ.rank → ℤ := ∑ b, (n b : ℤ) • β b with hγ
-      have hγγ : iform γ γ = 2 := CFSG.LieType.Chevalley.EvenOddRadical.iform_self_eq_two hτ hroot
+      have hγγ : iform γ γ = 2 := Dickson.Sec6.I1431.excOth_iform_self hτ hroot
       have hex : ∃ b, n b ≠ 0 ∧ 1 ≤ iform γ (β b) := by
         by_contra hcon
         push Not at hcon
@@ -101,7 +95,7 @@ theorem rootSpan_rootsOfFam_le (hτ : τ = .D4 ∨ τ = .E6 ∨ τ = .E7 ∨ τ 
       have hnorm : iform (γ - β b) (γ - β b) = 4 - 2 * iform γ (β b) := by
         rw [iform_sub_left, iform_sub_right, iform_sub_right, hγγ, hββ b, iform_comm (β b) γ]
         ring
-      have hnn : 0 ≤ iform (γ - β b) (γ - β b) := iform_self_nonneg' _
+      have hnn : 0 ≤ iform (γ - β b) (γ - β b) := SeitzReduction.EPilot.iform_self_nonneg _
       have hle : iform γ (β b) ≤ 2 := by omega
       rcases (show iform γ (β b) = 2 ∨ iform γ (β b) = 1 by omega) with h2 | h1
       · have : γ - β b = 0 := by

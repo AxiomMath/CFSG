@@ -1,6 +1,7 @@
 module
 
 public import CFSG.GH74.GLS.Stage1.Thm3.Sec7.Glue79a
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -55,8 +56,8 @@ theorem lemma_7_9 (hII : II4_4_4_center) (h12d : IVK_1_2d_lifted) (h31c : IVK_3_
   have hyt : y * t = t * y := Subgroup.mem_centralizer_singleton_iff.1 (hDE hyD).2
   have hty : t * y = y * t := hyt.symm
   have hyz : y * z = z * y := Subgroup.mem_centralizer_singleton_iff.1 (h.S_le_C hII hyS)
-  have hy2 : y * y = 1 := mul_self_eq_one_of_orderOf_eq_two hyo
-  have hy1 : y ≠ 1 := ne_one_of_orderOf_eq_two hyo
+  have hy2 : y * y = 1 := mul_self_of_orderOf_eq_two hyo
+  have hy1 : y ≠ 1 := fendel_ne_one hyo
   have hz2 := h.z_sq
   have hzP := h.z_mem_Pz hII
   have hzS := h.z_mem_S hII
@@ -83,7 +84,7 @@ theorem lemma_7_9 (hII : II4_4_4_center) (h12d : IVK_1_2d_lifted) (h31c : IVK_3_
     h.exists_conj_in_coset hII hL79 hc73 hc74 cy hy1 hsq htyS hty2 hty1 htyP
   obtain ⟨p, hp, hpy⟩ := hxy
   have hpyS : p * y ∈ S := S.mul_mem (h.Pz_le_S1 hII hp).1 hyS
-  have hpyo : orderOf (p * y) = 2 := orderOf_eq_two_of_isConj h.std.std.orderOf_z hpy
+  have hpyo : orderOf (p * y) = 2 := y4aTypes_orderOf h.std.std.orderOf_z hpy
   have h1P : y * y⁻¹ ∈ Pz S z := by
     rw [mul_inv_cancel]
     exact one_mem _
@@ -115,7 +116,7 @@ theorem lemma_7_9 (hII : II4_4_4_center) (h12d : IVK_1_2d_lifted) (h31c : IVK_3_
     exact hyconj.trans (isConj_iff.2 ⟨c, hc⟩).symm
   refine ⟨⟨hyconj, hyzconj⟩, ?_⟩
   obtain ⟨p', hp', hpty⟩ := hxty
-  have hv : orderOf (p' * (t * y)) = 2 := orderOf_eq_two_of_isConj h.std.std.orderOf_z hpty
+  have hv : orderOf (p' * (t * y)) = 2 := y4aTypes_orderOf h.std.std.orderOf_z hpty
   have htyo : orderOf (t * y) = 2 := orderOf_eq_prime (by simpa [pow_two] using hty2) hty1
   have hint : Interchanges (t * y) K₁ K₂ := h.t_mul_swap hII hyS₁
   obtain ⟨c, -, hc⟩ := hg G z S K₁ K₂ h.std.std (t * y) htyS htyo hint (p' * (t * y))

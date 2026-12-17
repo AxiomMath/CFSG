@@ -9,6 +9,7 @@ import CFSG.RankThree.PartTwo.Sec14.Item148Res5ProofImgLe
 import CFSG.RankThree.PartTwo.Sec14.Item148Res6ProofPGLFacts
 import CFSG.RankThree.PartTwo.Sec14.Item148Proof
 public import CFSG.RankThree.PartTwo.Sec14.Ronan148ANormalLeaves
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -20,25 +21,6 @@ open CFSG.RankThree.PartTwo.Sec14.Ronan148A
 open CFSG CFSG.RankThree CFSG.RankThree.PartTwo CFSG.RankThree.PartTwo.Sec14
   CFSG.RankThree.PartTwo.Sec13 CFSG.RankThree.LocalRank CFSG.GH74.GLS
 variable {G : Type} [Group G] [Finite G]
-
-private theorem le_of_isSimpleGroup_of_le_normalizer' {Γ : Type} [Group Γ] {D K : Subgroup Γ}
-    {e : Γ} (hD : IsSimpleGroup ↥D) (hDN : D ≤ Subgroup.normalizer (K : Set Γ)) (heD : e ∈ D)
-    (heK : e ∈ K) (he1 : e ≠ 1) : D ≤ K := by
-  have hnorm : ((K ⊓ D).subgroupOf D).Normal := by
-    rw [Subgroup.normal_subgroupOf_iff inf_le_right]
-    intro h k hh hk
-    obtain ⟨hhK, hhD⟩ := Subgroup.mem_inf.mp hh
-    refine Subgroup.mem_inf.mpr ⟨?_, D.mul_mem (D.mul_mem hk hhD) (D.inv_mem hk)⟩
-    exact (Subgroup.mem_normalizer_iff.mp (hDN hk) h).mp hhK
-  have := hnorm
-  rcases hD.eq_bot_or_eq_top_of_normal ((K ⊓ D).subgroupOf D) with h | h
-  · exfalso
-    have hmem : (⟨e, heD⟩ : ↥D) ∈ (K ⊓ D).subgroupOf D :=
-      Subgroup.mem_subgroupOf.mpr (Subgroup.mem_inf.mpr ⟨heK, heD⟩)
-    rw [h, Subgroup.mem_bot] at hmem
-    exact he1 (congrArg Subtype.val hmem)
-  · intro x hx
-    exact (Subgroup.mem_inf.mp (Subgroup.subgroupOf_eq_top.mp h hx)).1
 
 end
 
@@ -144,7 +126,7 @@ theorem le_img148_deltaZero_of_ne_botQ (h134 : Item134) (h48 : Sec4.Item4_8)
     rw [Ronan148J.img148_centPre148_eq]
     exact le_inf hDY hDC
   rw [hX1eq]
-  exact le_of_isSimpleGroup_of_le_normalizer' hDs (hDY₁.trans hY₁K') heD heK' he1'
+  exact le_of_isSimpleGroup_of_le_normalizer hDs (hDY₁.trans hY₁K') heD heK' he1'
 
 theorem step148PGLConjQ_of (h134 : Item134) (h48 : Sec4.Item4_8) (h415 : Sec4.Item4_15)
     (h422 : Sec4.Item4_22) (h45 : Sec4.Item4_5) (h142 : Item142AllS14)

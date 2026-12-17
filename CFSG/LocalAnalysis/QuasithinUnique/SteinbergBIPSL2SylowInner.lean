@@ -129,7 +129,7 @@ theorem odd_linear_two_projective_Sylow_centralizer_inner [Finite K] (hK : ringC
     rw [hπ, QuotientGroup.ker_mk', ← scalarSubgroup_eq_center, ← SetLike.coe_sort_coe,
       coe_scalarSubgroup_two, Nat.card_eq_card_toFinset]
     have hne : (1 : Matrix.SpecialLinearGroup (Fin 2) K) ≠ -1 :=
-      (CFSG.LocalAnalysis.ComponentInitial.sl2_neg_one_ne_one hK).symm
+      (Quasithin.H13.KGInspOdd.neg_one_ne_one hK).symm
     simp [Set.toFinset_insert, hne]
   have hrange : (Q : Subgroup (ProjectiveSpecialLinearGroup (Fin 2) K)) ≤ π.range := by
     rw [MonoidHom.range_eq_top.2 (QuotientGroup.mk'_surjective _)]

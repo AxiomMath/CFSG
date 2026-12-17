@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.RankThreeUC.AGL81CNineTenDefs
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.LinearThreeEquiv
 public import Certificates.Data.ExceptionalSL3
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
 
 public section
 
@@ -175,10 +176,6 @@ theorem mem_alternatingGroup_of_odd_orderOf {α : Type*} [DecidableEq α] [Finty
   · exact h1
   · rw [h1, hx.neg_one_pow] at h
     exact absurd h (by decide)
-
-theorem card_alternatingGroup_four : Nat.card (alternatingGroup (Fin 4)) = 12 := by
-  rw [Nat.card_eq_fintype_card, card_alternatingGroup]
-  simp [Nat.factorial]
 
 theorem isPSLType_oPPrimeHull_of_hom_GL23 {X B : Type} [Group X] [Group B] [Finite B]
     (ρ : X →* Matrix.GeneralLinearGroup (Fin 2) (ZMod 3)) (π : X →* B)

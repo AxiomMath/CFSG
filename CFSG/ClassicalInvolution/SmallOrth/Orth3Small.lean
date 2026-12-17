@@ -3,6 +3,7 @@ module
 public import CFSG.ClassicalGroups.Orthogonal.Eichler
 public import CFSG.ClassicalGroups.Orthogonal.Hyperbolic
 public import CFSG.Open.LocalVocabulary
+import CFSG.Shared.Mathlib.LinearAlgebra.QuadraticForm.Basic
 
 public section
 
@@ -117,12 +118,12 @@ theorem eq_one_of_pow_three_eq_one [FiniteDimensional K V] (hK : (3 : K) = 0) (h
       exact this
     rw [QuadraticMap.map_add Q x v] at hQx
     rw [QuadraticMap.map_add Q (x + v) v, QuadraticMap.map_add Q x v, polar_add_left,
-      polar_self_eq_two_mul] at hQx2
+      HardMathSupport.Solomon.Coordinator.LBID4.polar_self_eq] at hQx2
     have hQv : Q v = 0 := by
       have h5 : 2 * Q v = 0 := by linear_combination hQx2 - hQx
       exact (mul_eq_zero.mp h5).resolve_left h2
     have hxv : polar Q x v = 0 := by linear_combination hQx - hQv
-    have hvv : polar Q v v = 0 := by rw [polar_self_eq_two_mul, hQv, mul_zero]
+    have hvv : polar Q v v = 0 := by rw [HardMathSupport.Solomon.Coordinator.LBID4.polar_self_eq, hQv, mul_zero]
     obtain ⟨u, hu⟩ := exists_polar_ne_zero hQ hv
     have hli : LinearIndependent K ![x, v, u] := by
       rw [Fintype.linearIndependent_iff]

@@ -11,18 +11,6 @@ namespace CFSG.RankThree.PartOne.Sec66T
 open CFSG CFSG.Blueprint CFSG.Blueprint.Chevalley CFSG.LieType.Chevalley
 open CFSG.RankThree.Chevalley SteinbergBT
 open CFSG.Assembly.LowTwoRank (StatedLieTag StatedLieAdmissible)
-open CFSG.LieType.CurtisTits (lieModel_of_mulEquiv)
-
-theorem isCyclic_ringAut {K : Type} [Field K] {f : ℕ} (hf : 1 ≤ f) (hK : Nat.card K = 2 ^ f) :
-    IsCyclic (K ≃+* K) := by
-  obtain ⟨σ, -, -, hgen, -⟩ :=
-    CFSG.LocalAnalysis.ComponentInitial.finite_field_automorphism_fixed_field_cardinality
-      Nat.prime_two hf hK
-  refine ⟨σ, fun x => ?_⟩
-  have h : x ∈ Subgroup.zpowers σ := by
-    rw [hgen]
-    exact Subgroup.mem_top x
-  exact h
 
 theorem one_le_of_mul_eq {f p f' : ℕ} (hf : 1 ≤ f) (hff' : f = p * f') : 1 ≤ f' := by
   rcases Nat.eq_zero_or_pos f' with h0 | h0

@@ -9,6 +9,10 @@ public import CFSG.HardMathSupport.Solomon.LocalBalance.Lemma54
 public import CFSG.LocalAnalysis.QuasithinUnique.PushingUp.C5Counting
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Inputs1719.W4Thm14_5.SmallU4Nat
 public import CFSG.Quasithin.Vol2.Ch10SecKGA318
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Lattice_2
+import CFSG.Shared.Mathlib.GroupTheory.Index
 
 public section
 
@@ -98,7 +102,7 @@ theorem exists_conj_le_of_isElemAbelian2 {U : Type} [CommGroup U] [Finite U]
         have hg_sup : (g : MulAut U) ∈ S ⊔ C := by
           simpa only [C, Subgroup.coe_inclusion] using
             (outerHom_eq_one_iff (L := S) (Subgroup.inclusion hGN g)).mp h
-        obtain ⟨s, hs, c, hc, hgc⟩ := CFSG.GH74.Uniqueness.Bender.exists_mul_of_mem_sup_of_commute
+        obtain ⟨s, hs, c, hc, hgc⟩ := HardMathSupport.Solomon.Coordinator.i224_mem_sup_of_comm
           (fun a ha b hb => Subgroup.mem_centralizer_iff.mp hb a ha) hg_sup
         have hx_eq : s⁻¹ * (g : MulAut U) = c := by rw [hgc]; group
         have hcG : s⁻¹ * (g : MulAut U) ∈ G := G.mul_mem (G.inv_mem (hSG hs)) g.2
@@ -128,7 +132,7 @@ theorem exists_conj_le_of_isElemAbelian2 {U : Type} [CommGroup U] [Finite U]
             exact Subgroup.orderOf_dvd_natCard C hcC
           exact hCodd.of_dvd_nat hdvd
         have hc_in_S : s⁻¹ * (g : MulAut U) ∈ S :=
-          CFSG.Goldschmidt75.mem_of_sq_mem_of_odd hc_odd hc2S
+          mem_of_sq_mem_of_odd_orderOf hc_odd hc2S
         exact hcS hc_in_S
       exact hne (htriv g)
     have hker_eq_S : φG.ker = S' := by
@@ -204,7 +208,7 @@ theorem exists_conj_le_of_isElemAbelian2 {U : Type} [CommGroup U] [Finite U]
   have hA_le_GC : A ≤ G ⊔ C := by
     intro a ha
     have hmem : φA ⟨a, ha⟩ ∈ φG.range := by
-      have hle := _root_.IsConcreteLE.le_iff.mp hA_map_le
+      have hle := _root_.IsMemLE.le_iff_mem_imp_mem.mp hA_map_le
       exact hle ⟨⟨a, ha⟩, rfl⟩
     rw [MonoidHom.mem_range] at hmem
     obtain ⟨g, hg_eq⟩ := hmem
@@ -246,7 +250,7 @@ theorem exists_conj_le_of_isElemAbelian2 {U : Type} [CommGroup U] [Finite U]
       exact Nat.not_even_iff_odd.mpr (Odd.mul hodd1 hodd2)
   obtain ⟨g, hgGC, hgA⟩ :=
     CFSG.LocalAnalysis.UniquenessCase.PartTwo.exists_conj_le_of_quasithin_isSylowIn
-      hP_GC hA_le_GC (CFSG.Quasithin.E3.isPGroup_of_isElemAbelian2 hA)
+      hP_GC hA_le_GC (IsElemAbelian2.isPGroup hA)
   have hgN : g ∈ Subgroup.normalizer (S : Set (MulAut U)) := by
     have hGC_le_N : G ⊔ C ≤ Subgroup.normalizer (S : Set (MulAut U)) := sup_le hGN hC_le_N
     exact hGC_le_N hgGC

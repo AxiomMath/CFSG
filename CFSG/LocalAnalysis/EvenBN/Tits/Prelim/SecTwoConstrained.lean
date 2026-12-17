@@ -1,6 +1,10 @@
 module
 
 public import CFSG.LocalAnalysis.EvenBN.Tits.Prelim.SecTwoSetup
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Shared.Mathlib.GroupTheory.Nilpotent_3
+import CFSG.Shared.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -33,7 +37,7 @@ namespace SecTwoCData
 variable (d : SecTwoCData h Q)
 
 theorem isPGroup_W : IsPGroup 2 (secTwoOmegaZ Q) :=
-  SecTwoHyp.isPGroup_of_sq_eq_one fun _ ha => secTwoOmegaZ_sq ha
+  AGLEmbeddingD2.Tits.GN516.isPGroup_two_of_sq fun _ ha => secTwoOmegaZ_sq ha
 
 theorem htw_ne : t * d.w * t⁻¹ ≠ d.w := by
   rw [d.htw]
@@ -239,30 +243,6 @@ theorem card_map_le_four [Finite X] [hQn : Q.Normal] (hQ2 : IsPGroup 2 Q) :
         · exact h''
     exact (key q₁ hq₁ h1 hne1).trans (key q₂ hq₂ h2 hne2).symm
 
-theorem four_le_card {Y : Type*} [Group Y] [Finite Y] {V : Subgroup Y} {a b c e : Y} (ha : a ∈ V)
-    (hb : b ∈ V) (hc : c ∈ V) (he : e ∈ V) (hab : a ≠ b) (hac : a ≠ c) (hae : a ≠ e)
-    (hbc : b ≠ c) (hbe : b ≠ e) (hce : c ≠ e) : 4 ≤ Nat.card V := by
-  classical
-  let F : Finset Y := {a, b, c, e}
-  have hF : F.card = 4 := by
-    simp only [F]
-    rw [Finset.card_insert_of_notMem (by simp [hab, hac, hae]),
-      Finset.card_insert_of_notMem (by simp [hbc, hbe]),
-      Finset.card_insert_of_notMem (by simp [hce]), Finset.card_singleton]
-  have hinj : Function.Injective (fun f : F => (⟨f.1, by
-      rcases Finset.mem_insert.mp f.2 with h | h
-      · rw [h]; exact ha
-      rcases Finset.mem_insert.mp h with h | h
-      · rw [h]; exact hb
-      rcases Finset.mem_insert.mp h with h | h
-      · rw [h]; exact hc
-      rw [Finset.mem_singleton.mp h]; exact he⟩ : V)) := by
-    intro f₁ f₂ hf
-    have h1 := congrArg Subtype.val hf
-    exact Subtype.ext h1
-  have := Nat.card_le_card_of_injective _ hinj
-  rwa [Nat.card_eq_finsetCard, hF] at this
-
 include d in
 theorem four_cosets [Finite X] [hQn : Q.Normal] (hQ2 : IsPGroup 2 Q)
     (hCQ : centralizer (Q : Set X) ≤ Q) :
@@ -338,7 +318,7 @@ theorem four_cosets [Finite X] [hQn : Q.Normal] (hQ2 : IsPGroup 2 Q)
       calc π a = (π b)⁻¹ * (π b * π a) := by group
         _ = 1 := by rw [h', inv_mul_cancel]
     · exact h'
-  have hcard4 : Nat.card Qb = 4 := le_antisymm hcard (four_le_card (one_mem _) (hmem a haQ)
+  have hcard4 : Nat.card Qb = 4 := le_antisymm hcard (four_le_card_of_four_distinct (one_mem _) (hmem a haQ)
     (hmem b hbQ) (mul_mem (hmem a haQ) (hmem b hbQ)) hπa1.symm (Ne.symm hπb1) hd3 hπab hd5 hd6)
   refine ⟨a, haQ, haW, ha2W, fun h' => hπb1 ((hπW b).mpr h'),
     fun h' => hπab ((hπeq _ _).mpr h'), fun h' => hd3 (by rw [← map_mul]; exact
@@ -471,7 +451,7 @@ theorem card_W [Finite X] (hQn : Q.Normal) : Nat.card (secTwoOmegaZ Q) = 4 := by
     calc u ^ 2 = d.w⁻¹ * (d.w * u ^ 2) := by group
       _ = 1 := by rw [← h', inv_mul_cancel]
   refine le_antisymm (h.card_le_four (fun a ha => secTwoOmegaZ_sq ha)
-    (fun a ha => secTwoOmegaZ_conj hQn ha t)) (four_le_card (one_mem _) d.hzW d.hwW
+    (fun a ha => secTwoOmegaZ_conj hQn ha t)) (four_le_card_of_four_distinct (one_mem _) d.hzW d.hwW
     (mul_mem d.hwW d.hzW) h.z_ne_one.symm d.hw1.symm hd3 d.hwz.symm hd5 hd6)
 
 include d in
@@ -642,7 +622,7 @@ theorem card_inverted_le_four [Finite X] [hQn : Q.Normal] (hQ2 : IsPGroup 2 Q)
   have hz1 := h.z_ne_one
   have hrange : 4 ≤ Nat.card nm.range := by
     have hne : ∀ p r : Q, (p : X) ≠ r → p ≠ r := fun p r h' h'' => h' (congrArg _ h'')
-    refine four_le_card (one_mem _) ⟨a₀', rfl⟩ ⟨a₀' ^ 2, rfl⟩ ⟨a₀' ^ 3, rfl⟩
+    refine four_le_card_of_four_distinct (one_mem _) ⟨a₀', rfl⟩ ⟨a₀' ^ 2, rfl⟩ ⟨a₀' ^ 3, rfl⟩
       (hne _ _ ?_) (hne _ _ ?_) (hne _ _ ?_) (hne _ _ ?_) (hne _ _ ?_) (hne _ _ ?_)
     · rw [hnm1]; exact hb₀1.symm
     · rw [hnm2]; exact hz1.symm
@@ -751,7 +731,7 @@ theorem card_sylow [Finite X] [hQn : Q.Normal] (hQ2 : IsPGroup 2 Q)
     rw [hcard16] at this; exact this
   have hTeq : T = S := by
     by_contra hne
-    obtain ⟨s, hsS, hsT, hsN⟩ := secTwo_exists_mem_normalizer hS2 hTS hne
+    obtain ⟨s, hsS, hsT, hsN⟩ := Sporadic.Recognition.LyonsSims.exists_mem_normalizer_of_lt hS2 hTS hne
     set N : Subgroup X := (S : Subgroup X) ⊓ normalizer (T : Set X) with hNdef
     have hTN : T ≤ N := le_inf hTS (le_normalizer)
     have hNge : 64 ≤ Nat.card N := by

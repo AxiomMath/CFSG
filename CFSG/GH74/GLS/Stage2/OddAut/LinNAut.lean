@@ -2,6 +2,7 @@ module
 
 public import CFSG.GH74.GLS.Stage2.OddAut.Lin3Aut
 public import CFSG.GH74.GLS.Stage2.OddAut.LinNEig
+import CFSG.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
 
 public section
 
@@ -13,30 +14,12 @@ section ScalarN
 
 variable {K : Type*} [Field K] {n : ℕ}
 
-theorem coe_scalar_smul_n (u : Kˣ) :
-    ((GeneralLinearGroup.scalar (Fin n) u : GL (Fin n) K) : Matrix (Fin n) (Fin n) K) =
-      (u : K) • (1 : Matrix (Fin n) (Fin n) K) := by
-  rw [GeneralLinearGroup.coe_scalar, Matrix.scalar_apply, Matrix.smul_one_eq_diagonal]
-
-theorem scalar_commute_n (u : Kˣ) (g : GL (Fin n) K) :
-    Commute (GeneralLinearGroup.scalar (Fin n) u : GL (Fin n) K) g := by
-  apply Units.ext
-  show (GeneralLinearGroup.scalar (Fin n) u : GL (Fin n) K).1 * g.1 =
-    g.1 * (GeneralLinearGroup.scalar (Fin n) u : GL (Fin n) K).1
-  rw [coe_scalar_smul_n, Matrix.smul_mul, Matrix.mul_smul, Matrix.one_mul, Matrix.mul_one]
-
 theorem scalar_injective_n (hn : 0 < n) :
     Function.Injective (GeneralLinearGroup.scalar (Fin n) : Kˣ →* GL (Fin n) K) := by
   intro u v h
   have h1 := congrArg (fun g : GL (Fin n) K => (g : Matrix (Fin n) (Fin n) K) ⟨0, hn⟩ ⟨0, hn⟩) h
-  simp only [coe_scalar_smul_n, Matrix.smul_apply, Matrix.one_apply_eq, smul_eq_mul, mul_one] at h1
+  simp only [coe_scalarGL, Matrix.smul_apply, Matrix.one_apply_eq, smul_eq_mul, mul_one] at h1
   exact Units.ext h1
-
-theorem det_scalar_n (u : Kˣ) :
-    GeneralLinearGroup.det (GeneralLinearGroup.scalar (Fin n) u : GL (Fin n) K) = u ^ n := by
-  apply Units.ext
-  rw [GeneralLinearGroup.val_det_apply, coe_scalar_smul_n, Matrix.det_smul, Matrix.det_one]
-  simp
 
 theorem comm_scalar_pow_n_dim {a b : GL (Fin n) K} {u : Kˣ}
     (h : a * b = GeneralLinearGroup.scalar (Fin n) u * (b * a)) : u ^ n = 1 := by

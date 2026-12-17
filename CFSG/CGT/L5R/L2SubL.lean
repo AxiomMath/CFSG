@@ -2,6 +2,7 @@ module
 
 public import CFSG.CGT.L5R.L2InputsLD
 public import CFSG.CGT.M24R.L2Tab
+import CFSG.Batteries.Data.List.Basic
 
 public section
 
@@ -99,26 +100,6 @@ theorem eightT_size {P Q R : Table} (hP : P.size = 16) (hQ : Q.size = 16) (hR : 
   · exact compT_size _ _
   · exact compT_size _ _
 
-theorem exists_of_forall₂ {α β : Type*} {Rel : α → β → Prop} {Ls : List α} {Le : List β}
-    (h : List.Forall₂ Rel Ls Le) {x : β} (hx : x ∈ Le) : ∃ Y ∈ Ls, Rel Y x := by
-  induction h with
-  | nil => simp at hx
-  | cons hXx _ ih =>
-    rcases List.mem_cons.1 hx with rfl | hx
-    · exact ⟨_, List.mem_cons_self, hXx⟩
-    · obtain ⟨Y, hY, h⟩ := ih hx
-      exact ⟨Y, List.mem_cons_of_mem _ hY, h⟩
-
-theorem exists_of_forall₂' {α β : Type*} {Rel : α → β → Prop} {Ls : List α} {Le : List β}
-    (h : List.Forall₂ Rel Ls Le) {X : α} (hX : X ∈ Ls) : ∃ x ∈ Le, Rel X x := by
-  induction h with
-  | nil => simp at hX
-  | cons hXx _ ih =>
-    rcases List.mem_cons.1 hX with rfl | hX
-    · exact ⟨_, List.mem_cons_self, hXx⟩
-    · obtain ⟨y, hy, h⟩ := ih hX
-      exact ⟨y, List.mem_cons_of_mem _ hy, h⟩
-
 theorem nodup_of_forall₂ {Ls : List Table} {Le : List N8}
     (h : List.Forall₂ IsTab Ls Le) (hs : ∀ X ∈ Ls, X.size = 16) (hn : Ls.Nodup) : Le.Nodup := by
   induction h with
@@ -126,22 +107,9 @@ theorem nodup_of_forall₂ {Ls : List Table} {Le : List N8}
   | @cons X x Ls Le hXx hrest ih =>
     rw [List.nodup_cons] at hn ⊢
     refine ⟨fun hx => hn.1 ?_, ih (fun Y hY => hs Y (List.mem_cons_of_mem _ hY)) hn.2⟩
-    obtain ⟨Y, hY, hYx⟩ := exists_of_forall₂ hrest hx
+    obtain ⟨Y, hY, hYx⟩ := exists_mem_of_forall₂ hrest hx
     have := table_eq_of_rep hXx hYx (hs X List.mem_cons_self) (hs Y (List.mem_cons_of_mem _ hY))
     rw [this]
     exact hY
-
-theorem mem_of_nodup_card {K : Type*} [Group K] [Finite K] {S : Subgroup K} {Le : List K}
-    (hn : Le.Nodup) (hmem : ∀ x ∈ Le, x ∈ S) (hc : Nat.card S ≤ Le.length) :
-    ∀ z ∈ S, z ∈ Le := by
-  classical
-  have hsub : (Le.toFinset : Set K) ⊆ (S : Set K) := fun x hx => hmem x (by simpa using hx)
-  have h1 : (Le.toFinset : Set K).ncard = Le.length := by
-    rw [Set.ncard_coe_finset, List.toFinset_card_of_nodup hn]
-  have h2 : (S : Set K).ncard = Nat.card S := by rw [← Nat.card_coe_set_eq]; rfl
-  have heq := Set.eq_of_subset_of_ncard_le hsub (by omega) (Set.toFinite _)
-  intro z hz
-  have : z ∈ (Le.toFinset : Set K) := by rw [heq]; exact hz
-  simpa using this
 
 end CFSG.CGT.L5R

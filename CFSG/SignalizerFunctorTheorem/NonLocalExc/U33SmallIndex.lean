@@ -3,16 +3,13 @@ module
 public import CFSG.GH74.KGroups.U33
 public import CFSG.SignalizerFunctorTheorem.NonLocalExc.SmallIndex
 public import Certificates.Certificate14953
+import Certificates.Kernel.Misc.Perm.U33B.Facts
 
 public section
 
 namespace CFSG.SignalizerFunctorTheorem.NonLocalExc
 
 open CFSG.GH74.KGroups CFSG.GH74.KGroups.U33 CFSG.Sporadic.Schreier
-
-theorem mem_Bsub {g : Equiv.Perm (Fin 28)} :
-    g ∈ Bsub ↔ g ∈ QP.originalSubgroup ∧ g 0 = 0 := by
-  simp [Bsub, MulAction.mem_stabilizer_iff]
 
 theorem cube_mul :
     ∀ x ∈ Bsub, ∀ y ∈ Bsub, x ^ 3 = 1 → y ^ 3 = 1 → (x * y) ^ 3 = 1 :=
@@ -29,7 +26,7 @@ theorem mem_Psub_iff_Bsub {g : Equiv.Perm (Fin 28)} :
 
 theorem mem_Psub {g : Equiv.Perm (Fin 28)} :
     g ∈ Psub ↔ g ∈ QP.originalSubgroup ∧ g 0 = 0 ∧ g ^ 3 = 1 := by
-  rw [mem_Psub_iff_Bsub, mem_Bsub, and_assoc]
+  rw [mem_Psub_iff_Bsub, CertificateChecks.KernelMisc.U33B.mem_B, and_assoc]
 
 theorem mem_Bl {g : Equiv.Perm (Fin 28)} :
     g ∈ Bl ↔ g ∈ QP.originalSubgroup ∧ g 0 = 0 := by
@@ -42,14 +39,11 @@ theorem mem_Pl {g : Equiv.Perm (Fin 28)} :
 theorem Bl_norm :
     ∀ x ∈ Bl, ∀ p ∈ Pl, x * p * x⁻¹ ∈ Pl := by
   intro x hx p hp
-  have hxB : x ∈ Bsub := mem_Bsub.2 (mem_Bl.1 hx)
+  have hxB : x ∈ Bsub := CertificateChecks.KernelMisc.U33B.mem_B.2 (mem_Bl.1 hx)
   have hpP : p ∈ Psub := mem_Psub.2 (mem_Pl.1 hp)
   have hc : x * p * x⁻¹ ∈ Psub := ⟨mul_mem (mul_mem hxB hpP.1) (inv_mem hxB), by
     rw [conj_pow, hpP.2, mul_one, mul_inv_cancel]⟩
   exact mem_Pl.2 (mem_Psub.1 hc)
-
-theorem card_Bsub : Nat.card Bsub = 216 :=
-  Certificates.certificate14953.1
 
 theorem card_Psub : Nat.card Psub = 27 :=
   Certificates.certificate14953.2.2.1
@@ -57,10 +51,10 @@ theorem card_Psub : Nat.card Psub = 27 :=
 theorem Psub_le_Bsub : Psub ≤ Bsub := fun _ hg => hg.1
 
 instance : Finite Bsub :=
-  Nat.finite_of_card_ne_zero (by rw [card_Bsub]; norm_num)
+  Nat.finite_of_card_ne_zero (by rw [CertificateChecks.KernelMisc.U33B.cardB]; norm_num)
 
 theorem Bsub_le : Bsub ≤ QP.originalSubgroup :=
-  fun _ hg => (mem_Bsub.1 hg).1
+  fun _ hg => (CertificateChecks.KernelMisc.U33B.mem_B.1 hg).1
 
 theorem exists_z_small_index :
     ∃ z : Equiv.Perm (Fin 28), z ∈ Psub ∧ z ≠ 1 ∧
@@ -71,7 +65,7 @@ theorem exists_z_small_index :
   by_contra hzK
   have hmain := card_le_fourteen_of_not_mem Bsub Psub Psub_le_Bsub
     (fun x hx p hp => ⟨mul_mem (mul_mem hx hp.1) (inv_mem hx), by
-      rw [conj_pow, hp.2, mul_one, mul_inv_cancel]⟩) card_Psub card_Bsub
+      rw [conj_pow, hp.2, mul_one, mul_inv_cancel]⟩) card_Psub CertificateChecks.KernelMisc.U33B.cardB
     (fun p hp => hp.2) ⟨x0, ⟨hx0, hx3⟩, y0, ⟨hy0, hy3⟩, hzc⟩ ?_ K hKB hzK
   · omega
   · intro a haP ha1 haz haz'
@@ -100,7 +94,7 @@ theorem exists_z_action :
   set B' : Subgroup ↥QP.originalSubgroup := Bsub.subgroupOf QP.originalSubgroup with hB'
   let _ : MulAction B' Ψ := MulAction.compHom Ψ (β.comp B'.subtype)
   have hB'card : Nat.card B' = 216 := by
-    rw [← card_Bsub]
+    rw [← CertificateChecks.KernelMisc.U33B.cardB]
     exact Nat.card_congr (Subgroup.subgroupOfEquivOfLe Bsub_le).toEquiv
   set Kb : Subgroup B' := MulAction.stabilizer B' ψ with hKb
   have h1 := Subgroup.card_mul_index Kb

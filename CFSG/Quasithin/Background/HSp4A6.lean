@@ -6,6 +6,9 @@ public import CFSG.Quasithin.Background.HPairBridge
 public import CFSG.LocalAnalysis.ComponentClassification.CatalogueSchreierAlternatingSixCount
 public import Mathlib.GroupTheory.SpecificGroups.Alternating.Centralizer
 public import Certificates.Certificate7067
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
+import Certificates.Kernel.Direct.C7067
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -22,7 +25,7 @@ open scoped Matrix
 theorem psiHom_injective : Function.Injective psiHom := by
   rw [injective_iff_map_eq_one]
   intro σ hσ
-  exact psiMat_eq_one σ (congrArg Units.val hσ)
+  exact CertificateChecks.KernelDirect.C7067.psiMat_eq_one_2 σ (congrArg Units.val hσ)
 
 @[expose] noncomputable def Γ₆
     : Subgroup (GL (Fin 2 ⊕ Fin 2) (ZMod 2)) :=
@@ -35,7 +38,7 @@ theorem psiHom_injective : Function.Injective psiHom := by
 theorem mem_statedSp_of_psi
     (σ : Perm (Fin 6)) : psiHom σ ∈ StatedSp 2 (ZMod 2) :=
   CFSG.LocalAnalysis.ComponentInitial.SymplecticTorusWeyl.mem_statedSp_iff.mpr
-    (psiMat_symplectic σ)
+    (CertificateChecks.KernelDirect.C7067.psiMat_symplectic_1 σ)
 
 theorem Γ₆_le : Γ₆ ≤ StatedSp 2 (ZMod 2) := by
   rintro _ ⟨σ, -, rfl⟩
@@ -154,7 +157,7 @@ theorem isNatIrr : IsNatIrr Γ₆ := by
   by_cases hw : w = 0
   · rw [hw]
     exact U.zero_mem
-  obtain ⟨σ, hσ, hσw⟩ := transitive_psiMat v w hv0' hw
+  obtain ⟨σ, hσ, hσw⟩ := CertificateChecks.KernelDirect.C7067.transitive_psiMat_4 v w hv0' hw
   rw [← hσw]
   exact hU (psiHom σ) (mem_Γ₆_iff.mpr ⟨σ, hσ, rfl⟩) v hv
 
@@ -166,13 +169,13 @@ theorem hasScalarCommutant : HasScalarCommutant Γ₆ := by
     intro h
     have := congrFun h (Sum.inl 0)
     simp at this
-  have hw := stab_fix (f (Pi.single (Sum.inl 0) 1)) fun σ hσ hσe => by
+  have hw := CertificateChecks.KernelDirect.C7067.stab_fix_3 (f (Pi.single (Sum.inl 0) 1)) fun σ hσ hσe => by
     rw [← hψ σ hσ, hσe]
   have hall : ∀ v, v ≠ 0 → ∃ σ : Perm (Fin 6),
       f v = psiMat σ *ᵥ f (Pi.single (Sum.inl 0) 1) ∧
         v = psiMat σ *ᵥ Pi.single (Sum.inl 0) 1 := by
     intro v hv
-    obtain ⟨σ, hσ, hσv⟩ := transitive_psiMat _ v he0 hv
+    obtain ⟨σ, hσ, hσv⟩ := CertificateChecks.KernelDirect.C7067.transitive_psiMat_4 _ v he0 hv
     exact ⟨σ, by rw [← hσv, hψ σ hσ], hσv.symm⟩
   rcases hw with h0 | h1
   · refine ⟨0, fun v => ?_⟩
@@ -187,11 +190,6 @@ theorem hasScalarCommutant : HasScalarCommutant Γ₆ := by
     · rw [hv, map_zero]
     obtain ⟨σ, hfv, hv'⟩ := hall v hv
     rw [hfv, h1, ← hv']
-
-theorem zmod_two_cases (D : ZMod 2) : D = 0 ∨ D = 1 := by
-  fin_cases D
-  · exact Or.inl rfl
-  · exact Or.inr rfl
 
 @[expose] noncomputable def g₃
     : ↥Γ₆ := ⟨psiHom cyc345, mem_Γ₆_iff.mpr ⟨cyc345, sign_cyc345, rfl⟩⟩
@@ -210,12 +208,12 @@ theorem card_fix_matAut (M : GL (Fin 2 ⊕ Fin 2) (ZMod 2)) :
 theorem card_fix_g₃
     : Nat.card {v : StdMod (Fin 2 ⊕ Fin 2) (ZMod 2) //
     natAut Γ₆ g₃ v = v} = 4 :=
-  (card_fix_matAut _).trans card_fix_cyc345.1
+  (card_fix_matAut _).trans CertificateChecks.KernelDirect.C7067.card_fix_cyc345_5.1
 
 theorem card_fix_tau_g₃
     : Nat.card {v : StdMod (Fin 2 ⊕ Fin 2) (ZMod 2) //
     natAut Γ₆ (tau₆ g₃) v = v} = 1 :=
-  (card_fix_matAut _).trans card_fix_cyc345.2
+  (card_fix_matAut _).trans CertificateChecks.KernelDirect.C7067.card_fix_cyc345_5.2
 
 theorem not_isoMod
     : ¬ Pair.IsoMod (pairImg Γ₆ tau₆) (V₁ (Fin 2 ⊕ Fin 2) (ZMod 2))
@@ -302,7 +300,7 @@ theorem card_fix_conjB (B : StatedSp 2 (ZMod 2)) (γ : ↥Γ₆) :
     change matHom (((conjB B γ : ↥Γ₆) : GL (Fin 2 ⊕ Fin 2) (ZMod 2))) = _
     rw [coe_conjB, map_mul, map_mul, map_inv]
     rfl
-  rw [this, Sp4.card_fix_conj]
+  rw [this, card_fixed_conj]
 
 theorem eq_of_conjB_eq
     {B B' : StatedSp 2 (ZMod 2)} (h : ∀ γ : ↥Γ₆, conjB B γ = conjB B' γ) :
@@ -328,7 +326,7 @@ theorem eq_of_conjB_eq
       rw [← Units.val_mul, ← Units.val_mul, hcomm γ hγ]
   have hc' : ∀ v, (C : Matrix (Fin 2 ⊕ Fin 2) (Fin 2 ⊕ Fin 2) (ZMod 2)) *ᵥ v = c • v :=
     fun v => hc v
-  rcases zmod_two_cases c with h0 | h1
+  rcases zmod2_cases c with h0 | h1
   · exfalso
     have h2 := congrArg (fun w => ((C⁻¹ : GL (Fin 2 ⊕ Fin 2) (ZMod 2)) :
       Matrix (Fin 2 ⊕ Fin 2) (Fin 2 ⊕ Fin 2) (ZMod 2)) *ᵥ w) (hc' (Pi.single (Sum.inl 0) 1))

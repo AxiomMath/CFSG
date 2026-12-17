@@ -10,6 +10,8 @@ public import CFSG.LocalAnalysis.RankTwoShapes.UnitaryFour.Bridge
 public import CFSG.Quasithin.Background.F1Models
 public import CFSG.Quasithin.H13.NQRigidModule
 public import CFSG.Sporadic.Schreier.J4SSylowBase
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -20,10 +22,6 @@ open CFSG.Quasithin.SteinbergCC (normalizerFrattiniConj)
 open CFSG.ABGLocalTools (IsSylowOf)
 open CFSG.QuasithinUnique.Setup.SL2Modules (evenWeight permAct)
 open scoped IsMulCommutative
-
-theorem isElementaryAbelian_congr {p : ℕ} {A B : Type*} [Group A] [Group B] (e : A ≃* B)
-    [hA : CFSG.IsElementaryAbelian p A] : CFSG.IsElementaryAbelian p B :=
-  CFSG.IsElementaryAbelian.of_mulEquiv e inferInstance
 
 theorem exists_klein_of_weight_ne_two {Ω : Type*} [Fintype Ω] [DecidableEq Ω]
     (hΩ : Fintype.card Ω = 5) (v : Ω → ZMod 2) (hv : ∑ ω, v ω = 0)
@@ -57,7 +55,7 @@ theorem exists_klein_of_weight_ne_two {Ω : Type*} [Fintype Ω] [DecidableEq Ω]
         exponent_dvd_p := Monoid.exponent_dvd_of_forall_pow_eq_one fun a => by
           obtain ⟨p, hp⟩ := a.2
           apply Subtype.ext
-          rw [Subgroup.coe_pow, ← hp, ← map_pow, SteinbergCB.klein_pow_two, map_one]
+          rw [Subgroup.coe_pow, ← hp, ← map_pow, klein_pow_two, map_one]
           rfl }
     refine ⟨f.range, h1, h2, hEA, ?_⟩
     rw [← Nat.card_congr (MonoidHom.ofInjective hinj).toEquiv, Nat.card_eq_fintype_card]
@@ -222,7 +220,7 @@ theorem exists_nonscalar_of_deleted_weight_two (h : QTNQ T L M)
   rintro ⟨c, hc⟩
   have hLN : L ≤ normalizer (X : Set G) := by
     refine le_normalizer.trans ?_
-    exact NQSetup.normalizer_le_normalizer_of_characteristic hXL hXc
+    exact normalizer_le_normalizer_of_characteristic hXL hXc
   have : Fact (IsPGroup p (X ⧸ CFSG.pCore 2 X)) := ⟨hXA⟩
   have : CFSG.IsElementaryAbelian p ((X ⧸ CFSG.pCore 2 X) ⧸ frattini (X ⧸ CFSG.pCore 2 X)) :=
     CFSG.isElementaryAbelian_quotient_frattini

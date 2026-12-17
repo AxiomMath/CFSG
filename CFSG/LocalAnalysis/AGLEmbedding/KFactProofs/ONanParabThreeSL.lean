@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.ONanParabHub
 public import CFSG.LieType.Steinberg.Classical.SpecialLinear
 public import CFSG.Adapters.LinearCatalog
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
 
 public section
 
@@ -38,7 +39,7 @@ theorem torus_gen_pow [Finite F] (k : Fin m) {h : Matrix.SpecialLinearGroup (Fin
 
 theorem torus_pow_eq_one [Finite F] (k : Fin m) {g : Matrix.SpecialLinearGroup (Fin (m + 1)) F}
     (hg : g ∈ torus m F k) : g ^ (Nat.card F - 1) = 1 := by
-  refine pow_eq_one_of_mem_closure ?_ ?_ hg
+  refine pow_eq_one_of_mem_closure_of_pairwise_commute ?_ ?_ hg
   · rintro _ ⟨t, ht⟩ _ ⟨t', ht'⟩ _
     apply Subtype.ext
     rw [Matrix.SpecialLinearGroup.coe_mul, Matrix.SpecialLinearGroup.coe_mul, ht, ht',

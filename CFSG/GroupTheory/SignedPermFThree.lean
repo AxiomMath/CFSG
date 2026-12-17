@@ -2,6 +2,8 @@ module
 
 public import Mathlib.Algebra.Field.ZMod
 public import Mathlib.Algebra.Group.Action.Pi
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.Mathlib.FieldTheory.PrimeField
 
 public section
 
@@ -32,11 +34,6 @@ private def stratum (z : ℕ) : Finset (Fin 3 → ZMod 3) :=
 private def u0Vec : Fin 3 → ZMod 3 := fun _ => 1
 
 private def u1Vec : Fin 3 → ZMod 3 := fun i => if i = 0 then 0 else 1
-
-private lemma two_pow_inj {a b : ℕ} (h : 2 ^ a = 2 ^ b) : a = b :=
-  le_antisymm
-    ((Nat.pow_le_pow_iff_right (show 1 < 2 by decide)).mp (le_of_eq h))
-    ((Nat.pow_le_pow_iff_right (show 1 < 2 by decide)).mp (le_of_eq h.symm))
 
 private lemma card_filter_noZero_add (u : Fin 3 → ZMod 3) :
     (Finset.univ.filter (fun w : Fin 3 → ZMod 3 => noZero w ∧ noZero (u + w))).card
@@ -69,12 +66,6 @@ private lemma stdBasis_ne_neg_of_ne {j k : Fin 3} (h : j ≠ k) : stdBasis j ≠
     have h' := congrFun hc j
     simp [stdBasis, h] at h'
   exact one_ne_zero h1
-
-private lemma zmod_smul_eq_nsmul_val (a : ZMod 3) (x : Fin 3 → ZMod 3) :
-    a • x = a.val • x := by
-  funext i
-  change a • x i = a.val • x i
-  rw [nsmul_eq_mul, ZMod.natCast_zmod_val, smul_eq_mul]
 
 private lemma sum_smul_stdBasis_eq (v : Fin 3 → ZMod 3) :
     (∑ j, v j • stdBasis j) = v := by
@@ -182,7 +173,7 @@ private lemma exists_formula_of_stdBasis (α : (Fin 3 → ZMod 3) ≃+ (Fin 3 �
   intro v
   have hαsmul : ∀ (a : ZMod 3) (x : Fin 3 → ZMod 3), α (a • x) = a • α x := by
     intro a x
-    rw [zmod_smul_eq_nsmul_val a x, map_nsmul, zmod_smul_eq_nsmul_val a (α x)]
+    rw [zmod_smul_eq_nsmul a x, map_nsmul, zmod_smul_eq_nsmul a (α x)]
   have hexp : α v = ∑ j, (v j * ε' j) • stdBasis (τ j) := by
     calc α v = α (∑ j, v j • stdBasis j) := by rw [sum_smul_stdBasis_eq v]
       _ = ∑ j, α (v j • stdBasis j) := map_sum α _ Finset.univ

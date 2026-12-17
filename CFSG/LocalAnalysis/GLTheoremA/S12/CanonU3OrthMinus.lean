@@ -12,6 +12,7 @@ import CFSG.GroupTheory.WeirSylow.OrthogonalOrders
 import CFSG.LocalAnalysis.StandardType.MarkingClassical
 import CFSG.RankThree.PartOne.S11d.LieCentralizerPOmega
 import CFSG.RankThree.PartTwo.Sec8.Item82OneProofCases
+import CFSG.Mathlib.Algebra.Ring.Parity
 
 public section
 
@@ -89,7 +90,7 @@ theorem U3CoreHyp.exists_orthMinus_model {S : Type} [Group S] [Finite S] {labL :
   have hl4 : 4 ≤ l := by omega
   have hm_odd : Odd m := h.odd_labL_n
   have h3m : 3 ∣ 2 ^ m + 1 :=
-    CFSG.RankThree.PartTwo.Sec8.Item82OneProof.three_dvd_two_pow_add_one_of_odd hm_odd
+    three_dvd_two_pow_add_one hm_odd
   have hlab : GGOrthRestLabel 3 ⟨.twD, l, m⟩ := ⟨hl4, Or.inl ⟨rfl, h3m⟩⟩
   have hl : LargeEvenLabelAll ⟨.twD, l, m⟩ fun R _ _ _ => GGTorusLift 3 (l - 1) R :=
     LargeEvenLabelAll.mono (fun _ _ I _ hP => hP.2)
@@ -100,7 +101,7 @@ theorem U3CoreHyp.exists_orthMinus_model {S : Type} [Group S] [Finite S] {labL :
   obtain ⟨K, hKf, hKfin, b, c, hKcard, hbc, ⟨_e⟩, ⟨s, hs⟩⟩ :=
     innDiagKind_twD_data_orthMinus h.center_eq_bot rfl hr2 hr3 h.innDiagKind
   have hs3 : s ^ 3 = 1 := by
-    apply CFSG.HardMathSupport.Lang.Triality.conj_injective_of_center_eq_bot h.center_eq_bot
+    apply conj_injective_of_center_bot h.center_eq_bot
     rw [map_pow, hs, h.pow_three, map_one]
   have hs1 : s ≠ 1 := by
     intro h1
@@ -151,7 +152,7 @@ theorem u3CoreOn_orthMinus :
   have hfix : CFSG.HardMathSupport.Solomon.Coordinator.fixSubgroup β =
       Subgroup.centralizer ({s} : Set S) := by
     rw [← hs]
-    exact CFSG.HardMathSupport.Dickson.SuzukiReeB.fixSubgroup_conj s
+    exact HardMathSupport.Solomon.Coordinator.b3Lie_fixSubgroup_conj s
   have hJcomp : CFSG.Open.IsComponentOf J (Subgroup.centralizer ({s} : Set S)) := by
     have h1 := h.isComponentOf
     rwa [hfix] at h1

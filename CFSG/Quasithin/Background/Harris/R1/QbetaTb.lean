@@ -2,6 +2,9 @@ module
 
 public import CFSG.Quasithin.Background.Harris.R1.QbetaData
 public import CFSG.Quasithin.Background.F1Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
 
 public section
 
@@ -98,7 +101,7 @@ theorem V_le_of_normal {N : Subgroup G} (hNQ : N ≤ Q) (hN1 : N ≠ ⊥)
     have := hconjN g⁻¹ (P.inv_mem h.hg) z' hzp
     have e : g⁻¹ * z' * g⁻¹⁻¹ = z := by rw [hz']; group
     rwa [e] at this
-  obtain ⟨w0, hw0W, hw0Q⟩ := IsConcreteLE.not_le_iff_exists.mp h.vh.wq
+  obtain ⟨w0, hw0W, hw0Q⟩ := not_le_iff_exists_mem_notMem.mp h.vh.wq
   have hw0S : w0 ∈ S := h.vh.ws hw0W
   rcases h.V_cases huV with h1 | h1 | h1 | h1
   · exact absurd h1 hu1
@@ -170,26 +173,6 @@ theorem comm_Tb_V {t v : G} (ht : t ∈ M ⊓ conjSub g M) (hv : v ∈ Z ⊔ con
   calc t * v = (t * v * t⁻¹ * v⁻¹) * (v * t) := by group
     _ = v * t := by rw [h1, one_mul]
 
-omit h in
-omit [Finite G] in
-theorem le_normalizer_of_comm {H L : Subgroup G} (hc : ∀ x ∈ H, ∀ a ∈ L, x * a = a * x) :
-    H ≤ Subgroup.normalizer (L : Set G) := by
-  intro x hx
-  rw [Subgroup.mem_normalizer_iff]
-  intro a
-  have e : ∀ x' ∈ H, ∀ a' ∈ L, x' * a' * x'⁻¹ = a' := fun x' hx' a' ha' => by
-    rw [hc x' hx' a' ha']
-    group
-  constructor
-  · intro ha
-    rw [e x hx a ha]
-    exact ha
-  · intro ha
-    have := e x⁻¹ (H.inv_mem hx) _ ha
-    have e2 : x⁻¹ * (x * a * x⁻¹) * x⁻¹⁻¹ = a := by group
-    rw [e2] at this
-    rwa [← this] at ha
-
 omit [Finite G] in
 theorem X0V_normal :
     P ≤ Subgroup.normalizer
@@ -198,19 +181,19 @@ theorem X0V_normal :
   set X0 := D ⊓ Tb with hX0
   set V := Z ⊔ conjSub g Z with hV
   have hQX : Q ≤ Subgroup.normalizer (X0 : Set G) :=
-    F7.le_normalizer_inf (fun q hq => h.hDS (h.vh.qs hq))
+    LocalAnalysis.SteinbergBV.ConstantRank.le_normalizer_inf (fun q hq => h.hDS (h.vh.qs hq))
       (fun q hq => h.Tb_normal (h.vh.sp (h.vh.qs hq)))
   have hQV : Q ≤ Subgroup.normalizer (V : Set G) := fun q hq => h.hVN (h.vh.sp (h.vh.qs hq))
   have hVX : V ≤ Subgroup.normalizer (X0 : Set G) :=
-    le_normalizer_of_comm (fun v hv a ha => (h.comm_Tb_V ha.2 hv).symm)
+    shift_le_normalizer_of_comm (fun v hv a ha => (h.comm_Tb_V ha.2 hv).symm)
   have hWX : W ≤ Subgroup.normalizer (X0 : Set G) :=
-    le_normalizer_of_comm (fun w hw a ha => (h.hDc a ha.1 w hw).symm)
+    shift_le_normalizer_of_comm (fun w hw a ha => (h.hDc a ha.1 w hw).symm)
   have hWV : W ≤ Subgroup.normalizer (V : Set G) := fun w hw =>
     h.hVN (h.vh.sp (h.vh.ws hw))
   have hQK : Q ≤ Subgroup.normalizer ((X0 ⊔ V : Subgroup G) : Set G) :=
-    F1.le_normalizer_sup hQX hQV
+    A1a.le_normalizer_sup hQX hQV
   have hWK : W ≤ Subgroup.normalizer ((X0 ⊔ V : Subgroup G) : Set G) :=
-    F1.le_normalizer_sup hWX hWV
+    A1a.le_normalizer_sup hWX hWV
   have hmem : ∀ k ∈ X0 ⊔ V, ∃ a ∈ X0, ∃ v ∈ V, k = a * v := fun k hk =>
     (F1.mem_sup_iff_exists_mul_of_normalizes hVX).mp hk
   have hconjg : ∀ w' ∈ conjSub g W, ∀ k ∈ X0 ⊔ V, w' * k * w'⁻¹ ∈ X0 ⊔ V := by
@@ -248,7 +231,7 @@ theorem X0V_normal :
     exact sup_le hQK hWK
   have hSg : conjSub g S ≤ Subgroup.normalizer ((X0 ⊔ V : Subgroup G) : Set G) := by
     have hgS : conjSub g S = Q ⊔ conjSub g W := by
-      rw [← VertT.S_eq h.vh, conjSub_sup, conjSub_eq_of_mem_normalizer (h.vh.qn h.hg)]
+      rw [← VertT.S_eq h.vh, conjSub_sup, SzVB.OddAux.conjSub_eq_of_mem_normalizer' (h.vh.qn h.hg)]
     rw [hgS]
     exact sup_le hQK hgW
   rw [← VertT.sup_conjSub_S h.vh h.hg h.hyg h.hyS]
@@ -261,10 +244,10 @@ theorem N1_le :
   set X0 := D ⊓ Tb with hX0
   set V := Z ⊔ conjSub g Z with hV
   have hQX : Q ≤ Subgroup.normalizer (X0 : Set G) :=
-    F7.le_normalizer_inf (fun q hq => h.hDS (h.vh.qs hq))
+    LocalAnalysis.SteinbergBV.ConstantRank.le_normalizer_inf (fun q hq => h.hDS (h.vh.qs hq))
       (fun q hq => h.Tb_normal (h.vh.sp (h.vh.qs hq)))
   have hVX : V ≤ Subgroup.normalizer (X0 : Set G) :=
-    le_normalizer_of_comm (fun v hv a ha => (h.comm_Tb_V ha.2 hv).symm)
+    shift_le_normalizer_of_comm (fun v hv a ha => (h.comm_Tb_V ha.2 hv).symm)
   rw [Subgroup.commutator_le]
   intro q hq k hk
   obtain ⟨a, ha, v, hv, rfl⟩ := (F1.mem_sup_iff_exists_mul_of_normalizes hVX).mp hk
@@ -289,9 +272,9 @@ theorem N1_normal :
     P ≤ Subgroup.normalizer
       ((⁅Q, (D ⊓ (M ⊓ conjSub g M)) ⊔ (Z ⊔ conjSub g Z)⁆ : Subgroup G) : Set G) := by
   intro p hp
-  apply Vert.mem_normalizer_of_conjSub_eq
-  rw [← conjSub_commutator, conjSub_eq_of_mem_normalizer (h.vh.qn hp),
-    conjSub_eq_of_mem_normalizer (h.X0V_normal hp)]
+  apply SBc13.mem_normalizer_of_conjSub_eq_self
+  rw [← conjSub_commutator, SzVB.OddAux.conjSub_eq_of_mem_normalizer' (h.vh.qn hp),
+    SzVB.OddAux.conjSub_eq_of_mem_normalizer' (h.X0V_normal hp)]
 
 theorem D_inf_conjSub_M_le_Z : D ⊓ conjSub g M ≤ Z := by
   set Tb := M ⊓ conjSub g M with hTb
@@ -303,7 +286,7 @@ theorem D_inf_conjSub_M_le_Z : D ⊓ conjSub g M ≤ Z := by
   have hKQ : X0 ⊔ V ≤ Q := sup_le hX0Q hVQ
   have hN1 : ⁅Q, X0 ⊔ V⁆ = ⊥ := by
     by_contra hne
-    have hVN := h.V_le_of_normal (N := ⁅Q, X0 ⊔ V⁆) (Vert.commutator_le_of_le le_rfl hKQ) hne
+    have hVN := h.V_le_of_normal (N := ⁅Q, X0 ⊔ V⁆) (commutator_le_of_le1424 le_rfl hKQ) hne
       h.N1_normal
     have hz'X : g * z * g⁻¹ ∈ X0 := h.N1_le (hVN (Subgroup.mem_sup_right h.zg_mem))
     have hz'W : g * z * g⁻¹ ∈ W := h.V_le_W (Subgroup.mem_sup_right h.zg_mem)

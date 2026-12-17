@@ -65,7 +65,6 @@ import CFSG.LocalAnalysis.AGLEmbedding.OneSmallGEVNormalThreeKFacts
 import CFSG.LocalAnalysis.AGLEmbeddingD2.AltThreeRank
 import CFSG.LocalAnalysis.AGLEmbeddingD2.L2Case
 import CFSG.LocalAnalysis.AGLEmbeddingD2.LieCharCases
-import CFSG.LocalAnalysis.AGLEmbeddingD2.Survivor
 import CFSG.LocalAnalysis.ComponentClassification.AschbacherComponentInvolutionFitting
 import CFSG.LocalAnalysis.ComponentClassification.AschbacherComponentInvolutionMoved
 import CFSG.LocalAnalysis.ComponentClassification.AschbacherTheorem5Containment
@@ -83,22 +82,12 @@ import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.FamilyU3Top
 import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.X1Engine
 import CFSG.LocalAnalysis.QuasithinUnique.Unconstrained.L2_5_19Defs
 import CFSG.Monster.AxisCount.HSIdentBaby
-import CFSG.Monster.AxisCount.HSIdentRec0
-import CFSG.Monster.AxisCount.HSIdentRec1
-import CFSG.Monster.AxisCount.HSIdentRec2
-import CFSG.Monster.AxisCount.HSIdentRec3
-import CFSG.Monster.AxisCount.HSIdentRec4
-import CFSG.Monster.AxisCount.HSIdentRec5
-import CFSG.Monster.AxisCount.HSIdentRec6
-import CFSG.Monster.AxisCount.HSIdentRec7
 import CFSG.Monster.AxisCount.HSIdentSmall
 import CFSG.Quasithin.Background.A3Structure314Defs
 import CFSG.Quasithin.Background.C1PackS15212C
 import CFSG.Quasithin.Background.C1PackS1531Top
 import CFSG.Quasithin.Background.C2PushThree
-import CFSG.Quasithin.Background.D2
 import CFSG.Quasithin.Background.D2Cyclic
-import CFSG.Quasithin.Background.E3
 import CFSG.Quasithin.Background.E3Nprime
 import CFSG.Quasithin.Background.E3Uniq
 import CFSG.Quasithin.Background.F918H5
@@ -137,7 +126,6 @@ import CFSG.Quasithin.Vol2.KGFactC31RuRefBase
 import CFSG.RankThree.Native.ONSevenDefs
 import CFSG.RankThree.Native.ONSevenRestrict
 import CFSG.RankThree.PartOne.SPOR.OuterSimple
-import CFSG.Sporadic.Fi22
 import CFSG.Sporadic.FischerOddCore.Fi23T2Card
 import CFSG.Sporadic.HeldB.Common
 import CFSG.Sporadic.Schreier.J4SNoCompCover
@@ -145,30 +133,22 @@ import CFSG.Sporadic.Schreier.J4SRank
 import CFSG.Sporadic.SuzOddCore.GraphData
 import CFSG.Sporadic.SuzOddCore.SmallActionData
 import Certificates.Certificate10027
-import Certificates.Certificate10107
-import Certificates.Certificate10108
-import Certificates.Certificate10110
-import Certificates.Certificate10111
-import Certificates.Certificate131101Base
-import Certificates.Certificate13620Base
 import Certificates.Certificate16018
 import Certificates.Certificate16041
-import Certificates.Certificate2098
-import Certificates.Certificate2103
-import Certificates.Certificate2108
-import Certificates.Certificate2109
-import Certificates.Certificate2274
 import Certificates.Certificate2323
 import Certificates.Certificate6006
-import Certificates.Certificate7233Base
 import Certificates.Certificate8137
 import Certificates.Certificate8138
 import Certificates.Certificate8139
 import Certificates.Certificate8140
 import Certificates.Certificate8141
-import Certificates.Certificate8145
 import Certificates.Certificate8146
 import Certificates.Data.Fi22PairSize
+import CFSG.YGroups.Y443.Native.BrayWords
+import CFSG.Sporadic.SmallOddCore.HSWordBoundInputs
+meta import Certificates.Certificate2097
+import Certificates.Kernel.SporSch.HN.Pt2108
+meta import Certificates.Kernel.SporSch.HN.Pt2108
 
 public section
 
@@ -296,7 +276,7 @@ theorem spMarking_holds :
     obtain ⟨hBN, hBI⟩ := hP'
     let := hKfield
     let := hKfinite
-    have hchar : CharP K 2 := CFSG.RankThree.PartOne.charP_two_of_card_eq_pow hKcard
+    have hchar : CharP K 2 := HardMathSupport.Solomon.Coordinator.YS08.LieQ.charP_two_of_card_two_pow' hKcard
     let : CharP K 2 := hchar
     have h2 : (2 : K) = 0 := CharP.cast_eq_zero K 2
     refine ⟨K, hKfield, hKfinite, hKcard, hm2, θ', ?_⟩
@@ -315,7 +295,7 @@ theorem spMarking_holds :
     obtain ⟨hBN, hBI⟩ := hP'
     let := hKfield
     let := hKfinite
-    have hchar : CharP K 2 := CFSG.RankThree.PartOne.charP_two_of_card_eq_pow hKcard
+    have hchar : CharP K 2 := HardMathSupport.Solomon.Coordinator.YS08.LieQ.charP_two_of_card_two_pow' hKcard
     let : CharP K 2 := hchar
     have h2 : (2 : K) = 0 := CharP.cast_eq_zero K 2
     refine ⟨K, hKfield, hKfinite, hKcard, hm2, θ', ?_⟩

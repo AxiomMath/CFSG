@@ -17,19 +17,6 @@ section Alt
 
 variable {G : Type*} [Group G]
 
-theorem isPerfect_of_alt_five (e : G ≃* ↥(alternatingGroup (Fin 5))) : Group.IsPerfect G := by
-  have h : Group.IsPerfect ↥(alternatingGroup (Fin 5)) :=
-    Group.isPerfect_def.2 (commutator_alternatingGroup_eq_top (by simp))
-  exact Group.IsPerfect.ofSurjective (f := e.symm.toMonoidHom) e.symm.surjective
-
-theorem commutator_eq_top_of_alt_five (e : G ≃* ↥(alternatingGroup (Fin 5))) :
-    commutator G = ⊤ :=
-  Group.isPerfect_def.1 (isPerfect_of_alt_five e)
-
-theorem natCard_of_alt_five (e : G ≃* ↥(alternatingGroup (Fin 5))) : Nat.card G = 60 := by
-  rw [Nat.card_congr e.toEquiv, nat_card_alternatingGroup]
-  simp [Nat.factorial]
-
 end Alt
 
 section Kappa
@@ -57,13 +44,6 @@ theorem kappa_comm {K : Type} [Field K] [Algebra (ZMod 2) K]
   refine Subtype.ext ?_
   rw [coe_restrictHom]
   exact h1.symm
-
-theorem restrictHom_injective (hI : Invariant H I) (hfaith : FaithfulOn H I) :
-    Function.Injective (restrictHom H I hI) := by
-  rw [injective_iff_map_eq_one]
-  intro k hk
-  have h1 := faithfulOn_iff.1 hfaith (k : GLV V) k.2 (restrictHom_eq_one_iff.1 hk)
-  exact Subtype.ext h1
 
 end Kappa
 

@@ -46,16 +46,6 @@ theorem ginv_sup {K₁ K₂ : Subgroup (MulAut V)} {A : Subgroup V} (h₁ : GInv
   have hK₂ : K₂ ≤ stabSub A := fun k hk a ha => ⟨h₂ k hk a ha, h₂ k⁻¹ (K₂.inv_mem hk) a ha⟩
   exact fun g hg a ha => ((sup_le hK₁ hK₂) hg a ha).1
 
-theorem ne_bot_of_isQuasisimple {K : Subgroup (MulAut V)} (hK : CFSG.Open.IsQuasisimple ↥K) :
-    K ≠ ⊥ := by
-  intro hbot
-  have hnt : Nontrivial (↥K ⧸ Subgroup.center ↥K) := hK.2.toNontrivial
-  have hone : ∀ k : ↥K, k = 1 := fun k => Subtype.ext (Subgroup.mem_bot.mp (hbot ▸ k.2))
-  obtain ⟨a, b, hab⟩ := exists_pair_ne (↥K ⧸ Subgroup.center ↥K)
-  obtain ⟨k₁, rfl⟩ := QuotientGroup.mk_surjective a
-  obtain ⟨k₂, rfl⟩ := QuotientGroup.mk_surjective b
-  exact hab (by rw [hone k₁, hone k₂])
-
 end Stab
 
 section Pair
@@ -75,7 +65,7 @@ theorem mem_K'_iff (h : DiagPre K K' Y t) {x : MulAut V} :
 omit [Finite V] in
 theorem K'_ne_bot (h : DiagPre K K' Y t) : K' ≠ ⊥ := by
   intro hbot
-  apply ne_bot_of_isQuasisimple h.quasi
+  apply LocalAnalysis.UniquenessCase.PartTwo.s16t3_quasisimple_ne_bot h.quasi
   rw [h.Kconj] at hbot
   exact (Subgroup.map_eq_bot_iff_of_injective _ (MulAut.conj t).injective).mp hbot
 

@@ -6,6 +6,8 @@ public import CFSG.LocalAnalysis.ComponentClassification.BurgoyneSpCent
 public import CFSG.LieType.Steinberg.CentralExt.SymplecticPerfect
 public import CFSG.ClassicalInvolution.Orders.OrthogonalIndex
 public import CFSG.LocalAnalysis.ComponentClassification.CatalogueBSymplecticBLinearBranches
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.Mathlib.LinearAlgebra.QuadraticForm.IsometryEquiv
 
 public noncomputable section
 
@@ -45,11 +47,6 @@ theorem card_fixed_dvd_card_mul_onQuotient {X : Type*} [Group X] [Finite X] (Z :
   exact Nat.mul_dvd_mul (Subgroup.card_dvd_of_injective ι hι)
     (Subgroup.card_subgroup_dvd_card _)
 
-theorem two_pow_dvd_of_two_pow_succ_dvd_two_mul {n m : ℕ} (h : 2 ^ (n + 1) ∣ 2 * m) :
-    2 ^ n ∣ m := by
-  rw [pow_succ, mul_comm] at h
-  exact Nat.dvd_of_mul_dvd_mul_left (by norm_num) h
-
 theorem dvd_two_of_pos_of_le_two {c : ℕ} (h0 : 0 < c) (h2 : c ≤ 2) : c ∣ 2 := by
   interval_cases c <;> norm_num
 
@@ -58,27 +55,10 @@ theorem eight_dvd_card_SL_two {k : Type} [Field k] [Finite k] (hq : Odd (Nat.car
   rw [CFSG.SL2MinimalFaithful.card_specialLinearGroup_fin_two]
   exact (Nat.eight_dvd_sq_sub_one_of_odd hq).mul_left _
 
-open CFSG.LocalAnalysis.ComponentInitial.SymplecticTorusWeyl in
-theorem lam_injective {r : ℕ} {k : Type} [Field k] (i : Fin r) :
-    Function.Injective (lam (r := r) (k := k) i) := by
-  intro g h hgh
-  have hm := congrArg (fun x : StatedSp r k => ((x : GL (Fin r ⊕ Fin r) k) :
-    Matrix (Fin r ⊕ Fin r) (Fin r ⊕ Fin r) k)) hgh
-  simp only [coe_lam] at hm
-  have hne : (Sum.inl i : Fin r ⊕ Fin r) ≠ Sum.inr i := Sum.inl_ne_inr
-  obtain ⟨a1, a2, a3, a4⟩ := pairMat_apply_pair hne (g : Matrix (Fin 2) (Fin 2) k)
-  obtain ⟨b1, b2, b3, b4⟩ := pairMat_apply_pair hne (h : Matrix (Fin 2) (Fin 2) k)
-  ext x y
-  fin_cases x <;> fin_cases y
-  · simpa [← a1, ← b1] using congrFun (congrFun hm (Sum.inl i)) (Sum.inl i)
-  · simpa [← a2, ← b2] using congrFun (congrFun hm (Sum.inl i)) (Sum.inr i)
-  · simpa [← a3, ← b3] using congrFun (congrFun hm (Sum.inr i)) (Sum.inl i)
-  · simpa [← a4, ← b4] using congrFun (congrFun hm (Sum.inr i)) (Sum.inr i)
-
 theorem eight_dvd_card_statedSp {r : ℕ} (hr : 1 ≤ r) {k : Type} [Field k] [Finite k]
     (hq : Odd (Nat.card k)) : 8 ∣ Nat.card (StatedSp r k) :=
   (eight_dvd_card_SL_two hq).trans
-    (Subgroup.card_dvd_of_injective _ (lam_injective (r := r) (k := k) ⟨0, hr⟩))
+    (Subgroup.card_dvd_of_injective _ (Burgoyne.Sp.lam_injective (r := r) (K := k) ⟨0, hr⟩))
 
 theorem eight_dvd_card_isometryGroup {k W : Type} [Field k] [Finite k] [AddCommGroup W]
     [Module k W] [FiniteDimensional k W] (hq : Odd (Nat.card k)) (B : LinearMap.BilinForm k W)
@@ -119,7 +99,7 @@ theorem two_pow_dvd_card_fixed_conjAut {r : ℕ} {k : Type} [Field k] [Finite k]
   have hC := Nat.card_congr Φ.toEquiv
   have hZ := dvd_two_of_pos_of_le_two Nat.card_pos
     (LieType.Steinberg.card_statedScalars_subgroupOf_statedSp_le_two r k)
-  exact two_pow_dvd_of_two_pow_succ_dvd_two_mul
+  exact two_pow_dvd_of_dvd_two_mul
     ((hC ▸ h).trans (hfix.trans (Nat.mul_dvd_mul_right hZ _)))
 
 section Orthogonal
@@ -241,12 +221,6 @@ theorem card_scalarSigns_subgroupOf_orthogonalDerived_of_odd {k W : Type} [Field
         (negOrthogonal_not_mem_orthogonalDerived h2 Q hodd)
   rw [key a, key b]
 
-theorem polar_map_isometryEquiv {K : Type} [Field K] {V₁ V₂ : Type*} [AddCommGroup V₁]
-    [Module K V₁] [AddCommGroup V₂] [Module K V₂] {Q₁ : QuadraticForm K V₁}
-    {Q₂ : QuadraticForm K V₂} (e : Q₁.IsometryEquiv Q₂) (x y : V₁) :
-    polar Q₂ (e x) (e y) = polar Q₁ x y := by
-  simp only [polar, ← map_add, e.map_app]
-
 @[expose] def hypPairMap {K : Type} [Field K] {V₁ V₂ : Type*} [AddCommGroup V₁]
     [Module K V₁] [AddCommGroup V₂] [Module K V₂] {Q₁ : QuadraticForm K V₁}
     {Q₂ : QuadraticForm K V₂} (e : Q₁.IsometryEquiv Q₂)
@@ -255,15 +229,15 @@ theorem polar_map_isometryEquiv {K : Type} [Field K] {V₁ V₂ : Type*} [AddCom
   f := e P.f
   Q_e := by rw [e.map_app]; exact P.Q_e
   Q_f := by rw [e.map_app]; exact P.Q_f
-  polar_ef := by rw [polar_map_isometryEquiv]; exact P.polar_ef
+  polar_ef := by rw [polar_isometryEquiv]; exact P.polar_ef
 
 theorem hypPairMap_orth {K : Type} [Field K] {V₁ V₂ : Type*} [AddCommGroup V₁]
     [Module K V₁] [AddCommGroup V₂] [Module K V₂] {Q₁ : QuadraticForm K V₁}
     {Q₂ : QuadraticForm K V₂} (e : Q₁.IsometryEquiv Q₂)
     {P P' : ClassicalGroups.Orthogonal.HypPair Q₁} (h : P.Orth P') :
     (hypPairMap e P).Orth (hypPairMap e P') :=
-  ⟨(polar_map_isometryEquiv _ _ _).trans h.ee, (polar_map_isometryEquiv _ _ _).trans h.ef,
-    (polar_map_isometryEquiv _ _ _).trans h.fe, (polar_map_isometryEquiv _ _ _).trans h.ff⟩
+  ⟨(polar_isometryEquiv _ _ _).trans h.ee, (polar_isometryEquiv _ _ _).trans h.ef,
+    (polar_isometryEquiv _ _ _).trans h.fe, (polar_isometryEquiv _ _ _).trans h.ff⟩
 
 open CFSG.ComponentClassification.CatalogueBOrthogonalLinearFixed in
 theorem index_orthogonalDerived_eq_four {K V : Type} [Field K] [Finite K] [AddCommGroup V]

@@ -13,28 +13,6 @@ open scoped MatrixGroups
 
 variable {K : Type} [Field K]
 
-theorem HSL_mul' (a b : Kˣ) : HSL a * HSL b = HSL (a * b) := by
-  apply SL2_ext <;> simp [coe_HSL, Matrix.mul_apply, Fin.sum_univ_two, mul_comm]
-
-theorem HSL_one' : HSL (1 : Kˣ) = (1 : SL2 K) := by
-  apply SL2_ext <;> simp [coe_HSL]
-
-theorem HSL_neg_one_eq : HSL (-1 : Kˣ) = (-1 : SL2 K) := by
-  apply SL2_ext <;> simp [coe_HSL]
-
-theorem HSL_pow (a : Kˣ) (m : ℕ) : (HSL a : SL2 K) ^ m = HSL (a ^ m) := by
-  induction m with
-  | zero => simp [HSL_one']
-  | succ m ih => rw [pow_succ, ih, HSL_mul', ← pow_succ]
-
-theorem WSL_mul_WSL' : (WSL : SL2 K) * WSL = -1 := by
-  apply SL2_ext <;> simp [coe_WSL, Matrix.mul_apply, Fin.sum_univ_two]
-
-theorem WSL_conj_HSL (a : Kˣ) : (WSL : SL2 K) * HSL a * WSL⁻¹ = HSL a⁻¹ := by
-  have h1 : (WSL : SL2 K) * HSL a = HSL a⁻¹ * WSL := by
-    apply SL2_ext <;> simp [coe_WSL, coe_HSL, Matrix.mul_apply, Fin.sum_univ_two]
-  rw [h1, mul_assoc, mul_inv_cancel, mul_one]
-
 
 theorem matrix_scalar_of_comm (P : Matrix (Fin 2) (Fin 2) K)
     (hu : P * !![1, 1; 0, 1] = !![1, 1; 0, 1] * P) (hv : P * !![1, 0; 1, 1] = !![1, 0; 1, 1] * P) :
@@ -194,7 +172,7 @@ theorem rho_neg_one_sq : T.ρ₁ (-1) * T.ρ₁ (-1) = 1 := by
 
 theorem rho₂_neg_one : T.ρ₂ (-1) = T.ρ₁ (-1) := by
   have := T.neg
-  rw [HSL_neg_one_eq] at this
+  rw [ClassicalInvolution.ModelFacts.Levi.HSL_neg_one_eq_neg_one_A2] at this
   exact this.symm
 
 theorem qpData_caseI (h2 : (2 : K) ≠ 0) {n : ℕ} {c w : SL2 K} (hn : 2 ≤ n)
@@ -238,7 +216,7 @@ theorem qpData_caseI (h2 : (2 : K) ≠ 0) {n : ℕ} {c w : SL2 K} (hn : 2 ≤ n)
     exact T.g_notMem_range (hle hmem)
 
 theorem g_sq_of_neg_one (hl : T.l = -1) : T.g * T.g = 1 := by
-  rw [T.sq, hl, T.neg, ← map_mul, HSL_mul', show (-1 : Kˣ) * -1 = 1 by simp, HSL_one', map_one]
+  rw [T.sq, hl, T.neg, ← map_mul, RankThree.PartOne.HSL_mul_HSL', show (-1 : Kˣ) * -1 = 1 by simp, LieType.Chevalley.HSL_one, map_one]
 
 theorem qpData_caseII (h2 : (2 : K) ≠ 0) {n s : ℕ} {c w : SL2 K} (hn : 2 ≤ n) (hs : Odd s)
     (hc : c ^ (2 ^ n) = 1) (hc2 : c ^ (2 ^ (n - 1)) = -1) (hw : w * w = -1)

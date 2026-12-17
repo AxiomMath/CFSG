@@ -99,7 +99,7 @@ theorem isMaxSubgroupIn_of_overBool2 {X T : Subgroup G} (hT : IsSylowTwoOf T X)
       · exact le_of_image_le (hQT.trans (T_le_lift C₂ h2.le)) hSX (by rw [hS, image_lift])
       · exact le_of_image_le hpS (lift_le C₂) (by rw [hS, image_lift])
     · refine Or.inr (Or.inr (Or.inr (le_antisymm hSX ?_)))
-      exact le_of_image_le hpS le_rfl (by rw [hS, imageOTwoQuot_self_eq_top])
+      exact le_of_image_le hpS le_rfl (by rw [hS, QA12.imageOTwoQuot_self])
   have hTlt₁ : T < lift C₁ := by
     refine lt_of_le_of_ne (T_le_lift C₁ h1.le) fun hEq => ?_
     have := image_lift C₁
@@ -118,12 +118,12 @@ theorem isMaxSubgroupIn_of_overBool2 {X T : Subgroup G} (hT : IsSylowTwoOf T X)
     rwa [image_lift, image_lift] at this)
   have hnX₁ : lift C₁ ≠ X := fun hEq => h21 (by
     have := image_lift C₁
-    rw [hEq, imageOTwoQuot_self_eq_top] at this
+    rw [hEq, QA12.imageOTwoQuot_self] at this
     rw [← this]
     exact le_top)
   have hnX₂ : lift C₂ ≠ X := fun hEq => h12 (by
     have := image_lift C₂
-    rw [hEq, imageOTwoQuot_self_eq_top] at this
+    rw [hEq, QA12.imageOTwoQuot_self] at this
     rw [← this]
     exact le_top)
   have hmax₁ : IsMaxSubgroupIn X (lift C₁) := by

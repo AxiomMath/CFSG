@@ -1,6 +1,11 @@
 module
 
 public import CFSG.Quasithin.H13.U3L14E5
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Adapters.StatedClassicalUnitaryOrders
 
 public section
 
@@ -10,35 +15,6 @@ open Subgroup CFSG.Open CFSG.Blueprint CFSG.Quasithin CFSG.QuasithinUnique
 open scoped IsMulCommutative commutatorElement
 
 variable {G : Type} [Group G] [Finite G]
-
-theorem inf_pCoreOf_le {K J : Subgroup G} (hKJ : K ≤ J) :
-    K ⊓ pCoreOf 2 J ≤ pCoreOf 2 K := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  exact LieType.BorelTits.le_pCoreOf_of_le_normalizer 2 inf_le_left
-    (fun k hk => mem_normalizer_inf (le_normalizer hk)
-      (LieType.BorelTits.le_normalizer_pCoreOf 2 J (hKJ hk)))
-    ((LieType.BorelTits.pCoreOf_isPGroup 2 J).to_le inf_le_right)
-
-omit [Finite G] in
-theorem normalizer_le_of_characteristic {B C : Subgroup G} (hCB : C ≤ B)
-    (hc : (C.subgroupOf B).Characteristic) :
-    normalizer (B : Set G) ≤ normalizer (C : Set G) := by
-  have key : ∀ g ∈ normalizer (B : Set G), ∀ c ∈ C, g * c * g⁻¹ ∈ C := by
-    intro g hg c hc'
-    set φ := B.normalizerMonoidHom ⟨g, hg⟩ with hφ
-    have hinv : (φ⁻¹ : MulAut ↥B) (φ ⟨c, hCB hc'⟩) = ⟨c, hCB hc'⟩ := by
-      rw [← MulAut.mul_apply, inv_mul_cancel, MulAut.one_apply]
-    have h2 : φ ⟨c, hCB hc'⟩ ∈ (C.subgroupOf B).comap (φ⁻¹).toMonoidHom := by
-      rw [mem_comap, MulEquiv.coe_toMonoidHom, hinv]
-      exact mem_subgroupOf.mpr hc'
-    rw [hc.fixed, mem_subgroupOf, hφ, Subgroup.normalizerMonoidHom_apply_apply_coe] at h2
-    exact h2
-  intro g hg
-  rw [mem_normalizer_iff]
-  intro c
-  refine ⟨fun h => key g hg c h, fun h => ?_⟩
-  have := key g⁻¹ (inv_mem hg) _ h
-  simpa [mul_assoc] using this
 
 namespace Set14
 
@@ -71,10 +47,10 @@ theorem block_of_stmt13_3_10 (h1332 : Stmt13_3_2) (h1310 : Stmt13_3_10)
   have hchar : ¬ CharNormal (baum (pCoreOf 2 (Lp ⊔ T))) (L ⊔ T) := by
     rintro ⟨C, hCB, hC1, hc, hLTC⟩
     apply hB
-    refine (normalizer_le_of_characteristic hCB hc).trans ?_
+    refine (normalizer_le_normalizer_of_characteristic hCB hc).trans ?_
     have hC2 : IsPGroup 2 C := (LieType.BorelTits.pCoreOf_isPGroup 2 (Lp ⊔ T)).to_le
       (hCB.trans inf_le_left)
-    obtain ⟨M', hM', hM'le⟩ := exists_maxTwoLocal_ge
+    obtain ⟨M', hM', hM'le⟩ := NQBlock.exists_maxTwoLocal_ge_of_isTwoLocal
       (⟨C, hC1, hC2, rfl⟩ : IsTwoLocal (normalizer (C : Set G)))
     have := S.uniq M' hM' (hLTC.trans hM'le)
     exact this ▸ hM'le
@@ -82,11 +58,11 @@ theorem block_of_stmt13_3_10 (h1332 : Stmt13_3_2) (h1310 : Stmt13_3_10)
   obtain ⟨-, -, -, hab, hmod⟩ := hall V S.irr
   rcases hmod with ⟨h5, -⟩ | ⟨h6, -⟩ | ⟨-, hc2, -⟩ | ⟨hl, -, -⟩ | ⟨hu, -, -⟩
   ·
-    obtain ⟨e⟩ := A6.nonempty_mulEquiv_of_realizes (A6.altDn_faithful (by norm_num)) h5
+    obtain ⟨e⟩ := A6.nonempty_mulEquiv_of_realizes (altDn_faithful_of_five_le (by norm_num)) h5
     exact (hA5.false e).elim
   ·
     obtain ⟨h1, h2⟩ := hA6 (Or.inl (A6.nonempty_mulEquiv_of_realizes
-      (A6.altDn_faithful (by norm_num)) h6))
+      (altDn_faithful_of_five_le (by norm_num)) h6))
     rcases h1 with h | h | h
     · exact (hchar h).elim
     · exact Or.inr h
@@ -103,8 +79,8 @@ theorem block_of_stmt13_3_10 (h1332 : Stmt13_3_2) (h1310 : Stmt13_3_10)
     rcases h1 with h | ⟨-, ⟨e⟩, -⟩ | h
     · exact (hchar h).elim
     · exfalso
-      have h3 := card_of_statedClassicalModel_psu_three_three
-        (LieType.Steinberg.statedClassicalModel_of_lieModel (by decide) hu)
+      have h3 := StatedAPI.card_of_statedClassicalModel_psu_three_three
+        (ComponentClassification.HarrisLit.T1.F3FG.lieModel_classical (by decide) hu)
       rw [Nat.card_congr e.toEquiv, nat_card_alternatingGroup, Nat.card_fin] at h3
       exact absurd h3 (by decide)
     · exact (hB (h2 h)).elim
@@ -127,14 +103,14 @@ theorem mem_normalizer_I {K I : Subgroup G} (hD : KData14 T L V V₂ Lp K) (hg :
     S.R1_le_T.trans (le_sup_right.trans (LieType.BorelTits.le_normalizer_pCoreOf 2 (K ⊔ T)))
   have hxN : x ∈ normalizer (N : Set G) := S.mem_normalizer_pCoreOf_KT hD hx
   have hxR : x ∈ normalizer (R : Set G) :=
-    LieType.BorelTits.le_normalizer_pCoreOf 2 (Lp ⊔ T) (mem_sup_left hx)
+    LieType.BorelTits.le_normalizer_pCoreOf 2 (Lp ⊔ T) (Subgroup.mem_sup_left hx)
   have hR2 : IsPGroup 2 R := LieType.BorelTits.pCoreOf_isPGroup 2 (Lp ⊔ T)
   have hmul := relIndex_centralizer_eq_mul (x := x) hNR hRN
   have hIC : I ⊓ C = ⊥ := by
     set W := I ⊓ I.map (MulAut.conj x).toMonoidHom with hW
     have hKW : K ≤ normalizer (W : Set G) := by
       intro k hk
-      refine mem_normalizer_inf (hI.2.2.1 hk) ?_
+      refine LocalAnalysis.WeakClosure81.seven_twelve_root_mem_normalizer_inf (hI.2.2.1 hk) ?_
       have hk' : x⁻¹ * k * x ∈ K := by
         have := (mem_normalizer_iff.mp (hD.Lp_K (inv_mem hx)) k).mp hk
         simpa using this
@@ -194,7 +170,7 @@ theorem mem_normalizer_I {K I : Subgroup G} (hD : KData14 T L V V₂ Lp K) (hg :
     intro t ht
     have htR : t ∈ R := S.inf_le_R1 hD hg ht
     rw [relIndex_eq_one] at h1
-    obtain ⟨n, hn, c, hc, rfl⟩ := (B19Aux.mem_sup_iff_of_le_normalizer
+    obtain ⟨n, hn, c, hc, rfl⟩ := (SignalizerFunctorTheorem.McBride.Near.mem_sup_iff_mul_of_le_normalizer'
       (inf_le_left.trans hRN)).1 (h1 htR)
     have hcx : x * c = c * x := (mem_centralizer_singleton_iff.mp (mem_inf.mp hc).2).symm
     have hmemN : (n * c)⁻¹ * (x * (n * c) * x⁻¹) ∈ N := by
@@ -210,7 +186,7 @@ theorem mem_normalizer_I {K I : Subgroup G} (hD : KData14 T L V V₂ Lp K) (hg :
     have hmemK : (n * c)⁻¹ * (x * (n * c) * x⁻¹) ∈ K :=
       mul_mem (inv_mem (mem_inf.mp ht).2)
         ((mem_normalizer_iff.mp (hD.Lp_K hx) _).mp (mem_inf.mp ht).2)
-    exact inf_pCoreOf_le le_sup_left (mem_inf.mpr ⟨hmemK, hmemN⟩)
+    exact inf_pCoreOf_le_pCoreOf_of_le le_sup_left (mem_inf.mpr ⟨hmemK, hmemN⟩)
   · have : 64 ≤ C.relIndex R := by
       rw [hmul]
       calc 64 = 4 * 16 := by norm_num
@@ -249,10 +225,10 @@ theorem comm_le_I {K I : Subgroup G} (hD : KData14 T L V V₂ Lp K) (hg : ¬ Lp 
       (LieType.BorelTits.pCoreOf_isPGroup 2 J)
   have hRQ : R ≤ normalizer (Q : Set G) :=
     (S.R1_le_T.trans le_sup_right).trans (LieType.BorelTits.le_normalizer_pCoreOf 2 J)
-  have hxJ : x ∈ J := mem_sup_left (mem_sup_right hx)
+  have hxJ : x ∈ J := Subgroup.mem_sup_left (Subgroup.mem_sup_right hx)
   have hxQ : x ∈ normalizer (Q : Set G) := LieType.BorelTits.le_normalizer_pCoreOf 2 J hxJ
   have hxR : x ∈ normalizer (R : Set G) :=
-    LieType.BorelTits.le_normalizer_pCoreOf 2 (Lp ⊔ T) (mem_sup_left hx)
+    LieType.BorelTits.le_normalizer_pCoreOf 2 (Lp ⊔ T) (Subgroup.mem_sup_left hx)
   have hR2 : IsPGroup 2 R := LieType.BorelTits.pCoreOf_isPGroup 2 (Lp ⊔ T)
   have hQ2 : IsPGroup 2 Q := LieType.BorelTits.pCoreOf_isPGroup 2 J
   have hxI : x ∈ normalizer (I : Set G) := hLpI hx
@@ -280,7 +256,7 @@ theorem comm_le_I {K I : Subgroup G} (hD : KData14 T L V V₂ Lp K) (hg : ¬ Lp 
       intro t ht
       have htR : t ∈ R := S.inf_le_R1 hD hg ht
       rw [relIndex_eq_one] at h1
-      obtain ⟨n, hn, c, hc, rfl⟩ := (B19Aux.mem_sup_iff_of_le_normalizer
+      obtain ⟨n, hn, c, hc, rfl⟩ := (SignalizerFunctorTheorem.McBride.Near.mem_sup_iff_mul_of_le_normalizer'
         (inf_le_left.trans hRQ)).1 (h1 htR)
       have hcx : x * c = c * x := (mem_centralizer_singleton_iff.mp (mem_inf.mp hc).2).symm
       have hmemQ : (n * c)⁻¹ * (x * (n * c) * x⁻¹) ∈ Q := by
@@ -297,7 +273,7 @@ theorem comm_le_I {K I : Subgroup G} (hD : KData14 T L V V₂ Lp K) (hg : ¬ Lp 
         mul_mem (inv_mem (mem_inf.mp ht).2)
           ((mem_normalizer_iff.mp (hD.Lp_K hx) _).mp (mem_inf.mp ht).2)
       have hKJ : K ≤ J := le_sup_left.trans le_sup_left
-      exact inf_pCoreOf_le hKJ (mem_inf.mpr ⟨hmemK, hmemQ⟩)
+      exact inf_pCoreOf_le_pCoreOf_of_le hKJ (mem_inf.mpr ⟨hmemK, hmemQ⟩)
     · exact h1
   have hmulR := relIndex_centralizer_eq_mul (x := x) hQR hRQ
   have hmulQ := relIndex_centralizer_eq_mul (x := x) hIQ hQI
@@ -313,7 +289,7 @@ theorem comm_le_I {K I : Subgroup G} (hD : KData14 T L V V₂ Lp K) (hg : ¬ Lp 
     omega
   have hQeq : Q ≤ I ⊔ (Q ⊓ C) := relIndex_eq_one.mp hone
   intro q hq
-  obtain ⟨i, hi, c, hc, rfl⟩ := (B19Aux.mem_sup_iff_of_le_normalizer
+  obtain ⟨i, hi, c, hc, rfl⟩ := (SignalizerFunctorTheorem.McBride.Near.mem_sup_iff_mul_of_le_normalizer'
     (inf_le_left.trans hQI)).1 (hQeq hq)
   have hcx : x * c = c * x := (mem_centralizer_singleton_iff.mp (mem_inf.mp hc).2).symm
   have : x * (i * c) * x⁻¹ * (i * c)⁻¹ = x * i * x⁻¹ * i⁻¹ := by
@@ -408,7 +384,7 @@ theorem false_of_A5 (h1332 : Stmt13_3_2) (h1310 : Stmt13_3_10)
     by_cases hx1 : x = 1
     · rw [hx1]
       exact one_mem _
-    · exact ⟨mem_sup_left (mem_sup_right hx.1), S.comm_le_I hD hg hA5 hB hI hTI hIe hCK hLpI
+    · exact ⟨Subgroup.mem_sup_left (Subgroup.mem_sup_right hx.1), S.comm_le_I hD hg hA5 hB hI hTI hIe hCK hLpI
         hx.1 hx.2 hx1⟩
   have hKC : K ≤ Csub := by
     rw [← hD.eqLp]
@@ -472,7 +448,7 @@ theorem false_of_A5 (h1332 : Stmt13_3_2) (h1310 : Stmt13_3_10)
     simpa using hodd1 _ h1 h2
   have hDQ : D ≤ Q :=
     LieType.BorelTits.le_pCoreOf_of_le_normalizer 2 (inf_le_left.trans hCsubJ)
-      (fun j hj => mem_normalizer_inf (hJC hj) (mem_normalizer_centralizer (hJI hj))) hD2
+      (fun j hj => LocalAnalysis.WeakClosure81.seven_twelve_root_mem_normalizer_inf (hJC hj) (mem_normalizer_centralizer_of_mem_normalizer (hJI hj))) hD2
   apply hg
   rw [S.Lp_eq]
   refine (closure_le _).2 fun x hx => ?_
@@ -503,7 +479,7 @@ theorem false_of_A5 (h1332 : Stmt13_3_2) (h1310 : Stmt13_3_10)
   have hxKQ : x ∈ K ⊔ Q := by
     have : x = (g : G) * c := by rw [hc]; group
     rw [this]
-    exact mul_mem (mem_sup_left hgK) (mem_sup_right hcQ)
+    exact mul_mem (Subgroup.mem_sup_left hgK) (Subgroup.mem_sup_right hcQ)
   obtain ⟨m, hm⟩ := pow_two_mem_of_sup ((LieType.BorelTits.pCoreOf_le 2 J).trans hJK)
     (LieType.BorelTits.pCoreOf_isPGroup 2 J) hxKQ
   have hcop : (2 ^ m).gcd (orderOf x) = 1 :=

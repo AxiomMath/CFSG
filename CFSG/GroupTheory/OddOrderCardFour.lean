@@ -5,16 +5,11 @@ public import Mathlib.GroupTheory.OrderOfElement
 import Mathlib.Data.ZMod.QuotientGroup
 import Mathlib.Tactic.Group
 import Mathlib.Tactic.IntervalCases
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
 namespace CFSG.GroupTheory
-
-theorem commute_of_odd_orderOf_of_commute_sq {G : Type*} [Group G] {g x : G}
-    (hg : Odd (orderOf g)) (h : Commute (g ^ 2) x) : Commute g x := by
-  obtain ⟨m, hm⟩ := exists_pow_eq_self_of_coprime (x := g) (n := 2) hg.coprime_two_right.symm
-  rw [← hm]
-  exact h.pow_left m
 
 theorem conj_eq_self_of_conj_eq_mul_of_odd_orderOf {G : Type*} [Group G] {h s t : G}
     (hodd : Odd (orderOf h)) (hs : h * s * h⁻¹ = s) (hs2 : s * s = 1)
@@ -29,7 +24,7 @@ theorem conj_eq_self_of_conj_eq_mul_of_odd_orderOf {G : Type*} [Group G] {h s t 
     rw [commute_iff_eq, pow_two]
     have := congrArg (· * (h * h)) h2t
     simpa [mul_assoc] using this
-  have hcomm : Commute h t := commute_of_odd_orderOf_of_commute_sq hodd hcomm2
+  have hcomm : Commute h t := CFSG.commute_of_sq_commute hodd hcomm2
   calc h * t * h⁻¹ = (t * h) * h⁻¹ := by rw [hcomm.eq]
     _ = t := by group
 

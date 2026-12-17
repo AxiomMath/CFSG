@@ -52,14 +52,11 @@ public import Certificates.Certificate122
 public import Certificates.Certificate123
 public import Certificates.Certificate1952
 public import Certificates.Certificate2264
-public import Certificates.Certificate2267
 public import Certificates.Certificate3951
 public import Certificates.Certificate8033
-public import Certificates.Certificate8064
 public import Certificates.Certificate13659
 public import Certificates.Certificate13660
 public import Certificates.Certificate707001
-public import Certificates.Certificate707002
 import CFSG.LocalAnalysis.StandardType.GGE6OppRankAut
 import CFSG.LocalAnalysis.StandardType.GGE6OppCompRank
 import CFSG.LocalAnalysis.StandardType.GGE6OppFixedRank
@@ -71,6 +68,7 @@ import CFSG.LocalAnalysis.StandardType.GGD4OddCentInnerModel
 import CFSG.LocalAnalysis.StandardType.GGOneFiveNormalizer
 import CFSG.Mathlib.GroupTheory.InnerElemAbelian
 public import Certificates.Data.E6TableT
+public import CFSG.LocalAnalysis.StandardType.GGTablePThreeE6TwoDefs
 
 public section
 
@@ -104,7 +102,7 @@ theorem ggE6OppOrderThree_label
   obtain ⟨lab, -, hlab, hc⟩ := ggTorsion_E6Opp_unique_label hf
     (ggTorsionDatum_conj_of_e6Opp (by omega) hH hz1 hz3 hJc)
     (fun Q hQ => ((SpFin.layer_eq_of_isComponentOf
-      (by rwa [D4Inner.ggAutFixedSubgroup_conj_eq_centralizer] at hQ)
+      (by rwa [D4Inner.four_ggAutFixed_conj] at hQ)
       (by rw [← hJ]; exact hJc)).symm.trans hJ.symm))
   rcases hc with ⟨h3, rfl⟩ | ⟨h3, rfl⟩ | rfl
   · exact Or.inl ⟨h3, hlab⟩

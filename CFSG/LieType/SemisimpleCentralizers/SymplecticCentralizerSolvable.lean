@@ -5,6 +5,7 @@ public import CFSG.LocalAnalysis.StandardType.GGSixLayerFactsSp
 public import CFSG.Quasithin.Background.A3ComponentsBasic
 public import CFSG.LocalAnalysis.ComponentClassification.LiteratureLocalPComponentCore
 public import CFSG.ThirdParty.QiuzhenCFSG.FeitThompson.BGsection1.PLengthLemmas
+import CFSG.Mathlib.GroupTheory.IsPerfect
 
 public section
 
@@ -30,17 +31,17 @@ theorem isSolvable_statedSp_centralizer_of_hasNormalPComplement
   have hno : ∀ b : β, False := by
     intro b
     have hperf : ⁅S b, S b⁆ = S b :=
-      LayerFacts.ggCommutator_eq_of_isQuasisimple (hSq b)
+      HardMathSupport.Solomon.Coordinator.ChevQ.E6Three.shiftQs_commutator_self (hSq b)
     have hle : S b ≤ ⁅H, H⁆ := by
       rw [← hperf]
       exact Subgroup.commutator_mono (hSC b) (hSC b)
     have hNPCS : CFSG.HasNormalPComplement p ↥(S b) :=
       CFSG.hasNormalPComplement_of_le p hle hNPC
-    have : Group.IsPerfect ↥(S b) := LayerFacts.ggIsPerfect_of_commutator_eq hperf
+    have : Group.IsPerfect ↥(S b) := isPerfect_of_comm_eq hperf
     obtain ⟨N, hN, hcop, hpg⟩ := hNPCS
     have : N.Normal := hN
     have hNtop : N = ⊤ :=
-      CFSG.ComponentClassification.LiteratureLocal.eq_top_of_isPGroup_quotient_of_perfect N hpg
+      eq_top_of_perfect_pgroup_quotient N hpg
     have hcopS : Nat.Coprime p (Nat.card ↥(S b)) := by
       simpa only [hNtop, Subgroup.card_top] using hcop
     exact (hp.coprime_iff_not_dvd).mp hcopS (hdiv b)

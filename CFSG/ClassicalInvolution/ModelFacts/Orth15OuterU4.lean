@@ -5,6 +5,7 @@ public import CFSG.ClassicalInvolution.ModelFacts.Orth15ChainU
 public import CFSG.ClassicalInvolution.ModelFacts.UnitaryAutBlocks
 public import CFSG.ClassicalInvolution.Models.UnitaryFrames.Frame
 public import CFSG.ClassicalInvolution.Phan.Center
+import CFSG.Mathlib.Data.Matrix.Basic
 
 public section
 
@@ -51,29 +52,15 @@ variable (K p f) in
 theorem suMat_mixSU :
     suMat (mixSU K p f) = !![0, 0, 1, 0; 0, 1, 0, 0; -1, 0, 0, 0; 0, 0, 0, 1] := rfl
 
-omit [Finite K] [Fact p.Prime] [CharP K p] in
-theorem blockMat_four_zero (A : Matrix (Fin 2) (Fin 2) K) :
-    blockMat 4 0 A = !![A 0 0, A 0 1, 0, 0; A 1 0, A 1 1, 0, 0; 0, 0, 1, 0; 0, 0, 0, 1] := by
-  ext a b
-  rw [blockMat_apply]
-  fin_cases a <;> fin_cases b <;> simp
-
-omit [Finite K] [Fact p.Prime] [CharP K p] in
-theorem blockMat_four_two (A : Matrix (Fin 2) (Fin 2) K) :
-    blockMat 4 2 A = !![1, 0, 0, 0; 0, 1, 0, 0; 0, 0, A 0 0, A 0 1; 0, 0, A 1 0, A 1 1] := by
-  ext a b
-  rw [blockMat_apply]
-  fin_cases a <;> fin_cases b <;> simp
-
 theorem suMat_blockEmb_zero (A : Su K p f 2) :
     suMat (blockEmb K p f 4 2 0 (by norm_num) A) =
       !![suMat A 0 0, suMat A 0 1, 0, 0; suMat A 1 0, suMat A 1 1, 0, 0; 0, 0, 1, 0; 0, 0, 0, 1] :=
-  by rw [suMat_blockEmb, blockMat_four_zero]
+  by rw [suMat_blockEmb, L6C.blockMat_four_zero]
 
 theorem suMat_blockEmb_two (A : Su K p f 2) :
     suMat (blockEmb K p f 4 2 2 (by norm_num) A) =
       !![1, 0, 0, 0; 0, 1, 0, 0; 0, 0, suMat A 0 0, suMat A 0 1; 0, 0, suMat A 1 0, suMat A 1 1] :=
-  by rw [suMat_blockEmb, blockMat_four_two]
+  by rw [suMat_blockEmb, OuterL4.blockMat_four_two]
 
 end Elements
 
@@ -84,7 +71,7 @@ variable {K : Type} [Field K] [Finite K] {p f : ℕ} [Fact p.Prime] [CharP K p]
 theorem suMat_rootInvSU_four :
     suMat (rootInvSU K p f (show 2 ≤ 4 by norm_num)) =
       !![-1, 0, 0, 0; 0, -1, 0, 0; 0, 0, 1, 0; 0, 0, 0, 1] := by
-  rw [rootInvSU, suMat_blockEmb, suMat_negOneSU, blockMat_four_zero]
+  rw [rootInvSU, suMat_blockEmb, suMat_negOneSU, L6C.blockMat_four_zero]
   ext a b
   fin_cases a <;> fin_cases b <;> simp
 
@@ -140,12 +127,6 @@ section Fixing
 
 variable {K : Type} [Field K] [Finite K] {p f : ℕ} [Fact p.Prime] [CharP K p]
 
-omit [Finite K] [Fact p.Prime] [CharP K p] in
-theorem mapMatrix_refl_four (X : Matrix (Fin 4) (Fin 4) K) :
-    (RingEquiv.refl K).mapMatrix X = X := by
-  ext i j
-  simp
-
 theorem sq_of_lift (hK : Nat.card K = (p ^ f) ^ 2) (α : Su K p f 4 →* Su K p f 4)
     (G Gi : Matrix (Fin 4) (Fin 4) K) (φ : K ≃+* K) (hφφ : ∀ c, φ (φ c) = c)
     (hGiG : Gi * G = 1) (hα : ∀ x, suMat (α x) = G * φ.mapMatrix (suMat x) * Gi) {s w : K}
@@ -178,7 +159,7 @@ theorem su4_fixing (hK : Nat.card K = (p ^ f) ^ 2) (hp : p ≠ 2) (α : Su K p f
     (hα4 : ∀ x, α (α (α (α x))) * x⁻¹ ∈ Subgroup.center (Su K p f 4)) :
     (∀ x, α (α x) = x) ∨ (∀ x, α (α x) = rootInvSU K p f (show 2 ≤ 4 by norm_num) * x *
       (rootInvSU K p f (show 2 ≤ 4 by norm_num))⁻¹) := by
-  have h2 : (2 : K) ≠ 0 := two_ne_zero_of_charP_ne_two (K := K) hp
+  have h2 : (2 : K) ≠ 0 := RankThree.PartOne.Census3.two_ne_zero_of_charP (K := K) hp
   have hσ : IsUnitaryInvolution (unitaryInvolution K p f) :=
     isUnitaryInvolution_unitaryInvolution hK
   have hσσ : ∀ c, unitaryInvolution K p f (unitaryInvolution K p f c) = c :=
@@ -318,13 +299,6 @@ theorem su4_aut_blocks (hK : Nat.card K = (p ^ f) ^ 2) (hp : p ≠ 2) (hq : 5 �
     rw [← hlift x, ← hlift (α x), h x]
     simp [map_mul, map_inv]
 
-omit [Finite K] [Fact p.Prime] [CharP K p] in
-theorem negBlock_four_two :
-    negBlock K 4 2 = !![1, 0, 0, 0; 0, 1, 0, 0; 0, 0, -1, 0; 0, 0, 0, -1] := by
-  rw [negBlock_eq_diagonal]
-  ext i j
-  fin_cases i <;> fin_cases j <;> simp
-
 theorem twin_std_u (hK : Nat.card K = (p ^ f) ^ 2) (hp : p ≠ 2) {R R' : Subgroup (Su K p f 4)}
     (hR : R ∈ longRootSetU (K := K) (p := p) (f := f) (show 2 ≤ 4 by norm_num))
     (hR' : R' ∈ longRootSetU (K := K) (p := p) (f := f) (show 2 ≤ 4 by norm_num))
@@ -335,7 +309,7 @@ theorem twin_std_u (hK : Nat.card K = (p ^ f) ^ 2) (hp : p ≠ 2) {R R' : Subgro
       R = (blockEmb K p f 4 2 0 (by norm_num)).range.map (MulAut.conj g).toMonoidHom ∧
       R' = (blockEmb K p f 4 2 2 (by norm_num)).range.map (MulAut.conj g).toMonoidHom ∧
       x = g * rootInvSU K p f (show 2 ≤ 4 by norm_num) * g⁻¹ := by
-  have h2 : (2 : K) ≠ 0 := two_ne_zero_of_charP_ne_two (K := K) hp
+  have h2 : (2 : K) ≠ 0 := RankThree.PartOne.Census3.two_ne_zero_of_charP (K := K) hp
   have hσ : IsUnitaryInvolution (unitaryInvolution K p f) :=
     isUnitaryInvolution_unitaryInvolution hK
   obtain ⟨i, hi⟩ := hR
@@ -376,7 +350,7 @@ theorem twin_std_u (hK : Nat.card K = (p ^ f) ^ 2) (hp : p ≠ 2) {R R' : Subgro
       fin_cases a <;> fin_cases b <;> simp
     have hX' : suMat x' = suMat g * negBlock K 4 2 * suMat g⁻¹ := by
       rw [hx'x, hr1, neg_one_smul, hxi, hig, suMat_mul, suMat_mul, suMat_rootInvSU_four,
-        negBlock_four_two, ← hneg, Matrix.mul_neg, Matrix.neg_mul]
+        OuterL4.negBlock_four_two, ← hneg, Matrix.mul_neg, Matrix.neg_mul]
     rw [hR'lr, ← hxi', hX', longRootGroupSU_conj, range_blockEmb_eq_longRootGroupSU h2]
 
 theorem psu4_autVac (hK : Nat.card K = (p ^ f) ^ 2) (hp : p ≠ 2) (hq : 5 ≤ p ^ f)

@@ -5,6 +5,7 @@ public import Mathlib.Algebra.Group.Subgroup.Lattice
 import Mathlib.Tactic.Group
 import Mathlib.Tactic.Abel
 public import Mathlib.Tactic.Bound.Init
+import CFSG.Mathlib.Data.Nat.Init
 
 public section
 
@@ -143,18 +144,6 @@ theorem card_le_mul_card_of_cover {G : Type*} [Group G] [DecidableEq G] {S K : F
   calc S.card ≤ ((K ×ˢ range l).image (fun x => x.1 * (a ^ x.2)⁻¹)).card := card_le_card hsub
     _ ≤ (K ×ˢ range l).card := card_image_le
     _ = l * K.card := by rw [card_product, card_range, mul_comm]
-
-theorem eq_of_dvd_add_sub {l α α' : ℕ} (hα : α < l) (hα' : α' < l) (h : l ∣ α + (l - α')) :
-    α = α' := by
-  obtain ⟨k, hk⟩ := h
-  have hk0 : k ≠ 0 := by rintro rfl; omega
-  have hk2 : k < 2 := by
-    by_contra hk2
-    have := Nat.mul_le_mul_left l (not_lt.mp hk2)
-    omega
-  have hk1 : k = 1 := by omega
-  subst hk1
-  omega
 
 theorem pow_mul_pow_mul_pow_injOn {M : Type*} [CommMonoid M] {x₁ x₂ x₃ : M} {l : ℕ}
     (hx₁ : x₁ ^ l = 1) (hx₂ : x₂ ^ l = 1) (hx₃ : x₃ ^ l = 1)

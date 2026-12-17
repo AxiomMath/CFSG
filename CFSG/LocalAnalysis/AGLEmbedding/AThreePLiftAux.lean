@@ -4,6 +4,7 @@ import CFSG.GroupTheory.FrattiniQuotient
 import CFSG.ThirdParty.QiuzhenCFSG.FeitThompson.GeneratorRank
 import CFSG.LocalAnalysis.AGLEmbedding.ComponentRank
 public import CFSG.Open.LocalVocabulary
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -64,25 +65,6 @@ theorem rank_le_of_pRank_le (hT : ThompsonNormalAbelianGen) {p : ℕ} (hp : p.Pr
       _ ≤ Open.pRank p P :=
           PreuniquenessRankFour.Helpers.pRank_mono p hp (Subgroup.map_subtype_le A)
       _ ≤ r := hr
-
-theorem exists_isPGroup_map_mk_eq {H : Type*} [Group H] [Finite H] {p : ℕ} [Fact p.Prime]
-    (N : Subgroup H) [N.Normal] {Y : Subgroup (H ⧸ N)} (hY : IsPGroup p Y) :
-    ∃ W : Subgroup H, IsPGroup p W ∧ W.map (QuotientGroup.mk' N) = Y := by
-  set f := QuotientGroup.mk' N
-  let g : Y.comap f →* Y := (f.comp (Y.comap f).subtype).codRestrict Y fun x => x.2
-  have hg : Function.Surjective g := by
-    rintro ⟨y, hy⟩
-    obtain ⟨h, rfl⟩ := QuotientGroup.mk'_surjective N y
-    exact ⟨⟨h, hy⟩, rfl⟩
-  obtain ⟨S⟩ : Nonempty (Sylow p (Y.comap f)) := inferInstance
-  have htop : (S : Subgroup (Y.comap f)).map g = ⊤ := by
-    have h := (S.mapSurjective hg).maximal_isPGroup.eq_of_ge (hY.to_subgroup ⊤) le_top
-    rw [Sylow.coe_mapSurjective] at h
-    exact h.symm
-  refine ⟨(S : Subgroup (Y.comap f)).map (Y.comap f).subtype, S.isPGroup.map _, ?_⟩
-  have hcomp : f.comp (Y.comap f).subtype = Y.subtype.comp g := rfl
-  rw [Subgroup.map_map, hcomp, ← Subgroup.map_map, htop, ← MonoidHom.range_eq_map,
-    Subgroup.range_subtype]
 
 theorem exists_lift_rank {G : Type*} [Group G] [Finite G] {H : Subgroup G} {p : ℕ}
     [Fact p.Prime] (N : Subgroup H) [N.Normal] {Y : Subgroup (H ⧸ N)} (hY : IsPGroup p Y) :

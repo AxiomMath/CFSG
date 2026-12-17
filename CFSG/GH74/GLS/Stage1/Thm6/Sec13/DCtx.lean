@@ -3,6 +3,7 @@ module
 public import CFSG.GH74.GLS.Stage1.Thm6.Sec13.L131b
 public import CFSG.GH74.GLS.Stage1.Thm6.Sec13.Dprep
 public import CFSG.GH74.GLS.Stage1.Thm6.Sec13.ClassCard
+import CFSG.Mathlib.GroupTheory.GroupAction.Basic
 
 public section
 

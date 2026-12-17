@@ -59,13 +59,6 @@ theorem choice_of_spinModel (hnd : Q.polarBilin.Nondegenerate)
   exact choice_of_matrixModel hnd hT φ hφinj (hφrange.trans hrange) hBs hBφ hB4 hDB hD9 hDJ hJq
     hJG hJD hJc hb hb1 hL₁ hL₁c
 
-theorem card_b_ge {p : ℕ} {B Bs : Subgroup G} {x : G} {L D J : Subgroup G}
-    {Δ : UniversalRootDatum U} {t : StatedLieTag} {n f : ℕ} {ψ : U →* G}
-    (hctx : GGSixCtxV2 p B Bs x L D J Δ t n f ψ) : p ^ 4 ≤ Nat.card B := by
-  have hBcard : Nat.card B = p ^ LargeEvenTwoLocalRank p G := hctx.sstar.1.2.1
-  rw [hBcard]
-  exact Nat.pow_le_pow_right hctx.prime.pos hctx.beta.2.2.2
-
 end Spin
 
 end ChoiceTwoOm
@@ -75,7 +68,7 @@ section Tags
 theorem ggStepTwoChoiceThreeTwoTag_POmegaPlus : GGStepTwoChoiceThreeTwoTag .POmegaPlus := by
   intro G _ _ p B Bs x L D J n
   by_cases hn : 3 ≤ n
-  · rw [ggU_POmegaPlus_eq hn]
+  · rw [ggU_pOmegaPlus hn]
     intro ψ hctx s1 _ b L₁ hpair hp3 _
     subst hp3
     have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
@@ -97,7 +90,7 @@ theorem ggStepTwoChoiceThreeTwoTag_POmegaPlus : GGStepTwoChoiceThreeTwoTag .POme
     exact ChoiceTwoOm.choice_of_spinModel hnd hT ψ hψinj hrange (AutOm.spinModelPlus hn)
       ⟨AutOm.spinModelPlus_injective hn, AutOm.spinModelPlus_surjective hn⟩ hCψ
       (fun b hb => PsiDiag.SpinP.exists_mem_centralizer hn ψ hker (hctx.2.2.2.2.2.2.1.2 b hb))
-      hctx.bstar (ChoiceTwoOm.card_b_ge hctx) hctx.d_le_bstar hctx.card_d
+      hctx.bstar (pow_four_le_card_of_ctx hctx) hctx.d_le_bstar hctx.card_d
       hctx.stdSub.1.2.2.2.2.2.2 hJq hctx.le_ggG0 hJD hctx.card_bstar_inf_centralizer_le
       hpair.1 hpair.2.1 hpair.2.2.1 hpair.2.2.2
   · intro ψ hctx
@@ -130,7 +123,7 @@ theorem ggStepTwoChoiceThreeTwoTag_POmegaMinus : GGStepTwoChoiceThreeTwoTag .POm
     ⟨AutOm.spinModelMinus_injective hn hirr, AutOm.spinModelMinus_surjective hn hirr⟩ hCψ
     (fun b hb => PsiDiag.SpinM.exists_mem_centralizer hirr hn ψ hker
       (hctx.2.2.2.2.2.2.1.2 b hb))
-    hctx.bstar (ChoiceTwoOm.card_b_ge hctx) hctx.d_le_bstar hctx.card_d
+    hctx.bstar (pow_four_le_card_of_ctx hctx) hctx.d_le_bstar hctx.card_d
     hctx.stdSub.1.2.2.2.2.2.2 hJq hctx.le_ggG0 hJD hctx.card_bstar_inf_centralizer_le
     hpair.1 hpair.2.1 hpair.2.2.1 hpair.2.2.2
 

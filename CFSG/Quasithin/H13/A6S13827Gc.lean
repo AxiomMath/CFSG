@@ -120,14 +120,6 @@ theorem isSimpleGroup_of_b42 {Y : Type} [Group Y] (hP : B42TypeU33 Y) : IsSimple
   exact ((QuotientGroup.quotientMulEquivOfEq hZ).trans QuotientGroup.quotientBot).symm.isSimpleGroup
 
 omit [Finite E] in
-theorem le_stabSub_of_inv {M : Subgroup E} (hM : ∀ l ∈ LE, ∀ v ∈ M, l v ∈ M) :
-    LE ≤ stabSub M := by
-  intro l hl u
-  refine ⟨fun h => ?_, fun h => hM l hl u h⟩
-  have := hM l⁻¹ (LE.inv_mem hl) _ h
-  simpa using this
-
-omit [Finite E] in
 theorem faithful_of_inv (hP : B42TypeU33 ↥LE) (hfix : fixV LE = ⊥) {M : Subgroup E}
     (hM : ∀ l ∈ LE, ∀ v ∈ M, l v ∈ M) (hMb : M ≠ ⊥) : LE ⊓ centSub M = ⊥ := by
   have hsimpL := isSimpleGroup_of_b42 hP
@@ -155,15 +147,15 @@ theorem faithful_of_inv (hP : B42TypeU33 ↥LE) (hfix : fixV LE = ⊥) {M : Subg
 omit [Finite E] in
 theorem b42_resHomOn (hP : B42TypeU33 ↥LE) (hfix : fixV LE = ⊥) {M : Subgroup E}
     (hM : ∀ l ∈ LE, ∀ v ∈ M, l v ∈ M) (hMb : M ≠ ⊥) :
-    B42TypeU33 ↥(resHomOn M (le_stabSub_of_inv hM)).range := by
+    B42TypeU33 ↥(resHomOn M (RonanD34.leStab_of_inv hM)).range := by
   rw [← autSub_eq_range_resHomOn]
   exact b42TypeU33_of_mulEquiv
-    (autSubEquivOfFaithful (le_stabSub_of_inv hM) (faithful_of_inv hP hfix hM hMb)) hP
+    (autSubEquivOfFaithful (RonanD34.leStab_of_inv hM) (faithful_of_inv hP hfix hM hMb)) hP
 
 theorem six_le_card_of_inv (hV : ∀ v : E, v ^ 2 = 1) (hP : B42TypeU33 ↥LE) (hfix : fixV LE = ⊥)
     {M : Subgroup E} (hM : ∀ l ∈ LE, ∀ v ∈ M, l v ∈ M) (hMb : M ≠ ⊥) :
     2 ^ 6 ≤ Nat.card ↥M := by
-  have e := autSubEquivOfFaithful (le_stabSub_of_inv hM) (faithful_of_inv hP hfix hM hMb)
+  have e := autSubEquivOfFaithful (RonanD34.leStab_of_inv hM) (faithful_of_inv hP hfix hM hMb)
   have hc : Nat.card ↥(autSub LE M) = 6048 := by
     rw [← Nat.card_congr e.toEquiv, card_of_b42TypeU33 hP]
   have hVM : ∀ v : ↥M, v ^ 2 = 1 := fun v => Subtype.ext (by simp [hV])
@@ -200,8 +192,8 @@ theorem classify_six
   have hΦb : Function.Bijective Φ :=
     hΦi.bijective_of_nat_card_le (by rw [Nat.card_prod, hM64, hN64, hE]; norm_num)
   let ΦE : ↥M × ↥N ≃* E := MulEquiv.ofBijective Φ hΦb
-  set ρM := resHomOn M (le_stabSub_of_inv hMinv) with hρM
-  set ρN := resHomOn N (le_stabSub_of_inv hNinv) with hρN
+  set ρM := resHomOn M (RonanD34.leStab_of_inv hMinv) with hρM
+  set ρN := resHomOn N (RonanD34.leStab_of_inv hNinv) with hρN
   have hρMi : Function.Injective ρM :=
     resHomOn_injective_of_faithful _ (faithful_of_inv hP hfix hMinv hMb)
   have hρNi : Function.Injective ρN :=

@@ -2,6 +2,7 @@ module
 
 public import CFSG.ClassicalInvolution.Asc77.ModOApi
 public import CFSG.ClassicalInvolution.Asc77.WP1Section6
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -10,19 +11,6 @@ namespace CFSG.ClassicalInvolution.Asc77
 open CFSG.Open CFSG.ClassicalInvolution.Generic
 
 variable {G : Type} [Group G] [Finite G] {p f : ℕ} [Fact p.Prime] {Ω : Set (Subgroup G)}
-
-omit [Finite G] in
-theorem le_centralizer_of_le_normalizer {K R : Subgroup G} {z : G} (hz : IsUniqueInvolution K z)
-    (h : R ≤ Subgroup.normalizer (K : Set G)) : R ≤ Subgroup.centralizer ({z} : Set G) := by
-  intro r hr
-  rw [Subgroup.mem_centralizer_singleton_iff]
-  have := hz.conj_eq (mem_normalizer_iff_conjSub_eq.mp (h hr))
-  calc r * z = (r * z * r⁻¹) * r := by group
-    _ = z * r := by rw [this]
-
-omit [Finite G] in
-theorem isPGroup_two_bot : IsPGroup 2 (⊥ : Subgroup G) :=
-  IsPGroup.of_card (n := 0) (by simp)
 
 theorem omegaNbr_subset_kPerp_of_twin (hp : p ≠ 2) (hq : 5 ≤ p ^ f) (hΩ : HypOmegaMod p f Ω)
     {K L : Subgroup G} (hL : L ∈ Ω) {z : G} (hzK : IsUniqueInvolution K z)
@@ -33,7 +21,7 @@ theorem omegaNbr_subset_kPerp_of_twin (hp : p ≠ 2) (hq : 5 ≤ p ^ f) (hΩ : H
   · refine Set.mem_insert_iff.mpr (Or.inr ⟨hJ, hJL, R, hR, hRJ, ?_⟩)
     obtain ⟨J', -, hRJ'⟩ := exists_isSylow2In_of_mem_RSet hR
     exact hΩ.le_normalizer_of_le_centralizer hp hq hL hJ (Ne.symm hJL) hzL hRJ hRJ'.2.1
-      (by have := hΩ.eight_le_of_mem_RSet hp hR; omega) (le_centralizer_of_le_normalizer hzK hRN)
+      (by have := hΩ.eight_le_of_mem_RSet hp hR; omega) (T3.le_centralizer_of_le_normalizer' hzK hRN)
 
 theorem mem_kPerp_of_twin (hΩ : HypOmegaMod p f Ω) {K L : Subgroup G} (hK : K ∈ Ω)
     (hL : L ∈ Ω) {z : G} (hzK : IsUniqueInvolution K z) (hzL : IsUniqueInvolution L z) :
@@ -60,7 +48,7 @@ theorem omegaStarDiff_subset_of_twin (hp : p ≠ 2) (hq : 5 ≤ p ^ f) (hΩ : Hy
   · have h4 := (hΩ.exists_data_of_mem_USet hp hU)
     obtain ⟨R, -, J', -, hRJ', hUR, -, -, h4⟩ := h4
     exact hΩ.le_normalizer_of_le_centralizer hp hq hL hJ (Ne.symm hJL) hzL hUJ
-      (hRJ'.2.1.to_le hUR) (by omega) (le_centralizer_of_le_normalizer hzK hUN)
+      (hRJ'.2.1.to_le hUR) (by omega) (T3.le_centralizer_of_le_normalizer' hzK hUN)
   · have := omegaNbr_subset_kPerp_of_twin hp hq hΩ hK hzL hzK h
     exact hJnot ((Set.mem_insert_iff.mp this).resolve_left hJK)
 

@@ -3,6 +3,7 @@ module
 public import Certificates.Data.Kernel.Co2Eleven
 public import CFSG.Certificates.Kernel.Spor.PK.NatBFS
 public import CFSG.Certificates.Kernel.Spor.TabWords
+import CFSG.Init.Data.List.BasicAux
 
 public section
 
@@ -42,33 +43,6 @@ theorem treeOf_ap_pos_mem {n : Nat} {s : BS} (hle : s.pts.length < 2 ^ 32) {p : 
   have := List.idxOf_lt_length_iff.mpr hm
   exact Nat.mod_eq_of_lt (by omega)
 
-theorem treeOf_ap_pos_nmem {n : Nat} {s : BS} {p : Nat} (hp : p < n) (hm : p ∉ s.pts) :
-    ap (treeOf n s).pos p = 2 ^ 32 - 1 := by
-  unfold ap treeOf
-  rw [getElem!_pos _ p (by simpa using hp)]
-  simp only [Array.getElem_ofFn, hm, ite_false]
-  rfl
-
-theorem treeOf_size {n : Nat} (s : BS) : (treeOf n s).pts.size = s.pts.length := by
-  simp [treeOf]
-
-private theorem getD_mem' {l : List Nat} {i : Nat} (h : i < l.length) : l.getD i 0 ∈ l := by
-  simp [List.getD_eq_getElem?_getD, h]
-
-private theorem idxOf_getD' {l : List Nat} (hnd : l.Nodup) {k : Nat} (hk : k < l.length) :
-    l.idxOf (l.getD k 0) = k := by
-  have hmem : l.getD k 0 ∈ l := getD_mem' hk
-  have hlt := List.idxOf_lt_length_of_mem hmem
-  have h1 : l[l.idxOf (l.getD k 0)] = l.getD k 0 := List.getElem_idxOf hlt
-  have h2 : l[k] = l.getD k 0 := List.getElem_eq_getD 0
-  exact hnd.eq_of_getElem_eq hlt hk (h1.trans h2.symm)
-
-private theorem getD_idxOf' {l : List Nat} {q : Nat} (hq : q ∈ l) :
-    l.getD (l.idxOf q) 0 = q := by
-  have hlt := List.idxOf_lt_length_of_mem hq
-  rw [← List.getElem_eq_getD 0 (h := hlt)]
-  exact List.getElem_idxOf hlt
-
 theorem treeOK_of_run {n root : Nat} {letters : Array Table} {lv : List Nat} {s : BS}
     (hn : n < 2 ^ 32) (hs : RunOK n (tabF letters) lv root s)
     (hcl : ∀ p ∈ s.pts, ∀ l ∈ lv, tabF letters l p ∈ s.pts) (hlb : ∀ l ∈ s.lab, l < 2 ^ 32) :
@@ -92,22 +66,22 @@ theorem treeOK_of_run {n root : Nat} {letters : Array Table} {lv : List Nat} {s 
   have hpar : ∀ k, ap (treeOf n s).par k = s.par.getD k 0 := treeOf_ap_par hparb
   have hlab : ∀ k, ap (treeOf n s).lab k = s.lab.getD k 0 := treeOf_ap_lab hlb
   unfold CFSG.Perm.Native.treeOK
-  rw [Bool.and_eq_true, Bool.and_eq_true, allIn_iff, beq_iff_eq, treeOf_size, decide_eq_true_eq]
+  rw [Bool.and_eq_true, Bool.and_eq_true, allIn_iff, beq_iff_eq, KS.PK.treeOf_pts_size, decide_eq_true_eq]
   refine ⟨⟨hs.pos, by rw [hpts]; exact hs.root⟩, ?_⟩
   intro k hk
-  have hkmem : s.pts.getD k 0 ∈ s.pts := getD_mem' hk
+  have hkmem : s.pts.getD k 0 ∈ s.pts := CFSG.getD_mem hk
   have hkn : s.pts.getD k 0 < n := hs.lt _ hkmem
-  have hidx : s.pts.idxOf (s.pts.getD k 0) = k := idxOf_getD' hs.nodup hk
+  have hidx : s.pts.idxOf (s.pts.getD k 0) = k := idxOf_getDL hs.nodup hk
   unfold CFSG.Perm.Native.treeAt
   simp only [Bool.and_eq_true, beq_iff_eq, decide_eq_true_eq, Bool.or_eq_true, List.all_toArray,
-    List.all_eq_true, _root_.Array.contains_iff_mem, List.mem_toArray, treeOf_size, hpts, hpar, hlab]
+    List.all_eq_true, _root_.Array.contains_iff_mem, List.mem_toArray, KS.PK.treeOf_pts_size, hpts, hpar, hlab]
   refine ⟨⟨⟨hkn, ?_⟩, ?_⟩, ?_⟩
   · rw [treeOf_ap_pos_mem hlen hkn hkmem, hidx]
   · intro l hl
     have hq : ap letters[l]! (s.pts.getD k 0) ∈ s.pts := hcl _ hkmem l hl
     have hqn := hs.lt _ hq
     rw [treeOf_ap_pos_mem hlen hqn hq]
-    exact ⟨List.idxOf_lt_length_of_mem hq, getD_idxOf' hq⟩
+    exact ⟨List.idxOf_lt_length_of_mem hq, getD_idxOfT hq⟩
   · by_cases hk0 : k = 0
     · exact Or.inl hk0
     · have hk0' : 0 < k := Nat.pos_of_ne_zero hk0

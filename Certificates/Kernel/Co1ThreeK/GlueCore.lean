@@ -12,6 +12,8 @@ public import Certificates.Kernel.Co1ThreeK.LeafD2
 public import Certificates.Kernel.Co1ThreeK.LeafD3
 import all CFSG.HardMathSupport.Timmesfeld.SporadicBalance.Co1ThreeBase
 public import CFSG.HardMathSupport.Timmesfeld.SporadicBalance.AbelianSylow
+import CFSG.Mathlib.GroupTheory.Exponent
+import CFSG.Shared.Certificates.Kernel.Co1ThreeK.GlueQ
 
 public section
 
@@ -44,7 +46,7 @@ theorem code_normVec {k : ℕ} (hk : k = 6) {fl : List ℕ} (hfl : fl ∈ normVe
       ∑ i, Co1T.listVec k fl i * Co1T.listVec k (digK w) i = 0 := by
   subst hk
   obtain ⟨hlen, hlt, -, hp1⟩ := Co1T.normVecs_pivot hfl
-  obtain ⟨x0, x1, x2, x3, x4, x5, rfl⟩ := six_of_length hlen
+  obtain ⟨x0, x1, x2, x3, x4, x5, rfl⟩ := CFSG.HardMathSupport.Timmesfeld.SporadicBalance.Co1T.exists_six_of_length hlen
   have h0 := hlt x0 (by simp)
   have h1 := hlt x1 (by simp)
   have h2 := hlt x2 (by simp)
@@ -214,7 +216,7 @@ theorem eQ_81 : eQ nodeK 81 = nodeK 4 := by
   have hd : digK 81 = [0, 0, 0, 0, 1, 0] := rfl
   rw [eQ_eltG, hd, nodeK_a (i := 4) (by norm_num)]
   apply Subtype.ext
-  rw [coe_eltG_six]
+  rw [CFSG.HardMathSupport.Timmesfeld.SporadicBalance.Co1T.coe_eltG_aGA]
   simp only [pow_zero, pow_one, one_mul, mul_one]
   rfl
 
@@ -222,7 +224,7 @@ theorem eQ_243 : eQ nodeK 243 = nodeK 5 := by
   have hd : digK 243 = [0, 0, 0, 0, 0, 1] := rfl
   rw [eQ_eltG, hd, nodeK_a (i := 5) (by norm_num)]
   apply Subtype.ext
-  rw [coe_eltG_six]
+  rw [CFSG.HardMathSupport.Timmesfeld.SporadicBalance.Co1T.coe_eltG_aGA]
   simp only [pow_zero, pow_one, one_mul, mul_one]
   rfl
 
@@ -275,7 +277,7 @@ theorem good_root_dK : Good [root 2] := by
 theorem oPrimeCoreTrivialAt_GAK : OPrimeCoreTrivialAt 3 ↥GA := by
   intro s hs
   have := Co1T.finite_GA
-  obtain ⟨g, -, hg⟩ := @Co3T.exists_conj_mem_of_full ↥GA (Subgroup.toGroup GA) 3
+  obtain ⟨g, -, hg⟩ := @CFSG.RankThree.PartTwo.KFacts.K426.exists_conj_mem_of_card ↥GA (Subgroup.toGroup GA) 3
     ⟨Nat.prime_three⟩ ⊤ Co1T.Qg inferInstance le_top
     (by rw [card_QgK, Co1T.factorization_card_GA]) s (Subgroup.mem_top s) hs
   set t := g⁻¹ * s * g with htdef

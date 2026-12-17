@@ -34,9 +34,6 @@ import CFSG.RankThree.PartTwo.Sec11.Item118
 import CFSG.RankThree.PartTwo.Sec4.Item426A6
 import CFSG.RankThree.PartTwo.Sec4.Statements423
 import CFSG.RankThree.PartTwo.Sec6.Statements
-import CFSG.Walter.J1Props
-import CFSG.Walter.J1Recog
-import CFSG.Walter.PSL2Facts
 import CFSG.Walter.W67.Statements
 
 public section
@@ -118,13 +115,13 @@ theorem quotCenter_cases_symp_of_component {m n p : ℕ} {K : Type} [Field K] [F
     exact Or.inr (Or.inl (Y10GCenterQuot.uniCase_of_factor eJ hSU))
   · obtain ⟨-, -, s, hs2, hne, ⟨eX⟩⟩ := hSp
     have hne' : ¬(s = 2 ∧ Nat.card K = 2) := fun h => hne (by rw [h.1, h.2])
-    have hchar : CharP K 2 := CFSG.RankThree.PartOne.charP_two_of_card_eq_pow hK
+    have hchar : CharP K 2 := HardMathSupport.Solomon.Coordinator.YS08.LieQ.charP_two_of_card_two_pow' hK
     obtain ⟨eXZ⟩ := Y10GCenterQuot.nonempty_centerQuot_sp (s := s) hs2 hne' hchar eX
     exact Or.inr (Or.inr (Or.inl ⟨s, hs2, hne', ⟨eJ.trans eXZ⟩⟩))
   ·
     obtain ⟨-, -, hK2, ⟨eX4⟩⟩ := hSp42
     obtain ⟨e3⟩ := CFSG.StandardType.nonempty_largeEvenSpGroup_equiv_sympFour hK2
-    obtain ⟨e4⟩ := CFSG.StandardType.nonempty_commutator_equiv e3
+    obtain ⟨e4⟩ := nonempty_commutator_mulEquiv e3
     let eXS : X ≃* ↥(commutator CFSG.ComponentClassification.PresentationLocal.sympFour) :=
       eX4.trans e4
     have hsS : IsSimpleGroup (commutator CFSG.ComponentClassification.PresentationLocal.sympFour) :=

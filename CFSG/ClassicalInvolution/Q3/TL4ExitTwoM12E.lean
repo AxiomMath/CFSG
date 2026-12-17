@@ -1,6 +1,8 @@
 module
 
 public import CFSG.ClassicalInvolution.Q3.TL4ExitTwoM12D
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Quaternion
 
 public section
 
@@ -24,21 +26,6 @@ theorem eq_of_corr (e : ↥N ≃* ↥NativeSporadic.M12) {K K' : Subgroup G} (hK
   have h1 : k' = ⟨k, hKN hk⟩ := e.injective (Subtype.ext hkk)
   rw [← show (k' : G) = k from congrArg Subtype.val h1]
   exact hk'
-
-theorem mem_normalizer_of_conj_mem {H : Subgroup G} {g : G} (h : ∀ x ∈ H, g * x * g⁻¹ ∈ H) :
-    g ∈ Subgroup.normalizer (H : Set G) := by
-  let f : ↥H → ↥H := fun x => ⟨g * x * g⁻¹, h x x.2⟩
-  have hinj : Function.Injective f := fun a b hab =>
-    Subtype.ext (by simpa [f] using congrArg Subtype.val hab)
-  have hsurj := Finite.injective_iff_surjective.mp hinj
-  rw [Subgroup.mem_normalizer_iff]
-  intro y
-  refine ⟨fun hy => h y hy, fun hy => ?_⟩
-  obtain ⟨x, hx⟩ := hsurj ⟨g * y * g⁻¹, hy⟩
-  have h1 : g * (x : G) * g⁻¹ = g * y * g⁻¹ := congrArg Subtype.val hx
-  have h2 : (x : G) = y := by simpa using h1
-  rw [← h2]
-  exact x.2
 
 
 namespace Setting
@@ -110,7 +97,7 @@ theorem conj_of_corr (S : Setting N Δ) {K₀ K₁ : Subgroup G} (hK₀ : K₀ �
       rw [← hconj]
       exact (h₀ _).2 ⟨w * k * w⁻¹, (Subgroup.mem_normalizer_iff.mp hw k).mp hk, rfl⟩
     · intro hw
-      refine mem_normalizer_of_conj_mem fun k hk => ?_
+      refine mem_normalizer_of_forall_conj_mem fun k hk => ?_
       obtain ⟨k', hk', hke⟩ := (h₀ _).1 (hw _ ((h₀ _).2 ⟨⟨k, hK₀N hk⟩, hk, rfl⟩))
       rw [← hconj] at hke
       rw [S.e.injective (Subtype.ext hke)] at hk'
@@ -144,7 +131,7 @@ theorem conj_of_corr (S : Setting N Δ) {K₀ K₁ : Subgroup G} (hK₀ : K₀ �
     rw [inf_eq_left.mpr hUK₂, Nat.card_zpowers, hu4, hK₂8] at h1
     omega
   have hUS : Subgroup.zpowers (u : G) ∈ USet Δ :=
-    ⟨K₂, mem_RSet_of_isSylow2In hK₂ (TL4.Vtx.isSylow2In_self (S.isPGroup hK₂)), hUK₂,
+    ⟨K₂, mem_RSet_of_isSylow2In hK₂ (Sec13.e15b_isSylow2In_self (S.isPGroup hK₂)), hUK₂,
       inferInstance, hUrel⟩
   have hne : K₂ ≠ K₀ := fun h => hvN (Subgroup.le_normalizer (h ▸ hvK₂))
   have hstar : K₂ ∈ omegaStarNbr Δ K₀ :=
@@ -153,7 +140,7 @@ theorem conj_of_corr (S : Setting N Δ) {K₀ K₁ : Subgroup G} (hK₀ : K₀ �
     rintro ⟨-, -, R, hR, hRK₂, hRN⟩
     obtain ⟨J, hJ, hRJ⟩ := exists_isSylow2In_of_mem_RSet hR
     obtain ⟨eR⟩ : Nonempty (↥R ≃* QuaternionGroup 2) := S.hyp.quat J hJ R hRJ
-    have hR8 : Nat.card ↥R = 8 := by rw [Nat.card_congr eR.toEquiv, card_quat]
+    have hR8 : Nat.card ↥R = 8 := by rw [Nat.card_congr eR.toEquiv, card_quaternion_two]
     have hRK : R = K₂ := Subgroup.eq_of_le_of_card_ge hRK₂ (by rw [hR8, hK₂8])
     exact hvN (hRN (hRK ▸ hvK₂))
   obtain ⟨c, -, hc⟩ := S.hyp.aEmpty K₀ hK₀ K₂ hstar hnot z₀ _ hz₀ (hz₁.conj (gN : G))

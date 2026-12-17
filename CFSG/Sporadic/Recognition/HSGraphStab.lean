@@ -3,6 +3,7 @@ module
 public import CFSG.Sporadic.Recognition.HSGraphDefs
 public import CFSG.LocalAnalysis.ComponentClassification.WittDesignPlaneAxioms
 public import Mathlib.Order.CompletePartialOrder
+import CFSG.Mathlib.Data.Fintype.Perm
 
 public section
 
@@ -125,7 +126,7 @@ theorem restrictΩ_injective : Function.Injective (restrictΩ 𝓑) := by
 
 theorem map_map_inv (τ : Equiv.Perm Ω) (C : Finset Ω) :
     (C.map τ.toEmbedding).map τ⁻¹.toEmbedding = C := by
-  rw [← map_perm_mul', inv_mul_cancel,
+  rw [← map_perm_mul, inv_mul_cancel,
     show (1 : Equiv.Perm Ω).toEmbedding = Function.Embedding.refl Ω from rfl, Finset.map_refl]
 
 theorem restrictΩ_mem_blockAut (g : stabilizer (autGroup 𝓑) (vInf : Vert 𝓑)) :

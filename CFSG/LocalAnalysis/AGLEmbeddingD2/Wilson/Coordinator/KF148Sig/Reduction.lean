@@ -33,15 +33,6 @@ theorem aschbacherSolvableCore_top_eq_bot {S : Type*} [Group S] [Finite S] [IsSi
   exact aschbacherSolvableCore_eq_bot_of_isSimpleGroup
     ⟨⟨a, mem_top a⟩, ⟨b, mem_top b⟩, fun h => hab (congrArg Subtype.val h)⟩
 
-theorem center_eq_bot_of_isSimpleGroup {S : Type*} [Group S] [IsSimpleGroup S]
-    (hna : ∃ a b : S, a * b ≠ b * a) : center S = ⊥ := by
-  rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal (center S) with h | h
-  · exact h
-  · exfalso
-    obtain ⟨a, b, hab⟩ := hna
-    have ha : a ∈ center S := by rw [h]; exact mem_top a
-    exact hab ((mem_center_iff.1 ha b).symm)
-
 theorem exists_of_inspect {X : Type} [Group X] [Finite X] (hc : center X = ⊥)
     (hodd : ∀ α : MulAut X, Odd (orderOf α) → ∃ g : X, α = MulAut.conj g)
     {P : Subgroup X → Prop} (hP : InspectSig148 X P)

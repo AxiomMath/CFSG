@@ -6,6 +6,7 @@ public import CFSG.LocalAnalysis.GLTheoremA.CatA.Y10R165ExcTwE6Six16
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.Y10R165ExcEngine2
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.Y10R165ExcTwE6Six4
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.Y10R165LayerPullback
+import CFSG.Mathlib.FieldTheory.KummerExtension
 
 public noncomputable section
 
@@ -94,7 +95,7 @@ theorem exists_twE6Six_layers {k : Type} [Field k] [Finite k] [CharP k 2] {n p q
       (Fr := iterateFrobenius L 2 n) hFr hζ hAe hAcard hT
   have hW : ((tw6SixFrameWeyl • ·) '' torusRootKernel (psiT g0 c x)) =
       parabolicRoots Tag.E6 CFSG.RankThree.E6.supportA2A2 := by
-    rw [hψx, tw6SixZetaPow_torusRootKernel hζ]
+    rw [hψx, ExcE6Three.phi3Sel_rootKernel hζ]
     exact tw6SixFrameWeyl_supportA2A2 hp5 hr
   have hxo : orderOf x = p := orderOf_eq_prime (hAe.2 x hxA) hx1
   have : Module.Finite (fixSubfield σ) k := Module.Finite.of_finite

@@ -176,7 +176,7 @@ theorem exists_inverting {K K' : Subgroup G} {r r' : ℕ} (p : Pair K K' r r') {
   have hea : e a' * e a' = CFSG.Semidihedral.OddFieldSL2.minusIdentity F :=
     sq_eq_minusIdentity e hodd hcen2 hncen
   have hecen : e a' * e a' ∈ center (Matrix.SpecialLinearGroup (Fin 2) F) := by
-    rw [← map_mul, mem_center_equiv_iff e]
+    rw [← map_mul, CFSG.GH74.GLS.Stage2.Final.Thm6.SL2Bound.mem_center_equiv_iff e]
     simpa using hcen2
   let α : MulAut (Matrix.SpecialLinearGroup (Fin 2) F) := MulAut.conj (e a')
   have hα2 : α * α = 1 := by
@@ -196,7 +196,7 @@ theorem exists_inverting {K K' : Subgroup G} {r r' : ℕ} (p : Pair K K' r r') {
       simp only [α, MulAut.conj_apply, MulAut.one_apply] at this
       calc x * e a' = (e a' * x * (e a')⁻¹) * e a' := by rw [this]
         _ = e a' * x := by group
-    rw [mem_center_equiv_iff e] at hc
+    rw [CFSG.GH74.GLS.Stage2.Final.Thm6.SL2Bound.mem_center_equiv_iff e] at hc
     simpa using hc
   obtain ⟨x, hx2, hαx⟩ := IVK.exists_inverted_sl hodd h3 α hα2 hα1
   have hxx : x * x = CFSG.Semidihedral.OddFieldSL2.minusIdentity F := by

@@ -122,3 +122,27 @@ theorem coe_nC (i : Fin m) : (nC D n e i : G) = n (e i) := by
   rw [nC, dite_eq_left h]
 
 end CFSG.LieType.TitsSimplicity.Levi
+
+end
+
+namespace CFSG.LieType.TitsSimplicity.Levi.SE
+open CFSG.LieType.Universal
+open CFSG.LieType.CurtisTits
+open scoped commutatorElement
+variable {G : Type*} [Group G] {D : UniversalRootDatum G} {m : ℕ} {e : Fin m → Fin D.rank}
+
+public theorem rootGroup_single_le (i : Fin m) : D.rootGroup (Pi.single (e i) 1) ≤ leviC D e :=
+  le_sup_left.trans (rankOne_le_levi D.rootGroup (Finset.mem_image_of_mem e (Finset.mem_univ i)))
+
+end CFSG.LieType.TitsSimplicity.Levi.SE
+
+namespace CFSG.LieType.TitsSimplicity.Levi.SE
+open CFSG.LieType.Universal
+open CFSG.LieType.CurtisTits
+open scoped commutatorElement
+variable {G : Type*} [Group G] {D : UniversalRootDatum G} {m : ℕ} {e : Fin m → Fin D.rank}
+
+public theorem rootGroup_neg_single_le (i : Fin m) : D.rootGroup (-Pi.single (e i) 1) ≤ leviC D e :=
+  le_sup_right.trans (rankOne_le_levi D.rootGroup (Finset.mem_image_of_mem e (Finset.mem_univ i)))
+
+end CFSG.LieType.TitsSimplicity.Levi.SE

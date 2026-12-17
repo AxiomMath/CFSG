@@ -1,8 +1,9 @@
 module
 
 public import CFSG.Sporadic.Co1Block.ClassesBase
-public import CFSG.Sporadic.Co1Block.ClassesCheck
 public import CFSG.Sporadic.Co1Block.TwoBCentBase
+import Certificates.Kernel.Co1B.C2041
+public import CFSG.Sporadic.Co1Block.ClassesCheckInputs
 
 public noncomputable section
 
@@ -22,7 +23,7 @@ theorem class_parts :
     xFixCount certVecs Native.aR = 0 ∧
     ∀ R ∈ [iotaARows, iotaCRows, Native.aR], Native.mul R R = Native.one ∧
       CFSG.Sporadic.Co1.InvNative.validRows R = true ∧ R ≠ Native.one := by
-  have h := class_check
+  have h := CertificateChecks.KernelCo1B.c2041
   simp only [classCheckOf, Bool.and_eq_true, beq_iff_eq, List.all_eq_true, bne_iff_ne,
     ne_eq] at h
   obtain ⟨⟨⟨h1, h2⟩, h3⟩, h4⟩ := h

@@ -12,6 +12,12 @@ import CFSG.GH74.Uniqueness.SU.SU1Basic
 import CFSG.GroupTheory.SteinbergBSQuotientLifting
 import CFSG.RankThree.PartOne.S12.Sec15Frattini
 import CFSG.GroupTheory.PGroup.CardCoprime
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.Data.Nat.Prime.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.LocalAnalysis.UniquenessCase.UC22Defs_2
+import CFSG.Shared.Mathlib.FieldTheory.Normal.Defs_2
 
 public section
 
@@ -70,20 +76,14 @@ private theorem barN_mul_comm (D : BorelAutData U H F) {x y : Y}
   rw [barN_of_mem hx, barN_of_mem hy]
   exact D.quot_comm _ _
 
-private theorem stab_iff' {α : MulAut Y} (hα : U.map α.toMonoidHom = U) (x : Y) :
-    α x ∈ U ↔ x ∈ U := by
-  have : α x ∈ U ↔ α x ∈ U.map α.toMonoidHom := by rw [hα]
-  rw [this]
-  exact CFSG.Quasithin.H13.Sec53F.BA.mem_map_equiv_iff' α U x
-
 private theorem pow_action_two (D : FieldBorelData n E U H F) {α : MulAut Y}
     (hα : U.map α.toMonoidHom = U) :
     ∃ j : ℕ, ∀ b ∈ normalizer (U : Set Y), α b ∈ normalizer (U : Set Y) ∧
       barN U (α b) = barN U b ^ 2 ^ j := by
-  obtain ⟨g, hg, σ, hσ, hασ⟩ := D.borel.normal_form α (stab_iff' hα)
+  obtain ⟨g, hg, σ, hσ, hασ⟩ := D.borel.normal_form α (stab_iff hα)
   obtain ⟨j, hj⟩ := D.pow σ hσ
   refine ⟨j, fun b hb => ?_⟩
-  have hαN := CFSG.Quasithin.H13.L32A.C.SkPf.map_mem_normalizer hα hb
+  have hαN := map_mem_normalizer_of_map_eq hα hb
   refine ⟨hαN, ?_⟩
   obtain ⟨u, hu, h, hh, rfl⟩ := D.borel.B_eq b hb
   have hhN : h ∈ normalizer (U : Set Y) := D.borel.H_le hh
@@ -369,7 +369,7 @@ theorem exists_lift_mem_normalizer_of_centMod {L T : Subgroup G} (hT : IsPGroup 
     have h1 := hcomm x hx h⁻¹ hhL hhS ⟨a, congrArg Subtype.val ha⟩
     have e : x * h * x⁻¹ = h * (h⁻¹ * x * h⁻¹⁻¹ * x⁻¹) := by group
     rw [e]
-    exact mul_mem (mem_sup_left hh)
+    exact mul_mem (Subgroup.mem_sup_left hh)
       ((sup_le_sup_right (inf_le_left : T ⊓ L ≤ T) (OInf L) : (T ⊓ L) ⊔ OInf L ≤ T ⊔ OInf L) h1)
   have hdN : (d : G) ∈ normalizer ((T ⊔ OInf L : Subgroup G) : Set G) := by
     have hW : T ⊔ OInf L = Subgroup.closure ((T : Set G) ∪ OInf L) := by
@@ -383,10 +383,10 @@ theorem exists_lift_mem_normalizer_of_centMod {L T : Subgroup G} (hT : IsPGroup 
       · have hxL : x ∈ L := by
           obtain ⟨m, rfl⟩ := mem_zpowers_iff.1 hx
           exact zpow_mem hdL m
-        exact mem_sup_right ((mem_normalizer_iff.1 (le_normalizer_OInf L hxL) y).1 hy)
+        exact Subgroup.mem_sup_right ((mem_normalizer_iff.1 (uc22p20a_le_normalizer_oinf L hxL) y).1 hy)
     exact hle (mem_zpowers _)
   have hK : IsSylowOf 2 ((T ⊓ L) ⊓ OInf L) (OInf L) :=
-    hS.inf_of_le_normalizer (OInf_le L) (le_normalizer_OInf L)
+    hS.inf_of_le_normalizer (OInf_le L) (uc22p20a_le_normalizer_oinf L)
   rw [inf_assoc, inf_eq_right.2 (OInf_le L)] at hK
   have hTsyl : IsSylowOf 2 T (T ⊔ OInf L) := isSylowOf_sup_of_inf hT hTK hK
   obtain ⟨a, ha, hn⟩ := CFSG.RankThree.PartOne.Sec15Frattini.exists_mem_normalizer_of_isSylowOf
@@ -479,7 +479,7 @@ theorem exists_trivial_action_barInf (D : Data G) (Ch : Choice2011 G) (h211 : S2
         (⟨l, hl⟩ : ↥L)⁻¹) = 1 := by
       rw [map_mul, map_inv, h1, mul_inv_cancel]
     have h5 := mem_OInf_iff.2 ((QuotientGroup.eq_one_iff _).1 h4)
-    rwa [Subgroup.coe_mul, rhoInf_mk_coe, Subgroup.coe_inv] at h5
+    rwa [Subgroup.coe_mul, actN_mk_coe, Subgroup.coe_inv] at h5
   have hρEr : ∀ e, ρE e ∈ inner (BarInf L) := by
     intro e
     have h1 : ψ (inclusion hEM e) = 1 := by
@@ -529,9 +529,9 @@ theorem le_of_elemAbelian_of_facts {Tor Out : ℕ → Prop} {L M : Subgroup G} {
   have : Fact r.Prime := ⟨hr⟩
   have hrL : CFSG.Open.pRank r L = 2 := by
     rw [pRank_eq_pRank_barInf hr hrK, hF.pRank_eq_two hs hsn hr hrs]
-  obtain ⟨R, hR, hER⟩ := UC6.exists_isSylowOf_ge hEM hEel.isPGroup
+  obtain ⟨R, hR, hER⟩ := RankThreeTheoremC.zje_exists_isSylowOf_ge hEM hEel.isPGroup
   obtain ⟨E₀, hE₀L, hE₀el, hE₀c⟩ := UC6S846.exists_elemAbelian_card_of_le_pRank hr hrL.ge
-  obtain ⟨R₀, hR₀, hE₀R₀⟩ := UC6.exists_isSylowOf_ge (hE₀L.trans hLM) hE₀el.isPGroup
+  obtain ⟨R₀, hR₀, hE₀R₀⟩ := RankThreeTheoremC.zje_exists_isSylowOf_ge (hE₀L.trans hLM) hE₀el.isPGroup
   obtain ⟨k, hkM, hk⟩ := hR₀.exists_mem_conj hR
   have hE₁R : E₀.map (MulAut.conj k).toMonoidHom ≤ R := by
     rintro _ ⟨e, he, rfl⟩
@@ -549,7 +549,7 @@ theorem le_of_elemAbelian_of_facts {Tor Out : ℕ → Prop} {L M : Subgroup G} {
   have hsup : IsElemAbelian r (E ⊔ E₀.map (MulAut.conj k).toMonoidHom) :=
     hEel.sup_of_commute hE₁el fun a ha b hb => mem_centralizer_iff.1 (hE₁C hb) a (hER ha)
   obtain ⟨j, hj⟩ := hsup.isPGroup.exists_card_eq
-  have hj2 : j ≤ 2 := (UC6S846.le_pRank' hr (sup_le hEM (hE₁L.trans hLM)) hsup hj).trans hrM
+  have hj2 : j ≤ 2 := (GLTheoremA.S11.y10xE_le_pRank hr (sup_le hEM (hE₁L.trans hLM)) hsup hj).trans hrM
   have hle : Nat.card (E ⊔ E₀.map (MulAut.conj k).toMonoidHom : Subgroup G) ≤ r ^ 2 := by
     rw [hj]
     exact Nat.pow_le_pow_right hr.pos hj2
@@ -612,7 +612,7 @@ theorem uc22s218x_false_of_levi {Tor Out : ℕ → Prop} (D : Data G) (Ch : Choi
   have hpK := hK p hp hp2
   have hrM : CFSG.Open.pRank r D.M ≤ 2 := by
     by_contra h
-    exact hrσ (hσ r hr (uc22s218u_seven_le hs hr hrs) (by omega))
+    exact hrσ (hσ r hr (seven_le_of_prime_dvd_two_pow_sub_one hs hr hrs) (by omega))
   have hrL : CFSG.Open.pRank r L = 2 := by
     rw [pRank_eq_pRank_barInf hr hrK, hF.pRank_eq_two hs hsn hr hrs]
   have hTp : ¬ Tor p := by
@@ -684,7 +684,7 @@ theorem uc22s218x_false_of_levi {Tor Out : ℕ → Prop} (D : Data G) (Ch : Choi
         (outer_comm_of_borel hD.borel) hD.borel.center hp hp2 hsp h3 hY2
       have hO : IsPGroup 2 (OInf L) := hK2.map L.subtype
       have hOL : OInf L ≤ L := OInf_le L
-      have hLO : L ≤ normalizer (OInf L : Set G) := le_normalizer_OInf L
+      have hLO : L ≤ normalizer (OInf L : Set G) := uc22p20a_le_normalizer_oinf L
       have hyp : IsPGroup p (zpowers y) :=
         IsPGroup.of_card (n := 1) (by rw [Nat.card_zpowers, hyo, pow_one])
       obtain ⟨w, hwL, hwC⟩ :=
@@ -733,11 +733,11 @@ theorem uc22s218x_false_of_levi {Tor Out : ℕ → Prop} (D : Data G) (Ch : Choi
       obtain ⟨w', hw'L, hw'C⟩ := uc22s218u_exists_conj_commute (L := L ⊓ centralizer (X : Set G))
         (O := OInf L ⊓ centralizer (X : Set G)) hp hp2 hp hp2 (hO.to_le inf_le_left)
         (inf_le_inf_right _ hOL)
-        (fun l hl => uc22s218u_mem_normalizer_inf (hLO (mem_inf.1 hl).1)
+        (fun l hl => WeakClosure81.seven_twelve_root_mem_normalizer_inf (hLO (mem_inf.1 hl).1)
           (le_normalizer (mem_inf.1 hl).2))
         hzp (zpowers_le.2 hzLC)
         (IsPGroup.of_card (n := 1) (by rw [Nat.card_zpowers, hy'o, pow_one]))
-        (uc22s218u_mem_normalizer_inf (hML hy'M) (le_normalizer hwC))
+        (WeakClosure81.seven_twelve_root_mem_normalizer_inf (hML hy'M) (le_normalizer hwC))
         (fun l hl => mem_inf.2 ⟨hy'L l (mem_inf.1 hl).1,
           mul_mem (mul_mem (mul_mem hwC (mem_inf.1 hl).2) (inv_mem hwC))
             (inv_mem (mem_inf.1 hl).2)⟩)
@@ -764,7 +764,7 @@ theorem uc22s218x_false_of_levi {Tor Out : ℕ → Prop} (D : Data G) (Ch : Choi
         sup_le (zpowers_le.2 (mem_inf.2 ⟨centralizer_le_normalizer _ (mem_inf.1 hz₁LC).2,
             hLM (mem_inf.1 hz₁LC).1⟩))
           (zpowers_le.2 (mem_inf.2 ⟨centralizer_le_normalizer _ hwC, hy'M⟩))
-      refine ⟨by have := UC6S846.le_pRank' hp hEN hEel hEc; omega, ?_⟩
+      refine ⟨by have := GLTheoremA.S11.y10xE_le_pRank hp hEN hEel hEc; omega, ?_⟩
       intro E' hE'M hE'el hE'c
       obtain ⟨w₂, hw₂L, hw₂C⟩ := uc22s218u_exists_conj_commute hp hp2 hr hr2 hO hOL hLO
         hE'el.isPGroup (hEL E' hE'M hE'el hE'c) hyp (hML hyM) hyL

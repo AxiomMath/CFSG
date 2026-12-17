@@ -64,24 +64,6 @@ private lemma a11r9_ext9_swap (i j : Fin 9) :
   · rw [Equiv.Perm.viaFintypeEmbedding_apply_notMem_range (Equiv.swap i j) f hx,
       Equiv.swap_apply_of_ne_of_ne (fun h => hx ⟨i, h.symm⟩) (fun h => hx ⟨j, h.symm⟩)]
 
-private lemma a11r9_blk_ne_three_aux : ∀ a : Fin 12, a.val < 9 → blk a ≠ 3 := by
-  decide
-
-private lemma a11r9_blk_ne_three (a : Fin 12) (ha : a.val < 9) : blk a ≠ 3 :=
-  a11r9_blk_ne_three_aux a ha
-
-private lemma a11r9_swapBlocks_val_lt_aux :
-    ∀ (l : Fin 4) (a : Fin 12), blk a ≠ l → (swapBlocks l a).val < 9 := by
-  decide
-
-private lemma a11r9_swapBlocks_three : swapBlocks 3 = 1 := by
-  ext a
-  simp [swapBlocks]
-
-private lemma a11r9_swapBlocks_apply_three (a : Fin 12) : swapBlocks 3 a = a := by
-  rw [a11r9_swapBlocks_three]
-  rfl
-
 private lemma a11r9_trAt_eq (l : Fin 4) (a b : Fin 12)
     (ha : (swapBlocks l a).val < 9) (hb : (swapBlocks l b).val < 9) (hab : a ≠ b) :
     trAt l a b = permSL 8 (Equiv.swap (⟨(swapBlocks l a).val, ha⟩ : Fin 9)
@@ -111,23 +93,6 @@ private noncomputable def a11r9_signedPermHom :
     funext s
     simp
 
-private lemma a11r9_permSL_swap_adj (k : Fin 8) :
-    (permSL 8 (Equiv.swap k.castSucc k.succ) : Matrix (Fin 9) (Fin 9) F2) =
-      signedPerm (Equiv.swap k.castSucc k.succ) (1 : Fin 9 → F2) := by
-  have hsimple : typeAWeylHom 8 (Equiv.swap k.castSucc k.succ) =
-      (coxeterMatrix (isFiniteType_A 8)).toCoxeterSystem.simple k :=
-    typeARealizes_inj 8 (typeAWeylOf_spec 8 (Equiv.swap k.castSucc k.succ))
-      (typeARealizes_simple 8 k)
-  calc (permSL 8 (Equiv.swap k.castSucc k.succ) : Matrix (Fin 9) (Fin 9) F2)
-      = (slWeylLift 8 two_eq_zero
-          (typeAWeylHom 8 (Equiv.swap k.castSucc k.succ)) : Matrix (Fin 9) (Fin 9) F2) := rfl
-    _ = (slWeylLift 8 two_eq_zero
-          ((coxeterMatrix (isFiniteType_A 8)).toCoxeterSystem.simple k) :
-            Matrix (Fin 9) (Fin 9) F2) := by rw [hsimple]
-    _ = (weylRep 8 F2 k : Matrix (Fin 9) (Fin 9) F2) := by rw [slWeylLift_simple]
-    _ = signedPerm (Equiv.swap k.castSucc k.succ) (1 : Fin 9 → F2) :=
-        coe_weylRep_of_two 8 two_eq_zero k
-
 private lemma a11r9_permSL_coe (π : Equiv.Perm (Fin 9)) :
     (permSL 8 π : Matrix (Fin 9) (Fin 9) F2) = signedPerm π 1 := by
   have hS : Submonoid.closure (Set.range (fun i : Fin 8 => Equiv.swap i.castSucc i.succ)) =
@@ -141,7 +106,7 @@ private lemma a11r9_permSL_coe (π : Equiv.Perm (Fin 9)) :
     | mem x hx =>
       obtain ⟨k, rfl⟩ := hx
       simpa [a11r9_extCoeHom, a11r9_signedPermHom, MonoidHom.comp_apply]
-        using a11r9_permSL_swap_adj k
+        using a11ri_coe_permSL_simple k
     | one => rw [map_one, map_one]
     | mul x y _ _ ihx ihy => rw [map_mul, map_mul, ihx, ihy]
   have hπ : π ∈ Submonoid.closure (Set.range (fun i : Fin 8 =>
@@ -171,10 +136,10 @@ private lemma a11r9_trAt_comm_tvAt (l : Fin 4) (a b c d : Fin 12)
     (hca : c ≠ a) (hcb : c ≠ b) (hda : d ≠ a) (hdb : d ≠ b)
     (hla : blk a ≠ l) (hlb : blk b ≠ l) (hlc : blk c ≠ l) (hld : blk d ≠ l) :
     trAt l c d * tvAt l a b = tvAt l a b * trAt l c d := by
-  have ha9 : (swapBlocks l a).val < 9 := a11r9_swapBlocks_val_lt_aux l a hla
-  have hb9 : (swapBlocks l b).val < 9 := a11r9_swapBlocks_val_lt_aux l b hlb
-  have hc9 : (swapBlocks l c).val < 9 := a11r9_swapBlocks_val_lt_aux l c hlc
-  have hd9 : (swapBlocks l d).val < 9 := a11r9_swapBlocks_val_lt_aux l d hld
+  have ha9 : (swapBlocks l a).val < 9 := a11rc_val_lt_of_blk_ne l a hla
+  have hb9 : (swapBlocks l b).val < 9 := a11rc_val_lt_of_blk_ne l b hlb
+  have hc9 : (swapBlocks l c).val < 9 := a11rc_val_lt_of_blk_ne l c hlc
+  have hd9 : (swapBlocks l d).val < 9 := a11rc_val_lt_of_blk_ne l d hld
   have hp : (⟨(swapBlocks l a).val, ha9⟩ : Fin 9) ≠ ⟨(swapBlocks l b).val, hb9⟩ :=
     fun h => hab ((swapBlocks l).injective
       (Fin.ext (congrArg (fun x : Fin 9 => x.val) h)))
@@ -207,16 +172,16 @@ private lemma a11r9_rho_swap {G : Type} [Group G] (Φ : Fin 4 → SL 9 →* G)
     fun h => hij (Fin.ext (congrArg (fun x : Fin 12 => x.val) h))
   have htr : trAt 3 (Fin.castLE (by omega : 9 ≤ 12) i) (Fin.castLE (by omega : 9 ≤ 12) j)
       = permSL 8 (Equiv.swap i j) := by
-    rw [a11r9_trAt_eq 3 _ _ (by rw [a11r9_swapBlocks_apply_three]; exact i.isLt)
-        (by rw [a11r9_swapBlocks_apply_three]; exact j.isLt) hnd]
+    rw [a11r9_trAt_eq 3 _ _ (by rw [a11nf_swapBlocks_three]; exact i.isLt)
+        (by rw [a11nf_swapBlocks_three]; exact j.isLt) hnd]
     apply congrArg (permSL 8)
     apply a11r9_swap_congr
     · apply Fin.ext
-      simp [a11r9_swapBlocks_apply_three]
+      simp [a11nf_swapBlocks_three]
     · apply Fin.ext
-      simp [a11r9_swapBlocks_apply_three]
-  rw [hρ 3 _ _ hnd (a11r9_blk_ne_three _ (by simp))
-      (a11r9_blk_ne_three _ (by simp)), htr]
+      simp [a11nf_swapBlocks_three]
+  rw [hρ 3 _ _ hnd (a11rc_blk_ne_three _ (by simp))
+      (a11rc_blk_ne_three _ (by simp)), htr]
 
 private def a11r9_goodB (a b c d : Fin 12) : Prop :=
   ∃ l : Fin 4, blk a ≠ l ∧ blk b ≠ l ∧ blk c ≠ l ∧ blk d ≠ l
@@ -290,10 +255,10 @@ theorem a11RhoS9Input_holds :
       rintro s ⟨c, d, hcd, hca, hcb, hda, hdb, rfl, l, hla, hlb, hlc, hld⟩
       have hρs : ρ (Equiv.swap c d) = Φ l (trAt l c d) := hρeval l c d hcd hlc hld
       have htv : tvAt 3 a b = tv9 a b := by
-        rw [tvAt, a11r9_swapBlocks_apply_three a, a11r9_swapBlocks_apply_three b]
+        rw [tvAt, a11nf_swapBlocks_three a, a11nf_swapBlocks_three b]
       have hT : Φ 3 (tv9 a b) = Φ l (tvAt l a b) := by
         rw [← htv]
-        exact hcoh 3 l a b hab (a11r9_blk_ne_three a (by omega)) (a11r9_blk_ne_three b (by omega))
+        exact hcoh 3 l a b hab (a11rc_blk_ne_three a (by omega)) (a11rc_blk_ne_three b (by omega))
           hla hlb
       rw [hρs, hT, ← map_mul, ← map_mul]
       exact congrArg (Φ l) (a11r9_trAt_comm_tvAt l a b c d hab hcd hca hcb hda hdb

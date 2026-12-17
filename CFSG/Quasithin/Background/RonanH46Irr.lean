@@ -2,6 +2,11 @@ module
 
 public import CFSG.Quasithin.Background.HSU3Unitary
 public import CFSG.Quasithin.Background.RonanH44Defs
+import CFSG.Mathlib.Algebra.Field.Defs
+import CFSG.Mathlib.LinearAlgebra.Matrix.Determinant.Basic
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
+import CFSG.Mathlib.Order.Hom.PowersetCard
+import CFSG.Mathlib.Tactic.Matrix.Swaps
 
 public section
 
@@ -12,33 +17,6 @@ open CFSG.Quasithin CFSG.Quasithin.H CFSG.Quasithin.H.L3Nine CFSG.Quasithin.H.SU
 open scoped MatrixGroups
 
 variable {K : Type} [Field K] [Finite K] [CharP K 2]
-
-omit [Finite K] [CharP K 2] in
-private theorem irrH_exists_sl2 (v : Fin 2 → K) (hv : v ≠ 0) :
-    ∃ A : SL(2, K), (A : Matrix (Fin 2) (Fin 2) K) *ᵥ ![1, 0] = v := by
-  by_cases h0 : v 0 = 0
-  · have h1 : v 1 ≠ 0 := by
-      intro h1
-      apply hv
-      funext i
-      fin_cases i <;> simp [h0, h1]
-    refine ⟨⟨!![0, -(v 1)⁻¹; v 1, 0], ?_⟩, ?_⟩
-    · rw [Matrix.det_fin_two_of]
-      linear_combination inv_mul_cancel₀ h1
-    · funext i
-      fin_cases i <;> simp [Matrix.mulVec, dotProduct, Fin.sum_univ_two, h0]
-  · refine ⟨⟨!![v 0, 0; v 1, (v 0)⁻¹], ?_⟩, ?_⟩
-    · rw [Matrix.det_fin_two_of]
-      linear_combination mul_inv_cancel₀ h0
-    · funext i
-      fin_cases i <;> simp [Matrix.mulVec, dotProduct, Fin.sum_univ_two]
-
-omit [Field K] [Finite K] [CharP K 2] in
-private theorem irrH_ext {a b c d a' b' c' d' : K} (h1 : a = a') (h2 : b = b') (h3 : c = c')
-    (h4 : d = d') :
-    (!![a, b; c, d] : Matrix (Fin 2) (Fin 2) K) = !![a', b'; c', d'] := by
-  subst h1 h2 h3 h4
-  rfl
 
 omit [Finite K] [CharP K 2] in
 private theorem irrH_add (a b c d a' b' c' d' : K) :
@@ -59,11 +37,6 @@ private theorem irrH_conj_E00 (u x v y : K) :
   ext i j
   fin_cases i <;> fin_cases j <;> simp [Matrix.mul_apply, Fin.sum_univ_two]
 
-omit [Finite K] [CharP K 2] in
-private theorem irrH_det_row (t : K) : (!![1, t; 0, 1] : Matrix (Fin 2) (Fin 2) K).det = 1 := by
-  rw [Matrix.det_fin_two_of]
-  ring
-
 private theorem irrH_bar_one (x : K) : bar 1 x = x ^ 2 := by
   rw [CFSG.Quasithin.H.SU3.bar_apply, pow_one]
 
@@ -71,23 +44,6 @@ private theorem irrH_herm_entry {M : Matrix (Fin 2) (Fin 2) K} (hM : (M.map (bar
     (i j : Fin 2) : bar 1 (M j i) = M i j := by
   have h := congrFun (congrFun hM i) j
   simpa using h
-
-omit [Finite K] [CharP K 2] in
-private theorem irrH_sq_cases {x : K} (h : x ^ 2 = x) : x = 0 ∨ x = 1 := by
-  have hx : x * (x - 1) = 0 := by linear_combination h
-  rcases mul_eq_zero.mp hx with h' | h'
-  · exact Or.inl h'
-  · exact Or.inr (sub_eq_zero.mp h')
-
-omit [CharP K 2] in
-private theorem irrH_pow_four (hK : Nat.card K = (2 ^ 1) ^ 2) (x : K) : x ^ 4 = x := by
-  classical
-  have : Fintype K := Fintype.ofFinite K
-  have hc : Fintype.card K = 4 := by
-    rw [← Nat.card_eq_fintype_card, hK]
-    norm_num
-  have h := FiniteField.pow_card x
-  rwa [hc] at h
 
 omit [CharP K 2] in
 private theorem irrH_exists_omega (hK : Nat.card K = (2 ^ 1) ^ 2) :
@@ -103,7 +59,7 @@ private theorem irrH_exists_omega (hK : Nat.card K = (2 ^ 1) ^ 2) :
   obtain ⟨ω, -, hω⟩ := Finset.exists_mem_notMem_of_card_lt_card hlt
   have hω0 : ω ≠ 0 := fun h => hω (by simp [h])
   have hω1 : ω ≠ 1 := fun h => hω (by simp [h])
-  have h4 := irrH_pow_four hK ω
+  have h4 := tdPowFour hK ω
   have h3 : ω ^ 3 = 1 := by
     apply mul_left_cancel₀ hω0
     linear_combination h4
@@ -112,29 +68,13 @@ private theorem irrH_exists_omega (hK : Nat.card K = (2 ^ 1) ^ 2) :
   · exact absurd (sub_eq_zero.mp h) hω1
   · exact ⟨ω, hω0, hω1, h⟩
 
-private theorem irrH_mem_four (hK : Nat.card K = (2 ^ 1) ^ 2) {ω : K}
-    (hω : ω ^ 2 + ω + 1 = 0) (x : K) : x = 0 ∨ x = 1 ∨ x = ω ∨ x = ω + 1 := by
-  have h2 : (2 : K) = 0 := CharTwo.two_eq_zero
-  have h4 := irrH_pow_four hK x
-  have hprod : x * (x + 1) * (x ^ 2 + x + 1) = 0 := by
-    linear_combination h4 + (x + x ^ 3 + x ^ 2) * h2
-  rcases mul_eq_zero.mp hprod with h | h
-  · rcases mul_eq_zero.mp h with h' | h'
-    · exact Or.inl h'
-    · exact Or.inr (Or.inl (by linear_combination h' - h2))
-  · have hfac : (x - ω) * (x - (ω + 1)) = 0 := by
-      linear_combination h - (ω * x + x + 1) * h2 + hω
-    rcases mul_eq_zero.mp hfac with h' | h'
-    · exact Or.inr (Or.inr (Or.inl (sub_eq_zero.mp h')))
-    · exact Or.inr (Or.inr (Or.inr (sub_eq_zero.mp h')))
-
 private theorem irrH_D_mem {S : AddSubgroup (Matrix (Fin 2) (Fin 2) K)}
     (hS : ∀ (A : SL(2, K)) (B : Matrix (Fin 2) (Fin 2) K), B ∈ S →
       (A : Matrix (Fin 2) (Fin 2) K) * B * ((A : Matrix (Fin 2) (Fin 2) K).map (bar 1))ᵀ ∈ S)
     {B : Matrix (Fin 2) (Fin 2) K} (hB : B ∈ S) (t : K) :
     (!![t * B 1 0 + bar 1 t * B 0 1 + t * bar 1 t * B 1 1, t * B 1 1;
       bar 1 t * B 1 1, 0] : Matrix (Fin 2) (Fin 2) K) ∈ S := by
-  have h := S.sub_mem (hS ⟨!![1, t; 0, 1], irrH_det_row t⟩ B hB) hB
+  have h := S.sub_mem (hS ⟨!![1, t; 0, 1], un5w_det t⟩ B hB) hB
   have hE : (!![t * B 1 0 + bar 1 t * B 0 1 + t * bar 1 t * B 1 1, t * B 1 1;
       bar 1 t * B 1 1, 0] : Matrix (Fin 2) (Fin 2) K) =
       (!![1, t; 0, 1] : Matrix (Fin 2) (Fin 2) K) * B *
@@ -199,11 +139,11 @@ theorem irr_herm (hK : Nat.card K = (2 ^ 1) ^ 2) {S : AddSubgroup (Matrix (Fin 2
     have hb11 := irrH_herm_entry hBh 1 1
     have hb01 := irrH_herm_entry hBh 0 1
     have hb10 := irrH_herm_entry hBh 1 0
-    rcases irrH_sq_cases ((irrH_bar_one (B 1 1)).symm.trans hb11) with hd | hd
+    rcases eq_zero_or_one_of_sq ((irrH_bar_one (B 1 1)).symm.trans hb11) with hd | hd
     · by_cases hz : B 0 1 = 0
       · have hw : B 1 0 = 0 := by rw [← hb10, hz, map_zero]
         have ha : B 0 0 = 1 := by
-          rcases irrH_sq_cases ((irrH_bar_one (B 0 0)).symm.trans hb00) with ha | ha
+          rcases eq_zero_or_one_of_sq ((irrH_bar_one (B 0 0)).symm.trans hb00) with ha | ha
           · exfalso
             apply hB0
             exact (Matrix.eta_fin_two B).trans ((irrH_ext ha hz hw hd).trans irrH_zero)
@@ -327,8 +267,8 @@ theorem irr_herm (hK : Nat.card K = (2 ^ 1) ^ 2) {S : AddSubgroup (Matrix (Fin 2
     rw [irrH_add]
     exact (Matrix.eta_fin_two B).trans (irrH_ext (by ring) (by ring) (by ring) (by ring))
   rw [hdecomp]
-  refine S.add_mem (hdiag _ _ (irrH_sq_cases ((irrH_bar_one (B 0 0)).symm.trans hb00))
-    (irrH_sq_cases ((irrH_bar_one (B 1 1)).symm.trans hb11))) ?_
+  refine S.add_mem (hdiag _ _ (eq_zero_or_one_of_sq ((irrH_bar_one (B 0 0)).symm.trans hb00))
+    (eq_zero_or_one_of_sq ((irrH_bar_one (B 1 1)).symm.trans hb11))) ?_
   have h := hoff (B 0 1) (irrH_mem_four hK hω (B 0 1))
   rw [hb10] at h
   exact h

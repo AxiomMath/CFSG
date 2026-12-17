@@ -3,6 +3,7 @@ module
 public import CFSG.Sporadic.Ly.PackSpec
 public import CFSG.Sporadic.He.FpSpec
 public import Certificates.Data.CFSGNative.Ly.Orbit
+import CFSG.Init.Data.ByteArray.Basic
 
 public section
 
@@ -25,8 +26,6 @@ instance fact_prime_five : Fact (Nat.Prime 5) := ⟨by norm_num⟩
 @[expose] def keyT (key : ByteArray) : Matrix (Fin 111) (Fin 111) (ZMod 5) :=
   keyU key * keyC key * (keyU key)ᵀ
 
-theorem keyDigit_lt (key : ByteArray) (p : ℕ) : keyDigit key p < 5 := Nat.mod_lt _ (by norm_num)
-
 theorem code3_toNat (a b c : ℕ) : (code3 a b c).toNat = a % 5 + 5 * (b % 5) + 25 * (c % 5) := by
   unfold code3
   rw [UInt8.toNat_ofNat_of_lt' (by unfold UInt8.size; omega)]
@@ -36,7 +35,7 @@ theorem encodeDigits_size (D : ℕ → ℕ) : (encodeDigits D).size = 276 := by
 
 theorem encodeDigits_get (D : ℕ → ℕ) {q : ℕ} (hq : q < 276) :
     (encodeDigits D).get! q = code3 (D (3 * q)) (D (3 * q + 1)) (D (3 * q + 2)) := by
-  rw [byteArray_get!_eq]
+  rw [get!_data]
   simp only [encodeDigits]
   rw [getElem!_pos _ q (by simpa using hq), Array.getElem_ofFn]
 

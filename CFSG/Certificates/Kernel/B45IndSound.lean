@@ -2,6 +2,7 @@ module
 
 public import Certificates.Data.Kernel.B45Ind.Defs
 public import CFSG.Quasithin.Background.SmithB45MatIndDefs
+import CFSG.Init.Data.List.BasicAux
 
 public section
 
@@ -11,19 +12,11 @@ open CFSG.Quasithin.B45Mat.Ind CFSG.Quasithin.H13.A5.M22Hat CFSG.Quasithin.H.Mat
 
 @[expose] def LA (ts : Array (Array ℕ)) : List (List ℕ) := ts.toList.map Array.toList
 
-theorem get!_eq {α : Type} [Inhabited α] (a : Array α) (i : ℕ) :
-    a[i]! = a.toList.getD i default := by
-  rcases a with ⟨l⟩
-  simp [List.getD_eq_getElem?_getD]
-
-theorem get!_nat (a : Array ℕ) (i : ℕ) : a[i]! = a.toList.getD i 0 :=
-  get!_eq a i
-
 theorem get!_pair (a : Array (ℕ × ℕ)) (i : ℕ) : a[i]! = a.toList.getD i (0, 0) :=
-  get!_eq a i
+  arr_getD a i
 
 theorem get!_arr (ts : Array (Array ℕ)) (i : ℕ) : ts[i]! = ((LA ts).getD i []).toArray := by
-  rw [get!_eq]
+  rw [arr_getD]
   rcases ts with ⟨l⟩
   simp only [LA, List.getD_eq_getElem?_getD, List.getElem?_map]
   cases l[i]? <;> rfl

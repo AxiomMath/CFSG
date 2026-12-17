@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentClassification.CatFactsL4U4DiagLf
+import CFSG.Mathlib.Algebra.Quandle
 
 public section
 
@@ -12,15 +13,6 @@ open Matrix CFSG.LocalAnalysis.ComponentInitial LinearFlag
 open scoped commutatorElement
 
 variable {F : Type} [Field F] [Fintype F]
-
-theorem two_ne_zero_of_card_odd (hq : Odd (Fintype.card F)) : (2 : F) ≠ 0 := by
-  intro h0
-  have hc : ringChar F = 2 := by
-    have := (ringChar.spec F 2).1 (by exact_mod_cast h0)
-    exact (Nat.prime_dvd_prime_iff_eq (CharP.char_is_prime F (ringChar F)) Nat.prime_two).1 this
-  have := FiniteField.even_card_iff_char_two.1 hc
-  rw [Nat.odd_iff] at hq
-  omega
 
 omit [Fintype F] in
 theorem mem_scalars_of_toGL_mem_center {Y : SpecialLinearGroup (Fin 4) F}

@@ -5,6 +5,9 @@ public import CFSG.LocalAnalysis.ComponentInitial.PGroupRankOneClassification
 public import CFSG.LocalAnalysis.SectionRank.Framework.SylowRank
 public import CFSG.Quasithin.Background.InternalSecB56B
 public import CFSG.Quasithin.Vol2.Ch4Sec3L436Sp4Insp
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.LocalAnalysis.ComponentInitial.PGroupRankOneClassification
 
 public section
 
@@ -16,22 +19,6 @@ open CFSG.Assembly.LowTwoRank CFSG.Blueprint L436
 open scoped commutatorElement IsMulCommutative
 
 namespace L436
-
-theorem pRank_le_one_of_surjective' {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) {M N : Type*}
-    [Group M] [Group N] [Finite M] [Finite N] (ψ : M →* N) (hψ : Function.Surjective ψ)
-    (hM : CFSG.pRank p M ≤ 1) : CFSG.pRank p N ≤ 1 := by
-  have : Fact p.Prime := ⟨hp⟩
-  obtain ⟨P₀⟩ : Nonempty (Sylow p M) := inferInstance
-  have hP₀ : CFSG.pRank p (P₀ : Subgroup M) ≤ 1 := (CFSG.SectionRank.pRank_sylow P₀).2 ▸ hM
-  have hcyc : IsCyclic (P₀ : Subgroup M) :=
-    ((CFSG.LocalAnalysis.ComponentInitial.pgroup_rank_one_classification hp P₀.isPGroup).1
-      hP₀).resolve_right fun h => hp2 h.1
-  have hQ : IsCyclic ((P₀.mapSurjective hψ : Sylow p N) : Subgroup N) := by
-    rw [Sylow.coe_mapSurjective]
-    exact isCyclic_of_surjective (ψ.subgroupMap _) (ψ.subgroupMap_surjective _)
-  rw [← (CFSG.SectionRank.pRank_sylow (P₀.mapSurjective hψ)).2]
-  exact (CFSG.LocalAnalysis.ComponentInitial.pgroup_rank_one_classification hp
-    (P₀.mapSurjective hψ).isPGroup).2 (Or.inl hQ)
 
 variable {Ω : Type*} [Group Ω] [Finite Ω]
 
@@ -186,13 +173,13 @@ theorem T_le_normalizer_K₂ (h36 : A36ForSQTK) (h37 : A37ForSQTK) (h38 : A38For
     · intro hw v hv
       have h1 := hw _ (InternalSec.conjAct_mem_autOn s.V_le_normalizer_U hv)
       have h2 := congrArg Subtype.val h1
-      rw [InternalSec.coe_conjAct_apply] at h2
+      rw [G2Ru.conjAct_apply_coe] at h2
       calc v * (w : G) = (v * w * v⁻¹) * v := by group
         _ = w * v := by rw [h2]
     · intro hw x hx
-      obtain ⟨g, hg, rfl⟩ := Setup.mem_autOn_iff.1 hx
+      obtain ⟨g, hg, rfl⟩ := CGT.PushingUpLit.BHS.mem_autOn_iff.1 hx
       apply Subtype.ext
-      rw [InternalSec.coe_conjAct_apply, hw g hg, mul_inv_cancel_right]
+      rw [G2Ru.conjAct_apply_coe, hw g hg, mul_inv_cancel_right]
   have hcardfix : Nat.card ↥(fixV Vs) = Nat.card ↥(U ⊓ Subgroup.centralizer (V : Set G)) := by
     rw [hfixeq]
     exact Nat.card_congr
@@ -203,7 +190,7 @@ theorem T_le_normalizer_K₂ (h36 : A36ForSQTK) (h37 : A37ForSQTK) (h38 : A38For
   have hoff : Nat.card ↥U ≤ Nat.card ↥Vs * Nat.card ↥(fixV Vs) := by
     rw [hcardVs, hcardfix]
     exact s.card_U_le
-  have hVab : ∀ a ∈ V, ∀ b ∈ V, a * b = b * a := mul_comm_of_exp_two s.concl.V_sq
+  have hVab : ∀ a ∈ V, ∀ b ∈ V, a * b = b * a := sq_eq_one_comm s.concl.V_sq
   have hVsne : Vs ≠ ⊥ := by
     intro h
     rw [h, Subgroup.card_bot] at hcardVs
@@ -211,12 +198,12 @@ theorem T_le_normalizer_K₂ (h36 : A36ForSQTK) (h37 : A37ForSQTK) (h38 : A38For
     omega
   have hVsel : IsElemAbelian2 Vs := by
     refine ⟨fun a ha b hb => ?_, fun a ha => ?_⟩
-    · obtain ⟨g, hg, rfl⟩ := Setup.mem_autOn_iff.1 ha
-      obtain ⟨g', hg', rfl⟩ := Setup.mem_autOn_iff.1 hb
+    · obtain ⟨g, hg, rfl⟩ := CGT.PushingUpLit.BHS.mem_autOn_iff.1 ha
+      obtain ⟨g', hg', rfl⟩ := CGT.PushingUpLit.BHS.mem_autOn_iff.1 hb
       rw [← map_mul, ← map_mul]
       congr 1
       exact Subtype.ext (hVab g hg g' hg')
-    · obtain ⟨g, hg, rfl⟩ := Setup.mem_autOn_iff.1 ha
+    · obtain ⟨g, hg, rfl⟩ := CGT.PushingUpLit.BHS.mem_autOn_iff.1 ha
       rw [← map_pow]
       have : g ^ 2 = 1 := Subtype.ext (by simpa using s.concl.V_sq g hg)
       rw [this, map_one]
@@ -228,7 +215,7 @@ theorem T_le_normalizer_K₂ (h36 : A36ForSQTK) (h37 : A37ForSQTK) (h38 : A38For
     · exact h
     · exfalso
       obtain ⟨⟨b, hbB⟩, hb1⟩ := Subgroup.ne_bot_iff_exists_ne_one.mp hB.2.1
-      obtain ⟨g, hgV, hgb⟩ := Setup.mem_autOn_iff.1 (hBVs hbB)
+      obtain ⟨g, hgV, hgb⟩ := CGT.PushingUpLit.BHS.mem_autOn_iff.1 (hBVs hbB)
       have hcomm : ∀ k ∈ autOn KZ U, k * b = b * k := by
         intro k hk
         have hk' : ⁅k, b⁆ ∈ ⁅autOn KZ U, B⁆ := Subgroup.commutator_mem_commutator hk hbB
@@ -290,7 +277,7 @@ theorem T_le_normalizer_K₂ (h36 : A36ForSQTK) (h37 : A37ForSQTK) (h38 : A38For
       c * k * c⁻¹ * k⁻¹ ∈ pCoreOf 2 KZ := by
     refine L436.commutator_mem_pCoreOf_of_quasisimple hq inf_le_left (fun k hk =>
       mem_normalizer_inf (Subgroup.le_normalizer hk)
-        (InternalSec.le_normalizer_centralizer hKZU hk)) fun hle => ?_
+        (CFSG.le_normalizer_centralizer_of_le hKZU hk)) fun hle => ?_
     exact hnt (hle.trans (sup_le inf_le_right hO₂C))
   have hcond : CFSG.Open.pRank p (autOn KZ U) ≤ 1 ∨
       (p = 3 ∧ ∃ (S : Type) (_ : Group S) (φ : ↥(autOn KZ U) →* S), Function.Surjective φ ∧
@@ -302,7 +289,7 @@ theorem T_le_normalizer_K₂ (h36 : A36ForSQTK) (h37 : A37ForSQTK) (h38 : A38For
       have hM : CFSG.pRank p ↥KZ ≤ 1 := by
         rw [CFSG.SectionRank.pRank_eq_open_pRank_top, pRank_top_subtype]
         exact hr
-      have h' := L436.pRank_le_one_of_surjective' hp hp2
+      have h' := RankThree.OddKernel.pRank_le_one_of_surjective hp hp2
         (InternalSec.autOnHom hKZU) (InternalSec.autOnHom_surjective hKZU) hM
       rw [CFSG.SectionRank.pRank_eq_open_pRank_top, pRank_top_subtype] at h'
       exact h'
@@ -390,7 +377,7 @@ theorem T_le_normalizer_K₂ (h36 : A36ForSQTK) (h37 : A37ForSQTK) (h38 : A38For
     intro x hx
     have hxs : conjAct U ⟨x, hKZU hx⟩ ∈ autOn K₂ U :=
       hEq ▸ InternalSec.conjAct_mem_autOn hKZU hx
-    obtain ⟨g, hg, hgx⟩ := Setup.mem_autOn_iff.1 hxs
+    obtain ⟨g, hg, hgx⟩ := CGT.PushingUpLit.BHS.mem_autOn_iff.1 hxs
     refine ⟨g, hg, fun k hk => hNcomm _ (Subgroup.mem_inf.mpr ⟨mul_mem (inv_mem (hK₂ hg)) hx, ?_⟩)
       k hk⟩
     have h1 : conjAct U (g⁻¹ * ⟨x, hKZU hx⟩) = 1 := by

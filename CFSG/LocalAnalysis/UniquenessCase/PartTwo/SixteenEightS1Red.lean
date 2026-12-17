@@ -14,7 +14,7 @@ theorem s16e_false_of_rk_le_four (D : Data G) (hx : DataExt D) (h4 : 3 < CFSG.Op
     (h61 : UC6.R6_1 D) (h127 : R127 D) {V₀ V : Subgroup G} (h16 : Hyp16 D V₀ V)
     (hV : IsElemAbelian 2 V) (hrk : rk ↥(⊤ : Subgroup (Vtil V₀ V hV)) ≤ 4) : False := by
   obtain ⟨p, hp, hp2, h3⟩ := s16e_exists_pRank_mBar D hx h61 h127 h16 hV h4
-  have hT := s15_Infra_vtil_sq_eq_one V₀ V hV
+  have hT := s15_LP_vtil_sq_eq_one V₀ V hV
   have hlt := s16e_pRank_lt_three_of_rk_le_four hT hrk (s16e_card_eq_two_pow_rk_top hT) hp hp2
     (Mbar D.M V₀ V hV)
   omega

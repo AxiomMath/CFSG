@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LocalAnalysis.StandardType.GGStdSubExistDefs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -17,24 +19,15 @@ theorem isPGroup_zpowers_of_pow {p : ℕ} (hp : p.Prime) {g : G} {k : ℕ} (hk :
   obtain ⟨j, -, hj⟩ := (Nat.dvd_prime_pow hp).mp (orderOf_dvd_of_pow_eq_one hk)
   exact IsPGroup.of_card (n := j) (by rw [Nat.card_zpowers, hj])
 
-theorem commute_of_mem_isCyclic {P : Subgroup G} (hP : IsCyclic P) {a b : G} (ha : a ∈ P)
-    (hb : b ∈ P) : a * b = b * a := by
-  obtain ⟨g, hg⟩ := hP.exists_generator
-  obtain ⟨i, hi⟩ := Subgroup.mem_zpowers_iff.mp (hg ⟨a, ha⟩)
-  obtain ⟨j, hj⟩ := Subgroup.mem_zpowers_iff.mp (hg ⟨b, hb⟩)
-  have h : (⟨a, ha⟩ : P) * ⟨b, hb⟩ = ⟨b, hb⟩ * ⟨a, ha⟩ := by
-    rw [← hi, ← hj, ← zpow_add, ← zpow_add, add_comm]
-  exact congrArg Subtype.val h
-
 theorem mem_zpowers_of_isCyclic {p : ℕ} (hp : p.Prime) {P : Subgroup G} [Finite P]
     (hP : IsCyclic P) {x z : G} (hxP : x ∈ P) (hzP : z ∈ P) (hx : x ^ p = 1) (hx1 : x ≠ 1)
     (hz : z ^ p = 1) : z ∈ Subgroup.zpowers x := by
   have := Fact.mk hp
   have hcomm : ∀ a ∈ Subgroup.zpowers x, ∀ c ∈ Subgroup.zpowers z, a * c = c * a := by
     intro a ha c hc
-    exact commute_of_mem_isCyclic hP (Subgroup.zpowers_le.mpr hxP ha)
+    exact mul_comm_of_isCyclic hP (Subgroup.zpowers_le.mpr hxP ha)
       (Subgroup.zpowers_le.mpr hzP hc)
-  have hH := isElemAbelian_sup (isElemAbelian_zpowers hx) (isElemAbelian_zpowers hz) hcomm
+  have hH := HardMathSupport.Solomon.LocalBalance.Lemma513Ns.isElemAbelian_sup_comm (LocalAnalysis.GLTheoremA.idiag_elemAbelian_zpowers hx) (LocalAnalysis.GLTheoremA.idiag_elemAbelian_zpowers hz) hcomm
   have hHP : Subgroup.zpowers x ⊔ Subgroup.zpowers z ≤ P :=
     sup_le (Subgroup.zpowers_le.mpr hxP) (Subgroup.zpowers_le.mpr hzP)
   have : Finite (Subgroup.zpowers x ⊔ Subgroup.zpowers z : Subgroup G) :=
@@ -277,8 +270,8 @@ theorem ggAdmissible_of_clauseFour {p : ℕ} (hp : p.Prime) {B : Subgroup G} {x 
           obtain ⟨i, rfl⟩ := Subgroup.mem_zpowers_iff.mp hc
           exact (Commute.zpow_right (show Commute e x from
             Subgroup.mem_centralizer_iff.mp hxC e (hEL he)) i).eq
-        have hEab := isElemAbelian_sup (isElemAbelian_map hE L.subtype)
-          (isElemAbelian_zpowers hx) hcomm
+        have hEab := HardMathSupport.Solomon.LocalBalance.Lemma513Ns.isElemAbelian_sup_comm (isElemAbelian_map hE L.subtype)
+          (LocalAnalysis.GLTheoremA.idiag_elemAbelian_zpowers hx) hcomm
         have hnorm : Subgroup.zpowers x ≤ Subgroup.normalizer (E' : Set G) := by
           intro c hc
           apply Subgroup.centralizer_le_normalizer

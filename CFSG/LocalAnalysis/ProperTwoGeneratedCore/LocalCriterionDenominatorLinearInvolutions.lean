@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.ProperTwoGeneratedCore.LocalCriterionDenominatorCentralizers
 public import TauCeti.LinearAlgebra.Matrix.Commute
 public import CFSG.LocalAnalysis.ShultStronglyClosedTI.MatrixFieldTransport
+public import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
+public import CFSG.Shared.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup_3
 
 public noncomputable section
 
@@ -13,13 +15,6 @@ open Matrix CFSG.Open CFSG.ShultStronglyClosedTI
 section CharacteristicTwo
 
 variable {K : Type*} [Field K] [CharP K 2]
-
-theorem sl2_equal_diagonal_inv (A : Matrix.SpecialLinearGroup (Fin 2) K)
-    (hdiag : A 0 0 = A 1 1) : A⁻¹ = A := by
-  rw [Matrix.SpecialLinearGroup.SL2_inv_expl]
-  apply Subtype.ext
-  ext i j
-  fin_cases i <;> fin_cases j <;> simp [CharTwo.neg_eq, hdiag]
 
 omit [CharP K 2] in
 theorem sl2_involution_equal_diagonal (A : Matrix.SpecialLinearGroup (Fin 2) K)
@@ -42,18 +37,9 @@ theorem sl2_scalar_eq_one (A : Matrix.SpecialLinearGroup (Fin 2) K)
   rw [← hc, hc1, Matrix.SpecialLinearGroup.coe_one]
   simp only [Matrix.scalar_apply, Matrix.diagonal_one]
 
-theorem sl2_charTwo_center_eq_bot :
-    Subgroup.center (Matrix.SpecialLinearGroup (Fin 2) K) = ⊥ := by
-  apply le_antisymm
-  · intro A hA
-    apply Subgroup.mem_bot.mpr
-    obtain ⟨c, _, hc⟩ := Matrix.SpecialLinearGroup.mem_center_iff.mp hA
-    exact sl2_scalar_eq_one A ⟨c, hc⟩
-  · exact bot_le
-
 @[expose] def psl2CharTwoEquivSL :
     ProjectiveSpecialLinearGroup (Fin 2) K ≃* Matrix.SpecialLinearGroup (Fin 2) K :=
-  (QuotientGroup.quotientMulEquivOfEq sl2_charTwo_center_eq_bot).trans
+  (QuotientGroup.quotientMulEquivOfEq ShultStronglyClosedTI.linearCover_sl_center_eq_bot).trans
     QuotientGroup.quotientBot
 
 theorem sl2_involution_centralizer_square (A : Matrix.SpecialLinearGroup (Fin 2) K)

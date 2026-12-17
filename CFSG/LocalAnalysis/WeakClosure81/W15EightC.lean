@@ -106,7 +106,7 @@ theorem commutator_cTilde_le_v1Sub15 (hI : NamedInputs15 G)
   refine Subgroup.commutator_le.2 fun c hc v hv => ?_
   refine (h.mem_v1Sub15_iff).2 ⟨?_, fun g hg hgM => ?_⟩
   · rw [commutatorElement_def]
-    exact (FourteenTwo.mem_cTilde_iff_comm.1 hc).2.2 v hv
+    exact (UniquenessCase.PartTwo.c23ne_mem_cTilde_iff.1 hc).2.2 v hv
   · exact (Subgroup.mem_inf.1 ((h.fourteen_five_conj hI hS hg hgM).2.2
       (Subgroup.commutator_mem_commutator hc hv))).2
 

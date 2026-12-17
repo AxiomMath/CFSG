@@ -65,7 +65,7 @@ theorem inf_centralizer_le_normalizer_perfectCore (hd : Sec19Data p f K z S W) (
     Subgroup.centralizer ({z} : Set G) ⊓ Subgroup.centralizer ({a} : Set G) ≤
       Subgroup.normalizer
         ((perfectResidualOf (K ⊓ Subgroup.centralizer ({a} : Set G)) : Subgroup G) : Set G) := by
-  have hNC := normalizer_eq_centralizer_of_tight hd.tight.toTightBranch
+  have hNC := S19R.TightStdDelta.normEq hd.tight.toTightBranch
   refine le_trans ?_ (perfectResidualOf_normalizer_contains _)
   rintro c ⟨hcz, hca⟩
   have hcK : c ∈ Subgroup.normalizer (K : Set G) := hNC ▸ hcz
@@ -123,7 +123,7 @@ omit [IsSimpleGroup G] in
 theorem card_centralizer_lt (hd : Sec19Data p f K z S W) {a : G}
     (haS : a ∈ (S : Subgroup G)) (haX : a ∉ sec19X K z ⊔ centralizerModOdd ⊤ K) :
     Nat.card ↥(Subgroup.centralizer ({a} : Set G)) < Nat.card G := by
-  have hNC := normalizer_eq_centralizer_of_tight hd.tight.toTightBranch
+  have hNC := S19R.TightStdDelta.normEq hd.tight.toTightBranch
   have haN : a ∈ Subgroup.normalizer (K : Set G) := hNC ▸ hd.hSz haS
   have hne : Subgroup.centralizer ({a} : Set G) ≠ ⊤ := by
     intro htop

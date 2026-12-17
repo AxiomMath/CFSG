@@ -3,6 +3,8 @@ module
 public import CFSG.Quasithin.Recognition.St84.WeissB
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenH154E3L3MultB1A
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenH154E3Frame
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.LocalAnalysis.UniquenessCase.UC22Defs_4
 
 public section
 
@@ -14,7 +16,7 @@ public theorem s16h_e3_exists_inner_of_odd_isL3 {Y : Type} [Group Y] [Finite Y] 
     (φ : MulAut Y) (hodd : Odd (orderOf φ)) :
     ∃ y : Y, ∀ z : Y, φ z = y * z * y⁻¹ := by
   have hs : IsSimpleGroup Y :=
-    CFSG.LocalAnalysis.UniquenessCase.PartTwo.isSimpleGroup_of_isL3 h
+    s168e3_isSimpleGroup_of_isL3 h
   let conj : Y →* MulAut Y := MulAut.conj
   have hker : conj.ker = Subgroup.center Y := by
     ext g
@@ -102,40 +104,6 @@ public theorem s16h_e3_exists_inner_of_odd_isL3 {Y : Type} [Group Y] [Finite Y] 
       ((I : Subgroup W).map (h : MulAut W).toMonoidHom).map (g : MulAut W).toMonoidHom
     rw [Subgroup.coe_mul, Subgroup.map_map]
     rfl)
-
-private lemma s16h_e3_map_commSub_of_normalizes {W : Type} [CommGroup W]
-    {L : Subgroup (MulAut W)} {g : MulAut W}
-    (hg : ∀ x ∈ L, g * x * g⁻¹ ∈ L) :
-    ∀ u ∈ commSub (⊤ : Subgroup W) L, g u ∈ commSub (⊤ : Subgroup W) L := by
-  intro u hu
-  have h : commSub (⊤ : Subgroup W) L ≤
-      Subgroup.comap g.toMonoidHom (commSub (⊤ : Subgroup W) L) := by
-    rw [commSub, Subgroup.closure_le]
-    rintro _ ⟨x, hx, w, -, rfl⟩
-    change g (x w * w⁻¹) ∈ commSub (⊤ : Subgroup W) L
-    have hconj : g * x * g⁻¹ ∈ L := hg x hx
-    have hgx : g (x w) = (g * x * g⁻¹) (g w) := by
-      simp [MulAut.mul_apply]
-    rw [map_mul, map_inv, hgx]
-    exact Subgroup.subset_closure ⟨g * x * g⁻¹, hconj, g w, trivial, rfl⟩
-  exact h hu
-
-private lemma s16h_e3_comm_sup_of {W : Type} [CommGroup W]
-    {L L' : Subgroup (MulAut W)} {k : MulAut W}
-    (hL : ∀ x ∈ L, k * x = x * k) (hL' : ∀ x ∈ L', k * x = x * k) :
-    ∀ h : MulAut W, h ∈ (L ⊔ L' : Subgroup (MulAut W)) → k * h = h * k := by
-  have hLC : L ≤ Subgroup.centralizer ({k} : Set (MulAut W)) := by
-    intro x hx
-    rw [Subgroup.mem_centralizer_singleton_iff]
-    exact (hL x hx).symm
-  have hL'C : L' ≤ Subgroup.centralizer ({k} : Set (MulAut W)) := by
-    intro x hx
-    rw [Subgroup.mem_centralizer_singleton_iff]
-    exact (hL' x hx).symm
-  have hC : (L ⊔ L' : Subgroup (MulAut W)) ≤ Subgroup.centralizer ({k} : Set (MulAut W)) :=
-    sup_le hLC hL'C
-  intro h hh
-  exact (Subgroup.mem_centralizer_singleton_iff.mp (hC hh)).symm
 
 public theorem s16h_e3_l3_mult_seven_core {W : Type} [CommGroup W] [Finite W]
     {X L L' T : Subgroup (MulAut W)} {U U' : Subgroup W} (F : s16h_E3Frame X L L' T U U')
@@ -342,7 +310,7 @@ public theorem s16h_e3_l3_mult_seven_core {W : Type} [CommGroup W] [Finite W]
       intro u hu
       rw [Subgroup.mem_comap]
       have hgu : g u ∈ commSub (⊤ : Subgroup W) L :=
-        s16h_e3_map_commSub_of_normalizes hgc u (F.u_eq ▸ hu)
+        A38c16.isKSub_commSub_ofNorm hgc u (F.u_eq ▸ hu)
       rw [← F.u_eq] at hgu
       exact hgu
     refine Subgroup.eq_of_le_of_card_ge hle ?_

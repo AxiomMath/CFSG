@@ -3,6 +3,7 @@ module
 import CFSG.LocalAnalysis.UniquenessCase.PartOne.Section8.Eight102Syl3Torus
 public import CFSG.LocalAnalysis.UniquenessCase.PartOne.Section8.Eight102Syl3Defs
 public import CFSG.Milestones.ASVolI.F431.BCoreU4
+import CFSG.Mathlib.Algebra.Star.Rat
 
 public section
 
@@ -62,15 +63,15 @@ theorem factorization_card_hypSU_two_zero_of_dvd (h : UnitaryFieldData 2 n K) {p
       _ = ((2 ^ n) ^ 2 + 1) * ((2 ^ n) ^ 2 - 1) := Nat.sq_sub_sq _ _
       _ = ((2 ^ n) ^ 2 - 1) * ((2 ^ n) ^ 2 + 1) := by ring
   have h4fac : ((2 ^ n) ^ 4 - 1).factorization p = ((2 ^ n) ^ 2 - 1).factorization p := by
-    rw [h4eq, Nat.factorization_mul h2m h2p, Finsupp.add_apply,
+    rw [h4eq, Nat.factorization_mul h2m h2p, add_apply,
       Nat.factorization_eq_zero_of_not_dvd (hnot 2), add_zero]
   have hmain : (Nat.card (hypSU h 2 0)).factorization p =
       2 * ((2 ^ n) ^ 2 - 1).factorization p := by
     rw [hcard, Nat.factorization_mul (pow_ne_zero 6 hq0)
         (mul_ne_zero (mul_ne_zero h2m h3p) h4n),
-      Finsupp.add_apply, Nat.factorization_eq_zero_of_not_dvd hq6, zero_add,
-      Nat.factorization_mul (mul_ne_zero h2m h3p) h4n, Finsupp.add_apply,
-      Nat.factorization_mul h2m h3p, Finsupp.add_apply,
+      add_apply, Nat.factorization_eq_zero_of_not_dvd hq6, zero_add,
+      Nat.factorization_mul (mul_ne_zero h2m h3p) h4n, add_apply,
+      Nat.factorization_mul h2m h3p, add_apply,
       Nat.factorization_eq_zero_of_not_dvd (hnot 3), add_zero, h4fac]
     ring
   have hunits : Nat.card Kˣ = (2 ^ n) ^ 2 - 1 := by
@@ -95,7 +96,7 @@ theorem pow_factorization_card_units_dvd (h : UnitaryFieldData 2 n K) {p : ℕ} 
     rw [Nat.card_units, h.card, show 2 * n = n * 2 by omega, pow_mul, ← Nat.sq_sub_sq,
       one_pow]
   have hfac : (Nat.card Kˣ).factorization p = (2 ^ n - 1).factorization p := by
-    rw [hKcard, Nat.factorization_mul (by positivity) hne, Finsupp.add_apply,
+    rw [hKcard, Nat.factorization_mul (by positivity) hne, add_apply,
       Nat.factorization_eq_zero_of_not_dvd hnot, zero_add]
   rw [hfac]
   exact Nat.ordProj_dvd (2 ^ n - 1) p
@@ -155,7 +156,7 @@ theorem burnsideF4m_U4_fieldAut_pow_apply_of_mem_torusPow (h : UnitaryFieldData 
     CFSG.LocalAnalysis.ComponentInitial.UnitaryHigher.coe_glAut, hmat,
     Matrix.diagonal_map (map_zero (σ ^ k)), Matrix.diagonal_eq_diagonal_iff]
   intro x
-  rw [CFSG.LocalAnalysis.ComponentInitial.LinearFlag.pow_apply_of_frobenius hσ k]
+  rw [frob_pow_apply hσ k]
   exact hroot x
 
 theorem three_pow_factorization_dvd_two_pow_sub_one (h : UnitaryFieldData 2 n K) {p : ℕ}
@@ -217,7 +218,7 @@ theorem three_pow_factorization_dvd_two_pow_sub_one (h : UnitaryFieldData 2 n K)
   have hK : Nat.card Kˣ = (2 ^ m) ^ (p ^ a) - 1 := by
     rw [Nat.card_units, h.card, hnm, pow_mul']
   have hfac : (Nat.card Kˣ).factorization 3 = (2 ^ m - 1).factorization 3 := by
-    rw [hK, hxd, Nat.factorization_mul hGne hxne, Finsupp.add_apply,
+    rw [hK, hxd, Nat.factorization_mul hGne hxne, add_apply,
       Nat.factorization_eq_zero_of_not_dvd h3G, zero_add]
   rw [hfac]
   exact Nat.ordProj_dvd (2 ^ m - 1) 3

@@ -13,8 +13,7 @@ namespace KG531BP
 namespace KG9
 
 open CFSG CFSG.GH74 CFSG.GH74.GLS Subgroup
-open CFSG.GH74.GLS.Stage2.Signalizer.Odd87 (GHOddLie BTwo fixedSubgroup_conj_eq_centralizer_gen
-  orderOf_conj_eq_two)
+open CFSG.GH74.GLS.Stage2.Signalizer.Odd87 (GHOddLie BTwo orderOf_conj_eq_two)
 open scoped MatrixGroups
 
 theorem pPrimeCoreOf_eq_bot_of_oddLie {X : Type} [Group X] [Finite X] {M : Subgroup X}
@@ -65,7 +64,7 @@ theorem pPrimeCoreOf_eq_bot_of_oddLie {X : Type} [Group X] [Finite X] {M : Subgr
       exact pow_orderOf_eq_one t
     rw [← map_pow, ht'2, map_one]
   have hB := bTwo_of_ghOddLie hZS hodl hu2
-  rw [BTwo, fixedSubgroup_conj_eq_centralizer_gen] at hB
+  rw [BTwo, ComponentClassification.AschbacherComponentInvolution.fixed_conjugation_eq_centralizer] at hB
   obtain ⟨hBle, hBP⟩ := isPComponent_image κ hrange hL.2 (not_le_of_pComponent hL.2 hρker)
   have hBq : IsQuasisimple ↥((L.subgroupOf K).map ρ) :=
     CFSG.LocalCores.isQuasisimple_of_mulEquiv (Subgroup.subgroupOfEquivOfLe hBle) (hB _ hBP)
@@ -92,7 +91,7 @@ theorem pPrimeCoreOf_eq_bot_of_oddLie {X : Type} [Group X] [Finite X] {M : Subgr
     exact Subtype.ext (hc (g : ↥K))
   obtain ⟨eLB⟩ :=
     CFSG.LocalAnalysis.ComponentInitial.center_quotient_equiv_of_surjective hJq σ hσs hσk
-  set eC := MulEquiv.subgroupCongr (fixedSubgroup_conj_eq_centralizer_gen (π t')).symm
+  set eC := MulEquiv.subgroupCongr (ComponentClassification.AschbacherComponentInvolution.fixed_conjugation_eq_centralizer (π t')).symm
   have hK₀ := CFSG.LocalCores.isComponent_map_mulEquiv eC hBc
   have eK₀ := ((((L.subgroupOf K).map ρ).subgroupOf
       (centralizer ({π t'} : Set (↥M ⧸ center ↥M)))).equivMapOfInjective eC.toMonoidHom

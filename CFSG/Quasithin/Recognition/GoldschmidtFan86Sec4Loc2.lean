@@ -21,16 +21,11 @@ theorem orbit_subset_neighborSet {a b : V} (hab : Γ.Adj a b) {H : Subgroup G}
   rintro _ ⟨h, rfl⟩
   exact F.adj_smul_of_mem_stabilizer (hH h.2) hab
 
-omit F in
-theorem relIndex_stabilizer_eq_ncard_orbit (H : Subgroup G) (b : V) :
-    (MulAction.stabilizer G b).relIndex H = (MulAction.orbit ↥H b).ncard := by
-  rw [Subgroup.relIndex, MulAction.stabilizer_subgroupOf, MulAction.index_stabilizer]
-
 theorem relIndex_stabilizer_eq_valence {a b : V} (hab : Γ.Adj a b) {H : Subgroup G}
     (hH : H ≤ MulAction.stabilizer G a)
     (htr : ∀ u w, Γ.Adj a u → Γ.Adj a w → ∃ h ∈ H, h • u = w) :
     (MulAction.stabilizer G b).relIndex H = Fan86.valence Γ a := by
-  rw [relIndex_stabilizer_eq_ncard_orbit]
+  rw [relIndex_stab_eq_ncard]
   have : MulAction.orbit ↥H b = Γ.neighborSet a := by
     refine Set.Subset.antisymm (F.orbit_subset_neighborSet hab hH) fun w hw => ?_
     obtain ⟨h, hh, hhw⟩ := htr b w hab hw
@@ -98,7 +93,7 @@ theorem fixes_or_trans (v : V) {H : Subgroup G} (hH : H ≤ MulAction.stabilizer
   have horb : MulAction.orbit ↥Z u = Γ.neighborSet v := by
     have hsub := F.orbit_subset_neighborSet hu hZv
     refine Set.eq_of_subset_of_ncard_le hsub ?_ (F.ncard_neighborSet_le v).2
-    rw [← relIndex_stabilizer_eq_ncard_orbit]
+    rw [← relIndex_stab_eq_ncard]
     have hcard := Subgroup.relIndex_mul_card (MulAction.stabilizer G u) Z
     have hd : Nat.card ↥(MulAction.stabilizer G u ⊓ Z) ∣ q :=
       hZc ▸ Subgroup.card_dvd_of_le inf_le_right

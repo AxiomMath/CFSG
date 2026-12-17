@@ -3,6 +3,7 @@ module
 public import CFSG.RankThree.PartTwo.Sec11.Item1120V0BarSylow
 import CFSG.RankThree.PartTwo.Sec11.KS11LieProofCentCore
 public import CFSG.RankThree.PartTwo.Sec11.KS11Lie2ProofExc
+import CFSG.RankThree.PartTwo.Sec13.Item13SetupAt
 
 public section
 
@@ -24,7 +25,7 @@ theorem fixes_of_mem_theta {J : Subgroup Z} (hJp : Group.IsPerfect J) (σ : MulA
     ∀ j ∈ J, σ j = j := by
   refine KS11Lie2Proof.eq_of_mul_inv_mem_central (β := σ) hJp (fun j hj => ?_)
   have hθ : σ j * j⁻¹ ∈ inSubgroup (aschbacherSolvableCore 3) J := by
-    have hc := KS11LieProof.conj_mem_inSubgroup hj (h j hj)
+    have hc := Sec13.conj_mem_inSubgroup_theta hj (h j hj)
     rwa [mul_inv_cancel_left] at hc
   exact ⟨KS11Lie2Proof.mem_of_mem_theta hθ, fun k hk => hcent _ hθ k hk⟩
 
@@ -73,7 +74,7 @@ theorem exists_big_elt_of_sylow {M J : Subgroup Z} (e : M ≃* J) {ξ z : Z}
     refine IsPGroup.of_card_dvd_pow (n := 1) ?_
     rw [Nat.card_zpowers, pow_one]
     exact orderOf_dvd_of_pow_eq_one hz3
-  obtain ⟨T, hT, hzT⟩ := exists_isSylowOf_ge (Subgroup.zpowers_le.mpr hzM) hzP
+  obtain ⟨T, hT, hzT⟩ := GH74.Generic.BProg.B2.twoSided_exists_isSylowOf_ge (Subgroup.zpowers_le.mpr hzM) hzP
   have hTM : T ≤ M := hT.le
   have hTp : IsPGroup 3 ↥T := hT.isPGroup
   obtain ⟨Q, hQ⟩ := hT
@@ -105,15 +106,6 @@ theorem exists_big_elt_of_sylow {M J : Subgroup Z} (e : M ≃* J) {ξ z : Z}
   · have h1 : orderOf (g : Z) = orderOf g :=
       orderOf_injective T.subtype Subtype.coe_injective g
     rw [h1, orderOf_eq_card_of_forall_mem_zpowers hg, hcard, Nat.card_zpowers]
-
-theorem not_three_dvd_card_of_ringChar_ne {K : Type} [Field K] [Finite K] (h : ringChar K ≠ 3) :
-    ¬ 3 ∣ Nat.card K := by
-  intro h3
-  have := Fintype.ofFinite K
-  obtain ⟨n, hp, hcard⟩ := FiniteField.card K (ringChar K)
-  rw [Nat.card_eq_fintype_card, hcard] at h3
-  have h3p : 3 ∣ ringChar K := Nat.prime_three.dvd_of_dvd_pow h3
-  exact h ((Nat.prime_dvd_prime_iff_eq Nat.prime_three hp).mp h3p).symm
 
 omit [Finite Z] in
 theorem nonempty_mulEquiv_commutator_of_isPerfect (hZ : Group.IsPerfect Z) :

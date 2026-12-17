@@ -69,15 +69,6 @@ theorem stdHom_slConj_of_fixed {G H : GL (Fin 3) K} {σ : K ≃+* K} {d : Kˣ}
     group
   rw [key, Matrix.GeneralLinearGroup.scalar_commute, mul_inv_cancel_right]
 
-theorem Tor_pow_eq_one {p : ℕ} {t : SL3 K} (ht : t ∈ Tor p K) : t ^ p = 1 := by
-  obtain ⟨v, hv1, hv, rfl⟩ := mem_Tor_iff.1 ht
-  apply Subtype.ext
-  rw [Matrix.SpecialLinearGroup.coe_pow, coe_diagSL, Matrix.diagonal_pow,
-    Matrix.SpecialLinearGroup.coe_one, ← Matrix.diagonal_one]
-  congr 1
-  funext i
-  rw [Pi.pow_apply, ← Units.val_pow_eq_pow_val, hv1 i, Units.val_one]
-
 theorem Tor_mul_comm {p : ℕ} {s t : SL3 K} (hs : s ∈ Tor p K) (ht : t ∈ Tor p K) :
     s * t = t * s := by
   obtain ⟨v, -, hv, rfl⟩ := mem_Tor_iff.1 hs

@@ -4,6 +4,7 @@ public import Certificates.Data.Kernel.J2Cover
 public import CFSG.Certificates.Kernel.Child3Reps
 import CFSG.Certificates.Kernel.Child3Inv
 import CFSG.Certificates.Kernel.Spor.RawSiftK
+import CFSG.Mathlib.Algebra.GroupWithZero.Nat
 
 public section
 
@@ -58,10 +59,6 @@ theorem chainTables_eq_lvTab {n w kS nb BP : Nat} {PS PSI LR TR TRI : Nat → Na
   rw [c, lvTab_def]
   exact List.map_congr_left fun k hk => (T k (List.mem_range.1 hk)).2
 
-private theorem canonK_pidn {n w : Nat} (hn : n < 16777216) (hw : n + 1 < 2 ^ w) :
-    canonK n w (mask w) (n * w) (pidn n w) = true :=
-  canonK_of hn hw (PF.pidn_shr hn hw) fun i hi => by rw [PF.pg_pidn hn hw hi]; exact hi
-
 private theorem canonK_pcomp_of {n w G Q : Nat} (hG : canonK n w (mask w) (n * w) G = true)
     (hQ : ∀ i < n, pg w (mask w) Q i < n) :
     canonK n w (mask w) (n * w) (pcomp n w (mask w) G Q) = true := by
@@ -89,13 +86,6 @@ private theorem drop_levels_end {nb i : Nat} (T : Nat → List Table) (hi : nb �
     ((List.range nb).map T).drop i = [] :=
   List.drop_eq_nil_of_le (by rw [List.length_map, List.length_range]; exact hi)
 
-private theorem foldl_add_map {α : Type} (F : α → Nat) :
-    ∀ (T : List α) (acc : Nat), T.foldl (fun c t => c + F t) acc = acc + (T.map F).sum
-  | [], acc => by simp
-  | t :: T, acc => by
-    rw [List.foldl_cons, foldl_add_map F T, List.map_cons, List.sum_cons]
-    omega
-
 private theorem filterProducts_length (n : Nat) (f : Table → Bool) :
     ∀ (Ts : List (List Table)) (g : Table) (acc : List Table),
       (filterProducts n f Ts g acc).length = acc.length + countProducts n f Ts g
@@ -109,7 +99,7 @@ private theorem filterProducts_length (n : Nat) (f : Table → Bool) :
     have e2 : countProducts n f (T :: Ts) g =
         T.foldl (fun c t => c + countProducts n f Ts (compT n g t)) 0 := by
       rw [countProducts]
-    rw [e1, e2, foldl_add_map (fun t => countProducts n f Ts (compT n g t)) T 0,
+    rw [e1, e2, foldl_addS (fun t => countProducts n f Ts (compT n g t)) T 0,
       foldl_length (fun acc t => filterProducts n f Ts (compT n g t) acc)
         (fun t => countProducts n f Ts (compT n g t))
         (fun acc t => filterProducts_length n f Ts (compT n g t) acc) T acc, Nat.zero_add]
@@ -180,7 +170,7 @@ private theorem countProducts_levels {n w nb : Nat} {LR TR : Nat → Nat} {f : T
   | m + 1, i, G, him, hG => by
     have hn32 : n < 2 ^ 32 := by omega
     have hi : i < nb := by omega
-    rw [drop_levels _ hi, countProducts, foldl_add_map, Nat.zero_add, lvTab_def, List.map_map,
+    rw [drop_levels _ hi, countProducts, foldl_addS, Nat.zero_add, lvTab_def, List.map_map,
       prodCntFrom_succ, sumF_eq]
     congr 1
     apply List.map_congr_left
@@ -254,7 +244,7 @@ theorem countProducts_sound' {n w kS nb BP : Nat} {PS PSI LR TR TRI : Nat → Na
   have hw : n + 1 < 2 ^ w := hb.2.1
   obtain ⟨hct, hT⟩ := chainTables_eq_lvTab hb hp hl
   have h := countProducts_levels hn hw hT hf nb 0 (pidn n w) (Nat.zero_add nb)
-    (canonK_pidn hn hw)
+    (canon_pidn hn hw)
   rw [List.drop_zero] at h
   rw [hct, idT_eq_tabP hn hw]
   exact h
@@ -282,7 +272,7 @@ theorem prodList_sound' {n w kS nb BP : Nat} {PS PSI LR TR TRI : Nat → Nat}
   have hw : n + 1 < 2 ^ w := hb.2.1
   obtain ⟨hct, hT⟩ := chainTables_eq_lvTab hb hp hl
   have h := prodList_levels hn hw hT hf nb 0 (pidn n w) [] (Nat.zero_add nb)
-    (canonK_pidn hn hw) (fun X hX => nomatch hX)
+    (canon_pidn hn hw) (fun X hX => nomatch hX)
   rw [List.drop_zero] at h
   rw [hct, idT_eq_tabP hn hw]
   exact h

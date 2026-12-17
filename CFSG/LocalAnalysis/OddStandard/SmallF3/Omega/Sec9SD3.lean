@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec9SD1
+import CFSG.Mathlib.Algebra.Group.Conj
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -56,7 +58,7 @@ theorem sec9d_coset_disjoint_conj (h37 : Asc82Lemma37) (h66 : Asc82Lemma66)
   have hvL : g * (t * b) * g⁻¹ ∈ L := (mem_conjugate_iff L g (t * b)).mp hw
   have hv2 : orderOf (g * (t * b) * g⁻¹) = 2 := by
     rw [show g * (t * b) * g⁻¹ = (g⁻¹)⁻¹ * (t * b) * g⁻¹ by rw [inv_inv]]
-    rw [orderOf_conjugate_eq]
+    rw [GF2Type.CenterFour.orderOf_conj_eq']
     exact hw2
   have hvin : g * (t * b) * g⁻¹ ∈ conjClassIn L z :=
     hT6.inv_one_class G L hLM z (g * (t * b) * g⁻¹) hzL hvL hz2 hv2

@@ -46,9 +46,9 @@ theorem exists_sylow_weaklyClosed {D : Data G} (h71 : F07.R71 D)
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
   have hD₃H : D₃ ≤ H := hD₃L.trans (hLY.trans hYH)
   have hD₃p : IsPGroup 3 ↥D₃ := IsPGroup.of_card (n := 1) (by rw [hD₃]; norm_num)
-  obtain ⟨P, hP, hD₃P⟩ := UC6.exists_isSylowOf_ge hD₃H hD₃p
+  obtain ⟨P, hP, hD₃P⟩ := RankThreeTheoremC.zje_exists_isSylowOf_ge hD₃H hD₃p
   have hPM : P ≤ D.M :=
-    PartOne.Section9.le_of_mem_uniqueSet_of_isPGroup D.maxLocal hD₃U hD₃P hP.isPGroup
+    PartOne.Section8.k891hrank_le_of_mem_uniqueSet_of_isPGroup D.maxLocal hD₃U hD₃P hP.isPGroup
   refine ⟨P, hP, hD₃P, hPM, ?_, ?_⟩
   · intro h hhH hhP
     have hhM : h ∈ D.M :=

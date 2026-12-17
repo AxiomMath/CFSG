@@ -30,16 +30,16 @@ public import CFSG.RankThree.PartOne.S11b.OuterPrimeTwoSporadicOpen
 public import CFSG.RankThree.PartOne.S15K.FixedWitt
 public import CFSG.RankThree.PartOne.S15K.LayerModel
 public import CFSG.SignalizerFunctorTheorem.McBride.Prelim.Basic
-public import CFSG.SignalizerFunctorTheorem.Nonsolvable.SolComponent
 public import CFSG.Sporadic.Bridge.Catalogue
-public import CFSG.Sporadic.Presentation.Co2Base
-public import CFSG.Sporadic.Presentation.Co2Cover
-public import CFSG.Sporadic.Presentation.Co2Fusion
 public import CFSG.Sporadic.Presentation.Co2FusionInputs
-public import CFSG.Sporadic.Presentation.McLExactData
 public import CFSG.Sporadic.Presentation.McLExactInputs
 public import Certificates.Certificate9124
 public import TauCeti.GroupTheory.SpecificGroups.CFSG.TypeC.Agreement
+import CFSG.Mathlib.Algebra.CharP.Invertible
+public import Certificates.Certificate9102
+public import Certificates.Certificate9103
+public import CFSG.Certificates.KernelBound
+import CFSG.Init.Core
 
 public section
 
@@ -95,7 +95,7 @@ theorem exists_plusBlocks (hQ : (polarBilin Q).Nondegenerate) (hdim : finrank K 
     intro g hg hgp hgc
     set gΩ : ↥(orthDerived Q) := ⟨g, hg⟩
     have hz : CFSG.Open.IsElemAbelian p (Subgroup.zpowers gΩ) :=
-      CFSG.Open.isElemAbelian_zpowers (Subtype.ext (by simpa [gΩ] using hgp))
+      Quasithin.isElemAbelian_zpowers_of_pow_eq_one (Subtype.ext (by simpa [gΩ] using hgp))
     have hsup : CFSG.Open.IsElemAbelian p (EΩ ⊔ Subgroup.zpowers gΩ) := by
       refine CFSG.Open.IsElemAbelian.sup_of_commute hEΩel hz fun a ha b hb => ?_
       obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.mp hb
@@ -136,7 +136,7 @@ theorem exists_plusBlocks (hQ : (polarBilin Q).Nondegenerate) (hdim : finrank K 
   set s : Fin 3 → Multiplicative (ZMod p) := Pi.mulSingle j (ofAdd a) with hs
   have hsE : τ s ∈ E := hτrange ▸ ⟨s, rfl⟩
   have hsp : τ s ^ p = 1 := hpow _ hsE
-  have hpK : (p : K) ≠ 0 := OrthRestOdd.natCast_ne_zero_of_odd hp hp2
+  have hpK : (p : K) ≠ 0 := natCast_ne_zero_of_odd hp hp2
   have hfix : CFSG.RankThree.PartOne.LIT.fixedSpace (τ s) =
       LinearMap.BilinForm.orthogonal (polarBilin Q) (F.U j) := by
     ext v
@@ -167,7 +167,7 @@ theorem exists_plusBlocks (hQ : (polarBilin Q).Nondegenerate) (hdim : finrank K 
   set N : V →ₗ[K] V := ((τ s : V ≃ₗ[K] V) : V →ₗ[K] V) - LinearMap.id with hN
   have hmaps : ∀ v ∈ F.U j, N v ∈ F.U j := by
     intro v hv
-    simp only [hN, LinearMap.sub_apply, LinearEquiv.coe_coe, LinearMap.id_apply]
+    simp only [hN, LinearMap.sub_apply, LinearEquiv.coe_toLinearMap, LinearMap.id_apply]
     exact (F.U j).sub_mem (by rw [hτ]; exact F.mapsTo _ j v hv) hv
   have hinj : Function.Injective (N.restrict hmaps) := by
     rw [← LinearMap.ker_eq_bot, eq_bot_iff]
@@ -247,23 +247,12 @@ theorem sign_ne_zero [Fact p.Prime] {e : ZMod p} (he : e = 1 ∨ e = -1) : e ≠
   · exact one_ne_zero
   · exact neg_ne_zero.mpr one_ne_zero
 
-theorem two_ne_zero_zmod [Fact p.Prime] (hp2 : p ≠ 2) : (2 : ZMod p) ≠ 0 := by
-  intro h
-  have h' : ((2 : ℕ) : ZMod p) = 0 := by exact_mod_cast h
-  rw [ZMod.natCast_eq_zero_iff] at h'
-  exact hp2 ((Nat.prime_dvd_prime_iff_eq Fact.out Nat.prime_two).mp h')
-
 theorem perm_three_cases : ∀ π π' : Equiv.Perm (Fin 3), π * π = 1 → π' * π' = 1 →
     (π * π') ^ 4 = 1 → π = π' ∨ π = 1 ∨ π' = 1 := by
   decide
 
 theorem perm_three_swap : ∀ π : Equiv.Perm (Fin 3), π * π = 1 → π ≠ 1 →
     ∃ i j k : Fin 3, i ≠ j ∧ i ≠ k ∧ j ≠ k ∧ π i = i ∧ π j = k ∧ π k = j := by
-  decide
-
-theorem fin_three_cases {i j k : Fin 3} (hij : i ≠ j) (hik : i ≠ k) (hjk : j ≠ k) (l : Fin 3) :
-    l = i ∨ l = j ∨ l = k := by
-  revert i j k l
   decide
 
 theorem spAct_comm_of_eq {π π' : Equiv.Perm (Fin 3)} {ε ε' : Fin 3 → ZMod p}
@@ -300,7 +289,7 @@ theorem eq_single_of_spAct_diag_swap [Fact p.Prime] (hp2 : p ≠ 2) {π' : Equiv
     apply hw
     refine spAct_comm_of_eq (by rw [one_mul, mul_one]) (fun l => ?_) w
     simp only [Equiv.Perm.one_apply]
-    rcases fin_three_cases hij hik hjk l with h | h | h
+    rcases cases_three hij hik hjk l with h | h | h
     · rw [h, hi]
       ring
     · rw [h, hj, hεj, hεk]
@@ -312,7 +301,7 @@ theorem eq_single_of_spAct_diag_swap [Fact p.Prime] (hp2 : p ≠ 2) {π' : Equiv
     have h1 := hvl m
     rw [hm] at h1
     have h2 : (2 : ZMod p) * v m = 0 := by linear_combination h1
-    exact (mul_eq_zero.mp h2).resolve_left (two_ne_zero_zmod hp2)
+    exact (mul_eq_zero.mp h2).resolve_left (two_ne_zero_of_ne_two hp2)
   have hj0 : v j = 0 ∧ v k = 0 := by
     rcases hsign with h | h
     · have h0 := hzero h
@@ -320,7 +309,7 @@ theorem eq_single_of_spAct_diag_swap [Fact p.Prime] (hp2 : p ≠ 2) {π' : Equiv
     · have h0 := hzero h
       exact ⟨by rw [hvk, h0, mul_zero], h0⟩
   intro l hl
-  rcases fin_three_cases hij hik hjk l with h | h | h <;> subst h
+  rcases cases_three hij hik hjk l with h | h | h <;> subst h
   · exact absurd rfl hl
   · exact hj0.1
   · exact hj0.2
@@ -368,7 +357,7 @@ theorem eq_single_of_spAct_pair [Fact p.Prime] (hp2 : p ≠ 2) {π π' : Equiv.P
       exfalso
       apply hw
       refine spAct_comm_of_eq rfl (fun l => ?_) w
-      rcases fin_three_cases hij hik hjk l with h | h | h
+      rcases cases_three hij hik hjk l with h | h | h
       · rw [h, hi]
         ring
       · rw [h, hj, hs, hsk]
@@ -389,10 +378,10 @@ theorem eq_single_of_spAct_pair [Fact p.Prime] (hp2 : p ≠ 2) {π π' : Equiv.P
         rw [hs'] at hvk'
         linear_combination hvk' - hvk
       have hvj : v j = 0 := by
-        have h3 := (mul_eq_zero.mp h2v).resolve_left (two_ne_zero_zmod hp2)
+        have h3 := (mul_eq_zero.mp h2v).resolve_left (two_ne_zero_of_ne_two hp2)
         exact (mul_eq_zero.mp h3).resolve_left (sign_ne_zero (hε j))
       refine ⟨i, fun l hl => ?_⟩
-      rcases fin_three_cases hij hik hjk l with h | h | h <;> subst h
+      rcases cases_three hij hik hjk l with h | h | h <;> subst h
       · exact absurd rfl hl
       · exact hvj
       · rw [hvk, hvj, mul_zero]
@@ -451,7 +440,7 @@ theorem oddOrderIsometry_of_orthDerived (hQ : (polarBilin Q).Nondegenerate) {p :
     (hp : p.Prime) (hp2 : p ≠ 2) {t : orthDerived Q} (htp : t ^ p = 1) :
     OddOrderIsometry Q p (t : V ≃ₗ[K] V) :=
   ⟨orthDerived_le_orthogonalGroup t.2, by rw [← Subgroup.coe_pow, htp]; rfl,
-    OrthRestOdd.natCast_ne_zero_of_odd hp hp2,
+    natCast_ne_zero_of_odd hp hp2,
     fun v hv => hQ.1 v fun w => by rw [polarBilin_apply_apply]; exact hv w⟩
 
 theorem isPlusType_fixedSpace_of_commSpace_two (hdim : finrank K V = 8) (hminus : ¬ IsPlusType Q)

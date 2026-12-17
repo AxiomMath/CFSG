@@ -4,6 +4,8 @@ public import CFSG.Quasithin.Vol2.Ch4Sec2NSBDefs
 public import CFSG.Quasithin.Vol2.Ch4Sec2Thm4213C2
 public import CFSG.Quasithin.Vol2.Ch4Sec2Thm4213Typ
 public import CFSG.Quasithin.Vol2.Ch3Sec3InspA312KG
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -15,24 +17,7 @@ open scoped commutatorElement Pointwise
 
 variable {G : Type} [Group G] [Finite G] {T M L Mm I H K : Subgroup G} {m k : ℕ}
 
-omit [Finite G] in
-private theorem conj_mem_centralizer_nsb31b {V : Subgroup G} {g z : G}
-    (hg : g ∈ Subgroup.normalizer (V : Set G)) (hz : z ∈ Subgroup.centralizer (V : Set G)) :
-    g * z * g⁻¹ ∈ Subgroup.centralizer (V : Set G) := by
-  rw [Subgroup.mem_centralizer_iff] at hz ⊢
-  intro v hv
-  have hw : g⁻¹ * v * g⁻¹⁻¹ ∈ V :=
-    (Subgroup.mem_normalizer_iff.mp (Subgroup.inv_mem _ hg) v).mp hv
-  obtain ⟨w, hwdef⟩ : ∃ w, w = g⁻¹ * v * g⁻¹⁻¹ := ⟨_, rfl⟩
-  rw [← hwdef] at hw
-  have hwz : w * z = z * w := hz w hw
-  have hv' : v = g * w * g⁻¹ := by rw [hwdef]; group
-  rw [hv']
-  calc g * w * g⁻¹ * (g * z * g⁻¹) = g * (w * z) * g⁻¹ := by group
-    _ = g * (z * w) * g⁻¹ := by rw [hwz]
-    _ = g * z * g⁻¹ * (g * w * g⁻¹) := by group
-
-private theorem sup_le_normalizer_V_nsb31b (c : Conf4212 G T M L I H K) :
+public theorem sup_le_normalizer_V_nsb31b (c : Conf4212 G T M L I H K) :
     L ⊔ T ≤ Subgroup.normalizer (vV T L : Set G) := by
   have hRN : L ⊔ T ≤ Subgroup.normalizer (reducedAggregate (L ⊔ T) : Set G) := by
     rw [← c.omega_eq]
@@ -40,33 +25,23 @@ private theorem sup_le_normalizer_V_nsb31b (c : Conf4212 G T M L I H K) :
   have hTN : T ≤ Subgroup.normalizer (L : Set G) := c.hyp421.T_le.trans c.normal
   have hSN : L ⊔ T ≤ Subgroup.normalizer (L : Set G) := _root_.sup_le Subgroup.le_normalizer hTN
   intro g hg
-  exact mem_normalizer_commutator (hRN hg) (hSN hg)
+  exact mem_normalizer_commutator' (hRN hg) (hSN hg)
 
 private theorem pow_mem_L_nsb31b (c : Conf4212 G T M L I H K) {x : G} (hx : x ∈ L ⊔ T) :
     ∃ e : ℕ, x ^ 2 ^ e ∈ L := by
   have hTN : T ≤ Subgroup.normalizer (L : Set G) := c.hyp421.T_le.trans c.normal
   rw [sup_comm] at hx
-  obtain ⟨t, ht, l, hl, rfl⟩ := (mem_sup_of_le_normalizer hTN).mp hx
+  obtain ⟨t, ht, l, hl, rfl⟩ := (mem_sup_iff_mul_of_le_normalizer hTN).mp hx
   have hl' : t * l * t⁻¹ ∈ L := (Subgroup.mem_normalizer_iff.mp (hTN ht) l).mp hl
   obtain ⟨k, hk⟩ := c.hyp421.sylow.1 ⟨t, ht⟩
   have htk : t ^ 2 ^ k = 1 := by
     have := congrArg Subtype.val hk
     simpa using this
-  obtain ⟨x', hx', hpow⟩ := A4.exists_pow_mul_eq hl' (hTN ht) (2 ^ k)
+  obtain ⟨x', hx', hpow⟩ := GroupTheory.CoprimeActionSupport.exists_pow_eq_mul_pow hl' (hTN ht) (2 ^ k)
   refine ⟨k, ?_⟩
   have e : t * l = t * l * t⁻¹ * t := by group
   rw [e, hpow, htk, mul_one]
   exact hx'
-
-omit [Finite G] in
-private theorem mem_pCore_iff_nsb31b {L : Subgroup G} (z : ↥L) :
-    (z : G) ∈ pCoreOf 2 L ↔ z ∈ CFSG.pCore 2 ↥L := by
-  constructor
-  · rintro ⟨w, hw, hwz⟩
-    have : w = z := Subtype.ext hwz
-    exact this ▸ hw
-  · intro hz
-    exact ⟨z, hz, rfl⟩
 
 private theorem inf_le_pCoreOf_centralizer_nsb31b (hd : NoSumBigData G T M L Mm I H K m k) {x : G}
     (hxL : x ∈ L) (hxN : x ∈ Subgroup.centralizer (vV T L : Set G)) : x ∈ pCoreOf 2 L := by
@@ -83,7 +58,7 @@ private theorem inf_le_pCoreOf_centralizer_nsb31b (hd : NoSumBigData G T M L Mm 
   have hYn : Y.Normal := by
     refine ⟨fun n hn g => ?_⟩
     rw [hYmem] at hn ⊢
-    have h1 := conj_mem_centralizer_nsb31b (c.L_le_normalizer_V g.2) hn
+    have h1 := EvenSporadicStandard.ThStd.normalizer_conj_mem_centralizer (c.L_le_normalizer_V g.2) hn
     simpa using h1
   have hYb : (Y.map (QuotientGroup.mk' (CFSG.pCore 2 ↥L))).Normal :=
     Subgroup.Normal.map hYn _ (QuotientGroup.mk'_surjective _)
@@ -93,7 +68,7 @@ private theorem inf_le_pCoreOf_centralizer_nsb31b (hd : NoSumBigData G T M L Mm 
         Y.map (QuotientGroup.mk' (CFSG.pCore 2 ↥L)) :=
       Subgroup.mem_map_of_mem _ ((hYmem _).mpr hxN)
     rw [hbot, Subgroup.mem_bot, QuotientGroup.mk'_apply, QuotientGroup.eq_one_iff] at hmem
-    exact (mem_pCore_iff_nsb31b _).mpr hmem
+    exact (RankThree.PartTwo.Sec15.mem_pCoreOf_iff1523 _).mpr hmem
   · exfalso
     have hLN : ∀ l ∈ L, l ∈ Subgroup.centralizer (vV T L : Set G) := by
       intro l hl
@@ -103,7 +78,7 @@ private theorem inf_le_pCoreOf_centralizer_nsb31b (hd : NoSumBigData G T M L Mm 
         exact Subgroup.mem_top _
       obtain ⟨y, hy, hyl⟩ := Subgroup.mem_map.mp hmem
       rw [QuotientGroup.mk'_apply, QuotientGroup.mk'_apply, QuotientGroup.eq] at hyl
-      have h2 : ((y⁻¹ * ⟨l, hl⟩ : ↥L) : G) ∈ pCoreOf 2 L := (mem_pCore_iff_nsb31b _).mpr hyl
+      have h2 : ((y⁻¹ * ⟨l, hl⟩ : ↥L) : G) ∈ pCoreOf 2 L := (RankThree.PartTwo.Sec15.mem_pCoreOf_iff1523 _).mpr hyl
       have h3 : ((y⁻¹ * ⟨l, hl⟩ : ↥L) : G) ∈ Subgroup.centralizer (vV T L : Set G) := hN0 h2
       have e : l = (y : G) * ((y⁻¹ * ⟨l, hl⟩ : ↥L) : G) := by simp
       rw [e]
@@ -154,7 +129,7 @@ private theorem hcen_nsb31b (hd : NoSumBigData G T M L Mm I H K m k) {x : G} (hx
     obtain ⟨y, rfl⟩ := QuotientGroup.mk'_surjective (CFSG.pCore 2 ↥L) g
     rw [← map_mul, ← map_mul, QuotientGroup.mk'_apply, QuotientGroup.mk'_apply,
       QuotientGroup.eq]
-    apply (mem_pCore_iff_nsb31b _).mp
+    apply (RankThree.PartTwo.Sec15.mem_pCoreOf_iff1523 _).mp
     have hN : ((y : G) * x)⁻¹ * (x * (y : G)) ∈ Subgroup.centralizer (vV T L : Set G) := by
       have hy1 : x * (y : G) * x⁻¹ * (y : G)⁻¹ ∈ Subgroup.centralizer (vV T L : Set G) :=
         hx y y.2
@@ -162,8 +137,8 @@ private theorem hcen_nsb31b (hd : NoSumBigData G T M L Mm I H K m k) {x : G} (hx
         c.L_le_normalizer_V (L.inv_mem y.2)
       have hxN : x⁻¹ ∈ Subgroup.normalizer (vV T L : Set G) :=
         c.L_le_normalizer_V (L.inv_mem hxL)
-      have z2 := conj_mem_centralizer_nsb31b hyN hy1
-      have z3 := conj_mem_centralizer_nsb31b hxN z2
+      have z2 := EvenSporadicStandard.ThStd.normalizer_conj_mem_centralizer hyN hy1
+      have z3 := EvenSporadicStandard.ThStd.normalizer_conj_mem_centralizer hxN z2
       have e : ((y : G) * x)⁻¹ * (x * (y : G)) =
           x⁻¹ * ((y : G)⁻¹ * (x * (y : G) * x⁻¹ * (y : G)⁻¹) * (y : G)⁻¹⁻¹) * x⁻¹⁻¹ := by
         group
@@ -174,7 +149,7 @@ private theorem hcen_nsb31b (hd : NoSumBigData G T M L Mm I H K m k) {x : G} (hx
     have hmain := inf_le_pCoreOf_centralizer_nsb31b hd hLm hN
     simpa using hmain
   rw [hcen0, Subgroup.mem_bot, QuotientGroup.mk'_apply, QuotientGroup.eq_one_iff] at hxc
-  exact (mem_pCore_iff_nsb31b _).mpr hxc
+  exact (RankThree.PartTwo.Sec15.mem_pCoreOf_iff1523 _).mpr hxc
 
 private theorem mem_pCoreOf_sup_of_commutator_nsb31b {S L V : Subgroup G}
     (hSN : S ≤ Subgroup.normalizer (L : Set G)) (hSV : S ≤ Subgroup.normalizer (V : Set G))
@@ -193,7 +168,7 @@ private theorem mem_pCoreOf_sup_of_commutator_nsb31b {S L V : Subgroup G}
         have e : x * y * l * (x * y)⁻¹ * l⁻¹ =
             x * (y * l * y⁻¹ * l⁻¹) * x⁻¹ * (x * l * x⁻¹ * l⁻¹) := by group
         rw [e]
-        exact Subgroup.mul_mem _ (conj_mem_centralizer_nsb31b (hSV hxS) (hyC l hl)) (hxC l hl)
+        exact Subgroup.mul_mem _ (EvenSporadicStandard.ThStd.normalizer_conj_mem_centralizer (hSV hxS) (hyC l hl)) (hxC l hl)
       one_mem' := ⟨S.one_mem, fun l _ => by simp⟩
       inv_mem' := by
         rintro x ⟨hxS, hxC⟩
@@ -203,10 +178,10 @@ private theorem mem_pCoreOf_sup_of_commutator_nsb31b {S L V : Subgroup G}
         have hl'' : x * l⁻¹ * x⁻¹ * l ∈ Subgroup.centralizer (V : Set G) := by
           simpa using hl'
         have h1 : l * (x * l⁻¹ * x⁻¹ * l) * l⁻¹ ∈ Subgroup.centralizer (V : Set G) :=
-          conj_mem_centralizer_nsb31b (hSV (hLS hl)) hl''
+          EvenSporadicStandard.ThStd.normalizer_conj_mem_centralizer (hSV (hLS hl)) hl''
         have h2 : x⁻¹ * (l * (x * l⁻¹ * x⁻¹ * l) * l⁻¹) * x⁻¹⁻¹ ∈
             Subgroup.centralizer (V : Set G) :=
-          conj_mem_centralizer_nsb31b (hSV (S.inv_mem hxS)) h1
+          EvenSporadicStandard.ThStd.normalizer_conj_mem_centralizer (hSV (S.inv_mem hxS)) h1
         have e : x⁻¹ * l * x⁻¹⁻¹ * l⁻¹ = x⁻¹ * (l * (x * l⁻¹ * x⁻¹ * l) * l⁻¹) * x⁻¹⁻¹ := by
           group
         rw [e]
@@ -222,7 +197,7 @@ private theorem mem_pCoreOf_sup_of_commutator_nsb31b {S L V : Subgroup G}
     refine ⟨S.mul_mem (S.mul_mem hy hxS) (S.inv_mem hy), fun l hl => ?_⟩
     have hl' : y⁻¹ * l * y⁻¹⁻¹ ∈ L :=
       (Subgroup.mem_normalizer_iff.mp (hSN (S.inv_mem hy)) l).mp hl
-    have h1 := conj_mem_centralizer_nsb31b (hSV hy) (hxC _ hl')
+    have h1 := EvenSporadicStandard.ThStd.normalizer_conj_mem_centralizer (hSV hy) (hxC _ hl')
     have e : y * x * y⁻¹ * l * (y * x * y⁻¹)⁻¹ * l⁻¹ =
         y * (x * (y⁻¹ * l * y⁻¹⁻¹) * x⁻¹ * (y⁻¹ * l * y⁻¹⁻¹)⁻¹) * y⁻¹ := by
       group

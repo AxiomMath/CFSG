@@ -55,11 +55,11 @@ theorem lit_s5 (h : LitCtx Z A) (hnab : ¬ ∀ a ∈ A, ∀ b ∈ A, a * b = b *
       rw [hy_eq]
       exact A.mul_mem (A.inv_mem (h.Z_le_A hzZ)) ha
     obtain ⟨k, hk⟩ := h.isPGroup_A ⟨y, hyA⟩
-    refine lit_s5_mem_left_of_mem_sup_of_pow_two_eq_one (lit_odd_card_oddCore X) hyHO k ?_
+    refine lit_s5_mem_left_of_mem_sup_of_pow_two_eq_one (ClassicalInvolution.QuaternionStructure.odd_natCard_oddCore X) hyHO k ?_
     have := congrArg Subtype.val hk
     simpa using this
   by_contra hZH
-  obtain ⟨z0, hz0Z, hz0H⟩ := IsConcreteLE.not_le_iff_exists.mp hZH
+  obtain ⟨z0, hz0Z, hz0H⟩ := not_le_iff_exists_mem_notMem.mp hZH
   set B : Subgroup X := A ⊓ H with hB
   set Z1 : Subgroup X := Z ⊓ H with hZ1
   have hZ1_le_Z : Z1 ≤ Z := by rw [hZ1]; exact inf_le_left

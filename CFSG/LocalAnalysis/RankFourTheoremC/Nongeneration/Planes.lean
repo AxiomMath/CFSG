@@ -7,6 +7,9 @@ import CFSG.GroupTheory.ElemAbelianClosure
 import CFSG.ThirdParty.QiuzhenCFSG.FeitThompson.BGsection4.lemma_4_5_a
 import CFSG.LocalAnalysis.SectionRank.PRank
 import CFSG.LocalAnalysis.SectionRank.SQT
+import CFSG.Mathlib.GroupTheory.IsSubnormal
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -14,30 +17,6 @@ namespace CFSG.LocalAnalysis.RankFourTheoremC.Nongeneration
 
 open CFSG.Open Subgroup
 open scoped commutatorElement
-
-theorem center_eq_bot_of_simple {G : Type*} [Group G] [IsSimpleGroup G]
-    (hnab : ∃ a b : G, a * b ≠ b * a) : center G = ⊥ := by
-  rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal (center G) with h | h
-  · exact h
-  · exfalso
-    obtain ⟨a, b, hab⟩ := hnab
-    have ha : a ∈ center G := h ▸ Subgroup.mem_top a
-    exact hab (Subgroup.mem_center_iff.1 ha b).symm
-
-theorem conj_injective_of_center_eq_bot {G : Type*} [Group G] (h : center G = ⊥) :
-    Function.Injective (MulAut.conj : G →* MulAut G) := by
-  rw [← MonoidHom.ker_eq_bot_iff, eq_bot_iff]
-  intro g hg
-  rw [MonoidHom.mem_ker] at hg
-  have hc : g ∈ center G := by
-    rw [Subgroup.mem_center_iff]
-    intro y
-    have h2 : g * y * g⁻¹ = y := by
-      simpa [MulAut.conj_apply] using congrArg (fun φ : MulAut G => φ y) hg
-    calc y * g = g * y * g⁻¹ * g := by rw [h2]
-      _ = g * y := by group
-  rw [h] at hc
-  exact hc
 
 theorem exists_noncomm_center_quotient {G : Type*} [Group G] (hperf : commutator G = ⊤)
     [IsSimpleGroup (G ⧸ center G)] : ∃ a b : G ⧸ center G, a * b ≠ b * a := by
@@ -117,10 +96,10 @@ theorem exists_outer_plane {p : ℕ} [Fact p.Prime] {K : Subgroup X} [K.Normal]
         _ ≤ Nat.card F * p := Nat.mul_le_mul_left _ hkc
     exact Nat.le_of_mul_le_mul_right h3 hp.pos
   have hcenter : center (K ⧸ center K) = ⊥ :=
-    center_eq_bot_of_simple (exists_noncomm_center_quotient hperf)
+    GorensteinWalter.Helpers.center_eq_bot_of_noncommutative (exists_noncomm_center_quotient hperf)
   have hFnot : ¬ F ≤ (MulAut.conj : (K ⧸ center K) →* MulAut (K ⧸ center K)).range := by
     intro hle
-    have hinj := conj_injective_of_center_eq_bot hcenter
+    have hinj := conj_injective_of_center_bot hcenter
     set F' : Subgroup (K ⧸ center K) := F.comap (MulAut.conj : (K ⧸ center K) →* _) with hF'
     have hmap : F'.map (MulAut.conj : (K ⧸ center K) →* _) = F := Subgroup.map_comap_eq_self hle
     have hF'card : Nat.card F' = Nat.card F := by
@@ -128,7 +107,7 @@ theorem exists_outer_plane {p : ℕ} [Fact p.Prime] {K : Subgroup X} [K.Normal]
       rw [hmap] at this
       exact this.symm
     have hF'el : IsElemAbelian p F' := hFel.comap hinj
-    obtain ⟨k, hk⟩ := GH74.Uniqueness.SU.SU1.IsElemAbelian.exists_card hp hF'el
+    obtain ⟨k, hk⟩ := RankThreeTheoremC.KFactProofs.Campbell.sqtkRank_card_pow hp hF'el
     have hk2 : 2 ≤ k := by
       rw [hk] at hF'card
       have : p ^ 2 ≤ p ^ k := hF'card ▸ hFcard

@@ -172,3 +172,196 @@ end Hypotheses
           commV L ≤ fixV (conjAutSub t L) ∧ (D321Two L ∨ D321Three Mp L))
 
 end CFSG.Quasithin
+
+end
+
+namespace CFSG.Quasithin
+variable {W : Type} [CommGroup W]
+
+public theorem map_commV_conj (c : MulAut W) (L : Subgroup (MulAut W)) :
+    (commV L).map c.toMonoidHom = commV (conjAutSub c L) :=
+  (CFSG.Quasithin.commV_map_conj_eq L c).symm
+
+end CFSG.Quasithin
+
+namespace CFSG.Quasithin
+open scoped Matrix commutatorElement
+variable {W : Type} [CommGroup W] {M : Subgroup (MulAut W)} {Mp : Subgroup (MulAut W)} {T : Subgroup (MulAut W)} {L : Subgroup (MulAut W)} {V : Subgroup W}
+
+public theorem n1_L_le_Mp (hD : D31 M Mp T L V) : L ≤ Mp := by
+  rw [hD.Mp_eq]; exact le_conjClosure L T
+
+end CFSG.Quasithin
+
+namespace CFSG.Quasithin
+open scoped Matrix commutatorElement
+variable {W : Type} [CommGroup W] {M : Subgroup (MulAut W)} {Mp : Subgroup (MulAut W)} {T : Subgroup (MulAut W)} {L : Subgroup (MulAut W)} {V : Subgroup W}
+
+public theorem n1_T_le_normalizer (hD : D31 M Mp T L V) :
+    T ≤ Subgroup.normalizer (Mp : Set (MulAut W)) := by
+  rw [hD.Mp_eq]; exact le_normalizer_conjClosure L T
+
+end CFSG.Quasithin
+
+namespace CFSG.Quasithin
+variable {W : Type} [CommGroup W] [Finite W] {M : Subgroup (MulAut W)} {Mp : Subgroup (MulAut W)} {T : Subgroup (MulAut W)} {L : Subgroup (MulAut W)} {V : Subgroup W}
+
+public theorem d321p_V_ne_bot (hstd : D3Std M Mp T L V) : V ≠ ⊥ := by
+  intro h
+  have h1 := hstd.hyp.irr.2.2.2.1
+  rw [h] at h1
+  exact not_lt_bot h1
+
+end CFSG.Quasithin
+
+namespace CFSG.Quasithin
+
+public theorem isQuotientOfSQTK_of_le_aux {G : Type*} [Group G] {M N : Subgroup G} (hNM : N ≤ M)
+    (hM : IsQuotientOfSQTKTC ↥M) : IsQuotientOfSQTKTC ↥N := by
+  obtain ⟨S, _, _, hSQT, hK, φ, hφ⟩ := hM
+  let N' : Subgroup ↥M := N.subgroupOf M
+  refine ⟨↥(N'.comap φ), inferInstance, inferInstance, ?_, hK.subgroup _, ?_⟩
+  · intro p hp hp2
+    exact (CFSG.SectionRank.pRank_top_le_of_injective hp.one_lt (N'.comap φ).subtype
+      (N'.comap φ).subtype_injective).trans (hSQT p hp hp2)
+  · refine ⟨(Subgroup.subgroupOfEquivOfLe hNM).toMonoidHom.comp (φ.subgroupComap N'), ?_⟩
+    exact (Subgroup.subgroupOfEquivOfLe hNM).surjective.comp
+      (MonoidHom.subgroupComap_surjective φ N' hφ)
+
+end CFSG.Quasithin
+
+namespace CFSG.Quasithin
+variable {W : Type} [CommGroup W] [Finite W] {L : Subgroup (MulAut W)} {t : MulAut W}
+
+omit [Finite W] in
+public theorem d36r_conj_conj (s t : MulAut W) (L : Subgroup (MulAut W)) :
+    conjAutSub s (conjAutSub t L) = conjAutSub (s * t) L := by
+  unfold conjAutSub
+  rw [Subgroup.map_map]
+  congr 1
+
+end CFSG.Quasithin
+
+namespace CFSG.Quasithin.H13.L32A.C
+
+public theorem mem_stabSub_of_eq_orbSup {W : Type} [CommGroup W] {T : Subgroup (MulAut W)}
+    {U : Subgroup W} (h : U = orbSup T U) {t : MulAut W} (ht : t ∈ T) : t ∈ stabSub U := by
+  have hmap : ∀ s ∈ T, ∀ u ∈ U, s u ∈ U := by
+    intro s hs u hu
+    rw [h]
+    exact (le_iSup₂ (f := fun s (_ : s ∈ T) => U.map s.toMonoidHom) s hs) ⟨u, hu, rfl⟩
+  intro u
+  refine ⟨fun hu => ?_, hmap t ht u⟩
+  have := hmap t⁻¹ (T.inv_mem ht) _ hu
+  simpa using this
+
+end CFSG.Quasithin.H13.L32A.C
+
+namespace CFSG.Quasithin.RonanD35
+open CFSG.Quasithin
+variable {W : Type} [CommGroup W] [Finite W] {M : Subgroup (MulAut W)} {Mp : Subgroup (MulAut W)} {T : Subgroup (MulAut W)} {L : Subgroup (MulAut W)} {V : Subgroup W}
+
+public theorem d3Std_Mp_le (hD : D3Std M Mp T L V) : Mp ≤ M := by
+  rw [hD.hyp.Mp_eq]
+  exact conjClosure_le fun s hs z hz =>
+    M.mul_mem (M.mul_mem (hD.hyp.sylow.1 hs) (le_of_mem_cComp hD.hyp.comp hz))
+      (M.inv_mem (hD.hyp.sylow.1 hs))
+
+end CFSG.Quasithin.RonanD35
+
+namespace CFSG.Quasithin
+open scoped Matrix commutatorElement Pointwise
+variable {W : Type} [CommGroup W] [Finite W] {M : Subgroup (MulAut W)} {Mp : Subgroup (MulAut W)} {T : Subgroup (MulAut W)} {L : Subgroup (MulAut W)} {V : Subgroup W}
+
+public theorem n2_hTX (hD : D3Std M Mp T L V) : T ≤ Subgroup.normalizer (Mp : Set (MulAut W)) := by
+  rw [hD.hyp.Mp_eq]
+  exact le_normalizer_conjClosure L T
+
+end CFSG.Quasithin
+
+namespace CFSG.Quasithin.SmithD321
+open scoped Pointwise
+variable {W : Type} [CommGroup W] [Finite W]
+
+omit [Finite W] in
+public theorem rk_conjAutSub (g : MulAut W) (X : Subgroup (MulAut W)) :
+    rk ↥(conjAutSub g X) = rk ↥X := by
+  unfold rk conjAutSub
+  rw [Subgroup.card_map_of_injective (MulAut.conj g).injective]
+
+end CFSG.Quasithin.SmithD321
+
+namespace CFSG.Quasithin.RonanF918
+open CFSG.Quasithin
+open scoped Pointwise commutatorElement
+variable {W : Type} [CommGroup W] [Finite W]
+
+omit [Finite W] in
+public theorem fixV_conjAutSub_eq (g : MulAut W) (L : Subgroup (MulAut W)) :
+    fixV (conjAutSub g L) = (fixV L).map g.toMonoidHom := by
+  ext w
+  rw [Subgroup.mem_map_equiv]
+  constructor
+  · intro hw x hx
+    have h1 := hw (g * x * g⁻¹) ⟨x, hx, rfl⟩
+    have h2 : g (x (g.symm w)) = w := by
+      simpa [MulAut.mul_apply] using h1
+    have h3 : x (g.symm w) = g.symm w := by
+      apply g.injective
+      rw [h2]
+      simp
+    exact h3
+  · intro hw y hy
+    obtain ⟨x, hx, rfl⟩ := hy
+    have h1 := hw x hx
+    show (g * x * g⁻¹) w = w
+    simp only [MulAut.mul_apply]
+    have : g⁻¹ w = g.symm w := rfl
+    rw [this, h1]
+    simp
+
+end CFSG.Quasithin.RonanF918
+
+namespace CFSG.Quasithin
+variable {W : Type} [CommGroup W]
+
+public theorem map_fixV_conj (c : MulAut W) (L : Subgroup (MulAut W)) :
+    (fixV L).map c.toMonoidHom = fixV (conjAutSub c L) :=
+  (CFSG.Quasithin.fixV_map_conj_eq L c).symm
+
+end CFSG.Quasithin
+
+namespace CFSG.Quasithin
+
+public theorem isQuotientOfSQTK_autSub_aux {W : Type} [CommGroup W] {X M : Subgroup (MulAut W)}
+    {U : Subgroup W} (hXM : X ≤ M) (hM : IsQuotientOfSQTKTC ↥M) :
+    IsQuotientOfSQTKTC ↥(autSub X U) := by
+  have hN : IsQuotientOfSQTKTC ↥(X ⊓ stabSub U) :=
+    isQuotientOfSQTK_of_le_aux (inf_le_left.trans hXM) hM
+  have h := n1_isQuotientOfSQTK_range ((resHom U).comp (Subgroup.inclusion
+    (inf_le_right : X ⊓ stabSub U ≤ stabSub U))) hN
+  have e : autSub X U = ((resHom U).comp (Subgroup.inclusion
+      (inf_le_right : X ⊓ stabSub U ≤ stabSub U))).range := by
+    ext φ
+    constructor
+    · intro hφ
+      obtain ⟨g, hg, rfl⟩ := mem_autSub.mp hφ
+      exact ⟨⟨(g : MulAut W), hg, g.2⟩, rfl⟩
+    · rintro ⟨g, rfl⟩
+      exact mem_autSub.mpr ⟨⟨(g : MulAut W), g.2.2⟩, g.2.1, rfl⟩
+  rw [e]
+  exact h
+
+end CFSG.Quasithin
+
+namespace CFSG.Quasithin.SmithD321
+open CFSG.Quasithin
+open scoped Pointwise
+variable {W : Type} [CommGroup W] [Finite W]
+
+omit [Finite W] in
+public theorem commV_conjAutSub (t : MulAut W) (X : Subgroup (MulAut W)) :
+    commV (conjAutSub t X) = (commV X).map t.toMonoidHom :=
+  CFSG.Quasithin.commV_map_conj_eq X t
+
+end CFSG.Quasithin.SmithD321

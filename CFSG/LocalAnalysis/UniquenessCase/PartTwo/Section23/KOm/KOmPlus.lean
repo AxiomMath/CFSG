@@ -205,7 +205,7 @@ theorem kOmPlus_holds : KOmPlus := by
     have hB'iso : ∀ A ∈ B', ∀ v : ιP → K,
         StatedQuadPlus 2 K ((A : Matrix ιP ιP K) *ᵥ v) = StatedQuadPlus 2 K v :=
       fun A hA => CFSG.GroupTheory.WeirSylow.apply_mulVec_of_mem_isometryCore
-        (CFSG.GroupTheory.WeirSylow.statedOmega_le_isometryCore _ (hB'Γ hA))
+        (RankFourTheoremC.crossExcCl_statedOmega_le _ (hB'Γ hA))
     have hB'fix : ∀ A ∈ B', (A : Matrix ιP ιP K) *ᵥ KTabC.e1P K = KTabC.e1P K := by
       intro A hA
       obtain ⟨g, hgB, hgA⟩ := Subgroup.mem_map.mp (Subgroup.mem_comap.mp hA)

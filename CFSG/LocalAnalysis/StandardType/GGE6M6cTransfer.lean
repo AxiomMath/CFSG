@@ -67,7 +67,7 @@ theorem isToral_of_card_eq_three_pow_four {K : Type} [Field K] [Finite K] [CharP
     refine ⟨baseChangeGL_mem_adjointGroup ι x.2, ?_⟩
     show Φ (baseChangeGL ι (x : ModGL Tag.E6 K)) =
       baseChangeGL ι (x : ModGL Tag.E6 K)
-    rw [hΦ, units_map_entrywiseHom_eq_baseChangeGL]
+    rw [hΦ, HardMathSupport.Curtis.NaturalModuleCensus.ExcCross.entrywise_eq_baseChangeGL]
     rw [show baseChangeGL (ggFrobT (f : ℕ)) (baseChangeGL ι (x : ModGL Tag.E6 K)) =
         baseChangeGL ((ggFrobT (f : ℕ)).comp ι) (x : ModGL Tag.E6 K) from
       baseChangeGL_baseChangeGL (f := ι) (ggFrobT (f : ℕ)) (x : ModGL Tag.E6 K), hFr]

@@ -11,24 +11,6 @@ open scoped Pointwise
 
 variable {G : Type} [Group G] [Finite G]
 
-omit [Finite G] in
-theorem conj_pow_inv (h b : G) (n : ℕ) : (h⁻¹ * b * h) ^ n = h⁻¹ * b ^ n * h := by
-  have := conj_pow (a := h⁻¹) (b := b) (i := n)
-  simpa using this
-
-theorem exists_conj_le_of_isSylowOf {K P Q : Subgroup G} (hP : IsSylowOf 2 P K) (hQK : Q ≤ K)
-    (hQ : IsPGroup 2 Q) : ∃ c ∈ K, ∀ q ∈ Q, c * q * c⁻¹ ∈ P := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  obtain ⟨P₀, hP₀⟩ := hP.exists_sylow_eq_subgroupOf
-  have hQ' : IsPGroup 2 (Q.subgroupOf K) := hQ.comap_subtype
-  obtain ⟨R, hR⟩ := hQ'.exists_le_sylow
-  obtain ⟨c, hc⟩ := MulAction.exists_smul_eq K R P₀
-  refine ⟨c, c.2, fun q hq => ?_⟩
-  have h1 : MulAut.conj c • (⟨q, hQK hq⟩ : K) ∈ MulAut.conj c • (R : Subgroup K) :=
-    smul_mem_pointwise_smul _ (MulAut.conj c) (R : Subgroup K) (hR (mem_subgroupOf.mpr hq))
-  rw [← Sylow.coe_subgroup_smul, hc, hP₀, mem_subgroupOf] at h1
-  exact h1
-
 theorem exists_conj_eq_of_isSylowOf {K P P' : Subgroup G} (hP : IsSylowOf 2 P K)
     (hP' : IsSylowOf 2 P' K) : ∃ c ∈ K, ∀ x : G, x ∈ P' ↔ c * x * c⁻¹ ∈ P := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
@@ -81,11 +63,6 @@ theorem isSylowOf_inf_centralizer_of_le {S : Subgroup G} (hS : IsSylowOf 2 S ⊤
   rw [inf_of_le_left hz]
   exact hS.of_le hz le_top
 
-theorem isSylowOf_top (P : Sylow 2 G) : IsSylowOf 2 (P : Subgroup G) ⊤ := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  refine isSylowOf_of_card le_top ?_
-  rw [Sylow.card_eq_multiplicity, card_top]
-
 theorem isSylowOf_of_card_le {S : Subgroup G} (hS : IsSylowOf 2 S ⊤) {u : G} (hu : u ∈ S)
     (hmax : ∀ g : G, g⁻¹ * u * g ∈ S →
       Nat.card ↥(S ⊓ centralizer ({g⁻¹ * u * g} : Set G)) ≤
@@ -104,7 +81,7 @@ theorem isSylowOf_of_card_le {S : Subgroup G} (hS : IsSylowOf 2 S ⊤) {u : G} (
     have hsup : IsPGroup 2 (P ⊔ zpowers u : Subgroup G) := hP.isPGroup.to_sup_of_normal_left' h2 hle
     have heq := hP.eq_of_le le_sup_left (sup_le hP.le (zpowers_le.mpr huC)) hsup
     rw [← heq]
-    exact mem_sup_right (mem_zpowers u)
+    exact Subgroup.mem_sup_right (mem_zpowers u)
   obtain ⟨c, -, hc⟩ := exists_conj_le_of_isSylowOf hS le_top hP.isPGroup
   have hw : c⁻¹⁻¹ * u * c⁻¹ ∈ S := by rw [inv_inv]; exact hc u huP
   have h1 := hmax c⁻¹ hw

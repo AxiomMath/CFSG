@@ -62,7 +62,7 @@ theorem comm_of_mem_C (hp2 : p ≠ 2) (P : GL (Fin 4) K) {l : K} (hl0 : l ≠ 0)
     (hAP : (A : Matrix (Fin 4) (Fin 4) K) * P = P * X1 l) {U : unitarySU p f K 4} {x y : K}
     (hU : cP P U = blk x 0 0 y) {g : unitarySU p f K 4}
     (hg : g ∈ (Subgroup.centralizer {A}).comap (unitarySU p f K 4).subtype) : U * g = g * U := by
-  have hBD := isBD_of_comm_X1 (two_ne_zero_of_odd h hp2) hl0 ((mem_C_iff P hAP g).1 hg)
+  have hBD := isBD_of_comm_X1 (GH74.Generic.BProg.B3.S45EvenN5D8.two_ne_zero_of_prime_ne_two h hp2) hl0 ((mem_C_iff P hAP g).1 hg)
   apply eq_of_cP_eq P
   rw [cP_mul, cP_mul, hU, blk_comm_of_isBD hBD]
 

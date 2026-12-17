@@ -2,6 +2,9 @@ module
 
 public import CFSG.LieType.SeitzGeneration.OutdiagPlane
 public import CFSG.LocalAnalysis.ComponentInitial.SteinbergBUProjectivePlaneCoprimeCentral
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
+import CFSG.Mathlib.Order.Hom.PowersetCard
 
 public section
 
@@ -13,9 +16,6 @@ open CFSG.LocalAnalysis.ComponentInitial.ProjectivePlane CFSG.LieType.SeitzGener
 section Groups
 
 variable {G : Type*} [Group G]
-
-theorem pow_mod_three_eq {a : G} (ha : a ^ 3 = 1) (n : ℕ) : a ^ (n % 3) = a ^ n := by
-  conv_rhs => rw [← Nat.mod_add_div n 3, pow_add, pow_mul, ha, one_pow, mul_one]
 
 theorem card_closure_pair_le_nine [Finite G] {a b : G} (hab : a * b = b * a) (ha : a ^ 3 = 1)
     (hb : b ^ 3 = 1) : Nat.card (Subgroup.closure ({a, b} : Set G)) ≤ 9 := by
@@ -48,7 +48,7 @@ theorem card_closure_pair_le_nine [Finite G] {a b : G} (hab : a * b = b * a) (ha
       obtain ⟨⟨i, j⟩, rfl⟩ := hx
       obtain ⟨⟨k, l⟩, rfl⟩ := hy
       refine ⟨(i + k, j + l), ?_⟩
-      simp only [f, Fin.val_add, pow_mod_three_eq ha, pow_mod_three_eq hb, pow_add]
+      simp only [f, Fin.val_add, pow_mod3 ha, pow_mod3 hb, pow_add]
       have h1 : a ^ (k : ℕ) * b ^ (j : ℕ) = b ^ (j : ℕ) * a ^ (k : ℕ) :=
         (hc.pow_pow (k : ℕ) (j : ℕ)).eq
       calc a ^ (i : ℕ) * a ^ (k : ℕ) * (b ^ (j : ℕ) * b ^ (l : ℕ))
@@ -71,11 +71,11 @@ theorem three_dvd_of_pow_mul_pow_eq_one {a b : G} (ha : a ^ 3 = 1) (hb : b ^ 3 =
     by_contra hj
     apply hba
     rcases (by omega : j % 3 = 1 ∨ j % 3 = 2) with h1 | h2
-    · have hb' : b = b ^ j := by rw [← pow_mod_three_eq hb j, h1, pow_one]
+    · have hb' : b = b ^ j := by rw [← pow_mod3 hb j, h1, pow_one]
       rw [hb', hbj]
       exact hai
     · have hb' : b = (b ^ j) ^ 2 := by
-        rw [← pow_mul, ← pow_mod_three_eq hb (j * 2), Nat.mul_mod, h2]
+        rw [← pow_mul, ← pow_mod3 hb (j * 2), Nat.mul_mod, h2]
         norm_num
       rw [hb', hbj]
       exact Subgroup.pow_mem _ hai 2
@@ -93,30 +93,9 @@ section Field
 
 variable {K : Type} [Field K]
 
-theorem exists_isPrimitiveRoot_three [Finite K] (hK3 : 3 ∣ Nat.card K - 1) :
-    ∃ ζ : K, IsPrimitiveRoot ζ 3 := by
-  have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
-  obtain ⟨x, hx⟩ := exists_prime_orderOf_dvd_card' (G := Kˣ) 3
-    (by rw [Nat.card_units]; exact hK3)
-  refine ⟨(x : K), ?_⟩
-  rw [IsPrimitiveRoot.coe_units_iff, ← hx]
-  exact IsPrimitiveRoot.orderOf x
-
-theorem card_cube_roots_le : Nat.card {x : K // x ^ 3 = 1} ≤ 3 := by
-  classical
-  have hfin : ∀ x : K, x ^ 3 = 1 ↔ x ∈ (Polynomial.nthRoots 3 (1 : K)).toFinset := fun x => by
-    rw [Multiset.mem_toFinset, Polynomial.mem_nthRoots (by norm_num)]
-  calc Nat.card {x : K // x ^ 3 = 1}
-      = Nat.card {x : K // x ∈ (Polynomial.nthRoots 3 (1 : K)).toFinset} := by
-        exact Nat.card_congr (Equiv.subtypeEquivRight hfin)
-    _ = ((Polynomial.nthRoots 3 (1 : K)).toFinset).card := by
-        rw [Nat.card_eq_fintype_card, Fintype.card_coe]
-    _ ≤ (Polynomial.nthRoots 3 (1 : K)).card := Multiset.toFinset_card_le _
-    _ ≤ 3 := Polynomial.card_nthRoots 3 1
-
 theorem exists_pow_three_eq_scalar [Finite K] {A : GL (Fin 3) K}
     (hA : conjAut 3 K A ^ 3 = 1) : ∃ c : Kˣ, A ^ 3 = GeneralLinearGroup.scalar (Fin 3) c := by
-  obtain ⟨u, hu⟩ := (conjAut_eq_one_iff le_rfl (A ^ 3)).1 (by rw [map_pow]; exact hA)
+  obtain ⟨u, hu⟩ := (GH74.GLS.Stage2.OddAut.conjAut_eq_one_iff_of_three_le le_rfl (A ^ 3)).1 (by rw [map_pow]; exact hA)
   exact ⟨u, hu⟩
 
 theorem exists_mul_eq_scalar_mul [Finite K] {A A' : GL (Fin 3) K}
@@ -124,7 +103,7 @@ theorem exists_mul_eq_scalar_mul [Finite K] {A A' : GL (Fin 3) K}
     ∃ w : Kˣ, A' * A = GeneralLinearGroup.scalar (Fin 3) w * (A * A') := by
   have h1 : conjAut 3 K (A' * A * (A * A')⁻¹) = 1 := by
     rw [map_mul, map_inv, map_mul, map_mul, h, mul_inv_cancel]
-  obtain ⟨u, hu⟩ := (conjAut_eq_one_iff le_rfl _).1 h1
+  obtain ⟨u, hu⟩ := (GH74.GLS.Stage2.OddAut.conjAut_eq_one_iff_of_three_le le_rfl _).1 h1
   exact ⟨u, by rw [← hu]; group⟩
 
 theorem card_le_nine_of_le_linearAutGroup [Finite K] (hK3 : 3 ∣ Nat.card K - 1)
@@ -139,7 +118,7 @@ theorem card_le_nine_of_le_linearAutGroup [Finite K] (hK3 : 3 ∣ Nat.card K - 1
     by_cases hsmall : Nat.card B ≤ 9
     · exact hsmall
     have hgt : 9 < Nat.card B := by omega
-    obtain ⟨ζ, hζ⟩ := exists_isPrimitiveRoot_three hK3
+    obtain ⟨ζ, hζ⟩ := LocalAnalysis.UniquenessCase.UC22.InS3.UC326.SL3G.exists_primitiveRoot_three hK3
     obtain ⟨β₁, hβ₁, hβ₁1⟩ : ∃ β ∈ B, β ≠ 1 := by
       by_contra h
       push Not at h
@@ -199,7 +178,7 @@ theorem card_le_nine_of_le_linearAutGroup [Finite K] (hK3 : 3 ∣ Nat.card K - 1
         norm_num
       refine ⟨GeneralLinearGroup.scalar (Fin 3) (Units.mk0 μ hμ0)⁻¹ * C, by
         rw [map_mul, conjAut_scalar, one_mul, hC], ?_⟩
-      rw [(commute_scalarGL _ C).mul_pow, ← map_pow, hc, ← map_mul]
+      rw [(scalar_commute_n _ C).mul_pow, ← map_pow, hc, ← map_mul]
       have hcμ : ((Units.mk0 μ hμ0)⁻¹ ^ 3 * c : Kˣ) = 1 := by
         apply Units.ext
         rw [Units.val_mul, Units.val_pow_eq_pow_val, Units.val_inv_eq_inv_val, Units.val_mk0,
@@ -289,7 +268,7 @@ theorem card_le_nine_of_le_linearAutGroup [Finite K] (hK3 : 3 ∣ Nat.card K - 1
       have hN' : N γ γ.2 = GeneralLinearGroup.scalar (Fin 3) (Units.mk0 c hc0) * N γ' γ'.2 := by
         have h3 := congrArg (fun g => P⁻¹ * g * P) hM
         rw [show P⁻¹ * (P * N γ γ.2 * P⁻¹) * P = N γ γ.2 by group] at h3
-        rw [h3, ← mul_assoc, ← mul_assoc, ← (commute_scalarGL _ P⁻¹).eq]
+        rw [h3, ← mul_assoc, ← mul_assoc, ← (scalar_commute_n _ P⁻¹).eq]
         group
       apply Subtype.ext
       rw [← (hN γ γ.2).1, ← (hN γ' γ'.2).1, hN', map_mul, conjAut_scalar, one_mul]
@@ -297,7 +276,7 @@ theorem card_le_nine_of_le_linearAutGroup [Finite K] (hK3 : 3 ∣ Nat.card K - 1
       calc Nat.card B ≤ Nat.card ({x : K // x ^ 3 = 1} × {x : K // x ^ 3 = 1}) :=
             Nat.card_le_card_of_injective ρ hρinj
         _ = Nat.card {x : K // x ^ 3 = 1} * Nat.card {x : K // x ^ 3 = 1} := Nat.card_prod _ _
-        _ ≤ 3 * 3 := Nat.mul_le_mul card_cube_roots_le card_cube_roots_le
+        _ ≤ 3 * 3 := Nat.mul_le_mul card_cubeRoots_le card_cubeRoots_le
         _ = 9 := by norm_num
     omega
   ·
@@ -318,22 +297,22 @@ theorem card_le_nine_of_le_linearAutGroup [Finite K] (hK3 : 3 ∣ Nat.card K - 1
       card_closure_pair_le_nine (hBab _ hA₁ _ hA₂) (hB3 _ hA₁) (hB3 _ hA₂)
     have hc1 : conjAut 3 K A₁ ≠ 1 := by
       intro h
-      obtain ⟨u, hu⟩ := (conjAut_eq_one_iff le_rfl A₁).1 h
+      obtain ⟨u, hu⟩ := (GH74.GLS.Stage2.OddAut.conjAut_eq_one_iff_of_three_le le_rfl A₁).1 h
       apply hne
       rw [hu]
-      exact (commute_scalarGL u A₂).eq
+      exact (scalar_commute_n u A₂).eq
     have hc2 : conjAut 3 K A₂ ∉ Subgroup.zpowers (conjAut 3 K A₁) := by
       rintro ⟨k, hk⟩
       have h1 : conjAut 3 K (A₂ * (A₁ ^ k)⁻¹) = 1 := by
         rw [map_mul, map_inv, map_zpow]
         simp only at hk
         rw [hk, mul_inv_cancel]
-      obtain ⟨u, hu⟩ := (conjAut_eq_one_iff le_rfl _).1 h1
+      obtain ⟨u, hu⟩ := (GH74.GLS.Stage2.OddAut.conjAut_eq_one_iff_of_three_le le_rfl _).1 h1
       have hA : A₂ = GeneralLinearGroup.scalar (Fin 3) u * A₁ ^ k := by
         rw [← hu]
         group
       apply hne
-      rw [hA, ← mul_assoc, ← (commute_scalarGL u A₁).eq, mul_assoc, mul_assoc,
+      rw [hA, ← mul_assoc, ← (scalar_commute_n u A₁).eq, mul_assoc, mul_assoc,
         (Commute.self_zpow A₁ k).eq]
     have hc1D : conjAut 3 K A₁ ∈ D := Subgroup.subset_closure (Set.mem_insert _ _)
     have hc2D : conjAut 3 K A₂ ∈ D :=

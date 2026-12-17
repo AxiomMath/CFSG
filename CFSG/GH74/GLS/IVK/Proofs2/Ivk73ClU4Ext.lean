@@ -55,7 +55,7 @@ theorem su4_linear_paired (h : UnitaryFieldData p f E) (hp : p ≠ 2) (hn : finr
     obtain ⟨-, hsepP, hsepM, e, he⟩ := hsplit hN
     have hsymm : ∀ P : Submodule E V, (B.domRestrict₁₂ P P).IsSymm := fun P =>
       ⟨fun x y => hB.eq (x : V) (y : V)⟩
-    rcases fst_eq_or_snd_eq_of_isComponent_prod (isComponent_map_of_isComponent e hY₁) with
+    rcases fst_eq_or_snd_eq_of_isComponent_prod (LocalCores.isComponent_map_mulEquiv e hY₁) with
       h2 | h1
     · have h2' : ∀ x ∈ Y.subgroupOf (centralizer ({T} : Set (sesqUnitaryGroup B))),
           (e x).2 = 1 := fun x hx => h2 _ (mem_map_of_mem _ hx)
@@ -89,7 +89,7 @@ theorem su4_linear_paired (h : UnitaryFieldData p f E) (hp : p ≠ 2) (hn : finr
     let bP : Basis (Fin 2) E (eigenPlus l (unitaryOp T)) := Module.finBasisOfFinrankEq E _ hfin2
     let e' : centralizer ({T} : Set (sesqUnitaryGroup B)) ≃* Matrix.GeneralLinearGroup (Fin 2) E :=
       e.trans (Units.mapEquiv (LinearMap.toMatrixAlgEquiv bP).toMulEquiv)
-    have hL' := isComponent_map_of_isComponent e' hY₁
+    have hL' := LocalCores.isComponent_map_mulEquiv e' hY₁
     have : Group.IsPerfect ((Y.subgroupOf (centralizer ({T} : Set (sesqUnitaryGroup B)))).map
         e'.toMonoidHom) := hL'.1.1
     have : Nontrivial ((Y.subgroupOf (centralizer ({T} : Set (sesqUnitaryGroup B)))).map

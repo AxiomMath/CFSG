@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.AGLEmbedding.Sp62BlockCMLin
 public import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.Sp62LocalGroups
 import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.Sp62LocalAut
 import CFSG.ClassicalGroups.Symplectic.Simple
+import CFSG.Mathlib.Algebra.Group.End
 
 public section
 
@@ -100,7 +101,7 @@ theorem kFactSp62AutElemRank : KFactSp62AutElemRank := by
     intro α
     obtain ⟨g, hg⟩ := all_inner_H6 (MulAut.congr eL α)
     refine ⟨eL.symm g, (MulAut.congr eL).injective ?_⟩
-    rw [hg, CFSG.RankThree.PartTwo.KFacts.congr_mulAutConj, MulEquiv.apply_symm_apply]
+    rw [hg, congr_mulAutConj, MulEquiv.apply_symm_apply]
   have hsurj : Function.Surjective (MulAut.conj : L →* MulAut L) := fun α => (hall α).imp
     fun _ h => h.symm
   unfold CFSG.Open.pRank

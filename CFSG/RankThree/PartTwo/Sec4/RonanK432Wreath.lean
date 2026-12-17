@@ -3,6 +3,7 @@ module
 public import CFSG.RankThree.PartTwo.Sec4.RonanK432SylowCenter
 public import CFSG.RankThree.PartTwo.Sec4.T444.Item434KitWreath
 public import CFSG.LocalAnalysis.ComponentClassification.CatalogueBHeldSmallCoreLinear
+import CFSG.Mathlib.Algebra.Group.Basic
 
 public section
 
@@ -87,7 +88,7 @@ theorem listRow_of_wreath3 {S : Type} [Group S] [Finite S] {z : Fin 3 → S} {t 
       rw [hu1, orderOf_one] at huo
       omega
     have hkk : y ^ (k * k) = y := by
-      rw [zpow_eq_zpow_mod_three_of_pow_three hy3]
+      rw [zpow_emod_three hy3]
       have h' : k % 3 = 1 ∨ k % 3 = 2 := by omega
       have : k * k % 3 = 1 := by
         rcases h' with h | h <;> simp [Int.mul_emod, h]

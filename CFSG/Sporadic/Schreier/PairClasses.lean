@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Sporadic.Schreier.PairChain
+import CFSG.Mathlib.Algebra.GroupWithZero.Nat
 
 public noncomputable section
 
@@ -42,7 +43,7 @@ theorem conjImgs_eq (bs : List ℕ) (g gi : Array ℕ) (w : List (Array ℕ)) :
     conjImgs bs g gi w = baseImgs bs (gi :: (w ++ [g])) := by
   rw [conjImgs, baseImgs]
   refine List.map_congr_left fun b _ => ?_
-  rw [evR_cons, evR_append]
+  rw [KS.Raw.Dec.evR_cons, evR_append]
   rfl
 
 theorem repW_conj {g gi : Array ℕ} {w : List (Array ℕ)} {cg h : Equiv.Perm (Fin n)}
@@ -209,13 +210,6 @@ theorem closureOK_spec (hQ : ValidSchreier Q) {bs : List ℕ}
 
 end Facts
 
-theorem sum_flatMap_nat {α β : Type*} (f : α → List β) (g : β → ℕ) :
-    ∀ l : List α, ((l.flatMap f).map g).sum = (l.map fun a => ((f a).map g).sum).sum
-  | [] => rfl
-  | a :: l => by
-    rw [List.flatMap_cons, List.map_append, List.sum_append, sum_flatMap_nat f g l, List.map_cons,
-      List.sum_cons]
-
 theorem sum_eq_classSumNF {Q : RawSchreierDatum n} {O S : Array (Array ℕ)} {base : Array ℕ}
     {W : Array (List ℤ)} {chunks : ℕ} (hA : ChainArrays Q O S base W)
     (hF : ChainCheckFacts n O S base W chunks) (hQ : ValidSchreier Q) {bs : List ℕ}
@@ -276,7 +270,7 @@ theorem sum_eq_classSumNF {Q : RawSchreierDatum n} {O S : Array (Array ℕ)} {ba
     rw [List.length_map, List.length_flatMap, ← h4]
     simp
   have hperm := (hnodup.subperm hsub).perm_of_length_le hlen
-  rw [← (hperm.map p).sum_eq, List.map_map, sum_flatMap_nat]
+  rw [← (hperm.map p).sum_eq, List.map_map, sum_flatMap]
   congr 1
   refine List.map_congr_left fun c hc => ?_
   obtain ⟨x, hx, hrep, -, hall⟩ := hentry c hc

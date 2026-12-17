@@ -63,7 +63,7 @@ theorem IsTransvection.commute_of_common_image {u₁ u₂ : SL(n, F)} (h₁ : Is
   apply Matrix.toLin'.injective
   apply LinearMap.ext
   intro x
-  simp only [Matrix.toLin'_apply]
+  simp only [Matrix.toLin'_apply', Matrix.mulVecLin_apply]
   rw [← Matrix.mulVec_mulVec, ← Matrix.mulVec_mulVec, hu₂ x, hu₁ x, hu₁, hu₂, map_add, map_add,
     map_smul, map_smul, hf₁v₂, hf₂v₁]
   simp only [smul_zero, add_zero]

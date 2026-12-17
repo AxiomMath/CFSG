@@ -6,6 +6,7 @@ public import CFSG.Fischer.Classification.Recognition.PSU6
 public import CFSG.LocalAnalysis.ComponentClassification.ClassicalModelStatedBridge
 public import CFSG.LocalAnalysis.RankTwoShapes.UnitaryFour.Bridge
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.PFAppendixIII.Basic
+import CFSG.Mathlib.Data.ZMod.Defs
 
 public section
 
@@ -26,19 +27,6 @@ theorem permBar_mkQ (a : Wr n) : permBar n (mkQ n a) = a.perm :=
 
 theorem ofVec_mul_ofVec (u v : Fin n → ZMod 2) : ofVec u * ofVec v = ofVec (u + v) :=
   Wr.ext (funext fun _ => rfl) (mul_one _)
-
-theorem eq_ofVec_mul_ofPerm (a : Wr n) : a = ofVec a.vec * ofPerm a.perm :=
-  Wr.ext (funext fun i => by show a.vec i = a.vec i + 0; rw [add_zero]) (one_mul _).symm
-
-theorem conj_ofVec (a : Wr n) (u : Fin n → ZMod 2) :
-    a * ofVec u * a⁻¹ = ofVec (fun i => u (a.perm.symm i)) := by
-  refine Wr.ext (funext fun i => ?_) ?_
-  · rw [mul_vec, mul_vec, inv_vec]
-    show a.vec i + u (a.perm.symm i) + a.vec (a.perm ((a.perm * 1).symm i)) = u (a.perm.symm i)
-    rw [mul_one, Equiv.apply_symm_apply, add_comm (a.vec i), add_assoc, zmod_two_add_self,
-      add_zero]
-  · show a.perm * 1 * a.perm⁻¹ = 1
-    rw [mul_one, mul_inv_cancel]
 
 theorem wsum_ofVec (u : Fin n → ZMod 2) : wsum (ofVec u) = ∑ i, u i := rfl
 
@@ -62,7 +50,7 @@ theorem mem_of_pairVec {H : Subgroup (AEQ n)}
     · have : u i • pairVec i o = 0 := by
         rw [hio, pairVec]
         funext x
-        simp only [Pi.smul_apply, Pi.add_apply, Pi.zero_apply, smul_eq_mul, zmod_two_add_self,
+        simp only [Pi.smul_apply, Pi.add_apply, Pi.zero_apply, smul_eq_mul, zmod2_add_self,
           mul_zero]
       rw [this, show ofVec (0 : Fin n → ZMod 2) = 1 from rfl, map_one]
       exact H.one_mem
@@ -97,3 +85,41 @@ theorem mem_of_pairVec {H : Subgroup (AEQ n)}
   rwa [hsum] at this
 
 end CFSG.ClassicalInvolution.Q3.TL4
+
+end
+
+namespace CFSG.ClassicalInvolution.Q3.Sec13
+open CFSG
+open CFSG.ClassicalInvolution
+open CFSG.ClassicalInvolution.Q3.AE
+open CFSG.ClassicalInvolution.Q3.AE.Wr
+
+public theorem endH_mul_self_of_permBar {m : ℕ} {y : AEQ m} (h : TL4.permBar m y = 1) :
+    y * y = 1 := by
+  obtain ⟨a, rfl⟩ := QuotientGroup.mk'_surjective (piSub m) y
+  rw [TL4.permBar_mkQ] at h
+  have ha : a = Wr.ofVec a.vec := Wr.ext rfl h
+  rw [← map_mul, ha, TL4.ofVec_mul_ofVec]
+  have h2 : a.vec + a.vec = 0 := funext fun i => zmod2_add_self _
+  rw [h2, show Wr.ofVec (0 : Fin m → ZMod 2) = 1 from rfl, map_one]
+
+end CFSG.ClassicalInvolution.Q3.Sec13
+
+namespace CFSG.ClassicalInvolution.Q3.TL4.AECov
+open CFSG
+open CFSG.ClassicalInvolution
+open CFSG.ClassicalInvolution.Q3.AE
+open CFSG.ClassicalInvolution.Q3.AE.Wr
+variable {n : ℕ}
+
+end CFSG.ClassicalInvolution.Q3.TL4.AECov
+
+namespace CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.A6h1
+open CFSG.ClassicalInvolution.Q3
+open CFSG.ClassicalInvolution.Q3.AE
+open CFSG.ClassicalInvolution.Q3.AE.Wr
+
+public theorem _root_.CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.TwinPerpV3.A6e.ofVec_mul' (v w : Fin 8 → ZMod 2) : ofVec v * ofVec w = ofVec (v + w) :=
+  Wr.ext (funext fun _ => rfl) (one_mul 1)
+
+end CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.A6h1

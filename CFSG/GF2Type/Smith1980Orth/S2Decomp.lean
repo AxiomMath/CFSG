@@ -1,6 +1,8 @@
 module
 
 public import CFSG.GF2Type.Smith1980Orth.S2Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.FieldTheory.Finite.Basic
 
 public section
 
@@ -19,19 +21,6 @@ namespace S2Pre
 section Linear
 
 variable {V : Type*} [AddCommGroup V] [Module (ZMod 2) V] [FiniteDimensional (ZMod 2) V]
-
-private theorem two_le_finrank_of_ne {U : Submodule (ZMod 2) V} {a b : V} (ha : a ∈ U)
-    (hb : b ∈ U) (ha0 : a ≠ 0) (hb0 : b ≠ 0) (hab : a ≠ b) : 2 ≤ finrank (ZMod 2) U := by
-  by_contra h
-  obtain ⟨v, hv⟩ := finrank_le_one_iff.mp (by omega : finrank (ZMod 2) U ≤ 1)
-  obtain ⟨c₁, h₁⟩ := hv ⟨a, ha⟩
-  obtain ⟨c₂, h₂⟩ := hv ⟨b, hb⟩
-  have key : ∀ c : ZMod 2, c = 0 ∨ c = 1 := by decide
-  rcases key c₁ with rfl | rfl
-  · exact ha0 (by simpa using (congrArg Subtype.val h₁).symm)
-  rcases key c₂ with rfl | rfl
-  · exact hb0 (by simpa using (congrArg Subtype.val h₂).symm)
-  exact hab (by simpa using (congrArg Subtype.val h₁).symm.trans (congrArg Subtype.val h₂))
 
 omit [FiniteDimensional (ZMod 2) V] in
 private theorem finrank_map_of_injOn {A : Submodule (ZMod 2) V} (f : V →ₗ[ZMod 2] V)
@@ -177,7 +166,7 @@ theorem apply_mem_Wk {c : S.O} (hct : c * D.t = D.t * c) (hck : c * D.k = D.k * 
   exact D.k_apply_mem_Wk (D.apply_mem_Vt hct hv)
 
 theorem Cbar_comm_k {c : S.O} (hc : c ∈ D.Cbar) : c * D.k = D.k * c :=
-  (mem_centralizer_iff.mp hc.2 D.k (mem_sup_left D.k_mem_Obar)).symm
+  (mem_centralizer_iff.mp hc.2 D.k (Subgroup.mem_sup_left D.k_mem_Obar)).symm
 
 theorem Cbar_apply_mem_Vt {c : S.O} (hc : c ∈ D.Cbar) {v : S.Qt}
     (hv : v ∈ Vt S D.g D.t) : (c : S.Qt ≃ₗ[ZMod 2] S.Qt) v ∈ Vt S D.g D.t :=
@@ -206,13 +195,13 @@ open scoped Pointwise in
 theorem mem_Obar_sup_cases {s : S.O} (hs : s ∈ D.Obar ⊔ zpowers D.t) :
     s ∈ D.Obar ∨ s = D.t ∨ s = D.k * D.t ∨ s = D.k ^ 2 * D.t := by
   have hle : zpowers D.t ≤ normalizer (D.Obar : Set S.O) :=
-    zpowers_le.mpr (S4.mem_normalizer_of_conj_le fun p hp =>
+    zpowers_le.mpr (CFSG.mem_normalizer_of_forall fun p hp =>
       D.conj_mem_Obar_of_mem_M1 D.t_mem_M1 hp)
   have hs' : s ∈ (D.Obar : Set S.O) * (zpowers D.t : Set S.O) := by
     rw [← coe_mul_of_right_le_normalizer_left _ _ hle]
     exact hs
   obtain ⟨o, ho, m, hm, rfl⟩ := Set.mem_mul.mp hs'
-  rcases (Setting.mem_zpowers_iff_of_mul_self D.t_mul_t).mp hm with rfl | rfl
+  rcases (SectionRank.mem_zpowers_iff_eq_or_of_sq D.t_mul_t).mp hm with rfl | rfl
   · left
     rw [mul_one]
     exact ho

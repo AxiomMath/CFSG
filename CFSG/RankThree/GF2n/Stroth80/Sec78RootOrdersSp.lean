@@ -26,7 +26,7 @@ theorem sec7ctr_card_LB_sp (hPts : Sec5NatPointsSpStatement) (hc : Ctx M Q Z B) 
   have hnat : NaturalRep (ι := Fin m ⊕ Fin m) K (StatedSp m K) (Rt M (LB M Q B) t)
       (Vt M (LB M Q B) B Z t) Z (hc.CN t) :=
     ⟨φ, hrange, hker, hsec⟩
-  have hcard := card_of_naturalRep hnat sec39_Z_le_Vt hKZ
+  have hcard := card_of_naturalRep hnat aux_Z_le_Vt hKZ
   have hcardι : Fintype.card (Fin m ⊕ Fin m) = 2 * m := by
     simp only [Fintype.card_sum, Fintype.card_fin]
     omega

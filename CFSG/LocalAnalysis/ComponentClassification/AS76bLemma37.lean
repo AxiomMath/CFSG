@@ -2,6 +2,10 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.AS76bLemma22Full
 public import CFSG.LocalAnalysis.ComponentClassification.AS76bLemma22FullL2
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
+import CFSG.LocalAnalysis.ComponentClassification.StandardSubgroupAPI
+import CFSG.LocalAnalysis.ComponentClassification.TightEmbeddingConjugate
+import CFSG.Shared.Mathlib.SetTheory.Cardinal.Finite
 
 public section
 
@@ -41,10 +45,10 @@ theorem lemma37_bender_of_le
         R ≤ conj L c ∧
         ∃ n : ℕ, 2 ≤ n ∧ 2 ^ n = Nat.card R ∧ Nonempty (↥L ≃* SL(2, GaloisField 2 n)) := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have hKte := tightlyEmbedded_centralizer hA.standard
+  have hKte := standardComponentIsStandard.tightlyEmbedded_centralizer hA.standard
   have hK'te := tightlyEmbedded_oddCoreIn_sup h4 h32 h34 hA hR
   have hK'K : oddCoreIn (centralizer (A : Set G)) ⊔ R ≤ centralizer (A : Set G) :=
-    sup_le (oddCoreIn_le _) hR.le
+    sup_le (Asc76X.oddCoreIn_le _) hR.le
   have hKW : centralizer (A : Set G) ≤ centralizer (W : Set G) :=
     centralizer_le fun x hx => hWA hx
   have hLW : L ≤ centralizer (W : Set G) := hLA.trans inf_le_right
@@ -55,7 +59,7 @@ theorem lemma37_bender_of_le
     obtain ⟨hxN, hxW⟩ := mem_inf.mp hx
     have hxA : x ∈ normalizer (A : Set G) := by
       rw [← normalizer_centralizer_eq hA.standard]
-      exact normalizer_le_of_le_of_even hKte hK'K hK'te.1 hxN
+      exact StandardSubgroupAPI.normalizer_le_normalizer_of_le_of_even hKte hK'K hK'te.1 hxN
     exact hNL ⟨hxA, hxW⟩
   rcases lemma22_bender_in (hK'K.trans hKW) hLW (isSolvable_oddCoreIn_sup hR) hK'te
       (hR.of_le le_sup_right hK'K) hL hNK' hRCL with

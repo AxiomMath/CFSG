@@ -6,6 +6,8 @@ public import CFSG.Quasithin.Vol2.Ch10SecKGA318
 public import CFSG.Quasithin.Vol2.Ch10SecQ9G7
 public import CFSG.Sporadic.Schreier.J4SSylowBase
 public import Certificates.Data.CFSGNative.H13.J4Chain
+import CFSG.LocalAnalysis.SectionRank.GroupRankTransport
+import CFSG.Shared.LocalAnalysis.SectionRank.SQT_3
 
 public section
 
@@ -13,50 +15,6 @@ namespace CFSG.Quasithin.Vol2.Ch10.SecC.C10P4F
 
 open CFSG.Open CFSG.Quasithin CFSG.Quasithin.H13 CFSG.QuasithinUnique
 open scoped commutatorElement
-
-theorem isQuasisimple_of_open' {Q : Type*} [Group Q] (h : CFSG.Open.IsQuasisimple Q) :
-    CFSG.IsQuasisimple Q := by
-  refine ⟨Group.isPerfect_def.mpr h.1, h.2, ?_⟩
-  by_contra hcon
-  have hcon' : ∀ a b : Q ⧸ Subgroup.center Q, a * b = b * a := fun a b => by
-    by_contra hab
-    exact hcon ⟨a, b, hab⟩
-  have hcomm : commutator Q ≤ Subgroup.center Q := by
-    refine Subgroup.commutator_le.mpr fun a _ b _ => ?_
-    have h1 : QuotientGroup.mk' (Subgroup.center Q) ⁅a, b⁆ = 1 := by
-      rw [map_commutatorElement]
-      exact commutatorElement_eq_one_iff_mul_comm.mpr (hcon' _ _)
-    exact (QuotientGroup.eq_one_iff _).mp h1
-  have htop : Subgroup.center Q = ⊤ := top_le_iff.mp (h.1 ▸ hcomm)
-  have := h.2
-  obtain ⟨x, y, hxy⟩ := exists_pair_ne (Q ⧸ Subgroup.center Q)
-  apply hxy
-  induction x using QuotientGroup.induction_on
-  induction y using QuotientGroup.induction_on
-  rw [QuotientGroup.eq]
-  rw [htop]
-  exact Subgroup.mem_top _
-
-theorem center_SL_eq_bot (n : ℕ) :
-    Subgroup.center (Matrix.SpecialLinearGroup (Fin n) (ZMod 2)) = ⊥ := by
-  rw [eq_bot_iff]
-  intro A hA
-  obtain ⟨r, hr, hrA⟩ := Matrix.SpecialLinearGroup.mem_center_iff.mp hA
-  rw [Subgroup.mem_bot]
-  by_cases hn : n = 0
-  · subst hn
-    exact Subsingleton.elim _ _
-  have hr1 : r = 1 := by
-    have h0 : r ≠ 0 := by
-      intro h0
-      rw [h0, zero_pow (by simpa using hn)] at hr
-      exact zero_ne_one hr
-    revert h0
-    generalize r = r'
-    revert r'
-    decide
-  apply Subtype.ext
-  rw [← hrA, hr1, map_one, Matrix.SpecialLinearGroup.coe_one]
 
 theorem indep_of_three {P : Type*} [Group P] {e₁ e₂ : P} (h₁ : e₁ ^ 3 = 1) (h₂ : e₂ ^ 3 = 1)
     (h : ∀ a b : Fin 3, e₁ ^ (a : ℕ) * e₂ ^ (b : ℕ) = 1 → a = 0 ∧ b = 0) :
@@ -125,13 +83,13 @@ theorem s5_indep : ∀ a b : Fin 3, s5a ^ (a : ℕ) * s5b ^ (b : ℕ) = 1 → a 
 theorem two_le_pRank_SL4 :
     2 ≤ CFSG.Open.pRank 3 (⊤ : Subgroup (Matrix.SpecialLinearGroup (Fin 4) (ZMod 2))) := by
   rw [← CFSG.SectionRank.pRank_eq_open_pRank_top]
-  exact CFSG.RankThree.PartOne.KLC.two_le_pRank_of_two_commuting Nat.prime_three s4_comm s4a_pow
+  exact two_le_pRank_of_commute_independent Nat.prime_three s4_comm s4a_pow
     s4b_pow (indep_of_three s4a_pow s4b_pow s4_indep)
 
 theorem two_le_pRank_SL5 :
     2 ≤ CFSG.Open.pRank 3 (⊤ : Subgroup (Matrix.SpecialLinearGroup (Fin 5) (ZMod 2))) := by
   rw [← CFSG.SectionRank.pRank_eq_open_pRank_top]
-  exact CFSG.RankThree.PartOne.KLC.two_le_pRank_of_two_commuting Nat.prime_three s5_comm s5a_pow
+  exact two_le_pRank_of_commute_independent Nat.prime_three s5_comm s5a_pow
     s5b_pow (indep_of_three s5a_pow s5b_pow s5_indep)
 
 theorem three_dvd_card_SL4 : 3 ∣ Nat.card (Matrix.SpecialLinearGroup (Fin 4) (ZMod 2)) := by

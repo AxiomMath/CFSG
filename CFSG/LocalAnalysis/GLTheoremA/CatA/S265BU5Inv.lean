@@ -21,7 +21,7 @@ open scoped commutatorElement
 theorem twE6U5Inv_holds : TwE6U5Inv := by
   intro X _ _ S a hS hcore hcat ha ha3 hout J hJ hJcat
   have hap : IsPGroup 3 (Subgroup.zpowers a) :=
-    CFSG.LocalAnalysis.GLTheoremA.isPGroup_zpowers_of_pow_eq_one ha3
+    ggIsPGroup_zpowers ha3
   have hβ3 : chevAut 3 S ⟨a, ha⟩ ^ 3 = 1 := chevAut_pow_eq_one 3 S ha ha3
   have hβ1 : chevAut 3 S ⟨a, ha⟩ ≠ 1 := by
     intro h1

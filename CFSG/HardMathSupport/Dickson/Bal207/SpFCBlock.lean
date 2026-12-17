@@ -4,6 +4,7 @@ public import CFSG.HardMathSupport.Dickson.Bal207.SemilinCoord
 public import CFSG.HardMathSupport.Dickson.Bal207.SpFCField
 public import CFSG.RankThree.PartOne.KC.SymplecticFullCentralizerSemi
 import all CFSG.HardMathSupport.Dickson.Bal207.SpShape
+import CFSG.Mathlib.GroupTheory.SemidirectProduct
 
 public section
 
@@ -13,13 +14,6 @@ open Polynomial Matrix CFSG.Open CFSG.RankThree.Classical CFSG.RankThree.PartOne
   CFSG.RankThree.PartOne.KCPrimary CFSG.RankThree.PartOne.KCUnitary
   CFSG.LocalAnalysis.ComponentInitial CFSG.LocalAnalysis.ComponentInitial.SymplecticHigher
   CFSG.LocalAnalysis.ComponentInitial.UnitaryHigher CFSG.ClassicalGroups.UnitaryFlag
-
-theorem conj_inl_left {N G : Type*} [Group N] [Group G] {φ : G →* MulAut N}
-    (x : N ⋊[φ] G) (n : N) :
-    (x * SemidirectProduct.inl n * x⁻¹).left = x.left * φ x.right n * x.left⁻¹ := by
-  rw [SemidirectProduct.mul_left, SemidirectProduct.mul_left, SemidirectProduct.mul_right,
-    SemidirectProduct.inv_left, SemidirectProduct.left_inl, SemidirectProduct.right_inl, mul_one,
-    ← MulAut.mul_apply, ← map_mul, mul_inv_cancel, map_one, MulAut.one_apply]
 
 variable {r : ℕ} {F : Type} [Field F]
 

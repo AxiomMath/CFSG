@@ -7,6 +7,7 @@ import CFSG.Sporadic.FischerOddCore.AlmostSimple
 import CFSG.Adapters.LinearCatalogStated
 import CFSG.LocalAnalysis.UniquenessCase.UC22InE229Z3Inv
 public import CFSG.Quasithin.Background.A3StructureDefs
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
 
 public section
 
@@ -172,7 +173,7 @@ theorem R847E3.eq_one_or_eq_of_l34
   · exact Or.inl (congrArg Subtype.val (hK2 u' ((QuotientGroup.eq_one_iff _).1 hu1) a ha'))
   refine Or.inr (congrArg Subtype.val ?_)
   have h : π u' = π s' := congrArg Subtype.val
-    (uc22ine229_eq_of_ne_one hT2 (c := ⟨π u', huT⟩) (d := ⟨π s', hsT⟩)
+    (eq_of_ne_one_of_card_le_two hT2 (a := ⟨π u', huT⟩) (b := ⟨π s', hsT⟩)
       (fun h => hu1 (congrArg Subtype.val h)) fun h => hs1' (congrArg Subtype.val h))
   have hmem : u'⁻¹ * s' ∈ K := QuotientGroup.eq.1 h
   have hu2 : u' ^ 2 ^ (a + b) = 1 := by rw [pow_add, pow_mul, ha', one_pow]

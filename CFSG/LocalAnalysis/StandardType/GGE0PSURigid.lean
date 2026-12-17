@@ -44,10 +44,6 @@ private lemma isGLLift_of_comp_conj {U₁ U₂ X ι F : Type} [Group U₁] [Grou
     group
   · simpa using hu₂b
 
-private theorem suFieldData {F : Type} [Field F] {f : ℕ} (hc : Nat.card F = (2 ^ f) ^ 2)
-    (hf : 1 ≤ f) : CFSG.LocalAnalysis.ComponentInitial.UnitaryFieldData 2 f F :=
-  ⟨Nat.prime_two, hf, by rw [hc, ← pow_mul, mul_comm]⟩
-
 private lemma one_le_of_dvd_two_pow_add_one {f p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2)
     (hpq : p ∣ 2 ^ f + 1) : 1 ≤ f := by
   rcases Nat.eq_zero_or_pos f with h0 | hpos
@@ -85,13 +81,13 @@ private lemma exists_witt_unitary_lifts {F : Type} [Field F] [Finite F] [CharP F
           Unitary.antidiag n),
       ∀ b ∈ B₁, ∃ B' : GL (Fin n) F,
         B' ∈ CFSG.LocalAnalysis.ComponentInitial.UnitaryHigher.primeFormUnitary
-            (suFieldData hc hf) (CFSG.RankThree.PartOne.KCUnitaryModel.idGram F n) ∧
+            (TableBU.unitaryFieldData_of_card hc hf) (CFSG.RankThree.PartOne.KCUnitaryModel.idGram F n) ∧
         (b, B') ∈ CFSG.StandardType.SUTorus.suPairs (SURep.ggFrameU hc ψ P₀ hP₀) := by
   obtain ⟨P₀, hP₀⟩ := Unitary.exists_wittMatrix (p := 2) hc n
   refine ⟨P₀, hP₀, fun b hb => ?_⟩
   obtain ⟨A, hA, hAc⟩ := InnerDiagSU.suInnerDiagConj hc hn X ψ hψ b⁻¹ (hB₁ b⁻¹ (B₁.inv_mem hb))
   refine ⟨P₀ * A * P₀⁻¹,
-    SUTorus.mem_primeFormUnitary_of_isIdUnitary (suFieldData hc hf) (InnerDiagSU.isIdUnitary_conj
+    SUTorus.mem_primeFormUnitary_of_isIdUnitary (TableBU.unitaryFieldData_of_card hc hf) (InnerDiagSU.isIdUnitary_conj
       hP₀ hA),
     SUTorus.mem_suPairs_transfer P₀ hP₀ (Unitary.SUid_eq_statedSU hc n) hA fun u => ?_⟩
   have := hAc u
@@ -107,14 +103,14 @@ private lemma exists_diagonal_frame {F : Type} [Field F] [Finite F] [CharP F 2] 
       (P₀ : Matrix (Fin n) (Fin n) F) * (P₀ : Matrix (Fin n) (Fin n) F) = Unitary.antidiag n)
     (hEB : ∀ b ∈ B₁, ∃ B' : GL (Fin n) F,
       B' ∈ CFSG.LocalAnalysis.ComponentInitial.UnitaryHigher.primeFormUnitary
-          (suFieldData hc hf) (CFSG.RankThree.PartOne.KCUnitaryModel.idGram F n) ∧
+          (TableBU.unitaryFieldData_of_card hc hf) (CFSG.RankThree.PartOne.KCUnitaryModel.idGram F n) ∧
       (b, B') ∈ CFSG.StandardType.SUTorus.suPairs (SURep.ggFrameU hc ψ P₀ hP₀)) :
     ∃ Q : GL (Fin n) F,
       Q ∈ CFSG.LocalAnalysis.ComponentInitial.UnitaryHigher.primeFormUnitary
-          (suFieldData hc hf) (CFSG.RankThree.PartOne.KCUnitaryModel.idGram F n) ∧
+          (TableBU.unitaryFieldData_of_card hc hf) (CFSG.RankThree.PartOne.KCUnitaryModel.idGram F n) ∧
       ∀ (b : X) (B' : GL (Fin n) F), b ∈ B₁ →
         B' ∈ CFSG.LocalAnalysis.ComponentInitial.UnitaryHigher.primeFormUnitary
-            (suFieldData hc hf) (CFSG.RankThree.PartOne.KCUnitaryModel.idGram F n) →
+            (TableBU.unitaryFieldData_of_card hc hf) (CFSG.RankThree.PartOne.KCUnitaryModel.idGram F n) →
         (b, B') ∈ CFSG.StandardType.SUTorus.suPairs (SURep.ggFrameU hc ψ P₀ hP₀) →
         ∃ d : Fin n → Fˣ, Q⁻¹ * B' * Q = CFSG.SectionRank.OddCover.diagHom n d := by
   classical
@@ -132,10 +128,10 @@ private lemma exists_diagonal_frame {F : Type} [Field F] [Finite F] [CharP F 2] 
     exact ⟨B', hB'⟩
   have hEC : B₁ ⊓ Subgroup.centralizer ((SURep.ggFrameU hc ψ P₀ hP₀).range : Set X) = ⊥ := by
     rw [hr₁, hC, inf_bot_eq]
-  have hT := SUTorus.isToral_inducedMatrices (suFieldData hc hf) (by omega) hnq hp hp2 hpq
+  have hT := SUTorus.isToral_inducedMatrices (TableBU.unitaryFieldData_of_card hc hf) (by omega) hnq hp hp2 hpq
     hker₁ hab hbig hEA hEC
-  obtain ⟨Q, hQ, hQd⟩ := SUTorus.exists_unitary_frame (suFieldData hc hf) (n := n) hp hp2 hpq
-    (SUTorus.isProjElem_inducedMatrices (suFieldData hc hf) (by omega) hnq hp hpq hker₁ hab) hT
+  obtain ⟨Q, hQ, hQd⟩ := SUTorus.exists_unitary_frame (TableBU.unitaryFieldData_of_card hc hf) (n := n) hp hp2 hpq
+    (SUTorus.isProjElem_inducedMatrices (TableBU.unitaryFieldData_of_card hc hf) (by omega) hnq hp hpq hker₁ hab) hT
   exact ⟨Q, hQ, fun b B' hb hB'U hB' =>
     hQd B' (SUTorus.mem_inducedMatrices.mpr ⟨b, hb, hB'⟩) hB'U⟩
 
@@ -144,7 +140,7 @@ private lemma isWitt_mul_inv {F : Type} [Field F] [Finite F] [CharP F 2] {f : �
     (hP₀ : Unitary.conjTr (unitaryInvolution F 2 f) (P₀ : Matrix (Fin n) (Fin n) F) *
       (P₀ : Matrix (Fin n) (Fin n) F) = Unitary.antidiag n)
     (hQ : Q ∈ CFSG.LocalAnalysis.ComponentInitial.UnitaryHigher.primeFormUnitary
-      (suFieldData hc hf) (CFSG.RankThree.PartOne.KCUnitaryModel.idGram F n)) :
+      (TableBU.unitaryFieldData_of_card hc hf) (CFSG.RankThree.PartOne.KCUnitaryModel.idGram F n)) :
     Unitary.conjTr (unitaryInvolution F 2 f)
         (((Q⁻¹ * P₀ : GL (Fin n) F)) : Matrix (Fin n) (Fin n) F) *
       (((Q⁻¹ * P₀ : GL (Fin n) F)) : Matrix (Fin n) (Fin n) F) = Unitary.antidiag n := by
@@ -153,9 +149,9 @@ private lemma isWitt_mul_inv {F : Type} [Field F] [Finite F] [CharP F 2] {f : �
       (((Q⁻¹ : GL (Fin n) F)) : Matrix (Fin n) (Fin n) F) = 1 := by
     have h1 := (CFSG.LocalAnalysis.ComponentInitial.UnitaryHigher.mem_primeFormUnitary).mp
       ((CFSG.LocalAnalysis.ComponentInitial.UnitaryHigher.primeFormUnitary
-        (suFieldData hc hf) _).inv_mem hQ)
+        (TableBU.unitaryFieldData_of_card hc hf) _).inv_mem hQ)
     rw [CFSG.RankThree.PartOne.KCUnitaryModel.idGram, Units.val_one, Matrix.mul_one] at h1
-    rw [SURep.conjTr_eq_bar (suFieldData hc hf)]
+    rw [SURep.conjTr_eq_bar (TableBU.unitaryFieldData_of_card hc hf)]
     exact h1
   calc Unitary.conjTr (unitaryInvolution F 2 f)
         (((Q⁻¹ * P₀ : GL (Fin n) F)) : Matrix (Fin n) (Fin n) F) *
@@ -172,16 +168,16 @@ private lemma isWitt_mul_inv {F : Type} [Field F] [Finite F] [CharP F 2] {f : �
 private lemma mem_primeFormUnitary_conj {F : Type} [Field F] [Finite F] [CharP F 2] {f : ℕ}
     (hc : Nat.card F = (2 ^ f) ^ 2) (hf : 1 ≤ f) {n : ℕ} {Q B' : GL (Fin n) F}
     (hQ : Q ∈ CFSG.LocalAnalysis.ComponentInitial.UnitaryHigher.primeFormUnitary
-      (suFieldData hc hf) (CFSG.RankThree.PartOne.KCUnitaryModel.idGram F n))
+      (TableBU.unitaryFieldData_of_card hc hf) (CFSG.RankThree.PartOne.KCUnitaryModel.idGram F n))
     (hB : B' ∈ CFSG.LocalAnalysis.ComponentInitial.UnitaryHigher.primeFormUnitary
-      (suFieldData hc hf) (CFSG.RankThree.PartOne.KCUnitaryModel.idGram F n)) :
+      (TableBU.unitaryFieldData_of_card hc hf) (CFSG.RankThree.PartOne.KCUnitaryModel.idGram F n)) :
     Q⁻¹ * B' * Q ∈ CFSG.LocalAnalysis.ComponentInitial.UnitaryHigher.primeFormUnitary
-      (suFieldData hc hf) (CFSG.RankThree.PartOne.KCUnitaryModel.idGram F n) :=
-  (CFSG.LocalAnalysis.ComponentInitial.UnitaryHigher.primeFormUnitary (suFieldData hc hf) _).mul_mem
+      (TableBU.unitaryFieldData_of_card hc hf) (CFSG.RankThree.PartOne.KCUnitaryModel.idGram F n) :=
+  (CFSG.LocalAnalysis.ComponentInitial.UnitaryHigher.primeFormUnitary (TableBU.unitaryFieldData_of_card hc hf) _).mul_mem
     ((CFSG.LocalAnalysis.ComponentInitial.UnitaryHigher.primeFormUnitary
-      (suFieldData hc hf) _).mul_mem
+      (TableBU.unitaryFieldData_of_card hc hf) _).mul_mem
       ((CFSG.LocalAnalysis.ComponentInitial.UnitaryHigher.primeFormUnitary
-        (suFieldData hc hf) _).inv_mem hQ) hB) hQ
+        (TableBU.unitaryFieldData_of_card hc hf) _).inv_mem hQ) hB) hQ
 
 private lemma mem_suPairs_frame_change {F : Type} [Field F] [Finite F] [CharP F 2] {f : ℕ}
     (hc : Nat.card F = (2 ^ f) ^ 2) (hf : 1 ≤ f) (n : ℕ) {X : Type} [Group X]
@@ -189,7 +185,7 @@ private lemma mem_suPairs_frame_change {F : Type} [Field F] [Finite F] [CharP F 
     {P₀ Q : GL (Fin n) F} (hP₀ : Unitary.conjTr (unitaryInvolution F 2 f)
       (P₀ : Matrix (Fin n) (Fin n) F) * (P₀ : Matrix (Fin n) (Fin n) F) = Unitary.antidiag n)
     (hQ : Q ∈ CFSG.LocalAnalysis.ComponentInitial.UnitaryHigher.primeFormUnitary
-      (suFieldData hc hf) (CFSG.RankThree.PartOne.KCUnitaryModel.idGram F n))
+      (TableBU.unitaryFieldData_of_card hc hf) (CFSG.RankThree.PartOne.KCUnitaryModel.idGram F n))
     (hP : Unitary.conjTr (unitaryInvolution F 2 f)
       (((Q⁻¹ * P₀ : GL (Fin n) F)) : Matrix (Fin n) (Fin n) F) *
       (((Q⁻¹ * P₀ : GL (Fin n) F)) : Matrix (Fin n) (Fin n) F) = Unitary.antidiag n) :
@@ -208,10 +204,10 @@ private lemma mem_suPairs_frame_change {F : Type} [Field F] [Finite F] [CharP F 
       group
     exact (SURep.ggFrameU_apply hc ψ (Q⁻¹ * P₀) hP s₀).trans
       ((congrArg ψ hsu).trans (SURep.ggFrameU_apply hc ψ P₀ hP₀ u₀).symm)
-  have hQN := SUTorus.mem_normalizer_of_mem_primeFormUnitary (suFieldData hc hf) hQ
-  have hmem := SUTorus.mem_suPairs_frame (suFieldData hc hf) hQ hB'
+  have hQN := SUTorus.mem_normalizer_of_mem_primeFormUnitary (TableBU.unitaryFieldData_of_card hc hf) hQ
+  have hmem := SUTorus.mem_suPairs_frame (TableBU.unitaryFieldData_of_card hc hf) hQ hB'
   rwa [show (SURep.ggFrameU hc ψ P₀ hP₀).comp
-      (CFSG.StandardType.TableBUE.conjSU (suFieldData hc hf) Q hQ).symm.toMonoidHom =
+      (CFSG.StandardType.TableBUE.conjSU (TableBU.unitaryFieldData_of_card hc hf) Q hQ).symm.toMonoidHom =
     SURep.ggFrameU hc ψ (Q⁻¹ * P₀) hP from MonoidHom.ext fun s₀ => (hφs s₀ _ rfl).symm] at hmem
 
 private lemma diagHom_norm_eq_one_of_mem_primeFormUnitary {F : Type} [Field F] [Finite F]
@@ -219,9 +215,9 @@ private lemma diagHom_norm_eq_one_of_mem_primeFormUnitary {F : Type} [Field F] [
     {d : Fin n → Fˣ}
     (hd : CFSG.SectionRank.OddCover.diagHom n d ∈
       CFSG.LocalAnalysis.ComponentInitial.UnitaryHigher.primeFormUnitary
-        (suFieldData hc hf) (CFSG.RankThree.PartOne.KCUnitaryModel.idGram F n)) :
+        (TableBU.unitaryFieldData_of_card hc hf) (CFSG.RankThree.PartOne.KCUnitaryModel.idGram F n)) :
     ∀ i, unitaryInvolution F 2 f ((d i : F)) * (d i : F) = 1 := by
-  have hF := suFieldData hc hf
+  have hF := TableBU.unitaryFieldData_of_card hc hf
   have h1 := (CFSG.LocalAnalysis.ComponentInitial.UnitaryHigher.mem_primeFormUnitary).mp hd
   rw [CFSG.RankThree.PartOne.KCUnitaryModel.idGram, Units.val_one, Matrix.mul_one,
     CFSG.SectionRank.OddCover.coe_diagHom] at h1
@@ -258,7 +254,7 @@ private lemma exists_witt_diagonal_lifts {F : Type} [Field F] [Finite F] [CharP 
   obtain ⟨d, hd⟩ := hQd b⁻¹ B' (B₁.inv_mem hb) hB'U hB'
   have hDmem : CFSG.SectionRank.OddCover.diagHom n d ∈
       CFSG.LocalAnalysis.ComponentInitial.UnitaryHigher.primeFormUnitary
-        (suFieldData hc hf) (CFSG.RankThree.PartOne.KCUnitaryModel.idGram F n) := by
+        (TableBU.unitaryFieldData_of_card hc hf) (CFSG.RankThree.PartOne.KCUnitaryModel.idGram F n) := by
     rw [← hd]
     exact mem_primeFormUnitary_conj hc hf hQ hB'U
   have hnorm : ∀ i, unitaryInvolution F 2 f ((d i : F)) * (d i : F) = 1 :=
@@ -276,13 +272,6 @@ private lemma exists_witt_diagonal_lifts {F : Type} [Field F] [Finite F] [CharP 
         simpa only [Subgroup.coe_subtype, inv_inv] using
           SURep.coe_ggFrameEquiv_symm hc (Q⁻¹ * P₀) hP u)
       (s := CFSG.SectionRank.OddCover.diagHom n d) (isGLLift_of_mem_suPairs hframe)
-
-private lemma scalar_eq_diagHom {F : Type} [Field F] {n : ℕ} (u : Fˣ) :
-    (Matrix.GeneralLinearGroup.scalar (Fin n) u : GL (Fin n) F) =
-      CFSG.SectionRank.OddCover.diagHom n (fun _ => u) := by
-  apply Units.ext
-  rw [Matrix.GeneralLinearGroup.coe_scalar, CFSG.SectionRank.OddCover.coe_diagHom,
-    Matrix.scalar_apply]
 
 private lemma exists_diagHom_of_inv_mul_eq_scalar {F : Type} [Field F] {n : ℕ}
     {R t : GL (Fin n) F} {d : Fin n → Fˣ} {u : Fˣ}
@@ -315,7 +304,7 @@ private lemma exists_diagHom_of_inv_mul_eq_scalar {F : Type} [Field F] {n : ℕ}
     rw [show R * t * R⁻¹ * Matrix.GeneralLinearGroup.scalar (Fin n) u *
         Matrix.GeneralLinearGroup.scalar (Fin n) u⁻¹ = R * t * R⁻¹ by
       rw [mul_assoc, h1, mul_one]]
-  rw [hT, scalar_eq_diagHom (F := F) (n := n) u⁻¹, ← map_mul]
+  rw [hT, ggQTUo_scalar_eq_diagHom (F := F) (n := n) u⁻¹, ← map_mul]
   rfl
 
 private lemma exists_diagonal_of_isGLLift {F : Type} [Field F] [Finite F] [CharP F 2] {f : ℕ}

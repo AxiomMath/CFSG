@@ -2,6 +2,7 @@ module
 
 public import CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.TwinPerp23R8ClsOCtr
 public import CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.TwinPerp23R8ZData
+import CFSG.Mathlib.Algebra.Ring.Parity
 
 public section
 
@@ -15,13 +16,6 @@ open CFSG CFSG.Open CFSG.ClassicalInvolution CFSG.ClassicalInvolution.Generic
   CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.TwinPerp
   CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.TwinDisc CFSG.ClassicalInvolution.Uniform
   CFSG.ClassicalInvolution.Q3.Q3NL
-
-theorem eq_one_of_sq_of_odd {G : Type*} [Group G] {x : G} (h2 : x * x = 1) {N : ℕ} (hN : Odd N)
-    (hx : x ^ N = 1) : x = 1 := by
-  obtain ⟨k, rfl⟩ := hN
-  have h : x ^ (2 * k + 1) = x := by rw [pow_succ, pow_mul, pow_two, h2, one_pow, one_mul]
-  rw [← h]
-  exact hx
 
 theorem piC_conj_oddCore {Y : Type} [Group Y] [Finite Y] (C : Subgroup Y) {o x : Y}
     (ho : o ∈ oddCoreOf C) (hx : x ∈ C) (hox : o * x * o⁻¹ ∈ C) :

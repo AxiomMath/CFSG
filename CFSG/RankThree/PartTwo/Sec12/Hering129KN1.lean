@@ -2,6 +2,10 @@ module
 
 public import CFSG.Assembly.Defs
 import CFSG.CharacterTheory.Semidihedral.Principal.CoprimeFixedPointLifting
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.Algebra.Ring.Parity
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -22,37 +26,12 @@ namespace CFSG.RankThree.PartTwo.Sec12
 
 namespace Hering129KN1
 
-theorem isPGroup_zpowers_of_pow_eq_one {G : Type*} [Group G] {g : G} {p : ℕ} (h : g ^ p = 1) :
-    IsPGroup p (Subgroup.zpowers g) := by
-  rintro ⟨y, hy⟩
-  obtain ⟨i, rfl⟩ := Subgroup.mem_zpowers_iff.mp hy
-  refine ⟨1, Subtype.ext ?_⟩
-  simp only [pow_one, SubmonoidClass.coe_pow, OneMemClass.coe_one]
-  rw [← zpow_natCast, ← zpow_mul, mul_comm, zpow_mul, zpow_natCast, h, one_zpow]
-
-theorem conj_inv_mem {G : Type*} [Group G] [Finite G] {H : Subgroup G} {g : G}
-    (hg : ∀ h ∈ H, g * h * g⁻¹ ∈ H) : ∀ h ∈ H, g⁻¹ * h * g ∈ H := by
-  have hk : ∀ k : ℕ, ∀ h ∈ H, g ^ k * h * (g ^ k)⁻¹ ∈ H := by
-    intro k
-    induction k with
-    | zero => intro h hh; simpa using hh
-    | succ k ih =>
-      intro h hh
-      have h1 := hg _ (ih h hh)
-      rw [pow_succ']
-      simpa only [mul_inv_rev, mul_assoc] using h1
-  intro h hh
-  have hn : g ^ (orderOf g - 1) = g⁻¹ := by
-    rw [eq_inv_iff_mul_eq_one, ← pow_succ, Nat.sub_add_cancel (orderOf_pos g),
-      pow_orderOf_eq_one]
-  simpa only [hn, inv_inv] using hk (orderOf g - 1) h hh
-
 open scoped Pointwise in
 theorem exists_inv_mul_conj_mem {G : Type*} [Group G] [Finite G] {p : ℕ} [Fact p.Prime]
     {H : Subgroup G} (P : Sylow p H) {g : G} (hg : ∀ h ∈ H, g * h * g⁻¹ ∈ H) :
     ∃ n ∈ H, ∀ v ∈ (P : Subgroup H).map H.subtype,
       n⁻¹ * (g * v * g⁻¹) * n ∈ (P : Subgroup H).map H.subtype := by
-  have hg' := conj_inv_mem hg
+  have hg' := conj_mem_inv hg
   let σ : MulAut H :=
     { toFun := fun h => ⟨g * h * g⁻¹, hg h h.2⟩
       invFun := fun h => ⟨g⁻¹ * h * g, hg' h h.2⟩
@@ -69,29 +48,6 @@ theorem exists_inv_mul_conj_mem {G : Type*} [Group G] [Finite G] {p : ℕ} [Fact
   refine ⟨_, h1, ?_⟩
   rw [MulAut.smul_def, MulAut.conj_inv_apply, MulAut.smul_def]
   simp only [Subgroup.coe_subtype, Subgroup.coe_mul, Subgroup.coe_inv, hσ]
-
-theorem exists_odd_pow_isPGroup_two {G : Type*} [Group G] [Finite G] (u : G) :
-    ∃ k : ℕ, Odd k ∧ IsPGroup 2 (Subgroup.zpowers (u ^ k)) := by
-  obtain ⟨s, m, hm, hsm⟩ := Nat.exists_eq_two_pow_mul_odd (orderOf_pos u).ne'
-  have hm0 : m ≠ 0 := by rintro rfl; simp at hm
-  refine ⟨m, hm, IsPGroup.of_card (n := s) ?_⟩
-  rw [Nat.card_zpowers, orderOf_pow_of_dvd hm0 (by rw [hsm]; exact Dvd.intro_left _ rfl), hsm,
-    Nat.mul_div_cancel _ (Nat.pos_of_ne_zero hm0)]
-
-theorem odd_pow_conj_eq_inv {G : Type*} [Group G] {u v : G} (h : u * v * u⁻¹ = v⁻¹) {k : ℕ}
-    (hk : Odd k) : u ^ k * v * (u ^ k)⁻¹ = v⁻¹ := by
-  have h2 : Commute (u ^ 2) v := by
-    have h3 : u ^ 2 * v * (u ^ 2)⁻¹ = v := by
-      calc u ^ 2 * v * (u ^ 2)⁻¹ = u * (u * v * u⁻¹) * u⁻¹ := by rw [sq]; group
-        _ = u * v⁻¹ * u⁻¹ := by rw [h]
-        _ = (u * v * u⁻¹)⁻¹ := by group
-        _ = v := by rw [h, inv_inv]
-    calc u ^ 2 * v = u ^ 2 * v * (u ^ 2)⁻¹ * u ^ 2 := by rw [inv_mul_cancel_right]
-      _ = v * u ^ 2 := by rw [h3]
-  obtain ⟨j, rfl⟩ := hk
-  calc u ^ (2 * j + 1) * v * (u ^ (2 * j + 1))⁻¹
-      = (u ^ 2) ^ j * (u * v * u⁻¹) * ((u ^ 2) ^ j)⁻¹ := by group
-    _ = v⁻¹ := by rw [h, (h2.inv_right.pow_left j).eq, mul_inv_cancel_right]
 
 theorem eq_one_of_pow_prime_pow_eq_one {G : Type*} [Group G] {H : Subgroup G} {p : ℕ}
     (hp : p.Prime) (hH : ¬ p ∣ Nat.card H) {g : G} (hg : g ∈ H) {k : ℕ}
@@ -134,8 +90,8 @@ theorem exists_inverted_lift {N0 : Type} [Group N0] [Finite N0] (T : Subgroup N0
       obtain ⟨i, rfl⟩ := Subgroup.mem_zpowers_iff.mp hh
       exact ((Commute.zpow_right (show Commute x c from hxc) i).eq).symm
     have hAp : IsPGroup 3 ↥(Subgroup.zpowers x ⊔ Subgroup.zpowers c) :=
-      IsPGroup.to_sup_of_normal_right' (Hering129KN1.isPGroup_zpowers_of_pow_eq_one hx3)
-        (Hering129KN1.isPGroup_zpowers_of_pow_eq_one hc3) hxN
+      IsPGroup.to_sup_of_normal_right' (LocalAnalysis.RankFourTheoremC.PEmpty.KF2025.isPGroup_zpowers_of_pow_eq_one hx3)
+        (LocalAnalysis.RankFourTheoremC.PEmpty.KF2025.isPGroup_zpowers_of_pow_eq_one hc3) hxN
     have hAc : Subgroup.zpowers x ⊔ Subgroup.zpowers c ≤
         (Subgroup.centralizer {π m₀}).comap π := by
       refine sup_le ?_ ?_ <;>
@@ -296,7 +252,7 @@ theorem exists_inverted_lift {N0 : Type} [Group N0] [Finite N0] (T : Subgroup N0
     exact h2
   let c₁ : N₁ := ⟨c, hcN₁⟩
   have hc₁3 : c₁ ^ 3 = 1 := Subtype.ext (by simp [c₁, hc3])
-  obtain ⟨P₀, hP₀⟩ := (Hering129KN1.isPGroup_zpowers_of_pow_eq_one hc₁3).exists_le_sylow
+  obtain ⟨P₀, hP₀⟩ := (LocalAnalysis.RankFourTheoremC.PEmpty.KF2025.isPGroup_zpowers_of_pow_eq_one hc₁3).exists_le_sylow
   have hcP₀ : c₁ ∈ P₀ := hP₀ (Subgroup.mem_zpowers c₁)
   obtain ⟨n, hnN₁, hnV⟩ := Hering129KN1.exists_inv_mul_conj_mem P₀ htN₁
   set V : Subgroup N0 := (P₀ : Subgroup N₁).map N₁.subtype
@@ -366,11 +322,11 @@ theorem exists_inverted_lift {N0 : Type} [Group N0] [Finite N0] (T : Subgroup N0
       hψmul _ _ hninv htvS, hψinv _ hnS, hψt _ hvS, hψinv _ hvS, hEinv _ (hψV v hv),
       hEcomm _ (Subgroup.inv_mem _ (hψE n hnN₁)) _ (Subgroup.inv_mem _ (hψV v hv)),
       inv_mul_cancel_right]
-  obtain ⟨k, hk, hk2⟩ := Hering129KN1.exists_odd_pow_isPGroup_two u
+  obtain ⟨k, hk, hk2⟩ := exists_odd_pow_isPGroup_two u
   exact ⟨V, u ^ k, hVN₁.trans hN₁Y,
     ⟨⟨⟨fun a b => Subtype.ext (hVcomm a a.2 b b.2)⟩⟩, hV3⟩, hVcard, hcV,
     fun v hv => hSU (hVS v hv), fun v hv => ((hmemM₁ v).mp (hN₁M₁ (hVN₁ hv))).2.1,
-    Yn.pow_mem huY k, hk2, (hux.pow_left k).eq, Hering129KN1.odd_pow_conj_eq_inv (huV c hcV) hk,
-    fun v hv => Hering129KN1.odd_pow_conj_eq_inv (huV v hv) hk⟩
+    Yn.pow_mem huY k, hk2, (hux.pow_left k).eq, pow_odd_inverts (huV c hcV) hk,
+    fun v hv => pow_odd_inverts (huV v hv) hk⟩
 
 end CFSG.RankThree.PartTwo.Sec12

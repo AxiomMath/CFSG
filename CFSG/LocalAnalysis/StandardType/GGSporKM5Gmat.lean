@@ -13,6 +13,7 @@ public import CFSG.RankThree.CentralExtension.PrimeToPKernel
 public import CFSG.RankThree.Native.FiveLocalAction
 public import CFSG.RankThree.Native.FiveLocalForms
 public import CFSG.RankThree.Native.FiveLocalInterface
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -39,7 +40,7 @@ private theorem gkm5g_le_normalizer
     Subgroup.closure (Set.range fiveGenG ∪ {m5tB}) ≤
       Subgroup.normalizer (Subgroup.closure (Set.range qFiveB) : Set Gmat) := by
   intro l hl
-  apply mem_normalizer_of_conj
+  apply mem_normalizer_of_forall_conj_mem
   refine conj_mem_of_mem_closure ?_ hl
   rintro s (⟨i, rfl⟩ | rfl) g hg
   · have hs : fiveGenG i ∈
@@ -92,7 +93,7 @@ private theorem gkm5g_actMat_pow (hD : CommData 5 qFiveB xFiveB mFiveB)
   | succ k ih =>
     have hb' : ∀ i : Fin 6, (m5tB ^ k)⁻¹ * qFiveB i * m5tB ^ k ∈
         Subgroup.closure (Set.range qFiveB) := fun i =>
-      conj_pow_mem (Q := Subgroup.closure (Set.range qFiveB)) (x := m5tB) hx k
+      CFSG.Monster.B.Pinned.conj_pow_mem (Q := Subgroup.closure (Set.range qFiveB)) (x := m5tB) hx k
         (Subgroup.subset_closure ⟨i, rfl⟩)
     rw [pow_succ, hD.actMat_mul hb' hb, ih, hR, pow_succ]
 
@@ -112,7 +113,7 @@ private theorem gkm5g_dich (hD : CommData 5 qFiveB xFiveB mFiveB)
   · intro i j
     fin_cases i
     simpa [Matrix.cons_val_zero] using
-      conj_pow_mem (Q := Subgroup.closure (Set.range qFiveB)) (x := m5tB) hx 4
+      CFSG.Monster.B.Pinned.conj_pow_mem (Q := Subgroup.closure (Set.range qFiveB)) (x := m5tB) hx 4
         (Subgroup.subset_closure ⟨j, rfl⟩)
   · intro W hW
     refine m5_quot_irreducible_four W fun v hv => ?_

@@ -405,3 +405,49 @@ theorem card_zRad : Nat.card (zRad h) = 2 ^ m := by
     exact ⟨⟨c, (h.mem_fixedField).mpr hc⟩, Subtype.ext (hypSU_ext h hg.symm)⟩
 
 end CFSG.Quasithin.H13.U4Par
+
+end
+
+namespace CFSG.Quasithin.H13.Sec53F.Unit
+open Matrix
+open CFSG.Quasithin
+open CFSG.LocalAnalysis.ComponentInitial
+open CFSG.Quasithin.H13.U4Par
+variable {m : ℕ} {K : Type} [Field K] (h : UnitaryFieldData 2 m K)
+
+public theorem sMat_zero_zero_zero : sMat h 0 0 0 = 1 := by
+  ext i j
+  simp [sMat_apply]
+
+end CFSG.Quasithin.H13.Sec53F.Unit
+
+namespace CFSG.Quasithin.F112R.St84
+open Matrix
+open CFSG.ClassicalGroups.UnitaryFlag
+open CFSG.LocalAnalysis.ComponentInitial
+open CFSG.Quasithin.H13.U4Par
+open scoped Pointwise commutatorElement
+variable {m : ℕ} {K : Type} [Field K] (h : UnitaryFieldData 2 m K)
+
+public theorem radQ_le_hypUnitriangular_u4 : radQ h ≤ hypUnitriangular h 2 0 := by
+  rintro g ⟨x, y, c, -, hg⟩
+  refine mem_hypUnitriangular.mpr ⟨?_, fun a => ?_⟩
+  · intro i j hij
+    rw [hg, sMat_apply]
+    rcases ix_cases i with rfl | rfl | rfl | rfl <;>
+      rcases ix_cases j with rfl | rfl | rfl | rfl <;> simp at hij <;> simp
+  · rw [hg, sMat_apply]
+    rcases ix_cases a with rfl | rfl | rfl | rfl <;> simp
+
+end CFSG.Quasithin.F112R.St84
+
+namespace CFSG.LocalAnalysis.RankThreeTheoremC.SmallRankE3.FongLevi
+open CFSG.Quasithin.H13.U4Par
+variable {K : Type} [Field K]
+
+public theorem lv_prod_ix (g : Ix → K) : ∏ a, g a = g ie1 * g ie2 * g if1 * g if2 := by
+  simp only [Fintype.prod_sum_type, Fin.prod_univ_two, Finset.univ_eq_empty, Finset.prod_empty,
+    one_mul, ie1, ie2, if1, if2]
+  ring
+
+end CFSG.LocalAnalysis.RankThreeTheoremC.SmallRankE3.FongLevi

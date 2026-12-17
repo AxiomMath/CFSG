@@ -86,7 +86,7 @@ theorem isQuasisimple_of_image {K : Subgroup X} {a : X} (ha : a ∈ Subgroup.nor
   have hQ₁' : CFSG.Open.IsQuasisimple ↥(J.subgroupOf K) :=
     (CFSG.ComponentClassification.AssemblyBPredicates.isQuasisimple_iff_native _).2 hQ₁
   let e₂ : ↥(J.subgroupOf K) ≃* ↥J := Subgroup.subgroupOfEquivOfLe hJK
-  refine ⟨CFSG.SignalizerFunctorTheorem.TransportA.isQuasisimple_of_mulEquiv e₂ hQ₁', ?_⟩
+  refine ⟨RankThreeCoreUniqueness.Helpers.quasisimple_of_mulEquiv e₂ hQ₁', ?_⟩
   obtain ⟨e₃⟩ :=
     CFSG.HardMathSupport.Solomon.Coordinator.LieComp.nonempty_centralQuotient_mulEquiv
       hQ₁'.1 (π.subgroupMap (J.subgroupOf K)) (MonoidHom.subgroupMap_surjective π _) hcov
@@ -131,7 +131,7 @@ theorem shapeData_of_congr {P : TauCeti.LieTypeIndex → Prop} (ε : S ≃* G) (
   have hmap : CFSG.Open.IsComponentOf (L.map (ε : S →* G)) (fixSubgroup (MulAut.congr ε β)) := by
     rw [CFSG.HardMathSupport.Dickson.Bal207.fixSubgroup_mulAutCongr]
     exact CFSG.SignalizerFunctorTheorem.TransportA.isComponentOf_map ε hL
-  exact Bal209F4Aux.isLieQuot_mulEquiv (L.equivMapOfInjective (ε : S →* G) ε.injective).symm
+  exact Dickson.Bal207.Glue.isLieQuot_congr (L.equivMapOfInjective (ε : S →* G) ε.injective).symm
     (htype _ hmap)
 
 theorem three_comp_of_congr (ε : S ≃* G) (β : MulAut S)
@@ -663,7 +663,8 @@ theorem eigMult_scalar_mul (ν : K0ˣ) (A : GL (Fin 6) K0) (c : K0) :
       Matrix.toLin' (((Matrix.GeneralLinearGroup.scalar (Fin 6) ν * A : GL (Fin 6) K0)) :
         Matrix (Fin 6) (Fin 6) K0) v =
         (ν : K0) • Matrix.toLin' (A : Matrix (Fin 6) (Fin 6) K0) v := fun v => by
-    rw [Matrix.toLin'_apply, Matrix.toLin'_apply, Units.val_mul, ← Matrix.mulVec_mulVec,
+    rw [Matrix.toLin'_apply', Matrix.mulVecLin_apply, Matrix.toLin'_apply', Matrix.mulVecLin_apply, Units.val_mul,
+      ← Matrix.mulVec_mulVec,
       Matrix.GeneralLinearGroup.coe_scalar, Matrix.scalar_apply]
     funext i
     rw [Matrix.mulVec_diagonal]
@@ -706,7 +707,7 @@ theorem eigMult_ne_six_of_not_scalar (A : GL (Fin 6) K0) (ν : K0ˣ)
   have hAmat : (A : Matrix (Fin 6) (Fin 6) K0) = Matrix.scalar (Fin 6) d := by
     apply Matrix.toLin'.injective
     refine LinearMap.ext fun v => ?_
-    rw [hAv, Matrix.toLin'_apply, Matrix.scalar_apply]
+    rw [hAv, Matrix.toLin'_apply', Matrix.mulVecLin_apply, Matrix.scalar_apply]
     funext i
     rw [Matrix.mulVec_diagonal]
     rfl

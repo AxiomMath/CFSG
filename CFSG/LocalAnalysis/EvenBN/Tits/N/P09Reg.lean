@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.EvenBN.Tits.S56P11
 public import CFSG.LocalAnalysis.EvenBN.Tits.N.Generic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -16,10 +17,6 @@ section P09Reg
 
 variable {G : Type} [Group G] [Finite G] {d : Data G}
 
-
-theorem node09_pv9_mem_F (d : Data G) : d.pv 9 ∈ d.F :=
-  Data.mem_liftSub.2 ⟨_, Model.parrottV_mem_parrottF (by simp), Model.parrottF_le_titsD
-    (Model.parrottV_mem_parrottF (by simp)), rfl⟩
 
 theorem node09_comm_F_of_gens (d : Data G) {g : G}
     (hg : ∀ i ∈ ({7, 9, 10, 11, 12} : Set ℕ), g * d.pv i = d.pv i * g) :
@@ -45,10 +42,6 @@ theorem node09_comm_F_of_gens (d : Data G) {g : G}
       exact (Commute.inv_right (show Commute g (d.lift a) from iha)).eq
   exact key x hx
 
-theorem node09_P_le_P10 (d : Data G) : d.s56P ≤ d.s56P10 := by
-  rw [d.s56P_def, d.s56P10_def]
-  exact inf_le_inf_left _ (Subgroup.centralizer_le (d.s56_U10_le_F))
-
 theorem node09_comm_mul (h49 : d.Thm49Statement) (hd : d.Hyp)
     (h518 : ⁅d.s56P10, d.F⁆ ≤ d.s56U11) {p q f : G} (hp : p ∈ d.s56P10) (hq : q ∈ d.s56P10)
     (hf : f ∈ d.F) :
@@ -70,7 +63,7 @@ theorem node09_card_P10_le (h49 : d.Thm49Statement) (hd : d.Hyp)
   have hcomm : ∀ p ∈ d.s56P10, ∀ f ∈ d.F, p * f * p⁻¹ * f⁻¹ ∈ d.s56U11 := fun p hp f hf =>
     h518 (Subgroup.commutator_mem_commutator hp hf)
   have h7 : d.pv 7 ∈ d.F := hd.s56_pv7_mem_F
-  have h9 : d.pv 9 ∈ d.F := node09_pv9_mem_F d
+  have h9 : d.pv 9 ∈ d.F := KappaA.pv9_mem_F d
   let Λ : ↥d.s56P10 →* ↥d.s56U11 × ↥d.s56U11 :=
     MonoidHom.mk' (fun p => (⟨p.1 * d.pv 7 * p.1⁻¹ * (d.pv 7)⁻¹, hcomm p.1 p.2 _ h7⟩,
         ⟨p.1 * d.pv 9 * p.1⁻¹ * (d.pv 9)⁻¹, hcomm p.1 p.2 _ h9⟩)) fun p q =>
@@ -107,7 +100,7 @@ theorem node09_card_P10_le (h49 : d.Thm49Statement) (hd : d.Hyp)
       _ = 16 := by rw [Nat.card_prod, d.s56_card_U11]
   have hk : Nat.card Λ.ker ≤ Nat.card d.s56P := by
     calc Nat.card Λ.ker ≤ Nat.card (d.s56P.subgroupOf d.s56P10) := Subgroup.card_le_of_le hker
-      _ = Nat.card d.s56P := Nat.card_congr (subgroupOfEquivOfLe (node09_P_le_P10 d)).toEquiv
+      _ = Nat.card d.s56P := Nat.card_congr (subgroupOfEquivOfLe (Data.s56_P_le_P10 d)).toEquiv
   calc Nat.card d.s56P10 = Nat.card Λ.ker * Nat.card Λ.range := h.symm
     _ ≤ Nat.card d.s56P * 16 := Nat.mul_le_mul hk hrange
     _ = 16 * Nat.card d.s56P := by ring

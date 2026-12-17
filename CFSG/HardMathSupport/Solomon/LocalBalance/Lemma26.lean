@@ -3,6 +3,9 @@ module
 public import CFSG.HardMathSupport.Solomon.LocalBalance.Sec2Statements2
 public import CFSG.HardMathSupport.Solomon.LocalBalance.Prop22
 public import CFSG.HardMathSupport.Solomon.LocalBalance.PartIInputs2
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.GroupTheory.ElementaryAbelianTransport
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
 
 public section
 
@@ -81,28 +84,6 @@ theorem nb_conj_mem {b c n : G} (hc : c ∈ Subgroup.centralizer ({b} : Set G))
   refine mem_nb_iff.2 ⟨mul_mem (mul_mem hc hnC) (inv_mem hc), ?_⟩
   rw [← bar_mul b (mul_mem hc hnC) (inv_mem hc), ← bar_mul b hc hnC, hn1, ← bar_inv b hc, mul_one,
     mul_inv_cancel]
-
-theorem mem_zpowers_of_mul_eq {x j n : G} (hx3 : orderOf x = 3) (hjn : j * n = x)
-    (hc : j * n = n * j) (hn : Nat.Coprime 3 (orderOf n)) : x ∈ Subgroup.zpowers j := by
-  set m := orderOf n with hm
-  have hcomm : Commute j n := hc
-  have hxm : x ^ m = j ^ m := by
-    rw [← hjn, hcomm.mul_pow, hm, pow_orderOf_eq_one, mul_one]
-  have hm3 : ¬ 3 ∣ m := fun h => by
-    have := Nat.Coprime.eq_one_of_dvd hn h
-    omega
-  have hmm : (m * m) % 3 = 1 := by
-    have : m % 3 = 1 ∨ m % 3 = 2 := by omega
-    rcases this with h | h <;> simp [Nat.mul_mod, h]
-  have hx : x ^ (m * m) = x := by
-    rw [← pow_mod_orderOf, hx3, hmm, pow_one]
-  have hxj : x = j ^ (m * m) := by
-    calc x = x ^ (m * m) := hx.symm
-      _ = (x ^ m) ^ m := pow_mul x m m
-      _ = (j ^ m) ^ m := by rw [hxm]
-      _ = j ^ (m * m) := (pow_mul j m m).symm
-  rw [hxj]
-  exact Subgroup.pow_mem _ (Subgroup.mem_zpowers j) _
 
 
 private theorem wp1_two_eq_zero {K : Type} [Field K] [Finite K] (h : 2 ∣ Nat.card K) :
@@ -216,10 +197,6 @@ private theorem wp1T1_mem (K : Type) [Field K] : wp1T1 K ∈ StatedSL 2 K :=
 
 private theorem wp1T2_mem (K : Type) [Field K] : wp1T2 K ∈ StatedSL 2 K :=
   Subgroup.subset_closure (by simp [wp1T2, Matrix.det_fin_two])
-
-private theorem wp1_det_eq_one_of_mem {K : Type} [Field K] {g : GL (Fin 2) K}
-    (hg : g ∈ StatedSL 2 K) : (g : Matrix (Fin 2) (Fin 2) K).det = 1 :=
-  CFSG.Open.StatedAPI.det_of_mem_statedSL hg
 
 theorem central_eq_one_of_isLTwoOddPow {X : Type*} [Group X] (h : IsLTwoOddPow X) :
     ∀ z : X, (∀ w : X, w * z = z * w) → z = 1 := by
@@ -380,13 +357,7 @@ theorem exists_twoElement_of_shape {b : G} {L : Subgroup G}
     exact ⟨c, by rw [Subgroup.orderOf_coe]; exact hc⟩
 
 
-private theorem wp3_shape_transport {X Y : Type*} [Group X] [Group Y] (e : X ≃* Y)
-    (h : IsSLThreeExc X ∨ IsSUThreeExc X) : IsSLThreeExc Y ∨ IsSUThreeExc Y := by
-  rcases h with ⟨K, F, fin, hk, ⟨e'⟩⟩ | ⟨K, F, fin, q, hk, hq, ⟨e'⟩⟩
-  · exact Or.inl ⟨K, F, fin, hk, ⟨e.symm.trans e'⟩⟩
-  · exact Or.inr ⟨K, F, fin, q, hk, hq, ⟨e.symm.trans e'⟩⟩
-
-private theorem wp3_bar_congr (b : G) {y z : G} (hy : y ∈ Subgroup.centralizer ({b} : Set G))
+public theorem wp3_bar_congr (b : G) {y z : G} (hy : y ∈ Subgroup.centralizer ({b} : Set G))
     (hz : z ∈ Subgroup.centralizer ({b} : Set G)) (h : y = z) : bar b hy = bar b hz := by
   subst h; rfl
 
@@ -413,9 +384,9 @@ theorem exists_central_in_conj {B L Li : Subgroup G} {b : G} (hB : IsElemAbelian
     rwa [gLBConj_centralizer_singleton_of_commute (hBC g hg)] at this
   have hLiC : GLAPComponent 3 (Subgroup.centralizer ({b} : Set G)) (GLBConj g₀ L) := hcomp g₀ hg₀
   have hshape' : IsSLThreeExc (barOf 3 (GLBConj g₀ L)) ∨ IsSUThreeExc (barOf 3 (GLBConj g₀ L)) :=
-    wp3_shape_transport (conjQuotEquiv 3 g₀ L) hshape
+    Lemma25Ns.isExc_of_equiv (conjQuotEquiv 3 g₀ L) hshape
   obtain ⟨e⟩ := nonempty_mulEquiv_barOf_barImageAt hLiC
-  obtain ⟨ζ, hζ1, hζc⟩ := exists_central_ne_one_of_exc (wp3_shape_transport e hshape')
+  obtain ⟨ζ, hζ1, hζc⟩ := exists_central_ne_one_of_exc (Lemma25Ns.isExc_of_equiv e hshape')
   have hcommg : ∀ g ∈ B, ∀ (y : G) (hy : y ∈ Subgroup.centralizer ({b} : Set G)),
       y ∈ GLBConj g L → bar b hy * (ζ : CBar 3 b) = (ζ : CBar 3 b) * bar b hy := by
     intro g hg y hy hyg
@@ -601,7 +572,7 @@ private theorem wp4_bClosure_eq {B L : Subgroup G} {g : G} (hg : g ∈ B) :
     gLBConj_mono g h0
   rwa [gLBConj_gLBConj, inv_mul_cancel, gLBConj_one] at h1
 
-private theorem wp4_mem_center {b : G} {K : Subgroup G} {z : CBar 3 b} :
+public theorem wp4_mem_center {b : G} {K : Subgroup G} {z : CBar 3 b} :
     z ∈ barCenterAt 3 b K ↔
       z ∈ barImageAt 3 b K ∧ ∀ w ∈ barImageAt 3 b K, w * z = z * w := by
   unfold barCenterAt
@@ -742,13 +713,6 @@ private theorem wp5a_normalizes {b x : G} {L : Subgroup G}
     wp5a_barImageAt_gLBConj hL.1 hx hcomm
   exact mem_normalizer_iff_gLBConj_eq.2 (glaPComponent_uniqueAux h1 hL hbar)
 
-private theorem wp5a_coprime_card_core (C : Subgroup G) :
-    Nat.Coprime 3 (Nat.card (GLAPPrimeCoreOf 3 C)) := by
-  have hc := coprime_card_gLAPPrimeCore_aux 3 ↥C
-  have hcard : Nat.card (GLAPPrimeCoreOf 3 C) = Nat.card (GLAPPrimeCore 3 ↥C) :=
-    Subgroup.card_map_of_injective C.subtype_injective
-  rwa [hcard]
-
 private theorem wp5a_fixed_point {b x : G} {L : Subgroup G}
     (hx : x ∈ Subgroup.centralizer ({b} : Set G)) (hx3 : orderOf x = 3)
     (hcomm : ∀ ℓ ∈ L, ℓ * x * ℓ⁻¹ * x⁻¹ ∈ GLAPPrimeCoreOf 3 (Subgroup.centralizer ({b} : Set G)))
@@ -887,7 +851,7 @@ private theorem wp5a_layer_cover {b x : G} {L : Subgroup G}
       ((QuotientGroup.quotientKerEquivRange ψ).trans (MulEquiv.subgroupCongr hrange)))
   have hK : IsComponentOf (⊤ : Subgroup (↥Cx ⧸ GLAPPrimeCore 3 ↥Cx)) ⊤ :=
     ⟨le_rfl, IsSubnormal.refl _,
-      CFSG.SignalizerFunctorTheorem.TransportA.isQuasisimple_of_mulEquiv e.symm hQqs⟩
+      RankThreeCoreUniqueness.Helpers.quasisimple_of_mulEquiv e.symm hQqs⟩
   obtain ⟨L', hL', hbarL'⟩ := exists_glaPComponent_barX_eq (p := 3) Cx hK
   intro ℓ hℓ
   obtain ⟨c, hc, hcN⟩ := hcov ℓ hℓ
@@ -1154,10 +1118,6 @@ theorem pRank_le_of_central_bar {b x : G} (hx : x ∈ Subgroup.centralizer ({b} 
   omega
 
 
-private theorem wp7x_bar_congr (b : G) {y z : G} (hy : y ∈ Subgroup.centralizer ({b} : Set G))
-    (hz : z ∈ Subgroup.centralizer ({b} : Set G)) (h : y = z) : bar b hy = bar b hz := by
-  subst h; rfl
-
 private theorem wp7x_coprime_card (x : G) :
     ¬ 3 ∣ Nat.card (GLAPPrimeCoreOf 3 (Subgroup.centralizer ({x} : Set G))) := by
   have hc := coprime_card_gLAPPrimeCore_aux 3 ↥(Subgroup.centralizer ({x} : Set G))
@@ -1268,7 +1228,7 @@ theorem exists_twoGroup_normalized_by_Z {b : G} {K Z : Subgroup G} (hZ3 : IsPGro
     have e1 : z * k = (z * k * z⁻¹ * k⁻¹) * (k * z) := by group
     have := bar_mul b hzC hkC
     rw [hw]
-    rw [bar_mul b hzC hkC, wp7x_bar_congr b (mul_mem hzC hkC)
+    rw [bar_mul b hzC hkC, wp3_bar_congr b (mul_mem hzC hkC)
       (mul_mem hnC (mul_mem hkC hzC)) e1, ← bar_mul b hnC (mul_mem hkC hzC), hn1, one_mul,
       bar_mul b hkC hzC]
   have hZR : Z ≤ Subgroup.normalizer (R : Set G) := by
@@ -1340,18 +1300,6 @@ theorem exists_twoGroup_normalized_by_Z {b : G} {K Z : Subgroup G} (hZ3 : IsPGro
   exact ⟨T, hT, hT2, hZT⟩
 
 
-theorem mem_barCenterAt_iff {b : G} {K : Subgroup G} {w : CBar 3 b} :
-    w ∈ barCenterAt 3 b K ↔
-      w ∈ barImageAt 3 b K ∧ ∀ v ∈ barImageAt 3 b K, v * w = w * v := by
-  constructor
-  · rintro ⟨c, hc, rfl⟩
-    refine ⟨c.2, fun v hv => ?_⟩
-    have := Subgroup.mem_center_iff.1 hc ⟨v, hv⟩
-    exact congrArg Subtype.val this
-  · rintro ⟨hw, hc⟩
-    refine ⟨⟨w, hw⟩, Subgroup.mem_center_iff.2 fun g => ?_, rfl⟩
-    exact Subtype.ext (hc g g.2)
-
 theorem bar_comm_iff {b y z : G} (hy : y ∈ Subgroup.centralizer ({b} : Set G))
     (hz : z ∈ Subgroup.centralizer ({b} : Set G)) :
     bar b hy * bar b hz = bar b hz * bar b hy ↔
@@ -1400,7 +1348,7 @@ theorem comm_mem_nb_of_central {b x y : G} {K : Subgroup G} (hy : y ∈ K)
     (hyC : y ∈ Subgroup.centralizer ({b} : Set G)) (hx : x ∈ Subgroup.centralizer ({b} : Set G))
     (hxc : bar b hx ∈ barCenterAt 3 b K) :
     y * x * y⁻¹ * x⁻¹ ∈ GLAPPrimeCoreOf 3 (Subgroup.centralizer ({b} : Set G)) := by
-  have h := (mem_barCenterAt_iff.1 hxc).2 (bar b hyC) (mem_barImageAt_iff.2 ⟨y, hyC, hy, rfl⟩)
+  have h := (wp4_mem_center.1 hxc).2 (bar b hyC) (mem_barImageAt_iff.2 ⟨y, hyC, hy, rfl⟩)
   exact (bar_comm_iff hyC hx).1 h
 
 @[expose] def Input11_2One : Prop :=
@@ -1447,7 +1395,7 @@ theorem exists_replacement (h25 : Lemma25Strong) {G : Type} [Group G] [Finite G]
     intro ℓ' hℓ' z hz
     obtain ⟨i, rfl⟩ := Subgroup.mem_zpowers_iff.1 hz
     have hzC : x ^ i ∈ Subgroup.centralizer ({b} : Set G) := zpow_mem hx i
-    have h1 := (mem_barCenterAt_iff.1 hxc).2 (bar b (hL.1 hℓ'))
+    have h1 := (wp4_mem_center.1 hxc).2 (bar b (hL.1 hℓ'))
       (mem_barImageAt_iff.2 ⟨ℓ', hL.1 hℓ', hLK hℓ', rfl⟩)
     have h2 : bar b (hL.1 hℓ') * bar b hzC = bar b hzC * bar b (hL.1 hℓ') := by
       have e : bar b hzC = (bar b hx) ^ i := bar_zpow b hx i
@@ -1456,7 +1404,7 @@ theorem exists_replacement (h25 : Lemma25Strong) {G : Type} [Group G] [Finite G]
     exact (bar_comm_iff (hL.1 hℓ') hzC).1 h2
   have hxK : ∃ k ∈ bClosure B L, k⁻¹ * x ∈
       GLAPPrimeCoreOf 3 (Subgroup.centralizer ({b} : Set G)) := by
-    obtain ⟨y, hy, hyK, hyx⟩ := mem_barImageAt_iff.1 (mem_barCenterAt_iff.1 hxc).1
+    obtain ⟨y, hy, hyK, hyx⟩ := mem_barImageAt_iff.1 (wp4_mem_center.1 hxc).1
     exact ⟨y, hyK, (bar_eq_iff hy hx).1 hyx⟩
   have h25x := h25 G m hS B D b L hS24 L hLL x hx hord hcommz
   refine ⟨x, _, (h25x.1 hxB).1, (h25x.1 hxB).2, ?_⟩
@@ -1498,7 +1446,7 @@ theorem commutator_le_nb_of_central {b x : G} {L K : Subgroup G} (hLK : L ≤ K)
   intro ℓ' hℓ' z hz
   obtain ⟨i, rfl⟩ := Subgroup.mem_zpowers_iff.1 hz
   have hzC : x ^ i ∈ Subgroup.centralizer ({b} : Set G) := zpow_mem hx i
-  have h1 := (mem_barCenterAt_iff.1 hxc).2 (bar b (hLC hℓ'))
+  have h1 := (wp4_mem_center.1 hxc).2 (bar b (hLC hℓ'))
     (mem_barImageAt_iff.2 ⟨ℓ', hLC hℓ', hLK hℓ', rfl⟩)
   have h2 : bar b (hLC hℓ') * bar b hzC = bar b hzC * bar b (hLC hℓ') := by
     have e : bar b hzC = (bar b hx) ^ i := bar_zpow b hx i
@@ -1530,20 +1478,20 @@ theorem false_of_case_c (h25 : Lemma25Strong) {G : Type} [Group G] [Finite G] {m
   have hLK : L ≤ K := le_iSup₂_of_le 1 B.one_mem (by rw [gLBConj_one])
   have hLL : IsBConjugate B L L := ⟨1, B.one_mem, (gLBConj_one L).symm⟩
   have hbcen : bar b hbC ∈ barCenterAt 3 b K := by
-    rw [mem_barCenterAt_iff]
+    rw [wp4_mem_center]
     refine ⟨mem_barImageAt_iff.2 ⟨b, hbC, hbK, rfl⟩, fun v hv => ?_⟩
     obtain ⟨y, hy, -, rfl⟩ := mem_barImageAt_iff.1 hv
     refine (bar_comm_iff hy hbC).2 ?_
     have hyb : y * b = b * y := Subgroup.mem_centralizer_singleton_iff.1 hy
     rw [hyb, mul_inv_cancel_right, mul_inv_cancel]
     exact one_mem _
-  have hζK : ζ ∈ barImageAt 3 b K := (mem_barCenterAt_iff.1 hζZ).1
+  have hζK : ζ ∈ barImageAt 3 b K := (wp4_mem_center.1 hζZ).1
   obtain ⟨k₀, hk₀C, hk₀K, hk₀⟩ := mem_barImageAt_iff.1 hζK
   have hζ3 : ζ ^ 3 = 1 := by
     have hmem : (⟨ζ, hζK⟩ : ↥(barImageAt 3 b K)) ∈ Subgroup.center ↥(barImageAt 3 b K) := by
       rw [Subgroup.mem_center_iff]
       intro g
-      exact Subtype.ext ((mem_barCenterAt_iff.1 hζZ).2 g g.2)
+      exact Subtype.ext ((wp4_mem_center.1 hζZ).2 g g.2)
     exact congrArg Subtype.val (hC.2.2.2.1.1.2 _ hmem)
   have hk₀3 : (bar b hk₀C) ^ 3 = 1 := by rw [hk₀]; exact hζ3
   obtain ⟨k, hkC, hkz, hkbar, hk3⟩ := exists_three_lift hk₀C hk₀3
@@ -1564,12 +1512,12 @@ theorem false_of_case_c (h25 : Lemma25Strong) {G : Type} [Group G] [Finite G] {m
     exact ((Commute.zpow_left (show Commute b k from hkb.symm) i)).eq
   have hZ₀el : IsElemAbelian 3 Z₀ := isElemAbelian_sup_zpowers hbel hk3 hcomm
   have hZ₀card : Nat.card Z₀ = 9 := by
-    rw [hZ₀, card_sup_zpowers_of_pow_three_eq_one hk3 hkb' hcomm, Nat.card_zpowers, hb3]
+    rw [hZ₀, card_sup_zpowers_three hk3 hkb' hcomm, Nat.card_zpowers, hb3]
   have hbZ : b ∈ Z₀ := Subgroup.mem_sup_left (Subgroup.mem_zpowers b)
   have hkZ : k ∈ Z₀ := Subgroup.mem_sup_right (Subgroup.mem_zpowers k)
   have hZ₀K : Z₀ ≤ K := sup_le (Subgroup.zpowers_le.2 hbK) (Subgroup.zpowers_le.2 hkK)
   have hZ₀C : Z₀ ≤ Subgroup.centralizer ({b} : Set G) := hZ₀K.trans hKC
-  have hZ₀3 : IsPGroup 3 Z₀ := GL83.isPGroup_of_isElemAbelian hZ₀el
+  have hZ₀3 : IsPGroup 3 Z₀ := IsElemAbelian.isPGroup hZ₀el
   have hZ₀ne : Z₀ ≠ ⊥ := by
     intro h
     rw [h, Subgroup.card_bot] at hZ₀card
@@ -1684,7 +1632,7 @@ theorem false_of_case_c (h25 : Lemma25Strong) {G : Type} [Group G] [Finite G] {m
         rw [Set.mem_singleton_iff.1 hw]
         exact mem_barImageAt_iff.2 ⟨x, hxC, hxK, rfl⟩
       · intro v hv
-        exact Subgroup.mem_centralizer_singleton_iff.2 ((mem_barCenterAt_iff.1 hxcen).2 v hv)
+        exact Subgroup.mem_centralizer_singleton_iff.2 ((wp4_mem_center.1 hxcen).2 v hv)
     intro w hw
     exact Subgroup.mem_centralizer_singleton_iff.1 (hle2 hw)
   have hrk := pRank_le_of_central_bar hxC hxord hxH hHc hm
@@ -1709,7 +1657,7 @@ theorem center_eq_zpowers (h25 : Lemma25Strong) (hIn : Input11_2One) {G : Type} 
   have hbC : b ∈ Subgroup.centralizer ({b} : Set G) := hBC hbB
   have hb3 : orderOf b = 3 := orderOf_eq_three_of_mem hB hbB hb1
   have hbcen : bar b hbC ∈ barCenterAt 3 b K := by
-    rw [mem_barCenterAt_iff]
+    rw [wp4_mem_center]
     refine ⟨mem_barImageAt_iff.2 ⟨b, hbC, hbK, rfl⟩, fun v hv => ?_⟩
     obtain ⟨y, hy, -, rfl⟩ := mem_barImageAt_iff.1 hv
     refine (bar_comm_iff hy hbC).2 ?_

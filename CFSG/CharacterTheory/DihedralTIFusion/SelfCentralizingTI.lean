@@ -1,34 +1,13 @@
 module
 
 public import CFSG.Foundations.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
 
 public section
 
 namespace CFSG.DihedralTIFusion
 
 variable {W : Type*} [Group W]
-
-theorem normalizer_diff_one (K : Subgroup W) :
-    Subgroup.normalizer ((K : Set W) \ {1}) = Subgroup.normalizer (K : Set W) := by
-  have key : ∀ (g n : W), n ≠ 1 →
-      ((n ∈ (K : Set W) \ {1} ↔ g * n * g⁻¹ ∈ (K : Set W) \ {1}) ↔
-        (n ∈ (K : Set W) ↔ g * n * g⁻¹ ∈ (K : Set W))) := by
-    intro g n hn
-    have hgn : g * n * g⁻¹ ≠ 1 := fun h => hn (conj_eq_one_iff.mp h)
-    simp only [Set.mem_sdiff, Set.mem_singleton_iff, hn, hgn, not_false_eq_true, and_true]
-  ext g
-  rw [Subgroup.mem_set_normalizer_iff, Subgroup.mem_set_normalizer_iff]
-  constructor
-  · intro h n
-    by_cases hn : n = 1
-    · subst hn
-      simp only [mul_one, mul_inv_cancel, SetLike.mem_coe, one_mem]
-    · exact (key g n hn).mp (h n)
-  · intro h n
-    by_cases hn : n = 1
-    · subst hn
-      simp
-    · exact (key g n hn).mpr (h n)
 
 theorem self_centralizing_subgroup_TI {K : Subgroup W} (hK : K ≠ ⊥)
     (hC : ∀ k ∈ K, k ≠ 1 → Subgroup.centralizer ({k} : Set W) = K) :

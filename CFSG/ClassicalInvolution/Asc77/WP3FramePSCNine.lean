@@ -2,6 +2,7 @@ module
 
 public import CFSG.ClassicalInvolution.Asc77.WP3FrameP1
 import CFSG.ClassicalInvolution.Asc77.WP3FrameModelPSU
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -60,7 +61,7 @@ theorem le_centralizer_of_isQuasisimple_of_mem_trivialOnQuot {X : Subgroup G} {z
   have hOnorm : ((oddCoreIn X).subgroupOf X).Normal :=
     (Subgroup.normal_subgroupOf_iff_le_normalizer (oddCoreIn_le X)).mpr (normalizer_oddCoreIn X)
   have hOcen : ∀ u ∈ oddCoreIn X, ∀ y ∈ X, u * y = y * u := by
-    rcases Quasisimple.normal_le_center_or_eq_top hXq ((oddCoreIn X).subgroupOf X) with hle | htop
+    rcases LieType.SeitzGeneration.ExcHigh.normal_central_or_top_of_isQuasisimple hXq ((oddCoreIn X).subgroupOf X) with hle | htop
     · intro u hu y hy
       have hu' : (⟨u, oddCoreIn_le X hu⟩ : X) ∈ (oddCoreIn X).subgroupOf X := hu
       have := Subgroup.mem_center_iff.mp (hle hu') ⟨y, hy⟩
@@ -69,8 +70,8 @@ theorem le_centralizer_of_isQuasisimple_of_mem_trivialOnQuot {X : Subgroup G} {z
       have hz : (⟨zX, hzX.mem⟩ : X) ∈ (oddCoreIn X).subgroupOf X := by
         rw [htop]
         exact Subgroup.mem_top _
-      exact hzX.ne_one (eq_one_of_mem_of_odd_of_sq (odd_card_oddCoreIn _)
-        (Subgroup.mem_subgroupOf.mp hz) (sq_eq_one hzX))
+      exact hzX.ne_one (QuasithinUnique.Setup.X5.eq_one_of_involution_mem_odd (odd_card_oddCoreIn _)
+        (Subgroup.mem_subgroupOf.mp hz) (RouteD.mul_self_of_isClassicalMember hzX))
   have hperf : ⁅X, X⁆ = X := Subgroup.isPerfect_iff.mp hzX.perfect
   have hle : ⁅X, X⁆ ≤ Subgroup.centralizer ({c} : Set G) := by
     rw [Subgroup.commutator_le]

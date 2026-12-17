@@ -1,6 +1,7 @@
 module
 
 public import CFSG.GH74.Generic.BProg.B2.GenLocL4OutE16Gen
+import CFSG.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
 
 public section
 
@@ -78,29 +79,13 @@ theorem coe_lift (P : GL (Fin 4) F) (m : Matrix (Fin 4) (Fin 4) F) (hm : m.det =
     ((lift P m hm : Matrix.SpecialLinearGroup (Fin 4) F) : Matrix (Fin 4) (Fin 4) F) =
       (P : Matrix (Fin 4) (Fin 4) F) * m * ((P⁻¹ : GL (Fin 4) F) : Matrix (Fin 4) (Fin 4) F) := rfl
 
-theorem PPi' (P : GL (Fin 4) F) :
-    ((P⁻¹ : GL (Fin 4) F) : Matrix (Fin 4) (Fin 4) F) * (P : Matrix (Fin 4) (Fin 4) F) = 1 := by
-  rw [← Units.val_mul, inv_mul_cancel, Units.val_one]
-
-theorem PPi (P : GL (Fin 4) F) :
-    ((P⁻¹ : GL (Fin 4) F) : Matrix (Fin 4) (Fin 4) F) * (P : Matrix (Fin 4) (Fin 4) F) = 1 := by
-  rw [← Units.val_mul, inv_mul_cancel, Units.val_one]
-
-theorem PiP' (P : GL (Fin 4) F) :
-    (P : Matrix (Fin 4) (Fin 4) F) * ((P⁻¹ : GL (Fin 4) F) : Matrix (Fin 4) (Fin 4) F) = 1 := by
-  rw [← Units.val_mul, mul_inv_cancel, Units.val_one]
-
-theorem PiP (P : GL (Fin 4) F) :
-    (P : Matrix (Fin 4) (Fin 4) F) * ((P⁻¹ : GL (Fin 4) F) : Matrix (Fin 4) (Fin 4) F) = 1 := by
-  rw [← Units.val_mul, mul_inv_cancel, Units.val_one]
-
 theorem conj_mul' (P : GL (Fin 4) F) (m n : Matrix (Fin 4) (Fin 4) F) :
     (P : Matrix (Fin 4) (Fin 4) F) * m * ((P⁻¹ : GL (Fin 4) F) : Matrix (Fin 4) (Fin 4) F) *
       ((P : Matrix (Fin 4) (Fin 4) F) * n * ((P⁻¹ : GL (Fin 4) F) : Matrix (Fin 4) (Fin 4) F)) =
     (P : Matrix (Fin 4) (Fin 4) F) * (m * n) * ((P⁻¹ : GL (Fin 4) F) : Matrix (Fin 4) (Fin 4) F) := by
   calc _ = (P : Matrix (Fin 4) (Fin 4) F) * m * (((P⁻¹ : GL (Fin 4) F) : Matrix (Fin 4) (Fin 4) F) * (P : Matrix (Fin 4) (Fin 4) F)) * n *
         ((P⁻¹ : GL (Fin 4) F) : Matrix (Fin 4) (Fin 4) F) := by simp only [Matrix.mul_assoc]
-    _ = _ := by rw [PPi, Matrix.mul_one]; simp only [Matrix.mul_assoc]
+    _ = _ := by rw [coe_inv_mul, Matrix.mul_one]; simp only [Matrix.mul_assoc]
 
 @[expose] def zN : Matrix.SpecialLinearGroup (Fin 4) F :=
   ⟨-1, by rw [Matrix.det_neg, Matrix.det_one, Fintype.card_fin]; norm_num⟩
@@ -156,12 +141,12 @@ theorem lift_sq {P : GL (Fin 4) F} {m : Matrix (Fin 4) (Fin 4) F} (hm : m.det = 
   rcases h with h | h
   · left
     apply Subtype.ext
-    simp only [Matrix.SpecialLinearGroup.coe_mul, coe_lift, conj_mul', h, Matrix.mul_one, PiP]
+    simp only [Matrix.SpecialLinearGroup.coe_mul, coe_lift, conj_mul', h, Matrix.mul_one, coe_mul_inv]
     simp
   · right
     apply Subtype.ext
     simp only [Matrix.SpecialLinearGroup.coe_mul, coe_lift, conj_mul', h, coe_zN, Matrix.mul_neg, Matrix.neg_mul,
-      Matrix.mul_one, PiP]
+      Matrix.mul_one, coe_mul_inv]
 
 end Main
 
@@ -185,7 +170,7 @@ theorem gl_inv (P : GL (Fin 4) F) (i : Fin 4) :
       lift P ((mm i : Matrix (Fin 4) (Fin 4) F)ᵀ) (by rw [Matrix.det_transpose]; exact det_mm i) := by
   refine inv_eq_of_mul_eq_one_right ?_
   apply Subtype.ext
-  simp only [gl, Matrix.SpecialLinearGroup.coe_mul, coe_lift, conj_mul', mm_mul_t, Matrix.mul_one, PiP]
+  simp only [gl, Matrix.SpecialLinearGroup.coe_mul, coe_lift, conj_mul', mm_mul_t, Matrix.mul_one, coe_mul_inv]
   rfl
 
 theorem u_gl {B P : GL (Fin 4) F} {N : Matrix (Fin 4) (Fin 4) F}
@@ -196,13 +181,13 @@ theorem u_gl {B P : GL (Fin 4) F} {N : Matrix (Fin 4) (Fin 4) F}
         ((B⁻¹ : GL (Fin 4) F) : Matrix (Fin 4) (Fin 4) F)) (i : Fin 4)
     (hN : N * mm i = mm i * N ∨ N * mm i = -(mm i * N)) :
     u (gl P i) = gl P i ∨ u (gl P i) = zN * gl P i := by
-  have hBB : (B : Matrix (Fin 4) (Fin 4) F) * ((B⁻¹ : GL (Fin 4) F) : Matrix (Fin 4) (Fin 4) F) = 1 := PiP' B
+  have hBB : (B : Matrix (Fin 4) (Fin 4) F) * ((B⁻¹ : GL (Fin 4) F) : Matrix (Fin 4) (Fin 4) F) = 1 := coe_mul_inv B
   have hX : ((((gl P i)⁻¹ : Matrix.SpecialLinearGroup (Fin 4) F) : Matrix (Fin 4) (Fin 4) F)).transpose =
       ((P⁻¹ : GL (Fin 4) F) : Matrix (Fin 4) (Fin 4) F).transpose * (mm i) * (P : Matrix (Fin 4) (Fin 4) F).transpose := by
     rw [gl_inv, coe_lift, Matrix.transpose_mul, Matrix.transpose_mul, Matrix.transpose_transpose]
     simp only [Matrix.mul_assoc]
   have hPt : (P : Matrix (Fin 4) (Fin 4) F).transpose * ((P⁻¹ : GL (Fin 4) F) : Matrix (Fin 4) (Fin 4) F).transpose = 1 := by
-    rw [← Matrix.transpose_mul, PPi, Matrix.transpose_one]
+    rw [← Matrix.transpose_mul, coe_inv_mul, Matrix.transpose_one]
   have hBX : (B : Matrix (Fin 4) (Fin 4) F) * ((((gl P i)⁻¹ : Matrix.SpecialLinearGroup (Fin 4) F) : Matrix (Fin 4) (Fin 4) F)).transpose =
       (P : Matrix (Fin 4) (Fin 4) F) * (N * mm i) * (P : Matrix (Fin 4) (Fin 4) F).transpose := by
     rw [hX, hBN]
@@ -214,8 +199,8 @@ theorem u_gl {B P : GL (Fin 4) F} {N : Matrix (Fin 4) (Fin 4) F}
     rw [hBN, gl, coe_lift]
     calc _ = (P : Matrix (Fin 4) (Fin 4) F) * (mm i) * (((P⁻¹ : GL (Fin 4) F) : Matrix (Fin 4) (Fin 4) F) * (P : Matrix (Fin 4) (Fin 4) F)) * N * (P : Matrix (Fin 4) (Fin 4) F).transpose := by
           simp only [Matrix.mul_assoc]
-      _ = _ := by rw [PPi, Matrix.mul_one]; simp only [Matrix.mul_assoc]
-  have hBiB : ((B⁻¹ : GL (Fin 4) F) : Matrix (Fin 4) (Fin 4) F) * (B : Matrix (Fin 4) (Fin 4) F) = 1 := PPi' B
+      _ = _ := by rw [coe_inv_mul, Matrix.mul_one]; simp only [Matrix.mul_assoc]
+  have hBiB : ((B⁻¹ : GL (Fin 4) F) : Matrix (Fin 4) (Fin 4) F) * (B : Matrix (Fin 4) (Fin 4) F) = 1 := coe_inv_mul B
   have key : ((u (gl P i) : Matrix.SpecialLinearGroup (Fin 4) F) : Matrix (Fin 4) (Fin 4) F) * (B : Matrix (Fin 4) (Fin 4) F) =
       (B : Matrix (Fin 4) (Fin 4) F) * ((((gl P i)⁻¹ : Matrix.SpecialLinearGroup (Fin 4) F) : Matrix (Fin 4) (Fin 4) F)).transpose := by
     rw [hu, Matrix.mul_assoc, hBiB, Matrix.mul_one]

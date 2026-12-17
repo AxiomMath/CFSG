@@ -3,6 +3,7 @@ module
 public import CFSG.RankThree.PartTwo.Sec21.FF81F4EnumDefs
 public import CFSG.RankThree.PartOne.SEITZX.F4Two
 import all CFSG.LieType.Simplicity.TitsBits
+import CFSG.Shared.LieType.Ree.EndoRoots
 
 public section
 
@@ -12,18 +13,9 @@ open CFSG.LieType.Simplicity.TitsBits CFSG.Blueprint.Chevalley CFSG.LieType.Chev
   CFSG.LieType.Ree
 open CFSG.RankThree.PartTwo.Sec4.Item434F42
 
-theorem card_two_cases {K : Type} [Field K] (hK : Nat.card K = 2) (c : K) : c = 0 ∨ c = 1 := by
-  obtain ⟨a, b, hab, h⟩ := Nat.card_eq_two_iff.1 hK
-  have hz : (0 : K) ∈ ({a, b} : Set K) := by rw [h]; trivial
-  have ho : (1 : K) ∈ ({a, b} : Set K) := by rw [h]; trivial
-  have hc : c ∈ ({a, b} : Set K) := by rw [h]; trivial
-  have h01 : (0 : K) ≠ 1 := zero_ne_one
-  simp only [Set.mem_insert_iff, Set.mem_singleton_iff] at hz ho hc
-  rcases hc with rfl | rfl <;> rcases hz with rfl | rfl <;> rcases ho with h1 | h1 <;> aesop
-
 section Letters
 
-open CFSG.RankThree.PartOne.SEITZX (letterOfCode yElement_one_eq)
+open CFSG.RankThree.PartOne.SEITZX (letterOfCode)
 
 variable (K : Type) [Field K] [CharP K 2]
 
@@ -47,20 +39,20 @@ theorem gL_gen (hK : Nat.card K = 2) :
     Subgroup.closure (gL K '' {k | k < letterGB.size}) = ⊤ := by
   rw [eq_top_iff, ← closure_xElement_yElement (τ := ReeTag.F4.tag) (K := K), Subgroup.closure_le]
   rintro _ ⟨i, c, rfl | rfl⟩
-  · rcases card_two_cases hK c with rfl | rfl
+  · rcases ClassicalInvolution.WeakCT.eq_zero_or_one_of_card_two hK c with rfl | rfl
     · rw [xElement_zero]; exact Subgroup.one_mem _
     · have hi : i.val < 4 := i.2
       have hlt : i.val < letterGB.size := by rw [letterGB_size]; omega
       have hidx : (idx ⟨i.val, hi⟩ : Fin ReeTag.F4.tag.rank) = i := Fin.ext rfl
       refine Subgroup.subset_closure ⟨i.val, hlt, ?_⟩
       simp only [gL, letterOfCode, hi, dite_true, Letter.elt, hidx]
-  · rcases card_two_cases hK c with rfl | rfl
+  · rcases ClassicalInvolution.WeakCT.eq_zero_or_one_of_card_two hK c with rfl | rfl
     · rw [show yElement (τ := ReeTag.F4.tag) (K := K) i 0 = 1 from
         Subtype.ext (Units.ext (yOp_zero i))]
       exact Subgroup.one_mem _
     · have hi : i.val < 4 := i.2
       have hidx : (idx ⟨i.val, hi⟩ : Fin ReeTag.F4.tag.rank) = i := Fin.ext rfl
-      rw [yElement_one_eq]
+      rw [AGLEmbedding.yElement_one_eq]
       have hx : xElement (τ := ReeTag.F4.tag) (K := K) i 1 ∈
           Subgroup.closure (gL K '' {k | k < letterGB.size}) := by
         have hlt : i.val < letterGB.size := by rw [letterGB_size]; omega

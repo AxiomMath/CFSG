@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentClassification.SolMaxSig33A
+import CFSG.Mathlib.Algebra.Group.End
 
 public section
 
@@ -118,7 +119,7 @@ theorem le_fixAlt_of_odd_normal_centralizer {τ : Perm (Fin n)} (hτ : τ * τ =
   intro z hz
   rw [Finset.mem_compl]
   intro hzτ
-  exact (Perm.mem_support.mp hz)
+  exact (Perm.mem_supportFinset_iff.mp hz)
     (apply_eq_of_odd_commute_pairs hτ (hc g hg) hog (hpair g hg) hzτ)
 
 end CFSG.ComponentClassification.SolMax

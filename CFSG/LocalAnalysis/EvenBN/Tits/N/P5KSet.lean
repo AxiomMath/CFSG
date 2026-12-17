@@ -4,6 +4,12 @@ public import CFSG.Open.FusionDefs
 public import CFSG.LocalAnalysis.EvenBN.Tits.N.Generic
 public import CFSG.LocalAnalysis.EvenBN.Tits.N.P5Frob
 public import CFSG.LocalAnalysis.EvenBN.Tits.N.P5Norm
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Shared.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -13,41 +19,6 @@ open Subgroup CFSG.Open CFSG.LocalAnalysis.EvenBN.Tits.N
 open scoped commutatorElement
 
 variable {Γ : Type*} [Group Γ]
-
-theorem normalizer_sup_of_mem {A B : Subgroup Γ} {g : Γ} (hA : g ∈ normalizer (A : Set Γ))
-    (hB : g ∈ normalizer (B : Set Γ)) : g ∈ normalizer ((A ⊔ B : Subgroup Γ) : Set Γ) := by
-  rw [Subgroup.mem_normalizer_iff_map_conj_eq] at hA hB ⊢
-  rw [Subgroup.map_sup, hA, hB]
-
-theorem normalizer_commutator_of_mem {A B : Subgroup Γ} {g : Γ} (hA : g ∈ normalizer (A : Set Γ))
-    (hB : g ∈ normalizer (B : Set Γ)) : g ∈ normalizer ((⁅A, B⁆ : Subgroup Γ) : Set Γ) := by
-  rw [Subgroup.mem_normalizer_iff_map_conj_eq] at hA hB ⊢
-  rw [Subgroup.map_commutator, hA, hB]
-
-theorem mem_zpowers_sq_one {t a : Γ} (ht : t * t = 1) (ha : a ∈ zpowers t) : a = 1 ∨ a = t := by
-  obtain ⟨n, rfl⟩ := ha
-  have h2 : t ^ (2 : ℤ) = 1 := by rw [zpow_two]; exact ht
-  rcases Int.even_or_odd' n with ⟨k, rfl | rfl⟩
-  · left
-    show t ^ (2 * k) = 1
-    rw [zpow_mul, h2, one_zpow]
-  · right
-    show t ^ (2 * k + 1) = t
-    rw [zpow_add, zpow_mul, h2, one_zpow, one_mul, zpow_one]
-
-theorem eq_one_of_pow_five_of_isPGroup {Q : Subgroup Γ} (hQ : IsPGroup 2 Q) {g : Γ} (hg : g ∈ Q)
-    (h5 : g ^ 5 = 1) : g = 1 := by
-  obtain ⟨k, hk⟩ := hQ ⟨g, hg⟩
-  have hk' : g ^ 2 ^ k = 1 := by
-    have := congrArg Subtype.val hk
-    simpa using this
-  have h1 : orderOf g ∣ 5 := orderOf_dvd_of_pow_eq_one h5
-  have h2 : orderOf g ∣ 2 ^ k := orderOf_dvd_of_pow_eq_one hk'
-  have hc : Nat.Coprime 5 (2 ^ k) := Nat.Coprime.pow_right _ (by decide)
-  have h3 : orderOf g ∣ 1 := by
-    have := Nat.dvd_gcd h1 h2
-    rwa [hc] at this
-  exact orderOf_eq_one_iff.1 (Nat.dvd_one.1 h3)
 
 theorem F20_faithful [Finite Γ] {x y : Γ} (hF : IsF20 x y) {U : Subgroup Γ}
     (hFU : F20 x y ≤ normalizer (U : Set Γ)) (hfpf : ∀ u ∈ U, x * u * x⁻¹ = u → u = 1)
@@ -133,7 +104,7 @@ theorem P_eq : (U ⊔ zpowers x ⊔ zpowers y : Subgroup Γ) = U ⊔ F20 x y := 
 
 theorem t_mem_C : t ∈ C := by
   rw [h.C_def]
-  exact mem_sup_left (mem_zpowers t)
+  exact Subgroup.mem_sup_left (mem_zpowers t)
 
 theorem F_le_C : F20 x y ≤ C := by
   rw [h.C_def, F20]
@@ -157,19 +128,11 @@ theorem t_mem_normalizer_U : t ∈ normalizer (U : Set Γ) :=
     (mem_centralizer_iff.2 fun _ hu => (h.t_comm_U hu).symm)
 
 theorem t_comm_F {f : Γ} (hf : f ∈ F20 x y) : t * f = f * t :=
-  h.C_comm f (by rw [KSet.P_eq]; exact mem_sup_right hf)
-
-omit h in
-theorem mem_normalizer_zpowers_of_comm {g : Γ} (hg : g * t = t * g) :
-    g ∈ normalizer ((zpowers t : Subgroup Γ) : Set Γ) := by
-  refine Subgroup.centralizer_le_normalizer ((zpowers t : Subgroup Γ) : Set Γ)
-    (mem_centralizer_iff.2 ?_)
-  rintro a ⟨n, rfl⟩
-  exact (Commute.zpow_left (show Commute t g from hg.symm) n).eq
+  h.C_comm f (by rw [KSet.P_eq]; exact Subgroup.mem_sup_right hf)
 
 theorem F_le_normalizer_U0 : F20 x y ≤ normalizer ((U ⊔ zpowers t : Subgroup Γ) : Set Γ) :=
-  fun _ hf => normalizer_sup_of_mem (h.FU hf)
-    (KSet.mem_normalizer_zpowers_of_comm (h.t_comm_F hf).symm)
+  fun _ hf => mem_normalizer_sup' (h.FU hf)
+    (Quasithin.F6.mem_normalizer_zpowers_of_commute (h.t_comm_F hf).symm)
 
 theorem C_le_K : C ≤ K := by
   rw [h.K_def]
@@ -234,10 +197,10 @@ theorem K_le_normalizer_W : K ≤ normalizer (W : Set Γ) := by
   obtain ⟨w, hw, f, hf, rfl⟩ := h.K_dec_F k hk
   have h1 : w ∈ normalizer (W : Set Γ) := by
     rw [h.W_def]
-    exact CFSG.LocalAnalysis.EvenBN.Tits.S56.commutator_normalized W0 (zpowers x) (mem_sup_left hw)
+    exact CFSG.LocalAnalysis.EvenBN.Tits.S56.commutator_normalized W0 (zpowers x) (Subgroup.mem_sup_left hw)
   have h2 : f ∈ normalizer (W : Set Γ) := by
     rw [h.W_def]
-    exact normalizer_commutator_of_mem (h.F_le_normalizer_W0 hf) (h.frob.F20_le_normalizer hf)
+    exact mem_normalizer_commutator' (h.F_le_normalizer_W0 hf) (h.frob.F20_le_normalizer hf)
   exact mul_mem h1 h2
 
 theorem t_ne_one : t ≠ 1 := fun e => h.t_not_mem_W (e ▸ one_mem W)
@@ -250,7 +213,7 @@ theorem disjoint_W_t : Disjoint W (zpowers t) := by
   rw [disjoint_iff]
   refine eq_bot_iff.2 fun a ha => ?_
   obtain ⟨haW, haT⟩ := ha
-  rcases mem_zpowers_sq_one h.t_sq haT with h1 | h1
+  rcases mem_zpowers_involution h.t_sq haT with h1 | h1
   · rw [h1]; exact one_mem _
   · rw [h1] at haW; exact absurd haW h.t_not_mem_W
 
@@ -281,7 +244,7 @@ theorem W0_eq [Finite Γ] : ∀ w ∈ W0, ∃ v ∈ W, ∃ e : ℕ, w = v * t ^ 
   have hw' : w ∈ ((W ⊔ zpowers t : Subgroup Γ) : Set Γ) := hw
   rw [coe_mul_of_right_le_normalizer_left W (zpowers t) hn] at hw'
   obtain ⟨v, hv, a, ha, rfl⟩ := hw'
-  rcases mem_zpowers_sq_one h.t_sq ha with h1 | h1
+  rcases mem_zpowers_involution h.t_sq ha with h1 | h1
   · exact ⟨v, hv, 0, by rw [h1]; simp⟩
   · exact ⟨v, hv, 1, by rw [h1]; simp⟩
 
@@ -292,7 +255,7 @@ theorem fpf [Finite Γ] : ∀ w ∈ W, x * w * x⁻¹ = w → w = 1 := by
   have hX : IsPGroup 5 (zpowers x) :=
     IsPGroup.of_card (n := 1) (by rw [Nat.card_zpowers, h.frob.orderOf_x]; norm_num)
   have hXP : zpowers x ≤ normalizer (W0 : Set Γ) :=
-    zpowers_le.2 (h.F_le_normalizer_W0 (mem_sup_left (mem_zpowers x)))
+    zpowers_le.2 (h.F_le_normalizer_W0 (Subgroup.mem_sup_left (mem_zpowers x)))
   have hab : IsMulCommutative (⁅W0, zpowers x⁆ : Subgroup Γ) := by
     rw [← h.W_def]; exact h.W_ab.1
   have h0 := centralizer_commutator_eq_bot (p := 2) (r := 5) (by norm_num) h.W0_p hX hXP hab
@@ -324,7 +287,7 @@ theorem W_cent_t : ∀ w ∈ W, t * w * t⁻¹ = w ↔ w ∈ U := by
     have hw' : w ∈ ((U ⊔ zpowers t : Subgroup Γ) : Set Γ) := hU0
     rw [coe_mul_of_right_le_normalizer_left U (zpowers t) hn] at hw'
     obtain ⟨u, hu, a, ha, rfl⟩ := hw'
-    rcases mem_zpowers_sq_one h.t_sq ha with h1 | h1
+    rcases mem_zpowers_involution h.t_sq ha with h1 | h1
     · rw [h1]; simpa using hu
     · exfalso
       apply h.t_not_mem_W
@@ -368,7 +331,7 @@ theorem hcent [Finite Γ] : ∀ c ∈ Hs, c ∈ centralizer (W : Set Γ) → c *
     fun w hw => mem_centralizer_iff.1 hcW w hw
   have haU : ∀ u' ∈ U, a * u' = u' * a := by
     intro u' hu'
-    rcases mem_zpowers_sq_one h.t_sq ha with h1 | h1
+    rcases mem_zpowers_involution h.t_sq ha with h1 | h1
     · rw [h1]; simp
     · rw [h1]; exact h.t_comm_U hu'
   have huU : ∀ u' ∈ U, u * u' = u' * u := fun u' hu' =>
@@ -392,7 +355,7 @@ theorem hcent [Finite Γ] : ∀ c ∈ Hs, c ∈ centralizer (W : Set Γ) → c *
         _ = (a * u) * (u' * f) := by group
     exact mul_left_cancel h2
   subst hf1
-  rcases mem_zpowers_sq_one h.t_sq ha with h1 | h1
+  rcases mem_zpowers_involution h.t_sq ha with h1 | h1
   · rw [h1]; simpa using h.U_le_W hu
   · exfalso
     obtain ⟨w, hw, hwU⟩ := h.exists_W_not_U
@@ -424,24 +387,14 @@ theorem W_le_Hs : W ≤ Hs := by
 theorem C_le_NHs : C ≤ normalizer (W : Set Γ) ⊓ Hs :=
   le_inf (h.C_le_K.trans h.K_le_normalizer_W) h.C_le_Hs
 
-omit h in
-theorem conj_mem_centralizer {g z : Γ} (hg : g ∈ normalizer (W : Set Γ))
-    (hz : z ∈ centralizer (W : Set Γ)) : g * z * g⁻¹ ∈ centralizer (W : Set Γ) := by
-  refine mem_centralizer_iff.2 fun w hw => ?_
-  have hw' : g⁻¹ * w * g ∈ W := (mem_normalizer_iff''.1 hg w).1 hw
-  have hzc : (g⁻¹ * w * g) * z = z * (g⁻¹ * w * g) := mem_centralizer_iff.1 hz _ hw'
-  calc w * (g * z * g⁻¹) = g * ((g⁻¹ * w * g) * z) * g⁻¹ := by group
-    _ = g * (z * (g⁻¹ * w * g)) * g⁻¹ := by rw [hzc]
-    _ = (g * z * g⁻¹) * w := by group
-
 theorem W_le_centralizer : W ≤ centralizer (W : Set Γ) := fun w hw =>
   mem_centralizer_iff.2 fun v hv => congrArg Subtype.val (h.W_ab.1.is_comm.comm ⟨v, hv⟩ ⟨w, hw⟩)
 
 theorem y_mem_normalizer_W : y ∈ normalizer (W : Set Γ) :=
-  h.K_le_normalizer_W (h.F_le_K (mem_sup_right (mem_zpowers y)))
+  h.K_le_normalizer_W (h.F_le_K (Subgroup.mem_sup_right (mem_zpowers y)))
 
 theorem x_mem_normalizer_W : x ∈ normalizer (W : Set Γ) :=
-  h.K_le_normalizer_W (h.F_le_K (mem_sup_left (mem_zpowers x)))
+  h.K_le_normalizer_W (h.F_le_K (Subgroup.mem_sup_left (mem_zpowers x)))
 
 end KSet
 

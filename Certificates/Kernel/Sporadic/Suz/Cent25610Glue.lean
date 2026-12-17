@@ -7,6 +7,11 @@ public import CFSG.Certificates.Kernel.Spor.CommCentSound
 public import CFSG.Certificates.Kernel.Spor.MulHSound
 public import CFSG.Certificates.Kernel.Enum.ZCSound
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HypOne.Suz
+import CFSG.Mathlib.Data.Fintype.Perm
+import CFSG.Certificates.Kernel.Spor.PackFld
+import CFSG.Certificates.Kernel.SporSch.ChainKPack
+import Certificates.Kernel.Sporadic.Suz.Hyp24432Glue
+import CFSG.Shared.Sporadic.SuzOddCore.InvPerms
 
 public section
 
@@ -22,12 +27,6 @@ theorem prep_c {P Q : ℕ} {g h : Equiv.Perm (Fin 1782)} (hP : PRep 1782 11 P g)
     (hQ : PRep 1782 11 Q h) : PRep 1782 11 (c P Q) (g * h) :=
   prep_pcomp (by norm_num) hP hQ
 
-theorem prep_tP {i : ℕ} (hi : i < 4) :
-    PRep 1782 11 (SuzTP i) (suzInv i) := by
-  have h := rep_suzInv hi
-  rw [(OddCore.rep_facts hi).1] at h
-  exact prep_of_rep h
-
 theorem exists_mem_M
     {a ai : ℕ} (hc : cn a = true) (hp : permOK 1782 11 (mask 11) (1782 * 11) a ai = true)
     (hs : Suz2306.sift a = true) : ∃ g ∈ suzM, PRep 1782 11 a g ∧ PRep 1782 11 ai g⁻¹ := by
@@ -36,33 +35,19 @@ theorem exists_mem_M
   rw [OddCore.inM_eq rfl hc]
   exact hs
 
-theorem card_fix_conj (c r : Equiv.Perm (Fin 1782)) :
-    (Finset.univ.filter fun p => (c * r * c⁻¹) p = p).card =
-      (Finset.univ.filter fun p => r p = p).card := by
-  refine Finset.card_equiv (c⁻¹ : Equiv.Perm (Fin 1782)) fun p => ?_
-  rw [Finset.mem_filter, Finset.mem_filter, Equiv.Perm.mul_apply, Equiv.Perm.mul_apply]
-  simp only [Finset.mem_univ, true_and]
-  constructor
-  · intro h
-    have := congrArg (c⁻¹ : Equiv.Perm (Fin 1782)) h
-    simpa using this
-  · intro h
-    rw [h]
-    simp
-
 theorem card_fix_mem_Ts
     {y : Equiv.Perm (Fin 1782)} (hy : y ∈ suzM) (hyy : y * y = 1) (hy1 : y ≠ 1) :
     (Finset.univ.filter fun p => y p = p).card ∈ Ts := by
   have h2 : orderOf y = 2 := orderOf_eq_prime (by rw [pow_two]; exact hyy) hy1
   obtain ⟨r, hr, c, -, rfl⟩ := cover_suzM y hy h2
-  rw [card_fix_conj]
+  rw [CFSG.conj_fixed_card]
   have h := tsAll
   rw [tsOK, allN_iff] at h
   simp only [List.mem_cons, List.not_mem_nil, or_false] at hr
   rcases hr with rfl | rfl
-  · rw [← fixCnt_eq (prep_tP (i := 0) (by norm_num))]
+  · rw [← fixCnt_eq (S129061.prep_tP (i := 0) (by norm_num))]
     exact memL_iff.1 (h 0 (by norm_num))
-  · rw [← fixCnt_eq (prep_tP (i := 1) (by norm_num))]
+  · rw [← fixCnt_eq (S129061.prep_tP (i := 1) (by norm_num))]
     exact memL_iff.1 (h 1 (by norm_num))
 
 theorem centerInv_of_centChk
@@ -79,7 +64,7 @@ theorem centerInv_of_centChk
   obtain ⟨g₂, m2, r2, -⟩ := exists_mem_M (hcn 1 (by norm_num)) hp1 s1
   have comm : ∀ {P : ℕ} {h : Equiv.Perm (Fin 1782)}, PRep 1782 11 P h →
       c P T = c T P → h * t = t * h :=
-    fun hP e => prep_unique (prep_c hP ht) (by rw [e]; exact prep_c ht hP)
+    fun hP e => Suz27216.suzPrep_eq (prep_c hP ht) (by rw [e]; exact prep_c ht hP)
   have k1 := comm r1 c0
   have k2 := comm r2 c1
   have hL : ∀ z < 5, PRep 1782 11 (M z) (letterPerm g₁ g₂ t z) := by
@@ -89,8 +74,8 @@ theorem centerInv_of_centChk
     · exact r2
     · rw [e2]
       exact ht
-    · exact prep_inv_of_permOK r1 hp0
-    · exact prep_inv_of_permOK r2 hp1
+    · exact SporSch.MOC.prep_inv_of_permOK r1 hp0
+    · exact SporSch.MOC.prep_inv_of_permOK r2 hp1
   have hx : ∀ z < 5, Commute x (letterPerm g₁ g₂ t z) := by
     intro z hz
     have a1 : Commute x g₁ := hxc g₁ m1 k1
@@ -129,29 +114,29 @@ theorem centerInv_rep :
       (∀ y ∈ suzM, y * suzInv i = suzInv i * y → z * y = y * z) → z = 1 ∨ z = suzInv i := by
   intro i hi
   have htt := suzInv_sq (i := i) (by omega)
-  have ht := prep_tP (i := i) (by omega)
+  have ht := S129061.prep_tP (i := i) (by omega)
   interval_cases i
   · exact centerInv_of_centChk SuzCI0.lettersAll SuzCI0.centAll ht htt
-      ((inM_iff (rep_suzInv (by norm_num))).1 invT_check.2.1)
+      ((inM_iff (rep_suzInv (by norm_num))).1 OddCore.facts2302.2.1)
   · exact centerInv_of_centChk SuzCI1.lettersAll SuzCI1.centAll ht htt
-      ((inM_iff (rep_suzInv (by norm_num))).1 invT_check.2.2.1)
+      ((inM_iff (rep_suzInv (by norm_num))).1 OddCore.facts2302.2.2.1)
 
 theorem exists_commuting_of_umovK
     {L T T' : ℕ} (h : umovK L T T' = true) {t t' : Equiv.Perm (Fin 1782)}
     (ht : PRep 1782 11 T t) (ht' : PRep 1782 11 T' t') :
     ∃ x ∈ suzM, (x * t * x⁻¹) * t' = t' * (x * t * x⁻¹) := by
-  simp only [umovK, bAnd_eq, Bool.and_eq_true, CFSG.KS.MulH.strictB_eq'', Nat.beq_eq] at h
+  simp only [umovK, bAnd_eq, Bool.and_eq_true, PackFld.strictB_eqP, Nat.beq_eq] at h
   obtain ⟨hL, -, pL, sL, -, -, e⟩ := h
   obtain ⟨g, hg, rg, rgi⟩ := exists_mem_M hL pL sL
   have rC := prep_c (prep_c rg ht) rgi
-  exact ⟨g, hg, prep_unique (prep_c rC ht') (by rw [e]; exact prep_c ht' rC)⟩
+  exact ⟨g, hg, Suz27216.suzPrep_eq (prep_c rC ht') (by rw [e]; exact prep_c ht' rC)⟩
 
 theorem exists_commuting_rep :
     ∀ i < 2, ∀ j < 4,
       ∃ x ∈ suzM, (x * suzInv i * x⁻¹) * suzInv j = suzInv j * (x * suzInv i * x⁻¹) := by
   intro i hi j hj
-  exact exists_commuting_of_umovK (allN_spec (allN_spec umAll i hi) j hj) (prep_tP (by omega))
-    (prep_tP hj)
+  exact exists_commuting_of_umovK (allN_spec (allN_spec umAll i hi) j hj) (S129061.prep_tP (by omega))
+    (S129061.prep_tP hj)
 
 end CertificateChecks.KernelSpor.SuzCI
 

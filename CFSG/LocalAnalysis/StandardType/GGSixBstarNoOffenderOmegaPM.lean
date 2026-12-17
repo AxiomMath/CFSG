@@ -5,6 +5,7 @@ public import CFSG.LocalAnalysis.StandardType.GGSixOrderPAutClassicalGraphPlus
 public import CFSG.LocalAnalysis.StandardType.GGSixAutSteinbergOmegaMinusHolds
 public import CFSG.LocalAnalysis.StandardType.GGSixLayerPDivOmega
 public import CFSG.LocalAnalysis.ComponentClassification.HarrisLit82T1P58b3LDFour
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
 
 public section
 
@@ -58,7 +59,7 @@ theorem exists_monoFrame_of_spinModel (hnd : Q.polarBilin.Nondegenerate)
   have hgN' : g ∈ Subgroup.normalizer (φ.range : Set G) := by rw [hφrange]; exact hgN
   have hmem : ∀ X : matrixDerived Q, ∃ Y : matrixDerived Q, φ Y = g⁻¹ * φ X * g := by
     intro X
-    obtain ⟨Y, hY⟩ := inv_mul_mul_mem hgN' (MonoidHom.mem_range.mpr ⟨X, rfl⟩)
+    obtain ⟨Y, hY⟩ := inv_conj_mem_of_mem_normalizer hgN' (MonoidHom.mem_range.mpr ⟨X, rfl⟩)
     exact ⟨Y, hY⟩
   choose α₀ hα₀ using hmem
   have hα₀mul : ∀ X Y, α₀ (X * Y) = α₀ X * α₀ Y := fun X Y => hφinj (by
@@ -103,7 +104,7 @@ theorem ggSixBstarMonoFrameOn_POmegaPlusNotD4Three :
   obtain ⟨rfl, hne⟩ := hP
   revert ψ
   by_cases hn : 3 ≤ n
-  · rw [ggU_POmegaPlus_eq hn]
+  · rw [ggU_pOmegaPlus hn]
     intro ψ hctx hC
     have hn4 : 4 ≤ n := hctx.2.2.2.1.1.2.2
     have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩

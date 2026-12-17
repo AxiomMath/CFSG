@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.SeitzReduction.SymplecticPilotUniqueSwap
 public import CFSG.LocalAnalysis.SeitzReduction.SeitzQ2SwapUniquePair
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
 
 public section
 
@@ -39,7 +40,7 @@ theorem factorization_two_mul_card_mulAut_statedSp_two_le [Finite K] [CharP K 2]
       Finite.of_equiv _ (F4Pilot.spProjEquiv n K).toEquiv
     exact Nat.card_pos.ne'
   have h5 := (Nat.factorization_le_iff_dvd hA0 (mul_ne_zero two_ne_zero hS0)).2 h4 2
-  rw [Nat.factorization_mul two_ne_zero hS0, Finsupp.add_apply,
+  rw [Nat.factorization_mul two_ne_zero hS0, add_apply,
     Nat.Prime.factorization_self Nat.prime_two,
     factorization_card_statedSp (by omega) hK1 le_rfl, one_mul] at h5
   omega

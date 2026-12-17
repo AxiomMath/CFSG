@@ -14,29 +14,12 @@ open CFSG.Quasithin CFSG.Open
 
 variable {G : Type} [Group G] [Finite G] {V R : Subgroup G} (hV : IsElemAbelian 2 V)
 
-theorem fixes_of_baum (hVR : V ≤ R) (hRN : R ≤ Subgroup.normalizer (V : Set G))
-    {s : MulAut (IntMod V hV)} (hs : s ∈ autI hV (baum R)) {v : IntMod V hV}
-    (hv : v ∈ fixV (autI hV (thompsonJ R))) : s v = v := by
-  have hJN : thompsonJ R ≤ Subgroup.normalizer (V : Set G) :=
-    (thompsonJ_le_self R).trans hRN
-  have hvC := (mem_fixV_autI hV hJN v).1 hv
-  have hvR : v.val ∈ R ⊓ Subgroup.centralizer (thompsonJ R : Set G) := ⟨hVR v.val_mem, hvC⟩
-  have hv2 : v.val ^ 2 = 1 := by simpa [pow_two] using hV.2 v.val v.val_mem
-  have hΩ : v.val ∈ omegaOneCenterOf (thompsonJ R) := by
-    rw [← (omegaOne_centralizer_thompsonJ R).1]
-    exact Subgroup.subset_closure ⟨hvR, hv2⟩
-  obtain ⟨g, hg, rfl⟩ := (mem_autI hV).1 hs
-  refine IntMod.val_injective ?_
-  rw [convI_apply_val]
-  have hgc := Subgroup.mem_centralizer_iff.1 hg.2 v.val hΩ
-  rw [← hgc, mul_inv_cancel_right]
-
 theorem jst_eq_iSup (hRN : R ≤ Subgroup.normalizer (V : Set G)) :
     autI hV (thompsonJ R) = ⨆ (A : Subgroup G) (_ : IsMaxElemAbelian R A), autI hV A :=
   autI_iSup₂ hV (fun _ hA => hA.1.trans hRN)
 
 theorem jst_le_baum (R : Subgroup G) : autI hV (thompsonJ R) ≤ autI hV (baum R) :=
-  autI_mono hV (B2F.thompsonJ_le_baum R)
+  autI_mono hV (QuasithinUnique.C5.thompsonJ_le_baum' R)
 
 theorem baum_le_R (R : Subgroup G) : autI hV (baum R) ≤ autI hV R :=
   autI_mono hV (B2F.baum_le R)
@@ -52,7 +35,7 @@ theorem jst_normalizes {x : MulAut (IntMod V hV)}
   obtain ⟨g, hg, rfl⟩ := (mem_autI hV).1 hx
   have h := autI_cjSub hV g.2 (thompsonJ R)
   rw [cjSub_thompsonJ (Subgroup.le_normalizer hg)] at h
-  rw [conjAut_eq_map]
+  rw [B3.conjAut_eq_map_conj]
   exact h
 
 theorem woff_of_mem_offenderImages (hVR : V ≤ R) (hRN : R ≤ Subgroup.normalizer (V : Set G))

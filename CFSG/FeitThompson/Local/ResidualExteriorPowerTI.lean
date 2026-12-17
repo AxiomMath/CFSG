@@ -18,6 +18,7 @@ public import CFSG.FeitThompson.Foundations.SolvableHomImageSolvable
 public import CFSG.FeitThompson.Foundations.SubgroupOrderAndIndex
 public import CFSG.FeitThompson.Local.CoprimeSolvableFixedCosetLifting
 public import Mathlib
+import CFSG.Mathlib.GroupTheory.Index
 
 namespace CFSG.FeitThompson.Proofs
 
@@ -100,7 +101,7 @@ theorem relIndex_sigmaCore_eq
     (hsemiE : FreeCore.IsInternalSemidirectProduct (U ⊔ K) U K) :
     (sigmaCore M).relIndex M = Nat.card ↥U * Nat.card ↥K := by
   refine Nat.eq_of_mul_eq_mul_left (Nat.card_pos (α := ↥(sigmaCore M))) ?_
-  rw [CFSG.FeitThompson.natCard_mul_relIndex_of_le (sigmaCore_le M),
+  rw [natCard_mul_relIndex (sigmaCore_le M),
     hsemi.natCard_eq_mul, hsemiE.natCard_eq_mul]
 
 theorem relIndex_eq_of_isInternalSemidirectProduct
@@ -108,7 +109,7 @@ theorem relIndex_eq_of_isInternalSemidirectProduct
     (hsemiE : FreeCore.IsInternalSemidirectProduct (U ⊔ K) U K) (hKM : K ≤ M) :
     K.relIndex M = Nat.card ↥(sigmaCore M) * Nat.card ↥U := by
   refine Nat.eq_of_mul_eq_mul_left (Nat.card_pos (α := ↥K)) ?_
-  rw [CFSG.FeitThompson.natCard_mul_relIndex_of_le hKM, hsemi.natCard_eq_mul,
+  rw [natCard_mul_relIndex hKM, hsemi.natCard_eq_mul,
     hsemiE.natCard_eq_mul]
   ring
 

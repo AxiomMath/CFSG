@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.RankFourTheoremC.PEmpty.L6LeavesKD291OuterLiePS
 public import CFSG.LocalAnalysis.RankFourTheoremC.PEmpty.FongOFRCArith
 import CFSG.LocalAnalysis.RankThreeUC.AGL81S15RankChevLin
 import CFSG.LocalAnalysis.RankThreeUC.AGL81S15RankChevToral
+import CFSG.Mathlib.Data.Nat.Prime.Defs
 
 public section
 
@@ -47,7 +48,7 @@ theorem pRank_statedProj_SL_eq_of_pow {F F₀ : Type} [Field F] [Field F₀] [Fi
   have hq₀ : 1 ≤ Nat.card F₀ := Nat.card_pos
   have hiff : p ∣ Nat.card F - 1 ↔ p ∣ Nat.card F₀ - 1 := by
     rw [hcard]
-    exact OFRC.dvd_pow_prime_sub_one_iff hq₀
+    exact dvd_pow_sub_one_iff hq₀
   have hdiv₀ : ¬ p ∣ Nat.gcd n (Nat.card F₀ - 1) := fun h =>
     hdiv (Nat.dvd_gcd (h.trans (Nat.gcd_dvd_left _ _))
       (hiff.2 (h.trans (Nat.gcd_dvd_right _ _))))
@@ -74,7 +75,7 @@ theorem outerFixedRankCrossAt_PSL : OuterFixedRankCrossAt .PSL := by
     rw [hFcard, hcard, ← pow_mul, Nat.div_mul_cancel hpf]
   have hpF : ¬ p ∣ Nat.card F := by
     rw [hFcard]
-    exact OFRC.not_dvd_pow_of_ne hp hℓp hℓ
+    exact not_dvd_pow hp hℓp hℓ
   have hdivF : ¬ p ∣ Nat.gcd n (Nat.card F - 1) := by
     rw [hFcard]
     exact hdiv

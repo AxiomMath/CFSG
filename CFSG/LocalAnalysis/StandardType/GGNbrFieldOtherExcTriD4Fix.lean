@@ -11,6 +11,7 @@ public import Certificates.Certificate123
 import CFSG.LocalAnalysis.GLTheoremA.CatA.Y10GFixGapTriD4
 import CFSG.LocalAnalysis.StandardType.GGNbrFieldFixKnownChevGeom
 public import CFSG.LocalAnalysis.StandardType.GGNbrInnerWeylFieldVacOther
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
 
 public section
 
@@ -42,7 +43,7 @@ theorem ggRawFieldFixStd_triD4_recipe {n : ℕ} (hn : 1 ≤ n) {K : Type} [Field
   have hβp : MulAut.congr e f ^ p = 1 := by rw [← map_pow, hfp, map_one]
   have hβout : MulAut.congr e f ∉ CFSG.ComponentClassification.OuterAutomorphisms.inner
       (graphFixedRootGroup TwistTag.D4 K' σ.toRingHom) :=
-    fun hin => hF f hf hord ((FQ.congr_mem_range_conj e f).1 hin)
+    fun hin => hF f hf hord ((congr_mem_range_conj_iff e f).1 hin)
   obtain ⟨f₀, k₀, hk₀F, hk₀fin, σ₀, hf0, hk₀card, hσ₀, hp3', ⟨eα⟩⟩ :=
     FR.trialityD4_outer_fixed_equiv Nat.prime_two hn hp hp5 K' hcard' σ hσ (MulAut.congr e f)
       hβp hβout

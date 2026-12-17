@@ -82,18 +82,6 @@ theorem commute_Q {q q' : X} (hq : q ∈ Δ.Q) (hq' : q' ∈ Δ.Q) : q * q' = q'
   have h := (IsCyclic.commGroup : CommGroup ↥Δ.ψ.ker).mul_comm ⟨a, ha⟩ ⟨b, hb⟩
   exact congrArg (fun v : ↥Δ.ψ.ker => ((v : ↥Δ.S) : X)) h
 
-omit [Finite X] in
-theorem eq_of_mem_card_le_two {E : Subgroup A} [Finite E] (hE : Nat.card E ≤ 2) {a b : A}
-    (ha : a ∈ E) (hb : b ∈ E) (ha1 : a ≠ 1) (hb1 : b ≠ 1) : a = b := by
-  have hne : E ≠ ⊥ := fun h => ha1 (by rw [h] at ha; exact (mem_bot.mp ha))
-  have h2 : Nat.card E = 2 := by
-    have := (Subgroup.one_lt_card_iff_ne_bot E).mpr hne
-    omega
-  obtain ⟨y, -, hy⟩ := (Nat.card_eq_two_iff' (1 : E)).mp h2
-  have h1 := hy ⟨a, ha⟩ (fun h => ha1 (congrArg Subtype.val h))
-  have h1' := hy ⟨b, hb⟩ (fun h => hb1 (congrArg Subtype.val h))
-  exact congrArg Subtype.val (h1.trans h1'.symm)
-
 theorem exists_central_inv_D :
     ∃ z ∈ Δ.D, z ≠ 1 ∧ z ^ 2 = 1 ∧ ∀ s ∈ Δ.S, s * z = z * s := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩

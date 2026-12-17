@@ -7,6 +7,9 @@ public import CFSG.LieType.Steinberg.CentralExt.MultiplierCongr
 public import CFSG.LieType.Chevalley.AdjointCenter
 public import CFSG.LieType.Chevalley.PerfectSimpleRoot
 public import CFSG.RankThree.PerfectCover.HopfCentralCoversFinite
+import CFSG.Mathlib.Order.Hom.PowersetCard
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Mathlib.Order.Hom.PowersetCard_2
 
 public noncomputable section
 
@@ -62,32 +65,14 @@ section Two
 
 variable {K : Type} [Field K]
 
-theorem nonempty_ringEquiv_zmod_two (hK : Nat.card K = 2) : Nonempty (K ≃+* ZMod 2) := by
-  have : Finite K := Nat.finite_of_card_ne_zero (by rw [hK]; norm_num)
-  have := Fintype.ofFinite K
-  exact ⟨FiniteField.ringEquivOfCardEq (by rw [← Nat.card_eq_fintype_card, hK, ZMod.card])⟩
-
-theorem eq_zero_or_eq_one (hK : Nat.card K = 2) (c : K) : c = 0 ∨ c = 1 := by
-  obtain ⟨σ⟩ := nonempty_ringEquiv_zmod_two hK
-  have h : ∀ z : ZMod 2, z = 0 ∨ z = 1 := by decide
-  rcases h (σ c) with h | h
-  · exact Or.inl (σ.injective (by rw [h, map_zero]))
-  · exact Or.inr (σ.injective (by rw [h, map_one]))
-
-theorem one_add_one_eq_zero (hK : Nat.card K = 2) : (1 : K) + 1 = 0 := by
-  obtain ⟨σ⟩ := nonempty_ringEquiv_zmod_two hK
-  apply σ.injective
-  rw [map_add, map_one, map_zero]
-  decide
-
 theorem intCast_eq_one (hK : Nat.card K = 2) {n : ℤ} (h : n.natAbs = 1) : (n : K) = 1 := by
-  obtain ⟨σ⟩ := nonempty_ringEquiv_zmod_two hK
+  obtain ⟨σ⟩ := exists_ringEquiv_zmod_two hK
   apply σ.injective
   rw [map_intCast, map_one]
   rcases Int.natAbs_eq_iff.1 h with rfl | rfl <;> decide
 
 theorem intCast_eq_zero (hK : Nat.card K = 2) {n : ℤ} (h : n.natAbs = 2) : (n : K) = 0 := by
-  obtain ⟨σ⟩ := nonempty_ringEquiv_zmod_two hK
+  obtain ⟨σ⟩ := exists_ringEquiv_zmod_two hK
   apply σ.injective
   rw [map_intCast, map_zero]
   rcases Int.natAbs_eq_iff.1 h with rfl | rfl <;> decide
@@ -282,14 +267,14 @@ theorem lift_coverGen_relator (hK : Nat.card K = 2) (O : CommOrder (rootSys K))
     (hr : r ∈ relA (rootSys K) K ∪ relB (rootSys K) K O coeffs) :
     FreeGroup.lift (coverGen K) r = 1 ∨ FreeGroup.lift (coverGen K) r = -1 := by
   have hΦ := roots_rootSys (K := K)
-  have h2 := one_add_one_eq_zero hK
+  have h2 := SeitzGeneration.SpPlaneThreeF2.one_add_one_of_card_two hK
   rcases hr with ⟨γ, hγ, c, d, rfl⟩ | ⟨α, hα, β, hβ, hsum, c, d, rfl⟩
   · rw [mem_rootSys_iff] at hγ
     rw [map_mul, map_mul, map_inv]
-    rcases eq_zero_or_eq_one hK c with rfl | rfl
+    rcases eq_zero_or_eq_one_of_card hK c with rfl | rfl
     · left
       rw [zero_add, lift_coverGen_chevOf_eq_one (Or.inr rfl), one_mul, mul_inv_cancel]
-    rcases eq_zero_or_eq_one hK d with rfl | rfl
+    rcases eq_zero_or_eq_one_of_card hK d with rfl | rfl
     · left
       rw [add_zero, lift_coverGen_chevOf_eq_one (γ := γ) (c := (0 : K)) (Or.inr rfl), mul_one,
         mul_inv_cancel]
@@ -321,9 +306,9 @@ theorem lift_coverGen_relator (hK : Nat.card K = 2) (O : CommOrder (rootSys K))
           commutatorElement_one_left]
       · rw [lift_coverGen_chevOf_eq_one (γ := β) (c := (0 : K)) (Or.inr rfl),
           commutatorElement_one_right]
-    rcases eq_zero_or_eq_one hK c with rfl | rfl
+    rcases eq_zero_or_eq_one_of_card hK c with rfl | rfl
     · exact Or.inl (hzero 0 d (Or.inl rfl))
-    rcases eq_zero_or_eq_one hK d with rfl | rfl
+    rcases eq_zero_or_eq_one_of_card hK d with rfl | rfl
     · exact Or.inl (hzero 1 0 (Or.inr rfl))
     by_cases hne : α = β
     · subst hne
@@ -400,7 +385,7 @@ theorem lift_coverWord_f4Par (hK : Nat.card K = 2) (O : CommOrder (rootSys K))
   have hΦ := roots_rootSys (K := K)
   obtain ⟨⟨γ, hγ⟩, c⟩ := g
   have hγ' := mem_rootSys_iff.1 hγ
-  rcases eq_zero_or_eq_one hK c with rfl | rfl
+  rcases eq_zero_or_eq_one_of_card hK c with rfl | rfl
   · have hL : coverWord K (⟨γ, hγ⟩, 0) = 1 := by simp [coverWord]
     rw [hL, map_one]
     exact (xPar_zero γ).symm

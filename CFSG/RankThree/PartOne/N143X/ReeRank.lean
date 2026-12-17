@@ -11,6 +11,8 @@ public import CFSG.RankThree.Chevalley.SteinbergCFF4CyclotomicSix
 public import CFSG.RankThree.Chevalley.SteinbergCAF4CyclotomicFourTorus
 public import CFSG.RankThree.PartOne.KEXC.TorusParam
 public import CFSG.RankThree.PartOne.KF.G2Torus
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -80,7 +82,7 @@ theorem card_le_sq_of_sector {w : WeylGroup ReeTag.F4.tag} {m : ℕ} (hmodd : Od
     rw [hTcard, card_range_of_odd hmodd Φ hΦinj]
     exact hSyl
   have : Finite (ReeTag.F4.reeGamma K a) := Subtype.finite
-  obtain ⟨c, hc⟩ := exists_conj_le_of_card_dvd T hTdvd (isPGroup_of_pow_eq_one hE)
+  obtain ⟨c, hc⟩ := exists_conj_le_of_card_dvd T hTdvd (HardMathSupport.Curtis.NaturalModuleCensus.AltIb.isPGroup_of_pow_eq_one hE)
   let ψ : ReeTag.F4.reeGamma K a →* ModGL ReeTag.F4.tag L :=
     ((MulAut.conj g₀⁻¹).toMonoidHom.comp (thetaGamma L a)).comp (MulAut.conj c).toMonoidHom
   have hψ : ∀ x, ψ x = g₀⁻¹ * thetaGamma L a (c * x * c⁻¹) * g₀ := fun x => by
@@ -128,7 +130,7 @@ theorem card_le_sq_of_F4_phiSix
   set T := T₀.map (MulAut.conj g).toMonoidHom with hT
   obtain ⟨-, ⟨eT⟩, -, -, hp', -⟩ := hmain g hg hgn Γ T₀ T rfl rfl rfl
   obtain ⟨-, hconj, -⟩ := hp' p hp hp3 hpd
-  obtain ⟨c, hc⟩ := hconj E (isPGroup_of_pow_eq_one hE)
+  obtain ⟨c, hc⟩ := hconj E (HardMathSupport.Curtis.NaturalModuleCensus.AltIb.isPGroup_of_pow_eq_one hE)
   let ι : ↥(adjointGroup .F4 K) →* ModGL .F4 (AlgebraicClosure K) :=
     (baseChangeGL (algebraMap K (AlgebraicClosure K))).comp (adjointGroup .F4 K).subtype
   let φ : ↥(adjointGroup .F4 K) →* ModGL .F4 (AlgebraicClosure K) :=
@@ -155,7 +157,7 @@ theorem card_le_sq_of_F4_phiFour
   set T := T₀.map (MulAut.conj g).toMonoidHom with hT
   obtain ⟨-, ⟨eT⟩, -, hp', -⟩ := hmain g hg hgn Γ T₀ T rfl rfl rfl
   obtain ⟨-, hconj, -⟩ := hp' p hp hp3 hpd
-  obtain ⟨c, hc⟩ := hconj E (isPGroup_of_pow_eq_one hE)
+  obtain ⟨c, hc⟩ := hconj E (HardMathSupport.Curtis.NaturalModuleCensus.AltIb.isPGroup_of_pow_eq_one hE)
   let ι : ↥(adjointGroup .F4 K) →* ModGL .F4 (AlgebraicClosure K) :=
     (baseChangeGL (algebraMap K (AlgebraicClosure K))).comp (adjointGroup .F4 K).subtype
   let φ : ↥(adjointGroup .F4 K) →* ModGL .F4 (AlgebraicClosure K) :=
@@ -184,7 +186,7 @@ theorem false_of_pow_three_F4_twelve
     exact_mod_cast hpd
   obtain ⟨T, -, -, -, -, hcyc, -, -⟩ :=
     (F4_twelve_cyclic_sylow cyclic_torus_prime_centralizers_F4 K hp hp3 hpf).2.2
-  have : IsCyclic E := hcyc E (isPGroup_of_pow_eq_one hE)
+  have : IsCyclic E := hcyc E (HardMathSupport.Curtis.NaturalModuleCensus.AltIb.isPGroup_of_pow_eq_one hE)
   exact false_of_pow_three_of_isCyclic hp hE hcard
 
 end Ambient

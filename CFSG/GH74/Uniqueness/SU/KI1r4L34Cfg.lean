@@ -2,6 +2,8 @@ module
 
 public import CFSG.GH74.Uniqueness.SU.SU4Quot
 public import CFSG.GH74.Uniqueness.SU.KI1r3Struct
+import CFSG.Shared.LocalAnalysis.RankThreeCoreUniqueness.CoprimeQuotientRank
+import CFSG.Shared.LocalAnalysis.SectionRank.PRank
 
 public section
 

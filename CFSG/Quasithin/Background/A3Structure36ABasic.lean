@@ -20,7 +20,7 @@ theorem subgroupOf_solvRad [Finite G] (L : Subgroup G) :
       Group.isSolvable_of_isSolvable_injective
         (f := (Subgroup.subgroupOfEquivOfLe (solvRad_le L)).toMonoidHom)
         (Subgroup.subgroupOfEquivOfLe (solvRad_le L)).injective
-    exact A3.le_solvableRadical inferInstance hs
+    exact Timmesfeld.Bridge.le_solvableRadical' inferInstance hs
   · set R : Subgroup ↥L := CFSG.solvableRadical ↥L
     have hRs : Group.IsSolvable ↥R := A3.solvableRadical_isSolvable
     have hRL : R.map L.subtype ≤ L := fun x ⟨y, _, hy⟩ => hy ▸ y.2

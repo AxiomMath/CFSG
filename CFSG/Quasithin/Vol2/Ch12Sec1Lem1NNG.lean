@@ -1,6 +1,9 @@
 module
 
 public import CFSG.Quasithin.Vol2.Ch12Sec1Lem1NQs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.FieldTheory.Normal.Defs_2
 
 public section
 
@@ -114,7 +117,7 @@ theorem isTwoRadicalIn_sup (h331 : Stmt3_3_1) (F : Frame S m) (hm : 3 ≤ m) {K 
     Subgroup.centralizer_le (Set.singleton_subset_iff.mpr S.v_mem)
   have hQMv : Q ≤ Subgroup.normalizer (L : Set G) ⊓ H :=
     le_inf (inf_le_left.trans S.hTL) (inf_le_right.trans hCV)
-  obtain ⟨R, hR, hQR⟩ := A4.exists_isSylowTwoOf_ge hQMv hQ2
+  obtain ⟨R, hR, hQR⟩ := Loc442Q.exists_sylowTwo_ge hQMv hQ2
   have hyp := S.hypC23_of_le h331 F hm le_rfl (Sec1216Lv.lv_le_centralizer L _) hR
     (hR.1.trans inf_le_right) hQR
   obtain ⟨hQH, hQ1, hQeq⟩ := hyp.radical
@@ -126,9 +129,9 @@ theorem isTwoRadicalIn_sup (h331 : Stmt3_3_1) (F : Frame S m) (hm : 3 ≤ m) {K 
   have hNP : H ⊓ Subgroup.normalizer (Q : Set G) ≤ Subgroup.normalizer (P : Set G) := by
     intro g hg
     have h1 : g ∈ Subgroup.normalizer ((K ⊔ Q : Subgroup G) : Set G) :=
-      mem_normalizer_sup (hKn hg.1) hg.2
+      mem_normalizer_sup_of_mem (hKn hg.1) hg.2
     exact CFSG.LieType.BorelTits.normalizer_le_normalizer_pCoreOf 2 _
-      (Sec1216Gen.mem_normalizer_inf h1 (Subgroup.le_normalizer hg.2))
+      (LocalAnalysis.WeakClosure81.seven_twelve_root_mem_normalizer_inf h1 (Subgroup.le_normalizer hg.2))
   have hPQ : P ≤ Q := by
     have h1 := CFSG.LieType.BorelTits.le_pCoreOf_of_le_normalizer 2
       (hPle.trans (inf_le_inf_right _ hKQH)) hNP hP2
@@ -151,7 +154,7 @@ theorem le_omegaOneCenterOf (h331 : Stmt3_3_1) (F : Frame S m) (hm : 3 ≤ m) {K
     Subgroup.centralizer_le (Set.singleton_subset_iff.mpr S.v_mem)
   have hQK : Q ≤ Subgroup.normalizer (K : Set G) := (inf_le_right.trans hCV).trans hKn
   have hKc : CharTwo K := A4.charTwo_of_normal hKH hKn hchar
-  have hXc : CharTwo (K ⊔ Q) := Sec1211Nq.charTwo_sup hQK hQ2 hKc
+  have hXc : CharTwo (K ⊔ Q) := zb_charTwo_sup hQK hQ2 hKc
   have hOQ : pCoreOf 2 (K ⊔ Q) ≤ Q := c2_1_pCore_le (S.isTwoRadicalIn_sup h331 F hm hKH hKn)
   intro x hx
   have hxC : x ∈ Subgroup.centralizer (pCoreOf 2 (K ⊔ Q) : Set G) := by

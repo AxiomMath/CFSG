@@ -32,7 +32,7 @@ theorem stmt5_2_L2_of_F4 (hgen : Stmt5_2_L2Gen_F4) : Stmt5_2_L2_F4 := by
   have hTH : IsSylowTwoOf T H := h.isSylowTwoOf hyp.hStar.1.1
   obtain ⟨K₁, hK₁, hKeq, hcase⟩ := hL₂
   rcases hcase with ⟨-, rfl⟩ | ⟨hnb, hK1eq, P, hP, hL₂P⟩
-  · exact ⟨A312.isSylowTwoOf_inf_of_subnormal hK₁.2.2.1 hTH, hKeq⟩
+  · exact ⟨L246C127.isSylowTwoOf_inf_of_isSubnormal' hK₁.2.2.1 hTH, hKeq⟩
   · refine ⟨?_, hgen G T M L H B D K₁ P L₂ n hyp hN hK₁ hKeq hnb hK1eq hP hL₂P⟩
     have hTK : IsSylowTwoOf (T ⊓ oTwoUpper H) (oTwoUpper H) :=
       A4.isSylowTwoOf_inf_normal hTH (oTwoUpper_le H) (le_normalizer_oTwoUpper H)
@@ -40,7 +40,7 @@ theorem stmt5_2_L2_of_F4 (hgen : Stmt5_2_L2Gen_F4) : Stmt5_2_L2_F4 := by
       (le_inf inf_le_right Subgroup.le_normalizer).trans hP.2.1
     have hTP : IsSylowTwoOf (T ⊓ oTwoUpper H) P := A4.isSylowTwoOf_mono hTK hTKP hP.1
     have hL₂K : L₂ ≤ oTwoUpper H := (A3.subnormal_le hL₂P.2.2.1).trans hP.1
-    have hsyl := A312.isSylowTwoOf_inf_of_subnormal hL₂P.2.2.1 hTP
+    have hsyl := L246C127.isSylowTwoOf_inf_of_isSubnormal' hL₂P.2.2.1 hTP
     have heq : T ⊓ oTwoUpper H ⊓ L₂ = T ⊓ L₂ := by
       rw [inf_assoc, inf_eq_right.mpr hL₂K]
     rw [heq] at hsyl

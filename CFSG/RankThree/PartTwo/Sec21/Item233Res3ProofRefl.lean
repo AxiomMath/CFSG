@@ -7,6 +7,10 @@ public import CFSG.RankThree.PartTwo.Sec21.Item233Res3ProofSL3
 public import CFSG.RankThree.PartTwo.Sec21.Item221ResProofZ
 import CFSG.RankThree.PartTwo.Sec4.T444.Item434SmallTwoOtherSp44
 public import CFSG.RankThree.PartTwo.Sec21.Item221ProofZGen
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
+import CFSG.Mathlib.GroupTheory.GroupAction.Iwasawa
+import CFSG.Shared.Adapters.StatedClassicalUnitaryOrders
+import CFSG.Shared.Mathlib.SetTheory.Cardinal.Finite
 
 public section
 
@@ -19,19 +23,18 @@ open CFSG.Assembly.RankThreeEven (projSL projSU projSp)
 open CFSG.Assembly.LowTwoRank (StatedSp)
 open URoots (V3)
 open Matrix
-open CFSG.RankThree.PartOne.KFU (card_center_mulEquiv)
 
 namespace Item233Res3Proof
 
 variable {G : Type} [Group G]
 
 theorem not_twentySeven_dvd_card_U44 : ¬ 27 ∣ Nat.card (projSU 4 2 2) := by
-  rw [card_U44]
+  rw [PGLModel.card_projSU_four_four]
   norm_num
 
 theorem center_U44 : Subgroup.center (projSU 4 2 2) = ⊥ := by
   have : IsSimpleGroup (projSU 4 2 2) := isSimpleGroup_projSU le_rfl (by norm_num)
-  exact Sec4.Item434Spor.center_eq_bot_of_simple (by rw [card_U44]; norm_num)
+  exact EvenSporadicStandard.HSStd.Zassenhaus.ONan.center_eq_bot_of_isSimpleGroup_of_not_prime_card (by rw [PGLModel.card_projSU_four_four]; norm_num)
 
 theorem cubeInner_U44 : Sec4.CubeInner (projSU 4 2 2) := by
   apply Sec4.cubeInner_of_not_three_dvd_card_outer
@@ -64,13 +67,13 @@ theorem reflRootFourGroupFour :
         ∃ V ∈ fourGroups A, A ⊓ Subgroup.centralizer (V : Set G) ≤ fixedInG A ρ := by
   intro G _ _ A Z hA hA27 hAN hC3 hZ ρ hρZ hρ
   have hAe : IsElemAbelian 3 A := hA.prop
-  have hFe : IsElemAbelian 3 (A ⊓ Z) := isElemAbelian_of_le hAe inf_le_left
+  have hFe : IsElemAbelian 3 (A ⊓ Z) := LocalAnalysis.GLTheoremB.MovingAround.l1110_isElemAbelian_of_le hAe inf_le_left
   rcases hZ with hZ | hZ | hZ | hZ <;> obtain ⟨eZ⟩ := hZ
   · exact exists_fourGroup_SL34 hAe hAN eZ hρZ hρ
   ·
     set e := eZ.trans Sec4.Item434SmallTwoOther.sp44Equiv
     have hZc : Subgroup.center Z = ⊥ := by
-      have h := card_center_mulEquiv e
+      have h := card_center_congr e
       rw [Sec4.Item434SmallTwoOther.center_sp44, Subgroup.card_bot] at h
       exact Subgroup.eq_bot_of_card_eq _ h
     have hCI : Sec4.CubeInner Z := by
@@ -86,7 +89,7 @@ theorem reflRootFourGroupFour :
       hℓ hℓ3
   ·
     have hZc : Subgroup.center Z = ⊥ := by
-      have h := card_center_mulEquiv eZ
+      have h := card_center_congr eZ
       rw [center_U44, Subgroup.card_bot] at h
       exact Subgroup.eq_bot_of_card_eq _ h
     have h27 : ¬ 27 ∣ Nat.card Z := by
@@ -223,6 +226,6 @@ theorem item233ZGen_of_res'' (h45 : Sec4.Item4_5) (h66 : Sec6.Item6_6) (h2130 : 
     Item233ZGen :=
   item233ZGen_of h222 hKW hInner (item233ZReflDStar_of' h45 h66 h222 hKW h2131 h612 h2130)
     (item233ZRootGen_of h222 hKW (item233ZRootGenThree_of_notU54 hN
-      (item233ZNotU54_of h45 h66 h2130 h222 hKW u54LongRoot terminalRootSmall)))
+      (item233ZNotU54_of h45 h66 h2130 h222 hKW CFSG.RankThree.PartTwo.Sec21.Item233Res3Proof.u54LongRoot terminalRootSmall)))
 
 end CFSG.RankThree.PartTwo.Sec21

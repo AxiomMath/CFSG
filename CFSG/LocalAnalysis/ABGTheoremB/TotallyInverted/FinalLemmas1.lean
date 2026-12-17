@@ -4,6 +4,11 @@ public import CFSG.LocalAnalysis.ABGTheoremB.TotallyInverted.FinalInputs
 import CFSG.GroupTheory.CyclicSylowNormalOddComplement
 public import CFSG.LocalAnalysis.ABGTheoremB.Facts
 public import CFSG.LocalAnalysis.ABGTheoremB.TotallyInverted.FinalQ
+import CFSG.Mathlib.GroupTheory.GroupAction.ConjAct
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -14,17 +19,6 @@ open scoped Pointwise
 
 variable {G : Type} [Group G] [Finite G] {σ : Setting G} {r : ℕ}
 
-theorem oddCore_map_mulEquiv {X Y : Type*} [Group X] [Group Y] [Finite X] [Finite Y]
-    (e : X ≃* Y) : (CFSG.oddCore X).map e.toMonoidHom = CFSG.oddCore Y := by
-  apply le_antisymm
-  · exact le_sSup ⟨(CFSG.oddCore_normal X).map _ e.surjective,
-      by rw [Subgroup.card_map_of_injective e.injective]; exact odd_card_oddCore X⟩
-  · have hle : (CFSG.oddCore Y).map e.symm.toMonoidHom ≤ CFSG.oddCore X :=
-      le_sSup ⟨(CFSG.oddCore_normal Y).map _ e.symm.surjective,
-        by rw [Subgroup.card_map_of_injective e.symm.injective]; exact odd_card_oddCore Y⟩
-    intro y hy
-    exact ⟨e.symm y, hle ⟨y, hy, rfl⟩, by simp⟩
-
 theorem oddCoreIn_conjSub (g : G) (X : Subgroup G) :
     oddCoreIn (conjSub g X) = conjSub g (oddCoreIn X) := by
   set f : G →* G := (MulAut.conj g).toMonoidHom
@@ -33,33 +27,18 @@ theorem oddCoreIn_conjSub (g : G) (X : Subgroup G) :
   have hcomm : (conjSub g X).subtype.comp e.toMonoidHom = f.comp X.subtype := by
     ext h
     rfl
-  rw [oddCoreIn, oddCoreIn, ← oddCore_map_mulEquiv e, Subgroup.map_map, hcomm, conjSub,
+  rw [oddCoreIn, oddCoreIn, ← Setting.oddCore_map_mulEquiv_aux e, Subgroup.map_map, hcomm, conjSub,
     Subgroup.map_map]
 
 theorem mem_normalizer_oddCoreIn {n : G} {X : Subgroup G}
     (hn : n ∈ Subgroup.normalizer (X : Set G)) :
     n ∈ Subgroup.normalizer ((oddCoreIn X : Subgroup G) : Set G) := by
-  rw [← conjSub_eq_self_iff, ← oddCoreIn_conjSub, conjSub_eq_self_iff.mpr hn]
-
-theorem centralizer_le_normalizer (X : Subgroup G) :
-    Subgroup.centralizer (X : Set G) ≤ Subgroup.normalizer (X : Set G) := by
-  intro c hc
-  apply mem_normalizer_of_conj_mem
-  intro x hx
-  rw [(Subgroup.mem_centralizer_iff.mp hc x hx).symm, mul_inv_cancel_right]
-  exact hx
-
-omit [Finite G] in
-theorem normalizer_le_normalizer_centralizer (X : Subgroup G) :
-    Subgroup.normalizer (X : Set G) ≤
-      Subgroup.normalizer ((Subgroup.centralizer (X : Set G) : Subgroup G) : Set G) := by
-  intro n hn
-  rw [← conjSub_eq_self_iff, conjSub_centralizer, conjSub_eq_self_iff.mpr hn]
+  rw [← DataConstruction.conjSub_eq_self_iff, ← oddCoreIn_conjSub, DataConstruction.conjSub_eq_self_iff.mpr hn]
 
 theorem oddCoreIn_centralizer_le (X : Subgroup G) :
     oddCoreIn (Subgroup.centralizer (X : Set G)) ≤ oddCoreIn (Subgroup.normalizer (X : Set G)) :=
-  le_oddCoreIn ((oddCoreIn_le _).trans (centralizer_le_normalizer X))
-    (fun _ hn => mem_normalizer_oddCoreIn (normalizer_le_normalizer_centralizer X hn))
+  le_oddCoreIn ((oddCoreIn_le _).trans (centralizer_le_normalizer' X))
+    (fun _ hn => mem_normalizer_oddCoreIn (normalizer_le_normalizer_CE X hn))
     (odd_card_oddCoreIn _)
 
 theorem isCyclic_of_inf_centralizer {S : Subgroup G} (hS : IsPGroup 2 S) {x : G} (hx : x ∈ S)
@@ -140,7 +119,7 @@ theorem le_oddCoreIn_of_cyclic_sylow {H X : Subgroup G} (S : Sylow 2 H) (hS : Is
     obtain ⟨k, hk⟩ := S.isPGroup.exists_card_eq
     rw [hk] at h2
     obtain ⟨j, -, hj⟩ := (Nat.dvd_prime_pow Nat.prime_two).mp h2
-    have hodd : Odd (orderOf v) := (odd_orderOf_of_mem hX hu).of_dvd_nat h1
+    have hodd : Odd (orderOf v) := (odd_orderOf_of_odd_card hX hu).of_dvd_nat h1
     rcases j with _ | j
     · exact orderOf_eq_one_iff.mp (by simpa using hj)
     · rw [hj, pow_succ] at hodd
@@ -183,8 +162,8 @@ theorem lemma11_1 (hσ : σ.IsValid) (Δ : Data σ r) (homni : Omnibus Δ) {H A 
   have hTC := σ.T_le_C hσ
   have hAmem : A ∈ signalizersPerm H σ.T σ.C r :=
     ⟨⟨hAH, hA, hTC.trans hCA, inf_T_eq_bot hσ Δ.prime Δ.ne_two hA⟩,
-      mul_comm_of_le_normalizer hCA⟩
-  obtain ⟨U, hU, hAU⟩ := exists_le_mem_maximals hAmem
+      Conjugacy.mul_comm_of_le_normalizer hCA⟩
+  obtain ⟨U, hU, hAU⟩ := Conjugacy.exists_le_mem_maximals hAmem
   obtain ⟨R₀, hR₀, hR₀U⟩ := (homni H hCH U hU).part_ii_b
   have hUp : IsPGroup r U := hU.1.1.2.1
   have hS₀ : IsSylowOf r (U ⊓ oddCoreIn H) (oddCoreIn H) := by
@@ -198,8 +177,8 @@ theorem lemma11_1 (hσ : σ.IsValid) (Δ : Data σ r) (homni : Omnibus Δ) {H A 
     hBH hB hTS (hTC.trans hCB)
   have hcC : c ∈ σ.C := hc.2
   have hBU : B ≤ U := by
-    have h1 := conjSub_mono (g := c⁻¹) hBc
-    rw [conjSub_inv_conjSub, conjSub_eq_self_iff.mpr (hCB (σ.C.inv_mem hcC))] at h1
+    have h1 := Conjugacy.conjSub_mono (g := c⁻¹) hBc
+    rw [conjSub_inv_conjSub, DataConstruction.conjSub_eq_self_iff.mpr (hCB (σ.C.inv_mem hcC))] at h1
     exact h1.trans inf_le_left
   exact hUp.to_le (sup_le hAU hBU)
 
@@ -208,10 +187,10 @@ theorem J_le_centralizer_Ps (Δ : Data σ r) :
   fun _ hj => Subgroup.centralizer_le (Ps_zero_le_ON Δ) (Δ.J_centralizes hj)
 
 theorem Q_zero_le_J (Δ : Data σ r) : Δ.Q 0 ≤ Δ.J := by
-  simpa [conjSub_one] using Q_le_J_conj Δ 0
+  simpa [Semidihedral.AllPrime.fi_conjSub_one] using Q_le_J_conj Δ 0
 
 theorem Qs_zero_le_J (Δ : Data σ r) : Δ.Qs 0 ≤ Δ.J := by
-  simpa [conjSub_one] using Qs_le_J_conj Δ 0
+  simpa [Semidihedral.AllPrime.fi_conjSub_one] using Qs_le_J_conj Δ 0
 
 theorem Ps_le_centralizer_of_le (Δ : Data σ r) (i : Fin 3) {X : Subgroup G}
     (hX : X ≤ σ.Ps r i) : σ.Ps r i ≤ Subgroup.centralizer (X : Set G) := by
@@ -225,7 +204,7 @@ theorem covers_of_J_le (hσ : σ.IsValid) (Δ : Data σ r) {H : Subgroup G} (hJH
   intro l hl
   rw [SetLike.mem_coe, Δ.L₀_eq] at hl
   obtain ⟨j, hj, o, ho, rfl⟩ :=
-    (mem_sup_iff_of_le_normalizer ((J_le_N hσ Δ).trans σ.N_le_normalizer_ON)).mp hl
+    (mem_sup_iff_mul_of_le_normalizer ((J_le_N hσ Δ).trans σ.N_le_normalizer_ON)).mp hl
   exact Set.mul_mem_mul (hJH hj) ho
 
 theorem mem_oddCoreIn_of_inverted_of_J_le (hσ : σ.IsValid) (hF : σ.ChapterIIFacts)
@@ -245,8 +224,8 @@ theorem lemma11_2 (hσ : σ.IsValid) (hF : σ.ChapterIIFacts) (Δ : Data σ r) (
   set H : Subgroup G := Subgroup.normalizer (R' : Set G) with hH
   have hR'P : R' ≤ σ.Ps r 0 := inf_le_left
   have hCH : σ.C ≤ H := fun c hc => Subgroup.inf_normalizer_le_normalizer_inf
-    ⟨C_le_normalizer_Ps r 0 hc, normalizer_le_normalizer_centralizer B (hCB hc)⟩
-  have hcentH : Subgroup.centralizer (R' : Set G) ≤ H := centralizer_le_normalizer R'
+    ⟨C_le_normalizer_Ps r 0 hc, normalizer_le_normalizer_CE B (hCB hc)⟩
+  have hcentH : Subgroup.centralizer (R' : Set G) ≤ H := centralizer_le_normalizer' R'
   have hJH : Δ.J ≤ H := fun j hj =>
     hcentH (Subgroup.centralizer_le hR'P (J_le_centralizer_Ps Δ hj))
   have hPH : σ.Ps r 0 ≤ H := (Ps_le_centralizer_of_le Δ 0 hR'P).trans hcentH
@@ -261,11 +240,11 @@ theorem lemma11_2 (hσ : σ.IsValid) (hF : σ.ChapterIIFacts) (Δ : Data σ r) (
     exact (Subgroup.mem_centralizer_iff.mp hg.2 b hb).symm
   have hBH : B ≤ H := hBcent.trans hcentH
   have hR'O : R' ≤ oddCoreIn H := le_oddCoreIn Subgroup.le_normalizer le_rfl
-    (odd_card_of_isPGroup Δ.prime Δ.ne_two ((isPGroup_Ps 0).to_le hR'P))
+    (odd_card_of_pgroup_ne_two Δ.prime Δ.ne_two ((isPGroup_Ps 0).to_le hR'P))
   have hO : oddCoreIn H ≠ ⊥ := fun h => hne (eq_bot_iff.mpr (h ▸ hR'O))
   have hBO : B ≤ oddCoreIn H := fun u hu =>
     mem_oddCoreIn_of_inverted_of_J_le hσ hF Δ hCH hO hJH (hBH hu)
-      (odd_orderOf_of_mem (odd_card_of_isPGroup Δ.prime Δ.ne_two hB) hu) (hinv u hu)
+      (odd_orderOf_of_odd_card (odd_card_of_pgroup_ne_two Δ.prime Δ.ne_two hB) hu) (hinv u hu)
   have hAp : IsPGroup r A := by
     rcases hA with rfl | rfl
     · exact isPGroup_R Δ hσ 0
@@ -280,7 +259,7 @@ omit [Finite G] in
 theorem conjSub_inf_centralizer (g : G) (P X : Subgroup G) :
     conjSub g (P ⊓ Subgroup.centralizer (X : Set G)) =
       conjSub g P ⊓ Subgroup.centralizer (conjSub g X : Set G) := by
-  rw [conjSub_inf, conjSub_centralizer]
+  rw [Conjugacy.conjSub_inf, conjSub_centralizer]
 
 theorem pGroupR_of_centralizer_Ps0_R2 (hσ : σ.IsValid) (hF : σ.ChapterIIFacts)
     (Δ : Data σ r) (homni : Omnibus Δ)
@@ -349,7 +328,7 @@ theorem R_le_oddCore_normalizer_Q (hσ : σ.IsValid) (hI : ABG_II_4_4 Δ) (i : F
     le_oddCore_normalizer_of_cyclic hσ (Q_le_Ns Δ hσ 0)
       (fun Y hYN hY hYQ => hI hδq Y hYN hY (Or.inl hYQ)) (R_le_centralizer_Q Δ hδq hσ 0)
       (odd_card_R Δ hσ 0)
-  have h := conjSub_mono (g := Δ.a ^ (i : ℕ)) h0
+  have h := Conjugacy.conjSub_mono (g := Δ.a ^ (i : ℕ)) h0
   rwa [← oddCoreIn_conjSub, ← normalizer_conjSub, conjSub_a_pow_R, conjSub_a_pow_Q,
     zero_add] at h
 
@@ -359,7 +338,7 @@ theorem Rs_le_oddCore_normalizer_Qs (hσ : σ.IsValid) (hI : ABG_II_4_4 Δ) (i :
     le_oddCore_normalizer_of_cyclic hσ (Qs_le_Ns Δ hσ 0)
       (fun Y hYN hY hYQ => hI hδq Y hYN hY (Or.inr hYQ)) (Rs_le_centralizer_Qs Δ hδq hσ 0)
       (odd_card_Rs Δ hσ 0)
-  have h := conjSub_mono (g := Δ.a ^ (i : ℕ)) h0
+  have h := Conjugacy.conjSub_mono (g := Δ.a ^ (i : ℕ)) h0
   rwa [← oddCoreIn_conjSub, ← normalizer_conjSub, conjSub_a_pow_Rs, conjSub_a_pow_Qs,
     zero_add] at h
 
@@ -372,13 +351,13 @@ theorem eq_of_le_sup_of_irred {C A P W X : Subgroup G}
     (hWC : W ≤ C) (hWP : W ≤ Subgroup.centralizer (P : Set G))
     (hWA : ¬ W ≤ Subgroup.centralizer (A : Set G)) (hXAP : X ≤ A ⊔ P)
     (hCX : C ≤ Subgroup.normalizer (X : Set G)) (hXP : X ⊓ P = ⊥) (hX1 : X ≠ ⊥) : X = A := by
-  have hAPn : A ≤ Subgroup.normalizer (P : Set G) := hAP.trans (centralizer_le_normalizer P)
+  have hAPn : A ≤ Subgroup.normalizer (P : Set G) := hAP.trans (centralizer_le_normalizer' P)
   have hsupn : A ⊔ P ≤ Subgroup.normalizer (P : Set G) := sup_le hAPn Subgroup.le_normalizer
   have hXPn : X ≤ Subgroup.normalizer (P : Set G) := hXAP.trans hsupn
   have hA_le : A ≤ X ⊔ P := by
     have hCZ : C ≤ Subgroup.normalizer (((X ⊔ P) ⊓ A : Subgroup G) : Set G) :=
       fun c hc => Subgroup.inf_normalizer_le_normalizer_inf
-        ⟨mem_normalizer_sup (hCX hc) (hCP hc), hCA hc⟩
+        ⟨b5_mem_normalizer_sup (hCX hc) (hCP hc), hCA hc⟩
     rcases hirr _ inf_le_right hCZ with h | h
     · exfalso
       apply hX1
@@ -390,7 +369,7 @@ theorem eq_of_le_sup_of_irred {C A P W X : Subgroup G}
       exact inf_le_left
   have hcomm : ∀ w ∈ W, ∀ u ∈ X, w * u * w⁻¹ * u⁻¹ ∈ X ⊓ A := by
     intro w hw u hu
-    obtain ⟨a, ha, p, hp, rfl⟩ := (mem_sup_iff_of_le_normalizer hAPn).mp (hXAP hu)
+    obtain ⟨a, ha, p, hp, rfl⟩ := (mem_sup_iff_mul_of_le_normalizer hAPn).mp (hXAP hu)
     have hwp : w * p * w⁻¹ = p := by
       rw [← (Subgroup.mem_centralizer_iff.mp (hWP hw) p hp), mul_inv_cancel_right]
     refine ⟨?_, ?_⟩
@@ -412,7 +391,7 @@ theorem eq_of_le_sup_of_irred {C A P W X : Subgroup G}
     intro w hw
     rw [Subgroup.mem_centralizer_iff]
     intro a ha
-    obtain ⟨u, hu, p, hp, rfl⟩ := (mem_sup_iff_of_le_normalizer hXPn).mp (hA_le ha)
+    obtain ⟨u, hu, p, hp, rfl⟩ := (mem_sup_iff_mul_of_le_normalizer hXPn).mp (hA_le ha)
     have hwu : w * u * w⁻¹ * u⁻¹ = 1 := by
       have := hcomm w hw u hu
       rw [h] at this
@@ -427,7 +406,7 @@ theorem eq_of_le_sup_of_irred {C A P W X : Subgroup G}
   · have hAX : A ≤ X := h ▸ inf_le_left
     apply le_antisymm _ hAX
     intro u hu
-    obtain ⟨a, ha, p, hp, rfl⟩ := (mem_sup_iff_of_le_normalizer hAPn).mp (hXAP hu)
+    obtain ⟨a, ha, p, hp, rfl⟩ := (mem_sup_iff_mul_of_le_normalizer hAPn).mp (hXAP hu)
     have hpX : p ∈ X := by
       have := X.mul_mem (X.inv_mem (hAX ha)) hu
       rwa [inv_mul_cancel_left] at this
@@ -446,7 +425,7 @@ include hδq
 omit hδq in
 theorem J_conj_le_centralizer_Ps (i : Fin 3) :
     conjSub (Δ.a ^ (i : ℕ)) Δ.J ≤ Subgroup.centralizer (σ.Ps r i : Set G) := by
-  have h := conjSub_mono (g := Δ.a ^ (i : ℕ)) (J_le_centralizer_Ps Δ)
+  have h := Conjugacy.conjSub_mono (g := Δ.a ^ (i : ℕ)) (J_le_centralizer_Ps Δ)
   rwa [conjSub_centralizer, conjSub_a_pow_Ps, zero_add] at h
 
 theorem C_inf_J_not_le_centralizer_Q (hI : ABG_II_4_10_iii Δ) (i : Fin 3) :
@@ -454,8 +433,8 @@ theorem C_inf_J_not_le_centralizer_Q (hI : ABG_II_4_10_iii Δ) (i : Fin 3) :
   intro h
   apply (hI hδq).1
   have hQ : Δ.Q i = conjSub (Δ.a ^ (i : ℕ)) (Δ.Q 0) := by rw [conjSub_a_pow_Q, zero_add]
-  rw [← conjSub_a_pow_C Δ (i : ℕ), hQ, ← conjSub_centralizer, ← conjSub_inf,
-    conjSub_le_conjSub_iff] at h
+  rw [← conjSub_a_pow_C Δ (i : ℕ), hQ, ← conjSub_centralizer, ← Conjugacy.conjSub_inf,
+    Sec10.conjSub_le_conjSub_iff] at h
   exact h
 
 theorem C_inf_J_not_le_centralizer_Qs (hI : ABG_II_4_10_iii Δ) (i : Fin 3) :
@@ -463,8 +442,8 @@ theorem C_inf_J_not_le_centralizer_Qs (hI : ABG_II_4_10_iii Δ) (i : Fin 3) :
   intro h
   apply (hI hδq).2
   have hQ : Δ.Qs i = conjSub (Δ.a ^ (i : ℕ)) (Δ.Qs 0) := by rw [conjSub_a_pow_Qs, zero_add]
-  rw [← conjSub_a_pow_C Δ (i : ℕ), hQ, ← conjSub_centralizer, ← conjSub_inf,
-    conjSub_le_conjSub_iff] at h
+  rw [← conjSub_a_pow_C Δ (i : ℕ), hQ, ← conjSub_centralizer, ← Conjugacy.conjSub_inf,
+    Sec10.conjSub_le_conjSub_iff] at h
   exact h
 
 theorem eq_Q_of_le_R (hI : ABG_II_4_10_iii Δ) (i : Fin 3) {X : Subgroup G} (hXR : X ≤ R Δ i)

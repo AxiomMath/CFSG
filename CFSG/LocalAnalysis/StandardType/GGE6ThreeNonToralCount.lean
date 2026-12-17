@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.StandardType.GGTableBE6ThreeEndNode
 public import CFSG.LocalAnalysis.StandardType.GGSixBstarNoOffenderExcRestProofE6Ad
 public import CFSG.LocalAnalysis.StandardType.GGTwE6HyperplaneTypes
+import CFSG.Shared.Mathlib.GroupTheory.Index
 
 public section
 
@@ -12,14 +13,6 @@ open CFSG.Assembly CFSG.Blueprint.Chevalley CFSG.LieType.Chevalley
   CFSG.LocalAnalysis.ComponentInitial.FourGroupChevalley TableBExc.Three TableBExc.E6Three
 
 open CFSG.StandardType.E6ThreeEnd
-
-private theorem adAct_zero (a : WeylGroup .E6) :
-    adAct .E6 3 a (0 : Fin Tag.E6.rank → ZMod 3) = 0 := by
-  have h := NoOffRest.adAct_add (τ := Tag.E6) (p := 3) a
-    (0 : Fin Tag.E6.rank → ZMod 3) (0 : Fin Tag.E6.rank → ZMod 3)
-  have h' : adAct .E6 3 a 0 = adAct .E6 3 a 0 + adAct .E6 3 a 0 := by simpa using h
-  have h2 : adAct .E6 3 a 0 + 0 = adAct .E6 3 a 0 + adAct .E6 3 a 0 := by simpa using h'
-  exact (add_left_cancel h2).symm
 
 private theorem adAct_neg (a : WeylGroup .E6) (x : Fin Tag.E6.rank → ZMod 3) :
     adAct .E6 3 a (-x) = -adAct .E6 3 a x := by

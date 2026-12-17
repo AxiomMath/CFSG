@@ -6,6 +6,8 @@ public import CFSG.GroupTheory.IrreducibleAbelianAction
 public import CFSG.GroupTheory.PCore.OpenTransport
 public import CFSG.LocalAnalysis.RankThreeUC.Focal
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.SE.Proposition84Residual
+import CFSG.Mathlib.GroupTheory.Solvable
+import CFSG.Shared.RankThree.PartOne.S12.PushingUp
 
 public section
 
@@ -141,7 +143,7 @@ theorem U_eq_Z_of_familyControlsFusion (D : Data G)
         · simpa [hCdef] using hTKC
         · exact isCyclic_quotient_of_cyclic_mod hH.2 hKle hKn hPCK hcyc
     · have := D.standing.simple
-      exact CFSG.LocalAnalysis.RankThreeUC.commutator_eq_top_of_standing D.standing.nonab
+      exact commutator_eq_top_of_nonabelian D.standing.nonab
   rw [hTcoe] at hTC
   have hUleM : D.U ≤ D.M :=
     ((CFSG.LocalAnalysis.RankThreeUC.uCore_le_and_isElemAbelian D.standing.charTwo
@@ -174,8 +176,8 @@ theorem U_eq_Z_of_familyControlsFusion (D : Data G)
     have hzT : (m : G) * z * (m : G)⁻¹ ∈ D.T := hUT hmU
     have hzC : (m : G) * z * (m : G)⁻¹ ∈ Subgroup.centralizer (D.T : Set G) := hUC hmU
     have hz2 : z ^ 2 = 1 :=
-      (CFSG.RankThree.PartOne.Sec15Final.mem_omegaOneCenterIn_iff.mp hz).2.2
-    refine (CFSG.RankThree.PartOne.Sec15Final.mem_omegaOneCenterIn_iff).mpr
+      (CGT.PushingUp.mem_omegaOneCenterIn_iff.mp hz).2.2
+    refine (CGT.PushingUp.mem_omegaOneCenterIn_iff).mpr
       ⟨hzT, Subgroup.mem_centralizer_iff.mp hzC, ?_⟩
     calc ((m : G) * z * (m : G)⁻¹) ^ 2
         = ((m : G) * z * (m : G)⁻¹) * ((m : G) * z * (m : G)⁻¹) := pow_two _

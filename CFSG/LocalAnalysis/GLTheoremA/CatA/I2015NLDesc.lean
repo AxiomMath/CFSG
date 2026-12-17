@@ -4,6 +4,8 @@ public import CFSG.LocalAnalysis.GLTheoremA.CatA.I2015Defs
 import CFSG.HardMathSupport.Solomon.Coordinator.LayerCentralFix
 import CFSG.HardMathSupport.Solomon.Coordinator.I14_5STr
 public import CFSG.LocalAnalysis.GLTheoremB.PCompLift
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -37,24 +39,6 @@ theorem fixSub_congr {R R' : Type} [Group R] [Group R'] (e : R ≃* R') (β : Mu
     rw [mem_fixSub] at hx
     simp [MulAut.congr_apply, hx]
 
-theorem map_le_normalizer_map {G G' : Type*} [Group G] [Group G'] (e : G ≃* G') {A U : Subgroup G}
-    (h : A ≤ Subgroup.normalizer (U : Set G)) :
-    A.map e.toMonoidHom ≤ Subgroup.normalizer ((U.map e.toMonoidHom : Subgroup G') : Set G') := by
-  rintro _ ⟨a, ha, rfl⟩
-  rw [Subgroup.mem_normalizer_iff]
-  intro z
-  constructor
-  · rintro ⟨u, hu, rfl⟩
-    exact ⟨a * u * a⁻¹, (Subgroup.mem_normalizer_iff.1 (h ha) u).1 hu, by simp⟩
-  · rintro ⟨u, hu, hz⟩
-    refine ⟨a⁻¹ * u * a, ?_, ?_⟩
-    · have := (Subgroup.mem_normalizer_iff.1 (h (A.inv_mem ha)) u).1 hu
-      simpa using this
-    · show e (a⁻¹ * u * a) = z
-      have h2 : e u = e a * z * (e a)⁻¹ := hz
-      rw [map_mul, map_mul, map_inv, h2]
-      group
-
 theorem noLocalTwo_congr {p : ℕ} (hp : p.Prime) {R R' : Type} [Group R] [Group R'] [Finite R]
     [Finite R'] (e : R ≃* R') {β : MulAut R} (h : NoLocalTwo p β) :
     NoLocalTwo p (MulAut.congr e β) := by
@@ -84,7 +68,7 @@ theorem noLocalTwo_congr {p : ℕ} (hp : p.Prime) {R R' : Type} [Group R] [Group
     intro hbot
     exact hU ((Subgroup.map_eq_bot_iff_of_injective U' e.symm.injective).1 hbot)
   have hU2' : IsPGroup 2 (U'.map e.symm.toMonoidHom) := hU2.map _
-  exact h _ _ hJ (Subgroup.map_mono hJ₀) hcov' _ hU0 hU2' (map_le_normalizer_map e.symm hN)
+  exact h _ _ hJ (Subgroup.map_mono hJ₀) hcov' _ hU0 hU2' (map_le_normalizer_map_of_le e.symm hN)
 
 section Induced
 
@@ -127,10 +111,6 @@ theorem psAut_pow_eq_one (p : ℕ) (δ : MulAut H) (hδ : δ ^ p = 1) : (psAut p
   rw [psAut_pow_piOf, hδ]
   simp
 
-theorem congr_apply_self {R R' : Type} [Group R] [Group R'] (e : R ≃* R') (f : MulAut R) (x : R) :
-    MulAut.congr e f (e x) = e (f x) := by
-  simp [MulAut.congr_apply]
-
 theorem glaInduces_relOfAut_iff (p : ℕ) (δ : MulAut H) {R : Type} [Group R]
     (θ : psimpleOf p H ≃* R) (φ : MulAut R) :
     GLAInduces θ (relOfAut p δ) φ ↔ φ = MulAut.congr θ (psAut p δ) := by
@@ -141,12 +121,12 @@ theorem glaInduces_relOfAut_iff (p : ℕ) (δ : MulAut H) {R : Type} [Group R]
     have hr : θ (piOf p H y) = r := by rw [hy]; simp
     have h1 : φ (θ (piOf p H y)) = θ (piOf p H (δ y)) :=
       h (QuotientGroup.mk y) (QuotientGroup.mk (δ y)) ⟨y, δ y, rfl, rfl, rfl⟩
-    rw [← hr, h1, congr_apply_self, psAut_piOf]
+    rw [← hr, h1, congr_apply_mk, psAut_piOf]
   · intro hφ l l' ⟨y, y', hl, hl', hδ⟩
     subst hl hl' hδ
     have h2 : (θ (psAut p δ (piOf p H y))) = θ (piOf p H (δ y)) := by rw [psAut_piOf]
     rw [hφ]
-    exact (congr_apply_self θ (psAut p δ) _).trans h2
+    exact (congr_apply_mk θ (psAut p δ) _).trans h2
 
 private theorem inv_mul_apply_mem_of_zpowers {N : Subgroup H} (hN : ∀ g : MulAut H, N.map g.toMonoidHom = N)
     (_hNn : N.Normal) {δ : MulAut H} {x : H} (hx : x⁻¹ * δ x ∈ N) :

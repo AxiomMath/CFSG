@@ -8,16 +8,9 @@ namespace CFSG.OddTranspositions.QZ
 
 open Equiv
 
-theorem A5_involutions_conj : ∀ x y : alternatingGroup (Fin 5), x * x = 1 → x ≠ 1 → y * y = 1 →
-    y ≠ 1 → ∃ h : alternatingGroup (Fin 5), h * x * h⁻¹ = y := by
-  decide +kernel
-
 theorem A5_involution_eq_mul : ∀ x : alternatingGroup (Fin 5), x * x = 1 → x ≠ 1 →
     ∃ k₁ k₂ : alternatingGroup (Fin 5), k₁ * k₁ = 1 ∧ k₂ * k₂ = 1 ∧ k₁ ≠ 1 ∧ k₂ ≠ 1 ∧
       k₁ * k₂ = k₂ * k₁ ∧ k₁ * k₂ = x := by
-  decide +kernel
-
-theorem A5_sq_of_pow_four : ∀ x : alternatingGroup (Fin 5), x ^ 4 = 1 → x * x = 1 := by
   decide +kernel
 
 theorem S5_odd_involutions_conj : ∀ π τ : Perm (Fin 5), Perm.sign π = -1 → π * π = 1 →

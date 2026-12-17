@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.OddStandard.RouteWStdTwelve
 public import CFSG.LocalAnalysis.OddStandard.AltStdSecTwoEleven
+import CFSG.Shared.LocalAnalysis.ComponentClassification.CatLeafProofOddInnerPSp
 
 public section
 

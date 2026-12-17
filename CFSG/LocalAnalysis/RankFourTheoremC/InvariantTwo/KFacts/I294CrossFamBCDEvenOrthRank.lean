@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.RankFourTheoremC.InvariantTwo.KFacts.I294CrossFamBCDEvenOrth
 public import CFSG.LocalAnalysis.RankFourTheoremC.InvariantTwo.KFacts.I294CrossFamBCDEvenWeir
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Mathlib.LinearAlgebra.QuadraticForm.Basic
 
 public section
 
@@ -57,7 +59,7 @@ theorem isMulCommutative_of_isPGroup_equiv (hp2 : Odd p) (hpK : ¬ p ∣ Nat.car
   have hψ : Function.Injective ψ :=
     (LinearMap.GeneralLinearGroup.generalLinearEquiv K W).symm.injective.comp
       (Subgroup.subtype_injective _)
-  exact isMulCommutative_of_map_injective ψ hψ
+  exact isMulCommutative_of_map ψ hψ
     (isMulCommutative_of_isPGroup_GL hp2 hpK he hpe hne (hP.map ψ))
 
 theorem three_le_pRank_orthogonal (hp5 : 5 ≤ p) (hpK : ¬ p ∣ Nat.card K) {e : ℕ} (he : 0 < e)
@@ -78,7 +80,7 @@ theorem three_le_pRank_centralizer_orthogonal (hp5 : 5 ≤ p) (hpK : ¬ p ∣ Na
     3 ≤ CFSG.Open.pRank p (centralizer ({y} : Set (TauCeti.QuadraticMap.orthogonalGroup Q))) := by
   have hp2 : p ≠ 2 := by omega
   have hp2' : Odd p := hp.out.odd_of_ne_two hp2
-  have hp0 := natCast_ne_zero_of_not_dvd_card hp.out hpK
+  have hp0 := LieType.SeitzGeneration.ExcHigh.natCast_ne_zero_of_not_dvd_card hp.out hpK
   have hpe1 : p ∣ Nat.card K ^ e - 1 := (hpe e).2 dvd_rfl
   have hee2 : 2 ≤ e := by
     obtain ⟨m, hm⟩ := hee

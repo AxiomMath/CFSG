@@ -27,7 +27,7 @@ theorem noNonsolvableClassical_carrier {s : TauCeti.SporadicName} (hs : Sporadic
   · exact noNonsolvableClassical_M23
   · exact noNonsolvableClassical_J1
   · exact noNonsolvableClassical_J2
-  · exact noNonsolvableClassical_J3
+  · exact CFSG.ClassicalInvolution.J3Proof.noNonsolvableClassical_J3
   · exact noNonsolvableClassical_McL
 
 theorem noNonsolvableClassical_of_isSporadic {G : Type} [Group G] {s : TauCeti.SporadicName}

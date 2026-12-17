@@ -108,7 +108,7 @@ theorem VK_ne_bot (hyp : Hyp10 G T L I) (h2 : Ch10.Case10_1_1Two T L I) {K : Sub
     omega
   obtain ⟨t, -, -, ⟨h, -⟩ | ⟨h, -⟩⟩ := VK_eq hyp hK
   · rw [h]; exact hV1
-  · rw [h]; exact conjugate_ne_bot hV1 t
+  · rw [h]; exact RankThree.PartTwo.Sec14.conjugate_ne_bot_of_ne_bot hV1 t
 
 theorem le_normalizer_VK (h37 : Vol2Native.A37ForSQTKCat) (h38 : Vol2Native.A38ForSQTKCat)
     (hyp : Hyp10 G T L I) {K : Subgroup G} (hK : Ch10.IsLi T L K) :
@@ -119,14 +119,14 @@ theorem le_normalizer_VK (h37 : Vol2Native.A37ForSQTKCat) (h38 : Vol2Native.A38F
       Subgroup.le_centralizer_iff.mp (ha t ht htn).2.2
     rw [SecA.fsuL0_eq_sup h37 h38 hyp ht htn]
     exact sup_le (sup_le (SecC.le_normalizer_fsuUL T K I)
-      (hLt.trans (Subgroup.centralizer_le_normalizer _))) (T1_le_normalizer_fsuUL T K I)
+      (hLt.trans (Subgroup.centralizer_le_normalizer _))) (SecC.T1_le_normalizer_fsuUL T K I)
   · have hVt : L ≤ Subgroup.centralizer (CFSG.conjugate (fsuUL T L I) t : Set G) :=
       Subgroup.le_centralizer_iff.mp (SecA.conjugate_fsuUL_le_centralizer h37 h38 hyp ht htn)
     have hLtV : CFSG.conjugate L t ≤ Subgroup.normalizer (fsuVM T L I : Set G) :=
       (SecA.conjugate_le_fsuL0 ht).trans (SecA.fsuL0_le_normalizer_fsuVM T L I)
     rw [SecA.fsuL0_eq_sup h37 h38 hyp ht htn]
-    refine sup_le (sup_le ?_ (SecA.le_normalizer_commutator hLtV Subgroup.le_normalizer))
-      (SecA.le_normalizer_commutator (inf_le_left.trans (SecA.le_normalizer_fsuVM T L I))
+    refine sup_le (sup_le ?_ (A5.le_normalizer_commutator hLtV Subgroup.le_normalizer))
+      (A5.le_normalizer_commutator (inf_le_left.trans (SecA.le_normalizer_fsuVM T L I))
         (SecB.T1_le_normalizer_conjugate h37 h38 hyp ht))
     rw [h]
     exact hVt.trans (Subgroup.centralizer_le_normalizer _)

@@ -3,6 +3,11 @@ module
 import CFSG.GroupTheory.ElemAbelianClosure
 public import CFSG.Quasithin.Vol2.Ch10SecEE3ProdC
 public import CFSG.Quasithin.Vol2.Ch10SecEE3Setup
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Lattice_2
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
 
 public section
 
@@ -54,18 +59,14 @@ theorem ProdSetting.exists_mem_of_good (h : ProdSetting W₁ W₂ P₁ P₂)
   have hpS : p ∈ Subgroup.zpowers r ⊔ P₂ := iSup₂_le hX (hP₁ hp)
   have hc : ∀ a ∈ Subgroup.zpowers r, ∀ b ∈ P₂, a * b = b * a := fun a ha b hb =>
     h.comm a ((Subgroup.zpowers_le.mpr hr) ha) b hb
-  obtain ⟨c, hc', d, hd, hcd⟩ := exists_mul_of_mem_sup hc hpS
+  obtain ⟨c, hc', d, hd, hcd⟩ := HardMathSupport.Solomon.Coordinator.i224_mem_sup_of_comm hc hpS
   have hcP : c ∈ P₁ := (Subgroup.zpowers_le.mpr hr) hc'
   have h1 := eq_of_mul_eq_mul h.inf_P hp hcP P₂.one_mem hd (by rw [mul_one]; exact hcd)
-  rcases eq_one_or_eq_of_mem_zpowers hrr hc' with h2 | h2
+  rcases mem_zpowers_involution hrr hc' with h2 | h2
   · exact hp1 (h1.1.trans h2)
   · exact hpr (h1.1.trans h2)
 
 end General
-
-theorem isElemAbelian_sup_of_commute' {G : Type*} [Group G] {A B : Subgroup G}
-    (hA : IsElemAbelian 2 A) (hB : IsElemAbelian 2 B) (hc : ∀ a ∈ A, ∀ b ∈ B, a * b = b * a) :
-    IsElemAbelian 2 (A ⊔ B) := CFSG.Open.IsElemAbelian.sup_of_commute hA hB hc
 
 theorem sA_mul_sB_comm : sB * sA = sA * sB := by decide
 

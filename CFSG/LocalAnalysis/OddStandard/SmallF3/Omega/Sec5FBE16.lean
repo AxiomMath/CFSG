@@ -16,33 +16,6 @@ namespace CFSG.OddStandard.SmallF3.Omega
 variable {V : Type} [AddCommGroup V] [Module (ZMod 3) V] [FiniteDimensional (ZMod 3) V]
   {Q : QuadraticForm (ZMod 3) V}
 
-omit [FiniteDimensional (ZMod 3) V] in
-private theorem sec5fb_signChange_injective {c : ZMod 3} (fr : NFrame Q (Fin 5) c) :
-    Function.Injective (fun J : Finset (Fin 5) => fr.signChange J) := by
-  intro J K h
-  apply Finset.ext
-  intro i
-  have hb := congrArg (fun g : OGroup Q => ((g : V ≃ₗ[ZMod 3] V) (fr.b i))) h
-  rw [fr.signChange_basis J i, fr.signChange_basis K i] at hb
-  have hne : ∀ {x : V}, x ≠ 0 → x = -x → False := by
-    intro x hx0 hx
-    have hsum : x + x = 0 := by
-      nth_rewrite 1 [hx]
-      exact neg_add_cancel _
-    have hsmul : (2 : ZMod 3) • x = 0 := by rw [two_smul]; exact hsum
-    rcases smul_eq_zero.mp hsmul with h2 | hx0'
-    · exact absurd h2 (by decide)
-    · exact hx0 hx0'
-  by_cases hJ : i ∈ J <;> by_cases hK : i ∈ K
-  · exact iff_of_true hJ hK
-  · exfalso
-    have hneg : -fr.b i = fr.b i := by simpa [hJ, hK] using hb
-    exact hne (fr.b.ne_zero i) hneg.symm
-  · exfalso
-    have hneg : fr.b i = -fr.b i := by simpa [hJ, hK] using hb
-    exact hne (fr.b.ne_zero i) hneg
-  · exact iff_of_false hJ hK
-
 theorem sec5fb_exists_E16_mem (hQ : Q.Nondegenerate)
     (hdim : Module.finrank (ZMod 3) V = 5) {u : OGroup Q} (hu : u * u = 1)
     (htype : invType u = (4, 1) ∨ invType u = (2, -1)) :

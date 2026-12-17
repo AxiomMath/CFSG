@@ -7,6 +7,7 @@ import CFSG.HardMathSupport.Lang.Coordinator.OuterFixedOrderSmallReeDescent
 import CFSG.HardMathSupport.Curtis.Coordinator.SeitzCyc.ReeG2Outer
 import CFSG.RankThree.Chevalley.SteinbergCFSmallReeComponentCores
 public import CFSG.LieType.Ree.Duality
+import CFSG.Mathlib.Algebra.Group.End
 
 public section
 
@@ -14,75 +15,6 @@ namespace CFSG.HardMathSupport.Dickson.DefCharOuter
 
 open CFSG.HardMathSupport.Solomon.Coordinator
 open scoped commutatorElement
-
-private theorem isQuasisimple_of_simple_nonab {L : Type*} [Group L] (hs : IsSimpleGroup L)
-    (hnc : ∃ a b : L, a * b ≠ b * a) : CFSG.IsQuasisimple L := by
-  have := hs
-  have hc : Subgroup.center L = ⊥ := by
-    rcases (inferInstance : (Subgroup.center L).Normal).eq_bot_or_eq_top with h | h
-    · exact h
-    · exfalso
-      obtain ⟨a, b, hab⟩ := hnc
-      exact hab (Subgroup.mem_center_iff.1 (h ▸ Subgroup.mem_top b) a)
-  refine ⟨?_,
-    ((QuotientGroup.quotientMulEquivOfEq hc).trans QuotientGroup.quotientBot).isSimpleGroup, ?_⟩
-  · refine Group.isPerfect_def.mpr ?_
-    rcases (inferInstance : (commutator L).Normal).eq_bot_or_eq_top with h | h
-    · exfalso
-      obtain ⟨a, b, hab⟩ := hnc
-      have hmem : ⁅a, b⁆ ∈ commutator L :=
-        Subgroup.commutator_mem_commutator (Subgroup.mem_top a) (Subgroup.mem_top b)
-      rw [h, Subgroup.mem_bot, commutatorElement_eq_one_iff_mul_comm] at hmem
-      exact hab hmem
-    · exact h
-  · obtain ⟨a, b, hab⟩ := hnc
-    refine ⟨(a : L ⧸ Subgroup.center L), (b : L ⧸ Subgroup.center L), fun h => hab ?_⟩
-    have := (QuotientGroup.eq (s := Subgroup.center L) (a := a * b) (b := b * a)).mp (by
-      rw [QuotientGroup.mk_mul, QuotientGroup.mk_mul, h])
-    rw [hc, Subgroup.mem_bot] at this
-    exact inv_mul_eq_one.mp this
-
-private theorem perfectInLayer_of_commutator_simple {S : Type*} [Group S] [Finite S]
-    (β : MulAut S) {Γ' : Type*} [Group Γ'] (e : ↥(fixSubgroup β) ≃* Γ')
-    (hs : IsSimpleGroup ↥(commutator Γ')) (hnc : ∃ x y : ↥(commutator Γ'), x * y ≠ y * x) :
-    PerfectInLayer β := by
-  set C := fixSubgroup β with hC
-  have hmap : (commutator ↥C).map e.toMonoidHom = commutator Γ' := by
-    rw [commutator_def, commutator_def, Subgroup.map_commutator,
-      Subgroup.map_top_of_surjective _ e.surjective]
-  let eN : ↥(commutator ↥C) ≃* ↥(commutator Γ') :=
-    ((commutator ↥C).equivMapOfInjective e.toMonoidHom e.injective).trans
-      (MulEquiv.subgroupCongr hmap)
-  have hsC : IsSimpleGroup ↥(commutator ↥C) := eN.isSimpleGroup
-  have hncC : ∃ x y : ↥(commutator ↥C), x * y ≠ y * x := by
-    obtain ⟨x, y, hxy⟩ := hnc
-    exact ⟨eN.symm x, eN.symm y, fun h => hxy (by simpa using congrArg eN h)⟩
-  let N : Subgroup S := (commutator ↥C).map C.subtype
-  have hNC : N.subgroupOf C = commutator ↥C :=
-    Subgroup.comap_map_eq_self_of_injective C.subtype_injective _
-  let eN' : ↥(commutator ↥C) ≃* ↥N :=
-    (commutator ↥C).equivMapOfInjective C.subtype C.subtype_injective
-  have hNn : (N.subgroupOf C).Normal := by rw [hNC]; infer_instance
-  refine CFSG.HardMathSupport.Dickson.SuzukiReeB.perfectInLayer_of_normal_quasisimple β
-    (N := N) (Subgroup.map_subtype_le _) hNn ?_ ?_
-  · have := hsC
-    have hsN : IsSimpleGroup ↥N := eN'.symm.isSimpleGroup
-    have hncN : ∃ x y : ↥N, x * y ≠ y * x := by
-      obtain ⟨x, y, hxy⟩ := hncC
-      exact ⟨eN' x, eN' y, fun h => hxy (by simpa using congrArg eN'.symm h)⟩
-    exact isQuasisimple_of_simple_nonab hsN hncN
-  · refine Group.isSolvable_of_comm fun x y => ?_
-    obtain ⟨x, rfl⟩ := QuotientGroup.mk_surjective x
-    obtain ⟨y, rfl⟩ := QuotientGroup.mk_surjective y
-    rw [← QuotientGroup.mk_mul, ← QuotientGroup.mk_mul, QuotientGroup.eq, hNC]
-    have h1 : (x * y)⁻¹ * (y * x) = ⁅y⁻¹, x⁻¹⁆ := by simp [commutatorElement_def, mul_assoc]
-    rw [h1, commutator_def]
-    exact Subgroup.commutator_mem_commutator (Subgroup.mem_top _) (Subgroup.mem_top _)
-
-private theorem mulAut_congr_conj {G H : Type*} [Group G] [Group H] (e : G ≃* H) (g : G) :
-    MulAut.congr e (MulAut.conj g) = MulAut.conj (e g) := by
-  ext x
-  simp [MulAut.conj_apply]
 
 section Outer
 
@@ -128,7 +60,7 @@ private theorem perfectInLayer_reeG2_outer (m : ℕ) (hv : (TauCeti.LieTypeIndex
   · rintro ⟨g, hg⟩
     apply hout (e.symm g)
     apply (MulAut.congr e).injective
-    rw [mulAut_congr_conj, e.apply_symm_apply]
+    rw [congr_conj_eq, e.apply_symm_apply]
     exact hg
 
 end Outer

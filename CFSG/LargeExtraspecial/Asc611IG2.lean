@@ -44,9 +44,6 @@ theorem comm_cv_smul (x : Fin m → K) :
 
 end Formula
 
-theorem herm_self_eq_zero_or_one' (x : Fin m → K) : herm frob x x = 0 ∨ herm frob x x = 1 :=
-  (frob_eq_self_iff _).mp (herm_self_fixed frob frob_frob x)
-
 section Normal
 
 variable (hm : 3 ≤ m) (he : e * e = 1) {U : Subgroup (PG m)}
@@ -79,7 +76,7 @@ theorem trace_shift {g : SUid frob m} (hg : (QuotientGroup.mk g : PG m) ∈ U)
     rw [hg'def, comm_cv_smul he hge ha haN hgN, hnb, zero_smul, mul_zero, zero_smul,
       add_zero, add_zero]
   have hs' : g' • b + b = τ • invN e a := by
-    rw [hg'b, add_comm b, add_assoc, vec_add_self, add_zero]
+    rw [hg'b, add_comm b, add_assoc, Fischer.Classification.O2Mod.vadd_self, add_zero]
   have hg'N : invN e (g' • b) = invN e b := by
     rw [hg'b, invN_add, invN_smul, invN_invN he, smul_zero, add_zero]
   have hγ : herm frob (g' • b) b = 0 := by
@@ -104,13 +101,13 @@ theorem herm_shift_perp {g : SUid frob m} (hg : (QuotientGroup.mk g : PG m) ∈ 
     (hNa : invN e a ≠ 0) {v : Fin m → K} (hv : invN e v = 0) :
     herm frob (g • a + a) v = 0 := by
   set s := g • a + a with hs
-  have hNs : invN e s = 0 := by rw [hs, invN_add, hgN, vec_add_self]
+  have hNs : invN e s = 0 := by rw [hs, invN_add, hgN, Fischer.Classification.O2Mod.vadd_self]
   have h0 := trace_shift he hUN hUD hg hge ha haN hgN hNa (v := 0) (invN_zero e)
     (by rw [add_zero, ha])
   rw [add_zero] at h0
   have tr : ∀ v, invN e v = 0 → herm frob s v + frob (herm frob s v) = 0 := by
     intro v hv
-    rcases herm_self_eq_zero_or_one' (a + v) with h | h
+    rcases Fischer.Classification.Unitary.herm_self_eq_zero_or_one (a + v) with h | h
     · have h1 := trace_shift he hUN hUD hg hge ha haN hgN hNa hv h
       rw [herm_add_right, map_add] at h1
       linear_combination h1 - h0

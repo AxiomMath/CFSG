@@ -5,6 +5,7 @@ public import CFSG.Quasithin.Vol2.Ch11SecB414L
 public import CFSG.Quasithin.Vol2.Ch11SecB414MP
 public import CFSG.Quasithin.Vol2.Ch11SecB414Defs
 public import CFSG.Quasithin.Vol2.Ch11SecB414G
+import CFSG.Mathlib.Algebra.Field.Action.ConjAct
 
 public section
 

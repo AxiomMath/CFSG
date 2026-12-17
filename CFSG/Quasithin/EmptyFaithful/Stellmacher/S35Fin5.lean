@@ -2,6 +2,8 @@ module
 
 public import CFSG.Quasithin.EmptyFaithful.Stellmacher.S35Fin3
 public import CFSG.Quasithin.EmptyFaithful.Stellmacher.S35Fin2
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
 
 public section
 
@@ -24,7 +26,7 @@ theorem mem_fixW_std_iff (w : orth.W) : w ∈ fixW orth S5Syl ↔ w = 1 ∨ w = 
 
 theorem fixW_std : fixW orth S5Syl = Subgroup.zpowers (vp 4) := by
   ext w
-  rw [mem_fixW_std_iff, mem_zpowers_iff_of_mul_self (vp_mul_self 4)]
+  rw [mem_fixW_std_iff, mem_zpowers_sq (vp_mul_self 4)]
 
 theorem mp_zpowers_vp (g : Perm (Fin 5)) (p : Fin 5) :
     mp g (Subgroup.zpowers (vp p)) = Subgroup.zpowers (vp (g p)) := by

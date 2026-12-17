@@ -5,6 +5,7 @@ public import CFSG.LocalAnalysis.SeitzReduction.OmegaPilotQ2SwapPair
 public import CFSG.LocalAnalysis.SeitzReduction.E8PilotQ2SwapTriangle
 public import CFSG.LocalAnalysis.SeitzReduction.OmegaPilotQ2Minus
 public import CFSG.LocalAnalysis.SeitzReduction.OmegaPilotQ2PlusNbrMain
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -53,7 +54,7 @@ theorem false_of_swapTriangleFrame {P P' : Type} [Group P] [Finite P] [Group P']
     (hinj : Function.Injective Ψ.Ψ) (hrange : Ψ.Ψ.range = centralizerPerfectCore (modelToG e' X)) :
     False := by
   obtain ⟨g, hXD, hS, ⟨q, hq1, hq⟩, hgen⟩ := hF
-  have htC := LinearPilot.mem_centralizer_of_inf_eq_zpowers hKt
+  have htC := mem_centralizer_of_inf_eq_zpowers hKt
   set n : Fin 3 → G := fun a => ((e'.symm (g a) : L) : G) with hndef
   have hn : ∀ a, n a * t = t * n a := fun a =>
     (mem_centralizer_iff.1 htC _ (e'.symm (g a)).2)
@@ -96,7 +97,7 @@ theorem false_of_swapTriangleFrame {P P' : Type} [Group P] [Finite P] [Group P']
         centralizer ((modelToG e' X).map (MulAut.conj (n b)).toMonoidHom : Set G))) = ⊥ := by
     intro a b hab
     rw [hov]
-    exact F4Pilot.center_eq_bot_congr (UnitaryPilot.modelToGEquiv e' _) (hS a b hab).2
+    exact center_eq_bot_congr (UnitaryPilot.modelToGEquiv e' _) (hS a b hab).2
   have hqG : ∀ a b, a < b → ((e'.symm q : L) : G) ∈ perfectCore
       ((modelToG e' D).map (MulAut.conj (n a)).toMonoidHom ⊓
         centralizer ((modelToG e' X).map (MulAut.conj (n b)).toMonoidHom : Set G)) := by
@@ -133,7 +134,7 @@ theorem omegaMinusTwoRowInput_swap_of_frame
           (anisoPerp (K := K) (by omega : 1 ≤ n) b c)) :
     OmegaMinusTwoRowInput .swap := by
   intro G _ _ L hset n hn K _ _ _ b c hirr hK2 e t ht hKt _ hN hr
-  have htC := LinearPilot.mem_centralizer_of_inf_eq_zpowers hKt
+  have htC := mem_centralizer_of_inf_eq_zpowers hKt
   have hKc : Nat.card K = 2 ^ 1 := by rw [hK2, pow_one]
   obtain ⟨Ψ, hinj, hrange⟩ := exists_swapParam_anisoTorus hset hKc (by omega) hirr e htC ht hN hr
   exact false_of_swapTriangleFrame hset
@@ -147,7 +148,7 @@ theorem omegaPlusTwoRowInput_swap_of_frame
         SwapTriangleFrame (plusAnisoTorus m hirr) (plusAnisoPerp (K := K) m b c)) :
     OmegaPlusTwoRowInput .swap := by
   intro G _ _ L hset m hm K _ _ _ b c hirr hK2 e t ht hKt _ hN hr
-  have htC := LinearPilot.mem_centralizer_of_inf_eq_zpowers hKt
+  have htC := mem_centralizer_of_inf_eq_zpowers hKt
   have hKc : Nat.card K = 2 ^ 1 := by rw [hK2, pow_one]
   obtain ⟨Ψ, hinj, hrange⟩ :=
     exists_swapParam_plusAnisoTorus hset hKc (by omega) hirr e htC ht hN hr

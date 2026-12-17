@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HSStd.PumpHSCliqueSpec
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
 
 public section
 
@@ -14,7 +15,7 @@ theorem card_centralizer_three_le
     (hv : orderOf v = 3) : Nat.card ↥(centralizer ({v} : Set Y)) ≤ 720 := by
   obtain ⟨e₀⟩ := hY
   let ε : Y ≃* ↥hs100P := (e₀ : Y ≃* NativeSporadic.HS).trans hs100Equiv
-  rw [card_centralizer_mulEquiv_PH ε v]
+  rw [card_centralizer_congr ε v]
   set u : ↥hs100P := ε v with hu
   have hu3 : orderOf u = 3 := by rw [hu, MulEquiv.orderOf_eq]; exact hv
   set u' : ↥hs100R := Subgroup.inclusion hs100P_le_R u with hu'

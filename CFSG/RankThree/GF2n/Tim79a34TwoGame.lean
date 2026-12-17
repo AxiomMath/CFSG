@@ -1,6 +1,7 @@
 module
 
 public import CFSG.RankThree.GF2n.Basic
+import CFSG.Mathlib.Algebra.Group.Basic
 
 public section
 
@@ -56,19 +57,6 @@ open CFSG.RankThree.GF2n
 
 variable {G : Type} [Group G]
 
-theorem conj_comm_iff_TwoGame (y g x : G) :
-    g * (y * x * y⁻¹) = (y * x * y⁻¹) * g ↔ (y⁻¹ * g * y) * x = x * (y⁻¹ * g * y) := by
-  obtain ⟨c, rfl⟩ : ∃ c, g = y * c * y⁻¹ := ⟨y⁻¹ * g * y, by group⟩
-  have e1 : y⁻¹ * (y * c * y⁻¹) * y = c := by group
-  have e2 : y * c * y⁻¹ * (y * x * y⁻¹) = y * (c * x) * y⁻¹ := by group
-  have e3 : y * x * y⁻¹ * (y * c * y⁻¹) = y * (x * c) * y⁻¹ := by group
-  rw [e1, e2, e3]
-  constructor
-  · intro hh
-    exact mul_left_cancel (mul_right_cancel hh)
-  · intro hh
-    rw [hh]
-
 theorem TIData.localFacts [Finite G] {V Q P M : Subgroup G} {a v₀ b : G}
     (h : TIData V Q P M a v₀ b) : LocalFacts V M a v₀ := by
   refine ⟨?_, ?_, ?_, ?_, ?_⟩
@@ -102,8 +90,8 @@ theorem TIData.localFacts [Finite G] {V Q P M : Subgroup G} {a v₀ b : G}
     have hc : (y⁻¹ * g * y) * a = a * (y⁻¹ * g * y) :=
       (conj_comm_iff_TwoGame y g a).mp hg
     have hcN : conjSubgroup (y⁻¹ * g * y) V = V :=
-      conjSubgroup_eq_self_iff.mpr ((h.M_norm (y⁻¹ * g * y)).mp ((h.M_cent _).mpr hc))
-    apply conjSubgroup_eq_self_iff.mp
+      LargeExtraspecial.S9.TIX.conjSubgroup_eq_self_iff.mpr ((h.M_norm (y⁻¹ * g * y)).mp ((h.M_cent _).mpr hc))
+    apply LargeExtraspecial.S9.TIX.conjSubgroup_eq_self_iff.mp
     have e : g * y = y * (y⁻¹ * g * y) := by group
     rw [← conjSubgroup_mul, e, conjSubgroup_mul, hcN]
   · intro y y' hne

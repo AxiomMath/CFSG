@@ -5,6 +5,7 @@ public import CFSG.Certificates.Kernel.MonsterB.Orb14CoverSoundBase
 
 public import CFSG.Certificates.Kernel.MonsterB.Orb14NetSound
 public import CFSG.Certificates.Kernel.MonsterB.Orb14TreeSound
+import CFSG.Init.Data.Array.Basic
 
 public section
 
@@ -33,7 +34,7 @@ theorem coverStep_sound {gen : Array (Array ℕ)} {N NW : ℕ}
       (hT _ ((htr i h0 hi).1.trans hi)).size hx
   have Iget : ∀ e < 1408, ∀ z : ℕ, (((transArr gen N).map invPermArr)[e]!)[z]! =
       (invPermArr (transArr gen N)[e]!)[z]! := fun e he z => by
-    rw [getElem!_map' invPermArr (by rw [transArr_size]; exact he)]
+    rw [map_get! invPermArr (by rw [transArr_size]; exact he)]
   have Ileft : ∀ e < 1408, ∀ y < N,
       (((transArr gen N).map invPermArr)[e]!)[((transArr gen N)[e]!)[y]!]! = y := by
     intro e he y hy

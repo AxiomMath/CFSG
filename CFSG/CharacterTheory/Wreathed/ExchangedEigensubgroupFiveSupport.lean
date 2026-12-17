@@ -2,6 +2,7 @@ module
 
 public import CFSG.CharacterTheory.Semidihedral.ExchangedEigensubgroups
 public import CFSG.LocalAnalysis.SignalizerFunctor.TwoPrimeOrderSolvability
+import CFSG.Mathlib.FieldTheory.Finite.Basic
 
 public section
 
@@ -11,22 +12,10 @@ open CFSG.Semidihedral CFSG.Semidihedral.ExchangedEigensubgroups
 
 universe u v w
 
-theorem card_GL_two_three : Nat.card (Matrix.GeneralLinearGroup (Fin 2) (ZMod 3)) = 48 := by
-  rw [Matrix.card_GL_field]
-  simp [Fin.prod_univ_two, ZMod.card]
-
-theorem isSolvable_GL_two_three : Group.IsSolvable (Matrix.GeneralLinearGroup (Fin 2) (ZMod 3)) :=
-  CFSG.SignalizerFunctor.Helpers.two_prime_order_solvable _ 2 3 Nat.prime_two Nat.prime_three
-    fun r hr hdvd => by
-      rw [card_GL_two_three, show (48 : ℕ) = 2 ^ 4 * 3 by norm_num] at hdvd
-      rcases (Nat.Prime.dvd_mul hr).mp hdvd with h | h
-      · exact Or.inl ((Nat.prime_dvd_prime_iff_eq hr Nat.prime_two).mp (hr.dvd_of_dvd_pow h))
-      · exact Or.inr ((Nat.prime_dvd_prime_iff_eq hr Nat.prime_three).mp h)
-
 theorem eq_one_of_GL_two_three {J : Type w} [Group J] [Group.IsPerfect J]
     (τ : J →* Matrix.GeneralLinearGroup (Fin 2) (ZMod 3)) (j : J) : τ j = 1 := by
   by_contra h
-  have : Group.IsSolvable (Matrix.GeneralLinearGroup (Fin 2) (ZMod 3)) := isSolvable_GL_two_three
+  have : Group.IsSolvable (Matrix.GeneralLinearGroup (Fin 2) (ZMod 3)) := ClassicalInvolution.Q3.PhilipHall.Frame.TwinPerp23.Lc.Res.isSolvable_gl_two_three
   have : Group.IsPerfect τ.range := Group.IsPerfect.range τ
   have : Nontrivial τ.range := ⟨⟨⟨τ j, j, rfl⟩, 1, fun h' => h (congrArg Subtype.val h')⟩⟩
   exact Group.IsPerfect.not_isSolvable τ.range inferInstance

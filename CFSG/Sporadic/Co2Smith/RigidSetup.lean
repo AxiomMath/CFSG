@@ -45,7 +45,7 @@ theorem frS_zero_ne_one :
     rw [← frS_val (by norm_num), h, Subgroup.coe_one, val_val_one, rowsMatrix_idRows]
   have h2 := eq_of_rowsMatrix_eq (validM_fRows (by norm_num)) validM_idRows
     ((frE_val (by norm_num)).symm.trans h1)
-  have h3 := frameNe_check
+  have h3 := CertificateChecks.KernelCo2SmithS.frameNe_ok
   rw [Native.frameNeOK, h2] at h3
   simp at h3
 

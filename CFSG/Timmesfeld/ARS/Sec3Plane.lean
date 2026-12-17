@@ -2,6 +2,7 @@ module
 
 public import CFSG.Timmesfeld.ARS.Sec3Pairs
 public import CFSG.Timmesfeld.ARS.Sec4Lines
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 

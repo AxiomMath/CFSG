@@ -2,6 +2,8 @@ module
 
 public import CFSG.Quasithin.Vol2.Ch10SecQ9H54
 public import CFSG.Quasithin.Vol2.Ch10SecQ9H11
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Shared.Mathlib.GroupTheory.Index_3
 
 public section
 
@@ -93,12 +95,12 @@ theorem card_inf_centralizer_le (hq2 : q ≠ 2) {P : Subgroup ↥(CFSG.pCore q Y
         rw [Nat.card_congr f.toEquiv, Nat.card_congr Multiplicative.toAdd, Nat.card_fun,
           Nat.card_zmod, Nat.card_fin]
       have : P.Characteristic := hsc.characteristic
-      have hVn : V.Normal := map_normal
+      have hVn : V.Normal := RankThree.PartOne.Sec1510.normal_map_of_characteristic
       have hWN : W ≤ Subgroup.normalizer (V : Set Y) := fun x _ =>
         Subgroup.mem_normalizer_iff.mpr fun h => ⟨fun hh => hVn.conj_mem h hh x, fun hh => by
           have := hVn.conj_mem _ hh x⁻¹
           simpa [mul_assoc] using this⟩
-      have h := SecC.C10P4F.card_sup_mul_card_inf' hWN
+      have h := GH74.GLS.Stage1.Thm3.Sec4.M.card_sup_mul_card_inf hWN
       have hinf : V ⊓ W = ⊥ := (Subgroup.eq_bot_iff_forall _).mpr fun d hd => hWV d hd.2 hd.1
       have hsup : Nat.card (V ⊔ W : Subgroup Y) ≤ q ^ 3 := by
         rw [← h3O]

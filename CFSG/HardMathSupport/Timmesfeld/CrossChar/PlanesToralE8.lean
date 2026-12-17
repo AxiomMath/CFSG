@@ -4,6 +4,8 @@ public import CFSG.HardMathSupport.Timmesfeld.CrossChar.PlanesToralBlocks
 public import CFSG.HardMathSupport.Timmesfeld.Torality.SL3Monomial
 public import CFSG.RankThree.PartOne.KE.E8A2Sigma
 public import CFSG.RankThree.Lattice.SteinbergBIRoots
+import CFSG.Mathlib.Algebra.CharP.Invertible
+import CFSG.Mathlib.FieldTheory.IsAlgClosed.Basic
 
 public noncomputable section
 
@@ -118,21 +120,8 @@ theorem e8A2PairWords_complete :
         l ∈ e8A2PairWords.map Prod.fst := by
   decide +kernel
 
-theorem wordProd_smul_E8 (l : List (Fin Tag.E8.rank)) (v : Fin Tag.E8.rank → ℤ) :
-    (coxeterSystem Tag.E8).wordProd l • v = l.foldr (reflect Tag.E8) v := by
-  induction l with
-  | nil => rw [CoxeterSystem.wordProd_nil, one_smul, List.foldr_nil]
-  | cons i l ih => rw [CoxeterSystem.wordProd_cons, mul_smul, ih, simple_smul, List.foldr_cons]
-
 section
 
-
-theorem iform_self_E8 {α : Fin Tag.E8.rank → ℤ} (hα : IsRoot Tag.E8 α) : iform α α = 2 := by
-  obtain ⟨j, hj⟩ := iform_self_of_isRoot hα
-  have h1 : Tag.E8.symmetrizer j j = 1 := by
-    change (1 : Matrix (Fin 8) (Fin 8) ℤ) j j = 1
-    exact Matrix.one_apply_eq j
-  rw [hj, h1, mul_one]
 
 theorem exists_weyl_a2Pair_E8 {α β : Fin Tag.E8.rank → ℤ} (h : IsA2Pair α β) :
     ∃ v : WeylGroup Tag.E8, v • (Pi.single 0 1 : Fin Tag.E8.rank → ℤ) = α ∧
@@ -162,36 +151,8 @@ theorem exists_weyl_a2Pair_E8 {α β : Fin Tag.E8.rank → ℤ} (h : IsA2Pair α
 
 end
 
-private theorem det_monoM₁ {K : Type*} [Field K] (a b c : K) : (monoM₁ a b c).det = a * b * c := by
-  simp [monoM₁, Matrix.det_fin_three]
-  ring
-
-private theorem three_ne_zero_of_ringChar {L : Type} [Field L] (hL : ringChar L ≠ 3) :
-    (3 : L) ≠ 0 := by
-  intro h
-  have h' : ((3 : ℕ) : L) = 0 := by exact_mod_cast h
-  rw [ringChar.spec] at h'
-  rcases (Nat.dvd_prime Nat.prime_three).1 h' with h1 | h1
-  · exact CharP.ringChar_ne_one h1
-  · exact hL h1
-
-private theorem exists_cube_root_unity (L : Type) [Field L] [IsAlgClosed L] :
-    ∃ ω : L, ω ^ 2 + ω + 1 = 0 := by
-  obtain ⟨ω, hω⟩ := IsAlgClosed.exists_root (Polynomial.X ^ 2 + Polynomial.X + 1 : Polynomial L)
-    (by
-      rw [Polynomial.degree_add_eq_left_of_degree_lt, Polynomial.degree_add_eq_left_of_degree_lt]
-      · simp
-      · simp
-      · rw [Polynomial.degree_add_eq_left_of_degree_lt] <;> simp)
-  exact ⟨ω, by simpa using hω⟩
-
 section
 
-
-theorem weylElt_eq_xUnit_yUnit (L : Type) [Field L] (i : Fin Tag.E8.rank) :
-    weylElt Tag.E8 L i 1 = xUnit Tag.E8 L i 1 * yUnit Tag.E8 L i (-1) * xUnit Tag.E8 L i 1 := by
-  refine Units.ext ?_
-  simp [weylElt, xUnit, yUnit]
 
 theorem xUnit_mem_subsystemGroup13 (L : Type) [Field L] {i : Fin Tag.E8.rank}
     (hi : i ∈ e8support13) (c : L) : xUnit Tag.E8 L i c ∈ subsystemGroup Tag.E8 L e8support13 :=
@@ -313,7 +274,7 @@ theorem a2BlockToral_E8 : A2BlockToral Tag.E8 := by
     obtain ⟨b, rfl⟩ := exists_rootDiagUnit_eq_of_mem_torusGroup ht
     have htor := rhoSigmaE8_torus (L := L) v b
     set d : Fin 3 → Lˣ := fun i => rootChar b (wbE8 v i) with hd
-    obtain ⟨ω, hω⟩ := exists_cube_root_unity L
+    obtain ⟨ω, hω⟩ := exists_root_sq_add_self_add_one L
     have h3 := three_ne_zero_of_ringChar hL
     set a₀ : L := -((d 0 : Lˣ) : L) with ha₀
     set b₀ : L := -((d 1 : Lˣ) : L) with hb₀

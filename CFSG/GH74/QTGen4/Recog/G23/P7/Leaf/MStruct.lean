@@ -2,6 +2,9 @@ module
 
 public import CFSG.GH74.QTGen4.Recog.G23.P7.Leaf.MStructB
 public import CFSG.GH74.QTGen4.Recog.G23.P7.OpenLeaves
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Shared.Quasithin.Recognition.G23TypeDefs
 
 public section
 
@@ -79,12 +82,6 @@ theorem letters_mem_H₂ (hlets : HLetters H H₁ H₂ e) : e 2 ∈ H₂ ∧ e 3
   have h1 : e 3 ∈ Subgroup.closure ({e 2, e 3} : Set G) := Subgroup.subset_closure (by simp)
   rw [hlets.gen₂] at h0 h1
   exact ⟨h0, h1⟩
-
-theorem letters_mem_H (hlets : HLetters H H₁ H₂ e) : e 4 ∈ H := by
-  have : e 4 ∈ Subgroup.closure (Set.range fun i : Fin 5 => e i.castSucc) := by
-    apply Subgroup.subset_closure
-    exact ⟨4, rfl⟩
-  rwa [hlets.gen] at this
 
 theorem letters_t_not_mem (hone : G23One H H₁ H₂) (hlets : HLetters H H₁ H₂ e) :
     e 4 ∉ H₁ ⊔ H₂ := by
@@ -241,17 +238,9 @@ theorem zOf_mem_inf (hF : HFacts H H₁ H₂ e) : zOf e ∈ H₁ ⊓ H₂ := by
     rw [hF.centL₂]; exact Subgroup.mem_sup_right (Subgroup.mem_zpowers _)
   exact Subgroup.mem_inf.mpr ⟨(Subgroup.mem_inf.mp h1).2, (Subgroup.mem_inf.mp h2).2⟩
 
-theorem card_sl2_three : Nat.card SL(2, ZMod 3) = 24 := by
-  rw [Matrix.card_SL_field 2]
-  simp [ZMod.card, Fin.prod_univ_two]
-
-theorem card_H₂_24 (hone : G23One H H₁ H₂) : Nat.card ↥H₂ = 24 := by
-  obtain ⟨ψ⟩ := hone.iso_two
-  rw [Nat.card_congr ψ.toEquiv, card_sl2_three]
-
 theorem card_H₁_24 (hone : G23One H H₁ H₂) : Nat.card ↥H₁ = 24 := by
   obtain ⟨ψ⟩ := hone.iso_one
-  rw [Nat.card_congr ψ.toEquiv, card_sl2_three]
+  rw [Nat.card_congr ψ.toEquiv, sl23_card]
 
 theorem zOf_ne_one [Finite G] (hone : G23One H H₁ H₂) (hlets : HLetters H H₁ H₂ e)
     (hF : HFacts H H₁ H₂ e) : zOf e ≠ 1 := by
@@ -299,7 +288,7 @@ theorem zOf_ne_one [Finite G] (hone : G23One H H₁ H₂) (hlets : HLetters H H�
   have hsq : (u' : G) * (u' : G) = 1 := congrArg Subtype.val hu'sq
   apply hu'ne
   apply Subtype.ext
-  exact eq_one_of_sq_cube hsq hcube
+  exact eq_one_of_mul_self_of_pow_three hsq hcube
 
 end ZFacts
 
@@ -358,9 +347,6 @@ theorem P_pow3_gen (hF : HFacts H H₁ H₂ e) : ∀ p ∈ Psub e, p ^ 3 = 1 := 
 theorem e0_mem_P : e 0 ∈ Psub e := Subgroup.subset_closure (by simp)
 
 theorem e2_mem_P : e 2 ∈ Psub e := Subgroup.subset_closure (by simp)
-
-theorem Pgen_02 (hF : HFacts H H₁ H₂ e) : ∀ p ∈ Psub e, ∃ i j : ℤ, e 0 ^ i * e 2 ^ j = p :=
-  letters_P_gen hF
 
 theorem Pgen_20 (hF : HFacts H H₁ H₂ e) : ∀ p ∈ Psub e, ∃ i j : ℤ, e 2 ^ i * e 0 ^ j = p := by
   have hP : Psub e = Subgroup.closure ({e 2, e 0} : Set G) := by
@@ -447,10 +433,10 @@ theorem vx_one [Finite G] (hone : G23One H H₁ H₂) (hlets : HLetters H H₁ H
       Pcomm := P_comm_gen hF
       σP := e0_mem_P
       τP := e2_mem_P
-      Pgen := Pgen_02 hF
+      Pgen := letters_P_gen hF
       odd := hF.odd_sub
       CP := CP_fact hL hPb hlets hF hone
-      Cσ := by rw [card_of_centComplement hL.v₁.compl, hM1, card_H₂_24 hone]
+      Cσ := by rw [card_of_centComplement hL.v₁.compl, hM1, card_H₂ hone]
       Nσ := hL.v₁.normalizer_eq
       MC := hL.v₁.compl.left_le
       Mnorm := hL.v₁.compl.conj_mem

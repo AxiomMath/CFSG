@@ -25,7 +25,7 @@ theorem exists_chart_of_commuting_roots (hK : Nat.card K = (p ^ f) ^ 2) (hp : p 
     ∃ g : Su K p f (3 + 1),
       R₀ = (LcU K p f (nodePair 3 2 (by norm_num))).map (MulAut.conj g).toMonoidHom ∧
       R₁ = (LcU K p f (nodePair 3 0 (by norm_num))).map (MulAut.conj g).toMonoidHom := by
-  have h2 := two_ne_zero_of_charP_ne_two (K := K) hp
+  have h2 := RankThree.PartOne.Census3.two_ne_zero_of_charP (K := K) hp
   have hn3 : 3 ≤ 3 + 1 := by omega
   obtain ⟨hs1, hs2, -⟩ := spaces_of_commutes_su hK hp hn3 h₀ h₁ hne hR
   have hmat := coe_eq_neg_of_spaces_su h2 h₀ h₁ hs1 hs2
@@ -56,29 +56,6 @@ section Conj
 
 variable {S Y : Type*} [Group S] [Group Y]
 
-theorem ker_comp_conj_le_center (θ : S →* Y) (hker : θ.ker ≤ Subgroup.center S) (g : S) :
-    (θ.comp (MulAut.conj g).toMonoidHom).ker ≤ Subgroup.center S := by
-  intro x hx
-  have h1 : g * x * g⁻¹ ∈ θ.ker := hx
-  have h2 := Subgroup.mem_center_iff.mp (hker h1)
-  rw [Subgroup.mem_center_iff]
-  intro y
-  apply (MulAut.conj g).injective
-  rw [map_mul, map_mul]
-  exact h2 (g * y * g⁻¹)
-
-theorem range_comp_conj (θ : S →* Y) (g : S) :
-    (θ.comp (MulAut.conj g).toMonoidHom).range = θ.range := by
-  ext y
-  constructor
-  · rintro ⟨x, rfl⟩
-    exact ⟨_, rfl⟩
-  · rintro ⟨x, rfl⟩
-    refine ⟨g⁻¹ * x * g, ?_⟩
-    show θ (g * (g⁻¹ * x * g) * g⁻¹) = θ x
-    congr 1
-    group
-
 end Conj
 
 section Stab
@@ -92,14 +69,14 @@ theorem UCtx3.locAut_stab (c : UCtx3 m Ω K z) (nd : UNodes3 c) {t : G} (htz : t
   have hex := c.hex
   have hconj := hΩ.conjInvariant
   have hmemΩz : ∀ L ∈ centralizingMembers Ω {z}, conjSub t L ∈ centralizingMembers Ω {z} :=
-    fun L hL => conjSub_mem_centralizingMembers3 hconj htz hL
+    fun L hL => TypeEPattern.conjSub_mem_centralizingMembers hconj htz hL
   set σ := locAut hconj htz with hσdef
   set ψ := c.d.ψ with hψ
   have hcK : IsClassicalMember3 (conjSub t K) z := by
     have := c.hz.conj t
     rwa [htz] at this
   have hmem : conjSub t K ∈ centralizingMembers Ω {z} :=
-    ⟨hconj t K c.hK, isSubnormal_le hcK.subnormal⟩
+    ⟨hconj t K c.hK, Open.IsSubnormal.le hcK.subnormal⟩
   have hKt : conjSub t K = K :=
     eq_of_locImg_le_Q₀U3 c.hm hΩ hex c.hK c.hz c.hP1 c.hO3 c.d hmem
       (locImg_self_le_Q₀U3 c.hm (hconj t K c.hK) hcK c.d)

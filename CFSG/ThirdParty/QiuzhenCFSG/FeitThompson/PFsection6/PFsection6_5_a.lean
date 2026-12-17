@@ -7,6 +7,8 @@ import CFSG.ThirdParty.QiuzhenCFSG.FeitThompson.BGsection3.lemma_3_2_b
 import CFSG.ThirdParty.QiuzhenCFSG.FeitThompson.GroupAction.Cardinalities
 import CFSG.ThirdParty.QiuzhenCFSG.FeitThompson.PFsection5.PFsection5_7
 import CFSG.ThirdParty.QiuzhenCFSG.FeitThompson.PFsection6.PFsection6_3
+import CFSG.Mathlib.Algebra.Group.Pointwise.Set.Card
+import CFSG.Mathlib.Algebra.Ring.Parity
 
 namespace CFSG
 end CFSG
@@ -104,54 +106,6 @@ public theorem theorem_6_5_a_index_bound
     (theorem_6_3 K M H1 K S SM SH1 T
       h61 hMnorm hH1norm hKnorm hSM hMH1 hH1K le_rfl hnil hSH1 hcohSH1 hgt)
 
-public theorem natCard_actor_dvd_group_card_sub_one
-    {A G : Type*} [Group A] [Finite A] [Group G] [Finite G]
-    [MulDistribMulAction A G]
-    (hfree : ∀ a : A, a ≠ 1 → ∀ g : G, a • g = g → g = 1) :
-    Nat.card A ∣ Nat.card G - 1 := by
-  classical
-  let α := {g : G // g ≠ 1}
-  let : MulAction A α :=
-    { smul := fun a x => ⟨a • (x : G), by
-        intro h
-        apply x.2
-        have h' := congrArg (fun y : G => a⁻¹ • y) h
-        simpa using h'⟩
-      one_smul := by
-        intro x
-        apply Subtype.ext
-        change (1 : A) • (x : G) = (x : G)
-        simp
-      mul_smul := by
-        intro a b x
-        apply Subtype.ext
-        change (a * b) • (x : G) = a • (b • (x : G))
-        rw [mul_smul] }
-  have hstab : ∀ x : α, MulAction.stabilizer A x = ⊥ := by
-    intro x
-    rw [eq_bot_iff]
-    intro a ha
-    have hax : a • x = x := by
-      simpa [MulAction.mem_stabilizer_iff] using ha
-    by_contra ha_not_bot
-    have ha_ne : a ≠ 1 := by
-      intro ha1
-      apply ha_not_bot
-      simp [ha1]
-    have hfix : a • (x : G) = (x : G) := congrArg Subtype.val hax
-    exact x.2 (hfree a ha_ne (x : G) hfix)
-  have hcard_equiv := Nat.card_congr (MulAction.selfEquivOrbitsQuotientProd hstab)
-  have hcardα : Nat.card α = Nat.card G - 1 := by
-    let : Fintype G := Fintype.ofFinite G
-    let : Fintype α := Fintype.ofFinite α
-    rw [Nat.card_eq_fintype_card, Nat.card_eq_fintype_card]
-    change Fintype.card {g : G // g ≠ 1} = Fintype.card G - 1
-    simp
-  rw [hcardα, Nat.card_prod] at hcard_equiv
-  exact ⟨Nat.card (Quotient (MulAction.orbitRel A α)), by
-    rw [mul_comm]
-    exact hcard_equiv⟩
-
 public theorem frobeniusComplement_card_dvd_normal_subgroup_card_sub_one
     {Q : Type*} [Group Q] [Finite Q]
     {K R N : Subgroup Q} [N.Normal]
@@ -160,8 +114,8 @@ public theorem frobeniusComplement_card_dvd_normal_subgroup_card_sub_one
     Nat.card R ∣ Nat.card N - 1 := by
   classical
   have : Subgroup.Normalizes R N := inferInstance
-  exact natCard_actor_dvd_group_card_sub_one
-    (A := R) (G := N) (by
+  exact Glauberman.Dickson.h826_card_actor_dvd_group_card_sub_one
+    (A := R) (E := N) (by
       intro r hr x hfix
       have hconj : (r : Q) * (x : Q) * (r : Q)⁻¹ = (x : Q) := by
         simpa [Subgroup.conjMulDistribMulActionOfLeNormalizer_smul_coe] using
@@ -229,7 +183,7 @@ theorem theorem_6_5_a_quotient_card_eq_relIndex
   have hcardNbar : Nat.card Nbar = H1.relIndex N := by
     simpa [Nbar, q] using theorem_6_5_a_map_card_eq_relIndex (N := N) hH1norm
   have hcardNsub : Nat.card (Nbar.subgroupOf Kbar) = Nat.card Nbar :=
-    natCard_subgroupOf_eq Nbar Kbar hNbarKbar
+    rankThree_card_subgroupOf_eq Nbar Kbar hNbarKbar
   have hquot_mul : Nat.card (Kbar ⧸ Nbar.subgroupOf Kbar) *
         Nat.card (Nbar.subgroupOf Kbar) = Nat.card Kbar := by
     simpa [mul_comm] using
@@ -267,28 +221,6 @@ theorem theorem_6_5_a_isSolvable_map_mk
     rcases hx with ⟨k, hkK, rfl⟩
     exact ⟨⟨k, hkK⟩, rfl⟩
   exact Group.isSolvable_of_surjective hφsurj
-
-public theorem odd_divisor_sub_one_lower_bound
-    {d n : ℕ} (hdodd : Odd d) (hnodd : Odd n)
-    (hngt : 1 < n) (hdvd : d ∣ n - 1) :
-    2 * d + 1 ≤ n := by
-  rcases hdvd with ⟨c, hc⟩
-  have hn_eq : n = d * c + 1 := by
-    have hsucc : n - 1 + 1 = n := Nat.sub_add_cancel (by omega)
-    omega
-  have hc_ne_zero : c ≠ 0 := by
-    intro hc0
-    have : n = 1 := by simpa [hc0] using hn_eq
-    omega
-  have hc_ne_one : c ≠ 1 := by
-    intro hc1
-    have hn_even : Even n := by
-      rw [hn_eq, hc1]
-      simpa [mul_one] using hdodd.add_one
-    exact (Nat.not_odd_iff_even.mpr hn_even) hnodd
-  have hcge : 2 ≤ c := by omega
-  have hmul : d * 2 ≤ d * c := Nat.mul_le_mul_left d hcge
-  omega
 
 public theorem frobeniusQuotientWithKernel_intermediate_lower_bounds
     {L : Type u} [Group L] [Finite L]

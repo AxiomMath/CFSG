@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentClassification.AutL2FactsAModel
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Shared.Mathlib.GroupTheory.Sylow_2
 
 public noncomputable section
 
@@ -163,12 +165,6 @@ theorem exists_nm_of_normalizes_stdT (hodd : IsOddPrimePower (Nat.card F))
   exact exists_nm_of_conj_tor s hμ1 (ν := y) (by rw [inl_tor, inl_tor, hy'])
 
 omit [Finite F] in
-theorem twist_zpow (ε : Bool) (x : Fˣ) (i : ℤ) : twist F ε (x ^ i) = twist F ε x ^ i := by
-  cases ε
-  · rfl
-  · simp
-
-omit [Finite F] in
 @[simp] theorem twist_one (ε : Bool) : twist F ε 1 = 1 := by
   cases ε <;> simp
 
@@ -320,7 +316,7 @@ theorem l2J_model {p f : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) (hf : 1 ≤ f)
   set c := incl F h
   have hTmem : ∀ d : PSL2 F, d ∈ (T : Subgroup (PSL2 F)) ↔ h⁻¹ * d * h ∈ stdT F := by
     intro d
-    rw [← hh, mem_smul_sylow_iff, coe_stdSylow]
+    rw [← hh, GH74.GLS.Bg.L1621.mem_smul_sylow, coe_stdSylow]
   set R' := R.map (MulAut.conj c⁻¹).toMonoidHom
   have hR' : IsPGroup 2 R' := hR.map _
   have hTR' : (stdT F).map (incl F) ≤ R' := by

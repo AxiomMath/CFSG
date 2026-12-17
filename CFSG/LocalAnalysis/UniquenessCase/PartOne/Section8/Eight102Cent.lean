@@ -20,21 +20,14 @@ open CFSG.LocalAnalysis.UniquenessCase.UC6S846 (SigmaStd rhoL rhoL_fix_iff
 variable {G : Type} [Group G] [Finite G]
 
 omit [Finite G] in
-private theorem exists_isSylowOf_ge_of_isPGroup {p : ℕ} [Fact p.Prime] {K P : Subgroup G}
-    (hPK : P ≤ K) (hP : IsPGroup p P) : ∃ S : Subgroup G, IsSylowOf p S K ∧ P ≤ S := by
-  obtain ⟨Q, hQ⟩ := (hP.comap_subtype (K := K)).exists_le_sylow
-  exact ⟨(Q : Subgroup K).map K.subtype, ⟨Q, rfl⟩, fun x hx =>
-    ⟨⟨x, hPK hx⟩, hQ (Subgroup.mem_subgroupOf.2 hx), rfl⟩⟩
-
-omit [Finite G] in
-private theorem isSylowOf_of_maximal {p : ℕ} [Fact p.Prime] {K P : Subgroup G}
+public theorem isSylowOf_of_maximal {p : ℕ} [Fact p.Prime] {K P : Subgroup G}
     (hPK : P ≤ K) (hP : IsPGroup p P)
     (hmax : ∀ T : Subgroup G, T ≤ K → IsPGroup p T → P ≤ T → T = P) : IsSylowOf p P K := by
-  obtain ⟨T, hT, hPT⟩ := exists_isSylowOf_ge_of_isPGroup hPK hP
+  obtain ⟨T, hT, hPT⟩ := PartTwo.sylowOf_ge hPK hP
   rw [← hmax T hT.le hT.isPGroup hPT]
   exact hT
 
-private theorem card_comap_eq_card_ker_mul_card_of_le_range {F H : Type*} [Group F] [Finite F]
+public theorem card_comap_eq_card_ker_mul_card_of_le_range {F H : Type*} [Group F] [Finite F]
     [Group H] (φ : F →* H) {A : Subgroup H} (hA : A ≤ φ.range) :
     Nat.card (A.comap φ) = Nat.card φ.ker * Nat.card A := by
   let ψ : ↥(A.comap φ) →* ↥A := (φ.comp (A.comap φ).subtype).codRestrict A (fun x => x.2)
@@ -61,7 +54,7 @@ private theorem card_comap_eq_card_ker_mul_card_of_le_range {F H : Type*} [Group
   exact hψ.symm
 
 omit [Finite G] in
-private theorem le_centralizer_of_fix {L S C : Subgroup G} {q : ℕ} (hq : q.Prime)
+public theorem le_centralizer_of_fix {L S C : Subgroup G} {q : ℕ} (hq : q.Prime)
     (hq2 : q ≠ 2) (hSL : S ≤ L) (hSq : IsPGroup q S) (hCN : C ≤ normalizer (L : Set G))
     (hCS : C ≤ normalizer (S : Set G))
     (hfix : ∀ (c : G) (_hc : c ∈ C) (hNc : c ∈ normalizer (L : Set G)) (s : G) (hs : s ∈ S),
@@ -91,7 +84,7 @@ theorem pRank_centralizer_le_one {D : Data G} (hSg : SigmaStd D) (h76 : F07.R76S
   have hPL : P ≤ L := hH.2.2.2.2.le
   have hLM : L ≤ D.M := hH.1.1.le
   have : Fact (3 : ℕ).Prime := ⟨by norm_num⟩
-  obtain ⟨S, hSsyl, hPS⟩ := exists_isSylowOf_ge_of_isPGroup (p := 3) (K := D.M)
+  obtain ⟨S, hSsyl, hPS⟩ := PartTwo.sylowOf_ge (p := 3) (K := D.M)
     (hPL.trans hLM) hH.2.2.2.2.isPGroup
   obtain ⟨E, hEP, hEel, hEcard, -⟩ := exists_elemAbelian_nine hK2 hX hH.2.2.2.2
   have hSN : S ≤ normalizer (L : Set G) := hSsyl.le.trans hN
@@ -214,7 +207,7 @@ private theorem exists_rank_two_centralizing_sylow_three {D : Data G} (hSg : Sig
     exact Subgroup.mem_map_of_mem _ (Subgroup.mem_subgroupOf.2 hs)
   exact hfixb c hc hNc ⟨s, hSL hs⟩ hsSb
 
-private theorem two_le_pRank_centralizer_of_sylow {D : Data G} {L P S C : Subgroup G} {p k : ℕ}
+public theorem two_le_pRank_centralizer_of_sylow {D : Data G} {L P S C : Subgroup G} {p k : ℕ}
     (hp : p.Prime) (hLM : L ≤ D.M) (hPsyl : IsSylowOf 3 P L) (hSsyl : IsSylowOf 3 S L)
     (hC : C ≤ D.M ⊓ centralizer (S : Set G)) (hCel : IsElemAbelian p C)
     (hCcard : Nat.card C = p ^ k) (hk : 2 ≤ k) :

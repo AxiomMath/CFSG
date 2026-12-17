@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.Vol2.Ch10SecQ2Cls
 public import CFSG.Quasithin.Vol2.Ch10SecEE3Fix
+import CFSG.Mathlib.GroupTheory.GroupAction.Basic
 
 public section
 
@@ -10,22 +11,6 @@ namespace CFSG.Quasithin.Vol2.Ch10.SecE.C10P02
 open CFSG.Open CFSG.Quasithin CFSG.Quasithin.H13 CFSG.QuasithinUnique
 
 variable {G : Type} [Group G]
-
-theorem centralizer_sup_eq (B B' : Subgroup G) :
-    Subgroup.centralizer ((B ⊔ B' : Subgroup G) : Set G) =
-      Subgroup.centralizer (B : Set G) ⊓ Subgroup.centralizer (B' : Set G) := by
-  refine le_antisymm (le_inf (Subgroup.centralizer_le (le_sup_left : B ≤ B ⊔ B'))
-    (Subgroup.centralizer_le (le_sup_right : B' ≤ B ⊔ B'))) ?_
-  rintro x ⟨hx, hx'⟩
-  have h : B ⊔ B' ≤ Subgroup.centralizer ({x} : Set G) := by
-    refine sup_le (fun b hb => ?_) (fun b hb => ?_)
-    · rw [Subgroup.mem_centralizer_singleton_iff]
-      exact Subgroup.mem_centralizer_iff.mp hx b hb
-    · rw [Subgroup.mem_centralizer_singleton_iff]
-      exact Subgroup.mem_centralizer_iff.mp hx' b hb
-  rw [Subgroup.mem_centralizer_iff]
-  intro y hy
-  exact Subgroup.mem_centralizer_singleton_iff.mp (h hy)
 
 theorem card_union_eq_card_inter_add {ι : Type*} [DecidableEq ι] (s t : Finset ι) :
     (s ∪ t).card = (s ∩ t).card + (symmDiff s t).card := by
@@ -62,7 +47,7 @@ theorem card_inf_mul_pow (hC0 : T ⊓ Subgroup.centralizer (fsuL0 T L : Set G) =
       exact convI_mem_autI hV (Subgroup.mem_inf.mpr ⟨hq i hi1, hq' i hi2⟩) (q i).2
   have hC : B ⊓ B' ⊓ Subgroup.centralizer (fsuVM T L I : Set G) =
       fsuVM T L I ⊓ Subgroup.centralizer ((B ⊔ B' : Subgroup G) : Set G) := by
-    rw [centralizer_sup_eq]
+    rw [LocalAnalysis.UniquenessCase.UC22.InS3.UC49.centralizer_sup_eq_inf]
     calc B ⊓ B' ⊓ Subgroup.centralizer (fsuVM T L I : Set G) =
         (B ⊓ Subgroup.centralizer (fsuVM T L I : Set G)) ⊓
           (B' ⊓ Subgroup.centralizer (fsuVM T L I : Set G)) := by

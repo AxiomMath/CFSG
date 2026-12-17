@@ -88,7 +88,7 @@ theorem rootChar_eqpMatrix_mulVec (q : ℕ)
   have : (Matrix.scalar (Fin Tag.E6.rank) (q : ℤ)) *ᵥ μ = (q : ℤ) • μ := by
     ext i
     rw [Matrix.scalar_apply, Matrix.mulVec_diagonal, Pi.smul_apply, smul_eq_mul]
-  rw [this, rootChar_zsmul, zpow_natCast]
+  rw [this, HardMathSupport.Solomon.Coordinator.ChevQ.E6ThreeInner.fd_rootChar_zsmul, zpow_natCast]
 
 theorem mem_twistedTorus_rootDiagUnit_iffQp [IsAlgClosed L] {q : ℕ}
     (hFr : ∀ c, Fr c = c ^ q) (b : Fin Tag.E6.rank → Lˣ) :
@@ -101,13 +101,13 @@ theorem mem_twistedTorus_rootDiagUnit_iffQp [IsAlgClosed L] {q : ℕ}
   constructor
   · intro h μ
     have h1 := h μ
-    rw [e6W0_smul, CFSG.RankThree.Classical2.rootChar_neg',
+    rw [e6W0_smul, ClassicalInvolution.ModelFacts.twistedE6_rootChar_neg,
       CFSG.RankThree.Chevalley.rootChar_pow_tuple] at h1
     rw [rootChar_eqpMatrix_mulVec, ← h1, mul_inv_cancel]
   · intro h v
     have h1 := h v
     rw [rootChar_eqpMatrix_mulVec] at h1
-    rw [e6W0_smul, CFSG.RankThree.Classical2.rootChar_neg',
+    rw [e6W0_smul, ClassicalInvolution.ModelFacts.twistedE6_rootChar_neg,
       CFSG.RankThree.Chevalley.rootChar_pow_tuple, inv_eq_iff_mul_eq_one]
     exact h1
 

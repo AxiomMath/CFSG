@@ -5,6 +5,11 @@ public import CFSG.RankThree.PartTwo.Sec4.StatementsSporadic
 import CFSG.RankThree.PartTwo.Sec15.Item15Res2ProofJ2
 import CFSG.RankThree.PartTwo.KFacts.KS14HJTwentySeven
 import CFSG.RankThree.PartTwo.Sec6.BThreeCensusOrders
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Mathlib.GroupTheory.Sylow
+import CFSG.Shared.Mathlib.GroupTheory.Sylow_4
 
 public section
 
@@ -12,22 +17,6 @@ namespace CFSG.RankThree.PartTwo.Sec21.Item2113Res2Proof
 
 open CFSG CFSG.RankThree CFSG.RankThree.LocalRank CFSG.RankThree.PartTwo
 open Subgroup
-
-theorem perm_three_center : ∀ p : Equiv.Perm (Fin 3), (∀ q : Equiv.Perm (Fin 3), p * q = q * p) →
-    p = 1 := by
-  decide
-
-set_option maxRecDepth 10000 in
-theorem alt_four_center : ∀ p : alternatingGroup (Fin 4),
-    (∀ q : alternatingGroup (Fin 4), p * q = q * p) → p = 1 := by
-  decide
-
-theorem eq_inv_of_mem_zpowers {X : Type} [Group X] {x y : X} (hx3 : x ^ 3 = 1)
-    (hy : y ∈ zpowers x) (hy1 : y ≠ 1) (hyx : y ≠ x) : y = x⁻¹ := by
-  rcases mem_zpowers_cube hx3 hy with h | h | h
-  · exact absurd h hy1
-  · exact absurd h hyx
-  · rw [h, sq_eq_inv_of_cube hx3]
 
 theorem j2_exists_inv {X : Type} [Group X] [Finite X] (h415 : Sec4.Item4_15)
     (hX : Nonempty (X ≃* CFSG.Blueprint.NativeSporadic.J2)) {x : X} (hx1 : x ≠ 1)
@@ -43,7 +32,7 @@ theorem j2_exists_inv {X : Type} [Group X] [Finite X] (h415 : Sec4.Item4_15)
   have key : ∀ g ∈ normalizer ((zpowers x : Subgroup X) : Set X), g * x ≠ x * g →
       g * x * g⁻¹ = x⁻¹ := by
     intro g hg hgx
-    refine eq_inv_of_mem_zpowers hx3 ((mem_normalizer_iff.mp hg x).mp (mem_zpowers x)) ?_ ?_
+    refine zpowers_order3_eq hx3 ((mem_normalizer_iff.mp hg x).mp (mem_zpowers x)) ?_ ?_
     · intro h
       apply hx1
       have := congrArg (fun y => g⁻¹ * y * g) h
@@ -57,7 +46,7 @@ theorem j2_exists_inv {X : Type} [Group X] [Finite X] (h415 : Sec4.Item4_15)
     have hZx : Z = zpowers x := by
       refine (eq_of_le_of_card_ge (zpowers_le.mpr hxZ) ?_).symm
       rw [hZ3, Nat.card_zpowers, hxo]
-    have hN := Sec15.Proof15Res2.j2_card_normalizer_center h415 hX P
+    have hN := Sec14.Res6Order.card_normalizer_center h415 hX P
     have hC : Nat.card (centralizer (Z : Set X)) = 1080 := by
       rw [Sec6.BThreeCensus.card_of_isExtOf hext, nat_card_alternatingGroup, Nat.card_fin,
         Nat.card_congr Multiplicative.toAdd, Nat.card_zmod]
@@ -82,7 +71,7 @@ theorem j2_exists_inv {X : Type} [Group X] [Finite X] (h415 : Sec4.Item4_15)
       mem_centralizer_iff.mpr fun z hz => (mem_centralizer_iff.mp (mem_inf.mp hz).2 x hxP').symm
     set A := zpowers x ⊔ Z with hAdef
     have hAP : A ≤ P := sup_le hxP inf_le_left
-    have hxA : x ∈ A := mem_sup_left (mem_zpowers x)
+    have hxA : x ∈ A := Subgroup.mem_sup_left (mem_zpowers x)
     have hA9 : Nat.card A = 9 := by
       rw [KFacts.KS14.card_eq_three_mul_card_inf hxC hxZ hx3 le_rfl hxA,
         inf_of_le_right le_sup_right, hZ3]
@@ -148,14 +137,14 @@ theorem exists_inv_of_lBar [Finite G] {L : Subgroup G} {d : G} (hdL : d ∈ L) (
     rw [hy, map_mul, map_mul, map_inv]
     exact hg
   set K : Subgroup L := N ⊔ zpowers d' with hK
-  have hd'K : d' ∈ K := mem_sup_right (mem_zpowers d')
+  have hd'K : d' ∈ K := Subgroup.mem_sup_right (mem_zpowers d')
   have hyK : y ∈ K := by
     have hn : d' * y ∈ N := by
       have : π (d' * y) = 1 := by rw [map_mul, hπy, mul_inv_cancel]
       rwa [QuotientGroup.mk'_apply, QuotientGroup.eq_one_iff] at this
     have : y = d'⁻¹ * (d' * y) := by group
     rw [this]
-    exact mul_mem (inv_mem hd'K) (mem_sup_left hn)
+    exact mul_mem (inv_mem hd'K) (Subgroup.mem_sup_left hn)
   have hyo : orderOf y = 3 := by
     have h := orderOf_injective (MulAut.conj g0).toMonoidHom (MulAut.conj g0).injective d'
     simp only [MulEquiv.coe_toMonoidHom, MulAut.conj_apply] at h
@@ -188,7 +177,7 @@ theorem exists_inv_of_lBar [Finite G] {L : Subgroup G} {d : G} (hdL : d ∈ L) (
     have hyP1 : (⟨y, hyK⟩ : K) ∈ ((hP1.toSylow hidx1 : Sylow 3 K) : Subgroup K) :=
       show (⟨y, hyK⟩ : K) ∈ (zpowers y).subgroupOf K from mem_subgroupOf.mpr (mem_zpowers y)
     have h1 : k * ⟨y, hyK⟩ * k⁻¹ ∈ ((k • hP1.toSylow hidx1 : Sylow 3 K) : Subgroup K) := by
-      rw [Sec14.coe_sylow_smul_eq_map]
+      rw [coe_sylow_smul_eq_map]
       exact mem_map.mpr ⟨_, hyP1, by simp [MulAut.conj_apply]⟩
     rw [hk] at h1
     have h2 : (k * ⟨y, hyK⟩ * k⁻¹ : K) ∈ (zpowers d').subgroupOf K := h1
@@ -210,7 +199,7 @@ theorem exists_inv_of_lBar [Finite G] {L : Subgroup G} {d : G} (hdL : d ∈ L) (
   have hπw : π w = (π d')⁻¹ := by
     rw [hw, map_mul, map_mul, map_inv, hπy, hπk.inv_right.eq, mul_inv_cancel_right]
   have hwd : w = d'⁻¹ := by
-    refine eq_inv_of_mem_zpowers hd'3 hmem ?_ ?_
+    refine zpowers_order3_eq hd'3 hmem ?_ ?_
     · intro h1
       apply hπd1
       rw [h1, map_one] at hπw

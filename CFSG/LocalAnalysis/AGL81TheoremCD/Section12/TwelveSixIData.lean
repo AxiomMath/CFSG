@@ -63,7 +63,7 @@ private theorem isCZeroMember_map_conj_map {X I : Subgroup G} (h : IsCZeroMember
     · rw [← Subgroup.map_commutator, ha.perfect]
     · let ε := CFSG.HardMathSupport.Cooperstein.Proving.quotientPCoreMulEquiv 2
           ((MulAut.conj g).subgroupMap I)
-      have hcomp := CFSG.isComponentOf_map_mulEquiv ε ha.component
+      have hcomp := WeakClosure81.fourFive_isComponentOf_map ε ha.component
       have hbar' : barM I I = ⊤ := by
         unfold barM
         rw [Subgroup.subgroupOf_self, Subgroup.map_top, QuotientGroup.range_mk']

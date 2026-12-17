@@ -88,13 +88,6 @@ variable {K : Type} [Field K]
 @[expose] def lev (g : StatedSp 2 K) : K :=
   ((g : GL (Fin 2 ⊕ Fin 2) K) : Matrix (Fin 2 ⊕ Fin 2) (Fin 2 ⊕ Fin 2) K) ι₀ ι₁
 
-theorem coe_tau_mul_lam {C : Matrix (Fin 2) (Fin 2) K} (hC : Cᵀ = C) (a : K) :
-    (((tau hC * lam a : StatedSp 2 K) : GL (Fin 2 ⊕ Fin 2) K) :
-      Matrix (Fin 2 ⊕ Fin 2) (Fin 2 ⊕ Fin 2) K) =
-      fromBlocks (unitri a) (C * (unitri (-a))ᵀ) 0 (unitri (-a))ᵀ := by
-  rw [Subgroup.coe_mul, Units.val_mul, coe_tau, coe_lam, fromBlocks_multiply]
-  simp
-
 theorem unipotent_facts {g : StatedSp 2 K} (hg : g ∈ unipotent 2 K) :
     ((g : GL (Fin 2 ⊕ Fin 2) K) : Matrix (Fin 2 ⊕ Fin 2) (Fin 2 ⊕ Fin 2) K) *ᵥ Pi.single ι₀ 1 =
         Pi.single ι₀ 1 ∧
@@ -103,14 +96,14 @@ theorem unipotent_facts {g : StatedSp 2 K} (hg : g ∈ unipotent 2 K) :
       (lev g = 0 → g ∈ radical K) := by
   obtain ⟨C, hC, a, rfl⟩ := mem_unipotent_iff.1 hg
   have hlev : lev (tau hC * lam a) = a := by
-    rw [lev, coe_tau_mul_lam]
+    rw [lev, Sp4Inf.coe_tau_mul_lam']
     simp [unitri]
   refine ⟨?_, ?_, fun h0 => ?_⟩
-  · rw [coe_tau_mul_lam]
+  · rw [Sp4Inf.coe_tau_mul_lam']
     ext i
     rw [Matrix.mulVec_single_one]
     rcases i with i | i <;> fin_cases i <;> simp [unitri]
-  · rw [coe_tau_mul_lam, hlev]
+  · rw [Sp4Inf.coe_tau_mul_lam', hlev]
     ext i
     rw [Matrix.mulVec_single_one]
     rcases i with i | i <;> fin_cases i <;> simp [unitri]
@@ -735,10 +728,10 @@ theorem not_mem_aSet {n : ℕ} (hn : 1 ≤ n) (hK : Nat.card K = 2 ^ n)
   have : Finite (MulAut (PairMod (Fin 2 ⊕ Fin 2) K)) := MulEquiv.finite_left
   obtain ⟨hAX, -, hAel, hAc⟩ := id hA
   have hAN : A ≤ pairNormSp K := hAX.trans hXN
-  have hpg := E3.isPGroup_of_isElemAbelian2 hAel
+  have hpg := IsElemAbelian2.isPGroup hAel
   have hrk : 2 * n ≤ rk ↥A := by
     have := E3.le_mQuot_bot_of_mem_aSet hA
-    rwa [mQuot_bot_eq_rk] at this
+    rwa [E3.mQuot_bot_eq_rk] at this
   have hcardA : Nat.card A = 2 ^ rk ↥A := card_eq_two_pow_of_isPGroup hpg
   have hcardA' : 2 ^ (2 * n) ≤ Nat.card A := by
     rw [hcardA]
@@ -770,7 +763,7 @@ theorem aParam_lt {n : ℕ} (hn : 1 ≤ n) (hK : Nat.card K = 2 ^ n)
         push Not at hk
         exact not_mem_aSet hn hK hXN A (E3.aSet_anti (by omega) X hA)
       omega
-    · rw [Set.not_nonempty_iff_eq_empty.mp hne, csSup_empty]
+    · rw [Set.not_nonempty_iff_eq_empty.mp hne, sSup_empty]
       exact Nat.mul_pos (by norm_num) hn
   · omega
 

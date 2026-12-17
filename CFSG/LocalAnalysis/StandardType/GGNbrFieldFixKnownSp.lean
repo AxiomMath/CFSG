@@ -4,6 +4,8 @@ public import CFSG.LocalAnalysis.StandardType.GGNbrFieldFixDefs
 public import CFSG.LocalAnalysis.StandardType.GGRecipeFieldSymplectic
 public import CFSG.RankThree.PartOne.KC.SymplecticSubfieldRadical
 public import CFSG.LocalAnalysis.StandardType.GGNbrInnerWeylFieldVacOther
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.LocalAnalysis.ComponentInitial.SymplecticHigherAutomorphismData
 
 public section
 
@@ -17,15 +19,6 @@ open CFSG.Open (StatedProj StatedSp)
 
 namespace FieldFixSp
 
-theorem eq_one_of_forall_comm {G : Type*} [Group G] [IsSimpleGroup G]
-    (hna : ∃ a b : G, a * b ≠ b * a) {x : G} (h : ∀ g : G, g * x = x * g) : x = 1 := by
-  have hx : x ∈ Subgroup.center G := Subgroup.mem_center_iff.mpr h
-  rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal (Subgroup.center G) with hbot | htop
-  · rwa [hbot, Subgroup.mem_bot] at hx
-  · obtain ⟨a, b, hab⟩ := hna
-    have ha : a ∈ Subgroup.center G := htop ▸ Subgroup.mem_top a
-    exact absurd (Subgroup.mem_center_iff.mp ha b).symm hab
-
 variable {m : ℕ} {K : Type} [Field K]
 
 theorem fieldAut_injective [CharP K 2] [NeZero m] : Function.Injective (fieldAut m K) := by
@@ -34,7 +27,7 @@ theorem fieldAut_injective [CharP K 2] [NeZero m] : Function.Injective (fieldAut
   ext t
   set ρ : TauCeti.GLSymplecticFin.RootSubgroupIndex m := .positiveLong 0
   have h := congrArg (fun α : MulAut (StatedProj (StatedSp m K)) => α (proj m K (elt ρ t))) hσ
-  simp only [fieldAut_proj, AutPSp.fieldSp_elt, MulAut.one_apply] at h
+  simp only [fieldAut_proj, spFieldSp_elt, MulAut.one_apply] at h
   exact elt_injective ρ (AutPSp.proj_injective h)
 
 theorem exists_fixGeom [Finite K] [CharP K 2] [NeZero m] (hm : 3 ≤ m) {n p : ℕ} (hn : 1 ≤ n)
@@ -96,7 +89,7 @@ theorem exists_fixGeom [Finite K] [CharP K 2] [NeZero m] (hm : 3 ≤ m) {n p : �
         _ = y⁻¹ * (fieldAut m K σ y * fieldAut m K σ z * (fieldAut m K σ y)⁻¹) *
               fieldAut m K σ y := by rw [e]
         _ = (y⁻¹ * fieldAut m K σ y) * fieldAut m K σ z := by group
-    have h1 : y⁻¹ * fieldAut m K σ y = 1 := eq_one_of_forall_comm hna hc
+    have h1 : y⁻¹ * fieldAut m K σ y = 1 := GH74.Generic.BProg.B2.ShapeGenS45.eq_one_of_central_of_simple hna hc
     have hy : fieldAut m K σ y = y := by
       have := congrArg (y * ·) h1
       simpa using this
@@ -125,7 +118,7 @@ theorem exists_fixGeom [Finite K] [CharP K 2] [NeZero m] (hm : 3 ≤ m) {n p : �
       simp only [MulAut.conj_apply] at e
       calc g * y = (y * g * y⁻¹) * y := by rw [e]
         _ = y * g := by group
-    have h1 := eq_one_of_forall_comm hna₀ hc
+    have h1 := GH74.Generic.BProg.B2.ShapeGenS45.eq_one_of_central_of_simple hna₀ hc
     have h2 : (⟨y, hy⟩ : ggFixDer (fieldAut m K σ)) = 1 :=
       θ₀.injective (by rw [h1, map_one])
     rw [show y = 1 from congrArg Subtype.val h2, map_one]

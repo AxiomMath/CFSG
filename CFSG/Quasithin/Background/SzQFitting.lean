@@ -4,29 +4,12 @@ public import CFSG.ThirdParty.QiuzhenCFSG.FeitThompson.Fitting.Core
 import CFSG.ThirdParty.QiuzhenCFSG.FeitThompson.Fitting.Centralizer
 public import CFSG.Open.LocalVocabulary
 import CFSG.Assembly.Defs
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Shared.ThirdParty.QiuzhenCFSG.FeitThompson.Fitting.Core
 
 public section
 
 namespace CFSG.Quasithin.SzQ
-
-private theorem mulAut_mul_comm_of_isCyclic (N : Type*) [Group N] [IsCyclic N]
-    (a b : MulAut N) : a * b = b * a := by
-  apply (IsCyclic.mulAutMulEquiv N).injective
-  rw [map_mul, map_mul, mul_comm]
-
-theorem commutator_le_centralizer_of_normal_isCyclic {G : Type*} [Group G]
-    (N : Subgroup G) [N.Normal] [IsCyclic N] :
-    commutator G ≤ Subgroup.centralizer (N : Set G) := by
-  have : IsMulCommutative (MulAut N) := IsMulCommutative.of_comm (mulAut_mul_comm_of_isCyclic N)
-  intro x hx
-  have hker := Group.Abelianization.commutator_le_ker (MulAut.conjNormal (H := N)) hx
-  rw [MonoidHom.mem_ker] at hker
-  rw [Subgroup.mem_centralizer_iff]
-  intro n hn
-  have h := congrArg (fun φ : MulAut N => (φ ⟨n, hn⟩ : G)) hker
-  simp only [MulAut.conjNormal_apply, MulAut.one_apply] at h
-  calc n * x = x * n * x⁻¹ * x := by rw [h]
-    _ = x * n := by group
 
 theorem commutator_le_centralizer_pCore_of_cyclic_sylow
     {K : Type*} [Group K] [Finite K] (A : Subgroup K) (q : ℕ) [Fact q.Prime]
@@ -40,19 +23,7 @@ theorem commutator_le_centralizer_pCore_of_cyclic_sylow
   have hNcyc : IsCyclic ↥(CFSG.pCore q ↥A) :=
     (MulEquiv.isCyclic
       (Subgroup.equivMapOfInjective (CFSG.pCore q ↥A) A.subtype A.subtype_injective)).mpr hmapcyc
-  exact commutator_le_centralizer_of_normal_isCyclic (CFSG.pCore q ↥A)
-
-theorem eq_bot_of_isPGroup_two_of_le_fitting {G : Type*} [Group G] [Finite G]
-    (hcore : CFSG.pCore 2 G = ⊥) {D : Subgroup G} (hD : IsPGroup 2 D)
-    (hDF : D ≤ CFSG.fittingSubgroup G) : D = ⊥ := by
-  have hDF' : IsPGroup 2 (D.subgroupOf (CFSG.fittingSubgroup G)) :=
-    hD.of_equiv (Subgroup.subgroupOfEquivOfLe hDF).symm
-  obtain ⟨P, hP⟩ := hDF'.exists_le_sylow
-  have hPcore : P.map (CFSG.fittingSubgroup G).subtype ≤ CFSG.pCore 2 G :=
-    Sylow.map_le_pCore inferInstance inferInstance 2 P
-  rw [hcore, le_bot_iff] at hPcore
-  rw [eq_bot_iff, ← Subgroup.map_subgroupOf_eq_of_le hDF]
-  exact (Subgroup.map_mono hP).trans hPcore.le
+  exact commutator_le_centralizer_of_isCyclic (CFSG.pCore q ↥A)
 
 theorem pCoreOf_two_ne_bot_of_solvable_of_nonabelian_sylow
     {K : Type*} [Group K] [Finite K]

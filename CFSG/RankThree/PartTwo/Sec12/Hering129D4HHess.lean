@@ -4,6 +4,7 @@ public import CFSG.RankThree.PartTwo.Sec12.Hering129D4HDefs
 public import CFSG.RankThree.PartTwo.Sec12.Hering129KM3
 public import CFSG.CharacterTheory.Semidihedral.CyclicPairFrattini
 public import CFSG.LocalAnalysis.ComponentClassification.CatalogueBHeldSmallCoreLinear
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
 
 public section
 
@@ -67,27 +68,11 @@ theorem exists_conj_of_sl (h12 : x₁ * x₂ = x₂ * x₁) (h1 : x₁ ^ 3 = 1) 
   refine ⟨n, hnN, fun v => ?_⟩
   have h := DFunLike.congr_fun hn (coordEquiv h12 h1 h2 hcard (Multiplicative.ofAdd v))
   have h' := congrArg Subtype.val h
-  rw [Sec4.normalizerMonoidHom_apply_coe hnN, theta_apply_coord, coordEquiv_apply_coe,
+  rw [StandardType.GGRootNorm.coe_normalizerMonoidHom hnN, theta_apply_coord, coordEquiv_apply_coe,
     toAdd_ofAdd] at h'
   exact h'
 
 end Realize
-
-theorem mem_normalizer_of_forall_mem' {G : Type*} [Group G] (S : Subgroup G) [Finite S] {c : G}
-    (h : ∀ s ∈ S, c * s * c⁻¹ ∈ S) : c ∈ Subgroup.normalizer (S : Set G) := by
-  rw [Subgroup.mem_set_normalizer_iff]
-  intro n
-  refine ⟨h n, fun hn => ?_⟩
-  let φ : S → S := fun s => ⟨c * s * c⁻¹, h s s.2⟩
-  have hinj : Function.Injective φ := by
-    intro a b hab
-    have h1 : c * (a : G) * c⁻¹ = c * (b : G) * c⁻¹ := congrArg (fun t : S => (t : G)) hab
-    exact Subtype.ext (by simpa using h1)
-  obtain ⟨s, hs⟩ := Finite.surjective_of_injective hinj ⟨c * n * c⁻¹, hn⟩
-  have h2 : c * (s : G) * c⁻¹ = c * n * c⁻¹ := congrArg (fun t : S => (t : G)) hs
-  have h3 : (s : G) = n := by simpa using h2
-  rw [← h3]
-  exact s.2
 
 theorem pt_e1 {G : Type} [Group G] {x₁ x₂ : G} (h1 : x₁ ^ 3 = 1) (h2 : x₂ ^ 3 = 1) :
     pt x₁ x₂ ![1, 0] = x₁ := by
@@ -244,7 +229,7 @@ theorem hessF_of_noRefl (h12 : x₁ * x₂ = x₂ * x₁) (h1 : x₁ ^ 3 = 1) (h
     trivial hF1 hF2 ht1 (Or.inl ht2) hdet
   have : Finite (Subgroup.zpowers x₁ ⊔ Subgroup.zpowers x₂ : Subgroup G) :=
     Nat.finite_of_card_ne_zero (by rw [hcard]; norm_num)
-  refine ⟨hab, hcard9, hx₁F, mem_normalizer_of_forall_mem' _ hwF, hcomm, hnt, ?_,
+  refine ⟨hab, hcard9, hx₁F, mem_normalizer_of_forall_mem _ hwF, hcomm, hnt, ?_,
     ?_⟩
   ·
     intro f hf hf1

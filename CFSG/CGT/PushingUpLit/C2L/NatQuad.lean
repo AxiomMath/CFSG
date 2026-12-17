@@ -4,26 +4,13 @@ public import CFSG.CGT.PushingUpLit.BHS.BlockStatements
 public import CFSG.Timmesfeld.RankOne.Defs
 import CFSG.Timmesfeld.ARS.NaturalModule
 import CFSG.LinearAlgebra.LinearGroups.Perfect
+import CFSG.Mathlib.FieldTheory.Finite.GaloisField
 
 public section
 
 namespace CFSG.CGT.PushingUpLit.C2L
 
 open scoped Matrix
-
-private theorem nq_exists_four {n : ℕ} (hn : 2 ≤ n) :
-    ∃ s : Finset (GaloisField 2 n), s.card = 4 := by
-  let _ : Fintype (GaloisField 2 n) := Fintype.ofFinite _
-  have hcard : Fintype.card (GaloisField 2 n) = 2 ^ n := by
-    rw [Fintype.card_eq_nat_card]
-    exact GaloisField.card 2 n (by omega)
-  have h2 : 4 ≤ Fintype.card (GaloisField 2 n) := by
-    rw [hcard]
-    calc 4 = 2 ^ 2 := by norm_num
-      _ ≤ 2 ^ n := Nat.pow_le_pow_right (by norm_num) hn
-  obtain ⟨t, -, ht⟩ := Finset.exists_subset_card_eq
-    (s := (Finset.univ : Finset (GaloisField 2 n))) (n := 4) (by simpa using h2)
-  exact ⟨t, ht⟩
 
 private theorem nq_commute_of_perfect {G S : Type*} [Group G] [Group S] [Group.IsPerfect S]
     {X W : Subgroup G} (hW : ∀ a ∈ W, ∀ b ∈ W, a * b = b * a)
@@ -180,7 +167,7 @@ theorem isNatSL_of_quadratic {G : Type} [Group G] [Finite G] {n : ℕ} (hn : 2 �
     exact ⟨x, Subgroup.mem_subgroupOf.1 hx, rfl⟩
   have hSL : Group.IsPerfect (Matrix.SpecialLinearGroup (Fin 2) K) :=
     CFSG.LinearGroups.special_linear_isPerfect (K := K) (n := 2) le_rfl
-      (Or.inr (nq_exists_four hn))
+      (Or.inr (exists_finset_card_four_galoisField hn))
   have hfix : ∀ v : Additive (↥W ⧸ N),
       (∀ g : Matrix.SpecialLinearGroup (Fin 2) K, g • v = v) → v = 0 := by
     intro v hv

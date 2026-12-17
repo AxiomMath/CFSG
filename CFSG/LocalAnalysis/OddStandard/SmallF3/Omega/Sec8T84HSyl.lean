@@ -30,7 +30,7 @@ theorem exists_conj_into_hPO (hQ : Q.Nondegenerate) (hdim : Module.finrank (ZMod
   have hsylPO : IsSylow2Of (hPO fr) N := by
     refine ⟨hPOle, hPO2, ?_⟩
     intro hdvd
-    obtain ⟨R, hRsyl, hleR⟩ := exists_isSylow2Of_ge hPO2 hPOle
+    obtain ⟨R, hRsyl, hleR⟩ := sec68_exists_sylow_ge hPO2 hPOle
     have : Finite R := Subtype.finite
     obtain ⟨m, hRm⟩ := hRsyl.2.1.exists_card_eq
     have hdvdR : 2 ^ m ∣ 2 ^ 10 * 25515 := by
@@ -56,7 +56,7 @@ theorem exists_conj_into_hPO (hQ : Q.Nondegenerate) (hdim : Module.finrank (ZMod
       rw [Nat.card_zpowers, pow_one]
       exact orderOf_dvd_iff_pow_eq_one.mpr ht2)
   have hZle : Subgroup.zpowers t ≤ N := Subgroup.zpowers_le.mpr ht
-  obtain ⟨S, hSsyl, hZS⟩ := exists_isSylow2Of_ge hZ2 hZle
+  obtain ⟨S, hSsyl, hZS⟩ := sec68_exists_sylow_ge hZ2 hZle
   obtain ⟨a, haN, ha⟩ := IsSylow2Of.exists_conj_mem hsylPO hSsyl
   have htS : t ∈ S := hZS (Subgroup.mem_zpowers t)
   have hconj : a⁻¹ * t * a ∈ hPO fr := (ha t).mp htS

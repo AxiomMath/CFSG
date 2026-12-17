@@ -97,11 +97,6 @@ structure KConf {K : Type*} [Group K] (P Zp : Subgroup K) (c : K) : Prop where
   c_five : c ^ 5 = 1
   fpf : ∀ p ∈ P, c * p * c⁻¹ * p⁻¹ ∈ Zp → p ∈ Zp
 
-theorem commutator_map_subtype {M : Type*} [Group M] (R : Subgroup M) :
-    (_root_.commutator ↥R).map R.subtype = ⁅R, R⁆ := by
-  rw [_root_.commutator_def, Subgroup.map_commutator, ← MonoidHom.range_eq_map,
-    Subgroup.range_subtype]
-
 theorem _root_.CFSG.GH74.Uniqueness.SU.SU8.UAbs.UData.of_conf {M : Type*} {Hb : Type} [Group M]
     [Group Hb] {R Z : Subgroup M} {y z : M}
     (d : ConfData R Z y) (ε : ↥R →* Hb) (hε : Function.Injective ε) (yb : Hb)
@@ -154,7 +149,7 @@ theorem _root_.CFSG.GH74.Uniqueness.SU.SU8.UAbs.UData.of_conf {M : Type*} {Hb : 
     rw [this, map_one]
   · rintro _ ⟨a, ha, rfl⟩
     have h1 : (a : M) ∈ ⁅R, R⁆ := d.Z_comm ((hmemZ a).mp ha)
-    rw [← commutator_map_subtype] at h1
+    rw [← Subgroup.map_subtype_commutator] at h1
     obtain ⟨v, hv, hva⟩ := h1
     have hva' : v = a := Subtype.ext hva
     rw [← hva']

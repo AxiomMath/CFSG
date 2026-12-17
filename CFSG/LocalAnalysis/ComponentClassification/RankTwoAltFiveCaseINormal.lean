@@ -2,6 +2,9 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.RankTwoAltFiveInvol
 public import CFSG.LocalAnalysis.ComponentClassification.RankTwoAltCenter
+import CFSG.LocalAnalysis.ComponentClassification.StandardSubgroupAPI
+import CFSG.Shared.LocalAnalysis.ComponentClassification.AschbacherTightEmbeddingData
+import CFSG.Shared.LocalAnalysis.ComponentClassification.TightEmbeddingConjugate
 
 public section
 
@@ -26,7 +29,7 @@ theorem c5_ne_one : c5 ≠ 1 := by decide
 theorem sec3_of_le {A R : Subgroup G} (hA : Hyp31 A) (eA : ↥A ≃* A5)
     (hR : IsSylowOf 2 R (centralizer (A : Set G))) {x : G} (hx : rightConjugate R x ≤ A) :
     Sec3 A R (rightConjugate R x) x := by
-  refine ⟨hA, hR, fun hxN => ?_, AschbacherTheorem3.isSylowOf_rightConjugate hR x, ?_⟩
+  refine ⟨hA, hR, fun hxN => ?_, RankTwoSporadic.J2End.isSylowOf_conj hR x, ?_⟩
   · have hK : rightConjugate (centralizer (A : Set G)) x = centralizer (A : Set G) := by
       rw [rightConjugate_eq_self_iff, normalizer_centralizer_eq hA.standard]
       exact hxN
@@ -100,7 +103,7 @@ theorem caseIPair_of (h32 : Lemma32) (h332 : Lemma33Two) {A R T : Subgroup G} {g
   obtain ⟨hR4, -, -, -⟩ := card_sec3V h32 h332 hc.hyp eA hc.sylowR hc.not_mem hc.sylowT
     hc.le_centralizer
   have hstd := hc.hyp.standard
-  have hKte := tightlyEmbedded_centralizer hstd
+  have hKte := standardComponentIsStandard.tightlyEmbedded_centralizer hstd
   have hgK : g ∉ normalizer (centralizer (A : Set G) : Set G) := by
     rw [normalizer_centralizer_eq hstd]
     exact hc.not_mem
@@ -110,7 +113,7 @@ theorem caseIPair_of (h32 : Lemma32) (h332 : Lemma33Two) {A R T : Subgroup G} {g
   · rw [centralizer_rightConjugate]
     exact hc.sylowT
   · rw [centralizer_rightConjugate]
-    exact tightlyEmbedded_rightConjugate hKte g
+    exact CGT.PushingUpLit.LIT.Foote.tightlyEmbedded_conj hKte g
   · ext x
     rw [centralizer_rightConjugate, mem_normalizer_rightConjugate_iff,
       mem_normalizer_rightConjugate_iff, normalizer_centralizer_eq hstd]

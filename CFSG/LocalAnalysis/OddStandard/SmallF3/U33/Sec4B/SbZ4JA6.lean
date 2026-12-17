@@ -134,7 +134,7 @@ theorem z4j_tt_odd :
 
 theorem z4j_card_U : Nat.card ↥(ctxU t tau x₁ x₂ lam) = 2 ^ 9 := by
   have hfac : (3 * 2 ^ 9).factorization 2 = 9 := by
-    rw [Nat.factorization_mul (by norm_num) (by norm_num), Finsupp.add_apply,
+    rw [Nat.factorization_mul (by norm_num) (by norm_num), add_apply,
       Nat.factorization_eq_zero_of_not_dvd (by norm_num : ¬ 2 ∣ 3),
       Nat.factorization_pow_self Nat.prime_two]
   rw [S4B.card_eq_of_isSylowIn hz.U_sylow, hz.card_M, hfac]

@@ -4,6 +4,7 @@ public import CFSG.Quasithin.EmptyFaithful.SBc2SzCore
 public import CFSG.Quasithin.Vol2.GoldschmidtCor332Bender
 public import CFSG.LocalAnalysis.UniquenessCase.UC1K45SzFix
 public import CFSG.RankThree.PartTwo.Sec16.KS16ProofSzFix
+import CFSG.Mathlib.GroupTheory.Nilpotent
 
 public section
 
@@ -41,7 +42,7 @@ theorem szBorel_holds : SzBorel := by
   obtain ⟨T, hRT⟩ := hR2.exists_le_sylow
   obtain ⟨-, -, D, hD, -⟩ := CFSG.Quasithin.SBc2.exists_data hS T
   exact ⟨T, CFSG.Quasithin.H13.Cor332.normalizer_le_of_stronglyEmbedded hD.se hRne hRT,
-    CFSG.Quasithin.H13.Cor332.isSolvable_normalizer_of_cyclic T.isPGroup hD.cyc hD.sup⟩
+    isSolvable_normalizer_of_sup T.isPGroup hD.cyc hD.sup⟩
 
 theorem szOutOdd_holds : SzOutOdd := by
   intro S _ _ f hS

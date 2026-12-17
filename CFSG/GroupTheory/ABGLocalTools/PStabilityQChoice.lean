@@ -4,6 +4,8 @@ public import CFSG.GroupTheory.ABGLocalTools.PStabilitySL2Props
 public import CFSG.GroupTheory.ABGLocalTools.PStabilityQSL2
 import Mathlib.Tactic.NormNum.Prime
 public import CFSG.ThirdParty.QiuzhenCFSG.FeitThompson.PCore.PCore
+import CFSG.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
 
 public section
 
@@ -25,7 +27,7 @@ theorem apply_one_zero_ne_zero_of_orderOf [Finite F] {p : ℕ} [Fact p.Prime] (h
   have : Fintype F := Fintype.ofFinite F
   have hpp : p.Prime := Fact.out
   intro h0
-  have hdet := det_eq g
+  have hdet := entries_det g
   rw [h0, mul_zero, sub_zero] at hdet
   have hg00 : g 0 0 ≠ 0 := left_ne_zero_of_mul_eq_one hdet
   have hgp : g ^ p = 1 := by rw [← hg]; exact pow_orderOf_eq_one g
@@ -52,7 +54,7 @@ theorem apply_one_zero_ne_zero_of_orderOf [Finite F] {p : ℕ} [Fact p.Prime] (h
     ext i j
     fin_cases i <;> fin_cases j <;> simp [hg1, hg11, h0]
   have hq : g ^ Fintype.card F = 1 := by
-    rw [hgu, uT_pow, FiniteField.cast_card_eq_zero, zero_mul]
+    rw [hgu, uT_pow, Nat.cast_card_eq_zero, zero_mul]
     apply Subtype.ext
     rw [coe_uT, Matrix.SpecialLinearGroup.coe_one]
     simp [Matrix.one_fin_two]

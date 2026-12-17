@@ -6,6 +6,7 @@ public import CFSG.Quasithin.EmptyFaithful.S141
 public import CFSG.Quasithin.Vol2.Ch3Basic
 public import CFSG.Quasithin.Background.A3ComponentsCore
 public import CFSG.Quasithin.EmptyFaithfulMultiple.TheoremE
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -16,33 +17,6 @@ open CFSG.Open CFSG.Quasithin CFSG.LieType.BorelTits
 section General
 
 variable {G : Type*} [Group G]
-
-private theorem le_centralizer_omegaOneCenter (T : Subgroup G) :
-    T ≤ Subgroup.centralizer (quasithinOmegaOneCenter T : Set G) :=
-  Subgroup.le_centralizer_iff.mp
-    (((Subgroup.closure_le _).mpr fun _ hz => hz.1 :
-      quasithinOmegaOneCenter T ≤ T ⊓ Subgroup.centralizer (T : Set G)).trans inf_le_right)
-
-private theorem le_normalizer_inf_centralizer {M V : Subgroup G}
-    (hV : M ≤ Subgroup.normalizer (V : Set G)) :
-    M ≤ Subgroup.normalizer ((M ⊓ Subgroup.centralizer (V : Set G) : Subgroup G) : Set G) := by
-  have key : ∀ g ∈ Subgroup.normalizer (V : Set G), ∀ c ∈ Subgroup.centralizer (V : Set G),
-      g * c * g⁻¹ ∈ Subgroup.centralizer (V : Set G) := by
-    intro g hg c hc
-    rw [Subgroup.mem_centralizer_iff] at hc ⊢
-    intro v hv
-    have hv' : g⁻¹ * v * g ∈ V := (Subgroup.mem_normalizer_iff''.mp hg v).mp hv
-    have h := hc _ hv'
-    calc v * (g * c * g⁻¹) = g * ((g⁻¹ * v * g) * c) * g⁻¹ := by group
-      _ = g * (c * (g⁻¹ * v * g)) * g⁻¹ := by rw [h]
-      _ = g * c * g⁻¹ * v := by group
-  intro g hg
-  refine Subgroup.inf_normalizer_le_normalizer_inf
-    (Subgroup.mem_inf.mpr ⟨Subgroup.le_normalizer hg, ?_⟩)
-  rw [Subgroup.mem_normalizer_iff]
-  intro c
-  refine ⟨fun hc => key g (hV hg) c hc, fun hc => ?_⟩
-  simpa [mul_assoc] using key g⁻¹ (inv_mem (hV hg)) _ hc
 
 variable [Finite G]
 
@@ -83,7 +57,7 @@ theorem stmt1542One_of (h1413 : Input1413) (h1273 : Input127Three)
       (hcore.trans (Subgroup.centralizer_le (le_conjClosure _ _)))
   have hHC : Ls ⊔ (S : Subgroup G) ≤
       Subgroup.centralizer (quasithinOmegaOneCenter (S : Subgroup G) : Set G) :=
-    sup_le hLsC (le_centralizer_omegaOneCenter _)
+    sup_le hLsC (le_centralizer_omegaOneCenter_self _)
   obtain ⟨M₁, M₂, hne, hM₁, hM₂, hCM₁, hCM₂⟩ := hyp.two_centralizer_maximal
   have huniq := h1273 G _ hyp.simple hyp.nonabelian hyp.qtke hyp.sylow Ls hLsmax
   exact hne ((huniq.2 M₁ ⟨hM₁, hHC.trans hCM₁⟩).trans (huniq.2 M₂ ⟨hM₂, hHC.trans hCM₂⟩).symm)
@@ -121,7 +95,7 @@ theorem stmt15411_of {G : Type} [Group G] [Finite G] {T : Subgroup G}
       ((conjClosure_le_centerOf_pCoreOf M S hM.2 hF le_rfl).1.trans inf_le_right)
   ·
     refine le_pCoreOf_of_le_normalizer 2 inf_le_left
-      (le_normalizer_inf_centralizer (le_normalizer_conjClosure _ M)) ?_
+      (s14111_le_normalizer_inf_centralizer (le_normalizer_conjClosure _ M)) ?_
     exact S.isPGroup.to_le (inf_le_right.trans
       ((Subgroup.centralizer_le (le_conjClosure _ M)).trans hCZ.le))
 

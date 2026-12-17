@@ -1,6 +1,9 @@
 module
 
 public import CFSG.LocalAnalysis.OddStandard.AltStdSecSwapHom
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.Logic.Equiv.Basic
+import CFSG.Shared.Mathlib.Algebra.Group.Basic
 
 public section
 
@@ -11,10 +14,6 @@ open Subgroup Equiv Equiv.Perm CFSG.Permutation.SymmetricCoxeter CFSG.CGT.Pushin
 variable {G : Type*} [Group G] {z : G} {m : ℕ}
 
 @[expose] def xs (D : SwapData z (m + 1)) (i : ℕ) : G := (D.ι (adjSwap m i) : G)
-
-theorem adjSwap_isSwap {i : ℕ} (hi : i < m) : (adjSwap m i).IsSwap := by
-  rw [adjSwap_of_lt hi]
-  exact ⟨_, _, by simp [Fin.ext_iff], rfl⟩
 
 theorem adjSwap_inj {i j : ℕ} (hi : i < m) (hj : j < m) (h : adjSwap m i = adjSwap m j) :
     i = j := by

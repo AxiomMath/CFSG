@@ -8,6 +8,8 @@ public import CFSG.Assembly.ComponentTypeDefs
 public import CFSG.Assembly.LowTwoRankDefs
 public import CFSG.Assembly.RankThreeEvenDefs
 public import CFSG.Quasithin.Background.E1Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Shared.Mathlib.GroupTheory.Sylow_4
 
 public section
 
@@ -37,7 +39,7 @@ theorem exists_normal_threePrime_layer {G : Type} [Group G] [Finite G] {B : Subg
     rw [hE, Subgroup.map_iSup]
     refine iSup_le fun i => ?_
     have hcomp : CFSG.Open.IsComponentOf (i.1.map (MulAut.conj g).toMonoidHom) ⊤ := by
-      have h := CFSG.isComponentOf_map_mulEquiv (MulAut.conj g) i.2.1
+      have h := WeakClosure81.fourFive_isComponentOf_map (MulAut.conj g) i.2.1
       rwa [Subgroup.map_top_of_surjective _ (MulAut.conj g).surjective] at h
     have hcard : ¬ 3 ∣ Nat.card ↥(i.1.map (MulAut.conj g).toMonoidHom) := by
       rw [Subgroup.card_map_of_injective (MulAut.conj g).injective]
@@ -100,7 +102,7 @@ theorem exists_threePrime_sylow_overgroup {U : Subgroup S} (T : Sylow 2 S)
     have hgP : g ∈ P := hTU hg
     have hgE : Etilde.map (MulAut.conj g).toMonoidHom = Etilde :=
       Subgroup.mem_normalizer_iff_map_conj_eq.mp
-        (CFSG.ABGLocalTools.le_normalizer_map_subtype P E' hgP)
+        (le_normalizer_map_subtype' P E' hgP)
     have hgT : (T : Subgroup S).map (MulAut.conj g).toMonoidHom = (T : Subgroup S) :=
       Subgroup.mem_normalizer_iff_map_conj_eq.mp hg
     rw [Subgroup.mem_normalizer_iff_map_conj_eq]
@@ -177,7 +179,7 @@ theorem exists_threePrime_sylow_overgroup {U : Subgroup S} (T : Sylow 2 S)
     have hmeet : B ⊓ (TQ : Subgroup Q) ≠ ⊥ := by
       have hlt : (⊥ : Subgroup ↥B) < (BSyl : Subgroup ↥B) :=
         lt_of_le_of_ne bot_le (Ne.symm hBSylne)
-      obtain ⟨x, hx, hx0⟩ := _root_.IsConcreteLE.exists_of_lt hlt
+      obtain ⟨x, hx, hx0⟩ := _root_.exists_mem_notMem_of_lt hlt
       intro hbot
       have hxT : (Subgroup.inclusion hBM x : ↥M) ∈ (TQ : Subgroup Q).subgroupOf M :=
         hP₂TM (Subgroup.mem_map_of_mem (Subgroup.inclusion hBM) hx)
@@ -202,7 +204,7 @@ theorem exists_threePrime_sylow_overgroup {U : Subgroup S} (T : Sylow 2 S)
       intro hbot
       have hlt : (⊥ : Subgroup Q) < B ⊓ (TQ : Subgroup Q) :=
         lt_of_le_of_ne bot_le (Ne.symm hmeet)
-      obtain ⟨y, hy, hy0⟩ := _root_.IsConcreteLE.exists_of_lt hlt
+      obtain ⟨y, hy, hy0⟩ := _root_.exists_mem_notMem_of_lt hlt
       have hmem : (⟨y, hy.1⟩ : ↥B) ∈ ψ.ker := by
         have h2 : (QuotientGroup.mk' (Subgroup.subgroupOf (TQ : Subgroup Q) M))
             (Subgroup.inclusion hBM ⟨y, hy.1⟩) = 1 :=
@@ -250,7 +252,7 @@ theorem exists_threePrime_sylow_overgroup {U : Subgroup S} (T : Sylow 2 S)
       omega
     have hEtilde3 : ¬ 3 ∣ Nat.card Etilde := by
       have hcard : Nat.card ↥E' = Nat.card ↥V * Nat.card ↥E :=
-        CFSG.ABGLocalTools.card_comap_mk' V E
+        HardMathSupport.Timmesfeld.Balance.Alt.card_comap_mk V E
       rw [show Nat.card Etilde = Nat.card ↥E' from
         Subgroup.card_map_of_injective P.subtype_injective, hcard]
       intro h3
@@ -264,10 +266,10 @@ theorem exists_threePrime_sylow_overgroup {U : Subgroup S} (T : Sylow 2 S)
       have h32 : 3 ∣ 2 := Nat.Prime.dvd_of_dvd_pow Nat.prime_three h3
       omega
     have hnorm : (T : Subgroup S) ≤ Subgroup.normalizer (Etilde : Set S) :=
-      Subgroup.le_normalizer.trans (hTU.trans (CFSG.ABGLocalTools.le_normalizer_map_subtype P E'))
+      Subgroup.le_normalizer.trans (hTU.trans (le_normalizer_map_subtype' P E'))
     have hformula :=
-      CFSG.EvenSmallLie.UnitarySix.YamadaQ.card_sup_mul_card_inf_of_normalizes
-        (X := (T : Subgroup S)) (N := Etilde) hnorm
+      card_sup_mul_card_inf_of_normalizes
+        (H := (T : Subgroup S)) (N := Etilde) hnorm
     rw [sup_comm] at hformula
     intro h3
     have h3' : 3 ∣ Nat.card ↥(Etilde ⊔ (T : Subgroup S)) *

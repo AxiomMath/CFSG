@@ -97,7 +97,7 @@ theorem secData3_nbrCoreFam [IsSimpleGroup G] {Ω : Set (Subgroup G)} {K J : Sub
   · rintro n hn _ ⟨N, hN, rfl⟩
     refine ⟨conjSub n N, conjSub_mem_omegaNbr_of_conjSub_eq hΩ (hCM n hn) hN, ?_⟩
     have e := exactCore3_conjSub n a N
-    rw [conj_eq_of_mem_centralizer_singleton hn] at e
+    rw [t_conj_of_mem_C hn] at e
     exact e.symm
   · rintro _ ⟨N, hN, rfl⟩
     obtain ⟨b, hb⟩ := hΩ.exists_uniqueInvolution hN.1

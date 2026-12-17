@@ -1,6 +1,7 @@
 module
 
 public import CFSG.FeitThompson.Foundations.SubgroupOrderAndIndex
+import CFSG.Shared.Mathlib.GroupTheory.Coset.Card_2
 
 open Pointwise MulAction
 
@@ -78,13 +79,9 @@ theorem natCard_orbit_eq_index_stabilizer :
     Nat.card (orbit G x) = (stabilizer G x).index := by
   rw [← natCard_range_leftCoset_stabilizer, natCard_range_leftCoset]
 
-theorem natCard_orbit_mul_natCard_stabilizer :
-    Nat.card (orbit G x) * Nat.card (stabilizer G x) = Nat.card G := by
-  rw [← natCard_range_leftCoset_stabilizer, ← natCard_eq_natCard_range_leftCoset_mul_natCard]
-
 theorem natCard_orbit_eq_natCard_div_natCard_stabilizer [Finite G] :
     Nat.card (orbit G x) = Nat.card G / Nat.card (stabilizer G x) :=
-  (Nat.div_eq_of_eq_mul_left Nat.card_pos (natCard_orbit_mul_natCard_stabilizer x).symm).symm
+  (Nat.div_eq_of_eq_mul_left Nat.card_pos (QuasithinUnique.Vol2Native.L239.card_orbit_mul_card_stabilizer x).symm).symm
 
 end
 

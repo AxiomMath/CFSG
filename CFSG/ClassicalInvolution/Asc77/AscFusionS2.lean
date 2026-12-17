@@ -3,6 +3,7 @@ module
 public import CFSG.ClassicalInvolution.Asc77.AscFusionS1
 public import CFSG.ClassicalInvolution.Asc77.AscFusionDiag
 public import CFSG.ClassicalInvolution.Asc77.AscSixModCent
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
 
 public section
 
@@ -189,8 +190,8 @@ theorem trivialCore_le_twoLayer {B : Subgroup G} {b a : G} (hb2 : b * b = 1) (hb
   have hLsubY : IsSubnormal LY
       (Subgroup.centralizer ((Subgroup.zpowers a₀ : Subgroup ↥Y) : Set ↥Y)) := by
     rw [hcentA]
-    have h1 : IsSubnormal (J₀.subgroupOf R₂) ⊤ := Components.chain_of_mathlib_subnormal hsnR₂
-    have h2 := Components.chain_map (Subgroup.inclusion hR₂Y) h1
+    have h1 : IsSubnormal (J₀.subgroupOf R₂) ⊤ := IsSubnormal.of_mathlib hsnR₂
+    have h2 := LocalAnalysis.GLTheoremA.I142N.isSubnormal_map (Subgroup.inclusion hR₂Y) h1
     have e1 : (J₀.subgroupOf R₂).map (Subgroup.inclusion hR₂Y) = LY := by
       ext x
       constructor
@@ -214,12 +215,12 @@ theorem trivialCore_le_twoLayer {B : Subgroup G} {b a : G} (hb2 : b * b = 1) (hb
       Group.IsPerfect.ofSurjective (f := e.symm.toMonoidHom) e.symm.surjective
     exact Group.IsPerfect.commutator_eq_top
   have hLq0 : CFSG.Open.IsQuasisimple (↥J₀ ⧸ componentClassificationOddCore ↥J₀) :=
-    Components.quasisimple_of_equiv
+    Open.IsQuasisimple.of_mulEquiv
       (QuotientGroup.quotientMulEquivOfEq
         (CatalogueBAlternating.primeCore_two_eq_oddCore ↥J₀).symm)
       (CatalogueBAlternating.quasisimple_iff_native.mp hJ₀qs)
   have hLYq : CFSG.Open.IsQuasisimple (↥LY ⧸ componentClassificationOddCore LY) :=
-    Components.quasisimple_of_equiv
+    Open.IsQuasisimple.of_mulEquiv
       (QuotientGroup.congr (componentClassificationOddCore LY) (componentClassificationOddCore J₀)
         e (OddCore.equiv_invariant e)) hLq0
   exact Balance.le_twoLayer_of_l2PrimeBalance l2PrimeBalance hA2 hLA hLsubY hLYperf hLYq
@@ -314,7 +315,7 @@ variable {F : Type} [Field F]
 @[expose] def signNormalizer (g : SL(2, F)) : Subgroup SL(2, F) where
   carrier := {h | h * g = g * h ∨ h * g = (-1) * g * h}
   mul_mem' := by
-    have hc : ∀ x : SL(2, F), (-1 : SL(2, F)) * x = x * (-1) := sl2_neg_one_central
+    have hc : ∀ x : SL(2, F), (-1 : SL(2, F)) * x = x * (-1) := neg_one_comm
     have hcc : (-1 : SL(2, F)) * (-1) = 1 := by
       apply Subtype.ext
       simp
@@ -354,7 +355,7 @@ variable {F : Type} [Field F]
         _ = g * (h₁ * h₂) := by rw [hcc, one_mul]
   one_mem' := Or.inl (by simp)
   inv_mem' := by
-    have hc : ∀ x : SL(2, F), (-1 : SL(2, F)) * x = x * (-1) := sl2_neg_one_central
+    have hc : ∀ x : SL(2, F), (-1 : SL(2, F)) * x = x * (-1) := neg_one_comm
     have hcc : (-1 : SL(2, F)) * (-1) = 1 := by
       apply Subtype.ext
       simp

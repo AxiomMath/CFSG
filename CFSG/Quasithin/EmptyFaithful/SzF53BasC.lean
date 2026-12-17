@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.Recognition.F112WKernel
 public import CFSG.Quasithin.EmptyFaithful.SzF53BasA
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
 
 public section
 
@@ -250,7 +251,7 @@ theorem sup_sylow_eq_of_normal_not_le {X C T : Subgroup G} {n : ℕ} (hn : n = 3
   have hφker : ∀ x : ↥X, φ x = 1 ↔ (x : G) ∈ pCoreOf 2 X := by
     intro x
     have hx : φ x = e (QuotientGroup.mk x) := rfl
-    rw [hx, MulEquiv.map_eq_one_iff, QuotientGroup.eq_one_iff, F1.mem_pCore_iff_coe]
+    rw [hx, MulEquiv.map_eq_one_iff, QuotientGroup.eq_one_iff, A38c8.mem_pCore_iff_coe']
   set C' : Subgroup ↥X := C.subgroupOf X with hC'def
   have hC'n : C'.Normal := (Subgroup.normal_subgroupOf_iff_le_normalizer hCX).mpr hC
   set N : Subgroup (Equiv.Perm (Fin n)) := C'.map φ with hNdef
@@ -426,7 +427,7 @@ theorem stab_ne_bot (hA : F53Amalgam H M S) (δ : Geo H M) : stab δ ≠ ⊥ := 
   cases hv : vtype δ with
   | false =>
     obtain ⟨φ⟩ := quot_stab_five hA hv
-    rw [Nat.card_congr φ.toEquiv, S152Fin.card_Perm_five] at h2
+    rw [Nat.card_congr φ.toEquiv, card_perm_five] at h2
     omega
   | true =>
     obtain ⟨φ⟩ := quot_stab_three hA hv
@@ -571,3 +572,81 @@ theorem exists_critData (hA : F53Amalgam H M S) {α β : Geo H M} (hα : bAt α 
 end F53
 
 end CFSG.Quasithin
+
+end
+
+namespace CFSG.Quasithin.F53
+open CFSG.Quasithin.F7
+open CosetGeom
+variable {G : Type} [Group G] [Finite G] {H : Subgroup G} {M : Subgroup G} {S : Subgroup G}
+
+public theorem Qv_le_inf (hA : F53Amalgam H M S) {δ μ : Geo H M} (h : μ ∈ nbrs δ) :
+    Qv δ ≤ stab δ ⊓ stab μ :=
+  isSylowTwoOf_pCoreOf_le (sylow_stab_inf_left hA h)
+
+end CFSG.Quasithin.F53
+
+namespace CFSG.Quasithin.F53.Stellmacher.S43.Odd.Core
+open scoped commutatorElement
+open CosetGeom
+variable {G : Type} [Group G] [Finite G] {H : Subgroup G} {M : Subgroup G}
+
+omit [Finite G] in
+public theorem _root_.CFSG.Quasithin.F53.Stellmacher.S43.Sit43.Zv_le_Vn_nbrs {δ l : Geo H M} (hl : l ∈ nbrs δ) : Zv l ≤ Vn δ :=
+  le_iSup₂_of_le (f := fun (m : Geo H M) (_ : m ∈ nbrs δ) => Zv m) l hl le_rfl
+
+end CFSG.Quasithin.F53.Stellmacher.S43.Odd.Core
+
+namespace CFSG.Quasithin.F53.Stellmacher.S34
+open CFSG.LieType.BorelTits
+open CosetGeom
+open F53
+variable {G : Type} [Group G] [Finite G] {H : Subgroup G} {M : Subgroup G}
+
+omit [Finite G] in
+public theorem stab_le_normQv (δ : Geo H M) : stab δ ≤ Subgroup.normalizer (Qv δ : Set G) :=
+  le_normalizer_pCoreOf 2 (stab δ)
+
+end CFSG.Quasithin.F53.Stellmacher.S34
+
+namespace CFSG.Quasithin.F53.Stellmacher.S29.S29Step5
+open CFSG.LieType.BorelTits
+open CosetGeom
+variable {G : Type} [Group G] [Finite G] {H : Subgroup G} {M : Subgroup G}
+
+omit [Finite G] in
+public theorem Qv_le_stab_self (δ : Geo H M) : Qv δ ≤ stab δ := pCoreOf_le 2 _
+
+end CFSG.Quasithin.F53.Stellmacher.S29.S29Step5
+
+namespace CFSG.Quasithin.F53.Stellmacher.S43.Even.E20B
+open scoped commutatorElement
+variable {G : Type} [Group G] [Finite G] {H : Subgroup G} {M : Subgroup G} {S : Subgroup G}
+
+public theorem _root_.CFSG.Quasithin.EmptyFaithful.Stellmacher.OrdinaryProofs.comm_Zv_comm (hA : F53Amalgam H M S) (δ : Geo H M) :
+    ∀ a ∈ Zv δ, ∀ b ∈ Zv δ, a * b = b * a := fun a ha b hb =>
+  congrArg Subtype.val ((isElemAbelian_Zv hA δ).1.is_comm.comm ⟨a, ha⟩ ⟨b, hb⟩)
+
+end CFSG.Quasithin.F53.Stellmacher.S43.Even.E20B
+
+namespace CFSG.Quasithin.F53.Stellmacher.S42B1
+open CosetGeom
+open F53
+variable {G : Type} [Group G] [Finite G] {H : Subgroup G} {M : Subgroup G} {β : Geo H M} {a : Geo H M}
+
+omit [Finite G] in
+public theorem nbrs_symm {a : Geo H M} (h : a ∈ nbrs β) : β ∈ nbrs a :=
+  (show (graph (H ⊔ M) H M).Adj β a from h).symm
+
+end CFSG.Quasithin.F53.Stellmacher.S42B1
+
+namespace CFSG.Quasithin.F53.Stellmacher.S43.Sit43
+open scoped commutatorElement
+open CosetGeom
+variable {G : Type} [Group G] [Finite G] {H : Subgroup G} {M : Subgroup G} {α : Geo H M}
+
+omit [Finite G] in
+public theorem _root_.CFSG.Quasithin.F53B3.O2.Zv_mu_le_Vn {δ : Geo H M} (hδ : δ ∈ nbrs α) : Zv α ≤ Vn δ :=
+  le_iSup₂_of_le (f := fun (m : Geo H M) (_ : m ∈ nbrs δ) => Zv m) α (S42B1.nbrs_symm hδ) le_rfl
+
+end CFSG.Quasithin.F53.Stellmacher.S43.Sit43

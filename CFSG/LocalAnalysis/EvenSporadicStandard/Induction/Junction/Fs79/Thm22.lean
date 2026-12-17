@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Induction.Junction.Fs79.Main
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Induction.Junction.Fs79.TwoRank
 import CFSG.GroupTheory.OddOverlap
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -76,13 +78,13 @@ theorem sol78Thm22At_of_balance {H : Type} [Group H] [Finite H] (h13 : FS79Thm13
   obtain ⟨⟨T₀, hT₀ne, hT₀, hAT⟩, hmax⟩ := hA
   have hAq : CFSG.IsQuasisimple ↥A := hAT.isQuasisimple
   obtain ⟨t, ht2, htmem, htc⟩ := exists_involution_center hT₀ hT₀ne
-  have hts : IsPGroup 2 ↥(zpowers t) := isPGroup_zpowers_of_orderOf_two ht2
+  have hts : IsPGroup 2 ↥(zpowers t) := isPGroup_zpowers_of_two ht2
   have hT : zpowers t ≠ ⊥ := fun h => by
     rw [Subgroup.zpowers_eq_bot] at h
     rw [h, orderOf_one] at ht2
     omega
   have hWT : T₀ ≤ normalizer ((zpowers t : Subgroup H) : Set H) := fun x hx =>
-    mem_normalizer_zpowers_of_commute (htc x hx)
+    CGT.Hall82.Setting.normalizer_zpowers_of_commute (htc x hx)
   have hK' : IsCompIn A (centralizer ((T₀ ⊔ zpowers t : Subgroup H) : Set H)) := by
     rw [sup_eq_left.2 (zpowers_le.2 htmem)]
     exact hAT
@@ -91,11 +93,11 @@ theorem sol78Thm22At_of_balance {H : Type} [Group H] [Finite H] (h13 : FS79Thm13
     hbal hkp hO T₀ t hT₀ ht2 htmem htc A hAT
   obtain ⟨M, hM, hAM⟩ := exists_isCompIn_le_conjClosure hWT hK' hAL
   have hM' : IsCompIn M (centralizer ({t} : Set H)) := by
-    rw [← centralizer_zpowers_eq]
+    rw [← centralizer_zpowers']
     exact hM
   have hcomm : ⁅T₀, zpowers t⁆ ≤ T₀ ⊓ zpowers t := by
     have : ⁅T₀, zpowers t⁆ = ⊥ := Subgroup.commutator_eq_bot_iff_le_centralizer.2 fun x hx => by
-      rw [centralizer_zpowers_eq]
+      rw [centralizer_zpowers']
       exact mem_centralizer_singleton_iff.2 (htc x hx)
     rw [this]
     exact bot_le

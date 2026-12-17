@@ -11,31 +11,6 @@ open Subgroup CFSG.OddStandard.SmallF3.HarrisU33
 
 variable {G : Type} [Group G] [Finite G] {t : G} {L S : Subgroup G} {x₁ x₂ lam rho tau : G}
 
-theorem fzl_card_comap {G H : Type} [Group G] [Group H] (f : G →* H)
-    (hf : Function.Surjective f) (K : Subgroup H) :
-    Nat.card (K.comap f) = Nat.card f.ker * Nat.card K := by
-  let φ : K.comap f →* K :=
-    { toFun := fun x => ⟨f x, x.2⟩
-      map_one' := by ext; simp
-      map_mul' := by intro x y; ext; simp }
-  have hφ : Function.Surjective φ := by
-    rintro ⟨y, hy⟩
-    obtain ⟨x, rfl⟩ := hf y
-    exact ⟨⟨x, hy⟩, rfl⟩
-  have hcard := Subgroup.card_ker_mul_card_of_surjective hφ
-  have hker : φ.ker = f.ker.subgroupOf (K.comap f) := by
-    ext x
-    simp [φ, Subgroup.mem_subgroupOf, MonoidHom.mem_ker, Subtype.ext_iff]
-  have hle : f.ker ≤ K.comap f := by
-    intro x hx
-    rw [Subgroup.mem_comap, MonoidHom.mem_ker.mp hx]
-    exact K.one_mem
-  have hker_card : Nat.card φ.ker = Nat.card f.ker := by
-    rw [hker]
-    exact Nat.card_congr (Subgroup.subgroupOfEquivOfLe hle).toEquiv
-  rw [hker_card] at hcard
-  exact hcard.symm
-
 omit [Finite G] in
 theorem fzl_W_mem_iff {f : ↥(fzN2 t x₁ x₂) →* FzZ2xSigma4} (hF : FzF t x₁ x₂ f) :
     ∀ g : G, g ∈ ctxW t x₁ x₂ ↔ ∃ hg : g ∈ fzN2 t x₁ x₂, f ⟨g, hg⟩ = 1 := by

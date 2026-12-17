@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.ComponentClassification.SolMaxL32E
 public import CFSG.LocalAnalysis.ComponentClassification.SolMaxL32PSL
 public import CFSG.LocalAnalysis.ComponentClassification.SolMaxL32Lift
 public import CFSG.LocalAnalysis.ComponentClassification.SolMaxFiveFL2
+import CFSG.Mathlib.GroupTheory.Perm.Support
 
 public section
 
@@ -25,18 +26,18 @@ theorem false_of_psl2_pump
     (hpair : Sol78.IsSolomonPair t J 9) (θ : ↥J ⧸ pPrimeCore 2 ↥J ≃* alternatingGroup (Fin 9))
     {c e₀ : X} (he₀ : e₀ ∈ J) (hc : orderOf c = 2) (htc : t * c = c * t)
     (hcN : c ∈ normalizer (J : Set X)) (hce : c * e₀⁻¹ ∈ UnbalancedLayer.coreActionKernel J)
-    (hs4 : (coreImage θ he₀).support.card = 4) {Jc : Subgroup X}
+    (hs4 : (coreImage θ he₀).supportFinset.card = 4) {Jc : Subgroup X}
     (hJcJ : Jc ≤ J ⊓ centralizer ({c} : Set X))
     (hJcpc : IsPComponent 2
       (Jc.subgroupOf (centralizer ({t} : Set X) ⊓ centralizer ({c} : Set X))))
     (hinv : ∀ (x : X) (hx : x ∈ J), x * c = c * x → (∃ k : ℕ, x ^ 2 ^ k = 1) →
-      (coreImage θ hx).support ⊆ (coreImage θ he₀).supportᶜ → x ∈ Jc)
-    (hsubP : ∀ x ∈ Jc, ∃ hx : x ∈ J, (coreImage θ hx).support ⊆ (coreImage θ he₀).supportᶜ)
+      (coreImage θ hx).supportFinset ⊆ (coreImage θ he₀).supportFinsetᶜ → x ∈ Jc)
+    (hsubP : ∀ x ∈ Jc, ∃ hx : x ∈ J, (coreImage θ hx).supportFinset ⊆ (coreImage θ he₀).supportFinsetᶜ)
     (χ : ↥Jc ⧸ pPrimeCore 2 ↥Jc ≃*
-      alternatingGroup ↥((coreImage θ he₀).supportᶜ : Finset (Fin 9)))
+      alternatingGroup ↥((coreImage θ he₀).supportFinsetᶜ : Finset (Fin 9)))
     (hχ : ∀ (x : ↥Jc) (hx : (x : X) ∈ J),
       Perm.ofSubtype ((χ (x : ↥Jc ⧸ pPrimeCore 2 ↥Jc) : alternatingGroup _) :
-        Perm ↥((coreImage θ he₀).supportᶜ : Finset (Fin 9))) = coreImage θ hx)
+        Perm ↥((coreImage θ he₀).supportFinsetᶜ : Finset (Fin 9))) = coreImage θ hx)
     {M : Subgroup X} (hMC : M ≤ centralizer ({c} : Set X))
     (hMpc : IsPComponent 2 (M.subgroupOf (centralizer ({c} : Set X))))
     (hJcM : Jc ≤ M ⊔ M.map (MulAut.conj t).toMonoidHom)
@@ -69,15 +70,15 @@ theorem false_of_psl2_pump
   have hJcC : Jc ≤ centralizer ({t} : Set X) ⊓ centralizer ({c} : Set X) :=
     le_inf (hJcJ'.trans hJC) (hJcJ.trans inf_le_right)
   have hres := primeResidual_eq_top_of_isPComponent hJcC hJcpc
-  have hJcperf : ⁅Jc, Jc⁆ = Jc := UnbalancedCorr.commutator_eq_of_isPComponent hJcC hJcpc
-  have hD5 : Nat.card ((coreImage θ he₀).supportᶜ : Finset (Fin 9)) = 5 := by
+  have hJcperf : ⁅Jc, Jc⁆ = Jc := GH74.GLS.Stage2.Final.Thm6.L2011.perfect_of_pCompIn hJcC hJcpc
+  have hD5 : Nat.card ((coreImage θ he₀).supportFinsetᶜ : Finset (Fin 9)) = 5 := by
     rw [Nat.card_eq_fintype_card, Fintype.card_coe, Finset.card_compl, Fintype.card_fin, hs4]
-  have : Nontrivial ((coreImage θ he₀).supportᶜ : Finset (Fin 9)) := by
+  have : Nontrivial ((coreImage θ he₀).supportFinsetᶜ : Finset (Fin 9)) := by
     rw [← Finite.one_lt_card_iff_nontrivial, hD5]
     norm_num
-  have : IsSimpleGroup (alternatingGroup ((coreImage θ he₀).supportᶜ : Finset (Fin 9))) :=
+  have : IsSimpleGroup (alternatingGroup ((coreImage θ he₀).supportFinsetᶜ : Finset (Fin 9))) :=
     alternatingGroup.isSimpleGroup (by rw [hD5])
-  have hA60 : Nat.card (alternatingGroup ((coreImage θ he₀).supportᶜ : Finset (Fin 9))) = 60 := by
+  have hA60 : Nat.card (alternatingGroup ((coreImage θ he₀).supportFinsetᶜ : Finset (Fin 9))) = 60 := by
     rw [nat_card_alternatingGroup, hD5]
     rfl
   set st := TBLit.oddQuotAction M ⟨t, htN⟩ with hstdef
@@ -93,7 +94,7 @@ theorem false_of_psl2_pump
   have hαt1 : αt ≠ 1 := fun h1 =>
     hst1 ((MulAut.congr e).injective (by rw [← hαtdef, h1, map_one]))
   have hS' := hS.of_mulEquiv (((fixedSubgroup st).equivMapOfInjective e.toMonoidHom
-    e.injective).trans (MulEquiv.subgroupCongr (FiveFHe.map_fixedSubgroup_congr e st)))
+    e.injective).trans (MulEquiv.subgroupCongr (Sporadic.ONOddCore.fixedSubgroup_map_congr e st)))
   obtain ⟨-, hrt⟩ := FiveFL2.card_eq_25_of_hasOddA hpp hαt2 hαt1 hA60 hS'
   obtain ⟨ρJ, hρJ⟩ := exists_isPermAction (M := J) (by norm_num) (by norm_num) θ
   have hCtN : centralizer ({t} : Set X) ≤ normalizer (J : Set X) := by
@@ -212,8 +213,8 @@ theorem false_of_psl2_pump
       exact odd_one
   have hE3 : ∃ h ∈ M, h * t = t * h ∧ ∃ (hhJ : h ∈ normalizer (J : Set X))
       (σD σF : Perm (Fin 9)), ρJ ⟨h, hhJ⟩ = σD * σF ∧
-        (∀ v ∉ (coreImage θ he₀).support, σD v = v) ∧
-        (∀ v ∈ (coreImage θ he₀).support, σF v = v) ∧ Perm.sign σF = -1 := by
+        (∀ v ∉ (coreImage θ he₀).supportFinset, σD v = v) ∧
+        (∀ v ∈ (coreImage θ he₀).supportFinset, σF v = v) ∧ Perm.sign σF = -1 := by
     obtain ⟨q, hqF, hqJt⟩ : ∃ q ∈ fixedSubgroup st, q ∉ Jt := by
       by_contra hne
       push Not at hne
@@ -230,20 +231,20 @@ theorem false_of_psl2_pump
       congr 1
       exact Subtype.ext hhc
     obtain ⟨σD, σF, hsplit, hσD, hσF, -, hσFπ⟩ :=
-      exists_split (coreImage θ he₀).support (apply_mem_support_iff_of_commute hπc)
+      exists_split (coreImage θ he₀).supportFinset (mem_support_iff_of_comm hπc)
     refine ⟨h, hhM, hht, hhJ, σD, σF, hsplit, hσD, hσF, ?_⟩
     rcases Int.units_eq_one_or (Perm.sign σF) with hs | hs
     · exfalso
       have hmem : σF ∈ (Perm.ofSubtype :
-          Perm ↥((coreImage θ he₀).supportᶜ : Finset (Fin 9)) →* Perm (Fin 9)).range := by
+          Perm ↥((coreImage θ he₀).supportFinsetᶜ : Finset (Fin 9)) →* Perm (Fin 9)).range := by
         rw [Perm.mem_range_ofSubtype_iff]
         intro v hv
-        change v ∈ (coreImage θ he₀).supportᶜ
+        change v ∈ (coreImage θ he₀).supportFinsetᶜ
         rw [Finset.mem_compl]
         intro hvD
-        exact (Perm.mem_support.mp hv) (hσF v hvD)
+        exact (Perm.mem_supportFinset_iff.mp hv) (hσF v hvD)
       obtain ⟨b, hb⟩ := hmem
-      have hbA : b ∈ alternatingGroup ↥((coreImage θ he₀).supportᶜ : Finset (Fin 9)) := by
+      have hbA : b ∈ alternatingGroup ↥((coreImage θ he₀).supportFinsetᶜ : Finset (Fin 9)) := by
         rw [Perm.mem_alternatingGroup, ← Perm.sign_ofSubtype, hb, hs]
       obtain ⟨xq, hxq⟩ := χ.surjective ⟨b, hbA⟩
       obtain ⟨j, rfl⟩ := QuotientGroup.mk_surjective xq
@@ -266,11 +267,11 @@ theorem false_of_psl2_pump
         have hρj' : ρJ ⟨(j : X), le_normalizer hjJ⟩ = coreImage θ hjJ :=
           hρJ.apply_of_mem (by norm_num) ⟨(j : X), hjJ⟩
         rw [h1, map_mul, map_inv, hρj', hρj, hsplit, mul_inv_cancel_right]
-      have hwD : (ρJ ⟨h * (j : X)⁻¹, hwJ⟩).support ⊆ (coreImage θ he₀).support := by
+      have hwD : (ρJ ⟨h * (j : X)⁻¹, hwJ⟩).supportFinset ⊆ (coreImage θ he₀).supportFinset := by
         rw [hρw]
         intro v hv
         by_contra hvD
-        exact (Perm.mem_support.mp hv) (hσD v hvD)
+        exact (Perm.mem_supportFinset_iff.mp hv) (hσD v hvD)
       obtain ⟨-, hwK⟩ := mem_coreActionKernel_of_support_subset hρJ he₀ hJcJ hres hinv hsubP χ
         hχ hwJ hwc hwD
       obtain ⟨hwM', hw1⟩ := hW1 _ hwM hwK

@@ -4,6 +4,7 @@ public import CFSG.HardMathSupport.Seitz.G2Noninner.Coordinator.FixedPair
 public import CFSG.HardMathSupport.Seitz.G2Noninner.Coordinator.A1A1Pair
 public import CFSG.LieType.SeitzGeneration.ExcOuterG2
 public import CFSG.LieType.SeitzGeneration.ExcPlaneBridge
+import CFSG.Mathlib.Algebra.Group.End
 
 public section
 
@@ -12,17 +13,6 @@ namespace CFSG.HardMathSupport.Seitz.G2Noninner.Coordinator
 open CFSG.Blueprint.Chevalley CFSG.LieType.Chevalley CFSG.LieType.SeitzGeneration
   CFSG.RankThree.PartOne.SEITZ3 CFSG.RankThree.PartTwo.KFacts
   CFSG.ProperTwoGeneratedCore.LocalCriterionSquareField CFSG.TauCetiBridge TauCeti
-
-theorem exists_conj_mul_pow {P : Type*} [Group P] (g : P) (f : MulAut P) :
-    ∀ n : ℕ, ∃ h : P, (MulAut.conj g * f) ^ n = MulAut.conj h * f ^ n
-  | 0 => ⟨1, by simp⟩
-  | n + 1 => by
-    obtain ⟨h, hh⟩ := exists_conj_mul_pow g f n
-    refine ⟨h * (f ^ n) g, ?_⟩
-    have hc : f ^ n * MulAut.conj g = MulAut.conj ((f ^ n) g) * f ^ n := by
-      rw [← CFSG.LieType.SeitzGeneration.mulAut_mul_conj_mul_inv (f ^ n) g, inv_mul_cancel_right]
-    rw [pow_succ, hh, pow_succ, map_mul, mul_assoc, ← mul_assoc (f ^ n), hc]
-    group
 
 section Core
 
@@ -59,7 +49,7 @@ theorem false_of_noninner_narrowScope (hK3 : ringChar K ≠ 3) (hK4 : 4 ≤ Nat.
     (hout : ¬ E ≤ (MulAut.conj : adjointGroup .G2 K →* MulAut (adjointGroup .G2 K)).range)
     (hs : NarrowScope p E)
     (hk : ∀ σ : K ≃+* K, orderOf σ = p → p ∣ Nat.card (fixedField σ) ^ 2 - 1) : False := by
-  obtain ⟨ψ, hψE, hψ⟩ := IsConcreteLE.not_le_iff_exists.1 hout
+  obtain ⟨ψ, hψE, hψ⟩ := not_le_iff_exists_mem_notMem.1 hout
   obtain ⟨g, σ, hψeq, hσ, hfout⟩ := exists_fieldAut_of_noninner hK3 hK4 hp hψ (hE ψ hψE)
   obtain ⟨x₀, hx₀⟩ := hSL (fixedField σ) (hk σ hσ)
   set x : Matrix.SpecialLinearGroup (Fin 2) K :=
@@ -81,7 +71,7 @@ theorem false_of_noninner_narrowScope (hK3 : ringChar K ≠ 3) (hK4 : 4 ≤ Nat.
   have := finite_modGL (τ := .G2) (K := K)
   have hinj : Function.Injective
       (MulAut.conj : adjointGroup .G2 K →* MulAut (adjointGroup .G2 K)) :=
-    conj_injective_of_center_eq_bot center_adjointGroup_eq_bot
+    LieType.Chevalley.mulAut_conj_injective_of_center_eq_bot center_adjointGroup_eq_bot
   have hfX : g2FieldHom K σ ∈
       (MulAut.conj : adjointGroup .G2 K →* MulAut (adjointGroup .G2 K)).range ⊔ E := by
     have h1 : g2FieldHom K σ = (MulAut.conj g)⁻¹ * ψ := by rw [hψeq, inv_mul_cancel_left]
@@ -128,7 +118,7 @@ theorem seitzExcOuterNarrowG2Three_of_SL2
     apply hout
     intro φ hφ
     obtain ⟨g, hg⟩ := hle ⟨φ, hφ, rfl⟩
-    exact ⟨e.symm g, (CFSG.RankThree.PartOne.CTP.eq_conj_of_congr_eq_conj e hg.symm).symm⟩
+    exact ⟨e.symm g, (eq_conj_of_congr_eq_conj e hg.symm).symm⟩
   · intro σ hσ
     have hcard := fixedField_card_pow_order σ
     rw [hσ] at hcard

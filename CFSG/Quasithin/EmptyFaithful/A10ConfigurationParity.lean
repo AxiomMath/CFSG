@@ -34,6 +34,7 @@ public import Mathlib.Tactic.NormNum.Parity
 public import Mathlib.Tactic.NormNum.Prime
 public import Mathlib.Tactic.NormNum.RealSqrt
 public import Mathlib.Topology.Sheaves.Init
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -41,23 +42,10 @@ namespace CFSG.Quasithin.A10
 
 variable {G : Type*} [Group G]
 
-theorem isPGroup_zpowers_of_mul_self {u : G} (hu : u * u = 1) :
-    IsPGroup 2 (Subgroup.zpowers u) := by
-  intro g
-  obtain ⟨n, hn⟩ := Subgroup.mem_zpowers_iff.1 g.2
-  refine ⟨1, ?_⟩
-  apply Subtype.ext
-  have h2 : u ^ (2 : ℤ) = 1 := by rw [zpow_two]; exact hu
-  have h3 : (u ^ n) ^ 2 = 1 := by
-    rw [← zpow_natCast, ← zpow_mul, mul_comm, zpow_mul]
-    simpa using congrArg (· ^ n) h2
-  rw [pow_one, Subgroup.coe_pow, ← hn]
-  exact h3
-
 theorem exists_conj_mem_of_odd_index {C : Type*} [Group C] [Finite C] {H : Subgroup C}
     (hodd : ¬ 2 ∣ H.index) {u : C} (hu : u * u = 1) : ∃ c : C, c⁻¹ * u * c ∈ H := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have hZp := isPGroup_zpowers_of_mul_self hu
+  have hZp := isPGroup_two_zpowers_of_mul_self hu
   have hnd : ¬ 2 ∣ Nat.card (C ⧸ H) := by rwa [← Subgroup.index_eq_card]
   obtain ⟨q, hq⟩ := hZp.nonempty_fixed_point_of_prime_not_dvd_card (C ⧸ H) hnd
   induction q using QuotientGroup.induction_on with
@@ -92,7 +80,7 @@ theorem odd_index_centralizer_of_unique_fixed [Finite G] {M : Subgroup G} {z x :
     rw [hH, Subgroup.mem_subgroupOf]
     exact ⟨hzM, hzC⟩
   have hZH : Subgroup.zpowers z' ≤ H := Subgroup.zpowers_le.2 hz'H
-  have hZp := isPGroup_zpowers_of_mul_self hz'2
+  have hZp := isPGroup_two_zpowers_of_mul_self hz'2
   have hmod := hZp.card_modEq_card_fixedPoints (C ⧸ H)
   have hmem1 : ∀ c : C, ((c : C) : C ⧸ H) = ((1 : C) : C ⧸ H) ↔ c ∈ H := by
     intro c

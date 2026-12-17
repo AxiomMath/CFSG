@@ -1,6 +1,7 @@
 module
 
 public import CFSG.GH74.GLS.Stage1.Thm3.Sec4.Struct
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -19,7 +20,7 @@ variable [Finite G]
 omit [Finite G] in
 theorem z_mem_secCent_comp (h : M4 O FA SD z S K₁ K₂) {K : Subgroup G} (hK : K = K₁ ∨ K = K₂) :
     z ∈ secCent K (O K) :=
-  secCent_of_central (h.core K hK).le (fun _ hk => (centralizer_comm (h.K_le_C
+  secCent_of_central (h.core K hK).le (fun _ hk => (commute_t_of_mem_C (h.K_le_C
     (h.comp_le hK hk))).symm)
 
 omit [Finite G] in
@@ -34,7 +35,7 @@ theorem unique_inv_D (h : M4 O FA SD z S K₁ K₂) {t : G} (htC : t ∈ central
     rcases hw with rfl | hw
     · rfl
     · rw [Set.mem_singleton_iff] at hw
-      rw [hw]; exact (centralizer_comm htC)
+      rw [hw]; exact (commute_t_of_mem_C htC)
   have hyc : y ∈ centralizer ({z, t} : Set G) := by
     rw [Subgroup.mem_centralizer_iff]
     intro w hw

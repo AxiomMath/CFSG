@@ -140,7 +140,7 @@ theorem isRankOneSylow_dihedral_five : IsRankOneSylow (DihedralGroup 5) := by
     (by decide)
 
 theorem isRankOneSylow_sz_zero : IsRankOneSylow ↥(Sz 0) := by
-  have hcard : Nat.card ↥(Sz 0) = 2 ^ 2 * 5 := by rw [card_sz_zero_eq_twenty]; norm_num
+  have hcard : Nat.card ↥(Sz 0) = 2 ^ 2 * 5 := by rw [CFSG.Quasithin.card_sz_zero]; norm_num
   exact isRankOneSylow_of_card_two_pow_mul_prime Nat.prime_five (by norm_num) (by norm_num) hcard
     pCore_two_sz_zero_eq_bot
 

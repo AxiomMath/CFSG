@@ -43,16 +43,16 @@ theorem le_Rbar (hIrr : Irr S) (H : Hyp4 S g) : A.X ≤ Rbar S g A.t := by
     intro a ha n hn
     obtain ⟨k, rfl, hkt⟩ := A.rho_comm ha
     exact ⟨A.X.mul_mem (A.X.mul_mem ha hn.1) (A.X.inv_mem ha), conj_mem_Rbar hkt hn.2⟩
-  rcases commute_or_eq_of_normalized hq inf_le_left hnorm with hcen | heq
+  rcases HardMathSupport.Solomon.LocalBalance.Lemma514Ns.normal_central_or_eq hq inf_le_left hnorm with hcen | heq
   · exfalso
-    have hXne : A.X ≠ ⊥ := ne_bot_of_isQuasisimple hq
+    have hXne : A.X ≠ ⊥ := CGT.Foote82.BranchB.ne_bot_of_isQuasisimple hq
     obtain ⟨s, hs, x₀, hx₀, hsx₀⟩ := exists_not_commute hIrr H hXne A.norm
     have : Group.IsPerfect A.X := ⟨hq.1⟩
     have hss : s * s = 1 := S4.mul_self_of_mem_Lbar S haQ hs
     have h1 : ⁅A.X, zpowers s⁆ ≤ A.X ⊓ Rbar S g A.t := by
       rw [commutator_le]
       intro x hx y hy
-      rcases (Setting.mem_zpowers_iff_of_mul_self hss).mp hy with rfl | rfl
+      rcases (SectionRank.mem_zpowers_iff_eq_or_of_sq hss).mp hy with rfl | rfl
       · rw [commutatorElement_one_right]
         exact one_mem _
       · refine ⟨?_, ?_⟩
@@ -90,7 +90,7 @@ theorem Rbar_le_normalizer : Rbar S g A.t ≤ normalizer (A.X : Set S.O) :=
   sSup_le fun _ ⟨h, hX, _⟩ => hX ▸ A.norm h
 
 theorem isSubnormal (hIrr : Irr S) (H : Hyp4 S g) : IsSubnormal A.X (Rbar S g A.t) :=
-  CFSG.ClassicalInvolution.isSubnormal_of_normal_subgroupOf (A.le_Rbar hIrr H)
+  Quasithin.A3.subnormal_of_normal (A.le_Rbar hIrr H)
     (normal_subgroupOf_of_le_normalizer A.Rbar_le_normalizer)
 
 theorem not_le_Nbar (hIrr : Irr S) (H : Hyp4 S g) (C : Cons311 S g) :
@@ -104,7 +104,7 @@ theorem not_le_Nbar (hIrr : Irr S) (H : Hyp4 S g) (C : Cons311 S g) :
     fun a ha n hn => ⟨A.X.mul_mem (A.X.mul_mem ha hn.1) (A.X.inv_mem ha),
       (mem_normalizer_iff.mp (hnormL a ha) n).mp hn.2⟩
   apply Lbar_inf_ne_bot hIrr H C A.isComponentOf A.norm
-  rcases commute_or_eq_of_normalized hq inf_le_left hnorm with hcen | heq
+  rcases HardMathSupport.Solomon.LocalBalance.Lemma514Ns.normal_central_or_eq hq inf_le_left hnorm with hcen | heq
   · rw [eq_bot_iff]
     intro x hx
     rw [mem_bot]

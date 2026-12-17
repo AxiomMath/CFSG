@@ -3,6 +3,8 @@ module
 public import CFSG.HardMathSupport.Timmesfeld.Balance.Basic
 public import CFSG.ClassicalInvolution.Balance.LocalBalance.Faithful
 public import CFSG.HardMathSupport.Solomon.LocalBalance.Balance
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Open.GLADefs
 
 public section
 
@@ -23,21 +25,6 @@ theorem isPGroup_zpowers_of_pow_eq_one_f {G : Type*} [Group G] (hp : p.Prime) {g
   rcases (Nat.dvd_prime hp).mp (orderOf_dvd_of_pow_eq_one hg) with h | h
   · exact IsPGroup.of_card (n := 0) (by rw [Nat.card_zpowers, h, pow_zero])
   · exact IsPGroup.of_card (n := 1) (by rw [Nat.card_zpowers, h, pow_one])
-
-omit [Finite Y] in
-theorem centralizer_zpowers_eq_singleton {G : Type*} [Group G] (g : G) :
-    Subgroup.centralizer ((Subgroup.zpowers g : Subgroup G) : Set G) =
-      Subgroup.centralizer ({g} : Set G) := by
-  ext x
-  rw [Subgroup.mem_centralizer_iff, Subgroup.mem_centralizer_iff]
-  constructor
-  · intro h y hy
-    rw [Set.mem_singleton_iff] at hy
-    exact h y (hy ▸ Subgroup.mem_zpowers g)
-  · intro h y hy
-    obtain ⟨n, rfl⟩ := Subgroup.mem_zpowers_iff.mp hy
-    have h1 : g * x = x * g := h g rfl
-    exact (Commute.zpow_left (show Commute g x from h1) n).eq
 
 omit [Finite Y] in
 theorem gLAPPrimeCoreOf_le_self' {G : Type*} [Group G] (C : Subgroup G) :
@@ -186,8 +173,8 @@ theorem commute_of_faithful_p (hH1 : H1Stmt.{u}) (hp : p.Prime) {k : ℕ} {L : S
     have hQ := isPGroup_zpowers_of_pow_eq_one_f hp
       (show m ^ p = 1 from Subtype.ext (hFel.2 (m : Y) hmF))
     have h1 := hH1 φ hφ hp hQ
-    rw [MonoidHom.map_zpowers, centralizer_zpowers_eq_singleton,
-      centralizer_zpowers_eq_singleton] at h1
+    rw [MonoidHom.map_zpowers, centralizer_zpowers_om,
+      centralizer_zpowers_om] at h1
     have h2 : (D.subgroupOf M).map φ ≤
         GLAPPrimeCoreOf p (Subgroup.centralizer ({(⟨ρ m, hmH⟩ : H')} : Set H')) :=
       (Subgroup.map_mono hDm).trans h1

@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.ONanParabPrimeQuot
 public import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.ONanParabThreeG2
 import CFSG.LieType.Chevalley.PerfectSimpleRoot
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
 
 public section
 
@@ -28,7 +29,7 @@ theorem rankOneNode_g2 (i : Fin (Tag.rank .G2)) :
 theorem parabCore_g2 {Y : Type} [Group Y] [Finite Y] (e : Y ≃* AdjointQuotient .G2 K)
     (hq4 : 4 ≤ Nat.card K) : ParabCore Y (Nat.card K) := by
   have : Finite ↥(adjointGroup .G2 K) := generated_group_finite .G2 K
-  exact (borelQuotient_g2 e).parabCore hq4 (sub_one_dvd_sq_sub_one _) rankOneNode_g2
+  exact (borelQuotient_g2 e).parabCore hq4 (LocalAnalysis.UniquenessCase.PartOne.Theorem82E3.pred_dvd_sq_sub_one _) rankOneNode_g2
 
 end G2
 

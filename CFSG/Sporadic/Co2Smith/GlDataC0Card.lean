@@ -2,6 +2,8 @@ module
 
 public import CFSG.Sporadic.Co2Smith.GlDataC0
 public import CFSG.Sporadic.Co2Rank3.Orbital
+import CFSG.Mathlib.LinearAlgebra.Quotient.Card
+import Certificates.Kernel.Co2Smith.Ref
 
 public section
 
@@ -45,7 +47,7 @@ theorem glWit0_spec
 theorem orbit_C0P_zero :
     orbit (stabChain (G := C0P) glBasePt 0) (glBasePt 0) =
       {y : Fin 2300 | (y : ℕ) ∈ Native.glWit0.map (·.1)} := by
-  refine glGroup_C0P.orbit_eq_facts glRefineC0_check (by norm_num) rfl ?_
+  refine glGroup_C0P.orbit_eq_facts CertificateChecks.KernelCo2Smith.refC0_facts (by norm_num) rfl ?_
   intro x hx
   obtain ⟨e, he, rfl⟩ := List.mem_map.1 hx
   obtain ⟨hx', hC0, -, -, hmap⟩ := glWit0_spec he
@@ -55,7 +57,7 @@ theorem orbit_C0P_zero :
 theorem orbit_C0P_one :
     orbit (stabChain (G := C0P) glBasePt 1) (glBasePt 1) =
       {y : Fin 2300 | (y : ℕ) ∈ Native.glWit1.map (·.1)} := by
-  refine glGroup_C0P.orbit_eq_facts glRefineC0_check (by norm_num) rfl ?_
+  refine glGroup_C0P.orbit_eq_facts CertificateChecks.KernelCo2Smith.refC0_facts (by norm_num) rfl ?_
   intro x hx
   obtain ⟨e, he, rfl⟩ := List.mem_map.1 hx
   obtain ⟨hx', hw, -, hfix, hmap⟩ :=
@@ -66,7 +68,7 @@ theorem orbit_C0P_one :
 theorem orbit_C0P_two :
     orbit (stabChain (G := C0P) glBasePt 2) (glBasePt 2) =
       {y : Fin 2300 | (y : ℕ) ∈ Native.glWit2.map (·.1)} := by
-  refine glGroup_C0P.orbit_eq_facts glRefineC0_check (by norm_num) rfl ?_
+  refine glGroup_C0P.orbit_eq_facts CertificateChecks.KernelCo2Smith.refC0_facts (by norm_num) rfl ?_
   intro x hx
   obtain ⟨e, he, rfl⟩ := List.mem_map.1 hx
   obtain ⟨hx', hw, -, hfix, hmap⟩ :=
@@ -76,7 +78,7 @@ theorem orbit_C0P_two :
 
 theorem stabChain_C0P_three :
     stabChain (G := C0P) glBasePt 3 = ⊥ :=
-  glGroup_C0P.stabChain_three_facts glRefineC0_check
+  glGroup_C0P.stabChain_three_facts CertificateChecks.KernelCo2Smith.refC0_facts
 
 theorem ncard_orbit_C0P_zero :
     (orbit (stabChain (G := C0P) glBasePt 0) (glBasePt 0)).ncard = 40 := by
@@ -117,7 +119,7 @@ theorem map_C1c :
 
 theorem card_C1c :
     Nat.card C1c = 1296 := by
-  rw [← card_map_co2PermHom, map_C1c, ← card_inf_stabilizer_eq, ← stabChain_one_eq]
+  rw [← card_map_co2PermHom, map_C1c, ← card_stab, ← stabChain_one_eq]
   have e1 := card_stabChain_succ (G := C0P) glBasePt 1
   have e2 := card_stabChain_succ (G := C0P) glBasePt 2
   rw [stabChain_C0P_three, Subgroup.card_bot] at e2

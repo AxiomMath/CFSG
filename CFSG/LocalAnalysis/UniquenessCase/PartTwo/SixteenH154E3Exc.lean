@@ -14,6 +14,7 @@ public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenH154E3L3Strong
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenH154E3L3Three
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenH154E3Trans
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenH154E3Cond
+import CFSG.Shared.LocalAnalysis.SectionRank.SQT_2
 
 public section
 
@@ -74,7 +75,7 @@ theorem s16h_e3_A5_two_concl
     · exact (v1Sub_of_ne_bot D.M V₀ V hV L h0).le
   have hv1 : v1Sub D.M V₀ V hV L ≤ wSub V₀ V hV L := s16h_v1Sub_le_wSub D h.hyp151 hv1V₀
   have hcfg : s16h_H5Cfg (Mbar D.M V₀ V hV) (lBar V₀ V hV L) t :=
-    ⟨s15_Infra_vtil_sq_eq_one V₀ V hV, ht, ht2, ht1, htr, hW, hcomp, hthin⟩
+    ⟨s15_LP_vtil_sq_eq_one V₀ V hV, ht, ht2, ht1, htr, hW, hcomp, hthin⟩
   have hrowZ : s16h_H5A5Sum (lBar V₀ V hV L) (commSub ⊤ (lBar V₀ V hV L))
       (commSub ⊤ (lBar V₀ V hV L) ⊓ fixV (lBar V₀ V hV L)) 2 := by
     rw [hZ]
@@ -95,7 +96,7 @@ theorem s16h_e3_A5_two_concl
       (by rw [h60]; norm_num) h3dvd)
   have hp3 : CFSG.Open.pRank 3 D.M = 3 := s16h_pRank_eq_three D S hr3 h3
   obtain ⟨E, hEM, hEab, hEcard⟩ := c23_exists_elemAbelian_card_pow (p := 3) (M := D.M) (k := 3)
-    Nat.prime_three (by rw [UC6.groupPRank_eq_pRank]; omega)
+    Nat.prime_three (by rw [UniqueFourCatalog.groupPRank_eq_pRank]; omega)
   obtain ⟨Eb, hEbX, hEbab, hEbcard⟩ :=
     s16h_e3_bar_rank_ge D h.hyp16.hyp125 h3C ⟨E, hEM, hEab, hEcard⟩
   have hrank : ∀ E' : Subgroup (MulAut (Vtil V₀ V hV)), E' ≤ Mbar D.M V₀ V hV →
@@ -208,7 +209,7 @@ theorem s16h_e3_L3_three_concl
     · exact (v1Sub_of_ne_bot D.M V₀ V hV L h0).le
   have hv1 : v1Sub D.M V₀ V hV L ≤ wSub V₀ V hV L := s16h_v1Sub_le_wSub D h.hyp151 hv1V₀
   have hcfg : s16h_H5Cfg (Mbar D.M V₀ V hV) (lBar V₀ V hV L) t :=
-    ⟨s15_Infra_vtil_sq_eq_one V₀ V hV, ht, ht2, ht1, htr, hW, hcomp, hthin⟩
+    ⟨s15_LP_vtil_sq_eq_one V₀ V hV, ht, ht2, ht1, htr, hW, hcomp, hthin⟩
   have hrowZ : s16h_H5L3Sum (lBar V₀ V hV L) (commSub ⊤ (lBar V₀ V hV L))
       (commSub ⊤ (lBar V₀ V hV L) ⊓ fixV (lBar V₀ V hV L)) 3 := by
     rw [hZ]
@@ -239,7 +240,7 @@ theorem s16h_e3_L3_three_concl
       (Or.inl h7) (by rw [h168]; norm_num) h7dvd)
   have hp7 : CFSG.Open.pRank 7 D.M = 3 := s16h_pRank_eq_three D S hr3 h7
   obtain ⟨E, hEM, hEab, hEcard⟩ := c23_exists_elemAbelian_card_pow (p := 7) (M := D.M) (k := 3)
-    (by norm_num) (by rw [UC6.groupPRank_eq_pRank]; omega)
+    (by norm_num) (by rw [UniqueFourCatalog.groupPRank_eq_pRank]; omega)
   obtain ⟨Eb, hEbX, hEbab, hEbcard⟩ :=
     s16h_e3_bar_rank_ge D h.hyp16.hyp125 h7C ⟨E, hEM, hEab, hEcard⟩
   have hrank : ∀ E' : Subgroup (MulAut (Vtil V₀ V hV)), E' ≤ Mbar D.M V₀ V hV →
@@ -309,7 +310,7 @@ theorem s16h_exc_struct
   obtain ⟨q, hq⟩ := S.hx.sig_nonempty
   have hpp := D.sig_prime q hq
   have hcfg : s16h_H5Cfg (Mbar D.M V₀ V hV) (lBar V₀ V hV L) t :=
-    ⟨s15_Infra_vtil_sq_eq_one V₀ V hV, ht, ht2, ht1, htr, hW, hcomp, hthin⟩
+    ⟨s15_LP_vtil_sq_eq_one V₀ V hV, ht, ht2, ht1, htr, hW, hcomp, hthin⟩
   rcases s16h_exc_dispatch hJP hcfg hZ hpp.1 hpp.2 (hall q hq) (hfix q hq) with
     ⟨hq3, hA5 | hA5⟩ | ⟨hq37, hL3⟩
   · exact s16h_e3_A5_two_concl D S hr3 hσ h880 hJP h1217 h hs2 ht ht2 ht1 htr hW hcomp hthin

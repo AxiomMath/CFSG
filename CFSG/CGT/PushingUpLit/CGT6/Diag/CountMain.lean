@@ -3,6 +3,8 @@ module
 public import CFSG.CGT.PushingUpLit.CGT6.Diag.CountIndec
 public import CFSG.CGT.PushingUpLit.CGT6.Diag.CountLower
 public import CFSG.CGT.PushingUpLit.CGT6.Diag.Sel
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -85,7 +87,7 @@ theorem lower_bound (hV : ∀ v : V, v ^ 2 = 1) (h : DiagPair K K' Y t) {n : ℕ
   have hWcard : Nat.card ↥W = 2 ^ (2 * n) := by
     rw [Nat.card_congr (Equiv.ofBijective β ⟨hβi, hβs⟩), card_sl_model (by omega)]
   have hVcard : Nat.card V = 2 ^ (4 * n) := by
-    have h1 := card_sup_mul_card_inf W (diagImg k₀ W)
+    have h1 := Quasithin.card_sup_mul_card_inf W (diagImg k₀ W)
     rw [hinf, hsup, Subgroup.card_bot, Subgroup.card_top, mul_one] at h1
     have h2 : Nat.card ↥(diagImg k₀ W) = Nat.card ↥W := by
       rw [diagImg, Subgroup.card_map_of_injective (f := k₀.toMonoidHom) k₀.injective]
@@ -103,7 +105,7 @@ theorem lower_bound (hV : ∀ v : V, v ^ 2 = 1) (h : DiagPair K K' Y t) {n : ℕ
     rw [← h1]
     exact Subgroup.subset_closure ⟨_, hy, w, rfl⟩
   have hge := card_inf_ge (by omega) θ hKW β hβs hβe S hS hcomm
-  have hprod := card_sup_mul_card_inf W (commV Y)
+  have hprod := Quasithin.card_sup_mul_card_inf W (commV Y)
   rw [hsupU, Subgroup.card_top, hVcard, hWcard] at hprod
   have h1 : 2 ^ (2 * n) * 2 ^ (3 * n) ≤ 2 ^ (2 * n) * Nat.card ↥(commV Y) := by
     rw [← hprod]

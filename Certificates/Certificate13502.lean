@@ -2,7 +2,7 @@ module
 
 public import Certificates.Kernel.OmegaEight.Bridge3009
 public import Certificates.Kernel.OmegaEight.D4Two13502K
-public import Certificates.Certificate3119
+public import Certificates.Data.CFSGNative.J1.Certificate
 
 public section
 

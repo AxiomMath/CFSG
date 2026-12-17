@@ -3,9 +3,7 @@ module
 
 public import CFSG.Quasithin.H13.J4CentralizerBase
 
-public import CFSG.Quasithin.H13.J4FixCheckBase
 public import CFSG.Quasithin.H13.J4ClassesBase1
-public import CFSG.Quasithin.H13.J4OrderBase
 public import CFSG.Sporadic.Schreier.J4SNative
 public import CFSG.Sporadic.Schreier.J4SCols
 public import CFSG.Sporadic.Schreier.J4SOrbits

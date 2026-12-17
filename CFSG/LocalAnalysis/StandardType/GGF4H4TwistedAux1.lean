@@ -7,6 +7,7 @@ public import CFSG.LocalAnalysis.StandardType.GGNbrLabelJOfTcjK
 public import CFSG.LocalAnalysis.StandardType.GGNbrMarkingLabel
 public import CFSG.LocalAnalysis.StandardType.GGNbrBalance
 public import CFSG.LocalAnalysis.StandardType.GGSecFiveSplitNbrEnnola
+import CFSG.Mathlib.Data.ZMod.Defs
 
 public section
 
@@ -14,23 +15,9 @@ namespace CFSG.StandardType
 
 open CFSG CFSG.Assembly
 
-theorem ggF4TW_iso_twA2 {f : ℕ} {jj : LargeEvenLabel} (hiso : GGLabelIso ⟨.twA, 2, f⟩ jj) :
-    jj = ⟨.twA, 2, f⟩ := by
-  obtain ⟨t, r, n⟩ := jj
-  simp [GGLabelIso] at hiso
-  simp only [LargeEvenLabel.mk.injEq]
-  rcases hiso with ⟨h1, h2, h3⟩; subst_vars; simp_all
-
-private theorem ggF4TW_zmod_eq_one_of_dvd {p a : ℕ} (h : p ∣ a - 1) (ha : 1 ≤ a) :
-    ((a : ZMod p)) = 1 := by
-  have h0 : ((a - 1 : ℕ) : ZMod p) = 0 :=
-    (CharP.cast_eq_zero_iff (ZMod p) p (a - 1)).2 h
-  rw [Nat.cast_sub ha, Nat.cast_one] at h0
-  exact sub_eq_zero.mp h0
-
 private theorem ggF4TW_dvd_pow_sub_one {p a m : ℕ} (h : p ∣ a - 1) (ha : 1 ≤ a) :
     p ∣ a ^ m - 1 := by
-  have h1 : (a : ZMod p) = 1 := ggF4TW_zmod_eq_one_of_dvd h ha
+  have h1 : (a : ZMod p) = 1 := zmod_eq_one_of_dvd_sub_one h ha
   have h0 : ((a ^ m : ℕ) : ZMod p) = 1 := by
     rw [Nat.cast_pow, h1, one_pow]
   have hsub : ((a ^ m - 1 : ℕ) : ZMod p) = 0 := by
@@ -140,7 +127,7 @@ private theorem ggF4TW_nbrK_div {G : Type} [Group G] [Finite G] (hTCJ : GGTCJKno
     hTC ↥K ψ hψsurj hψker hKperf _ hxp hφe (J.subgroupOf K) hJcomp
   refine ⟨labJ, hlabJ, ?_, ?_⟩
   · rwa [hlabel] at hdvd
-  · exact ggHasLabel_of_mulEquiv (QuotientGroup.congr _ _ (Subgroup.subgroupOfEquivOfLe hJK)
+  · exact ggTP_hasLabel_of_mulEquiv (QuotientGroup.congr _ _ (Subgroup.subgroupOfEquivOfLe hJK)
       (Subgroup.map_center_eq _)) hhasJ
 
 def ggF4TW_OrderInput : Prop :=
@@ -210,7 +197,7 @@ private theorem ggF4TW_entryC
     obtain ⟨labJ, hΛlabJ, hdvd, hhasJ⟩ := ggF4TW_nbrK_div hTCJ hRig hcfg hnb hI3 hInnK hΛK hC
     have hiso : GGLabelIso (⟨.twA, 2, f⟩ : LargeEvenLabel) labJ :=
       hRig _ _ _ hΛJ hΛlabJ hJlab hhasJ
-    have hlabJ : labJ = ⟨.twA, 2, f⟩ := ggF4TW_iso_twA2 hiso
+    have hlabJ : labJ = ⟨.twA, 2, f⟩ := TablePThreeKG.orthTTwATwo_iso hiso
     subst hlabJ
     have horder := ggF4TW_order_C3 hOrd hJK hf hC hJlab
     exact ggF4TW_field_eq_of_dvd_bound hp hp2 hpf hf₁ hdvd hsplit horder.1 horder.2
@@ -221,7 +208,7 @@ private theorem ggF4TW_entryC
     obtain ⟨labJ, hΛlabJ, hdvd, hhasJ⟩ := ggF4TW_nbrK_div hTCJ hRig hcfg hnb hI3 hInnK hΛK hD
     have hiso : GGLabelIso (⟨.twA, 2, f⟩ : LargeEvenLabel) labJ :=
       hRig _ _ _ hΛJ hΛlabJ hJlab hhasJ
-    have hlabJ : labJ = ⟨.twA, 2, f⟩ := ggF4TW_iso_twA2 hiso
+    have hlabJ : labJ = ⟨.twA, 2, f⟩ := TablePThreeKG.orthTTwATwo_iso hiso
     subst hlabJ
     have horder := ggF4TW_order_twD4 hOrd hJK hf hD hJlab
     exact ggF4TW_field_eq_of_dvd_bound hp hp2 hpf hf₁ hdvd hsplit horder.1 horder.2
@@ -253,7 +240,7 @@ private theorem ggF4TW_entrySU
   obtain ⟨labJ, hΛlabJ, hdvd, hhasJ⟩ := ggF4TW_nbrK_div hTCJ hRig hcfg hnb hI3 hInnK hΛK hlab
   have hiso : GGLabelIso (⟨.twA, 2, f⟩ : LargeEvenLabel) labJ :=
     hRig _ _ _ hΛJ hΛlabJ hJlab hhasJ
-  have hlabJ : labJ = ⟨.twA, 2, f⟩ := ggF4TW_iso_twA2 hiso
+  have hlabJ : labJ = ⟨.twA, 2, f⟩ := TablePThreeKG.orthTTwATwo_iso hiso
   subst hlabJ
   obtain ⟨m, hm⟩ := hdvd
   have hm' : f = f₁ * m := hm

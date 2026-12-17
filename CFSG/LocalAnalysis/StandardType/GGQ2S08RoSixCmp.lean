@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.StandardType.GGQ2S08RoSixFrame
 public import CFSG.LocalAnalysis.StandardType.GGQ2S08RoSixRefl
 public import CFSG.LocalAnalysis.StandardType.GGQ2S08RoSixPath
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
 
 public section
 
@@ -14,35 +15,6 @@ open CFSG CFSG.Assembly E6QTwo
 section Comb
 
 variable {A : Type} [CommGroup A] [Finite A]
-
-omit [Finite A] in
-private theorem cmp_pow_three (hA : Nat.card A = 3) (a : A) : a ^ 3 = 1 := by
-  rw [← hA]
-  exact pow_card_eq_one'
-
-omit [Finite A] in
-private theorem cmp_exists_ne_one (hA : Nat.card A = 3) : ∃ ζ : A, ζ ≠ 1 := by
-  by_contra h
-  push Not at h
-  have : Subsingleton A := ⟨fun a b => by rw [h a, h b]⟩
-  rw [Nat.card_unique] at hA
-  omega
-
-omit [Finite A] in
-private theorem cmp_eq_one_of_pow (hA : Nat.card A = 3) {r : A} {n : ℕ} (hn : ¬ 3 ∣ n)
-    (hr : r ^ n = 1) : r = 1 := by
-  have h1 : orderOf r ∣ n := orderOf_dvd_of_pow_eq_one hr
-  have h2 : orderOf r ∣ 3 := orderOf_dvd_of_pow_eq_one (cmp_pow_three hA r)
-  have h3 : orderOf r ∣ Nat.gcd n 3 := Nat.dvd_gcd h1 h2
-  have hg : Nat.gcd n 3 = 1 := ((Nat.Prime.coprime_iff_not_dvd Nat.prime_three).mpr hn).symm
-  rw [hg, Nat.dvd_one, orderOf_eq_one_iff] at h3
-  exact h3
-
-omit [Finite A] in
-private theorem cmp_pow_eq_one_of_dvd (hA : Nat.card A = 3) {n : ℕ} (hn : 3 ∣ n) (a : A) :
-    a ^ n = 1 := by
-  obtain ⟨m, rfl⟩ := hn
-  rw [pow_mul, cmp_pow_three hA, one_pow]
 
 omit [Finite A] in
 theorem ggQ2s08r6_swap_of_refl_mod (hA : Nat.card A = 3) {τ : Equiv.Perm (Fin 6)} (hτ : τ ≠ 1)
@@ -78,13 +50,13 @@ theorem ggQ2s08r6_swap_of_refl_mod (hA : Nat.card A = 3) {τ : Equiv.Perm (Fin 6
     rw [Pi.mulSingle_eq_of_ne (hsymm (Ne.symm hc')), Pi.mulSingle_eq_same] at q5
     have hn₁ : ¬ 3 ∣ n₁ := by
       intro hd
-      rw [cmp_pow_eq_one_of_dvd hA hd, mul_one] at q1 q3
+      rw [E6QTwo.cmp_pow_eq_one_of_dvd hA hd, mul_one] at q1 q3
       rw [← q1, one_mul] at q3
       exact hζ q3.symm
     have hr : (s c' * (s i₁)⁻¹) ^ n₁ = 1 := by
       rw [mul_pow, inv_pow, mul_inv_eq_one]
       exact mul_left_cancel (q2.symm.trans q1)
-    have hcc : s c' = s i₁ := mul_inv_eq_one.mp (cmp_eq_one_of_pow hA hn₁ hr)
+    have hcc : s c' = s i₁ := mul_inv_eq_one.mp (E6QTwo.cmp_eq_one_of_pow hA hn₁ hr)
     rw [hcc] at q5
     have : ζ * s i₁ ^ n₂ = 1 * s i₁ ^ n₂ := by
       rw [one_mul]

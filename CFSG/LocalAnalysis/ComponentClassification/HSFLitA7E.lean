@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentClassification.HSFLitA7Fusion
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
 
 public section
 
@@ -34,10 +35,10 @@ theorem E_eq_sup (yi : X) : S.E yi = ⊥ ⊔ zpowers S.z ⊔ zpowers yi ⊔ zpow
     intro g hg
     simp only [Set.mem_insert_iff, Set.mem_singleton_iff] at hg
     rcases hg with rfl | rfl | rfl | rfl
-    · exact mem_sup_left (mem_sup_left (mem_sup_left (mem_sup_right (mem_zpowers _))))
-    · exact mem_sup_left (mem_sup_left (mem_sup_right (mem_zpowers _)))
-    · exact mem_sup_left (mem_sup_right (mem_zpowers _))
-    · exact mem_sup_right (mem_zpowers _)
+    · exact Subgroup.mem_sup_left (Subgroup.mem_sup_left (Subgroup.mem_sup_left (Subgroup.mem_sup_right (mem_zpowers _))))
+    · exact Subgroup.mem_sup_left (Subgroup.mem_sup_left (Subgroup.mem_sup_right (mem_zpowers _)))
+    · exact Subgroup.mem_sup_left (Subgroup.mem_sup_right (mem_zpowers _))
+    · exact Subgroup.mem_sup_right (mem_zpowers _)
   · refine sup_le (sup_le (sup_le (sup_le bot_le ?_) ?_) ?_) ?_ <;> rw [zpowers_le, E] <;>
       exact subset_closure (by simp)
 
@@ -77,7 +78,7 @@ theorem eq_of_mem_E {yi : X} (hyi : yi ∈ S.data.R) (hyi2 : yi ^ 2 = 1)
         sup_le (sup_le bot_le (zpowers_le.mpr S.z_mem.1)) (zpowers_le.mpr hyi.1)
       exact hle ha)).symm) hd
   obtain ⟨b, hb⟩ := step hyi2 (fun a ha => by
-      rcases eq_one_or_eq_of_mem_zpowers hz2 ((sup_le bot_le le_rfl :
+      rcases mem_zpowers_of_sq hz2 ((sup_le bot_le le_rfl :
         (⊥ ⊔ zpowers S.z : Subgroup X) ≤ zpowers S.z) ha) with rfl | rfl
       · rw [mul_one, one_mul]
       · exact hzyi.symm) hc

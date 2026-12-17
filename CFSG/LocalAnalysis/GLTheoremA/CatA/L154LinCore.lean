@@ -1,6 +1,10 @@
 module
 
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.Y10GInnLinPComp
+import CFSG.Mathlib.Algebra.Group.Pi.Lemmas
+import CFSG.Mathlib.GroupTheory.Solvable
+import CFSG.Mathlib.Topology.EMetricSpace.PairReduction
+import CFSG.Shared.CharacterTheory.Burnside
 
 public section
 
@@ -21,18 +25,6 @@ instance factorSL'_normal {r : ℕ} (D : Fin r → Type) [∀ i, Field (D i)] (d
   obtain ⟨w, hw, rfl⟩ := Subgroup.mem_map.mp hx
   rw [mulSingle_conj']
   exact Subgroup.mem_map.mpr ⟨_, (statedSL_normal' (d i) (D i)).conj_mem w hw (g i), rfl⟩
-
-theorem l154_not_isSolvable_of_isQuasisimple {G : Type*} [Group G] (hq : CFSG.Open.IsQuasisimple G) :
-    ¬ Group.IsSolvable G := by
-  intro hs
-  have : Group.IsPerfect G := ⟨hq.1⟩
-  have : Nontrivial G := by
-    have := hq.2
-    obtain ⟨a, b, hab⟩ := exists_pair_ne (G ⧸ Subgroup.center G)
-    obtain ⟨a, rfl⟩ := QuotientGroup.mk_surjective a
-    obtain ⟨b, rfl⟩ := QuotientGroup.mk_surjective b
-    exact ⟨a, b, fun h => hab (by rw [h])⟩
-  exact Group.IsPerfect.not_isSolvable G hs
 
 theorem linear_pcomp_core' {F : Type} [Field F] [Finite F] {n r : ℕ}
     {D : Fin r → Type} [∀ i, Field (D i)] [∀ i, Finite (D i)] {d : Fin r → ℕ}
@@ -168,7 +160,7 @@ theorem linear_pcomp_core' {F : Type} [Field F] [Finite F] {n r : ℕ}
     · right
       have hsolvS : Group.IsSolvable ↥(StatedSL (d i) (D i)) := by
         rcases Nat.lt_or_ge (d i) 2 with hlt | hge
-        · have := hct_subsingleton_statedSL_of_le_one (K := D i) (by omega : d i ≤ 1)
+        · have := UniquenessCase.PartTwo.s16h_subsingleton_statedSL_of_le_one (K := D i) (by omega : d i ≤ 1)
           infer_instance
         · have hd2 : d i = 2 := by
             by_contra hne
@@ -181,10 +173,10 @@ theorem linear_pcomp_core' {F : Type} [Field F] [Finite F] {n r : ℕ}
           have hcs := card_statedSL_two (D i)
           rcases hcard with hc | hc
           · rw [hc] at hcs
-            exact hct_isSolvable_of_natCard_eq (p := 2) (q := 3) (a := 1) (b := 1)
+            exact SignalizerFunctorTheorem.NearModels.isSolvable_of_natCard (p := 2) (q := 3) (a := 1) (b := 1)
               Nat.prime_two Nat.prime_three (by norm_num) (by rw [hcs]; norm_num)
           · rw [hc] at hcs
-            exact hct_isSolvable_of_natCard_eq (p := 2) (q := 3) (a := 3) (b := 1)
+            exact SignalizerFunctorTheorem.NearModels.isSolvable_of_natCard (p := 2) (q := 3) (a := 3) (b := 1)
               Nat.prime_two Nat.prime_three (by norm_num) (by rw [hcs]; norm_num)
       have eF : ↥(StatedSL (d i) (D i)) ≃* ↥(factorSL' D d i) :=
         Subgroup.equivMapOfInjective (StatedSL (d i) (D i))
@@ -200,14 +192,14 @@ theorem linear_pcomp_core' {F : Type} [Field F] [Finite F] {n r : ℕ}
         Group.isSolvable_of_isSolvable_injective
           (f := (Subgroup.equivMapOfInjective (factorSL' D d i) θ hθ).symm.toMonoidHom)
           (Subgroup.equivMapOfInjective (factorSL' D d i) θ hθ).symm.injective
-      exact isSolvable_of_le' hLle
+      exact uni_isSolvable_of_le hLle
   obtain ⟨i, hMi, hqi⟩ := largeEvenPComponent_eq_of_commuting_product (p := p) L hEX hEn'
     hsolv hE_eq hcomm (fun j => (hLq j).elim (fun h => Or.inl h.2.2.2.2) (fun h => Or.inr h))
     ((CFSG.Assembly.LargeEven.largeEvenPComponent_iff_glaPComponent p X M).mpr hM)
   rcases hLq i with ⟨h2, h22, h23, hLi, -⟩ | hsolv'
   · exact ⟨i, h2, h22, h23, by rw [hMi, hLi]⟩
   · exfalso
-    exact l154_not_isSolvable_of_isQuasisimple hqi hsolv'
+    exact ClassicalInvolution.not_isSolvable_of_open_isQuasisimple hqi hsolv'
 
 
 @[expose] noncomputable def l154TransvecGL {m : ℕ} {D : Type} [Field D] (a0 a1 : Fin m) (ha : a0 ≠ a1) (c : D) :

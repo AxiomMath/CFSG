@@ -110,8 +110,8 @@ theorem l154_selfDual_line (H : UnitaryPrimaryData hK.bar B x)
       have : (1 : AdjoinRoot (a : K[X])) • v₀ = 0 := Subtype.ext h2
       simpa using this
     have h4 := congrArg (fun w => e.repr w i1) h3
-    simp only [hv₀, map_add, Module.Basis.repr_self, Finsupp.add_apply, Finsupp.single_apply,
-      ite_eq_right h01, ↓reduceIte, zero_add, map_zero, Finsupp.coe_zero,
+    simp only [hv₀, map_add, Module.Basis.repr_self, add_apply, Finsupp.single_apply,
+      ite_eq_right h01.symm, ↓reduceIte, zero_add, map_zero, FunLike.coe_zero,
       Pi.zero_apply] at h4
     exact one_ne_zero h4
   · have hlam : hE.bar (algebraMap K (AdjoinRoot (a : K[X])) c) =

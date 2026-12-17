@@ -2,6 +2,7 @@ module
 
 public import CFSG.RankThree.Classical2.TwistedE6Phi3Transport
 public import CFSG.HardMathSupport.Malle.SeitzCube.Landing
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
 
 public section
 
@@ -14,19 +15,6 @@ open CFSG.Open CFSG.Blueprint CFSG.Blueprint.Chevalley CFSG.LieType.Chevalley
 
 section Abstract
 
-
-theorem map_conj_eq_of_forall_mem {G : Type*} [Group G] (S E : Subgroup G)
-    (h : ∀ x ∈ E, ∀ y ∈ S, x * y * x⁻¹ ∈ S) :
-    ∀ x ∈ E, S.map (MulAut.conj x).toMonoidHom = S := by
-  intro x hx
-  ext z
-  constructor
-  · rintro ⟨y, hy, rfl⟩
-    exact h x hx y hy
-  · intro hz
-    refine ⟨x⁻¹ * z * x, ?_, ?_⟩
-    · simpa using h x⁻¹ (inv_mem hx) z hz
-    · simp [MulAut.conj_apply, mul_assoc]
 
 theorem exists_plane_normalizing_of_twisted_torus {τ : Tag} {C : Type} [Group C] {L : Type}
     [Field L] (ι : C →* ModGL τ L) (hι : Function.Injective ι) (Φ : ModGL τ L →* ModGL τ L)
@@ -63,7 +51,7 @@ theorem exists_plane_normalizing_of_twisted_torus {τ : Tag} {C : Type} [Group C
     rw [hcg_apply, map_mul, map_mul, map_inv, hg0]
     calc g0 * n * Φ x * (g0 * n)⁻¹ = g0 * (n * Φ x * n⁻¹) * g0⁻¹ := by group
       _ = g0 * x * g0⁻¹ := by rw [hxfix]
-  have hXcomm : IsMulCommutative X := isMulCommutative_map cg hcomm
+  have hXcomm : IsMulCommutative X := isMulCommutative_map_of_hom cg hcomm
   have hpg := hrat X hXC hXF
   set V : Subgroup (ModGL τ L) := torsionSubgroup X hXcomm p with hV
   have hVX : V ≤ X := fun x hx => hx.1

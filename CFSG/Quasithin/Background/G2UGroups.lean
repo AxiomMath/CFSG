@@ -1,7 +1,9 @@
 module
 
 public import CFSG.LinearAlgebra.LinearGroups.UnitaryThreeOverNineGroups
-public import Certificates.Certificate8064
+import Certificates.Kernel.Misc.Perm.G2U
+public import CFSG.Quasithin.Background.G2UGroupsInputs
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -10,21 +12,18 @@ namespace CFSG.Quasithin.G2U
 open Matrix CFSG.Assembly.LowTwoRank
 open scoped commutatorElement
 
-theorem card_rootGroup : Nat.card rootGroup = 12096 :=
-  Certificates.certificate8064.1
-
 theorem card_graphD : Nat.card graphD = 6048 :=
-  Certificates.certificate8064.2.1
+  CertificateChecks.KernelMisc.G2U.facts.2.1
 
 theorem graphD_snd_eq_one
     {g : GL (Fin 14) (ZMod 2) × GL (Fin 3) F9} (hg : g ∈ graphD)
     (h : g.1 = 1) : g.2 = 1 :=
-  Certificates.certificate8064.2.2.1 g hg h
+  CertificateChecks.KernelMisc.G2U.facts.2.2.1 g hg h
 
 theorem graphD_fst_eq_one
     {g : GL (Fin 14) (ZMod 2) × GL (Fin 3) F9} (hg : g ∈ graphD)
     (h : g.2 = 1) : g.1 = 1 :=
-  Certificates.certificate8064.2.2.2 g hg h
+  CertificateChecks.KernelMisc.G2U.facts.2.2.2 g hg h
 
 theorem map_fst_graphD : graphD.map (MonoidHom.fst _ _) = derivedJ := by
   rw [graphD, MonoidHom.map_closure, Set.image_pair]
@@ -99,16 +98,11 @@ theorem derivedJ_le_commutator : derivedJ ≤ ⁅rootGroup, rootGroup⁆ := by
 theorem derivedJ_le_rootGroup : derivedJ ≤ rootGroup :=
   derivedJ_le_commutator.trans (Subgroup.commutator_le_self _)
 
-private theorem commutator_eq_squares {G : Type*} [Group G] (x y : G) :
-    ⁅x, y⁆ = (x * y) * (x * y) * ((y⁻¹ * x⁻¹ * y) * (y⁻¹ * x⁻¹ * y)) * (y⁻¹ * y⁻¹) := by
-  rw [commutatorElement_def]
-  group
-
 theorem index_derivedJ
     : (derivedJ.subgroupOf rootGroup).index = 2 := by
   have h := Subgroup.card_mul_index (derivedJ.subgroupOf rootGroup)
   rw [Nat.card_congr (Subgroup.subgroupOfEquivOfLe derivedJ_le_rootGroup).toEquiv,
-    card_derivedJ, card_rootGroup] at h
+    card_derivedJ, CertificateChecks.KernelMisc.G2U.cardR] at h
   omega
 
 theorem commutator_rootGroup_le
@@ -118,7 +112,7 @@ theorem commutator_rootGroup_le
   rw [Subgroup.commutator_le]
   intro g hg g' hg'
   have hmem : ⁅(⟨g, hg⟩ : rootGroup), ⟨g', hg'⟩⁆ ∈ H := by
-    rw [commutator_eq_squares]
+    rw [commutatorElement_eq_mul_squares]
     exact mul_mem (mul_mem (hsq _) (hsq _)) (hsq _)
   exact Subgroup.mem_subgroupOf.mp hmem
 

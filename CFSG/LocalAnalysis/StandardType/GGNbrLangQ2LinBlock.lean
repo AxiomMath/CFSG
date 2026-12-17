@@ -76,99 +76,6 @@ private theorem l02qq2lb_statedSLCenterQuotEquivProjective_mk {m : ℕ} {E : Typ
   simp only [MulEquiv.trans_apply, QuotientGroup.quotientMulEquivOfEq_mk]
   rfl
 
-private theorem l02qq2lb_specialLinearGroupEquivStatedSL_symm_slConjugation {m : ℕ} {E : Type}
-    [Field E] {A : GL (Fin m) E} {l l' : StatedSL m E}
-    (h : (l' : GL (Fin m) E) = A * (l : GL (Fin m) E) * A⁻¹) :
-    (CFSG.Assembly.LowTwoRank.specialLinearGroupEquivStatedSL m E).symm l' =
-      CFSG.ComponentClassification.CatalogueBHigherLinearAction.slConjugation m E A
-        ((CFSG.Assembly.LowTwoRank.specialLinearGroupEquivStatedSL m E).symm l) := by
-  let e := CFSG.Assembly.LowTwoRank.specialLinearGroupEquivStatedSL m E
-  apply e.injective
-  rw [MulEquiv.apply_symm_apply]
-  apply Subtype.ext
-  apply Units.ext
-  have hl : (l : GL (Fin m) E) =
-      ((e.symm l : Matrix.SpecialLinearGroup (Fin m) E) : GL (Fin m) E) := by
-    conv_lhs => rw [← MulEquiv.apply_symm_apply e l]
-    exact Units.ext (CFSG.Assembly.LowTwoRank.specialLinearGroupEquivStatedSL_coe m E (e.symm l))
-  have h' := congrArg (fun u : GL (Fin m) E => (u : Matrix (Fin m) (Fin m) E)) h
-  rw [hl] at h'
-  rw [show ((e (CFSG.ComponentClassification.CatalogueBHigherLinearAction.slConjugation m E A
-        (e.symm l)) : StatedSL m E) : GL (Fin m) E) =
-      Matrix.SpecialLinearGroup.toGL
-        (CFSG.ComponentClassification.CatalogueBHigherLinearAction.slConjugation m E A
-          (e.symm l)) from
-    Units.ext (CFSG.Assembly.LowTwoRank.specialLinearGroupEquivStatedSL_coe m E _)]
-  rw [CFSG.ComponentClassification.CatalogueBHigherLinearAction.toGL_slConjugation]
-  exact h'
-
-private theorem l02qq2lb_projMk_eq_iff {ι : Type} [Fintype ι] [DecidableEq ι] {K : Type} [Field K]
-    (H : Subgroup (GL ι K)) (x y : ↥H) :
-    LargeEvenProjMk H x = LargeEvenProjMk H y ↔
-      ∃ c : Kˣ, Matrix.GeneralLinearGroup.scalar ι c = (x : GL ι K)⁻¹ * (y : GL ι K) := by
-  rw [LargeEvenProjMk, QuotientGroup.mk'_apply, QuotientGroup.mk'_apply, QuotientGroup.eq,
-    Subgroup.mem_subgroupOf]
-  exact MonoidHom.mem_range
-
-private theorem l02qq2lb_ker_projMk_le_center {ι : Type} [Fintype ι] [DecidableEq ι] {K : Type}
-    [Field K] (H : Subgroup (GL ι K)) : (LargeEvenProjMk H).ker ≤ Subgroup.center ↥H := by
-  intro x hx
-  rw [MonoidHom.mem_ker] at hx
-  have hx' : LargeEvenProjMk H x = LargeEvenProjMk H 1 := by rw [hx, map_one]
-  obtain ⟨c, hc⟩ := (l02qq2lb_projMk_eq_iff H x 1).mp hx'
-  have hxG : (x : GL ι K) = Matrix.GeneralLinearGroup.scalar ι c⁻¹ := by
-    have : (x : GL ι K)⁻¹ = Matrix.GeneralLinearGroup.scalar ι c := by simpa using hc.symm
-    rw [map_inv, ← this, inv_inv]
-  have hxZ : (x : GL ι K) ∈ Subgroup.center (GL ι K) := by
-    rw [Matrix.GeneralLinearGroup.center_eq_range_scalar]
-    exact ⟨c⁻¹, hxG.symm⟩
-  rw [Subgroup.mem_center_iff]
-  intro y
-  apply Subtype.ext
-  simp only [Subgroup.coe_mul]
-  exact Subgroup.mem_center_iff.1 hxZ (y : GL ι K)
-
-private theorem l02qq2lb_slKerEquiv_conjNormal {d : ℕ} {K : Type} [Field K]
-    (A : GL (Fin d) K) (z : ↥(LargeEvenSLGroup (Fin d) K)) :
-    CFSG.StandardType.TypeA.slKerEquiv d K
-        (MulAut.conjNormal (H := LargeEvenSLGroup (Fin d) K) A z) =
-      CFSG.ComponentClassification.CatalogueBHigherLinearAction.slConjugation d K A
-        (CFSG.StandardType.TypeA.slKerEquiv d K z) := by
-  apply Subtype.ext
-  rw [CFSG.StandardType.TypeA.coe_slKerEquiv,
-    CFSG.ComponentClassification.CatalogueBHigherLinearAction.slConjugation_matrix,
-    CFSG.StandardType.TypeA.coe_slKerEquiv]
-  rw [MulAut.conjNormal_apply]
-  rfl
-
-private theorem l02qq2lb_recipeEquiv_linConjAut {d : ℕ} {K : Type} [Field K]
-    (A : GL (Fin d) K) (z : LargeEvenProj (LargeEvenSLGroup (Fin d) K)) :
-    CFSG.StandardType.TypeA.recipeEquiv d K (TableB.linConjAut (Fin d) K A z) =
-      CFSG.LocalAnalysis.ComponentInitial.LinearFlag.conjAut d K A
-        (CFSG.StandardType.TypeA.recipeEquiv d K z) := by
-  induction z using QuotientGroup.induction_on with
-  | H h =>
-    rw [TableB.linConjAut_mk]
-    change CFSG.StandardType.TypeA.recipeEquiv d K
-        (LargeEvenProjMk (LargeEvenSLGroup (Fin d) K)
-          (MulAut.conjNormal (H := LargeEvenSLGroup (Fin d) K) A h)) =
-      CFSG.LocalAnalysis.ComponentInitial.LinearFlag.conjAut d K A
-        (CFSG.StandardType.TypeA.recipeEquiv d K
-          (LargeEvenProjMk (LargeEvenSLGroup (Fin d) K) h))
-    rw [CFSG.StandardType.TypeA.recipeEquiv_mk, CFSG.StandardType.TypeA.recipeEquiv_mk,
-      CFSG.LocalAnalysis.ComponentInitial.LinearFlag.conjAut_proj,
-      l02qq2lb_slKerEquiv_conjNormal]
-
-private theorem l02qq2lb_recipeEquiv_symm_linConjAut {d : ℕ} {K : Type} [Field K]
-    (A : GL (Fin d) K) (z : CFSG.LocalAnalysis.ComponentInitial.LinearFlag.projectiveSL d K) :
-    TableB.linConjAut (Fin d) K A ((CFSG.StandardType.TypeA.recipeEquiv d K).symm z) =
-      (CFSG.StandardType.TypeA.recipeEquiv d K).symm
-        (CFSG.LocalAnalysis.ComponentInitial.LinearFlag.conjAut d K A z) := by
-  apply (CFSG.StandardType.TypeA.recipeEquiv d K).injective
-  have h := l02qq2lb_recipeEquiv_linConjAut (d := d) (K := K) A
-    ((CFSG.StandardType.TypeA.recipeEquiv d K).symm z)
-  rw [h, MulEquiv.apply_symm_apply, MulEquiv.apply_symm_apply]
-
 theorem q2Lin_block {N : ℕ} (_hN : 2 ≤ N) {K : Type} [Field K] [Finite K] [CharP K 2]
     (g : GL (Fin N) K) (hg : Odd (orderOf g)) (C : Subgroup (GL (Fin N) K))
     (hC : CFSG.Assembly.IsComponentOf C (Subgroup.centralizer ({g} : Set (GL (Fin N) K))))
@@ -275,7 +182,7 @@ theorem q2Lin_block {N : ℕ} (_hN : 2 ≤ N) {K : Type} [Field K] [Finite K] [C
     have hc' : πCSL c ∈ (LargeEvenProjMk (LargeEvenSLGroup (Fin N) K)).ker := by
       rw [MonoidHom.mem_ker]
       simpa [πC] using congrArg Subtype.val hc
-    have hcen := l02qq2lb_ker_projMk_le_center (LargeEvenSLGroup (Fin N) K) hc'
+    have hcen := LayerCC.ker_largeEvenProjMk_le_center (LargeEvenSLGroup (Fin N) K) hc'
     rw [Subgroup.mem_center_iff] at hcen ⊢
     intro d
     apply Subtype.ext
@@ -432,7 +339,7 @@ theorem q2Lin_block {N : ℕ} (_hN : 2 ≤ N) {K : Type} [Field K] [Finite K] [C
       (CFSG.Assembly.LowTwoRank.specialLinearGroupEquivStatedSL (d i) (D i)).symm y' =
       CFSG.ComponentClassification.CatalogueBHigherLinearAction.slConjugation (d i) (D i) A
         ((CFSG.Assembly.LowTwoRank.specialLinearGroupEquivStatedSL (d i) (D i)).symm x) :=
-    l02qq2lb_specialLinearGroupEquivStatedSL_symm_slConjugation (A := A)
+    specialLinearGroupEquivStatedSL_symm_slConjugation (A := A)
       (l := x) (l' := y') rfl
   have hprojSL : ∀ z : StatedSL (d i) (D i),
       projSL (QuotientGroup.mk z) =

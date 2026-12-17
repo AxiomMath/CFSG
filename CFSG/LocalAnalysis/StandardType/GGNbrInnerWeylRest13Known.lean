@@ -14,11 +14,6 @@ namespace CFSG.StandardType
 
 open CFSG CFSG.Assembly
 
-theorem largeEvenChevIDImage_inn {r : ℕ} (A : Matrix (Fin r) (Fin r) ℤ) (K : Type) [Field K]
-    (H : Subgroup (LargeEvenChevGL A K)) (g : LargeEvenCenterQuot H) :
-    MulAut.conj g ∈ LargeEvenChevIDImage A K H :=
-  Subgroup.subset_closure (Set.mem_union_left _ ⟨g, rfl⟩)
-
 theorem largeEvenLabelAll_inn_chevalley {lab : LargeEvenLabel}
     (h : lab.tag = .E6 ∨ lab.tag = .E7 ∨ lab.tag = .E8 ∨ lab.tag = .F4) :
     LargeEvenLabelAll lab fun R _ I _ => ∀ g : R, MulAut.conj g ∈ I := by
@@ -28,17 +23,17 @@ theorem largeEvenLabelAll_inn_chevalley {lab : LargeEvenLabel}
   all_goals
     intro Q hQ
     obtain ⟨K, _, _, hK, hQ'⟩ := hQ
-    exact ⟨K, inferInstance, inferInstance, hK, hQ', fun g => largeEvenChevIDImage_inn _ K _ g⟩
+    exact ⟨K, inferInstance, inferInstance, hK, hQ', fun g => LocalAnalysis.GLTheoremA.Y10GTri.tri_inn_mem_idImage _ K _ g⟩
 
 theorem largeEvenLabelAll_inn_twE6 {lab : LargeEvenLabel} (ht : lab.tag = .twE6) :
     LargeEvenLabelAll lab fun R _ I _ => ∀ g : R, MulAut.conj g ∈ I :=
-  TwE6Delta.labelAll ht fun K _ _ _ g => largeEvenChevIDImage_inn _ K _ g
+  TwE6Delta.labelAll ht fun K _ _ _ g => LocalAnalysis.GLTheoremA.Y10GTri.tri_inn_mem_idImage _ K _ g
 
 theorem largeEvenLabelAll_inn_twA {lab : LargeEvenLabel} (hlab : LargeEvenInLambda2 lab)
     (ht : lab.tag = .twA) :
     LargeEvenLabelAll lab fun R _ I _ => ∀ g : R, MulAut.conj g ∈ I :=
   largeEvenLabelAll_unitary hlab (Or.inl ht) fun d n K _ _ hn hd _ hK g => by
-    have h := unitaryFieldData_of_card hn hK
+    have h := SeitzReduction.TwistedE6Pilot.unitaryFieldData_twistedE6Field hn hK
     have hmem := RecipeFieldSU.conj_mem_recIU (d := d) h (by omega) g
     rwa [← SetLike.mem_coe, RecipeFieldSU.coe_recIU h hK (by omega)] at hmem
 
@@ -61,14 +56,6 @@ theorem largeEvenLabelAll_fieldKLevelComp_of_row {p r : ℕ} {lab : LargeEvenLab
     LargeEvenLabelAll lab (GGNbrWeylFieldKLevelComp p) :=
   (largeEvenLabelAll_and hRow hfld).mono fun _ _ _ _ ⟨⟨hi, hl, hn⟩, hf⟩ hs hna =>
     ⟨hi, r, hl, (hf hs hna).1, hn hs hna, (hf hs hna).2⟩
-
-theorem five_le_of_prime_ne_two_three {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) (hp3 : p ≠ 3) :
-    5 ≤ p := by
-  have h2 := hp.two_le
-  have h4 : p ≠ 4 := fun h => by
-    subst h
-    exact absurd hp (by norm_num)
-  omega
 
 theorem largeEvenLabelAll_noLineComp_E6 (hKG : GGNbrKGE6ThreeDvd) {lab : LargeEvenLabel}
     (h : lab.tag = .E6 ∧ 3 ∣ 2 ^ lab.n - 1) :
@@ -250,7 +237,7 @@ theorem largeEvenLabelAll_rowKnown_twE6AddLarge (hKG : GGNbrKGTwE6AddLarge) {p :
     (hp : p.Prime) (hp5 : 5 ≤ p) {lab : LargeEvenLabel} (hlab : LargeEvenInLambda2 lab)
     (h : lab.tag = .twE6 ∧ p ∣ 2 ^ lab.n + 1) : LargeEvenLabelAll lab (GGNbrWeylRowKnown p 5) := by
   have hl : LargeEvenLabelAll lab fun R _ _ _ => GGTorusLift p 5 R :=
-    (largeEvenLabelAll_torusLift_twE6Add hp hlab h).mono fun _ _ _ _ hl => by
+    (largeEvenLabelAll_torusLift_twE6Add_holds hp hlab h).mono fun _ _ _ _ hl => by
       rwa [TwE6Delta.liftRank_of_ne (by omega)] at hl
   exact (largeEvenLabelAll_and (largeEvenLabelAll_inn_twE6 h.1)
     (largeEvenLabelAll_and hl
@@ -269,7 +256,7 @@ theorem ggNbrInnerWeylOn_twE6Known (hL : GGLBalanceInput) (hPJ : GGStdSubPrimeIn
     · have hp3 : p ≠ 3 := fun h => hres ⟨h, hadd⟩
       exact largeEvenLabelAll_innerKLevelComp_of_row hPow
         (largeEvenLabelAll_rowKnown_twE6AddLarge h5 hp
-          (five_le_of_prime_ne_two_three hp hp2 hp3) hlab ⟨ht, hadd⟩)
+          (Nat.Prime.five_le_of_ne_two_of_ne_three hp hp2 hp3) hlab ⟨ht, hadd⟩)
 
 theorem ggNbrInnerWeylOn_fieldRows (hL : GGLBalanceInput) (hPJ : GGStdSubPrimeInput)
     (hG : GGNbrGraphInput) (hKG : GGNbrWeylKGInput) :

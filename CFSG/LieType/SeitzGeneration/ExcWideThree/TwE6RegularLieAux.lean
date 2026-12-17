@@ -49,28 +49,12 @@ theorem twE6_fixed_decomp {ℓ f : ℕ} (hℓ : ℓ.Prime) (hf : 1 ≤ f) (K : T
     rw [hx', inv_inv]
   rw [this, mul_inv_rev, map_inv]
 
-theorem rootSpan_le_centralizer_rootDiagUnit {L : Type} [Field L]
-    (a : Fin TwistTag.E6.tag.rank → Lˣ) {S : Set (Fin TwistTag.E6.tag.rank → ℤ)}
-    (hS : ∀ α ∈ S, IsRoot TwistTag.E6.tag α ∧ rootChar a α = 1) :
-    rootSpan TwistTag.E6.tag L S ≤
-      Subgroup.centralizer ({rootDiagUnit TwistTag.E6.tag a} : Set (ModGL TwistTag.E6.tag L)) := by
-  refine iSup₂_le fun α hα => ?_
-  rw [rootSubgroup, Subgroup.closure_le]
-  rintro _ ⟨c, rfl⟩
-  rw [SetLike.mem_coe, Subgroup.mem_centralizer_iff]
-  intro h hh
-  rw [Set.mem_singleton_iff.1 hh]
-  have := rootDiagUnit_conj_pinnedX a (hS α hα).1 c
-  rw [(hS α hα).2] at this
-  simp only [Units.val_one, one_mul] at this
-  exact mul_inv_eq_iff_eq_mul.1 this
-
 theorem torus_sup_rootSpan_le_centralizer_rootDiagUnit {L : Type} [Field L] [IsAlgClosed L]
     (a : Fin TwistTag.E6.tag.rank → Lˣ) {S : Set (Fin TwistTag.E6.tag.rank → ℤ)}
     (hS : ∀ α ∈ S, IsRoot TwistTag.E6.tag α ∧ rootChar a α = 1) :
     torusGroup TwistTag.E6.tag L ⊔ rootSpan TwistTag.E6.tag L S ≤
       Subgroup.centralizer ({rootDiagUnit TwistTag.E6.tag a} : Set (ModGL TwistTag.E6.tag L)) := by
-  refine sup_le ?_ (rootSpan_le_centralizer_rootDiagUnit a hS)
+  refine sup_le ?_ (HardMathSupport.Solomon.Coordinator.ChevQ.E6ThreeInner.peel_rootSpan_le_centralizer a hS)
   intro t ht
   rw [Subgroup.mem_centralizer_iff]
   intro h hh
@@ -134,7 +118,7 @@ theorem torus_sup_rootSpan_levi_le_normalizer_rootSubgroup {L : Type} [Field L] 
     rw [Subgroup.mem_centralizer_iff]
     intro y hy
     have hy' : y ∈ rootSpan TwistTag.E6.tag L ({e6HighestRoot} : Set (Fin TwistTag.E6.tag.rank → ℤ)) := by
-      rw [rootSpan_singleton]
+      rw [Quasithin.SmithCurtis.Chev.rootSpan_singleton]
       exact hy
     exact (hcomm x hx y hy').symm
   exact (Subgroup.centralizer_le_normalizer _) hxc

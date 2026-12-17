@@ -18,35 +18,6 @@ attribute [-instance] instAddCommGroupOfIsSimpleAddGroupOfIsNilpotent
 
 variable {K : Type} [Field K]
 
-private theorem linPlaneExt_apply_mat (t : ℕ) (ε : Fin 2) (A : GL (Fin t ⊕ Fin t) K) :
-    ((planeExt t ε A : GL (LinIdx t ε) K) : Matrix (LinIdx t ε) (LinIdx t ε) K) =
-      Matrix.fromBlocks (A : Matrix (Fin t ⊕ Fin t) (Fin t ⊕ Fin t) K) 0 0 1 :=
-  rfl
-
-private theorem linTau_apply_mat (ζ : Multiplicative (ZMod 3) →* SpecialLinearGroup (Fin 2) K)
-    (t : ℕ) (ε : Fin 2) (u : PlaneRaw.V t) :
-    ((tau ζ t ε u : GL (LinIdx t ε) K) : Matrix (LinIdx t ε) (LinIdx t ε) K) =
-      Matrix.fromBlocks
-        (WitSpNs.planeMat fun j =>
-          ((ζ (Multiplicative.ofAdd (u j)) : SpecialLinearGroup (Fin 2) K) :
-            Matrix (Fin 2) (Fin 2) K)) 0 0 1 := by
-  rw [tau_eq_planeExt, linPlaneExt_apply_mat, SpBlocks.coe_tau]
-
-private theorem linPlaneIdem_apply_mat (t : ℕ) (ε : Fin 2) (S : Finset (Fin t)) :
-    (planeIdem t ε S false : Matrix (LinIdx t ε) (LinIdx t ε) K) =
-      Matrix.fromBlocks (SpBlocks.planeIdem t S) 0 0 0 := by
-  ext x y
-  rcases x with (i | i) | k <;> rcases y with (j | j) | l <;>
-    simp [planeIdem, SpBlocks.planeIdem, Matrix.fromBlocks, Matrix.diagonal_apply]
-
-private theorem linOneSubPlaneIdem_apply_mat (t : ℕ) (ε : Fin 2) (S : Finset (Fin t)) :
-    (1 - planeIdem t ε S false : Matrix (LinIdx t ε) (LinIdx t ε) K) =
-      Matrix.fromBlocks (1 - SpBlocks.planeIdem t S) 0 0 1 := by
-  ext x y
-  rcases x with (i | i) | k <;> rcases y with (j | j) | l <;>
-    simp [planeIdem, SpBlocks.planeIdem, Matrix.fromBlocks, Matrix.diagonal_apply,
-      Matrix.one_apply]
-
 private theorem linTau_mul_one_sub_planeIdem
     (ζ : Multiplicative (ZMod 3) →* SpecialLinearGroup (Fin 2) K) (t : ℕ) (ε : Fin 2)
     {S : Finset (Fin t)} {u : PlaneRaw.V t} (hu : ∀ i, i ∉ S → u i = 0) :
@@ -55,7 +26,7 @@ private theorem linTau_mul_one_sub_planeIdem
   have hzero : ∀ i ∈ Sᶜ, u i = 0 := fun i hi => hu i (by simpa using hi)
   have h := SpBlocks.tau_mul_planeIdem_eq ζ t (v := u) (w := 0) (S := Sᶜ) hzero
   simp only [SpBlocks.coe_tau, SpBlocks.tau_zero, SpBlocks.planeIdem_compl] at h
-  rw [linTau_apply_mat, linOneSubPlaneIdem_apply_mat, Matrix.fromBlocks_multiply,
+  rw [coe_tau_eq_fromBlocks_planeMat, one_sub_planeIdem_apply_mat, Matrix.fromBlocks_multiply,
     Matrix.fromBlocks_inj]
   refine ⟨?_, ?_, ?_, ?_⟩ <;> simp [h]
 
@@ -73,7 +44,7 @@ private theorem linTau_mem_levi (ζ : Multiplicative (ZMod 3) →* SpecialLinear
         Matrix (LinIdx t ε) (LinIdx t ε) K) * planeIdem t ε S false =
       planeIdem t ε S false * ((tau ζ t ε u : GL (LinIdx t ε) K) :
         Matrix (LinIdx t ε) (LinIdx t ε) K)
-    rw [linTau_apply_mat, linPlaneIdem_apply_mat, Matrix.fromBlocks_multiply,
+    rw [coe_tau_eq_fromBlocks_planeMat, planeIdem_apply_mat, Matrix.fromBlocks_multiply,
       Matrix.fromBlocks_multiply]
     simp only [Matrix.mul_zero, Matrix.zero_mul, add_zero]
     rw [SpBlocks.planeIdem_eq_planeMat, WitSpNs.planeMat_mul, WitSpNs.planeMat_mul,

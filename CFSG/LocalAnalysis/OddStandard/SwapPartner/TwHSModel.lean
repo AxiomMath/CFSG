@@ -1,8 +1,8 @@
 module
 
-public import CFSG.LocalAnalysis.OddStandard.SwapPartner.TwHSFusionCheck
 public import CFSG.LocalAnalysis.OddStandard.SwapPartner.TwA8Class
 public import CFSG.LocalAnalysis.QuasithinUnique.Unconstrained.L2_5_19HSAutOuter
+public import Certificates.Certificate441401
 
 public section
 
@@ -62,7 +62,7 @@ theorem not_conj_outerU_mul_of_equiv
     h * outerU * h⁻¹ ≠ outerU * ((eE.symm abType22 : ↥outerE) : Equiv.Perm (Fin 3850)) := by
   classical
   intro hEq
-  have hf := fusionCheck_eq
+  have hf := CertificateChecks.Batch441401.holds
   simp only [fusionCheck, Bool.and_eq_true, beq_iff_eq, bne_iff_ne] at hf
   obtain ⟨⟨⟨⟨⟨hsize, hperm⟩, hcomp⟩, horbitOK⟩, horbitsz⟩, hfixne⟩ := hf
   have htU : TabRep fusUTab outerU := by

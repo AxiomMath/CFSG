@@ -6,6 +6,7 @@ public import CFSG.RankThree.GF2n.Stroth80.Sec310ClSiegelEichler
 public import CFSG.RankThree.GF2n.Stroth80.Sec12CaseVIEquiv
 public import CFSG.RankThree.GF2n.Stroth80.Sec34Spure
 public import CFSG.RankThree.GF2n.Smith81.TiFusion
+import CFSG.Mathlib.LinearAlgebra.QuadraticForm.Basic
 
 public section
 
@@ -28,10 +29,6 @@ theorem orthRoot_nondeg_of_forall (q : QuadraticForm K V)
     q.polarBilin.Nondegenerate :=
   ⟨fun v hv => h v fun w => by simpa using hv w,
     fun w hw => h w fun v => by rw [QuadraticMap.polar_comm]; simpa using hw v⟩
-
-theorem orthRoot_isAlt [CharP K 2] (q : QuadraticForm K V) : q.polarBilin.IsAlt := fun v => by
-  change QuadraticMap.polar q v v = 0
-  rw [QuadraticMap.polar_self, two_nsmul, CharTwo.add_self_eq_zero]
 
 theorem orthRoot_span_singular [CharP K 2] (q : QuadraticForm K V)
     (hq : q.polarBilin.Nondegenerate) {e : V} (he0 : e ≠ 0) (he : q e = 0) :

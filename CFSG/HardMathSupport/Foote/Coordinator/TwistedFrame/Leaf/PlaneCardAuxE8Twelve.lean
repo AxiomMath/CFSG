@@ -2,6 +2,9 @@ module
 
 public import CFSG.HardMathSupport.Foote.Coordinator.TwistedFrame.Leaf.PlaneCardAuxE8Ten
 public import CFSG.RankThree.PartOne.TCX.E.D4Triality
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
+import CFSG.Shared.Mathlib.SetTheory.Cardinal.Finite
 
 public noncomputable section
 
@@ -206,7 +209,7 @@ theorem e8Twelve_frames_aux (K : Type) [Field K] [Finite K] (w : WeylGroup Tag.E
       Nat.card ↥(Subgroup.center ↥(D.frame
         ((fun γ => e8v1 • γ) '' parabolicRoots Tag.E8 (d4Nodes Tag.E8)))) = 1 := by
   classical
-  obtain ⟨ℓ, f, hℓ, hf, hk⟩ := exists_prime_pow_card K
+  obtain ⟨ℓ, f, hℓ, hf, hk⟩ := GH74.Generic.exists_prime_pow_card K
   have : Fact ℓ.Prime := ⟨hℓ⟩
   have : IsAlgClosed D.L := IsAlgClosure.isAlgClosed K
   have : CharP D.L ℓ := charP_langLevi D hℓ hk
@@ -270,7 +273,7 @@ theorem e8Twelve_frames_aux (K : Type) [Field K] [Finite K] (w : WeylGroup Tag.E
   refine ⟨?_, ?_, ?_⟩
   · rw [Nat.card_congr x₁.toEquiv, hcard₁, hcard1]
   · rw [Nat.card_congr x₂.toEquiv, hcard₂, hcard1]
-  · rw [natCard_center_eq_of_mulEquiv x₁, hcent₁]
+  · rw [card_center_congr x₁, hcent₁]
     exact Subgroup.card_bot
 
 theorem e8Twelve_frames (K : Type) [Field K] [Finite K]

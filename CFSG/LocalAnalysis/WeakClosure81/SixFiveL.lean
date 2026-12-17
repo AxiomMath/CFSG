@@ -66,7 +66,7 @@ theorem Z0_eq_V₀_of_le_K (h : Hyp65 n M V₀ V g) (hV₀K : V₀ ≤ KOf M V g
 theorem conjV₀_le_B_of_le_K (h : Hyp65 n M V₀ V g) (hV₀K : V₀ ≤ KOf M V g) :
     conjSubgroup V₀ g ≤ BOf M V g := by
   rw [← h.conjV_inf_K]
-  exact le_inf (conjSubgroup_mono h.le g) ((conjV₀_le_K_iff h).2 hV₀K)
+  exact le_inf (nineThree_conj_mono h.le g) ((conjV₀_le_K_iff h).2 hV₀K)
 
 theorem Y_eq_conjV₀_of_le_K (h : Hyp65 n M V₀ V g) (hV₀K : V₀ ≤ KOf M V g) :
     YOf M V₀ g = conjSubgroup V₀ g := by
@@ -114,7 +114,7 @@ theorem centralizer_V_B_eq (h : Hyp65 n M V₀ V g) (hgen : GenHyp M V g)
     have hvCT : v ∈ F11.CTilde (conjSubgroup M g) (conjSubgroup V₀ g) (conjSubgroup V g) :=
       h.inCalO1.2.2 hvOneDual
     have hy : ⁅v, x⁆ ∈ conjSubgroup V₀ g := by
-      have hmem := (FourteenTwo.mem_cTilde_iff_comm.1 hvCT).2.2 x hxVg
+      have hmem := (UniquenessCase.PartTwo.c23ne_mem_cTilde_iff.1 hvCT).2.2 x hxVg
       simpa only [commutatorElement_def] using hmem
     obtain ⟨z, hzV₀, hzx⟩ :=
       exists_commutator_eq_of_V₀_le_K h hgen hlK hV₀K hxVg hxB (⁅v, x⁆) hy

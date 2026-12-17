@@ -3,6 +3,9 @@ module
 public import CFSG.LocalAnalysis.EvenBN.Common.AffinePlane
 public import CFSG.LocalAnalysis.SteinbergCDAffineSharplyTwoTransitive
 public import CFSG.LocalAnalysis.EvenSmallLie.UnitarySix.YamadaDBasic
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
 
 public section
 
@@ -11,14 +14,6 @@ namespace CFSG.LocalAnalysis.EvenBN.Common
 open Subgroup CFSG.EvenSmallLie.UnitarySix.YamadaD
 
 variable {G : Type*} [Group G]
-
-theorem mem_map_conj_iff {P : Subgroup G} {h z : G} :
-    z ∈ P.map (MulAut.conj h).toMonoidHom ↔ h⁻¹ * z * h ∈ P := by
-  constructor
-  · rintro ⟨p, hp, rfl⟩
-    simpa [mul_assoc] using hp
-  · intro hz
-    exact ⟨h⁻¹ * z * h, hz, by simp [mul_assoc]⟩
 
 theorem conj_mem_oTwo_of_mem_normalizer {X : Subgroup G} {h g : G}
     (hh : h ∈ normalizer (X : Set G)) (hg : g ∈ oTwo X) : h * g * h⁻¹ ∈ oTwo X := by
@@ -29,13 +24,13 @@ theorem conj_mem_oTwo_of_mem_normalizer {X : Subgroup G} {h g : G}
     change h * y * h⁻¹ ∈ oTwo X
     refine le_oTwo (P := P.map (MulAut.conj h).toMonoidHom) ?_ ?_ (hP2.map _) ⟨y, hy, rfl⟩
     · intro z hz
-      rw [mem_map_conj_iff] at hz
+      rw [mem_map_conj_iff'] at hz
       have := (hX _).mp (hPX hz)
       simpa [mul_assoc] using this
     · intro x hx
       rw [mem_normalizer_iff]
       intro z
-      rw [mem_map_conj_iff, mem_map_conj_iff]
+      rw [mem_map_conj_iff', mem_map_conj_iff']
       have hx' : h⁻¹ * x * h ∈ X := (hX (h⁻¹ * x * h)).mpr (by simpa [mul_assoc] using hx)
       have key := mem_normalizer_iff.mp (hXP hx') (h⁻¹ * z * h)
       have e : (h⁻¹ * x * h) * (h⁻¹ * z * h) * (h⁻¹ * x * h)⁻¹ = h⁻¹ * (x * z * x⁻¹) * h := by
@@ -283,24 +278,6 @@ theorem mul_inv_mem_centralizer_of_conj_eq {p q t : G} (e : p⁻¹ * t * p = q�
     _ = q * (q⁻¹ * t * q) * p⁻¹ := by rw [e]
     _ = t * (q * p⁻¹) := by group
 
-theorem mem_normalizer_sup {A B : Subgroup G} {g : G} (hA : g ∈ normalizer (A : Set G))
-    (hB : g ∈ normalizer (B : Set G)) : g ∈ normalizer ((A ⊔ B : Subgroup G) : Set G) := by
-  have key : ∀ g' : G, g' ∈ normalizer (A : Set G) → g' ∈ normalizer (B : Set G) →
-      A ⊔ B ≤ (A ⊔ B).comap (MulAut.conj g').toMonoidHom := fun g' hA' hB' =>
-    sup_le (fun a ha => mem_sup_left ((mem_normalizer_iff.mp hA' a).mp ha))
-      (fun b hb => mem_sup_right ((mem_normalizer_iff.mp hB' b).mp hb))
-  rw [mem_normalizer_iff]
-  intro x
-  refine ⟨fun hx => key g hA hB hx, fun hx => ?_⟩
-  have := key g⁻¹ (inv_mem hA) (inv_mem hB) hx
-  simpa [mul_assoc] using this
-
-theorem mem_normalizer_inf {A B : Subgroup G} {g : G} (hA : g ∈ normalizer (A : Set G))
-    (hB : g ∈ normalizer (B : Set G)) : g ∈ normalizer ((A ⊓ B : Subgroup G) : Set G) := by
-  rw [mem_normalizer_iff]
-  intro x
-  rw [mem_inf, mem_inf, mem_normalizer_iff.mp hA x, mem_normalizer_iff.mp hB x]
-
 namespace CosetData
 
 variable {H Y : Subgroup G} {t : G} (h : CosetData H Y t)
@@ -407,7 +384,7 @@ theorem two_core [Finite G] {B : Subgroup G} (hB2 : IsPGroup 2 B)
   have hPt : P ⊓ centralizer ({t} : Set G) = B := by
     apply le_antisymm
     · refine hBmax _ (inf_le_inf_right _ hPH) (fun c hc => ?_) (hP2.to_le inf_le_left)
-      exact mem_normalizer_inf (hHP hc.1) (Subgroup.le_normalizer hc.2)
+      exact mem_normalizer_inf_of_mem (hHP hc.1) (Subgroup.le_normalizer hc.2)
     · exact le_inf hBP fun b hb => (hBK hb).2
   have hoH : oTwo H = P := by
     apply le_antisymm
@@ -418,12 +395,12 @@ theorem two_core [Finite G] {B : Subgroup G} (hB2 : IsPGroup 2 B)
       have hcR : c ∈ oTwo H ⊔ P := by
         have e : c = (c * d) * d⁻¹ := by group
         rw [e]
-        exact mul_mem (mem_sup_left hr) (mem_sup_right (inv_mem hd))
+        exact mul_mem (Subgroup.mem_sup_left hr) (Subgroup.mem_sup_right (inv_mem hd))
       have hcB : c ∈ B := by
         refine hBmax ((oTwo H ⊔ P) ⊓ centralizer ({t} : Set G))
           (inf_le_inf_right _ (sup_le (oTwo_le H) hPH)) (fun c' hc' => ?_)
           (hR2.to_le inf_le_left) ⟨hcR, hc.2⟩
-        exact mem_normalizer_inf (mem_normalizer_sup (le_normalizer_oTwo H hc'.1) (hHP hc'.1))
+        exact mem_normalizer_inf_of_mem (BenderSuzuki.PFchapter2.chapter2_claim15_mem_normalizer_sup_of_normalizes (le_normalizer_oTwo H hc'.1) (hHP hc'.1))
           (Subgroup.le_normalizer hc'.2)
       exact mul_mem (hBP hcB) hd
     · exact le_oTwo hPH hHP hP2

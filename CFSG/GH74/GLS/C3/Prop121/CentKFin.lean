@@ -7,7 +7,11 @@ public meta import Mathlib.Algebra.Group.End
 public meta import Mathlib.GroupTheory.Perm.Sign
 public meta import Mathlib.GroupTheory.Perm.Basic
 public meta import Mathlib.GroupTheory.Perm.Fin
-public meta import Mathlib.GroupTheory.Perm.Support
+public meta import Mathlib.GroupTheory.Perm.Support.Basic
+public meta import Mathlib.GroupTheory.Perm.Support.Disjoint
+public meta import Mathlib.GroupTheory.Perm.Support.Finset.Basic
+public meta import Mathlib.GroupTheory.Perm.Support.Finset.Card
+public meta import Mathlib.GroupTheory.Perm.Support.NoncommProd
 public meta import Mathlib.GroupTheory.Perm.Cycle.Basic
 public meta import Mathlib.GroupTheory.Perm.Cycle.Type
 public meta import Mathlib.Logic.Equiv.Fin.Basic
@@ -32,9 +36,6 @@ theorem mem_ord3six {s : Perm (Fin 6)} : s ∈ ord3six ↔ s * s * s = 1 ∧ s �
 theorem mem_even6 {s : Perm (Fin 6)} : s ∈ even6 ↔ sign s = 1 := by
   simp [even6, mem_allPerms]
 
-theorem okC6_true : okC6 = true :=
-  Certificates.certificate5085.1
-
 theorem finite_cent_six {a1 a2 τ b : Perm (Fin 6)}
     (ha1 : a1 * a1 = 1 ∧ a1 ≠ 1 ∧ sign a1 = 1) (ha2 : a2 * a2 = 1 ∧ a2 ≠ 1 ∧ sign a2 = 1)
     (ha12 : a1 * a2 = a2 * a1 ∧ a1 ≠ a2) (hτ : τ * τ * τ = 1 ∧ τ ≠ 1)
@@ -44,7 +45,7 @@ theorem finite_cent_six {a1 a2 τ b : Perm (Fin 6)}
     goodW a1 a2 (b * a2 * b⁻¹ * a1 * a2 * b) = true ∨ goodW a1 a2 (b * a1 * b⁻¹ * a1 * b) = true ∨
       goodW a1 a2 (b * a1 * a2 * b⁻¹ * a2 * b) = true := by
   have h1 : okP6 a1 a2 = true :=
-    List.all_eq_true.1 (List.all_eq_true.1 okC6_true a1 (mem_inv6.2 ha1)) a2 (mem_inv6.2 ha2)
+    List.all_eq_true.1 (List.all_eq_true.1 CertificateChecks.Batch5085.okC6_true_0 a1 (mem_inv6.2 ha1)) a2 (mem_inv6.2 ha2)
   have hC0 : (a1 * a2 = a2 * a1 ∧ a1 ≠ a2) = True := eq_true ha12
   have h1' : ord3six.all (okT6 a1 a2) = true := by
     have h := h1
@@ -71,18 +72,10 @@ theorem finite_cent_six {a1 a2 τ b : Perm (Fin 6)}
   · exact Or.inr (Or.inl h)
   · exact Or.inr (Or.inr h)
 
-theorem finite_cent_five_check :
-    ((allPerms 5).all fun τ =>
-      !(decide (τ * τ * τ = 1 ∧ τ ≠ 1)) ||
-        (allPerms 5).all fun b =>
-          !(decide (sign b = 1 ∧ b * τ = τ * b)) ||
-            decide (b = 1 ∨ b = τ ∨ b = τ⁻¹)) = true :=
-  Certificates.certificate5085.2
-
 theorem finite_cent_five
     {τ b : Perm (Fin 5)} (hτ : τ * τ * τ = 1 ∧ τ ≠ 1) (hb : sign b = 1)
     (hbτ : b * τ = τ * b) : b = 1 ∨ b = τ ∨ b = τ⁻¹ := by
-  have h1 := List.all_eq_true.1 finite_cent_five_check τ (mem_allPerms 5 τ)
+  have h1 := List.all_eq_true.1 CertificateChecks.Batch5085.finite_cent_five_check_1 τ (mem_allPerms 5 τ)
   have h2 : decide (τ * τ * τ = 1 ∧ τ ≠ 1) = true := decide_eq_true hτ
   rw [h2] at h1
   simp only [Bool.not_true, Bool.false_or] at h1

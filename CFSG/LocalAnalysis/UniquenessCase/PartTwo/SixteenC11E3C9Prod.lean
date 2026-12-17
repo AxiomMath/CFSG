@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenC11E3C9ProdA
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenC11E3Nine
+import CFSG.Shared.LocalAnalysis.UniquenessCase.PartTwo.DefsModule
 
 public section
 
@@ -39,7 +40,7 @@ theorem s1611e3_case9_prod {D : Data G} (h : S1611e3Std D) {V₀ V L : Subgroup 
     le_stabTil hc.setting.hyp151.hyp125.pairFacts.le_normalizer
       hc.setting.hyp151.hyp125.pairFacts.le_normalizer₀
   have hTsyl : IsSylowIn 2 Tb Mb :=
-    s1611e3_barSub_sylow hMstab (CFSG.ABGLocalTools.isSylowOf_iff.1 D.sylowM)
+    s16c1_barSub_sylow hMstab (CFSG.ABGLocalTools.isSylowOf_iff.1 D.sylowM)
   have huniq : ∀ a ∈ Mb, ∀ b ∈ Mb, A.map (MulAut.conj a).toMonoidHom ≠ A →
       A.map (MulAut.conj b).toMonoidHom ≠ A →
       A.map (MulAut.conj a).toMonoidHom = A.map (MulAut.conj b).toMonoidHom := by
@@ -96,7 +97,7 @@ theorem s1611e3_case9_prod {D : Data G} (h : S1611e3Std D) {V₀ V L : Subgroup 
     exact congrArg Subtype.val hycenter
   obtain ⟨hFX, hFn, hselfF⟩ := s16c167_cfg10_fstar_facts (Mbar D.M V₀ V hV)
   have hperfA : Group.IsPerfect ↥A :=
-    s16c167_isPSL_isPerfect (s16n9b_case9_isPSL_of_isL3 hL3)
+    s16h_e3_l3_isPerfect_of_isPSL (s16n9b_isPSL_of_isL3 hL3)
   have hAF : A ≤ F := s1611e3_lBar_le_fstar hc h9'
   have hEcard : Nat.card ↥E = 168 * 168 := by
     show Nat.card ↥((commutator ↥F).map F.subtype) = 168 * 168

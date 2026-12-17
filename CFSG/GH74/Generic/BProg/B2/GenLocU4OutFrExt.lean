@@ -4,6 +4,7 @@ public import CFSG.GH74.Generic.BProg.B2.GenLocU4OutFrame
 import CFSG.GH74.Generic.BProg.B2.GenLocU4ExtBlock
 public import CFSG.GH74.Generic.BProg.B2.GenLocU4OutNF
 import CFSG.GH74.Generic.BProg.B2.GenLocU4ExtFrame
+import CFSG.Mathlib.Algebra.Field.MinimalAxioms
 
 public section
 
@@ -62,7 +63,7 @@ theorem exists_ext_frame {p f : ℕ} {K : Type} [Field K] [Finite K] (hp : p.Pri
     exact ⟨r, hr.symm⟩
   have hbi : h.bar i = i := by
     rw [UnitaryFieldData.bar_apply]
-    exact GenLocU4ExtBlock.pow_eq_self_of_sq_neg_one hq hi
+    exact pow_eq_self_of_sq_neg_one hq hi
   have hxc : cT h x = -x := by
     have hu : cT h x * x = 1 := (GenLocU4OutFrame.isUnitaryU_iff_cT h x).1 hx
     calc cT h x = cT h x * (x * (-x)) := by rw [Matrix.mul_neg, hx2, neg_neg, Matrix.mul_one]

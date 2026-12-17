@@ -153,7 +153,7 @@ theorem mem_of_fixes_base_centralizes_torus
     rw [show MulAut.congr ψ α = MulAut.conj y from hy]
     ext x
     simp [MulAut.congr_apply, MulAut.conj_apply]
-  exact mem_of_conjNormal_mem_inner hCbot
+  exact LocalAnalysis.UniquenessCase.PartTwo.Inputs1719.UCTenSeven.mem_of_conjNormal_mem_inner hCbot
     ⟨ψ.symm y, by
       exact hαeq.symm⟩
 

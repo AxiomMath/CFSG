@@ -5,6 +5,9 @@ public import CFSG.Certificates.Kernel.SporSch.LySevenSound
 import CFSG.Certificates.Kernel.Spor.Loops
 import CFSG.Certificates.Kernel.SporSch.LyLoop
 import CFSG.Certificates.Kernel.SporSch.LySevBfs
+import CFSG.Init.Control.Id
+import CFSG.Init.Data.Array.Basic
+import CFSG.Shared.Init.Data.Array.Lemmas
 
 namespace CFSG.KS.SporSch.LySev
 
@@ -72,10 +75,6 @@ theorem d3_id7K {t : Nat} (ht : t < 49) : d3 id7K t = if t / 7 = t % 7 then 1 el
   · rw [ite_eq_right h]
     exact hspec.2 t ht fun p hp e3 => h (by omega)
 
-theorem bsize_set (A : ByteArray) (i : Nat) (v : UInt8) : (A.set! i v).size = A.size := by
-  cases A with
-  | mk a => exact size_setR a i v
-
 theorem bget_set {A : ByteArray} {i : Nat} (hi : i < A.size) (v : UInt8) (m : Nat) :
     (A.set! i v).get! m = if m = i then v else A.get! m := by
   cases A with
@@ -129,7 +128,7 @@ theorem rowLoop {A : ByteArray} {b e : Nat} (F : Nat → UInt8 → UInt8 → UIn
     obtain ⟨h1, h2⟩ := ih (by omega)
     rw [List.range_succ, List.foldl_append, List.foldl_cons, List.foldl_nil, hf]
     generalize (List.range n).foldl f A = B at h1 h2 ⊢
-    refine ⟨by rw [bsize_set, h1], fun m => ?_⟩
+    refine ⟨by rw [ByteArray.size_set!, h1], fun m => ?_⟩
     have g1 : B.get! (b + n) = A.get! (b + n) := by rw [h2, ite_eq_right (by omega)]
     have g2 : B.get! (e + n) = A.get! (e + n) := by
       rw [h2, ite_eq_right (fun h => he n (by omega) (e + n - b) (by omega) (by omega))]
@@ -159,12 +158,12 @@ theorem swapLoop {A : ByteArray} {p q : Nat} (f : ByteArray → Nat → ByteArra
     obtain ⟨h1, h2⟩ := ih (by omega)
     rw [List.range_succ, List.foldl_append, List.foldl_cons, List.foldl_nil, hf]
     generalize (List.range n).foldl f A = B at h1 h2 ⊢
-    refine ⟨by rw [bsize_set, bsize_set, h1], fun m => ?_⟩
+    refine ⟨by rw [ByteArray.size_set!, ByteArray.size_set!, h1], fun m => ?_⟩
     have g1 : B.get! (p + n) = A.get! (p + n) := by
       rw [h2, ite_eq_right (by omega), ite_eq_right (by omega)]
     have g2 : B.get! (q + n) = A.get! (q + n) := by
       rw [h2, ite_eq_right (by omega), ite_eq_right (by omega)]
-    rw [bget_set (by rw [bsize_set, h1]; omega), bget_set (by rw [h1]; omega), g1, g2, h2 m]
+    rw [bget_set (by rw [ByteArray.size_set!, h1]; omega), bget_set (by rw [h1]; omega), g1, g2, h2 m]
     by_cases hm1 : m = q + n
     · subst hm1
       rw [ite_eq_left rfl, ite_eq_left ⟨by omega, by omega⟩, Nat.add_sub_cancel_left]
@@ -215,7 +214,7 @@ def inv7F (X : Array Nat) : Array Nat :=
 
 theorem inv7_eq_F (X : Array Nat) : inv7 X = inv7F X := by
   unfold inv7
-  simp only [Id.run, Std.Legacy.Range.forIn_eq_forIn_range', ite_pure_yieldL,
+  simp only [Id.run, Std.Legacy.Range.forIn_eq_forIn_range', ite_pure_yield,
     List.forIn_pure_yield_eq_foldl, pure_bind]
   have h1 : ∀ a b : Nat, [a:b].size = b - a := fun a b => by simp [Std.Legacy.Range.size]
   simp only [h1, Nat.sub_zero, ← List.range_eq_range']
@@ -229,13 +228,13 @@ def BB (A : ByteArray) : Prop := A.size = 98 ∧ ∀ m < 98, (A.get! m).toNat < 
 theorem absB_ent (A : ByteArray) {i j : Nat} (hi : i < 7) (hj : j < 14) :
     ((absB A)[i]!)[j]! = (A.get! (14 * i + j)).toNat := by
   unfold absB
-  rw [ofFn_get! _ hi, ofFn_get! _ hj]
+  rw [GF2Type.SmithTypeE.LMod.collAux_ofFn_get _ hi, GF2Type.SmithTypeE.LMod.collAux_ofFn_get _ hj]
 
 theorem absB_size (A : ByteArray) : (absB A).size = 7 := by simp [absB]
 
 theorem absB_row (A : ByteArray) {i : Nat} (hi : i < 7) : ((absB A)[i]!).size = 14 := by
   unfold absB
-  rw [ofFn_get! _ hi]
+  rw [GF2Type.SmithTypeE.LMod.collAux_ofFn_get _ hi]
   simp
 
 theorem absB_ext {A : ByteArray} {M : Array (Array Nat)} (hM : M.size = 7)
@@ -343,7 +342,7 @@ theorem scale_sim {c : Nat} {A : ByteArray} (hc : c < 7) (hA : BB A) :
   · rw [scale_get (absB_size A) hi, hval _ (by omega)]
     by_cases h : i = c
     · subst h
-      rw [ite_eq_left rfl, ite_eq_left ⟨by omega, by omega⟩, get_mapR _ _ (by rw [absB_row A hi]; exact hj),
+      rw [ite_eq_left rfl, ite_eq_left ⟨by omega, by omega⟩, getElem!_map_lt _ _ (by rw [absB_row A hi]; exact hj),
         absB_ent A hi hj, absB_ent A hi (by omega), u8_scale (hA.2 _ (by omega)) hiv5, hivN]
     · rw [ite_eq_right h, ite_eq_right (by omega), absB_ent A hi hj]
 
@@ -379,7 +378,7 @@ theorem elim_sim {c r : Nat} {A : ByteArray} (hc : c < 7) (hr : r < 7) (hA : BB 
         · subst hir
           rw [ite_eq_left rfl, ite_eq_left ⟨by omega, by omega⟩, Nat.add_sub_cancel_left]
           unfold newRow
-          rw [ofFn_get! _ (by omega), absB_ent A hi hj, absB_ent A hi (by omega), absB_ent A hc hj,
+          rw [GF2Type.SmithTypeE.LMod.collAux_ofFn_get _ (by omega), absB_ent A hi hj, absB_ent A hi (by omega), absB_ent A hc hj,
             u8_elim (hA.2 _ (by omega)) hf5 (hA.2 _ (by omega))]
         · rw [ite_eq_right hir, ite_eq_right (by omega), absB_ent A hi hj]
     · rw [ite_eq_right h2, ite_eq_right h2]
@@ -417,7 +416,7 @@ theorem initB_get (X : Array Nat) {m : Nat} (hm : m < 98) : (initB X).get! m =
       else if m % 14 - 7 = m / 14 then 1 else 0) := by
   unfold initB
   change (Array.ofFn _)[m]! = _
-  rw [ofFn_get! _ hm]
+  rw [GF2Type.SmithTypeE.LMod.collAux_ofFn_get _ hm]
 
 theorem init_sim (X : Array Nat) : BB (initB X) ∧ absB (initB X) = initG 5 7 (rows7 X) := by
   have hv : ∀ m < 98, ((initB X).get! m).toNat = if m % 14 < 7 then X[7 * (m / 14) + m % 14]! % 5
@@ -437,17 +436,17 @@ theorem init_sim (X : Array Nat) : BB (initB X) ∧ absB (initB X) = initG 5 7 (
     · norm_num
     · norm_num
   · unfold initG
-    rw [ofFn_get! _ hi]
+    rw [GF2Type.SmithTypeE.LMod.collAux_ofFn_get _ hi]
     simp
   · unfold initG
-    rw [ofFn_get! _ hi, ofFn_get! _ hj, hv _ (by omega)]
+    rw [GF2Type.SmithTypeE.LMod.collAux_ofFn_get _ hi, GF2Type.SmithTypeE.LMod.collAux_ofFn_get _ hj, hv _ (by omega)]
     have e1 : (14 * i + j) / 14 = i := by omega
     have e2 : (14 * i + j) % 14 = j := by omega
     rw [e1, e2]
     by_cases hj7 : j < 7
     · rw [ite_eq_left hj7, ite_eq_left hj7]
       unfold rows7
-      rw [ofFn_get! _ hi, ofFn_get! _ hj7]
+      rw [GF2Type.SmithTypeE.LMod.collAux_ofFn_get _ hi, GF2Type.SmithTypeE.LMod.collAux_ofFn_get _ hj7]
     · rw [ite_eq_right hj7, ite_eq_right hj7]
 
 end CFSG.KS.SporSch.LySev
@@ -504,7 +503,7 @@ theorem inv7_eq {X Y : Nat} (_hX : red49 X = true) (hY : red49 Y = true) (h : mu
     refine Finset.sum_congr rfl fun k hk => ?_
     have hk' := Finset.mem_range.1 hk
     unfold rows7
-    rw [ofFn_get! _ hi, ofFn_get! _ hk', dec49_get (by omega)]
+    rw [GF2Type.SmithTypeE.LMod.collAux_ofFn_get _ hi, GF2Type.SmithTypeE.LMod.collAux_ofFn_get _ hk', dec49_get (by omega)]
   have hspec := invM_spec (p := 5) (d := 7) (by norm_num) (y := fun i j => d3 Y (7 * i + j)) hy hXY
   rw [invM_eq_invF] at hspec
   unfold invF at hspec
@@ -523,7 +522,7 @@ theorem inv7_eq {X Y : Nat} (_hX : red49 X = true) (hY : red49 Y = true) (h : mu
       fun row => row.extract 7 14)[t.val / 7]!)[t.val % 7]! =
       ((Array.ofFn (n := 7) fun i => Array.ofFn (n := 7) fun j =>
         d3 Y (7 * i.val + j.val))[t.val / 7]!)[t.val % 7]! := by rw [← hspec]
-  rw [ofFn_get! _ (by omega), ofFn_get! _ (by omega), get_mapR _ _ (by rw [absB_size]; omega)] at e
+  rw [GF2Type.SmithTypeE.LMod.collAux_ofFn_get _ (by omega), GF2Type.SmithTypeE.LMod.collAux_ofFn_get _ (by omega), getElem!_map_lt _ _ (by rw [absB_size]; omega)] at e
   have hrow := absB_row A (i := t.val / 7) (by omega)
   have e2 : ∀ R : Array Nat, R.size = 14 → (R.extract 7 14)[t.val % 7]! = R[7 + t.val % 7]! := by
     intro R hR

@@ -3,6 +3,7 @@ module
 public import CFSG.RankThree.PartOne.KLR.TorusGeneric
 public import CFSG.RankThree.PartOne.KF4.KernelTools
 public import CFSG.RankThree.PartOne.KE.F4Regular
+import CFSG.Mathlib.Algebra.BigOperators.Group.Finset.Defs
 
 public section
 
@@ -95,7 +96,7 @@ theorem rootChar_smul_root_eq_one_iff {a : ℕ} {b : Fin ReeTag.F4.tag.rank → 
     {α : Fin ReeTag.F4.tag.rank → ℤ} (hα : IsRoot ReeTag.F4.tag α) :
     rootChar b (w • α) = 1 ↔ rootChar b (ReeTag.F4.dualRoot α) = 1 := by
   obtain ⟨k, hk⟩ := reePsi_root a hα
-  rw [hw, rootChar_reeTuple, hk, rootChar_zsmul, zpow_natCast]
+  rw [hw, rootChar_reeTuple, hk, HardMathSupport.Solomon.Coordinator.ChevQ.E6ThreeInner.fd_rootChar_zsmul, zpow_natCast]
   constructor
   · intro h
     exact eq_one_of_pow_two_pow_eq_one hp hp2 (rootChar_pow_prime_eq_one hbp _) h
@@ -255,7 +256,7 @@ theorem rootChar_zetaPow_eq_one_iff_charVal {τ : Tag} {p : ℕ} [NeZero p] {ζ 
     (hζ : IsPrimitiveRoot ζ p) (z : Fin τ.rank → ZMod p) (v : Fin τ.rank → ℤ) :
     rootChar (fun i => ζ ^ (z i).val) v = 1 ↔ CFSG.RankThree.E6.charVal z v = 0 := by
   have h : rootChar (fun i => ζ ^ (z i).val) v = ζ ^ (∑ i, v i * ((z i).val : ℤ)) := by
-    rw [rootChar, ← prod_zpow_eq_zpow_sum ζ Finset.univ (fun i => v i * ((z i).val : ℤ))]
+    rw [rootChar, ← prodZpowSum ζ Finset.univ (fun i => v i * ((z i).val : ℤ))]
     refine Finset.prod_congr rfl fun i _ => ?_
     rw [← zpow_natCast, ← zpow_mul, mul_comm]
   rw [h, hζ.zpow_eq_one_iff_dvd, ← ZMod.intCast_zmod_eq_zero_iff_dvd, CFSG.RankThree.E6.charVal]

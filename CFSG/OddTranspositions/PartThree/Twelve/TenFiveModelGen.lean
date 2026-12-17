@@ -47,9 +47,9 @@ theorem nondegenerate_restrict_span_hypPair {k : ℕ} (ε : Bool)
     hx0 c (Submodule.subset_span (by simp))
   have hd : polar (fiveQ k ε) (a • c + b • d) d = 0 :=
     hx0 d (Submodule.subset_span (by simp))
-  rw [fiveQ_polar, fiveForm_add_left, fiveForm_smul_left, fiveForm_smul_left,
+  rw [fiveQ_polar, fiveForm_add_left', fiveForm_smul_left, fiveForm_smul_left,
     fiveForm_comm k ε d c, hcc, hcd, mul_zero, mul_one, zero_add] at hc
-  rw [fiveQ_polar, fiveForm_add_left, fiveForm_smul_left, fiveForm_smul_left,
+  rw [fiveQ_polar, fiveForm_add_left', fiveForm_smul_left, fiveForm_smul_left,
     hcd, hdd, mul_one, mul_zero, add_zero] at hd
   have hb : b = 0 := (mul_eq_zero.mp hc).resolve_left (by decide)
   have ha : a = 0 := (mul_eq_zero.mp hd).resolve_left (by decide)
@@ -228,7 +228,7 @@ theorem exists_list_reflect_fiveQ_of_mulVec_eq {k : ℕ} (hk : 4 ≤ k) (ε : Bo
         exact eq_of_mem_span_pair_of_map_eq hfix' (by rw [hg'd, hgd]) hp
       ·
         have hQuadd : fiveForm k ε (c + d) (c + d) ≠ 0 := by
-          rw [fiveForm_add_left, fiveForm_add_right, fiveForm_add_right,
+          rw [fiveForm_add_left', fiveForm_add_right, fiveForm_add_right,
             fiveForm_comm k ε d c, hQc, hdd, hcd]
           decide
         obtain ⟨e, he_cd, he_cd', hee⟩ :=
@@ -275,13 +275,13 @@ theorem exists_list_reflect_fiveQ_of_mulVec_eq {k : ℕ} (hk : 4 ≤ k) (ε : Bo
         have hsub : dp - d = lam • c + e' := by
           rw [hdpdef]; abel
         have hval : fiveForm k ε (lam • c + e') (lam • c + e') = fiveForm k ε e' e' := by
-          simp only [fiveForm_add_left, fiveForm_add_right, fiveForm_smul_left,
+          simp only [fiveForm_add_left', fiveForm_add_right, fiveForm_smul_left,
             fiveForm_smul_right, hQc, he'c, hBce, mul_zero, add_zero, zero_add]
         have hdpd : fiveForm k ε (dp - d) (dp - d) ≠ 0 := by
           rw [hsub, hval]; exact he'Q
         have hdpQ : fiveQ k ε dp = 0 := by
           rw [hdpdef, fiveQ_apply]
-          simp only [fiveForm_add_left, fiveForm_add_right, fiveForm_smul_left,
+          simp only [fiveForm_add_left', fiveForm_add_right, fiveForm_smul_left,
             fiveForm_smul_right, hQc, hdd, hcd, hBdc, he'c, he'd, hBce, hBde, mul_zero, add_zero, zero_add]
           have hlam : lam * (2 : ZMod 5) = -fiveForm k ε e' e' := by
             rw [show lam = -(fiveForm k ε e' e') / 2 from rfl]
@@ -294,16 +294,16 @@ theorem exists_list_reflect_fiveQ_of_mulVec_eq {k : ℕ} (hk : 4 ≤ k) (ε : Bo
           rw [hsub2]
           have hval2 : fiveForm k ε (u - (lam • c + e')) (u - (lam • c + e')) =
               fiveForm k ε e' e' - 2 * fiveForm k ε u e' := by
-            simp only [fiveForm_sub_left, fiveForm_sub_right, fiveForm_add_left,
+            simp only [fiveForm_sub_left, fiveForm_sub_right, fiveForm_add_left',
               fiveForm_add_right, fiveForm_smul_left, fiveForm_smul_right, hQc, huu0, huc,
               he'c, hBce, fiveForm_comm k ε c u, fiveForm_comm k ε e' u,
               mul_zero, add_zero, zero_add, sub_zero, zero_sub]
             ring
           rw [hval2]; exact he'u
         have hdpc : fiveForm k ε (dp - d) c = 0 := by
-          rw [hsub, fiveForm_add_left, fiveForm_smul_left, he'c, hQc, mul_zero, add_zero]
+          rw [hsub, fiveForm_add_left', fiveForm_smul_left, he'c, hQc, mul_zero, add_zero]
         have hgddpc : fiveForm k ε (g *ᵥ d - dp) c = 0 := by
-          rw [hsub2, fiveForm_sub_left, fiveForm_add_left, fiveForm_smul_left, he'c, huc, hQc,
+          rw [hsub2, fiveForm_sub_left, fiveForm_add_left', fiveForm_smul_left, he'c, huc, hQc,
             mul_zero, add_zero, sub_zero]
         have href_dp : CFSG.ClassicalGroups.Orthogonal.reflect (fiveQ k ε) (dp - d) dp = d :=
           reflect_sub_apply_eq_of_map_eq_fiveQ ε

@@ -43,12 +43,12 @@ theorem m22f_mem (p : Fin 3 × Fin 3) :
     (Subgroup.pow_mem _ (Subgroup.subset_closure (by simp)) _)
 
 theorem listRow_m22 : ListRow NativeSporadic.M22 := by
-  have : Finite NativeSporadic.M22 := Nat.finite_of_card_ne_zero (by rw [m22_card]; norm_num)
+  have : Finite NativeSporadic.M22 := Nat.finite_of_card_ne_zero (by rw [CFSG.Sporadic.Mathieu.card_M22]; norm_num)
   obtain ⟨-, h2, h3, -, -⟩ := m22_pair_facts
   exact listRow_of_gen (x := m22x) (y := m22y) m22f (fun p => (p.1 + 1, p.2))
     (fun p => (p.1, p.2 + 1)) m22_pair_inj m22f_mem ⟨(0, 0), by simp [m22f]⟩
     m22f_mul_x m22f_mul_y h2 h3 m22f_pow_three 2 (by simp)
-    (by rw [m22_card]; norm_num) m22w m22w_spec
+    (by rw [CFSG.Sporadic.Mathieu.card_M22]; norm_num) m22w m22w_spec
 
 theorem outerRow_m22 :
     OuterRow NativeSporadic.M22 := by

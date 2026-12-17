@@ -2,6 +2,12 @@ module
 
 public import CFSG.Quasithin.Vol2.Ch8Sec3Lem8310P
 public import CFSG.Quasithin.Vol2.Ch1Sec3Lem139A5
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Mathlib.Topology.EMetricSpace.PairReduction
 
 public section
 
@@ -10,17 +16,6 @@ namespace CFSG.Quasithin.H13.Ch8310Q
 open CFSG.Quasithin.H13.Ch8310 CFSG.Quasithin.H13.Ch8310P
 
 variable {Q : Type} [Group Q]
-
-theorem conj_mem_of_map_eq {A B : Subgroup Q} {s : Q}
-    (h : A.map (MulAut.conj s).toMonoidHom = B) {a : Q} (ha : a ∈ A) : s * a * s⁻¹ ∈ B := by
-  rw [← h]
-  exact ⟨a, ha, by simp [MulAut.conj_apply]⟩
-
-theorem conj_inv_mem_of_map_eq {A B : Subgroup Q} {s : Q}
-    (h : A.map (MulAut.conj s).toMonoidHom = B) {b : Q} (hb : b ∈ B) : s⁻¹ * b * s ∈ A := by
-  rw [← h] at hb
-  obtain ⟨a, ha, rfl⟩ := hb
-  simpa [MulAut.conj_apply, mul_assoc] using ha
 
 @[expose] noncomputable def tr {N₁ : Subgroup Q} {Y : Type*} [Group Y] (ι : ↥N₁ ≃* Y)
     (Z : Subgroup Q) : Subgroup Y :=
@@ -202,7 +197,7 @@ theorem le_mh {N₁ N₂ S Hh Mh B : Subgroup Q} {σ : Q} (hc : ∀ a ∈ N₁, 
     simpa [MulAut.conj_apply] using this
   have hANE : A ≤ NE := by
     intro a ha
-    refine E1.mem_normalizer_sup ha.2 (A4.mem_normalizer_of_conj_mem fun b hb => ?_)
+    refine mem_normalizer_sup' ha.2 (A4.mem_normalizer_of_conj_mem fun b hb => ?_)
     rw [hc a (hBN ha.1) b hb.2, mul_inv_cancel_right]
     exact hb
   set Y := (A ⊔ A.map (MulAut.conj σ).toMonoidHom) ⊔ S with hY
@@ -223,7 +218,7 @@ theorem le_mh {N₁ N₂ S Hh Mh B : Subgroup Q} {σ : Q} (hc : ∀ a ∈ N₁, 
     intro b hb
     refine ⟨hb, ?_⟩
     have hbNE : b ∈ NE := hYNE (hYeq ▸ hBH hb)
-    have h1 := E1.mem_normalizer_inf hbNE (Subgroup.le_normalizer (hBN hb))
+    have h1 := mem_normalizer_inf_of_mem hbNE (Subgroup.le_normalizer (hBN hb))
     rwa [sup_inf_left_eq hc hd inf_le_right inf_le_right] at h1
   have hAY : A ≤ Y ⊓ (N₁ ⊔ N₂) :=
     le_inf (le_sup_left.trans le_sup_left) ((inf_le_left.trans hBN).trans le_sup_left)
@@ -346,7 +341,7 @@ theorem exists_inv_of_not_autCyclic [Finite Q] {N₁ N₂ P S' : Subgroup Q}
   set P₂ := P ⊓ N₂ with hP₂
   have hmapP : ∀ s ∈ S', ∀ {N N' : Subgroup Q}, N.map (MulAut.conj s).toMonoidHom = N' →
       ∀ x ∈ P ⊓ N, s * x * s⁻¹ ∈ P ⊓ N' := fun s hs N N' h x hx =>
-    ⟨hS'P s hs x hx.1, conj_mem_of_map_eq h hx.2⟩
+    ⟨hS'P s hs x hx.1, mem_of_map h hx.2⟩
   have hfix1 : ∀ t ∈ S', N₁.map (MulAut.conj t).toMonoidHom = N₁ →
       N₂.map (MulAut.conj t).toMonoidHom = N₂ → ∀ x ∈ P₁, t * x * t⁻¹ = x := by
     intro t ht h1 h2
@@ -399,7 +394,7 @@ theorem exists_inv_of_not_autCyclic [Finite Q] {N₁ N₂ P S' : Subgroup Q}
       intro y hy
       have hx : u⁻¹ * y * u ∈ P₁ := ⟨by
           have := hS'P u⁻¹ (S'.inv_mem hu) y hy.1
-          simpa using this, conj_inv_mem_of_map_eq hu1 hy.2⟩
+          simpa using this, mem_of_map_inv hu1 hy.2⟩
       have hv : u⁻¹ * t * u ∈ S' := S'.mul_mem (S'.mul_mem (S'.inv_mem hu) ht) hu
       have hv1 : N₁.map (MulAut.conj (u⁻¹ * t * u)).toMonoidHom = N₁ := by
         have e : u⁻¹ * t * u = u⁻¹ * (t * u) := by group
@@ -467,27 +462,6 @@ theorem exists_inv_of_not_autCyclic [Finite Q] {N₁ N₂ P S' : Subgroup Q}
 end AutCyclic
 
 section Config
-
-theorem a5_sq_of_pow_four : ∀ x : alternatingGroup (Fin 5), x ^ 4 = 1 → x ^ 2 = 1 := by
-  decide +kernel
-
-theorem exists_mul_of_mem_sup {N₁ N₂ : Subgroup Q} (hc : ∀ a ∈ N₁, ∀ b ∈ N₂, a * b = b * a)
-    {w : Q} (hw : w ∈ N₁ ⊔ N₂) : ∃ a ∈ N₁, ∃ b ∈ N₂, w = a * b := by
-  have hnorm : N₁ ≤ Subgroup.normalizer (N₂ : Set Q) := fun a ha => by
-    rw [Subgroup.mem_normalizer_iff]
-    intro b
-    constructor
-    · intro hb
-      rw [hc a ha b hb, mul_inv_cancel_right]
-      exact hb
-    · intro hb
-      have e : b = a⁻¹ * (a * b * a⁻¹) * a := by group
-      rw [e, hc a⁻¹ (N₁.inv_mem ha) _ hb]
-      simpa [mul_assoc] using hb
-  have hw' : w ∈ ((N₁ ⊔ N₂ : Subgroup Q) : Set Q) := hw
-  rw [Subgroup.coe_mul_of_left_le_normalizer_right N₁ N₂ hnorm] at hw'
-  obtain ⟨a, ha, b, hb, rfl⟩ := hw'
-  exact ⟨a, ha, b, hb, rfl⟩
 
 theorem two_dvd_card_psl2 {p : ℕ} [Fact p.Prime] (hp2 : p ≠ 2) :
     2 ∣ Nat.card (Matrix.ProjectiveSpecialLinearGroup (Fin 2) (ZMod p)) := by
@@ -562,7 +536,7 @@ theorem false_of_a5_config
     apply hW1
     have hWN₂ : W ≤ N₂ := by
       intro w hw
-      obtain ⟨a, ha, b, hb, rfl⟩ := exists_mul_of_mem_sup hc (hWJ hw)
+      obtain ⟨a, ha, b, hb, rfl⟩ := exists_mul_of_mem_sup_of_comm hc (hWJ hw)
       have haB : a ∈ B := ⟨ha, b, hb, hw⟩
       rw [hB, Subgroup.mem_bot] at haB
       rw [haB, one_mul]
@@ -570,7 +544,7 @@ theorem false_of_a5_config
     rw [eq_bot_iff]
     intro w hw
     have h1 : σ⁻¹ * w * σ ∈ N₁ ⊓ N₂ := by
-      refine ⟨conj_inv_mem_of_map_eq hσ1 (hWN₂ hw), hWN₂ ?_⟩
+      refine ⟨mem_of_map_inv hσ1 (hWN₂ hw), hWN₂ ?_⟩
       have := hWS σ⁻¹ (S.inv_mem hσS) w hw
       simpa using this
     rw [hd, Subgroup.mem_bot] at h1
@@ -597,7 +571,7 @@ theorem false_of_a5_config
   have hAB : A ≤ B := inf_le_left
   have hAsub : A.subgroupOf B = Subgroup.normalizer ((E.subgroupOf B : Subgroup ↥B) : Set ↥B) := by
     ext x
-    rw [Subgroup.mem_subgroupOf, Subgroup.mem_inf, mem_normalizer_subgroupOf_iff hEB]
+    rw [Subgroup.mem_subgroupOf, Subgroup.mem_inf, mem_normalizer_subgroupOf_iff_coe_mem hEB]
     exact ⟨fun h => h.2, fun h => ⟨x.2, h⟩⟩
   have hA12 : Nat.card A = 12 := by
     have h1 := (Subgroup.normalizer ((E.subgroupOf B : Subgroup ↥B) : Set ↥B)).card_mul_index
@@ -613,7 +587,7 @@ theorem false_of_a5_config
       rw [← map_pow]
       have : (⟨e, hEB he⟩ : ↥B) ^ 4 = 1 := Subtype.ext (by simpa using congrArg Subtype.val h4)
       rw [this, map_one]
-    have h2 := a5_sq_of_pow_four _ h4'
+    have h2 := sq_eq_one_of_pow_four_alternating_five _ h4'
     rw [← map_pow, MulEquiv.map_eq_one_iff] at h2
     simpa using congrArg Subtype.val h2
   have h8 : ¬ 8 ∣ Nat.card (Matrix.ProjectiveSpecialLinearGroup (Fin 2) (ZMod p)) := by
@@ -641,7 +615,7 @@ theorem false_of_a5_config
   set P₂ := P ⊓ N₂ with hP₂def
   have hPsup : P = P₁ ⊔ P₂ := by
     refine (Subgroup.eq_of_le_of_card_ge (sup_le inf_le_left inf_le_left) ?_).symm
-    rw [CFSG.Quasithin.SBc15.card_sup_eq_mul_of_commute (A := P₁) (B := P₂)
+    rw [RankThree.PartOne.Torsion37.card_sup_of_commute_disjoint (K := P₁) (L := P₂)
       (fun a ha b hb => hc a ha.2 b hb.2) ?_, hP1, hP2, hP9]
     rw [disjoint_iff, eq_bot_iff]
     intro x hx
@@ -719,7 +693,7 @@ theorem false_of_a5_config
   have hĉ1 : ĉ ≠ 1 := fun h => by rw [h, orderOf_one] at hĉo'; omega
   have htB : ∀ y ∈ B, t * y * t⁻¹ ∈ B := by
     rintro y ⟨hyN, b, hb, hyb⟩
-    refine ⟨conj_mem_of_map_eq ht1 hyN, t * b * t⁻¹, conj_mem_of_map_eq ht2 hb, ?_⟩
+    refine ⟨mem_of_map ht1 hyN, t * b * t⁻¹, mem_of_map ht2 hb, ?_⟩
     have e : t * y * t⁻¹ * (t * b * t⁻¹) = t * (y * b) * t⁻¹ := by group
     rw [e]
     exact hWS t htS _ hyb
@@ -756,7 +730,7 @@ theorem false_of_a5_config
   have hℓE : ℓ ∈ Subgroup.normalizer (E : Set Q) := by
     refine A4.mem_normalizer_of_conj_mem fun e he => ?_
     rw [← hℓact e (hEB he)]
-    exact ⟨S.mul_mem (S.mul_mem htS he.1) (S.inv_mem htS), conj_mem_of_map_eq ht1 he.2⟩
+    exact ⟨S.mul_mem (S.mul_mem htS he.1) (S.inv_mem htS), mem_of_map ht1 he.2⟩
   have hℓc : ℓ * ĉ * ℓ⁻¹ = ĉ⁻¹ := by
     rw [← hℓact ĉ (hAB hĉA)]
     exact htinv ĉ hĉP

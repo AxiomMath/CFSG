@@ -2,6 +2,9 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.GSThmB6Conj
 public import CFSG.LocalAnalysis.ComponentClassification.GSThmB6Choice
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -43,30 +46,9 @@ theorem mem_normalizer_conjugate_of {B : Subgroup X} {g y : X}
     (hg : y * g * y⁻¹ ∈ normalizer (B : Set X)) : g ∈ normalizer (conjugate B y : Set X) := by
   rw [mem_normalizer_iff]
   intro z
-  rw [mem_conjugate_iff, mem_conjugate_iff,
+  rw [SolAltLit.mem_conjugate_iff_conj, SolAltLit.mem_conjugate_iff_conj,
     show y * (g * z * g⁻¹) * y⁻¹ = (y * g * y⁻¹) * (y * z * y⁻¹) * (y * g * y⁻¹)⁻¹ by group]
   exact mem_normalizer_iff.mp hg _
-
-omit [Finite X] in
-theorem mem_normalizer_inf {A B : Subgroup X} {g : X} (hA : g ∈ normalizer (A : Set X))
-    (hB : g ∈ normalizer (B : Set X)) : g ∈ normalizer ((A ⊓ B : Subgroup X) : Set X) := by
-  rw [mem_normalizer_iff]
-  intro z
-  rw [mem_inf, mem_inf]
-  exact and_congr (mem_normalizer_iff.mp hA z) (mem_normalizer_iff.mp hB z)
-
-omit [Finite X] in
-theorem centralizer_le_normalizer_of_normal {a : X} {J : Subgroup X}
-    (hJa : J ≤ centralizer ({a} : Set X))
-    (hJn : (J.subgroupOf (centralizer ({a} : Set X))).Normal) :
-    centralizer ({a} : Set X) ≤ normalizer (J : Set X) := by
-  have hn := (normal_subgroupOf_iff hJa).mp hJn
-  intro g hg
-  rw [mem_normalizer_iff]
-  intro n
-  refine ⟨fun hn' => hn n g hn' hg, fun hn' => ?_⟩
-  have := hn _ g⁻¹ hn' (inv_mem hg)
-  rwa [show g⁻¹ * (g * n * g⁻¹) * g⁻¹⁻¹ = n by group] at this
 
 omit [Finite X] in
 theorem conjugate_coreActionKernel {J : Subgroup X} {c : X} (hc : c ∈ normalizer (J : Set X)) :
@@ -76,7 +58,7 @@ theorem conjugate_coreActionKernel {J : Subgroup X} {c : X} (hc : c ∈ normaliz
     have := conj_mem_coreActionKernel hc hk
     simpa [MulAut.conj_apply] using this
   · intro k hk
-    rw [mem_conjugate_iff]
+    rw [SolAltLit.mem_conjugate_iff_conj]
     have := conj_mem_coreActionKernel (inv_mem hc) hk
     rwa [inv_inv] at this
 
@@ -125,7 +107,7 @@ theorem IsX0Min.mem_normalizer_Q {y : X} (hy : h.IsX0Min y) : y ∈ normalizer (
 theorem IsX0Min.Q_le_normalizer_B0 {y : X} (hy : h.IsX0Min y) :
     h.Q ≤ normalizer ((h.B ⊓ conjugate h.B y : Subgroup X) : Set X) := by
   intro q hq
-  refine Six.mem_normalizer_inf (mem_inf.mp hq).2 (Six.mem_normalizer_conjugate_of ?_)
+  refine LocalAnalysis.WeakClosure81.seven_twelve_root_mem_normalizer_inf (mem_inf.mp hq).2 (Six.mem_normalizer_conjugate_of ?_)
   exact (mem_inf.mp ((mem_normalizer_iff.mp hy.mem_normalizer_Q q).mp hq)).2
 
 theorem IsX0Min.mem_normalizer_B0 {y : X} (hy : h.IsX0Min y) :
@@ -133,7 +115,7 @@ theorem IsX0Min.mem_normalizer_B0 {y : X} (hy : h.IsX0Min y) :
   have hy2 : y ^ 2 ∈ normalizer (h.B : Set X) := (mem_inf.mp (mem_inf.mp hy.2.2).1).2
   rw [mem_normalizer_iff]
   intro z
-  rw [mem_inf, mem_inf, mem_conjugate_iff, mem_conjugate_iff,
+  rw [mem_inf, mem_inf, SolAltLit.mem_conjugate_iff_conj, SolAltLit.mem_conjugate_iff_conj,
     show y * (y * z * y⁻¹) * y⁻¹ = y ^ 2 * z * (y ^ 2)⁻¹ by rw [pow_two]; group]
   constructor
   · rintro ⟨h1, h2⟩
@@ -168,11 +150,6 @@ end Hyp52
 namespace Six
 
 variable {h : Hyp52 X}
-
-omit [Finite X] in
-theorem card_subgroupOf_eq (A C : Subgroup X) : Nat.card (A.subgroupOf C) = Nat.card ↥(A ⊓ C) := by
-  rw [← inf_subgroupOf_right]
-  exact Nat.card_congr (subgroupOfEquivOfLe inf_le_right).toEquiv
 
 theorem sylow_centralizer_zpowers
     (hSa : ∃ R : Sylow 2 ↥(centralizer ({h.a} : Set X)),
@@ -240,19 +217,19 @@ theorem sylow_centralizer_closure_pair
     exact mem_centralizer_singleton_iff.mpr ((hYmem g).mp (hR₀Y hg)).1.symm
   obtain ⟨d, hd, hdS⟩ := exists_conjugate_le_of_sylow hSa hR₀a hR₀2
   have hdJ : d ∈ normalizer (h.J : Set X) :=
-    centralizer_le_normalizer_of_normal h.J_le hJn hd
+    centralizer_b_le_normalizer h.J_le hJn hd
   have hab : b * h.a = h.a * b := comm_a hC hbS
   have hbC₀ : b ∈ C₀ := mem_inf.mpr ⟨hbS, (hYmem b).mpr ⟨hab.symm, rfl⟩⟩
   have hbR₀ := hC₀R₀ hbC₀
   set b' := d⁻¹ * b * d with hb'
   have hb'S : b' ∈ h.S := hdS (by
-    rw [mem_conjugate_iff, show d * (d⁻¹ * b * d) * d⁻¹ = b by group]
+    rw [SolAltLit.mem_conjugate_iff_conj, show d * (d⁻¹ * b * d) * d⁻¹ = b by group]
     exact hbR₀)
   have hb'C : b' ∈ coreActionKernel h.J := conj_mem_coreActionKernel hdJ (mem_inf.mp hbP).2
   have hR₀d : conjugate R₀ d ≤ h.S ⊓ centralizer ({b'} : Set X) := by
     intro g hg
     refine mem_inf.mpr ⟨hdS hg, ?_⟩
-    rw [mem_conjugate_iff] at hg
+    rw [SolAltLit.mem_conjugate_iff_conj] at hg
     have h1 := ((hYmem _).mp (hR₀Y hg)).2
     rw [mem_centralizer_singleton_iff, hb']
     calc g * (d⁻¹ * b * d) = d⁻¹ * ((d * g * d⁻¹) * b) * d := by group
@@ -263,12 +240,12 @@ theorem sylow_centralizer_closure_pair
     push Not at hlt
     have hS_card : Nat.card C₀ * 2 = Nat.card h.S := by
       have h1 := card_mul_index ((centralizer ({b} : Set X)).subgroupOf h.S)
-      rw [hidx, card_subgroupOf_eq] at h1
+      rw [hidx, natCard_subgroupOf_eq_inf] at h1
       rw [hC₀b, inf_comm]
       exact h1
     have hc1 : Nat.card C₀ < Nat.card ↥(h.S ⊓ centralizer ({b'} : Set X)) := by
       calc Nat.card C₀ < Nat.card R₀ := hlt
-        _ = Nat.card (conjugate R₀ d) := (GSLit.card_conjugate R₀ d).symm
+        _ = Nat.card (conjugate R₀ d) := (LocalAnalysis.GorensteinLyons.card_conjugate_wc R₀ d).symm
         _ ≤ _ := card_le_of_le hR₀d
     have hdvd : Nat.card ↥(h.S ⊓ centralizer ({b'} : Set X)) ∣ Nat.card h.S :=
       card_dvd_of_le inf_le_left
@@ -337,10 +314,10 @@ theorem prop62 [IsSimpleGroup X] (hS : SchreierFor Blueprint.Catalog)
   have haa := Six.a_mul_a_self h
   have ha' : h.a⁻¹ = h.a := inv_eq_of_mul_eq_one_right haa
   have haB := Six.a_not_mem_B hC
-  have hP1 := Six.upperP_one_eq hC
+  have hP1 := Hyp52.upperP_one hC
   have hSC : h.S ≤ centralizer ({h.a} : Set X) := h.S_le.trans inf_le_left
   have hCN : centralizer ({h.a} : Set X) ≤ normalizer (h.J : Set X) :=
-    Six.centralizer_le_normalizer_of_normal h.J_le hJn
+    centralizer_b_le_normalizer h.J_le hJn
   have hS2 : IsPGroup 2 h.S := by
     obtain ⟨R, hR⟩ := h.S_sylow
     have h1 : IsPGroup 2 (h.S.subgroupOf (centralizer ({h.a} : Set X) ⊓
@@ -359,7 +336,7 @@ theorem prop62 [IsSimpleGroup X] (hS : SchreierFor Blueprint.Catalog)
   have hBQ : h.B ≤ h.Q := le_inf hBS le_normalizer
   have hS0 : h.S ⊓ normalizer (B₀ : Set X) ≤ h.S := inf_le_left
   have hQS0 : h.Q ≤ h.S ⊓ normalizer (B₀ : Set X) := le_inf inf_le_left hQB0
-  have haE : h.a ∈ E := mem_sup_left (mem_zpowers _)
+  have haE : h.a ∈ E := Subgroup.mem_sup_left (mem_zpowers _)
   have hcase : ⁅h.B, zpowers y⁆ = zpowers h.a ∨
       ∃ b : X, orderOf b = 2 ∧ h.x⁻¹ * b * h.x = h.a * b ∧ h.upperP 2 = closure {h.a, b} ∧
         b ∈ h.B ⊓ conjugate h.B y ∧ y * b = b * y ∧ ⁅h.B, zpowers y⁆ ≤ closure {h.a, b} ∧
@@ -404,8 +381,8 @@ theorem prop62 [IsSimpleGroup X] (hS : SchreierFor Blueprint.Catalog)
           · exact absurd (h1 ▸ one_mem _) hva
           · exact absurd (h1 ▸ mem_zpowers _) hva
           · rw [← h1]
-            exact mem_sup_right hv
-          · have := mul_mem haE (mem_sup_right hv : v ∈ E)
+            exact Subgroup.mem_sup_right hv
+          · have := mul_mem haE (Subgroup.mem_sup_right hv : v ∈ E)
             rwa [h1, ← mul_assoc, haa, one_mul] at this
     · refine Six.eq_one_or_eq_a ?_
       rw [← hP1]
@@ -464,7 +441,7 @@ theorem prop62 [IsSimpleGroup X] (hS : SchreierFor Blueprint.Catalog)
   set c := g⁻¹ with hc
   set S' := conjugate h.S c with hS'
   have hconjS' : conjugate S' g = h.S := by
-    rw [hS', conjugate_conjugate, hc, inv_mul_cancel, conjugate_one]
+    rw [hS', Quasithin.H13.A7.conjugate_conjugate_eq_conjugate_mul, hc, inv_mul_cancel, LiteratureLocal.conjugate_one']
   have hconjInf : ∀ A A' : Subgroup X, conjugate (A ⊓ A') g = conjugate A g ⊓ conjugate A' g :=
     fun A A' => Subgroup.map_inf _ _ _ (MulAut.conj g⁻¹).injective
   have hconjN : ∀ F : Subgroup X,
@@ -475,9 +452,9 @@ theorem prop62 [IsSimpleGroup X] (hS : SchreierFor Blueprint.Catalog)
   have hTS' : T ≤ S' := by
     intro t ht
     have h1 : g⁻¹ * t * g ∈ h.S := (mem_inf.mp (hgT (by
-      rw [mem_conjugate_iff, show g * (g⁻¹ * t * g) * g⁻¹ = t by group]
+      rw [SolAltLit.mem_conjugate_iff_conj, show g * (g⁻¹ * t * g) * g⁻¹ = t by group]
       exact ht))).1
-    rw [hS', mem_conjugate_iff, hc, inv_inv]
+    rw [hS', SolAltLit.mem_conjugate_iff_conj, hc, inv_inv]
     exact h1
   have hQT : h.Q ≤ T := hQS0.trans hS0T
   have hBT : h.B ≤ T := hBQ.trans hQT
@@ -493,17 +470,17 @@ theorem prop62 [IsSimpleGroup X] (hS : SchreierFor Blueprint.Catalog)
       have hE'C : E' ≤ coreActionKernel h.J := by
         rw [← hconjC]
         exact map_mono hBC
-      have hE'card : Nat.card E' = Nat.card h.B := GSLit.card_conjugate h.B g
+      have hE'card : Nat.card E' = Nat.card h.B := LocalAnalysis.GorensteinLyons.card_conjugate_wc h.B g
       have hNE' : conjugate (S' ⊓ normalizer (h.B : Set X)) g =
           h.S ⊓ normalizer (E' : Set X) := by
         rw [hconjInf, hconjS', hconjN]
       have hlt' : Nat.card ↥(h.S ⊓ normalizer (h.B : Set X)) <
           Nat.card ↥(h.S ⊓ normalizer (E' : Set X)) := by
-        rw [← hNE', GSLit.card_conjugate]
+        rw [← hNE', LocalAnalysis.GorensteinLyons.card_conjugate_wc]
         exact hlt
       obtain ⟨L, hL⟩ := h.isoCorr_of_lt E' (le_inf hE'S hE'C) (Or.inr ⟨hE'card, hlt'⟩)
       have hL' := Six.isoCorrSub_conjugate hca hcJ hL
-      rw [hE', conjugate_conjugate, mul_inv_cancel, conjugate_one] at hL'
+      rw [hE', Quasithin.H13.A7.conjugate_conjugate_eq_conjugate_mul, mul_inv_cancel, LiteratureLocal.conjugate_one'] at hL'
       exact h.not_isoCorrSub_B _ hL'
     exact (eq_of_le_of_card_ge (le_inf hQS' inf_le_right) hcard).symm
   have hsyl' := Six.sylow_conjugate_of_mem h.S_le h.S_sylow (mem_inf.mpr ⟨hca, hcJ⟩)
@@ -517,7 +494,7 @@ theorem prop62 [IsSimpleGroup X] (hS : SchreierFor Blueprint.Catalog)
   have hinfx : h.B ⊓ conjugate h.B (c⁻¹ * h.x * c) = ⊥ :=
     inf_conjugate_eq_bot hS hnonab hK hmax' hiso hB2 hBa hBC h.conjClosure_eq h.commutator_eq
   have hx'S : c⁻¹ * h.x * c ∈ S' := by
-    rw [hS', mem_conjugate_iff, show c * (c⁻¹ * h.x * c) * c⁻¹ = h.x by group]
+    rw [hS', SolAltLit.mem_conjugate_iff_conj, show c * (c⁻¹ * h.x * c) * c⁻¹ = h.x by group]
     exact h.x_mem
   have hx'sq : (c⁻¹ * h.x * c) ^ 2 = 1 := by
     rw [pow_two, show c⁻¹ * h.x * c * (c⁻¹ * h.x * c) = c⁻¹ * (h.x * h.x) * c by group, hxx]
@@ -537,16 +514,16 @@ theorem prop62 [IsSimpleGroup X] (hS : SchreierFor Blueprint.Catalog)
         have hF'S : F' ≤ h.S ⊓ coreActionKernel h.J := by
           rw [← hconjS', ← hconjC, ← hconjInf]
           exact map_mono hF
-        have hF'card : Nat.card F' = Nat.card F := GSLit.card_conjugate F g
+        have hF'card : Nat.card F' = Nat.card F := LocalAnalysis.GorensteinLyons.card_conjugate_wc F g
         have hNF' : Nat.card ↥(h.S ⊓ normalizer (F' : Set X)) =
             Nat.card ↥(S' ⊓ normalizer (F : Set X)) := by
-          rw [← GSLit.card_conjugate (S' ⊓ normalizer (F : Set X)) g, hconjInf, hconjS', hconjN]
+          rw [← LocalAnalysis.GorensteinLyons.card_conjugate_wc (S' ⊓ normalizer (F : Set X)) g, hconjInf, hconjS', hconjN]
         obtain ⟨L, hL⟩ := h.isoCorr_of_lt F' hF'S (by
           rw [hF'card, hNF', ← hcardQ]
           exact hFcard)
         refine ⟨conjugate L c, ?_⟩
         have := Six.isoCorrSub_conjugate hca hcJ hL
-        rwa [hF', conjugate_conjugate, hc, mul_inv_cancel, conjugate_one] at this
+        rwa [hF', Quasithin.H13.A7.conjugate_conjugate_eq_conjugate_mul, hc, mul_inv_cancel, LiteratureLocal.conjugate_one'] at this
       x_mem := hx'S
       inf_conjugate_x := hinfx
       x_sq_mem := by
@@ -575,7 +552,7 @@ theorem prop62 [IsSimpleGroup X] (hS : SchreierFor Blueprint.Catalog)
         have hcb : c * b = b * c :=
           (mem_centralizer_iff.mp (inv_mem hgE) b (hEB ▸ subset_closure (by simp))).symm
         have hcaa : c * h.a = h.a * c := mem_centralizer_singleton_iff.mp hca
-        rw [hS', mem_conjugate_iff] at hsS'
+        rw [hS', SolAltLit.mem_conjugate_iff_conj] at hsS'
         have hbs' : ⁅b, s⁆ = 1 ∨ ⁅b, s⁆ = h.a := by
           have heq : ⁅b, s⁆ = c⁻¹ * ⁅b, c * s * c⁻¹⁆ * c := by
             rw [commutatorElement_def, commutatorElement_def]
@@ -618,7 +595,7 @@ theorem prop62 [IsSimpleGroup X] (hS : SchreierFor Blueprint.Catalog)
       obtain ⟨R', hR'⟩ := h2.exists_le_sylow
       calc Nat.card ↥(S' ⊓ normalizer (B₀ : Set X))
           = Nat.card ((S' ⊓ normalizer (B₀ : Set X)).subgroupOf M) := by
-            rw [Six.card_subgroupOf_eq, inf_eq_left.mpr hS'M]
+            rw [natCard_subgroupOf_eq_inf, inf_eq_left.mpr hS'M]
         _ ≤ Nat.card R' := card_le_of_le hR'
         _ = Nat.card RT := by rw [Sylow.card_eq_multiplicity, Sylow.card_eq_multiplicity]
         _ = Nat.card T := (card_map_of_injective M.subtype_injective).symm

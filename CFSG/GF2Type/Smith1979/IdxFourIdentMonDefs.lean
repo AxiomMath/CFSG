@@ -192,3 +192,25 @@ theorem mem_plane_iff (i : Fin 6) (x : V12) :
     x ∈ plane i ↔ ∀ j : Fin 6, j ≠ i → x (lo j) = 0 ∧ x (hi j) = 0 := Iff.rfl
 
 end CFSG.GF2Type.Smith1979.IdxFour
+
+end
+
+namespace CFSG.GF2Type.Smith1979.IdxFour.Ctx
+open CFSG.GF2Type.Smith1979.GammaU
+
+public theorem theta0e_pow_three : theta0e ^ 3 = 1 := by
+  refine LinearEquiv.ext fun x => ?_
+  show theta0e (theta0e (theta0e x)) = x
+  simp only [theta0e_apply]
+  exact theta0_theta0_theta0 x
+
+end CFSG.GF2Type.Smith1979.IdxFour.Ctx
+
+namespace CFSG.GF2Type.Smith1979.IdxFour.FLStructAux
+open CFSG.GF2Type.Smith1979.GammaU
+
+public theorem f0_map {g : G12} (hg : g ∈ gammaU) (u v : V12) : f0 (g u) (g v) = f0 u v := by
+  rw [← polar_q0, ← polar_q0, QuadraticMap.polar, QuadraticMap.polar, ← map_add,
+    (mem_gammaU.1 hg).1, (mem_gammaU.1 hg).1, (mem_gammaU.1 hg).1]
+
+end CFSG.GF2Type.Smith1979.IdxFour.FLStructAux

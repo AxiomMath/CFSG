@@ -4,6 +4,7 @@ public import Certificates.Data.Kernel.FiveTwoK
 public import CFSG.Certificates.Kernel.OpsMcertNSound
 public import CFSG.Certificates.Kernel.OpsLayKSnd
 import CFSG.Certificates.Kernel.OpsKSound
+import CFSG.Init.Data.List.Basic
 
 public section
 
@@ -59,7 +60,7 @@ theorem movesOK_of_L {c : Lay} (hc : c.ok = true) (hp : c.p = 3) {X : Array CFSG
     NC2Data.movesOK (ops3 c.d) tests X = true := by
   unfold movesL at h
   unfold NC2Data.movesOK
-  refine Snd.any_mono (fun k _ hk => ?_) h
+  refine any_mono (fun k _ hk => ?_) h
   simp only [Bool.and_eq_true, decide_eq_true_eq] at hk
   obtain ⟨hkd, hne⟩ := hk
   exact Snd.vne_of_vrel hc hp (Snd.vrel_vmul hc hp (Snd.vrel_unit hc hp hkd) hX)

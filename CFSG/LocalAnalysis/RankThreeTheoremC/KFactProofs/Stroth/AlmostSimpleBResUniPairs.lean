@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.RankThreeTheoremC.KFactProofs.Stroth.AlmostSimpleBResUniDiag
 public import CFSG.LocalAnalysis.RankThreeTheoremC.KFactProofs.Stroth.AlmostSimpleBResLinPairs
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -117,8 +118,8 @@ theorem exists_two_indep_fixed_diag_unitary (hU : UnitaryFieldData ℓ f K) {p n
     (hn : 3 ≤ n) (hpn : ¬ p ∣ n) (hpq : p ∣ ℓ ^ f + 1) {τ : K ≃+* K} (hτ : τ ^ p = 1) :
     ∃ x₁ x₂ : primeFormP hU (idCn n K), Commute x₁ x₂ ∧ x₁ ^ p = 1 ∧ x₂ ^ p = 1 ∧
       (∀ i j : ℤ, x₁ ^ i * x₂ ^ j = 1 → (p : ℤ) ∣ i ∧ (p : ℤ) ∣ j) ∧
-      primeFormFieldHom hU (isPrimeFormGram_one' (n := n)) τ x₁ = x₁ ∧
-      primeFormFieldHom hU (isPrimeFormGram_one' (n := n)) τ x₂ = x₂ := by
+      primeFormFieldHom hU (RankThree.PartOne.KCUnitaryModel.isPrimeFormGram_idGram (n := n)) τ x₁ = x₁ ∧
+      primeFormFieldHom hU (RankThree.PartOne.KCUnitaryModel.isPrimeFormGram_idGram (n := n)) τ x₂ = x₂ := by
   classical
   have : Fact p.Prime := ⟨hp⟩
   have hdvdU : p ∣ Nat.card Kˣ := by
@@ -151,11 +152,11 @@ theorem exists_two_indep_fixed_diag_unitary (hU : UnitaryFieldData ℓ f K) {p n
     fun y hy hyp => eq_one_of_mem_normOneScalars_of_pow_eq_one_of_not_dvd hU hp hpn (by omega)
       ((QuotientGroup.eq_one_iff y).1 hy) hyp
   obtain ⟨hc, h0, h1, hi⟩ := two_indep_of_blockHom Φ hΦ π hζ' hker
-  have hfix : ∀ t : Fin 2, primeFormFieldSU hU (isPrimeFormGram_one' (n := n)) τ
+  have hfix : ∀ t : Fin 2, primeFormFieldSU hU (RankThree.PartOne.KCUnitaryModel.isPrimeFormGram_idGram (n := n)) τ
       (Φ (Pi.mulSingle t ζ')) = Φ (Pi.mulSingle t ζ') := by
     intro t
     apply Subtype.ext
-    change ((primeFormFieldSU hU (isPrimeFormGram_one' (n := n)) τ
+    change ((primeFormFieldSU hU (RankThree.PartOne.KCUnitaryModel.isPrimeFormGram_idGram (n := n)) τ
       (blkSU hU σ₁ (fun _ : Fin 1 => diagThreeU hU (Pi.mulSingle t ζ'))) :
         gramSU hU (1 : Matrix (Fin n) (Fin n) K)) : GL (Fin n) K) =
       ((blkSU hU σ₁ (fun _ : Fin 1 => diagThreeU hU (Pi.mulSingle t ζ')) :
@@ -174,10 +175,10 @@ theorem exists_two_indep_fixed_diag_unitary (hU : UnitaryFieldData ℓ f K) {p n
     · subst hjt
       simpa using hζτ'
     · simp [Pi.mulSingle_eq_of_ne hjt]
-  have hfld : ∀ t : Fin 2, primeFormFieldHom hU (isPrimeFormGram_one' (n := n)) τ
+  have hfld : ∀ t : Fin 2, primeFormFieldHom hU (RankThree.PartOne.KCUnitaryModel.isPrimeFormGram_idGram (n := n)) τ
       (π (Φ (Pi.mulSingle t ζ'))) = π (Φ (Pi.mulSingle t ζ')) := by
     intro t
-    change primeFormFieldAut hU (isPrimeFormGram_one' (n := n)) τ
+    change primeFormFieldAut hU (RankThree.PartOne.KCUnitaryModel.isPrimeFormGram_idGram (n := n)) τ
       ((Φ (Pi.mulSingle t ζ') : gramSU hU _) : primeFormP hU _) = _
     rw [primeFormFieldAut_mk, hfix t]
     rfl

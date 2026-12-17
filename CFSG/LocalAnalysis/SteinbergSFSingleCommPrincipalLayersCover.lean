@@ -57,7 +57,7 @@ theorem cover_linear
       (∃ e : ↥(StatedSL 3 F') ⧸ γ.ker ≃* ↥Y, ∀ x, e (QuotientGroup.mk x) = γ x) ∧
       IsCyclic (center ↥Y) ∧ Nat.card (center ↥Y) ∣ Nat.gcd 3 (Nat.card F' - 1) := by
   intro Z π
-  have : CharP F' 2 := charP_two_of_card hF'
+  have : CharP F' 2 := RankThree.GF2n.Stroth80.charP_two_of_card_eq_two_pow hF'
   have : Group.IsPerfect ↥Y := h.perfect
   obtain ⟨hρs, hρk, hcen, hodd⟩ := h.comp_restrict_facts η
   set ρ := η.toMonoidHom.comp (restrictTo θ h.map_Y)

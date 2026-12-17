@@ -17,6 +17,7 @@ public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.SE.Borel
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.SE.Lemma83
 public import CFSG.ThirdParty.QiuzhenCFSG.FeitThompson.GroupAction.Cardinalities
 public import CFSG.Walter.Defs
+import CFSG.Mathlib.Algebra.Group.Basic
 
 public section
 
@@ -73,11 +74,6 @@ theorem xr_ne_xr_neg {α : Fin Tag.F4.rank → ℤ} (hα : IsRoot .F4 α) : xr K
   have := congrArg (fun g : SL2 K => (g : Matrix (Fin 2) (Fin 2) K) 0 1) hUV
   simp [uSL_val, vSL_val] at this
 
-theorem comm_of_sq4 {G : Type*} [Group G] {x y : G} (hx : x * x = 1) (hy : y * y = 1)
-    (h : x * y * x * y = 1) : x * y = y * x := by
-  have h' : x * y = (x * y)⁻¹ := eq_inv_of_mul_eq_one_left (by simpa [mul_assoc] using h)
-  rwa [mul_inv_rev, inv_eq_of_mul_eq_one_right hy, inv_eq_of_mul_eq_one_right hx] at h'
-
 theorem not_isRoot_F4 {γ : Fin Tag.F4.rank → ℤ} (h2 : iform γ γ ≠ 2) (h4 : iform γ γ ≠ 4) :
     ¬ IsRoot .F4 γ := fun h => by
   rcases iform_self_cases noG2_F4 h with h | h
@@ -89,7 +85,7 @@ theorem xr_comm_of_nil {α β : Fin Tag.F4.rank → ℤ} (hα : IsRoot .F4 α) (
   obtain ⟨C, -, hF⟩ := exists_pinnedX_commFormula_F4_exact hα hβ hne hne'
   have e := hF K 1 1
   rw [hnil, List.map_nil, List.prod_nil, CharTwo.neg_eq (1 : K)] at e
-  exact comm_of_sq4 (xr_sq K α) (xr_sq K β) e
+  exact mul_comm_of_mul_mul_eq_one (xr_sq K α) (xr_sq K β) e
 
 theorem xr_comm_of_one {α β : Fin Tag.F4.rank → ℤ} (hα : IsRoot .F4 α) (hβ : IsRoot .F4 β)
     (hne : α ≠ β) (hne' : α ≠ -β) (hl : commPairs .F4 α β = [(1, 1)])
@@ -106,7 +102,7 @@ theorem xr_comm_of_one {α β : Fin Tag.F4.rank → ℤ} (hα : IsRoot .F4 α) (
   rw [hl, List.map_cons, List.map_nil, List.prod_cons, List.prod_nil, mul_one, hC0,
     CharTwo.neg_eq (1 : K)] at e
   simp only [zero_mul, pinnedX_zero] at e
-  exact comm_of_sq4 (xr_sq K α) (xr_sq K β) e
+  exact mul_comm_of_mul_mul_eq_one (xr_sq K α) (xr_sq K β) e
 
 theorem xr_comm_nonroot {α β : Fin Tag.F4.rank → ℤ} (hα : IsRoot .F4 α) (hβ : IsRoot .F4 β)
     (h0 : 0 ≤ iform α β) (hs : ¬ IsRoot .F4 (α + β)) :

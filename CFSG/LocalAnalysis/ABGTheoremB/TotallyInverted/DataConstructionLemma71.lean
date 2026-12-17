@@ -2,6 +2,10 @@ module
 
 public import CFSG.LocalAnalysis.ABGTheoremB.TotallyInverted.DataConstructionP
 public import CFSG.LocalAnalysis.ABGTheoremB.TotallyInverted.DataConstructionQ
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.Algebra.Pointwise.Stabilizer
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -34,9 +38,9 @@ theorem isSylowOf_Ps_of_not_dvd [Fact r.Prime] (hσ : σ.IsValid) (hJ : σ.IsLay
 
 theorem sup_ON_le_normalizer (hσ : σ.IsValid) (hJ : σ.IsLayerComplement J) {Y : Subgroup G}
     (hYJ : Y ≤ J) : Y ⊔ σ.ON ≤ Subgroup.normalizer ((Y ⊔ σ.Ps r 0 : Subgroup G) : Set G) :=
-  sup_le (le_normalizer_sup Subgroup.le_normalizer
+  sup_le (Quasithin.H13.Ch4.CentK.le_normalizer_sup_centKU5 Subgroup.le_normalizer
       ((hYJ.trans (J_le_N hσ hJ)).trans (N_le_normalizer_Ps_zero σ r)))
-    (le_normalizer_sup (ON_le_normalizer_of_le_J hJ hYJ)
+    (Quasithin.H13.Ch4.CentK.le_normalizer_sup_centKU5 (ON_le_normalizer_of_le_J hJ hYJ)
       (σ.ON_le_N.trans (N_le_normalizer_Ps_zero σ r)))
 
 omit [Finite G] in
@@ -105,16 +109,16 @@ theorem lemma71_zero (hσ : σ.IsValid) (hT : σ.TIFacts) (hr : r.Prime) (hr2 : 
     intro Y hYJ hY hCY
     have hYN : Y ≤ σ.N := hYJ.trans (J_le_N hσ hJ)
     have hp : IsPGroup r (σ.Ps r 0 ⊔ Y : Subgroup G) :=
-      (isPGroup_pCoreIn r _).to_sup_of_normal_left' hY (hYN.trans (N_le_normalizer_Ps_zero σ r))
+      (Conjugacy.isPGroup_pCoreIn r _).to_sup_of_normal_left' hY (hYN.trans (N_le_normalizer_Ps_zero σ r))
     exact ⟨sup_le (pCoreIn_le r _) hYN, hp,
-      le_normalizer_sup (σ.C_le_N.trans (N_le_normalizer_Ps_zero σ r)) hCY,
+      Quasithin.H13.Ch4.CentK.le_normalizer_sup_centKU5 (σ.C_le_N.trans (N_le_normalizer_Ps_zero σ r)) hCY,
       inf_C_eq_bot hr hti hp (sup_le (hP₀.le.trans (ON_le_L hσ)) (hYJ.trans (J_le_L hJ)))⟩
   have hcov : ∀ U ∈ signalizers σ.N σ.C r, U ≤ σ.Ps r 0 ⊔ Q ∨ U ≤ σ.Ps r 0 ⊔ Qs := by
     intro U hUsig
     have hUL₀ := hT.signalizer_le r hr hr2 U hUsig
     obtain ⟨hUN, hU, hCU, -⟩ := hUsig
     have hCX : σ.C ≤ Subgroup.normalizer (((U ⊔ σ.ON) ⊓ J : Subgroup G) : Set G) :=
-      le_normalizer_inf (le_normalizer_sup hCU (σ.C_le_N.trans σ.N_le_normalizer_ON))
+      le_normalizer_inf' (Quasithin.H13.Ch4.CentK.le_normalizer_sup_centKU5 hCU (σ.C_le_N.trans σ.N_le_normalizer_ON))
         (σ.C_le_N.trans hJ.normal)
     have hUX := le_sup_ON_inf_sup hσ hJ hUL₀
     have key : ∀ Y : Subgroup G, Y ≤ J → IsPGroup r Y → (U ⊔ σ.ON) ⊓ J ≤ Y →
@@ -152,29 +156,29 @@ theorem lemma72_zero (hσ : σ.IsValid) (hT : σ.TIFacts) (hr : r.Prime) (hr2 : 
   have hCON : σ.C ≤ Subgroup.normalizer (σ.ON : Set G) := σ.C_le_N.trans σ.N_le_normalizer_ON
   have hsyl : ∀ Y : Subgroup G, Y ≤ J → IsPGroup r Y → σ.C ≤ Subgroup.normalizer (Y : Set G) →
       IsSylowOf r (R ⊔ (Y ⊔ σ.Ps r 0)) (σ.C ⊔ (Y ⊔ σ.ON)) := fun Y hYJ hY hCY =>
-    isSylowOf_sup (le_normalizer_sup hCY hCON) hR (isSylowOf_sup_Ps hσ hJ hP₀ hYJ hY)
-      (hRC.trans (le_normalizer_sup hCY hCP))
+    isSylowOf_sup (Quasithin.H13.Ch4.CentK.le_normalizer_sup_centKU5 hCY hCON) hR (isSylowOf_sup_Ps hσ hJ hP₀ hYJ hY)
+      (hRC.trans (Quasithin.H13.Ch4.CentK.le_normalizer_sup_centKU5 hCY hCP))
       (eq_bot_iff.mpr (hRL ▸ inf_le_inf_left R
         (sup_le (hYJ.trans (J_le_L hJ)) (hP₀.le.trans (ON_le_L hσ)))))
   have hnorm : ∀ Y : Subgroup G, Y ≤ J → σ.C ≤ Subgroup.normalizer (Y : Set G) →
       σ.C ⊔ (Y ⊔ σ.ON) ≤ Subgroup.normalizer ((Y ⊔ σ.Ps r 0 : Subgroup G) : Set G) :=
-    fun Y hYJ hCY => sup_le (le_normalizer_sup hCY hCP) (sup_ON_le_normalizer hσ hJ hYJ)
+    fun Y hYJ hCY => sup_le (Quasithin.H13.Ch4.CentK.le_normalizer_sup_centKU5 hCY hCP) (sup_ON_le_normalizer hσ hJ hYJ)
   have hmem : ∀ Y : Subgroup G, Y ≤ J → IsPGroup r Y → σ.C ≤ Subgroup.normalizer (Y : Set G) →
       R ⊔ Y ⊔ σ.Ps r 0 ∈ signalizersPerm σ.N σ.T σ.C r := by
     intro Y hYJ hY hCY
     rw [sup_assoc]
     have hp : IsPGroup r (R ⊔ (Y ⊔ σ.Ps r 0) : Subgroup G) := (hsyl Y hYJ hY hCY).isPGroup
     refine ⟨⟨sup_le (hRC.trans σ.C_le_N) (sup_le (hYJ.trans (J_le_N hσ hJ)) (pCoreIn_le r _)),
-      hp, ?_, inf_eq_bot_of_isPGroup hr Nat.prime_two hr2 hp (isPGroup_T hσ)⟩,
-      sup_mul_comm_of_le hRC (le_normalizer_sup hCY hCP)⟩
-    exact le_normalizer_sup ((Subgroup.le_centralizer_iff.mp hRC).trans
-      (Subgroup.centralizer_le_normalizer _)) (le_normalizer_sup ((σ.T_le_C hσ).trans hCY)
+      hp, ?_, inf_eq_bot_of_isPGroup hr Nat.prime_two hr2 hp (Omnibus.T_isPGroup hσ)⟩,
+      mul_comm_sup_of_le hRC (Quasithin.H13.Ch4.CentK.le_normalizer_sup_centKU5 hCY hCP)⟩
+    exact Quasithin.H13.Ch4.CentK.le_normalizer_sup_centKU5 ((Subgroup.le_centralizer_iff.mp hRC).trans
+      (Subgroup.centralizer_le_normalizer _)) (Quasithin.H13.Ch4.CentK.le_normalizer_sup_centKU5 ((σ.T_le_C hσ).trans hCY)
         ((σ.T_le_N hσ).trans (N_le_normalizer_Ps_zero σ r)))
   have hcov : ∀ U ∈ signalizersPerm σ.N σ.T σ.C r, R ≤ U →
       U ≤ R ⊔ Q ⊔ σ.Ps r 0 ∨ U ≤ R ⊔ Qs ⊔ σ.Ps r 0 := by
     rintro U ⟨⟨hUN, hU, -, -⟩, hperm⟩ hRU
     obtain ⟨p', X, hp', hX, hUle⟩ :=
-      hT.permutable_le J hJ U hUN (odd_card_of_isPGroup hr hr2 hU) hperm
+      hT.permutable_le J hJ U hUN (odd_card_of_pgroup_ne_two hr hr2 hU) hperm
     have hUle' : U ≤ σ.C ⊔ (X ⊔ σ.ON) := by rwa [sup_assoc] at hUle
     have key : ∀ Y : Subgroup G, Y ≤ J → IsPGroup r Y →
         σ.C ≤ Subgroup.normalizer (Y : Set G) → X ≤ Y → U ≤ R ⊔ Y ⊔ σ.Ps r 0 := by
@@ -183,7 +187,7 @@ theorem lemma72_zero (hσ : σ.IsValid) (hT : σ.TIFacts) (hr : r.Prime) (hr2 : 
         hUle'.trans (sup_le_sup_left (sup_le_sup_right hXY _) _)
       rw [sup_assoc]
       exact le_sup_of_isSylowOf_sup (hsyl Y hYJ hY hCY)
-        ((hY.to_sup_of_normal_right' (isPGroup_pCoreIn r _)
+        ((hY.to_sup_of_normal_right' (Conjugacy.isPGroup_pCoreIn r _)
           ((hYJ.trans (J_le_N hσ hJ)).trans (N_le_normalizer_Ps_zero σ r))))
         hUK hU hRU (hUK.trans (hnorm Y hYJ hCY))
     by_cases hp'r : p' = r
@@ -198,12 +202,12 @@ theorem lemma72_zero (hσ : σ.IsValid) (hT : σ.TIFacts) (hr : r.Prime) (hr2 : 
         intro h
         exact hp'r ((Nat.prime_dvd_prime_iff_eq hr hp').mp (hr.dvd_of_dvd_pow h)).symm
       have hsylX : IsSylowOf r (R ⊔ σ.Ps r 0) (σ.C ⊔ (X ⊔ σ.ON)) :=
-        isSylowOf_sup (le_normalizer_sup hX.2.2.1 hCON) hR
+        isSylowOf_sup (Quasithin.H13.Ch4.CentK.le_normalizer_sup_centKU5 hX.2.2.1 hCON) hR
           (isSylowOf_Ps_of_not_dvd hσ hJ hP₀ hX.1 hXr) (hRC.trans hCP)
           (eq_bot_iff.mpr (hRL ▸ inf_le_inf_left R (hP₀.le.trans (ON_le_L hσ))))
       have hKN : σ.C ⊔ (X ⊔ σ.ON) ≤ σ.N :=
         sup_le σ.C_le_N (sup_le (hX.1.trans (J_le_N hσ hJ)) σ.ON_le_N)
-      have hUP : U ≤ R ⊔ σ.Ps r 0 := le_sup_of_isSylowOf_sup hsylX (isPGroup_pCoreIn r _)
+      have hUP : U ≤ R ⊔ σ.Ps r 0 := le_sup_of_isSylowOf_sup hsylX (Conjugacy.isPGroup_pCoreIn r _)
         hUle' hU hRU ((hUle'.trans hKN).trans (N_le_normalizer_Ps_zero σ r))
       exact Or.inl (hUP.trans (sup_le_sup_right le_sup_left _))
   have hRL₀ : R ⊓ σ.L₀ = ⊥ := eq_bot_iff.mpr (hRL ▸ inf_le_inf_left R L₀_le_L)
@@ -213,7 +217,7 @@ theorem lemma72_zero (hσ : σ.IsValid) (hT : σ.TIFacts) (hr : r.Prime) (hr2 : 
     intro Y Y' hYJ hY'J hCY' hcard h
     have hYY' : Y ≤ Y' := by
       refine le_trans (le_inf ?_ hYJ) (sup_inf_J_le hσ hJ hP₀.le hY'J
-        (hRC.trans (le_normalizer_sup hCY' hCP)) hRL₀)
+        (hRC.trans (Quasithin.H13.Ch4.CentK.le_normalizer_sup_centKU5 hCY' hCP)) hRL₀)
       rw [← sup_assoc]
       exact (le_sup_right.trans le_sup_left).trans h
     rw [Subgroup.eq_of_le_of_card_ge hYY' hcard]

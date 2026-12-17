@@ -14,8 +14,7 @@ public meta import Certificates.Data.CFSGNative.PairSchreier.J2Data
 public meta import Certificates.Data.CFSGNative.J1.Vec
 public meta import Certificates.Data.CFSGNative.Schreier.Check
 public import CFSG.Sporadic.Schreier.PairJ2CertInputs
-public import Certificates.Certificate2233
-public import Certificates.Certificate2233Base
+import Certificates.Kernel.SporSch.Pair.J2Cert
 
 public noncomputable section
 
@@ -23,9 +22,6 @@ namespace CFSG.Sporadic.Schreier
 
 open CFSG.Certificates CFSG.Certificates.Native CFSG.Monster.B.Co2 CFSG.Monster.B.Co2.Native
   CFSG.Sporadic.Schreier.PairNative CFSG.Sporadic.Schreier.PairText
-
-theorem j2CertOK_eq : j2CertOK = true :=
-  Certificates.certificate2233
 
 theorem j2CertOK_parts :
     j2Vectors.size = 315 ∧ (∀ i < 315, CFSG.Sporadic.J1.Native.wfV 5 14 j2Vectors[i]! = true) ∧
@@ -36,7 +32,7 @@ theorem j2CertOK_parts :
     (j2Sylows.toList.map fun e => e.records.size) = [35, 13, 6, 1] ∧
     ∀ e < j2Sylows.size, (j2Sylows[e]!.gens.all j2PermOK && j2Sylows[e]!.records.all j2RecordOK)
       = true := by
-  have h := j2CertOK_eq
+  have h := CertificateChecks.KernelSporSch.PJ2Cert.facts
   simp only [j2CertOK, Bool.and_eq_true, beq_iff_eq] at h
   obtain ⟨⟨⟨⟨⟨⟨⟨⟨⟨h1, h2⟩, -⟩, h3⟩, h4⟩, -⟩, h5⟩, h6⟩, h7⟩, h8⟩ := h
   refine ⟨h1, fun i hi => allLt_spec h2 hi, fun j hj => allLt_spec h3 hj,

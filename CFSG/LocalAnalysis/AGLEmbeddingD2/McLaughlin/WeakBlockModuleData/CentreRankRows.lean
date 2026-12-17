@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.AGLEmbeddingD2.McLaughlin.WeakBlockModuleData.C
 public import CFSG.LocalAnalysis.RankThreeTheoremC.GenericLayerRank
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.McLaughlin.WeakBlockModuleData.TightCensus
 public import CFSG.Quasithin.Background.E1Defs
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
 
 public section
 

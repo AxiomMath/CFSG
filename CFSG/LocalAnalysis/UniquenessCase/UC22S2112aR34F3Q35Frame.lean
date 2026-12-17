@@ -14,15 +14,10 @@ import CFSG.LocalAnalysis.ComponentClassification.HarrisLit82T1Spin412
 import CFSG.LocalAnalysis.ComponentClassification.HarrisLit82T1S74F1Core
 import CFSG.ClassicalInvolution.SmallOrth.Orth3Block
 import CFSG.GroupTheory.WeirSylow.OrthogonalOrders
-public import CFSG.ClassicalInvolution.ModelFacts.OddCover
 public import CFSG.ClassicalInvolution.ModelFacts.StandardPairDichotomy
 public import CFSG.ClassicalInvolution.Models.LinearFrames
-public import CFSG.ClassicalInvolution.Models.LinearPairs
-public import CFSG.ClassicalInvolution.Models.OrthogonalPairs
 public import CFSG.ClassicalInvolution.Models.SymplecticPairs.Quadruple
-public import CFSG.ClassicalInvolution.Models.Transfer
 public import CFSG.ClassicalInvolution.Models.UnitaryFrames
-public import CFSG.ClassicalInvolution.Models.UnitaryPairs
 public import CFSG.ClassicalInvolution.WeakCT.Main
 public import CFSG.LocalAnalysis.ComponentClassification.CatLeafBasic
 public import CFSG.LocalAnalysis.ComponentClassification.GrSLitHeMax
@@ -71,6 +66,10 @@ import CFSG.LocalAnalysis.UniquenessCase.UC22FunSplitLinearInner
 import CFSG.LocalAnalysis.UniquenessCase.UC22FunSplitPermutationAction
 import CFSG.RankThree.OrthogonalInvolutions.SuzukiTypes
 import CFSG.RankThree.PartOne.S9.OddCore.RecognitionBasic
+public import CFSG.ClassicalInvolution.Models.Transfer.Orthogonal.Anisotropic
+public import CFSG.ClassicalInvolution.Models.Transfer.Orthogonal.Standard
+import CFSG.Mathlib.Algebra.CharP.Invertible
+import CFSG.Mathlib.Algebra.Group.Basic
 
 public section
 
@@ -110,12 +109,6 @@ private theorem pow_card_sub_one_eq_one_of_isDiag {ι F : Type} [Fintype ι] [De
     Matrix.diagonal_eq_diagonal_iff]
   intro i
   exact FiniteField.pow_card_sub_one_eq_one _ (hne i)
-
-private theorem commutator_pow_eq_one_of_commute {G : Type} [Group G] {g u : G} {p : ℕ}
-    (hz : Commute (g * u * g⁻¹ * u⁻¹) u) (hu : u ^ p = 1) : (g * u * g⁻¹ * u⁻¹) ^ p = 1 := by
-  have h1 : g * u * g⁻¹ = (g * u * g⁻¹ * u⁻¹) * u := by group
-  have h2 : (g * u * g⁻¹) ^ p = 1 := by rw [conj_pow, hu, mul_one, mul_inv_cancel]
-  rwa [h1, hz.mul_pow, hu, mul_one] at h2
 
 private theorem eq_bot_of_isPGroup_of_forall_pow_eq_one {G : Type} [Group G] {r N : ℕ}
     {B : Subgroup G} (hB : IsPGroup r B) (hcop : Nat.Coprime r N) (hpow : ∀ x ∈ B, x ^ N = 1) :
@@ -1062,11 +1055,6 @@ private theorem orthogonal_oddResidualSub_ker (m : ℕ) (F : Type) [Field F]
   rw [hsum, huz]
   ring
 
-private theorem ringChar_ne_two_of_two_ne_zero {F : Type} [Field F] (h2 : (2 : F) ≠ 0) :
-    ringChar F ≠ 2 := by
-  intro h
-  exact h2 ((ringChar.spec F 2).2 (h ▸ dvd_rfl))
-
 private theorem card_orthogonalGroup_oddResidual (m : ℕ) (F : Type) [Field F] [Finite F]
     (h2 : (2 : F) ≠ 0) :
     Nat.card (TauCeti.QuadraticMap.orthogonalGroup
@@ -1081,7 +1069,7 @@ private theorem card_orthogonalGroup_oddResidual (m : ℕ) (F : Type) [Field F] 
   have hdim : Module.finrank F (oddResidualSub m F) = 2 * 1 + 1 := by
     rw [finrank_oddResidualSub]
   have h := CFSG.GroupTheory.WeirSylow.natCard_orthogonalGroup_odd
-    (ringChar_ne_two_of_two_ne_zero h2) hQ' hdim
+    (PartOne.Theorem82.SignedFacts.ringChar_ne_two h2) hQ' hdim
   rw [Finset.Icc_self, Finset.prod_singleton] at h
   have hq1 : 1 ≤ Nat.card F := Nat.card_pos
   have hq2 : 1 ≤ Nat.card F ^ 2 := Nat.one_le_pow _ _ hq1

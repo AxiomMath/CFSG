@@ -5,6 +5,7 @@ public import CFSG.LocalAnalysis.EvenBN.UnitaryFiveTwo.Gomi1PNorm
 public import CFSG.LocalAnalysis.ComponentClassification.FooteLitCF23Sp44Main
 public import CFSG.Fischer.Classification.Recognition.PSU6
 public import CFSG.LocalAnalysis.EvenBN.UnitaryFiveTwo.Gomi1PUnipA
+import CFSG.Mathlib.GroupTheory.GroupAction.Basic
 
 public section
 
@@ -42,18 +43,6 @@ section Conj
 variable {h : X}
 
 omit [Finite X] in
-theorem conj_mul_self (ht2 : t * t = 1) : (h⁻¹ * t * h) * (h⁻¹ * t * h) = 1 := by
-  calc (h⁻¹ * t * h) * (h⁻¹ * t * h) = h⁻¹ * (t * t) * h := by group
-    _ = 1 := by rw [ht2]; group
-
-omit [Finite X] in
-theorem conj_ne_one (ht1 : t ≠ 1) : h⁻¹ * t * h ≠ 1 := by
-  intro e
-  apply ht1
-  have : t = h * (h⁻¹ * t * h) * h⁻¹ := by group
-  rw [this, e]; group
-
-omit [Finite X] in
 theorem conj_normalizes (hh : h ∈ Y) (htn : ∀ y ∈ Y, t * y * t⁻¹ ∈ Y) :
     ∀ y ∈ Y, (h⁻¹ * t * h) * y * (h⁻¹ * t * h)⁻¹ ∈ Y := by
   intro y hy
@@ -82,7 +71,7 @@ theorem conj_centralizer (hh : h ∈ Y) (ht2 : t * t = 1)
     (hcent : centralizer ({t} : Set X) = (Y ⊓ centralizer ({t} : Set X)) ⊔ zpowers t) :
     centralizer ({h⁻¹ * t * h} : Set X) =
       (Y ⊓ centralizer ({h⁻¹ * t * h} : Set X)) ⊔ zpowers (h⁻¹ * t * h) := by
-  have ht2' : (h⁻¹ * t * h) * (h⁻¹ * t * h) = 1 := conj_mul_self ht2
+  have ht2' : (h⁻¹ * t * h) * (h⁻¹ * t * h) = 1 := WeakClosure81.sevenTwelveMap_conj_sq_eq_one ht2
   have hKt : ∀ k ∈ Y ⊓ centralizer ({t} : Set X), k * t = t * k := fun k hk =>
     mem_centralizer_singleton_iff.mp hk.2
   have hKt' : ∀ k ∈ Y ⊓ centralizer ({h⁻¹ * t * h} : Set X), k * (h⁻¹ * t * h) = (h⁻¹ * t * h) * k :=
@@ -95,8 +84,8 @@ theorem conj_centralizer (hh : h ∈ Y) (ht2 : t * t = 1)
       calc h * x * h⁻¹ * t = h * (x * (h⁻¹ * t * h)) * h⁻¹ := by group
         _ = h * ((h⁻¹ * t * h) * x) * h⁻¹ := by rw [this]
         _ = t * (h * x * h⁻¹) := by group
-    obtain ⟨k, hk, hxk | hxk⟩ := (mem_sup_zpowers_iff ht2 hKt).mp (hcent ▸ hx1)
-    · refine (mem_sup_zpowers_iff ht2' hKt').mpr ⟨h⁻¹ * k * h, ⟨?_, ?_⟩, Or.inl ?_⟩
+    obtain ⟨k, hk, hxk | hxk⟩ := (y6b_mem_sup_invol ht2 hKt).mp (hcent ▸ hx1)
+    · refine (y6b_mem_sup_invol ht2' hKt').mpr ⟨h⁻¹ * k * h, ⟨?_, ?_⟩, Or.inl ?_⟩
       · exact Y.mul_mem (Y.mul_mem (Y.inv_mem hh) hk.1) hh
       · refine mem_centralizer_singleton_iff.mpr ?_
         have := hKt k hk
@@ -105,7 +94,7 @@ theorem conj_centralizer (hh : h ∈ Y) (ht2 : t * t = 1)
           _ = (h⁻¹ * t * h) * (h⁻¹ * k * h) := by group
       · calc x = h⁻¹ * (h * x * h⁻¹) * h := by group
           _ = h⁻¹ * k * h := by rw [hxk]
-    · refine (mem_sup_zpowers_iff ht2' hKt').mpr ⟨h⁻¹ * k * h, ⟨?_, ?_⟩, Or.inr ?_⟩
+    · refine (y6b_mem_sup_invol ht2' hKt').mpr ⟨h⁻¹ * k * h, ⟨?_, ?_⟩, Or.inr ?_⟩
       · exact Y.mul_mem (Y.mul_mem (Y.inv_mem hh) hk.1) hh
       · refine mem_centralizer_singleton_iff.mpr ?_
         have := hKt k hk
@@ -135,14 +124,14 @@ theorem gomi1P_facts (hO : standardComponentOddCore X = ⊥) (ht : orderOf t = 2
   let := M.field
   have := M.fin
   have := M.charP
-  have ht2₁ := conj_mul_self (t := t) (h := M.h) ht2
-  have ht1₁ := conj_ne_one (t := t) (h := M.h) ht1
+  have ht2₁ := WeakClosure81.sevenTwelveMap_conj_sq_eq_one (s := t) (c := M.h) ht2
+  have ht1₁ := WeakClosure81.SzExcl.conj_ne_one (s := t) (c := M.h) ht1
   have htn₁ := conj_normalizes M.h_mem htn'
   have hout₁ := conj_outer M.h_mem hout
   have hcent₁ := conj_centralizer M.h_mem ht2 hcent
   have hYs : IsSimpleGroup Y :=
     (CFSG.LieType.Simplicity.fam_classical_converse ↥Y
-      ⟨.PSp, 2, 2, 2, CFSG.GH74.statedClassicalModel_of_lieModel (by norm_num) hY⟩).2.2
+      ⟨.PSp, 2, 2, 2, Blueprint.LieModel.statedClassicalModel_of_ne_zero (by norm_num) hY⟩).2.2
   have hYcard : Nat.card Y = 979200 :=
     CFSG.ComponentClassification.GSThmB.CF23I.card_of_lieModel_Sp44 hY
   have htY₁ : M.h⁻¹ * t * M.h ∉ Y := fun h => hout₁ ⟨_, h, fun z _ => rfl⟩

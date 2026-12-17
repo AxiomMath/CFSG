@@ -6,6 +6,8 @@ public import CFSG.LocalAnalysis.GLTheoremA.CatB.L2CentBridge
 public import CFSG.HardMathSupport.Solomon.Coordinator.L2FldBasic
 public import CFSG.Quasithin.Vol2.Ch11SecBK10J
 public import CFSG.HardMathSupport.Dickson.Sec6.Up34Chev2Aux.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 
@@ -30,7 +32,7 @@ theorem t158FixL2_holds_of_cube (hcube : L2cFieldCaseCube) : T158FixL2 := by
   intro X _ _ J x n hx3 hFG hcat M hM
   have hp : Nat.Prime 3 := Nat.prime_three
   have hxN : x ∈ Subgroup.normalizer (J : Set X) := hFG.elim (fun h => h.1) (fun h => h.1.1)
-  have hap : IsPGroup 3 (Subgroup.zpowers x) := isPGroup_zpowers_of_pow_eq_one hx3
+  have hap : IsPGroup 3 (Subgroup.zpowers x) := ggIsPGroup_zpowers hx3
   obtain ⟨hm1, F, hFf, hFfin, hF, ⟨e⟩⟩ := l2c_isTypeL2_of_catalog (n := 3 * n) hcat
   let := hFf
   let := hFfin
@@ -40,7 +42,7 @@ theorem t158FixL2_holds_of_cube (hcube : L2cFieldCaseCube) : T158FixL2 := by
       _ ≤ 2 ^ (3 * n) := Nat.pow_le_pow_right (by norm_num) (by omega)
   obtain ⟨-, hZs⟩ := l2fld_isQuasisimple_psl2 (F := F) h4
   have hZ : Subgroup.center (PSimple 3 J) = ⊥ :=
-    CFSG.HardMathSupport.Solomon.LocalBalance.Lemma514Ns.center_eq_bot_of_mulEquiv' e hZs
+    GorensteinWalter.center_eq_bot_of_mulEquiv e hZs
   let eZ : (PSimple 3 J ⧸ Subgroup.center (PSimple 3 J)) ≃* PSimple 3 J :=
     (QuotientGroup.quotientMulEquivOfEq hZ).trans QuotientGroup.quotientBot
   let e' : (PSimple 3 J ⧸ Subgroup.center (PSimple 3 J)) ≃* StatedProj (StatedSL 2 F) :=

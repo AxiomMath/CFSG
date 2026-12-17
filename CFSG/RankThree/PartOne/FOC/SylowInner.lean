@@ -3,6 +3,8 @@ module
 public import CFSG.RankThree.PartOne.FOCD.RankInner
 public import CFSG.RankThree.PartOne.FOC.CompGroup
 public import CFSG.RankThree.PartOne.S10.PlaneLocalRankTwoLocal
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
 
 public section
 
@@ -235,7 +237,7 @@ theorem inner_of_dvd_card (hp : p.Prime) (hA : PRankLeTwo p T) {b y : T} (hb1 : 
     rwa [hcardA₁] at this
   have hA₂le : Nat.card A₂ ≤ p ^ 2 :=
     hA (A₂) (fun r hr => pow_eq_one_of_mem_closure hcomm₂ hpow₂ r hr)
-      (fun r hr s hs => commute_of_mem_closure hcomm₂ r hr s hs)
+      (fun r hr s hs => GH74.GLS.Stage2.Signalizer.Odd87.closure_comm hcomm₂ r hr s hs)
   have hA₂card : Nat.card A₂ = p ^ 2 := by nlinarith
   set N : Subgroup T := E ⊔ Subgroup.centralizer (E : Set T) with hN
   have hA₁N : A₁ ≤ A₂ ⊓ N := le_inf hA₁₂ ((Subgroup.zpowers_le.2 hbC).trans le_sup_right)
@@ -261,7 +263,7 @@ theorem inner_of_dvd_card (hp : p.Prime) (hA : PRankLeTwo p T) {b y : T} (hb1 : 
   have h23 : p * Nat.card A₂ ≤ Nat.card A₃ := p_mul_card_le_of_not_mem hp hA₂₃ hP₃ hz'A₃ hz'A₂
   have hA₃le : Nat.card A₃ ≤ p ^ 2 :=
     hA A₃ (fun r hr => pow_eq_one_of_mem_closure hcomm₃ hpow₃ r hr)
-      (fun r hr s hs => commute_of_mem_closure hcomm₃ r hr s hs)
+      (fun r hr s hs => GH74.GLS.Stage2.Signalizer.Odd87.closure_comm hcomm₃ r hr s hs)
   rw [hA₂card] at h23
   have : p * p ^ 2 ≤ p ^ 2 := h23.trans hA₃le
   have hp2 : 2 ≤ p := hp.two_le
@@ -314,10 +316,10 @@ theorem two_le_localRank_of_not_dvd_card (hp : p.Prime) (hA : PRankLeTwo p T) {b
     rwa [hcardA₁] at this
   have hA₂le : Nat.card A₂ ≤ p ^ 2 :=
     hA A₂ (fun r hr => pow_eq_one_of_mem_closure hcomm₂ hpow₂ r hr)
-      (fun r hr s hs => commute_of_mem_closure hcomm₂ r hr s hs)
+      (fun r hr s hs => GH74.GLS.Stage2.Signalizer.Odd87.closure_comm hcomm₂ r hr s hs)
   have hA₂card : Nat.card A₂ = p ^ 2 := by nlinarith
   have hel : IsElementaryAbelian p A₂ :=
-    { is_comm := ⟨fun a c => Subtype.ext (commute_of_mem_closure hcomm₂ a.1 a.2 c.1 c.2)⟩
+    { is_comm := ⟨fun a c => Subtype.ext (GH74.GLS.Stage2.Signalizer.Odd87.closure_comm hcomm₂ a.1 a.2 c.1 c.2)⟩
       exponent_dvd_p := Monoid.exponent_dvd_of_forall_pow_eq_one (fun g =>
         Subtype.ext (by simpa using pow_eq_one_of_mem_closure hcomm₂ hpow₂ g.1 g.2)) }
   have hbN : b ∈ Subgroup.normalizer (U' : Set T) := by
@@ -360,7 +362,7 @@ theorem innerCompN_of_sylow [IsSimpleGroup T] (hp : p.Prime)
   intro _ b y hbp hyp hby E hE hyN
   by_cases hb1 : b = 1
   · subst hb1
-    rw [centralizer_one_eq_top] at hE
+    rw [StandardType.ExcNonsplit.centralizer_one_eq_top] at hE
     have hs : IsSimpleGroup ↥(⊤ : Subgroup T) := Subgroup.topEquiv.isSimpleGroup
     have hEtop : E = ⊤ := @eq_of_isComponentOf_simple T _ ⊤ E hs hE
     rw [hEtop]

@@ -270,7 +270,7 @@ theorem fuse_frame (hnc : ¬ DbarConnected Ω W) (ρ : Fin 4 → Rep Ω W) {z : 
   classical
   obtain ⟨σ, t, g, ht, hfar, hg, hrel⟩ := c.exists_relation hnc ρ hne hnbr
   have hgsq : ∀ i, g i * g i = z := fun i =>
-    sq_eq_involution_of_orderOf_four (hz i) (hg i).1.1 (hg i).2
+    Uniform.U4.mul_self_eq_of_orderOf_four (hz i) (hg i).1.1 (hg i).2
   have hgW : ∀ i, g i ∈ W := fun i => (hg i).1.2
   have hz2 : z * z = 1 := (hz 0).sq
   have hzW : z ∈ W := c.mem_W_of_isUniqueInvolution (ρ 0) (hz 0)

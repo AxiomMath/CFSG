@@ -12,6 +12,9 @@ import CFSG.FeitThompson.Representations.CentralActionCasesComplementOrderBound
 import CFSG.FeitThompson.Representations.PGroupFrobeniusTISibleyCoherence
 import CFSG.FeitThompson.Representations.CrossMaximalFirstWitnessValue
 import CFSG.FeitThompson.Local.SupportingFrobeniusComplementShape
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Mathlib.GroupTheory.Complement
+import CFSG.Shared.Mathlib.FieldTheory.Normal.Defs_3
 
 public section
 
@@ -111,11 +114,11 @@ theorem exists_ne_one_notMem_puncturedConjSupport [∀ i, Group.IsSolvable ↥(H
     Group.isSolvable_of_isSolvable_injective (f := (subgroupOfEquivOfLe (hHL i)).toMonoidHom)
       (by simpa using (subgroupOfEquivOfLe (hHL i)).injective)
   have hcompl : ∀ i, (K i).IsComplement' ((E i).subgroupOf (L i)) := fun i =>
-    SibleyPGroupCoherence.isComplement'_subgroupOf (hHL i) (hEL i) (hnorm i) (hsup i) (hinf i)
+    isComplement'_subgroupOf (hHL i) (hEL i) (hnorm i) (hsup i) (hinf i)
   have hKbot : ∀ i, K i ≠ ⊥ := fun i =>
-    SibleyNilpotentCoherence.subgroupOf_ne_bot (hHL i) (hHbot i)
+    subgroupOf_ne_bot_of_ne_bot (hHL i) (hHbot i)
   have hEbot' : ∀ i, (E i).subgroupOf (L i) ≠ ⊥ := fun i =>
-    SibleyNilpotentCoherence.subgroupOf_ne_bot (hEL i) (hEbot i)
+    subgroupOf_ne_bot_of_ne_bot (hEL i) (hEbot i)
   have hC' : ∀ (i : I), ∀ u ∈ (E i).subgroupOf (L i), u ≠ 1 →
       K i ⊓ centralizer ({u} : Set ↥(L i)) = ⊥ := fun i => free_subgroupOf (hHL i) (hCfree i)
   have hKcard : ∀ i, Nat.card ↥(K i) = Nat.card ↥(H i) := fun i =>

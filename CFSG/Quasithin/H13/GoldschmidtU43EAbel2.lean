@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Quasithin.H13.GoldschmidtU43EAbel1
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
 
 public section
 
@@ -45,26 +46,6 @@ theorem eq_closure_of_card_nine [Finite G] {B : Subgroup G} (hB : Nat.card B = 9
     · exact absurd h hne3
     · exact h
   exact (Subgroup.eq_of_le_of_card_ge hle (by rw [hB, h9])).symm
-
-theorem mem_zpowers_of_pow_three {K : Type} [Group K] {g : K} (h : g ^ 3 = 1) {x : K}
-    (hx : x ∈ Subgroup.zpowers g) : x = 1 ∨ x = g ∨ x = g⁻¹ := by
-  obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.mp hx
-  have h3 : g ^ (3 : ℤ) = 1 := by rw [zpow_ofNat]; exact h
-  have e : g ^ k = g ^ (k % 3) := by
-    conv_lhs => rw [← Int.emod_add_mul_ediv k 3, zpow_add, zpow_mul, h3, one_zpow, mul_one]
-  rcases (by omega : k % 3 = 0 ∨ k % 3 = 1 ∨ k % 3 = 2) with h0 | h1 | h2
-  · left
-    rw [e, h0]
-    simp
-  · right
-    left
-    rw [e, h1]
-    simp
-  · right
-    right
-    rw [e, h2]
-    have : g ^ (2 : ℤ) * g = 1 := by rw [← zpow_add_one]; exact h3
-    exact eq_inv_of_mul_eq_one_left this
 
 namespace JWSetup
 
@@ -145,7 +126,7 @@ theorem R_eq_closure : S.R = Subgroup.closure {S.σ₁, S.σ₂} := by
   have h3 : S.σ₁ ^ 3 = 1 := S.jw.r1
   have hn : S.σ₂ ∉ Subgroup.zpowers S.σ₁ := by
     intro hmem
-    rcases mem_zpowers_of_pow_three h3 hmem with h | h | h
+    rcases vc_zpow_three h3 hmem with h | h | h
     · exact S.σ₂_ne_one h
     · exact S.σ₂_ne_σ₁ h
     · exact S.σ₂_ne_σ₁_inv h
@@ -197,7 +178,7 @@ theorem exists_rho : ∃ ρ ∈ S.T1, ρ ≠ 1 ∧ z * ρ * z⁻¹ = ρ⁻¹ := 
     have h3 := S.card_Tg_inf_u
     rw [← h2, h1, S.card_T1] at h3
     omega
-  obtain ⟨x, hx, hxz⟩ := IsConcreteLE.not_le_iff_exists.mp hnot
+  obtain ⟨x, hx, hxz⟩ := not_le_iff_exists_mem_notMem.mp hnot
   refine ⟨x⁻¹ * (z * x * z⁻¹), mul_mem (inv_mem hx) ((S.z_normalizes_T1 x).1 hx), ?_, ?_⟩
   · intro h
     apply hxz

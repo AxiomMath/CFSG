@@ -5,6 +5,9 @@ public import CFSG.HardMathSupport.Dickson.BMRows.M13L33Invol
 import CFSG.LocalAnalysis.GLTheoremB.MovingAround.Proofs.InputsSpor5
 import CFSG.HardMathSupport.Dickson.BMRows.M13Rows
 import CFSG.LocalAnalysis.GLTheoremA.CatA.I1416SporFi24Five
+import CFSG.Mathlib.GroupTheory.GroupAction.Iwasawa
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Sporadic.Bridge.BBound
 
 public section
 
@@ -15,13 +18,6 @@ open CFSG.Yardstones.Md0ec50421ce4 (PSimple PQuot)
 
 section Simple
 
-theorem exists_noncomm_of_simple_card {G : Type} [Group G] [IsSimpleGroup G]
-    (h : ¬ (Nat.card G).Prime) : ∃ a b : G, a * b ≠ b * a := by
-  by_contra hc
-  push Not at hc
-  let : CommGroup G := { (inferInstance : Group G) with mul_comm := hc }
-  exact h (IsSimpleGroup.prime_card (α := G))
-
 theorem card_pSimple_of_isAltType_seven {S : Type} [Group S] [Finite S] {p : ℕ} (hp : p.Prime)
     (hp7 : p ∣ 2520) {Λ : Subgroup S} (h : IsAltType 7 ↥Λ) : Nat.card (PSimple p Λ) = 2520 := by
   have hcard := Inputs2324.card_of_isAltType_seven h
@@ -29,10 +25,10 @@ theorem card_pSimple_of_isAltType_seven {S : Type} [Group S] [Finite S] {p : ℕ
   have : IsSimpleGroup (alternatingGroup (Fin 7)) := alternatingGroup.isSimpleGroup (by simp)
   have : IsSimpleGroup ↥Λ := e.isSimpleGroup
   have hcore : GLAPPrimeCore p ↥Λ = ⊥ :=
-    CFSG.HardMathSupport.Dickson.I271.glaPPrimeCore_eq_bot_of_simple hp (by rw [hcard]; exact hp7)
+    OmegaFacts.pPrimeCore_eq_bot_of_simple hp (by rw [hcard]; exact hp7)
   have hZ : Subgroup.center ↥Λ = ⊥ :=
-    CFSG.HardMathSupport.Dickson.I271.center_eq_bot_of_simple_nonab
-      (exists_noncomm_of_simple_card (by rw [hcard]; norm_num))
+    center_eq_bot_of_nonabelian
+      (exists_noncomm_of_simple_not_prime (by rw [hcard]; norm_num))
   rw [Nat.card_congr (CFSG.HardMathSupport.Dickson.I271.pSimpleEquivSelf Λ hcore hZ).toEquiv, hcard]
 
 end Simple
@@ -46,7 +42,7 @@ theorem fi23FiveNoA6_holds : SporTables2.Fi23FiveNoA6 := by
   have : Finite (CFSG.Blueprint.NativeSporadic.Carrier .Fi23) :=
     Finite.of_equiv CFSG.Sporadic.Fi23.J CFSG.Sporadic.Fi23.fi23EquivJ.symm.toEquiv
   obtain ⟨Λ, -, huniq, h7, -⟩ := InputsSpor5.fi23FiveLayer_holds
-    (CFSG.Blueprint.NativeSporadic.Carrier .Fi23) (CFSG.Sporadic.Bridge.nonempty_carrier_mulEquiv_group .Fi23)
+    (CFSG.Blueprint.NativeSporadic.Carrier .Fi23) (RankThree.PartOne.TCB.nonempty_carrier_mulEquiv_group .Fi23)
     x hx
   rw [huniq I hI, card_pSimple_of_isAltType_seven Nat.prime_five (by norm_num) h7]
   norm_num
@@ -69,7 +65,7 @@ section S_mThirteenADown_holds
 open CFSG.AGLEmbedding.Norton.MON5_7 (gw) in
 open CFSG.Monster.Generated (Gmat) in
 theorem mThirteenADown_holds : SporTables2.MThirteenADown := by
-  have : Finite Gmat := CFSG.Monster.Generated.finite_Gmat
+  have : Finite Gmat := CFSG.Monster.Generated.instFiniteSubtypeLinearEquivRatIdSpaceBMemSubgroupGmat
   have φ : Gmat ≃* CFSG.Monster.Existence.MGriess :=
     (CFSG.YGroups.Y443.griessEquivGmat CFSG.YGroups.Y443.Gmat_eq_AutO_of_stroth).symm
   refine SporTables2.mThirteenADown_of_L33 fun I hI => ?_
@@ -145,7 +141,7 @@ theorem bSevenNoL28_holds
   intro I hI h504
   have : Finite CFSG.Blueprint.NativeSporadic.B := CFSG.Monster.B.Pinned.finite_B
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
-  obtain ⟨hs, -⟩ := CFSG.LocalAnalysis.GLTheoremA.KDSpor.pSimple_simple_nonab (by norm_num : Nat.Prime 7) hI
+  obtain ⟨hs, -⟩ := GLTheoremA.chev_pSimple_simple_nonabelian (by norm_num : Nat.Prime 7) hI
   have := hs
   obtain ⟨e⟩ := CFSG.ComponentClassification.LiteratureLocal.nonempty_mulEquiv_psl2_eight_of_simple h504
   let π : ↥I →* Matrix.ProjectiveSpecialLinearGroup (Fin 2) (GaloisField 2 3) :=
@@ -168,7 +164,7 @@ theorem bSevenNoL28_holds
   have hcube := @pow_eq_one_of_mem_closure_pair CFSG.Blueprint.NativeSporadic.B Units.instGroup 3 uOne uTwo
     L.u1_u2 L.u1_pow L.u2_pow _ hm
   have hdvd := orderOf_dvd_of_pow_eq_one hcube
-  rw [InputsSpor5.orderOf_inv_mul_mul, hco] at hdvd
+  rw [orderOf_conj_inv, hco] at hdvd
   norm_num at hdvd
 
 end S_bSevenNoL28_holds

@@ -60,10 +60,10 @@ theorem ivk93_res3 (hl : Ivk93WLeaves) : Ivk93G2Res3 := by
       have hne0 : r₁ * (r₁ ^ 2 - 1) ≠ 0 := by
         have := hW.sl2_card_ge
         omega
-      rw [Nat.factorization_mul hne0 (by norm_num), Finsupp.add_apply]
+      rw [Nat.factorization_mul hne0 (by norm_num), add_apply]
       congr 1
       have h8 : (3 * (3 ^ 2 - 1) : ℕ) = 2 ^ 3 * 3 := by norm_num
-      rw [h8, Nat.factorization_mul (by positivity) (by norm_num), Finsupp.add_apply,
+      rw [h8, Nat.factorization_mul (by positivity) (by norm_num), add_apply,
         Nat.Prime.factorization_pow Nat.prime_two, Finsupp.single_eq_same,
         Nat.factorization_eq_zero_of_not_dvd (by norm_num)]
     omega

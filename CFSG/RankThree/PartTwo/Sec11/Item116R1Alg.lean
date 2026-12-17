@@ -2,6 +2,8 @@ module
 
 public import Mathlib.GroupTheory.Transfer
 public import Mathlib.GroupTheory.Solvable
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.GroupTheory.Solvable
 
 public section
 
@@ -145,14 +147,6 @@ theorem central_threeGroup_eq_bot_of_perfect {Q : Type*} [Group Q] [Finite Q]
 
 open Subgroup
 
-lemma pel_perfect_top {G : Type*} [Group G] {K : Subgroup G}
-    (hK : ⁅K, K⁆ = K) : ⁅(⊤ : Subgroup K), (⊤ : Subgroup K)⁆ = ⊤ := by
-  have hmap : Subgroup.map K.subtype (⊤ : Subgroup K) = K := by
-    rw [← MonoidHom.range_eq_map, Subgroup.range_subtype]
-  apply Subgroup.map_injective (f := K.subtype) K.subtype_injective
-  rw [Subgroup.map_commutator, hmap]
-  exact hK
-
 lemma pel_isSolvable_subgroupOf {G : Type*} [Group G] (K θ : Subgroup G)
     [Group.IsSolvable θ] : Group.IsSolvable (θ.subgroupOf K) := by
   let f : (θ.subgroupOf K) →* θ :=
@@ -164,20 +158,6 @@ lemma pel_isSolvable_subgroupOf {G : Type*} [Group G] (K θ : Subgroup G)
     have h1 := congrArg Subtype.val hab
     exact Subtype.ext (Subtype.ext h1)
   exact Group.isSolvable_of_isSolvable_injective hf
-
-lemma pel_eq_one_of_solvable_perfect {D : Type*} [Group D] [Group.IsSolvable D]
-    (hD : ⁅(⊤ : Subgroup D), (⊤ : Subgroup D)⁆ = ⊤) (d : D) : d = 1 := by
-  have hder : ∀ n : ℕ, Subgroup.derivedSeries D n = ⊤ := by
-    intro n
-    induction n with
-    | zero => rfl
-    | succ n ih => rw [Subgroup.derivedSeries_succ, ih, hD]
-  obtain ⟨n, hn⟩ : ∃ n : ℕ, Subgroup.derivedSeries D n = ⊥ := Group.IsSolvable.solvable
-  have htb : (⊤ : Subgroup D) = ⊥ := by rw [← hder n, hn]
-  have hd : d ∈ (⊥ : Subgroup D) := by
-    rw [← htb]
-    exact Subgroup.mem_top d
-  exact Subgroup.mem_bot.mp hd
 
 lemma pel_eq_top_of_cover {H : Type*} [Group H] {N C : Subgroup H}
     [C.Normal] [Group.IsSolvable N]
@@ -200,7 +180,7 @@ lemma pel_eq_top_of_cover {H : Type*} [Group H] {N C : Subgroup H}
     exact h1
   ext h
   simp only [Subgroup.mem_top, iff_true]
-  have hd : QuotientGroup.mk' C h = 1 := pel_eq_one_of_solvable_perfect hcomm _
+  have hd : QuotientGroup.mk' C h = 1 := CFSG.pel_eq_one_of_solvable_perfect hcomm _
   exact (QuotientGroup.eq_one_iff (N := C) h).mp hd
 
 theorem centralizes_of_pElements {G : Type*} [Group G] [Finite G] {K S θ : Subgroup G}
@@ -254,7 +234,7 @@ theorem centralizes_of_pElements {G : Type*} [Group G] [Finite G] {K S θ : Subg
     Subgroup.Normal.map hCn (QuotientGroup.mk' (θ.subgroupOf K))
       (QuotientGroup.mk'_surjective (θ.subgroupOf K))
   have hNsolv : Group.IsSolvable (θ.subgroupOf K) := pel_isSolvable_subgroupOf K θ
-  have hperfK : ⁅(⊤ : Subgroup K), (⊤ : Subgroup K)⁆ = ⊤ := pel_perfect_top hKperf
+  have hperfK : ⁅(⊤ : Subgroup K), (⊤ : Subgroup K)⁆ = ⊤ := CFSG.top_perfect hKperf
   have hCtop : C = ⊤ := by
     rcases Subgroup.Normal.eq_bot_or_eq_top
         (C.map (QuotientGroup.mk' (θ.subgroupOf K))) with hbot | htop

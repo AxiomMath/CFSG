@@ -53,7 +53,7 @@ theorem star_of_absorbsAt_of_le_normalizer {p : ℕ} (hp : p.Prime) (hp2 : p ≠
     intro htop
     exact hSY (le_antisymm (Subgroup.subgroupOf_eq_top.mp htop) hYS)
   have : Group.IsNilpotent S := hS2.isNilpotent
-  obtain ⟨x, hxN, hxY⟩ := IsConcreteLE.exists_of_lt
+  obtain ⟨x, hxN, hxY⟩ := exists_mem_notMem_of_lt
     (Group.normalizerCondition_of_isNilpotent (Y.subgroupOf S) (lt_top_iff_ne_top.mpr hlt))
   have hmapY : (Y.subgroupOf S).map S.subtype = Y := by
     rw [Subgroup.subgroupOf_map_subtype, inf_eq_left.mpr hYS]

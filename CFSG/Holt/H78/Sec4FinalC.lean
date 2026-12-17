@@ -5,6 +5,9 @@ public import CFSG.Holt.H78.Sec4Bender
 public import CFSG.Holt.H78.Sec4SEAutFix
 public import CFSG.LocalAnalysis.ShultStronglyClosedTI.NoLeastLocalFailure
 public import CFSG.Timmesfeld.Bridge.SchurNarrow
+import CFSG.Mathlib.Algebra.Group.Conj
+import CFSG.Shared.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.Mathlib.Tactic.Group_2
 
 public section
 
@@ -30,11 +33,6 @@ theorem fixSet_eq_of_isConj_of_subset [Finite Ω] {v s : G} (hs : IsConj v s)
   refine (Set.eq_of_subset_of_ncard_le h ?_ (Set.toFinite _)).symm
   rw [fixSet_zpowers_conj, Set.ncard_smul_set]
 
-theorem mul_self_eq_one_of_isConj {v s : G} (hv : v * v = 1) (hs : IsConj v s) : s * s = 1 := by
-  obtain ⟨g, rfl⟩ := isConj_iff.mp hs
-  rw [show g * v * g⁻¹ * (g * v * g⁻¹) = g * (v * v) * g⁻¹ by group, hv, mul_one,
-    mul_inv_cancel]
-
 theorem normal_closure_of_isNormalSet {D : Set G}
     (hD : CFSG.Timmesfeld.Connectivity.IsNormalSet D) : (Subgroup.closure D).Normal := by
   constructor
@@ -51,8 +49,8 @@ theorem normal_closure_of_isNormalSet {D : Set G}
 
 theorem isPGroup_zpowers_sup_of_commute {a b : G} (ha : orderOf a = 2) (hb : orderOf b = 2)
     (hab : Commute a b) : IsPGroup 2 ↥(Subgroup.zpowers a ⊔ Subgroup.zpowers b) := by
-  refine (isPGroup_zpowers_of_orderOf_eq_two ha).to_sup_of_normal_right'
-    (isPGroup_zpowers_of_orderOf_eq_two hb) ?_
+  refine (isPGroup_zpowers_of_orderOf_two ha).to_sup_of_normal_right'
+    (isPGroup_zpowers_of_orderOf_two hb) ?_
   refine (Subgroup.zpowers_le.mpr ?_).trans
     (Subgroup.centralizer_le_normalizer (Subgroup.zpowers b : Set G))
   refine Subgroup.mem_centralizer_iff.mpr fun h hh => ?_
@@ -87,7 +85,7 @@ theorem psi_mem_N_of_isConj {s : G} (hs : IsConj v s)
       (C.fixingSubgroup_le_stabilizer_inf hsΦ)⟩ ∈ C.N := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   set hsp := stabilizer_inf_le_stabilizer_pair α β (C.fixingSubgroup_le_stabilizer_inf hsΦ)
-  have hs2 : s * s = 1 := mul_self_eq_one_of_isConj C.v_mul_self hs
+  have hs2 : s * s = 1 := mul_self_of_isConj C.v_mul_self hs
   have hψ2 : C.psi ⟨s, hsp⟩ * C.psi ⟨s, hsp⟩ = 1 := by
     rw [← C.psi_mul hsp hsp, show (⟨s * s, mul_mem hsp hsp⟩ : stabilizer G ({α, β} : Set Ω)) = 1
       from Subtype.ext hs2, map_one]
@@ -103,7 +101,7 @@ theorem psi_mem_N_of_isConj {s : G} (hs : IsConj v s)
     rw [Subgroup.coe_pow, hŝ, ← map_pow]
     exact (congrArg (twoPointHom G Ω α β) (Subtype.ext hs2' :
       (⟨s, hsp⟩ : stabilizer G ({α, β} : Set Ω)) ^ 2 ^ 1 = 1)).trans (map_one _))
-  have hP : IsPGroup 2 (Subgroup.zpowers ŝ) := isPGroup_zpowers_of_pow_eq_one hŝ2
+  have hP : IsPGroup 2 (Subgroup.zpowers ŝ) := GH74.GLS.Stage1.Thm3.Sec6.G2Syl.IASL2.isPGroup_zpowers_two hŝ2
   have hstab : Subgroup.zpowers ŝ ≤ stabilizer (twoPointSection G Ω α β) (orbit O δ₀) := by
     rw [Subgroup.zpowers_le, mem_stabilizer_iff, smul_orbit_eq_orbit_smul, orbit_eq_iff]
     refine (C.coord_i₀_eq_iff _ _).mp ?_
@@ -158,7 +156,7 @@ theorem mem_Z_of_psi_mem_N (hS : Sec4Setting G Ω) {P₂ : Subgroup G} (hP₂ : 
 theorem mem_Z_of_isConj_of_mem (hS : Sec4Setting G Ω) {P₂ : Subgroup G} (hP₂ : IsPGroup 2 P₂)
     (hP₂Φ : P₂ ≤ fixingSubgroup G (fixSet Ω (Subgroup.zpowers v))) (hZ : C.Z ≤ P₂) {s : G}
     (hs : IsConj v s) (hsP : s ∈ P₂) : s ∈ C.Z :=
-  C.mem_Z_of_psi_mem_N hS hP₂ hP₂Φ hZ hsP (mul_self_eq_one_of_isConj C.v_mul_self hs)
+  C.mem_Z_of_psi_mem_N hS hP₂ hP₂Φ hZ hsP (mul_self_of_isConj C.v_mul_self hs)
     (C.psi_mem_N_of_isConj hs (hP₂Φ hsP))
 
 end Claim
@@ -370,7 +368,7 @@ theorem fixSet_conj_eq_of_commute (hS : Sec4Setting G Ω) {h : G}
       rw [← h1, Equiv.Perm.inv_eq_iff_eq, hb]
     have hΦ' := (C.coord_eq_bγ_iff ⟨h⁻¹ • δ, hδ'⟩).mp hcoord
     rw [hs_def, mul_smul, mul_smul, FinConfig.v_smul_eq ⟨_, hΦ'⟩, smul_inv_smul]
-  have hs2 : s * s = 1 := mul_self_eq_one_of_isConj C.v_mul_self (isConj_iff.mpr ⟨h, rfl⟩)
+  have hs2 : s * s = 1 := mul_self_of_isConj C.v_mul_self (isConj_iff.mpr ⟨h, rfl⟩)
   have hsγ : s • (C.γ : Ω) = C.γ := hsB _ C.γ.2 C.γ_mem
   have hsN : C.psi ⟨s, hsp⟩ ∈ C.N := by
     rw [hψs]
@@ -439,12 +437,6 @@ theorem conj_eq_self_of_mem_centralizer_zpowers {c : G}
   rw [← Subgroup.mem_centralizer_iff.mp hc v (Subgroup.mem_zpowers v)]
   group
 
-omit [Finite G] [Fintype Ω] [DecidableEq Ω] [FaithfulSMul G Ω] in
-theorem smul_fixSet_zpowers_of_mem_centralizer {c : G}
-    (hc : c ∈ Subgroup.centralizer ((Subgroup.zpowers v : Subgroup G) : Set G)) :
-    c • fixSet Ω (Subgroup.zpowers v) = fixSet Ω (Subgroup.zpowers v) := by
-  rw [← fixSet_zpowers_conj, conj_eq_self_of_mem_centralizer_zpowers hc]
-
 include C in
 theorem fixSet_eq_of_isConj_of_commute (hS : Sec4Setting G Ω) {s : G} (hs : IsConj v s)
     (hvs : Commute v s) {a b : Ω} (hab : a ≠ b) (ha : a ∈ fixSet Ω (Subgroup.zpowers s))
@@ -491,7 +483,7 @@ theorem fixSet_eq_of_isConj_of_commute (hS : Sec4Setting G Ω) {s : G} (hs : IsC
         (inv_smul_smul c₁ _).symm
     _ = c₁⁻¹ • fixSet Ω (Subgroup.zpowers v) := by rw [← hFs₁, key]
     _ = fixSet Ω (Subgroup.zpowers v) := by
-        rw [inv_smul_eq_iff, smul_fixSet_zpowers_of_mem_centralizer hc₁]
+        rw [inv_smul_eq_iff, smul_fixSet_eq_of_mem_centralizer hc₁]
 
 end Lemma60
 

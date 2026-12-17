@@ -6,6 +6,7 @@ public import CFSG.Quasithin.Background.F918V3
 public import CFSG.Quasithin.Background.F918V4
 public import CFSG.Quasithin.Background.F918V5
 public import CFSG.Quasithin.Background.F918V7
+import CFSG.Mathlib.GroupTheory.IsPerfect
 
 public section
 
@@ -20,7 +21,7 @@ theorem d35InspUniq8_of_core (hcore : D35ValCore) : D35InspUniq8 := by
   classical
   intro X _ _ Mb Tb Lb V₁ A t hZ hML ht htV hA hA2 hcase hoff1 hoff2
   obtain ⟨A₀, hA₀⟩ := hcase
-  have hLV : Lb ≤ stabSub V₁ := z35_le_stabSub hZ hML
+  have hLV : Lb ≤ stabSub V₁ := n7_Lb_le_stabSub hZ hML
   have h1 : ∀ x ∈ Lb, t⁻¹ * x * t ∈ Lb := fun x hx => by
     simpa using z35_conj_mem hZ hML (Tb.inv_mem ht) hx
   have h2 : ∀ x ∈ Lb, t * x * t⁻¹ ∈ Lb := fun x hx => z35_conj_mem hZ hML ht hx
@@ -82,7 +83,7 @@ theorem d35InspUniq8_of_core (hcore : D35ValCore) : D35InspUniq8 := by
       exact agree_central8 hZ hML ht hLV θ₂ Θ₂ hθ₂s hequiv (hA ha).1 hl l''.2 hal hal''
   obtain ⟨β, Φ, hβ, hΦ⟩ := hcore K Γ hval α _ _ hoffE hoffF hrel
   have hθβ : θ₂ = β.toMonoidHom.comp θ := by
-    apply (eq_of_central_ratio hZ.quasi.1 θ₂ (β.toMonoidHom.comp θ) _)
+    apply (hom_eq_of_perfect hZ.quasi.1 θ₂ (β.toMonoidHom.comp θ) _)
     intro l
     have h3 : QuotientGroup.mk' (Subgroup.center ↥Γ) (θ₂ l) =
         QuotientGroup.mk' (Subgroup.center ↥Γ) (β (θ l)) := by

@@ -13,6 +13,10 @@ public import CFSG.RankThree.PartOne.KLAY.Frames
 public import CFSG.RankThree.PartOne.KF.R4Final
 public import CFSG.RankThree.PartOne.KFOUT3.KtyCore
 public import CFSG.RankThree.PartOne.KLAY.Sz
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
+import CFSG.Mathlib.GroupTheory.IsPerfect
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Dihedral
+import CFSG.Shared.Mathlib.SetTheory.Cardinal.Finite
 
 public section
 
@@ -145,38 +149,6 @@ section Suzuki
 
 open CFSG.LieType.Ree.LargeReeCover CFSG.LieType.Ree.LargeReeInvolution
 
-theorem exists_noncomm_of_perfect {D : Type*} [Group D] [Nontrivial D] (hperf : Group.IsPerfect D) :
-    ∃ a b : D, a * b ≠ b * a := by
-  by_contra hcon
-  push Not at hcon
-  have hc : commutator D ≤ ⊥ := by
-    rw [commutator_def, Subgroup.commutator_le]
-    intro g₁ _ g₂ _
-    simp [commutatorElement_def, hcon g₁ g₂]
-  obtain ⟨x, hx⟩ := exists_ne (1 : D)
-  have hx' : x ∈ commutator D := hperf.1 ▸ Subgroup.mem_top x
-  exact hx (Subgroup.mem_bot.1 (hc hx'))
-
-theorem center_eq_bot_of_simple_perfect {D : Type*} [Group D] (hs : IsSimpleGroup D)
-    (hperf : Group.IsPerfect D) : Subgroup.center D = ⊥ := by
-  have := hs
-  obtain ⟨a, b, hab⟩ := exists_noncomm_of_perfect hperf
-  rcases hs.eq_bot_or_eq_top_of_normal (Subgroup.center D) with h | h
-  · exact h
-  · exfalso
-    have ha : a ∈ Subgroup.center D := h ▸ Subgroup.mem_top a
-    exact hab ((Subgroup.mem_center_iff.1 ha) b).symm
-
-theorem isQuasisimple_of_simple_perfect {D : Type*} [Group D] (hs : IsSimpleGroup D)
-    (hperf : Group.IsPerfect D) : IsQuasisimple D := by
-  have := hs
-  have hZ := center_eq_bot_of_simple_perfect hs hperf
-  obtain ⟨a, b, hab⟩ := exists_noncomm_of_perfect hperf
-  let e : D ⧸ Subgroup.center D ≃* D :=
-    (QuotientGroup.quotientMulEquivOfEq hZ).trans QuotientGroup.quotientBot
-  refine ⟨hperf, e.isSimpleGroup, e.symm a, e.symm b, fun h => hab ?_⟩
-  simpa using congrArg e h
-
 variable {a : ℕ} {K : Type} [Field K] [Finite K] [CharP K ReeTag.F4.prime] {p : ℕ}
 
 theorem tp4M_one_mem_block (hP : F4Param p a K) (z : rootsOfUnity p K) :
@@ -203,7 +175,7 @@ theorem card_Tp4_inf_block (hP : F4Param p a K) {z z2 : rootsOfUnity p K}
   have hfacts := reeLocalBlock_subgroupOf_facts (K := K) (a := a) hP.one_le hK
   set D' : Subgroup ↥(F4.reeGamma K a) := (F4.reeLocalBlock K a blk2).subgroupOf (F4.reeGamma K a)
     with hD'
-  have hZ : Subgroup.center ↥D' = ⊥ := center_eq_bot_of_simple_perfect hfacts.1 hfacts.2.1
+  have hZ : Subgroup.center ↥D' = ⊥ := center_eq_bot_of_simple_perfect' hfacts.1 hfacts.2.1
   have hD : layerD (tp4M hP ![z, z2]) = D' := f4_layerD_sz hP hz hz2
   set m : ↥(F4.reeGamma K a) := tp4M hP ![z, z2] with hm
   have hv1 : (![z, z2] : G2V p K) ≠ 1 := fun h1 => hz1 (by simpa using congrFun h1 0)
@@ -272,14 +244,14 @@ theorem row4_layerSz {G : Type} [Group G] [Finite G] {A : Subgroup G} {c : G} {L
   have hfacts := reeLocalBlock_subgroupOf_facts (K := K) (a := a) hP.one_le hK
   set D' : Subgroup ↥(F4.reeGamma K a) := (F4.reeLocalBlock K a blk2).subgroupOf (F4.reeGamma K a)
     with hD'
-  have hZ : Subgroup.center ↥D' = ⊥ := center_eq_bot_of_simple_perfect hfacts.1 hfacts.2.1
+  have hZ : Subgroup.center ↥D' = ⊥ := center_eq_bot_of_simple_perfect' hfacts.1 hfacts.2.1
   have hDD : inSubgroup perfectResidual (Subgroup.centralizer
       ({tp4M hP ![z, z2]} : Set ↥(F4.reeGamma K a))) = D' := f4_layerD_sz hP hz hz2
   set m : ↥(F4.reeGamma K a) := tp4M hP ![z, z2] with hm
   have hv1 : (![z, z2] : G2V p K) ≠ 1 := fun h1 => hz1 (by simpa using congrFun h1 0)
   have hm1 : m ≠ 1 := fun h1 => hv1 (tp4M_injective hP (h1.trans (map_one _).symm))
   have hmp : m ^ p = 1 := Tp4_exp hP m (tp4M_mem_Tp4 hP _)
-  have hqs : IsQuasisimple ↥D' := isQuasisimple_of_simple_perfect hfacts.1 hfacts.2.1
+  have hqs : IsQuasisimple ↥D' := PartTwo.Sec14.Ronan148A.isQuasisimple_of_simple_perfect hfacts.1 hfacts.2.1
   have hKq : IsQuasisimple ↥(inSubgroup perfectResidual (Subgroup.centralizer
       ({m} : Set ↥(F4.reeGamma K a)))) := by
     rw [hDD]
@@ -312,7 +284,7 @@ theorem row4_layerSz {G : Type} [Group G] [Finite G] {A : Subgroup G} {c : G} {L
   let e₁ : ↥(kLayer L x) ≃* ↥D' := eKD.trans (MulEquiv.subgroupCongr hDD)
   refine ⟨?_, ?_, ⟨e₁.trans eD⟩⟩
   · apply Subgroup.eq_bot_of_card_eq
-    rw [card_center_mulEquiv e₁, hZ, Subgroup.card_bot]
+    rw [card_center_congr e₁, hZ, Subgroup.card_bot]
   · rw [Nat.card_congr e₁.toEquiv]
     exact hfacts.2.2
 
@@ -470,7 +442,7 @@ theorem SzAt.conj {p f : ℕ} {E : Subgroup G} {t : MulAut E} (h : SzAt p E f t)
     rintro ⟨f', hf'⟩
     exact hne ⟨f', (Equivariance.kExceptional_conjBy_iff p f' w (kZero p E t)).mp hf'⟩
   · rw [hK]
-    exact CFSG.LieType.CurtisTits.lieModel_of_mulEquiv
+    exact LieModel.of_mulEquiv
       ((kZero p E t).equivMapOfInjective (MulAut.conj w).toMonoidHom (MulAut.conj w).injective) hmod
   · rw [hK, Equivariance.autMovedInG_conj t hw]
     exact Subgroup.map_mono hmov
@@ -551,7 +523,7 @@ theorem kf132Row4_classes (hGA : CFSG.Open.GriessAllModelsStatement)
   have hg3 : 3 ≤ 2 * a + 1 := by omega
   obtain ⟨K₀, hd₀, hm₀⟩ := row4_layer0 h rfl hG.E_eq hP ε hε S hrel hAT hz
   have hinjF := actF_injective_of_inj S (f4Act_injective hp h5 hζex hθ)
-  have hconj := exists_dihedral_conj_parity (n := 8) (Or.inr (Or.inr rfl))
+  have hconj := exists_conj_sr_dih (n := 8) (Or.inr (Or.inr rfl))
   have hone : (1 : ZMod 8).val = 1 := rfl
   have hmov0 : Nat.card (movedV (f4Act (K := K) hθ (DihedralGroup.sr 0))) = p := by
     rw [f4Act_sr_zero]

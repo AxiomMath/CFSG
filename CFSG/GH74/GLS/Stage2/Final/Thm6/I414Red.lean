@@ -10,14 +10,6 @@ open CFSG CFSG.LocalCores CFSG.ABGLocalTools
 open CFSG.ComponentClassification.CatalogueBPrimeJoin
   (primeResidual primeResidual_le_normal_of_coprime_index)
 
-theorem isSylowOf_map {G H : Type*} [Group G] [Group H] [Finite G] {p : ℕ} [Fact p.Prime]
-    (f : G →* H) {P S : Subgroup G} (h : IsSylowOf p P S) :
-    IsSylowOf p (P.map f) (S.map f) := by
-  obtain ⟨Q, rfl⟩ := h
-  refine ⟨Q.mapSurjective (f.subgroupMap_surjective S), ?_⟩
-  rw [Sylow.coe_mapSurjective, Subgroup.map_map, Subgroup.map_map]
-  rfl
-
 theorem not_le_of_coprime {K : Type*} [Group K] [Finite K] {r : ℕ} [Fact r.Prime]
     {R N : Subgroup K} (hR : IsPGroup r R) (hR1 : R ≠ ⊥) (hN : r.Coprime (Nat.card N)) :
     ¬ R ≤ N := by
@@ -61,7 +53,7 @@ theorem ig414_intrinsic {K : Type} [Group K] [Finite K] {p r : ℕ} [Fact p.Prim
     rw [Subgroup.map_commutator, Subgroup.map_top_of_surjective π hπs]
   have hRq : IsSylowOf r (R.map π) ⁅(pPrimeCore p K).map π, (⊤ : Subgroup (K ⧸ N))⁆ := by
     rw [hWq]
-    exact isSylowOf_map π hR
+    exact LocalAnalysis.RankThreeUC.S15.autData_conjNormal_aux_isSylowOf_map π hR
   have hRq1 : R.map π ≠ ⊥ := by
     intro h
     exact hRN (by simpa [Subgroup.map_eq_bot_iff, hπ] using h)

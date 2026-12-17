@@ -1,6 +1,9 @@
 module
 
 public import CFSG.RankThree.PartTwo.Sec21.FF81FS79D2
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 @[expose] public section
 
@@ -154,7 +157,7 @@ theorem conj_mem_complement_p {p : ℕ} [Fact p.Prime] {R Z O : Subgroup H}
     (hdec : ∀ r ∈ R, ∃ z ∈ Z, ∃ x ∈ O, r = z * x) (hOc : Nat.Coprime p (Nat.card O))
     {g x : H} (hx : x ∈ O) (hgx : g * x * g⁻¹ ∈ R) : g * x * g⁻¹ ∈ O := by
   refine mem_complement_of_coprime_orderOf_p hZc hZp hOR hdec hOc hgx ?_
-  rw [orderOf_conj_eq]
+  rw [ClassicalInvolution.Asc77.orderOf_conj_mul_inv_eq]
   exact hOc.coprime_dvd_right (Subgroup.orderOf_dvd_natCard O hx)
 
 theorem nor_sup_decomp_rel {Γ Z : Subgroup H} {x : H} (hx : orderOf x = 3) (hxΓ : x ∈ Γ)
@@ -191,7 +194,7 @@ theorem nor_sup_decomp_rel {Γ Z : Subgroup H} {x : H} (hx : orderOf x = 3) (hx�
     rw [hcardx, hcardE]
     have hz0 : Nat.card Z ≠ 0 := Nat.card_pos.ne'
     have : (3 * Nat.card Z).factorization 3 = 1 := by
-      rw [Nat.factorization_mul (by norm_num) hz0, Finsupp.add_apply,
+      rw [Nat.factorization_mul (by norm_num) hz0, add_apply,
         Nat.Prime.factorization_self Nat.prime_three,
         Nat.factorization_eq_zero_of_not_dvd
           ((Nat.Prime.coprime_iff_not_dvd Nat.prime_three).mp hZc)]
@@ -200,10 +203,10 @@ theorem nor_sup_decomp_rel {Γ Z : Subgroup H} {x : H} (hx : orderOf x = 3) (hx�
   have hxg : g * x * g⁻¹ ∈ E := (Subgroup.mem_normalizer_iff.mp hg x).mp hxE
   have hle : Subgroup.zpowers (g * x * g⁻¹) ≤ E := Subgroup.zpowers_le.mpr hxg
   have hp3 : IsPGroup 3 (Subgroup.zpowers (g * x * g⁻¹)) := by
-    refine isPGroup_zpowers_of_pow_three ?_
+    refine CFSG.isPGroup_three_zpowers ?_
     calc (g * x * g⁻¹) ^ 3 = g * x ^ 3 * g⁻¹ := by rw [conj_pow]
       _ = 1 := by rw [hx3]; group
-  obtain ⟨k, hkE, hk⟩ := L14.exists_conj_le_sylowOf hsyl hle hp3
+  obtain ⟨k, hkE, hk⟩ := FF79.exists_conj_le_sylowOf hsyl hle hp3
   have hkgx : (k * g) * x * (k * g)⁻¹ ∈ Subgroup.zpowers x := by
     have := hk (g * x * g⁻¹) (Subgroup.mem_zpowers _)
     simpa [mul_assoc] using this
@@ -242,7 +245,7 @@ theorem weak_rel {b t b₁ b₂ : H} {J : Subgroup H} (h : FS79Hyp b t b₁ b₂
   have hbF : b ∈ F := Subgroup.mem_sup_left hbE
   have hb'F : b' ∈ F := Subgroup.mem_sup_right (Subgroup.mem_zpowers b')
   have hbp : IsPGroup 3 ((Subgroup.zpowers b).subgroupOf F) :=
-    (isPGroup_zpowers_of_pow_three hb3).of_equiv
+    (CFSG.isPGroup_three_zpowers hb3).of_equiv
       (Subgroup.subgroupOfEquivOfLe (Subgroup.zpowers_le.mpr hbF)).symm
   obtain ⟨S, hS⟩ := hbp.exists_le_sylow
   set S₀ : Subgroup H := (S : Subgroup ↥F).map F.subtype with hS₀
@@ -251,8 +254,8 @@ theorem weak_rel {b t b₁ b₂ : H} {J : Subgroup H} (h : FS79Hyp b t b₁ b₂
     exact abgSylow_to_ff79 this
   have hS₀p : IsPGroup 3 S₀ := hS₀syl.2.1
   have hbS₀ : b ∈ S₀ := ⟨⟨b, hbF⟩, hS (Subgroup.mem_subgroupOf.mpr (Subgroup.mem_zpowers b)), rfl⟩
-  have hb'p : IsPGroup 3 (Subgroup.zpowers b') := isPGroup_zpowers_of_pow_three hb'3
-  obtain ⟨k, hkF, hk⟩ := L14.exists_conj_le_sylowOf hS₀syl (Subgroup.zpowers_le.mpr hb'F) hb'p
+  have hb'p : IsPGroup 3 (Subgroup.zpowers b') := CFSG.isPGroup_three_zpowers hb'3
+  obtain ⟨k, hkF, hk⟩ := FF79.exists_conj_le_sylowOf hS₀syl (Subgroup.zpowers_le.mpr hb'F) hb'p
   have hkb' : k * b' * k⁻¹ ∈ S₀ := hk b' (Subgroup.mem_zpowers b')
   have hkb'' : (k * h') * b * (k * h')⁻¹ ∈ S₀ := by simpa [hb'def, mul_assoc] using hkb'
   have hmem := h.conj_mem_zpowers_of_pgroup hS₀p hbS₀ hkb''

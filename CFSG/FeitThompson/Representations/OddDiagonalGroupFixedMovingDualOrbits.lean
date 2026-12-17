@@ -8,6 +8,7 @@ public import CFSG.FeitThompson.Representations.PrimeOrderAutFixesOnePointPerOrb
 import Mathlib.Algebra.EuclideanDomain.Field
 import Mathlib.Algebra.Field.IsField
 import Mathlib.LinearAlgebra.FreeModule.Finite.Basic
+import Mathlib.Algebra.GroupWithZero.Units.Equiv
 
 namespace CFSG.FeitThompson
 
@@ -373,7 +374,7 @@ theorem exists_fixed_and_moving_fullSupportDual (hq : q.Prime) (hqD : ¬ q ∣ N
   refine ⟨exists_isFixedPt_shiftDualPerm e hD, ?_⟩
   obtain ⟨Q, hQ⟩ :=
     exists_not_isFixedPt_orbitQuotientPerm e hD hconj hq hqD hcent hp hDodd
-  induction Q using Quotient.inductionOn' with
+  induction Q using Quotient.inductionOn with
   | h x => exact ⟨x, hQ⟩
 
 end Main

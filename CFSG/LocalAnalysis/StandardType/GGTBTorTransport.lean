@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.StandardType.GGTBTorDefs
 public import CFSG.LocalAnalysis.StandardType.GGF4AutWeyl
 public import CFSG.LocalAnalysis.StandardType.GGCorFourTwoTableBTypeALabel
+import CFSG.Mathlib.Algebra.Group.End
 
 public section
 
@@ -18,7 +19,7 @@ open CFSG CFSG.Assembly
   cor := fun k => e.toMonoidHom.comp (w.cor k)
   n := fun k => e (w.n k)
   hn := fun k => by
-    rw [← CFSG.StandardType.congr_conj]
+    rw [← congr_conj']
     exact CFSG.StandardType.mem_normalizer_map_congr e (w.hn k)
   Tsc := w.Tsc.map e.toMonoidHom
 
@@ -94,9 +95,9 @@ theorem GGTorusTorWit.holds_transport {m N : ℕ} {C : Matrix (Fin N) (Fin N) �
     · rintro ⟨x, rfl⟩
       refine ⟨MulAut.conj (e.symm x), ⟨e.symm x, rfl⟩, ?_⟩
       change MulAut.congr e (MulAut.conj (e.symm x)) = MulAut.conj x
-      rw [CFSG.StandardType.congr_conj, MulEquiv.apply_symm_apply]
+      rw [congr_conj', MulEquiv.apply_symm_apply]
     · rintro ⟨_, ⟨l, rfl⟩, rfl⟩
-      exact ⟨e l, (CFSG.StandardType.congr_conj e l).symm⟩
+      exact ⟨e l, (congr_conj' e l).symm⟩
   have hAuto : ggAutomizer Inn2 A2 =
       (ggAutomizer Inn A).map (MulAut.congr eA).toMonoidHom := by
     rw [hInn]
@@ -120,7 +121,7 @@ theorem GGTorusTorWit.holds_transport {m N : ℕ} {C : Matrix (Fin N) (Fin N) �
     intro k ζ
     rw [GGTorusTorWit.transport_cor, hT, MonoidHom.comp_apply,
       MulEquiv.coe_toMonoidHom]
-    rw [← CFSG.StandardType.congr_conj]
+    rw [← congr_conj']
     exact ⟨MulAut.conj (w.cor k ζ), hconjT k ζ, rfl⟩
   ·
     intro j x hx y hy
@@ -152,7 +153,7 @@ theorem GGTorusTorWit.holds_transport {m N : ℕ} {C : Matrix (Fin N) (Fin N) �
     intro i j ζ
     simp only [GGTorusTorWit.transport_cor, GGTorusTorWit.transport_α,
       MonoidHom.comp_apply, MulEquiv.coe_toMonoidHom]
-    rw [← CFSG.StandardType.congr_conj, MulEquiv.symm_apply_apply]
+    rw [← congr_conj', MulEquiv.symm_apply_apply]
     exact hpair i j ζ
   ·
     intro k τ hτ
@@ -161,7 +162,7 @@ theorem GGTorusTorWit.holds_transport {m N : ℕ} {C : Matrix (Fin N) (Fin N) �
     simp only [GGTorusTorWit.transport_n, GGTorusTorWit.transport_cor,
       GGTorusTorWit.transport_α, MonoidHom.comp_apply, MulEquiv.coe_toMonoidHom,
       MulEquiv.symm_apply_apply]
-    simp only [← CFSG.StandardType.congr_conj]
+    simp only [← congr_conj']
     rw [← map_inv (MulAut.congr e), ← map_inv (MulAut.congr e),
       ← map_mul (MulAut.congr e), ← map_mul (MulAut.congr e),
       hnconj k τ₀ hτ₀, map_mul (MulAut.congr e), map_inv (MulAut.congr e)]
@@ -201,7 +202,7 @@ theorem GGTorusTorWit.holds_transport {m N : ℕ} {C : Matrix (Fin N) (Fin N) �
     have ha_conj : a₀ ∈ (MulAut.conj : L →* MulAut L).range := by
       refine MonoidHom.mem_range.mpr ⟨e.symm x, ?_⟩
       apply (MulAut.congr e).injective
-      rw [CFSG.StandardType.congr_conj, MulEquiv.apply_symm_apply, hx]
+      rw [congr_conj', MulEquiv.apply_symm_apply, hx]
     obtain ⟨t, ht, hat⟩ := hinnA a₀ ha₀ ha_conj
     refine ⟨e t, ?_, ?_⟩
     · have hmap : (⨆ k, (w.cor k).range).map e.toMonoidHom =
@@ -210,7 +211,7 @@ theorem GGTorusTorWit.holds_transport {m N : ℕ} {C : Matrix (Fin N) (Fin N) �
         exact iSup_congr fun k => (MonoidHom.range_comp e.toMonoidHom (w.cor k)).symm
       rw [← hmap]
       exact ⟨t, ht, rfl⟩
-    · rw [← CFSG.StandardType.congr_conj, hat]
+    · rw [← congr_conj', hat]
       simp only [MulEquiv.coe_toMonoidHom]
   ·
     intro z hz hodd
@@ -238,7 +239,7 @@ theorem GGTorusTorWit.holds_transport {m N : ℕ} {C : Matrix (Fin N) (Fin N) �
           MulAut.congr e a * MulAut.conj (e g') := by
         simpa [g'] using h
       apply (MulAut.congr e).injective
-      simpa [map_mul, ← CFSG.StandardType.congr_conj] using h' 
+      simpa [map_mul, ← congr_conj'] using h' 
     have hmem := hCscA g' hg'
     have hcenter : Subgroup.map e.toMonoidHom (Subgroup.center L) =
         Subgroup.center L2 := by
@@ -297,7 +298,7 @@ theorem GGTorusTorWit.holds_transport {m N : ℕ} {C : Matrix (Fin N) (Fin N) �
           MulAut.conj ((w.transport e).n k) := by
         change MulAut.congr e (MulAut.conj (w.n k)) =
           MulAut.conj ((w.transport e).n k)
-        rw [GGTorusTorWit.transport_n, CFSG.StandardType.congr_conj]
+        rw [GGTorusTorWit.transport_n, congr_conj']
       exact (ggConjAut_map_congr (MulAut.congr e).toMonoidHom (fun x y h => (MulAut.congr e).injective h) rfl (w.hn k) ((w.transport e).hn k) hgg').symm
     · rintro ⟨k, rfl⟩
       refine ⟨ggConjAut A (w.hn k), ⟨k, rfl⟩, ?_⟩
@@ -305,7 +306,7 @@ theorem GGTorusTorWit.holds_transport {m N : ℕ} {C : Matrix (Fin N) (Fin N) �
           MulAut.conj ((w.transport e).n k) := by
         change MulAut.congr e (MulAut.conj (w.n k)) =
           MulAut.conj ((w.transport e).n k)
-        rw [GGTorusTorWit.transport_n, CFSG.StandardType.congr_conj]
+        rw [GGTorusTorWit.transport_n, congr_conj']
       exact ggConjAut_map_congr (MulAut.congr e).toMonoidHom (fun x y h => (MulAut.congr e).injective h) rfl (w.hn k) ((w.transport e).hn k) hgg'
   ·
     let Eauto : ↥(ggAutomizer Inn A) ≃* ↥(ggAutomizer Inn2 A2) :=
@@ -329,7 +330,7 @@ theorem GGTorusTorWit.holds_transport {m N : ℕ} {C : Matrix (Fin N) (Fin N) �
         MulAut.conj ((w.transport e).n k) := by
       change MulAut.congr e (MulAut.conj (w.n k)) =
         MulAut.conj ((w.transport e).n k)
-      rw [GGTorusTorWit.transport_n, CFSG.StandardType.congr_conj]
+      rw [GGTorusTorWit.transport_n, congr_conj']
     exact ggConjAut_map_congr (MulAut.congr e).toMonoidHom (fun x y h => (MulAut.congr e).injective h) rfl (w.hn k) ((w.transport e).hn k) hgg'
 
 theorem GGTorusTorData.transport {m N : ℕ} {C : Matrix (Fin N) (Fin N) ℤ}
@@ -404,7 +405,7 @@ theorem exists_inner_model_of_cover {p : ℕ} {L R G : Type} [Group L] [Group R]
     change j g ∈ B
     have h := Subgroup.mem_map_of_mem (MulAut.congr e).toMonoidHom hmem
     change MulAut.congr e (MulAut.conj (e.symm g)) ∈ B at h
-    simpa only [congr_conj, MulEquiv.apply_symm_apply] using h
+    simpa only [congr_conj', MulEquiv.apply_symm_apply] using h
   exact ⟨E, hE, hcard, hESC, hEB.symm⟩
 
 theorem GGTorusTorData.of_inner_model {L G : Type} [Group L] [Group G]

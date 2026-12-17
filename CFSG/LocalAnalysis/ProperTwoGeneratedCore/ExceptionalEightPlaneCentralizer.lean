@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.ProperTwoGeneratedCore.ExceptionalEightPlaneSplitting
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
 
 public section
 
@@ -43,9 +44,9 @@ theorem eight_linear_three_extension_plane_centralizer_dichotomy
   classical
   subst hC hN
   have : Finite B := Nat.finite_of_card_ne_zero (by rw [hB4]; omega)
-  obtain ⟨β₁, hβ₁⟩ := exists_not_mem_finset_of_card_lt ({1} : Finset B) (by
+  obtain ⟨β₁, hβ₁⟩ := exists_avoid ({1} : Finset B) (by
     rw [hB4, Finset.card_singleton]; omega)
-  obtain ⟨β₂, hβ₂⟩ := exists_not_mem_finset_of_card_lt ({1, β₁} : Finset B) (by
+  obtain ⟨β₂, hβ₂⟩ := exists_avoid ({1, β₁} : Finset B) (by
     rw [hB4]; exact (Finset.card_le_two).trans_lt (by omega))
   simp only [Finset.mem_insert, Finset.mem_singleton, not_or] at hβ₁ hβ₂
   have hu₀ : ∃ u₀ ∈ U, u₀ ∉ B := by

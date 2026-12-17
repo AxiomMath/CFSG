@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.FooteLitNormalFour
 public import CFSG.ClassicalInvolution.AschTight.S1911P3b
+import CFSG.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
 
 public section
 
@@ -14,16 +15,6 @@ open scoped MatrixGroups commutatorElement
 section SL2
 
 variable {F : Type*} [Field F]
-
-theorem sl2_sq_eq (A : SL(2, F)) :
-    (A : Matrix (Fin 2) (Fin 2) F) * A =
-      Matrix.trace (A : Matrix (Fin 2) (Fin 2) F) • (A : Matrix (Fin 2) (Fin 2) F) - 1 := by
-  have hdet := A.2
-  rw [Matrix.det_fin_two] at hdet
-  ext i j
-  fin_cases i <;> fin_cases j <;>
-    simp [Matrix.mul_apply, Fin.sum_univ_two, Matrix.trace_fin_two] <;>
-    first | ring1 | linear_combination hdet | linear_combination -hdet
 
 theorem sl2_pow_twelve [Fintype F] (hF : Fintype.card F ≤ 3) (A : SL(2, F)) : A ^ 12 = 1 := by
   set M := (A : Matrix (Fin 2) (Fin 2) F) with hM
@@ -75,27 +66,6 @@ theorem sl2_pow_twelve [Fintype F] (hF : Fintype.card F ≤ 3) (A : SL(2, F)) : 
   apply Subtype.ext
   rw [Matrix.SpecialLinearGroup.coe_pow]
   exact hM12
-
-theorem sl2_comm_of_comm {x a b : SL(2, F)} (hx : x ∉ Subgroup.center SL(2, F))
-    (ha : a * x = x * a) (hb : b * x = x * b) : a * b = b * a := by
-  have hns : ¬ ∃ c : F, (x : Matrix (Fin 2) (Fin 2) F) = Matrix.scalar (Fin 2) c := by
-    rintro ⟨c, hc⟩
-    apply hx
-    rw [Subgroup.mem_center_iff]
-    intro g
-    apply Subtype.ext
-    rw [Matrix.SpecialLinearGroup.coe_mul, Matrix.SpecialLinearGroup.coe_mul, hc]
-    exact (Matrix.scalar_commute c (fun r => Commute.all c r) _).symm
-  apply Subtype.ext
-  rw [Matrix.SpecialLinearGroup.coe_mul, Matrix.SpecialLinearGroup.coe_mul]
-  refine CFSG.ComponentClassification.CatalogueBLinearTwo.nonscalar_matrix_centralizer_commutative
-    (x : Matrix (Fin 2) (Fin 2) F) _ _ hns ?_ ?_
-  · have := congrArg (fun g : SL(2, F) => (g : Matrix (Fin 2) (Fin 2) F)) ha
-    simp only [Matrix.SpecialLinearGroup.coe_mul] at this
-    exact this.symm
-  · have := congrArg (fun g : SL(2, F) => (g : Matrix (Fin 2) (Fin 2) F)) hb
-    simp only [Matrix.SpecialLinearGroup.coe_mul] at this
-    exact this.symm
 
 end SL2
 
@@ -270,7 +240,7 @@ theorem fix_of_second_derived [Finite Q] (hodd : Odd (Nat.card F)) (e : Q ≃* S
     intro s t hs ht
     apply e.injective
     rw [map_mul, map_mul]
-    refine sl2_comm_of_comm hnc ?_ ?_
+    refine Balance.Bootstrap.sl2_commute_of_commute_of_not_mem_center hnc ?_ ?_
     · rw [← map_mul, ← map_mul, hs]
     · rw [← map_mul, ← map_mul, ht]
   let T₂ : Subgroup Q :=

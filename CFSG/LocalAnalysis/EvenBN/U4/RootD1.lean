@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LocalAnalysis.EvenBN.U4.RootE
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Lattice_2
 
 public section
 
@@ -9,7 +11,7 @@ namespace CFSG.LocalAnalysis.EvenBN.U4
 open Subgroup CFSG.Open CFSG.LocalAnalysis CFSG.LocalAnalysis.ComponentInitial
   CFSG.ClassicalGroups.UnitaryFlag CFSG.LocalAnalysis.ComponentInitial.UnitaryHigher
 open CFSG.LocalAnalysis.EvenBN.Common (CosetData RegularNormalData
-  exists_mem_forall_conj_mem_of_isPGroup mem_normalizer_inf mem_normalizer_sup)
+  exists_mem_forall_conj_mem_of_isPGroup)
 open scoped commutatorElement
 
 namespace Setting
@@ -22,7 +24,7 @@ theorem mem_A1_or_of_mem_B1 (hS : Setting h L η t Q T) {x : G}
     (hx : x ∈ miyamotoB1 h L η t) :
     x ∈ miyamotoA1G h L η ∨ ∃ a ∈ miyamotoA1G h L η, x = t * a := by
   obtain ⟨u, hu, a, ha, rfl⟩ :=
-    exists_mul_of_mem_sup_of_commute (hS.zpowers_comm_of_le_L (miyamotoPull_le h L η _)) hx
+    HardMathSupport.Solomon.Coordinator.i224_mem_sup_of_comm (hS.zpowers_comm_of_le_L (miyamotoPull_le h L η _)) hx
   obtain ⟨k, rfl⟩ := mem_zpowers_iff.1 hu
   rcases hS.zpow_t_eq k with h1 | h1
   · left
@@ -41,7 +43,7 @@ theorem normalizer_B1_le_normalizer_A1 (hS : Setting h L η t Q T) :
       n * a * n⁻¹ ∈ miyamotoA1G h L η := by
     intro n hn a ha
     have hB : n * a * n⁻¹ ∈ miyamotoB1 h L η t :=
-      (mem_normalizer_iff.1 hn a).1 (mem_sup_right ha)
+      (mem_normalizer_iff.1 hn a).1 (Subgroup.mem_sup_right ha)
     rcases hS.mem_A1_or_of_mem_B1 hB with h1 | ⟨a', ha', e⟩
     · exact h1
     · exfalso
@@ -110,7 +112,7 @@ theorem centralizer_A1_inf_C_le_B1 (hS : Setting h L η t Q T) :
   have e : ((η.symm a : L) : G) * c = c * ((η.symm a : L) : G) :=
     (hS.zpowers_comm_of_le_L (miyamotoPull_le h L η _) c hct _ haA).symm
   rw [e]
-  exact mul_mem (mem_sup_left hct) (mem_sup_right haA)
+  exact mul_mem (Subgroup.mem_sup_left hct) (Subgroup.mem_sup_right haA)
 
 theorem K0_B1_le (hS : Setting h L η t Q T) :
     normalizer (miyamotoB1 h L η t : Set G) ⊓ centralizer (miyamotoA1G h L η : Set G) ⊓
@@ -124,10 +126,10 @@ theorem N1G_le_normalizer_B1 (hS : Setting h L η t Q T) :
   have hnA : n ∈ normalizer (miyamotoA1G h L η : Set G) := by
     have : n ∈ L ⊓ normalizer (miyamotoA1G h L η : Set G) := by
       rw [normalizer_miyamotoA1G]
-      exact mem_sup_right (mem_sup_right hn)
+      exact Subgroup.mem_sup_right (Subgroup.mem_sup_right hn)
     exact this.2
   have hnt : n ∈ centralizer ({t} : Set G) := hS.L_le_centralizer (miyamotoPull_le h L η _ hn)
-  exact ⟨mem_normalizer_sup (mem_normalizer_zpowers_of_comm (mem_centralizer_singleton_iff.1 hnt))
+  exact ⟨BenderSuzuki.PFchapter2.chapter2_claim15_mem_normalizer_sup_of_normalizes (Quasithin.F6.mem_normalizer_zpowers_of_commute (mem_centralizer_singleton_iff.1 hnt))
     hnA, hnt⟩
 
 theorem Y_le_normalizer_B1_inf (hS : Setting h L η t Q T) :
@@ -205,7 +207,7 @@ theorem B1_transitive (hS : Setting h L η t Q T) {a : G} (ha : a ∈ miyamotoA1
     ∃ v ∈ normalizer (miyamotoB1 h L η t : Set G) ⊓ centralizer (miyamotoA1G h L η : Set G),
       v⁻¹ * t * v = t * a := by
   refine hS.regularNormalData_B1.exists_inf_centralizer_conj_eq
-    (mul_mem (mem_sup_left (mem_zpowers t)) (mem_sup_right ha)) fun hta => hS.t_not_mem_A1 ?_
+    (mul_mem (Subgroup.mem_sup_left (mem_zpowers t)) (Subgroup.mem_sup_right ha)) fun hta => hS.t_not_mem_A1 ?_
   have := mul_mem hta (inv_mem ha)
   rwa [mul_inv_cancel_right] at this
 
@@ -291,8 +293,8 @@ theorem two_core_D1 (hS : Setting h L η t Q T) :
     intro x hx y hy
     exact congrArg Subtype.val (mul_comm' (⟨x, hx⟩ : miyamotoB1 h L η t) ⟨y, hy⟩)
   refine ⟨⟨le_normalizer hb, mem_centralizer_iff.2 fun a ha => ?_⟩, mem_centralizer_singleton_iff.2
-    (hBab b hb t (mem_sup_left (mem_zpowers t)))⟩
-  exact hBab a (mem_sup_right ha) b hb
+    (hBab b hb t (Subgroup.mem_sup_left (mem_zpowers t)))⟩
+  exact hBab a (Subgroup.mem_sup_right ha) b hb
 
 theorem miyamotoD1_eq (_hS : Setting h L η t Q T) :
     miyamotoD1 h L η t = CFSG.EvenSmallLie.UnitarySix.YamadaD.oTwo
@@ -367,7 +369,7 @@ theorem card_D1 (hS : Setting h L η t Q T) : Nat.card (miyamotoD1 h L η t) = 2
 theorem centerIn_D1 (hS : Setting h L η t Q T) :
     CFSG.centerIn (miyamotoD1 h L η t) = miyamotoA1G h L η := by
   have hA1 : miyamotoA1G h L η ≤ miyamotoD1 h L η t := le_sup_right.trans hS.B1_le_D1
-  have htD : t ∈ miyamotoD1 h L η t := hS.B1_le_D1 (mem_sup_left (mem_zpowers t))
+  have htD : t ∈ miyamotoD1 h L η t := hS.B1_le_D1 (Subgroup.mem_sup_left (mem_zpowers t))
   refine le_antisymm (fun x hx => ?_) fun a ha =>
     ⟨hA1 ha, mem_centralizer_iff.2 fun d hd => (mem_centralizer_iff.1
       (hS.D1_le_centralizer_A1 hd) a ha).symm⟩

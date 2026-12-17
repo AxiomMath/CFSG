@@ -3,6 +3,9 @@ module
 public import Certificates.Data.Kernel.LocalQT.TreeT
 public import CFSG.Certificates.Kernel.LocalQTBaseSProved
 public import CFSG.Quasithin.Vol2.KGFactRankInputs
+import CFSG.Init.Core
+import CFSG.Init.Data.Nat.Basic
+import CFSG.Shared.LocalAnalysis.QuasithinUnique.K1.SporadicBaseNative
 
 public section
 
@@ -65,7 +68,7 @@ open CFSG.KC.LQT.BW.Pf CFSG.KC.LQT.BW.Cl CFSG.KC.LQT.RW.Pf CFSG.KC.LQT.RB.Pf CFS
 open CFSG.KC.LQT.TT.Pf
 open CFSG.QuasithinUnique.K1.SporadicPerm CFSG.QuasithinUnique.Lin2 CFSG.Quasithin.H13.KGRank
 open CFSG.QuasithinUnique.Lin2.RankCert
-open CFSG.KC.LQT.P (letB impB allL anyL orB_iff andB_iff notB_iff impB_iff beq_iff blt_iff letB_eq)
+open CFSG.KC.LQT.P (letB impB allL anyL orB_iff andB_iff notB_iff impB_iff)
 
 theorem treeT_sound {n w : Nat} (hw : n ≤ 2 ^ w) (W : Nat) (B ta tb : List Nat)
     (prog qp : List (Nat × Nat)) (TF : Nat → Nat) (K m k fuel dd zi PK CK RP RC : Nat)
@@ -101,10 +104,10 @@ theorem treeT_sound {n w : Nat} (hw : n ≤ 2 ^ w) (W : Nat) (B ta tb : List Nat
     rw [Nat.div_add_mod'] at this
     dsimp only at this
     have h2 : CFSG.KC.Ord.andB (Nat.ble 2 (2 + q)) (Nat.blt (2 + q) (Nat.add (lenA prog) 2)) = true := by
-      rw [andB_eq, Bool.and_eq_true, Nat.ble_eq, Nat.blt_eq, lenA_eq, Nat.add_eq]
+      rw [Misc.E6Std.andB_eq', Bool.and_eq_true, Nat.ble_eq, Nat.blt_eq, lenA_eq, Nat.add_eq]
       constructor <;> omega
-    have := impB_true this h2
-    rw [P.beq_iff, CFSG.KC.LQT.BS.Pf.nthP_eq,
+    have := PH.impB_true this h2
+    rw [beq_eq_true, PPC.nthP_eq,
       show Nat.sub (2 + q) 2 = q by rw [Nat.sub_eq]; omega] at this
     exact this
   have hTs : (slpTabsA ta.toArray tb.toArray prog).size = prog.length + 2 := by
@@ -117,12 +120,12 @@ theorem treeT_sound {n w : Nat} (hw : n ≤ 2 ^ w) (W : Nat) (B ta tb : List Nat
     apply slpTF_rep prog #[ta.toArray, tb.toArray]
     · intro j hj
       rcases j with _ | _ | j
-      · rw [P.beq_iff.1 hTF0]
+      · rw [beq_eq_true.1 hTF0]
         exact rep_codeK hw hta
-      · rw [P.beq_iff.1 hTF1]
+      · rw [beq_eq_true.1 hTF1]
         exact rep_codeK hw htb
       · simp at hj
-    · exact slpOKK_spec' prog 2 hso
+    · exact PP.slpOKK_spec prog 2 hso
     · intro q hq
       exact hnodes q hq
   generalize slpTabsA ta.toArray tb.toArray prog = T at hTs hRepT ⊢
@@ -146,10 +149,10 @@ theorem treeT_sound {n w : Nat} (hw : n ≤ 2 ^ w) (W : Nat) (B ta tb : List Nat
   rw [lenA_eq] at hRC hzz hcen hcov
   rw [hcnt] at hRP hRC hzi hzz hcen hcov
   have hPK' : PK = codeK W E.1.par.reverse := by
-    rw [P.beq_iff, revOn_eq, List.append_nil] at hPK
+    rw [beq_eq_true, revOn_eq, List.append_nil] at hPK
     exact hPK
   have hCK' : CK = codeK W E.1.cl.reverse := by
-    rw [P.beq_iff, revOn_eq, List.append_nil] at hCK
+    rw [beq_eq_true, revOn_eq, List.append_nil] at hCK
     exact hCK
   have hparlt : ∀ x ∈ E.1.par.reverse, x < 2 ^ W := fun x hx =>
     allL_lt hpar x (List.mem_reverse.1 hx)
@@ -182,12 +185,12 @@ theorem treeT_sound {n w : Nat} (hw : n ≤ 2 ^ w) (W : Nat) (B ta tb : List Nat
   generalize hM : mulIdx qp.length qp.length X.2.1 X.2.2 X.1.size = M at hmul
   have hMT : ∀ i < X.1.size, ∀ k < X.1.size, mulT W qp.length X.1.size PT CT i k = M i k :=
     fun i hi k hk => by rw [hmT]; exact (hmul i k hi hk).1
-  have hzi' : zi < X.1.size := P.blt_iff.1 hzi
-  have hzz' : M zi zi = 0 := by rw [← hMT zi hzi' zi hzi']; exact P.beq_iff.1 hzz
+  have hzi' : zi < X.1.size := blt_eq_true.1 hzi
+  have hzz' : M zi zi = 0 := by rw [← hMT zi hzi' zi hzi']; exact beq_eq_true.1 hzz
   have hcen' : ∀ i < X.1.size, M zi i = M i zi := by
     intro i hi
     have := allR_true hcen i hi
-    rw [Nat.zero_add, P.beq_iff, hMT zi hzi' i hi, hMT i hi zi hzi'] at this
+    rw [Nat.zero_add, beq_eq_true, hMT zi hzi' i hi, hMT i hi zi hzi'] at this
     exact this
   have hinv : ((List.range X.1.size).filter fun x => x != 0 && M x x == 0).length ≤ 254 := by
     unfold invsB at hcov
@@ -198,12 +201,12 @@ theorem treeT_sound {n w : Nat} (hw : n ≤ 2 ^ w) (W : Nat) (B ta tb : List Nat
       apply List.filter_congr
       intro x hx
       rw [List.mem_range] at hx
-      rw [andB_eq, notB_eq, hMT x hx x hx]
+      rw [Misc.E6Std.andB_eq', Cov.Parse.notB_eq', hMT x hx x hx]
       apply Bool.eq_iff_iff.2
       rw [Bool.and_eq_true, Bool.and_eq_true, Bool.not_eq_true', bne_iff_ne, beq_iff_eq]
       have e1 : Nat.beq x 0 = false ↔ x ≠ 0 := by
-        rw [← Bool.not_eq_true, P.beq_iff]
-      have e2 : Nat.beq (M x x) 0 = true ↔ M x x = 0 := P.beq_iff
+        rw [← Bool.not_eq_true, beq_eq_true]
+      have e2 : Nat.beq (M x x) 0 = true ↔ M x x = 0 := beq_eq_true
       rw [e1, e2]
     rw [e] at hcov
     have := Nat.le_of_ble_eq_true hcov

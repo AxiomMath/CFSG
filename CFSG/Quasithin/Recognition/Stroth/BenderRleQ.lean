@@ -3,6 +3,8 @@ module
 public import CFSG.Quasithin.Recognition.Stroth.BenderJn
 public import CFSG.Quasithin.Recognition.Stroth.BenderOriented
 public import CFSG.Quasithin.Background.D15Chief
+import CFSG.Mathlib.GroupTheory.Index
+import CFSG.Shared.Quasithin.Background.A4Defs
 
 public section
 
@@ -72,7 +74,7 @@ private theorem relIndex_centralizer_zTilde_le_q
   have hZS : zTilde L1 L2 S q ≤ S := (zTilde_le_pCoreOf L1 L2 S q).trans hQ1S
   have hZc : zTilde L1 L2 S q ≤
       Subgroup.centralizer (jAtLeast (2 ^ CFSG.Open.pRank 2 S) q (Q1 L1 L2 S) : Set G) :=
-    (A4.omegaOneCenterOf_le_centerOf _).trans (A4.centerOf_le_centralizer _)
+    (RankThree.PartTwo.Sec15.SimsBaumann.sbred_omegaOneCenterOf_le _).trans (A4.centerOf_le_centralizer _)
   have hAQ1J : A ⊓ Q1 L1 L2 S ≤ jAtLeast (2 ^ CFSG.Open.pRank 2 S) q (Q1 L1 L2 S) :=
     h.inf_le_jAtLeast hA
   have hCA : A ⊓ Q1 L1 L2 S ≤
@@ -94,7 +96,7 @@ private theorem relIndex_centralizer_zTilde_le_q
     exact hR
   have hCArel : (A ⊓ Subgroup.centralizer (zTilde L1 L2 S q : Set G)).relIndex A ≤
       (A ⊓ Q1 L1 L2 S).relIndex A :=
-    Subgroup.relIndex_le_of_le_left hCA (D15Proof.relIndex_ne_zero _ _)
+    Subgroup.relIndex_le_of_le_left hCA (relIndex_ne_zero_of_finite' _ _)
   have hAsq : ∀ a ∈ A, a ^ 2 ∈ Q1 L1 L2 S := by
     intro a ha
     rw [hAe.2 a ha]
@@ -112,7 +114,7 @@ private theorem relIndex_centralizer_zTilde_le_q
       (zTilde L1 L2 S q) ≤
       (zTilde L1 L2 S q ⊓ Subgroup.centralizer (A : Set G)).relIndex
         (zTilde L1 L2 S q) := by
-    refine Subgroup.relIndex_le_of_le_left ?_ (D15Proof.relIndex_ne_zero _ _)
+    refine Subgroup.relIndex_le_of_le_left ?_ (relIndex_ne_zero_of_finite' _ _)
     exact inf_le_inf_left _ (Subgroup.centralizer_le (Set.singleton_subset_iff.mpr htA))
   exact hmono.trans h1
 
@@ -181,7 +183,7 @@ theorem commutator_zTilde_oTwoUpper
       (F7.normalizer_le_normalizer_centralizer Zt) hxNZ
     exact A4.mem_normalizer_inf (Subgroup.le_normalizer (hQ1H hx)) hxNC
   have hO2 : oTwoUpper H ≤ H ⊓ Subgroup.centralizer (Zt : Set G) :=
-    CFSG.Quasithin.Vol2.Ch11.SecD.oTwoUpper_le_of_le_sup' hle
+    SBd2.oTwoUpper_le_of_le_sup_two hle
       (pCoreOf_isPGroup 2 (P1 L1 L2 S)) hQ1N
   have hO2C : oTwoUpper H ≤ Subgroup.centralizer (Zt : Set G) := hO2.trans inf_le_right
   rw [Subgroup.commutator_comm]
@@ -234,7 +236,7 @@ theorem not_jAtLeast_le
     exact (A4.omegaOneCenterOf_le _).trans (jAtLeast_le m q S)
   have hZcJ : Z ≤ Subgroup.centralizer (jAtLeast m q S : Set G) := by
     rw [hZ]
-    exact (A4.omegaOneCenterOf_le_centerOf _).trans (A4.centerOf_le_centralizer _)
+    exact (RankThree.PartTwo.Sec15.SimsBaumann.sbred_omegaOneCenterOf_le _).trans (A4.centerOf_le_centralizer _)
   have hZleA : ∀ A : Subgroup G, IsMaxElemAbelian S A → Z ≤ A := by
     intro A hA
     have hcardA : Nat.card A = m := by
@@ -278,7 +280,7 @@ theorem not_jAtLeast_le
     have hO2Z : oTwoUpper (L1 ⊔ S) ≤ Subgroup.centralizer (Z : Set G) :=
       hO2Zt.trans (Subgroup.centralizer_le hZleZt)
     have hHS : L1 ⊔ S = oTwoUpper (L1 ⊔ S) ⊔ S :=
-      CFSG.Quasithin.H13.eq_oTwoUpper_sup_of_isSylowTwoOf (h.isSylowTwoOf₁)
+      H13.eq_oTwoUpper_sup_of_isSylowTwoOf' (h.isSylowTwoOf₁)
     have hHNZ : L1 ⊔ S ≤ Subgroup.normalizer (Z : Set G) := by
       rw [hHS]
       exact sup_le (hO2Z.trans (Subgroup.centralizer_le_normalizer (Z : Set G))) hSNZ
@@ -344,7 +346,7 @@ theorem r_le_q
     (F := F) (k := q) hZ2e hZ2S hFe hFS hmF
   have hCV' : (F ⊓ Subgroup.centralizer (Z2 L1 L2 S : Set G)).relIndex F ≤
       (F ⊓ Q2 L1 L2 S).relIndex F := by
-    refine Subgroup.relIndex_le_of_le_left ?_ (D15Proof.relIndex_ne_zero _ _)
+    refine Subgroup.relIndex_le_of_le_left ?_ (relIndex_ne_zero_of_finite' _ _)
     refine le_inf inf_le_left ?_
     intro x hx
     exact SmithC27.pCoreOf_le_centralizer_omegaOneCenterOf (P2 L1 L2 S) hx.2
@@ -369,7 +371,7 @@ theorem r_le_q
         Z2 L1 L2 S ⊓ Subgroup.centralizer ({f} : Set G) :=
       inf_le_inf_left _ (Subgroup.centralizer_le (Set.singleton_subset_iff.mpr hfF))
     have h := Subgroup.relIndex_le_of_le_left (L := Z2 L1 L2 S) hle
-      (D15Proof.relIndex_ne_zero _ _)
+      (relIndex_ne_zero_of_finite' _ _)
     have h' : (Z2 L1 L2 S ⊓ Subgroup.centralizer (F : Set G)).relIndex (Z2 L1 L2 S) =
         (Subgroup.centralizer (F : Set G)).relIndex (Z2 L1 L2 S) :=
       Subgroup.inf_relIndex_left (H := Z2 L1 L2 S)

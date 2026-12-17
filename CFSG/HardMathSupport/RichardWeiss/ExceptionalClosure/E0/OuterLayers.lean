@@ -3,6 +3,7 @@ module
 public import CFSG.HardMathSupport.RichardWeiss.ExceptionalClosure.E0.Layers
 public import CFSG.HardMathSupport.RichardWeiss.ExceptionalClosure.SFour.OffenderHoff
 public import CFSG.HardMathSupport.RichardWeiss.Proving.OffenderLayers
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Pointwise
 
 public section
 
@@ -16,20 +17,6 @@ open CFSG.HardMathSupport.RichardWeiss.Proving CFSG.CGT.PushingUpLit.BHS
 open scoped commutatorElement
 
 variable {G : Type} [Group G]
-
-theorem conj_mem_commutator {V L : Subgroup G} {g : G}
-    (hgV : ∀ v ∈ V, g * v * g⁻¹ ∈ V) (hgL : ∀ l ∈ L, g * l * g⁻¹ ∈ L) :
-    ∀ u ∈ ⁅V, L⁆, g * u * g⁻¹ ∈ ⁅V, L⁆ := by
-  have hle : ⁅V, L⁆ ≤ ⁅V, L⁆.comap (MulAut.conj g).toMonoidHom := by
-    rw [Subgroup.commutator_le]
-    intro x hx y hy
-    rw [Subgroup.mem_comap]
-    have e : (MulAut.conj g).toMonoidHom ⁅x, y⁆ = ⁅g * x * g⁻¹, g * y * g⁻¹⁆ := by
-      simp [commutatorElement_def, mul_assoc]
-    rw [e]
-    exact Subgroup.commutator_mem_commutator (hgV x hx) (hgL y hy)
-  intro u hu
-  exact hle hu
 
 theorem isMax_le_layerTriv [Finite G] {S L : Subgroup G}
     (hA : Asc81bHyp (L ⊔ S) S) (hSL : S ≤ Subgroup.normalizer (L : Set G))
@@ -74,9 +61,9 @@ theorem isMax_le_layerTriv [Finite G] {S L : Subgroup G}
     rw [index_altFix] at hoffA ⊢
     exact h3.trans (h4.trans hoffA)
   have hVab : ∀ a ∈ blockV S L, ∀ b ∈ blockV S L, a * b = b * a := fun a ha b hb =>
-    isElemAbelian_comm' hVel ha hb
+    LocalAnalysis.RankThreeTheoremC.parity_comm hVel ha hb
   have hAU : ∀ a ∈ A, ∀ u ∈ ⁅blockV S L, L⁆, a * u * a⁻¹ ∈ ⁅blockV S L, L⁆ := fun a ha u hu =>
-    conj_mem_commutator (V := blockV S L) (L := L) (g := a)
+    normalizer_conj_commutator_mem (A := blockV S L) (B := L) (g := a)
       (fun v hv => hVn a (hAM ha) v hv)
       (fun l hl => by
         have := (Subgroup.mem_normalizer_iff.1 (hSL (hAS ha)) l).1 hl

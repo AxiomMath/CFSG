@@ -3,6 +3,7 @@ module
 public import CFSG.RankThree.PartTwo.Sec4.Item424ProofInnerBar
 public import CFSG.LocalAnalysis.ComponentClassification.CatalogueBHeldSmallCoreLinear
 public import CFSG.RankThree.PartTwo.Sec4.Item424ProofField
+import CFSG.Mathlib.Algebra.Group.Subgroup.Ker
 
 public section
 
@@ -11,11 +12,6 @@ namespace CFSG.RankThree.PartTwo.Sec4
 open CFSG CFSG.RankThree CFSG.RankThree.LocalRank CFSG.RankThree.PartTwo
 
 namespace Item424Proof
-
-theorem nonempty_range_mulEquiv_of_ker_eq {A B₁ B₂ : Type*} [Group A] [Group B₁] [Group B₂]
-    (f₁ : A →* B₁) (f₂ : A →* B₂) (h : f₁.ker = f₂.ker) : Nonempty (f₁.range ≃* f₂.range) :=
-  ⟨((QuotientGroup.quotientKerEquivRange f₁).symm.trans
-    (QuotientGroup.quotientMulEquivOfEq h)).trans (QuotientGroup.quotientKerEquivRange f₂)⟩
 
 end Item424Proof
 
@@ -75,7 +71,7 @@ theorem nonempty_autIn_equiv (h : Config424 G A L a c K) {c₀ d : G}
         Subtype.ext hxe
       have he1 : Db.normalizerMonoidHom ⟨e, heN⟩ = 1 := by
         ext y
-        rw [normalizerMonoidHom_apply_coe, MulAut.one_apply]
+        rw [StandardType.GGRootNorm.coe_normalizerMonoidHom, MulAut.one_apply]
         have hc := congrArg Subtype.val
           (h.isElemAbelian_imageModTheta_inf.1.is_comm.comm ⟨e, he⟩ y)
         simp only [Subgroup.coe_mul] at hc
@@ -131,7 +127,7 @@ theorem nonempty_autIn_equiv (h : Config424 G A L a c K) {c₀ d : G}
       ext y
       show (g : G) * y * (g : G)⁻¹ = y
       rw [← hcomm y y.2, mul_inv_cancel_right]
-  obtain ⟨e⟩ := nonempty_range_mulEquiv_of_ker_eq Φ' Φ hk
+  obtain ⟨e⟩ := OddStandard.Seitz77.rangeEquiv_of_ker_eq Φ' Φ hk
   exact ⟨(MulEquiv.subgroupCongr hr'.symm).trans (e.trans (MulEquiv.subgroupCongr hr))⟩
 
 theorem nonempty_thetaImage_equiv (h : Config424 G A L a c K)

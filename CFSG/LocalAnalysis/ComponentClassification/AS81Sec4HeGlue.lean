@@ -73,7 +73,7 @@ noncomputable def glueHom {X : Subgroup G} (fC : ↥hePC ≃* ↥(centralizer ({
   (heN0.subtype.comp (fX.symm.toMonoidHom.comp
     (((centralizer ({z} : Set G)).subtype.comp (fC.toMonoidHom.comp (inclusion hPC))).codRestrict
       (AS76b.oUpperTwoPrime (normalizer (X : Set G)))
-      fun x => oUpper_mono' inf_le_right (hPX _ x.2)))).codRestrict heP12 fun x =>
+      fun x => Asc75T4.oUpperTwoPrime_mono inf_le_right (hPX _ x.2)))).codRestrict heP12 fun x =>
     (hXP _).mpr (by simpa using hPX _ x.2)
 
 section GlueHom
@@ -89,7 +89,7 @@ theorem fX_glueHom (x : ↥P) {m : Equiv.Perm (Fin 64)} (hm : m ∈ heN0)
     (fX ⟨m, hm⟩ : G) = (fC ⟨x, hPC x.2⟩ : G) := by
   subst h
   have : (⟨_, hm⟩ : ↥heN0) =
-      fX.symm ⟨fC ⟨x, hPC x.2⟩, oUpper_mono' inf_le_right (hPX _ x.2)⟩ := Subtype.ext rfl
+      fX.symm ⟨fC ⟨x, hPC x.2⟩, Asc75T4.oUpperTwoPrime_mono inf_le_right (hPX _ x.2)⟩ := Subtype.ext rfl
   rw [this, MulEquiv.apply_symm_apply]
 
 theorem glueHom_injective : Function.Injective (glueHom fC fX hXP hPC hPX) := by

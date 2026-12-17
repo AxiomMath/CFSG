@@ -5,6 +5,7 @@ public import CFSG.LocalAnalysis.SeitzReduction.SeitzFamilies
 public import CFSG.ClassicalGroups.UnitaryFlag.GroupData
 import CFSG.LocalAnalysis.SeitzReduction.HypothesisOneClassicalUnitary
 import CFSG.LocalAnalysis.ComponentInitial.UnitaryHigherClassicalSchreier
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -80,17 +81,6 @@ theorem kernel (hset : SeitzSetting G L) {n f : ℕ} {K : Type} [Field K]
       ∀ x ∈ centralizer (L : Set G), Odd (orderOf x) → t * x * t⁻¹ = x⁻¹ :=
   F4Pilot.kernel hset.standardSetting hset.center_eq_bot (hypothesisOne_quotient_center hset e hn)
 
-omit [Finite G] in
-theorem not_mem_of_mem_centralizer_of_orderOf_eq_two (hZ : center L = ⊥) {t : G}
-    (htC : t ∈ centralizer (L : Set G)) (ht : orderOf t = 2) : t ∉ L := by
-  intro htL
-  have hz : (⟨t, htL⟩ : L) ∈ center L :=
-    mem_center_iff.2 fun l => Subtype.ext (mem_centralizer_iff.1 htC l l.2)
-  rw [hZ, mem_bot] at hz
-  have h1 : t = 1 := congrArg Subtype.val hz
-  rw [h1, orderOf_one] at ht
-  exact absurd ht (by decide)
-
 end Kernel
 
 section Setup
@@ -108,7 +98,7 @@ theorem exists_setup_of_five_le (hset : SeitzSetting G L) {n f : ℕ} (hn : 5 �
   obtain ⟨-, -, K, _, h, ⟨e⟩⟩ := exists_mulEquiv_unitaryPSU_of_lieModel hL
   obtain ⟨t, ht, htC, hsyl, hKt, hCtN, -⟩ := kernel hset e hn
   exact ⟨K, inferInstance, h, ⟨e⟩, isSolvable_outer_of_lieModel hL, t, ht, htC,
-    not_mem_of_mem_centralizer_of_orderOf_eq_two hset.center_eq_bot htC ht, hsyl, hKt, hCtN⟩
+    t_not_mem_of_center_eq_bot hset.center_eq_bot htC ht, hsyl, hKt, hCtN⟩
 
 theorem exists_setup (hset : SeitzSetting G L) {n f : ℕ} (hn : 6 ≤ n)
     (hL : CFSG.Blueprint.LieModel L .PSU n 2 f) :

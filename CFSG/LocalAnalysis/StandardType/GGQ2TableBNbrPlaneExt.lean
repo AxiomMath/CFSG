@@ -5,6 +5,7 @@ public import CFSG.LocalAnalysis.StandardType.GGQ2ClassicalCatalogue
 import CFSG.LocalAnalysis.StandardType.GGQ2PlaneChainGroups
 import CFSG.LocalAnalysis.StandardType.GGQ2PlaneCutThree
 import CFSG.Mathlib.Perm.ChainSwap
+import CFSG.Mathlib.Data.Fin.Basic
 
 public section
 
@@ -30,22 +31,6 @@ private theorem tbnpe_four_le_card {t : ℕ} (k : PlaneRaw.PlaneKind) {e : Plane
 private theorem tbnpe_sq {a : PlaneRaw.F} (ha : a ≠ 0) : a * a = 1 := by
   revert a
   decide
-
-private theorem tbnpe_castSucc_ne_succ {n : ℕ} (i : Fin n) : i.castSucc ≠ i.succ := by
-  intro h
-  have h' := congrArg Fin.val h
-  simp only [Fin.val_castSucc, Fin.val_succ] at h'
-  omega
-
-private theorem tbnpe_chain_const {n : ℕ} {α : Type*} {c : Fin (n + 1) → α}
-    {w : α → PlaneRaw.F} (h : ∀ κ : Fin n, w (c κ.castSucc) = w (c κ.succ))
-    (p q : Fin (n + 1)) : w (c p) = w (c q) := by
-  have h0 : ∀ p : Fin (n + 1), w (c p) = w (c 0) := by
-    intro p
-    induction p using Fin.induction with
-    | zero => rfl
-    | succ i ih => rw [← h i, ih]
-  rw [h0 p, h0 q]
 
 private def tbnpeCoroot (t n : ℕ) (e : PlaneRaw.V t) (c : Fin (n + 1) → Fin t) :
     Fin n → PlaneRaw.V t := fun x =>
@@ -119,7 +104,7 @@ private theorem tbnpe_refl_apply {t n : ℕ} {e : PlaneRaw.V t} {c : Fin (n + 1)
     (hc : Function.Injective c) (he : ∀ κ, e (c κ) ≠ 0) (x : Fin n) (v : PlaneRaw.V t) :
     PlaneRaw.swapTwist t e (c x.castSucc) (c x.succ) v =
       v - tbnpeRoot t n e c x v • tbnpeCoroot t n e c x := by
-  have hne : c x.castSucc ≠ c x.succ := fun h => tbnpe_castSucc_ne_succ x (hc h)
+  have hne : c x.castSucc ≠ c x.succ := fun h => hmbSL_castSucc_ne_succ x (hc h)
   ext k
   rw [PlaneRaw.swapTwist_apply (he x.castSucc) (he x.succ), Pi.sub_apply, Pi.smul_apply,
     smul_eq_mul, tbnpeRoot_apply, tbnpeCoroot_apply]
@@ -152,19 +137,11 @@ private theorem tbnpe_root_zero_iff {t n : ℕ} {e : PlaneRaw.V t} {c : Fin (n +
       have := h κ
       rw [tbnpeRoot_apply] at this
       exact sub_eq_zero.mp this
-    exact tbnpe_chain_const (c := c) (w := fun i => e i * v i) hstep p q
+    exact PlaneRaw.pcg_chain_const (d := c) (w := fun i => e i * v i) hstep p q
   · intro hv x
     rw [tbnpeRoot_apply, sub_eq_zero]
     exact (PlaneRaw.mem_centExt e v).mp hv _ ((hrange _).mp ⟨x.castSucc, rfl⟩)
       _ ((hrange _).mp ⟨x.succ, rfl⟩)
-
-private theorem tbnpe_funCongrLeft_mul (t : ℕ) (σ τ : Equiv.Perm (Fin t)) :
-    LinearEquiv.funCongrLeft PlaneRaw.F PlaneRaw.F (σ * τ) =
-      LinearEquiv.funCongrLeft PlaneRaw.F PlaneRaw.F τ *
-        LinearEquiv.funCongrLeft PlaneRaw.F PlaneRaw.F σ := by
-  ext v i
-  simp [LinearEquiv.funCongrLeft_apply, LinearMap.funLeft_apply,
-    Equiv.Perm.mul_def]
 
 private def tbnpe_permHom (t : ℕ) (e : PlaneRaw.V t) :
     Equiv.Perm (Fin t) →* (PlaneRaw.V t ≃ₗ[PlaneRaw.F] PlaneRaw.V t) where
@@ -176,7 +153,7 @@ private def tbnpe_permHom (t : ℕ) (e : PlaneRaw.V t) :
     rw [show LinearEquiv.refl PlaneRaw.F (Fin t → PlaneRaw.F) = 1 from rfl]
     group
   map_mul' σ τ := by
-    rw [show (σ * τ)⁻¹ = τ⁻¹ * σ⁻¹ from mul_inv_rev σ τ, tbnpe_funCongrLeft_mul]
+    rw [show (σ * τ)⁻¹ = τ⁻¹ * σ⁻¹ from mul_inv_rev σ τ, PlaneRaw.pcg_funCongrLeft_mul]
     group
 
 private theorem tbnpe_permHom_swap (t : ℕ) (e : PlaneRaw.V t) (i j : Fin t) :

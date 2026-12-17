@@ -5,6 +5,10 @@ public import CFSG.Assembly.ComponentTypeDefs
 public import CFSG.Assembly.RankThreeEvenDefs
 public import CFSG.Quasithin.Vol2.KGFactC31HeCent
 public import CFSG.Quasithin.Vol2.KGFactC31WordBasis
+import Certificates.Kernel.He7223.GlueB
+import Certificates.Kernel.He7223.GlueFinal
+import Certificates.Kernel.He7223.GlueNorm
+import Certificates.Kernel.He7223.GlueOrd
 
 public section
 
@@ -32,12 +36,6 @@ theorem getElem!_foldl_push (f : Array (Array ℕ) → List ℤ → Array ℕ) :
     rw [getElem!_pos _ i (by rw [Array.size_push]; omega), getElem!_pos A₀ i hi,
       Array.getElem_push_lt]
 
-theorem card_Ns : Nat.card nsGrp = 138240 := c_cardNs
-
-theorem card_Ls : Nat.card lGrp = 69120 := c_cardLs
-
-theorem card_N7 : Nat.card n7Grp = 21504 := c_cardN7
-
 theorem letters_lsGenW : lsGenW.all (lettersOK 2) = true := by
   have h := c_letters
   simp only [List.all_append, Bool.and_eq_true] at h
@@ -55,7 +53,7 @@ theorem closure_le_heP {W : List (List ℤ)}
   exact elt_mem_heP (List.all_eq_true.1 hW w hw)
 
 theorem forall₂_Q :
-    List.Forall₂ (Rep 8330) qA (List.ofFn vQ) := forall₂_vOf c_qLen letters_qW
+    List.Forall₂ (Rep 8330) qA (List.ofFn vQ) := forall₂_vOf CertificateChecks.KernelHe7223.qW_len letters_qW
 
 theorem vE_mem (i : Fin 6) : vE i ∈ heP :=
   vOf_mem letters_eW i
@@ -83,12 +81,12 @@ theorem elt_mem_eNorm_Q {w : List ℤ}
     (elt_mem_heP hw) h
 
 theorem Ns_le : nsGrp ≤ heP ⊓ eNorm basis_E := by
-  have h := c_normNs
+  have h := CertificateChecks.KernelHe7223.nsGrp_le
   rw [heE_eq] at h
   exact h
 
 theorem N7_le : n7Grp ≤ heP ⊓ eNorm basis_Q := by
-  have h := c_normN7
+  have h := CertificateChecks.KernelHe7223.n7Grp_le
   rw [heQ_eq] at h
   exact h
 
@@ -111,7 +109,7 @@ theorem elt_lsGen {n : List ℤ} (hn : n ∈ njW) :
 
 theorem Ls_le :
     lGrp ≤ heP ⊓ eNorm basis_E := by
-  have h := c_normL
+  have h := CertificateChecks.KernelHe7223.lGrp_le
   rw [heE_eq] at h
   exact le_inf (closure_le_heP letters_lsGenW) h
 
@@ -119,15 +117,13 @@ theorem y5_mem_Ls : elt y5W ∈ lGrp :=
   Subgroup.subset_closure ⟨y5W, by rw [lsGenW]; exact List.mem_cons_self .., rfl⟩
 
 theorem nj_mem_eNorm {n : List ℤ} (hn : n ∈ njW) : elt n ∈ eNorm basis_E := by
-  have h := c_normNj n hn
+  have h := CertificateChecks.KernelHe7223.nj_le n hn
   rw [heE_eq] at h
   exact h
 
 theorem E_le_Ls : eSub basis_E ≤ lGrp := by
   rw [← heE_eq]
-  exact c_EL
-
-theorem orderOf_y5 : orderOf (elt y5W) = 5 := c_y5
+  exact CertificateChecks.KernelHe7223.heE_le_lGrp
 
 @[expose] def bPt (i : Fin 6) : Fin 8330 := ⟨bB.getD i 0 % 8330, Nat.mod_lt _ (by norm_num)⟩
 
@@ -155,7 +151,7 @@ theorem Ls_le_blockStab : lGrp ≤ blockStab bBlk bBlk_inj := by
   rw [Ls_eq, Subgroup.closure_le]
   rintro _ ⟨w, hw, rfl⟩
   intro i
-  obtain ⟨j, hj⟩ := exists_bPt _ (c_LB w hw (bPt i) (mem_bB i))
+  obtain ⟨j, hj⟩ := exists_bPt _ (CertificateChecks.KernelHe7223.lsGen_maps_bB w hw (bPt i) (mem_bB i))
   refine ⟨j, ?_⟩
   rw [bBlk, bBlk, Finset.image_singleton, Finset.singleton_inj]
   apply Fin.ext
@@ -165,11 +161,11 @@ theorem E_le_bFix : eSub basis_E ≤ bFix := by
   rw [eSub_eq_closure, Subgroup.closure_le]
   rintro _ ⟨i, rfl⟩
   intro j
-  exact c_EB i (bPt j) (mem_bB j)
+  exact CertificateChecks.KernelHe7223.E_fix i (bPt j) (mem_bB j)
 
 theorem card_fix_Ls :
     Nat.card {x : lGrp // (x : Equiv.Perm (Fin 8330)) ∈ bFix} = 192 := by
-  rw [← c_ker]
+  rw [← CertificateChecks.KernelHe7223.card_lFix]
   refine Nat.card_congr (Equiv.subtypeEquivRight fun x => ⟨fun h p hp => ?_, fun h i => ?_⟩)
   · obtain ⟨i, hi⟩ := exists_bPt p hp
     have hpi : bPt i = p := Fin.ext hi

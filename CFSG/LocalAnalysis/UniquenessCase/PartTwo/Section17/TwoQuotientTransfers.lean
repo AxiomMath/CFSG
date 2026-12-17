@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Section17.TwoQuotientLift
 public import CFSG.GroupTheory.PermutesPullback
 public import CFSG.GroupTheory.PermutingProducts
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 

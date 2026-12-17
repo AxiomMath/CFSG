@@ -4,6 +4,8 @@ public import CFSG.GH74.GLS.C3.Layer1.Thm1A7T
 public import CFSG.GH74.GLS.C3.Layer1.Thm1G35Aux
 public import CFSG.GH74.GLS.C3.Layer1.Thm1G35Rec
 public import CFSG.GH74.GLS.C3.Layer1.Thm1G35Core
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
 
 public section
 
@@ -36,20 +38,6 @@ theorem exists_involution_pow [Finite G] {g : G} (hg2 : ∃ k : ℕ, g ^ (2 ^ k)
     omega
   rw [orderOf_pow_of_dvd hpos.ne' (Nat.div_dvd_of_dvd h2)]
   exact Nat.div_div_self h2 (orderOf_pos g).ne'
-
-theorem mem_map_conj_iff {H : Subgroup G} {g w : G} :
-    w ∈ H.map (MulAut.conj g).toMonoidHom ↔ g⁻¹ * w * g ∈ H := by
-  constructor
-  · rintro ⟨h, hh, rfl⟩
-    have : g⁻¹ * ((MulAut.conj g).toMonoidHom h) * g = h := by
-      simp only [MulEquiv.coe_toMonoidHom, MulAut.conj_apply]
-      group
-    rw [this]
-    exact hh
-  · intro hw
-    refine ⟨g⁻¹ * w * g, hw, ?_⟩
-    simp only [MulEquiv.coe_toMonoidHom, MulAut.conj_apply]
-    group
 
 theorem z_mem_of_normal [Finite G] {P : Subgroup G} (hP2 : IsPGroup 2 ↥P) {z : G}
     (hzu : ∀ w ∈ P, (∀ p ∈ P, w * p = p * w) → w = 1 ∨ w = z) {N : Subgroup G} (hNP : N ≤ P)
@@ -373,10 +361,10 @@ theorem A7Env.hz_Qa (E : A7Env x y K T f z) {a : G} (haN1 : ∀ t ∈ T, a * t *
       intro p hp n hn
       have hn' := Subgroup.mem_inf.1 hn
       refine Subgroup.mem_inf.2 ⟨E.hPnorm p hp.1 n hn'.1, ?_⟩
-      exact mem_map_conj_iff.2 (E.hQa_norm haN2 p hp.1 n (mem_map_conj_iff.1 hn'.2))
+      exact mem_conj_map.2 (E.hQa_norm haN2 p hp.1 n (mem_conj_map.1 hn'.2))
     have hzN : z ∈ N := z_mem_of_normal hP2 E.hzu hNP hNn
-      ⟨w, Subgroup.mem_inf.2 ⟨hw, mem_map_conj_iff.2 hwa⟩, hw1⟩
-    exact hzQa (mem_map_conj_iff.1 (Subgroup.mem_inf.1 hzN).2)
+      ⟨w, Subgroup.mem_inf.2 ⟨hw, mem_conj_map.2 hwa⟩, hw1⟩
+    exact hzQa (mem_conj_map.1 (Subgroup.mem_inf.1 hzN).2)
   have hcomm : ∀ w, a⁻¹ * w * a ∈ T ⊓ CxK x K → ∀ p ∈ T ⊓ K, w * p = p * w := by
     intro w hw p hp
     have hwT : w ∈ T := E.hQa_T haN1 hw
@@ -466,10 +454,10 @@ theorem A7Env.hPPa (E : A7Env x y K T f z) {a : G} (haN1 : ∀ t ∈ T, a * t * 
     intro p hp n hn
     have hn' := Subgroup.mem_inf.1 hn
     refine Subgroup.mem_inf.2 ⟨E.hPnorm p hp.1 n hn'.1, ?_⟩
-    exact mem_map_conj_iff.2 (E.hPa_norm haN2 p hp.1 n (mem_map_conj_iff.1 hn'.2))
+    exact mem_conj_map.2 (E.hPa_norm haN2 p hp.1 n (mem_conj_map.1 hn'.2))
   have hzN : z ∈ N := z_mem_of_normal hP2 E.hzu hNP hNn
-    ⟨w, Subgroup.mem_inf.2 ⟨hw, mem_map_conj_iff.2 hwa⟩, hw1⟩
-  have hzP : a⁻¹ * z * a ∈ T ⊓ K := mem_map_conj_iff.1 (Subgroup.mem_inf.1 hzN).2
+    ⟨w, Subgroup.mem_inf.2 ⟨hw, mem_conj_map.2 hwa⟩, hw1⟩
+  have hzP : a⁻¹ * z * a ∈ T ⊓ K := mem_conj_map.1 (Subgroup.mem_inf.1 hzN).2
   have hzQ : a⁻¹ * z * a ∈ T ⊓ CxK x K := E.hz_Qa haN1 haN2 hxa hQ3
   have : a⁻¹ * z * a ∈ (T ⊓ K) ⊓ (T ⊓ CxK x K) := ⟨hzP, hzQ⟩
   rw [E.hPQ, Subgroup.mem_bot] at this
@@ -533,7 +521,7 @@ theorem A7Env.hQcard4 (E : A7Env x y K T f z) {a : G} (haN1 : ∀ t ∈ T, a * t
   set Qa : Subgroup G := (T ⊓ CxK x K).map (MulAut.conj a).toMonoidHom with hQa
   have hQacard : Nat.card ↥Qa = Nat.card ↥(T ⊓ CxK x K) :=
     Subgroup.card_map_of_injective (MulAut.conj a).injective
-  have hQaT : ∀ w ∈ Qa, w ∈ T := fun w hw => E.hQa_T haN1 (mem_map_conj_iff.1 hw)
+  have hQaT : ∀ w ∈ Qa, w ∈ T := fun w hw => E.hQa_T haN1 (mem_conj_map.1 hw)
   have hproj : ∀ w ∈ Qa, ∃ p ∈ T ⊓ K, ∃ c, E.InC c ∧ w = p * c := fun w hw =>
     E.T_PC w (hQaT w hw)
   choose! π hπP c hcC hwπ using hproj
@@ -541,10 +529,10 @@ theorem A7Env.hQcard4 (E : A7Env x y K T f z) {a : G} (haN1 : ∀ t ∈ T, a * t
     intro w hw
     have h1 : w ^ 4 ∈ T ⊓ CxK x K := E.hT4 w (hQaT w hw)
     have h2 : w ^ 4 ∈ Qa := Subgroup.pow_mem _ hw 4
-    exact E.hQcapQa hxa _ h1 (mem_map_conj_iff.1 h2)
+    exact E.hQcapQa hxa _ h1 (mem_conj_map.1 h2)
   have hinv : ∀ w ∈ Qa, w * w = 1 → w = 1 ∨ w = z := by
     intro w hw hww
-    rcases E.hQa_unique (a := a) w (mem_map_conj_iff.1 hw) hww with h | h
+    rcases E.hQa_unique (a := a) w (mem_conj_map.1 hw) hww with h | h
     · exact Or.inl h
     · exact Or.inr (h.trans hza)
   have hπmem : ∀ w ∈ Qa, π w = 1 ∨ π w = z ∨ π w * π w = z := by
@@ -761,16 +749,16 @@ theorem A7Env.exceptional_of (E : A7Env x y K T f z) {S : Subgroup G} (hS : IsSy
   set Pa : Subgroup G := P.map (MulAut.conj a).toMonoidHom with hPa
   obtain ⟨eP⟩ := E.exists_eP
   have hz_e := E.hz_e eP
-  have hPaT : ∀ w ∈ Pa, w ∈ T := fun w hw => E.hPa_T haN1 (mem_map_conj_iff.1 hw)
+  have hPaT : ∀ w ∈ Pa, w ∈ T := fun w hw => E.hPa_T haN1 (mem_conj_map.1 hw)
   have hPacard : Nat.card ↥Pa = 8 := by
     rw [hPa, Subgroup.card_map_of_injective (MulAut.conj a).injective, E.card_P]
   have hinf : Pa ⊓ P = ⊥ := by
     rw [eq_bot_iff]
     intro w hw
     rw [Subgroup.mem_bot]
-    exact E.hPPa haN1 haN2 hxa hQ3 w hw.2 (mem_map_conj_iff.1 hw.1)
+    exact E.hPPa haN1 haN2 hxa hQ3 w hw.2 (mem_conj_map.1 hw.1)
   have hcomm : ∀ d ∈ Pa, ∀ e ∈ P, d * e = e * d := fun d hd e he =>
-    (E.hcommPPa haN1 haN2 hxa hQ3 e he d (mem_map_conj_iff.1 hd)).symm
+    (E.hcommPPa haN1 haN2 hxa hQ3 e he d (mem_conj_map.1 hd)).symm
   have hdec : ∀ v ∈ T, ∃ d ∈ Pa, ∃ e ∈ P, v = d * e := by
     let ψ : ↥Pa × ↥P → ↥T := fun de => ⟨(de.1 : G) * (de.2 : G), T.mul_mem (hPaT _ de.1.2) de.2.2.1⟩
     have hinj : Function.Injective ψ := by
@@ -798,7 +786,7 @@ theorem A7Env.exceptional_of (E : A7Env x y K T f z) {S : Subgroup G} (hS : IsSy
     exact ⟨d, d.2, e, e.2, (congrArg Subtype.val h).symm⟩
   have hD' : P = Pa.map (MulAut.conj a).toMonoidHom := by
     ext w
-    rw [mem_map_conj_iff, mem_map_conj_iff]
+    rw [mem_conj_map, mem_conj_map]
     constructor
     · intro hw
       have h1 := E.hPnorm (a * a)⁻¹ (T.inv_mem haa) w hw
@@ -812,8 +800,8 @@ theorem A7Env.exceptional_of (E : A7Env x y K T f z) {S : Subgroup G} (hS : IsSy
       rwa [e1] at h1
   have hDn : ∀ v ∈ T, ∀ d ∈ Pa, v * d * v⁻¹ ∈ Pa := by
     intro v hv d hd
-    rw [mem_map_conj_iff]
-    have h1 := E.hPnorm _ (haN2 v hv) _ (mem_map_conj_iff.1 hd)
+    rw [mem_conj_map]
+    have h1 := E.hPnorm _ (haN2 v hv) _ (mem_conj_map.1 hd)
     have e1 : a⁻¹ * (v * d * v⁻¹) * a = (a⁻¹ * v * a) * (a⁻¹ * d * a) * (a⁻¹ * v * a)⁻¹ := by group
     rw [e1]
     exact h1
@@ -915,7 +903,7 @@ theorem A7Env.exceptional_of (E : A7Env x y K T f z) {S : Subgroup G} (hS : IsSy
     intro w hw
     rw [Subgroup.mem_bot]
     exact E.hPPa haN1 haN2 hxa hQ3 w (Subgroup.mem_inf.1 hw).1
-      (mem_map_conj_iff.1 (Subgroup.mem_inf.1 hw).2)
+      (mem_conj_map.1 (Subgroup.mem_inf.1 hw).2)
   · intro p hp q hq
     exact (hcomm q hq p hp).symm
   · apply le_antisymm

@@ -4,6 +4,7 @@ module
 public import CFSG.Monster.B.TwoA.Base.PlaneBase
 
 public import Certificates.Certificate16033
+import CFSG.Mathlib.FieldTheory.Finite.Basic
 
 public noncomputable section
 
@@ -100,7 +101,7 @@ theorem resU_surjective :
 theorem natCard_NU :
     Nat.card NU = 11796480 := by
   have h := Subgroup.card_eq_card_quotient_mul_card_subgroup (CU.subgroupOf NU)
-  rw [Nat.card_congr nuQuotEquiv.toEquiv, natCard_GL2,
+  rw [Nat.card_congr nuQuotEquiv.toEquiv, natCard_GL_two,
     Nat.card_congr (Subgroup.subgroupOfEquivOfLe CU_le_NU).toEquiv, natCard_CU] at h
   exact h
 

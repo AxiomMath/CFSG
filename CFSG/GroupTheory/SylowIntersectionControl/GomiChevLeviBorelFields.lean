@@ -37,27 +37,6 @@ variable {K Y : Type} [Group K] [Finite K] [Group Y] [Finite Y] {D : UniversalRo
   {n : Fin D.rank → K} {H : Fin D.rank → Subgroup K} {π : K →* Y} {e : ℕ} {J : Set (Fin D.rank)}
 
 omit [Finite K] in
-private theorem leviM_mono' {J J' : Set (Fin D.rank)} (h : J ⊆ J') : leviM D J ≤ leviM D J' :=
-  iSup₂_le fun _i hi => rankOne_le_leviM (h hi)
-
-omit [Finite K] in
-private theorem leviM_le_centralizer_of_rankOne' {J J' : Set (Fin D.rank)}
-    (h : ∀ i ∈ J, ∀ j ∈ J', rankOne D.rootGroup i ≤
-      Subgroup.centralizer (rankOne D.rootGroup j : Set K)) :
-    leviM D J ≤ Subgroup.centralizer ((leviM D J' : Subgroup K) : Set K) := by
-  refine iSup₂_le fun i hi x hx => ?_
-  rw [Subgroup.mem_centralizer_iff]
-  intro y hy
-  have h2 : leviM D J' ≤ Subgroup.centralizer ({x} : Set K) := by
-    refine iSup₂_le fun j hj y hy => ?_
-    rw [Subgroup.mem_centralizer_iff]
-    intro z hz
-    rw [Set.mem_singleton_iff] at hz
-    subst hz
-    exact ((Subgroup.mem_centralizer_iff.1 (h i hi j hj hx)) y hy).symm
-  exact ((Subgroup.mem_centralizer_iff.1 (h2 hy)) x rfl).symm
-
-omit [Finite K] in
 private theorem rankOne_le_centralizer_leviM {i : Fin D.rank} {J' : Set (Fin D.rank)}
     (h : ∀ j ∈ J', rankOne D.rootGroup i ≤
       Subgroup.centralizer (rankOne D.rootGroup j : Set K)) :
@@ -78,7 +57,7 @@ private theorem le_normalizer_sup_of_le {G : Type*} [Group G] {P R R' A : Subgro
     (hR : P ≤ Subgroup.normalizer (R : Set G))
     (hX : P ≤ Subgroup.normalizer ((R' ⊔ A : Subgroup G) : Set G)) (hR' : R' ≤ R) :
     P ≤ Subgroup.normalizer ((R ⊔ A : Subgroup G) : Set G) := by
-  refine le_normalizer_of_map_conj_le fun g hg => ?_
+  refine le_normalizer_of_forall_map_conj_le fun g hg => ?_
   have hRg : R.map (MulAut.conj g).toMonoidHom ≤ R := (mem_normalizer_iff_map_conj.1 (hR hg)).le
   have hXg : (R' ⊔ A).map (MulAut.conj g).toMonoidHom ≤ R' ⊔ A :=
     (mem_normalizer_iff_map_conj.1 (hX hg)).le
@@ -90,7 +69,7 @@ omit [Finite K] [Finite Y] in
 theorem borelLeviSet_le {A : Subgroup Y} (hA : A ∈ borelLeviSet D π J) :
     A ≤ (parJ D H J).map π := by
   rcases hA with ⟨i, hi, rfl⟩
-  exact Subgroup.map_mono ((leviM_mono' (nodeComponent_subset hi)).trans le_sup_right)
+  exact Subgroup.map_mono ((HardMathSupport.Cooperstein.Coordinator.LieInput.leviM_mono_gen (nodeComponent_subset hi)).trans le_sup_right)
 
 omit [Finite K] [Finite Y] in
 theorem borelLeviSet_commute (h : BorelQuotient D n H π e) {A₁ A₂ : Subgroup Y}
@@ -101,7 +80,7 @@ theorem borelLeviSet_commute (h : BorelQuotient D n H π e) {A₁ A₂ : Subgrou
   have hcomp : nodeComponent D J i ≠ nodeComponent D J j := fun hc => hne (by rw [hc])
   have hbot : ⁅leviM D (nodeComponent D J i), leviM D (nodeComponent D J j)⁆ = ⊥ := by
     rw [Subgroup.commutator_eq_bot_iff_le_centralizer]
-    refine leviM_le_centralizer_of_rankOne' fun k hk l hl => ?_
+    refine HardMathSupport.Cooperstein.Coordinator.LieInput.leviM_le_centralizer_of_rankOne fun k hk l hl => ?_
     have hcartan : D.cartan k l = 0 :=
       cartan_eq_zero_of_nodeComponent_ne hi hj hcomp hk hl
     have hkl : k ≠ l := by

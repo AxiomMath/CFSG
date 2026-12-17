@@ -3,6 +3,7 @@ module
 public import CFSG.LieType.SeitzGeneration.ExcHighThree.TwConjClass
 public import CFSG.HardMathSupport.Lang.TwE6Step3.LangTorusMonomial
 public import CFSG.HardMathSupport.Timmesfeld.CrossChar.SmallQThreeTwE6TwoModel
+import CFSG.Mathlib.Algebra.BigOperators.Group.Finset.Defs
 
 public section
 
@@ -12,7 +13,7 @@ open CFSG.Blueprint CFSG.Blueprint.Chevalley CFSG.LieType.Chevalley
   CFSG.LieType.Steinberg.Adjoint CFSG.LocalAnalysis.ComponentInitial
   CFSG.HardMathSupport.Timmesfeld.CrossChar CFSG.HardMathSupport.Timmesfeld.CrossChar.SmallQ3
   CFSG.RankThree.PartOne.KE CFSG.LieType.SeitzGeneration.ExcWideThree
-open CFSG.LieType.SeitzGeneration.ExcHighThree (twPhi e6RootParams_mul')
+open CFSG.LieType.SeitzGeneration.ExcHighThree (twPhi)
 open CFSG.HardMathSupport.Lang.TwE6Step3 (monoHom monoHom_apply
   monoHom_surjective_of_det_ne_zero)
 
@@ -25,20 +26,13 @@ private def d4tE1 : Fin Tag.E6.rank → ℤ := ![2, 2, 3, 4, 3, 2]
 
 private def d4tE2 : Fin Tag.E6.rank → ℤ := ![4, 3, 5, 6, 4, 2]
 
-private theorem d4t_symm : Tag.E6.symmetrizedCartan = Tag.E6.cartan := by
-  rw [Tag.symmetrizedCartan, Tag.symmetrizer, one_mul]
-
-private theorem d4t_iform_single (j : Fin Tag.E6.rank) (y : Fin Tag.E6.rank → ℤ) :
-    iform (Pi.single j 1) y = ∑ k, Tag.E6.cartan j k * y k := by
-  rw [iform_single_left, show Tag.E6.symmetrizer = 1 from rfl, Matrix.one_apply_eq, one_mul]
-
 private theorem d4t_iform_e1 (x : Fin Tag.E6.rank → ℤ) : iform x d4tE1 = x 0 + x 5 := by
   have key : ∀ x : Fin 6 → ℤ, ∑ i, ∑ j, x i * Tag.cartanE 6 i j *
       (![2, 2, 3, 4, 3, 2] : Fin 6 → ℤ) j = x 0 + x 5 := by
     intro x
     simp [Fin.sum_univ_six, Tag.cartanE]
     ring
-  rw [iform, d4t_symm]
+  rw [iform, ClassicalInvolution.Q3.e6_symmetrizedCartan]
   exact key x
 
 private theorem d4t_iform_e2 (x : Fin Tag.E6.rank → ℤ) : iform x d4tE2 = 3 * x 0 := by
@@ -47,7 +41,7 @@ private theorem d4t_iform_e2 (x : Fin Tag.E6.rank → ℤ) : iform x d4tE2 = 3 *
     intro x
     simp [Fin.sum_univ_six, Tag.cartanE]
     ring
-  rw [iform, d4t_symm]
+  rw [iform, ClassicalInvolution.Q3.e6_symmetrizedCartan]
   exact key x
 
 private theorem d4t_perp_J {y : Fin Tag.E6.rank → ℤ}
@@ -131,8 +125,8 @@ private theorem d4t_twPhi_mono {L : Type} [Field L] {q : ℕ} {Fr : L →+* L}
     congr 1
     funext l
     rw [Pi.mul_apply, map_mul, map_zpow, map_zpow, hmap, hmap, hperm, hperm]
-  rw [h1, d4t_foldr_mul, foldr_e6StarS_zpow, foldr_e6StarS_zpow, ← wordProd_smul_eq_foldr,
-    ← wordProd_smul_eq_foldr]
+  rw [h1, d4t_foldr_mul, foldr_e6StarS_zpow, foldr_e6StarS_zpow, ← LieType.SeitzGeneration.ExcWideThree.rf_wordProd_smul_eq_foldr,
+    ← LieType.SeitzGeneration.ExcWideThree.rf_wordProd_smul_eq_foldr]
   rfl
 
 private theorem d4t_zpow_comb {G : Type*} [CommGroup G] {S T s t ζ : G} {r₁₁ r₁₂ r₂₁ r₂₂ : ℤ}
@@ -141,23 +135,17 @@ private theorem d4t_zpow_comb {G : Type*} [CommGroup G] {S T s t ζ : G} {r₁�
   rw [zpow_add, zpow_add, mul_mul_mul_comm, zpow_mul, zpow_mul, zpow_mul, zpow_mul,
     ← mul_zpow, ← mul_zpow, h₁, h₂, mul_zpow, mul_assoc]
 
-private theorem d4t_rootChar_mul {K : Type} [Field K] (a b : Fin Tag.E6.rank → Kˣ)
-    (γ : Fin Tag.E6.rank → ℤ) :
-    FourGroupChevalley.rootChar (a * b) γ =
-      FourGroupChevalley.rootChar a γ * FourGroupChevalley.rootChar b γ := by
-  simp only [FourGroupChevalley.rootChar, Pi.mul_apply, mul_zpow, Finset.prod_mul_distrib]
-
 private theorem d4t_e6RootParams_zpow {K : Type} [Field K] (x : Kˣ)
     (m : Fin Tag.E6.rank → ℤ) (j : Fin Tag.E6.rank) :
     e6RootParams (fun l => x ^ m l) j = x ^ (∑ l, Tag.E6.cartan l j * m l) := by
   simp only [e6RootParams]
-  rw [← liftProd_zpow_sum]
+  rw [← prodZpowSum]
   exact Finset.prod_congr rfl fun l _ => by rw [← zpow_mul, mul_comm]
 
 private theorem d4t_rootChar_mono {K : Type} [Field K] (x : Kˣ) (m γ : Fin Tag.E6.rank → ℤ) :
     FourGroupChevalley.rootChar (e6RootParams fun l => x ^ m l) γ = x ^ iform m γ := by
   simp only [FourGroupChevalley.rootChar, d4t_e6RootParams_zpow, ← zpow_mul]
-  rw [liftProd_zpow_sum, iform, d4t_symm]
+  rw [prodZpowSum, iform, ClassicalInvolution.Q3.e6_symmetrizedCartan]
   congr 1
   simp only [Finset.sum_mul]
   rw [Finset.sum_comm]
@@ -212,7 +200,7 @@ theorem d4t2ct_exists_lang {L : Type} [Field L] [IsAlgClosed L] {q : ℕ} (hq : 
         3 * (v⁻¹ • (Pi.single j 1 : Fin Tag.E6.rank → ℤ)) 0 := by
       have h2 : iform (Pi.single j 1) (v • d4tE2) = ∑ l, Tag.E6.cartan l j * (v • d4tE2) l := by
         rw [d4t_iform_single]
-        exact Finset.sum_congr rfl fun l _ => by rw [e6Cartan_symm']
+        exact Finset.sum_congr rfl fun l _ => by rw [LieType.SeitzGeneration.ExcWideThree.rf_cartan_symm]
       rw [← h2, ← d4t_iform_e2, ← iform_smul v⁻¹, inv_smul_smul]
     rw [d4t_e6RootParams_zpow, h1, zpow_mul, hζ3, one_zpow]
     rfl
@@ -230,7 +218,7 @@ theorem d4t2ct_exists_lang {L : Type} [Field L] [IsAlgClosed L] {q : ℕ} (hq : 
   · intro γ hγ
     have hu : (fun l => st 0 ^ (v • d4tE1) l * st 1 ^ (v • d4tE2) l) =
         (fun l => st 0 ^ (v • d4tE1) l) * fun l => st 1 ^ (v • d4tE2) l := rfl
-    rw [hu, e6RootParams_mul', d4t_rootChar_mul, d4t_rootChar_mono, d4t_rootChar_mono,
+    rw [hu, E6DiagRegular.e6RootParams_mul, StandardType.ExcFrames.rootChar_mul_E6, d4t_rootChar_mono, d4t_rootChar_mono,
       iform_comm _ γ, iform_comm _ γ, (hperp γ hγ).1, (hperp γ hγ).2, zpow_zero, zpow_zero,
       mul_one]
 

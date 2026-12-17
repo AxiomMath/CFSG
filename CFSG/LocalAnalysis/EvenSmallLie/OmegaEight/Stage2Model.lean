@@ -59,3 +59,14 @@ namespace CFSG.EvenSmallLie.OmegaEight.Stage2
 @[expose] def modelMinus : Model := ⟨tbarG, grpOf cGensMinus, grpOf tGensMinus⟩
 
 end CFSG.EvenSmallLie.OmegaEight.Stage2
+
+end
+
+namespace CFSG.EvenSmallLie.OmegaEight.N3Split.Minus
+open CFSG.EvenSmallLie.OmegaEight.Stage2
+
+public theorem phiK_lt : phiK < 2 ^ 144 := by
+  unfold phiK
+  decide
+
+end CFSG.EvenSmallLie.OmegaEight.N3Split.Minus

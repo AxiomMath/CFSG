@@ -12,7 +12,7 @@ open scoped commutatorElement
 
 theorem uSU_mul_vSU_pow_four : (uSU * vSU) ^ 4 = 1 := by
   apply ext_mat
-  rw [mat_pow_gen, mat_one]
+  rw [mat_npow, mat_one]
   simp only [mat_mul, mat_uSU, mat_vSU]
   decide +kernel
 

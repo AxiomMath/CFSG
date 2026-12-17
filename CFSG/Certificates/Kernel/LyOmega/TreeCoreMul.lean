@@ -36,6 +36,7 @@ public import Mathlib.Tactic.NormNum.Parity
 public import Mathlib.Tactic.NormNum.Prime
 public import Mathlib.Tactic.NormNum.RealSqrt
 public import Mathlib.Topology.Sheaves.Init
+import CFSG.Mathlib.Algebra.BigOperators.Group.Finset.Defs
 
 public section
 
@@ -88,7 +89,7 @@ private theorem tcm_col {w r h k : ℕ} {a : ℕ → ℕ} (hw : 0 < w) (ha : ∀
   · have e2 : (r * i + 0) % r = 0 := by simp
     rw [e2, ite_eq_left rfl, Nat.add_zero]
   · intro j hj hj0
-    rw [(dm_eq (i := i) (Finset.mem_range.1 hj)).2, ite_eq_right hj0, Nat.zero_mul]
+    rw [(Ord.dm_eq (i := i) (Finset.mem_range.1 hj)).2, ite_eq_right hj0, Nat.zero_mul]
   · intro h0
     exact absurd (Finset.mem_range.2 hr) h0
 
@@ -128,7 +129,7 @@ private theorem tcm_sum {w r h m d : ℕ} {a b : ℕ → ℕ} (hw : 0 < w)
     _ = _ := by
         rw [pk_rows]
         refine Finset.sum_congr rfl fun i _ => Finset.sum_congr rfl fun j hj => ?_
-        obtain ⟨e1, e2⟩ := dm_eq (i := i) (Finset.mem_range.1 hj)
+        obtain ⟨e1, e2⟩ := Ord.dm_eq (i := i) (Finset.mem_range.1 hj)
         rw [e1, e2, Finset.sum_mul]
 
 private theorem tcm_core {w r h m d S CM RM : ℕ} {a b : ℕ → ℕ} (hw : 0 < w) (hS : S = w * r)
@@ -140,14 +141,6 @@ private theorem tcm_core {w r h m d S CM RM : ℕ} {a b : ℕ → ℕ} (hw : 0 <
   subst hS hRM hCM
   exact tcm_sum hw ha hb hdr hdm
 
-private theorem tcm_rec_add (a : ℕ) (f : ℕ → ℕ) : ∀ n : ℕ,
-    Nat.rec (motive := fun _ => ℕ) a (fun i acc => Nat.add acc (f i)) n =
-      a + ∑ i ∈ Finset.range n, f i
-  | 0 => by simp
-  | n + 1 => by
-    rw [Finset.sum_range_succ, ← Nat.add_assoc, ← tcm_rec_add a f n]
-    rfl
-
 private theorem tcm_rowsMulU (w S g q CM RM X B : ℕ) : rowsMulU w S g q CM RM X B =
     ∑ j ∈ Finset.range q, ∑ i ∈ Finset.range g,
       ((X >>> (w * (g * j + i))) &&& CM) * ((rowsOf S (g * j) g B >>> (S * i)) &&& RM) := by
@@ -157,7 +150,7 @@ private theorem tcm_rowsMulU (w S g q CM RM X B : ℕ) : rowsMulU w S g q CM RM 
   | succ q ih =>
     rw [Finset.sum_range_succ, ← ih]
     simp only [strictN_eqO]
-    rw [tcm_rec_add]
+    rw [sk_rec_add]
     rfl
 
 private theorem tcm_rowsOf {S g j i B : ℕ} (hi : i < g) :
@@ -210,7 +203,7 @@ private theorem tcm_CM {w r h : ℕ} (hw : 0 < w) (hr : 0 < r) :
     have e2 : (r * i + 0) % r = 0 := by simp
     rw [e, e2, ite_eq_left rfl]
   · intro j hj hj0
-    rw [(dm_eq (i := i) (Finset.mem_range.1 hj)).2, ite_eq_right hj0, Nat.zero_mul]
+    rw [(Ord.dm_eq (i := i) (Finset.mem_range.1 hj)).2, ite_eq_right hj0, Nat.zero_mul]
   · intro h0
     exact absurd (Finset.mem_range.2 hr) h0
 
@@ -220,12 +213,12 @@ private theorem tcm_facts {C : Consts} (hC : constsOK C = true) :
     C.L7 = pk 12 (111 * 7) (fun _ => 1) ∧ C.H7 = pk 12 (111 * 7) (fun _ => 2 ^ (12 - 1)) ∧
     C.CM7 = pk 12 (111 * 7) (fun t => if t % 111 = 0 then 2 ^ 12 - 1 else 0) := by
   unfold CFSG.KC.LyOm.constsOK at hC
-  obtain ⟨h1, hC⟩ := rawAnd_true hC
-  obtain ⟨h2, hC⟩ := rawAnd_true hC
-  obtain ⟨h3, hC⟩ := rawAnd_true hC
-  obtain ⟨h4, hC⟩ := rawAnd_true hC
-  obtain ⟨h5, hC⟩ := rawAnd_true hC
-  obtain ⟨h6, -⟩ := rawAnd_true hC
+  obtain ⟨h1, hC⟩ := SporSch.Pf.band_t hC
+  obtain ⟨h2, hC⟩ := SporSch.Pf.band_t hC
+  obtain ⟨h3, hC⟩ := SporSch.Pf.band_t hC
+  obtain ⟨h4, hC⟩ := SporSch.Pf.band_t hC
+  obtain ⟨h5, hC⟩ := SporSch.Pf.band_t hC
+  obtain ⟨h6, -⟩ := SporSch.Pf.band_t hC
   have e1 : C.Lh = pk 12 (111 * 448) (fun _ => 1) :=
     (Nat.eq_of_beq_eq_true h1).trans (tcm_L (w := 12) (n := 111 * 448) (by norm_num))
   have e4 : C.L7 = pk 12 (111 * 7) (fun _ => 1) :=
@@ -233,21 +226,16 @@ private theorem tcm_facts {C : Consts} (hC : constsOK C = true) :
   refine ⟨e1, ?_, ?_, e4, ?_, ?_⟩
   · rw [Nat.eq_of_beq_eq_true h2, e1]
     exact tcm_H
-  · exact (Nat.eq_of_beq_eq_true h3).trans (tcm_CM (w := 12) (r := 111) (h := 448) (by norm_num)
-      (by norm_num))
+  · rw [Nat.eq_of_beq_eq_true h3]
+    have := tcm_CM (w := 12) (r := 111) (h := 448) (by norm_num) (by norm_num)
+    have e : rep1 (nat_lit 1332) (nat_lit 448) = rep1 (111 * 12) 448 := by norm_num
+    have e2 : (nat_lit 4095) = 2 ^ 12 - 1 := by norm_num
+    rw [e, e2, Nat.mul_eq]
+    exact this
   · rw [Nat.eq_of_beq_eq_true h5, e4]
     exact tcm_H
-  · exact (Nat.eq_of_beq_eq_true h6).trans (tcm_CM (w := 12) (r := 111) (h := 7) (by norm_num)
-      (by norm_num))
-
-private theorem tcm_bound {d : ℕ} {u v : ℕ → ℕ} (hu : ∀ k < d, u k < 5) (hv : ∀ k < d, v k < 5) :
-    ∑ k ∈ Finset.range d, u k * v k ≤ 16 * d := by
-  calc _ ≤ ∑ _k ∈ Finset.range d, 16 := Finset.sum_le_sum fun k hk => by
-          have h1 := hu k (Finset.mem_range.1 hk)
-          have h2 := hv k (Finset.mem_range.1 hk)
-          have h3 : u k * v k ≤ 4 * 4 := Nat.mul_le_mul (by omega) (by omega)
-          omega
-    _ = 16 * d := by simp [Nat.mul_comm]
+  · rw [Nat.eq_of_beq_eq_true h6]
+    exact tcm_CM (w := 12) (r := 111) (h := 7) (by norm_num) (by norm_num)
 
 private theorem tcm_red {h m d : ℕ} {a b : ℕ → ℕ} (ha : ∀ t < 111 * h, a t < 5)
     (hb : ∀ t < 111 * m, b t < 5) (hdr : d ≤ 111) (hdm : d ≤ m) :
@@ -261,7 +249,7 @@ private theorem tcm_red {h m d : ℕ} {a b : ℕ → ℕ} (ha : ∀ t < 111 * h,
     intro t ht
     have h2 : t / 111 < h := (Nat.div_lt_iff_lt_mul (by norm_num)).2 (by rw [Nat.mul_comm]; exact ht)
     have hl : t % 111 < 111 := Nat.mod_lt _ (by norm_num)
-    refine le_trans (tcm_bound (fun k hk => ha _ (tcm_idx h2 (by omega)))
+    refine le_trans (slj_bound (fun k hk => ha _ (tcm_idx h2 (by omega)))
       (fun k hk => hb _ (tcm_idx (by omega) hl))) (by omega)
   refine redP_pk (by norm_num) (by norm_num) (fun t ht => ?_) (fun t ht => ?_)
   · have := hbd t ht

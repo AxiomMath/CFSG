@@ -16,6 +16,7 @@ public meta import CFSG.Sporadic.Schreier.J4SNoCompData
 public import CFSG.Sporadic.Schreier.J4SOrbits
 public meta import CFSG.Sporadic.Schreier.J4SOrbits
 public import CFSG.Sporadic.J4.Local
+import Certificates.Kernel.J4Count.HOrder
 
 public noncomputable section
 
@@ -31,7 +32,7 @@ theorem exists_decomp
     (c : J) : ∃ l < 7, ∃ h ∈ H, ∃ h' ∈ H, c = h * (mRep l)⁻¹ * h' := by
   obtain ⟨l, hl, h, hh, h', hh', e⟩ := j4Facts.cosets c
   rw [pathElt_eq_mRep hl] at e
-  exact ⟨l, hl, h, H_eq_Hj ▸ hh, h', H_eq_Hj ▸ hh', e⟩
+  exact ⟨l, hl, h, CertificateChecks.KernelJ4Count.H_eq_Hj' ▸ hh, h', CertificateChecks.KernelJ4Count.H_eq_Hj' ▸ hh', e⟩
 
 theorem conj_η14_mem
     {h : J} (hh : h ∈ H) : h * η 14 * h⁻¹ ∈ conjOrbit K (η 14) := by

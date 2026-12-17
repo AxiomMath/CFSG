@@ -2,6 +2,7 @@ module
 
 public import CFSG.ClassicalInvolution.SmallCases.Hat2A7S8Alpha
 public import CFSG.ClassicalInvolution.SmallCases.Hat2A7S7F0
+import CFSG.Shared.ClassicalInvolution.AschTight.Sec6GenAPI
 
 public section
 
@@ -102,11 +103,11 @@ theorem sframe_of_sylows (hΩ : HypOmegaGen Ω) {K K' J R R' T : Subgroup G} {z 
   have hzK' : IsUniqueInvolution K' z := isUniqueInvolution_of_mem_twinSet hz hK'
   have hxK : x ∈ K := hR.1 hx
   have hyK' : y ∈ K' := hR'.1 hy
-  have hsqx : x * x = z := T7A.sq_eq_of_orderOf_four hz hxK hx4
-  have hsqy : y * y = z := T7A.sq_eq_of_orderOf_four hzK' hyK' hy4
+  have hsqx : x * x = z := Uniform.U4.mul_self_eq_of_orderOf_four hz hxK hx4
+  have hsqy : y * y = z := Uniform.U4.mul_self_eq_of_orderOf_four hzK' hyK' hy4
   have hcxy : x * y = y * x := hRR' x hx y hy
   have hxK' : x ∉ K' := fun h =>
-    Hat2A7S.T7X.not_mem_inf_of_orderOf_four hΩ hK hK'Ω hne hx4 hxK h
+    A7T22.Hyp22Core.not_mem_of_orderOf_four hΩ hK hK'Ω hne hx4 hxK h
   have hu2 : (x * y) * (x * y) = 1 := by
     calc (x * y) * (x * y) = x * (y * x) * y := by group
       _ = x * (x * y) * y := by rw [← hcxy]
@@ -156,9 +157,9 @@ theorem exists_sframe (hΩ : HypOmegaGen Ω) {K K' J : Subgroup G} {z t : G} (hK
     ∃ u : G, SFrame Ω K K' J z u t := by
   obtain ⟨S, R, R', T, hR, hR', hT, -, -, -, hRR', hRT, hR'T⟩ :=
     Hat2A7S.exists_twinSylow hΩ hK hz hK' hne hJ
-  obtain ⟨x, hx, hx4⟩ := Hat2A7M.P25.exists_orderOf_eq_four_of_mem_RSet hΩ
+  obtain ⟨x, hx, hx4⟩ := T7F25.P25.exists_orderOf_eq_four_of_mem_RSet hΩ
     (mem_RSet_of_isSylow2In hK hR)
-  obtain ⟨y, hy, hy4⟩ := Hat2A7M.P25.exists_orderOf_eq_four_of_mem_RSet hΩ
+  obtain ⟨y, hy, hy4⟩ := T7F25.P25.exists_orderOf_eq_four_of_mem_RSet hΩ
     (mem_RSet_of_isSylow2In hK'.1 hR')
   exact ⟨x * y, sframe_of_sylows hΩ hK hz hK' hne hJ ht hR hR' hT hRR' hRT hR'T hx hy hx4 hy4⟩
 
@@ -242,7 +243,7 @@ theorem sframe_hyp51 (hs : Hat2A7S.Pre2A7 Ω K₀) (h : SFrame Ω K K' J z u t) 
   by_cases hct : c = t ∨ c = z * t
   · refine ⟨K, z, hd.hz, Subgroup.subset_closure (by simp), ?_, ?_⟩
     · intro hzc
-      rcases T7A.eq_one_or_eq_of_mem_zpowers hcord hzc with h1 | h1
+      rcases eq_one_or_eq_of_mem_zpowers_two hcord hzc with h1 | h1
       · exact hd.hz.ne_one h1
       · rcases hct with hct | hct
         · exact hd.t_ne_z (by rw [← hct, ← h1])
@@ -258,7 +259,7 @@ theorem sframe_hyp51 (hs : Hat2A7S.Pre2A7 Ω K₀) (h : SFrame Ω K K' J z u t) 
     refine ⟨J, t, hd.ht, Subgroup.subset_closure (by simp), ?_,
       xMem_of_centralizes_sylow hΩ hJΩ hT (hTc c hcB)⟩
     intro htc
-    rcases T7A.eq_one_or_eq_of_mem_zpowers hcord htc with h1 | h1
+    rcases eq_one_or_eq_of_mem_zpowers_two hcord htc with h1 | h1
     · exact hd.ht.ne_one h1
     · exact hct.1 h1.symm
 

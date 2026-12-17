@@ -3,6 +3,8 @@ module
 public import CFSG.RankThree.PartTwo.Sec11.Skeleton
 public import CFSG.RankThree.PartTwo.Sec11.DataExistsAct
 public import CFSG.RankThree.PartTwo.Sec11.RFacts
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -27,11 +29,6 @@ theorem exists_surjective_of_mulEquiv_prod {T M : Type*} [Group T] [Mul M]
     ∃ f : T →* Multiplicative (ZMod 3), Function.Surjective f :=
   ⟨MonoidHom.mk' (fun x => (e x).1) (fun x y => congrArg Prod.fst (map_mul e x y)),
     fun z => ⟨e.symm (z, (e 1).2), by simp⟩⟩
-
-omit [Finite G] in
-theorem mem_centralizer_of_le {D : Subgroup G} {y : G}
-    (h : D ≤ Subgroup.centralizer ({y} : Set G)) : y ∈ Subgroup.centralizer (D : Set G) :=
-  Subgroup.mem_centralizer_iff.mpr fun _ he => Subgroup.mem_centralizer_singleton_iff.mp (h he)
 
 theorem exists_conj_mem_normalizer {R D W K : Subgroup G} {g : G} (hgW : g ∈ W)
     (hgD : g ∈ Subgroup.normalizer (D : Set G)) (hg3 : ∃ k : ℕ, g ^ 3 ^ k = 1)
@@ -82,20 +79,6 @@ theorem exists_conj_mem_normalizer {R D W K : Subgroup G} {g : G} (hgW : g ∈ W
   rw [e]
   exact h3
 
-theorem sec11K_map_conj {L : Subgroup G} {n : G} (hn : n ∈ Subgroup.normalizer (L : Set G))
-    (a : G) : sec11K L (MulAut.conj n a) = (sec11K L a).map (MulAut.conj n).toMonoidHom := by
-  unfold sec11K
-  rw [GroupTheory.SteinbergBY.map_inSubgroup_perfectResidual_of_injective _
-    (MulAut.conj n).injective]
-  congr 1
-  have hL : L.map (MulAut.conj n).toMonoidHom = L := Subgroup.mem_normalizer_iff_map_conj_eq.mp hn
-  rw [Subgroup.map_inf _ _ _ (MulAut.conj n).injective, map_centralizer_singleton, hL]
-
-omit [Finite G] in
-theorem coe_normalizerMonoidHom_apply {A : Subgroup G} (w : Subgroup.normalizer (A : Set G))
-    (z : A) : ((A.normalizerMonoidHom w z : A) : G) = (w : G) * z * (w : G)⁻¹ :=
-  rfl
-
 end ChooseG
 
 open ChooseG
@@ -138,7 +121,7 @@ theorem Sec11Std.autIn_facts (h119 : Item119) (h45 : Sec4.Item4_5) (h : Sec11Std
   · refine ⟨Or.inl hS, ?_⟩
     rintro ⟨-, hcY⟩
     obtain ⟨hcN, hnot⟩ := hf.inducesOuterTheta Y (by intro h; cases h)
-    exact hnot ⟨_, (thetaQuotMulAut_compAction_of_mem Y hcY).symm⟩
+    exact hnot ⟨_, (AGLEmbeddingD2.Wilson.Coordinator.KF418.thetaQuot_eq_conj Y hcY).symm⟩
   · refine ⟨Or.inr hD, ?_⟩
     rcases h2 with ⟨q, hq, ⟨e⟩⟩ | ⟨q, hq, ⟨e⟩⟩
     · exact h.not_mem_of_sec11YA hA hdY (exists_surjective_of_mulEquiv_prod e)
@@ -300,7 +283,7 @@ theorem Sec11Std.exists_choice_g (h45 : Sec4.Item4_5) (h113 : Item113) (h117 : I
     by_cases h3 : (3 : ℤ) ∣ β
     · apply hne
       have h1 : g₁ * c * g₁⁻¹ * c⁻¹ = 1 := by
-        rw [← hβ, ActOnA.zpow_eq_one_of_dvd (hexp d hdA) h3]
+        rw [← hβ, zpow_eq_one_of_three_dvd (hexp d hdA) h3]
       calc g₁ * c * g₁⁻¹ = (g₁ * c * g₁⁻¹ * c⁻¹) * c := by group
         _ = c := by rw [h1, one_mul]
     · exact hdc (ActOnA.mem_of_zpow_mem (hexp d hdA) huc h3)
@@ -321,7 +304,7 @@ theorem Sec11Std.exists_choice_g (h45 : Sec4.Item4_5) (h113 : Item113) (h117 : I
     exact hle hz
   have hRCD : R ≤ Subgroup.normalizer (A : Set G) ⊓ Subgroup.centralizer (D : Set G) := by
     intro y hy
-    refine ⟨hRW hy, ChooseG.mem_centralizer_of_le ?_⟩
+    refine ⟨hRW hy, mem_centralizer_of_le ?_⟩
     obtain ⟨k, hk⟩ := hR3 ⟨y, hy⟩
     have hyk : y ^ 3 ^ k = 1 := by simpa using congrArg Subtype.val hk
     rw [hD, Subgroup.closure_le]
@@ -341,7 +324,7 @@ theorem Sec11Std.exists_choice_g (h45 : Sec4.Item4_5) (h113 : Item113) (h117 : I
     have hzc : z * c = c * z := (Subgroup.mem_centralizer_iff.mp hz.2 c hcD).symm
     have hzC : z ∈ Subgroup.centralizer ({c} : Set G) :=
       Subgroup.mem_centralizer_singleton_iff.mpr hzc
-    rw [GroupTheory.SteinbergBY.centralizer_singleton_eq_centralizer_zpowers] at hzC
+    rw [centralizer_singleton_eq_centralizer_zpowers] at hzC
     exact Subgroup.centralizer_le_normalizer _ hzC
   have hg₁D : g₁ ∈ Subgroup.normalizer (D : Set G) := by
     refine Subgroup.mem_normalizer_fintype fun z hz => ?_

@@ -28,11 +28,6 @@ theorem InspPair.map (e : G ≃* H) {D R : Subgroup G} (h : InspPair ℓ D R) :
           Subgroup.map_equiv_normalizer_eq R e
   · rw [← Subgroup.map_commutator, hk]
 
-theorem card_zpowers_three {b : G} (hb3 : b ^ 3 = 1) (hb1 : b ≠ 1) :
-    Nat.card (Subgroup.zpowers b) = 3 := by
-  rw [Nat.card_zpowers]
-  exact orderOf_eq_prime hb3 hb1
-
 theorem inspPair_of_triple [Finite G] {b z : G} {ℓ k : ℕ} (hℓ : ℓ.Prime) (hb3 : b ^ 3 = 1)
     (hz : z ^ ℓ = 1) (hz1 : z ≠ 1) (hk : b * z * b⁻¹ = z ^ k) (hk1 : ¬ ℓ ∣ k - 1) :
     InspPair ℓ (Subgroup.zpowers b) (Subgroup.zpowers z) := by

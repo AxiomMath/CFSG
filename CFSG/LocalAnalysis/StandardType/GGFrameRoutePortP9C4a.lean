@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.StandardType.GGFrameRoutePortP9CRotSC
+import CFSG.Mathlib.Order.Hom.PowersetCard
 
 public section
 
@@ -134,7 +135,7 @@ theorem P9_C4a_rank_eq (hK : Nat.card K = 4) {E : Type*} [Group E]
   have hcardE : Nat.card E = Nat.card (Fin t → Kˣ) := Nat.card_congr α.toEquiv
   have hcardK : Nat.card (Fin t → Kˣ) = 3 ^ t := by
     rw [Nat.card_pi]
-    simp [P9_card_units hK]
+    simp [card_units_three hK]
   have h3 : 3 ^ r = 3 ^ t := by
     rw [← hcard, hcardE, hcardK]
   exact Nat.pow_right_injective (by norm_num : 2 ≤ 3) h3

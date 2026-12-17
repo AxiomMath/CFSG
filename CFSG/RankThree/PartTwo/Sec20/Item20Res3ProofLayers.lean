@@ -37,19 +37,16 @@ import CFSG.LocalAnalysis.SectionRank.EvenCover.Catalog
 import CFSG.LocalAnalysis.SectionRank.LargeRee.SuzukiData
 import CFSG.LocalAnalysis.SectionRank.OddCover.CatalogOdd
 import CFSG.LocalAnalysis.SectionRank.SectionAssemblyBase
-import CFSG.LocalAnalysis.SectionRank.Sporadic.J4LocalBase
 import CFSG.LocalAnalysis.SectionRank.Sporadic.MathieuLocalBase
 import CFSG.LocalAnalysis.SectionRank.TitsCover
 import CFSG.LocalAnalysis.ZStar.BrauerSylowFusion
 import CFSG.LocalAnalysis.ZStar.PrincipalBlockTraceApplication
 import CFSG.Open.SplitBNPair
-import CFSG.Quasithin.Background.A3Components
 import CFSG.Quasithin.Background.A3ComponentsAmbient
 import CFSG.Quasithin.Background.A3Structure312Defs
 import CFSG.Quasithin.Background.B1Basic
 import CFSG.Quasithin.Background.B2FactorizationResidual
 import CFSG.Quasithin.Background.B4Statement
-import CFSG.Quasithin.Background.E1
 import CFSG.Quasithin.Background.E1Sec4
 import CFSG.Quasithin.Background.E1Sec5
 import CFSG.Quasithin.Background.E1Sec8
@@ -72,16 +69,10 @@ import CFSG.RankThree.PartTwo.Sec20.Step2051SylowProof
 import CFSG.RankThree.PartTwo.Sec20.Step2053Proof
 import CFSG.RankThree.PartTwo.Sec4.Census.Interface
 import CFSG.Sporadic.Bridge.Catalogue
-import CFSG.Sporadic.Bridge.M11CheckInputs
 import CFSG.Sporadic.Mathieu.M12
-import CFSG.Sporadic.Presentation.Co2Base
-import CFSG.Sporadic.Presentation.Co2Cover
-import CFSG.Sporadic.Presentation.Co2Fusion
 import CFSG.Sporadic.Presentation.Co2FusionInputs
-import CFSG.Sporadic.Presentation.McLExactData
 import CFSG.Sporadic.Presentation.McLExactInputs
 import CFSG.StronglyEmbedded
-import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.External.Huppert.IV.theorem_5_4
 import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.External.Isaacs.VII.lemma_7_7
 import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.SE.Proposition82Orbit
 import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.SE.Section11Lemma115Torus
@@ -90,6 +81,16 @@ import CFSG.YGroups.DCE.B433Check
 import Certificates.Certificate43
 import Certificates.Certificate9124
 import TauCeti.GroupTheory.SpecificGroups.CFSG.TypeC.Agreement
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import Certificates.Certificate9102
+import Certificates.Certificate9103
+import CFSG.Certificates.KernelBound
+import Certificates.Data.CFSGNative.SectionRank.J4Local
+meta import Certificates.Data.CFSGNative.SectionRank.J4Local
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Shared.Mathlib.FieldTheory.Normal.Defs_7
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
 
 public section
 
@@ -104,13 +105,6 @@ namespace Res3
 section General
 
 variable {G : Type*} [Group G]
-
-theorem le_normalizer_of_commute {H K : Subgroup G} (h : ∀ x ∈ H, ∀ y ∈ K, x * y = y * x) :
-    H ≤ Subgroup.normalizer (K : Set G) := by
-  apply le_normalizer_of_forall_conj_mem
-  intro x hx y hy
-  rw [h x hx y hy, mul_inv_cancel_right]
-  exact hy
 
 theorem conj_commutatorElement_eq {k v b : G}
     (h : ⁅k, b⁆ * (b * (k * v * k⁻¹)⁻¹ * b⁻¹) = (b * (k * v * k⁻¹)⁻¹ * b⁻¹) * ⁅k, b⁆) :
@@ -128,7 +122,7 @@ theorem le_normalizer_commutator_of_comm {Ω V K B : Subgroup G} (hVΩ : V ≤ �
     (hKV : K ≤ Subgroup.normalizer (V : Set G)) (hBV : B ≤ Subgroup.normalizer (V : Set G))
     (hKB : ∀ k ∈ K, ∀ b ∈ B, ∀ ω ∈ Ω, ⁅k, b⁆ * ω = ω * ⁅k, b⁆) :
     K ≤ Subgroup.normalizer ((⁅V, B⁆ : Subgroup G) : Set G) := by
-  apply le_normalizer_of_forall_conj_mem
+  apply HardMathSupport.Timmesfeld.Balance.Alt.le_normalizer_of_forward
   intro k hk x hx
   have hle : ⁅V, B⁆ ≤ (⁅V, B⁆ : Subgroup G).comap (MulAut.conj k).toMonoidHom := by
     rw [Subgroup.commutator_le]
@@ -164,7 +158,7 @@ theorem le_normalizer_inf_centralizer {Ω W K B : Subgroup G} {D : Set G} (hDB :
     (hWΩ : W ≤ Ω) (hKW : K ≤ Subgroup.normalizer (W : Set G))
     (hKB : ∀ k ∈ K, ∀ b ∈ B, ∀ ω ∈ Ω, ⁅k, b⁆ * ω = ω * ⁅k, b⁆) :
     K ≤ Subgroup.normalizer ((W ⊓ Subgroup.centralizer D : Subgroup G) : Set G) := by
-  apply le_normalizer_of_forall_conj_mem
+  apply HardMathSupport.Timmesfeld.Balance.Alt.le_normalizer_of_forward
   intro k hk x hx
   obtain ⟨hxW, hxD⟩ := Subgroup.mem_inf.mp hx
   refine Subgroup.mem_inf.mpr ⟨(Subgroup.mem_normalizer_iff.mp (hKW hk) x).mp hxW, ?_⟩
@@ -217,10 +211,10 @@ theorem exists_layers {Ω Z K B : Subgroup G} {S : Set G}
   set V := ⁅Z, K⁆ with hV
   set U := ⁅V, B⁆ with hU
   have hVΩ : V ≤ Ω := commutator_le_of_le_of_le_normalizer hZΩ hKΩ
-  have hKV : K ≤ Subgroup.normalizer (V : Set G) := le_normalizer_commutator_right Z K
+  have hKV : K ≤ Subgroup.normalizer (V : Set G) := Subgroup.normalizer_commutator_ge_right Z K
   have hUV : U ≤ V := commutator_le_left_of_le_normalizer hBV
   have hUΩ : U ≤ Ω := hUV.trans hVΩ
-  have hBU : B ≤ Subgroup.normalizer (U : Set G) := le_normalizer_commutator_right V B
+  have hBU : B ≤ Subgroup.normalizer (U : Set G) := Subgroup.normalizer_commutator_ge_right V B
   have hKU : K ≤ Subgroup.normalizer (U : Set G) := le_normalizer_commutator_of_comm hVΩ hKV hBV hKB
   have hcop : ∀ W : Subgroup G, W ≤ Ω → Nat.Coprime (Nat.card B) (Nat.card W) := by
     intro W hW
@@ -357,7 +351,7 @@ theorem exists_layers {Ω Z K B : Subgroup G} {S : Set G}
     intro d hdB hd1
     refine ⟨hall d hdB hd1, commutator_le_left_of_le_normalizer
       (le_normalizer_inf_centralizer (Set.singleton_subset_iff.mpr hdB) hUΩ hKU hKB),
-      le_normalizer_commutator_right _ K,
+      Subgroup.normalizer_commutator_ge_right _ K,
       commutator_le_commutator_commutator hK hS hΩc hΩ2 hKΩ (inf_le_left.trans hUΩ)⟩
   obtain ⟨hY₀ne, hY₀le, hY₀K, hY₀p⟩ := hY d₀ hd₀B hd₀1
   obtain ⟨hY₂ne, hY₂le, hY₂K, hY₂p⟩ := hY y₀ hd₂B hd₂1
@@ -393,7 +387,7 @@ theorem exists_layers {Ω Z K B : Subgroup G} {S : Set G}
     have hx02 : x ∈ Y₀ ⊔ Y₂ := h ▸ (le_sup_right : Y₃ ≤ Y₀ ⊔ Y₂ ⊔ Y₃) hx
     have hx' : x ∈ (Y₀ : Set G) * (Y₂ : Set G) := by
       rw [← Subgroup.coe_mul_of_left_le_normalizer_right Y₀ Y₂
-        (le_normalizer_of_commute fun a ha b hb => hΩc a (hYΩ ha) b (hYΩ hb))]
+        (shift_le_normalizer_of_comm fun a ha b hb => hΩc a (hYΩ ha) b (hYΩ hb))]
       exact hx02
     obtain ⟨y, hy, z, hz, hyz⟩ := hx'
     obtain ⟨hxU, hx3⟩ := hmem (hY₃le hx)
@@ -415,7 +409,7 @@ theorem omegaZOf_props (Q : Subgroup G) :
       ∀ x ∈ Sec3.omegaZOf Q, ∀ q ∈ Q, q * x = x * q := by
   have key : ∀ x ∈ Sec3.omegaZOf Q, x ∈ Q ∧ x * x = 1 ∧ ∀ q ∈ Q, q * x = x * q := by
     rintro _ ⟨w, hw, rfl⟩
-    rw [SetLike.mem_coe, mem_omegaOneCenter_top_iff] at hw
+    rw [SetLike.mem_coe, Sec18.Item181ThreeProof.mem_omegaOneCenter_top_iff] at hw
     refine ⟨w.2, ?_, fun q hq => ?_⟩
     · have := congrArg Subtype.val hw.2
       rwa [Subgroup.coe_pow, pow_two] at this

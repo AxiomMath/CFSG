@@ -17,6 +17,7 @@ public import CFSG.LargeExtraspecial.A2ModOrd
 public import CFSG.LocalAnalysis.ComponentInitial.SymplecticFlagOrder
 public import CFSG.Adapters.StatedClassicalUnitaryOrders
 public import CFSG.ClassicalGroups.Symplectic.DiagonalTorusRank
+import CFSG.Mathlib.FieldTheory.Finite.GaloisField
 
 public section
 
@@ -157,7 +158,7 @@ theorem rckSpSiegel_of_shortAt_model
       spB m x y = 0 ∧ SpSiegel x y (eta rJ) := by
   classical
   have hZsp : Subgroup.center ↥(StatedSp m (GaloisField 2 1)) = ⊥ :=
-    CFSG.ClassicalGroups.Symplectic.center_statedSp_eq_bot_of_charP_two (by omega)
+    Timmesfeld.Transvection.center_statedSp_eq_bot (by omega)
   have hZJ : Subgroup.center Jb = ⊥ := by
     rw [eq_bot_iff]
     intro z hz
@@ -337,7 +338,7 @@ theorem rckSpSiegel_of_shortAt_model
       simpa [Matrix.mulVec_single_one, Matrix.one_apply, Pi.single_apply, eq_comm] using h'
     exact hs0ne hs0_one
   have hc1 : c = 1 := by
-    rcases rck1416_gf2_eq_zero_or_one c with h0 | h1
+    rcases gf2_eq_zero_or_one c with h0 | h1
     · exact absurd h0 hc0
     · exact h1
   have hsp : SpSiegel a₁ a₂ s0 := by

@@ -4,6 +4,10 @@ public import CFSG.Quasithin.EmptyFaithful.S146C4
 public import CFSG.Quasithin.EmptyFaithful.S146C1
 public import CFSG.Quasithin.EmptyFaithful.S146C3
 public import CFSG.Quasithin.Vol2.Ch1Faithful
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.GroupTheory.Index
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.FieldTheory.Normal.Defs_7
 
 public section
 
@@ -57,23 +61,11 @@ theorem le_sup_of_relIndex_le_eight {U U₁ D Z : Subgroup G}
       _ = (8 * Nat.card Z) * Nat.card D := by rw [← e1]
       _ = 8 * (Nat.card Z * Nat.card D) := by ring
   have hmul := Subgroup.relIndex_mul_relIndex D (U₁ ⊔ D) U le_sup_right (sup_le hU₁ hD)
-  have hpos : 0 < (U₁ ⊔ D).relIndex U := Nat.pos_of_ne_zero (relIndex_ne_zero_fin _ _)
+  have hpos : 0 < (U₁ ⊔ D).relIndex U := Nat.pos_of_ne_zero (Stroth.s1_relIndex_ne_zero _ _)
   have h1 : (U₁ ⊔ D).relIndex U = 1 := by
     rw [hr] at hmul
     omega
   exact Subgroup.relIndex_eq_one.mp h1
-
-omit [Finite G] in
-theorem normalizer_le_normalizer_centralizer' {Q : Subgroup G} :
-    Subgroup.normalizer (Q : Set G) ≤
-      Subgroup.normalizer ((Subgroup.centralizer (Q : Set G) : Subgroup G) : Set G) := by
-  intro g hg
-  rw [Subgroup.mem_normalizer_iff]
-  intro c
-  refine ⟨fun hc => conj_mem_centralizer hg hc, fun hc => ?_⟩
-  have h1 := conj_mem_centralizer (Subgroup.inv_mem _ hg) hc
-  have e : g⁻¹ * (g * c * g⁻¹) * g⁻¹⁻¹ = c := by group
-  rwa [e] at h1
 
 theorem Setting146.four_le_mIdx_of_bdata {T M : Subgroup G} (S : Setting146 G T M) (h5 : Stage1461Five)
     (hB : HypB146 T M) {K U₁ U₂ : Subgroup G} {s u : G} (hd : BData146 T M K U₁ U₂ s u) :
@@ -121,7 +113,7 @@ theorem Setting146.four_le_mIdx_of_bdata {T M : Subgroup G} (S : Setting146 G T 
     hd.dec.sup
   have hUU₁ : U₁ ≤ conjClosure (VZ T M) (mcOf T) ∧ U₂ ≤ conjClosure (VZ T M) (mcOf T) := by
     have h1 : ⁅conjClosure (VZ T M) (mcOf T), K⁆ ≤ conjClosure (VZ T M) (mcOf T) :=
-      S145.commutator_le_of_le_normalizer hKU
+      commutator_le_left_of_le_normalizer hKU
     have h2 : U₁ ⊔ U₂ ≤ conjClosure (VZ T M) (mcOf T) := by
       rw [← hsup]
       exact sup_le h1 hZU
@@ -135,7 +127,7 @@ theorem Setting146.four_le_mIdx_of_bdata {T M : Subgroup G} (S : Setting146 G T 
         exact Subgroup.one_mem _
       comm := fun a ha b hb => by
         have e : a * b * a⁻¹ * b⁻¹ = 1 := by
-          rw [isElemAbelian_comm hUab (hUU₁.1 ha) (hUU₁.1 hb)]
+          rw [StandardType.a8nr_comm_of_mem hUab (hUU₁.1 ha) (hUU₁.1 hb)]
           group
         rw [e]
         exact Subgroup.one_mem _
@@ -157,8 +149,8 @@ theorem Setting146.four_le_mIdx_of_bdata {T M : Subgroup G} (S : Setting146 G T 
       rw [Subgroup.mem_centralizer_iff]
       intro q hq
       exact (Subgroup.mem_centralizer_iff.mp
-        (le_centralizer_quasithinOmegaOneCenter T (hQT hq)) w hw).symm
-  have hG₁C := normalizer_le_normalizer_centralizer' (Q := pCoreOf 2 (mcOf T))
+        (H13.A5.T_le_centralizer_omegaOneCenter T (hQT hq)) w hw).symm
+  have hG₁C := normalizer_le_normalizer_centralizer_self (K := pCoreOf 2 (mcOf T))
   have hKC : K ≤ Subgroup.normalizer
       ((Subgroup.centralizer (pCoreOf 2 (mcOf T) : Set G) : Subgroup G) : Set G) :=
     fun k hk => hG₁C (hG₁Q (hKG hk))
@@ -167,7 +159,7 @@ theorem Setting146.four_le_mIdx_of_bdata {T M : Subgroup G} (S : Setting146 G T 
     have hU₂C : U₂ ≤ Subgroup.centralizer (pCoreOf 2 (mcOf T) : Set G) := by
       intro x hx
       have hx' : s⁻¹ * x * s ∈ U₁ := mem_conjSub.mp (hd.dec.conj ▸ hx)
-      have h1 := conj_mem_centralizer (hG₁Q hsG) (hU₁C hx')
+      have h1 := EvenSporadicStandard.ThStd.normalizer_conj_mem_centralizer (hG₁Q hsG) (hU₁C hx')
       have e : s * (s⁻¹ * x * s) * s⁻¹ = x := by group
       rwa [e] at h1
     have hSC : ⁅conjClosure (VZ T M) (mcOf T), K⁆ ≤
@@ -186,7 +178,7 @@ theorem Setting146.four_le_mIdx_of_bdata {T M : Subgroup G} (S : Setting146 G T 
     rintro x ⟨hx2, hxC⟩
     have hx1 : s⁻¹ * x * s ∈ U₁ := mem_conjSub.mp (hd.dec.conj ▸ hx2)
     have hxC' : s⁻¹ * x * s ∈ Subgroup.centralizer (pCoreOf 2 (mcOf T) : Set G) := by
-      have h1 := conj_mem_centralizer (Subgroup.inv_mem _ (hG₁Q hsG)) hxC
+      have h1 := EvenSporadicStandard.ThStd.normalizer_conj_mem_centralizer (Subgroup.inv_mem _ (hG₁Q hsG)) hxC
       simpa using h1
     have h1 : s⁻¹ * x * s ∈ quasithinOmegaOneCenter T := hE₁ ⟨hx1, hxC'⟩
     have h2 := (Subgroup.mem_normalizer_iff.mp (hG₁Z hsG) _).mp h1
@@ -220,7 +212,7 @@ theorem Setting146.four_le_mIdx_of_bdata {T M : Subgroup G} (S : Setting146 G T 
           Nat.pow_le_pow_right (by norm_num) (by omega)
       _ = 8 := by norm_num
   have hsup₁ : conjClosure (VZ T M) (mcOf T) ≤ U₁ ⊔ D :=
-    le_sup_of_relIndex_le_eight (fun x hx y hy => isElemAbelian_comm hUab hx hy) hUU₁.1 hDU
+    le_sup_of_relIndex_le_eight (fun x hx y hy => StandardType.a8nr_comm_of_mem hUab hx hy) hUU₁.1 hDU
       hSec.le hinf₁ hSec.card hle8
   have hZU₂ : quasithinOmegaOneCenter T ≤ conjSub s U₁ := hd.dec.conj ▸ hd.dec.Z₂
   have hVU : U₁ ⊔ D ≤ conjClosure (VZ T M) (mcOf T) := sup_le hUU₁.1 hDU
@@ -228,7 +220,7 @@ theorem Setting146.four_le_mIdx_of_bdata {T M : Subgroup G} (S : Setting146 G T 
     (by rw [← hd.dec.conj]; exact hE₂D) (by rw [← hd.dec.conj]; exact hUU₁.2.trans hsup₁)
     (fun x hx y hy => ?_) (fun x hx => ?_)
   · have e : x * y * x⁻¹ * y⁻¹ = 1 := by
-      rw [isElemAbelian_comm hUab (hVU hx) (hVU hy)]
+      rw [StandardType.a8nr_comm_of_mem hUab (hVU hx) (hVU hy)]
       group
     rw [e]
     exact Subgroup.one_mem _

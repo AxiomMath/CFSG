@@ -5,6 +5,8 @@ public import CFSG.ClassicalInvolution.Q3.Q3EXD4Model
 public import CFSG.ClassicalInvolution.RouteD.ExoticSingleGeom
 public import CFSG.ClassicalInvolution.RouteD.ExoticSingleClique
 public import CFSG.ClassicalInvolution.Q3.Q3WMain
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -41,7 +43,7 @@ variable {π : X →* Y} {𝓕 : Set (Subgroup X)} {𝓖 : Set (Subgroup Y)}
 
 theorem Central3.map_inj (h : Central3 π 𝓕 𝓖) {R R' : Subgroup X} (hR : R ∈ 𝓕) (hR' : R' ∈ 𝓕)
     (e : R.map π = R'.map π) : R = R' :=
-  eq_of_map_eq_gen3 π h.ker_le h.k3 (h.gen R hR) (h.gen R' hR') e
+  Uniform.eq_of_map_eq_of_gen3 π h.ker_le h.k3 (h.gen R hR) (h.gen R' hR') e
 
 theorem Central3.commutes_iff (h : Central3 π 𝓕 𝓖) {R R' : Subgroup X} (hR : R ∈ 𝓕) :
     Commutes (R.map π) (R'.map π) ↔ Commutes R R' :=
@@ -236,7 +238,7 @@ theorem central3_of_ctx3 [Finite (spinGroup Q)] (c : SpinCtx3 Q 𝓕)
     have := c.hdim
     omega
   have : Nontrivial (ι → 𝔽₃) := Module.finrank_pos_iff.mp hpos
-  have hcorr := spin_fund_correspondence odd_natCard_galoisField_three c.hQ hR₀ hconj
+  have hcorr := spin_fund_correspondence Quasithin.Ch3E213M.OLB.odd_card_gf3 c.hQ hR₀ hconj
     (fun R hR => hsingle _ hR₀ R hR) fr₀ himg hperp
   refine ⟨ker_spinAction_le_center Q, ?_, c.hG3, ?_, hcorr.1, hcorr.2⟩
   · intro x hx h3
@@ -250,7 +252,7 @@ theorem central3_of_ctx3 [Finite (spinGroup Q)] (c : SpinCtx3 Q 𝓕)
     have hcard : Nat.card R = Nat.card (R.map (spinAction Q)) := by
       rw [hfr, Nat.card_congr e.toEquiv]
       exact (Nat.card_congr (MonoidHom.ofInjective fr.La_injective).toEquiv)
-    exact injOn_of_natCard_map3 (spinAction Q) hcard r hr 1 R.one_mem
+    exact injOn_of_natCard_map (spinAction Q) hcard r hr 1 R.one_mem
       (h1.trans (map_one _).symm)
 
 end Ctx

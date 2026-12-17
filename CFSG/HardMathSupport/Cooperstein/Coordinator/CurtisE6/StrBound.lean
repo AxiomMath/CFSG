@@ -2,6 +2,7 @@ module
 
 public import CFSG.HardMathSupport.Cooperstein.Coordinator.CurtisE6.StrWts
 public import CFSG.HardMathSupport.Cooperstein.Coordinator.CurtisE6.Strings
+import CFSG.Mathlib.FieldTheory.PrimeField
 
 set_option linter.unusedSectionVars false
 set_option linter.unusedVariables false
@@ -19,23 +20,6 @@ open scoped MatrixGroups
 
 variable {K : Type} [Field K] [Finite K] [CharP K 2]
   {k : Type} [Field k] [Algebra K k] [CharP k 2] {V : Type} [AddCommGroup V] [Module k V]
-
-theorem dvd_of_forall_pow_eq {n : ℕ} (hK : Nat.card K = 2 ^ n) {b b' : ℕ} (hb : b ≤ b')
-    (h : ∀ z : Kˣ, (algebraMap K k (z : K)) ^ b = (algebraMap K k (z : K)) ^ b') :
-    (2 ^ n - 1) ∣ b' - b := by
-  obtain ⟨γ, hγ⟩ := IsCyclic.exists_generator (α := Kˣ)
-  have hord : orderOf γ = 2 ^ n - 1 := by
-    rw [orderOf_eq_card_of_forall_mem_zpowers hγ, Nat.card_units, hK]
-  have hinj : Function.Injective (Units.map (algebraMap K k).toMonoidHom) :=
-    Units.map_injective (algebraMap K k).injective
-  have hmod : orderOf (Units.map (algebraMap K k).toMonoidHom γ) = 2 ^ n - 1 :=
-    (orderOf_injective _ hinj γ).trans hord
-  have h2 : (Units.map (algebraMap K k).toMonoidHom γ) ^ b =
-      (Units.map (algebraMap K k).toMonoidHom γ) ^ b' := by
-    refine Units.ext ?_
-    simpa using h γ
-  rw [pow_eq_pow_iff_modEq, hmod] at h2
-  exact (Nat.modEq_iff_dvd' hb).1 h2
 
 theorem string_nonempty {n : ℕ} (hn : 1 ≤ n) (hK : Nat.card K = 2 ^ n)
     {ρ : Representation k ↥(e6Data_valid.minGroup K) V} {y : V}

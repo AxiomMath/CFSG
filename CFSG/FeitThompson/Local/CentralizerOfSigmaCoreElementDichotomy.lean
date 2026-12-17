@@ -15,6 +15,7 @@ import CFSG.FeitThompson.Local.SigmaPrimeNormalizerOutsideComplement
 import CFSG.FeitThompson.Local.KappaPrimeLineFixedEquivalence
 import CFSG.FeitThompson.Foundations.OrderDescentProperSubgroup
 public import CFSG.FeitThompson.Definitions.KernelFilteredIrreducibleCharacters
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 namespace CFSG.FeitThompson.Proofs
 
@@ -107,12 +108,12 @@ theorem FTS_core_centralizing_external_element_dichotomy
       hy1 (Subgroup.mem_bot.1 (h ▸ mem_zpowers y))
     have hcent : centIn (sigmaCore M) ((zpowers y : Subgroup G) : Set G) ≠ ⊥ := by
       rw [CFSG.FeitThompson.Prep09.centIn_def,
-        centralizer_coe_zpowers]
+        centralizer_zpowers_om]
       exact hCy
     have hres := FTS_tau_two_subgroup_centralizer_unique h₂ h₃ G hG09 M hcoatom (zpowers y) hyzM
       hyne (by rw [Nat.card_zpowers]; exact hτ) hcent
     refine Or.inr ⟨hτ, ?_⟩
-    rw [← centralizer_coe_zpowers y]
+    rw [← centralizer_zpowers_om y]
     exact hres.2
   ·
     obtain ⟨-, hrank, -⟩ := FNI_sigma_complement_prime_data h₁ G hG04 M E ⟨hcoatom, hsd⟩

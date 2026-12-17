@@ -166,8 +166,8 @@ theorem Ssub_eq_sup (z : G) (hz : z * z = 1) (T : Subgroup G) (hT : ∀ x ∈ T,
     Ssub z hz T hT = T ⊔ zpowers z := by
   refine le_antisymm ?_ (sup_le (le_Ssub z hz T hT) (zpowers_le.2 (z_mem_Ssub z hz T hT)))
   rintro x ⟨t, ht, hx | hx⟩
-  · rw [hx]; exact mem_sup_left ht
-  · rw [hx]; exact mul_mem (mem_sup_left ht) (mem_sup_right (mem_zpowers z))
+  · rw [hx]; exact Subgroup.mem_sup_left ht
+  · rw [hx]; exact mul_mem (Subgroup.mem_sup_left ht) (Subgroup.mem_sup_right (mem_zpowers z))
 
 theorem isPGroup_Ssub (z : G) (hz : z * z = 1) (hz2 : orderOf z = 2) (T : Subgroup G)
     (hT : ∀ x ∈ T, z * x * z⁻¹ ∈ T) (hP : IsPGroup 2 T) : IsPGroup 2 (Ssub z hz T hT) := by

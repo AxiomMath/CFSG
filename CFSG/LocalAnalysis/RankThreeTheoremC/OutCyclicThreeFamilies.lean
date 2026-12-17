@@ -115,19 +115,6 @@ open CFSG.Assembly.LowTwoRank CFSG.ComponentClassification.CatalogueBOrthogonalP
   CFSG.RankThree.Automorphisms
 open scoped Pointwise
 
-theorem outPNice_POmegaOdd_of_ne_two {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) {X : Type} [Group X]
-    {n r m : ℕ} (h : StatedClassicalModel X .POmegaOdd n r m) : OutPNice p X :=
-  CFSG.HardMathSupport.Timmesfeld.Tables.T1b.outPNice_POmegaOdd_all hp hp2 h
-
-theorem outPNice_POmegaPlus_ge_five_of_ne_two {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) {X : Type}
-    [Group X] {n r m : ℕ} (hn : 5 ≤ n) (h : StatedClassicalModel X .POmegaPlus n r m) :
-    OutPNice p X :=
-  CFSG.HardMathSupport.Timmesfeld.Tables.T1b.outPNice_POmegaPlus_all_ge_five hp hp2 hn h
-
-theorem outPNice_POmegaMinus_of_ne_two {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) {X : Type} [Group X]
-    {n r m : ℕ} (h : StatedClassicalModel X .POmegaMinus n r m) : OutPNice p X :=
-  CFSG.HardMathSupport.Timmesfeld.Tables.T1b.outPNice_POmegaMinus_all hp hp2 h
-
 end Models
 
 end CFSG.LocalAnalysis.RankThreeTheoremC

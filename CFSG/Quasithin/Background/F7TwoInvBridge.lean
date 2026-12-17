@@ -181,23 +181,6 @@ section Inn
 
 variable {L : Type*} [Group L]
 
-theorem mulAut_mul_conj_mul_inv (φ : MulAut L) (x : L) :
-    φ * MulAut.conj x * φ⁻¹ = MulAut.conj (φ x) := by
-  refine MulEquiv.ext fun y => ?_
-  simp [MulAut.conj_apply, map_mul, map_inv]
-
-theorem conj_injective_of_center_eq_bot (h : Subgroup.center L = ⊥) :
-    Function.Injective (MulAut.conj (G := L)) := by
-  rw [← MonoidHom.ker_eq_bot_iff, eq_bot_iff, ← h]
-  intro x hx
-  rw [MonoidHom.mem_ker] at hx
-  rw [Subgroup.mem_center_iff]
-  intro y
-  have h1 := MulEquiv.congr_fun hx y
-  rw [MulAut.conj_apply, MulAut.one_apply] at h1
-  calc y * x = x * y * x⁻¹ * x := by rw [h1]
-    _ = x * y := by group
-
 end Inn
 
 end CFSG.Quasithin.F7Two

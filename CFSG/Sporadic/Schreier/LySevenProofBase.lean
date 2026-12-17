@@ -10,7 +10,6 @@ namespace CFSG.Sporadic.LySchreier
 
 open CFSG.Sporadic.Ly CFSG.Sporadic.Ly.Native CFSG.Sporadic.LySchreier.Native
 open CFSG.Sporadic.He.Native Matrix
-open CFSG.Sporadic.Th (allIn_eq_true)
 
 theorem repM_asArr (hseed : LySeed)
     (j : ℕ) : RepM hseed (pairAt asArr j).1 (aStar hseed j) ∧
@@ -36,18 +35,6 @@ theorem aStar_mem_lyH (hseed : LySeed) {j : ℕ} (h2 : 2 ≤ j) : aStar hseed j 
   by_cases h7 : j ≤ 6
   · exact Subgroup.subset_closure ⟨j, ⟨h2, h7⟩, rfl⟩
   · rw [aStar_of_ge hseed (by omega)]; exact (lyH hseed).one_mem
-
-theorem aStar_fix
-    (hseed : LySeed)
-    {j : ℕ} (h2 : 2 ≤ j) (h7 : j < 7) :
-    aStar hseed j • CFSG.Sporadic.Ly.Omega.opE = CFSG.Sporadic.Ly.Omega.opE := by
-  have hk := (sevenFacts.gens j h2 h7).1
-  have e := keyT_actKey (pairAt asArr j).1 bpRoot_canon.1 hk
-  rw [(repM_asArr hseed j).1] at e
-  ext1
-  change mat hseed (aStar hseed j) * lyE * mat hseed (aStar hseed j)⁻¹ = lyE
-  have hE : lyE = keyT bpRootKey * lyF := by rw [keyT_bpRoot]; rfl
-  rw [hE, conj_tensor hseed, ← e]
 
 theorem aStar_mem_stabU
     (hseed : LySeed) {j : ℕ} (h2 : 2 ≤ j) (h7 : j < 7) : aStar hseed j ∈ stabU hseed :=
@@ -77,14 +64,14 @@ theorem dag_local (k : ℕ) (hk : k < hDag.size) :
       else mul7 (valsArr.getD hDag[k]!.2.1 id7) (valsArr.getD hDag[k]!.2.2 id7)) := by
   have h := sevenFacts.dagLocal
   unfold dagLocalOK at h
-  have := (allIn_eq_true.1 h) k (Nat.zero_le _) hk
+  have := (KS.PK.mth_allIn_iff.1 h) k (Nat.zero_le _) hk
   simpa using this
 
 theorem dag_inv (k : ℕ) (hk : k < hDag.size) (h1 : hDag[k]!.1 = 1) :
     mul7 (valsArr.getD hDag[k]!.2.1 id7) valsArr[k]! = id7 := by
   have h := sevenFacts.dagInv
   unfold dagInvOK at h
-  have := (allIn_eq_true.1 h) k (Nat.zero_le _) hk
+  have := (KS.PK.mth_allIn_iff.1 h) k (Nat.zero_le _) hk
   simp only [Bool.or_eq_true, bne_iff_ne, ne_eq, beq_iff_eq] at this
   rcases this with h' | h'
   · exact absurd h1 h'
@@ -175,11 +162,11 @@ theorem vecTree_parts {root : Array ℕ} {gens : Array (Array ℕ)}
     have := hred v hv
     simp only [Bool.and_eq_true, beq_iff_eq, Array.all_eq_true', decide_eq_true_eq] at this
     exact ⟨this.1, this.2⟩
-  · have := (allIn_eq_true.1 htree) k hk1 hk2
+  · have := (KS.PK.mth_allIn_iff.1 htree) k hk1 hk2
     simp only [Bool.and_eq_true, beq_iff_eq, decide_eq_true_eq] at this
     exact ⟨this.1.1, this.1.2, this.2⟩
-  · have e1 := (allIn_eq_true.1 hidx) k (Nat.zero_le _) hk
-    have e2 := (allIn_eq_true.1 hidx) k' (Nat.zero_le _) hk'
+  · have e1 := (KS.PK.mth_allIn_iff.1 hidx) k (Nat.zero_le _) hk
+    have e2 := (KS.PK.mth_allIn_iff.1 hidx) k' (Nat.zero_le _) hk'
     simp only [beq_iff_eq] at e1 e2
     rw [← e1, ← e2, he]
 
@@ -214,7 +201,7 @@ theorem levelFix_parts (i : ℕ) (h : levelFixOK (lvArr i) i = true) :
   intro R hR l hl
   unfold levelFixOK at h
   rw [Array.all_eq_true'] at h
-  have := (allIn_eq_true.1 (h R hR)) l (Nat.zero_le _) hl
+  have := (KS.PK.mth_allIn_iff.1 (h R hR)) l (Nat.zero_le _) hl
   rw [beq_iff_eq] at this
   rw [← toVec7_mv7, this]
 
@@ -287,11 +274,11 @@ theorem conjTree_parts :
     have := hred v hv
     simp only [Bool.and_eq_true, beq_iff_eq, Array.all_eq_true', decide_eq_true_eq] at this
     exact ⟨this.1, this.2⟩
-  · have := (allIn_eq_true.1 htree) k hk1 hk2
+  · have := (KS.PK.mth_allIn_iff.1 htree) k hk1 hk2
     simp only [Bool.and_eq_true, beq_iff_eq, decide_eq_true_eq] at this
     exact ⟨this.1.1, this.1.2, this.2⟩
-  · have e1 := (allIn_eq_true.1 hidx) k (Nat.zero_le _) hk
-    have e2 := (allIn_eq_true.1 hidx) k' (Nat.zero_le _) hk'
+  · have e1 := (KS.PK.mth_allIn_iff.1 hidx) k (Nat.zero_le _) hk
+    have e2 := (KS.PK.mth_allIn_iff.1 hidx) k' (Nat.zero_le _) hk'
     simp only [beq_iff_eq] at e1 e2
     rw [← e1, ← e2, he]
 
@@ -380,21 +367,5 @@ theorem card_conj_class_ge
     · rw [getElem!_pos conjTree.1 k'.val hk2]; exact hred _ (Array.getElem_mem hk2)
   have := Nat.card_le_card_of_injective φ hφ
   simpa using this
-
-theorem card_stabilizer_conjAct {G : Type*} [Group G] (x : G) :
-    Nat.card (MulAction.stabilizer (ConjAct G) x) =
-      Nat.card (Subgroup.centralizer ({x} : Set G)) := by
-  refine Nat.card_congr
-    { toFun := fun g => ⟨ConjAct.ofConjAct g.1, ?_⟩
-      invFun := fun g => ⟨ConjAct.toConjAct g.1, ?_⟩
-      left_inv := fun g => rfl
-      right_inv := fun g => rfl }
-  · obtain ⟨g, hg⟩ := g
-    rw [MulAction.mem_stabilizer_iff, ConjAct.smul_def, mul_inv_eq_iff_eq_mul] at hg
-    exact Subgroup.mem_centralizer_singleton_iff.2 hg
-  · obtain ⟨g, hg⟩ := g
-    rw [MulAction.mem_stabilizer_iff, ConjAct.smul_def, ConjAct.ofConjAct_toConjAct,
-      mul_inv_eq_iff_eq_mul]
-    exact Subgroup.mem_centralizer_singleton_iff.1 hg
 
 end CFSG.Sporadic.LySchreier

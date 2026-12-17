@@ -4,6 +4,10 @@ public import CFSG.LocalAnalysis.GLTheoremB.MovingAround.Proofs.Inputs256h2
 public import CFSG.HardMathSupport.Lang.Coordinator.OuterFixedOrderBoundCyc
 import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.ONanOuterSylowCases
 import CFSG.SignalizerFunctorTheorem.CatalogBridge.NonLocalLargeReeMain
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.LocalAnalysis.EvenSporadicStandard.Induction.Hyp.Basic
+import CFSG.Shared.HardMathSupport.Solomon.Coordinator.LayerCentralFix_2
 
 public section
 
@@ -16,7 +20,7 @@ open CFSG.Blueprint CFSG.Blueprint.Chevalley CFSG.LieType.Chevalley CFSG.LieType
 open TauCeti (PrimePower LieTypeIndex)
 open scoped commutatorElement
 open CFSG.HardMathSupport.Solomon.Coordinator.LieComp (commutator_reeGamma_F4_zero_data tits_valid
-  reeF4_inner_or_field exists_fixSubgroup_fieldAut_equiv')
+  reeF4_inner_or_field)
 
 set_option linter.unusedSectionVars false
 
@@ -79,36 +83,13 @@ theorem noA5_triD4_two_outer (q : PrimePower) (hv : (LieTypeIndex.trialityD4 q).
     rintro ⟨x, hx⟩
     apply hout (e'.symm x)
     apply (MulAut.congr e').injective
-    rw [InputsL33c.congr_conj_apply, MulEquiv.apply_symm_apply]
+    rw [congr_conj', MulEquiv.apply_symm_apply]
     exact hx
   have hN := noA5Comps_triality_outer (f := q.exponent) q.exponent_pos (K₃ := K)
     (by rw [hK, hq2]) σ (by rw [← hq2]; exact hσ) _ hβ' hout'
   have hJ' := InputsL33.isComponentOf_map_congr e' hJ
   intro hL
-  exact noA5_of_noA5Comps hN hJ' (Claims1110h.a5Center_map e' hL)
-
-theorem isQuasisimple_of_simple_nonab' {J : Type*} [Group J] (hs : IsSimpleGroup J)
-    (hn : ∃ a b : J, a * b ≠ b * a) : CFSG.IsQuasisimple J := by
-  have hc : Subgroup.center J = ⊥ := by
-    rcases (inferInstance : (Subgroup.center J).Normal).eq_bot_or_eq_top with h | h
-    · exact h
-    · exfalso
-      obtain ⟨a, b, hab⟩ := hn
-      exact hab (Subgroup.mem_center_iff.1 (h ▸ Subgroup.mem_top b) a)
-  let e : J ⧸ Subgroup.center J ≃* J :=
-    (QuotientGroup.quotientMulEquivOfEq hc).trans QuotientGroup.quotientBot
-  refine ⟨?_, e.isSimpleGroup, ?_⟩
-  · refine Group.isPerfect_def.mpr ?_
-    rcases (inferInstance : (commutator J).Normal).eq_bot_or_eq_top with h | h
-    · exfalso
-      obtain ⟨a, b, hab⟩ := hn
-      have hmem : ⁅a, b⁆ ∈ commutator J := Subgroup.commutator_mem_commutator
-        (Subgroup.mem_top a) (Subgroup.mem_top b)
-      rw [h, Subgroup.mem_bot, commutatorElement_eq_one_iff_mul_comm] at hmem
-      exact hab hmem
-    · exact h
-  · obtain ⟨a, b, hab⟩ := hn
-    exact ⟨e.symm a, e.symm b, fun h => hab (e.symm.injective (by rw [map_mul, map_mul, h]))⟩
+  exact noA5_of_noA5Comps hN hJ' (a5Center_map e' hL)
 
 theorem noA5Comps_of_comm {H : Type} [Group H] (h : ∀ a b : H, a * b = b * a) : NoA5Comps H := by
   let : CommGroup H := { (inferInstance : Group H) with mul_comm := h }
@@ -132,7 +113,7 @@ theorem noA5Comps_reeGamma_F4 {b : ℕ} {k : Type} [Field k] [Finite k] [CharP k
       norm_num
     have := hs
     refine noA5Comps_of_normal (commutator ↥(ReeTag.F4.reeGamma k 0))
-      (isQuasisimple_of_simple_nonab' hs hnc) ?_ ?_
+      (Quasithin.H13.S126T2.isQuasisimple_of_simple_nc hs hnc) ?_ ?_
     · exact Group.isSolvable_of_comm fun a b => by
         obtain ⟨a, rfl⟩ := QuotientGroup.mk_surjective a
         obtain ⟨b, rfl⟩ := QuotientGroup.mk_surjective b
@@ -146,7 +127,7 @@ theorem noA5Comps_reeGamma_F4 {b : ℕ} {k : Type} [Field k] [Finite k] [CharP k
         (CFSG.HardMathSupport.Solomon.Coordinator.b3Lie_center_eq_bot hnc) hM60
   · by_cases hnc : ∃ x y : ↥(ReeTag.F4.reeGamma k b), x * y ≠ y * x
     · have : IsSimpleGroup ↥(ReeTag.F4.reeGamma k b) :=
-        CFSG.SignalizerFunctorTheorem.CatalogBridge.isSimpleGroup_reeGamma_F4 hb hk
+        StandardType.gff_isSimpleGroup_reeGamma hb hk
       refine noA5Comps_of_simple hnc ?_
       have hord :=
         (CFSG.RankThree.LargeReeOrder.large_Ree_exact_native_order_and_prime_factor_exhaustion b
@@ -185,9 +166,9 @@ theorem noA5_reeF4_outer (m : ℕ) (hv : (LieTypeIndex.reeF4 m).Valid) {S : Type
   · exfalso
     apply hout (e.symm y)
     apply (MulAut.congr e).injective
-    rw [hy, InputsL33c.congr_conj_apply, MulEquiv.apply_symm_apply]
+    rw [hy, congr_conj', MulEquiv.apply_symm_apply]
   · obtain ⟨b, hkcard, hchar, ⟨eC⟩⟩ :=
-      exists_fixSubgroup_fieldAut_equiv' hK Nat.prime_three (by norm_num) σ hσ
+      HardMathSupport.Solomon.Coordinator.LieComp.exists_fixSubgroup_fieldAut_equiv hK Nat.prime_three (by norm_num) σ hσ
     have := hchar
     have : Finite (fixSubfield σ) := Subtype.finite
     have hF : NoA5Comps ↥(fixSubgroup (ReeTag.F4.reeGammaFieldAut K a σ)) :=
@@ -196,7 +177,7 @@ theorem noA5_reeF4_outer (m : ℕ) (hv : (LieTypeIndex.reeF4 m).Valid) {S : Type
       NoA5Comps.of_conj_eq (ψ := (MulAut.conj g)⁻¹) (by rw [hβeq]; group) hF
     have hJ' := InputsL33.isComponentOf_map_congr e hJ
     intro hL
-    exact noA5_of_noA5Comps hN hJ' (Claims1110h.a5Center_map e hL)
+    exact noA5_of_noA5Comps hN hJ' (a5Center_map e hL)
 
 theorem exists_conj_of_tits (hv : LieTypeIndex.tits.Valid) {L : Type} [Group L] [Finite L]
     (he : Nonempty (L ≃* (TauCeti.CFSGIndex.lie ⟨.tits, hv⟩).Group)) {x : MulAut L}

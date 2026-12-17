@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenH154CritS2
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenH154LemmaMd
+import CFSG.Shared.LocalAnalysis.SectionRank.SQT_2
 
 public section
 
@@ -10,14 +11,6 @@ namespace CFSG.LocalAnalysis.UniquenessCase.PartTwo
 open CFSG.Quasithin CFSG.Open Subgroup CFSG.LocalAnalysis.UniquenessCase.UC22
 
 variable {G : Type} [Group G] [Finite G]
-
-omit [Finite G] in
-private lemma s16h_comm_of_mem_cElt_bot {M : Subgroup G} {v : G} {m : G}
-    (hm : m ∈ F11.CElt M ⊥ v) : m * v = v * m := by
-  have h1 : m * v * m⁻¹ * v⁻¹ = 1 := Subgroup.mem_bot.1 hm.2.2
-  refine mul_inv_eq_one.mp ?_
-  rw [mul_inv_rev]
-  simpa only [mul_assoc] using h1
 
 theorem s16h_unique₁_of_mixed_of_Eb (D : Data G) (S : s16h_Std D) (_hσ : D.sig = D.sig1)
     {V L : Subgroup G} (h : Setting16 D ⊥ V L)
@@ -83,7 +76,7 @@ theorem s16h_unique₁_of_mixed_of_Eb (D : Data G) (S : s16h_Std D) (_hσ : D.si
       rw [preTil_bot, Subgroup.mem_inf] at hxpre
       exact hxpre.2
     rw [hCW]
-    simp [conjSubgroup_eq_bot_iff]
+    simp [Vol2.Ch11.SecB.conjSubgroup_eq_bot_iff]
   · have hpp := D.sig_prime q hq
     have hpp := D.sig_prime q hq
     set Eb : Subgroup G := E ⊓ preBarSub D.M ⊥ V hV (centSub (wTil ⊥ V hV L)) with hEbdef
@@ -115,7 +108,7 @@ theorem s16h_unique₁_of_mixed_of_Eb (D : Data G) (S : s16h_Std D) (_hσ : D.si
         rw [Set.mem_singleton_iff] at hy
         rw [hy]
         exact (Subgroup.mem_centralizer_iff.1 (hsup_cent hw) e he).symm
-      exact s16c34_uniqueMax_of_noncyclic D S.h61 hq (IsElemAbelian.isPGroup hEab) hEbc hle
+      exact c23_uniqueMax_of_noncyclic D S.h61 hq (IsElemAbelian.isPGroup hEab) hEbc hle
         inf_le_left
     · obtain ⟨v, hv⟩ := not_forall.1 hα
       obtain ⟨hv1, hv2⟩ := Classical.not_imp.1 hv
@@ -161,7 +154,7 @@ theorem s16h_unique₁_of_mixed (D : Data G) (S : s16h_Std D)
   have hpp := D.sig_prime q hq
   obtain ⟨E, hEM, hE, hEcard⟩ :=
     c23_exists_elemAbelian_card_pow (p := q) (M := D.M) (k := 4) hpp.1
-      (by rw [UC6.groupPRank_eq_pRank]; exact h4')
+      (by rw [UniqueFourCatalog.groupPRank_eq_pRank]; exact h4')
   have hEn := s16h_barSub_le_normalizer_of_s15_le_two D h.hyp151 hs.le
     (hpp.1.odd_of_ne_two hpp.2) hEM hE
   have hcard := s16h_card_le_pow_mul_card_inf_preBarSub D h.hyp151 hb hEM hE hEn

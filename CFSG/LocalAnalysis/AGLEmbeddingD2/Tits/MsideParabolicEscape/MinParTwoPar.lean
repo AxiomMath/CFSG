@@ -94,7 +94,7 @@ theorem TwoPar.pElement_top (h : TwoPar S T P₁ P₂) :
     pElementSubgroup 2 P₁ ⊔ pElementSubgroup 2 P₂ = ⊤ := by
   by_contra hne
   have hTW : T ≤ pElementSubgroup 2 P₁ ⊔ pElementSubgroup 2 P₂ :=
-    le_sup_of_le_left (le_pElementSubgroup_of_isPGroup
+    le_sup_of_le_left (GN516.Indep.le_pElementSubgroup_two_of_isPGroup
       (Subgroup.le_normalizer.trans h.lt₁.le) h.sylow.2.1)
   rcases h.cover _ hTW hne with hW | hW
   · have : pElementSubgroup 2 (h.node false) ≤ h.node true := le_sup_right.trans hW
@@ -181,7 +181,7 @@ theorem oddWitness_of_charTwo {T P : Subgroup S} (hT : IsSylowTwoOf T ⊤) (hTP 
   classical
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   set O := pElementSubgroup 2 P with hO
-  have hTO : T ≤ O := le_pElementSubgroup_of_isPGroup hTP hT.2.1
+  have hTO : T ≤ O := GN516.Indep.le_pElementSubgroup_two_of_isPGroup hTP hT.2.1
   have hOP : O ≤ P := pElementSubgroup_le P
   have hnot : ¬ IsPGroup 2 O := by
     intro hO2

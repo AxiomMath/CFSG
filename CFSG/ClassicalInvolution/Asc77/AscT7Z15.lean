@@ -185,7 +185,7 @@ theorem oddCore_eq_bot_of_lie (hodd : OddCenterClassical) (hp2 : p ≠ 2) (hq : 
   let e := e₂.trans e₁.symm
   have hYq : CFSG.Open.IsQuasisimple Y := ⟨hperf.commutator_eq_top, e.isSimpleGroup⟩
   have hmodelY : StatedClassicalModel (Y ⧸ Subgroup.center Y) (D.tag i) (D.rank i) p (D.exp i) :=
-    CFSG.LieType.CurtisTits.statedClassicalModel_of_mulEquiv e.symm hmodelK
+    StatedAPI.statedClassicalModel_of_mulEquiv e.symm hmodelK
   have hq' : 5 ≤ p ^ D.exp i := by rw [hexp]; exact hq
   exact hodd Y hYq (D.tag i) (D.rank i) p (D.exp i) Fact.out hp2 hq' ht hmodelY N hcen hNodd
 

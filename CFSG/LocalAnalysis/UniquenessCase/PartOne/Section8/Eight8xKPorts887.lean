@@ -16,6 +16,9 @@ public import CFSG.Quasithin.Background.F1Models
 public import CFSG.Quasithin.EmptyFaithful.T1515C4Mod
 public import CFSG.Quasithin.Vol2.Ch10SecKGA318
 import CFSG.LocalAnalysis.UniquenessCase.PartOne.Section8.Eight63J2Tits
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Shared.LocalAnalysis.UniquenessCase.UC6C636a
 
 public section
 
@@ -30,18 +33,11 @@ open CFSG.LocalAnalysis.UniquenessCase.UC6S846 (SigmaStd)
 open CFSG.ComponentClassification.OuterAutomorphisms (Outer inner)
 open scoped commutatorElement
 
-private theorem r887_card_eq_of_isSpor_J2
-    {X : Type} [Group X] [Finite X]
-    (hJ2 : IsSpor X .J2) : Nat.card X = 604800 := by
-  obtain ⟨e⟩ := hJ2
-  rw [Nat.card_congr e.toEquiv]
-  exact CFSG.Sporadic.J2.card_J2
-
 private theorem r887_pRank_five_mulAut_le_two
     {X : Type} [Group X] [Finite X] (hJ2 : IsSpor X .J2) :
     CFSG.Open.pRank 5 (⊤ : Subgroup (MulAut X)) ≤ 2 := by
   have : Fact (Nat.Prime 5) := ⟨Nat.prime_five⟩
-  refine CFSG.HardMathSupport.Timmesfeld.SporadicRank.pRank_le_of_not_dvd Nat.prime_five ?_
+  refine RankThreeTheoremC.TwelveRanksNotLe.pRank_top_le_of_not_dvd_card Nat.prime_five ?_
   have hout : ¬ 5 ∣ Nat.card (Outer X) := not_five_dvd_card_outer_of_isSpor_J2 hJ2
   have hinner_dvd : Nat.card (inner X) ∣ Nat.card X :=
     Subgroup.card_dvd_of_surjective (f := (MulAut.conj : X →* MulAut X).rangeRestrict)
@@ -49,7 +45,7 @@ private theorem r887_pRank_five_mulAut_le_two
   have hnot3 : ¬ 5 ^ 3 ∣ Nat.card (inner X) := by
     intro h
     have h' : 5 ^ 3 ∣ Nat.card X := h.trans hinner_dvd
-    rw [r887_card_eq_of_isSpor_J2 hJ2] at h'
+    rw [r889_card_eq_of_isSpor_J2 hJ2] at h'
     norm_num at h'
   have hcard : Nat.card (MulAut X) = Nat.card (Outer X) * Nat.card (inner X) :=
     Subgroup.card_eq_card_quotient_mul_card_subgroup (inner X)
@@ -91,7 +87,7 @@ private theorem r887_centOverO2_pRank_ge_one
           (CFSG.LocalAnalysis.UniquenessCase.UC22.F08.CentOverO2 M L)]
     exact CFSG.SectionRank.pRank_top_eq_of_mulEquiv (by norm_num : 1 < 5)
       (Subgroup.subgroupOfEquivOfLe (fun x hx =>
-        (CFSG.LocalAnalysis.UniquenessCase.PartTwo.mem_centOverO2_iff.mp hx).1))
+        (PartTwo.Inputs1719.UC410.mem_centOverO2_iff_uc410.mp hx).1))
   have : CFSG.Open.pRank 5 M ≤
       CFSG.Open.pRank 5 (CFSG.LocalAnalysis.UniquenessCase.UC22.F08.CentOverO2 M L) + 2 := by
     calc CFSG.Open.pRank 5 M = CFSG.Open.pRank 5 (⊤ : Subgroup ↥M) := htop.symm
@@ -129,7 +125,7 @@ private theorem r887_centOverO2_le_centralizerBar {G : Type} [Group G] [Finite G
     (M L : Subgroup G) :
     CFSG.LocalAnalysis.UniquenessCase.UC22.F08.CentOverO2 M L ≤ centralizerBar M L := by
   intro x hx
-  obtain ⟨hxM, hxc⟩ := CFSG.LocalAnalysis.UniquenessCase.PartTwo.mem_centOverO2_iff.mp hx
+  obtain ⟨hxM, hxc⟩ := PartTwo.Inputs1719.UC410.mem_centOverO2_iff_uc410.mp hx
   exact ⟨hxM, hxc⟩
 
 private theorem r887_exists_five_mem_centralizerBar
@@ -139,24 +135,6 @@ private theorem r887_exists_five_mem_centralizerBar
     ∃ f : G, f ∈ centralizerBar M L ∧ orderOf f = 5 := by
   obtain ⟨f, hf, hf5⟩ := r887_exists_five_mem_centOverO2 hMN hJ hM5
   exact ⟨f, r887_centOverO2_le_centralizerBar M L hf, hf5⟩
-
-private theorem r887_center_eq_bot_of_isSpor_J2
-    {X : Type} [Group X] [Finite X] (hJ : IsSpor X .J2) : Subgroup.center X = ⊥ := by
-  have hcard := r887_card_eq_of_isSpor_J2 hJ
-  obtain ⟨e⟩ := hJ
-  have : IsSimpleGroup X := @MulEquiv.isSimpleGroup _ _ _ _ CFSG.Sporadic.J2.isSimpleGroup_J2 e
-  refine (IsSimpleGroup.eq_bot_or_eq_top_of_normal (Subgroup.center X)).resolve_right fun ht => ?_
-  have hprime : (Nat.card X).Prime :=
-    (@Group.is_simple_iff_prime_card X _ (Subgroup.center_eq_top_iff.1 ht)).1 inferInstance
-  rw [hcard] at hprime
-  norm_num at hprime
-
-private theorem r887_not_threeCover_of_isSpor_J2
-    {X : Type} [Group X] [Finite X] (hJ : IsSpor X .J2) :
-    ¬ (IsA6Z3 X ∨ IsA7Z3 X ∨ IsM22Z3 X) := by
-  have h1 : Nat.card (Subgroup.center X) = 1 := by
-    rw [r887_center_eq_bot_of_isSpor_J2 hJ, Subgroup.card_bot]
-  rintro (⟨-, h3, -⟩ | ⟨-, h3, -⟩ | ⟨-, h3, -⟩) <;> omega
 
 theorem r887_commutator_zpow_mem {G : Type} [Group G] {O : Subgroup G} {a f : G}
     (haN : a ∈ normalizer (O : Set G)) (hfN : f ∈ normalizer (O : Set G))
@@ -233,17 +211,6 @@ theorem r887_centralizing_five_of_mem_centralizerBar {G : Type} [Group G] [Finit
   · exact (sup_le hAcb (r887_pCoreOf_le_centralizerBar hLM)) (hA'AO x.2)
   · rw [Subgroup.orderOf_coe, hx]
 
-private theorem r887_mem_normalizer_inf {G : Type} [Group G] {O C : Subgroup G} {x : G}
-    (hxC : x ∈ C) (hxO : x ∈ normalizer (O : Set G)) :
-    x ∈ normalizer ((O ⊓ C : Subgroup G) : Set G) := by
-  rw [Subgroup.mem_normalizer_iff] at hxO ⊢
-  intro h
-  rw [Subgroup.mem_inf, Subgroup.mem_inf, hxO h]
-  refine and_congr Iff.rfl ⟨fun hh => C.mul_mem (C.mul_mem hxC hh) (C.inv_mem hxC), fun hh => ?_⟩
-  have h1 := C.mul_mem (C.mul_mem (C.inv_mem hxC) hh) hxC
-  have h2 : x⁻¹ * (x * h * x⁻¹) * x = h := by group
-  rwa [h2] at h1
-
 open scoped Pointwise in
 private theorem r887_mem_zpowers_sup_iff {G : Type} [Group G] {y : G} {K : Subgroup G}
     (hy : y ∈ normalizer (K : Set G)) {x : G} :
@@ -286,8 +253,8 @@ theorem r887_exists_commuting_five_independent {G : Type} [Group G] [Finite G]
     ∃ a' : G, a' ∈ C ∧ orderOf a' = 5 ∧ Commute f a' ∧ a' ∉ Subgroup.zpowers f := by
   have : Fact (Nat.Prime 5) := ⟨Nat.prime_five⟩
   have hO' : IsPGroup 2 ↥(O ⊓ C) := hO.to_inf_left
-  have haN' : a ∈ normalizer ((O ⊓ C : Subgroup G) : Set G) := r887_mem_normalizer_inf haC haN
-  have hfN' : f ∈ normalizer ((O ⊓ C : Subgroup G) : Set G) := r887_mem_normalizer_inf hfC hfN
+  have haN' : a ∈ normalizer ((O ⊓ C : Subgroup G) : Set G) := ggQ2tbc_mem_normalizer_inf haC haN
+  have hfN' : f ∈ normalizer ((O ⊓ C : Subgroup G) : Set G) := ggQ2tbc_mem_normalizer_inf hfC hfN
   have hcomm' : f * a * f⁻¹ * a⁻¹ ∈ O ⊓ C :=
     ⟨hcomm, C.mul_mem (C.mul_mem (C.mul_mem hfC haC) (C.inv_mem hfC)) (C.inv_mem haC)⟩
   have hcz : ∀ e ∈ Subgroup.zpowers f, ∀ b ∈ Subgroup.zpowers a,
@@ -346,31 +313,6 @@ theorem r887_exists_commuting_five_independent {G : Type} [Group G] [Finite G]
     obtain ⟨m, o, ho, hao⟩ := (r887_mem_zpowers_sup_iff hfN).1 hamem
     exact hind m o ho hao
 
-private theorem r887_mem_normalizer_zpowers {K : Type} [Group K] {g y : K}
-    (hg : g * y = y * g) :
-    g ∈ Subgroup.normalizer ((Subgroup.zpowers y : Subgroup K) : Set K) := by
-  have hc : Commute g y := hg
-  have hfix : ∀ s ∈ Subgroup.zpowers y, g * s * g⁻¹ = s := by
-    intro s hs
-    obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.1 hs
-    exact (hc.zpow_right k).mul_inv_cancel
-  have hfix' : ∀ s ∈ Subgroup.zpowers y, g⁻¹ * s * g = s := by
-    intro s hs
-    obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.1 hs
-    exact (hc.zpow_right k).inv_mul_cancel
-  rw [Subgroup.mem_normalizer_iff]
-  intro h
-  constructor
-  · intro hh
-    rw [hfix h hh]
-    exact hh
-  · intro hh
-    have h2 : h = g * h * g⁻¹ := by
-      calc h = g⁻¹ * (g * h * g⁻¹) * g := by group
-        _ = g * h * g⁻¹ := hfix' _ hh
-    rw [h2]
-    exact hh
-
 private theorem r887_exists_fixed_mod_two_group {H : Type} [Group H] [Finite H] {O : Subgroup H}
     [O.Normal] (hO : IsPGroup 2 O) {E : Subgroup H} (hE : IsPGroup 3 E) {y : H}
     (hy : ∀ e ∈ E, QuotientGroup.mk' O e * QuotientGroup.mk' O y =
@@ -401,7 +343,7 @@ private theorem r887_exists_fixed_mod_two_group {H : Type} [Group H] [Finite H] 
     intro e he
     rw [Subgroup.mem_normalizer_iff]
     intro b
-    have hn := Subgroup.mem_normalizer_iff.1 (r887_mem_normalizer_zpowers (hy e he))
+    have hn := Subgroup.mem_normalizer_iff.1 (CGT.Hall82.Setting.normalizer_zpowers_of_commute (hy e he))
       (QuotientGroup.mk' O b)
     show QuotientGroup.mk' O b ∈ Subgroup.zpowers (QuotientGroup.mk' O y) ↔
       QuotientGroup.mk' O (e * b * e⁻¹) ∈ Subgroup.zpowers (QuotientGroup.mk' O y)
@@ -471,16 +413,6 @@ theorem r887_pRank_two_of_commuting_mod_two_group {G : Type} [Group G] [Finite G
     r887_exists_commuting_five_independent hO haC hfC haN hfN ha hf hcomm hind
   exact CFSG.GroupTheory.two_le_pRank_of_commute hfC ha'C hf ha'5 hcomm' hind'
 
-private theorem r887_card_of_isA6Z3 {Y : Type} [Group Y] (h : IsA6Z3 Y) : Nat.card Y = 1080 := by
-  obtain ⟨-, hz, e⟩ := h
-  have hq : Nat.card (Y ⧸ Subgroup.center Y) = 360 := by
-    obtain ⟨e⟩ := e
-    rw [Nat.card_congr e.toEquiv]
-    exact CFSG.Alternating.Multipliers.nat_card_alternatingGroup_fin 4
-  have hcard := Subgroup.card_eq_card_quotient_mul_card_subgroup (Subgroup.center Y)
-  rw [hq, hz] at hcard
-  omega
-
 private theorem r887_exists_five_mem_inf_centralizer {G : Type} [Group G] [Finite G]
     {L Z : Subgroup G} (hZL : Z ≤ L) (hZ : IsPGroup 3 Z)
     (hA6 : IsA6Z3 ↥(centralizer ((((Z.subgroupOf L).map (QuotientGroup.mk' (CFSG.pCore 2 ↥L)) :
@@ -489,7 +421,7 @@ private theorem r887_exists_five_mem_inf_centralizer {G : Type} [Group G] [Finit
   have : Fact (Nat.Prime 5) := ⟨Nat.prime_five⟩
   have h5 : 5 ∣ Nat.card ↥(centralizer ((((Z.subgroupOf L).map
       (QuotientGroup.mk' (CFSG.pCore 2 ↥L)) : Subgroup (Bar2 L)) : Set (Bar2 L)))) := by
-    rw [r887_card_of_isA6Z3 hA6]
+    rw [k89m2_card_of_IsA6Z3 hA6]
     norm_num
   obtain ⟨y, hy⟩ := exists_prime_orderOf_dvd_card' 5 h5
   have hymem : (y : Bar2 L) ∈ ((L ⊓ centralizer (Z : Set G)).subgroupOf L).map
@@ -657,27 +589,6 @@ theorem r887_alt6_section_image {G : Type} [Group G] [Finite G] {M L Z H : Subgr
   obtain ⟨e'⟩ := hA6.2.2
   exact ⟨A, V, hV, ⟨e.trans e'⟩⟩
 
-private theorem r887_pRank_subgroupOf_eq {G : Type} [Group G] [Finite G] {p : ℕ} [Fact p.Prime]
-    {K D : Subgroup G} (h : K ≤ D) :
-    CFSG.Open.pRank p (K.subgroupOf D) = CFSG.Open.pRank p K := by
-  rw [CFSG.SectionRank.pRank_eq_pRank_top_subgroup (K.subgroupOf D),
-    CFSG.SectionRank.pRank_eq_pRank_top_subgroup K]
-  exact CFSG.SectionRank.pRank_top_eq_of_mulEquiv
-    (Fact.out : p.Prime).one_lt (Subgroup.subgroupOfEquivOfLe h)
-
-private theorem r887_imageModK_opp_normal {G : Type} [Group G] [Finite G] {p : ℕ}
-    {H : Subgroup G} : (ImageModK p H (Opp p H)).Normal := by
-  have hOppH : ((Opp p H).subgroupOf H).Normal := by
-    refine ⟨fun n hn g => ?_⟩
-    rw [Subgroup.mem_subgroupOf] at hn ⊢
-    have hg : (g : G) ∈ Subgroup.normalizer (Opp p H : Set G) :=
-      CFSG.LocalAnalysis.UniquenessCase.UC6.mem_normalizer_Opp_uc6
-        (Subgroup.le_normalizer g.2) p
-    exact (Subgroup.mem_normalizer_iff.mp hg n).mp hn
-  have h := hOppH.map (QuotientGroup.mk' (CFSG.pPrimeCore p ↥H))
-    (QuotientGroup.mk'_surjective _)
-  simpa [ImageModK] using h
-
 theorem r887_of_inputs
     {G : Type} [Group G] [Finite G] (D : Data G) (hSg : SigmaStd D)
     (h71 : R71 D) (h72 : R72 D) (h882 : R882 D) (h885 : R885 D) (h886 : R886 D)
@@ -726,7 +637,7 @@ theorem r887_of_inputs
         (QuotientGroup.mk'_surjective _) Nat.prime_five
         (by rw [QuotientGroup.ker_mk']; exact hnot5K) ((H ⊓ D.M).subgroupOf H)
     have h2 : CFSG.Open.pRank 5 ((H ⊓ D.M).subgroupOf H) = CFSG.Open.pRank 5 (H ⊓ D.M) :=
-      r887_pRank_subgroupOf_eq inf_le_left
+      pRank_subgroupOf_eq_aux inf_le_left
     omega
   refine hAlt6 (QuotK7 5 H) (ImageModK 5 H (Opp 5 H)) (ImageModK 5 H (H ⊓ D.M))
     r887_imageModK_opp_normal hFstar ?_ hNstrong hrk

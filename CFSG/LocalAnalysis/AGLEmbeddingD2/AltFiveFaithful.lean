@@ -5,6 +5,7 @@ import CFSG.LocalAnalysis.AGLEmbeddingD2.AltOddCore
 import CFSG.LocalAnalysis.AGLEmbeddingD2.PairPhaseThree
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.AltDataOfAlt
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.AltDichotomy
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -45,15 +46,6 @@ theorem exists_hom_centerQuotient {Y W : Type*} [Group Y] [Group W] (Lb : Subgro
       (QuotientGroup.mk' (C.subgroupOf (Lb ⊔ C)) ⟨β w, hβ w⟩) from rfl,
     map_eq_one_iff _ (E.symm.trans E2).injective, QuotientGroup.mk'_apply,
     QuotientGroup.eq_one_iff, Subgroup.mem_subgroupOf]
-
-theorem card_dvd_card_range_of_ker_le {W S Λ : Type*} [Group W] [Group S] [Group Λ] (ρ : W →* Λ)
-    (ψ : W →* S) (hψ : Function.Surjective ψ) (hker : ρ.ker ≤ ψ.ker) :
-    Nat.card S ∣ Nat.card ρ.range := by
-  have h1 := Subgroup.index_ker ψ
-  have h2 := Subgroup.index_ker ρ
-  rw [MonoidHom.range_eq_top_of_surjective ψ hψ, Subgroup.card_top] at h1
-  rw [← h1, ← h2]
-  exact Subgroup.index_dvd_of_le hker
 
 theorem false_of_simple_of_ker_le {W S Λ : Type*} [Group W] [Group S] [Finite S] [Nontrivial S]
     [Group Λ] [Finite Λ] [IsSimpleGroup Λ] (ρ : W →* Λ) (ψ : W →* S × S)
@@ -107,7 +99,7 @@ theorem card_dvd_or_ker_eq_top {Y Γ Γ' : Type*} [Group Y] [Group Γ] [Group Γ
     ext γ
     simp [g, MonoidHom.mem_ker]
   have hnorm : (f'.ker.map g).Normal := Subgroup.Normal.map inferInstance g hg
-  rcases ComponentClassification.Quasisimple.normal_le_center_or_eq_top hLb (f'.ker.map g) with
+  rcases LieType.SeitzGeneration.ExcHigh.normal_central_or_top_of_isQuasisimple hLb (f'.ker.map g) with
     hc | htop
   · left
     let g' : Γ →* ↥Lb ⧸ Subgroup.center ↥Lb := (QuotientGroup.mk' (Subgroup.center ↥Lb)).comp g

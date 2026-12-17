@@ -7,6 +7,7 @@ import CFSG.LocalAnalysis.RankFourTheoremC.FullCoreBridge
 import CFSG.LocalAnalysis.RankThreeTheoremC.TransitivityReduction
 import CFSG.LocalAnalysis.RankThreeTheoremC.ObstructionElements
 import CFSG.LocalAnalysis.AGLEmbedding.CentralComponent
+import CFSG.Shared.LocalAnalysis.SectionRank.PRank
 
 public section
 

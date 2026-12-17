@@ -124,7 +124,7 @@ theorem s168e3_parabolic_data_of_exact_cover
     Subgroup.comap_map_eq_self_of_injective K.subtype_injective _
   have hPK : P ≤ K := Subgroup.map_subtype_le _
   have hO2P : CFSG.Open.pCoreOf 2 K ≤ P := by
-    rw [CFSG.Assembly.pCoreOf_eq_map_pCore]
+    rw [openPCoreOf_eq_map_pCore]
     rintro - ⟨y, hy, rfl⟩
     exact Subgroup.mem_map.mpr ⟨y, Subgroup.mem_comap.mpr (by
       have h1 : ΦK y = 1 := (MonoidHom.mem_ker).1 (by rw [hkerΦK]; exact hy)
@@ -196,7 +196,7 @@ theorem s168e3_parabolic_data_of_exact_cover
     have hYp : CFSG.pCore 2 ↥(F07.DerInf Q) ≠ ⊥ := by
       intro hbot
       apply hQp
-      rw [CFSG.Assembly.pCoreOf_eq_map_pCore, hbot, Subgroup.map_bot]
+      rw [openPCoreOf_eq_map_pCore, hbot, Subgroup.map_bot]
     have hXpc : CFSG.pCore 2 ↥X ≠ ⊥ :=
       CFSG.pCore_ne_bot_of_surjective_of_isPGroup_ker f hfsurj hf2 hYp
     rw [CFSG.Open.pCoreOf]

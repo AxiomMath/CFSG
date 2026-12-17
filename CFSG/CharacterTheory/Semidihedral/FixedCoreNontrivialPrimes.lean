@@ -358,7 +358,7 @@ theorem trivial_fixed_core_primes_aux
     (hFam.b_ne_principal _) hFam.real_a (hFam.real_b _) (hFam.deg_b _) hay hby (hroot w)
     (hroot w⁻¹) (hwne)
   have hEH : extendedCentralizer (wC : G) ≤ C t :=
-    (ParameterNineNonregular.extendedCentralizer_le_normalizer_zpowers _).trans
+    (LargePrimeTorus.extendedCentralizer_le_normalizer_zpowers _).trans
       (hQnorm wC hwQ hwC1)
   have hindexQ : (Subgroup.centralizer (Q : Set (C t))).index = 2 := by
     rw [hQcent]
@@ -396,24 +396,5 @@ end CFSG.Semidihedral.FixedCoreNontrivialPrimes
 namespace CFSG.Semidihedral.FixedCoreNontrivial
 
 open CFSG.Open CFSG.Semidihedral CFSG.Semidihedral.ActualSimpleLayerLocalPackage
-
-theorem trivial_fixed_core_odd_core_primes_divide_characteristic_orders
-    (G : Type) [Group G] [Finite G] [IsSimpleGroup G] (hGnonab : ∃ a b : G, a * b ≠ b * a)
-    (hrecognition : PerfectLayerNormalization.OriginalSmallerSimpleRecognition G)
-    (n : ℕ) (hn : 4 ≤ n) (S : Sylow 2 G) (fS : SemidihedralGroup n ≃* (S : Subgroup G)) (t : G)
-    (ht : t = (fS (r n) : G) ^ 2 ^ (n - 2))
-    [IsSimpleGroup (CFSG.generalizedFitting (Gamma t))]
-    (hnonab : ∃ a b : CFSG.generalizedFitting (Gamma t), a * b ≠ b * a)
-    (hcentral : Subgroup.centralizer (CFSG.generalizedFitting (Gamma t) : Set (Gamma t)) = ⊥)
-    (hnc : ∀ U : Sylow 2 (CFSG.generalizedFitting (Gamma t)), ¬ IsCyclic U)
-    (p f : ℕ) (hp : p.Prime) (hpodd : Odd p) (hf : 1 ≤ f) (hq : 9 < p ^ f)
-    (hmodel : CFSG.Assembly.LowTwoRank.StatedClassicalModel
-      (CFSG.generalizedFitting (Gamma t)) .PSL 2 p f)
-    (hcov : EscapingLocalEigensubgroups.allLocalPrimeStationaryCovers t (fS (s n) : G))
-    (hY : (((CFSG.generalizedFitting (Gamma t)).comap (barKappa t)).comap (nu t)).index = 2)
-    (hA₀ : (N t).map (C t).subtype ⊓ Subgroup.centralizer {(fS (s n) : G)} = ⊥) :
-    ∀ ℓ : ℕ, ℓ.Prime → ℓ ∣ Nat.card (N t) → ℓ ∣ p ^ f * (p ^ f - 1) * (p ^ f + 1) :=
-  FixedCoreNontrivialPrimes.trivial_fixed_core_primes_aux G hGnonab hrecognition n hn S fS t ht
-    hnonab hcentral hnc p f hp hpodd hf hq hmodel hcov hY hA₀
 
 end CFSG.Semidihedral.FixedCoreNontrivial

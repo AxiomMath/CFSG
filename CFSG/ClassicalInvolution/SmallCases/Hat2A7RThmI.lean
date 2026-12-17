@@ -4,6 +4,7 @@ public import CFSG.ClassicalInvolution.SmallCases.Hat2A7RTwin
 public import CFSG.ClassicalInvolution.Generic.StepPerfect
 public import CFSG.ClassicalInvolution.SmallCases.Hat2A7Member
 public import CFSG.ClassicalInvolution.SmallCases.Hat2A7Quaternion
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Quaternion
 
 public section
 
@@ -43,19 +44,6 @@ section Classical
 
 variable {F : Type*} [Group F] [Finite F] {K : Subgroup F} {z : F}
 
-theorem quaternionGroup_a_one_xa_zero_not_comm {n : ℕ} [NeZero n] (hn : 2 ≤ n) :
-    (QuaternionGroup.a 1 : QuaternionGroup n) * QuaternionGroup.xa 0 ≠
-      QuaternionGroup.xa 0 * QuaternionGroup.a 1 := by
-  intro h
-  rw [QuaternionGroup.a_mul_xa, QuaternionGroup.xa_mul_a] at h
-  have h1 : (0 : ZMod (2 * n)) - 1 = 0 + 1 := QuaternionGroup.xa.inj h
-  have h2 : ((2 : ℕ) : ZMod (2 * n)) = 0 := by
-    push_cast
-    linear_combination -h1
-  rw [ZMod.natCast_eq_zero_iff] at h2
-  have := Nat.le_of_dvd (by norm_num) h2
-  omega
-
 theorem nonabelian_sylow_of_witness (hw : A7Witness K) (Q : Sylow 2 ↥K) :
     ∃ x ∈ (Q : Subgroup ↥K), ∃ y ∈ (Q : Subgroup ↥K), x * y ≠ y * x := by
   obtain ⟨r, hr, ⟨e⟩⟩ := exists_quaternion_sylow_of_witness hw Q
@@ -69,7 +57,7 @@ theorem nonabelian_sylow_of_witness (hw : A7Witness K) (Q : Sylow 2 ↥K) :
   have hc' : e.symm (QuaternionGroup.a 1) * e.symm (QuaternionGroup.xa 0) =
       e.symm (QuaternionGroup.xa 0) * e.symm (QuaternionGroup.a 1) := Subtype.ext hc
   rw [← map_mul, ← map_mul] at hc'
-  exact quaternionGroup_a_one_xa_zero_not_comm h2 (e.symm.injective hc')
+  exact quat_a_one_xa_zero_not_comm h2 (e.symm.injective hc')
 
 theorem thmIHyp_of_classical2A7 (hK : IsClassical2A7 ⊤ K z) (h3 : TwoElementsNormalize K z) :
     ThmIHyp K z where

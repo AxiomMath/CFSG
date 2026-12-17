@@ -6,6 +6,9 @@ public import CFSG.Adapters.ProjectiveSpecialLinear
 public import CFSG.Assembly.ComponentTypeDefs
 public import CFSG.RankThree.PartOne.K1214.CycMain
 public import CFSG.RankThree.PartOne.S9.Defs
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Lattice_2
 
 public section
 
@@ -24,19 +27,6 @@ theorem omegaOne_conj_mem {p : ℕ} {K : Subgroup G} {m : G} (hm : ∀ t ∈ K, 
     show m * y * m⁻¹ ∈ omegaOne p K
     refine Subgroup.subset_closure ⟨hm y hyK, ?_⟩
     rw [conj_pow, hyp, mul_one, mul_inv_cancel]
-  exact this hx
-
-theorem commutator_conj_mem {H : Subgroup G} {m : G} (hm : ∀ t ∈ H, m * t * m⁻¹ ∈ H) {x : G}
-    (hx : x ∈ ⁅H, H⁆) : m * x * m⁻¹ ∈ ⁅H, H⁆ := by
-  have : ⁅H, H⁆ ≤ (⁅H, H⁆).comap (MulAut.conj m).toMonoidHom := by
-    rw [Subgroup.commutator_le]
-    intro g₁ hg₁ g₂ hg₂
-    show m * ⁅g₁, g₂⁆ * m⁻¹ ∈ ⁅H, H⁆
-    have e : m * ⁅g₁, g₂⁆ * m⁻¹ = ⁅m * g₁ * m⁻¹, m * g₂ * m⁻¹⁆ := by
-      rw [commutatorElement_def, commutatorElement_def]
-      group
-    rw [e]
-    exact Subgroup.commutator_mem_commutator (hm g₁ hg₁) (hm g₂ hg₂)
   exact this hx
 
 theorem centerIn_conj_mem {T : Subgroup G} {m : G} (hm : m ∈ Subgroup.normalizer (T : Set G))
@@ -85,8 +75,8 @@ theorem commutator_sup_le :
   have hMcomm : ∀ m ∈ Subgroup.zpowers c ⊔ h.Rp, ∀ m' ∈ Subgroup.zpowers c ⊔ h.Rp,
       m * m' = m' * m := by
     intro m hm m' hm'
-    obtain ⟨k, hk, y, hy, rfl⟩ := Torsion37.exists_mul_of_mem_sup_of_commute hcRp hm
-    obtain ⟨k', hk', y', hy', rfl⟩ := Torsion37.exists_mul_of_mem_sup_of_commute hcRp hm'
+    obtain ⟨k, hk, y, hy, rfl⟩ := HardMathSupport.Solomon.Coordinator.i224_mem_sup_of_comm hcRp hm
+    obtain ⟨k', hk', y', hy', rfl⟩ := HardMathSupport.Solomon.Coordinator.i224_mem_sup_of_comm hcRp hm'
     obtain ⟨i, rfl⟩ := Subgroup.mem_zpowers_iff.1 hk
     obtain ⟨i', rfl⟩ := Subgroup.mem_zpowers_iff.1 hk'
     have h1 : Commute (c ^ i) (c ^ i') := Commute.zpow_zpow_self c i i'
@@ -162,7 +152,7 @@ theorem R_conj_mem {r e : ℕ} (he : 1 ≤ e) (φ : ↥R ≃* (Fin r → Multipl
 theorem R_le_normalizer {r e : ℕ} (he : 1 ≤ e)
     (φ : ↥R ≃* (Fin r → Multiplicative (ZMod (p ^ e)))) (hEcard : Nat.card E = p ^ (r + 2)) :
     R ≤ Subgroup.normalizer (E : Set G) :=
-  Torsion37.le_normalizer_of_forall (R := R) (Y := E) (h.R_conj_mem he φ hEcard)
+  le_normalizer_of_forall_conj (U := R) (A := E) (h.R_conj_mem he φ hEcard)
 
 theorem comm_c_mem_b {r e : ℕ} (he : 1 ≤ e)
     (φ : ↥R ≃* (Fin r → Multiplicative (ZMod (p ^ e)))) (hEcard : Nat.card E = p ^ (r + 2))
@@ -183,7 +173,7 @@ theorem Eb_props {y : G} (hy : y ∈ Subgroup.zpowers b ⊔ h.Rp) :
     obtain ⟨i, rfl⟩ := Subgroup.mem_zpowers_iff.1 hk
     have hbl : b * l = l * b := h.ZR b h.b_Z l hl.1
     exact (Commute.zpow_left (show Commute b l from hbl) i).eq
-  obtain ⟨k, hk, l, hl, rfl⟩ := Torsion37.exists_mul_of_mem_sup_of_commute hcomm hy
+  obtain ⟨k, hk, l, hl, rfl⟩ := HardMathSupport.Solomon.Coordinator.i224_mem_sup_of_comm hcomm hy
   obtain ⟨i, rfl⟩ := Subgroup.mem_zpowers_iff.1 hk
   have hcb : Commute c b := h.b_cent c h.c_P
   have hcl : Commute c l := by
@@ -194,7 +184,7 @@ theorem Eb_props {y : G} (hy : y ∈ Subgroup.zpowers b ⊔ h.Rp) :
   have hlq : ∀ q ∈ Q, l * q = q * l := by
     intro q hq
     rw [h.Q_eq] at hq
-    obtain ⟨z, hz, r', hr, rfl⟩ := Torsion37.exists_mul_of_mem_sup_of_commute h.ZR hq
+    obtain ⟨z, hz, r', hr, rfl⟩ := HardMathSupport.Solomon.Coordinator.i224_mem_sup_of_comm h.ZR hq
     have h1 : l * z = z * l := (h.ZR z hz l hl.1).symm
     have h2 : l * r' = r' * l := h.R_ab l hl.1 r' hr
     exact (Commute.mul_right (show Commute l z from h1) (show Commute l r' from h2)).eq
@@ -222,7 +212,7 @@ theorem pElement_decomp {r e : ℕ} (he : 1 ≤ e)
     exists_c_pow_mul h.prime h.Q_le h.Q_normal' hfP hPf h.c_P h.c_Q h.c_p hxP hxp
   have hq' := hq
   rw [h.Q_eq] at hq'
-  obtain ⟨z, hz, r', hr, hqzr⟩ := Torsion37.exists_mul_of_mem_sup_of_commute h.ZR hq'
+  obtain ⟨z, hz, r', hr, hqzr⟩ := HardMathSupport.Solomon.Coordinator.i224_mem_sup_of_comm h.ZR hq'
   subst hqzr
   subst hxq
   have hcN : c ∈ Subgroup.normalizer (E : Set G) := Subgroup.le_normalizer h.c_E
@@ -383,7 +373,7 @@ theorem le_normalizer
   set T : Subgroup G := P ⊓ Subgroup.normalizer (E : Set G) with hT
   have hω := h.omegaOne_eq hF
   have hNT : Subgroup.normalizer (T : Set G) ≤ Subgroup.normalizer (E : Set G) := by
-    refine Torsion37.le_normalizer_of_forall (R := Subgroup.normalizer (T : Set G)) (Y := E) ?_
+    refine le_normalizer_of_forall_conj (U := Subgroup.normalizer (T : Set G)) (A := E) ?_
     intro m hm y hy
     have hmT : ∀ t ∈ T, m * t * m⁻¹ ∈ T := fun t ht => (Subgroup.mem_normalizer_iff.1 hm t).1 ht
     have hy' : y ∈ omegaOne p T := by
@@ -401,7 +391,7 @@ theorem le_normalizer
     exact (Subgroup.mem_subgroupOf.1 this).2
   have : Group.IsNilpotent ↥P := h.P_p.isNilpotent
   have hlt := Group.normalizerCondition_of_isNilpotent (T.subgroupOf P) hTlt
-  obtain ⟨y', hy'N, hy'T⟩ := IsConcreteLE.exists_of_lt hlt
+  obtain ⟨y', hy'N, hy'T⟩ := exists_mem_notMem_of_lt hlt
   have hyP : (y' : G) ∈ P := y'.2
   have hyT : (y' : G) ∉ T := fun hyT' => hy'T (Subgroup.mem_subgroupOf.2 hyT')
   have hyN : (y' : G) ∈ Subgroup.normalizer (T : Set G) := by

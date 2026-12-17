@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.SeitzReduction.F4PilotGraphSpinFinalComm
 public import CFSG.LocalAnalysis.SeitzReduction.F4PilotMainGraphUnitaryPieces
 public import CFSG.LocalAnalysis.SeitzReduction.F4PilotGraphTwistedNorm
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
 
 public section
 
@@ -82,7 +83,7 @@ theorem commute_pieceCore_one_three_of_unitary6 {t : G} {f : ℕ} (hw : F4Work L
   classical
   obtain ⟨F, _, _, _, h, ε, ΦX, hrX, hkX, -, hnX⟩ := exists_twParamX_normalized_X hw hf e hX
   have hF := uPiece_four_le_card h hf
-  have hq := uPiece_four_le_pow hf
+  have hq := four_le_two_pow hf
   obtain ⟨a₀, ha₀, hsq⟩ := uPiece_exists_mem_units h hf
   set Θ := twParamEquiv h with hΘ
   set Ψ : uGroup6 h →* G := ΦX.comp Θ.toMonoidHom with hΨ

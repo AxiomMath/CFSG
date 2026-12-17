@@ -49,7 +49,7 @@ theorem incomplete_abelian_hall_product_local_commutator_nontrivial
   intro sylow sylow_normalized commutator_trivial
   let witness := (sylow : Subgroup localCore).map localCore.subtype
   have parent_coprime := incomplete_hall_product_parent_coprime datum
-  have actor_pgroup := elementary_abelian_isPGroup prime actor datum.elementary
+  have actor_pgroup := RankThreeCoreUniqueness.Helpers.elementary_isPGroup prime actor datum.elementary
   have localFixed_normalized := incomplete_hall_product_local_fixed_normalized fixedActor datum fixedActor_le
   have localFactor_normalized := normalizer_inf_of_le actor factor
     (Subgroup.centralizer (fixedActor : Set GroupType)) datum.factor_compatible.1

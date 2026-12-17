@@ -3,29 +3,13 @@ module
 public import CFSG.RankThree.PartTwo.KFacts.K71OddCharArith
 public import CFSG.Assembly.LowTwoRankDefs
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.PFAppendixIII.Basic
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
 
 public section
 
 namespace CFSG.Quasithin.R3c7
 
 open CFSG.RankThree.PartTwo.KFacts.OddChar
-
-theorem mul_sq_sub_one_lt {x y : ℕ} (hx : 1 ≤ x) (hxy : x < y) :
-    x * (x ^ 2 - 1) < y * (y ^ 2 - 1) := by
-  have h1 : 1 ≤ x ^ 2 := Nat.one_le_pow _ _ hx
-  have h2 : 1 ≤ y ^ 2 := Nat.one_le_pow _ _ (by omega)
-  zify [h1, h2]
-  have hxy' : (x : ℤ) < y := by exact_mod_cast hxy
-  have hx' : (1 : ℤ) ≤ x := by exact_mod_cast hx
-  nlinarith [mul_pos (show (0 : ℤ) < (y : ℤ) - (x : ℤ) by linarith)
-    (show (0 : ℤ) < (x : ℤ) + y by linarith), sq_nonneg ((x : ℤ) + y)]
-
-theorem eq_of_mul_sq_sub_one_eq {x y : ℕ} (hx : 1 ≤ x) (hy : 1 ≤ y)
-    (h : x * (x ^ 2 - 1) = y * (y ^ 2 - 1)) : x = y := by
-  rcases lt_trichotomy x y with hlt | heq | hgt
-  · exact absurd h (mul_sq_sub_one_lt hx hlt).ne
-  · exact heq
-  · exact absurd h (mul_sq_sub_one_lt hy hgt).ne'
 
 theorem two_pow_padicValNat_le_of_l2p {p N : ℕ} (hp : Odd p) (hp1 : 1 < p)
     (h : N * 2 = p * (p ^ 2 - 1)) : 2 ^ padicValNat 2 N ≤ p + 1 := by
@@ -61,11 +45,6 @@ theorem two_pow_three_le_of_l2p {p N : ℕ} (hp : Odd p) (hp7 : 7 ≤ p)
   have h1 := two_pow_padicValNat_le_of_l2p hp (by omega) h
   rw [pow_mul']
   exact (Nat.pow_le_pow_left h1 3).trans (succ_pow_three_le_of_l2p hp7 h)
-
-theorem pow_four_sub_one (p : ℕ) : p ^ 4 - 1 = (p ^ 2 + 1) * (p ^ 2 - 1) := by
-  have := Nat.sq_sub_sq (p ^ 2) 1
-  rw [← pow_mul] at this
-  simpa using this
 
 theorem two_pow_padicValNat_le_of_l2sq {p N : ℕ} (hp : Odd p) (hp1 : 1 < p)
     (h : N * 2 = p ^ 2 * (p ^ 4 - 1)) : 2 ^ padicValNat 2 N ≤ 2 * (p + 1) := by

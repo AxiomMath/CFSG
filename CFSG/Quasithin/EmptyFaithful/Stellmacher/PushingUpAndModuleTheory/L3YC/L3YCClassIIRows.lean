@@ -3,6 +3,7 @@ module
 public import CFSG.Quasithin.EmptyFaithful.Stellmacher.PushingUpAndModuleTheory.L3YC.L3YCClassII
 public import CFSG.Quasithin.EmptyFaithful.Stellmacher.CriticalDistanceGeometry.L3YC.Survivors
 import CFSG.Adapters.StatedClassicalSmallOrders
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -41,9 +42,6 @@ theorem isPGroup_ker_toModO2Image {H L : Subgroup G} (hLH : L ≤ H) :
     have := congrArg Subtype.val h2
     simpa using this
   simpa using h3
-
-theorem card_L32 {X : Type} [Group X] (h : IsPSL 3 2 1 X) : Nat.card X = 168 :=
-  CFSG.Open.StatedAPI.card_of_statedClassicalModel_psl_three_two h
 
 theorem card_pCore_modO2Image_le
     {H G₀ R L : Subgroup G} (hLH : L ≤ H) (hLG : L ≤ G₀)
@@ -88,8 +86,8 @@ theorem classII_row_false
     Subgroup.card_eq_card_quotient_mul_card_subgroup V
   have h2 : Nat.card ↥(modO2Image H L) = Nat.card (↥(modO2Image H L) ⧸ CFSG.pCore 2 ↥(modO2Image H L)) * Nat.card (CFSG.pCore 2 ↥(modO2Image H L)) :=
     Subgroup.card_eq_card_quotient_mul_card_subgroup (CFSG.pCore 2 ↥(modO2Image H L))
-  rw [card_L32 hVq, hVcard] at h1
-  rw [card_L32 h3] at h2
+  rw [S153H.card_psl_three_two hVq, hVcard] at h1
+  rw [S153H.card_psl_three_two h3] at h2
   have hcard : Nat.card (CFSG.pCore 2 ↥(modO2Image H L)) = Nat.card V := by omega
   have hVeq : V = CFSG.pCore 2 ↥(modO2Image H L) := Subgroup.eq_of_le_of_card_ge hVle hcard.le
   refine classII_false hLG hGL hq hperf h (toModO2Image hLH) (toModO2Image_surjective hLH)
@@ -107,7 +105,7 @@ theorem classII_row_false_of_ctx
   have hLc : L ∈ cComp (thompsonJ I) := by
     obtain ⟨h, -⟩ := c.conc
     exact h
-  exact classII_row_false hLH le_sup_left (Stellmacher.CD.L3YC.sup_le_normalizer hSL) hq
+  exact classII_row_false hLH le_sup_left (sup_le_normalizer_L hSL) hq
     (perfect_of_mem_cComp hLc) h4 hrow
 
 end Stellmacher.PU.L3YC

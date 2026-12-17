@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.Sol78FooteFCB
 public import CFSG.Dihedral.Glauberman.DicksonMaxCases
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Adapters.QiuzhenLegacy.GorensteinWalter.PGammaL2ProjectiveHilbert90
 
 public section
 
@@ -17,7 +19,7 @@ theorem exists_isKleinFour_psl2 {Y : Type} [Group Y] {F : Type} [Field F] [Finit
   have hVK : IsKleinFour V := FooteLit.isKleinFour_of_card_eq_four hV4 fun x hx => by
     rw [sq]
     exact ((hVmem x).mp hx).2
-  exact ⟨V.map e.symm.toMonoidHom, isKleinFour_map_of_injective e.symm.injective hVK⟩
+  exact ⟨V.map e.symm.toMonoidHom, ABGDGroups.isKleinFour_map_of_injective e.symm.injective hVK⟩
 
 theorem exists_isKleinFour_le_sylow {Y : Type} [Group Y] [Finite Y] {V₀ : Subgroup Y}
     (hV₀ : IsKleinFour V₀) (R : Sylow 2 Y) : ∃ V : Subgroup Y, IsKleinFour V ∧ V ≤ R := by
@@ -26,7 +28,7 @@ theorem exists_isKleinFour_le_sylow {Y : Type} [Group Y] [Finite Y] {V₀ : Subg
   obtain ⟨R₀, hR₀⟩ := hV₀2.exists_le_sylow
   obtain ⟨g, hg⟩ := MulAction.exists_smul_eq Y R₀ R
   refine ⟨V₀.map (MulAut.conj g).toMonoidHom,
-    isKleinFour_map_of_injective (MulAut.conj g).injective hV₀, ?_⟩
+    ABGDGroups.isKleinFour_map_of_injective (MulAut.conj g).injective hV₀, ?_⟩
   rintro _ ⟨v, hv, rfl⟩
   have h1 := Subgroup.smul_mem_pointwise_smul v (MulAut.conj g) (R₀ : Subgroup Y) (hR₀ hv)
   rw [← Sylow.coe_subgroup_smul] at h1
@@ -40,7 +42,7 @@ theorem fieldCentralizer_a_psl2
   classical
   obtain ⟨-, hf, -, -, F, _, _, hF, ⟨e⟩⟩ := lieModel_psl2_data hL
   have hodd : IsOddPrimePower (Nat.card F) := isOddPrimePower_of hp hp2 hf hF
-  have h2F : (2 : F) ≠ 0 := two_ne_zero_of_card hp hp2 hF
+  have h2F : (2 : F) ≠ 0 := two_ne_zero_of_card_eq hp hp2 hF
   set x := autEquiv e β with hx
   have hxx : x * x = 1 := by rw [hx, ← map_mul, hβ2, map_one]
   have hxnot : ∀ z : PSL2 F, x ≠ incl F z := fun z hz => by
@@ -66,7 +68,7 @@ theorem fieldCentralizer_a_psl2
       have h1 := (apply_eq_iff_commute e β v).mp (hRfix v (hVR hv))
       rw [← hx, hxl, incl_apply, ← map_mul, ← map_mul] at h1
       exact (SemidirectProduct.inl_injective h1).symm
-    rw [pgl2_kleinFour_centralizer_eq_self F hodd _ (isKleinFour_map_of_injective hι hV)] at hc
+    rw [pgl2_kleinFour_centralizer_eq_self F hodd _ (ABGDGroups.isKleinFour_map_of_injective hι hV)] at hc
     obtain ⟨v, -, hv⟩ := hc
     apply hxnot (e v)
     rw [hxl, incl_apply, ← hv]
@@ -79,7 +81,7 @@ theorem fieldCentralizer_a_psl2
     have hσ : orderOf σ = 2 := orderOf_eq_prime (by rw [sq]; exact hσσ) hright
     have hx1 : x ≠ 1 := fun h => hright (by rw [hσdef, h]; rfl)
     have hxo : orderOf x = 2 := orderOf_eq_prime (by rw [sq]; exact hxx) hx1
-    obtain ⟨C, hC⟩ := exists_conj_inr_of_involution hodd x hxo hright
+    obtain ⟨C, hC⟩ := GorensteinWalter.pGammaL2_involution_conj_inr hodd x hxo hright
     obtain ⟨K₀, hK₀, -, -⟩ := exists_fixed_subfield σ hσ
     have h2K : (2 : K₀) ≠ 0 := fun h => h2F (by
       have h1 := congrArg K₀.subtype h

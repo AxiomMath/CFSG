@@ -2,6 +2,9 @@ module
 
 public import CFSG.Sporadic.Schreier.ONActions
 public import CFSG.Sporadic.Schreier.ONPermArr
+import CFSG.Mathlib.Algebra.Field.ZMod
+import Certificates.Kernel.Sporadic.ONVec.CertOrb
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod_2
 
 public noncomputable section
 
@@ -125,14 +128,11 @@ abbrev gramM : Array V := Native.gram vectorOrbit Data.spanIdx (rowsOf 154 Data.
 theorem toMat_gram : toMat 154 gramM =
     basisMatrixᵀ * invariantForm * basisMatrix := by
   unfold gramM Native.gram
-  rw [toMat_mul (by simp [F3.Native.mul, toVM, spanRows, spanIdx_size])
+  rw [toMat_mul (by simp [F3.Native.mul, toVM, spanRows, CertificateChecks.KernelSpor.ONVec.span_size])
       (RowsWF.mul _ 154 rowsWF_spanRows (RowsWF.rowsOf 154 _)) (RowsWF.transpose 154 _),
-    toMat_mul (by simp [toVM, spanRows, spanIdx_size]) rowsWF_spanRows
+    toMat_mul (by simp [toVM, spanRows, CertificateChecks.KernelSpor.ONVec.span_size]) rowsWF_spanRows
       (RowsWF.rowsOf 154 _), toMat_transpose, toMat_spanRows, toMat_formRows,
     Matrix.transpose_transpose]
-
-theorem zmod3_natCast_eq_zero {n : ℕ} (hn : n < 3) : ((n : ZMod 3) = 0) ↔ n = 0 := by
-  interval_cases n <;> decide
 
 theorem gram_entry_ne_zero {i j : Fin 154}
     (h : gramM[i.val]!.get j.val ≠ 0) :
@@ -150,7 +150,7 @@ theorem gram_entry_ne_zero {i j : Fin 154}
       < 3 := by
     unfold V.get
     split_ifs <;> norm_num
-  exact (zmod3_natCast_eq_zero hlt).1 h0
+  exact (KC.FrameE78.cast_eq_zero_iff hlt).1 h0
 
 theorem gramGraph_connected : gramGraph.Connected := by
   have h := vectorFacts.gram
@@ -231,7 +231,7 @@ theorem sig_parts :
   unfold sigOK at h
   simp only [Bool.and_eq_true, beq_iff_eq] at h
   intro i hi
-  have := (CFSG.Sporadic.Th.allIn_eq_true.1 h.2) i (Nat.zero_le _) hi
+  have := (KS.PK.mth_allIn_iff.1 h.2) i (Nat.zero_le _) hi
   simp only [Bool.and_eq_true, beq_iff_eq] at this
   exact this
 

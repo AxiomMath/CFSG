@@ -4,6 +4,8 @@ public import CFSG.Quasithin.Vol2.GoldschmidtF431G2OutKTheta
 public import CFSG.Quasithin.Vol2.GoldschmidtF431TSLift
 public import CFSG.Quasithin.Vol2.GoldschmidtF431G2Aut
 public import CFSG.Quasithin.Vol2.GoldschmidtF431G2OutKGen
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
 
 public noncomputable section
 
@@ -15,20 +17,6 @@ open CFSG.Blueprint CFSG.Blueprint.Chevalley CFSG.LieType.Chevalley CFSG.Quasith
   CFSG.GH74.GLS.Stage4.Hex
 
 section Generic
-
-theorem range_conj_le_K_of_sup {D : Type} [Group D] (A : LieAmalgamExt D)
-    (hsup : A.P1 ⊔ A.P2 = ⊤) : (MulAut.conj : D →* MulAut D).range ≤ A.K := by
-  have h1 : A.P1.map (MulAut.conj : D →* MulAut D) ≤ A.N1 := by
-    rintro _ ⟨p, hp, rfl⟩
-    exact ⟨A.inn_le ⟨p, rfl⟩, inn_mem_autStab hp⟩
-  have h2 : A.P2.map (MulAut.conj : D →* MulAut D) ≤ A.N2 := by
-    rintro _ ⟨p, hp, rfl⟩
-    exact ⟨A.inn_le ⟨p, rfl⟩, inn_mem_autStab hp⟩
-  have h : (⊤ : Subgroup D).map (MulAut.conj : D →* MulAut D) ≤ A.K := by
-    rw [← hsup, Subgroup.map_sup]
-    exact sup_le (h1.trans A.N1_le_K) (h2.trans A.N2_le_K)
-  rintro _ ⟨d, rfl⟩
-  exact h ⟨d, Subgroup.mem_top d, rfl⟩
 
 end Generic
 
@@ -109,7 +97,7 @@ theorem Pr_sup_Pa (hK : 3 ≤ Nat.card K) :
 omit [CharP K 2] in
 theorem IsNormalized.inn_le_K {n : ℕ} (hn : 2 ≤ n) (hK : Nat.card K = 2 ^ n)
     (h : IsNormalized A) : (MulAut.conj : C K →* MulAut (C K)).range ≤ A.K := by
-  refine range_conj_le_K_of_sup A ?_
+  refine D4q.Hex.range_conj_le_K_of_sup A ?_
   have h3 := three_le_card_of_pow hn hK
   rcases h.pair with ⟨h1, h2⟩ | ⟨h1, h2⟩
   · rw [h1, h2]
@@ -163,7 +151,7 @@ theorem mem_Nj_iff {n : ℕ} (hn : 2 ≤ n) (hK : Nat.card K = 2 ^ n) (h : IsNor
   · rintro ⟨g, hg, σ, hσ, hxg⟩
     rw [hxg]
     refine ⟨A.Mbar.mul_mem (A.inn_le ⟨g, rfl⟩) hσ,
-      (autStab _).mul_mem (inn_mem_autStab hg) (fieldAut_mem_autStab_Pmin σ i)⟩
+      (autStab _).mul_mem (D4Hex.conj_mem_autStab hg) (fieldAut_mem_autStab_Pmin σ i)⟩
 
 omit
   [CharP K 2] in
@@ -179,7 +167,7 @@ omit
   [Finite K] [CharP K 2] in
 theorem exists_gen_Fz {n : ℕ} (hn : 2 ≤ n) (hK : Nat.card K = 2 ^ n) (A : LieAmalgamExt (C K)) :
     ∃ σ₁ : K ≃+* K, σ₁ ∈ Fz A ∧ ∀ σ ∈ Fz A, σ ∈ Subgroup.zpowers σ₁ := by
-  have := isCyclic_ringAut (by omega : 1 ≤ n) hK
+  have := RankThree.PartOne.Sec66T.isCyclic_ringAut (by omega : 1 ≤ n) hK
   obtain ⟨g, hg⟩ := IsCyclic.exists_generator (α := ↥(Fz A))
   refine ⟨g.1, g.2, fun σ hσ => ?_⟩
   obtain ⟨m, hm⟩ := Subgroup.mem_zpowers_iff.1 (hg ⟨σ, hσ⟩)
@@ -191,16 +179,16 @@ theorem outProps_of_gen {n : ℕ} (hn : 2 ≤ n) (hK : Nat.card K = 2 ^ n) (h : 
   inj := iK_injective A _ center_C_eq_bot'
   act x := by
     apply Subtype.ext
-    have := aut_conj_conj (fieldAut K σ₁) x
+    have := mul_conj_mul_inv (fieldAut K σ₁) x
     simpa [iK_coe, psiK] using this
   cen k hk := by
     have hinj : Function.Injective (MulAut.conj : C K →* MulAut (C K)) :=
-      conj_injective_of_center center_C_eq_bot'
+      conj_inj_of_center_bot center_C_eq_bot'
     apply Subtype.ext
     refine MulEquiv.ext fun x => ?_
     have h1 := congrArg (fun y : ↥A.K => (y : MulAut (C K))) (hk x)
     simp only [Subgroup.coe_mul, Subgroup.coe_inv, iK_coe] at h1
-    rw [aut_conj_conj] at h1
+    rw [mul_conj_mul_inv] at h1
     have := hinj h1
     simpa using this
   gen k := by

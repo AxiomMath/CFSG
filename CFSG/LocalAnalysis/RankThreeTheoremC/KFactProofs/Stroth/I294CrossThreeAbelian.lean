@@ -5,6 +5,7 @@ import CFSG.LocalAnalysis.RankThreeTheoremC.KFacts.WeakClosureHeis.SigmaDich
 import CFSG.LocalAnalysis.RankThreeTheoremC.KFacts.WeakClosureHeis.AbelianTransfer
 import CFSG.GroupTheory.WeirSylow.Unitary
 import CFSG.LocalAnalysis.RankThreeTheoremC.KFactProofs.Stroth.WeakClosureLieGUDet
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -22,7 +23,7 @@ theorem I294Cross.sylow_comm_psl {F : Type} [Field F] [Finite F] {n : ℕ} (hn :
   have : Fintype F := Fintype.ofFinite F
   have hpF : ¬ 3 ∣ Fintype.card F := by rwa [← Nat.card_eq_fintype_card]
   have he : orderOf (Fintype.card F : ZMod 3) = 2 := by
-    rw [← Nat.card_eq_fintype_card]; exact I294Cross.orderOf_natCast_two h2
+    rw [← Nat.card_eq_fintype_card]; exact orderOf_natCast_mod_three_of_two h2
   have hc := sylow_isMulCommutative_of_sigmaModel_of_lt Nat.prime_three
     (G := GL (Fin n) F) (e := orderOf (Fintype.card F : ZMod 3))
     (a := padicValNat 3 (Fintype.card F ^ orderOf (Fintype.card F : ZMod 3) - 1)) (N := n)
@@ -43,7 +44,7 @@ theorem I294Cross.sylow_comm_psp_two {K : Type} [Field K] [Finite K] (h3 : ¬ 3 
     · have he : orderOf ((Nat.card K : ℕ) : ZMod 3) = 1 := by
         rw [orderOf_eq_one_iff, ← ZMod.natCast_mod, h1]; rfl
       rw [he]; decide
-    · rw [I294Cross.orderOf_natCast_two h2]; decide
+    · rw [orderOf_natCast_mod_three_of_two h2]; decide
   have hc := sylow_isMulCommutative_of_sigmaModel_of_lt Nat.prime_three
     (G := StatedSp 2 K) (e := orderOf (Fintype.card K : ZMod 3))
     (a := padicValNat 3 (Fintype.card K ^ orderOf (Fintype.card K : ZMod 3) - 1))

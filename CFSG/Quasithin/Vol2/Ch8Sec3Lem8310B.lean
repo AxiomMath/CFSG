@@ -4,6 +4,14 @@ public import CFSG.Quasithin.H13.NQCatLieOverRank1
 public import CFSG.Adapters.LinearSmallCatalog
 public import CFSG.Timmesfeld.RankOne.SL2
 public import CFSG.Quasithin.EmptyFaithful.S146zRPair
+import CFSG.Mathlib.Data.Nat.Factorization.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.Topology.EMetricSpace.PairReduction
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Cyclic.Subgroup
 
 public section
 
@@ -196,81 +204,9 @@ theorem sl24_of_psl25 {X : Type} [Group X]
   MonoidHom.toMulEquiv (Matrix.SpecialLinearGroup.map e.toRingHom)
     (Matrix.SpecialLinearGroup.map e.symm.toRingHom) (by ext x i j; simp) (by ext x i j; simp)
 
-theorem a5_of_sl24 {F : Type} [Field F] [Finite F]
-    (hF : Nat.card F = 4) :
-    Nonempty (Matrix.SpecialLinearGroup (Fin 2) F ≃* alternatingGroup (Fin 5)) := by
-  have : Fintype F := Fintype.ofFinite F
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have : Fintype (GaloisField 2 2) := Fintype.ofFinite _
-  have h60 : Nat.card (alternatingGroup (Fin 5)) = 60 := by
-    rw [Nat.card_eq_fintype_card]
-    decide
-  have : IsSimpleGroup (alternatingGroup (Fin 5)) := alternatingGroup.isSimpleGroup (by simp)
-  obtain ⟨e₄⟩ := CFSG.Walter.Suzuki.nonempty_mulEquiv_psl24 (X := alternatingGroup (Fin 5)) h60
-  have hc : Fintype.card F = Fintype.card (GaloisField 2 2) := by
-    rw [← Nat.card_eq_fintype_card, ← Nat.card_eq_fintype_card, hF,
-      GaloisField.card 2 2 (by norm_num)]
-    norm_num
-  exact ⟨((sl2MapEquiv (FiniteField.ringEquivOfCardEq hc)).trans
-    (CFSG.Timmesfeld.RankOne.psl2EquivSL2 (GaloisField 2 2)).symm).trans e₄.symm⟩
-
-theorem a5_of_psl25 {X : Type} [Group X]
-    (h : CFSG.Assembly.LowTwoRank.StatedClassicalModel X .PSL 2 5 1) :
-    Nonempty (X ≃* alternatingGroup (Fin 5)) := by
-  obtain ⟨-, K, _, _, hK, ⟨e⟩⟩ := h
-  have e' : X ≃* CFSG.Assembly.LowTwoRank.StatedProj (CFSG.Assembly.LowTwoRank.StatedSL 2 K) := e
-  obtain ⟨e₅⟩ := CFSG.ClassicalModels.nonempty_statedLinearModel_equiv_alternating_five K
-    (Or.inr (by rw [hK]; norm_num))
-  exact ⟨e'.trans e₅⟩
-
-theorem le_normalizer_of_comm {A B : Subgroup Q} (hcomm : ∀ a ∈ A, ∀ b ∈ B, a * b = b * a) :
-    B ≤ Subgroup.normalizer (A : Set Q) := fun x hx => by
-  rw [Subgroup.mem_normalizer_iff]
-  intro y
-  constructor
-  · intro hy
-    have e : x * y * x⁻¹ = y := by rw [← hcomm y hy x hx]; group
-    rw [e]
-    exact hy
-  · intro hy
-    have e1 := hcomm _ hy x hx
-    have e3 : x * y = x * (x * y * x⁻¹) := by
-      calc x * y = x * y * x⁻¹ * x := by group
-        _ = x * (x * y * x⁻¹) := e1
-    rw [← mul_left_cancel e3] at hy
-    exact hy
-
-theorem mem_normalizer_subgroupOf_iff {N E : Subgroup Q} (hEN : E ≤ N) (x : ↥N) :
-    x ∈ Subgroup.normalizer ((E.subgroupOf N : Subgroup ↥N) : Set ↥N) ↔
-      (x : Q) ∈ Subgroup.normalizer (E : Set Q) := by
-  rw [Subgroup.mem_normalizer_iff, Subgroup.mem_normalizer_iff]
-  constructor
-  · intro h q
-    by_cases hq : q ∈ N
-    · have h3 := h ⟨q, hq⟩
-      simp only [Subgroup.mem_subgroupOf] at h3
-      exact h3
-    · constructor
-      · intro hqE
-        exact absurd (hEN hqE) hq
-      · intro hqE
-        exfalso
-        apply hq
-        have e : q = (x : Q)⁻¹ * ((x : Q) * q * (x : Q)⁻¹) * x := by group
-        rw [e]
-        exact N.mul_mem (N.mul_mem (N.inv_mem x.2) (hEN hqE)) x.2
-  · intro h y
-    simp only [Subgroup.mem_subgroupOf]
-    exact h y
-
 section Quot
 
 variable {G : Type} [Group G] [Finite G]
-
-omit [Finite G] in
-theorem image_mono {Gz Y Z : Subgroup G} (h : Y ≤ Z) :
-    imageOTwoQuot Gz Y ≤ imageOTwoQuot Gz Z :=
-  Subgroup.map_mono fun _ hx => h hx
 
 omit [Finite G] in
 theorem mem_of_qPi_mem {Gz T Kz Z : Subgroup G}
@@ -317,12 +253,6 @@ theorem conj_inv_mem_image {Gz B : Subgroup G} {s : G} (hsG : s ∈ Gz)
       map_inv (qPi Gz) _⟩
   have h := q_image_normalizes (L := Subgroup.zpowers s) ((Subgroup.zpowers_le).mpr hsB) _ hσ y hy
   rwa [inv_inv] at h
-
-theorem factorization_3600 : (3600 : ℕ).factorization 2 = 4 := by
-  have e : (3600 : ℕ) = 2 ^ 4 * 225 := by norm_num
-  rw [e, Nat.factorization_mul (by norm_num) (by norm_num), Finsupp.add_apply,
-    Nat.Prime.factorization_pow Nat.prime_two, Finsupp.single_eq_same,
-    Nat.factorization_eq_zero_of_not_dvd (by norm_num), add_zero]
 
 theorem borel_setting
     {Gz K T X Kz : Subgroup G} {s : G}
@@ -410,9 +340,9 @@ theorem borel_setting
   have hN₂card : Nat.card ↥N₂ = 60 := by
     rw [hN₂σ, Subgroup.card_map_of_injective (MulAut.conj σ).injective]
     exact hN₁card
-  have hKzhat : imageOTwoQuot Gz Kz = N₁ ⊔ N₂ := q_image_sup hKG hK₂G
+  have hKzhat : imageOTwoQuot Gz Kz = N₁ ⊔ N₂ := imageOTwoQuot_sup hKG hK₂G
   have hN12card : Nat.card ↥(N₁ ⊔ N₂) = 3600 := by
-    rw [SBc15.card_sup_eq_mul_of_commute hcomm (disjoint_iff.mpr hdisj), hN₁card, hN₂card]
+    rw [RankThree.PartOne.Torsion37.card_sup_of_commute_disjoint hcomm (disjoint_iff.mpr hdisj), hN₁card, hN₂card]
   set That := imageOTwoQuot Gz T with hThatdef
   have hThat : IsSylowIn 2 That ⊤ := by
     let P : Sylow 2 (OTwoQuot Gz) := hTG.toSylow.mapSurjective (qPi_surjective Gz)
@@ -429,7 +359,7 @@ theorem borel_setting
     have h1 : (Kz.subgroupOf Gz).Normal :=
       (Subgroup.normal_subgroupOf_iff_le_normalizer hKzG).mpr hKzN
     exact h1.map (qPi Gz) (qPi_surjective Gz)
-  have hN₂N₁ : N₂ ≤ Subgroup.normalizer (N₁ : Set (OTwoQuot Gz)) := le_normalizer_of_comm hcomm
+  have hN₂N₁ : N₂ ≤ Subgroup.normalizer (N₁ : Set (OTwoQuot Gz)) := le_normalizer_of_elementwise_commute hcomm
   have hN12norm : ((N₁ ⊔ N₂).subgroupOf ⊤).Normal :=
     (Subgroup.normal_subgroupOf_iff_le_normalizer le_top).mpr
       (Subgroup.normalizer_eq_top_iff.mpr hN12n).ge
@@ -454,7 +384,7 @@ theorem borel_setting
   have hB₁sub : B₁.subgroupOf N₁ =
       Subgroup.normalizer ((E.subgroupOf N₁ : Subgroup ↥N₁) : Set ↥N₁) := by
     ext x
-    rw [Subgroup.mem_subgroupOf, Subgroup.mem_inf, mem_normalizer_subgroupOf_iff hE.le]
+    rw [Subgroup.mem_subgroupOf, Subgroup.mem_inf, mem_normalizer_subgroupOf_iff_coe_mem hE.le]
     exact ⟨fun h => h.2, fun h => ⟨x.2, h⟩⟩
   have hB₁card : Nat.card ↥B₁ = 12 := by
     have h1 := (Subgroup.normalizer ((E.subgroupOf N₁ : Subgroup ↥N₁) : Set ↥N₁)).card_mul_index
@@ -478,13 +408,13 @@ theorem borel_setting
       rw [← hdisj]
       exact ⟨hx.1.1, hB₂N₂ hx.2⟩
     have hc : ∀ a ∈ B₁, ∀ b ∈ B₂, a * b = b * a := fun a ha b hb => hcomm a ha.1 b (hB₂N₂ hb)
-    rw [hBhdef, SBc15.card_sup_eq_mul_of_commute hc hd, hB₁card, hB₂card]
+    rw [hBhdef, RankThree.PartOne.Torsion37.card_sup_of_commute_disjoint hc hd, hB₁card, hB₂card]
   have hEimg : ∀ Y : Subgroup G, T ⊓ Kz ≤ Y → E ≤ imageOTwoQuot Gz Y := fun Y hTY =>
-    (image_inf_le hO).trans (image_mono ((inf_le_inf_left T le_sup_left).trans hTY))
+    (image_inf_le hO).trans (imageOTwoQuot_mono ((inf_le_inf_left T le_sup_left).trans hTY))
   have key : ∀ Y : Subgroup G, T ⊓ Kz ≤ Y → Y ≤ Kz → s ∈ Subgroup.normalizer (Y : Set G) →
       Kz ≤ Y ∨ imageOTwoQuot Gz Y ≤ Bh := by
     intro Y hTY hYK hsY
-    have hYhat : imageOTwoQuot Gz Y ≤ N₁ ⊔ N₂ := hKzhat ▸ image_mono hYK
+    have hYhat : imageOTwoQuot Gz Y ≤ N₁ ⊔ N₂ := hKzhat ▸ imageOTwoQuot_mono hYK
     rcases le_or_forall_of_swap hs₁ hR hcomm hσ₂ hσ₃ hYhat
         (fun y hy => conj_mem_image hsG hsY hy) (fun y hy => conj_inv_mem_image hsG hsY hy)
         hE.le hE.isPGroup hEodd (hEimg Y hTY) with h | h
@@ -501,9 +431,9 @@ theorem borel_setting
       simp [MulAut.conj_apply, mul_assoc]
   have hB'K : X ⊔ (T ⊓ Kz) ≤ Kz := sup_le hXKz inf_le_right
   have hsTKz : s ∈ Subgroup.normalizer ((T ⊓ Kz : Subgroup G) : Set G) :=
-    E1.mem_normalizer_inf (Subgroup.le_normalizer hsT) (hKzN hsG)
+    mem_normalizer_inf_of_mem (Subgroup.le_normalizer hsT) (hKzN hsG)
   have hsB' : s ∈ Subgroup.normalizer ((X ⊔ (T ⊓ Kz) : Subgroup G) : Set G) :=
-    E1.mem_normalizer_sup hXs hsTKz
+    mem_normalizer_sup' hXs hsTKz
   have hB'img : imageOTwoQuot Gz (X ⊔ (T ⊓ Kz)) ≤ Bh := by
     rcases key _ le_sup_right hB'K hsB' with h | h
     · exact absurd h hB'
@@ -526,7 +456,7 @@ theorem borel_setting
       intro x hx
       rw [← hdisj]
       exact ⟨hE.le hx.1, hEσN₂ hx.2⟩
-    rw [SBc15.card_sup_eq_mul_of_commute (fun a ha b hb => hcomm a (hE.le ha) b (hEσN₂ hb)) hd,
+    rw [RankThree.PartOne.Torsion37.card_sup_of_commute_disjoint (fun a ha b hb => hcomm a (hE.le ha) b (hEσN₂ hb)) hd,
       hEcard, hEσcard]
   have h16 : 16 ∣ Nat.card ↥Bp := hEEcard ▸ Subgroup.card_dvd_of_le (sup_le hEB hEσB)
   have hXG : X ≤ Gz := hXKz.trans hKzG
@@ -549,7 +479,7 @@ theorem borel_setting
     have hcop : Nat.Coprime 9 (2 ^ kX) :=
       Nat.Coprime.pow_right kX (by norm_num)
     exact hcop.dvd_of_dvd_mul_left h1
-  have h9B : 9 ∣ Nat.card ↥Bp := h9X.trans (Subgroup.card_dvd_of_le (image_mono le_sup_left))
+  have h9B : 9 ∣ Nat.card ↥Bp := h9X.trans (Subgroup.card_dvd_of_le (imageOTwoQuot_mono le_sup_left))
   have h144 : 144 ∣ Nat.card ↥Bp := by
     have h := Nat.Coprime.mul_dvd_of_dvd_of_dvd (by norm_num : Nat.Coprime 16 9) h16 h9B
     norm_num at h
@@ -564,7 +494,7 @@ theorem borel_setting
     rw [← hkX, mul_comm]
     refine Nat.mul_dvd_mul_right ?_ _
     rw [← hBhcard, ← hBpeq]
-    exact Subgroup.card_dvd_of_le (image_mono le_sup_left)
+    exact Subgroup.card_dvd_of_le (imageOTwoQuot_mono le_sup_left)
   · rcases key Y hTY hYK hsY with h | h
     · exact Or.inl h
     · right
@@ -580,29 +510,29 @@ theorem borel_setting
       rintro _ ⟨x, hx, rfl⟩
       exact conj_mem_image hsG hsTKz (hEimg _ le_rfl hx)
     have hDS : D ≤ That ⊓ (N₁ ⊔ N₂) :=
-      le_inf (image_mono inf_le_left) (hKzhat ▸ image_mono inf_le_right)
+      le_inf (imageOTwoQuot_mono inf_le_left) (hKzhat ▸ imageOTwoQuot_mono inf_le_right)
     have hDeq : E ⊔ Eσ = D := by
       apply Subgroup.eq_of_le_of_card_ge hED
       rw [hEEcard, ← hS12card]
       exact Subgroup.card_le_of_le hDS
     have hB₁E : B₁ ≤ Subgroup.normalizer ((E ⊔ Eσ : Subgroup (OTwoQuot Gz)) : Set (OTwoQuot Gz)) :=
-      fun x hx => E1.mem_normalizer_sup hx.2
-        (le_normalizer_of_comm (fun a ha b (hb : b ∈ B₁) => (hcomm b hb.1 a (hEσN₂ ha)).symm) hx)
+      fun x hx => mem_normalizer_sup' hx.2
+        (le_normalizer_of_elementwise_commute (fun a ha b (hb : b ∈ B₁) => (hcomm b hb.1 a (hEσN₂ ha)).symm) hx)
     have hB₂E : B₂ ≤ Subgroup.normalizer ((E ⊔ Eσ : Subgroup (OTwoQuot Gz)) : Set (OTwoQuot Gz)) :=
-      fun x hx => E1.mem_normalizer_sup
-        (le_normalizer_of_comm (fun a ha b hb => hcomm a (hE.le ha) b (hB₂N₂ hb)) hx)
+      fun x hx => mem_normalizer_sup'
+        (le_normalizer_of_elementwise_commute (fun a ha b hb => hcomm a (hE.le ha) b (hB₂N₂ hb)) hx)
         ((Subgroup.map_mono (inf_le_right : B₁ ≤ _)).trans
           (Subgroup.le_normalizer_map (MulAut.conj σ).toMonoidHom) hx)
     have hBhD : Bh ≤ Subgroup.normalizer (D : Set (OTwoQuot Gz)) := hDeq ▸ sup_le hB₁E hB₂E
     intro x hxX
     have hxG := hXG hxX
     have hxK := hXKz hxX
-    refine E1.mem_normalizer_of_conj_mem fun d hd => ?_
+    refine mem_normalizer_of_forall fun d hd => ?_
     have hdG := hKzG hd.2
     have hcK : x * d * x⁻¹ ∈ Kz := Kz.mul_mem (Kz.mul_mem hxK hd.2) (Kz.inv_mem hxK)
     have hcG := hKzG hcK
     have hxq : qPi Gz ⟨x, hxG⟩ ∈ Subgroup.normalizer (D : Set (OTwoQuot Gz)) :=
-      hBhD (hBpeq ▸ image_mono le_sup_left ⟨⟨x, hxG⟩, Subgroup.mem_subgroupOf.mpr hxX, rfl⟩)
+      hBhD (hBpeq ▸ imageOTwoQuot_mono le_sup_left ⟨⟨x, hxG⟩, Subgroup.mem_subgroupOf.mpr hxX, rfl⟩)
     have hdq : qPi Gz ⟨d, hdG⟩ ∈ D := ⟨⟨d, hdG⟩, Subgroup.mem_subgroupOf.mpr hd, rfl⟩
     have hmem : qPi Gz ⟨x * d * x⁻¹, hcG⟩ ∈ D := by
       have h1 := (Subgroup.mem_normalizer_iff.mp hxq _).mp hdq

@@ -4,6 +4,9 @@ public import CFSG.LocalAnalysis.ComponentClassification.Sol78Inputs
 public import CFSG.LocalAnalysis.ComponentClassification.Sol76Lemma212Steps
 public import CFSG.LocalAnalysis.ComponentClassification.CatLeafL34Fixed
 public import CFSG.LocalAnalysis.ComponentClassification.CatLeafL34Swap
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Pointwise
+import CFSG.Shared.Open.FusionDefs
 
 public section
 
@@ -54,7 +57,7 @@ theorem fusionZStar_eq_pPrimeCore_of_image {M : Type*} [Group M] [Finite M] {T :
   have hcomap := GrSLit.comap_fusionZStar_of_surjective' f hf hTq hPO
   have hZM : ∀ w : M, w ∈ Open.fusionZStar M → π₂ (π w) = 1 := by
     intro w hw
-    rw [Sol78.fusionZStar_eq_comap, mem_comap] at hw
+    rw [GrSLit.GrS4.fusionZStar_eq_comap_pPrimeCore, mem_comap] at hw
     rw [hπ₂, QuotientGroup.mk'_apply, QuotientGroup.eq_one_iff]
     exact hw
   apply le_antisymm _ (Sol78.pPrimeCore_le_fusionZStar _)
@@ -131,7 +134,7 @@ theorem alternatingPumpUpInput_of_leaf (hleaf : AltPumpLeaf) : Sol78.Alternating
       intro y
       have hoM : ((o : T) : H) ∈ M := hTM o.2
       have hN : (Open.fusionZStar ↥M).Normal := by
-        rw [Sol78.fusionZStar_eq_comap]
+        rw [GrSLit.GrS4.fusionZStar_eq_comap_pPrimeCore]
         exact Normal.comap inferInstance _
       constructor
       · rintro ⟨w, hw, rfl⟩
@@ -144,7 +147,7 @@ theorem alternatingPumpUpInput_of_leaf (hleaf : AltPumpLeaf) : Sol78.Alternating
           rw [hwe]
           group
     rw [sup_comm] at hmem
-    obtain ⟨w, hw, o, ho, hwo⟩ := Sol76.exists_mul_of_mem_sup_normalizer hnorm hmem
+    obtain ⟨w, hw, o, ho, hwo⟩ := Quasithin.SBd8.mem_sup_of_le_normalizer hnorm hmem
     obtain ⟨o₀, ho₀, rfl⟩ := ho
     obtain ⟨w₀, hw₀, rfl⟩ := hw
     refine ⟨eTT.symm o₀, ?_, ?_⟩
@@ -160,7 +163,7 @@ theorem alternatingPumpUpInput_of_leaf (hleaf : AltPumpLeaf) : Sol78.Alternating
         group
       rw [hval]
       have hN : (Open.fusionZStar ↥M).Normal := by
-        rw [Sol78.fusionZStar_eq_comap]
+        rw [GrSLit.GrS4.fusionZStar_eq_comap_pPrimeCore]
         exact Normal.comap inferInstance _
       have := hN.conj_mem w₀ hw₀ ⟨o₀, hTM o₀.2⟩⁻¹
       convert this using 1

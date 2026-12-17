@@ -3,6 +3,9 @@ module
 public import CFSG.LocalAnalysis.StandardType.GGLieKnownR2OmegaInnerDefs
 public import CFSG.LocalAnalysis.StandardType.GGSixAutSteinbergTrialitySpin
 public import CFSG.LieType.Universal.Spin.Datum
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Shared.Open.LocalVocabulary
 
 public section
 
@@ -30,7 +33,7 @@ theorem ggTrivialOnNormalizer_conj {K : Type*} [Group K] (R : Subgroup K) (y τ 
   ·
     intro n hn
     have hn' : n ∈ (Subgroup.normalizer (R : Set K)).map τ.toMonoidHom := by
-      rw [← normalizer_map_mulEquiv τ R]
+      rw [← normalizer_map_equiv τ R]
       exact hn
     obtain ⟨m, hm, rfl⟩ := Subgroup.mem_map.mp hn'
     change (τ * y * τ⁻¹) (τ m) * (τ m)⁻¹ ∈
@@ -43,7 +46,7 @@ theorem ggTrivialOnNormalizer_conj {K : Type*} [Group K] (R : Subgroup K) (y τ 
     have h3 : τ (y m * m⁻¹) ∈
         (pCoreOf 2 (Subgroup.normalizer (R : Set K))).map τ.toMonoidHom :=
       ⟨y m * m⁻¹, h2, rfl⟩
-    rw [normalizer_map_mulEquiv τ R, pCoreOf_map_mulEquiv τ (Subgroup.normalizer (R : Set K))]
+    rw [normalizer_map_equiv τ R, SporadicShape.l937z_rd_pCoreOf_map_mulEquiv τ (Subgroup.normalizer (R : Set K))]
     exact h3
 
 private theorem irtrans_map_rootGroup_triSpinAut {F : Type} [Field F] [Finite F] [CharP F 2]
@@ -98,15 +101,6 @@ private theorem irtrans_map_triSpinAut_pow {F : Type} [Field F] [Finite F] [Char
     rw [hmul, ← Subgroup.map_map, ih]
     exact irtrans_map_rootGroup_triSpinAut (hmem j)
 
-private theorem irtrans_map_conj_map {G : Type*} [Group G] (S : Subgroup G) (g : G)
-    (e : MulAut G) :
-    (S.map (MulAut.conj g).toMonoidHom).map e.toMonoidHom =
-      (S.map e.toMonoidHom).map (MulAut.conj (e g)).toMonoidHom := by
-  rw [Subgroup.map_map, Subgroup.map_map]
-  congr 1
-  ext x
-  simp [MulAut.conj_apply]
-
 theorem map_triSpinAut_conj_rootGroup {F : Type} [Field F] [Finite F] [CharP F 2]
     {γ : Fin 4 → ℤ} (hγ : γ ∈ rootsD4) (u : ↥(spinGroup (Spin.quadPlus 4 F))) (j : ℕ) :
     (((Spin.plusDatum 4 F (by norm_num)).rootGroup γ).map
@@ -119,7 +113,7 @@ theorem map_triSpinAut_conj_rootGroup {F : Type} [Field F] [Finite F] [CharP F 2
         ((triSpinAut : MulAut ↥(spinGroup (quadPlus 4 F))) ^ j).toMonoidHom =
       (plusRootGroup 4 F three_le_four ((tri^[j]) γ)).map
         (MulAut.conj (((triSpinAut : MulAut ↥(spinGroup (quadPlus 4 F))) ^ j) u)).toMonoidHom
-  rw [irtrans_map_conj_map, irtrans_map_triSpinAut_pow hγ j]
+  rw [map_mulAut_map_conj, irtrans_map_triSpinAut_pow hγ j]
 
 theorem tri_iterate_mem_roots {γ : Fin 4 → ℤ} (hγ : γ ∈ rootsD4) (j : ℕ) :
     (tri^[j]) γ ∈ rootsD4 := by

@@ -37,19 +37,12 @@ theorem n6vec_add_wFr_mem
   rw [← e]
   exact Submodule.subset_span ⟨wFr, wFr_mem_sigmaPerp, u, hu, rfl⟩
 
-theorem n6Vec_one_three :
-    n6VecArr[1]! = 12319 ∧ n6VecArr[3]! = 12288 :=
-  Certificates.certificate16040
-
 theorem n6vec_sum_zero : n6vec 0 + n6vec 1 + n6vec 3 = 0 := by
   have h0 : n6vec 0 = decW 31 := congrArg decW n6Vec_zero
-  have h1 : n6vec 1 = decW 12319 := congrArg decW n6Vec_one_three.1
-  have h3 : n6vec 3 = decW 12288 := congrArg decW n6Vec_one_three.2
+  have h1 : n6vec 1 = decW 12319 := congrArg decW Certificates.certificate16040.1
+  have h3 : n6vec 3 = decW 12288 := congrArg decW Certificates.certificate16040.2
   rw [h0, h1, h3, ← decW_xor, ← decW_xor, show (31 ^^^ 12319 ^^^ 12288 : ℕ) = 0 by decide,
     decW_zero]
-
-theorem add_self_W (x : Wv v0) : x + x = 0 := by
-  rw [← two_smul (ZMod 2), show (2 : ZMod 2) = 0 from rfl, zero_smul]
 
 theorem wFr_mem_commV :
     wFr ∈ commV := by

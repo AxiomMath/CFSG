@@ -1,6 +1,8 @@
 module
 
 public import CFSG.Quasithin.Vol2.GoldschmidtE217DihOdd
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Shared.LocalAnalysis.QuasithinUnique.Defs
 
 public section
 
@@ -75,7 +77,7 @@ theorem cube_mem_kerIn_of_odd {H T M V U : Subgroup G} (hyp : Hyp28 H T M V) (hc
         le_normalizer_pCoreOf 2 H hyH
       have hmin := hyp.minParabolic
       have d : DihedralPair H T V U x (y ^ 2 ^ s) :=
-        ⟨hmin.isSylow.2.1, hmin.isSylow.1, B6.pCoreOf_two_le_of_isSylowTwoOf hmin.isSylow, hchar,
+        ⟨hmin.isSylow.2.1, hmin.isSylow.1, pCoreOf_le_of_isSylowTwoOf hmin.isSylow, hchar,
           hyp.le_T, hyp.normal_T, hyp.elem, hUV, hVQU, hxV, hxU, hU2, hzH,
           by rw [hzord]; exact ht, hz1, hxz, pow_comm_mem hyN hUy _⟩
       have h3 := d.orderOf_eq_three_of_odd hV16 hq

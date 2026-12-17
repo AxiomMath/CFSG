@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LocalAnalysis.SeitzReduction.EPilotPositionRouteBAut
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
 
 public section
 
@@ -111,7 +113,7 @@ theorem exists_le_centralizer_mulEquiv_of_inner_of_classes (hset : StandardSetti
       Nonempty (P ≃* D) := by
   classical
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have htC := EPilot.mem_centralizer_of_inf_centralizer_eq_zpowers hKt
+  have htC := mem_centralizer_of_inf_eq_zpowers hKt
   set φ : C →* G := L.subtype.comp e.symm.toMonoidHom with hφdef
   have hφ : Function.Injective φ := L.subtype_injective.comp e.symm.injective
   have hφr : φ.range = L := EPilot.range_subtype_comp_mulEquiv_symm e
@@ -195,7 +197,7 @@ theorem not_normal_map_oddCore_of_inner_of_classes (hset : StandardSetting G L)
   have htK : t ∈ centralizer (L : Set G) ⊓ centralizer ({t} : Set G) := hKt ▸ mem_zpowers t
   set DG := (DC.map e.symm.toMonoidHom).map L.subtype with hDG
   have hDGL : DG ≤ L := map_subtype_le _
-  have hDt : DG ≤ centralizer ({t} : Set G) := hDGL.trans (le_centralizer_of_mem_centralizer htK.1)
+  have hDt : DG ≤ centralizer ({t} : Set G) := hDGL.trans (le_centralizer_singleton_of_mem htK.1)
   have hyD : (e.symm (rep k) : G) ∈ DG := ⟨e.symm (rep k), ⟨rep k, hrepD, rfl⟩, rfl⟩
   have hy1 : (e.symm (rep k) : G) ≠ 1 := by
     intro h

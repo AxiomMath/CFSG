@@ -7,6 +7,9 @@ import CFSG.Certificates.Kernel.O8WordProved
 import CFSG.Certificates.Kernel.Spor.PcompFacts
 public import CFSG.Monster.B.Co2.PermArr
 public import CFSG.Open.LocalVocabulary
+import CFSG.Init.Prelude
+import CFSG.Shared.Certificates.Data.CFSGNative.MonsterB.Co2Chain
+import CFSG.Shared.Open.LocalVocabulary_8
 
 public section
 
@@ -25,19 +28,12 @@ open CFSG.KC.Enum CFSG.KS CFSG.KC.O8.OrthPf CFSG.KC.O8.WordPf
 @[expose] def AgL (n w : ℕ) (t : Array ℕ) (P : ℕ) : Prop :=
   ∀ x < n, t[x]! = pg w (mask w) P x
 
-theorem fget_pg (X i w : ℕ) : fget X i w = pg w (mask w) X i := by
-  have e : Nat.mul i w = Nat.mul w i := Nat.mul_comm i w
-  change Nat.land (Nat.shiftRight X (Nat.mul i w)) (maskN w) =
-    Nat.land (Nat.shiftRight X (Nat.mul w i)) (mask w)
-  rw [e]
-  rfl
-
 theorem maskN_mask (w : ℕ) : maskN w = mask w := rfl
 
 theorem agL_compA {n w : ℕ} {t u : Array ℕ} {P Q : ℕ} (hn : n < 2 ^ 32) (ht : AgL n w t P)
     (hu : AgL n w u Q) (hQ : ∀ x < n, pg w (mask w) Q x < n) :
     AgL n w (compA n t u) (pcomp n w (mask w) P Q) := fun x hx => by
-  rw [CFSG.Monster.B.Co2.compA_get hx, hu x hx, ht _ (hQ x hx), PF.pg_pcomp hn hx]
+  rw [CertificateChecks.KernelSpor.OddCore.compA_get hx, hu x hx, ht _ (hQ x hx), PF.pg_pcomp hn hx]
 
 theorem lt_pcomp {n w : ℕ} {P Q : ℕ} (hn : n < 2 ^ 32) (hP : ∀ x < n, pg w (mask w) P x < n)
     (hQ : ∀ x < n, pg w (mask w) Q x < n) :
@@ -90,7 +86,7 @@ theorem levi_sound {n w m GP PP L : Nat} {G P : ℕ → Array ℕ} {ws : List �
     (hm : m ≤ 6) (hl : ∀ s ∈ ws, s < m) (hL : Lr = decR L) (h : leviOK n w GP PP ws L = true) :
     leviCheckG n G P ws Lr = true := by
   unfold leviOK at h
-  rw [andB_eq, andB_eq, Bool.and_eq_true, Bool.and_eq_true] at h
+  rw [CertificateChecks.KernelCo1B.andB_eq_and, CertificateChecks.KernelCo1B.andB_eq_and, Bool.and_eq_true, Bool.and_eq_true] at h
   obtain ⟨h1, h2, h3⟩ := h
   have hl6 : ∀ s ∈ ws, s < 6 := fun s hs => Nat.lt_of_lt_of_le (hl s hs) hm
   have hrows : wordRowsG G ws = Lr := by
@@ -107,9 +103,9 @@ theorem levi_sound {n w m GP PP L : Nat} {G P : ℕ → Array ℕ} {ws : List �
   have hk2 := agL_compA hn32 hk hk hklt
   have hk2lt := lt_pcomp hn32 hklt hklt
   have hk4 := agL_compA hn32 hk2 hk2 hk2lt
-  rw [strictN_eq] at h3
-  rw [strictN_eq] at h3
-  rw [nIf_eq, maskN_mask] at h3
+  rw [Ord.strictN_eqO] at h3
+  rw [Ord.strictN_eqO] at h3
+  rw [CFSG.nIf_eq, maskN_mask] at h3
   have h4 : pcomp n w (mask w) (pcomp n w (mask w) (wordPermK n w PP ws) (wordPermK n w PP ws))
       (pcomp n w (mask w) (wordPermK n w PP ws) (wordPermK n w PP ws)) = pidn n w := by
     by_contra hne

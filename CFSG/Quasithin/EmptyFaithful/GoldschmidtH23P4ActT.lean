@@ -3,6 +3,7 @@ module
 public import CFSG.Quasithin.EmptyFaithful.GoldschmidtH23P4Act
 public import CFSG.Quasithin.EmptyFaithful.GoldschmidtH23P4Cen
 public import CFSG.Assembly.QuasithinDefs
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 
@@ -141,7 +142,7 @@ theorem false_of_overgroup_cen {Γ : Type*} [Group Γ] [Finite Γ] (hZ : Subgrou
     (hWc : Nat.card W ≤ 16) (hWY : ⁅W, Y⁆ = W) (hWne : ¬ W ≤ ρ.ker) : False := by
   classical
   obtain ⟨U, b, hS₀U, hb, hYU, hb0, hSg⟩ := key_overgroup hZ hOut ρ hX hY hXY hS₀ hsub
-  have hinj := conj_injective_of_center_eq_bot hZ
+  have hinj := conj_injective_of_center_bot hZ
   set c : Γ →* MulAut Γ := MulAut.conj with hc
   set E : Subgroup (MulAut Γ) := W.map ρ with hE
   set P₅ : Subgroup (MulAut Γ) := Y.map ρ with hP₅
@@ -195,7 +196,7 @@ theorem false_of_overgroup_cen {Γ : Type*} [Group Γ] [Finite Γ] (hZ : Subgrou
     rw [map_mul, map_mul, map_inv]
     refine ⟨x * w * x⁻¹, h1, ?_⟩
     rw [map_mul, map_mul, map_inv, hxs, hwg]
-  obtain ⟨z, hzE, hz1, hzc⟩ := exists_central_of_normalized (isSylowTwoOf_top_iff.1 hS₀).1
+  obtain ⟨z, hzE, hz1, hzc⟩ := exists_central_of_normalized (X1512.sylow_top_iff.1 hS₀).1
     hEtne hEtn hEtS
   have hUz := hCen S₀ U hS₀ hS₀U b hb_pos hb z (hEtS hzE) hzc
   have hEn : ∀ s ∈ P₅, ∀ e ∈ E, s * e * s⁻¹ ∈ E := by

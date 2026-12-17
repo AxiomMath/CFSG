@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentClassification.OuterAutomorphisms
+import CFSG.Shared.Mathlib.GroupTheory.IsPerfect
 
 public section
 
@@ -59,7 +60,7 @@ theorem exists_conj_of_perfect {T Ut : Type*} [Group T] [Group Ut] [Group.IsPerf
     (hout : Group.IsSolvable (Outer Ut)) (α : T →* MulAut Ut) (t : T) :
     ∃ e : Ut, α t = MulAut.conj e := by
   have h1 : (QuotientGroup.mk' (inner Ut)).comp α = 1 :=
-    CFSG.ComponentClassification.SolvableKernelContainment.hom_eq_one _
+    hom_eq_one _
   have h2 : α t ∈ inner Ut := by
     have := DFunLike.congr_fun h1 t
     simpa using (QuotientGroup.eq_one_iff (α t)).1 this

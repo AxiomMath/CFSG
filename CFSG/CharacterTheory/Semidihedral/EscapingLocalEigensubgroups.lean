@@ -7,6 +7,11 @@ public import CFSG.CharacterTheory.Semidihedral.LocalLayerAbelianQuotients
 public import CFSG.CharacterTheory.Semidihedral.LocalProjectiveKernelQuotients
 public import CFSG.CharacterTheory.Semidihedral.FullRootSylowCentralizers
 public import CFSG.CharacterTheory.Semidihedral.NontrivialInvertedIntersectionCentrality
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.GroupTheory.IsPerfect
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.GroupTheory.IndexNormal
+import CFSG.Shared.Mathlib.GroupTheory.IsPerfect
 
 public noncomputable section
 
@@ -105,24 +110,6 @@ theorem odd_subgroup_intersection_kernel_join_involution
   ∀ ell : ℕ, ell.Prime → ell ∣ Nat.card (N t) →
     ∃ P : Sylow ell (N t), stationaryCoveredLocalSylow t s P
 
-theorem centralizer_of_original_subtype_image (D : Subgroup G) (P : Subgroup D) :
-    (Subgroup.centralizer (P.map D.subtype : Set G)).subgroupOf D =
-      Subgroup.centralizer (P : Set D) := by
-  ext d
-  constructor
-  · intro hd
-    apply Subgroup.mem_centralizer_iff.mpr
-    intro p hp
-    change (d : G) ∈ Subgroup.centralizer (P.map D.subtype : Set G) at hd
-    have h := Subgroup.mem_centralizer_iff.mp hd p
-      (Subgroup.mem_map_of_mem D.subtype hp)
-    exact Subtype.ext h
-  · intro hd
-    change (d : G) ∈ Subgroup.centralizer (P.map D.subtype : Set G)
-    apply Subgroup.mem_centralizer_iff.mpr
-    rintro p ⟨x, hx, rfl⟩
-    exact congrArg Subtype.val (Subgroup.mem_centralizer_iff.mp hd x hx)
-
 theorem all_stationary_covers_give_original_layer_coverage (t s : G)
     (hcov : allLocalPrimeStationaryCovers t s) :
     ∀ (ell : ℕ) [Fact ell.Prime], ell ∣ Nat.card (N t) → ∃ P : Sylow ell (N t),
@@ -132,7 +119,7 @@ theorem all_stationary_covers_give_original_layer_coverage (t s : G)
   intro ell hprime hdiv
   obtain ⟨P, -, -, hcover⟩ := hcov ell hprime.out hdiv
   refine ⟨P, ?_⟩
-  rw [← centralizer_of_original_subtype_image (C t)
+  rw [← centralizer_map_subtype (C t)
     ((P : Subgroup (N t)).map (N t).subtype)]
   exact hcover
 
@@ -300,7 +287,7 @@ theorem original_order_four_exchange_in_layer [Finite G]
       (CFSG.generalizedFitting (Gamma (e t)) : Set (Gamma (e t))) = ⊥ := by
     have h := congrArg (Subgroup.map
       (PerfectLayerNormalization.originalReducedQuotientEquiv e t).toMonoidHom) hcentral
-    rw [PerfectLayerNormalization.isomorphism_maps_actual_centralizer,
+    rw [map_centralizer_of_equiv,
       PerfectLayerNormalization.isomorphism_maps_actual_generalizedFitting,
       Subgroup.map_bot] at h
     exact h
@@ -308,10 +295,10 @@ theorem original_order_four_exchange_in_layer [Finite G]
     exact (c ⟨s, hsC⟩).property
   obtain ⟨d', hdY', hdorder', hdsq', hdexchange'⟩ :=
     original_order_four_exchange_in_layer_univ_zero
-      n hn S0' f0' (PerfectLayerNormalization.isomorphism_transports_no_index_two e hG)
+      n hn S0' f0' (QuasiDihedralFusion.noIndexTwo_of_mulEquiv e hG)
       (e t) (e s) ((e.orderOf_eq t).trans ht) ((e.orderOf_eq s).trans hs) hsC'
       (fun h => hts (e.injective h))
-      (PerfectLayerNormalization.isomorphism_transports_nonabelian d hnonab) hcentral'
+      (exists_noncomm_of_mulEquiv' d hnonab) hcentral'
       (PerfectLayerNormalization.isomorphism_transports_noncyclic_sylows d 2 hnc)
       p f hp hpodd hf (PerfectLayerNormalization.original_psl_two_model_transport d p f hmodel)
   obtain ⟨dc', hdc', hval⟩ := Subgroup.mem_map.mp hdY'
@@ -664,7 +651,7 @@ theorem escaping_local_odd_sylow_has_original_exchanged_fixed_eigensubgroups :
     hVW (Subgroup.subset_closure (by simp))
   obtain ⟨d, hd, ho, hsq, hex⟩ :=
     all_stationary_covers_produce_original_order_four_exchange n hn S0 f0
-      (PerfectLayerNormalization.nonabelian_simple_has_no_subgroup_index_two hGnonab)
+      (index_ne_two_of_isSimpleGroup hGnonab)
       t s ht hs hsC hts hnonab hcentral hnc p f hp hpodd hf hq hmodel hcov
   have hdW := hJW hd
   obtain ⟨hsp, hsn⟩ := original_fixed_eigensubgroups_nontrivial Wa hW hWaodd
@@ -690,7 +677,7 @@ theorem all_original_stationary_cover_predicates_equivalent (t s : G) :
         LocalSylowNormalizerFactorization.localSylowAmbient,
         LocalSylowNormalizerFactorization.localSylowInCentralizer, Subgroup.map_map] using hV
     · unfold OrderedPairLocalTransport.OriginalSylowStationarity
-      rw [StationaryOddLocalization.original_oddCore_eq_twoPrimeCore]
+      rw [ComponentClassification.AS76b.Lemma22Full.oddCore_eq_pPrimeCore]
       change ∃ Q : Sylow r (CFSG.pPrimeCore 2
         (Subgroup.normalizer (LocalSylowNormalizerFactorization.localSylowAmbient t P : Set G))),
         ((Q : Subgroup _).map (CFSG.pPrimeCore 2
@@ -703,7 +690,7 @@ theorem all_original_stationary_cover_predicates_equivalent (t s : G) :
     · change (Subgroup.centralizer (((P : Subgroup (N t)).map (N t).subtype) : Set (C t)) ⊓
         localLayerPreimage t).map (nu t) =
           (CFSG.generalizedFitting (Gamma t)).comap (barKappa t)
-      rw [← centralizer_of_original_subtype_image (C t)
+      rw [← centralizer_map_subtype (C t)
         ((P : Subgroup (N t)).map (N t).subtype)]
       simpa only [LocalSylowNormalizerFactorization.localSylowAmbient,
         LocalSylowNormalizerFactorization.localSylowInCentralizer, Subgroup.map_map] using hcover
@@ -715,7 +702,7 @@ theorem all_original_stationary_cover_predicates_equivalent (t s : G) :
         LocalSylowNormalizerFactorization.localSylowAmbient,
         LocalSylowNormalizerFactorization.localSylowInCentralizer, Subgroup.map_map] using hV
     · unfold OrderedPairLocalTransport.OriginalSylowStationarity at hstationary
-      rw [StationaryOddLocalization.original_oddCore_eq_twoPrimeCore] at hstationary
+      rw [ComponentClassification.AS76b.Lemma22Full.oddCore_eq_pPrimeCore] at hstationary
       change ∃ Q : Sylow r (CFSG.pPrimeCore 2
         (Subgroup.normalizer (OrderedPairLocalTransport.originalSylowAmbient t P : Set G))),
         (Q : Subgroup _).map
@@ -728,7 +715,7 @@ theorem all_original_stationary_cover_predicates_equivalent (t s : G) :
       simpa only [Subgroup.map_map] using hstationary
     · unfold LocalSylowNormalizerFactorization.localSylowAmbient
         LocalSylowNormalizerFactorization.localSylowInCentralizer
-      rw [centralizer_of_original_subtype_image]
+      rw [centralizer_map_subtype]
       exact hcover
 
 section OriginalOrderedPairData
@@ -757,7 +744,7 @@ theorem original_all_stationary_covers_produce_complete_ordered_pair_transport :
     ∀ i : G, i = s ∨ i = t * s →
       ∃ g : G, OrderedPairLocalTransport.OriginalOrderedPairTransport t s i g p f ∧
         allLocalPrimeStationaryCovers i t := by
-  let : Group.IsPerfect G := Principal.isPerfect_of_isSimpleGroup hGnonab
+  let : Group.IsPerfect G := Sporadic.Fi24I301Cover.isPerfect_of_isSimpleGroup hGnonab
   have hcomm : Commute t s := (Subgroup.mem_centralizer_singleton_iff.mp hsC).symm
   have hprimes := (all_original_stationary_cover_predicates_equivalent t s).mp hcov
   intro i hi
@@ -814,7 +801,7 @@ theorem original_all_stationary_covers_produce_same_parameter_local_data
       OrderedPairLocalTransport.OriginalLocalDataTransport (MulAut.conj g) t i ∧
       OrderedPairLocalTransport.OriginalAllPrimeTransport (MulAut.conj g) t s i t ∧
       allLocalPrimeStationaryCovers i t := by
-  let : Group.IsPerfect G := Principal.isPerfect_of_isSimpleGroup hGnonab
+  let : Group.IsPerfect G := Sporadic.Fi24I301Cover.isPerfect_of_isSimpleGroup hGnonab
   let : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   have hcomm : Commute t s := (Subgroup.mem_centralizer_singleton_iff.mp hsC).symm
   intro i hi
@@ -827,12 +814,12 @@ theorem original_all_stationary_covers_produce_same_parameter_local_data
   let d := PerfectLayerNormalization.originalGeneralizedFittingEquiv e t
   have hsimple : IsSimpleGroup (CFSG.generalizedFitting (Gamma (e t))) :=
     d.symm.isSimpleGroup
-  have hnonab' := PerfectLayerNormalization.isomorphism_transports_nonabelian d hnonab
+  have hnonab' := exists_noncomm_of_mulEquiv' d hnonab
   have hcentral' : Subgroup.centralizer
       (CFSG.generalizedFitting (Gamma (e t)) : Set (Gamma (e t))) = ⊥ := by
     have h := congrArg (Subgroup.map
       (PerfectLayerNormalization.originalReducedQuotientEquiv e t).toMonoidHom) hcentral
-    rw [PerfectLayerNormalization.isomorphism_maps_actual_centralizer,
+    rw [map_centralizer_of_equiv,
       PerfectLayerNormalization.isomorphism_maps_actual_generalizedFitting,
       Subgroup.map_bot] at h
     exact h
@@ -937,22 +924,11 @@ theorem originalIntrinsicInvertedSubgroup_mem (i t : G) (U : Subgroup G)
   rw [hU]
   exact and_iff_right (Subgroup.mem_map_of_mem (C i).subtype x.property)
 
-theorem characteristic_comap_of_original_isomorphism {A : Type u} {B : Type v}
-    [Group A] [Group B] (e : A ≃* B) (U : Subgroup B) (hU : U.Characteristic) :
-    (U.comap e.toMonoidHom).Characteristic := by
-  apply Subgroup.characteristic_iff_le_comap.mpr
-  intro a x hx
-  have h := (Subgroup.characteristic_iff_le_comap.mp hU)
-    ((e.symm.trans a).trans e) hx
-  change e (a (e.symm (e x))) ∈ U at h
-  change e (a x) ∈ U
-  simpa only [MulEquiv.symm_apply_apply] using h
-
 theorem originalIntrinsicInvertedSubgroup_characteristic (i : G) (U : Subgroup G)
     (hU : (U.subgroupOf ((N i).map (C i).subtype)).Characteristic) :
     (originalIntrinsicInvertedSubgroup i U).Characteristic := by
   let e := (N i).equivMapOfInjective (C i).subtype (C i).subtype_injective
-  have h := characteristic_comap_of_original_isomorphism e
+  have h := characteristic_comap_equiv e
     (U.subgroupOf ((N i).map (C i).subtype)) hU
   exact h
 
@@ -1274,14 +1250,14 @@ theorem original_local_compatible_SL2_cover
   have hcentral' : Subgroup.centralizer
       (CFSG.generalizedFitting (Gamma (e t)) : Set (Gamma (e t))) = ⊥ := by
     have h := congrArg (Subgroup.map a.toMonoidHom) hcentral
-    rw [PerfectLayerNormalization.isomorphism_maps_actual_centralizer,
+    rw [map_centralizer_of_equiv,
       PerfectLayerNormalization.isomorphism_maps_actual_generalizedFitting,
       Subgroup.map_bot] at h
     exact h
   obtain ⟨F, hfield, hfiniteF, A, rho', data⟩ := actual_simple_layer_matrix_data
-    n hn S0' f0' (PerfectLayerNormalization.isomorphism_transports_no_index_two e hG)
+    n hn S0' f0' (QuasiDihedralFusion.noIndexTwo_of_mulEquiv e hG)
     (e t) ((e.orderOf_eq t).trans ht)
-    (PerfectLayerNormalization.isomorphism_transports_nonabelian d hnonab) hcentral'
+    (exists_noncomm_of_mulEquiv' d hnonab) hcentral'
     (PerfectLayerNormalization.isomorphism_transports_noncyclic_sylows d 2 hnc)
     p f hp hpodd hf (PerfectLayerNormalization.original_psl_two_model_transport d p f hmodel)
   let : Field F := hfield
@@ -1722,7 +1698,7 @@ theorem original_escaping_trivial_odd_intersection_forces_defining_square_orders
   obtain ⟨F, hfield, hfinite, hcard, eta, hJperfect, htJ, beta,
     hbetasurj, hbetaker, hbetacentral, hbetaodd, htminus, htcenter, htorder, hrep⟩ :=
     original_all_stationary_covers_produce_actual_central_SL2_projection
-      n hn S0 f0 (PerfectLayerNormalization.nonabelian_simple_has_no_subgroup_index_two hGnonab)
+      n hn S0 f0 (index_ne_two_of_isSimpleGroup hGnonab)
       t ht hnonab hcentral hnc p f hp hpodd hf hmodel s (Nat.le_of_lt hq) hcov
   let : Field F := hfield
   let : Finite F := hfinite

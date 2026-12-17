@@ -3,6 +3,9 @@ module
 public import CFSG.LocalAnalysis.SeitzReduction.E6PilotQ2PositionB
 public import CFSG.LocalAnalysis.SeitzReduction.E6PilotAutDTwoHR7
 public import CFSG.Assembly.RankThreeEvenDefs
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
 
 public section
 
@@ -29,10 +32,10 @@ theorem not_normal_map_oddCore_neighbour_E6_two {G : Type} [Group G] [Finite G]
     ¬ ((D.subgroupOf (centralizer (X : Set G))).map
         (QuotientGroup.mk' (oddCore (centralizer (X : Set G))))).Normal := by
   have : Finite K := Nat.finite_of_card_ne_zero (by omega)
-  have : CharP K 2 := F4Pilot.charP_two_of_natCard_eq_two_pow (f := 1) (by rw [pow_one]; exact hK)
+  have : CharP K 2 := charTwo_of_natCard_eq_two_pow (f := 1) (by rw [pow_one]; exact hK)
   have htK : t ∈ centralizer (L : Set G) ⊓ centralizer ({t} : Set G) := hKt ▸ mem_zpowers t
   have htC : t ∈ centralizer (L : Set G) := htK.1
-  have hLt : L ≤ centralizer ({t} : Set G) := le_centralizer_of_mem_centralizer htC
+  have hLt : L ≤ centralizer ({t} : Set G) := le_centralizer_singleton_of_mem htC
   have hXL : X ≤ L := hXJ.trans (map_subtype_le _)
   have htX : t ∈ centralizer (X : Set G) := centralizer_le hXL htC
   obtain ⟨g, z, hzL, hgz, hz1, hzU⟩ := exists_conj_eq_mul_twoCentral_E6_two hset hK e ht hKt

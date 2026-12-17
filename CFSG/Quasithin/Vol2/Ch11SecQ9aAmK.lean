@@ -5,6 +5,9 @@ public import CFSG.Quasithin.Vol2.Ch11SecAVi2
 public import CFSG.Quasithin.Vol2.Ch11SecQ9aAmC
 public import CFSG.Quasithin.Vol2.Ch11SecQ9aAmD
 public import CFSG.Quasithin.Vol2.Ch11SecQ9aAmG
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.FieldTheory.Normal.Defs_7
 
 public section
 
@@ -13,24 +16,6 @@ namespace CFSG.Quasithin.Vol2.Ch11.SecS.C11AmS
 open CFSG.Open CFSG.Blueprint CFSG.Quasithin.H13 SecA
 
 variable {G : Type} [Group G]
-
-theorem commutator_le_right_of {A B : Subgroup G} (hAB : A ≤ Subgroup.normalizer (B : Set G)) :
-    ⁅A, B⁆ ≤ B :=
-  Subgroup.commutator_le.mpr fun _a ha b hb =>
-    B.mul_mem ((Subgroup.mem_normalizer_iff.mp (hAB ha) b).mp hb) (B.inv_mem hb)
-
-theorem commutator_le_left_of {A B : Subgroup G} (hBA : B ≤ Subgroup.normalizer (A : Set G)) :
-    ⁅A, B⁆ ≤ A :=
-  Subgroup.commutator_le.mpr fun a ha b hb => by
-    rw [commutatorElement_def, show a * b * a⁻¹ * b⁻¹ = a * (b * a⁻¹ * b⁻¹) by group]
-    exact A.mul_mem ha ((Subgroup.mem_normalizer_iff.mp (hBA hb) a⁻¹).mp (A.inv_mem ha))
-
-theorem le_normalizer_commutator {S A B : Subgroup G}
-    (hA : S ≤ Subgroup.normalizer (A : Set G)) (hB : S ≤ Subgroup.normalizer (B : Set G)) :
-    S ≤ Subgroup.normalizer ((⁅A, B⁆ : Subgroup G) : Set G) := fun s hs => by
-  rw [Subgroup.mem_normalizer_iff_map_conj_eq, Subgroup.map_commutator,
-    Subgroup.mem_normalizer_iff_map_conj_eq.mp (hA hs),
-    Subgroup.mem_normalizer_iff_map_conj_eq.mp (hB hs)]
 
 theorem modO2Image_commutator {K A B : Subgroup G} (hA : A ≤ K) (hB : B ≤ K) :
     modO2Image K ⁅A, B⁆ = ⁅modO2Image K A, modO2Image K B⁆ := by
@@ -81,7 +66,7 @@ theorem not_isShort2_L₂ (hRad : FactParabRadical) (hN : NatFacts) (h1102 : Stm
   have hQ := CFSG.LieType.BorelTits.le_normalizer_pCoreOf (r := 2) (LOf L V₂)
   have hU : LOf L V₂ ≤ Subgroup.normalizer
       (QuasithinUnique.blockU (LOf L V₂) : Set G) :=
-    le_normalizer_commutator hQ Subgroup.le_normalizer
+    le_normalizer_commutator_of hQ Subgroup.le_normalizer
   have hNC : Subgroup.normalizer (LOf L V₂ : Set G) ≤
       Subgroup.normalizer (Subgroup.centralizer (LOf L V₂ : Set G) : Set G) :=
     (Subgroup.normal_subgroupOf_iff_le_normalizer (Subgroup.centralizer_le_normalizer _)).mp
@@ -93,28 +78,28 @@ theorem not_isShort2_L₂ (hRad : FactParabRadical) (hN : NatFacts) (h1102 : Stm
       ((QuasithinUnique.blockU (LOf L V₂) ⊓ fsuV T I : Subgroup G) : Set G) :=
     fun x hx => Subgroup.inf_normalizer_le_normalizer_inf ⟨hU hx, hL₂V hx⟩
   have hUL₂ : QuasithinUnique.blockU (LOf L V₂) ≤ LOf L V₂ :=
-    commutator_le_right_of ((CFSG.LieType.BorelTits.pCoreOf_le 2 _).trans Subgroup.le_normalizer)
+    commutator_le_right_of_le_normalizer ((CFSG.LieType.BorelTits.pCoreOf_le 2 _).trans Subgroup.le_normalizer)
   rcases hirr (QuasithinUnique.blockZ (LOf L V₂) ⊔ (QuasithinUnique.blockU (LOf L V₂) ⊓ fsuV T I))
-    le_sup_left (sup_le inf_le_left inf_le_left) (le_normalizer_sup' hZ hUV) with hW | hW
+    le_sup_left (sup_le inf_le_left inf_le_left) (Ch4.CentK.le_normalizer_sup_centKU5 hZ hUV) with hW | hW
   ·
     have hUVZ : QuasithinUnique.blockU (LOf L V₂) ⊓ fsuV T I ≤ QuasithinUnique.blockZ (LOf L V₂) :=
       hW ▸ le_sup_right
     have hAL₂ : ⁅V₂, LOf L V₂⁆ ≤ LOf L V₂ :=
-      commutator_le_right_of (hV₂T.trans h.T_le_normalizer_L₂)
-    have hAV₂ : ⁅V₂, LOf L V₂⁆ ≤ V₂ := commutator_le_left_of hL₂V₂
+      commutator_le_right_of_le_normalizer (hV₂T.trans h.T_le_normalizer_L₂)
+    have hAV₂ : ⁅V₂, LOf L V₂⁆ ≤ V₂ := commutator_le_left_of_le_normalizer hL₂V₂
     have hL₂A : LOf L V₂ ≤ Subgroup.normalizer ((⁅V₂, LOf L V₂⁆ : Subgroup G) : Set G) :=
-      le_normalizer_commutator hL₂V₂ Subgroup.le_normalizer
+      le_normalizer_commutator_of hL₂V₂ Subgroup.le_normalizer
     have hAQ : ⁅V₂, LOf L V₂⁆ ≤ pCoreOf 2 (LOf L V₂) :=
       CFSG.LieType.BorelTits.le_pCoreOf_of_le_normalizer 2 hAL₂ hL₂A (hV₂2.to_le hAV₂)
     have hAAU : ⁅⁅V₂, LOf L V₂⁆, LOf L V₂⁆ ≤ QuasithinUnique.blockU (LOf L V₂) :=
       Subgroup.commutator_mono hAQ le_rfl
     have hAAV : ⁅⁅V₂, LOf L V₂⁆, LOf L V₂⁆ ≤ fsuV T I :=
-      (commutator_le_left_of hL₂A).trans (hAV₂.trans (SecA.IsVi.le_fsuV h.v₂))
+      (commutator_le_left_of_le_normalizer hL₂A).trans (hAV₂.trans (SecA.IsVi.le_fsuV h.v₂))
     have h1 : ⁅⁅⁅V₂, LOf L V₂⁆, LOf L V₂⁆, LOf L V₂⁆ = ⊥ :=
       Subgroup.commutator_eq_bot_iff_le_centralizer.mpr
         ((le_inf hAAU hAAV).trans (hUVZ.trans inf_le_right))
     have h3 : ⁅V₂, LOf L V₂⁆ = ⊥ :=
-      commutator_eq_bot_of_perfect hL₂p (commutator_eq_bot_of_perfect hL₂p h1)
+      commutator_eq_bot_of_commutator_commutator_eq_bot hL₂p (commutator_eq_bot_of_commutator_commutator_eq_bot hL₂p h1)
     have hL₂C : LOf L V₂ ≤ Subgroup.centralizer (V₁ : Set G) :=
       (Subgroup.le_centralizer_iff.mp (Subgroup.commutator_eq_bot_iff_le_centralizer.mp h3)).trans
         (Subgroup.centralizer_le (SecA.IsVi.mono₁₂ hN h1102 h.hyp h.v₁ h.v₂))
@@ -143,7 +128,7 @@ theorem not_isShort2_L₂ (hRad : FactParabRadical) (hN : NatFacts) (h1102 : Stm
     have himg : modO2Image L (QuasithinUnique.blockU (LOf L V₂)) =
         modO2Image L (QuasithinUnique.blockZ (LOf L V₂)) := by
       conv_lhs => rw [← hW]
-      rw [modO2Image_sup hZL (inf_le_left.trans hUL), hUVb, sup_bot_eq]
+      rw [L32A.R727.modO2Image_sup hZL (inf_le_left.trans hUL), hUVb, sup_bot_eq]
     have hQL : pCoreOf 2 (LOf L V₂) ≤ L := (CFSG.LieType.BorelTits.pCoreOf_le 2 _).trans hL₂L
     have h1 : ⁅⁅modO2Image L (pCoreOf 2 (LOf L V₂)), modO2Image L (LOf L V₂)⁆,
         modO2Image L (LOf L V₂)⁆ = ⊥ := by
@@ -152,7 +137,7 @@ theorem not_isShort2_L₂ (hRad : FactParabRadical) (hN : NatFacts) (h1102 : Stm
       rw [himg]
       exact Subgroup.commutator_eq_bot_iff_le_centralizer.mpr
         (modO2Image_le_centralizer inf_le_right)
-    have h2 := commutator_eq_bot_of_perfect (modO2Image_perfect hL₂L hL₂p) h1
+    have h2 := commutator_eq_bot_of_commutator_commutator_eq_bot (modO2Image_perfect hL₂L hL₂p) h1
     have hO : pCoreOf 2 (modO2Image L (LOf L V₂)) ≤ modO2Image L (pCoreOf 2 (LOf L V₂)) := by
       intro y hy
       obtain ⟨w, hw, rfl⟩ := CFSG.LieType.BorelTits.pCoreOf_le 2 _ hy

@@ -1,6 +1,7 @@
 module
 
 public import Certificates.Data.Kernel.AE117Adj
+import CFSG.Mathlib.Data.ZMod.Defs
 
 public section
 
@@ -71,7 +72,7 @@ theorem ord5Pi_of_perm_one {x : Wr n} (h : x.perm = 1) : ord5Pi x = false := by
   have hx : x * x = 1 := by
     refine Wr.ext (funext fun i => ?_) ?_
     · rw [mul_vec, h]
-      exact zmod_two_add_self (x.vec i)
+      exact CFSG.zmod2_add_self (x.vec i)
     · rw [mul_perm, h, mul_one]
       rfl
   have h5 : x ^ 5 = x := by

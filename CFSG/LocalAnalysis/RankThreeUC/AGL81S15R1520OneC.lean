@@ -1,6 +1,8 @@
 module
 
 public import Mathlib.GroupTheory.SchurZassenhaus
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -41,18 +43,6 @@ theorem exists_complement_normalizer_sylow {A : Type*} [Group A] [Finite A] {p :
       (congrArg Subtype.val hval).symm
     exact ⟨_, mem_subgroupOf.1 n.2, _, ⟨c, c.2, rfl⟩, hr'⟩
 
-theorem le_of_isPGroup_of_not_dvd_index {A : Type*} [Group A] [Finite A] {p : ℕ} [Fact p.Prime]
-    {Q B : Subgroup A} [B.Normal] (hQ : IsPGroup p Q) (hB : ¬ p ∣ B.index) : Q ≤ B := by
-  obtain ⟨k, hk⟩ := hQ.exists_card_eq
-  have h1 : B.relIndex Q ∣ p ^ k := hk ▸ relIndex_dvd_card B Q
-  have h2 : B.relIndex (Q ⊔ B) ∣ B.index := relIndex_dvd_index_of_le le_sup_right
-  rw [sup_comm, relIndex_sup_left] at h2
-  obtain ⟨j, -, hj⟩ := (Nat.dvd_prime_pow Fact.out).1 h1
-  have hj0 : j = 0 := by
-    by_contra hne
-    exact hB ((dvd_pow_self p hne).trans (hj ▸ h2))
-  exact relIndex_eq_one.1 (by rw [hj, hj0, pow_zero])
-
 theorem relIndex_sup_left_of_normal {K : Type*} [Group K] [Finite K] (B₀ D : Subgroup K)
     [B₀.Normal] : D.relIndex (B₀ ⊔ D) = (B₀ ⊓ D).relIndex B₀ := by
   have h1 := relIndex_mul_relIndex (B₀ ⊓ D) D (B₀ ⊔ D) inf_le_right le_sup_right
@@ -72,20 +62,13 @@ theorem not_two_dvd_index_of_sup_eq_top {K : Type*} [Group K] [Finite K] {S B₀
   rw [← h2] at h3
   exact fun h => hS (h.trans h3)
 
-theorem card_sup_dvd_mul_of_normal {K : Type*} [Group K] (S C : Subgroup K) [S.Normal] :
-    Nat.card ↥(S ⊔ C) ∣ Nat.card S * Nat.card C := by
-  have h1 := relIndex_mul_card S (S ⊔ C)
-  rw [inf_sup_self, relIndex_sup_left] at h1
-  rw [← h1, mul_comm]
-  exact Nat.mul_dvd_mul_left _ (relIndex_dvd_card S C)
-
 theorem exists_threePrime_cover {K : Type*} [Group K] [Finite K] {S B₀ : Subgroup K}
     [S.Normal] [B₀.Normal] (hSB : S ≤ B₀) (hS : IsPGroup 2 S) (hS2 : ¬ 2 ∣ S.relIndex B₀)
     (h3 : ¬ 3 ∣ B₀.index) :
     ∃ D : Subgroup K, S ≤ D ∧ ¬ 3 ∣ Nat.card D ∧ B₀ ⊔ D = ⊤ ∧ ¬ 2 ∣ D.index := by
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
   obtain ⟨Q⟩ : Nonempty (Sylow 3 K) := inferInstance
-  have hQB : (Q : Subgroup K) ≤ B₀ := le_of_isPGroup_of_not_dvd_index Q.isPGroup h3
+  have hQB : (Q : Subgroup K) ≤ B₀ := i1810_le_of_not_dvd_index Q.isPGroup h3
   have hfr : normalizer (Q : Set K) ⊔ B₀ = ⊤ := Sylow.normalizer_sup_eq_top' Q hQB
   obtain ⟨C, hCR, hC3, hRC⟩ := exists_complement_normalizer_sylow Q
   have hsup : B₀ ⊔ (S ⊔ C) = ⊤ := by
@@ -100,7 +83,7 @@ theorem exists_threePrime_cover {K : Type*} [Group K] [Finite K] {S B₀ : Subgr
   have h2 : ¬ 3 ∣ Nat.card S := by
     rw [hk]
     exact fun h => absurd (Nat.Prime.dvd_of_dvd_pow Nat.prime_three h) (by norm_num)
-  exact fun h => (Nat.Prime.dvd_mul Nat.prime_three).1 ((h.trans (card_sup_dvd_mul_of_normal S C)))
+  exact fun h => (Nat.Prime.dvd_mul Nat.prime_three).1 ((h.trans (natCard_sup_dvd S C)))
     |>.elim h2 hC3
 
 theorem exists_threePrime_cover_of_normalizes {M : Type*} [Group M] [Finite M]

@@ -503,17 +503,12 @@ theorem wAlpha_mulVec_e₂ : mat (wAlpha F) *ᵥ e₂ F = e₁ F := by
   rw [wAlpha_mulVec]
   refine ext4 ?_ ?_ ?_ ?_ <;> simp
 
-omit [Finite F] [CharP F 2] in
-theorem map_span_mat (g : Sp4 F) (x : V4 F) :
-    (F ∙ x).map (mulVecLin (mat g)) = F ∙ (mat g *ᵥ x) := by
-  rw [Submodule.map_span, Set.image_singleton, mulVecLin_apply]
-
 omit [Finite F] in
 theorem exists_map_pE₂_eq {p : Submodule F (V4 F)} (hp : IsPoint p) :
     ∃ g : Sp4 F, (pE₂ F).map (mulVecLin (mat g)) = p := by
   obtain ⟨g₀, hg₀⟩ := exists_map_pt₀_eq hp
   refine ⟨g₀ * wAlpha F, ?_⟩
-  rw [map_span_mat, mat_mul_mulVec, wAlpha_mulVec_e₂, ← hg₀, pt₀_eq_span, map_span_mat]
+  rw [S5.map_span_eq, mat_mul_mulVec, wAlpha_mulVec_e₂, ← hg₀, pt₀_eq_span, S5.map_span_eq]
 
 omit [Finite F] in
 theorem exists_map_pE₂_pt₀_eq {p₁ p₂ : Submodule F (V4 F)} (hp₁ : IsPoint p₁) (hp₂ : IsPoint p₂)
@@ -555,8 +550,8 @@ theorem exists_map_pE₂_pt₀_eq {p₁ p₂ : Submodule F (V4 F)} (hp₁ : IsPo
     refine ext4 ?_ ?_ ?_ ?_ <;> simp [ha, hwl.1, hwl.2, hw2]
     field_simp
   refine ⟨g₀ * h, ?_, ?_⟩
-  · rw [map_span_mat, mat_mul_mulVec, hh₂, mulVec_smul, hw, mat_mulVec_inv, hv]
+  · rw [S5.map_span_eq, mat_mul_mulVec, hh₂, mulVec_smul, hw, mat_mulVec_inv, hv]
     exact Submodule.span_singleton_smul_eq (IsUnit.mk0 _ (inv_ne_zero hw2)) v
-  · rw [pt₀_eq_span, map_span_mat, mat_mul_mulVec, hh₁, ← map_span_mat, ← pt₀_eq_span, h₁]
+  · rw [pt₀_eq_span, S5.map_span_eq, mat_mul_mulVec, hh₁, ← S5.map_span_eq, ← pt₀_eq_span, h₁]
 
 end CFSG.Quasithin.MS93.S51

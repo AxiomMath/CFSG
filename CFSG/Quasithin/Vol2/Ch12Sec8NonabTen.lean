@@ -1,6 +1,8 @@
 module
 
 public import CFSG.Quasithin.Vol2.Ch12Sec8NonabNine
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -38,34 +40,6 @@ theorem centerOf_rconj (X : Subgroup G) (g : G) :
       _ = y * z := by group
 
 omit [Finite G] in
-theorem exists_eq_mul_of_mem_sup_of_forall_commute {A B : Subgroup G}
-    (hAB : ∀ a ∈ A, ∀ b ∈ B, a * b = b * a) {x : G} (hx : x ∈ A ⊔ B) :
-    ∃ a ∈ A, ∃ b ∈ B, a * b = x := by
-  have hA : A ≤ Subgroup.normalizer (B : Set G) := by
-    intro a ha
-    rw [Subgroup.mem_normalizer_iff]
-    intro b
-    constructor
-    · intro hb
-      have e : a * b * a⁻¹ = b := by
-        calc a * b * a⁻¹ = (b * a) * a⁻¹ := by rw [hAB a ha b hb]
-          _ = b := by group
-      rw [e]
-      exact hb
-    · intro hb
-      have h2 : a * (a * b * a⁻¹) = (a * b * a⁻¹) * a := hAB a ha _ hb
-      have h3 : (a * b * a⁻¹) * a = a * b := by group
-      rw [h3] at h2
-      have h4 : a * b * a⁻¹ = b := mul_left_cancel h2
-      rw [h4] at hb
-      exact hb
-  have hmem : x ∈ ((A : Set G) * (B : Set G)) := by
-    rw [← Subgroup.coe_mul_of_left_le_normalizer_right A B hA]
-    exact hx
-  obtain ⟨a, ha, b, hb, rfl⟩ := hmem
-  exact ⟨a, ha, b, hb, rfl⟩
-
-omit [Finite G] in
 theorem rconj_le_rconj {X Y : Subgroup G} (hXY : X ≤ Y) (g : G) : rconj X g ≤ rconj Y g :=
   fun _ hy => mem_rconj.mpr (hXY (mem_rconj.mp hy))
 
@@ -83,28 +57,6 @@ theorem rconj_rconj_inv_eq (X : Subgroup G) (g : G) : rconj (rconj X g) g⁻¹ =
 omit [Finite G] in
 theorem GoodElt128.inv {g : G} (hg : GoodElt128 T L g) : GoodElt128 T L g⁻¹ :=
   ⟨Subgroup.inv_mem _ hg.mem, fun hn => hg.not_mem (by simpa using Subgroup.inv_mem _ hn)⟩
-
-omit [Finite G] in
-theorem exists_pow_sq_eq_one_ne_one {T : Subgroup G} (hT : IsPGroup 2 T) {z : G} (hzT : z ∈ T)
-    (hz : z ≠ 1) : ∃ k : ℕ, (z ^ k) ^ 2 = 1 ∧ z ^ k ≠ 1 := by
-  obtain ⟨m, hm⟩ := (IsPGroup.iff_orderOf.mp hT) ⟨z, hzT⟩
-  have hm' : orderOf z = 2 ^ m := by
-    have := Subgroup.orderOf_mk z hzT
-    rw [this] at hm
-    exact hm
-  obtain ⟨k, rfl⟩ : ∃ k, m = k + 1 := by
-    refine Nat.exists_eq_succ_of_ne_zero ?_
-    rintro rfl
-    exact hz (orderOf_eq_one_iff.mp (by rw [hm']; rfl))
-  have h2 : orderOf (z ^ 2 ^ k) = 2 := by
-    rw [orderOf_pow_of_dvd (pow_ne_zero k two_ne_zero)
-      (by rw [hm']; exact pow_dvd_pow 2 (Nat.le_succ k)), hm', pow_succ,
-      Nat.mul_div_cancel_left _ (pow_pos two_pos k)]
-  refine ⟨2 ^ k, ?_, fun he => ?_⟩
-  · have := pow_orderOf_eq_one (z ^ 2 ^ k)
-    rwa [h2] at this
-  · rw [he, orderOf_one] at h2
-    exact absurd h2 (by norm_num)
 
 namespace Hyp1281Two
 
@@ -351,7 +303,7 @@ theorem lemma_12_8_10_one :
         exact Subgroup.mem_sup_left hv
       have hzX : z ∈ rconj (wOfU T M) g := rconj_centerOf_le_rconj_wOfU T M g hz
       exact (Subgroup.mem_centralizer_iff.mp hvC.2 z hzX).symm
-    obtain ⟨v, hv, z, hz, rfl⟩ := exists_eq_mul_of_mem_sup_of_forall_commute hVc haCX
+    obtain ⟨v, hv, z, hz, rfl⟩ := exists_mul_of_mem_sup' hVc haCX
     obtain ⟨v₁, hv₁, v₂, hv₂, rfl⟩ := h.exists_mul_of_mem_VZ hU hg hv
     have hv₂Zg : v₂ ∈ rconj (centerOf (uOfL22 T M)) g := rconj_le_rconj hZZu g hv₂
     have hcZg : v₂ * z ∈ rconj (centerOf (uOfL22 T M)) g := Subgroup.mul_mem _ hv₂Zg hz
@@ -417,7 +369,7 @@ theorem lemma_12_8_10_one_symm :
       intro v hv z hz
       exact (Subgroup.mem_centralizer_iff.mp (hVcW v hv).2 z
         (centerOf_uOfL22_le_wOfU T M hz)).symm
-    obtain ⟨v, hv, z, hz, rfl⟩ := exists_eq_mul_of_mem_sup_of_forall_commute hVc haCW
+    obtain ⟨v, hv, z, hz, rfl⟩ := exists_mul_of_mem_sup' hVc haCW
     obtain ⟨v₁, hv₁, v₂, hv₂, rfl⟩ := h.exists_mul_of_mem_VZ hU hg hv
     have hv₁V : v₁ ∈ VZ T M := omegaOneCenter_le_VZ T M hv₁
     have hv₂V : v₂ ∈ VZ T M := hV1gV hv₂
@@ -512,7 +464,7 @@ theorem omegaOneCenter_inf_centerOf_ne_bot (hN : centerOf (L ⊔ uOfL22 T M) ≠
   have hTnorm : T ≤ Subgroup.normalizer (centerOf (L ⊔ uOfL22 T M) : Set G) := fun t ht =>
     normalizer_le_normalizer_centerOf _
       (h.LT_le_normalizer_sup_uOfL22 (Subgroup.mem_sup_right ht))
-  obtain ⟨z, hzN, hz1, hzT⟩ := exists_ne_one_mem_centralizer h.sylow.1 hNT hTnorm hN
+  obtain ⟨z, hzN, hz1, hzT⟩ := harE16_exists_mem_center h.sylow.1 hNT hTnorm hN
   obtain ⟨k, hk2, hk1⟩ := exists_pow_sq_eq_one_ne_one h.sylow.1 (hNT hzN) hz1
   intro hbot
   apply hk1

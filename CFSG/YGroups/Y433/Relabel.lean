@@ -2,6 +2,7 @@ module
 
 public import CFSG.YGroups.Exact.Model
 public import CFSG.YGroups.Y443.Equiv
+import CFSG.Mathlib.Algebra.Group.Basic
 
 public section
 
@@ -10,12 +11,6 @@ namespace CFSG.YGroups
 namespace Relabel
 
 open CFSG.Certificates.CosetEnumeration (evalWord evalWord_nil evalWord_cons)
-
-theorem map_evalWord {G H : Type*} [Group G] [Group H] (φ : G →* H) (g : ℕ → G) (w : List ℕ) :
-    φ (evalWord g w) = evalWord (fun c => φ (g c)) w := by
-  induction w with
-  | nil => simp
-  | cons c w ih => rw [evalWord_cons, map_mul, ih, evalWord_cons]
 
 theorem evalWord_spiderWord {G : Type*} [Group G] (g : ℕ → G) (p q : ℕ) :
     evalWord g (spiderWord p q) =
@@ -54,8 +49,8 @@ theorem evalWord_yRels_eq_one {G : Type*} [Group G] {p q r : ℕ} (g : ℕ → G
 theorem yModelHom_evalWord {p q r : ℕ} {H : Type*} [Group H] {img : ℕ → H}
     {h : ∀ w ∈ yRels p q r, evalWord img w = 1} (w : List ℕ) (hw : ∀ c ∈ w, c < ngen p q r) :
     yModelHom img h (evalWord (yGen p q r) w) = evalWord img w := by
-  rw [map_evalWord]
-  exact evalWord_congr fun c hc => yModelHom_yGen (hw c hc)
+  rw [KC.B433Alt.omS_map_evalWord]
+  exact KC.B433Alt.omS_evalWord_congr fun c hc => yModelHom_yGen (hw c hc)
 
 @[expose] def PairsPreserved (p q r p' q' r' : ℕ) (m : ℕ → ℕ) : Prop :=
   ∀ t, t < ngen p q r → ∀ s, s < t →
@@ -103,10 +98,10 @@ theorem commute_yGen_of_not_edge {p q r s t : ℕ} (hs : s < ngen p q r) (ht : t
   rcases lt_or_gt_of_ne hne with hst | hts
   · have hp := Y443.yGen_pair_pow (p := p) (q := q) (r := r) hst ht
     rw [show pairExp p q r s t = 2 by simp [pairExp, h1]] at hp
-    exact Y443.commute_of_sq_eq_one (yGen_mul_self _ _ _ _) (yGen_mul_self _ _ _ _) hp
+    exact commute_of_involutions (yGen_mul_self _ _ _ _) (yGen_mul_self _ _ _ _) hp
   · have hp := Y443.yGen_pair_pow (p := p) (q := q) (r := r) hts hs
     rw [show pairExp p q r t s = 2 by simp [pairExp, h2]] at hp
-    exact (Y443.commute_of_sq_eq_one (yGen_mul_self _ _ _ _) (yGen_mul_self _ _ _ _) hp).symm
+    exact (commute_of_involutions (yGen_mul_self _ _ _ _) (yGen_mul_self _ _ _ _) hp).symm
 
 theorem commute_yGen_evalWord {p q r s : ℕ} {w : List ℕ} (hs : s < ngen p q r)
     (h : ∀ c ∈ w, c < ngen p q r ∧ c ≠ s ∧ (s, c) ∉ yEdges p q r ∧ (c, s) ∉ yEdges p q r) :

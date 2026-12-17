@@ -40,7 +40,7 @@ theorem pinnedX_expand_cubic {τ : Tag} {L : Type} [Field L] (α : Fin τ.rank �
   set ε := (pinnedData τ α).2.2 with hε
   set W := pinnedWeyl τ L α with hW
   set e : L := (ε : L) with he
-  have hεs : ε = 1 ∨ ε = -1 := pinnedData_sign τ α
+  have hεs : ε = 1 ∨ ε = -1 := Chevalley.pinnedSign_eq τ α
   have he0 : e ≠ 0 := by
     rcases hεs with h | h <;> simp [he, h]
   refine ⟨e • ((W : Module.End L (RootModule τ L)) * xCoeff τ L j 1 *

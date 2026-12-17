@@ -58,9 +58,9 @@ theorem a2l_typU_of_statedSU_six (hC : HypA2.ChevOddInChev2) (hF : Nat.card F = 
   let e' : T ≃* StatedSU 6 (3 ^ 1) F := e
   have hmap : (center T).map e'.toMonoidHom =
       (StatedScalars (Fin 6) F).subgroupOf (StatedSU 6 (3 ^ 1) F) :=
-    (CFSG.LieType.Universal.Unitary.map_center_mulEquiv e').trans hcen
+    (OuterAutomorphisms.center_map_equiv e').trans hcen
   have hLie : LieModel (T ⧸ center T) .PSU 6 3 1 :=
-    GH74.lieModel_of_statedClassicalModel (by decide)
+    GH74.Filter.lieModel_of_classical (by decide)
       ⟨⟨Nat.prime_three, le_rfl, by norm_num, hnq⟩, F, inferInstance, inferInstance, hK,
         ⟨QuotientGroup.congr _ _ e' hmap⟩⟩
   have hZ2 : IsPGroup 2 ↥(center T) := by

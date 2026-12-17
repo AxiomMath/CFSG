@@ -5,6 +5,7 @@ public import CFSG.Quasithin.H13.NQBlockRadicalFactorization
 public import CFSG.Quasithin.H13.NQBlockLayerResidual
 public import CFSG.Quasithin.H13.LocDblSporadic
 public import CFSG.Quasithin.Background.B69E22Link
+import CFSG.Shared.LocalAnalysis.QuasithinUnique.CharTwoTransport
 
 public section
 
@@ -90,7 +91,7 @@ theorem containing_sylow_closure
     QuasithinUnique.charTwo_of_isSylowTwoOf_le_of_pCore_ne_bot h.qtke.2.1
       (isSylowTwoOf_top_of_qtnq h) hTH hO2
   have hHc : CFSG.IsCharacteristicP 2 ↥H :=
-    QuasithinUnique.EscapingLocal.isCharacteristicP_of_charTwo hH2
+    Ch3E213M.isCharacteristicP_of_charTwo hH2
   have hT'2 : IsPGroup 2 ↥(T.subgroupOf H) := h.sylow.1.comap_subtype
   have hT'odd : ¬ 2 ∣ (T.subgroupOf H).index := hTs.2.2
   set S : Sylow 2 ↥H := hT'2.toSylow hT'odd with hSdef
@@ -172,7 +173,7 @@ theorem containing_sylow_closure
       exact CFSG.Quasithin.A4.pCoreOf_le_of_subnormal 2 (subnormal_of_mem_cComp hB) h1
     have hiff := prime_residual_subnormal_core_center_action
       (R := (pCoreOf 2 H).subgroupOf H)
-      (CFSG.Quasithin.B69.isSubnormal_subgroupOf_of_chain (subnormal_of_mem_cComp hB))
+      (Open.IsSubnormal.subgroupOf (subnormal_of_mem_cComp hB))
       (CFSG.QuasithinUnique.Setup.Campbell.NoPQuotient.of_isPerfect hXp)
       ((CFSG.LieType.BorelTits.pCoreOf_isPGroup 2 H).comap_subtype :
         IsPGroup 2 ((pCoreOf 2 H).subgroupOf H)) hQP

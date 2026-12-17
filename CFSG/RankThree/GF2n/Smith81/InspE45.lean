@@ -12,6 +12,7 @@ import CFSG.LieType.Chevalley.OrdinaryExceptionalOuterTwoPart
 public import CFSG.RankThree.GF2n.Smith81.Sec2FStar
 public import CFSG.RankThree.GF2n.Smith81.TiSylow
 import CFSG.RankThree.GF2n.Smith81.InspLinOrder
+import CFSG.Shared.LieType.Simplicity.ExceptionalConverse
 
 public section
 
@@ -273,7 +274,7 @@ theorem smith219EInspectionE4_of (hNf : Smith212ENonfusedStatement) (hSt : Strot
     (Or.inr (Or.inr (Or.inl ⟨Or.inl rfl, by norm_num⟩)) : TimmesfeldTag .POmegaPlus 6 f) hLF
   have hsyl : Smith219Arith.sylowExp .POmegaPlus 6 = 30 := rfl
   rw [hsyl] at hFv
-  have hS := isSimpleGroup_of_lieModel hLF
+  have hS := Evidence.isSimpleGroup_of_lieModel hLF
   have hF0 : Nat.card (FStar (SubCfgGroup M Q Z)) ≠ 0 := Nat.card_pos.ne'
   have h4F : 4 ∣ Nat.card (FStar (SubCfgGroup M Q Z)) := by
     have h := Nat.ordProj_dvd (Nat.card (FStar (SubCfgGroup M Q Z))) 2
@@ -294,8 +295,8 @@ theorem smith219EInspectionE4_of (hNf : Smith212ENonfusedStatement) (hSt : Strot
   have hH0 : (Nat.card (H0 M Z)).factorization 2 ≤ f * 33 + (2 + f.factorization 2) + f * 30 := by
     have h := (Nat.factorization_le_iff_dvd Nat.card_pos.ne'
       (mul_ne_zero hQ0 (mul_ne_zero hO0 hF0))).mpr (card_H0_dvd_of_fstar hc.ctx hC) 2
-    rw [Nat.factorization_mul hQ0 (mul_ne_zero hO0 hF0), Finsupp.add_apply,
-      Nat.factorization_mul hO0 hF0, Finsupp.add_apply, hFv, h4.1, hf, ← pow_mul,
+    rw [Nat.factorization_mul hQ0 (mul_ne_zero hO0 hF0), add_apply,
+      Nat.factorization_mul hO0 hF0, add_apply, hFv, h4.1, hf, ← pow_mul,
       Nat.Prime.factorization_pow Nat.prime_two, Finsupp.single_eq_same] at h
     omega
   have hG : (Nat.card G).factorization 2 ≤ f * 63 + (2 * f.factorization 2 + 2) := by
@@ -307,7 +308,7 @@ theorem smith219EInspectionE4_of (hNf : Smith212ENonfusedStatement) (hSt : Strot
     have hr0 : (H0 M Z).relIndex M ≠ 0 := fun h0 => by
       rw [h0, zero_mul] at hrel
       exact Nat.card_pos.ne' hrel.symm
-    rw [← hrel, Nat.factorization_mul hr0 Nat.card_pos.ne', Finsupp.add_apply]
+    rw [← hrel, Nat.factorization_mul hr0 Nat.card_pos.ne', add_apply]
     omega
   have hLBL : LB M Q B ≤ Lgen M (LB M Q B) := by
     calc LB M Q B = conjSubgroup 1 (LB M Q B) := (conjSubgroup_one _).symm
@@ -319,7 +320,7 @@ theorem smith219EInspectionE4_of (hNf : Smith212ENonfusedStatement) (hSt : Strot
   have hX0 : Nat.card ↥(Subgroup.normalClosure ({z} : Set G)) ≠ 0 := Nat.card_pos.ne'
   have hlo : f * 63 ≤ (Nat.card ↥(Subgroup.normalClosure ({z} : Set G))).factorization 2 := by
     have h := (Nat.factorization_le_iff_dvd (mul_ne_zero hQ0 hF0) hX0).mpr hdvdX 2
-    rw [Nat.factorization_mul hQ0 hF0, Finsupp.add_apply, hFv, h4.1, hf, ← pow_mul,
+    rw [Nat.factorization_mul hQ0 hF0, add_apply, hFv, h4.1, hf, ← pow_mul,
       Nat.Prime.factorization_pow Nat.prime_two, Finsupp.single_eq_same] at h
     omega
   have hup : (Nat.card ↥(Subgroup.normalClosure ({z} : Set G))).factorization 2 ≤
@@ -362,7 +363,7 @@ theorem smith219EInspectionE5_of (hNf : Smith212ENonfusedStatement) (hSt : Strot
     (by simp [TimmesfeldTag] : TimmesfeldTag .E7 0 f) hLF
   have hsyl : Smith219Arith.sylowExp .E7 0 = 63 := rfl
   rw [hsyl] at hFv
-  have hS := isSimpleGroup_of_lieModel hLF
+  have hS := Evidence.isSimpleGroup_of_lieModel hLF
   have hF0 : Nat.card (FStar (SubCfgGroup M Q Z)) ≠ 0 := Nat.card_pos.ne'
   have h4F : 4 ∣ Nat.card (FStar (SubCfgGroup M Q Z)) := by
     have h := Nat.ordProj_dvd (Nat.card (FStar (SubCfgGroup M Q Z))) 2
@@ -383,8 +384,8 @@ theorem smith219EInspectionE5_of (hNf : Smith212ENonfusedStatement) (hSt : Strot
   have hH0 : (Nat.card (H0 M Z)).factorization 2 ≤ f * 57 + (1 + f.factorization 2) + f * 63 := by
     have h := (Nat.factorization_le_iff_dvd Nat.card_pos.ne'
       (mul_ne_zero hQ0 (mul_ne_zero hO0 hF0))).mpr (card_H0_dvd_of_fstar hc.ctx hC) 2
-    rw [Nat.factorization_mul hQ0 (mul_ne_zero hO0 hF0), Finsupp.add_apply,
-      Nat.factorization_mul hO0 hF0, Finsupp.add_apply, hFv, h5.1, hf, ← pow_mul,
+    rw [Nat.factorization_mul hQ0 (mul_ne_zero hO0 hF0), add_apply,
+      Nat.factorization_mul hO0 hF0, add_apply, hFv, h5.1, hf, ← pow_mul,
       Nat.Prime.factorization_pow Nat.prime_two, Finsupp.single_eq_same] at h
     omega
   have hG : (Nat.card G).factorization 2 ≤ f * 120 + (2 * f.factorization 2 + 1) := by
@@ -396,7 +397,7 @@ theorem smith219EInspectionE5_of (hNf : Smith212ENonfusedStatement) (hSt : Strot
     have hr0 : (H0 M Z).relIndex M ≠ 0 := fun h0 => by
       rw [h0, zero_mul] at hrel
       exact Nat.card_pos.ne' hrel.symm
-    rw [← hrel, Nat.factorization_mul hr0 Nat.card_pos.ne', Finsupp.add_apply]
+    rw [← hrel, Nat.factorization_mul hr0 Nat.card_pos.ne', add_apply]
     omega
   have hLBL : LB M Q B ≤ Lgen M (LB M Q B) := by
     calc LB M Q B = conjSubgroup 1 (LB M Q B) := (conjSubgroup_one _).symm
@@ -408,7 +409,7 @@ theorem smith219EInspectionE5_of (hNf : Smith212ENonfusedStatement) (hSt : Strot
   have hX0 : Nat.card ↥(Subgroup.normalClosure ({z} : Set G)) ≠ 0 := Nat.card_pos.ne'
   have hlo : f * 120 ≤ (Nat.card ↥(Subgroup.normalClosure ({z} : Set G))).factorization 2 := by
     have h := (Nat.factorization_le_iff_dvd (mul_ne_zero hQ0 hF0) hX0).mpr hdvdX 2
-    rw [Nat.factorization_mul hQ0 hF0, Finsupp.add_apply, hFv, h5.1, hf, ← pow_mul,
+    rw [Nat.factorization_mul hQ0 hF0, add_apply, hFv, h5.1, hf, ← pow_mul,
       Nat.Prime.factorization_pow Nat.prime_two, Finsupp.single_eq_same] at h
     omega
   have hup : (Nat.card ↥(Subgroup.normalClosure ({z} : Set G))).factorization 2 ≤

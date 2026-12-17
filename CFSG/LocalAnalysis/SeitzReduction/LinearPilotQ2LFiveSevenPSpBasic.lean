@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.ComponentClassification.BurgoyneSpBasic
 public import CFSG.LieType.Steinberg.CentralExt.SymplecticPerfect
 public import CFSG.LocalAnalysis.SeitzReduction.LinearPilotAutU
 public import CFSG.LocalAnalysis.SeitzReduction.LinearPilotQ2LFiveKBasic
+import CFSG.Mathlib.Order.Hom.PowersetCard
 
 public section
 
@@ -65,12 +66,6 @@ theorem not_thirtyTwo_dvd_of_twoFree {J : Type} [Group J] [Finite J] {τ : MulAu
   norm_num at h1
 
 namespace SevenList
-
-theorem mulAut_congr_mem_range_conj {J J' : Type} [Group J] [Group J'] (e : J ≃* J')
-    {τ : MulAut J} (hτ : τ ∈ (MulAut.conj : J →* MulAut J).range) :
-    MulAut.congr e τ ∈ (MulAut.conj : J' →* MulAut J').range := by
-  obtain ⟨s, rfl⟩ := hτ
-  exact ⟨e s, (mulAut_congr_conj e s).symm⟩
 
 open CFSG.ComponentClassification.CatalogueBFixedCentralQuotient in
 theorem card_fixed_onQuotient_eq {X : Type*} [Group X] [Finite X] (Z : Subgroup X) [Z.Normal]
@@ -181,16 +176,10 @@ theorem conjAut_not_mem_range_conj {r : ℕ} [NeZero r] {K : Type} [Field K] [Fi
     rw [hg]
   exact smul_formJ_injective r h3
 
-theorem not_isSquare_neg_one {K : Type} [Field K] [Finite K] (hK : Nat.card K = 7) :
-    ¬ IsSquare (-1 : K) := by
-  have : Fintype K := Fintype.ofFinite K
-  rw [FiniteField.isSquare_neg_one_iff, ← Nat.card_eq_fintype_card, hK]
-  decide
-
 theorem sq_ne_neg_sq {K : Type} [Field K] [Finite K] (hK : Nat.card K = 7) {l : K} (hl : l ≠ 0)
     (m : K) : m ^ 2 ≠ -(l ^ 2) := by
   intro h
-  apply not_isSquare_neg_one hK
+  apply not_isSquare_neg_one_of_card_seven hK
   refine ⟨m / l, ?_⟩
   rw [div_mul_div_comm, ← sq, ← sq, h, neg_div, div_self (pow_ne_zero 2 hl)]
 

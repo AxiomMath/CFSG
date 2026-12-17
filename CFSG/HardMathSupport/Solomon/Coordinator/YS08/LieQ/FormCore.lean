@@ -2,6 +2,7 @@ module
 
 public import CFSG.LieType.ChevTwo.OppCl.Defs
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.Ambient
+import CFSG.Mathlib.Algebra.Module.LinearMap.DivisionRing
 
 public section
 
@@ -91,15 +92,6 @@ theorem Ctx.value (h : Ctx Φ r σ) {x v₀ : V} {l : F} (hxl : r x = l • x) (
   rw [hxl, Φ.smul_left, hv₀, map_one] at this
   exact this
 
-theorem eq_zero_of_smul_eq_smul {x y : V} (hy : y ∉ Submodule.span F {x}) {p q : F}
-    (h : p • y = q • x) : p = 0 := by
-  by_contra hp
-  apply hy
-  have : y = (p⁻¹ * q) • x := by
-    rw [mul_smul, ← h, smul_smul, inv_mul_cancel₀ hp, one_smul]
-  rw [this]
-  exact Submodule.smul_mem _ _ (Submodule.mem_span_singleton_self x)
-
 theorem Ctx.sigma_id (h : Ctx Φ r σ) {x y : V} {a : F} (ha : a ≠ 0)
     (hy : y ∉ Submodule.span F {x}) (h1 : ∃ b : F, r y = a • y + b • x)
     (h2 : ∀ s : F, ∃ b : F, r (s • y) = a • (s • y) + b • x) (s : F) : σ s = s := by
@@ -168,7 +160,7 @@ theorem Ctx.a_eq_l [FiniteDimensional F V] (h : Ctx Φ r σ) (hσ : ∀ s, σ s 
       rw [Φ.perp_perp] at hti
       have := Submodule.finrank_mono hti
       omega
-    obtain ⟨y, hyP, hyN⟩ := IsConcreteLE.not_le_iff_exists.1 hnti
+    obtain ⟨y, hyP, hyN⟩ := not_le_iff_exists_mem_notMem.1 hnti
     have : ∃ y' ∈ Φ.perp W, Φ.β y' y ≠ 0 := by
       by_contra hcon
       push Not at hcon
@@ -230,7 +222,7 @@ theorem rigid_form_core (Φ : ReflForm F V) (hσΦ : ∀ c, Φ.σ (Φ.σ c) = c)
     have := Submodule.finrank_mono hle
     rw [finrank_span_singleton hx₀0] at this
     omega
-  obtain ⟨y₁, hy₁P, hy₁⟩ := IsConcreteLE.not_le_iff_exists.1 hnle
+  obtain ⟨y₁, hy₁P, hy₁⟩ := not_le_iff_exists_mem_notMem.1 hnle
   have hstar : ∀ y ∈ Φ.perp W, ∃ b : F, r y = Φ.β x₀ (r v₀) • y + b • x₀ := by
     intro y hy
     obtain ⟨c, hc⟩ := hE x₀ hx₀ hx₀0 y hy
@@ -313,35 +305,6 @@ theorem Ctx.line_of_transvection (h : Ctx Φ r σ) {x v₀ : V} (hv₀ : Φ.β x
   have h1 := hT v₀
   rw [hv₀, one_smul, h.add] at h1
   exact ⟨Φ.β x (r v₀), add_left_cancel h1⟩
-
-theorem exists_perp_one (Φ : ReflForm F V) (hσΦ : ∀ c, Φ.σ (Φ.σ c) = c) {x y : V} (hx0 : x ≠ 0)
-    (hy : y ∉ Submodule.span F {x}) : ∃ v', Φ.β x v' = 0 ∧ Φ.β y v' = 1 := by
-  obtain ⟨va, hva⟩ : ∃ v, Φ.β x v = 1 := by
-    obtain ⟨v₁, hv₁⟩ : ∃ v, Φ.β x v ≠ 0 := by
-      by_contra hcon
-      push Not at hcon
-      exact hx0 (Φ.nondeg x hcon)
-    exact ⟨(Φ.β x v₁)⁻¹ • v₁, by rw [Φ.smul_right, inv_mul_cancel₀ hv₁]⟩
-  by_contra hcon
-  push Not at hcon
-  have hzero : ∀ v', Φ.β x v' = 0 → Φ.β y v' = 0 := by
-    intro v' hv'
-    by_contra hne
-    exact hcon ((Φ.β y v')⁻¹ • v') (by rw [Φ.smul_right, hv', mul_zero])
-      (by rw [Φ.smul_right, inv_mul_cancel₀ hne])
-  have hall : ∀ v, Φ.β y v = Φ.β x v * Φ.β y va := by
-    intro v
-    have h1 : Φ.β x (v - Φ.β x v • va) = 0 := by
-      rw [Φ.β_sub_right, Φ.smul_right, hva, mul_one, sub_self]
-    have h2 := hzero _ h1
-    rw [Φ.β_sub_right, Φ.smul_right, sub_eq_zero] at h2
-    exact h2
-  apply hy
-  have : y = Φ.σ (Φ.β y va) • x := by
-    refine sub_eq_zero.1 (Φ.nondeg _ fun v => ?_)
-    rw [Φ.β_sub_left, Φ.smul_left, hσΦ, hall v, mul_comm (Φ.β x v), sub_self]
-  rw [this]
-  exact Submodule.smul_mem _ _ (Submodule.mem_span_singleton_self x)
 
 theorem Ctx.line_mem (h : Ctx Φ r σ) {x y : V} {c : F} {v' : V} (hv'x : Φ.β x v' = 0)
     (hv'y : Φ.β y v' = 1)

@@ -4,6 +4,10 @@ public import CFSG.RankThree.CentralLift.DefiningSymplectic
 public import CFSG.ClassicalGroups.UnitaryFlag.WittBasis
 public import CFSG.LinearAlgebra.LinearGroups.UnitaryOrder
 public import CFSG.LocalAnalysis.ComponentInitial.UnitaryPerfectFamily
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
+import CFSG.Shared.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
+import CFSG.Shared.Mathlib.SetTheory.Cardinal.Finite_5
 
 public section
 
@@ -117,10 +121,6 @@ section Levi
 
 variable {p f : ℕ} {K : Type} [Field K] (h : UnitaryFieldData p f K) {r : ℕ}
 
-theorem map_bar_bar (A : Matrix (Fin r) (Fin r) K) : (A.map h.bar).map h.bar = A := by
-  ext i j
-  simp only [map_apply, UnitaryFieldData.bar_bar]
-
 variable (r) in
 @[expose] noncomputable def leviUMat :
     SpecialLinearGroup (Fin r) K →* Matrix (Fin r ⊕ Fin r) (Fin r ⊕ Fin r) K where
@@ -144,41 +144,27 @@ theorem leviUMat_apply (A : SpecialLinearGroup (Fin r) K) :
       (((A⁻¹ : SpecialLinearGroup (Fin r) K) : Matrix (Fin r) (Fin r) K).map h.bar)ᵀ :=
   rfl
 
-omit h in
-theorem coe_mul_coe_inv (A : SpecialLinearGroup (Fin r) K) :
-    (A : Matrix (Fin r) (Fin r) K) *
-      ((A⁻¹ : SpecialLinearGroup (Fin r) K) : Matrix (Fin r) (Fin r) K) = 1 :=
-  congrArg (fun M : SpecialLinearGroup (Fin r) K => (M : Matrix (Fin r) (Fin r) K))
-    (mul_inv_cancel A)
-
-omit h in
-theorem coe_inv_mul_coe (A : SpecialLinearGroup (Fin r) K) :
-    ((A⁻¹ : SpecialLinearGroup (Fin r) K) : Matrix (Fin r) (Fin r) K) *
-      (A : Matrix (Fin r) (Fin r) K) = 1 :=
-  congrArg (fun M : SpecialLinearGroup (Fin r) K => (M : Matrix (Fin r) (Fin r) K))
-    (inv_mul_cancel A)
-
 theorem barInvT_mul_barT (A : SpecialLinearGroup (Fin r) K) :
     (((A⁻¹ : SpecialLinearGroup (Fin r) K) : Matrix (Fin r) (Fin r) K).map h.bar)ᵀ *
       ((A : Matrix (Fin r) (Fin r) K).map h.bar)ᵀ = 1 := by
-  rw [← transpose_mul, ← Matrix.map_mul, coe_mul_coe_inv,
+  rw [← transpose_mul, ← Matrix.map_mul, sl_coe_mul_inv,
     Matrix.map_one _ (map_zero h.bar) (map_one h.bar), transpose_one]
 
 theorem barT_mul_barInvT (A : SpecialLinearGroup (Fin r) K) :
     ((A : Matrix (Fin r) (Fin r) K).map h.bar)ᵀ *
       (((A⁻¹ : SpecialLinearGroup (Fin r) K) : Matrix (Fin r) (Fin r) K).map h.bar)ᵀ = 1 := by
-  rw [← transpose_mul, ← Matrix.map_mul, coe_inv_mul_coe,
+  rw [← transpose_mul, ← Matrix.map_mul, sl_coe_inv_mul,
     Matrix.map_one _ (map_zero h.bar) (map_one h.bar), transpose_one]
 
 theorem leviUMat_mem (A : SpecialLinearGroup (Fin r) K) :
     ((leviUMat h r A).map h.bar)ᵀ * hypGram2 r K * leviUMat h r A = hypGram2 r K ∧
       (leviUMat h r A).det = 1 := by
-  have hAA := coe_inv_mul_coe A
+  have hAA := sl_coe_inv_mul A
   have hd : ((A⁻¹ : SpecialLinearGroup (Fin r) K) : Matrix (Fin r) (Fin r) K).det = 1 :=
     (A⁻¹).2
   refine ⟨?_, ?_⟩
   · rw [leviUMat_apply, fromBlocks_map, fromBlocks_transpose, hypGram2, fromBlocks_multiply,
-      fromBlocks_multiply, transpose_map, map_bar_bar, transpose_transpose]
+      fromBlocks_multiply, transpose_map, ClassicalInvolution.ModelFacts.L6C.map_bar_bar, transpose_transpose]
     simp only [Matrix.map_zero _ (map_zero h.bar), transpose_zero, Matrix.mul_zero,
       Matrix.zero_mul, add_zero, zero_add, Matrix.mul_one, hAA, barT_mul_barInvT]
   · rw [leviUMat_apply, det_fromBlocks_zero₂₁, det_transpose, A.2, one_mul,
@@ -204,7 +190,7 @@ theorem leviU_injective : Function.Injective (leviU h r) := by
 
 theorem skewHerm_conj (A B : Matrix (Fin r) (Fin r) K) (hB : B + (B.map h.bar)ᵀ = 0) :
     A * B * (A.map h.bar)ᵀ + ((A * B * (A.map h.bar)ᵀ).map h.bar)ᵀ = 0 := by
-  rw [Matrix.map_mul, Matrix.map_mul, transpose_map, map_bar_bar, transpose_mul,
+  rw [Matrix.map_mul, Matrix.map_mul, transpose_map, ClassicalInvolution.ModelFacts.L6C.map_bar_bar, transpose_mul,
     transpose_mul, transpose_transpose, Matrix.mul_assoc A B, ← Matrix.mul_add,
     ← Matrix.add_mul, hB, Matrix.zero_mul, Matrix.mul_zero]
 
@@ -216,7 +202,7 @@ theorem coe_leviU_conj (A : SpecialLinearGroup (Fin r) K) {x : gramSU h (hypGram
       Matrix (Fin r ⊕ Fin r) (Fin r ⊕ Fin r) K) =
       fromBlocks 1 ((A : Matrix (Fin r) (Fin r) K) * B *
         ((A : Matrix (Fin r) (Fin r) K).map h.bar)ᵀ) 0 1 := by
-  have hAA := coe_mul_coe_inv A
+  have hAA := sl_coe_mul_inv A
   rw [← map_inv, Subgroup.coe_mul, Subgroup.coe_mul, Units.val_mul, Units.val_mul, coe_leviU,
     coe_leviU, hx, leviUMat_apply, leviUMat_apply, inv_inv, fromBlocks_multiply,
     fromBlocks_multiply]
@@ -256,32 +242,6 @@ theorem siegelRadicalSU_inf_leviUnipotentU : siegelRadicalSU h r ⊓ leviUnipote
   exact one_mem _
 
 end Levi
-
-theorem card_sup_of_le_normalizer {G : Type*} [Group G] {R V : Subgroup G}
-    (hVR : V ≤ Subgroup.normalizer (R : Set G)) (hRV : R ⊓ V = ⊥) :
-    Nat.card (R ⊔ V : Subgroup G) = Nat.card R * Nat.card V := by
-  have hset := Subgroup.coe_mul_of_right_le_normalizer_left R V hVR
-  let φ : R × V → (R ⊔ V : Subgroup G) := fun x =>
-    ⟨x.1 * x.2, mul_mem (Subgroup.mem_sup_left x.1.2) (Subgroup.mem_sup_right x.2.2)⟩
-  have hφ : Function.Bijective φ := by
-    refine ⟨fun x y hxy => ?_, fun z => ?_⟩
-    · have h1 : (x.1 : G) * x.2 = y.1 * y.2 := congrArg Subtype.val hxy
-      have h2 : ((y.1 : G))⁻¹ * x.1 = y.2 * (x.2 : G)⁻¹ := by
-        rw [inv_mul_eq_iff_eq_mul, ← mul_assoc, ← h1, mul_inv_cancel_right]
-      have h3 : ((y.1 : G))⁻¹ * x.1 ∈ R ⊓ V :=
-        Subgroup.mem_inf.2 ⟨R.mul_mem (R.inv_mem y.1.2) x.1.2,
-          h2 ▸ V.mul_mem y.2.2 (V.inv_mem x.2.2)⟩
-      rw [hRV, Subgroup.mem_bot, inv_mul_eq_one] at h3
-      have h4 : (x.2 : G) = y.2 := by
-        rw [← h3] at h1
-        exact mul_left_cancel h1
-      exact Prod.ext (Subtype.ext h3.symm) (Subtype.ext h4)
-    · have hz : (z : G) ∈ ((R ⊔ V : Subgroup G) : Set G) := z.2
-      rw [hset] at hz
-      obtain ⟨x, hx, v, hv, hxv⟩ := hz
-      exact ⟨(⟨x, hx⟩, ⟨v, hv⟩), Subtype.ext hxv⟩
-  rw [← Nat.card_prod]
-  exact (Nat.card_congr (Equiv.ofBijective φ hφ)).symm
 
 theorem coprime_of_dvd_card_units {k : Type} [Field k] [Finite k] {p m : ℕ} (hp : p.Prime)
     (hk : Nat.card k = p ^ m) (hm : 1 ≤ m) {n : ℕ} (hn : n ∣ Nat.card kˣ) : Nat.Coprime n p := by
@@ -451,7 +411,7 @@ theorem unitary_perfect_ker_eq_bot (hp3 : 3 < p) (hr : 2 ≤ r) {E : Type*} [Gro
       Nat.mod_eq_of_lt (by omega)]
   have hcard : Nat.card (siegelRadicalSU h r ⊔ leviUnipotentU h r : Subgroup _) =
       p ^ (Nat.card (gramSU h (hypGram2 r K))).factorization p := by
-    rw [card_sup_of_le_normalizer (leviUnipotentU_le_normalizer h)
+    rw [inv_card_sup (leviUnipotentU_le_normalizer h)
       (siegelRadicalSU_inf_leviUnipotentU h), hRcard, leviUnipotentU,
       Subgroup.card_map_of_injective (leviU_injective h), card_unitriangular, h.card,
       pow_factorization_card_gramSU h (by omega)]

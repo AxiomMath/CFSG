@@ -3,6 +3,9 @@ module
 public import CFSG.RankThree.PartTwo.Sec14.Item148HJProofCover
 public import CFSG.RankThree.PartTwo.KFacts.KS14HJBasic
 public import CFSG.Sporadic.J2
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
 
 public section
 
@@ -34,25 +37,6 @@ theorem nonempty_mulEquiv_of_mem_iff {Z A B : Type*} [Group Z] [Group A] [Group 
     show (ψ (ψ.symm (1, j))).2 = j
     rw [MulEquiv.apply_symm_apply]
 
-theorem closure_normal_of_conj_mem {G : Type*} [Group G] (S : Set G)
-    (hS : ∀ g : G, ∀ x ∈ S, g * x * g⁻¹ ∈ S) : (Subgroup.closure S).Normal := by
-  refine ⟨fun n hn g => ?_⟩
-  refine Subgroup.closure_induction (p := fun y _ => g * y * g⁻¹ ∈ Subgroup.closure S)
-    ?_ ?_ ?_ ?_ hn
-  · intro x hx
-    exact Subgroup.subset_closure (hS g x hx)
-  · show g * 1 * g⁻¹ ∈ Subgroup.closure S
-    rw [mul_one, mul_inv_cancel]
-    exact one_mem _
-  · intro x y _ _ hx hy
-    show g * (x * y) * g⁻¹ ∈ Subgroup.closure S
-    rw [show g * (x * y) * g⁻¹ = g * x * g⁻¹ * (g * y * g⁻¹) by group]
-    exact mul_mem hx hy
-  · intro x _ hx
-    show g * x⁻¹ * g⁻¹ ∈ Subgroup.closure S
-    rw [show g * x⁻¹ * g⁻¹ = (g * x * g⁻¹)⁻¹ by group]
-    exact inv_mem hx
-
 theorem closure_pow_eq_top {G : Type*} [Group G] [Finite G] [IsSimpleGroup G] {p : ℕ}
     [Fact p.Prime] (hdvd : p ∣ Nat.card G) :
     Subgroup.closure {x : G | x ^ p = 1} = ⊤ := by
@@ -60,7 +44,7 @@ theorem closure_pow_eq_top {G : Type*} [Group G] [Finite G] [IsSimpleGroup G] {p
     intro g x hx
     show (g * x * g⁻¹) ^ p = 1
     rw [conj_pow, show x ^ p = 1 from hx, mul_one, mul_inv_cancel]
-  have := closure_normal_of_conj_mem _ hS
+  have := ln_closure_normal _ hS
   rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal (Subgroup.closure {x : G | x ^ p = 1}) with h | h
   · exfalso
     obtain ⟨x, hx⟩ := exists_prime_orderOf_dvd_card' p hdvd
@@ -136,7 +120,7 @@ theorem mem_normalizer_of_pow_seven {Γ : Type*} [Group Γ] [Finite Γ] {Z V : S
     (htop : Subgroup.closure {x : V | x ^ 7 = 1} = ⊤) :
     ∀ a ∈ Subgroup.normalizer (Z : Set Γ), a ∈ Subgroup.normalizer (V : Set Γ) := by
   intro a ha
-  refine CFSG.RankThree.PartTwo.Sec14.Item148HJ.mem_normalizer_of_conj_mem
+  refine mem_normalizer_of_forall
     (conj_mem_of_closure_eq_top V a _ htop ?_)
   intro z hz
   have hz0 : z ^ 7 = 1 := hz
@@ -146,11 +130,6 @@ theorem mem_normalizer_of_pow_seven {Γ : Type*} [Group Γ] [Finite Γ] {Z V : S
     (Subgroup.mem_normalizer_iff.mp ha (z : Γ)).mp (hVZ z.2)
   apply hkey _ haZ
   rw [conj_pow, hz', mul_one, mul_inv_cancel]
-
-theorem isSimpleGroup_of_mulEquiv_j2 {V : Type*} [Group V]
-    (e : V ≃* CFSG.Blueprint.NativeSporadic.J2) : IsSimpleGroup V := by
-  have : IsSimpleGroup CFSG.Blueprint.NativeSporadic.J2 := CFSG.Sporadic.J2.isSimpleGroup_J2
-  exact MulEquiv.isSimpleGroup e
 
 theorem seven_dvd_card_of_mulEquiv_j2 {V : Type*} [Group V]
     (e : V ≃* CFSG.Blueprint.NativeSporadic.J2) : 7 ∣ Nat.card V := by
@@ -163,7 +142,7 @@ theorem exists_j2_factor_le_normalizer {Γ : Type} [Group Γ]
     ∃ V : Subgroup Γ, V ≤ Z ∧ Nonempty (↥V ≃* CFSG.Blueprint.NativeSporadic.J2) ∧
       ∀ a ∈ Subgroup.normalizer (Z : Set Γ), a ∈ Subgroup.normalizer (V : Set Γ) := by
   obtain ⟨V, hVZ, ⟨e⟩, hkey⟩ :=
-    exists_factor_of_mulEquiv CFSG.RankThree.PartTwo.Sec14.Item148HJ.card_alternatingGroup_five ψ
+    exists_factor_of_mulEquiv card_alternatingGroup_fin_five ψ
   have hs : IsSimpleGroup ↥V := isSimpleGroup_of_mulEquiv_j2 e
   have : Fact (Nat.Prime 7) := ⟨by norm_num⟩
   exact ⟨V, hVZ, ⟨e⟩, mem_normalizer_of_pow_seven hVZ hkey

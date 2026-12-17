@@ -226,7 +226,7 @@ noncomputable def lup8f_frame1
   have hL'perf : commutator ↥(lup8f_L' L Bs) = ⊤ := by
     have hsub : ⁅lup8f_L' L Bs, lup8f_L' L Bs⁆ = lup8f_L' L Bs := by
       rw [show lup8f_L' L Bs = L.subgroupOf (L ⊔ Bs) from rfl]
-      rw [CFSG.GroupTheory.commutator_subgroupOf_eq (A := L) (B := L) (H := L ⊔ Bs)
+      rw [qd46_commutator_subgroupOf (A := L) (B := L) (H := L ⊔ Bs)
         le_sup_left le_sup_left, hLL]
     exact Group.isPerfect_def.mp ((Subgroup.isPerfect_iff (H := lup8f_L' L Bs)).mpr hsub)
   let B' : Subgroup (lup8f_HT L Bs) := B.subgroupOf (L ⊔ Bs)

@@ -5,6 +5,10 @@ public import CFSG.ClassicalInvolution.Asc77.WP1Defs
 public import CFSG.Goldschmidt75.TheoremA
 public import CFSG.Goldschmidt75.TheoremBb
 public import CFSG.Goldschmidt75.TheoremBc
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.GroupTheory.Coset.Card
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -100,11 +104,11 @@ theorem le_of_b3_main
       refine ⟨fun x hx g => ?_⟩
       have e : g * x * g⁻¹ = (g * x * g⁻¹ * x⁻¹) * x := by group
       rw [e]
-      refine mul_mem (mem_sup_right ?_) hx
+      refine mul_mem (Subgroup.mem_sup_right ?_) hx
       rw [← commutatorElement_def]
       exact commutator_mem_commutator (mem_top g) (mem_top x)
     rw [← htop]
-    exact normalClosure_le_normal fun x hx => mem_sup_left hx
+    exact normalClosure_le_normal fun x hx => Subgroup.mem_sup_left hx
   have hT1 : (T : Subgroup G) ≤ (commutator G ⊓ T) ⊔ S := by
     intro t ht
     have ht' : t ∈ ((S ⊔ commutator G : Subgroup G) : Set G) := hGS (mem_top t)
@@ -113,7 +117,7 @@ theorem le_of_b3_main
     have haT : a ∈ (T : Subgroup G) := by
       have := mul_mem (inv_mem (hST hs)) ht
       simpa using this
-    exact mul_mem (mem_sup_right hs) (mem_sup_left (mem_inf.mpr ⟨ha, haT⟩))
+    exact mul_mem (Subgroup.mem_sup_right hs) (Subgroup.mem_sup_left (mem_inf.mpr ⟨ha, haT⟩))
   have hT2 : (T : Subgroup G) ≤ (⁅normalizer (S : Set G), normalizer (S : Set G)⁆ ⊓ T) ⊔ S := by
     rw [← theoremB_b T hST hS]
     exact hT1
@@ -136,12 +140,12 @@ theorem le_of_b3_main
     rw [hR1, bot_sup_eq] at hTRS
     exact hTRS
   ·
-    obtain ⟨z, hzA, hz2, -⟩ := exists_central_involution_of_isPGroup
+    obtain ⟨z, hzA, hz2, -⟩ := exists_central_involution_of_ne_bot
       (T.isPGroup.to_le (inf_le_right.trans hST)) hA
     have hzc := mem_center_of_mem_inf T hST hS hRcl hRC hNSC hO (mem_inf.mp hzA).1
       (mem_inf.mp hzA).2 hz2
     have : (zpowers z).Normal := normal_of_le_center (zpowers_le.mpr hzc)
-    exact le_of_b3For_quotient (ih _ (card_quotient_lt (zpowers_ne_bot hz2))) T hST hS hN htop
+    exact le_of_b3For_quotient (ih _ (card_quotient_lt (zpowers_ne_bot_of_orderOf_eq_two hz2))) T hST hS hN htop
       (inf_le_left.trans (zpowers_le.mpr (mem_inf.mp hzA).2))
 
 theorem b3For

@@ -59,20 +59,9 @@ end Generic
 
 variable {Q : QuadraticForm K V} (P : SpinPolarizationData Q) [FiniteDimensional K V]
 
-theorem spinAction_injective' (h : Even (finrank K V)) :
-    Function.Injective (TauCeti.spinAction Q P) := by
-  obtain ⟨l, hl⟩ := h
-  have hS : finrank K (ExteriorAlgebra K P.W) = 2 ^ l :=
-    P.finrank_exteriorAlgebra_W_of_finrank_eq_two_mul (by omega)
-  have := finiteDimensional_cliffordAlgebra' Q
-  have hdim : finrank K (CliffordAlgebra Q) = finrank K (Module.End K (ExteriorAlgebra K P.W)) := by
-    rw [Module.finrank_linearMap, finrank_cliffordAlgebra', hS, hl, pow_add]
-  exact (LinearMap.injective_iff_surjective_of_finrank_eq_finrank
-    (f := (TauCeti.spinAction Q P).toLinearMap) hdim).2 (spinAction_surjective P)
-
 noncomputable def cliffordEquivEnd' (h : Even (finrank K V)) :
     CliffordAlgebra Q ≃ₐ[K] Module.End K (ExteriorAlgebra K P.W) :=
-  AlgEquiv.ofBijective (TauCeti.spinAction Q P) ⟨spinAction_injective' P h, spinAction_surjective P⟩
+  AlgEquiv.ofBijective (TauCeti.spinAction Q P) ⟨TauCeti.spinAction_injective P h, spinAction_surjective P⟩
 
 include P in
 theorem isCentral_cliffordAlgebra' (h : Even (finrank K V)) :

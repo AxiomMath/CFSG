@@ -2,6 +2,7 @@ module
 
 public import CFSG.Milestones.ASVolI.C135.NE
 public import CFSG.Milestones.ASVolI.C135.ND
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
 
 public section
 
@@ -12,61 +13,10 @@ open CFSG.Open hiding StatedSL
 open CFSG.Assembly.LowTwoRank
 open CFSG.ASVolI.ChC
 open CFSG.Quasithin.H13.Ch4.C135 (QC cnj coe_cnj slNat slNat_surjective dualHom coe_dualHom
-  dualHom_dualHom moduleAct_true_eq le_normalizer_centerOf le_normalizer_bot fixAll)
+  dualHom_dualHom moduleAct_true_eq le_normalizer_centerOf fixAll)
 open scoped Matrix commutatorElement Pointwise
 
 variable {G : Type} [Group G]
-
-theorem burnsideC135_isElemAbelian_sup {A B : Subgroup G} (hA : IsElemAbelian 2 A)
-    (hB : IsElemAbelian 2 B) (hAB : ∀ a ∈ A, ∀ b ∈ B, a * b = b * a) :
-    IsElemAbelian 2 (A ⊔ B) := by
-  have hBN : B ≤ Subgroup.normalizer (A : Set G) := by
-    intro b hb
-    rw [Subgroup.mem_normalizer_iff]
-    intro a
-    constructor
-    · intro ha
-      rw [← hAB a ha b hb, mul_inv_cancel_right]
-      exact ha
-    · intro h
-      have hc := hAB _ h b⁻¹ (B.inv_mem hb)
-      have e : a = b * a * b⁻¹ := by
-        calc a = b⁻¹ * (b * a * b⁻¹) * b := by group
-          _ = (b * a * b⁻¹) * b⁻¹ * b := by rw [← hc]
-          _ = b * a * b⁻¹ := by group
-      rw [e]
-      exact h
-  have hset : ((A ⊔ B : Subgroup G) : Set G) = (A : Set G) * (B : Set G) :=
-    Subgroup.coe_mul_of_right_le_normalizer_left A B hBN
-  have hmem : ∀ x ∈ A ⊔ B, ∃ a ∈ A, ∃ b ∈ B, x = a * b := by
-    intro x hx
-    have hx' : x ∈ (A : Set G) * (B : Set G) := hset ▸ hx
-    obtain ⟨a, ha, b, hb, rfl⟩ := hx'
-    exact ⟨a, ha, b, hb, rfl⟩
-  have hAc : ∀ a ∈ A, ∀ a' ∈ A, a * a' = a' * a := fun a ha a' ha' =>
-    CFSG.Quasithin.H13.Ch4.C135.mul_comm_of_isElemAbelian hA ha ha'
-  have hBc : ∀ b ∈ B, ∀ b' ∈ B, b * b' = b' * b := fun b hb b' hb' =>
-    CFSG.Quasithin.H13.Ch4.C135.mul_comm_of_isElemAbelian hB hb hb'
-  refine ⟨⟨⟨fun x y => Subtype.ext ?_⟩⟩, fun x hx => ?_⟩
-  · obtain ⟨a, ha, b, hb, hxab⟩ := hmem x x.2
-    obtain ⟨a', ha', b', hb', hyab⟩ := hmem y y.2
-    show (x : G) * y = y * x
-    rw [hxab, hyab]
-    calc a * b * (a' * b') = a * (b * a') * b' := by group
-      _ = a * (a' * b) * b' := by rw [hAB a' ha' b hb]
-      _ = (a * a') * (b * b') := by group
-      _ = (a' * a) * (b' * b) := by rw [hAc a ha a' ha', hBc b hb b' hb']
-      _ = a' * (a * b') * b := by group
-      _ = a' * (b' * a) * b := by rw [hAB a ha b' hb']
-      _ = a' * b' * (a * b) := by group
-  · obtain ⟨a, ha, b, hb, rfl⟩ := hmem x hx
-    have h1 := hA.2 a ha
-    have h2 := hB.2 b hb
-    rw [sq] at h1 h2 ⊢
-    calc a * b * (a * b) = a * (b * a) * b := by group
-      _ = a * (a * b) * b := by rw [hAB a ha b hb]
-      _ = (a * a) * (b * b) := by group
-      _ = 1 := by rw [h1, h2, one_mul]
 
 variable [Finite G]
 

@@ -27,20 +27,6 @@ private theorem gg6B_map_ggFix_mul {Bs L : Subgroup G}
   simpa only [Subgroup.coe_mul] using map_ggFix_ggGamma L hBsN (a * b)
 
 omit [Finite G] in
-private theorem gg6B_centralizer_pair (a b : G) :
-    Subgroup.centralizer ({(a : G), (b : G)} : Set G) =
-      Subgroup.centralizer ({a} : Set G) ⊓ Subgroup.centralizer ({b} : Set G) := by
-  ext x
-  simp only [Subgroup.mem_inf, Subgroup.mem_centralizer_iff, Set.mem_insert_iff,
-    Set.mem_singleton_iff]
-  constructor
-  · intro h
-    exact ⟨fun y hy => h y (Or.inl hy), fun y hy => h y (Or.inr hy)⟩
-  · rintro ⟨h1, h2⟩ y (rfl | rfl)
-    · exact h1 _ rfl
-    · exact h2 _ rfl
-
-omit [Finite G] in
 private theorem gg6B_map_ggFix_inf {Bs L : Subgroup G}
     (hBsN : Bs ≤ Subgroup.normalizer (L : Set G)) (a b : ↥Bs) :
     Subgroup.map L.subtype (ggFix (ggGamma L hBsN a) ⊓ ggFix (ggGamma L hBsN b)) =
@@ -48,7 +34,7 @@ private theorem gg6B_map_ggFix_inf {Bs L : Subgroup G}
   rw [Subgroup.map_inf (ggFix (ggGamma L hBsN a)) (ggFix (ggGamma L hBsN b)) L.subtype
       L.subtype_injective,
     map_ggFix_ggGamma L hBsN a, map_ggFix_ggGamma L hBsN b,
-    gg6B_centralizer_pair (a : G) (b : G)]
+    l5_centralizer_pair (a : G) (b : G)]
   ext x
   simp only [Subgroup.mem_inf]
   tauto
@@ -62,7 +48,7 @@ private theorem gg6B_component_transport {L : Subgroup G} {M D : Subgroup ↥L} 
       (∀ D' : Subgroup G, IsComponentOf D' C → D' = Subgroup.map L.subtype D) := by
   constructor
   · rw [← hmap]
-    exact isComponentOf_map_of_injective L.subtype L.subtype_injective hcomp
+    exact E6ThreeModel.isComponentOf_map_of_injective L.subtype L.subtype_injective hcomp
   · intro D' hD'
     have hD'' : IsComponentOf D' (Subgroup.map L.subtype M) := by rwa [hmap]
     obtain ⟨hcomap, hmap'⟩ :=

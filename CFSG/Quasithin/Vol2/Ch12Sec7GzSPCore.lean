@@ -9,36 +9,6 @@ namespace CFSG.Quasithin.H13.I1277
 
 open CFSG.Open
 
-theorem pcore_normal {G : Type} [Group G] (H : Subgroup G) :
-    ∀ h ∈ H, ∀ x ∈ pCoreOf 2 H, h * x * h⁻¹ ∈ pCoreOf 2 H := by
-  intro h hh x hx
-  unfold pCoreOf at hx ⊢
-  have hN : (CFSG.pCore 2 ↥H).Normal := CFSG.pCore_normal
-  obtain ⟨y, hy, rfl⟩ := Subgroup.mem_map.mp hx
-  refine Subgroup.mem_map.mpr ⟨(⟨h, hh⟩ : H) * y * (⟨h, hh⟩ : H)⁻¹, ?_, ?_⟩
-  · exact hN.conj_mem y hy ⟨h, hh⟩
-  · simp
-
-theorem pcore_isPGroup {G : Type} [Group G] (H : Subgroup G) : IsPGroup 2 ↥(pCoreOf 2 H) := by
-  unfold pCoreOf
-  have hN : IsPGroup 2 ↥(CFSG.pCore 2 ↥H) := CFSG.pCore_isPGroup
-  exact hN.map H.subtype
-
-theorem pcore_max {G : Type} [Group G] (H : Subgroup G) {X : Subgroup G} (hXH : X ≤ H)
-    (hXn : ∀ h ∈ H, ∀ x ∈ X, h * x * h⁻¹ ∈ X) (hX2 : IsPGroup 2 ↥X) : X ≤ pCoreOf 2 H := by
-  have hnorm : (X.subgroupOf H).Normal := ⟨fun n hn g => by
-    rw [Subgroup.mem_subgroupOf] at hn ⊢
-    simpa using hXn (g : G) g.2 (n : G) hn⟩
-  have hP2 : IsPGroup 2 ↥(X.subgroupOf H) :=
-    hX2.of_equiv (Subgroup.subgroupOfEquivOfLe hXH).symm
-  have hmem : X.subgroupOf H ∈ {K : Subgroup ↥H | K.Normal ∧ IsPGroup 2 ↥K} := ⟨hnorm, hP2⟩
-  have hle : X.subgroupOf H ≤ CFSG.pCore 2 ↥H := le_sSup hmem
-  intro x hx
-  have hxH : x ∈ H := hXH hx
-  have hmem' : (⟨x, hxH⟩ : H) ∈ X.subgroupOf H := Subgroup.mem_subgroupOf.mpr hx
-  unfold pCoreOf
-  exact Subgroup.mem_map.mpr ⟨⟨x, hxH⟩, hle hmem', rfl⟩
-
 theorem pcore_le_of_odd {G : Type} [Group G] [Finite G] {H P : Subgroup G} (hPH : P ≤ H)
     (hP2 : IsPGroup 2 ↥P) (hodd : ¬ 2 ∣ P.relIndex H) : pCoreOf 2 H ≤ P := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩

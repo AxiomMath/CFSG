@@ -13,28 +13,6 @@ namespace CFSG.StandardType.FrameRoute
 
 open CFSG.Open CFSG.Assembly
 
-private theorem a3e7_ofAdd_pow_three {n : ℕ} (x : Multiplicative (Fin n → ZMod 3)) :
-    x ^ 3 = 1 := by
-  apply Multiplicative.toAdd.injective
-  rw [toAdd_pow, toAdd_one]
-  show (3 : ℕ) • Multiplicative.toAdd x = 0
-  funext i
-  simp only [Pi.smul_apply, Pi.zero_apply]
-  rw [← Nat.cast_smul_eq_nsmul (ZMod 3) 3, CharP.cast_eq_zero (ZMod 3) 3, zero_smul]
-
-private theorem a3e7_zpowers_ne_bot_isPGroup_two {P : Type*} [Group P] {g : P} (hg1 : g ≠ 1)
-    (hg2 : g ^ 2 = 1) : Subgroup.zpowers g ≠ ⊥ ∧ IsPGroup 2 (Subgroup.zpowers g) := by
-  refine ⟨by rw [Ne, Subgroup.zpowers_eq_bot]; exact hg1, ?_⟩
-  refine IsPGroup.of_card (n := 1) ?_
-  rw [Nat.card_zpowers, orderOf_eq_prime hg2 hg1, pow_one]
-
-private theorem a3e7_mem_normalizer_zpowers_of_commute {P : Type*} [Group P] {g h : P}
-    (hgh : Commute h g) :
-    h ∈ Subgroup.normalizer (Subgroup.zpowers g : Set P) := by
-  refine Subgroup.centralizer_le_normalizer _ (Subgroup.mem_centralizer_iff.mpr fun u hu => ?_)
-  obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.mp hu
-  exact (hgh.zpow_right k).eq.symm
-
 private theorem a3e7_model
     {K : Type} [Field K] [Finite K] [CharP K 2] :
     ∃ U E : Subgroup (CFSG.Blueprint.Chevalley.adjointGroup .E7 K),
@@ -47,17 +25,17 @@ private theorem a3e7_model
   let E₀ : Subgroup (CFSG.Blueprint.Chevalley.adjointGroup .E7 K) :=
     (TableBExcTwo.torusE K F).range
   have hU₀ : U₀ ≠ ⊥ :=
-    (a3e7_zpowers_ne_bot_isPGroup_two (TableBExcTwo.rootInv_ne_one F)
+    (zpowers_ne_bot_isPGroup_two (TableBExcTwo.rootInv_ne_one F)
       (TableBExcTwo.rootInv_sq F)).1
   have hU₂ : IsPGroup 2 U₀ :=
-    (a3e7_zpowers_ne_bot_isPGroup_two (TableBExcTwo.rootInv_ne_one F)
+    (zpowers_ne_bot_isPGroup_two (TableBExcTwo.rootInv_ne_one F)
       (TableBExcTwo.rootInv_sq F)).2
   have hEab : IsElemAbelian 3 E₀ := by
     change IsElemAbelian 3 (TableBExcTwo.torusE K F).range
     have htop : IsElemAbelian 3 (⊤ : Subgroup (Multiplicative (Fin 6 → ZMod 3))) := by
       refine ⟨⟨⟨fun a b => ?_⟩⟩, fun x _ => ?_⟩
       · exact Subtype.ext (mul_comm (a : Multiplicative (Fin 6 → ZMod 3)) b)
-      · exact a3e7_ofAdd_pow_three x
+      · exact pow_three_eq_one_mult x
     have h := CFSG.Open.IsElemAbelian.map htop (TableBExcTwo.torusE K F)
     rwa [Subgroup.map_top] at h
   have hEcard : Nat.card E₀ = 3 ^ 6 := by
@@ -74,7 +52,7 @@ private theorem a3e7_model
     obtain ⟨v, rfl⟩ := hx
     change TableBExcTwo.torusE K F v ∈
       Subgroup.normalizer (Subgroup.zpowers (TableBExcTwo.rootInv K F) : Set _)
-    exact a3e7_mem_normalizer_zpowers_of_commute (TableBExcTwo.torusE_commute_rootInv F v)
+    exact BenderSuzuki.PFchapter1section1.proposition_6_b_mem_normalizer_zpowers_of_commute (TableBExcTwo.torusE_commute_rootInv F v)
   exact ⟨U₀, E₀, hU₀, hU₂, hEU, hEab, hEcard⟩
 
 private theorem a3e7_transport {G A : Type} [Group G] [Group A] {K : Subgroup G} (φ : K ≃* A)

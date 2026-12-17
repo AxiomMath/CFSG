@@ -8,6 +8,7 @@ public import CFSG.LocalAnalysis.SeitzReduction.EPilotPosition
 public import CFSG.Quasithin.Vol2.Ch10SecKGA318
 public import CFSG.RankThree.PartTwo.Sec12.Hering129GCore
 public import CFSG.RankThree.PartTwo.Sec12.Item128BarProofSetup
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
 
 public section
 
@@ -56,7 +57,7 @@ theorem gap129ClaimShapeX_of (hY : Gap129YShape) (h45 : Sec4.Item4_5) (h48 : Sec
   obtain ⟨Yx, hYx, hXYx⟩ := Sec14.exists_mem_thetaComponentsAt_le_residual h48 hG4x hstd.isE27
     hbA hxA hb1 cfg.hK hXq
   have hAHx : A ≤ Subgroup.normalizer (Subgroup.zpowers x : Set G) := fun y hy =>
-    mem_normalizer_zpowers_of_commute (hAc y hy x hxA)
+    LocalAnalysis.UniquenessCase.UC22.R847O3.mem_normalizer_zpowers_of_mul_comm (hAc y hy x hxA)
   have hAN : A ≤ Subgroup.normalizer (Yx : Set G) :=
     le_normalizer_of_mem_thetaComponentsAt h45 hstd.toTheoremFourHyp
       (orderOf_eq_prime hx3 hx1) hYx hA3 hAHx

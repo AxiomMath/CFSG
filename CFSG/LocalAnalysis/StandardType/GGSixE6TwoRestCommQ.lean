@@ -109,10 +109,6 @@ private theorem e6cq_spec8 :
     e6cq_a8 + e6cq_b8 = e6cq_z8 ∧ e6cq_a8 + e6cq_b8 ∈ e6cq_roots := by
   decide +kernel
 
-private theorem e6cq_F2_eq_zero_or_one (c : F2) : c = 0 ∨ c = 1 :=
-  eq_zero_or_eq_one_of_card_eq_two
-    (by rw [show F2 = GaloisField 2 1 from rfl, GaloisField.card 2 1 (by norm_num), pow_one]) c
-
 private theorem e6cq_xr_mem_of_decomp
     {γ δ β : Fin Tag.E6.rank → ℤ} (hγ : γ ∈ e6cq_roots) (hδ : δ ∈ e6cq_roots)
     (h1γ : iform γ lamE = 1) (h1δ : iform δ lamE = 1)
@@ -167,7 +163,7 @@ private theorem e6cq_rootSpan_le :
   rw [rootSpan_eq_closure]
   refine (Subgroup.closure_le _).2 ?_
   rintro g ⟨α, hα, c, rfl⟩
-  rcases e6cq_F2_eq_zero_or_one c with rfl | rfl
+  rcases GGHalf.f2_eq_zero_or_one c with rfl | rfl
   · rw [pinnedX_zero]; exact one_mem _
   · exact Subgroup.mem_map_of_mem (adjointGroup .E6 F2).subtype (e6cq_xr_mem hα)
 

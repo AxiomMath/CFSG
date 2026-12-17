@@ -345,7 +345,7 @@ theorem ThCore.exists_sylow_eq (C : ThCore G) {tM : ↥Max3.M}
     have hnc : NormalizerCondition ↥S := Group.normalizerCondition_of_isNilpotent (G := ↥S)
     have hPSlt : PS < ⊤ := lt_of_le_of_ne le_top hPSne
     have hgrowth : PS < Subgroup.normalizer (PS : Set ↥S) := hnc PS hPSlt
-    obtain ⟨x, hxN, hxnot⟩ := IsConcreteLE.exists_of_lt hgrowth
+    obtain ⟨x, hxN, hxnot⟩ := exists_mem_notMem_of_lt hgrowth
     let nx : G := (((x : ↥S) : ↥CT) : G)
     have hxCTN : ((x : ↥S) : ↥CT) ∈
         Subgroup.normalizer ((P.subgroupOf CT) : Set ↥CT) := by

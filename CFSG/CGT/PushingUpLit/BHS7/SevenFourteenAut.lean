@@ -1,6 +1,7 @@
 module
 
 public import CFSG.CGT.PushingUpLit.BHS6.NatBridge
+import CFSG.Shared.Open.LocalVocabulary_7
 
 public section
 
@@ -64,7 +65,7 @@ theorem exists_aut_not_le_centralizer (hG : CharTwo G) (hT : IsSylowOf 2 T G)
     rw [hWF]
     exact inf_centralizer_pCoreOf_eq (charTwo_of_isBTBlock hG hT hF) hF.elemAbelian.1
   have hWnormF : F ≤ Subgroup.normalizer (W : Set Γ) := by
-    rw [hWF]; exact le_normalizer_pCoreOf_self F
+    rw [hWF]; exact AGLEmbeddingD2.le_normalizer_twoCore F
   have hWWstar : WB ≤ Wstar :=
     le_iSup_of_le (MulEquiv.refl ↥B) (by simp)
   have hWstle : Wstar ≤ Subgroup.centralizer (WB : Set ↥B) := iSup_le hcon

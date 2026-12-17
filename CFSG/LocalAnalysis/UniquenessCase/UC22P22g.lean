@@ -13,6 +13,9 @@ import CFSG.LocalAnalysis.UniquenessCase.UC22P22a
 import CFSG.Adapters.LieModelSimple
 import CFSG.Quasithin.Background.Harris.L2.Numerics
 import CFSG.Quasithin.Background.Harris.L2.Setup
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Shared.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup_3
+import CFSG.Shared.Mathlib.RepresentationTheory.Irreducible
 
 public section
 
@@ -44,11 +47,6 @@ theorem uc22p22g_opEq_mbar {G : Type} [Group G] [Finite G] (M V : Subgroup G) {p
   ext y
   have : y ∈ g.ker := by rw [hker]; trivial
   exact MonoidHom.mem_ker.1 this
-
-theorem uc22p22g_finite_outer (X : Type) [Group X] [Finite X] : Finite (Outer X) := by
-  have : Finite (MulAut X) :=
-    Finite.of_injective (fun α : MulAut X => (α : X → X)) DFunLike.coe_injective
-  infer_instance
 
 theorem uc22p22g_inner_of_pElement {H : Type} [Group H] [Finite H] (L : Subgroup H) [L.Normal]
     {p : ℕ} (hp : p.Prime)
@@ -177,7 +175,7 @@ theorem uc22p22g_isL2_psl {X : Type} [Group X] {n : ℕ} (h : IsL2 X n) :
     have : n = 1 := by omega
     subst this
     exact h22 (by simp)
-  have : CharP F 2 := uc22p22d_charP_two (by omega) hFcard
+  have : CharP F 2 := ASVolI.burnsideB49_charP_two (by omega) hFcard
   exact ⟨hn2, F, hF1, hF2, hFcard, inferInstance,
     ⟨e.trans (CFSG.Assembly.LowTwoRank.projectiveSpecialLinearGroupEquivStatedProj 2 F).symm⟩⟩
 
@@ -205,7 +203,7 @@ theorem uc22p22g_center_bot {X : Type} [Group X] {n : ℕ} (h : IsL2 X n) :
     obtain ⟨y, rfl⟩ := e'.surjective g
     rw [← map_mul, ← map_mul]
     exact congrArg e' (Subgroup.mem_center_iff.1 hx y)
-  rw [CFSG.Walter.sl2_center_eq_bot_of_charTwo, Subgroup.mem_bot] at h1
+  rw [ShultStronglyClosedTI.linearCover_sl_center_eq_bot, Subgroup.mem_bot] at h1
   exact e'.injective (h1.trans (map_one e').symm)
 
 theorem uc22p22g_rank {X : Type} [Group X] {n p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) (h : IsL2 X n)
@@ -269,17 +267,6 @@ section Modules
 
 variable {H : Type} [Group H] [Finite H] {W : Type} [AddCommGroup W] [Module (ZMod 2) W] [Finite W]
 
-omit [Finite H] in
-theorem uc22p22g_map_conj_eq_of_normal (L : Subgroup H) [L.Normal] (h : H) :
-    L.map (MulAut.conj h).toMonoidHom = L := by
-  ext x
-  simp only [Subgroup.mem_map, MulEquiv.coe_toMonoidHom, MulAut.conj_apply]
-  constructor
-  · rintro ⟨y, hy, rfl⟩
-    exact ‹L.Normal›.conj_mem y hy h
-  · intro hx
-    exact ⟨h⁻¹ * x * h, by simpa using ‹L.Normal›.conj_mem x hx h⁻¹, by group⟩
-
 omit [Finite W] [Finite H] in
 theorem uc22p22g_commOn_top (ρ : Representation (ZMod 2) H W) (hirr : ρ.IsIrreducible)
     (hfaith : Function.Injective ρ) {L : Subgroup H} [L.Normal] (hL : L ≠ ⊥) :
@@ -287,7 +274,7 @@ theorem uc22p22g_commOn_top (ρ : Representation (ZMod 2) H W) (hirr : ρ.IsIrre
   have hS : ∀ h : H, ∀ x ∈ commOn ρ L ⊤, ρ h x ∈ commOn ρ L ⊤ := by
     intro h x hx
     have := uc22p22d_apply_commOn_le ρ L h hx
-    rwa [uc22p22g_map_conj_eq_of_normal] at this
+    rwa [y2l_map_conj] at this
   rcases uc22p22d_inv_dichotomy hirr _ hS with h | h
   · exfalso
     apply hL
@@ -395,7 +382,7 @@ theorem uc22p22g_numConj_le_one (L : Subgroup H) [L.Normal] : F05.numConj L ≤ 
   unfold F05.numConj
   have : {K : Subgroup H | ∃ g : H, K = L.map (MulAut.conj g).toMonoidHom} ⊆ {L} := by
     rintro K ⟨g, rfl⟩
-    rw [uc22p22g_map_conj_eq_of_normal]
+    rw [y2l_map_conj]
     rfl
   exact (Set.ncard_le_ncard this (Set.toFinite _)).trans (by simp)
 
@@ -440,7 +427,7 @@ theorem uc22p22g_centRank8_holds :
       rw [this, map_one]
     exact Subtype.ext (hfaith h1)
   have hirr' : ρ'.IsIrreducible := by
-    rw [CFSG.QuasithinUnique.Setup.X7.isIrreducible_iff]
+    rw [QuasithinUnique.Setup.SL2Modules.isIrreducible_iff]
     refine ⟨inferInstance, fun U hU => ?_⟩
     refine hsimple U bot_le le_top ?_
     intro a ha u hu
@@ -560,7 +547,7 @@ theorem uc22p22g_not_natOmegaPlus4 (ρ : Representation (ZMod 2) H W) {L : Subgr
   rw [hLg]
   rintro ⟨F, hF1, hF2, hFcard, -, -, -, φ, -⟩
   obtain ⟨hn2, -⟩ := uc22p22g_isL2_psl hL
-  have : CharP F 2 := uc22p22d_charP_two (by omega) hFcard
+  have : CharP F 2 := ASVolI.burnsideB49_charP_two (by omega) hFcard
   have h4 : 4 ≤ Nat.card F := by
     rw [hFcard]
     calc 4 = 2 ^ 2 := by norm_num

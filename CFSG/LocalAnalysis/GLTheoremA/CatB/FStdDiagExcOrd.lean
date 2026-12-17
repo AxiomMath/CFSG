@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.I1431ChevTwoInn
 public import CFSG.LocalAnalysis.GLTheoremA.CatB.HStdExclDefs
+import CFSG.TauCeti.GroupTheory.SpecificGroups.CFSG.Index
+import CFSG.Mathlib.Algebra.Ring.Parity
 
 public section
 
@@ -14,11 +16,11 @@ open CFSG.HardMathSupport.Solomon.Coordinator.I1420 (lieOrderFormula)
 open CFSG.LocalAnalysis.GLTheoremA.KD264Lie (fieldSize compRelC CompIdxAt)
 open CFSG.LocalAnalysis.GLTheoremA.HStdExcl (SmallOrd)
 open CFSG.ComponentClassification.OuterAutomorphisms (innAutDerived)
-open CFSG.LocalAnalysis.GLTheoremA.I1431C2 (card_eq_two_pow exists_fieldSize_two_pow
-  fieldSize_eq_two_of_lieOrderFormula ordTwistedA_eq_orderTwistedA_of_pos)
+open CFSG.LocalAnalysis.GLTheoremA.I1431C2 (exists_fieldSize_two_pow
+  fieldSize_eq_two_of_lieOrderFormula)
 
 theorem fstd_two_pow_eq_three {N r : ℕ} (hr : Odd r) (h : 2 ^ N * r = 360) : N = 3 :=
-  eq_of_two_pow_mul_odd hr (by decide : Odd 45) (h.trans (by norm_num : (360 : ℕ) = 2 ^ 3 * 45))
+  eq_of_pow_mul_odd hr (by decide : Odd 45) (h.trans (by norm_num : (360 : ℕ) = 2 ^ 3 * 45))
 
 theorem fstd_lieOrderFormula_ne_360 {e : TauCeti.LieTypeIndex} (he : e.Valid)
     (hc : e.characteristic = 2) : lieOrderFormula e ≠ 360 := by
@@ -28,7 +30,7 @@ theorem fstd_lieOrderFormula_ne_360 {e : TauCeti.LieTypeIndex} (he : e.Valid)
   cases e with
   | A n q =>
     have hp : q.p = 2 := by simpa using hc
-    have h2 : ordA n (2 ^ q.exponent) = 360 := by rw [← card_eq_two_pow hp]; exact h
+    have h2 : ordA n (2 ^ q.exponent) = 360 := by rw [← card_two_pow hp]; exact h
     obtain ⟨r, hr, hm⟩ := (profile_ordA hs.1 q.exponent_pos).two
     have hN := fstd_two_pow_eq_three hr (hm.symm.trans h2)
     have hf := q.exponent_pos
@@ -49,9 +51,9 @@ theorem fstd_lieOrderFormula_ne_360 {e : TauCeti.LieTypeIndex} (he : e.Valid)
       decide +kernel
   | twistedA n q =>
     have hp : q.p = 2 := by simpa using hc
-    have hq : q.card = 2 ^ q.exponent := card_eq_two_pow hp
+    have hq : q.card = 2 ^ q.exponent := card_two_pow hp
     have h2 : ordTwistedA n (2 ^ q.exponent) = 360 := by
-      rw [← hq, ordTwistedA_eq_orderTwistedA_of_pos n _ (by rw [hq]; exact Nat.one_le_two_pow)]
+      rw [← hq, S265.ordTwistedA_eq n _ (by rw [hq]; exact Nat.one_le_two_pow)]
       exact h
     obtain ⟨r, hr, hm⟩ := (profile_ordTwistedA hs.1 q.exponent_pos).two
     have hN := fstd_two_pow_eq_three hr (hm.symm.trans h2)
@@ -69,7 +71,7 @@ theorem fstd_lieOrderFormula_ne_360 {e : TauCeti.LieTypeIndex} (he : e.Valid)
     decide +kernel
   | B n q =>
     have hp : q.p = 2 := by simpa using hc
-    have h2 : ordBC n (2 ^ q.exponent) = 360 := by rw [← card_eq_two_pow hp]; exact h
+    have h2 : ordBC n (2 ^ q.exponent) = 360 := by rw [← card_two_pow hp]; exact h
     obtain ⟨r, hr, hm⟩ := (profile_ordBC (n := n) q.exponent_pos).two
     have hN := fstd_two_pow_eq_three hr (hm.symm.trans h2)
     have hf := q.exponent_pos
@@ -81,7 +83,7 @@ theorem fstd_lieOrderFormula_ne_360 {e : TauCeti.LieTypeIndex} (he : e.Valid)
   | D n q =>
     have hp : q.p = 2 := by simpa using hc
     have hs4 : 4 ≤ n := hs
-    have h2 : ordD n (2 ^ q.exponent) = 360 := by rw [← card_eq_two_pow hp]; exact h
+    have h2 : ordD n (2 ^ q.exponent) = 360 := by rw [← card_two_pow hp]; exact h
     obtain ⟨r, hr, hm⟩ := (profile_ordD (by omega : 1 ≤ n) q.exponent_pos).two
     have hN := fstd_two_pow_eq_three hr (hm.symm.trans h2)
     have hf := q.exponent_pos
@@ -90,7 +92,7 @@ theorem fstd_lieOrderFormula_ne_360 {e : TauCeti.LieTypeIndex} (he : e.Valid)
   | twistedD n q =>
     have hp : q.p = 2 := by simpa using hc
     have hs4 : 4 ≤ n := hs
-    have h2 : ordTwistedD n (2 ^ q.exponent) = 360 := by rw [← card_eq_two_pow hp]; exact h
+    have h2 : ordTwistedD n (2 ^ q.exponent) = 360 := by rw [← card_two_pow hp]; exact h
     obtain ⟨r, hr, hm⟩ := (profile_ordTwistedD (by omega : 1 ≤ n) q.exponent_pos).two
     have hN := fstd_two_pow_eq_three hr (hm.symm.trans h2)
     have hf := q.exponent_pos
@@ -98,49 +100,49 @@ theorem fstd_lieOrderFormula_ne_360 {e : TauCeti.LieTypeIndex} (he : e.Valid)
     nlinarith
   | E6 q =>
     have hp : q.p = 2 := by simpa using hc
-    have h2 : ordE6 (2 ^ q.exponent) = 360 := by rw [← card_eq_two_pow hp]; exact h
+    have h2 : ordE6 (2 ^ q.exponent) = 360 := by rw [← card_two_pow hp]; exact h
     obtain ⟨r, hr, hm⟩ := (profile_ordE6 q.exponent_pos).two
     have hN := fstd_two_pow_eq_three hr (hm.symm.trans h2)
     have hf := q.exponent_pos
     omega
   | E7 q =>
     have hp : q.p = 2 := by simpa using hc
-    have h2 : ordE7 (2 ^ q.exponent) = 360 := by rw [← card_eq_two_pow hp]; exact h
+    have h2 : ordE7 (2 ^ q.exponent) = 360 := by rw [← card_two_pow hp]; exact h
     obtain ⟨r, hr, hm⟩ := (profile_ordE7 q.exponent_pos).two
     have hN := fstd_two_pow_eq_three hr (hm.symm.trans h2)
     have hf := q.exponent_pos
     omega
   | E8 q =>
     have hp : q.p = 2 := by simpa using hc
-    have h2 : ordE8 (2 ^ q.exponent) = 360 := by rw [← card_eq_two_pow hp]; exact h
+    have h2 : ordE8 (2 ^ q.exponent) = 360 := by rw [← card_two_pow hp]; exact h
     obtain ⟨r, hr, hm⟩ := (profile_ordE8 q.exponent_pos).two
     have hN := fstd_two_pow_eq_three hr (hm.symm.trans h2)
     have hf := q.exponent_pos
     omega
   | F4 q =>
     have hp : q.p = 2 := by simpa using hc
-    have h2 : ordF4 (2 ^ q.exponent) = 360 := by rw [← card_eq_two_pow hp]; exact h
+    have h2 : ordF4 (2 ^ q.exponent) = 360 := by rw [← card_two_pow hp]; exact h
     obtain ⟨r, hr, hm⟩ := (profile_ordF4 q.exponent_pos).two
     have hN := fstd_two_pow_eq_three hr (hm.symm.trans h2)
     have hf := q.exponent_pos
     omega
   | G2 q =>
     have hp : q.p = 2 := by simpa using hc
-    have h2 : ordG2 (2 ^ q.exponent) = 360 := by rw [← card_eq_two_pow hp]; exact h
+    have h2 : ordG2 (2 ^ q.exponent) = 360 := by rw [← card_two_pow hp]; exact h
     obtain ⟨r, hr, hm⟩ := (profile_ordG2 q.exponent_pos).two
     have hN := fstd_two_pow_eq_three hr (hm.symm.trans h2)
     have hf := q.exponent_pos
     omega
   | twistedE6 q =>
     have hp : q.p = 2 := by simpa using hc
-    have h2 : ordTwistedE6 (2 ^ q.exponent) = 360 := by rw [← card_eq_two_pow hp]; exact h
+    have h2 : ordTwistedE6 (2 ^ q.exponent) = 360 := by rw [← card_two_pow hp]; exact h
     obtain ⟨r, hr, hm⟩ := (profile_ordTwistedE6 q.exponent_pos).two
     have hN := fstd_two_pow_eq_three hr (hm.symm.trans h2)
     have hf := q.exponent_pos
     omega
   | trialityD4 q =>
     have hp : q.p = 2 := by simpa using hc
-    have h2 : ordTrialityD4 (2 ^ q.exponent) = 360 := by rw [← card_eq_two_pow hp]; exact h
+    have h2 : ordTrialityD4 (2 ^ q.exponent) = 360 := by rw [← card_two_pow hp]; exact h
     obtain ⟨r, hr, hm⟩ := (profile_ordTrialityD4 q.exponent_pos).two
     have hN := fstd_two_pow_eq_three hr (hm.symm.trans h2)
     have hf := q.exponent_pos

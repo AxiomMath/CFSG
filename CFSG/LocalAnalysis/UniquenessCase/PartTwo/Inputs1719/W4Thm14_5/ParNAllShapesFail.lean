@@ -16,6 +16,7 @@ import CFSG.LocalAnalysis.SeitzReduction.F4PilotMainGraphOmegaPlusPiecesOrders
 public import CFSG.ClassicalGroups.Orthogonal.Models
 public import CFSG.LieType.Universal.Symplectic
 public import CFSG.LieType.Universal.Unitary.Clause0
+import CFSG.Shared.Mathlib.Algebra.Ring.Parity
 
 public section
 
@@ -85,7 +86,7 @@ theorem card_eq_ordA_three_of_isSLn_four {X : Type} [Group X] {k : ℕ} (h : IsS
 theorem card_eq_ordA_three_of_isOmegaPlus_six {X : Type} [Group X] {k : ℕ}
     (h : IsOmegaPlus X 6 k) (hk : 2 ≤ k) : Nat.card X = ordA 3 (2 ^ k) := by
   obtain ⟨-, K, _, _, hKcard, ⟨e⟩⟩ := h
-  have : CharP K 2 := CFSG.Timmesfeld.ClassicalOrders.charP_two_of_card_eq hKcard
+  have : CharP K 2 := HardMathSupport.Solomon.Coordinator.YS08.LieQ.charP_two_of_card_two_pow' hKcard
   have h4 : 4 ≤ Nat.card K := by
     rw [hKcard]
     calc 4 = 2 ^ 2 := by norm_num
@@ -120,7 +121,7 @@ theorem card_eq_ordTwistedA_three_of_isSUn_four {X : Type} [Group X] {a : ℕ} (
 theorem card_eq_ordTwistedA_three_of_isOmegaMinus_six {X : Type} [Group X] {k : ℕ}
     (h : IsOmegaMinus X 6 k) (hk : 1 ≤ k) : Nat.card X = ordTwistedA 3 (2 ^ k) := by
   obtain ⟨-, K, _, _, b, c, hKcard, hirr, ⟨e⟩⟩ := h
-  have : CharP K 2 := CFSG.Timmesfeld.ClassicalOrders.charP_two_of_card_eq hKcard
+  have : CharP K 2 := HardMathSupport.Solomon.Coordinator.YS08.LieQ.charP_two_of_card_two_pow' hKcard
   have hv : ∃ v, CFSG.LieType.Universal.Spin.quadMinus 3 K b c v ≠ 0 := by
     let P := CFSG.ClassicalGroups.Orthogonal.minusPair K b c (⟨0, by norm_num⟩ : Fin (3 - 1))
     refine ⟨P.e + P.f, ?_⟩

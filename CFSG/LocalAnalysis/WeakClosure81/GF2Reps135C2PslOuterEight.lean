@@ -14,7 +14,7 @@ theorem lt_orbitSize_of_symmetric_eight (S : Finset (Fin 8)) (h0 : (⟨0, by ome
     (hsym : ∀ (j : Fin 8) (hj : 1 ≤ j.val), (j ∈ S ↔ (⟨8 - j.val, by omega⟩ : Fin 8) ∈ S)) :
     28 < orbitSize S := by
   classical
-  have hpos : 0 < S.card := Finset.card_pos.mpr (Finset.nonempty_iff_ne_empty.mpr hS)
+  have hpos : 0 < S.card := Finset.card_pos.mpr (Finset.ne_empty_iff_nonempty.mp hS)
   rcases lt_or_ge S.card 2 with hlt | hge
   · have hcard : S.card = 1 := by omega
     obtain ⟨j, rfl⟩ := Finset.card_eq_one.mp hcard

@@ -1,6 +1,7 @@
 module
 
 public import CFSG.HardMathSupport.Foote.E27.Q2Sp
+import CFSG.Mathlib.Data.Matrix.Mul
 
 public section
 
@@ -10,12 +11,6 @@ open CFSG.Assembly.LowTwoRank Matrix
 
 variable {ι : Type} [Fintype ι] [DecidableEq ι] {F L : Type} [Field F] [Field L]
   (σ : F ≃+* L) (QF : (ι → F) → F) (QL : (ι → L) → L)
-
-omit [DecidableEq ι] in
-theorem mulVec_map_comp (A : Matrix ι ι F) (v : ι → F) :
-    (A.map σ) *ᵥ (fun i => σ (v i)) = fun i => σ ((A *ᵥ v) i) := by
-  funext i
-  simp [Matrix.mulVec, dotProduct, map_sum]
 
 theorem isom_iff (hQ : ∀ v, QL (fun i => σ (v i)) = σ (QF v)) (A : GL ι F) :
     (∀ w, QL ((glMap σ A : Matrix ι ι L) *ᵥ w) = QL w) ↔
@@ -60,7 +55,7 @@ noncomputable def statedProjOmegaEquiv [Finite F] (hF : Nat.card F = 2)
   have := Fintype.ofFinite F
   have hF' : Fintype.card F = 2 := by rw [Fintype.card_eq_nat_card]; exact hF
   have hbot : (StatedScalars ι F).subgroupOf (StatedOmega QF) = ⊥ := by
-    rw [statedScalars_eq_bot hF]; simp
+    rw [LocalAnalysis.RankThreeTheoremC.KFactProofs.statedScalars_eq_bot_of_card_two hF]; simp
   let σ : F ≃+* ZMod 2 := (ZMod.ringEquivOfPrime F Nat.prime_two hF').symm
   exact (QuotientGroup.quotientMulEquivOfEq hbot).trans
     (QuotientGroup.quotientBot.trans (statedOmegaEquiv σ QF QZ (fun v => hQ v σ)))

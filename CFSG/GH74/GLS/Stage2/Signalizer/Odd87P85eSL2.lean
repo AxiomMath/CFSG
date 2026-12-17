@@ -2,6 +2,9 @@ module
 
 public import CFSG.GH74.GLS.Stage2.Signalizer.Odd87P85eDih
 public import CFSG.GH74.GLS.Stage2.Signalizer.Odd87Kind
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.GH74.GLS.Classes
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Lattice_2
 
 public section
 
@@ -24,7 +27,7 @@ theorem exists_proj {Y : Type} [Group Y] (A B : Subgroup Y)
     rfl
   have hsurj : Function.Surjective ν := by
     intro x
-    obtain ⟨a, ha, b, hb, hx⟩ := exists_mul_of_mem_sup' hcomm x.2
+    obtain ⟨a, ha, b, hb, hx⟩ := HardMathSupport.Solomon.Coordinator.i224_mem_sup_of_comm hcomm x.2
     exact ⟨(⟨a, ha⟩, ⟨b, hb⟩), Subtype.ext (by rw [hν]; exact hx.symm)⟩
   let κ : ↥A × ↥B →* ↥A ⧸ N := (QuotientGroup.mk' N).comp (MonoidHom.fst _ _)
   have hker : ν.ker ≤ κ.ker := by
@@ -55,15 +58,6 @@ theorem exists_proj {Y : Type} [Group Y] (A B : Subgroup Y)
         have := B.mul_mem h (B.inv_mem p.2.2)
         simpa using this
       simpa [κ, QuotientGroup.eq_one_iff] using hN p.1 h2
-
-theorem quot_center_equiv_psl {A : Type} [Group A] {r : ℕ} (hA : HasSL2Model A (fun q => q = r)) :
-    ∃ (F : Type) (_ : Field F) (_ : Finite F), Nat.card F = r ∧
-      Nonempty (A ⧸ Subgroup.center A ≃* CFSG.GorensteinWalter.PSL2 F) := by
-  obtain ⟨F, _, _, hF, ⟨e⟩⟩ := hA
-  refine ⟨F, inferInstance, inferInstance, hF, ⟨?_⟩⟩
-  let e' : SL(2, F) ≃* A := (specialLinearGroupEquivStatedSL 2 F).trans e.symm
-  exact (QuotientGroup.congr (Subgroup.center SL(2, F)) (Subgroup.center A) e'
-    (Subgroup.map_center_eq e')).symm
 
 theorem proj_generic {Y : Type} [Group Y] (A B : Subgroup Y)
     (hcomm : ∀ a ∈ A, ∀ b ∈ B, a * b = b * a) (hcard : Nat.card ↥(A ⊓ B) = 2)
@@ -103,25 +97,9 @@ theorem proj_generic {Y : Type} [Group Y] (A B : Subgroup Y)
   rw [MonoidHom.comp_apply, MulEquiv.coe_toMonoidHom, MulEquiv.map_eq_one_iff]
   exact hφ' y
 
-theorem isOddPrimePower_of_odd {F : Type} [Field F] [Finite F] (h : Odd (Nat.card F)) :
-    CFSG.GorensteinWalter.IsOddPrimePower (Nat.card F) := by
-  have := Fintype.ofFinite F
-  obtain ⟨p, _, n, hp, hcard⟩ := FiniteField.card' F
-  have hq : Nat.card F = p ^ (n : ℕ) := by rw [Nat.card_eq_fintype_card, hcard]
-  refine ⟨p, n, hp, ?_, n.pos, hq⟩
-  by_contra hpo
-  have h2 : p = 2 := by
-    rcases hp.eq_two_or_odd' with h2 | h2
-    · exact h2
-    · exact absurd h2 hpo
-  have hq2 : Even (Nat.card F) := by
-    rw [hq, h2]
-    exact (Nat.even_pow.mpr ⟨even_two, n.pos.ne'⟩)
-  exact (Nat.not_even_iff_odd.mpr h) hq2
-
 theorem hasDihedralSylowTwo_psl2 {F : Type} [Field F] [Finite F] (h : Odd (Nat.card F)) :
     CFSG.GorensteinWalter.HasDihedralSylowTwo (CFSG.GorensteinWalter.PSL2 F) :=
-  CFSG.GorensteinWalter.psl2_odd_hasDihedralSylowTwo_model F (isOddPrimePower_of_odd h)
+  CFSG.GorensteinWalter.psl2_odd_hasDihedralSylowTwo_model F (RankThree.PartTwo.Sec18.isOddPrimePower189 h)
 
 structure SL2Pair (Y : Type) [Group Y] (L₁ L₂ : Subgroup Y) : Prop where
   comm : ∀ a ∈ L₁, ∀ b ∈ L₂, a * b = b * a
@@ -162,9 +140,6 @@ theorem SL2Pair.exists_t {Y : Type} [Group Y] {L₁ L₂ : Subgroup Y} (h : SL2P
   · intro v hv
     rw [hx₁]
     exact hc₁ v hv.1 (fun w hw => (h.comm w hw v hv.2).symm)
-
-theorem coe_normalizerMonoidHom {G : Type} [Group G] (H : Subgroup G) (g : ↥(normalizer (H : Set G)))
-    (h : ↥H) : ((H.normalizerMonoidHom g h : ↥H) : G) = (g : G) * (h : G) * (g : G)⁻¹ := rfl
 
 theorem pair_cyc_index {Y : Type} [Group Y] [Finite Y] {L₁ L₂ : Subgroup Y} (h : SL2Pair Y L₁ L₂)
     {t : Y} (htL : t ∈ L₁ ⊓ L₂) (ht2 : orderOf t = 2) {B : Subgroup Y} (hB : B ≤ L₁ ⊔ L₂)
@@ -327,7 +302,7 @@ theorem pair_kl {Y : Type} [Group Y] [Finite Y] {L₁ L₂ : Subgroup Y} (h : SL
     obtain ⟨a, ha⟩ := hW5 ⟨w, hw⟩
     let g : ↥(normalizer (P : Set Y)) := ⟨w, hWP hw⟩
     let c : MulAut ↥P := P.normalizerMonoidHom g
-    have hcv : ∀ y : ↥P, ((c y : ↥P) : Y) = w * y * w⁻¹ := fun y => coe_normalizerMonoidHom P g y
+    have hcv : ∀ y : ↥P, ((c y : ↥P) : Y) = w * y * w⁻¹ := fun y => actN_mk_coe P g y
     have hc : ∀ y : ↥P, (QuotientGroup.mk' N) y = 1 → (QuotientGroup.mk' N) (c y) = 1 := by
       intro y hy
       rw [QuotientGroup.mk'_apply, QuotientGroup.eq_one_iff] at hy ⊢

@@ -9,6 +9,8 @@ import CFSG.RankThree.PartTwo.Sec21.FF81Step0
 import CFSG.RankThree.PartTwo.Sec21.FF81Sec32A
 import CFSG.RankThree.PartTwo.Sec21.FF81HoltHyp4
 import CFSG.RankThree.PartOne.KE8F.HyperGen
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Shared.Mathlib.Algebra.Group.Basic
 
 @[expose] public section
 
@@ -63,7 +65,7 @@ theorem FF81Basis.opp_eq_one (hB : FF81Basis b L B b₁ b₂ b₃) {o l : G} {j 
 
 theorem FF81Basis.B_comm (hB : FF81Basis b L B b₁ b₂ b₃) {x y : G} (hx : x ∈ B) (hy : y ∈ B) :
     x * y = y * x :=
-  comm_of_isElemAb hB.mono.1 x hx y hy
+  S59.comm_elemAb hB.mono.1 x hx y hy
 
 theorem FF81Basis.B_cube (hB : FF81Basis b L B b₁ b₂ b₃) {x : G} (hx : x ∈ B) : x ^ 3 = 1 :=
   haveI := hB.mono.1.1
@@ -163,7 +165,7 @@ theorem FF81Basis.conj_opp_mem (hB : FF81Basis b L B b₁ b₂ b₃) {g o : G}
 theorem FF81Basis.conj_opp_eq (hB : FF81Basis b L B b₁ b₂ b₃) {g : G} (hg : g * b * g⁻¹ ∈ B) :
     conjBy g (Opp 3 (Cen b)) = Opp 3 (Cen b) :=
   Subgroup.eq_of_le_of_card_ge (by rintro _ ⟨o, ho, rfl⟩; exact hB.conj_opp_mem hg ho)
-    (by rw [card_conjBy])
+    (by rw [L41.card_conjBy])
 
 theorem FF81Basis.opp_conj_of_cen (hB : FF81Basis b L B b₁ b₂ b₃) {g c o : G}
     (hg : g * b * g⁻¹ ∈ B) (hc : c ∈ Cen (g * b * g⁻¹)) (ho : o ∈ Opp 3 (Cen b)) :
@@ -195,17 +197,6 @@ theorem FF81Sec5.mono4 (h5 : FF81Sec5 b L B b₁ b₂ b₃ t₀ s₀) :
   rcases h5.caseII with h | h
   exacts [⟨h.1, h.2.2.2⟩, ⟨h.1, h.2.2.2⟩]
 
-omit [Finite G] in
-theorem conj_mul4 (g a c d e : G) :
-    g * (a * c * d * e) * g⁻¹ = (g * a * g⁻¹) * (g * c * g⁻¹) * (g * d * g⁻¹) * (g * e * g⁻¹) := by
-  group
-
-omit [Finite G] in
-theorem conj_inv' (g x : G) : g * x⁻¹ * g⁻¹ = (g * x * g⁻¹)⁻¹ := by group
-
-omit [Finite G] in
-theorem conj_conj (g h x : G) : (g * h) * x * (g * h)⁻¹ = g * (h * x * h⁻¹) * g⁻¹ := by group
-
 theorem key_zmod3 : ∀ u v w : Multiplicative (ZMod 3), u = 1 ∨ v = 1 ∨ u * v * w = 1 ∨
     u * v⁻¹ * w = 1 ∨ u⁻¹ * v * w = 1 ∨ u⁻¹ * v⁻¹ * w = 1 := by decide
 
@@ -233,11 +224,11 @@ theorem FF81Sec5.exists_conj_mem (h5 : FF81Sec5 b L B b₁ b₂ b₃ t₀ s₀)
   obtain ⟨n₀, -, h₀b, h₀1, h₀2, h₀3⟩ := hB.mono.2.2.1
   obtain ⟨n₁, -, h₁b, h₁1, h₁2, h₁3⟩ := hB.mono.2.2.2.1
   have e1 : (n₁ * n) * b * (n₁ * n)⁻¹ = b * b₁⁻¹ * (b₂ * b₃) := by
-    rw [conj_conj, hn, conj_mul4, h₁b, h₁1, h₁2, h₁3, mul_assoc _ b₂]
+    rw [fzb_conj_mul, hn, conj_mul4, h₁b, h₁1, h₁2, h₁3, mul_assoc _ b₂]
   have e2 : (n₀ * n) * b * (n₀ * n)⁻¹ = b⁻¹ * b₁ * (b₂ * b₃) := by
-    rw [conj_conj, hn, conj_mul4, h₀b, h₀1, h₀2, h₀3, mul_assoc _ b₂]
+    rw [fzb_conj_mul, hn, conj_mul4, h₀b, h₀1, h₀2, h₀3, mul_assoc _ b₂]
   have e3 : (n₀ * (n₁ * n)) * b * (n₀ * (n₁ * n))⁻¹ = b⁻¹ * b₁⁻¹ * (b₂ * b₃) := by
-    rw [conj_conj, conj_conj, hn, conj_mul4, h₁b, h₁1, h₁2, h₁3, conj_mul4, h₀b, conj_inv', h₀1,
+    rw [fzb_conj_mul, fzb_conj_mul, hn, conj_mul4, h₁b, h₁1, h₁2, h₁3, conj_mul4, h₀b, conj_inv', h₀1,
       h₀2, h₀3, mul_assoc _ b₂]
   rcases key_zmod3 (φ u) (φ v) (φ w) with h | h | h | h | h | h
   · exact ⟨1, by rw [one_mul, inv_one, mul_one]; exact hφ u h⟩
@@ -270,7 +261,7 @@ theorem FF81Sec5.opp_comm_op_two (h5 : FF81Sec5 b L B b₁ b₂ b₃ t₀ s₀) 
   have huc : u ∈ Cen (g * b * g⁻¹) :=
     Subgroup.mem_centralizer_singleton_iff.mpr (Subgroup.mem_centralizer_iff.mp hu.2 _ hg).symm
   have hk1 : o * u * o⁻¹ * u⁻¹ ∈ Op 2 (Cen s₀) :=
-    Subgroup.mul_mem _ (op_two_conj hos hu.1) (Subgroup.inv_mem _ hu.1)
+    Subgroup.mul_mem _ (FF79.op2_conj_mem hos hu.1) (Subgroup.inv_mem _ hu.1)
   have hk2 : o * u * o⁻¹ * u⁻¹ ∈ Opp 3 (Cen b) := by
     rw [show o * u * o⁻¹ * u⁻¹ = o * (u * o⁻¹ * u⁻¹) by group]
     exact Subgroup.mul_mem _ ho (hB.opp_conj_of_cen hgB huc (Subgroup.inv_mem _ ho))
@@ -294,7 +285,7 @@ theorem FF81Sec5.opp_eq_bot (h5 : FF81Sec5 b L B b₁ b₂ b₃ t₀ s₀) : Opp
   have : Nontrivial A₁ := ⟨⟨⟨b, Subgroup.subset_closure (by simp)⟩, 1,
     fun h => hB.hyp.b_ne_one (congrArg Subtype.val h)⟩⟩
   have hAV : A₁ ≤ Subgroup.normalizer (S : Set G) := fun a ha =>
-    Subgroup.mem_normalizer_fintype fun _ hu => op_two_conj
+    Subgroup.mem_normalizer_fintype fun _ hu => FF79.op2_conj_mem
       (Subgroup.mem_centralizer_singleton_iff.mpr
         (Subgroup.mem_centralizer_iff.mp h5.hs₀A a ha)) hu
   have hVp : ¬ 3 ∣ Nat.card S := by

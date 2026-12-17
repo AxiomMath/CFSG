@@ -61,7 +61,7 @@ theorem exists_unique_position
     Nat.prime_three (by decide : 3 ≠ 2) M htau hJR
   change J.map psi = component M j at hJmap
   have hHasJmap : GGHasLabel labJ (J.map psi ⧸ Subgroup.center (J.map psi)) :=
-    ggHasLabel_of_mulEquiv eJ hhJ
+    ggTP_hasLabel_of_mulEquiv eJ hhJ
   have hHasOrbit := (M.label j hqs).2
   change GGHasLabel M.row.D.orbits[j].lab (component M j ⧸ Subgroup.center (component M j))
     at hHasOrbit

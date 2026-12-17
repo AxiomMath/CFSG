@@ -5,6 +5,7 @@ public import CFSG.LocalAnalysis.StandardType.ZS.MovedAction
 import CFSG.LocalAnalysis.StandardType.ZS.Monomial
 import CFSG.LocalAnalysis.StandardType.ZS.MonomialCard
 import CFSG.LocalAnalysis.StandardType.ZS.MonomialRows
+import CFSG.Mathlib.Data.Fin.Basic
 
 attribute [-instance] instAddCommGroupOfIsSimpleAddGroupOfIsNilpotent
 
@@ -16,33 +17,21 @@ variable {p : ℕ} [Fact p.Prime] {V : Type} [AddCommGroup V] [Module (ZMod p) V
 
 private theorem tfmo_repr_smul_basis {n : ℕ} (b : Module.Basis (Fin n) (ZMod p) V) (c : ZMod p)
     (i j : Fin n) : (b.repr (c • b i)) j = if j = i then c else 0 := by
-  rw [map_smul, Module.Basis.repr_self, Finsupp.smul_apply, Finsupp.single_apply]
+  rw [map_smul, Module.Basis.repr_self, smul_apply, Finsupp.single_apply]
   by_cases h : j = i
   · subst h; simp
-  · rw [ite_eq_right (Ne.symm h), smul_zero, ite_eq_right h]
-
-private theorem tfmo_pairUnit_self {n : ℕ} {i j : Fin n} (_hij : i ≠ j) (c : (ZMod p)ˣ) :
-    pairUnit p i j c i = c := by
-  rw [pairUnit, ite_eq_left rfl]
-
-private theorem tfmo_pairUnit_other {n : ℕ} {i j : Fin n} (hij : i ≠ j) (c : (ZMod p)ˣ) :
-    pairUnit p i j c j = c⁻¹ := by
-  rw [pairUnit, ite_eq_right (Ne.symm hij), ite_eq_left rfl]
-
-private theorem tfmo_pairUnit_ne {n : ℕ} {i j k : Fin n} (hki : k ≠ i) (hkj : k ≠ j)
-    (c : (ZMod p)ˣ) : pairUnit p i j c k = 1 := by
-  rw [pairUnit, ite_eq_right hki, ite_eq_right hkj]
+  · rw [ite_eq_right h, ite_eq_right h, smul_zero]
 
 private theorem tfmo_pairUnit_swap {n : ℕ} {i j : Fin n} (hij : i ≠ j) (c : (ZMod p)ˣ) :
     pairUnit p j i c = pairUnit p i j c⁻¹ := by
   funext k
   by_cases hki : k = i
   · subst hki
-    rw [tfmo_pairUnit_other (Ne.symm hij) c, tfmo_pairUnit_self hij c⁻¹]
+    rw [pairUnit_apply_right (Ne.symm hij) c, pairUnit_apply_left hij c⁻¹]
   · by_cases hkj : k = j
     · subst hkj
-      rw [tfmo_pairUnit_self (Ne.symm hij) c, tfmo_pairUnit_other hij c⁻¹, inv_inv]
-    · rw [tfmo_pairUnit_ne hkj hki c, tfmo_pairUnit_ne hki hkj c⁻¹]
+      rw [pairUnit_apply_left (Ne.symm hij) c, pairUnit_apply_right hij c⁻¹, inv_inv]
+    · rw [pairUnit_apply_of_ne hkj hki c, pairUnit_apply_of_ne hki hkj c⁻¹]
 
 private theorem tfmo_pairUnit_mul_comp_swap {n : ℕ} {i j : Fin n} (hij : i ≠ j)
     (a c : (ZMod p)ˣ) :
@@ -50,73 +39,30 @@ private theorem tfmo_pairUnit_mul_comp_swap {n : ℕ} {i j : Fin n} (hij : i ≠
   funext k
   by_cases hki : k = i
   · subst hki
-    rw [Pi.mul_apply, Function.comp_apply, Equiv.swap_apply_left, tfmo_pairUnit_self hij a,
-      tfmo_pairUnit_other hij c, tfmo_pairUnit_self hij (a * c⁻¹)]
+    rw [Pi.mul_apply, Function.comp_apply, Equiv.swap_apply_left, pairUnit_apply_left hij a,
+      pairUnit_apply_right hij c, pairUnit_apply_left hij (a * c⁻¹)]
   · by_cases hkj : k = j
     · subst hkj
-      rw [Pi.mul_apply, Function.comp_apply, Equiv.swap_apply_right, tfmo_pairUnit_other hij a,
-        tfmo_pairUnit_self hij c, tfmo_pairUnit_other hij (a * c⁻¹)]
+      rw [Pi.mul_apply, Function.comp_apply, Equiv.swap_apply_right, pairUnit_apply_right hij a,
+        pairUnit_apply_left hij c, pairUnit_apply_right hij (a * c⁻¹)]
       exact mul_comm _ _
     · rw [Pi.mul_apply, Function.comp_apply, Equiv.swap_apply_of_ne_of_ne hki hkj,
-        tfmo_pairUnit_ne hki hkj a, tfmo_pairUnit_ne hki hkj c, one_mul,
-        tfmo_pairUnit_ne hki hkj (a * c⁻¹)]
+        pairUnit_apply_of_ne hki hkj a, pairUnit_apply_of_ne hki hkj c, one_mul,
+        pairUnit_apply_of_ne hki hkj (a * c⁻¹)]
 
 private theorem tfmo_twist_apply_left {n : ℕ} (b : Module.Basis (Fin n) (ZMod p) V)
     {i j : Fin n} (hij : i ≠ j) (a : (ZMod p)ˣ) :
     (diagMap p b (pairUnit p i j a) * permMap p b (Equiv.swap i j)) (b i) =
       (a⁻¹ : ZMod p) • b j := by
-  rw [mul_apply_eq_comp, permMap_apply_basis, Equiv.swap_apply_left, diagMap_apply_basis,
-    tfmo_pairUnit_other hij a, Units.val_inv_eq_inv_val]
+  rw [mul_apply_eq_comp, HdRo7C.hdRo7CGenAux_permMap_apply, Equiv.swap_apply_left, wMon_diagMap_apply,
+    pairUnit_apply_right hij a, Units.val_inv_eq_inv_val]
 
 private theorem tfmo_twist_apply_right {n : ℕ} (b : Module.Basis (Fin n) (ZMod p) V)
     {i j : Fin n} (hij : i ≠ j) (a : (ZMod p)ˣ) :
     (diagMap p b (pairUnit p i j a) * permMap p b (Equiv.swap i j)) (b j) =
       (a : ZMod p) • b i := by
-  rw [mul_apply_eq_comp, permMap_apply_basis, Equiv.swap_apply_right, diagMap_apply_basis,
-    tfmo_pairUnit_self hij a]
-
-private theorem tfmo_twist_apply_of_ne {n : ℕ} (b : Module.Basis (Fin n) (ZMod p) V)
-    {i j k : Fin n} (hki : k ≠ i) (hkj : k ≠ j) (a : (ZMod p)ˣ) :
-    (diagMap p b (pairUnit p i j a) * permMap p b (Equiv.swap i j)) (b k) = b k := by
-  rw [mul_apply_eq_comp, permMap_apply_basis, Equiv.swap_apply_of_ne_of_ne hki hkj,
-    diagMap_apply_basis, tfmo_pairUnit_ne hki hkj a, Units.val_one, one_smul]
-
-private theorem tfmo_pairUnit_neg_one {n : ℕ} {i j : Fin n} (hij : i ≠ j) :
-    pairUnit p i j (-1) =
-      (fun k => if k = i then (-1 : (ZMod p)ˣ) else 1) *
-        (fun k => if k = j then (-1 : (ZMod p)ˣ) else 1) := by
-  funext k
-  by_cases hki : k = i
-  · subst hki
-    rw [tfmo_pairUnit_self hij (-1), Pi.mul_apply, ite_eq_left rfl, ite_eq_right hij, mul_one]
-  · by_cases hkj : k = j
-    · subst hkj
-      rw [tfmo_pairUnit_other hij (-1), Pi.mul_apply, ite_eq_right (Ne.symm hij), ite_eq_left rfl,
-        one_mul, inv_neg, inv_one]
-    · rw [tfmo_pairUnit_ne hki hkj (-1), Pi.mul_apply, ite_eq_right hki, ite_eq_right hkj, mul_one]
-
-theorem diagMap_mul_permMap_inj {n : ℕ} (b : Module.Basis (Fin n) (ZMod p) V)
-    {d d' : Fin n → (ZMod p)ˣ} {σ σ' : Equiv.Perm (Fin n)}
-    (h : diagMap p b d * permMap p b σ = diagMap p b d' * permMap p b σ') : d = d' ∧ σ = σ' := by
-  have hval : ∀ k, (d (σ k) : ZMod p) = if σ k = σ' k then (d' (σ' k) : ZMod p) else 0 := by
-    intro k
-    have hk : (d (σ k) : ZMod p) • b (σ k) = (d' (σ' k) : ZMod p) • b (σ' k) := by
-      have h1 := congrArg (fun g : V ≃ₗ[ZMod p] V => g (b k)) h
-      simpa only [mul_apply_eq_comp, diagMap_apply_basis, permMap_apply_basis] using h1
-    have h2 := congrArg (fun w : V => b.repr w (σ k)) hk
-    simpa only [tfmo_repr_smul_basis, ite_true] using h2
-  have hσ : σ = σ' := by
-    refine Equiv.ext fun k => ?_
-    by_contra hne
-    have h0 := hval k
-    rw [ite_eq_right hne] at h0
-    exact (d (σ k)).ne_zero h0
-  subst hσ
-  refine ⟨?_, rfl⟩
-  funext j
-  obtain ⟨k, hk⟩ := σ.surjective j
-  rw [← hk]
-  exact Units.ext (by simpa using hval k)
+  rw [mul_apply_eq_comp, HdRo7C.hdRo7CGenAux_permMap_apply, Equiv.swap_apply_right, wMon_diagMap_apply,
+    pairUnit_apply_left hij a]
 
 theorem twist_swap_symm {n : ℕ} (b : Module.Basis (Fin n) (ZMod p) V) {i j : Fin n} (hij : i ≠ j)
     (c : (ZMod p)ˣ) :
@@ -149,22 +95,6 @@ theorem twist_mul_twist_eq {n : ℕ} (b : Module.Basis (Fin n) (ZMod p) V) {i j 
     _ = diagMap p b (pairUnit p i j (a * c⁻¹)) := by
           rw [tfmo_pairUnit_mul_comp_swap hij]
 
-private theorem tfmo_perm_pow_three {n : ℕ} (b : Module.Basis (Fin n) (ZMod p) V)
-    {τ : Equiv.Perm (Fin n)} (hτ : τ ^ 3 = 1) (d : Fin n → (ZMod p)ˣ) :
-    (diagMap p b d * permMap p b τ) ^ 3 =
-      diagMap p b (fun l => d l * d (τ l) * d (τ (τ l))) := by
-  refine b.ext' fun l => ?_
-  have hτl : τ (τ (τ l)) = l := by
-    have := congrFun (congrArg (fun e : Equiv.Perm (Fin n) => (e : Fin n → Fin n)) hτ) l
-    simpa [pow_three, Equiv.Perm.mul_apply] using this
-  rw [pow_three]
-  simp only [mul_apply_eq_comp, diagMap_apply_basis, permMap_apply_basis, map_smul,
-    smul_smul]
-  rw [hτl]
-  congr 1
-  simp only [Units.val_mul]
-  ring
-
 private theorem tfmo_swap_mul_swap_vals {n : ℕ} {i j k : Fin n} (hij : i ≠ j) (hjk : j ≠ k)
     (hik : i ≠ k) :
     (Equiv.swap i j * Equiv.swap j k) i = j ∧
@@ -184,12 +114,12 @@ private theorem tfmo_orbit_e_vals {n : ℕ} {i j k : Fin n} (hij : i ≠ j) (hjk
       (pairUnit p i j a * (pairUnit p j k c ∘ (Equiv.swap i j).symm)) k = c⁻¹ := by
   refine ⟨?_, ?_, ?_⟩
   · show pairUnit p i j a i * pairUnit p j k c (Equiv.swap i j i) = a * c
-    rw [Equiv.swap_apply_left, tfmo_pairUnit_self hij a, tfmo_pairUnit_self hjk c]
+    rw [Equiv.swap_apply_left, pairUnit_apply_left hij a, pairUnit_apply_left hjk c]
   · show pairUnit p i j a j * pairUnit p j k c (Equiv.swap i j j) = a⁻¹
-    rw [Equiv.swap_apply_right, tfmo_pairUnit_other hij a, tfmo_pairUnit_ne hij hik c, mul_one]
+    rw [Equiv.swap_apply_right, pairUnit_apply_right hij a, pairUnit_apply_of_ne hij hik c, mul_one]
   · show pairUnit p i j a k * pairUnit p j k c (Equiv.swap i j k) = c⁻¹
     rw [Equiv.swap_apply_of_ne_of_ne (Ne.symm hik) (Ne.symm hjk),
-      tfmo_pairUnit_ne (Ne.symm hik) (Ne.symm hjk) a, tfmo_pairUnit_other hjk c, one_mul]
+      pairUnit_apply_of_ne (Ne.symm hik) (Ne.symm hjk) a, pairUnit_apply_right hjk c, one_mul]
 
 private theorem tfmo_three_orbit_eq_one {n : ℕ} {i j k : Fin n} (hij : i ≠ j) (hjk : j ≠ k)
     (hik : i ≠ k) (a c : (ZMod p)ˣ) :
@@ -236,7 +166,7 @@ theorem twist_mul_twist_pow_three {n : ℕ} (b : Module.Basis (Fin n) (ZMod p) V
       diagMap p b (pairUnit p i j a * (pairUnit p j k c ∘ (Equiv.swap i j).symm)) *
         permMap p b (Equiv.swap i j * Equiv.swap j k) := by
     rw [mul_diagMap_permMap]
-  rw [hxy, tfmo_perm_pow_three b hτ3 _,
+  rw [hxy, zsmd_perm_pow_three b hτ3 _,
     tfmo_three_orbit_eq_one hij hjk hik a c, diagMap_one]
 
 theorem orderOf_diagMap_pairUnit {n : ℕ} (b : Module.Basis (Fin n) (ZMod p) V) {i j : Fin n}
@@ -249,8 +179,8 @@ theorem orderOf_diagMap_pairUnit {n : ℕ} (b : Module.Basis (Fin n) (ZMod p) V)
     intro u v huv
     have h : diagMap p b (pairUnit p i j u) (b i) = diagMap p b (pairUnit p i j v) (b i) :=
       congrArg (fun g : V ≃ₗ[ZMod p] V => g (b i)) huv
-    rw [diagMap_apply_basis, tfmo_pairUnit_self hij u, diagMap_apply_basis,
-      tfmo_pairUnit_self hij v] at h
+    rw [wMon_diagMap_apply, pairUnit_apply_left hij u, wMon_diagMap_apply,
+      pairUnit_apply_left hij v] at h
     have h2 := congrArg (fun w : V => b.repr w i) h
     simp only [tfmo_repr_smul_basis, ite_true] at h2
     exact Units.ext h2
@@ -267,17 +197,17 @@ private theorem tfmo_twist_disjoint_vals {n : ℕ} (b : Module.Basis (Fin n) (ZM
       (∀ m, m ≠ i → m ≠ j → m ≠ k → m ≠ l → g (b m) = b m) := by
   subst hg
   refine ⟨?_, ?_, ?_, ?_, ?_⟩
-  · rw [mul_apply_eq_comp, tfmo_twist_apply_of_ne b hik hil c,
+  · rw [mul_apply_eq_comp, twist_apply_basis_of_ne b hik hil c,
       tfmo_twist_apply_left b hij a]
-  · rw [mul_apply_eq_comp, tfmo_twist_apply_of_ne b hjk hjl c,
+  · rw [mul_apply_eq_comp, twist_apply_basis_of_ne b hjk hjl c,
       tfmo_twist_apply_right b hij a]
   · rw [mul_apply_eq_comp, tfmo_twist_apply_left b hkl c, map_smul,
-      tfmo_twist_apply_of_ne (k := l) b (Ne.symm hil) (Ne.symm hjl) a]
+      twist_apply_basis_of_ne (k := l) b (Ne.symm hil) (Ne.symm hjl) a]
   · rw [mul_apply_eq_comp, tfmo_twist_apply_right b hkl c, map_smul,
-      tfmo_twist_apply_of_ne b (Ne.symm hik) (Ne.symm hjk) a]
+      twist_apply_basis_of_ne b (Ne.symm hik) (Ne.symm hjk) a]
   · intro m hmi hmj hmk hml
-    rw [mul_apply_eq_comp, tfmo_twist_apply_of_ne b hmk hml c,
-      tfmo_twist_apply_of_ne b hmi hmj a]
+    rw [mul_apply_eq_comp, twist_apply_basis_of_ne b hmk hml c,
+      twist_apply_basis_of_ne b hmi hmj a]
 
 private theorem tfmo_twist_disjoint_sq_eq_one {n : ℕ} (b : Module.Basis (Fin n) (ZMod p) V)
     {i j k l : Fin n} (hij : i ≠ j) (hkl : k ≠ l)
@@ -387,7 +317,7 @@ private theorem tfmo_sign_not_mem_gmmn (hp : p ≠ 2) {n : ℕ}
   have hform' : diagMap p b (fun j => if j = k then (-1 : (ZMod p)ˣ) else 1) *
       permMap p b 1 = diagMap p b d * permMap p b σ := by
     rw [permMap_one, mul_one]; exact hform
-  obtain ⟨hd_eq, -⟩ := diagMap_mul_permMap_inj b hform'
+  obtain ⟨hd_eq, -⟩ := diagMap_mul_permMap_eq b hform'
   have hprod_sign : (∏ j : Fin n, (if j = k then (-1 : (ZMod p)ˣ) else 1)) = -1 := by
     rw [Fintype.prod_eq_mul_prod_compl k]
     have h1 : ∏ j ∈ ({k}ᶜ : Finset (Fin n)),
@@ -418,10 +348,10 @@ private theorem tfmo_exists_twist_of_isRefl_mem_gmmn (hp : p ≠ 2) {n : ℕ}
   have hmon : ∃ (σ : Equiv.Perm (Fin n)) (c : Fin n → ZMod p), (∀ i, c i ≠ 0) ∧
       ∀ i, x (b i) = c i • b (σ i) := by
     refine ⟨σ, fun i => (d (σ i) : ZMod p), fun i => Units.ne_zero (d (σ i)), fun i => ?_⟩
-    rw [hxform, mul_apply_eq_comp, permMap_apply_basis, diagMap_apply_basis]
+    rw [hxform, mul_apply_eq_comp, HdRo7C.hdRo7CGenAux_permMap_apply, wMon_diagMap_apply]
   rcases eq_sign_or_eq_twist_of_isRefl hp b hxr hmon with ⟨k, hk⟩ | ⟨i, j, hij, c, hc⟩
   · exact (tfmo_sign_not_mem_gmmn hp b hi k (hk ▸ hx)).elim
-  · obtain ⟨hd_eq, hσ_eq⟩ := diagMap_mul_permMap_inj b (hxform.symm.trans hc)
+  · obtain ⟨hd_eq, hσ_eq⟩ := diagMap_mul_permMap_eq b (hxform.symm.trans hc)
     refine ⟨i, j, hij, c, ?_, hc⟩
     have hmem : c ∈ Subgroup.zpowers ζ := by
       have h := hd (σ i)
@@ -474,10 +404,10 @@ private theorem tfmo_exists_sign_or_twist_of_isRefl_mem_g2mmn (hp : p ≠ 2) {n 
   have hmon : ∃ (σ : Equiv.Perm (Fin n)) (c : Fin n → ZMod p), (∀ i, c i ≠ 0) ∧
       ∀ i, x (b i) = c i • b (σ i) := by
     refine ⟨σ, fun i => (d (σ i) : ZMod p), fun i => Units.ne_zero (d (σ i)), fun i => ?_⟩
-    rw [hxform, mul_apply_eq_comp, permMap_apply_basis, diagMap_apply_basis]
+    rw [hxform, mul_apply_eq_comp, HdRo7C.hdRo7CGenAux_permMap_apply, wMon_diagMap_apply]
   rcases eq_sign_or_eq_twist_of_isRefl hp b hxr hmon with ⟨k, hk⟩ | ⟨i, j, hij, c, hc⟩
   · exact Or.inl ⟨k, hk⟩
-  · obtain ⟨hd_eq, hσ_eq⟩ := diagMap_mul_permMap_inj b (hxform.symm.trans hc)
+  · obtain ⟨hd_eq, hσ_eq⟩ := diagMap_mul_permMap_eq b (hxform.symm.trans hc)
     refine Or.inr ⟨i, j, hij, c, ?_, hc⟩
     have h := hd (σ i)
     rw [hd_eq, hσ_eq, Equiv.swap_apply_left] at h
@@ -487,38 +417,11 @@ private theorem tfmo_exists_sign_or_twist_of_isRefl_mem_g2mmn (hp : p ≠ 2) {n 
 private theorem tfmo_sign_apply_of_ne {n : ℕ} (b : Module.Basis (Fin n) (ZMod p) V)
     {k m : Fin n} (hm : m ≠ k) :
     diagMap p b (fun l => if l = k then (-1 : (ZMod p)ˣ) else 1) (b m) = b m := by
-  rw [diagMap_apply_basis, ite_eq_right hm, Units.val_one, one_smul]
+  rw [wMon_diagMap_apply, ite_eq_right hm, Units.val_one, one_smul]
 
 private theorem tfmo_sign_apply_self {n : ℕ} (b : Module.Basis (Fin n) (ZMod p) V) (k : Fin n) :
     diagMap p b (fun m => if m = k then (-1 : (ZMod p)ˣ) else 1) (b k) = -b k := by
-  rw [diagMap_apply_basis, ite_eq_left rfl]; simp
-
-private theorem tfmo_diagMap_pow {n : ℕ} (b : Module.Basis (Fin n) (ZMod p) V)
-    (d : Fin n → (ZMod p)ˣ) (m : ℕ) : (diagMap p b d) ^ m = diagMap p b (d ^ m) := by
-  induction m with
-  | zero => rw [pow_zero, pow_zero, diagMap_one]
-  | succ m ih => rw [pow_succ, ih, diagMap_mul, pow_succ]
-
-private theorem tfmo_diagMap_pow_eq_one {n : ℕ} (b : Module.Basis (Fin n) (ZMod p) V)
-    (d : Fin n → (ZMod p)ˣ) (m : ℕ) (hd : ∀ k, (d k) ^ m = 1) :
-    (diagMap p b d) ^ m = 1 := by
-  rw [tfmo_diagMap_pow]
-  have h : d ^ m = 1 := by funext k; exact hd k
-  rw [h, diagMap_one]
-
-private theorem tfmo_sign_mul_sign_pow_two {n : ℕ} (b : Module.Basis (Fin n) (ZMod p) V)
-    (k l : Fin n) :
-    (diagMap p b (fun j => if j = k then (-1 : (ZMod p)ˣ) else 1) *
-      diagMap p b (fun j => if j = l then (-1 : (ZMod p)ˣ) else 1)) ^ 2 = 1 := by
-  rw [diagMap_mul]
-  apply tfmo_diagMap_pow_eq_one
-  intro m
-  rw [Pi.mul_apply, mul_pow]
-  rw [show (if m = k then (-1 : (ZMod p)ˣ) else 1) ^ 2 = 1 by
-    by_cases h : m = k <;> simp [h]]
-  rw [show (if m = l then (-1 : (ZMod p)ˣ) else 1) ^ 2 = 1 by
-    by_cases h : m = l <;> simp [h]]
-  rw [mul_one]
+  rw [wMon_diagMap_apply, ite_eq_left rfl]; simp
 
 private theorem tfmo_sign_twist_pow_two_of_notmem {n : ℕ} (b : Module.Basis (Fin n) (ZMod p) V)
     {i j k : Fin n} (hij : i ≠ j) (hki : k ≠ i) (hkj : k ≠ j) (a : (ZMod p)ˣ) :
@@ -535,11 +438,11 @@ private theorem tfmo_sign_twist_pow_two_of_notmem {n : ℕ} (b : Module.Basis (F
       show t (b j) = (a : ZMod p) • b i from tfmo_twist_apply_right b hij a,
       map_smul, show s (b i) = b i from tfmo_sign_apply_of_ne b (Ne.symm hki)]
   have hgk : (s * t) (b k) = -b k := by
-    rw [mul_apply_eq_comp, show t (b k) = b k from tfmo_twist_apply_of_ne b hki hkj a,
+    rw [mul_apply_eq_comp, show t (b k) = b k from twist_apply_basis_of_ne b hki hkj a,
       show s (b k) = -b k from tfmo_sign_apply_self b k]
   have hgfix : ∀ l, l ≠ i → l ≠ j → l ≠ k → (s * t) (b l) = b l := by
     intro l hli hlj hlk
-    rw [mul_apply_eq_comp, show t (b l) = b l from tfmo_twist_apply_of_ne b hli hlj a,
+    rw [mul_apply_eq_comp, show t (b l) = b l from twist_apply_basis_of_ne b hli hlj a,
       show s (b l) = b l from tfmo_sign_apply_of_ne b hlk]
   change (s * t) ^ 2 = 1
   rw [pow_two]
@@ -576,7 +479,7 @@ private theorem tfmo_sign_twist_pow_four_of_mem {n : ℕ} (b : Module.Basis (Fin
   have hpfix : ∀ l, l ≠ i → l ≠ j → g (b l) = b l := by
     intro l hli hlj
     change (s * t) (b l) = _
-    rw [mul_apply_eq_comp, show t (b l) = b l from tfmo_twist_apply_of_ne b hli hlj a,
+    rw [mul_apply_eq_comp, show t (b l) = b l from twist_apply_basis_of_ne b hli hlj a,
       show s (b l) = b l from tfmo_sign_apply_of_ne b hli]
   have hqi : (g ^ 2) (b i) = -b i := by
     rw [pow_two, mul_apply_eq_comp, hpi, map_smul, hpj, smul_neg, smul_smul,
@@ -626,7 +529,7 @@ theorem orderOf_mul_le_four_or_dvd_of_mem_g2mmn (hp : p ≠ 2) {n : ℕ}
   · rcases tfmo_exists_sign_or_twist_of_isRefl_mem_g2mmn hp b hi ζ hy hyr with
       ⟨l, rfl⟩ | ⟨k', l', hkl, c, hc, rfl⟩
     · exact Or.inl (le_trans (orderOf_le_of_pow_eq_one (by norm_num)
-        (tfmo_sign_mul_sign_pow_two b k l)) (by norm_num))
+        (zsmd_sign_sign_pow_two b k l)) (by norm_num))
     · exact Or.inl (tfmo_orderOf_sign_mul_twist_le_four b k hkl c)
   · rcases tfmo_exists_sign_or_twist_of_isRefl_mem_g2mmn hp b hi ζ hy hyr with
       ⟨l, rfl⟩ | ⟨k, l, hkl, c, hc, rfl⟩
@@ -719,7 +622,7 @@ theorem gmmn_neg_one_le_g2mmn {n : ℕ} (b : Module.Basis (Fin n) (ZMod p) V) {i
   · exact Subgroup.subset_closure (Or.inl (Set.mem_range_self σ))
   · rw [Set.mem_singleton_iff] at hx
     subst hx
-    rw [tfmo_pairUnit_neg_one hi, ← diagMap_mul]
+    rw [pairUnit_neg_one hi, ← diagMap_mul]
     exact Subgroup.mul_mem _ (signChange_mem_g2mmn b i₀ i₁ ζ i₀)
       (signChange_mem_g2mmn b i₀ i₁ ζ i₁)
 
@@ -746,7 +649,7 @@ private theorem tfmo_g2mmn_le_signClosure {n : ℕ} (b : Module.Basis (Fin n) (Z
     · exact Subgroup.subset_closure (Or.inr (Set.mem_range_self i₀))
     · rcases hcases with h1 | h1
       · rw [h1, pairUnit_one, diagMap_one]; exact Subgroup.one_mem _
-      · rw [h1, tfmo_pairUnit_neg_one hi, ← diagMap_mul]
+      · rw [h1, pairUnit_neg_one hi, ← diagMap_mul]
         exact Subgroup.mul_mem _
           (Subgroup.subset_closure (Or.inr (Set.mem_range_self i₀)))
           (Subgroup.subset_closure (Or.inr (Set.mem_range_self i₁)))
@@ -770,24 +673,6 @@ theorem g2mmn_eq_g2mmn_of_mul_self_eq_one {n : ℕ} (b : Module.Basis (Fin n) (Z
   have h4 : tfmo_signClosure b ≤ g2mmn p b j₀ j₁ 1 := tfmo_signClosure_le_g2mmn b j₀ j₁ 1
   exact le_antisymm (h1.trans h4) (h3.trans h2)
 
-private theorem tfmo_exists_ne_pair {n : ℕ} (hn : 3 ≤ n) (i j : Fin n) :
-    ∃ k : Fin n, k ≠ i ∧ k ≠ j := by
-  by_contra h
-  have hsub : (Finset.univ : Finset (Fin n)) ⊆ ({i, j} : Finset (Fin n)) := by
-    intro k _
-    by_contra hk
-    exact h ⟨k, fun hki => hk (Finset.mem_insert.mpr (Or.inl hki)),
-      fun hkj => hk (Finset.mem_insert.mpr (Or.inr (Finset.mem_singleton.mpr hkj)))⟩
-  have hcard : n ≤ ({i, j} : Finset (Fin n)).card := by
-    have hh := Finset.card_le_card hsub
-    rwa [Finset.card_univ, Fintype.card_fin] at hh
-  have h2 : ({i, j} : Finset (Fin n)).card ≤ 2 := by
-    calc ({i, j} : Finset (Fin n)).card
-        = (insert i ({j} : Finset (Fin n))).card := rfl
-      _ ≤ (({j} : Finset (Fin n)).card + 1) := Finset.card_insert_le i _
-      _ = 2 := by simp
-  omega
-
 theorem bilin_eq_zero_of_gmmn_le {n : ℕ} (hn : 3 ≤ n) (b : Module.Basis (Fin n) (ZMod p) V)
     {i₀ i₁ : Fin n} (hi : i₀ ≠ i₁) {ζ : (ZMod p)ˣ} (hζ : ζ * ζ ≠ 1)
     {B : LinearMap.BilinForm (ZMod p) V}
@@ -800,25 +685,25 @@ theorem bilin_eq_zero_of_gmmn_le {n : ℕ} (hn : 3 ≤ n) (b : Module.Basis (Fin
   refine LinearMap.BilinForm.ext_basis b fun x y => ?_
   by_cases hxy : x = y
   · subst hxy
-    obtain ⟨k, hkx, -⟩ := tfmo_exists_ne_pair hn x x
+    obtain ⟨k, hkx, -⟩ := exists_ne_ne hn x x
     have hg : diagMap p b (pairUnit p x k ζ) ∈ gmmn p b i₀ i₁ ζ :=
       diagMap_pairUnit_mem_gmmn (i₀ := i₀) (i₁ := i₁) (ζ := ζ) (k := x) (k₀ := k)
         (c := ζ) b hi (Ne.symm hkx) (Subgroup.mem_zpowers ζ)
     have hgx : (diagMap p b (pairUnit p x k ζ)) (b x) = (ζ : ZMod p) • b x := by
-      rw [diagMap_apply_basis, tfmo_pairUnit_self (Ne.symm hkx) ζ]
+      rw [wMon_diagMap_apply, pairUnit_apply_left (Ne.symm hkx) ζ]
     have h := hB (diagMap p b (pairUnit p x k ζ)) hg (b x) (b x)
     rw [hgx, LinearMap.BilinForm.smul_left, LinearMap.BilinForm.smul_right, ← mul_assoc] at h
     have h0 : (1 - (ζ : ZMod p) * (ζ : ZMod p)) * B (b x) (b x) = 0 := by
       rw [sub_mul, one_mul, h, sub_self]
     exact (mul_eq_zero.mp h0).resolve_left (sub_ne_zero.mpr (Ne.symm hζ2))
-  · obtain ⟨k, hkx, hky⟩ := tfmo_exists_ne_pair hn x y
+  · obtain ⟨k, hkx, hky⟩ := exists_ne_ne hn x y
     have hg : diagMap p b (pairUnit p x k ζ) ∈ gmmn p b i₀ i₁ ζ :=
       diagMap_pairUnit_mem_gmmn (i₀ := i₀) (i₁ := i₁) (ζ := ζ) (k := x) (k₀ := k)
         (c := ζ) b hi (Ne.symm hkx) (Subgroup.mem_zpowers ζ)
     have hgx : (diagMap p b (pairUnit p x k ζ)) (b x) = (ζ : ZMod p) • b x := by
-      rw [diagMap_apply_basis, tfmo_pairUnit_self (Ne.symm hkx) ζ]
+      rw [wMon_diagMap_apply, pairUnit_apply_left (Ne.symm hkx) ζ]
     have hgy : (diagMap p b (pairUnit p x k ζ)) (b y) = b y := by
-      rw [diagMap_apply_basis, tfmo_pairUnit_ne (Ne.symm hxy) (Ne.symm hky) ζ,
+      rw [wMon_diagMap_apply, pairUnit_apply_of_ne (Ne.symm hxy) (Ne.symm hky) ζ,
         Units.val_one, one_smul]
     have h := hB (diagMap p b (pairUnit p x k ζ)) hg (b x) (b y)
     rw [hgx, hgy, LinearMap.BilinForm.smul_left] at h
@@ -930,7 +815,7 @@ private theorem tfmo_polar_basisSumSq {n : ℕ} (b : Module.Basis (Fin n) (ZMod 
     QuadraticMap.polar (basisSumSq b) u v = 2 * ∑ i, (b.repr u i) * (b.repr v i) := by
   rw [QuadraticMap.polar, basisSumSq_apply, basisSumSq_apply, basisSumSq_apply]
   have hrepr : ∀ i, b.repr (u + v) i = b.repr u i + b.repr v i := by
-    intro i; rw [map_add, Finsupp.add_apply]
+    intro i; rw [map_add, add_apply]
   simp only [hrepr]
   rw [← Finset.sum_sub_distrib, ← Finset.sum_sub_distrib, Finset.mul_sum]
   apply Finset.sum_congr rfl
@@ -980,11 +865,11 @@ theorem exists_mem_gmmn_polar_eq_zero (hp3 : p = 3) (b : Module.Basis (Fin 4) (Z
       funext m
       by_cases hm₀ : m = i₀
       · subst hm₀
-        rw [tfmo_pairUnit_self hi (-1), ite_eq_left (Or.inl rfl)]
+        rw [pairUnit_apply_left hi (-1), ite_eq_left (Or.inl rfl)]
       · by_cases hm₁ : m = i₁
         · subst hm₁
-          rw [tfmo_pairUnit_other hi (-1), ite_eq_left (Or.inr rfl), inv_neg, inv_one]
-        · rw [tfmo_pairUnit_ne hm₀ hm₁ (-1), ite_eq_right (fun h => h.elim hm₀ hm₁)]
+          rw [pairUnit_apply_right hi (-1), ite_eq_left (Or.inr rfl), inv_neg, inv_one]
+        · rw [pairUnit_apply_of_ne hm₀ hm₁ (-1), ite_eq_right (fun h => h.elim hm₀ hm₁)]
     refine ⟨diagMap 3 b (pairUnit 3 i₀ i₁ (-1)),
       Subgroup.subset_closure (Or.inr rfl), ?_⟩
     have hcoord : ∀ m, b.repr ((diagMap 3 b (pairUnit 3 i₀ i₁ (-1))) w) m =

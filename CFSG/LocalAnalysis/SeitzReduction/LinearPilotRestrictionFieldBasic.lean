@@ -37,7 +37,7 @@ theorem slConjugation_transvection_mem_radical [CharP K 2] (B : GL (Fin n) K) {i
   have hzc : ∀ x, z * x = x * z := fun x =>
     (Subgroup.mem_center_iff.1 (scalars_le_center n K hz) x).symm
   have hss : s * s = 1 := by
-    rw [hsdef, ← map_mul, transvection_mul_self, map_one]
+    rw [hsdef, ← map_mul, StandardType.HypSixTypeA.transvection_mul_self, map_one]
   have hzz : z * z = (r * r)⁻¹ := by
     rw [eq_inv_iff_mul_eq_one]
     have hzr : z * r = r * z := hzc r

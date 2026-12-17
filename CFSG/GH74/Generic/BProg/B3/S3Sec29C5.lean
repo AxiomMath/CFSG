@@ -3,6 +3,10 @@ module
 public import CFSG.GH74.Generic.BProg.B3.S3Sec29C1
 public import CFSG.GH74.Generic.BProg.B3.S3Ctx29wFacts
 public import CFSG.GH74.Generic.BProg.B3.S3Sec29C
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.GH74.Generic.BProg.B3.S3Ctx29wDefs
+import CFSG.Shared.Mathlib.SetTheory.Cardinal.Finite_4
 
 public section
 
@@ -23,9 +27,6 @@ variable {x y : G} {K A B Q D J R : Subgroup G}
 
 theorem y_comm_Q (h : Ctx29w G x K A B Q y y D J) {q : G} (hq : q ∈ Q) : q * y = y * q :=
   ((Subgroup.mem_centralizer_iff.1 (h.Q_cent hq)) y (Subgroup.mem_inf.1 h.y_mem).1).symm
-
-theorem Q_le_cSec_Ly (h : Ctx29w G x K A B Q y y D J) : Q ≤ cSec (Ly29 K y) := fun _ hq =>
-  S3Ctx29Layer.mem_cSec_pLayerOf (Subgroup.mem_inf.1 (h.Q_syl.le hq)).2 (y_comm_Q h hq)
 
 theorem y_mem_CxK_left (h : Ctx29w G x K A B Q y y D J) : y ∈ centralizer ({x} : Set G) := by
   have hAC : A ≤ centralizer ({x} : Set G) := h.src.1
@@ -56,11 +57,6 @@ end Setting
 section PartC
 
 variable {x y : G} {K A B Q D J R : Subgroup G}
-
-theorem J_comp (h : Ctx29w G x K A B Q y y D J) : IsPCompIn 2 (centralizer ({y} : Set G)) J := by
-  rcases h.obs with h1 | ⟨-, h2, -⟩
-  · exact h1.comp
-  · exact h2.comp
 
 theorem B_le_centralizer_y (h : Ctx29w G x K A B Q y y D J) : B ≤ centralizer ({y} : Set G) := by
   obtain ⟨hAB, -, -, hBel, -⟩ := h.ext
@@ -155,17 +151,17 @@ theorem part_c (hK26 : K26 G) (h : Ctx29w G x K A B Q y y D J) (h295 : B ⊓ cSe
         rw [hz2, Nat.cast_ofNat, h1, zpow_one] at h2
         rw [← h2] at hwB
         exact hwB
-    have hB0el : CFSG.IsElementaryAbelian 2 ↥B0 := Th2Sig6.isElementaryAbelian_of_le hBel inf_le_left
+    have hB0el : CFSG.IsElementaryAbelian 2 ↥B0 := RankThree.PartTwo.Sec21.FF84.S4.isEA_of_le hBel inf_le_left
     have hB0card : Nat.card ↥B0 = 2 ^ 2 := by
       rw [C3.Layer1.Back.card_eq_two_pow_pRank hB0el, hB0r]
     have hE'card : Nat.card ↥(B0 ⊔ zpowers z) = 2 ^ 3 := by
-      rw [S3Theta52.card_sup_of_commute hcomm hi, hB0card, Nat.card_zpowers, hz2]
+      rw [card_sup_eq_mul hcomm hi, hB0card, Nat.card_zpowers, hz2]
       norm_num
     have hE'el : CFSG.IsElementaryAbelian 2 ↥(B0 ⊔ zpowers z) := by
-      refine C3.Layer1.Back.isElementaryAbelian_of_forall ?_ ?_
+      refine Stage2.Signalizer.Odd87.isElementaryAbelian_two_of_forall ?_ ?_
       · intro u hu v hv
-        obtain ⟨b1, hb1, k1, hk1, rfl⟩ := S3Theta52.exists_mul_of_mem_sup hcomm hu
-        obtain ⟨b2, hb2, k2, hk2, rfl⟩ := S3Theta52.exists_mul_of_mem_sup hcomm hv
+        obtain ⟨b1, hb1, k1, hk1, rfl⟩ := exists_mul_of_mem_sup_of_comm hcomm hu
+        obtain ⟨b2, hb2, k2, hk2, rfl⟩ := exists_mul_of_mem_sup_of_comm hcomm hv
         have e1 := hcomm b2 hb2 k1 hk1
         have e2 : b1 * b2 = b2 * b1 :=
           hBc b1 (Subgroup.mem_inf.1 hb1).1 b2 (Subgroup.mem_inf.1 hb2).1
@@ -181,7 +177,7 @@ theorem part_c (hK26 : K26 G) (h : Ctx29w G x K A B Q y y D J) (h295 : B ⊓ cSe
           _ = b2 * (k2 * b1) * k1 := by rw [hcomm b1 hb1 k2 hk2]
           _ = b2 * k2 * (b1 * k1) := by group
       · intro u hu
-        obtain ⟨b, hb, k, hk, rfl⟩ := S3Theta52.exists_mul_of_mem_sup hcomm hu
+        obtain ⟨b, hb, k, hk, rfl⟩ := exists_mul_of_mem_sup_of_comm hcomm hu
         have e1 := hcomm b hb k hk
         have hbb : b * b = 1 := by
           have := CFSG.elemPow_eq_one_of_isElementaryAbelian (p := 2) (A := B) b

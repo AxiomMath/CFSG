@@ -1,6 +1,8 @@
 module
 
 public import CFSG.Certificates.Kernel.TwoNodeSmall.PosBKOK
+import CFSG.Init.Prelude
+import CFSG.Mathlib.Data.Bool.Basic
 
 public section
 
@@ -15,18 +17,13 @@ attribute [-instance] instAddCommGroupOfIsSimpleAddGroupOfIsNilpotent
 
 variable {P : Pt}
 
-theorem packR3 (hp : P.p = 3) (r : Refl) : packR P r = (pk P.D r.h, pkr P.D r.f) := by
-  unfold packR
-  rw [hp]
-  rfl
-
 theorem conjW (hp : P.p = 3) (hD : P.D ≤ 10) (g r : Refl) :
     (red (Nat.mul 3 (ones P.D)) (Nat.add (packR P r).1 (Nat.mul (Nat.mod (Nat.sub 3
         (dotK (Nat.mul 16 (Nat.sub P.D 1)) (packR P g).2 (packR P r).1)) 3) (packR P g).1)),
       red (Nat.mul 3 (ones P.D)) (Nat.add (packR P r).2 (Nat.mul (Nat.mod (Nat.sub 3
         (dotK (Nat.mul 16 (Nat.sub P.D 1)) (packR P r).2 (packR P g).1)) 3) (packR P g).2))) =
       packR P (conjR P g r) := by
-  rw [packR3 hp, packR3 hp, packR3 hp]
+  rw [ReflExt.RXK.Snd.packR3 hp, ReflExt.RXK.Snd.packR3 hp, ReflExt.RXK.Snd.packR3 hp]
   refine Prod.ext ?_ ?_
   · exact appKW_pk hp hD g.h g.f r.h
   · exact conjFW_pkr hp hD g.h g.f r.f
@@ -78,7 +75,7 @@ theorem cloK_spec [Fact P.p.Prime] (hp : P.p = 3) (hD : P.D ≤ 10) (C C' : List
         Option.map_some, Option.some.injEq] at this
       exact this.symm
     have hGj : nthK (0, 0) (P.gens.map (packR P)) e.1 = packR P (P.gens.getD e.1 ⟨[], []⟩) := by
-      rw [nthK_eq', List.getD_eq_getElem _ _ (by simpa using hj), List.getElem_map,
+      rw [LaneSound.nthK_eq, List.getD_eq_getElem _ _ (by simpa using hj), List.getElem_map,
         List.getD_eq_getElem _ _ hj]
     rw [hCq, hGj] at hc1 hc2
     have hcw := conjW hp hD (P.gens.getD e.1 ⟨[], []⟩) (acc.getD e.2.1 dfl).1
@@ -145,27 +142,6 @@ theorem clo_specW [Fact P.p.Prime] (hp : P.p = 3) (hD : P.D ≤ 10)
   refine ⟨?_, hsem⟩
   rw [hDl, List.take_of_length_le]
   simp [e1]
-
-theorem natrecW (b : Nat → Bool) : ∀ D,
-    Nat.rec (motive := fun _ => Bool) true (fun j ih => b j && ih) D = true → ∀ j < D, b j = true
-  | 0, _, j, hj => absurd hj (Nat.not_lt_zero _)
-  | D + 1, h, j, hj => by
-    change (b D && Nat.rec (motive := fun _ => Bool) true (fun j ih => b j && ih) D) = true at h
-    rw [Bool.and_eq_true] at h
-    rcases Nat.lt_or_ge j D with hjD | hjD
-    · exact natrecW b D h.2 j hjD
-    · obtain rfl : j = D := by omega
-      exact h.1
-
-theorem nthK_mapW {α β : Type} (d : β) (f : α → β) {l : List α} {k : Nat} (hk : k < l.length) :
-    nthK d (l.map f) k = f l[k] := by
-  rw [nthK_eq', List.getD_eq_getElem _ _ (by simpa using hk), List.getElem_map]
-
-theorem gensK_eqW (hp : P.p = 3) : gensK P = P.gens.map (packR P) := by
-  unfold gensK
-  apply List.map_congr_left
-  intro g _
-  rw [packR3 hp]
 
 theorem vec_congr_refl [Fact P.p.Prime] (r : Refl) {w w' : Vec} (h : P.vec w = P.vec w') :
     P.vec (P.applyRefl r w) = P.vec (P.applyRefl r w') := by
@@ -241,7 +217,7 @@ theorem WF_of_gens (hp : P.p = 3) (hD : P.D ≤ 10) [Fact P.p.Prime]
   have h2 : ∀ g ∈ P.gens, P.dotv g.f g.h = 2 := by
     intro g hg
     have := h _ (List.mem_map.mpr ⟨g, hg, rfl⟩)
-    rw [packR3 hp, Nat.beq_eq, dotKW_pk hp hD] at this
+    rw [ReflExt.RXK.Snd.packR3 hp, Nat.beq_eq, dotKW_pk hp hD] at this
     exact this
   refine ⟨fun g hg => ?_, ?_⟩
   · rw [← Pt.dotv_spec, h2 g hg]
@@ -270,7 +246,7 @@ theorem chk_common {P : Pt} {k : Nat} (hk : k ≠ 0) {sm : List Nat}
   simp only [hk0, Bool.cond_false, Bool.and_eq_true, Nat.beq_eq, Nat.ble_eq] at h
   obtain ⟨⟨⟨_hp, hD1⟩, _hD⟩, ⟨hG, hclo⟩, hkind⟩ := h
   have hfact : Fact P.p.Prime := ⟨by rw [_hp]; norm_num⟩
-  rw [gensK_eqW _hp] at hG hclo hkind
+  rw [ReflExt.RXK.Snd.gensK_eq _hp] at hG hclo hkind
   obtain ⟨hWF, hwf⟩ := WF_of_gens _hp _hD hG
   have hclo' : cloK (Nat.mul 3 (ones P.D)) (Nat.mul 16 (Nat.sub P.D 1)) P.gens.length
       (P.gens.map (packR P)) (P.gens.map (packR P) ++ clo.map ent) clo P.gens.length 0
@@ -307,7 +283,7 @@ theorem tK_verify [Fact P.p.Prime] (hp : P.p = 3) (hD : P.D ≤ 10) (hwf : P.WF)
   set φ := dropK (Nat.add 3 P.D) sm
   have hS := hs _ (List.getElem_mem hs0)
   have hT := hs _ (List.getElem_mem ht0)
-  rw [nthK_mapW _ _ hs0, nthK_mapW _ _ ht0] at hcols
+  rw [ReflExt.RXK.Snd.nthK_map _ _ hs0, ReflExt.RXK.Snd.nthK_map _ _ ht0] at hcols
   refine ⟨⟨tWord (sw Dl[s]) (sw Dl[t]) sq, u, φ⟩, ?_⟩
   unfold verifyT
   simp only [Bool.and_eq_true, List.all_eq_true, beq_iff_eq]
@@ -322,7 +298,7 @@ theorem tK_verify [Fact P.p.Prime] (hp : P.p = 3) (hD : P.D ≤ 10) (hwf : P.WF)
     rw [List.mem_range] at hi hj
     have hc := natrecW _ P.D hcols i hi
     simp only [Nat.beq_eq] at hc
-    rw [shiftLeft_unit P hi, packR3 hp, packR3 hp, appKW_pk hp hD, appKW_pk hp hD,
+    rw [shiftLeft_unit P hi, ReflExt.RXK.Snd.packR3 hp, ReflExt.RXK.Snd.packR3 hp, appKW_pk hp hD, appKW_pk hp hD,
       redW_eq, red_fw_add 3 (Or.inl rfl) P.D (Nat.mod (nthK 0 φ i) 3)
         (Nat.le_of_lt_succ (Nat.mod_lt (nthK 0 φ i) (by norm_num)))] at hc
     have hw : P.vec (P.applyWord (tWord (sw Dl[s]) (sw Dl[t]) sq) (P.unit i)) =
@@ -331,11 +307,11 @@ theorem tK_verify [Fact P.p.Prime] (hp : P.p = 3) (hD : P.D ≤ 10) (hwf : P.WF)
             (P.applyRefl Dl[s].1 (P.applyRefl Dl[t].1 (P.unit i))))) := by
       unfold tWord
       cases Nat.beq sq 0
-      · simp only [Bool.cond_false, applyWord_append]
+      · simp only [Bool.cond_false, LaneSound.applyWord_append]
         rw [sw_act hwf hS, vec_congr_refl _ (sw_act hwf hT _), vec_congr_refl _ (vec_congr_refl _
           (sw_act hwf hS _)), vec_congr_refl _ (vec_congr_refl _ (vec_congr_refl _
             (sw_act hwf hT _)))]
-      · simp only [_root_.Bool.cond_true, applyWord_append]
+      · simp only [_root_.Bool.cond_true, LaneSound.applyWord_append]
         rw [sw_act hwf hS, vec_congr_refl _ (sw_act hwf hT _)]
     rw [ent_of_vec hw hj]
     have key : ∀ g : Vec, pk P.D g = fw P.D (fun l => (ln (P.unit i) l + nthK 0 φ i % 3 * ln u l) % 3) →
@@ -352,7 +328,7 @@ theorem tK_verify [Fact P.p.Prime] (hp : P.p = 3) (hD : P.D ≤ 10) (hwf : P.WF)
       rw [e, pk_inj hp] at hg
       rw [ent_of_vecEq hg hj]
       simp only [Pt.ent, hp, List.getD_eq_getElem?_getD, List.getElem?_map, List.getElem?_range hj,
-        Option.map_some, Option.getD_some, ln, Pt.unit, nthK_eq']
+        Option.map_some, Option.getD_some, ln, Pt.unit, LaneSound.nthK_eq]
       by_cases hij : i = j
       · subst hij
         simp only
@@ -556,7 +532,7 @@ theorem kids_specW (hp : P.p = 3) (hD : P.D ≤ 10) {Sv : List Refl} {root : Vec
         simp only [Bool.cond_false] at hfl ⊢
         have hw : appK (Nat.mul 3 (ones P.D)) (Nat.mul 16 (Nat.sub P.D 1)) (packR P r) (pk P.D V) =
             pk P.D (P.applyRefl r V) := by
-          rw [packR3 hp]
+          rw [ReflExt.RXK.Snd.packR3 hp]
           exact appKW_pk hp hD r.h r.f V
         have hcode : codeK (yK P.D) (Nat.mul 16 (Nat.sub P.D 1)) (pk P.D (P.applyRefl r V)) =
             P.code (P.applyRefl r V) := codeK_pk hp hD _
@@ -586,7 +562,7 @@ theorem kids_specW (hp : P.p = 3) (hD : P.D ≤ 10) {Sv : List Refl} {root : Vec
             rw [← hcdef, hcl] at this
             cases this
           · intro x hx
-            rw [testBit_lor_one]
+            rw [KC.PcReach.testBit_lor_shift]
             rcases List.mem_append.mp hx with hx | hx
             · rw [hI.q4 x hx]; rfl
             · rw [List.mem_singleton.mp hx]; simp [e, hcdef]
@@ -868,9 +844,9 @@ theorem wordK_spec (hp : P.p = 3) (hD : P.D ≤ 10) (Sv : List Refl) :
     change appK (Nat.mul 3 (ones P.D)) (Nat.mul 16 (Nat.sub P.D 1)) (nthK (0, 0) (Sv.map (packR P)) l)
       (wordK (Nat.mul 3 (ones P.D)) (Nat.mul 16 (Nat.sub P.D 1)) (Sv.map (packR P)) w (pk P.D v)) =
       pk P.D (P.applyRefl (Sv.getD l ⟨[], []⟩) (wv P Sv w v))
-    rw [wordK_spec hp hD Sv w (fun x hx => hw x (by simp [hx])) v, nthK_eq',
+    rw [wordK_spec hp hD Sv w (fun x hx => hw x (by simp [hx])) v, LaneSound.nthK_eq,
       List.getD_eq_getElem _ _ (by simpa using hl), List.getElem_map, List.getD_eq_getElem _ _ hl,
-      packR3 hp]
+      ReflExt.RXK.Snd.packR3 hp]
     exact appKW_pk hp hD _ _ _
 
 theorem exprCols_spec (m3 sh : Nat) (S : List (Nat × Nat)) (w : List Nat) (r : Nat × Nat) :
@@ -885,13 +861,10 @@ theorem exprCols_spec (m3 sh : Nat) (S : List (Nat × Nat)) (w : List Nat) (r : 
     · exact exprCols_spec m3 sh S w r k h.2 j hj
     · exact h.1
 
-theorem nbeqW (x y : Nat) : Nat.beq x y = (x == y) := by
-  rw [Bool.eq_iff_iff, Nat.beq_eq, beq_iff_eq]
-
 theorem pair_condW (x a b : Nat)
     (h : (bif Nat.beq x 2 then Nat.beq a 0 && Nat.beq b 0 else Nat.beq (Nat.mod (Nat.mul a b) 3) 1)
       = true) : (if x == 2 then a == 0 && b == 0 else (a * b) % 3 == 1) = true := by
-  rw [nbeqW, nbeqW, nbeqW, nbeqW] at h
+  rw [nbeq_eq, nbeq_eq, nbeq_eq, nbeq_eq] at h
   cases hx : x == 2
   · rw [hx] at h
     exact h
@@ -924,7 +897,7 @@ theorem weyl_verify {sm : List Nat} {clo : List (Nat × Nat × Nat × Nat)}
     simp only [xs, List.map_map]
     apply List.map_congr_left
     intro i hi
-    rw [nthK_eq', List.getD_eq_getElem _ _ (by simpa using hsig i hi), List.getElem_map,
+    rw [LaneSound.nthK_eq, List.getD_eq_getElem _ _ (by simpa using hsig i hi), List.getElem_map,
       Function.comp_apply, Function.comp_apply, List.getD_eq_getElem _ _ (hsig i hi)]
   rw [hSK] at k4 k5 k7
   set Sv := xs.map (·.1) with hSv
@@ -963,7 +936,7 @@ theorem weyl_verify {sm : List Nat} {clo : List (Nat × Nat × Nat × Nat)}
     have hsx := sig_vecs (hxs x hx)
     have h2 := List.all_eq_true.mp k4 (packR P x.1)
       (List.mem_map.mpr ⟨x.1, List.mem_map.mpr ⟨x, hx, rfl⟩, rfl⟩)
-    rw [Nat.beq_eq, packR3 hp, dotKW_pk hp hD] at h2
+    rw [Nat.beq_eq, ReflExt.RXK.Snd.packR3 hp, dotKW_pk hp hD] at h2
     rw [beq_iff_eq, Function.comp_apply, dotv_congr hsx.2 hsx.1, h2, hp]
   · rw [List.all_eq_true]
     intro i hi
@@ -992,17 +965,17 @@ theorem weyl_verify {sm : List Nat} {clo : List (Nat × Nat × Nat × Nat)}
       have hnK : ∀ l (hl : l < Sv.length), nthK (0, 0) (Sv.map (packR P)) l =
           packR P (Sv.getD l ⟨[], []⟩) := by
         intro l hl
-        rw [nthK_eq', List.getD_eq_getElem _ _ (by simpa using hl), List.getElem_map,
+        rw [LaneSound.nthK_eq, List.getD_eq_getElem _ _ (by simpa using hl), List.getElem_map,
           List.getD_eq_getElem _ _ hl]
       have ha : dotK (Nat.mul 16 (Nat.sub P.D 1)) (nthK (0, 0) (Sv.map (packR P)) i).2
           (nthK (0, 0) (Sv.map (packR P)) j).1 =
           P.dotv (P.sigmaVecs xs[i].2.1 xs[i].2.2).2 (P.sigmaVecs xs[j].2.1 xs[j].2.2).1 := by
-        rw [hnK i hiS, hnK j hjS, packR3 hp, packR3 hp, dotKW_pk hp hD,
+        rw [hnK i hiS, hnK j hjS, ReflExt.RXK.Snd.packR3 hp, ReflExt.RXK.Snd.packR3 hp, dotKW_pk hp hD,
           dotv_congr (hgetx i (by omega)).2 (hgetx j (by omega)).1]
       have hb : dotK (Nat.mul 16 (Nat.sub P.D 1)) (nthK (0, 0) (Sv.map (packR P)) j).2
           (nthK (0, 0) (Sv.map (packR P)) i).1 =
           P.dotv (P.sigmaVecs xs[j].2.1 xs[j].2.2).2 (P.sigmaVecs xs[i].2.1 xs[i].2.2).1 := by
-        rw [hnK i hiS, hnK j hjS, packR3 hp, packR3 hp, dotKW_pk hp hD,
+        rw [hnK i hiS, hnK j hjS, ReflExt.RXK.Snd.packR3 hp, ReflExt.RXK.Snd.packR3 hp, dotKW_pk hp hD,
           dotv_congr (hgetx j (by omega)).2 (hgetx i (by omega)).1]
       unfold pairOK at k
       rw [ha, hb] at k
@@ -1029,7 +1002,7 @@ theorem weyl_verify {sm : List Nat} {clo : List (Nat × Nat × Nat × Nat)}
     refine ⟨hw', fun j hj => ?_⟩
     rw [List.mem_range] at hj
     have hej := exprCols_spec _ _ _ w _ P.D he j hj
-    rw [shiftLeft_unit P hj, wordK_spec hp hD Sv w (fun l hl => hSvl ▸ hw' l hl), packR3 hp,
+    rw [shiftLeft_unit P hj, wordK_spec hp hD Sv w (fun l hl => hSvl ▸ hw' l hl), ReflExt.RXK.Snd.packR3 hp,
       appKW_pk hp hD] at hej
     have hv := vec_of_vecEq P ((pk_inj hp _ _).mp hej)
     apply vecEq_of_vec

@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.HarrisLit82T1F3L226SCrit
 public import CFSG.GH74.GLS.Balance.Lift
+import CFSG.Mathlib.GroupTheory.GroupAction.Basic
 
 public noncomputable section
 
@@ -57,7 +58,7 @@ theorem oPrimeResidualOf_map_le {H H' : Type} [Group H] [Finite H] [Group H'] (�
     obtain ⟨v, hv, rfl⟩ := hw
     have hk' : (φ.comp V.subtype) ⟨v, hv⟩ ^ 2 ^ k = 1 := by
       simpa using congrArg Subtype.val hk
-    obtain ⟨u, -, ⟨m, hm⟩, hu⟩ := exists_two_element_map (φ.comp V.subtype) ⟨v, hv⟩ hk'
+    obtain ⟨u, -, ⟨m, hm⟩, hu⟩ := exists_twoPart_map (φ.comp V.subtype) ⟨v, hv⟩ hk'
     exact ⟨u, mem_oPrimeResidualOf_of_pow hm, hu⟩
   exact hle hy
 

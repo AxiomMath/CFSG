@@ -40,14 +40,6 @@ universe u
 
 /-! ## Section 2 preamble facts (Bender p. 219) -/
 
-/-- Section 2 preamble: all involutions of the minimal counterexample `G` are
-conjugate ("We recall that all involutions of `G` are conjugate"). -/
-public theorem fact_2_preamble_involutions_conjugate
-    {G : Type u} [Group G] [Finite G]
-    (hmin : IsMinimalCounterexample G) :
-    ∀ x y : G, IsInvolution x → IsInvolution y → ∃ g : G, g * x * g⁻¹ = y := by
-  exact fact_2_preamble_involutions_conjugate_proved hmin
-
 /-- Section 2 preamble: `H = S·U`, i.e. `C_G(t) = S·O(C_G(t))` ("We recall
 that ... `H` is `SU`").  The paper's product `SU` is the subgroup generated
 by `S` and `U`, written here as the join. -/

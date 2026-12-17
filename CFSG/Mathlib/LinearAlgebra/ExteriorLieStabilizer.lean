@@ -120,7 +120,7 @@ private theorem extend_coord_apply {U : Submodule k V} {d : ℕ} (b : Module.Bas
   have h := LinearMap.congr_fun (hμ j) (b r)
   rw [LinearMap.comp_apply, Submodule.subtype_apply, b.coord_apply, b.repr_self,
     Finsupp.single_apply] at h
-  convert h
+  exact h.trans (if_congr eq_comm rfl rfl)
 
 private theorem det_updateRow_one {n : Type*} [Fintype n] [DecidableEq n] (i : n) (u : n → k) :
     (Matrix.updateRow (1 : Matrix n n k) i u).det = u i := by

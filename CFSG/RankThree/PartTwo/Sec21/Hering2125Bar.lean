@@ -10,6 +10,9 @@ public import CFSG.RankThree.PartTwo.Sec4.LThreePiTypes
 public import CFSG.RankThree.PartTwo.Sec4.Notation
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.PFAppendixIII.Basic
 import CFSG.RankThree.PartTwo.Sec6.Item612Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 
@@ -57,29 +60,12 @@ theorem two_lt_pow_of_modThree {n : ℕ} (hn : 1 ≤ n) (hq : Sec4.ModThree true
 theorem piField_galois {n : ℕ} (hn : 0 < n) : Sec4.PiField true 2 n (GaloisField 2 n) :=
   ⟨Nat.prime_two, hn, by rw [GaloisField.card 2 n hn.ne']; rfl⟩
 
-theorem modThree_of_even {n : ℕ} (hev : Even n) : Sec4.ModThree true (2 ^ n) := by
-  obtain ⟨k, rfl⟩ := hev
-  show 2 ^ (k + k) % 3 = 1
-  rw [← two_mul, pow_mul, Nat.pow_mod]
-  norm_num
-
-theorem center_eq_bot_of_equiv {A B : Type*} [Group A] [Group B] (e : A ≃* B)
-    (hB : Subgroup.center B = ⊥) : Subgroup.center A = ⊥ := by
-  rw [eq_bot_iff]
-  intro z hz
-  have : e z ∈ Subgroup.center B := by
-    rw [Subgroup.mem_center_iff] at hz ⊢
-    intro h
-    rw [← e.apply_symm_apply h, ← map_mul, ← map_mul, hz]
-  rw [hB, Subgroup.mem_bot, MulEquiv.map_eq_one_iff] at this
-  exact this
-
 theorem center_eq_bot_of_typeTwo {Y : Subgroup G} {c : G} (hT : InducesTypeTwoL2 Y c) :
     Subgroup.center (Y ⧸ aschbacherSolvableCore 3 Y) = ⊥ := by
   obtain ⟨-, n, hn, hev, e, -⟩ := hT
   have hK := piField_galois hn
   have hq := modThree_of_even hev
-  exact center_eq_bot_of_equiv
+  exact GorensteinWalter.center_eq_bot_of_mulEquiv
     (e.trans (MulEquiv.subgroupCongr (Sec4.projSL_eq_projImage (2 ^ n) (GaloisField 2 n))))
     (Sec13.center_projImage_slPi hK hq (two_lt_pow_of_modThree hK.one_le hq))
 
@@ -169,25 +155,6 @@ theorem center_bar_eq_bot_of_charTwo {Y : Type} [Group Y] [Finite Y]
   have h5 : 3 ∣ 2 := Nat.Prime.dvd_of_dvd_pow Nat.prime_three h4
   omega
 
-theorem map_centralizer_equiv {Q X : Type*} [Group Q] [Group X] (e : Q ≃* X) (S : Subgroup Q) :
-    (Subgroup.centralizer (S : Set Q)).map e.toMonoidHom =
-      Subgroup.centralizer ((S.map e.toMonoidHom : Subgroup X) : Set X) := by
-  ext x
-  constructor
-  · rintro ⟨y, hy, rfl⟩
-    refine Subgroup.mem_centralizer_iff.mpr fun s hs => ?_
-    obtain ⟨s₀, hs₀, rfl⟩ := hs
-    have := Subgroup.mem_centralizer_iff.mp hy s₀ hs₀
-    show e s₀ * e y = e y * e s₀
-    rw [← map_mul, ← map_mul, this]
-  · intro hx
-    refine ⟨e.symm x, ?_, by simp⟩
-    refine Subgroup.mem_centralizer_iff.mpr fun s hs => ?_
-    have h1 := Subgroup.mem_centralizer_iff.mp hx (e s) ⟨s, hs, rfl⟩
-    apply e.injective
-    rw [map_mul, map_mul, MulEquiv.apply_symm_apply]
-    exact h1
-
 theorem moved_of_charTwo_transport {Q X : Type} [Group Q] [Finite Q] [Group X]
     (hX : IsCharTwoType X) (e : Q ≃* X) (σ : MulAut Q) (g : X)
     (hσ : ∀ z : Q, e (σ z) = g * e z * g⁻¹) (hg3 : g ^ 3 = 1) (hg1 : g ≠ 1)
@@ -210,7 +177,7 @@ theorem moved_of_charTwo_transport {Q X : Type} [Group Q] [Finite Q] [Group X]
   obtain ⟨x, hx, hne⟩ := exists_moved_of_charTwo hX hU2 hU1 hgU hg3 hg1
   refine ⟨e.symm x, ?_, fun h => hne ?_⟩
   · have h1 : x ∈ pCoreOf 2 ((Subgroup.centralizer (Ub : Set Q)).map e.toMonoidHom) := by
-      rw [map_centralizer_equiv e Ub]
+      rw [map_centralizer_of_equiv e Ub]
       exact hx
     rw [CFSG.LieType.BorelTits.pCoreOf_map_mulEquiv 2 e] at h1
     obtain ⟨y, hy, hyx⟩ := h1
@@ -236,7 +203,7 @@ theorem map_pCore_centralizer_of_fixed {Q : Type} [Group Q] (σ : MulAut Q) (Ub 
       exact ⟨u, hu, hfix u hu⟩
   have hC : (Subgroup.centralizer (Ub : Set Q)).map (σ : Q ≃* Q).toMonoidHom =
       Subgroup.centralizer (Ub : Set Q) := by
-    rw [map_centralizer_equiv (σ : Q ≃* Q) Ub, hU]
+    rw [map_centralizer_of_equiv (σ : Q ≃* Q) Ub, hU]
   have h1 := CFSG.LieType.BorelTits.pCoreOf_map_mulEquiv 2 (σ : Q ≃* Q)
     (Subgroup.centralizer (Ub : Set Q))
   rw [hC] at h1

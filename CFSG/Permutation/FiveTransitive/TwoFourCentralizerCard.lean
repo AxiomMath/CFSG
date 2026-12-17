@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Permutation.FiveTransitive.CyclicCentralCommutatorPair
+import CFSG.Mathlib.Algebra.Divisibility.Finite
 
 public section
 
@@ -32,13 +33,13 @@ theorem eight_le_card
     have hz2 : z ^ 2 = 1 := congrArg Subtype.val (show zK ^ 2 = 1 by
       rw [← hK]; exact pow_card_eq_one' (x := zK))
     have heH : z = x ^ 2 := congrArg Subtype.val
-      (CyclicCentralCommutatorPair.unique_square_one
+      (unique_square_one
         (⟨z,hzH⟩ : H) ⟨x ^ 2,H.pow_mem (Subgroup.mem_zpowers x) 2⟩
         (Subtype.ext hz2) (Subtype.ext (by change (x ^ 2) ^ 2 = 1; rw [← pow_mul]; exact hx4))
         (fun he => hz (congrArg Subtype.val he))
         (fun he => hx2ne (congrArg Subtype.val he)))
     have heK : z = y := congrArg Subtype.val
-      (CyclicCentralCommutatorPair.unique_square_one zK ⟨y,Subgroup.mem_zpowers y⟩
+      (unique_square_one zK ⟨y,Subgroup.mem_zpowers y⟩
         (Subtype.ext hz2) (Subtype.ext hy2)
         (fun he => hz (congrArg Subtype.val he))
         (fun he => hyne (congrArg Subtype.val he)))

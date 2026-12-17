@@ -1,6 +1,7 @@
 module
 
 public import CFSG.GH74.GLS.C3.Prop121.MooreR7
+import CFSG.Mathlib.Algebra.Group.Basic
 
 public section
 
@@ -49,7 +50,7 @@ theorem exists_sigma (h : MCtx n x K Q t u g L φ) :
       _ = g * (U * (g * t * g⁻¹) * U⁻¹) * g⁻¹ := by rw [hgi]; group
       _ = g * (g * t * g⁻¹)⁻¹ * g⁻¹ := by rw [hU_tg]
       _ = g * (g * t⁻¹ * g⁻¹) * g⁻¹ := by rw [show (g * t * g⁻¹)⁻¹ = g * t⁻¹ * g⁻¹ by group]
-      _ = t⁻¹ := conj_conj_invol h.S.g_sq t⁻¹
+      _ = t⁻¹ := conj_self_apply_of_sq_one h.S.g_sq t⁻¹
   have hb_tg : b * (g * t * g⁻¹) * b⁻¹ = (g * t * g⁻¹)⁻¹ := by
     calc b * (g * t * g⁻¹) * b⁻¹ = g * (U * t * U⁻¹) * g⁻¹ := by rw [hb]; group
       _ = g * t⁻¹ * g⁻¹ := by rw [hU_t]
@@ -84,7 +85,7 @@ theorem exists_sigma (h : MCtx n x K Q t u g L φ) :
       _ = b * b := h1.symm
       _ = 1 := hb2
   have hσY : l * u ∈ L ⊔ zpowers u :=
-    mul_mem (mem_sup_left hl) (mem_sup_right (mem_zpowers u))
+    mul_mem (Subgroup.mem_sup_left hl) (Subgroup.mem_sup_right (mem_zpowers u))
   have hσL : l * u ∉ L := by
     intro hlu
     apply h.C.u_not_mem_L

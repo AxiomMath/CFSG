@@ -3,6 +3,7 @@ module
 import Mathlib.Tactic.Group
 import Mathlib.Tactic.IntervalCases
 public import CFSG.LocalAnalysis.OddStandard.ONan76Cent
+import CFSG.Mathlib.Data.ZMod.Defs
 
 public section
 

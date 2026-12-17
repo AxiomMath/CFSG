@@ -31,15 +31,15 @@ theorem Sec4FSetup.T1_sylow (h : Sec4FSetup t L S z A B φ) (hT : Sec4FTwo A P x
   have hmain : ∃ m : G, m ∈ normalizer (A : Set G) ∧
       m ∈ (P ⊔ zpowers x) ⊔ zpowers x' ∧ m ∉ P := by
     by_cases hc : CFSG.conjugate A x' = A
-    · refine ⟨x', mem_normalizer_of_conjugate_eq hc, ?_, ?_⟩
+    · refine ⟨x', CGT.PushingUpLit.Glue.mem_normalizer_of_conjugate_eq' hc, ?_, ?_⟩
       · exact Subgroup.mem_sup_right (Subgroup.mem_zpowers x')
       · intro hx'P
         exact hx'T (Subgroup.mem_sup_left hx'P)
     · have hu : CFSG.conjugate A x' = CFSG.conjugate A x := h.conjA_unique hT hle hc
       have hmN' : x' * x⁻¹ ∈ normalizer (A : Set G) := by
-        apply mem_normalizer_of_conjugate_eq
-        rw [← sec4F_conjugate_conjugate A x' x⁻¹, hu,
-          sec4F_conjugate_conjugate A x x⁻¹, show x * x⁻¹ = 1 by group]
+        apply CGT.PushingUpLit.Glue.mem_normalizer_of_conjugate_eq'
+        rw [← GF2Type.CenterFour.cj_conj_conj A x' x⁻¹, hu,
+          GF2Type.CenterFour.cj_conj_conj A x x⁻¹, show x * x⁻¹ = 1 by group]
         ext a
         rw [mem_conjugate_iff]
         simp

@@ -805,7 +805,7 @@ theorem ggQ2s08rN_stab_quasisimple (hF : Nat.card F = 4) (hn : 4 ≤ n) (w : Fin
     (p := 2) (f := 1) (F := F) (n := n) hFc (by omega) hnq
   have e : ↥(ggQ2s08rNStab F w) ≃* ↥(StatedSU n (2 ^ 1) F) :=
     ggQ2s08rN_stabSUEquiv hF w
-  have hq' := CFSG.LieType.Universal.Unitary.isQuasisimple_of_mulEquiv e.symm hq.1
+  have hq' := LocalCores.isQuasisimple_of_mulEquiv e.symm hq.1
   exact ⟨hq'.1.commutator_eq_top, hq'.2.1⟩
 
 end CFSG.StandardType

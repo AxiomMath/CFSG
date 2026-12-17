@@ -82,33 +82,6 @@ theorem mem_omegaOfSet_twinSet {Ω : Set (Subgroup G)} (hp2 : p ≠ 2) (hq : 5 �
   exact mem_omegaNbr_of_trivialOnQuot hp2 hq hΩ hMΩ hwM hN.1 hne hN.2
 
 
-theorem false_of_aViol_of_tags {Ω : Set (Subgroup G)} (hp : p ≠ 2) (hq : 5 ≤ p ^ f)
-    (hΩ : HypOmegaMod p f Ω) {c : G} (hc2 : IsPGroup 2 (Subgroup.zpowers c))
-    (D₀ : LocalLieSystemAt p f (exactFamily Ω c) c)
-    (htag : ∀ i, D₀.tag i ≠ .G2 ∧ D₀.tag i ≠ .trialityD4) {M J : Subgroup G} {zM zJ : G}
-    (hM : M ∈ Ω) (hv : AViol Ω M J zM zJ) (hMc : c ∈ trivialOnQuot M)
-    (hJc : c ∈ trivialOnQuot J) : False := by
-  obtain ⟨zK, zL, hv'⟩ := AscAET.exists_aViol_exactPair hp hq hΩ hc2 hM hv hMc hJc
-  have hΛ : HypOmegaMod p f
-      (restrictFamily (centralizingMembers (exactFamily Ω c) {c}) (exLayer Ω c)) :=
-    hypOmegaMod_restrictFamily_congr (centMembers_exactFamily Ω c).symm rfl
-      (hypOmegaMod_exactPair hp hq hΩ hc2)
-  have hKt : M ∈ tqMembers Ω c := ⟨hM, hMc⟩
-  have hKcm : exactCore c M ∈ centralizingMembers (exactFamily Ω c) {c} :=
-    ⟨exactCore_mem_exactFamily hKt, exactCore_le_centralizer c M⟩
-  have hKY : exactCore c M ≤ exLayer Ω c := le_centLayer hKcm
-  have hK : (exactCore c M).subgroupOf (exLayer Ω c) ∈
-      restrictFamily (centralizingMembers (exactFamily Ω c) {c}) (exLayer Ω c) :=
-    subgroupOf_mem_restrictFamily hKcm hKY
-  obtain ⟨a, hQ⟩ := T3Typed.quotViol_of_aViol hp hq hΛ hK hv'
-  have hs : SecData p f c (exactFamily Ω c) :=
-    secData_exactFamily hΩ.conjInvariant hΩ.classical hc2 ⟨M, hKt⟩
-  let D : OmegaLie p f (secFam Ω c) := LieSystemData.toOmegaLie D₀ (omegaGen_secFam hs)
-  have hΦ : HypOmegaMod p f (secFam Ω c) := hypOmegaMod_secFam hp hq hΩ hc2
-  obtain ⟨i, R, S, hR, hS, hKR, hJS⟩ := T3Typed.QuotViol.exists_components D hQ
-  rw [hKR, hJS] at hQ
-  exact T3Typed.QuotViol.false_of_classical hp hq hΦ D (htag i).1 (htag i).2 hR hS hQ
-
 theorem aEmpty_of_allA1 (hp2 : p ≠ 2) (hq : 5 ≤ p ^ f) {K : Subgroup G} {z : G}
     (hΩK : HypOmegaMod p f (𝒞 K)) (hz : IsClassicalMember p f K z)
     (D : LocalLieSystemAt p f (exactFamily (𝒞 K) z) z) (hall : ∀ i, D.tag i = .PSL ∧ D.rank i = 2)
@@ -139,7 +112,7 @@ theorem aEmpty_of_allA1 (hp2 : p ≠ 2) (hq : 5 ≤ p ^ f) {K : Subgroup G} {z :
     rw [hg] at hv'
     obtain ⟨J', zJ', hv'', hMc, hJc⟩ :=
       AscAET.exists_weak_transfer hp2 hq hΩK hM'Ω hv' hKW hKz
-    exact false_of_aViol_of_tags hp2 hq hΩK hc2 D htag hM'Ω hv'' hMc hJc
+    exact D4.false_of_aViol_of_tags hp2 hq hΩK hc2 D htag hM'Ω hv'' hMc hJc
   exact T3.aEmpty_forall_of_transitive' hΩK.conjInvariant hall' hA
 
 end CFSG.ClassicalInvolution.NDB.NDBH3

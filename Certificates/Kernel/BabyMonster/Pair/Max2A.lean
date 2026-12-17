@@ -3,10 +3,8 @@ module
 public import Certificates.Kernel.BabyMonster.Pair.Facts
 public import Certificates.Kernel.BabyMonster.Pair.Pinned
 public import CFSG.Monster.B.Dyadic.Max2K
-public import CFSG.Certificates.Kernel.BabyMonster.Max2T.All
 public import CFSG.Certificates.Kernel.BabyMonster.Chain4
 public import CFSG.Certificates.Kernel.BabyMonster.Chain4Pair
-public import CFSG.Certificates.Kernel.BabyMonster.Max2.All
 public import CFSG.Certificates.Kernel.BabyMonster.Max2.Check10
 public import CFSG.Certificates.Kernel.BabyMonster.Max2.Check11
 public import CFSG.Certificates.Kernel.BabyMonster.Max2.Check12
@@ -78,11 +76,11 @@ public import CFSG.Certificates.Kernel.BabyMonster.Max2T.Check2
 public import CFSG.Certificates.Kernel.BabyMonster.Max2T.Check3
 public import CFSG.Certificates.Kernel.BabyMonster.Max2T.Check4
 public import CFSG.Certificates.Kernel.BabyMonster.Max2T.Check5
-public import CFSG.Certificates.Kernel.BabyMonster.Transfer.All
 public import CFSG.Certificates.Kernel.BabyMonster.Transfer.Check0
 public import CFSG.Certificates.Kernel.BabyMonster.Transfer.Check1
 public import CFSG.Certificates.Kernel.BabyMonster.Transfer.Check3
 public import CFSG.Certificates.Kernel.BabyMonster.Transfer.Check4
+import CFSG.Mathlib.Algebra.Group.Monoid
 
 public section
 
@@ -119,7 +117,7 @@ theorem parity_eq : wordQK CFSG.Monster.B.Bin.parityWord24 = stripMat Max2T.Wp :
     obtain ⟨j, hj, rfl⟩ := List.mem_map.1 (List.mem_of_mem_tail hX)
     exact wf_Qs j (parity_range j hj)
   rw [wordQK_eq parity_range, ← parityL, parityL_eq, List.map_cons, List.prod_cons,
-    ← foldl_mul_eq]
+    ← CFSG.br_foldl]
   exact stripMat_wchain pchain hwf NativePair24.wf_Q12
 
 @[expose] noncomputable def Ml : List (List Nat) :=
@@ -260,39 +258,42 @@ theorem s_eq : stripMat Max2.G2 * stripMat Max2.G1 * stripMat Max2.G1 * stripMat
       (wf2 Max2.wf_G2 Max2.wf_G2) Max2.wf_S_0 (by bm_strips CFSG.KC.BM.Max2.cS_1 69)
     rwa [List.map_cons, List.map_cons, List.map_nil, List.foldl_cons, List.foldl_cons,
       List.foldl_nil] at e
-  rw [h0, h1, sm1 Max2.wf_G1 Max2.wf_S_1 (by bm_strips CFSG.KC.BM.Max2.cS 69)]
+  rw [h0, h1, brm1 Max2.wf_G1 Max2.wf_S_1 (by bm_strips CFSG.KC.BM.Max2.cS 69)]
 
 theorem kk_eq : KK = (G2K * G1K * G1K * G2K * G2K * G1K) ^ 14 := by
   have h2 : stripMat Max2.S ^ 2 = stripMat Max2.S_sq1 := by
-    rw [sq, sm1 Max2.wf_S Max2.wf_S (by bm_strips CFSG.KC.BM.Max2.cS_sq1 69)]
+    rw [sq, brm1 Max2.wf_S Max2.wf_S (by bm_strips CFSG.KC.BM.Max2.cS_sq1 69)]
   have h4 : stripMat Max2.S ^ 4 = stripMat Max2.S_sq2 :=
-    sq_step h2 (sm1 Max2.wf_S_sq1 Max2.wf_S_sq1 (by bm_strips CFSG.KC.BM.Max2.cS_sq2 69)) rfl
+    sq_step h2 (brm1 Max2.wf_S_sq1 Max2.wf_S_sq1 (by bm_strips CFSG.KC.BM.Max2.cS_sq2 69)) rfl
   have h8 : stripMat Max2.S ^ 8 = stripMat Max2.S_sq3 :=
-    sq_step h4 (sm1 Max2.wf_S_sq2 Max2.wf_S_sq2 (by bm_strips CFSG.KC.BM.Max2.cS_sq3 69)) rfl
+    sq_step h4 (brm1 Max2.wf_S_sq2 Max2.wf_S_sq2 (by bm_strips CFSG.KC.BM.Max2.cS_sq3 69)) rfl
   have e : stripMat Max2.S ^ 14 = stripMat Max2.S ^ 2 * stripMat Max2.S ^ 4 *
       stripMat Max2.S ^ 8 := by
     rw [← pow_add, ← pow_add]
   rw [KK, G1K, G2K, s_eq, e, h2, h4, h8,
-    sm1 Max2.wf_S_sq2 Max2.wf_S_sq1 (by bm_strips CFSG.KC.BM.Max2.cKp0 69),
-    sm1 Max2.wf_S_sq3 Max2.wf_Kp0 (by bm_strips CFSG.KC.BM.Max2.cK 69)]
+    brm1 Max2.wf_S_sq2 Max2.wf_S_sq1 (by bm_strips CFSG.KC.BM.Max2.cKp0 69),
+    brm1 Max2.wf_S_sq3 Max2.wf_Kp0 (by bm_strips CFSG.KC.BM.Max2.cK 69)]
 
 theorem y_pow : YK ^ 5 = 1 := by
   have h2 : stripMat Max2T.Yz ^ 2 = stripMat Max2T.Yz_sq1 := by
-    rw [sq, sm1 Max2T.wf_Yz Max2T.wf_Yz (by bm_strips4 CFSG.KC.BM.Max2T.cYz_sq1 69)]
+    rw [sq, brm1 Max2T.wf_Yz Max2T.wf_Yz (by bm_strips4 CFSG.KC.BM.Max2T.cYz_sq1 69)]
   have h4 : stripMat Max2T.Yz ^ 4 = stripMat Max2T.Yz_sq2 :=
-    sq_step h2 (sm1 Max2T.wf_Yz_sq1 Max2T.wf_Yz_sq1 (by bm_strips4 CFSG.KC.BM.Max2T.cYz_sq2 69)) rfl
+    sq_step h2 (brm1 Max2T.wf_Yz_sq1 Max2T.wf_Yz_sq1 (by bm_strips4 CFSG.KC.BM.Max2T.cYz_sq2 69)) rfl
   rw [YK, pow_succ, h4,
     sm1one Max2T.wf_Yz Max2T.wf_Yz_sq2 (by bm_strips4 CFSG.KC.BM.Max2T.oy_pow 69)]
 
 theorem y_ne : YK ≠ 1 := by
-  have h := orbOK_sound (m₁ := 4) rfl (by decide) Max2T.wf_Yz Max2T.oy_orb 1 (by norm_num)
+  have hO : orbOK Max2T.Voy Max2T.Yz (nat_lit 5) (nat_lit 4) = true := by
+    unfold orbOK
+    exact Max2T.oy_orb
+  have h := orbOK_sound (m := 5) (m₁ := 4) rfl (by decide) Max2T.wf_Yz hO 1 (by norm_num)
     (by norm_num)
   rwa [pow_one] at h
 
 theorem y3_eq : YK ^ 3 = stripMat Max2T.Y3 := by
   have e : stripMat Max2T.Yz_sq1 * stripMat Max2T.Yz = stripMat Max2T.Y3 :=
-    sm1 Max2T.wf_Yz Max2T.wf_Yz_sq1 (by bm_strips4 CFSG.KC.BM.Max2T.cY3 69)
-  rw [YK, pow_succ, sq, sm1 Max2T.wf_Yz Max2T.wf_Yz (by bm_strips4 CFSG.KC.BM.Max2T.cYz_sq1 69), e]
+    brm1 Max2T.wf_Yz Max2T.wf_Yz_sq1 (by bm_strips4 CFSG.KC.BM.Max2T.cY3 69)
+  rw [YK, pow_succ, sq, brm1 Max2T.wf_Yz Max2T.wf_Yz (by bm_strips4 CFSG.KC.BM.Max2T.cYz_sq1 69), e]
 
 theorem xp_eq : stripMat NativePair.Q25 * stripMat NativePair.Q25 * stripMat Max2.Xb *
     stripMat NativePair.Q25 = stripMat Transfer.Xp := by
@@ -318,11 +319,11 @@ theorem yq_eq :
 
 theorem wy_pow : (stripMat Transfer.Wq * stripMat Transfer.Yq) ^ 5 = 1 := by
   have hWY : stripMat Transfer.Wq * stripMat Transfer.Yq = stripMat Transfer.WY :=
-    sm1 Transfer.wf_Yq Transfer.wf_Wq (by bm_strips CFSG.KC.BM.Transfer.cWY 69)
+    brm1 Transfer.wf_Yq Transfer.wf_Wq (by bm_strips CFSG.KC.BM.Transfer.cWY 69)
   have h2 : stripMat Transfer.WY ^ 2 = stripMat Transfer.WY_sq1 := by
-    rw [sq, sm1 Transfer.wf_WY Transfer.wf_WY (by bm_strips CFSG.KC.BM.Transfer.cWY_sq1 69)]
+    rw [sq, brm1 Transfer.wf_WY Transfer.wf_WY (by bm_strips CFSG.KC.BM.Transfer.cWY_sq1 69)]
   have h4 : stripMat Transfer.WY ^ 4 = stripMat Transfer.WY_sq2 :=
-    sq_step h2 (sm1 Transfer.wf_WY_sq1 Transfer.wf_WY_sq1
+    sq_step h2 (brm1 Transfer.wf_WY_sq1 Transfer.wf_WY_sq1
       (by bm_strips CFSG.KC.BM.Transfer.cWY_sq2 69)) rfl
   rw [hWY, pow_succ, h4, sm1one Transfer.wf_WY Transfer.wf_WY_sq2
     (by bm_strips CFSG.KC.BM.Transfer.wy5 69)]

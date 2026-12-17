@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentClassification.BurgoyneE2E7Core
+import CFSG.Mathlib.Order.Hom.PowersetCard
 
 public noncomputable section
 
@@ -13,32 +14,12 @@ open CFSG.ComponentClassification.FixedCommutingProduct (fixedSubgroup)
 
 variable {τ : Tag} {K : Type} [Field K]
 
-theorem units_sq_eq_one_of_card_three [Finite K] (h3 : Nat.card K = 3) (t : Kˣ) : t ^ 2 = 1 := by
-  classical
-  have : Fintype K := Fintype.ofFinite K
-  have hcard : Fintype.card Kˣ = 2 := by
-    rw [Fintype.card_units, ← Nat.card_eq_fintype_card, h3]
-  rw [← hcard]
-  exact pow_card_eq_one
-
-
-theorem sq_eq_one_of_mem_torusGroup_three [Finite K] (h3 : Nat.card K = 3) {h : ModGL τ K}
-    (hh : h ∈ torusGroup τ K) : h ^ 2 = 1 := by
-  induction hh using Subgroup.closure_induction with
-  | mem x hx =>
-    obtain ⟨⟨i, t⟩, rfl⟩ := hx
-    change torusElt τ K i t ^ 2 = 1
-    rw [sq, ← torusElt_mul, ← sq, units_sq_eq_one_of_card_three h3, torusElt_one]
-  | one => rw [one_pow]
-  | mul x y hx hy ihx ihy =>
-    rw [Commute.mul_pow (mul_comm_of_mem_torusGroup hx hy) 2, ihx, ihy, one_mul]
-  | inv x _ ihx => rw [inv_pow, ihx, inv_one]
 
 theorem sq_eq_one_of_mem_center_componentRootSpan_three [Finite K] (h3 : Nat.card K = 3)
     {M : Type*} [CommGroup M] {χ : Multiplicative (Fin τ.rank → ℤ) →* M}
     {i : KernelComponent χ} {z : componentRootSpan K χ i}
     (hz : z ∈ center (componentRootSpan K χ i)) : (z : ModGL τ K) ^ 2 = 1 :=
-  sq_eq_one_of_mem_torusGroup_three h3 (componentTorus_le_torusGroup K χ i
+  LieType.HighestRoot.sq_eq_one_of_mem_torusGroup h3 (componentTorus_le_torusGroup K χ i
     (CFSG.LieType.HighestRoot.coe_mem_componentTorus_of_mem_center hz))
 
 theorem sq_eq_one_of_commute_componentRootSpan_three [Finite K] (h3 : Nat.card K = 3)

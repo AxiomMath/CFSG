@@ -3,6 +3,10 @@ module
 public import CFSG.HardMathSupport.Solomon.UniquenessMaximal.Sec6FRStruct
 public import CFSG.GroupTheory.CenterlessInnerCentralizer
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.T263SDAut
+import CFSG.Mathlib.GroupTheory.IsSubnormal
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
+import CFSG.Shared.Open.Defs
+import CFSG.Shared.ThirdParty.QiuzhenCFSG.Glauberman.DicksonClassification
 
 public section
 
@@ -19,14 +23,14 @@ variable {Ω : Type} [Group Ω] [Finite Ω]
 theorem sd_card_three_group_le {G : Type} [Group G] [Finite G]
     (hs : IsSimpleGroup G) (hnc : ∃ a b : G, a * b ≠ b * a) (hG : Nat.card G = 60)
     (A : Subgroup (MulAut G)) (hA : IsPGroup 3 ↥A) : Nat.card ↥A ≤ 3 := by
-  obtain ⟨e⟩ := CFSG.LargeExtraspecial.S12Tri.nonempty_mulEquiv_alternatingGroup_five_of_card_sixty
+  obtain ⟨e⟩ := QuasithinUnique.K1.Alt.nonempty_mulEquiv_alternatingGroup_five_of_card_sixty
     (G := G) hG
   have hAut : Nat.card (MulAut G) ≤ 120 := by
-    rw [CFSG.LargeExtraspecial.S12Tri.card_mulAut_congr e]
+    rw [card_mulAut_congr e]
     exact CFSG.LargeExtraspecial.S12Tri.card_mulAut_alternatingGroup_five_le
   have hcen : Subgroup.center G = ⊥ := sd_center_eq_bot_of_simple hs hnc
   have hinj : Function.Injective (MulAut.conj : G →* MulAut G) :=
-    CFSG.mulAutConj_injective_of_center_eq_bot hcen
+    conj_injective_of_center_bot hcen
   have hdvd60 : 60 ∣ Nat.card (MulAut G) := by
     have h1 : Nat.card (MulAut.conj : G →* MulAut G).range = 60 := by
       rw [← hG]
@@ -63,10 +67,10 @@ theorem sd_concl_of_a5 (hLB : LBalanceAt Ω 3) (hK : CFSG.Open.IsKGroup Ω)
     T263GConcl 3 S B := by
   classical
   have hp : (3 : ℕ).Prime := Nat.prime_three
-  have hBab : ∀ a ∈ B, ∀ b ∈ B, a * b = b * a := fun a ha b hb => isElemAbelian_commute hBel ha hb
+  have hBab : ∀ a ∈ B, ∀ b ∈ B, a * b = b * a := fun a ha b hb => RankThreeUC.S15.tiPair_comm hBel ha hb
   have hxB : x ∈ B := hB₀B hxB₀
   have hJo : CFSG.Open.IsQuasisimple ↥J := hJ.comp.2.2
-  have hJn : CFSG.IsQuasisimple ↥J := native_of_open_dx hJo
+  have hJn : CFSG.IsQuasisimple ↥J := SeitzReduction.isQuasisimple_native_of_open hJo
   have hJX : J ≤ S ⊓ Subgroup.centralizer ({x} : Set Ω) := hJ.comp.1
   obtain ⟨hBX, hBP, hPT'⟩ := norm_data_dx hSn hBab hB₀B hxB₀ hBT'
   have hPX : (⁅B₀, T' ⊓ Subgroup.centralizer ({x} : Set Ω)⁆ : Subgroup Ω) ≤
@@ -76,7 +80,7 @@ theorem sd_concl_of_a5 (hLB : LBalanceAt Ω 3) (hK : CFSG.Open.IsKGroup Ω)
   have hJcomp : GLAPComponent 3 (S ⊓ Subgroup.centralizer ({x} : Set Ω)) J :=
     glaPComponent_of_isComponentOf_of_dvd hp hJ.comp hJ.pdvd
   have hJq : CFSG.Open.IsQuasisimple (PQuot 3 J) :=
-    open_of_native_dx (isQuasisimple_pQuot_of_dvd hp hJn hJ.pdvd)
+    DX.open_of_native (isQuasisimple_pQuot_of_dvd hp hJn hJ.pdvd)
   have hWnc : ¬ W ≤ GLAPPrimeCoreOf 3 J := fun h =>
     hWC ((h.trans (glaPPrimeCoreOf_le_centralizer_of_dvd hp hJn hJ.pdvd)).trans inf_le_right)
   obtain ⟨D, I, hDB, hI, hBI, hIq, ⟨e⟩, -, -⟩ := t263DiagStep_holds 3 hp (by norm_num) Ω S B x J W
@@ -86,9 +90,9 @@ theorem sd_concl_of_a5 (hLB : LBalanceAt Ω 3) (hK : CFSG.Open.IsKGroup Ω)
     rw [Nat.card_congr (e.trans ε).toEquiv]
     exact h60
   have hsimple : IsSimpleGroup (PSimple 3 I) := hIq.2
-  have hnc : ∃ a b : PSimple 3 I, a * b ≠ b * a := (native_of_open_dx hIq).2.2
+  have hnc : ∃ a b : PSimple 3 I, a * b ≠ b * a := (SeitzReduction.isQuasisimple_native_of_open hIq).2.2
   set ψ := actionHom I B hBI 3 with hψ
-  have hBp : IsPGroup 3 ↥B := isPGroup_of_isElemAbelian hBel
+  have hBp : IsPGroup 3 ↥B := RankThreeTheoremC.isPGroup_of_openIsElemAbelian hBel
   have hrange : Nat.card ↥ψ.range ≤ 3 :=
     sd_card_three_group_le hsimple hnc hcard ψ.range
       (hBp.of_surjective ψ.rangeRestrict ψ.rangeRestrict_surjective)
@@ -101,7 +105,7 @@ theorem sd_concl_of_a5 (hLB : LBalanceAt Ω 3) (hK : CFSG.Open.IsKGroup Ω)
   have hE₀B : E₀ ≤ B := Subgroup.map_subtype_le _
   have hE₀card : Nat.card ↥E₀ = Nat.card ↥ψ.ker :=
     Subgroup.card_map_of_injective B.subtype_injective
-  obtain ⟨E, hEE₀, hEcard⟩ := exists_sub_card_pow_three hp (isElemAbelian_mono hBel hE₀B)
+  obtain ⟨E, hEE₀, hEcard⟩ := exists_sub_card_pow_three hp (MovingAround.l1110_isElemAbelian_of_le hBel hE₀B)
     (hE₀card ▸ hker)
   have hEB : E ≤ B := hEE₀.trans hE₀B
   have hEdQ : E ≤ dQ I := by

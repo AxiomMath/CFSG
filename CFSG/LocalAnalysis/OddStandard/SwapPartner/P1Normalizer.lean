@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.OddStandard.SwapPartner.PairTypes
 public import CFSG.LocalAnalysis.OddStandard.AltStdSecTenSwapTgrp
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.Algebra.Group.Defs
 
 public section
 
@@ -15,123 +17,35 @@ section Helpers
 
 variable {a b c : G}
 
-private lemma ab_inv (ha : a * a = 1) (hb : b * b = 1) (hab : a * b = b * a) :
-    (a * b)⁻¹ = a * b := by
-  rw [mul_inv_rev, inv_eq_of_mul_eq_one_right ha, inv_eq_of_mul_eq_one_right hb, hab.symm]
-
-private lemma ac_inv (ha : a * a = 1) (hc : c * c = 1) (hac : a * c = c * a) :
-    (a * c)⁻¹ = a * c := by
-  rw [mul_inv_rev, inv_eq_of_mul_eq_one_right ha, inv_eq_of_mul_eq_one_right hc, hac.symm]
-
-private lemma bc_inv (hb : b * b = 1) (hc : c * c = 1) (hbc : b * c = c * b) :
-    (b * c)⁻¹ = b * c := by
-  rw [mul_inv_rev, inv_eq_of_mul_eq_one_right hb, inv_eq_of_mul_eq_one_right hc, hbc.symm]
-
-private lemma ab_mul_ab (ha : a * a = 1) (hb : b * b = 1) (hab : a * b = b * a) :
-    (a * b) * (a * b) = 1 := by
-  calc (a * b) * (a * b) = (a * b) * (a * b)⁻¹ := by rw [ab_inv ha hb hab]
-    _ = 1 := mul_inv_cancel (a * b)
-
-private lemma ac_mul_ac (ha : a * a = 1) (hc : c * c = 1) (hac : a * c = c * a) :
-    (a * c) * (a * c) = 1 := by
-  calc (a * c) * (a * c) = (a * c) * (a * c)⁻¹ := by rw [ac_inv ha hc hac]
-    _ = 1 := mul_inv_cancel (a * c)
-
-private lemma bc_mul_bc (hb : b * b = 1) (hc : c * c = 1) (hbc : b * c = c * b) :
-    (b * c) * (b * c) = 1 := by
-  calc (b * c) * (b * c) = (b * c) * (b * c)⁻¹ := by rw [bc_inv hb hc hbc]
-    _ = 1 := mul_inv_cancel (b * c)
-
-private lemma c_mul_ac (hc : c * c = 1) (hac : a * c = c * a) : c * (a * c) = a := by
-  rw [← mul_assoc, hac.symm, mul_assoc, hc, mul_one]
-
-private lemma ac_mul_c (hc : c * c = 1) : (a * c) * c = a := by
-  rw [mul_assoc, hc, mul_one]
-
-private lemma c_mul_bc (hc : c * c = 1) (hbc : b * c = c * b) : c * (b * c) = b := by
-  rw [← mul_assoc, hbc.symm, mul_assoc, hc, mul_one]
-
-private lemma bc_mul_c (hc : c * c = 1) : (b * c) * c = b := by
-  rw [mul_assoc, hc, mul_one]
-
-private lemma ab_mul_a (ha : a * a = 1) (hab : a * b = b * a) : (a * b) * a = b := by
-  rw [mul_assoc, hab.symm, ← mul_assoc, ha, one_mul]
-
-private lemma ab_mul_b (hb : b * b = 1) : (a * b) * b = a := by
-  rw [mul_assoc, hb, mul_one]
-
-private lemma a_mul_ab (ha : a * a = 1) : a * (a * b) = b := by
-  rw [← mul_assoc, ha, one_mul]
-
-private lemma b_mul_ab (hb : b * b = 1) (hab : a * b = b * a) : b * (a * b) = a := by
-  rw [← mul_assoc, hab.symm, mul_assoc, hb, mul_one]
-
-private lemma hABc (_hab : a * b = b * a) (hac : a * c = c * a) (hbc : b * c = c * b) :
-    (a * b) * c = c * (a * b) := by
-  calc (a * b) * c = a * (b * c) := mul_assoc a b c
-    _ = a * (c * b) := by rw [hbc]
-    _ = (a * c) * b := by rw [← mul_assoc]
-    _ = (c * a) * b := by rw [hac.symm]
-    _ = c * (a * b) := by rw [mul_assoc]
-
-private lemma hAbc (hab : a * b = b * a) (hac : a * c = c * a) (_hbc : b * c = c * b) :
-    a * (b * c) = (b * c) * a := by
-  calc a * (b * c) = (a * b) * c := (mul_assoc a b c).symm
-    _ = (b * a) * c := by rw [hab]
-    _ = b * (a * c) := by rw [mul_assoc]
-    _ = b * (c * a) := by rw [hac]
-    _ = (b * c) * a := by rw [← mul_assoc]
-
-private lemma hBac (hab : a * b = b * a) (_hac : a * c = c * a) (hbc : b * c = c * b) :
-    b * (a * c) = (a * c) * b := by
-  calc b * (a * c) = (b * a) * c := (mul_assoc b a c).symm
-    _ = (a * b) * c := by rw [hab.symm]
-    _ = a * (b * c) := by rw [mul_assoc]
-    _ = a * (c * b) := by rw [hbc]
-    _ = (a * c) * b := by rw [← mul_assoc]
-
-private lemma abc_eq_ac_mul_b (hbc : b * c = c * b) : a * b * c = (a * c) * b := by
-  calc a * b * c = a * (b * c) := mul_assoc a b c
-    _ = a * (c * b) := by rw [hbc]
-    _ = (a * c) * b := by rw [← mul_assoc]
-
-private lemma abc_eq_bc_mul_a (hab : a * b = b * a) (hac : a * c = c * a) :
-    a * b * c = (b * c) * a := by
-  calc a * b * c = (a * b) * c := rfl
-    _ = (b * a) * c := by rw [hab]
-    _ = b * (a * c) := by rw [mul_assoc]
-    _ = b * (c * a) := by rw [hac]
-    _ = (b * c) * a := by rw [← mul_assoc]
-
 private lemma ac_mul_abc (ha : a * a = 1) (hc : c * c = 1) (hac : a * c = c * a)
     (hbc : b * c = c * b) : (a * c) * (a * b * c) = b := by
   calc (a * c) * (a * b * c) = (a * c) * ((a * c) * b) := by rw [abc_eq_ac_mul_b hbc]
     _ = ((a * c) * (a * c)) * b := by rw [← mul_assoc]
-    _ = b := by rw [ac_mul_ac ha hc hac, one_mul]
+    _ = b := by rw [mul_self_of_commute ha hc hac, one_mul]
 
 private lemma abc_mul_ac (ha : a * a = 1) (_hb : b * b = 1) (hc : c * c = 1)
     (hab : a * b = b * a) (hac : a * c = c * a) (hbc : b * c = c * b) :
     (a * b * c) * (a * c) = b := by
   calc (a * b * c) * (a * c) = ((a * c) * b) * (a * c) := by rw [abc_eq_ac_mul_b hbc]
     _ = (a * c) * (b * (a * c)) := by rw [mul_assoc]
-    _ = (a * c) * ((a * c) * b) := by rw [hBac hab hac hbc]
+    _ = (a * c) * ((a * c) * b) := by rw [SwapPattern.hBac hab hac hbc]
     _ = ((a * c) * (a * c)) * b := by rw [← mul_assoc]
-    _ = b := by rw [ac_mul_ac ha hc hac, one_mul]
+    _ = b := by rw [mul_self_of_commute ha hc hac, one_mul]
 
 private lemma bc_mul_abc (hb : b * b = 1) (hc : c * c = 1) (hab : a * b = b * a)
     (hac : a * c = c * a) (hbc : b * c = c * b) : (b * c) * (a * b * c) = a := by
   calc (b * c) * (a * b * c) = (b * c) * ((b * c) * a) := by rw [abc_eq_bc_mul_a hab hac]
     _ = ((b * c) * (b * c)) * a := by rw [← mul_assoc]
-    _ = a := by rw [bc_mul_bc hb hc hbc, one_mul]
+    _ = a := by rw [mul_self_of_commute hb hc hbc, one_mul]
 
 private lemma abc_mul_bc (_ha : a * a = 1) (hb : b * b = 1) (hc : c * c = 1)
     (hab : a * b = b * a) (hac : a * c = c * a) (hbc : b * c = c * b) :
     (a * b * c) * (b * c) = a := by
   calc (a * b * c) * (b * c) = ((b * c) * a) * (b * c) := by rw [abc_eq_bc_mul_a hab hac]
     _ = (b * c) * (a * (b * c)) := by rw [mul_assoc]
-    _ = (b * c) * ((b * c) * a) := by rw [hAbc hab hac hbc]
+    _ = (b * c) * ((b * c) * a) := by rw [SwapPattern.hAbc hab hac hbc]
     _ = ((b * c) * (b * c)) * a := by rw [← mul_assoc]
-    _ = a := by rw [bc_mul_bc hb hc hbc, one_mul]
+    _ = a := by rw [mul_self_of_commute hb hc hbc, one_mul]
 
 private lemma ac_mul_bc (hc : c * c = 1) (hbc : b * c = c * b) :
     (a * c) * (b * c) = a * b := by
@@ -145,7 +59,7 @@ private lemma c_mul_abc (hc : c * c = 1) (hab : a * b = b * a) (hac : a * c = c 
     (hbc : b * c = c * b) : c * (a * b * c) = a * b := by
   calc c * (a * b * c) = c * ((a * b) * c) := rfl
     _ = (c * (a * b)) * c := (mul_assoc c (a * b) c).symm
-    _ = ((a * b) * c) * c := by rw [← hABc hab hac hbc]
+    _ = ((a * b) * c) * c := by rw [← SwapPattern.hABc hab hac hbc]
     _ = (a * b) * (c * c) := mul_assoc (a * b) c c
     _ = a * b := by rw [hc, mul_one]
 
@@ -162,20 +76,6 @@ private lemma abc_mul_c (hc : c * c = 1) : (a * b * c) * c = a * b := by
   calc (a * b * c) * c = ((a * b) * c) * c := rfl
     _ = (a * b) * (c * c) := mul_assoc (a * b) c c
     _ = a * b := by rw [hc, mul_one]
-
-private lemma mul_self_of_commute {x y : G} (hx : x * x = 1) (hy : y * y = 1)
-    (hxy : x * y = y * x) : (x * y) * (x * y) = 1 := by
-  calc (x * y) * (x * y) = ((x * y) * x) * y := (mul_assoc (x * y) x y).symm
-    _ = (x * (y * x)) * y := congrArg (fun z => z * y) (mul_assoc x y x)
-    _ = (x * (x * y)) * y := by rw [hxy.symm]
-    _ = ((x * x) * y) * y := congrArg (fun z => z * y) (mul_assoc x x y).symm
-    _ = (x * x) * (y * y) := mul_assoc (x * x) y y
-    _ = 1 := by rw [hx, hy, mul_one]
-
-private lemma abc_mul_abc (ha : a * a = 1) (hb : b * b = 1) (hc : c * c = 1)
-    (hab : a * b = b * a) (hac : a * c = c * a) (hbc : b * c = c * b) :
-    (a * b * c) * (a * b * c) = 1 :=
-  mul_self_of_commute (ab_mul_ab ha hb hab) hc (hABc hab hac hbc)
 
 private theorem mem_F_iff (_ha : a * a = 1) (_hb : b * b = 1) (_hc : c * c = 1)
     (_hab : a * b = b * a) (_hac : a * c = c * a) (_hbc : b * c = c * b) {F : Subgroup G}
@@ -207,11 +107,11 @@ private lemma Ec_mul_Ec (ha : a * a = 1) (hb : b * b = 1) (hc : c * c = 1)
   rcases hx with hx | hx | hx | hx <;> rcases hy with hy | hy | hy | hy <;>
     subst x <;> subst y
   all_goals
-    simp only [hb, hc, ab_mul_b hb, c_mul_ac hc hac, c_mul_bc hc hbc, c_mul_abc hc hab hac hbc,
-      ac_mul_c hc, ac_mul_ac ha hc hac, ac_mul_bc hc hbc, ac_mul_abc ha hc hac hbc,
+    simp only [hb, hc, mul_z_z hb, klein_bab hc hac, klein_bab hc hbc, c_mul_abc hc hab hac hbc,
+      mul_z_z hc, mul_self_of_commute ha hc hac, ac_mul_bc hc hbc, ac_mul_abc ha hc hac hbc,
       bc_mul_ac hc hab hac, bc_mul_abc hb hc hab hac hbc,
       abc_mul_ac ha hb hc hab hac hbc,
-      abc_mul_abc ha hb hc hab hac hbc]
+      sq_three ha hb hc hab hac hbc]
   all_goals simp
 
 private lemma exists_pow_of_mem_Ec {x : G}
@@ -334,7 +234,7 @@ theorem image_Esharp_subset {a b c : G} {F : Subgroup G} {N : ℕ}
     · intro h; exact ha1 (inj (p := a) (q := 1) (by simpa using h))
     · intro h; exact hb1 (inj (p := b) (q := 1) (by simpa using h))
     · rw [show (g * (a * b) * g⁻¹) * (g * a * g⁻¹) = g * ((a * b) * a) * g⁻¹
-          by group, ab_mul_a ha2 hab]
+          by group, klein_aba ha2 hab]
     · rw [pairOrder_conj g (a * b) a, pairOrder_comm (a * b) a, h2]
     · rw [pairOrder_conj g (a * b) b, pairOrder_comm (a * b) b, h3]
 

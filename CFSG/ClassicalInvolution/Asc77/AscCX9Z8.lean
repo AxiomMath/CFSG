@@ -14,7 +14,6 @@ open Matrix CFSG.ClassicalInvolution.Phan CFSG.ClassicalInvolution.Models
   CFSG.LieType.Universal.Unitary CFSG.Assembly.LowTwoRank CFSG.LieType.BorelTits
   CFSG.ClassicalInvolution.Models.SymplecticPairs
 open CFSG.ClassicalInvolution.Asc77.CX.MF2L (kappa_longBlock0 uT twGL coe_twGL coe_twGL_inv)
-open CFSG.ClassicalInvolution.ModelFacts.Orth15.OuterU4 (blockMat_four_zero)
 open CFSG.ComponentClassification.CatalogueBHigherLinearAction (slConjugation slConjugation_matrix)
 open scoped MatrixGroups
 
@@ -25,7 +24,7 @@ variable {K : Type} [Field K] {σ : K ≃+* K}
 theorem d0_descH {c t m n : K} (hc : c ≠ 0) (ht : t ≠ 0) (hσt : σ t = -t) :
     diagonal ![-1, 1, 1, 1] * descH σ c t m n =
       descH σ c t m n * blockMat 4 0 !![0, -t; -t⁻¹, 0] := by
-  rw [blockMat_four_zero]
+  rw [ModelFacts.L6C.blockMat_four_zero]
   ext i j
   fin_cases i <;> fin_cases j <;>
     simp [descH, hσt, Matrix.mul_apply, Fin.sum_univ_four] <;>

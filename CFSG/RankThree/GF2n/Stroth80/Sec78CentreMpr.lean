@@ -5,6 +5,7 @@ public import CFSG.RankThree.GF2n.Stroth80.Sec78Centre
 public import CFSG.RankThree.GF2n.Stroth80.Sec78CV
 public import CFSG.RankThree.GF2n.Stroth80.Sec310Count
 public import CFSG.RankThree.GF2n.Stroth80.Sec34CaseB
+import CFSG.Shared.RankThree.GF2n.Stroth80.Sec39Rt
 
 public section
 
@@ -66,12 +67,6 @@ theorem Ctx.pi_comm_eq (hc : Ctx M Q Z B) {T : M₀.E ≃ₗ[K] M₀.E} {l a : G
     hT a ha, sub_eq_add_neg]
 
 omit [Finite G] in
-theorem Ctx.comm_mem_Q_left (hc : Ctx M Q Z B) {l a : G} (hl : l ∈ M) (ha : a ∈ Q) :
-    ⁅l, a⁆ ∈ Q := by
-  rw [commutatorElement_def]
-  exact Q.mul_mem (hc.conj_mem_Q hl ha) (Q.inv_mem ha)
-
-omit [Finite G] in
 theorem Ctx.pi_mem_img_B_of_mem_sup (hc : Ctx M Q Z B) {y : G} (hy : y ∈ Z ⊔ B) :
     M₀.π y ∈ M₀.img B := by
   have hZQ : Z ≤ Q := hc.Z_le_Q
@@ -109,7 +104,7 @@ theorem sec7CentreMpr_of_inputs (h34 : Stroth34Statement) (h51 : Stroth51Stateme
     (stroth310Chi_of_34 h34 G M Q Z B hc n t h5 (Or.inr hs.omegaNat)).2
   have hmemW : ∀ a ∈ Q, ⁅t, a⁆ ∈ Z → a ∈ W := fun a ha hta => by
     rw [hQ1]; exact (hc.mem_Q1_iff htM).2 ⟨ha, hta⟩
-  have hBW : B ≤ W := (hc.B_le_Vt htL).trans (sec7ctr_Vt_le_Wt h34 hc h5)
+  have hBW : B ≤ W := (hc.B_le_Vt htL).trans (HS6.Vt_le_Wt h34 hc h5)
   have hMp := sec7CentreMp_of_inputs h51 h52a hA G M Q Z B hc n t hs Z0 hZ0
   have hcard := sec7ZCard_of_inputs h51 hA G M Q Z B hc n t hs Z0 hZ0
   obtain ⟨b, hb0, -, hbB, -, -⟩ := hc.dictB h

@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.HarrisLit82T1P58b3Defs
 public import CFSG.LocalAnalysis.ComponentClassification.HarrisLit82T1P58bCl
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
+import CFSG.Shared.LocalAnalysis.ComponentInitial.LinearCoverModel_2
 
 public noncomputable section
 
@@ -27,10 +29,10 @@ theorem setting_facts {G : Type} [Group G] [Finite G] {z₁ z₂ : G} (hz₁ : o
   have hz₁Z := mem_center_of_le_centralizer hKc.1 hz₁K
   obtain ⟨e⟩ := L35.nonempty_fusionZStar_quotient_equiv ↥K
   refine ⟨hKc.2.2.2, CFSG.GH74.pPrimeCore_quotient_pPrimeCore_eq_bot _ 2,
-    GSThmB.OddQuot.lieModel_of_equiv e hm,
+    LieModel.of_mulEquiv e hm,
     QuotientGroup.mk' (pPrimeCore 2 ↥K) ⟨z₁, hz₁K⟩, QuotientGroup.mk' (pPrimeCore 2 ↥K) ⟨z₂, hz₂K⟩,
-    P58b.orderOf_mk_eq_two (by rw [Subgroup.orderOf_mk]; exact hz₁), ?_,
-    P58b.orderOf_mk_eq_two (by rw [Subgroup.orderOf_mk]; exact hz₂), hz₂Z⟩
+    OddStandard.HigherRank.F3.Ident.orderOf_mk_pPrimeCore_two (by rw [Subgroup.orderOf_mk]; exact hz₁), ?_,
+    OddStandard.HigherRank.F3.Ident.orderOf_mk_pPrimeCore_two (by rw [Subgroup.orderOf_mk]; exact hz₂), hz₂Z⟩
   rw [mem_center_iff]
   intro g
   obtain ⟨g, rfl⟩ := QuotientGroup.mk'_surjective (pPrimeCore 2 ↥K) g
@@ -73,7 +75,7 @@ theorem false_of_PSL_two {X : Type} [Group X] [Finite X] (hX : IsQuasisimple X)
     (hc2 : orderOf c = 2) (hcZ : c ∈ center X) (ht2 : orderOf t = 2) (htZ : t ∉ center X) :
     False := by
   have : Group.IsPerfect X := hX.1
-  obtain ⟨-, hf, -, -, h23⟩ := P58b.admissible_of_lieModel hm
+  obtain ⟨-, hf, -, -, h23⟩ := LieModel.admissible hm
   obtain ⟨F, _, _, hFc, ⟨θ⟩⟩ := LinearCover.exists_mulEquiv_projectiveSL_of_lieModel hm
   have : Fintype F := Fintype.ofFinite F
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
@@ -115,7 +117,7 @@ theorem false_of_PSL_two {X : Type} [Group X] [Finite X] (hX : IsQuasisimple X)
   have hβZ := CFSG.LieType.CurtisTits.ker_le_center_of_isQuasisimple hG hnt
   have hpm : ∀ z ∈ β.ker, z = 1 ∨ z = -1 := fun z hz =>
     Burgoyne.C.eq_one_or_eq_neg_one hF2 z (by
-      rw [← pow_two]; exact Burgoyne.C.sq_eq_one_of_mem_center_SL (hβZ hz))
+      rw [← pow_two]; exact sq_eq_one_of_mem_center_SL (hβZ hz))
   have hc : c ∈ β.ker.map α := by rw [← hker, hη]; exact hcZ
   obtain ⟨z, hz, hzc⟩ := hc
   have hc1 : c ≠ 1 := by
@@ -201,7 +203,7 @@ theorem harris82Lemma58bThreeRow_char_two {τ : StatedLieTag}
     Harris82Lemma58bThreeRow τ n := by
   intro G _ _ z₁ z₂ _ _ _ _ L₁ _ K _ _ _ _ _ _ _ _ _ _ _ f hm
   exfalso
-  obtain ⟨-, -, h⟩ := P58b.admissible_of_lieModel hm
+  obtain ⟨-, -, h⟩ := LieModel.admissible hm
   rcases hτ with rfl | rfl | rfl
   · exact absurd h.2.1 (by norm_num)
   · exact absurd h.2.1 (by norm_num)

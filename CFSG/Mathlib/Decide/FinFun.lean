@@ -74,10 +74,6 @@ theorem zmod2_cases {P : ZMod 2 → Prop} (h0 : P 0) (h1 : P 1) : ∀ a, P a := 
   simp only [List.mem_cons, List.not_mem_nil, or_false] at this
   rcases this with rfl | rfl <;> assumption
 
-theorem zmod3_three (a : ZMod 3) : a = 0 ∨ a = 1 ∨ a = 2 := by
-  revert a
-  decide
-
 theorem zmod5_ne_zero {a : ZMod 5} (h : a ≠ 0) : a = 1 ∨ a = 2 ∨ a = 3 ∨ a = 4 := by
   revert a
   decide

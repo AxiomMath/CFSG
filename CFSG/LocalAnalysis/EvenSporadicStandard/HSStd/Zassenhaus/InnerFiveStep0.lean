@@ -4,6 +4,16 @@ public import CFSG.Permutation.FinPackDec
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HSStd.Zassenhaus.InnerYCentralizer
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HSStd.Zassenhaus.InnerPsi
 import CFSG.Mathlib.GroupTheory.PermCommute
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Mathlib.GroupTheory.Index
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Shared.Mathlib.GroupTheory.Index_3
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Alternating_2
 
 public section
 
@@ -42,16 +52,6 @@ section General
 
 variable {G : Type*} [Group G]
 
-theorem mem_of_pow_odd {H : Subgroup G} (hH : H.index = 2) {g : G} {m : ℕ}
-    (hg : g ^ (2 * m + 1) = 1) : g ∈ H := by
-  have h2 : g ^ 2 ∈ H := Subgroup.sq_mem_of_index_two hH g
-  have e : g ^ (2 * m + 1) = (g ^ 2) ^ m * g := by
-    rw [pow_succ, pow_mul]
-  rw [e] at hg
-  have : g = ((g ^ 2) ^ m)⁻¹ := eq_inv_of_mul_eq_one_right hg
-  rw [this]
-  exact H.inv_mem (H.pow_mem h2 m)
-
 theorem mem_zpowers_of_pow_five [Finite G] {C : Subgroup G} (hC : Nat.card C = 10) {c₅ : G}
     (hc : c₅ ∈ C) (hord : orderOf c₅ = 5) {d : G} (hd : d ∈ C) {k : ℕ} (hdk : d ^ (5 ^ k) = 1) :
     d ∈ zpowers c₅ := by
@@ -66,7 +66,7 @@ theorem mem_zpowers_of_pow_five [Finite G] {C : Subgroup G} (hC : Nat.card C = 1
     exact ⟨m, hm⟩
   obtain ⟨m, hm⟩ := hodd
   have : (⟨d, hd⟩ : C) ∈ (zpowers c₅).subgroupOf C := by
-    refine mem_of_pow_odd hidx (m := m) ?_
+    refine mem_of_index_two_of_pow_odd hidx (n := m) ?_
     apply Subtype.ext
     simp only [Subgroup.coe_pow, OneMemClass.coe_one]
     rw [← hm]
@@ -125,27 +125,8 @@ theorem centralizes_of_pow_three [Finite G] {N : Subgroup G} (hN : Nat.card N = 
   have : n ∈ Z := hZN ▸ hn
   exact (mem_centralizer_singleton_iff.1 this.2).symm
 
-theorem pow_five_of_mem_zpowers {x a : G} (hx : x ^ 5 = 1) (ha : a ∈ zpowers x) : a ^ 5 = 1 := by
-  obtain ⟨k, rfl⟩ := ha
-  rw [← zpow_natCast, ← zpow_mul, mul_comm, zpow_mul, zpow_natCast, hx, one_zpow]
-
-theorem base_pow {A : Type*} [Group A] (a b : A) (n : ℕ) :
-    Wreath.base a b ^ n = Wreath.base (a ^ n) (b ^ n) := by
-  induction n with
-  | zero => simp [Wreath.base_one]
-  | succ n ih => rw [pow_succ, ih, Wreath.base_mul_base, ← pow_succ, ← pow_succ]
-
 @[expose] def baseRightHom {A : Type*} [Group A] : A →* Wr2 A :=
   (SemidirectProduct.inl : A × A →* Wr2 A).comp (MonoidHom.inr A A)
-
-theorem mem_normalizer_of_forall_conj_mem [Finite G] {V : Subgroup G} {a : G}
-    (h : ∀ w ∈ V, a * w * a⁻¹ ∈ V) : a ∈ normalizer (V : Set G) := by
-  rw [mem_normalizer_iff_map_conj_eq]
-  have hle : V.map (MulAut.conj a).toMonoidHom ≤ V := by
-    rintro _ ⟨w, hw, rfl⟩
-    simpa [MulAut.conj_apply] using h w hw
-  exact Subgroup.eq_of_le_of_card_ge hle
-    (by rw [Subgroup.card_map_of_injective (MulAut.conj a).injective])
 
 theorem mem_four_cases [Finite G] {V : Subgroup G} (hV : Nat.card V = 4) {a b : G} (ha : a ∈ V)
     (hb : b ∈ V) (ha1 : a ≠ 1) (hb1 : b ≠ 1) (hab : a ≠ b) (h3 : a * b ≠ 1) {v : G} (hv : v ∈ V) :
@@ -292,7 +273,7 @@ theorem exists_order_three_normalizing [Finite G] {A V : Subgroup G}
       have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
       exact orderOf_eq_prime (by rwa [pow_two]) hu1
     omega
-  obtain ⟨v₂, hv₂V, hv₂z⟩ := IsConcreteLE.not_le_iff_exists.1 hnle
+  obtain ⟨v₂, hv₂V, hv₂z⟩ := not_le_iff_exists_mem_notMem.1 hnle
   have hv₂1 : v₂ ≠ 1 := fun h => hv₂z (h ▸ one_mem _)
   have huv₂ : u ≠ v₂ := fun h => hv₂z (h ▸ mem_zpowers u)
   have hv₂2 : v₂ * v₂ = 1 := hsq v₂ hv₂V
@@ -364,7 +345,7 @@ theorem exists_order_three_normalizing [Finite G] {A V : Subgroup G}
       have h2' : a * v₂ * a⁻¹ ∈ V := by
         rw [hv₂', hconj] at h2
         exact (hinV _).1 h2
-      refine mem_normalizer_of_forall_conj_mem fun w hw => ?_
+      refine mem_normalizer_of_forall fun w hw => ?_
       have hmulconj : a * (u * v₂) * a⁻¹ = (a * u * a⁻¹) * (a * v₂ * a⁻¹) := by group
       rcases hcases w hw with rfl | rfl | rfl | rfl
       · simp
@@ -417,11 +398,6 @@ theorem exists_order_three_normalizing [Finite G] {A V : Subgroup G}
       rfl
     rw [this]
     exact hgb
-
-theorem pow_eq_one_of_mem_zpowers {x a : G} {n : ℕ} (hx : x ^ n = 1) (ha : a ∈ zpowers x) :
-    a ^ n = 1 := by
-  obtain ⟨k, rfl⟩ := ha
-  rw [← zpow_natCast, ← zpow_mul, mul_comm, zpow_mul, zpow_natCast, hx, one_zpow]
 
 theorem eq_one_of_central_perm5 {K : Subgroup G} (e : ↥K ≃* Equiv.Perm (Fin 5)) {z : G} (hz : z ∈ K)
     (h : ∀ b ∈ K, z * b = b * z) : z = 1 := by
@@ -577,8 +553,8 @@ theorem N₅_pow_five (hf₀ : f₀ ∈ c.L₁) (h5 : orderOf f₀ = 5) {n : G} 
     n ^ 5 = 1 := by
   obtain ⟨a, ha, b, hb, rfl⟩ := mem_sup_iff_of_cm (cm_zpowers_zpowers (c.comm_f₀_ftw hf₀)) |>.1 hn
   have hab : Commute a b := (cm_zpowers_zpowers (c.comm_f₀_ftw hf₀)).comm ha hb
-  rw [hab.mul_pow, InnerFiveS0.pow_five_of_mem_zpowers (f₀_pow_five h5) ha,
-    InnerFiveS0.pow_five_of_mem_zpowers (ftw_pow_five h5) hb, one_mul]
+  rw [hab.mul_pow, pow_five_of_mem_zpowers (f₀_pow_five h5) ha,
+    pow_five_of_mem_zpowers (ftw_pow_five h5) hb, one_mul]
 
 theorem zpowers_inf_zpowers_ftw (hf₀ : f₀ ∈ c.L₁) : zpowers f₀ ⊓ zpowers (c.ftw f₀) = ⊥ := by
   rw [eq_bot_iff]
@@ -591,9 +567,9 @@ theorem card_N₅ (hf₀ : f₀ ∈ c.L₁) (h5 : orderOf f₀ = 5) : Nat.card (
   rw [card_sup_of_cm (cm_zpowers_zpowers (c.comm_f₀_ftw hf₀)) (c.zpowers_inf_zpowers_ftw hf₀),
     Nat.card_zpowers, Nat.card_zpowers, h5, orderOf_ftw h5]
 
-theorem f₀_mem_N₅ : f₀ ∈ c.N₅ f₀ := mem_sup_left (mem_zpowers _)
+theorem f₀_mem_N₅ : f₀ ∈ c.N₅ f₀ := Subgroup.mem_sup_left (mem_zpowers _)
 
-theorem ftw_mem_N₅ : c.ftw f₀ ∈ c.N₅ f₀ := mem_sup_right (mem_zpowers _)
+theorem ftw_mem_N₅ : c.ftw f₀ ∈ c.N₅ f₀ := Subgroup.mem_sup_right (mem_zpowers _)
 
 theorem fhat_mem_N₅ : c.fhat f₀ ∈ c.N₅ f₀ := mul_mem c.f₀_mem_N₅ c.ftw_mem_N₅
 
@@ -609,7 +585,7 @@ theorem c5_ne_one (hf₀ : f₀ ∈ c.L₁) (h5 : orderOf f₀ = 5) : c.c5 hf₀
   intro h
   have h2 : MulAut.conj (⟨f₀, hf₀⟩ : ↥c.L₁) = 1 := by
     apply (MulAut.congr c.eL₁).injective
-    rw [congr_conj, map_one]
+    rw [congr_conj_eq, map_one]
     exact h
   have h3 : (⟨f₀, hf₀⟩ : ↥c.L₁) = 1 := c.conj_injective_L₁ (by rw [h2, map_one])
   exact f₀_ne_one h5 (congrArg Subtype.val h3)
@@ -627,11 +603,11 @@ theorem orderOf_c5 (hf₀ : f₀ ∈ c.L₁) (h5 : orderOf f₀ = 5) : orderOf (
 
 theorem rho_f₀ (hf₀ : f₀ ∈ c.L₁) :
     c.rho ⟨f₀, c.f₀_mem_P hf₀⟩ = base (c.c5 hf₀) 1 := by
-  rw [c.rho_apply, c.pair.rho_of_mem f₀ hf₀, mapEquiv_base, map_one, congr_conj]
+  rw [c.rho_apply, c.pair.rho_of_mem f₀ hf₀, mapEquiv_base, map_one, congr_conj_eq]
 
 theorem rho_ftw (hf₀ : f₀ ∈ c.L₁) :
     c.rho ⟨c.ftw f₀, c.ftw_mem_P hf₀⟩ = base 1 (c.c5 hf₀) := by
-  rw [c.rho_apply, c.pair.rho_of_mem_conj f₀ hf₀, mapEquiv_base, map_one, congr_conj]
+  rw [c.rho_apply, c.pair.rho_of_mem_conj f₀ hf₀, mapEquiv_base, map_one, congr_conj_eq]
 
 theorem rho_fhat (hf₀ : f₀ ∈ c.L₁) :
     c.rho ⟨c.fhat f₀, c.fhat_mem_P hf₀⟩ = base (c.c5 hf₀) (c.c5 hf₀) := by
@@ -704,8 +680,8 @@ theorem mem_N₅_of_pow_eq_one (A5 : AutA6FiveFact) (hf₀ : f₀ ∈ c.L₁) (h
       simp [n', x₀, x₁]
     have hnN : (n' : G) ∈ c.N₅ f₀ := by
       rw [hnG]
-      exact mul_mem (mem_sup_left (zpow_mem (mem_zpowers _) _))
-        (mem_sup_right (zpow_mem (mem_zpowers _) _))
+      exact mul_mem (Subgroup.mem_sup_left (zpow_mem (mem_zpowers _) _))
+        (Subgroup.mem_sup_right (zpow_mem (mem_zpowers _) _))
     set a' : ↥c.P := q' * n'⁻¹ with ha'
     have ha1 : c.rho a' = 1 := by
       rw [ha', map_mul, map_inv, hρn, mul_inv_cancel]
@@ -958,9 +934,6 @@ theorem commute_of_fixes_fhat (e : FiveEnv c) (A5 : AutA6FiveFact) (hf₀ : f₀
         _ = c.ftw f₀ * w := by rw [h4]
   · exact (c.swap_case_false e A5 hf₀ h5 hwL hwP hww hwf hn).elim
 
-theorem alt5_pow_four : ∀ σ : alternatingGroup (Fin 5), σ ^ 4 = 1 → σ * σ = 1 := by
-  decide +kernel
-
 theorem sq_eq_one_of_card_four {A : Subgroup G} (eA : ↥A ≃* alternatingGroup (Fin 5)) {V : Subgroup G}
     (hVA : V ≤ A) (hV : Nat.card V = 4) {w : G} (hw : w ∈ V) : w * w = 1 := by
   have h4 : (⟨w, hw⟩ : ↥V) ^ 4 = 1 := by
@@ -971,7 +944,7 @@ theorem sq_eq_one_of_card_four {A : Subgroup G} (eA : ↥A ≃* alternatingGroup
     congr 1
     apply Subtype.ext
     exact congrArg (fun z : ↥V => (z : G)) h4
-  have h6 := alt5_pow_four _ h5
+  have h6 := OddStandard.Seitz77.A5SylowAux.mul_self_eq_one_of_pow_four _ h5
   rw [← map_mul, ← map_one eA] at h6
   have := eA.injective h6
   exact congrArg Subtype.val this
@@ -1120,13 +1093,13 @@ theorem mem_C0_of_pow_odd {g : G} (hg : g ∈ centralizer ({c.x * c.xt} : Set G)
     omega
   have : (⟨g, hg⟩ : ↥(centralizer ({c.x * c.xt} : Set G))) ∈
       c.C0.subgroupOf (centralizer ({c.x * c.xt} : Set G)) :=
-    InnerFiveS0.mem_of_pow_odd hidx (m := m) (Subtype.ext (by simpa using h))
+    mem_of_index_two_of_pow_odd hidx (n := m) (Subtype.ext (by simpa using h))
   exact this
 
 theorem Bsub_inf_Btsub : c.Bsub ⊓ c.Btsub = ⊥ := by
   rw [eq_bot_iff]
   intro z hz
-  have : z ∈ (c.Asub ⊔ c.Bsub) ⊓ c.Btsub := ⟨mem_sup_right hz.1, hz.2⟩
+  have : z ∈ (c.Asub ⊔ c.Bsub) ⊓ c.Btsub := ⟨Subgroup.mem_sup_right hz.1, hz.2⟩
   rw [c.AB_inf_Bt] at this
   exact this
 
@@ -1152,8 +1125,8 @@ theorem dec_B_unique {b₁ b₂ b₁' b₂' : G} (hb₁ : b₁ ∈ c.Bsub) (hb�
 theorem exponent_three_Asub {a : G} (ha : a ∈ c.Asub) : a ^ 3 = 1 := by
   obtain ⟨p, hp, q, hq, rfl⟩ := (mem_sup_iff_of_cm c.cm_x_xt).1 ha
   have hpq : Commute p q := c.cm_x_xt.comm hp hq
-  rw [hpq.mul_pow, InnerFiveS0.pow_eq_one_of_mem_zpowers c.x_cube hp,
-    InnerFiveS0.pow_eq_one_of_mem_zpowers c.xt_cube hq, one_mul]
+  rw [hpq.mul_pow, pow_eq_one_of_mem_zpowers c.x_cube hp,
+    pow_eq_one_of_mem_zpowers c.xt_cube hq, one_mul]
 
 theorem dec5 {g : G} (hg : g ∈ c.C0) (hg5 : g ^ 5 = 1) :
     ∃ b ∈ c.Bsub, ∃ b' ∈ c.Btsub, g = b * b' ∧ b ^ 5 = 1 ∧ b' ^ 5 = 1 := by
@@ -1167,7 +1140,7 @@ theorem dec5 {g : G} (hg : g ∈ c.C0) (hg5 : g ^ 5 = 1) :
       refine mem_inf.2 ⟨?_, pow_mem hb' 5⟩
       have : b' ^ 5 = (a ^ 5 * b ^ 5)⁻¹ := eq_inv_of_mul_eq_one_right hg5
       rw [this]
-      exact inv_mem (mul_mem (mem_sup_left (pow_mem ha 5)) (mem_sup_right (pow_mem hb 5)))
+      exact inv_mem (mul_mem (Subgroup.mem_sup_left (pow_mem ha 5)) (Subgroup.mem_sup_right (pow_mem hb 5)))
     rw [c.AB_inf_Bt, mem_bot] at h1
     exact h1
   rw [hb'5, mul_one] at hg5
@@ -1256,7 +1229,7 @@ theorem exists_sylow_eq {φ : G} (hφ5 : orderOf φ = 5) (hφt : t * φ * t⁻¹
     have hb'z : b' ∈ zpowers β' :=
       InnerFiveS0.mem_zpowers_of_commute_five c.eBt.symm hβ' hb' hβ'5 hβ'1 hb'5 hb'β'
     rw [hxeq]
-    exact mul_mem (mem_sup_left hbz) (mem_sup_right hb'z)
+    exact mul_mem (Subgroup.mem_sup_left hbz) (Subgroup.mem_sup_right hb'z)
   exact Subgroup.eq_of_le_of_card_ge hMW (by rw [hW, hM])
 
 theorem y_cube : (c.x * c.xt) ^ 3 = 1 := by
@@ -1695,7 +1668,7 @@ theorem card_P_inf_centralizer_N₅ (e : FiveEnv c) (A5 : AutA6FiveFact) (hf₀ 
       exact mem_centralizer_singleton_iff.1 (hle hn)
   have hsurj : Function.Surjective c.rho := MonoidHom.range_eq_top.1 e.hρ
   rw [← Nat.card_congr (subgroupOfEquivOfLe (inf_le_left : c.P ⊓ centralizer (c.N₅ f₀ : Set G) ≤
-    c.P)).toEquiv, hcomap, card_comap_of_surj c.rho hsurj, c.card_ker_rho, c.card_Cw A5 hf₀ h5]
+    c.P)).toEquiv, hcomap, card_comap_of_surjective c.rho hsurj, c.card_ker_rho, c.card_Cw A5 hf₀ h5]
 
 end InnerD8ConfigC
 

@@ -39,7 +39,7 @@ private theorem BadA.exists_line_of_fusion (D : BadA hc n t Y) {c : G}
     rwa [hYQ] at h
   have hA₀ : Q ⊓ QB Y ⊓ Vt M (LB M Q B) B Z t ⊓ Subgroup.centralizer ({c} : Set G) ≤
       Q ⊓ QB Y ⊓ Subgroup.centralizer ({c} : Set G) := fun _ ha => ⟨ha.1.1, ha.2⟩
-  have hcY_card : Nat.card Y = Nat.card Z := by rw [hgY, card_conjSubgroup]
+  have hcY_card : Nat.card Y = Nat.card Z := by rw [hgY, natCard_conjSubgroup]
   have hcard : Nat.card K * Nat.card ↥(Q ⊓ QB Y ⊓ Vt M (LB M Q B) B Z t ⊓
       Subgroup.centralizer ({c} : Set G)) ≤
       Nat.card ↥(Q ⊓ QB Y ⊓ Subgroup.centralizer ({c} : Set G)) := by
@@ -155,8 +155,8 @@ theorem BadA.not_isRoot_comm_mul (D : BadA hc n t Y) {c : G} (hc' : Adm103 M Q Z
     apply D.ht.Vt_le_Tt D.h34 D.H
     have e : ⁅t, c⁆ = (⁅t, c⁆ * b * z) * z⁻¹ * b⁻¹ := by group
     rw [e]
-    exact (Vt _ _ _ _ _).mul_mem ((Vt _ _ _ _ _).mul_mem (sec39_Z_le_Vt h)
-      ((Vt _ _ _ _ _).inv_mem (sec39_Z_le_Vt hz))) ((Vt _ _ _ _ _).inv_mem hb.2)
+    exact (Vt _ _ _ _ _).mul_mem ((Vt _ _ _ _ _).mul_mem (aux_Z_le_Vt h)
+      ((Vt _ _ _ _ _).inv_mem (aux_Z_le_Vt hz))) ((Vt _ _ _ _ _).inv_mem hb.2)
   obtain ⟨k, hk, hkx⟩ := hc.hyp.exists_conj_eq_mul hmemQ hmemZ (Z.mul_mem (Z.inv_mem hz) hz₁)
   obtain ⟨a, ha, haV, g'', haR, har⟩ := D.exists_root_mul hc''
   have ha1 : a ≠ 1 := fun h => haV (h ▸ (Vt _ _ _ _ _).one_mem)

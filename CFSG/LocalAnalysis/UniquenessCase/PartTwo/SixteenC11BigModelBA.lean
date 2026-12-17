@@ -42,15 +42,6 @@ namespace CFSG.LocalAnalysis.UniquenessCase.PartTwo
 
 open Subgroup
 
-theorem s16c11_big_modelb_map_subtype_normalizer {U : Type*} [Group U]
-    (K : Subgroup U) (Y' : Subgroup ↥K) (hY' : Y'.Normal) :
-    K ≤ Subgroup.normalizer (Y'.map K.subtype : Set U) := by
-  rw [Subgroup.le_set_normalizer_iff]
-  intro k hk y hy
-  obtain ⟨y', hy', rfl⟩ := Subgroup.mem_map.mp hy
-  exact Subgroup.mem_map.mpr ⟨⟨k, hk⟩ * y' * ⟨k, hk⟩⁻¹, hY'.conj_mem y' hy' ⟨k, hk⟩,
-    by simp [map_mul, map_inv]⟩
-
 theorem s16c11_big_modelb_three_card {U : Type*} [Group U]
     {K : Subgroup U} (s : ↥K ≃* Equiv.Perm (Fin 3)) :
     Nat.card (((alternatingGroup (Fin 3)).comap s.toMonoidHom).map K.subtype) = 3 := by

@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec5OFacts
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Induction.Chain.Cover
+import CFSG.Shared.Milestones.OO_odd_order_solvable
 
 public section
 
@@ -28,7 +29,7 @@ theorem asc82FactQCent6_of_finite (hfin : U43OddAutTwoPlusCent) : Asc82FactQCent
   have hq : IsQuasisimple ↥L := hL.1
   have htwo : IsTwoU43 (↥L ⧸ oddCore ↥L) := hL.2
   have hOZ : oddCore ↥L ≤ Subgroup.center ↥L :=
-    CFSG.EvenSporadicStandard.Induction.oddCore_le_center_of_isQuasisimple hq
+    EvenSporadicStandard.Induction.Hyp.oddCore_le_center hq
   have hOZ' : oddCoreIn L ≤ centerIn L := by
     rw [oddCoreIn, centerIn, CFSG.inSubgroup]
     exact Subgroup.map_mono hOZ

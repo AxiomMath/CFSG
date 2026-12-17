@@ -24,10 +24,6 @@ open CFSG.LocalAnalysis.UniquenessCase.PartTwo.GF2Perm (PermWitness)
 open CFSG.LocalAnalysis.UniquenessCase.PartTwo.Inputs1719.OddLie
 
 
-private theorem card_sl2_galoisField_three : Nat.card (SL(2, GaloisField 3 1)) = 24 := by
-  rw [CFSG.SL2MinimalFaithful.card_specialLinearGroup_fin_two, GaloisField.card 3 1 one_ne_zero]
-  norm_num
-
 private theorem subgroupMap_injective_of_fundamental {X : Type} [Group X] {p : ℕ}
     [Fact p.Prime] {t : StatedLieTag} {n e : ℕ} (_hp2 : p ≠ 2) (hfund : IsFundTag t)
     (hadm : StatedLieAdmissible t n p e) (hA1 : ¬ (t = .PSL ∧ n = 2))
@@ -116,7 +112,7 @@ private theorem card_fund_g2 {k : ℕ} (_hadm : StatedLieAdmissible .G2 k 3 1)
   obtain ⟨eR⟩ : Nonempty (↥R ≃* SL(2, GaloisField 3 1)) :=
     CFSG.ClassicalInvolution.Disconnected.AschTight.S19Q.nonempty_equiv_sl2_fund_g2
       (p := 3) (e := 1) hR
-  exact (Nat.card_congr eR.toEquiv).trans card_sl2_galoisField_three
+  exact (Nat.card_congr eR.toEquiv).trans Q3.Q3Z.card_sl2_three
 
 private theorem card_fund_other {t : StatedLieTag} {k : ℕ} (hfund : IsFundTag t)
     (hadm : StatedLieAdmissible t k 3 1) (hG2 : t ≠ .G2) (hD4 : t ≠ .trialityD4)
@@ -124,7 +120,7 @@ private theorem card_fund_other {t : StatedLieTag} {k : ℕ} (hfund : IsFundTag 
     Nat.card R = 24 := by
   obtain ⟨eR⟩ := CFSG.ClassicalInvolution.ModelFacts.nonempty_equiv_sl2_of_mem_fundamentalSubgroups
     (p := 3) (e := 1) (by norm_num) hfund hadm hG2 hD4 hR
-  rw [Nat.card_congr eR.toEquiv, card_sl2_galoisField_three]
+  rw [Nat.card_congr eR.toEquiv, Q3.Q3Z.card_sl2_three]
 
 private theorem exists_commuting_fund_trialityD4_long {k : ℕ}
     (hfund : IsFundTag .trialityD4) (hadm : StatedLieAdmissible .trialityD4 k 3 1)
@@ -136,10 +132,10 @@ private theorem exists_commuting_fund_trialityD4_long {k : ℕ}
       Commutes R S ∧ Nat.card R = 24 := by
   obtain ⟨_, _, _, hext⟩ :=
     CFSG.ClassicalInvolution.ModelFacts.hasBruhatDatum .trialityD4 k 3 1 Fact.out
-      (CFSG.ClassicalInvolution.Asc77.ih8_isFundTag_mf hfund) hadm
+      (Asc77.isFundTag_modelFacts hfund) hadm
   have hjl :=
     CFSG.ClassicalInvolution.ModelFacts.isLongestRoot_single .trialityD4 k 3 1 Fact.out
-      (CFSG.ClassicalInvolution.Asc77.ih8_isFundTag_mf hfund) hadm j hj
+      (Asc77.isFundTag_modelFacts hfund) hadm j hj
   have hA := (modelUniv .trialityD4 k 3 1 Fact.out).D.isFiniteType
   set wi := (coxeterMatrix hA).toCoxeterSystem.simple i with hwi
   set wj := (coxeterMatrix hA).toCoxeterSystem.simple j with hwj
@@ -154,12 +150,12 @@ private theorem exists_commuting_fund_trialityD4_long {k : ℕ}
   have h2 : weylAction hA wj (Pi.single j 1 + 3 • Pi.single i 1) =
       2 • Pi.single j 1 + 3 • Pi.single i 1 := by
     rw [hwj, weylAction_simple, reflection_apply_coroot, map_add, map_nsmul, coroot_single,
-      coroot_single, hAji, hA.apply_self]
+      coroot_single, hAji, hA.isGeneralizedCartan.diag]
     module
   rw [h1, h2] at hγ
   have hc0 : coroot (modelUniv .trialityD4 k 3 1 Fact.out).D.cartan i
       (2 • Pi.single j 1 + 3 • Pi.single i 1) = 0 := by
-    rw [map_add, map_nsmul, map_nsmul, coroot_single, coroot_single, hAij, hA.apply_self]
+    rw [map_add, map_nsmul, map_nsmul, coroot_single, coroot_single, hAij, hA.isGeneralizedCartan.diag]
     norm_num
   have hδ : (Pi.single i 1 : Fin (modelUniv .trialityD4 k 3 1 Fact.out).D.rank → ℤ) ∈
       (modelUniv .trialityD4 k 3 1 Fact.out).D.roots :=
@@ -178,7 +174,7 @@ private theorem exists_commuting_fund_trialityD4_long {k : ℕ}
       (conjSub_one R₀) ▸ CFSG.ClassicalInvolution.ModelFacts.fundamentalSL2_of_isFundTag
         (p := 3) (e := 1) (by norm_num) hfund hadm
         (1 : (modelUniv .trialityD4 k 3 1 Fact.out).K) _ hγ
-    rw [Nat.card_congr eR.toEquiv, card_sl2_galoisField_three]
+    rw [Nat.card_congr eR.toEquiv, Q3.Q3Z.card_sl2_three]
   exact ⟨R₀, hR₀, _,
     ⟨1, Pi.single i 1, Or.inr (Or.inr (And.intro rfl hδ)), (conjSub_one _).symm⟩, hc, hcard⟩
 

@@ -9,6 +9,9 @@ import CFSG.GH74.KGroups.L3EpsAutDiag
 import CFSG.HardMathSupport.Solomon.Coordinator.L3BTorusPSU
 import CFSG.RankThree.PartTwo.Sec4.Ronan148VLinTorus
 public import CFSG.GH74.KGroups.L3EpsTest
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Shared.ClassicalGroups.UnitaryFlag.GroupData
+import CFSG.Shared.Mathlib.Algebra.Group.End
 
 public section
 
@@ -98,11 +101,6 @@ theorem omega_inf_central_of_normalizer_pow {A : Type*} [Group A] [Finite A] {r 
   have this' : b * a = a * b := by simpa [← mul_assoc] using this
   exact this'.symm
 
-theorem conj_mul_conj_inv {X : Type*} [Group X] (b : MulAut X) (s : X) :
-    b * MulAut.conj s * b⁻¹ = MulAut.conj (b s) := by
-  ext x
-  simp [MulAut.conj_apply]
-
 theorem omega_inner_central_of_normalizer_pow {X : Type*} [Group X] [Finite X]
     (hcen : Subgroup.center X = ⊥) {r : ℕ} [Fact r.Prime] (S₀ : Subgroup X)
     (hS₀ : Nat.card S₀ = r ^ (Nat.card X).factorization r) (N : ℕ) (hN : Nat.Coprime r N)
@@ -147,13 +145,13 @@ theorem omega_inner_central_of_normalizer_pow {X : Type*} [Group X] [Finite X]
   have hbS : ∀ s ∈ S₀, b s ∈ S₀ := by
     intro s hs
     have h1 := hb _ (Subgroup.mem_map_of_mem _ hs)
-    rw [conj_mul_conj_inv] at h1
+    rw [Fischer.mul_conj_mul_inv] at h1
     obtain ⟨s', hs', hs'e⟩ := Subgroup.mem_map.mp h1
     rw [← hinj hs'e]
     exact hs'
   have hfix := hact b hbS t₀ ht₀ ht₀r
   have h2 : b ^ N * MulAut.conj t₀ * (b ^ N)⁻¹ = MulAut.conj t₀ := by
-    rw [conj_mul_conj_inv, hfix]
+    rw [Fischer.mul_conj_mul_inv, hfix]
   calc b ^ N * MulAut.conj t₀ = (b ^ N * MulAut.conj t₀ * (b ^ N)⁻¹) * b ^ N := by group
     _ = MulAut.conj t₀ * b ^ N := by rw [h2]
 
@@ -366,21 +364,21 @@ private theorem omcpl_factorization_projectiveSL {F : Type} [Field F] [Finite F]
       show Finset.Icc 2 3 = ({2, 3} : Finset ℕ) by decide,
       Finset.prod_pair (by norm_num)] at h
     exact h
-  have hq2m1 : q ^ 2 - 1 ≠ 0 := Nat.sub_ne_zero_of_lt (one_lt_pow' (show 1 < q by omega) (by norm_num : (2:ℕ) ≠ 0))
-  have hq3m1 : q ^ 3 - 1 ≠ 0 := Nat.sub_ne_zero_of_lt (one_lt_pow' (show 1 < q by omega) (by norm_num : (3:ℕ) ≠ 0))
+  have hq2m1 : q ^ 2 - 1 ≠ 0 := Nat.sub_ne_zero_of_lt (one_lt_pow (show 1 < q by omega) (by norm_num : (2:ℕ) ≠ 0))
+  have hq3m1 : q ^ 3 - 1 ≠ 0 := Nat.sub_ne_zero_of_lt (one_lt_pow (show 1 < q by omega) (by norm_num : (3:ℕ) ≠ 0))
   have hfac2 : (q ^ 2 - 1).factorization r = (q - 1).factorization r := by
     have h : q ^ 2 - 1 = (q - 1) * (q + 1) := by
       rw [Nat.sub_mul, one_mul]
       have h : q * (q + 1) = q ^ 2 + q := by ring
       rw [h]; omega
-    rw [h, Nat.factorization_mul (by omega) (by omega), Finsupp.add_apply,
+    rw [h, Nat.factorization_mul (by omega) (by omega), add_apply,
       Nat.factorization_eq_zero_of_not_dvd hrq1, add_zero]
   have hfac3 : (q ^ 3 - 1).factorization r = (q - 1).factorization r := by
     have h : q ^ 3 - 1 = (q - 1) * (q ^ 2 + q + 1) := by
       rw [Nat.sub_mul, one_mul]
       have h : q * (q ^ 2 + q + 1) = q ^ 3 + q ^ 2 + q := by ring
       rw [h]; omega
-    rw [h, Nat.factorization_mul (by omega) (by nlinarith [hq2]), Finsupp.add_apply,
+    rw [h, Nat.factorization_mul (by omega) (by nlinarith [hq2]), add_apply,
       Nat.factorization_eq_zero_of_not_dvd hrq2, add_zero]
   have hfacq : (q ^ 3).factorization r = 0 :=
     Nat.factorization_eq_zero_of_not_dvd fun h => hrq (hr.dvd_of_dvd_pow h)
@@ -388,14 +386,14 @@ private theorem omcpl_factorization_projectiveSL {F : Type} [Field F] [Finite F]
       2 * (q - 1).factorization r := by
     rw [hSL, Nat.factorization_mul (pow_ne_zero 3 (by omega)) (mul_ne_zero hq2m1 hq3m1),
       Nat.factorization_mul hq2m1 hq3m1]
-    simp only [Finsupp.add_apply]
+    simp only [add_apply]
     rw [hfacq, hfac2, hfac3]
     ring
   have hPf : (Nat.card (projectiveSL 3 F)).factorization r =
       (Nat.card (SpecialLinearGroup (Fin 3) F)).factorization r := by
     have h := congrArg (fun n => n.factorization r) hPZ
     rw [Nat.factorization_mul (Nat.card_pos.ne') (Nat.card_pos.ne'),
-      Finsupp.add_apply, Nat.factorization_eq_zero_of_not_dvd hrZ, add_zero] at h
+      add_apply, Nat.factorization_eq_zero_of_not_dvd hrZ, add_zero] at h
     exact h
   rw [hPf, hSfac]
 
@@ -729,15 +727,6 @@ section
 open CFSG.LocalAnalysis.ComponentInitial.UnitaryHigher CFSG.HardMathSupport.Solomon.Coordinator
   CFSG.ClassicalGroups.UnitaryFlag
 
-private theorem omcpu_isPrimeFormGram_one {K : Type} [Field K] :
-    IsPrimeFormGram (1 : GL (Fin 3) K) where
-  symm := by simp
-  prime := by
-    intro i j
-    by_cases h : i = j
-    · subst h; simp
-    · simp [h]
-
 private noncomputable def omcpu_prodHom {K : Type} [Field K] :
     (Fin 3 → Kˣ) →* Kˣ where
   toFun d := ∏ i, d i
@@ -963,14 +952,14 @@ private theorem omcpu_factorization_numerator {q r : ℕ} (hr : r.Prime) (hr5 : 
   have hm1fac : (q - 1).factorization r = 0 :=
     Nat.factorization_eq_zero_of_not_dvd (omcpu_not_dvd_sub_one hr hr5 hq2 hdvd)
   have hsqm1fac : (q ^ 2 - 1).factorization r = (q + 1).factorization r := by
-    rw [hsq, Nat.factorization_mul hq1m hq1p, Finsupp.add_apply, hm1fac, zero_add]
+    rw [hsq, Nat.factorization_mul hq1m hq1p, add_apply, hm1fac, zero_add]
   have hcu2fac : (q ^ 2 - q + 1).factorization r = 0 :=
     Nat.factorization_eq_zero_of_not_dvd (omcpu_not_dvd_sq_sub_add_one hr hr5 hq2 hdvd)
   have hcufac : (q ^ 3 + 1).factorization r = (q + 1).factorization r := by
-    rw [omcpu_cube_add_one hq2, Nat.factorization_mul hq1p hq2m1', Finsupp.add_apply,
+    rw [omcpu_cube_add_one hq2, Nat.factorization_mul hq1p hq2m1', add_apply,
       hcu2fac, add_zero]
-  rw [Nat.factorization_mul (mul_ne_zero hq3 hq2m1) hq3p1, Finsupp.add_apply,
-    Nat.factorization_mul hq3 hq2m1, Finsupp.add_apply, hq3fac, hsqm1fac, hcufac]
+  rw [Nat.factorization_mul (mul_ne_zero hq3 hq2m1) hq3p1, add_apply,
+    Nat.factorization_mul hq3 hq2m1, add_apply, hq3fac, hsqm1fac, hcufac]
   ring
 
 private theorem omcpu_factorization_psu {p f : ℕ} {K : Type} [Field K]
@@ -1002,7 +991,7 @@ private theorem omcpu_factorization_psu {p f : ℕ} {K : Type} [Field K]
   have hgne : Nat.gcd 3 (p ^ f + 1) ≠ 0 := (Nat.gcd_pos_of_pos_left _ (by norm_num)).ne'
   calc (Nat.card (unitaryPSU h 3)).factorization r
       = (Nat.card (unitaryPSU h 3) * Nat.gcd 3 (p ^ f + 1)).factorization r := by
-        rw [Nat.factorization_mul hne hgne, Finsupp.add_apply, hgcd0, add_zero]
+        rw [Nat.factorization_mul hne hgne, add_apply, hgcd0, add_zero]
     _ = ((p ^ f) ^ 3 * ((p ^ f) ^ 2 - 1) * ((p ^ f) ^ 3 + 1)).factorization r := by
         rw [hmain]
     _ = 2 * (p ^ f + 1).factorization r := hfac
@@ -1014,7 +1003,7 @@ private theorem omcpu_factorization_P {p f : ℕ} {K : Type} [Field K]
       2 * (p ^ f + 1).factorization r := by
   have hcard : Nat.card (primeFormP h (omcpu_G K)) = Nat.card (unitaryPSU h 3) := by
     obtain ⟨e⟩ := nonempty_primeFormP_mulEquiv (h := h) (C := (1 : GL (Fin 3) K))
-      omcpu_isPrimeFormGram_one
+      RankThreeTheoremC.KFactProofs.Stroth.AlmostSimple.isPrimeFormGram_one_three
     exact Nat.card_congr e.toEquiv
   rw [hcard]
   exact omcpu_factorization_psu h hr hr5 hrq
@@ -1354,7 +1343,7 @@ private theorem omcpu_permPow_pow_r {M : Type*} [CommMonoid M] {r : ℕ}
   rw [show omcpl_permPow w u v i = v (w i) ^ u from rfl, ← pow_mul, mul_comm, pow_mul,
     hv, one_pow]
 
-private theorem omcpu_psu3 {p f : ℕ} {K : Type} [Field K] [Finite K] (h : UnitaryFieldData p f K)
+public theorem omcpu_psu3 {p f : ℕ} {K : Type} [Field K] [Finite K] (h : UnitaryFieldData p f K)
     {r : ℕ} [Fact r.Prime] (hr5 : 5 ≤ r) (hrq : r ∣ p ^ f + 1) :
     ∃ S₀ : Subgroup (primeFormP h ((1 : GL (Fin 3) K) : Matrix (Fin 3) (Fin 3) K)),
       Nat.card S₀ = r ^ (Nat.card (primeFormP h ((1 : GL (Fin 3) K) :
@@ -1363,7 +1352,7 @@ private theorem omcpu_psu3 {p f : ℕ} {K : Type} [Field K] [Finite K] (h : Unit
         (∀ s ∈ S₀, b s ∈ S₀) → ∀ t ∈ S₀, t ^ r = 1 → (b ^ (6 * (r - 1))) t = t := by
   classical
   have hr : r.Prime := Fact.out
-  let hC : IsPrimeFormGram (1 : GL (Fin 3) K) := omcpu_isPrimeFormGram_one
+  let hC : IsPrimeFormGram (1 : GL (Fin 3) K) := RankThreeTheoremC.KFactProofs.Stroth.AlmostSimple.isPrimeFormGram_one_three
   have hm : r ^ (p ^ f + 1).factorization r ∣ p ^ f + 1 := omcpu_hra hr hrq
   have hm3 : Nat.Coprime (r ^ (p ^ f + 1).factorization r) 3 := by
     have hr3 : ¬ r ∣ 3 := by
@@ -1445,16 +1434,6 @@ private theorem omcpu_psu3 {p f : ℕ} {K : Type} [Field K] [Finite K] (h : Unit
   rw [hb', hBiter (6 * (r - 1)), hiter (6 * (r - 1)), hN]
 
 end
-
-open CFSG.LocalAnalysis.ComponentInitial CFSG.LocalAnalysis.ComponentInitial.UnitaryHigher in
-theorem psu3_torus_leaf {p f : ℕ} {K : Type} [Field K] [Finite K] (h : UnitaryFieldData p f K)
-    {r : ℕ} [Fact r.Prime] (hr5 : 5 ≤ r) (hrq : r ∣ p ^ f + 1) :
-    ∃ S₀ : Subgroup (primeFormP h ((1 : GL (Fin 3) K) : Matrix (Fin 3) (Fin 3) K)),
-      Nat.card S₀ = r ^ (Nat.card (primeFormP h ((1 : GL (Fin 3) K) :
-        Matrix (Fin 3) (Fin 3) K))).factorization r ∧
-      ∀ b : MulAut (primeFormP h ((1 : GL (Fin 3) K) : Matrix (Fin 3) (Fin 3) K)),
-        (∀ s ∈ S₀, b s ∈ S₀) → ∀ t ∈ S₀, t ^ r = 1 → (b ^ (6 * (r - 1))) t = t := by
-  exact omcpu_psu3 h hr5 hrq
 
 private theorem omcoma_center_eq_bot_of_simple {X : Type*} [Group X] [IsSimpleGroup X]
     {p k : ℕ} (hp : p.Prime) (hk : 1 ≤ k) (hfac : (Nat.card X).factorization p = 3 * k) :
@@ -1573,7 +1552,7 @@ theorem omega_inner_central_psu_three_two_pow {X : Type} [Group X] [Finite X] {n
         (CFSG.LocalAnalysis.ComponentInitial.UnitaryHigher.nonempty_primeFormP_mulEquiv hU
           (CFSG.LocalAnalysis.ComponentInitial.UnitaryHigher.isPrimeFormGram_one
             (n := 3) (K := K)))).symm
-  obtain ⟨S₀, hS₀card, hS₀leaf⟩ := psu3_torus_leaf hU h5 hdvd
+  obtain ⟨S₀, hS₀card, hS₀leaf⟩ := omcpu_psu3 hU h5 hdvd
   obtain ⟨S₀', hS₀'card, hS₀'act⟩ := omcoma_transport_leaf e' S₀ hS₀card hS₀leaf
   exact omega_inner_central_of_normalizer_pow hcen S₀' hS₀'card (6 * (r - 1))
     (omcoma_coprime_six_mul_pred hr h5) hS₀'act R hR hsyl

@@ -7,6 +7,9 @@ import CFSG.RankThree.PartOne.KFCL.L4Block
 import CFSG.LocalAnalysis.UniquenessCase.UC6S846b
 import CFSG.LocalAnalysis.EvenBN.Tits.N.P3Frob
 import CFSG.Quasithin.EmptyFaithful.SBd5Perf
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Open.LocalVocabulary
 
 public section
 
@@ -62,7 +65,7 @@ theorem uc22k_lside {e : ℕ} (hF : Fintype.card F = 2 ^ e) (he : 2 ≤ e)
   have hHL : H ≤ normalizer (L : Set G) := sup_le le_normalizer hSL
   have hHV : H ≤ normalizer (V : Set G) := sup_le hLV hSV
   have hHW₁ : H ≤ normalizer ((⁅V, L⁆ : Subgroup G) : Set G) := fun h hh =>
-    CFSG.Quasithin.SBd5.mem_normalizer_commutator_of (hHV hh) (hHL hh)
+    mem_normalizer_commutator_of_mem (hHV hh) (hHL hh)
   have hWV : ⁅V, L⁆ ≤ V := Subgroup.le_normalizer_iff_commutator_le_left.mp hLV
   set α' : ↥L →* Matrix.SpecialLinearGroup (Fin 2) F := (slEquiv F).symm.toMonoidHom.comp α with hα'def
   have hα' : Function.Surjective α' := (slEquiv F).symm.surjective.comp hα
@@ -72,7 +75,7 @@ theorem uc22k_lside {e : ℕ} (hF : Fintype.card F = 2 ^ e) (he : 2 ≤ e)
     rw [hβα l u v h, hα'def, MonoidHom.comp_apply, MulEquiv.coe_toMonoidHom, coe_slEquiv_symm]
   have hHW01 : ∀ g ∈ H, ∀ w ∈ ⁅V, L⁆ ⊓ centralizer (L : Set G), g * w * g⁻¹ ∈ ⁅V, L⁆ ⊓ centralizer (L : Set G) :=
     fun g hg w hw => ⟨(Subgroup.mem_normalizer_iff.mp (hHW₁ hg) w).mp hw.1,
-      (Subgroup.mem_normalizer_iff.mp (mem_normalizer_centralizer (hHL hg)) w).mp hw.2⟩
+      (Subgroup.mem_normalizer_iff.mp (mem_normalizer_centralizer_of_mem_normalizer (hHL hg)) w).mp hw.2⟩
   have hcongr : ∀ (g : ↥H) (u v : ↥⁅V, L⁆), β u = β v → β (act hHW₁ g u) = β (act hHW₁ g v) := by
     intro g u v huv
     have h1 : u⁻¹ * v ∈ β.ker := by
@@ -191,7 +194,7 @@ theorem uc22k_lside {e : ℕ} (hF : Fintype.card F = 2 ^ e) (he : 2 ≤ e)
   have hQ'n : Q'.Normal := by
     refine ⟨fun n hn g => ?_⟩
     obtain ⟨q, hq, rfl⟩ := hn
-    have hgN := UC6S846.normalizer_le_normalizer_pCoreOf L (hHL g.2)
+    have hgN := RankThree.PartTwo.Sec19.SimsTheoremC.normalizer_le_normalizer_pCoreOf L (hHL g.2)
     have h1 : (g : G) * ((q : ↥L) : G) * (g : G)⁻¹ ∈ CFSG.Open.pCoreOf 2 L :=
       (mem_normalizer_iff.mp hgN _).mp ⟨q, hq, rfl⟩
     exact hQ'mem _ h1
@@ -283,15 +286,15 @@ theorem uc22k_lside {e : ℕ} (hF : Fintype.card F = 2 ^ e) (he : 2 ≤ e)
         have h3 : l * (a * q) * l⁻¹ = (a * (a⁻¹ * l * a⁻¹⁻¹ * l⁻¹)) * (l * q * l⁻¹) := by
           rw [← h1]; group
         rw [h3]
-        exact Subgroup.mul_mem _ (Subgroup.mul_mem _ (mem_sup_left ha) (mem_sup_right h2))
-          (mem_sup_right (hQ'n.conj_mem q hq l))
+        exact Subgroup.mul_mem _ (Subgroup.mul_mem _ (Subgroup.mem_sup_left ha) (Subgroup.mem_sup_right h2))
+          (Subgroup.mem_sup_right (hQ'n.conj_mem q hq l))
       · rw [le_normalizer_iff]
         intro s hs x hx
         rw [← SetLike.mem_coe, Subgroup.mul_normal] at hx
         obtain ⟨a, ha, q, hq, rfl⟩ := hx
         have h3 : s * (a * q) * s⁻¹ = (s * a * s⁻¹) * (s * q * s⁻¹) := by group
         rw [h3]
-        refine Subgroup.mul_mem _ (mem_sup_left ⟨?_, ?_⟩) (mem_sup_right (hQ'n.conj_mem q hq s))
+        refine Subgroup.mul_mem _ (Subgroup.mem_sup_left ⟨?_, ?_⟩) (Subgroup.mem_sup_right (hQ'n.conj_mem q hq s))
         · exact S'.mul_mem (S'.mul_mem hs ha.1) (S'.inv_mem hs)
         · exact (inferInstance : φ.ker.Normal).conj_mem a ha.2 s
     exact le_sup_left.trans (CFSG.LieType.BorelTits.le_pCore 2 hXn hX2)
@@ -378,7 +381,7 @@ theorem uc22k_lside {e : ℕ} (hF : Fintype.card F = 2 ^ e) (he : 2 ≤ e)
   set A₀ : Subgroup G := A ⊓ centralizer ((⁅V, L⁆ : Subgroup G) : Set G) with hA₀def
   have hA₀N : A₀ ≤ normalizer ((⁅V, L⁆ : Subgroup G) : Set G) := fun a ha =>
     Subgroup.centralizer_le_normalizer _ ha.2
-  have hprod := CFSG.LocalAnalysis.EvenBN.Tits.N.card_sup_mul_card_inf' hA₀N
+  have hprod := EvenSmallLie.UnitarySix.YamadaEnd.card_sup_mul_card_inf hA₀N
   have hinf : A₀ ⊓ ⁅V, L⁆ = A ⊓ ⁅V, L⁆ := by
     apply le_antisymm
     · exact inf_le_inf_right _ inf_le_left

@@ -197,11 +197,11 @@ theorem modelLin_apply (B B' : Matrix (Fin 6) (Fin 6) E) (x : Model E) :
   map_one' := by
     refine LinearMap.ext fun x => ?_
     rw [modelLin_apply]
-    simp [Matrix.toLin'_one, exteriorPower.map_id]
+    simp [Matrix.toLin'_apply', Matrix.mulVecLin_one, exteriorPower.map_id]
   map_mul' B C := by
     refine LinearMap.ext fun x => ?_
     rw [mul_apply_eq_comp, modelLin_apply, modelLin_apply, modelLin_apply]
-    simp only [_root_.mul_inv_rev, Matrix.SpecialLinearGroup.coe_mul, Matrix.toLin'_mul,
+    simp only [_root_.mul_inv_rev, Matrix.SpecialLinearGroup.coe_mul, Matrix.toLin'_apply', Matrix.mulVecLin_mul,
       exteriorPower.map_comp, LinearMap.comp_apply, Matrix.mul_assoc]
 
 
@@ -639,9 +639,6 @@ theorem single_mul_single' (i j a b : Fin 6) (c d : E) :
   · exact Matrix.single_mul_single_of_ne c i j a h d
 
 theorem castSucc_ne_succ (t : Fin 5) : t.castSucc ≠ t.succ := Fin.castSucc_lt_succ.ne
-
-theorem neg_eq_self_of_two (h2 : (2 : E) = 0) (x : E) : -x = x := by
-  linear_combination (-x) * h2
 
 theorem sub_eq_add_of_two (h2 : (2 : E) = 0) (x y : E) : x - y = x + y := by
   linear_combination (-y) * h2

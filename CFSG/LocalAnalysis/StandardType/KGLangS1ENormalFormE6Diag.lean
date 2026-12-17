@@ -88,7 +88,7 @@ private theorem kgLangS1ENormalFormE6DiagAux_normalForm
   have hcomp : Units.map (entrywiseHom σ.toRingHom)
       (baseChangeGL (τ := .E6) φ₀ (z : ModGL .E6 K₀)) =
       baseChangeGL (τ := .E6) β (z : ModGL .E6 K₀) := by
-    rw [units_map_entrywiseHom_eq_baseChangeGL, baseChangeGL_baseChangeGL]
+    rw [HardMathSupport.Curtis.NaturalModuleCensus.ExcCross.entrywise_eq_baseChangeGL, baseChangeGL_baseChangeGL]
     rfl
   rw [hcomp] at hval
   rw [show g' = (g₀ : ModGL .E6 k) * rootDiagUnit .E6 a from rfl, mul_inv_rev]
@@ -100,7 +100,7 @@ private theorem kgLangS1ENormalFormE6DiagAux_conj_inndiag
     exactQ .E6 k ε * baseChangeGL (τ := .E6) β w * (exactQ .E6 k ε)⁻¹ ∈
       RecipeExcLang.inndiagGroup .E6 k := by
   obtain ⟨b, j, hj, rfl⟩ := RecipeExcLang.mem_inndiagGroup.1 hw
-  rw [map_mul, baseChangeGL_rootDiagUnit]
+  rw [map_mul, SeitzReduction.F4Pilot.baseChangeGL_rootDiagUnit_eq_map]
   obtain ⟨c, hc⟩ := CFSG.StandardType.KGCentE6.exists_exactQ_conj_rootDiagUnit (K := k) ε
     (fun i => Units.map β.toMonoidHom (b i))
   have hQj : exactQ .E6 k ε * baseChangeGL (τ := .E6) β j * (exactQ .E6 k ε)⁻¹ ∈

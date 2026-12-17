@@ -36,69 +36,21 @@ theorem isComponentOf_iff_subgroupOf {A K : Subgroup X} (hAK : A ≤ K) :
   constructor
   · rintro ⟨-, hsub, hq⟩
     exact ⟨le_top, (isSubnormal_subgroupOf_top_iff hAK).mpr hsub,
-      Components.quasisimple_of_equiv (subgroupOfEquivOfLe hAK) hq⟩
+      Open.IsQuasisimple.of_mulEquiv (subgroupOfEquivOfLe hAK) hq⟩
   · rintro ⟨-, hsub, hq⟩
     exact ⟨hAK, (isSubnormal_subgroupOf_top_iff hAK).mp hsub,
-      Components.quasisimple_of_equiv (subgroupOfEquivOfLe hAK).symm hq⟩
+      Open.IsQuasisimple.of_mulEquiv (subgroupOfEquivOfLe hAK).symm hq⟩
 
 theorem IsComponentOf.le {A K : Subgroup X} (h : IsComponentOf A K) : A ≤ K := h.1
-
-theorem commute_of_isComponentOf_ne [Finite X] {A B K : Subgroup X} (hA : IsComponentOf A K)
-    (hB : IsComponentOf B K) (hne : A ≠ B) : ⁅A, B⁆ = ⊥ := by
-  have hA' := (isComponentOf_iff_subgroupOf hA.1).mp hA
-  have hB' := (isComponentOf_iff_subgroupOf hB.1).mp hB
-  have hne' : A.subgroupOf K ≠ B.subgroupOf K := by
-    intro h
-    have h' := subgroupOf_inj.mp h
-    rw [inf_eq_left.mpr hA.1, inf_eq_left.mpr hB.1] at h'
-    exact hne h'
-  have h := LocalComponents.commute_of_ne _ _ hA' hB' hne'
-  have hmap := congrArg (Subgroup.map K.subtype) h
-  rwa [map_commutator, map_subgroupOf_eq_of_le hA.1, map_subgroupOf_eq_of_le hB.1,
-    Subgroup.map_bot] at hmap
 
 theorem mul_comm_of_isComponentOf_ne [Finite X] {A B K : Subgroup X} (hA : IsComponentOf A K)
     (hB : IsComponentOf B K) (hne : A ≠ B) {a b : X} (ha : a ∈ A) (hb : b ∈ B) :
     a * b = b * a := by
-  have h := commute_of_isComponentOf_ne hA hB hne
+  have h := LocalAnalysis.UniquenessCase.PartTwo.s15_semiBot_commute_of_isComponentOf_ne hA hB hne
   have hmem : a * b * a⁻¹ * b⁻¹ ∈ ⁅A, B⁆ := commutator_mem_commutator ha hb
   rw [h, mem_bot] at hmem
   calc a * b = a * b * a⁻¹ * b⁻¹ * (b * a) := by group
     _ = b * a := by rw [hmem, one_mul]
-
-theorem isComponentOf_map_conj {A K : Subgroup X} (hA : IsComponentOf A K) {k : X}
-    (hk : k ∈ K) : IsComponentOf (A.map (MulAut.conj k).toMonoidHom) K := by
-  have hK : K.map (MulAut.conj k).toMonoidHom = K := by
-    ext x
-    constructor
-    · rintro ⟨y, hy, rfl⟩
-      exact K.mul_mem (K.mul_mem hk hy) (K.inv_mem hk)
-    · intro hx
-      refine ⟨k⁻¹ * x * k, K.mul_mem (K.mul_mem (K.inv_mem hk) hx) hk, ?_⟩
-      simp [mul_assoc]
-  refine ⟨?_, ?_, ?_⟩
-  · rw [← hK]
-    exact map_mono hA.1
-  · have := isSubnormal_map_conj hA.2.1 k
-    rwa [hK] at this
-  · exact Components.quasisimple_of_equiv
-      (A.equivMapOfInjective _ (MulAut.conj k).injective).symm hA.2.2
-
-theorem commute_or_eq_of_normalized {A N : Subgroup X} (hA : CFSG.Open.IsQuasisimple A)
-    (hNA : N ≤ A)
-    (hnorm : ∀ a ∈ A, ∀ n ∈ N, a * n * a⁻¹ ∈ N) :
-    (∀ n ∈ N, ∀ a ∈ A, n * a = a * n) ∨ N = A := by
-  have hN : (N.subgroupOf A).Normal := ⟨fun n hn a => by
-    rw [mem_subgroupOf] at hn ⊢
-    exact hnorm a a.2 n hn⟩
-  rcases Quasisimple.normal_le_center_or_eq_top hA (N.subgroupOf A) with h | h
-  · left
-    intro n hn a ha
-    have hc := h (show (⟨n, hNA hn⟩ : A) ∈ N.subgroupOf A from hn)
-    have := (mem_center_iff.mp hc) ⟨a, ha⟩
-    exact (congrArg Subtype.val this).symm
-  · right
-    exact le_antisymm hNA (subgroupOf_eq_top.mp h)
 
 theorem map_timmesfeldLayer (K : Subgroup X) :
     (timmesfeldLayer K).map K.subtype = sSup {A : Subgroup X | IsComponentOf A K} := by
@@ -156,7 +108,7 @@ theorem eq_one_of_mem_center_of_pow (S : Setting G) {A : Subgroup S.O}
     rw [← hi, this]
     exact zpow_mem (mem_zpowers x) i⟩
   have hsub : IsSubnormal (zpowers x) S.Mbar :=
-    isSubnormal_trans (isSubnormal_of_normal_subgroupOf hle hnorm) hA
+    Open.IsSubnormal.trans (Quasithin.A3.subnormal_of_normal hle hnorm) hA
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   have h2 : IsPGroup 2 (zpowers x) := by
     obtain ⟨j, -, hj⟩ := (Nat.dvd_prime_pow Nat.prime_two).mp (orderOf_dvd_of_pow_eq_one hk)
@@ -166,3 +118,26 @@ theorem eq_one_of_mem_center_of_pow (S : Setting G) {A : Subgroup S.O}
   exact zpowers_eq_bot.mp h
 
 end CFSG.LargeExtraspecial.S5
+
+end
+
+namespace CFSG.HardMathSupport.Dickson.Sec6.Up34Exc
+open CFSG.Open
+open CFSG.LargeExtraspecial.S5
+set_option linter.unusedSectionVars false
+
+public theorem commute_of_isComponentOf_ne_fin {G : Type*} [Group G] {A B K : Subgroup G} [Finite ↥K]
+    (hA : IsComponentOf A K) (hB : IsComponentOf B K) (hne : A ≠ B) : ⁅A, B⁆ = ⊥ := by
+  have hA' := (isComponentOf_iff_subgroupOf hA.1).mp hA
+  have hB' := (isComponentOf_iff_subgroupOf hB.1).mp hB
+  have hne' : A.subgroupOf K ≠ B.subgroupOf K := by
+    intro h
+    have h' := Subgroup.subgroupOf_inj.mp h
+    rw [inf_eq_left.mpr hA.1, inf_eq_left.mpr hB.1] at h'
+    exact hne h'
+  have h := CFSG.ComponentClassification.LocalComponents.commute_of_ne _ _ hA' hB' hne'
+  have hmap := congrArg (Subgroup.map K.subtype) h
+  rwa [Subgroup.map_commutator, Subgroup.map_subgroupOf_eq_of_le hA.1, Subgroup.map_subgroupOf_eq_of_le hB.1,
+    Subgroup.map_bot] at hmap
+
+end CFSG.HardMathSupport.Dickson.Sec6.Up34Exc

@@ -54,7 +54,7 @@ theorem img148_deltaZero_le_centralizer_of_le_normalizer {A Y : Subgroup G}
   have hRM : R ≤ Y ⊔ A := hRY.trans le_sup_left
   have hRX : img148 A Y R ≤ img148 A Y (deltaZero A LB Y) := img148_mono (le_deltaZero hR hRY)
   have hReq : img148 A Y R = ⁅img148 A Y R, img148 A Y A⁆ := by
-    rw [← HJRes2.img148_commutator_eq hRM le_sup_right, ← hR.2]
+    rw [← Item148PtRes.img148_commutator hRM le_sup_right, ← hR.2]
   rw [hReq, Subgroup.commutator_le]
   intro r hr a ha
   exact commutator_mem_centralizer_of_mem_normalizer (hN (hRX hr))

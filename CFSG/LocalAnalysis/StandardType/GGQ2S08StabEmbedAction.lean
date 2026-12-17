@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.StandardType.GGQ2S08BigInputs
+import CFSG.Mathlib.GroupTheory.SpecificGroups.ZGroup
 
 public section
 
@@ -13,10 +14,6 @@ private lemma ggQ2s08x2b_neg_mem_ggHL {p : ℕ} [Fact p.Prime] {E : Type*} [Grou
     (φ : Λ → MulAut E) (h : Λ → V) (α : Λ → Module.Dual (ZMod p) V) :
     LinearEquiv.neg (ZMod p) ∈ ggHL ι φ h α :=
   Subgroup.subset_closure (Or.inl (Or.inr (by simp)))
-
-private lemma ggQ2s08x2b_zmod3_units (c : (ZMod 3)ˣ) :
-    (c : ZMod 3) = 1 ∨ (c : ZMod 3) = -1 := by
-  fin_cases c <;> decide
 
 theorem ggQ2s08x2_action_mem_ggHL
     (hTBW : GGTBWNormInputOn (fun p lab => p = 3 ∧ GGQ2S08BigLabel lab))
@@ -63,7 +60,7 @@ theorem ggQ2s08x2_action_mem_ggHL
     hTBW G 3 B Bs x L D J hS.1.1 hInn hBsN
       M.Λ M.coxeter M.cartan (M.V ⧸ Submodule.span (ZMod 3) {M.xV})
       ι φ h α M.isWeyl M.isCartan hpair hsimple hAut g hg hgL φ' hφ'
-  have hc : (c : ZMod 3) = 1 ∨ (c : ZMod 3) = -1 := ggQ2s08x2b_zmod3_units c
+  have hc : (c : ZMod 3) = 1 ∨ (c : ZMod 3) = -1 := units_zmod_three c
   have hT : ggLin (p := 3) ι φ' ∈ ggHL ι φ h α := by
     rcases hc with hc | hc
     · have heq : ggLin (p := 3) ι φ' = w := LinearEquiv.ext fun v => by

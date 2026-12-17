@@ -10,7 +10,6 @@ public import CFSG.Sporadic.ThSchreier.Perfect
 public import Certificates.Kernel.ThCent.Leaves
 public import CFSG.CGT.Timmesfeld75.L2Pair
 public import CFSG.CGT.Timmesfeld75.ListWCBasic
-public import CFSG.ClassicalGroups
 public import CFSG.LieType.Ree.LargeReeEightTorus
 public import CFSG.LocalAnalysis.ComponentClassification.AutL2FactsCentModel
 public import CFSG.LocalAnalysis.ComponentClassification.CatFactsL4U4AltCentB
@@ -39,7 +38,9 @@ public import CFSG.LocalAnalysis.SectionRank.LargeReeCover
 public import CFSG.RankThree.PartOne.KC.UnitaryCrossPrimeGroup
 public import CFSG.Sporadic.ThSchreier.LocalOrbitBase1
 public import CFSG.Sporadic.ThSchreier.Rigidity
-public import Certificates.Certificate10091Base
+public import CFSG.ClassicalGroups.SpecialLinear.InvolutionTransvectionClass
+public import CFSG.ClassicalGroups.SpecialLinear.TransvectionConjugacy
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Simple
 
 public noncomputable section
 
@@ -81,11 +82,11 @@ theorem u4_inner_b {p k : ℕ} {K : Type} [Field K] (h : UnitaryFieldData p k K)
   have : Finite K := h.finite
   set J' := Jp e x with hJ'
   obtain ⟨hJs, hJna⟩ := GSThmB.Catalog7Std.Om8.simple_of_lieModel_psl_two hJm
-  have hJZ : center ↥J' = ⊥ := FooteLit.center_eq_bot_of_isSimpleGroup hJna
+  have hJZ : center ↥J' = ⊥ := GorensteinWalter.Helpers.center_eq_bot_of_noncommutative hJna
   let eJ : ↥J' ⧸ center ↥J' ≃* ↥J' :=
     (QuotientGroup.quotientMulEquivOfEq hJZ).trans QuotientGroup.quotientBot
   have hJm' : Blueprint.LieModel (↥J' ⧸ center ↥J') .PSL 2 p m :=
-    CFSG.LieType.CurtisTits.lieModel_of_mulEquiv eJ.symm hJm
+    Blueprint.LieModel.of_mulEquiv eJ.symm hJm
   have hX' : CFSG.Assembly.IsComponentOf J'
       (FixedCommutingProduct.fixedSubgroup (phi hxN e)) := by
     rw [← fixSub_eq_fixedSubgroup]
@@ -159,7 +160,7 @@ theorem u4_case (Q : Subgroup G) (x : G) (p k m : ℕ) (hp : p.Prime) (hp2 : p �
   have hφ2 := phi_sq hxN e₀ hx2
   have hφ1 := phi_ne_one hxN e₀ hQ.1 hxC
   obtain ⟨hLs, hLna⟩ := GSThmB.Catalog7Std.Om8.simple_of_lieModel_psl_two hLm
-  have hLZ : center ↥(Lay Q x) = ⊥ := FooteLit.center_eq_bot_of_isSimpleGroup hLna
+  have hLZ : center ↥(Lay Q x) = ⊥ := GorensteinWalter.Helpers.center_eq_bot_of_noncommutative hLna
   have hJφ := Jp_le_fixSub hxN e₀
   have hJ := isComponent_Jp hxN e₀ hLna
   have huniq : ∀ R : Subgroup (StatedProj (StatedSU 4 (p ^ k) K)),
@@ -167,7 +168,7 @@ theorem u4_case (Q : Subgroup G) (x : G) (p k m : ℕ) (hp : p.Prime) (hp2 : p �
       IsComponent (R.subgroupOf (OutInv.fixSub (phi hxN e₀))) → R ≤ Jp e₀ x :=
     fun R hR hRc => le_Jp_of_isComponent hxN e₀ hR hRc
   have hJm : Blueprint.LieModel ↥(Jp e₀ x) .PSL 2 p m :=
-    CFSG.LieType.CurtisTits.lieModel_of_mulEquiv (equivJp e₀ hLZ) hLm
+    Blueprint.LieModel.of_mulEquiv (equivJp e₀ hLZ) hLm
   obtain ⟨θ, hθs, hθ, hθk, hθ1⟩ := exists_thetaU h hp2 e₀ hQ hZ
   by_cases hinn : phi hxN e₀ ∈ InnU p k K h
   · obtain ⟨A, hA⟩ := (mem_InnU h).1 hinn

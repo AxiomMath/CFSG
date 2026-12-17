@@ -2,6 +2,8 @@ module
 
 public import CFSG.GroupTheory.QuasiDihedralFusion.Defs
 public import CFSG.GroupTheory.CyclicSylowNormalOddComplement
+import CFSG.Mathlib.GroupTheory.Index
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -16,9 +18,6 @@ variable {H : Type u} [Group H]
 theorem automizerIndex_eq_card_range (T : Subgroup H) :
     automizerIndex T = Nat.card T.normalizerMonoidHom.range := by
   rw [automizerIndex, Subgroup.relIndex, ← Subgroup.normalizerMonoidHom_ker, Subgroup.index_ker]
-
-theorem normalizerMonoidHom_apply_coe (T : Subgroup H) (g : Subgroup.normalizer (T : Set H))
-    (x : T) : ((T.normalizerMonoidHom g x : T) : H) = (g : H) * x * (g : H)⁻¹ := rfl
 
 theorem inner_le_normalizerMonoidHom_range (V : Subgroup H) :
     (MulAut.conj : V →* MulAut V).range ≤ V.normalizerMonoidHom.range := by
@@ -76,48 +75,6 @@ end Automizer
 section Sylow
 
 variable {H : Type u} [Group H] [Finite H]
-
-theorem exists_conj_le_sylow {p : ℕ} [Fact p.Prime] (K : Subgroup H) (S : Sylow p H)
-    (hSK : (S : Subgroup H) ≤ K) (W : Subgroup H) (hWK : W ≤ K) (hW : IsPGroup p W) :
-    ∃ c ∈ K, W.map (MulAut.conj c).toMonoidHom ≤ S := by
-  let S' : Sylow p K := S.subtype hSK
-  have hW' : IsPGroup p (W.subgroupOf K) :=
-    hW.of_equiv (Subgroup.subgroupOfEquivOfLe hWK).symm
-  obtain ⟨P, hP⟩ := hW'.exists_le_sylow
-  obtain ⟨g, hg⟩ := MulAction.exists_smul_eq K P S'
-  refine ⟨(g : H), g.property, ?_⟩
-  rintro _ ⟨w, hw, rfl⟩
-  have hwP : (⟨w, hWK hw⟩ : K) ∈ (P : Subgroup K) := hP hw
-  have hmem : MulAut.conj g (⟨w, hWK hw⟩ : K) ∈ ((g • P : Sylow p K) : Subgroup K) := by
-    rw [Sylow.coe_subgroup_smul]
-    exact Subgroup.smul_mem_pointwise_smul _ _ _ hwP
-  rw [hg] at hmem
-  have hmem' : MulAut.conj g (⟨w, hWK hw⟩ : K) ∈ (S : Subgroup H).subgroupOf K := by
-    rw [← Sylow.coe_subtype S hSK]
-    exact hmem
-  exact hmem'
-
-theorem relIndex_dvd_index_of_normal_right (S K : Subgroup H) [K.Normal] :
-    S.relIndex K ∣ S.index := by
-  have h1 : S.relIndex K * K.index = (S ⊓ K).index := by
-    have h := Subgroup.relIndex_inf_mul_relIndex S K ⊤
-    rwa [inf_top_eq, Subgroup.relIndex_top_right, Subgroup.relIndex_top_right] at h
-  have h2 : (S ⊓ K).relIndex S * S.index = (S ⊓ K).index :=
-    Subgroup.relIndex_mul_index inf_le_left
-  have h3 : (S ⊓ K).relIndex S = K.relIndex (S ⊔ K) := by
-    rw [Subgroup.relIndex_sup_right, inf_comm, Subgroup.inf_relIndex_right]
-  obtain ⟨m, hm⟩ := Subgroup.relIndex_dvd_index_of_le (le_sup_right : K ≤ S ⊔ K)
-  have hpos : 0 < K.relIndex (S ⊔ K) := by
-    apply Nat.pos_of_ne_zero
-    intro h0
-    rw [h0, zero_mul] at hm
-    exact Subgroup.index_ne_zero_of_finite hm
-  refine ⟨m, ?_⟩
-  rw [hm, ← h2, h3] at h1
-  have h4 : K.relIndex (S ⊔ K) * (S.relIndex K * m) = K.relIndex (S ⊔ K) * S.index := by
-    rw [← h1]
-    ring
-  exact (Nat.eq_of_mul_eq_mul_left hpos h4).symm
 
 omit [Finite H] in
 theorem isPGroup_inf_normal {p : ℕ} (S : Sylow p H) (K : Subgroup H) :
@@ -209,26 +166,17 @@ section NormalSubgroups
 
 variable {H : Type u} [Group H]
 
-theorem mem_map_subtype_iff_mem {K : Subgroup H} {M : Subgroup K} {x : H} (hx : x ∈ K) :
-    x ∈ M.map K.subtype ↔ (⟨x, hx⟩ : K) ∈ M := by
-  constructor
-  · rintro ⟨m, hm, hmx⟩
-    have : m = ⟨x, hx⟩ := Subtype.ext hmx
-    rwa [← this]
-  · intro h
-    exact ⟨_, h, rfl⟩
-
 theorem map_subtype_mul_mem_iff {K : Subgroup H} {M : Subgroup K} (hM : M.index = 2) {x y : H}
     (hx : x ∈ K) (hy : y ∈ K) :
     x * y ∈ M.map K.subtype ↔ (x ∈ M.map K.subtype ↔ y ∈ M.map K.subtype) := by
-  rw [mem_map_subtype_iff_mem (K.mul_mem hx hy), mem_map_subtype_iff_mem hx,
-    mem_map_subtype_iff_mem hy]
+  rw [FeitThompson.mem_map_subtype_iff (K.mul_mem hx hy), FeitThompson.mem_map_subtype_iff hx,
+    FeitThompson.mem_map_subtype_iff hy]
   exact Subgroup.mul_mem_iff_of_index_two (a := (⟨x, hx⟩ : K)) (b := ⟨y, hy⟩) hM
 
 theorem map_subtype_mem_iff_of_isConj {K : Subgroup H} {M : Subgroup K} (hM : M.index = 2)
     {x y : H} (hx : x ∈ K) (hy : y ∈ K) (hxy : IsConj (⟨x, hx⟩ : K) ⟨y, hy⟩) :
     x ∈ M.map K.subtype ↔ y ∈ M.map K.subtype := by
-  rw [mem_map_subtype_iff_mem hx, mem_map_subtype_iff_mem hy]
+  rw [FeitThompson.mem_map_subtype_iff hx, FeitThompson.mem_map_subtype_iff hy]
   exact mem_iff_of_isConj_of_index_two hM hxy
 
 variable [Finite H]
@@ -240,7 +188,7 @@ theorem inf_sylow_not_le_map_of_index_two (S : Sylow 2 H) (K : Subgroup H) [K.No
   rw [sylowInfNormal_coe]
   intro k hk
   have hkS : (k : H) ∈ (S : Subgroup H) := Subgroup.mem_subgroupOf.mp hk
-  exact (mem_map_subtype_iff_mem k.property).mp (hle ⟨k.property, hkS⟩)
+  exact (FeitThompson.mem_map_subtype_iff k.property).mp (hle ⟨k.property, hkS⟩)
 
 theorem nonempty_sylow_equiv_inf {p : ℕ} [Fact p.Prime] (S : Sylow p H) (K : Subgroup H)
     [K.Normal] (P : Sylow p K) : Nonempty (P ≃* (K ⊓ (S : Subgroup H) : Subgroup H)) := by
@@ -347,3 +295,43 @@ theorem conjClassCountOfOrder_eq_three {k : ℕ} (a b c : H) (ha : orderOf a = k
 end ClassCount
 
 end CFSG.QuasiDihedralFusion
+
+end
+
+namespace CFSG.Assembly.Dichotomy.CentralizerContainment
+
+public theorem normalizer_sylow_inf_sup_eq_top {X : Type*} [Group X] [Finite X]
+    (SX : Sylow 2 X) (F : Subgroup X) [F.Normal] :
+    Subgroup.normalizer (((SX : Subgroup X) ⊓ F : Subgroup X) : Set X) ⊔ F = ⊤ := by
+  have h := Sylow.normalizer_sup_eq_top (CFSG.QuasiDihedralFusion.sylowInfNormal SX F)
+  rwa [CFSG.QuasiDihedralFusion.sylowInfNormal_coe, Subgroup.subgroupOf_map_subtype] at h
+
+end CFSG.Assembly.Dichotomy.CentralizerContainment
+
+namespace CFSG.EvenSmallLie.OmegaEight.Stage2
+open Subgroup
+variable {G : Type*} [Group G]
+
+public theorem exists_conj_le_of_not_dvd [Finite G] {p : ℕ} [Fact p.Prime] {P M A : Subgroup G}
+    (hAP : A ≤ P) (hA : IsPGroup p A) (hindex : ¬ p ∣ (M.subgroupOf P).index) :
+    ∃ y ∈ P, A.map (MulAut.conj y).toMonoidHom ≤ M := by
+  obtain ⟨S₀⟩ := (inferInstance : Nonempty (Sylow p (M.subgroupOf P)))
+  have hS₁p : IsPGroup p ((S₀ : Subgroup (M.subgroupOf P)).map (M.subgroupOf P).subtype) :=
+    S₀.isPGroup.map _
+  have hS₁i : ¬ p ∣ ((S₀ : Subgroup (M.subgroupOf P)).map (M.subgroupOf P).subtype).index := by
+    rw [Subgroup.index_map_subtype]
+    exact fun h => ((Nat.Prime.dvd_mul Fact.out).1 h).elim (Sylow.not_dvd_index S₀) hindex
+  have hSM : (hS₁p.toSylow hS₁i : Subgroup P) ≤ M.subgroupOf P := by
+    rw [IsPGroup.toSylow_coe]
+    exact Subgroup.map_subtype_le _
+  obtain ⟨c, -, hc⟩ := Asc75.exists_conj_le_sylow ⊤ (hS₁p.toSylow hS₁i)
+    le_top (A.subgroupOf P) le_top (hA.of_equiv (Subgroup.subgroupOfEquivOfLe hAP).symm)
+  refine ⟨c, c.2, ?_⟩
+  rintro _ ⟨a, ha, rfl⟩
+  have h1 : (MulAut.conj c).toMonoidHom (⟨a, hAP ha⟩ : P) ∈
+      (A.subgroupOf P).map (MulAut.conj c).toMonoidHom :=
+    Subgroup.mem_map_of_mem _ (Subgroup.mem_subgroupOf.2 ha)
+  have h2 := Subgroup.mem_subgroupOf.1 (hSM (hc h1))
+  exact h2
+
+end CFSG.EvenSmallLie.OmegaEight.Stage2

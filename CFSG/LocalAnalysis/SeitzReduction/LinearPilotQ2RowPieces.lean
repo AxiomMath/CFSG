@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LocalAnalysis.SeitzReduction.LinearPilotQ2RowUnique
+import CFSG.Mathlib.Data.Matrix.Basis
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
 
 public section
 
@@ -15,20 +17,6 @@ section Matrices
 
 variable {n : ℕ} {F : Type*} [Field F]
 
-theorem entries_of_mul_single_comm {M : Matrix (Fin n) (Fin n) F} {i j : Fin n}
-    (h : M * single i j (1 : F) = single i j 1 * M) :
-    (∀ k, k ≠ i → M k i = 0) ∧ (∀ l, l ≠ j → M j l = 0) ∧ M i i = M j j := by
-  refine ⟨fun k hk => ?_, fun l hl => ?_, ?_⟩
-  · have h1 := congrFun (congrFun h k) j
-    rw [mul_single_apply_same, single_mul_apply_of_ne (h := hk), mul_one] at h1
-    exact h1
-  · have h1 := congrFun (congrFun h i) l
-    rw [mul_single_apply_of_ne (hbj := hl), single_mul_apply_same, one_mul] at h1
-    exact h1.symm
-  · have h1 := congrFun (congrFun h i) j
-    rw [mul_single_apply_same, single_mul_apply_same, mul_one, one_mul] at h1
-    exact h1
-
 theorem entries_of_commute_transvection {A : SpecialLinearGroup (Fin n) F} {i j : Fin n}
     (hij : i ≠ j)
     (h : A * SpecialLinearGroup.transvection hij 1 = SpecialLinearGroup.transvection hij 1 * A) :
@@ -38,7 +26,7 @@ theorem entries_of_commute_transvection {A : SpecialLinearGroup (Fin n) F} {i j 
   have h' : (A : Matrix (Fin n) (Fin n) F) * (1 + single i j (1 : F)) =
       (1 + single i j (1 : F)) * (A : Matrix (Fin n) (Fin n) F) :=
     congrArg Subtype.val h
-  refine entries_of_mul_single_comm ?_
+  refine entries_of_comm_single ?_
   have h2 : (A : Matrix (Fin n) (Fin n) F) * 1 + (A : Matrix (Fin n) (Fin n) F) * single i j 1 =
       1 * (A : Matrix (Fin n) (Fin n) F) + single i j 1 * (A : Matrix (Fin n) (Fin n) F) := by
     rw [← Matrix.mul_add, ← Matrix.add_mul]
@@ -69,15 +57,6 @@ theorem mul_apply_self_of_pattern {T : Finset (Fin n)} {M M' : Matrix (Fin n) (F
     rw [(hM.1 i hi k hk).2, zero_mul]
   · intro h
     exact absurd (Finset.mem_univ i) h
-
-theorem coe_mul_specialLinear (A B : SpecialLinearGroup (Fin n) F) :
-    ((A * B : SpecialLinearGroup (Fin n) F) : Matrix (Fin n) (Fin n) F) =
-      (A : Matrix (Fin n) (Fin n) F) * (B : Matrix (Fin n) (Fin n) F) :=
-  rfl
-
-theorem coe_one_specialLinear :
-    ((1 : SpecialLinearGroup (Fin n) F) : Matrix (Fin n) (Fin n) F) = 1 :=
-  rfl
 
 theorem blockSpecialLinear_inf (I J : Finset (Fin n)) :
     blockSpecialLinear (K := F) I ⊓ blockSpecialLinear J = blockSpecialLinear (I ∩ J) := by
@@ -151,21 +130,6 @@ theorem le_blockSpecialLinear_sdiff_of_commute {N T : Finset (Fin n)} (hT : 2 �
   exact le_inf hQN h1
 
 end Matrices
-
-theorem le_centralizer_of_commutator_le_center_of_perfect {H : Type*} [Group H]
-    {C J : Subgroup H} (hC : ⁅C, C⁆ = C) (hCJ : ⁅C, J⁆ ≤ center H) :
-    C ≤ centralizer (J : Set H) := by
-  have hZC : ⁅center H, C⁆ = ⊥ := by
-    rw [commutator_eq_bot_iff_le_centralizer]
-    intro z hz
-    rw [mem_centralizer_iff]
-    intro c _
-    exact mem_center_iff.1 hz c
-  have h1 : ⁅⁅C, J⁆, C⁆ = ⊥ := eq_bot_iff.2 ((commutator_mono hCJ le_rfl).trans hZC.le)
-  have h2 : ⁅⁅J, C⁆, C⁆ = ⊥ := by rw [commutator_comm J C]; exact h1
-  have h3 := commutator_commutator_eq_bot_of_rotate h1 h2
-  rw [hC] at h3
-  exact commutator_eq_bot_iff_le_centralizer.1 h3
 
 section Pieces
 
@@ -262,7 +226,7 @@ theorem complPieceCore_eq_map_of_le_centralizer {e : L ≃* LinearFlag.projectiv
       ((blockSpecialLinear (K := F) A).subgroupOf (blockSpecialLinear N)).map P.Φ :=
   le_antisymm (complPieceCore_le_map_of_fieldNeighbourParam P hAN hXA hT)
     (le_complPieceCore e (by
-      rw [← map_commutator, commutator_subgroupOf_eq_self (blockSpecialLinear_mono hAN) hA])
+      rw [← map_commutator, commutator_subgroupOf_self (blockSpecialLinear_mono hAN) hA])
       hrev)
 
 end Pieces

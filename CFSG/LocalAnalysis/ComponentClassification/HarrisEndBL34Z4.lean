@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.HarrisEndBL34Thom
 public import CFSG.LocalAnalysis.ComponentClassification.HarrisEndBL34Inputs
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public noncomputable section
 
@@ -99,7 +100,7 @@ theorem not_mem_center_W (hCF : L34CyclicFourCenterFact)
   have h1 : (⟨_, hzE⟩ : ↥(layer (MBar (w ^ (orderOf w / 2) * t ^ i * z ^ j)))) = 1 :=
     hL.pi_injOn_KBar (a := ⟨_, hzE⟩) (b := 1) hzKb (one_mem _) (by rw [hc, map_one])
   have hz2 : z ^ 2 = 1 := by rw [← hs.setup.z_order]; exact pow_orderOf_eq_one z
-  have h2 := mk_injOn (zpowers_le.mpr hzM) (isPGroup_zpowers_of_sq hz2) (mem_zpowers z)
+  have h2 := mk_injOn (zpowers_le.mpr hzM) (GroupTheory.isPGroup_zpowers_of_sq_eq_one hz2) (mem_zpowers z)
     (one_mem _) (congrArg Subtype.val h1)
   have := hs.setup.z_order
   rw [h2, orderOf_one] at this

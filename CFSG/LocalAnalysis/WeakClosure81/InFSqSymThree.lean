@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LocalAnalysis.WeakClosure81.EightEightDefs
+import CFSG.Mathlib.Data.Nat.Factorization.Defs
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
 
 public section
 
@@ -9,90 +11,21 @@ namespace CFSG.LocalAnalysis.WeakClosure81
 open CFSG.Quasithin CFSG.Open Subgroup
 open scoped commutatorElement Pointwise
 
-private theorem permThree_card : Nat.card (Equiv.Perm (Fin 3)) = 6 := by
-  rw [Nat.card_perm, Nat.card_fin]
-  decide
-
 private theorem altThree_card : Nat.card (alternatingGroup (Fin 3)) = 3 := by
   rw [nat_card_alternatingGroup, Nat.card_fin]
   decide
-
-private theorem permThree_center : Subgroup.center (Equiv.Perm (Fin 3)) = ⊥ := by
-  rw [Subgroup.eq_bot_iff_forall]
-  intro x hx
-  have h : ∀ y : Equiv.Perm (Fin 3), y ∈ Subgroup.center (Equiv.Perm (Fin 3)) → y = 1 := by
-    decide
-  exact h x hx
 
 private theorem isPGroup_alt_three : IsPGroup 3 (alternatingGroup (Fin 3)) := by
   refine IsPGroup.of_card (n := 1) ?_
   rw [altThree_card]
   norm_num
 
-private theorem pCore_two_perm_three : pCore 2 (Equiv.Perm (Fin 3)) = ⊥ := by
-  classical
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  set N := pCore 2 (Equiv.Perm (Fin 3))
-  have hNnormal : N.Normal := pCore_normal
-  have hNp : IsPGroup 2 N := pCore_isPGroup
-  obtain ⟨k, hk⟩ := IsPGroup.iff_card.mp hNp
-  have hdvd : Nat.card N ∣ 6 := by
-    rw [← permThree_card]
-    exact Subgroup.card_subgroup_dvd_card N
-  have hk1 : k ≤ 1 := by
-    by_contra h
-    have hk2 : 2 ≤ k := by omega
-    have h4 : 4 ∣ 2 ^ k := dvd_trans (by norm_num : 4 ∣ 2 ^ 2) (pow_dvd_pow 2 hk2)
-    rw [← hk] at h4
-    have h46 : 4 ∣ 6 := h4.trans hdvd
-    omega
-  have hcardNle : Nat.card N ≤ 2 := by
-    rw [hk]
-    calc 2 ^ k ≤ 2 ^ 1 := Nat.pow_le_pow_right (by norm_num) hk1
-      _ = 2 := by norm_num
-  by_contra hNne
-  have hNcard_ne : Nat.card N ≠ 1 := fun h1 => hNne (Subgroup.card_eq_one.mp h1)
-  have hNcard : Nat.card N = 2 := by
-    have := Nat.card_pos (α := N)
-    omega
-  have hNcenter : N ≤ Subgroup.center (Equiv.Perm (Fin 3)) := by
-    intro n hn
-    rw [Subgroup.mem_center_iff]
-    intro g
-    by_cases hn1 : n = 1
-    · simp [hn1]
-    · have hconj : g * n * g⁻¹ ∈ N := hNnormal.conj_mem n hn g
-      have hconj_ne : g * n * g⁻¹ ≠ 1 := by
-        intro h
-        apply hn1
-        have := congrArg (fun x => g⁻¹ * x * g) h
-        simpa [mul_assoc] using this
-      obtain ⟨z, hz_ne, hzu⟩ := (Nat.card_eq_two_iff' (1 : N)).mp hNcard
-      have h1 : (⟨n, hn⟩ : N) = z := hzu ⟨n, hn⟩ (by simpa using hn1)
-      have h2 : (⟨g * n * g⁻¹, hconj⟩ : N) = z := hzu _ (by simpa using hconj_ne)
-      have heq : n = g * n * g⁻¹ := congrArg Subtype.val (h1.trans h2.symm)
-      have hng : n * g = g * n := by
-        calc n * g = (g * n * g⁻¹) * g := congrArg (fun x => x * g) heq
-          _ = g * n := by group
-      exact hng.symm
-  have hle : N ≤ ⊥ := by
-    rw [← permThree_center]
-    exact hNcenter
-  exact hNne (le_bot_iff.mp hle)
-
-private theorem factorization_two_six : (6 : ℕ).factorization 2 = 1 := by
-  rw [show (6 : ℕ) = 2 ^ 1 * 3 by norm_num,
-    Nat.factorization_mul (by norm_num) (by norm_num),
-    Finsupp.add_apply, Nat.Prime.factorization_pow Nat.prime_two,
-    Nat.factorization_eq_zero_of_not_dvd (by norm_num)]
-  simp
-
 private theorem card_quotient_pCore_two_perm_three :
     Nat.card ((Equiv.Perm (Fin 3)) ⧸ pCore 2 (Equiv.Perm (Fin 3))) = 6 := by
   have h := Subgroup.card_eq_card_quotient_mul_card_subgroup (pCore 2 (Equiv.Perm (Fin 3)))
-  rw [permThree_card] at h
+  rw [card_perm_three] at h
   have h1 : Nat.card (pCore 2 (Equiv.Perm (Fin 3))) = 1 := by
-    rw [pCore_two_perm_three, Subgroup.card_bot]
+    rw [Monster.B.TwoA.pCore_perm_three, Subgroup.card_bot]
   rw [h1, mul_one] at h
   exact h.symm
 
@@ -112,7 +45,7 @@ private theorem oTwoPTwo_perm_three : CFSG.Quasithin.E1.oTwoPTwo (Equiv.Perm (Fi
     refine ⟨1, ?_⟩
     have hqcard : Nat.card ((Equiv.Perm (Fin 3)) ⧸ alternatingGroup (Fin 3)) = 2 := by
       have h := Subgroup.card_eq_card_quotient_mul_card_subgroup (alternatingGroup (Fin 3))
-      rw [permThree_card, altThree_card] at h
+      rw [card_perm_three, altThree_card] at h
       omega
     have hq2 : q ^ 2 ∈ alternatingGroup (Fin 3) := by
       have h := pow_card_eq_one' (x := (QuotientGroup.mk' (alternatingGroup (Fin 3)) q))
@@ -163,7 +96,7 @@ private theorem commutator_alt_three_of_card_two {B : Subgroup (Equiv.Perm (Fin 
 private theorem mk_pCore_two_perm_three_injective :
     Function.Injective (QuotientGroup.mk' (pCore 2 (Equiv.Perm (Fin 3)))) := by
   rw [← MonoidHom.ker_eq_bot_iff, QuotientGroup.ker_mk']
-  exact pCore_two_perm_three
+  exact Monster.B.TwoA.pCore_perm_three
 
 private theorem pCore_three_quotient_perm_three :
     pCore 3 ((Equiv.Perm (Fin 3)) ⧸ pCore 2 (Equiv.Perm (Fin 3))) =
@@ -223,17 +156,12 @@ private theorem eOne_perm_three_of_card_two {B : Subgroup (Equiv.Perm (Fin 3))}
     rw [Subgroup.card_map_of_injective mk_pCore_two_perm_three_injective]
     exact hB
 
-private theorem card_eq_six_of_mulEquiv_perm_three {Q : Type} [Group Q] [Finite Q]
-    (e : Q ≃* Equiv.Perm (Fin 3)) : Nat.card Q = 6 := by
-  rw [Nat.card_congr e.toEquiv]
-  exact permThree_card
-
 private theorem card_isSylowOf_two_top {Q : Type} [Group Q] [Finite Q]
     (e : Q ≃* Equiv.Perm (Fin 3)) {T : Subgroup Q}
     (hT : CFSG.ABGLocalTools.IsSylowOf 2 T ⊤) : Nat.card T = 2 := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   have h := CFSG.ABGLocalTools.IsSylowOf.card_eq hT
-  rw [Subgroup.card_top, card_eq_six_of_mulEquiv_perm_three e, factorization_two_six] at h
+  rw [Subgroup.card_top, card_eq_six_of_mulEquiv_perm_three e, fac_two_six] at h
   simpa using h
 
 private theorem mem_invColl_of_isSylow_two {Q : Type} [Group Q] [Finite Q]
@@ -246,7 +174,7 @@ private theorem mem_invColl_of_isSylow_two {Q : Type} [Group Q] [Finite Q]
   have hcardQ : Nat.card Q = 6 := card_eq_six_of_mulEquiv_perm_three e
   have hfac : (Nat.card Q).factorization 2 = 1 := by
     rw [hcardQ]
-    exact factorization_two_six
+    exact fac_two_six
   have hcardT : Nat.card T = 2 := card_isSylowOf_two_top e hT
   have hTne : T ≠ ⊥ := by
     intro h

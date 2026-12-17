@@ -1,6 +1,7 @@
 module
 
 public import CFSG.ClassicalInvolution.Balance.QNineLocal
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
 
 public section
 
@@ -34,8 +35,8 @@ theorem exists_unitaryBlockStandardPair_rootSU2_map (hK₀ : Nat.card K₀ = (p 
         rw [Phan.B12, Phan.embSUid_two_eq_blockEmb, rootSU2, ← Subgroup.map_map,
           MonoidHom.map_range, e]
   refine ⟨(Phan.B23 K₀ p f).map θ, θ.range, θ, 1, rfl, hker, Or.inl ⟨?_, ?_⟩⟩
-  · rw [SymplecticPairs.map_conj_one, hθ]
-  · rw [SymplecticPairs.map_conj_one]
+  · rw [conjg_one, hθ]
+  · rw [conjg_one]
 
 end Unitary
 
@@ -57,7 +58,7 @@ theorem exists_member_leviBlockImage_of_psu (hp2 : p ≠ 2) (hq : 5 ≤ p ^ f)
   have hf := ne_zero_of_five_le_pow hq
   obtain ⟨V, W, hVW⟩ := exists_unitaryBlockStandardPair_rootSU2_map
     (CFSG.LieType.Universal.card_galoisField_two_mul p f (Nat.one_le_iff_ne_zero.mpr hf)) hn
-    (ψ.comp (MulAut.conj g).toMonoidHom) (WeakCT.ker_comp_mulEquiv_le_center hker _)
+    (ψ.comp (MulAut.conj g).toMonoidHom) (Phan.ker_comp_mulEquiv_le_center hker _)
   exact Or.inr (Or.inl ⟨V, W, hVW⟩)
 
 end Component

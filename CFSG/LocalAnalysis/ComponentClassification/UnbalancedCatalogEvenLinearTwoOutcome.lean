@@ -5,6 +5,8 @@ public import CFSG.CharacterTheory.Semidihedral.SemilinearLayerModel
 public import CFSG.LocalAnalysis.ComponentInitial.SmallLinearIsomorphisms
 public import CFSG.LinearAlgebra.LinearGroups.SmallFieldModels
 public import CFSG.LocalAnalysis.ComponentClassification.OutcomeLocalUnbalanced
+public import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+public import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
 
 public noncomputable section
 
@@ -15,29 +17,12 @@ open CFSG.Wreathed.CentralSL2 (fieldPerm)
 
 namespace EvenCatalog
 
-theorem map_centralizer_eq {G M : Type*} [Group G] [Group M] {ρ : G →* M}
-    (hρ : Function.Injective ρ) (z : G) :
-    (Subgroup.centralizer ({z} : Set G)).map ρ =
-      ρ.range ⊓ Subgroup.centralizer ({ρ z} : Set M) := by
-  ext y
-  constructor
-  · rintro ⟨x, hx, rfl⟩
-    have hx' := Subgroup.mem_centralizer_singleton_iff.mp hx
-    refine Subgroup.mem_inf.mpr ⟨⟨x, rfl⟩, Subgroup.mem_centralizer_singleton_iff.mpr ?_⟩
-    exact hx'.map ρ
-  · intro hy
-    obtain ⟨⟨x, rfl⟩, hc⟩ := Subgroup.mem_inf.mp hy
-    have hc' : ρ x * ρ z = ρ z * ρ x := (Subgroup.mem_centralizer_singleton_iff.mp hc).eq
-    refine ⟨x, Subgroup.mem_centralizer_singleton_iff.mpr ?_, rfl⟩
-    apply hρ
-    rw [map_mul, map_mul, hc']
-
 @[expose] def centralizerMapEquiv {G M : Type*} [Group G] [Group M] {ρ : G →* M}
     (hρ : Function.Injective ρ) (z : G) :
     ↥(Subgroup.centralizer ({z} : Set G)) ≃*
       ↥(ρ.range ⊓ Subgroup.centralizer ({ρ z} : Set M)) :=
   ((Subgroup.centralizer ({z} : Set G)).equivMapOfInjective ρ hρ).trans
-    (MulEquiv.subgroupCongr (map_centralizer_eq hρ z))
+    (MulEquiv.subgroupCongr (LocalAnalysis.ComponentInitial.map_centralizer_singleton_of_injective hρ z))
 
 theorem coordinateE_eq_top_of_card_four {K : Type} [Field K] [Finite K]
     (hK : Nat.card K = 2 ^ 2) : coordinateE K = ⊤ := by

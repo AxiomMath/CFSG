@@ -6,6 +6,8 @@ public import CFSG.Open.StandardComponentRecognitionMilestoneDefs
 public import CFSG.Blueprint.NativeSporadic
 import CFSG.LocalAnalysis.ComponentInitial.StandardBasics
 import CFSG.Sporadic.He.Simple
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Alternating_2
 
 public section
 
@@ -53,13 +55,6 @@ theorem exists_mulEquiv_alternatingGroup_of_standard
   · exact exists_mulEquiv_alternatingGroup_fin h5 f
   · exact exists_mulEquiv_alternatingGroup_fin h5 f
 
-theorem nat_card_alternatingGroup_fin (m : ℕ) (hm : 2 ≤ m) :
-    Nat.card (alternatingGroup (Fin m)) = Nat.factorial m / 2 := by
-  have : Nontrivial (Fin m) := Fin.nontrivial_iff_two_le.mpr hm
-  have h2 := two_mul_nat_card_alternatingGroup (α := Fin m)
-  rw [Nat.card_perm, Nat.card_eq_fintype_card (α := Fin m), Fintype.card_fin] at h2
-  omega
-
 theorem factorial_div_two_ne_card_he (m : ℕ) : Nat.factorial m / 2 ≠ 4030387200 := by
   intro h
   by_cases hm : m ≤ 13
@@ -78,7 +73,7 @@ theorem not_isSporadic_he_of_standard_alternating
   obtain ⟨m, hm5, ⟨g⟩⟩ := exists_mulEquiv_alternatingGroup_of_standard e hL
   have h1 : Nat.card (alternatingGroup (Fin m)) = Nat.card (Carrier .He) :=
     Nat.card_congr (g.symm.toEquiv.trans f.toEquiv)
-  rw [nat_card_alternatingGroup_fin m (by omega),
+  rw [Quasithin.Vol2.Ch10.SecA.card_alt m (by omega),
     show Nat.card (Carrier .He) = 4030387200 from CFSG.Sporadic.He.card_He] at h1
   exact factorial_div_two_ne_card_he m h1
 

@@ -237,3 +237,41 @@ theorem exists_isAltBlockTypeWith_iff_isAltNaturalSection (L : Subgroup G) (m : 
 end Consistency
 
 end CFSG.Quasithin
+
+end
+
+namespace CFSG.Quasithin.MS93
+open CFSG.Quasithin
+open CFSG.Open hiding StatedSL StatedSp
+variable {G : Type} [Group G] [Finite G]
+
+omit [Finite G] in
+public theorem _root_.CFSG.Quasithin.Vol2.Ch11.SecA.card_quot_of_modO2Surj {L : Subgroup G} {Γ : Type} [Group Γ] {α : ↥L →* Γ}
+    (h : IsModO2Surj L α) : Nat.card (↥L ⧸ CFSG.pCore 2 ↥L) = Nat.card Γ := by
+  rw [← h.2]
+  exact Nat.card_congr (QuotientGroup.quotientKerEquivOfSurjective α h.1).toEquiv
+
+end CFSG.Quasithin.MS93
+
+namespace CFSG.Quasithin.H13.A5.C45
+open CFSG.Quasithin
+open scoped Pointwise
+variable {G : Type} [Group G]
+
+public theorem not_le_of_isSum {A V Z : Subgroup G} {ι : Type} [Fintype ι] [DecidableEq ι]
+    [Nonempty ι] {F : Type} [Field F] {Γ : Subgroup (Matrix.GeneralLinearGroup ι F)}
+    {α : ↥A →* ↥Γ} {d : Bool} {k : ℕ} (hk : 0 < k)
+    (h : IsSumOfNaturalModulesVia A V Z α d k) : ¬ V ≤ Z := by
+  obtain ⟨-, -, β, hβ, hker, -⟩ := h
+  intro hVZ
+  obtain ⟨i⟩ := ‹Nonempty ι›
+  obtain ⟨v, hv⟩ := hβ (Multiplicative.ofAdd fun _ _ => (1 : F))
+  have hv1 : v ∈ β.ker := by
+    rw [hker]
+    exact Subgroup.mem_subgroupOf.mpr (hVZ v.2)
+  rw [MonoidHom.mem_ker, hv] at hv1
+  have := congrArg (fun m : Multiplicative (Fin k → ι → F) => Multiplicative.toAdd m ⟨0, hk⟩ i) hv1
+  simp only [toAdd_ofAdd, toAdd_one, Pi.zero_apply] at this
+  exact one_ne_zero this
+
+end CFSG.Quasithin.H13.A5.C45

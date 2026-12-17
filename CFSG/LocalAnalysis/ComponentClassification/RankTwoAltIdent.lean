@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.RankTwoAltK
 public import CFSG.LocalAnalysis.ComponentClassification.RankTwoAltAut
+import CFSG.Mathlib.Algebra.Group.End
 
 public section
 
@@ -15,9 +16,6 @@ open Equiv Equiv.Perm Subgroup CFSG.Open CFSG.ABGLocalTools
 section Perm
 
 abbrev OSet (n : ℕ) : Type := {i : Fin n // 4 ≤ (i : ℕ)}
-
-theorem perm_inv_apply {α : Type*} (σ : Perm α) (a : α) : σ⁻¹ (σ a) = a :=
-  σ.symm_apply_apply a
 
 theorem exists_restrict {α : Type*} {k : ℕ} (ι : Fin k ↪ α) {π : Perm α}
     (hπ : ∀ j, π (ι j) ∈ Set.range ι) : ∃ κ : Perm (Fin k), ∀ j, π (ι j) = ι (κ j) := by
@@ -247,7 +245,7 @@ theorem ψB_eq_of_restrictO_eq (hn : 7 ≤ n) {x x' : normalizer (A : Set G)} (h
     refine mem_rootAltP_of_fix h4 ?_ fun i hi => ?_
     · have := np.hψA.map_mem _ hu
       exact this
-    · rw [map_mul, map_inv, Perm.mul_apply, ← heq i hi, perm_inv_apply]
+    · rw [map_mul, map_inv, Perm.mul_apply, ← heq i hi, pinv_apply_self]
   have hK := np.YT_le hc hn (y := x⁻¹ * x') hu hYT
   have h1 : np.ψB (⟨x, np.mem_normalizer_B_of_stabO hc hn hx hs⟩⁻¹ *
       ⟨x', np.mem_normalizer_B_of_stabO hc hn hx' hs'⟩) = 1 := by

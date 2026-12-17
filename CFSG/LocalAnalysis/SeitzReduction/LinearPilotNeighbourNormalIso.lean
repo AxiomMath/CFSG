@@ -53,7 +53,7 @@ theorem exists_mulEquiv_projMap_eq_of_isComponent (hn : 3 ≤ n) {f : ℕ} (hf :
   let Ψ := fixedSubgroupCongrEquiv ψ₀ θ
   obtain ⟨H, hH⟩ := eq_conj_fieldAut_conj_inv_of_isComponent hn hf hF hσ1 hσσ hβ₀
     (CFSG.LocalCores.isComponent_map_mulEquiv Ψ hcomp)
-    (LieType.CurtisTits.lieModel_of_mulEquiv
+    (LieModel.of_mulEquiv
       ((ε.range.subgroupOf Fx).equivMapOfInjective Ψ.toMonoidHom Ψ.injective) hm)
   set ψ₁ : M ≃* projectiveSL n F := ψ₀.trans (conjAut n F H)⁻¹ with hψ₁
   have hψ₁θ : ∀ y, ψ₁ (θ y) = fieldAut n F σ (ψ₁ y) := by

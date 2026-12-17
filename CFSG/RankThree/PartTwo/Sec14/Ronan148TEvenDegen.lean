@@ -22,7 +22,6 @@ import CFSG.Timmesfeld.Orders.Bang
 import CFSG.CGT.PushingUp.BenderBridge
 import CFSG.FeitThompson.OddOrderTheorem
 public import CFSG.Adapters.QiuzhenLegacy.BenderSuzuki.BenderLinearBorel
-public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.External.Huppert.IV.theorem_5_4
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.External.Isaacs.VII.lemma_7_7
 import CFSG.ClassicalInvolution.WeakCT.StandardPair
 import CFSG.LieType.CurtisTits.SpecialLinear
@@ -33,6 +32,8 @@ import CFSG.RankThree.PartOne.KC.LinearDegreeFive
 import CFSG.RankThree.PartOne.KC.PlaneReductionGeneral
 import CFSG.RankThree.PartOne.S11d.OutLinear
 import CFSG.RankThree.Theta.ThreeComponentOrbitCover
+import CFSG.Mathlib.GroupTheory.Sylow
+import CFSG.Shared.ThirdParty.QiuzhenCFSG.BenderSuzuki.External.Huppert.XI.theorem_3_3
 
 public section
 
@@ -99,15 +100,6 @@ theorem card_center_dvd_three_of_scalar {F : Type} [Field F] [Finite F]
     have : 3 ^ 2 ≤ 3 ^ j := Nat.pow_le_pow_right (by norm_num) (by omega)
     omega
   exact (pow_dvd_pow 3 hj1).trans (by norm_num)
-
-theorem isCyclic_sylow_of_mulEquiv_degen {X Y : Type*} [Group X] [Group Y] [Finite X] {p : ℕ}
-    [Fact p.Prime] (e : X ≃* Y) (hY : ∀ S : Sylow p Y, IsCyclic S) (S : Sylow p X) :
-    IsCyclic S := by
-  have h : IsCyclic ((S : Subgroup X).map e.toMonoidHom) :=
-    hY (S.mapSurjective (f := e.toMonoidHom) e.surjective)
-  exact isCyclic_of_surjective
-    ((S : Subgroup X).equivMapOfInjective e.toMonoidHom e.injective).symm.toMonoidHom
-    (MulEquiv.surjective _)
 
 theorem commute_trans_of_degenerate {G : Type*} [Group G]
     (hdeg : ∀ x y : G, x ^ 2 = 1 → y ^ 2 = 1 → x * y = y * x ∨ Odd (orderOf (x * y)))
@@ -254,11 +246,11 @@ theorem conj_mem_transvectionGroup {S : Submodule F (Fin 3 → F)} {t : SL(3, F)
   rw [mem_transvectionGroup]
   refine ⟨?_, fun v => ?_⟩
   · rintro _ ⟨w, hw, rfl⟩
-    rw [Matrix.toLin'_apply, Matrix.SpecialLinearGroup.coe_mul, Matrix.SpecialLinearGroup.coe_mul,
+    rw [Matrix.toLin'_apply', Matrix.mulVecLin_apply, Matrix.SpecialLinearGroup.coe_mul, Matrix.SpecialLinearGroup.coe_mul,
       ← Matrix.mulVec_mulVec, ← Matrix.mulVec_mulVec, mulVec_inv_mulVec, ht.1 w hw]
   · refine ⟨(t : Matrix (Fin 3) (Fin 3) F) *ᵥ (((g⁻¹ : SL(3, F)) : Matrix (Fin 3) (Fin 3) F) *ᵥ v) -
       ((g⁻¹ : SL(3, F)) : Matrix (Fin 3) (Fin 3) F) *ᵥ v, ht.2 _, ?_⟩
-    rw [Matrix.toLin'_apply, Matrix.mulVec_sub, mulVec_mulVec_inv,
+    rw [Matrix.toLin'_apply', Matrix.mulVecLin_apply, Matrix.mulVec_sub, mulVec_mulVec_inv,
       Matrix.SpecialLinearGroup.coe_mul, Matrix.SpecialLinearGroup.coe_mul,
       ← Matrix.mulVec_mulVec, ← Matrix.mulVec_mulVec]
 
@@ -294,7 +286,7 @@ theorem finrank_map_toLin' (S : Submodule F (Fin 3 → F)) (g : SL(3, F)) :
     finrank F (S.map (Matrix.toLin' (g : Matrix (Fin 3) (Fin 3) F))) = finrank F S := by
   have hinj : Function.Injective (Matrix.toLin' (g : Matrix (Fin 3) (Fin 3) F)) := by
     intro v w h
-    rw [Matrix.toLin'_apply, Matrix.toLin'_apply] at h
+    rw [Matrix.toLin'_apply', Matrix.mulVecLin_apply, Matrix.mulVecLin_apply] at h
     have h1 := congrArg (fun x => ((g⁻¹ : SL(3, F)) : Matrix (Fin 3) (Fin 3) F) *ᵥ x) h
     simpa only [mulVec_inv_mulVec] using h1
   exact (LinearEquiv.finrank_eq (Submodule.equivMapOfInjective _ hinj S)).symm
@@ -303,7 +295,8 @@ theorem map_toLin'_mul (S : Submodule F (Fin 3 → F)) (g h : SL(3, F)) :
     S.map (Matrix.toLin' ((g * h : SL(3, F)) : Matrix (Fin 3) (Fin 3) F)) =
       (S.map (Matrix.toLin' (h : Matrix (Fin 3) (Fin 3) F))).map
         (Matrix.toLin' (g : Matrix (Fin 3) (Fin 3) F)) := by
-  rw [Matrix.SpecialLinearGroup.coe_mul, Matrix.toLin'_mul, Submodule.map_comp]
+  rw [Matrix.SpecialLinearGroup.coe_mul, Matrix.toLin'_apply', Matrix.mulVecLin_mul, Submodule.map_comp]
+  rfl
 
 end Transvection
 
@@ -386,7 +379,7 @@ theorem false_of_psl2 {F : Type} [Field F] [Finite F] [CharP F 2]
     exact map_toLin'_mul S (ι x) (ι y)
   have hσone : σ 1 = S := by
     change S.map (Matrix.toLin' ((ι 1 : SL(3, F)) : Matrix (Fin 3) (Fin 3) F)) = S
-    rw [map_one, Matrix.SpecialLinearGroup.coe_one, Matrix.toLin'_one, Submodule.map_id]
+    rw [map_one, Matrix.SpecialLinearGroup.coe_one, Matrix.toLin'_apply', Matrix.mulVecLin_one, Submodule.map_id]
   have hσdim : ∀ x : D, finrank F (σ x) = finrank F S := fun x => finrank_map_toLin' S (ι x)
   have hσconj : ∀ x : D, ∀ t ∈ (T : Subgroup D), ι (x * t * x⁻¹) ∈ transvectionGroup (σ x) := by
     intro x t ht
@@ -395,11 +388,11 @@ theorem false_of_psl2 {F : Type} [Field F] [Finite F] [CharP F 2]
   have hσwd : ∀ x y : D, x • T = y • T → σ x = σ y := by
     intro x y hxy
     have hmem : x * t₀ * x⁻¹ ∈ ((y • T : Sylow 2 D) : Subgroup D) := by
-      rw [← hxy, CFSG.ComponentClassification.AschbacherToolkit.Bender.Omega.mem_conj_smul_iff]
+      rw [← hxy, CGT.T75B.mem_smul_sylow]
       have e : x⁻¹ * (x * t₀ * x⁻¹) * x = t₀ := by group
       rw [e]
       exact ht₀
-    rw [CFSG.ComponentClassification.AschbacherToolkit.Bender.Omega.mem_conj_smul_iff] at hmem
+    rw [CGT.T75B.mem_smul_sylow] at hmem
     have he : y * (y⁻¹ * (x * t₀ * x⁻¹) * y) * y⁻¹ = x * t₀ * x⁻¹ := by group
     have h1 := hσconj x t₀ ht₀
     have h2 := hσconj y _ hmem
@@ -432,7 +425,7 @@ theorem false_of_psl2 {F : Type} [Field F] [Finite F] [CharP F 2]
         rintro _ ⟨w, hw, rfl⟩
         have hrw : Matrix.toLin' ((ι r : SL(3, F)) : Matrix (Fin 3) (Fin 3) F) w =
             (((ι r : SL(3, F)) : Matrix (Fin 3) (Fin 3) F) *ᵥ w - w) + w := by
-          rw [Matrix.toLin'_apply]
+          rw [Matrix.toLin'_apply', Matrix.mulVecLin_apply]
           abel
         rw [hrw]
         exact W.add_mem (Submodule.mem_sup_left ((hTS r hr).2 w)) (Submodule.mem_sup_right hw)
@@ -440,10 +433,10 @@ theorem false_of_psl2 {F : Type} [Field F] [Finite F] [CharP F 2]
       intro g hg w hw
       obtain ⟨a, ha, b, hb, rfl⟩ := Submodule.mem_sup.mp hw
       rw [Matrix.mulVec_add]
-      refine W.add_mem (hσW ⟨g, hg⟩ ⟨a, ha, Matrix.toLin'_apply _ _⟩) ?_
+      refine W.add_mem (hσW ⟨g, hg⟩ ⟨a, ha, Matrix.mulVecLin_apply _ _⟩) ?_
       have hb' : (g : Matrix (Fin 3) (Fin 3) F) *ᵥ b ∈ σ (⟨g, hg⟩ * g₁) := by
         rw [hσmul]
-        exact ⟨b, hb, Matrix.toLin'_apply _ _⟩
+        exact ⟨b, hb, Matrix.mulVecLin_apply _ _⟩
       exact hσW _ hb'
     rcases hirr W hWinv with h | h
     · have hS0 : S = ⊥ := le_bot_iff.mp (h ▸ le_sup_left)
@@ -462,14 +455,14 @@ theorem false_of_psl2 {F : Type} [Field F] [Finite F] [CharP F 2]
       · rw [h]
         intro v hv
         refine ⟨v, hv.2, ?_⟩
-        rw [Matrix.toLin'_apply]
+        rw [Matrix.toLin'_apply', Matrix.mulVecLin_apply]
         exact (hTS r hr).1 v hv.1
     have hLinv : ∀ g ∈ D, ∀ v ∈ L, (g : Matrix (Fin 3) (Fin 3) F) *ᵥ v ∈ L := by
       intro g hg v hv
       have hx : ∀ y : D, (g : Matrix (Fin 3) (Fin 3) F) *ᵥ v ∈ σ (⟨g, hg⟩ * y) := by
         intro y
         rw [hσmul]
-        exact ⟨v, hLσ y hv, Matrix.toLin'_apply _ _⟩
+        exact ⟨v, hLσ y hv, Matrix.mulVecLin_apply _ _⟩
       refine ⟨?_, ?_⟩
       · have h3 := hx (⟨g, hg⟩ : D)⁻¹
         rwa [mul_inv_cancel, hσone] at h3
@@ -629,7 +622,7 @@ theorem evenSL3Irred_degenerate {F : Type} [Field F] [Finite F]
     have hZ1 : Subgroup.center D = ⊥ := by
       apply SubgroupLists.center_eq_bot_of_isCyclic_sylow hZ
       have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
-      apply isCyclic_sylow_of_mulEquiv_degen χ
+      apply isCyclic_sylow_of_mulEquiv χ
       intro Q
       refine CFSG.RankThree.PartTwo.KFacts.isCyclic_sylow_three_psl2 ?_ ?_ Q
       · rw [ringChar.eq (GaloisField 2 n) 2]

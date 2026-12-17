@@ -5,6 +5,8 @@ public import CFSG.Adapters.TauCetiExceptional.EvenB1
 public import CFSG.LieType.Chevalley.ExactG2FiniteOrder
 public import CFSG.LieType.Chevalley.ExceptionalG2F4ModelSchreier
 public import CFSG.RankThree.PartOne.CTP.SeitzFineDefs
+import CFSG.Mathlib.Topology.EMetricSpace.PairReduction
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -33,29 +35,6 @@ theorem not_dvd_g2_index_aux {p a : ℕ} (hp : p.Prime) (hp5 : 5 ≤ p) (ha : p 
   interval_cases p <;> first | omega | (exfalso; revert hp; decide)
 
 
-theorem closure_centralizers_of_iSup_eq {G : Type*} [Group G] (C : Subgroup G) (E₁ : Subgroup C)
-    (h : (⨆ a ∈ E₁.map C.subtype, ⨆ (_ : a ≠ 1), C ⊓ Subgroup.centralizer ({a} : Set G)) = C) :
-    Subgroup.closure {k' : C | ∃ x ∈ E₁, x ≠ 1 ∧ k' * x = x * k'} = ⊤ := by
-  rw [eq_top_iff]
-  intro g _
-  have hg : (g : G) ∈ ⨆ a ∈ E₁.map C.subtype, ⨆ (_ : a ≠ 1), C ⊓
-      Subgroup.centralizer ({a} : Set G) := by
-    rw [h]
-    exact g.2
-  have hle : (⨆ a ∈ E₁.map C.subtype, ⨆ (_ : a ≠ 1), C ⊓ Subgroup.centralizer ({a} : Set G)) ≤
-      (Subgroup.closure {k' : C | ∃ x ∈ E₁, x ≠ 1 ∧ k' * x = x * k'}).map C.subtype := by
-    refine iSup₂_le fun a ha => iSup_le fun ha1 => ?_
-    obtain ⟨x, hx, rfl⟩ := ha
-    have hx1 : x ≠ 1 := fun h => ha1 (by rw [h]; rfl)
-    intro c hc
-    obtain ⟨hcC, hcc⟩ := Subgroup.mem_inf.1 hc
-    rw [Subgroup.mem_centralizer_singleton_iff] at hcc
-    exact ⟨⟨c, hcC⟩, Subgroup.subset_closure ⟨x, hx, hx1, Subtype.ext hcc⟩, rfl⟩
-  obtain ⟨s, hs, hsg⟩ := hle hg
-  have hsg' : s = g := Subtype.ext hsg
-  rw [← hsg']
-  exact hs
-
 end Arith
 
 section Split
@@ -71,7 +50,7 @@ theorem closure_centralizers_adjoint_of_conj_borel (τ : Tag) (k : Type) [Field 
         Subgroup.centralizer ({a} : Set (ModGL τ k))) = adjointGroup τ k := by
   have := finite_modGL (τ := τ) (K := k)
   have hBC : borelGroup τ k ≤ adjointGroup τ k := borelGroup_le_adjointGroup'
-  obtain ⟨y, hyC, hyA⟩ := exists_conj_le_of_not_dvd_index hAC
+  obtain ⟨y, hyC, hyA⟩ := EvenSmallLie.OmegaEight.Stage2.exists_conj_le_of_not_dvd hAC
     (IsElementaryAbelian.isPGroup p A) hidx
   have hA'C : A.map (MulAut.conj y).toMonoidHom ≤ adjointGroup τ k := by
     rintro _ ⟨a, ha, rfl⟩
@@ -113,7 +92,7 @@ theorem not_dvd_index_borel_G2 (X : Type) [Field X] [Finite X] (p : ℕ) (hp : p
     rw [card_borelGroup, CFSG.Timmesfeld.ExceptionalOrders.card_torusGroup_G2, card_posUnipotent,
       CFSG.Timmesfeld.ExceptionalOrders.ncard_posRoots_G2]
   have h1 := Subgroup.index_mul_card ((borelGroup .G2 X).subgroupOf (adjointGroup .G2 X))
-  rw [card_subgroupOf_of_le borelGroup_le_adjointGroup', hB, hC] at h1
+  rw [natCard_subgroupOf_eq_natCard_of_le borelGroup_le_adjointGroup', hB, hC] at h1
   have e1 : (p * m + 1) ^ 2 - 1 = (p * m) * (p * m + 2) := by
     apply Nat.sub_eq_of_eq_add; ring
   have e2 : (p * m + 1) ^ 2 - (p * m + 1) + 1 = (p * m) ^ 2 + p * m + 1 := by
@@ -152,7 +131,7 @@ theorem closure_centralizers_adjoint_G2_split (X : Type) [Field X] [Finite X] (r
     omega
   have hmain := closure_centralizers_adjoint_of_conj_borel .G2 X r p hrp A hAC hcardA hU
     (not_dvd_index_borel_G2 X p Fact.out hp5 hpq)
-  exact closure_centralizers_of_iSup_eq C E₁ hmain
+  exact closure_commute_eq_top_of_iSup C E₁ hmain
 
 end Split
 

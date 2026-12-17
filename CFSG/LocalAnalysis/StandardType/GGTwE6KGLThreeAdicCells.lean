@@ -9,6 +9,7 @@ import CFSG.LocalAnalysis.StandardType.GGTwE6KGLNoJ1Mark
 import CFSG.LocalAnalysis.StandardType.GGTwE6KGLThreeAdic
 import CFSG.LocalAnalysis.StandardType.Marking
 import CFSG.Timmesfeld.Orders.ExceptionalUntwisted
+import CFSG.Mathlib.Algebra.Ring.Parity
 
 public section
 
@@ -66,7 +67,7 @@ theorem ggInndiagOnCompAt_D4_threeAdic {lab : LargeEvenLabel} (hlab : LargeEvenI
     · exact largeEvenLabelAll_subset_inn hlab (Or.inr (Or.inr (Or.inl rfl)))
     · have hl : l = 0 := hlab.2
       subst hl
-      exact largeEvenLabelAll_subset_inn_E6_odd (odd_of_three_dvd_two_pow_add_one_noJ1 h3)
+      exact largeEvenLabelAll_subset_inn_E6_odd (CFSG.odd_of_three_dvd_two_pow_add_one h3)
   · obtain ⟨t, l, g⟩ := lab
     dsimp only at htag
     rcases htag with rfl | rfl

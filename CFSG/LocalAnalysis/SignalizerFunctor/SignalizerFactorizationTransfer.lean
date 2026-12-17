@@ -89,7 +89,7 @@ theorem signalizer_normalizer_factorization_transfer
     (primeSetCore (GroupType := completion) ({groupPrime}ᶜ)).map completion.subtype
   change completion = completionCore ⊔ (completion ⊓ model) at normalizer_factorization
   have model_coprime := signalizer_subgroup_coprime prime rank prime_prime actor elementary
-    ((pow_le_pow_right' prime_prime.one_le (Nat.le_succ rank)).trans large)
+    ((pow_le_pow_right prime_prime.one_le (Nat.le_succ rank)).trans large)
     values conditions.coprime model model_compatible.1.1 model_compatible.1.2
   have core_coprime : Nat.Coprime groupPrime (Nat.card modelCore) := by
     rw [Subgroup.card_map_of_injective model.subtype_injective]
@@ -97,7 +97,7 @@ theorem signalizer_normalizer_factorization_transfer
       (prime_set_core_supported ({groupPrime}ᶜ))
   obtain ⟨conjugator, fixed, target_in_source⟩ := invariant_prime_subgroup_into_coprime_supplement
     prime groupPrime prime_prime groupPrime_prime actor model modelCore (source ⊓ model) target
-    (elementary_abelian_isPGroup prime actor elementary) model_compatible.1.1
+    (RankThreeCoreUniqueness.Helpers.elementary_isPGroup prime actor elementary) model_compatible.1.1
     (normalizer_inf_of_le actor source model source_compatible.1.1 model_compatible.1.1)
     target_compatible.1.1 model_coprime (Subgroup.map_subtype_le _) inf_le_right target_le
     (embedded_prime_core_normal model ({groupPrime}ᶜ)) core_coprime model_factorization.symm

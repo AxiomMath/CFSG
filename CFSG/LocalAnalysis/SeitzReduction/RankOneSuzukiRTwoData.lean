@@ -63,10 +63,10 @@ theorem exists_szR2 (h34 : NoStronglyClosedAbelianTwo G) (hodd : Odd (orderOf d)
   ·
     intro x hx
     rw [← hinf]
-    exact mem_inf.mpr ⟨mem_sup_left (mem_inf.mp hx).1, (mem_inf.mp hx).2⟩
+    exact mem_inf.mpr ⟨Subgroup.mem_sup_left (mem_inf.mp hx).1, (mem_inf.mp hx).2⟩
   ·
     intro x hx r hr
-    exact h.comm_mem_szA₁ h34 (h.le (mem_sup_left hx)) (hR₂R hr)
+    exact h.comm_mem_szA₁ h34 (h.le (Subgroup.mem_sup_left hx)) (hR₂R hr)
   ·
     intro r hr
     exact h.rho_mem r (hR₂R hr)

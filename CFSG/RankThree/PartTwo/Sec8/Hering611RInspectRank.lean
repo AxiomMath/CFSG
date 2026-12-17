@@ -10,6 +10,8 @@ import CFSG.RankThree.SubgroupLists2.SpectralBounds
 import CFSG.RankThree.PartTwo.Sec6.Item65Two
 import CFSG.RankThree.PartTwo.Sec4.Item413AutGen
 import CFSG.Quasithin.EmptyFaithful.S1565L1
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Mathlib.RingTheory.RegularLocalRing.Defs_8
 
 public section
 
@@ -31,7 +33,7 @@ theorem false_of_central_scalar {K : Type} [Field K] [Finite K] (ωu : Kˣ) (hω
     rw [h, orderOf_one] at hωu
     omega
   have h3K : (3 : K) ≠ 0 :=
-    HardMathSupport.Solomon.UniquenessMaximal.K32A.three_ne_zero_of_cube_root (τ := (ωu : K))
+    twThree_ne_zero (ω := (ωu : K))
       (by rw [← Units.val_pow_eq_pow_val, hω3, Units.val_one]) (fun h => hω1 (Units.ext h))
   obtain ⟨R, -, hR, hR9, hRc⟩ := hP.exists_elemAbelian_nine
   let ι : X →* GL (Fin 3) K := M.subtype.comp φ.toMonoidHom
@@ -60,7 +62,7 @@ theorem false_of_central_scalar {K : Type} [Field K] [Finite K] (ωu : Kˣ) (hω
       exact hgcomm _
     rw [hRc r hr hrc, map_one] at hrg
     exact hrg.symm
-  obtain ⟨hF, hFcard⟩ := Sec6.isElemAbelian_sup_zpowers_three (Sec4.isElemAbelian_map ι hR) hgE
+  obtain ⟨hF, hFcard⟩ := Sec6.isElemAbelian_sup_zpowers_three (LocalAnalysis.RankThreeTheoremC.r1s_isElemAbelian_map ι hR) hgE
     hg3 (fun k _ => hgcomm k)
   have hker : R.map ι ⊔ Subgroup.zpowers g ≤
       (Matrix.GeneralLinearGroup.det : GL (Fin 3) K →* Kˣ).ker := by
@@ -92,7 +94,7 @@ variable {X : Type} [Group X] [Finite X] {P : Subgroup X}
 
 theorem false_of_statedSL_of_dvd {K : Type} [Field K] [Finite K] (h3 : 3 ∣ Nat.card K - 1)
     (φ : X ≃* StatedSL 3 K) (hP : IsA6Sub P) : False := by
-  obtain ⟨ωu, hωu⟩ := Quasithin.exists_unit_orderOf_three h3
+  obtain ⟨ωu, hωu⟩ := exists_unit_orderOf_three h3
   have hω3 : ωu ^ 3 = 1 := by rw [← hωu]; exact pow_orderOf_eq_one ωu
   refine false_of_central_scalar ωu hωu (StatedSL 3 K) (fun A hA => det_of_mem_statedSL hA) ?_ φ hP
   apply mem_statedSL_of_det
@@ -108,7 +110,7 @@ theorem false_of_statedSU_of_two {K : Type} [Field K] [Finite K] {q : ℕ} (hK :
     have : q ^ 2 % 3 = 1 := by rw [Nat.pow_mod, hq]
     have h1 : 1 ≤ q ^ 2 := Nat.one_le_pow _ _ (by omega)
     omega
-  obtain ⟨ωu, hωu⟩ := Quasithin.exists_unit_orderOf_three h3
+  obtain ⟨ωu, hωu⟩ := exists_unit_orderOf_three h3
   have hω3 : ωu ^ 3 = 1 := by rw [← hωu]; exact pow_orderOf_eq_one ωu
   have hωq : ωu ^ (q + 1) = 1 := by
     obtain ⟨k, hk⟩ : 3 ∣ q + 1 := by omega
@@ -165,7 +167,7 @@ theorem false_of_statedSU_even {m : ℕ} (hm : Even m) (_hm1 : 1 ≤ m) {K : Typ
   obtain ⟨R, -, hR, hR9, -⟩ := hP.exists_elemAbelian_nine
   let ι : X →* GL (Fin 3) K := (StatedSU 3 (2 ^ m) K).subtype.comp φ.toMonoidHom
   have hι : Function.Injective ι := Subtype.val_injective.comp φ.injective
-  have hE := Sec4.isElemAbelian_map ι hR
+  have hE := LocalAnalysis.RankThreeTheoremC.r1s_isElemAbelian_map ι hR
   have hEcard : Nat.card (R.map ι) = 9 := by rw [Subgroup.card_map_of_injective hι, hR9]
   have hdet : ∀ e ∈ R.map ι, ((e : GL (Fin 3) K) : Matrix (Fin 3) (Fin 3) K).det = 1 := by
     rintro _ ⟨r, -, rfl⟩

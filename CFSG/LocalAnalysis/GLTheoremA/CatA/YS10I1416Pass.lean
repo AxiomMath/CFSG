@@ -53,17 +53,6 @@ theorem psimple_equiv_of_central_surj {Q F : Type} [Group Q] [Group F] (hQ : CFS
   exact ⟨(QuotientGroup.quotientMulEquivOfEq hker').symm.trans
     (QuotientGroup.quotientKerEquivOfSurjective φ hφs)⟩
 
-theorem mem_glaPPrimeCoreOf_iff {G : Type} [Group G] {p : ℕ} {H : Subgroup G} (x : ↥H) :
-    (x : G) ∈ GLAPPrimeCoreOf p H ↔ x ∈ GLAPPrimeCore p ↥H := by
-  show (x : G) ∈ (GLAPPrimeCore p ↥H).map H.subtype ↔ _
-  constructor
-  · intro h
-    obtain ⟨y, hy, hyx⟩ := Subgroup.mem_map.1 h
-    have hxy : y = x := Subtype.ext hyx
-    exact hxy ▸ hy
-  · intro h
-    exact Subgroup.mem_map.2 ⟨x, h, rfl⟩
-
 theorem pSimple_equiv_of_comps {G : Type} [Group G] [Finite G] {p p' : ℕ} {X K : Subgroup G}
     (hp : p.Prime) (hp' : p'.Prime) (hK' : GLAPComponent p' X K) (hK : GLAPComponent p X K) :
     Nonempty (PSimple p' K ≃* PSimple p K) := by
@@ -79,7 +68,7 @@ theorem pSimple_equiv_of_comps {G : Type} [Group G] [Finite G] {p p' : ℕ} {X K
     have hsub : Subsingleton (↥K ⧸ M) := by
       rw [hMt]
       exact QuotientGroup.subsingleton_quotient_top
-    have := isQuasisimple_nontrivial hQ
+    have := ComponentClassification.Quasisimple.nontrivial hQ
     exact not_subsingleton (↥K ⧸ M) hsub
   have hPne : N ⊔ M ≠ ⊤ := by
     intro hP
@@ -109,14 +98,14 @@ theorem pSimple_equiv_of_comps {G : Type} [Group G] [Finite G] {p p' : ℕ} {X K
       rw [hsubMK]
       infer_instance
     have hJ₀K : IsSubnormal J₀ K := IsSubnormal.step hJ₀le inferInstance (IsSubnormal.refl K)
-    have hJ₀X : IsSubnormal J₀ X := isSubnormal_trans' hJ₀K hsubK
+    have hJ₀X : IsSubnormal J₀ X := I142N.isSubnormal_trans' hJ₀K hsubK
     have hNO : ∀ n : ↥K, n ∈ N → (⟨(n : G), hKX n.2⟩ : ↥X) ∈ GLAPPrimeCore p' ↥X := by
       intro n hn
-      have h1 : (n : G) ∈ GLAPPrimeCoreOf p' K := (mem_glaPPrimeCoreOf_iff n).2 hn
+      have h1 : (n : G) ∈ GLAPPrimeCoreOf p' K := (HardMathSupport.Solomon.Proving.val_mem_GLAPPrimeCoreOf_iff n).2 hn
       have h2 : (n : G) ∈ K ⊓ GLAPPrimeCoreOf p' X := by
         rw [glaPPrimeCoreOf_inf_eq_of_isSubnormal hp' hsubK]
         exact h1
-      exact (mem_glaPPrimeCoreOf_iff (⟨(n : G), hKX n.2⟩ : ↥X)).1 h2.2
+      exact (HardMathSupport.Solomon.Proving.val_mem_GLAPPrimeCoreOf_iff (⟨(n : G), hKX n.2⟩ : ↥X)).1 h2.2
     have hEq' : (J₀.subgroupOf X).map (QuotientGroup.mk' (GLAPPrimeCore p' ↥X)) =
         (K.subgroupOf X).map (QuotientGroup.mk' (GLAPPrimeCore p' ↥X)) := by
       apply le_antisymm

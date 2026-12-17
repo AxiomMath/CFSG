@@ -4,6 +4,7 @@ public import CFSG.Goldschmidt.Steps.G3aBorel
 public import CFSG.Goldschmidt.Steps.GoldType
 public import CFSG.CGT.Timmesfeld75.Lemma27
 public import CFSG.CGT.Timmesfeld75.WeaklyClosed
+import CFSG.Shared.ThirdParty.QiuzhenCFSG.BenderSuzuki.External.Huppert.II.theorem_6_14
 
 public section
 
@@ -20,10 +21,10 @@ theorem typeBound
     (θ : Γ →* S) (hθ : Function.Surjective θ) :
     Nat.card V ≤ 8 ∨ Nat.card V ^ 2 ≤ 2 ^ d := by
   have hdvd : Nat.card S ∣ Nat.card Γ := Subgroup.card_dvd_of_surjective hθ
-  obtain ⟨T, hVT⟩ := (isPGroup_two_of_isElemAbelian hV).exists_le_sylow
+  obtain ⟨T, hVT⟩ := (Quasithin.G92.isPGroup_two_of_elem hV).exists_le_sylow
   have hVle : Nat.card V ≤ Nat.card (T : Subgroup S) := Subgroup.card_le_of_le hVT
   have hVΩ : ∀ v ∈ V, v ∈ Omega1 (T : Subgroup S) := fun v hv =>
-    mem_omega1 (hVT hv) (hV.2 v hv)
+    G310.mem_omega1 (hVT hv) (hV.2 v hv)
   rcases hS with ⟨f, hf, ⟨e⟩⟩ | ⟨n, hn, ⟨e⟩⟩ | ⟨f, hf, ⟨e⟩⟩ | ⟨p, f, hp, hpo, hf, -, h8, ⟨e⟩⟩ |
       hRee | hJ1
   ·
@@ -37,7 +38,7 @@ theorem typeBound
     have hVcard : Nat.card V ≤ 2 ^ f := hZc ▸ Subgroup.card_le_of_le hVZ
     have hSc : Nat.card S = 2 ^ f * ((2 ^ f) ^ 2 - 1) := by
       rw [Nat.card_congr e.toEquiv]
-      exact CFSG.Walter.psl2_even_card (by omega)
+      exact EvenSporadicStandard.J1Std.WalterArith.card_psl2_two_pow (by omega)
     have hd : 2 * f ≤ d := by
       by_cases hf3 : f = 3
       · subst hf3

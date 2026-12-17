@@ -2,6 +2,7 @@ module
 
 public import CFSG.ClassicalInvolution.SmallCases.A7CoreClass
 public import CFSG.ClassicalInvolution.Asc77.AscFusionR2
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -47,7 +48,7 @@ theorem fusion_chain_contradiction {K J : Subgroup F} {z t : F} (hK : IsClassica
     have := diag_mem_normalizer hJ hδ2 hδt.symm hJδ hI hvJ hv2 hcommv
     rwa [hδvδ, ← mul_assoc] at this
   have hκ4 : orderOf κ = 4 :=
-    AscFusion.orderOf_eq_four_of_sq_eq hz2 (isUniqueInvolution hK).ne_one hκ2
+    orderOf_eq_four_of_sq_eq hz2 (isUniqueInvolution hK).ne_one hκ2
   have hκδ : κ * δ = δ * κ := by
     conv_lhs => rw [hcomm]
     rw [hδ]

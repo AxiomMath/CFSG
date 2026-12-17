@@ -2,6 +2,8 @@ module
 
 public import CFSG.RankThree.PartTwo.Sec13.Item135SimpleL3ProofCore
 import CFSG.Quasithin.Vol2.Ch1Fitting
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
 
 public section
 
@@ -47,7 +49,7 @@ theorem exists_involution_of_q8 {x₁ x₂ n₁ n₂ : Y} (h12 : x₁ * x₂ = x
   have hconjE : ∀ n : Y, n * x₁ * n⁻¹ ∈ E → n * x₂ * n⁻¹ ∈ E →
       n ∈ Subgroup.normalizer (E : Set Y) := by
     intro n hn1 hn2
-    refine mem_normalizer_of_conj_mem_of_finite fun y hy => ?_
+    refine mem_normalizer_of_forall_conj_mem fun y hy => ?_
     obtain ⟨i, j, rfl⟩ := Sec4.exists_zpow_mul_of_mem_sup h12 hy
     rw [show n * (x₁ ^ i * x₂ ^ j) * n⁻¹ = (n * x₁ * n⁻¹) ^ i * (n * x₂ * n⁻¹) ^ j by
       rw [conj_zpow, conj_zpow]; group]
@@ -66,7 +68,7 @@ theorem exists_involution_of_q8 {x₁ x₂ n₁ n₂ : Y} (h12 : x₁ * x₂ = x
   set α := ρ ⟨n₁, hn₁⟩ with hα
   set β := ρ ⟨n₂, hn₂⟩ with hβ
   have hcommE : ∀ u v : E, u * v = v * u := fun u v =>
-    Subtype.ext (mul_comm_of_mem hEc u.2 v.2)
+    Subtype.ext (v_comm hEc u.2 v.2)
   have hα1 : α e₁ = e₂⁻¹ := Subtype.ext (by rw [hρapp]; exact hF1)
   have hα2 : α e₂ = e₁ := Subtype.ext (by rw [hρapp]; exact hF2)
   have hβ1 : β e₁ = e₂⁻¹ * e₁⁻¹ := Subtype.ext (by rw [hρapp]; exact hN1)
@@ -131,7 +133,7 @@ theorem exists_involution_of_q8 {x₁ x₂ n₁ n₂ : Y} (h12 : x₁ * x₂ = x
       _ = α⁻¹ := by rw [hαβα]; group
   have hβN : β ∈ Subgroup.normalizer ((Subgroup.zpowers α : Subgroup (MulAut E)) :
       Set (MulAut E)) := by
-    refine mem_normalizer_of_conj_mem_of_finite fun h hh => ?_
+    refine mem_normalizer_of_forall_conj_mem fun h hh => ?_
     obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.mp hh
     rw [← conj_zpow, hβαβ]
     exact Subgroup.zpow_mem _ (Subgroup.inv_mem _ (Subgroup.mem_zpowers α)) k
@@ -259,7 +261,7 @@ theorem mem_normalizer_sup_of_conj {Y : Type} [Group Y] [Finite Y] {x₁ x₂ n 
     (hn2 : n * x₂ * n⁻¹ ∈ (Subgroup.zpowers x₁ ⊔ Subgroup.zpowers x₂ : Subgroup Y)) :
     n ∈ Subgroup.normalizer
       ((Subgroup.zpowers x₁ ⊔ Subgroup.zpowers x₂ : Subgroup Y) : Set Y) := by
-  refine mem_normalizer_of_conj_mem_of_finite fun y hy => ?_
+  refine mem_normalizer_of_forall_conj_mem fun y hy => ?_
   obtain ⟨i, j, rfl⟩ := Sec4.exists_zpow_mul_of_mem_sup h12 hy
   rw [show n * (x₁ ^ i * x₂ ^ j) * n⁻¹ = (n * x₁ * n⁻¹) ^ i * (n * x₂ * n⁻¹) ^ j by
     rw [conj_zpow, conj_zpow]; group]

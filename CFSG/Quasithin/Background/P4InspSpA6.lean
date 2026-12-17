@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.Background.P4InspSpEmbed
 public import CFSG.Quasithin.Background.G9StmtsModels
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -37,7 +38,7 @@ theorem p4inspsp_a6_case [Finite U] {f : LinearMap.BilinForm (ZMod 2) U} (h : Is
   have : IsSimpleGroup ↥(Subgroup.map ρ (alternatingGroup (Fin 6))) :=
     p4inspsp_isSimpleGroup_map_alt (by norm_num) ρ hinj
   have hKeq : K = Subgroup.map ρ (alternatingGroup (Fin 6)) :=
-    p4inspsp_eq_of_normalized hKP (fun p hp k hk => hnorm p (hPM hp) k hk)
+    eq_of_normalized_of_simple hKP (fun p hp k hk => hnorm p (hPM hp) k hk)
       (p4inspsp_ne_bot hirr (by omega))
   refine ⟨by rw [hKeq]; exact inferInstance, ?_⟩
   let e : ↥K ≃* ↥(alternatingGroup (Fin 6)) :=

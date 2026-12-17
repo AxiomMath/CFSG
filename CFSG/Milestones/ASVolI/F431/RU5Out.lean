@@ -99,7 +99,7 @@ theorem burnsideF4r_u5_graph_exists (hyp : HypF_4_4 .U5 2 1 Gp M₁ M₂) (hGp :
   classical
   have := hyp.finite
   have := hyp.normal
-  obtain ⟨e, -, he⟩ := IsConcreteLE.exists_of_lt (lt_top_iff_ne_top.mpr hGp)
+  obtain ⟨e, -, he⟩ := exists_mem_notMem_of_lt (lt_top_iff_ne_top.mpr hGp)
   have hfits := hyp.toHypF_4_4g.chart.coordinatePayload_fits
   have hm := hyp.toHypF_4_4g.chart_matches
   unfold NativeChart.IsGraphInv NativeCoordinates.GraphAction

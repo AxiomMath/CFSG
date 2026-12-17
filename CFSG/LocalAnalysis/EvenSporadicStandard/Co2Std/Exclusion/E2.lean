@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Co2Std.Exclusion.Delta
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Co2Std.Exclusion.Descend
 public import CFSG.GroupTheory.ElementaryAbelianTransport
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Shared.Mathlib.FieldTheory.Normal.Defs
 
 public section
 
@@ -15,12 +17,6 @@ variable {L A T : Subgroup G} {z t : G}
 
 theorem Hyp.z_sq (h : Hyp G L A T z t) : z * z = 1 := h.set.z_sq
 
-theorem Hyp.zpowers_le_centralizer_A (h : Hyp G L A T z t) :
-    zpowers z ≤ centralizer (A : Set G) := by
-  rw [zpowers_le, mem_centralizer_iff]
-  intro a ha
-  exact h.commute_of_mem (h.jc.le ha)
-
 theorem Hyp.z_not_mem_L (h : Hyp G L A T z t) : z ∉ L := fun hz =>
   h.set.z_ne (mem_bot.1 (h.set.disjoint.le_bot ⟨hz, mem_zpowers z⟩))
 
@@ -32,15 +28,9 @@ theorem Hyp.B_inf_L (h : Hyp G L A T z t) : B A z ⊓ L = A := by
   have hbL : b ∈ L := by
     have : a⁻¹ * (a * b) ∈ L := mul_mem (inv_mem (h.jc.le ha)) hxL
     rwa [inv_mul_cancel_left] at this
-  rcases eq_one_or_eq_of_mem_zpowers h.set.z_sq hb with rfl | rfl
+  rcases zpowers_cases h.set.z_sq hb with rfl | rfl
   · simpa using ha
   · exact absurd hbL h.z_not_mem_L
-
-theorem Hyp.elemAb_B (h : Hyp G L A T z t) : IsElementaryAbelian 2 ↥(B A z) := by
-  let : IsElementaryAbelian 2 ↥A := h.jc.module.elemAb
-  let : IsElementaryAbelian 2 ↥(zpowers z) :=
-    IsElementaryAbelian.zpowers_of_pow_eq_one (p := 2) (by rw [pow_two]; exact h.set.z_sq)
-  exact IsElementaryAbelian.sup_of_le_centralizer h.zpowers_le_centralizer_A
 
 theorem Hyp.card_B (h : Hyp G L A T z t) : Nat.card (B A z) = 2 ^ 11 := by
   have hd : Disjoint A (zpowers z) := h.set.disjoint.mono_left h.jc.le
@@ -58,23 +48,23 @@ theorem Hyp.centralizer_B (h : Hyp G L A T z t) : centralizer (B A z : Set G) = 
   intro x hx
   have hxz : x ∈ centralizer ({z} : Set G) := by
     rw [mem_centralizer_singleton_iff]
-    exact (mem_centralizer_iff.1 hx z (mem_sup_right (mem_zpowers z))).symm
+    exact (mem_centralizer_iff.1 hx z (Subgroup.mem_sup_right (mem_zpowers z))).symm
   rw [h.set.centralizer_z] at hxz
   obtain ⟨l, hl, b, hb, rfl⟩ :=
     exists_mul_of_mem_sup_of_le_centralizer
       (le_centralizer_zpowers_of_centralizer_eq h.set.centralizer_z) hxz
   have hbC : b ∈ centralizer (A : Set G) := h.zpowers_le_centralizer_A hb
   have hxCA : l * b ∈ centralizer (A : Set G) :=
-    Subgroup.centralizer_le (fun a ha => mem_sup_left ha) hx
+    Subgroup.centralizer_le (fun a ha => Subgroup.mem_sup_left ha) hx
   have hlC : l ∈ centralizer (A : Set G) := by
     have h1 : l * b * b⁻¹ ∈ centralizer (A : Set G) := mul_mem hxCA (inv_mem hbC)
     rwa [mul_inv_cancel_right] at h1
   have hlA : l ∈ A := by
     rw [← h.jc.centralizer_eq]
     exact ⟨hl, hlC⟩
-  rcases eq_one_or_eq_of_mem_zpowers h.set.z_sq hb with hb1 | hbz
+  rcases zpowers_cases h.set.z_sq hb with hb1 | hbz
   · rw [hb1, mul_one]
-    exact mem_sup_left hlA
+    exact Subgroup.mem_sup_left hlA
   · rw [hbz]
     exact mul_mem_sup hlA (mem_zpowers z)
 
@@ -104,7 +94,7 @@ theorem Hyp.M_inf_centralizer (h : Hyp G L A T z t) :
     have hlN : l ∈ L ⊓ normalizer (A : Set G) := by
       refine ⟨hl, Subgroup.mem_normalizer_fintype fun a ha => ?_⟩
       have h1 : l * a * l⁻¹ ∈ A ⊔ zpowers z :=
-        (mem_normalizer_iff.1 hlB a).1 (mem_sup_left ha)
+        (mem_normalizer_iff.1 hlB a).1 (Subgroup.mem_sup_left ha)
       have h2 : l * a * l⁻¹ ∈ L := mul_mem (mul_mem hl (h.jc.le ha)) (inv_mem hl)
       have h3 : l * a * l⁻¹ ∈ (A ⊔ zpowers z : Subgroup G) ⊓ L := ⟨h1, h2⟩
       change l * a * l⁻¹ ∈ B A z ⊓ L at h3
@@ -123,17 +113,17 @@ theorem Hyp.M_inf_centralizer (h : Hyp G L A T z t) :
     · rintro x hx
       obtain ⟨k, rfl⟩ := mem_zpowers_iff.1 hx
       refine ⟨?_, ?_⟩
-      · exact Subgroup.le_normalizer (mem_sup_right (zpow_mem_zpowers z k))
+      · exact Subgroup.le_normalizer (Subgroup.mem_sup_right (zpow_mem_zpowers z k))
       · exact mem_centralizer_singleton_iff.mpr (Commute.zpow_left (Commute.refl z) k).eq
 
 theorem Hyp.conj_mem (h : Hyp G L A T z t) {m : G} (hm : m ∈ M A z) :
     z⁻¹ * (m * z * m⁻¹) ∈ A := by
   change m ∈ normalizer ((A ⊔ zpowers z : Subgroup G) : Set G) at hm
   have hmzB : m * z * m⁻¹ ∈ A ⊔ zpowers z :=
-    (mem_normalizer_iff.1 hm z).1 (mem_sup_right (mem_zpowers z))
+    (mem_normalizer_iff.1 hm z).1 (Subgroup.mem_sup_right (mem_zpowers z))
   obtain ⟨a, ha, b, hb, hmb⟩ :=
     exists_mul_of_mem_sup_of_le_centralizer h.zpowers_le_centralizer_A hmzB
-  rcases eq_one_or_eq_of_mem_zpowers h.set.z_sq hb with hb1 | hbz
+  rcases zpowers_cases h.set.z_sq hb with hb1 | hbz
   · exfalso
     refine h.not_conj a (h.jc.le ha) (isConj_iff.2 ⟨m, ?_⟩)
     rw [hmb, hb1, mul_one]
@@ -355,7 +345,7 @@ theorem Hyp.P_le_centralizer_z (h : Hyp G L A T z t) :
   · intro t' ht'
     exact mem_centralizer_singleton_iff.mpr (h.commute_of_mem (h.set.le ht'))
   · intro w hw
-    rcases eq_one_or_eq_of_mem_zpowers h.set.z_sq hw with rfl | rfl
+    rcases zpowers_cases h.set.z_sq hw with rfl | rfl
     · exact mem_centralizer_singleton_iff.mpr (Commute.one_left z)
     · exact mem_centralizer_singleton_iff.mpr (Commute.refl _)
 
@@ -370,7 +360,7 @@ theorem Hyp.center_P_cases (h : Hyp G L A T z t) {c : G}
     exact (Commute.zpow_right (h.commute_of_mem (h.set.le hs)) k).eq
   have hacomm : ∀ s ∈ T, s * a = a * s := by
     intro s hs
-    have h1 : s * (a * b) = (a * b) * s := hc s (mem_sup_left hs)
+    have h1 : s * (a * b) = (a * b) * s := hc s (Subgroup.mem_sup_left hs)
     have h2 : s * a * b = a * s * b := by
       calc s * a * b = s * (a * b) := by group
         _ = (a * b) * s := h1
@@ -379,10 +369,10 @@ theorem Hyp.center_P_cases (h : Hyp G L A T z t) {c : G}
         _ = a * s * b := by group
     exact mul_right_cancel h2
   rcases h.set.center_eq a ha hacomm with ha1 | hat
-  · rcases eq_one_or_eq_of_mem_zpowers h.set.z_sq hb with hb1 | hbz2
+  · rcases zpowers_cases h.set.z_sq hb with hb1 | hbz2
     · left; rw [ha1, hb1, mul_one]
     · right; right; left; rw [ha1, hbz2, one_mul]
-  · rcases eq_one_or_eq_of_mem_zpowers h.set.z_sq hb with hb1 | hbz2
+  · rcases zpowers_cases h.set.z_sq hb with hb1 | hbz2
     · right; left; rw [hat, hb1, mul_one]
     · right; right; right; rw [hat, hbz2]
 
@@ -466,8 +456,8 @@ theorem Hyp.exists_conj_z_eq_tz (h : Hyp G L A T z t) :
         obtain ⟨l, hl, b, hb, hqeq⟩ :=
           exists_mul_of_mem_sup_of_le_centralizer
             (le_centralizer_zpowers_of_centralizer_eq h.set.centralizer_z) hqC
-        have hbP : b ∈ P := mem_sup_right hb
-        have hbQ : b ∈ (zpowers n ⊔ P : Subgroup G) := mem_sup_right hbP
+        have hbP : b ∈ P := Subgroup.mem_sup_right hb
+        have hbQ : b ∈ (zpowers n ⊔ P : Subgroup G) := Subgroup.mem_sup_right hbP
         have hq' : l * b ∈ (zpowers n ⊔ P : Subgroup G) := by rw [← hqeq]; exact hq
         have hlQ : l ∈ (zpowers n ⊔ P : Subgroup G) := by
           have h1 : l * b * b⁻¹ ∈ (zpowers n ⊔ P : Subgroup G) := mul_mem hq' (inv_mem hbQ)
@@ -477,8 +467,8 @@ theorem Hyp.exists_conj_z_eq_tz (h : Hyp G L A T z t) :
           exact ⟨hlQ, hl⟩
         rw [hqeq]
         exact mul_mem_sup hlT hb
-      exact hnP (hQleP (mem_sup_left (mem_zpowers n)))
-    have hz'P : n * z * n⁻¹ ∈ P := (mem_normalizer_iff.1 hnN z).1 (mem_sup_right (mem_zpowers z))
+      exact hnP (hQleP (Subgroup.mem_sup_left (mem_zpowers n)))
+    have hz'P : n * z * n⁻¹ ∈ P := (mem_normalizer_iff.1 hnN z).1 (Subgroup.mem_sup_right (mem_zpowers z))
     have hz'cent : ∀ p ∈ P, p * (n * z * n⁻¹) = (n * z * n⁻¹) * p := by
       intro p hp
       have hninv : n⁻¹ ∈ normalizer (P : Set G) := inv_mem hnN
@@ -670,7 +660,7 @@ private theorem deltaHom_ker (h : Hyp G L A T z t) :
   · intro hr
     have h1 : (r : G) ∈ B A z := hr
     let : IsElementaryAbelian 2 ↥(B A z) := h.elemAb_B
-    have hzB : z ∈ B A z := mem_sup_right (mem_zpowers z)
+    have hzB : z ∈ B A z := Subgroup.mem_sup_right (mem_zpowers z)
     have hrz : (r : G) * z = z * (r : G) :=
       congrArg Subtype.val (mul_comm' (⟨(r : G), h1⟩ : ↥(B A z)) ⟨z, hzB⟩)
     apply Subtype.ext
@@ -941,13 +931,13 @@ private theorem delta_range_eq_top (h : Hyp G L A T z t) :
           have h1 : g = _m * z * _m⁻¹ := hm.symm
           rw [h1]
           have hmM : (_m : G) ∈ M A z := _m.2
-          exact (mem_normalizer_iff.1 hmM z).1 (mem_sup_right (mem_zpowers z))
+          exact (mem_normalizer_iff.1 hmM z).1 (Subgroup.mem_sup_right (mem_zpowers z))
         have hgA : g ∉ A := by
           intro hgA
           exact h.not_conj g (h.jc.le hgA) (isConj_iff.2 ⟨(_m : G), hm⟩)
         obtain ⟨a, ha, b, hb, hgab⟩ :=
           exists_mul_of_mem_sup_of_le_centralizer h.zpowers_le_centralizer_A hgB
-        rcases eq_one_or_eq_of_mem_zpowers h.set.z_sq hb with hb1 | hbz
+        rcases zpowers_cases h.set.z_sq hb with hb1 | hbz
         · exfalso
           apply hgA
           rw [hgab, hb1, mul_one]

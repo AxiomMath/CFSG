@@ -4,6 +4,7 @@ public import CFSG.FeitThompson.Statements.NonabelianAmbientPlaneStatements
 public import CFSG.FeitThompson.Statements.TypeIIIIVExclusionStatements
 import CFSG.FeitThompson.Local.AbelianAmbientTauTwoFitting
 import CFSG.FeitThompson.Local.AbelianActionNormalFixedDisplacement
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
 
 namespace CFSG.FeitThompson.Proofs
 
@@ -66,7 +67,7 @@ theorem FBG_abelian_ambient_normalizer_fixed_displacement
   refine ⟨?_, ?_⟩
   · rw [centralizerWithin_subgroupOf_eq hXN]
     exact normal_inf_centralizer_of_commutator_le_centralizer hN _
-  · rw [← commutator_subgroupOf le_normalizer hXN]
+  · rw [← rcs_commutator_subgroupOf le_normalizer hXN]
     exact normal_commutator_of_commutator_le_centralizer hN _
 
 end

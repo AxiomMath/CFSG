@@ -4,6 +4,8 @@ public import CFSG.Quasithin.Vol2.KGFactInsp4316Split
 public import CFSG.Quasithin.Vol2.KGFactInspOddCore
 public import CFSG.Quasithin.Vol2.KGFactInspModelU
 public import CFSG.Quasithin.Vol2.KGFactInspE16Base
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -11,7 +13,7 @@ namespace CFSG.Quasithin.H13.KGInsp4316
 
 open CFSG.Open hiding StatedSL StatedSp StatedClassicalModel StatedLieTag StatedProj StatedSU
 open CFSG.QuasithinUnique CFSG.Quasithin CFSG.Assembly.LowTwoRank CFSG.Blueprint
-open CFSG.Quasithin.H13.KGL3Even (LConf lconf_subgroupOf map_map_symm)
+open CFSG.Quasithin.H13.KGL3Even (LConf lconf_subgroupOf)
 open CFSG.Quasithin.H13.KGInspOdd (InvCentModel core_eq invCentModel_psl invCentModel_psu)
 open CFSG.ComponentClassification.OuterAutomorphisms (Outer)
 open scoped MatrixGroups
@@ -31,7 +33,7 @@ theorem eq_five (h : Cfg4316 S R K n x) (hRS : R ≤ S) {P : Type*}
     intro hb
     apply h.ne_bot
     have h3 : R.subgroupOf S = ⊥ := by
-      rw [← map_map_symm e (R.subgroupOf S), hb, Subgroup.map_bot]
+      rw [← map_symm_map_mulEquiv e (R.subgroupOf S), hb, Subgroup.map_bot]
     rw [← Subgroup.map_subgroupOf_eq_of_le hRS, h3, Subgroup.map_bot]
   have hKp : ⁅(K.subgroupOf S).map e.toMonoidHom, (K.subgroupOf S).map e.toMonoidHom⁆ =
       (K.subgroupOf S).map e.toMonoidHom := by
@@ -40,7 +42,7 @@ theorem eq_five (h : Cfg4316 S R K n x) (hRS : R ≤ S) {P : Type*}
     intro hb
     apply h.K_ne_bot
     have h3 : K.subgroupOf S = ⊥ := by
-      rw [← map_map_symm e (K.subgroupOf S), hb, Subgroup.map_bot]
+      rw [← map_symm_map_mulEquiv e (K.subgroupOf S), hb, Subgroup.map_bot]
     rw [← Subgroup.map_subgroupOf_eq_of_le h.le, h3, Subgroup.map_bot]
   obtain ⟨F', _, _, hF', χ, hχ, hχk⟩ := h.chi
   let eK : ↥((K.subgroupOf S).map e.toMonoidHom) ≃* ↥K :=

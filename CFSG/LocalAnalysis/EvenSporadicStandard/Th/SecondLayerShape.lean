@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Th.SecondLayerA
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Th.SylowEndIdx
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -25,9 +26,9 @@ theorem ThCyc.conj_t_data {y : G}
     (hyN : y ∈ normalizer ((S ⊔ Bp A t : Subgroup G) : Set G)) :
     y * t * y⁻¹ ∈ S ⊔ Bp A t ∧
       Nat.card ↥((S ⊔ Bp A t) ⊓ centralizer ({y * t * y⁻¹} : Set G)) = 2 * Nat.card S := by
-  have htT : t ∈ S ⊔ Bp A t := mem_sup_right (H.t_mem_Bp W W2)
+  have htT : t ∈ S ⊔ Bp A t := Subgroup.mem_sup_right (H.t_mem_Bp W W2)
   refine ⟨(mem_normalizer_iff.1 hyN t).1 htT, ?_⟩
-  rw [← map_conj_inf_centralizer hyN t,
+  rw [← map_conj_inf_centralizer_of_mem_normalizer hyN t,
     Subgroup.card_map_of_injective (MulAut.conj y).injective,
     H.sup_Bp_inf_centralizer_t W W2, H.card_sup_zpowers W]
 
@@ -53,7 +54,7 @@ theorem ThCyc.conj_t_card_D
     (hZ : ∀ s ∈ S, (∀ x ∈ S, s * x * s⁻¹ * x⁻¹ ∈ Aa) → s ∈ B) {y : G}
     (hyN : y ∈ normalizer ((S ⊔ Bp A t : Subgroup G) : Set G)) :
     Nat.card ↥(D ⊓ centralizer ({y * t * y⁻¹} : Set G)) = 2 ^ 8 := by
-  have htT : t ∈ S ⊔ Bp A t := mem_sup_right (H.t_mem_Bp W W2)
+  have htT : t ∈ S ⊔ Bp A t := Subgroup.mem_sup_right (H.t_mem_Bp W W2)
   obtain ⟨huT, hR⟩ := H.conj_t_data W W2 hD hyN
   have h := (H.ext_extremal_of_card W W2 hD hAb hZ (H.isPGroup_S_sup_Bp W)
     (sup_le le_sup_left (zpowers_le.2 htT)) le_sup_right (H.S_sup_Bp_le_normalizer W)
@@ -131,7 +132,7 @@ theorem thSecondLayerA_of_B (h : ThSecondLayerB) : ThSecondLayerA := by
   obtain ⟨D, hDC, hDab, hAaD, hDsup, hDdisj, hDcard, hDnorm, hBpC⟩ := H.exists_D W W2
   have hD : SylowEnd.DHyp A Aa t D := ⟨hDC, hDab, hAaD, hDsup, hDdisj, hDcard, hDnorm, hBpC⟩
   rcases H.D_cases W W2 hD F.elementary_le with ⟨h4, -, -⟩ | ⟨h4, hb, -, -⟩
-  · refine hcT (mem_sup_right ?_)
+  · refine hcT (Subgroup.mem_sup_right ?_)
     refine H.mem_Bp_of_shape_a W W2 hD F.abelian_le F.elementary_le F.center_quotient h4 hcN
       (fun a ha => hcA a ha)
   · exact h G L R t S A B Aa D z b H W W2 F hD h4 hb P hP hSP c hcP hcA hcN hcT

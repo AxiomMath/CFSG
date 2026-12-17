@@ -406,7 +406,7 @@ private theorem smul_delta_mem_range_root (D : Sec108Data hc t Y)
     Subtype.ext (delta_injective_on_root D AM y₁.2 y₂.2 h)
   have hYcard : Nat.card ↥Y = Nat.card AM.K := by
     obtain ⟨g, hg⟩ := D.sit.conj
-    rw [hg, card_conjSubgroup, ← AM.glob.card]
+    rw [hg, natCard_conjSubgroup, ← AM.glob.card]
   have h1 : Nat.card (Set.range Φ) = Nat.card AM.K :=
     (Nat.card_congr (Equiv.ofInjective Φ hinj)).symm.trans hYcard
   have hline : Nat.card (Set.range (fun c : AM.K => c • D.delta AM ⟨t, D.good.1.mem_LB⟩)) =

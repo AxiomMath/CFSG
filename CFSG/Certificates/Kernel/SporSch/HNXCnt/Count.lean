@@ -6,40 +6,16 @@ public import Certificates.Data.Kernel.SporSch.HNXOrb
 public import Mathlib.RingTheory.WittVector.IsPoly
 public import Mathlib.Tactic.Basify
 public import Mathlib.Tactic.ReduceModChar
+import CFSG.Init.Data.Nat.Bitwise.Basic
+import CFSG.Init.Data.List.Basic
+import CFSG.Mathlib.Algebra.BigOperators.Group.Finset.Defs
+import CFSG.Init.Prelude
 
 public section
 
 namespace CFSG.KS.SporSch.HNXP
 
 open CFSG.KC.Enum CFSG.KC.LL CFSG.KC.LL.HNX CFSG.KS.SporSch
-
-theorem count_foldBlk_succ (b : Nat) (f : Nat → Nat → Nat) (l s : Nat) :
-    foldBlk b f (l + 1) s = foldBlk b f l (f (b + l) s) := by
-  have e : foldBlk b f (l + 1) s = strictN (f (b + l) s) (foldBlk b f l) := rfl
-  rw [e, strictN_eq]
-
-theorem count_foldBlk_eq (b : Nat) (f : Nat → Nat → Nat) (len s : Nat) :
-    foldBlk b f len s = (List.range len).foldr (fun l s => f (b + l) s) s := by
-  induction len generalizing s with
-  | zero => rfl
-  | succ len ih =>
-    rw [count_foldBlk_succ, ih, List.range_succ, List.foldr_append, List.foldr_cons,
-      List.foldr_nil]
-
-theorem count_foldr_range_add (f : Nat → Nat → Nat) (a b s : Nat) :
-    (List.range (a + b)).foldr f s =
-      (List.range a).foldr f ((List.range b).foldr (fun l s => f (a + l) s) s) := by
-  rw [List.range_add, List.foldr_append, List.foldr_map]
-
-theorem count_shiftLeft_six (x : Nat) : Nat.shiftLeft x (nat_lit 6) = x * 64 := by
-  change x <<< 6 = x * 64
-  rw [Nat.shiftLeft_eq]
-
-theorem count_shiftRight_six (n : Nat) : Nat.shiftRight n (nat_lit 6) = n / 64 :=
-  Nat.shiftRight_eq_div_pow n 6
-
-theorem count_land_63 (n : Nat) : Nat.land n (nat_lit 63) = n % 64 :=
-  Nat.and_two_pow_sub_one_eq_mod n 6
 
 theorem count_foldN_rec_eq (f : Nat → Nat → Nat) (h : Nat) : ∀ x : Nat,
     Nat.rec (motive := fun _ => Nat → Nat) (fun s => s)
@@ -57,39 +33,24 @@ theorem count_foldN_rec_eq (f : Nat → Nat → Nat) (h : Nat) : ∀ x : Nat,
               (fun h ih s => strictN (foldBlk (Nat.shiftLeft h (nat_lit 6)) f (nat_lit 64) s) ih)
               h) :=
       rfl
-    rw [hs, strictN_eq, ih, count_foldBlk_eq, count_shiftLeft_six h,
-      Nat.add_one_mul h 64, count_foldr_range_add f (h * 64) 64 x]
+    rw [hs, QMdlK.strictN_q, ih, LyK.foldBlk_eqL, shiftLeft_six h,
+      Nat.add_one_mul h 64, PK.foldr_range_add f (h * 64) 64 x]
 
 theorem count_foldN_eq (n : Nat) (f : Nat → Nat → Nat) (s : Nat) :
     foldN n f s = (List.range n).foldr f s := by
   refine Eq.trans (count_foldN_rec_eq f (Nat.shiftRight n (nat_lit 6))
     (foldBlk (Nat.shiftLeft (Nat.shiftRight n (nat_lit 6)) (nat_lit 6)) f
       (Nat.land n (nat_lit 63)) s)) ?_
-  rw [count_foldBlk_eq, count_shiftLeft_six, count_land_63, count_shiftRight_six,
-    ← count_foldr_range_add f (n / 64 * 64) (n % 64) s, Nat.div_add_mod' n 64]
-
-theorem count_foldr_add (CNT : Nat → Nat) (n s : Nat) :
-    (List.range n).foldr (fun b acc => Nat.add acc (CNT b)) s =
-      s + ∑ b ∈ Finset.range n, CNT b := by
-  induction n generalizing s with
-  | zero => simp
-  | succ n ih =>
-    rw [List.range_succ, List.foldr_append, List.foldr_cons, List.foldr_nil, ih,
-      Finset.sum_range_succ]
-    change s + CNT n + _ = _
-    omega
+  rw [LyK.foldBlk_eqL, shiftLeft_six, land_63, shiftRight_six,
+    ← PK.foldr_range_add f (n / 64 * 64) (n % 64) s, Nat.div_add_mod' n 64]
 
 theorem sumK_eq (CNT : Nat → Nat) : sumK CNT = ∑ b ∈ Finset.range 17813, CNT b := by
   unfold sumK
-  rw [count_foldN_eq, count_foldr_add, Nat.zero_add]
-
-theorem count_nIf_eq (c : Bool) (t e : Nat) :
-    Bool.rec (motive := fun _ => Nat) e t c = (if c = true then t else e) := by
-  cases c <;> rfl
+  rw [count_foldN_eq, foldr_sum, Nat.zero_add]
 
 theorem hnxC_eq (b : Nat) : hnxC b = if b < 17812 then 64 else 32 := by
   unfold hnxC
-  rw [count_nIf_eq]
+  rw [nIf_eq]
   by_cases hb : b < 17812
   · have : Nat.blt b 17812 = true := Nat.blt_eq.mpr hb
     simp only [this, hb, ite_true]
@@ -102,7 +63,7 @@ theorem hnxC_eq (b : Nat) : hnxC b = if b < 17812 then 64 else 32 := by
 
 theorem hnxS_eq (m : Nat) : hnxS m = if m < 17812 then 64 else 31 := by
   unfold hnxS
-  rw [count_nIf_eq]
+  rw [nIf_eq]
   by_cases hb : m < 17812
   · have : Nat.blt m 17812 = true := Nat.blt_eq.mpr hb
     simp only [this, hb, ite_true]
@@ -112,14 +73,6 @@ theorem hnxS_eq (m : Nat) : hnxS m = if m < 17812 then 64 else 31 := by
       · exact absurd (Nat.blt_eq.mp h) hb
     simp only [this, hb, ite_false]
     rfl
-
-theorem count_sum_blocks (f : Nat → Nat) (N : Nat) :
-    ∑ b ∈ Finset.range N, ∑ r ∈ Finset.range 64, f (64 * b + r) =
-      ∑ i ∈ Finset.range (64 * N), f i := by
-  induction N with
-  | zero => simp
-  | succ N ih =>
-    rw [Finset.sum_range_succ, ih, Nat.mul_succ, Finset.sum_range_add]
 
 theorem sum_leaves (f : Nat → Nat) :
     ∑ b ∈ Finset.range 17813, ∑ r ∈ Finset.range (hnxC b), f (64 * b + r) =

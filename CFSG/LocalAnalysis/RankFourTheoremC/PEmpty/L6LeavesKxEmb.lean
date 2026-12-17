@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.RankFourTheoremC.PEmpty.L6LeavesKxCfg
 public import CFSG.LocalAnalysis.RankFourTheoremC.PEmpty.L6LeavesKxPConstr
 public import CFSG.LocalAnalysis.RankFourTheoremC.PEmpty.L6LeavesL613Defs
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -11,23 +12,6 @@ namespace CFSG.LocalAnalysis.RankFourTheoremC.PEmpty
 open CFSG CFSG.Open Subgroup
 
 variable {G : Type} [Group G] [Finite G]
-
-theorem kx_exists_mem_normalizer_not_mem_of_lt {p : ℕ} [Fact p.Prime] {A T : Subgroup G}
-    (hT : IsPGroup p T) (hAT : A < T) :
-    ∃ x ∈ T, x ∈ Subgroup.normalizer (A : Set G) ∧ x ∉ A := by
-  have hne : A.subgroupOf T ≠ ⊤ := fun htop =>
-    absurd (fun x hxT => (Subgroup.mem_subgroupOf.mp (htop ▸ trivial : (⟨x, hxT⟩ : T) ∈
-      A.subgroupOf T))) (not_le_of_gt hAT)
-  have : Group.IsNilpotent T := hT.isNilpotent
-  have hnc : NormalizerCondition T := Group.normalizerCondition_of_isNilpotent (G := T)
-  have hlt : A.subgroupOf T < Subgroup.normalizer ((A.subgroupOf T : Subgroup T) : Set T) :=
-    hnc _ (lt_top_iff_ne_top.mpr hne)
-  obtain ⟨x, hxN, hxnot⟩ := IsConcreteLE.exists_of_lt hlt
-  refine ⟨x, x.2, ?_, fun hxA => hxnot (Subgroup.mem_subgroupOf.mpr hxA)⟩
-  have hxsub : x ∈ (Subgroup.normalizer (A : Set G)).subgroupOf T := by
-    rw [Subgroup.subgroupOf_normalizer_eq hAT.le]
-    exact hxN
-  exact Subgroup.mem_subgroupOf.mp hxsub
 
 omit [Finite G] in
 theorem dvd_card_of_isPGroup_ne_bot {f : ℕ} [Fact f.Prime] {E : Subgroup G} (hE : IsPGroup f E)
@@ -48,15 +32,6 @@ theorem normalizer_le_of_stronglyEmbedded_sub {f : ℕ} [Fact f.Prime] {M E S₀
     (hS₀ : S₀ ≠ ⊥) : normalizer (S₀ : Set G) ≤ M :=
   normalizer_le_of_stronglyEmbedded hs (hS₀E.trans (le_of_stronglyEmbedded_of_inf_ne_bot hs hE hEM))
     (dvd_card_of_isPGroup_ne_bot (hE.to_le hS₀E) hS₀)
-
-omit [Finite G] in
-theorem exists_isSylowOf_ge {f : ℕ} [Fact f.Prime] {L X : Subgroup G} (hXL : X ≤ L)
-    (hX : IsPGroup f X) : ∃ E : Subgroup G, CFSG.ABGLocalTools.IsSylowOf f E L ∧ X ≤ E := by
-  have hX' : IsPGroup f (X.subgroupOf L) := hX.comap_subtype
-  obtain ⟨Q, hQ⟩ := hX'.exists_le_sylow
-  refine ⟨(Q : Subgroup L).map L.subtype, ⟨Q, rfl⟩, ?_⟩
-  rw [← Subgroup.map_subgroupOf_eq_of_le hXL]
-  exact Subgroup.map_mono hQ
 
 omit [Finite G] in
 theorem dvd_relIndex_of_mem_sdiff {p : ℕ} [Fact p.Prime] {H N : Subgroup G}

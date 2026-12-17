@@ -6,6 +6,7 @@ public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.L246B113OverBender
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.L246B113OverSmall
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.L246B113OverA7
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.L246B113OverOrders
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
 
 public section
 
@@ -45,15 +46,11 @@ theorem overgroups_of_native
     · exact overgroups_psl_four_two hm
     · exact h S hS (Or.inr (Or.inr hm))
 
-theorem card_alt_seven : Nat.card (alternatingGroup (Fin 7)) = 2520 := by
-  rw [Nat.card_eq_fintype_card, card_alternatingGroup, Fintype.card_fin]
-  decide
-
 theorem isAlt_seven_of_lieAltType
     {L : Type} [Group L] [Finite L] (hLA : IsLieAltType L)
     (e : L ⧸ Subgroup.center L ≃* alternatingGroup (Fin 7)) : IsAlt 7 L := by
   have hS : Nat.card (L ⧸ Subgroup.center L) = 2520 := by
-    rw [Nat.card_congr e.toEquiv, card_alt_seven]
+    rw [Nat.card_congr e.toEquiv, card_alt7]
   rcases hLA with hlie | ⟨m, hm⟩ | hhat
   · exfalso
     rcases (hlie.2 : EvenLieType _ ∨ IsPSU 3 3 1 _) with hE | hU

@@ -188,7 +188,7 @@ theorem frames_le_conj (hK5 : 5 ∣ Nat.card K + 1) {g : adjointGroup Tag.E8 K}
   set c₁ : ModGL Tag.E8 D.L := D.g⁻¹ * ι (g : ModGL Tag.E8 K) * (D.g * c.ξ) * nU D.L with hc₁
   have hc₁G : c₁ ∈ adjointGroup Tag.E8 D.L := by
     refine mul_mem (mul_mem (mul_mem (inv_mem (g_mem_adjoint D))
-      (baseChangeGL_mem_adjointGroup' _ g.2)) (mul_mem (g_mem_adjoint D) c.hξ))
+      (Quasithin.R3c18.baseChangeGL_mem_adj _ g.2)) (mul_mem (g_mem_adjoint D) c.hξ))
       (canonicalRep_mem_adjointGroup _ _ _)
   have hF3 : ∀ (e : adjointGroup Tag.E8 K) (s : ModGL Tag.E8 D.L),
       cubeHom D.L (D.g * c.ξ) e = s →
@@ -253,7 +253,7 @@ theorem isSolvable_centralizer_pair :
     rw [mem_familyCentralizer]
     refine ⟨?_, ?_⟩
     · rw [cubeHom_apply]
-      exact mul_mem (mul_mem (inv_mem hGadj) (baseChangeGL_mem_adjointGroup' _ h.1.2)) hGadj
+      exact mul_mem (mul_mem (inv_mem hGadj) (Quasithin.R3c18.baseChangeGL_mem_adj _ h.1.2)) hGadj
     · have hc := Subgroup.mem_centralizer_iff.1 h.2
       have key : ∀ (t : adjointGroup Tag.E8 K) (s : ModGL Tag.E8 c.D.L),
           t ∈ ({c.z', c.x'} : Set (adjointGroup Tag.E8 K)) →

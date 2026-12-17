@@ -14,14 +14,6 @@ import CFSG.HardMathSupport.Lang.E6Descent.OuterFixedTriality2Final
 import CFSG.LocalAnalysis.QuasithinUnique.SQTK.TypeB2
 import CFSG.LocalAnalysis.QuasithinUnique.SQTK.Unitary
 import CFSG.Monster.AxisCount.HSIdentBaby
-import CFSG.Monster.AxisCount.HSIdentRec0
-import CFSG.Monster.AxisCount.HSIdentRec1
-import CFSG.Monster.AxisCount.HSIdentRec2
-import CFSG.Monster.AxisCount.HSIdentRec3
-import CFSG.Monster.AxisCount.HSIdentRec4
-import CFSG.Monster.AxisCount.HSIdentRec5
-import CFSG.Monster.AxisCount.HSIdentRec6
-import CFSG.Monster.AxisCount.HSIdentRec7
 import CFSG.Monster.AxisCount.HSIdentSmall
 import CFSG.RankThree.Asc83Table.PermTables
 import CFSG.RankThree.PartTwo.Sec13.Item135
@@ -42,102 +34,72 @@ import CFSG.RankThree.PartTwo.Sec4.Census.Interface
 import CFSG.RankThree.PartTwo.Toolkit.M12Local
 import CFSG.RankThree.S4Free.SuzukiEight
 import CFSG.Sporadic.Bridge.Catalogue
-import CFSG.Sporadic.Presentation.Co2Base
-import CFSG.Sporadic.Presentation.Co2Cover
-import CFSG.Sporadic.Presentation.Co2Fusion
 import CFSG.Sporadic.Presentation.Co2FusionInputs
-import CFSG.Sporadic.Presentation.McLExactData
 import CFSG.Sporadic.Presentation.McLExactInputs
 import CFSG.YGroups.DCE.B433Check
 import Certificates.Certificate1000
-import Certificates.Certificate1001
-import Certificates.Certificate1001Base
 import Certificates.Certificate10027
 import Certificates.Certificate1004
 import Certificates.Certificate1006
 import Certificates.Certificate1007
-import Certificates.Certificate1007Base
-import Certificates.Certificate1008
 import Certificates.Certificate1010
-import Certificates.Certificate10107
-import Certificates.Certificate10108
 import Certificates.Certificate1011
-import Certificates.Certificate10110
-import Certificates.Certificate10111
-import Certificates.Certificate10115
-import Certificates.Certificate10115Base
-import Certificates.Certificate10116
-import Certificates.Certificate10116Base
-import Certificates.Certificate10117
-import Certificates.Certificate10117Base
-import Certificates.Certificate10118
-import Certificates.Certificate10118Base
-import Certificates.Certificate10119
-import Certificates.Certificate10119Base
-import Certificates.Certificate10123
-import Certificates.Certificate10123Base
-import Certificates.Certificate1013
-import Certificates.Certificate1014
-import Certificates.Certificate1014Base
-import Certificates.Certificate1015
-import Certificates.Certificate1017
-import Certificates.Certificate1018
-import Certificates.Certificate1018Base
-import Certificates.Certificate1019
 import Certificates.Certificate14953
 import Certificates.Certificate16018
 import Certificates.Certificate16041
 import Certificates.Certificate2051
-import Certificates.Certificate2053
-import Certificates.Certificate2056
 import Certificates.Certificate2057
 import Certificates.Certificate2058
-import Certificates.Certificate2098
-import Certificates.Certificate2103
-import Certificates.Certificate2108
-import Certificates.Certificate2109
 import Certificates.Certificate2130
 import Certificates.Certificate2135
-import Certificates.Certificate2136
-import Certificates.Certificate2139
-import Certificates.Certificate2140
 import Certificates.Certificate2145
-import Certificates.Certificate2160
-import Certificates.Certificate2207
-import Certificates.Certificate2233
-import Certificates.Certificate2233Base
 import Certificates.Certificate2234
-import Certificates.Certificate2235
-import Certificates.Certificate2246
 import Certificates.Certificate2293
-import Certificates.Certificate2294
-import Certificates.Certificate2304
-import Certificates.Certificate2305
-import Certificates.Certificate2308
 import Certificates.Certificate2323
-import Certificates.Certificate3037
-import Certificates.Certificate3037Base
-import Certificates.Certificate3038
-import Certificates.Certificate3038Base
-import Certificates.Certificate3114
-import Certificates.Certificate3148
-import Certificates.Certificate3148Base
-import Certificates.Certificate3150
-import Certificates.Certificate3150Base
-import Certificates.Certificate3151
-import Certificates.Certificate3151Base
-import Certificates.Certificate3152
-import Certificates.Certificate3152Base
-import Certificates.Certificate3153
-import Certificates.Certificate3153Base
-import Certificates.Certificate3154
-import Certificates.Certificate3154Base
 import Certificates.Certificate5133
 import Certificates.Certificate6006
 import Certificates.Certificate6103
 import Certificates.Certificate8166
 import Certificates.Certificate8169
 import Certificates.Certificate9124
+import CFSG.Sporadic.SuzOddCore.GammaStab
+import CFSG.Sporadic.SuzOddCore.RelabelCheckInputs
+import CFSG.YGroups.Y443.Native.BrayWords
+import Certificates.Certificate9102
+import Certificates.Certificate9103
+import Certificates.Data.CFSGNative.Fi22.LH
+import Certificates.Data.CFSGNative.Fi23.Tr
+import Certificates.Kernel.MonsterB.Bridge3114
+import CFSG.Certificates.KernelBound
+import CFSG.Monster.B.Fischer.Fi22CoverCheckInputs
+import CFSG.Monster.B.Fischer.Fi22FaithfulCheckInputs
+import CFSG.Sporadic.Co2Schreier.KerCheckInputs
+import CFSG.Sporadic.Co2Schreier.QCheckInputs
+import CFSG.Sporadic.Fi23.InvCertInputs
+import CFSG.Sporadic.Schreier.Co1GenCheckInputs
+import CFSG.Sporadic.Schreier.Co1LiftCheckInputs
+import CFSG.Sporadic.Schreier.Co1LocalOrbitInputs
+import CFSG.Sporadic.Schreier.MathieuSylowAutM12Derivs
+import CFSG.Sporadic.Schreier.MathieuSylowAutM12Inputs
+meta import CFSG.Sporadic.Schreier.PairJ2Cert
+import CFSG.Sporadic.Schreier.PairJ2FaithfulInputs
+import CFSG.Sporadic.Schreier.PairMcLTotal2Inputs
+import CFSG.Sporadic.SuzOddCore.OuterCheckInputs
+import CFSG.Sporadic.SuzOddCore.ThreeLocalCheckInputs
+import CFSG.YGroups.Y443.Native.OrderRelInputs
+import CFSG.YGroups.Y443.Native.PairRelAInputs
+import CFSG.YGroups.Y443.Native.PairRelBInputs
+import CFSG.YGroups.Y443.Native.PairRelCInputs
+import CFSG.YGroups.Y443.Native.PairRelDInputs
+meta import Certificates.Certificate2097
+meta import Certificates.Certificate2145
+import Certificates.Kernel.SporSch.HN.Pt2108
+meta import Certificates.Kernel.SporSch.HN.Pt2108
+import CFSG.Monster.B.Fischer.Fi22CentralizerCheckInputs
+import CFSG.Monster.B.Fischer.Fi22GraphBoundCheckInputs
+import CFSG.Mathlib.Algebra.Group.Nat.Even
+import CFSG.Mathlib.Algebra.Star.Rat
+import CFSG.Shared.LieType.Chevalley.OddTrialityAutomorphismNormalForm
 
 public section
 
@@ -231,11 +193,11 @@ theorem triD4Line_kgX
   have hσ : ∀ c : K, σ₀ c = c ^ 2 ^ n := fun c => by
     rw [hσ₀def, iterateFrobeniusEquiv_apply, iterateFrobenius_def]
   have hσ3 : σ₀ ^ 3 = 1 :=
-    CFSG.HardMathSupport.Lang.D4Three.sigma_cube (p := 2) (f := n) hK σ₀ hσ
+    HardMathSupport.Dickson.DefCharOuter.TrialityChar3.GraphCorrespondence.sigma_cube (p := 2) (f := n) hK σ₀ hσ
   have h3dvd : 3 ∣ Nat.card k - 1 := by
     rw [hk]
     have hmod : 2 ^ n % 3 = 1 := by
-      rw [CFSG.Timmesfeld.ExceptionalOrders.two_pow_mod_three]
+      rw [ltrsm6_two_pow_mod_three]
       simp [hev]
     simpa [hmod] using Nat.dvd_sub_mod (n := 3) (2 ^ n)
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
@@ -272,15 +234,15 @@ theorem triD4Line_kgX
   have hζval : trialityFixedUnit K σ₀ ζ = ω := Units.ext rfl
   have hωord : orderOf ω = 3 := orderOf_eq_prime hω3 hω1
   have hζ : orderOf (trialityFixedUnit K σ₀ ζ) = 3 := by rw [hζval, hωord]
-  let τ : K ≃ₐ[k] K := AlgEquiv.ofRingEquiv (f := σ₀) hσalg
-  have hτ : ∀ c : K, τ c = σ₀ c := fun c => AlgEquiv.ofRingEquiv_apply hσalg c
+  let τ : K ≃ₐ[k] K := AlgEquiv.ofCommutes σ₀ hσalg
+  have hτ : ∀ c : K, τ c = σ₀ c := fun c => AlgEquiv.ofCommutes_apply σ₀ hσalg c
   have hτ3 : τ ^ 3 = 1 := by
     apply AlgEquiv.ext
     intro c
     change (τ * τ * τ) c = (1 : K ≃ₐ[k] K) c
     rw [AlgEquiv.mul_apply, AlgEquiv.mul_apply, AlgEquiv.one_apply]
     simp only [hτ]
-    rw [← ringEquiv_pow_three_apply, hσ3]
+    rw [← iter_three, hσ3]
     rfl
   have hτ1 : τ ≠ 1 := by
     intro h
@@ -315,7 +277,7 @@ theorem triD4Line_kgX
       orderOf_injective e.symm.toMonoidHom e.symm.injective z0']
     exact hz0'ord
   have hφ3 : φ ^ 3 = 1 :=
-    CFSG.HardMathSupport.Lang.D4Three.fieldActor_cube (K := K) (σ := σ₀) hσ3
+    HardMathSupport.Dickson.DefCharOuter.TrialityChar3.GraphCorrespondence.fieldActor_cube (K := K) (σ := σ₀) hσ3
   have hφ_out : φ ∉ CFSG.ComponentClassification.OuterAutomorphisms.inner
       (graphFixedRootGroup TwistTag.D4 K σ₀.toRingHom) :=
     CFSG.HardMathSupport.Lang.D4Three.fieldActor_not_inner (p := 2) (f := n)

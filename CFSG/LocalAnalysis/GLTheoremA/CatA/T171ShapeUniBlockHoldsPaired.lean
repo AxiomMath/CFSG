@@ -85,7 +85,7 @@ theorem innDiagOn_of_uniJPairedModel {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2)
       omega
   have hLM : CFSG.Blueprint.LieModel (PSimple p J) .PSL m 2 k :=
     CFSG.Models.LieModel.toBlueprint (by simp [CFSG.Blueprint.classicalTags])
-      (CFSG.Models.lieModel_of_statedClassicalModel
+      (Quasithin.B69K.OddCovers.lieModel_of_stated
         ⟨hadm, E, inferInstance, inferInstance, hk, ⟨e₀⟩⟩)
   exact innDiagOn_of_lieModel hbJ hq hLM
     (by rintro ⟨h, -⟩; exact StatedLieTag.noConfusion h) (by decide) hmem_ind

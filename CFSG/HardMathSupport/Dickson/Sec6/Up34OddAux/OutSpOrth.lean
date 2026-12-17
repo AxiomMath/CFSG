@@ -2,6 +2,7 @@ module
 
 public import CFSG.HardMathSupport.Dickson.Sec6.Up34OddAux.OutSpOrthAux.Psp
 public import CFSG.HardMathSupport.Dickson.Sec6.Up34OddAux.OutSpOrthAux.OrthDescent
+import CFSG.Shared.RankThree.PartOne.S11d.OutLinear
 
 public section
 

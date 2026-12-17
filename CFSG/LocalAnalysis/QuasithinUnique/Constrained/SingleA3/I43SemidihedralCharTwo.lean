@@ -2,63 +2,14 @@ module
 
 public import CFSG.LocalAnalysis.QuasithinUnique.Ch1.CharTwo
 public import CFSG.GroupTheory.Fitting.CharacteristicP
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.LocalAnalysis.QuasithinUnique.CharTwoTransport
 
 public section
 
 namespace CFSG.QuasithinUnique
 
 open CFSG.Open
-
-private theorem centralizer_singleton_eq_normalizer_zpowers_of_orderOf_two {G : Type*} [Group G]
-    {z : G} (hz : orderOf z = 2) :
-    Subgroup.centralizer ({z} : Set G) =
-      Subgroup.normalizer ((Subgroup.zpowers z : Subgroup G) : Set G) := by
-  have hz1 : z ≠ 1 := fun h => by simp [h] at hz
-  ext g
-  rw [Subgroup.mem_centralizer_singleton_iff, Subgroup.mem_normalizer_iff]
-  constructor
-  · intro hg h
-    have key : ∀ x ∈ Subgroup.zpowers z, g * x * g⁻¹ = x := by
-      intro x hx
-      obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.mp hx
-      have hc : Commute g (z ^ k) := (show Commute g z from hg).zpow_right k
-      rw [hc.eq, mul_inv_cancel_right]
-    have key' : ∀ x ∈ Subgroup.zpowers z, g⁻¹ * x * g = x := by
-      intro x hx
-      obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.mp hx
-      have hc : Commute g⁻¹ (z ^ k) := (show Commute g z from hg).inv_left.zpow_right k
-      rw [hc.eq, inv_mul_cancel_right]
-    constructor
-    · intro hh
-      rw [key h hh]
-      exact hh
-    · intro hh
-      have h1 := key' _ hh
-      have e : g⁻¹ * (g * h * g⁻¹) * g = h := by group
-      rw [e] at h1
-      rw [h1]
-      exact hh
-  · intro hg
-    have hmem : g * z * g⁻¹ ∈ Subgroup.zpowers z := (hg z).mp (Subgroup.mem_zpowers z)
-    obtain ⟨k, hk⟩ := Subgroup.mem_zpowers_iff.mp hmem
-    have hk2 : z ^ k = 1 ∨ z ^ k = z := by
-      rw [← zpow_mod_orderOf, hz]
-      have : k % ((2 : ℕ) : ℤ) = 0 ∨ k % ((2 : ℕ) : ℤ) = 1 := by omega
-      rcases this with h | h
-      · left
-        rw [h, zpow_zero]
-      · right
-        rw [h, zpow_one]
-    rcases hk2 with h | h
-    · exfalso
-      rw [h] at hk
-      apply hz1
-      have h1 : g * z * g⁻¹ = 1 := hk.symm
-      calc z = g⁻¹ * (g * z * g⁻¹) * g := by group
-        _ = 1 := by rw [h1]; group
-    · rw [h] at hk
-      calc g * z = (g * z * g⁻¹) * g := by group
-        _ = z * g := by rw [← hk]
 
 theorem charTwo_centralizer_of_isSylowTwoOf {G : Type*} [Group G]
     (hev : CFSG.Assembly.Quasithin.quasithinEvenCharacteristic G) {T : Subgroup G}
@@ -69,17 +20,12 @@ theorem charTwo_centralizer_of_isSylowTwoOf {G : Type*} [Group G]
   have hloc : IsTwoLocal (Subgroup.centralizer ({z} : Set G)) :=
     ⟨Subgroup.zpowers z, fun h => hz1 (Subgroup.zpowers_eq_bot.mp h),
       IsPGroup.of_card (n := 1) (by rw [Nat.card_zpowers, hz, pow_one]),
-      centralizer_singleton_eq_normalizer_zpowers_of_orderOf_two hz⟩
+      centralizer_singleton_eq_normalizer_zpowers hz⟩
   exact charTwo_of_isTwoLocal_of_isSylowTwoOf_le hev hT hloc hTz
 
 theorem pPrimeCore_eq_bot_of_charTwo {G : Type*} [Group G] [Finite G] {K : Subgroup G}
     (hK : CharTwo K) : CFSG.pPrimeCore 2 K = ⊥ :=
-  CFSG.pPrimeCore_eq_bot_of_isCharacteristicP K 2 (EscapingLocal.isCharacteristicP_of_charTwo hK)
-
-private theorem generalizedFitting_normal (Γ : Type*) [Group Γ] :
-    (CFSG.generalizedFitting Γ).Normal := by
-  rw [CFSG.generalizedFitting_eq_componentClassification]
-  exact CFSG.ComponentClassification.GeneralizedFitting.normal Γ
+  CFSG.pPrimeCore_eq_bot_of_isCharacteristicP K 2 (Quasithin.Ch3E213M.isCharacteristicP_of_charTwo hK)
 
 theorem eq_bot_of_normal_isPGroup_of_normal_simple {Γ : Type*} [Group Γ] [Finite Γ] {p : ℕ}
     [Fact p.Prime] (F : Subgroup Γ) [F.Normal] [IsSimpleGroup F]
@@ -125,7 +71,7 @@ theorem eq_bot_of_normal_isPGroup_of_simple_layer {Γ : Type*} [Group Γ] [Finit
     (hnonab : ∃ x y : CFSG.generalizedFitting Γ, x * y ≠ y * x)
     (hcent : Subgroup.centralizer (CFSG.generalizedFitting Γ : Set Γ) = ⊥)
     (Q : Subgroup Γ) [Q.Normal] (hQ : IsPGroup p Q) : Q = ⊥ := by
-  have := generalizedFitting_normal Γ
+  have := GH74.Uniqueness.SU.SU7.Gen.normal_generalizedFitting Γ
   exact eq_bot_of_normal_isPGroup_of_normal_simple (CFSG.generalizedFitting Γ) hnonab hcent Q hQ
 
 theorem card_le_two_of_selfCentralizing_normal_two_subgroup {C : Type*} [Group C] [Finite C]

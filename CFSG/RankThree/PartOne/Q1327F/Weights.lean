@@ -193,7 +193,7 @@ theorem false_of_plane_sl4' {K : Type} [Field K] [Finite K] {p : ℕ} [Fact p.Pr
     let φ : D →* Kˣ := (Matrix.GeneralLinearGroup.det).comp D.subtype
     have hdet1 : ∀ x : GL (Fin 4) K, x ∈ StatedSL 4 K →
         Matrix.GeneralLinearGroup.det x = 1 := fun x hx =>
-      Units.ext (N143X.det_eq_one_of_mem_statedSL' hx)
+      Units.ext (Open.StatedAPI.det_of_mem_statedSL hx)
     let D' : Subgroup (GL (Fin 4) K) := φ.ker.map D.subtype
     have hD'D : D' ≤ D := by
       rintro _ ⟨y, -, rfl⟩

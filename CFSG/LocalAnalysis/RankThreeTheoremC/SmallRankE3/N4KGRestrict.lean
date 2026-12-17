@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.RankThreeTheoremC.SmallRankE3.N4KGPre
 import CFSG.LocalAnalysis.RankFourTheoremC.PEmpty.L6LeavesKGStrong
 import CFSG.LocalAnalysis.RankFourTheoremC.PEmpty.L63Transport
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -13,28 +15,6 @@ open CFSG.LocalAnalysis.RankFourTheoremC.PEmpty
 open CFSG.GH74.Uniqueness.SU
 
 variable {G : Type} [Group G] [Finite G]
-
-omit [Finite G] in
-theorem n4_normalizer_subgroupOf {Gs X : Subgroup G} (hX : X ≤ Gs) :
-    normalizer ((X.subgroupOf Gs : Subgroup ↥Gs) : Set ↥Gs) =
-      (normalizer (X : Set G)).subgroupOf Gs := by
-  ext n
-  simp only [Subgroup.mem_subgroupOf, Subgroup.mem_normalizer_iff, Subgroup.coe_mul,
-    Subgroup.coe_inv]
-  constructor
-  · intro h g
-    constructor
-    · intro hg
-      exact (h ⟨g, hX hg⟩).1 hg
-    · intro hng
-      have h1 : (n : G) * g * (n : G)⁻¹ ∈ Gs := hX hng
-      have h2 : g ∈ Gs := by
-        have h3 := Gs.mul_mem (Gs.mul_mem (Gs.inv_mem n.2) h1) n.2
-        have h4 : (n : G)⁻¹ * ((n : G) * g * (n : G)⁻¹) * (n : G) = g := by group
-        rwa [h4] at h3
-      exact (h ⟨g, h2⟩).2 hng
-  · intro h h'
-    exact h (h' : G)
 
 omit [Finite G] in
 theorem n4_isSimpleSection_subgroupOf {Gs L D : Subgroup G} (hL : L ≤ Gs)
@@ -94,46 +74,6 @@ theorem n4_isSimpleSection_subgroupOf {Gs L D : Subgroup G} (hL : L ≤ Gs)
     rw [Subgroup.mem_subgroupOf] at key
     simpa using key
 
-omit [Finite G] in
-theorem n4_characteristic_map {Gs S : Subgroup G} (hS : S ≤ Gs) {S₀ : Subgroup ↥Gs}
-    (_hS₀ : S₀ ≤ S.subgroupOf Gs) (h : (S₀.subgroupOf (S.subgroupOf Gs)).Characteristic) :
-    ((S₀.map Gs.subtype).subgroupOf S).Characteristic := by
-  clear _hS₀
-  set e : ↥(S.subgroupOf Gs) ≃* ↥S := Subgroup.subgroupOfEquivOfLe hS
-  have key : ∀ y : ↥S, y ∈ (S₀.map Gs.subtype).subgroupOf S ↔
-      e.symm y ∈ S₀.subgroupOf (S.subgroupOf Gs) := by
-    intro y
-    rw [Subgroup.mem_subgroupOf, Subgroup.mem_subgroupOf, Subgroup.mem_map]
-    constructor
-    · rintro ⟨x, hx, hxy⟩
-      have hx' : x = (e.symm y).1 := Subtype.ext hxy
-      rw [← hx']
-      exact hx
-    · intro hz
-      exact ⟨(e.symm y).1, hz, rfl⟩
-  refine ⟨fun ϕ => ?_⟩
-  ext y
-  set ψ : ↥(S.subgroupOf Gs) ≃* ↥(S.subgroupOf Gs) := e.trans (ϕ.trans e.symm) with hψdef
-  have hψ := h.fixed ψ
-  have hmem : ∀ x : ↥(S.subgroupOf Gs), ψ x ∈ S₀.subgroupOf (S.subgroupOf Gs) ↔
-      x ∈ S₀.subgroupOf (S.subgroupOf Gs) := by
-    intro x
-    have hx : x ∈ (S₀.subgroupOf (S.subgroupOf Gs)).comap ψ.toMonoidHom ↔
-        x ∈ S₀.subgroupOf (S.subgroupOf Gs) := by
-      rw [hψ]
-    exact hx
-  have hψy : ψ (e.symm y) = e.symm (ϕ y) := by
-    rw [hψdef, MulEquiv.trans_apply, MulEquiv.apply_symm_apply, MulEquiv.trans_apply]
-  rw [Subgroup.mem_comap, MulEquiv.coe_toMonoidHom, key (ϕ y), key y, ← hψy]
-  exact hmem (e.symm y)
-
-omit [Finite G] in
-theorem n4_isElemAbelian_subgroupOf {p : ℕ} {Gs B : Subgroup G} (_hB : B ≤ Gs)
-    (h : IsElemAbelian p B) : IsElemAbelian p (B.subgroupOf Gs) := by
-  obtain ⟨hc, hp⟩ := SU1.isElemAbelian_iff.mp h
-  refine SU1.isElemAbelian_iff.mpr ⟨fun a ha b hb => Subtype.ext (hc _ ha _ hb), fun a ha => ?_⟩
-  exact Subtype.ext (by simpa using hp _ ha)
-
 variable {p : ℕ} {H D S B L M : Subgroup G} {z : G}
 
 theorem KGData3Pre.restrict (d : KGData3Pre p H D S B L M z) {Gs : Subgroup G} (hGH : Gs ≤ H)
@@ -143,7 +83,7 @@ theorem KGData3Pre.restrict (d : KGData3Pre p H D S B L M z) {Gs : Subgroup G} (
   have hp := d.prime
   have hHD : (⊤ : Subgroup ↥Gs) ≤ normalizer ((D.subgroupOf Gs : Subgroup ↥Gs) : Set ↥Gs) := by
     intro g _
-    rw [n4_normalizer_subgroupOf hD]
+    rw [normalizer_subgroupOf_eq hD]
     exact d.H_le_D (hGH g.2)
   have hD2 : IsPGroup 2 (D.subgroupOf Gs) :=
     d.D_two.of_equiv (Subgroup.subgroupOfEquivOfLe hD).symm
@@ -152,7 +92,7 @@ theorem KGData3Pre.restrict (d : KGData3Pre p H D S B L M z) {Gs : Subgroup G} (
   have hDS : D.subgroupOf Gs < S.subgroupOf Gs := by
     refine lt_of_le_of_ne (fun x hx => d.D_lt_S.le hx) ?_
     intro heq
-    obtain ⟨s, hsS, hsD⟩ := _root_.IsConcreteLE.exists_of_lt d.D_lt_S
+    obtain ⟨s, hsS, hsD⟩ := _root_.exists_mem_notMem_of_lt d.D_lt_S
     have hs' : (⟨s, hS hsS⟩ : ↥Gs) ∈ S.subgroupOf Gs := hsS
     rw [← heq] at hs'
     exact hsD hs'
@@ -161,7 +101,7 @@ theorem KGData3Pre.restrict (d : KGData3Pre p H D S B L M z) {Gs : Subgroup G} (
     exact Nat.card_congr (Subgroup.subgroupOfEquivOfLe hB).toEquiv
   have hBS : B.subgroupOf Gs ≤ normalizer ((S.subgroupOf Gs : Subgroup ↥Gs) : Set ↥Gs) := by
     intro b hb
-    rw [n4_normalizer_subgroupOf hS]
+    rw [normalizer_subgroupOf_eq hS]
     exact d.B_le_S hb
   have hmax : ∀ S' : Subgroup ↥Gs, S' ≤ (⊤ : Subgroup ↥Gs) → IsPGroup 2 S' →
       B.subgroupOf Gs ≤ normalizer (S' : Set ↥Gs) → S.subgroupOf Gs ≤ S' →
@@ -174,7 +114,7 @@ theorem KGData3Pre.restrict (d : KGData3Pre p H D S B L M z) {Gs : Subgroup G} (
       hS'2.of_equiv (S'.equivMapOfInjective Gs.subtype Gs.subtype_injective)
     have h3 : B ≤ normalizer ((S'.map Gs.subtype : Subgroup G) : Set G) := by
       intro b hb
-      exact KGC.mem_normalizer_map_subtype
+      exact Quasithin.H13.Ch4.E443.coe_mem_normalizer_map
         (hBS' (show (⟨b, hB hb⟩ : ↥Gs) ∈ B.subgroupOf Gs from hb))
     have h4 : S ≤ S'.map Gs.subtype := by
       intro s hs
@@ -198,17 +138,17 @@ theorem KGData3Pre.restrict (d : KGData3Pre p H D S B L M z) {Gs : Subgroup G} (
     have hDS₀G : D < S₀.map Gs.subtype := by
       refine lt_of_le_of_ne (fun x hx => ⟨⟨x, hD hx⟩, hDS₀.le hx, rfl⟩) ?_
       intro heq
-      obtain ⟨y, hyS₀, hyD⟩ := _root_.IsConcreteLE.exists_of_lt hDS₀
+      obtain ⟨y, hyS₀, hyD⟩ := _root_.exists_mem_notMem_of_lt hDS₀
       have : (y : G) ∈ S₀.map Gs.subtype := ⟨y, hyS₀, rfl⟩
       rw [← heq] at this
       exact hyD this
     have hSBN : S ⊔ B ≤ normalizer ((S₀.map Gs.subtype : Subgroup G) : Set G) := by
       refine sup_le (fun s hs => ?_) (fun b hb => ?_)
-      · exact KGC.mem_normalizer_map_subtype (hSB (Subgroup.mem_sup_left (show (⟨s, hS hs⟩ : ↥Gs) ∈
+      · exact Quasithin.H13.Ch4.E443.coe_mem_normalizer_map (hSB (Subgroup.mem_sup_left (show (⟨s, hS hs⟩ : ↥Gs) ∈
           S.subgroupOf Gs from hs)))
-      · exact KGC.mem_normalizer_map_subtype (hSB (Subgroup.mem_sup_right (show (⟨b, hB hb⟩ : ↥Gs) ∈
+      · exact Quasithin.H13.Ch4.E443.coe_mem_normalizer_map (hSB (Subgroup.mem_sup_right (show (⟨b, hB hb⟩ : ↥Gs) ∈
           B.subgroupOf Gs from hb)))
-    exact d.cover _ hDS₀G hS₀G hSBN (KGC.mem_normalizer_map_subtype hg)
+    exact d.cover _ hDS₀G hS₀G hSBN (Quasithin.H13.Ch4.E443.coe_mem_normalizer_map hg)
   have hcoverZ : normalizer ((zpowers (⟨z, hB d.z_mem_B⟩ : ↥Gs) : Subgroup ↥Gs) : Set ↥Gs) ≤
       M.subgroupOf Gs := fun g hg =>
     d.cover_Z (KGC.mem_normalizer_zpowers_coe hg)
@@ -217,7 +157,7 @@ theorem KGData3Pre.restrict (d : KGData3Pre p H D S B L M z) {Gs : Subgroup G} (
   have hML : M.subgroupOf Gs ⊓ (⊤ : Subgroup ↥Gs) ≤
       normalizer ((L.subgroupOf Gs : Subgroup ↥Gs) : Set ↥Gs) := by
     intro g hg
-    rw [n4_normalizer_subgroupOf hL]
+    rw [normalizer_subgroupOf_eq hL]
     exact d.M_le_L ⟨hg.1, hGH g.2⟩
   have hLrank : Open.pRank p (L.subgroupOf Gs) ≤ 1 :=
     (pRank_subgroupOf hp.one_lt hL).le.trans d.L_rank
@@ -248,8 +188,8 @@ theorem KGData3Pre.restrict (d : KGData3Pre p H D S B L M z) {Gs : Subgroup G} (
       have : (y : G) ∈ S₀.map Gs.subtype := ⟨y, hy, rfl⟩
       rw [h] at this
       exact Subtype.ext (Subgroup.mem_bot.mp this)
-    exact d.char_le _ hS₀G hne' (n4_characteristic_map hS hS₀ hcharS)
-      (KGC.mem_normalizer_map_subtype hg)
+    exact d.char_le _ hS₀G hne' (characteristic_subgroupOf_map hS hS₀ hcharS)
+      (Quasithin.H13.Ch4.E443.coe_mem_normalizer_map hg)
   exact ⟨⟨hp, d.five_le, le_top, hHD, hD2, fun x hx => d.D_le_M hx, hDS, le_top,
     fun x hx => d.S_le_M hx, hS2, le_top, fun x hx => d.B_le_M hx,
     n4_isElemAbelian_subgroupOf hB d.B_elem, hBc, d.z_mem_B, by

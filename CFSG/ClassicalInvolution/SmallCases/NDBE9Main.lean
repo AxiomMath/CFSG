@@ -4,6 +4,7 @@ public import CFSG.ClassicalInvolution.SmallCases.NDBE4SVert
 public import CFSG.ClassicalInvolution.SmallCases.NDBE9Lay
 public import CFSG.ClassicalInvolution.Asc77.AscT7OA
 public import CFSG.ClassicalInvolution.Asc77.AscT7OF
+import CFSG.Mathlib.Order.Hom.PowersetCard
 
 public section
 
@@ -85,7 +86,7 @@ theorem alphaOf_outer (hodd : Odd (Nat.card F)) (h5 : 5 ≤ Nat.card F)
     alphaOf (Subgroup.closure ({toInducedAutOn ψ.range ⟨ψ x, mem_normalizer_range ψ x⟩,
       toInducedAutOn ψ.range ⟨v, hv⟩} : Set ↥(inducedAutOn ψ.range))) = ⊥ := by
   classical
-  have h2 : (2 : F) ≠ 0 := two_ne_zero_of_odd_card hodd
+  have h2 : (2 : F) ≠ 0 := nb_two_ne_zero_of_odd_card hodd
   have hE : ∀ s, spinAction Q s ∈ elementaryGroup Q := fun s => hrange ▸ ⟨s, rfl⟩
   obtain ⟨α, w, hα', -, hwiso, hwspan, hθw, hw2⟩ :=
     exists_lift hodd h5 hQ hrange fr hV hψ hlift hRfr hR'fr hv hv2 hvR hvR'
@@ -164,7 +165,7 @@ theorem alphaOf_outer (hodd : Odd (Nat.card F)) (h5 : 5 ≤ Nat.card F)
       rw [eq_bot_iff]
       rintro y ⟨hy₁, hy₂⟩
       have hy : y ∈ plusSp (fr.La (-1) * w) := mem_plusSp.mpr (by
-        rw [mul_apply_eq_comp, mem_plusSp.mp hy₁, La_neg_one_of_mem_perp fr hy₂])
+        rw [mul_apply_eq_comp, mem_plusSp.mp hy₁, Balance.Bootstrap.La_neg_one_of_mem_perp fr hy₂])
       rw [hbot] at hy
       exact hy
     have hneg := mul_La_neg_one_eq_neg h2 fr hwiso hw2 hwspan hbot'

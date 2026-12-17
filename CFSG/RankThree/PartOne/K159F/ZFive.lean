@@ -25,24 +25,15 @@ public import CFSG.RankThree.PartOne.S12.Sec1511SPEFStar
 public import CFSG.RankThree.PartOne.S12.Sec1511Y1
 public import CFSG.Sporadic.Bridge.LyData
 public import CFSG.Sporadic.Fi24.SepSpec
-public import CFSG.Sporadic.HN.CertificateBase
-public import CFSG.Sporadic.J4Base
 public import CFSG.Sporadic.Ly.ActionBase
-public import CFSG.Sporadic.Ly.CertificateBase
 public import CFSG.Sporadic.Ly.FaithSpec
 public import CFSG.Sporadic.Ly.OrbitSpec
 public import CFSG.Sporadic.Ly.Simple
-public import CFSG.Sporadic.LyBase
-public import CFSG.Sporadic.Presentation.Ly
 public import CFSG.Sporadic.Schreier.LyChain11
-public import CFSG.Sporadic.Th.CertificateBase
 public import CFSG.Sporadic.Th.CertificateBase1
 public import CFSG.Sporadic.ThSchreier.KernelAut
-public import CFSG.Sporadic.ThSchreier.KernelAutBase
 public import CFSG.Sporadic.ThSchreier.KernelAutBase1
-public import Certificates.Certificate1016Base
-public import Certificates.Certificate3085Base
-public import Certificates.Certificate8026Base
+public import CFSG.Sporadic.Presentation.LyInputs
 
 public section
 
@@ -148,11 +139,6 @@ section Node
 
 variable {G : Type} [Group G] [Finite G]
 
-omit [Finite G] in
-theorem isElemAb_of_props {p : ℕ} {F : Subgroup G} (hab : ∀ a ∈ F, ∀ b ∈ F, a * b = b * a)
-    (hexp : ∀ b ∈ F, b ^ p = 1) : IsElementaryAbelian p ↥F :=
-  CFSG.IsElementaryAbelian.of_forall hab hexp
-
 theorem le_E_of_elemAb {p : ℕ} (hp : p.Prime) {A E : Subgroup G} {c : G} {L : Subgroup G}
     (h155 : Node155) (h15 : Sec15Hyp G p A c L E) (hF : Sec12Facts G p A c L E)
     (hout : Outcome152Five p E A (lieGenerated p E)) {PW : Subgroup G}
@@ -180,7 +166,7 @@ theorem le_E_of_elemAb {p : ℕ} (hp : p.Prime) {A E : Subgroup G} {c : G} {L : 
     obtain ⟨F, hFcard, hgF, hFR⟩ := Sylow.exists_subgroup_card_pow_prime_le_le hp hzp hdvdR
       (Subgroup.zpowers_le.2 hg)
     have hFel : IsElementaryAbelian p ↥F :=
-      isElemAb_of_props (fun a ha b hb => hRab a (hFR ha) b (hFR hb))
+      PartTwo.Sec21.FF79.H4.rank2_elem_intro (fun a ha b hb => hRab a (hFR ha) b (hFR hb))
         (fun b hb => hRexp b (hFR hb))
     exact hF3 F (hFR.trans hRPW) hFel hFcard (hgF (Subgroup.mem_zpowers g))
 
@@ -218,7 +204,7 @@ theorem kf159ZFive_of_inputs (h155 : Node155) (hrank : CenterRankFive) (hRes : K
   have hXC : X ≤ Subgroup.centralizer ({x} : Set G) := (mem_thetaComponentsAt_iff.1 hXx).1
   have hXtop : X ≠ ⊤ := by
     intro htop
-    exact EmbeddingFixedResidual.centralizer_ne_top_of_simple hnonab hx1
+    exact HardMathSupport.Solomon.LocalBalance.centralizer_ne_top_of_simple hnonab hx1
       (eq_top_iff.2 (htop ▸ hXC))
   have hKX : CFSG.IsKGroup ↥X := hKP X hXtop
   have hQq : CFSG.IsQuasisimple (↥X ⧸ aschbacherSolvableCore p ↥X) :=

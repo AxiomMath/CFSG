@@ -2,6 +2,9 @@ module
 
 public import CFSG.Quasithin.Background.C124B2102
 public import CFSG.Quasithin.EmptyFaithful.SBd5Perf
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -22,15 +25,6 @@ structure ZFacts (L N W : Subgroup G) (u z : G) : Prop where
   hWL : ⁅W, L⁆ = W
   huW : u ∈ W
 
-theorem centerOf_comm_gc (X : Subgroup G) : ∀ a ∈ centerOf X, ∀ b ∈ centerOf X, a * b = b * a :=
-  fun a ha _ hb => Subgroup.mem_centralizer_iff.1 hb.2 a ha.1
-
-theorem mem_normalizer_inf_gc {A B : Subgroup G} {g : G} (hA : g ∈ normalizer (A : Set G))
-    (hB : g ∈ normalizer (B : Set G)) : g ∈ normalizer ((A ⊓ B : Subgroup G) : Set G) := by
-  rw [Subgroup.mem_normalizer_iff] at hA hB ⊢
-  intro h
-  exact ⟨fun ⟨ha, hb⟩ => ⟨(hA h).1 ha, (hB h).1 hb⟩, fun ⟨ha, hb⟩ => ⟨(hA h).2 ha, (hB h).2 hb⟩⟩
-
 namespace ZFacts
 
 variable {L N W : Subgroup G} {u z : G} (F : ZFacts L N W u z)
@@ -39,7 +33,7 @@ include F
 theorem hQN : ⁅N, L⁆ ≤ N := Subgroup.le_normalizer_iff_commutator_le_left.mp F.hLN
 
 theorem hLQ : L ≤ normalizer ((⁅N, L⁆ : Subgroup G) : Set G) := fun _ hg =>
-  SBd5.mem_normalizer_commutator_of (F.hLN hg) (Subgroup.le_normalizer hg)
+  mem_normalizer_commutator_of_mem (F.hLN hg) (Subgroup.le_normalizer hg)
 
 theorem hWQ : W ≤ ⁅N, L⁆ := by
   have := Subgroup.commutator_mono F.hWN (le_refl L)
@@ -80,12 +74,12 @@ theorem hcC : ∀ k ∈ L, k * z * k⁻¹ * z⁻¹ ∈ centralizer ((⁅N, L⁆ 
 theorem hcZ : ∀ k ∈ L, k * z * k⁻¹ * z⁻¹ ∈ centerOf ⁅N, L⁆ := fun k hk => ⟨F.hcQ k hk, F.hcC k hk⟩
 
 theorem hLZ : L ≤ normalizer ((centerOf ⁅N, L⁆ : Subgroup G) : Set G) := fun g hg =>
-  mem_normalizer_inf_gc (F.hLQ hg) (Subgroup.mem_normalizer_iff.2 fun c => by
+  LocalAnalysis.WeakClosure81.seven_twelve_root_mem_normalizer_inf (F.hLQ hg) (Subgroup.mem_normalizer_iff.2 fun c => by
     constructor
     · intro hc
-      exact C124.conj_mem_centralizer_of_le F.hLQ hg hc
+      exact conj_mem_centralizer_of_le F.hLQ hg hc
     · intro hc
-      have := C124.conj_mem_centralizer_of_le F.hLQ (L.inv_mem hg) hc
+      have := conj_mem_centralizer_of_le F.hLQ (L.inv_mem hg) hc
       simpa [mul_assoc] using this)
 
 end ZFacts

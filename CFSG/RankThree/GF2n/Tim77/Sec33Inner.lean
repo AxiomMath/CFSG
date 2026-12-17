@@ -2,6 +2,7 @@ module
 
 public import CFSG.RankThree.GF2n.Tim77.Sec33Root
 public import CFSG.RankThree.GF2n.Tim77.Cor2BetaInner
+import CFSG.Mathlib.Algebra.Group.Basic
 
 public section
 
@@ -36,7 +37,7 @@ theorem sec33_cr_aux [Finite G] {A Abar S₀ B : Subgroup G} {s : G}
   have hNc : ∀ x ∈ Section3.N A Abar s, ∀ w ∈ Section3.N A Abar s, x * w = w * x :=
     fun x hx w hw => congrArg Subtype.val (hNab.1.is_comm.comm ⟨x, hx⟩ ⟨w, hw⟩)
   obtain ⟨hperf, hB⟩ := sec33_quot_bender hC hs hq
-  have hAY : A ≤ Section3.Y A Abar s := sec32d_A_le_Y
+  have hAY : A ≤ Section3.Y A Abar s := sa_A_le_Y
   have hcen := sec33_mem_center_iff (Y := Section3.Y A Abar s) (N := Section3.N A Abar s) hYN
   let π : ↥(Section3.Y A Abar s) →* ((↥(Section3.Y A Abar s) ⧸
       (Section3.N A Abar s).subgroupOf (Section3.Y A Abar s)) ⧸ Subgroup.center
@@ -67,7 +68,7 @@ theorem sec33_cr_aux [Finite G] {A Abar S₀ B : Subgroup G} {s : G}
     refine orderOf_eq_prime ?_ hπg
     rw [sq, ← map_mul]
     exact hgg1
-  obtain ⟨a₀, ha₀A, ha₀L⟩ := _root_.IsConcreteLE.exists_of_lt (lt_of_le_of_ne hC.setup.L_le hC.a0_ne)
+  obtain ⟨a₀, ha₀A, ha₀L⟩ := _root_.exists_mem_notMem_of_lt (lt_of_le_of_ne hC.setup.L_le hC.a0_ne)
   have hxx : (⟨a₀, hAY ha₀A⟩ : ↥(Section3.Y A Abar s)) * ⟨a₀, hAY ha₀A⟩ = 1 :=
     Subtype.ext (by simpa using hC.setup.sq_A ha₀A)
   have hπx1 : π ⟨a₀, hAY ha₀A⟩ ≠ 1 := fun h =>
@@ -127,7 +128,7 @@ theorem sec33_cr_aux [Finite G] {A Abar S₀ B : Subgroup G} {s : G}
       rw [← map_mul, ← map_mul]
       exact congrArg (QuotientGroup.mk (s := Subgroup.center _)) hcg
     have hsq2 : (π ⟨a₀, hAY ha₀A⟩ * π ⟨g, hgY⟩) ^ 2 = 1 := by
-      refine sec33_sq_of_comm ?_ ?_ hcomm2
+      refine wp1_xz_sq ?_ ?_ hcomm2
       · rw [← map_mul, hxx, map_one]
       · rw [← map_mul]
         exact hgg1
@@ -174,12 +175,12 @@ theorem sec33_inner [Finite G] {A Abar S₀ B : Subgroup G} {s : G}
     exact sec33_conj_mem_N hC hs n hn
   have hsq := sec33_sq_mem_N hC hs
   have hsA : ∀ a ∈ A, s * a = a * s := (sec32a_s_facts hC hs).2
-  have hAY : A ≤ Section3.Y A Abar s := sec32d_A_le_Y
+  have hAY : A ≤ Section3.Y A Abar s := sa_A_le_Y
   obtain ⟨hperf, hB⟩ := sec33_quot_bender hC hs hq
   have : Group.IsPerfect (↥(Section3.Y A Abar s) ⧸
       (Section3.N A Abar s).subgroupOf (Section3.Y A Abar s)) := Group.isPerfect_def.mpr hperf
   have hτ2 := sec33_tau_sq hsY hsN hYN hsq
-  obtain ⟨a₀, ha₀A, ha₀L⟩ := _root_.IsConcreteLE.exists_of_lt (lt_of_le_of_ne hC.setup.L_le hC.a0_ne)
+  obtain ⟨a₀, ha₀A, ha₀L⟩ := _root_.exists_mem_notMem_of_lt (lt_of_le_of_ne hC.setup.L_le hC.a0_ne)
   have hsQ1 := sec33_not_central hC hs ha₀A ha₀L
   have hτa : ∀ a : G, ∀ ha : a ∈ A, sec33Tau hsY hsN (QuotientGroup.mk ⟨a, hAY ha⟩) =
       QuotientGroup.mk ⟨a, hAY ha⟩ := by
@@ -188,7 +189,7 @@ theorem sec33_inner [Finite G] {A Abar S₀ B : Subgroup G} {s : G}
     congr 1
     apply Subtype.ext
     simp only [sec33ConjAut_apply]
-    exact sec32a_conj_eq_of_comm (hsA a ha)
+    exact conj_of_comm (hsA a ha)
   have hsQ2 : (QuotientGroup.mk ⟨a₀, hAY ha₀A⟩ : ↥(Section3.Y A Abar s) ⧸
       (Section3.N A Abar s).subgroupOf (Section3.Y A Abar s)) * QuotientGroup.mk ⟨a₀, hAY ha₀A⟩ ∈
       Subgroup.center _ := by
@@ -290,7 +291,7 @@ theorem sec33_inner [Finite G] {A Abar S₀ B : Subgroup G} {s : G}
     simpa using hcen y hy
   have hu : ∀ u ∈ Abar, s * u * s⁻¹ ∈ Section3.X A Abar ⊔ Section3.N A Abar s := by
     intro u hu
-    have huY : u ∈ Section3.Y A Abar s := sec32d_Abar_le_Y hu
+    have huY : u ∈ Section3.Y A Abar s := sa_Abar_le_Y hu
     have h := hg (QuotientGroup.mk ⟨u, huY⟩)
     rw [sec33Tau_mk] at h
     have hgz : (QuotientGroup.mk g' : ↥(Section3.Y A Abar s) ⧸

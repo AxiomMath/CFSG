@@ -5,6 +5,9 @@ public import CFSG.CharacterTheory.Semidihedral.UnitaryBranchCharacter
 public import CFSG.CharacterTheory.Semidihedral.UnitaryBranchOrder
 public import CFSG.CharacterTheory.Semidihedral.UnitaryBranchLemmaOne
 public import CFSG.CharacterTheory.Semidihedral.SimpleLayerFrontierGaps
+import CFSG.Mathlib.Data.Nat.Factorization.Defs
+import CFSG.Shared.Mathlib.Data.Nat.Factorization.Defs
+import CFSG.Shared.Mathlib.GroupTheory.IndexNormal
 
 public section
 
@@ -131,7 +134,7 @@ theorem unitary_character_data
   classical
   let : Fintype G := Fintype.ofFinite G
   have hG2 : ∀ U : Subgroup G, U.index ≠ 2 :=
-    PerfectLayerNormalization.nonabelian_simple_has_no_subgroup_index_two hGnonab
+    index_ne_two_of_isSimpleGroup hGnonab
   obtain ⟨-, ht2, hcentR, -, -, -⟩ := Principal.supplied_t_s_facts hn fS ht
   obtain ⟨basis⟩ := finiteIrreducibleCharacterBasis_exists (G := G)
   obtain ⟨principal, hprincipal⟩ := finiteIrreducibleCharacterBasis_contains_irreducible basis
@@ -272,7 +275,7 @@ theorem unitary_centralizer_bound {G : Type} [Group G] [Finite G] {t : G} {p f :
   have hfac : (Nat.card G).factorization p = 3 * f := by
     rw [hG, show 2 * a * q ^ 3 * (q - 1) * (q ^ 3 + 1) =
       p ^ (3 * f) * (2 * a * (q - 1) * (q ^ 3 + 1)) by rw [hqdef, ← pow_mul]; ring]
-    exact factorization_prime_pow_mul hp hnot
+    exact factorization_pow_mul hp hnot
   have hχ₁u : χ₁ u = 0 := by
     obtain ⟨V, _, _, _, ρ, hirr, rfl⟩ := hχ₁
     have hdim : Module.finrank ℂ V = q ^ 3 := by
@@ -319,7 +322,7 @@ theorem unitary_branch_of_d_value
   classical
   have hpne : p ≠ 2 := fun h => (Nat.not_even_iff_odd.mpr hpodd) (h ▸ even_two)
   have hG2 : ∀ U : Subgroup G, U.index ≠ 2 :=
-    PerfectLayerNormalization.nonabelian_simple_has_no_subgroup_index_two hGnonab
+    index_ne_two_of_isSimpleGroup hGnonab
   obtain ⟨hz, ht2, -, hsC, hs2, hst⟩ := Principal.supplied_t_s_facts hn fS ht
   obtain ⟨-, -, -, -, -, ⟨F, hF, hFfin, κ, hD⟩, -, -, hGcard⟩ :=
     unitary_order_formulas G hGnonab hrecognition n hn S fS t ht hnonab hcentral hnc p f hp hpodd

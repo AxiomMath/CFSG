@@ -189,10 +189,6 @@ private theorem g5_f4LongRoots_reflect :
 private theorem g5_f4Highest_mem_longRoots : g5_f4Highest ∈ g5_f4LongRoots := by
   decide +kernel
 
-private theorem g5_f4_height_le :
-    ∀ v ∈ rootFinset Tag.F4, (∑ i, v i) ≤ 11 := by
-  decide +kernel
-
 private theorem g5_f4_height_eq_max :
     ∀ v ∈ rootFinset Tag.F4, (∑ i, v i) = 11 → v = g5_f4Highest := by
   decide +kernel
@@ -203,15 +199,6 @@ private theorem g5_f4Highest_sum : (∑ i : Fin (Tag.rank .F4), g5_f4Highest i) 
 private theorem g5_f4Highest_mem_rootFinset :
     g5_f4Highest ∈ rootFinset Tag.F4 := by
   decide +kernel
-
-private theorem g5_wordProd_smul_foldr (ω : List (Fin (Tag.rank .F4)))
-    (v : Fin (Tag.rank .F4) → ℤ) :
-    (coxeterSystem Tag.F4).wordProd ω • v = ω.foldr (reflect Tag.F4) v := by
-  induction ω with
-  | nil => simp
-  | cons i ω ih =>
-    rw [CoxeterSystem.wordProd_cons, mul_smul, ih, simple_smul]
-    rfl
 
 private theorem g5_f4LongRoots_word (ω : List (Fin (Tag.rank .F4))) :
     ω.foldr (reflect Tag.F4) g5_f4Highest ∈ g5_f4LongRoots := by
@@ -227,7 +214,7 @@ private theorem g5_f4LongRoots_complete
   obtain ⟨w, γ₀, hγ₀, hmax, rfl⟩ := hlong
   obtain ⟨ω, rfl⟩ := (coxeterSystem Tag.F4).wordProd_surjective w
   have hγ₀root : γ₀ ∈ rootFinset Tag.F4 := (mem_roots_twistedE6 n f γ₀).mp hγ₀
-  have hle : (∑ i, γ₀ i) ≤ 11 := g5_f4_height_le γ₀ hγ₀root
+  have hle : (∑ i, γ₀ i) ≤ 11 := f4_height_le_rootFinset γ₀ hγ₀root
   have hsum : (∑ i : Fin (ggU .twistedE6 n f).D.rank, g5_f4Highest i) = 11 := by
     change (∑ i : Fin 4, g5_f4Highest i) = 11
     decide +kernel
@@ -252,7 +239,7 @@ private theorem g5_f4LongRoots_long
   · exact (mem_roots_twistedE6 n f g5_f4Highest).mpr g5_f4Highest_mem_rootFinset
   · intro δ hδ
     have hδ' : δ ∈ rootFinset Tag.F4 := (mem_roots_twistedE6 n f δ).mp hδ
-    calc (∑ i, δ i) ≤ 11 := g5_f4_height_le δ hδ'
+    calc (∑ i, δ i) ≤ 11 := f4_height_le_rootFinset δ hδ'
       _ = (∑ i, g5_f4Highest i) := g5_f4Highest_sum.symm
   · rw [← hproj, hpword]
     change p.2.foldr (reflect Tag.F4) g5_f4Highest =

@@ -3,6 +3,10 @@ module
 public import Certificates.Data.Kernel.CertF8.G9557
 public import CFSG.Certificates.Kernel.CertF8.T3GSound
 public import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.ONanG28TCheck
+import CFSG.Init.Prelude
+import CFSG.Mathlib.Data.Array
+import CFSG.Mathlib.Data.Bool.Basic
+import CFSG.Shared.Init.Data.Nat.Package
 
 public section
 
@@ -10,10 +14,6 @@ namespace CFSG.KC.CertF8.G9557
 
 open CFSG.Quasithin CFSG.KC.G28 CFSG.KC.CertF8.T3G CFSG.RankThree.PartTwo.Sec4.Item434G28
   CFSG.AGLEmbedding.KFactProofs.G28
-
-theorem natBeq (a b : ℕ) : (a == b) = Nat.beq a b := by
-  rw [Bool.eq_iff_iff, beq_iff_eq]
-  exact ⟨fun h => beq_true h, Nat.eq_of_beq_eq_true⟩
 
 theorem sqL_eq (n : ℕ) : sqL n = 8 * (n / 8) + GF8.mulNat (n % 8) (n % 8) := by
   have h : ∀ t : Fin 8, [0, 1, 4, 5, 6, 7, 2, 3].getD t.val 0 = GF8.mulNat t.val t.val := by
@@ -103,7 +103,7 @@ theorem zeroL : (t3List U Z O)[0]! = idCode := t3_zero F.vU F.vZ F.vO
 theorem beqL {i j : ℕ} (hi : i < 243) (hj : j < 243) :
     ((t3List U Z O)[i]! == (t3List U Z O)[j]!) = Nat.beq i j := by
   rw [Bool.eq_iff_iff, beq_iff_eq]
-  exact ⟨fun h => beq_true (F.inj i hi j hj h), fun h => by rw [Nat.eq_of_beq_eq_true h]⟩
+  exact ⟨fun h => beq_t (F.inj i hi j hj h), fun h => by rw [Nat.eq_of_beq_eq_true h]⟩
 
 theorem idL {i : ℕ} (hi : i < 243) : ((t3List U Z O)[i]! == idCode) = Nat.beq i 0 := by
   rw [← zeroL F, beqL F hi (by norm_num)]
@@ -140,13 +140,13 @@ theorem semiL {n m : ℕ} (hn : n < 243) (hm : m < 243) (s t : ℕ) :
 theorem pairBeqL {a b : ℕ} (ha : a < 243) (hb : b < 243) (k l : ℕ) :
     (((t3List U Z O)[a]!, k) == ((t3List U Z O)[b]!, l)) = (Nat.beq a b && Nat.beq k l) := by
   rw [Bool.eq_iff_iff, beq_iff_eq, Bool.and_eq_true, Prod.mk.injEq]
-  exact ⟨fun h => ⟨beq_true (F.inj a ha b hb h.1), beq_true h.2⟩,
+  exact ⟨fun h => ⟨beq_t (F.inj a ha b hb h.1), beq_t h.2⟩,
     fun h => ⟨by rw [Nat.eq_of_beq_eq_true h.1], Nat.eq_of_beq_eq_true h.2⟩⟩
 
 theorem scL {n m : ℕ} (hn : n < 243) (hm : m < 243) (s t : ℕ) :
     semiComm ((t3List U Z O)[n]!, s) ((t3List U Z O)[m]!, t) = sc n s m t := by
   rw [semiComm, semiL F hn hm, semiL F hm hn, pairBeqL F (pm_lt _ _)
-    (pm_lt _ _), Nat.add_comm s t, beq_true rfl, Bool.and_true]
+    (pm_lt _ _), Nat.add_comm s t, beq_t rfl, Bool.and_true]
   rfl
 
 theorem eU27 : U = (t3List U Z O)[27]! :=
@@ -187,7 +187,7 @@ theorem allGensL {n : ℕ} (hn : n < 243) (s : ℕ) :
 
 theorem aL {t : ℕ} (ht : t < 81) : (aList U Z)[t]! = (t3List U Z O)[aI t]! := by
   have hlt : aI t < 243 := pcIdx_lt _ _ _
-  rw [aList, getElem!_ofFn_nat' _ ht]
+  rw [aList, getElem!_ofFn_lt _ ht]
   apply eq_of_decode_eq (valid_mulCode (valid_powCode F.vU _) (valid_powCode F.vZ _)) (hV F hlt)
   rw [decode_mulCode (valid_powCode F.vU _) (valid_powCode F.vZ _), decode_powCode F.vU,
     decode_powCode F.vZ, decL F hlt, aI, fT_pcIdxG F.R, pow_zero, mul_one]
@@ -241,7 +241,7 @@ theorem centerOK_F : centerOK (t3List U Z O) [(U, 0), (Z, 0), (O, 0), (idCode, 1
   simp only [centerOK, List.all_eq_true, List.mem_range]
   intro n hn s hs
   have h := hc n hn s hs
-  rw [gensL F, allGensL F hn s, natBeq s 0, ezz F, ezc F, idL F hn, beqL F hn (by norm_num),
+  rw [gensL F, allGensL F hn s, NatBuckets.beqN s 0, ezz F, ezc F, idL F hn, beqL F hn (by norm_num),
     beqL F hn (by norm_num)]
   exact h
 
@@ -274,7 +274,7 @@ theorem aOK_F : aOK (t3List U Z O) U Z = true := by
   · intro e
     rw [aL F hi, aL F (by omega)] at e
     have := hd i hi j hj
-    rw [beq_true (F.inj _ (hA hi) _ (hA (by omega)) e)] at this
+    rw [beq_t (F.inj _ (hA hi) _ (hA (by omega)) e)] at this
     exact absurd this (by decide)
   · rw [aL F hi]
     exact memL (hA hi)
@@ -285,7 +285,7 @@ theorem omegaOK_F : omegaOK U Z = true := by
   simp only [omI, List.all_eq_true, List.mem_range] at ho
   simp only [omegaOK, List.all_eq_true, List.mem_range]
   intro t ht
-  rw [aL F ht, pwL F (aI_lt _), bne, idL F (pw9_lt _ _), natBeq, natBeq]
+  rw [aL F ht, pwL F (aI_lt _), bne, idL F (pw9_lt _ _), NatBuckets.beqN, NatBuckets.beqN]
   exact ho t ht
 
 theorem compOK_F : compOK (t3List U Z O) U Z = true := by
@@ -340,7 +340,7 @@ theorem fldTL {k : ℕ} (hk : k < 243) :
 
 theorem qL {b : ℕ} (hb : b < 243) {m : ℕ} (hm : m < 9) :
     (qList ((t3List U Z O)[81]!) ((t3List U Z O)[b]!))[m]! = (t3List U Z O)[qIdx b m]! := by
-  rw [qList, getElem!_ofFn_nat' _ hm]
+  rw [qList, getElem!_ofFn_lt _ hm]
   dsimp only
   rw [pwL F (by norm_num), pwL F hb, mulL F (pw9_lt _ _) (pw9_lt _ _)]
   rfl

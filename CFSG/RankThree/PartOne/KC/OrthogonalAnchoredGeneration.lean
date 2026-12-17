@@ -6,6 +6,8 @@ public import CFSG.ClassicalGroups.Orthogonal.RootGroupStabilizerFour
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.T173UniOmega
 public import CFSG.LocalAnalysis.SeitzReduction.OmegaPilotEightSwapGen
 public import CFSG.LieType.SeitzGeneration.ExcHigh.SpinFrameToral
+import CFSG.Shared.Mathlib.LinearAlgebra.QuadraticForm.Basic
+import CFSG.Shared.RankThree.Classical.SteinbergBJOrthogonalDerivedCentralizer
 
 public section
 
@@ -227,7 +229,7 @@ theorem mem_span_e_of_singular_of_polar_e_eq_zero
   have hQu : Q u = 0 := by
     have h := hQx
     simp only [zero_smul, add_zero] at h
-    simp only [QuadraticMap.map_add Q, map_smul_eq_sq, P.Q_e, mul_zero, zero_add,
+    simp only [QuadraticMap.map_add Q, ClassicalGroups.Orthogonal.map_smul_eq_sq, P.Q_e, mul_zero, zero_add,
       polar_smul_left_eq, hPU u hu, add_zero] at h
     exact h
   have hu0 : u = 0 := hU u hu hQu

@@ -4,6 +4,8 @@ public import Mathlib.GroupTheory.Sylow
 public import Mathlib.GroupTheory.Solvable
 import CFSG.FeitThompson.Local.SimpleGroupNormalizerProper
 import CFSG.FeitThompson.OddOrder.PGroupNormalizerCondition
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -15,11 +17,6 @@ namespace CFSG.FeitThompson
 open Subgroup
 
 variable {G : Type*} [Group G] {p : ℕ}
-
-private theorem natCard_lt_natCard_of_lt [Finite G] {H K : Subgroup G} (h : H < K) :
-    Nat.card H < Nat.card K :=
-  lt_of_le_of_ne (Subgroup.card_le_of_le h.le) fun heq =>
-    h.ne (Subgroup.eq_of_le_of_card_ge h.le heq.ge)
 
 theorem natCard_le_pow_factorization_of_isPGroup [Finite G] {K S : Subgroup G} (hp : p.Prime)
     (hSK : S ≤ K) (hS : IsPGroup p S) : Nat.card S ≤ p ^ (Nat.card K).factorization p := by
@@ -36,7 +33,7 @@ theorem lt_inf_normalizer_of_lt [Finite G] {R T : Subgroup G} (hp : p.Prime) (hT
   have hlt : R.subgroupOf T < ⊤ :=
     lt_top_iff_ne_top.2 fun h => hRT.not_ge (Subgroup.subgroupOf_eq_top.1 h)
   obtain ⟨x, hx1, hx2⟩ :=
-    _root_.IsConcreteLE.exists_of_lt (Subgroup.subgroupOf_normalizer_eq hRT.le ▸ hnc _ hlt)
+    _root_.exists_mem_notMem_of_lt (Subgroup.subgroupOf_normalizer_eq hRT.le ▸ hnc _ hlt)
   refine (le_inf le_normalizer hRT.le).lt_of_not_ge fun hle => hx2 ?_
   exact Subgroup.mem_subgroupOf.2 (hle ⟨Subgroup.mem_subgroupOf.1 hx1, x.2⟩)
 
@@ -49,7 +46,7 @@ theorem natCard_eq_pow_factorization_of_normalizer_le [Finite G] (hp : p.Prime)
   · rw [h, T.card_eq_multiplicity]
   · exact absurd (natCard_le_pow_factorization_of_isPGroup hp (inf_le_left.trans hNP)
       (T.isPGroup.to_le inf_le_right))
-      (by have := natCard_lt_natCard_of_lt (lt_inf_normalizer_of_lt hp T.isPGroup hlt); omega)
+      (by have := SignalizerFunctor.Helpers.subgroup_card_strict_mono (lt_inf_normalizer_of_lt hp T.isPGroup hlt); omega)
 
 theorem exists_le_natCard_eq_pow_factorization [Finite G] (hp : p.Prime) {H R : Subgroup G}
     (hRH : R ≤ H) (hR : IsPGroup p R) :
@@ -90,7 +87,7 @@ theorem normalizer_le_of_maximal_inf (hp : p.Prime) (hM : IsCoatom M) (hB : ⊥ 
     have h1 := natCard_le_pow_factorization_of_isPGroup hp
       (le_inf (inf_le_left.trans hDle) (inf_le_right.trans hPM))
       (hPp.to_le (inf_le_right (a := normalizer (R : Set G))))
-    have h2 := natCard_lt_natCard_of_lt (lt_inf_normalizer_of_lt hp hPp hRlt)
+    have h2 := SignalizerFunctor.Helpers.subgroup_card_strict_mono (lt_inf_normalizer_of_lt hp hPp hRlt)
     have h3 := hmax D hD (fun h => hcon (h ▸ hDle)) (hBR.trans (le_normalizer.trans hDle))
     rw [← hRcard] at h3
     exact absurd (h2.trans_le (h1.trans h3)) (lt_irrefl _)
@@ -107,7 +104,7 @@ theorem natCard_eq_pow_factorization_of_inf_of_normalizer_le (hp : p.Prime) (hRH
     have h1 := natCard_le_pow_factorization_of_isPGroup hp
       (le_inf (inf_le_right.trans hTH) (inf_le_left.trans hNRM))
       (hTp.to_le (inf_le_right (a := normalizer (R : Set G))))
-    have h2 := natCard_lt_natCard_of_lt (lt_inf_normalizer_of_lt hp hTp hRlt)
+    have h2 := SignalizerFunctor.Helpers.subgroup_card_strict_mono (lt_inf_normalizer_of_lt hp hTp hRlt)
     rw [← hRcard] at h1
     exact absurd (h2.trans_le h1) (lt_irrefl _)
 

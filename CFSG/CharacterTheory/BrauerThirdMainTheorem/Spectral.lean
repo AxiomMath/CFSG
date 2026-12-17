@@ -20,7 +20,7 @@ theorem coefficientAlgebra_coeff {G : Type*} [Group G] [Fintype G]
     (coefficients : G → ℂ) (element : G) :
     (coefficientAlgebra coefficients).coeff element = coefficients element := by
   classical
-  simp only [coefficientAlgebra, MonoidAlgebra.coeff_sum, Finsupp.finsetSum_apply,
+  simp only [coefficientAlgebra, MonoidAlgebra.coeff_sum, sum_apply,
     MonoidAlgebra.coeff_single, Finsupp.single_apply]
   simp
 
@@ -100,7 +100,7 @@ theorem centralChar_separates (G : Type) [Group G] [Finite G]
   funext element
   have hcoefficient := congrArg (fun value : algebra => value.coeff element) helement
   simpa only [centralElement, coefficientAlgebra_coeff, MonoidAlgebra.coeff_zero,
-    Finsupp.zero_apply, Pi.zero_apply] using hcoefficient
+    zero_apply, Pi.zero_apply] using hcoefficient
 
 noncomputable def spectralCoefficients (G : Type) [Group G] [Finite G]
     (eigenvalues : BlocksIrr G → ℂ) : G → ℂ :=

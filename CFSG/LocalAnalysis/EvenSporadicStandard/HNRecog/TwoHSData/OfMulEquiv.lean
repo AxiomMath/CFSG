@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HNRecog.TwoHSData.OfMulEquivAux
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HNRecog.TwoHSData.ShapeCongrK
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -16,7 +17,7 @@ theorem TwoHSFacts.of_mulEquiv (e : H ≃* H') {a z b z₁ : H} (h : TwoHSFacts 
     TwoHSFacts H' (e a) (e z) (e b) (e z₁) := by
   have hmem : ∀ x : H, x ∈ commutator H → e x ∈ commutator H' := by
     intro x hx
-    rw [← map_commutator_mulEquiv e]
+    rw [← commutator_map_equiv e]
     exact Subgroup.mem_map.mpr ⟨x, hx, rfl⟩
   exact
     { center_eq := by
@@ -29,7 +30,7 @@ theorem TwoHSFacts.of_mulEquiv (e : H ≃* H') {a z b z₁ : H} (h : TwoHSFacts 
       not_isConj := by
         intro i j hij hc
         rw [vec_apply_map e a z b z₁ i, vec_apply_map e a z b z₁ j] at hc
-        exact h.not_isConj i j hij (isConj_of_map_mulEquiv e hc)
+        exact h.not_isConj i j hij (isConj_of_equiv e hc)
       involution_cover := by
         intro x' hx'
         have hx : orderOf (e.symm x') = 2 := by rw [orderOf_symm e x']; exact hx'
@@ -51,11 +52,11 @@ theorem TwoHSFacts.of_mulEquiv (e : H ≃* H') {a z b z₁ : H} (h : TwoHSFacts 
       not_mem_commutator := by
         refine ⟨?_, ?_⟩
         · intro hb
-          rw [← map_commutator_mulEquiv e] at hb
+          rw [← commutator_map_equiv e] at hb
           obtain ⟨y, hy, hyb⟩ := Subgroup.mem_map.mp hb
           exact h.not_mem_commutator.1 (e.injective hyb ▸ hy)
         · intro hb
-          rw [← map_commutator_mulEquiv e] at hb
+          rw [← commutator_map_equiv e] at hb
           obtain ⟨y, hy, hyb⟩ := Subgroup.mem_map.mp hb
           exact h.not_mem_commutator.2 (e.injective hyb ▸ hy)
       K_shape := by

@@ -4,6 +4,8 @@ public import CFSG.Quasithin.Vol2.Ch4Sec2NSBDefs
 public import CFSG.Quasithin.Vol2.Ch4Sec2Thm4213C2
 public import CFSG.Assembly.RankThreeEvenDefs
 public import CFSG.Quasithin.EmptyFaithful.S1422Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -23,7 +25,7 @@ theorem L_le_normalizer_V_nsb324c {T M L I H K : Subgroup G} (c : Conf4212 G T M
     rw [← c.omega_eq]
     exact (le_normalizer_pCoreOf 2 _).trans (normalizer_le_normalizer_omegaOneCenterOf _)
   intro g hg
-  exact mem_normalizer_commutator (hRN (Subgroup.mem_sup_left hg)) (Subgroup.le_normalizer hg)
+  exact mem_normalizer_commutator' (hRN (Subgroup.mem_sup_left hg)) (Subgroup.le_normalizer hg)
 
 theorem pCoreOf_le_normalizer_V_nsb324c {T M L I H K : Subgroup G} (c : Conf4212 G T M L I H K) :
     pCoreOf 2 I ≤ Subgroup.normalizer (vV T L : Set G) := by
@@ -60,7 +62,7 @@ theorem lemma324One_core_nsb324c {T M L Mm I H K : Subgroup G} {m k : ℕ}
       (hsup.ge.trans (sup_le hIsub le_sup_right))
   have hLI' : L ≤ (I ⊓ N) ⊔ pCoreOf 2 L := by
     intro l hl
-    obtain ⟨i, hi, o, ho, rfl⟩ := (mem_sup_of_le_normalizer hIO).mp (hLIO hl)
+    obtain ⟨i, hi, o, ho, rfl⟩ := (mem_sup_iff_mul_of_le_normalizer hIO).mp (hLIO hl)
     have hiL : i ∈ L := by
       have := L.mul_mem hl (L.inv_mem (pCoreOf_le 2 L ho))
       simpa using this

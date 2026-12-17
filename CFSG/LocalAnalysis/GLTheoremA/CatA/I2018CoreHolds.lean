@@ -1,8 +1,6 @@
 module
 
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.I2018CoreField
-public import Certificates.Certificate1
-public import Certificates.Certificate2
 public import Certificates.Certificate3
 public import Certificates.Certificate4
 public import Certificates.Certificate5
@@ -65,24 +63,15 @@ public import Certificates.Certificate121
 public import Certificates.Certificate122
 public import Certificates.Certificate123
 public import Certificates.Certificate1952
-public import Certificates.Certificate2261
-public import Certificates.Certificate2262
-public import Certificates.Certificate2263
 public import Certificates.Certificate2264
-public import Certificates.Certificate2265
 public import Certificates.Certificate2266
-public import Certificates.Certificate2267
 public import Certificates.Certificate2268
-public import Certificates.Certificate2269
-public import Certificates.Certificate2270
 public import Certificates.Certificate3951
 public import Certificates.Certificate8032
 public import Certificates.Certificate8033
-public import Certificates.Certificate8064
 public import Certificates.Certificate8080
 public import Certificates.Certificate8081
 public import Certificates.Certificate8117
-public import Certificates.Certificate10050
 public import Certificates.Certificate13659
 public import Certificates.Certificate13660
 public import Certificates.Certificate17002
@@ -107,6 +96,8 @@ import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.ONanChevInnerCover
 import CFSG.LocalAnalysis.GLTheoremA.CatA.I137Facts
 import CFSG.LocalAnalysis.GLTheoremA.S10.Inputs105
 import CFSG.Models.Transport
+import CFSG.TauCeti.GroupTheory.SpecificGroups.CFSG.Classification
+import CFSG.TauCeti.GroupTheory.SpecificGroups.CFSG.Index
 
 public section
 
@@ -123,31 +114,6 @@ private theorem two_pow_lt_twoPart {N n : ℕ} (hn : n ≠ 0) (h : 2 ^ (N + 1) �
   unfold twoPart
   calc 2 ^ N < 2 ^ (N + 1) := Nat.pow_lt_pow_right (by norm_num) (by omega)
     _ ≤ 2 ^ n.factorization 2 := Nat.pow_le_pow_right (by norm_num) hle
-
-private theorem isPGroup_pCoreOf {S : Type} [Group S] (P : Subgroup S) : IsPGroup 2 (pCoreOf 2 P) :=
-  CFSG.pCore_isPGroup.map P.subtype
-
-private theorem le_normalizer_pCoreOf {S : Type} [Group S] (p : ℕ) (P : Subgroup S) :
-    P ≤ Subgroup.normalizer (pCoreOf p P : Set S) := by
-  intro x hx
-  rw [Subgroup.mem_normalizer_iff]
-  intro u
-  constructor
-  · rintro ⟨u₀, hu₀, rfl⟩
-    exact ⟨⟨x, hx⟩ * u₀ * (⟨x, hx⟩ : ↥P)⁻¹, CFSG.pCore_normal.conj_mem u₀ hu₀ ⟨x, hx⟩, by simp⟩
-  · rintro ⟨v₀, hv₀, hv⟩
-    refine ⟨(⟨x, hx⟩ : ↥P)⁻¹ * v₀ * ⟨x, hx⟩, ?_, ?_⟩
-    · have := CFSG.pCore_normal.conj_mem v₀ hv₀ (⟨x, hx⟩ : ↥P)⁻¹
-      simpa using this
-    · have hv' : (v₀ : S) = x * u * x⁻¹ := hv
-      simp only [Subgroup.coe_subtype, Subgroup.coe_mul, Subgroup.coe_inv, hv']
-      group
-
-private theorem fixSubgroup_one' {S : Type} [Group S] :
-    CFSG.HardMathSupport.Solomon.Coordinator.fixSubgroup (1 : MulAut S) = ⊤ := by
-  ext x
-  simp only [Subgroup.mem_top, iff_true]
-  exact CFSG.HardMathSupport.Solomon.Coordinator.mem_fixSubgroup.2 rfl
 
 private theorem eq_top_of_glaPComponent_top {S : Type} [Group S] [Finite S] [IsSimpleGroup S] {J : Subgroup S}
     (hJ : GLAPComponent 3 ⊤ J) : J = ⊤ := by
@@ -167,10 +133,6 @@ private theorem eq_top_of_glaPComponent_top {S : Type} [Group S] [Finite S] [IsS
     exact hxy (congrArg _ (Subsingleton.elim x y))
   · exact h
 
-private theorem card_pSimple_dvd' {G : Type} [Group G] [Finite G] (J : Subgroup G) :
-    Nat.card (PSimple 3 J) ∣ Nat.card J :=
-  (Subgroup.card_quotient_dvd_card _).trans (Subgroup.card_quotient_dvd_card _)
-
 private theorem surjective_pSimple {G : Type} [Group G] (J : Subgroup G) :
     ∃ f : ↥J →* PSimple 3 J, Function.Surjective f :=
   ⟨(QuotientGroup.mk' (Subgroup.center (PQuot 3 J))).comp (QuotientGroup.mk' (GLAPPrimeCore 3 ↥J)),
@@ -179,7 +141,7 @@ private theorem surjective_pSimple {G : Type} [Group G] (J : Subgroup G) :
 private theorem isList93_of_isU3eight {Q : Type} [Group Q] (h : catalogIs Q S9.isU3eight) :
     catalogIs Q (S9.isList93 3) := by
   obtain ⟨q, hv, hq8, he⟩ := CFSG.LocalAnalysis.GLTheoremA.CatB.lieIndex_isU3eight h
-  have hp2 := (primePower_eq_of_card_eq Nat.prime_two (by norm_num : 0 < 3) (hq8.trans (by norm_num))).1
+  have hp2 := (primePower_eq_of_card_pow Nat.prime_two (by norm_num : 0 < 3) (hq8.trans (by norm_num))).1
   refine ⟨.lie ⟨.twistedA 2 q, hv⟩, Or.inr ⟨rfl, ?_⟩, he⟩
   exact Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr
     (show S9.isU3char2 (.lie ⟨.twistedA 2 q, hv⟩) from ⟨hp2, by rw [hq8]⟩))))))))
@@ -221,7 +183,7 @@ private theorem false_of_core3Group {S : Type} [Group S] [Finite S] (hC : I137C3
     {P T J : Subgroup S} (hTP : T ≤ pCoreOf 2 P) (hT : T ≠ ⊥) (hJP : J ≤ P)
     (hU : catalogIs (PSimple 3 J) S9.isU3eight) : False := by
   have hne : pCoreOf 2 P ≠ ⊥ := fun h => hT (le_bot_iff.1 (h ▸ hTP))
-  have hL := hC (pCoreOf 2 P) J (isPGroup_pCoreOf P) hne (hJP.trans (le_normalizer_pCoreOf 2 P))
+  have hL := hC (pCoreOf 2 P) J (Quasithin.H13.I1277.pcore_isPGroup P) hne (hJP.trans (ComponentClassification.AschbacherTheorem5.SectionSix.Linear.le_normalizer_pCoreOf 2 P))
     (PSimple 3 J) (surjective_pSimple J) (isList93_of_isU3eight hU)
   have h1 := card_of_isU3eight hU
   have h2 := card_of_isL3four hL
@@ -237,7 +199,7 @@ private theorem card_le_of_ambiguousChev {S : Type} [Group S] [Finite S] (h : ca
     have hn' : n = 5 ∨ n = 6 ∨ n = 8 := by
       simp only [ambiguousChev] at hi
       omega
-    rw [CFSG.LocalAnalysis.GLTheoremA.CatDistinct.card_alternating_of_iso hn e]
+    rw [card_alternating_of_iso hn e]
     rcases hn' with rfl | rfl | rfl <;> decide
   | lie idx =>
     obtain ⟨d, hv⟩ := idx
@@ -292,13 +254,13 @@ private theorem td4_eight_false {S : Type} [Group S] [Finite S] {q : PrimePower}
     rwa [Ne, Subgroup.map_eq_bot_iff_of_injective _ eM.injective]
   obtain ⟨g, Js, hJs, R, -, -, -, -, hNP⟩ :=
     TD4Le.borelTits_normalized σ hstd (U.map eM.toMonoidHom) hU'ne
-      ((isPGroup_pCoreOf P).map eM.toMonoidHom)
+      ((Quasithin.H13.I1277.pcore_isPGroup P).map eM.toMonoidHom)
   have hJN : (J.map eM.toMonoidHom).map (MulAut.conj g).toMonoidHom ≤
       (CFSG.LieType.Chevalley.graphFixedParabolic TwistTag.D4 M σ.toRingHom Js).subgroupOf
         (CFSG.LieType.Chevalley.graphFixedRootGroup TwistTag.D4 M σ.toRingHom) := by
     refine le_trans (Subgroup.map_mono ?_) hNP
     rw [← Subgroup.map_equiv_normalizer_eq]
-    exact Subgroup.map_mono (hJP.trans (le_normalizer_pCoreOf 2 P))
+    exact Subgroup.map_mono (hJP.trans (ComponentClassification.AschbacherTheorem5.SectionSix.Linear.le_normalizer_pCoreOf 2 P))
   have hPle := CFSG.LieType.Chevalley.graphFixedParabolic_le TwistTag.D4 M σ.toRingHom Js
   have hcardJ : Nat.card J ∣
       Nat.card (CFSG.LieType.Chevalley.graphFixedParabolic TwistTag.D4 M σ.toRingHom Js) := by
@@ -512,7 +474,7 @@ theorem i2018ChevCore_holds : I2018.I2018ChevCore := by
   intro S _ _ hS hna hχ α hα3 P hP T hTP hT J hJ hJP hU
   have := hS
   have hU8 := card_of_isU3eight hU
-  have hJd : 5515776 ∣ Nat.card J := hU8 ▸ card_pSimple_dvd' J
+  have hJd : 5515776 ∣ Nat.card J := hU8 ▸ I1431C2.cl_card_psimple_dvd J
   have hJS : Nat.card J ∣ Nat.card S := Subgroup.card_subgroup_dvd_card J
   have h19 : 19 ∣ Nat.card S := (by norm_num : 19 ∣ 5515776).trans (hJd.trans hJS)
   have h29 : 2 ^ 9 ∣ Nat.card S := (by norm_num : 2 ^ 9 ∣ 5515776).trans (hJd.trans hJS)
@@ -523,7 +485,7 @@ theorem i2018ChevCore_holds : I2018.I2018ChevCore := by
     lt_of_le_of_lt (Nat.le_of_dvd Nat.card_pos (hJd.trans (Subgroup.card_dvd_of_le hJP))) hPlt
   have hα1 : α ≠ 1 := by
     rintro rfl
-    rw [fixSubgroup_one'] at hJ
+    rw [kdc_fixSubgroup_one] at hJ
     exact hP (top_le_iff.1 ((eq_top_of_glaPComponent_top hJ) ▸ hJP))
   rcases hχ with ⟨i, hi, ⟨e⟩⟩ | hamb
   · cases i with

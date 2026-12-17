@@ -13,14 +13,6 @@ open CFSG Subgroup CFSG.Blueprint CFSG.Blueprint.Chevalley CFSG.LieType.Chevalle
 
 variable {τ : Tag}
 
-theorem eq_one_of_card_eq_three {K : Type} [Field K] (hK3 : Nat.card K = 3) (φ : K ≃+* K) :
-    φ = 1 := by
-  obtain ⟨m, hm, hφ⟩ := exists_lt_apply_eq_pow Nat.prime_three le_rfl (by rw [hK3, pow_one]) φ
-  have hm0 : m = 0 := by omega
-  refine RingEquiv.ext fun s => ?_
-  rw [hφ, hm0, pow_zero, pow_one]
-  rfl
-
 theorem ringChar_ne_two_of_card_eq_three {K : Type} [Field K] (hK3 : Nat.card K = 3) :
     ringChar K ≠ 2 := by
   have : CharP K 3 := LocalAnalysis.ComponentInitial.finite_field_prime_power_characteristic
@@ -35,7 +27,7 @@ theorem mem_range_conj_of_uniqueFieldNormalForm_three
   obtain ⟨⟨g, φ⟩, hgφ, -⟩ := hNF r
   have hgφ' : ∀ h : adjointGroup τ K, (r h : ModGL τ K) = (g : ModGL τ K) *
       Units.map (entrywiseHom φ.toRingHom) (h : ModGL τ K) * (g : ModGL τ K)⁻¹ := hgφ
-  have hφ := eq_one_of_card_eq_three hK3 φ
+  have hφ := OddStandard.SmallF3.Omega.ff_ringAut_eq_one_of_card_three hK3 φ
   subst hφ
   refine ⟨g, MulEquiv.ext fun h => Subtype.ext ?_⟩
   have hid : Units.map (entrywiseHom (1 : K ≃+* K).toRingHom) (h : ModGL τ K) = h :=
@@ -73,7 +65,7 @@ theorem outerCoreAt_toral_three
         exact ⟨fun h => h.1, fun h => ⟨h, rfl⟩⟩
       obtain ⟨hsimp, hnab, -⟩ := odd_pinned_Chevalley_p_components τ K hK2
       exact Exc.pPrimeCore_eq_bot_of_mulEquiv (MulEquiv.subgroupCongr htop)
-        (Exc.pPrimeCore_eq_bot_of_isSimpleGroup hnab)
+        (GH74.pPrimeCore_two_eq_bot_of_nonabelian_simple hnab)
     · rcases hτ with rfl | rfl
       · exact pPrimeCore_toralCentralizer_F4 hK2 hc hc1
       · exact pPrimeCore_toralCentralizer_E8 hK2 hc hc1
@@ -114,7 +106,7 @@ theorem mem_range_conj_E6_three
       exact hcube (a i)
   obtain ⟨g, a, φ, hgaφ⟩ := exists_normalForm_of_odd (Or.inr (Or.inr (Or.inl rfl))) hKodd
     (fun h => absurd h (by decide)) r hr
-  have hφ := eq_one_of_card_eq_three hK3 φ
+  have hφ := OddStandard.SmallF3.Omega.ff_ringAut_eq_one_of_card_three hK3 φ
   subst hφ
   refine ⟨⟨_, mul_mem g.2 (hda a)⟩, MulEquiv.ext fun h => Subtype.ext ?_⟩
   have hid : Units.map (entrywiseHom (1 : K ≃+* K).toRingHom) (h : ModGL .E6 K) = h :=

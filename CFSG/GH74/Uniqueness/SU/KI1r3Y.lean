@@ -2,6 +2,13 @@ module
 
 public import CFSG.GH74.Uniqueness.SU.SU1Basic
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.CardSupOfDisjointNormalizer
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Mathlib.GroupTheory.GroupAction.Basic
+import CFSG.GroupTheory.ElemAbelianClosure
+import CFSG.Shared.LocalAnalysis.SectionRank.PRank
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
 
 public section
 
@@ -100,15 +107,6 @@ section Pair
 
 variable {G : Type*} [Group G]
 
-theorem eq_one_or_eq_of_mem_zpowers {x c : G} (hx : x * x = 1) (hc : c ∈ zpowers x) :
-    c = 1 ∨ c = x := by
-  obtain ⟨n, rfl⟩ := Subgroup.mem_zpowers_iff.1 hc
-  rcases Int.even_or_odd' n with ⟨k, rfl | rfl⟩
-  · left
-    rw [zpow_mul, zpow_two, hx, one_zpow]
-  · right
-    rw [zpow_add_one, zpow_mul, zpow_two, hx, one_zpow, one_mul]
-
 def pairSub (y e : G) : Subgroup G := zpowers e ⊔ zpowers (y * e * y⁻¹)
 
 variable {R : Subgroup G} {y : G}
@@ -128,7 +126,7 @@ theorem FpfConj.pair (h : FpfConj R y) [Finite G] {e : G} (heR : e ∈ R) (he2 :
       _ = 1 := by rw [hh]; group
   have he'ne : y * e * y⁻¹ ≠ e := fun hh => he1 (h.free e heR hh)
   have he'nz : y * e * y⁻¹ ∉ zpowers e := fun hm =>
-    (eq_one_or_eq_of_mem_zpowers he2 hm).elim he'1 he'ne
+    (mem_zpowers_involution he2 hm).elim he'1 he'ne
   have hcomm : e * (y * e * y⁻¹) = (y * e * y⁻¹) * e := h.commute heR
   obtain ⟨hel, hcard⟩ := SU1.isElemAbelian_card_sup_zpowers Nat.prime_two
     (by rw [pow_two]; exact he2) (by rw [pow_two]; exact he'2) he1 he'nz hcomm
@@ -138,14 +136,14 @@ theorem FpfConj.pair (h : FpfConj R y) [Finite G] {e : G} (heR : e ∈ R) (he2 :
     rw [h2, mul_inv_rev, inv_eq_of_mul_eq_one_right he2, inv_eq_of_mul_eq_one_right he'2,
       ← hcomm]
   refine ⟨sup_le (zpowers_le.2 heR) (zpowers_le.2 he'R), hel, hcard, ?_,
-    mem_sup_left (mem_zpowers e)⟩
+    Subgroup.mem_sup_left (mem_zpowers e)⟩
   have hle : pairSub y e ≤ (pairSub y e).comap (MulAut.conj y).toMonoidHom := by
     refine sup_le (zpowers_le.2 ?_) (zpowers_le.2 ?_)
     · show y * e * y⁻¹ ∈ pairSub y e
-      exact mem_sup_right (mem_zpowers _)
+      exact Subgroup.mem_sup_right (mem_zpowers _)
     · show y * (y * e * y⁻¹) * y⁻¹ ∈ pairSub y e
       rw [hee]
-      exact mul_mem (mem_sup_left (mem_zpowers e)) (mem_sup_right (mem_zpowers _))
+      exact mul_mem (Subgroup.mem_sup_left (mem_zpowers e)) (Subgroup.mem_sup_right (mem_zpowers _))
   intro w hw
   exact hle hw
 
@@ -176,7 +174,7 @@ theorem FpfConj.extend (h : FpfConj R y) [Finite G] {B : Subgroup G} (hBR : B �
     obtain ⟨hxB, hxW⟩ := Subgroup.mem_inf.1 hx
     have hxR : x ∈ R := hBR hxB
     have hx2 : x * x = 1 := by
-      have := (SU1.isElemAbelian_iff.1 hWel).2 x hxW
+      have := (EvenSporadicStandard.Solomon78.wsup_isElemAbelian_iff.1 hWel).2 x hxW
       rwa [pow_two] at this
     obtain ⟨-, -, hX4, -, -⟩ := h.pair hxR hx2 hx1
     have hle1 : pairSub y x ≤ pairSub y e :=
@@ -186,7 +184,7 @@ theorem FpfConj.extend (h : FpfConj R y) [Finite G] {B : Subgroup G} (hBR : B �
       Subgroup.eq_of_le_of_card_ge hle1 (by rw [hW4, hX4])
     have : e ∈ pairSub y x := by rw [heq]; exact heW
     exact heB (hle2 this)
-  refine ⟨B ⊔ pairSub y e, sup_le hBR hWR, SU1.IsElemAbelian.sup hB hWel hBW, ?_⟩
+  refine ⟨B ⊔ pairSub y e, sup_le hBR hWR, Open.IsElemAbelian.sup_of_commute hB hWel hBW, ?_⟩
   rw [GorensteinWalter.card_sup_eq_mul_of_disjoint_of_le_normalizer B (pairSub y e)
     (hWcent.trans (centralizer_le_normalizer _)) hdisj, hW4, mul_comm]
 
@@ -214,27 +212,6 @@ theorem exists_central_involution [Finite G] {R : Subgroup G} (hR : IsPGroup 2 R
     rw [h1, orderOf_one] at hord
     omega
   · exact (Commute.pow_left (show Commute z s from (hzc s hs).symm) _).eq
-
-theorem mem_sup_zpowers_of_sq {R : Subgroup G} {z : G} (hz : z * z = 1)
-    (hzR : ∀ r ∈ R, z * r * z⁻¹ ∈ R) {u : G} (hu : u ∈ R ⊔ zpowers z) :
-    u ∈ R ∨ ∃ r ∈ R, u = r * z := by
-  have hzmem : z ∈ normalizer (R : Set G) := by
-    rw [mem_normalizer_iff]
-    intro g
-    refine ⟨hzR g, fun hg => ?_⟩
-    have h2 : z * (z * g * z⁻¹) * z⁻¹ = g := by
-      calc z * (z * g * z⁻¹) * z⁻¹ = (z * z) * g * (z * z)⁻¹ := by group
-        _ = g := by rw [hz]; group
-    have h3 := hzR _ hg
-    rwa [h2] at h3
-  have hnorm : zpowers z ≤ normalizer (R : Set G) := zpowers_le.2 hzmem
-  have hu' : u ∈ ((R : Set G) * (zpowers z : Set G)) := by
-    rw [← Subgroup.coe_mul_of_right_le_normalizer_left R (zpowers z) hnorm]
-    exact hu
-  obtain ⟨r, hr, c, hc, rfl⟩ := hu'
-  rcases eq_one_or_eq_of_mem_zpowers hz hc with rfl | rfl
-  · exact Or.inl (by simpa using hr)
-  · exact Or.inr ⟨r, hr, rfl⟩
 
 end Pair
 
@@ -283,7 +260,7 @@ theorem no_rank_three {G : Type} [Group G] [Finite G] (R : Subgroup G) (hR : IsP
     Open.pRank 2 (R ⊔ zpowers z) ≠ 3 := by
   intro h3
   have hAsq : ∀ a ∈ A, a * a = 1 := fun a ha => by
-    have := (SU1.isElemAbelian_iff.1 hA).2 a ha
+    have := (EvenSporadicStandard.Solomon78.wsup_isElemAbelian_iff.1 hA).2 a ha
     rwa [pow_two] at this
   rcases lemmaY R hR y hyR hy3 hC with hbot | h4 | ⟨A', hA'R, hA'e, hA'4, -, hA'inv⟩
   · have := Subgroup.card_le_of_le hAR
@@ -300,9 +277,9 @@ theorem no_rank_three {G : Type} [Group G] [Finite G] (R : Subgroup G) (hR : IsP
     obtain ⟨E, hET, hE, hE8⟩ :=
       SU1.exists_isElemAbelian_of_le_pRank Nat.prime_two (k := 3) h3.ge
     have hEsq : ∀ x ∈ E, x * x = 1 := fun x hx => by
-      have := (SU1.isElemAbelian_iff.1 hE).2 x hx
+      have := (EvenSporadicStandard.Solomon78.wsup_isElemAbelian_iff.1 hE).2 x hx
       rwa [pow_two] at this
-    have hEcomm := (SU1.isElemAbelian_iff.1 hE).1
+    have hEcomm := (EvenSporadicStandard.Solomon78.wsup_isElemAbelian_iff.1 hE).1
     have hER : ∀ x ∈ E, x ∈ R → x ∈ A := fun x hx hxR => hinv x hxR (hEsq x hx)
     obtain ⟨u, huE, huR⟩ : ∃ u ∈ E, u ∉ R := by
       by_contra hcon
@@ -316,7 +293,7 @@ theorem no_rank_three {G : Type} [Group G] [Finite G] (R : Subgroup G) (hR : IsP
     have hE0 : E ≤ (E ⊓ R) ⊔ zpowers u := by
       intro x hx
       by_cases hxR : x ∈ R
-      · exact mem_sup_left ⟨hx, hxR⟩
+      · exact Subgroup.mem_sup_left ⟨hx, hxR⟩
       · obtain ⟨r', hr'R, hxr'⟩ :=
           (mem_sup_zpowers_of_sq hz hzR (hET hx)).resolve_left hxR
         have hxu : x * u⁻¹ ∈ R := by
@@ -336,7 +313,7 @@ theorem no_rank_three {G : Type} [Group G] [Finite G] (R : Subgroup G) (hR : IsP
     have h8 : 8 ≤ Nat.card ↥(E ⊓ R) * 2 := by
       calc 8 = Nat.card E := by rw [hE8]; norm_num
         _ ≤ Nat.card ((E ⊓ R) ⊔ zpowers u : Subgroup G) := Subgroup.card_le_of_le hE0
-        _ ≤ Nat.card ↥(E ⊓ R) * Nat.card (zpowers u) := SU1.card_sup_le_of_commute hcommEu
+        _ ≤ Nat.card ↥(E ⊓ R) * Nat.card (zpowers u) := natCard_sup_le_mul_of_commute hcommEu
         _ ≤ Nat.card ↥(E ⊓ R) * 2 := Nat.mul_le_mul_left _ hzp
     have hE0A : E ⊓ R ≤ A := fun x hx => hER x hx.1 hx.2
     have hEA : E ⊓ R = A := Subgroup.eq_of_le_of_card_ge hE0A (by rw [hA4]; omega)

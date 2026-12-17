@@ -3,6 +3,7 @@ module
 public import CFSG.GH74.QTGen4.DCopy.Quasithin.Vol2.Ch5Sec2LocalLem522BotList
 public import CFSG.GH74.QTGen4.DCopy.Quasithin.Vol2.Ch5Sec2LocalLem522BotW
 public import CFSG.Quasithin.Vol2.Ch5Sec2LocalLem522BotJ2
+import CFSG.Shared.LocalAnalysis.QuasithinUnique.Defs
 
 public section
 namespace CFSG.Quasithin.H13
@@ -29,7 +30,7 @@ theorem stmt5_2_2_bot_J2_of_F4 (h510 : Stmt5_1_10_F4) (h331 : Stmt3_3_1_F4) (hR 
   have hSL : S ≤ L₂ := le_of_card_le_card_inf (hS7.trans hSL7.symm).le
   have hchar : CharTwo L₂ := by
     have hle : L₂ ≤ L₂ ⊔ S ⊔ borelOf (Dp ⊔ S) S := le_sup_left.trans le_sup_left
-    refine CT.CharTwo.of_normal h111.h1.charTwo hle
+    refine CharTwo.of_normal h111.h1.charTwo hle
       ((Subgroup.normal_subgroupOf_iff_le_normalizer hle).mpr ?_)
     exact sup_le (sup_le Subgroup.le_normalizer h111.h1.normalizes) h111.h1.borel_le
   obtain ⟨z, hz, hz1, hzz, hcenQ, hsqQ⟩ := isQ8D8_central_facts hQ8

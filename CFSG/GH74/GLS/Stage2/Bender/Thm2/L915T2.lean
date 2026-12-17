@@ -5,6 +5,8 @@ public import CFSG.RankThree.SubgroupLists.CentralThreeLift
 public import CFSG.RankThree.SubgroupLists.SL3Involutions
 public import CFSG.Adapters.ProjectiveSpecialLinear
 public import CFSG.LinearAlgebra.LinearGroups.Perfect
+import CFSG.Mathlib.Order.Hom.PowersetCard
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -130,7 +132,7 @@ theorem exists_perfect_lift_centralizer (hZ : Odd (Nat.card ↥(center X))) (hF 
   have hs1 : ι (QuotientGroup.mk x) ≠ 1 := by
     intro h
     have : (QuotientGroup.mk x : X ⧸ center X) = 1 := ι.injective (h.trans (map_one ι).symm)
-    exact hx1 (eq_one_of_sq_eq_one_of_odd_center hZ ((QuotientGroup.eq_one_iff x).mp this) hx)
+    exact hx1 (EvenSporadicStandard.Induction.Closing.eq_one_of_sq_eq_one_of_odd_center hZ ((QuotientGroup.eq_one_iff x).mp this) hx)
   obtain ⟨g, hg⟩ := exists_conj_t3 hF hs2 hs1
   let ψ₀ : SpecialLinearGroup (Fin 2) F →* X ⧸ center X :=
     (MulAut.conj (ι.symm g)).toMonoidHom.comp

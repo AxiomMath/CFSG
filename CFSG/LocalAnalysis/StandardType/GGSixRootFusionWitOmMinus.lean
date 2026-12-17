@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.StandardType.GGSixRootFusionWitOmPlus
 public import CFSG.LocalAnalysis.StandardType.GGSixOrderPAutClassicalOmMinus
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.Shared.Mathlib.GroupTheory.Perm.Cycle.Type_2
 
 public section
 
@@ -108,7 +110,7 @@ theorem exists_minusSplit_frame {G : Type} [Group G] [Finite G] {p : ℕ} {B Bs 
     ∃ φ₀ : ↥(LargeEvenOmega (StatedQuadMinus n K b c)) →* G,
       Function.Injective φ₀ ∧ φ₀.range = ggG0 p B x L D J ∧
       ∀ y ∈ Bs, ∃ z, y = φ₀ z ∧ ∃ t : Fin (n - 1) → Kˣ,
-        (z : GL (Fin (n - 1) ⊕ Fin (n - 1) ⊕ Fin 2) K) = TauCeti.diagGL (minusUnits t) := by
+        (z : GL (Fin (n - 1) ⊕ Fin (n - 1) ⊕ Fin 2) K) = Matrix.GeneralLinearGroup.diagonal (minusUnits t) := by
   have hp : p.Prime := hctx.1.2.2.2.2.2.1.1
   have hBs : GGBstar p B Bs := hctx.2.1
   obtain ⟨hrange, hker⟩ := hctx.2.2.2.2.1
@@ -190,7 +192,7 @@ theorem witnessAlt_POmegaMinus_split {G : Type} [Group G] [Finite G] {p : ℕ}
   have hf : 1 ≤ f := hadm.2.1
   have hn4 : 4 ≤ n := hadm.2.2
   have hBs : GGBstar p B Bs := hctx.2.1
-  have hp2 : p ≠ 2 := ne_two_of_dvd_two_pow_sub_one hf hpq
+  have hp2 : p ≠ 2 := CFSG.ne_two_of_dvd_two_pow_sub_one hf hpq
   have hq4 : 4 ≤ 2 ^ f := by
     have h1 : 1 < 2 ^ f := Nat.one_lt_two_pow (by omega)
     have h2 := Nat.le_of_dvd (by omega) hpq
@@ -222,9 +224,9 @@ theorem witnessAlt_POmegaMinus_split {G : Type} [Group G] [Finite G] {p : ℕ}
   have hk1 : 0 < k := by omega
   set δ : Fin (k + 3 - 1) ⊕ Fin (k + 3 - 1) ⊕ Fin 2 → Kˣ :=
     minusUnits fun i => TableBSymp.zmodPowHom hζp (twoPlaneExpLast p k i) with hδ
-  have hd₂Ω : TauCeti.diagGL δ ∈ LargeEvenOmega (StatedQuadMinus (k + 3) K b c) :=
+  have hd₂Ω : Matrix.GeneralLinearGroup.diagonal δ ∈ LargeEvenOmega (StatedQuadMinus (k + 3) K b c) :=
     minusTorusGL_mem_omega (n := k + 3) hζp (hp.odd_of_ne_two hp2) (twoPlaneExpLast p k)
-  set d : ↥(LargeEvenOmega (StatedQuadMinus (k + 3) K b c)) := ⟨TauCeti.diagGL δ, hd₂Ω⟩ with hd
+  set d : ↥(LargeEvenOmega (StatedQuadMinus (k + 3) K b c)) := ⟨Matrix.GeneralLinearGroup.diagonal δ, hd₂Ω⟩ with hd
   have hδl : ∀ i, δ (.inl i) = if k ≤ (i : ℕ) then ζ else 1 := fun i =>
     zmodPowHom_twoPlaneExpLast hζp i
   have hδm : ∀ i, δ (.inr (.inl i)) = (if k ≤ (i : ℕ) then ζ else 1)⁻¹ := fun i => by
@@ -325,10 +327,10 @@ theorem witnessAlt_POmegaMinus_split {G : Type} [Group G] [Finite G] {p : ℕ}
       rw [hM]
       group
     rw [hvM]
-    calc h * TauCeti.diagGL δ * h⁻¹ * (h * M * h⁻¹) = h * (TauCeti.diagGL δ * M) * h⁻¹ := by
+    calc h * Matrix.GeneralLinearGroup.diagonal δ * h⁻¹ * (h * M * h⁻¹) = h * (Matrix.GeneralLinearGroup.diagonal δ * M) * h⁻¹ := by
           group
-      _ = h * (M * TauCeti.diagGL δ) * h⁻¹ := by rw [hcomm]
-      _ = h * M * h⁻¹ * (h * TauCeti.diagGL δ * h⁻¹) := by group
+      _ = h * (M * Matrix.GeneralLinearGroup.diagonal δ) * h⁻¹ := by rw [hcomm]
+      _ = h * M * h⁻¹ * (h * Matrix.GeneralLinearGroup.diagonal δ * h⁻¹) := by group
   have hMem : ∀ z, φ₀ z ∈ ggM p B x L D J := fun z =>
     Subgroup.le_normalizer (hφrange ▸ ⟨z, rfl⟩)
   have hdB : φ₀ d ∈ Bs := by
@@ -347,10 +349,10 @@ theorem witnessAlt_POmegaMinus_split {G : Type} [Group G] [Finite G] {p : ℕ}
   have hd1 : φ₀ d ≠ 1 := by
     intro h1
     have h2 : d = 1 := hφinj (by rw [h1, map_one])
-    have h3 : TauCeti.diagGL δ = TauCeti.diagGL 1 := by
+    have h3 : Matrix.GeneralLinearGroup.diagonal δ = Matrix.GeneralLinearGroup.diagonal 1 := by
       rw [map_one]
       exact congrArg Subtype.val h2
-    have h4 := congrFun (TauCeti.diagGL_injective h3) ((minusTwo k).symm (.inl (.inl 0)))
+    have h4 := congrFun (Matrix.GeneralLinearGroup.diagonal_injective h3) ((minusTwo k).symm (.inl (.inl 0)))
     rw [hδa, Pi.one_apply] at h4
     exact hζ1 h4
   obtain ⟨L₁, hL₁, ⟨eL⟩⟩ := exists_component_levi (minusTwo k)

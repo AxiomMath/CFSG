@@ -11,6 +11,11 @@ import CFSG.RankThree.PartOne.KC.LinearSubfieldPointwise
 import CFSG.RankThree.PartOne.S12.PerfectOddPrime
 import CFSG.RankThree.PartTwo.Sec11.LSSolvableProofKlein
 import CFSG.RankThree.PartTwo.KFacts.KS14MultCore
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.RankThree.PartTwo.Sec6.Item612Plus
 
 public section
 
@@ -46,16 +51,12 @@ theorem comm_mem_pCoreOf_of_mem_oTwoP {M J : Subgroup G} (hJ : J ∈ oTwoCompone
     rw [hcomm, Subgroup.mem_bot] at hmem
     exact hmem
   rw [← map_commutatorElement, hπ, QuotientGroup.mk'_apply, QuotientGroup.eq_one_iff,
-    Sec18.mem_pCore_iff_mem_pCoreOf] at h1
+    Sec15.Push153.mem_pCore_iff_mem_pCoreOf] at h1
   have h2 := CFSG.Open.pCoreOf 2 M |>.inv_mem h1
   convert h2 using 1
   simp only [commutatorElement_def, Subgroup.coe_mul, Subgroup.coe_inv, mul_inv_rev, inv_inv,
     Subgroup.coe_subtype]
   group
-
-theorem mul_comm_of_comm_eq_one {X : Type*} [Group X] {a b : X} (h : a * b * a⁻¹ * b⁻¹ = 1) :
-    a * b = b * a :=
-  commutatorElement_eq_one_iff_mul_comm.mp (by rw [commutatorElement_def]; exact h)
 
 end Res7
 
@@ -99,7 +100,7 @@ theorem step202CMem_of
   have hQ1 : Q ≠ ⊥ := pCoreOf_ne_bot_of_isMaximalTwoLocal h.1.mem_scriptM.1
   set π := QuotientGroup.mk' (CFSG.pCore 2 ↥M) with hπ
   have hπ1 : ∀ x : M, π x = 1 ↔ (x : G) ∈ Q := fun x => by
-    rw [hπ, QuotientGroup.mk'_apply, QuotientGroup.eq_one_iff, Sec18.mem_pCore_iff_mem_pCoreOf]
+    rw [hπ, QuotientGroup.mk'_apply, QuotientGroup.eq_one_iff, Sec15.Push153.mem_pCore_iff_mem_pCoreOf]
   have hKM : K ≤ M := le_of_mem_oTwoComponentsIn hKC
   have hK₀M : K₀ ≤ M := le_of_mem_oTwoComponentsIn hK₀
   set Fs := (B.subgroupOf M).map π with hFs
@@ -113,7 +114,7 @@ theorem step202CMem_of
       (Subgroup.mem_subgroupOf.mp hk)
     have h2 : π (b * k * b⁻¹ * k⁻¹) = 1 := (hπ1 _).mpr (by simpa using h1)
     rw [map_mul, map_mul, map_mul, map_inv, map_inv] at h2
-    exact Res7.mul_comm_of_comm_eq_one h2
+    exact Semidihedral.Local.mul_comm_of_mul_mul_inv_mul_inv_eq_one h2
   have hcommFJ := hcommB hKC
   have hcommFJ₂ := hcommB hK₀
   have hcommJJ₂ : ∀ y ∈ Js, ∀ z ∈ J₂s, y * z = z * y := by
@@ -135,7 +136,7 @@ theorem step202CMem_of
       have h3 := (hπ1 _).mp h2
       refine Sec19.Step1910Proof.inf_pCoreOf_le hKC ⟨?_, by simpa using h3⟩
       exact K.mul_mem (K.mul_mem (K.mul_mem hcK hk) (K.inv_mem hcK)) (K.inv_mem hk)
-    exact Res6.not_mem_of_isPGroup_two (CFSG.LieType.BorelTits.pCoreOf_isPGroup 2 K) hc3 hcO
+    exact Late.not_mem_of_isPGroup_two (CFSG.LieType.BorelTits.pCoreOf_isPGroup 2 K) hc3 hcO
   have hK₀perf : Group.IsPerfect K₀ := isPerfect_of_mem_oTwoComponentsIn hK₀
   have hZperf : Group.IsPerfect (↥K₀ ⧸ CFSG.pCore 2 ↥K₀) :=
     Group.IsPerfect.ofSurjective (QuotientGroup.mk'_surjective _)
@@ -154,7 +155,7 @@ theorem step202CMem_of
     have h1 : x ^ 3 ∈ CFSG.pCore 2 ↥K₀ := by
       rw [← QuotientGroup.eq_one_iff, QuotientGroup.mk_pow]
       exact he3
-    have h2 := (Sec18.mem_pCore_iff_mem_pCoreOf _).mp h1
+    have h2 := (Sec15.Push153.mem_pCore_iff_mem_pCoreOf _).mp h1
     exact Sec18.pCoreOf_le_pCoreOf_of_mem_oTwoComponentsIn hK₀ (by simpa using h2)
   have hx₂snc : ∃ z ∈ J₂s, x₂s * z ≠ z * x₂s := by
     rw [Subgroup.mem_center_iff] at hec
@@ -169,12 +170,12 @@ theorem step202CMem_of
     have h3 := (hπ1 _).mp h2
     have h4 : ((x * j * x⁻¹ * j⁻¹ : ↥K₀) : G) ∈ CFSG.Open.pCoreOf 2 K₀ :=
       Sec19.Step1910Proof.inf_pCoreOf_le hK₀ ⟨(x * j * x⁻¹ * j⁻¹ : ↥K₀).2, by simpa using h3⟩
-    have h5 : x * j * x⁻¹ * j⁻¹ ∈ CFSG.pCore 2 ↥K₀ := (Sec18.mem_pCore_iff_mem_pCoreOf _).mpr h4
+    have h5 : x * j * x⁻¹ * j⁻¹ ∈ CFSG.pCore 2 ↥K₀ := (Sec15.Push153.mem_pCore_iff_mem_pCoreOf _).mpr h4
     have h6 : (QuotientGroup.mk' (CFSG.pCore 2 ↥K₀)) (x * j * x⁻¹ * j⁻¹) = 1 := by
       rw [QuotientGroup.mk'_apply, QuotientGroup.eq_one_iff]
       exact h5
     rw [map_mul, map_mul, map_mul, map_inv, map_inv] at h6
-    exact (Res7.mul_comm_of_comm_eq_one h6).symm
+    exact (Semidihedral.Local.mul_comm_of_mul_mul_inv_mul_inv_eq_one h6).symm
   have hx₂sF : x₂s ∉ Fs := by
     intro hF
     obtain ⟨z, hz, hzx⟩ := hx₂snc
@@ -200,7 +201,7 @@ theorem step202CMem_of
   have hxso : orderOf xs = 3 := orderOf_eq_prime hxs3 (fun h => hxsV₁ (h ▸ V₁.one_mem))
   have hx₂so : orderOf x₂s = 3 := orderOf_eq_prime hx₂s3 (fun h => hx₂sF (h ▸ Fs.one_mem))
   have hFscard : Nat.card Fs = 9 := by
-    have h1 := card_eq_card_map_mul_inf_ker π (B.subgroupOf M)
+    have h1 := LocalAnalysis.UniquenessCase.PartTwo.s15_Three_card_eq_card_map_mul_card_ker π (B.subgroupOf M)
     have h2 : Nat.card ↥(B.subgroupOf M ⊓ π.ker) = 1 := by
       refine card_inf_eq_one_of_isPGroup hB3.comap_subtype ?_
       rw [hπ, QuotientGroup.ker_mk']
@@ -242,7 +243,7 @@ theorem step202CMem_of
   have hVcomm : ∀ a ∈ V, ∀ b ∈ V, a * b = b * a := by
     intro a ha b hb
     rw [hVcl] at ha hb
-    exact KFacts.KS14.commute_of_mem_closure hT ha hb
+    exact closure_comm hT ha hb
   have hVe : ∀ v ∈ V, v ^ 3 = 1 := by
     intro v hv
     have hv' := hv

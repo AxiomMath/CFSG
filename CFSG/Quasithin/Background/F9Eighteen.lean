@@ -4,6 +4,8 @@ public import CFSG.Quasithin.Background.F9Sixteen
 public import CFSG.Quasithin.Background.F9Section
 public import CFSG.Quasithin.Background.F9Comp
 public import CFSG.Quasithin.Background.F8G2
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Shared.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -146,7 +148,7 @@ theorem faithful_of_le_pCoreOf (h : HypF918 T V L V₁ Vp H K) {B : Subgroup G}
         (centralizerMod (pCoreOf 2 H) H (conjClosure K T) : Set G) :=
       le_normalizer_centralizerMod hX_Q (hXH.trans Subgroup.le_normalizer)
         (hXH.trans h.K₀_normal)
-    exact (le_inf (le_normalizer_inf hX_P hX_C) hX_Q).trans
+    exact (le_inf (LocalAnalysis.SteinbergBV.ConstantRank.le_normalizer_inf hX_P hX_C) hX_Q).trans
       (Subgroup.inf_normalizer_le_normalizer_sup _ _)
   have hnorm : H ≤ Subgroup.normalizer (M : Set G) :=
     h.H_eq'.le.trans (sup_le hK₀M hL₁TM)
@@ -215,29 +217,6 @@ theorem central_kernel_and_faithful (h : HypF918 T V L V₁ Vp H K) {B F E : Sub
     exact hfaith b hb fun k hk => hAQ (Subgroup.commutator_mem_commutator hbA hk)
 
 end HypF918
-
-theorem oTwoUpper_eq_of_perfect_F9 {X : Subgroup G} (hX : ⁅X, X⁆ = X) : oTwoUpper X = X := by
-  have hperf : Group.IsPerfect X := Subgroup.isPerfect_iff.mpr hX
-  have hN : ((oTwoUpper X).subgroupOf X).Normal :=
-    Subgroup.normal_subgroupOf_of_le_normalizer (le_normalizer_oTwoUpper X)
-  have hp : IsPGroup 2 (↥X ⧸ (oTwoUpper X).subgroupOf X) := by
-    intro q
-    induction q using QuotientGroup.induction_on with
-    | H x =>
-      obtain ⟨k, hk⟩ := exists_pow_mem_oTwoUpper X x.2
-      refine ⟨k, ?_⟩
-      rw [← QuotientGroup.mk_pow, QuotientGroup.eq_one_iff, Subgroup.mem_subgroupOf]
-      exact hk
-  have : Group.IsNilpotent (↥X ⧸ (oTwoUpper X).subgroupOf X) := hp.isNilpotent
-  have hsub : Subsingleton (↥X ⧸ (oTwoUpper X).subgroupOf X) := by
-    by_contra hns
-    have : Nontrivial (↥X ⧸ (oTwoUpper X).subgroupOf X) := not_subsingleton_iff_nontrivial.mp hns
-    exact Group.IsPerfect.not_isNilpotent (↥X ⧸ (oTwoUpper X).subgroupOf X) inferInstance
-  refine le_antisymm (oTwoUpper_le X) fun x hx => ?_
-  have h1 : (QuotientGroup.mk (⟨x, hx⟩ : X) : ↥X ⧸ (oTwoUpper X).subgroupOf X) =
-      QuotientGroup.mk 1 := Subsingleton.elim _ _
-  rw [QuotientGroup.eq] at h1
-  simpa [Subgroup.mem_subgroupOf] using h1
 
 namespace HypF918
 
@@ -330,7 +309,7 @@ theorem pCoreOf_L₁T_le_T (h : HypF918 T V L V₁ Vp H K) :
 theorem isElemAbelian_tilde_conjClosure (h : HypF918 T V L V₁ Vp H K) {I X : Subgroup G}
     (hIU : I ≤ conjClosure Vp H) (hX : X = T ∨ X = H) :
     IsElemAbelian 2 (tildeOf V₁ (conjClosure I X)) :=
-  isElemAbelian_mono h.toHypF98.toHypF91.isElemAbelian_tilde
+  RankThree.PartTwo.Sec5.isElemAbelian_of_le h.toHypF98.toHypF91.isElemAbelian_tilde
     (secImg_mono (conjClosure_le_conjClosure_U hIU (h.T_le_of_cases hX).2.1))
 
 theorem centralizerMod_eq_inf_pCoreOf (h : HypF918 T V L V₁ Vp H K) {B F E : Subgroup G}
@@ -467,7 +446,7 @@ theorem isElemAbelian_quotient (h : HypF918 T V L V₁ Vp H K) (W : Subgroup G) 
 
 theorem isElemAbelian_tilde_of_le (h : HypF918 T V L V₁ Vp H K) {W : Subgroup G}
     (hWU : W ≤ conjClosure Vp H) : IsElemAbelian 2 (tildeOf V₁ W) :=
-  isElemAbelian_mono h.toHypF98.toHypF91.isElemAbelian_tilde (secImg_mono hWU)
+  RankThree.PartTwo.Sec5.isElemAbelian_of_le h.toHypF98.toHypF91.isElemAbelian_tilde (secImg_mono hWU)
 
 theorem F918_6 (h : HypF918 T V L V₁ Vp H K) {W : Subgroup G}
     (hV₁W : V₁ ≤ W) (hWU : W ≤ conjClosure Vp H)
@@ -615,13 +594,13 @@ theorem not_hasNoFFModulesMod_of_isFFInt {X C F E : Subgroup G}
         secMk (Subgroup.normalizer (F : Set G)) F e := hew.symm
     have h1 : ((ρ x w : ↥S) : SecQuot (Subgroup.normalizer (F : Set G)) F) =
         f x * (w : SecQuot (Subgroup.normalizer (F : Set G)) F) * (f x)⁻¹ :=
-      conjAct_apply_coe' S ⟨f x, hf x⟩ w
+      AutOn.coe_conjAct_apply S ⟨f x, hf x⟩ w
     rw [h1, hw]
     change secMk _ F ⟨x, hFN x.2⟩ * secMk _ F e * (secMk _ F ⟨x, hFN x.2⟩)⁻¹ = secMk _ F e
     rw [hcomm]; group
   have hrange : ρ.range = autOn (secImg (Subgroup.normalizer (F : Set G)) F X) S := by
     ext a
-    rw [mem_autOn_iff]
+    rw [AutOn.mem_autOn_iff]
     constructor
     · rintro ⟨x, rfl⟩
       have hfx : f x = secMk (Subgroup.normalizer (F : Set G)) F ⟨x, hFN x.2⟩ := rfl
@@ -662,7 +641,7 @@ theorem tilde_commutator_conjClosure (h : HypF918 T V L V₁ Vp H K) {I : Subgro
   refine le_antisymm (secImg_mono hle) ?_
   have hcommN : H ≤ Subgroup.normalizer
       ((⁅conjClosure I H, conjClosure K T⁆ : Subgroup G) : Set G) :=
-    F9.le_normalizer_commutator_of_le hHIH h.K₀_normal
+    LocalAnalysis.GLTheoremB.Prop95Iv.I2810.BlocksAux.le_normalizer_commutator hHIH h.K₀_normal
   have hIN : ∀ i ∈ I, i ∈ Subgroup.normalizer (V₁ : Set G) := fun i hi =>
     h1.H_normalizes_V₁ (hUH (hIU hi))
   have hgen : conjClosure I H ≤ ⁅conjClosure I H, conjClosure K T⁆ ⊔ V₁ := by

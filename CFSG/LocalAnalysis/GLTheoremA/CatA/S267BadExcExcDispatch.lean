@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.S267BadExcAutRank
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.S267BadExcSL2Lift
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.S267BadExcTorusLift
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -110,7 +111,7 @@ theorem false_of_badExcCore_E7_of_not_dvd {p q : ℕ} (hp : p.Prime) (hq2 : q �
         (ha ▸ (by omega : 3 ≤ a)) with h | h | h | h
       · omega
       · omega
-      · exact ExcHigh.seven_le_of_orderOf_three hp hp5 h
+      · exact seven_le_of_orderOf_three hp hp5 h
       · exact ExcHigh.seven_le_of_orderOf_six hp h
     have hf7 : 7 ≤ Q.exponent := h7.trans (Nat.le_of_dvd Q.exponent_pos hpf)
     have hBle := card_le_pow_succ_of_pRank_mulAut_le hp hS hperf hB hBC
@@ -158,7 +159,7 @@ theorem false_of_badExcCore_E6_of_not_dvd {p q : ℕ} (hp : p.Prime) (hq2 : q �
         (ha ▸ (by omega : 3 ≤ a)) with h | h | h
       · omega
       · omega
-      · exact ExcHigh.seven_le_of_orderOf_three hp hp5 h
+      · exact seven_le_of_orderOf_three hp hp5 h
     have hf7 : 7 ≤ Q.exponent := h7.trans (Nat.le_of_dvd Q.exponent_pos hpf)
     have hBle := card_le_pow_succ_of_pRank_mulAut_le hp hS hperf hB hBC
       (hrk.trans (by rw [ite_eq_left hpf]; omega : max 1 a + (if p ∣ Q.exponent then 1 else 0) ≤ 4))

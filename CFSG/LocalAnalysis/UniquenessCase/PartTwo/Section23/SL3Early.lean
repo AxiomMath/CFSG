@@ -16,7 +16,7 @@ variable {G : Type} [Group G] [Finite G]
 theorem Ctx2311.V_le_K {D : Data G} {Ch : Choice2011 G} (c : Ctx2311 D Ch)
     (h1930 : H1930 D) (h4 : S23_4 D Ch) (h12 : S23_12 D Ch)
     (hN8 : ⁅c.V, c.K⁆ = c.V) : c.V ≤ c.K := by
-  have hKM : c.K ≤ D.M := (uc22p21c_Hinf_le (D.M ⊓ c.L)).trans inf_le_left
+  have hKM : c.K ≤ D.M := (uc22s209_hinf_le (D.M ⊓ c.L)).trans inf_le_left
   have hMN : D.M ≤ Subgroup.normalizer (c.K : Set G) :=
     (Subgroup.normal_subgroupOf_iff_le_normalizer hKM).mp (h12 h1930 c)
   have hVN : c.V ≤ Subgroup.normalizer (c.K : Set G) :=
@@ -33,11 +33,11 @@ theorem Ctx2311.V_le_K {D : Data G} {Ch : Choice2011 G} (c : Ctx2311 D Ch)
 theorem Ctx2311.V_le_pCoreOf_M {D : Data G} {Ch : Choice2011 G} (c : Ctx2311 D Ch)
     (h1930 : H1930 D) (h4 : S23_4 D Ch) (h12 : S23_12 D Ch)
     (hN8 : ⁅c.V, c.K⁆ = c.V) : c.V ≤ CFSG.Open.pCoreOf 2 D.M := by
-  have hKM : c.K ≤ D.M := (uc22p21c_Hinf_le (D.M ⊓ c.L)).trans inf_le_left
+  have hKM : c.K ≤ D.M := (uc22s209_hinf_le (D.M ⊓ c.L)).trans inf_le_left
   have hMN : D.M ≤ Subgroup.normalizer (c.K : Set G) :=
     (Subgroup.normal_subgroupOf_iff_le_normalizer hKM).mp (h12 h1930 c)
   have hKNV : c.K ≤ Subgroup.normalizer (c.V : Set G) :=
-    ((uc22p21c_Hinf_le (D.M ⊓ c.L)).trans inf_le_right).trans
+    ((uc22s209_hinf_le (D.M ⊓ c.L)).trans inf_le_right).trans
       ((le_sup_left : c.L ≤ c.L ⊔ D.T).trans
         (Ctx23L.sup_le_normalizer_V D Ch c.toCtx23L))
   have hVK : c.V ≤ c.K := Ctx2311.V_le_K c h1930 h4 h12 hN8
@@ -68,7 +68,7 @@ theorem Ctx2311.isPGroup_E {D : Data G} {Ch : Choice2011 G} (c : Ctx2311 D Ch)
 theorem Ctx2311.E_le_K {D : Data G} {Ch : Choice2011 G} (c : Ctx2311 D Ch)
     (h1930 : H1930 D) (h4 : S23_4 D Ch) (h12 : S23_12 D Ch)
     (hN8 : ⁅c.V, c.K⁆ = c.V) : c.E ≤ c.K := by
-  have hKM : c.K ≤ D.M := (uc22p21c_Hinf_le (D.M ⊓ c.L)).trans inf_le_left
+  have hKM : c.K ≤ D.M := (uc22s209_hinf_le (D.M ⊓ c.L)).trans inf_le_left
   have hMN : D.M ≤ Subgroup.normalizer (c.K : Set G) :=
     (Subgroup.normal_subgroupOf_iff_le_normalizer hKM).mp (h12 h1930 c)
   have hVK : c.V ≤ c.K := Ctx2311.V_le_K c h1930 h4 h12 hN8

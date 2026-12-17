@@ -17,15 +17,6 @@ section Gen
 
 variable {Y : Type} [Group Y] {K : Subgroup Y}
 
-theorem iSup_conjClass_eq (K : Subgroup Y) :
-    (⨆ J ∈ CoreAssembly.conjClass K, J) = ⨆ g : Y, conjSub g K := by
-  apply le_antisymm
-  · refine iSup₂_le fun J hJ => ?_
-    obtain ⟨g, rfl⟩ := hJ
-    exact le_iSup (fun g : Y => conjSub g K) g
-  · exact iSup_le fun g =>
-      le_biSup (fun J => J) (show conjSub g K ∈ CoreAssembly.conjClass K from ⟨g, rfl⟩)
-
 variable [Finite Y]
 
 noncomputable abbrev secH (R : Subgroup Y) (u : Y) :

@@ -9,6 +9,8 @@ import CFSG.LocalAnalysis.GorensteinLyons.SteinbergBQSL2RootCommutator
 public import CFSG.CharacterTheory.Semidihedral.CyclicPairFrattini
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.X7Basic
 public import CFSG.Quasithin.Background.A4V
+import CFSG.Mathlib.RingTheory.Polynomial.Dickson
+import CFSG.Shared.Mathlib.RepresentationTheory.Irreducible
 
 public section
 
@@ -294,7 +296,7 @@ theorem D4qVertexOneData.isIrreducible_leviRep (hf : 2 ≤ f)
     [Finite W] (s : CFSG.Quasithin.H13.NFa2.SecRep (K ⊔ H) Z Q W) :
     (leviRep le_sup_left s).IsIrreducible := by
   classical
-  rw [CFSG.QuasithinUnique.Setup.X7.isIrreducible_iff]
+  rw [QuasithinUnique.Setup.SL2Modules.isIrreducible_iff]
   refine ⟨?_, ?_⟩
   · by_contra h
     rw [not_nontrivial_iff_subsingleton] at h
@@ -321,8 +323,8 @@ theorem D4qVertexOneData.leviRepSL_apply {W : Type} [AddCommGroup W] [Module (ZM
 theorem D4qVertexOneData.isIrreducible_leviRepSL (hf : 2 ≤ f) (hd : D4qVertexOneData Q Z K H f)
     {W : Type} [AddCommGroup W] [Module (ZMod 2) W] [Finite W]
     (s : SecRep (K ⊔ H) Z Q W) : (hd.leviRepSL s).IsIrreducible := by
-  rw [CFSG.QuasithinUnique.Setup.X7.isIrreducible_iff]
-  obtain ⟨hnt, hinv⟩ := (CFSG.QuasithinUnique.Setup.X7.isIrreducible_iff
+  rw [QuasithinUnique.Setup.SL2Modules.isIrreducible_iff]
+  obtain ⟨hnt, hinv⟩ := (QuasithinUnique.Setup.SL2Modules.isIrreducible_iff
     (leviRep le_sup_left s)).mp (hd.isIrreducible_leviRep hf s)
   refine ⟨hnt, fun U hU => hinv U ?_⟩
   intro k u hu
@@ -445,7 +447,7 @@ theorem D4qVertexOneData.exists_invariant_form (hf : 2 ≤ f) (hd : D4qVertexOne
     ⟨CFSG.LocalAnalysis.GorensteinLyons.SteinbergBQ.isIrreducible_dual _ Fact.out⟩
   have : Finite (Module.Dual (ZMod 2) W) := Module.finite_of_finite (ZMod 2)
   have hWdual : Nat.card (Module.Dual (ZMod 2) W) = 2 ^ (8 * f) := by
-    rw [natCard_dual_eq, hW]
+    rw [card_dual, hW]
   have hntD : ∃ g, ρD g ≠ 1 := by
     obtain ⟨g, hg⟩ := hnt
     refine ⟨g⁻¹, fun hcon => hg ?_⟩

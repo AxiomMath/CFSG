@@ -33,7 +33,7 @@ theorem even_commRank_of_mem_statedOmega {ι K : Type} [Fintype ι] [DecidableEq
   have hrange : commSpace (φ M) = LinearMap.range ((M : Matrix ι ι K) - 1).mulVecLin := by
     ext v
     simp [hφ]
-  rw [commRank, Matrix.rank, ← hrange]
+  rw [commRank, ← Matrix.finrank_range_mulVecLin, ← hrange]
   exact hev
 
 theorem orthTypeAC :
@@ -45,7 +45,7 @@ theorem orthTypeAC :
   | unitary => exact h.elim
   | symplectic => simp [ClassicalModel.family] at hD
   | orthPlus n m hn hm K hK e =>
-    have := charP_two_of_card hK
+    have := HardMathSupport.Solomon.Coordinator.YS08.LieQ.charP_two_of_card_two_pow' hK
     obtain ⟨-, M, ⟨-, hMH, -⟩, -, hr, hodd⟩ := h
     have hev := even_commRank_of_mem_statedOmega (CFSG.LieType.Universal.Spin.quadPlus n K)
       (CFSG.LieType.Universal.Spin.nondegenerate_polarBilin_quadPlus n K)
@@ -53,7 +53,7 @@ theorem orthTypeAC :
     rw [hr] at hev
     exact Nat.not_even_iff_odd.mpr hodd hev
   | orthMinus n m hn hm K hK b c hbc e =>
-    have := charP_two_of_card hK
+    have := HardMathSupport.Solomon.Coordinator.YS08.LieQ.charP_two_of_card_two_pow' hK
     obtain ⟨-, M, ⟨-, hMH, -⟩, -, hr, hodd⟩ := h
     have hev := even_commRank_of_mem_statedOmega (CFSG.LieType.Universal.Spin.quadMinus n K b c)
       (CFSG.LieType.Universal.Spin.nondegenerate_polarBilin_quadMinus_of_finite n K hbc)

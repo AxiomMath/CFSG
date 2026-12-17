@@ -9,6 +9,7 @@ import CFSG.LocalAnalysis.RankThreeUC.ProofSupport.CommutatorClosurePropagation.
 import CFSG.LocalAnalysis.RankThreeUC.ProofSupport.RankOneNormalClosure.RankOneNormalClosure
 import CFSG.LocalAnalysis.RankThreeUC.ProofSupport.ThreeSubgroupResidualPlacement.ThreeSubgroupResidualPlacement
 public import CFSG.GroupTheory.Fitting.CharacteristicP
+import CFSG.Mathlib.GroupTheory.Index
 
 public section
 
@@ -28,13 +29,6 @@ theorem mem_calH2_9_of_mem_calMOf (D : Data G) {Y N : Subgroup G} (hY : Y ∈ ca
     unfold Fstar pCoreOf
     rw [CFSG.Adapters.genFittingFStar_eq_foundations, hF]
   · exact absurd (Set.mem_singleton_iff.1 h) hNM
-
-omit [Finite G] in
-theorem opp_le_L9 (Y W : Subgroup G) : Opp 3 Y ≤ L9 Y W := by
-  intro x hx
-  have h : (Opp 3 Y).map (MulAut.conj ((1 : ↥W) : G)).toMonoidHom ≤ L9 Y W :=
-    le_iSup (fun w : ↥W => (Opp 3 Y).map (MulAut.conj (w : G)).toMonoidHom) 1
-  simpa using h ⟨x, hx, rfl⟩
 
 theorem opp_L9_sup_eq {Y W P : Subgroup G} (hYW : Y ≤ W) (hPW : P ≤ W) (hP : IsPGroup 2 P) :
     Opp 3 (L9 Y W ⊔ P) = L9 Y W :=
@@ -63,7 +57,7 @@ theorem sup_mem_calY2_9 (D : Data G) {Y W N P : Subgroup G} (hY : Y ∈ calY2_9 
     iSup_le fun w => le_iSup (fun n : ↥N => (Opp 3 Y).map (MulAut.conj (n : G)).toMonoidHom)
       ⟨w, hN.2 w.2⟩
   have hrK : CFSG.Open.pRank 3 (L9 Y W) ≤ 1 :=
-    (PrimeRankSylowTransport.pRank_le_of_le Nat.prime_three hKLN).trans hNH.2.2.le
+    (GLTheoremA.S9.pRank_mono Nat.prime_three hKLN).trans hNH.2.2.le
   have hKself : SourceSetting.normalClosureUnder (Opp 3 Y) (L9 Y W) = L9 Y W :=
     RankOneNormalClosure.normalClosureUnder_self_eq (Opp 3 Y) W hXres hrK
   have hZres : Opp 3 (L9 Y W ⊔ P) = L9 Y W := opp_L9_sup_eq hYW hPW hP
@@ -140,7 +134,7 @@ theorem sup_mem_calY2_9 (D : Data G) {Y W N P : Subgroup G} (hY : Y ∈ calY2_9 
     rw [hZres]
     have hPn : P ≤ normalizer (L9 Y W : Set G) :=
       hPW.trans (ResidualTwoExtension.le_normalizer_normalClosureUnder (Opp 3 Y) W)
-    obtain ⟨n, hn⟩ := CFSG.Quasithin.B6.exists_relIndex_eq_two_pow (sup_le le_normalizer hPn)
+    obtain ⟨n, hn⟩ := exists_relIndex_eq_two_pow' (sup_le le_normalizer hPn)
       (ResidualTwoExtension.exists_two_pow_mem (L9 Y W) P hPn hP)
     exact ⟨n, hn⟩
   exact ⟨⟨hZM, hNZ, hU⟩, hMZ, hb, hc, he⟩

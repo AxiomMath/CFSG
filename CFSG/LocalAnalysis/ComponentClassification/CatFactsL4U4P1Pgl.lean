@@ -3,6 +3,9 @@ module
 public import CFSG.LocalAnalysis.ComponentClassification.CatFactsL4U4P1Dih
 public import CFSG.LocalAnalysis.ComponentClassification.CatFactsL4U4P1Lift
 import CFSG.Adapters.StatedPSLTwoNine
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Shared.Adapters.StatedPSLTwo
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -16,7 +19,7 @@ theorem mem_normalizer_layerIn [Finite G] {C : Subgroup G} {g : G}
     (hg : g ∈ normalizer (C : Set G)) : g ∈ normalizer (GSThmB.layerIn C : Set G) := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   have hchar : (pLayer ↥C 2).Characteristic := CatalogueBPrimeJoin.pLayer_characteristic
-  refine Sol76.le_normalizer_of_forall_conj_mem (H := normalizer (C : Set G)) ?_ hg
+  refine LocalAnalysis.EvenBN.G2.le_normalizer_of_conj_mem (X := normalizer (C : Set G)) ?_ hg
   intro c hc y hy
   obtain ⟨k, hk, rfl⟩ := mem_map.mp hy
   let σ : ↥C ≃* ↥C :=
@@ -47,10 +50,6 @@ theorem mem_normalizer_layerIn [Finite G] {C : Subgroup G} {g : G}
   map_one' := Q81.phi_one _
   map_mul' g h := Q81.phi_mul _ g.2 h.2
 
-theorem nonempty_equiv_alternating_six {X : Type} [Group X]
-    (h : Blueprint.LieModel X .PSL 2 3 2) : Nonempty (X ≃* alternatingGroup (Fin 6)) :=
-  CFSG.Blueprint.LieModel.nonempty_mulEquiv_alternating_six h
-
 theorem lt_card_of_lieModel {S : Type} [Group S]
     (hP : Blueprint.LieModel S .PSL 4 3 1 ∨ Blueprint.LieModel S .PSU 4 3 1) :
     360 < Nat.card S := by
@@ -79,20 +78,20 @@ theorem pgl_of_models (hM : P1Models) (G : Type) [Group G] [Finite G] (Q : Subgr
   set S := ↥Q ⧸ center ↥Q
   set e₀ : S ≃* S := MulEquiv.refl S with he₀
   set L := GSThmB.layerIn (Q ⊓ centralizer {t}) with hLdef
-  have : IsSimpleGroup ↥L := isSimpleGroup_of_lieModel_psl2 hL
+  have : IsSimpleGroup ↥L := Blueprint.LieModel.isSimpleGroup_psl_two hL
   have hLnab := nonabelian_of_lieModel_psl2 hL
-  have hLZ : center ↥L = ⊥ := FooteLit.center_eq_bot_of_isSimpleGroup hLnab
+  have hLZ : center ↥L = ⊥ := GorensteinWalter.Helpers.center_eq_bot_of_noncommutative hLnab
   have hLcard : Nat.card ↥L = 360 := by
     rw [GH74.card_of_lieModel_PSL (by norm_num) hL]
     decide
-  obtain ⟨eA⟩ := nonempty_equiv_alternating_six hL
+  obtain ⟨eA⟩ := Blueprint.LieModel.nonempty_mulEquiv_alternating_six hL
   have hL8 : ∀ g ∈ L, g ^ 8 = 1 → g ^ 4 = 1 := by
     intro g hg h8
     set gL : ↥L := ⟨g, hg⟩ with hgL
     have h1 : gL ^ 8 = 1 := Subtype.ext (by rw [Subgroup.coe_pow, Subgroup.coe_one]; exact h8)
     have h2 : ((eA gL : alternatingGroup (Fin 6)) : Equiv.Perm (Fin 6)) ^ 8 = 1 := by
       rw [← Subgroup.coe_pow, ← map_pow, h1, map_one, Subgroup.coe_one]
-    have h3 := pow_four_of_pow_eight _ h2
+    have h3 := a6aut_perm_pow_four _ h2
     have h4 : eA (gL ^ 4) = 1 := by
       rw [map_pow]
       exact Subtype.ext (by rw [Subgroup.coe_pow, h3, Subgroup.coe_one])
@@ -105,7 +104,7 @@ theorem pgl_of_models (hM : P1Models) (G : Type) [Group G] [Finite G] (Q : Subgr
   have hxN : x ∈ normalizer (Q : Set G) := hDN hxD
   have hℓN : ℓ ∈ normalizer (Q : Set G) := hDN hℓD
   have : IsSimpleGroup S := hQ.2.1
-  have hSZ : center S = ⊥ := FooteLit.center_eq_bot_of_isSimpleGroup hQ.2.2
+  have hSZ : center S = ⊥ := GorensteinWalter.Helpers.center_eq_bot_of_noncommutative hQ.2.2
   have hconj_inj : Function.Injective (MulAut.conj : S →* MulAut S) := by
     rw [injective_iff_map_eq_one]
     intro y hy
@@ -168,7 +167,7 @@ theorem pgl_of_models (hM : P1Models) (G : Type) [Group G] [Finite G] (Q : Subgr
         have h := C3.le_normalizer_Lay (Q := Q) (x := t)
         rw [hQC] at h
         exact (normal_subgroupOf_iff_le_normalizer hLQ).mpr h
-      rcases LocalAnalysis.ComponentInitial.quasisimple_normal_subgroups hQ hLn with htop | hZL
+      rcases LocalCores.quasisimple_normal_subgroups hQ hLn with htop | hZL
       · have hQL : Q ≤ L := fun q hq => by
           have h := htop ▸ mem_top (⟨q, hq⟩ : ↥Q)
           exact h
@@ -215,7 +214,7 @@ theorem pgl_of_models (hM : P1Models) (G : Type) [Group G] [Finite G] (Q : Subgr
     have hqfix : C3.piQ e₀ q ∈ fixSub (C3.phi ht e₀) := mem_fixSub.mpr hc
     set H := ((fixSub (C3.phi ht e₀)).comap (C3.piQ e₀)).map Q.subtype with hH
     have hHN : H ≤ normalizer ((Q ⊓ centralizer {t} : Subgroup G) : Set G) := by
-      refine Sol76.le_normalizer_of_forall_conj_mem ?_
+      refine LocalAnalysis.EvenBN.G2.le_normalizer_of_conj_mem ?_
       rintro _ ⟨q', hq', rfl⟩ p hp
       obtain ⟨hpQ, hpt⟩ := mem_inf.mp hp
       refine mem_inf.mpr ⟨Q.mul_mem (Q.mul_mem q'.2 hpQ) (Q.inv_mem q'.2), ?_⟩
@@ -228,6 +227,6 @@ theorem pgl_of_models (hM : P1Models) (G : Type) [Group G] [Finite G] (Q : Subgr
   obtain ⟨M, hMβ, hMn, hMA⟩ := (hM S hP).aut α β (C3.Jp e₀ t) ℓb hα2 hβ2 hcomm hJcard hJfix
     hJnorm hℓmem hℓb2 hr8
   refine exists_component_of_fixed hxN e₀ (M := M) (fun y hy => mem_fixSub.mpr (hMβ y hy)) ?_ hMA
-  exact Sol76.le_normalizer_of_forall_conj_mem fun c hc y hy => hMn c (mem_fixSub.mp hc) y hy
+  exact LocalAnalysis.EvenBN.G2.le_normalizer_of_conj_mem fun c hc y hy => hMn c (mem_fixSub.mp hc) y hy
 
 end CFSG.ComponentClassification.HarrisLit.P1

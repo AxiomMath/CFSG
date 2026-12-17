@@ -4,6 +4,7 @@ public import CFSG.OddTranspositions.SymNoSqE1
 public import CFSG.Fischer.Classification.Recognition.SymOOrth
 public import CFSG.ClassicalGroups.Alternating.Generation
 public import CFSG.Monster.B.Fischer.Fi22Order
+import CFSG.Shared.ClassicalGroups.Orthogonal.Derived
 
 public section
 
@@ -19,16 +20,16 @@ theorem bilinIsometryGroup_map_generalLinearEquiv {M : Type*} [AddCommGroup M]
     [Module (ZMod 2) M] (B : LinearMap.BilinForm (ZMod 2) M) :
     (bilinIsometryGroup B).map
         (LinearMap.GeneralLinearGroup.generalLinearEquiv (ZMod 2) M).toMonoidHom =
-      LinearMap.BilinForm.isometryGroup B := by
+      LinearMap.isometryGroup B := by
   ext e
   constructor
   · rintro ⟨g, hg, rfl⟩
-    rw [LinearMap.BilinForm.mem_isometryGroup_iff]
+    rw [LinearMap.mem_isometryGroup_iff]
     exact (mem_bilinIsometryGroup.mp hg)
   · intro he
     refine ⟨(LinearMap.GeneralLinearGroup.generalLinearEquiv (ZMod 2) M).symm e, ?_, ?_⟩
     · refine mem_bilinIsometryGroup.mpr ?_
-      rw [LinearMap.BilinForm.mem_isometryGroup_iff] at he
+      rw [LinearMap.mem_isometryGroup_iff] at he
       change ∀ x y, B (e x) (e y) = B x y
       exact he
     · exact (LinearMap.GeneralLinearGroup.generalLinearEquiv (ZMod 2) M).apply_symm_apply e
@@ -36,7 +37,7 @@ theorem bilinIsometryGroup_map_generalLinearEquiv {M : Type*} [AddCommGroup M]
 
 noncomputable def bilinIsometryGroupEquivIsometryGroup {M : Type*} [AddCommGroup M]
     [Module (ZMod 2) M] (B : LinearMap.BilinForm (ZMod 2) M) :
-    bilinIsometryGroup B ≃* LinearMap.BilinForm.isometryGroup B :=
+    bilinIsometryGroup B ≃* LinearMap.isometryGroup B :=
   ((LinearMap.GeneralLinearGroup.generalLinearEquiv (ZMod 2) M).subgroupMap
       (bilinIsometryGroup B)).trans
     (MulEquiv.subgroupCongr (bilinIsometryGroup_map_generalLinearEquiv B))
@@ -44,7 +45,7 @@ noncomputable def bilinIsometryGroupEquivIsometryGroup {M : Type*} [AddCommGroup
 @[simp]
 theorem bilinIsometryGroupEquivIsometryGroup_symm_apply {M : Type*} [AddCommGroup M]
     [Module (ZMod 2) M] (B : LinearMap.BilinForm (ZMod 2) M)
-    (x : LinearMap.BilinForm.isometryGroup B) (w : M) :
+    (x : LinearMap.isometryGroup B) (w : M) :
     (((bilinIsometryGroupEquivIsometryGroup B).symm x :
         LinearMap.GeneralLinearGroup (ZMod 2) M) : M → M) w =
       (x : M ≃ₗ[ZMod 2] M) w := by
@@ -365,7 +366,7 @@ theorem noSqE1_orthReflections {m : ℕ} (hm : 2 ≤ m)
       (Fin (2 * m) → ZMod 2) ≃ₗ[ZMod 2] (Fin (2 * m) → ZMod 2)) x =
       x + QuadraticMap.polar Q x v • v := by
     intro x
-    rw [hdv, reflect_apply_of_map_eq_one hv]
+    rw [hdv, BinaryStabilizer.reflect_apply_eq_add_of_map_eq_one hv]
   let K : Subgroup (TauCeti.QuadraticMap.orthogonalGroup Q) :=
     CFSG.RankThree.GF2n.Tim79a.cenGen (orthReflections Q) d
   have hKleC : K ≤ Subgroup.centralizer ({d} : Set (TauCeti.QuadraticMap.orthogonalGroup Q)) := by

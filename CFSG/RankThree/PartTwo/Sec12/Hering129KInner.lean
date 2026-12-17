@@ -5,6 +5,9 @@ public import CFSG.RankThree.PartTwo.Sec12.Item123Inputs
 import CFSG.LocalAnalysis.RankTwoShapes.UnitaryFour.Bridge
 import CFSG.RankThree.PartTwo.KFacts.KS21Mult
 import CFSG.RankThree.PartTwo.Sec4.Census.Item44TwoCoverModels
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Shared.Mathlib.Algebra.Group.End
 
 public section
 
@@ -24,7 +27,7 @@ theorem isElemAbelian_sup_zpowers {A : Subgroup G} {y : G}
   have hAc : ∀ a ∈ A, ∀ b ∈ A, a * b = b * a := fun a ha b hb =>
     congrArg Subtype.val (hA.1.is_comm.comm ⟨a, ha⟩ ⟨b, hb⟩)
   have hnorm : A ≤ Subgroup.normalizer (Subgroup.zpowers y : Set G) := fun a ha =>
-    mem_normalizer_zpowers_of_commute (hyA a ha).symm
+    LocalAnalysis.UniquenessCase.UC22.R847O3.mem_normalizer_zpowers_of_mul_comm (hyA a ha).symm
   have hset := Subgroup.coe_mul_of_left_le_normalizer_right A (Subgroup.zpowers y) hnorm
   have hmem : ∀ z ∈ A ⊔ Subgroup.zpowers y, ∃ a ∈ A, ∃ k : ℤ, z = a * y ^ k := by
     intro z hz
@@ -60,25 +63,12 @@ section Lift
 
 variable {G : Type} [Group G] [Finite G]
 
-theorem eq_of_conj_eq_conj {Q : Type} [Group Q] (hZ : Subgroup.center Q = ⊥) {u v : Q}
-    (h : (MulAut.conj u : MulAut Q) = MulAut.conj v) : u = v := by
-  have hc : v⁻¹ * u ∈ Subgroup.center Q := by
-    rw [Subgroup.mem_center_iff]
-    intro q
-    have h1 := congrArg (fun φ : MulAut Q => φ q) h
-    simp only [MulAut.conj_apply] at h1
-    calc q * (v⁻¹ * u) = v⁻¹ * (v * q * v⁻¹) * u := by group
-      _ = v⁻¹ * (u * q * u⁻¹) * u := by rw [h1]
-      _ = v⁻¹ * u * q := by group
-  rw [hZ, Subgroup.mem_bot] at hc
-  exact (inv_mul_eq_one.mp hc).symm
-
 omit [Finite G] in
 theorem compAction_of_mem {Y : Subgroup G} {y : G} (hy : y ∈ Y)
     (hN : y ∈ Subgroup.normalizer (Y : Set G)) :
     Sec4.compAction Y ⟨y, hN⟩ = MulAut.conj (⟨y, hy⟩ : Y) := by
   ext u
-  exact Sec4.normalizerMonoidHom_apply_coe hN u
+  exact StandardType.GGRootNorm.coe_normalizerMonoidHom hN u
 
 theorem thetaQuotMulAut_conj (Y : Subgroup G) (u : ↥Y) :
     Sec4.thetaQuotMulAut ↥Y (MulAut.conj u) =
@@ -100,7 +90,7 @@ theorem exists_fixed_rep {A Y : Subgroup G} (hA3 : IsPGroup 3 A)
   obtain ⟨g, rfl⟩ := QuotientGroup.mk_surjective ŷ
   let α : A →* MulAut ↥Y := (Sec4.compAction Y).comp (Subgroup.inclusion hAN)
   have hα : ∀ (f : A) (u : ↥Y), ((α f u : ↥Y) : G) = (f : G) * u * (f : G)⁻¹ := fun f u =>
-    Sec4.normalizerMonoidHom_apply_coe (hAN f.2) u
+    StandardType.GGRootNorm.coe_normalizerMonoidHom (hAN f.2) u
   obtain ⟨c, hc, hfix'⟩ :=
     (CFSG.Semidihedral.Principal.coprime_invariant_coset_fixed 3 hA3 α
       (aschbacherSolvableCore 3 ↥Y) hθ3 g).2 (by
@@ -145,7 +135,7 @@ theorem exists_mem_inf_of_not_inducesOuterTheta {A Y : Subgroup G}
       simp only [Subgroup.coe_mul, Subgroup.coe_inv]
       rw [hAc f hf e heA]
       group
-    rw [← hŷ, KFacts.mul_mulAutConj_mul_inv] at h1
+    rw [← hŷ, Fischer.mul_conj_mul_inv] at h1
     exact eq_of_conj_eq_conj hZ h1
   have hcube : ŷ ^ 3 = 1 := by
     have h1 : (φ ⟨e, heN⟩) ^ 3 = 1 := by

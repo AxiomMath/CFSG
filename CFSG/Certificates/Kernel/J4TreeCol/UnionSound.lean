@@ -57,7 +57,7 @@ theorem colUnion_sound {G : Mats} {T : Tabs} {D : CRec} (hG : MatsOK G) (hT : ta
     have h1 : eta bv r (i ^^^ j) = 1 := by rw [eta_xor hE le_rfl, e, eta_sq hE]
     have h2 := hlab' _ hx
     rw [h1, hlab1] at h2
-    exact burnsideJ4NP_col_eq_of_xor_eq_zero (h2.2.1 h2.1.symm)
+    exact Nat.eq_of_xor_eq_zero (h2.2.1 h2.1.symm)
   obtain ⟨q, hqc, hqn⟩ : ∃ q : J → J → ℕ, (∀ g x w : J, q (g * x * g⁻¹) (g * w * g⁻¹) = q x w) ∧
       ∀ i < 2 ^ r, ∀ j < 2 ^ r, q (eta bv r i) (eta bv r j) = qC D (2 ^ r) i j := by
     by_cases hm0 : D.mode = 0

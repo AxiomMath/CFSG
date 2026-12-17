@@ -3,6 +3,7 @@ module
 public import CFSG.ClassicalInvolution.RouteD.TypeTwistedE6AdaptOrth
 public import CFSG.ClassicalInvolution.RouteD.TypeTwistedE6AdaptBar
 public import CFSG.ClassicalInvolution.RouteD.TypeTwistedE6AdaptSkew
+import CFSG.Mathlib.Algebra.CharP.Invertible
 
 public section
 
@@ -180,7 +181,7 @@ theorem exists_stable_aniso_plane_rot (hf : 1 ≤ f) (hp2 : p ≠ 2) (hq3 : p ^ 
   have hEnd := te6Plus_nondeg (p := p) (f := f) hp2 hf
   have hdim4 := finrank_te6Plus (p := p) (f := f) hp2 hf
   have hodd : p ^ f % 2 = 1 := by rw [hq3]
-  have h2 : (2 : GaloisField p (2 * f)) ≠ 0 := two_ne_zero_of_char hp2
+  have h2 : (2 : GaloisField p (2 * f)) ≠ 0 := two_ne_zero_of_uni hp2
   obtain ⟨κ, hκ0, hκq, hκ⟩ := exists_fixed_nonsquare hp2 hf hK
   have hκ1 : κ = -1 := by
     rw [hq3] at hκ

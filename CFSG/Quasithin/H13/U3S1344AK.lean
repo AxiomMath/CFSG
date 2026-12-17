@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.H13.Sp62S6OverK
 public import CFSG.Quasithin.H13.U3L139M
+import CFSG.Mathlib.Data.Nat.Init
 
 public section
 
@@ -17,17 +18,17 @@ open CFSG.Quasithin.H13.U3
     (Nat.beq (Nat.div (rd c 5) 2) 2 && Nat.beq (Nat.div (rd c 0) 2) (Nat.div (rd c 1) 2))
 
 theorem a4K_iff (σ : Perm (Fin 6)) : InA4 σ ↔ a4K (enc σ) = true := by
-  have e4 : rd (enc σ) 4 = σ 4 := rd_enc h16 σ 4
-  have e5 : rd (enc σ) 5 = σ 5 := rd_enc h16 σ 5
+  have e4 : rd (enc σ) 4 = σ 4 := rd_enc six_le σ 4
+  have e5 : rd (enc σ) 5 = σ 5 := rd_enc six_le σ 5
   simp only [a4K, Bool.and_eq_true, Nat.beq_eq]
-  rw [e4, e5, ← sign_eq_one_iff_evenK h16, InA4, Fin.ext_iff, Fin.ext_iff]
+  rw [e4, e5, ← sign_eq_one_iff_evenK six_le, InA4, Fin.ext_iff, Fin.ext_iff]
   exact Iff.rfl
 
 theorem d6K_iff (σ : Perm (Fin 6)) : InD6 σ ↔ d6K (enc σ) = true := by
-  have e0 : rd (enc σ) 0 = σ 0 := rd_enc h16 σ 0
-  have e1 : rd (enc σ) 1 = σ 1 := rd_enc h16 σ 1
-  have e4 : rd (enc σ) 4 = σ 4 := rd_enc h16 σ 4
-  have e5 : rd (enc σ) 5 = σ 5 := rd_enc h16 σ 5
+  have e0 : rd (enc σ) 0 = σ 0 := rd_enc six_le σ 0
+  have e1 : rd (enc σ) 1 = σ 1 := rd_enc six_le σ 1
+  have e4 : rd (enc σ) 4 = σ 4 := rd_enc six_le σ 4
+  have e5 : rd (enc σ) 5 = σ 5 := rd_enc six_le σ 5
   simp only [d6K, Bool.and_eq_true, Nat.beq_eq]
   rw [e0, e1, e4, e5]
   exact Iff.rfl
@@ -42,15 +43,15 @@ theorem p1_iff (σ : Perm (Fin 6)) : InP1 σ ↔ p1K (enc σ) = true := (p1K_iff
 variable {l : List (Perm (Fin 6))} {L : List ℕ}
 
 theorem memL (hL : l.map enc = L) (u : Perm (Fin 6)) : memK (enc u) L = true ↔ u ∈ l := by
-  rw [memK_iff, ← hL, ← mem_iff_enc h16]
+  rw [memK_iff, ← hL, ← mem_iff_enc six_le]
 
 theorem pow16_iff (he : enc (1 : Perm (Fin 6)) = 5517840) (σ : Perm (Fin 6)) :
     σ ^ 16 = 1 ↔ Nat.beq (powK 6 5517840 (enc σ) 16) 5517840 = true := by
-  rw [← enc_pow h16 he, ← he, beq_enc_iff h16]
+  rw [← enc_pow six_le he, ← he, beq_enc_iff six_le]
 
 theorem enc_conj (g σ : Perm (Fin 6)) :
     enc (g * σ * g⁻¹) = mulK 6 (mulK 6 (enc g) (enc σ)) (invPK 6 (enc g)) := by
-  rw [enc_mul h16, enc_mul h16, enc_inv h16]
+  rw [enc_mul six_le, enc_mul six_le, enc_inv six_le]
 
 @[expose] noncomputable def grpK (L : List ℕ) : Bool :=
   allK (fun a => allK (fun b => memK (mulK 6 a b) L) L && memK (invPK 6 a) L &&
@@ -73,11 +74,11 @@ theorem grp_of (he : enc (1 : Perm (Fin 6)) = 5517840) (hL : l.map enc = L)
     obtain ⟨⟨h1, h2⟩, h3⟩ := h'
     refine ⟨fun b hb => ?_, ?_, ?_⟩
     · have := allK_iff.1 h1 (enc b) (hm hb)
-      rw [← enc_mul h16, memL hL] at this
+      rw [← enc_mul six_le, memL hL] at this
       exact this
-    · rw [← enc_inv h16, memL hL] at h2
+    · rw [← enc_inv six_le, memL hL] at h2
       exact h2
-    · rw [← enc_mul h16, ← he, beq_enc_iff h16] at h3
+    · rw [← enc_mul six_le, ← he, beq_enc_iff six_le] at h3
       exact h3
   exact ⟨fun a ha => (H a ha).1, fun a ha => (H a ha).2.1, fun a ha => (H a ha).2.2⟩
 
@@ -131,7 +132,7 @@ theorem dec_of {c : Perm (Fin 6)} (hc : enc c = 5517345) (hci : enc c⁻¹ = 551
     (hL : l.map enc = L4) : ∀ σ, InA4 σ → σ ∈ l ∨ σ * c⁻¹ ∈ l ∨ σ * c ∈ l := by
   intro σ h1
   have h := walkK_sound dec_walk σ
-  rw [qDec.eq_1, (a4K_iff σ).1 h1, ← hc, ← hci, ← enc_mul h16, ← enc_mul h16] at h
+  rw [qDec.eq_1, (a4K_iff σ).1 h1, ← hc, ← hci, ← enc_mul six_le, ← enc_mul six_le] at h
   simp only [Bool.not_true, Bool.false_or, Bool.or_eq_true, memL hL] at h
   rcases h with (e | e) | e
   · exact Or.inl e
@@ -153,7 +154,7 @@ theorem comm_of {lx : List (Perm (Fin 6))} (hX : lx.map enc = LX) (hL : l.map en
     rw [← hX]
     exact List.mem_map_of_mem hκ
   have := allK_iff.1 h (enc κ) hk
-  rw [← enc_conj, ← enc_inv h16, ← enc_mul h16, memL hL] at this
+  rw [← enc_conj, ← enc_inv six_le, ← enc_mul six_le, memL hL] at this
   exact this
 
 @[expose] noncomputable def qCos12 (c : ℕ) : Bool :=
@@ -180,13 +181,13 @@ theorem cos12_of {c : Perm (Fin 6)} (hc : enc c = 5517345) (hci : enc c⁻¹ = 5
   intro a ha κ₁ h₁ κ₂ h₂
   have h := walkK_sound cos12_walk a
   have e : memK (mulK 6 (enc a) 5517570) L4 = true := by
-    rw [← hci, ← enc_mul h16, memL hL]
+    rw [← hci, ← enc_mul six_le, memL hL]
     exact ha
   rw [qCos12.eq_1, e] at h
   simp only [Bool.not_true, Bool.false_or] at h
   have h' := allK_iff.1 (allK_iff.1 h (enc κ₁) (memL4 hL h₁)) (enc κ₂) (memL4 hL h₂)
-  rw [← hc, ← hci, ← enc_inv h16, ← enc_inv h16] at h'
-  simp only [← enc_mul h16, Bool.and_eq_true, memL hL] at h'
+  rw [← hc, ← hci, ← enc_inv six_le, ← enc_inv six_le] at h'
+  simp only [← enc_mul six_le, Bool.and_eq_true, memL hL] at h'
   exact h'
 
 theorem cos3_of {c : Perm (Fin 6)} (hc : enc c = 5517345) (hci : enc c⁻¹ = 5517570)
@@ -194,13 +195,13 @@ theorem cos3_of {c : Perm (Fin 6)} (hc : enc c = 5517345) (hci : enc c⁻¹ = 55
   intro a ha κ hκ
   have h := walkK_sound cos3_walk a
   have e : memK (mulK 6 (enc a) 5517345) L4 = true := by
-    rw [← hc, ← enc_mul h16, memL hL]
+    rw [← hc, ← enc_mul six_le, memL hL]
     exact ha
   rw [qCos3.eq_1, e] at h
   simp only [Bool.not_true, Bool.false_or] at h
   have h' := allK_iff.1 h (enc κ) (memL4 hL hκ)
-  rw [← hci, ← enc_inv h16] at h'
-  simp only [← enc_mul h16, memL hL] at h'
+  rw [← hci, ← enc_inv six_le] at h'
+  simp only [← enc_mul six_le, memL hL] at h'
   exact h'
 
 @[expose] noncomputable def qCent (c : ℕ) : Bool :=
@@ -214,7 +215,7 @@ theorem cent_of {c : Perm (Fin 6)} (hc : enc c = 5517345) (hci : enc c⁻¹ = 55
   intro σ h1 h2
   have h := walkK_sound cent_walk σ
   have e2 : memK (mulK 6 (mulK 6 (mulK 6 (enc σ) 5517345) (invPK 6 (enc σ))) 5517570) L4 = true := by
-    rw [← hc, ← hci, ← enc_conj, ← enc_mul h16, memL hL]
+    rw [← hc, ← hci, ← enc_conj, ← enc_mul six_le, memL hL]
     exact h2
   rw [qCent.eq_1, (d6K_iff σ).1 h1, e2] at h
   simp only [Bool.not_true, Bool.false_or] at h
@@ -236,7 +237,7 @@ theorem dwit_of (he : enc (1 : Perm (Fin 6)) = 5517840) {c₁ c₂ : Perm (Fin 6
   have h := walkK_sound dwit_walk σ
   have e2 : memK (enc σ) LX = false := Bool.eq_false_iff.2 fun e => h2 ((memL hX σ).1 e)
   rw [qDwit.eq_1, (d6K_iff σ).1 h1, e2, ← h₁, ← h₁i, ← h₂, ← h₂i] at h
-  simp only [← enc_mul h16, Bool.not_true, Bool.false_or, Bool.or_eq_true,
+  simp only [← enc_mul six_le, Bool.not_true, Bool.false_or, Bool.or_eq_true,
     Bool.not_eq_true'] at h
   rcases h with e | e
   · exact Or.inl fun h => by rw [(pow16_iff he _).1 h] at e; cases e
@@ -265,9 +266,9 @@ theorem pwit_of (he : enc (1 : Perm (Fin 6)) = 5517840) {lx : List (Perm (Fin 6)
   · exact Or.inr (Or.inr (Or.inl fun hp => by rw [(pow16_iff he σ).1 hp] at e; cases e))
   · obtain ⟨g, hg⟩ := exists_of_walkK (P := wK (enc σ)) e
     rw [wK.eq_1, Bool.and_eq_true, Bool.and_eq_true, Bool.not_eq_true', ← enc_conj,
-      ← enc_mul h16] at hg
+      ← enc_mul six_le] at hg
     obtain ⟨g1, g2, g3⟩ := hg
-    refine Or.inr (Or.inr (Or.inr ⟨g, (p1_iff g).2 g1, (sign_eq_one_iff_evenK h16 g).2 g2,
+    refine Or.inr (Or.inr (Or.inr ⟨g, (p1_iff g).2 g1, (sign_eq_one_iff_evenK six_le g).2 g2,
       fun hp => ?_⟩))
     rw [(pow16_iff he _).1 hp] at g3
     cases g3

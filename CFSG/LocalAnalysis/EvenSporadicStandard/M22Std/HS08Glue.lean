@@ -56,10 +56,6 @@ theorem hs08_eq_one_or_eq {t x : G} (hx : x ∈ zpowers t) (htt : t * t = 1) : x
   · right
     rw [zpow_add_one, zpow_mul, ht2, one_zpow, one_mul]
 
-theorem hs08_conj_injective :
-    Function.Injective (MulAut.conj : Carrier .M22 →* MulAut (Carrier .M22)) := fun a b hab =>
-  tab_injective (by rw [← autTab_conj, ← autTab_conj, hab])
-
 section Main
 
 variable {t : G} (hc : CoverSetting L t)
@@ -203,7 +199,7 @@ theorem hs08_piData
     (hy : y ∈ centralizer ({t} : Set G)) (hyL : y ∉ L) (hy2 : y * y = 1) :
     PiData (hs08PiOf hc e) ⟨t, hs08_t_mem' t⟩ := by
   have hcov := hc.isM22Cover hq
-  have hinj := hs08_conj_injective
+  have hinj := conj_injective_m22
   have hLH := hc.le_centralizer
   refine ⟨Subtype.ext hc.mul_self_t, fun h => hc.t_ne_one (congrArg Subtype.val h),
     fun x => Subtype.ext (Subgroup.mem_centralizer_singleton_iff.1 x.2).symm, ?_,

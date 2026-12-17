@@ -70,7 +70,7 @@ theorem gT_bind : ∀ k < 3, l34InnerData.gT[k]! = unpack 42 6 (GP k) := by
 
 theorem hyps : Hyps l34InnerData KL := by
   constructor
-  case hn => exact k_sz
+  case hn => exact CFSG.KC.L34Scan.hsz42
   case hDn => exact rfl
   case hGs => exact rfl
   case hGb => exact gT_bind
@@ -129,7 +129,7 @@ theorem hyps : Hyps l34InnerData KL := by
   case hMK => exact fun i hi => Nat.eq_of_beq_eq_true ((PK.allN_iff.1 k_mk) i hi)
   case hMd =>
     intro i hi j hj hij
-    exact Or.inr (bif_t (Nat.blt_eq.mpr hij) ((PK.allN_iff.1 ((PK.allN_iff.1 k_pair) i hi)) j hj))
+    exact Or.inr (Raw.bIf_of_true (Nat.blt_eq.mpr hij) ((PK.allN_iff.1 ((PK.allN_iff.1 k_pair) i hi)) j hj))
   case hGl => exact rfl
   case hGen =>
     exact fun i hi => ⟨Nat.eq_of_beq_eq_true (band_e ((PK.allN_iff.1 k_gen) i hi)).1,

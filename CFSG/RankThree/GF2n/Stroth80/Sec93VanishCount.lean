@@ -3,6 +3,8 @@ module
 public import CFSG.RankThree.GF2n.Stroth80.Sec93VanishCountGrp
 public import CFSG.RankThree.GF2n.Stroth80.Sec93VanishRefl
 public import CFSG.RankThree.GF2n.Stroth80.HeringSec9N5
+import CFSG.Mathlib.Order.Hom.PowersetCard
+import CFSG.Shared.Mathlib.RingTheory.RegularLocalRing.Defs
 
 public section
 
@@ -81,7 +83,7 @@ theorem fx_data {hc : Ctx M Q Z B} {n : ℕ} {t : G} (hs : Sec9Hyp hc n t)
   have ht : t ∈ LB M Q B := hs.mem
   have hq4 : 4 ≤ Nat.card Z := hc.hyp.q4
   have hK4 : 4 ≤ Nat.card K := P.card ▸ hq4
-  obtain ⟨c0, hc0, hc1⟩ := exists_ne_zero_ne_one_of_nat_card_ge_four hK4
+  obtain ⟨c0, hc0, hc1⟩ := LocalAnalysis.RankThreeUC.S15.sp4e0_exists_ne_zero_one hK4
   have : Nonempty (Fin 2 ⊕ Fin 2) := ⟨Sum.inl 0⟩
   have hX := addCommutantScalar_statedOmegaPlus_two ⟨c0, hc0, hc1⟩
   obtain ⟨Fx, hFx⟩ := exists_fx_sec9 hc ht P.card hX φ P.range ψ P.act hxM hxH hxV
@@ -184,9 +186,9 @@ theorem exists_adjust (h34 : Stroth34Statement) (hCentre : Step95CentreStatement
   have hVR : ∀ y ∈ Rt M (LB M Q B) t, ∀ v ∈ V, y * v * y⁻¹ ∈ V := fun y hy v hv =>
     (Subgroup.mem_normalizer_iff.mp (hc.Rt_normalizes_Vt ht hy) v).mp hv
   have hxV : ∀ v ∈ V, x * v * x⁻¹ ∈ V := fun v hv =>
-    (Subgroup.mem_normalizer_iff.mp (conjSubgroup_eq_self_iff.mp hxVeq) v).mp hv
+    (Subgroup.mem_normalizer_iff.mp (LargeExtraspecial.S9.TIX.conjSubgroup_eq_self_iff.mp hxVeq) v).mp hv
   have hxR : ∀ y ∈ Rt M (LB M Q B) t, x * y * x⁻¹ ∈ Rt M (LB M Q B) t := fun y hy =>
-    (Subgroup.mem_normalizer_iff.mp (conjSubgroup_eq_self_iff.mp hxRe) y).mp hy
+    (Subgroup.mem_normalizer_iff.mp (LargeExtraspecial.S9.TIX.conjSubgroup_eq_self_iff.mp hxRe) y).mp hy
   have hsing : ∀ k ∈ V, HS9.IsSingV M Q Z B t ⁅x, k⁆ → ⁅x, k⁆ ∈ Z := by
     intro k hk hsk
     have hkV : ⁅x, k⁆ ∈ V := V.mul_mem (hxV k hk) (V.inv_mem hk)
@@ -275,7 +277,7 @@ theorem exists_adjust (h34 : Stroth34Statement) (hCentre : Step95CentreStatement
       rw [h, hb's, Matrix.mulVec_smul]
     exact mem_of_secVec_eq (S := conjSubgroup r B ⊔ Z) le_sup_right ψ
       (w := ⟨(r : G) * (b' : G) * (r : G)⁻¹, hrb⟩)
-      (Subgroup.mem_sup_left (conj_mem' r hb'B)) (hrvec.trans hvec'.symm)
+      (Subgroup.mem_sup_left (Tim78.mul_mul_inv_mem_conjSubgroup r hb'B)) (hrvec.trans hvec'.symm)
   · rw [hx'eq]
     rintro y ⟨w, hw, rfl⟩
     show (g : G) * x * (g : G)⁻¹ * w * ((g : G) * x * (g : G)⁻¹)⁻¹ ∈ B ⊔ Z

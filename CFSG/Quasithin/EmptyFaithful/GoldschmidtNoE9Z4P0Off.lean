@@ -10,11 +10,6 @@ namespace E9Z4Str
 
 variable {V : Type} [CommGroup V] [Finite V] {X Tb P : Subgroup (MulAut V)}
 
-omit [Finite V] in
-theorem isElemAbelian2_zpowers_of_sq {x : MulAut V} (hx2 : x ^ 2 = 1) :
-    IsElemAbelian2 (Subgroup.zpowers x) :=
-  CFSG.Quasithin.StabLat.isElemAbelian2_zpowers hx2
-
 theorem eq_zpowers_of_isElemAbelian2 (h : E9Z4Str X Tb P) {A : Subgroup (MulAut V)} (hAX : A ≤ X)
     (hA : IsElemAbelian2 A) {a : MulAut V} (ha : a ∈ A) (ha1 : a ≠ 1) :
     A = Subgroup.zpowers a := by
@@ -41,7 +36,7 @@ theorem isA2_iff (h : E9Z4Str X Tb P) {A : Subgroup (MulAut V)} :
     have hx1 : x ≠ 1 := fun e => by rw [e] at hx2; simp at hx2
     exact ⟨Subgroup.zpowers_le.mpr hx,
       fun e => hx1 (Subgroup.mem_bot.mp (e ▸ Subgroup.mem_zpowers x)),
-      isElemAbelian2_zpowers_of_sq (by rw [← hx2]; exact pow_orderOf_eq_one x)⟩
+      ASVolI.burnsideK312_AS_zpowers_elem (by rw [← hx2]; exact pow_orderOf_eq_one x)⟩
 
 theorem rAV_eq_two (h : E9Z4Str X Tb P) {A : Subgroup (MulAut V)} (hA : IsA2 X A) : rAV A = 2 := by
   obtain ⟨x, hx, hx2, rfl⟩ := h.isA2_iff.mp hA

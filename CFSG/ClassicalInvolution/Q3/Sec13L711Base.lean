@@ -15,10 +15,6 @@ namespace Q8Omega
 variable {G : Type} [Group G] [Finite G] {Ω : Set (Subgroup G)}
 
 omit [Finite G] in
-theorem isSylow2In_self {J : Subgroup G} (h2 : IsPGroup 2 J) : IsSylow2In J J :=
-  ⟨le_rfl, h2, fun _ hV _ hle => le_antisymm hV hle⟩
-
-omit [Finite G] in
 theorem eq_of_isSylow2In {J R : Subgroup G} (h2 : IsPGroup 2 J) (hR : IsSylow2In R J) : R = J :=
   (hR.eq_of_le h2 le_rfl hR.1).symm
 
@@ -32,7 +28,7 @@ theorem mem_RSet_iff {R : Subgroup G} : R ∈ RSet Ω ↔ R ∈ Ω := by
     obtain ⟨J, hJ, hRJ⟩ := exists_isSylow2In_of_mem_RSet hR
     rwa [eq_of_isSylow2In (hΩ.two J hJ) hRJ]
   · intro hR
-    exact mem_RSet_of_isSylow2In hR (isSylow2In_self (hΩ.two R hR))
+    exact mem_RSet_of_isSylow2In hR (e15b_isSylow2In_self (hΩ.two R hR))
 
 theorem isQuatSub {K : Subgroup G} (hK : K ∈ Ω) : IsQuatSub K :=
   Sec6Gen.isQuatSub_of_mem_RSet hΩ.hyp ((hΩ.mem_RSet_iff).mpr hK)

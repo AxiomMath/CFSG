@@ -6,6 +6,7 @@ public import CFSG.Mathlib.GroupTheory.PerfectCentralAut
 public import CFSG.LocalAnalysis.StandardType.GGTableBSymplecticBstar
 public import CFSG.LocalAnalysis.SeitzReduction.SporadicRefineSpAut
 public import CFSG.ClassicalGroups.Symplectic.Simple
+import CFSG.Mathlib.Algebra.Group.End
 
 public section
 

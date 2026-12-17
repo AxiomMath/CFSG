@@ -13,10 +13,8 @@ import CFSG.RankThree.PartOne.CTP.SU4EvenBridge
 import CFSG.LocalAnalysis.SectionRank.EvenCover.Unitary
 import CFSG.ClassicalInvolution.ModelFacts.LinearAutLift
 public import CFSG.Assembly.QuasithinDefs
-public import CFSG.Foundations
 public import CFSG.GroupTheory.Fitting.CharacteristicP
 public import CFSG.GroupTheory.SylowIntersectionControl.GomiChevLeviPackage
-public import CFSG.LieType.Universal.Spin.Roots
 public import CFSG.LocalAnalysis.AGLEmbedding.D1GlobalU
 public import CFSG.LocalAnalysis.AGLEmbedding.Reduction
 public import CFSG.LocalAnalysis.AGLEmbedding.TwoCoreObstruction
@@ -32,11 +30,11 @@ import CFSG.ClassicalInvolution.WeakCT.SpinMinus
 import CFSG.GH74.GLS.Classes
 import CFSG.GH74.Statements
 import CFSG.HardMathSupport.Cooperstein.Coordinator.LieInput.SpinMinusBlocks
-import CFSG.LieType.Universal.Spin
 import CFSG.Quasithin.Background.GoldschmidtRankOneFacts
 import CFSG.Quasithin.EmptyFaithful.GoldschmidtF112ListC
 import CFSG.Quasithin.H13.A5S1326
 import CFSG.Quasithin.H13.A5Top
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
 
 public section
 
@@ -48,15 +46,6 @@ open Subgroup CFSG.Open CFSG.AGLEmbedding CFSG.AGLEmbeddingD2.ParabLevi
   CFSG.HardMathSupport.Cooperstein.Coordinator.LieInput
   CFSG.AGLEmbeddingD2.McLaughlin.WeakBlockModuleData
 
-private theorem cartanB_ne_zero_iff {m : ℕ} {i j : Fin m} (hij : i ≠ j) :
-    cartanB m i j ≠ 0 ↔ i.val + 1 = j.val ∨ j.val + 1 = i.val := by
-  simp only [cartanB, Matrix.of_apply, ite_eq_right hij]
-  by_cases h : i.val + 1 = j.val ∨ j.val + 1 = i.val
-  · rw [ite_eq_left h]
-    exact ⟨fun _ => h, fun _ => by split_ifs <;> norm_num⟩
-  · rw [ite_eq_right h]
-    exact ⟨fun h0 => absurd rfl h0, fun h0 => absurd h0 h⟩
-
 private theorem nodeAdj_val_minus {n : ℕ} {F : Type} [Field F] {b c : F}
     (hirr : ∀ s : F, s ^ 2 + b * s + c ≠ 0) {C : Set (Fin (n - 1))} {i j : Fin (n - 1)}
     (h : NodeAdj (minusDatum n hirr) C i j) :
@@ -64,11 +53,6 @@ private theorem nodeAdj_val_minus {n : ℕ} {F : Type} [Field F] {b c : F}
   have h1 := (TauCeti.IsFiniteType.diagramGraph_adj_iff
     (isFiniteType_cartanB (n - 1))).mp h.2.2
   exact (cartanB_ne_zero_iff h1.1).mp h1.2
-
-private theorem odd_card_center_of_center_eq_bot {X : Type} [Group X]
-    (h : Subgroup.center X = ⊥) : Odd (Nat.card (Subgroup.center X)) := by
-  rw [h, Subgroup.card_eq_one.mpr rfl]
-  exact ⟨0, rfl⟩
 
 private theorem gomiLeviFactor_of_isQuasisimple_classical {X : Type} [Group X] [Finite X]
     (hq : CFSG.IsQuasisimple X) (hZ : Odd (Nat.card (Subgroup.center X)))
@@ -91,9 +75,9 @@ private theorem center_spinMinus_three_eq_bot {F K : Type} [Field F] [Finite F] 
   have hcSU : Subgroup.center (SU (unitaryInvolution K 2 f) 4) = ⊥ :=
     (Subgroup.map_eq_bot_iff_of_injective (H := Subgroup.center (SU (unitaryInvolution K 2 f) 4))
       (f := e'.toMonoidHom) e'.injective).mp (by
-        rw [map_center_mulEquiv e', hZbot])
+        rw [ComponentClassification.OuterAutomorphisms.center_map_equiv e', hZbot])
   exact (Subgroup.map_eq_bot_iff_of_injective (H := Subgroup.center (spinGroup (quadMinus 3 F b c)))
-    (f := e.toMonoidHom) e.injective).mp (by rw [map_center_mulEquiv e, hcSU])
+    (f := e.toMonoidHom) e.injective).mp (by rw [ComponentClassification.OuterAutomorphisms.center_map_equiv e, hcSU])
 
 private theorem gomiLeviFactor_runBlock {n : ℕ} {F : Type} [Field F] [Finite F] [CharP F 2]
     {b c : F} (hirr : ∀ s : F, s ^ 2 + b * s + c ≠ 0) {C : Set (Fin (n - 1))} {lo hi : ℕ}
@@ -171,9 +155,9 @@ theorem gomiLeviFactorsSpinMinus_holds :
     · have hs := isChevComponent_spinMinus hirr hk4
       change GomiLeviFactor ↥(leviM (minusDatum n hirr) C')
       exact gomiLeviFactor_lastRun hirr hk (by omega) hCeq hs.1
-        (odd_card_center_of_center_eq_bot
+        (heis_odd_card_center_of_eq_bot
           (CFSG.RankThree.PartOne.CTP.center_spinGroup_quadMinus_eq_bot hk4 hirr)) hs.2
-    · obtain ⟨f, hf1, hfcard⟩ := CFSG.AGLEmbedding.ParabHub.exists_card_eq_two_pow F
+    · obtain ⟨f, hf1, hfcard⟩ := StandardType.RankOneXfer.ggCard_eq_two_pow F
       let K := GaloisField 2 (2 * f)
       have hKcard : Nat.card K = (2 ^ f) ^ 2 := by
         rw [GaloisField.card _ _ (by omega), ← pow_mul, mul_comm]
@@ -184,6 +168,6 @@ theorem gomiLeviFactorsSpinMinus_holds :
       have hs := chev_spinMinus_three (F := F) (b := b) (c := c) hirr
       change GomiLeviFactor ↥(leviM (minusDatum n hirr) C')
       exact gomiLeviFactor_lastRun (k := 3) hirr (by norm_num) (by omega) hCeq hs.1
-        (odd_card_center_of_center_eq_bot (center_spinMinus_three_eq_bot hKcard e)) hs.2
+        (heis_odd_card_center_of_eq_bot (center_spinMinus_three_eq_bot hKcard e)) hs.2
 
 end CFSG.GroupTheory

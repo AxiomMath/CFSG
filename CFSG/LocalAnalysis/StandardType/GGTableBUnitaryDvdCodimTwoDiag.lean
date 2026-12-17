@@ -108,7 +108,7 @@ theorem exists_ratio (hK : Nat.card K = (2 ^ n) ^ 2) {p : ℕ} (hp : p.Prime) (h
       rw [hν, Pi.one_apply, mul_inv_eq_one] at h1
       exact h1
     have hs : diagHom d (τf a) = Matrix.GeneralLinearGroup.scalar (Fin d) (τf a k₀) :=
-      diagHom_eq_scalar_iff.mpr hc
+      HardMathSupport.Timmesfeld.LinearRank.diagHom_eq_scalar_iff.mpr hc
     have hz : diagHom d (τf a) ∈ LargeEvenScalars (Fin d) K := ⟨τf a k₀, hs.symm⟩
     apply Subtype.ext
     rw [← hρDn a, Subgroup.coe_one]
@@ -195,7 +195,7 @@ theorem endNode_of_ratio (hK : Nat.card K = (2 ^ n) ^ 2) (hd : 5 ≤ d) (hq : 2 
       have hj' : ((a₁ : Ab) : MulAut _) j = j := by
         rw [ha₁]
         exact mem_ggFix.mp (hcomp.1 hj)
-      exact apply_eq_of_mem_zpowers hmem hj'
+      exact LocalAnalysis.GLTheoremA.FP.fix_of_mem_zpowers hmem hj'
 
 include h in
 theorem endNode_of_eq (hK : Nat.card K = (2 ^ n) ^ 2) {p : ℕ} (hp : p.Prime)

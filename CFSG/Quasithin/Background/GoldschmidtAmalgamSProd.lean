@@ -39,6 +39,8 @@ public import Mathlib.Tactic.NormNum.RealSqrt
 public import Mathlib.Tactic.Polynomial.Basic
 public import Mathlib.Tactic.ReduceModChar
 public import Mathlib.Topology.Sheaves.Init
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod_2
 
 public section
 
@@ -58,13 +60,10 @@ namespace ProdStr
 
 variable {A K : Subgroup E} {ε : E}
 
-theorem zmod_cases : ∀ a : Multiplicative (ZMod 2), a = 1 ∨ a = Multiplicative.ofAdd 1 := by
-  decide
-
 def epsHom (h : ProdStr A K ε) : Multiplicative (ZMod 2) →* ↥A :=
   MonoidHom.mk' (fun e => if e = 1 then 1 else ⟨ε, h.mem⟩) (by
     intro a b
-    rcases zmod_cases a with rfl | rfl <;> rcases zmod_cases b with rfl | rfl
+    rcases zmodTwo_cases a with rfl | rfl <;> rcases zmodTwo_cases b with rfl | rfl
     · simp
     · simp
     · simp
@@ -81,7 +80,7 @@ theorem epsHom_one (h : ProdStr A K ε) : h.epsHom (Multiplicative.ofAdd 1) = �
 def iotaHom (h : ProdStr A K ε) : Multiplicative (ZMod 2) × ↥K →* ↥A :=
   MonoidHom.noncommCoprod h.epsHom (Subgroup.inclusion h.le) (by
     intro e k
-    rcases zmod_cases e with rfl | rfl
+    rcases zmodTwo_cases e with rfl | rfl
     · simp
     · rw [h.epsHom_one]
       exact Subtype.ext (h.central k.1 (h.le k.2)).symm)
@@ -97,7 +96,7 @@ noncomputable def iota (h : ProdStr A K ε) : Multiplicative (ZMod 2) × ↥K �
       rw [injective_iff_map_eq_one]
       rintro ⟨e, k⟩ hek
       rw [iotaHom_apply] at hek
-      rcases zmod_cases e with rfl | rfl
+      rcases zmodTwo_cases e with rfl | rfl
       · simp only [map_one, one_mul] at hek
         have h1 := congrArg Subtype.val hek
         have : k = 1 := Subtype.ext (by simpa using h1)
@@ -208,7 +207,7 @@ theorem of_hom (A : Subgroup E) {ε : E} (hε : ε ∈ A) (hsq : ε * ε = 1)
     exact absurd h2 (by decide)
   split := by
     intro g hg
-    rcases zmod_cases (V ⟨g, hg⟩) with h1 | h1
+    rcases zmodTwo_cases (V ⟨g, hg⟩) with h1 | h1
     · exact Or.inl ⟨⟨g, hg⟩, h1, rfl⟩
     · right
       refine ⟨⟨ε, hε⟩ * ⟨g, hg⟩, ?_, rfl⟩

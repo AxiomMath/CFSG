@@ -18,16 +18,6 @@ namespace TypeDDatum
 
 attribute [-instance] instAddCommGroupOfIsSimpleAddGroupOfIsNilpotent
 
-private lemma tbD_permAut_conj_sgnAut {m p : ℕ} (τ : Equiv.Perm (Fin m)) (j : Fin m) :
-    (permAut (p := p) τ * sgnAut (p := p) j * (permAut (p := p) τ)⁻¹ :
-      MulAut (Fin m → Multiplicative (ZMod p))) = sgnAut (p := p) (τ j) := by
-  have hu : ∀ f i, toAdd (permAut (p := p) τ f (τ i)) = (1 : ZMod p) * toAdd (f i) := by
-    intro f i
-    rw [permAut_apply]; simp
-  have h := IsSignedPerm.mul_sgnAut (p := p) (u := permAut (p := p) τ) (π := τ)
-    (ε := fun _ => 1) hu j
-  rw [h, mul_assoc, mul_inv_cancel, mul_one]
-
 theorem tbD_map_conj_evenSignedSupportedAut {m p : ℕ} [Fact p.Prime]
     (S : Finset (Fin m)) (τ : Equiv.Perm (Fin m)) :
     (evenSignedSupportedAut m p S).map (MulAut.conj (permAut (p := p) τ)).toMonoidHom =

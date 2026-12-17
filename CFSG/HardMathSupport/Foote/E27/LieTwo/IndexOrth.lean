@@ -2,6 +2,7 @@ module
 
 public import CFSG.HardMathSupport.Foote.E27.LieTwo.OrthKills
 public import CFSG.HardMathSupport.Foote.E27.LieTwo.IndexSp
+import CFSG.Mathlib.Data.Nat.Prime.Defs
 
 public section
 

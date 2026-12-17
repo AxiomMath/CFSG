@@ -26,7 +26,7 @@ theorem s16t_false_of_case153_1 (D : Data G) (h1217 : R1217 D) {V L : Subgroup G
     have := s16c1610_rk_natOmegaMinus (by norm_num) hnat
     rwa [hw] at this
   rcases hc.concl168 with h | h | h | h | h | h | h | h | h | h | h
-  · have := s16c167_card_isAlt_six h.2.1
+  · have := s16t3_card_of_isAlt_six h.2.1
     omega
   · obtain ⟨-, ⟨L₀, -, hshape⟩, -⟩ := h
     rcases hshape with ⟨n, hn5, hn11, -, hA, -⟩ | ⟨m, hm3, hm5, -, hL, -⟩ | ⟨-, hS, -⟩ |
@@ -50,12 +50,12 @@ theorem s16t_false_of_case153_1 (D : Data G) (h1217 : R1217 D) {V L : Subgroup G
     omega
   · obtain ⟨p, r, hp, -, hat, -, -⟩ := h
     rcases hp with rfl | rfl
-    · have h3 := s16c167_card_isElemAbelianOfRank hat
+    · have h3 := s1614e3_card_ieor hat
       have hodd : Odd (3 ^ r) := Odd.pow (by decide)
       rw [← h3, hcard] at hodd
       revert hodd
       decide
-    · have h3 := s16c167_card_isElemAbelianOfRank hat
+    · have h3 := s1614e3_card_ieor hat
       have hodd : Odd (7 ^ r) := Odd.pow (by decide)
       rw [← h3, hcard] at hodd
       revert hodd

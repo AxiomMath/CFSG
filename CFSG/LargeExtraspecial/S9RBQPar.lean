@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LargeExtraspecial.S9PA
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -39,10 +40,10 @@ theorem exists_spRho_one_mem_LmodN_pgl25 (H : Hyp4 S g) (C : Cons311 S g) {t : S
     obtain ⟨w, hw⟩ : ∃ w, β (d + β d b • aV ht) w ≠ 0 := by
       by_contra! hcon
       exact hd' (hnd.1 _ hcon)
-    have hw1 : β (d + β d b • aV ht) w = 1 := zmod2_eq_one_of_ne_zero hw
+    have hw1 : β (d + β d b • aV ht) w = 1 := zmod_two_eq_one hw
     simp only [map_add, map_smul, LinearMap.add_apply, LinearMap.smul_apply, smul_eq_mul] at hw1
     refine ⟨w + β (aV ht) w • b, ?_, ?_⟩
-    · simp only [map_add, map_smul, smul_eq_mul, hab, mul_one, zmod2_add_self]
+    · simp only [map_add, map_smul, smul_eq_mul, hab, mul_one, Quasithin.G11.g12_add_self]
     · simp only [map_add, map_smul, smul_eq_mul]
       rw [mul_comm]
       exact hw1
@@ -73,7 +74,7 @@ theorem exists_spRho_one_mem_LmodN_pgl25 (H : Hyp4 S g) (C : Cons311 S g) {t : S
   · refine ⟨x, hax, ?_⟩
     have hmul := (Subgroup.mul_mem_iff_of_index_two hidx
       (a := ⟨spRho hβ hax 0, spRho_mem_spPointRadical hβ hax 0⟩)
-      (b := ⟨_, spTransvection_mem_U hβ (aV ht)⟩)).mpr
+      (b := ⟨_, spTransvection_mem_spPointRadical hβ (aV ht)⟩)).mpr
       (iff_of_false (fun h' => hxE h') (fun h' => hP.tau_not_mem h'))
     rw [spRho_one_eq]
     exact hmul

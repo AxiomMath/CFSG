@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.RankThreeTheoremC.Generic41Spor.SecondPointWAux
 public import CFSG.LocalAnalysis.RankThreeTheoremC.Generic41Spor.SecondPointPSL2
 public import CFSG.LocalAnalysis.RankThreeTheoremC.Generic41Spor.A10Defs
 import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.SmallRankOneLinTwo
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -31,7 +32,7 @@ theorem spw_normalizerPowers_of_equiv {p : ℕ} [Fact p.Prime] {Q K : Type} [Gro
   obtain ⟨n', hn', hnt⟩ := h (Sylow.mapSurjective (f := e.toMonoidHom) e.surjective S) (e t)
     (by rw [hS]; exact ⟨t, ht, rfl⟩) (by simpa using ht1) k hk
   refine ⟨e.symm n', ?_, ?_⟩
-  · rw [← psl2_mem_normalizer_map e, MulEquiv.apply_symm_apply]
+  · rw [← mem_normalizer_map_mulEquiv e, MulEquiv.apply_symm_apply]
     rwa [hS] at hn'
   · apply e.injective
     simpa [map_pow] using hnt

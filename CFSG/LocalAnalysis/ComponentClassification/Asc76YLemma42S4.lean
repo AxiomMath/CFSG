@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentClassification.Asc76YLemma43
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
 
 public section
 
@@ -29,23 +30,6 @@ theorem IsDihedralRot.conj_eq_of_gen {U R : Subgroup G} (h : IsDihedralRot U R) 
     _ = (r * s * r⁻¹) * (r * (s⁻¹ * x) * r⁻¹) := by rw [h2, hU _ hsx]
     _ = r * x * r⁻¹ := by group
 
-omit [Finite G] in
-theorem eq_or_eq_inv_of_orderOf_four {ρ y : G} (hρo : orderOf ρ = 4) (hy : y ∈ zpowers ρ)
-    (hyy : y * y ≠ 1) : y = ρ ∨ y = ρ⁻¹ := by
-  obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.mp hy
-  rw [← zpow_mod_orderOf, hρo] at hyy ⊢
-  have h4 : ρ ^ (4 : ℤ) = 1 := by
-    rw [show (4 : ℤ) = ((4 : ℕ) : ℤ) by norm_num, zpow_natCast, ← hρo, pow_orderOf_eq_one]
-  have hk4 : k % ((4 : ℕ) : ℤ) < 4 := Int.emod_lt_of_pos k (by norm_num)
-  have hk0 : 0 ≤ k % ((4 : ℕ) : ℤ) := Int.emod_nonneg k (by norm_num)
-  interval_cases h : k % ((4 : ℕ) : ℤ)
-  · exact absurd (by simp) hyy
-  · left; simp
-  · exfalso; apply hyy
-    rw [← zpow_add]; norm_num [h4]
-  · right
-    rw [show (3 : ℤ) = 4 + (-1) by norm_num, zpow_add, h4, one_mul, zpow_neg, zpow_one]
-
 theorem IsDihedralRot.exists_inner {U R Q : Subgroup G} (h : IsDihedralRot U R)
     (hU4 : Nat.card U = 4) (hQR : Q ≤ R) (hQU : ¬ Q ≤ U) (hQ2 : ∀ q ∈ Q, q * q = 1) {v : G}
     (hvR : v ∈ normalizer (R : Set G)) (hvQ : v ∈ normalizer (Q : Set G)) :
@@ -67,7 +51,7 @@ theorem IsDihedralRot.exists_inner {U R Q : Subgroup G} (h : IsDihedralRot U R)
       exact absurd this (by norm_num)
     exact (hzuniq _ (mul_mem hρU hρU) h1).resolve_left h2
   have hvρ : v * ρ * v⁻¹ = ρ ∨ v * ρ * v⁻¹ = ρ⁻¹ := by
-    apply eq_or_eq_inv_of_orderOf_four hρo
+    apply ClassicalInvolution.Q3.Sec13.EndHyp.e16e2_eq_or_inv hρo
     · rw [hρ]; exact (mem_normalizer_iff.mp hvU ρ).mp hρU
     · intro h'
       apply h.gen_mul_self_ne_one (hρo.trans hU4.symm)
@@ -144,25 +128,6 @@ theorem IsDihedralRot.sq_centralizes {U R : Subgroup G} (h : IsDihedralRot U R)
       · rw [h1]; group
       · rw [h1, ← hzc x hx]
         group
-
-omit [Finite G] in
-theorem mem_normalizer_zpowers {v x : G} (h : x * v = v * x) :
-    x ∈ normalizer (zpowers v : Set G) :=
-  mem_normalizer_of_commute' fun u hu => by
-    obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.mp hu
-    exact ((Commute.zpow_left (Commute.symm h) k)).eq
-
-theorem ne_bot_of_even {V M : Subgroup G} (hV : IsSylowOf 2 V M) (heven : Even (Nat.card M)) :
-    V ≠ ⊥ := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  intro hbot
-  have h1 := hV.card_eq
-  rw [hbot, card_bot] at h1
-  have h2 : 0 < (Nat.card M).factorization 2 :=
-    Nat.prime_two.factorization_pos_of_dvd Nat.card_pos.ne' (even_iff_two_dvd.mp heven)
-  have h3 : 2 ≤ 2 ^ (Nat.card M).factorization 2 :=
-    le_trans (le_of_eq (pow_one 2).symm) (Nat.pow_le_pow_right (by norm_num) h2)
-  omega
 
 theorem sylowNormalizes_of_not_twoNil (h22 : Asc76Lemma22) (hΩ : Assumption41 Ω)
     {K J : Subgroup G} (hK : K ∈ Ω) (hJ : J ∈ Ω) (hlayer : twoPrimeLayerIn K = oddCoreIn K)
@@ -257,9 +222,9 @@ theorem sylowNormalizes_of_not_twoNil (h22 : Asc76Lemma22) (hΩ : Assumption41 �
     have hA2 : Nat.card (R ⊓ normalizer (V : Set G) : Subgroup G) = 2 :=
       (hs.card_inf_normalizer h22 hΩ).trans hV2
     have hrN : r ∈ R ⊓ normalizer (V : Set G) := mem_inf.mpr ⟨hrR, hzpow ▸
-      mem_normalizer_zpowers hrv⟩
+      LocalAnalysis.UniquenessCase.UC22.R847O3.mem_normalizer_zpowers_of_mul_comm hrv⟩
     have hzN : z ∈ R ⊓ normalizer (V : Set G) := mem_inf.mpr ⟨hU.le hzU, hzpow ▸
-      mem_normalizer_zpowers hzv⟩
+      LocalAnalysis.UniquenessCase.UC22.R847O3.mem_normalizer_zpowers_of_mul_comm hzv⟩
     have hr1 : r ≠ 1 := fun h' => hrU (h' ▸ U.one_mem)
     have hrz : r ≠ z := fun h' => hrU (h' ▸ hzU)
     have h4 := card_fourGroup hrr hzz (hzc r hrR) hr1 hz1 hrz

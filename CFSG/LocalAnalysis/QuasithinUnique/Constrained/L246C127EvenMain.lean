@@ -12,22 +12,6 @@ open CFSG.Open CFSG.Quasithin
 
 namespace L246C127
 
-theorem exists_conj_of_isSylowTwoOf' {X : Type} [Group X] [Finite X] {S₁ S₂ : Subgroup X}
-    (h₁ : IsSylowTwoOf S₁ ⊤) (h₂ : IsSylowTwoOf S₂ ⊤) :
-    ∃ g : X, S₁.map (MulAut.conj g).toMonoidHom = S₂ := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have hidx : ∀ S : Subgroup X, IsSylowTwoOf S ⊤ → ¬ 2 ∣ S.index := by
-    intro S hS
-    have := hS.2.2
-    rwa [show (S.subgroupOf ⊤).index = S.index from Subgroup.relIndex_top_right S] at this
-  let P₁ : Sylow 2 X := h₁.2.1.toSylow (hidx S₁ h₁)
-  let P₂ : Sylow 2 X := h₂.2.1.toSylow (hidx S₂ h₂)
-  obtain ⟨g, hg⟩ := MulAction.exists_smul_eq X P₁ P₂
-  refine ⟨g, ?_⟩
-  have h := congrArg (fun T : Sylow 2 X => (T : Subgroup X)) hg
-  rw [Sylow.coe_subgroup_smul, Subgroup.pointwise_smul_def] at h
-  exact h
-
 theorem isSylowTwoOf_top_map_subgroupOf {N X : Type} [Group N] [Group X] {Lb Q : Subgroup N}
     (e : Lb ≃* X) (hQ : IsSylowTwoOf Q Lb) :
     IsSylowTwoOf ((Q.subgroupOf Lb).map e.toMonoidHom) ⊤ := by
@@ -46,7 +30,7 @@ theorem core_abstract {X : Type} [Group X] [Finite X] (hX : IsSimpleGroup X) {D 
     (hD : IsSylowTwoOf D ⊤) (hover : ∀ Y : Subgroup X, D ≤ Y → Y = ⊤ ∨ CharTwo Y)
     {T K : Subgroup X} (hT : IsSylowTwoOf T ⊤) (hK : Good2 ↥K) (hKtop : K ≠ ⊤)
     (hsub : IsSubnormal K (K ⊔ T)) : False := by
-  obtain ⟨g, hg⟩ := exists_conj_of_isSylowTwoOf' hT hD
+  obtain ⟨g, hg⟩ := H13.L32A.C.SkPf.exists_map_conj_eq hT hD
   set e : X →* X := (MulAut.conj g).toMonoidHom with he
   have hinj : Function.Injective e := (MulAut.conj g).injective
   set K' := K.map e with hK'

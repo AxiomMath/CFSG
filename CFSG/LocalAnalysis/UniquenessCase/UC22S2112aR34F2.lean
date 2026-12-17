@@ -21,6 +21,7 @@ import CFSG.LocalAnalysis.UniquenessCase.UC22P2214b
 import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Section23.QuotInfBar2
 import CFSG.GroupTheory.PRankBound
 import CFSG.Adapters.TauCetiExceptional.ReeCatalog
+import CFSG.Shared.Open.Defs_8
 
 public section
 
@@ -132,7 +133,7 @@ theorem uc22s2112r34_false_f2_of_two_le (hKF1 : KFieldAutOdd) (hKS : KFunSplit)
   obtain ⟨P, ψ, hψ, hperm⟩ := uc22s2112r34_exists_innerHom_permutes hZ hRN
     (fun x hx => uc22s2112r34_inner_of_mem hKF1 hKF7 hH c hL hp hp2 hadm hX hA1 hRee hpσ hMs hpN
       hBN hfaith hr hr5 hrg hrN hRB hRr hx)
-    (uc22p2214_isSylowOf_inf D.sylowM hL.1) D.sylowM.isPGroup hRT
+    (ABGLocalTools.IsSylowOf.inf_of_isSubnormal D.sylowM hL.1) D.sylowM.isPGroup hRT
   have hψinj : Function.Injective ψ := by
     rw [injective_iff_map_eq_one]
     intro x hx

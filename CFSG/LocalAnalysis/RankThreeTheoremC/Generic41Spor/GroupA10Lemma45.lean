@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.RankThreeTheoremC.Generic41Spor.A10Defs
 public import CFSG.LocalAnalysis.RankThreeTheoremC.Generic41Spor.GroupA10
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
 
 public section
 

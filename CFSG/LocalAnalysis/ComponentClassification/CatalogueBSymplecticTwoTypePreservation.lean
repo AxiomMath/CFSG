@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentClassification.CatalogueBSymplecticTwoRadical
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
 
 public noncomputable section
 
@@ -20,8 +21,8 @@ theorem map_planeStabilizer_notMem_pointParabolics [Finite K] (hodd : ringChar K
   set β := (MulAut.conj (proj 2 K g))⁻¹ * α with hβdef
   have hβ : (projStabilizer 2 K (flag 2 K 2)).map β.toMonoidHom =
       projStabilizer 2 K (flag 2 K 1) := by
-    rw [hβdef, map_toMonoidHom_mul, hαL, ← hg, projStabilizer_map_spAct, ← map_toMonoidHom_mul,
-      inv_mul_cancel, map_toMonoidHom_one]
+    rw [hβdef, map_mulAut_mul, hαL, ← hg, projStabilizer_map_spAct, ← map_mulAut_mul,
+      inv_mul_cancel, LieType.Chevalley.map_mulAut_one]
   obtain ⟨A, -, hAnorm, hAp, hAcomm, hAcard⟩ :=
     exists_abelian_normal_le_planeStabilizer (K := K) ℓ
   refine not_abelian_normal_le_pointStabilizer hodd ℓ (A.map β.toMonoidHom) ?_ (hAp.map _) ?_ ?_

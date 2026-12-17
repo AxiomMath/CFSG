@@ -4,6 +4,8 @@ public import CFSG.Quasithin.EmptyFaithful.S152Y24
 public import CFSG.Quasithin.Background.C1PackS15348
 import CFSG.LocalAnalysis.QuasithinUnique.CharTwoTransport
 public import CFSG.Sporadic.Schreier.J4SSylowBase
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.LocalAnalysis.QuasithinUnique.Defs
 
 public section
 
@@ -48,7 +50,7 @@ theorem normalizes_of_commutator_le {X Y P : Subgroup G} (hP : IsPGroup 2 P)
     simpa [mul_assoc] using this
   have hO : X = oTwoUpper (X ⊔ P) :=
     eq_oTwoUpper_of_pow_mem le_sup_left
-      (fun x hx => C1Pack153.exists_pow_mem_of_mem_sup_two hP hPX hx) hX
+      (fun x hx => exists_two_pow_mem_of_mem_sup hP hPX hx) hX
   intro y hy
   have := normalizer_le_normalizer_oTwoUpper (X ⊔ P) (hYN hy)
   rwa [← hO] at this
@@ -67,7 +69,7 @@ theorem stageLemma15207_of_15203 (h3 : StageLemma15203) : StageLemma15207 := by
   have hunique : IsUniqueM (yOf152 T Mc M ⊔ T) M := by
     refine ⟨⟨hY₁.unique.1.1, sup_le hYM hTM⟩, fun M' hM' => ?_⟩
     exact hY₁.unique.2 M' ⟨hM'.1, hle.trans hM'.2⟩
-  have hSyl : IsSylowTwoOf T M := isSylowTwoOf_of_le151 hs.qtfe.sylow hTM
+  have hSyl : IsSylowTwoOf T M := isSylowTwoOf_of_isSylowTwo hs.qtfe.sylow hTM
   have hPT : pCoreOf 2 M ≤ T := pCoreOf_le_of_isSylowTwoOf hSyl
   have hP2 : IsPGroup 2 (pCoreOf 2 M) := pCoreOf_isPGroup 2 M
   have hPM : M ≤ Subgroup.normalizer (pCoreOf 2 M : Set G) := le_normalizer_pCoreOf 2 M
@@ -96,7 +98,7 @@ theorem stageLemma15207_of_15203 (h3 : StageLemma15203) : StageLemma15207 := by
       C1Pack153.pCoreOf_ne_bot_of_normal hCT le_sup_left hXn hX1 hXO.symm
     have hloc : IsTwoLocal (Subgroup.normalizer (pCoreOf 2 X : Set G)) :=
       ⟨pCoreOf 2 X, hne, pCoreOf_isPGroup 2 X, rfl⟩
-    obtain ⟨M', hM'max, hM'le⟩ := exists_maxTwoLocal_ge hloc
+    obtain ⟨M', hM'max, hM'le⟩ := H13.NQBlock.exists_maxTwoLocal_ge_of_isTwoLocal hloc
     have hNle : Subgroup.normalizer (X : Set G) ≤ M' :=
       (normalizer_le_normalizer_pCoreOf (r := 2) X).trans hM'le
     have hM'eq : M' = M :=

@@ -3,6 +3,7 @@ module
 public import CFSG.ClassicalInvolution.Asc77.AscIH8Bridge
 public import CFSG.ClassicalInvolution.SmallCases.NDB5Sec
 public import CFSG.ClassicalInvolution.SmallCases.NDB5dAct
+import CFSG.Mathlib.FieldTheory.Finite.GaloisField
 
 public section
 
@@ -61,7 +62,7 @@ theorem exists_commuting_lifts (hp2 : p ≠ 2) {s z₁ z₂ : G} {Φ : Set (Subg
       secComponentHom hN D j₀ x₁ = oddQuotMk s ⟨z₁, hz₁C⟩ ∧
         secComponentHom hN D j₀ x₂ = oddQuotMk s ⟨z₂, hz₂C⟩ := by
   set ψ := secComponentHom hN D j₀ with hψ
-  have hodd : Odd (Nat.card (GaloisField p (D.exp j₀))) := WC.odd_card_galoisField hp2 h5
+  have hodd : Odd (Nat.card (GaloisField p (D.exp j₀))) := odd_card_galoisField hp2 h5
   obtain ⟨e₁⟩ := ModelFacts.nonempty_equiv_sl2_of_mem_fundamentalSubgroups hp2 (D.isFundTag j₀)
     (D.admissible j₀) hG2 hD4 hR₁
   obtain ⟨e₂⟩ := ModelFacts.nonempty_equiv_sl2_of_mem_fundamentalSubgroups hp2 (D.isFundTag j₀)
@@ -74,8 +75,8 @@ theorem exists_commuting_lifts (hp2 : p ≠ 2) {s z₁ z₂ : G} {Φ : Set (Subg
     ModelFacts.fundPerfect_core (D.tag j₀) (D.rank j₀) p (D.exp j₀) hp2 (D.isFundTag j₀)
       (D.admissible j₀) h4 _ hR
   have hconj : conjSub (sl2Inv e₂) R₁ = R₁ := by
-    refine RouteD.eq_of_map_eq_of_perfect ψ hker (ih8_perfect_conjSub (hper hR₁) _) (hper hR₁) ?_
-    rw [S.map_conjSub, himg₁, hx₂, hz₂L₁]
+    refine RouteD.eq_of_map_eq_of_perfect ψ hker (Asc77.conjSub_le_commutator (hper hR₁) _) (hper hR₁) ?_
+    rw [RouteD.map_conjSub_eq, himg₁, hx₂, hz₂L₁]
   have hmem : sl2Inv e₂ * sl2Inv e₁ * (sl2Inv e₂)⁻¹ ∈ R₁ := by
     have h0 : sl2Inv e₂ * sl2Inv e₁ * (sl2Inv e₂)⁻¹ ∈ conjSub (sl2Inv e₂) R₁ :=
       ⟨sl2Inv e₁, sl2Inv_mem e₁, rfl⟩

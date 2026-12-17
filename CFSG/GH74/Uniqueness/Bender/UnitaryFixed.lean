@@ -34,12 +34,13 @@ public import CFSG.LocalAnalysis.ComponentInitial.OrthogonalReflectionSplitting
 public import CFSG.LocalAnalysis.ComponentInitial.OrthogonalStandardFormsRegular
 public import CFSG.LocalAnalysis.ProperTwoGeneratedCore.LocalCriterionDenominatorCyclic
 public import CFSG.LocalAnalysis.ShultStronglyClosedTI.SuzukiModelPointStructure
-public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.External.Huppert.IV.theorem_5_4
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Defs
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.FiniteFieldFixedSubfieldCard
 public import TauCeti.LinearAlgebra.Dimension.IsQuadraticExtension
 public import TauCeti.LinearAlgebra.QuadraticForm.OrthogonalBasis
 public import TauCeti.LinearAlgebra.QuadraticForm.OrthogonalGroup.LowRank
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
+import CFSG.Shared.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup_3
 
 public section
 
@@ -183,7 +184,7 @@ theorem eq_one_or_eq_of_centralizes (hq : ¬(3 = 3 ∧ 2 ^ f = 2)) {φ : E ≃+*
     (hβfix : ∀ g : matrixIsometryGroup (1 : Matrix (Fin 3) (Fin 3) h.fixedField),
       β (fixedIsometryProj h (map_one_subtype h) g) = fixedIsometryProj h (map_one_subtype h) g) :
     β = 1 ∨ β = primeFormFieldAut h isPrimeFormGram_one φ := by
-  have hcharF : CharP h.fixedField 2 := fixedField_charP h
+  have hcharF : CharP h.fixedField 2 := Quasithin.H13.U4Par.charP_fixedField h
   have hfinF : Finite h.fixedField := fixedField_finite h
   have hcan : IsCanonicalGram (((1 : GL (Fin 3) h.fixedField) : Matrix (Fin 3) (Fin 3)
       h.fixedField)) := by
@@ -255,7 +256,7 @@ theorem eq_one_or_eq_of_centralizes (hq : ¬(3 = 3 ∧ 2 ^ f = 2)) {φ : E ≃+*
       have h3 := congrArg e h2'
       rw [map_mul, map_mul, MulEquiv.apply_symm_apply] at h3
       exact h3.symm
-    rw [sl2_center_eq_bot', Subgroup.mem_bot] at hz
+    rw [ShultStronglyClosedTI.linearCover_sl_center_eq_bot, Subgroup.mem_bot] at hz
     exact e.injective (hz.trans (map_one e).symm)
   have hφ'mem : φ' ∈ Subgroup.zpowers φ := mem_zpowers_of_fixedRestrict_eq_one h hφ hfr
   have hφφ : φ * φ = 1 := RingEquiv.ext fun x => by
@@ -292,9 +293,6 @@ open CFSG.BenderSuzuki CFSG.ShultStronglyClosedTI CFSG.Assembly.LowTwoRank
 abbrev UnitaryModelP (n : ℕ) (hU : UnitaryFieldData 2 n (GaloisField 2 (2 * n))) : Type :=
   primeFormP hU ((1 : GL (Fin 3) (GaloisField 2 (2 * n))) :
     Matrix (Fin 3) (Fin 3) (GaloisField 2 (2 * n)))
-
-theorem unitaryFieldData_gf {n : ℕ} (hn : 1 ≤ n) : UnitaryFieldData 2 n (GaloisField 2 (2 * n)) :=
-  ⟨Nat.prime_two, hn, GaloisField.card 2 (2 * n) (by omega)⟩
 
 theorem BenderType.exists_outer_model_unitary {K : Type*} [Group K] {n e : ℕ}
     (h : BenderType K n 3 e) (α : MulAut K) (hα : α * α = 1)
@@ -362,7 +360,7 @@ theorem BenderType.fixed_unitary {K : Type*} [Group K] {n e : ℕ} (h : BenderTy
     cases h with
     | unitary n hn e => exact ⟨hn, ⟨e⟩⟩
   have hfk : Finite hU.fixedField := fixedField_finite hU
-  have hchar : CharP hU.fixedField 2 := fixedField_charP hU
+  have hchar : CharP hU.fixedField 2 := Quasithin.H13.U4Par.charP_fixedField hU
   have hC : IsPrimeFormGram (1 : GL (Fin 3) (GaloisField 2 (2 * n))) := isPrimeFormGram_one
   have hCl : (((1 : GL (Fin 3) hU.fixedField) : Matrix (Fin 3) (Fin 3) hU.fixedField)).map
       hU.fixedField.subtype = (((1 : GL (Fin 3) (GaloisField 2 (2 * n))) :

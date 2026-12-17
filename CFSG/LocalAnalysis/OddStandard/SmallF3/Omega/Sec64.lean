@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec64Datum
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec64Core
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec64Conj
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
 
 public section
 
@@ -14,16 +15,6 @@ namespace CFSG.OddStandard.SmallF3.Omega
 open Subgroup CFSG.Blueprint
 
 variable {G : Type} [Group G]
-
-private theorem sec64_cyclic_comm' {U : Subgroup G} (hU : IsCyclic ↥U) {a b : G} (ha : a ∈ U)
-    (hb : b ∈ U) : a * b = b * a := by
-  obtain ⟨g, hg⟩ := hU.exists_generator
-  obtain ⟨i, hi⟩ := Subgroup.mem_zpowers_iff.mp (hg ⟨a, ha⟩)
-  obtain ⟨j, hj⟩ := Subgroup.mem_zpowers_iff.mp (hg ⟨b, hb⟩)
-  have h : (⟨a, ha⟩ : ↥U) * ⟨b, hb⟩ = ⟨b, hb⟩ * ⟨a, ha⟩ := by
-    rw [← hi, ← hj]
-    exact zpow_mul_comm g i j
-  exact congrArg Subtype.val h
 
 theorem sec64_transfer [Finite G] (h33 : Asc82Lemma33) (h63 : Asc82Lemma63)
     (hE8 : Asc82Case64E8) {t : G} {L : Subgroup G} (hS : Sec3SettingLB G t L)
@@ -76,7 +67,7 @@ theorem sec64_transfer [Finite G] (h33 : Asc82Lemma33) (h63 : Asc82Lemma63)
     simp only [Subgroup.mem_inf]
     refine ⟨fun h => ⟨h.1.1, h.2⟩, fun h => ⟨⟨h.1, ?_⟩, h.2⟩⟩
     exact Subgroup.mem_centralizer_singleton_iff.mpr
-      (sec64_cyclic_comm' hUcyc hyU h).symm
+      (mul_comm_of_isCyclic hUcyc hyU h).symm
   have hAltTri := hAlt
   have hTri : Sec64Tri T (centralizer (Y : Set G)) y := by
     unfold Sec64Tri

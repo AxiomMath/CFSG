@@ -1,6 +1,7 @@
 module
 
 public import CFSG.RankThree.GF2n.Smith81.OrthE1TripleCoord
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -364,7 +365,9 @@ theorem rank_psiMat_uf (κ c : K) (F : Matrix.SpecialLinearGroup (Fin 2) K) {r :
       · exact ⟨lamE κ x2, rfl⟩
     have := Submodule.finrank_mono hspan
     rw [finrank_span_eq_card hli] at this
-    simpa [Matrix.rank] using this
+    rw [Fintype.card_fin] at this
+    rw [← Matrix.finrank_range_mulVecLin]
+    exact this
 
 theorem sympPair_psiMat_uf (κ c : K) (F : Matrix.SpecialLinearGroup (Fin 2) K) (r : Fin 2 → K) :
     sympPair 2 K (lamE κ ![0, r]) (psiMat κ (act0E (unipSL c) * act1E F) *ᵥ lamE κ ![0, r]) =
@@ -418,28 +421,6 @@ theorem c_eq_kappa (hKF11a : Sp4InvolutionStatement) [Finite K] (hK : 4 ≤ Nat.
 
 end Element
 
-theorem exists_two_ne_one {G : Type*} [Group G] (H : Subgroup G) (h3 : 3 ≤ Nat.card H) :
-    ∃ a ∈ H, ∃ b ∈ H, a ≠ 1 ∧ b ≠ 1 ∧ a ≠ b := by
-  by_contra hcon
-  push Not at hcon
-  have hle : Nat.card H ≤ 2 := by
-    by_cases hb : ∃ a ∈ H, a ≠ 1
-    · obtain ⟨a, ha, ha1⟩ := hb
-      have hsub : (H : Set G) ⊆ {1, a} := by
-        intro n hn
-        by_cases hn1 : n = 1
-        · simp [hn1]
-        · simp [hcon n hn a ha hn1 ha1]
-      calc Nat.card H = (H : Set G).ncard := (Nat.card_coe_set_eq _)
-        _ ≤ ({1, a} : Set G).ncard := Set.ncard_le_ncard hsub (Set.toFinite _)
-        _ ≤ ({a} : Set G).ncard + 1 := Set.ncard_insert_le _ _
-        _ = 2 := by rw [Set.ncard_singleton]
-    · push Not at hb
-      have : H = ⊥ := (Subgroup.eq_bot_iff_forall _).mpr hb
-      rw [this, Subgroup.card_bot]
-      norm_num
-  omega
-
 end CT1
 
 theorem ct1_rows (hKF11a : Sp4InvolutionStatement) [Finite K] [CharP K 2] (hK : 4 ≤ Nat.card K)
@@ -468,7 +449,7 @@ theorem ct1_rows (hKF11a : Sp4InvolutionStatement) [Finite K] [CharP K 2] (hK : 
     obtain ⟨u, hu, f, ⟨F, rfl⟩, rfl⟩ := hsplit n hn
     obtain ⟨c, rfl⟩ := mem_lineG_iff.mp hu
     exact ⟨c, F, rfl⟩
-  obtain ⟨n1, hn1, n2, hn2, h1, h2, h12⟩ := CT1.exists_two_ne_one 𝒩 (by omega)
+  obtain ⟨n1, hn1, n2, hn2, h1, h2, h12⟩ := w183finExistsTwoNeOne 𝒩 (by omega)
   obtain ⟨c1, F1, rfl⟩ := hdec n1 hn1
   obtain ⟨c2, F2, rfl⟩ := hdec n2 hn2
   have e1 := key _ hn1 h1 c1 F1 rfl

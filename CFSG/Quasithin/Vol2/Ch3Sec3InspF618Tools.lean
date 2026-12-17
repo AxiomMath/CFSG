@@ -3,6 +3,8 @@ module
 public import CFSG.Quasithin.EmptyFaithful.Gold14610F618StructSL3
 public import CFSG.Quasithin.Background.A3Structure314Excl
 public import CFSG.LieType.Simplicity.Classical
+import CFSG.Mathlib.GroupTheory.GroupAction.Iwasawa
+import CFSG.Adapters.StatedQuasisimple
 
 public section
 
@@ -42,11 +44,6 @@ theorem isSolvable_quotient_of_sq_mem (N : Subgroup D) [N.Normal] (hsq : ∀ x :
     _ = b⁻¹ * a⁻¹ := mul_inv_rev a b
     _ = b * a := by rw [hinv, hinv]
 
-omit [Finite D] in
-theorem commutator_eq_self_of_isQuasisimple {N : Subgroup D} (hq : CFSG.IsQuasisimple ↥N) :
-    ⁅N, N⁆ = N :=
-  Subgroup.isPerfect_iff.mp hq.1
-
 end Core
 
 section Iso
@@ -54,14 +51,6 @@ section Iso
 @[expose] noncomputable def centralQuotientCongr {A B : Type*} [Group A] [Group B] (e : A ≃* B) :
     A ⧸ Subgroup.center A ≃* B ⧸ Subgroup.center B :=
   QuotientGroup.congr _ _ e (Subgroup.map_center_eq e)
-
-theorem isQuasisimple_of_mulEquiv {A B : Type*} [Group A] [Group B] (e : A ≃* B)
-    (h : CFSG.IsQuasisimple B) : CFSG.IsQuasisimple A := by
-  obtain ⟨hperf, hs, a, b, hab⟩ := h
-  let f := centralQuotientCongr e
-  refine ⟨Group.IsPerfect.ofSurjective (f := e.symm.toMonoidHom) e.symm.surjective,
-    f.isSimpleGroup, f.symm a, f.symm b, fun hc => hab ?_⟩
-  simpa using congrArg f hc
 
 @[expose] noncomputable def quotientCenterEquivOfSimple {N : Type*} [Group N] [IsSimpleGroup N]
     (hnc : ∃ a b : N, a * b ≠ b * a) : N ⧸ Subgroup.center N ≃* N :=
@@ -84,13 +73,13 @@ theorem SqWitness.of_mulEquiv (hP : ∀ {A B : Type} [Group A] [Group B], (A ≃
   let f : ↥(N.map e.symm.toMonoidHom) ≃* ↥N :=
     (N.equivMapOfInjective e.symm.toMonoidHom e.symm.injective).symm
   refine ⟨N.map e.symm.toMonoidHom, hN.map _ e.symm.surjective, fun x => ?_,
-    isQuasisimple_of_mulEquiv f hq, hP (centralQuotientCongr f) hPN⟩
+    IsQuasisimple.of_mulEquiv f hq, hP (centralQuotientCongr f) hPN⟩
   exact Subgroup.mem_map.2 ⟨e x ^ 2, hsq (e x), by simp⟩
 
 theorem sqWitness_top {D : Type} [Group D]
     (hP : ∀ {A B : Type} [Group A] [Group B], (A ≃* B) → P B → P A) (hq : CFSG.IsQuasisimple D)
     (hPD : P (D ⧸ Subgroup.center D)) : SqWitness D P :=
-  ⟨⊤, inferInstance, fun _ => trivial, isQuasisimple_of_mulEquiv Subgroup.topEquiv hq,
+  ⟨⊤, inferInstance, fun _ => trivial, IsQuasisimple.of_mulEquiv Subgroup.topEquiv hq,
     hP (centralQuotientCongr Subgroup.topEquiv) hPD⟩
 
 theorem sqWitness_top_of_simple {D : Type} [Group D] [IsSimpleGroup D]
@@ -113,9 +102,9 @@ theorem spec_of_sqWitness (hP : ∀ {A B : Type} [Group A] [Group B], (A ≃* B)
       P (↥(perfectCore (⊤ : Subgroup D)) ⧸ Subgroup.center ↥(perfectCore (⊤ : Subgroup D))) := by
   obtain ⟨N, hN, hsq, hq, hPN⟩ := h
   have : Group.IsSolvable (D ⧸ N) := isSolvable_quotient_of_sq_mem N hsq
-  have hcore := perfectCore_top_eq_of_isSolvable N (commutator_eq_self_of_isQuasisimple hq)
+  have hcore := perfectCore_top_eq_of_isSolvable N (LocalAnalysis.RankThreeTheoremC.KFactProofs.K3.perfect_of_quasisimple hq)
   let e : ↥(perfectCore (⊤ : Subgroup D)) ≃* ↥N := MulEquiv.subgroupCongr hcore
-  exact ⟨isQuasisimple_of_mulEquiv e hq, hP (centralQuotientCongr e) hPN⟩
+  exact ⟨IsQuasisimple.of_mulEquiv e hq, hP (centralQuotientCongr e) hPN⟩
 
 end Witness
 
@@ -132,7 +121,7 @@ theorem exists_noncomm_of_isL2 {p e : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) (he : 
     ⟨p, e, hp, hp.odd_of_ne_two hp2, he, hK⟩
   have hcard : Nat.card W = p ^ e * ((p ^ e) ^ 2 - 1) / 2 := by
     rw [Nat.card_congr g.toEquiv, CFSG.GorensteinWalter.psl2_card_formula K hodd, hK]
-  refine CFSG.Quasithin.A314.exists_noncomm_of_simple hs ?_
+  refine nonab_of_simple hs ?_
   rw [hcard]
   have hq2 : 2 ∣ (p ^ e) ^ 2 - 1 := by
     have hodd' : Odd (p ^ e) := (hp.odd_of_ne_two hp2).pow
@@ -158,7 +147,7 @@ theorem center_eq_statedScalars (H : Subgroup (GL ι K)) (hq : CFSG.IsQuasisimpl
     (hs : IsSimpleGroup (StatedProj H)) :
     Subgroup.center ↥H = (CFSG.Assembly.LowTwoRank.StatedScalars ι K).subgroupOf H := by
   set C := (CFSG.Assembly.LowTwoRank.StatedScalars ι K).subgroupOf H with hC
-  have hCZ : C ≤ Subgroup.center ↥H := Gold14610.Struct.statedScalars_subgroupOf_le_center H
+  have hCZ : C ≤ Subgroup.center ↥H := Open.StatedAPI.statedScalars_subgroupOf_le_center H
   refine le_antisymm ?_ hCZ
   set π := QuotientGroup.mk' C with hπ
   have hn : ((Subgroup.center ↥H).map π).Normal :=
@@ -204,7 +193,7 @@ theorem isQuasisimple_and_quotientCenter (H : Subgroup (GL ι K)) (hq : CFSG.IsQ
     CFSG.IsQuasisimple W ∧ Nonempty (W ⧸ Subgroup.center W ≃* StatedProj H) := by
   rcases hW with hf | hf
   · obtain ⟨f⟩ := hf
-    exact ⟨isQuasisimple_of_mulEquiv f hq,
+    exact ⟨IsQuasisimple.of_mulEquiv f hq,
       ⟨(centralQuotientCongr f).trans (quotientCenterEquivStatedProj H hq hs)⟩⟩
   · obtain ⟨f⟩ := hf
     have hnc := exists_noncomm_statedProj H hq hs
@@ -224,7 +213,7 @@ theorem isQuasisimple_and_isSLEps3 {p : ℕ} (hp3 : 3 ≤ p) {W : Type} [Group W
       (Gold14610.Struct.isSimpleGroup_statedProj_statedSL_three hp K h2) hW
     exact ⟨hqW, hp, K, inferInstance, inferInstance, Or.inl ⟨h1, h2, Or.inr ⟨f⟩⟩⟩
   · obtain ⟨hqW, ⟨f⟩⟩ := isQuasisimple_and_quotientCenter (StatedSU 3 p K)
-      (Gold14610.Struct.isQuasisimple_statedSU_three hp hp3 K h2)
+      (Open.StatedAPI.isQuasisimple_statedSU_three_of_prime hp hp3 K h2)
       (Gold14610.Struct.isSimpleGroup_statedProj_statedSU_three hp hp3 K h2) hW
     exact ⟨hqW, hp, K, inferInstance, inferInstance, Or.inr ⟨h1, h2, Or.inr ⟨f⟩⟩⟩
 

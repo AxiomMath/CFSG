@@ -98,9 +98,9 @@ theorem le_normalizer_component_of_centralizer_le {X : Type} [Group X] [Finite X
         _ = r ^ 2 * (u * c) * (r ^ 2)⁻¹ := by group
     exact (mul_left_cancel (mul_right_cancel key)).symm
   have hcomm₂ : ∀ x ∈ L₂, ∀ l ∈ L, x * l = l * x := fun x hx l hl =>
-    (KFactProofs.K3.component_commute hL hL₂c h12 hl hx).symm
+    (RankFourTheoremC.PEmpty.P64Asm.component_commute hL hL₂c h12 hl hx).symm
   have hcomm₃ : ∀ x ∈ L₃, ∀ l ∈ L, x * l = l * x := fun x hx l hl =>
-    (KFactProofs.K3.component_commute hL hL₃c h13 hl hx).symm
+    (RankFourTheoremC.PEmpty.P64Asm.component_commute hL hL₃c h13 hl hx).symm
   have hsupC : L₂ ⊔ L₃ ≤ Subgroup.centralizer (L : Set X) := by
     refine sup_le (fun x hx => ?_) (fun x hx => ?_) <;> rw [Subgroup.mem_centralizer_iff] <;>
       intro l hl
@@ -125,11 +125,11 @@ theorem le_normalizer_component_of_centralizer_le {X : Type} [Group X] [Finite X
     apply hu₃nc
     intro l hl
     have hu₃L₂ : u₃ ∈ L₂ := (Subgroup.zpowers_le.mpr hu₂L) h
-    exact KFactProofs.K3.component_commute hL₃c hL₂c h23.symm hl hu₃L₂
+    exact RankFourTheoremC.PEmpty.P64Asm.component_commute hL₃c hL₂c h23.symm hl hu₃L₂
   have hu₂u₃ : ∀ e ∈ Subgroup.zpowers u₂, e * u₃ = u₃ * e := fun e he =>
-    KFactProofs.K3.component_commute hL₂c hL₃c h23 ((Subgroup.zpowers_le.mpr hu₂L) he) hu₃L
+    RankFourTheoremC.PEmpty.P64Asm.component_commute hL₂c hL₃c h23 ((Subgroup.zpowers_le.mpr hu₂L) he) hu₃L
   obtain ⟨hA, hAcard⟩ :=
-    CFSG.StandardType.isElemAbelian_sup_zpowers_of_card hp hE₁ hcard₁ hu₃p hu₃E₁ hu₂u₃
+    GLTheoremA.isElemAbelian_sup_zpowers_of_card hp hE₁ hcard₁ hu₃p hu₃E₁ hu₂u₃
   set A : Subgroup X := Subgroup.zpowers u₂ ⊔ Subgroup.zpowers u₃ with hAdef
   have hAR : A ≤ R := sup_le (Subgroup.zpowers_le.mpr hu₂R) (Subgroup.zpowers_le.mpr hu₃R)
   have hAL : A ≤ L₂ ⊔ L₃ :=
@@ -144,7 +144,7 @@ theorem le_normalizer_component_of_centralizer_le {X : Type} [Group X] [Finite X
   have huAc : ∀ e ∈ A, e * u = u * e := fun e he =>
     (Subgroup.mem_centralizer_iff.mp (hsupC (hAL he)) u huL).symm
   obtain ⟨hE, hEcard⟩ :=
-    CFSG.StandardType.isElemAbelian_sup_zpowers_of_card hp hA hAcard hup' huA huAc
+    GLTheoremA.isElemAbelian_sup_zpowers_of_card hp hA hAcard hup' huA huAc
   have hEle : A ⊔ Subgroup.zpowers u ≤ R ⊓ Subgroup.centralizer (A : Set X) := by
     refine le_inf (sup_le hAR (Subgroup.zpowers_le.mpr huR)) ?_
     have hAc : A ≤ Subgroup.centralizer (A : Set X) := by

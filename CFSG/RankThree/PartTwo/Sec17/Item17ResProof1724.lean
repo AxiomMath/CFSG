@@ -10,6 +10,9 @@ public import CFSG.RankThree.PartTwo.Sec17.Item1721StepsProofDefs
 public import CFSG.RankThree.PartTwo.Sec17.Item17HeadProof
 public import CFSG.RankThree.PartTwo.Sec17.Item17ParaHJ
 public import CFSG.RankThree.PartTwo.Sec17.RouteForms
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.FieldTheory.Normal.Defs_2
 
 public section
 
@@ -70,16 +73,16 @@ theorem false_of_cover_of_le (h : Sec17W G A c L Y₀ Y₁ S p P w Q) {U U' : Su
   have hUX : U ≤ Subgroup.normalizer (X : Set G) := le_sup_left.trans Subgroup.le_normalizer
   have hCX : Y₀ ⊓ Subgroup.centralizer (P : Set G) ≤ Subgroup.normalizer (X : Set G) := by
     intro y hy
-    exact mem_normalizer_sup (hY₀U hy.1) (Subgroup.centralizer_le_normalizer _ hy.2)
+    exact mem_normalizer_sup_of_mem (hY₀U hy.1) (Subgroup.centralizer_le_normalizer _ hy.2)
   have hY₀X : Y₀ ≤ Subgroup.normalizer (X : Set G) := hcov.trans (sup_le hUX hCX)
   have hAX : A ≤ Subgroup.normalizer (X : Set G) :=
-    Sec14.le_normalizer_sup hAU h.mem_qStar_p.prop.1.1.1.2.2
+    Quasithin.H13.Ch4.CentK.le_normalizer_sup_centKU5 hAU h.mem_qStar_p.prop.1.1.1.2.2
   have hXY : X ≤ Y₁ := sup_le (hUS.trans h.mem_qStar_two.prop.1.2) h.mem_qStar_p.prop.1.2
   have hU'X : U' ≤ CFSG.Open.pCoreOf 2 X := by
     refine (le_inf (hU'U.trans le_sup_left) hU'O).trans
       (CFSG.LieType.BorelTits.le_pCoreOf_of_le_normalizer 2 inf_le_left ?_
         ((CFSG.LieType.BorelTits.pCoreOf_isPGroup 2 Y₁).to_le inf_le_right))
-    exact Late.le_normalizer_inf Subgroup.le_normalizer
+    exact LocalAnalysis.SteinbergBV.ConstantRank.le_normalizer_inf Subgroup.le_normalizer
       (hXY.trans (CFSG.LieType.BorelTits.le_normalizer_pCoreOf 2 Y₁))
   have hO2X : CFSG.Open.pCoreOf 2 X ≠ ⊥ := fun hb => hU'1 (le_bot_iff.mp (hb ▸ hU'X))
   have hloc : CFSG.Assembly.IsTwoLocal (Subgroup.normalizer
@@ -117,7 +120,7 @@ theorem le_normalizer_sup_of_le_pCoreOf {Y₀ U' : Subgroup G}
   have hYM : Y₀ ≤ M := Subgroup.le_normalizer
   have hYO : Y₀ ⊓ O ≤ V :=
     CFSG.LieType.BorelTits.le_pCoreOf_of_le_normalizer 2 inf_le_left
-      (Late.le_normalizer_inf Subgroup.le_normalizer (hYM.trans hMO))
+      (LocalAnalysis.SteinbergBV.ConstantRank.le_normalizer_inf Subgroup.le_normalizer (hYM.trans hMO))
       ((CFSG.LieType.BorelTits.pCoreOf_isPGroup 2 M).to_le inf_le_right)
   have hVY : Y₀ ≤ Subgroup.normalizer (V : Set G) :=
     hYM.trans (CFSG.LieType.BorelTits.normalizer_le_normalizer_pCoreOf 2 Y₀)
@@ -126,7 +129,7 @@ theorem le_normalizer_sup_of_le_pCoreOf {Y₀ U' : Subgroup G}
   have hle : (V ⊔ U').map (MulAut.conj y).toMonoidHom ≤ V ⊔ U' := by
     rw [Subgroup.map_sup]
     refine sup_le ?_ ?_
-    · rw [Late.map_conj_eq_of_mem_normalizer (hVY hy)]
+    · rw [LocalAnalysis.RankThreeTheoremC.TenThirteen.SolvNone.map_conj_eq_of_mem_normalizer_l28 (hVY hy)]
       exact le_sup_left
     · rintro _ ⟨u, hu, rfl⟩
       have hyu : y * u * y⁻¹ * u⁻¹ ∈ V := by
@@ -171,7 +174,7 @@ theorem false_of_cover_O2 (h : Sec17W G A c L Y₀ Y₁ S p P w Q) (h146 : Item1
     omega
   exact false_of_cover_of_le h (U := CFSG.Open.pCoreOf 2 Y₀ ⊔ U') (U' := U')
     (sup_le hO2 (hU'O.trans hO2Y₁)) le_sup_left (le_normalizer_sup_of_le_pCoreOf hU'M.2)
-    (Sec14.le_normalizer_sup hAV hU'M.1.1.2.2) le_sup_right hU'O hU'1 hQY
+    (Quasithin.H13.Ch4.CentK.le_normalizer_sup_centKU5 hAV hU'M.1.1.2.2) le_sup_right hU'O hU'1 hQY
 
 theorem eq_sup_of_isConjIn (h : Sec17W G A c L Y₀ Y₁ S p P w Q) {R : Subgroup G}
     (hRY : Y₀ = (Y₀ ⊓ Subgroup.centralizer (R : Set G)) ⊔ CFSG.Open.pCoreOf 2 Y₀)
@@ -180,9 +183,9 @@ theorem eq_sup_of_isConjIn (h : Sec17W G A c L Y₀ Y₁ S p P w Q) {R : Subgrou
   obtain ⟨x, hx, rfl⟩ := hRQ
   have hxM : x ∈ Subgroup.normalizer (Y₀ : Set G) :=
     HeadProof.centralizer_le_M h.toSec17Std (pPrimeCoreOf_le 3 _ hx)
-  have hY : Y₀.map (MulAut.conj x).toMonoidHom = Y₀ := Late.map_conj_eq_of_mem_normalizer hxM
+  have hY : Y₀.map (MulAut.conj x).toMonoidHom = Y₀ := LocalAnalysis.RankThreeTheoremC.TenThirteen.SolvNone.map_conj_eq_of_mem_normalizer_l28 hxM
   have hV : (CFSG.Open.pCoreOf 2 Y₀).map (MulAut.conj x).toMonoidHom = CFSG.Open.pCoreOf 2 Y₀ :=
-    Late.map_conj_eq_of_mem_normalizer
+    LocalAnalysis.RankThreeTheoremC.TenThirteen.SolvNone.map_conj_eq_of_mem_normalizer_l28
       (CFSG.LieType.BorelTits.normalizer_le_normalizer_pCoreOf 2 Y₀ hxM)
   calc Y₀ = Y₀.map (MulAut.conj x).toMonoidHom := hY.symm
     _ = ((Y₀ ⊓ Subgroup.centralizer (R : Set G)) ⊔ CFSG.Open.pCoreOf 2 Y₀).map
@@ -190,7 +193,7 @@ theorem eq_sup_of_isConjIn (h : Sec17W G A c L Y₀ Y₁ S p P w Q) {R : Subgrou
     _ = (Y₀ ⊓ Subgroup.centralizer ((R.map (MulAut.conj x).toMonoidHom : Subgroup G) : Set G)) ⊔
           CFSG.Open.pCoreOf 2 Y₀ := by
         rw [Subgroup.map_sup, Subgroup.map_inf_eq _ _ _ (MulAut.conj x).injective, hY, hV,
-          Sec14.map_conj_centralizer]
+          burnsideMag568_map_conj_centralizer]
 
 theorem isConjIn_of_locN (h : Sec17W G A c L Y₀ Y₁ S p P w Q)
     (hN : ∀ D ∈ scriptQPi A (lB A) ⊤ (piOf p), D ≠ ⊥ →
@@ -261,7 +264,7 @@ theorem isConjIn_of_le_threePrime (hA : IsE27 A) (h146 : Item146 A (lB A))
   have hCEA : E ⊓ Subgroup.centralizer (A : Set G) ≤
       pPrimeCoreOf 3 (Subgroup.centralizer (A : Set G)) := by
     refine le_pPrimeCoreOf_centralizer hbot (mem_scriptQ_of_le hEQ inf_le_left ?_) inf_le_right
-    exact le_normalizer_inf hAE (hAC.trans Subgroup.le_normalizer)
+    exact LocalAnalysis.SteinbergBV.ConstantRank.le_normalizer_inf hAE (hAC.trans Subgroup.le_normalizer)
   exact ⟨x, ⟨hCEA hx, hER.trans hRY (Subgroup.mem_inf.mp hx).1⟩, hxT⟩
 
 end Proof17Res

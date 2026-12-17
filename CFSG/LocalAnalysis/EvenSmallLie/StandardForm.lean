@@ -6,6 +6,14 @@ public import CFSG.LocalAnalysis.ComponentClassification.StandardRecognitionKern
 public import CFSG.LocalAnalysis.ComponentClassification.M12CoverKernelAction
 public import CFSG.Milestones.LR_Glauberman_Z_star_central_Sylow_involution
 public import CFSG.Walter.Bender1970.S2.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Defs_2
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Lattice_2
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Cyclic
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
 
 public section
 
@@ -21,15 +29,6 @@ open scoped Pointwise
 section General
 
 variable {G : Type*} [Group G]
-
-theorem inf_centralizer_eq_center (L : Subgroup G) :
-    L ⊓ centralizer (L : Set G) = (center L).map L.subtype := by
-  apply le_antisymm
-  · rintro x ⟨hxL, hxC⟩
-    exact ⟨⟨x, hxL⟩, mem_center_iff.2 fun l => Subtype.ext (mem_centralizer_iff.1 hxC l l.2),
-      rfl⟩
-  · rintro _ ⟨z, hz, rfl⟩
-    exact ⟨z.2, mem_centralizer_of_mem_center hz⟩
 
 theorem mem_sup_centralizer_of_conj_mod_center {L : Subgroup G} (hL : commutator L = ⊤)
     {h l : G} (hl : l ∈ L)
@@ -114,36 +113,6 @@ section ZStar
 
 variable {G : Type} [Group G] [Finite G]
 
-private theorem exists_conj_ne_mem_centralizer (hG : IsSimpleGroup G)
-    (hnonab : ∃ a b : G, a * b ≠ b * a) {t : G} (ht : orderOf t = 2) :
-    ∃ g : G, g⁻¹ * t * g ∈ centralizer ({t} : Set G) ∧ g⁻¹ * t * g ≠ t := by
-  have := Fintype.ofFinite G
-  by_contra hcon
-  have hiso : ∀ g : G, (g * t * g⁻¹) * t = t * (g * t * g⁻¹) → g * t * g⁻¹ = t := by
-    intro g hg
-    by_contra hne
-    exact hcon ⟨g⁻¹, by rw [inv_inv]; exact mem_centralizer_singleton_iff.2 hg,
-      by rwa [inv_inv]⟩
-  have ht1 : t ≠ 1 := by
-    rintro rfl
-    rw [orderOf_one] at ht
-    exact absurd ht (by decide)
-  have ht2 : t * t = 1 := by rw [← pow_two, ← ht, pow_orderOf_eq_one]
-  obtain ⟨N, hN, hNodd, hNt⟩ := CFSG.Milestones.glauberman_zStar G t ht1 ht2 hiso
-  rcases hG.eq_bot_or_eq_top_of_normal N with rfl | rfl
-  · have hz : t ∈ center G := mem_center_iff.2 fun g => by
-      have h1 := hNt g
-      rw [mem_bot, mul_inv_eq_one] at h1
-      calc g * t = g * t * g⁻¹ * g := by group
-        _ = t * g := by rw [h1]
-    rcases hG.eq_bot_or_eq_top_of_normal (center G) with h | h
-    · exact ht1 (mem_bot.1 (h ▸ hz))
-    · obtain ⟨a, b, hab⟩ := hnonab
-      exact hab (mem_center_iff.1 (h ▸ mem_top b) a)
-  · rw [card_top] at hNodd
-    have h2 : 2 ∣ Nat.card G := ht ▸ orderOf_dvd_natCard t
-    exact (Nat.not_even_iff_odd.2 hNodd) (even_iff_two_dvd.2 h2)
-
 end ZStar
 
 section Std
@@ -160,11 +129,11 @@ theorem std_center_facts (hset : StandardSetting G L) {t : G} (ht : orderOf t = 
   obtain ⟨z, hzZ, rfl⟩ := htZ
   obtain ⟨S, hS⟩ := hset.cyclic
   have hz : orderOf (z : G) = 2 := ht
-  have htC : (z : G) ∈ centralizer (L : Set G) := mem_centralizer_of_mem_center hzZ
+  have htC : (z : G) ∈ centralizer (L : Set G) := Goldschmidt.coe_mem_centralizer_of_mem_center hzZ
   obtain ⟨hC2, hCc⟩ :=
     centralizer_isPGroup_isCyclic_of_center hset.standard hzZ hz (hset.core _ hz) S hS
   have huniq : ∀ x ∈ centralizer (L : Set G), orderOf x = 2 → x = z := fun x hx hx2 =>
-    eq_of_orderOf_eq_two_of_isCyclic hCc hx htC hx2 hz
+    LocalAnalysis.UniquenessCase.UC22.eq_of_orderOf_two_of_isCyclic hCc hx htC hx2 hz
   have hNt : normalizer (L : Set G) ≤ centralizer ({(z : G)} : Set G) := by
     intro n hn
     have h1 : n * z * n⁻¹ = z := huniq _ (conj_mem_centralizer_of_mem_normalizer hn htC)
@@ -175,7 +144,7 @@ theorem std_center_facts (hset : StandardSetting G L) {t : G} (ht : orderOf t = 
   refine ⟨htC, hCc, hC2, huniq,
     le_antisymm (centralizer_le_normalizer_of_standard hset.standard htC hz) hNt,
     fun l hl => mem_centralizer_singleton_iff.2 (mem_centralizer_iff.1 htC l hl),
-    fun c hc => mem_centralizer_singleton_iff.2 (mul_comm_of_isCyclic hCc hc htC)⟩
+    fun c hc => mem_centralizer_singleton_iff.2 (cyc_comm hCc hc htC)⟩
 
 theorem std_center_involution (hset : StandardSetting G L) (hZ : center L ≠ ⊥) :
     ∃ t : G, orderOf t = 2 ∧ t ∈ (center L).map L.subtype ∧ IsCyclic (center L) ∧
@@ -209,7 +178,7 @@ theorem std_automizer_embedding_of_standard (hL : standardComponentIsStandard L)
         (h : G) ∈ L ⊔ centralizer (L : Set G) := by
   have htC : t ∈ centralizer (L : Set G) := by
     obtain ⟨z, hzZ, rfl⟩ := htZ
-    exact mem_centralizer_of_mem_center hzZ
+    exact Goldschmidt.coe_mem_centralizer_of_mem_center hzZ
   have hLt : L ≤ centralizer ({t} : Set G) := fun l hl =>
     mem_centralizer_singleton_iff.2 (mem_centralizer_iff.1 htC l hl)
   have : Group.IsPerfect L := Group.isPerfect_def.2 hL.1.1
@@ -230,7 +199,7 @@ theorem std_automizer_embedding_of_standard (hL : standardComponentIsStandard L)
     have h2 : (h : G) = l * ((l : G)⁻¹ * h) := by group
     rw [h2]
     exact mul_mem_sup l.2 (by simpa using h1)
-  · obtain ⟨k, hk, n, hn, hkn⟩ := exists_mul_of_mem_sup_of_commute
+  · obtain ⟨k, hk, n, hn, hkn⟩ := HardMathSupport.Solomon.Coordinator.i224_mem_sup_of_comm
       (fun k hk n hn => mem_centralizer_iff.1 hn k hk) hh
     have hnt : n ∈ centralizer ({t} : Set G) := by
       have := (centralizer ({t} : Set G)).mul_mem (inv_mem (hLt hk)) h.2
@@ -281,7 +250,7 @@ theorem std_kernel_eq_zpowers_of_central (hset : StandardSetting G L) {t : G}
   have hR4 : Nat.card R < 4 := by
     by_contra h4
     push Not at h4
-    obtain ⟨g, hgH, hgne⟩ := exists_conj_ne_mem_centralizer hset.simple hset.nonab ht
+    obtain ⟨g, hgH, hgne⟩ := OddStandard.SmallF3.Omega.sec7_zstar hset.simple hset.nonab ht
     have hu := mem_centralizer_singleton_iff.1 hgH
     have hh : g * t * g⁻¹ ∈ centralizer ({t} : Set G) := by
       rw [mem_centralizer_singleton_iff]
@@ -337,12 +306,12 @@ theorem std_kernel_eq_center_of_J_condition (hset : StandardSetting G L) {t : G}
       h * r = r * h := by
     intro h hh r hr
     rw [hsup] at hh
-    obtain ⟨k, hk, n, hn, rfl⟩ := exists_mul_of_mem_sup_of_commute
+    obtain ⟨k, hk, n, hn, rfl⟩ := HardMathSupport.Solomon.Coordinator.i224_mem_sup_of_comm
       (fun k hk n hn => mem_centralizer_iff.1 hn k hk) hh
-    rw [mul_assoc, mul_comm_of_isCyclic hCc hn hr, ← mul_assoc, mem_centralizer_iff.1 hr k hk,
+    rw [mul_assoc, cyc_comm hCc hn hr, ← mul_assoc, mem_centralizer_iff.1 hr k hk,
       mul_assoc]
   obtain ⟨θ, hθs, hθk⟩ :=
-    exists_hom_quotient_center_of_sup le_rfl hsup.symm (inf_centralizer_eq_center L)
+    exists_hom_quotient_center_of_sup le_rfl hsup.symm (inf_centralizer_self_eq L)
   exact std_kernel_eq_zpowers_of_central hset ht htZ hcent θ hθs hθk hJ
 
 theorem std_centralizer_eq_of_J_condition (hset : StandardSetting G L) {t : G}
@@ -358,7 +327,7 @@ theorem std_centralizer_eq_of_J_condition (hset : StandardSetting G L) {t : G}
     exact z.2
   have hzL : zpowers t ≤ L := zpowers_le.2 htL
   have hZ : (center L).map L.subtype = zpowers t := by
-    rw [← inf_centralizer_eq_center, hC, inf_of_le_right hzL]
+    rw [← inf_centralizer_self_eq, hC, inf_of_le_right hzL]
   refine ⟨hC, hZ, ?_, by rw [hsup, hC, sup_of_le_left hzL]⟩
   rw [← card_map_of_injective L.subtype_injective, hZ, Nat.card_zpowers, ht]
 

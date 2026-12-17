@@ -7,7 +7,6 @@ public import CFSG.LieType.Chevalley.RootCharacterKernelProduct
 public import CFSG.LieType.Chevalley.KernelComponentRoots
 public import CFSG.Assembly.OrderReductions.InvertedSubgroup
 public import CFSG.Assembly.OrderReductions.OddInversion
-public import CFSG.Foundations
 public import CFSG.HardMathSupport.Timmesfeld.CrossChar.ExcInnerTwReduction
 public import CFSG.HardMathSupport.Timmesfeld.CrossChar.ExcInnerTwTorus
 public import CFSG.HardMathSupport.Timmesfeld.CrossChar.ExcVacuous
@@ -22,13 +21,11 @@ public import CFSG.LocalAnalysis.SectionRank.EvenCover.Catalog
 public import CFSG.LocalAnalysis.SectionRank.LargeRee.SuzukiData
 public import CFSG.LocalAnalysis.SectionRank.OddCover.CatalogOdd
 public import CFSG.LocalAnalysis.SectionRank.SectionAssemblyBase
-public import CFSG.LocalAnalysis.SectionRank.Sporadic.J4LocalBase
 public import CFSG.LocalAnalysis.SectionRank.Sporadic.MathieuLocalBase
 public import CFSG.LocalAnalysis.SectionRank.TitsCover
 public import CFSG.LocalAnalysis.ZStar.BrauerSylowFusion
 public import CFSG.LocalAnalysis.ZStar.PrincipalBlockTraceApplication
 public import CFSG.Monster.B.Geometry.CoxeterWords
-public import CFSG.Quasithin.Background.A3Components
 public import CFSG.Quasithin.Background.A3ComponentsAmbient
 public import CFSG.Quasithin.Background.A3Structure36BAction
 public import CFSG.Quasithin.Background.A3Structure36BBasic
@@ -43,17 +40,17 @@ public import CFSG.RankThree.PartOne.KLR.Master
 public import CFSG.RankThree.PartOne.KLR.SectorAssembly
 public import CFSG.RankThree.PartOne.S8.Statements
 public import CFSG.Sporadic.J4.Simple
-public import CFSG.Sporadic.J4Base
 public import CFSG.Sporadic.Mathieu.M12
 public import CFSG.Sporadic.Mathieu.M24
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.External.Isaacs.VII.lemma_7_7
+public import Certificates.Data.CFSGNative.SectionRank.J4Local
+public meta import Certificates.Data.CFSGNative.SectionRank.J4Local
 
 public section
 
 namespace CFSG.StandardType.TableCRes
 
-open CFSG.StandardType.KGCentE6 (iform_comm_E6 iform_add_left_E6 iform_smul_left_E6
-  iform_sub_left_E6 iform_right_neg_E6)
+open CFSG.StandardType.KGCentE6 (iform_add_left_E6 iform_sub_left_E6)
 
 open CFSG.Blueprint.Chevalley CFSG.LieType.Chevalley CFSG.LieType.Steinberg.Adjoint
   CFSG.HardMathSupport.Timmesfeld.LangTorus
@@ -74,7 +71,7 @@ theorem iform_chainVec {δ : Fin 5 → (Fin Tag.E6.rank → ℤ)}
   obtain ⟨c0, c1, c2, c3, c4, rfl⟩ := list_length_five hc
   obtain ⟨d0, d1, d2, d3, d4, rfl⟩ := list_length_five hc'
   rw [chainVec_five, chainVec_five]
-  simp only [iform_add_left_E6, iform_add_right_E6, iform_smul_left_E6, iform_smul_right_E6, hδ]
+  simp only [iform_add_left_E6, iform_add_right_E6, TablePThreeKG.tableZCube_iform_smul_left, TablePThreeKG.tableZCube_iform_smul_right, hδ]
   simp [a5gram, ip5]
   ring
 
@@ -174,8 +171,6 @@ theorem isRoot_of_mem_chainSet
   · obtain ⟨c0, hc0, rfl⟩ := List.mem_map.1 h
     rw [chainVec_negS]
     exact IsRoot.neg (hpos c0 hc0)
-
-theorem std30_length : ∀ c ∈ std30, c.length = 5 := by decide
 
 theorem intv_succ_mem_std30 : ∀ k : Fin 5, intv k.val (k.val + 1) ∈ std30 := by decide
 
@@ -350,11 +345,6 @@ theorem chainVec_five' (δ : Fin 5 → (Fin Tag.E6.rank → ℤ)) (c0 c1 c2 c3 c
     tcChainVec [c0, c1, c2, c3, c4] δ = c0 • δ 0 + c1 • δ 1 + c2 • δ 2 + c3 • δ 3 + c4 • δ 4 := by
   simp [tcChainVec, Fin.sum_univ_five]
 
-theorem exists_list5 {c : List ℤ} (hc : c.length = 5) :
-    ∃ c0 c1 c2 c3 c4 : ℤ, c = [c0, c1, c2, c3, c4] := by
-  rcases c with _ | ⟨c0, _ | ⟨c1, _ | ⟨c2, _ | ⟨c3, _ | ⟨c4, _ | ⟨c5, c⟩⟩⟩⟩⟩⟩ <;> simp at hc
-  exact ⟨c0, c1, c2, c3, c4, rfl⟩
-
 theorem length_applyWordStd_five {c : List ℤ} (hc : c.length = 5) (w : List (ℕ × ℕ)) :
     (applyWordStd w c).length = 5 := by
   induction w with
@@ -382,8 +372,8 @@ theorem chainVec_sub_smul (δ : Fin 5 → (Fin Tag.E6.rank → ℤ)) (k : ℤ) {
     (hc : c.length = 5) (hg : g.length = 5) :
     tcChainVec (List.zipWith (fun x y => x - k * y) c g) δ =
       tcChainVec c δ - k • tcChainVec g δ := by
-  obtain ⟨c0, c1, c2, c3, c4, rfl⟩ := exists_list5 hc
-  obtain ⟨g0, g1, g2, g3, g4, rfl⟩ := exists_list5 hg
+  obtain ⟨c0, c1, c2, c3, c4, rfl⟩ := CFSG.StandardType.TableCRes.list_length_five hc
+  obtain ⟨g0, g1, g2, g3, g4, rfl⟩ := CFSG.StandardType.TableCRes.list_length_five hg
   simp only [List.zipWith_cons_cons, List.zipWith_nil_right, chainVec_five']
   module
 

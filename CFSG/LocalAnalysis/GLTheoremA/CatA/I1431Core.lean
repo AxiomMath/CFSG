@@ -17,19 +17,6 @@ section Facts
 
 variable {G : Type} [Group G] [Finite G]
 
-omit [Finite G] in
-theorem i1431_isElemAbelian_zpowers {y : G} (hy : y ^ 3 = 1) :
-    IsElemAbelian 3 (Subgroup.zpowers y) := by
-  refine ⟨⟨⟨fun a b => ?_⟩⟩, fun x hx => ?_⟩
-  · obtain ⟨m, hm⟩ := Subgroup.mem_zpowers_iff.1 a.2
-    obtain ⟨n, hn⟩ := Subgroup.mem_zpowers_iff.1 b.2
-    apply Subtype.ext
-    show (a : G) * b = b * a
-    rw [← hm, ← hn]
-    exact (Commute.refl y).zpow_zpow m n |>.eq
-  · obtain ⟨m, hm⟩ := Subgroup.mem_zpowers_iff.1 hx
-    rw [← hm, ← zpow_natCast, ← zpow_mul, mul_comm, zpow_mul, zpow_natCast, hy, one_zpow]
-
 theorem i1431_le_sup_of_centMod {p : ℕ} {X K J : Subgroup G} {y : G}
     (hp : p.Prime) (hK : GLAPComponent p X K) (hy : IsPGroup p (Subgroup.zpowers y))
     (hCM : CentMod p K y) (hJ : GLAPComponent p (K ⊓ Subgroup.centralizer ({y} : Set G)) J) :
@@ -39,7 +26,7 @@ theorem i1431_le_sup_of_centMod {p : ℕ} {X K J : Subgroup G} {y : G}
   obtain ⟨hcov, ⟨eC⟩⟩ := cover_facts hp (inf_le_left : C ≤ K) hCK
   have hqK : CFSG.Open.IsQuasisimple (PQuot p K) := isQuasisimple_pQuot_of_glaPComponent hp hK
   have hqC : CFSG.Open.IsQuasisimple (PQuot p C) :=
-    CFSG.SignalizerFunctorTheorem.TransportA.isQuasisimple_of_mulEquiv eC.symm hqK
+    RankThreeCoreUniqueness.Helpers.quasisimple_of_mulEquiv eC.symm hqK
   obtain ⟨-, hlay, hbar⟩ := glaPLayer_of_isQuasisimple hqC
   have hJeq : J = GLAPLayer p C := hlay J hJ
   have hbarJ : barX p C J = ⊤ := hJeq ▸ hbar
@@ -72,7 +59,7 @@ theorem i1431_rkY {K : Subgroup G} {a : G} (ha3 : a ^ 3 = 1) (ha1 : a ≠ 1)
     (haK : a ∈ Subgroup.centralizer (K : Set G)) (hrk : GLATwoLocalRank 3 G ≤ 4) :
     RkY (PQuot 3 K) :=
   rkY_of_ambient ((CFSG.HardMathSupport.Solomon.LocalBalance.glaTwoLocalRank_subgroup_le Nat.prime_three _).trans hrk)
-    (i1431_isElemAbelian_zpowers ha3) (Subgroup.mem_zpowers a) ha1 haK
+    (HardMathSupport.Solomon.LocalBalance.Lemma27Ns.j_isElemAbelian_zpowers ha3) (Subgroup.mem_zpowers a) ha1 haK
 
 end Facts
 
@@ -89,10 +76,6 @@ theorem i1431_not_five_le_twoLocalRank {Y : Type} [Group Y] [Finite Y] (h : RkY 
   have : 3 ^ 5 ≤ 3 ^ CFSG.Open.pRank 3 (Subgroup.normalizer (U : Set Y)) :=
     Nat.pow_le_pow_right (by norm_num) hUr
   omega
-
-theorem i1431_chev3_of_u42 {S : Type} [Group S] (h : catalogIs S S9.isU4two) : IsChevSimple 3 S := by
-  obtain ⟨q, hv, hq2, ⟨e⟩⟩ := CFSG.LocalAnalysis.GLTheoremA.CatB.lieIndex_isU4two h
-  exact Or.inr ⟨.lie ⟨.twistedA 3 q, hv⟩, ⟨hq2, rfl⟩, ⟨e⟩⟩
 
 theorem i1431_u42_not_alt {S : Type} [Group S] {m : ℕ} (hm : 5 ≤ m) (h : catalogIs S S9.isU4two)
     (e : S ≃* alternatingGroup (Fin m)) : False := by
@@ -117,7 +100,7 @@ theorem i1431_char_two_or_three
     (hU : catalogIs S S9.isU4two) : r = 2 ∨ r = 3 := by
   by_cases h3 : r = 3
   · exact Or.inr h3
-  · rcases h33 S r 3 hr (i1431_chev3_of_u42 hU) h3 with h | h
+  · rcases h33 S r 3 hr (i1416_chev3_of_u42 hU) h3 with h | h
     · exact Or.inl h
     · exact absurd h (by norm_num)
 

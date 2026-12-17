@@ -17,21 +17,13 @@ public import CFSG.LocalAnalysis.StandardType.GGTablePThreeLinJNoG2
 public import CFSG.LocalAnalysis.StandardType.GGTablePThreeLinJNoTriD4
 public import CFSG.LocalAnalysis.StandardType.GGTablePThreeLinJNoTwA2
 public import CFSG.LocalAnalysis.StandardType.GGLabelRigid
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
 namespace CFSG.StandardType.TablePThreeKG
 
 open CFSG CFSG.Assembly CFSG.RankThree.Classical2
-
-private theorem orthLeaf_charP_two_of_card_pow {F : Type} [Field F] [Finite F] {k : ℕ}
-    (hk : 1 ≤ k) (h : Nat.card F = 2 ^ k) : CharP F 2 := by
-  have : Fintype F := Fintype.ofFinite F
-  apply ringChar.of_eq
-  rw [FiniteField.even_card_iff_char_two, ← Nat.card_eq_fintype_card, h]
-  apply Nat.mod_eq_zero_of_dvd
-  obtain ⟨t, rfl⟩ := Nat.exists_eq_succ_of_ne_zero (by omega : k ≠ 0)
-  exact ⟨2 ^ t, by rw [pow_succ]; ring⟩
 
 private theorem orthLeaf_split_D {r n : ℕ}
     (h : LargeEvenSplit 3 (⟨.D, r, n⟩ : LargeEvenLabel)) : 3 ∣ 2 ^ n - 1 ∨ n = 1 := by
@@ -41,21 +33,6 @@ private theorem orthLeaf_split_D {r n : ℕ}
   · exact absurd trivial huntw
   · exact absurd hD (by simp)
   · exact Or.inr hn
-
-private theorem orthLeaf_odd_not_three_dvd {n : ℕ} (hn : Odd n) : ¬ 3 ∣ 2 ^ n - 1 := by
-  intro h
-  have hz : ((2 ^ n - 1 : ℕ) : ZMod 3) = 0 :=
-    (ZMod.natCast_eq_zero_iff (2 ^ n - 1) 3).2 h
-  rw [Nat.cast_sub (Nat.one_le_two_pow)] at hz
-  push_cast at hz
-  have hpow : (2 : ZMod 3) ^ n = -1 := by
-    have h2 : (2 : ZMod 3) = -1 := by decide
-    rw [h2]
-    exact hn.neg_one_pow
-  rw [hpow] at hz
-  have hc : ((-1 : ZMod 3) - 1) = 1 := by decide
-  rw [hc] at hz
-  exact one_ne_zero hz
 
 private def orthLeaf_SymLabelShape (s : LargeEvenLabel) : Prop :=
   s.tag = .A ∨ (s.tag = .twA ∧ 3 ≤ s.rank) ∨ s.tag = .B ∨ s.tag = .C ∨
@@ -109,56 +86,6 @@ private theorem orthLeaf_D_left {lab : LargeEvenLabel} {r n : ℕ} (hr : r ≠ 3
   simp only [GGLabelIso] at h
   rcases h with h | h | h | h | h | h | h | h <;> simp_all
 
-private theorem orthLeaf_exists_label_of_marking {K : Type} [Group K] {P : LargeEvenMarkProp K}
-    (h : LargeEvenMarking K P) :
-    ∃ (lab : LargeEvenLabel) (R : Type) (_ : Group R) (I F : Set (MulAut R))
-      (θ : K ⧸ Subgroup.center K ≃* R),
-      LargeEvenInLambda2 lab ∧ P lab R I F θ ∧ GGHasLabel lab (K ⧸ Subgroup.center K) := by
-  obtain ⟨-, lab, hlab, hraw⟩ := h
-  obtain ⟨R, hR, I, F, hQ⟩ := CFSG.StandardType.largeEvenRawDatum_exists hraw
-  obtain ⟨hs, hna, hθ⟩ := hQ
-  obtain ⟨θ, hP⟩ := hθ
-  refine ⟨lab, R, hR, I, F, θ, hlab, hP, ?_⟩
-  exact CFSG.StandardType.largeEvenRawDatum_mono (fun R' _ _ _ hQ' => by
-    obtain ⟨-, -, hθ'⟩ := hQ'
-    obtain ⟨θ', -⟩ := hθ'
-    exact ⟨θ'⟩) hraw
-
-private theorem orthLeaf_lab_of_eq_marking {K : Type} [Group K] {lab : LargeEvenLabel}
-    (h : LargeEvenMarking K (fun l _ _ _ _ _ => l = lab)) :
-    LargeEvenInLambda2 lab ∧ GGHasLabel lab (K ⧸ Subgroup.center K) := by
-  obtain ⟨-, lab0, hlab0, hraw0⟩ := h
-  obtain ⟨R, hR, I, F, hQ0⟩ := CFSG.StandardType.largeEvenRawDatum_exists hraw0
-  obtain ⟨-, -, hθ0⟩ := hQ0
-  obtain ⟨θ0, hEq⟩ := hθ0
-  subst hEq
-  refine ⟨hlab0, ?_⟩
-  exact CFSG.StandardType.largeEvenRawDatum_mono (fun R' _ _ _ hQ' => by
-    obtain ⟨-, -, hθ'⟩ := hQ'
-    obtain ⟨θ', -⟩ := hθ'
-    exact ⟨θ'⟩) hraw0
-
-private theorem orthLeaf_ggMarkingAll_of_label_eq
-    {K : Type} [Group K] {lab : LargeEvenLabel}
-    (hmark : LargeEvenMarking K (fun l _ _ _ _ _ => l = lab))
-    {H Q : LargeEvenLabel → Prop}
-    (hQ : ∀ lab', LargeEvenInLambda2 lab' → GGLabelIso lab lab' → H lab' → Q lab') :
-    GGMarkingAll (K := K) (fun lab' _ _ _ _ _ => H lab' → Q lab') := by
-  intro P hP
-  obtain ⟨hlab, hhas⟩ := orthLeaf_lab_of_eq_marking hmark
-  obtain ⟨hcomm, lab', hlab', hraw'⟩ := hP
-  have hhas' : GGHasLabel lab' (K ⧸ Subgroup.center K) :=
-    CFSG.StandardType.largeEvenRawDatum_mono (fun R _ I F hQ' => by
-      obtain ⟨-, -, hθ⟩ := hQ'
-      obtain ⟨θ, -⟩ := hθ
-      exact ⟨θ⟩) hraw'
-  have hiso : GGLabelIso lab lab' :=
-    CFSG.StandardType.ggLabelRigidInput_holds lab lab' (K ⧸ Subgroup.center K) hlab hlab' hhas hhas'
-  refine ⟨hcomm, lab', hlab', CFSG.StandardType.largeEvenRawDatum_mono (fun R _ I F hQ' => ?_) hraw'⟩
-  obtain ⟨hs, hna, hθ⟩ := hQ'
-  obtain ⟨θ, hPθ⟩ := hθ
-  exact ⟨hs, hna, θ, hPθ, fun hH => hQ lab' hlab' hiso hH⟩
-
 private def orthLeaf_OrthShapeData (X : Type) [Group X] (A : Subgroup (MulAut X))
     (J : Subgroup X) (n r : ℕ) : Prop :=
   ∃ s : LargeEvenLabel, LargeEvenInLambda2 s ∧ GGHasLabel s (J ⧸ Subgroup.center J) ∧
@@ -209,7 +136,7 @@ private theorem orthLeaf_frame
     obtain ⟨hsimpleK, hnaK, θK, hPK⟩ := hQK
     let := hfieldK
     let := hfiniteK
-    have hcharK : CharP K 2 := orthLeaf_charP_two_of_card_pow hn1 hcardK
+    have hcharK : CharP K 2 := ASVolI.burnsideB49_charP_two hn1 hcardK
     have hsplitK : 3 ∣ Nat.card K - 1 ∨ Nat.card K = 2 := by
       rcases hsplitD with h | h
       · exact Or.inl (by rw [hcardK]; exact h)
@@ -229,7 +156,7 @@ private theorem orthLeaf_frame
     obtain ⟨hsimpleK, hnaK, θK, hPK⟩ := hQK
     let := hfieldK
     let := hfiniteK
-    have hcharK : CharP K 2 := orthLeaf_charP_two_of_card_pow hn1 hcardK
+    have hcharK : CharP K 2 := ASVolI.burnsideB49_charP_two hn1 hcardK
     have hsimple : IsSimpleGroup (POmPlusG rank K) ∧
         ∃ a b : POmPlusG rank K, a * b ≠ b * a :=
       ⟨hsimpleK, hnaK⟩
@@ -282,14 +209,14 @@ private theorem orthLeaf_cell1
   obtain ⟨lab, n, r, K, hfieldK, hfiniteK, hlab, hn1, hr3, hA27, hsplit, hmark, hbranch⟩ :=
     orthLeaf_frame (δ := δ) hd
   subst hlab
-  obtain ⟨labJ, R, hR, I, F, θJ, hlabJ, hG2, hhasJ⟩ := orthLeaf_exists_label_of_marking hmarkJ
+  obtain ⟨labJ, R, hR, I, F, θJ, hlabJ, hG2, hhasJ⟩ := uniLeaf_exists_label_of_marking hmarkJ
   rcases hbranch with ⟨hr3eq, hLin⟩ | ⟨hr4, hOrth⟩
   · obtain ⟨E, hfieldE, hfiniteE, m, j, hm2, hmE, hj1, hj3, hEcard, hjmN, hJiso, hj3p, hj2p,
       hm3p, hm2p⟩ := hLin
     let := hfieldE
     let := hfiniteE
     have hcharE : CharP E 2 := by
-      refine orthLeaf_charP_two_of_card_pow (Nat.mul_pos hn1 hj1) ?_
+      refine ASVolI.burnsideB49_charP_two (Nat.mul_pos hn1 hj1) ?_
       rw [hEcard, pow_mul]
     have hLinJ : LinJ J m E := ⟨hm2, hmE, hJiso⟩
     exact linJNoG2_holds J m E hcharE hLinJ hmarkJ
@@ -317,7 +244,7 @@ private theorem orthLeaf_cell2
       let := hfieldE
       let := hfiniteE
       have hcharE : CharP E 2 := by
-        refine orthLeaf_charP_two_of_card_pow (Nat.mul_pos hn1 hj1) ?_
+        refine ASVolI.burnsideB49_charP_two (Nat.mul_pos hn1 hj1) ?_
         rw [hEcard, pow_mul]
       have hLinJ : LinJ J m E := ⟨hm2, hmE, hJiso⟩
       obtain ⟨hcommJ, labJ, hlabJ, hrawJ⟩ := hmarkJ
@@ -360,7 +287,7 @@ private theorem orthLeaf_cell2
         exact absurd hmarkJTwA (linJNoTwA2_holds J m E hcharE hLinJ)
     · obtain ⟨s, hlabS, hhasS, hs, hAimp, hDimp⟩ := hOrth
       obtain ⟨labJ, R, hR, I, F, θJ, hlabJ, hA2, hhasJ⟩ :=
-        orthLeaf_exists_label_of_marking hmarkJ
+        uniLeaf_exists_label_of_marking hmarkJ
       have hres : s.tag = .A ∧ s.rank = 2 :=
         orthLeaf_A2_shape hs hA2
           (CFSG.StandardType.ggLabelRigidInput_holds s labJ (J ⧸ Subgroup.center J) hlabS hlabJ
@@ -387,13 +314,13 @@ private theorem orthLeaf_cell3
       let := hfieldE
       let := hfiniteE
       have hcharE : CharP E 2 := by
-        refine orthLeaf_charP_two_of_card_pow (Nat.mul_pos hn1 hj1) ?_
+        refine ASVolI.burnsideB49_charP_two (Nat.mul_pos hn1 hj1) ?_
         rw [hEcard, pow_mul]
       have hLinJ : LinJ J m E := ⟨hm2, hmE, hJiso⟩
       exact absurd hmarkJ (linJNoTwA2_holds J m E hcharE hLinJ)
     · obtain ⟨s, hlabS, hhasS, hs, hAimp, hDimp⟩ := hOrth
       obtain ⟨labJ, R, hR, I, F, θJ, hlabJ, hPJ, hhasJ⟩ :=
-        orthLeaf_exists_label_of_marking hmarkJ
+        uniLeaf_exists_label_of_marking hmarkJ
       have hA2 : GGLabelA2 labJ := hPJ.1
       have htw : labJ.tag = .twA := hPJ.2
       have hr2 : labJ.rank = 2 := hA2.1
@@ -418,13 +345,13 @@ private theorem orthLeaf_cell4
       let := hfieldE
       let := hfiniteE
       have hcharE : CharP E 2 := by
-        refine orthLeaf_charP_two_of_card_pow (Nat.mul_pos hn1 hj1) ?_
+        refine ASVolI.burnsideB49_charP_two (Nat.mul_pos hn1 hj1) ?_
         rw [hEcard, pow_mul]
       have hLinJ : LinJ J m E := ⟨hm2, hmE, hJiso⟩
       exact absurd hmarkJ (linJNoTriD4_holds J m E hcharE hLinJ)
     · obtain ⟨s, hlabS, hhasS, hs, hAimp, hDimp⟩ := hOrth
       obtain ⟨labJ, R, hR, I, F, θJ, hlabJ, htagTri, hhasJ⟩ :=
-        orthLeaf_exists_label_of_marking hmarkJ
+        uniLeaf_exists_label_of_marking hmarkJ
       exact orthLeaf_no_triD4 hs htagTri
         (CFSG.StandardType.ggLabelRigidInput_holds s labJ (J ⧸ Subgroup.center J) hlabS hlabJ
           hhasS hhasJ)
@@ -447,13 +374,13 @@ private theorem orthLeaf_cell5
     let := hfieldE
     let := hfiniteE
     have hcharE : CharP E 2 := by
-      refine orthLeaf_charP_two_of_card_pow (Nat.mul_pos hn1 hj1) ?_
+      refine ASVolI.burnsideB49_charP_two (Nat.mul_pos hn1 hj1) ?_
       rw [hEcard, pow_mul]
     have hLinJ : LinJ J m E := ⟨hm2, hmE, hJiso⟩
     exact absurd hmarkJ (linJNoD4Odd_holds J m E hcharE hLinJ)
   · obtain ⟨s, hlabS, hhasS, hs, hAimp, hDimp⟩ := hOrth
     obtain ⟨labJ, R, hR, I, F, θJ, hlabJ, htP, hhasJ⟩ :=
-      orthLeaf_exists_label_of_marking hmarkJ
+      uniLeaf_exists_label_of_marking hmarkJ
     obtain ⟨htD, hrD, hodd⟩ := htP
     have hiso : GGLabelIso s labJ :=
       CFSG.StandardType.ggLabelRigidInput_holds s labJ (J ⧸ Subgroup.center J) hlabS hlabJ hhasS hhasJ
@@ -469,14 +396,14 @@ private theorem orthLeaf_cell5
       exact hodd
     have hn1' : n = 1 := by
       rcases orthLeaf_split_D hsplit with h3 | h1
-      · exact absurd h3 (orthLeaf_odd_not_three_dvd hnodd)
+      · exact absurd h3 (GH74.Uniqueness.Hering.three_not_dvd_two_pow_sub_one hnodd)
       · exact h1
     have hr6 : r = 6 := by
       rw [hseq] at hD6
       exact hD6 rfl rfl hn1'
     have hlab6 : (⟨.D, r, n⟩ : LargeEvenLabel) = ⟨.D, 6, 1⟩ := by
       rw [hr6, hn1']
-    refine orthLeaf_ggMarkingAll_of_label_eq
+    refine uniLeaf_ggMarkingAll_of_label_eq
       (H := fun l => LargeEvenSplit 3 l) (Q := fun l =>
         (l.tag = .twE6 ∧ 3 ∣ 2 ^ l.n + 1) ∨ (l.tag = .twD ∧ l.rank = 5) ∨
           (l.tag = .D ∧ l.rank = 6 ∧ l.n = 1) ∨ (l.tag = .twD ∧ l.rank = 7 ∧ l.n = 1))
@@ -505,7 +432,7 @@ private theorem orthLeaf_cell6
       let := hfieldE
       let := hfiniteE
       have hcharE : CharP E 2 := by
-        refine orthLeaf_charP_two_of_card_pow (Nat.mul_pos hn1 hj1) ?_
+        refine ASVolI.burnsideB49_charP_two (Nat.mul_pos hn1 hj1) ?_
         rw [hEcard, pow_mul]
       have hLinJ : LinJ J m E := ⟨hm2, hmE, hJiso⟩
       have hm2eq : m = 2 := linJA1_holds J m E hcharE hLinJ hmarkA1
@@ -516,7 +443,7 @@ private theorem orthLeaf_cell6
       omega
     · obtain ⟨s, hlabS, hhasS, hs, hAimp, hDimp⟩ := hOrth
       obtain ⟨labJ, R, hR, I, F, θJ, hlabJ, hPJ, hhasJ⟩ :=
-        orthLeaf_exists_label_of_marking hmarkA1
+        uniLeaf_exists_label_of_marking hmarkA1
       have htagA : labJ.tag = .A := hPJ.1
       have hrankA : labJ.rank = 1 := hPJ.2
       have hst : s = labJ := orthLeaf_eq_of_A1_shape hs htagA hrankA

@@ -2,6 +2,12 @@ module
 
 public import CFSG.Quasithin.EmptyFaithful.T1521SBlkThree
 public import CFSG.Quasithin.Background.A4Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Shared.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Cyclic.Subgroup
 
 public section
 
@@ -41,7 +47,7 @@ theorem exists_mem_sdiff_commutator_mem1521 {U Z : Subgroup G} {v : G}
   set N : Subgroup (↥R ⧸ Z.subgroupOf R) :=
     (U.subgroupOf R).map (QuotientGroup.mk' (Z.subgroupOf R)) with hN
   have hNn : N.Normal := Subgroup.Normal.map hUn _ (QuotientGroup.mk'_surjective _)
-  obtain ⟨u₀, hu₀U, hu₀Z⟩ := IsConcreteLE.exists_of_lt hZU
+  obtain ⟨u₀, hu₀U, hu₀Z⟩ := exists_mem_notMem_of_lt hZU
   have hNne : N ≠ ⊥ := by
     intro hbot
     have hmem : QuotientGroup.mk' (Z.subgroupOf R) ⟨u₀, hUR hu₀U⟩ ∈ N :=
@@ -85,45 +91,6 @@ section Ab1
 
 variable {G : Type} [Group G] [Finite G]
 
-omit [Finite G] in
-theorem le_normalizer_of_forall_conj_mem1521 {H K : Subgroup G}
-    (h : ∀ x ∈ H, ∀ k ∈ K, x * k * x⁻¹ ∈ K) : H ≤ Subgroup.normalizer (K : Set G) := by
-  intro x hx
-  rw [Subgroup.mem_normalizer_iff]
-  intro k
-  refine ⟨fun hk => h x hx k hk, fun hk => ?_⟩
-  have := h x⁻¹ (H.inv_mem hx) _ hk
-  simpa [mul_assoc] using this
-
-omit [Finite G] in
-theorem mem_normalizer_centralizer1521 {L : Subgroup G} {v : G}
-    (hv : v ∈ Subgroup.normalizer (L : Set G)) :
-    v ∈ Subgroup.normalizer ((Subgroup.centralizer (L : Set G) : Subgroup G) : Set G) := by
-  have key : ∀ g ∈ Subgroup.normalizer (L : Set G), ∀ z ∈ Subgroup.centralizer (L : Set G),
-      g * z * g⁻¹ ∈ Subgroup.centralizer (L : Set G) := by
-    intro g hg z hz
-    rw [Subgroup.mem_centralizer_iff]
-    intro l hl
-    have h1 : g⁻¹ * l * g ∈ L := by
-      have := (Subgroup.mem_normalizer_iff.mp (Subgroup.inv_mem _ hg) l).mp hl
-      simpa using this
-    have h2 := Subgroup.mem_centralizer_iff.mp hz _ h1
-    calc l * (g * z * g⁻¹) = g * ((g⁻¹ * l * g) * z) * g⁻¹ := by group
-      _ = g * (z * (g⁻¹ * l * g)) * g⁻¹ := by rw [h2]
-      _ = g * z * g⁻¹ * l := by group
-  rw [Subgroup.mem_normalizer_iff]
-  intro z
-  refine ⟨key v hv z, fun hz => ?_⟩
-  have := key v⁻¹ (Subgroup.inv_mem _ hv) _ hz
-  simpa [mul_assoc] using this
-
-
-omit [Finite G] in
-theorem isPGroup_of_exp_two1521 {U : Subgroup G} (hU2 : ∀ x ∈ U, x ^ 2 = 1) : IsPGroup 2 ↥U := by
-  intro x
-  refine ⟨1, ?_⟩
-  apply Subtype.ext
-  simpa using hU2 x x.2
 
 theorem block_centralizes_aux1521 {L Q U Z : Subgroup G} {v : G}
     (hLL : ⁅L, L⁆ = L) (hQL : Q ≤ L) (hLQ : L ≤ Subgroup.normalizer (Q : Set G))
@@ -139,7 +106,7 @@ theorem block_centralizes_aux1521 {L Q U Z : Subgroup G} {v : G}
   have hLU : L ≤ Subgroup.normalizer (U : Set G) := by
     rw [← hUdef]; exact Subgroup.normalizer_commutator_ge_right Q L
   have hvU : v ∈ Subgroup.normalizer (U : Set G) := by
-    rw [← hUdef]; exact A4.mem_normalizer_commutator hvQ hvL
+    rw [← hUdef]; exact mem_normalizer_commutator' hvQ hvL
   have hUcomm : ∀ x ∈ U, ∀ y ∈ U, x * y = y * x := fun x hx y hy => hUc x hx y (hUQ hy)
   have hZmem : ∀ z, z ∈ Z ↔ z ∈ U ∧ ∀ l ∈ L, l * z = z * l := by
     intro z; rw [hZdef, Subgroup.mem_inf, Subgroup.mem_centralizer_iff]; exact Iff.rfl
@@ -149,14 +116,14 @@ theorem block_centralizes_aux1521 {L Q U Z : Subgroup G} {v : G}
     rw [(hZmem z).1 hz |>.2 l hl]; group
   have hvZ : v ∈ Subgroup.normalizer (Z : Set G) := by
     rw [hZdef]
-    exact Subgroup.inf_normalizer_le_normalizer_inf ⟨hvU, mem_normalizer_centralizer1521 hvL⟩
+    exact Subgroup.inf_normalizer_le_normalizer_inf ⟨hvU, mem_normalizer_centralizer_of_mem_normalizer hvL⟩
   have hUZn : U ≤ Subgroup.normalizer (Z : Set G) := by
-    refine le_normalizer_of_forall_conj_mem1521 fun u hu z hz => ?_
+    refine CFSG.le_normalizer_of_conj fun u hu z hz => ?_
     have : u * z * u⁻¹ = z := by
       rw [hUcomm u hu z (hZU' hz)]; group
     rw [this]; exact hz
   have hLZn : L ≤ Subgroup.normalizer (Z : Set G) := by
-    refine le_normalizer_of_forall_conj_mem1521 fun l hl z hz => ?_
+    refine CFSG.le_normalizer_of_conj fun l hl z hz => ?_
     rw [hZcent z hz l hl]; exact hz
   let Cv : Subgroup G :=
     { carrier := {w | w ∈ Subgroup.normalizer (Q : Set G) ∧ ∀ l ∈ L, ⁅l, w⁆ ∈ Q}
@@ -177,7 +144,7 @@ theorem block_centralizes_aux1521 {L Q U Z : Subgroup G} {v : G}
   have hLV : ⁅L, Subgroup.zpowers v⁆ ≤ Q :=
     Subgroup.commutator_le.mpr fun l hl w hw => (hAv hw).2 l hl
   have hA' : ⁅L, Subgroup.zpowers v⁆ ≤ U := by
-    have h3 := commutator_commutator_le_of_rotate1521 (N := U) (H₁ := L) (H₂ := L)
+    have h3 := commutator_commutator_le_of_le_normalizer (N := U) (H₁ := L) (H₂ := L)
       (H₃ := Subgroup.zpowers v) hLU hLU (Subgroup.zpowers_le.mpr hvU)
       (by rw [← hUdef]; exact Subgroup.commutator_mono hLV le_rfl)
       (by rw [← hUdef, Subgroup.commutator_comm (Subgroup.zpowers v) L];
@@ -225,7 +192,7 @@ theorem block_centralizes_aux1521 {L Q U Z : Subgroup G} {v : G}
     exact Z.mul_mem h1 (Z.inv_mem hz)
   have hWU : W ≤ U := fun u hu => hu.1
   have hLW : L ≤ Subgroup.normalizer (W : Set G) := by
-    refine le_normalizer_of_forall_conj_mem1521 fun l hl u hu => ?_
+    refine CFSG.le_normalizer_of_conj fun l hl u hu => ?_
     refine ⟨(Subgroup.mem_normalizer_iff.mp (hLU hl) u).mp hu.1, ?_⟩
     have hu' : u ∈ U := hu.1
     have h1 := hequiv l hl u hu'
@@ -238,7 +205,7 @@ theorem block_centralizes_aux1521 {L Q U Z : Subgroup G} {v : G}
     rcases hirr W hZW hWU hLW with h | h
     · exfalso
       obtain ⟨u, huU, huZ, hu⟩ := exists_mem_sdiff_commutator_mem1521
-        (isPGroup_of_exp_two1521 hU2) hv2 hZU hUZn hvU hvZ
+        (OddStandard.Solomon75.isPGroup_two_of_sq hU2) hv2 hZU hUZn hvU hvZ
       have huW : u ∈ W := ⟨huU, hu⟩
       rw [h] at huW
       exact huZ huW
@@ -249,7 +216,7 @@ theorem block_centralizes_aux1521 {L Q U Z : Subgroup G} {v : G}
   have hUL : U ≤ ⁅U, L⁆ := by
     have hN : L ≤ Subgroup.normalizer ((⁅U, L⁆ : Subgroup G) : Set G) :=
       Subgroup.normalizer_commutator_ge_right U L
-    have h3 := commutator_commutator_le_of_rotate1521 (N := ⁅U, L⁆) (H₁ := L) (H₂ := L) (H₃ := Q)
+    have h3 := commutator_commutator_le_of_le_normalizer (N := ⁅U, L⁆) (H₁ := L) (H₂ := L) (H₃ := Q)
       hN hN (hQL.trans hN)
       (by rw [Subgroup.commutator_comm L Q, hUdef])
       (by rw [hUdef])

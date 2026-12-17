@@ -2,6 +2,10 @@ module
 
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HSStd.S5Cent
 public import Mathlib.GroupTheory.Sylow
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
 
 public section
 
@@ -45,7 +49,7 @@ theorem sq_mem_of_mem_sup (hL : t ∈ centralizer (L : Set G)) (ht2 : t * t = 1)
   have hcomm : ∀ β ∈ L, Commute β t := fun β hβ => mem_centralizer_iff.1 hL β hβ
   obtain ⟨β, hβ, j, rfl⟩ := (mem_sup_zpowers_iff hcomm).1 hx
   refine ⟨β * β, L.mul_mem hβ hβ, ?_⟩
-  rcases zpow_eq_one_or_self ht2 j with h | h
+  rcases ComponentClassification.HarrisLit.Hin.zpow_eq_one_or_eq ht2 j with h | h
   · rw [h]
     simp
   · rw [h]
@@ -72,7 +76,7 @@ theorem rhoC_surjective (hL : t ∈ centralizer (L : Set G))
   classical
   set C : Subgroup G := centralizer ({t} : Set G) with hCdef
   set N' : Subgroup G := L ⊔ zpowers t with hN'def
-  have hLC : L ≤ C := le_centralizer_of_mem_centralizer hL
+  have hLC : L ≤ C := le_centralizer_singleton_of_mem hL
   set ρ : C →* W := D.rhoC hC with hρdef
   have hρmem : ∀ x : C, ρ x ∈ D.ι.range ↔ (x : G) ∈ N' := rhoC_mem_range_iff D hC hL hker
   have hρL : ∀ l : L, ρ ⟨l, hLC l.2⟩ = D.ι (D.θ l) := rhoC_of_mem D hC hL
@@ -135,7 +139,7 @@ theorem sq_mem_of_outer (hL : t ∈ centralizer (L : Set G)) (ht2 : t * t = 1)
     (hcomm _ (L.mul_mem hβ' hβ)).eq.symm
   have key : x * x = x₀ * β * x₀ * β := by
     rw [hxeq]
-    rcases zpow_eq_one_or_self ht2 j with h | h
+    rcases ComponentClassification.HarrisLit.Hin.zpow_eq_one_or_eq ht2 j with h | h
     · rw [h]; group
     · rw [h]
       calc x₀ * (β * t) * (x₀ * (β * t)) = x₀ * β * (t * x₀) * (β * t) := by group
@@ -160,7 +164,7 @@ theorem mul_self_eq_one_of_lift (hL : t ∈ centralizer (L : Set G)) (ht2 : t * 
   have hzp : ∀ a : G, a ∈ zpowers t → a = 1 ∨ a = t := by
     intro a ha
     obtain ⟨j, rfl⟩ := mem_zpowers_iff.1 ha
-    exact zpow_eq_one_or_self ht2 j
+    exact ComponentClassification.HarrisLit.Hin.zpow_eq_one_or_eq ht2 j
   have h1 : D.rhoC hC (⟨x, hx⟩ * ⟨x, hx⟩) = 1 := by rw [map_mul]; exact hρ
   have h2 : x * x ∈ zpowers t := (rhoC_eq_one_iff D hC hker _).1 h1
   rcases hzp _ h2 with h | h
@@ -246,7 +250,7 @@ theorem mem_range_inf_iff (hL : t ∈ centralizer (L : Set G))
     (S : Subgroup G) (hSC : S ≤ centralizer ({t} : Set G)) (htS : t ∈ S) (y : W) :
     y ∈ ((D.rhoC hC).comp (Subgroup.inclusion hSC)).range ⊓ D.ι.range ↔
       ∃ l : L, (l : G) ∈ S ∧ y = D.ι.comp D.θ.toMonoidHom l := by
-  have hLC : L ≤ centralizer ({t} : Set G) := le_centralizer_of_mem_centralizer hL
+  have hLC : L ≤ centralizer ({t} : Set G) := le_centralizer_singleton_of_mem hL
   have hρker : ∀ x : centralizer ({t} : Set G), D.rhoC hC x = 1 ↔ (x : G) ∈ zpowers t :=
     rhoC_eq_one_iff D hC hker
   have hρL : ∀ l : L, D.rhoC hC ⟨l, hLC l.2⟩ = D.ι (D.θ l) := rhoC_of_mem D hC hL

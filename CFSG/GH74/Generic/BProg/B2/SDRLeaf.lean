@@ -7,6 +7,8 @@ public import CFSG.GH74.Generic.BProg.B2.T3Rank
 public import CFSG.GH74.Generic.BProg.B2.Thm2Basic
 public import CFSG.GH74.GLS.C3.Layer1.PU3Thm5
 public import CFSG.GH74.GLS.C3.Layer1.PU3Struct
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -52,7 +54,7 @@ theorem good_of_data {K M Q L : Subgroup G} (hKM : K ≤ M) (hQ : IsSylowOf 2 Q 
       rw [h, orderOf_one] at hs2
       omega
     have hz1 : zpowers s ≠ ⊥ := fun h => hs1 (Subgroup.zpowers_eq_bot.1 h)
-    exact (centralizer_singleton_le_normalizer_zpowers s).trans
+    exact (ggCentralizer_le_normalizer_zpowers s).trans
       (Th2.PU3Q.normalizer_le_of_le_cmbar hQ hgam hzC hzp hz1)
 
 theorem normal_of_pu3
@@ -69,7 +71,7 @@ theorem normal_of_pu3
     rw [heq] at this
     exact hml this
   have hg1 : Good M L := good_of_data hKM hQ hLcomp hLeq hgam hL.1 hsimp hnab hrk hm hne
-  have hcjM : cj m M = M := C3.Layer1.Thm1.map_conj_eq_self_of_mem hm
+  have hcjM : cj m M = M := ggRCS_map_conj_eq_of_mem hm
   have hg2 : Good M (cj m L) := by
     have := hg1.conj m
     rwa [hcjM] at this

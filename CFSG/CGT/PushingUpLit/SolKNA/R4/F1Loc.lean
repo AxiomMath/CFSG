@@ -3,6 +3,7 @@ module
 public import CFSG.CGT.PushingUpLit.SolKNA.R4.Core
 public import CFSG.CGT.PushingUpLit.SolKNA.R4.QuatAut
 public import CFSG.ClassicalInvolution.AschTight.S19TSq
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -48,7 +49,7 @@ theorem invol_eq_or_of_mem_USet {U : Subgroup G} (hU : U ∈ USet (CoreAssembly.
   · obtain ⟨J₂, hJ₂, hRJ₂, -, -⟩ := mem_RSet_iff.mp h
     obtain ⟨j, hj⟩ := Sec6Gen.exists_uniqueInvolution hΩ hJ₂
     obtain ⟨-, -, -, -, -, -, -, -, h4⟩ := Sec6Gen.exists_data_of_mem_USet hΩ hU
-    have huU : u ∈ U := S1911.mem_of_le_member hu hUJ (S.isPGroup.to_le hUS) (by omega)
+    have huU : u ∈ U := AscL62.mem_of_uniqueInvolution_of_pGroup hu hUJ (S.isPGroup.to_le hUS) (by omega)
     have hju : u = j := (hj.unique u (hRJ₂ (Subgroup.mem_sup_left huU)) hu.sq).resolve_left
       hu.ne_one
     exact hd.invol_eq_or hη hinv hWη hV₀η hJ₂ (le_sup_right.trans hRJ₂) (hju ▸ hj)
@@ -87,7 +88,7 @@ theorem exists_conj_eq_of_comm {x : G} (hx : x ∈ S19B.sec19BPrime K S W L) {J 
   have hV₀ : IsSylow2In (P ⊓ (J ⊓ Subgroup.centralizer ({z} : Set G)))
       (J ⊓ Subgroup.centralizer ({z} : Set G)) :=
     S1916.isSylow2In_inf_of_le_normalizer hP le_sup_left hNH
-  have hw2 : IsPGroup 2 (Subgroup.zpowers w) := S19T.isPGroup_zpowers_of_orderOf_four hw4
+  have hw2 : IsPGroup 2 (Subgroup.zpowers w) := isPGroup_zpowers_of_orderOf_four hw4
   obtain ⟨V₁, hV₁, hwV₁⟩ := IsSylow2In.exists_ge hw2
     (Subgroup.zpowers_le.mpr ⟨hwJ, Subgroup.mem_centralizer_singleton_iff.mpr hwz⟩ :
       Subgroup.zpowers w ≤ J ⊓ Subgroup.centralizer ({z} : Set G))
@@ -96,7 +97,7 @@ theorem exists_conj_eq_of_comm {x : G} (hx : x ∈ S19B.sec19BPrime K S W L) {J 
     calc 4 = Nat.card (Subgroup.zpowers w) := by rw [Nat.card_zpowers, hw4]
       _ ≤ Nat.card V₁ := Subgroup.card_le_of_le hwV₁
   have hsV₀ : s ∈ P ⊓ (J ⊓ Subgroup.centralizer ({z} : Set G)) :=
-    S1911.mem_of_le_member hJs (hV₀.1.trans inf_le_left) hV₀.2.1 (by omega)
+    AscL62.mem_of_uniqueInvolution_of_pGroup hJs (hV₀.1.trans inf_le_left) hV₀.2.1 (by omega)
   have hJK : J ≠ K := by
     rintro rfl
     exact hsne ((hI.unique s hJs.mem hJs.sq).resolve_left hJs.ne_one)
@@ -120,7 +121,7 @@ theorem exists_conj_eq_of_comm {x : G} (hx : x ∈ S19B.sec19BPrime K S W L) {J 
   have hcxS : c * x * c⁻¹ ∈ (S : Subgroup G) :=
     hcP (conj_mem_conjSub (hxP (Subgroup.mem_zpowers x)))
   have hx' := hd.conj_mem_sec19BPrime hx hcz' hcxS
-  have hU' := S19B.conjSub_mem_USet hΩ.conjInvariant hV3 c
+  have hU' := USet.conj hΩ.conjInvariant hV3 c
   have hU'S : conjSub c (P ⊓ (J ⊓ Subgroup.centralizer ({z} : Set G))) ≤ (S : Subgroup G) :=
     (conjSub_mono inf_le_left).trans hcP
   have hU'J : conjSub c (P ⊓ (J ⊓ Subgroup.centralizer ({z} : Set G))) ≤ conjSub c J :=
@@ -183,14 +184,14 @@ theorem exists_comm_of_comm {J : Subgroup G} (hJ : J ∈ CoreAssembly.conjClass 
   have hΩ := hd.tight.hypGen
   have hI := hd.tight.isUniqueInvolution
   have hK := CoreAssembly.mem_conjClass_self K
-  have hu2 : IsPGroup 2 (Subgroup.zpowers u) := S19T.isPGroup_zpowers_of_orderOf_four hu4
+  have hu2 : IsPGroup 2 (Subgroup.zpowers u) := isPGroup_zpowers_of_orderOf_four hu4
   obtain ⟨V₀, hV₀, huV₀⟩ := IsSylow2In.exists_ge hu2
     (Subgroup.zpowers_le.mpr ⟨huK, Subgroup.mem_centralizer_singleton_iff.mpr hus⟩ :
       Subgroup.zpowers u ≤ K ⊓ Subgroup.centralizer ({s} : Set G))
   have h4 : 4 ≤ Nat.card V₀ := by
     calc 4 = Nat.card (Subgroup.zpowers u) := by rw [Nat.card_zpowers, hu4]
       _ ≤ Nat.card V₀ := Subgroup.card_le_of_le huV₀
-  have hzV₀ : z ∈ V₀ := S1911.mem_of_le_member hI (hV₀.1.trans inf_le_left) hV₀.2.1 (by omega)
+  have hzV₀ : z ∈ V₀ := AscL62.mem_of_uniqueInvolution_of_pGroup hI (hV₀.1.trans inf_le_left) hV₀.2.1 (by omega)
   have hKJ : K ≠ J := by
     intro h
     apply hsne

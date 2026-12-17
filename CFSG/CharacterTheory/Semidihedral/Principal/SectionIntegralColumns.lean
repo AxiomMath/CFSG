@@ -127,7 +127,7 @@ theorem principal_involution_section_integral_basis_columns
       change t⁻¹ = t
       rw [← mul_eq_one_iff_inv_eq, ← pow_two, ht2]
     rw [hpt, characterSubsetProjection_character basis B₀ χ hχ,
-      characterSubsetProjection_apply'] at h
+      BrauerSecondMain.characterSubsetProjection_apply_sum] at h
     rw [htcomm y, ← h]
     exact Finset.sum_congr rfl fun θ _ => by rw [hm χ θ]
   let u : basis.index → Fin ℓ → ℤ := fun χ j => ∑ θ ∈ b₀, (m χ θ : ℤ) * εint θ * d θ j

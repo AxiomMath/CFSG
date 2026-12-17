@@ -6,6 +6,8 @@ public import CFSG.Quasithin.EmptyFaithful.R3c5Sign
 public import CFSG.Quasithin.EmptyFaithful.R3c5Gen
 public import CFSG.Quasithin.EmptyFaithful.R3c5Out
 public import CFSG.Quasithin.Vol2.Ch11SecAFacts04
+import CFSG.Mathlib.Algebra.Ring.Parity
+import CFSG.Shared.LocalAnalysis.QuasithinUnique.QTKECore
 
 public section
 
@@ -53,7 +55,7 @@ theorem isPSLEps3q_of_mulEquiv {X Y : Type} [Group X] [Group Y] (e : X ≃* Y) {
 
 theorem even_of_two_pow_modEq_one {n : ℕ} (h : Int.ModEq 3 ((2 ^ n : ℕ) : ℤ) 1) : Even n := by
   by_contra hodd
-  have h1 := R3c.two_pow_mod_three_of_odd (Nat.not_even_iff_odd.mp hodd)
+  have h1 := two_pow_mod_three_odd (Nat.not_even_iff_odd.mp hodd)
   have h2 : ((2 ^ n : ℕ) : ℤ) % 3 = 1 := by simpa [Int.ModEq] using h
   omega
 
@@ -94,7 +96,7 @@ theorem input15337RankTwo_of_named (h37 : A37ForSQTK) (h38 : A38ForSQTK) (h36 : 
     sqtkGroup_of_pCoreOf_ne_bot hq.qtke hq.simple hq.nonabelian c.inH.1.2
   have hSQ' := SQTKHyp.of_sqtkGroup ↥I hSQ
   have hQ : CFSG.IsQuasisimple ↥L := c.c33.quasisimple
-  have hZ : IsPGroup 2 ↥(Subgroup.center ↥L) := R3c3.isPGroup_two_center c.c33.center_eq
+  have hZ : IsPGroup 2 ↥(Subgroup.center ↥L) := S153H.isPGroup_two_center_szn c.c33.center_eq
   have h3L : 3 ∣ Nat.card ↥L := R3c2.three_dvd_card_of_one_le_pRank L (by omega)
   have hI3 : CFSG.Open.pRank 3 I ≤ 2 :=
     pRank_le_two_of_pCoreOf_ne_bot hq.qtke c.inH.1.2 Nat.prime_three (by norm_num)
@@ -125,7 +127,7 @@ theorem input15337RankTwo_of_named (h37 : A37ForSQTK) (h38 : A38ForSQTK) (h36 : 
     have := (Subgroup.mem_normalizer_iff.mp (hSY hs) (y : G))
     simpa [Subgroup.mem_subgroupOf] using this
   have hSyl : IsSylowTwoOf (Sgp153 T V₁ ⊓ L) L :=
-    S153D.isSylowTwoOf_inf_of_isSubnormal (subnormal_of_mem_cComp hLc) c.facts11.sylow
+    L246C127.isSylowTwoOf_inf_of_isSubnormal' (subnormal_of_mem_cComp hLc) c.facts11.sylow
   have hSyl' : IsSylowTwoOf ((Sgp153 T V₁).subgroupOf I ⊓ L.subgroupOf I) (L.subgroupOf I) := by
     have := isSylowTwoOf_subgroupOf (I := I) hLI hSyl
     rwa [show (Sgp153 T V₁ ⊓ L).subgroupOf I = (Sgp153 T V₁).subgroupOf I ⊓ L.subgroupOf I from

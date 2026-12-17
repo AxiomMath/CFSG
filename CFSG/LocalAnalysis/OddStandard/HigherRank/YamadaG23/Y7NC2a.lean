@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.OddStandard.HigherRank.YamadaG23.Y7NXa
 public import CFSG.LocalAnalysis.OddStandard.HigherRank.YamadaG23.Y7NMf
+import CFSG.Mathlib.Algebra.Group.Basic
 
 public section
 
@@ -11,18 +12,6 @@ open Subgroup CFSG.Open CFSG.OddStandard.HigherRank.G2Three.Sec1
 open scoped commutatorElement
 
 variable {G : Type} [Group G] [Finite G] {t g : G} {P U S F M : Subgroup G}
-
-omit [Finite G] in
-private lemma inv_mul_inv_comm {a b : G} (h : a * b = b * a) : a⁻¹ * b⁻¹ = b⁻¹ * a⁻¹ := by
-  rw [← mul_inv_rev, ← mul_inv_rev, h]
-
-omit [Finite G] in
-private lemma conj_conjSub_eq_comm {t g v : G} (htg : t * g = g * t) :
-    g * (t * v * t⁻¹) * g⁻¹ = t * (g * v * g⁻¹) * t⁻¹ := by
-  calc g * (t * v * t⁻¹) * g⁻¹ = (g * t) * v * (t⁻¹ * g⁻¹) := by group
-    _ = (t * g) * v * (t⁻¹ * g⁻¹) := by rw [← htg]
-    _ = (t * g) * v * (g⁻¹ * t⁻¹) := by rw [inv_mul_inv_comm htg]
-    _ = t * (g * v * g⁻¹) * t⁻¹ := by group
 
 omit [Finite G] in
 private lemma conjSub_eq_of_sq_conj {c : G} (hc : c ^ 2 = 1) {A : Subgroup G}
@@ -48,7 +37,7 @@ private lemma g_norm_P (h : NtTwo t g P U S F M) : ∀ x ∈ P, g * x * g⁻¹ �
     intro v hv
     obtain ⟨u, hu, rfl⟩ := (mem_conjSub_iff' t U v).mp hv
     rw [mem_conjSub_iff']
-    exact ⟨g * u * g⁻¹, h.gU u hu, conj_conjSub_eq_comm h.tg⟩
+    exact ⟨g * u * g⁻¹, h.gU u hu, conj_conjSub_eq h.tg⟩
   have hgP : conjSub g P = P := by
     have h1 : conjSub g (U ⊔ conjSub t U) = U ⊔ conjSub t U := by
       change (U ⊔ conjSub t U).map (MulAut.conj g).toMonoidHom = U ⊔ conjSub t U
@@ -127,7 +116,7 @@ theorem y7n_case2_rank (h : NtTwo t g P U S F M) {E : Subgroup G}
       have h128 : (2 : ℕ) ^ 7 = 128 := by norm_num
       omega
     ·
-      obtain ⟨x, hxE, hxP⟩ := IsConcreteLE.not_le_iff_exists.mp hEP
+      obtain ⟨x, hxE, hxP⟩ := not_le_iff_exists_mem_notMem.mp hEP
       have hxP0 : x ∈ P ⊔ zpowers g := hEP0 hxE
       rcases y7n_mem_sup_zpowers h.sg.g_sq hgP hxP0 with hxP' | ⟨p, hp, hxpg⟩
       · exact absurd hxP' hxP
@@ -161,7 +150,7 @@ theorem y7n_case2_rank (h : NtTwo t g P U S F M) {E : Subgroup G}
         have hJle : M ⊔ zpowers g ≤ E := sup_le hMleE (Subgroup.zpowers_le.mpr hgE)
         exact (Subgroup.eq_of_le_of_card_ge hJle (by rw [hcard, (y7n_J2_facts h).2])).symm
   ·
-    obtain ⟨x, hxE, hxP0⟩ := IsConcreteLE.not_le_iff_exists.mp hEP0
+    obtain ⟨x, hxE, hxP0⟩ := not_le_iff_exists_mem_notMem.mp hEP0
     have hxsup : x ∈ (P ⊔ zpowers g) ⊔ zpowers t := hE hxE
     rcases y7n_mem_sup_zpowers h.wr.t_sq htP0 hxsup with hxP0' | ⟨q, hqP0, hxqt⟩
     · exact absurd hxP0' hxP0

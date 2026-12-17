@@ -79,9 +79,9 @@ theorem lft_eq_lft_of_overlapCentralizer {X Y X'' Y'' O : Subgroup G}
     sup_le (fun y hy => mem_centralizer_singleton_iff.2 (hbY y hy))
       (fun y hy => mem_centralizer_singleton_iff.2 (hbY'' y hy))
   have hbX : PY.lft u ∈ centralizer (X : Set G) := mem_centralizer_iff.2 fun x hx =>
-    mem_centralizer_singleton_iff.1 (hbT (hT (mem_sup_left hx)))
+    mem_centralizer_singleton_iff.1 (hbT (hT (Subgroup.mem_sup_left hx)))
   have hbX'' : PY.lft u ∈ centralizer (X'' : Set G) := mem_centralizer_iff.2 fun x hx =>
-    mem_centralizer_singleton_iff.1 (hbT (hT (mem_sup_right hx)))
+    mem_centralizer_singleton_iff.1 (hbT (hT (Subgroup.mem_sup_right hx)))
   have haX : PX.lft u ∈ centralizer (X : Set G) := by
     have haE : PX.lft u ∈ centralizerPerfectCore X := hrX ▸ swapParam_lft_mem_range PX
     exact centralizerPerfectCore_le_centralizer X haE
@@ -155,14 +155,6 @@ end Closure
 section Signs
 
 variable {D D' D'' : Subgroup G}
-
-theorem swapParam_flip_range' (P : SwapParam t D) : P.flip.Ψ.range = P.Ψ.range := by
-  ext x
-  constructor
-  · rintro ⟨⟨a, b⟩, rfl⟩
-    exact ⟨(b, a), rfl⟩
-  · rintro ⟨⟨a, b⟩, rfl⟩
-    exact ⟨(b, a), rfl⟩
 
 theorem twistOn_trans (ht2 : t * t = 1) {s s' : ℤˣ} {P : SwapParam t D} {P' : SwapParam t D'}
     {P'' : SwapParam t D''} {O : Subgroup G} (h : TwistOn s P P' O) (h' : TwistOn s' P' P'' O) :
@@ -291,7 +283,7 @@ theorem exists_twistOn_of_edge (ht2 : t * t = 1) (PX : SwapParam t DX) (PY : Swa
   rcases agreeOn_or_flipOn_of_sup_eq PX PY hinjX hinjY hrX hrY hX'' hY'' hT hZ with hA | hF
   · exact ⟨1, SeitzQ2.twistOn_one_iff.2 (hprop PY hrY hA)⟩
   · have hA' : AgreeOn PX PY.flip O := (SeitzQ2.agreeOn_flip_iff ht2).2 hF
-    have h := hprop PY.flip ((swapParam_flip_range' PY).trans hrY) hA'
+    have h := hprop PY.flip ((E8Pilot.swapParam_flip_range PY).trans hrY) hA'
     refine ⟨-1, SeitzQ2.twistOn_neg_one_iff.2 ((SeitzQ2.agreeOn_flip_iff ht2).1 h)⟩
 
 end Edge

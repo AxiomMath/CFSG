@@ -2,6 +2,9 @@ module
 
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenNineBCase4Aut
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenDefs2
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.FieldTheory.Finite.Basic
+import CFSG.Mathlib.FieldTheory.Finite.Basic.MatOrders9
 
 public section
 
@@ -13,27 +16,9 @@ section GL32Orders
 
 local notation "Mat3" => Matrix (Fin 3) (Fin 3) (ZMod 2)
 
-private theorem s16e_d3_orders9 : ∀ a b c d e f g h i : ZMod 2,
-    (!![a, b, c; d, e, f; g, h, i] : Mat3).det = 1 →
-    (!![a, b, c; d, e, f; g, h, i] : Mat3) ^ 4 = 1 ∨
-      (!![a, b, c; d, e, f; g, h, i] : Mat3) ^ 3 = 1 ∨
-      (!![a, b, c; d, e, f; g, h, i] : Mat3) ^ 7 = 1 := by decide
-
-private theorem s16e_d3_mat_orders (M : Mat3) (h : M.det = 1) :
-    M ^ 4 = 1 ∨ M ^ 3 = 1 ∨ M ^ 7 = 1 := by
-  have := s16e_d3_orders9 (M 0 0) (M 0 1) (M 0 2) (M 1 0) (M 1 1) (M 1 2)
-    (M 2 0) (M 2 1) (M 2 2)
-  rw [← Matrix.eta_fin_three M] at this
-  exact this h
-
-private theorem s16e_d3_det_GL32 (g : GL (Fin 3) (ZMod 2)) : (g : Mat3).det = 1 := by
-  have h1 : Matrix.GeneralLinearGroup.det g = 1 := Subsingleton.elim _ _
-  have h2 := congrArg (fun u : (ZMod 2)ˣ => (u : ZMod 2)) h1
-  simpa using h2
-
 private theorem s16e_d3_orders_GL32 (g : GL (Fin 3) (ZMod 2)) :
     g ^ 4 = 1 ∨ g ^ 3 = 1 ∨ g ^ 7 = 1 := by
-  rcases s16e_d3_mat_orders (g : Mat3) (s16e_d3_det_GL32 g) with h | h | h
+  rcases s16h_mat_orders (g : Mat3) (H13.U3.L32Mod.det_eq_one_of_zmod_two g) with h | h | h
   · exact Or.inl (Units.ext (by rw [Units.val_pow_eq_pow_val, h]; rfl))
   · exact Or.inr (Or.inl (Units.ext (by rw [Units.val_pow_eq_pow_val, h]; rfl)))
   · exact Or.inr (Or.inr (Units.ext (by rw [Units.val_pow_eq_pow_val, h]; rfl)))
@@ -106,15 +91,6 @@ section Blocks
 variable {W : Type} [CommGroup W] [Finite W]
 
 omit [Finite W] in
-private lemma s16e_d3_conj_mem_of_map_conj_eq {L : Subgroup (MulAut W)} {n : MulAut W}
-    (h : L.map (MulAut.conj n).toMonoidHom = L) {l : MulAut W} (hl : l ∈ L) :
-    n * l * n⁻¹ ∈ L := by
-  have hm : (MulAut.conj n).toMonoidHom l ∈ L.map (MulAut.conj n).toMonoidHom :=
-    Subgroup.mem_map_of_mem _ hl
-  rw [h] at hm
-  simpa [MulAut.conj_apply] using hm
-
-omit [Finite W] in
 theorem s16e_d3_eq_of_commute_on_block (hW : ∀ w : W, w ^ 2 = 1) {Y : Subgroup W}
     (hY : Nat.card Y = 8) {g l : MulAut W} (hg : g ∈ stabSub Y) (hl : l ∈ stabSub Y)
     (hgl : g * l = l * g) (hg3 : g ^ 3 = 1) (hl7 : l ^ 7 = 1) (hln : ∃ y ∈ Y, l y ≠ y) :
@@ -167,7 +143,7 @@ theorem s16e_d3_card_autSub_dvd (hW : ∀ w : W, w ^ 2 = 1) {Y : Subgroup W}
       rw [show resHom Y n * resHom Y l * (resHom Y n)⁻¹ = resHom Y (n * l * n⁻¹) from by
         rw [← map_inv, ← map_mul, ← map_mul]]
       refine mem_autSub.mpr ⟨n * l * n⁻¹, ?_, rfl⟩
-      have hmem := s16e_d3_conj_mem_of_map_conj_eq (hNL (n : MulAut W) hnN) hlL
+      have hmem := mem_conj_of_map_conj_eq (hNL (n : MulAut W) hnN) hlL
       simpa using hmem
     · intro hq
       obtain ⟨l', hl'L, hl'eq⟩ := mem_autSub.mp hq
@@ -179,7 +155,7 @@ theorem s16e_d3_card_autSub_dvd (hW : ∀ w : W, w ^ 2 = 1) {Y : Subgroup W}
       refine mem_autSub.mpr ⟨n⁻¹ * l' * n, ?_, rfl⟩
       have hninv : ((n⁻¹ : ↥(stabSub Y)) : MulAut W) ∈ N := by
         simpa using N.inv_mem hnN
-      have hmem := s16e_d3_conj_mem_of_map_conj_eq (hNL _ hninv) hl'L
+      have hmem := mem_conj_of_map_conj_eq (hNL _ hninv) hl'L
       simpa using hmem
   exact s16e_d3_card_dvd_of_le_normalizer (Y := ↥Y) h2Y hY hL7 hle
 

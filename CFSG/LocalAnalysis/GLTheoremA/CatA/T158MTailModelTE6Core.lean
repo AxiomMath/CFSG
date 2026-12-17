@@ -10,6 +10,7 @@ import CFSG.LocalAnalysis.StandardType.GGTwE6LemmaKFinal
 import CFSG.LieType.SeitzGeneration.HyperIrrGroup
 import CFSG.GroupTheory.ConjKerCenter
 import CFSG.GroupTheory.ElementaryAbelianTransport
+import CFSG.Shared.Mathlib.Tactic.Group_2
 
 public section
 
@@ -130,7 +131,7 @@ theorem te6_noAct_core
     simpa [T1, lamT, Ab, lam, lamA, lamB, R] using h
   have hRcenter : Subgroup.center R = ⊥ := TwE6Delta.center_recipeR_eq_bot hn1 hKcard
   have hconjinj : Function.Injective (MulAut.conj : R →* MulAut R) := by
-    rw [← MonoidHom.ker_eq_bot_iff, CFSG.GroupTheory.ker_conj_eq_center, hRcenter]
+    rw [← MonoidHom.ker_eq_bot_iff, UniquenessCase.PartOne.Section8.ker_conj, hRcenter]
   let V : Subgroup R := T1.comap (MulAut.conj : R →* MulAut R)
   by_contra hne
   have hT1ne : T1 ≠ ⊥ := by

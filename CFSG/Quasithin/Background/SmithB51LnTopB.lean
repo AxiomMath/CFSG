@@ -110,14 +110,6 @@ theorem chief_natural (hA21 : AsA21SQTKSection) (hB42 : AsB42)
       exact ⟨π, hR0⟩
 
 omit [Finite V] in
-theorem le_stabSub_of_inv {X : Subgroup V} (hX : ∀ x ∈ L, ∀ w ∈ X, x w ∈ X) : L ≤ stabSub X :=
-  fun l hl => mem_stabSub_of_inv (hX l hl) (hX l⁻¹ (L.inv_mem hl))
-
-omit [Finite V] in
-theorem le_stabSub_top (X : Subgroup (MulAut V)) : X ≤ stabSub (⊤ : Subgroup V) :=
-  fun g _ u => by simp
-
-omit [Finite V] in
 theorem secImg_secPre {Z : Subgroup V} (hZW : Z ≤ W) (J : Subgroup (Sec W Z)) :
     secImg W Z (secPre W Z J) = J := by
   ext s
@@ -148,8 +140,8 @@ theorem commSub_eq_of_top_natural (hI16 : AsI16Cover) (hV : ∀ v : V, v ^ 2 = 1
   set Z := commSub U₀ L with hZ
   have hZinv : ∀ x ∈ L, ∀ z ∈ Z, x z ∈ Z := commSub_inv_H L U₀
   have hZU : Z ≤ U₀ := commSub_le_of_invariant hU₀inv
-  have hLZ := le_stabSub_of_inv hZinv
-  have hLtop := le_stabSub_top L
+  have hLZ := RonanD34.leStab_of_inv hZinv
+  have hLtop := HardMathSupport.Cooperstein.Coordinator.EightFive.le_stabSub_top' L
   set L' := autSec L ⊤ Z with hL'
   have hcomm' : commV L' = ⊤ :=
     commV_autSec_eq_top hLtop hLZ (by rw [← commV_eq_commSub, htop, top_sup_eq])
@@ -252,9 +244,9 @@ theorem top_natural (hA21 : AsA21SQTKSection) (hB42 : AsB42)
   have hZ : Subgroup.center ↥L = ⊥ := center_eq_bot_of_equiv (Nat.card_zmod 2) eL
   have hLA : L ⊔ A = L := sup_eq_left.2 hAL
   have hquad : IsQuadratic A := B1_4_3 hV hA
-  have hLU₀ := le_stabSub_of_inv hU₀inv
+  have hLU₀ := RonanD34.leStab_of_inv hU₀inv
   have hMU₀ : L ⊔ A ≤ stabSub U₀ := by rw [hLA]; exact hLU₀
-  have ctop : SecCtx G L A ⊤ U₀ := ⟨hA.1.1, hA.1.2.2.1, hA.1.2.1, le_top, le_stabSub_top _, hMU₀,
+  have ctop : SecCtx G L A ⊤ U₀ := ⟨hA.1.1, hA.1.2.2.1, hA.1.2.1, le_top, HardMathSupport.Cooperstein.Coordinator.EightFive.le_stabSub_top' _, hMU₀,
     by rw [← commV_eq_commSub, htop]; exact fun h0 => hU₀top (top_le_iff.1 h0)⟩
   have hn1 : 1 ≤ n := by rcases hn with rfl | rfl <;> norm_num
   have hcard : Nat.card (Sec ⊤ U₀) < Nat.card V := by
@@ -274,14 +266,14 @@ theorem top_natural (hA21 : AsA21SQTKSection) (hB42 : AsB42)
     fun X hX hUX _ => hch₀ X (fun x hx w hw => (hX (Subgroup.mem_sup_left hx) w).2 hw) hUX
   have hAI : A ≤ stabSub I := le_sup_right.trans hMI
   have hA2 : IsPGroup 2 ↥A := hA.1.2.2.1.isPGroup
-  have e1 := rkSub_ge_sec hV (le_top : U₀ ≤ ⊤) (le_stabSub_top A)
+  have e1 := rkSub_ge_sec hV (le_top : U₀ ≤ ⊤) (HardMathSupport.Cooperstein.Coordinator.EightFive.le_stabSub_top' A)
   have e2 := rkSub_top A
   have e3 := rkIdx_fixV_le_rk hV hA.1
   have e4 := rkSub_mono (A := A) hIU₀
   have e5 := rkSub_ge_sec hV (inf_le_left : I ⊓ fixV L ≤ I) hAI
   have e6 := (hR₁.rk_le (Or.inl rfl) hAL hA2 hA.1.2.1 hn1).1
   have hrk : rk (autSec A ⊤ U₀) = rk A :=
-    rk_autSec_eq (le_stabSub_top A) (hAL.trans hLU₀) (sec_A_inf_centSec h ctop)
+    rk_autSec_eq (HardMathSupport.Cooperstein.Coordinator.EightFive.le_stabSub_top' A) (hAL.trans hLU₀) (sec_A_inf_centSec h ctop)
   have hpos : 0 < rk A := hA.1.isA2.rk_pos
   have hr : rAV (autSec A ⊤ U₀) ≤ 1 - 1 / ((n : ℚ) - 1) := by
     unfold rAV
@@ -296,7 +288,7 @@ theorem top_natural (hA21 : AsA21SQTKSection) (hB42 : AsB42)
       norm_num
       linarith
   obtain ⟨π', hπ'⟩ := chief_natural hA21 hB42 hIH hV h ctop hAL hquad hcard hch hZ hn eL hr
-  have hR := RealM.ofSec (le_stabSub_top L) hLU₀ (faithful_secL h ctop hZ) hπ'
+  have hR := RealM.ofSec (HardMathSupport.Cooperstein.Coordinator.EightFive.le_stabSub_top' L) hLU₀ (faithful_secL h ctop hZ) hπ'
   rw [secPre_top, secPre_bot le_top] at hR
   exact ⟨_, hR⟩
 
@@ -310,7 +302,7 @@ theorem sub_natural (hA21 : AsA21SQTKSection) (hB42 : AsB42) (hI16 : AsI16Cover)
   have hZ : Subgroup.center ↥L = ⊥ := center_eq_bot_of_equiv (Nat.card_zmod 2) eL
   have hLA : L ⊔ A = L := sup_eq_left.2 hAL
   have hquad : IsQuadratic A := B1_4_3 hV hA
-  have hLU₀ := le_stabSub_of_inv hU₀inv
+  have hLU₀ := RonanD34.leStab_of_inv hU₀inv
   have hMU₀ : L ⊔ A ≤ stabSub U₀ := by rw [hLA]; exact hLU₀
   have hAG : A ≤ G := hA.1.1
   have hA2 : IsPGroup 2 ↥A := hA.1.2.2.1.isPGroup
@@ -320,7 +312,7 @@ theorem sub_natural (hA21 : AsA21SQTKSection) (hB42 : AsB42) (hI16 : AsI16Cover)
   set Y₀ := U₀ ⊓ fixV L with hY₀
   have hMY₀ : L ⊔ A ≤ stabSub Y₀ := by
     rw [hLA]
-    exact le_stabSub_of_inv fun x hx w hw => by rw [hw.2 x hx]; exact hw
+    exact RonanD34.leStab_of_inv fun x hx w hw => by rw [hw.2 x hx]; exact hw
   have hnc₁ : ¬ commSub U₀ L ≤ Y₀ := by
     rw [hcomm]
     intro hle
@@ -330,11 +322,11 @@ theorem sub_natural (hA21 : AsA21SQTKSection) (hB42 : AsB42) (hI16 : AsI16Cover)
     have := hRtop.commSub_sup (Or.inl rfl) hn2
     rwa [sup_eq_right.2 hle] at this)
   have ctop : SecCtx G L A ⊤ U₀ :=
-    ⟨hAG, hA.1.2.2.1, hA.1.2.1, le_top, le_stabSub_top _, hMU₀, hnc⟩
+    ⟨hAG, hA.1.2.2.1, hA.1.2.1, le_top, HardMathSupport.Cooperstein.Coordinator.EightFive.le_stabSub_top' _, hMU₀, hnc⟩
   have hAU₀ : A ≤ stabSub U₀ := hAL.trans hLU₀
   have hAY₀ : A ≤ stabSub Y₀ := le_sup_right.trans hMY₀
   have hsum := rAV_add_le_one hV hA.1 (inf_le_left : Y₀ ≤ U₀) le_rfl le_top hAU₀
-    (le_stabSub_top A) hAU₀ hAY₀ (sec_A_inf_centSec h c₁) (sec_A_inf_centSec h ctop)
+    (HardMathSupport.Cooperstein.Coordinator.EightFive.le_stabSub_top' A) hAU₀ hAY₀ (sec_A_inf_centSec h c₁) (sec_A_inf_centSec h ctop)
   have hlow := hRtop.one_div_le_rAV_sec (Or.inl rfl) hn2 hAL hA2 hA.1.2.1
     (sec_A_inf_centSec h ctop)
   have hr : rAV (autSec A U₀ Y₀) ≤ 1 - 1 / ((n : ℚ) - 1) := by linarith
@@ -387,7 +379,7 @@ theorem sub_structure (hA21 : AsA21SQTKSection) (hB42 : AsB42) (hI16 : AsI16Cove
         DirectSumOfCopies L U₀ ⊥ (FFModel.nat (StatedSL m (ZMod 2))) k) := by
   have hZ : Subgroup.center ↥L = ⊥ := center_eq_bot_of_equiv (Nat.card_zmod 2) eL
   have hLA : L ⊔ A = L := sup_eq_left.2 hAL
-  have hLU₀ := le_stabSub_of_inv hU₀inv
+  have hLU₀ := RonanD34.leStab_of_inv hU₀inv
   have hMU₀ : L ⊔ A ≤ stabSub U₀ := by rw [hLA]; exact hLU₀
   have c : SecCtx G L A U₀ ⊥ := ⟨hA.1.1, hA.1.2.2.1, hA.1.2.1, bot_le, hMU₀, stabSub_bot_le _,
     by rw [hcomm]; exact fun h0 => hU₀ne (le_bot_iff.1 h0)⟩

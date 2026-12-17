@@ -14,14 +14,6 @@ section Aux
 
 variable {Q : Type*} [Group Q]
 
-theorem aux_sqsub_le (A : Subgroup Q) : sqsub A ≤ A :=
-  (Subgroup.closure_le _).2 (fun w hw => by
-    obtain ⟨u, hu, rfl⟩ := hw
-    exact A.mul_mem hu hu)
-
-theorem aux_mem_sqsub {A : Subgroup Q} {u : Q} (hu : u ∈ A) : u * u ∈ sqsub A :=
-  Subgroup.subset_closure ⟨u, hu, rfl⟩
-
 theorem aux_eq_one_of_zpow_odd [Finite Q] (hQ : IsPGroup 2 Q) {x : Q} {m : ℤ} (hm : Odd m)
     (hx : x ^ m = 1) : x = 1 := by
   obtain ⟨n, hn⟩ := hQ x
@@ -70,7 +62,7 @@ theorem caseD (hQ : IsPGroup 2 Q) (h : Cl3 Q a b N) (hc : CaseDHyp Q a b N) : Fa
   set H : Subgroup Q := dsub Q ⊔ zpowers x with hH
   set R : Subgroup Q := sqsub (dsub Q) ⊔ V with hR
   set L : Subgroup Q := dsub Q ⊔ V with hL
-  have hRL : R ≤ L := sup_le_sup (aux_sqsub_le _) le_rfl
+  have hRL : R ≤ L := sup_le_sup (cC_sqsub_le _) le_rfl
   have hLH : L ≤ H := sup_le_sup le_rfl hVx
   have hint : dsub Q ⊓ V ≤ sqsub (dsub Q) ⊓ V := by
     intro d hd
@@ -79,13 +71,13 @@ theorem caseD (hQ : IsPGroup 2 Q) (h : Cl3 Q a b N) (hc : CaseDHyp Q a b N) : Fa
     exact one_mem _
   have hnU : ∀ u ∈ dsub Q, ∀ r ∈ sqsub (dsub Q), u * r * u⁻¹ ∈ sqsub (dsub Q) := by
     intro u hu r hr
-    have : u * r = r * u := hDc u hu r (aux_sqsub_le _ hr)
+    have : u * r = r * u := hDc u hu r (cC_sqsub_le _ hr)
     rw [this, mul_inv_cancel_right]
     exact hr
   have hnV : ∀ v ∈ V, ∀ r ∈ V, v * r * v⁻¹ ∈ V := fun v hv r hr =>
     V.mul_mem (V.mul_mem hv hr) (V.inv_mem hv)
   have hRLidx : R.relIndex L = (sqsub (dsub Q)).relIndex (dsub Q) := by
-    have := relIndex_sup_of_commute hcommDV (aux_sqsub_le _) (le_refl V) hnU hnV hint
+    have := relIndex_sup_of_commute hcommDV (cC_sqsub_le _) (le_refl V) hnU hnV hint
     rw [Subgroup.relIndex_self, mul_one] at this
     exact this
   have hxL : x ∉ L := by
@@ -116,7 +108,7 @@ theorem caseD (hQ : IsPGroup 2 Q) (h : Cl3 Q a b N) (hc : CaseDHyp Q a b N) : Fa
     have hcent : R ≤ centralizer ({d} : Set Q) := by
       refine sup_le (fun w hw => ?_) (zpowers_le.2 ?_)
       · rw [mem_centralizer_singleton_iff]
-        exact hDc w (aux_sqsub_le _ hw) d hd
+        exact hDc w (cC_sqsub_le _ hw) d hd
       · rw [mem_centralizer_singleton_iff]
         exact (hsqc d hd).symm
     have h1 := mem_centralizer_singleton_iff.1 (hcent hr)
@@ -132,7 +124,7 @@ theorem caseD (hQ : IsPGroup 2 Q) (h : Cl3 Q a b N) (hc : CaseDHyp Q a b N) : Fa
         have : x * (u * u) * x⁻¹ = (x * u * x⁻¹) * (x * u * x⁻¹) := by group
         show x * (u * u) * x⁻¹ ∈ R
         rw [this]
-        exact Subgroup.mem_sup_left (aux_mem_sqsub hxu)
+        exact Subgroup.mem_sup_left (cC_mem_sqsub hxu)
       · refine zpowers_le.2 ?_
         show x * (x * x) * x⁻¹ ∈ R
         have : x * (x * x) * x⁻¹ = x * x := by group
@@ -165,9 +157,9 @@ theorem caseD (hQ : IsPGroup 2 Q) (h : Cl3 Q a b N) (hc : CaseDHyp Q a b N) : Fa
           group
     rw [e2]
     obtain ⟨w, hw, hwc⟩ := hsqN _ hcN
-    refine R.mul_mem (R.mul_mem (Subgroup.mem_sup_left (aux_mem_sqsub hu)) ?_) ?_
+    refine R.mul_mem (R.mul_mem (Subgroup.mem_sup_left (cC_mem_sqsub hu)) ?_) ?_
     · rw [hwc]
-      exact Subgroup.mem_sup_left (aux_mem_sqsub hw)
+      exact Subgroup.mem_sup_left (cC_mem_sqsub hw)
     · exact Subgroup.mem_sup_right (mem_zpowers_iff.2 ⟨i, rfl⟩)
   have hle := FourGen.relIndex_le h.four hnormRH hsqRH
   have hmul := Subgroup.relIndex_mul_relIndex R L H hRL hLH

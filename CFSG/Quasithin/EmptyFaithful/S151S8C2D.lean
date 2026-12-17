@@ -2,6 +2,9 @@ module
 
 public import CFSG.Quasithin.EmptyFaithful.S151S8C2C
 public import CFSG.Quasithin.EmptyFaithful.SBd8Map
+import CFSG.Mathlib.GroupTheory.IsPerfect
+import CFSG.Shared.LocalAnalysis.QuasithinUnique.Defs_3
+import CFSG.Shared.Mathlib.GroupTheory.IsPerfect
 
 public section
 
@@ -47,15 +50,6 @@ theorem isMinParabolicOf_map_of_injective (hι : Function.Injective ι) {A : Sub
   have := (SBd8.isMinParabolicOf_map_equiv_iff e (H := ⊤) (P := ⊤)).mpr h
   rwa [Subgroup.map_top_of_surjective _ e.surjective] at this
 
-omit [Finite X] [Finite G] in
-theorem isPerfect_of_equiv {A B : Type*} [Group A] [Group B] (e : A ≃* B)
-    (h : Group.IsPerfect A) : Group.IsPerfect B := by
-  refine ⟨?_⟩
-  have key : (commutator A).map (e : A →* B) = commutator B := by
-    rw [commutator_def, commutator_def, Subgroup.map_commutator,
-      Subgroup.map_top_of_surjective _ e.surjective]
-  rw [← key, h.commutator_eq_top, Subgroup.map_top_of_surjective _ e.surjective]
-
 end Inj
 
 theorem input15122ThreeDLocN_of_simple (hS : Input15122ThreeDLocS) : Input15122ThreeDLocN := by
@@ -98,7 +92,7 @@ theorem input15122ThreeDLocN_of_simple (hS : Input15122ThreeDLocS) : Input15122T
   have e2 : L₁.map ι = L := Subgroup.map_subgroupOf_eq_of_le hLN
   have e3 : S₁.map ι = S := Subgroup.map_subgroupOf_eq_of_le hSN'
   have hSyl₁ : IsSylowTwoOf (S₁ ⊓ L₁) L₁ :=
-    (SBd3T.isSylowTwoOf_map_iff ι hι (S₁ ⊓ L₁) L₁).mp (by rw [e1, e2]; exact hSyl)
+    (A38c5.isSylowTwoOf_map_iff ι hι (S₁ ⊓ L₁) L₁).mp (by rw [e1, e2]; exact hSyl)
   have hnc₁ : ¬ L₁ ≤ Subgroup.centralizer (centerOf (S₁ ⊓ L₁) : Set ↥N) := by
     intro hLC
     apply hnc
@@ -140,7 +134,7 @@ theorem input15122ThreeDLocN_of_simple (hS : Input15122ThreeDLocS) : Input15122T
       exact congrArg Subtype.val this
     have := Subgroup.mem_centralizer_iff.mp (hPC ⟨p₁, hp₁, rfl⟩) _ hzSL
     exact Subtype.ext this
-  · exact charTwo_map_subtype (charTwo_iff_internal.mp hchar)
+  · exact charTwo_map_subtype (F6.charTwo_iff_centralizer_le.mp hchar)
   · rw [← e3, ← Subgroup.map_sup]
     exact isMinParabolicOf_map_of_injective ι hι hmin
   · rw [← e3, ← Subgroup.map_sup]

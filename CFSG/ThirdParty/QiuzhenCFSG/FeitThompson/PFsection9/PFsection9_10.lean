@@ -3,8 +3,8 @@ module
 import CFSG.ThirdParty.QiuzhenCFSG.FeitThompson.BGsection3.lemma_3_1
 import CFSG.ThirdParty.QiuzhenCFSG.FeitThompson.PFsection8.PFsection8_2_b
 public import CFSG.ThirdParty.QiuzhenCFSG.FeitThompson.PFsection9.PFsection9_7
-public import CFSG.ThirdParty.QiuzhenCFSG.FeitThompson.PFsection9.PFsection9_8
 public import CFSG.ThirdParty.QiuzhenCFSG.FeitThompson.PFsection9.PFsection9_9
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
 
 namespace CFSG
 end CFSG
@@ -107,13 +107,6 @@ public theorem theorem_9_10_case_b_from_no_forbidden_sec9
       ⟨χ, hSH0C_subset hχSH0C, ⟨hχirr, hχdeg, hχlin⟩⟩
   · exact hcaseB
 
-private theorem subgroupOf_eq_bot_of_eq_bot_sec9
-    {G : Type u} [Group G] {C U : Subgroup G} (hC : C = ⊥) :
-    C.subgroupOf U = ⊥ := by
-  subst C
-  ext x
-  simp
-
 private theorem theorem_9_10_C_eq_bot_from_no_forbidden_sec9
     {G : Type u} [Group G] [Finite G]
     (M MF H0 C : Subgroup G)
@@ -151,7 +144,7 @@ public theorem theorem_9_10_cyclic_card_from_case_b_character_sec9
       M MF H0 C p q u SH0 SH0C SH0Cprime hchar hno with
     ⟨hCbot, huEq⟩
   rcases hcyclicQuot with ⟨_hCU, _hnormal, hcyc, hcardUquot⟩
-  have hCsub : C.subgroupOf U = ⊥ := subgroupOf_eq_bot_of_eq_bot_sec9 hCbot
+  have hCsub : C.subgroupOf U = ⊥ := section14_subgroupOf_eq_bot_of_eq_bot hCbot
   let e1 : U ⧸ C.subgroupOf U ≃* U ⧸ (⊥ : Subgroup U) :=
     QuotientGroup.quotientMulEquivOfEq hCsub
   let e : U ⧸ C.subgroupOf U ≃* U :=
@@ -161,35 +154,6 @@ public theorem theorem_9_10_cyclic_card_from_case_b_character_sec9
     (Nat.card_congr e.toEquiv).symm
   refine ⟨hUcyc, ?_⟩
   rw [hcardUeqUquot, hcardUquot, huEq]
-
-private theorem theorem_9_10_H0_normal_in_MF_sup_U_sec9
-    {G : Type u} [Group G] [Finite G]
-    (M MF U W1 W2 H0 C : Subgroup G)
-    (p q u : ℕ) :
-    case_9_7_b_data M MF U W1 W2 H0 C p q u →
-      (H0.subgroupOf (MF ⊔ U)).Normal := by
-  intro hcase
-  rcases hcase with
-    ⟨h92, _hH0MF, _hCentIn, _hpprime, _hqprime, hpdata, _hcard,
-      _hcentBy, _hcyclicQuot, _hirr, _hfield, _hcop, _hdiv⟩
-  rcases hpdata with ⟨_hp, _hp_eq, hpdata, _h96⟩
-  rcases hpdata with
-    ⟨hH0_le_MF, hMF_le_M, hH0_normal_M, _hH0_normal_MF, _hH0lt,
-      _helem, _htypeIIIIV⟩
-  rcases h92.typeP with ⟨_hMFtype, hcommon⟩
-  rcases hcommon with
-    ⟨_hhall, _hMFder, hcomp, _hnil, _hW1norm, _hW1cyc, _hW1card,
-      _hMFnotcyc, _hsecond, _hfitting, _hfittingDer, _hW2le, _hW2ne, _hW2cyc,
-      _hcentralizer, _hhat, _hprimeCentralizer⟩
-  have hH0_le_M : H0 ≤ M := hH0_le_MF.trans hMF_le_M
-  have hM_le_norm_H0 : M ≤ Subgroup.normalizer (H0 : Set G) :=
-    (Subgroup.normal_subgroupOf_iff_le_normalizer hH0_le_M).1 hH0_normal_M
-  have hU_le_M : U ≤ M :=
-    (complement_le_right_sec9 hcomp).trans section12_ambientDerivedSubgroup_le
-  have hMFU_le_M : MF ⊔ U ≤ M := sup_le hMF_le_M hU_le_M
-  have hH0_le_MFU : H0 ≤ MF ⊔ U := hH0_le_MF.trans le_sup_left
-  exact (Subgroup.normal_subgroupOf_iff_le_normalizer hH0_le_MFU).2
-    (hMFU_le_M.trans hM_le_norm_H0)
 
 private theorem theorem_9_10_MF_normal_in_MF_sup_U_sec9
     {G : Type u} [Group G] [Finite G]
@@ -313,7 +277,7 @@ private theorem theorem_9_10_quotient_frobenius_formal_facts_sec9
   have hUne : U ≠ ⊥ := h92.typeIIToIVSourceCondition.1
   have hRbar_ne : R.map qmap ≠ ⊥ := by
     have hRcard : Nat.card R = Nat.card U := by
-      simpa [Sg, R] using natCard_subgroupOf_eq U (MF ⊔ U) le_sup_right
+      simpa [Sg, R] using rankThree_card_subgroupOf_eq U (MF ⊔ U) le_sup_right
     have hRbar_card : Nat.card (R.map qmap) = Nat.card R :=
       natCard_map_mk'_eq_of_le_isComplement' K R N hNleK hKR
     have hRbar_one_lt : 1 < Nat.card (R.map qmap) := by
@@ -530,7 +494,7 @@ public theorem theorem_9_10_quotient_frobenius_of_C_eq_bot_sec9
         quotientFrobeniusWithKernelData MF H0 U := by
   intro hCbot hcase
   let hnormal : (H0.subgroupOf (MF ⊔ U)).Normal :=
-    theorem_9_10_H0_normal_in_MF_sup_U_sec9 M MF U W1 W2 H0 C p q u hcase
+    theorem_9_9_H0_normal_MF_sup_U_sec9 M MF U W1 W2 H0 C p q u hcase
   refine ⟨case_9_7_b_H0_le_MF_sec9 hcase, hnormal, ?_⟩
   let : (H0.subgroupOf (MF ⊔ U)).Normal := hnormal
   let Kbar := (MF.subgroupOf (MF ⊔ U)).map
@@ -640,7 +604,7 @@ private theorem theorem_9_10_quotient_frobenius_source_core_sec9
                 (QuotientGroup.mk' (H0.subgroupOf (MF ⊔ U)))) := by
   intro hcase hchar hno
   let hnormal : (H0.subgroupOf (MF ⊔ U)).Normal :=
-    theorem_9_10_H0_normal_in_MF_sup_U_sec9 M MF U W1 W2 H0 C p q u hcase
+    theorem_9_9_H0_normal_MF_sup_U_sec9 M MF U W1 W2 H0 C p q u hcase
   exact ⟨hnormal,
     theorem_9_10_quotient_frobenius_group_source_core_sec9
       M MF U W1 W2 H0 C p q u SH0 SH0C SH0Cprime hcase hchar hno hnormal⟩

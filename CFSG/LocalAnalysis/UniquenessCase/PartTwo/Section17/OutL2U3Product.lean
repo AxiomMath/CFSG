@@ -6,6 +6,7 @@ public import CFSG.LocalAnalysis.EvenBN.GMSK.CatSporadicBenderLarge
 public import CFSG.LocalAnalysis.UniquenessCase.UC6S898b
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Section23.InnerTorusFacts
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Section17.SeventeenSixtyFour
+import CFSG.Mathlib.Algebra.Group.Nat.Even
 
 public section
 
@@ -25,7 +26,7 @@ theorem card_isL2_ne_card_isU3 {A B : Type} [Group A] [Group B] [Finite A] [Fini
       2 ^ (3 * n) * ((2 ^ (2 * n) - 1) * (2 ^ (3 * n) + 1)) := card_mul_gcd_of_isU3 hB
   have hgcd : Nat.gcd 3 (2 ^ n + 1) = 1 := by
     refine Nat.Coprime.gcd_eq_one ((Nat.Prime.coprime_iff_not_dvd Nat.prime_three).mpr ?_)
-    exact CFSG.LocalAnalysis.UniquenessCase.UC6S898.not_three_dvd_two_pow_add_one_of_even
+    exact not_three_dvd_two_pow_add_one_of_even
       hn_even
   have hcardB : Nat.card B =
       2 ^ (3 * n) * ((2 ^ (2 * n) - 1) * (2 ^ (3 * n) + 1)) := by
@@ -109,7 +110,7 @@ theorem k_OutL2U3Product_holds : K_OutL2U3Product := by
       have hgcd : Nat.gcd 3 (2 ^ (2 ^ a) + 1) = 1 :=
         Nat.Coprime.gcd_eq_one
           ((Nat.Prime.coprime_iff_not_dvd Nat.prime_three).mpr
-            (CFSG.LocalAnalysis.UniquenessCase.UC6S898.not_three_dvd_two_pow_add_one_of_even
+            (not_three_dvd_two_pow_add_one_of_even
               hn_even))
       have hcard : Nat.card (Outer B) = 2 ^ (a + 1) := by
         rw [CFSG.LocalAnalysis.EvenBN.GMSK.SporadicBender.card_outer_of_lieModel_PSU3 hB,

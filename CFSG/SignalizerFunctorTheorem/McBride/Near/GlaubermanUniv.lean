@@ -148,7 +148,7 @@ theorem pow_dvd_card_of_isElemAbelian {G : Type*} [Group G] [Finite G] {p k : �
     p ^ k ∣ Nat.card A := by
   have : Fact p.Prime := ⟨hp⟩
   obtain ⟨r, hr⟩ :=
-    (CFSG.SignalizerFunctor.Helpers.elementary_abelian_isPGroup p A hA).exists_card_eq
+    (RankThreeCoreUniqueness.Helpers.elementary_isPGroup p A hA).exists_card_eq
   rw [hr] at hk ⊢
   exact pow_dvd_pow p ((Nat.pow_le_pow_iff_right hp.one_lt).mp hk)
 

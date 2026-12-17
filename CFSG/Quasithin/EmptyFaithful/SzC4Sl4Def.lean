@@ -3,6 +3,7 @@ module
 public import CFSG.Adapters.ProjectiveSpecialLinear
 public import CFSG.Quasithin.Background.FLcFlag
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.PFAppendixIII.Basic
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
 
 public section
 
@@ -133,16 +134,12 @@ theorem r1_mem_Rrad1 (v : Fin 3 → ZMod 2) : r1 v ∈ Rrad1 := mem_Rrad1_iff.2 
 
 theorem s3_mem_Rrad3 (u : Fin 3 → ZMod 2) : s3 u ∈ Rrad3 := mem_Rrad3_iff.2 ⟨u, rfl⟩
 
-theorem card_vec3 : Nat.card (Multiplicative (Fin 3 → ZMod 2)) = 8 := by
-  rw [Nat.card_eq_fintype_card]
-  decide
-
 theorem card_Rrad1 : Nat.card ↥Rrad1 = 8 := by
   have h := Nat.card_congr (MonoidHom.ofInjective r1Hom_injective).toEquiv
-  exact h.symm.trans card_vec3
+  exact h.symm.trans card_fin_three
 
 theorem card_Rrad3 : Nat.card ↥Rrad3 = 8 := by
   have h := Nat.card_congr (MonoidHom.ofInjective s3Hom_injective).toEquiv
-  exact h.symm.trans card_vec3
+  exact h.symm.trans card_fin_three
 
 end CFSG.Quasithin.SzC4

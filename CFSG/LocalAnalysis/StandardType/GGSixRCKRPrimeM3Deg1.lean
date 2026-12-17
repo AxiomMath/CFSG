@@ -14,39 +14,6 @@ open CFSG.Assembly CFSG.Blueprint CFSG.LieType.Universal CFSG.LieType.RootSystem
   CFSG.StandardType.S2MathFi1035Pos CFSG.StandardType.RCKC1 CFSG.StandardType.ClassicalPosition
 open CFSG.Open (StatedLieTag)
 
-private theorem rckM3d1_blockDegree_eq_one {ι F : Type} [Fintype ι] [DecidableEq ι] [Field F]
-    {A : Subalgebra F (Matrix ι ι F)} {e : Matrix ι ι F} (he : IsPrimIdemIn A e)
-    (hdeg : blockDegree A e < 2) : blockDegree A e = 1 := by
-  have hpos : 1 ≤ blockDegree A e := by
-    let M : Submodule F (Matrix ι ι F) :=
-      (Subalgebra.toSubmodule A).map (LinearMap.mulRight F e)
-    have heM : e ∈ M :=
-      ⟨1, by simp, by rw [LinearMap.mulRight_apply, one_mul]⟩
-    have hne : (⟨e, heM⟩ : M) ≠ 0 := by
-      intro h
-      exact he.2.2.1 (by simpa using congrArg Subtype.val h)
-    have : Nontrivial M := ⟨⟨⟨e, heM⟩, 0, hne⟩⟩
-    have hpos' : 0 < Module.finrank F M := Module.finrank_pos_iff.mpr inferInstance
-    change 1 ≤ Module.finrank F M
-    omega
-  omega
-
-private theorem rckM3d1_rootGroup_conj {m : ℕ} {F : Type} [Field F]
-    {β β₀ : Fin (SpecialLinear.rootDatum m F).rank → ℤ}
-    (hβ : β ∈ (SpecialLinear.rootDatum m F).roots)
-    (hβ₀ : β₀ ∈ (SpecialLinear.rootDatum m F).roots) :
-    ∃ g : Matrix.SpecialLinearGroup (Fin (m + 1)) F,
-      ((SpecialLinear.rootDatum m F).rootGroup β₀).map (MulAut.conj g).toMonoidHom =
-        (SpecialLinear.rootDatum m F).rootGroup β := by
-  obtain ⟨w, hw⟩ := CFSG.StandardType.exists_weylAction_eq_of_simpleConj
-    (D := SpecialLinear.rootDatum m F) rfl
-    (fun i j => CFSG.StandardType.GGRootSL.ggSimpleConj (m := m) (F := F) i j) hβ hβ₀
-  obtain ⟨g, hg⟩ := CFSG.ClassicalInvolution.ModelFacts.exists_map_conj_rootGroup
-    (D := SpecialLinear.rootDatum m F) (n := SpecialLinear.weylRep m F)
-    (H := SpecialLinear.torus m F)
-    (CFSG.LieType.Universal.SpecialLinear.isCTGroupDatum m F) w
-  exact ⟨g, by rw [hg β₀ hβ₀, hw]⟩
-
 private theorem rckM3d1_vecMulVec_mul_self {ι F : Type} [Fintype ι] [DecidableEq ι] [Field F]
     (v φ : ι → F) (hdot : φ ⬝ᵥ v = 0) :
     Matrix.vecMulVec v φ * Matrix.vecMulVec v φ = 0 := by
@@ -196,7 +163,7 @@ theorem rckM3_PSL_deg1
                 Matrix (Fin (m + 1)) (Fin (m + 1)) (GaloisField 2 g)) - 1)) = H := by
   classical
   have hd1 : blockDegree (Algebra.adjoin (GaloisField 2 g) (Units.val '' S)) e = 1 :=
-    rckM3d1_blockDegree_eq_one he hdeg
+    ClassicalPosition.bmPSL_blockDegree_eq_one he hdeg
   rw [hd1, Nat.mul_one]
   obtain ⟨k, ι, β₀, v, φ, v', φ', hlong₀, hιker, hιrange, hφv, hφ'v', hφv', hφ'v, hT, hT',
     hk, hJ'eq, hβ₀root⟩ := exists_blockModel_PSL_rank m g S hS he hdeg hJe
@@ -213,7 +180,7 @@ theorem rckM3_PSL_deg1
   intro β hβ
   have hβ' : β ∈ (SpecialLinear.rootDatum k (GaloisField 2 g)).roots := hβ
   have hβ₀' : β₀ ∈ (SpecialLinear.rootDatum k (GaloisField 2 g)).roots := hβ₀root
-  obtain ⟨u, hu⟩ := rckM3d1_rootGroup_conj (m := k) (F := GaloisField 2 g) hβ' hβ₀'
+  obtain ⟨u, hu⟩ := rckFIIb_rootGroup_conj (m := k) (F := GaloisField 2 g) hβ' hβ₀'
   let um : Matrix.SpecialLinearGroup (Fin (m + 1)) (GaloisField 2 g) := ι u
   let U : GL (Fin (m + 1)) (GaloisField 2 g) := Matrix.SpecialLinearGroup.toGL um
   let v₁ : Fin (m + 1) → GaloisField 2 g :=
@@ -238,7 +205,7 @@ theorem rckM3_PSL_deg1
     rw [LinearMap.mem_ker]
     change (Matrix.toLin' (Matrix.vecMulVec v₁ φ₁) ∘ₗ
       Matrix.toLin' (Matrix.vecMulVec v₁ φ₁)) w = 0
-    rw [← Matrix.toLin'_mul, rckM3d1_vecMulVec_mul_self v₁ φ₁ hφ₁v₁, map_zero,
+    rw [Matrix.toLin'_apply', ← Matrix.mulVecLin_mul, rckM3d1_vecMulVec_mul_self v₁ φ₁ hφ₁v₁, Matrix.mulVecLin_zero,
       LinearMap.zero_apply]
   · intro x hx hxne
     have hx' : x ∈ (SpecialLinear.rootDatum k (GaloisField 2 g)).rootGroup β := hx

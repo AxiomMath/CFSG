@@ -5,8 +5,12 @@ public import CFSG.LocalAnalysis.ComponentClassification.FooteLitCF23Model
 public import CFSG.Sporadic.SmallOddCore.HSLocal
 public import CFSG.LocalAnalysis.QuasithinUnique.Unconstrained.L2_5_19HSAutOuter
 public import CFSG.LocalAnalysis.QuasithinUnique.Unconstrained.L2_5_19IdentLieFix
-public import Certificates.Certificate23203
 public import CFSG.LocalAnalysis.ComponentClassification.FooteLitCF23Fus
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
+import Certificates.Kernel.HS3850.FusFacts
+public import Certificates.Data.FooteLitCF23HSCheck
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
 
 public section
 
@@ -35,7 +39,7 @@ theorem isComponentOf_embed {M : Type*} [Group M] {P R : Subgroup M}
     exact (θ _).2
   have hPr : P ≤ ι.range := fun p hp => ⟨(θ.symm ⟨p, hp⟩ : G), by
     rw [h.embed_coe, MulEquiv.apply_symm_apply]⟩
-  exact isComponentOf_of_le h1 (le_inf hJP (h1.1.trans inf_le_right))
+  exact Assembly.IsComponentOf.of_le_of_le h1 (le_inf hJP (h1.1.trans inf_le_right))
     (inf_le_inf_right _ hPr)
 
 theorem card_eq_sixty_of_dvd_1920 {X : Type} [Group X]
@@ -54,10 +58,6 @@ theorem card_eq_sixty_of_dvd_1920 {X : Type} [Group X]
     interval_cases q <;> simp_all
   · rw [hX] at hd
     omega
-
-theorem alternatingGroup_five_pow_six :
-    ∀ g : alternatingGroup (Fin 5), g ^ 6 = 1 → g ^ 2 = 1 ∨ g ^ 3 = 1 := by
-  decide +kernel
 
 
 theorem hs_gens12_le : genOf 3850 HS.gens12 ≤ hsP := by
@@ -98,8 +98,8 @@ theorem hs_witness : (∃ d ∈ genGroup 3850 hsDGens hsDPerm, orderOf d = 2 ∧
       ∃ y ∈ hsP ⊓ centralizer ({tp 3850 (hsCentTbl 34)} : Set _),
         orderOf x = 3 ∧ orderOf y = 5 ∧ orderOf (x * y) = 6 := by
   have hn : 3850 < 2 ^ 32 := by norm_num
-  have h := Certificates.certificate23203
-  simp only [HS.hsFusOK, Bool.and_eq_true, List.all_eq_true] at h
+  have h := KD.HS3850.hsFusOK_true
+  simp -implicitDefEqProofs only [HS.hsFusOK, Bool.and_eq_true, List.all_eq_true] at h
   obtain ⟨⟨⟨⟨⟨⟨⟨⟨hg12, hg4⟩, ht2⟩, hd0⟩, hcinv⟩, heq⟩, hx3⟩, hy5⟩, hxy6⟩ := h
   have hp13 : permOK 3850 (hsCentTbl 13) = true := hg12 _ (by
     unfold HS.gens12
@@ -114,16 +114,16 @@ theorem hs_witness : (∃ d ∈ genGroup 3850 hsDGens hsDPerm, orderOf d = 2 ∧
     have hw := Rep.compT (Rep.compT (Rep.compT r13 r13) r14) r13
     have hdp : hsDPerm 0 = tp 3850 (hsCentTbl 13) * tp 3850 (hsCentTbl 13) *
         tp 3850 (hsCentTbl 14) * tp 3850 (hsCentTbl 13) := by
-      simp only [hsDPerm, hsDWords, List.getD_cons_zero, List.map_cons, List.map_nil,
+      simp -implicitDefEqProofs only [hsDPerm, hsDWords, List.getD_cons_zero, List.map_cons, List.map_nil,
         List.prod_cons, List.prod_nil, hsC2Perm, mul_one, mul_assoc]
     rw [hdp]
     exact hw
   have hdD : hsDPerm 0 ∈ genGroup 3850 hsDGens hsDPerm :=
-    subset_closure ⟨0, by simp [hsDGens], rfl⟩
+    subset_closure ⟨0, by simp -implicitDefEqProofs [hsDGens], rfl⟩
   obtain ⟨c, hcG, hcRep⟩ := rep_wordTbl hn hg12 [1, 6, 1, 6, 2, 2] (by decide)
   have hT := rep_tp (n := 3850) ht2
   have hcI := rep_invT hcRep hcinv
-  have he := (tblEq_iff_eq (Rep.compT (Rep.compT hcI hT) hcRep) (Rep.compT hT hRepD)).1 heq
+  have he := (KS.Tbl.tblEq_iff_eq (Rep.compT (Rep.compT hcI hT) hcRep) (Rep.compT hT hRepD)).1 heq
   obtain ⟨x, hxG, hxRep⟩ := rep_wordTbl hn hg4 [2] (by decide)
   obtain ⟨y, hyG, hyRep⟩ := rep_wordTbl hn hg4 [1, 3] (by decide)
   rw [hs_gens4_eq] at hxG hyG
@@ -210,7 +210,7 @@ theorem hs_outer_false {G : Type} [Group G] [Finite G] {N J : Subgroup G} [N.Nor
   have hJZ : Nat.card (↥J ⧸ center ↥J) ∣ Nat.card J := by
     rw [← Subgroup.index_eq_card]
     exact (center ↥J).index_dvd_card
-  have hnPr : tp 3850 r.rep ∉ hsP := fun h => hnP (hτg ▸ (conj_mem_iff hg _).2 h)
+  have hnPr : tp 3850 r.rep ∉ hsP := fun h => hnP (hτg ▸ (conj_mem_iff_u4 hg _).2 h)
   have hrow := (hrows r hr).2.2.1
   have hcardr := (hrows r hr).2.2.2.2.1
   have hr' := hr
@@ -227,8 +227,8 @@ theorem hs_outer_false {G : Type} [Group G] [Finite G] {N J : Subgroup G} [N.Nor
     change Assembly.IsComponentOf B C at hBr
     have : IsSimpleGroup ↥(commutator ↥C) := QuasithinUnique.Id2519.HSAut.commutator_simple'
     have hc := (isComponentOf_iff_isComponent_subgroupOf hBr.1).1 hBr
-    have hle := QuasithinUnique.Id2519.le_commutator_of_isQuasisimple hc.1
-    have htop := QuasithinUnique.Id2519.isComponent_eq_top_of_isSimpleGroup
+    have hle := Monster.B.CTIB.commutator_le_of_isQuasisimple hc.1
+    have htop := OutcomeLocal.isComponent_eq_top_of_isSimpleGroup
       (CFSG.LocalCores.component_overgroup hc hle)
     have hBeq : B.subgroupOf C = commutator ↥C := le_antisymm hle (subgroupOf_eq_top.mp htop)
     let e2 : ↥B ≃* ↥(commutator ↥C) :=

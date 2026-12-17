@@ -3,6 +3,7 @@ module
 public import CFSG.CharacterTheory.SteinbergBYFieldFour
 public import CFSG.CharacterTheory.SteinbergBYNortonCriterion
 public import Mathlib.Data.List.GetD
+import CFSG.Init.Data.Nat.Bitwise.Basic
 
 public section
 
@@ -47,10 +48,6 @@ theorem get_zero (i : ℕ) : get (0, 0) i = 0 := by
 theorem get_add (u v : PV) (i : ℕ) : (add u v).get i = u.get i + v.get i := by
   simp only [get, add, Nat.testBit_xor]
   rfl
-
-theorem testBit_cond (b : Bool) (x i : ℕ) :
-    (bif b then x else 0).testBit i = (b && x.testBit i) := by
-  cases b <;> simp
 
 theorem get_smul (c : FieldFour) (v : PV) (i : ℕ) : (smul c v).get i = c * v.get i := by
   obtain ⟨r, s⟩ := c

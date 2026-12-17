@@ -96,7 +96,7 @@ theorem thm1_L310_of_rel (hP31a : Thm1P31a_rel) (hL32 : B_thm1_L32'_rel)
   have hJ : pumpJ K f = layerI K f ⊔ pPrimeCoreOf 2 (pumpJ K f) := by
     by_contra hne
     have hle : layerI K f ⊔ pPrimeCoreOf 2 (pumpJ K f) ≤ pumpJ K f :=
-      sup_le (layerI_le_pumpJ K f) (pPrimeCoreOf_le_self _)
+      sup_le (layerI_le_pumpJ K f) (Stage2.Bender.Thm2.L128.pPrimeCoreOf_le _)
     have hlt : layerI K f ⊔ pPrimeCoreOf 2 (pumpJ K f) < pumpJ K f :=
       lt_of_le_of_ne hle (Ne.symm hne)
     obtain ⟨⟨w, -, hw⟩, -⟩ := h34 G hG hNo x y K T f hmax hsetup hmem hlt h5

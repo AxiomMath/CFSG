@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.SeitzReduction.LinearPilotCatEvenOuterPSL
 public import CFSG.LocalAnalysis.SeitzReduction.F4PilotCatEvenExc
+import CFSG.Shared.LocalAnalysis.ComponentInitial.EmptyLayerCharTwo
 
 public section
 
@@ -18,7 +19,7 @@ theorem no_slm_component_of_excInput {m : ℕ} (hm : 3 ≤ m) (hdet : SLmEvenTyp
     (hσ : orderOf σ = 2) (hout : σ ∉ (MulAut.conj : S →* MulAut S).range) {f : ℕ}
     {D : Subgroup (fixedSubgroup σ)} (hD : IsComponent D)
     (hDm : LieModel (D ⧸ center D) .PSL m 2 f) : False := by
-  have hP := LocalAnalysis.ComponentInitial.isPComponent_two_of_isComponent hD
+  have hP := GH74.E2.isPComponent_two_of_component hD
   have hX := h S n e hadm hmS σ hσ hout D hP
   have hZ : Open.fusionZStar D = center D :=
     ComponentClassification.CatLeaf.fusionZStar_eq_center_of_quasisimple hD.1
@@ -26,12 +27,12 @@ theorem no_slm_component_of_excInput {m : ℕ} (hm : 3 ≤ m) (hdet : SLmEvenTyp
   let E : D ⧸ Open.fusionZStar D ≃* D ⧸ center D := QuotientGroup.quotientMulEquivOfEq hZ
   rcases hX with ⟨τ', e', hτ', hadm', hm'⟩ | hU
   · obtain ⟨rfl, -, -⟩ :=
-      hdet (D ⧸ center D) f τ' 0 e' hDm hadm' (LieType.CurtisTits.lieModel_of_mulEquiv E hm')
+      hdet (D ⧸ center D) f τ' 0 e' hDm hadm' (LieModel.of_mulEquiv E hm')
     exact hτ' (by decide)
   · have hf : 1 ≤ f :=
-      (ComponentClassification.CatLeaf.statedClassicalModel_of_lieModel_psl hDm).1.2.1
+      (GH74.Generic.BProg.B2.T4.T4OutCore.stated_PSL hDm).1.2.1
     have h1 := GH74.card_of_lieModel_PSU (by norm_num) (by norm_num)
-      (LieType.CurtisTits.lieModel_of_mulEquiv E hU)
+      (LieModel.of_mulEquiv E hU)
     rw [card_of_lieModel_PSL_two hDm, show Open.ordTwistedA (3 - 1) (3 ^ 1) = 6048 by decide]
       at h1
     obtain ⟨hdvd, -, -⟩ := ordA_two_pow_bounds (by omega : 1 ≤ m - 1) hf

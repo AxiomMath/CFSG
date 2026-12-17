@@ -6,6 +6,9 @@ public import CFSG.LocalAnalysis.QuasithinUnique.Ch1.CharTwo
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.ReducedGeneral
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.OffenderSolvable
 public import CFSG.LieType.BorelTits.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Shared.GroupTheory.ElementaryAbelianTransport
+import CFSG.Shared.LocalAnalysis.QuasithinUnique.CharTwoTransport
 
 public section
 
@@ -22,13 +25,6 @@ theorem quasithinOmegaOneCenter_le_centerTorsion (T : Subgroup G) :
   rintro z ⟨⟨hzT, hzC⟩, hz2⟩
   rw [SetLike.mem_coe, mem_centerTorsion_iff]
   exact ⟨hzT, fun k hk => Subgroup.mem_centralizer_iff.mp hzC k hk, hz2⟩
-
-omit [Finite G] in
-theorem map_conj_eq_of_mem_normalizer' {H : Subgroup G} {g : G}
-    (hg : g ∈ Subgroup.normalizer (H : Set G)) : H.map (MulAut.conj g).toMonoidHom = H := by
-  refine SetLike.coe_injective ?_
-  rw [Subgroup.coe_map]
-  exact Subgroup.mem_normalizer_iff_conj_image_eq.1 hg
 
 theorem nonquasisimple_normalizer_internal_module_properties {T L M : Subgroup G}
     (h : QTNQ T L M) :
@@ -51,12 +47,12 @@ theorem nonquasisimple_normalizer_internal_module_properties {T L M : Subgroup G
   have hchar : QuasithinUnique.CharTwo M :=
     QuasithinUnique.charTwo_of_isTwoLocal_of_isSylowTwoOf_le h.qtke.2.1 hT hM2 hTM
   have hcharP : CFSG.IsCharacteristicP 2 M :=
-    QuasithinUnique.EscapingLocal.isCharacteristicP_of_charTwo hchar
+    Ch3E213M.isCharacteristicP_of_charTwo hchar
   obtain ⟨-, -, hred, hcharV, -, -, -, -, hVel, -⟩ :=
     qt_prime_reduced_aggregate_characteristic_maximal (↥M) 2
   have hMVc : M ≤ Subgroup.normalizer (qtnqVc M : Set G) :=
     Subgroup.le_normalizer.trans
-      (LieType.BorelTits.normalizer_le_normalizer_map_of_characteristic _)
+      (Holt.General.NoRelevant.normalizer_le_normalizer_map _)
   have hML : M ≤ Subgroup.normalizer (L : Set G) := h.eq_normalizer.le
   have hVcM : qtnqVc M ≤ M := Subgroup.map_subtype_le _
   have hZ : quasithinOmegaOneCenter T ≤ qtnqVc M := by
@@ -93,9 +89,9 @@ theorem nonquasisimple_normalizer_internal_module_properties {T L M : Subgroup G
   have hUn : ((qtnqU L M).subgroupOf M).Normal := by
     rw [Subgroup.normal_subgroupOf_iff_le_normalizer hUM]
     intro m hm
-    refine mem_normalizer_of_map_conj_eq ?_
-    rw [qtnqU, Subgroup.map_commutator, map_conj_eq_of_mem_normalizer' (hMVc hm),
-      map_conj_eq_of_mem_normalizer' (hML hm)]
+    refine mem_normalizer_of_map_conj_eq' ?_
+    rw [qtnqU, Subgroup.map_commutator, map_conj_eq_self (hMVc hm),
+      map_conj_eq_self (hML hm)]
   have hVcel : CFSG.IsElementaryAbelian 2 (qtnqVc M) := isElementaryAbelian_map hVel _
   have hUel : CFSG.IsElementaryAbelian 2 (qtnqU L M) := isElementaryAbelian_of_le hUVc hVcel
   have hU1 : qtnqU L M ≠ ⊥ := by

@@ -3,6 +3,7 @@ module
 public import CFSG.GH74.GLS.Balance.Bender.Ambient
 public import CFSG.GH74.GLS.Balance.Bender.Sum
 public import CFSG.GH74.GLS.Balance.PStarComp
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
 
 public section
 
@@ -11,13 +12,6 @@ namespace CFSG.GH74.GLS.Balance
 open Subgroup CFSG CFSG.GH74.GLS
 
 variable {G : Type} [Group G] [Finite G] {p : ℕ} [Fact p.Prime]
-
-omit [Finite G] in
-theorem map_conj_le {X Y : Subgroup G} (hYX : Y ≤ X) {g : G} (hg : g ∈ normalizer (X : Set G)) :
-    Y.map (MulAut.conj g).toMonoidHom ≤ X := by
-  rintro _ ⟨n, hn, rfl⟩
-  have h1 := (mem_normalizer_iff.mp hg n).mp (hYX hn)
-  simpa using h1
 
 omit [Finite G] in
 theorem normal_map_conj {X Y : Subgroup G} (hYX : Y ≤ X) (hYn : (Y.subgroupOf X).Normal) {g : G}
@@ -45,7 +39,7 @@ theorem opStar_conj_mem {Y : Subgroup G} {g : G} (hg : g ∈ normalizer (Y : Set
     obtain ⟨hNY, hNn, hNp⟩ := hN
     have hmem : N.map (MulAut.conj g).toMonoidHom ∈
         {N : Subgroup G | N ≤ Y ∧ (N.subgroupOf Y).Normal ∧ IsPStar p ↥N} :=
-      ⟨map_conj_le hNY hg, normal_map_conj hNY hNn hg,
+      ⟨map_conj_le_of_le hNY hg, normal_map_conj hNY hNn hg,
         IsPStar.of_mulEquiv (Subgroup.equivMapOfInjective N (MulAut.conj g).toMonoidHom
           (MulAut.conj g).injective) hNp⟩
     rw [← Subgroup.map_le_iff_le_comap]
@@ -112,7 +106,7 @@ theorem opStarP_conj_mem {X : Subgroup G} {g : G} (hg : g ∈ normalizer (X : Se
     (hx : x ∈ OpStarP p X) : g * x * g⁻¹ ∈ OpStarP p X := by
   have hg' : g⁻¹ ∈ normalizer (X : Set G) := (normalizer (X : Set G)).inv_mem hg
   have hle : (OpStarP p X).map (MulAut.conj g).toMonoidHom ≤ OpStarP p X := by
-    refine le_opStarP (map_conj_le (opStarP_le p X) hg) (normal_map_conj (opStarP_le p X)
+    refine le_opStarP (map_conj_le_of_le (opStarP_le p X) hg) (normal_map_conj (opStarP_le p X)
       (opStarP_normal p X) hg) ?_
     rintro _ ⟨k, hk, rfl⟩
     obtain ⟨j, hj⟩ := opStarP_pow_mem p X hk
@@ -159,20 +153,6 @@ theorem pCore_quotient_opStarP (p : ℕ) [Fact p.Prime] (X : Subgroup G) :
   have : ((z : ↥X) : G) ∈ OpStarP p X := hYle ⟨z, hzD', rfl⟩
   have hzN' : z ∈ N' := this
   exact (Subgroup.mem_bot.2 ((QuotientGroup.eq_one_iff _).2 hzN'))
-
-omit [Finite G] in
-theorem mem_of_pow_mem_of_coprime {O : Subgroup G} {x : G} {n : ℕ}
-    (hcop : Nat.Coprime n (orderOf x)) (h : x ^ n ∈ O) : x ∈ O := by
-  have hbez := Nat.gcd_eq_gcd_ab n (orderOf x)
-  rw [hcop.gcd_eq_one] at hbez
-  have hx : x = (x ^ n) ^ (Nat.gcdA n (orderOf x)) := by
-    have h1 : x ^ (1 : ℤ) = x ^ ((n : ℤ) * Nat.gcdA n (orderOf x) + (orderOf x : ℤ) * Nat.gcdB n (orderOf x)) := by
-      rw [← hbez]; rfl
-    rw [zpow_one, zpow_add, zpow_mul, zpow_mul, zpow_natCast, zpow_natCast, pow_orderOf_eq_one, one_zpow,
-      mul_one] at h1
-    exact h1
-  rw [hx]
-  exact O.zpow_mem h _
 
 omit [Finite G] in
 theorem oResOf_opStarP_le (p : ℕ) [Fact p.Prime] (X : Subgroup G) :

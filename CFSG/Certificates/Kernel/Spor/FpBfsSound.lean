@@ -5,6 +5,7 @@ public import CFSG.Sporadic.SuzRecog.LevelTwoCheck
 public import CFSG.Certificates.Kernel.Spor.KeyBfsGen
 public import CFSG.Certificates.Kernel.Spor.PrimSound
 public import CFSG.Certificates.Kernel.Spor.RawSlSound
+import CFSG.Init.Data.Nat.Basic
 
 public section
 
@@ -50,9 +51,6 @@ theorem fpConj_eq (g gi a : Array Nat) : fpConj g gi a = fp (conjA g gi a) := by
     compA_get (by norm_num : (901 : Nat) < 1782), compA_get (by norm_num : (1500 : Nat) < 1782),
     compA_get (by norm_num : (1234 : Nat) < 1782), compA_get (by norm_num : (77 : Nat) < 1782)]
 
-theorem unpack_get {p i : Nat} (hi : i < 1782) : (unpack 1782 11 p)[i]! = pg 11 (mask 11) p i := by
-  rw [unpack, getElem!_pos _ i (by simpa using hi), Array.getElem_ofFn]
-
 theorem canon_lt {p i : Nat} (hp : CFSG.KS.Prim.canonK 1782 11 (mask 11) (1782 * 11) p = true)
     (hi : i < 1782) : pg 11 (mask 11) p i < 1782 := by
   unfold CFSG.KS.Prim.canonK at hp
@@ -62,7 +60,7 @@ theorem canon_lt {p i : Nat} (hp : CFSG.KS.Prim.canonK 1782 11 (mask 11) (1782 *
 theorem unpack_lt {p : Nat} (hp : CFSG.KS.Prim.canonK 1782 11 (mask 11) (1782 * 11) p = true)
     (y : Nat) : (unpack 1782 11 p)[y]! < 1782 := by
   rcases Nat.lt_or_ge y 1782 with hy | hy
-  · rw [unpack_get hy]
+  · rw [CertificateChecks.KernelSpor.S2307.upk_get hy]
     exact canon_lt hp hy
   · rw [getElem!_neg _ y (by simp [unpack]; omega)]
     decide
@@ -72,7 +70,7 @@ theorem fpConj_unpack {G GI T : Nat} (hgi : ∀ i < 1782, pg 11 (mask 11) GI i <
     fpConj (unpack 1782 11 G) (unpack 1782 11 GI) (unpack 1782 11 T) = fpCK 11 (mask 11) G GI T := by
   have e : ∀ i < 1782, (unpack 1782 11 G)[(unpack 1782 11 T)[(unpack 1782 11 GI)[i]!]!]! =
       pg 11 (mask 11) G (pg 11 (mask 11) T (pg 11 (mask 11) GI i)) := fun i hi => by
-    rw [unpack_get hi, unpack_get (hgi i hi), unpack_get (ht _ (hgi i hi))]
+    rw [CertificateChecks.KernelSpor.S2307.upk_get hi, CertificateChecks.KernelSpor.S2307.upk_get (hgi i hi), CertificateChecks.KernelSpor.S2307.upk_get (ht _ (hgi i hi))]
   unfold fpConj fpCK fpOf
   simp only []
   rw [e 17 (by norm_num), e 333 (by norm_num), e 901 (by norm_num), e 1500 (by norm_num),
@@ -88,8 +86,6 @@ theorem fp_unpack (T : Nat) : fp (unpack 1782 11 T) = fpK 11 (mask 11) T := by
     g 1234 (by norm_num), g 77 (by norm_num)]
   rfl
 
-theorem blt_true {a b : Nat} (h : Nat.blt a b = true) : a < b := by simpa [Nat.blt_eq] using h
-
 theorem fpBfsK_sound {M k cnt E R : Nat} {G GI T V PL POS FP : Nat → Nat}
     {gens gensInv : Array (Array Nat)} {root : Array Nat}
     (hg : ∀ s < k, gens[s]! = unpack 1782 11 (G s))
@@ -103,11 +99,11 @@ theorem fpBfsK_sound {M k cnt E R : Nat} {G GI T V PL POS FP : Nat → Nat}
   unfold fpBfsHdK at hh
   simp only [bAnd_iff] at hh
   obtain ⟨hc1, hk0, hT0, hcR, hcG, hE, hM, hF0, hFd⟩ := hh
-  have hc1 := blt_true hc1
-  have hk0 := blt_true hk0
+  have hc1 := lt_of_blt hc1
+  have hk0 := lt_of_blt hk0
   have hT0 : T 0 = R := Nat.eq_of_beq_eq_true hT0
   have hE : E = PL (cnt - 1) + 1 := Nat.eq_of_beq_eq_true hE
-  have hM : PL (cnt - 1) / k < M := blt_true hM
+  have hM : PL (cnt - 1) / k < M := lt_of_blt hM
   have hcan : ∀ s < k, CFSG.KS.Prim.canonK 1782 11 (mask 11) (1782 * 11) (G s) = true ∧
       CFSG.KS.Prim.canonK 1782 11 (mask 11) (1782 * 11) (GI s) = true := fun s hs =>
     (bAnd_iff _ _).1 (allN_spec hcG s hs)
@@ -121,10 +117,10 @@ theorem fpBfsK_sound {M k cnt E R : Nat} {G GI T V PL POS FP : Nat → Nat}
     unfold fpBfsPtK at h
     simp only [CFSG.KS.Raw.strictB_eq, bAnd_iff] at h
     obtain ⟨a1, a2, a3, a4, a5⟩ := h
-    refine ⟨blt_true a1, a2, a3, Nat.eq_of_beq_eq_true a4, fun hlt => ?_⟩
+    refine ⟨lt_of_blt a1, a2, a3, Nat.eq_of_beq_eq_true a4, fun hlt => ?_⟩
     have hb : Nat.blt (Nat.succ i) cnt = true := by simpa [Nat.blt_eq] using hlt
     rw [hb] at a5
-    exact blt_true a5
+    exact lt_of_blt a5
   have hFP : ∀ i < cnt, FP i = fpK 11 (mask 11) (T i) := fun i hi => by
     rcases Nat.eq_zero_or_pos i with h0 | h0
     · subst h0
@@ -146,7 +142,7 @@ theorem fpBfsK_sound {M k cnt E R : Nat} {G GI T V PL POS FP : Nat → Nat}
       have hcan' : CFSG.KS.Prim.canonK 1782 11 (mask 11) (1782 * 11) (G (PL h % k)) = true := by
         unfold CFSG.KS.Prim.compEqK at h3
         exact ((bAnd_iff _ _).1 h3).1
-      rw [← unpack_get hy, ← CFSG.KS.Prim.compEqK_sound h3, compA_get hy]
+      rw [← CertificateChecks.KernelSpor.S2307.upk_get hy, ← CFSG.KS.Prim.compEqK_sound h3, compA_get hy]
       exact unpack_lt hcan' _
   have hdm : ∀ c, k * (c / k) + c % k = c := fun c => Nat.div_add_mod c k
   have Rec : CFSG.KS.KeyBfsG.GRec fp (fun s a => conjA gens[s]! gensInv[s]! a) k root (fp root)
@@ -176,7 +172,7 @@ theorem fpBfsK_sound {M k cnt E R : Nat} {G GI T V PL POS FP : Nat → Nat}
       unfold fpBfsStK at h
       simp only [CFSG.KS.Raw.strictB_eq, bAnd_iff] at h
       obtain ⟨a1, a2, a3⟩ := h
-      have hj := blt_true a1
+      have hj := lt_of_blt a1
       have hek : e % k < k := Nat.mod_lt _ hk0
       have hed : e / k < cnt := by
         have := Nat.div_le_div_right (c := k) (Nat.le_of_lt_succ (hE ▸ he))

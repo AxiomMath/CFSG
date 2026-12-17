@@ -75,8 +75,4 @@ theorem isSimpleGroup_J_N : IsSimpleGroup J := by
 
 end Facts
 
-theorem card_J (hF : J4Facts) : Nat.card J = 86775571046077562880 := hF.cardJ
-
-theorem isSimpleGroup_J (hF : J4Facts) : IsSimpleGroup J := hF.simple
-
 end CFSG.Sporadic.J4

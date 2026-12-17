@@ -7,6 +7,7 @@ public import CFSG.LocalAnalysis.OddStandard.L2Ree.ReeStructureStdHyp
 public import CFSG.LocalAnalysis.OddStandard.L2Ree.ReeStructureUnbalanced
 public import CFSG.LocalAnalysis.OddStandard.ChildHeHeld
 public import CFSG.LocalAnalysis.EvenSporadicStandard.ReeStd.Main
+import CFSG.Shared.LocalAnalysis.ComponentClassification.StandardSubgroupAPI_2
 
 public section
 

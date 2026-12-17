@@ -33,7 +33,7 @@ theorem isSimpleGroup_modelToG_blockSL_of_card_two (hK : Nat.card K = 2)
       (((blockSL T).map e.symm.toMonoidHom).equivMapOfInjective L.subtype
         L.subtype_injective)).symm).trans φ
   have hZ : center (modelToG e (blockSL (K := K) T)) = ⊥ :=
-    F4Pilot.center_eq_bot_congr ψ.symm hSL
+    center_eq_bot_congr ψ.symm hSL
   have : IsSimpleGroup (modelToG e (blockSL (K := K) T) ⧸
       center (modelToG e (blockSL (K := K) T))) := hq.2.1
   exact ⟨((QuotientGroup.quotientBot (G := modelToG e (blockSL (K := K) T))).symm.trans
@@ -52,7 +52,7 @@ theorem symm_proj_transvection_ne_one (hK : Nat.card K = 2)
     exact e.symm.injective (h1.trans (map_one _).symm)
   have h3 := congrArg (fun A : SpecialLinearGroup (Fin n) K => (A : Matrix (Fin n) (Fin n) K) i j)
     (eq_of_proj_eq_of_card_two hK h2)
-  simp [SpecialLinearGroup.transvection_coe] at h3
+  simp [Matrix.one_apply_ne hij] at h3
 
 omit [Finite G] [Finite K] in
 theorem modelToG_sup_sup (e : L ≃* LinearFlag.projectiveSL n K)

@@ -132,24 +132,24 @@ theorem locTri_of {j k ti ri w : Nat} (hk : triRoots.getD j 0 = k) (hk' : k < 12
     (h : locK (ptPE k) (getL oneK GDS (ti - 1)) (getL oneK GDIS (ti - 1)) (getL oneK GDS (ri - 1))
       (getL oneK GDIS (ri - 1)) w = true) : locTriOK orbE j = true := by
   unfold locK at h
-  simp only [andB_eq, Bool.and_eq_true] at h
+  simp only [CertificateChecks.KernelCo1B.andB_eq_and, Bool.and_eq_true] at h
   obtain ⟨e1, e2, e3, e4, e5, e6, e7, e8, q1, q2, q3⟩ := h
   unfold locTriOK
   simp only [Bool.and_eq_true, beq_iff_eq, decide_eq_true_eq, and_assoc]
   rw [hk, ht, hr, hw, orbE_size', orbQ_size', wP, vtxR, conjA, orbE_pt' hk', orbQ_hs' hw',
     orbQ_his' hw', gEl_eq, gElInv_eq, gEl_eq, gElInv_eq, iotaA_K, repRows_eq, repX_eq, repXi_eq]
   simp only [CFSG.KC.F2W.mul_unpackW, qPts_contains]
-  exact ⟨hk', hw', h1, h2, h3, h4, unpack_eq e1, unpack_eq e2, unpack_eq e3, unpack_eq e4,
-    unpack_eq e5, unpack_eq e6, unpack_eq e7, unpack_eq e8, q1, q2, q3⟩
+  exact ⟨hk', hw', h1, h2, h3, h4, CFSG.KC.Co1BSpin.beq_of_eqK e1, CFSG.KC.Co1BSpin.beq_of_eqK e2, CFSG.KC.Co1BSpin.beq_of_eqK e3, CFSG.KC.Co1BSpin.beq_of_eqK e4,
+    CFSG.KC.Co1BSpin.beq_of_eqK e5, CFSG.KC.Co1BSpin.beq_of_eqK e6, CFSG.KC.Co1BSpin.beq_of_eqK e7, CFSG.KC.Co1BSpin.beq_of_eqK e8, q1, q2, q3⟩
 
 theorem tri : triCheck = true := by
   have hsm := tri_small
   unfold triSmallK at hsm
-  simp only [andB_eq, Bool.and_eq_true] at hsm
+  simp only [CertificateChecks.KernelCo1B.andB_eq_and, Bool.and_eq_true] at hsm
   obtain ⟨⟨s1, s2⟩, s3, s4, l1, l2, l3⟩ := hsm
   have hc := tri_cone
   unfold triConeK at hc
-  simp only [andB_eq, Bool.and_eq_true] at hc
+  simp only [CertificateChecks.KernelCo1B.andB_eq_and, Bool.and_eq_true] at hc
   obtain ⟨c1, c2, c3, c4, c5⟩ := hc
   have hci : coneIdx = 202 := rfl
   have hck : coneK2 = 9987 := rfl
@@ -160,9 +160,9 @@ theorem tri : triCheck = true := by
   rw [hci, hck, htr, hsw]
   refine ⟨by decide, by decide, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_⟩
   · rw [gEl_eq, gElInv_eq, iotaA_K, repRows_eq, CFSG.KC.F2W.mul_unpackW, CFSG.KC.F2W.mul_unpackW]
-    exact unpack_eq s1
+    exact CFSG.KC.Co1BSpin.beq_of_eqK s1
   · rw [gEl_eq, gElInv_eq, iotaA_K, repRows_eq, CFSG.KC.F2W.mul_unpackW, CFSG.KC.F2W.mul_unpackW]
-    exact unpack_eq s2
+    exact CFSG.KC.Co1BSpin.beq_of_eqK s2
   · unfold centOK
     rw [gensArr_KeL, List.all_toArray, List.all_map, List.all_eq_true]
     intro g hg
@@ -192,7 +192,7 @@ theorem tri : triCheck = true := by
     unfold adjC
     rw [orbE_pt' hk', repX_eq, repXi_eq, CFSG.KC.F2W.mul_unpackW, CFSG.KC.F2W.mul_unpackW, orbE_mem,
       lset_mem, tset_mem]
-    simp only [orB_eq, notB_eq] at h
+    simp only [CFSG.KC.HeAutK.oB_eq, CFSG.KC.O8.PA.ctNotB_eq] at h
     rw [Bool.or_assoc]
     exact h
   · rw [orbE_size']
@@ -218,7 +218,7 @@ theorem tri : triCheck = true := by
     exact c4
   · rw [gEl_eq, gElInv_eq, orbE_pt' (by decide), orbE_pt' (by decide), CFSG.KC.F2W.mul_unpackW,
       CFSG.KC.F2W.mul_unpackW]
-    exact unpack_eq s4
+    exact CFSG.KC.Co1BSpin.beq_of_eqK s4
   · rw [orbE_pt' (by decide), orbE_hs' (by decide), orbE_his' (by decide), gEl_eq, gElInv_eq]
     simp only [CFSG.KC.F2W.mul_unpackW]
     rw [lset_mem]
@@ -233,9 +233,6 @@ theorem tri : triCheck = true := by
         (by decide) l2
     · exact locTri_of rfl (by decide) rfl rfl rfl (by decide) (by decide) (by decide) (by decide)
         (by decide) l3
-
-open Certificates in
-theorem c21156 : CFSG.Sporadic.Co1Patterson.Native.triCheck = true := tri
 
 end CertificateChecks.KernelCo1P
 

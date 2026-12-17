@@ -4,6 +4,8 @@ public import CFSG.RankThree.PartTwo.Sec15.Item1513StepsProofTools
 import CFSG.RankThree.PartTwo.Sec14.Item147
 import CFSG.RankThree.PartTwo.Sec14.Item14Tools
 import CFSG.Goldschmidt.Steps.G310Basic
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -67,7 +69,7 @@ theorem mem_scriptQPiStar_of_maximal {A L : Subgroup G} {c : G} (h : Sec14Std G 
   have hA3 : IsPGroup 3 A := fun g => ⟨1, Subtype.ext (by simpa using h.isElemAbelian.2 _ g.2)⟩
   set R := Subgroup.zpowers w ⊔ A with hR
   have hR3 : IsPGroup 3 R := IsPGroup.to_sup_of_normal_right'
-    (isPGroup_zpowers_of_pow_three hw3) hA3 (Subgroup.zpowers_le.mpr hwA)
+    (LocalAnalysis.GLTheoremA.H301B.Co2Syl.isPGroup_zpowers_three hw3) hA3 (Subgroup.zpowers_le.mpr hwA)
   have hRX : R ≤ Subgroup.normalizer (X : Set G) := sup_le (Subgroup.zpowers_le.mpr hwX) hAX
   have hRT : R ≤ Subgroup.normalizer (T : Set G) := sup_le (Subgroup.zpowers_le.mpr hwT) hAT
   have hT2 : IsPGroup 2 T := isPGroup_of_mem_scriptQPi Nat.prime_two hTQ
@@ -105,7 +107,7 @@ theorem mem_scriptQPiStar_of_maximal {A L : Subgroup G} {c : G} (h : Sec14Std G 
   have : Group.IsNilpotent ↥T' := hT'2.isNilpotent
   have hlt : IP < Subgroup.normalizer (IP : Set ↥T') :=
     Group.normalizerCondition_of_isNilpotent (G := ↥T') IP hIPlt
-  obtain ⟨x, hxN, hxIP⟩ := IsConcreteLE.exists_of_lt hlt
+  obtain ⟨x, hxN, hxIP⟩ := exists_mem_notMem_of_lt hlt
   have hxNT : (x : G) ∈ NT := by
     have hxsub : x ∈ (Subgroup.normalizer (T : Set G)).subgroupOf T' := by
       rw [Subgroup.subgroupOf_normalizer_eq hTT']

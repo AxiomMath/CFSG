@@ -89,7 +89,7 @@ theorem w135c2_psl_classify_single {n f s : ℕ} (hn : 2 ≤ n) (hs : 1 ≤ s)
     exact Or.inr (Or.inr (Or.inr ⟨hn3, hf1, hs1, ⟨a, b, ha, hb, hall⟩⟩))
   · have hScard1 : (ε r₀).card = 1 := by
       have hpos : 0 < (ε r₀).card :=
-        Finset.card_pos.mpr (Finset.nonempty_iff_ne_empty.mpr hr₀)
+        Finset.card_pos.mpr (Finset.ne_empty_iff_nonempty.mp hr₀)
       omega
     obtain ⟨j, hSj⟩ := Finset.card_eq_one.mp hScard1
     have hj0 : (j : ℕ) ≠ 0 := by

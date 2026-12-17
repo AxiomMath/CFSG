@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Quasithin.Vol2.Ch10SecKRKb
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -9,30 +10,6 @@ namespace CFSG.Quasithin.Vol2.Ch10.SecC.KRK
 open CFSG.Open CFSG.Quasithin.H13 CFSG.QuasithinUnique
 
 variable {Γ : Type} [Group Γ] [Finite Γ]
-
-omit [Finite Γ] in
-theorem mem_normalizer_subgroupOf_iff {J A : Subgroup Γ} (hA : A ≤ J) (g : ↥J) :
-    g ∈ Subgroup.normalizer ((A.subgroupOf J : Subgroup ↥J) : Set ↥J) ↔
-      (g : Γ) ∈ Subgroup.normalizer (A : Set Γ) := by
-  rw [Subgroup.mem_normalizer_iff, Subgroup.mem_normalizer_iff]
-  constructor
-  · intro hg v
-    constructor
-    · intro hv
-      have := (hg ⟨v, hA hv⟩).mp (by rw [Subgroup.mem_subgroupOf]; exact hv)
-      rw [Subgroup.mem_subgroupOf] at this
-      exact this
-    · intro hv
-      have hvJ : v ∈ J := by
-        have h1 : (g : Γ) * v * (g : Γ)⁻¹ ∈ J := hA hv
-        have := J.mul_mem (J.mul_mem (J.inv_mem g.2) h1) g.2
-        simpa [mul_assoc] using this
-      have := (hg ⟨v, hvJ⟩).mpr (by rw [Subgroup.mem_subgroupOf]; exact hv)
-      rw [Subgroup.mem_subgroupOf] at this
-      exact this
-  · intro hg v
-    rw [Subgroup.mem_subgroupOf, Subgroup.mem_subgroupOf]
-    exact hg v
 
 namespace K1Hyp
 
@@ -54,9 +31,9 @@ theorem lift_hyp :
     rw [Group.isPerfect_def, commutator_def] at hp
     exact hp
   · intro g hg
-    have hgV := (mem_normalizer_subgroupOf_iff (h.vle.trans h.le) g).mp hg
+    have hgV := (kg7One_mem_normalizer_iff (h.vle.trans h.le) g).mp hg
     have hgL : g ∈ Subgroup.normalizer ((L.subgroupOf J : Subgroup ↥J) : Set ↥J) :=
-      (mem_normalizer_subgroupOf_iff h.le g).mpr (h.vJ ⟨g.2, hgV⟩)
+      (kg7One_mem_normalizer_iff h.le g).mpr (h.vJ ⟨g.2, hgV⟩)
     exact Subgroup.le_normalizer_comap _ (Subgroup.le_normalizer_map _ ⟨g, hgL, rfl⟩)
 
 end K1Hyp

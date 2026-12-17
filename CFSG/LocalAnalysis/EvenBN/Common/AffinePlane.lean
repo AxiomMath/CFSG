@@ -1,6 +1,9 @@
 module
 
 public import CFSG.LocalAnalysis.EvenBN.LinearThree.PlaneTranslations
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.ModelTheory.Algebra.Field.Basic
+import CFSG.Mathlib.Data.Fin.Basic
 
 public section
 
@@ -11,31 +14,21 @@ open scoped MatrixGroups
 
 namespace AffinePlane
 
-theorem perm_apply_inv_self {α : Type*} (f : Perm α) (x : α) : f (f⁻¹ x) = x :=
-  f.apply_symm_apply x
-
-theorem perm_inv_apply_self {α : Type*} (f : Perm α) (x : α) : f⁻¹ (f x) = x :=
-  f.symm_apply_apply x
-
 section Algebra
 
 variable {k : Type*} [Field k]
 
 theorem sl_smul_eq (M : SL(2, k)) (v : Fin 2 → k) :
     M • v = ![M 0 0 * v 0 + M 0 1 * v 1, M 1 0 * v 0 + M 1 1 * v 1] := by
-  refine vec_ext ?_ ?_ <;>
+  refine vec2_ext ?_ ?_ <;>
     simp [HSMul.hSMul, SMul.smul, Matrix.mulVec, dotProduct, Fin.sum_univ_two]
-
-theorem e₁_ne_zero : (![1, 0] : Fin 2 → k) ≠ 0 := fun h => by simpa using congrFun h 0
-
-theorem e₂_ne_zero : (![0, 1] : Fin 2 → k) ≠ 0 := fun h => by simpa using congrFun h 1
 
 theorem e₂_not_mem_kLine : (![0, 1] : Fin 2 → k) ∉ kLine ![1, 0] := by
   rintro ⟨a, ha⟩
   simpa using congrFun ha 1
 
 theorem eq_smul_add_smul (v : Fin 2 → k) : v = v 0 • ![1, 0] + v 1 • ![0, 1] :=
-  vec_ext (by simp) (by simp)
+  vec2_ext (by simp) (by simp)
 
 theorem mem_kLine_of_smul_eq {M : SL(2, k)} (hM : M ≠ 1) {w : Fin 2 → k} (hw : w ≠ 0)
     (hMw : M • w = w) {y : Fin 2 → k} (hMy : M • y = y) : y ∈ kLine w := by
@@ -52,7 +45,7 @@ theorem mem_kLine_of_smul_eq {M : SL(2, k)} (hM : M ≠ 1) {w : Fin 2 → k} (hw
     intro h0
     apply hy
     refine ⟨y' 0, ?_⟩
-    have e : y' = y' 0 • ![1, 0] := vec_ext (by simp) (by simp [h0])
+    have e : y' = y' 0 • ![1, 0] := vec2_ext (by simp) (by simp [h0])
     calc y = A • y' := by rw [hy', smul_inv_smul]
       _ = A • (y' 0 • ![1, 0]) := by rw [← e]
       _ = y' 0 • w := by rw [sl_smul_smul, hA]
@@ -97,7 +90,7 @@ theorem fix_iff_of_linear_involution [CharP k 2] {N : (Fin 2 → k) → (Fin 2 �
     intro v
     conv_lhs => rw [eq_smul_add_smul v]
     rw [hadd, hsmul, hsmul, he, ← hu]
-    refine vec_ext ?_ ?_ <;> simp
+    refine vec2_ext ?_ ?_ <;> simp
   have hNu := hinv ![0, 1]
   rw [← hu, hform u] at hNu
   have hu0 := congrFun hNu 0
@@ -113,7 +106,7 @@ theorem fix_iff_of_linear_involution [CharP k 2] {N : (Fin 2 → k) → (Fin 2 �
     obtain ⟨v, hv⟩ := hne
     apply hv
     rw [hform v, h0, hu11]
-    refine vec_ext ?_ ?_ <;> simp
+    refine vec2_ext ?_ ?_ <;> simp
   rw [hform y, hu11]
   constructor
   · intro h
@@ -122,7 +115,7 @@ theorem fix_iff_of_linear_involution [CharP k 2] {N : (Fin 2 → k) → (Fin 2 �
     have : y 1 * u 0 = 0 := by linear_combination h0
     exact (mul_eq_zero.mp this).resolve_right hu00
   · intro h
-    refine vec_ext ?_ ?_ <;> simp [h]
+    refine vec2_ext ?_ ?_ <;> simp [h]
 
 end Algebra
 
@@ -154,7 +147,7 @@ theorem exists_sl_conj (h : SLAffine Γ) {δ : Perm (Fin 2 → k)} (hδ : δ ∈
   obtain ⟨M', hM'⟩ := h.sl_normal δ⁻¹ (inv_mem hδ) (inv_apply_zero h0) M
   refine ⟨M', fun x => ?_⟩
   have := congrArg (fun f : Perm (Fin 2 → k) => f (δ x)) hM'
-  simp only [Perm.mul_apply, inv_inv, perm_inv_apply_self] at this
+  simp only [Perm.mul_apply, inv_inv, pinv_apply_self] at this
   exact this.symm
 
 theorem smul_mem_kLine (h : SLAffine Γ) {δ : Perm (Fin 2 → k)} (hδ : δ ∈ Γ) (h0 : δ 0 = 0)
@@ -190,7 +183,7 @@ theorem exists_ringHom (h : SLAffine Γ) {δ : Perm (Fin 2 → k)} (hδ : δ ∈
     rintro v w hv hw ⟨a, ha⟩
     apply hw
     have := h.smul_mem_kLine hδ' h0' (hne v hv) a
-    rwa [← ha, perm_inv_apply_self, perm_inv_apply_self] at this
+    rwa [← ha, pinv_apply_self, pinv_apply_self] at this
   have hagree : ∀ v w : Fin 2 → k, v ≠ 0 → w ∉ kLine v → ∀ t s s' : k,
       δ (t • v) = s • δ v → δ (t • w) = s' • δ w → s = s' := by
     intro v w hv hw t s s' hs hs'
@@ -222,7 +215,7 @@ theorem exists_ringHom (h : SLAffine Γ) {δ : Perm (Fin 2 → k)} (hδ : δ ∈
     · have hv2 : (![0, 1] : Fin 2 → k) ∉ kLine v := by
         rw [kLine_eq_of_mem hv1 hv]
         exact e₂_not_mem_kLine
-      obtain ⟨s₂, hs₂⟩ := h.smul_mem_kLine hδ h0 e₂_ne_zero t
+      obtain ⟨s₂, hs₂⟩ := h.smul_mem_kLine hδ h0 e1_ne_zero t
       rw [hagree _ _ hv hv2 t s s₂ hs hs₂]
       exact (hagree _ _ he₁ e₂_not_mem_kLine t (σ t) s₂ (hσ t) hs₂).symm
     · exact (hagree _ _ he₁ hv1 t (σ t) s (hσ t) hs).symm
@@ -263,7 +256,7 @@ theorem exists_mem_apply_eq (h : SLAffine Γ) {c d : Fin 2 → k} (hcd : c ≠ d
     rw [e, hγ0])
   obtain ⟨A, hA⟩ := exists_sl_smul_e₁ hd
   refine ⟨slPerm A⁻¹ * γ⁻¹, mul_mem (h.sl_mem _) (inv_mem hγ), ?_, ?_⟩
-  · rw [Perm.mul_apply, ← hγ0, perm_inv_apply_self, slPerm_apply,
+  · rw [Perm.mul_apply, ← hγ0, pinv_apply_self, slPerm_apply,
       Matrix.mulVec_zero]
   · rw [Perm.mul_apply, slPerm_apply,
       show ((A⁻¹ : SL(2, k)) : Matrix (Fin 2) (Fin 2) k) *ᵥ γ⁻¹ d = A⁻¹ • γ⁻¹ d from rfl, ← hA,
@@ -330,14 +323,14 @@ theorem fix_line_of_mem (h : SLAffine Γ) {κ : Perm (Fin 2 → k)} (hκ : κ �
     constructor
     · intro e
       have e' := congrArg (fun z => (κ⁻¹ z) 0) e
-      simp only [perm_inv_apply_self, Matrix.cons_val_zero] at e'
+      simp only [pinv_apply_self, Matrix.cons_val_zero] at e'
       have : c * (κ⁻¹ y) 1 = 0 := by linear_combination e'
       exact (mul_eq_zero.mp this).resolve_left hc0
     · intro e
       rw [e, mul_zero, add_zero]
       conv_rhs => rw [← perm_apply_inv_self κ y]
       congr 1
-      exact vec_ext (by simp) (by simp [e])
+      exact vec2_ext (by simp) (by simp [e])
   have hNe : N ![1, 0] = ![1, 0] := (hNfix _).mpr h1
   have hNN : ∀ v, N (N v) = v := by
     intro v
@@ -350,7 +343,7 @@ theorem fix_line_of_mem (h : SLAffine Γ) {κ : Perm (Fin 2 → k)} (hκ : κ �
   have hNne : ∃ v, N v ≠ v := by
     refine ⟨κ ![0, 1], fun e => ?_⟩
     have := (hNfix _).mp e
-    rw [perm_inv_apply_self] at this
+    rw [pinv_apply_self] at this
     simp at this
   rw [← hNfix, fix_iff_of_linear_involution hNadd hNsmul hNe hNN hNne]
 
@@ -368,7 +361,7 @@ theorem line_eq (h : SLAffine Γ) {g g' : Perm (Fin 2 → k)} (hg : g ∈ Γ) (h
       (by rw [_root_.mul_inv_rev, Perm.mul_apply, hmc']; exact hc)
       (by rw [_root_.mul_inv_rev, Perm.mul_apply, hmd']; exact hd) y
     rwa [_root_.mul_inv_rev, Perm.mul_apply] at h'
-  rw [← perm_inv_apply_self m x, key g hg hc hd, key g' hg' hc' hd']
+  rw [← pinv_apply_self m x, key g hg hc hd, key g' hg' hc' hd']
 
 theorem line (h : SLAffine Γ) (c : k) :
     ∃ σ ∈ Γ, (∀ v ∈ axisLine k, σ v ∈ axisLine k) ∧ σ 0 = ![c, 0] := by

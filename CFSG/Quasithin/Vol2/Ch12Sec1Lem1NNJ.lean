@@ -5,6 +5,7 @@ public import CFSG.Quasithin.Vol2.Ch12Sec1Lem1NNM
 public import CFSG.Quasithin.Background.B69Red
 public import CFSG.Quasithin.EmptyFaithful.SzN15Br1
 public import CFSG.Quasithin.EmptyFaithful.T1515dA
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
 
 public section
 
@@ -92,7 +93,7 @@ theorem false_of_lt (h331 : Stmt3_3_1) (hC27 : ASC27Statement G) (hParab : Lem12
     Subgroup.centralizer_le (Set.singleton_subset_iff.mpr S.v_mem)
   have hQMv : Q ≤ Mv := le_inf (inf_le_left.trans S.hTL) (inf_le_right.trans hCV)
   have hQK : Q ≤ Subgroup.normalizer (K : Set G) := (inf_le_right.trans hCV).trans hKn
-  obtain ⟨R, hR, hQR⟩ := A4.exists_isSylowTwoOf_ge hQMv hQ2
+  obtain ⟨R, hR, hQR⟩ := Loc442Q.exists_sylowTwo_ge hQMv hQ2
   have hSQH : SQTKGroup ↥H := (S.hypC23_of_le h331 F hm le_rfl (Sec1216Lv.lv_le_centralizer L _)
     hR (hR.1.trans inf_le_right) hQR).sqtk
   obtain ⟨t, htR, hta, htc⟩ := S.exists_swap_mem_sylow hR
@@ -123,10 +124,10 @@ theorem false_of_lt (h331 : Stmt3_3_1) (hC27 : ASC27Statement G) (hParab : Lem12
   have htLv : t ∈ Subgroup.normalizer (Lv : Set G) := hMvLv htMv
   have hτX := conjAct_mem_normalizer_autOn ⟨t, htU⟩ htK
   have hτP := conjAct_mem_normalizer_autOn ⟨t, htU⟩
-    (Sec1216Gen.mem_normalizer_inf (Subgroup.le_normalizer htMv) htK)
+    (LocalAnalysis.WeakClosure81.seven_twelve_root_mem_normalizer_inf (Subgroup.le_normalizer htMv) htK)
   have hτD := conjAct_mem_normalizer_autOn ⟨t, htU⟩ htLv
   have hPD : autOn (Mv ⊓ K) U ≤ Subgroup.normalizer (autOn Lv U : Set (MulAut ↥U)) :=
-    autOn_le_normalizer_autOn (inf_le_left.trans hMvLv)
+    SzN15.autOn_le_normalizer (inf_le_left.trans hMvLv)
   have hout := S.swap_not_inner_autOn F hm hLvU π hπ htM hta htc htU htLv hτD
   have hnt : ¬ K ≤ Subgroup.centralizer (U : Set G) := by
     intro hc

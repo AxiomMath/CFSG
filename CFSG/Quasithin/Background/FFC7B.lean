@@ -22,7 +22,7 @@ theorem false_of_sl3_sym5' {H L : Subgroup (MulAut W)} {U Z : Subgroup W} {K : T
     (hρ : (FFModel.nat (Assembly.LowTwoRank.StatedSL 3 K)).RealizesVia L U Z ρ) {π : Perm (Fin 5) →* ↥H}
     (hπ : (FFModel.symDn 5).RealizesVia H U Z π) : False := by
   have h1 := card_eq_of_realizes (D := FFModel.nat (Assembly.LowTwoRank.StatedSL 3 K)) rfl hρ
-  have h2 := card_eq_of_realizes (D := FFModel.symDn 5) symDn_ker_five hπ
+  have h2 := card_eq_of_realizes (D := FFModel.symDn 5) B42L2.symDn_five_ker hπ
   rw [card_sec_nat] at h1
   rw [show Nat.card ↥(FFModel.symDn 5).sec = 16 from card_coreMod_five] at h2
   have hZ : 0 < Nat.card ↥Z := Nat.card_pos
@@ -41,7 +41,7 @@ theorem false_of_natural_sym5 {X K : Subgroup (MulAut W)} (hKX : K ≤ X) {U Z :
     (hS : SymmetricNatural X U Z 5) : False := by
   obtain ⟨π, hπ⟩ := hS
   rcases hnat with ⟨n, K', hK', hfin, hc, ρ, hρ⟩ | ⟨n, K', hK', hfin, hc, ρ, hρ⟩
-  · have : CharP K' 2 := charP_two_of_card_pow hc
+  · have : CharP K' 2 := HardMathSupport.Solomon.Coordinator.YS08.LieQ.charP_two_of_card_two_pow' hc
     exact false_of_sl2_sym5 hKX hρ hπ
   · exact false_of_sl3_sym5' (K := K') hρ hπ
 

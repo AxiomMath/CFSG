@@ -2,6 +2,8 @@ module
 
 public import CFSG.Monster.Existence.TwoPoint.ThetaTrace
 public import CFSG.Certificates.Kernel.Trace6091.Tabs
+import Batteries.Data.Nat.Bitwise.Lemmas
+import CFSG.Certificates.Kernel.KDense.KeysSound
 
 public section
 
@@ -16,30 +18,18 @@ open CFSG.Monster CFSG.Monster.B CFSG.Monster.Code CFSG.Monster.Spin CFSG.Monste
 @[expose] def xTerm (arr : Array ℕ) (a u : ℕ) : ℤ :=
   if Model.permCN arr a = a ∧ Model.permDN arr u = u then Model.sgnI (Model.kappaN arr a) else 0
 
-theorem packN_lt (f : ℕ → Bool) : ∀ n, Model.packN f n < 2 ^ n
-  | 0 => by simp [Model.packN]
-  | n + 1 => by
-    simp only [Model.packN]
-    refine Nat.or_lt_two_pow (lt_trans (packN_lt f n)
-      (Nat.pow_lt_pow_right (by norm_num) (by omega))) ?_
-    split_ifs
-    · exact Nat.pow_lt_pow_right (by norm_num) (by omega)
-    · positivity
-
-theorem dualN_lt (v : ℕ) : Model.dualN v < 4096 := packN_lt _ 12
-
 theorem thetaRec_lt (a : ℕ) : ∀ n, Model.thetaRec n a < 4096
   | 0 => by simp [Model.thetaRec]
   | n + 1 => by
     simp only [Model.thetaRec]
     split_ifs
     · exact Nat.xor_lt_two_pow (n := 12)
-        (Nat.xor_lt_two_pow (n := 12) (thetaRec_lt a n) (packN_lt _ 12)) (dualN_lt _)
+        (Nat.xor_lt_two_pow (n := 12) (thetaRec_lt a n) (KDense.KeysOKAux.packN_lt' _ 12)) (KDense.KeysOKAux.dualN_lt' _)
     · exact thetaRec_lt a n
 
 theorem thetaN_lt (a : ℕ) : Model.thetaN a < 4096 := thetaRec_lt a 12
 
-theorem permCN_lt' (arr : Array ℕ) (a : ℕ) : Model.permCN arr a < 4096 := packN_lt _ 12
+theorem permCN_lt' (arr : Array ℕ) (a : ℕ) : Model.permCN arr a < 4096 := KDense.KeysOKAux.packN_lt' _ 12
 
 theorem xor_eq_iff (x y d : ℕ) : x ^^^ y = d ↔ y = x ^^^ d := by
   constructor
@@ -47,9 +37,6 @@ theorem xor_eq_iff (x y d : ℕ) : x ^^^ y = d ↔ y = x ^^^ d := by
     rw [← h, ← Nat.xor_assoc, Nat.xor_self, Nat.zero_xor]
   · intro h
     rw [h, ← Nat.xor_assoc, Nat.xor_self, Nat.zero_xor]
-
-theorem xor_xor_cancel (x y : ℕ) : x ^^^ (x ^^^ y) = y := by
-  rw [← Nat.xor_assoc, Nat.xor_self, Nat.zero_xor]
 
 theorem toSC_eq_of_pauliQ {x y : Model.Pauli} (h : pauliQ x = pauliQ y) : toSC x = toSC y := by
   have h' : spinEquiv (toSC x) = spinEquiv (toSC y) := h
@@ -110,7 +97,7 @@ theorem fixTerm_perm (arr : Array ℕ) (hv : Native.permValid arr = true) (p : �
     find_eq_posOf _ _ hsh
   have hpos : posOf (shortOf ⟨p, hp⟩) = p := posOf_shortOf ⟨p, hp⟩
   have hdlt : Model.thetaN (Model.permCN arr k.1) ^^^ Model.permDN arr (Model.thetaN k.1 ^^^ k.2) <
-      4096 := Nat.xor_lt_two_pow (n := 12) (thetaN_lt _) (dualN_lt _)
+      4096 := Nat.xor_lt_two_pow (n := 12) (thetaN_lt _) (KDense.KeysOKAux.dualN_lt' _)
   have hfix : tgtPos g p = p ↔ Model.permCN arr k.1 = k.1 ∧
       Model.thetaN (Model.permCN arr k.1) ^^^ Model.permDN arr (Model.thetaN k.1 ^^^ k.2) = k.2 := by
     rw [htgt]
@@ -179,7 +166,7 @@ theorem xTrC_perm_blocks (arr : Array ℕ) (hv : Native.permValid arr = true) :
     have e2 : (276 * 2 + (t * 24 + i) - 552) % 24 = i := by omega
     rw [keyOf_odd (276 * 2 + (t * 24 + i)) (by omega) (by omega), e1, e2]
     dsimp only
-    rw [xor_xor_cancel]
+    rw [Nat.xor_xor_cancel_left]
   · refine sum_congr rfl fun o ho => sum_congr rfl fun m hm => ?_
     have ho := mem_range.1 ho
     have hm := mem_range.1 hm
@@ -187,7 +174,7 @@ theorem xTrC_perm_blocks (arr : Array ℕ) (hv : Native.permValid arr = true) :
     have e2 : (276 * 2 + 2048 * 24 + (o * 64 + m) - 49704) % 64 = m := by omega
     rw [keyOf_oct (276 * 2 + 2048 * 24 + (o * 64 + m)) (by omega) (by omega), e1, e2]
     dsimp only
-    rw [xor_xor_cancel, octTab_get o ho, evenTab_get m hm]
+    rw [Nat.xor_xor_cancel_left, octTab_get o ho, evenTab_get m hm]
 
 end CFSG.KC.Trace6091
 

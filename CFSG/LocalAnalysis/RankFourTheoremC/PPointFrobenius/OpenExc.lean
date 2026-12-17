@@ -6,6 +6,7 @@ public import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.CatalogSchreier
 public import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.PPrimeCompInvolution
 public import CFSG.LocalAnalysis.RankThreeTheoremC.CoprimeAutFromPPrime
 public import CFSG.LocalAnalysis.RankThreeTheoremC.KFactProofs.Stroth.InnerActionFinal
+import CFSG.Shared.RankThree.PartOne.TCB.SchreierFinal
 
 public section
 

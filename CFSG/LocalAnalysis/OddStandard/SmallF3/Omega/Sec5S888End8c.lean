@@ -33,11 +33,11 @@ private theorem oddCore_eq_bot_of_mulEquiv_sl23 {G : Type*} [Group G] [Finite G]
   have hmap_normal : ((CFSG.oddCore G).map e.toMonoidHom).Normal :=
     (CFSG.oddCore_normal G).map e.toMonoidHom e.surjective
   have hmap_odd : Odd (Nat.card ((CFSG.oddCore G).map e.toMonoidHom)) :=
-    (CFSG.ABGLocalTools.odd_card_oddCore (H := G)).of_dvd_nat
+    (GH74.GLS.SP.Local.zstar_odd_card_oddCore (H := G)).of_dvd_nat
       (Subgroup.card_map_dvd (H := CFSG.oddCore G) e.toMonoidHom)
   have hle : (CFSG.oddCore G).map e.toMonoidHom ≤
       CFSG.oddCore (Matrix.SpecialLinearGroup (Fin 2) (ZMod 3)) :=
-    CFSG.ABGLocalTools.le_oddCore_of_normal hmap_normal hmap_odd
+    ComponentClassification.UnbalancedCatalog.EvenCatalog.le_oddCore_of_normal hmap_normal hmap_odd
   rw [oddCore_sl23_eq_bot] at hle
   have hbot : (CFSG.oddCore G).map e.toMonoidHom = ⊥ := le_bot_iff.mp hle
   rw [Subgroup.eq_bot_iff_forall]
@@ -65,7 +65,7 @@ theorem sl2_quotient_of_sup {P : Type} [Group P] [Finite P] {z : P} (hz : z ∈ 
       hoddO.of_dvd_nat
         (Subgroup.card_comap_dvd_of_injective O K.subtype K.subtype_injective)
     have hle : O.subgroupOf K ≤ CFSG.oddCore K :=
-      CFSG.ABGLocalTools.le_oddCore_of_normal (hOnormal.subgroupOf K) hsub_odd
+      ComponentClassification.UnbalancedCatalog.EvenCatalog.le_oddCore_of_normal (hOnormal.subgroupOf K) hsub_odd
     rw [oddCore_eq_bot_of_mulEquiv_sl23 hK.some] at hle
     rw [Subgroup.eq_bot_iff_forall]
     intro x hx

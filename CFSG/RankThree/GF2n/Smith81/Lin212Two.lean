@@ -3,6 +3,14 @@ module
 public import CFSG.RankThree.GF2n.Smith81.Lin26Two
 public import CFSG.RankThree.GF2n.Smith81.Lin213Outside
 public import CFSG.RankThree.GF2n.Smith81.Lin26Normal
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Mathlib.LinearAlgebra.Matrix.Determinant.Basic
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Shared.Mathlib.GroupTheory.Index_3
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
+import CFSG.Shared.Mathlib.SetTheory.Cardinal.Finite_4
 
 public section
 
@@ -71,15 +79,15 @@ theorem rankOne_comm [Finite G] {Z : Subgroup G} (hZV : Z ≤ V)
         (Subgroup.commutator_mem_commutator w.2 (Subgroup.mem_zpowers t))
     · rw [Subgroup.commutator_le]
       intro a ha s hs
-      rcases eq_one_or_eq_of_mem_zpowers ht hs with rfl | rfl
+      rcases mem_zpowers_involution ht hs with rfl | rfl
       · rw [commutatorElement_one_right]; exact F.one_mem
       · rw [← inv_inv ⁅a, s⁆, commutatorElement_inv]
         exact F.inv_mem ⟨⟨a, ha⟩, rfl⟩
   have hFZ : Nat.card ↥(F ⊔ Z) = Nat.card Z ^ 2 := by
     have := hdim; unfold HasDimOn at this; rw [← hFc] at this; exact this
   have hZN : Z ≤ Subgroup.normalizer (F : Set G) :=
-    le_normalizer_of_comm fun c hc a ha => (hab a (hFV ha) c (hZV hc)).symm
-  have hprod := card_sup_mul_card_inf_of_normalizer (A := F) (C := Z) hZN
+    shift_le_normalizer_of_comm fun c hc a ha => (hab a (hFV ha) c (hZV hc)).symm
+  have hprod := GroupTheory.card_sup_mul_card_inf_of_normalizes (A := F) (B := Z) hZN
   set Kz : Subgroup V := Z.comap f with hKz
   have hidx : Kz.index = Z.relIndex F := Subgroup.index_comap Z f
   have hrel := Subgroup.relIndex_mul_card (H := Z) (K := F)
@@ -117,7 +125,7 @@ theorem rankOne_comm [Finite G] {Z : Subgroup G} (hZV : Z ≤ V)
   have heq : F ⊔ Z = K' := Subgroup.eq_of_le_of_card_ge hle (by rw [hK'card, hFZ])
   have hvK : v ∈ F ⊔ Z := by rw [heq]; exact ⟨⟨v, hv⟩, hz, rfl⟩
   have hset := Subgroup.coe_mul_of_left_le_normalizer_right F Z
-    (le_normalizer_of_comm fun c hc a ha => (hab a (hZV ha) c (hFV hc)).symm)
+    (shift_le_normalizer_of_comm fun c hc a ha => (hab a (hZV ha) c (hFV hc)).symm)
   have hvK' : v ∈ ((F ⊔ Z : Subgroup G) : Set G) := hvK
   rw [hset] at hvK'
   obtain ⟨y, ⟨w, rfl⟩, z, hzZ, rfl⟩ := hvK'
@@ -130,85 +138,9 @@ theorem rankOne_comm [Finite G] {Z : Subgroup G} (hZV : Z ≤ V)
 
 end RankOne
 
-theorem eq_one_of_mul_mul_eq' {F : Type} [Field F] [CharP F 2] {A B : Matrix (Fin 2) (Fin 2) F}
-    (hA : A.det = 1) (h : ∀ X, A * X * B = X) : B = 1 := by
-  have hAB : A * B = 1 := by simpa using h 1
-  have hBA : B * A = 1 := mul_eq_one_comm.mp hAB
-  have hcomm : ∀ X, A * X = X * A := by
-    intro X
-    calc A * X = A * X * (B * A) := by rw [hBA, Matrix.mul_one]
-      _ = A * X * B * A := by simp only [Matrix.mul_assoc]
-      _ = X * A := by rw [h X]
-  obtain ⟨c, hc⟩ : A ∈ Set.range (Matrix.scalar (Fin 2)) :=
-    Matrix.mem_range_scalar_iff_commute_single'.mpr fun i j => (hcomm _).symm
-  have hc1 : c = 1 := by
-    have hdet : (Matrix.scalar (Fin 2) c).det = c ^ 2 := by
-      simp [Matrix.scalar_apply, Matrix.det_diagonal, sq]
-    rw [hc, hA] at hdet
-    have : c ^ 2 = 1 ^ 2 := by rw [← hdet, one_pow]
-    exact CharTwo.sq_inj.mp this
-  have hA1 : A = 1 := by rw [← hc, hc1]; simp
-  simpa [hA1] using hAB
-
 section TMAux
 
 variable [Finite G] {M Q Z B : Subgroup G} {TM : TensorModel M Q Z B}
-
-omit [Finite G] in
-theorem exists_phi_eq' (g : Matrix (Fin 2) (Fin 2) TM.F) (hg : g.det = 1) :
-    ∃ s : ↥(Lgen M (LB M Q B)), (TM.φ s : Matrix (Fin 2) (Fin 2) TM.F) = g := by
-  have hmem : Matrix.GeneralLinearGroup.mkOfDetNeZero g (by rw [hg]; exact one_ne_zero) ∈
-      TM.φ.range := by
-    rw [TM.φ_range]
-    exact StatedAPI.mem_statedSL_iff.mpr (by simpa using hg)
-  obtain ⟨s, hs⟩ := hmem
-  exact ⟨s, by rw [hs]; rfl⟩
-
-theorem exists_matrix_form' (hc : Ctx M Q Z B) {t : G} (htM : t ∈ M)
-    (T : TM.M₀.E ≃ₗ[TM.K] TM.M₀.E)
-    (hTπ : ∀ x ∈ Q, TM.M₀.π (t * x * t⁻¹) = T (TM.M₀.π x)) :
-    ∃ P H : Matrix (Fin 2) (Fin 2) TM.F, P.det = 1 ∧ IsUnit H.det ∧
-      ∀ e, TM.Φ (T e) = P * TM.Φ e * H := by
-  set T' : Matrix (Fin 2) (Fin 2) TM.F →+ Matrix (Fin 2) (Fin 2) TM.F :=
-    (TM.Φ.symm.trans (T.toAddEquiv.trans TM.Φ)).toAddMonoidHom
-  have hT'_apply : ∀ X, T' X = TM.Φ (T (TM.Φ.symm X)) := fun X => rfl
-  have hbij : Function.Bijective T' := (TM.Φ.symm.trans (T.toAddEquiv.trans TM.Φ)).bijective
-  have hlin : ∀ (c : TM.F) X, T' (c • X) = c • T' X := by
-    intro c X
-    obtain ⟨k, rfl⟩ := TM.ε.surjective c
-    rw [hT'_apply, hT'_apply]
-    have h1 : TM.Φ.symm (TM.ε k • X) = k • TM.Φ.symm X := by
-      rw [AddEquiv.symm_apply_eq, TM.smul, AddEquiv.apply_symm_apply]
-    rw [h1, map_smul, TM.smul]
-  have hT : ∀ g : Matrix (Fin 2) (Fin 2) TM.F, g.det = 1 →
-      ∃ g' : Matrix (Fin 2) (Fin 2) TM.F, ∀ X, T' (g * X) = g' * T' X := by
-    intro g hg
-    obtain ⟨s, hs⟩ := exists_phi_eq' (TM := TM) g hg
-    have hsM : (s : G) ∈ M := hc.Lgen_le_M s.2
-    have hs' : t * (s : G) * t⁻¹ ∈ Lgen M (LB M Q B) :=
-      (Subgroup.mem_normalizer_iff.mp (Lgen_normalizes M (LB M Q B) htM) _).mp s.2
-    refine ⟨(TM.φ ⟨_, hs'⟩ : Matrix (Fin 2) (Fin 2) TM.F), fun X => ?_⟩
-    obtain ⟨x, hxQ, hx⟩ := TM.M₀.π_surj (TM.Φ.symm X)
-    have hX : X = TM.Φ (TM.M₀.π x) := by rw [hx, AddEquiv.apply_symm_apply]
-    rw [hX, hT'_apply, hT'_apply, AddEquiv.symm_apply_apply, ← hs, ← TM.act s x hxQ,
-      AddEquiv.symm_apply_apply, ← hTπ _ (conj_mem_Q hc.hyp hsM hxQ), ← hTπ _ hxQ,
-      ← TM.act ⟨_, hs'⟩ _ (conj_mem_Q hc.hyp htM hxQ)]
-    have e : t * ((s : G) * x * (s : G)⁻¹) * t⁻¹ =
-        (t * (s : G) * t⁻¹) * (t * x * t⁻¹) * (t * (s : G) * t⁻¹)⁻¹ := by group
-    rw [e]
-  obtain ⟨P₀, H₀, hP₀, hH₀, hform⟩ := exists_mul_mul_of_intertwine T' hbij hlin hT
-  obtain ⟨r, hr⟩ := isSquare_of_charTwo' P₀.det
-  have hr0 : r ≠ 0 := by
-    rintro rfl; rw [mul_zero] at hr; exact hP₀.ne_zero hr
-  refine ⟨r⁻¹ • P₀, r • H₀, ?_, ?_, fun e => ?_⟩
-  · rw [Matrix.det_smul, Fintype.card_fin, hr, ← sq, inv_pow,
-      inv_mul_cancel₀ (pow_ne_zero 2 hr0)]
-  · rw [Matrix.det_smul]
-    exact (isUnit_iff_ne_zero.mpr (pow_ne_zero _ hr0)).mul hH₀
-  · have := hform (TM.Φ e)
-    rw [hT'_apply, AddEquiv.symm_apply_apply] at this
-    rw [this]
-    simp [smul_smul, hr0]
 
 end TMAux
 
@@ -217,19 +149,10 @@ section World
 variable [Finite G] {M Q Z B : Subgroup G} {V₁ V₂ : Subgroup G}
 
 omit [Finite G] in
-theorem Q_le_LgenLB : Q ≤ Lgen M (LB M Q B) :=
-  (le_sup_left : Q ≤ Q ⊔ (QB B ⊓ M)).trans (le_Lgen_self M (LB M Q B))
-
-omit [Finite G] in
 theorem Z_comm (H : StrothHyp M Q Z) {z q : G} (hz : z ∈ Z) (hq : q ∈ Q) : z * q = q * z := by
   have h : z ∈ cen Q := H.hZ ▸ hz
   rw [cen_eq] at h
   exact (Subgroup.mem_centralizer_iff.mp h.2 q hq).symm
-
-omit [Finite G] in
-theorem conj_mem_of_normalizer {V : Subgroup G} {t : G} (h : t ∈ Subgroup.normalizer (V : Set G))
-    {v : G} (hv : v ∈ V) : t * v * t⁻¹ ∈ V :=
-  (Subgroup.mem_normalizer_iff.mp h v).mp hv
 
 theorem comm_eq_one_of_mem_Z (hc : Ctx M Q Z B) (SS : OddSetup M Q Z B V₁ V₂)
     (hc₁ : Nat.card V₁ = Nat.card Z ^ 3) (hc₂ : Nat.card V₂ = Nat.card Z ^ 3)
@@ -242,7 +165,7 @@ theorem comm_eq_one_of_mem_Z (hc : Ctx M Q Z B) (SS : OddSetup M Q Z B V₁ V₂
   have hx₁ : ∀ v ∈ V₁, x * v * x⁻¹ ∈ V₁ := fun v hv => conj_mem_of_normalizer (SS.normV x hxL) hv
   have hx₂ : ∀ v ∈ V₂, x * v * x⁻¹ ∈ V₂ := fun v hv => conj_mem_of_normalizer (SS.normV' x hxL) hv
   have hQ₂ : ∀ a ∈ Q, ∀ v ∈ V₂, a * v * a⁻¹ ∈ V₂ := fun a ha v hv =>
-    conj_mem_of_normalizer (SS.normV' a (Q_le_LgenLB ha)) hv
+    conj_mem_of_normalizer (SS.normV' a (Q_le_Lgen_LB ha)) hv
   have R₁ := fun {v : G} (hv : v ∈ V₁) (hz : ⁅x, v⁆ ∈ Z) =>
     rankOne_comm SS.ZV SS.abV SS.sqV hx₁ hx2 hxZ hc₁ hd₁ hv hz
   have R₂ := fun {v : G} (hv : v ∈ V₂) (hz : ⁅x, v⁆ ∈ Z) =>
@@ -312,7 +235,7 @@ theorem oddSetup_conj_V (SS : OddSetup M Q Z B V₁ V₂) (hc₁ : Nat.card V₁
         have := (inZClass_conj_iff (Z := Z) m).mpr hcl
         rwa [show m * (m⁻¹ * w * m) * m⁻¹ = w by group] at this
       exact (S.p31 w hwQ hw1).mp hwcl
-    have hcard : Nat.card (conjSubgroup m W) = Nat.card Z ^ 3 := by rw [card_conjSubgroup, hW]
+    have hcard : Nat.card (conjSubgroup m W) = Nat.card Z ^ 3 := by rw [Stroth80.natCard_conjSubgroup, hW]
     rcases SubgroupClass.subset_union.mp hsub with h | h
     · left; exact Subgroup.eq_of_le_of_card_ge h (by rw [hcard, hW])
     · right; exact Subgroup.eq_of_le_of_card_ge h (by rw [hcard, hW'])
@@ -501,7 +424,7 @@ theorem Sit.exists_root_le_two (hc : Ctx M Q Z B) (hS : LinSetup M Q Z B 2 V₁ 
       refine sup_le ?_ le_rfl
       rw [Subgroup.commutator_le]
       intro v hv s hs'
-      rcases eq_one_or_eq_of_mem_zpowers hs.x_sq hs' with rfl | rfl
+      rcases mem_zpowers_involution hs.x_sq hs' with rfl | rfl
       · rw [commutatorElement_one_right]; exact Z.one_mem
       · rw [← commutatorElement_inv]; exact Z.inv_mem (hno v hv)
     have h1 := Subgroup.card_le_of_le hle
@@ -578,7 +501,7 @@ theorem Sit.exists_root_le_two (hc : Ctx M Q Z B) (hS : LinSetup M Q Z B 2 V₁ 
     rw [inf_comm, hCdef]
     exact inf_conjSubgroup_eq_bot_of_isTI H.ti (hCdef ▸ hCZ)
   have hcard : Nat.card ↥(C ⊔ Z) = Nat.card Z ^ 2 := by
-    rw [card_sup_of_comm_inf_bot (fun a ha b hb => SS.abV a (hCV ha) b (SS.ZV hb)) hCZbot,
+    rw [card_sup_eq_mul (fun a ha b hb => SS.abV a (hCV ha) b (SS.ZV hb)) hCZbot,
       IsZConjugate.card_eq hCconj, pow_two]
   exact Subgroup.eq_of_le_of_card_ge hle (by rw [hcard]; exact hd₁.le)
 
@@ -677,7 +600,7 @@ theorem c5_two (hc : Ctx M Q Z B) (hS : LinSetup M Q Z B 2 V₁ V₂) (hBV : B �
     refine sup_le ?_ le_sup_right
     rw [Subgroup.commutator_le]
     intro d hd s hs'
-    rcases eq_one_or_eq_of_mem_zpowers hs.x_sq hs' with rfl | rfl
+    rcases mem_zpowers_involution hs.x_sq hs' with rfl | rfl
     · rw [commutatorElement_one_right]; exact Subgroup.one_mem _
     rw [← commutatorElement_inv]
     refine Subgroup.inv_mem _ ?_
@@ -759,7 +682,7 @@ theorem tm_eq_plane (TM : TensorModel M Q Z B) {V : Subgroup G} (hZV : Z ≤ V) 
   have hYmem : ∀ X, X ∈ Y ↔ TM.Φ.symm X ∈ TM.M₀.img V := fun X => Iff.rfl
   have hY : ∀ g : Matrix (Fin 2) (Fin 2) TM.F, g.det = 1 → ∀ X ∈ Y, g * X ∈ Y := by
     intro g hg X hX
-    obtain ⟨s, hs⟩ := exists_phi_eq' (TM := TM) g hg
+    obtain ⟨s, hs⟩ := TorusAux.exists_phi_eq (TM := TM) g hg
     rw [hYmem] at hX ⊢
     obtain ⟨v, hvV, hvQ, hv⟩ := hX
     have hX' : X = TM.Φ (TM.M₀.π v) := by rw [hv, AddEquiv.apply_symm_apply]
@@ -830,7 +753,7 @@ theorem tm_mem_Lgen (TM : TensorModel M Q Z B) (hc : Ctx M Q Z B)
   obtain ⟨ρ, hρπ, hρ1, -⟩ := exists_actionHom_H0 H TM.gm
   have hTπ : ∀ x ∈ Q, TM.M₀.π (t * x * t⁻¹) = ρ ⟨t, ht⟩ (TM.M₀.π x) :=
     fun x hx => hρπ ⟨t, ht⟩ x hx
-  obtain ⟨P, Hm, hP, hH, hform⟩ := exists_matrix_form' (TM := TM) hc ht.1 _ hTπ
+  obtain ⟨P, Hm, hP, hH, hform⟩ := TorusAux.exists_matrix_form (TM := TM) hc ht.1 _ hTπ
   have hformQ : ∀ x ∈ Q, TM.Φ (TM.M₀.π (t * x * t⁻¹)) = P * TM.Φ (TM.M₀.π x) * Hm :=
     fun x hx => by rw [hTπ x hx, hform]
   have hPu : IsUnit P := (Matrix.isUnit_iff_isUnit_det P).mpr (by rw [hP]; exact isUnit_one)
@@ -893,7 +816,7 @@ theorem tm_mem_Lgen (TM : TensorModel M Q Z B) (hc : Ctx M Q Z B)
       exact CharTwo.sq_inj.mp h2
     rw [hcu, this, one_smul]
   have hH1 : Hm = 1 := eq_one_of_vecMul_eq hu₁ hne (hc1 hu₁ hc₁e) (hc1 hu₂ hc₂e)
-  obtain ⟨s, hs⟩ := exists_phi_eq' (TM := TM) P hP
+  obtain ⟨s, hs⟩ := TorusAux.exists_phi_eq (TM := TM) P hP
   have hsH : (s : G) ∈ H0 M Z := Lgen_le_H0 hc s.2
   have hm : (s : G)⁻¹ * t ∈ H0 M Z := (H0 M Z).mul_mem ((H0 M Z).inv_mem hsH) ht
   have hρm : ρ ⟨_, hm⟩ = 1 := by
@@ -913,7 +836,7 @@ theorem tm_mem_Lgen (TM : TensorModel M Q Z B) (hc : Ctx M Q Z B)
   have hmQ : (s : G)⁻¹ * t ∈ Q := (hρ1 ⟨_, hm⟩).mp hρm
   have e : t = (s : G) * ((s : G)⁻¹ * t) := by group
   rw [e]
-  exact (Lgen M (LB M Q B)).mul_mem s.2 (Q_le_LgenLB hmQ)
+  exact (Lgen M (LB M Q B)).mul_mem s.2 (Q_le_Lgen_LB hmQ)
 
 theorem sit_mem_Lgen_two (hb : Smith1981Below (Nat.card G)) (hc : Ctx M Q Z B)
     (hS : LinSetup M Q Z B 2 V₁ V₂) :

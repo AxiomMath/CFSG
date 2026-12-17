@@ -3,6 +3,11 @@ module
 public import CFSG.LocalAnalysis.ComponentClassification.Foote5L512G
 public import CFSG.LocalAnalysis.ComponentClassification.Foote5L512E
 public import CFSG.LocalAnalysis.ComponentClassification.Foote5L512F
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.Algebra.Group.Basic_3
 
 public noncomputable section
 
@@ -29,11 +34,6 @@ theorem conj_mem_centralizer_L512 {W₁ W₂ K : Subgroup G}
       _ = g * ((g⁻¹ * w * g) * k) * g⁻¹ := by rw [h1]
       _ = w * (g * k * g⁻¹) := by group
   exact (hK _).mpr ⟨fun w hw => hkc w (Or.inl hw), fun w hw => hkc w (Or.inr hw)⟩
-
-theorem inv_conj_mem_L512 {V : Subgroup G} {g : G} (hg : ∀ w ∈ V, g * w * g⁻¹ ∈ V) {w : G}
-    (hw : w ∈ V) : g⁻¹ * w * g ∈ V := by
-  have h1 := (mem_normalizer_iff.mp (inv_mem (mem_normalizer_of_conj_mem_L512 hg)) w).mp hw
-  rwa [inv_inv] at h1
 
 namespace Sec5
 
@@ -135,16 +135,16 @@ theorem exists_y_L512 (hL24 : Foote5Lemma24iiV) (h𝕊 : FooteSimpleType 𝕊) (
       exact mem_inf.mpr ⟨mem_centralizer_iff.mpr fun w hw => (h1 w hw).symm,
         mem_centralizer_iff.mpr fun w hw => (h2 w hw).symm⟩
   have hW₁K : W₁ ≤ K := fun w hw => (hK w).mpr
-    ⟨fun v hv => commute_of_mul_sq_L512 (hW₁sq w hw) (hW₁sq v hv) (hW₁sq _ (mul_mem hw hv)),
+    ⟨fun v hv => comm_of_sq_eq_one (hW₁sq w hw) (hW₁sq v hv) (hW₁sq _ (mul_mem hw hv)),
       fun v hv => hW₁₂ w hw v hv⟩
   have hW₂K : W₂ ≤ K := fun w hw => (hK w).mpr
     ⟨fun v hv => (hW₁₂ v hv w hw).symm,
-      fun v hv => commute_of_mul_sq_L512 (hW₂sq w hw) (hW₂sq v hv) (hW₂sq _ (mul_mem hw hv))⟩
+      fun v hv => comm_of_sq_eq_one (hW₂sq w hw) (hW₂sq v hv) (hW₂sq _ (mul_mem hw hv))⟩
   obtain ⟨P, hP⟩ := exists_isSylowOf 2 K
   have hleP : ∀ V : Subgroup G, V ≤ K → IsPGroup 2 V → (∀ v ∈ V, ∀ k ∈ K, v * k = k * v) →
       V ≤ P := by
     intro V hVK hV2 hVc
-    have hVN : V ≤ normalizer (P : Set G) := fun v hv => mem_normalizer_of_conj_mem_L512
+    have hVN : V ≤ normalizer (P : Set G) := fun v hv => mem_normalizer_of_forall_conj_mem
       fun q hq => by rw [hVc v hv q (hP.le hq), mul_inv_cancel_right]; exact hq
     have heq := hP.eq_of_le le_sup_left (sup_le hP.le hVK)
       (IsPGroup.to_sup_of_normal_left' hP.isPGroup hV2 hVN)
@@ -160,7 +160,7 @@ theorem exists_y_L512 (hL24 : Foote5Lemma24iiV) (h𝕊 : FooteSimpleType 𝕊) (
     ((hK p).mp (hP.le hp)).2 w hw
   have hKW : ∀ k ∈ K, ∀ w ∈ W₁ ⊔ W₂, k * w = w * k := by
     intro k hk w hw
-    obtain ⟨u, hu, v, hv, rfl⟩ := exists_mul_of_mem_sup_commute hW₁₂ hw
+    obtain ⟨u, hu, v, hv, rfl⟩ := exists_mul_of_mem_sup_of_comm hW₁₂ hw
     rw [← mul_assoc, ((hK k).mp hk).1 u hu, mul_assoc, ((hK k).mp hk).2 v hv, mul_assoc]
   obtain ⟨p₀, hp₀P, hcyc⟩ := h.exists_cyclic_mod_L512 ε hL24 h𝕊 hQd ha ha2 ha1 hat hbQ hb2
     hb1 hbz hbzc hW₁ hW₂ hP.isPGroup hW₁P hW₂P hPW₁ hPW₂
@@ -219,19 +219,19 @@ theorem exists_y_L512 (hL24 : Foote5Lemma24iiV) (h𝕊 : FooteSimpleType 𝕊) (
       rcases hw with hw | hw
       · exact Or.inr (hxW₁ w hw)
       · exact Or.inl (hxW₂ w hw)) hk
-  have hh₁K : h₁ ∈ normalizer (K : Set G) := mem_normalizer_of_conj_mem_L512 fun k hk =>
+  have hh₁K : h₁ ∈ normalizer (K : Set G) := mem_normalizer_of_forall_conj_mem fun k hk =>
     conj_mem_centralizer_L512 hK (fun w hw => by
       rcases hw with hw | hw
       · exact Or.inl (inv_conj_mem_L512 h₁W₁ hw)
       · rw [mul_assoc, ← h₁W₂ w hw, inv_mul_cancel_left]; exact Or.inr hw) hk
-  have hh₂K : h₂ ∈ normalizer (K : Set G) := mem_normalizer_of_conj_mem_L512 fun k hk =>
+  have hh₂K : h₂ ∈ normalizer (K : Set G) := mem_normalizer_of_forall_conj_mem fun k hk =>
     conj_mem_centralizer_L512 hK (fun w hw => by
       rcases hw with hw | hw
       · rw [mul_assoc, ← h₂W₁ w hw, inv_mul_cancel_left]; exact Or.inl hw
       · exact Or.inr (inv_conj_mem_L512 h₂W₂ hw)) hk
   have hgK : ∀ k ∈ K, (h₁ * h₂)⁻¹ * k * (h₁ * h₂)⁻¹⁻¹ ∈ K := fun k hk =>
     (mem_normalizer_iff.mp (inv_mem (mul_mem hh₁K hh₂K)) k).mp hk
-  have hxg : IsPGroup 2 (zpowers x) := isPGroup_zpowers_of_pow_two (k := 1)
+  have hxg : IsPGroup 2 (zpowers x) := HSFLit.Sec8.isPGroup_zpowers_of_pow (a := 1)
     (by rw [pow_one, sq]; exact hx2)
   have hOodd' : ¬ 2 ∣ Nat.card O := fun h2 => by
     have h3 := Nat.odd_iff.mp hOodd
@@ -241,11 +241,11 @@ theorem exists_y_L512 (hL24 : Foote5Lemma24iiV) (h𝕊 : FooteSimpleType 𝕊) (
       _ = h₂ * h₁ := by rw [hx2, one_mul, inv_one, mul_one]
   obtain ⟨y, hyO, hyx⟩ := exists_commute_of_coprime hxg hOodd'
     (fun p hp o ho => by
-      rcases eq_one_or_eq_of_mem_zpowers_sq hx2 hp with h1 | h1 <;> rw [h1]
+      rcases eq_one_or_eq_of_mem_zpowers_of_mul_self hx2 hp with h1 | h1 <;> rw [h1]
       · simpa using ho
       · exact conj_mem_of_odd_char_L512 hOK hOodd hOchar hxK ho)
     (fun p hp => by
-      rcases eq_one_or_eq_of_mem_zpowers_sq hx2 hp with h1 | h1 <;> rw [h1]
+      rcases eq_one_or_eq_of_mem_zpowers_of_mul_self hx2 hp with h1 | h1 <;> rw [h1]
       · simp
       · rw [hxh]
         have h2 := conj_mem_of_odd_char_L512 hOK hOodd hOchar hgK (inv_mem hc)

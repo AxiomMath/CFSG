@@ -76,7 +76,7 @@ theorem card_le_of_le_linearAutGroup_of_not_dvd {p : ℕ} (hp : p.Prime) (hpK : 
   let F : Subgroup ↥P := (E.comap ψ).subgroupOf P
   have hmap : (E.comap ψ).map ψ = E := Subgroup.map_comap_eq_self hEψ
   have hcomapEl : IsElemAbelian p (E.comap ψ) := by
-    rw [← CFSG.LocalAnalysis.GLTheoremA.T123C.isElemAbelian_map_iff hψ, hmap]
+    rw [← ASVolI.burnsideC56_tr_isElemAbelian hψ, hmap]
     exact hE
   have hF : IsElemAbelian p F := hcomapEl.subgroupOf P
   have hcardF : Nat.card F = Nat.card E := by

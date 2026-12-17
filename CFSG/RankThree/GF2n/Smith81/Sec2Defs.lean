@@ -51,11 +51,6 @@ theorem IsZConjugate.eq_of_mem (H : StrothHyp M Q Z) {X Y : Subgroup G} (hX : Is
   exact conjSubgroup_eq_of_mem_ne_one H ha haX haY
 
 omit [Finite G] in
-theorem isPGroup_Q' (H : StrothHyp M Q Z) : IsPGroup 2 Q := by
-  rw [H.hQ]
-  exact (inSubgroup_pCore_two M).1
-
-omit [Finite G] in
 theorem IsZConjugate.QB_eq (H : StrothHyp M Q Z) {X : Subgroup G} (hX : IsZConjugate Z X) :
     ∃ g : G, X = conjSubgroup g Z ∧ QB X = conjSubgroup g Q ∧
       Subgroup.normalizer (X : Set G) = conjSubgroup g M := by
@@ -99,7 +94,7 @@ theorem IsZConjugate.isPGroup_QB (H : StrothHyp M Q Z) {X : Subgroup G} (hX : Is
     IsPGroup 2 (QB X) := by
   obtain ⟨g, -, hQ, -⟩ := hX.QB_eq H
   rw [hQ]
-  have h := (isPGroup_Q' H).map (MulAut.conj g).toMonoidHom
+  have h := (Stroth80.isPGroup_Q H).map (MulAut.conj g).toMonoidHom
   exact h
 
 theorem IsZConjugate.comm_mem_QB (H : StrothHyp M Q Z) {X : Subgroup G} (hX : IsZConjugate Z X)
@@ -168,8 +163,25 @@ omit [Finite G] in
 theorem IsZConjugate.card_eq {X : Subgroup G} (hX : IsZConjugate Z X) :
     Nat.card X = Nat.card Z := by
   obtain ⟨g, rfl⟩ := hX
-  exact card_conjSubgroup g Z
+  exact Stroth80.natCard_conjSubgroup g Z
 
 end Conjugates
+
+end CFSG.RankThree.GF2n.Smith81
+
+end
+
+namespace CFSG.RankThree.GF2n.Smith81
+open CFSG
+open CFSG.CGT.Timmesfeld75
+open CFSG.RankThree.GF2n
+variable {G : Type} [Group G]
+
+public theorem exists_conj_of_isZConjugate_T {Z A X : Subgroup G} (hA : IsZConjugate Z A)
+    (hX : IsZConjugate Z X) : ∃ g : G, X = conjSubgroup g A := by
+  obtain ⟨y, rfl⟩ := hA
+  obtain ⟨g₀, rfl⟩ := hX
+  refine ⟨g₀ * y⁻¹, ?_⟩
+  rw [← conjSubgroup_mul, inv_mul_cancel_right]
 
 end CFSG.RankThree.GF2n.Smith81

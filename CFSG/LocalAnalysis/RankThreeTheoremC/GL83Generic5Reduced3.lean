@@ -13,7 +13,7 @@ namespace CFSG.LocalAnalysis.RankThreeTheoremC
 
 open CFSG.Open Subgroup
 open CFSG.RankThreeCoreUniqueness.Helpers (primeComplementCore)
-open CFSG.AGLEmbedding (exists_mem_sylow_inf_component isElemAbelian_zpowers)
+open CFSG.AGLEmbedding (exists_mem_sylow_inf_component)
 
 section Components
 
@@ -38,18 +38,6 @@ theorem center_eq_bot_of_centralizer_layer_eq_bot (hCE : centralizer (CFSG.layer
     ((CFSG.isComponent_iff_open K).mpr hK)
   rwa [hCE, le_bot_iff, map_eq_bot_iff_of_injective _ K.subtype_injective] at this
 
-omit [Finite Y] in
-theorem isSimpleGroup_of_isComponentOf_of_center_eq_bot {K : Subgroup Y} (hK : IsComponentOf K ⊤)
-    (hZ : center K = ⊥) : IsSimpleGroup K ∧ ∃ a b : K, a * b ≠ b * a := by
-  let e : K ≃* K ⧸ center K :=
-    ((QuotientGroup.quotientMulEquivOfEq hZ).trans QuotientGroup.quotientBot).symm
-  have : IsSimpleGroup (K ⧸ center K) := hK.2.2.2
-  refine ⟨e.isSimpleGroup, ?_⟩
-  obtain ⟨a, b, hab⟩ :=
-    CFSG.ComponentClassification.Helpers.quasisimple_central_quotient_nonabelian K hK.2.2
-  refine ⟨e.symm a, e.symm b, fun hba => hab ?_⟩
-  simpa only [map_mul, MulEquiv.apply_symm_apply] using congrArg e hba
-
 theorem isElemAbelian_iSup_zpowers {ι : Type*} [DecidableEq ι] (hp : p.Prime)
     (K : ι → Subgroup Y) (t : ι → Y) (htp : ∀ i, t i ^ p = 1) (htK : ∀ i, t i ∈ K i)
     (htC : ∀ i, t i ∉ centralizer (K i : Set Y))
@@ -70,7 +58,7 @@ theorem isElemAbelian_iSup_zpowers {ι : Type*} [DecidableEq ι] (hp : p.Prime)
       (mem_centralizer_iff.mp (hEC he) (t a) (htK a)).symm
     rw [Finset.iSup_insert, sup_comm, Finset.card_insert_of_notMem has]
     refine ⟨CFSG.PreuniquenessRankFour.Helpers.elementary_abelian_sup_of_commuting p hE
-      (isElemAbelian_zpowers (htp a)) (le_centralizer_iff.mpr
+      (Quasithin.isElemAbelian_zpowers_of_pow_eq_one (htp a)) (le_centralizer_iff.mpr
         (zpowers_le.mpr (mem_centralizer_iff.mpr hcomm))), ?_⟩
     rw [CFSG.RankThree.PartOne.Planes.card_sup_zpowers hp _ (htp a) htE hcomm, hEc, pow_succ]
 

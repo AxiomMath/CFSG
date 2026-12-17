@@ -46,25 +46,18 @@ public import Certificates.Certificate113
 public import Certificates.Certificate114
 public import Certificates.Certificate117
 public import Certificates.Certificate120
-public import Certificates.Certificate3011
-public import Certificates.Certificate3012
 public import Certificates.Certificate3014
-public import Certificates.Certificate3017
 public import Certificates.Certificate3019
-public import Certificates.Certificate3025
 public import Certificates.Certificate3026
 public import Certificates.Certificate3027
 public import Certificates.Certificate3028
 public import Certificates.Certificate3041
-public import Certificates.Certificate3042
-public import Certificates.Certificate3045
 public import Certificates.Certificate3048
 public import Certificates.Certificate3049
 public import Certificates.Certificate3050
 public import Certificates.Certificate3051
 public import Certificates.Certificate3054
 public import Certificates.Certificate3055
-public import Certificates.Certificate3056
 public import Certificates.Certificate3057
 public import Certificates.Certificate3058
 public import Certificates.Certificate3059
@@ -72,7 +65,6 @@ public import Certificates.Certificate3060
 public import Certificates.Certificate3061
 public import Certificates.Certificate3062
 public import Certificates.Certificate3063
-public import Certificates.Certificate3072
 public import Certificates.Certificate3073
 public import Certificates.Certificate3074
 public import Certificates.Certificate3075
@@ -84,15 +76,9 @@ public import Certificates.Certificate3080
 public import Certificates.Certificate3081
 public import Certificates.Certificate3082
 public import Certificates.Certificate3083
-public import Certificates.Certificate3098
 public import Certificates.Certificate3099
 public import Certificates.Certificate3100
-public import Certificates.Certificate3101
-public import Certificates.Certificate3102
 public import Certificates.Certificate3103
-public import Certificates.Certificate3106
-public import Certificates.Certificate3107
-public import Certificates.Certificate3108
 public import Certificates.Certificate3109
 public import Certificates.Certificate3110
 public import Certificates.Certificate3124
@@ -111,14 +97,11 @@ public import Certificates.Certificate16033
 public import Certificates.Certificate16035
 public import Certificates.Certificate16036
 public import Certificates.Certificate16040
-public import Certificates.Certificate3029
 public import Certificates.Certificate3030
 public import Certificates.Certificate3031
-public import Certificates.Certificate3033
 public import Certificates.Certificate3034
 public import Certificates.Certificate3035
 public import Certificates.Certificate3036
-public import Certificates.Certificate3065
 public import Certificates.Certificate16003
 public import Certificates.Certificate16010
 public import Certificates.Certificate16023
@@ -126,11 +109,9 @@ public import Certificates.Certificate16042
 public import Certificates.Certificate16951
 public import Certificates.Certificate1953
 public import Certificates.Certificate1954
-public import Certificates.Certificate3066
-public import Certificates.Certificate3067
 public import Certificates.Certificate3032
-public import Certificates.Certificate3068
 public import Certificates.Certificate3069
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public noncomputable section
 
@@ -346,10 +327,6 @@ theorem exists_comm_mem
         q⁻¹ := rfl
   rw [e, psiW_mul, psiW_inv, ZModModule.neg_eq_self, hc]
 
-theorem commChecks :
-    ∀ i l : Fin 15, bWcode (commCode i) (commY l) = if i = l then 1 else 0 :=
-  Certificates.certificate3133
-
 theorem commK_range : ∀ i : Fin 15, 6 ≤ commK i ∧ commK i < 16 := by decide
 
 @[expose] def commVec (i : Fin 15) : Wv v0 := decW (commCode i)
@@ -360,7 +337,7 @@ theorem linearIndependent_commVec : LinearIndependent (ZMod 2)
   intro g hg l
   have h := congrArg (fun x => bV x (decW (commY l))) hg
   simp only [map_sum, map_smul, LinearMap.sum_apply, LinearMap.smul_apply, map_zero,
-    LinearMap.zero_apply, commVec, bV_decW, commChecks, smul_eq_mul] at h
+    LinearMap.zero_apply, commVec, bV_decW, Certificates.certificate3133, smul_eq_mul] at h
   simp only [Nat.cast_ite, Nat.cast_one, Nat.cast_zero, mul_ite, mul_one, mul_zero,
     Finset.sum_ite_eq', Finset.mem_univ, ite_true] at h
   exact h
@@ -489,7 +466,7 @@ theorem span_commVec_subset
     obtain ⟨b, rfl⟩ := hy
     exact ⟨a * b, psiKQ_mul K a b⟩
   | smul a x _ hx =>
-    rcases Fischer.zmod2_cases a with rfl | rfl
+    rcases zmod2_cases a with rfl | rfl
     · exact ⟨1, (psiKQ_one K).trans (zero_smul _ x).symm⟩
     · rw [one_smul]
       exact hx

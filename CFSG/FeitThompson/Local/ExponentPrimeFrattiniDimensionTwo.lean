@@ -4,6 +4,8 @@ public import Mathlib.GroupTheory.Frattini
 public import CFSG.FeitThompson.Definitions.ElementaryAbelianPRank
 import CFSG.FeitThompson.Local.FrattiniQuotientPPowerElementaryAbelian
 import CFSG.FeitThompson.Local.ExponentPrimeRankTwoOrderCube
+import CFSG.Mathlib.GroupTheory.Frattini
+import CFSG.Shared.Mathlib.GroupTheory.Frattini
 
 namespace CFSG.FeitThompson
 
@@ -18,9 +20,6 @@ attribute [-instance] instAddCommGroupOfIsSimpleAddGroupOfIsNilpotent
 
 variable {p a : ℕ} {P : Type*} [Group P]
 
-theorem frattini_ne_top [Finite P] [Nontrivial P] : frattini P ≠ ⊤ := fun h =>
-  bot_ne_top (frattini_nongenerating (K := (⊥ : Subgroup P)) (by rw [h, bot_sup_eq]))
-
 theorem exists_mulEquiv_quotient_frattini_of_elementaryAbelianPRank_le_two [Finite P] [Nontrivial P]
     (hp : p.Prime) (hrank : elementaryAbelianPRank p P ≤ 2) (hexp : ∀ x : P, x ^ p = 1) :
     ∃ d : ℕ, 1 ≤ d ∧ d ≤ 2 ∧ Nat.card (P ⧸ frattini P) = p ^ d ∧
@@ -34,7 +33,7 @@ theorem exists_mulEquiv_quotient_frattini_of_elementaryAbelianPRank_le_two [Fini
   refine ⟨d, ?_, ?_, hcard, he⟩
   ·
     rcases Nat.eq_zero_or_pos d with rfl | hd
-    · exact absurd (Subgroup.index_eq_one.1 (by simpa using hidx)) frattini_ne_top
+    · exact absurd (Subgroup.index_eq_one.1 (by simpa using hidx)) LocalAnalysis.GLTheoremA.S2019.Three.frattini_ne_top
     · exact hd
   ·
     have hle : Nat.card P ≤ p ^ 3 :=

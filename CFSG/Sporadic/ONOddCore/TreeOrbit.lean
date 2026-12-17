@@ -2,6 +2,8 @@ module
 
 public import CFSG.Sporadic.Schreier.ONCompactSpec
 public import CFSG.Sporadic.Th.OrbitSpec
+import CFSG.Mathlib.Data.List.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
 
 public section
 
@@ -11,11 +13,6 @@ open CFSG.ONSchreier CFSG.ONSchreier.Native
 
 variable {n : ℕ} {root : ℕ} {steps : Array (Array ℕ)} {L : CLevel}
   {gens : List (Equiv.Perm (Fin n))}
-
-theorem getD_mem_list {α : Type*} {l : List α} {j : ℕ} (hj : j < l.length) (d : α) :
-    l.getD j d ∈ l := by
-  rw [List.getD_eq_getElem _ _ hj]
-  exact List.getElem_mem hj
 
 theorem smul_perm_subgroup (K : Subgroup (Equiv.Perm (Fin n))) (g : K) (x : Fin n) :
     g • x = (g : Equiv.Perm (Fin n)) x := rfl
@@ -67,7 +64,7 @@ theorem mem_orbit_iff_tree (hL : CLevelFacts n root steps L)
     | one => exact fun y hy => hy
     | mul g h _ _ hg hh => exact fun y hy => hg _ (hh y hy)
     | inv g _ hg =>
-      exact CFSG.Sporadic.Th.inv_smul_mem_of_subset_of_finite (G := Equiv.Perm (Fin n))
+      exact inv_smul_mem_of_finite (G := Equiv.Perm (Fin n))
         (Set.toFinite T) hg
   have hroot : (⟨root, hr⟩ : Fin n) ∈ T := by
     show L.pos[root]! < L.pts.size

@@ -4,6 +4,8 @@ public import Mathlib.LinearAlgebra.FiniteDimensional.Basic
 public import Mathlib.GroupTheory.Index
 public import Mathlib.Data.ZMod.Basic
 public import Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.Algebra.BigOperators.Group.Finset.Defs
+import CFSG.Shared.Mathlib.Algebra.BigOperators.Group.Finset.Basic_3
 
 public section
 
@@ -206,12 +208,6 @@ theorem restrictEquiv_symm_apply (X : GGExtCtx A T AT) (s : ↥AT) (w : ↥T) :
   have h3 : X.restrict (X.restrictEquiv.symm s) = (s : ↥T ≃ₗ[ZMod p] ↥T) := h2
   rw [← restrict_apply X (X.restrictEquiv.symm s) w, h3]
 
-private theorem sum_range_shift_eq {M : Type*} [AddCommGroup M] (f : ℕ → M) {n : ℕ}
-    (hn : f n = f 0) : ∑ k ∈ Finset.range n, f (k + 1) = ∑ k ∈ Finset.range n, f k := by
-  have h := Finset.sum_range_sub f n
-  rw [hn, sub_self, Finset.sum_sub_distrib] at h
-  exact sub_eq_zero.mp h
-
 theorem exists_fixed_sub_mem [Fact p.Prime] (X : GGExtCtx A T AT) {a : V ≃ₗ[ZMod p] V}
     (ha : a ∈ A) {n : ℕ} (hn : a ^ n = 1) (hn0 : (n : ZMod p) ≠ 0) (v : V) :
     ∃ w, a w = w ∧ w - v ∈ T := by
@@ -225,7 +221,7 @@ theorem exists_fixed_sub_mem [Fact p.Prime] (X : GGExtCtx A T AT) {a : V ≃ₗ[
     have hfix : a S = S := by
       rw [hS, map_sum]
       simp_rw [hstep]
-      exact sum_range_shift_eq (fun k => (a ^ k) v) (by simp [hn])
+      exact SeitzReduction.OmegaPilot.sum_range_succ_shift (fun k => (a ^ k) v) (by simp [hn])
     rw [hfix]
   · have hsum : S - n • v = ∑ k ∈ Finset.range n, ((a ^ k) v - v) := by
       rw [hS, Finset.sum_sub_distrib, Finset.sum_const, Finset.card_range]

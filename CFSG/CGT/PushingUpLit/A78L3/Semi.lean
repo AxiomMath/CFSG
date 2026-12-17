@@ -2,6 +2,7 @@ module
 
 public import CFSG.CGT.PushingUpLit.A78L3.Nat
 public import CFSG.CGT.PushingUpLit.BHS.SL2Normalizer
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
 
 public section
 
@@ -11,10 +12,6 @@ open CFSG.CGT.PushingUpLit CFSG.CGT.PushingUpLit.A78 CFSG.CGT.PushingUpLit.A78Sp
 open CFSG.QuasithinUnique.Setup.Offender (IsSemilinearWith)
 open CFSG.QuasithinUnique.Setup.Campbell (slPerm)
 open Matrix
-
-theorem conj_mem_of_mem_normalizer {G : Type} [Group G] {H : Subgroup G} {x h : G}
-    (hx : x ∈ Subgroup.normalizer (H : Set G)) (hh : h ∈ H) : x * h * x⁻¹ ∈ H :=
-  (Subgroup.mem_normalizer_iff.1 hx h).1 hh
 
 namespace NatCoord
 
@@ -52,8 +49,8 @@ theorem act_add {x : G} (hx : x ∈ Subgroup.normalizer (V : Set G)) (w w' : Fin
   have e : x * (D.sec w * D.sec w') * x⁻¹ = (x * D.sec w * x⁻¹) * (x * D.sec w' * x⁻¹) := by
     group
   rw [hs, act_κ (mul_mem (D.sec_mem w) (D.sec_mem w')), e,
-    D.κ_mul _ (conj_mem_of_mem_normalizer hx (D.sec_mem w)) _
-      (conj_mem_of_mem_normalizer hx (D.sec_mem w'))]
+    D.κ_mul _ (conj_mem_of_mem_normalizer' hx (D.sec_mem w)) _
+      (conj_mem_of_mem_normalizer' hx (D.sec_mem w'))]
   rfl
 
 theorem act_mul {x y : G} (hy : y ∈ Subgroup.normalizer (V : Set G)) (w : Fin 2 → F) :
@@ -61,7 +58,7 @@ theorem act_mul {x y : G} (hy : y ∈ Subgroup.normalizer (V : Set G)) (w : Fin 
   conv_lhs => rw [← D.κ_sec w]
   conv_rhs => rw [← D.κ_sec w]
   rw [act_κ (D.sec_mem w), act_κ (D.sec_mem w),
-    act_κ (conj_mem_of_mem_normalizer hy (D.sec_mem w))]
+    act_κ (conj_mem_of_mem_normalizer' hy (D.sec_mem w))]
   congr 1
   group
 
@@ -92,7 +89,7 @@ theorem act_twist {x l : G} (hxL : x ∈ Subgroup.normalizer (L : Set G))
     (hxV : x ∈ Subgroup.normalizer (V : Set G)) (hl : l ∈ L) (w : Fin 2 → F) :
     D.act x ((D.ρ l : Matrix (Fin 2) (Fin 2) F) *ᵥ w) =
       (D.ρ (x * l * x⁻¹) : Matrix (Fin 2) (Fin 2) F) *ᵥ D.act x w := by
-  have hxl : x * l * x⁻¹ ∈ L := conj_mem_of_mem_normalizer hxL hl
+  have hxl : x * l * x⁻¹ ∈ L := conj_mem_of_mem_normalizer' hxL hl
   rw [← act_of_mem_L hl, ← act_of_mem_L hxl, ← act_mul (D.le_normalizer hl),
     ← act_mul hxV]
   congr 1
@@ -104,7 +101,7 @@ theorem exists_semilinear [Finite F] {x : G} (hxL : x ∈ Subgroup.normalizer (L
   refine BHS.exists_isSemilinearWith_of_normalizes (D.actPerm x hxV)
     (fun w w' => act_add hxV w w') fun g => ?_
   obtain ⟨l, hl, rfl⟩ := D.ρ_surj g
-  have hxl : x⁻¹ * l * x⁻¹⁻¹ ∈ L := conj_mem_of_mem_normalizer (inv_mem hxL) hl
+  have hxl : x⁻¹ * l * x⁻¹⁻¹ ∈ L := conj_mem_of_mem_normalizer' (inv_mem hxL) hl
   refine ⟨D.ρ (x⁻¹ * l * x⁻¹⁻¹), Equiv.ext fun w => ?_⟩
   show D.act x⁻¹ ((D.ρ l : Matrix (Fin 2) (Fin 2) F) *ᵥ D.act x w) =
     (D.ρ (x⁻¹ * l * x⁻¹⁻¹) : Matrix (Fin 2) (Fin 2) F) *ᵥ w
@@ -122,7 +119,7 @@ theorem mem_centralizer_of_act {x : G} (hx : x ∈ Subgroup.normalizer (V : Set 
   intro v hv
   have h1 := h (D.κ v)
   rw [act_κ hv] at h1
-  have h2 := D.κ_inj _ (conj_mem_of_mem_normalizer hx hv) v hv h1
+  have h2 := D.κ_inj _ (conj_mem_of_mem_normalizer' hx hv) v hv h1
   calc v * x = x * v * x⁻¹ * x := by rw [h2]
     _ = x * v := by group
 

@@ -5,6 +5,7 @@ public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec8SConjO
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec79BA
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec10L1011Au
 import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec10K0Aux
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -13,12 +14,6 @@ namespace CFSG.OddStandard.SmallF3.Omega
 open Subgroup CFSG.Blueprint
 
 variable {G : Type} [Group G]
-
-private theorem sec8sau_conj_mem_centralizer {E : Subgroup G} {n c : G}
-    (hn : n ∈ normalizer (E : Set G)) (hc : c ∈ centralizer (E : Set G)) :
-    n * c * n⁻¹ ∈ centralizer (E : Set G) :=
-  (Subgroup.normal_subgroupOf_iff (Subgroup.centralizer_le_normalizer (E : Set G))).mp
-    (Subgroup.normal_subgroupOf_centralizer_normalizer (E : Set G)) c n hc hn
 
 private theorem sec8sau_conj_mem {t : G} {B E : Subgroup G}
     (hcent : E ⊓ centralizer ({t} : Set G) = B) {x : G}
@@ -72,8 +67,8 @@ private theorem sec8sau_mem_sup_mul {t : G} {E : Subgroup G} {y : G}
     intro x hx
     rw [Subgroup.mem_normalizer_iff]
     intro c
-    refine ⟨fun hc => sec8sau_conj_mem_centralizer hx.1 hc, fun hc => ?_⟩
-    have h := sec8sau_conj_mem_centralizer ((normalizer (E : Set G)).inv_mem hx.1) hc
+    refine ⟨fun hc => EvenSporadicStandard.ThStd.normalizer_conj_mem_centralizer hx.1 hc, fun hc => ?_⟩
+    have h := EvenSporadicStandard.ThStd.normalizer_conj_mem_centralizer ((normalizer (E : Set G)).inv_mem hx.1) hc
     have h' : x⁻¹ * (x * c * x⁻¹) * x⁻¹⁻¹ = c := by group
     rwa [h'] at h
   have hmem : y ∈ ((normalizer (E : Set G) ⊓ centralizer ({t} : Set G) : Subgroup G) :
@@ -284,7 +279,7 @@ theorem sec8s_autQ [Finite G] (h8A : Asc82Lemma8A) {t : G} {L S : Subgroup G} {z
     have hcommAO : ∀ a ∈ A, ∀ o ∈ O, a * o = o * a := by
       intro a ha o ho
       exact Subgroup.mem_centralizer_iff.mp (hOleCentA ho) a ha
-    obtain ⟨a₃, ha₃A, o, hoO, ha₂ao⟩ := exists_mul_of_mem_sup_of_commute hcommAO hxAO
+    obtain ⟨a₃, ha₃A, o, hoO, ha₂ao⟩ := LocalAnalysis.RankThreeTheoremC.u3l42_decomp hcommAO hxAO
     have ho_eq : o = a₃⁻¹ * a₂ := by rw [ha₂ao]; group
     have hoX : o ∈ X := by
       rw [ho_eq]

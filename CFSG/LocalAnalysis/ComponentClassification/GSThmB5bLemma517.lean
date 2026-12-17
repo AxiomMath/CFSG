@@ -65,7 +65,7 @@ theorem comm_a_B {b : H} (hb : b ∈ h.B) : b * h.a = h.a * b := h.comm_a (h.B_l
 theorem a_not_mem_B : h.a ∉ h.B := by
   intro haB
   have hax : h.a ∈ conjugate h.B h.x := by
-    rw [mem_conjugate_iff, h.x_comm_a, mul_inv_cancel_right]
+    rw [SolAltLit.mem_conjugate_iff_conj, h.x_comm_a, mul_inv_cancel_right]
     exact haB
   have := h.inf_conjugate_x ▸ mem_inf.mpr ⟨haB, hax⟩
   have h1 : h.a = 1 := mem_bot.mp this

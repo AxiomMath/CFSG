@@ -36,104 +36,6 @@ private theorem w172_commutator_mul_right_eq_mul_commutator {V₀ : Subgroup G} 
   have h := congrArg (fun z => ⁅n, u⁆ * z) (hcent _ hnt')
   simpa [mul_assoc] using h
 
-private theorem w172s_span_range_eq_top {E : Type*} [AddCommGroup E] [Module (ZMod 2) E]
-    {ι : Type*} (f : ι → Module.Dual (ZMod 2) E) [FiniteDimensional (ZMod 2) E]
-    (hf : ⨅ i, LinearMap.ker (f i) = ⊥) :
-    Submodule.span (ZMod 2) (Set.range f) = ⊤ := by
-  rw [eq_top_iff]
-  intro K _
-  refine FiniteDimensional.mem_span_of_iInf_ker_le_ker ?_
-  rw [hf]; exact bot_le
-
-private theorem w172s_smulRight_mem_span {E : Type*} [AddCommGroup E] [Module (ZMod 2) E]
-    {ι M₁ : Type*} [AddCommGroup M₁] [Module (ZMod 2) M₁]
-    (f : ι → Module.Dual (ZMod 2) E) [FiniteDimensional (ZMod 2) E]
-    (hf : ⨅ i, LinearMap.ker (f i) = ⊥) (z : M₁) (g : Module.Dual (ZMod 2) E) :
-    g.smulRight z ∈ Submodule.span (ZMod 2) (Set.range fun i => (f i).smulRight z) := by
-  have hg : g ∈ Submodule.span (ZMod 2) (Set.range f) := by
-    rw [w172s_span_range_eq_top f hf]; exact Submodule.mem_top
-  let T : Module.Dual (ZMod 2) E →ₗ[ZMod 2] (E →ₗ[ZMod 2] M₁) :=
-    { toFun := fun f => f.smulRight z
-      map_add' := fun a b => by ext x; simp [add_smul]
-      map_smul' := fun c a => by
-        ext x
-        show (c • a) x • z = c • (a x • z)
-        rw [LinearMap.smul_apply, smul_eq_mul, mul_smul] }
-  have hmap : T g ∈ Submodule.map T (Submodule.span (ZMod 2) (Set.range f)) :=
-    ⟨g, hg, rfl⟩
-  rw [Submodule.map_span] at hmap
-  have hset : T '' Set.range f = Set.range (fun i => (f i).smulRight z) := by
-    ext m; constructor
-    · rintro ⟨y, ⟨i, rfl⟩, rfl⟩; exact ⟨i, rfl⟩
-    · rintro ⟨i, rfl⟩; exact ⟨f i, ⟨i, rfl⟩, rfl⟩
-  rw [hset] at hmap
-  exact hmap
-
-private theorem w172s_span_smulRight_eq_top {N M₁ : Type*} [AddCommGroup N] [Module (ZMod 2) N]
-    [AddCommGroup M₁] [Module (ZMod 2) M₁] [FiniteDimensional (ZMod 2) M₁]
-    {ι : Type*} (f : ι → Module.Dual (ZMod 2) N)
-    [FiniteDimensional (ZMod 2) N] (hf : ⨅ i, LinearMap.ker (f i) = ⊥) :
-    Submodule.span (ZMod 2)
-      {g : N →ₗ[ZMod 2] M₁ | ∃ i z, g = (f i).smulRight z} = ⊤ := by
-  rw [eq_top_iff]
-  intro φ _
-  suffices H : ∀ r, ∀ φ : N →ₗ[ZMod 2] M₁,
-      Module.finrank (ZMod 2) (LinearMap.range φ) = r →
-      φ ∈ Submodule.span (ZMod 2) {g : N →ₗ[ZMod 2] M₁ | ∃ i z, g = (f i).smulRight z} by
-    exact H _ φ rfl
-  intro r
-  induction r using Nat.strong_induction_on with
-  | _ r ih =>
-    intro φ hr
-    by_cases hφ : φ = 0
-    · rw [hφ]; exact Submodule.zero_mem _
-    · have hrange : LinearMap.range φ ≠ ⊥ := by
-        intro h
-        exact hφ (LinearMap.range_eq_bot.mp h)
-      obtain ⟨z, hz, hz0⟩ := Submodule.exists_mem_ne_zero_of_ne_bot hrange
-      obtain ⟨lam, hlam⟩ := Module.Projective.exists_dual_eq_one (ZMod 2) hz0
-      set ψ : N →ₗ[ZMod 2] M₁ := φ - (lam.comp φ).smulRight z with hψ
-      have hψrange : LinearMap.range ψ ≤ LinearMap.range φ ⊓ LinearMap.ker lam := by
-        rintro _ ⟨x, rfl⟩
-        refine ⟨?_, ?_⟩
-        · simp only [hψ, LinearMap.sub_apply, LinearMap.smulRight_apply]
-          exact Submodule.sub_mem _ ⟨x, rfl⟩ (Submodule.smul_mem _ _ hz)
-        · show lam (ψ x) = 0
-          rw [hψ, LinearMap.sub_apply, LinearMap.smulRight_apply, LinearMap.comp_apply, map_sub,
-            map_smul, hlam, smul_eq_mul, mul_one]
-          exact sub_self _
-      have hproper : LinearMap.range φ ⊓ LinearMap.ker lam < LinearMap.range φ := by
-        refine lt_of_le_of_ne inf_le_left ?_
-        intro heq
-        have hz_in : z ∈ LinearMap.range φ ⊓ LinearMap.ker lam := by rw [heq]; exact hz
-        have hz_ker : z ∈ LinearMap.ker lam := hz_in.2
-        rw [LinearMap.mem_ker, hlam] at hz_ker
-        exact one_ne_zero hz_ker
-      have hfin : Module.finrank (ZMod 2) (LinearMap.range ψ) < r := by
-        rw [← hr]
-        exact lt_of_le_of_lt (Submodule.finrank_mono hψrange)
-          (Submodule.finrank_lt_finrank_of_lt hproper)
-      have hψspan : ψ ∈ Submodule.span (ZMod 2)
-          {g : N →ₗ[ZMod 2] M₁ | ∃ i z, g = (f i).smulRight z} :=
-        ih _ hfin ψ rfl
-      have hf₀span : (lam.comp φ).smulRight z ∈ Submodule.span (ZMod 2)
-          {g : N →ₗ[ZMod 2] M₁ | ∃ i z, g = (f i).smulRight z} := by
-        refine Submodule.span_mono ?_ (w172s_smulRight_mem_span (E := N) f hf z (lam.comp φ))
-        rintro _ ⟨i, rfl⟩
-        exact ⟨i, z, rfl⟩
-      have : φ = ψ + (lam.comp φ).smulRight z := by rw [hψ]; abel
-      rw [this]
-      exact Submodule.add_mem _ hψspan hf₀span
-
-private theorem w172s_eq_top_of_smulRight_mem {N M₁ : Type*} [AddCommGroup N] [Module (ZMod 2) N]
-    [FiniteDimensional (ZMod 2) N] [AddCommGroup M₁] [Module (ZMod 2) M₁]
-    [FiniteDimensional (ZMod 2) M₁] {ι : Type*} (f : ι → Module.Dual (ZMod 2) N)
-    (hf : ⨅ i, LinearMap.ker (f i) = ⊥) (Φ : Submodule (ZMod 2) (N →ₗ[ZMod 2] M₁))
-    (hΦ : ∀ (i : ι) (z : M₁), (f i).smulRight z ∈ Φ) : Φ = ⊤ := by
-  rw [eq_top_iff, ← w172s_span_smulRight_eq_top (M₁ := M₁) f hf, Submodule.span_le]
-  rintro _ ⟨i, z, rfl⟩
-  exact hΦ i z
-
 private abbrev w172s_E (V : Subgroup G) (hV : IsElemAbelian 2 V) := Additive (IntMod V hV)
 
 private noncomputable instance w172s_instModuleE (V : Subgroup G) (hV : IsElemAbelian 2 V) :
@@ -323,7 +225,7 @@ private theorem w172_V0x_centralizes_V0 {D : Data G} {V₀ V : Subgroup G} {x : 
     w172_U_le_normalizer_Vx h
   intro b hb v hv
   rw [← commutatorElement_eq_one_iff_mul_comm]
-  have hbVx : b ∈ conjSubgroup V x := conjSubgroup_mono h.le x hb
+  have hbVx : b ∈ conjSubgroup V x := nineThree_conj_mono h.le x hb
   have h1 : ⁅b, v⁆ ∈ V₀ := hV0comm (Subgroup.commutator_mem_commutator hb (h.le hv))
   have h2 : ⁅b, v⁆ ∈ conjSubgroup V x := by
     have hvNorm := hUnorm (hV0U hv)
@@ -349,7 +251,7 @@ private theorem w172_comm_U_eq_one {D : Data G} {V₀ V : Subgroup G} {x : G}
     (hb : b ∈ conjSubgroup V₀ x) {u : G} (hu : u ∈ UOf D.M V x) : ⁅u, b⁆ = 1 := by
   have hmem : ⁅u, b⁆ ∈ V₀ ⊓ conjSubgroup V x := by
     refine ⟨w172_comm_mem_V₀ h hb hu.1, ?_⟩
-    have hbVx : b ∈ conjSubgroup V x := conjSubgroup_mono h.le x hb
+    have hbVx : b ∈ conjSubgroup V x := nineThree_conj_mono h.le x hb
     have huNorm := w172_U_le_normalizer_Vx h hu
     have h3 : u * b * u⁻¹ ∈ conjSubgroup V x :=
       (Subgroup.mem_normalizer_iff.1 huNorm b).1 hbVx
@@ -440,7 +342,7 @@ private theorem w172_exists_comm_b_of_mem {D : Data G} {V₀ V : Subgroup G} {x 
     have : Fintype ↥V₀ := Fintype.ofFinite _
     have hcard : Fintype.card ↥(conjSubgroup V₀ x) = Fintype.card ↥V₀ := by
       rw [← Nat.card_eq_fintype_card, ← Nat.card_eq_fintype_card]
-      exact E3.card_conjSubgroup V₀ x
+      exact S153E.card_conjSubgroup153 V₀ x
     exact (Finite.injective_iff_surjective_of_equiv (Fintype.equivOfCardEq hcard)).1 hφb_inj
   obtain ⟨b, hb⟩ := hsurj ⟨w, hw⟩
   exact ⟨b, b.2, by simpa [φb] using congrArg Subtype.val hb⟩
@@ -683,7 +585,7 @@ theorem w172_exists_comm_eq {D : Data G} {V₀ V : Subgroup G} (hW : WeakClosure
         group
       rw [show w172s_ev z = z₀ from rfl, h1]
   have hfLin : w172s_fLin hNab hV₀ab f ∈ Φ := by
-    rw [w172s_eq_top_of_smulRight_mem (f := fFam) hfker Φ hΦ]
+    rw [FourteenTwoAbstract.eq_top_of_smulRight_mem (f := fFam) hfker Φ hΦ]
     exact Submodule.mem_top
   obtain ⟨t, ht⟩ := hfLin
   refine ⟨(t : G), t.2, fun n => ?_⟩

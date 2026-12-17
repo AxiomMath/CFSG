@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.RankThreeTheoremC.SmallRankE3.Parrott.P614K292D
 import CFSG.LocalAnalysis.RankThreeTheoremC.KFactProofs.T29.Parrott.LThreeEpsCase
 import CFSG.LocalAnalysis.RankFourTheoremC.PEmpty.I292LinUniCent
 public import CFSG.LocalAnalysis.RankThreeTheoremC.KFactProofs.T29.K3Core
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 
@@ -27,7 +28,7 @@ theorem card_le_nine (h : T29.T29Setup X L x) {E : Subgroup X} (hE : IsElemAbeli
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
   obtain ⟨j, hj⟩ := hE.isPGroup.exists_card_eq
   have hjle : j ≤ CFSG.Open.pRank 3 (centralizer ({x} : Set X)) :=
-    T29.le_pRank_of_isElemAbelian_card Nat.prime_three hEC hE hj.ge
+    RankFourTheoremC.le_pRank_of_isElemAbelian Nat.prime_three hEC hE hj.ge
   rw [h.cent] at hjle
   rw [hj]
   calc 3 ^ j ≤ 3 ^ 2 := Nat.pow_le_pow_right (by norm_num) hjle
@@ -83,7 +84,7 @@ theorem plane_eq (cfg : LinUniCfgThree L x Px B) (hZ3 : Nat.card (center ↥L) =
   have : L.Normal := h.normal
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
   set Z : Subgroup X := (center ↥L).map L.subtype with hZdef
-  have hZn : Z.Normal := T29.normal_map_center_subtype L
+  have hZn : Z.Normal := map_center_normal L
   have hZcard : Nat.card Z = 3 := by
     rw [hZdef, Subgroup.card_map_of_injective L.subtype_injective, hZ3]
   have hx3 : x ^ 3 = 1 := T29.Parrott.T29Setup.pow_three h

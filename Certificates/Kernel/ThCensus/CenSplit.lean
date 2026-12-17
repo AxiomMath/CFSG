@@ -18,15 +18,12 @@ open CFSG.KC.Th CFSG.KC.Th.BigS CFSG.KC.Loop
 @[expose] noncomputable def wordPart (RB : Nat → Nat) (c rm r0 r1 r2 r3 n J S S' : Nat) : Bool :=
   Nat.beq (wordR RB c rm r0 r1 r2 r3 n J S) S'
 
-private theorem cs_strictN (y : Nat) (k : Nat → Nat) : strictN y k = k y := by
-  cases y <;> rfl
-
 theorem wordR_succ (RB : Nat → Nat) (c rm r0 r1 r2 r3 n J S : Nat) :
     wordR RB c rm r0 r1 r2 r3 (n + 1) J S =
       wordR RB c rm r0 r1 r2 r3 n (Nat.shiftRight J 2)
         (mulB c rm S (RB (letR r0 r1 r2 r3 (Nat.land J 3)))) := by
   show strictN _ _ = _
-  rw [cs_strictN]
+  rw [KS.Ord.strictN_eqO]
   rfl
 
 theorem wordR_add (RB : Nat → Nat) (c rm r0 r1 r2 r3 b : Nat) : ∀ (a J S : Nat),

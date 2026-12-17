@@ -3,6 +3,9 @@ module
 public import CFSG.Sporadic.Schreier.PairMcLPairs
 public import CFSG.Sporadic.Schreier.PairMcLTotal2
 public import CFSG.Sporadic.Schreier.PairOuterPat
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
+import CFSG.Mathlib.GroupTheory.Nilpotent.LowerCentralSeries
 
 public noncomputable section
 
@@ -49,7 +52,7 @@ theorem McL_outer_card_le_two :
     isSimpleGroup_of_mulEquiv_perm CFSG.Sporadic.McL.fam_mcl_simplicity.2.2 mclPermEquiv
   have : Finite Blueprint.NativeSporadic.McL := CFSG.Sporadic.McL.fam_mcl_simplicity.1
   have hgen : Subgroup.closure ({mcla0, mcla1} : Set mclP) = ⊤ :=
-    CFSG.Sporadic.Mathieu.closure_pair_eq_top rfl _ _
+    closure_pair_top rfl _ _
   have ha' : orderOf mcla0 = 2 := by rw [← Subgroup.orderOf_coe]; exact ha
   have hb' : orderOf mcla1 = 5 := by rw [← Subgroup.orderOf_coe]; exact hb
   have hcomm : mcla0 * mcla1 ≠ mcla1 * mcla0 := by

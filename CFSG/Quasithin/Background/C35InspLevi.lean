@@ -112,7 +112,7 @@ theorem exists_conj_normalizer [Finite A] {Y : Subgroup A} (hZ : IsPGroup 2 ↥(
       img ((MulAut.conj g⁻¹).toMonoidHom.comp φ) Y ≠ ⊤ ∧
       ¬ Group.IsSolvable ↥(img ((MulAut.conj g⁻¹).toMonoidHom.comp φ) Y) := by
   obtain ⟨T, hT, -, hNT, hne', hns⟩ := exists_overgroup hZ hpar hne hX hker hφ
-  obtain ⟨g, hg⟩ := CFSG.QuasithinUnique.Vol2Native.A312L.exists_conj_of_isSylowTwoOf hU₀ hT
+  obtain ⟨g, hg⟩ := H13.L32A.C.SkPf.exists_map_conj_eq hU₀ hT
   have himg : img ((MulAut.conj g⁻¹).toMonoidHom.comp φ) Y =
       (img φ Y).map (MulAut.conj g⁻¹).toMonoidHom := by
     rw [img, img, Subgroup.map_map]

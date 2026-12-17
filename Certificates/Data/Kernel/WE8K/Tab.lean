@@ -152,35 +152,6 @@ open CFSG.KC.Loop CFSG.LieType.Chevalley.WE8.Native
 @[expose] noncomputable def zwOK (P N D M s : Nat) (w : List Nat) (t : Nat) : Bool :=
   bAnd(lt8K w, Nat.beq (walkK P N D M w (negK N s)) t)
 
-theorem allBelow_of {m hi : Nat} {f : Nat → Bool} (h : ∀ i < m, f i = true) :
-    allBelow m hi f = true := by
-  unfold allBelow
-  induction hi with
-  | zero => rfl
-  | succ b ih =>
-    have hin : ∀ l, Nat.rec (motive := fun _ => Bool) true (fun l ih2 =>
-        bAnd((fun i => bIf(Nat.blt i m, f i, true)) (Nat.add (Nat.shiftLeft b 6) l), ih2)) l
-          = true := by
-      intro l
-      induction l with
-      | zero => rfl
-      | succ l ihl =>
-        change Bool.rec (motive := fun _ => Bool) false _
-          (Bool.rec (motive := fun _ => Bool) true _ (Nat.blt (Nat.add (Nat.shiftLeft b 6) l) m))
-          = true
-        cases hb : Nat.blt (Nat.add (Nat.shiftLeft b 6) l) m
-        · exact ihl
-        · rw [h _ (Nat.blt_eq.mp hb)]
-          exact ihl
-    change Bool.rec (motive := fun _ => Bool) false
-      (Nat.rec (motive := fun _ => Bool) true (fun h ih => bAnd(
-        Nat.rec (motive := fun _ => Bool) true (fun l ih2 =>
-          bAnd((fun i => bIf(Nat.blt i m, f i, true)) (Nat.add (Nat.shiftLeft h 6) l), ih2)) 64, ih)) b)
-      (Nat.rec (motive := fun _ => Bool) true (fun l ih2 =>
-          bAnd((fun i => bIf(Nat.blt i m, f i, true)) (Nat.add (Nat.shiftLeft b 6) l), ih2)) 64) = true
-    rw [hin 64]
-    exact ih
-
 end CFSG.KC.WE8K
 
 end

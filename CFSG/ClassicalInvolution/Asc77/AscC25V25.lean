@@ -3,6 +3,9 @@ module
 public import CFSG.ClassicalInvolution.Asc77.AscC25V24
 public import CFSG.ClassicalInvolution.Asc77.AscC25V21
 public import CFSG.ClassicalInvolution.AschTight.S19MSylow
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Quaternion
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -61,7 +64,7 @@ theorem sylow_nonabelian_of_surj {J : Type} [Group J] [Finite J] {F : Type} [Fie
   obtain ⟨x, hx, hxa⟩ := hmem (qq.symm (QuaternionGroup.a 1))
   obtain ⟨y, hy, hyb⟩ := hmem (qq.symm (QuaternionGroup.xa 0))
   refine ⟨⟨x, hx, y, hy, fun hxy => ?_⟩, ?_⟩
-  · apply quaternionGroup_a_mul_xa_ne h2
+  · apply quat_mul_ne h2
     apply qq.symm.injective
     rw [map_mul, map_mul]
     apply Subtype.ext
@@ -154,7 +157,7 @@ theorem fs3_false_of_le_normalizer (d : TwinCtx p f Ω K K' z) {a : G}
       calc x * (c₁ * z * c₁⁻¹) = x * (c₁ * z * c₁⁻¹) * x⁻¹ * x := by group
         _ = c₁ * z * c₁⁻¹ * x := by rw [h]
   obtain ⟨V₀, hV, hRV⟩ := IsSylow2In.exists_ge hR2 (le_inf hRle hRz)
-  have hz₂V : c₂ * z * c₂⁻¹ ∈ V₀ := hRV (mem_of_le_member hI₂ hRle hR2 (by omega))
+  have hz₂V : c₂ * z * c₂⁻¹ ∈ V₀ := hRV (AscL62.mem_of_uniqueInvolution_of_pGroup hI₂ hRle hR2 (by omega))
   have hcard : Nat.card R₀ ≤ Nat.card V₀ := Subgroup.card_le_of_le hRV
   rcases Asc77.l6_2 p f d.hp2 d.hq G _ hΩ _ hJ₁ _ hI₁ _ hJ₂ htwin _
     hI₂ V₀ hV hz₂V with ⟨hV1, -⟩ | ⟨hV1, -⟩ | ⟨hV3, -⟩ | ⟨hV4, hVc⟩
@@ -166,10 +169,10 @@ theorem fs3_false_of_le_normalizer (d : TwinCtx p f Ω K K' z) {a : G}
     omega
   · obtain ⟨-, -, -, hcyc, -⟩ := hV3
     obtain ⟨x, hx, y, hy, hxy⟩ := hRnc
-    exact hxy (commute_of_isCyclic hcyc (hRV hx) (hRV hy))
+    exact hxy (mul_comm_of_isCyclic hcyc (hRV hx) (hRV hy))
   · have hVJ₂ : V₀ ≤ conjSub c₂ K := hV.1.trans inf_le_left
     have hVN : V₀ ≤ Subgroup.normalizer (conjSub c₁ K : Set G) :=
-      le_normalizer_of_commutator_le (hVc.trans (oddCoreOf_le_self _))
+      late_le_normalizer_of_comm_le (hVc.trans (oddCoreOf_le_self _))
     have hnbr : conjSub c₂ K ∈ omegaNbr Ω (conjSub c₁ K) :=
       ⟨hJ₂, hJne.symm, V₀, hV4, hVJ₂, hVN⟩
     have h1 := omegaNbr_conj hΩ.conjInvariant hnbr c₁⁻¹

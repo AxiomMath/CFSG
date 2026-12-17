@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.I2015NLAct
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.FRTwE6
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.I2015NLCore
+import CFSG.Mathlib.Algebra.Star.Rat
 
 public section
 
@@ -21,14 +22,6 @@ theorem twE6ZpowersEq {G : Type*} [Group G] [Finite G] {a b c : G} (hc : Subgrou
     (h : orderOf a = orderOf b) : Subgroup.zpowers a = Subgroup.zpowers b := by
   have : IsCyclic G := isCyclic_iff_exists_zpowers_eq_top.2 ⟨c, hc⟩
   exact IsCyclic.subgroup_eq_iff_card_eq.2 (by rw [Nat.card_zpowers, Nat.card_zpowers, h])
-
-theorem twE6ApplyEqOfMemZpowers {K : Type} [Field K] {κ σ₀ : K ≃+* K}
-    (h : σ₀ ∈ Subgroup.zpowers κ) {c : K} (hc : κ c = c) : σ₀ c = c := by
-  have h1 : Subgroup.zpowers κ ≤ MulAction.stabilizer (K ≃+* K) c := by
-    rw [Subgroup.zpowers_le, MulAction.mem_stabilizer_iff, RingAut.smul_def]
-    exact hc
-  have h2 := h1 h
-  rwa [MulAction.mem_stabilizer_iff, RingAut.smul_def] at h2
 
 end Cyclic
 
@@ -78,7 +71,7 @@ theorem twE6Model {n : ℕ} (hn : 1 ≤ n) {K : Type} [Field K] [Finite K]
   subst hS
   have hK' : Nat.card K = 2 ^ (2 * n) := by rw [hK, ← pow_mul, mul_comm]
   have hσσ : ∀ c, σe (σe c) = c :=
-    CFSG.SeitzReduction.TwistedE6Pilot.sigma_apply_apply_of_sq_eq_one_twistedE6 hσ2
+    sigma_apply_apply_of_sq_eq_one_twistedE6 hσ2
   obtain ⟨hperf, -⟩ := twistedE6_perfect_card hn hK' σe hσ2 hσ1
   have hHP : H' = graphFixedRootGroup TwistTag.E6 K σe.toRingHom := by
     rw [hH', twistedH_eq_commutator K TwistTag.E6 n σe.toRingHom hσe, hperf,
@@ -111,7 +104,7 @@ theorem twE6SigmaZero {n : ℕ} (hn : 1 ≤ n) {K : Type} [Field K] [Finite K]
   have hK' : Nat.card K = 2 ^ (2 * n) := by rw [hK, ← pow_mul, mul_comm]
   obtain ⟨σe, hσ2, hσ1, hσe⟩ := exists_frobInvolution hn hK'
   have hσσ : ∀ c, σe (σe c) = c :=
-    CFSG.SeitzReduction.TwistedE6Pilot.sigma_apply_apply_of_sq_eq_one_twistedE6 hσ2
+    sigma_apply_apply_of_sq_eq_one_twistedE6 hσ2
   obtain ⟨hperf, hcardF⟩ := twistedE6_perfect_card hn hK' σe hσ2 hσ1
   have hσe' : ∀ c, σe.toRingHom c = c ^ 2 ^ n := hσe
   have hcardH : Nat.card ↥(twH[n, K]) = CFSG.Open.ordTwistedE6 (2 ^ n) := by

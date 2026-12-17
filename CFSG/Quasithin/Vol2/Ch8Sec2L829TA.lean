@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Quasithin.Vol2.Ch8Sec2Defs
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -11,14 +12,6 @@ open CFSG.Open CFSG.Quasithin
 section L829TA
 
 variable {G : Type} [Group G]
-
-theorem le_normalizer_sup_829 {T A B : Subgroup G} (hA : T ≤ Subgroup.normalizer (A : Set G))
-    (hB : T ≤ Subgroup.normalizer (B : Set G)) :
-    T ≤ Subgroup.normalizer ((A ⊔ B : Subgroup G) : Set G) := by
-  intro t ht
-  rw [Subgroup.mem_normalizer_iff_map_conj_eq, Subgroup.map_sup,
-    Subgroup.mem_normalizer_iff_map_conj_eq.mp (hA ht),
-    Subgroup.mem_normalizer_iff_map_conj_eq.mp (hB ht)]
 
 theorem conjSub_le_ch82I_of_mem_sup {V Q : Subgroup G} {h : G}
     (hIQ : ch82I V h ≤ Subgroup.normalizer (Q : Set G))
@@ -80,7 +73,7 @@ theorem le_normalizer_ch82I_of_le_sup {V Q T Y : Subgroup G} {h : G} (hh : h ∈
     exact (le_sup_left : V ≤ ch82I V h).trans le_sup_left
   refine le_normalizer_ch82I_of_sup hh hIQ hQV hTV ?_
   rw [heq]
-  exact le_normalizer_sup_829 (le_normalizer_sup_829 hTV hTY) hTQ
+  exact Ch4.CentK.le_normalizer_sup_centKU5 (Ch4.CentK.le_normalizer_sup_centKU5 hTV hTY) hTQ
 
 end L829TA
 

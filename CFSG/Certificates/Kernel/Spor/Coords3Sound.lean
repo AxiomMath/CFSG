@@ -2,6 +2,7 @@ module
 
 public import CFSG.Certificates.Kernel.Spor.NFDecode
 public import CFSG.Certificates.Kernel.Spor.ConjSearch3Spec
+import CFSG.Shared.Certificates.Data.CFSGNative.MonsterB.Co2Chain
 
 public section
 
@@ -44,11 +45,11 @@ theorem coords3_of_agr {n : Nat} {L : Array Level} {base : Array Nat}
   have hc2 := trlt 2 (by norm_num) c hc _ (hbl 2 (by norm_num))
   have hb2 := trlt 1 (by norm_num) b hb _ hc2
   have g1 : (compA n L[0]!.trInv[a]! g)[base[1]!]! = L[1]!.pts[b]! := by
-    rw [compA_get (hbl 1 (by norm_num)), hg _ (hbl 1 (by norm_num)), tr3,
+    rw [CertificateChecks.KernelSpor.OddCore.compA_get (hbl 1 (by norm_num)), hg _ (hbl 1 (by norm_num)), tr3,
       inv 0 (by norm_num) a ha _ (trlt 1 (by norm_num) b hb _ hc1),
       fix 2 (by norm_num) c hc 1 (by norm_num), root 1 (by norm_num) b hb]
   have g2 : (compA n L[1]!.trInv[b]! (compA n L[0]!.trInv[a]! g))[base[2]!]! = L[2]!.pts[c]! := by
-    rw [compA_get (hbl 2 (by norm_num)), compA_get (hbl 2 (by norm_num)), hg _ (hbl 2 (by norm_num)),
+    rw [CertificateChecks.KernelSpor.OddCore.compA_get (hbl 2 (by norm_num)), CertificateChecks.KernelSpor.OddCore.compA_get (hbl 2 (by norm_num)), hg _ (hbl 2 (by norm_num)),
       tr3, inv 0 (by norm_num) a ha _ hb2, inv 1 (by norm_num) b hb _ hc2, root 2 (by norm_num) c hc]
   unfold coords3
   simp only

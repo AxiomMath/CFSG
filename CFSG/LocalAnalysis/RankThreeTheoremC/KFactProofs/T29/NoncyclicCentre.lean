@@ -14,9 +14,8 @@ open CFSG.Open (GriessAllModelsStatement)
 open CFSG.LieType.Multipliers.U43 (X₀)
 open CFSG.ComponentClassification.OuterAutomorphisms (Outer)
 open CFSG.HardMathSupport.Timmesfeld.Coordinator
-open CFSG.HardMathSupport.Timmesfeld.Tables.Multiplier
-  (SporadicMultipliers card_le_torsion_center lie_center_nine_iso card_center_dvd_twelve
-    exists_lieModel center_torsion_le torsBound_le_of_five_le)
+open CFSG.HardMathSupport.Timmesfeld.Tables.Multiplier (SporadicMultipliers lie_center_nine_iso
+  card_center_dvd_twelve exists_lieModel center_torsion_le torsBound_le_of_five_le)
 
 theorem centralQuotient_family' {L : Type} [Group L] [Finite L] (hq : CFSG.IsQuasisimple L)
     (hcat : CFSG.Open.IsCatalogGroup (L ⧸ Subgroup.center L)) :
@@ -50,7 +49,7 @@ theorem identify_of_two_le_pRank_center' (hGA : GriessAllModelsStatement)
     refine (pow_dvd_pow p h2).trans ?_
     rw [← hEcard]
     exact Subgroup.card_dvd_of_le hEZ
-  have hcube := hp2'.trans (card_le_torsion_center hEab hEZ)
+  have hcube := hp2'.trans (HardMathSupport.Solomon.Coordinator.ChevQ.card_le_center_torsion hEab hEZ)
   have hp3 : 3 ≤ p := hp.two_le.lt_of_ne (Ne.symm hp2)
   have hq' : CFSG.IsQuasisimple L :=
     ⟨⟨hq.1⟩, hq.2, CFSG.ComponentClassification.Helpers.quasisimple_central_quotient_nonabelian
@@ -90,7 +89,7 @@ theorem center_rank_two' (hGA : GriessAllModelsStatement) (hSpM : SporadicMultip
     p = 3 ∧ CFSG.Open.pRank 3 (Subgroup.center L) = 2 ∧ 4 ≤ CFSG.Open.pRank 3 (⊤ : Subgroup L) := by
   obtain ⟨rfl, ⟨e⟩, hcube, -⟩ := identify_of_two_le_pRank_center' hGA hSpM hq hcat hp hp2 h2
   obtain ⟨E, hEZ, hEab, hEcard⟩ := CFSG.SectionRank.exists_pRank hp.one_lt (Subgroup.center L)
-  have hle : Nat.card E ≤ 9 := hcube ▸ card_le_torsion_center hEab hEZ
+  have hle : Nat.card E ≤ 9 := hcube ▸ HardMathSupport.Solomon.Coordinator.ChevQ.card_le_center_torsion hEab hEZ
   have hr : CFSG.Open.pRank 3 (Subgroup.center L) = 2 := by
     refine le_antisymm ?_ h2
     rw [hEcard] at hle

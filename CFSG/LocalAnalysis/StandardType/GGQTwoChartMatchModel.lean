@@ -5,6 +5,7 @@ public import CFSG.LocalAnalysis.StandardType.GGSecFivePhanNSPosDefs
 import CFSG.LocalAnalysis.StandardType.GGQTwoLMDivCoordInnerCenter
 import CFSG.LocalAnalysis.StandardType.GGSecFivePhanNSPosPermAux
 import CFSG.LocalAnalysis.StandardType.GGSecFivePhanNSPosBlockAux3
+import CFSG.Mathlib.Data.Fin.Basic
 
 public section
 
@@ -196,17 +197,6 @@ theorem qTwoChartMatch_exists_finset_swap_commutator (hF : Nat.card F0 = 4) {i j
     rw [hd_eq]
     exact Finset.mem_image.mpr ⟨a, Finset.mem_univ a, rfl⟩
 
-private theorem qTwoChartMatch_exists_ne_four {m : ℕ} (hm : 5 ≤ m) (a b c d : Fin m) :
-    ∃ r : Fin m, r ≠ a ∧ r ≠ b ∧ r ≠ c ∧ r ≠ d := by
-  classical
-  obtain ⟨r, -, hr⟩ := Finset.exists_mem_notMem_of_card_lt_card
-    (s := ({a, b, c, d} : Finset (Fin m))) (t := Finset.univ)
-    (by
-      rw [Finset.card_univ, Fintype.card_fin]
-      exact lt_of_le_of_lt Finset.card_le_four (by omega))
-  simp only [Finset.mem_insert, Finset.mem_singleton, not_or] at hr
-  exact ⟨r, hr.1, hr.2.1, hr.2.2.1, hr.2.2.2⟩
-
 private theorem qTwoChartMatch_diagTwo_commutator_not_mem_center
     (hF : Nat.card F0 = 4) (hm : 5 ≤ m) {σ : Equiv.Perm (Fin m)} {i k : Fin m}
     (hik : i ≠ k) (hi : σ i ≠ i) (hk : σ⁻¹ i ≠ k) {a : F0ˣ} (ha : a ≠ 1) :
@@ -216,7 +206,7 @@ private theorem qTwoChartMatch_diagTwo_commutator_not_mem_center
   classical
   intro hcenter
   obtain ⟨x0, hx0i, hx0k, hx0si, hx0sk⟩ :=
-    qTwoChartMatch_exists_ne_four hm i k (σ i) (σ k)
+    exists_ne_four hm i k (σ i) (σ k)
   have hσx0i : σ⁻¹ x0 ≠ i := fun h => hx0si (by simpa using congrArg σ h)
   have hσx0k : σ⁻¹ x0 ≠ k := fun h => hx0sk (by simpa using congrArg σ h)
   let e : Fin m → F0 :=
@@ -270,7 +260,7 @@ theorem qTwoChartMatch_exists_diag_not_mem_center (hF : Nat.card F0 = 4) (hm : 5
     push Not at h
     exact hσ (Equiv.ext h)
   obtain ⟨k, hki, hkj, -, -⟩ :=
-    qTwoChartMatch_exists_ne_four hm i (σ⁻¹ i) (σ⁻¹ i) (σ⁻¹ i)
+    exists_ne_four hm i (σ⁻¹ i) (σ⁻¹ i) (σ⁻¹ i)
   let : Fintype F0 := Fintype.ofFinite F0
   let : Fintype F0ˣ := Fintype.ofFinite F0ˣ
   have hcard : Nat.card F0ˣ = 3 := by rw [Nat.card_units, hF]

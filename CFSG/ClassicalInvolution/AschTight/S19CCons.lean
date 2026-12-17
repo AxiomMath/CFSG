@@ -5,6 +5,7 @@ public import CFSG.ClassicalInvolution.AschTight.S19CSec
 public import CFSG.ClassicalInvolution.AschTight.S19CSwap
 public import CFSG.ClassicalInvolution.AschTight.S19CGood
 public import CFSG.ClassicalInvolution.AschTight.S19CMod
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
 
 public section
 
@@ -51,7 +52,7 @@ theorem c19_16FNe9_of' (hInv : S1916.C19_16InvTmp p f) (hM1 : FactM1)
   have hCz := hd.hSz
   refine S1916.false_of_transfer hd.tight.branch.nonabelian S
     (P := (S : Subgroup G) ⊓ (sec19X K z ⊔ centralizerModOdd ⊤ K))
-    (fun s hs => S1916.mem_normalizer_inf (Subgroup.le_normalizer hs)
+    (fun s hs => LocalAnalysis.WeakClosure81.seven_twelve_root_mem_normalizer_inf (Subgroup.le_normalizer hs)
       (S1916.mem_normalizer_sup_cStar hd (hCz hs)))
     (fun x hx y hy => ⟨S.mul_mem (S.mul_mem (S.mul_mem hx hy) (S.inv_mem hx)) (S.inv_mem hy),
       S1916.commutator_mem_sup_cStar hd (hCz hx) (hCz hy)⟩) hbS (fun h => hbX h.2) hb2 ?_

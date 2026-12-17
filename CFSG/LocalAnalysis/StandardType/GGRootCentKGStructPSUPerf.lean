@@ -108,13 +108,6 @@ private theorem antidiag_eMat_antidiag {k : ℕ} (a : Fin k → K) (s : K) :
           rw [suMat, suN, vecMulVec_sub, vecMulVec_smul, sub_eq_add_neg, CharTwo.neg_eq]
           abel
 
-omit [Finite K] [CharP K 2] in
-private theorem midExt_eq_zero_of_not_mem {k : ℕ} {w : Fin k → K} {p : Fin (k + 2)}
-    (hp : p ∉ Set.range (mid (m := k))) : midExt w p = 0 := by
-  rw [midExt, dite_eq_right]
-  intro h
-  exact absurd (mem_range_mid.2 h) hp
-
 private theorem aform_midExt_eq_sum {k : ℕ} (w : Fin k → K) :
     aform (unitaryInvolution K 2 f) (midExt w) (midExt w) =
       ∑ l : Fin k, unitaryInvolution K 2 f (w l) * w (Fin.rev l) := by
@@ -168,27 +161,6 @@ private theorem exists_suAdm (h : UnitaryFieldData 2 f K) {k : ℕ} (a : Fin k �
   rw [← RootDetectSU.bar_eq h]
   exact hs
 
-omit [Finite K] in
-private theorem det_antidiag_eq_one (n : ℕ) :
-    (antidiag n : Matrix (Fin n) (Fin n) K).det = 1 := by
-  have h : (antidiag n : Matrix (Fin n) (Fin n) K).det *
-      (antidiag n : Matrix (Fin n) (Fin n) K).det = 1 := by
-    rw [← det_mul, antidiag_mul_self, det_one]
-  have h2 : (antidiag n : Matrix (Fin n) (Fin n) K).det ^ 2 = (1 : K) ^ 2 := by
-    rw [pow_two, h, one_pow]
-  exact CharTwo.sq_inj.1 h2
-
-omit [Finite K] [CharP K 2] in
-private theorem antidiag_transpose (n : ℕ) :
-    (antidiag n : Matrix (Fin n) (Fin n) K)ᵀ = antidiag n := by
-  ext i j
-  simp only [transpose_apply, antidiag, of_apply]
-  by_cases h : i = Fin.rev j
-  · have h' : j = Fin.rev i := by rw [h, Fin.rev_rev]
-    rw [ite_eq_left h', ite_eq_left h]
-  · have h' : j ≠ Fin.rev i := fun hh => h (by rw [hh, Fin.rev_rev])
-    rw [ite_eq_right h', ite_eq_right h]
-
 private theorem antidiag_map (n : ℕ) :
     (antidiag n : Matrix (Fin n) (Fin n) K).map (unitaryInvolution K 2 f) = antidiag n := by
   ext i j
@@ -205,7 +177,7 @@ private noncomputable def suJ {k : ℕ} : SU (unitaryInvolution K 2 f) (k + 2) :
   ⟨⟨antidiag (k + 2), antidiag (k + 2), antidiag_mul_self (k + 2),
       antidiag_mul_self (k + 2)⟩,
     mem_SU.2 ⟨det_antidiag_eq_one (k + 2), by
-      rw [conjTr, antidiag_map, antidiag_transpose]
+      rw [conjTr, antidiag_map, ClassicalPosition.bmDPU_anti_symm]
       change (antidiag (k + 2) : Matrix (Fin (k + 2)) (Fin (k + 2)) K) *
           antidiag (k + 2) * antidiag (k + 2) = antidiag (k + 2)
       rw [Matrix.mul_assoc, antidiag_mul_self, Matrix.mul_one]⟩⟩
@@ -249,7 +221,7 @@ private theorem mat_suHeis (h : UnitaryFieldData 2 f K) {k : ℕ} (i j : Fin k)
 private noncomputable def suJn (n : ℕ) : SU (unitaryInvolution K 2 f) n :=
   ⟨⟨antidiag n, antidiag n, antidiag_mul_self n, antidiag_mul_self n⟩,
     mem_SU.2 ⟨det_antidiag_eq_one n, by
-      rw [conjTr, antidiag_map, antidiag_transpose]
+      rw [conjTr, antidiag_map, ClassicalPosition.bmDPU_anti_symm]
       change (antidiag n : Matrix (Fin n) (Fin n) K) * antidiag n * antidiag n =
         antidiag n
       rw [Matrix.mul_assoc, antidiag_mul_self, Matrix.mul_one]⟩⟩
@@ -279,21 +251,11 @@ private theorem mat_suB' {k : ℕ} (B : SU (unitaryInvolution K 2 f) k) :
   simp only [suB', map_mul, inv_suJn, mat_suJn]
 
 omit [Finite K] [CharP K 2] in
-private theorem mul_antidiag_apply {n : ℕ} (C : Matrix (Fin n) (Fin n) K) (a b : Fin n) :
-    (C * (antidiag n : Matrix (Fin n) (Fin n) K)) a b = C a (Fin.rev b) := by
-  rw [Matrix.mul_apply, Finset.sum_eq_single (Fin.rev b)]
-  · simp [antidiag]
-  · intro k _ hk
-    have hkb : ¬ b = Fin.rev k := fun h => hk (by rw [h, Fin.rev_rev])
-    simp [antidiag, hkb]
-  · simp
-
-omit [Finite K] [CharP K 2] in
 private theorem antidiag_mul_mul_antidiag {n : ℕ} (C : Matrix (Fin n) (Fin n) K) (a b : Fin n) :
     ((antidiag n : Matrix (Fin n) (Fin n) K) * C *
       (antidiag n : Matrix (Fin n) (Fin n) K)) a b = C (Fin.rev a) (Fin.rev b) := by
-  rw [Matrix.mul_assoc, antidiag_mul_apply,
-    mul_antidiag_apply]
+  rw [Matrix.mul_assoc, HardMathSupport.Cooperstein.Coordinator.LieInput.antidiag_mul_apply,
+    HardMathSupport.Cooperstein.Coordinator.LieInput.mul_antidiag_apply]
 
 private theorem antidiag_iotaMat_suB' {k : ℕ} (B : SU (unitaryInvolution K 2 f) k) :
     (antidiag (k + 2) : Matrix (Fin (k + 2)) (Fin (k + 2)) K) *

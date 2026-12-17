@@ -36,12 +36,12 @@ theorem u52 : CF23InnerFusionFor fun Y _ => Blueprint.LieModel Y .PSU 5 2 1 := b
   intro G _ _ N hN hC hY α J hα hJN hJα hJ _ hsmall hZ _
   have := hN
   obtain ⟨⟨-, he, -, -⟩, K, _, _, hK, ⟨φ⟩⟩ :=
-    RestrictedStd.statedClassicalModel_of_lieModel (by decide) hY
+    HarrisLit.T1.F3FG.lieModel_classical (by decide) hY
   have h : UnitaryFieldData 2 1 K := ⟨Nat.prime_two, he, by rw [hK, ← pow_mul, mul_comm]⟩
   have : CharP K 2 := h.charP
-  have : CharP h.fixedField 2 := fixedField_charP h
+  have : CharP h.fixedField 2 := Quasithin.H13.U4Par.charP_fixedField h
   have hs : IsSimpleGroup ↥N := (LieType.Simplicity.fam_classical_converse ↥N
-    ⟨.PSU, 5, 2, 1, RestrictedStd.statedClassicalModel_of_lieModel (by decide) hY⟩).2.2
+    ⟨.PSU, 5, 2, 1, HarrisLit.T1.F3FG.lieModel_classical (by decide) hY⟩).2.2
   have hnab : ∃ x y : ↥N, x * y ≠ y * x := by
     by_contra hc
     push Not at hc
@@ -57,7 +57,7 @@ theorem u52 : CF23InnerFusionFor fun Y _ => Blueprint.LieModel Y .PSU 5 2 1 := b
         StatedClassicalModel (↥J ⧸ center ↥J) .PSL 3 2 2) := by
     rcases hsmall with ⟨p', f', hp', hp'2, hf', -, hm'⟩ | h7
     · exact ⟨p', f', hp', hp'2, hf',
-        Or.inl (RestrictedStd.statedClassicalModel_of_lieModel_PSL hm')⟩
+        Or.inl (GH74.Generic.BProg.B2.T4.T4OutCore.stated_PSL hm')⟩
     · exact ⟨3, 1, Nat.prime_three, by decide, le_rfl, Or.inr (Or.inl h7)⟩
   let φ' : ↥N ≃* unitaryPSU h 5 := φ.trans (unitaryPSUEquiv h (by norm_num)).symm
   obtain ⟨ρ, -, hρW, -, -, -, C, hC', -, θ, -, ρC, hρC, hρCinj, σ, hσ, hρCa, Cl, hCl, -, -,

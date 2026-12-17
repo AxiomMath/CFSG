@@ -102,7 +102,7 @@ theorem not_inv_conj_gen {ℓ e : ℕ} (hℓ : ℓ.Prime) (hodd : Odd ℓ) (he :
   have hτapp : ∀ v : S, ((τ v : S) : V) = t (v : V) := fun v => rfl
   have hτ : τ.toLinearMap * f.restrict hS = (f.restrict hS) ^ (ℓ - 1) * τ.toLinearMap := by
     ext v
-    simp only [mul_apply_eq_comp, LinearEquiv.coe_coe]
+    simp only [mul_apply_eq_comp, LinearEquiv.coe_toLinearMap]
     rw [restrict_pow_apply, hτapp, hτapp, LinearMap.coe_restrict_apply]
     have h1 := congrArg (fun T => T (v : V)) hconj
     simpa only [mul_apply_eq_comp] using h1

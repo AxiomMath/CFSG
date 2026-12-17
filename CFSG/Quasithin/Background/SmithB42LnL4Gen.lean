@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Quasithin.Background.SmithB42LnL4Models
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -50,7 +51,7 @@ theorem prod_y4_coe (l : List (Fin 3)) : (((l.map y4).prod : G4) : 𝕄₄) = (l
 theorem closure_xy4 : Subgroup.closure (Set.range x4 ∪ Set.range y4) = ⊤ := by
   refine JonesParshall.closure_eq_top_of_transvection fun t => ?_
   obtain ⟨i, j, hij, c⟩ := t
-  rcases zmod2_eq c with rfl | rfl
+  rcases zmod2_cases c with rfl | rfl
   · rw [TransvectionStruct.toSpecialLinearGroup_mk, SpecialLinearGroup.transvection_coeff_zero]
     exact Subgroup.one_mem _
   · rw [TransvectionStruct.toSpecialLinearGroup_mk]

@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.GSThmB8E32Conf
 public import CFSG.LocalAnalysis.ComponentClassification.GSThmB8Generic
+import CFSG.Mathlib.Data.Set.Card
 
 public section
 
@@ -164,7 +165,7 @@ variable {y : X}
 theorem conj_le_W {A : Subgroup X} (hA : A ≤ C.E) (hyN : y ∈ normalizer (C.W : Set X)) :
     conjugate A y ≤ C.W := by
   intro f hf
-  rw [mem_conjugate_iff] at hf
+  rw [SolAltLit.mem_conjugate_iff_conj] at hf
   have h1 := (mem_normalizer_iff.mp (inv_mem hyN) _).mp (C.E_le_W (hA hf))
   rwa [show y⁻¹ * (y * f * y⁻¹) * y⁻¹⁻¹ = f by group] at h1
 
@@ -173,14 +174,14 @@ theorem conj_le_N {A : Subgroup X} (hA : A ≤ C.E) (hyN : y ∈ normalizer (C.W
   (C.conj_le_W hA hyN).trans inf_le_right
 
 theorem conj_E_sq {f : X} (hf : f ∈ conjugate C.E y) : f * f = 1 := by
-  rw [mem_conjugate_iff] at hf
+  rw [SolAltLit.mem_conjugate_iff_conj] at hf
   have := C.E_sq hf
   calc f * f = y⁻¹ * ((y * f * y⁻¹) * (y * f * y⁻¹)) * y := by group
     _ = 1 := by rw [this]; group
 
 theorem conj_E_comm {f g : X} (hf : f ∈ conjugate C.E y) (hg : g ∈ conjugate C.E y) :
     f * g = g * f := by
-  rw [mem_conjugate_iff] at hf hg
+  rw [SolAltLit.mem_conjugate_iff_conj] at hf hg
   have := C.E_comm hf hg
   calc f * g = y⁻¹ * ((y * f * y⁻¹) * (y * g * y⁻¹)) * y := by group
     _ = y⁻¹ * ((y * g * y⁻¹) * (y * f * y⁻¹)) * y := by rw [this]
@@ -223,7 +224,7 @@ theorem fix_of_mem_conj {A : Subgroup X} (hA : A ≤ C.E) (hyN : y ∈ normalize
   intro t ht
   obtain ⟨f, hf, rfl⟩ := (C.mem_range_ψ hA hyN).mp ht
   have hfE : f ∈ conjugate C.E y := by
-    rw [mem_conjugate_iff] at hf ⊢
+    rw [SolAltLit.mem_conjugate_iff_conj] at hf ⊢
     exact hA hf
   exact (C.comm_iff _ v).mp (C.conj_E_comm hfE hv)
 
@@ -239,10 +240,10 @@ theorem range_ψ_comm {A : Subgroup X} (hA : A ≤ C.E) (hyN : y ∈ normalizer 
   obtain ⟨f, hf, rfl⟩ := (C.mem_range_ψ hA hyN).mp hs
   obtain ⟨g, hg, rfl⟩ := (C.mem_range_ψ hA hyN).mp ht
   have hfE : f ∈ conjugate C.E y := by
-    rw [mem_conjugate_iff] at hf ⊢
+    rw [SolAltLit.mem_conjugate_iff_conj] at hf ⊢
     exact hA hf
   have hgE : g ∈ conjugate C.E y := by
-    rw [mem_conjugate_iff] at hg ⊢
+    rw [SolAltLit.mem_conjugate_iff_conj] at hg ⊢
     exact hA hg
   rw [← map_mul, ← map_mul]
   congr 1
@@ -252,7 +253,7 @@ theorem range_ψ_sq {A : Subgroup X} (hA : A ≤ C.E) (hyN : y ∈ normalizer (C
     {t : Equiv.Perm (Fin 6)} (ht : t ∈ (C.ψ hA hyN).range) : t * t = 1 := by
   obtain ⟨f, hf, rfl⟩ := (C.mem_range_ψ hA hyN).mp ht
   have hfE : f ∈ conjugate C.E y := by
-    rw [mem_conjugate_iff] at hf ⊢
+    rw [SolAltLit.mem_conjugate_iff_conj] at hf ⊢
     exact hA hf
   rw [← map_mul, ← map_one C.π]
   congr 1
@@ -287,7 +288,7 @@ theorem card_inf_le (hyU : y ∈ C.U) (hyN : y ∈ normalizer (C.W : Set X)) (hy
   obtain ⟨i, hi, hiK⟩ := (Nat.dvd_prime_pow Nat.prime_two).mp hdvd
   by_contra hlt
   push Not at hlt
-  have hF : Nat.card F = 32 := by rw [hFdef, Eight.card_conjugate_eq, C.card_E]
+  have hF : Nat.card F = 32 := by rw [hFdef, LocalAnalysis.GorensteinLyons.card_conjugate_wc, C.card_E]
   have hcard : Nat.card F = Nat.card K₁ * Nat.card (C.ψ le_rfl hyN).range :=
     C.card_conj_eq le_rfl hyN
   rw [hF] at hcard
@@ -360,7 +361,7 @@ theorem card_inf_le (hyU : y ∈ C.U) (hyN : y ∈ normalizer (C.W : Set X)) (hy
       rw [← hTS] at this
       exact this
     have hef : C.θ v * f ∈ F := mul_mem (Subgroup.mem_inf.mp hvK).1 hf
-    rw [hFdef, mem_conjugate_iff] at hef
+    rw [hFdef, SolAltLit.mem_conjugate_iff_conj] at hef
     exact hea y⁻¹ _ hef (by group)
   ·
     have h1 : K₁ = C.E := eq_of_le_of_card_ge hK1E (by rw [hiK, C.card_E]; norm_num)
@@ -368,16 +369,16 @@ theorem card_inf_le (hyU : y ∈ C.U) (hyN : y ∈ normalizer (C.W : Set X)) (hy
       have hle : C.E ≤ F := h1 ▸ inf_le_left
       exact (eq_of_le_of_card_ge hle (by rw [hF, C.card_E])).symm
     apply hyW
-    exact ⟨hyU, mem_normalizer_of_conjugate_eq h2⟩
+    exact ⟨hyU, LocalAnalysis.SteinbergBV.ConstantRank.mem_normalizer_of_conjugate_eq h2⟩
 
 theorem card_inf_mul (hyN : y ∈ normalizer (C.W : Set X)) :
     32 = Nat.card ↥(conjugate C.E y ⊓ C.E) * Nat.card (C.ψ le_rfl hyN).range := by
-  rw [← C.card_E, ← Eight.card_conjugate_eq C.E y]
+  rw [← C.card_E, ← LocalAnalysis.GorensteinLyons.card_conjugate_wc C.E y]
   exact C.card_conj_eq le_rfl hyN
 
 theorem card_inf_mul0 (hyN : y ∈ normalizer (C.W : Set X)) :
     16 = Nat.card ↥(conjugate C.E0 y ⊓ C.E) * Nat.card (C.ψ C.E0_le_E hyN).range := by
-  rw [← C.card_E0, ← Eight.card_conjugate_eq C.E0 y]
+  rw [← C.card_E0, ← LocalAnalysis.GorensteinLyons.card_conjugate_wc C.E0 y]
   exact C.card_conj_eq C.E0_le_E hyN
 
 theorem card_inf_le_fix (hyN : y ∈ normalizer (C.W : Set X)) :
@@ -416,7 +417,7 @@ theorem range_ψ0_le (hyN : y ∈ normalizer (C.W : Set X)) :
   intro t ht
   obtain ⟨f, hf, rfl⟩ := (C.mem_range_ψ _ hyN).mp ht
   have hfE : f ∈ conjugate C.E y := by
-    rw [mem_conjugate_iff] at hf ⊢
+    rw [SolAltLit.mem_conjugate_iff_conj] at hf ⊢
     exact C.E0_le_E hf
   exact (C.mem_range_ψ le_rfl hyN).mpr ⟨f, hfE, rfl⟩
 
@@ -425,11 +426,11 @@ theorem range_ψ0_noswap (hyN : y ∈ normalizer (C.W : Set X)) :
   intro t ht hts
   obtain ⟨f, hf, rfl⟩ := (C.mem_range_ψ _ hyN).mp ht
   have hfW := C.conj_le_W C.E0_le_E hyN hf
-  rw [mem_conjugate_iff] at hf
+  rw [SolAltLit.mem_conjugate_iff_conj] at hf
   have hfe : f = y⁻¹ * (y * f * y⁻¹) * y := by group
   by_cases he1 : y * f * y⁻¹ = 1
   · have hf1 : f = 1 := by rw [hfe, he1]; group
-    have : C.π ⟨f, C.conj_le_N C.E0_le_E hyN (by rwa [mem_conjugate_iff])⟩ = 1 := by
+    have : C.π ⟨f, C.conj_le_N C.E0_le_E hyN (by rwa [SolAltLit.mem_conjugate_iff_conj])⟩ = 1 := by
       rw [← map_one C.π]
       congr 1
       exact Subtype.ext hf1
@@ -444,12 +445,12 @@ theorem card_inf0_le (hyN : y ∈ normalizer (C.W : Set X)) {P : List (Equiv.Per
   refine C.card_le_ncard _ fun k hk => ?_
   obtain ⟨hk1, hk2⟩ := Subgroup.mem_inf.mp hk
   have hk0 : k ∈ C.E0 := by
-    have h1 := mem_conjugate_iff.mp hk1
+    have h1 := SolAltLit.mem_conjugate_iff_conj.mp hk1
     have h2 := C.fus_sc _ h1 y (by rwa [show y⁻¹ * (y * k * y⁻¹) * y = k by group])
     rwa [show y⁻¹ * (y * k * y⁻¹) * y = k by group] at h2
   obtain ⟨v, hv, rfl⟩ := C.mem_E0_iff.mp hk0
   have hvE : C.θ v ∈ conjugate C.E y := by
-    rw [mem_conjugate_iff] at hk1 ⊢
+    rw [SolAltLit.mem_conjugate_iff_conj] at hk1 ⊢
     exact C.E0_le_E hk1
   refine ⟨v, ?_, rfl⟩
   simp only [Set.mem_ofPred_eq, Bool.and_eq_true, isEvenB_iff.mpr hv, true_and,
@@ -458,12 +459,8 @@ theorem card_inf0_le (hyN : y ∈ normalizer (C.W : Set X)) {P : List (Equiv.Per
   exact veq_iff.mpr (C.fix_of_mem_conj C.E0_le_E hyN hvE t (hP t ht))
 
 theorem conj_E0_le (y : X) : conjugate C.E0 y ≤ conjugate C.E y := fun f hf => by
-  rw [mem_conjugate_iff] at hf ⊢
+  rw [SolAltLit.mem_conjugate_iff_conj] at hf ⊢
   exact C.E0_le_E hf
-
-theorem ncard_pair_le {α : Type*} (a b : α) : ({a, b} : Set α).ncard ≤ 2 := by
-  calc ({a, b} : Set α).ncard ≤ ({b} : Set α).ncard + 1 := Set.ncard_insert_le _ _
-    _ = 2 := by rw [Set.ncard_singleton]
 
 theorem range_ψ0_eq (hyU : y ∈ C.U) (hyN : y ∈ normalizer (C.W : Set X)) (hyW : y ∉ C.W) :
     (C.ψ C.E0_le_E hyN).range = V0sub := by

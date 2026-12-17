@@ -262,7 +262,7 @@ theorem step714NotTwelve_of_model (hModel : Sec714ModelStatement)
   have : (Q.subgroupOf M).Normal := hc.normal_Q_in_M
   have ht : t ∈ LB M Q B := hs.toSec5.mem
   obtain ⟨Z0, hZ0⟩ := exists_isCentrePre (hc.Q_le_Rt ht)
-  have hQCN : Q ≤ hc.CN t := sec8_Q_le_CN hc ht
+  have hQCN : Q ≤ hc.CN t := endgO_Q_le_CN hc ht
   have hCNR : hc.CN t ≤ Rt M (LB M Q B) t := sec9_CN_le_Rt hc t
   have hRM : Rt M (LB M Q B) t ≤ M := Rt_le_M (Ctx.LB_le_M hc) t
   have hn4' := hn4
@@ -284,7 +284,7 @@ theorem step714NotTwelve_of_model (hModel : Sec714ModelStatement)
         (QuotientGroup.mk' (Q.subgroupOf M) r)⁻¹ =
           QuotientGroup.mk' (Q.subgroupOf M) (r * y * r⁻¹) := by
       simp [map_mul, map_inv]
-    rw [e, mk_mem_bar_iff_sec4 hQCN]
+    rw [e, mk_mem_bar_iff hQCN]
     have hr' : (r : G) ∈ Rt M (LB M Q B) t := Subgroup.mem_subgroupOf.mp hr
     have hy' : (y : G) ∈ hc.CN t := Subgroup.mem_subgroupOf.mp hy
     simpa using hCNn _ hr' _ hy'
@@ -320,7 +320,7 @@ theorem step714NotTwelve_of_model (hModel : Sec714ModelStatement)
   have key : ∀ r : ↥(Rt M (LB M Q B) t), ψ (θ r) = 1 ↔ (r : G) ∈ hc.CN t := by
     intro r
     rw [hker' (θ r)]
-    exact mk_mem_bar_iff_sec4 hQCN (⟨(r : G), hRM r.2⟩ : M)
+    exact mk_mem_bar_iff hQCN (⟨(r : G), hRM r.2⟩ : M)
   let ψθ := ψ.comp θ
   have hker_eq : ψθ.ker = φ.ker := by
     ext r

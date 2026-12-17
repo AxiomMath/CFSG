@@ -7,6 +7,7 @@ import CFSG.RankThree.GF2n.Stroth80.Sec116Elt
 import CFSG.LieType.Steinberg.CentralExt.GriessClassical
 import CFSG.GH74.Generic.GKFCover
 public import CFSG.RankThree.GF2n.Stroth80.HeringSec118Center
+import CFSG.Mathlib.Algebra.Ring.Parity
 
 public section
 
@@ -18,22 +19,6 @@ open CFSG.ClassicalGroups.Orthogonal CFSG.RankThree.GF2n.Smith81 QuadraticMap Mo
 abbrev IsOmegaLieModel (X : Type) [Group X] (m x : ℕ) : Prop :=
   CFSG.Blueprint.LieModel X .POmegaPlus m 2 x ∨ CFSG.Blueprint.LieModel X .POmegaMinus m 2 x ∨
     (m = 3 ∧ CFSG.Blueprint.LieModel X .PSU 4 2 x)
-
-private theorem card_generic_prod_exceptional (t : StatedLieTag) (n p f : ℕ) :
-    Nat.card (CFSG.Blueprint.Multiplier.generic t n p f ×
-        CFSG.Blueprint.Multiplier.exceptional t n p f) =
-      (CFSG.Blueprint.Multiplier.genericOrders t n p f).1 *
-        (CFSG.Blueprint.Multiplier.genericOrders t n p f).2 *
-        ((CFSG.Blueprint.Multiplier.exceptionalOrders t n p f).1 *
-          (CFSG.Blueprint.Multiplier.exceptionalOrders t n p f).2) := by
-  have hcard : ∀ k : ℕ, Nat.card (Multiplicative (ZMod k)) = k := fun k =>
-    (Nat.card_congr Multiplicative.toAdd).trans (Nat.card_zmod k)
-  simp only [CFSG.Blueprint.Multiplier.generic, CFSG.Blueprint.Multiplier.exceptional,
-    Nat.card_prod, hcard]
-
-private theorem gcd_four_eq_one_of_odd {k : ℕ} (hk : Odd k) : Nat.gcd 4 k = 1 := by
-  have h := (Nat.coprime_two_left.mpr hk).pow_left 2
-  simpa using h
 
 
 theorem isPerfect_and_card_griessHopfMultiplier_eq_one_omega {X : Type} [Group X] {m x : ℕ}
@@ -53,7 +38,7 @@ theorem isPerfect_and_card_griessHopfMultiplier_eq_one_omega {X : Type} [Group X
     have hex : CFSG.Blueprint.Multiplier.exceptionalOrders .POmegaPlus m 2 x = (1, 1) := by
       unfold CFSG.Blueprint.Multiplier.exceptionalOrders
       split <;> simp_all
-    rw [Nat.card_congr e.toEquiv, card_generic_prod_exceptional, hg, hex]
+    rw [Nat.card_congr e.toEquiv, GH74.GLS.Stage2.Signalizer.Odd87.card_generic_exceptional', hg, hex]
     norm_num
   · have hS := h.statedClassicalModel (by simp [CFSG.Blueprint.classicalTags])
     obtain ⟨hX, ⟨e⟩⟩ :=
@@ -65,11 +50,11 @@ theorem isPerfect_and_card_griessHopfMultiplier_eq_one_omega {X : Type} [Group X
     have hg : CFSG.Blueprint.Multiplier.genericOrders .POmegaMinus m 2 x = (1, 1) := by
       have : CFSG.Blueprint.Multiplier.genericOrders .POmegaMinus m 2 x =
           (Nat.gcd 4 ((2 ^ x) ^ m + 1), 1) := rfl
-      rw [this, gcd_four_eq_one_of_odd hodd]
+      rw [this, Timmesfeld.ClassicalOrders.gcd_four_eq_one hodd]
     have hex : CFSG.Blueprint.Multiplier.exceptionalOrders .POmegaMinus m 2 x = (1, 1) := by
       unfold CFSG.Blueprint.Multiplier.exceptionalOrders
       split <;> simp_all
-    rw [Nat.card_congr e.toEquiv, card_generic_prod_exceptional, hg, hex]
+    rw [Nat.card_congr e.toEquiv, GH74.GLS.Stage2.Signalizer.Odd87.card_generic_exceptional', hg, hex]
     norm_num
   · have hS := h.statedClassicalModel (by simp [CFSG.Blueprint.classicalTags])
     obtain ⟨hX, ⟨e⟩⟩ := CFSG.LieType.Steinberg.CentralExt.GriessClassical.psu_row hS
@@ -79,11 +64,11 @@ theorem isPerfect_and_card_griessHopfMultiplier_eq_one_omega {X : Type} [Group X
     have hg : CFSG.Blueprint.Multiplier.genericOrders .PSU 4 2 x = (1, 1) := by
       have : CFSG.Blueprint.Multiplier.genericOrders .PSU 4 2 x =
           (Nat.gcd 4 (2 ^ x + 1), 1) := rfl
-      rw [this, gcd_four_eq_one_of_odd hodd]
+      rw [this, Timmesfeld.ClassicalOrders.gcd_four_eq_one hodd]
     have hex : CFSG.Blueprint.Multiplier.exceptionalOrders .PSU 4 2 x = (1, 1) := by
       unfold CFSG.Blueprint.Multiplier.exceptionalOrders
       split <;> simp_all
-    rw [Nat.card_congr e.toEquiv, card_generic_prod_exceptional, hg, hex]
+    rw [Nat.card_congr e.toEquiv, GH74.GLS.Stage2.Signalizer.Odd87.card_generic_exceptional', hg, hex]
     norm_num
 
 variable {G : Type} [Group G] [Finite G] {M Q Z B : Subgroup G}

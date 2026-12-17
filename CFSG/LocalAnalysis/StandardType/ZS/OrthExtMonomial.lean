@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.StandardType.ZS.OrthExtMonomialFree
 public import CFSG.LocalAnalysis.StandardType.ZS.OrthExtStab
+import CFSG.Mathlib.Algebra.Module.Torsion.Field
 
 public section
 
@@ -172,7 +173,8 @@ private theorem repr_zero_of_scale_eq_one
   have hmem : ∀ t : reflGenSet p H h, (↑t : U ≃ₗ[ZMod p] U) ∈ reflStab p H h := by
     intro t; rw [reflStab_eq_closure]; exact Subgroup.subset_closure t.2
   let ψ : HardMathSupport.Kantor79.commutatorSpace (reflStab p H h) →ₗ[ZMod p] ZMod p :=
-    (Finsupp.lapply l).comp (f.repr.comp (Submodule.inclusion hle))
+    (FunLike.evalLinearMap (ZMod p) (Fin 3 →₀ ZMod p) l).comp
+      (f.repr.comp (Submodule.inclusion hle))
   have hVs : HardMathSupport.Kantor79.commutatorSpace (reflStab p H h) =
       ⨆ t : reflGenSet p H h, HardMathSupport.Kantor79.movedSpace (↑t) := by
     rw [reflStab_eq_closure]
@@ -229,7 +231,7 @@ private theorem false_of_zero_coordinate
   have hzsmul : ∀ v : V, f.repr v l = 0 → z v = (ζ : ZMod p) • v := by
     intro v hv
     refine f.ext_elem fun m => ?_
-    rw [hz_eq, repr_diagMap, map_smul, Finsupp.smul_apply, smul_eq_mul]
+    rw [hz_eq, repr_diagMap, map_smul, smul_apply, smul_eq_mul]
     by_cases hml : m = l
     · subst hml; rw [hv, mul_zero, mul_zero]
     · rcases hcover m hml with rfl | rfl <;>

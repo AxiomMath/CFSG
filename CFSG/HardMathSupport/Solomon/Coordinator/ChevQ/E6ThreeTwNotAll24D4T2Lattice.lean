@@ -2,6 +2,9 @@ module
 
 public import Certificates.Certificate214101
 public import CFSG.HardMathSupport.Timmesfeld.CrossChar.E6ThreeSc
+import CFSG.Mathlib.Data.List.Basic
+import CFSG.Mathlib.Data.Array
+import Certificates.Kernel.E6TwD4T2.Glue101
 
 public noncomputable section
 
@@ -33,35 +36,16 @@ theorem twD4T2Check_spec :
   simp only [List.all_eq_true, Bool.and_eq_true] at hwords
   exact ⟨hreps, hrows, hclosed, hmoves, hwords, hpairs⟩
 
-theorem twIdx3_spec (v : Fin Tag.E6.rank → ZMod 3) :
-    twIdx3 v < 3 ^ Tag.E6.rank ∧ vec3OfIndex (τ := .E6) (twIdx3 v) = v := by
-  let F : Fin Tag.E6.rank → Fin 3 := fun j => ⟨(v j).val, ZMod.val_lt (v j)⟩
-  have hF : twIdx3 v = (finFunctionFinEquiv F : ℕ) := by
-    rw [finFunctionFinEquiv_apply]
-    rfl
-  refine ⟨hF ▸ (finFunctionFinEquiv F).2, ?_⟩
-  funext j
-  have h := finFunctionFinEquiv_symm_apply_val (finFunctionFinEquiv F) j
-  rw [Equiv.symm_apply_apply] at h
-  simp only [vec3OfIndex]
-  rw [hF, ← h]
-  simp [F]
-
-theorem twTriPairing_single (b : Fin Tag.E6.rank → ZMod 3) (j : Fin Tag.E6.rank) :
-    triPairing b (Pi.single j 1) = b j := by
-  have h := triPairing_zsmul_single b 1 j
-  rwa [one_smul, Int.cast_one, mul_one] at h
-
 theorem represents_twD4T2WordTuple (word : List ℕ) :
     e6Certificate.Represents (twD4T2WordTuple word)
       ((coxeterSystem Tag.E6).wordProd (toFinWord3 (τ := .E6) word)) := by
   unfold twD4T2WordTuple
   generalize toFinWord3 (τ := .E6) word = l
   induction l with
-  | nil => simpa using represents_one e6Certificate_check
+  | nil => simpa using represents_one CertificateChecks.Batch113.e6Certificate_check
   | cons i l ih =>
     rw [List.foldr_cons, CoxeterSystem.wordProd_cons]
-    exact represents_tupleImage e6Certificate_check ih i
+    exact represents_tupleImage CertificateChecks.Batch113.e6Certificate_check ih i
 
 theorem mem_charStabilizer_of_twD4T2Fixes {b : Fin Tag.E6.rank → ZMod 3} {t : List ℕ}
     {w : WeylGroup .E6} (hrep : e6Certificate.Represents t w) (h : twD4T2Fixes b t = true) :
@@ -69,7 +53,7 @@ theorem mem_charStabilizer_of_twD4T2Fixes {b : Fin Tag.E6.rank → ZMod 3} {t : 
   simp only [twD4T2Fixes, List.all_eq_true, List.mem_finRange, true_implies,
     decide_eq_true_eq] at h
   have key : charComp (triChar b) w = triChar b := lattice_hom_ext fun j => by
-    rw [charComp_apply, triChar_apply, triChar_apply, ← (hrep.2 j).2, h j, twTriPairing_single]
+    rw [charComp_apply, triChar_apply, triChar_apply, ← (hrep.2 j).2, h j, KC.E6O2.tp_smul_single]
   intro v
   have := congrArg (fun χ => χ (Multiplicative.ofAdd v)) key
   simpa only [charComp_apply] using this
@@ -84,40 +68,15 @@ theorem twTriPairing_eq_of_emod {b : Fin Tag.E6.rank → ZMod 3} {x y : Fin Tag.
   rw [Int.cast_sub, sub_eq_zero] at h3
   exact h3
 
-theorem twTriPairing_sub (b : Fin Tag.E6.rank → ZMod 3) (x y : Fin Tag.E6.rank → ℤ) :
-    triPairing b (x - y) = triPairing b x - triPairing b y := by
-  rw [eq_sub_iff_add_eq, ← triPairing_add, sub_add_cancel]
-
-theorem twTriPairing_comb (a c : ZMod 3) (b₁ b₂ : Fin Tag.E6.rank → ZMod 3)
-    (x : Fin Tag.E6.rank → ℤ) :
-    triPairing (a • b₁ + c • b₂) x = a * triPairing b₁ x + c * triPairing b₂ x := by
-  simp only [triPairing, Pi.add_apply, Pi.smul_apply, smul_eq_mul, add_mul, Finset.sum_add_distrib,
-    Finset.mul_sum, mul_assoc]
-
 theorem twExists_triPairing_comp (b : Fin Tag.E6.rank → ZMod 3) (t : WeylGroup .E6) :
     ∃ b' : Fin Tag.E6.rank → ZMod 3, ∀ x, triPairing b' x = triPairing b (t • x) := by
   refine ⟨fun j => triPairing b (t • (Pi.single j 1 : Fin Tag.E6.rank → ℤ)), fun x => ?_⟩
   have key : triChar (fun j => triPairing b (t • (Pi.single j 1 : Fin Tag.E6.rank → ℤ))) =
       charComp (triChar b) t := lattice_hom_ext fun j => by
-    rw [charComp_apply, triChar_apply, triChar_apply, twTriPairing_single]
+    rw [charComp_apply, triChar_apply, triChar_apply, KC.E6O2.tp_smul_single]
   have := congrArg (fun χ => χ (Multiplicative.ofAdd x)) key
   simp only [charComp_apply, triChar_apply] at this
   exact Z3.ofAdd_eq_ofAdd_iff.1 this
-
-theorem twArray_getD_toArray {α : Type*} (l : List α) (k : ℕ) (d : α) :
-    l.toArray.getD k d = l.getD k d := by
-  simp only [Array.getD_eq_getD_getElem?, List.getElem?_toArray, List.getD_eq_getElem?_getD]
-
-theorem twD4T2ZTab_getD {sig : List ℕ} {k : ℕ} (hk : k < 3 ^ Tag.E6.rank) :
-    (twD4T2ZTab sig).getD k [] = (List.range sig.length).filter fun i =>
-      decide (triPairing (vec3OfIndex (τ := .E6) k) (e6Certificate.root (sig.getD i 0)) = 0) := by
-  unfold twD4T2ZTab
-  rw [twArray_getD_toArray, getD_range_map' _ _ hk]
-
-theorem twD4T2GTab_getD {ts : List (List ℕ)} {k : ℕ} (hk : k < 3 ^ Tag.E6.rank) :
-    (twD4T2GTab ts).getD k false = ts.any (twD4T2Fixes (vec3OfIndex (τ := .E6) k)) := by
-  unfold twD4T2GTab
-  rw [twArray_getD_toArray, getD_range_map' _ _ hk]
 
 theorem represents_twD4T2Img {b : ℕ} {row : List ℕ} (hrow : twD4T2RowOK b row = true)
     (hb : b < e6Certificate.roots.length) {t : List ℕ} {y : WeylGroup .E6}
@@ -125,7 +84,7 @@ theorem represents_twD4T2Img {b : ℕ} {row : List ℕ} (hrow : twD4T2RowOK b ro
     e6Certificate.Represents (twD4T2Img row t) (rootReflection (e6Certificate.root b) * y) := by
   simp only [twD4T2RowOK, List.all_eq_true, List.mem_range, Bool.and_eq_true,
     decide_eq_true_eq] at hrow
-  have hβ := isRoot_root e6Certificate_check b hb
+  have hβ := isRoot_root CertificateChecks.Batch113.e6Certificate_check b hb
   refine ⟨by rw [twD4T2Img, List.length_map, hrep.1], fun j => ?_⟩
   have hj : (j : ℕ) < t.length := by rw [hrep.1]; exact j.2
   have hget : (twD4T2Img row t).getD j 0 = row.getD (t.getD j 0) 0 := by
@@ -153,7 +112,7 @@ theorem twD4T2_exists_elem {u : WeylGroup .E6}
           e6Certificate.Represents (decodeT Tag.E6.rank e.1) (w * simple Tag.E6 i * w⁻¹ * y) := by
     rintro w i hβ y ⟨e, he, hrep⟩
     obtain ⟨hβr, hβ0⟩ := mem_kernelRoots_triChar.1 hβ
-    obtain ⟨b, hb, hbβ⟩ := exists_root_eq e6Certificate_check hβr
+    obtain ⟨b, hb, hbβ⟩ := exists_root_eq CertificateChecks.Batch113.e6Certificate_check hβr
     have hbsig : b ∈ twD4T2Sig () := by
       unfold twD4T2Sig
       exact List.mem_filter.2 ⟨List.mem_range.2 hb, by rw [hbβ]; exact decide_eq_true hβ0⟩
@@ -166,7 +125,7 @@ theorem twD4T2_exists_elem {u : WeylGroup .E6}
   induction hu using Subgroup.closure_induction_left with
   | one =>
     obtain ⟨e, he, hk⟩ := hkey hid
-    exact ⟨e, he, by rw [hk, hdec]; exact represents_one e6Certificate_check⟩
+    exact ⟨e, he, by rw [hk, hdec]; exact represents_one CertificateChecks.Batch113.e6Certificate_check⟩
   | mul_left x hx y _ ih =>
     obtain ⟨w, i, hβ, rfl⟩ := hx
     exact step w i hβ y ih
@@ -188,12 +147,12 @@ theorem twD4T2_eq_one {u : WeylGroup .E6}
   obtain ⟨-, -, -, hmoves, -⟩ := twD4T2Check_spec
   rcases hmoves e he with h1 | h1
   · rw [h1] at hrep
-    exact represents_unique hrep (represents_one e6Certificate_check)
+    exact represents_unique hrep (represents_one CertificateChecks.Batch113.e6Certificate_check)
   · exfalso
     simp only [twD4T2Moves, Bool.and_eq_true, decide_eq_true_eq, List.all_eq_true,
       List.mem_finRange, true_implies] at h1
     obtain ⟨hr, hmod⟩ := h1
-    have hα : IsRoot .E6 (e6Certificate.root e.2.2) := isRoot_root e6Certificate_check _ hr
+    have hα : IsRoot .E6 (e6Certificate.root e.2.2) := isRoot_root CertificateChecks.Batch113.e6Certificate_check _ hr
     have key : ∀ b : Fin Tag.E6.rank → ZMod 3, u ∈ charStabilizer (triChar b) →
         triPairing b (e6Certificate.root e.2.2) = 0 := by
       intro b hb
@@ -219,8 +178,8 @@ theorem twD4T2_exists_good {e₁ e₂ : Fin Tag.E6.rank → ZMod 3}
     List.any_eq_true] at hpairs
   rcases hpairs k₁ hk₁ k₂ hk₂ with ⟨i, hi₁, hi₂⟩ | ⟨ab, hab, hg⟩
   · exfalso
-    rw [twD4T2ZTab_getD hk₁] at hi₁
-    rw [twD4T2ZTab_getD hk₂, List.contains_iff_mem] at hi₂
+    rw [CertificateChecks.KernelE6TwD4T2.ztab_getD hk₁] at hi₁
+    rw [CertificateChecks.KernelE6TwD4T2.ztab_getD hk₂, List.contains_iff_mem] at hi₂
     obtain ⟨hi, h₁⟩ := List.mem_filter.1 hi₁
     obtain ⟨-, h₂⟩ := List.mem_filter.1 hi₂
     rw [List.mem_range] at hi
@@ -230,12 +189,12 @@ theorem twD4T2_exists_good {e₁ e₂ : Fin Tag.E6.rank → ZMod 3}
     have hs' := hs
     unfold twD4T2Sig at hs'
     obtain ⟨hs1, hs2⟩ := List.mem_filter.1 hs'
-    exact hE _ (isRoot_root e6Certificate_check _ (List.mem_range.1 hs1)) (of_decide_eq_true hs2)
+    exact hE _ (isRoot_root CertificateChecks.Batch113.e6Certificate_check _ (List.mem_range.1 hs1)) (of_decide_eq_true hs2)
       (of_decide_eq_true h₁) (of_decide_eq_true h₂)
   · refine ⟨ab, hab, ?_⟩
-    obtain ⟨hidx, hvec⟩ := twIdx3_spec (ab.1 • vec3OfIndex (τ := .E6) k₁ +
+    obtain ⟨hidx, hvec⟩ := CertificateChecks.KernelE6TwD4T2.idx3_spec (ab.1 • vec3OfIndex (τ := .E6) k₁ +
       ab.2 • vec3OfIndex (τ := .E6) k₂)
-    rw [twD4T2GTab_getD hidx, hvec, List.any_eq_true] at hg
+    rw [CertificateChecks.KernelE6TwD4T2.gtab_getD hidx, hvec, List.any_eq_true] at hg
     obtain ⟨t, ht, hfix⟩ := hg
     obtain ⟨hfix₀, hsc⟩ := hwords t ht
     obtain ⟨word, -, rfl⟩ := List.mem_map.1 ht
@@ -258,14 +217,14 @@ theorem twNcard_kernel_eq (b : Fin Tag.E6.rank → ZMod 3) :
     simp only [Set.mem_ofPred_eq, Set.mem_image, Finset.mem_coe, List.mem_toFinset]
     constructor
     · rintro ⟨hα, h0⟩
-      obtain ⟨k, hk, rfl⟩ := exists_root_eq e6Certificate_check hα
+      obtain ⟨k, hk, rfl⟩ := exists_root_eq CertificateChecks.Batch113.e6Certificate_check hα
       exact ⟨k, List.mem_filter.2 ⟨List.mem_range.2 hk, decide_eq_true h0⟩, rfl⟩
     · rintro ⟨k, hk, rfl⟩
       obtain ⟨hk1, hk2⟩ := List.mem_filter.1 hk
-      exact ⟨isRoot_root e6Certificate_check k (List.mem_range.1 hk1), of_decide_eq_true hk2⟩
+      exact ⟨isRoot_root CertificateChecks.Batch113.e6Certificate_check k (List.mem_range.1 hk1), of_decide_eq_true hk2⟩
   have hinj : Set.InjOn e6Certificate.root (↑l.toFinset : Set ℕ) := by
     intro x hx y hy hxy
-    have hnod := e6Certificate_checkNodup
+    have hnod := CertificateChecks.Batch113.e6Certificate_checkNodup
     simp only [checkNodup, decide_eq_true_eq] at hnod
     simp only [Finset.mem_coe, List.mem_toFinset] at hx hy
     exact List.inj_on_of_nodup_map hnod (List.mem_of_mem_filter hx) (List.mem_of_mem_filter hy)
@@ -330,22 +289,9 @@ theorem twTriPairing_neg (b : Fin Tag.E6.rank → ZMod 3) (x : Fin Tag.E6.rank �
   rw [add_neg_cancel, triPairing_zero] at h
   exact eq_neg_of_add_eq_zero_right h.symm
 
-theorem twMem_charStabilizer_triChar {b : Fin Tag.E6.rank → ZMod 3} {u : WeylGroup .E6} :
-    u ∈ charStabilizer (triChar b) ↔ ∀ x, triPairing b (u • x) = triPairing b x := by
-  rw [mem_charStabilizer]
-  refine forall_congr' fun x => ?_
-  rw [triChar_apply, triChar_apply]
-  exact Z3.ofAdd_eq_ofAdd_iff
-
 @[expose] def twD4T2W0Word : List (Fin TwistTag.E6.tag.rank) :=
   ([0, 1, 2, 0, 3, 1, 2, 0, 3, 2, 4, 3, 1, 2, 0, 3, 2, 4, 3, 1, 5, 4, 3, 1, 2, 0, 3, 2, 4, 3, 1,
     5, 4, 3, 2, 0] : List (Fin 6))
-
-theorem twWordProd_smul_foldr {τ : Tag} (l : List (Fin τ.rank)) (v : Fin τ.rank → ℤ) :
-    (coxeterSystem τ).wordProd l • v = l.foldr (reflect τ) v := by
-  induction l with
-  | nil => rw [CoxeterSystem.wordProd_nil, one_smul, List.foldr_nil]
-  | cons i l ih => rw [CoxeterSystem.wordProd_cons, mul_smul, ih, simple_smul, List.foldr_cons]
 
 theorem twD4T2W0_single : ∀ i : Fin TwistTag.E6.tag.rank,
     twD4T2W0Word.foldr (reflect TwistTag.E6.tag) (Pi.single i 1) =
@@ -366,7 +312,7 @@ theorem twD4T2W0_smul (α : Fin TwistTag.E6.tag.rank → ℤ) :
         c • Pi.single (TwistTag.E6.perm i) 1 := by
       ext j
       simp [permLattice, Pi.single_apply, Equiv.symm_apply_eq]
-    rw [e, smul_comm, twWordProd_smul_foldr, twD4T2W0_single, e', smul_neg]
+    rw [e, smul_comm, Cooperstein.Coordinator.CurtisExc.wordProd_smul', twD4T2W0_single, e', smul_neg]
   conv_lhs => rw [← Finset.univ_sum_single α]
   rw [Finset.smul_sum]
   simp only [hf, Finset.sum_neg_distrib]
@@ -418,7 +364,7 @@ theorem twD4T2_core
       (∀ x, triPairing b' x = triPairing b (t • x)) →
       u ∈ charStabilizer (triChar b) → t⁻¹ * u * t ∈ charStabilizer (triChar b') := by
     intro b b' hb' hu
-    rw [twMem_charStabilizer_triChar] at hu ⊢
+    rw [KC.E6RegPair.mem_charStabilizer_iff] at hu ⊢
     intro x
     rw [hb', hb', mul_smul, mul_smul, smul_inv_smul, hu]
   have hE' : ∀ α, IsRoot .E6 α → triPairing (vec3 (τ := .E6) twD4T2F0) α = 0 →
@@ -437,10 +383,10 @@ theorem twD4T2_core
   refine ⟨ab.1 • e₁ + ab.2 • e₂, Submodule.add_mem _ (Submodule.smul_mem _ _ (hmem (by simp)))
     (Submodule.smul_mem _ _ (hmem (by simp))), twNotMem_span hli (twD4T2Coeffs_ne ab hab),
     t * M' * t⁻¹, ?_, ?_, ?_, by rw [hu, mul_one, one_mul]⟩
-  · rw [twMem_charStabilizer_triChar] at hM'f ⊢
+  · rw [KC.E6RegPair.mem_charStabilizer_iff] at hM'f ⊢
     intro x
     rw [hpair, hpair, mul_smul, mul_smul, inv_smul_smul, hM'f]
-  · rw [twMem_charStabilizer_triChar] at hM'e ⊢
+  · rw [KC.E6RegPair.mem_charStabilizer_iff] at hM'e ⊢
     intro x
     have hy := hM'e (t⁻¹ • x)
     rw [twTriPairing_comb, twTriPairing_comb, he₁', he₂', he₁', he₂', smul_inv_smul] at hy
@@ -469,7 +415,7 @@ theorem d4t2_alpha_lattice
     rw [mul_smul, hw₀, smul_neg, neg_neg]
   have hst : ∀ b ∈ ({f, e₁, e₂} : Set (Fin Tag.E6.rank → ZMod 3)),
       w * w₀ ∈ charStabilizer (triChar b) := fun b hb =>
-    twMem_charStabilizer_triChar.2 fun x => by
+    KC.E6RegPair.mem_charStabilizer_iff.2 fun x => by
       have h := hv b hb x
       rw [hperm, twTriPairing_neg] at h
       exact neg_inj.1 h

@@ -15,6 +15,11 @@ import CFSG.HardMathSupport.Solomon.Proving.GLBCoreNormalizer
 import CFSG.GroupTheory.PRankLeOfSylowLe
 import CFSG.GroupTheory.PRankZeroOfPrimeNotDvd
 import CFSG.LocalAnalysis.UniquenessCase.PartOne.Section8.Eight7xKAutL34Conj
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating.Simple
+import CFSG.Shared.CharacterTheory.Burnside
+import CFSG.Shared.LocalAnalysis.UniquenessCase.PartOne.Section8.BarOutInner
+import CFSG.Shared.LocalAnalysis.UniquenessCase.PartOne.Section8.BarOutInner_2
 
 public section
 
@@ -32,10 +37,6 @@ open scoped commutatorElement
 @[expose] noncomputable def barFixed {G : Type} [Group G] (L : Subgroup G) (y : G) :
     Subgroup (Bar2 L) :=
   MonoidHom.eqLocus (barConjAut (L := L) y).toMonoidHom (MonoidHom.id (Bar2 L))
-
-private theorem r876fl_normalizerMonoidHom_apply_coe {G : Type} [Group G] (L : Subgroup G)
-    (n : Subgroup.normalizer (L : Set G)) (x : ↥L) :
-    (((Subgroup.normalizerMonoidHom L) n) x : G) = (n : G) * (x : G) * (n : G)⁻¹ := rfl
 
 private lemma r876fl_mulAut_zpow_apply_of_fixed {M : Type*} [Mul M] (f : MulAut M) (q : M)
     (h : f q = q) (k : ℤ) : (f ^ k) q = q := by
@@ -131,7 +132,7 @@ theorem r876_fixed_lift {G : Type} [Group G] [Finite G] {L : Subgroup G} {y : G}
     change ((Subgroup.normalizerMonoidHom L) n) c = c at hcg
     have hg' : y * (c : G) * y⁻¹ = (c : G) := by
       have := congrArg (fun z : ↥L => (z : G)) hcg
-      rwa [r876fl_normalizerMonoidHom_apply_coe] at this
+      rwa [actN_mk_coe] at this
     calc (c : G) * y = (y * (c : G) * y⁻¹) * y := by rw [hg']
       _ = y * (c : G) := by group
   · intro q hq
@@ -240,13 +241,6 @@ private theorem r876_ne_bot {G : Type} [Group G] [Finite G] {X P : Subgroup G}
   rw [hEP, Subgroup.card_bot] at hEcard
   norm_num at hEcard
 
-private theorem r876eq_pCore_bot {G : Type} [Group G] {X : Subgroup G}
-    (h : pCoreOf 2 X = ⊥) : CFSG.pCore 2 ↥X = ⊥ := by
-  have h' : (CFSG.pCore 2 ↥X).map X.subtype = (⊥ : Subgroup ↥X).map X.subtype := by
-    rw [Subgroup.map_bot]
-    simpa [CFSG.Open.pCoreOf] using h
-  exact Subgroup.map_injective X.subtype_injective h'
-
 private noncomputable def r876eq_bar2_self {G : Type} [Group G] {X : Subgroup G}
     (h : CFSG.pCore 2 ↥X = ⊥) : Bar2 X ≃* ↥X :=
   (QuotientGroup.quotientMulEquivOfEq h).trans QuotientGroup.quotientBot
@@ -254,7 +248,7 @@ private noncomputable def r876eq_bar2_self {G : Type} [Group G] {X : Subgroup G}
 theorem r876_equiv {G : Type} [Group G] [Finite G] {D : Data G} (h873 : R873 D)
     {L X H : Subgroup G} (hmin : MinCex869 D L X H) : Nonempty (↥X ≃* Bar2 L) := by
   have hsup : X ⊔ pCoreOf 2 L = L := hmin.hyp.2.2.1
-  have hpcX : CFSG.pCore 2 ↥X = ⊥ := r876eq_pCore_bot (h873 L X H hmin).2
+  have hpcX : CFSG.pCore 2 ↥X = ⊥ := Quasithin.S153G93D.pCore_eq_bot_of_pCoreOf (h873 L X H hmin).2
   obtain ⟨e⟩ := nonempty_bar2_equiv_of_sup_pCore L X hsup
   exact ⟨(r876eq_bar2_self hpcX).symm.trans e⟩
 
@@ -344,7 +338,7 @@ theorem r876_factorization {G : Type} [Group G] [Finite G] {L X : Subgroup G}
   obtain ⟨n, hn⟩ := (CFSG.pCore_isPGroup (p := 2) (G := ↥L)).exists_card_eq
   rw [hcard, hn, Nat.factorization_mul (by norm_num) (pow_ne_zero n (by norm_num)),
     Nat.factorization_pow]
-  simp only [Finsupp.coe_add, Pi.add_apply, Finsupp.coe_smul, Pi.smul_apply, smul_eq_mul]
+  simp only [FunLike.coe_add, Pi.add_apply, FunLike.coe_smul, Pi.smul_apply, smul_eq_mul]
   have h1 : (20160 : ℕ).factorization 3 = 2 := by
     rw [Nat.factorization_def _ Nat.prime_three]
     rw [show 20160 = 3 ^ 2 * 2240 by norm_num,
@@ -446,15 +440,6 @@ theorem r876_sylowU {G : Type} [Group G] [Finite G] {D : Data G} (h63 : UC6.R6_3
   rw [hEl]
   exact r876su_conj_mem_uniqueSet hE₀U (hLM hlL)
 
-private theorem r876rk_exists_E9 {G : Type} [Group G] [Finite G] {B : Subgroup G}
-    (hB : 2 ≤ CFSG.Open.pRank 3 B) :
-    ∃ E : Subgroup G, E ≤ B ∧ IsElemAbelian 3 E ∧ Nat.card E = 3 ^ 2 := by
-  let S : Sylow 3 ↥B := default
-  let P : Subgroup G := (S : Subgroup ↥B).map B.subtype
-  have hP : IsSylowOf 3 P B := ⟨S, rfl⟩
-  obtain ⟨E, hEP, hEab, hEcard⟩ := r876_exists_E9 (X := B) (P := P) hP hB
-  exact ⟨E, hEP.trans hP.le, hEab, hEcard⟩
-
 private theorem r876rk_normalizer_Y_le {G : Type} [Group G] {M Z Y : Subgroup G} {g : G}
     (hY : Y = Z.map (MulAut.conj g⁻¹).toMonoidHom)
     (hZN : Subgroup.normalizer (Z : Set G) ≤ M) :
@@ -479,7 +464,7 @@ theorem r876_rank {G : Type} [Group G] [Finite G] {M L Z Y : Subgroup G} {g : G}
   by_contra hle
   rw [not_le] at hle
   have hB : 2 ≤ CFSG.Open.pRank 3 (Subgroup.centralizer (Y : Set G) ⊓ L) := by omega
-  obtain ⟨E, hEB, -, hEcard⟩ := r876rk_exists_E9 hB
+  obtain ⟨E, hEB, -, hEcard⟩ := GLTheoremB.MovingAround.Claims135.exists_plane_of_two_le_pRank hB
   have hEL : E ≤ L := hEB.trans inf_le_right
   have hECY : E ≤ Subgroup.centralizer (Y : Set G) := hEB.trans inf_le_left
   have hE9 : Nat.card E = 9 := by rw [hEcard]; norm_num
@@ -703,27 +688,11 @@ private theorem r876red_conj_of_mk_eq {L' : Type} [Group L'] [Finite L'] {N : Su
     rw [hcardS]
     have hNne : Nat.card N ≠ 0 :=
       (Nat.card_pos_iff.mpr ⟨⟨1, N.one_mem⟩, inferInstance⟩).ne'
-    rw [Nat.factorization_mul (by norm_num) hNne, Finsupp.add_apply,
+    rw [Nat.factorization_mul (by norm_num) hNne, add_apply,
       Nat.Prime.factorization_self Nat.prime_three, Nat.factorization_eq_zero_of_not_dvd hN]
   obtain ⟨l, -, hl⟩ := r876red_sylow_conj (S := S) hfactS hAS hBS
     (by rw [Nat.card_zpowers, ha]) (by rw [Nat.card_zpowers, hb])
   exact ⟨l, hl⟩
-
-private theorem r876red_generator {G : Type} [Group G] [Finite G] {Z : Subgroup G}
-    (hZ3 : Nat.card Z = 3) : ∃ z ∈ Z, orderOf z = 3 ∧ Z = Subgroup.zpowers z := by
-  have hnt : Nontrivial Z := Finite.one_lt_card_iff_nontrivial.mp (by omega)
-  obtain ⟨⟨z, hzZ⟩, hz1'⟩ := exists_ne (1 : Z)
-  have hz1 : z ≠ 1 := fun h => hz1' (Subtype.ext h)
-  have hz3 : z ^ 3 = 1 := by
-    have h := pow_card_eq_one' (G := Z) (x := ⟨z, hzZ⟩)
-    rw [hZ3] at h
-    exact congrArg Subtype.val h
-  have hord : orderOf z = 3 := orderOf_eq_prime hz3 hz1
-  refine ⟨z, hzZ, hord, ?_⟩
-  symm
-  apply Subgroup.eq_of_le_of_card_ge (Subgroup.zpowers_le.mpr hzZ)
-  rw [Nat.card_zpowers, hord]
-  exact le_of_eq hZ3
 
 private theorem r876red_conj_zpowers {G : Type} [Group G] [Finite G] {L : Subgroup G}
     (hshape : IsL3 (Bar2 L) 2)
@@ -809,7 +778,7 @@ private theorem r876red_assemble {G : Type} [Group G] [Finite G] {M L Z Y : Subg
     obtain ⟨n, rfl⟩ := Subgroup.mem_zpowers_iff.mp hh
     exact (Commute.zpow_left (show Commute z0 y from hz0comm.symm) n).eq
 
-private theorem r876red_main {G : Type} [Group G] [Finite G] {M L Z Y : Subgroup G} {g : G}
+public theorem r876red_main {G : Type} [Group G] [Finite G] {M L Z Y : Subgroup G} {g : G}
     (c : Cfg0876 M L Z Y g) {y : G} (hy : y ∈ Y) (hy1 : y ≠ 1)
     (h3 : 3 ∣ Nat.card (barFixed L y)) : ∃ (Z' : Subgroup G) (g' : G), Cfg876 M L Z' Y g' := by
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
@@ -854,37 +823,6 @@ private theorem r876red_main {G : Type} [Group G] [Finite G] {M L Z Y : Subgroup
     hYzp (c.loc.le l.2) hlG
 
 
-theorem r876_reduce {G : Type} [Group G] [Finite G] {M L Z Y : Subgroup G} {g : G}
-    (c : Cfg0876 M L Z Y g) {y : G} (hy : y ∈ Y) (hy1 : y ≠ 1)
-    (h3 : 3 ∣ Nat.card (barFixed L y)) : ∃ (Z' : Subgroup G) (g' : G), Cfg876 M L Z' Y g' := by
-  exact r876red_main c hy hy1 h3
-
-private theorem r876sym_map_conj_mulAut {G : Type} [Group G] (φ : MulAut G) (h : G) (M : Subgroup G) :
-    (M.map (MulAut.conj h).toMonoidHom).map φ.toMonoidHom =
-      (M.map φ.toMonoidHom).map (MulAut.conj (φ h)).toMonoidHom := by
-  have hcomp : φ.toMonoidHom.comp (MulAut.conj h).toMonoidHom =
-      (MulAut.conj (φ h)).toMonoidHom.comp φ.toMonoidHom := by
-    ext x
-    simp only [MonoidHom.comp_apply, MulEquiv.coe_toMonoidHom, MulAut.conj_apply,
-      map_mul, map_inv]
-  rw [Subgroup.map_map, hcomp]
-  exact (Subgroup.map_map M ((MulAut.conj (φ h)).toMonoidHom) (φ.toMonoidHom)).symm
-
-private theorem r876sym_map_conj_conj_inv {G : Type} [Group G] (a : G) (M : Subgroup G) :
-    (M.map (MulAut.conj a).toMonoidHom).map (MulAut.conj a⁻¹).toMonoidHom = M := by
-  have hcomp : (MulAut.conj a⁻¹).toMonoidHom.comp (MulAut.conj a).toMonoidHom =
-      MonoidHom.id G := by
-    ext x
-    simp only [MonoidHom.comp_apply, MonoidHom.id_apply, MulEquiv.coe_toMonoidHom,
-      MulAut.conj_apply, inv_inv]
-    group
-  rw [Subgroup.map_map, hcomp, Subgroup.map_id]
-
-private theorem r876sym_map_normalizer {G : Type} [Group G] (φ : MulAut G) (H : Subgroup G) :
-    (Subgroup.normalizer (H : Set G)).map φ.toMonoidHom =
-      Subgroup.normalizer ((H.map φ.toMonoidHom : Subgroup G) : Set G) :=
-  Subgroup.map_equiv_normalizer_eq H φ
-
 private theorem r876sym_bar2_map_conj {G : Type} [Group G] (a : G) (H : Subgroup G) :
     Nonempty (Bar2 H ≃* Bar2 (H.map (MulAut.conj a).toMonoidHom)) :=
   ⟨QuotientGroup.congr (CFSG.pCore 2 ↥H)
@@ -907,12 +845,12 @@ private theorem r876sym_mem_uniqueSet_map_mulAut {G : Type} [Group G] [Finite G]
     have hkφ : X.map φ.toMonoidHom ≤
         (M.map φ.toMonoidHom).map (MulAut.conj (φ k)).toMonoidHom := by
       have h := Subgroup.map_mono (f := φ.toMonoidHom) hk
-      rwa [r876sym_map_conj_mulAut φ k M] at h
+      rwa [uc22pdiag_map_map_conj φ k M] at h
     have hkey := H (φ k) hkφ
-    rw [← r876sym_map_conj_mulAut φ k M] at hkey
+    rw [← uc22pdiag_map_map_conj φ k M] at hkey
     exact Subgroup.map_injective φ.injective hkey
   · intro H h hh
-    have hthis := r876sym_map_conj_mulAut φ (φ.symm h) M
+    have hthis := uc22pdiag_map_map_conj φ (φ.symm h) M
     simp only [MulEquiv.apply_symm_apply] at hthis
     have hh' : X ≤ M.map (MulAut.conj (φ.symm h)).toMonoidHom := by
       rw [← hthis] at hh
@@ -927,7 +865,7 @@ theorem r876_cfg_symm {G : Type} [Group G] [Finite G] {M L Z Y : Subgroup G} {g 
       g⁻¹ := by
   have hnorm : M.map (MulAut.conj g⁻¹).toMonoidHom ≤
       Subgroup.normalizer ((L.map (MulAut.conj g⁻¹).toMonoidHom : Subgroup G) : Set G) := by
-    rw [← r876sym_map_normalizer (MulAut.conj g⁻¹) L]
+    rw [← spUCited_normalizer_map_eq (MulAut.conj g⁻¹) L]
     exact Subgroup.map_mono (f := (MulAut.conj g⁻¹).toMonoidHom) c.base.loc.norm
   have hZY' : Z ≤ Subgroup.centralizer (Y : Set G) := by
     intro z hz
@@ -935,13 +873,13 @@ theorem r876_cfg_symm {G : Type} [Group G] [Finite G] {M L Z Y : Subgroup G} {g 
     intro y hy
     exact ((Subgroup.mem_centralizer_iff.mp (c.hZY hy)) z hz).symm
   have hZN : Subgroup.normalizer (Y : Set G) ≤ M.map (MulAut.conj g⁻¹).toMonoidHom := by
-    rw [c.base.hY, ← r876sym_map_normalizer (MulAut.conj g⁻¹) Z]
+    rw [c.base.hY, ← spUCited_normalizer_map_eq (MulAut.conj g⁻¹) Z]
     exact Subgroup.map_mono (f := (MulAut.conj g⁻¹).toMonoidHom) c.base.loc.hZN
   have hsyl : ∀ E : Subgroup G, E ≤ L.map (MulAut.conj g⁻¹).toMonoidHom →
       Nat.card E = 9 → E ∈ uniqueSet (M.map (MulAut.conj g⁻¹).toMonoidHom) := by
     intro E hE hEcard
     have hL : (L.map (MulAut.conj g⁻¹).toMonoidHom).map (MulAut.conj g).toMonoidHom = L := by
-      simpa only [inv_inv] using r876sym_map_conj_conj_inv g⁻¹ L
+      simpa only [inv_inv] using wj_map_conj_map_conj_inv g⁻¹ L
     have hE₁L : E.map (MulAut.conj g).toMonoidHom ≤ L := by
       have h := Subgroup.map_mono (f := (MulAut.conj g).toMonoidHom) hE
       rwa [hL] at h
@@ -952,7 +890,7 @@ theorem r876_cfg_symm {G : Type} [Group G] [Finite G] {M L Z Y : Subgroup G} {g 
     have hm : (E.map (MulAut.conj g).toMonoidHom).map (MulAut.conj g⁻¹).toMonoidHom ∈
         uniqueSet (M.map (MulAut.conj g⁻¹).toMonoidHom) :=
       (r876sym_mem_uniqueSet_map_mulAut (MulAut.conj g⁻¹)).mpr hmem
-    rwa [r876sym_map_conj_conj_inv g E] at hm
+    rwa [wj_map_conj_map_conj_inv g E] at hm
   refine ⟨⟨⟨?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_⟩, ?_, ?_, ?_⟩, ?_⟩
   · exact CFSG.LocalAnalysis.RankThreeTheoremC.rankThreeIsMaxTwoLocal_map c.base.loc.maxLocal
       (MulAut.conj g⁻¹)
@@ -978,7 +916,7 @@ theorem r876_cfg_symm {G : Type} [Group G] [Finite G] {M L Z Y : Subgroup G} {g 
     exact inv_mem hmM
   · have hZY : Y.map (MulAut.conj g).toMonoidHom = Z := by
       rw [c.base.hY]
-      simpa only [inv_inv] using r876sym_map_conj_conj_inv g⁻¹ Z
+      simpa only [inv_inv] using wj_map_conj_map_conj_inv g⁻¹ Z
     rw [inv_inv]
     exact hZY.symm
   · exact hZY'.trans ((Subgroup.centralizer_le_normalizer (Y : Set G)).trans hZN)
@@ -1001,29 +939,6 @@ private theorem r876a5_center_eq_bot_of_simple_of_nat_card {B : Type} [Group B] 
     obtain ⟨a, b, hab⟩ := hnonab
     exact hab (Subgroup.mem_center_iff.mp (h ▸ Subgroup.mem_top a) b).symm
 
-private theorem r876a5_conj_injective_of_center_eq_bot {B : Type} [Group B]
-    (hZ : Subgroup.center B = ⊥) :
-    Function.Injective (MulAut.conj : B →* MulAut B) := by
-  rw [← MonoidHom.ker_eq_bot_iff]
-  have hker : (MulAut.conj : B →* MulAut B).ker = Subgroup.center B := by
-    ext x
-    rw [MonoidHom.mem_ker, Subgroup.mem_center_iff]
-    constructor
-    · intro h y
-      have h' : (MulAut.conj x) y = y := by rw [h]; rfl
-      rw [MulAut.conj_apply] at h'
-      have : x * y = y * x := by
-        calc x * y = (x * y * x⁻¹) * x := by group
-          _ = y * x := by rw [h']
-      exact this.symm
-    · intro h
-      ext y
-      rw [MulAut.conj_apply]
-      have := h y
-      calc x * y * x⁻¹ = (y * x) * x⁻¹ := by rw [← this]
-        _ = y := by group
-  rw [hker, hZ]
-
 private theorem r876a5_centralizer_conj_psl_three_four {B : Type} [Group B] [Finite B]
     (hL : CFSG.Blueprint.LieModel B .PSL 3 2 2) (s : B) (hs : orderOf s = 3) :
     Group.IsSolvable ↥(Subgroup.centralizer ({MulAut.conj s} : Set (MulAut B))) := by
@@ -1034,7 +949,7 @@ private theorem r876a5_centralizer_conj_psl_three_four {B : Type} [Group B] [Fin
     r876a5_center_eq_bot_of_simple_of_nat_card hsimp
       (CFSG.Blueprint.LieModel.card_psl_three_four hL)
   have hcj : Function.Injective (MulAut.conj : B →* MulAut B) :=
-    r876a5_conj_injective_of_center_eq_bot hZ
+    conj_inj_of_center_bot hZ
   let Bc : Subgroup (MulAut B) := Subgroup.centralizer ({MulAut.conj s} : Set (MulAut B))
   let I : Subgroup (MulAut B) :=
     (Subgroup.centralizer ({s} : Set B)).map (MulAut.conj : B →* MulAut B)
@@ -1046,11 +961,11 @@ private theorem r876a5_centralizer_conj_psl_three_four {B : Type} [Group B] [Fin
     rw [Subgroup.card_map_of_injective (f := (MulAut.conj : B →* MulAut B)) hcj]
     exact card_centralizer_of_orderOf_three_psl_three_four hL hs
   have hIsolv : Group.IsSolvable ↥I := by
-    refine CFSG.Quasithin.C41Pf.isSolvable_of_card_eq_pow_mul_pow (p := 3) (q := 2)
+    refine SignalizerFunctorTheorem.NearModels.isSolvable_of_natCard (p := 3) (q := 2)
       (a := 2) (b := 0) Nat.prime_three Nat.prime_two (by norm_num) ?_
     rw [hIcard]; norm_num
   have hOutsolv : Group.IsSolvable (CFSG.ComponentClassification.OuterAutomorphisms.Outer B) := by
-    refine CFSG.Quasithin.C41Pf.isSolvable_of_card_eq_pow_mul_pow (p := 2) (q := 3)
+    refine SignalizerFunctorTheorem.NearModels.isSolvable_of_natCard (p := 2) (q := 3)
       (a := 2) (b := 1) Nat.prime_two Nat.prime_three (by norm_num) ?_
     rw [card_outer_psl_three_four hL]; norm_num
   have hker : ((QuotientGroup.mk'
@@ -1081,13 +996,6 @@ private theorem r876a5_centralizer_conj_psl_three_four {B : Type} [Group B] [Fin
   exact Group.isSolvable_of_ker_le_range (Subgroup.inclusion hIle)
     ((QuotientGroup.mk'
       (CFSG.ComponentClassification.OuterAutomorphisms.inner B)).comp Bc.subtype) hker
-
-private theorem r876a5_alt5_not_solvable : ¬ Group.IsSolvable (alternatingGroup (Fin 5)) := by
-  have : Group.IsPerfect (alternatingGroup (Fin 5)) :=
-    ⟨commutator_alternatingGroup_eq_top (by simp)⟩
-  have : Nontrivial (alternatingGroup (Fin 5)) :=
-    alternatingGroup.nontrivial_of_three_le_card (by simp)
-  exact Group.IsPerfect.not_isSolvable (alternatingGroup (Fin 5))
 
 theorem r876_a5 {G : Type} [Group G] [Finite G] {M L Z Y : Subgroup G} {g : G}
     (c : Cfg876 M L Z Y g) {y : G} (hy : y ∈ Y) (hy1 : y ≠ 1)
@@ -1253,7 +1161,7 @@ theorem r876_a5 {G : Type} [Group G] [Finite G] {M L Z Y : Subgroup G} {g : G}
         (QuotientGroup.quotientKerEquivRange Φ).injective
     have : Group.IsSolvable (alternatingGroup (Fin 5)) :=
       Group.isSolvable_of_surjective hlift_surj
-    exact r876a5_alt5_not_solvable this
+    exact not_isSolvable_alternatingGroup_five this
   ·
     have hΦrange_eq : Φ.range = (f.ker).map Φ := by
       apply le_antisymm
@@ -1699,48 +1607,6 @@ theorem r876_73a {G : Type} [Group G] [Finite G] {M L Z Y : Subgroup G} {g : G}
 
 open CFSG.ComponentClassification.OuterAutomorphisms (Outer)
 
-private theorem r876b_barAction_eq_conj_mk {G : Type} [Group G] {K : Subgroup G} {y : G}
-    (hyK : y ∈ K) :
-    barAction K ⟨y, Subgroup.le_normalizer hyK⟩ =
-      MulAut.conj (QuotientGroup.mk ⟨y, hyK⟩) := by
-  apply MulEquiv.ext
-  intro x
-  obtain ⟨k, rfl⟩ := QuotientGroup.mk_surjective x
-  rw [barAction_mk, MulAut.conj_apply, ← QuotientGroup.mk_inv, ← QuotientGroup.mk_mul,
-    ← QuotientGroup.mk_mul]
-  rfl
-
-private theorem r876b_mem_pCoreOf_commutator_of_barAction_eq_one {G : Type} [Group G]
-    {K : Subgroup G} {d k : G} (hdN : d ∈ Subgroup.normalizer (K : Set G)) (hk : k ∈ K)
-    (hd : barAction K ⟨d, hdN⟩ = 1) :
-    d * k * d⁻¹ * k⁻¹ ∈ pCoreOf 2 K := by
-  have hconj : d * k * d⁻¹ ∈ K := (Subgroup.mem_normalizer_iff.mp hdN k).mp hk
-  have hmem : d * k * d⁻¹ * k⁻¹ ∈ K := K.mul_mem hconj (K.inv_mem hk)
-  have h1 : (QuotientGroup.mk ⟨d * k * d⁻¹, hconj⟩ : Bar2 K) =
-      QuotientGroup.mk ⟨k, hk⟩ := by
-    have h := barAction_mk K ⟨d, hdN⟩ ⟨k, hk⟩
-    rw [hd] at h
-    have h' : ((Subgroup.normalizerMonoidHom K ⟨d, hdN⟩) ⟨k, hk⟩) =
-        ⟨d * k * d⁻¹, hconj⟩ := Subtype.ext rfl
-    rw [h'] at h
-    simpa using h.symm
-  have h2 : (QuotientGroup.mk (⟨d * k * d⁻¹ * k⁻¹, hmem⟩ : ↥K) : Bar2 K) = 1 := by
-    have h3 : (⟨d * k * d⁻¹ * k⁻¹, hmem⟩ : ↥K) =
-        ⟨d * k * d⁻¹, hconj⟩ * ⟨k, hk⟩⁻¹ := Subtype.ext (by simp [mul_assoc])
-    rw [h3, QuotientGroup.mk_mul, QuotientGroup.mk_inv, h1]
-    simp
-  have hmemCore : (⟨d * k * d⁻¹ * k⁻¹, hmem⟩ : ↥K) ∈ CFSG.pCore 2 ↥K :=
-    (QuotientGroup.eq_one_iff (N := CFSG.pCore 2 ↥K) _).mp h2
-  exact (CFSG.mem_openPCoreOf_iff (p := 2) (H := K)
-    ⟨d * k * d⁻¹ * k⁻¹, hmem⟩).mpr hmemCore
-
-private theorem r876b_bar2_conj_equiv {G : Type} [Group G] (g : G) (K : Subgroup G) :
-    Nonempty (Bar2 K ≃* Bar2 (K.map (MulAut.conj g).toMonoidHom)) :=
-  ⟨QuotientGroup.congr (CFSG.pCore 2 ↥K)
-    (CFSG.pCore 2 ↥(K.map (MulAut.conj g).toMonoidHom))
-    (MulEquiv.subgroupMap (MulAut.conj g) K)
-    (CFSG.pCore_map_iso 2 (MulEquiv.subgroupMap (MulAut.conj g) K))⟩
-
 private theorem r876b_mem_inner_of_isPGroup_seven {X : Type} [Group X] [Finite X]
     {φ : MulAut X} (hφ : IsPGroup 7 (Subgroup.zpowers φ))
     (hOut : ¬ 7 ∣ Nat.card (Outer X)) : φ ∈ inner X := by
@@ -1799,7 +1665,7 @@ theorem r876_73b {G : Type} [Group G] [Finite G] {M L Z Y : Subgroup G} {g : G}
       pCoreOf 2 (L.map (MulAut.conj g⁻¹).toMonoidHom) := by
   let Lg : Subgroup G := L.map (MulAut.conj g⁻¹).toMonoidHom
   have hshape : CFSG.Blueprint.LieModel (Bar2 Lg) .PSL 3 2 2 := by
-    obtain ⟨eBar⟩ := r876b_bar2_conj_equiv g⁻¹ L
+    obtain ⟨eBar⟩ := r876sym_bar2_map_conj g⁻¹ L
     exact CFSG.Blueprint.LieModel.of_mulEquiv eBar
       (show CFSG.Blueprint.LieModel (Bar2 L) .PSL 3 2 2 from c.base.loc.shape)
   have hcardOut : Nat.card (Outer (Bar2 Lg)) = 12 := card_outer_psl_three_four hshape
@@ -1888,7 +1754,7 @@ theorem r876_73b {G : Type} [Group G] [Finite G] {M L Z Y : Subgroup G} {g : G}
       rw [barConjAut_of_mem haN, barConjAut_of_mem hyN, ← map_mul, ← map_mul, hnmy]
     have hbarY : barConjAut (L := Lg) y = MulAut.conj yb := by
       rw [barConjAut_of_mem hyN]
-      exact r876b_barAction_eq_conj_mk hyLg
+      exact UC22.barAction_eq_conj_mk hyLg
     have hZY : ā * yb = yb * ā := by
       have h2 : MulAut.conj ā * MulAut.conj yb = MulAut.conj yb * MulAut.conj ā := by
         rw [hā, ← hbarY]
@@ -1919,7 +1785,7 @@ theorem r876_73b {G : Type} [Group G] [Finite G] {M L Z Y : Subgroup G} {g : G}
   have hd : barAction Lg ⟨a, hAN ha⟩ = 1 := by
     rw [← barConjAut_of_mem (L := Lg) (hAN ha)]
     exact htriv a ha
-  have hmem := r876b_mem_pCoreOf_commutator_of_barAction_eq_one (K := Lg) (hAN ha) hl hd
+  have hmem := UC22.mem_openPCoreOf_commutator_of_barAction_eq_one (K := Lg) (hAN ha) hl hd
   simpa only [commutatorElement_def] using hmem
 
 private def r876c_fixedSub {K A : Type} [Group K] [Group A] (α : A →* MulAut K) : Subgroup K where
@@ -1938,11 +1804,6 @@ private theorem r876c_mem_fixedSub {K A : Type} [Group K] [Group A] (α : A →*
     {c : K} : c ∈ r876c_fixedSub α ↔ ∀ a : A, α a c = c :=
   Iff.rfl
 
-private theorem r876c_mem_pCore_iff {G : Type} [Group G] {L : Subgroup G} {x : ↥L} :
-    x ∈ CFSG.pCore 2 ↥L ↔ (x : G) ∈ CFSG.Open.pCoreOf 2 L := by
-  rw [CFSG.Open.pCoreOf]
-  exact (Subgroup.mem_map_iff_mem (f := L.subtype) L.subtype_injective).symm
-
 private theorem r876c_barConjAut_eq_one {G : Type} [Group G] {L : Subgroup G} {x : G}
     (hx : x ∈ Subgroup.normalizer (L : Set G))
     (h : ∀ y ∈ L, ⁅x, y⁆ ∈ CFSG.Open.pCoreOf 2 L) :
@@ -1952,7 +1813,7 @@ private theorem r876c_barConjAut_eq_one {G : Type} [Group G] {L : Subgroup G} {x
   intro q
   obtain ⟨y, rfl⟩ := QuotientGroup.mk_surjective q
   show barAction L ⟨x, hx⟩ (QuotientGroup.mk y) = QuotientGroup.mk y
-  rw [barAction_mk, QuotientGroup.eq_iff_div_mem, r876c_mem_pCore_iff]
+  rw [barAction_mk, QuotientGroup.eq_iff_div_mem, Quasithin.H13.KGFFZ.mem_pCore_iff']
   simpa [Subgroup.coe_div, Subgroup.normalizerMonoidHom_apply_apply_coe, div_eq_mul_inv,
     commutatorElement_def] using h y y.2
 
@@ -2153,7 +2014,7 @@ theorem r876_mem_uniqueSet {G : Type} [Group G] [Finite G] {D : Data G} (hK : K7
       norm_num
     · rw [h21]
       norm_num
-  obtain ⟨Z', g', c⟩ := r876_reduce c0 hyY hy1 h3dvd
+  obtain ⟨Z', g', c⟩ := r876red_main c0 hyY hy1 h3dvd
   rcases hfix with ⟨⟨e⟩⟩ | hF
   ·
     have hcs := r876_cfg_symm c
@@ -2192,7 +2053,7 @@ theorem r876_of_inputs {G : Type} [Group G] [Finite G] (D : Data G) (h63 : UC6.R
     (r876_ne_bot hQX hX2)
   have hZrank : 1 ≤ CFSG.Open.pRank 3 Z := by
     rw [CFSG.SectionRank.pRank_eq_pRank_top_subgroup Z]
-    exact CFSG.one_le_pRank_of_dvd_card Nat.prime_three (by simp [hZ3])
+    exact PartTwo.s15_Three_one_le_pRank_of_dvd Nat.prime_three (by simp [hZ3])
   have hZN : Subgroup.normalizer (Z : Set G) ≤ D.M :=
     (CFSG.RankThreeCoreUniqueness.Helpers.gamma_normalizer_le 1 3 (Q ⊓ X) Z hZP hZrank).trans
       (h874 L X H hmin Q hQ hQX).2

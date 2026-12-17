@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.ComponentInitial.FourGroupOddUnitary
 public import CFSG.LocalAnalysis.ComponentInitial.QuaternionMatrices
 public import CFSG.LocalAnalysis.ComponentInitial.UnitaryHigherScalarSquareField
+import CFSG.Mathlib.Algebra.Module.Submodule.Ker
 
 public noncomputable section
 
@@ -55,7 +56,7 @@ theorem exists_four_of_linearMap (hn : 0 < n) (A : GL (Fin n) K)
   have hmatone : LinearMap.toMatrix' (1 : Module.End K (Fin n → K)) = 1 :=
     LinearMap.toMatrix'_id
   have hmatA : LinearMap.toMatrix' (Matrix.toLin' (A : Matrix (Fin n) (Fin n) K)) = A :=
-    LinearMap.toMatrix'_toLin' _
+    Matrix.toMatrix'_mulVecLin _
   let x' : SpecialLinearGroup (Fin n) K := ⟨LinearMap.toMatrix' x, by
     rw [LinearMap.det_toMatrix', hxd]⟩
   let y' : SpecialLinearGroup (Fin n) K := ⟨LinearMap.toMatrix' y, by
@@ -289,8 +290,8 @@ theorem odd_scalar_square_linear_centralizer_projective_four_group {K : Type} [F
   have hff : f * f = (d : K) • 1 := by
     have e : Matrix.toLin' ((A : Matrix (Fin n) (Fin n) K) * (A : Matrix (Fin n) (Fin n) K)) =
         f * f :=
-      Matrix.toLin'_mul _ _
-    rw [← e, hA, map_smul, Matrix.toLin'_one]
+      Matrix.mulVecLin_mul _ _
+    rw [← e, hA, map_smul, Matrix.toLin'_apply', Matrix.mulVecLin_one]
     rfl
   have hfin : finrank K (Fin n → K) = n := Module.finrank_fin_fun K
   by_cases hsq : ∃ l : K, l ^ 2 = d

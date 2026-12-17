@@ -1,7 +1,9 @@
 module
 
 public import CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.FrameCaseII206Dec
-public import CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.FrameAEmptyPf8Alpha
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.ClassicalInvolution.Asc77.AscOddCoreNormalEng
+public import CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.FrameAEmptyPf1
 
 public section
 
@@ -27,7 +29,7 @@ theorem mem_closure_pair_iff_inZ {y : G} (hz2 : z * z = 1) (ht2 : t * t = 1)
     (hzt : z * t = t * z) : y ∈ Subgroup.closure ({t, z} : Set G) ↔ InZ z t y := by
   constructor
   · intro hy
-    rcases mem_closure_pair_cases ht2 hz2 hzt.symm hy with h | h | h | h
+    rcases mem_klein_cases ht2 hz2 hzt.symm hy with h | h | h | h
     · exact Or.inl h
     · exact Or.inr (Or.inr (Or.inl h))
     · exact Or.inr (Or.inl h)
@@ -73,10 +75,10 @@ theorem Std20Frame.exists_mul_oddCore_of_mem_M {c : G}
   have hKX : K ≤ X := le_sec20X_left
   have hK'X : K' ≤ X := le_sec20X_right
   have hOK : oddCoreOf K ≤ oddCoreOf X :=
-    le_oddCoreOf_of_normalizes ((oddCoreOf_le_self K).trans hKX)
+    S1911.le_oddCoreOf_of_le_of_odd ((oddCoreOf_le_self K).trans hKX)
       (fun y hy => mem_normalizer_oddCore_of_mem_normalizer (hXN hy).1) (oddCoreOf_odd_natCard K)
   have hOK' : oddCoreOf K' ≤ oddCoreOf X :=
-    le_oddCoreOf_of_normalizes ((oddCoreOf_le_self K').trans hK'X)
+    S1911.le_oddCoreOf_of_le_of_odd ((oddCoreOf_le_self K').trans hK'X)
       (fun y hy => mem_normalizer_oddCore_of_mem_normalizer (hXN hy).2) (oddCoreOf_odd_natCard K')
   have hKKN : K ⊔ K' ≤ Subgroup.normalizer ((oddCoreOf X : Subgroup G) : Set G) := fun y hy =>
     mem_normalizer_oddCore_of_mem_normalizer (Subgroup.le_normalizer ((sup_le hKX hK'X) hy))

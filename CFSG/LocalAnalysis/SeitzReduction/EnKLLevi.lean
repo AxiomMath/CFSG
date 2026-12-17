@@ -23,7 +23,7 @@ theorem IsA2PlaneKernel.le_of_isQuasisimple {X : Type*} [Group X] {t : X} {a : �
   · have : (H.subgroupOf L).Normal := ⟨fun x hx g => by
       rw [Subgroup.mem_subgroupOf] at hx ⊢
       exact hHn g g.2 x hx⟩
-    rcases CFSG.LieType.CurtisTits.le_center_or_eq_top_of_isQuasisimple hLq (H.subgroupOf L)
+    rcases HardMathSupport.Solomon.Coordinator.ChevQ.E6Three.shiftQs_normal_dichotomy hLq (H.subgroupOf L)
       with h | h
     · left
       intro x hx
@@ -116,7 +116,7 @@ private theorem exists_not_commute_pinnedElt_single [CharP K 2] {i j : Fin τ.ra
   have hne : (Pi.single i 1 : Fin τ.rank → ℤ) ≠ Pi.single j 1 :=
     fun h => hij (single_eq_single_iff.1 h)
   have h3 := commutatorElement_pinnedX_of_oddDerivLaced (CharP.cast_eq_zero K 2) hlaced
-    (isRoot_single τ i) (isRoot_single τ j) hne (single_ne_neg_single' i j) hroot 1 1
+    (isRoot_single τ i) (isRoot_single τ j) hne (LieType.Steinberg.Adjoint.single_ne_neg_single_of i j) hroot 1 1
   rw [h3] at h2
   have hp : pinnedX τ K (Pi.single i 1 + Pi.single j 1) (1 : K) = 1 := by
     simpa using h2
@@ -186,7 +186,7 @@ theorem le_highRadical_of_isKLConfig [Finite K] [CharP K 2]
     A ≤ highRadical τ K := by
   obtain ⟨hQ, hC, -, hLQ⟩ := isTwoRadicalDecomp_highRoot (K := K) hτ one_ne_zero
   refine h.le_of_sup_eq_centralizer hQ hC hLQ hDN fun P hPn hP2 => ?_
-  rcases CFSG.LieType.CurtisTits.le_center_or_eq_top_of_isQuasisimple hD P with hPZ | hPT
+  rcases HardMathSupport.Solomon.Coordinator.ChevQ.E6Three.shiftQs_normal_dichotomy hD P with hPZ | hPT
   · rw [hDZ] at hPZ
     exact le_bot_iff.1 hPZ
   · obtain ⟨u, huD, hu3, -⟩ := exists_mem_perpLevi_orderOf_eq_three (K := K) hτ

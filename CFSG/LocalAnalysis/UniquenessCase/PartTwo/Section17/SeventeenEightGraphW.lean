@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Inputs1719.L33GraphOuterW
 public import CFSG.GroupTheory.CoprimeNormalizerSup
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Section17.SeventeenEightParabolic
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -277,7 +278,7 @@ theorem exists_three_17_8_graphW (hKW : K_L33GraphOuterW) {D : Data G} {L : Subg
     intro x hx
     rw [Subgroup.mem_subgroupOf]
     have h2 : x ∈ CFSG.pCore 2 ↥H := (QuotientGroup.eq_one_iff _).mp hx
-    exact hQT ((CFSG.mem_openPCoreOf_iff x).mpr h2)
+    exact hQT ((RankThree.PartTwo.Sec17.PropU.pu_mem_pCoreOf_iff x).mpr h2)
   have hXb3 : IsPGroup 3 Xb := IsPGroup.of_card (n := 1) (by rw [hXbc]; norm_num)
   obtain ⟨X, hX3, hXmap, ⟨eX⟩, hXperm⟩ :=
     CFSG.GroupTheory.exists_permutes_lift (p := 3) (f := S18.piBar2 H)

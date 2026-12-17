@@ -1,9 +1,9 @@
 module
 
 public import CFSG.Sporadic.Co1Patterson.GraphCoverLower
-public import Certificates.Certificate21150
-public import Certificates.Certificate21151
 public import CFSG.Sporadic.Co1Patterson.GraphFixDim
+import Certificates.Kernel.Co1P.C21150
+import Certificates.Kernel.Co1P.C21151
 
 public section
 
@@ -17,32 +17,17 @@ open Subgroup CFSG.Sporadic.Co1Schreier CFSG.Sporadic.Co1Block CFSG.Sporadic.Sma
   CFSG.Sporadic.Co1Patterson.Native
 open CFSG.Blueprint (NativeSporadic.Co1)
 
-theorem suborb_check1 : suborbCheck1 = true :=
-  Certificates.certificate21150.1
-
-theorem suborb_check2 : suborbCheck2 = true :=
-  Certificates.certificate21150.2.1
-
-theorem suborb_check3 : suborbCheck3 = true :=
-  Certificates.certificate21150.2.2
-
-theorem suborb_check4 : suborbCheck4 = true :=
-  Certificates.certificate21151.1
-
-theorem suborb_check5 : suborbCheck5 = true :=
-  Certificates.certificate21151.2
-
 @[expose] def orbSize : List ℕ :=
   [1, 270, 12600, 60480, 34560, 573440, 491520, 4838400, 2419200, 12386304, 25804800]
 
 theorem dagOK_true : dagOK = true := by
-  have h := suborb_check1
+  have h := CertificateChecks.KernelCo1P.sub1
   unfold suborbCheck1 at h
   simp only [Bool.and_eq_true] at h
   exact h.1.1.1
 
 theorem qTreeOK_true : qTreeOK = true := by
-  have h := suborb_check1
+  have h := CertificateChecks.KernelCo1P.sub1
   unfold suborbCheck1 at h
   simp only [Bool.and_eq_true] at h
   exact h.1.1.2
@@ -75,7 +60,7 @@ theorem mem_twoAQNC_iff_contains
       exact hx'
     obtain ⟨i, hi, hfi⟩ := hmem
     have hvalid : validRows T.pts[i]! = true := by
-      have hp := CFSG.Sporadic.Th.allIn_eq_true.1 (by
+      have hp := KS.PK.mth_allIn_iff.1 (by
         unfold gtOK at hok
         simp only [Bool.and_eq_true] at hok
         exact hok.1.1.2) i (Nat.zero_le _) hi
@@ -121,7 +106,7 @@ section Lower
 
 theorem suborbCheck1_parts :
     exactOK orbQ zRows 270 = true ∧ exactOK orbE eRows 12600 = true := by
-  have h := suborb_check1
+  have h := CertificateChecks.KernelCo1P.sub1
   unfold suborbCheck1 at h
   simp only [Bool.and_eq_true] at h
   exact ⟨h.1.2, h.2⟩
@@ -130,7 +115,7 @@ theorem exact_orbQ : exactOK orbQ zRows 270 = true := suborbCheck1_parts.1
 
 theorem exact_orbE : exactOK orbE eRows 12600 = true := suborbCheck1_parts.2
 
-theorem exact_orb4c : exactOK orb4c (repRows 3) 34560 = true := suborb_check2
+theorem exact_orb4c : exactOK orb4c (repRows 3) 34560 = true := CertificateChecks.KernelCo1P.sub2
 
 theorem mem_cOrb_of_contains {o : Orb} {root Y : Native.Rows} {n : ℕ}
     (h : exactOK o root n = true) {b : Vt} (hb : NRep root b) {y : Vt} (hy : NRep Y y)
@@ -147,7 +132,7 @@ theorem ncard_cOrb_4c : (cOrb (repV 3)).ncard = 34560 :=
   ncard_cOrb_of_exactOK exact_orb4c _ (nrep_repV (by norm_num))
 
 theorem le_ncard_cOrb_A4 : 60480 ≤ (cOrb (repV 2)).ncard := by
-  have h := suborb_check3
+  have h := CertificateChecks.KernelCo1P.sub3
   unfold suborbCheck3 at h
   simp only [Bool.and_eq_true, beq_iff_eq] at h
   obtain ⟨⟨hok, hn⟩, -⟩ := h
@@ -240,7 +225,7 @@ theorem invOK_parts {b : Native.Rows} {o : ℕ} {inQ inQ2 : Bool} {d : ℕ}
 
 open Classical in
 theorem vCode_rep11 {i : ℕ} (hi : i < 11) : vCode (rep11V i) = tableCode i := by
-  have h := suborb_check3
+  have h := CertificateChecks.KernelCo1P.sub3
   unfold suborbCheck3 invCheck at h
   simp only [Bool.and_eq_true, List.all_eq_true, List.mem_range] at h
   have hinv := h.2 i hi
@@ -300,7 +285,7 @@ theorem suborbCheck4_parts :
     fibreOK gensKe eRows (repRows 6) 384 (treeT fib6Masks) = true ∧
     fibreOK gensKe eRows (repRows 7) 192 (treeT fib7Masks) = true ∧
     fibreOK gensKe eRows (repRows 9) 2048 (treeT fib9Masks) = true := by
-  have h := suborb_check4
+  have h := CertificateChecks.KernelCo1P.suborb4
   unfold suborbCheck4 at h
   simp only [Bool.and_eq_true, beq_iff_eq] at h
   obtain ⟨⟨⟨⟨⟨h1, h2⟩, h3⟩, h4⟩, h5⟩, h6⟩ := h

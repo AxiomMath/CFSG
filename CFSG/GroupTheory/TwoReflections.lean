@@ -127,9 +127,3 @@ theorem mem_normalizer_zpowers_of_conj_eq {G : Type*} [Group G] {x y : G}
   change Subgroup.zpowers (x * y * x⁻¹) = Subgroup.zpowers y
   rw [h]
 
-theorem mem_normalizer_zpowers_of_inv {G : Type*} [Group G] {x y : G}
-    (h : x * y * x⁻¹ = y⁻¹) : x ∈ Subgroup.normalizer (Subgroup.zpowers y : Set G) := by
-  rw [Subgroup.mem_normalizer_iff_map_conj_eq, MonoidHom.map_zpowers]
-  change Subgroup.zpowers (x * y * x⁻¹) = Subgroup.zpowers y
-  rw [h, Subgroup.zpowers_inv]
-

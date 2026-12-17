@@ -3,6 +3,11 @@ module
 public import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.ONanSmallAutGlue
 public import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.ONanSmallTits
 public import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.TitsFiveLocal
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.GroupTheory.IsSubnormal
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Center_4
 
 public section
 
@@ -17,7 +22,7 @@ theorem sporCore_of_torusLocal {K : Type} [Group K] [Finite K] (hs : IsSimpleGro
     SporCore 5 K T := by
   have h5 : Fact (Nat.Prime 5) := ⟨by norm_num⟩
   obtain ⟨hcard, hmax, hcent, hsolv, t, htN, m, lam, e, hm, hlam, he, hpow, hinv, hline⟩ := h
-  have hcen : Subgroup.center K = ⊥ := center_eq_bot_of_simple hs hnab
+  have hcen : Subgroup.center K = ⊥ := center_eq_bot_of_simple' hs hnab
   have hTbot : (T : Subgroup K) ≠ ⊥ := by
     intro hb
     rw [hb] at hcard
@@ -33,7 +38,7 @@ theorem sporCore_of_torusLocal {K : Type} [Group K] [Finite K] (hs : IsSimpleGro
     intro h1
     rw [h1, orderOf_one] at hlam
     norm_num at hlam
-  refine ⟨?_, hcen, ?_, isCoatom_of_overgroups (normalizer_ne_top_of_simple hs hTbot hTtop) hmax,
+  refine ⟨?_, hcen, ?_, isCoatom_of_overgroups (normalizer_ne_top_of_ne_bot_ne_top hs hTbot hTtop) hmax,
     hsolv, ?_, ?_⟩
   · rw [hcard]; exact ⟨5, by norm_num⟩
   · intro g hg
@@ -72,7 +77,7 @@ theorem sporCore_of_isTitsGroup {K : Type} [Group K] [Finite K] (hs : IsSimpleGr
     (hnab : ∃ a b : K, a * b ≠ b * a) (hK : IsTitsGroup K) (T : Sylow 5 K) :
     SporCore 5 K T := by
   obtain ⟨e⟩ := nonempty_equiv_tits hK
-  have hcen : Subgroup.center K = ⊥ := center_eq_bot_of_simple hs hnab
+  have hcen : Subgroup.center K = ⊥ := center_eq_bot_of_simple' hs hnab
   have hKc : Subgroup.centralizer (((⊤ : Subgroup K) : Subgroup K) : Set K) = ⊥ := by
     rw [Subgroup.coe_top, Subgroup.centralizer_univ, hcen]
   exact sporCore_of_torusLocal hs hnab T
@@ -83,11 +88,11 @@ theorem autFixInner_of_isTitsGroup {K : Type} [Group K] [Finite K] (hs : IsSimpl
     AutFixInner 5 K T := by
   have h5 : Fact (Nat.Prime 5) := ⟨by norm_num⟩
   obtain ⟨e⟩ := nonempty_equiv_tits hK
-  have hcen : Subgroup.center K = ⊥ := center_eq_bot_of_simple hs hnab
-  have : ((MulAut.conj : K →* MulAut K).range).Normal := innerRange_normal
+  have hcen : Subgroup.center K = ⊥ := center_eq_bot_of_simple' hs hnab
+  have : ((MulAut.conj : K →* MulAut K).range).Normal := conj_range_normal
   refine autFixInner_of_centralizer hcen T (sylowSq_of_isTitsGroup hK T) fun R => ?_
   have hX := torusLocal_tits_sylow (X := MulAut K) (K := (MulAut.conj : K →* MulAut K).range)
-    (centralizer_innerRange hcen) ((innerEquiv hcen).symm.trans e) R
+    (LocalAnalysis.RankThreeTheoremC.RankOneCent.centralizer_conj_range_eq_bot hcen) ((innerEquiv hcen).symm.trans e) R
   exact ⟨hX.1, hX.2.2.1⟩
 
 end Certified

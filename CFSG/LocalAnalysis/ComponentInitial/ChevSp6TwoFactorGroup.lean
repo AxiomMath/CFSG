@@ -2,6 +2,12 @@ module
 
 public import CFSG.LocalAnalysis.ComponentInitial.BinarySymmetricThreeLinear
 public import CFSG.LocalAnalysis.ComponentInitial.SteinbergBXSp6TensorModel
+import CFSG.Mathlib.Data.Nat.Prime.Defs
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod_2
+import CFSG.Shared.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Card_2
+import CFSG.Shared.Mathlib.SetTheory.Cardinal.Finite_2
 
 public section
 
@@ -12,13 +18,6 @@ namespace CFSG.LocalAnalysis.ComponentInitial.ChevTwoFactor
 
 open Subgroup CFSG.ProperTwoGeneratedCore.PairedTensor
 open CFSG.LocalAnalysis.ComponentInitial.SteinbergBX.TensorModel
-
-theorem not_sq_dvd_168 {ℓ : ℕ} (hℓ : ℓ.Prime) (hodd : ℓ ≠ 2) : ¬ ℓ ^ 2 ∣ 168 := by
-  intro h
-  have hle : ℓ ^ 2 ≤ 168 := Nat.le_of_dvd (by norm_num) h
-  have hℓ13 : ℓ < 13 := by nlinarith
-  interval_cases ℓ
-  all_goals revert hℓ hodd h; decide
 
 theorem ker_eq_bot_of_perfect_odd_cover {E : Type*} [Group E] [Finite E] [Group.IsPerfect E]
     (f : E →* S) (hf : Function.Surjective f) (hker : f.ker ≤ center E)
@@ -34,7 +33,7 @@ theorem ker_eq_bot_of_perfect_odd_cover {E : Type*} [Group E] [Finite E] [Group.
   obtain ⟨Cℓ⟩ := (Sylow.nonempty : Nonempty (Sylow ℓ f.ker))
   obtain ⟨Sℓ⟩ := (Sylow.nonempty : Nonempty (Sylow ℓ S))
   have hSℓ := Sylow.card_eq_multiplicity Sℓ
-  rw [card_glThree] at hSℓ
+  rw [card_gl32] at hSℓ
   have hfac : Nat.factorization 168 ℓ ≤ 1 := by
     by_contra hcon
     push Not at hcon
@@ -107,7 +106,7 @@ theorem card_le_of_le_centralizer {G : Type*} [Group G] [Finite G] {L : Subgroup
     (hcomm : ∀ x ∈ P, ∀ y ∈ P, x * y = y * x) (hsq : ∀ x ∈ P, x * x = 1) : Nat.card P ≤ 128 := by
   have hLH : L ≤ centralizer ({z} : Set G) := hsup ▸ le_sup_left
   have hHc : Nat.card (centralizer ({z} : Set G)) = Nat.card L * 2 := by
-    rw [← hsup, BinarySymplecticSix.card_sup_eq_mul (zpowers_le.2 hzC) hinf, Nat.card_zpowers, hz]
+    rw [← hsup, card_sup_of_commute (zpowers_le.2 hzC) hinf, Nat.card_zpowers, hz]
   have hrelH : L.relIndex (centralizer ({z} : Set G)) = 2 := by
     have h1 := (L.subgroupOf (centralizer ({z} : Set G))).index_mul_card
     rw [Nat.card_congr (subgroupOfEquivOfLe hLH).toEquiv, hHc, mul_comm (Nat.card L)] at h1
@@ -136,7 +135,7 @@ variable {Y : Type*} [Group Y]
   toFun ε := if Multiplicative.toAdd ε = 0 then 1 else a
   map_one' := rfl
   map_mul' ε ε' := by
-    rcases mult_two_cases ε with rfl | rfl <;> rcases mult_two_cases ε' with rfl | rfl
+    rcases zmodTwo_cases ε with rfl | rfl <;> rcases zmodTwo_cases ε' with rfl | rfl
     · simp
     · simp
     · simp
@@ -157,7 +156,7 @@ theorem exists_mulEquiv_Ehat (D : Subgroup Y) [D.Normal] (Ψ : D ≃* K) {a : Y}
   have hcompat : ∀ ε : Multiplicative (ZMod 2),
       fn.comp (swapAct ε).toMonoidHom = (MulAut.conj (fh ε)).toMonoidHom.comp fn := by
     intro ε
-    rcases mult_two_cases ε with rfl | rfl
+    rcases zmodTwo_cases ε with rfl | rfl
     · ext k
       simp [hfh, zmodTwoHom]
     · ext k
@@ -173,7 +172,7 @@ theorem exists_mulEquiv_Ehat (D : Subgroup Y) [D.Normal] (Ψ : D ≃* K) {a : Y}
     rw [← MonoidHom.mem_ker, hχ]
     exact (Ψ.symm k).2
   have hχfh : ∀ ε, χ (fh ε) = ε := fun ε => by
-    rcases mult_two_cases ε with rfl | rfl
+    rcases zmodTwo_cases ε with rfl | rfl
     · exact map_one χ
     · exact hχa
   have hinj : Function.Injective ℓ := by
@@ -190,7 +189,7 @@ theorem exists_mulEquiv_Ehat (D : Subgroup Y) [D.Normal] (Ψ : D ≃* K) {a : Y}
     exact SemidirectProduct.ext hl hr
   have hsurj : Function.Surjective ℓ := by
     intro y
-    rcases mult_two_cases (χ y) with h | h
+    rcases zmodTwo_cases (χ y) with h | h
     · have hy : y ∈ D := by rw [← hχ]; exact h
       refine ⟨SemidirectProduct.inl (Ψ ⟨y, hy⟩), ?_⟩
       rw [SemidirectProduct.lift_inl]

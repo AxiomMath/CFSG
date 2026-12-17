@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.Vol2.GoldschmidtF431TSLoc
 public import CFSG.Quasithin.Vol2.GoldschmidtF431Loc442QMain
+import CFSG.Mathlib.Algebra.Group.End
 
 public section
 
@@ -114,13 +115,13 @@ theorem sylow_cent_K (hcen : Subgroup.center D = ⊥) (hodd : ¬ 2 ∣ (iK A hge
   rw [map_inf_centralizer A hgen hcen]
   refine isSylowTwoOf_of_odd_inf (N := (iK A hgen).range) hodd ?_
   rw [centralizer_inf_range A hgen hcen]
-  exact isSylowTwoOf_map_inj _ (iK_injective A hgen hcen) h
+  exact HardMathSupport.Meierfrankenfeld.AGL81.I56.isSylowTwoOf_map _ (iK_injective A hgen hcen) h
 
 omit [Finite D] in
 theorem conj_iK (k : ↥A.K) (d : D) :
     k * iK A hgen d * k⁻¹ = iK A hgen ((k : MulAut D) d) := by
   apply Subtype.ext
-  have := aut_conj_conj (k : MulAut D) d
+  have := mul_conj_mul_inv (k : MulAut D) d
   simpa [iK_coe] using this
 
 omit [Finite D] in
@@ -209,7 +210,7 @@ theorem locK_of_dlevel (hcen : Subgroup.center D = ⊥) (hodd : ¬ 2 ∣ (iK A h
     exact (iK_mem_centralizer_iff A hgen hcen t0 v).mpr (HL.V_le hv)
   · rintro x hx _ ⟨v, hv, rfl⟩
     rw [conj_iK A hgen]
-    exact ⟨_, HL.V_aut _ (K_le_Mbar A x.2) ((mem_centralizer_iK_iff A hgen hcen t0 x).mp hx) v hv,
+    exact ⟨_, HL.V_aut _ (LieAmalgamExt.K_le_Mbar A x.2) ((mem_centralizer_iK_iff A hgen hcen t0 x).mp hx) v hv,
       rfl⟩
   · rintro _ ⟨a, ha, rfl⟩ _ ⟨b, hb', rfl⟩
     rw [← map_mul, ← map_mul, HL.V_ab a ha b hb']

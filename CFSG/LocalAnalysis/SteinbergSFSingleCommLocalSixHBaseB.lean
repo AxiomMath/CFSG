@@ -85,7 +85,7 @@ theorem sixH_i2_aux (h : FullCenter.FCHyp L K n φ t) (k : Axis) {X : Subgroup G
     exact ⟨a, ha, w, hw, u, hu, rfl⟩
   have hUkA : U φ k ≤ A φ k := pull_mono φ (FullCenter.rootU_le_rootA k)
   have hUsA : U φ k.swap ≤ A φ k :=
-    pull_mono φ ((FullCenter.rootU_le_center (K := K) k.swap).trans
+    pull_mono φ ((OneAxisRadical.rootU_le_center (K := K) k.swap).trans
       (FullCenter.center_le_rootA (K := K) k))
   obtain ⟨hN, θ, -, hθ2⟩ := FullCenterTorus.quotient_W h k
   have := hN

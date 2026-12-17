@@ -5,6 +5,7 @@ public import CFSG.RankThree.PartTwo.Sec4.RonanK432Rows
 public import CFSG.RankThree.PartTwo.Sec4.RonanK432Transport
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.Wilson.ThetaSpor.HSThree
 public import CFSG.Quasithin.Background.A318POutMore
+import Certificates.Kernel.LocalQT.SR.HSLocal
 
 public section
 
@@ -55,7 +56,7 @@ theorem hs_isConj_of_orderOf_three
 
 theorem listRow_hs :
     ListRow NativeSporadic.HS := by
-  obtain ⟨x, y, -, hx3, hy3, hxy, hcard, -⟩ := CFSG.SectionRank.HS_sylow3_square_witness
+  obtain ⟨x, y, -, hx3, hy3, hxy, hcard, -⟩ := CertificateChecks.KernelLocalQT.hs_sylow3
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
   have hx1 : x ≠ 1 := by
     rintro rfl

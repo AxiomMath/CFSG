@@ -2,6 +2,8 @@ module
 
 public import CFSG.CGT.PushingUpLit.CGT6.EmbModule.M2Cocycle
 public import CFSG.CGT.PushingUpLit.CGT6.EmbModule.M2Basic
+import CFSG.Mathlib.GroupTheory.IsPerfect
+import CFSG.Mathlib.FieldTheory.Finite.GaloisField
 
 public section
 
@@ -11,20 +13,9 @@ open CFSG.Quasithin CFSG.Quasithin.JonesParshall
 
 variable {V : Type} [CommGroup V] {G : Subgroup (MulAut V)} {n : ℕ}
 
-theorem exists_four_gf (hn : 2 ≤ n) : ∃ s : Finset (GaloisField 2 n), s.card = 4 := by
-  have : Fintype (GaloisField 2 n) := Fintype.ofFinite _
-  have hc : Fintype.card (GaloisField 2 n) = 2 ^ n := by
-    rw [Fintype.card_eq_nat_card, GaloisField.card 2 n (by omega)]
-  obtain ⟨s, hs⟩ := Finset.exists_subset_card_eq (s := (Finset.univ : Finset (GaloisField 2 n)))
-    (n := 4) (by
-      rw [Finset.card_univ, hc]
-      calc 4 = 2 ^ 2 := by norm_num
-        _ ≤ 2 ^ n := Nat.pow_le_pow_right (by norm_num) hn)
-  exact ⟨s, hs.2⟩
-
 theorem NatSec.isPerfect (S : NatSec n G) (hn : 2 ≤ n) : Group.IsPerfect ↥G := by
   have : Group.IsPerfect (Matrix.SpecialLinearGroup (Fin 2) (GaloisField 2 n)) :=
-    CFSG.LinearGroups.special_linear_dimension_two_perfect (exists_four_gf hn)
+    CFSG.LinearGroups.special_linear_dimension_two_perfect (exists_finset_card_four_galoisField hn)
   exact Group.IsPerfect.ofSurjective (f := S.θ.symm.toMonoidHom) S.θ.symm.surjective
 
 theorem NatSec.commV_ne_bot (S : NatSec n G) : commV G ≠ ⊥ := by

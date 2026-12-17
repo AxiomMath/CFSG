@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Quasithin.Background.SimsF5Form
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -524,9 +525,6 @@ theorem le_card_M1Dot : 1152 ≤ Nat.card ↥M1Dot := by
   rw [← card_quatProdMap_source]
   exact Nat.card_le_card_of_injective _ quatProdMap_injective
 
-theorem quat_smul_def (g : GL6) (v : V6) : g • v = (g : M6) *ᵥ v :=
-  rfl
-
 theorem quat_mem_smul_iff (g : GL6) (S : Sub6) (m : V6) : m ∈ g • S ↔ ∃ b ∈ S, g • b = m :=
   Iff.rfl
 
@@ -553,29 +551,6 @@ theorem quat_mem_stabilizer_iff (g : GL6) (S : Sub6) :
     · intro hm
       refine ⟨g⁻¹ • m, ?_, smul_inv_smul g m⟩
       exact (h (g⁻¹ • m)).2 (by rwa [smul_inv_smul])
-
-theorem quat_mem_V4plus_iff (v : V6) : v ∈ V4plus ↔ v 4 = 0 ∧ v 5 = 0 := by
-  constructor
-  · intro hv
-    induction hv using Submodule.span_induction with
-    | mem x hx =>
-      rcases hx with rfl | rfl | rfl | rfl <;> simp [x1, x2, x3, x4, xvec]
-    | zero => simp
-    | add x y _ _ hx hy => simp [hx.1, hx.2, hy.1, hy.2]
-    | smul c x _ hx => simp [hx.1, hx.2]
-  · rintro ⟨h4, h5⟩
-    have : v = v 0 • x1 + v 1 • x2 + v 2 • x3 + v 3 • x4 := by
-      funext i
-      fin_cases i <;> simp [x1, x2, x3, x4, xvec, h4, h5]
-    rw [this]
-    refine add_mem (add_mem (add_mem ?_ ?_) ?_) ?_ <;>
-      exact Submodule.smul_mem _ _ (Submodule.subset_span (by simp))
-
-theorem quat_apply_xvec (A : M6) (i j : Fin 6) : (A *ᵥ xvec j) i = A i j := by
-  rw [xvec, Matrix.mulVec_single_one]
-  rfl
-
-theorem quat_two_mul_eq_zero : ∀ a : ZMod 3, 2 * a = 0 → a = 0 := by decide
 
 theorem quat_eJd (i : Fin 6) : eJd {0, 1, 2, 3} i = if i.val < 4 then -1 else 1 := by
   fin_cases i <;> rfl
@@ -633,7 +608,7 @@ theorem quat_perp {g : GL6} (hg : g ∈ OVq)
 theorem quat_stab_iff {g : GL6} (hs : g ∈ MulAction.stabilizer GL6 V4plus) (v : V6) :
     (v 4 = 0 ∧ v 5 = 0) ↔ (((g : M6) *ᵥ v) 4 = 0 ∧ ((g : M6) *ᵥ v) 5 = 0) := by
   have := (quat_mem_stabilizer_iff g V4plus).1 hs v
-  rwa [quat_mem_V4plus_iff, quat_smul_def, quat_mem_V4plus_iff] at this
+  rwa [mem_V4plus_iff, mono_smul_xvec, mem_V4plus_iff] at this
 
 theorem quat_commute_of_stab {g : GL6} (hg : g ∈ OVq) (hs : g ∈ MulAction.stabilizer GL6 V4plus) :
     zDot * g = g * zDot := by
@@ -643,7 +618,7 @@ theorem quat_commute_of_stab {g : GL6} (hg : g ∈ OVq) (hs : g ∈ MulAction.st
     have hxj : (xvec j) 4 = 0 ∧ (xvec j) 5 = 0 := by
       fin_cases j <;> simp [xvec] at hj ⊢
     have h := (hS (xvec j)).1 hxj
-    rw [← quat_apply_xvec (g : M6) i j]
+    rw [← mulVec_xvec (g : M6) i j]
     have hi' : i = 4 ∨ i = 5 := by
       revert hi
       fin_cases i <;> simp
@@ -655,7 +630,7 @@ theorem quat_commute_of_stab {g : GL6} (hg : g ∈ OVq) (hs : g ∈ MulAction.st
     have hxj : (xvec j) 0 = 0 ∧ (xvec j) 1 = 0 ∧ (xvec j) 2 = 0 ∧ (xvec j) 3 = 0 := by
       revert hj
       fin_cases j <;> simp [xvec]
-    rw [← quat_apply_xvec (g : M6) i j]
+    rw [← mulVec_xvec (g : M6) i j]
     exact quat_perp hg hS (xvec j) hxj i hi
   apply Units.ext
   ext i j
@@ -680,7 +655,7 @@ theorem M1Dot_eq_stab : M1Dot = MDot ⊓ MulAction.stabilizer GL6 V4plus := by
     have hcomm : zDot * g = g * zDot := Subgroup.mem_centralizer_iff.1 hc zDot rfl
     have hcomm' : zDot * g⁻¹ = g⁻¹ * zDot := (Commute.inv_right (show Commute zDot g from hcomm)).eq
     refine Subgroup.mem_inf.2 ⟨hM, (quat_mem_stabilizer_iff g V4plus).2 fun v => ?_⟩
-    rw [quat_mem_V4plus_iff, quat_smul_def, quat_mem_V4plus_iff]
+    rw [mem_V4plus_iff, mono_smul_xvec, mem_V4plus_iff]
     refine ⟨quat_fwd hcomm v, fun h => ?_⟩
     have := quat_fwd hcomm' _ h
     rwa [Matrix.mulVec_mulVec, ← Units.val_mul, inv_mul_cancel, Units.val_one,
@@ -688,9 +663,6 @@ theorem M1Dot_eq_stab : M1Dot = MDot ⊓ MulAction.stabilizer GL6 V4plus := by
   · intro hg
     obtain ⟨hM, hs⟩ := Subgroup.mem_inf.1 hg
     exact quat_mem_M1Dot hM (quat_commute_of_stab (MDot_le_OVq hM) hs)
-
-theorem quat_sq_sub_sq : ∀ a b : ZMod 3, a ^ 2 - b ^ 2 = -1 → a = 0 ∧ (b = 1 ∨ b = -1) := by
-  decide
 
 theorem quat_mulVec_x6 {g : GL6} (hg : g ∈ M1Dot) :
     (g : M6) *ᵥ x6 = x6 ∨ (g : M6) *ᵥ x6 = -x6 := by
@@ -722,7 +694,7 @@ theorem M1Dot_le_M0Dot : M1Dot ≤ M0Dot := by
   have hfwd : ∀ g ∈ M1Dot, ∀ v ∈ spn {x6}, g • v ∈ spn {x6} := by
     intro g hg v hv
     obtain ⟨c, rfl⟩ := Submodule.mem_span_singleton.1 hv
-    rw [quat_smul_def, Matrix.mulVec_smul]
+    rw [mono_smul_xvec, Matrix.mulVec_smul]
     rcases quat_mulVec_x6 hg with h | h
     · rw [h]
       exact Submodule.smul_mem _ _ (Submodule.subset_span rfl)
@@ -784,11 +756,11 @@ theorem quat_orbit_mem {h : GL6} (hh : h ∈ M1Dot) (S : List V6) (hfix : ∀ w 
   have hOVq := MDot_le_OVq (Subgroup.mem_inf.1 hh).1
   have h45 := quat_M1Dot_mem hh ⟨h4, h5⟩
   refine ⟨h45.1, h45.2, ?_, ?_⟩
-  · rw [quat_smul_def, qV_mulVec_of_mem_OVq hOVq]
+  · rw [mono_smul_xvec, qV_mulVec_of_mem_OVq hOVq]
     exact hq
   · intro w hw
     have hw' : (h : M6) *ᵥ w = w := hfix w hw
-    rw [quat_smul_def]
+    rw [mono_smul_xvec]
     calc bil ((h : M6) *ᵥ v) w = bil ((h : M6) *ᵥ v) ((h : M6) *ᵥ w) := by rw [hw']
       _ = bil v w := bil_mulVec_of_mem_OVq hOVq v w
       _ = 0 := horth w hw
@@ -820,14 +792,11 @@ theorem quat_mulVec_x5 {g : GL6} (hg : g ∈ M1Dot) :
     funext i
     fin_cases i <;> simp [x5, xvec, e0, e1, e2, e3, h4, h5]
 
-theorem quat_matrix_eq {A B : M6} (h : ∀ j, A *ᵥ xvec j = B *ᵥ xvec j) : A = B :=
-  Matrix.ext fun i j => by rw [← quat_apply_xvec A i j, ← quat_apply_xvec B i j, h j]
-
 theorem quat_matrix_eq_of_cols {A B : M6} (h0 : A *ᵥ xvec 0 = B *ᵥ xvec 0)
     (h1 : A *ᵥ xvec 1 = B *ᵥ xvec 1) (h2 : A *ᵥ xvec 2 = B *ᵥ xvec 2)
     (h3 : A *ᵥ xvec 3 = B *ᵥ xvec 3) (h4 : A *ᵥ xvec 4 = B *ᵥ xvec 4)
     (h5 : A *ᵥ xvec 5 = B *ᵥ xvec 5) : A = B :=
-  quat_matrix_eq fun j => by fin_cases j <;> assumption
+  mono_mat_ext fun j => by fin_cases j <;> assumption
 
 theorem quat_mem_MDot_iff_of_refl (l : List ReflVec) (g : GL6)
     (hg : (g : M6) = (l.map quatReflMat).prod) :

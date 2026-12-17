@@ -5,10 +5,8 @@ public import CFSG.Sporadic.Co2Schreier.Defs
 import Certificates.Kernel.Asch54.Co2GenP
 import Certificates.Kernel.Sporadic.Co2.Order
 import Certificates.Kernel.SporSch.Co2M.FratG
-import Certificates.Certificate2049
 import Certificates.Certificate2060
 import Certificates.Certificate3115
-import Certificates.Certificate3117
 import CFSG.Certificates.Kernel.Asch54.Co2Sound
 import CFSG.Certificates.Kernel.Spor.RawTreeSound
 import CFSG.Certificates.Kernel.Spor.RawOrbHead
@@ -73,32 +71,26 @@ theorem baseA_eq : ((co3FinList 2300 (by decide) baseAL).map Fin.val).toArray =
 theorem baseB_eq : ((co3FinList 2300 (by decide) baseBL).map Fin.val).toArray =
     #[29, 2, 3, 0, 5, 4, 1] := by decide
 
-theorem bq {a b : ℕ} (h : Nat.beq a b = true) : a = b := Nat.eq_of_beq_eq_true h
-
 theorem bindsA : Binds 2300 12 ch75342a.S 6 7 ch75342a.BP SA
     ((co3FinList 2300 (by decide) baseAL).map Fin.val).toArray := by
   refine ⟨by norm_num, by norm_num, by norm_num, SA_size, fun j hj => SA_get hj,
     by rw [baseA_eq]; rfl, fun t ht => ?_⟩
   rw [baseA_eq]
-  exact bq (Orb.allN_iff.1 bgetA t ht)
+  exact Nat.eq_of_beq_eq_true (Orb.allN_iff.1 bgetA t ht)
 
 theorem bindsB : Binds 2300 12 ch75342b.S 5 7 ch75342b.BP SB
     ((co3FinList 2300 (by decide) baseBL).map Fin.val).toArray := by
   refine ⟨by norm_num, by norm_num, by norm_num, SB_size, fun j hj => SB_get hj,
     by rw [baseB_eq]; rfl, fun t ht => ?_⟩
   rw [baseB_eq]
-  exact bq (Orb.allN_iff.1 bgetB t ht)
-
-theorem and3 {a b c : Bool} (h : (a && b && c) = true) : a = true ∧ b = true ∧ c = true := by
-  simp only [Bool.and_eq_true] at h
-  exact ⟨h.1.1, h.1.2, h.2⟩
+  exact Nat.eq_of_beq_eq_true (Orb.allN_iff.1 bgetB t ht)
 
 theorem mem_P_of {G : ℕ} {x : Equiv.Perm (Fin 2300)} (hx : Orb.PRep 2300 12 G x)
     (h : inPK G = true) : x ∈ co2P := by
-  have hs := (and3 h).2.2
+  have hs := (KernelCo3Pair.and3 h).2.2
   rw [← co2Q_originalSubgroup]
   exact (siftA_iff_mem_originalSubgroup co2Q_chainArrays (by norm_num) co2Chain_check.1
-    (Orb.rep_unpack hx)).1 (siftK_sound Co2A.binds Co2A.perm Co2A.hl rfl (and3 h).2.1 hs)
+    (Orb.rep_unpack hx)).1 (siftK_sound Co2A.binds Co2A.perm Co2A.hl rfl (KernelCo3Pair.and3 h).2.1 hs)
 
 theorem genA_mem {j : ℕ} (hj : j < 6) : permOfArr 2300 SA[j]! ∈ co2P :=
   mem_P_of (Orb.prep_PS bindsA (Orb.head_facts ch75342a.head).1 hj).1

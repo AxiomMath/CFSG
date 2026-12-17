@@ -2,6 +2,9 @@ module
 
 public import CFSG.Quasithin.Vol2.Ch4Sec3C135Cent
 public import CFSG.Quasithin.Vol2.Ch4Sec3C136Off2
+import CFSG.Mathlib.Algebra.CharP.Invertible
+import CFSG.Mathlib.Data.Matrix.Mul
+import CFSG.Shared.Mathlib.RingTheory.SimpleRing.Principal
 
 public section
 
@@ -196,7 +199,7 @@ theorem exists_matrix_of_linear (f : (Fin 3 → F) → (Fin 3 → F))
 
 theorem sq_of_matrix {f : Equiv.Perm (Fin 3 → F)} (hf : f * f = 1)
     {P : Matrix (Fin 3) (Fin 3) F} (hP : ∀ v, f v = P *ᵥ v) : P * P = 1 := by
-  refine matrix_eq_of_mulVec_eq fun v => ?_
+  refine matrix_eq_of_mulVec fun v => ?_
   rw [← mulVec_mulVec, ← hP, ← hP, ← Equiv.Perm.mul_apply, hf, one_mulVec]
   rfl
 
@@ -246,7 +249,7 @@ theorem lin_dual [CharP F 2] (a : ↥A) (ha2 : a * a = 1)
   have hconj : ∀ g, ρA (QC.conjL hAL a g) = P * ρA g * P := by
     intro g
     apply Subtype.ext
-    refine matrix_eq_of_mulVec_eq fun v => ?_
+    refine matrix_eq_of_mulVec fun v => ?_
     have hPv : ∀ w, P₀ *ᵥ (P₀ *ᵥ w) = w := fun w => by rw [mulVec_mulVec, hP₀2, one_mulVec]
     have h1 := QA.rep_intertwine hAX hAK ρA hLX hnatA hAL a g (P₀ *ᵥ v)
     rw [hP₀, hP₀, hPv] at h1
@@ -287,7 +290,7 @@ theorem lin_dual [CharP F 2] (a : ↥A) (ha2 : a * a = 1)
     have h2 : c * c = 1 := by
       have := smul_left_injective F e0 (h1.trans (one_smul F _).symm)
       exact this
-    exact eq_one_of_mul_self_eq_one h2
+    exact RankThree.PartTwo.Census.eq_one_of_mul_self_eq_one h2
   intro v
   rw [hB, hc1, one_smul]
 
@@ -310,7 +313,7 @@ theorem lin_of_dual [CharP F 2] (a : ↥A) (ha2 : a * a = 1)
   have hconj : ∀ g, ρB (QC.conjL hAL a g) = R * ρB g * R := by
     intro g
     apply Subtype.ext
-    refine matrix_eq_of_mulVec_eq fun v => ?_
+    refine matrix_eq_of_mulVec fun v => ?_
     have hRv : ∀ w, R₀ *ᵥ (R₀ *ᵥ w) = w := fun w => by rw [mulVec_mulVec, hR₀2, one_mulVec]
     have h1 := QB.rep_intertwine hAX' hAK' ρB hLX' hnatB' hAL a g (R₀ *ᵥ v)
     rw [hR₀, hR₀, hRv] at h1

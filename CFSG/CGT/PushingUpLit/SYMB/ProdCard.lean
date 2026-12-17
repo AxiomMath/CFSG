@@ -7,6 +7,8 @@ public import Mathlib.Tactic.Linarith.Frontend
 public import Mathlib.Tactic.NormNum.Abs
 public import Mathlib.Tactic.NormNum.DivMod
 public import Mathlib.Tactic.NormNum.OfScientific
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
 
 public section
 
@@ -15,25 +17,6 @@ namespace CFSG.CGT.PushingUpLit.SYMB
 open scoped Pointwise
 
 variable {Γ : Type*} [Group Γ]
-
-theorem le_normalizer_of_commute {C D : Subgroup Γ} (h : ∀ c ∈ C, ∀ d ∈ D, c * d = d * c) :
-    C ≤ Subgroup.normalizer (D : Set Γ) := fun c hc => by
-  rw [Subgroup.mem_normalizer_iff]
-  intro d
-  constructor
-  · intro hd
-    have := h c hc d hd
-    have e : c * d * c⁻¹ = d := by rw [this]; group
-    rw [e]
-    exact hd
-  · intro hd'
-    have h1 := h c hc _ hd'
-    have e : c * d * c⁻¹ = d := by
-      calc c * d * c⁻¹ = c⁻¹ * (c * (c * d * c⁻¹)) := by group
-        _ = c⁻¹ * ((c * d * c⁻¹) * c) := by rw [h1]
-        _ = d := by group
-    rw [e] at hd'
-    exact hd'
 
 theorem card_sup_mul_card_inf_of_commute {C D : Subgroup Γ}
     (h : ∀ c ∈ C, ∀ d ∈ D, c * d = d * c) :
@@ -50,7 +33,7 @@ theorem card_sup_mul_card_inf_of_commute {C D : Subgroup Γ}
           _ = (p.1 * p.2) * (q.1 * q.2) := by group }
   have hrange : f.range = C ⊔ D := by
     apply SetLike.coe_injective
-    have hn : C ≤ Subgroup.normalizer (D : Set Γ) := le_normalizer_of_commute h
+    have hn : C ≤ Subgroup.normalizer (D : Set Γ) := shift_le_normalizer_of_comm h
     rw [Subgroup.coe_mul_of_left_le_normalizer_right C D hn]
     ext x
     constructor

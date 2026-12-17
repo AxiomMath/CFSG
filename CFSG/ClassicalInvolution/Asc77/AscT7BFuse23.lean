@@ -4,6 +4,9 @@ public import CFSG.ClassicalInvolution.Asc77.AscT7BThmE23
 public import CFSG.ClassicalInvolution.Asc77.AscT7ATwin
 public import CFSG.ClassicalInvolution.Asc77.AscP1SevenBurnside
 public import CFSG.ClassicalInvolution.Asc77.AscP1ThompsonBasic
+import CFSG.Mathlib.Algebra.Field.TransferInstance
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
 
 public section
 
@@ -86,21 +89,6 @@ theorem sl2_exists_matrix_conj_J (h2 : (2 : F) ≠ 0) (x : Matrix.SpecialLinearG
       simp [Matrix.mul_apply, Fin.sum_univ_two, Matrix.mulVec, dotProduct]
     · linear_combination v 0 * e00 + v 1 * e01
     · linear_combination v 0 * e10 + v 1 * e11
-
-theorem exists_sq_add_sq_eq [Finite F] (h2 : (2 : F) ≠ 0) (d : F) :
-    ∃ a b : F, a ^ 2 + b ^ 2 = d := by
-  have := Fintype.ofFinite F
-  have hchar : ringChar F ≠ 2 := fun h => h2 (by
-    have h' := CharP.cast_eq_zero F (ringChar F)
-    rw [h] at h'
-    simpa using h')
-  have hodd : Fintype.card F % 2 = 1 := FiniteField.odd_card_of_char_ne_two hchar
-  obtain ⟨a, b, hab⟩ := FiniteField.exists_root_sum_quadratic
-    (f := Polynomial.X ^ 2 - Polynomial.C d) (g := Polynomial.X ^ 2)
-    (Polynomial.degree_X_pow_sub_C (by norm_num) d) (Polynomial.degree_X_pow 2) hodd
-  refine ⟨a, b, ?_⟩
-  simp at hab
-  linear_combination hab
 
 theorem sl2_exists_conj_of_sq_eq_neg_one [Finite F] (h2 : (2 : F) ≠ 0)
     {x y : Matrix.SpecialLinearGroup (Fin 2) F} (hx : x * x = -1) (hy : y * y = -1) :
@@ -207,7 +195,7 @@ theorem exists_conj_of_sq_eq (hp : p ≠ 2) (hΩ : HypOmegaMod p f Ω) {L : Subg
   set zL : ↥L := ⟨z, hz.mem⟩ with hzL
   have hzL2 : zL * zL = 1 := Subtype.ext hz.sq
   have hφz : φ zL = -1 := by
-    rcases sl2_sq_eq_one h2 (by rw [← map_mul, hzL2, map_one] : φ zL * φ zL = 1) with h | h
+    rcases sl2_eq_one_or_neg_one_of_mul_self h2 (by rw [← map_mul, hzL2, map_one] : φ zL * φ zL = 1) with h | h
     · exfalso
       have hmem : zL ∈ classicalInvolutionOddCore ↥L := (hφk zL).mp h
       have hdvd : orderOf zL ∣ Nat.card ↥(classicalInvolutionOddCore ↥L) :=
@@ -327,30 +315,10 @@ theorem exists_centralizing_conj (hΩ : HypOmegaMod p f Ω) {L L' : Subgroup G} 
         _ = ℓ⁻¹ * y * ℓ := by rw [hc'b]
         _ = b := by rw [← hℓb]; group
     exact mul_inv_eq_iff_eq_mul.mp this
-  obtain ⟨c, hcC, hfix⟩ := Thompson.exists_fixed_mem_of_odd hx2 hinv hCodd
+  obtain ⟨c, hcC, hfix⟩ := exists_fixed_mem_of_odd hx2 hinv hCodd
   obtain ⟨hcL', hcb, -⟩ := hCmem c hcC
   refine ⟨c, hcL', hcb, ?_⟩
   exact (mul_inv_eq_iff_eq_mul.mp (hfix x (Subgroup.mem_zpowers x))).symm
-
-omit [Finite G] in
-theorem mul_self_eq_of_orderOf_four {L : Subgroup G} {z x : G} (hz : IsUniqueInvolution L z)
-    (hx : x ∈ L) (h4 : orderOf x = 4) : x * x = z := by
-  have h1 : (x * x) * (x * x) = 1 := by
-    have : x ^ 4 = 1 := by rw [← h4]; exact pow_orderOf_eq_one x
-    calc (x * x) * (x * x) = x ^ 4 := by simp only [pow_succ, pow_zero, one_mul, mul_assoc]
-      _ = 1 := this
-  rcases hz.unique (x * x) (L.mul_mem hx hx) h1 with h | h
-  · exfalso
-    have h2 : x ^ 2 = 1 := by rw [pow_two]; exact h
-    have := orderOf_dvd_of_pow_eq_one h2
-    rw [h4] at this
-    omega
-  · exact h
-
-omit [Finite G] in
-theorem isPGroup_zpowers_of_orderOf_four {x : G} (h4 : orderOf x = 4) :
-    IsPGroup 2 ↥(Subgroup.zpowers x) :=
-  IsPGroup.of_card (n := 2) (by rw [Nat.card_zpowers, h4]; norm_num)
 
 end Member
 
@@ -391,7 +359,7 @@ theorem c23_2_fuse : C23_2_fuse p f := by
   have hu'mem : m * u * m⁻¹ ∈ R₁ ⊔ R₂ := by
     rw [← hmV]
     exact conj_mem_conjSub (huV (Subgroup.mem_zpowers u))
-  obtain ⟨a, ha, b, hb, hab⟩ := AscE186.exists_mul_of_mem_sup_of_commutes hc hu'mem
+  obtain ⟨a, ha, b, hb, hab⟩ := ModelFacts.TG3.mem_sup_of_commutes hc hu'mem
   have hmz : m * z * m⁻¹ = z := by
     have := Subgroup.mem_centralizer_singleton_iff.mp (hMC hmM)
     calc m * z * m⁻¹ = (z * m) * m⁻¹ := by rw [this]
@@ -452,8 +420,8 @@ theorem c23_2_fuse : C23_2_fuse p f := by
     have h1 : b * b = z⁻¹ := eq_inv_of_mul_eq_one_right (by rwa [haa] at hsq)
     rw [h1]
     exact inv_eq_of_mul_eq_one_right hzL.sq
-  have hx2 : x * x = z := T7B.mul_self_eq_of_orderOf_four hzL (hR₁.1 hx) ox
-  have hy2 : y * y = z := T7B.mul_self_eq_of_orderOf_four hzL' (hR₂.1 hy) oy
+  have hx2 : x * x = z := Uniform.U4.mul_self_eq_of_orderOf_four hzL (hR₁.1 hx) ox
+  have hy2 : y * y = z := Uniform.U4.mul_self_eq_of_orderOf_four hzL' (hR₂.1 hy) oy
   obtain ⟨k, hkL, hk⟩ := T7B.exists_conj_of_sq_eq hp hΩ hLΩ hzL haL (hR₁.1 hx) haa hx2
   set b₁ := k * b * k⁻¹ with hb₁
   have hb₁L' : b₁ ∈ L' := (Subgroup.mem_normalizer_iff.mp (hLN hkL) b).mp hbL'
@@ -471,7 +439,7 @@ theorem c23_2_fuse : C23_2_fuse p f := by
   have hxy : x * y = y * x := hc x hx y hy
   obtain ⟨ℓ, hℓL', hℓ⟩ := T7B.exists_conj_of_sq_eq hp hΩ hL'Ω hzL' hb₁L' (hR₂.1 hy) hb₁2 hy2
   obtain ⟨ℓ', hℓ'L', hℓ'b, hℓ'x⟩ := T7B.exists_centralizing_conj hΩ hLΩ hL'Ω hne hzL hzL'
-    (hR₁.1 hx) (T7B.isPGroup_zpowers_of_orderOf_four ox) hℓL' hxb₁ hxy hℓ
+    (hR₁.1 hx) (isPGroup_zpowers_of_orderOf_four ox) hℓL' hxb₁ hxy hℓ
   refine ⟨ℓ' * k * m, Subgroup.mul_mem _ (Subgroup.mul_mem _ (hL'C hℓ'L') (hLC hkL))
     (hMC hmM), ?_⟩
   have hℓ'x' : ℓ' * x * ℓ'⁻¹ = x := by

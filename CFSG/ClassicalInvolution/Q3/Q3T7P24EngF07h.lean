@@ -2,6 +2,8 @@ module
 
 public import CFSG.ClassicalInvolution.Q3.Q3T7P24EngF07x
 public import CFSG.ClassicalInvolution.Q3.Q3T7P24EngF06h
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -64,7 +66,7 @@ theorem graph_sq (h3a : ∀ a : G, a * a = 1 → R ≤ Subgroup.centralizer ({a}
     mem_normalizer_iff_conjSub_eq.mpr (hT₃n q hq)
   have hx₃T : C.D.x₃ ∈ T₃ := by
     have h2 : IsPGroup 2 ↥(Subgroup.zpowers C.D.x₃) :=
-      T7A.isPGroup_zpowers_of_orderOf_four C.orderOf_x₃
+      isPGroup_zpowers_of_orderOf_four C.orderOf_x₃
     have hle : Subgroup.zpowers C.D.x₃ ≤ Subgroup.normalizer (T₃ : Set G) :=
       Subgroup.zpowers_le.mpr (hT₃N (Subgroup.mem_sup_left C.D.x₃_mem))
     have hsup := h2.to_sup_of_normal_right' hT₃.2.1 hle
@@ -133,7 +135,7 @@ theorem exists_gen_I (h3a : ∀ a : G, a * a = 1 → R ≤ Subgroup.centralizer 
       have e : (a * C.D.x₂⁻¹)⁻¹ * a = C.D.x₂ := by group
       rw [e]
       exact hx₂P
-  obtain ⟨y, hyS, hyM⟩ := IsConcreteLE.not_le_iff_exists.mp hSP
+  obtain ⟨y, hyS, hyM⟩ := not_le_iff_exists_mem_notMem.mp hSP
   obtain ⟨x, hxP, a, ha, rfl⟩ := C.exists_mem_A hnga hyS
   obtain ⟨d, hd, hda⟩ := hdec a ha
   have hdS : d ∈ (S : Subgroup G) := C.A_le_S (C.Dg_le_A hd)
@@ -175,7 +177,7 @@ theorem exists_gen_II (h3a : ∀ a : G, a * a = 1 → R ≤ Subgroup.centralizer
   have hy₀mem : y₀ ∈ Subgroup.zpowers C.D.x₂ := hy₀ ▸ (C.lam ⟨a, ha⟩).2
   have hy₀sq : y₀ * y₀ ≠ 1 := by
     intro h
-    rcases eq_one_or_eq_sq_of_mem_zpowers C.orderOf_x₂ hy₀mem h with h' | h'
+    rcases pt_eq_one_or_sq_of_mem_zpowers C.orderOf_x₂ hy₀mem h with h' | h'
     · exact h1 (hy₀ ▸ h')
     · exact hz (hy₀ ▸ h'.trans C.x₂_sq)
   obtain ⟨hsq, hgen⟩ := sq_and_gen_of_mem_zpowers C.orderOf_x₂ hy₀mem hy₀sq

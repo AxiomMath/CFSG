@@ -83,7 +83,7 @@ theorem card_eq_of_isPComponent_toralCentralizer_G2 {F : Type} [Field F] [Finite
 theorem g2_propC_false {K : Type} [Group K] [Finite K] {n' p' f' : ℕ} (hp2' : p' ≠ 2)
     (hL : LieModel K .G2 n' p' f') {x : K} {R₁ R₂ : Subgroup K} {p n : ℕ} [Fact p.Prime]
     (hC : PropCData x R₁ R₂ p n) : False := by
-  have hm := GH74.chevalleyExceptionalModel_of_lieModel (by decide) hL
+  have hm := HarrisLit.T1.F3FG.lieModel_exceptional (by decide) hL
   obtain ⟨F, _, _, hF, ⟨e⟩⟩ := nonempty_mulEquiv_adjointGroup .G2
     (hm.2 : UntwistedChevalleyModel K .G2 (p' ^ f'))
   have hp' : p'.Prime := hm.1.1

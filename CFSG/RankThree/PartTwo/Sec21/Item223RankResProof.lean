@@ -5,6 +5,9 @@ public import CFSG.RankThree.PartTwo.Sec21.Item223RankResProofZorn
 public import CFSG.RankThree.PartTwo.Sec21.Item223CensusResProofRankTwo
 import CFSG.LieType.Chevalley.ExceptionalG2F4ModelSchreier
 import CFSG.Quasithin.Background.SmithB42G2Id
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Mathlib.Order.Hom.PowersetCard
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 
@@ -15,28 +18,15 @@ open CFSG.Blueprint CFSG.Blueprint.Chevalley
 
 namespace Item223RankResProof
 
-theorem center_eq_bot_of_mulEquiv {X Y : Type*} [Group X] [Group Y] (e : X ≃* Y)
-    (h : Subgroup.center Y = ⊥) : Subgroup.center X = ⊥ := by
-  rw [eq_bot_iff]
-  intro z hz
-  have hz' : e z ∈ Subgroup.center Y := by
-    rw [Subgroup.mem_center_iff] at hz ⊢
-    intro y
-    obtain ⟨x, rfl⟩ := e.surjective y
-    rw [← map_mul, ← map_mul, hz x]
-  rw [h, Subgroup.mem_bot] at hz'
-  rw [Subgroup.mem_bot]
-  exact e.injective (hz'.trans (map_one e).symm)
-
 theorem pRank_quotient_center_le_two_of_mulEquiv {X Y : Type*} [Group X] [Group Y] (e : X ≃* Y)
     (hZ : Subgroup.center Y = ⊥)
     (h : ∀ F : Subgroup Y, CFSG.Assembly.IsElemAbelian 3 F → Nat.card F ≤ 9) :
     CFSG.pRank 3 (X ⧸ Subgroup.center X) ≤ 2 := by
-  have hZX := center_eq_bot_of_mulEquiv e hZ
+  have hZX := GorensteinWalter.center_eq_bot_of_mulEquiv e hZ
   let φ : X ⧸ Subgroup.center X ≃* Y :=
     ((QuotientGroup.quotientMulEquivOfEq hZX).trans QuotientGroup.quotientBot).trans e
-  refine Item223CensusProof.pRank_le_two_of_card_le_nine fun F hF => ?_
-  have := h (F.map φ.toMonoidHom) (Sec4.isElemAbelian_map φ.toMonoidHom hF)
+  refine Sec4.vacPRank_le_two_of_card_le fun F hF => ?_
+  have := h (F.map φ.toMonoidHom) (LocalAnalysis.RankThreeTheoremC.r1s_isElemAbelian_map φ.toMonoidHom hF)
   rwa [Subgroup.card_map_of_injective φ.injective] at this
 
 end Item223RankResProof
@@ -64,7 +54,7 @@ theorem g2EvenThreeRankTwo
     CFSG.pRank 3 (X ⧸ Subgroup.center X) ≤ 2 := by
   obtain ⟨hf, K, _, _, _, hK, ⟨e⟩⟩ :=
     CFSG.Quasithin.B42G2Id.exists_cayleyGroup_of_chevalleyExceptionalModel hX
-  obtain ⟨c, hc0, hc1⟩ := CFSG.Quasithin.B42G2Id.exists_ne_zero_ne_one_of_three_le (K := K)
+  obtain ⟨c, hc0, hc1⟩ := exists_ne_zero_ne_one_of_three_le (K := K)
     (by rw [hK]; exact CFSG.Quasithin.B42G2Id.three_le_two_pow hf)
   exact pRank_quotient_center_le_two_of_mulEquiv e
     (CFSG.Quasithin.A318Excl.center_cayleyGroup_eq_bot hc0 hc1)

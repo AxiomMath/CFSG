@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Quasithin.Background.E2TwoProofDefs
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -14,41 +15,22 @@ section Canonical
 
 variable {C : Type} [Group C]
 
-theorem map_centralizer_eq (α : MulAut C) (S : Subgroup C) :
-    (Subgroup.centralizer (S : Set C)).map α.toMonoidHom =
-      Subgroup.centralizer ((S.map α.toMonoidHom : Subgroup C) : Set C) := by
-  ext x
-  constructor
-  · rintro ⟨y, hy, rfl⟩
-    rw [Subgroup.mem_centralizer_iff]
-    rintro _ ⟨s, hs, rfl⟩
-    have := (Subgroup.mem_centralizer_iff.mp hy) s hs
-    simpa using congrArg α this
-  · intro hx
-    refine ⟨α⁻¹ x, ?_, by simp⟩
-    show α⁻¹ x ∈ Subgroup.centralizer (S : Set C)
-    rw [Subgroup.mem_centralizer_iff]
-    intro s hs
-    apply α.injective
-    have := (Subgroup.mem_centralizer_iff.mp hx) (α s) ⟨s, hs, rfl⟩
-    simpa using this
-
 theorem map_zOf (α : MulAut C) (U : Subgroup C) :
     (zOf U).map α.toMonoidHom = zOf (U.map α.toMonoidHom) := by
   unfold zOf
-  rw [Subgroup.map_inf _ _ _ α.injective, map_centralizer_eq]
+  rw [Subgroup.map_inf _ _ _ α.injective, map_centralizer_aut]
 
 theorem map_centralizer_zOf_eq {α : MulAut C} {U : Subgroup C} (hα : U.map α.toMonoidHom = U) :
     (Subgroup.centralizer (zOf U : Set C)).map α.toMonoidHom =
       Subgroup.centralizer (zOf U : Set C) := by
-  rw [map_centralizer_eq, map_zOf, hα]
+  rw [map_centralizer_aut, map_zOf, hα]
 
 theorem map_normalizer_centralizer_commutator_eq {α : MulAut C} {U : Subgroup C}
     (hα : U.map α.toMonoidHom = U) :
     (Subgroup.normalizer (Subgroup.centralizer ((⁅U, U⁆ : Subgroup C) : Set C) : Set C)).map
         α.toMonoidHom =
       Subgroup.normalizer (Subgroup.centralizer ((⁅U, U⁆ : Subgroup C) : Set C) : Set C) := by
-  rw [Subgroup.map_normalizer_eq_of_bijective _ α.bijective, map_centralizer_eq,
+  rw [Subgroup.map_normalizer_eq_of_bijective _ α.bijective, map_centralizer_aut,
     Subgroup.map_commutator, hα]
 
 theorem le_centralizer_zOf (U : Subgroup C) : U ≤ Subgroup.centralizer (zOf U : Set C) :=
@@ -62,7 +44,7 @@ theorem le_normalizer_centralizer_commutator (U : Subgroup C) :
     Subgroup.mem_normalizer_iff_map_conj_eq.mp (Subgroup.le_normalizer hu)
   have hmap : (Subgroup.centralizer ((⁅U, U⁆ : Subgroup C) : Set C)).map
       (MulAut.conj u).toMonoidHom = Subgroup.centralizer ((⁅U, U⁆ : Subgroup C) : Set C) := by
-    rw [map_centralizer_eq, Subgroup.map_commutator, hU]
+    rw [map_centralizer_aut, Subgroup.map_commutator, hU]
   exact Subgroup.mem_normalizer_iff_map_conj_eq.mpr hmap
 
 theorem normalizer_centralizer_ne_top [IsSimpleGroup C] (hnab : ∃ a b : C, a * b ≠ b * a)

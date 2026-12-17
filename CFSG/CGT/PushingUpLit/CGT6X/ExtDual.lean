@@ -4,6 +4,7 @@ public import CFSG.CGT.PushingUpLit.CGT6X.ExtCocycle
 public import Mathlib.Algebra.Module.ZMod
 public import Mathlib.Algebra.Field.ZMod
 public import Mathlib.LinearAlgebra.Dual.Lemmas
+import CFSG.Shared.Mathlib.Algebra.Group.End
 
 public section
 
@@ -58,14 +59,6 @@ theorem dual_mul_apply {M : Type*} [CommGroup M] (φ ψ : Dual M) (m : M) :
 theorem dual_one_apply {M : Type*} [CommGroup M] (m : M) : (1 : Dual M) m = 1 := rfl
 
 theorem dual_inv_apply {M : Type*} [CommGroup M] (φ : Dual M) (m : M) : (φ⁻¹) m = (φ m)⁻¹ := rfl
-
-theorem act_inv_act (σ : H →* MulAut M) (h : H) (m : M) : σ h⁻¹ (σ h m) = m := by
-  rw [← MulAut.mul_apply, ← map_mul, inv_mul_cancel, map_one]
-  rfl
-
-theorem act_act_inv (σ : H →* MulAut M) (h : H) (m : M) : σ h (σ h⁻¹ m) = m := by
-  rw [← MulAut.mul_apply, ← map_mul, mul_inv_cancel, map_one]
-  rfl
 
 @[expose] noncomputable def dualAut (σ : H →* MulAut M) (h : H) : MulAut (Dual M) where
   toFun φ := φ.comp (σ h⁻¹).toMonoidHom

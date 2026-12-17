@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.ShultStronglyClosedTI.MinimalLocalFailureLocalThetaStructure
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
 
 public noncomputable section
 
@@ -52,7 +53,7 @@ theorem triple_distinguished_commutator_mem_odd_core [Finite G]
   let O := oppositePairStabilizer H z beta
   let J := oppositePairOddCore H z beta
   have hOJ : O ≤ Subgroup.normalizer (J : Set G) :=
-    Subgroup.le_normalizer.trans (generatedPairGrowth_normalizer_le_characteristic_image
+    Subgroup.le_normalizer.trans (normalizer_le_normalizer_characteristic_map
       O (CFSG.oddCore O) (CFSG.ComponentClassification.OddCore.characteristic O))
   have hzJ : z ∈ Subgroup.normalizer (J : Set G) :=
     (opposite_pair_odd_core_odd_and_normalized h beta).2
@@ -137,7 +138,7 @@ theorem local_theta_odd_core_le_triple [Finite G]
     rw [rightCosetStabilizer_base]
     exact (hKpoint k.property).1
   have hRnorm : K ≤ Subgroup.normalizer (R : Set G) :=
-    Subgroup.le_normalizer.trans (generatedPairGrowth_normalizer_le_characteristic_image
+    Subgroup.le_normalizer.trans (normalizer_le_normalizer_characteristic_map
       K (CFSG.oddCore K) (CFSG.ComponentClassification.OddCore.characteristic K))
   have hzR : z ∈ Subgroup.normalizer (R : Set G) :=
     hRnorm ((le_sup_left : I ≤ K) hzI)

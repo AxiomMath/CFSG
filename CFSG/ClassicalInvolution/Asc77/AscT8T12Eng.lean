@@ -3,6 +3,7 @@ module
 public import CFSG.ClassicalInvolution.Asc77.AscT8T1
 public import CFSG.ClassicalInvolution.Asc77.WP3Layer
 public import CFSG.ClassicalInvolution.Asc77.AscP1Nine3Main
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
 
 public section
 
@@ -39,7 +40,7 @@ theorem exists_sylow_cent_pair_gen {M : Subgroup G} {a b : G} (ha : a * a = 1) (
     · exact hb
   set A : Subgroup G := Subgroup.closure ({a, b} : Set G) with hA
   have hA2 : IsPGroup 2 ↥A := fun g =>
-    ⟨1, Subtype.ext (by simpa [sq] using T7A.sq_closure hsq hcomm (g : G) g.2)⟩
+    ⟨1, Subtype.ext (by simpa [sq] using sq_closure hsq hcomm (g : G) g.2)⟩
   have hAM : A ≤ trivialOnQuot M := by
     rw [hA, Subgroup.closure_le]
     intro v hv
@@ -111,7 +112,7 @@ theorem exists_triFrame_of_nbrsE
     exact (hmtq hc2 (hMΩ i)).mpr
       ⟨T, hTsyl, T3.le_centralizer_of_le_normalizer' (hinv j) hTN⟩
   have hxi : ∀ i, M i ≤ Subgroup.centralizer ({x i} : Set G) := fun i =>
-    AscP1Nine3.le_centralizer_of_uniqueInvolution (hinv i)
+    Q3.PhilipHall.Frame.le_centralizer_of_unique (hinv i)
   have hex0 : ∃ T : Subgroup G, IsSylow2In T (M 0) ∧
       ∀ j, T ≤ Subgroup.centralizer ({x j} : Set G) := by
     obtain ⟨T, hT, hT1, hT2⟩ := exists_sylow_cent_pair_gen (M := M 0) (a := x 1) (b := x 2)
@@ -173,27 +174,6 @@ theorem closure_pair_eq_of_mulE {z t₁ t₂ : G} (hz : z * z = 1) (h : t₂ = z
       exact Subgroup.mul_mem _ (Subgroup.subset_closure (by simp))
         (Subgroup.subset_closure (by simp))
     · exact Subgroup.subset_closure (by simp)
-
-theorem closure_pair_mul_leftE {z t : G} (hz : z * z = 1) :
-    Subgroup.closure ({z * t, z} : Set G) = Subgroup.closure ({t, z} : Set G) := by
-  have hz' : z ∈ Subgroup.closure ({t, z} : Set G) := Subgroup.subset_closure (by simp)
-  have ht' : t ∈ Subgroup.closure ({t, z} : Set G) := Subgroup.subset_closure (by simp)
-  have hz'' : z ∈ Subgroup.closure ({z * t, z} : Set G) := Subgroup.subset_closure (by simp)
-  have hzt : z * t ∈ Subgroup.closure ({z * t, z} : Set G) := Subgroup.subset_closure (by simp)
-  apply le_antisymm
-  · rw [Subgroup.closure_le]
-    rintro y (rfl | rfl)
-    · exact Subgroup.mul_mem _ hz' ht'
-    · exact hz'
-  · rw [Subgroup.closure_le]
-    intro y hy
-    rcases hy with h | h
-    · rw [h]
-      have h4 : z * (z * t) ∈ Subgroup.closure ({z * t, z} : Set G) :=
-        Subgroup.mul_mem _ hz'' hzt
-      rwa [← mul_assoc, hz, one_mul] at h4
-    · rw [h]
-      exact hz''
 
 end Alpha
 

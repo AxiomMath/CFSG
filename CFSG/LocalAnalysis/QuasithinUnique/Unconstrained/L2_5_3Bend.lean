@@ -2,6 +2,10 @@ module
 
 public import CFSG.LocalAnalysis.QuasithinUnique.Unconstrained.L2_5_3BendUtil
 public import CFSG.LocalAnalysis.QuasithinUnique.Unconstrained.L2_5_3FinShape
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
 
 public section
 
@@ -16,24 +20,7 @@ variable {G : Type} [Group G]
 theorem mem_iff_of_conjugate_eq {X Y : Subgroup G} {g : G} (h : CFSG.conjugate X g = Y) (x : G) :
     x ∈ Y ↔ g * x * g⁻¹ ∈ X := by
   rw [← h]
-  exact BenderBranch.mem_conjugate_iff
-
-theorem exists_noncomm_of_isQuasisimple {X : Type*} [Group X] (hq : CFSG.IsQuasisimple X) :
-    ∃ a b : X, a * b ≠ b * a := by
-  by_contra h
-  push Not at h
-  have hc : Subgroup.center X = ⊤ := by
-    rw [Subgroup.eq_top_iff']
-    intro x
-    exact Subgroup.mem_center_iff.mpr fun g => h g x
-  have hS : IsSimpleGroup (X ⧸ Subgroup.center X) := hq.2.1
-  obtain ⟨a, b, hab⟩ := hS.toNontrivial.exists_pair_ne
-  induction a using QuotientGroup.induction_on with | H a => ?_
-  induction b using QuotientGroup.induction_on with | H b => ?_
-  apply hab
-  rw [QuotientGroup.eq]
-  rw [hc]
-  exact Subgroup.mem_top _
+  exact ComponentClassification.SolAltLit.mem_conjugate_iff_conj
 
 theorem fusionIsBenderGroup_of_mulEquiv {X Y : Type*} [Group X] [Group Y] (e : Y ≃* X)
     (h : fusionIsBenderGroup X) : fusionIsBenderGroup Y := by
@@ -42,20 +29,14 @@ theorem fusionIsBenderGroup_of_mulEquiv {X Y : Type*} [Group X] [Group Y] (e : Y
   · exact Or.inr (Or.inl ⟨f, hf, ⟨e.trans e'⟩⟩)
   · exact Or.inr (Or.inr ⟨a, ha, ⟨e.trans e'⟩⟩)
 
-theorem isPGroup_sup_of_commute {A B : Subgroup G} (hc : ∀ a ∈ A, ∀ b ∈ B, a * b = b * a)
-    (hA : IsPGroup 2 ↥A) (hB : IsPGroup 2 ↥B) : IsPGroup 2 ↥(A ⊔ B) := by
-  refine hA.to_sup_of_normal_right' hB fun a ha => ?_
-  exact Subgroup.centralizer_le_normalizer _
-    (Subgroup.mem_centralizer_iff.mpr fun b hb => (hc a ha b hb).symm)
-
 theorem normalizer_sup_of_dichotomy [Finite G] {A B W : Subgroup G}
     (hc : ∀ a ∈ A, ∀ b ∈ B, a * b = b * a)
     (hW : ∀ w ∈ W, ((∀ x, x ∈ A ↔ w * x * w⁻¹ ∈ A) ∧ (∀ x, x ∈ B ↔ w * x * w⁻¹ ∈ B)) ∨
       ((∀ x, x ∈ A ↔ w * x * w⁻¹ ∈ B) ∧ (∀ x, x ∈ B ↔ w * x * w⁻¹ ∈ A))) :
     W ≤ Subgroup.normalizer ((A ⊔ B : Subgroup G) : Set G) := by
   intro w hw
-  refine mem_normalizer_of_conj_mem fun x hx => ?_
-  obtain ⟨a, ha, b, hb, rfl⟩ := (BenderBranch.mem_sup_iff_of_commute hc).mp hx
+  refine mem_normalizer_of_forall_conj_mem fun x hx => ?_
+  obtain ⟨a, ha, b, hb, rfl⟩ := (mem_sup_iff_of_comm hc).mp hx
   have hconj : w * (a * b) * w⁻¹ = (w * a * w⁻¹) * (w * b * w⁻¹) := by group
   rw [hconj]
   rcases hW w hw with ⟨h1, h2⟩ | ⟨h1, h2⟩
@@ -103,7 +84,7 @@ theorem lemma253Bender (h252 : Lemma252) : Lemma253Bender := by
     have hXLchar : CharTwo XL := charTwo_inf_of_isSubnormal hX inf_le_left hsub
     obtain ⟨x, hxL, hx1, hxc⟩ := exists_ne_one_centralizer hQ2 (hQHU.trans hHUL₀) hS₀ne
     have hxN : x ∈ Subgroup.normalizer (Q : Set G) := by
-      refine mem_normalizer_of_conj_mem fun f hf => ?_
+      refine mem_normalizer_of_forall_conj_mem fun f hf => ?_
       have : x * f * x⁻¹ = f := by
         rw [← hxc f hf]
         group
@@ -121,8 +102,8 @@ theorem lemma253Bender (h252 : Lemma252) : Lemma253Bender := by
           rw [hg, one_mul, mul_one]⟩
       exact hx1 (Subgroup.mem_bot.mp (h' hx'))
     have hHUXL : HU ≤ Subgroup.normalizer (XL : Set G) :=
-      CFSG.RankThreeCoreUniqueness.Helpers.common_normalizer_le_normalizer_inf HU L₀ _ hHUL₀
-        (CFSG.RankThreeCoreUniqueness.Helpers.common_normalizer_le_normalizer_inf HU H _
+      SignalizerFunctor.Helpers.normalizer_inf_of_le HU L₀ _ hHUL₀
+        (SignalizerFunctor.Helpers.normalizer_inf_of_le HU H _
           (hHUH.trans Subgroup.le_normalizer) (hHUN.trans Subgroup.le_normalizer))
     have hHUP₂ : HU ≤ Subgroup.normalizer (pCoreOf 2 XL : Set G) :=
       hHUXL.trans (CFSG.LieType.BorelTits.normalizer_le_normalizer_pCoreOf 2 XL)
@@ -145,16 +126,16 @@ theorem lemma253Bender (h252 : Lemma252) : Lemma253Bender := by
       exact hA fun h hh => hcon h hh
     have hh₀H : h₀ ∈ H := hHUH hh₀U
     have hne : CFSG.conjugate L h₀ ≠ L := fun h =>
-      hh₀N (BenderBranch.conjugate_eq_iff_mem_normalizer.mp h)
+      hh₀N (OddStandard.SmallF3.Omega.conjugate_eq_normalizer_iff.mp h)
     set L' : Subgroup G := CFSG.conjugate L h₀ with hL'
     have hL'c : IsComponentIn L' H := Unc25G2.isComponentIn_conjugate hL hh₀H
     have hcomm : ⁅L, L'⁆ = ⊥ :=
       (BenderBranch.eq_or_commute_of_isComponentIn hL hL'c).resolve_left fun h => hne h.symm
     have hc : ∀ a ∈ L, ∀ b ∈ L', a * b = b * a := fun a ha b hb =>
-      BenderBranch.commute_of_commutator_eq_bot hcomm ha hb
+      commute_of_commutator_eq_bot hcomm ha hb
     have hsimp : IsSimpleGroup ↥L := RankOneRecog.isSimpleGroup_of_fusionIsBenderGroup hBen
     have hdisj : ∀ x, x ∈ L → x ∈ L' → x = 1 := fun x hxL hxL' =>
-      BenderBranch.eq_one_of_commute_of_simple hsimp (exists_noncomm_of_isQuasisimple hq) hxL
+      linodd_eq_one_of_central hsimp (HardMathSupport.Solomon.Coordinator.ChevQ.E6Three.shiftQs_exists_noncomm hq) hxL
         fun w hw => hc w hw x hxL'
     have hBen' : fusionIsBenderGroup ↥L' :=
       fusionIsBenderGroup_of_mulEquiv
@@ -167,7 +148,7 @@ theorem lemma253Bender (h252 : Lemma252) : Lemma253Bender := by
       have hd' : CFSG.conjugate L g = L ∨ CFSG.conjugate L g = L' := hd g hg
       have hB : CFSG.conjugate L' g = L ∨ CFSG.conjugate L' g = L' := by
         have : CFSG.conjugate L' g = CFSG.conjugate L (h₀ * g) := by
-          rw [hL', BenderBranch.conjugate_conjugate]
+          rw [hL', H13.A7.conjugate_conjugate_eq_conjugate_mul]
         rw [this]
         exact hd (h₀ * g) (H.mul_mem hh₀H hg)
       have hinj : CFSG.conjugate L' g = CFSG.conjugate L g → False := fun h =>
@@ -200,13 +181,13 @@ theorem lemma253Bender (h252 : Lemma252) : Lemma253Bender := by
       rcases hdich h₀ hh₀H with ⟨h1, -⟩ | h
       · exfalso
         apply hh₀N
-        refine mem_normalizer_of_conj_mem fun x hx => ?_
+        refine mem_normalizer_of_forall_conj_mem fun x hx => ?_
         exact (h1 x).mp hx
       · exact h
     obtain ⟨S₁, S₂, hS₁, hS₂, hHUS⟩ := exists_sylow_normalized_pair hBen hBen' hc hdisj hP₂L
       hP₂ne hP₂2 hHUP₂ (fun w hw => hdich w (hHUH hw)) hswap
     have hS₁₂ : IsPGroup 2 ↥(S₁ ⊔ S₂) :=
-      isPGroup_sup_of_commute (fun a ha b hb => hc a (hS₁.1 ha) b (hS₂.1 hb)) hS₁.2.1 hS₂.2.1
+      isPGroup_two_sup_of_comm (fun a ha b hb => hc a (hS₁.1 ha) b (hS₂.1 hb)) hS₁.2.1 hS₂.2.1
     have hS₁₂H : S₁ ⊔ S₂ ≤ H := sup_le (hS₁.1.trans hL.1) (hS₂.1.trans hL'c.1)
     have hS₁₂Q : S₁ ⊔ S₂ ≤ Q := hI _ hS₁₂H hS₁₂ hHUS
     exact hfinish S₁ hS₁ (le_sup_left.trans hS₁₂Q)

@@ -4,7 +4,9 @@ public import Mathlib.Data.List.FinRange
 public import Mathlib.Logic.Equiv.Fin.Rotate
 public import Mathlib.GroupTheory.Subgroup.Centralizer
 public import Mathlib.Algebra.BigOperators.Group.List.Lemmas
-public import Mathlib.Data.Finset.Attr
+public import Aesop.Frontend
+public import Aesop.Frontend.Basic
+public import Mathlib.Init
 public import Mathlib.Data.List.OfFn
 public import Mathlib.Data.Sym.Sym2.Init
 public import Mathlib.Tactic.Group

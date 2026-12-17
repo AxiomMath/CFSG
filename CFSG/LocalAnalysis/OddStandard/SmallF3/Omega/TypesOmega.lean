@@ -2,6 +2,7 @@ module
 
 public import CFSG.ClassicalInvolution.Orders.OrthogonalIndex
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.TypesDecomp
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -15,26 +16,6 @@ open TauCeti QuadraticMap CFSG.ClassicalInvolution CFSG.ClassicalGroups.Orthogon
 variable {V : Type} [AddCommGroup V] [Module (ZMod 3) V] [FiniteDimensional (ZMod 3) V]
   {Q : QuadraticForm (ZMod 3) V}
 
-lemma aux_units_zmod3 : ∀ u : (ZMod 3)ˣ, u = 1 ∨ u = -1 := by decide
-
-private lemma aux_neg_one_not_isSquare_units : ¬ IsSquare (-1 : (ZMod 3)ˣ) := by decide
-
-lemma aux_squareClass_neg_one_ne_zero :
-    squareClass (-1 : (ZMod 3)ˣ) ≠ 0 := by
-  intro h
-  exact aux_neg_one_not_isSquare_units ((squareClass_eq_zero_iff _).mp h)
-
-private lemma aux_squareClassGroup_zmod3 (x : SquareClassGroup (ZMod 3)) :
-    x = 0 ∨ x = squareClass (-1 : (ZMod 3)ˣ) := by
-  have h := aux_units_zmod3 (Additive.toMul (Quotient.out x))
-  rw [← squareClass_toMul_out x]
-  rcases h with h | h <;> rw [h]
-  · left
-    rw [squareClass_eq_zero_iff]
-    exact ⟨1, by simp⟩
-  · right
-    rfl
-
 lemma aux_subgroup_eq_top_of_mem
     {H : Subgroup ((ZMod 3)ˣ × Multiplicative (SquareClassGroup (ZMod 3)))}
     (h1 : ((-1 : (ZMod 3)ˣ), (1 : Multiplicative (SquareClassGroup (ZMod 3)))) ∈ H)
@@ -42,14 +23,14 @@ lemma aux_subgroup_eq_top_of_mem
     H = ⊤ := by
   rw [eq_top_iff]
   rintro ⟨a, b⟩ -
-  rcases aux_units_zmod3 a with rfl | rfl
-  · rcases aux_squareClassGroup_zmod3 (Multiplicative.toAdd b) with hb | hb
+  rcases units_three a with rfl | rfl
+  · rcases sqClass_zmod3_eq_zero_or_sqNegOne (Multiplicative.toAdd b) with hb | hb
     · rw [← ofAdd_toAdd b, hb]
       exact H.one_mem
     · rw [← ofAdd_toAdd b, hb]
       have h11 : ((-1 : (ZMod 3)ˣ)) * (-1) = 1 := by decide
       simpa [h11, one_mul] using H.mul_mem h1 h2
-  · rcases aux_squareClassGroup_zmod3 (Multiplicative.toAdd b) with hb | hb
+  · rcases sqClass_zmod3_eq_zero_or_sqNegOne (Multiplicative.toAdd b) with hb | hb
     · rw [← ofAdd_toAdd b, hb]
       exact h1
     · rw [← ofAdd_toAdd b, hb]
@@ -101,19 +82,39 @@ theorem index_omegaGroup (hQ : Q.Nondegenerate) (h2 : 2 ≤ Module.finrank (ZMod
   rw [htop, Nat.card_prod]
   have h1 : Nat.card ((ZMod 3)ˣ) = 2 := by
     rw [Nat.card_eq_two_iff' 1]
-    exact ⟨(-1 : (ZMod 3)ˣ), by decide, fun y hy => (aux_units_zmod3 y).resolve_left hy⟩
+    exact ⟨(-1 : (ZMod 3)ˣ), by decide, fun y hy => (units_three y).resolve_left hy⟩
   have h2' : Nat.card (SquareClassGroup (ZMod 3)) = 2 := by
     rw [Nat.card_eq_two_iff' 0]
-    exact ⟨squareClass (-1 : (ZMod 3)ˣ), aux_squareClass_neg_one_ne_zero,
-      fun y hy => (aux_squareClassGroup_zmod3 y).resolve_left hy⟩
+    exact ⟨squareClass (-1 : (ZMod 3)ˣ), sqNegOne_ne_zero,
+      fun y hy => (sqClass_zmod3_eq_zero_or_sqNegOne y).resolve_left hy⟩
   have h3 : Nat.card (Multiplicative (SquareClassGroup (ZMod 3))) = 2 := by
     rw [Nat.card_eq_two_iff' 1]
     refine ⟨Multiplicative.ofAdd (squareClass (-1 : (ZMod 3)ˣ)), ?_, fun y hy => ?_⟩
     · intro h
-      exact aux_squareClass_neg_one_ne_zero (by simpa using congrArg Multiplicative.toAdd h)
-    · rcases aux_squareClassGroup_zmod3 (Multiplicative.toAdd y) with h | h
+      exact sqNegOne_ne_zero (by simpa using congrArg Multiplicative.toAdd h)
+    · rcases sqClass_zmod3_eq_zero_or_sqNegOne (Multiplicative.toAdd y) with h | h
       · exact absurd (by rw [← ofAdd_toAdd y, h]; rfl : y = 1) hy
       · rw [← ofAdd_toAdd y, h]
   rw [h1, h3]
+
+end CFSG.OddStandard.SmallF3.Omega
+
+end
+
+namespace CFSG.OddStandard.SmallF3.Omega
+
+public theorem mul_self_eq_one_prod
+    (a : (ZMod 3)ˣ × Multiplicative (TauCeti.SquareClassGroup (ZMod 3))) : a * a = 1 := by
+  obtain ⟨u, b⟩ := a
+  refine Prod.ext ?_ ?_
+  · show u * u = 1
+    rcases units_three u with h | h <;> rw [h] <;> decide
+  · show b * b = 1
+    apply Multiplicative.toAdd.injective
+    rw [toAdd_mul, toAdd_one]
+    have h : (2 : ℕ) • Multiplicative.toAdd b = 0 := by
+      rw [← Nat.cast_smul_eq_nsmul (ZMod 2) 2 (Multiplicative.toAdd b),
+        CharP.cast_eq_zero (ZMod 2) 2, zero_smul]
+    simpa [two_nsmul] using h
 
 end CFSG.OddStandard.SmallF3.Omega

@@ -11,6 +11,8 @@ public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec3PkBasic
 public import CFSG.Adapters.ProjectiveSpecialLinear
 public import CFSG.LocalAnalysis.ComponentClassification.ClassicalModelStatedBridge
 public import CFSG.LocalAnalysis.RankTwoShapes.UnitaryFour.Bridge
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 
@@ -20,28 +22,6 @@ open CFSG Subgroup
 open scoped commutatorElement Pointwise
 
 variable {G : Type} [Group G] [Finite G]
-
-private theorem eq_of_orderOf_eq_two_of_isCyclic' {H : Type*} [Group H] [Finite H] [IsCyclic H]
-    {u v : H} (hu : orderOf u = 2) (hv : orderOf v = 2) : u = v :=
-  CFSG.EvenSporadicStandard.ThStd.eq_of_orderOf_eq_two_of_isCyclic hu hv
-
-private theorem conj_injective_of_center_eq_bot {F : Type*} [Group F]
-    (hcen : Subgroup.center F = ⊥) :
-    Function.Injective (MulAut.conj : F →* MulAut F) := by
-  intro x y hxy
-  have h : MulAut.conj (x⁻¹ * y) = 1 := by
-    rw [map_mul, map_inv, hxy]
-    group
-  have hcomm : ∀ z : F, (x⁻¹ * y) * z = z * (x⁻¹ * y) := by
-    intro z
-    have hz := congrArg (fun f : MulAut F => f z) h
-    rw [MulAut.conj_apply, MulAut.one_apply] at hz
-    calc (x⁻¹ * y) * z = ((x⁻¹ * y) * z * (x⁻¹ * y)⁻¹) * (x⁻¹ * y) := by group
-      _ = z * (x⁻¹ * y) := by rw [hz]
-  have hc : x⁻¹ * y ∈ Subgroup.center F :=
-    Subgroup.mem_center_iff.mpr (fun z => (hcomm z).symm)
-  rw [hcen, Subgroup.mem_bot] at hc
-  exact inv_mul_eq_one.mp hc
 
 private theorem mem_range_conj_of_odd_order {F : Type*} [Group F]
     (hOut : ∀ α β : MulAut F,
@@ -167,7 +147,7 @@ theorem card_le_four_of_full_conj {J : Subgroup G} (hst : IsStandardSubgroup J)
     (CFSG.LocalAnalysis.ComponentInitial.Finkelstein1977.isCyclic_and_card_le_of_le_conj
       Rs hRcyc hTg hT).1
   have hconj_inj : Function.Injective (MulAut.conj : F →* MulAut F) :=
-    conj_injective_of_center_eq_bot hcen
+    conj_injective_of_center_bot hcen
   obtain ⟨⟨y, hyT⟩, hgen⟩ := IsCyclic.exists_generator (α := T)
   have hyord : orderOf (⟨y, hyT⟩ : T) = Nat.card T :=
     orderOf_eq_card_of_forall_mem_zpowers hgen
@@ -394,7 +374,7 @@ theorem card_le_four_of_full_conj {J : Subgroup G} (hst : IsStandardSubgroup J)
       · right
         have hx2R : orderOf (⟨u⁻¹ * s, hxR⟩ : R) = 2 := by simpa using h2
         have htR : orderOf (⟨t₀, ht₀R⟩ : R) = 2 := by simpa using ht₀2
-        exact congrArg Subtype.val (eq_of_orderOf_eq_two_of_isCyclic' hx2R htR)
+        exact congrArg Subtype.val (eq_of_orderOf_two_of_isCyclic hx2R htR)
     rcases hx_t0 with h1 | h1
     · left
       calc s = u * (u⁻¹ * s) := by group
@@ -464,7 +444,7 @@ theorem card_le_four_of_full_conj {J : Subgroup G} (hst : IsStandardSubgroup J)
       have h2 : orderOf (⟨s, hsT⟩ : T) = 2 := by
         rw [← Subgroup.orderOf_coe]
         exact hs2
-      exact congrArg Subtype.val (eq_of_orderOf_eq_two_of_isCyclic' h1 h2)
+      exact congrArg Subtype.val (eq_of_orderOf_two_of_isCyclic h1 h2)
     refine ⟨g⁻¹ * (hc : G)⁻¹, ?_⟩
     calc (g⁻¹ * (hc : G)⁻¹)⁻¹ * t₀ * (g⁻¹ * (hc : G)⁻¹)
         = (hc : G) * g * t₀ * g⁻¹ * (hc : G)⁻¹ := by group

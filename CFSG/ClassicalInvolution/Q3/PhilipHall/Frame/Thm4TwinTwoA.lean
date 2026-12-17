@@ -30,7 +30,7 @@ theorem TwinT4Hyp.isSubnormal_centralizer (h : TwinT4Hyp r G Δ) {J : Subgroup G
     obtain ⟨-, z, hzK, hzJ⟩ := hK
     have hz : z = u := hzK.eq (by rw [h.tightCore_eq hJ]; exact hu)
     rw [hz] at hzJ
-    exact isUniqueInvolution_le_centralizer hzJ
+    exact le_centralizer_of_unique hzJ
   have hCN : Subgroup.centralizer ({u} : Set G) ≤ Subgroup.normalizer (T : Set G) := by
     intro d hdC
     rw [Subgroup.mem_normalizer_iff]

@@ -107,11 +107,6 @@ theorem AltBlock.card_commV (D : AltBlock B n) : Nat.card ↥(commV B) = 2 ^ (2 
   exact Nat.eq_of_mul_eq_mul_right (by norm_num) h2
 
 omit [Finite V] in
-theorem mem_commV_of_normalizer {x : MulAut V} (hx : x ∈ Subgroup.normalizer (B : Set (MulAut V)))
-    {e : V} (he : e ∈ commV B) : x e ∈ commV B :=
-  apply_mem_of_mem_stabV (mem_stabV_commV hx) he
-
-omit [Finite V] in
 theorem AltBlock.exists_perm (D : AltBlock B n) (hn : 2 ≤ n) {x : MulAut V}
     (hx : x ∈ Subgroup.normalizer (B : Set (MulAut V))) :
     ∃ π : Equiv.Perm (Fin (2 * n + 1)), ∀ (e : ↥(commV B)) (he : x (e : V) ∈ commV B),
@@ -215,7 +210,7 @@ theorem AltBlock.card_comm_perm (D : AltBlock B n) (hV : ∀ v : V, v ^ 2 = 1) {
       Nat.card ↥(commV (Subgroup.zpowers x)) := by
   set g : MulAut ↥(coreMod (2 * n + 1)) := coreAct (2 * n + 1) (D.θ ⟨x, hxB⟩) with hg
   have hU : commV (Subgroup.zpowers x) ≤ commV B :=
-    commV_mono (Subgroup.zpowers_le.mpr hxB)
+    GroupTheory.commV_mono_g7m (Subgroup.zpowers_le.mpr hxB)
   have hUmap : commV (Subgroup.zpowers x) = (⊤ : Subgroup V).map (commHom x) :=
     commV_zpowers_eq_map x
   have hdec := (S153E55.decomp_top hV (odd_orderOf_of_pow_three hx3)).1
@@ -293,7 +288,7 @@ theorem AltBlock.normalizer_dichotomy (D : AltBlock B n) (hV : ∀ v : V, v ^ 2 
     (∀ b ∈ B, b * x = x * b) ∨ x ∈ B := by
   have h3 : 3 ≤ 2 * n + 1 := by omega
   obtain ⟨π, hπ⟩ := D.exists_perm hn hx
-  have hxE : ∀ e : ↥(commV B), x (e : V) ∈ commV B := fun e => mem_commV_of_normalizer hx e.2
+  have hxE : ∀ e : ↥(commV B), x (e : V) ∈ commV B := fun e => LRed4.commV_invariant_of_normalizer hx e.2
   have hπ' : ∀ e : ↥(commV B), D.β ⟨x (e : V), hxE e⟩ = coreAct (2 * n + 1) π (D.β e) :=
     fun e => hπ e (hxE e)
   by_cases hπ1 : π = 1
@@ -347,7 +342,7 @@ theorem AltBlock.normalizer_dichotomy (D : AltBlock B n) (hV : ∀ v : V, v ^ 2 
           simp [commHom_apply, map_mul, map_inv]
         · intro u hu hxu
           have : u ∈ fixV (Subgroup.zpowers x) ⊓ commV (Subgroup.zpowers x) :=
-            ⟨mem_fixV_zpowers_iff.mpr hxu, hu⟩
+            ⟨Quasithin.mem_fixV_zpowers_iff_apply.mpr hxu, hu⟩
           rw [hdec] at this
           exact (Subgroup.mem_bot.mp this)
       rcases hP' with h | h
@@ -389,9 +384,9 @@ theorem AltBlock.normalizer_dichotomy (D : AltBlock B n) (hV : ∀ v : V, v ^ 2 
       have e1 : c v * v⁻¹ = a⁻¹ (x v * v⁻¹) * (a⁻¹ v * v⁻¹) := by
         simp [hcdef, MulAut.mul_apply, map_mul, map_inv, mul_assoc, mul_comm, mul_left_comm]
       rw [e1]
-      refine mul_mem ?_ (G6.mem_commV_of_mem (Subgroup.inv_mem _ haB) v)
+      refine mul_mem ?_ (AGLEmbeddingD2.GN.mem_commV_gen' (Subgroup.inv_mem _ haB) v)
       have h1 : x v * v⁻¹ ∈ commV (Subgroup.zpowers x) :=
-        G6.mem_commV_of_mem (Subgroup.mem_zpowers x) v
+        AGLEmbeddingD2.GN.mem_commV_gen' (Subgroup.mem_zpowers x) v
       exact apply_mem_commV_self B (Subgroup.inv_mem _ haB) (hUE h1)
     have hc2 : c ^ 2 = 1 := by
       refine MulEquiv.ext fun v => ?_

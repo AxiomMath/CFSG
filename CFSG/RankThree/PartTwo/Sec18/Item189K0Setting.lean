@@ -4,6 +4,9 @@ public import CFSG.RankThree.PartTwo.Sec18.Item189K0Generic
 public import CFSG.RankThree.PartTwo.Sec18.SylowWStar
 import CFSG.GroupTheory.ElemAbelianClosure
 import CFSG.LocalAnalysis.RankThreeCoreUniqueness.CoprimeQuotientRank
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Cyclic.Subgroup
 
 public section
 
@@ -49,25 +52,6 @@ private theorem k0_exists_mem_of_plane (hp : PlaneQ8 A B X c) :
   obtain ⟨b, hbB, hb1⟩ := hne
   exact ⟨b, hbB, hb1,
     (CFSG.Open.IsElemAbelian.mono hp.isElemAbelian (k0_le_of_plane hp)).2 b hbB⟩
-
-omit [Finite G] in
-private theorem k0_conj_eq_of_mem_zpowers {x b g : G} (hxb : x * b = b * x)
-    (hg : g ∈ Subgroup.zpowers b) : x * g * x⁻¹ = g := by
-  obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.mp hg
-  have h1 : x * b * x⁻¹ = b := by rw [hxb, mul_inv_cancel_right]
-  rw [← conj_zpow, h1]
-
-omit [Finite G] in
-private theorem k0_le_normalizer_of_conj_mem {S V : Subgroup G}
-    (hS : ∀ x ∈ S, ∀ v ∈ V, x * v * x⁻¹ ∈ V) : S ≤ Subgroup.normalizer (V : Set G) := by
-  intro x hx
-  rw [Subgroup.mem_normalizer_iff]
-  intro g
-  refine ⟨fun hg => hS x hx g hg, fun hg => ?_⟩
-  have h1 := hS x⁻¹ (S.inv_mem hx) (x * g * x⁻¹) hg
-  have e : x⁻¹ * (x * g * x⁻¹) * x⁻¹⁻¹ = g := by group
-  rw [e] at h1
-  exact h1
 
 private theorem k0_pRank_three_top_quotient_theta (Y : Type) [Group Y] [Finite Y] :
     CFSG.Open.pRank 3 (⊤ : Subgroup (Y ⧸ aschbacherSolvableCore 3 Y)) =
@@ -124,7 +108,7 @@ theorem K0Setting.inf_centralizer_eq_bot (h : K0Setting G A B X M c) :
     rw [hxg]
     exact ⟨hgB, hgC⟩
   rcases h.eq_bot_or_eq (U := B ⊓ Subgroup.centralizer (X : Set G)) inf_le_left
-      (k0_le_normalizer_of_conj_mem hfix) with h1 | h1
+      (le_normalizer_of_conj hfix) with h1 | h1
   · exact h1
   · exfalso
     have hBC : B ≤ Subgroup.centralizer (X : Set G) := by
@@ -137,8 +121,8 @@ theorem K0Setting.inf_centralizer_eq_bot (h : K0Setting G A B X M c) :
     have hbX : ∀ x ∈ X, x * b = b * x := fun x hx =>
       Subgroup.mem_centralizer_iff.mp (hBC hbB) x hx
     have hVX : X ≤ Subgroup.normalizer (Subgroup.zpowers b : Set G) :=
-      k0_le_normalizer_of_conj_mem fun x hx g hg => by
-        rw [k0_conj_eq_of_mem_zpowers (hbX x hx) hg]
+      le_normalizer_of_conj fun x hx g hg => by
+        rw [centZ_conj_fix (hbX x hx) hg]
         exact hg
     have hVB : Subgroup.zpowers b ≤ B := Subgroup.zpowers_le.mpr hbB
     rcases h.eq_bot_or_eq hVB hVX with h2 | h2
@@ -159,7 +143,7 @@ theorem K0Setting.zpowers_eq_of_card_three (h : K0Setting G A B X M c) {D : Subg
   have hcA : Subgroup.zpowers c ≤ A := Subgroup.zpowers_le.mpr h.plane.mem
   have hBA : B ≤ A := k0_le_of_plane h.plane
   have hcN : Subgroup.zpowers c ≤ Subgroup.normalizer (B : Set G) :=
-    k0_le_normalizer_of_conj_mem fun x hx v hv => by
+    le_normalizer_of_conj fun x hx v hv => by
       have hxA : x ∈ A := hcA hx
       have hvA : v ∈ A := hBA hv
       rw [hcomm x hxA v hvA, mul_inv_cancel_right]
@@ -177,7 +161,7 @@ theorem K0Setting.zpowers_eq_of_card_three (h : K0Setting G A B X M c) {D : Subg
     have hzC : ∀ x ∈ X, x * z * x⁻¹ = z := by
       intro x hx
       have hxN : x ∈ Subgroup.normalizer (D : Set G) := hDX hx
-      have hxy : x * y * x⁻¹ = y := k0_conj_eq_of_mem_zpowers (h.plane.commute x hx) hy
+      have hxy : x * y * x⁻¹ = y := centZ_conj_fix (h.plane.commute x hx) hy
       have hgB : x * z * x⁻¹ ∈ B :=
         (Subgroup.mem_normalizer_iff.mp (h.plane.le_normalizer_plane hx) z).mp hz
       have hgA : x * z * x⁻¹ ∈ A := hBA hgB
@@ -241,7 +225,7 @@ theorem K0Setting.card_le_of_isElemAbelian_quot (h : K0Setting G A B X M c)
     rw [k0_pRank_three_top_quotient_theta ↥M,
       ← CFSG.RankThreeCoreUniqueness.Helpers.pRank_subgroup_eq_internal_top 3 (by norm_num) M]
     exact h.rank
-  have h27 := CFSG.RankThree.PartTwo.Sec18.card_le_of_isElemAbelian hQ hE
+  have h27 := Sec4.Ronan148S.card_le_of_pRank_le hQ hE
   calc Nat.card E ≤ 3 ^ 3 := h27
     _ = 27 := by norm_num
 

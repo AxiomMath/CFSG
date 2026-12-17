@@ -10,7 +10,6 @@ public import CFSG.Adapters.StatedClassicalSmallOrders
 public import CFSG.ClassicalInvolution.Models.SymplecticPairs.Quadruple
 public import CFSG.ClassicalInvolution.QuaternionStructure
 public import CFSG.ClassicalInvolution.WeakCT.Main
-public import CFSG.GH74.GLS.Defs
 public import CFSG.GH74.GLS.Stage1.Thm3.Sec5.Closed
 public import CFSG.GH74.GLS.Stage1.Thm3.Sec5.Statements
 public import CFSG.GH74.GLS.Stage1.Thm6.Sec12.Defs
@@ -42,7 +41,6 @@ public import CFSG.LocalAnalysis.SeitzReduction.F4PilotFieldNeighbourFix
 public import CFSG.LocalAnalysis.SeitzReduction.F4PilotFieldNeighbourLift
 public import CFSG.LocalAnalysis.SeitzReduction.F4PilotInnerField
 public import CFSG.LocalAnalysis.SeitzReduction.LinearPilotQ2LFiveWSmall
-public import CFSG.LocalAnalysis.SeitzReduction.LinearPilotQ2LFiveWSylow
 public import CFSG.LocalAnalysis.SeitzReduction.LinearPilotSwapFactorNormalGraph
 public import CFSG.LocalAnalysis.SeitzReduction.LinearPilotTwistedFusion
 public import CFSG.LocalAnalysis.SeitzReduction.RankOneBranches
@@ -56,6 +54,7 @@ public import CFSG.RankThree.Chevalley.SteinbergCEF4EvenQPlusWeyl
 public import CFSG.RankThree.Chevalley.SteinbergCFEvenF4PointwiseInner
 public import CFSG.RankThree.Classical.SteinbergBJSymplecticSquareZeroCentralizer
 public import CFSG.RankThree.PartTwo.Census.Classical.EvenUnitary
+import CFSG.Shared.Open.LocalVocabulary
 
 public section
 
@@ -100,7 +99,7 @@ theorem pRank_le_pRank_bar2_add_pRank_centOverO2 {X M : Subgroup G} (_hXM : X �
     have hinner : pRank p (CFSG.ComponentClassification.OuterAutomorphisms.inner (Bar2 X)) =
         pRank p (⊤ : Subgroup (Bar2 X)) := by
       have hconj : Function.Injective (MulAut.conj : Bar2 X →* MulAut (Bar2 X)) :=
-        CFSG.HardMathSupport.Lang.Triality.conj_injective_of_center_eq_bot hZ
+        conj_injective_of_center_bot hZ
       have hrange : CFSG.ComponentClassification.OuterAutomorphisms.inner (Bar2 X) =
           (⊤ : Subgroup (Bar2 X)).map (MulAut.conj : Bar2 X →* MulAut (Bar2 X)) := by
         rw [CFSG.ComponentClassification.OuterAutomorphisms.inner, MonoidHom.range_eq_map]
@@ -131,19 +130,19 @@ theorem pRank_centOverO2_le_pRank_inf_centralizer {X M R : Subgroup G} (hXM : X 
   have hO2r : ¬ r ∣ Nat.card (pCoreOf 2 X) :=
     CFSG.GroupTheory.not_dvd_card_of_isPGroup (isPGroup_pCoreOf X) hr hr2
   obtain ⟨S, hSyl⟩ := CFSG.ABGLocalTools.exists_isSylowOf p (F08.CentOverO2 M X)
-  have hSM : S ≤ M := hSyl.le.trans fun x hx => (mem_centOverO2_iff.mp hx).1
+  have hSM : S ≤ M := hSyl.le.trans fun x hx => (Inputs1719.UC410.mem_centOverO2_iff_uc410.mp hx).1
   have hrank : pRank p S = pRank p (F08.CentOverO2 M X) :=
     CFSG.LocalAnalysis.RankThreeTheoremC.RankOneCent.pRank_eq_of_isSylowOf hSyl
   have hcomm : ⁅S, R⁆ ≤ pCoreOf 2 X := by
     rw [Subgroup.commutator_le]
     intro s hs t ht
     rw [commutatorElement_def]
-    exact (mem_centOverO2_iff.mp (hSyl.le hs)).2 t (hRX ht)
+    exact (Inputs1719.UC410.mem_centOverO2_iff_uc410.mp (hSyl.le hs)).2 t (hRX ht)
   have hle := CFSG.GroupTheory.pRank_le_pRank_inf_centralizer_of_commutator_le
     (p := p) (q := r) (M := M) (N := pCoreOf 2 X) (R := S) (B := R)
     hSM ((CFSG.LieType.BorelTits.pCoreOf_le 2 X).trans hXM)
-    (hSM.trans (hMN.trans (normalizer_le_normalizer_pCoreOf X)))
-    (hRX.trans (hXM.trans (hMN.trans (normalizer_le_normalizer_pCoreOf X))))
+    (hSM.trans (hMN.trans (RankThree.PartTwo.Sec19.SimsTheoremC.normalizer_le_normalizer_pCoreOf X)))
+    (hRX.trans (hXM.trans (hMN.trans (RankThree.PartTwo.Sec19.SimsTheoremC.normalizer_le_normalizer_pCoreOf X))))
     hSyl.isPGroup hRp hO2p hO2r hcomm
   calc
     pRank p (F08.CentOverO2 M X) = pRank p S := hrank.symm

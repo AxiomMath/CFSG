@@ -69,9 +69,9 @@ theorem exists_conj_of_sq_eq_one_of_card_sylow (hU : U3U1Data G L f t T R₂ U�
   have hvt : v * t = t * v := mem_centralizer_singleton_iff.mp (h.le hvT)
   have hnC : ∀ w ∈ T, w ∉ szT₁ L T ⊔ zpowers t → w ∉ centralizer (R₂ : Set G) := by
     intro w hwT hwS hwC
-    have hwU : w ∈ U₁ := hC (mem_inf.mpr ⟨mem_sup_right hwT, hwC⟩)
+    have hwU : w ∈ U₁ := hC (mem_inf.mpr ⟨Subgroup.mem_sup_right hwT, hwC⟩)
     have hwT₁ : w ∈ szT₁ L T := by rw [← hU.inf_eq h hR]; exact mem_inf.mpr ⟨hwU, hwT⟩
-    exact hwS (mem_sup_left hwT₁)
+    exact hwS (Subgroup.mem_sup_left hwT₁)
   have htvT : t * v ∈ T := mul_mem htT hvT
   have htv2 : (t * v) ^ 2 = 1 := by
     have e : t * v * (t * v) = (t * t) * (v * v) := by
@@ -80,7 +80,7 @@ theorem exists_conj_of_sq_eq_one_of_card_sylow (hU : U3U1Data G L f t T R₂ U�
         _ = (t * t) * (v * v) := by group
     rw [sq, e, ← sq, ← sq, h.sq_eq_one, hv2, one_mul]
   have htvS : t * v ∉ szT₁ L T ⊔ zpowers t := fun hm => hvS (by
-    have := mul_mem (inv_mem (mem_sup_right (mem_zpowers t))) hm
+    have := mul_mem (inv_mem (Subgroup.mem_sup_right (mem_zpowers t))) hm
     rwa [inv_mul_cancel_left] at this)
   have hv2' : v ^ 2 ∈ szT₁ L T := by rw [hv2]; exact one_mem _
   obtain ⟨u, hu, h1 | h1 | h1 | h1⟩ := hU.exists_eq_of_sq_eq_one h hS2 hR hvT hv2' hvS hx hx2

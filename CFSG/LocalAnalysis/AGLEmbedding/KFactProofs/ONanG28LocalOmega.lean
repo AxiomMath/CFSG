@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.ONanG28OmAlg
 public import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.ONanG28LocalLower
 public import Certificates.Certificate9558
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
 
 set_option linter.unusedSectionVars false
 
@@ -59,9 +61,6 @@ theorem wordElt_reverse_eq_inv {w : List ℕ}
     (M.rho_mul_code (valid_wordCode _) (valid_wordCode _) (M.rho_wordElt w)
       (M.rho_wordElt w.reverse))).2 h
 
-theorem wordElt_append (u v : List ℕ) : M.wordElt (u ++ v) = M.wordElt u * M.wordElt v := by
-  simp [G28Model.wordElt, List.map_append, List.prod_append]
-
 @[expose] noncomputable def Bsub (x : adjointGroup .G2 K) : Subgroup (adjointGroup .G2 K) :=
   conjSub x (Subgroup.zpowers (zE M))
 
@@ -75,22 +74,6 @@ theorem Bsub_eq (x : adjointGroup .G2 K) : Bsub M x = Subgroup.zpowers (x * zE M
 
 theorem conj_zinv (x : adjointGroup .G2 K) : x * (zE M)⁻¹ * x⁻¹ = (x * zE M * x⁻¹)⁻¹ := by
   group
-
-theorem mem_zpowers_cases {G : Type*} [Group G] {w a : G} (h : w ^ 3 = 1)
-    (ha : a ∈ Subgroup.zpowers w) : a = 1 ∨ a = w ∨ a = w⁻¹ := by
-  obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.mp ha
-  have e : w ^ k = w ^ (k % 3) := by
-    conv_lhs => rw [← Int.mul_ediv_add_emod k 3, zpow_add, zpow_mul]
-    have : w ^ (3 : ℤ) = 1 := by exact_mod_cast h
-    rw [this, one_zpow, one_mul]
-  have hk : k % 3 = 0 ∨ k % 3 = 1 ∨ k % 3 = 2 := by omega
-  rw [e]
-  rcases hk with hk | hk | hk <;> rw [hk]
-  · exact Or.inl (zpow_zero w)
-  · exact Or.inr (Or.inl (zpow_one w))
-  · refine Or.inr (Or.inr ?_)
-    rw [zpow_two]
-    exact eq_inv_of_mul_eq_one_left ((pow_three' w).symm.trans h)
 
 theorem zpowers_eq_of_inv {G : Type*} [Group G] {a b : G} (h : a = b ∨ a⁻¹ = b) :
     Subgroup.zpowers a = Subgroup.zpowers b := by
@@ -132,7 +115,7 @@ theorem isCC_code_eq (hq : quadOK tzc = true) {u u' : Array ℕ} {x y : adjointG
     intro u₀ hy₀
     have hrx := rho_conj_zinv M hq x
     have hry := rho_conj_zinv M hq y
-    rcases mem_zpowers_cases hwx3 hwy with h | h | h
+    rcases eq_one_or_eq_or_eq_inv_of_mem_zpowers hwx3 hwy with h | h | h
     · exact absurd h hwy1
     · rw [IsCC, hry, h] at hy₀
       exact hy₀
@@ -202,18 +185,18 @@ theorem forest_root (hD : D.OK) (hq : quadOK tzc = true) {k : ℕ} (hk : k < 5) 
   by_cases hk0 : k = 0
   · subst hk0
     rw [omLo_vals.1, hD.root0, rootElt, ite_eq_left rfl]
-    exact ⟨valid_canonCode valid_tzc, canon_even valid_tzc, isCC_canon M valid_tzc hq h0⟩
+    exact ⟨valid_canonCode Certificates.Kernel.CertF8.valid_tzc, canon_even Certificates.Kernel.CertF8.valid_tzc, isCC_canon M Certificates.Kernel.CertF8.valid_tzc hq h0⟩
   · rw [hD.roots k (by omega) hk, rootElt, ite_eq_right hk0]
     have hmem : D.seedW[k - 1]! ∈ D.seedW := by
       rw [getElem!_pos D.seedW (k - 1) (by rw [hD.seed_len]; omega)]
       exact List.getElem_mem _
     obtain ⟨hr1, hr2⟩ := hD.seed_rev _ hmem
     have hinv := wordElt_reverse_eq_inv M hr1
-    have hstep := isCC_step M valid_tzc (valid_wordCode D.seedW[k - 1]!)
+    have hstep := isCC_step M Certificates.Kernel.CertF8.valid_tzc (valid_wordCode D.seedW[k - 1]!)
       (valid_wordCode (D.seedW[k - 1]!).reverse) (M.rho_wordElt _)
       (by rw [← hinv]; exact M.rho_wordElt _) h0
     rw [mul_one] at hstep
-    have hv := valid_mulCode (valid_mulCode (valid_wordCode D.seedW[k - 1]!) valid_tzc)
+    have hv := valid_mulCode (valid_mulCode (valid_wordCode D.seedW[k - 1]!) Certificates.Kernel.CertF8.valid_tzc)
       (valid_wordCode (D.seedW[k - 1]!).reverse)
     exact ⟨valid_canonCode hv, canon_even hv, isCC_canon M hv hq hstep⟩
 
@@ -335,7 +318,7 @@ theorem PX_le_SX : PX M ≤ SX M := by
   unfold PX SX
   rw [Subgroup.closure_le]
   rintro _ ⟨j, hj, rfl⟩
-  apply mem_normalizer_of_conj_le
+  apply mem_normalizer_of_forall
   intro x hx
   obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.mp hx
   have e : gElt M j * zE M ^ k * (gElt M j)⁻¹ = (gElt M j * zE M * (gElt M j)⁻¹) ^ k := by
@@ -431,7 +414,7 @@ theorem omega_main (D : OmCodes) (hK : Nat.card K = 8) (hD : D.OK) :
     rw [Finset.card_range] at hchain
     exact le_trans (Nat.mul_le_mul hcard1 le_rfl) hchain
   have hG : Nat.card (adjointGroup .G2 K) = 130816 * (32319 * 1024) := by
-    rw [card_X' hK]
+    rw [G28Model.card_X hK]
     norm_num
   obtain ⟨hPS, hSm, hsurj⟩ := counting_conj (A := Subgroup.zpowers (zE M)) (P := PX M)
     (PX_le_SX M) hG hm B hBconj hBinj

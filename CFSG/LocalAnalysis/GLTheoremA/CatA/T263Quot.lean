@@ -57,7 +57,7 @@ theorem glaPPrimeCore_quot_eq_bot {p : ℕ} (hp : p.Prime) {A : Type} [Group A] 
   have hMtN : Mt ≤ N := by
     intro m hm
     have hmK : m ∈ K := hMtK hm
-    rw [hNdef, CFSG.LocalAnalysis.GLTheoremA.S267.mem_glaPPrimeCoreOf_iff]
+    rw [hNdef, H81.mem_glaPPrimeCoreOf_iff']
     refine ⟨⟨m, hmK⟩, ?_, rfl⟩
     have hcard' : Nat.Coprime p (Nat.card ↥(Mt.subgroupOf K)) := by
       rw [Nat.card_congr (Subgroup.subgroupOfEquivOfLe hMtK).toEquiv]

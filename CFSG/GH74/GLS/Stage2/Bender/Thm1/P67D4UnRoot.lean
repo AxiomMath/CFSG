@@ -253,11 +253,6 @@ theorem entrywise_nHatE (ε : K ≃+* K) (i : Fin (Tag.rank .G2)) :
     rw [show (⟨1, by decide⟩ : Fin (Tag.rank .G2)) = ng 1 from rfl, coe_nHatE_one, map_mul,
       map_mul, entrywise_weylElt_one, entrywise_weylElt_one, entrywise_weylElt_one]
 
-theorem unz_oppositionWeyl_comm (u : WeylGroup TwistTag.D4.tag) :
-    trialityOppositionWeyl * u = u * trialityOppositionWeyl := by
-  refine ext_single fun i => ?_
-  rw [mul_smul, mul_smul, trialityOppositionWeyl_smul, trialityOppositionWeyl_smul, smul_neg]
-
 omit [Finite K]
   in
 theorem unz_comm_mem_torus {x : ModGL TwistTag.D4.tag K}

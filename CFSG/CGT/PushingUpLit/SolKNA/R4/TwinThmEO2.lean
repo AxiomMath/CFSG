@@ -6,6 +6,7 @@ public import CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.TwinExitPf12Coprime
 public import CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.TwinOddCent
 public import CFSG.CGT.PushingUpLit.SolKNA.R4.TwinThmEOdd
 public import CFSG.CGT.PushingUpLit.SolKNA.R4.TwinThmEQuotOdd
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Quaternion
 
 public section
 
@@ -56,7 +57,7 @@ theorem e18_6NotO2_of_four_le (hr : 4 ≤ r) : E18_6NotO2 r := by
     have hPJ : J = P := hP.eq_of_le (hex J hJ) le_rfl hP.1
     subst hPJ
     rw [Nat.card_congr e.toEquiv]
-    exact card_quaternion_pow (by omega)
+    exact CFSG.card_quat (by omega)
   have hinO2 : ∀ L ∈ Ω, ∀ u : G, IsUniqueInvolution L u →
       ∃ Q' : Subgroup G, Q'.Normal ∧ IsPGroup 2 Q' ∧ u ∈ Q' := by
     intro L hL u hu
@@ -71,7 +72,7 @@ theorem e18_6NotO2_of_four_le (hr : 4 ≤ r) : E18_6NotO2 r := by
     rw [hW'] at this
     exact this
   refine c.proper (eq_top_iff.mpr fun g _ => ?_)
-  refine c.mem_of_conjSub_eq_W (TwinThmEW.etaAbelian_of_gen hΩ) (n := g) ?_
+  refine c.mem_of_conjSub_eq_W (TwinThmE.etaAbelian_of_gen hΩ) (n := g) ?_
   have hmem := WSet.conj hΩ.conjInvariant c.stand.hW.1 g
   rw [hW'] at hmem
   exact (Set.mem_singleton_iff.mp hmem).trans hWW.symm

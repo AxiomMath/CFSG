@@ -14,19 +14,10 @@ section Family
 
 variable {G : Type} [Group G] [Finite G] {Ω : Set (Subgroup G)}
 
-theorem commutes_of_mem_omegaNbr (hΩ : HypOmegaGen Ω) (h2 : ∀ J ∈ Ω, IsPGroup 2 J)
-    {K J : Subgroup G} (hK : K ∈ Ω) (hJ : J ∈ omegaNbr Ω K) : Commutes K J := by
-  obtain ⟨hJΩ, hne, hJN⟩ := (mem_omegaNbr_iff hΩ h2).mp hJ
-  have hP : IsPGroup 2 ↥(J ⊔ K : Subgroup G) := (h2 J hJΩ).to_sup_of_normal_right' (h2 K hK) hJN
-  obtain ⟨P, hPS⟩ := hP.exists_le_sylow
-  exact Q3CP.l67Gen G Ω hΩ P K (mem_RSet_of_isPGroup hK (h2 K hK)) J
-    (mem_RSet_of_isPGroup hJΩ (h2 J hJΩ)) (le_sup_right.trans hPS) (le_sup_left.trans hPS)
-    (Ne.symm hne)
-
 theorem nbrGen_le_centralizer (hΩ : HypOmegaGen Ω) (h2 : ∀ J ∈ Ω, IsPGroup 2 J) {K : Subgroup G}
     (hK : K ∈ Ω) : nbrGen (nbrAdj Ω) K ≤ Subgroup.centralizer (K : Set G) :=
   nbrGen_le fun _ hJ y hy => Subgroup.mem_centralizer_iff.mpr fun x hx =>
-    commutes_of_mem_omegaNbr hΩ h2 hK hJ.2 x hx y hy
+    PhilipHall.Frame.TwinSep.commutes_of_mem_omegaNbr hΩ h2 hK hJ.2 x hx y hy
 
 omit [Finite G] in
 theorem conj_mem_nbrGen (hΩ : HypOmegaGen Ω) {K : Subgroup G} {c : G}
@@ -109,7 +100,7 @@ theorem quat_member {r n : ℕ} (hL : TightLargeHypR r n Y R S t) (h2 : IsPGroup
     le_antisymm le_top (S.maximal_isPGroup.2 (h2.to_subgroup ⊤) le_top)
   let e₁ : ↥(conjSub g (tightCore R)) ≃* ↥(tightCore R) :=
     ((tightCore R).equivMapOfInjective (MulAut.conj g).toMonoidHom (MulAut.conj g).injective).symm
-  let e₂ : ↥(tightCore R) ≃* ↥R := MulEquiv.subgroupCongr (tightCore_eq_self_of_isPGroup h2)
+  let e₂ : ↥(tightCore R) ≃* ↥R := MulEquiv.subgroupCongr (TA3.tightCore_eq_of_pGroup h2)
   let e₃ : ↥R ≃* ↥(S : Subgroup R) :=
     Subgroup.topEquiv.symm.trans (MulEquiv.subgroupCongr hS.symm)
   exact ⟨((e₁.trans e₂).trans e₃).trans eS⟩

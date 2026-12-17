@@ -2,6 +2,8 @@ module
 
 public import CFSG.Quasithin.H13.AS91Sec4SixModel
 public import CFSG.Quasithin.H13.AS91Sec4Four
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -16,17 +18,6 @@ open CFSG.GF2Type.Smith1979.GammaU.Viol CFSG.GF2Type.Smith1979.GammaU.Enum
 open CFSG.GF2Type.Smith1979.IdxFour
 
 variable {G : Type} [Group G] [Finite G]
-
-omit [Finite G] in
-theorem mem_zpowers_z_cases (S : Setting G) {c : G} (hc : c ∈ zpowers S.z) :
-    c = 1 ∨ c = S.z := by
-  obtain ⟨k, rfl⟩ := mem_zpowers_iff.mp hc
-  rw [← zpow_mod_orderOf, S.orderOf_z]
-  rcases Int.emod_two_eq_zero_or_one k with h | h
-  · left
-    rw [show ((2 : ℕ) : ℤ) = 2 from rfl, h, zpow_zero]
-  · right
-    rw [show ((2 : ℕ) : ℤ) = 2 from rfl, h, zpow_one]
 
 theorem conj_eq_mul_z_of_polar (S : Setting G) {q u : G} (hq : q ∈ S.QG) (hu : u ∈ S.QG)
     (h1 : QuadraticMap.polar S.q (S.cl q) (S.cl u) = 1) : q * u * q⁻¹ = u * S.z := by
@@ -322,7 +313,7 @@ theorem exists_mem_E {U : V12 ≃ₗ[ZMod 2] V12} (hU : U ∈ Two.ebGrp) :
     apply D.ψV.injective
     rw [← Φo_apply_ψV]
     exact Two.ebGrp_fix hU hu.2
-  exact ⟨s, D.mem_E.mpr fun u hu => comm_of_conj_eq (hsc u hu), by rw [hs]⟩
+  exact ⟨s, D.mem_E.mpr fun u hu => mul_comm_of_conj_eq (hsc u hu), by rw [hs]⟩
 
 theorem card_E : Nat.card D.E = 2 ^ 11 := by
   let f : ↥D.E →* ↥Two.ebGrp :=
@@ -347,7 +338,7 @@ theorem card_E : Nat.card D.E = 2 ^ 11 := by
       rw [(h.setting.ρ_eq_one_iff _).mpr hxQ, map_one]
   have h1 := Subgroup.card_mul_index f.ker
   rw [Subgroup.index_ker, MonoidHom.range_eq_top.mpr hsurj, Subgroup.card_top, Two.card_ebGrp,
-    hker, card_subgroupOf_eq, inf_of_le_right D.E1_le_E, D.card_E1] at h1
+    hker, card_subgroupOf_eq_inf, inf_of_le_right D.E1_le_E, D.card_E1] at h1
   calc Nat.card D.E = 2 ^ 7 * 16 := h1.symm
     _ = 2 ^ 11 := by norm_num
 
@@ -397,7 +388,7 @@ theorem Φo_θ_comm {A : V12 ≃ₗ[ZMod 2] V12} (hA : A ∈ Two.ebGrp) :
 theorem commutator_c_mem_E1 {a : G} (ha : a ∈ D.E) :
     (D.c : G) * a * (D.c : G)⁻¹ * a⁻¹ ∈ D.E1 := by
   have haM := D.E_le_M ha
-  have hcG := D.QX_le hOut hTw (mem_sup_right (mem_zpowers _))
+  have hcG := D.QX_le hOut hTw (Subgroup.mem_sup_right (mem_zpowers _))
   refine D.mem_E1_of_mem_E ?_ (mul_mem (D.conj_mem_E hcG ha) (inv_mem ha))
   have hcomm : D.Φo (h.setting.ρ D.c) * D.Φo (h.setting.ρ ⟨a, haM⟩) =
       D.Φo (h.setting.ρ ⟨a, haM⟩) * D.Φo (h.setting.ρ D.c) := by

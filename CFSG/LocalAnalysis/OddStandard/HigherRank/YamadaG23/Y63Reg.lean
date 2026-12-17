@@ -28,18 +28,6 @@ instance : DecidableEq Y63TG :=
 theorem Y63TG.card : Nat.card Y63TG = 512 := by
   rw [Nat.card_congr Y63TG.equivFin, Nat.card_eq_fintype_card, Fintype.card_fin]
 
-private theorem y63_invCode_eq (c : ℕ) :
-    CFSG.Certificates.CosetEnumeration.invCode c = if c % 2 = 0 then c + 1 else c - 1 := by
-  unfold CFSG.Certificates.CosetEnumeration.invCode
-  by_cases h : c % 2 = 0
-  · have : Nat.beq (Nat.mod c 2) 0 = true := by rw [Nat.beq_eq]; exact h
-    rw [this]; simp [h]
-  · have : Nat.beq (Nat.mod c 2) 0 = false := by
-      cases hb : Nat.beq (Nat.mod c 2) 0 with
-      | false => rfl
-      | true => exact absurd (Nat.eq_of_beq_eq_true hb) h
-    rw [this]; simp [h]
-
 theorem y63_tg (D : Y63Chk.Data) (hT : D.TabSpec)
     (hW : D.WordSpec) (hM : D.MulSpec) :
     ∃ (_ : Group Y63TG) (f : PresentedGroup (rels26 2 false) ≃* Y63TG),
@@ -58,7 +46,7 @@ theorem y63_tg (D : Y63Chk.Data) (hT : D.TabSpec)
   have hinv : ∀ c, c < 512 → ∀ x < 2 * 5,
       D.T (D.T c x) (CFSG.Certificates.CosetEnumeration.invCode x) = c := by
     intro c hc x hx
-    rw [y63_invCode_eq]
+    rw [CosetTable.invCode_eq]
     exact hT.2.1 c hc x (by omega)
   have hrel : ∀ c, c < 512 →
       ∀ r ∈ CFSG.Certificates.CosetEnumeration.codes (y2l_ws26 2 false),

@@ -2,6 +2,7 @@ module
 
 public import CFSG.ClassicalInvolution.Q3.ModelOddCentralizerReduction
 import CFSG.ClassicalInvolution.ModelFacts.ClassicalIsFundamentalLinear
+import CFSG.Shared.Open.Defs
 
 public section
 
@@ -229,10 +230,6 @@ theorem componentOddCore_sl2_eq_bot (hF : Nat.card F = 3) :
   rw [componentOddCore_sl2Three] at h1
   exact (Subgroup.map_eq_bot_iff_of_injective _ e.injective).mp h1
 
-omit [Finite F] in
-theorem subsingleton_specialLinear_of_le_one {a : ℕ} (ha : a ≤ 1) : Subsingleton SL(a, F) :=
-  CFSG.ClassicalInvolution.ModelFacts.subsingleton_sl_of_le_one ha
-
 theorem centerExp_specialLinear_of_pos {k : ℕ} (hF : Nat.card F = 2 ^ k + 1) {n : ℕ}
     (hn : 1 ≤ n) : CenterExp SL(n, F) k := by
   obtain ⟨m, rfl⟩ : ∃ m, n = m + 1 := ⟨n - 1, by omega⟩
@@ -250,14 +247,14 @@ theorem componentOddCore_specialLinear_eq_bot (hF : Nat.card F = 3) (k : ℕ) :
     componentClassificationOddCore SL(k, F) = ⊥ := by
   rcases Nat.lt_or_ge k 3 with hk | hk
   · interval_cases k
-    · have := subsingleton_specialLinear_of_le_one (F := F) (a := 0) (by omega)
+    · have := ModelFacts.subsingleton_sl_of_le_one (F := F) (a := 0) (by omega)
       exact Subsingleton.elim _ _
-    · have := subsingleton_specialLinear_of_le_one (F := F) (a := 1) (by omega)
+    · have := ModelFacts.subsingleton_sl_of_le_one (F := F) (a := 1) (by omega)
       exact Subsingleton.elim _ _
     · exact componentOddCore_sl2_eq_bot hF
   · obtain ⟨m, rfl⟩ : ∃ m, k = m + 1 := ⟨k - 1, by omega⟩
     exact componentOddCore_eq_bot_of_isQuasisimple
-      (CFSG.ClassicalInvolution.ModelFacts.open_isQuasisimple
+      (LocalAnalysis.GLTheoremA.T263.DX.open_of_native
         (CFSG.LieType.Universal.SpecialLinear.isQuasisimple m F (by omega)))
       (centerExp_specialLinear m 1 F (by rw [hF]; norm_num)).isPGroup
 

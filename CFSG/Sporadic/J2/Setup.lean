@@ -3,7 +3,9 @@ module
 public import CFSG.Sporadic.Bridge.J2Native
 public import CFSG.Certificates.SchreierStabilizerGenerators
 public import CFSG.Sporadic.J1.VecSpec
-public import CFSG.Sporadic.J2.Certificate
+import Certificates.Kernel.Sporadic.J2K.Final
+public import Certificates.Data.CFSGNative.J2.Certificate
+public meta import Certificates.Data.CFSGNative.J2.Certificate
 
 public section
 
@@ -43,7 +45,7 @@ theorem mat_injective : Function.Injective mat := fun _ _ e => Subtype.ext (Unit
 theorem smul_def (g : J) (v : Fin 14 → ZMod 5) : g • v = mat g *ᵥ v := rfl
 
 theorem closure_ab : Subgroup.closure ({a, b} : Set J) = ⊤ := by
-  have h := CFSG.Certificates.schreier_subtype_generators_generate
+  have h := Subgroup.closure_preimage_eq_top
     ({Bridge.J2.uA, Bridge.J2.uB} : Set (GL (Fin 14) (ZMod 5)))
   convert h using 2
   ext x
@@ -58,7 +60,7 @@ noncomputable def nativeEquiv : NativeSporadic.J2 ≃* J := Bridge.J2.nativeEqui
 
 theorem certificate_parts : Native.matrixChecks = true ∧
     Native.actionChecks (Native.orbitData ()) 3 = true := by
-  have h := j2_certificate
+  have h := CertificateChecks.KernelSpor.J2K.j2_cert
   unfold Native.j2Certificate at h
   simpa only [Bool.and_eq_true] using h
 

@@ -5,6 +5,11 @@ import CFSG.RankThree.GF2n.Tim78S4Conj
 import CFSG.RankThree.GF2n.Tim78Frattini
 import CFSG.RankThree.PartTwo.Sec6.Item612Plus
 import CFSG.GroupTheory.ElemAbelianClosure
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.CGT.Timmesfeld75.Defs
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
 
 public section
 
@@ -27,8 +32,8 @@ theorem T_inf_W (hCen : BenderCenterInput) (hU : UnitaryTwoGenerationInput)
     (h48 : Hyp48 M B T g) (hP : ¬ conjSubgroup g B ≤ P) :
     T ⊓ (B ⊔ conjSubgroup g B) = B := by
   refine le_antisymm (fun x hx => ?_) (le_inf H.B_le_T le_sup_left)
-  obtain ⟨a, ha, b, hb, rfl⟩ := exists_mul_of_mem_sup
-    (le_normalizer_of_comm fun x hx y hy => H.commute_of_conj_le_M h48.leM y hy x hx |>.symm) hx.2
+  obtain ⟨a, ha, b, hb, rfl⟩ := exists_mul_of_sup
+    (shift_le_normalizer_of_comm fun x hx y hy => H.commute_of_conj_le_M h48.leM y hy x hx |>.symm) hx.2
   have hbT : b ∈ T := by
     have := T.mul_mem (T.inv_mem (H.B_le_T ha)) hx.1
     rwa [inv_mul_cancel_left] at this
@@ -41,8 +46,8 @@ theorem Tg_inf_W (hCen : BenderCenterInput) (hU : UnitaryTwoGenerationInput)
     (h48 : Hyp48 M B T g) (hP : ¬ conjSubgroup g B ≤ P) :
     conjSubgroup g T ⊓ (B ⊔ conjSubgroup g B) = conjSubgroup g B := by
   refine le_antisymm (fun x hx => ?_) (le_inf (Subgroup.map_mono H.B_le_T) le_sup_right)
-  obtain ⟨a, ha, b, hb, rfl⟩ := exists_mul_of_mem_sup
-    (le_normalizer_of_comm fun x hx y hy => H.commute_of_conj_le_M h48.leM y hy x hx |>.symm) hx.2
+  obtain ⟨a, ha, b, hb, rfl⟩ := exists_mul_of_sup
+    (shift_le_normalizer_of_comm fun x hx y hy => H.commute_of_conj_le_M h48.leM y hy x hx |>.symm) hx.2
   have haT : a ∈ conjSubgroup g T := by
     have := (conjSubgroup g T).mul_mem hx.1 ((conjSubgroup g T).inv_mem
       (Subgroup.map_mono H.B_le_T hb))
@@ -101,11 +106,11 @@ theorem Z_le_Tg (hCen : BenderCenterInput) (hU : UnitaryTwoGenerationInput)
   set W := B ⊔ conjSubgroup g B with hW
   have hZc : ∀ z ∈ Z, ∀ w ∈ W, z * w = w * z := fun z hz w hw =>
     (Subgroup.mem_centralizer_iff.mp (H.Z_le_kernel h48 hz).2 w hw).symm
-  have hZN : Z ≤ Subgroup.normalizer (W : Set G) := le_normalizer_of_comm hZc
+  have hZN : Z ≤ Subgroup.normalizer (W : Set G) := shift_le_normalizer_of_comm hZc
   have hW0e : Assembly.IsElemAbelian 2 (W ⊔ Z) :=
     IsElemAbelian.sup_of_commute (H.W_elem h48) (H.Z_elem hP) fun a ha b hb => (hZc b hb a ha).symm
   have hW0c : ∀ a ∈ W ⊔ Z, ∀ b ∈ W ⊔ Z, a * b = b * a := fun a ha b hb =>
-    comm_of_isElemAbelian hW0e ha hb
+    ClassicalInvolution.Generic.DeltaClosure.comm_of_mem_elemAbelian hW0e ha hb
   have hWZ : W ⊓ Z = ⊥ := by
     rw [eq_bot_iff]
     intro w hw
@@ -114,12 +119,12 @@ theorem Z_le_Tg (hCen : BenderCenterInput) (hU : UnitaryTwoGenerationInput)
     have h2 : w ∈ B ⊓ conjSubgroup g Q := ⟨h1, hw.2.2⟩
     rwa [H.B_inf_Qg hCen hU hP] at h2
   have hcardW0 : Nat.card (W ⊔ Z : Subgroup G) = Nat.card B ^ 2 * Nat.card Z := by
-    have h := PartTwo.Sec6.card_sup_mul_card_inf hZN
+    have h := Quasithin.H13.L32A.TJ1.card_sup_mul_card_inf hZN
     rw [sup_comm, inf_comm, hWZ, Subgroup.card_bot, mul_one, H.card_W h48 hP] at h
     rw [h, mul_comm]
   have hTW0 : T ≤ Subgroup.normalizer ((W ⊔ Z : Subgroup G) : Set G) := fun t ht => by
     refine Subgroup.mem_normalizer_fintype fun w₀ hw₀ => ?_
-    obtain ⟨w, hw, z, hz, rfl⟩ := exists_mul_of_mem_sup hZN hw₀
+    obtain ⟨w, hw, z, hz, rfl⟩ := exists_mul_of_sup hZN hw₀
     have e : t * (w * z) * t⁻¹ = (t * w * t⁻¹) * (⁅t, z⁆ * z) := by
       simp only [commutatorElement_def]; group
     rw [e]
@@ -130,7 +135,7 @@ theorem Z_le_Tg (hCen : BenderCenterInput) (hU : UnitaryTwoGenerationInput)
   have hTgW0 : conjSubgroup g T ≤ Subgroup.normalizer ((W ⊔ Z : Subgroup G) : Set G) :=
     fun t ht => by
     refine Subgroup.mem_normalizer_fintype fun w₀ hw₀ => ?_
-    obtain ⟨w, hw, z, hz, rfl⟩ := exists_mul_of_mem_sup hZN hw₀
+    obtain ⟨w, hw, z, hz, rfl⟩ := exists_mul_of_sup hZN hw₀
     have e : t * (w * z) * t⁻¹ = (t * w * t⁻¹) * (⁅t, z⁆ * z) := by
       simp only [commutatorElement_def]; group
     rw [e]
@@ -144,7 +149,7 @@ theorem Z_le_Tg (hCen : BenderCenterInput) (hU : UnitaryTwoGenerationInput)
   have hTW0eq : T ⊓ (W ⊔ Z) = B ⊔ Z := by
     refine le_antisymm (fun y hy => ?_) (sup_le (le_inf H.B_le_T
       (le_sup_left.trans le_sup_left)) (le_inf inf_le_left le_sup_right))
-    obtain ⟨w, hw, z, hz, rfl⟩ := exists_mul_of_mem_sup hZN hy.2
+    obtain ⟨w, hw, z, hz, rfl⟩ := exists_mul_of_sup hZN hy.2
     have hwT : w ∈ T := by
       have := T.mul_mem hy.1 (T.inv_mem hz.1)
       rwa [mul_inv_cancel_right] at this
@@ -158,20 +163,20 @@ theorem Z_le_Tg (hCen : BenderCenterInput) (hU : UnitaryTwoGenerationInput)
     have : y ∈ B ⊓ conjSubgroup g Q := ⟨hy.1, hy.2.2⟩
     rwa [H.B_inf_Qg hCen hU hP] at this
   have hZB : Z ≤ Subgroup.normalizer (B : Set G) :=
-    le_normalizer_of_comm fun z hz b hb => H.T_comm_B hz.1 hb
+    shift_le_normalizer_of_comm fun z hz b hb => H.T_comm_B hz.1 hb
   have hcardTW0 : Nat.card (T ⊓ (W ⊔ Z) : Subgroup G) = Nat.card B * Nat.card Z := by
     rw [hTW0eq]
-    have h := PartTwo.Sec6.card_sup_mul_card_inf hZB
+    have h := Quasithin.H13.L32A.TJ1.card_sup_mul_card_inf hZB
     rw [sup_comm, inf_comm, hBZ, Subgroup.card_bot, mul_one] at h
     rw [h, mul_comm]
   have hTgW0eq : conjSubgroup g T ⊓ (W ⊔ Z) = conjSubgroup x (T ⊓ (W ⊔ Z)) := by
-    rw [conjSubgroup_inf, ← hxT, conjSubgroup_eq_self_iff.mpr (hXW0 hxX)]
+    rw [conjSubgroup_inf, ← hxT, LargeExtraspecial.S9.TIX.conjSubgroup_eq_self_iff.mpr (hXW0 hxX)]
   have hcardTgW0 : Nat.card (conjSubgroup g T ⊓ (W ⊔ Z) : Subgroup G) =
       Nat.card B * Nat.card Z := by
-    rw [hTgW0eq, card_conjSubgroup, hcardTW0]
+    rw [hTgW0eq, Stroth80.natCard_conjSubgroup, hcardTW0]
   have hN : T ⊓ (W ⊔ Z) ≤ Subgroup.normalizer ((conjSubgroup g T ⊓ (W ⊔ Z) : Subgroup G) : Set G) :=
-    le_normalizer_of_comm fun a ha b hb => hW0c a ha.2 b hb.2
-  have h := PartTwo.Sec6.card_sup_mul_card_inf hN
+    shift_le_normalizer_of_comm fun a ha b hb => hW0c a ha.2 b hb.2
+  have h := Quasithin.H13.L32A.TJ1.card_sup_mul_card_inf hN
   rw [hcardTW0, hcardTgW0] at h
   have hle : Nat.card ((T ⊓ (W ⊔ Z)) ⊔ (conjSubgroup g T ⊓ (W ⊔ Z)) : Subgroup G) ≤
       Nat.card (W ⊔ Z : Subgroup G) := Subgroup.card_le_of_le (sup_le inf_le_right inf_le_right)
@@ -319,11 +324,11 @@ theorem T0_sq_eq_one (hCen : BenderCenterInput) (hU : UnitaryTwoGenerationInput)
   have hsq := H.comm_sq_mem_conj_of_mem H.B_le_P H.P_le_Q hNT hyT hyN
   have hu : y ^ 2 ∈ B := H.sq_mem (H.T_le_Q hyT)
   have hTgP : conjSubgroup g T ≤ Subgroup.normalizer (conjSubgroup g P : Set G) :=
-    le_normalizer_of_comm fun t ht p hp => H.conj_T_le_centralizer_conj_P g t ht p hp
+    shift_le_normalizer_of_comm fun t ht p hp => H.conj_T_le_centralizer_conj_P g t ht p hp
   have hcomm : ∀ r ∈ conjSubgroup g Q, ⁅y ^ 2, r⁆ ∈ conjSubgroup g B := by
     intro r hr
     rw [(H.conj g).Q_eq_sup] at hr
-    obtain ⟨p, hp, t, ht, rfl⟩ := exists_mul_of_mem_sup hTgP hr
+    obtain ⟨p, hp, t, ht, rfl⟩ := exists_mul_of_sup hTgP hr
     have hp1 : ⁅y ^ 2, p⁆ ∈ conjSubgroup g B := by
       have h1 := hsq p hp
       have hpQ : p ∈ conjSubgroup g Q := Subgroup.map_mono H.P_le_Q hp
@@ -362,7 +367,7 @@ theorem T0'_elem (hCen : BenderCenterInput) (hU : UnitaryTwoGenerationInput)
     Assembly.IsElemAbelian 2 (conjSubgroup g T ⊓ kernel48 B T g) := by
   obtain ⟨x, hxX, hxT, -⟩ := H.exists_conj_Tg hCen hU h48 hP
   have e : conjSubgroup g T ⊓ kernel48 B T g = conjSubgroup x (T ⊓ kernel48 B T g) := by
-    rw [conjSubgroup_inf, ← hxT, conjSubgroup_eq_self_iff.mpr (H.X_le_normalizer_kernel h48 hxX)]
+    rw [conjSubgroup_inf, ← hxT, LargeExtraspecial.S9.TIX.conjSubgroup_eq_self_iff.mpr (H.X_le_normalizer_kernel h48 hxX)]
   rw [e]
   exact isElemAbelian_conjSubgroup (H.T0_elem hCen hU h48 hP) x
 
@@ -410,9 +415,9 @@ theorem T0_comm_T0' (hCen : BenderCenterInput) (hU : UnitaryTwoGenerationInput)
     have e1 : t * ⁅a, y⁆ * t⁻¹ = ⁅t * a * t⁻¹, ⁅t, y⁆ * y⁆ := by
       simp only [commutatorElement_def]; group
     rw [e1]
-    have h1 : (t * a * t⁻¹) * ⁅t, y⁆ = ⁅t, y⁆ * (t * a * t⁻¹) := comm_of_isElemAbelian hT0e ha' hz
+    have h1 : (t * a * t⁻¹) * ⁅t, y⁆ = ⁅t, y⁆ * (t * a * t⁻¹) := ClassicalInvolution.Generic.DeltaClosure.comm_of_mem_elemAbelian hT0e ha' hz
     have h2 : ⁅t * a * t⁻¹, y⁆ * ⁅t, y⁆ = ⁅t, y⁆ * ⁅t * a * t⁻¹, y⁆ :=
-      comm_of_isElemAbelian hT0e (hcT _ ha' y hy) hz
+      ClassicalInvolution.Generic.DeltaClosure.comm_of_mem_elemAbelian hT0e (hcT _ ha' y hy) hz
     calc ⁅t * a * t⁻¹, ⁅t, y⁆ * y⁆
         = (t * a * t⁻¹) * ⁅t, y⁆ * (y * (t * a * t⁻¹)⁻¹ * y⁻¹) * ⁅t, y⁆⁻¹ := by
           simp only [commutatorElement_def]; group

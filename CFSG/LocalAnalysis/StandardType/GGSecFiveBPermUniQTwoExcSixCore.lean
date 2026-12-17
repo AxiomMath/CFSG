@@ -13,6 +13,8 @@ import CFSG.LocalAnalysis.StandardType.GGSecFiveBPermUniQTwoExcStd
 import CFSG.LocalAnalysis.StandardType.GGRemTableBLLine63Descent
 public import CFSG.LocalAnalysis.StandardType.GGRemTableBLLineL2Remainder
 public import CFSG.LocalAnalysis.StandardType.GGRemTableBLLineUCoverOdd
+import CFSG.Mathlib.GroupTheory.GroupAction.ConjAct
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -121,52 +123,6 @@ theorem sgn345_sgn345 (v : Fin 6 → Multiplicative (ZMod 3)) : sgn345 (sgn345 v
   funext k
   rw [sgn345_apply, sgn345_apply]
   split_ifs <;> simp
-
-theorem mem_zpowers_of_isCyclic [Finite G] {S : Subgroup G} (hS : IsCyclic S) {y c : G}
-    (hy : y ∈ S) (hc : c ∈ S) (hy1 : y ≠ 1) (hy3 : y ^ 3 = 1) (hc3 : c ^ 3 = 1) :
-    c ∈ Subgroup.zpowers y := by
-  classical
-  by_contra hcy
-  have : Fintype S := Fintype.ofFinite S
-  have hle := IsCyclic.card_pow_eq_one_le (α := S) (n := 3) (by norm_num)
-  let Y : S := ⟨y, hy⟩
-  let C : S := ⟨c, hc⟩
-  have hval : ∀ a b : S, (a : G) ≠ b → a ≠ b := fun a b h h' => h (congrArg Subtype.val h')
-  have hy2 : y ^ 2 ≠ 1 := by
-    intro h
-    apply hy1
-    calc y = y ^ 3 * (y ^ 2)⁻¹ := by group
-      _ = 1 := by rw [hy3, h]; group
-  have hyy2 : y ≠ y ^ 2 := by
-    intro h
-    apply hy1
-    calc y = y ^ 2 * y⁻¹ := by group
-      _ = 1 := by rw [← h]; group
-  have hc1 : c ≠ 1 := fun h => hcy (h ▸ Subgroup.one_mem _)
-  have hcy1 : c ≠ y := fun h => hcy (h ▸ Subgroup.mem_zpowers y)
-  have hcy2 : c ≠ y ^ 2 := fun h => hcy (h ▸ Subgroup.pow_mem _ (Subgroup.mem_zpowers y) 2)
-  have hsub : ({1, Y, Y ^ 2, C} : Finset S) ⊆ Finset.univ.filter (fun a : S => a ^ 3 = 1) := by
-    intro a ha
-    simp only [Finset.mem_insert, Finset.mem_singleton] at ha
-    simp only [Finset.mem_filter, Finset.mem_univ, true_and]
-    rcases ha with rfl | rfl | rfl | rfl
-    · exact one_pow 3
-    · exact Subtype.ext (by simpa [Y] using hy3)
-    · exact Subtype.ext (by
-        show (y ^ 2) ^ 3 = 1
-        rw [← pow_mul, mul_comm, pow_mul, hy3, one_pow])
-    · exact Subtype.ext (by simpa [C] using hc3)
-  have hcard : ({1, Y, Y ^ 2, C} : Finset S).card = 4 := by
-    have h1Y : (1 : S) ≠ Y := hval _ _ (Ne.symm hy1)
-    have h1Y2 : (1 : S) ≠ Y ^ 2 := hval _ _ (by simpa [Y] using Ne.symm hy2)
-    have h1C : (1 : S) ≠ C := hval _ _ (Ne.symm hc1)
-    have hYY2 : Y ≠ Y ^ 2 := hval _ _ (by simpa [Y] using hyy2)
-    have hYC : Y ≠ C := hval _ _ (Ne.symm hcy1)
-    have hY2C : Y ^ 2 ≠ C := hval _ _ (by simpa [Y, C] using Ne.symm hcy2)
-    rw [Finset.card_insert_of_notMem (by simp [h1Y, h1Y2, h1C]),
-      Finset.card_insert_of_notMem (by simp [hYY2, hYC]), Finset.card_pair hY2C]
-  have := Finset.card_le_card hsub
-  omega
 
 theorem prod_exv_div {i j : Fin 6} : ∏ k, (exv i / exv j) k = 1 := by
   simp only [Pi.div_apply, Finset.prod_div_distrib, exv, Fintype.prod_pi_mulSingle', div_self']
@@ -277,7 +233,7 @@ theorem false_of_twoCenter_ne_bot_of_sstar [Finite G] {B : Subgroup G} {x : G}
       have h' : exv 0 / exv 1 = 1 := bv_injective eta (by rw [h]; simp [bv])
       have := congrFun h' 0
       simp [exv] at this
-    have hmem := mem_zpowers_of_isCyclic hcE (Subgroup.subset_closure (Set.mem_insert _ _))
+    have hmem := CFSG.mem_zpowers_of_isCyclic hcE (Subgroup.subset_closure (Set.mem_insert _ _))
       (Subgroup.subset_closure (Set.mem_insert_of_mem _ rfl)) h01 (hbvcube _) (hbvcube _)
     obtain ⟨k, hk⟩ := Subgroup.mem_zpowers_iff.mp hmem
     have hk' : (exv 0 / exv 1) ^ k = exv 3 / exv 4 := by
@@ -377,7 +333,7 @@ theorem false_of_twoCenter_ne_bot_of_sstar [Finite G] {B : Subgroup G} {x : G}
         rw [hg']
         exact Subgroup.zpow_mem_zpowers c k
     have hcx : c ∈ Subgroup.zpowers x :=
-      mem_zpowers_of_isCyclic (hcyc _ hSC hSp) (Subgroup.mem_sup_left (Subgroup.mem_zpowers x))
+      CFSG.mem_zpowers_of_isCyclic (hcyc _ hSC hSp) (Subgroup.mem_sup_left (Subgroup.mem_zpowers x))
         (Subgroup.mem_sup_right (Subgroup.mem_zpowers c)) hx1 hx3 hc3
     have hlB : (t⁻¹ * z * t) * bv eta (exv 0 / exv 3) * (t⁻¹ * z * t)⁻¹ ∈ Bs := by
       rw [hlv]
@@ -399,7 +355,7 @@ theorem false_of_twoCenter_ne_bot_of_sstar [Finite G] {B : Subgroup G} {x : G}
       refine (Line63.H5.twoCenter L).mul_mem hz ?_
       rw [← mul_assoc]
       exact conj_mem_twoCenter (hN ha₁B) ((Line63.H5.twoCenter L).inv_mem hz)
-    have hone := Line63.eq_one_of_cube (Line63.H5.isPGroup_twoCenter L) hcomm2 (hcube _ hcomm1)
+    have hone := eq_one_of_pow_three (Line63.H5.isPGroup_twoCenter L) hcomm2 (hcube _ hcomm1)
     have hza₁' : Commute z (bv eta (exv 0 * exv 3)) := by
       have h := hone
       rw [mul_inv_eq_one, mul_inv_eq_iff_eq_mul] at h

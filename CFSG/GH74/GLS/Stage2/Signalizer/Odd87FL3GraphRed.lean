@@ -6,6 +6,7 @@ public import CFSG.GH74.GLS.Stage2.Signalizer.Odd87FL3CharVec
 public import CFSG.GH74.GLS.Stage2.Signalizer.Odd87FL3Cross
 public import CFSG.GH74.GLS.Stage2.Signalizer.Odd87Sl2Triv
 public import CFSG.GH74.KGroups.L3EpsInvLin
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
 
 public section
 

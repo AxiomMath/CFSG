@@ -33,6 +33,10 @@ import Mathlib.Tactic.IntervalCases
 public import CFSG.Certificates.CosetTableShort
 public import CFSG.GroupTheory.LocalCores.Fitting
 public import CFSG.Open.Defs
+import CFSG.Init.Data.Array.Basic
+import CFSG.Shared.Certificates.Kernel.Misc.ArrEnumUnpack
+import CFSG.Shared.Certificates.Kernel.Misc.PermClosSound
+import CFSG.Shared.Init.Data.Array.Lemmas
 
 set_option maxRecDepth 400000
 set_option quotPrecheck false
@@ -44,7 +48,7 @@ open CFSG.Monster.B.Co2 (Rep rep_compA eqA_iff allLt_iff)
 open CFSG.KC.Enum (pg pcomp permOK pidn)
 open CFSG.KS (mask)
 open CFSG.KS.Raw (unpack Binds)
-open CFSG.KS.Raw.Orb (PRep prep_pcomp rep_unpack unpack_get)
+open CFSG.KS.Raw.Orb (PRep prep_pcomp rep_unpack)
 open CFSG.KC.Misc.ConjTab (cj3 sigAt transAt sepAt parentAt)
 open CFSG.KC.Misc.ConjTree (wv rep_wordA_wv wv_revneg conj_parent rawChainOK_congrW)
 open CFSG.KC.Misc.ArrEnum (allNP_iff arrBind_sound rowsBind_arr)
@@ -96,27 +100,12 @@ theorem i_inn : (inputs ()).inn = inn () := rfl
 theorem i_rev : (inputs ()).rev = rev () := rfl
 theorem i_wk : (inputs ()).wk = wk () := rfl
 theorem i_wp : (inputs ()).wp = wp () := rfl
-theorem i_parent : (inputs ()).parent = parent () := rfl
 theorem i_pw : (inputs ()).pw = pw () := rfl
-theorem i_tr : (inputs ()).tr = tr () := rfl
 theorem i_nw : (inputs ()).nw = nw () := rfl
 
 theorem arr_get {α : Type} [Inhabited α] {N i : ℕ} (f : ℕ → α) (h : i < N) :
     ((List.range N).map f).toArray[i]! = f i := by
   rw [getElem!_pos _ i (by simpa using h)]
-  simp
-
-theorem map_get {α β : Type} [Inhabited α] [Inhabited β] {a : Array α} (f : α → β) {i : ℕ}
-    (h : i < a.size) : (a.map f)[i]! = f a[i]! := by
-  rw [getElem!_pos _ i (by simpa using h), getElem!_pos a i h, Array.getElem_map]
-
-theorem ofFn_get {α : Type} [Inhabited α] {m : ℕ} (f : Fin m → α) {i : ℕ} (hi : i < m) :
-    (Array.ofFn f)[i]! = f ⟨i, hi⟩ := by
-  rw [getElem!_pos _ i (by simpa using hi), Array.getElem_ofFn]
-
-theorem extract_get {α : Type} [Inhabited α] {a : Array α} {k i : ℕ} (hi : i < k)
-    (hk : k ≤ a.size) : (a.extract 0 k)[i]! = a[i]! := by
-  rw [getElem!_pos _ i (by simp; omega), getElem!_pos a i (by omega), Array.getElem_extract]
   simp
 
 theorem pg8_lt (P k : ℕ) : pg 8 (mask 8) P k < 256 := by
@@ -171,7 +160,7 @@ theorem fam {N : ℕ} {A : Array (Array ℕ)} {P Q : ℕ → ℕ}
     rw [hA]
     simpa using hi
   have h2 : (A.map (invCand 2688))[i]! = unpack 2688 12 (Q i) := by
-    rw [map_get _ hs, h1, CFSG.KC.LQT.Cov.T.invCand_unpack (hp i hi)]
+    rw [CFSG.getElem!_map_g _ hs, h1, CFSG.KC.LQT.Cov.T.invCand_unpack (hp i hi)]
   obtain ⟨r1, r2⟩ := perm_of (hp i hi)
   refine ⟨h1, h2, rep_of h1 r1, rep_of h2 r2, ?_⟩
   rw [h1, h2]
@@ -183,15 +172,6 @@ theorem inv_ks : ∀ i < 2, permOK 2688 12 (mask 12) (2688 * 12) (nt44KS i) (nt4
 theorem inv_p0 : ∀ i < 9, permOK 2688 12 (mask 12) (2688 * 12) (nt44P0 i) (nt44P0I i) = true :=
   fun i hi => allNP_iff.1 nt44_inv_p0 i hi
 
-theorem inv_l : ∀ i < 256, permOK 2688 12 (mask 12) (2688 * 12) (nt44L i) (nt44LI i) = true := by
-  intro i hi
-  rcases (by omega : i < 64 ∨ (64 ≤ i ∧ i < 128) ∨ (128 ≤ i ∧ i < 192) ∨ 192 ≤ i) with
-    h | h | h | h
-  · exact (allR_iff _ _ _).1 nt44_inv_l0 i (by omega) (by omega)
-  · exact (allR_iff _ _ _).1 nt44_inv_l1 i (by omega) (by omega)
-  · exact (allR_iff _ _ _).1 nt44_inv_l2 i (by omega) (by omega)
-  · exact (allR_iff _ _ _).1 nt44_inv_l3 i (by omega) (by omega)
-
 theorem ksF {i : ℕ} (hi : i < 2) : FamOK (ks ()) (nt44KS i) (nt44KSI i) i :=
   fam nt44_ks_eq inv_ks hi
 
@@ -199,7 +179,7 @@ theorem p0F {i : ℕ} (hi : i < 9) : FamOK (p0 ()) (nt44P0 i) (nt44P0I i) i :=
   fam nt44_p0_eq inv_p0 hi
 
 theorem lF {i : ℕ} (hi : i < 256) : FamOK (lifts ()) (nt44L i) (nt44LI i) i :=
-  fam nt44_lifts_eq inv_l hi
+  fam nt44_lifts_eq CommGlue.inv_l hi
 
 noncomputable def sg (i j : ℕ) : 𝔖 := pOf (nt44L i) * pOf (nt44KS j) * (pOf (nt44L i))⁻¹
 
@@ -252,7 +232,7 @@ theorem sigP {i j : ℕ} (hi : i < 256) (hj : j < 2) : PRep 2688 12 (nt44Sig (2 
     change (2 * i + j) % 2 = j
     omega
   rw [e1, e2]
-  exact prep_cj3 (perm_of (inv_l i hi)).1 (perm_of (inv_ks j hj)).1 (perm_of (inv_l i hi)).2
+  exact prep_cj3 (perm_of (CommGlue.inv_l i hi)).1 (perm_of (inv_ks j hj)).1 (perm_of (CommGlue.inv_l i hi)).2
 
 theorem sg_id {j : ℕ} (hj : j < 2) : sg 0 j = pOf (nt44KS j) := by
   have p := sigP (i := 0) (by norm_num) hj
@@ -272,7 +252,7 @@ theorem trans_eq {i c j : ℕ} (hi : i < 256) (hc : c < 4) (hj : j < 2) :
   have p1 := sigP (pg8_lt (nt44Tr i) c) hj
   rw [e] at p1
   exact prep_unique p1
-    (prep_cj3 (perm_of (inv_l i hi)).1 (sigP (by omega) hj) (perm_of (inv_l i hi)).2)
+    (prep_cj3 (perm_of (CommGlue.inv_l i hi)).1 (sigP (by omega) hj) (perm_of (CommGlue.inv_l i hi)).2)
 
 theorem ks_perms : CFSG.KC.Enum.allN 2
     (fun j => permOK 2688 12 (mask 12) (2688 * 12) (nt44KS j) (nt44KSI j)) = true :=
@@ -291,7 +271,7 @@ theorem vF {i : ℕ} (hi : i < 2) : (nV)[i]! = unpack 2688 12 (nt44V i) := by
   have hs : i < (fwd ()).size := by
     rw [show (fwd ()).size = 2 from rfl]
     exact hi
-  rw [map_get _ hs]
+  rw [CFSG.getElem!_map_g _ hs]
   exact (ksWord (allNP_iff.1 nt44_fwd i hi)).1
 
 theorem inv_v : ∀ i < 2, permOK 2688 12 (mask 12) (2688 * 12) (nt44V i) (nt44VI i) = true :=
@@ -301,7 +281,7 @@ theorem vIF {i : ℕ} (hi : i < 2) : (nVI)[i]! = unpack 2688 12 (nt44VI i) := by
   have hs : i < (nV).size := by
     rw [Array.size_map, show (fwd ()).size = 2 from rfl]
     exact hi
-  rw [map_get _ hs, vF hi, CFSG.KC.LQT.Cov.T.invCand_unpack (inv_v i hi)]
+  rw [CFSG.getElem!_map_g _ hs, vF hi, CFSG.KC.LQT.Cov.T.invCand_unpack (inv_v i hi)]
 
 theorem vWord {wd : List ℤ} {r : ℕ}
     (h : CFSG.KS.Prim.wordEqK 2688 12 (mask 12) (pidn 2688 12) nt44V nt44VI 2 wd r = true) :
@@ -370,13 +350,10 @@ theorem vEv_gen (i : Fin 2) : vEv [(i, true)] = pOf (nt44V i) := by
   rw [CFSG.KC.Misc.ConjTree.wv_cons, CFSG.KC.Misc.ConjTree.wv_nil, mul_one, ite_eq_left (by omega)]
   congr 2
 
-theorem strictB_eq (y : ℕ) (k : ℕ → Bool) : CFSG.KC.Enum.strictB y k = k y := by
-  cases y <;> rfl
-
 theorem rel_comm {r : List (Fin 2 × Bool)} (hr : r ∈ CFSG.LieType.Multipliers.L34.rels)
     (i : Fin 2) : vEv (CFSG.LieType.Multipliers.commWord [(i, true)] r) = 1 := by
   have h := List.all_eq_true.1 nt44_rels _ (List.mem_map_of_mem hr)
-  simp only [nt44RelOK, strictB_eq, Bool.and_eq_true] at h
+  simp only [nt44RelOK, CFSG.KS.Raw.strictB_eq, Bool.and_eq_true] at h
   have hR := vRepW h.1.1
   have key : ∀ j < 2, CFSG.KS.Prim.commK 2688 12 (mask 12) (2688 * 12) (nt44V j)
       (CFSG.KS.Raw.wordK 2688 12 (mask 12) (pidn 2688 12) nt44V nt44VI
@@ -396,7 +373,7 @@ theorem rel_comm {r : List (Fin 2 × Bool)} (hr : r ∈ CFSG.LieType.Multipliers
 theorem pow4 {z : List (Fin 2 × Bool)}
     (h : nt44Pow4OK (z.map CFSG.Certificates.schreierLetterCode) = true) :
     vEv (CFSG.LieType.Multipliers.L34.wpow z 4) = 1 := by
-  simp only [nt44Pow4OK, strictB_eq, Bool.and_eq_true] at h
+  simp only [nt44Pow4OK, CFSG.KS.Raw.strictB_eq, Bool.and_eq_true] at h
   have hZ := vRepW h.1.1
   have hZ2 := rep_compA hZ hZ
   rw [CFSG.KS.Prim.compEqK_sound h.1.2] at hZ2
@@ -532,15 +509,15 @@ theorem restr_ok : restrictionCheck (inputs ()) nOK nOP nKI = true := by
     unfold restrAt at h
     have h' := Nat.eq_of_beq_eq_true (allNP_iff.1 h x hx)
     have hs := ((CFSG.KS.Raw.Orb.permOK_facts (sk_perm (i := i) (by omega))).2.2 x hx).1
-    rw [extract_get (a := sk ()) hi (by decide), skF (i := i) (by omega), unpack_get hx, pts_eq,
-      unpack_get hs, unpack_get hx, (ksF hi).1, unpack_get (pos_facts hx).1]
+    rw [extract_get (a := sk ()) hi (by decide), skF (i := i) (by omega), CFSG.KS.SporSch.unpack_getT hx, pts_eq,
+      CFSG.KS.SporSch.unpack_getT hs, CFSG.KS.SporSch.unpack_getT hx, (ksF hi).1, CFSG.KS.SporSch.unpack_getT (pos_facts hx).1]
     exact beq_iff_eq.2 h'
   · have h := allNP_iff.1 nt44_restr_p0 i hi
     unfold restrAt at h
     have h' := Nat.eq_of_beq_eq_true (allNP_iff.1 h x hx)
     have hs := ((CFSG.KS.Raw.Orb.permOK_facts (sp_perm (i := i) (by omega))).2.2 x hx).1
-    rw [extract_get (a := sp ()) hi (by decide), spF (i := i) (by omega), unpack_get hx, pts_eq,
-      unpack_get hs, unpack_get hx, (p0F hi).1, unpack_get (pos_facts hx).1]
+    rw [extract_get (a := sp ()) hi (by decide), spF (i := i) (by omega), CFSG.KS.SporSch.unpack_getT hx, pts_eq,
+      CFSG.KS.SporSch.unpack_getT hs, CFSG.KS.SporSch.unpack_getT hx, (p0F hi).1, CFSG.KS.SporSch.unpack_getT (pos_facts hx).1]
     exact beq_iff_eq.2 h'
   · obtain ⟨e, hl⟩ := ksWord (allNP_iff.1 nt44_pw i hi)
     rw [Bool.and_eq_true, e, (p0F hi).1]
@@ -555,14 +532,14 @@ theorem bF {k : ℕ} (hk : k < 4) : Rep 2688 (nB)[k]! (pOf (nt44L (k + 1))) ∧
   have hs : k < (ag ()).size := by
     rw [show (ag ()).size = 4 from rfl]
     exact hk
-  rw [map_get _ hs, map_get _ hs, ag_get k hk]
+  rw [CFSG.getElem!_map_g _ hs, CFSG.getElem!_map_g _ hs, ag_get k hk]
   exact ⟨(lF (by omega)).2.2.1, (lF (by omega)).2.2.2.1⟩
 
 theorem norm_word {k j : ℕ} (hk : k < 4) (hj : j < 2) :
     Rep 2688 (wordA 2688 (ks ()) nKI (nw ())[k]!.left[j]!) (sg (k + 1) j) ∧
       lettersOK 2 (nw ())[k]!.left[j]! = true := by
   obtain ⟨e1, hl⟩ := ksWord (allNP_iff.1 (allNP_iff.1 nt44_norm k hk) j hj)
-  have pl := perm_of (inv_l (k + 1) (by omega))
+  have pl := perm_of (CommGlue.inv_l (k + 1) (by omega))
   have pk := (perm_of (inv_ks j hj)).1
   refine ⟨?_, hl⟩
   rw [e1]
@@ -576,8 +553,8 @@ theorem norm_ok : normalizerCheck (inputs ()) nKI nB nBI = true := by
   exact (eqA_iff r1 (rep_compA (rep_compA (bF hk).1 (ksF hj).2.2.1) (bF hk).2)).2 rfl
 
 theorem sgR {i j : ℕ} (hi : i < 256) (hj : j < 2) : Rep 2688 ((nSG)[i]!)[j]! (sg i j) := by
-  rw [ofFn_get _ hi]
-  rw [ofFn_get _ hj]
+  rw [CFSG.GF2Type.SmithTypeE.LMod.collAux_ofFn_get _ hi]
+  rw [CFSG.GF2Type.SmithTypeE.LMod.collAux_ofFn_get _ hj]
   exact rep_compA (rep_compA (lF hi).2.2.1 (ksF hj).2.2.1) (lF hi).2.2.2.1
 
 theorem sgv {i x : ℕ} (hi : i < 256) (hx : x < 2688) :
@@ -585,22 +562,16 @@ theorem sgv {i x : ℕ} (hi : i < 256) (hx : x < 2688) :
   rw [(sgR (j := 0) hi (by norm_num)).apply hx]
   exact (sigP (j := 0) hi (by norm_num) ⟨x, hx⟩).symm
 
-theorem tr_size : (tr ()).size = 256 := by
-  simp only [tr, Array.size_append, List.size_toArray, List.length_cons, List.length_nil]
-
-theorem tr_eq : tr () = ((List.range 256).map fun i => unpack 4 8 (nt44Tr i)).toArray :=
-  rowsBind_arr tr_size nt44_tr_bind
-
 theorem tr_get {i k : ℕ} (hi : i < 256) (hk : k < 4) :
     ((tr ())[i]!)[k]! = pg 8 (mask 8) (nt44Tr i) k := by
-  rw [tr_eq, arr_get _ hi, unpack_get hk]
+  rw [CommGlue.tr_eq, arr_get _ hi, CFSG.KS.SporSch.unpack_getT hk]
 
 theorem sep_all : ∀ i < 256, sepAt 2688 12 nt44Sig 0 217 i = true :=
   fun i hi => (allR_iff _ _ _).1 nt44_sep i (Nat.zero_le i) (by omega)
 
 theorem trans_ok : transitionCheck (inputs ()) nLI nSG = true := by
   unfold transitionCheck
-  simp only [i_ks, i_tr, i_ag, i_lifts, Bool.and_eq_true]
+  simp only [i_ks, CertificateChecks.KernelNT44.CommGlue.i_tr, i_ag, i_lifts, Bool.and_eq_true]
   refine ⟨⟨allLt_iff.2 fun j hj => ?_, allLt_iff.2 fun i hi => allLt_iff.2 fun k hk =>
     allLt_iff.2 fun j hj => ?_⟩, allLt_iff.2 fun i hi => allLt_iff.2 fun j hj => ?_⟩
   · exact (eqA_iff (sgR (i := 0) (by norm_num) hj) (ksF hj).2.2.1).2 (sg_id hj)
@@ -639,15 +610,12 @@ theorem inner_ok : innerCheck (inputs ()) nPI nSG = true := by
   exact (eqA_iff (rep_compA (rep_compA (p0F hi).2.2.1 (ksF hj).2.2.1) (p0F hi).2.2.2.1)
     (sgR (inn_lt i hi) hj)).2 (prep_unique p1 p2)
 
-theorem parent_size : (parent ()).size = 256 := by
-  simp only [parent, Array.size_append, List.size_toArray, List.length_cons, List.length_nil]
-
 theorem get_toList {a : Array (List ℤ)} {i : ℕ} (hs : i < a.size) :
     a[i]! = a.toList.getD i [] := by
   simp [hs, List.getD_eq_getElem?_getD]
 
 theorem par_get {i : ℕ} (hi : i < 256) : (parent ())[i]! = (parent ()).toList.getD i [] :=
-  get_toList (by rw [parent_size]; exact hi)
+  get_toList (by rw [CommGlue.parent_size]; exact hi)
 
 theorem parent_tree : ∀ i < 256, (∀ z ∈ (parent ()).toList.getD i [], 1 ≤ z ∧ z ≤ 4) ∧
     ∀ j < 2, wv (fun h => pOf (nt44L (h + 1))) ((parent ()).toList.getD i []) * pOf (nt44KS j) *
@@ -694,15 +662,15 @@ theorem parent_ok : parentCheck (inputs ()) nLI nU nUI = true := by
   refine allLt_iff.2 fun i hi => allLt_iff.2 fun j hj => ?_
   obtain ⟨hz, hc⟩ := parent_tree i hi
   have hs : i < (parent ()).size := by
-    rw [parent_size]
+    rw [CommGlue.parent_size]
     exact hi
   have rU : Rep 2688 (nU)[i]! (wv (fun h => pOf (nt44L (h + 1)))
       ((parent ()).toList.getD i [])) := by
-    rw [map_get _ hs, par_get hi]
+    rw [CFSG.getElem!_map_g _ hs, par_get hi]
     exact rep_wordA_wv (fun _ hh => (bF hh).1) (fun _ hh => (bF hh).2) _ (letters_pos hz)
   have rUI : Rep 2688 (nUI)[i]! (wv (fun h => pOf (nt44L (h + 1)))
       ((parent ()).toList.getD i []))⁻¹ := by
-    rw [map_get _ hs, par_get hi, ← wv_revneg (fun h => pOf (nt44L (h + 1)))
+    rw [CFSG.getElem!_map_g _ hs, par_get hi, ← wv_revneg (fun h => pOf (nt44L (h + 1)))
       ((parent ()).toList.getD i []) fun z hz' => by have := hz z hz'; omega]
     exact rep_wordA_wv (fun _ hh => (bF hh).1) (fun _ hh => (bF hh).2) _ (letters_neg hz)
   exact (eqA_iff (rep_compA (rep_compA (lF hi).2.2.1 (ksF hj).2.2.1) (lF hi).2.2.2.1)
@@ -716,7 +684,7 @@ theorem rowsOK_of {n w c : ℕ} {A : Array (Array ℕ)} {P Q : ℕ → ℕ}
   refine ⟨by rw [hA]; simp, fun i hi => ?_⟩
   rw [hA, arr_get _ hi, Bool.and_eq_true, beq_iff_eq, allLt_iff]
   refine ⟨by simp [unpack], fun x hx => ?_⟩
-  rw [unpack_get hx]
+  rw [CFSG.KS.SporSch.unpack_getT hx]
   exact decide_eq_true ((CFSG.KS.Raw.Orb.permOK_facts (hp i hi)).2.2 x hx).1
 
 local macro "smallK" : tactic => `(tactic| ((try simp only [allLt_iff, distinctValues,
@@ -732,11 +700,11 @@ theorem shape : shapeOK (inputs ()) = true := by
     simp
   · exact rowsOK_of nt44_ks_eq inv_ks
   · exact rowsOK_of nt44_p0_eq inv_p0
-  · exact rowsOK_of nt44_lifts_eq inv_l
+  · exact rowsOK_of nt44_lifts_eq CommGlue.inv_l
   · smallK
   · rw [i_pts, allLt_iff]
     intro x hx
-    rw [pts_eq, unpack_get hx]
+    rw [pts_eq, CFSG.KS.SporSch.unpack_getT hx]
     exact decide_eq_true (pos_facts hx).1
   · unfold distinctValues
     rw [i_pts, pts_eq, allLt_iff]
@@ -745,7 +713,7 @@ theorem shape : shapeOK (inputs ()) = true := by
     rw [allLt_iff]
     intro j hj
     have hj' : j < 448 := by omega
-    rw [unpack_get hi', unpack_get hj', bne_iff_ne, ne_eq]
+    rw [CFSG.KS.SporSch.unpack_getT hi', CFSG.KS.SporSch.unpack_getT hj', bne_iff_ne, ne_eq]
     intro e
     have := (pos_facts (x := j) (by omega)).2
     rw [← e, (pos_facts hi').2] at this
@@ -761,22 +729,22 @@ theorem shape : shapeOK (inputs ()) = true := by
   · smallK
   · smallK
   · smallK
-  · rw [i_tr, beq_iff_eq]
-    exact tr_size
-  · rw [i_tr, allLt_iff]
+  · rw [CommGlue.i_tr, beq_iff_eq]
+    exact CommGlue.tr_size
+  · rw [CommGlue.i_tr, allLt_iff]
     intro i hi
     rw [Bool.and_eq_true, beq_iff_eq, allLt_iff]
     refine ⟨?_, fun k hk => ?_⟩
-    · rw [tr_eq, arr_get _ hi]
+    · rw [CommGlue.tr_eq, arr_get _ hi]
       simp [unpack]
     · rw [tr_get hi hk]
       exact decide_eq_true (pg8_lt _ _)
   · smallK
   · smallK
-  · rw [i_parent, beq_iff_eq]
-    exact parent_size
+  · rw [CommGlue.i_parent, beq_iff_eq]
+    exact CommGlue.parent_size
   · unfold positiveWordsOK
-    rw [i_parent, parent_size, allLt_iff]
+    rw [CommGlue.i_parent, CommGlue.parent_size, allLt_iff]
     intro i hi
     rw [par_get hi, List.all_eq_true]
     intro z hz

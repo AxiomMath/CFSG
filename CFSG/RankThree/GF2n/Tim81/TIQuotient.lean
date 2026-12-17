@@ -8,6 +8,8 @@ public import CFSG.RankThree.GF2n.Tim78Frattini
 public import CFSG.GroupTheory.ElemAbelianClosure
 public import CFSG.GroupTheory.QuasiDihedralFusion.Basic
 public import CFSG.RankThree.GF2n.Tim78S4Basic
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -40,12 +42,12 @@ private theorem exists_sylow_conj_data (h : Hyp M V) (hPH : Pc M V ≤ H) {g : G
       refine le_bot_iff.mp ?_
       rw [← Subgroup.map_subgroupOf_eq_of_le hgH]
       exact (Subgroup.map_mono (f := H.subtype) hT').trans (le_of_eq hbot)
-    exact hPne (conjSubgroup_eq_bot_iff.mp h1)
+    exact hPne (LargeExtraspecial.S8.conjSubgroup_eq_bot_iff.mp h1)
   have hPgT : conjSubgroup g (Pc M V) ≤ T := by
     rw [← Subgroup.map_subgroupOf_eq_of_le hgH]
     exact Subgroup.map_mono (f := H.subtype) hT'
   obtain ⟨c, hcH, hcT⟩ :=
-    CFSG.QuasiDihedralFusion.exists_conj_le_sylow (p := 2) (K := ⊤) T' le_top
+    Asc75.exists_conj_le_sylow (p := 2) (K := ⊤) T' le_top
       ((Pc M V).subgroupOf H) le_top (IsPGroup.comap_subtype (K := H) hP2)
   have hPcT : conjSubgroup (c : G) (Pc M V) ≤ T := by
     intro x hx
@@ -91,7 +93,7 @@ private theorem conj_V_eq_of_central_element (h : Hyp M V) {g : G} {T : Subgroup
       rw [conjSubgroup_mul, conjSubgroup_inf, conjSubgroup_conjSubgroup, mul_inv_cancel,
         conjSubgroup_one]
     rw [← hEq, hbot]
-    exact conjSubgroup_eq_bot_iff.mpr rfl
+    exact LargeExtraspecial.S8.conjSubgroup_eq_bot_iff.mpr rfl
   have hVgVc : conjSubgroup g V = conjSubgroup (c : G) V := by
     have hk : conjSubgroup (g⁻¹ * c) V = V := conjSubgroup_eq_of_isTI h.ti hkne
     have h2 : conjSubgroup (c : G) V = conjSubgroup g V := by
@@ -109,7 +111,7 @@ private theorem exists_conj_eq_of_conj_V_eq (h : Hyp M V)
 
   have hmemM : (c : G)⁻¹ * g ∈ M := by
     have hN : (c : G)⁻¹ * g ∈ Subgroup.normalizer (V : Set G) := by
-      rw [← conjSubgroup_eq_self_iff]
+      rw [← LargeExtraspecial.S9.TIX.conjSubgroup_eq_self_iff]
       calc conjSubgroup ((c : G)⁻¹ * g) V = conjSubgroup (c : G)⁻¹ (conjSubgroup g V) :=
             conjSubgroup_mul (c : G)⁻¹ g V
         _ = conjSubgroup (c : G)⁻¹ (conjSubgroup (c : G) V) := by rw [hVgVc]
@@ -117,7 +119,7 @@ private theorem exists_conj_eq_of_conj_V_eq (h : Hyp M V)
         _ = V := by rw [inv_mul_cancel, conjSubgroup_one]
     rwa [h.normalizer_eq] at hN
   have hPc : conjSubgroup ((c : G)⁻¹ * g) (Pc M V) = Pc M V := by
-    rw [conjSubgroup_eq_self_iff]
+    rw [LargeExtraspecial.S9.TIX.conjSubgroup_eq_self_iff]
     exact h.le_normalizer_Pc hmemM
   refine ⟨(c : G), c.2, ?_, hVgVc⟩
   calc conjSubgroup g (Pc M V) = conjSubgroup ((c : G) * ((c : G)⁻¹ * g)) (Pc M V) := by
@@ -160,14 +162,14 @@ theorem conj_eq_of_inf_conj_Pc_ne_bot (h : RootHyp M V) {g : G}
   have hneRoot : V ⊓ Subgroup.normalizer (conjSubgroup g V : Set G) ≠ ⊥ := by
     refine fun hbot => hg (le_bot_iff.mp ?_)
     refine (inf_le_inf_left V ?_).trans (le_of_eq hbot)
-    rw [normalizer_conjSubgroup]
+    rw [Stroth80.normalizer_conj_aux]
     exact Subgroup.map_mono (h.toHyp.Pc_le_M.trans h.toHyp.le_normalizer)
   have hcomm : ∀ a ∈ V, ∀ b ∈ conjSubgroup g V, a * b = b * a := by
     have hc := Tim78.commute_of_isRootTypeTI h.rootType (g := 1) (h := g)
       (by simpa [conjSubgroup_one] using hneRoot)
     simpa [conjSubgroup_one] using hc
   have hVgne : conjSubgroup g V ≠ ⊥ := fun hbot =>
-    h.toHyp.ne_bot (conjSubgroup_eq_bot_iff.mp hbot)
+    h.toHyp.ne_bot (LargeExtraspecial.S8.conjSubgroup_eq_bot_iff.mp hbot)
   obtain ⟨w, hw1⟩ := Subgroup.ne_bot_iff_exists_ne_one.mp hVgne
   have hwVg : (w : G) ∈ conjSubgroup g V := w.2
   have hw1' : (w : G) ≠ 1 := fun h1 => hw1 (Subtype.ext h1)
@@ -195,7 +197,7 @@ theorem conj_eq_of_inf_conj_Pc_ne_bot (h : RootHyp M V) {g : G}
       have h1 := congrArg (conjSubgroup g) hb
       rw [conjSubgroup_conjSubgroup, mul_inv_cancel, conjSubgroup_one] at h1
       rw [h1]
-      exact conjSubgroup_eq_bot_iff.mpr rfl
+      exact LargeExtraspecial.S8.conjSubgroup_eq_bot_iff.mpr rfl
     have h3 : conjSubgroup g⁻¹ V ⊓ Pc M V ≠ ⊥ := by
       have hEq : conjSubgroup g⁻¹ (V ⊓ conjSubgroup g (Pc M V)) =
           conjSubgroup g⁻¹ V ⊓ Pc M V := by
@@ -214,7 +216,7 @@ theorem xOf_le_pCore (hVH : V ≤ inSubgroup (pCore 2) H) :
     obtain ⟨g, hg, rfl⟩ := hU
     calc conjSubgroup g V ≤ conjSubgroup g (inSubgroup (pCore 2) H) := Subgroup.map_mono hVH
       _ = inSubgroup (pCore 2) H :=
-        conjSubgroup_eq_self_iff.mpr ((inSubgroup_pCore_two H).2.2 hg)
+        LargeExtraspecial.S9.TIX.conjSubgroup_eq_self_iff.mpr ((inSubgroup_pCore_two H).2.2 hg)
 
 theorem xOf_le_M (h : RootHyp M V) (hPH : Pc M V ≤ H)
     (hVH : V ≤ inSubgroup (pCore 2) H) : Tim79a.xOf V H ≤ M :=
@@ -246,7 +248,7 @@ theorem isElemAbelian_xOf (h : RootHyp M V) (hPH : Pc M V ≤ H)
       (Tim79a.le_xOf (Tim79a.conjSubgroup_mem_omegaOf hu)).trans (xOf_le_M h hPH hVH)
     have hne : conjSubgroup (p⁻¹ * q) V ⊓ M ≠ ⊥ := by
       rw [inf_eq_left.mpr hVuM]
-      exact fun hbot => h.toHyp.ne_bot (conjSubgroup_eq_bot_iff.mp hbot)
+      exact fun hbot => h.toHyp.ne_bot (LargeExtraspecial.S8.conjSubgroup_eq_bot_iff.mp hbot)
     have hcomm := h.toHyp.commute_of_conj_inf_ne_bot h.rootType hne
     have hy : ((p⁻¹ * q) * b' * (p⁻¹ * q)⁻¹) ∈ conjSubgroup (p⁻¹ * q) V := by
       rw [mem_conjSubgroup]
@@ -311,7 +313,7 @@ theorem commutator_xOf_conj_Pc_le (h : RootHyp M V) (hPH : Pc M V ≤ H)
     have hxOfMx : Tim79a.xOf V H ≤ conjSubgroup x M :=
       (xOf_le_pCore hVH).trans (h.toHyp.pCore_le_conj_of_Pc_le hPH hx)
     refine hxOfMx.trans ?_
-    rw [normalizer_conjSubgroup]
+    rw [Stroth80.normalizer_conj_aux]
     exact Subgroup.map_mono h.toHyp.le_normalizer_Pc
 
 theorem isElemAbelian_imgK (h : RootHyp M V) (hPH : Pc M V ≤ H)
@@ -405,9 +407,9 @@ private theorem isTI_imgK_eq (h : RootHyp M V) (hPH : Pc M V ≤ H)
 
   have hyM : (y : G) ∈ M := by
     rw [← h.toHyp.normalizer_eq]
-    exact conjSubgroup_eq_self_iff.mp hVy
+    exact LargeExtraspecial.S9.TIX.conjSubgroup_eq_self_iff.mp hVy
   have hPy : conjSubgroup (y : G) (Pc M V) = Pc M V := by
-    rw [conjSubgroup_eq_self_iff]
+    rw [LargeExtraspecial.S9.TIX.conjSubgroup_eq_self_iff]
     exact h.toHyp.le_normalizer_Pc hyM
   rw [hPy, inf_idem]
 
@@ -508,12 +510,12 @@ private theorem isTI_hPN (h : RootHyp M V) (hPH : Pc M V ≤ H) {y : ↥H}
     Pc M V ≤ Subgroup.normalizer (N : Set G) := by
 
   intro r hr
-  rw [← conjSubgroup_eq_self_iff]
+  rw [← LargeExtraspecial.S9.TIX.conjSubgroup_eq_self_iff]
   have hrH : r ∈ H := hPH hr
   have hconjW : conjSubgroup r (Tim79a.xOf V H) = Tim79a.xOf V H :=
-    conjSubgroup_eq_self_iff.mpr (Tim79a.H_le_normalizer_xOf V H hrH)
+    LargeExtraspecial.S9.TIX.conjSubgroup_eq_self_iff.mpr (Tim79a.H_le_normalizer_xOf V H hrH)
   have hconjP : conjSubgroup r (Pc M V) = Pc M V :=
-    conjSubgroup_eq_self_iff.mpr (h.toHyp.le_normalizer_Pc (h.toHyp.Pc_le_M hr))
+    LargeExtraspecial.S9.TIX.conjSubgroup_eq_self_iff.mpr (h.toHyp.le_normalizer_Pc (h.toHyp.Pc_le_M hr))
   have hconjI : conjSubgroup r (⨅ p : ↥(Pc M V),
       conjSubgroup ((p : G) * (y : G)) (Pc M V)) =
       ⨅ p : ↥(Pc M V), conjSubgroup ((p : G) * (y : G)) (Pc M V) := by
@@ -620,41 +622,6 @@ theorem isTI_imgK (h : RootHyp M V) (hPH : Pc M V ≤ H)
   · exact Or.inr (isTI_imgK_eq h hPH hVy)
   · exact Or.inl (isTI_imgK_ne h hPH hVH hVy)
 
-private theorem inf_centralizer_ne_bot_of_isPGroup {A W : Subgroup G} (hA : IsPGroup 2 A)
-    (hW : IsPGroup 2 W) (hAW : A ≤ Subgroup.normalizer (W : Set G)) (hWne : W ≠ ⊥) :
-    W ⊓ Subgroup.centralizer (A : Set G) ≠ ⊥ := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  set R : Subgroup G := A ⊔ W with hRdef
-  have hR2 : IsPGroup 2 R := hA.to_sup_of_normal_right' hW hAW
-  have hWR : W ≤ R := le_sup_right
-  have hRN : R ≤ Subgroup.normalizer (W : Set G) :=
-    sup_le hAW (Subgroup.le_normalizer (H := W))
-  have hNormal : (W.subgroupOf R).Normal :=
-    (Subgroup.normal_subgroupOf_iff_le_normalizer hWR).mpr hRN
-  have hWne' : W.subgroupOf R ≠ ⊥ := by
-    intro hbot
-    apply hWne
-    have h := congrArg (Subgroup.map R.subtype) hbot
-    rw [Subgroup.map_subgroupOf_eq_of_le hWR, Subgroup.map_bot] at h
-    exact h
-  have : Group.IsNilpotent ↥R := hR2.isNilpotent
-  have hZ := Group.IsNilpotent.inf_center_ne_bot_of_normal (G := ↥R)
-    (H := W.subgroupOf R) hWne'
-  obtain ⟨z, hz1⟩ := Subgroup.ne_bot_iff_exists_ne_one.mp hZ
-  have hzW : ((z : ↥R) : G) ∈ W := Subgroup.mem_subgroupOf.mp z.2.1
-  have hzC : ((z : ↥R) : G) ∈ Subgroup.centralizer (A : Set G) := by
-    rw [Subgroup.mem_centralizer_iff]
-    intro a ha
-    have haR : a ∈ R := Subgroup.mem_sup_left ha
-    have hcomm := Subgroup.mem_center_iff.mp z.2.2 (⟨a, haR⟩ : ↥R)
-    exact congrArg Subtype.val hcomm
-  intro hbot
-  have hmem : ((z : ↥R) : G) ∈ W ⊓ Subgroup.centralizer (A : Set G) :=
-    Subgroup.mem_inf.mpr ⟨hzW, hzC⟩
-  rw [hbot] at hmem
-  have hz1' : ((z : ↥R) : G) = 1 := Subgroup.mem_bot.mp hmem
-  exact hz1 (Subtype.ext (by simpa using hz1'))
-
 end RootHyp
 
 omit [Finite G] in
@@ -696,7 +663,7 @@ theorem imgK_eq_iff_sup_kOf_eq {S T : Subgroup G} (hS : S ≤ H) (hT : T ≤ H) 
         have hle : (x : G) ∈ S ⊔ kOf V H := Subgroup.mem_sup_left (Subgroup.mem_subgroupOf.mp hxS)
         rwa [hST] at hle
       have hx' : (x : G) ∈ (kOf V H ⊔ T : Subgroup G) := by rwa [sup_comm]
-      obtain ⟨k, hkK, t, htT, hxeq⟩ := exists_mul_of_mem_sup (V := kOf V H) (U := T)
+      obtain ⟨k, hkK, t, htT, hxeq⟩ := exists_mul_of_sup (N := kOf V H) (H := T)
         (hT.trans (le_normalizer_kOf V H)) hx'
       have hkH : k ∈ H := kOf_le V H hkK
       have htH : t ∈ H := hT htT
@@ -732,7 +699,7 @@ private theorem conj_mem_normalizer_sup_kOf (hPH : Pc M V ≤ H)
     have hmemImg : piK V H ⟨MulAut.conj g p, hxH⟩ ∈ imgK V H (conjSubgroup g (Pc M V)) :=
       Subgroup.mem_map.mpr ⟨⟨MulAut.conj g p, hxH⟩, Subgroup.mem_subgroupOf.mpr hxp, rfl⟩
     have hconjEq : conjSubgroup (piK V H ⟨MulAut.conj g p, hxH⟩) (imgK V H (Pc M V)) =
-        imgK V H (Pc M V) := conjSubgroup_eq_self_iff.mpr (hnorm hmemImg)
+        imgK V H (Pc M V) := LargeExtraspecial.S9.TIX.conjSubgroup_eq_self_iff.mpr (hnorm hmemImg)
     have himg : imgK V H (conjSubgroup (MulAut.conj g p) (Pc M V)) = imgK V H (Pc M V) := by
       rw [imgK_conjSubgroup (V := V) (H := H) (S := Pc M V) hxH hPH, hpi]
       exact hconjEq
@@ -741,12 +708,12 @@ private theorem conj_mem_normalizer_sup_kOf (hPH : Pc M V ≤ H)
     have hsup : conjSubgroup (MulAut.conj g p) (Pc M V) ⊔ kOf V H = Pc M V ⊔ kOf V H :=
       (imgK_eq_iff_sup_kOf_eq (V := V) (H := H) hle hPH).mp himg
     have hconjK : conjSubgroup (MulAut.conj g p) (kOf V H) = kOf V H :=
-      conjSubgroup_eq_self_iff.mpr (le_normalizer_kOf V H hxH)
+      LargeExtraspecial.S9.TIX.conjSubgroup_eq_self_iff.mpr (le_normalizer_kOf V H hxH)
     have hsup' : conjSubgroup (MulAut.conj g p) (Pc M V ⊔ kOf V H) = Pc M V ⊔ kOf V H := by
       rw [show conjSubgroup (MulAut.conj g p) (Pc M V ⊔ kOf V H) =
         conjSubgroup (MulAut.conj g p) (Pc M V) ⊔ conjSubgroup (MulAut.conj g p) (kOf V H)
         from Subgroup.map_sup _ _ _, hconjK, hsup]
-    exact conjSubgroup_eq_self_iff.mp hsup'
+    exact LargeExtraspecial.S9.TIX.conjSubgroup_eq_self_iff.mp hsup'
   exact key
 
 private theorem V_eq_inf_centralizer_sup_kOf (h : RootHyp M V) (hPH : Pc M V ≤ H) :
@@ -771,7 +738,7 @@ private theorem V_eq_inf_centralizer_sup_kOf (h : RootHyp M V) (hPH : Pc M V ≤
       rw [Subgroup.mem_centralizer_iff]
       intro y hy
       have hy' : y ∈ (kOf V H ⊔ Pc M V : Subgroup G) := by rwa [sup_comm]
-      obtain ⟨k, hkK, p, hpP, rfl⟩ := exists_mul_of_mem_sup (V := kOf V H) (U := Pc M V)
+      obtain ⟨k, hkK, p, hpP, rfl⟩ := exists_mul_of_sup (N := kOf V H) (H := Pc M V)
         (hPH.trans (le_normalizer_kOf V H)) hy'
       calc k * p * v = k * (p * v) := by group
         _ = k * (v * p) := by rw [Subgroup.mem_centralizer_iff.mp (hVP hv) p hpP]
@@ -805,11 +772,11 @@ theorem weaklyClosed_imgK (h : RootHyp M V) (hPH : Pc M V ≤ H)
     obtain ⟨p, hpP, rfl⟩ := Subgroup.mem_map.mp hx
     have hxp : MulAut.conj g p ∈ conjSubgroup g (Pc M V) := Subgroup.mem_map.mpr ⟨p, hpP, rfl⟩
     have hxH : MulAut.conj g p ∈ H := conjSubgroup_le_of_le_of_mem hPH hg hxp
-    exact mem_normalizer_inf (Tim79a.H_le_normalizer_xOf V H hxH)
+    exact ABGLocalTools.mem_normalizer_inf (Tim79a.H_le_normalizer_xOf V H hxH)
       (mem_normalizer_centralizer (key p hpP))
   have hPg2 : IsPGroup 2 (conjSubgroup g (Pc M V)) := hP2.map (MulAut.conj g).toMonoidHom
   have hfix : V ⊓ Subgroup.centralizer (conjSubgroup g (Pc M V) : Set G) ≠ ⊥ :=
-    inf_centralizer_ne_bot_of_isPGroup hPg2 h.toHyp.isPGroup_V
+    inf_centralizer_ne_bot_of_two hPg2 h.toHyp.isPGroup_V
       (by rwa [h.toHyp.normalizer_eq]) h.toHyp.ne_bot
   have hfixV : V ⊓ conjSubgroup g V ≠ ⊥ := by
     have hle : V ⊓ Subgroup.centralizer (conjSubgroup g (Pc M V) : Set G) ≤
@@ -820,9 +787,9 @@ theorem weaklyClosed_imgK (h : RootHyp M V) (hPH : Pc M V ≤ H)
   have hVg : conjSubgroup g V = V := conjSubgroup_eq_of_isTI h.toHyp.ti hfixV
   have hgM : g ∈ M := by
     rw [← h.toHyp.normalizer_eq]
-    exact conjSubgroup_eq_self_iff.mp hVg
+    exact LargeExtraspecial.S9.TIX.conjSubgroup_eq_self_iff.mp hVg
   have hPgP : conjSubgroup g (Pc M V) = Pc M V := by
-    rw [conjSubgroup_eq_self_iff]
+    rw [LargeExtraspecial.S9.TIX.conjSubgroup_eq_self_iff]
     exact h.toHyp.le_normalizer_Pc hgM
   rw [hPgP]
 
@@ -856,8 +823,8 @@ theorem xOf_inf_centralizer_sup_kOf_eq (h : RootHyp M V) (hPH : Pc M V ≤ H)
     rw [Subgroup.mem_centralizer_iff]
     intro z hz
     have hz' : z ∈ (kOf V H ⊔ conjSubgroup x (Pc M V) : Subgroup G) := by rwa [sup_comm]
-    obtain ⟨k, hkK, p, hpP, rfl⟩ := exists_mul_of_mem_sup (V := kOf V H)
-      (U := conjSubgroup x (Pc M V))
+    obtain ⟨k, hkK, p, hpP, rfl⟩ := exists_mul_of_sup (N := kOf V H)
+      (H := conjSubgroup x (Pc M V))
       ((conjSubgroup_le_of_le_of_mem hPH hx).trans (le_normalizer_kOf V H)) hz'
     calc k * p * y = k * (p * y) := by group
       _ = k * (y * p) := by rw [Subgroup.mem_centralizer_iff.mp hyC p hpP]
@@ -874,7 +841,7 @@ private theorem normalizer_imgK_mp (h : RootHyp M V) (hPH : Pc M V ≤ H)
   have htH : t ∈ H := hPH htP
   have hPgH : conjSubgroup g (Pc M V) ≤ H := conjSubgroup_le_of_le_of_mem hPH hg
   have hconjEq : conjSubgroup (piK V H ⟨t, htH⟩) (imgK V H (conjSubgroup g (Pc M V))) =
-      imgK V H (conjSubgroup g (Pc M V)) := conjSubgroup_eq_self_iff.mpr hnorm
+      imgK V H (conjSubgroup g (Pc M V)) := LargeExtraspecial.S9.TIX.conjSubgroup_eq_self_iff.mpr hnorm
   have hle : conjSubgroup t (conjSubgroup g (Pc M V)) ≤ H :=
     conjSubgroup_le_of_le_of_mem hPgH htH
   have himg : imgK V H (conjSubgroup t (conjSubgroup g (Pc M V))) =
@@ -886,14 +853,14 @@ private theorem normalizer_imgK_mp (h : RootHyp M V) (hPH : Pc M V ≤ H)
     (imgK_eq_iff_sup_kOf_eq (V := V) (H := H) hle hPgH).mp himg
   have ht_norm : t ∈ Subgroup.normalizer
       ((conjSubgroup g (Pc M V) ⊔ kOf V H : Subgroup G) : Set G) := by
-    rw [← conjSubgroup_eq_self_iff]
+    rw [← LargeExtraspecial.S9.TIX.conjSubgroup_eq_self_iff]
     rw [show conjSubgroup t (conjSubgroup g (Pc M V) ⊔ kOf V H) =
       conjSubgroup t (conjSubgroup g (Pc M V)) ⊔ conjSubgroup t (kOf V H)
       from Subgroup.map_sup _ _ _,
-      conjSubgroup_eq_self_iff.mpr (le_normalizer_kOf V H htH), hsup]
+      LargeExtraspecial.S9.TIX.conjSubgroup_eq_self_iff.mpr (le_normalizer_kOf V H htH), hsup]
   have htVg : t ∈ Subgroup.normalizer (conjSubgroup g V : Set G) := by
     rw [← xOf_inf_centralizer_sup_kOf_eq h hPH hg]
-    exact mem_normalizer_inf (Tim79a.H_le_normalizer_xOf V H htH)
+    exact ABGLocalTools.mem_normalizer_inf (Tim79a.H_le_normalizer_xOf V H htH)
       (mem_normalizer_centralizer ht_norm)
   have hVgP : conjSubgroup g V ⊓ Pc M V = ⊥ := by
     by_contra hcon
@@ -903,7 +870,7 @@ private theorem normalizer_imgK_mp (h : RootHyp M V) (hPH : Pc M V ≤ H)
       have h := congrArg (conjSubgroup g) hbot
       rw [conjSubgroup_inf, conjSubgroup_conjSubgroup, mul_inv_cancel, conjSubgroup_one] at h
       rw [h]
-      exact conjSubgroup_eq_bot_iff.mpr rfl
+      exact LargeExtraspecial.S8.conjSubgroup_eq_bot_iff.mpr rfl
     have hEq : conjSubgroup g⁻¹ V = V := conj_eq_of_inf_conj_Pc_ne_bot h hne
     have h2 : conjSubgroup g (conjSubgroup g⁻¹ V) = conjSubgroup g V := by rw [hEq]
     rw [conjSubgroup_conjSubgroup, mul_inv_cancel, conjSubgroup_one] at h2
@@ -940,14 +907,14 @@ private theorem normalizer_imgK_mpr (h : RootHyp M V) (hPH : Pc M V ≤ H)
     Subgroup.centralizer_le_normalizer _ htC
   have htMg : t ∈ conjSubgroup g M := by
     have hmem := htVg
-    rw [normalizer_conjSubgroup, h.toHyp.normalizer_eq] at hmem
+    rw [Stroth80.normalizer_conj_aux, h.toHyp.normalizer_eq] at hmem
     exact hmem
   have htNP : t ∈ Subgroup.normalizer (conjSubgroup g (Pc M V) : Set G) := by
-    rw [normalizer_conjSubgroup]
+    rw [Stroth80.normalizer_conj_aux]
     exact Subgroup.map_mono h.toHyp.le_normalizer_Pc htMg
   have hconj : conjSubgroup t (conjSubgroup g (Pc M V)) = conjSubgroup g (Pc M V) :=
-    conjSubgroup_eq_self_iff.mpr htNP
-  rw [← conjSubgroup_eq_self_iff]
+    LargeExtraspecial.S9.TIX.conjSubgroup_eq_self_iff.mpr htNP
+  rw [← LargeExtraspecial.S9.TIX.conjSubgroup_eq_self_iff]
   rw [← imgK_conjSubgroup (V := V) (H := H) (S := conjSubgroup g (Pc M V)) htH hPgH]
   rw [hconj]
 
@@ -974,9 +941,9 @@ theorem imgK_ne_bot_and_ne_of_sup (h : RootHyp M V) (hPH : Pc M V ≤ H)
     intro hVy
     have hyM : y ∈ M := by
       rw [← h.toHyp.normalizer_eq]
-      exact conjSubgroup_eq_self_iff.mp hVy
+      exact LargeExtraspecial.S9.TIX.conjSubgroup_eq_self_iff.mp hVy
     have hPy : conjSubgroup y (Pc M V) = Pc M V := by
-      rw [conjSubgroup_eq_self_iff]
+      rw [LargeExtraspecial.S9.TIX.conjSubgroup_eq_self_iff]
       exact h.toHyp.le_normalizer_Pc hyM
     apply hnM
     rw [hH', hPy, sup_idem]
@@ -999,7 +966,7 @@ theorem imgK_ne_bot_and_ne_of_sup (h : RootHyp M V) (hPH : Pc M V ≤ H)
     have hle : conjSubgroup y V ≤ V :=
       (Tim79a.le_xOf (Tim79a.conjSubgroup_mem_omegaOf hyH)).trans hWV
     have heq : conjSubgroup y V = V :=
-      Subgroup.eq_of_le_of_card_ge hle (by rw [card_conjSubgroup])
+      Subgroup.eq_of_le_of_card_ge hle (by rw [Stroth80.natCard_conjSubgroup])
     exact contra heq
   · intro heq
     have heq' : imgK V H (Pc M V) = imgK V H (conjSubgroup y (Pc M V)) := by rwa [← hPy₀]
@@ -1084,9 +1051,9 @@ private theorem exists_mul_zpowers_of_mem_pc
       ∃ a ∈ Subgroup.zpowers α, p = k * a := by
     intro p hp
     have hmem : p ∈ (Pc M V ⊓ kOf V H) ⊔ Subgroup.zpowers α := by rw [← hdecomp]; exact hp
-    refine exists_mul_of_mem_sup (V := Pc M V ⊓ kOf V H) (U := Subgroup.zpowers α) ?_ hmem
+    refine exists_mul_of_sup (N := Pc M V ⊓ kOf V H) (H := Subgroup.zpowers α) ?_ hmem
     refine Subgroup.zpowers_le.mpr ?_
-    exact mem_normalizer_inf (Subgroup.le_normalizer (H := Pc M V) hαP)
+    exact ABGLocalTools.mem_normalizer_inf (Subgroup.le_normalizer (H := Pc M V) hαP)
       (le_normalizer_kOf V H hαH)
   exact hP_mul
 
@@ -1226,9 +1193,9 @@ private theorem false_of_commutator_conj_V_le
   have hVyV : conjSubgroup y V = V := h.weaklyClosed_P.2 y hVyP
   have hyM : y ∈ M := by
     rw [← h.toHyp.normalizer_eq]
-    exact conjSubgroup_eq_self_iff.mp hVyV
+    exact LargeExtraspecial.S9.TIX.conjSubgroup_eq_self_iff.mp hVyV
   have hPy : conjSubgroup y (Pc M V) = Pc M V := by
-    rw [conjSubgroup_eq_self_iff]
+    rw [LargeExtraspecial.S9.TIX.conjSubgroup_eq_self_iff]
     exact h.toHyp.le_normalizer_Pc hyM
   apply hnM
   rw [hH, hPy, sup_idem]
@@ -1287,3 +1254,27 @@ theorem false_of_card_imgK_eq_two (h : RootHyp M V) (hPH : Pc M V ≤ H)
 end RootHyp
 
 end CFSG.RankThree.GF2n.Tim81
+
+end
+
+namespace CFSG.RankThree.GF2n.Tim81.RootHyp
+open CFSG
+open CFSG.CGT.Timmesfeld75
+open CFSG.RankThree.GF2n
+open scoped commutatorElement MatrixGroups
+variable {G : Type} [Group G] [Finite G] {M : Subgroup G} {V : Subgroup G} {H : Subgroup G}
+
+public theorem imgK_weaklyClosed (h : RootHyp M V) (hPH : Pc M V ≤ H) :
+    ∀ g : HBar V H, conjSubgroup g (imgK V H (Pc M V)) ≤
+      Subgroup.normalizer (imgK V H (Pc M V) : Set (HBar V H)) →
+      conjSubgroup g (imgK V H (Pc M V)) = imgK V H (Pc M V) := by
+  intro g hg
+  obtain ⟨gH, rfl⟩ := piK_surjective V H g
+  have hEq := imgK_conjSubgroup (V := V) (H := H) (S := Pc M V) gH.2 hPH
+  have hnorm : imgK V H (conjSubgroup (gH : G) (Pc M V)) ≤
+      Subgroup.normalizer (imgK V H (Pc M V) : Set (HBar V H)) := by
+    rwa [hEq]
+  have heq := weaklyClosed_imgK h hPH gH.2 hnorm
+  rwa [hEq] at heq
+
+end CFSG.RankThree.GF2n.Tim81.RootHyp

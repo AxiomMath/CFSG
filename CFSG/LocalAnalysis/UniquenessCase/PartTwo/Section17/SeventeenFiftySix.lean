@@ -85,12 +85,12 @@ theorem seventeen_fiftysix (D : Data G) (V₀ V : Subgroup G) (hThin : ThinList1
     uc22p21c_oResidual_bar_eq_top hpp (h638 p hpp hp2 (Or.inl hp.1))
   have hns : s13_NormalSimple (Bar2 D.M) := by
     intro J hJ
-    obtain ⟨L, hL, rfl⟩ := s13_exists_calC_of_component D.M hJ
+    obtain ⟨L, hL, rfl⟩ := UC22.uc22p21c_exists_calC_of_component D.M hJ
     exact ⟨s13_barImage_normal (hp.2 L hL).1, isSimple_barImage_of_shape hL hThin (hshape L hL)⟩
   rw [show Lp D p = F13.Lp D.M p from rfl, sp_eq_f13Sp D p]
   refine opp_eq_Lp_sup_Sp_of_inner hpp hp2 hns fun x hxM hx J hJ => ?_
   obtain ⟨k, hk⟩ := hx
-  obtain ⟨L, hL, rfl⟩ := s13_exists_calC_of_component D.M hJ
+  obtain ⟨L, hL, rfl⟩ := UC22.uc22p21c_exists_calC_of_component D.M hJ
   have hπ := s13_Thirteen2_pow_bar hxM hk
   exact mem_sup_centralizer_barImage_of_shape hL hThin hCyc hp (hshape L hL)
     (fun h hp3 => h2 ⟨hp3, L, hL, h⟩)

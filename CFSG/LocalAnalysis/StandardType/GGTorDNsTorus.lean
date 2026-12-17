@@ -12,6 +12,9 @@ public import CFSG.RankThree.PartOne.CTP.SeitzTransfer
 public import CFSG.RankThree.PartOne.CTP.StrongPFinal
 public import CFSG.RankThree.PartTwo.Sec4.Census.Interface
 public import TauCeti.GroupTheory.SpecificGroups.CFSG.TypeC.Agreement
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.LinearAlgebra.DFinsupp
+import CFSG.Shared.Mathlib.LinearAlgebra.QuadraticForm.Basic
 
 public section
 
@@ -114,7 +117,7 @@ theorem framePoly_dvd_cyclotomic (hF : IsCoherentFrame Q p U e E u c t) (hp : p.
     have h2 : f' ^ p = 1 := by
       rw [show f' = (((e a : ↥(orthDerived Q)) : V ≃ₗ[F] V) : V →ₗ[F] V) from rfl,
         ← LinearEquiv.toLinearMap_pow]
-      rw [frame_coe_pow_eq_one hF.toIsPlaneFrame a]
+      rw [IsPlaneFrame.mem_zpowers_of_apply_eq_aux2 hF.toIsPlaneFrame a]
       rfl
     simp only [h2]
     rfl
@@ -270,13 +273,6 @@ theorem quad_planeRotSL (hF : IsCoherentFrame Q p U e E u c t) (hp : p.Prime)
     linear_combination hdet
   change Q (planeRotLin e t a _ _ x) = Q x
   exact quad_planeRotLin hF hp hpq hnorm x
-
-private theorem dnsTorus_odd_card : Odd (Nat.card F + 1) := by
-  have : Fintype F := Fintype.ofFinite F
-  have hmod : Nat.card F % 2 = 0 := by
-    have h := FiniteField.even_card_of_char_two (F := F) (ringChar.eq F 2)
-    rwa [Nat.card_eq_fintype_card]
-  exact (Nat.even_iff.mpr hmod).add_one
 
 omit [Finite F] [CharP F 2] in
 private theorem dnsTorus_inv_comm {t : F} {X : Matrix.SpecialLinearGroup (Fin 2) F}
@@ -438,40 +434,6 @@ private theorem dnsTorus_coord_commute (hQ : (polarBilin Q).Nondegenerate)
       (((D.ζm y : Matrix.SpecialLinearGroup (Fin 2) F) : Matrix (Fin 2) (Fin 2) F) 1 0)) v
   simpa only [mul_apply_eq_comp, planeRotSL] using h
 
-omit [Finite F] [CharP F 2] [FiniteDimensional F V] in
-private theorem dnsTorus_noncommProd_apply_of_eq_of_ne {ι : Type*} [DecidableEq ι]
-    (s : Finset ι) (g : ι → V ≃ₗ[F] V)
-    (hcomm : (s : Set ι).Pairwise fun x y => Commute (g x) (g y)) {c : ι} (hc : c ∈ s)
-    {x : V} (h : ∀ i ∈ s, i ≠ c → g i x = x) :
-    (s.noncommProd g hcomm) x = g c x := by
-  classical
-  induction s using Finset.induction_on with
-  | empty => exact absurd hc (Finset.notMem_empty c)
-  | insert a s ha ih =>
-    rw [Finset.noncommProd_insert_of_notMem s a g hcomm ha]
-    have hcomm' : (s : Set ι).Pairwise fun x y => Commute (g x) (g y) :=
-      hcomm.mono fun _ hy => Finset.mem_insert_of_mem hy
-    by_cases hac : a = c
-    · subst hac
-      have h1 : (s.noncommProd g hcomm') x = x := by
-        refine Finset.noncommProd_induction s g hcomm' (fun y => y x = x) ?_ rfl ?_
-        · intro u v hu hv
-          rw [mul_apply_eq_comp, hv, hu]
-        · intro i hi
-          exact h i (Finset.mem_insert_of_mem hi) fun hia => ha (hia ▸ hi)
-      rw [mul_apply_eq_comp, h1]
-    · have hcs : c ∈ s := by
-        rcases Finset.mem_insert.mp hc with hca | hcs
-        · exact absurd hca.symm hac
-        · exact hcs
-      have h1 : (s.noncommProd g hcomm') x = g c x :=
-        ih hcomm' hcs fun i hi hic => h i (Finset.mem_insert_of_mem hi) hic
-      rw [mul_apply_eq_comp, h1]
-      have hcomm_ac : Commute (g a) (g c) :=
-        hcomm (Finset.mem_insert_self a s) (Finset.mem_insert_of_mem hcs) hac
-      rw [← mul_apply_eq_comp, hcomm_ac.eq, mul_apply_eq_comp,
-        h a (Finset.mem_insert_self a s) hac]
-
 theorem exists_fullTorus (hQ : (polarBilin Q).Nondegenerate)
     (hT : ∃ T : Submodule F V, Module.finrank F T = 3 ∧ ∀ x ∈ T, Q x = 0)
     (hF : IsCoherentFrame Q p U e E u c t) (hp : p.Prime) (hp2 : p ≠ 2)
@@ -518,7 +480,7 @@ theorem exists_fullTorus (hQ : (polarBilin Q).Nondegenerate)
   rw [Finset.map_noncommProd (s := (Finset.univ : Finset (Fin k)))
     (f := fun i => coord i (f i)) (comm := fun _ _ _ _ h => hcommCoord h _ _)
     (g := Subgroup.subtype (orthDerived Q))]
-  rw [dnsTorus_noncommProd_apply_of_eq_of_ne (Finset.univ : Finset (Fin k))
+  rw [noncommProd_apply_of_eq_of_ne (Finset.univ : Finset (Fin k))
     (g := fun i => (Subgroup.subtype (orthDerived Q)) (coord i (f i)))
     (hcomm := fun i _ j _ h => ((hcommCoord h) (f i) (f j)).map
       (Subgroup.subtype (orthDerived Q)))
@@ -542,14 +504,6 @@ theorem linearMap_eq_of_forall_mem (htop : (⨆ j, U j) = ⊤) {φ ψ : Module.E
   have hx := hker (Submodule.mem_top : x ∈ (⊤ : Submodule F V))
   rwa [LinearMap.mem_ker, LinearMap.sub_apply, sub_eq_zero] at hx
 
-omit [Finite F] [CharP F 2] [FiniteDimensional F V] in
-private theorem dnsTorus_u_ne_zero (hF : IsCoherentFrame Q p U e E u c t) (a : Fin k) :
-    u a ≠ 0 := by
-  intro h0
-  have hq : Q (u a) = c := hF.quad_eq a
-  rw [h0, map_zero] at hq
-  exact hF.c_ne_zero hq.symm
-
 omit [CharP F 2] [FiniteDimensional F V] in
 private theorem dnsTorus_linearIndependent_u_rotE (hF : IsCoherentFrame Q p U e E u c t)
     (hp : p.Prime) (hpq : ¬ p ∣ Nat.card F - 1) (a : Fin k) :
@@ -559,7 +513,7 @@ private theorem dnsTorus_linearIndependent_u_rotE (hF : IsCoherentFrame Q p U e 
   by_cases hr : r = 0
   · subst hr
     simp only [zero_smul, add_zero] at hsr
-    exact ⟨(smul_eq_zero.mp hsr).resolve_right (dnsTorus_u_ne_zero hF a), rfl⟩
+    exact ⟨(smul_eq_zero.mp hsr).resolve_right (RelDNs.frame_u_ne_zero hF a), rfl⟩
   · exfalso
     have h1 : rotE e a (u a) = (-(r⁻¹ * s)) • u a := by
       have h2 : r • rotE e a (u a) = -(s • u a) := eq_neg_of_add_eq_zero_right hsr
@@ -567,7 +521,7 @@ private theorem dnsTorus_linearIndependent_u_rotE (hF : IsCoherentFrame Q p U e 
             rw [smul_smul, inv_mul_cancel₀ hr, one_smul]
         _ = r⁻¹ • (-(s • u a)) := by rw [h2]
         _ = (-(r⁻¹ * s)) • u a := by rw [smul_neg, smul_smul, neg_smul]
-    exact not_eigen hF.toIsPlaneFrame hp hpq (hF.mem a) (dnsTorus_u_ne_zero hF a)
+    exact not_eigen hF.toIsPlaneFrame hp hpq (hF.mem a) (RelDNs.frame_u_ne_zero hF a)
       (-(r⁻¹ * s)) h1
 
 omit [Finite F] [CharP F 2] [FiniteDimensional F V] in
@@ -631,7 +585,7 @@ theorem fullTorus_injective (hF : IsCoherentFrame Q p U e E u c t) (hp : p.Prime
       rw [Nat.card_congr (Multiplicative.toAdd), Nat.card_zmod]
     rw [hcard] at h
     rw [h, map_one]
-  have hodd : Odd (Nat.card F + 1) := dnsTorus_odd_card
+  have hodd : Odd (Nat.card F + 1) := odd_card_add_one
   have hcop : Nat.Coprime 2 (Nat.card F + 1) := by
     rw [Nat.prime_two.coprime_iff_not_dvd]
     intro h2
@@ -765,7 +719,7 @@ theorem mem_range_of_commute (hF : IsCoherentFrame Q p U e E u c t) (hp : p.Prim
     intro a
     have hmem : ((g : V ≃ₗ[F] V)) (u a) ∈
         Submodule.span F (Set.range ![u a, rotE e a (u a)]) :=
-      mem_span_pair hF.toIsPlaneFrame hp hpq (hF.mem a) (dnsTorus_u_ne_zero hF a)
+      mem_span_pair hF.toIsPlaneFrame hp hpq (hF.mem a) (RelDNs.frame_u_ne_zero hF a)
         (hgU a (u a) (hF.mem a))
     rw [show Set.range ![u a, rotE e a (u a)] = ({u a, rotE e a (u a)} : Set V) by
       ext y; simp [or_comm]] at hmem
@@ -777,7 +731,7 @@ theorem mem_range_of_commute (hF : IsCoherentFrame Q p U e E u c t) (hp : p.Prim
     intro a x hx
     have hspan : x ∈ Submodule.span F ({u a, rotE e a (u a)} : Set V) := by
       have h : x ∈ Submodule.span F (Set.range ![u a, rotE e a (u a)]) :=
-        mem_span_pair hF.toIsPlaneFrame hp hpq (hF.mem a) (dnsTorus_u_ne_zero hF a) hx
+        mem_span_pair hF.toIsPlaneFrame hp hpq (hF.mem a) (RelDNs.frame_u_ne_zero hF a) hx
       rwa [show Set.range ![u a, rotE e a (u a)] = ({u a, rotE e a (u a)} : Set V) by
         ext y; simp [or_comm]] at h
     refine Submodule.span_induction ?_ ?_ ?_ ?_ hspan
@@ -862,44 +816,6 @@ private theorem dnsTorus_span_u_rotE (hF : IsCoherentFrame Q p U e E u c t)
       rw [finrank_span_eq_card hli, Fintype.card_fin]
     rw [hfr, hF.finrank_eq a]
 
-private theorem dnsTorus_frameSwap_mem_left (hF : IsCoherentFrame Q p U e E u c t)
-    (hp : p.Prime) (hpq : ¬ p ∣ Nat.card F - 1) (hab : a ≠ b) {x : V} (hx : x ∈ U a) :
-    frameSwap Q e u c t a b x ∈ U b := by
-  rw [← dnsTorus_span_u_rotE hF hp hpq a] at hx
-  refine Submodule.span_induction ?_ ?_ ?_ ?_ hx
-  · rintro y (rfl | rfl)
-    · rw [frameSwap_apply_left hF hab]
-      exact hF.mem b
-    · change frameSwap Q e u c t a b (((e a : V ≃ₗ[F] V)) (u a)) ∈ U b
-      rw [frameSwap_apply_e_left hF hab]
-      exact hF.maps_to b (u b) (hF.mem b)
-  · simp
-  · intro y z _ _ hy hz
-    rw [map_add]
-    exact Submodule.add_mem _ hy hz
-  · intro c y _ hy
-    rw [map_smul]
-    exact Submodule.smul_mem _ _ hy
-
-private theorem dnsTorus_frameSwap_mem_right (hF : IsCoherentFrame Q p U e E u c t)
-    (hp : p.Prime) (hpq : ¬ p ∣ Nat.card F - 1) (hab : a ≠ b) {x : V} (hx : x ∈ U b) :
-    frameSwap Q e u c t a b x ∈ U a := by
-  rw [← dnsTorus_span_u_rotE hF hp hpq b] at hx
-  refine Submodule.span_induction ?_ ?_ ?_ ?_ hx
-  · rintro y (rfl | rfl)
-    · rw [frameSwap_apply_right hF hab]
-      exact hF.mem a
-    · change frameSwap Q e u c t a b (((e b : V ≃ₗ[F] V)) (u b)) ∈ U a
-      rw [frameSwap_apply_e_right hF hab]
-      exact hF.maps_to a (u a) (hF.mem a)
-  · simp
-  · intro y z _ _ hy hz
-    rw [map_add]
-    exact Submodule.add_mem _ hy hz
-  · intro c y _ hy
-    rw [map_smul]
-    exact Submodule.smul_mem _ _ hy
-
 private theorem dnsTorus_frameSwap_apply_planeRot_left (hF : IsCoherentFrame Q p U e E u c t)
     (hp : p.Prime) (hpq : ¬ p ∣ Nat.card F - 1) (hab : a ≠ b) (α β : F) (x : V) :
     frameSwap Q e u c t a b (planeRotLin e t a α β x) =
@@ -938,7 +854,7 @@ theorem frameSwap_conj_torus (hQ : (polarBilin Q).Nondegenerate) {ℓ : ℕ}
     · subst j
       have hxW : (w : V ≃ₗ[F] V) x ∈ U b := by
         change frameSwap Q e u c t a b x ∈ U b
-        exact dnsTorus_frameSwap_mem_left hF hp hpq hab hx
+        exact dnsRot_frameSwap_mapsTo_left hF hp hpq hab hx
       have hL : (w : V ≃ₗ[F] V) (((T f : ↥(orthDerived Q)) : V ≃ₗ[F] V) x) =
           planeRotLin e t b (((D.ζm (f a) : Matrix.SpecialLinearGroup (Fin 2) F) :
             Matrix (Fin 2) (Fin 2) F) 0 0)
@@ -960,7 +876,7 @@ theorem frameSwap_conj_torus (hQ : (polarBilin Q).Nondegenerate) {ℓ : ℕ}
       · subst j
         have hxW : (w : V ≃ₗ[F] V) x ∈ U a := by
           change frameSwap Q e u c t a b x ∈ U a
-          exact dnsTorus_frameSwap_mem_right hF hp hpq hab hx
+          exact dnsRot_frameSwap_mapsTo_right hF hp hpq hab hx
         have hL : (w : V ≃ₗ[F] V) (((T f : ↥(orthDerived Q)) : V ≃ₗ[F] V) x) =
             planeRotLin e t a (((D.ζm (f b) : Matrix.SpecialLinearGroup (Fin 2) F) :
               Matrix (Fin 2) (Fin 2) F) 0 0)
@@ -1021,7 +937,7 @@ private theorem dnsTorus_reflect_mem_self (hF : IsCoherentFrame Q p U e E u c t)
   refine Submodule.span_induction ?_ ?_ ?_ ?_ hx
   · rintro y (rfl | rfl)
     · rw [reflect_apply_of_polar_eq_zero (by
-        rw [polar_self_eq_two_mul, hF.quad_eq a, CharTwo.two_eq_zero, zero_mul])]
+        rw [HardMathSupport.Solomon.Coordinator.LBID4.polar_self_eq, hF.quad_eq a, CharTwo.two_eq_zero, zero_mul])]
       exact hF.mem a
     · rw [show reflect Q (u a) (rotE e a (u a)) = rotE e a (u a) + t • u a from by
         change reflect Q (u a) (((e a : V ≃ₗ[F] V)) (u a)) =
@@ -1057,7 +973,7 @@ private theorem dnsTorus_reflect_apply_planeRot_of_ne (hF : IsCoherentFrame Q p 
 private theorem dnsTorus_signedSwap_mem_left (hF : IsCoherentFrame Q p U e E u c t)
     (hp : p.Prime) (hpq : ¬ p ∣ Nat.card F - 1) (hab : a ≠ b) {x : V} (hx : x ∈ U a) :
     signedSwap Q e u c t a b x ∈ U b := by
-  have h1 : frameSwap Q e u c t a b x ∈ U b := dnsTorus_frameSwap_mem_left hF hp hpq hab hx
+  have h1 : frameSwap Q e u c t a b x ∈ U b := dnsRot_frameSwap_mapsTo_left hF hp hpq hab hx
   have h2 : reflect Q (u b) (frameSwap Q e u c t a b x) ∈ U b :=
     dnsTorus_reflect_mem_self (a := b) hF hp hpq h1
   have hperp : reflect Q (u b) (frameSwap Q e u c t a b x) ∈ polarPerp Q (U a) :=
@@ -1072,7 +988,7 @@ private theorem dnsTorus_signedSwap_mem_left (hF : IsCoherentFrame Q p U e E u c
 private theorem dnsTorus_signedSwap_mem_right (hF : IsCoherentFrame Q p U e E u c t)
     (hp : p.Prime) (hpq : ¬ p ∣ Nat.card F - 1) (hab : a ≠ b) {x : V} (hx : x ∈ U b) :
     signedSwap Q e u c t a b x ∈ U a := by
-  have h1 : frameSwap Q e u c t a b x ∈ U a := dnsTorus_frameSwap_mem_right hF hp hpq hab hx
+  have h1 : frameSwap Q e u c t a b x ∈ U a := dnsRot_frameSwap_mapsTo_right hF hp hpq hab hx
   have hperp : frameSwap Q e u c t a b x ∈ polarPerp Q (U b) :=
     mem_polarPerp_iff.2 fun y hy => by
       rw [QuadraticMap.polar_comm]

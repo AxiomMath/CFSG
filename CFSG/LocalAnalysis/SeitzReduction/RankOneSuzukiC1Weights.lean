@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.SeitzReduction.RankOneSuzukiTwist
 public import Mathlib.Algebra.Order.Star.Basic
+import CFSG.Mathlib.Algebra.CharP.Invertible
 
 public section
 
@@ -111,11 +112,6 @@ namespace SzC1
 section Coeff
 
 variable {K : Type*} [Field K] [Fintype K]
-
-omit [Fintype K] in
-theorem frob_add [CharP K 2] (x y : K) (k : ℕ) : (x + y) ^ 2 ^ k = x ^ 2 ^ k + y ^ 2 ^ k := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  exact add_pow_char_pow x y 2 k
 
 theorem exists_coeff {n : ℕ} (hK : Fintype.card K = 2 ^ n) (hn : 1 ≤ n) (j : Fin n) :
     ∃ P : (K →+ K) →ₗ[K] K, ∀ (c : Fin n → K) (g : K →+ K),
@@ -238,10 +234,10 @@ theorem exists_szDelta_const [CharP K 2] {a : ℕ} (ha : 1 ≤ a)
   obtain ⟨D, hD⟩ := exists_addMonoidHom₂_of_hom (Φ := fun m b =>
       Δ m b - (Pm m * b ^ 2 ^ (a + 1) + Pm m ^ 2 ^ (a + 1) * b)) hS hSsurj
     (fun m hm m' hm' b => by
-      rw [hΔ m hm m' hm', hPmul m hm m' hm', SzC1.frob_add]
+      rw [hΔ m hm m' hm', hPmul m hm m' hm', frob_add]
       ring)
     (fun m hm b b' => by
-      rw [hΔadd m hm, SzC1.frob_add]
+      rw [hΔadd m hm, frob_add]
       ring)
     (fun m hm hSm b => by
       obtain ⟨c, hc⟩ := hker m hm hSm

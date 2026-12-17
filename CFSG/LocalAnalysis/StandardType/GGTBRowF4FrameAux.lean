@@ -31,12 +31,6 @@ theorem ggTorusCoordFrameElt_of_mulEquiv {p r : ℕ} {R R' : Type} [Group R] [Gr
     rw [h1]
     exact he' i
 
-private theorem ggF4Row_labelAll_guard {lab : LargeEvenLabel} {P : LargeEvenRawCont}
-    (h : LargeEvenLabelAll lab P) :
-    LargeEvenLabelAll lab (LargeEvenSimpleGuard P) :=
-  fun Q hQ => largeEvenRawDatum_mono
-    (fun _ _ _ _ hp => ⟨hp.1, fun _ _ => hp.2⟩) (h Q hQ)
-
 theorem ggF4Row_labelAll_frame
     {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) {lab : LargeEvenLabel}
     (hlab : LargeEvenInLambda2 lab) (h : GGTableBF4Label p lab) :
@@ -65,7 +59,7 @@ theorem ggF4Row_labelAllGuard_frame
     (hlab : LargeEvenInLambda2 lab) (h : GGTableBF4Label p lab) :
     LargeEvenLabelAll lab (LargeEvenSimpleGuard fun R _ I _ =>
       ∃ r, GGTorusLift p r R ∧ GGTorusWeylFrameW p r R I CoxeterMatrix.F₄) :=
-  ggF4Row_labelAll_guard (ggF4Row_labelAll_frame hp hp2 hlab h)
+  tm_labelAll_guard (ggF4Row_labelAll_frame hp hp2 hlab h)
 
 end CFSG.StandardType
 

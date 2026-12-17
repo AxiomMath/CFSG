@@ -3,6 +3,7 @@ module
 public import CFSG.Quasithin.Vol2.Ch10SecA314NA
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.B113LieSp4
 public import CFSG.LocalAnalysis.QuasithinUnique.Ch1.A312ListL3
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -34,7 +35,7 @@ theorem not_isAlt_five_perfectCore_Q3 [CharP K 2] (j : Fin 2) :
     CFSG.QuasithinUnique.B113Lie.Lin.charTwo_projStabilizer (n := 3) (by omega)
       (by have := j.isLt; omega)
   intro hA
-  exact not_isAlt_five_perfectCore_of_charTwo hP (IsAlt.of_mulEquiv
+  exact not_isAlt_five_perfectCore_of_charTwo hP (isAlt_congr
     (perfectCoreMapEquiv (proj 3 K) (Q3 K j) (injOn_perfectCore_Q3 _ (ker_proj 3 K).le j)) hA)
 
 theorem not_isAlt_five_perfectCore_of_cover [CharP K 2] {f : ℕ} (hf : Nat.card K = 2 ^ f)
@@ -46,7 +47,7 @@ theorem not_isAlt_five_perfectCore_of_cover [CharP K 2] {f : ℕ} (hf : Nat.card
   have hres := linear_three_residual_of_cover ⟨f, hf⟩ π hπ hker
   refine not_isAlt_five_perfectCore_parabolic hSyl hres (fun j h => ?_) hpar hne
   exact not_isAlt_five_perfectCore_Q3 j
-    (IsAlt.of_mulEquiv (perfectCoreMapEquiv π (Q3 K j) (injOn_perfectCore_Q3 π hker j)).symm h)
+    (isAlt_congr (perfectCoreMapEquiv π (Q3 K j) (injOn_perfectCore_Q3 π hker j)).symm h)
 
 end Three
 
@@ -61,22 +62,22 @@ theorem not_isAlt_five_perfectCore_l3 {G : Type} [Group G] [Finite G] (L P : Sub
     let e' : ↥L ≃* projectiveSL 3 K := e.trans (statedSLEquivProjectiveSL 3 K)
     obtain ⟨P₀, hP₀⟩ := exists_sylow_projUnitriangular (K := K) 2 (n := 3) (by norm_num)
     have hT₀ : IsSylowTwoOf (projUnitriangular 3 K) ⊤ :=
-      hP₀ ▸ CFSG.QuasithinUnique.isSylowTwoOf_top_of_sylow P₀
+      hP₀ ▸ H13.L32A.C.SkPf.isSylowTwoOf_sylow P₀
     have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
     refine not_isAlt_five_perfectCore_of_equiv e' ?_
     exact not_isAlt_five_perfectCore_of_cover hcard (proj 3 K) (proj_surjective 3 K)
-      (ker_proj 3 K).le hT₀ (isParabolic2_top_map_equiv e' hpa) (A5.G3.map_ne_top_of_equiv e' hna)
+      (ker_proj 3 K).le hT₀ (isParabolic2_top_map_equiv e' hpa) (map_ne_top_equiv e' hna)
   · obtain ⟨K, hF, hFin, hcard, ⟨φ⟩⟩ := hX
     have : CharP K 2 := finite_field_prime_power_characteristic Nat.prime_two hf hcard
     let e' : ↥L ≃* SpecialLinearGroup (Fin 3) K :=
       φ.trans (specialLinearGroupEquivStatedSL 3 K).symm
     obtain ⟨P₀, hP₀⟩ := exists_sylow_unitriangular (K := K) 2 (n := 3) (by norm_num)
     have hT₀ : IsSylowTwoOf (unitriangular 3 K) ⊤ :=
-      hP₀ ▸ CFSG.QuasithinUnique.isSylowTwoOf_top_of_sylow P₀
+      hP₀ ▸ H13.L32A.C.SkPf.isSylowTwoOf_sylow P₀
     refine not_isAlt_five_perfectCore_of_equiv e' ?_
     exact not_isAlt_five_perfectCore_of_cover hcard (MonoidHom.id _) Function.surjective_id
       (by rw [MonoidHom.ker_id]; exact bot_le) (by rw [Subgroup.map_id]; exact hT₀)
-      (isParabolic2_top_map_equiv e' hpa) (A5.G3.map_ne_top_of_equiv e' hna)
+      (isParabolic2_top_map_equiv e' hpa) (map_ne_top_equiv e' hna)
 
 section Sp4
 
@@ -94,7 +95,7 @@ theorem not_isAlt_five_perfectCore_of_projSp4 [CharP K 2] {f : ℕ} (hf : Nat.ca
       (fun j : Fin 2 => (Q2 K j).map (proj 2 K)) := symplectic_two_residualOvergroupsAt ⟨f, hf⟩
   obtain ⟨P, hP⟩ := exists_sylow_projUnipotent (K := K) 2 (r := 2) (by norm_num)
   have hU : IsSylowTwoOf (projUnipotent 2 K) ⊤ :=
-    hP ▸ CFSG.QuasithinUnique.isSylowTwoOf_top_of_sylow P
+    hP ▸ H13.L32A.C.SkPf.isSylowTwoOf_sylow P
   refine not_isAlt_five_perfectCore_parabolic hU hres (fun j => ?_) hpar hne
   refine not_isAlt_five_perfectCore_of_charTwo ?_
   fin_cases j
@@ -114,6 +115,6 @@ theorem not_isAlt_five_perfectCore_sp4 {G : Type} [Group G] [Finite G] (L P : Su
   have : CharP K 2 := finite_field_prime_power_characteristic Nat.prime_two (by omega) hcard
   exact not_isAlt_five_perfectCore_of_equiv e
     (not_isAlt_five_perfectCore_of_projSp4 hcard (isParabolic2_top_map_equiv e hpa)
-      (A5.G3.map_ne_top_of_equiv e hna))
+      (map_ne_top_equiv e hna))
 
 end CFSG.Quasithin.Vol2.Ch10.SecF.A5N

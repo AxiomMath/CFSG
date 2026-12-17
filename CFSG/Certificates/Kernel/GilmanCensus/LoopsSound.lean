@@ -3,6 +3,7 @@ module
 public import CFSG.Certificates.Kernel.GilmanCensus.MkDataProg
 public import CFSG.Certificates.Kernel.GilmanCensus.GroupsSound
 public import CFSG.Certificates.Kernel.GilmanCensus.IxSound
+import CFSG.Init.Data.List.Control
 
 public section
 
@@ -32,10 +33,10 @@ theorem reflLoop_eq (n N : Nat) (R : Array IVec) (G : Array (Array Int)) (ix : H
   unfold reflLoop reflA
   simp only [Std.Legacy.Range.forIn_eq_forIn_range', Std.Legacy.Range.size, Nat.sub_zero,
     Nat.add_sub_cancel, Nat.div_one]
-  rw [forIn_yield (fun st i =>
+  rw [CFSG.forIn_yield (fun st i =>
     let r := (List.range' 0 N).foldl (reflCellA n R G ix i) (st.1, #[])
     (r.1, st.2.push r.2)) _ (fun i st => by
-      rw [forIn_yield (reflCellA n R G ix i) _ (fun j st => by
+      rw [CFSG.forIn_yield (reflCellA n R G ix i) _ (fun j st => by
         unfold reflCellA
         dsimp only
         split <;> rename_i hc <;> (try simp only [hc, ↓reduceIte, Bool.false_eq_true]) <;>

@@ -34,7 +34,7 @@ theorem s168e3_mBarGT_two_of_sl_three_sum_three
   let H : Subgroup (MulAut W) := lBar V₀ V hV L
   let U : Subgroup W := commSub (⊤ : Subgroup W) H
   let Z : Subgroup W := U ⊓ fixV H
-  have hW : ∀ w : W, w ^ 2 = 1 := s15_Infra_vtil_sq_eq_one V₀ V hV
+  have hW : ∀ w : W, w ^ 2 = 1 := s15_LP_vtil_sq_eq_one V₀ V hV
   have hrow' : s16h_H5L3Sum H U Z 3 := hrow
   obtain ⟨t, htA, ht2, htne, htr, hc⟩ := c.conc
   have hbound : ∀ τ ∈ A, τ ^ 2 = 1 → τ ≠ 1 →

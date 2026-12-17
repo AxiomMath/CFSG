@@ -8,6 +8,7 @@ public import CFSG.LocalAnalysis.StandardType.GGTorusWeylFrame
 public import CFSG.LocalAnalysis.StandardType.GGTorusE8Scalar
 public import CFSG.LocalAnalysis.StandardType.GGFrameRouteA4F4
 public import CFSG.LocalAnalysis.StandardType.GGTBTorRest
+import CFSG.Mathlib.Order.Hom.PowersetCard
 
 public noncomputable section
 
@@ -25,7 +26,7 @@ theorem ggTorusTorData_F4_split_standard {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2
     (hpK : p ∣ Nat.card K - 1) :
     GGTorusTorData (Nat.card K - 1) 4 CartanMatrix.F₄ CoxeterMatrix.F₄
       (adjointGroup .F4 K) (scalarA (TableBF4.torusPow K p)) := by
-  obtain ⟨l⟩ := F4SplitTorus.exists_unitValue_equiv (K := K)
+  obtain ⟨l⟩ := exists_unitValue_equiv (K := K)
   let φ : (Fin Tag.F4.rank → Kˣ) →* adjointGroup .F4 K := F4SplitTorus.coordHom
   let E := TableBF4.torusPow K p
   let n : Fin Tag.F4.rank → adjointGroup .F4 K := fun k =>
@@ -99,7 +100,7 @@ theorem ggTorusTorData_F4_split_standard {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2
     ext i j
     fin_cases i <;> fin_cases j <;> rfl
   have hM : coxeterMatrix (CFSG.LieType.Chevalley.isFiniteType_cartan .F4) = CoxeterMatrix.F₄ :=
-    FrameRoute.coxeterF4_eq.symm
+    pnx_hmat_F4.symm
   rw [hM] at h
   change GGTorusTorData (Nat.card K - 1) Tag.F4.rank CartanMatrix.F₄ CoxeterMatrix.F₄
     (adjointGroup .F4 K) (scalarA E)
@@ -131,7 +132,7 @@ theorem ggTorusTorData_F4_plus {p : ℕ} (hp : p.Prime) (hp5 : 5 ≤ p)
   obtain ⟨Fr, g0, ζ, hζ, D, φ, n, ι, hFr, hg0C, hg0, hΦ, hn, hw, hζo, hι, hrange,
     hbase, hD, hφbase, hφ, hφrange, hnb, hact, hnorm, hEiff, hcent, hFormula⟩ :=
     F4NonsplitFrame.exists_nonsplit_frame_data hp5 hpK hE hSC
-  obtain ⟨l⟩ := E8ScalarTorus.exists_rootValue_equiv (K := K)
+  obtain ⟨l⟩ := ScalarLangTorus.exists_rootValue_equiv (K := K)
   have hζm : ζ ^ (Nat.card K + 1) = 1 := by
     obtain ⟨d, hd⟩ := hpK
     rw [hd, pow_mul, hζ, one_pow]
@@ -199,7 +200,7 @@ theorem ggTorusTorData_F4_plus {p : ℕ} (hp : p.Prime) (hp5 : 5 ≤ p)
     ext i j
     fin_cases i <;> fin_cases j <;> rfl
   have hM : coxeterMatrix (CFSG.LieType.Chevalley.isFiniteType_cartan .F4) = CoxeterMatrix.F₄ :=
-    FrameRoute.coxeterF4_eq.symm
+    pnx_hmat_F4.symm
   rw [hM] at h
   change GGTorusTorData (Nat.card K + 1) Tag.F4.rank CartanMatrix.F₄ CoxeterMatrix.F₄
     (adjointGroup .F4 K) (scalarA E)

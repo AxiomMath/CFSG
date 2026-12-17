@@ -2,6 +2,8 @@ module
 
 public import CFSG.Quasithin.Vol2.Ch10SecQ3CD
 public import CFSG.Quasithin.Background.E2Three
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement_3
 
 public section
 
@@ -128,7 +130,7 @@ theorem exists_fun_of_fix_sylow {K₀ : Subgroup (MulAut W)} {C : Subgroup W} {m
   have hzz : z = z' := by
     have h1 := congrArg (fun w => ((g⁻¹ : Matrix.SpecialLinearGroup (Fin 2) F) :
       Matrix (Fin 2) (Fin 2) F).mulVec w) hgz
-    simpa only [Matrix.mulVec_mulVec, sl_inv_mul, Matrix.one_mulVec] using h1
+    simpa only [Matrix.mulVec_mulVec, coe_inv_mul_SL, Matrix.one_mulVec] using h1
   have hβ : β (⟨y, hy⟩ * (⟨y', hy'⟩ : ↥(commV K₀))⁻¹) = 1 := by
     rw [map_mul, map_inv, show β ⟨y, hy⟩ = β ⟨y', hy'⟩ from
       Multiplicative.toAdd.injective hzz, mul_inv_cancel]

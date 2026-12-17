@@ -41,10 +41,10 @@ private theorem field_descent_twistedE6 {F : Type} [Field F] [Finite F] {ℓ f :
   have hK : Nat.card F = ℓ ^ (2 * (d * 3)) := by
     rw [hK2, hd, show 2 * (3 * d) = 2 * (d * 3) by ring]
   have hσ' : ∀ c, σ c = c ^ ℓ ^ (d * 3) := fun c => by rw [hσ, hd, mul_comm]
-  have hle : fixedSubgroup β ≤ fixedSubgroup (β ^ r) := fixedSubgroup_le_pow β r
+  have hle : fixedSubgroup β ≤ fixedSubgroup (β ^ r) := RankFourTheoremC.PEmpty.KD291OL.fixedSubgroup_le_pow' β r
   have hconj : Nat.card (fixedSubgroup (β ^ r)) =
       Nat.card (fixedSubgroup (fieldActor (t := TwistTag.E6) σ ε)) :=
-    card_fixedSubgroup_eq_of_intertwine
+    UniquenessCase.UCK.SzFix.card_fixed_eq_of_intertwine
       (ψ : twistedE6RootGroup F σ ≃* twistedE6RootGroup F σ) (β ^ r) _ fun x => by
       have h := congrArg (fun g : MulAut (twistedE6RootGroup F σ) => g (ψ x)) hψ
       simpa [MulAut.mul_apply] using h.symm
@@ -69,7 +69,7 @@ private theorem false_of_not_inner_twistedE6 (hLie : LieOrderFormulasInput) {K :
   set β : MulAut (twistedE6RootGroup K' σ) := MulAut.congr e α with hβdef
   have hβp : β ^ 3 = 1 := by rw [hβdef, ← map_pow, hα3, map_one]
   have hβout : β ∉ twistedE6Inn K' σ :=
-    fun hin => hαin ((congr_mem_inner_iff e α).mp hin)
+    fun hin => hαin ((HardMathSupport.Dickson.Sec6.I923.congr_mem_inner_iff_of_equiv e α).mp hin)
   obtain ⟨P', hfix'⟩ := exists_sylow_fix_congr e P hfix
   obtain ⟨-, -, -, -, -, -, -, -, ⟨Θ, hΘ, -, hker, -, -, -⟩, -, -, -, -, -⟩ :=
     twisted_E6_all_characteristic_exact_automorphism_normal_form hℓ hf K' hcard σ hσ

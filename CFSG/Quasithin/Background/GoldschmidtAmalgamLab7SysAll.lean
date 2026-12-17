@@ -22,8 +22,8 @@ theorem goodE0_γ₀_γ₁ (h : TwoSys A B z V c V₂) :
   have e1 : stab (γ₀ (A ⊔ B) A B) = A := stab_γ₀ le_sup_left
   have e1' : stab (γ₁ (A ⊔ B) A B) = B := stab_γ₁ le_sup_right
   have e2 : Nm A B V V₂ (γ₀ (A ⊔ B) A B) = V := Nm_γ₀ hA
-  have e3 := ballStab_one_γ₀_eq h.gold
-  have e3' := ballStab_one_γ₁_eq h.gold
+  have e3 := GoldAmL3.ballStab_one_γ₀_eq_pCoreOf h.gold
+  have e3' := GoldAmL3.ballStab_one_γ₁_eq_pCoreOf h.gold
   have hn' : IsNaturalAt A (B ⊓ A) z V := by
     have := h.nat
     rwa [inf_comm] at this
@@ -53,8 +53,8 @@ theorem goodE0_γ₁_γ₀ (h : TwoSys A B z V c V₂) :
   have e1 : stab (γ₀ (A ⊔ B) A B) = A := stab_γ₀ le_sup_left
   have e1' : stab (γ₁ (A ⊔ B) A B) = B := stab_γ₁ le_sup_right
   have e2' : Nm A B V V₂ (γ₁ (A ⊔ B) A B) = V₂ := Nm_γ₁ hB
-  have e3 := ballStab_one_γ₀_eq h.gold
-  have e3' := ballStab_one_γ₁_eq h.gold
+  have e3 := GoldAmL3.ballStab_one_γ₀_eq_pCoreOf h.gold
+  have e3' := GoldAmL3.ballStab_one_γ₁_eq_pCoreOf h.gold
   have hT : Nat.card ↥(B ⊓ A) ≠ 2 := by
     have := h.card_ge
     rw [inf_comm] at this

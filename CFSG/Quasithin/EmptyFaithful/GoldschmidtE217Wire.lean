@@ -9,6 +9,7 @@ public import CFSG.Quasithin.EmptyFaithful.SBc12Aut
 public import CFSG.Quasithin.EmptyFaithful.SBc12Hyp
 public import CFSG.Quasithin.EmptyFaithful.SBc12Qhat
 public import CFSG.Quasithin.Vol2.Ch3nE2
+import CFSG.Shared.Quasithin.Background.A4Defs
 
 public section
 
@@ -68,7 +69,7 @@ theorem stageLemma15111One_of_inputs_narrow (h158 : StageLemma1518) (h159 : Stag
     exact ⟨k, hfour hk⟩
   rcases h158 G T Mc M hq hM hCE with ⟨hqa, -⟩ | ⟨hc3, hqb, -⟩
   · exfalso
-    have h1 : qhatOf (autI hel M) ≤ qhatOf (autI hel H) := kq_le_kq_of_le216 hAle 3
+    have h1 : qhatOf (autI hel M) ≤ qhatOf (autI hel H) := kq_le_of_leE hAle 3
     have h2 : qhatOf (autI hel M) = ((2 : ℚ) : WithTop ℚ) := by
       simp only [qhatOn, hel, ↓reduceDIte] at hqa
       exact hqa
@@ -98,7 +99,7 @@ theorem stageLemma15111One_of_inputs_narrow (h158 : StageLemma1518) (h159 : Stag
     have hq32 : qhatOf (autI hel H) = (((3 : ℚ) / 2 : ℚ) : WithTop ℚ) :=
       qhatOf_eq_three_halves hAle hcardA hqm h215'
     have hres : twoResidual (H ⊓ M) ≤ Subgroup.centralizer (V154 T Mc M : Set G) := by
-      rw [F6.twoResidual_eq_oTwoUpper]
+      rw [H13.twoResidual_eq_oTwoUpper_bridge]
       exact hfour
     have hV16' : Nat.card (V154 T Mc M) = 2 ^ 4 := by rw [hV16]; norm_num
     have hTN : T ≤ Subgroup.normalizer (V154 T Mc M : Set G) := by rw [hNV]; exact hTM

@@ -9,8 +9,8 @@ public import CFSG.Quasithin.EmptyFaithful.GoldschmidtJ4LocCheck
 public import CFSG.Quasithin.EmptyFaithful.SzOneV2d
 public import Certificates.Data.CFSGNative.MonsterB.Rep4371Model
 public import Certificates.Kernel.J4Count.FixCE
-public import Certificates.Kernel.J4Count.FixCPairBase1
-public import Certificates.Kernel.J4Count.KFactsBase
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.FieldTheory.Finite.Basic
 
 public section
 
@@ -39,7 +39,7 @@ theorem ker_rhoL_scalar {B : GL (Fin 2) (ZMod p)} (h : rhoL p B = 1) :
 theorem exists_scL_of_scalar {A : GL (Fin 2) (ZMod p)} {a : ZMod p}
     (ha : (A : Matrix (Fin 2) (Fin 2) (ZMod p)) = Matrix.scalar (Fin 2) a) :
     ∃ u : (ZMod p)ˣ, A = scL p u := by
-  have hdet : ((A : Matrix (Fin 2) (Fin 2) (ZMod p))).det ≠ 0 := CFSG.Quasithin.A38c15.det_ne_zero_gl2 A
+  have hdet : ((A : Matrix (Fin 2) (Fin 2) (ZMod p))).det ≠ 0 := det_ne_zero_gl2 A
   have ha0 : a ≠ 0 := by
     rintro rfl
     apply hdet
@@ -49,7 +49,7 @@ theorem exists_scL_of_scalar {A : GL (Fin 2) (ZMod p)} {a : ZMod p}
 theorem f1At_special (hp4 : p % 4 = 3) {U : Subgroup (PSL3 p)} (hU : SpecialSylowL p U) :
     F1At (PSL3 p) U := by
   have hp2 : p ≠ 2 := by omega
-  have h2 : (2 : ZMod p) ≠ 0 := two_ne_zero_zmod hp2
+  have h2 : (2 : ZMod p) ≠ 0 := two_ne_zero_of_ne_two hp2
   obtain ⟨-, hUB, c, d, hQ, hc, hd⟩ := hU
   intro E hE hEU hUN t ht
   refine ⟨hEU ht, Subgroup.mem_centralizer_iff.mpr fun u hu => ?_⟩
@@ -85,7 +85,7 @@ theorem f1At_special (hp4 : p % 4 = 3) {U : Subgroup (PSL3 p)} (hU : SpecialSylo
       have hcm := hE.1.is_comm.comm ⟨_, hn'⟩ ⟨_, ht⟩
       have hcm' := congrArg Subtype.val hcm
       exact commute_of_piL_commute (by simpa [rhoL] using hcm')
-    have h2' := two_ne_zero_zmod hp2
+    have h2' := two_ne_zero_of_ne_two hp2
     have hQ' := hQ.map (Matrix.SpecialLinearGroup.toGL : SL(2, ZMod p) →* GL (Fin 2) (ZMod p))
       Matrix.SpecialLinearGroup.toGL_injective
     obtain ⟨hC, hD, hDC⟩ := quat_relations h2'

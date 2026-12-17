@@ -13,12 +13,6 @@ attribute [local irreducible] burnsideF48d_KeysHex burnsideF48d_TabsHex burnside
 
 section Torus
 
-theorem burnsideF48d_card_T : Nat.card ↥burnsideF48d_T = 52 := burnsideF48d_card_lvT
-
-theorem burnsideF48d_L_mem_T {j : Fin 17} (h1 : 2 ≤ j.val) (h2 : j.val ≤ 4) :
-    burnsideF48d_L j ∈ burnsideF48d_T :=
-  Subgroup.subset_closure ⟨j, ⟨h1, h2⟩, rfl⟩
-
 theorem burnsideF48d_fixT {p : Fin 26572}
     (h : ∀ t ∈ burnsideF48d_T, ((t : ↥burnsideF48d_X) : Equiv.Perm (Fin 26572)) p = p) :
     p ∈ burnsideF48d_aptF := by
@@ -197,7 +191,7 @@ theorem burnsideF48d_P1_6_le_B :
       burnsideF48d_P1 ⊓ MulAction.stabilizer ↥burnsideF48d_X (6 : Fin 26572) :=
     inf_le_inf_right _ burnsideF48d_B'_le_P1
   have heq := Subgroup.eq_of_le_of_card_ge hle (by
-    rw [burnsideF48d_card_P1_6, ← burnsideF48d_B_eq_closure]
+    rw [CertificateChecks.KernelD43.C7803.card_P1_6, ← burnsideF48d_B_eq_closure]
     omega)
   rw [← heq]
   exact inf_le_left

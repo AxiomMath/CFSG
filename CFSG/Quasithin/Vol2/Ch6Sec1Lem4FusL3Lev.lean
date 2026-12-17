@@ -135,7 +135,7 @@ theorem IsL3Levi.exists_action (hp : p.Prime) (hp5 : 5 ≤ p) (h : IsL3Levi K u 
       pGammaL2PSLRange F := by
     have e : Ψ.toMonoidHom = (pGammaL2EquivMulAut614 F hK hcardF hF1).symm.toMonoidHom.comp
         (MulAut.congr ϕ).toMonoidHom := rfl
-    rw [e, ← Subgroup.map_map, map_mulAut_congr614, map_pGammaL2EquivMulAut614]
+    rw [e, ← Subgroup.map_map, StandardType.range_conj_map_congr, map_pGammaL2EquivMulAut614]
   refine ⟨F, hF, hFin, Ψ.toMonoidHom.comp (actModO2_614 K), hcard, ?_, ?_, ?_⟩
   ·
     intro g hg

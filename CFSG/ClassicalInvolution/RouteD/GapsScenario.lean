@@ -41,6 +41,7 @@ public import Certificates.Certificate116
 public import Certificates.Certificate117
 public import Certificates.Certificate120
 public import Certificates.Certificate123
+import CFSG.Shared.ClassicalInvolution.RouteD.GapsEnd4Aux
 
 public section
 
@@ -183,8 +184,8 @@ theorem scenarioA
   have hppne : ∀ a, LNodes.Adj adj pp a → a ≠ pp := fun a h => (nd.adj_ne h).symm
   have hfix0 : Commutes β (nd.J a₀) := hfix a₀ (hppne a₀ h0)
   have hfix1 : Commutes β (nd.J a₁) := hfix a₁ (hppne a₁ h1)
-  have hcomm0β : Commutes (nd.J a₀) β := commutes_symm hfix0
-  have hcomm1β : Commutes (nd.J a₁) β := commutes_symm hfix1
+  have hcomm0β : Commutes (nd.J a₀) β := Commutes.symm hfix0
+  have hcomm1β : Commutes (nd.J a₁) β := Commutes.symm hfix1
   refine star_config cx hF (c := nd.J pp) (wc := nd.w pp)
     (l := ![nd.J a₀, nd.J a₁, β]) (w := ![nd.w a₀, nd.w a₁, t]) ?_ (nd.cl pp) ?_ ?_ ?_ ?_ ?_
   · exact mxJ pp hbpp.symm (fun h => hbpp' h.symm)
@@ -204,8 +205,8 @@ theorem scenarioA
         nd.conjSub_w h2 h0⟩
     · exact ⟨nd.ne_J hΩ (nd.adj_ne h1), nd.not_commutes_of_adj h1, nd.commute_w h2 _ _,
         nd.conjSub_w h2 h1⟩
-    · exact ⟨(hβJ pp).symm, fun h => hmov (commutes_symm h),
-        (commute_of_conjSub_eq' h2 (c.hex _ (nd.mem pp)) (nd.cl pp) hnorm).symm, hnorm⟩
+    · exact ⟨(hβJ pp).symm, fun h => hmov (Commutes.symm h),
+        (commute_of_conjSub_eq h2 (c.hex _ (nd.mem pp)) (nd.cl pp) hnorm).symm, hnorm⟩
   · intro i j hij
     fin_cases i <;> fin_cases j
     · exact absurd rfl hij
@@ -266,7 +267,7 @@ theorem scenarioC
     (nd.mem_loc b c.hK (nd.commK b)) (nd.mem_loc b hβ (hfix b hbpp))
     (nd.mem_loc b (nd.mem pp) (nd.commutes_of_not_adj hbpp.symm (fun h => hbpp' h.symm)))
     c.hz ht (nd.cl pp) hKne hβJ ⟨W, hW⟩ hmov (nd.commK pp) hzt
-    (commute_of_conjSub_eq' h2 (c.hex _ (nd.mem pp)) (nd.cl pp) hnorm).symm hnormK hnorm
+    (commute_of_conjSub_eq h2 (c.hex _ (nd.mem pp)) (nd.cl pp) hnorm).symm hnormK hnorm
 
 
 end Scenarios

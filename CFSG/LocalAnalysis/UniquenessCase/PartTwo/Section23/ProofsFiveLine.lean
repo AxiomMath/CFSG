@@ -7,6 +7,7 @@ public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Section23.StatementsFive
 import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Section23.ProofsFiveKNshape
 public import CFSG.Adapters.LieModelSimple
 import CFSG.Quasithin.EmptyFaithful.T1515C4Mod
+import CFSG.Shared.LocalAnalysis.UniquenessCase.UC22P22d
 
 public section
 
@@ -36,7 +37,7 @@ private theorem commutator_H_eq_top (c : Ctx23L D Ch) (hV : IsElemAbelian 2 c.V)
 
 private theorem Hinf_top_eq_top (c : Ctx23L D Ch) (hV : IsElemAbelian 2 c.V) :
     Hinf (⊤ : Subgroup ↥(c.H hV)) = ⊤ :=
-  le_antisymm (uc22p21c_Hinf_le ⊤) (uc22p21c_le_Hinf le_rfl (c.commutator_H_eq_top hV))
+  le_antisymm (uc22s209_hinf_le ⊤) (uc22p21c_le_Hinf le_rfl (c.commutator_H_eq_top hV))
 
 theorem phiL_ker_commutator_mem_pCore (c : Ctx23L D Ch) (hV : IsElemAbelian 2 c.V)
     (hK : KOrdNatural) {n : ℕ} (hnat : IsNaturalClassicalModule (c.H hV) n) :
@@ -60,16 +61,6 @@ theorem nonempty_bar2_mulEquiv (c : Ctx23L D Ch) (hV : IsElemAbelian 2 c.V)
     Nonempty (Bar2 c.L ≃* ↥(c.H hV)) :=
   (comap_pCore_eq_of_pCore_eq_bot (c.phiL hV) (c.phiL_surjective hV) (c.commutator_L_eq_top)
     (c.phiL_ker_commutator_mem_pCore hV hK hnat) hS hshape (hK.1 hnat)).2
-
-private theorem one_le_of_isOmegaMinus_four {X : Type} [Group X] {m : ℕ}
-    (h : IsOmegaMinus X 4 m) : 1 ≤ m := by
-  obtain ⟨-, K, hKfield, hKfinite, b, q, hKcard, -, -⟩ := h
-  let : Field K := hKfield
-  let : Finite K := hKfinite
-  refine Nat.one_le_iff_ne_zero.mpr fun h0 => ?_
-  have hKgt : 1 < Nat.card K := Finite.one_lt_card_iff_nontrivial.mpr inferInstance
-  rw [hKcard, h0, pow_zero] at hKgt
-  exact lt_irrefl 1 hKgt
 
 private theorem isL2_bar2_L0_of_alt (c : Ctx23L D Ch) (hV : IsElemAbelian 2 c.V)
     (hK : KOrdNatural) {n : ℕ} (hnat : IsNaturalClassicalModule (c.H hV) n) (hS : KSchurL2)
@@ -183,7 +174,7 @@ private theorem infCentralizer_eq_Z (c : Ctx23L D Ch) (hV : IsElemAbelian 2 c.V)
   let : MulAction ↥(c.sylowStar hV) (c.W hV) :=
     MulAction.compHom (c.W hV)
       ((c.H hV).subtype.comp (c.sylowStar hV : Subgroup ↥(c.H hV)).subtype)
-  have hZV : D.Z ≤ c.V := uc22p22v_le_conjClosure c.N D.Z
+  have hZV : D.Z ≤ c.V := InS3.Campbell340.le_conjClosure_self c.N D.Z
   have hZC : D.Z ≤ Subgroup.centralizer (((D.T ⊓ c.L : Subgroup G) : Set G)) :=
     (Subgroup.le_centralizer_iff.mp
       (CFSG.LocalAnalysis.RankThreeUC.le_centralizer_omegaOneCenterIn D.T)).trans
@@ -246,7 +237,7 @@ theorem L_eq_L0_of_Pstar_eq_top (c : Ctx23L D Ch) (hV : IsElemAbelian 2 c.V)
     have h := c.Hinf_Pstar hV P hP hL0P
     rw [hTop] at h
     exact h.symm.trans (Hinf_top_eq_top c hV)
-  have hL0leP : c.L0 ≤ P := hL0P.symm ▸ uc22p21c_Hinf_le P
+  have hL0leP : c.L0 ≤ P := hL0P.symm ▸ uc22s209_hinf_le P
   have hCLV : c.L ⊓ Subgroup.centralizer (c.V : Set G) ≤ P :=
     c.inf_centralizer_V_le_of_parabolic hV hK hnat hP.1.1
   have hLleP : c.L ≤ P := by
@@ -270,7 +261,7 @@ theorem L_eq_L0_of_Pstar_eq_top (c : Ctx23L D Ch) (hV : IsElemAbelian 2 c.V)
   have hPeq : P = c.L := le_antisymm (parabolicOf_iff.mp hP.1.1).1 hLleP
   have hL0eq : c.L0 = c.L := by
     rw [hL0P, hPeq]
-    exact le_antisymm (uc22p21c_Hinf_le c.L) (uc22p21c_le_Hinf le_rfl c.hL.1.2.1)
+    exact le_antisymm (uc22s209_hinf_le c.L) (uc22p21c_le_Hinf le_rfl c.hL.1.2.1)
   exact hL0eq.symm
 
 private theorem omegaMinus_line (c : Ctx23L D Ch) (hV : IsElemAbelian 2 c.V) (hK : KOrdNatural)
@@ -296,10 +287,10 @@ private theorem omegaMinus_line (c : Ctx23L D Ch) (hV : IsElemAbelian 2 c.V) (hK
     left
     exact CFSG.Blueprint.LieModel.of_mulEquiv
       ((QuotientGroup.quotientMulEquivOfEq hbot).trans QuotientGroup.quotientBot).symm
-      (isL2_two_mul_of_isOmegaMinus_four hn1 hOm)
+      (KOB.isL2_of_isOmegaMinus_four hn1 hOm)
   obtain ⟨e⟩ := c.nonempty_bar2_mulEquiv hV hK hnat hS hshape
   have hOmBar : IsOmegaMinus (Bar2 c.L) 4 (CFSG.Open.pRank 2 D.Z) :=
-    IsOmegaMinus.of_mulEquiv e.symm hOm
+    PartTwo.s15_Three_isOmegaMinus_of_mulEquiv e.symm hOm
   have hℓ : fixedPointSubgroup ↥(c.sylowStar hV) (c.W hV) = c.Ztil hV :=
     c.fixedPointSubgroup_sylowStar_eq_Ztil' hV hA hnat h4 h1930
   have hinj : c.B ⊓ Subgroup.centralizer (c.V : Set G) = ⊥ :=

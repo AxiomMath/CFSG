@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.WeakClosure81.GF2Reps13F4D2
 import CFSG.LocalAnalysis.WeakClosure81.GF2Reps13F4EAux1
 import CFSG.RankThree.S4Free.Stellmacher25
+import CFSG.Shared.LocalAnalysis.UniquenessCase.UC22Defs_4
 
 public section
 
@@ -93,10 +94,10 @@ theorem s134b_caseB_irr {Y K : Subgroup (MulAut W)} {t : MulAut W} (F : S134Fram
     rw [hRdef, hLdef]
     exact commSub_mono le_rfl (le_trans (Subgroup.zpowers_le.mpr hx) le_sup_left)
   have hKcomm_le_R : commSub ⊤ K ≤ R :=
-    s134b_commSub_le_of_normalClosure (K := K) (s134b_isSimpleGroup_of_isL3 F.l3) hx hx1
+    s134b_commSub_le_of_normalClosure (K := K) (PartTwo.s168e3_isSimpleGroup_of_isL3 F.l3) hx hx1
       hKstabR le_rfl
   have hK'comm_le_R : commSub ⊤ K' ≤ R :=
-    s134b_commSub_le_of_normalClosure (K := K') (s134b_isSimpleGroup_of_isL3 F.l3') hx'mem hx'1
+    s134b_commSub_le_of_normalClosure (K := K') (PartTwo.s168e3_isSimpleGroup_of_isL3 F.l3') hx'mem hx'1
       hK'stabR (le_of_eq hR'M)
   have hKcent : K ≤ centSec ⊤ R := by
     intro a ha
@@ -115,7 +116,7 @@ theorem s134b_caseB_irr {Y K : Subgroup (MulAut W)} {t : MulAut W} (F : S134Fram
     intro hall
     have hR_le_fix : R ≤ fixV (Subgroup.zpowers x) := by
       intro r hr
-      rw [CFSG.RankThree.S4Free.Stell.mem_fixV_zpowers_iff_apply]
+      rw [Quasithin.mem_fixV_zpowers_iff_apply]
       exact hall x hx r hr
     have hRbot : R = ⊥ := by
       have hle : R ≤ R ⊓ fixV (Subgroup.zpowers x) := le_inf le_rfl hR_le_fix
@@ -129,14 +130,14 @@ theorem s134b_caseB_irr {Y K : Subgroup (MulAut W)} {t : MulAut W} (F : S134Fram
     have hR_eq : R = commSub ⊤ (Subgroup.zpowers x') := hRM.trans hw.eq_x'.symm
     have hR_le_fix : R ≤ fixV (Subgroup.zpowers x') := by
       intro r hr
-      rw [CFSG.RankThree.S4Free.Stell.mem_fixV_zpowers_iff_apply]
+      rw [Quasithin.mem_fixV_zpowers_iff_apply]
       exact hall x' hx'mem r hr
     have hx'odd : Odd (Nat.card ↥(Subgroup.zpowers x')) := by
       rw [Nat.card_zpowers, hx'7]
       exact ⟨3, by norm_num⟩
     have hfixR' : R ⊓ fixV (Subgroup.zpowers x') = ⊥ := by
       rw [hR_eq, inf_comm]
-      exact CFSG.Quasithin.Asc81c.fixV_inf_commSub_eq_bot' F.exp hx'odd
+      exact EmptyFaithfulMultiple.L15412.fixV_inf_commSub_eq_bot F.exp hx'odd
     have hRbot : R = ⊥ := by
       have hle : R ≤ R ⊓ fixV (Subgroup.zpowers x') := le_inf le_rfl hR_le_fix
       rw [hfixR'] at hle
@@ -171,7 +172,7 @@ theorem s134b_caseB_irr {Y K : Subgroup (MulAut W)} {t : MulAut W} (F : S134Fram
           calc J ⊓ fixV E ≤ M ⊓ fixV E := inf_le_inf_right _ hJM
             _ = ⊥ := by
               rw [show M = commSub ⊤ E from hMdef, inf_comm]
-              exact CFSG.Quasithin.Asc81c.fixV_inf_commSub_eq_bot' F.exp hEodd
+              exact EmptyFaithfulMultiple.L15412.fixV_inf_commSub_eq_bot F.exp hEodd
         exact le_bot_iff.mp hle
       have hJcommE : commSub J E = J := by
         have hdec := CFSG.Quasithin.B1.coprime_decomp F.exp hEodd hJstabE
@@ -224,7 +225,7 @@ theorem s134b_caseB_irr {Y K : Subgroup (MulAut W)} {t : MulAut W} (F : S134Fram
         have hn : u ^ m ∈ normalizer (E : Set (MulAut W)) :=
           Subgroup.pow_mem (normalizer (E : Set (MulAut W)))
             (s134b_mem_normalizer_sup (x := x) (x' := x') (u := u) hux hux') m
-        have hmap := f4e_map_hypPart_conj (E := E) (D := (D : Subgroup (MulAut W))) hn
+        have hmap := Inputs1719.SevenFour.h74_map_hypPart_conj (E := E) (D := (D : Subgroup (MulAut W))) hn
         have hle : (hypPart E (D : Subgroup (MulAut W))).map (u ^ m).toMonoidHom ≤ J := by
           intro x0 hx0
           rcases Subgroup.mem_map.mp hx0 with ⟨y, hy, rfl⟩
@@ -238,7 +239,7 @@ theorem s134b_caseB_irr {Y K : Subgroup (MulAut W)} {t : MulAut W} (F : S134Fram
         exact CFSG.Quasithin.Asc81c.commSub_stable' he hm
       have hMcommE : commSub M E = M := by
         rw [hMdef]
-        exact CFSG.Quasithin.Asc81c.commSub_commSub_eq' F.exp hEodd
+        exact EmptyFaithfulMultiple.L15412.commSub_commSub_eq F.exp hEodd
       have hMdecomp := inf_fixV_hyperplane_decomposition (W := W) F.exp Nat.prime_seven
         (by norm_num) E hEelem hMstabE hMcommE
       have hM_le_J : M ≤ J := by

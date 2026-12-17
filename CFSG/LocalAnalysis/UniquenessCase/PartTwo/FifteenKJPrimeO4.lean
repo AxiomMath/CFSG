@@ -54,16 +54,6 @@ private noncomputable def phi :
     rw [← Finset.sum_add_distrib]
     exact Finset.sum_congr rfl fun i _ => add_smul _ _ _
 
-private theorem phi_inj_on_core :
-    ∀ x : Fin 5 → ZMod 2, (∑ i, x i = 0) →
-      (∑ i, x i • SmallOmegaFour.sing i = 0) → x = 0 := by
-  decide +kernel
-
-private theorem phi_surj_aux :
-    ∀ v : SmallOmegaFour.ι4 → ZMod 2, ∃ x : Fin 5 → ZMod 2,
-      (∑ i, x i = 0) ∧ (∑ i, x i • SmallOmegaFour.sing i = v) := by
-  decide +kernel
-
 private noncomputable def phi0 :
     ↥(G6.coreMod 5) →* ↥(⊤ : Subgroup (Multiplicative (SmallOmegaFour.ι4 → ZMod 2))) :=
   (phi.comp (G6.coreMod 5).subtype).codRestrict ⊤ fun _ => Subgroup.mem_top _
@@ -91,23 +81,14 @@ private theorem phi_eq_one_iff (x : ↥(G6.coreMod 5)) :
   · intro hx
     rw [hx, map_one]
 
-private theorem allOnes_five_not_mem_coreMod : G6.allOnes 5 ∉ G6.coreMod 5 := by
-  rw [G6.mem_coreMod]
-  decide +kernel
-
 private theorem symDn_five_ker : (FFModel.symDn 5).ker = ⊥ := by
   show Subgroup.zpowers (G6.allOnes 5) ⊓ G6.coreMod 5 = ⊥
   rw [eq_bot_iff]
   rintro z ⟨hz1, hz2⟩
   rw [Subgroup.mem_bot]
-  rcases B5FinPerm.mem_zpowers_allOnes_iff.mp hz1 with h | h
+  rcases H13.A6.L13825.mem_zpowers_allOnes.mp hz1 with h | h
   · exact h
-  · exact absurd (h ▸ hz2) allOnes_five_not_mem_coreMod
-
-private theorem permAct_apply_symm {n : ℕ} (σ : Equiv.Perm (Fin n)) (x : G6.PermMod n)
-    (i : Fin n) :
-    Multiplicative.toAdd (G6.permAct n σ x) i = Multiplicative.toAdd x (σ.symm i) :=
-  G6.permAct_apply n σ x i
+  · exact absurd (h ▸ hz2) H13.VolI.allOnes_not_mem
 
 private theorem natAct_eps_phi (σ : Equiv.Perm (Fin 5)) (x : G6.PermMod 5) :
     natAct (CFSG.MatrixModel.isometryCore Q4) (eps σ) (phi x) =

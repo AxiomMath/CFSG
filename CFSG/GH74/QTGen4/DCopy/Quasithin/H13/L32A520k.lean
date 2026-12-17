@@ -2,6 +2,8 @@ module
 
 public import CFSG.Quasithin.H13.L32A520k
 public import CFSG.GH74.QTGen4.DCopy.Quasithin.H13.L32A520j
+import CFSG.Mathlib.GroupTheory.Index
+import CFSG.Shared.LocalAnalysis.QuasithinUnique.QTKECore
 
 public section
 
@@ -111,7 +113,7 @@ theorem cent_le_P_F4 : cRP Y R ≤ pP Y R := by
     have hPE : pP Y R ≤ E := le_sup_left
     have hne : (pP Y R).relIndex E ≠ 1 := fun h =>
       hcP (Subgroup.relIndex_eq_one.mp h (Subgroup.mem_sup_right (Subgroup.mem_zpowers c)))
-    have hm := relIndex_mul_card' hPE
+    have hm := relIndex_mul_card_of_le hPE
     rw [B.card_P_F4] at hm
     have hpos : (pP Y R).relIndex E ≠ 0 := Subgroup.index_ne_zero_of_finite
     omega
@@ -262,7 +264,7 @@ theorem cube_mem_P1_F4 {r : G} (hr : r ∈ R) : r ^ 3 ∈ pP1 T L V Y R := by
       exact Subgroup.mem_centralizer_singleton_iff.mp
         (Subgroup.mem_inf.mp (h ▸ hp : p ∈ Z)).2⟩)
   have h3 : (pP1 T L V Y R).relIndex (pP Y R) = 3 := by
-    have hm := relIndex_mul_card' B.P1_le_P_F4
+    have hm := relIndex_mul_card_of_le B.P1_le_P_F4
     rw [B.card_P_F4, B.card_P1_F4] at hm
     omega
   have hm := Subgroup.relIndex_mul_relIndex _ _ _ hP1Z hZP

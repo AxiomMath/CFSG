@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LargeExtraspecial.DW3Main
+import CFSG.Mathlib.FieldTheory.Finite.Basic
 
 public section
 
@@ -56,7 +57,7 @@ theorem nonempty_centralizer_mulEquiv_sl5 (S : Setting G) (hw : S.width = 3) {V�
         · exact hyV
         · exact V₂.mul_mem hyV hzV₂
       have hx : x ∈ zpowers S.z := hV12 ▸ ⟨hxV, hxV₂⟩
-      rcases (Setting.mem_zpowers_iff_of_mul_self S.z_mul_z).mp hx with rfl | rfl
+      rcases (SectionRank.mem_zpowers_iff_eq_or_of_sq S.z_mul_z).mp hx with rfl | rfl
       · exact S.cl_one
       · exact S.cl_z
     · rw [codisjoint_iff, eq_top_iff]
@@ -87,7 +88,7 @@ theorem nonempty_centralizer_mulEquiv_sl5 (S : Setting G) (hw : S.width = 3) {V�
     Finite.of_injective (fun f : S.clSub V₁ ≃ₗ[ZMod 2] S.clSub V₁ => (f : S.clSub V₁ → S.clSub V₁))
       fun _ _ h => LinearEquiv.ext (congrFun h)
   have hGL : Nat.card (S.clSub V₁ ≃ₗ[ZMod 2] S.clSub V₁) = 168 := by
-    rw [GroupTheory.GLnTwoSplitting.card_linearEquiv_eq H.finrank₁, DW.W3.card_GL_three]
+    rw [card_linearEquiv H.finrank₁, card_GL_three_two]
   have hsurj : Function.Surjective H.res := by
     rw [← MonoidHom.range_eq_top]
     exact Subgroup.eq_top_of_card_eq _ (hrange.trans hGL.symm)

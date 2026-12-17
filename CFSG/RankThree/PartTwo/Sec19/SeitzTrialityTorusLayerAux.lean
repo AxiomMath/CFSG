@@ -3,6 +3,8 @@ module
 public import Mathlib.GroupTheory.IsPerfect
 public import Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
 public import Mathlib.Tactic.LinearCombination
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.GroupTheory.IsPerfect
 
 public section
 
@@ -56,24 +58,13 @@ theorem central_pow_of_scalar {H K : Type*} [Group H] [Field K]
   · exact ⟨1, by apply hφ; simp [hμ, hν, h]⟩
   · exact ⟨2, by apply hφ; simp [hμ, hν, h, map_pow]⟩
 
-theorem pow_conj_eq {G : Type*} [Group G] (g a : G) (k : ℕ) :
-    (g * a * g⁻¹) ^ k = g * a ^ k * g⁻¹ :=
-  (map_pow (MulAut.conj g) a k).symm
-
 theorem zpow_conj_eq {G : Type*} [Group G] (g a : G) (k : ℤ) :
     (g * a * g⁻¹) ^ k = g * a ^ k * g⁻¹ :=
   (map_zpow (MulAut.conj g) a k).symm
 
-theorem conj_ne_one {G : Type*} [Group G] {c y : G} (hy : y ≠ 1) : c * y * c⁻¹ ≠ 1 := by
-  intro h
-  apply hy
-  calc y = c⁻¹ * (c * y * c⁻¹) * c := by group
-    _ = c⁻¹ * 1 * c := by rw [h]
-    _ = 1 := by group
-
 theorem conj_pow_eq_one {G : Type*} [Group G] {g a : G} {k : ℕ} (h : a ^ k = 1) :
     (g * a * g⁻¹) ^ k = 1 := by
-  rw [pow_conj_eq, h]
+  rw [conj_pow_gl, h]
   simp
 
 theorem mem_zpowers_of_conj {G : Type*} [Group G] {g a z : G}
@@ -133,7 +124,7 @@ theorem layerProp_of_conj {G : Type*} [Group G] (g a : G) (h : LayerProp (g * a 
   · intro z hz hz3 hzc
     have hz' := conj_mem_commutator g a z hz
     have hz3' : (g * z * g⁻¹) ^ 3 = 1 := by
-      rw [pow_conj_eq, hz3]
+      rw [conj_pow_gl, hz3]
       simp
     have hzc' : ∀ d ∈ ⁅Subgroup.centralizer ({g * a * g⁻¹} : Set G),
         Subgroup.centralizer ({g * a * g⁻¹} : Set G)⁆,
@@ -146,18 +137,6 @@ theorem layerProp_of_conj {G : Type*} [Group G] (g a : G) (h : LayerProp (g * a 
         _ = d * (g * z * g⁻¹) := by group
     exact mem_zpowers_of_conj (h2 _ hz' hz3' hzc')
 
-theorem two_pow_mod_three_even (m : ℕ) : 2 ^ (2 * m) % 3 = 1 := by
-  rw [pow_mul, Nat.pow_mod]
-  norm_num
-
-theorem two_pow_mod_three_odd (m : ℕ) : 2 ^ (2 * m + 1) % 3 = 2 := by
-  rw [pow_succ, pow_mul, Nat.mul_mod, Nat.pow_mod]
-  norm_num
-
-theorem commutator_self_eq_of_perfect {G : Type*} [Group G] (R : Subgroup G)
-    (hP : Group.IsPerfect R) : ⁅R, R⁆ = R :=
-  Subgroup.isPerfect_iff.mp hP
-
 theorem commutator_centralizer_eq {G : Type*} [Group G] (w : G) (R : Subgroup G)
     (hP : Group.IsPerfect R) (hRc : R ≤ Subgroup.centralizer ({w} : Set G))
     (hcomm : ∀ a ∈ Subgroup.centralizer ({w} : Set G), ∀ b ∈ Subgroup.centralizer ({w} : Set G),
@@ -167,7 +146,7 @@ theorem commutator_centralizer_eq {G : Type*} [Group G] (w : G) (R : Subgroup G)
   · refine Subgroup.commutator_le.2 fun a ha b hb => ?_
     rw [commutatorElement_def]
     exact hcomm a ha b hb
-  · exact (commutator_self_eq_of_perfect R hP).symm.le.trans (Subgroup.commutator_mono hRc hRc)
+  · exact (comm_eq_self_of_isPerfect R hP).symm.le.trans (Subgroup.commutator_mono hRc hRc)
 
 theorem layer_of_rep {G K : Type*} [Group G] [Field K] (w : G) (R : Subgroup G)
     (hP : Group.IsPerfect R) (hwR : w ∈ R) (hRc : R ≤ Subgroup.centralizer ({w} : Set G))

@@ -2,6 +2,8 @@ module
 
 public import CFSG.LargeExtraspecial.S14C13A
 public import CFSG.LargeExtraspecial.S14C13SpinGen
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
 
 public section
 
@@ -56,7 +58,7 @@ theorem spin13Stmt_of (hCE : CentralExtInput.{0}) : Spin13Stmt := by
   have haQ := hSt.hyp4.conj_mem
   have hN : NQHyp S g t := nqHyp_of_occurs hCE hSt hocc
   have htt : t * t = 1 := mul_self_of_mem_Lbar S haQ hSt.mem
-  have htN := S6.self_mem_Nbar hSt.hyp4 hSt.mem
+  have htN := S5.mem_Nbar_self hSt.hyp4 hSt.mem
   have hdata := sp_data hCE hSt hocc hocc.1
   rcases hdata with ⟨H, C, ht, ht1, hVQ, hSp, p₁, hdimV, hβ, hcomp⟩
   have hβa := beta_isAlt H C ht ht1 hVQ
@@ -70,11 +72,11 @@ theorem spin13Stmt_of (hCE : CentralExtInput.{0}) : Spin13Stmt := by
   have hr5' : orderOf (r : S.O) = 5 := by rw [Subgroup.orderOf_coe]; exact hr5
   have hrN := not_mem_Nbar_of_orderOf_five hext.1 hr5'
   have hε'R : resV haQ t r ∈ RmodN S g t := by rw [← range_resV haQ t]; exact ⟨r, rfl⟩
-  have hε'β : resV haQ t r ∈ LinearMap.BilinForm.isometryGroup (beta H C ht ht1 hVQ) := by
+  have hε'β : resV haQ t r ∈ LinearMap.isometryGroup (beta H C ht ht1 hVQ) := by
     rw [← hY]; exact hε'R
   have hε'a : resV haQ t r (aV ht) = aV ht := apply_eq_of_mem_zpowers hrε hεa
   have hε'p : resV haQ t r p₁ = p₁ := apply_eq_of_mem_zpowers hrε hεp
-  let xε : LinearMap.BilinForm.isometryGroup (beta H C ht ht1 hVQ) := ⟨resV haQ t r, hε'β⟩
+  let xε : LinearMap.isometryGroup (beta H C ht ht1 hVQ) := ⟨resV haQ t r, hε'β⟩
   have hx5 : xε ^ 5 = 1 := by
     apply Subtype.ext
     rw [Subgroup.coe_pow]
@@ -106,7 +108,7 @@ theorem spin13Stmt_of (hCE : CentralExtInput.{0}) : Spin13Stmt := by
     rw [hfact]
     exact (nqMk_nConj_eq_iff r ⟨n, hn⟩).mpr hmem
   have h0 := hfree _ hfix
-  exact S8.eq_one_or_eq_of_mem_zpowers htt ((nqMk_eq_zero_iff ⟨n, hn⟩).mp h0)
+  exact mem_zpowers_involution htt ((nqMk_eq_zero_iff ⟨n, hn⟩).mp h0)
 
 theorem claim14_13A_of_inputs (hCE : CentralExtInput.{0}) : Claim14_13A :=
   claim14_13A_of hCE (spin13Stmt_of hCE)

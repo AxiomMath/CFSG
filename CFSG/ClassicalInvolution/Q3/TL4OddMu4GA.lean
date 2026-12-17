@@ -152,21 +152,12 @@ theorem finrank_minusSpace_fixSpace_eq_two (h2 : (2 : K) ≠ 0) {i : StatedSp 2 
     rw [map_mul, map_mul, hneg, Matrix.mul_neg, Matrix.neg_mul, Matrix.mul_one, Matrix.one_mul]
   omega
 
-theorem sp4_eq_of_mem_center {c c' : StatedSp 2 K} (hc : c ∈ Subgroup.center (StatedSp 2 K))
-    (hc' : c' ∈ Subgroup.center (StatedSp 2 K)) (h1 : c ≠ 1) (h1' : c' ≠ 1) : c = c' := by
-  apply mat_injective
-  refine Matrix.ext_iff_mulVec.mpr fun v => ?_
-  rw [Asc77.mulVec_eq_neg_of_mem_center (by norm_num) hc h1
-      (Models.SymplecticPairs.mul_self_eq_one_of_mem_center (by norm_num) hc) v,
-    Asc77.mulVec_eq_neg_of_mem_center (by norm_num) hc' h1'
-      (Models.SymplecticPairs.mul_self_eq_one_of_mem_center (by norm_num) hc') v]
-
 theorem sp4_centralizer_sup_eq_top {i J : StatedSp 2 𝔽₃} (hi : i * i = 1)
     (hiZ : i ∉ Subgroup.center (StatedSp 2 𝔽₃)) (hJZ : J * J ∈ Subgroup.center (StatedSp 2 𝔽₃))
     (hJ1 : J * J ≠ 1) (hiJ : i * J = J * i) :
     Subgroup.centralizer ({i} : Set (StatedSp 2 𝔽₃)) ⊔
       Subgroup.centralizer ({J} : Set (StatedSp 2 𝔽₃)) = ⊤ := by
-  have h2 := ModelFacts.TG3.two_ne_zero_three
+  have h2 := two_ne_zero_gf3
   obtain ⟨hd₁, hd₂⟩ := finrank_minusSpace_fixSpace_eq_two h2 hi hiZ
   have hJ : ∀ v, spEnd J (spEnd J v) = -v := fun v => by
     show mat 2 𝔽₃ J *ᵥ (mat 2 𝔽₃ J *ᵥ v) = -v
@@ -250,7 +241,7 @@ theorem sl4_centralizer_sup_eq_top {i J : SL(4, 𝔽₃)} (hi : i * i = 1)
     (hJ1 : J * J ≠ 1) (hiJ : i * J = J * i) :
     Subgroup.centralizer ({i} : Set SL(4, 𝔽₃)) ⊔ Subgroup.centralizer ({J} : Set SL(4, 𝔽₃)) =
       ⊤ := by
-  have h2 := ModelFacts.TG3.two_ne_zero_three
+  have h2 := two_ne_zero_gf3
   have hJ : (J : Matrix (Fin 4) (Fin 4) 𝔽₃) * J = -1 := by
     rw [← Matrix.SpecialLinearGroup.coe_mul]
     exact (eq_one_or_coe_eq_neg_one_sl4 hJZ).resolve_left hJ1
@@ -267,7 +258,7 @@ theorem e4CoverGen_proved : E4CoverGen := by
   intro X _ _ hX u w hu hwZ hw1 huw
   rcases hX with ⟨ψ, hψ, hker, hlift⟩ | ⟨ψ, hψ, hker, hlift⟩
   · exact centralizer_sup_eq_top_of_cover (G₀ := StatedSp 2 𝔽₃)
-      (fun _ hc _ hc' h1 h1' => sp4_eq_of_mem_center hc hc' h1 h1')
+      (fun _ hc _ hc' h1 h1' => WeakCT.center_sp_eq hc hc' h1 h1')
       (fun _ _ hi hiZ hJZ hJ1 hiJ => sp4_centralizer_sup_eq_top hi hiZ hJZ hJ1 hiJ)
       ψ hψ hker hlift hu hwZ hw1 huw
   · exact centralizer_sup_eq_top_of_cover (G₀ := SL(4, 𝔽₃))

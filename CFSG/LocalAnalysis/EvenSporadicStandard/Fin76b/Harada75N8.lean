@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Fin76b.Harada75F3
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
 
 public section
 
@@ -20,12 +22,6 @@ theorem index_subgroupOf_eq_of_card_mul {S : Type} [Group S] [Finite S] {A M : S
   have hpos : 0 < Nat.card A := Nat.card_pos
   rw [h2, hc] at h1
   exact Nat.eq_of_mul_eq_mul_left hpos (h1.trans (mul_comm _ _))
-
-theorem subgroupOf_normal_of_normal {S : Type} [Group S] {N A : Subgroup S}
-    (hAn : ∀ n ∈ N, ∀ a ∈ A, n * a * n⁻¹ ∈ A) : (A.subgroupOf N).Normal :=
-  ⟨fun n hn g => by
-    rw [Subgroup.mem_subgroupOf] at hn ⊢
-    simpa using hAn (g : S) g.2 (n : S) hn⟩
 
 theorem card_center_le_two_of_card_eight {G : Type} [Group G] [Finite G] (h8 : Nat.card G = 8)
     (hnc : ∃ a b : G, a * b ≠ b * a) : Nat.card (Subgroup.center G) ≤ 2 := by
@@ -142,7 +138,7 @@ theorem eq_of_normal_index_two {S : Type} [Group S] [Finite S] {N A M₁ M₂ : 
     (hM₂A : A ≤ M₂) (hM₂N : M₂ ≤ N) (hM₂n : ∀ n ∈ N, ∀ x ∈ M₂, n * x * n⁻¹ ∈ M₂)
     (hM₂c : Nat.card M₂ = 2 * Nat.card A) :
     M₁ = M₂ := by
-  have : (A.subgroupOf N).Normal := subgroupOf_normal_of_normal hAn
+  have : (A.subgroupOf N).Normal := normal_subgroupOf_of_conj hAn
   have hbound := card_comap_center_le hAN hAn hNA hnc
   have hM₁Zc := subgroupOf_le_comap_center
     (inv_mul_conj_mem_of_card_two_mul hAn hM₁n hM₁A hM₁c)

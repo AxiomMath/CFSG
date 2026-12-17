@@ -1,6 +1,7 @@
 module
 
 public import Mathlib.GroupTheory.Sylow
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
 
 public section
 
@@ -27,10 +28,6 @@ theorem orderOf_c3_one : orderOf ((c3, 1) : S3S3) = 3 := by
 theorem orderOf_one_c3 : orderOf ((1, c3) : S3S3) = 3 := by
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
   exact orderOf_eq_prime (by decide) (by decide)
-
-theorem card_perm_three : Nat.card (Perm (Fin 3)) = 6 := by
-  rw [Nat.card_eq_fintype_card, Fintype.card_perm]
-  rfl
 
 theorem card_s3s3 : Nat.card S3S3 = 36 := by
   rw [Nat.card_prod, card_perm_three]

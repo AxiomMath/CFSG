@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.SeitzReduction.SymplecticPilotQ2Torus
 public import CFSG.LocalAnalysis.SeitzReduction.SymplecticPilotLeviFact
+import CFSG.Mathlib.Order.Hom.PowersetCard
 
 public section
 
@@ -129,14 +130,14 @@ theorem q2_monomial_of_relations [CharP K 2] (hK : Nat.card K = 2) {a b c d a' b
     (a' = 0 ∧ b' = 0 ∧ c = 0 ∧ d = 0) ∨ (a = 0 ∧ b = 0 ∧ c' = 0 ∧ d' = 0) := by
   have h11 : (1 : K) + 1 = 0 := CharTwo.add_self_eq_zero 1
   have hn : (-1 : K) = 1 := CharTwo.neg_eq 1
-  rcases eq_zero_or_eq_one_of_natCard_two hK a with rfl | rfl <;>
-  rcases eq_zero_or_eq_one_of_natCard_two hK b with rfl | rfl <;>
-  rcases eq_zero_or_eq_one_of_natCard_two hK c with rfl | rfl <;>
-  rcases eq_zero_or_eq_one_of_natCard_two hK d with rfl | rfl <;>
-  rcases eq_zero_or_eq_one_of_natCard_two hK a' with rfl | rfl <;>
-  rcases eq_zero_or_eq_one_of_natCard_two hK b' with rfl | rfl <;>
-  rcases eq_zero_or_eq_one_of_natCard_two hK c' with rfl | rfl <;>
-  rcases eq_zero_or_eq_one_of_natCard_two hK d' with rfl | rfl <;>
+  rcases eq_zero_or_eq_one_of_card hK a with rfl | rfl <;>
+  rcases eq_zero_or_eq_one_of_card hK b with rfl | rfl <;>
+  rcases eq_zero_or_eq_one_of_card hK c with rfl | rfl <;>
+  rcases eq_zero_or_eq_one_of_card hK d with rfl | rfl <;>
+  rcases eq_zero_or_eq_one_of_card hK a' with rfl | rfl <;>
+  rcases eq_zero_or_eq_one_of_card hK b' with rfl | rfl <;>
+  rcases eq_zero_or_eq_one_of_card hK c' with rfl | rfl <;>
+  rcases eq_zero_or_eq_one_of_card hK d' with rfl | rfl <;>
   simp [h11, hn] at hN hX1 hX2 ⊢
 
 theorem sum_eq_of_support_planes {p p' : Fin n} (hpp : p ≠ p') (f : Fin n ⊕ Fin n → K)

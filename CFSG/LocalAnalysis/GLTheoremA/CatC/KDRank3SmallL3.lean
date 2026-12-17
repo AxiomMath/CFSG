@@ -82,17 +82,6 @@ theorem uniHom_injective_mod_center :
 
 end Unipotent
 
-theorem isElemAbelian_three_range {A G : Type} [CommGroup A] [Group G] (f : A →* G)
-    (hexp : ∀ a : A, a ^ 3 = 1) : IsElemAbelian 3 f.range := by
-  refine ⟨⟨⟨fun x y => ?_⟩⟩, fun x hx => ?_⟩
-  · rcases x with ⟨x, a, rfl⟩
-    rcases y with ⟨y, b, rfl⟩
-    apply Subtype.ext
-    show f a * f b = f b * f a
-    rw [← map_mul, ← map_mul, mul_comm]
-  · obtain ⟨a, rfl⟩ := hx
-    rw [← map_pow, hexp, map_one]
-
 theorem card_range_eq {A G : Type} [Group A] [Group G] (f : A →* G)
     (hf : Function.Injective f) : Nat.card f.range = Nat.card A :=
   (Nat.card_congr (Equiv.ofInjective f hf)).symm

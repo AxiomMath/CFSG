@@ -5,6 +5,8 @@ public import CFSG.LocalAnalysis.SeitzReduction.TwistedE6PilotHR4
 public import CFSG.LocalAnalysis.StandardType.GGTwE6ToralInner
 public import CFSG.LieType.Chevalley.TwistedE6NormalForm
 public import CFSG.LieType.Chevalley.TwistedE6NormalFormActors
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.Mathlib.Order.Hom.PowersetCard
 
 public section
 
@@ -45,7 +47,7 @@ theorem mem_torus₀_pow_card_add_one [Finite K] {q : ℕ} (hq : 2 ≤ q)
     calc ((x : K) ^ (q + 1)) ^ q = (x : K) ^ ((q + 1) * q) := (pow_mul _ _ _).symm
       _ = (x : K) ^ (q ^ 2 + q) := by congr 1; ring
       _ = (x : K) ^ (q ^ 2) * (x : K) ^ q := pow_add _ _ _
-      _ = (x : K) * (x : K) ^ q := by rw [TwE6Toral.pow_sq_card_eq hK]
+      _ = (x : K) * (x : K) ^ q := by rw [pow_sq_card_eq hK]
       _ = (x : K) ^ (q + 1) := (pow_succ' _ _).symm
   rw [hb', mul_pow]
   refine mul_mem ((torus₀ σ).pow_mem htT _) ?_
@@ -130,7 +132,7 @@ theorem etaAut_conj_compatParamAut_mul_inv_quotient (hσ : ∀ c, σ c = c ^ q)
         (RootCentExc.compatParamAut σ b))⁻¹ := by
   have hIn : ((MulAut.conj : ↥(graphFixedRootGroup TwistTag.E6 K σ) →*
       MulAut ↥(graphFixedRootGroup TwistTag.E6 K σ)).range).Normal :=
-    RootCentExc.normal_range_mulAutConj
+    mulAut_conj_range_normal
   have htorus : ((b : Fin 6 → Kˣ) ^ (q + 1)) ∈ torus₀ σ :=
     mem_torus₀_pow_card_add_one hq hK hσ b.2
   have hinner : RootCentExc.compatParamAut σ
@@ -192,7 +194,7 @@ theorem mem_range_conj_of_mem_twInndiag_of_commute_mk_etaAut {f : ℕ} (hf : 1 �
   set I : Subgroup (MulAut (TwE6GraphFixedGalois f)) :=
     (MulAut.conj : TwE6GraphFixedGalois f →*
       MulAut (TwE6GraphFixedGalois f)).range with hI
-  have hIn : I.Normal := RootCentExc.normal_range_mulAutConj
+  have hIn : I.Normal := mulAut_conj_range_normal
   have hx' : x ∈ I ⊔ (RootCentExc.compatParamAut (frobQ 2 f)).range := by
     rw [hI]
     exact hx
@@ -216,7 +218,7 @@ theorem mem_range_conj_of_mem_twInndiag_of_commute_mk_etaAut {f : ℕ} (hf : 1 �
       (QuotientGroup.mk' I (RootCentExc.compatParamAut (frobQ 2 f) b))⁻¹
     exact etaAut_conj_compatParamAut_mul_inv_quotient (σ := frobQ 2 f)
       (hσσ := frobQ_frobQ 2 f hf) (frobQ_apply 2 f)
-      (TwE6Toral.two_le_two_pow hf) (TwE6Toral.card_galoisField_two_mul f hf) b
+      (two_le_two_pow hf) (LieKnownR2.ExcPos.excU7Cover_card_field f hf) b
   have hg_eq : g = g⁻¹ := by
     calc g = (g * t) * t⁻¹ := by group
       _ = (t * g) * t⁻¹ := congrArg (fun z => z * t⁻¹) hcomm.eq
@@ -230,8 +232,8 @@ theorem mem_range_conj_of_mem_twInndiag_of_commute_mk_etaAut {f : ℕ} (hf : 1 �
     change QuotientGroup.mk' I (RootCentExc.compatParamAut (frobQ 2 f) b ^ 3) = 1
     rw [QuotientGroup.mk'_apply]
     exact (QuotientGroup.eq_one_iff _).2
-      (TwE6Toral.compatParamAut_pow_three_mem (TwE6Toral.two_le_two_pow hf)
-        (TwE6Toral.card_galoisField_two_mul f hf) (frobQ_apply 2 f) b)
+      (TwE6Toral.compatParamAut_pow_three_mem (two_le_two_pow hf)
+        (LieKnownR2.ExcPos.excU7Cover_card_field f hf) (frobQ_apply 2 f) b)
   have hg1 : g = 1 := by
     have hdvd : orderOf g ∣ 1 := by
       have h2 : orderOf g ∣ 2 := orderOf_dvd_of_pow_eq_one (by simpa [pow_two] using hg2)
@@ -261,7 +263,7 @@ theorem mem_range_conj_of_mem_twInndiag_of_commute_xiAut {f : ℕ} (hf : 1 ≤ f
   set I : Subgroup (MulAut (TwE6GraphFixedGalois f)) :=
     (MulAut.conj : TwE6GraphFixedGalois f →*
       MulAut (TwE6GraphFixedGalois f)).range with hI
-  have hIn : I.Normal := RootCentExc.normal_range_mulAutConj
+  have hIn : I.Normal := mulAut_conj_range_normal
   have hmk : QuotientGroup.mk' I (xiAut (frobQ 2 f) (frobQ_frobQ 2 f hf)) =
       QuotientGroup.mk' I (etaAut (frobQ 2 f) (frobQ_frobQ 2 f hf)) := by
     have hxi : xiAut (frobQ 2 f) (frobQ_frobQ 2 f hf) =
@@ -293,7 +295,7 @@ theorem twInndiagAut_normal {f : ℕ} (hf : 1 ≤ f) :
     (LayerSixE.twInndiagAut f).Normal := by
   let K := GaloisField 2 (2 * f)
   let σE : K ≃+* K := frobQEquiv hf
-  have hK : Nat.card K = (2 ^ f) ^ 2 := TwE6Toral.card_galoisField_two_mul f hf
+  have hK : Nat.card K = (2 ^ f) ^ 2 := LieKnownR2.ExcPos.excU7Cover_card_field f hf
   have hσ : ∀ c : K, σE c = c ^ 2 ^ f := frobQ_apply 2 f
   obtain ⟨-, -, -, -, -, -, -, -, ⟨Θ, -, -, hker, -, -, -⟩, -, -, -, -⟩ :=
     twisted_E6_all_characteristic_exact_automorphism_normal_form Nat.prime_two hf
@@ -333,7 +335,7 @@ theorem mem_range_conj_of_mem_twInndiag_of_commute_conj_etaAut {f : ℕ} (hf : 1
   set I : Subgroup (MulAut (TwE6GraphFixedGalois f)) :=
     (MulAut.conj : TwE6GraphFixedGalois f →*
       MulAut (TwE6GraphFixedGalois f)).range with hI
-  have hIn : I.Normal := RootCentExc.normal_range_mulAutConj
+  have hIn : I.Normal := mulAut_conj_range_normal
   set y := φ⁻¹ * x * φ with hy
   have hy_mem : y ∈ LayerSixE.twInndiagAut f := by
     rw [hy]
@@ -359,7 +361,7 @@ theorem mem_range_conj_of_mem_twInndiag_of_commute_conj_xiAut {f : ℕ} (hf : 1 
   set I : Subgroup (MulAut (TwE6GraphFixedGalois f)) :=
     (MulAut.conj : TwE6GraphFixedGalois f →*
       MulAut (TwE6GraphFixedGalois f)).range with hI
-  have hIn : I.Normal := RootCentExc.normal_range_mulAutConj
+  have hIn : I.Normal := mulAut_conj_range_normal
   set y := φ⁻¹ * x * φ with hy
   have hy_mem : y ∈ LayerSixE.twInndiagAut f := by
     rw [hy]
@@ -386,7 +388,7 @@ theorem pow_three_mk'_eq_one_of_mem_twInndiag {f : ℕ} (hf : 1 ≤ f)
   classical
   set I : Subgroup (MulAut (TwE6GraphFixedGalois f)) :=
     (MulAut.conj : TwE6GraphFixedGalois f →* MulAut (TwE6GraphFixedGalois f)).range with hI
-  have hIn : I.Normal := RootCentExc.normal_range_mulAutConj
+  have hIn : I.Normal := mulAut_conj_range_normal
   have hx' : x ∈ I ⊔ (RootCentExc.compatParamAut (frobQ 2 f)).range := by
     rw [hI]; exact hx
   obtain ⟨a, ha, d, hd, rfl⟩ := (Subgroup.mem_sup_of_normal_left).1 hx'
@@ -398,8 +400,8 @@ theorem pow_three_mk'_eq_one_of_mem_twInndiag {f : ℕ} (hf : 1 ≤ f)
     exact (QuotientGroup.eq_one_iff a).2 ha
   have hX3 : X ^ 3 ∈ I := by
     rw [hX]
-    exact TwE6Toral.compatParamAut_pow_three_mem (TwE6Toral.two_le_two_pow hf)
-      (TwE6Toral.card_galoisField_two_mul f hf) (frobQ_apply 2 f) b
+    exact TwE6Toral.compatParamAut_pow_three_mem (two_le_two_pow hf)
+      (LieKnownR2.ExcPos.excU7Cover_card_field f hf) (frobQ_apply 2 f) b
   have hqX3 : QuotientGroup.mk' I (X ^ 3) = 1 := by
     rw [QuotientGroup.mk'_apply]
     exact (QuotientGroup.eq_one_iff _).2 hX3
@@ -419,7 +421,7 @@ theorem eta_conj_mk'_eq_inv_of_mem_twInndiag {f : ℕ} (hf : 1 ≤ f)
   classical
   set I : Subgroup (MulAut (TwE6GraphFixedGalois f)) :=
     (MulAut.conj : TwE6GraphFixedGalois f →* MulAut (TwE6GraphFixedGalois f)).range with hI
-  have hIn : I.Normal := RootCentExc.normal_range_mulAutConj
+  have hIn : I.Normal := mulAut_conj_range_normal
   set η : MulAut (TwE6GraphFixedGalois f) :=
     etaAut (frobQ 2 f) (frobQ_frobQ 2 f hf) with hη
   have hx' : x ∈ I ⊔ (RootCentExc.compatParamAut (frobQ 2 f)).range := by
@@ -439,7 +441,7 @@ theorem eta_conj_mk'_eq_inv_of_mem_twInndiag {f : ℕ} (hf : 1 ≤ f)
     rw [hX]
     exact etaAut_conj_compatParamAut_mul_inv_quotient (σ := frobQ 2 f)
       (hσσ := frobQ_frobQ 2 f hf) (frobQ_apply 2 f)
-      (TwE6Toral.two_le_two_pow hf) (TwE6Toral.card_galoisField_two_mul f hf) b
+      (two_le_two_pow hf) (LieKnownR2.ExcPos.excU7Cover_card_field f hf) b
   have hgroup : η * (a * X) * η⁻¹ = (η * a * η⁻¹) * (η * X * η⁻¹) := by group
   calc QuotientGroup.mk' I (η * (a * X) * η⁻¹)
       = QuotientGroup.mk' I ((η * a * η⁻¹) * (η * X * η⁻¹)) :=
@@ -460,7 +462,7 @@ theorem diag_conj_mk'_eq_of_mem_compatParamAut {f : ℕ}
   classical
   set I : Subgroup (MulAut (TwE6GraphFixedGalois f)) :=
     (MulAut.conj : TwE6GraphFixedGalois f →* MulAut (TwE6GraphFixedGalois f)).range with hI
-  have hIn : I.Normal := RootCentExc.normal_range_mulAutConj
+  have hIn : I.Normal := mulAut_conj_range_normal
   obtain ⟨b, rfl⟩ := hd
   set X : MulAut (TwE6GraphFixedGalois f) :=
     RootCentExc.compatParamAut (frobQ 2 f) b with hX
@@ -505,7 +507,7 @@ theorem fieldActor_frobQ_eq_etaAut {f : ℕ} (hf : 1 ≤ f) :
       etaAut (frobQ 2 f) (frobQ_frobQ 2 f hf) := by
   let K := GaloisField 2 (2 * f)
   let σE : K ≃+* K := frobQEquiv hf
-  have hK : Nat.card K = (2 ^ f) ^ 2 := TwE6Toral.card_galoisField_two_mul f hf
+  have hK : Nat.card K = (2 ^ f) ^ 2 := LieKnownR2.ExcPos.excU7Cover_card_field f hf
   have hσ : ∀ c : K, σE c = c ^ 2 ^ f := frobQ_apply 2 f
   obtain ⟨-, -, -, -, -, -, -, -, ⟨Θ, -, -, -, -, -, -⟩, hfield, -, -, -⟩ :=
     twisted_E6_all_characteristic_exact_automorphism_normal_form Nat.prime_two hf K hK σE hσ
@@ -527,8 +529,8 @@ theorem mem_range_conj_of_mem_twInndiag_of_commute_outer_involution {f : ℕ} (h
   let σ : K →+* K := frobQ 2 f
   set I : Subgroup (MulAut (TwE6GraphFixedGalois f)) :=
     (MulAut.conj : TwE6GraphFixedGalois f →* MulAut (TwE6GraphFixedGalois f)).range with hI
-  have hIn : I.Normal := RootCentExc.normal_range_mulAutConj
-  have hK : Nat.card K = (2 ^ f) ^ 2 := TwE6Toral.card_galoisField_two_mul f hf
+  have hIn : I.Normal := mulAut_conj_range_normal
+  have hK : Nat.card K = (2 ^ f) ^ 2 := LieKnownR2.ExcPos.excU7Cover_card_field f hf
   have hσ : ∀ c : K, σE c = c ^ 2 ^ f := frobQ_apply 2 f
   obtain ⟨-, -, -, -, -, -, -, -, ⟨Θ, hΘ, hsurj, hker, hab, hexp, hout⟩, hfield, -, -, -⟩ :=
     twisted_E6_all_characteristic_exact_automorphism_normal_form Nat.prime_two hf K hK σE hσ

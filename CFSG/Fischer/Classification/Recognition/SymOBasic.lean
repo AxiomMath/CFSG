@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Fischer.Classification.Recognition.Basic
+import CFSG.Mathlib.Algebra.Ring.Parity
 
 public section
 
@@ -10,25 +11,6 @@ open CFSG.Open
 open scoped Nat commutatorElement
 
 variable {X : Type*} [Group X]
-
-theorem IsSubnormal.le {A B : Subgroup X} (h : IsSubnormal A B) : A ≤ B :=
-  CFSG.Open.IsSubnormal.le h
-
-theorem IsSubnormal.inf_eq_bot_or_le {A C S : Subgroup X} (h : IsSubnormal A C) (hSC : S ≤ C)
-    (hS : IsSimpleGroup S) : A ⊓ S = ⊥ ∨ S ≤ A := by
-  induction h with
-  | refl => exact Or.inr hSC
-  | @step A M C hAM hn _ ih =>
-    rcases ih hSC with h | h
-    · exact Or.inl (eq_bot_iff.mpr ((inf_le_inf_right S hAM).trans h.le))
-    · rw [Subgroup.normal_subgroupOf_iff hAM] at hn
-      have hN : (A.subgroupOf S).Normal := by
-        refine ⟨fun x hx g => ?_⟩
-        rw [Subgroup.mem_subgroupOf] at hx ⊢
-        simpa using hn _ _ hx (h g.2)
-      rcases hS.eq_bot_or_eq_top_of_normal (A.subgroupOf S) with h' | h'
-      · exact Or.inl (disjoint_iff.mp (Subgroup.subgroupOf_eq_bot.mp h'))
-      · exact Or.inr (Subgroup.subgroupOf_eq_top.mp h')
 
 theorem IsSubnormal.map_eq_bot_or_eq_top {A C : Subgroup X} (h : IsSubnormal A C) {S : Type*}
     [Group S] (hS : IsSimpleGroup S) (ρ : C →* S) (hρ : Function.Surjective ρ) :
@@ -54,20 +36,12 @@ theorem IsSubnormal.map_eq_bot_or_eq_top {A C : Subgroup X} (h : IsSubnormal A C
 
 variable {Y : Type*} [Group Y]
 
-theorem center_ne_top (hY : Open.IsQuasisimple Y) : Subgroup.center Y ≠ ⊤ := by
-  intro h
-  have := hY.2
-  obtain ⟨p, q, hpq⟩ := exists_pair_ne (Y ⧸ Subgroup.center Y)
-  obtain ⟨p, rfl⟩ := QuotientGroup.mk_surjective p
-  obtain ⟨q, rfl⟩ := QuotientGroup.mk_surjective q
-  exact hpq (QuotientGroup.eq.mpr (h ▸ Subgroup.mem_top _))
-
 theorem le_center_of_normal (hY : Open.IsQuasisimple Y) {N : Subgroup Y} (hN : N.Normal)
     (hc : ∀ a ∈ N, ∀ b ∈ N, a * b = b * a) : N ≤ Subgroup.center Y := by
   rcases CFSG.LocalCores.quasisimple_normal_subgroups (localCores_isQuasisimple hY) hN with h | h
   · subst h
     refine absurd (eq_top_iff.mpr fun y _ => Subgroup.mem_center_iff.mpr fun z => ?_)
-      (center_ne_top hY)
+      (LocalAnalysis.GLTheoremA.S9.center_ne_top_of_quasisimple hY)
     exact hc z (Subgroup.mem_top z) y (Subgroup.mem_top y)
   · exact h
 
@@ -94,7 +68,7 @@ theorem card_quotient_center_eq {S : Type*} [Group S] (hS : IsSimpleGroup S)
       apply hle
       rw [MonoidHom.mem_ker, map_commutatorElement, commutatorElement_eq_one_iff_mul_comm]
       exact Subgroup.mem_center_iff.mp (h ▸ Subgroup.mem_top (f b)) (f a)
-    exact center_ne_top hY (eq_top_iff.mpr (hY.1 ▸ hcomm))
+    exact LocalAnalysis.GLTheoremA.S9.center_ne_top_of_quasisimple hY (eq_top_iff.mpr (hY.1 ▸ hcomm))
   have hge : Subgroup.center Y ≤ f.ker := by
     intro z hz
     rw [MonoidHom.mem_ker, ← Subgroup.mem_bot, ← hZS, Subgroup.mem_center_iff]
@@ -137,16 +111,6 @@ theorem factorial_div_two_notMem (n : ℕ) : n ! / 2 ∉ fischerComponentOrders 
   · have := (mono 21).2 h''
     omega
 
-theorem eq_of_two_pow_mul_eq {a b r s : ℕ} (hr : Odd r) (hs : Odd s)
-    (h : 2 ^ a * r = 2 ^ b * s) : a = b := by
-  have h2 := congrArg (multiplicity 2 : ℕ → ℕ) h
-  rw [Nat.multiplicity_mul (by positivity) hr.pos.ne',
-    Nat.multiplicity_mul (by positivity) hs.pos.ne',
-    Nat.multiplicity_prime_pow, Nat.multiplicity_prime_pow,
-    multiplicity_eq_zero_of_not_dvd (Nat.two_dvd_ne_zero.mpr (Nat.odd_iff.mp hr)),
-    multiplicity_eq_zero_of_not_dvd (Nat.two_dvd_ne_zero.mpr (Nat.odd_iff.mp hs))] at h2
-  omega
-
 theorem two_pow_mul_notMem (k : ℕ) {r : ℕ} (hr : Odd r) :
     2 ^ (k ^ 2) * r ∉ fischerComponentOrders := by
   have hk : ∀ e, e = 15 ∨ e = 17 ∨ e = 18 → k ^ 2 ≠ e := by
@@ -159,11 +123,11 @@ theorem two_pow_mul_notMem (k : ℕ) {r : ℕ} (hr : Odd r) :
   rw [mem_fischerComponentOrders_iff]
   rintro (h | h | h)
   · exact hk 15 (by omega)
-      (eq_of_two_pow_mul_eq hr (s := 280665) (by decide) (h.trans (by norm_num)))
+      (eq_of_pow_mul_odd hr (s := 280665) (by decide) (h.trans (by norm_num)))
   · exact hk 17 (by omega)
-      (eq_of_two_pow_mul_eq hr (s := 492567075) (by decide) (h.trans (by norm_num)))
+      (eq_of_pow_mul_odd hr (s := 492567075) (by decide) (h.trans (by norm_num)))
   · exact hk 18 (by omega)
-      (eq_of_two_pow_mul_eq hr (s := 15600091832325) (by decide) (h.trans (by norm_num)))
+      (eq_of_pow_mul_odd hr (s := 15600091832325) (by decide) (h.trans (by norm_num)))
 
 theorem odd_prod_two_pow_sub_one (k : ℕ) : Odd (∏ j ∈ Finset.Icc 1 k, (2 ^ (2 * j) - 1)) := by
   refine Finset.prod_induction _ Odd (fun _ _ ha hb => ha.mul hb) odd_one fun j hj => ?_

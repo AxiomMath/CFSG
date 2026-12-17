@@ -4,6 +4,8 @@ public import CFSG.LocalAnalysis.EvenSporadicStandard.Induction.Fi.KGen
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Induction.Hyp.RowFacts
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Induction.Rows.RowLink
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Induction.Fi.Prelim
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Shared.Milestones.OO_odd_order_solvable
 
 public section
 
@@ -96,7 +98,7 @@ theorem solStd_of_centralizer_eq {L : Type} [Group L] {u : L} {K : Subgroup L}
       by_contra hx1
       have hxu : x = u := (hC x hx.1).resolve_left hx1
       have h1 : g⁻¹ * x * g ∈ centralizer (K : Set L) :=
-        (Cover.mem_map_conj_iff _ g x).1 hx.2
+        (gamma_le_of_le_lift_aux_mem_map_conj _ g x).1 hx.2
       have h1' : g⁻¹ * u * g ∈ centralizer (K : Set L) := hxu ▸ h1
       have hne1 : g⁻¹ * u * g ≠ 1 := by
         intro h

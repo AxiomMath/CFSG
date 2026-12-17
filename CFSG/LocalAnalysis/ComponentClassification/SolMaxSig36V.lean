@@ -54,7 +54,7 @@ theorem centralizer_le_of_mem_E_of_sup (h33 : Sol78.BalanceLemmaInput)
   have he₀J : e₀ ∈ J := S.le he₀E
   have he₀H : e₀ ∈ H := hJH he₀J
   have he₀2 : e₀ * e₀ = 1 := by rw [← sq]; exact (card_sq_of_klein S.klein).2 e₀ he₀E
-  have he₀4 : (ρ ⟨e₀, hHN he₀H⟩).support.card = 4 := by
+  have he₀4 : (ρ ⟨e₀, hHN he₀H⟩).supportFinset.card = 4 := by
     have h1 := card_support_rho_eq_of_sup (by omega) e hJM hsup hρ he₀J
     rw [S.card_support_coreImage_E he₀E he₀1] at h1
     exact h1
@@ -75,7 +75,7 @@ theorem centralizer_le_of_mem_E_of_sup (h33 : Sol78.BalanceLemmaInput)
   have hNH : N ≤ H := P.le hn hFH hL₀H (hONC.trans hOC)
   have hr : n - 6 ≤ r := by have := P.kr; omega
   have hr5 : 5 ≤ r := by have := P.kr; omega
-  have hNperf : ⁅N, N⁆ = N := UnbalancedCorr.commutator_eq_of_isPComponent P.NC P.Npc
+  have hNperf : ⁅N, N⁆ = N := GH74.GLS.Stage2.Final.Thm6.L2011.perfect_of_pCompIn P.NC P.Npc
   have hFJ : F ≤ J := P.FL₀.trans P.L₀J
   have hFnotK : ¬ F ≤ UnbalancedLayer.coreActionKernel M := by
     intro hFK
@@ -113,7 +113,7 @@ theorem centralizer_le_of_mem_E_of_sup (h33 : Sol78.BalanceLemmaInput)
     omega
   have hx2 : x * x = 1 := P.Fsq x hxF
   have hxH : x ∈ H := hL₀H (P.FL₀ hxF)
-  have hx4 : (ρ ⟨x, hHN hxH⟩).support.card = 4 := by
+  have hx4 : (ρ ⟨x, hHN hxH⟩).supportFinset.card = 4 := by
     have h1 := card_support_rho_eq_of_sup (by omega) e hJM hsup hρ (hFJ hxF)
     rw [card_support_coreImage_of_four e (hFJ hxF) hx2 hx1 hDF
       (fun ω hω => hFs ⟨x, hFJ hxF⟩ hxF ω hω)] at h1

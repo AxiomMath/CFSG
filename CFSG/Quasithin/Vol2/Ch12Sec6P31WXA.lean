@@ -2,6 +2,8 @@ module
 
 public import CFSG.Quasithin.Vol2.Ch12Sec6P31WD
 public import CFSG.Quasithin.Vol2.Ch12Sec6P31WA
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
 
 public section
 
@@ -126,10 +128,6 @@ theorem mem_sup_of_threeRank [Finite Y] (hR : P31D.ThreeRankLE2 Y) {X₁ X₂ : 
     rwa [hy₂o] at this
 
 
-theorem sup_le_normalizer_left {X₁ X₂ : Subgroup Y} (hcomm : ∀ a ∈ X₁, ∀ b ∈ X₂, a * b = b * a) :
-    X₁ ⊔ X₂ ≤ Subgroup.normalizer (X₁ : Set Y) :=
-  sup_le Subgroup.le_normalizer (P31A.le_normalizer_of_comm le_rfl hcomm)
-
 theorem eq_or_commute_of_simple {K₀ W X : Subgroup Y} (hW : IsSimpleGroup ↥W)
     (hX : IsSimpleGroup ↥X) (hWK : W ≤ K₀) (hXK : X ≤ K₀)
     (hWn : K₀ ≤ Subgroup.normalizer (W : Set Y)) (hXn : K₀ ≤ Subgroup.normalizer (X : Set Y)) :
@@ -188,10 +186,10 @@ theorem eq_or_eq_of_simple_normal {X₁ X₂ W : Subgroup Y} (hX₁ : IsSimpleGr
     (hX₂ : IsSimpleGroup ↥X₂) (hW : IsSimpleGroup ↥W) (hnc : ¬ ∀ a b : ↥W, a * b = b * a)
     (hcomm : ∀ a ∈ X₁, ∀ b ∈ X₂, a * b = b * a) (hWK : W ≤ X₁ ⊔ X₂)
     (hWn : X₁ ⊔ X₂ ≤ Subgroup.normalizer (W : Set Y)) : W = X₁ ∨ W = X₂ := by
-  have hN₁ : X₁ ⊔ X₂ ≤ Subgroup.normalizer (X₁ : Set Y) := sup_le_normalizer_left hcomm
+  have hN₁ : X₁ ⊔ X₂ ≤ Subgroup.normalizer (X₁ : Set Y) := sup_le_normalizer_of_commute hcomm
   have hN₂ : X₁ ⊔ X₂ ≤ Subgroup.normalizer (X₂ : Set Y) := by
     rw [sup_comm]
-    exact sup_le_normalizer_left (fun b hb a ha => (hcomm a ha b hb).symm)
+    exact sup_le_normalizer_of_commute (fun b hb a ha => (hcomm a ha b hb).symm)
   rcases eq_or_commute_of_simple hW hX₁ hWK le_sup_left hWn hN₁ with h1 | h1
   · exact Or.inl h1
   rcases eq_or_commute_of_simple hW hX₂ hWK le_sup_right hWn hN₂ with h2 | h2
@@ -278,10 +276,10 @@ theorem normalizer_left_of_odd {X₁ X₂ : Subgroup Y} (hX₁ : IsSimpleGroup �
   have hpair : ∀ X : Subgroup Y, IsSimpleGroup ↥X → (¬ ∀ a b : ↥X, a * b = b * a) →
       X ≤ X₁ ⊔ X₂ → X₁ ⊔ X₂ ≤ Subgroup.normalizer (X : Set Y) → c X = X₁ ∨ c X = X₂ :=
     fun X hXs hXnc hXK hXn => map_conj_pair hX₁ hX₂ hXs hXnc hcomm hx hXK hXn
-  have hN₁ : X₁ ⊔ X₂ ≤ Subgroup.normalizer (X₁ : Set Y) := sup_le_normalizer_left hcomm
+  have hN₁ : X₁ ⊔ X₂ ≤ Subgroup.normalizer (X₁ : Set Y) := sup_le_normalizer_of_commute hcomm
   have hN₂ : X₁ ⊔ X₂ ≤ Subgroup.normalizer (X₂ : Set Y) := by
     rw [sup_comm]
-    exact sup_le_normalizer_left (fun b hb a ha => (hcomm a ha b hb).symm)
+    exact sup_le_normalizer_of_commute (fun b hb a ha => (hcomm a ha b hb).symm)
   by_contra hxN
   have h1 : c X₁ = X₂ := by
     rcases hpair X₁ hX₁ hnc₁ le_sup_left hN₁ with h | h

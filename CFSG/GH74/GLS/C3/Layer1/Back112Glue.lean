@@ -5,6 +5,8 @@ public import CFSG.GH74.GLS.C3.Layer1.Back112Kfacts
 public import CFSG.GH74.GLS.C3.Layer1.BackAction
 public import CFSG.GH74.GLS.C3.Layer1.Back91
 public import CFSG.GH74.GLS.C3.Layer1.Back112Claim
+import CFSG.Mathlib.Data.Nat.Factorization.Defs
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -42,17 +44,10 @@ theorem hlist_of_cases {K : Subgroup G}
 
 variable [Finite G]
 
-theorem pRank_le_top (A : Subgroup G) : pRank 2 ↥A ≤ pRank 2 G := by
-  have h1 := pRank_mono' (le_top : A ≤ ⊤)
-  have h2 : pRank 2 ↥(⊤ : Subgroup G) = pRank 2 G :=
-    CFSG.RankThree.PartOne.Quotient36.pRank_congr_mulEquiv one_lt_two (Subgroup.topEquiv (G := G))
-  rw [h2] at h1
-  exact h1
-
 theorem card_le_sixteen (hG : C3Hyp G) (A : Subgroup G) (hA : CFSG.IsElementaryAbelian 2 ↥A) :
     Nat.card ↥A ≤ 16 := by
   rw [card_eq_two_pow_pRank hA]
-  have h := (pRank_le_top A).trans hG.pRank_eq_four.le
+  have h := (pRank_le_top' A).trans hG.pRank_eq_four.le
   calc 2 ^ pRank 2 ↥A ≤ 2 ^ 4 := Nat.pow_le_pow_right (by norm_num) h
     _ = 16 := by norm_num
 
@@ -65,7 +60,7 @@ theorem card_P_eq {x : G} {K L M T Q : Subgroup G} (hh : Hyp9A x K L M T Q) :
     Nat.coprime_two_left.1 CFSG.pPrimeCore_coprime_card
   have h0 : Nat.card ↥(pPrimeCore 2 ↥K) ≠ 0 := Nat.card_pos.ne'
   have h1 : Nat.card (kBar K) ≠ 0 := Nat.card_pos.ne'
-  rw [hK, Nat.factorization_mul h1 h0, Finsupp.add_apply, Setup91.factorization_two_of_odd hodd,
+  rw [hK, Nat.factorization_mul h1 h0, add_apply, factorization_two_of_odd hodd,
     add_zero]
 
 theorem exists_central_involution_of_normal {T P : Subgroup G} (hTp : IsPGroup 2 ↥T)
@@ -120,17 +115,11 @@ theorem exists_z {x : G} {K M T Q : Subgroup G} (hh : Hyp9A x K K M T Q)
     (fun t ht p hp => ⟨T.mul_mem (T.mul_mem ht hp.1) (T.inv_mem ht),
       hh.L_normal.2 t (hTM ht) p hp.2⟩) hP2
 
-theorem factorization_two_sixty : (60 : ℕ).factorization 2 = 2 := by
-  have h : (60 : ℕ) = 2 ^ 2 * 15 := by norm_num
-  rw [h, Nat.factorization_mul (by norm_num) (by norm_num), Finsupp.add_apply,
-    Nat.Prime.factorization_pow Nat.prime_two, Finsupp.single_eq_same,
-    Setup91.factorization_two_of_odd (by decide : Odd 15)]
-
 theorem card_P_five {x : G} {K L M T Q : Subgroup G} (hh : Hyp9A x K L M T Q)
     (e5 : kBar K ≃* alternatingGroup (Fin 5)) : Nat.card ↥(T ⊓ K) = 4 := by
   have h60 : Nat.card (alternatingGroup (Fin 5)) = 60 := by
     rw [Nat.card_eq_fintype_card, card_alternatingGroup]; simp [Nat.factorial]
-  rw [card_P_eq hh, Nat.card_congr e5.toEquiv, h60, factorization_two_sixty]
+  rw [card_P_eq hh, Nat.card_congr e5.toEquiv, h60, factorization_sixty]
   norm_num
 
 theorem T_inf_CMK {x : G} {K L M T Q : Subgroup G} (hh : Hyp9A x K L M T Q) :
@@ -149,7 +138,7 @@ theorem PtoBar_injective {K T : Subgroup G} (hT : IsPGroup 2 ↥T) :
   rw [MonoidHom.mem_ker] at ha
   have ha' : ((a : ↥K)) ∈ pPrimeCore 2 ↥K := (QuotientGroup.eq_one_iff _).1 ha
   have hO : ((a : ↥K) : G) ∈ pPrimeCoreOf 2 K :=
-    Setup91.mem_pPrimeCoreOf_iff.2 ⟨(a : ↥K).2, ha'⟩
+    Bg.Iii2.mem_pPrimeCoreOf_iff.2 ⟨(a : ↥K).2, ha'⟩
   have hT' : ((a : ↥K) : G) ∈ T := (Subgroup.mem_subgroupOf.1 a.2).1
   have hmem : ((a : ↥K) : G) ∈ T ⊓ pPrimeCoreOf 2 K := ⟨hT', hO⟩
   rw [Setup91.inf_pPrimeCoreOf_eq_bot K hT, Subgroup.mem_bot] at hmem
@@ -291,7 +280,7 @@ theorem K_equiv_kBar_of_B2
     {x : G} {K L M T Q : Subgroup G} (hh : Hyp9A x K L M T Q)
     (hB2 : Hyp9B2 x K M T Q) : Nonempty (↥K ≃* kBar K) := by
   have hqs : IsQuasisimple (kBar K) := TwoThin.isQuasisimple_hat hh.twoTerminal.1.2.2
-  have hnon := nonab_of_quasisimple hqs
+  have hnon := PumpCalc.exists_noncomm_of_isQuasisimple' hqs
   have hKs : IsSimpleGroup ↥K := isSimpleGroup_of_hasL2Model hB2.isL2
   have hbot : pPrimeCore 2 ↥K = ⊥ := by
     rcases hKs.eq_bot_or_eq_top_of_normal (pPrimeCore 2 ↥K) with h | h
@@ -313,7 +302,7 @@ theorem not_v2_of_T_eq_R {x : G} {K M T Q : Subgroup G} (hh : Hyp9A x K K M T Q)
   obtain ⟨c, hcC, hcy⟩ := exists_conj_mem_sylow hh.sylowT hyC hy.1.2.1
   have hcM : c ∈ M := hh.centralizer_le hcC
   have hy' : c⁻¹ * y * c ∈ (T ⊓ K) ⊔ Q := by rw [hRT]; exact hcy
-  obtain ⟨p, hp, q, hq, hpq⟩ := exists_mul_of_mem_sup_of_commute hcomm hy'
+  obtain ⟨p, hp, q, hq, hpq⟩ := exists_mul_of_mem_sup_of_comm hcomm hy'
   have e1 : y = c * (p * q) * c⁻¹ := by rw [← hpq]; group
   have hpK : c * p * c⁻¹ ∈ K := hh.L_normal.2 c hcM p hp.2
   have hqC : c * q * c⁻¹ ∈ CMK M K := conj_mem_CMK hh.L_normal.2 hcM (hh.sylowQ.le hq)

@@ -5,6 +5,9 @@ import CFSG.RankThree.PartTwo.Sec13.Item134SylowBarT
 import CFSG.RankThree.PartTwo.Sec13.Item136Lift
 public import CFSG.RankThree.PartTwo.Sec17.Item17Setup
 public import CFSG.RankThree.PartTwo.Sec17.Item17Statements
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.GroupTheory.GroupAction.ConjAct
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -53,18 +56,6 @@ theorem injOn_mk_pPrimeCore {S : Subgroup ↥K} (hS : IsPGroup 3 S) :
   rw [hdisj.eq_bot, Subgroup.mem_bot] at hmem
   exact eq_of_inv_mul_eq_one hmem
 
-theorem map_map_conj {M M' : Type*} [Group M] [Group M'] (φ : M →* M') (S : Subgroup M)
-    (v : M) : (S.map φ).map (MulAut.conj (φ v)).toMonoidHom =
-      (S.map (MulAut.conj v).toMonoidHom).map φ := by
-  rw [Subgroup.map_map, Subgroup.map_map]
-  congr 1
-  ext x
-  simp [map_mul, map_inv]
-
-omit [Finite G] in
-theorem orderOf_mk_eq {c : G} (hcK : c ∈ K) : orderOf (⟨c, hcK⟩ : ↥K) = orderOf c :=
-  Subgroup.orderOf_mk c hcK
-
 theorem card_map_zpowers {c : G} (hc : orderOf c = 3) (hcK : c ∈ K) :
     Nat.card ((Subgroup.zpowers (⟨c, hcK⟩ : ↥K)).map (QuotientGroup.mk' (CFSG.pPrimeCore 3 ↥K))) =
       3 := by
@@ -105,7 +96,7 @@ theorem weaklyClosed_quot {c : G} (hc : orderOf c = 3)
   set z := π (y * c' * y⁻¹) with hzdef
   have hZg : ((Subgroup.zpowers c').map π).map (MulAut.conj (π y)).toMonoidHom =
       Subgroup.zpowers z := by
-    rw [map_map_conj, MonoidHom.map_zpowers, MonoidHom.map_zpowers]
+    rw [ggStBb_map_map_conj, MonoidHom.map_zpowers, MonoidHom.map_zpowers]
     rfl
   have hzN : z ∈ Subgroup.normalizer (Subgroup.zpowers (π c') : Set _) := by
     rw [← hZeq]
@@ -113,7 +104,7 @@ theorem weaklyClosed_quot {c : G} (hc : orderOf c = 3)
   have hz3 : z ^ 3 = 1 := by
     rw [hzdef, ← map_pow, conj_pow, hc'3, mul_one, mul_inv_cancel, map_one]
   have hzC : z ∈ Subgroup.centralizer ({π c'} : Set _) :=
-    Proof175.mem_centralizer_of_mem_normalizer hπc hzN (k := 1) (by rw [pow_one]; exact hz3)
+    mem_centralizer_of_mem_normalizer hπc hzN (k := 1) (by rw [pow_one]; exact hz3)
   have hE₁ : CFSG.Assembly.IsElemAbelian 3 (Subgroup.zpowers (π c')) := by
     refine ⟨inferInstance, fun x hx => ?_⟩
     obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.mp hx
@@ -125,20 +116,20 @@ theorem weaklyClosed_quot {c : G} (hc : orderOf c = 3)
     intro e he
     obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.mp he
     exact (Commute.zpow_left (Subgroup.mem_centralizer_singleton_iff.mp hzC).symm k)
-  have hE := isElemAbelian_sup_zpowers hE₁ hz3 hzE
+  have hE := LocalAnalysis.GLTheoremA.rk2_isElemAbelian_sup_zpowers hE₁ hz3 hzE
   set E := Subgroup.zpowers (π c') ⊔ Subgroup.zpowers z with hEdef
   have hEcomm : ∀ a ∈ E, ∀ b ∈ E, a * b = b * a := fun a ha b hb =>
     congrArg Subtype.val (hE.1.is_comm.comm ⟨a, ha⟩ ⟨b, hb⟩)
   set R := E.comap π with hRdef
   have hcR : c' ∈ R := Subgroup.mem_sup_left (Subgroup.mem_zpowers (π c'))
   have hycR : y * c' * y⁻¹ ∈ R := Subgroup.mem_sup_right (Subgroup.mem_zpowers z)
-  obtain ⟨S, hS, hcS⟩ := Item134SylowBarProof.exists_isSylowOf_le
+  obtain ⟨S, hS, hcS⟩ := Ronan148D.exists_isSylowOf_ge
     (Subgroup.zpowers_le.mpr hcR) hS₀
   have hS₁ : IsPGroup 3 (Subgroup.zpowers (y * c' * y⁻¹)) :=
     IsPGroup.of_card (n := 1) (by
       rw [Nat.card_zpowers, show y * c' * y⁻¹ = (MulAut.conj y) c' from rfl, MulEquiv.orderOf_eq,
         hc', pow_one])
-  obtain ⟨S', hS', hyS'⟩ := Item134SylowBarProof.exists_isSylowOf_le
+  obtain ⟨S', hS', hyS'⟩ := Ronan148D.exists_isSylowOf_ge
     (Subgroup.zpowers_le.mpr hycR) hS₁
   obtain ⟨m, hmR, hS'm⟩ := Item134SylowBarProof.exists_conj_of_isSylowOf hS hS'
   have hwS : m⁻¹ * (y * c' * y⁻¹) * m ∈ S := by
@@ -168,7 +159,7 @@ theorem weaklyClosed_quot {c : G} (hc : orderOf c = 3)
     rfl
   have hweakv := hweak (v : G) (by
     rw [hzG, Subgroup.zpowers_le]
-    exact Item134SylowBarProof.mem_normalizer_zpowers_of_mem_centralizer
+    exact mem_normalizer_zpowers_uc6b
       (Subgroup.mem_centralizer_singleton_iff.mpr hvG))
   have hvK : (Subgroup.zpowers c').map (MulAut.conj v).toMonoidHom = Subgroup.zpowers c' := by
     apply Subgroup.map_injective K.subtype_injective
@@ -178,15 +169,15 @@ theorem weaklyClosed_quot {c : G} (hc : orderOf c = 3)
     simpa using h1
   have hπv : ((Subgroup.zpowers c').map π).map (MulAut.conj (π v)).toMonoidHom =
       (Subgroup.zpowers c').map π := by
-    rw [map_map_conj, hvK]
+    rw [ggStBb_map_map_conj, hvK]
   have hπm : π m ∈ Subgroup.normalizer
       (((Subgroup.zpowers c').map π : Subgroup _) : Set (↥K ⧸ N)) := by
     rw [hZeq]
-    refine Item134SylowBarProof.mem_normalizer_zpowers_of_mem_centralizer ?_
+    refine mem_normalizer_zpowers_uc6b ?_
     exact Subgroup.mem_centralizer_singleton_iff.mpr
       (hEcomm _ hmR _ (Subgroup.mem_sup_left (Subgroup.mem_zpowers _)))
   have hy : π y = π m * π v := by rw [hvdef, map_mul, map_inv, mul_inv_cancel_left]
-  rw [hy, map_conj_mul, hπv, Late.map_conj_eq_of_mem_normalizer hπm]
+  rw [hy, map_conj_mul_eq, hπv, LocalAnalysis.RankThreeTheoremC.TenThirteen.SolvNone.map_conj_eq_of_mem_normalizer_l28 hπm]
 
 end Quotient
 
@@ -219,7 +210,7 @@ theorem pRank_le_quot {K : Subgroup G} {c : G} (hcK : c ∈ K) :
   have hE'card : Nat.card E' = 3 ^ k := by
     rw [hE', Nat.card_congr (Subgroup.subgroupOfEquivOfLe (hEX.trans hXK)).toEquiv, hEcard]
   have hE'3 : IsPGroup 3 E' := IsPGroup.of_card hE'card
-  refine le_csSup (CFSG.RankThreeEvenClassification.Helpers.pRank_bddAbove 3 Nat.prime_three Xq)
+  refine le_csSup (PreuniquenessRankFour.Helpers.pRank_bddAbove 3 Nat.prime_three Xq)
     ⟨E'.map π, ?_, ?_, ?_⟩
   · rintro _ ⟨e, he, rfl⟩
     obtain ⟨x, hx, hxe⟩ := hXXq (hEX he)
@@ -242,7 +233,7 @@ theorem pRank_le_quot {K : Subgroup G} {c : G} (hcK : c ∈ K) :
 theorem one_le_pRank {K : Subgroup G} {c : G} (hc : orderOf c = 3) :
     1 ≤ CFSG.Open.pRank 3 (normalClosureIn K c) := by
   have hc3 : c ^ 3 = 1 := by rw [← hc]; exact pow_orderOf_eq_one c
-  refine le_csSup (CFSG.RankThreeEvenClassification.Helpers.pRank_bddAbove 3 Nat.prime_three _)
+  refine le_csSup (PreuniquenessRankFour.Helpers.pRank_bddAbove 3 Nat.prime_three _)
     ⟨Subgroup.zpowers c, ?_, ⟨inferInstance, fun x hx => ?_⟩, by rw [Nat.card_zpowers, hc,
       pow_one]⟩
   · refine Subgroup.zpowers_le.mpr (Subgroup.subset_closure ⟨1, one_mem K, ?_⟩)

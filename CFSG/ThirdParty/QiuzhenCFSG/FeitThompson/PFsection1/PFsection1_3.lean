@@ -59,35 +59,11 @@ public theorem mem_classFunctionsOn
 /-! ## Small linear-algebra nodes for Proposition (1.3) -/
 
 
-private lemma scalarProduct_zero_left
+public lemma scalarProduct_zero_left
     {H : Type*} [Finite H] (phi : ClassFunction H) :
     scalarProduct H 0 phi = 0 := by
   simp [scalarProduct]
 
-
-private lemma scalarProduct_add_left
-    {H : Type*} [Finite H] (phi1 phi2 psi : ClassFunction H) :
-    scalarProduct H (phi1 + phi2) psi =
-      scalarProduct H phi1 psi + scalarProduct H phi2 psi := by
-  simp [scalarProduct, mul_add, Finset.sum_add_distrib, right_distrib]
-
-private lemma scalarProduct_smul_left
-    {H : Type*} [Finite H] (z : ℂ) (phi psi : ClassFunction H) :
-    scalarProduct H (z • phi) psi = z * scalarProduct H phi psi := by
-  calc
-    scalarProduct H (z • phi) psi
-        = (Nat.card H : ℂ)⁻¹ * ∑ g : H, z * (phi g * star (psi g)) := by
-            simp [scalarProduct, mul_assoc]
-    _ = (Nat.card H : ℂ)⁻¹ * (z * ∑ g : H, phi g * star (psi g)) := by
-          rw [← Finset.mul_sum]
-    _ = z * scalarProduct H phi psi := by
-          simp [scalarProduct, mul_left_comm]
-
-private lemma scalarProduct_add_right
-    {H : Type*} [Finite H] (phi psi1 psi2 : ClassFunction H) :
-    scalarProduct H phi (psi1 + psi2) =
-      scalarProduct H phi psi1 + scalarProduct H phi psi2 := by
-  simp [scalarProduct, mul_add, Finset.sum_add_distrib]
 
 private lemma scalarProduct_smul_right
     {H : Type*} [Finite H] (z : ℂ) (phi psi : ClassFunction H) :
@@ -105,36 +81,58 @@ private lemma scalarProduct_smul_right
     _ = scalarProduct H phi psi * star z := by
           simp [scalarProduct, mul_left_comm, mul_comm]
 
-private lemma scalarProduct_sub_right
-    {H : Type*} [Finite H] (phi psi1 psi2 : ClassFunction H) :
-    scalarProduct H phi (psi1 - psi2) =
-      scalarProduct H phi psi1 - scalarProduct H phi psi2 := by
-  calc
-    scalarProduct H phi (psi1 - psi2)
-        = scalarProduct H phi (psi1 + (-1 : ℂ) • psi2) := by
-            congr 1
-            ext g
-            simp [sub_eq_add_neg]
-    _ = scalarProduct H phi psi1 + scalarProduct H phi ((-1 : ℂ) • psi2) := by
-          rw [scalarProduct_add_right]
-    _ = scalarProduct H phi psi1 - scalarProduct H phi psi2 := by
-          rw [scalarProduct_smul_right]
-          simp [sub_eq_add_neg]
-
-lemma scalarProduct_sum_left
-    {H I : Type*} [Finite H] [Fintype I]
-    (psi : ClassFunction H) (d : I → ℂ) (phi : I → ClassFunction H) :
-    scalarProduct H (∑ i, d i • phi i) psi =
-      ∑ i, d i * scalarProduct H (phi i) psi := by
-  classical
-  induction (Finset.univ : Finset I) using Finset.induction_on with
-  | empty =>
-      simp [scalarProduct_zero_left]
-  | @insert i s hi hs =>
-      simp [hi, scalarProduct_add_left, scalarProduct_smul_left, hs]
-
 
 /-! ## Proposition (1.3) -/
 
 
 end CFSG.Section1
+
+end
+
+namespace CFSG.Section5
+
+public theorem scalarProduct_conjugate_left_pf53
+    {G : Type*} [Finite G] (φ ψ : Section1.ClassFunction G) :
+    Section1.scalarProduct G (Section1.conjugateCharacter φ) ψ =
+      star (Section1.scalarProduct G φ (Section1.conjugateCharacter ψ)) := by
+  simp [Section1.scalarProduct, Section1.conjugateCharacter]
+
+end CFSG.Section5
+
+namespace CFSG.Section7
+
+/-- Peterfalvi `(7.3)`. -/
+
+
+public theorem scalarProduct_add_right_pf72
+    {G : Type*} [Group G] [Finite G]
+    (φ ψ η : Section1.ClassFunction G) :
+    Section1.scalarProduct G φ (ψ + η) =
+      Section1.scalarProduct G φ ψ + Section1.scalarProduct G φ η := by
+  simp [Section1.scalarProduct, mul_add, Finset.sum_add_distrib]
+
+end CFSG.Section7
+
+namespace CFSG.Section12
+universe u
+
+/-- Right subtraction formula for the class-function scalar product. -/
+public theorem scalarProduct_sub_right_pf12
+    {G : Type u} [Group G] [Finite G]
+    (φ ψ₁ ψ₂ : Section1.ClassFunction G) :
+    Section1.scalarProduct G φ (ψ₁ - ψ₂) =
+      Section1.scalarProduct G φ ψ₁ - Section1.scalarProduct G φ ψ₂ := by
+  unfold Section1.scalarProduct
+  simp [sub_eq_add_neg, Finset.sum_add_distrib, mul_add]
+
+end CFSG.Section12
+
+namespace CFSG.Section3
+
+public theorem sp_add_right
+    {H : Type*} [Finite H] (φ ψ η : Section1.ClassFunction H) :
+    Section1.scalarProduct H φ (ψ + η) =
+      Section1.scalarProduct H φ ψ + Section1.scalarProduct H φ η := by
+  simp [Section1.scalarProduct, mul_add, Finset.sum_add_distrib]
+
+end CFSG.Section3

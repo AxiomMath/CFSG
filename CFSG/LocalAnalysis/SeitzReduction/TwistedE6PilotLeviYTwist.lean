@@ -132,7 +132,7 @@ theorem d4VecFrob_rootVec (σ : K →+* K) (β : Fin Tag.E6.rank → ℤ) :
   ext l
   rw [d4VecFrob_apply]
   by_cases hβ : IsRoot Tag.E6 β
-  · rw [C2E6Std.rootVec_eq_single hβ, Finsupp.single_apply]
+  · rw [Monster.B.Classical.E6Adjoint.rootVec_eq_single hβ, Finsupp.single_apply]
     split_ifs <;> simp
   · rw [C2E6Std.rootVec_eq_zero_of_not hβ]
     simp
@@ -154,23 +154,20 @@ theorem d4VecFrob_mem (σ : K →+* K) {v : RootModule Tag.E6 K} (hv : v ∈ d4M
     rw [d4VecFrob_smul]
     exact Submodule.smul_mem _ _ hx
 
-theorem labD_injective' : Function.Injective labD := fun _ _ e =>
-  rootD_injective (congrArg Subtype.val (Sum.inr_injective e))
-
 theorem d4Phi_apply_natD {w : RootModule Tag.E6 K} (hw : w ∈ d4Module K) (j : Fin 8) :
     d4Phi K ⟨w, hw⟩ (natD j) = w (labD j) := by
   have key : (LinearMap.proj (natD j) : (Fin 4 ⊕ Fin 4 → K) →ₗ[K] K).comp (d4Phi K).toLinearMap =
-      (Finsupp.lapply (labD j)).comp (d4Module K).subtype := by
+      (FunLike.evalLinearMap K (RootModule Tag.E6 K) (labD j)).comp (d4Module K).subtype := by
     refine (d4Basis K).ext fun j' => ?_
-    rw [LinearMap.comp_apply, LinearMap.comp_apply, d4Basis_apply, LinearEquiv.coe_coe, d4Phi_vec,
-      LinearMap.proj_apply, Submodule.subtype_apply, Finsupp.lapply_apply]
+    rw [LinearMap.comp_apply, LinearMap.comp_apply, d4Basis_apply, LinearEquiv.coe_toLinearMap, d4Phi_vec,
+      LinearMap.proj_apply, Submodule.subtype_apply, FunLike.evalLinearMap_apply]
     change (Pi.single (natD j') 1 : Fin 4 ⊕ Fin 4 → K) (natD j) =
       rootVec Tag.E6 K (rootD j') (labD j)
-    rw [C2E6Std.rootVec_eq_single (isRoot_rootD j'), Pi.single_apply, Finsupp.single_apply]
+    rw [Monster.B.Classical.E6Adjoint.rootVec_eq_single (isRoot_rootD j'), Pi.single_apply, Finsupp.single_apply]
     by_cases h : j' = j
     · subst h
       simp
-    · rw [ite_eq_right (natD_injective.ne (Ne.symm h)), ite_eq_right (labD_injective'.ne h)]
+    · rw [ite_eq_right (natD_injective.ne (Ne.symm h)), ite_eq_right (CFSG.LieType.Chevalley.C2E6Std.labD_injective.ne (Ne.symm h))]
   exact LinearMap.congr_fun key ⟨w, hw⟩
 
 theorem d4Phi_vecFrob (σ : K →+* K) {v : RootModule Tag.E6 K} (hv : v ∈ d4Module K) :

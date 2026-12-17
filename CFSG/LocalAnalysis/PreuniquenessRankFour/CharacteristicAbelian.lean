@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.PreuniquenessRankFour.InvolutionCentralizer
+import CFSG.Shared.LocalAnalysis.SectionRank.PRank
 
 public section
 

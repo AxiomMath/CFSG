@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.EvenBN.Tits.I21Odd
 public import CFSG.LocalAnalysis.EvenBN.Tits.I21Red
 public import CFSG.LocalAnalysis.EvenBN.Tits.Prelim.SecTwoConstrained
+import CFSG.Mathlib.Algebra.Group.Basic
 
 public section
 
@@ -126,7 +127,7 @@ theorem card_conj_inter_C (hy : ∃ y : G, y * t * y⁻¹ = t * u ^ 2) :
       · exact Or.inl rfl
       · right
         refine ⟨i % 5, Finset.mem_range.mpr (Nat.mod_lt _ (by norm_num)), ?_⟩
-        rw [pow_mod_of_pow_eq_one h.x_five i]
+        rw [pow_mod_of h.x_five i]
     · rintro (rfl | ⟨i, -, rfl⟩)
       · exact ⟨⟨1, by group⟩, mem_centralizer_singleton_iff.mpr rfl⟩
       · exact ⟨(h.conj_t_inter_C hy _ (hxuC i)).mpr (Or.inr ⟨i, rfl⟩), hxuC i⟩
@@ -201,7 +202,7 @@ theorem four_dvd_index_of_big (S : Sylow 2 G) (hRS : secTwoR t u ≤ S)
   have hfac := Nat.factorization_mul hidx hC0
   rw [hGC] at hfac
   have hfac2 := congrArg (fun f => f 2) hfac
-  simp only [Finsupp.coe_add, Pi.add_apply] at hfac2
+  simp only [FunLike.coe_add, Pi.add_apply] at hfac2
   rw [h.factorization_card_centralizer] at hfac2
   have h4 : 2 ^ 2 ∣ (centralizer ({t} : Set G)).index :=
     (Nat.prime_two.pow_dvd_iff_le_factorization hidx).mpr (by omega)

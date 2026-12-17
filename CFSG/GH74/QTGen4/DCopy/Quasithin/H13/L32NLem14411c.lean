@@ -3,6 +3,9 @@ module
 public import CFSG.Quasithin.H13.L32NLem14411c
 public import CFSG.GH74.QTGen4.DCopy.Quasithin.H13.L32NLem14332h
 public import CFSG.GH74.QTGen4.DCopy.Quasithin.H13.L32NLem14411b
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod_6
 
 public section
 
@@ -53,7 +56,7 @@ theorem sq_mem_Q_F4 {w : G} (hw : w ∈ CFSG.conjugate (l32nW T V V₂) g) :
   have huU : g * w * g⁻¹ ∈ fsuU T V := hw.1
   have hsq : (g * w * g⁻¹) * (g * w * g⁻¹) ∈ centerOf (fsuU T V) := by
     rw [← L128A.HatU.π_eq_zero_iff D (Subgroup.mul_mem _ huU huU), D.π_mul _ huU _ huU]
-    exact add_self_zmod2 _
+    exact f2_add_self _
   have := C.conj_center_mem_F4 hsq
   rwa [show g⁻¹ * ((g * w * g⁻¹) * (g * w * g⁻¹)) * g = w * w by group] at this
 
@@ -85,7 +88,7 @@ theorem mem_normalizer_of_fix_F4 {a h : G} (ha : a ∈ V₂) (haV : a ∉ fsuV1 
     h ∈ Subgroup.normalizer (V₂ : Set G) := by
   obtain ⟨_, S⟩ := C.set14_F4
   have haU := C.V2U_F4 ha
-  rw [D.ρ_π _ a haU, D.π_eq_iff _ (L128A.HatU.conj_mem (HN hh) haU) a haU, C.zU] at hfix
+  rw [D.ρ_π _ a haU, D.π_eq_iff _ (conj_mem_of_mem_normalizer' (HN hh) haU) a haU, C.zU] at hfix
 
   have hha : h * a * h⁻¹ ∈ V₂ := by
     have : h * a * h⁻¹ = a * ((h * a * h⁻¹)⁻¹ * a)⁻¹ := by group
@@ -119,7 +122,7 @@ theorem e_pi_a_F4 {a : G} (ha : a ∈ V₂) (haV : a ∉ fsuV1 T V) : e (D.π a)
     obtain ⟨t, ht, htN, rfl⟩ := (mem_img8 D e).mp hγ
     rw [matOf_mulVec, D.ρ_π _ a haU]
     congr 1
-    exact ((D.π_eq_iff _ (L128A.HatU.conj_mem htN haU) a haU).mpr (C.conj_a_mem_F4 ha haV ht))
+    exact ((D.π_eq_iff _ (conj_mem_of_mem_normalizer' htN haU) a haU).mpr (C.conj_a_mem_F4 ha haV ht))
   rcases eq_of_fixed_P7 (e (D.π a)) hfix with h | h
   · exfalso
     rw [map_eq_zero_iff e e.injective, L128A.HatU.π_eq_zero_iff D haU, C.zU] at h
@@ -241,9 +244,9 @@ theorem mem_hatE_F4 : ∀ p ∈ eW, vec8 (mv8 p.1 p.2 ^^^ p.2) ∈
     rw [h2]
     exact Subgroup.inv_mem _ (by simpa [commutatorElement_def] using h1)
   have hcU : w * u * w⁻¹ * u⁻¹ ∈ fsuU T V :=
-    Subgroup.mul_mem _ (L128A.HatU.conj_mem hwN hu) (Subgroup.inv_mem _ hu)
+    Subgroup.mul_mem _ (conj_mem_of_mem_normalizer' hwN hu) (Subgroup.inv_mem _ hu)
   refine ⟨D.π (w * u * w⁻¹ * u⁻¹), L128A.HatU.π_mem_hat D hcommE hcU, ?_⟩
-  rw [← L128A.HatU.rho_sub_π D hwN hu, sub_eq_add_neg, neg_eq_self_zmod2, LinearEquiv.coe_coe,
+  rw [← L128A.HatU.rho_sub_π D hwN hu, sub_eq_add_neg, neg_eq_self', LinearEquiv.coe_toLinearMap,
     map_add, ← matOf_mulVec, hev, hx, dec8_mulVec, hw₀, vec8_xor]
 
 end Ctx_F4

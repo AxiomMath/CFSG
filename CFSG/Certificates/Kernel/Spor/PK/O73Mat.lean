@@ -4,6 +4,8 @@ public import Certificates.Data.Kernel.Misc.O73
 public import CFSG.LieType.Multipliers.O73DataInputs
 import CFSG.Certificates.Kernel.Spor.PK.Enc
 import CFSG.Certificates.Kernel.Spor.PK.MiscBase
+import CFSG.Init.Data.Nat.Basic
+import CFSG.Shared.Mathlib.Algebra.BigOperators.Group.Finset.Basic_3
 
 public section
 
@@ -146,13 +148,6 @@ private theorem sum_idx {M : Type*} [AddCommMonoid M] (F : Idx → M) :
   rw [zero_add]
   abel
 
-private theorem natRec_sum (F : Nat → Nat) (n : Nat) :
-    Nat.rec (motive := fun _ => Nat) 0 (fun k acc => Nat.add acc (F k)) n =
-      ∑ k ∈ Finset.range n, F k := by
-  induction n with
-  | zero => rfl
-  | succ n ih => rw [Finset.sum_range_succ, ← ih]; rfl
-
 theorem mulM7_mEnc (A B : Matrix Idx Idx (ZMod 3)) : mulM7 (mEnc A) (mEnc B) = mEnc (A * B) := by
   unfold mulM7
   rw [letN_eq, letN_eq]
@@ -224,25 +219,19 @@ private theorem idxOf_inr {b : Nat} (h3 : 3 ≤ b) (h6 : b < 6) :
     idxOf b = .inr (.inl ⟨b - 3, by omega⟩) := by
   unfold idxOf; rw [dite_eq_right (by omega), dite_eq_left h6]
 
-private theorem blt_true {a b : Nat} (h : a < b) : Nat.blt a b = true := by
-  rw [Nat.blt_eq]; exact h
-
-private theorem blt_false {a b : Nat} (h : ¬ a < b) : Nat.blt a b = false :=
-  Bool.eq_false_iff.mpr (fun h' => h (by rw [Nat.blt_eq] at h'; exact h'))
-
 private theorem gvK_cast (v : List Nat) {b : Nat} (hb : b < 7) :
     ((gvK v b : ℕ) : ZMod 3) = gv (vecOf v) (idxOf b) := by
   by_cases h3 : b < 3
   · have e : gvK v b = crd v (b + 3) := by
       unfold gvK
-      rw [blt_true h3]
+      rw [blt_t h3]
     rw [e, crdZ v (by omega), idxOf_inl h3, idxOf_inr (by omega) (by omega)]
     show vecOf v (.inr (.inl ⟨b + 3 - 3, _⟩)) = vecOf v (.inr (.inl ⟨b, h3⟩))
     congr 3
   · by_cases h6 : b < 6
     · have e : gvK v b = crd v (b - 3) := by
         unfold gvK
-        rw [blt_false h3, blt_true h6]
+        rw [blt_false h3, blt_t h6]
         rfl
       rw [e, crdZ v (by omega), idxOf_inr (by omega) h6, idxOf_inl (by omega)]
       rfl
@@ -338,7 +327,7 @@ theorem wordM7_mEnc (Ms : List (Matrix Idx Idx (ZMod 3))) (w : List Nat) :
     congr 1
     by_cases hc : c < Ms.length
     · have h1 : c < (Ms.map mEnc).length := by rw [List.length_map]; exact hc
-      rw [ite_eq_left hc, blt_true (by rw [lenN_misc_eq]; exact h1), nthN_eq,
+      rw [ite_eq_left hc, blt_t (by rw [lenN_misc_eq]; exact h1), nthN_eq,
         List.getD_eq_getElem _ _ h1, List.getD_eq_getElem _ _ hc, List.getElem_map]
     · have h1 : ¬ c < (Ms.map mEnc).length := by rw [List.length_map]; exact hc
       rw [ite_eq_right hc, blt_false (by rw [lenN_misc_eq]; exact h1)]
@@ -362,17 +351,6 @@ theorem q3_mulVec {A : Matrix Idx Idx (ZMod 3)} (hA : Aᵀ * gram * A = gram) (v
     _ = 2 * (v ⬝ᵥ (gram *ᵥ v)) := by rw [key]
     _ = 2 * (2 * q3 v) := by rw [q3_polar]
     _ = q3 v := h22 _
-
-theorem code_lt (v : Idx → ZMod 3) : LieType.Multipliers.O73.code v < 2187 := by
-  have h0 := ZMod.val_lt (v (.inl 0))
-  have h1 := ZMod.val_lt (v (.inl 1))
-  have h2 := ZMod.val_lt (v (.inl 2))
-  have h3 := ZMod.val_lt (v (.inr (.inl 0)))
-  have h4 := ZMod.val_lt (v (.inr (.inl 1)))
-  have h5 := ZMod.val_lt (v (.inr (.inl 2)))
-  have h6 := ZMod.val_lt (v (.inr (.inr ())))
-  unfold LieType.Multipliers.O73.code
-  omega
 
 private theorem code_div_mod (v : Idx → ZMod 3) {a : Nat} (ha : a < 7) :
     LieType.Multipliers.O73.code v / 3 ^ a % 3 = (v (idxOf a)).val := by

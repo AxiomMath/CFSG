@@ -3,6 +3,7 @@ module
 public import CFSG.RankThree.PartTwo.Sec20.SimsAsc1411L2OddWords
 import CFSG.Quasithin.Vol2.Ch11SecO5D
 import CFSG.Dihedral.GorensteinWalter.PGL2SquareRange
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
 
 public section
 
@@ -20,11 +21,6 @@ theorem dvd_orderOf_mk_of {N : SL(2, K)} {n : ℕ}
   have h1 := pow_orderOf_eq_one (QuotientGroup.mk N : PSL2 K)
   rw [← QuotientGroup.mk_pow, QuotientGroup.eq_one_iff] at h1
   exact h1
-
-theorem exists_eq_scalar_of_mem_center {N : SL(2, K)} (hN : N ∈ Subgroup.center SL(2, K)) :
-    ∃ c : K, c ^ 2 = 1 ∧ (N : Matrix (Fin 2) (Fin 2) K) = Matrix.scalar (Fin 2) c := by
-  obtain ⟨c, hc, hcN⟩ := Matrix.SpecialLinearGroup.mem_center_iff.mp hN
-  exact ⟨c, by simpa using hc, hcN.symm⟩
 
 @[expose] def diagSL (a : Kˣ) : SL(2, K) :=
   ⟨!![(a : K), 0; 0, ((a⁻¹ : Kˣ) : K)], by simp [Matrix.det_fin_two]⟩
@@ -156,12 +152,6 @@ theorem exists_unipotent_dvd_orderOf {p : ℕ} [Fact p.Prime] [CharP K p] (hp2 :
   rw [hα, ← QuotientGroup.mk_inv, ← QuotientGroup.mk_mul, unipSL_inv, unipSL_mul,
     orderOf_mk_unipSL hc]
 
-theorem psl2FieldAut_mk (σ : K ≃+* K) (X : SL(2, K)) :
-    psl2FieldAut K σ (QuotientGroup.mk X : PSL2 K) =
-      QuotientGroup.mk (Matrix.SpecialLinearGroup.map σ.toRingHom X) := by
-  rw [psl2FieldAut_apply]
-  exact psl2RingEquiv_mk σ X
-
 theorem exists_field_unipotent_dvd_orderOf {p : ℕ} [Fact p.Prime] [CharP K p] (σ : K ≃+* K)
     {b : K} (hb : σ b ≠ b) :
     ∃ x : PSL2 K, p ∣ orderOf (psl2FieldAut K σ x * x⁻¹) := by
@@ -169,7 +159,7 @@ theorem exists_field_unipotent_dvd_orderOf {p : ℕ} [Fact p.Prime] [CharP K p] 
   have hmap : Matrix.SpecialLinearGroup.map σ.toRingHom (unipSL b) = unipSL (σ b) := by
     ext i j
     fin_cases i <;> fin_cases j <;> simp [coe_unipSL]
-  rw [psl2FieldAut_mk, hmap, ← QuotientGroup.mk_inv, ← QuotientGroup.mk_mul, unipSL_inv,
+  rw [OddTranspositions.PartFour.HermInvol.psl2FieldAut_mk', hmap, ← QuotientGroup.mk_inv, ← QuotientGroup.mk_mul, unipSL_inv,
     unipSL_mul, ← sub_eq_add_neg, orderOf_mk_unipSL (sub_ne_zero.mpr hb)]
 
 theorem exists_field_split_dvd_orderOf [Finite K] (σ : K ≃+* K) {r : ℕ} (hr : 2 ≤ r)
@@ -182,7 +172,7 @@ theorem exists_field_split_dvd_orderOf [Finite K] (σ : K ≃+* K) {r : ℕ} (hr
   have hmap : Matrix.SpecialLinearGroup.map σ.toRingHom (diagSL a) = diagSL (a ^ r) := by
     ext i j
     fin_cases i <;> fin_cases j <;> simp [coe_diagSL, hσ, show r ≠ 0 by omega]
-  rw [psl2FieldAut_mk, hmap, ← QuotientGroup.mk_inv, ← QuotientGroup.mk_mul, diagSL_inv,
+  rw [OddTranspositions.PartFour.HermInvol.psl2FieldAut_mk', hmap, ← QuotientGroup.mk_inv, ← QuotientGroup.mk_mul, diagSL_inv,
     diagSL_mul]
   apply dvd_orderOf_mk_of
   intro j hj

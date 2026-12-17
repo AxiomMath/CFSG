@@ -1,6 +1,8 @@
 module
 
 public import CFSG.CharacterTheory.Wreathed.OriginalAllPrimeModelSignalizersLayer
+import CFSG.Mathlib.Algebra.Field.TransferInstance
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
 
 public section
 
@@ -165,7 +167,7 @@ theorem eq_top_of_torus_le_of_rootSL_mem [Finite F] (h2 : (2 : F) ≠ 0) {i : F}
       rw [hκ, one_mul] at hmem
       exact hmem
     intro l
-    obtain ⟨a, c, hac⟩ := CFSG.Wreathed.OddFieldTorus.exists_sq_add_sq h2 l
+    obtain ⟨a, c, hac⟩ := exists_sq_add_sq_eq h2 l
     rw [← hac, rootSL_add]
     exact K.mul_mem (hsq a) (hsq c)
   rw [eq_top_iff, ← closure_rootSL h2 hi, Subgroup.closure_le]

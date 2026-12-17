@@ -1,6 +1,8 @@
 module
 
 public import CFSG.GH74.Generic.S45.PumpB2
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -10,10 +12,6 @@ open CFSG CFSG.GH74 CFSG.GH74.Generic CFSG.GH74.GLS CFSG.Blueprint Subgroup
 open CFSG.ComponentClassification.OuterAutomorphisms (Outer inner)
 
 section Normal
-
-theorem commute_of_commutator_eq_bot {X : Type*} [Group X] {K L : Subgroup X} (h : ⁅K, L⁆ = ⊥)
-    {a b : X} (ha : a ∈ K) (hb : b ∈ L) : a * b = b * a :=
-  ((Subgroup.mem_centralizer_iff.1 (Subgroup.commutator_eq_bot_iff_le_centralizer.1 h ha)) b hb).symm
 
 theorem component_normal_of_gen4 {X : Type} [Group X] [Finite X] (hX : Gen4 X) {z : X}
     (hzc : ∀ g : X, g * z = z * g) (hz2 : z * z = 1) (hz1 : z ≠ 1)
@@ -25,7 +23,7 @@ theorem component_normal_of_gen4 {X : Type} [Group X] [Finite X] (hX : Gen4 X) {
   have hW1 : ∀ w ∈ W, (∀ u ∈ J, u * w = w * u) → w = 1 := by
     intro w hw hcomm
     have h1 : (⟨w, hw⟩ : ↥W) = 1 :=
-      eq_one_of_central_of_simple hWs hWnab (fun u => Subtype.ext (hcomm u (hWJ u.2)))
+      eq_one_of_central_simple hWs hWnab (fun u => Subtype.ext (hcomm u (hWJ u.2)))
     exact congrArg Subtype.val h1
   have key : ∀ g : X, J.map (MulAut.conj g).toMonoidHom = J := by
     intro g

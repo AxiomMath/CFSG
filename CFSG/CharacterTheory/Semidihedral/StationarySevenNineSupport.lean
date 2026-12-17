@@ -3,6 +3,9 @@ module
 public import CFSG.CharacterTheory.Semidihedral.Principal.FourGroupCosetDegreeBound
 public import CFSG.CharacterTheory.Wreathed.WeightedCentralInvolutionSum
 public import CFSG.CharacterTheory.Semidihedral.ActualSimpleLayerLocalPackage
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -58,28 +61,6 @@ theorem mem_zpowers_of_unique_involution {G : Type*} [Group G] (Q : Subgroup G)
     orderOf_pow_orderOf_div (by rw [hk]; positivity) (by rw [hk]; exact dvd_pow_self 2 hk0)
   rw [← hz _ (Q.pow_mem hu _) hv]
   exact Subgroup.npow_mem_zpowers u _
-
-theorem semidirectProduct_inl_bijective_of_subsingleton {K H : Type*} [Group K] [Group H]
-    [Subsingleton H] (φ : H →* MulAut K) :
-    Function.Bijective (SemidirectProduct.inl : K →* K ⋊[φ] H) :=
-  ⟨SemidirectProduct.inl_injective, fun x =>
-    ⟨x.left, SemidirectProduct.ext rfl (Subsingleton.elim _ _)⟩⟩
-
-theorem exists_nonsquare_unit_of_odd_card (K : Type*) [Field K] [Finite K]
-    (hK : Odd (Nat.card K)) : ∃ a : Kˣ, ¬ IsSquare a := by
-  have : Fintype K := Fintype.ofFinite K
-  have hchar : ringChar K ≠ 2 := by
-    intro h
-    have h2 := (FiniteField.even_card_iff_char_two (F := K)).mp h
-    rw [← Nat.card_eq_fintype_card] at h2
-    exact Nat.not_even_iff_odd.mpr hK (Nat.even_iff.mpr h2)
-  obtain ⟨a, ha⟩ := FiniteField.exists_nonsquare hchar
-  have ha0 : a ≠ 0 := by
-    rintro rfl
-    exact ha ⟨0, by simp⟩
-  refine ⟨Units.mk0 a ha0, fun ⟨v, hv⟩ => ha ⟨v, ?_⟩⟩
-  have h := congrArg Units.val hv
-  simpa using h
 
 theorem sum_norm_sq_le_card_centralizer {G : Type*} [Group G] [Fintype G]
     (basis : FiniteIrreducibleCharacterBasis G) (T : Finset basis.index) (g : G) :
@@ -170,22 +151,6 @@ theorem rational_prime_order_eigenspaces {G W : Type*} [Group G] [AddCommGroup W
     push_cast
     ring
 
-theorem eq_one_or_eq_of_mem_zpowers_of_orderOf_two {X : Type*} [Group X] {s a : X}
-    (hs : orderOf s = 2) (ha : a ∈ Subgroup.zpowers s) : a = 1 ∨ a = s := by
-  obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.mp ha
-  rw [← zpow_mod_orderOf, hs]
-  rcases Int.emod_two_eq_zero_or_one k with h | h
-  · left
-    rw [show (k % ((2 : ℕ) : ℤ)) = 0 from h, zpow_zero]
-  · right
-    rw [show (k % ((2 : ℕ) : ℤ)) = 1 from h, zpow_one]
-
-theorem le_normalizer_map_of_normal {X : Type*} [Group X] (C : Subgroup X) (K : Subgroup C)
-    (hK : K.Normal) : C ≤ Subgroup.normalizer ((K.map C.subtype : Subgroup X) : Set X) := by
-  have h := Subgroup.le_normalizer_map (H := K) C.subtype
-  rw [Subgroup.normalizer_eq_top_iff.mpr hK, ← MonoidHom.range_eq_map, Subgroup.range_subtype] at h
-  exact h
-
 theorem central_product_of_index_two {X : Type*} [Group X] (Cc : Subgroup X)
     (Jc Nc Yc : Subgroup Cc) (hNn : Nc.Normal) (hJn : Jc.Normal) (hY : Yc = Jc ⊔ Nc)
     (hJN : Jc ⊓ Nc = ⊥) (hJcent : Jc ≤ Subgroup.centralizer (Nc : Set Cc))
@@ -240,7 +205,7 @@ theorem central_product_of_index_two {X : Type*} [Group X] (Cc : Subgroup X)
       (Subgroup.zpowers (sc : X) : Set X) * (Jc.map Cc.subtype : Set X) := by
     rw [show JS = Subgroup.zpowers (sc : X) ⊔ Jc.map Cc.subtype from sup_comm _ _]
     exact Subgroup.coe_mul_of_left_le_normalizer_right _ _
-      ((Subgroup.zpowers_le.mpr hsC).trans (le_normalizer_map_of_normal Cc Jc hJn))
+      ((Subgroup.zpowers_le.mpr hsC).trans (s16c11_big_modelb_map_subtype_normalizer Cc Jc hJn))
   have hinf : JS ⊓ Na = ⊥ := by
     rw [eq_bot_iff]
     rintro x ⟨hxJS, hxN⟩
@@ -249,7 +214,7 @@ theorem central_product_of_index_two {X : Type*} [Group X] (Cc : Subgroup X)
       exact hxJS
     obtain ⟨a, ha, _, ⟨j, hj, rfl⟩, rfl⟩ := Set.mem_mul.mp hx
     obtain ⟨y, hy, hyx⟩ := hxN
-    rcases eq_one_or_eq_of_mem_zpowers_of_orderOf_two hs2' ha with rfl | rfl
+    rcases ProperTwoGeneratedCore.involution_zpowers_elements hs2' ha with rfl | rfl
     · rw [one_mul] at hyx
       have hyj : y = j := Subtype.ext hyx
       subst hyj
@@ -286,7 +251,7 @@ theorem central_product_of_index_two {X : Type*} [Group X] (Cc : Subgroup X)
     obtain ⟨c, rfl⟩ := QuotientGroup.mk'_surjective Nc w
     have hcset : (c : X) ∈ ((JS ⊔ Na : Subgroup X) : Set X) := hCle c.2
     rw [Subgroup.coe_mul_of_left_le_normalizer_right _ _
-      (hJSC.trans (le_normalizer_map_of_normal Cc Nc hNn))] at hcset
+      (hJSC.trans (s16c11_big_modelb_map_subtype_normalizer Cc Nc hNn))] at hcset
     obtain ⟨a, ha, _, ⟨b, hb, rfl⟩, hab⟩ := Set.mem_mul.mp hcset
     refine ⟨⟨⟨a, hJSC ha⟩, ha⟩, ?_⟩
     rw [MonoidHom.comp_apply, QuotientGroup.mk'_apply, QuotientGroup.mk'_apply,

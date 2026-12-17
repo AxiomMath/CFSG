@@ -3,6 +3,8 @@ module
 public import CFSG.Quasithin.Recognition.St84.Hyp
 public import CFSG.Quasithin.Recognition.St84.L2Group
 public import CFSG.CharacterTheory.Semidihedral.Local.FourQuaternionAutomorphismsSupport
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
+import CFSG.Shared.ThirdParty.QiuzhenCFSG.BenderSuzuki.External.Huppert.II.theorem_6_14
 
 public section
 
@@ -14,11 +16,6 @@ open scoped MatrixGroups
 variable {V G : Type*} [Group G] [MulAction G V] {Γ : SimpleGraph V} {v : V} {n : ℕ}
   {N : Subgroup G}
 
-
-private theorem eq_of_ne_one_of_card_eq_two {H : Type*} [Group H] (hcard : Nat.card H = 2)
-    {x y : H} (hx : x ≠ 1) (hy : y ≠ 1) : x = y := by
-  obtain ⟨z, hz, hzuniq⟩ := (Nat.card_eq_two_iff' (1 : H)).mp hcard
-  exact (hzuniq x hx).trans (hzuniq y hy).symm
 
 namespace IsLocL2
 
@@ -35,8 +32,8 @@ theorem pCoreOf_eq (hN : IsLocL2 Γ G v n N) :
   refine le_antisymm ?_ ?_
   ·
     have hGvCore : Gv ≤ Subgroup.normalizer (pCoreOf 2 N : Set G) := by
-      have h := CFSG.LieType.BorelTits.normalizer_le_normalizer_map_of_characteristic
-        (H := N) (K := CFSG.pCore 2 N)
+      have h := Holt.General.NoRelevant.normalizer_le_normalizer_map
+        (M := N) (K := CFSG.pCore 2 N)
       simpa [pCoreOf] using hGvN.trans h
     have hnormal : ((pCoreOf 2 N).subgroupOf Gv).Normal :=
       Subgroup.normal_subgroupOf_of_le_normalizer hGvCore
@@ -335,7 +332,7 @@ theorem N_fixes_neighbors_mem_Q (hN : IsLocL2 Γ G v n N)
     have hLcard : Nat.card L = 6 := by
       change Nat.card (PSL(2, GaloisField 2 n)) = 6
       rw [hn1]
-      have h := CFSG.Walter.psl2_even_card (f := 1) (by omega)
+      have h := EvenSporadicStandard.J1Std.WalterArith.card_psl2_two_pow (f := 1) (by omega)
       norm_num at h
       exact h
     have hPermCard : Nat.card (Equiv.Perm Δ) = 6 := by
@@ -493,7 +490,7 @@ theorem card_pointBorel (hN : IsLocL2 Γ G v n N)
     have h := Subgroup.card_mul_index (hN.pointBorel a)
     rwa [hBindex] at h
   have hLfac : Nat.card L = (2 ^ n * (2 ^ n - 1)) * (2 ^ n + 1) := by
-    rw [show L = PSL(2, GaloisField 2 n) from rfl, CFSG.Walter.psl2_even_card (f := n) (by omega)]
+    rw [show L = PSL(2, GaloisField 2 n) from rfl, EvenSporadicStandard.J1Std.WalterArith.card_psl2_two_pow (f := n) (by omega)]
     have hsq : (2 ^ n) ^ 2 - 1 = (2 ^ n - 1) * (2 ^ n + 1) := by
       rw [show (1 : ℕ) = 1 ^ 2 by norm_num, Nat.sq_sub_sq, one_pow, mul_comm]
     rw [hsq]
@@ -1677,7 +1674,7 @@ theorem torus_transitive_on_sylow (hN : IsLocL2 Γ G v n N)
       rw [Subgroup.mem_subgroupOf, Subgroup.mem_subgroupOf] at hyQNS
       simpa [yS] using hyQNS
     have hxyq : (QuotientGroup.mk xS : (S : Subgroup N) ⧸ QNS) = QuotientGroup.mk yS :=
-      eq_of_ne_one_of_card_eq_two hqcard hxq hyq
+      eq_of_ne_one_of_card_two hqcard hxq hyq
     have hdiv : xS / yS ∈ QNS := (QuotientGroup.eq_iff_div_mem.mp hxyq)
     rw [hQNS, Subgroup.mem_subgroupOf, Subgroup.mem_subgroupOf] at hdiv
     refine ⟨1, ?_⟩

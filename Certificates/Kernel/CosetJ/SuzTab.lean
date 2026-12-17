@@ -30,6 +30,7 @@ public import CFSG.Certificates.CosetTableCompactColumns
 public import CFSG.Certificates.Kernel.Spor.RawSound
 public import CFSG.Certificates.NativeSchreierCard
 public import CFSG.Sporadic.Presentation.Common
+import CFSG.Shared.Certificates.WordPresentation
 
 set_option maxRecDepth 400000
 
@@ -52,9 +53,7 @@ open CFSG.CosetTable CFSG.KC.MiscCoset CFSG.Sporadic.Recognition.SuzMultiplier
   CFSG.Sporadic.Schreier.Tits CFSG.Sporadic.Bridge.SuzGPL.Native CFSG.Sporadic.SuzOddCore
 open CFSG.Monster.B.Co2 (Rep eqA_iff rep_idA getElem!_ofFn_nat allLt_iff toLetters)
 
-instance : NeZero gcS := ⟨by decide⟩
-
-private theorem gcS_eq : gcS = 7 := by decide
+public theorem gcS_eq : gcS = 7 := by decide
 
 theorem img_eq : imgWords = SuzTabIT.W.toArray := by
   have h := CFSG.KC.WordsT.wordsT_sound (cs := SuzTabIT.chars) (L := SuzTabIT.W) (by quickRfl)
@@ -131,17 +130,6 @@ theorem countGo_congr {p q : ℕ → Bool} : ∀ n acc, (∀ i < n, p i = q i) �
   | n + 1, acc, h => by
     simp only [CFSG.CosetTable.countBelowAux, h n (by omega)]
     exact countGo_congr n _ fun i hi => h i (by omega)
-
-theorem signedProd_map {G : Type*} [Group G] {m k : ℕ} (σ : Fin m → G) (f : Fin k → Fin m)
-    (w : List (Fin k × Bool)) :
-    signedProd σ (w.map fun l => (f l.1, l.2)) = signedProd (fun h => σ (f h)) w := by
-  induction w with
-  | nil => rfl
-  | cons l w ih => rw [List.map_cons, signedProd_cons, signedProd_cons, ih]
-
-theorem wordIn_eq {G : Type*} [Group G] (k : ℕ) (gs : ℕ → G) (w : List ℤ) :
-    wordIn k gs w = signedProd (fun h : Fin k => gs h) (toLetters k w) := by
-  rw [wordIn, Quiver.SchreierGraph.evalWord, lift_mk_eq_signedProd]
 
 theorem check : suzTabCheck = true := by
   have hpt := Act.pointOK_of_allR CFSG.KAct.SuzTab.all

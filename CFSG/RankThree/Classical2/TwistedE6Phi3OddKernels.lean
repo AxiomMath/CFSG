@@ -29,7 +29,7 @@ theorem odd_natCard_of_isSolvable_normal_of_centralizer_le {D P T : Subgroup G} 
     (hT : D ⊓ Subgroup.centralizer (P : Set G) ≤ T) (hTodd : Odd (Nat.card T))
     (V : Subgroup D) [V.Normal] (hV : Group.IsSolvable V) : Odd (Nat.card V) := by
   have hP' : CFSG.IsQuasisimple (P.subgroupOf D) :=
-    CFSG.LieType.Universal.Unitary.isQuasisimple_of_mulEquiv
+    LocalCores.isQuasisimple_of_mulEquiv
       (Subgroup.subgroupOfEquivOfLe hPD).symm hP
   have := hPn
   refine odd_card_of_isSolvable_normal hP' ?_ hV
@@ -42,11 +42,6 @@ theorem odd_natCard_of_isSolvable_normal_of_centralizer_le {D P T : Subgroup G} 
   have h1 := Subgroup.card_dvd_of_le hle
   rw [Subgroup.card_map_of_injective D.subtype_injective] at h1
   exact Odd.of_dvd_nat hTodd h1
-
-theorem commutator_le_self' (D : Subgroup G) : ⁅D, D⁆ ≤ D :=
-  Subgroup.commutator_le.2 fun a ha b hb => by
-    rw [commutatorElement_def]
-    exact mul_mem (mul_mem (mul_mem ha hb) (inv_mem ha)) (inv_mem hb)
 
 theorem commutator_subgroupOf_normal (D : Subgroup G) : (⁅D, D⁆.subgroupOf D).Normal := by
   have e : ⁅D, D⁆.subgroupOf D = ⁅(⊤ : Subgroup D), ⊤⁆ := by
@@ -286,7 +281,7 @@ theorem phi3_torus_centralizers [IsAlgClosure K Ω] {ℓ f : ℕ} (hℓ : ℓ.Pr
   · exact odd_natCard_of_le_of_odd (hreg h0).2 hTodd V
   · obtain ⟨-, hqs, -, -, hDD, -, hC⟩ := hA2 h1
     have hDD' : ⁅D, D⁆ = Qθ := hDD
-    have hPD : Qθ ≤ D := hDD' ▸ commutator_le_self' D
+    have hPD : Qθ ≤ D := hDD' ▸ Subgroup.commutator_le_self D
     have hPn : (Qθ.subgroupOf D).Normal := hDD' ▸ commutator_subgroupOf_normal D
     exact odd_natCard_of_isSolvable_normal_of_centralizer_le hPD hPn hqs hC hTodd V hV
   · obtain ⟨-, -, -, -, hqs, -, hres, -, hC⟩ := hA2A2 h2

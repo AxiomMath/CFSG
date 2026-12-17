@@ -13,19 +13,12 @@ section BlockQuot
 
 variable {G : Type} [Group G]
 
-theorem blockU_le_block (K₀ : Subgroup G) : blockU K₀ ≤ K₀ := by
-  rw [blockU, Subgroup.commutator_le]
-  intro a ha b hb
-  have ha' : a ∈ K₀ := C1.blockQ_le K₀ ha
-  rw [commutatorElement_def]
-  exact K₀.mul_mem (K₀.mul_mem (K₀.mul_mem ha' hb) (K₀.inv_mem ha')) (K₀.inv_mem hb)
-
 instance normal_blockZ_subgroupOf (K₀ : Subgroup G) :
     ((blockZ K₀).subgroupOf (blockU K₀)).Normal where
   conj_mem n hn g := by
     rw [Subgroup.mem_subgroupOf] at hn ⊢
     have hc : (g : G) * n = n * g :=
-      Subgroup.mem_centralizer_iff.mp hn.2 (g : G) (blockU_le_block K₀ g.2)
+      Subgroup.mem_centralizer_iff.mp hn.2 (g : G) (HardMathSupport.Curtis.Proving.blockU_le_L K₀ g.2)
     have e : ((g * n * g⁻¹ : ↥(blockU K₀)) : G) = (n : G) := by
       simp only [Subgroup.coe_mul, Subgroup.coe_inv]
       rw [hc, mul_inv_cancel_right]
@@ -50,7 +43,7 @@ theorem blockQuot_comm {K₀ : Subgroup G} (hshort : IsShort2 K₀) (a b : block
     | H w =>
       rw [← QuotientGroup.mk_mul, ← QuotientGroup.mk_mul]
       congr 1
-      exact Subtype.ext (C1.blockU_comm hshort _ u.2 _ (C1.blockU_le_blockQ hshort w.2))
+      exact Subtype.ext (C1.blockU_comm hshort _ u.2 _ (Ch4.G2Ru.blockU_le_blockQ hshort w.2))
 
 variable [Finite G]
 
@@ -162,7 +155,7 @@ theorem fixed_eq_one_of_short {K₀ : Subgroup G} (hshort : IsShort2 K₀)
     have h2 : q ⟨_, hyU⟩ = blockQuotAct K₀ ⟨ℓ, hℓ⟩ (q ⟨x, hxU⟩) := h1.symm
     rw [h2, ← hk, map_zpow, hn]
   have hK₀W : K₀ ≤ Subgroup.normalizer (W : Set G) := fun ℓ hℓ =>
-    B6.mem_normalizer_of_forall_mem (hconj ℓ hℓ) fun x hx => by
+    r5e_mem_normalizer_of_conj (hconj ℓ hℓ) fun x hx => by
       have := hconj ℓ⁻¹ (K₀.inv_mem hℓ) x hx
       rwa [inv_inv] at this
   obtain ⟨u, rfl⟩ := QuotientGroup.mk_surjective n
@@ -204,7 +197,7 @@ theorem closing_data_blockU (h1222 : Stmt12_2_2)
   obtain ⟨he2U, -⟩ := S.e2_q_mem_blockU h1222 h517 hK₀G hK₀p hTK₀ hchar hLvK₀ hy₀ hy₀N hτ₀
   refine ⟨hcommA, he2U, fun y hy => (Subgroup.mem_normalizer_iff.mp (hKU (hLvK₀ hy)) _).mp he2U,
     C1.blockU_sq hshort, fun x hx x' hx' => C1.blockU_comm hshort x hx x'
-      (C1.blockU_le_blockQ hshort hx')⟩
+      (Ch4.G2Ru.blockU_le_blockQ hshort hx')⟩
 
 theorem false_of_blockModel (h1222 : Stmt12_2_2)
     (h517 : Stmt5_1_7_one) (h132two : Stmt13_3_2_two) (h132fsu : Stmt13_3_2_three_fsu)

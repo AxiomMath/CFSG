@@ -1,6 +1,8 @@
 module
 
 public import CFSG.RankThree.GF2n.Tim79a34QaFacts
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Shared.Mathlib.SetTheory.Cardinal.Finite_4
 
 public section
 
@@ -13,31 +15,6 @@ open Matrix
 open scoped commutatorElement
 
 variable {G : Type} [Group G] [Finite G]
-
-omit [Finite G] in
-theorem card_sup_of_commute_eq_bot {A B : Subgroup G}
-    (hc : ∀ a ∈ A, ∀ b ∈ B, a * b = b * a) (hi : A ⊓ B = ⊥) :
-    Nat.card ↥(A ⊔ B) = Nat.card ↥A * Nat.card ↥B := by
-  have hrange : (MonoidHom.noncommCoprod A.subtype B.subtype
-      fun a b => show Commute (A.subtype a) (B.subtype b) from hc a a.2 b b.2).range = A ⊔ B := by
-    rw [MonoidHom.noncommCoprod_range, Subgroup.range_subtype, Subgroup.range_subtype]
-  have hinj : Function.Injective (MonoidHom.noncommCoprod A.subtype B.subtype
-      fun a b => show Commute (A.subtype a) (B.subtype b) from hc a a.2 b b.2) := by
-    rintro ⟨a1, b1⟩ ⟨a2, b2⟩ h
-    have h' : (a1 : G) * (b1 : G) = (a2 : G) * (b2 : G) := h
-    have hab : (a2 : G)⁻¹ * (a1 : G) = (b2 : G) * (b1 : G)⁻¹ := by
-      calc (a2 : G)⁻¹ * (a1 : G) = (a2 : G)⁻¹ * ((a1 : G) * (b1 : G)) * (b1 : G)⁻¹ := by group
-        _ = (a2 : G)⁻¹ * ((a2 : G) * (b2 : G)) * (b1 : G)⁻¹ := by rw [h']
-        _ = (b2 : G) * (b1 : G)⁻¹ := by group
-    have hmem : (a2 : G)⁻¹ * (a1 : G) ∈ A ⊓ B := by
-      refine Subgroup.mem_inf.mpr ⟨A.mul_mem (A.inv_mem a2.2) a1.2, ?_⟩
-      rw [hab]
-      exact B.mul_mem b2.2 (B.inv_mem b1.2)
-    rw [hi, Subgroup.mem_bot, inv_mul_eq_one] at hmem
-    have hb : (b2 : G) * (b1 : G)⁻¹ = 1 := by rw [← hab, hmem, inv_mul_cancel]
-    rw [mul_inv_eq_one] at hb
-    exact Prod.ext (Subtype.ext hmem.symm) (Subtype.ext hb.symm)
-  rw [← hrange, Nat.card_congr (MonoidHom.ofInjective hinj).toEquiv.symm, Nat.card_prod]
 
 theorem parrottHyp_of_caseV (hO : OMinusSixTwoAutPSp43Statement) (hH : NTStrothHypStatement)
     (h11a : Lemma11aStatement) (h11b : Lemma11bStatement) (h12 : Lemma12Statement)
@@ -83,7 +60,7 @@ theorem parrottHyp_of_caseV (hO : OMinusSixTwoAutPSp43Statement) (hH : NTStrothH
     rw [hQP]
     exact hPcard
   have hEcard : Nat.card ↥E = 2 := by
-    have hprod := card_sup_of_commute_eq_bot (A := E) (B := F)
+    have hprod := card_sup_eq_mul (A := E) (B := F)
       (fun e he f hf => hE.commute e he f hf) hE.inf_eq_bot
     rw [hE.sup_eq, hQa, hQcard, hFcard] at hprod
     have h2 : Nat.card ↥E * 2 ^ 9 = 2 * 2 ^ 9 := hprod.symm.trans (by norm_num)

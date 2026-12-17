@@ -3,6 +3,7 @@ module
 public import CFSG.GroupTheory.AschbacherBlock
 import CFSG.Foundations.QuasisimpleMulEquiv
 import CFSG.LocalAnalysis.StandardType.GGRootNormInner
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -38,11 +39,6 @@ private theorem map_oResidualTwo_eq_abm {G G' : Type*} [Group G] [Group G']
   rw [hid] at h
   simpa using h
 
-private theorem oResidualTwo_eq_top_of_mulEquiv_abm {G G' : Type*} [Group G] [Group G']
-    (e : G ≃* G') (h : oResidualTwo G = ⊤) : oResidualTwo G' = ⊤ := by
-  rw [← map_oResidualTwo_eq_abm e, h]
-  exact Subgroup.map_top_of_surjective _ e.surjective
-
 private theorem quotient_of_mulEquiv_abm {G G' : Type*} [Group G] [Group G']
     (e : G ≃* G') (h : IsQuasisimple (G ⧸ pCore 2 G) ∨
       ((Nat.card (G ⧸ pCore 2 G)).Prime ∧ Odd (Nat.card (G ⧸ pCore 2 G)))) :
@@ -66,7 +62,7 @@ private lemma restrictEquiv_ker_comp_abm {G G' : Type} [Group G] [Group G'] (e :
       (Y₀.map e.toMonoidHom).subgroupOf (X.map e.toMonoidHom) := by
   rw [← MonoidHom.comap_ker ψ (e.subgroupMap X).symm.toMonoidHom, hker,
     Subgroup.comap_equiv_eq_map_symm', ← Subgroup.equivMapOfInjective_coe_mulEquiv X e]
-  exact CFSG.StandardType.GGRootNorm.map_subgroupOf_equivMapOfInjective
+  exact map_subgroupOf_equivMapOfInjective_ea7b
     e.toMonoidHom e.injective X Y₀
 
 private theorem isNaturalSLTwoFactor_map_abm {G G' : Type} [Group G] [Group G']
@@ -221,7 +217,7 @@ theorem isAschbacherBlockGomi_of_mulEquiv {B : Type} [Group B] {B' : Subgroup Y'
     (hcomm : ⁅pCore 2 Y', B'⁆ ≤ omegaOneCenterIn (pCore 2 Y')) :
     IsAschbacherBlockGomi B' := by
   obtain ⟨X, Y₀, hXn, hY₀n, hY₀X, hXP, hY₀Z, hUX, hmin, hnc, hnat⟩ := hchief
-  exact ⟨hsub, oResidualTwo_eq_top_of_mulEquiv_abm e hres, quotient_of_mulEquiv_abm e hq,
+  exact ⟨hsub, CGT.PushingUpLit.oResidualTwo_eq_top_of_mulEquiv e hres, quotient_of_mulEquiv_abm e hq,
     chief_of_mulEquiv_abm e hXn hY₀n hY₀X hXP hY₀Z hUX hmin hnc hnat, hcomm⟩
 
 theorem IsAschbacherBlockGomi.of_mulEquiv {B : Subgroup Y} {B' : Subgroup Y'}

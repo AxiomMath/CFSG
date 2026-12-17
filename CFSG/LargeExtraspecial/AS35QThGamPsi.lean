@@ -28,7 +28,7 @@ theorem eq_one_of_mem_center_SU5 {g : SUid frob 5} (hg : g ∈ Subgroup.center (
     rw [zero_pow (by norm_num)] at hdet
     exact zero_ne_one hdet
   have h2 : c ^ 2 = 1 := by
-    rw [← hdet, show c ^ 5 = c ^ 3 * c ^ 2 by ring, pow_three_K hc0, one_mul]
+    rw [← hdet, show c ^ 5 = c ^ 3 * c ^ 2 by ring, LocalAnalysis.RankThreeTheoremC.uni_cube hc0, one_mul]
   have hc1 := eq_one_of_sq_K h2
   refine ext_smul _ fun v => ?_
   rw [hc, hc1, one_smul, one_smul]

@@ -225,7 +225,8 @@ theorem exists_eigen_two (h : UnitaryFieldData p f K) (hp3 : p ≠ 3)
   have hprod := cube_factor hμ hω1 hω hA
   have hker : LinearMap.ker (Matrix.toLin' (A - μ • 1) ∘ₗ
       (Matrix.toLin' (A - (μ * ω) • 1) ∘ₗ Matrix.toLin' (A - (μ * ω ^ 2) • 1))) = ⊤ := by
-    rw [← Matrix.toLin'_mul, ← Matrix.toLin'_mul, ← Matrix.mul_assoc, hprod, map_zero,
+    simp only [Matrix.toLin'_apply']
+    rw [← Matrix.mulVecLin_mul, ← Matrix.mulVecLin_mul, ← Matrix.mul_assoc, hprod, Matrix.mulVecLin_zero,
       LinearMap.ker_zero]
   have h4 := finrank_ker_comp_le (Matrix.toLin' (A - μ • 1))
     (Matrix.toLin' (A - (μ * ω) • 1) ∘ₗ Matrix.toLin' (A - (μ * ω ^ 2) • 1))
@@ -288,7 +289,7 @@ theorem exists_isotropic_invariant_four (h : UnitaryFieldData p f K) (hp3 : p �
   set E := LinearMap.ker (Matrix.toLin' ((A : Matrix (Fin 4) (Fin 4) K) - ν • 1)) with hEdef
   have hmemE : ∀ x, x ∈ E ↔ (A : Matrix (Fin 4) (Fin 4) K) *ᵥ x = ν • x := by
     intro x
-    rw [hEdef, LinearMap.mem_ker, Matrix.toLin'_apply, Matrix.sub_mulVec, Matrix.smul_mulVec,
+    rw [hEdef, LinearMap.mem_ker, Matrix.toLin'_apply', Matrix.mulVecLin_apply, Matrix.sub_mulVec, Matrix.smul_mulVec,
       Matrix.one_mulVec, sub_eq_zero]
   have hAinv : ∀ x, (A : Matrix (Fin 4) (Fin 4) K) *ᵥ x = ν • x →
       ((A⁻¹ : GL (Fin 4) K) : Matrix (Fin 4) (Fin 4) K) *ᵥ x = ν⁻¹ • x := by

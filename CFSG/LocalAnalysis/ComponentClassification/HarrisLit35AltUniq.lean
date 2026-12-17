@@ -2,6 +2,8 @@ module
 
 public import CFSG.Fischer.Classification.Recognition.PSU6
 public import CFSG.LocalAnalysis.ComponentClassification.HarrisLit35AltLarge
+import CFSG.Mathlib.GroupTheory.IsPerfect
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public noncomputable section
 
@@ -9,21 +11,6 @@ namespace CFSG.ComponentClassification.HarrisLit.L35
 
 open CFSG Subgroup Equiv Equiv.Perm GrSLit.L34Facts CFSG.ComponentClassification.GSThmB.Catalog82A10
 open scoped commutatorElement Pointwise
-
-theorem commutator_sup_center_le {Y : Type} [Group Y] (H : Subgroup Y) :
-    ⁅H ⊔ center Y, H ⊔ center Y⁆ ≤ ⁅H, H⁆ := by
-  rw [Subgroup.commutator_le]
-  intro a ha b hb
-  have hset := Subgroup.mul_normal H (center Y)
-  have ha' : a ∈ (H : Set Y) * (center Y : Set Y) := hset ▸ ha
-  have hb' : b ∈ (H : Set Y) * (center Y : Set Y) := hset ▸ hb
-  obtain ⟨x, hx, c, hc, rfl⟩ := ha'
-  obtain ⟨y, hy, d, hd, rfl⟩ := hb'
-  have hxc : x * c = c * x := (mem_center_iff.mp hc x)
-  have hyd : y * d = d * y := (mem_center_iff.mp hd y)
-  show ⁅x * c, y * d⁆ ∈ ⁅H, H⁆
-  rw [hxc, hyd, N36.commutatorElement_center_mul hc hd]
-  exact commutator_mem_commutator hx hy
 
 namespace Config
 
@@ -74,7 +61,7 @@ theorem eq_layerIn (h : Config G p w v L K) {m : ℕ}
         rintro ⟨_, ⟨k, hk, rfl⟩⟩
         exact ⟨⟨k, hk⟩, rfl⟩
       have hJp : Group.IsPerfect ↥J := hJ.2.2.1
-      exact commutator_self_of_isPerfect (Group.IsPerfect.ofSurjective (f := g) hg)
+      exact RankThree.PartTwo.Sec6.commutator_self_eq_of_isPerfect (Group.IsPerfect.ofSurjective (f := g) hg)
     have h2 : Jt ≤ Lt := by
       rw [← hJtperf]
       refine (commutator_mono h1 h1).trans ((commutator_sup_center_le Lt).trans ?_)
@@ -88,7 +75,7 @@ theorem eq_layerIn (h : Config G p w v L K) {m : ℕ}
       exact Subgroup.map_le_iff_le_comap.mp h2
     set O' : Subgroup ↥C := ((pPrimeCore 2 ↥K).map K.subtype).subgroupOf C with hO'
     have hO'le : O' ≤ pPrimeCore 2 ↥C := by
-      refine le_pPrimeCore_of_normal_coprime ⟨fun x hx c => ?_⟩ ?_
+      refine LocalAnalysis.ComponentInitial.le_pPrimeCore ⟨fun x hx c => ?_⟩ ?_
       · rw [hO', mem_subgroupOf] at hx ⊢
         obtain ⟨o, ho, hoe⟩ := hx
         refine ⟨⟨c, (c.2).1⟩ * o * ⟨c, (c.2).1⟩⁻¹,
@@ -130,8 +117,8 @@ theorem eq_layerIn (h : Config G p w v L K) {m : ℕ}
         have := congrArg Subtype.val hlo
         simpa using this.symm
       rw [hxeq]
-      refine mul_mem (mem_sup_left (mem_subgroupOf.mpr (mem_subgroupOf.mp hl)))
-        (mem_sup_right (hO'le ?_))
+      refine mul_mem (Subgroup.mem_sup_left (mem_subgroupOf.mpr (mem_subgroupOf.mp hl)))
+        (Subgroup.mem_sup_right (hO'le ?_))
       rw [hO', mem_subgroupOf]
       exact ⟨o, ho, rfl⟩
     have h5 : J'.map f ≤ (L.subgroupOf C).map f := by
@@ -146,7 +133,7 @@ theorem eq_layerIn (h : Config G p w v L K) {m : ℕ}
     have hsub : ((J'.map f).subgroupOf ((L.subgroupOf C).map f)).IsSubnormal :=
       hJc.2.subgroupOf
     have heq : J'.map f = (L.subgroupOf C).map f := by
-      rcases LocalAnalysis.ComponentInitial.quasisimple_subnormal_subgroups hLcm.1 hsub with
+      rcases Monster.B.CTIB.subnormal_eq_top_or_le_center hLcm.1 hsub with
         ht | hc
       · refine le_antisymm h5 fun y hy => ?_
         have h7 : (⟨y, hy⟩ : ↥((L.subgroupOf C).map f)) ∈

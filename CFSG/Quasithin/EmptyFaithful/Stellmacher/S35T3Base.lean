@@ -3,6 +3,7 @@ module
 public import CFSG.Quasithin.EmptyFaithful.Stellmacher.S35Stmt2
 public import CFSG.Quasithin.EmptyFaithful.Stellmacher.S35Defs
 public import CFSG.Quasithin.EmptyFaithful.Stellmacher.S35Std3
+import CFSG.Mathlib.GroupTheory.Index
 
 public section
 
@@ -56,15 +57,15 @@ theorem four_le_relIndex_Pz (hS : Sit H M S) (hII : CaseII H M) {β l δ : Geo H
     (hβ : vtype β = false) (hl : l ∈ nbrs β) (hδ : δ ∈ nbrs l) (hne : δ ≠ β) {K : Subgroup G}
     (hVK : Vn β ≤ K) (hKW : K.relIndex (Wl l) = 2) :
     4 ≤ (Vn β).relIndex (K ⊓ (Vn δ ⊔ Vn β)) := by
-  have hlS3 : vtype l = true := Std.vtype_nbr_S5 hβ hl
-  have hδ5 : vtype δ = false := Std.vtype_nbr_S3 hlS3 hδ
+  have hlS3 : vtype l = true := S34.cii_vtype_true hβ hl
+  have hδ5 : vtype δ = false := Kleidman.F204.vtype_nbr_false hlS3 hδ
   have hlδ : l ∈ nbrs δ := Std.mem_nbrs_symm.mp hδ
   have hint : Vn δ ⊓ Vn β = Zv l := hII δ l β hδ5 hlδ hl (Ne.symm hne)
   have h1 : (Vn δ ⊓ Vn β).relIndex (Vn δ) = (Vn β).relIndex (Vn δ ⊔ Vn β) :=
-    relIndex_inf_eq_relIndex_sup (Vn_le_normalizer hS hl hδ hne)
+    relIndex_inf_eq_of_le_normalizer (Vn_le_normalizer hS hl hδ hne)
   rw [hint] at h1
   have h2 := Subgroup.relIndex_mul_card (H := Zv l) (K := Vn δ)
-  rw [inf_eq_left.mpr (Std.Zv_le_Vn hlδ), hS.cardZ3 l hlS3] at h2
+  rw [inf_eq_left.mpr (S34.Zv_le_Vn_nbr hlδ), hS.cardZ3 l hlS3] at h2
   have h32 := thirtytwo_le_card_Vn hS hδ5
   have hA8 : 8 ≤ (Vn β).relIndex (Vn δ ⊔ Vn β) := by omega
   have hAW : Vn δ ⊔ Vn β ≤ Wl l :=

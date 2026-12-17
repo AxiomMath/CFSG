@@ -3,6 +3,8 @@ module
 public import CFSG.GH74.GLS.C3.Layer1.Th2BalLocal
 public import CFSG.GH74.GLS.C3.Layer1.Th2BalL2Core
 public import CFSG.GH74.GLS.Prop27.Balance
+import CFSG.Mathlib.Algebra.Ring.Parity
+import CFSG.Shared.Mathlib.Data.Nat.Prime.Basic
 
 public section
 
@@ -12,19 +14,6 @@ open Subgroup CFSG CFSG.GH74.GLS CFSG.GH74.GLS.IVK CFSG.GH74.GLS.IVK.Proofs2
   CFSG.ClassicalInvolution.Balance
 
 section Generic
-
-theorem isElementaryAbelian_two_of_sq {G : Type*} [Group G] (A : Subgroup G)
-    (h : ∀ x ∈ A, x * x = 1) : IsElementaryAbelian 2 ↥A :=
-  { toIsMulCommutative := ⟨⟨fun a b => by
-      apply Subtype.ext
-      have hab : ((a : G) * b)⁻¹ = (a : G) * b :=
-        inv_eq_of_mul_eq_one_right (h _ (A.mul_mem a.2 b.2))
-      rw [mul_inv_rev, inv_eq_of_mul_eq_one_right (h _ a.2),
-        inv_eq_of_mul_eq_one_right (h _ b.2)] at hab
-      exact hab.symm⟩⟩
-    exponent_dvd_p := Monoid.exponent_dvd_iff_forall_pow_eq_one.2 (fun g => by
-      apply Subtype.ext
-      simpa [pow_two] using h g g.2) }
 
 theorem exists_two_ne_one {G : Type*} [Group G] [Finite G] (hG : 3 ≤ Nat.card G) :
     ∃ a b : G, a ≠ 1 ∧ b ≠ 1 ∧ a ≠ b := by
@@ -178,10 +167,10 @@ theorem ivk_10_2L_diag {F : Type} [Field F] [Finite F] (hF : L2Field F)
     · have hu : orderOf u = 2 := orderOf_eq_prime hu2 hu1
       obtain ⟨a, ha⟩ := exists_two_pow_card_centralizer hF hfm e hu
       have hle' : W' ≤ centralizer ({u} : Set K) := by
-        rw [← Lemma118.fixedSubgroup_conj]
+        rw [← Stage2.Signalizer.Odd87.fixedSubgroup_conj_eq_centralizer]
         exact hle
       have hdvd : Nat.card ↥W' ∣ 2 ^ a := ha ▸ Subgroup.card_dvd_of_le hle'
-      exact hne (Subgroup.card_eq_one.1 (Lemma118.odd_dvd_two_pow hodd hdvd))
+      exact hne (Subgroup.card_eq_one.1 (Quasithin.SBc15.L3.odd_dvd_two_pow hodd hdvd))
   · refine ⟨?_, hyInn⟩
     by_contra hyD
     obtain ⟨-, ⟨ρ⟩⟩ := exists_equiv_perm4_fixedSubgroup hF hfm e N hy2 hyD

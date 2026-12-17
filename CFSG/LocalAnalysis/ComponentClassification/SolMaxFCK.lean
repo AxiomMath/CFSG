@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentClassification.SolMaxFCJ
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.Mathlib.GroupTheory.Sylow_2
 
 public section
 
@@ -35,7 +37,7 @@ theorem exists_split_conj [Finite X] {E M Q Sc : Subgroup X}
     le_normalizer_of_sylow_kernel hHN hQK hQcard hQS hSH hS2 hxS
   set B₀ := Q ⊔ zpowers x with hB₀def
   have hB₀2 : IsPGroup 2 B₀ :=
-    hQ2.to_sup_of_normal_left' (isPGroup_zpowers_of_mul_self hx2) (zpowers_le.mpr hxNQ)
+    hQ2.to_sup_of_normal_left' (isPGroup_two_zpowers_of_mul_self hx2) (zpowers_le.mpr hxNQ)
   have hB₀H : B₀ ≤ H := sup_le (hQK.trans inf_le_left) (zpowers_le.mpr (hSH hxS))
   have hB₀N : B₀ ≤ normalizer (M : Set X) := hB₀H.trans hHN
   have hb : ∀ (y : X) (hy : y ∈ B₀),
@@ -81,7 +83,7 @@ theorem exists_split_conj [Finite X] {E M Q Sc : Subgroup X}
   have hB₁2 : IsPGroup 2 B₁ := hB₀2.to_sup_of_normal_left' hx₂2
     (zpowers_le.mpr (Subgroup.centralizer_le_normalizer (B₀ : Set X) hx₂C))
   have hB₁H : B₁ ≤ H := sup_le hB₀H (zpowers_le.mpr (hMH hx₂M))
-  obtain ⟨h, hhH, hh⟩ := exists_conj_le_of_card_eq_of_le hSH hScard hB₁H hB₁2
+  obtain ⟨h, hhH, hh⟩ := NineE32.exists_conj_le_of_card hSH hScard hB₁H hB₁2
   have hhN : h ∈ normalizer (M : Set X) := hHN hhH
   have hQB₁ : Q ≤ B₁ := le_sup_left.trans le_sup_left
   have hhQ : ∀ y ∈ Q, h * y * h⁻¹ ∈ Q := fun y hy => by
@@ -98,11 +100,11 @@ theorem exists_split_conj [Finite X] {E M Q Sc : Subgroup X}
     obtain ⟨z, hz, rfl⟩ := hy
     simpa [MulAut.conj_apply, mul_assoc] using hz
   set mm := h * x₂ * h⁻¹ with hmmdef
-  have hx''S : h * x * h⁻¹ ∈ Sc := hh x (mem_sup_left (mem_sup_right (mem_zpowers x)))
-  have hmmS : mm ∈ Sc := hh x₂ (mem_sup_right (mem_zpowers x₂))
+  have hx''S : h * x * h⁻¹ ∈ Sc := hh x (Subgroup.mem_sup_left (Subgroup.mem_sup_right (mem_zpowers x)))
+  have hmmS : mm ∈ Sc := hh x₂ (Subgroup.mem_sup_right (mem_zpowers x₂))
   have hmmM : mm ∈ M := (mem_normalizer_iff.mp hhN x₂).mp hx₂M
   have hmmC : ∀ y ∈ Q, y * mm = mm * y := fun y hy => by
-    have h1 := mem_centralizer_iff.mp hx₂C (h⁻¹ * y * h) (mem_sup_left (hhQ' y hy))
+    have h1 := mem_centralizer_iff.mp hx₂C (h⁻¹ * y * h) (Subgroup.mem_sup_left (hhQ' y hy))
     rw [hmmdef]
     calc y * (h * x₂ * h⁻¹) = h * ((h⁻¹ * y * h) * x₂) * h⁻¹ := by group
       _ = h * (x₂ * (h⁻¹ * y * h)) * h⁻¹ := by rw [h1]

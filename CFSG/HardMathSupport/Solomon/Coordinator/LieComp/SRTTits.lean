@@ -11,7 +11,7 @@ namespace CFSG.HardMathSupport.Solomon.Coordinator.LieComp
 
 open CFSG.HardMathSupport.Solomon.Coordinator
 open CFSG.Sporadic.Schreier.Tits
-open CFSG.HardMathSupport.Dickson.SuzukiReeB (exists_eq_conj_of_mem_range fixSubgroup_conj)
+open CFSG.HardMathSupport.Dickson.SuzukiReeB (exists_eq_conj_of_mem_range)
 
 section Tits
 
@@ -33,8 +33,8 @@ theorem isSolvable_fixSubgroup_tits (hv : TauCeti.LieTypeIndex.tits.Valid) {S : 
     titsD_mem_inner_of_pow_eq_one hp hp2 hβ'
   obtain ⟨x, hx, hxp, hx1⟩ := exists_eq_conj_of_mem_range hZ hmem hβ' hβ1'
   refine SRT.isSolvable_fixSubgroup_of_congr e β ?_
-  rw [hx, fixSubgroup_conj]
-  exact isSolvable_centralizer_titsD hp hp2 hxp hx1
+  rw [hx, b3Lie_fixSubgroup_conj]
+  exact isSolvable_centralizer_of_orderOf_prime hp hp2 hxp hx1
 
 theorem srtOut_tits (hv : TauCeti.LieTypeIndex.tits.Valid) {S : Type} [Group S]
     [Finite S] [IsSimpleGroup S] (hnc : ∃ a b : S, a * b ≠ b * a)

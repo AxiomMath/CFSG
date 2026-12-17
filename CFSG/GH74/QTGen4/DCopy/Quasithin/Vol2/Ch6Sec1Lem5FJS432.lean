@@ -2,6 +2,8 @@ module
 
 public import CFSG.GH74.QTGen4.DCopy.Quasithin.Vol2.Ch6Sec1Lem5FGS432
 public import CFSG.Quasithin.Vol2.Ch6Sec1Lem5FJ
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.Mathlib.GroupTheory.PGroup
 
 public section
 namespace CFSG.Quasithin.H13
@@ -86,7 +88,7 @@ theorem false_of_le_factor_ch615_F4 (h432 : Stmt4_3_2_F4) (c : Cx615C G T M L V 
       (fun p hp hp2 x hx y hy hxp hyp hxy hx1 =>
         c.mem_zpowers_of_autI_borelL_prime_ch615 hU hp hp2 hx hy hxp hyp hxy hx1) hDc
     obtain ⟨w, hwF, hw1, hwT⟩ := exists_fix_ch615 IntMod.sq_eq_one (c.isPGroup_autI_ch615 hU)
-      hfix fun t ht w hw => mem_fixV_of_conj_ch615 (hTF ht) hw
+      hfix fun t ht w hw => fixV_apply_mem_of_mem_normalizer (hTF ht) hw
     exact c.false_of_fix_ch615_F4 h432 hU hD hw1 hwT (fun k hk => hwF k (hKF hk)) hdD hd1
       (hwF d hdF)
   ·
@@ -104,7 +106,7 @@ theorem false_of_le_factor_ch615_F4 (h432 : Stmt4_3_2_F4) (c : Cx615C G T M L V 
       have := hS.isPGroup.isNilpotent
       infer_instance
     have hRs : Group.IsSolvable ↥(autI hU (oTwoUpper H) ⊔ (autI hU T ⊓ F)) :=
-      A3.isSolvable_sup_of_le_normalizer hTK
+      B1Red.isSolvable_sup_of_isSolvable_of_le_normalizer hTK
     have hnorm := hBor _ hS _ le_sup_right (sup_le hKF inf_le_right) hRs
     have hKT : autI hU (oTwoUpper H) ≤ autI hU T ⊓ F := by
       refine hKJ.trans (Subgroup.commutator_le.mpr fun k hk s hs => ?_)
@@ -114,7 +116,7 @@ theorem false_of_le_factor_ch615_F4 (h432 : Stmt4_3_2_F4) (c : Cx615C G T M L V 
     apply hKne
     rw [eq_bot_iff]
     refine hKle ⊥ fun y hy hyo => ?_
-    exact Subgroup.mem_bot.mpr (eq_one_of_odd_of_mem_l32_ch615 hS.isPGroup (hKT hy) hyo)
+    exact Subgroup.mem_bot.mpr (eq_one_of_odd_of_mem hS.isPGroup (hKT hy) hyo)
 
 end Cx615C
 

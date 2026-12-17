@@ -123,13 +123,13 @@ theorem false_of_prime_dvd {G : Type*} [Group G] [Finite G] (E N : Subgroup G)
     ext x
     rw [pow_one, Equiv.Perm.one_apply, hσk, ← hg', pow_orderOf_eq_one]
     simp
-  have hmodeq := Equiv.Perm.card_compl_support_modEq (p := p) (n := 1) hσp
+  have hmodeq := Equiv.Perm.card_compl_supportFinset_modEq (p := p) (n := 1) hσp
   set C : Subgroup G := E ⊓ Subgroup.centralizer ({(g : G)} : Set G) with hC
-  have hfix : ∀ x : E, x ∈ σ.supportᶜ ↔ (g : G) * x = x * (g : G) := by
+  have hfix : ∀ x : E, x ∈ σ.supportFinsetᶜ ↔ (g : G) * x = x * (g : G) := by
     intro x
-    rw [Finset.mem_compl, Equiv.Perm.mem_support, not_not, Subtype.ext_iff]
+    rw [Finset.mem_compl, Equiv.Perm.mem_supportFinset_iff, not_not, Subtype.ext_iff]
     exact mul_inv_eq_iff_eq_mul
-  have hCcard : σ.supportᶜ.card = Nat.card C := by
+  have hCcard : σ.supportFinsetᶜ.card = Nat.card C := by
     rw [← Nat.card_eq_finsetCard]
     refine Nat.card_congr
       { toFun := fun x => ⟨(x.1 : G), x.1.2, Subgroup.mem_centralizer_singleton_iff.2

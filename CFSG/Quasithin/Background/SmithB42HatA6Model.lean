@@ -4,6 +4,8 @@ public import CFSG.Quasithin.Background.SmithB42HatA6Coord
 public import CFSG.Quasithin.Vol2.Ch12Sec2OrbitStmts
 public import CFSG.Quasithin.Background.SmithB42Alt7Fix
 public import CFSG.Quasithin.Background.B4ModelsAction
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Alternating_2
 
 public section
 
@@ -20,12 +22,12 @@ theorem quasisimple_card {X : Type*} [Group X] (hperf : Group.IsPerfect X)
     CFSG.IsQuasisimple X ∧ Nat.card X = 1080 := by
   have hs6 : IsSimpleGroup (alternatingGroup (Fin 6)) := alternatingGroup.isSimpleGroup (by simp)
   refine ⟨⟨hperf, e.isSimpleGroup, ?_⟩, ?_⟩
-  · obtain ⟨a, b, hab⟩ := H13.alternatingGroup_nonabelian (n := 6) (by norm_num)
+  · obtain ⟨a, b, hab⟩ := alternatingGroup_nonabelian (n := 6) (by norm_num)
     refine ⟨e.symm a, e.symm b, fun h => hab ?_⟩
     have := congrArg e h
     simpa using this
   · rw [Subgroup.card_eq_card_quotient_mul_card_subgroup (Subgroup.center X),
-      Nat.card_congr e.toEquiv, H13.card_alternatingGroup_fin 6 (by norm_num), hZ]
+      Nat.card_congr e.toEquiv, Vol2.Ch10.SecA.card_alt 6 (by norm_num), hZ]
     decide
 
 theorem exists_center_fpf [Finite V] (hsq2 : ∀ v : V, v ^ 2 = 1) (hV : Nat.card V = 2 ^ 6)

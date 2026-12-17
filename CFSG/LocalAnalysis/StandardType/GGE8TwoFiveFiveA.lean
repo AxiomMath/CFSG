@@ -184,10 +184,10 @@ private theorem e8f5a_j1_qform_pos
     {x : Fin Tag.E8.rank → ℚ} (hx : x ≠ 0) : 0 < e8f5a_j1_qform x x := by
   have hsym : Tag.E8.symmetrizedCartan = Tag.E8.cartan := by
     ext i j
-    exact CFSG.RankThree.Chevalley.WeylE8.symmetrizedCartan_E8 i j
+    exact KC.TcRes.e8_sym i j
   have hpd : ((Tag.E8.symmetrizedCartan).map (Int.cast : ℤ → ℚ)).PosDef := by
     rw [hsym]
-    exact e8_posDef_cartan
+    exact Timmesfeld.ARS.CaseE.posDef_E8
   simpa [e8f5a_j1_qform, Pi.star_apply] using hpd.dotProduct_mulVec_pos hx
 
 private theorem e8f5a_j1_qform_eq_zero
@@ -328,7 +328,7 @@ private theorem e8f5a_torus_le_rootSpan
   have hdet : E.det ≠ 0 := by
     have hsym : Tag.E8.symmetrizedCartan = Tag.E8.cartan := by
       ext i j
-      exact CFSG.RankThree.Chevalley.WeylE8.symmetrizedCartan_E8 i j
+      exact KC.TcRes.e8_sym i j
     have hdetcart : Tag.E8.symmetrizedCartan.det = 1 := by
       rw [hsym, CFSG.LieType.Chevalley.det_cartan_E8]
     have hMdet : ((Matrix.of fun i j => β i j).map (Int.cast : ℤ → ℚ)).det ≠ 0 := by
@@ -422,7 +422,7 @@ private theorem e8f5a_torus_le_rootSpan
       refine mul_mem ?_ ih
       rw [show rootDiagUnit Tag.E8 (fun j => c i ^ corootPair (β i) (Pi.single j 1)) =
           rootSL2 Tag.E8 L (β i) (HSL (c i)) from
-        (CFSG.HardMathSupport.Timmesfeld.CrossChar.rootSL2_HSL_eq (hβroot i) (c i)).symm]
+        (LangRat.j4e_rootSL2_HSL_eq_rootDiagUnit (hβroot i) (c i)).symm]
       exact CFSG.RankThree.PartOne.KE.rootRankOneGroup_le_rootSpan (hβroot i) (hβmem i)
         (hneg (β i) (hβmem i)) ⟨HSL (c i), rfl⟩
   exact hmem Finset.univ
@@ -589,7 +589,7 @@ private theorem e8f5a_j2_step_fixed
     {a : Fin Tag.E8.rank → Lˣ} (hΓ : rootDiagUnit Tag.E8 a ∈ S.Γ) :
     S.D.step (rootDiagUnit Tag.E8 a) = rootDiagUnit Tag.E8 a :=
   (S.D.mem_model.mp
-    (CFSG.HardMathSupport.Timmesfeld.LangTorus.commutator_le_self_of_subgroup S.D.model hΓ)).2
+    (Subgroup.commutator_le_self S.D.model hΓ)).2
 
 private theorem e8f5a_j2_map_span
     {L : Type} [Field L] [IsAlgClosed L] {a : Fin Tag.E8.rank → Lˣ}
@@ -854,7 +854,7 @@ private theorem e8f5a_exists_frame
     have hdvd := (CharP.cast_eq_zero_iff L 2 5).1 h5
     norm_num at hdvd
   have hTp : rootDiagUnit Tag.E8 a ^ 5 = 1 :=
-    CFSG.HardMathSupport.Solomon.Coordinator.LieSemisimple.rootDiagUnit_pow_eq_one_of_forall
+    HardMathSupport.Dickson.Sec6.I1431.excOth_rootDiagUnit_pow_eq_one
       h.2.2.2.1
   have hn : (componentRoots (rootCharHom a) i).ncard =
       compRank (componentRoots (rootCharHom a) i) *
@@ -1060,18 +1060,11 @@ private theorem e8f5a_unitary_fixed
     S h.2.1 i (by norm_num) hψ (e8f5a_frame_injective S h hA hψ hΨ) hΨ π hπ
     (by simp)
 
-private theorem e8f5a_n_zmod2_cases (k : ZMod 2) : k = 0 ∨ k = 1 := by
-  have hlt : k.val < 2 := ZMod.val_lt k
-  have h01 : k.val = 0 ∨ k.val = 1 := by omega
-  rcases h01 with h | h
-  · left; exact (ZMod.val_eq_zero k).1 h
-  · right; exact (ZMod.val_eq_one (by norm_num) k).1 h
-
 private theorem e8f5a_n_cyc2_mu_eq {G : Type*} [Group G] {F : G →* G}
     (P : CycFamily F 2) (f : ∀ k, P.S k) : P.mu f = (f 0 : G) * (f 1 : G) := by
   have hf : f = Pi.mulSingle 0 (f 0) * Pi.mulSingle 1 (f 1) := by
     funext k
-    rcases e8f5a_n_zmod2_cases k with hk | hk <;> subst hk <;> simp [Pi.mul_apply]
+    rcases zmod2_cases k with hk | hk <;> subst hk <;> simp [Pi.mul_apply]
   have := congrArg P.mu hf
   rwa [map_mul, P.mu_mulSingle, P.mu_mulSingle] at this
 
@@ -1217,7 +1210,7 @@ private theorem e8f5a_centralizer_le_AM
   classical
   intro x hx
   have hxM : x ∈ S.D.model :=
-    CFSG.HardMathSupport.Timmesfeld.LangTorus.commutator_le_self_of_subgroup S.D.model
+    Subgroup.commutator_le_self S.D.model
       (Subgroup.mem_inf.mp hx).1
   have hxC : x ∈ Subgroup.centralizer {rootDiagUnit Tag.E8 a} := (Subgroup.mem_inf.mp hx).2
   have hxT : x ∈ toralCentralizer Tag.E8 L a := by
@@ -1365,7 +1358,7 @@ private theorem e8f5a_j4_cover
     obtain ⟨c', rfl⟩ := eC.surjective c
     exact ⟨c', Subtype.ext hc⟩
   have hg'ker : g'.ker ≤ Subgroup.center ↥(CFSG.Open.StatedSU 5 (r ^ (e * s)) F) :=
-    CFSG.HardMathSupport.Solomon.Coordinator.LieComp.ker_comp_mulEquiv_le_center eC g hgker
+    central_kernel_comp eC g hgker
   have hring : ringChar ↥F = ringChar L :=
     CFSG.HardMathSupport.Solomon.Coordinator.LieComp.ringChar_subfield' _
   have hperfF : Group.IsPerfect ↥(CFSG.Open.StatedSU 5 (r ^ (e * s)) F) :=
@@ -1456,21 +1449,6 @@ theorem e8TwoFive_statedSU_equiv
       (e8TwoFive_kernelA_centralizer_le S h hA i₁)
   exact ⟨K, hF, hfin, hK, ⟨e.trans (MulEquiv.subgroupCongr heq)⟩⟩
 
-private theorem e8f5a_j5_norm_two {G : Type*} [Group G] {F : G →* G}
-    (P : CycFamily F 2) (t : P.S 0) : P.norm t = (t : G) * F t := by
-  have h2 : (2 : ZMod 2) = 0 := by decide +kernel
-  have hdiag : P.diag t = Pi.mulSingle 0 (P.diag t 0) * Pi.mulSingle 1 (P.diag t 1) := by
-    funext k
-    have hk : k = 0 ∨ k = 1 := by
-      have := natCast_eq_zero_or_one_of_two_eq_zero k.val h2
-      rwa [ZMod.natCast_zmod_val] at this
-    rcases hk with rfl | rfl <;> simp
-  show P.mu (P.diag t) = (t : G) * F t
-  rw [hdiag, map_mul, P.mu_mulSingle, P.mu_mulSingle, P.coe_diag_apply, P.coe_diag_apply]
-  rw [ZMod.val_zero, iterHom_zero]
-  have h1 : (1 : ZMod 2).val = 1 := by decide +kernel
-  rw [h1, iterHom_succ, iterHom_zero]
-
 private theorem e8f5a_j5_commute_of_norm {G : Type*} [Group G] {F : G →* G}
     (P : CycFamily F 2) {d : G} (hdF : F d = d)
     (hd0 : ∀ x ∈ P.S 0, d * x * d⁻¹ ∈ P.S 0)
@@ -1483,7 +1461,7 @@ private theorem e8f5a_j5_commute_of_norm {G : Type*} [Group G] {F : G →* G}
   have hu0 : u ∈ P.S 0 := mul_mem (inv_mem t.2) hT0
   have hTtu : T = (t : G) * u := by rw [hudef, hTdef]; group
   have hL : d * P.norm t * d⁻¹ = T * F T := by
-    rw [e8f5a_j5_norm_two P t, hTdef]
+    rw [LieKnownR2.ExcPos.pairTwo_norm P t, hTdef]
     rw [map_mul, map_mul, map_inv, hdF]
     group
   have hcomm_ut : Commute u (F (t : G)) := by
@@ -1494,7 +1472,7 @@ private theorem e8f5a_j5_commute_of_norm {G : Type*} [Group G] {F : G →* G}
   have hkey : u * F u = 1 := by
     have e : (t : G) * u * F (t : G) * F u = (t : G) * F (t : G) := by
       have h1 : T * F T = P.norm t := hL.symm.trans hy
-      rw [hTtu, map_mul, e8f5a_j5_norm_two P t] at h1
+      rw [hTtu, map_mul, LieKnownR2.ExcPos.pairTwo_norm P t] at h1
       simpa only [mul_assoc] using h1
     have h2 : ((t : G) * F (t : G)) * (u * F u) = ((t : G) * F (t : G)) * 1 := by
       calc ((t : G) * F (t : G)) * (u * F u)
@@ -1626,10 +1604,10 @@ theorem e8TwoFive_plane_centralizer_comm
   have hdb_torus : db ∈ torusGroup Tag.E8 L :=
     (CFSG.RankThree.PartOne.KE.mem_twistedTorusOf.mp hbT).1
   have hdb_model : db ∈ S.D.model :=
-    CFSG.HardMathSupport.Timmesfeld.LangTorus.commutator_le_self_of_subgroup S.D.model hbΓ
+    Subgroup.commutator_le_self S.D.model hbΓ
   have hdF : S.D.step db = db := (S.D.mem_model.mp hdb_model).2
   have hroot : ∀ α ∈ componentRoots (rootCharHom a) i₁, IsRoot Tag.E8 α :=
-    fun α hα => CFSG.ComponentClassification.ExcSelector.isRoot_of_mem_componentRoots hα
+    fun α hα => LieType.Chevalley.isRoot_of_mem_componentRoots hα
   have hnorm1 : db ∈ Subgroup.normalizer
       (rootSpan Tag.E8 L (componentRoots (rootCharHom a) i₁) : Set (ModGL Tag.E8 L)) :=
     CFSG.LieType.Chevalley.torusGroup_le_normalizer_rootSpan hroot hdb_torus

@@ -15,17 +15,17 @@ theorem m11_involution_fixedPoints {s : Perm (Fin 11)} (hs : s ∈ CFSG.Open.M11
   have h2 : s ^ 2 = 1 := by rw [pow_two]; exact hs2
   have hct : s.cycleType = Multiset.replicate s.cycleType.card 2 :=
     cycleType_of_pow_prime_eq_one (p := 2) h2
-  have hsum : s.support.card = s.cycleType.card * 2 := by
+  have hsum : s.supportFinset.card = s.cycleType.card * 2 := by
     rw [← sum_cycleType s, hct]
-    simp [Multiset.sum_replicate, smul_eq_mul]
+    simp [Multiset.sum_replicate]
   have hsign : s.sign = 1 := by
     have h := m11_le_alternatingGroup hs
     rwa [mem_alternatingGroup] at h
   have hcardpos : 0 < s.cycleType.card := by
     rw [card_cycleType_pos]
     exact hs1
-  have hsupport_le : s.support.card ≤ 11 := by
-    simpa using Finset.card_le_univ s.support
+  have hsupport_le : s.supportFinset.card ≤ 11 := by
+    simpa using Finset.card_le_univ s.supportFinset
   have heven : Even s.cycleType.card := by
     have h := sign_of_cycleType s
     rw [hsign, sum_cycleType, hsum] at h
@@ -42,32 +42,32 @@ theorem m11_involution_fixedPoints {s : Perm (Fin 11)} (hs : s ∈ CFSG.Open.M11
   rcases hk_cases with hk2 | hk4
   ·
     exfalso
-    have hcard : s.support.card = 4 := by rw [hsum, hk2]
-    have hcompl : (s.supportᶜ : Finset (Fin 11)).card = 7 := by
+    have hcard : s.supportFinset.card = 4 := by rw [hsum, hk2]
+    have hcompl : (s.supportFinsetᶜ : Finset (Fin 11)).card = 7 := by
       rw [Finset.card_compl, hcard]
       simp
     obtain ⟨t, ht_sub, ht_card⟩ :=
-      Finset.exists_subset_card_eq (s := s.supportᶜ) (n := 4) (by omega)
+      Finset.exists_subset_card_eq (s := s.supportFinsetᶜ) (n := 4) (by omega)
     let y : Fin 4 ↪ Fin 11 := (t.orderEmbOfFin ht_card).toEmbedding
     have hy : ∀ i, s (y i) = y i := by
       intro i
       have hi : y i ∈ t := by
         simp [y]
-      have hnot : y i ∉ s.support := Finset.mem_compl.mp (ht_sub hi)
-      exact Equiv.Perm.notMem_support.mp hnot
+      have hnot : y i ∉ s.supportFinset := Finset.mem_compl.mp (ht_sub hi)
+      exact Equiv.Perm.notMem_supportFinset_iff.mp hnot
     exact absurd (eq_one_of_mem_m11_of_fix hs y hy) hs1
   ·
-    have hcard : s.support.card = 8 := by rw [hsum, hk4]
-    have hcompl : (s.supportᶜ : Finset (Fin 11)).card = 3 := by
+    have hcard : s.supportFinset.card = 8 := by rw [hsum, hk4]
+    have hcompl : (s.supportFinsetᶜ : Finset (Fin 11)).card = 3 := by
       rw [Finset.card_compl, hcard]
       simp
     obtain ⟨a, b, c, hab, hac, hbc, hsc⟩ := Finset.card_eq_three.mp hcompl
-    have hmem : ∀ x : Fin 11, (x ∈ s.supportᶜ) ↔ (x = a ∨ x = b ∨ x = c) := by
+    have hmem : ∀ x : Fin 11, (x ∈ s.supportFinsetᶜ) ↔ (x = a ∨ x = b ∨ x = c) := by
       intro x
       rw [hsc]
       simp
     refine ⟨a, b, c, hab, hac, hbc, fun x => ?_⟩
-    rw [← hmem x, Finset.mem_compl, Equiv.Perm.notMem_support]
+    rw [← hmem x, Finset.mem_compl, Equiv.Perm.notMem_supportFinset_iff]
 
 theorem m11_exists_conj_of_involutions {s t : Perm (Fin 11)} (hs : s ∈ CFSG.Open.M11)
     (hs2 : s * s = 1) (hs1 : s ≠ 1) (ht : t ∈ CFSG.Open.M11) (ht2 : t * t = 1) (ht1 : t ≠ 1) :

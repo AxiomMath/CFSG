@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.McLaughlin.Lie.Omega8NativeIso
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.McLaughlin.Lie.D4Types
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
 
 public section
 
@@ -65,7 +66,7 @@ theorem isTypeMap_autSpin (hU : PosUnipotentSimple) {a : Equiv.Perm (Fin 360)} (
       (plusDatum 4 F2 three_le_four).rootGroup (Pi.single k 1)) σ
   intro J
   refine ⟨1, ?_⟩
-  rw [MulAut.conj.map_one, map_one_mulAut, par, par, Subgroup.map_sup, hB, Subgroup.map_iSup]
+  rw [MulAut.conj.map_one, LieType.Chevalley.map_mulAut_one, par, par, Subgroup.map_sup, hB, Subgroup.map_iSup]
   congr 1
   simp_rw [Subgroup.map_iSup, hL]
   exact iSup_image.symm

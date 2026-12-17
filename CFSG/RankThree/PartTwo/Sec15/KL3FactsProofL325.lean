@@ -1,10 +1,12 @@
 module
 
 public import CFSG.RankThree.PartTwo.Sec15.Item15Res3ProofL325Image
-import CFSG.RankThree.PartTwo.Sec15.KL3FactsProofTools
 import CFSG.RankThree.PartTwo.Sec4.LThreePiProj
 import CFSG.RankThree.PartTwo.Sec16.Item169StepsProofHess
 import CFSG.RankThree.PartTwo.KFacts.KP4
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
+import CFSG.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Projective
 
 public section
 
@@ -21,23 +23,6 @@ variable {K : Type} [Field K]
 
 @[expose] noncomputable def toM {L : Subgroup (GL (Fin 3) K)} : L →* projImage L :=
   (ProjGenLinGroup.mk.comp L.subtype).codRestrict _ fun l => ⟨l, l.2, rfl⟩
-
-theorem le_theta_of_normal' {G : Type} [Group G] [Finite G] {p : ℕ} (hp : p.Prime)
-    {J V₀ : Subgroup G} (hVJ : V₀ ≤ J) (hVn : ∀ x ∈ J, ∀ v ∈ V₀, x * v * x⁻¹ ∈ V₀)
-    (hVs : Group.IsSolvable ↥V₀) (hVp : ¬ p ∣ Nat.card ↥V₀) :
-    V₀ ≤ inSubgroup (aschbacherSolvableCore p) J := by
-  have hn : (V₀.subgroupOf J).Normal := ⟨fun x hx g => by
-    have hxV : (x : G) ∈ V₀ := Subgroup.mem_subgroupOf.mp hx
-    exact Subgroup.mem_subgroupOf.mpr (hVn g g.2 x hxV)⟩
-  have hsol : Group.IsSolvable ↥(V₀.subgroupOf J) :=
-    Group.isSolvable_of_isSolvable_injective (f := (Subgroup.subgroupOfEquivOfLe hVJ).toMonoidHom)
-      (Subgroup.subgroupOfEquivOfLe hVJ).injective
-  have hcard : Nat.card ↥(V₀.subgroupOf J) = Nat.card ↥V₀ :=
-    Nat.card_congr (Subgroup.subgroupOfEquivOfLe hVJ).toEquiv
-  have hle := (solvable_prime_complement_core_characterization (H := ↥J) hp).2.2.2.1 _ hn hsol
-    (by rw [hcard]; exact hVp)
-  intro v hv
-  exact ⟨⟨v, hVJ hv⟩, hle (Subgroup.mem_subgroupOf.mpr hv), rfl⟩
 
 theorem not_dvd_card_theta {G : Type} [Group G] [Finite G] {p : ℕ} (hp : p.Prime)
     (J : Subgroup G) : ¬ p ∣ Nat.card (inSubgroup (aschbacherSolvableCore p) J) := by
@@ -74,7 +59,7 @@ theorem commute_of_mk_commute_of_coprime {τ : K} (hτ : τ ^ 3 = 1) {l : GL (Fi
       ProjGenLinGroup.mk (diagTau hτ) * ProjGenLinGroup.mk l)
     (hn : Nat.Coprime 3 (orderOf (ProjGenLinGroup.mk l))) :
     l * diagTau hτ = diagTau hτ * l := by
-  obtain ⟨μ, hμ⟩ := exists_scalar_of_mk_commute h
+  obtain ⟨μ, hμ⟩ := exists_conj_of_mk_comm h
   have hdet1 : ((diagTau hτ : GL (Fin 3) K) : Matrix (Fin 3) (Fin 3) K).det = 1 := by
     rw [coe_diagTau, det_fin_three]
     simp
@@ -85,7 +70,7 @@ theorem commute_of_mk_commute_of_coprime {τ : K} (hτ : τ ^ 3 = 1) {l : GL (Fi
   have hμ3 : μ ^ 3 = 1 := by
     have e := congrArg (fun x : GL (Fin 3) K => (x : Matrix (Fin 3) (Fin 3) K).det) hμ
     simp only [Units.val_mul, det_mul] at e
-    rw [det_scalar, hdet1, mul_one] at e
+    rw [det_scalar_val, hdet1, mul_one] at e
     have hgi : (l : Matrix (Fin 3) (Fin 3) K).det * ((l⁻¹ : GL (Fin 3) K) :
         Matrix (Fin 3) (Fin 3) K).det = 1 := by
       rw [← det_mul, ← Units.val_mul, mul_inv_cancel, Units.val_one, det_one]
@@ -201,7 +186,7 @@ theorem theta_centralizer_diagTau (hK : PiField true 5 2 K) {τ : K} (hτ : τ ^
     obtain ⟨c, hc⟩ := h1
     have hc3 : c ^ 3 = 1 := by
       have e := congrArg (fun x : GL (Fin 3) K => (x : Matrix (Fin 3) (Fin 3) K).det) hc
-      simp only [det_scalar, hdet] at e
+      simp only [det_scalar_val, hdet] at e
       exact Units.ext (by rw [Units.val_pow_eq_pow_val, e, Units.val_one])
     have hc8 : c ^ 8 = 1 := by
       have e : torusHom ((a : Kˣ), (b : Kˣ)) ^ 8 = 1 := by
@@ -408,14 +393,14 @@ theorem kl325ThetaCent : KL325ThetaCent := by
         (conjM hπ hg).toMonoidHom =
         inSubgroup (aschbacherSolvableCore 3) (Subgroup.centralizer {y}) := by
       rw [CFSG.RankThree.PartTwo.KFacts.KP4.map_theta,
-        CFSG.RankThree.PartTwo.KFacts.KP4.map_centralizer_singleton, hγ]
+        map_centralizer_singleton_eq, hγ]
     rw [← e]
     exact ⟨h1.map _, by rw [Subgroup.card_map_of_injective (conjM hπ hg).injective, h2]⟩
   obtain ⟨h1, h2⟩ := key (ψ x) (by rw [MulEquiv.orderOf_eq]; exact hx)
   have e : (inSubgroup (aschbacherSolvableCore 3) (Subgroup.centralizer {x})).map ψ.toMonoidHom =
       inSubgroup (aschbacherSolvableCore 3) (Subgroup.centralizer {ψ x}) := by
     rw [CFSG.RankThree.PartTwo.KFacts.KP4.map_theta,
-      CFSG.RankThree.PartTwo.KFacts.KP4.map_centralizer_singleton]
+      map_centralizer_singleton_eq]
   rw [← e] at h1 h2
   refine ⟨?_, by rwa [Subgroup.card_map_of_injective ψ.injective] at h2⟩
   have := h1.comap_of_injective ψ.toMonoidHom ψ.injective

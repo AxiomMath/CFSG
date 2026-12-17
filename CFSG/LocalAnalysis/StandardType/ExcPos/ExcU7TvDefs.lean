@@ -26,6 +26,9 @@ public import CFSG.RankThree.PartOne.KE.SigmaUntwisted
 public import CFSG.RankThree.PartOne.KGD.D4Frame
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.FiniteFieldFixedSubfieldCard
 public import CFSG.Walter.Defs
+import CFSG.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
+import CFSG.Shared.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
 
 public section
 
@@ -99,10 +102,6 @@ private theorem u7tv_stdUnitary_tvMat_apply (σ : L →+* L) (v φ : Fin ν → 
   rw [u7tv_inv_one_add_smul _ hN]
   simp only [neg_smul, sub_eq_add_neg]
 
-private theorem u7tv_sl_mul_inv (k : SL(ν, L)) :
-    (k : Matrix (Fin ν) (Fin ν) L) * ((k⁻¹ : SL(ν, L)) : Matrix (Fin ν) (Fin ν) L) = 1 := by
-  rw [← Matrix.SpecialLinearGroup.coe_mul, mul_inv_cancel, Matrix.SpecialLinearGroup.coe_one]
-
 private theorem u7tv_conj_tvMat (M : GL (Fin ν) L) (v φ : Fin ν → L) (t : L) :
     (M : Matrix (Fin ν) (Fin ν) L) * tvMat v φ t *
         ((M⁻¹ : GL (Fin ν) L) : Matrix (Fin ν) (Fin ν) L) =
@@ -119,39 +118,16 @@ private theorem u7tv_sl_conj_tvMat (k : SL(ν, L)) (v φ : Fin ν → L) (t : L)
         (Matrix.vecMul φ ((k⁻¹ : SL(ν, L)) : Matrix (Fin ν) (Fin ν) L)) t := by
   simp only [tvMat]
   rw [Matrix.mul_add, Matrix.mul_one, Matrix.mul_smul, Matrix.add_mul, Matrix.smul_mul,
-    Matrix.mul_vecMulVec, Matrix.vecMulVec_mul, u7tv_sl_mul_inv]
-
-private theorem u7tv_conjSLn_mul_apply (M N : GL (Fin ν) L) (X : SL(ν, L)) :
-    conjSLn (M * N) X = conjSLn M (conjSLn N X) := by
-  apply Subtype.ext
-  rw [coe_conjSLn, coe_conjSLn, coe_conjSLn, _root_.mul_inv_rev, Units.val_mul, Units.val_mul]
-  simp only [Matrix.mul_assoc]
-
-private theorem u7tv_conjSLn_one_apply (X : SL(ν, L)) :
-    conjSLn (1 : GL (Fin ν) L) X = X := by
-  apply Subtype.ext
-  rw [coe_conjSLn]
-  simp
+    Matrix.mul_vecMulVec, Matrix.vecMulVec_mul, sl_coe_mul_inv]
 
 private theorem u7tv_conjSLn_comp_inv (M : GL (Fin ν) L) (X : SL(ν, L)) :
     conjSLn M (conjSLn M⁻¹ X) = X := by
-  rw [← u7tv_conjSLn_mul_apply, mul_inv_cancel, u7tv_conjSLn_one_apply]
-
-private theorem u7tv_gl_inv_mulVec (M : GL (Fin ν) L) (v : Fin ν → L) :
-    (((M⁻¹ : GL (Fin ν) L) : Matrix (Fin ν) (Fin ν) L)).mulVec
-        (((M : GL (Fin ν) L) : Matrix (Fin ν) (Fin ν) L).mulVec v) = v := by
-  rw [Matrix.mulVec_mulVec, ← Units.val_mul, inv_mul_cancel, Units.val_one, Matrix.one_mulVec]
+  rw [← RankThree.Classical2.conjSLn_mul, mul_inv_cancel, RankThree.Classical2.conjSLn_one]
 
 private theorem u7tv_gl_inv_vecMul (M : GL (Fin ν) L) (φ : Fin ν → L) :
     (Matrix.vecMul φ ((M⁻¹ : GL (Fin ν) L) : Matrix (Fin ν) (Fin ν) L)) ᵥ*
         (((M⁻¹ : GL (Fin ν) L)⁻¹ : GL (Fin ν) L) : Matrix (Fin ν) (Fin ν) L) = φ := by
   rw [Matrix.vecMul_vecMul, ← Units.val_mul, mul_inv_cancel, Units.val_one, Matrix.vecMul_one]
-
-private theorem u7tv_sl_inv_mulVec (k : SL(ν, L)) (v : Fin ν → L) :
-    (((k⁻¹ : SL(ν, L)) : Matrix (Fin ν) (Fin ν) L)).mulVec
-        (((k : SL(ν, L)) : Matrix (Fin ν) (Fin ν) L).mulVec v) = v := by
-  rw [Matrix.mulVec_mulVec, ← Matrix.SpecialLinearGroup.coe_mul, inv_mul_cancel,
-    Matrix.SpecialLinearGroup.coe_one, Matrix.one_mulVec]
 
 private theorem u7tv_sl_inv_vecMul (k : SL(ν, L)) (φ : Fin ν → L) :
     (Matrix.vecMul φ ((k⁻¹ : SL(ν, L)) : Matrix (Fin ν) (Fin ν) L)) ᵥ*
@@ -285,7 +261,7 @@ theorem tvGroup_map_conjSLn {v φ : Fin ν → L} (_h : φ ⬝ᵥ v = 0) (M : GL
       u7tv_conjSLn_comp_inv M Y⟩
     rw [coe_conjSLn, ht, u7tv_conj_tvMat M⁻¹ ((M : Matrix (Fin ν) (Fin ν) L).mulVec v)
       (Matrix.vecMul φ ((M⁻¹ : GL (Fin ν) L) : Matrix (Fin ν) (Fin ν) L)) t]
-    rw [u7tv_gl_inv_mulVec, u7tv_gl_inv_vecMul]
+    rw [gl_inv_mulVec_mulVec, u7tv_gl_inv_vecMul]
 
 theorem tvGroup_map_conj {v φ : Fin ν → L} (_h : φ ⬝ᵥ v = 0) (k : SL(ν, L)) :
     (tvGroup v φ).map (MulAut.conj k).toMonoidHom =
@@ -314,7 +290,7 @@ theorem tvGroup_map_conj {v φ : Fin ν → L} (_h : φ ⬝ᵥ v = 0) (k : SL(ν
       Matrix.SpecialLinearGroup.coe_mul, ht]
     rw [u7tv_sl_conj_tvMat k⁻¹ ((k : Matrix (Fin ν) (Fin ν) L).mulVec v)
       (Matrix.vecMul φ ((k⁻¹ : SL(ν, L)) : Matrix (Fin ν) (Fin ν) L)) t]
-    rw [u7tv_sl_inv_mulVec, u7tv_sl_inv_vecMul]
+    rw [inv_mulVec_mulVec_sl, u7tv_sl_inv_vecMul]
 
 theorem tvGroup_map_stdUnitary {v φ : Fin ν → L} (h : φ ⬝ᵥ v = 0) (σ : L ≃+* L) :
     (tvGroup v φ).map (stdUnitary σ.toRingHom) =

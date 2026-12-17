@@ -3,6 +3,9 @@ module
 public import CFSG.Sporadic.Co2Jc.Linear
 public import Certificates.Certificate719050
 public import CFSG.Sporadic.Co2Smith.GlNJH1
+import CFSG.Shared.Certificates.Kernel.Co2Jc.Cocycle
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Sporadic.Co2Smith.GlNJH1
 
 public section
 
@@ -10,10 +13,6 @@ namespace CFSG.Sporadic.Co2Jc
 
 open CFSG.Sporadic.Co2Smith Subgroup
 open CFSG.Sporadic.Co2Jc.Data
-
-private theorem jc_sq_one (x : ↥Jc) : x * x = 1 := by
-  obtain ⟨m, hm, rfl⟩ := exists_jcA x
-  rw [← jcA_xor, Nat.xor_self, jcA_zero]
 
 private noncomputable def Gam (Γ : Qj → ↥Jc → ↥Jc) (g : MulAut ↥Jc) : ↥Jc → ↥Jc := by
   classical
@@ -31,7 +30,7 @@ private theorem Gam_one {Γ : Qj → ↥Jc → ↥Jc}
   rw [Gam_of_mem Qj.one_mem]
   have h : Γ (1 : Qj) a = Γ (1 : Qj) a * Γ (1 : Qj) a := by
     simpa using h2 (1 : Qj) (1 : Qj) a
-  exact h.trans (jc_sq_one (Γ (1 : Qj) a))
+  exact h.trans (NoZ4.Jc_sq (Γ (1 : Qj) a))
 
 private noncomputable def Delta (Γ : Qj → ↥Jc → ↥Jc) (g : MulAut ↥Jc) : ↥Jc → ↥Jc :=
   fun x => Gam Γ g (g x)
@@ -92,14 +91,6 @@ private def rowV : List ℕ → ℕ → ℕ → ℕ
           (fun rhop acc =>
             if (Native.gl k (2 ^ rhop)).testBit rho then rowV w j rhop ^^^ acc else acc) 0
 
-private theorem mem_ten_lt {rho : ℕ} (h : rho ∈ Native.ten) : rho < 10 := by
-  simp [Native.ten] at h
-  omega
-
-private theorem ten_map_getElem! (f : ℕ → ℕ) {rho : ℕ} (h : rho < 10) :
-    (Native.ten.map f)[rho]! = f rho := by
-  interval_cases rho <;> rfl
-
 private theorem foldr_congr {β : Type} (l : List ℕ) (f g : ℕ → β → β)
     (h : ∀ x ∈ l, f x = g x) (init : β) :
     l.foldr f init = l.foldr g init := by
@@ -119,7 +110,7 @@ private theorem rowAll_eq_rowV (w : List ℕ) (j : ℕ) :
     apply List.map_congr_left
     intro rho hrho
     have h10 : rho < 10 := mem_ten_lt hrho
-    rw [ten_map_getElem! _ h10]
+    rw [CertificateChecks.KernelCo2Jc.ten_map_get _ h10]
     have hfold : Native.ten.foldr
         (fun rhop acc => if (Native.gl k (2 ^ rhop)).testBit rho then
           (Native.ten.map (fun rho => rowV w j rho))[rhop]! ^^^ acc else acc) 0 =
@@ -128,7 +119,7 @@ private theorem rowAll_eq_rowV (w : List ℕ) (j : ℕ) :
           rowV w j rhop ^^^ acc else acc) 0 := by
       apply foldr_congr Native.ten
       intro rhop hrop
-      rw [ten_map_getElem! _ (mem_ten_lt hrop)]
+      rw [CertificateChecks.KernelCo2Jc.ten_map_get _ (mem_ten_lt hrop)]
     rw [hfold]
     rw [rowV]
 
@@ -208,16 +199,6 @@ private theorem cbit_qA_jcA {k ρ b : ℕ} (hk : k < 3) (hρ : ρ < 10) :
   rw [qA_jcA hk, cbit_jcA (glNJT_lt hk (2 ^ b)) hρ]
   rfl
 
-private theorem wordAct_lt {w : List ℕ} (hw : ∀ k ∈ w, k < 3) {m : ℕ} (hm : m < 1024) :
-    wordAct w m < 1024 := by
-  induction w with
-  | nil => simpa [wordAct] using hm
-  | cons k w ih =>
-    have hk : k < 3 := hw k (by simp)
-    have hw' : ∀ j ∈ w, j < 3 := fun j hj => hw j (by simp [hj])
-    change CFSG.Sporadic.Co2Smith.Native.glNJT k (wordAct w m) < 1024
-    exact glNJT_lt hk _
-
 private theorem bsum_rowV {Γ : Qj → ↥Jc → ↥Jc}
     (h1 : ∀ g a b, Γ g (a * b) = Γ g a * Γ g b)
     (h2 : ∀ g h a, Γ (g * h) a = Γ g a * (g : MulAut ↥Jc) (Γ h ((g : MulAut ↥Jc)⁻¹ a))) :
@@ -277,10 +258,6 @@ private theorem bsum_rowV {Γ : Qj → ↥Jc → ↥Jc}
             by_cases hd : (coord y).testBit rhop <;> simp [hc, hd]
       rw [hfirst, hsecond]
       rw [qWord_cons, Delta_cocycle h2 hqk hmem, qWord_jcA hw' (2 ^ j), cbit_mul]
-
-private theorem zmod2_eq_zero_of_ne_one {x : ZMod 2} (h : x ≠ 1) : x = 0 := by
-  revert x
-  decide
 
 private theorem testBit_eq_false_of_lt_pow {v b w : ℕ} (hv : v < 2 ^ w) (hb : w ≤ b) :
     v.testBit b = false :=
@@ -373,7 +350,7 @@ private theorem ite_xb (Γ : Qj → ↥Jc → ↥Jc) (pq : ℕ) :
   by_cases h : xbit Γ pq = 1
   · simp [h]
   · have h' : ¬ (xbit Γ pq == 1) := by simpa [beq_iff_eq] using h
-    rw [ite_eq_right h', zmod2_eq_zero_of_ne_one h]
+    rw [ite_eq_right h', eq_zero_of_ne_one h]
 
 private noncomputable def Xfun (Γ : Qj → ↥Jc → ↥Jc) : ↥Jc →* ↥Jc where
   toFun x := jcA (colAct (Xcol Γ) (coord x))
@@ -511,13 +488,6 @@ private theorem ite_mul (c : Bool) (x : ZMod 2) :
     (if c then (1 : ZMod 2) else 0) * x = if c then x else 0 := by
   cases c <;> simp
 
-private theorem add_self_eq_zero' (a : ZMod 2) : a + a = 0 := by
-  rw [← two_mul, show (2 : ZMod 2) = 0 by decide, zero_mul]
-
-private theorem eq_of_add_eq_zero' {a b : ZMod 2} (h : a + b = 0) : a = b := by
-  have hbb : b + b = 0 := add_self_eq_zero' b
-  exact add_right_cancel (h.trans hbb.symm)
-
 private noncomputable def eps (Γ : Qj → ↥Jc → ↥Jc) : ZMod 2 :=
   bsum 300 Native.emask (Vvec Γ)
 
@@ -603,7 +573,7 @@ private theorem split_unknown_eq {Γ : Qj → ↥Jc → ↥Jc}
     bsum_cobMask1 (Γ := Γ) k b ρ hk hb hρ,
     bsum_cobMask2 (Γ := Γ) k b ρ hk hb hρ] at hzero
   rw [← ite_mul, ← cbit_mul, add_assoc] at hzero
-  exact eq_of_add_eq_zero' hzero
+  exact Quasithin.Vol2.Ch10.SecD.C10P06.zmod_two_eq_of_add hzero
 
 private theorem cbit_testBit {ρ : ℕ} (x : ↥Jc) (_hρ : ρ < 10) :
     (coord x).testBit ρ = decide (cbit ρ x = 1) := by
@@ -631,10 +601,6 @@ private theorem eq_of_cbit_eq {x y : ↥Jc} (h : ∀ ρ < 10, cbit ρ x = cbit �
       rw [hx, hy]
   rw [← jcA_coord x, ← jcA_coord y, hcoord]
 
-private theorem zmod2_eq_one_of_ne_zero {x : ZMod 2} (h : x ≠ 0) : x = 1 := by
-  revert x
-  decide
-
 private noncomputable def DeltaX (Γ : Qj → ↥Jc → ↥Jc) (g : MulAut ↥Jc) : ↥Jc → ↥Jc :=
   fun x => Xfun Γ (g x) * g (Xfun Γ x)
 
@@ -648,7 +614,7 @@ private theorem DeltaX_hom (Γ : Qj → ↥Jc → ↥Jc) (g : MulAut ↥Jc) (a b
 private theorem DeltaX_one (Γ : Qj → ↥Jc → ↥Jc) (x : ↥Jc) : DeltaX Γ 1 x = 1 := by
   simp only [DeltaX]
   rw [show (1 : MulAut ↥Jc) x = x from rfl]
-  exact jc_sq_one _
+  exact NoZ4.Jc_sq _
 
 private theorem mul_sq_cancel {A B C : ↥Jc} (hB : B * B = 1) : (A * B) * (B * C) = A * C := by
   rw [mul_assoc, ← mul_assoc B B C, hB, one_mul]
@@ -660,7 +626,7 @@ private theorem DeltaX_cocycle (Γ : Qj → ↥Jc → ↥Jc) (g h : MulAut ↥Jc
   rw [show (g * h) (Xfun Γ x) = g (h (Xfun Γ x)) from rfl]
   rw [map_mul]
   have hB : g (Xfun Γ (h x)) * g (Xfun Γ (h x)) = 1 := by
-    rw [← map_mul, jc_sq_one, map_one]
+    rw [← map_mul, NoZ4.Jc_sq, map_one]
   exact (mul_sq_cancel hB).symm
 
 private theorem cbit_DeltaX_bsum (Γ : Qj → ↥Jc → ↥Jc) (g : MulAut ↥Jc) (ρ : ℕ) (x : ↥Jc) :
@@ -849,12 +815,12 @@ private theorem colAct_one (c : ℕ → ℕ) : colAct c 1 = c 0 := by
 
 private theorem eq_of_add_eq_add_add {a b c d e : ZMod 2} (h : a + b = c + d + e) :
     e = a + c + b + d := by
-  have h0 : (a + b) + (a + b) = 0 := add_self_eq_zero' _
+  have h0 : (a + b) + (a + b) = 0 := Quasithin.G11.g12_add_self _
   have hh : (c + d + e) + (a + b) = 0 := by rw [← h]; exact h0
   have hh' : e + (a + b + c + d) = 0 := by
     rw [← hh]
     abel
-  have he : e = a + b + c + d := eq_of_add_eq_zero' hh'
+  have he : e = a + b + c + d := Quasithin.Vol2.Ch10.SecD.C10P06.zmod_two_eq_of_add hh'
   rw [he]
   abel
 
@@ -912,12 +878,12 @@ private theorem eps_ne_one {Γ : Qj → ↥Jc → ↥Jc}
     rw [← hc1, hG1, hcoord 1 (by norm_num)]
   exact noW_spec hsplit (coord (u * Xfun Γ tA)) (coord_lt _) ⟨h0, h1eq⟩
 
-private theorem split_of_fixed_Qj_aux (Γ : Qj → ↥Jc → ↥Jc)
+public theorem split_of_fixed_Qj_aux (Γ : Qj → ↥Jc → ↥Jc)
     (h1 : ∀ g a b, Γ g (a * b) = Γ g a * Γ g b)
     (h2 : ∀ g h a, Γ (g * h) a = Γ g a * (g : MulAut ↥Jc) (Γ h ((g : MulAut ↥Jc)⁻¹ a)))
     (h3 : ∃ u : ↥Jc, ∀ g : Qj, (g : MulAut ↥Jc) tA = tA → Γ g tA = u * (g : MulAut ↥Jc) u) :
     ∃ X : ↥Jc →* ↥Jc, ∀ g a, Γ g a = X a * (g : MulAut ↥Jc) (X ((g : MulAut ↥Jc)⁻¹ a)) := by
-  have hcert : Native.cocycleOK = true := Certificates.certificate719050
+  have hcert : Native.cocycleOK = true := CertificateChecks.KernelCo2Jc.cocycle_check
   have hdual := dualOK_of_cocycle hcert
   have hsplit := splitOK_of_cocycle hcert
   have hrel : Native.relOK = true := relOK_of_dualOK hdual
@@ -938,7 +904,7 @@ private theorem split_of_fixed_Qj_aux (Γ : Qj → ↥Jc → ↥Jc)
       simp
     rw [hgg]
   · exfalso
-    exact eps_ne_one h1 h2 hsplit hrel h3 (zmod2_eq_one_of_ne_zero heps)
+    exact eps_ne_one h1 h2 hsplit hrel h3 (zmod_two_eq_one heps)
 
 private noncomputable def gam (γ : Qj → ↥Jc → ZMod 2) (g : MulAut ↥Jc) : ↥Jc → ZMod 2 := by
   classical
@@ -1119,11 +1085,6 @@ private theorem bsum_dualRows_eq_zero {γ : Qj → ↥Jc → ZMod 2}
   have hq : qWord r = 1 := qWord_of_rel hw hact
   rw [← del_qWord h1 h2 r hw (2 ^ j) (two_pow_lt_1024 hj), hq, del_one h2]
 
-private theorem eq_of_add_eq_zero {a b : ZMod 2} (h : a + b = 0) : a = b := by
-  have hbb : b + b = 0 := by
-    rw [← two_mul, show (2 : ZMod 2) = 0 by decide, zero_mul]
-  exact add_right_cancel (h.trans hbb.symm)
-
 private theorem dual_unknown_eq {γ : Qj → ↥Jc → ZMod 2}
     (h1 : ∀ g a b, γ g (a * b) = γ g a + γ g b)
     (h2 : ∀ g h a, γ (g * h) a = γ g a + γ h ((g : MulAut ↥Jc)⁻¹ a))
@@ -1138,7 +1099,7 @@ private theorem dual_unknown_eq {γ : Qj → ↥Jc → ZMod 2}
   rw [hcomb (10 * k + b) (by omega)] at hrow
   rw [show (10 * k + b) / 10 = k by omega, show (10 * k + b) % 10 = b by omega] at hrow
   rw [bsum_dualTarget γ k b hk hb] at hrow
-  exact eq_of_add_eq_zero (by simpa [add_assoc] using hrow)
+  exact Quasithin.Vol2.Ch10.SecD.C10P06.zmod_two_eq_of_add (by simpa [add_assoc] using hrow)
 
 private noncomputable def fdual (γ : Qj → ↥Jc → ZMod 2) : ↥Jc → ZMod 2 :=
   fun x => bsum 10 (coord x) (fun b => bsum 30 (cocycleDualP[b]!) (Uvec γ))
@@ -1180,10 +1141,10 @@ private theorem del_eq_delf_gen {γ : Qj → ↥Jc → ZMod 2}
         fdual γ (jcA (2 ^ b)) + fdual γ (qA k (jcA (2 ^ b))) =
         (fdual γ (jcA (2 ^ b)) + fdual γ (qA k (jcA (2 ^ b)))) +
           (fdual γ (jcA (2 ^ b)) + fdual γ (qA k (jcA (2 ^ b)))) from by ac_rfl]
-    exact add_self_eq_zero' _
+    exact Quasithin.G11.g12_add_self _
   have hzero : g x = 0 := additive_eq_zero (f := g) hgadd hgzero x
   simp only [g] at hzero
-  exact eq_of_add_eq_zero (by simpa [add_assoc] using hzero)
+  exact Quasithin.Vol2.Ch10.SecD.C10P06.zmod_two_eq_of_add (by simpa [add_assoc] using hzero)
 
 private noncomputable def delf (f : ↥Jc → ZMod 2) (g : MulAut ↥Jc) : ↥Jc → ZMod 2 :=
   fun x => f x + f (g x)
@@ -1191,7 +1152,7 @@ private noncomputable def delf (f : ↥Jc → ZMod 2) (g : MulAut ↥Jc) : ↥Jc
 private theorem add_add_add_comm' (a b c : ZMod 2) : (b + c) + (a + b) = a + c := by
   calc
     (b + c) + (a + b) = a + c + (b + b) := by ac_rfl
-    _ = a + c := by rw [add_self_eq_zero', add_zero]
+    _ = a + c := by rw [Quasithin.G11.g12_add_self, add_zero]
 
 private theorem delf_mul (f : ↥Jc → ZMod 2) (g h : MulAut ↥Jc) (x : ↥Jc) :
     delf f (g * h) x = delf f g (h x) + delf f h x := by
@@ -1240,13 +1201,7 @@ theorem dual_cocycle_Qj (γ : Qj → ↥Jc → ZMod 2) (h1 : ∀ g a b, γ g (a 
     (h2 : ∀ g h a, γ (g * h) a = γ g a + γ h ((g : MulAut ↥Jc)⁻¹ a)) :
     ∃ f : ↥Jc → ZMod 2, (∀ a b, f (a * b) = f a + f b) ∧
       ∀ g a, γ g a = f ((g : MulAut ↥Jc)⁻¹ a) + f a := by
-  have hcert : Native.cocycleOK = true := Certificates.certificate719050
+  have hcert : Native.cocycleOK = true := CertificateChecks.KernelCo2Jc.cocycle_check
   exact dual_cocycle_aux h1 h2 (dualOK_of_cocycle hcert)
-
-theorem split_of_fixed_Qj (Γ : Qj → ↥Jc → ↥Jc) (h1 : ∀ g a b, Γ g (a * b) = Γ g a * Γ g b)
-    (h2 : ∀ g h a, Γ (g * h) a = Γ g a * (g : MulAut ↥Jc) (Γ h ((g : MulAut ↥Jc)⁻¹ a)))
-    (h3 : ∃ u : ↥Jc, ∀ g : Qj, (g : MulAut ↥Jc) tA = tA → Γ g tA = u * (g : MulAut ↥Jc) u) :
-    ∃ X : ↥Jc →* ↥Jc, ∀ g a, Γ g a = X a * (g : MulAut ↥Jc) (X ((g : MulAut ↥Jc)⁻¹ a)) :=
-  split_of_fixed_Qj_aux Γ h1 h2 h3
 
 end CFSG.Sporadic.Co2Jc

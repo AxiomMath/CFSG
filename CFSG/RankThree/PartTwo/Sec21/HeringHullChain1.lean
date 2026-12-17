@@ -2,6 +2,7 @@ module
 
 public import CFSG.RankThree.PartTwo.Sec21.HeringHullStep
 public import CFSG.RankThree.PartTwo.Sec6.Item65Tools
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -33,12 +34,12 @@ theorem residual_le_of_llRel (h45 : Sec4.Item4_5) (h48 : Sec4.Item4_8) (hG : The
     Sec6.mem_thetaQuotCentralizer_iff.mpr ⟨ha'N, trivial_mod_theta_of_llRel hZK hKC ha'N⟩
   refine ⟨ha'Q, ?_⟩
   have ha'3 : a' ^ 3 = 1 := hAe.2 a' ha'A
-  have hD3 : IsPGroup 3 (Subgroup.zpowers a') := Sec6.isPGroup_zpowers_of_pow_three ha'3
+  have hD3 : IsPGroup 3 (Subgroup.zpowers a') := isPGroup_three_zpowers ha'3
   have hDC : Subgroup.zpowers a' ≤ thetaQuotCentralizer Z := Subgroup.zpowers_le.mpr ha'Q
   have hY := Sec6.residual_inf_centralizer_mem_thetaComponentsIn hZ hD3 hDC
-  rw [Sec6.centralizer_zpowers_eq] at hY
+  rw [centralizer_zpowers'] at hY
   have hM : SectionFourHyp (Subgroup.centralizer ({a'} : Set G)) :=
-    hG.sectionFourHyp (Sec6.centralizer_ne_top_of_ne_one hG ha'1)
+    hG.sectionFourHyp (Sec17.Proof1711.centralizer_ne_top hG ha'1)
   have hAC : A ≤ Subgroup.centralizer ({a'} : Set G) := fun x hx =>
     Subgroup.mem_centralizer_singleton_iff.mpr
       (congrArg Subtype.val (hAe.1.is_comm.comm ⟨x, hx⟩ ⟨a', ha'A⟩))
@@ -47,9 +48,9 @@ theorem residual_le_of_llRel (h45 : Sec4.Item4_5) (h48 : Sec4.Item4_8) (hG : The
     rw [← thetaComponentsAt_eq_thetaComponentsIn a']
     exact hK
   have hJZK : inSubgroup perfectResidual (Z ⊓ K) ≤ Z ⊓ K :=
-    Sec6.inSubgroup_perfectResidual_le _
+    PartOne.FieldFix.inSubgroup_perfectResidual_le_self _
   have hJp : Group.IsPerfect (inSubgroup perfectResidual (Z ⊓ K)) :=
-    Sec6.isPerfect_inSubgroup_perfectResidual _
+    PartOne.EmbeddingFixedResidual.isPerfect_inSubgroup_perfectResidual _
   have hJ1 : inSubgroup perfectResidual (Z ⊓ K) ≠ ⊥ := by
     intro hJ
     have h : Z = inSubgroup perfectResidual (Z ⊓ K) ⊔ inSubgroup (aschbacherSolvableCore 3) Z :=

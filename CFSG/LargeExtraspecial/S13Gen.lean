@@ -3,6 +3,7 @@ module
 public import CFSG.Adapters.ProjectiveSpecialLinear
 public import CFSG.LargeExtraspecial.S3bTenB
 public import CFSG.LargeExtraspecial.S4FiveA
+import CFSG.Mathlib.RingTheory.ZMod.LocalRing
 
 public section
 
@@ -21,7 +22,7 @@ theorem clSub_eq_of_cl_eq {g₁ g₂ : G} (h₁ : g₁ * S.z * g₁⁻¹ ∈ S.Q
     S.clSub (S.QG ⊓ S.Qa g₂) = S.clSub (S.QG ⊓ S.Qa g₁) := by
   rcases (S.cl_eq_cl_iff h₁ h₂).mp he with e | e
   · rw [S.Qa_eq_of_conj_eq e]
-  · obtain ⟨q, hq, hqa⟩ := S.exists_conj_eq_mul_z h₁ (conj_z_ne_one S g₁) hz₁
+  · obtain ⟨q, hq, hqa⟩ := S.exists_conj_eq_mul_z h₁ (Setting.s12_conj_z_ne_one S g₁) hz₁
     have e2 : g₂ * S.z * g₂⁻¹ = (q * g₁) * S.z * (q * g₁)⁻¹ := by
       rw [e, ← hqa]; group
     rw [S.Qa_eq_of_conj_eq e2, S.Qa_mul g₁ q]
@@ -178,8 +179,8 @@ theorem exists_Rbar_apply_eq {g : G} (H : Hyp4 S g) (C : Cons311 S g) {τ : S.O}
   have hmem : S.cl ((m : G) * g * S.z * ((m : G) * g)⁻¹) ∈
       (ZMod 2) ∙ S.cl ((h : G) * g * S.z * ((h : G) * g)⁻¹) := by
     rw [← h1]; exact Submodule.mem_span_singleton_self _
-  rcases mem_span_cl_iff.mp hmem with h0 | h0
-  · exact absurd h0 (cl_conj_z_ne_zero S (conj_mem_QG' S m.2 H.conj_mem)
+  rcases mem_span_singleton_iff.mp hmem with h0 | h0
+  · exact absurd h0 (Setting.cl_conj_z_ne_zero S (conj_mem_QG' S m.2 H.conj_mem)
       (conj_ne_z' S m.2 H.conj_ne))
   · exact h0
 

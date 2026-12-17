@@ -14,16 +14,6 @@ open CFSG CFSG.Assembly
 @[expose] def GGRegimeTwA3 : ℕ → ℕ → LargeEvenLabel → LargeEvenLabel → Prop :=
   fun p _ labJ _ => labJ.tag = .twA ∧ labJ.rank = 3 ∧ 2 ≤ labJ.n ∧ p ∣ 2 ^ labJ.n - 1
 
-theorem ggLabelIso_twA3_left {m : ℕ} {lab : LargeEvenLabel} (h : GGLabelIso ⟨.twA, 3, m⟩ lab) :
-    lab = ⟨.twA, 3, m⟩ ∨ lab = ⟨.twD, 3, m⟩ := by
-  obtain ⟨t, r, n⟩ := lab
-  unfold GGLabelIso at h
-  simp only [LargeEvenLabel.mk.injEq, reduceCtorEq, false_and, and_false, or_false,
-    false_or] at h
-  rcases h with ⟨rfl, rfl, rfl⟩ | ⟨-, rfl, rfl, rfl⟩
-  · exact Or.inl rfl
-  · exact Or.inr rfl
-
 theorem ggLabelIso_twA3_right {m : ℕ} {lab : LargeEvenLabel} (h : GGLabelIso lab ⟨.twA, 3, m⟩) :
     lab = ⟨.twA, 3, m⟩ ∨ lab = ⟨.twD, 3, m⟩ := by
   obtain ⟨t, r, n⟩ := lab

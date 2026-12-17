@@ -2,6 +2,7 @@ module
 
 public import CFSG.CharacterTheory.TwoRankLowerBound.QuaternionCharacters
 public import CFSG.CharacterTheory.TwoRankLowerBound.CyclicRootLayers
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Quaternion
 
 public section
 
@@ -25,27 +26,6 @@ theorem quaternion_a_zpow (parameter : ℕ) (residue : ZMod (2 * parameter))
       QuaternionGroup.a (exponent • residue) := by
   exact (map_zpow (quaternionCyclicHom parameter) (Multiplicative.ofAdd residue) exponent).symm
 
-theorem quaternion_a_inv (parameter : ℕ) (residue : ZMod (2 * parameter)) :
-    (QuaternionGroup.a residue)⁻¹ = QuaternionGroup.a (-residue) := by
-  apply inv_eq_of_mul_eq_one_right
-  rw [QuaternionGroup.a_mul_a, add_neg_cancel]
-  rfl
-
-theorem quaternion_xa_inv (parameter : ℕ) (residue : ZMod (2 * parameter)) :
-    (QuaternionGroup.xa residue)⁻¹ = QuaternionGroup.xa ((parameter : ZMod (2 * parameter)) + residue) := by
-  apply inv_eq_of_mul_eq_one_right
-  rw [QuaternionGroup.xa_mul_xa]
-  have hzero : (parameter : ZMod (2 * parameter)) + (parameter : ZMod (2 * parameter)) = 0 := by
-    rw [← Nat.cast_add]
-    convert ZMod.natCast_self (2 * parameter) using 1
-    congr 1
-    omega
-  have heq : (parameter : ZMod (2 * parameter)) +
-      ((parameter : ZMod (2 * parameter)) + residue) - residue = 0 := by
-    rw [← add_assoc, hzero, zero_add, sub_self]
-  rw [heq]
-  rfl
-
 theorem quaternion_a_conjugate (parameter : ℕ) (residue : ZMod (2 * parameter))
     (conjugator : QuaternionGroup parameter) :
     conjugator * QuaternionGroup.a residue * conjugator⁻¹ =
@@ -55,13 +35,13 @@ theorem quaternion_a_conjugate (parameter : ℕ) (residue : ZMod (2 * parameter)
   cases conjugator with
   | a coordinate =>
     left
-    rw [quaternion_a_inv, QuaternionGroup.a_mul_a, QuaternionGroup.a_mul_a]
+    rw [quat_inv_a, QuaternionGroup.a_mul_a, QuaternionGroup.a_mul_a]
     congr 1
     abel
   | xa coordinate =>
     right
-    rw [quaternion_xa_inv, QuaternionGroup.xa_mul_a, QuaternionGroup.xa_mul_xa,
-      quaternion_a_inv]
+    rw [quat_inv_xa, QuaternionGroup.xa_mul_a, QuaternionGroup.xa_mul_xa,
+      quat_inv_a]
     congr 1
     have hzero : (parameter : ZMod (2 * parameter)) + (parameter : ZMod (2 * parameter)) = 0 := by
       rw [← Nat.cast_add]
@@ -105,8 +85,8 @@ theorem quaternion_square_centralizer_le_cyclic {parameter : ℕ} [NeZero parame
         (QuaternionGroup.a (1 : ZMod (2 * parameter))) ^ 2 *
           (QuaternionGroup.xa coordinate)⁻¹ =
         ((QuaternionGroup.a (1 : ZMod (2 * parameter))) ^ 2)⁻¹ := by
-      rw [QuaternionGroup.a_one_pow, quaternion_xa_inv, QuaternionGroup.xa_mul_a,
-        QuaternionGroup.xa_mul_xa, quaternion_a_inv]
+      rw [QuaternionGroup.a_one_pow, quat_inv_xa, QuaternionGroup.xa_mul_a,
+        QuaternionGroup.xa_mul_xa, quat_inv_a]
       congr 1
       have hzero : (parameter : ZMod (2 * parameter)) + (parameter : ZMod (2 * parameter)) = 0 := by
         rw [← Nat.cast_add]
@@ -154,8 +134,8 @@ theorem quaternion_generator_centralizer_le_cyclic {parameter : ℕ} [NeZero par
       (1 : ZMod (2 * parameter)) (QuaternionGroup.xa residue)
     have hinversion : QuaternionGroup.xa residue * QuaternionGroup.a (1 : ZMod (2 * parameter)) *
         (QuaternionGroup.xa residue)⁻¹ = (QuaternionGroup.a (1 : ZMod (2 * parameter)))⁻¹ := by
-      rw [quaternion_xa_inv, QuaternionGroup.xa_mul_a, QuaternionGroup.xa_mul_xa,
-        quaternion_a_inv]
+      rw [quat_inv_xa, QuaternionGroup.xa_mul_a, QuaternionGroup.xa_mul_xa,
+        quat_inv_a]
       congr 1
       have hzero : (parameter : ZMod (2 * parameter)) +
           (parameter : ZMod (2 * parameter)) = 0 := by

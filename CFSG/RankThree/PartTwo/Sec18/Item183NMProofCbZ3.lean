@@ -2,6 +2,7 @@ module
 
 public import CFSG.RankThree.PartTwo.KFacts.KS18OuterZ3
 public import CFSG.RankThree.PartTwo.KFacts.L34Automizer
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -9,19 +10,6 @@ namespace CFSG.RankThree.PartTwo.Sec18.Item183NMProof
 
 open CFSG CFSG.RankThree.PartTwo
 open CFSG.LocalAnalysis.ComponentInitial CFSG.LocalAnalysis.ComponentInitial.LinearFlag
-
-theorem card_eq_card_map_mul_card_inf_ker {R Q : Type*} [Group R] [Group Q] (φ : R →* Q)
-    (K : Subgroup R) : Nat.card K = Nat.card (K.map φ) * Nat.card (K ⊓ φ.ker : Subgroup R) := by
-  let ψ : K →* Q := φ.comp K.subtype
-  have hrange : ψ.range = K.map φ := by rw [MonoidHom.range_comp, Subgroup.range_subtype]
-  have hker : Nat.card ψ.ker = Nat.card (K ⊓ φ.ker : Subgroup R) := by
-    refine Nat.card_congr
-      { toFun := fun x => ⟨((x : K) : R), x.1.2, x.2⟩
-        invFun := fun y => ⟨⟨y, y.2.1⟩, y.2.2⟩
-        left_inv := fun _ => rfl
-        right_inv := fun _ => rfl }
-  rw [Subgroup.card_eq_card_quotient_mul_card_subgroup ψ.ker,
-    Nat.card_congr (QuotientGroup.quotientKerEquivRange ψ).toEquiv, hrange, hker]
 
 variable {Y : Type} [Group Y] [Finite Y] {k : Type} [Field k] {X : Subgroup Y}
 
@@ -58,7 +46,7 @@ theorem exists_conj_not_mem_of_prod (hk : Nat.card k = 4)
     exact Nat.card_congr (Subgroup.subgroupOfEquivOfLe hBX).toEquiv
   set E := B'.map q with hEdef
   have h1 : Nat.card B' = Nat.card E * Nat.card (B' ⊓ q.ker : Subgroup X) :=
-    card_eq_card_map_mul_card_inf_ker q B'
+    LocalAnalysis.UniquenessCase.PartTwo.s15_Three_card_eq_card_map_mul_card_ker q B'
   rw [hB'27] at h1
   have hEdvd : Nat.card E ∣ 9 := by
     have h2 : Nat.card E ∣ 27 := ⟨_, h1⟩
@@ -115,7 +103,7 @@ theorem exists_conj_not_mem_of_prod (hk : Nat.card k = 4)
   set D'' := D'.map q with hD''def
   have hD''3 : Nat.card D'' = 3 := by
     have h2 : Nat.card D' = Nat.card D'' * Nat.card (D' ⊓ q.ker : Subgroup X) :=
-      card_eq_card_map_mul_card_inf_ker q D'
+      LocalAnalysis.UniquenessCase.PartTwo.s15_Three_card_eq_card_map_mul_card_ker q D'
     rw [hD'K, mul_one] at h2
     rw [← h2, ← hD3]
     exact Nat.card_congr (Subgroup.subgroupOfEquivOfLe (hDB.trans hBX)).toEquiv

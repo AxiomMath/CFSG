@@ -3,6 +3,7 @@ module
 public import CFSG.OddTranspositions.PartThree.FiveReflectionFischer
 public import CFSG.OddTranspositions.PartFour.Fourteen.TableE1Five
 public import CFSG.RankThree.GF2n.Tim79aSec2
+import CFSG.Mathlib.Algebra.Group.Basic
 
 public section
 
@@ -26,10 +27,6 @@ theorem five_smul_eq_zero {a : ZMod 5} {v : Fin n → ZMod 5} (h : a • v = 0) 
     have hi := congrFun h i
     simp only [Pi.smul_apply, Pi.zero_apply, smul_eq_mul] at hi
     exact (five_mul_eq_zero hi).resolve_left ha
-
-theorem commute_subtype_iff {X : Type*} [Group X] {H : Subgroup X} {a b : H} :
-    Commute (a : X) (b : X) ↔ Commute a b :=
-  ⟨fun h => Subtype.ext h, fun h => congrArg Subtype.val h⟩
 
 theorem fiveReflections_eq_reflSet (k : ℕ) (ε π : Bool) :
     fiveReflections k ε π = reflSet (fiveBilin k ε π) :=
@@ -124,24 +121,6 @@ theorem refl_braid_five (hsym : ∀ x y, b x y = b y x) {v w : Fin n → ZMod 5}
     simp only [LinearMap.BilinForm.add_left, LinearMap.BilinForm.smul_left, hv, hw]
     rw [hsym w v, ht]
     linear_combination (norm := module) h5 • (v + w)
-
-private theorem pow_three_of_braid {H : Type*} [Group H] {a c : H} (ha : a * a = 1)
-    (hc : c * c = 1) (h : a * c * a = c * a * c) : (a * c) ^ 3 = 1 := by
-  have ha' : a⁻¹ = a := inv_eq_of_mul_eq_one_right ha
-  have hc' : c⁻¹ = c := inv_eq_of_mul_eq_one_right hc
-  calc (a * c) ^ 3 = (a * c * a) * (c * a * c) := by
-        simp only [pow_succ, pow_zero, one_mul, mul_assoc]
-    _ = (c * a * c) * (c⁻¹ * a⁻¹ * c⁻¹) := by rw [h, ha', hc']
-    _ = 1 := by group
-
-private theorem pow_five_of_braid {H : Type*} [Group H] {a c : H} (ha : a * a = 1)
-    (hc : c * c = 1) (h : a * c * a * c * a = c * a * c * a * c) : (a * c) ^ 5 = 1 := by
-  have ha' : a⁻¹ = a := inv_eq_of_mul_eq_one_right ha
-  have hc' : c⁻¹ = c := inv_eq_of_mul_eq_one_right hc
-  calc (a * c) ^ 5 = (a * c * a * c * a) * (c * a * c * a * c) := by
-        simp only [pow_succ, pow_zero, one_mul, mul_assoc]
-    _ = (c * a * c * a * c) * (c⁻¹ * a⁻¹ * c⁻¹ * a⁻¹ * c⁻¹) := by rw [h, ha', hc']
-    _ = 1 := by group
 
 theorem refl_mul_refl_pow_five (hsym : ∀ x y, b x y = b y x) {v w : Fin n → ZMod 5}
     (hv : b v v = 1) (hw : b w w = 1) (ht : (b v w) ^ 2 = 1) :

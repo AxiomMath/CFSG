@@ -5,6 +5,8 @@ public import CFSG.LocalAnalysis.StandardType.GGSuNsRootGenBlock
 public import CFSG.LocalAnalysis.StandardType.GGLinearFusionSURepairBlock
 public import CFSG.LocalAnalysis.StandardType.GGTableBUnitaryEndNodeElt
 public import CFSG.LieType.SeitzGeneration.UnitaryBlocksNe
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.Mathlib.Data.Fin.Basic
 
 public section
 
@@ -85,16 +87,6 @@ theorem iSup_blockSU_pairs (h : UnitaryFieldData 2 n K) (hq : 4 ≤ 2 ^ n) (hd :
   obtain ⟨z, hz, hzx⟩ := Subgroup.mem_map.mp (hSUle x.2)
   have hzx' : z = x := Subtype.ext hzx
   rwa [← hzx']
-
-private theorem exists_notMem_triple (hd : 4 ≤ d) (a b c : Fin d) :
-    ∃ m : Fin d, m ≠ a ∧ m ≠ b ∧ m ≠ c := by
-  obtain ⟨m, -, hm⟩ := Finset.exists_mem_notMem_of_card_lt_card
-    (s := ({a, b, c} : Finset (Fin d))) (t := Finset.univ) (by
-      rw [Finset.card_univ, Fintype.card_fin]
-      have h3 : ({a, b, c} : Finset (Fin d)).card ≤ 3 := Finset.card_le_three
-      omega)
-  simp only [Finset.mem_insert, Finset.mem_singleton, not_or] at hm
-  exact ⟨m, hm.1, hm.2.1, hm.2.2⟩
 
 private theorem mem_blockSU_of_diagHom {S : Finset (Fin d)} {t : Fin d → Kˣ}
     (ht : ∀ k, k ∉ S → t k = 1) (hmem : diagHom d t ∈ unitarySU 2 n K d) :
@@ -188,7 +180,7 @@ private theorem conj_mem_blockSU_pair (h : UnitaryFieldData 2 n K) (hp : p.Prime
         TableBUE.diagHom_mem_unitarySU h hnorm hprod
       exact ⟨σ, hdmem, by rw [hσi, hσj], hσpow, hσk, hσm, hσother⟩
     by_cases hl : l ∈ ({i, j} : Finset (Fin d))
-    · obtain ⟨m, hmi, hmj, hmk⟩ := exists_notMem_triple hd i j k
+    · obtain ⟨m, hmi, hmj, hmk⟩ := exists_ne_three hd i j k
       obtain ⟨σ, hdmem, hσij, hσpow, hσk, -, hσother⟩ := key m hmi hmj hmk
       have hlm : l ≠ m := by
         intro h'
@@ -225,7 +217,7 @@ theorem isComponentOf_blockSU_pair (h : UnitaryFieldData 2 n K) (hn : 2 ≤ n) (
       ((TableBUE.blockSU (K := K) (n := n) ({i, j} : Finset (Fin d))).map φ)
       ((pairCentU (n := n) (p := p) (K := K) i j).map φ) := by
   classical
-  have hp2 : p ≠ 2 := TableBU.ne_two_of_dvd_two_pow_add_one (by omega) hpq
+  have hp2 : p ≠ 2 := ne_two_of_dvd_two_pow_add_one (by omega) hpq
   have hJC : TableBUE.blockSU (K := K) (n := n) ({i, j} : Finset (Fin d)) ≤
       pairCentU (n := n) (p := p) (K := K) i j := by
     intro x hx
@@ -351,7 +343,7 @@ theorem dvd_card_blockSU_pair (h : UnitaryFieldData 2 n K) (hp : p.Prime)
     exact hu1 (hσi.symm.trans h3)
   have hφD1_ne : φ D₁ ≠ 1 := by
     intro h1
-    obtain ⟨m, hmi, hmj⟩ := SURep.exists_ne_ne hd i j
+    obtain ⟨m, hmi, hmj⟩ := exists_ne_ne hd i j
     exact hD1_ne_one (eq_one_of_mem_blockSU_of_mem_ker ⟨m, by simp [hmi, hmj]⟩ hD1_mem
       (hφker D₁ h1))
   have hφD1_pow : (φ D₁) ^ p = 1 := by

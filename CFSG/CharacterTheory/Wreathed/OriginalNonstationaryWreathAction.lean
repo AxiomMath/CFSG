@@ -1,6 +1,7 @@
 module
 
 public import CFSG.CharacterTheory.Wreathed.OriginalCoveringSylowNormalizer
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public noncomputable section
 
@@ -49,17 +50,6 @@ theorem subgroupCentralizer_normal (S Q : Subgroup G)
     (hSQ : S ≤ Subgroup.normalizer (Q : Set G)) :
     ((Subgroup.centralizer (Q : Set G)).subgroupOf S).Normal := by
   rw [← subgroupConjugation_ker S Q hSQ]
-  infer_instance
-
-theorem original_sylow_center_isCyclic (n : ℕ) (hn : 2 ≤ n)
-    (S : Sylow 2 G) (e : S ≃* Wreath (2 ^ n)) :
-    IsCyclic (Subgroup.center (S : Subgroup G)) := by
-  let F : Subgroup.center (S : Subgroup G) ≃* Original.Z (2 ^ n) :=
-    (e.subgroupMap (Subgroup.center (S : Subgroup G))).trans
-      (MulEquiv.subgroupCongr ((Subgroup.map_center_eq e).trans
-        (wreath_center_involution_and_quaternion_coordinates n hn).center))
-  apply F.isCyclic.mpr
-  change IsCyclic (Subgroup.zpowers (Original.a (2 ^ n)))
   infer_instance
 
 theorem original_involution_mem_normal_sylow_subgroup [Finite G]
@@ -204,24 +194,6 @@ theorem sylow_centralizer_in_subgroup_odd [Finite G]
       exact ⟨D.one_mem, (S : Subgroup G).one_mem⟩
   have hodd := normal_subgroup_odd_card_of_sylow_inf_eq_bot (D.subgroupOf B) T hDT
   rwa [Nat.card_congr (Subgroup.subgroupOfEquivOfLe hDB).toEquiv] at hodd
-
-theorem centralizer_map_subtype (K : Subgroup G) (A : Subgroup K) :
-    (Subgroup.centralizer ((A.map K.subtype) : Set G)).subgroupOf K =
-      Subgroup.centralizer (A : Set K) := by
-  ext k
-  change (k : G) ∈ Subgroup.centralizer ((A.map K.subtype) : Set G) ↔ _
-  constructor
-  · intro hk
-    rw [Subgroup.mem_centralizer_iff]
-    intro a ha
-    exact Subtype.ext (Subgroup.mem_centralizer_iff.mp hk (a : G)
-      (Subgroup.mem_map_of_mem K.subtype ha))
-  · intro hk
-    rw [Subgroup.mem_centralizer_iff]
-    intro a ha
-    obtain ⟨aK, haK, heq⟩ := Subgroup.mem_map.mp ha
-    rw [← heq]
-    exact congrArg Subtype.val (Subgroup.mem_centralizer_iff.mp hk aK haK)
 
 theorem odd_core_Sylow_centralizer_le_ambientOddCore [Finite G]
     {ell : ℕ} (hell : ell.Prime) (K : Subgroup G) (Q : Sylow ell (ambientOddCore K))

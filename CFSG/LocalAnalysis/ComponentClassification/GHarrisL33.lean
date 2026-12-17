@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.GHarrisL32f
 public import CFSG.LocalAnalysis.ComponentClassification.GHarrisL33Facts
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public noncomputable section
 
@@ -37,9 +38,6 @@ theorem card_filter_le_of_conj {g : G} (p q : SE → Prop) [DecidablePred p] [De
     exact Subtype.ext (D.toG_injective h3)
   have := Fintype.card_le_of_injective F hF
   rwa [Fintype.card_subtype, Fintype.card_subtype] at this
-
-omit [Finite G] in
-theorem conj_conj (g h u : G) : (g * h)⁻¹ * u * (g * h) = h⁻¹ * (g⁻¹ * u * g) * h := by group
 
 omit [Finite G] in
 theorem not_conj_z_of_conj_x
@@ -79,7 +77,7 @@ theorem not_conj_x_a_and_al :
     rw [hu, hv]
     group
   have htz : g⁻¹ * D.t * g = D.z := by
-    rw [htg, SE.comm_inv_X u v hux hvx ?_ ?_]
+    rw [htg, CertificateChecks.Batch22603.comm_inv_X_0 u v hux hvx ?_ ?_]
     · apply D.toG_injective
       rw [map_mul, ← htg, map_one]
       calc g⁻¹ * D.t * g * (g⁻¹ * D.t * g) = g⁻¹ * (D.t * D.t) * g := by group
@@ -115,7 +113,7 @@ theorem not_conj_x_a_and_al :
       _ = g⁻¹ * (D.z * D.toG c) * g := by rw [hcz]
       _ = g⁻¹ * D.toG (SE.gen 0) * g * (g⁻¹ * D.toG c * g) := by group
   have hzg : g⁻¹ * D.z * g = D.t ∨ g⁻¹ * D.z * g = D.t * D.z := by
-    rcases SE.large_cent_X w hw2 hw1 hwx hcard with h | h | h | h | h | h | h
+    rcases CertificateChecks.Batch22603.large_cent_X_1 w hw2 hw1 hwx hcard with h | h | h | h | h | h | h
     · exfalso
       apply D.z_ne_t
       have h' : g⁻¹ * D.z * g = g⁻¹ * D.t * g := by rw [← hw, h, htz]
@@ -185,12 +183,12 @@ theorem not_conj_x_a_and_al :
       · exact Or.inr (Or.inl rfl)
       · exact Or.inr (Or.inr (map_mul _ _ _)))
     exact hnot c hc hcy.symm
-  obtain ⟨s, hs⟩ := SE.classes_CXt v hv2 hvx hvt hv1 (hne _ (Or.inl rfl))
+  obtain ⟨s, hs⟩ := CertificateChecks.Batch22603.classes_CXt_2 v hv2 hvx hvt hv1 (hne _ (Or.inl rfl))
     (hne _ (Or.inr (Or.inl rfl))) (hne _ (Or.inr (Or.inr rfl)))
   have hconj : ∀ r : SE, s⁻¹ * v * s = r →
       (g * D.toG s)⁻¹ * D.a3a4 * (g * D.toG s) = D.toG r := by
     intro r hr
-    rw [conj_conj, ← hv, ← map_inv, ← map_mul, ← map_mul, hr]
+    rw [OddTranspositions.PartThree.Wong.SplitData.conj_mul_eq, ← hv, ← map_inv, ← map_mul, ← map_mul, hr]
   rcases hs with h | h | h
   · rw [SE.invRep_five] at h
     have hc : (g * D.toG s)⁻¹ * D.a3a4 * (g * D.toG s) = D.x := hconj _ h
@@ -201,12 +199,12 @@ theorem not_conj_x_a_and_al :
   · have hc : (g * D.toG s)⁻¹ * D.a3a4 * (g * D.toG s) = D.a := hconj _ h
     apply D.not_conj_x_a3a4
     refine ⟨h₁ * (g * D.toG s)⁻¹, ?_⟩
-    rw [conj_conj, hh₁, ← hc]
+    rw [OddTranspositions.PartThree.Wong.SplitData.conj_mul_eq, hh₁, ← hc]
     group
   · have hc : (g * D.toG s)⁻¹ * D.a3a4 * (g * D.toG s) = D.al := hconj _ h
     apply D.not_conj_x_a3a4
     refine ⟨h₂ * (g * D.toG s)⁻¹, ?_⟩
-    rw [conj_conj, hh₂, ← hc]
+    rw [OddTranspositions.PartThree.Wong.SplitData.conj_mul_eq, hh₂, ← hc]
     group
 
 end GHSylow

@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentInitial.NonsplitOrthogonalHermitianBlock
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
 
 public noncomputable section
 
@@ -84,23 +85,13 @@ theorem blockDiag_one : blockDiag (F := F) (1 : Matrix (Fin r) (Fin r) K) 1 = Li
   refine LinearMap.ext fun v => Prod.ext (funext fun c => ?_) rfl
   rcases c with i | i <;> simp [blockDiag_apply]
 
-theorem coe_mul_coe_inv (A : SpecialLinearGroup (Fin r) K) :
-    (A : Matrix (Fin r) (Fin r) K) * ((A⁻¹ : SpecialLinearGroup (Fin r) K) :
-      Matrix (Fin r) (Fin r) K) = 1 :=
-  congrArg Subtype.val (mul_inv_cancel A)
-
-theorem coe_inv_mul_coe (A : SpecialLinearGroup (Fin r) K) :
-    ((A⁻¹ : SpecialLinearGroup (Fin r) K) : Matrix (Fin r) (Fin r) K) *
-      (A : Matrix (Fin r) (Fin r) K) = 1 :=
-  congrArg Subtype.val (inv_mul_cancel A)
-
 variable (F r) in
 @[expose] def psi :
     SpecialLinearGroup (Fin r) K →* ((Fin r ⊕ Fin r → K) × F) ≃ₗ[K] ((Fin r ⊕ Fin r → K) × F) where
   toFun A := LinearEquiv.ofLinearMap (blockDiag A.1 (A⁻¹).1ᵀ) (blockDiag (A⁻¹).1 A.1ᵀ)
-    (by rw [← blockDiag_mul, coe_mul_coe_inv, ← Matrix.transpose_mul, coe_mul_coe_inv,
+    (by rw [← blockDiag_mul, coe_mul_coe_inv', ← Matrix.transpose_mul, coe_mul_coe_inv',
       Matrix.transpose_one, blockDiag_one])
-    (by rw [← blockDiag_mul, coe_inv_mul_coe, ← Matrix.transpose_mul, coe_inv_mul_coe,
+    (by rw [← blockDiag_mul, CGT.Timmesfeld75.coe_inv_mul_coe', ← Matrix.transpose_mul, CGT.Timmesfeld75.coe_inv_mul_coe',
       Matrix.transpose_one, blockDiag_one])
   map_one' := LinearEquiv.ext fun v => by
     change blockDiag (1 : SpecialLinearGroup (Fin r) K).1

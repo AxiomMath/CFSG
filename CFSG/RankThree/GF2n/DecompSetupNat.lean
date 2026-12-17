@@ -1,6 +1,7 @@
 module
 
 public import CFSG.RankThree.GF2n.DecompSetup
+import CFSG.Shared.CGT.Timmesfeld75.L2Defs
 
 public section
 
@@ -126,7 +127,7 @@ theorem decomp_psl {f : ℕ} (hf : 2 ≤ f)
   have hψk : ψ.ker = M.subgroupOf (A ⊔ Ab) := by
     ext x
     rw [MonoidHom.mem_ker, hψ, MonoidHom.comp_apply, MulEquiv.coe_toMonoidHom,
-      MulEquiv.map_eq_one_iff, mk_eq_one_iff, Subgroup.mem_subgroupOf]
+      MulEquiv.map_eq_one_iff, Tim77.Prop24Setup.mk_eq_one_iff, Subgroup.mem_subgroupOf]
   have hψA : (A.subgroupOf (A ⊔ Ab)).map ψ = upperUnipotent F := by
     rw [hψ, ← Subgroup.map_map, hmap]
   set φ₀ : ↥(A ⊔ Ab) →* Module.End (ZMod 2) (Additive ↥M) :=
@@ -160,8 +161,8 @@ theorem decomp_psl {f : ℕ} (hf : 2 ≤ f)
     rw [← hψA] at hg
     obtain ⟨y, hy, rfl⟩ := hg
     exact ⟨y, Subgroup.mem_subgroupOf.mp hy, rfl⟩
-  obtain ⟨a, ha, haL⟩ := IsConcreteLE.exists_of_lt (lt_of_le_of_ne S.L_le S.ne)
-  obtain ⟨b, hb, hbL⟩ := IsConcreteLE.exists_of_lt (lt_of_le_of_ne S.Lb_le S.Lb_ne)
+  obtain ⟨a, ha, haL⟩ := exists_mem_notMem_of_lt (lt_of_le_of_ne S.L_le S.ne)
+  obtain ⟨b, hb, hbL⟩ := exists_mem_notMem_of_lt (lt_of_le_of_ne S.Lb_le S.Lb_ne)
   set a' : ↥(A ⊔ Ab) := ⟨a, Subgroup.mem_sup_left ha⟩
   set b' : ↥(A ⊔ Ab) := ⟨b, Subgroup.mem_sup_right hb⟩
   have hfixφ : ∀ (x : ↥(A ⊔ Ab)) (v : Additive ↥M), φ₀ x v = v →

@@ -2,7 +2,11 @@ module
 
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HypOne.TwoPart
 public import CFSG.Sporadic.SmallOddCore.J3Aut
-public import Certificates.Certificate24431
+import Certificates.Kernel.SporSch.PairJ3.C81Facts
+import Certificates.Kernel.Sporadic.OddCore.J3SylData
+public import CFSG.LocalAnalysis.EvenSporadicStandard.HypOne.J3Inputs
+public import CFSG.LocalAnalysis.EvenSporadicStandard.HypOne.Rows
+public import CFSG.Walter.JRFacts
 
 public section
 
@@ -11,12 +15,10 @@ namespace CFSG.EvenSporadicStandard.HypOne.J3
 open CFSG.Blueprint CFSG.Blueprint.NativeSporadic Subgroup
 open CFSG.LocalAnalysis.ComponentInitial.Finkelstein1977
 open CFSG.ComponentClassification.M12Cover CFSG.Sporadic.Schreier
-open CFSG.Sporadic.SmallOddCore (j3R j3u j3Rows j3OuterTbl j3CentTbl j3Sift j3PGTbls
-  j3_groupData j3_primes j3_sylowOrder j3_centData
-  ctuc_j3_all_involution_fixed_subgroups_odd_core_trivial
-  ctuc_j3_normalizing_involution_permutation_model
-  ctuc_j3_full_automorphism_permutation_model j3_autModel j3_centralizer_eq_bot
-  centData_spec tp rep_tp)
+open CFSG.Sporadic.SmallOddCore (j3R j3u j3Rows j3OuterTbl j3CentTbl j3Sift j3PGTbls j3_groupData
+  j3_primes j3_sylowOrder ctuc_j3_all_involution_fixed_subgroups_odd_core_trivial
+  ctuc_j3_normalizing_involution_permutation_model ctuc_j3_full_automorphism_permutation_model
+  j3_autModel j3_centralizer_eq_bot centData_spec tp rep_tp)
 
 theorem class_data :
     tp 6156 t0 ∈ j3P ∧ orderOf (tp 6156 t0) = 2 ∧
@@ -26,7 +28,7 @@ theorem class_data :
       ∀ v ∈ j3R, orderOf v = 2 →
         ∃ g ∈ j3P, v = g * tp 6156 t0 * g⁻¹ ∨ v = g * tp 6156 t1 * g⁻¹ := by
   obtain ⟨-, -, -, -, -, -, -, -, hrows, hcover, -⟩ :=
-    j3_centData
+    CertificateChecks.KernelSporSch.PJ3C81.concl
   obtain ⟨h1, h2, h3, -, h5, -⟩ := hrows _ List.mem_cons_self
   obtain ⟨g1, g2, g3, -, g5, -⟩ := hrows _ (List.mem_cons_of_mem _ List.mem_cons_self)
   dsimp only at h1 h2 h3 h5 g1 g2 g3 g5
@@ -45,12 +47,12 @@ theorem fourClassesLarge_rows :
     (∀ v ∈ j3P, orderOf v = 2 → FourClassesLarge (centralizerIn j3P v)) ∧
       ∀ v ∈ j3R, orderOf v = 2 → FourClassesLarge (centralizerIn j3R v) := by
   obtain ⟨hU2, -, hUP, hmap, -⟩ :=
-    j3_centData
+    CertificateChecks.KernelSporSch.PJ3C81.concl
   obtain ⟨hP0, h20, hc0, hR1, hP1, h21, hc1, hcover⟩ := class_data
   have hUn : ∀ p ∈ j3P, tp 6156 j3OuterTbl * p * (tp 6156 j3OuterTbl)⁻¹ ∈ j3P := fun p hp => by
     rw [← hmap]
     exact ⟨p, hp, rfl⟩
-  have hsyl := Certificates.certificate24431.1
+  have hsyl := CertificateChecks.KernelSpor.J3SylData.facts24431.1
   simp only [sylowData, Bool.and_eq_true] at hsyl
   obtain ⟨⟨⟨⟨⟨⟨⟨hu, ht0⟩, ht1⟩, hs0⟩, hs1⟩, hs2⟩, hz0⟩, hz1⟩ := hsyl
   have rU := rep_tp hu
@@ -79,7 +81,7 @@ theorem fourClassesLarge_rows :
       norm_num) hs2
   refine ⟨?_, ?_⟩
   · refine fourClassesLarge_centralizerIn_of_reps j3P [tp 6156 t0] (fun v hv h2 => ?_) ?_
-    · obtain ⟨g, hg, hv'⟩ := hcover v (mem_sup_left hv) h2
+    · obtain ⟨g, hg, hv'⟩ := hcover v (Subgroup.mem_sup_left hv) h2
       rcases hv' with hv' | hv'
       · exact ⟨tp 6156 t0, List.mem_singleton_self _, g, hg, hv'⟩
       · exfalso
@@ -94,25 +96,13 @@ theorem fourClassesLarge_rows :
       (fun v hv h2 => ?_) ?_
     · obtain ⟨g, hg, hv'⟩ := hcover v hv h2
       rcases hv' with hv' | hv'
-      · exact ⟨tp 6156 t0, by simp, g, mem_sup_left hg, hv'⟩
-      · exact ⟨tp 6156 t1, by simp, g, mem_sup_left hg, hv'⟩
+      · exact ⟨tp 6156 t0, by simp, g, Subgroup.mem_sup_left hg, hv'⟩
+      · exact ⟨tp 6156 t1, by simp, g, Subgroup.mem_sup_left hg, hv'⟩
     · intro r hr
       simp only [List.mem_cons, List.not_mem_nil, or_false] at hr
       rcases hr with rfl | rfl
       · exact fR0
       · exact fR1
-
-theorem center_j3P :
-    Subgroup.center j3P = ⊥ := by
-  rw [eq_bot_iff]
-  intro z hz
-  have : (z : Equiv.Perm (Fin 6156)) ∈
-      Subgroup.centralizer (j3P : Set (Equiv.Perm (Fin 6156))) := by
-    rw [Subgroup.mem_centralizer_iff]
-    intro g hg
-    exact congrArg Subtype.val (Subgroup.mem_center_iff.1 hz ⟨g, hg⟩)
-  rw [j3_centralizer_eq_bot, Subgroup.mem_bot] at this
-  exact Subgroup.mem_bot.2 (Subtype.ext this)
 
 theorem hypothesisOne_native :
     HypothesisOne NativeSporadic.J3 := by
@@ -121,19 +111,19 @@ theorem hypothesisOne_native :
   obtain ⟨-, -, -, -, -, -, -, hodd⟩ := ctuc_j3_all_involution_fixed_subgroups_odd_core_trivial
   have hidx : Nat.card j3R ≤ 2 * Nat.card j3P := by
     rw [ctuc_j3_normalizing_involution_permutation_model.2.2.2.2.2.2.2.2.1, card_j3P]
-  exact hypothesisOne_of_outTwo j3PermEquiv center_j3P j3_autModel e hidx hodd hP hR
+  exact hypothesisOne_of_outTwo j3PermEquiv GH74.GLS.Stage2.Signalizer.Ivk8.j3P_center_eq_bot j3_autModel e hidx hodd hP hR
 
 theorem hasElemAbelianEight_native :
     HasElemAbelianEight NativeSporadic.J3 :=
   HasElemAbelianEight.of_mulEquiv j3PermEquiv.symm
-    (e8Rows_spec j3_groupData Certificates.certificate24431.2.1)
+    (e8Rows_spec j3_groupData CertificateChecks.KernelSpor.J3SylData.facts24431.2.1)
 
 theorem foursGroupCondition_native :
     CFSG.EvenSmallLie.FoursGroupCondition NativeSporadic.J3 := by
   obtain ⟨e, he, -, -, -⟩ := ctuc_j3_full_automorphism_permutation_model
   obtain ⟨hP0, -, -, hR1, -, -, -, hcover⟩ := class_data
-  obtain ⟨l, hl, hl2⟩ := foursWit_spec j3_groupData Certificates.certificate24431.2.2
-  refine foursGroupCondition_of_outTwo j3PermEquiv center_j3P le_sup_left e he
+  obtain ⟨l, hl, hl2⟩ := foursWit_spec j3_groupData CertificateChecks.KernelSpor.J3SylData.facts24431.2.2
+  refine foursGroupCondition_of_outTwo j3PermEquiv GH74.GLS.Stage2.Signalizer.Ivk8.j3P_center_eq_bot le_sup_left e he
     [⟨tp 6156 t1, hR1⟩] (fun τ hτ hτP => ?_) (fun ρ hρ => ?_)
   · obtain ⟨g, hg, hv⟩ := hcover τ τ.2 hτ
     rcases hv with hv | hv

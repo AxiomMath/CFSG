@@ -1,6 +1,9 @@
 module
 
 public import CFSG.Quasithin.Vol2.Ch10SecC8Main4c
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.FieldTheory.Normal.Defs_7
 
 public section
 
@@ -95,7 +98,7 @@ theorem fsuM_inf_centralizer_le (h37 : QuasithinUnique.Vol2Native.A37ForSQTKCat)
     have key : w ∈ ⁅fsuVM T L I, CFSG.conjugate L s⁆ := by
       rw [h]
       exact hwW
-    rw [← SecA.conjugate_commutator_fsuVM (I := I) hs, SecA.mem_conjugate_iff, hsw'] at key
+    rw [← SecA.conjugate_commutator_fsuVM (I := I) hs, ASVolI.ChIJK.burnsideI2BN_mem_conjugate, hsw'] at key
     exact hwV1 key
 
 theorem le_centralizer_of_le_fsuL0
@@ -143,7 +146,7 @@ theorem le_centralizer_of_le_fsuL0
     exact (Subgroup.mem_normalizer_iff.mp
       (CFSG.LieType.BorelTits.le_normalizer_pCoreOf 2 L hl) _).mp h2
   have hlO := mem_pCoreOf_of_commutator_mem hl hsimp
-    (nonabelian_of_isQuasisimple hyp.fsu.quasisimple) hlc
+    (HardMathSupport.Solomon.Coordinator.ChevQ.E6Three.shiftQs_exists_noncomm hyp.fsu.quasisimple) hlc
   have hlV := pCoreOf_L_le_centralizer hyp h1011 hlO
   rw [Subgroup.mem_centralizer_iff]
   intro v hv

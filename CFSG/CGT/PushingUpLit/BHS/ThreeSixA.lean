@@ -3,6 +3,8 @@ module
 public import CFSG.Quasithin.Background.B6Offenders
 public import CFSG.CGT.PushingUpLit.BHS.FourTwoA
 public import CFSG.CGT.PushingUpLit.BHS.Offender
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -17,7 +19,7 @@ variable {V : Type} [CommGroup V] [Finite V]
 omit [Finite V] in
 theorem wt_conjSub (g : MulAut V) (A : Subgroup (MulAut V)) : wt (conjSub g A) = wt A := by
   unfold wt
-  rw [conjSub, Glauberman.card_map_conj, Glauberman.fixV_map_conj,
+  rw [conjSub, LocalAnalysis.GLTheoremA.H1017.card_map_conj, Glauberman.fixV_map_conj,
     Subgroup.card_map_of_injective g.injective]
 
 omit [Finite V] in
@@ -33,7 +35,7 @@ theorem IsOff.conj {A : Subgroup (MulAut V)} (hA : IsOff A) (g : MulAut V) :
     exact hA.2.1 ((conjSub_inj g).1 (h.trans (Subgroup.map_bot _).symm))
   · have h1 : conjSub g⁻¹ B ≤ A := by
       have := conjSub_mono g⁻¹ hB
-      rwa [FourTwoTools.conjSub_inv_conjSub] at this
+      rwa [E1.conjSub_inv_left_cancel] at this
     have h2 := hA.2.2.2 _ h1
     have h3 : wt B = wt (conjSub g⁻¹ B) := by
       rw [wt_conjSub]
@@ -50,9 +52,9 @@ theorem IsAOff.conj {P A : Subgroup (MulAut V)} (h : IsAOff P A) {g : MulAut V} 
   intro B hB hBoff hBwt
   have h1 : conjSub g⁻¹ B ≤ A := by
     have := conjSub_mono g⁻¹ hB
-    rwa [FourTwoTools.conjSub_inv_conjSub] at this
+    rwa [E1.conjSub_inv_left_cancel] at this
   have h2 := hmin _ h1 (hBoff.conj g⁻¹) (by rw [wt_conjSub, hBwt])
-  rw [← h2, FourTwoTools.conjSub_conjSub_inv]
+  rw [← h2, E1.conjSub_inv_right_cancel]
 
 theorem bddAbove_wt (P : Subgroup (MulAut V)) :
     BddAbove {n | ∃ A : Subgroup (MulAut V), A ≤ P ∧ IsOff A ∧ wt A = n} := by
@@ -82,7 +84,7 @@ theorem IsAOff.wt_le {P A X : Subgroup (MulAut V)} (hA : IsAOff P A) (hXP : X �
   · subst h0
     have : wt (⊥ : Subgroup (MulAut V)) = Nat.card V := by
       unfold wt
-      rw [Subgroup.card_bot, one_mul, B1.fixV_bot, Subgroup.card_top]
+      rw [Subgroup.card_bot, one_mul, S146zU.UF0.fixV_bot, Subgroup.card_top]
     rw [this]
     exact hA.2.1.card_le_wt
   · have hoff : IsOff X₀ :=

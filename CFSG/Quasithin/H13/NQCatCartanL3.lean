@@ -5,6 +5,8 @@ public import CFSG.Quasithin.Vol2.KGFact4413L3
 public import CFSG.LocalAnalysis.ComponentClassification.UnbalancedCatalogSLInnerInvolution
 public import CFSG.LocalAnalysis.QuasithinUnique.SteinbergBQPrimeLinearThreeSylowInner
 public import CFSG.RankThree.PartOne.AUTSL.Interface
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.Tactic.NormNum.BigOperators
 
 public section
 
@@ -50,17 +52,6 @@ theorem eq_one_of_fieldAut_fix {σ : F ≃+* F}
   have h3 := congrArg Units.val h2
   show σ a = a
   simpa using h3
-
-theorem slConjugation_of_mem_scalars (B : GL (Fin 3) F) {z : SpecialLinearGroup (Fin 3) F}
-    (hz : z ∈ scalars 3 F) : CatalogueBHigherLinearAction.slConjugation 3 F B z = z := by
-  obtain ⟨c, -, hc⟩ := hz
-  have hBB : (B : Matrix (Fin 3) (Fin 3) F) * ((B⁻¹ : GL (Fin 3) F) : Matrix (Fin 3) (Fin 3) F) =
-      1 := by
-    rw [← Units.val_mul, mul_inv_cancel, Units.val_one]
-  apply Subtype.ext
-  rw [coe_slConjugation, hc,
-    ← (Matrix.scalar_commute (c : F) (fun r => Commute.all _ r) (B : Matrix (Fin 3) (Fin 3) F)).eq,
-    Matrix.mul_assoc, hBB, Matrix.mul_one]
 
 theorem slGraphAut_of_mem_scalars {z : SpecialLinearGroup (Fin 3) F} (hz : z ∈ scalars 3 F) :
     CatalogueBGraphForm.slGraphAut 3 F z = z⁻¹ := by

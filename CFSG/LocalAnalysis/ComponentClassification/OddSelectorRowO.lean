@@ -3,6 +3,10 @@ module
 public import CFSG.LocalAnalysis.ComponentClassification.OddSelectorRowOData
 public import CFSG.LocalAnalysis.ComponentClassification.OddSelectorRowS
 public import CFSG.LocalAnalysis.ComponentClassification.OddSelectorSplitCase
+import CFSG.Mathlib.GroupTheory.IsPerfect
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
 
 public noncomputable section
 
@@ -11,24 +15,6 @@ namespace CFSG.ComponentClassification.OddSelector
 open Subgroup Matrix CFSG.Assembly.LowTwoRank CFSG.LocalAnalysis.ComponentInitial LinearFlag
 open CFSG.ComponentClassification.UnbalancedCatalog CFSG.ComponentClassification.OutcomeLocal
 open CFSG.ComponentClassification.CatalogueBOrthogonalFourNonsplit
-
-theorem mem_center_sl_two_iff {F : Type} [Field F] (g : SpecialLinearGroup (Fin 2) F) :
-    g ∈ center (SpecialLinearGroup (Fin 2) F) ↔ g = 1 ∨ g = -1 := by
-  rw [Matrix.SpecialLinearGroup.mem_center_iff, Fintype.card_fin]
-  constructor
-  · rintro ⟨r, hr, hg⟩
-    rcases sq_eq_one_iff.mp hr with rfl | rfl
-    · left
-      ext i j
-      have := congrFun (congrFun hg i) j
-      fin_cases i <;> fin_cases j <;> simpa using this.symm
-    · right
-      ext i j
-      have := congrFun (congrFun hg i) j
-      fin_cases i <;> fin_cases j <;> simpa using this.symm
-  · rintro (rfl | rfl)
-    · exact ⟨1, one_pow 2, by ext i j; fin_cases i <;> fin_cases j <;> simp⟩
-    · exact ⟨-1, by rw [neg_one_sq], by ext i j; fin_cases i <;> fin_cases j <;> simp⟩
 
 section Row
 
@@ -40,7 +26,7 @@ theorem isometryGroup_smul_eq {m : ℕ} (R : GL (Fin m) k) (c : kˣ) :
       CatalogueBGraphForm.isometryGroup m k R := by
   ext g
   rw [CatalogueBGraphForm.mem_isometryGroup, CatalogueBGraphForm.mem_isometryGroup,
-    Units.val_mul, GeneralLinearGroup.coe_scalar, scalar_eq_smul_one, Matrix.mul_smul,
+    Units.val_mul, GeneralLinearGroup.coe_scalar, StandardType.lblk_scalar_eq_smul_one, Matrix.mul_smul,
     Matrix.mul_one, Matrix.mul_smul, Matrix.smul_mul]
   exact smul_right_injective _ c.ne_zero |>.eq_iff
 
@@ -62,7 +48,7 @@ theorem selectorRowO_of_nonsplit (hodd : Odd (Nat.card k))
         Nonempty (L ≃* projectiveSL 2 E) := by
   classical
   have h2 : (2 : k) ≠ 0 := CatalogueBOddQuadratic.two_ne_zero_of_odd_card hodd
-  have hk2 : ringChar k ≠ 2 := CatalogueBOddQuadratic.char_ne_two_of_odd_card hodd
+  have hk2 : ringChar k ≠ 2 := char_ne_two_of_odd_card hodd
   set R₀ : GL (Fin 4) k := B⁻¹ with hR₀def
   have hR₀ : (R₀ : Matrix (Fin 4) (Fin 4) k)ᵀ = R₀ := transpose_inv_eq_of_transpose_eq hB
   set Q := CatalogueBLinearHigherB.matrixQuadraticForm R₀ with hQdef
@@ -78,7 +64,7 @@ theorem selectorRowO_of_nonsplit (hodd : Odd (Nat.card k))
   set R : GL (Fin 4) k := R₀ * GeneralLinearGroup.scalar (Fin 4) d⁻¹ with hRdef
   have hRm : (R : Matrix (Fin 4) (Fin 4) k) =
       ((d⁻¹ : kˣ) : k) • (R₀ : Matrix (Fin 4) (Fin 4) k) := by
-    rw [hRdef, Units.val_mul, GeneralLinearGroup.coe_scalar, scalar_eq_smul_one, Matrix.mul_smul,
+    rw [hRdef, Units.val_mul, GeneralLinearGroup.coe_scalar, StandardType.lblk_scalar_eq_smul_one, Matrix.mul_smul,
       Matrix.mul_one]
   have hR : (R : Matrix (Fin 4) (Fin 4) k)ᵀ = R := by rw [hRm, transpose_smul, hR₀]
   have hRinv : conjAut 4 k R⁻¹ = conjAut 4 k B := by
@@ -137,7 +123,7 @@ theorem selectorRowO_of_nonsplit (hodd : Odd (Nat.card k))
       rw [hDdef, ← Subgroup.map_subtype_commutator]
       exact Subgroup.map_subtype_le _
     have hXD : Xh = D := by
-      have hc' := isComponentOf_of_le hXh hXhD hDO
+      have hc' := Assembly.IsComponentOf.of_le_of_le hXh hXhD hDO
       have hcomp := (isComponentOf_iff_isComponent_subgroupOf hXhD).mp hc'
       have htop := eq_top_of_isComponent_quasisimple hqD hcomp
       exact le_antisymm hXhD fun x hx => by
@@ -182,9 +168,9 @@ theorem selectorRowO_of_nonsplit (hodd : Odd (Nat.card k))
           center (SpecialLinearGroup (Fin 2) (extension (δ : k))) := by
         intro x hx
         rw [MonoidHom.ker_rangeRestrict, MonoidHom.mem_ker, hone] at hx
-        rw [mem_center_sl_two_iff]
+        rw [mem_center_SL_iff]
         exact hx
-      exact (mem_center_sl_two_iff g).mp (mem_center_of_map_mem_center _ hkerc hcen)
+      exact (mem_center_SL_iff g).mp (mem_center_of_map_mem_center _ hkerc hcen)
     · intro h
       rw [(hone g).mpr h, map_one]
   have hmap1 : ∀ X : GL (Fin 4) k, GeneralLinearGroup.map ((1 : k ≃+* k) : k →+* k) X = X :=
@@ -214,7 +200,7 @@ theorem selectorRowO_of_nonsplit (hodd : Odd (Nat.card k))
       have := (mem_centralizer_conjAut_inv_dualAut_iff (by norm_num) R hR X 1).1.mpr
         ⟨mu, by rw [hmap1]; exact hmu⟩
       rwa [map_one, mul_one] at this
-  have hid := map_mulAut_one_eq (G := MulAut (projectiveSL 4 k))
+  have hid := LieType.Chevalley.map_mulAut_one (G := MulAut (projectiveSL 4 k))
   have hc1 : MulAut.conj (conjAut 4 k 1) = 1 := by rw [map_one, map_one]
   refine ⟨⟨δ, hδ, ψ, R, 1, hR, hgram, ?_, ?_, ?_, ?_, ?_, hker, ?_,
     centralizer_conjAut_inv_dualAut_eq (by norm_num) R hR, ?_, ?_⟩, ?_⟩
@@ -233,7 +219,7 @@ theorem selectorRowO_of_nonsplit (hodd : Odd (Nat.card k))
     set θ := (conjAut 4 k).comp (rowOHom δ ψ) with hθ
     have hθker : θ.ker = scalars 2 (extension (δ : k)) := by
       ext g
-      rw [MonoidHom.mem_ker, scalars_eq_center 2 (extension (δ : k)), mem_center_sl_two_iff]
+      rw [MonoidHom.mem_ker, scalars_eq_center 2 (extension (δ : k)), mem_center_SL_iff]
       exact hker g
     exact ⟨extension (δ : k), inferInstance, inferInstance, extension_card (δ : k),
       ⟨(L.equivMapOfInjective ρ hinj).trans ((MulEquiv.subgroupCongr hLJ).trans

@@ -25,51 +25,6 @@ theorem exists_isSylowIn [Finite G] (p : ℕ) [Fact p.Prime] (H : Subgroup G) :
     Subgroup.comap_map_eq_self_of_injective H.subtype_injective]
   exact R.not_dvd_index
 
-theorem le_normalizer_of_conj_mem {T D : Subgroup G}
-    (h : ∀ t ∈ T, ∀ x ∈ D, t * x * t⁻¹ ∈ D) : T ≤ normalizer (D : Set G) := by
-  intro t ht
-  rw [Subgroup.mem_normalizer_iff]
-  intro x
-  refine ⟨h t ht x, fun hx => ?_⟩
-  have := h t⁻¹ (T.inv_mem ht) _ hx
-  simpa [mul_assoc] using this
-
-theorem mem_normalizer_centralizer {H : Subgroup G} {g : G}
-    (hg : g ∈ normalizer (H : Set G)) : g ∈ normalizer (centralizer (H : Set G) : Set G) := by
-  have key : ∀ g ∈ normalizer (H : Set G), ∀ x ∈ centralizer (H : Set G),
-      g * x * g⁻¹ ∈ centralizer (H : Set G) := by
-    intro g hg x hx
-    rw [Subgroup.mem_centralizer_iff] at hx ⊢
-    intro y hy
-    have hy' : g⁻¹ * y * g ∈ H := by
-      have := (Subgroup.mem_normalizer_iff''.1 hg y).1 hy
-      exact this
-    have h1 := hx _ hy'
-    calc y * (g * x * g⁻¹) = g * ((g⁻¹ * y * g) * x) * g⁻¹ := by group
-      _ = g * (x * (g⁻¹ * y * g)) * g⁻¹ := by rw [h1]
-      _ = g * x * g⁻¹ * y := by group
-  exact le_normalizer_of_conj_mem (T := normalizer (H : Set G)) key hg
-
-theorem map_frattini_mulEquiv {A B : Type*} [Group A] [Group B] (e : A ≃* B) :
-    (frattini A).map e.toMonoidHom = frattini B := by
-  apply le_antisymm
-  · rw [Subgroup.map_le_iff_le_comap]
-    exact frattini_le_comap_frattini_of_surjective e.surjective
-  · intro x hx
-    have h := frattini_le_comap_frattini_of_surjective (φ := e.symm.toMonoidHom) e.symm.surjective
-      hx
-    exact ⟨e.symm x, h, by simp⟩
-
-theorem exists_orderOf_eq_of_isPGroup [Finite G] {p : ℕ} [Fact p.Prime] {H : Subgroup G}
-    (hH : IsPGroup p H) (hne : H ≠ ⊥) : ∃ x ∈ H, orderOf x = p := by
-  have : Nontrivial H := (Subgroup.nontrivial_iff_ne_bot H).2 hne
-  obtain ⟨n, hn, hcard⟩ := (hH.nontrivial_iff_card).1 inferInstance
-  have hdvd : p ∣ Nat.card H := by
-    rw [hcard]
-    exact dvd_pow_self p hn.ne'
-  obtain ⟨x, hx⟩ := exists_prime_orderOf_dvd_card' p hdvd
-  exact ⟨x, x.2, by rw [Subgroup.orderOf_coe]; exact hx⟩
-
 theorem oTwoPTwo_eq_top_of_surjective {A B : Type*} [Group A] [Group B] [Finite A] [Finite B]
     {p : ℕ} [Fact p.Prime] (f : A →* B) (hker : IsPGroup 2 f.ker)
     (h : E1.oTwoPTwo B p = ⊤) : E1.oTwoPTwo A p = ⊤ := by

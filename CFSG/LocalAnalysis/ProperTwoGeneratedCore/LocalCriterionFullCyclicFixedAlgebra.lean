@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.ProperTwoGeneratedCore.LocalCriterionGeneratedPairGrowthPair
 public import CFSG.LocalAnalysis.ProperTwoGeneratedCore.LocalCriterionSubgroupSylowCounting
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
 
 public noncomputable section
 
@@ -41,7 +42,7 @@ theorem cyclic_sylow_image_normal [Finite G] (B X : Subgroup G) [IsCyclic X]
     ((cyclicSylowImage X A).subgroupOf B).Normal := by
   apply Subgroup.normal_subgroupOf_of_le_normalizer
   exact ((Subgroup.normal_subgroupOf_iff_le_normalizer hXB).mp hXnormal).trans
-    (generatedPairGrowth_normalizer_le_characteristic_image X (A : Subgroup X)
+    (normalizer_le_normalizer_characteristic_map X (A : Subgroup X)
       (cyclic_sylow_characteristic X hp A))
 
 theorem inversion_mem_normalizer (A : Subgroup G) (t : G)

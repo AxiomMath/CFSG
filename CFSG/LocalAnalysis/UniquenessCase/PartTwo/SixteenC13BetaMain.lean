@@ -14,33 +14,14 @@ open CFSG.Quasithin CFSG.Open Subgroup CFSG.LocalAnalysis.UniquenessCase.UC22
 
 variable {G : Type} [Group G] [Finite G]
 
-private theorem s16c13beta_main_dParam_three : dParam 3 = 2 := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  unfold dParam
-  exact orderOf_eq_prime (by decide) (by decide)
-
-private theorem s16c13beta_main_dParam_seven : dParam 7 = 3 := by
-  have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
-  unfold dParam
-  exact orderOf_eq_prime (by decide) (by decide)
-
-private theorem s16c13beta_main_k_le_two (D : Data G) : D.k ≤ 2 := by
-  unfold Data.k CFSG.LocalAnalysis.RankThreeUC.kParam
-  split_ifs <;> omega
-
-private theorem s16c13beta_main_k_eq_one (D : Data G) (hSg : UC6S846.SigmaStd D)
-    (h1219 : D.sig = D.sig1) (h3 : 3 ∈ D.sig) : D.k = 1 := by
-  unfold Data.k CFSG.LocalAnalysis.RankThreeUC.kParam
-  rw [ite_eq_left (hSg.sig1_sp 3 (h1219 ▸ h3))]
-
 theorem s16c13beta_k_lt_dParam (D : Data G) (hSg : UC6S846.SigmaStd D) (h1219 : D.sig = D.sig1)
     {p : ℕ} (hp : p = 3 ∨ p = 7) (hpσ : p ∈ D.sig) : D.k < dParam p := by
-  have hk2 : D.k ≤ 2 := s16c13beta_main_k_le_two D
+  have hk2 : D.k ≤ 2 := TwelveSeven.k_le_two D
   rcases hp with rfl | rfl
   · have h1 := s16c13beta_main_k_eq_one D hSg h1219 hpσ
-    rw [s16c13beta_main_dParam_three]
+    rw [s16n9b_dParam_three]
     omega
-  · rw [s16c13beta_main_dParam_seven]
+  · rw [s16n9b_dParam_seven]
     omega
 
 theorem s16c13beta_bounds_of_case4 (D : Data G) (hSg : UC6S846.SigmaStd D)
@@ -57,7 +38,7 @@ theorem s16c13beta_bounds_of_case4 (D : Data G) (hSg : UC6S846.SigmaStd D)
   have h4card : Nat.card V₀ ≤ 4 := Sixteen21.card_le_four_of_hyp16 hHyp
   obtain ⟨ι, hι, Y, hind, hinj, hsup, hcard, hrk, hperm, hFX, hF, hFn, hFY, hQ⟩ :=
     s16c13beta_family_data D hV hc hp hr h4At
-  have hT := s15_Infra_vtil_sq_eq_one V₀ V hV
+  have hT := s15_LP_vtil_sq_eq_one V₀ V hV
   have hgood := s16c13beta_fam_good hT hp hr hk hind hinj hsup hrk hperm hFX hF hFn hFY hQ
   have hpts := s16c13beta_rank_pts hT hp hr hk hind hrk (by omega) hFX hF hFn hFY
   exact ⟨s16c13beta_betaN_lt D h61 hV hH h4card hpp hp2 hpσ hgood,

@@ -45,7 +45,7 @@ theorem suborbitFacts_tableVI_5A_b :
   obtain ⟨Ψ, hΨ, hΨy⟩ := exists_labelled_iso_at_az h hf hd hy
   have hc' : Ψ c ∈ tab6Set pA pZ pB pZ₁ (pA * pZ) 5 := by
     have h1 := (mem_tab6Set_map Ψ a z b z₁ y c 5).2 hc
-    rwa [hΨy, hΨ.a_eq, tab6Set_congr pA_mem_center' hΨ.z_conj hΨ.b_conj hΨ.z₁_conj] at h1
+    rwa [hΨy, hΨ.a_eq, tab6Set_congr pA_mem_center hΨ.z_conj hΨ.b_conj hΨ.z₁_conj] at h1
   obtain ⟨k, hk, hkc⟩ := ((tableVI_P hP).partition.orbit 5).transitive _ (tab6C_mem_set hP 5) _ hc'
   obtain ⟨s₀, hs₀, hs₀b⟩ := tab6_5A_b hP
   have hs' := conj_mem_inf_Gx hk hs₀
@@ -53,7 +53,7 @@ theorem suborbitFacts_tableVI_5A_b :
   refine ⟨Ψ.symm (k * s₀ * k⁻¹), symm_mem_inf_Gx Ψ (by rw [hΨy]; exact hs'), ?_⟩
   have h1 : IsConj (Ψ b) (k * s₀ * k⁻¹) :=
     hΨ.b_conj.symm.trans (hs₀b.trans (isConj_iff.2 ⟨k, rfl⟩))
-  exact TwoHSData.isConj_of_map_mulEquiv Ψ (by rwa [MulEquiv.apply_symm_apply])
+  exact isConj_of_equiv Ψ (by rwa [MulEquiv.apply_symm_apply])
 
 end Cert
 

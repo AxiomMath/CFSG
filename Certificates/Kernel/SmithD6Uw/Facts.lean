@@ -3,6 +3,8 @@ module
 public import Certificates.Kernel.SmithD6Uw.Checks
 public import Certificates.Kernel.SmithD6Wt.Facts
 public import CFSG.Certificates.Kernel.SmithD6UwSound
+import CFSG.Init.Data.List.BasicAux
+import CFSG.Shared.Init.Data.List.Lemmas
 
 set_option maxRecDepth 100000
 
@@ -37,10 +39,10 @@ theorem uwRec_all : ∀ p (hp : p < J.wt64C.flatten.length),
     rw [hjs, wt64_facts.2.2.1 p hp] at h1
     omega
   have hO := uwOrbChunks_ok c hc37
-  rw [uwOrbOK, nthC_eq, nthR_eq, getD_eq hc] at hO
+  rw [uwOrbOK, nthC_eq, nthR_eq, CFSG.KC.U6Three.getD_lt hc] at hO
   obtain ⟨hlen, hrec⟩ := uwOrbGo_sound _ _ _ hO
   have hrl : c < JU.uwRC.length := by rw [uwRC_length]; exact hc37
-  rw [getD_eq hrl] at hlen hrec
+  rw [CFSG.KC.U6Three.getD_lt hrl] at hlen hrec
   refine ⟨(JU.uwRC[c])[j]'(by rw [hlen]; exact hj), ?_⟩
   have := hrec j hj (by rw [hlen]; exact hj)
   rw [← hjs, hpj]

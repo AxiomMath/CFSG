@@ -8,6 +8,7 @@ import CFSG.RankThree.PartOne.S12.Sec12A
 import CFSG.RankThree.PartOne.S10.AmbientTheta
 public import CFSG.RankThree.PartOne.S12.Equivariance
 public import CFSG.RankThree.PartOne.S12.Sec159Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -57,25 +58,6 @@ theorem theta_quotient_nilpotent_bot {H : Type} [Group H] [Finite H] {p : ℕ} (
   have := hle hh
   rw [Subgroup.mem_bot]
   exact (QuotientGroup.eq_one_iff h).2 this
-
-omit [Group G] in
-theorem mem_normalizer_of_subgroupOf {G : Type} [Group G] {X E : Subgroup G} (hE : E ≤ X) {n : ↥X}
-    (hn : n ∈ Subgroup.normalizer ((E.subgroupOf X : Subgroup ↥X) : Set ↥X)) :
-    (n : G) ∈ Subgroup.normalizer (E : Set G) := by
-  rw [Subgroup.mem_normalizer_iff]
-  intro y
-  by_cases hy : y ∈ X
-  · have := Subgroup.mem_normalizer_iff.1 hn ⟨y, hy⟩
-    simpa [Subgroup.mem_subgroupOf] using this
-  · have hy' : y ∉ E := fun h => hy (hE h)
-    have hy'' : (n : G) * y * (n : G)⁻¹ ∉ E := by
-      intro h
-      apply hy
-      have h1 := hE h
-      have hn' : (n : G) ∈ X := n.2
-      have := X.mul_mem (X.mul_mem (X.inv_mem hn') h1) hn'
-      simpa [mul_assoc] using this
-    exact ⟨fun h => absurd h hy', fun h => absurd h hy''⟩
 
 omit [Group G] in
 theorem le_normalizer_map_subtype {G : Type} [Group G] {X : Subgroup G} {N : Subgroup ↥X} [N.Normal] :
@@ -254,7 +236,7 @@ theorem centralizer_le_gen {p : ℕ} (hp : p.Prime) {A E P N₀ : Subgroup G} {e
         (hPc x (Subgroup.mem_subgroupOf.1 hx) y (Subgroup.mem_subgroupOf.1 hy)))
       (fun y hy => Subgroup.mem_subgroupOf.2 (hPN (Subgroup.mem_subgroupOf.1 hy)))
       hVN
-      (fun n hn => Subgroup.mem_subgroupOf.2 (hWN (mem_normalizer_of_subgroupOf hEC hn)))
+      (fun n hn => Subgroup.mem_subgroupOf.2 (hWN (OddStandard.Solomon75.ec_mem_normalizer_of_subgroupOf hEC hn)))
       hNDH hInn' hy
   have hYc : ∀ y : ↥Ce, π y ∈ Subgroup.centralizer (layer (↥Ce ⧸ θ) : Set (↥Ce ⧸ θ)) →
       y ∈ N₀.subgroupOf Ce := by

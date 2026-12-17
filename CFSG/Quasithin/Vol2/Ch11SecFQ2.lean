@@ -2,6 +2,10 @@ module
 
 public import CFSG.Quasithin.Vol2.Ch11SecFQ1
 public import CFSG.Quasithin.Vol2.Ch11SecFFacts3
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -42,9 +46,9 @@ theorem commutator_kY_le_of (h1154 : Stmt11_5_4) (h1156 : Stmt11_5_6) (h : Hyp11
   have hKYO : K ⊔ Y ≤ Subgroup.normalizer (pCoreOf 2 (K ⊔ Y) : Set G) :=
     CFSG.LieType.BorelTits.le_normalizer_pCoreOf 2 _
   have hOK : pCoreOf 2 K ≤ pCoreOf 2 (K ⊔ Y) :=
-    pCoreOf_le_pCoreOf_of_le_normalizer le_sup_left (hKY.trans hG₁K)
+    S1549D.pCoreOf_le_pCoreOf_of_normalizes le_sup_left (hKY.trans hG₁K)
   have hOY : pCoreOf 2 Y ≤ pCoreOf 2 (K ⊔ Y) :=
-    pCoreOf_le_pCoreOf_of_le_normalizer le_sup_right (hKY.trans hG₁Y)
+    S1549D.pCoreOf_le_pCoreOf_of_normalizes le_sup_right (hKY.trans hG₁Y)
   exact commutator_sup_right_le (le_sup_left.trans hKYO) (le_sup_right.trans hKYO)
     (hPK.trans hOK) (hPY.trans hOY)
 
@@ -59,14 +63,14 @@ theorem commutator_pCoreOf_kY_le (L V₁ : Subgroup G) :
       sectionCentralizer (KOf L V₁ V₁) (pCoreOf 2 (KOf L V₁ V₁))) ≤
       Subgroup.normalizer (V₁ : Set G) :=
     sup_le (kOf_le_normalizer_V₁ L V₁) (Y_le_normalizer_V₁ L V₁)
-  have hG₁KY := SecD.le_normalizer_sup (SecD.normalizer_le_normalizer_kOf L V₁ V₁)
+  have hG₁KY := Ch4.CentK.le_normalizer_sup_centKU5 (SecD.normalizer_le_normalizer_kOf L V₁ V₁)
     (SecD.normalizer_le_normalizer_Y L V₁)
   have hQ := CFSG.LieType.BorelTits.pCoreOf_le 2 (Subgroup.normalizer (V₁ : Set G))
   have h1 := commutator_le_inf_of_le_normalizer (hQ.trans hG₁KY)
     (hKY.trans (CFSG.LieType.BorelTits.le_normalizer_pCoreOf 2 _))
   refine h1.trans (CFSG.LieType.BorelTits.le_pCoreOf_of_le_normalizer 2 inf_le_right ?_
     ((CFSG.LieType.BorelTits.pCoreOf_isPGroup 2 _).to_le inf_le_left))
-  exact fun k hk => SecD.mem_normalizer_inf
+  exact fun k hk => LocalAnalysis.WeakClosure81.seven_twelve_root_mem_normalizer_inf
     (CFSG.LieType.BorelTits.le_normalizer_pCoreOf 2 _ (hKY hk)) (Subgroup.le_normalizer hk)
 
 theorem exists_decomp_opp (hTr : FactSp4Trans) (h1102 : Stmt11_0_2) (h1103 : Stmt11_0_3)
@@ -102,12 +106,6 @@ theorem exists_decomp_opp (hTr : FactSp4Trans) (h1102 : Stmt11_0_2) (h1103 : Stm
     (le_conjClosure _ _ (Subgroup.inv_mem _ hl))), l * m,
     ⟨Subgroup.mul_mem _ hl₁ hm, hlm⟩, by group⟩
 
-omit [Finite G] in
-theorem mem_normalizer_centralizer' {A : Subgroup G} {s : G}
-    (hs : s ∈ Subgroup.normalizer (A : Set G)) :
-    s ∈ Subgroup.normalizer (Subgroup.centralizer (A : Set G) : Set G) := by
-  rw [← conjSubgroup_eq_iff_mem_normalizer, conjSubgroup_centralizer, conjSubgroup_eq_self hs]
-
 theorem inf_le_normalizer_qOf (h1103 : Stmt11_0_3) (h : Hyp11 G T L I n)
     (hV₁ : IsVi T L I n 1 V₁) (y : G) :
     Subgroup.normalizer (L : Set G) ⊓ Subgroup.normalizer (V₁ : Set G) ⊓
@@ -116,7 +114,7 @@ theorem inf_le_normalizer_qOf (h1103 : Stmt11_0_3) (h : Hyp11 G T L I n)
   have hC : Subgroup.normalizer (L : Set G) ⊓ Subgroup.normalizer (V₁ : Set G) ⊓
       Subgroup.normalizer ((conjSubgroup V₁ y : Subgroup G) : Set G) ≤
       Subgroup.normalizer (Subgroup.centralizer (fsuV T I : Set G) : Set G) := fun s hs =>
-    mem_normalizer_centralizer' (inf_normalizer_V₁_le_normalizer_fsuV h1103 h hV₁ hs.1)
+    mem_normalizer_centralizer_of_mem_normalizer (inf_normalizer_V₁_le_normalizer_fsuV h1103 h hV₁ hs.1)
   have hW : Subgroup.normalizer (L : Set G) ⊓ Subgroup.normalizer (V₁ : Set G) ⊓
       Subgroup.normalizer ((conjSubgroup V₁ y : Subgroup G) : Set G) ≤
       Subgroup.normalizer ((wH T I V₁ : Subgroup G) : Set G) := fun s hs =>
@@ -131,8 +129,8 @@ theorem inf_le_normalizer_qOf (h1103 : Stmt11_0_3) (h : Hyp11 G T L I n)
     rw [mem_conjSubgroup_iff] at h2
     rw [← conjSubgroup_normalizer, mem_conjSubgroup_iff]
     exact le_normalizer_conjClosure _ _ h2
-  exact SecD.le_normalizer_sup (fun s hs => SecD.mem_normalizer_inf (hW hs) (hC hs))
-    (fun s hs => SecD.mem_normalizer_inf (hWy hs) (hC hs))
+  exact Ch4.CentK.le_normalizer_sup_centKU5 (fun s hs => LocalAnalysis.WeakClosure81.seven_twelve_root_mem_normalizer_inf (hW hs) (hC hs))
+    (fun s hs => LocalAnalysis.WeakClosure81.seven_twelve_root_mem_normalizer_inf (hWy hs) (hC hs))
 
 theorem cartan_le_inf (hN : SecA.NatFacts) (h1102 : Stmt11_0_2) (h : Hyp11 G T L I n)
     (hV₁ : IsVi T L I n 1 V₁) {X : Subgroup G} (hX : IsCartanX T L X) {y : G}

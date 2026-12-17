@@ -4,6 +4,10 @@ public import Mathlib.Algebra.BigOperators.Ring.Finset
 public import Mathlib.Data.ZMod.QuotientGroup
 public import Mathlib.Tactic.Group
 public import Mathlib.Tactic.IntervalCases
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.GroupTheory.GroupAction.Quotient
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.Algebra.Group.Conj
 
 public section
 
@@ -68,10 +72,6 @@ theorem card_cosets [Finite G] (H T : Subgroup G) (hTH : T ≤ H) (f : G → Y)
     _ = Nat.card S * (T.relIndex H * Nat.card T) := by rw [h3]
     _ = Nat.card T * (Nat.card S * T.relIndex H) := by rw [← mul_assoc, mul_comm]
 
-theorem card_filter_eq_nat_card {α : Type*} [Fintype α] (p : α → Prop) [DecidablePred p] :
-    (Finset.univ.filter p).card = Nat.card {a // p a} := by
-  rw [Nat.card_eq_fintype_card, Fintype.card_subtype]
-
 end Counting
 
 section Orbits
@@ -135,16 +135,6 @@ section Cosets
 
 variable {G : Type*} [Group G] {T : Subgroup G}
 
-theorem smul_mk_eq_iff (g x : G) :
-    g • (QuotientGroup.mk x : G ⧸ T) = QuotientGroup.mk x ↔ x⁻¹ * g * x ∈ T := by
-  have : g • (QuotientGroup.mk x : G ⧸ T) = QuotientGroup.mk (g * x) := rfl
-  rw [this, QuotientGroup.eq]
-  constructor
-  · intro h
-    simpa [mul_assoc] using T.inv_mem h
-  · intro h
-    simpa [mul_assoc] using T.inv_mem h
-
 theorem smul_eq_iff_out (g : G) (c : G ⧸ T) : g • c = c ↔ c.out⁻¹ * g * c.out ∈ T := by
   conv_lhs => rw [← QuotientGroup.out_eq' c]
   exact smul_mk_eq_iff g c.out
@@ -186,10 +176,6 @@ section Powers
 
 variable {A : Type*} [CommGroup A]
 
-theorem pow_of_odd_of_sq {a : A} (ha : a ^ 2 = 1) {n : ℕ} (hn : Odd n) : a ^ n = a := by
-  obtain ⟨m, rfl⟩ := hn
-  rw [pow_succ, pow_mul, ha, one_pow, one_mul]
-
 theorem pow_of_even_of_sq {a : A} (ha : a ^ 2 = 1) {n : ℕ} (hn : Even n) : a ^ n = 1 := by
   obtain ⟨m, rfl⟩ := hn
   rw [← two_mul, pow_mul, ha, one_pow]
@@ -200,17 +186,9 @@ section Order4
 
 variable {G : Type*} [Group G] {k : G}
 
-theorem pow_four_eq_one (hk : orderOf k = 4) : k ^ 4 = 1 := hk ▸ pow_orderOf_eq_one k
-
-theorem sq_ne_one (hk : orderOf k = 4) : k ^ 2 ≠ 1 :=
-  pow_ne_one_of_lt_orderOf (by norm_num) (by omega)
-
 theorem sq_inv_eq (hk : orderOf k = 4) : k⁻¹ ^ 2 = k ^ 2 := by
   rw [inv_pow]
-  exact inv_eq_of_mul_eq_one_right (by rw [← pow_add]; exact pow_four_eq_one hk)
-
-theorem inv_mul_mul_pow (x y : G) (n : ℕ) : (x⁻¹ * y * x) ^ n = x⁻¹ * y ^ n * x := by
-  simpa using conj_pow (a := x⁻¹) (b := y) (i := n)
+  exact inv_eq_of_mul_eq_one_right (by rw [← pow_add]; exact pow_four_eq_one_of_orderOf_eq_four hk)
 
 theorem mem_zpowers_cases (hk : orderOf k = 4) {y : G} (hy : y ∈ zpowers k) :
     y = 1 ∨ y = k ∨ y = k ^ 2 ∨ y = k⁻¹ := by
@@ -224,20 +202,20 @@ theorem mem_zpowers_cases (hk : orderOf k = 4) {y : G} (hy : y ∈ zpowers k) :
   · simp
   · simp
   · right; right; right
-    exact eq_inv_of_mul_eq_one_left (by rw [zpow_ofNat, ← pow_succ]; exact pow_four_eq_one hk)
+    exact eq_inv_of_mul_eq_one_left (by rw [zpow_ofNat, ← pow_succ]; exact pow_four_eq_one_of_orderOf_eq_four hk)
 
 theorem conj_eq_or (hk : orderOf k = 4) {x : G} (hx : x⁻¹ * k * x ∈ zpowers k) :
     x⁻¹ * k * x = k ∨ x⁻¹ * k * x = k⁻¹ := by
-  have hsq : (x⁻¹ * k * x) ^ 2 = x⁻¹ * k ^ 2 * x := inv_mul_mul_pow x k 2
+  have hsq : (x⁻¹ * k * x) ^ 2 = x⁻¹ * k ^ 2 * x := Wreathed.BrauerWong.inv_conj_pow x k 2
   rcases mem_zpowers_cases hk hx with h | h | h | h
   · exfalso
     have : k = 1 := by simpa [mul_assoc] using congrArg (fun y => x * y * x⁻¹) h
     simp [this] at hk
   · exact Or.inl h
   · exfalso
-    rw [h, ← pow_mul, show 2 * 2 = 4 from rfl, pow_four_eq_one hk] at hsq
+    rw [h, ← pow_mul, show 2 * 2 = 4 from rfl, pow_four_eq_one_of_orderOf_eq_four hk] at hsq
     have : k ^ 2 = 1 := by simpa [mul_assoc] using congrArg (fun y => x * y * x⁻¹) hsq.symm
-    exact sq_ne_one hk this
+    exact pow_two_ne_one_of_orderOf_eq_four hk this
   · exact Or.inr h
 
 theorem conj_mem_iff_of_mem {t : G} {T : Subgroup G} (ht : t ∈ T) (y : G) :
@@ -276,7 +254,7 @@ theorem mem_Cz_iff {x : G} : x ∈ Cz k ↔ x⁻¹ * k * x ∈ zpowers k := by
   · intro hx
     rw [mem_Cz]
     have hsq : x⁻¹ * k ^ 2 * x = k ^ 2 := by
-      rw [← inv_mul_mul_pow]
+      rw [← Wreathed.BrauerWong.inv_conj_pow]
       rcases conj_eq_or h.order hx with h1 | h1
       · rw [h1]
       · rw [h1, sq_inv_eq h.order]

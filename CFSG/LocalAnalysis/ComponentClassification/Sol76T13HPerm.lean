@@ -1,6 +1,10 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentClassification.Sol76T13L313Narrow
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
 
 public section
 
@@ -35,20 +39,6 @@ open CFSG Subgroup CFSG.ComponentClassification.FooteLit CFSG.ComponentClassific
 
 variable {G : Type} [Group G] {𝒜 : Thm13Ambient}
 
-theorem map_conj_mul_eq (H : Subgroup G) (g h : G) :
-    H.map (MulAut.conj (g * h)).toMonoidHom =
-      (H.map (MulAut.conj h).toMonoidHom).map (MulAut.conj g).toMonoidHom := by
-  rw [Subgroup.map_map]
-  congr 1
-  ext x
-  simp [MulAut.conj_apply, mul_assoc]
-
-theorem map_subtype_map_conj_eq {M : Subgroup G} (A : Subgroup ↥M) (c : ↥M) :
-    (A.map (MulAut.conj c).toMonoidHom).map M.subtype =
-      (A.map M.subtype).map (MulAut.conj (c : G)).toMonoidHom := by
-  rw [map_map, map_map]
-  congr 1
-
 theorem exists_involution_not_mem_normalizer [Finite G] {K : Subgroup G}
     {𝒮 : Set (Subgroup G)}
     (hperm : ∀ k ∈ K, ∀ J ∈ 𝒮, J.map (MulAut.conj k).toMonoidHom ∈ 𝒮)
@@ -71,7 +61,7 @@ theorem exists_involution_not_mem_normalizer [Finite G] {K : Subgroup G}
     change (J.map (MulAut.conj k⁻¹).toMonoidHom).map (MulAut.conj x).toMonoidHom =
       J.map (MulAut.conj k⁻¹).toMonoidHom at hx'
     change J.map (MulAut.conj (k * x * k⁻¹)).toMonoidHom = J
-    rw [mul_assoc, map_conj_mul_eq, map_conj_mul_eq, hx', ← map_conj_mul_eq, mul_inv_cancel]
+    rw [mul_assoc, conj_map_mul, conj_map_mul, hx', ← conj_map_mul, mul_inv_cancel]
     ext y
     simp
   have hKH : K ≤ normalizer (H₀ : Set G) := fun k hk => mem_normalizer_iff.mpr fun x =>
@@ -81,28 +71,6 @@ theorem exists_involution_not_mem_normalizer [Finite G] {K : Subgroup G}
   have hKH₀ : K ≤ H₀ := le_of_forall_involution le_rfl (sup_eq_left.mpr (map_subtype_le _))
     hKres hKq hnc hKH fun x hx hx2 => (hmem x).mpr (hcon x hx hx2)
   exact hKJ₀ fun k hk => (hmem k).mp (hKH₀ hk) J₀ hJ₀
-
-theorem exists_central_involution_of_ne_bot [Finite G] {S : Subgroup G} (hS1 : S ≠ ⊥)
-    (hS2 : IsPGroup 2 S) : ∃ z ∈ S, orderOf z = 2 ∧ ∀ s ∈ S, s * z = z * s := by
-  classical
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have : Nontrivial ↥S := (nontrivial_iff_ne_bot S).mpr hS1
-  have hZ := hS2.center_nontrivial
-  have := Fintype.ofFinite ↥(center ↥S)
-  have h2 : 2 ∣ Fintype.card ↥(center ↥S) := by
-    have hZ2 : IsPGroup 2 ↥(center ↥S) := hS2.to_subgroup _
-    obtain ⟨k, hk⟩ := hZ2.exists_card_eq
-    have hk0 : k ≠ 0 := by
-      rintro rfl
-      rw [pow_zero] at hk
-      have := Finite.one_lt_card_iff_nontrivial.mpr hZ
-      omega
-    rw [← Nat.card_eq_fintype_card, hk]
-    exact dvd_pow_self 2 hk0
-  obtain ⟨z₀, hz₀⟩ := exists_prime_orderOf_dvd_card 2 h2
-  refine ⟨((z₀ : ↥S) : G), (z₀ : ↥S).2, ?_, fun s hs => ?_⟩
-  · rw [orderOf_coe, orderOf_coe, hz₀]
-  · exact congrArg Subtype.val ((mem_center_iff.mp z₀.2) ⟨s, hs⟩)
 
 theorem exists_commuting_involution_ne [Finite G] {K : Subgroup G}
     (hK : 2 ≤ CFSG.Open.pRank 2 K) {u : G} (huK : u ∈ K) (hu : orderOf u = 2) :
@@ -117,7 +85,7 @@ theorem exists_commuting_involution_ne [Finite G] {K : Subgroup G}
   obtain ⟨S, hS⟩ := hu'2.exists_le_sylow
   have huS : u' ∈ (S : Subgroup ↥K) := hS (mem_zpowers u')
   have hS1 : (S : Subgroup ↥K) ≠ ⊥ := fun h => hu'1 (by rw [h] at huS; exact mem_bot.mp huS)
-  obtain ⟨z, hzS, hz2, hzc⟩ := exists_central_involution_of_ne_bot hS1 S.isPGroup
+  obtain ⟨z, hzS, hz2, hzc⟩ := RankOneClass.exists_central_involution hS1 S.isPGroup
   by_cases hzu : z = u'
   · have hrank : 2 ≤ CFSG.Open.pRank 2 (S : Subgroup ↥K) := by
       rw [(SectionRank.pRank_sylow S).1, ← SectionRank.pRank_eq_pRank_top_subgroup]
@@ -169,8 +137,8 @@ theorem le_of_moved_twoComponent {M₁ M₂ K L : Subgroup G} (hKM : K ≤ M₂)
   have hc' : u' * v' = v' * u' := Subtype.ext hc
   set U : Subgroup ↥M₂ := zpowers u' ⊔ zpowers v' with hU
   have hUsq : ∀ w ∈ U, w ^ 2 = 1 :=
-    FooteLit.sq_eq_one_of_mem_sup (fun x hx => FooteLit.sq_eq_one_of_mem_zpowers hu2 hx)
-      (fun x hx => FooteLit.sq_eq_one_of_mem_zpowers hv2 hx) fun x hx y hy => by
+    FooteLit.sq_eq_one_of_mem_sup (fun x hx => Asc75T4.sq_eq_one_of_mem_zpowers hu2 hx)
+      (fun x hx => Asc75T4.sq_eq_one_of_mem_zpowers hv2 hx) fun x hx y hy => by
         obtain ⟨i, rfl⟩ := mem_zpowers_iff.mp hx
         obtain ⟨j, rfl⟩ := mem_zpowers_iff.mp hy
         exact (Commute.zpow_zpow hc' i j).eq
@@ -188,8 +156,8 @@ theorem le_of_moved_twoComponent {M₁ M₂ K L : Subgroup G} (hKM : K ≤ M₂)
       QuotientGroup.mk' (pPrimeCore 2 ↥M₂) x = QuotientGroup.mk' (pPrimeCore 2 ↥M₂) y →
         x = y := fun hx hy h =>
     AschbacherToolkit.quotient_injective_on_of_isPGroup _ hNodd hU2 hx hy h
-  have huU : u' ∈ U := mem_sup_left (mem_zpowers u')
-  have hvU : v' ∈ U := mem_sup_right (mem_zpowers v')
+  have huU : u' ∈ U := Subgroup.mem_sup_left (mem_zpowers u')
+  have hvU : v' ∈ U := Subgroup.mem_sup_right (mem_zpowers v')
   have hu1 : u' ≠ 1 := fun h => by
     have h1 : u = 1 := congrArg Subtype.val h
     rw [h1, orderOf_one] at hu
@@ -225,7 +193,7 @@ theorem le_of_moved_twoComponent {M₁ M₂ K L : Subgroup G} (hKM : K ≤ M₂)
     rw [mem_normalizer_iff_map_conj_eq] at h2 ⊢
     change (L.subgroupOf M₂).map (MulAut.conj u').toMonoidHom = L.subgroupOf M₂ at h2
     change L.map (MulAut.conj u).toMonoidHom = L
-    have h3 := map_subtype_map_conj_eq (L.subgroupOf M₂) u'
+    have h3 := map_subtype_map_conj (L.subgroupOf M₂) u'
     rw [h2, map_subgroupOf_eq_of_le hL.1] at h3
     exact h3.symm
   have hle := AschbacherToolkit.moved_component_le_centralizerJoin
@@ -246,7 +214,7 @@ theorem le_of_moved_twoComponent {M₁ M₂ K L : Subgroup G} (hKM : K ≤ M₂)
     exact hCb ((w : ↥M₂) : G) (hUK w.2) hwo (mem_centralizer_singleton_iff.mpr
       (congrArg Subtype.val (mem_centralizer_singleton_iff.mp hy)))
   have hO : oddCoreIn M₂ ≤ M₁ := le_of_coprime_of_centralizer hKs hCb
-    (coprime_card_oddCoreIn M₂) (hKM.trans (le_normalizer_map_subtype' (pPrimeCore 2 ↥M₂)))
+    (coprime_card_oddCoreIn M₂) (hKM.trans (LocalAnalysis.RankFourTheoremC.PEmpty.I292.le_normalizer_map_subtype (pPrimeCore 2 ↥M₂)))
   calc L = (L.subgroupOf M₂).map M₂.subtype := (map_subgroupOf_eq_of_le hL.1).symm
     _ ≤ (AschbacherToolkit.centralizerJoin U ⊔ pPrimeCore 2 ↥M₂).map M₂.subtype := map_mono hL₀le
     _ = (AschbacherToolkit.centralizerJoin U).map M₂.subtype ⊔ oddCoreIn M₂ := map_sup _ _ _

@@ -35,33 +35,25 @@ public import CFSG.Quasithin.Background.B69Iso
 public import CFSG.Quasithin.Background.B69Lift
 public import CFSG.Quasithin.Background.B69Simple
 public import CFSG.Quasithin.EmptyFaithfulMultiple.InputD15Proof
-public import Certificates.Certificate129001
 public import Certificates.Certificate129003
-public import Certificates.Certificate129004
-public import Certificates.Certificate129005
 public import Certificates.Certificate129006
 public import Certificates.Certificate129007
-public import Certificates.Certificate129008
-public import Certificates.Certificate129009
 public import Certificates.Certificate129020
 public import Certificates.Certificate129021
-public import Certificates.Certificate129030
-public import Certificates.Certificate129040
-public import Certificates.Certificate129041
-public import Certificates.Certificate129060
-public import Certificates.Certificate129061
-public import Certificates.Certificate129062
-public import Certificates.Certificate129070
-public import Certificates.Certificate129071
 public import Certificates.Certificate129072
 public import Certificates.Certificate129073
 public import Certificates.Certificate129080
 public import Certificates.Certificate129081
 public import Certificates.Certificate129082
-public import Certificates.Certificate13005
-public import Certificates.Certificate21140
-public import Certificates.Certificate3961
-public import Certificates.Certificate3962
+public import CFSG.HardMathSupport.Cooperstein.Coordinator.FFSporadic.Co3Check
+public import CFSG.HardMathSupport.Cooperstein.Coordinator.FFSporadic.Fi22CoverDefs
+public import CFSG.HardMathSupport.Cooperstein.Coordinator.FFSporadic.HNCheck
+public import CFSG.HardMathSupport.Cooperstein.Coordinator.FFSporadic.LyCheck
+public import CFSG.HardMathSupport.Cooperstein.Coordinator.FFSporadic.SuzCheck
+public import CFSG.HardMathSupport.Meierfrankenfeld.LieOdd.U43OutCheck
+public import CFSG.Sporadic.Co1Patterson.NativeQInputs
+public import CFSG.HardMathSupport.Cooperstein.Coordinator.FFSporadic.Co1DispCheck
+public import CFSG.HardMathSupport.Cooperstein.Coordinator.FFSporadic.Co1F0Check
 
 public section
 
@@ -155,14 +147,6 @@ theorem theta82_card_dvd {a : G} {K : Subgroup G} :
   rw [h2] at h1
   exact h1.trans h3
 
-omit [Finite G] in
-theorem card_conjugate (H : Subgroup G) (g : G) :
-    Nat.card (CFSG.conjugate H g) = Nat.card H := by
-  unfold CFSG.conjugate
-  exact (Nat.card_congr
-    (Subgroup.equivMapOfInjective H (MulAut.conj g⁻¹).toMonoidHom
-      (MulAut.conj g⁻¹).injective).toEquiv).symm
-
 end
 end CFSG.LocalAnalysis.UniquenessCase.PartOne.Theorem82E3.ONan
 
@@ -203,7 +187,7 @@ theorem twoLocal_rank_four_of_orbit (c : Ctx82E3 D) {a : G} {J : Subgroup G}
     calc
       Jc i = CFSG.conjugate J bi := hi
       _ = CFSG.conjugate (CFSG.conjugate J b0) (b0⁻¹ * bi) := by
-            rw [CFSG.conjugate_conjugate]
+            rw [Quasithin.H13.A7.conjugate_conjugate_eq_conjugate_mul]
             congr 1
             group
       _ = CFSG.conjugate (Jc 0) (b0⁻¹ * bi) := by rw [h0]
@@ -217,12 +201,12 @@ theorem twoLocal_rank_four_of_orbit (c : Ctx82E3 D) {a : G} {J : Subgroup G}
     obtain ⟨b0, -, hb0eq⟩ := hAconj (idx 0)
     have hcardJ0 : Nat.card (Jc 0) = Nat.card J := by
       change Nat.card (A (idx 0)) = Nat.card J
-      rw [hb0eq, card_conjugate]
+      rw [hb0eq, GH74.GLS.Stage1.Thm3.Sec8.conjugate_card]
     have hcardJi : ∀ i, Nat.card (Jc i) = Nat.card J := by
       intro i
       calc
         Nat.card (Jc i) = Nat.card (CFSG.conjugate (Jc 0) (g i)) := by rw [hJg i]
-        _ = Nat.card (Jc 0) := card_conjugate _ _
+        _ = Nat.card (Jc 0) := GH74.GLS.Stage1.Thm3.Sec8.conjugate_card _ _
         _ = Nat.card J := hcardJ0
     intro i h3i
     have hdiv : Nat.card (K i) ∣ Nat.card (Jc i) := by

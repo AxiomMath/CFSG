@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Quasithin.H13.L32A767t
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
 
 public section
 
@@ -9,14 +10,6 @@ namespace CFSG.Quasithin.H13.L32A
 open CFSG.Open CFSG.Blueprint CFSG.QuasithinUnique CFSG.LieType.BorelTits
 
 variable {G : Type} [Group G] [Finite G] {T L V : Subgroup G}
-
-theorem sl2_exists_three :
-    ∃ a : Matrix.SpecialLinearGroup (Fin 2) (ZMod 2), a ^ 3 = 1 ∧ a ≠ 1 := by
-  decide +kernel
-
-theorem sl2_three_eq : ∀ a b : Matrix.SpecialLinearGroup (Fin 2) (ZMod 2), a ^ 3 = 1 → a ≠ 1 →
-    b ^ 3 = 1 → b ≠ 1 → b = a ∨ b = a⁻¹ := by
-  decide +kernel
 
 omit [Finite G] in
 theorem exists_three_of_actsAsNaturalL2 {W : Type*} [CommGroup W] {Lw : Subgroup (MulAut W)}
@@ -76,7 +69,7 @@ theorem mK_le_hz (h : Hyp147 G T L V) (hMod : StmtL32NModule) (h63 : Thm14_7_63)
     (le_iSup₂_of_le L' hL' le_rfl).trans (hJI.symm.le.trans (autI_mono hU hJX))
   have h1X : convI hU ⟨1, hXE (one_mem X)⟩ = 1 := map_one _
   obtain ⟨L₀, hL₀⟩ : I.Nonempty := by
-    rw [Finset.nonempty_iff_ne_empty]
+    rw [← Finset.ne_empty_iff_nonempty]
     intro hI
     apply hJ
     have h1 : autI hU (thompsonJ X) = ⊥ := by

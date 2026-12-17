@@ -5,6 +5,7 @@ public import CFSG.Quasithin.Recognition.Kleidman.ThreeLocalCentralizerAnalysis.
 public import Mathlib.Tactic.Basify
 public import Mathlib.Tactic.ENatToNat
 public import Std.Tactic.BVDecide.Normalize.Prop
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 

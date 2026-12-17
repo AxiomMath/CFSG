@@ -5,6 +5,7 @@ import CFSG.RankThree.PartTwo.Sec19.Item19Res2ProofSubfieldCore
 import CFSG.RankThree.PartTwo.Sec14.Item14J2
 import CFSG.RankThree.PartTwo.Sec19.Step1914Tri
 public import CFSG.RankThree.PartTwo.KFacts.AutKindsUnique
+import CFSG.Mathlib.GroupTheory.IsPerfect
 
 public section
 
@@ -21,18 +22,6 @@ theorem nine_dvd_two_pow_three_mul_sub_one {e : ℕ} (he3 : 2 ^ e % 3 = 1) :
   have h : (3 * a + 1) ^ 3 = 9 * (3 * a ^ 3 + 3 * a ^ 2 + a) + 1 := by ring
   rw [h, Nat.add_sub_cancel]
   exact dvd_mul_right 9 _
-
-theorem exists_mul_ne_of_isPerfect {Q : Type*} [Group Q] [Nontrivial Q] [Group.IsPerfect Q] :
-    ∃ a b : Q, a * b ≠ b * a := by
-  by_contra h
-  push Not at h
-  have hcomm : commutator Q = ⊥ := by
-    rw [eq_bot_iff, commutator_def, Subgroup.commutator_le]
-    intro a _ b _
-    rw [commutatorElement_def, h a b, mul_inv_cancel_right, mul_inv_cancel, Subgroup.mem_bot]
-  have htop := Group.IsPerfect.commutator_eq_top (G := Q)
-  rw [hcomm] at htop
-  exact bot_ne_top htop
 
 theorem ksJParSubfield :
     KSJParSubfield := by
@@ -51,7 +40,7 @@ theorem ksJParSubfield :
     rw [mul_comm, pow_mul, Nat.pow_mod, he3]
   obtain ⟨hperf, -⟩ := Sec13.isPerfect_center_projSL 2 (3 * e) (by omega) hq3
   have hsimple := Sec19.Step1914TriProof.isSimpleGroup_projSL_three_of_field F
-  have hnab := exists_mul_ne_of_isPerfect (Q := projSL 3 F)
+  have hnab := exists_mul_ne_of_isPerfect (X := projSL 3 F)
   have hsimpleK : IsSimpleGroup (K ⧸ CFSG.pCore 2 K) := ψK.isSimpleGroup
   have hnabK : ∃ a b : K ⧸ CFSG.pCore 2 K, a * b ≠ b * a := by
     obtain ⟨a, b, hab⟩ := hnab

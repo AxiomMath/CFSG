@@ -4,6 +4,11 @@ public import CFSG.LocalAnalysis.EvenBN.U5.LinModelDefs
 public import CFSG.LocalAnalysis.ComponentInitial.LinearCoverModel
 public import CFSG.LocalAnalysis.ComponentInitial.BasicFacts
 public import CFSG.LocalAnalysis.ComponentInitial.LinearFlagOrder
+import CFSG.Mathlib.Algebra.CharP.Invertible
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Pointwise
+import CFSG.Shared.LocalAnalysis.ComponentInitial.LinearCoverModel_2
+import CFSG.Shared.Mathlib.Algebra.CharP.Defs
 
 public section
 
@@ -14,9 +19,6 @@ open scoped Pointwise
 open CFSG.ABGLocalTools (IsSylowOf)
 
 namespace LinCase
-
-theorem l3syl_two_eq_zero {K : Type*} [Field K] [CharP K 2] : (2 : K) = 0 := by
-  exact_mod_cast CharP.cast_eq_zero K 2
 
 theorem l3syl_unit_entries {K : Type*} [Field K] {u : Matrix.SpecialLinearGroup (Fin 3) K}
     (hu : u ∈ unitriangular 3 K) :
@@ -32,7 +34,7 @@ theorem l3syl_sq_eq_one {K : Type*} [Field K] [CharP K 2] {u : Matrix.SpecialLin
     (hab : (u : Matrix (Fin 3) (Fin 3) K) 0 1 * (u : Matrix (Fin 3) (Fin 3) K) 1 2 = 0) :
     u * u = 1 := by
   obtain ⟨h10, h20, h21, h00, h11, h22⟩ := l3syl_unit_entries hu
-  have h2 : (2 : K) = 0 := l3syl_two_eq_zero
+  have h2 : (2 : K) = 0 := RankThree.GF2n.Smith81.A5Cube.two_eq_zero_K
   have hx : ∀ x : K, x + x = 0 := fun x => by linear_combination x * h2
   apply Subtype.ext
   rw [Matrix.SpecialLinearGroup.coe_mul, Matrix.SpecialLinearGroup.coe_one]
@@ -79,7 +81,7 @@ theorem l3syl_mul_eq_of_conj_mem {K : Type*} [Field K] [CharP K 2]
     (g : Matrix (Fin 3) (Fin 3) K) * (u' : Matrix (Fin 3) (Fin 3) K) =
       (u : Matrix (Fin 3) (Fin 3) K) * (g : Matrix (Fin 3) (Fin 3) K) := by
   obtain ⟨c, -, hc⟩ := mem_scalars.mp h
-  have h2 : (2 : K) = 0 := l3syl_two_eq_zero
+  have h2 : (2 : K) = 0 := RankThree.GF2n.Smith81.A5Cube.two_eq_zero_K
   obtain ⟨h10, h20, h21, h00, h11, h22⟩ := l3syl_unit_entries hu
   obtain ⟨h'10, h'20, h'21, h'00, h'11, h'22⟩ := l3syl_unit_entries hu'
   have hMA : g * u' * g⁻¹ = u * (u⁻¹ * (g * u' * g⁻¹)) := (mul_inv_cancel_left u _).symm
@@ -172,13 +174,6 @@ theorem l3syl_core {K : Type*} [Field K] [CharP K 2] (k : projectiveSL 3 K)
     l3syl_upper_of_mul_eq hu hu' (left_ne_zero_of_mul hab) (right_ne_zero_of_mul hab) hmat
   exact hne (l3syl_conj_projUnitriangular hg).symm
 
-theorem l3syl_sylow_of_isSylowOf {H : Type*} [Group H] [Finite H] {T : Subgroup H}
-    (h : IsSylowOf 2 T ⊤) : ∃ S : Sylow 2 H, (S : Subgroup H) = T := by
-  rw [CFSG.ABGLocalTools.isSylowOf_iff] at h
-  obtain ⟨-, hP, hdvd⟩ := h
-  rw [Subgroup.relIndex_top_right] at hdvd
-  exact ⟨hP.toSylow hdvd, by simp⟩
-
 theorem l3syl_isSylowOf_map {X H : Type*} [Group X] [Finite X] [Group H] [Finite H] (e : X ≃* H)
     {T : Subgroup X} (h : IsSylowOf 2 T ⊤) : IsSylowOf 2 (T.map e.toMonoidHom) ⊤ := by
   rw [CFSG.ABGLocalTools.isSylowOf_iff] at h ⊢
@@ -189,19 +184,6 @@ theorem l3syl_isSylowOf_map {X H : Type*} [Group X] [Finite X] [Group H] [Finite
   rw [hidx]
   exact hdvd
 
-theorem l3syl_mem_map_conj_iff {H : Type*} [Group H] {S : Subgroup H} {k x : H} :
-    x ∈ S.map (MulAut.conj k).toMonoidHom ↔ k⁻¹ * x * k ∈ S := by
-  constructor
-  · rintro ⟨y, hy, rfl⟩
-    simpa [MulAut.conj_apply, mul_assoc] using hy
-  · intro hx
-    exact ⟨k⁻¹ * x * k, hx, by simp [MulAut.conj_apply, mul_assoc]⟩
-
-theorem l3syl_mem_conj_smul_iff {H : Type*} [Group H] {S : Subgroup H} {g x : H} :
-    x ∈ MulAut.conj g • S ↔ g⁻¹ * x * g ∈ S := by
-  rw [Subgroup.mem_pointwise_smul_iff_inv_smul_mem]
-  simp
-
 theorem l3syl_reduce {H : Type*} [Group H] [Finite H] (Ū : Subgroup H) (S₀ : Sylow 2 H)
     (hS₀ : (S₀ : Subgroup H) = Ū)
     (hcore : ∀ k : H, Ū ≠ Ū.map (MulAut.conj k).toMonoidHom →
@@ -209,8 +191,8 @@ theorem l3syl_reduce {H : Type*} [Group H] [Finite H] (Ū : Subgroup H) (S₀ : 
     (T₁ T₂ : Subgroup H) (h₁ : IsSylowOf 2 T₁ ⊤) (h₂ : IsSylowOf 2 T₂ ⊤) (hne : T₁ ≠ T₂) :
     ∀ x ∈ T₁ ⊓ T₂, x * x = 1 := by
   subst hS₀
-  obtain ⟨S₁, rfl⟩ := l3syl_sylow_of_isSylowOf h₁
-  obtain ⟨S₂, rfl⟩ := l3syl_sylow_of_isSylowOf h₂
+  obtain ⟨S₁, rfl⟩ := GroupTheory.isSylowOf_top_exists h₁
+  obtain ⟨S₂, rfl⟩ := GroupTheory.isSylowOf_top_exists h₂
   obtain ⟨g, hg⟩ := MulAction.exists_smul_eq H S₀ S₁
   obtain ⟨h, hh⟩ := MulAction.exists_smul_eq H S₀ S₂
   have e1 : (S₁ : Subgroup H) = MulAut.conj g • (S₀ : Subgroup H) := by
@@ -229,14 +211,14 @@ theorem l3syl_reduce {H : Type*} [Group H] [Finite H] (Ū : Subgroup H) (S₀ : 
     ext y
     have key : ∀ z : H, z ∈ (S₀ : Subgroup H) ↔
         (g⁻¹ * h)⁻¹ * z * (g⁻¹ * h) ∈ (S₀ : Subgroup H) := fun z => by
-      rw [← l3syl_mem_map_conj_iff, ← heq]
+      rw [← mem_map_conj_iff', ← heq]
     rw [m1 y, m2 y, ← hkz y]
     exact key _
   intro x hx
   obtain ⟨hx1, hx2⟩ := hx
   have hz1 : g⁻¹ * x * g ∈ (S₀ : Subgroup H) := (m1 x).mp hx1
   have hz2 : g⁻¹ * x * g ∈ (S₀ : Subgroup H).map (MulAut.conj (g⁻¹ * h)).toMonoidHom := by
-    rw [l3syl_mem_map_conj_iff, hkz x]
+    rw [mem_map_conj_iff', hkz x]
     exact (m2 x).mp hx2
   have hzz := hcore (g⁻¹ * h) hne' (g⁻¹ * x * g) hz1 hz2
   calc x * x = g * ((g⁻¹ * x * g) * (g⁻¹ * x * g)) * g⁻¹ := by group

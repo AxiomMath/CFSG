@@ -106,7 +106,7 @@ theorem exists_avoid (hc : FiveCase S E) (hker : kerG G φ ≤ T) (hV : V1Iso S 
       rw [map_mul, map_mul, map_inv]
     rw [h1, hw'φ, hgφ, hγ3]
   have hxa' : x * (g⁻¹ * w' * g) = (g⁻¹ * w' * g) * x :=
-    elemAb_comm hA₀.1.1.2.1 hA₀.2 ha'A₀
+    ClassicalInvolution.Generic.DeltaClosure.comm_of_mem_elemAbelian hA₀.1.1.2.1 hA₀.2 ha'A₀
   have hc₀G : (g⁻¹ * w' * g) * x⁻¹ ∈ G := G.mul_mem ha'G (G.inv_mem hxG)
   have hc₀R : (g⁻¹ * w' * g) * x⁻¹ ∈ kerG G φ := by
     refine mem_kerG.2 ⟨hc₀G, ?_⟩
@@ -138,7 +138,7 @@ theorem exists_avoid (hc : FiveCase S E) (hker : kerG G φ ≤ T) (hV : V1Iso S 
   have hw'eq : g * (g⁻¹ * w' * g) * g⁻¹ = w' := by group
   rw [hw'eq] at hF3
   have hwA' : cc * w' ∈ A := by rw [← hww']; exact hwA
-  have hxw : x * (cc * w') = (cc * w') * x := elemAb_comm hA.1.1.2.1 hA.2 hwA'
+  have hxw : x * (cc * w') = (cc * w') * x := ClassicalInvolution.Generic.DeltaClosure.comm_of_mem_elemAbelian hA.1.1.2.1 hA.2 hwA'
   have hcc1 : cc ∈ ⁅V, E⁆ := Cfix_le _ hcc
   have hxcc : x * cc⁻¹ * x⁻¹ ∈ ⁅V, E⁆ :=
     (Subgroup.mem_normalizer_iff.mp (hV.normal hxG) cc⁻¹).mp ((⁅V, E⁆).inv_mem hcc1)

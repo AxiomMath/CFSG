@@ -2,6 +2,8 @@ module
 
 public import CFSG.SignalizerFunctorTheorem.McBride.Prelim.Generation
 public import CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.Thm3QuotEdge
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.ClassicalInvolution.AschTight.Sec71Basic
 
 public section
 
@@ -44,7 +46,7 @@ theorem le_of_four {S D : Subgroup Y} {z j : Y} (hz : z * z = 1) (hj : j * j = 1
   have hle : Subgroup.zpowers z ≤ E := Subgroup.zpowers_le.mpr hzE
   have hdvd : 2 ∣ Nat.card E := h2 ▸ Subgroup.card_dvd_of_le hle
   have hjn : j ∉ Subgroup.zpowers z := fun h =>
-    (eq_one_or_eq_of_mem_zpowers hz h).elim hj1 (Ne.symm hne)
+    (eq_one_or_eq_of_mem_zpowers_of_mul_self hz h).elim hj1 (Ne.symm hne)
   have hne2 : Nat.card E ≠ 2 := fun h =>
     hjn ((Subgroup.eq_of_le_of_card_ge hle (by rw [h, h2])) ▸ hjE)
   have hpos : 0 < Nat.card E := Nat.card_pos
@@ -59,7 +61,7 @@ theorem le_of_four {S D : Subgroup Y} {z j : Y} (hz : z * z = 1) (hj : j * j = 1
   rw [← hgen]
   refine iSup_le fun a => iSup_le fun ha => iSup_le fun ha1 => ?_
   refine inf_le_right.trans ?_
-  rcases (mem_closure_pair_iff hz hj hzj).mp ha with h | h | h | h
+  rcases (Sec71.mem_closure_pair_iff hz hj hzj).mp ha with h | h | h | h
   · exact absurd h ha1
   · rw [h]; exact hCz
   · rw [h]; exact hCj
@@ -133,7 +135,7 @@ theorem le_conjStab_aStar_of_normal (hΦ : HypOmegaGen Φ) {X : Subgroup Y} [X.N
     (hX : Odd (Nat.card X)) {K : Subgroup Y} (hK : K ∈ Φ) (hA : ¬ AEmpty Φ K) :
     X ≤ conjStab (aStar Φ K) := by
   obtain ⟨J, zK, zJ, hv⟩ := not_aEmpty_iff.mp hA
-  exact conjStab_aStar_of_four hΦ hK hv hX (mem_normalizer_of_normal X zK)
-    (mem_normalizer_of_normal X zJ)
+  exact conjStab_aStar_of_four hΦ hK hv hX (C25I.mem_normalizer_of_normal X zK)
+    (C25I.mem_normalizer_of_normal X zJ)
 
 end CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.Thm3Quot

@@ -2,6 +2,8 @@ module
 
 public import CFSG.Quasithin.Vol2.Ch8Sec2L82MatR3
 public import CFSG.Quasithin.Vol2.Ch8Sec2L82MatMB4G
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Alternating_2
 
 public section
 
@@ -99,7 +101,7 @@ theorem card_imgCd_KS_mb4
     (hρ : (alternatingGroup (Fin 6)).map (rhoOf usTheta) = autSub (imgCd sxP0) US)
     (hCK : Nat.card ↥(imgCd sxP0 ⊓ centSub US) = 3 * Nat.card ↥(imgCd sxKS)) :
     Nat.card ↥(imgCd sxKS) = 64 := by
-  have : Finite (MulAut W11) := finite_mulAut_z (V := W11)
+  have : Finite (MulAut W11) := finite_mulAut_z (W := W11)
   have hP0 : Nat.card ↥(imgCd sxP0) = Nat.card ↥sxP0 := card_imgCd sxP0_le
   have hle : Nat.card ↥sxP0 ≤ 69120 := by
     have h1 := two_mul_card_P0_le
@@ -107,7 +109,7 @@ theorem card_imgCd_KS_mb4
     have h3 := card_stabUSP
     omega
   have hcardA : Nat.card ↥((alternatingGroup (Fin 6)).map (rhoOf usTheta)) = 360 :=
-    (Subgroup.card_map_of_injective (rhoOf_injective usTheta)).trans card_alt6
+    (Subgroup.card_map_of_injective (rhoOf_injective usTheta)).trans CFSG.ComponentClassification.CatalogueSchreierAlternating.DegreeSix.card_alternating_six
   have hA' : Nat.card ↥(autSub (imgCd sxP0) US) = 360 :=
     (congrArg (fun K : Subgroup (MulAut ↥US) => Nat.card ↥K) hρ).symm.trans hcardA
   have hA : Nat.card ↥(autSub (imgCd sxP0) US) * Nat.card ↥(imgCd sxP0 ⊓ centSub US) =
@@ -191,7 +193,7 @@ theorem mb4_std_c_of
   have hS0 := card_stab_US_le
   obtain ⟨hPS, hρ, -, hKP, hKn, hK2, hKC, hCK⟩ := lu_code_std hS0
   obtain ⟨t0, g0, ht0, _hg0, ht0sq, ht0stab, ht0inv, hconj⟩ := hD
-  have : Finite (MulAut W11) := finite_mulAut_z (V := W11)
+  have : Finite (MulAut W11) := finite_mulAut_z (W := W11)
   have hOs : pCoreOf 2 (imgCd sxP0) = imgCd sxKS :=
     le_antisymm (pCoreOf_sxP0_le hS0) (le_pCoreOf_mb4 hKP hK2 hKn)
   have hK64 := card_imgCd_KS_mb4 hS0 hρ hCK

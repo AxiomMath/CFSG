@@ -6,6 +6,12 @@ public import CFSG.RankThree.PartTwo.Sec11.DataExistsAct
 public import CFSG.RankThree.PartTwo.Sec11.FieldCentRigid82
 public import CFSG.RankThree.PartTwo.Sec11.Item119K
 public import CFSG.RankThree.PartTwo.Sec11.Skeleton
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Shared.Mathlib.Algebra.Group.End
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 
@@ -15,18 +21,6 @@ open CFSG CFSG.RankThree CFSG.RankThree.LocalRank CFSG.RankThree.PartTwo
 open CFSG.RankThree.PartTwo.KFacts
 
 namespace Item1115Bypass
-
-theorem isPGroup_closure_pair {M : Type*} [Group M] {σ τ : M} (hστ : σ * τ = τ * σ)
-    (hσ3 : σ ^ 3 = 1) (hτ3 : τ ^ 3 = 1) : IsPGroup 3 (Subgroup.closure ({σ, τ} : Set M)) := by
-  intro g
-  obtain ⟨m, n, hg⟩ := Sec12.exists_zpow_mul_zpow_of_mem_closure_pair hστ g.2
-  refine ⟨1, Subtype.ext ?_⟩
-  have hc : Commute (σ ^ m) (τ ^ n) := Commute.zpow_zpow hστ m n
-  have h1 : (σ ^ m) ^ 3 = 1 := by
-    rw [← zpow_natCast, ← zpow_mul, mul_comm, zpow_mul, zpow_natCast, hσ3, one_zpow]
-  have h2 : (τ ^ n) ^ 3 = 1 := by
-    rw [← zpow_natCast, ← zpow_mul, mul_comm, zpow_mul, zpow_natCast, hτ3, one_zpow]
-  rw [Subgroup.coe_pow, pow_one, hg, hc.mul_pow, h1, h2, mul_one, Subgroup.coe_one]
 
 theorem exists_pow_mul_isInnerAut_of_classical {X : Type} [Group X]
     (hX : IsFieldCentClassical X) {σ τ : MulAut X} (hσ3 : σ ^ 3 = 1) (hσ : ¬ IsInnerAut σ)
@@ -45,28 +39,9 @@ theorem exists_pow_mul_isInnerAut_of_classical {X : Type} [Group X]
 theorem center_eq_bot_of_classical {X : Type} [Group X] (hX : IsFieldCentClassical X) :
     Subgroup.center X = ⊥ := by
   rcases hX with ⟨K, _, _, ⟨e⟩⟩ | ⟨K, _, _, hK, ⟨e⟩⟩ | ⟨p, f, K, _, h, hq, hq2, ⟨e⟩⟩
-  · exact center_eq_bot_of_mulEquiv_of_center_eq_bot e (CFSG.GorensteinWalter.psl2_center_eq_bot K)
-  · exact center_eq_bot_of_mulEquiv_of_center_eq_bot e (center_projectiveSL_three_eq_bot hK)
-  · exact center_eq_bot_of_mulEquiv_of_center_eq_bot e (center_unitaryPSU_three_eq_bot h hq2)
-
-theorem eq_of_conj_eq {X : Type*} [Group X] (hZ : Subgroup.center X = ⊥) {a b : X}
-    (h : MulAut.conj a = MulAut.conj b) : a = b := by
-  have hc : b⁻¹ * a ∈ Subgroup.center X := by
-    rw [Subgroup.mem_center_iff]
-    intro z
-    have hz : a * z * a⁻¹ = b * z * b⁻¹ := by
-      simpa only [MulAut.conj_apply] using congrArg (fun φ : MulAut X => φ z) h
-    calc z * (b⁻¹ * a) = b⁻¹ * (b * z * b⁻¹) * a := by group
-      _ = b⁻¹ * (a * z * a⁻¹) * a := by rw [hz]
-      _ = b⁻¹ * a * z := by group
-  rw [hZ, Subgroup.mem_bot] at hc
-  exact (inv_mul_eq_one.mp hc).symm
-
-theorem conj_apply_eq {X : Type*} [Group X] (α : MulAut X) (y : X) :
-    MulAut.conj (α y) = α * MulAut.conj y * α⁻¹ := by
-  ext z
-  simp only [MulAut.conj_apply, MulAut.mul_apply, MulAut.inv_apply, map_mul, map_inv,
-    MulEquiv.apply_symm_apply]
+  · exact GorensteinWalter.center_eq_bot_of_mulEquiv e (CFSG.GorensteinWalter.psl2_center_eq_bot K)
+  · exact GorensteinWalter.center_eq_bot_of_mulEquiv e (center_projectiveSL_three_eq_bot hK)
+  · exact GorensteinWalter.center_eq_bot_of_mulEquiv e (center_unitaryPSU_three_eq_bot h hq2)
 
 theorem false_of_mem_zpowers_of_pow_three {X N : Type*} [Group X] [Group N] (τ : N →* MulAut X)
     {E T W : N} (hT3 : T ^ 3 = E) (hEW : E * W = W * E) (hE3 : E ^ 3 = 1)
@@ -142,7 +117,7 @@ theorem exists_mul_mem_thetaQuotCentralizer {Y K : Subgroup G} {c t : G}
     rw [← hτC, ← map_mul, h1, map_mul]
   obtain ⟨i, yb, hyb⟩ := exists_pow_mul_isInnerAut_of_classical hY hα3 hαout hβ3 hαβ
   have hybα : α yb = yb := by
-    apply eq_of_conj_eq (center_eq_bot_of_classical hY)
+    apply conj_eq_conj_of_center_eq_bot (center_eq_bot_of_classical hY)
     have h1 : Commute α (α ^ i * τ ⟨t, htN⟩) := (Commute.self_pow α i).mul_right hαβ
     rw [conj_apply_eq, hyb, h1.eq, mul_inv_cancel_right]
   obtain ⟨hF, -⟩ := fieldCent_facts_of_classical hY hα3 hαout
@@ -184,7 +159,7 @@ theorem exists_mul_mem_thetaQuotCentralizer {Y K : Subgroup G} {c t : G}
   refine ⟨(k : G), ⟨k, hk, rfl⟩, i, ?_⟩
   have hτW : τ ⟨(k : G), Subgroup.le_normalizer hkY⟩ = MulAut.conj yb := by
     rw [← hkyb']
-    exact thetaQuotMulAut_compAction_of_mem Y hkY
+    exact AGLEmbeddingD2.Wilson.Coordinator.KF418.thetaQuot_eq_conj Y hkY
   have h1 : τ ((⟨c, hcN⟩ : N) ^ i * ⟨t, htN⟩ * (⟨(k : G), Subgroup.le_normalizer hkY⟩ : N)⁻¹) =
       1 := by
     rw [map_mul, map_mul, map_inv, map_pow, hτC, hτW, hyb, mul_inv_cancel]
@@ -247,11 +222,11 @@ theorem not_mem_closure_of_mem_closure_pair {M : Type*} [Group M] {a c d e : M}
     (hac : a * c = c * a) (ha3 : a ^ 3 = 1) (hacd : a ∉ Subgroup.closure ({c, d} : Set M))
     (he : e ∈ Subgroup.closure ({a, c} : Set M)) (hec : e ∉ Subgroup.zpowers c) :
     e ∉ Subgroup.closure ({c, d} : Set M) := by
-  obtain ⟨m, n, rfl⟩ := Sec12.exists_zpow_mul_zpow_of_mem_closure_pair hac he
+  obtain ⟨m, n, rfl⟩ := exists_zpow_mul_zpow_of_mem_closure_pair hac he
   intro hcd
   by_cases h3 : (3 : ℤ) ∣ m
   · apply hec
-    rw [ActOnA.zpow_eq_one_of_dvd ha3 h3, one_mul]
+    rw [zpow_eq_one_of_three_dvd ha3 h3, one_mul]
     exact Subgroup.zpow_mem_zpowers c n
   · apply hacd
     refine ActOnA.mem_of_zpow_mem ha3 ?_ h3
@@ -313,7 +288,7 @@ theorem Item1115Bypass.false_of_field_of_pow_three (h82 : Sec8.Item82One) (h118 
   have htY := h.mem_normalizer_Y hK1 htN hte
   have ht3Y : t ^ 3 ∈ Sec4.thetaQuotCentralizer Ye := by
     rw [ht3]
-    exact c_mem_thetaQuotCentralizer h.mem_thetaComponentsAt_Y
+    exact Sec6.mem_thetaQuotCentralizer_of_mem_thetaComponentsAt h.mem_thetaComponentsAt_Y
   obtain ⟨k₀, hk₀K, i, hu⟩ := exists_mul_mem_thetaQuotCentralizer hcl
     (KFacts.InducesStdKind.inducesOuterTheta Ye hf (by decide)) hc3 hK htY htc ht3Y
   have hLc := Sec6.le_centralizer_of_mem_thetaComponentsAt h.mem_thetaComponentsAt
@@ -328,7 +303,7 @@ theorem Item1115Bypass.false_of_field_of_pow_three (h82 : Sec8.Item82One) (h118 
       Subgroup.mem_centralizer_singleton_iff.mp (hLc hy))
   have htK : t ∈ Subgroup.normalizer (sec11K L e : Set G) :=
     GroupTheory.SteinbergBY.normalizer_le_normalizer_inSubgroup_perfectResidual _
-      (Item1116Proof.mem_normalizer_inf htN
+      (mem_normalizer_inf_of_mem htN
         (Subgroup.le_normalizer (Subgroup.mem_centralizer_singleton_iff.mpr hte)))
   have huK : c ^ i * t * k₀⁻¹ ∈ Subgroup.normalizer (sec11K L e : Set G) :=
     mul_mem (mul_mem (pow_mem hcK i) htK) (inv_mem (Subgroup.le_normalizer hk₀K))
@@ -343,14 +318,14 @@ theorem Item1115Bypass.false_of_field_of_pow_three (h82 : Sec8.Item82One) (h118 
     (Sec4.thetaQuotMulAut L).comp (Sec4.compAction L) with hτL
   change τL ⟨_, huN⟩ ∈ Subgroup.zpowers (τL ⟨e, heN⟩) at hz
   have hτc : τL ⟨c, hcL⟩ = 1 :=
-    thetaQuotMulAut_eq_one_of_mem (c_mem_thetaQuotCentralizer h.mem_thetaComponentsAt) hcL
+    thetaQuotMulAut_eq_one_of_mem (Sec6.mem_thetaQuotCentralizer_of_mem_thetaComponentsAt h.mem_thetaComponentsAt) hcL
   have hU : (⟨c ^ i * t * k₀⁻¹, huN⟩ : NL) =
       (⟨c, hcL⟩ : NL) ^ i * ((⟨t, htN⟩ : NL) * (⟨k₀, Subgroup.le_normalizer hk₀L⟩ : NL)⁻¹) :=
     Subtype.ext (by simp [mul_assoc])
   rw [hU, map_mul, map_pow, hτc, one_pow, one_mul] at hz
   refine false_of_mem_zpowers_of_pow_three τL (E := ⟨e, heN⟩) (T := ⟨t, htN⟩)
     (W := ⟨k₀, Subgroup.le_normalizer hk₀L⟩) (Subtype.ext ?_) (Subtype.ext ?_) (Subtype.ext ?_)
-    heout ⟨_, (thetaQuotMulAut_compAction_of_mem L hk₀L).symm⟩ hz
+    heout ⟨_, (AGLEmbeddingD2.Wilson.Coordinator.KF418.thetaQuot_eq_conj L hk₀L).symm⟩ hz
   · simpa using ht3
   · exact hk₀e.symm
   · simpa using he3

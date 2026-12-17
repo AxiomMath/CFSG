@@ -49,11 +49,11 @@ theorem point_mem_class {y : G} (hy : y ∈ minimalLocalFailurePairActionPointHu
 omit [Finite G] in
 theorem coset_isConj {y : G} (hy : y ∈ u • (minimalLocalFailurePairActionPointHull H z : Set G)) :
     IsConj u y :=
-  MixedClass.mem_pointClass_iff_isConj.mp (d.coset_class hy)
+  ProperTwoGeneratedCore.CosetNormalizer.mem_involutionPointClass_iff.mp (d.coset_class hy)
 
 omit [Finite G] in
 theorem class_not_isConj {y : G} (hy : y ∈ involutionPointClass z) : ¬ IsConj u y := fun h =>
-  d.u_not_conj ((MixedClass.mem_pointClass_iff_isConj.mp hy).trans h.symm)
+  d.u_not_conj ((ProperTwoGeneratedCore.CosetNormalizer.mem_involutionPointClass_iff.mp hy).trans h.symm)
 
 end ExclusionSetup
 

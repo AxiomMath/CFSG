@@ -9,6 +9,10 @@ public import CFSG.GH74.GLS.Stage2.Final.ModelLUElts
 import CFSG.GH74.GLS.Stage2.Final.ModelIVKFam
 import CFSG.GH74.GLS.Stage2.Final.ModelPGLLin
 import CFSG.GH74.GLS.Stage2.Final.ModelPGLUni
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Mathlib.LinearAlgebra.Matrix.Kronecker
+import CFSG.Shared.LocalAnalysis.ComponentClassification.GSYard02QuatTensor
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
 
 public section
 
@@ -22,109 +26,6 @@ section Counting
 
 variable {K : Type} [Group K] [Finite K]
 
-omit [Finite K] in
-private theorem card_sup_mul_card_inf_of_comm (L R : Subgroup K)
-    (hc : ∀ x ∈ L, ∀ y ∈ R, x * y = y * x) :
-    Nat.card (L ⊔ R : Subgroup K) * Nat.card (L ⊓ R : Subgroup K) = Nat.card L * Nat.card R := by
-  let μ : L × R →* K := MonoidHom.noncommCoprod L.subtype R.subtype fun x y => hc x x.2 y y.2
-  have hμ : ∀ x : L × R, μ x = (x.1 : K) * x.2 := fun _ => rfl
-  have hrange : μ.range = L ⊔ R := by
-    apply le_antisymm
-    · rintro _ ⟨x, rfl⟩
-      rw [hμ]
-      exact mul_mem (Subgroup.mem_sup_left x.1.2) (Subgroup.mem_sup_right x.2.2)
-    · refine sup_le (fun l hl => ⟨(⟨l, hl⟩, 1), by rw [hμ]; simp⟩)
-        (fun r hr => ⟨(1, ⟨r, hr⟩), by rw [hμ]; simp⟩)
-  have hker : Nat.card μ.ker = Nat.card (L ⊓ R : Subgroup K) := by
-    refine Nat.card_congr
-      { toFun := fun x => ⟨(x.1.1 : K), x.1.1.2, ?_⟩
-        invFun := fun z => ⟨(⟨z, z.2.1⟩, ⟨(z : K)⁻¹, inv_mem z.2.2⟩), ?_⟩
-        left_inv := fun x => ?_
-        right_inv := fun z => rfl }
-    · have h := x.2
-      rw [MonoidHom.mem_ker, hμ, mul_eq_one_iff_eq_inv] at h
-      rw [h]
-      exact R.inv_mem x.1.2.2
-    · rw [MonoidHom.mem_ker, hμ]
-      exact mul_inv_cancel _
-    · apply Subtype.ext
-      have h := x.2
-      rw [MonoidHom.mem_ker, hμ, mul_eq_one_iff_inv_eq] at h
-      exact Prod.ext rfl (Subtype.ext h)
-  have := Subgroup.card_ker_mul_card_range μ
-  rw [hrange, hker, Nat.card_prod] at this
-  rw [mul_comm]; exact this
-
-private theorem card_inf_eq_of_normal {A B N : Subgroup K} (hNB : N ≤ B)
-    (hn : ∀ b ∈ B, ∀ n ∈ N, b * n * b⁻¹ ∈ N)
-    (hAB : Nat.card ↥(A ⊓ B) = 2 ^ (Nat.card ↥B).factorization 2) :
-    Nat.card ↥(A ⊓ N) = 2 ^ (Nat.card ↥N).factorization 2 := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have hS : Nat.card ↥((A ⊓ B).subgroupOf B) = 2 ^ (Nat.card ↥B).factorization 2 := by
-    rw [← hAB]
-    exact Nat.card_congr (Subgroup.subgroupOfEquivOfLe inf_le_right).toEquiv
-  let S : Sylow 2 ↥B := Sylow.ofCard _ hS
-  have : (N.subgroupOf B).Normal :=
-    ⟨fun x hx g => by
-      rw [Subgroup.mem_subgroupOf] at hx ⊢
-      exact hn g g.2 x hx⟩
-  obtain ⟨Q, hQ⟩ := CFSG.Glauberman.sylow_inf_normal S (N := N.subgroupOf B)
-  have hcard := Sylow.card_eq_multiplicity Q
-  have h1 : Nat.card ↥(Q : Subgroup ↥(N.subgroupOf B)) = Nat.card ↥(A ⊓ N) := by
-    rw [hQ]
-    refine (Nat.card_congr (Subgroup.subgroupOfEquivOfLe inf_le_right).toEquiv).trans ?_
-    have hSc : (S : Subgroup ↥B) = (A ⊓ B).subgroupOf B := rfl
-    have : (S : Subgroup ↥B) ⊓ N.subgroupOf B = (A ⊓ N).subgroupOf B := by
-      rw [hSc]
-      ext x
-      simp only [Subgroup.mem_inf, Subgroup.mem_subgroupOf]
-      exact ⟨fun ⟨⟨h1, _⟩, h3⟩ => ⟨h1, h3⟩, fun ⟨h1, h3⟩ => ⟨⟨h1, x.2⟩, h3⟩⟩
-    rw [this]
-    exact Nat.card_congr (Subgroup.subgroupOfEquivOfLe (inf_le_right.trans hNB)).toEquiv
-  have h2 : Nat.card ↥(N.subgroupOf B) = Nat.card ↥N :=
-    Nat.card_congr (Subgroup.subgroupOfEquivOfLe hNB).toEquiv
-  rw [← h1, hcard, h2]
-
-private theorem card_sylow_inf_of_le (P : Sylow 2 K) {C : Subgroup K} (hPC : (P : Subgroup K) ≤ C) :
-    Nat.card ↥((P : Subgroup K) ⊓ C) = 2 ^ (Nat.card ↥C).factorization 2 := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  rw [inf_of_le_left hPC]
-  have h := Sylow.card_eq_multiplicity (P.subtype hPC)
-  rw [← h]
-  exact (Nat.card_congr (Subgroup.subgroupOfEquivOfLe hPC).toEquiv).symm
-
-private theorem quatIn_of_sylow_sl2 {q : ℕ} (hq : Odd q) {E₁ Q₁ : Subgroup K} {z : K}
-    (hsl2 : HasSL2Model ↥E₁ (fun r => r = q)) (hQE : Q₁ ≤ E₁)
-    (hQcard : Nat.card ↥Q₁ = 2 ^ (Nat.card ↥E₁).factorization 2) (hzQ : z ∈ Q₁)
-    (hz2 : z * z = 1) (hz1 : z ≠ 1) : QuatIn z Q₁ := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  obtain ⟨F, iF, fF, hF, ⟨e⟩⟩ := hsl2
-  have hFodd : Odd (Nat.card F) := by rw [show Nat.card F = q from hF]; exact hq
-  let e' : ↥E₁ ≃* Matrix.SpecialLinearGroup (Fin 2) F :=
-    e.trans (specialLinearGroupEquivStatedSL 2 F).symm
-  have hS : Nat.card ↥(Q₁.subgroupOf E₁) = 2 ^ (Nat.card ↥E₁).factorization 2 := by
-    rw [← hQcard]
-    exact Nat.card_congr (Subgroup.subgroupOfEquivOfLe hQE).toEquiv
-  let S₁ : Sylow 2 ↥E₁ := Sylow.ofCard _ hS
-  have hS₁ : (S₁ : Subgroup ↥E₁) = Q₁.subgroupOf E₁ := rfl
-  let P₂ : Sylow 2 (Matrix.SpecialLinearGroup (Fin 2) F) :=
-    S₁.mapSurjective (f := e'.toMonoidHom) e'.surjective
-  obtain ⟨n, hn3, ⟨eq⟩⟩ := CFSG.Semidihedral.OddFieldSL2.sylow_two_quaternion F hFodd P₂
-  have hP₂ : (P₂ : Subgroup (Matrix.SpecialLinearGroup (Fin 2) F)) =
-      (Q₁.subgroupOf E₁).map e'.toMonoidHom := by
-    rw [← hS₁]
-    exact Sylow.coe_mapSurjective _ _
-  let eQ : ↥Q₁ ≃* ↥(P₂ : Subgroup (Matrix.SpecialLinearGroup (Fin 2) F)) :=
-    ((Subgroup.subgroupOfEquivOfLe hQE).symm.trans
-      (Subgroup.equivMapOfInjective _ e'.toMonoidHom e'.injective)).trans
-        (MulEquiv.subgroupCongr hP₂.symm)
-  have hz2' : (⟨z, hzQ⟩ : ↥Q₁) * ⟨z, hzQ⟩ = 1 := Subtype.ext hz2
-  have hz1' : (⟨z, hzQ⟩ : ↥Q₁) ≠ 1 := fun h => hz1 (congrArg Subtype.val h)
-  have hm : ∃ h, 2 ^ (n - 2) = 2 * h :=
-    ⟨2 ^ (n - 3), by rw [show n - 2 = (n - 3) + 1 by omega, pow_succ, mul_comm]⟩
-  exact QuatIn.of_quatData hzQ
-    (QuatData.of_equiv_quaternion hm (pow_pos (by norm_num) _) (eQ.trans eq) hz2' hz1')
-
 end Counting
 
 section Pair
@@ -134,7 +35,7 @@ variable {K : Type} [Group K] [Finite K]
 omit [Finite K] in
 theorem conj_mem_E₁ {E₁ E₂ : Subgroup K} (hcomm : ∀ a ∈ E₁, ∀ b ∈ E₂, a * b = b * a) {b : K}
     (hb : b ∈ E₁ ⊔ E₂) {n : K} (hn : n ∈ E₁) : b * n * b⁻¹ ∈ E₁ := by
-  obtain ⟨a₁, ha₁, a₂, ha₂, rfl⟩ := mem_sup_of_commute hcomm hb
+  obtain ⟨a₁, ha₁, a₂, ha₂, rfl⟩ := exists_mul_of_mem_sup' hcomm hb
   have h1 : a₂ * n = n * a₂ := (hcomm n hn a₂ ha₂).symm
   have : a₁ * a₂ * n * (a₁ * a₂)⁻¹ = a₁ * n * a₁⁻¹ := by
     calc a₁ * a₂ * n * (a₁ * a₂)⁻¹ = a₁ * (a₂ * n) * a₂⁻¹ * a₁⁻¹ := by group
@@ -146,7 +47,7 @@ theorem conj_mem_E₁ {E₁ E₂ : Subgroup K} (hcomm : ∀ a ∈ E₁, ∀ b �
 omit [Finite K] in
 theorem conj_mem_E₂ {E₁ E₂ : Subgroup K} (hcomm : ∀ a ∈ E₁, ∀ b ∈ E₂, a * b = b * a) {b : K}
     (hb : b ∈ E₁ ⊔ E₂) {n : K} (hn : n ∈ E₂) : b * n * b⁻¹ ∈ E₂ := by
-  obtain ⟨a₁, ha₁, a₂, ha₂, rfl⟩ := mem_sup_of_commute hcomm hb
+  obtain ⟨a₁, ha₁, a₂, ha₂, rfl⟩ := exists_mul_of_mem_sup' hcomm hb
   have hc : a₂ * n * a₂⁻¹ ∈ E₂ := E₂.mul_mem (E₂.mul_mem ha₂ hn) (E₂.inv_mem ha₂)
   have h2 : a₁ * (a₂ * n * a₂⁻¹) = (a₂ * n * a₂⁻¹) * a₁ := hcomm a₁ ha₁ _ hc
   have : a₁ * a₂ * n * (a₁ * a₂)⁻¹ = a₂ * n * a₂⁻¹ := by
@@ -205,7 +106,7 @@ theorem quatPair_of_dat {q : ℕ} (hq : Odd q) (P : Sylow 2 K) {z t : K} {E₁ E
         (Nat.card ↥E₁ * Nat.card ↥E₂).factorization 2 := by rw [hE_card]
     rw [Nat.factorization_mul Nat.card_pos.ne' (by norm_num),
       Nat.factorization_mul Nat.card_pos.ne' Nat.card_pos.ne'] at h
-    simpa [Finsupp.add_apply, Nat.Prime.factorization_self Nat.prime_two] using h
+    simpa [add_apply, Nat.Prime.factorization_self Nat.prime_two] using h
   have hQcard : Nat.card ↥(((P : Subgroup K) ⊓ E₁) ⊔ ((P : Subgroup K) ⊓ E₂)) =
       Nat.card ↥((P : Subgroup K) ⊓ (E₁ ⊔ E₂)) := by
     have h2 : Nat.card ↥(((P : Subgroup K) ⊓ E₁) ⊔ ((P : Subgroup K) ⊓ E₂)) * 2 =
@@ -587,19 +488,6 @@ section Matrix2
 
 variable {F : Type} [Field F]
 
-theorem mat2_sq (A : Matrix (Fin 2) (Fin 2) F) :
-    A * A = A.trace • A - A.det • (1 : Matrix (Fin 2) (Fin 2) F) := by
-  ext i j
-  fin_cases i <;> fin_cases j <;>
-    simp [Matrix.mul_apply, Fin.sum_univ_two, Matrix.det_fin_two, Matrix.trace_fin_two] <;> ring
-
-theorem mat2_pol (A B : Matrix (Fin 2) (Fin 2) F) :
-    A * B + B * A = A.trace • B + B.trace • A +
-      ((A * B).trace - A.trace * B.trace) • (1 : Matrix (Fin 2) (Fin 2) F) := by
-  ext i j
-  fin_cases i <;> fin_cases j <;>
-    simp [Matrix.mul_apply, Fin.sum_univ_two, Matrix.trace_fin_two] <;> ring
-
 theorem sign_matrix (h2 : (2 : F) ≠ 0) {a h : Matrix (Fin 2) (Fin 2) F}
     (ha2 : a * a = -1) (hadet : a.det = 1) (hhdet : h.det = -1)
     (hh : ∃ c : F, h * h = c • (1 : Matrix (Fin 2) (Fin 2) F)) (hc : h * a = a * h) :
@@ -607,7 +495,7 @@ theorem sign_matrix (h2 : (2 : F) ≠ 0) {a h : Matrix (Fin 2) (Fin 2) F}
       (∃ b : F, h = b • a ∧ b * b = -1) := by
   obtain ⟨c, hc2⟩ := hh
   have hta : a.trace = 0 := by
-    have e1 := mat2_sq a
+    have e1 := fin_two_mul_self a
     rw [ha2, hadet, one_smul] at e1
     have e2 : a.trace • a = 0 := by
       calc a.trace • a = (a.trace • a - 1) + 1 := (sub_add_cancel _ _).symm
@@ -621,7 +509,7 @@ theorem sign_matrix (h2 : (2 : F) ≠ 0) {a h : Matrix (Fin 2) (Fin 2) F}
       exact absurd (congrFun (congrFun h1 0) 0) (by simp)
   by_cases hT : h.trace = 0
   · right
-    have hpol := mat2_pol h a
+    have hpol := LocalAnalysis.RankThreeUC.S15.F1Proof.polarize h a
     simp only [hT, hta, zero_smul, zero_add, add_zero, zero_mul, sub_zero] at hpol
     rw [← hc] at hpol
     have h2' : (2 : F) • (h * a) = (h * a).trace • (1 : Matrix (Fin 2) (Fin 2) F) := by
@@ -642,7 +530,7 @@ theorem sign_matrix (h2 : (2 : F) ≠ 0) {a h : Matrix (Fin 2) (Fin 2) F}
     rw [hh2, Matrix.det_smul, hadet, Fintype.card_fin] at hd
     linear_combination hd
   · left
-    have e3 := mat2_sq h
+    have e3 := fin_two_mul_self h
     rw [hc2, hhdet] at e3
     have hTh : h.trace • h = (c - 1) • (1 : Matrix (Fin 2) (Fin 2) F) := by
       calc h.trace • h = (h.trace • h - (-1 : F) • (1 : Matrix (Fin 2) (Fin 2) F)) +
@@ -1084,7 +972,7 @@ private theorem tP_not_mem_normalizer_lin (F : Type) [Field F] [Finite F] :
   have hmem : iota2 (ModelData.lin F) ⟨J0 F, J0_mem_H2_lin F⟩ ∈ zpowers (yP (ModelData.lin F)) := by
     rw [← K1_inf_K2']
     exact ⟨hK21 ⟨_, rfl⟩, ⟨_, rfl⟩⟩
-  rcases mem_zpowers_of_sq_one (yP_sq (ModelData.lin F)) hmem with h | h
+  rcases mem_zpowers_involution (yP_sq (ModelData.lin F)) hmem with h | h
   · have := iota2_injective (ModelData.lin F) (h.trans (map_one _).symm)
     have h00 := congrArg (fun u : ↥(ModelData.lin F).H2 =>
       ((u : GL (Fin 2) F) : Matrix (Fin 2) (Fin 2) F) 0 0) this
@@ -1260,7 +1148,7 @@ open CFSG.GH74.GLS.Stage2.Final.ModelBlock CFSG.GH74.L5U5 CFSG.Blueprint
 theorem leafL4_ivk {X : Type} [Group X] [Finite X] {p f : ℕ} (hp : p.Prime) (hp2 : p ≠ 2)
     (h5 : 5 ≤ p ^ f) (h4 : p ^ f % 4 = 3) (hmod : LieModel X .PSL 4 p f) : SylowFourJoined X := by
   obtain ⟨-, F, iF, fF, hF, ⟨e⟩⟩ := CFSG.GH74.GLS.Stage2.Final.lieModel_psl_unpack hmod
-  have h2 : (2 : F) ≠ 0 := CFSG.ClassicalInvolution.two_ne_zero_of_card_eq_prime_pow hp hp2 hF
+  have h2 : (2 : F) ≠ 0 := two_ne_zero_of_card_eq hp hp2 hF
   have h5' : 5 ≤ Nat.card F := by rw [hF]; exact h5
   have h4' : Nat.card F % 4 = 3 := by rw [hF]; exact h4
   have hodd : Odd (Nat.card F) := Nat.odd_iff.2 (by omega)
@@ -1282,7 +1170,7 @@ theorem leafU4_ivk {X : Type} [Group X] [Finite X] {p f : ℕ} (hp : p.Prime) (h
   have : CharP F p := by
     have := Fintype.ofFinite F
     exact charP_of_card_eq_prime_pow (f := 2 * f) (by rw [← Nat.card_eq_fintype_card]; exact hF')
-  have h2 : (2 : F) ≠ 0 := CFSG.ClassicalInvolution.two_ne_zero_of_card_eq_prime_pow hp hp2 hF'
+  have h2 : (2 : F) ≠ 0 := two_ne_zero_of_card_eq hp hp2 hF'
   have hodd : Odd (p ^ f) := Nat.odd_iff.2 (by omega)
   obtain ⟨S₀, hc, hD⟩ := uni410 hF hp2 h5 h4 (pglStmt_uni hF hp2 h5 h4)
   have hnoi := (clsFacts_uni hF hp2 h5 h4).no_scalar_i
@@ -1297,7 +1185,7 @@ theorem leafU4_ivk {X : Type} [Group X] [Finite X] {p f : ℕ} (hp : p.Prime) (h
 theorem leafL4_M128 {X : Type} [Group X] [Finite X] {p f : ℕ} (hp : p.Prime) (hp2 : p ≠ 2)
     (h8 : p ^ f % 8 = 5) (hmod : LieModel X .PSL 4 p f) : SylowFourJoined X := by
   obtain ⟨-, F, iF, fF, hF, ⟨e⟩⟩ := CFSG.GH74.GLS.Stage2.Final.lieModel_psl_unpack hmod
-  have h2 : (2 : F) ≠ 0 := CFSG.ClassicalInvolution.two_ne_zero_of_card_eq_prime_pow hp hp2 hF
+  have h2 : (2 : F) ≠ 0 := two_ne_zero_of_card_eq hp hp2 hF
   have hq : Nat.card F % 4 = 1 := by rw [hF]; omega
   obtain ⟨Φ, hΦ⟩ := CFSG.GH74.GLS.Stage1.Thm3.Sec8.Fin81.exists_M128_embedding_lin h2 hq
   have e' : X ≃* PG (ModelData.lin F) := e
@@ -1329,7 +1217,7 @@ theorem leafL4_three {X : Type} [Group X] [Finite X] (hmod : LieModel X .PSL 4 3
   obtain ⟨-, F, iF, fF, hF, ⟨e⟩⟩ := CFSG.GH74.GLS.Stage2.Final.lieModel_psl_unpack hmod
   have hcard : Nat.card F = 3 := by simpa using hF
   have h2 : (2 : F) ≠ 0 :=
-    CFSG.ClassicalInvolution.two_ne_zero_of_card_eq_prime_pow Nat.prime_three (by norm_num) hF
+    two_ne_zero_of_card_eq Nat.prime_three (by norm_num) hF
   have e' : X ≃* PG (ModelData.lin F) := e
   have : Finite (PG (ModelData.lin F)) := Finite.of_equiv X e'.toEquiv
   exact SylowFourJoined.of_mulEquiv e'.symm (L4U4.sylowFourJoined_lin_three h2 hcard)

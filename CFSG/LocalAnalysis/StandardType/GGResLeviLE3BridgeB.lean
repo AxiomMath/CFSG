@@ -65,36 +65,6 @@ structure l05nBL_Al {G : Type} [Group G] [Finite G] (k : ℕ) (p : ℕ) [Fact p.
   hαK : ∀ j : {i : Λ // i ∉ S}, αK (Sum.inl j) = (↑((cc j)⁻¹) : ZMod p) • αL j.1
   hord : ∀ i j : {i : Λ // i ∉ S}, MK.M (Sum.inl i) (Sum.inl j) = ML.M i.1 j.1
 
-theorem l05nBL_align_order {G : Type} [Group G] [Finite G]
-    {Bs J : Subgroup G} {ΛL : Type} [Fintype ΛL] [DecidableEq ΛL]
-    {ΛK : Type} [Fintype ΛK] [DecidableEq ΛK]
-    {MJL : CoxeterMatrix ΛL} {MJK : CoxeterMatrix ΛK}
-    {fJL : MJL.Group ≃* ↥(ggAutomizer J Bs)} {fJK : MJK.Group ≃* ↥(ggAutomizer J Bs)}
-    (σ : ΛL ≃ ΛK) (w : ↥(ggAutomizer J Bs))
-    (hσ : ∀ i, fJK (MJK.simple (σ i)) = w * fJL (MJL.simple i) * w⁻¹) :
-    ∀ i j, MJK.M (σ i) (σ j) = MJL.M i j := by
-  intro i j
-  have h1 : orderOf (fJK (MJK.simple (σ i)) * fJK (MJK.simple (σ j))) = MJK.M (σ i) (σ j) := by
-    rw [← map_mul]
-    exact (orderOf_injective (fJK : MJK.Group →* ↥(ggAutomizer J Bs)) fJK.injective
-      (MJK.simple (σ i) * MJK.simple (σ j))).trans (by
-        simpa only [CoxeterMatrix.toCoxeterSystem_simple] using
-          CoxeterSystem.orderOf_simple_mul_simple MJK.toCoxeterSystem (σ i) (σ j))
-  have h3 : orderOf (fJL (MJL.simple i) * fJL (MJL.simple j)) = MJL.M i j := by
-    rw [← map_mul]
-    exact (orderOf_injective (fJL : MJL.Group →* ↥(ggAutomizer J Bs)) fJL.injective
-      (MJL.simple i * MJL.simple j)).trans (by
-        simpa only [CoxeterMatrix.toCoxeterSystem_simple] using
-          CoxeterSystem.orderOf_simple_mul_simple MJL.toCoxeterSystem i j)
-  have h2 : fJK (MJK.simple (σ i)) * fJK (MJK.simple (σ j)) =
-      w * (fJL (MJL.simple i) * fJL (MJL.simple j)) * w⁻¹ := by
-    rw [hσ i, hσ j]; group
-  have hconj : ∀ x : ↥(ggAutomizer J Bs), orderOf (w * x * w⁻¹) = orderOf x := by
-    intro x
-    rw [← MulAut.conj_apply]
-    exact orderOf_injective (MulAut.conj w).toMonoidHom (MulAut.conj w).injective x
-  rw [← h1, h2, hconj, h3]
-
 theorem l05nBL_align (hConj : GGWeylSimpleSystemsConjInput) {G : Type} [Group G]
     [Finite G] {p : ℕ} [Fact p.Prime] (hp2 : p ≠ 2) {k : ℕ} {Bs L J K : Subgroup G}
     (hL : GGResLeviSideDatumLE3 p Bs L J) (hK : l05nBL_sideSum k p Bs K J) :
@@ -124,7 +94,7 @@ theorem l05nBL_align (hConj : GGWeylSimpleSystemsConjInput) {G : Type} [Group G]
   obtain ⟨σ, w, hσ⟩ := hConj (Λ := {i : ΛL // i ∉ S}) (Λ' := Λj) MJL MJK
     hWMJL hWMJK (↥(ggAutomizer J Bs)) fJL fJK hT
   have horder : ∀ i j : {i : ΛL // i ∉ S}, MJK.M (σ i) (σ j) = MJL.M i j :=
-    l05nBL_align_order σ w hσ
+    l05nTC_align_order σ w hσ
   have hbij : Function.Bijective ((ιK.symm.trans ιL).toAddMonoidHom.toZModLinearMap p) :=
     (ιK.symm.trans ιL).bijective
   let e : VK ≃ₗ[ZMod p] VL := LinearEquiv.ofBijective _ hbij
@@ -168,7 +138,7 @@ theorem l05nBL_align (hConj : GGWeylSimpleSystemsConjInput) {G : Type} [Group G]
     rfl
   have hlin2 : ∀ k v, ggLin (p := p) ιL (φK2 k) v = v - αK2 k v • hK2 k := by
     intro k v
-    have h := l05nBL_lin_conj (p := p) ιL u (φK0 k) (hlin_t k) v
+    have h := l05nTn_lin_conj (p := p) ιL u (φK0 k) (hlin_t k) v
     simpa only [φK2, αK2, hK2, hKt, αKt, W, LinearMap.comp_apply,
       LinearEquiv.coe_toLinearMap, LinearEquiv.trans_apply] using h
   have hpair2 : ∀ k k', αK2 k (hK2 k') = (CKraw k k' : ZMod p) := by
@@ -176,7 +146,7 @@ theorem l05nBL_align (hConj : GGWeylSimpleSystemsConjInput) {G : Type} [Group G]
     simpa only [αK2, hK2, hKt, αKt, W, LinearMap.comp_apply,
       LinearEquiv.coe_toLinearMap, LinearEquiv.trans_apply,
       LinearEquiv.symm_apply_apply] using hpairK0 k k'
-  have hrefl2 : ∀ k, GGIsReflection p (φK2 k) := fun k => l05nBL_refl_conj (hreflK0 k) u
+  have hrefl2 : ∀ k, GGIsReflection p (φK2 k) := fun k => FrameRoute.ggIsReflection_mul_inv (hreflK0 k) u
   have huJ : u ∈ ggAutomizer J Bs := by
     show (w : MulAut ↥Bs)⁻¹ ∈ ggAutomizer J Bs
     exact Subgroup.inv_mem _ w.2
@@ -210,7 +180,7 @@ theorem l05nBL_align (hConj : GGWeylSimpleSystemsConjInput) {G : Type} [Group G]
           αK2 (Sum.inl (σ i)) v • hK2 (Sum.inl (σ i)) - v := by
         simpa [neg_sub] using congrArg Neg.neg hh
       simpa [sub_add_cancel] using congrArg (fun t => t + v) hh1
-    exact l05nBL_rankOne hp2 hf hf' hcomm
+    exact l05nTn_rankOne hp2 hf hf' hcomm
   let cc : (i : {i : ΛL // i ∉ S}) → (ZMod p)ˣ := fun i => (hlam i).choose
   have hcc : ∀ i, hK2 (Sum.inl (σ i)) = (cc i : ZMod p) • hL1 i.1 ∧
       αK2 (Sum.inl (σ i)) = (↑((cc i)⁻¹) : ZMod p) • αL i.1 := fun i => (hlam i).choose_spec
@@ -223,8 +193,8 @@ theorem l05nBL_align (hConj : GGWeylSimpleSystemsConjInput) {G : Type} [Group G]
   let hK : ({i : ΛL // i ∉ S} ⊕ Λa) → VL := fun o => hK2 (τ o)
   let αK : ({i : ΛL // i ∉ S} ⊕ Λa) → Module.Dual (ZMod p) VL :=
     fun o => αK2 (τ o)
-  have hWMK : GGIsWeylMatrix MK := l05nBL_weyl_reindex hWMK0 τ.symm
-  have hCKK : GGIntCartan MK CK0 := l05nBL_intCartan_reindex hCKK0 τ
+  have hWMK : GGIsWeylMatrix MK := l05nTn_weyl_reindex hWMK0 τ.symm
+  have hCKK : GGIntCartan MK CK0 := l05nTA_intCartan_reindex hCKK0 τ
   have hlinK : ∀ o w, ggLin (p := p) ιL (φK o) w = w - αK o w • hK o :=
     fun o w => hlin2 (τ o) w
   have hreflK : ∀ o, GGIsReflection p (φK o) := fun o => hrefl2 (τ o)

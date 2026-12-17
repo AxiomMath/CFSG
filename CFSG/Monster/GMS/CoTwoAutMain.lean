@@ -4,6 +4,7 @@ public import CFSG.Monster.GMS.CoTwoAutFinal
 public import CFSG.Monster.GMS.ASegDefs
 import CFSG.Monster.GMS.Griess13.ChecksUniqueness
 import CFSG.Monster.GMS.Leech.Pairs
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -52,11 +53,11 @@ theorem centInvAutInnerTwoAB_of
   have ha : orderOf a = 2 := hG.1.1
   have hz : orderOf z₀ = 2 := hG.2.1
   have hcomm : x * t = t * x :=
-    (mul_comm_of_mul_self (mul_self_eq_one_of_orderOf_two (orderOf_eq_two_of_isConj' ha hx))
-      (mul_self_eq_one_of_orderOf_two (orderOf_eq_two_of_isConj' hz ht.1))
-      (mul_self_eq_one_of_orderOf_two (orderOf_eq_two_of_isConj' ha ht.2))).symm
+    (mul_comm_of_mul_self (mul_self_of_orderOf_eq_two (orderOf_eq_two_of_isConj' ha hx))
+      (mul_self_of_orderOf_eq_two (orderOf_eq_two_of_isConj' hz ht.1))
+      (mul_self_of_orderOf_eq_two (orderOf_eq_two_of_isConj' ha ht.2))).symm
   obtain ⟨b, z, u, h⟩ := exists_twoClasses I.sls I.tableV I.leech hG
-  obtain ⟨L⟩ := exists_leechSystem co1ModuleUniqueness (h.gms t ht.1)
+  obtain ⟨L⟩ := exists_leechSystem CFSG.Monster.GMS.Griess13.Co1Data.co1_module_uniqueness (h.gms t ht.1)
   have hxQ : x ∈ leechQ t := h.mem_leechQ_of_isConj_mul hx ht.1 hcomm ht.2
   have hxL : x ∈ L.typeSet 0 := L.isLeechTwo_iff.mp (h.isLeechTwo_of_mem ht.1 hxQ hx)
   have hstruct := coTwoStructure_of I hG (coTwoPerfect_of I hG) x t hx ht.1 hcomm ht.2

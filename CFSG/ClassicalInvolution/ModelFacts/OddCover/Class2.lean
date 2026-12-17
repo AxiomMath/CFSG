@@ -2,6 +2,8 @@ module
 
 public import CFSG.ClassicalInvolution.ModelFacts.OddCover.Bilinear
 public import CFSG.ClassicalInvolution.ModelFacts.OddCover.Central
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.GroupTheory.Commutator.Basic_2
 
 public section
 
@@ -42,7 +44,7 @@ theorem comm_mul_left_of_mem (hcent : ∀ y ∈ Y, ∀ g ∈ G, ⁅g, y⁆ = 1) 
 theorem comm_mul_right_of_mem (hcent : ∀ y ∈ Y, ∀ g ∈ G, ⁅g, y⁆ = 1) {a b c : E} (hb : b ∈ G)
     (hac : ⁅a, c⁆ ∈ Y) : ⁅a, b * c⁆ = ⁅a, b⁆ * ⁅a, c⁆ := by
   have h : b * ⁅a, c⁆ = ⁅a, c⁆ * b := mul_eq_of_mem_of_mem_of_comm_eq_one hcent hb hac
-  rw [comm_mul_right_eq, h, mul_inv_cancel_right]
+  rw [commutatorElement_mul_right', h, mul_inv_cancel_right]
 
 theorem kappa_comm_eq_one (hYG : Y ≤ G) (hcent : ∀ y ∈ Y, ∀ g ∈ G, ⁅g, y⁆ = 1)
     (hcomm : ∀ g ∈ G, ∀ h ∈ G, ⁅g, h⁆ ∈ Y) {κ : E → E}
@@ -81,8 +83,8 @@ theorem kappa_comm_eq_one (hYG : Y ≤ G) (hcent : ∀ y ∈ Y, ∀ g ∈ G, ⁅
     obtain ⟨h, hκh, hact⟩ := hscale a ha
     obtain ⟨k₁, hk₁, hx⟩ := hact x
     obtain ⟨k₂, hk₂, hy⟩ := hact y
-    rw [hB, hB, ← hκh _ (hcomm _ (hℓ x) _ (hℓ y)), conj_comm, hx, hy,
-      comm_central_mul_right hk₁, comm_mul_central_right hk₂]
+    rw [hB, hB, ← hκh _ (hcomm _ (hℓ x) _ (hℓ y)), conj_commutatorElement_eq, hx, hy,
+      StandardType.A8LiftHom.commutatorElement_mul_central_left hk₁, StandardType.A8LiftHom.commutatorElement_mul_central_right hk₂]
   have hone := eq_one_of_scalar_invariant h5 B hadd₁ hadd₂ hinv
   intro g hg h hh
   obtain ⟨v, y, hy, rfl⟩ := hgen g hg

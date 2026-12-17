@@ -2,6 +2,9 @@ module
 
 public import CFSG.LocalAnalysis.EvenSporadicStandard.SolomonRed.Setting
 public import CFSG.Open.FusionDefs
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -33,30 +36,6 @@ theorem center_of_zstar_eq_bot (hZ : fusionZStar K = ⊥) (x : K) (hx : ∀ y, y
     rw [← map_mul, ← map_mul, hx y]
   rw [hZ, mem_bot] at h1
   exact h1
-
-theorem eq_one_of_central_of_simple {A : Type*} [Group A] [IsSimpleGroup A]
-    (hnab : ∃ a b : A, a * b ≠ b * a) {c : A} (hc : ∀ a, a * c = c * a) : c = 1 := by
-  rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal (Subgroup.center A) with h | h
-  · have h1 : c ∈ Subgroup.center A := Subgroup.mem_center_iff.2 hc
-    rw [h, mem_bot] at h1
-    exact h1
-  · obtain ⟨a, b, hab⟩ := hnab
-    have h1 : b ∈ Subgroup.center A := by rw [h]; exact mem_top b
-    exact absurd (Subgroup.mem_center_iff.1 h1 a) hab
-
-theorem exists_noncommute_of_center_eq_bot {A : Type*} [Group A] [Nontrivial A]
-    (h : Subgroup.center A = ⊥) : ∃ a b : A, a * b ≠ b * a := by
-  by_contra hcon
-  push Not at hcon
-  obtain ⟨x, hx⟩ := exists_ne (1 : A)
-  have h1 : x ∈ Subgroup.center A := Subgroup.mem_center_iff.2 fun g => hcon g x
-  rw [h, mem_bot] at h1
-  exact hx h1
-
-theorem z2_eq_of_ne_one {g₁ g₂ : Multiplicative (ZMod 2)} (h₁ : g₁ ≠ 1) (h₂ : g₂ ≠ 1) :
-    g₁ = g₂ := by
-  revert g₁ g₂
-  decide
 
 variable {z : K} {A : Type*} [Group A]
 
@@ -99,7 +78,7 @@ theorem zz_comm (x : ↥(centralizer ({z} : Set K))) : x * zz z = zz z * x :=
 
 theorem zz_snd (hnab : ∃ a b : A, a * b ≠ b * a)
     (e : ↥(centralizer ({z} : Set K)) ≃* Multiplicative (ZMod 2) × A) : (e (zz z)).2 = 1 := by
-  refine eq_one_of_central_of_simple hnab fun a => ?_
+  refine GH74.Generic.BProg.B2.ShapeGenS45.eq_one_of_central_of_simple hnab fun a => ?_
   have h1 := zz_comm (e.symm (1, a))
   have h2 := congrArg e h1
   simp only [map_mul, MulEquiv.apply_symm_apply] at h2
@@ -137,7 +116,7 @@ theorem mem_range_or_mul (hnab : ∃ a b : A, a * b ≠ b * a) (hz : z ≠ 1)
     refine mem_range_of_fst_eq_one e hdz ?_
     have h1 : (⟨d * z, hdz⟩ : ↥(centralizer ({z} : Set K))) = ⟨d, hd⟩ * zz z := rfl
     rw [h1, map_mul]
-    have h2 : (e (zz z)).1 = (e ⟨d, hd⟩).1 := (z2_eq_of_ne_one hg (zz_fst_ne hnab hz e)).symm
+    have h2 : (e (zz z)).1 = (e ⟨d, hd⟩).1 := (eq_of_ne_one_multiplicative hg (zz_fst_ne hnab hz e)).symm
     show (e ⟨d, hd⟩).1 * (e (zz z)).1 = 1
     rw [h2]
     revert hg
@@ -175,20 +154,20 @@ theorem setting_of_equiv [Finite K] (hnab : ∃ a b : A, a * b ≠ b * a)
     have hz2' := zz_fst_ne hnab hne e
     set dd : ↥(centralizer ({z} : Set K)) := ⟨d, hd⟩ with hdd
     have hd1 : (e dd).2 = 1 := by
-      refine eq_one_of_central_of_simple hnab fun a => ?_
+      refine GH74.Generic.BProg.B2.ShapeGenS45.eq_one_of_central_of_simple hnab fun a => ?_
       have h1 : d * embA e a = embA e a * d := hcomm _ ⟨a, rfl⟩
       have h2 : dd * e.symm (1, a) = e.symm (1, a) * dd := Subtype.ext h1
       have h3 := congrArg e h2
       simp only [map_mul, MulEquiv.apply_symm_apply] at h3
       exact (congrArg Prod.snd h3).symm
-    rw [mem_zpowers_iff_of_mul_self_eq_one hz2]
+    rw [wsup_mem_zpowers_iff hz2]
     by_cases hg : (e dd).1 = 1
     · left
       have h3 : e dd = 1 := Prod.ext hg hd1
       have h4 : dd = 1 := e.injective (by rw [h3, map_one])
       exact congrArg Subtype.val h4
     · right
-      have h3 : e dd = e (zz z) := Prod.ext (z2_eq_of_ne_one hg hz2') (by rw [hd1, hz1])
+      have h3 : e dd = e (zz z) := Prod.ext (eq_of_ne_one_multiplicative hg hz2') (by rw [hd1, hz1])
       exact congrArg Subtype.val (e.injective h3)
 
 end Zz

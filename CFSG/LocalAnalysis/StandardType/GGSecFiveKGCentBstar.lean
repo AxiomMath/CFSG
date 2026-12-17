@@ -62,7 +62,7 @@ theorem ggKGCent_bstar_eq
     rw [lieUniversal_rank_eq_bnRank tg n 2 f Nat.prime_two hadm hrank]
     omega
   set γ : Fin (ggU tg n f).D.rank → ℤ := Pi.single ⟨0, hr⟩ 1
-  have hγ : γ ∈ (ggU tg n f).D.roots := single_mem_roots ⟨0, hr⟩
+  have hγ : γ ∈ (ggU tg n f).D.roots := AGLEmbeddingD2.Tits.GN516.CardPar.cpSingleMem ⟨0, hr⟩
   set T : Subgroup G := ((ggU tg n f).D.rootGroup γ).map ψ
   have hT2 : IsPGroup 2 T := (isPGroup_of_isParametrization (p := 2) hE.param hγ).map ψ
   have hT1 : T ≠ ⊥ := by

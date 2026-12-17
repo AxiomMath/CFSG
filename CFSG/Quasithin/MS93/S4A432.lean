@@ -3,6 +3,7 @@ module
 public import CFSG.Quasithin.MS93.S4A432N
 public import CFSG.Quasithin.MS93.S4A432M
 public import CFSG.Quasithin.MS93.S4AInputs
+import CFSG.Shared.Quasithin.MS93.SkHyp
 
 public section
 
@@ -33,7 +34,7 @@ theorem zm_inf_dloc_le_zloc {μ : Vtx (puAmalgam h.le)} (hμ : IsMVtx _ μ) :
     (zm_le_qv_self _ hμ h.critDist_pos).trans (qv_le_stab _ μ)
   have hWn : stab (puAmalgam h.le) μ ≤
       Subgroup.normalizer (Zloc h.le L μ : Set (puAmalgam h.le).Universal) :=
-    le_normalizer_of_le_centralizer
+    le_normalizer_of_le_centralizer'
       (Subgroup.le_centralizer_iff.mp (zloc_le_centralizer_stab h hfull hμ))
   rintro z ⟨hz, hzD⟩
   have hz' : z ∈ ((Uloc h.le L μ ⊔ Zloc h.le L μ : Subgroup _) :
@@ -68,7 +69,7 @@ theorem concl432_of_le {α α' : Vtx (puAmalgam h.le)} (hs : Star (puAmalgam h.l
       ((Subgroup.commutator_mono hZδV le_rfl).trans hi)).trans
       (zm_inf_dloc_le_zloc h hfull hH hα)
   have hNn : stab (puAmalgam h.le) α ≤ Subgroup.normalizer (N : Set (puAmalgam h.le).Universal) :=
-    le_normalizer_of_le_centralizer (Subgroup.le_centralizer_iff.mp
+    le_normalizer_of_le_centralizer' (Subgroup.le_centralizer_iff.mp
       ((hNZ.trans (zloc_le_centralizer_stab h hfull hα))))
   have hHN : Hloc h.le L α ≤ N := by
     rw [Hloc]
@@ -83,7 +84,7 @@ theorem concl432_of_le {α α' : Vtx (puAmalgam h.le)} (hs : Star (puAmalgam h.l
   have hfinN : Finite ↥N := by
     have hNs : N ≤ stab (puAmalgam h.le) α := (Subgroup.commutator_mono (hZδV.trans hVs)
       (qv_le_stab _ α)).trans (Subgroup.commutator_le_self _)
-    have := finite_stab h hα
+    have := S310.finite_stab_of_isMVtx h hα
     exact Finite.of_injective _ (Subgroup.inclusion_injective hNs)
   have hHq := (h431B G M T L h F inferInstance inferInstance φ hH α α' hs).2.1
   exact Subgroup.eq_of_le_of_card_ge hHN (by rw [hNq]; exact hHq)

@@ -6,6 +6,7 @@ import CFSG.LocalAnalysis.RankFourTheoremC.PPointCentral
 import CFSG.RankThree.PartOne.K1214.PGroupCyclic
 public import CFSG.HardMathSupport.Solomon.LocalBalance.Components
 public import CFSG.LocalAnalysis.AGLEmbedding.CentralComponent
+import CFSG.Shared.LocalAnalysis.GLTheoremB.Lemma99Setup
 
 public section
 
@@ -55,50 +56,6 @@ end Abstract
 
 variable {G : Type} [Group G] [Finite G]
 
-private theorem mk_mem_centralizer_barX {p : ℕ} {X L : Subgroup G} (hLsn : IsSubnormal L X)
-    {a : G} (ha : a ∈ X) (haL : (⁅L, Subgroup.zpowers a⁆ : Subgroup G) ≤ GLAPPrimeCoreOf p L) :
-    QuotientGroup.mk' (GLAPPrimeCore p ↥X) ⟨a, ha⟩ ∈
-      Subgroup.centralizer (GLTheoremB.barX p X L : Set (↥X ⧸ GLAPPrimeCore p ↥X)) := by
-  rw [Subgroup.mem_centralizer_iff]
-  rintro _ ⟨l, hl, rfl⟩
-  have hlL : (l : G) ∈ L := hl
-  obtain ⟨w, hw, hwc⟩ :=
-    HardMathSupport.Solomon.LocalBalance.glaPPrimeCoreOf_le_of_isSubnormal p hLsn
-      (haL (Subgroup.commutator_mem_commutator hlL (Subgroup.mem_zpowers a)))
-  have hw' : w = ⁅l, ⟨a, ha⟩⁆ := Subtype.ext (by simpa [commutatorElement_def] using hwc)
-  have h1 : QuotientGroup.mk' (GLAPPrimeCore p ↥X) ⁅l, ⟨a, ha⟩⁆ = 1 := by
-    rw [← hw']
-    exact (QuotientGroup.eq_one_iff _).mpr hw
-  rwa [map_commutatorElement, commutatorElement_eq_one_iff_mul_comm] at h1
-
-private theorem centMod_of_mk_mem_centralizer_barX {p : ℕ} (hp : p.Prime) {X L : Subgroup G}
-    (hL : GLAPComponent p X L) {a : G} (ha : a ∈ X)
-    (hc : QuotientGroup.mk' (GLAPPrimeCore p ↥X) ⟨a, ha⟩ ∈
-      Subgroup.centralizer (GLTheoremB.barX p X L : Set (↥X ⧸ GLAPPrimeCore p ↥X))) :
-    CentMod p L a := by
-  have hN : a ∈ Subgroup.normalizer (L : Set G) :=
-    GLTheoremB.mem_normalizer_of_barX_normalizes hp le_rfl hL ha (Subgroup.le_normalizer ha)
-      (Subgroup.centralizer_le_normalizer _ hc)
-  refine ⟨hN, Subgroup.commutator_le.mpr fun l hl b hb => ?_⟩
-  obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.mp hb
-  have hlX : l ∈ X := hL.1 hl
-  have hcL : ⁅l, a ^ k⁆ ∈ L := by
-    have h1 : a ^ k * l⁻¹ * (a ^ k)⁻¹ ∈ L :=
-      (Subgroup.mem_normalizer_iff.mp (Subgroup.zpow_mem _ hN k) _).mp (L.inv_mem hl)
-    rw [commutatorElement_def]
-    simpa only [mul_assoc] using L.mul_mem hl h1
-  have hcO : ⁅l, a ^ k⁆ ∈ GLAPPrimeCoreOf p X := by
-    refine ⟨⁅(⟨l, hlX⟩ : ↥X), ⟨a, ha⟩ ^ k⁆, (QuotientGroup.eq_one_iff _).mp ?_, ?_⟩
-    · have hcomm : Commute (QuotientGroup.mk' (GLAPPrimeCore p ↥X) ⟨l, hlX⟩)
-          (QuotientGroup.mk' (GLAPPrimeCore p ↥X) ⟨a, ha⟩) :=
-        Subgroup.mem_centralizer_iff.mp hc _ ⟨⟨l, hlX⟩, hl, rfl⟩
-      show QuotientGroup.mk' (GLAPPrimeCore p ↥X) ⁅(⟨l, hlX⟩ : ↥X), ⟨a, ha⟩ ^ k⁆ = 1
-      rw [map_commutatorElement, map_zpow, commutatorElement_eq_one_iff_mul_comm]
-      exact hcomm.zpow_right k
-    · simp [commutatorElement_def]
-  have := HardMathSupport.Solomon.LocalBalance.gLAPPrimeCoreOf_inf_le hp X L ⟨hcO, hcL⟩
-  rwa [inf_eq_right.mpr hL.1] at this
-
 private theorem barX_facts {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) {a : G} {J : Subgroup G}
     (ha : orderOf a = p) (hJ : GLAPComponent p (cx a) J)
     (hrk1 : ∀ A : Subgroup G, IsElemAbelian p A → (∀ x ∈ A, CentMod p J x) → Nat.card A ≤ p) :
@@ -137,7 +94,7 @@ private theorem barX_facts {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) {a : G} {J :
       AGLEmbedding.exists_isElemAbelian_card_sq_of_two_le_pRank hp hY2
     have hle := hrk1 (A.map X.subtype) (hA.map _) (by
       rintro _ ⟨b, hb, rfl⟩
-      exact centMod_of_mk_mem_centralizer_barX hp hJ b.2 (hEC (hAY hb)))
+      exact H301.centMod_of_mk_mem_centralizer hp hJ b.2 (hEC (hAY hb)))
     rw [Subgroup.card_map_of_injective X.subtype_injective, hAcard] at hle
     exact absurd hle (not_le.mpr (lt_self_pow₀ hp.one_lt one_lt_two))
   exact normal_isPGroup_of_component hp hp2 hcore hJ.2.2.1 hz hzp hrk
@@ -158,7 +115,7 @@ theorem exists_pow_mem_core_of_centMod {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) 
     {g : G} (hg : g ∈ cx a) (hgJ : CentMod p J g) :
     ∃ k : ℕ, g ^ (p ^ k) ∈ GLAPPrimeCoreOf p (cx a) := by
   obtain ⟨-, hP⟩ := barX_facts hp hp2 ha hJ hrk1
-  obtain ⟨k, hk⟩ := hP ⟨_, mk_mem_centralizer_barX hJ.2.1 hg hgJ.2⟩
+  obtain ⟨k, hk⟩ := hP ⟨_, H301.mk_mem_centralizer_barX_of_le hJ.2.1 hg hgJ.2⟩
   refine ⟨k, ⟨(⟨g, hg⟩ : ↥(cx a)) ^ (p ^ k), (QuotientGroup.eq_one_iff _).mp ?_, by simp⟩⟩
   have h1 := congrArg Subtype.val hk
   simp only [Subgroup.coe_pow, OneMemClass.coe_one] at h1

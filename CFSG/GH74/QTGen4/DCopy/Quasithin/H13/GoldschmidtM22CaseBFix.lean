@@ -33,7 +33,7 @@ theorem card_inf_centralizer_le_four {u : G} (hu : u ∈ Subgroup.normalizer (V 
   have hne : autI hV (Subgroup.zpowers u) ≠ ⊥ :=
     fun h => hu1 ((autI_eq_bot_iff hV hAN).mp h (Subgroup.mem_zpowers u))
   have hp : IsPGroup 2 (autI hV (Subgroup.zpowers u)) :=
-    isPGroup_of_isElemAbelian2 (isElemAbelian2_autI hV hA hAN)
+    IsElemAbelian2.isPGroup (isElemAbelian2_autI hV hA hAN)
   have h1 := mParam_le_rkIdx_fixV hle hp hne
   have h2 : mParam (autI hV M) = 2 := ((c.hl.h6110 G T M L V 2 c.h.toHyp611Nat).2.1 hV).2
   rw [h2] at h1

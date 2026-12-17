@@ -5,6 +5,7 @@ import CFSG.RankThree.PartTwo.Sec13.Item131Transport
 import CFSG.RankThree.PartTwo.Sec13.Item138NMod9
 import CFSG.RankThree.PartTwo.KFacts.K72SLPiElems
 import CFSG.Sporadic.Bridge.M22
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
 
 public section
 
@@ -18,7 +19,7 @@ private theorem exists_model (hq : IsQuasisimple Y) (h : Sec4.IsSLThreePi Y) :
     ∃ (π : Bool) (p f : ℕ) (K : Type) (_ : Field K), Sec4.PiField π p f K ∧
       Sec4.ModThree π (p ^ f) ∧ 2 < p ^ f ∧ Nonempty (Y ≃* Sec4.slPi π 3 (p ^ f) K) := by
   obtain ⟨π, p, f, K, _, hK, hq3, h2, ⟨e⟩⟩ := Sec4.exists_slPi_model (L := (⊤ : Subgroup Y))
-    (Sec13.isSLThreePi_of_mulEquiv Subgroup.topEquiv.symm h)
+    (iso_isSLThreePi Subgroup.topEquiv.symm h)
     (LocalCores.isQuasisimple_of_mulEquiv Subgroup.topEquiv.symm hq)
   exact ⟨π, p, f, K, inferInstance, hK, hq3, h2, ⟨Subgroup.topEquiv.symm.trans e⟩⟩
 
@@ -28,10 +29,6 @@ private theorem card_of_isTripleCover {S : Type*} [Group S] (h : Sec4.IsTripleCo
   obtain ⟨h3, ⟨e⟩⟩ := h
   rw [Subgroup.card_eq_card_quotient_mul_card_subgroup (Subgroup.center Y), h3,
     Nat.card_congr e.toEquiv, mul_comm]
-
-private theorem card_alternatingGroup_seven : Nat.card (alternatingGroup (Fin 7)) = 2520 := by
-  rw [nat_card_alternatingGroup, Nat.card_eq_fintype_card, Fintype.card_fin]
-  decide
 
 theorem IsType198.card_center (hq : IsQuasisimple Y) (ht : IsType198 Y) :
     Nat.card (Subgroup.center Y) = 3 := by
@@ -60,7 +57,7 @@ theorem IsType198.card_cases (hq : IsQuasisimple Y) (ht : IsType198 Y) :
     · exact Or.inr (Or.inl ⟨p, f, hK.prime, hK.one_le, hq3, h2, hcard⟩)
     · exact Or.inl ⟨p, f, hK.prime, hK.one_le, hq3, hcard⟩
   · refine Or.inr (Or.inr (Or.inl ?_))
-    rw [card_of_isTripleCover hA7, card_alternatingGroup_seven]
+    rw [card_of_isTripleCover hA7, card_alt7]
   · exact Or.inr (Or.inr (Or.inr (card_of_isTripleCover hM22)))
 
 theorem IsType198.le_card (hq : IsQuasisimple Y) (ht : IsType198 Y) : 7560 ≤ Nat.card Y := by

@@ -3,14 +3,15 @@ module
 public import CFSG.Quasithin.Background.RonanD35
 public import CFSG.Quasithin.EmptyFaithfulMultiple.FixFactsA7
 public import CFSG.Quasithin.Background.G64SymSec
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
 
 public section
 
 namespace CFSG.Quasithin.RonanD35
 
 open CFSG.Quasithin Matrix
-open CFSG.Quasithin.EmptyFaithfulMultiple.FFL (a7e₁ a7e₂ a7t a7_relations altLift7_injective'
-  sq_eq_one_of_mem_closure_pair exists_fixed_pair inW_of_fixed_eq_zero)
+open CFSG.Quasithin.EmptyFaithfulMultiple.FFL (a7e₁ a7e₂ a7t a7_relations exists_fixed_pair
+  inW_of_fixed_eq_zero)
 open CFSG.Quasithin.SteinbergCB.I16 (Vec4 Mat4 indep_W fixed_eq_zero_of_fourGroup)
 
 @[expose] def a7d35FixSub (E₁ E₂ : Mat4) : Subgroup (Multiplicative Vec4) where
@@ -114,14 +115,14 @@ theorem isFFModule_of_a7Four {W : Type} [CommGroup W] [Finite W]
   obtain ⟨h1, h2, h3, h4, -⟩ := a7_relations
   obtain ⟨M, hM, hMe⟩ : ∃ M : ↥(alternatingGroup (Fin 7)) →* GL (Fin 4) (ZMod 2),
       Function.Injective M ∧ ∀ σ, M σ = α (altLift7 σ) :=
-    ⟨α.toMonoidHom.comp altLift7, α.injective.comp altLift7_injective', fun _ => rfl⟩
+    ⟨α.toMonoidHom.comp altLift7, α.injective.comp C124.YL.A7.altLift7_inj, fun _ => rfl⟩
   obtain ⟨β, hβs, hβk, hβe⟩ := exists_ambMap (D := FFModel.a7Four α) rfl hπ
   have hβinj : Function.Injective β := by
     rw [injective_iff_map_eq_one]
     intro u hu
     exact Subtype.ext (Subgroup.mem_bot.mp ((hβk u).mp hu))
   set A₀ := Subgroup.closure ({a7e₁, a7e₂} : Set ↥(alternatingGroup (Fin 7)))
-  have hA₀2 : ∀ a ∈ A₀, a * a = 1 := fun a ha => sq_eq_one_of_mem_closure_pair h1 h2 h3 ha
+  have hA₀2 : ∀ a ∈ A₀, a * a = 1 := fun a ha => rckp6_mul_self_mem_closure h1 h2 h3 ha
   have hinv : ∀ a ∈ A₀, a⁻¹ = a := fun a ha => inv_eq_of_mul_eq_one_right (hA₀2 a ha)
   have hA₀c : ∀ a ∈ A₀, ∀ b ∈ A₀, a * b = b * a := fun a ha b hb => by
     rw [← hinv (a * b) (A₀.mul_mem ha hb), _root_.mul_inv_rev, hinv a ha, hinv b hb]
@@ -164,7 +165,7 @@ theorem isFFModule_of_a7Four {W : Type} [CommGroup W] [Finite W]
       · exact key _ (a7d35_mem_fixSub.mp hv).1
       · exact key _ (a7d35_mem_fixSub.mp hv).2
     exact (Subgroup.closure_le _).mpr hgen ha (v : W) (Set.mem_singleton _)
-  exact isFFModule_of_realizesVia (G64.a7Four_faithful α) hLs hπ β (fun m => hβs m trivial) A₀
+  exact isFFModule_of_realizesVia (FFC.a7Four_faithful α) hLs hπ β (fun m => hβs m trivial) A₀
     hA₀c hA₀2 hA₀1 P hidx hfix
 
 end CFSG.Quasithin.RonanD35

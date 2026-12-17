@@ -5,43 +5,13 @@ public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.B69K.OddCoversTable
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.B69K.OddCoversRank
 public import CFSG.Alternating.Multipliers.Small
 public import CFSG.Quasithin.Background.F918G1
+import CFSG.Mathlib.Algebra.Ring.Parity
 
 public section
 
 namespace CFSG.Quasithin.B69K.OddCovers
 
 open CFSG.Open CFSG.RankThree.PerfectCover CFSG.Quasithin
-
-theorem isQuasisimple_of_open {Q : Type*} [Group Q] (h : CFSG.Open.IsQuasisimple Q) :
-    CFSG.IsQuasisimple Q := by
-  obtain ⟨hc, hs⟩ := h
-  have hperf : Group.IsPerfect Q := ⟨hc⟩
-  refine ⟨hperf, hs, ?_⟩
-  by_contra hne
-  push Not at hne
-  have hcomm : ∀ a b : Q ⧸ Subgroup.center Q, a * b = b * a := hne
-  have hbot : commutator (Q ⧸ Subgroup.center Q) = ⊥ := by
-    rw [_root_.commutator_def, Subgroup.commutator_eq_bot_iff_le_centralizer]
-    intro a _ b _
-    exact (hcomm b a)
-  have htop : commutator (Q ⧸ Subgroup.center Q) = ⊤ := by
-    have h2 := congrArg (Subgroup.map (QuotientGroup.mk' (Subgroup.center Q))) hc
-    rw [_root_.commutator_def, Subgroup.map_commutator,
-      Subgroup.map_top_of_surjective _ (QuotientGroup.mk'_surjective _)] at h2
-    rw [_root_.commutator_def]
-    exact h2
-  have : Nontrivial (Q ⧸ Subgroup.center Q) := hs.toNontrivial
-  obtain ⟨x, hx⟩ := exists_ne (1 : Q ⧸ Subgroup.center Q)
-  have hx' : x ∈ commutator (Q ⧸ Subgroup.center Q) := by
-    rw [htop]
-    exact Subgroup.mem_top x
-  rw [hbot, Subgroup.mem_bot] at hx'
-  exact hx hx'
-
-theorem eq_one_of_odd_of_dvd_four {n : ℕ} (hn : Odd n) (h : n ∣ 4) : n = 1 := by
-  have hle : n ≤ 4 := Nat.le_of_dvd (by norm_num) h
-  rw [Nat.odd_iff] at hn
-  interval_cases n <;> omega
 
 theorem eq_three_of_odd_of_dvd_six {n : ℕ} (hn : Odd n) (h : n ∣ 6) (h1 : 1 < n) : n = 3 := by
   have hle : n ≤ 6 := Nat.le_of_dvd (by norm_num) h
@@ -136,7 +106,7 @@ theorem three_rank_of_survivor_cover (hGA : GriessAllModelsStatement)
     rw [(CFSG.Alternating.Multipliers.hopfMultiplier_alternatingGroup_six).2] at h1
     have hZ : Nat.card (Subgroup.center L) = 3 := eq_three_of_odd_of_dvd_six hodd h1 hgt
     refine ⟨hZ, ?_⟩
-    have hhat : IsHat L (alternatingGroup (Fin 6)) := ⟨isQuasisimple_of_open hL, hZ, ⟨e⟩⟩
+    have hhat : IsHat L (alternatingGroup (Fin 6)) := ⟨B1Red.isQuasisimple_of_open hL, hZ, ⟨e⟩⟩
     exact (pRank_three_hatA6 hhat).le
 
 theorem stronglyQuasithin_of_survivor_cover (hGA : GriessAllModelsStatement)

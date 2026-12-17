@@ -2,6 +2,7 @@ module
 
 public import CFSG.SignalizerFunctorTheorem.McBride.Functor.Bridge
 public import CFSG.LocalAnalysis.SignalizerFunctor.PrimeTransitivity
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
 
 public section
 
@@ -18,7 +19,7 @@ private theorem normalizer_inf_centralizer_singleton (hA : IsMulCommutative A) {
   intro x hx y hy
   obtain ⟨hyQ, hyb⟩ := Subgroup.mem_inf.mp hy
   refine Subgroup.mem_inf.mpr ⟨Subgroup.le_normalizer_iff.mp hAQ x hx y hyQ, ?_⟩
-  have hbx : Commute b x := comm_of_mem_of_isMulCommutative hA hb hx
+  have hbx : Commute b x := szb_comm_of_isMulComm hA hb hx
   have hby : Commute b y := Subgroup.mem_centralizer_iff.mp hyb b rfl
   exact Subgroup.mem_centralizer_iff.mpr fun h hh => by
     rw [Set.mem_singleton_iff.mp hh]
@@ -129,7 +130,7 @@ theorem isSrSubgroup_iff [Finite G] (hp : p.Prime) (hA : IsElemAbelian p A)
 theorem two_le_rank_of_not_isCyclic [Finite G] (hp : p.Prime) (hA : IsElemAbelian p A)
     {B : Subgroup G} (hBA : B ≤ A) (hB : ¬ IsCyclic B) : p ^ 2 ≤ Nat.card B := by
   have : Fact p.Prime := ⟨hp⟩
-  have hBp : IsPGroup p B := CFSG.SignalizerFunctor.Helpers.elementary_abelian_isPGroup p B
+  have hBp : IsPGroup p B := RankThreeCoreUniqueness.Helpers.elementary_isPGroup p B
     (CFSG.SignalizerFunctor.Helpers.elementary_abelian_of_le p hA hBA)
   obtain ⟨n, hn⟩ := hBp.exists_card_eq
   rcases Nat.lt_or_ge n 2 with hn2 | hn2

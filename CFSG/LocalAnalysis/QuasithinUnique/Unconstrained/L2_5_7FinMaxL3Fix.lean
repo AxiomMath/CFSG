@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.QuasithinUnique.Unconstrained.L2_5_7FinSemilin
 public import CFSG.LocalAnalysis.QuasithinUnique.Unconstrained.L2_5_7FinL3
+import CFSG.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
+import CFSG.Shared.LocalAnalysis.ComponentInitial.LinearHigherAutomorphismGeneration
 
 public section
 
@@ -124,16 +126,6 @@ theorem phi_fix {A : GL (Fin 3) F} {σ : F ≃+* F} {ε : ℕ} {v : F × F}
   refine eq_of_proj_eq_of_sq ?_ (G1_mul_self _ _) h2
   rw [← map_mul, G1_mul_self, map_one]
 
-omit [CharP F 2] in
-theorem mul_eq_of_phi {A : GL (Fin 3) F} {M : Matrix (Fin 3) (Fin 3) F} {G : Matrix (Fin 3) (Fin 3) F}
-    (h : (A : Matrix (Fin 3) (Fin 3) F) * M * ((A⁻¹ : GL (Fin 3) F) : Matrix (Fin 3) (Fin 3) F) = G) :
-    (A : Matrix (Fin 3) (Fin 3) F) * M = G * (A : Matrix (Fin 3) (Fin 3) F) := by
-  rw [← h]
-  calc (A : Matrix (Fin 3) (Fin 3) F) * M =
-      (A : Matrix (Fin 3) (Fin 3) F) * M * (((A⁻¹ : GL (Fin 3) F) : Matrix (Fin 3) (Fin 3) F) *
-        (A : Matrix (Fin 3) (Fin 3) F)) := by rw [Units.inv_mul, Matrix.mul_one]
-    _ = _ := by simp only [Matrix.mul_assoc]
-
 theorem fix0_eqs {A : GL (Fin 3) F} {σ : F ≃+* F} {v : F × F}
     (hv : v ∈ Fixes (conjAut 3 F A * fieldAut 3 F σ * dualAut 3 F ^ 0)) :
     (A : Matrix (Fin 3) (Fin 3) F) 0 0 * σ v.1 =
@@ -183,17 +175,13 @@ theorem fix1_eqs {A : GL (Fin 3) F} {σ : F ≃+* F} {v : F × F}
 
 
 omit [CharP F 2] in
-theorem det_ne_zero (A : GL (Fin 3) F) : (A : Matrix (Fin 3) (Fin 3) F).det ≠ 0 :=
-  ((Matrix.isUnit_iff_isUnit_det _).mp A.isUnit).ne_zero
-
-omit [CharP F 2] in
 theorem block_ne_zero (A : GL (Fin 3) F) :
     ((A : Matrix (Fin 3) (Fin 3) F) 1 1 ≠ 0 ∨ (A : Matrix (Fin 3) (Fin 3) F) 2 1 ≠ 0) ∨
       ((A : Matrix (Fin 3) (Fin 3) F) 1 2 ≠ 0 ∨ (A : Matrix (Fin 3) (Fin 3) F) 2 2 ≠ 0) := by
   by_contra h
   push Not at h
   obtain ⟨⟨h11, h21⟩, h12, h22⟩ := h
-  apply det_ne_zero A
+  apply det_ne_zero_GL A
   rw [Matrix.det_fin_three, h11, h21, h12, h22]
   ring
 
@@ -201,7 +189,7 @@ omit [CharP F 2] in
 theorem entry00_ne_zero (A : GL (Fin 3) F) (h10 : (A : Matrix (Fin 3) (Fin 3) F) 1 0 = 0)
     (h20 : (A : Matrix (Fin 3) (Fin 3) F) 2 0 = 0) : (A : Matrix (Fin 3) (Fin 3) F) 0 0 ≠ 0 := by
   intro h00
-  apply det_ne_zero A
+  apply det_ne_zero_GL A
   rw [Matrix.det_fin_three, h00, h10, h20]
   ring
 
@@ -400,14 +388,6 @@ theorem linearAut_conj_mem (φ : MulAut (projectiveSL 3 F)) {θ : MulAut (projec
   exact ((Subgroup.normal_subgroupOf_iff le_top).mp hDn) θ φ hθ (Subgroup.mem_top φ)
 
 omit [CharP F 2] in
-theorem semilinearAut_conj_mem (φ : MulAut (projectiveSL 3 F)) {θ : MulAut (projectiveSL 3 F)}
-    (hθ : θ ∈ semilinearAutGroup 3 F) : φ * θ * φ⁻¹ ∈ semilinearAutGroup 3 F := by
-  obtain ⟨-, -, -, hEn, -⟩ := standard_outer_quotients (K := F) (n := 3)
-  have hR : standardAutGroup 3 F = ⊤ := (automorphism_generation (K := F) le_rfl).1
-  rw [hR] at hEn
-  exact ((Subgroup.normal_subgroupOf_iff le_top).mp hEn) θ φ hθ (Subgroup.mem_top φ)
-
-omit [CharP F 2] in
 theorem conj_mem_iff_linear (φ : MulAut (projectiveSL 3 F)) (θ : MulAut (projectiveSL 3 F)) :
     φ * θ * φ⁻¹ ∈ linearAutGroup 3 F ↔ θ ∈ linearAutGroup 3 F := by
   refine ⟨fun h => ?_, linearAut_conj_mem φ⟩
@@ -417,8 +397,8 @@ theorem conj_mem_iff_linear (φ : MulAut (projectiveSL 3 F)) (θ : MulAut (proje
 omit [CharP F 2] in
 theorem conj_mem_iff_semilinear (φ : MulAut (projectiveSL 3 F)) (θ : MulAut (projectiveSL 3 F)) :
     φ * θ * φ⁻¹ ∈ semilinearAutGroup 3 F ↔ θ ∈ semilinearAutGroup 3 F := by
-  refine ⟨fun h => ?_, semilinearAut_conj_mem φ⟩
-  have := semilinearAut_conj_mem φ⁻¹ h
+  refine ⟨fun h => ?_, RankThree.PartTwo.Sec21.Item211Res6Proof.conj_mem_semilinear φ⟩
+  have := RankThree.PartTwo.Sec21.Item211Res6Proof.conj_mem_semilinear φ⁻¹ h
   simpa [mul_assoc] using this
 
 omit [Finite F] in
@@ -468,3 +448,128 @@ end Normal
 end L3
 
 end CFSG.QuasithinUnique.Fin257
+
+end
+
+namespace CFSG.Quasithin.H13.F431.L3.P3
+open CFSG.QuasithinUnique
+open CFSG.QuasithinUnique.Fin257
+open CFSG.QuasithinUnique.Fin257.L3
+variable {F : Type} [Field F] [CharP F 2]
+
+omit [CharP F 2] in
+public theorem W0_mul_self : (W0 : GL (Fin 3) F) * W0 = 1 := by
+  apply Units.ext
+  show ((W0 : GL (Fin 3) F) : Matrix (Fin 3) (Fin 3) F) *
+    ((W0 : GL (Fin 3) F) : Matrix (Fin 3) (Fin 3) F) = 1
+  rw [coe_W0]
+  ext i j
+  fin_cases i <;> fin_cases j <;> simp [Matrix.mul_apply, Fin.sum_univ_three]
+
+end CFSG.Quasithin.H13.F431.L3.P3
+
+namespace CFSG.Quasithin.H13.F431.L3.P3
+open CFSG.QuasithinUnique
+open CFSG.QuasithinUnique.Fin257
+open CFSG.QuasithinUnique.Fin257.L3
+variable {F : Type} [Field F] [CharP F 2]
+
+omit [CharP F 2] in
+public theorem inverseTranspose_W0 :
+    Matrix.GeneralLinearGroup.inverseTranspose (W0 : GL (Fin 3) F) = W0 := by
+  apply Units.ext
+  rw [Matrix.GeneralLinearGroup.coe_inverseTranspose]
+  show (((W0 : GL (Fin 3) F)⁻¹ : GL (Fin 3) F) : Matrix (Fin 3) (Fin 3) F).transpose = _
+  rw [coe_W0_inv, coe_W0]
+  ext i j
+  fin_cases i <;> fin_cases j <;> simp
+
+end CFSG.Quasithin.H13.F431.L3.P3
+
+namespace CFSG.Quasithin.H13.F431.L3.P3
+open CFSG.QuasithinUnique
+open CFSG.QuasithinUnique.Fin257
+open CFSG.QuasithinUnique.Fin257.L3
+open CFSG.LocalAnalysis.ComponentInitial
+open CFSG.LocalAnalysis.ComponentInitial.LinearFlag
+open CFSG.LocalAnalysis.ComponentInitial.LinearFieldFour
+variable {F : Type} [Field F] [CharP F 2]
+
+public theorem mul_eq_of_apply_G2 {A : GL (Fin 3) F} {σ : F ≃+* F} {b c a c' : F}
+    (h : (LinearFlag.conjAut 3 F A * fieldAut 3 F σ) (yP b * wP c) = xP a * wP c') :
+    (A : Matrix (Fin 3) (Fin 3) F) *
+        ((G2 b c : Matrix.SpecialLinearGroup (Fin 3) F) : Matrix (Fin 3) (Fin 3) F).map σ =
+      ((G1 a c' : Matrix.SpecialLinearGroup (Fin 3) F) : Matrix (Fin 3) (Fin 3) F) *
+        (A : Matrix (Fin 3) (Fin 3) F) := by
+  have h1 := standard_apply_proj A σ 0 (G2 b c)
+  rw [pow_zero, mul_one, proj_G2, h, ← proj_G1] at h1
+  have h2 : Phi A σ 0 (G2 b c) = G1 a c' := by
+    refine eq_of_proj_eq_of_sq ?_ (G1_mul_self _ _) h1.symm
+    rw [← map_mul, G2_mul_self, map_one]
+  have h3 := congrArg
+    (fun x : Matrix.SpecialLinearGroup (Fin 3) F => (x : Matrix (Fin 3) (Fin 3) F)) h2
+  simp only [coe_Phi_zero] at h3
+  exact mul_eq_of_phi h3
+
+end CFSG.Quasithin.H13.F431.L3.P3
+
+namespace CFSG.Quasithin.H13.F431.L3.P3
+open CFSG.QuasithinUnique
+open CFSG.QuasithinUnique.Fin257
+open CFSG.QuasithinUnique.Fin257.L3
+open CFSG.LocalAnalysis.ComponentInitial
+open CFSG.LocalAnalysis.ComponentInitial.LinearFlag
+open CFSG.LocalAnalysis.ComponentInitial.LinearFieldFour
+variable {F : Type} [Field F] [CharP F 2]
+
+public theorem card_sq_le_center [Finite F] {B : Subgroup (projectiveSL 3 F)}
+    (hB : B ≤ (Wg : Subgroup (projectiveSL 3 F))) {θ : MulAut (projectiveSL 3 F)}
+    (hθ : θ ∈ semilinearAutGroup 3 F) (hθD : θ ∉ linearAutGroup 3 F)
+    (hfix : ∀ g ∈ B, θ g = g) : Nat.card B ^ 2 ≤ Nat.card F := by
+  obtain ⟨σ, m₁₁, m₁₂, m₂₁, m₂₂, hσ, hsub⟩ := fixes_type0 hθ hθD
+  have hv₀ : ((0 : F), (1 : F)) ≠ 0 := by
+    intro h
+    exact one_ne_zero (congrArg Prod.snd h)
+  have h1 : Nat.card B ≤ Nat.card {v : F × F | Semilin.InS σ m₁₁ m₁₂ m₂₁ m₂₂ v ∧
+      ∃ t : F, v = (t * ((0 : F), (1 : F)).1, t * ((0 : F), (1 : F)).2)} := by
+    refine card_le_of_pairs (hB.trans Wg_le_V1) _ fun a c h => ⟨hsub (hfix _ h), c, ?_⟩
+    have haz : a = 0 := by
+      by_contra ha
+      obtain ⟨c', hc'⟩ := hB h
+      exact xP_wP_ne a c c' ha hc'
+    simp [haz]
+  have h2 := h1.trans (Semilin.card_inS_line_le σ m₁₁ m₁₂ m₂₁ m₂₂ hv₀)
+  calc Nat.card B ^ 2 ≤ Nat.card (Semilin.FixSet σ) ^ 2 := Nat.pow_le_pow_left h2 2
+    _ ≤ Nat.card F := Semilin.card_fixSet_sq_le σ hσ
+
+end CFSG.Quasithin.H13.F431.L3.P3
+
+namespace CFSG.Quasithin.H13.F431.L3.P3
+open CFSG.Quasithin
+open CFSG.QuasithinUnique
+open CFSG.QuasithinUnique.Fin257
+open CFSG.QuasithinUnique.Fin257.L3
+open CFSG.LocalAnalysis.ComponentInitial
+open CFSG.LocalAnalysis.ComponentInitial.LinearFlag
+open CFSG.LocalAnalysis.ComponentInitial.LinearFieldFour
+variable {F : Type} [Field F] [CharP F 2]
+
+public theorem not_forall_V2_mem_V1 {θ : MulAut (projectiveSL 3 F)} (hθ : θ ∈ semilinearAutGroup 3 F) :
+    ¬ ∀ g ∈ (V2 : Subgroup (projectiveSL 3 F)), θ g ∈ (V1 : Subgroup (projectiveSL 3 F)) := by
+  intro hall
+  obtain ⟨A, σ, rfl⟩ := mem_semilinearAutGroup_iff.mp hθ
+  obtain ⟨a₁, c₁, h₁⟩ := mem_V1.mp (hall (yP 1 * wP 0) ⟨1, 0, rfl⟩)
+  obtain ⟨a₂, c₂, h₂⟩ := mem_V1.mp (hall (yP 0 * wP 1) ⟨0, 1, rfl⟩)
+  have e1 := mul_eq_of_apply_G2 h₁
+  have e2 := mul_eq_of_apply_G2 h₂
+  rw [coe_G2, coe_G1] at e1 e2
+  have f1 := congrFun (congrFun e1 1) 2
+  have f2 := congrFun (congrFun e1 2) 2
+  have f3 := congrFun (congrFun e2 1) 2
+  have f4 := congrFun (congrFun e2 2) 2
+  simp [Matrix.mul_apply, Fin.sum_univ_three, Matrix.map_apply] at f1 f2 f3 f4
+  apply det_ne_zero_GL A
+  rw [Matrix.det_fin_three, f1, f2, f3, f4]
+  ring
+
+end CFSG.Quasithin.H13.F431.L3.P3

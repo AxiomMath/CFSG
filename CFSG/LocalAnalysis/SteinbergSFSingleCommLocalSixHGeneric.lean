@@ -114,15 +114,6 @@ theorem sixH_g7_quot_mem {Γ : Type} [Group Γ] {P N B : Subgroup Γ} [(N.subgro
   rw [QuotientGroup.mk'_apply, QuotientGroup.mk'_apply, QuotientGroup.eq] at hae
   exact Subgroup.mem_subgroupOf.mp hae
 
-theorem sixH_g8_mem_sup_mul {G : Type} [Group G] {N A : Subgroup G}
-    (hA : ∀ a ∈ A, ∀ n ∈ N, a * n * a⁻¹ ∈ N) {z : G} (hz : z ∈ N ⊔ A) :
-    ∃ n ∈ N, ∃ a ∈ A, z = n * a := by
-  have hAN : A ≤ normalizer (N : Set G) := fun a ha => Subgroup.mem_normalizer_iff.mpr fun n =>
-    ⟨hA a ha n, fun hn => by simpa [mul_assoc] using hA a⁻¹ (A.inv_mem ha) _ hn⟩
-  rw [← SetLike.mem_coe, Subgroup.coe_mul_of_right_le_normalizer_left N A hAN] at hz
-  obtain ⟨n, hn, a, ha, hna⟩ := Set.mem_mul.mp hz
-  exact ⟨n, hn, a, ha, hna.symm⟩
-
 end SingleCommParts
 
 end CFSG.LocalAnalysis.SymplecticFourStandard

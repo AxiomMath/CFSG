@@ -4,6 +4,7 @@ public import CFSG.Dihedral.OriginalASevenPrimeNormalizer
 import all CFSG.Dihedral.BlueprintDefs
 public import CFSG.Dihedral.PrimeClassPartition
 public import CFSG.Dihedral.PrimeNormalizerQuotientAlternatives
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public noncomputable section
 
@@ -35,7 +36,7 @@ theorem prime_isMaxNormalized_of_aSeven_model (e : G ≃* alternatingGroup (Fin 
       Subgroup.normalizer (Q.map e.toMonoidHom : Set (alternatingGroup (Fin 7))) := by
     have h := Subgroup.map_mono (f := e.toMonoidHom) hCQ
     rw [show d.C = Subgroup.centralizer ({d.t} : Set G) by
-      simpa only [t] using d.centralizer, centralizer_singleton_map,
+      simpa only [t] using d.centralizer, map_centralizer_singleton_eq,
       Subgroup.map_equiv_normalizer_eq] at h
     exact h
   have hmapcent := aSeven_invariant_oddP_subgroup_centralized p hp.1 hpodd

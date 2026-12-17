@@ -1,6 +1,9 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentClassification.FooteLitCoreInner
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.Algebra.Group.End
 
 public section
 
@@ -99,7 +102,7 @@ theorem inf_inner_le_oddCore_centralizer {Y : Type} [Group Y] [Finite Y]
   set Inn := (MulAut.conj : (Y ⧸ Open.fusionZStar Y) →* MulAut (Y ⧸ Open.fusionZStar Y)).range
   have hInn : Inn.Normal := ⟨fun n hn g => by
     obtain ⟨s, rfl⟩ := hn
-    exact ⟨g s, mulAut_conj_map g s⟩⟩
+    exact ⟨g s, conj_apply_eq g s⟩⟩
   set A₀ := A ⊓ Inn.comap (zStarAut Y) with hA₀
   have hA₀ : A.map (zStarAut Y) ⊓ Inn ≤ A₀.map (zStarAut Y) := by
     rintro _ ⟨⟨β, hβ, rfl⟩, hβI⟩

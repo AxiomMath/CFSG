@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.FF6POmega
+import CFSG.Mathlib.GroupTheory.Perm.Sign
 
 public section
 
@@ -77,23 +78,6 @@ private theorem ffOptionCongr_eq_none_iff (σ : Equiv.Perm (Fin 5)) (i : Option 
     Equiv.optionCongr σ i = none ↔ i = none := by
   cases i <;> simp
 
-private theorem ffSymmDiff_erase (K : Finset (Option (Fin 5))) (σ : Equiv.Perm (Fin 5))
-    (h : none ∈ K ↔ Equiv.Perm.sign σ = -1) :
-    symmDiff (if Equiv.Perm.sign σ = 1 then (∅ : Finset (Option (Fin 5))) else {none})
-      (K.erase none) = K := by
-  by_cases hn : none ∈ K
-  · have hs : Equiv.Perm.sign σ = -1 := h.mp hn
-    rw [ite_eq_right (by rw [hs]; decide)]
-    ext x
-    by_cases hx : x = none
-    · subst hx; simp [Finset.mem_symmDiff, hn]
-    · simp [Finset.mem_symmDiff, Finset.mem_erase, hx]
-  · have hs : Equiv.Perm.sign σ = 1 := by
-      rcases Int.units_eq_one_or (Equiv.Perm.sign σ) with h1 | h1
-      · exact h1
-      · exact absurd (h.mpr h1) hn
-    rw [ite_eq_left hs, ← Finset.bot_eq_empty, bot_symmDiff, Finset.erase_eq_of_notMem hn]
-
 theorem ffB0p_le_omega (hQ : Q.Nondegenerate) (fr : PFrame Q (Option (Fin 5)) ffC) :
     ffB0p fr ≤ omegaGroup hQ := by
   rintro g ⟨J, hJn, hJ, rfl⟩
@@ -127,7 +111,7 @@ theorem mem_ffP0p_iff_hat (hQ : Q.Nondegenerate) (fr : PFrame Q (Option (Fin 5))
     have hcrit := (ff6p_mem_omega_iff hQ fr σ K).mp (hEq ▸ hOm)
     refine ⟨σ, hσ, fr.signChange (K.erase none),
       (mem_ffB0p_iff fr).mpr ⟨K.erase none, Finset.notMem_erase none K, hcrit.2, rfl⟩, ?_⟩
-    rw [hEq, ffHat, mul_assoc, fr.signChange_mul, ffSymmDiff_erase K σ hcrit.1]
+    rw [hEq, ffHat, mul_assoc, fr.signChange_mul, ffOutFF6PN1_symmDiff_erase K σ hcrit.1]
   · rintro ⟨σ, hσ, b, hb, rfl⟩
     obtain ⟨J, hJn, hJ, rfl⟩ := (mem_ffB0p_iff fr).mp hb
     refine ⟨σ, hσ, symmDiff (if Equiv.Perm.sign σ = 1 then

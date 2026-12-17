@@ -2,6 +2,8 @@ module
 
 public import CFSG.ClassicalGroups.Orthogonal.Omega7ThreeLocalDefs
 import CFSG.ClassicalInvolution.Generic.QuadraticNorm
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
+import CFSG.Mathlib.Order.Hom.PowersetCard
 
 public section
 
@@ -50,19 +52,6 @@ theorem cast_sub_eq_cardMinusPi {q : ℕ} (hq : 1 ≤ q) (h3 : ¬ 3 ∣ q) {η :
   unfold cardMinusPi
   rcases hη with rfl | rfl <;> split_ifs with h <;> push_cast [Nat.cast_sub hq] <;> omega
 
-theorem not_three_dvd_natCard [Finite K] (h3 : (3 : K) ≠ 0) : ¬ 3 ∣ Nat.card K := by
-  intro h
-  have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
-  obtain ⟨x, hx⟩ := exists_prime_addOrderOf_dvd_card' 3 h
-  have hx0 : x ≠ 0 := by
-    rintro rfl
-    simp at hx
-  have h0 : (3 : K) * x = 0 := by
-    have := addOrderOf_nsmul_eq_zero x
-    rw [hx, nsmul_eq_mul] at this
-    simpa using this
-  exact h3 ((mul_eq_zero.mp h0).resolve_right hx0)
-
 @[expose] def cubeRootSL (K : Type) [Field K] : SL(2, K) :=
   ⟨cubeRootMat K, by simp [cubeRootMat, Matrix.det_fin_two_of]⟩
 
@@ -82,7 +71,7 @@ theorem mem_torusSL_iff {t : SL(2, K)} :
     simp only [Matrix.SpecialLinearGroup.coe_mul, coe_cubeRootSL] at this
     exact this
   · intro h
-    exact sl_ext (by simp only [Matrix.SpecialLinearGroup.coe_mul, coe_cubeRootSL]; exact h)
+    exact sl_eq (by simp only [Matrix.SpecialLinearGroup.coe_mul, coe_cubeRootSL]; exact h)
 
 theorem cubeRootSL_mem_torusSL : cubeRootSL K ∈ torusSL K := by
   rw [mem_torusSL_iff]
@@ -186,7 +175,7 @@ theorem card_torusSL [Finite K] (hK : ringChar K ≠ 2) (h3 : (3 : K) ≠ 0) :
   have hdvdZ : (3 : ℤ) ∣ (Nat.card K : ℤ) - η := by
     rw [← hcard]
     exact_mod_cast hdvd3
-  exact_mod_cast hcard.trans (cast_sub_eq_cardMinusPi hq (not_three_dvd_natCard h3) hη hdvdZ)
+  exact_mod_cast hcard.trans (cast_sub_eq_cardMinusPi hq (three_not_dvd_card h3) hη hdvdZ)
 
 theorem exists_mem_torusSL_orderOf_eq [Finite K] (hK : ringChar K ≠ 2) (h3 : (3 : K) ≠ 0)
     {p : ℕ} (hp : p.Prime) (hdvd : p ∣ cardMinusPi (Nat.card K)) :
@@ -228,7 +217,7 @@ theorem eq_one_of_commute_cubeRootMat_of_pow_eq_one [Finite K] (hK : ringChar K 
     {s : Matrix (Fin 2) (Fin 2) K} (hs : s * cubeRootMat K = cubeRootMat K * s)
     (hdet : s.det = 1) (hpow : s ^ p = 1) : s = 1 := by
   have ht : slOfDet s hdet ∈ torusSL K := mem_torusSL_iff.2 hs
-  have h1 := eq_one_of_mem_torusSL_of_pow_eq_one hK h3 hp hndvd ht (sl_ext (by
+  have h1 := eq_one_of_mem_torusSL_of_pow_eq_one hK h3 hp hndvd ht (sl_eq (by
     rw [Matrix.SpecialLinearGroup.coe_pow, Matrix.SpecialLinearGroup.coe_one]
     exact hpow))
   exact congrArg (fun g : SL(2, K) => (g : Matrix (Fin 2) (Fin 2) K)) h1

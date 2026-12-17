@@ -18,10 +18,8 @@ import CFSG.Sporadic.Schreier.TitsAbelCheckInputs
 meta import CFSG.Sporadic.Schreier.TitsData
 meta import CFSG.Sporadic.Schreier.TitsArrays
 meta import CFSG.Sporadic.Schreier.TitsBasic
-meta import CFSG.Sporadic.Schreier.TitsCertCheck
 meta import CFSG.Sporadic.Schreier.TitsLocalCheck
 meta import CFSG.Sporadic.Schreier.TitsEnum
-meta import CFSG.Sporadic.Schreier.TitsCentralCheck
 meta import Certificates.Data.CFSGNative.Schreier.Check
 meta import Certificates.Data.CFSGNative.MonsterB.Co2Chain
 meta import Certificates.Data.CFSGNative.MonsterB.Co2Data
@@ -51,12 +49,12 @@ local notation "cK" => Certificates.c4180C
 theorem gen_sq : ∀ h < 4, h ≠ 1 → titsGen h * titsGen h = 1 := by
   intro h hh h1
   have hg := ch4182_gens
-  simp only [bAnd_eq', Bool.and_eq_true] at hg
+  simp only [Raw.Orb.bAnd_eq, Bool.and_eq_true] at hg
   have key : ∀ h < 4, Nat.beq (mul (F h) (F h)) idP = true → titsGen h * titsGen h = 1 := by
     intro h hh e
     have hP := prep_mul (hF h hh) (hF h hh)
     rw [Nat.eq_of_beq_eq_true e] at hP
-    exact CFSG.KC.EnumSound.prep_unique hP prep_idP
+    exact Suz27216.suzPrep_eq hP prep_idP
   interval_cases h
   · exact key 0 (by norm_num) hg.1
   · exact absurd rfl h1
@@ -80,16 +78,16 @@ theorem conj_mem_D {m x : Pm} (hm : m ∈ titsA) (hx : x ∈ titsD) : m * x * m�
 
 theorem t_eq : wordP titsGen tW = tK := by
   rw [dTC.2.2.1]
-  simp [wordP, letP, Certificates.c4180T, mul_assoc]
+  simp -implicitDefEqProofs [wordP, letP, Certificates.c4180T, mul_assoc]
 
 theorem c_eq : wordP titsGen cW = cK := by
   rw [dTC.2.2.2]
-  simp [wordP, letP, Certificates.c4180C, mul_assoc]
+  simp -implicitDefEqProofs [wordP, letP, Certificates.c4180C, mul_assoc]
 
 theorem q_eq : wordP titsGen qW = Certificates.c4182Q := by
   have e : qW = [6, 4, 4, 6, 8, 2, 9] := by decide +kernel
   rw [e]
-  simp [wordP, letP, Certificates.c4182Q, mul_assoc]
+  simp -implicitDefEqProofs [wordP, letP, Certificates.c4182Q, mul_assoc]
 
 theorem t_mem_D : tK ∈ titsD := t_eq ▸ wordP_mem_D ch4182_tD
 
@@ -154,7 +152,7 @@ theorem mem_of_rtg {a x : Pm} (h : Relation.ReflTransGen (StepR SD titsD QS) a x
 theorem idx_of_nodeOf {r : List ℕ} {i j : ℕ} (hj : j < 64) (hr : r.getD 1 0 < 64)
     (e : 64 * i + j = nodeOf r) : i = r.getD 0 0 ∧ j = r.getD 1 0 := by
   unfold nodeOf at e
-  rw [headD_eq, tail_headD_eq] at e
+  rw [SporSch.Orb.headD_eq_getD, tail_headD_eq] at e
   simp only [Nat.add_eq, Nat.mul_eq] at e
   omega
 
@@ -162,14 +160,14 @@ theorem reachD_root0 : ReachD (nodeOf r0) := by
   intro i hi j hj e
   have hr := dR
   obtain ⟨rfl, rfl⟩ := idx_of_nodeOf hj (by rw [← tail_headD_eq]; exact hr.2.1) e
-  rw [← headD_eq, ← tail_headD_eq, root0_eq]
+  rw [← SporSch.Orb.headD_eq_getD, ← tail_headD_eq, root0_eq]
   exact Or.inl Relation.ReflTransGen.refl
 
 theorem reachD_root1 : ReachD (nodeOf r1) := by
   intro i hi j hj e
   have hr := dR
   obtain ⟨rfl, rfl⟩ := idx_of_nodeOf hj (by rw [← tail_headD_eq]; exact hr.2.2.2) e
-  rw [← headD_eq, ← tail_headD_eq, root1_eq]
+  rw [← SporSch.Orb.headD_eq_getD, ← tail_headD_eq, root1_eq]
   exact Or.inr Relation.ReflTransGen.refl
 
 theorem dFD : ∀ r ∈ fD, r.getD 0 0 < 64 ∧ r.getD 1 0 < 64 ∧ r.getD 2 0 < 64 ∧
@@ -398,7 +396,7 @@ theorem fixU (hS : Nat.card twoF4S = 4096) (k : ℕ) (hk : k < uR.length) :
       (eR.getD k []).getD 1 0) = (titsZ, aE ((eR.getD k []).getD 0 0) *
         bE ((eR.getD k []).getD 1 0)) := by
     simp only [pairOf]
-    rw [root0_eq, headD_eq]
+    rw [root0_eq, SporSch.Orb.headD_eq_getD]
   obtain ⟨hch, -, hbD⟩ := pair_lift hR
     ((congrArg (· ∈ titsD) (congrArg Prod.fst hst)).mpr huD)
     ((congrArg (· ∈ titsD) (congrArg Prod.snd hst)).mpr t_mem_D)

@@ -3,6 +3,7 @@ module
 public import CFSG.Quasithin.Background.C124InterfaceDefs
 public import CFSG.Quasithin.Background.C124B2102
 public import CFSG.Quasithin.Background.F1Models
+import CFSG.Shared.Open.Defs
 
 set_option linter.unusedSectionVars false
 
@@ -37,7 +38,7 @@ theorem hLN : L ≤ Subgroup.normalizer (V : Set G) := E.hLX.trans E.hXN
 theorem perf : ⁅L, L⁆ = L := perfect_of_mem_cComp E.comp
 
 theorem Q_le_C : pCoreOf 2 X ≤ X ⊓ Subgroup.centralizer (V : Set G) :=
-  le_inf (pCoreOf_le 2 X) (pCoreOf_le_centralizer E.red)
+  le_inf (pCoreOf_le 2 X) (H13.U3.pCoreOf_le_centralizer_of_reduced E.red)
 
 theorem C_le_sup : X ⊓ Subgroup.centralizer (V : Set G) ≤ L ⊔ pCoreOf 2 X := by
   intro c hc
@@ -71,7 +72,7 @@ theorem C_le_sup : X ⊓ Subgroup.centralizer (V : Set G) ≤ L ⊔ pCoreOf 2 X 
 theorem comm_C_L : ∀ d ∈ X ⊓ Subgroup.centralizer (V : Set G), ∀ l ∈ L,
     d * l * d⁻¹ * l⁻¹ ∈ pCoreOf 2 L :=
   commutator_centralizer_le_pCoreOf E.red E.hLX E.normal E.VL
-    (Or.inl (B1Red.isQuasisimple_to_open E.Lq))
+    (Or.inl (LocalAnalysis.GLTheoremA.T263.DX.open_of_native E.Lq))
 
 end EntryPlus
 

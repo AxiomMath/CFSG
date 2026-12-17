@@ -51,7 +51,6 @@ public import CFSG.HardMathSupport.Solomon.Coordinator.ONCOut
 public import CFSG.HardMathSupport.Solomon.Coordinator.YS08.LieQ.Derivation
 public import CFSG.HardMathSupport.Solomon.LocalBalance.ONFacts
 public import CFSG.LieType.Chevalley.CLSEvenTrialityFourGroup
-public import CFSG.LieType.Chevalley.CLSOddTwistedE6AllInvolutionFourGroup
 public import CFSG.LieType.SteinbergBRLieModelRankOneClassifier
 public import CFSG.LocalAnalysis.ComponentClassification.CatFactsL4U4AZ
 public import CFSG.LocalAnalysis.ComponentClassification.CatFactsL4U4InnerOut
@@ -67,8 +66,6 @@ public import CFSG.LocalAnalysis.ComponentClassification.GSThmB82A10E1Defs
 public import CFSG.LocalAnalysis.ComponentClassification.GSThmB82A10SidePgl
 public import CFSG.LocalAnalysis.ComponentClassification.GSThmB82A10SideS6
 public import CFSG.LocalAnalysis.ComponentClassification.GSThmB82CB10
-public import CFSG.LocalAnalysis.ComponentClassification.GSThmB82Final
-public import CFSG.LocalAnalysis.ComponentClassification.GSThmB82FinalB
 public import CFSG.LocalAnalysis.ComponentClassification.GSThmB82SecondCentral
 public import CFSG.LocalAnalysis.ComponentClassification.GSThmBSections
 public import CFSG.LocalAnalysis.ComponentClassification.RestrictedStdFamilies
@@ -126,14 +123,13 @@ public import CFSG.RankThree.PartTwo.Sec21.Item21Early3ProofExists
 public import CFSG.RankThree.S4Free.SuzukiEight
 public import CFSG.Sporadic.ONOddCore.FixedRankOne
 public import Certificates.Certificate2329
-public import Certificates.Certificate2329Base
 public import Certificates.Certificate41501
-public import Certificates.Certificate7233Base
 public import Certificates.Certificate8137
 public import Certificates.Certificate8138
 public import Certificates.Certificate8140
 public import Certificates.Certificate8141
 public import Certificates.Certificate8166
+public import CFSG.LieType.Chevalley.CLSOddE6AllInvolutionFourGroup
 
 public section
 

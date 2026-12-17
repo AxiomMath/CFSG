@@ -8,14 +8,6 @@ namespace CFSG.Quasithin.TauCetiK
 
 open CFSG.Assembly CFSG.Open.SQTKTauCeti
 
-theorem inCatalog_of_mulEquiv {A B : Type} [Group A] [Group B] (e : A ≃* B) (h : InCatalog B) :
-    InCatalog A :=
-  inCatalog_isoInvariant e h
-
-theorem nonab_of_mulEquiv {A B : Type} [Group A] [Group B] (e : A ≃* B)
-    (h : ∃ a b : A, a * b ≠ b * a) : ∃ a b : B, a * b ≠ b * a :=
-  CFSG.KCore.nonabelian_of_mulEquiv e.symm h
-
 @[expose] def KGroupSec (G : Type) [Group G] : Prop :=
   ∀ (H : Subgroup G) (N : Subgroup ↥H) [N.Normal], IsSimpleGroup (↥H ⧸ N) →
     (∃ a b : ↥H ⧸ N, a * b ≠ b * a) → InCatalog (↥H ⧸ N)

@@ -9,10 +9,7 @@ namespace CFSG.LocalAnalysis.EvenBN.UnitaryFiveTwo
 
 open Subgroup
 
-theorem card_K₃sub_ge : 25920 ≤ Nat.card K₃sub :=
-  Certificates.certificate28040
-
 theorem K₃sub_eq_StabSub_cert : K₃sub = StabSub :=
-  Subgroup.eq_of_le_of_card_ge K₃sub_le_StabSub (card_StabSub_le.trans card_K₃sub_ge)
+  Subgroup.eq_of_le_of_card_ge K₃sub_le_StabSub (card_StabSub_le.trans Certificates.certificate28040)
 
 end CFSG.LocalAnalysis.EvenBN.UnitaryFiveTwo

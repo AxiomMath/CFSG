@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.Vol2.Ch11SecS12P
 public import CFSG.Quasithin.Vol2.Ch11SecQ9aL3I
+import CFSG.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
 
 public section
 
@@ -106,7 +107,7 @@ theorem exists_conj_Ptheta [CharP F 2] (hF : Nat.card F = 4) {A S : Subgroup (PG
     group
   have he : S.map (MulAut.conj c⁻¹).toMonoidHom = S0P F := by
     rw [hc', Subgroup.map_map, h2, Subgroup.map_id]
-  have hS0 : QuasithinUnique.IsSylowTwoOf (S0P F) ⊤ := he ▸ isSylowTwoOf_map (MulAut.conj c⁻¹) hS
+  have hS0 : QuasithinUnique.IsSylowTwoOf (S0P F) ⊤ := he ▸ H13.F431.U42.isSylowTwoOf_top_map' (MulAut.conj c⁻¹) hS
   rcases map_eq_Ptheta hF (MulAut.conj c⁻¹) he h1 hp hc hSA with h | h
   · exact ⟨c⁻¹, 0, hS0, h⟩
   · exact ⟨c⁻¹, 1, hS0, h⟩
@@ -169,11 +170,6 @@ theorem toAdd_conjβ (c : GL (Fin 3) F) (β : ↥V →* Multiplicative (Matrix (
     (v : ↥V) : Multiplicative.toAdd (conjβ c β v) = (c : Matrix (Fin 3) (Fin 3) F) *
       Multiplicative.toAdd (β v) * ((c⁻¹ : GL (Fin 3) F) : Matrix (Fin 3) (Fin 3) F) := rfl
 
-theorem trace_conj (c : GL (Fin 3) F) (M : Matrix (Fin 3) (Fin 3) F) :
-    ((c : Matrix (Fin 3) (Fin 3) F) * M * ((c⁻¹ : GL (Fin 3) F) : Matrix (Fin 3) (Fin 3) F)).trace =
-      M.trace := by
-  rw [Matrix.trace_mul_comm, ← Matrix.mul_assoc, Units.inv_mul, Matrix.one_mul]
-
 theorem conj_inv_conj (c : GL (Fin 3) F) (M : Matrix (Fin 3) (Fin 3) F) :
     ((c⁻¹ : GL (Fin 3) F) : Matrix (Fin 3) (Fin 3) F) * ((c : Matrix (Fin 3) (Fin 3) F) * M *
       ((c⁻¹ : GL (Fin 3) F) : Matrix (Fin 3) (Fin 3) F)) * (c : Matrix (Fin 3) (Fin 3) F) = M := by
@@ -188,7 +184,7 @@ variable (c : GL (Fin 3) F) (β : ↥V →* Multiplicative (Matrix (Fin 3) (Fin 
 
 theorem trace_conjβ (hβsl : ∀ v, (Multiplicative.toAdd (β v)).trace = 0) (v : ↥V) :
     (Multiplicative.toAdd (conjβ c β v)).trace = 0 := by
-  rw [toAdd_conjβ, trace_conj, hβsl]
+  rw [toAdd_conjβ, trace_conj_GL, hβsl]
 
 theorem conjβ_surj
     (hβon : ∀ M : Matrix (Fin 3) (Fin 3) F, M.trace = 0 → ∃ v, Multiplicative.toAdd (β v) = M)
@@ -196,7 +192,7 @@ theorem conjβ_surj
     ∃ v, Multiplicative.toAdd (conjβ c β v) = M := by
   have ht : (((c⁻¹ : GL (Fin 3) F) : Matrix (Fin 3) (Fin 3) F) * M *
       (c : Matrix (Fin 3) (Fin 3) F)).trace = 0 := by
-    have := trace_conj c⁻¹ M
+    have := trace_conj_GL c⁻¹ M
     rw [inv_inv] at this
     rw [this, hM]
   obtain ⟨v, hv⟩ := hβon _ ht

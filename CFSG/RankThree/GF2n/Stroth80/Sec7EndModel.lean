@@ -6,6 +6,7 @@ public import CFSG.RankThree.GF2n.Stroth80.Sec41iiTensorSetup
 public import CFSG.RankThree.GF2n.Stroth80.Sec111Order
 public import CFSG.RankThree.GF2n.Stroth80.Sec7Basic
 public import CFSG.RankThree.GF2n.Stroth80.Sec5Stmt
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -30,7 +31,7 @@ theorem endg_comm_centre [(Q.subgroupOf M).Normal] {R Z0 : Subgroup G}
     {x : Mbar M Q} (hx : x ∈ bar M Q R) :
     (QuotientGroup.mk z : Mbar M Q) * x = x * QuotientGroup.mk z := by
   obtain ⟨r, hr, rfl⟩ := Subgroup.mem_map.mp hx
-  exact ((mk_commute_iff z r).mpr (hZ0.comm_mem hz (Subgroup.mem_subgroupOf.mp hr))).eq
+  exact ((caseA2_commute_iff z r).mpr (hZ0.comm_mem hz (Subgroup.mem_subgroupOf.mp hr))).eq
 
 theorem endg_act_data [(Q.subgroupOf M).Normal] (hc : Ctx M Q Z B) {K : Type} [Field K]
     [Finite K] {γ : G → K} {M₀ : Tim79.QuadModel Q Z K γ} (h : GlobalModelData M Q Z γ M₀)
@@ -47,7 +48,7 @@ theorem endg_act_data [(Q.subgroupOf M).Normal] (hc : Ctx M Q Z B) {K : Type} [F
       (fun x hx => hρ m x hx) (fun x hx => hφπ m x hx)) e
   let act : Mbar M Q →* Equiv.Perm M₀.E :=
     MonoidHom.mk' (fun g => (ρ g).toAdd.toEquiv)
-      (fun a b => Equiv.ext fun e => act_mul_apply ρ a b e)
+      (fun a b => Equiv.ext fun e => toAdd_mul_apply ρ a b e)
   refine ⟨act, fun g e => rfl, ?_, ?_⟩
   · refine (injective_iff_map_eq_one act).mpr fun g hg => ?_
     obtain ⟨m, rfl⟩ := QuotientGroup.mk_surjective g
@@ -111,7 +112,7 @@ theorem endg_linModel [(Q.subgroupOf M).Normal] (h34 : Stroth34Statement)
   have hcomm_act : ∀ a b : Mbar M Q, a * b = b * a → ∀ e,
       (ρ a).toAdd ((ρ b).toAdd e) = (ρ b).toAdd ((ρ a).toAdd e) := by
     intro a b hab e
-    rw [← act_mul_apply ρ a b e, ← act_mul_apply ρ b a e, hab]
+    rw [← toAdd_mul_apply ρ a b e, ← toAdd_mul_apply ρ b a e, hab]
   have hψS : ∀ (x : ↥(bar M Q (Rt M (LB M Q B) t))) (e : M₀.E),
       ψ ((ρ (x : Mbar M Q)).toAdd e) = (ρ (x : Mbar M Q)).toAdd (ψ e) := by
     intro x e

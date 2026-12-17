@@ -15,6 +15,8 @@ public import CFSG.Permutation.UnitaryThreeRecognition.ModelTransport
 public import CFSG.Quasithin.Background.B5Statement
 public import CFSG.Quasithin.H13.NQCoreP134Inputs
 public import CFSG.Quasithin.Vol2.Ch1Sec3E9Inputs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Shared.Timmesfeld.Orders.ClassicalLinear
 
 public section
 
@@ -147,7 +149,7 @@ private theorem card_abelian_two_le_psu3 {k : ℕ} (hk : 2 ≤ k) {F : Type} [Fi
   let e' : P ≃* hypPSU h 1 1 := eP.trans e.symm
   let A' : Subgroup (hypPSU h 1 1) := A.map e'.toMonoidHom
   have hA'card : Nat.card A' = Nat.card A := Subgroup.card_map_of_injective e'.injective
-  have hA'comm : IsMulCommutative A' := CFSG.Goldschmidt.isMulCommutative_map hA e'.toMonoidHom
+  have hA'comm : IsMulCommutative A' := isMulCommutative_map_conjSub hA e'.toMonoidHom
   have hA'2 : IsPGroup 2 A' := hA2.map e'.toMonoidHom
   obtain ⟨S, hS⟩ := exists_sylow_hypProjUnitriangular (h := h)
   obtain ⟨T, hA'T⟩ := hA'2.exists_le_sylow
@@ -166,14 +168,14 @@ private theorem card_abelian_two_le_psu3 {k : ℕ} (hk : 2 ≤ k) {F : Type} [Fi
     rw [← hg, hcoe]
     exact Subgroup.map_mono hA'T
   have hA''comm : IsMulCommutative A'' :=
-    CFSG.Goldschmidt.isMulCommutative_map hA'comm (MulAut.conj g).toMonoidHom
+    isMulCommutative_map_conjSub hA'comm (MulAut.conj g).toMonoidHom
   have hA''subComm : IsMulCommutative (A''.subgroupOf (S : Subgroup (hypPSU h 1 1))) :=
     CFSG.Goldschmidt.isMulCommutative_subgroupOf hA''comm _
   let E : Subgroup (hypProjUnitriangular h 1 1) :=
     (A''.subgroupOf (S : Subgroup (hypPSU h 1 1))).map
       (MulEquiv.subgroupCongr hS).toMonoidHom
   have hEcomm : IsMulCommutative E :=
-    CFSG.Goldschmidt.isMulCommutative_map hA''subComm (MulEquiv.subgroupCongr hS).toMonoidHom
+    isMulCommutative_map_conjSub hA''subComm (MulEquiv.subgroupCongr hS).toMonoidHom
   have hEcard : Nat.card E = Nat.card A := by
     rw [Subgroup.card_map_of_injective (MulEquiv.subgroupCongr hS).injective,
       Nat.card_congr (Subgroup.subgroupOfEquivOfLe hA''le).toEquiv,
@@ -184,7 +186,7 @@ private theorem card_abelian_two_le_psu3 {k : ℕ} (hk : 2 ≤ k) {F : Type} [Fi
   let E' : Subgroup (UHeis h) := E.map f.symm.toMonoidHom
   have hE'card : Nat.card E' = Nat.card E := Subgroup.card_map_of_injective f.symm.injective
   have hE'comm : IsMulCommutative E' :=
-    CFSG.Goldschmidt.isMulCommutative_map hEcomm f.symm.toMonoidHom
+    isMulCommutative_map_conjSub hEcomm f.symm.toMonoidHom
   have hE'comm' : ∀ x ∈ E', ∀ y ∈ E', x * y = y * x := fun x hx y hy =>
     congrArg Subtype.val (hE'comm.is_comm.comm ⟨x, hx⟩ ⟨y, hy⟩)
   have hbound := UHeis.card_le_sq E' hE'comm'

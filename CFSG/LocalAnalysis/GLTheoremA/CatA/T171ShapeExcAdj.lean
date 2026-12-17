@@ -5,6 +5,7 @@ public import CFSG.LocalAnalysis.GLTheoremA.CatA.T171ShapeExcU2Defs
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.T171ShapeExcE6Conn
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.T171ShapeExcW
 public import CFSG.HardMathSupport.Solomon.Coordinator.LieComp.Exc.FieldCopy
+import CFSG.Mathlib.FieldTheory.IsAlgClosed.AlgebraicClosure
 
 public section
 
@@ -74,7 +75,7 @@ theorem excAdjCompInnAut_of (hK : ExcKernelCompAction)
   have hTame : ∀ i : KernelComponent (rootCharHom a),
       CFSG.IsQuasisimple (rationalComponent S.ρ S.Γ (rootCharHom a) i) ∨
         Group.IsSolvable (rationalComponent S.ρ S.Γ (rootCharHom a) i) :=
-    langSetup_hTame_of_prime S hp hpL hsmallTame hT hap h1
+    LieSemisimple.langSetup_tame_of_prime S hp hpL hsmallTame hT hap h1
   obtain ⟨i, hqs, hKR⟩ :=
     CFSG.HardMathSupport.Solomon.Coordinator.LieComp.components_of_langSetup S hp ι hinj hrange
       (MulAut.conj x) hconjι hT hap h1 hTame hKc'
@@ -111,7 +112,7 @@ theorem excAdjCompInnAut_of (hK : ExcKernelCompAction)
     intro c
     rw [MulAut.conj_apply, map_mul, map_mul, map_inv, hydef]
   have hyC : y ∈ toralCentralizer τ L a := mem_toralCentralizer.2 ⟨hyG, hyd⟩
-  have hTp : rootDiagUnit τ a ^ p = 1 := rootDiagUnit_pow_eq_one_of_forall hap
+  have hTp : rootDiagUnit τ a ^ p = 1 := HardMathSupport.Dickson.Sec6.I1431.excOth_rootDiagUnit_pow_eq_one hap
   have hyZ : y ∈ torusGroup τ L ⊔ rootSpan τ L (kernelRoots (rootCharHom a)) := by
     by_cases hcase : τ = .E6 ∧ p = 3
     · obtain ⟨rfl, rfl⟩ := hcase

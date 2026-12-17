@@ -9,6 +9,8 @@ public import CFSG.HardMathSupport.Solomon.Coordinator.LieComp.Exc.CompsPTwoDCha
 public import CFSG.HardMathSupport.Solomon.Coordinator.LieComp.Exc.CompsPTwoDExport
 public import CFSG.HardMathSupport.Solomon.Coordinator.LieComp.Exc.CompsPTwoDMain
 public import CFSG.HardMathSupport.Timmesfeld.CrossChar.TwoDFour
+import CFSG.Mathlib.Algebra.CharP.Invertible
+import CFSG.Shared.RankThree.Lattice.SteinbergBIGenOrbitMaps
 
 public section
 
@@ -277,7 +279,7 @@ theorem lieModel_rationalComponent_of_e6_outer {τ : Tag} [hτ : M27Ok τ] [E6Su
   have hqsP : CFSG.IsQuasisimple ↥(rootSpan τ L Ψ ⊓ S.D.model) :=
     CFSG.LocalCores.isQuasisimple_of_mulEquiv e.symm hqsG
   have hR : rationalComponent S.ρ S.Γ (rootCharHom a) i = rootSpan τ L Ψ ⊓ S.D.model :=
-    rationalComponent_eq_of_layer S i hρ hqsP
+    HardMathSupport.Timmesfeld.LangTorus.rationalComponent_eq_rootSpan_inf_model_of_layer S i hρ hqsP
   have hqiso : ↥(rootSpan τ L Ψ ⊓ S.D.model) ⧸ Subgroup.center ↥(rootSpan τ L Ψ ⊓ S.D.model) ≃*
       ↥(fixedGroup (K2 L ℓ f) (theta2 L ℓ f)) ⧸
         Subgroup.center ↥(fixedGroup (K2 L ℓ f) (theta2 L ℓ f)) :=
@@ -420,8 +422,8 @@ theorem ratCat_of_outer_E8 {L : Type} [Field L] [IsAlgClosed L] {p₀ p : ℕ}
 theorem excUntwOuterECatalogue_holds : ExcUntwOuterECatalogue := by
   intro τ hτ L _ _ p₀ S p hp hp2 a hT hap h1 i h6 hn hout
   have hℓp : ringChar L ≠ p := ringChar_ne_of_pow_eq_one hp hap h1
-  have hpL : ((p : ℕ) : L) ≠ 0 := natCast_ne_zero_of_ringChar_ne hp hℓp
-  have hTp := rootDiagUnit_pow_eq_one_of_forall hap
+  have hpL : ((p : ℕ) : L) ≠ 0 := famComp_natCast_ne_zero_of_ringChar_ne hp hℓp
+  have hTp := HardMathSupport.Dickson.Sec6.I1431.excOth_rootDiagUnit_pow_eq_one hap
   rcases hτ with rfl | rfl
   · exact ratCat_of_outer_E7 S hp hpL hT hTp i h6 hn hout
   · exact ratCat_of_outer_E8 S hp hpL hT hTp i h6 hn hout
@@ -453,10 +455,10 @@ theorem catalogueIdx_statedProj_minus {K : Type} [Field K] [Fintype K] (n : ℕ)
   obtain ⟨b₀, c₀, hirr₀, ⟨eT⟩⟩ :=
     CFSG.RankThree.PartTwo.Census.Carrier.SpinD.exists_typeTwistedDGroupEquivStatedProj_of_valid
       n q hv
-  obtain ⟨φ⟩ := nonempty_ringEquiv_fixedField_excU (K := K) ⟨.twistedD n q, hv⟩ (by
+  obtain ⟨φ⟩ := OmegaAux.C.nonempty_ringEquiv_fixedField (K := K) ⟨.twistedD n q, hv⟩ (by
     simp [TauCeti.ValidLieTypeIndex.fieldOrder, q, hcard])
   have : Finite ↥(TauCeti.ValidLieTypeIndex.fixedField ⟨.twistedD n q, hv⟩) :=
-    CFSG.QuasithinUnique.SQTK.finite_validIndex_fixedField _
+    TauCeti.ValidLieTypeIndex.instFiniteSubtypeClosureMemSubfieldFixedField _
   obtain ⟨e2⟩ := CFSG.Blueprint.EvenSource.nonempty_statedOmegaMinus_equiv (n := n) (by omega)
     (CFSG.ClassicalInvolution.Upgrade.irreducible_map φ hirr) hirr₀
   let e1 := statedProjCongr (glCongr φ)
@@ -557,9 +559,9 @@ theorem lieModel_orbitGroup_of_datum_core_four_of_root_data {τ : Tag}
         D.orbitY (thetaOrbit D.θ (b j)) c = rootSL2 τ L (b j) (vSL (c : L)) := by
     intro j hj c
     refine ⟨?_, ?_⟩
-    · rw [GenFixedRootDatum.orbitX, orbitMap_single D (hcard1 j hj), hroot1 j hj, map_uSL']
+    · rw [GenFixedRootDatum.orbitX, HardMathSupport.Timmesfeld.LangTorus.orbitMap_of_orbitCard_one D (hcard1 j hj), hroot1 j hj, map_uSL']
       rfl
-    · rw [GenFixedRootDatum.orbitY, orbitMap_single D (hcard1 j hj), hroot1 j hj, map_vSL']
+    · rw [GenFixedRootDatum.orbitY, HardMathSupport.Timmesfeld.LangTorus.orbitMap_of_orbitCard_one D (hcard1 j hj), hroot1 j hj, map_vSL']
       rfl
   have hXeqf : ∀ c : ↥(D.orbitField (thetaOrbit D.θ (b a0))),
       D.orbitX (thetaOrbit D.θ (b a0)) c =
@@ -825,25 +827,6 @@ theorem lieModel_orbitGroup_of_datum_four_of_root_data {τ : Tag}
       rw [hsw0, hOf', ← hOf, h1]
     · exact hframe _ _ (by rw [cartanD_swap hm4]; exact hjk)
 
-theorem lieModel_orbitGroup_of_datum_four {τ : Tag}
-    (hτ : τ = .D4 ∨ τ = .E6 ∨ τ = .E7 ∨ τ = .E8)
-    {r : ℕ} [Fact r.Prime] {L : Type} [Field L] [CharP L r] [IsAlgClosed L] {M : Type}
-    [CommGroup M] (D : GenFixedRootDatum τ r L M) {m : ℕ}
-    (hm4 : 4 ≤ m) (hrec : TwoDChainRecog r L D.e m) (b : Fin m → Fin τ.rank → ℤ)
-    (hroot : ∀ j, IsRoot τ (b j))
-    (hbinj : Function.Injective b)
-    (hG : ∀ j k, iform (b j) (b k) = CFSG.LieType.Universal.Spin.cartanD m j k)
-    (hsimple : D.simpleRootsJ = Set.range b)
-    (hfix : ∀ j : Fin m, j.val + 2 < m → D.θ (toReal (b j)) = toReal (b j))
-    (hswap01 : D.θ (toReal (b ⟨m - 2, by omega⟩)) = toReal (b ⟨m - 1, by omega⟩))
-    (hswap10 : D.θ (toReal (b ⟨m - 1, by omega⟩)) = toReal (b ⟨m - 2, by omega⟩))
-    (hframe : ∀ j k : Fin m, CFSG.LieType.Universal.Spin.cartanD m j k = -1 →
-      ∃ θ : SL(3, L) →* ModGL τ L, θ.comp (blockSL L 3 2 0 (by omega)) = rootSL2 τ L (b j) ∧
-        θ.comp (blockSL L 3 2 1 (by omega)) = rootSL2 τ L (b k)) :
-    LieModel (↥D.orbitGroup ⧸ Subgroup.center ↥D.orbitGroup) .POmegaMinus m r D.e :=
-  lieModel_orbitGroup_of_datum_four_of_root_data hτ D hm4 hrec b hroot hbinj hG
-    hsimple hfix hswap01 hswap10 hframe
-
 theorem catalogueOver_of_datum_four {τ : Tag}
     (hτ : τ = .D4 ∨ τ = .E6 ∨ τ = .E7 ∨ τ = .E8)
     {r : ℕ} [Fact r.Prime] {L : Type} [Field L] [CharP L r] [IsAlgClosed L] {M : Type}
@@ -861,7 +844,7 @@ theorem catalogueOver_of_datum_four {τ : Tag}
         θ.comp (blockSL L 3 2 1 (by omega)) = rootSL2 τ L (b k)) :
     CatalogueOver r (r ^ D.e) ↥D.orbitGroup :=
   catalogueOver_of_lieModel_pominus
-    (lieModel_orbitGroup_of_datum_four hτ D hm4 hrec b hroot hbinj hG hsimple hfix hswap01
+    (lieModel_orbitGroup_of_datum_four_of_root_data hτ D hm4 hrec b hroot hbinj hG hsimple hfix hswap01
       hswap10 hframe)
 
 end TwoD
@@ -943,7 +926,7 @@ theorem lieModel_rationalComponent_of_dClassTwistedG (hτ : τ = .D4 ∨ τ = .E
     have h := hCart (ε.symm j) (ε.symm k)
     rw [Equiv.apply_symm_apply, Equiv.apply_symm_apply] at h
     rw [← h]
-    exact (CompsPTwoDBase.corootPair_eq_iform (hbroot j)
+    exact (StandardType.LangRat.langRatCI_corootPair_eq_iform (hbroot j)
       (hsl _ (simpleRoots_subset (ε.symm j).2)) _).symm
   have hrange : Set.range (fun j : Fin m => (ε.symm j : Fin τ.rank → ℤ)) =
       ((simpleRoots (componentRoots (rootCharHom a) i) : Finset (Fin τ.rank → ℤ)) :
@@ -956,7 +939,7 @@ theorem lieModel_rationalComponent_of_dClassTwistedG (hτ : τ = .D4 ∨ τ = .E
       exact ⟨ε ⟨β, hβ⟩, by simp⟩
   have hsw := hswap ⟨m - 2, by omega⟩ ⟨m - 1, by omega⟩ (by simp only; omega)
     (by simp only; omega)
-  have hlie := lieModel_orbitGroup_of_datum_four hτ D (by omega) hR
+  have hlie := lieModel_orbitGroup_of_datum_four_of_root_data hτ D (by omega) hR
     (fun j : Fin m => (ε.symm j : Fin τ.rank → ℤ)) hbroot hbinj hG (hDs.trans hrange.symm) hfix
     hsw.1 hsw.2
     (fun j k hjk => exists_dFrames hτ K hK hT hadj hcheck hlt hcard hcount htrees hframes S hp hpL
@@ -1051,8 +1034,8 @@ theorem lieModel_rationalComponent_of_twoD_highG {p : ℕ} (hp : p.Prime) {τ : 
         (ringChar L) e := by
   classical
   have hℓp : ringChar L ≠ p := ringChar_ne_of_pow_eq_one hp hap h1
-  have hpL : ((p : ℕ) : L) ≠ 0 := natCast_ne_zero_of_ringChar_ne hp hℓp
-  have hTp := rootDiagUnit_pow_eq_one_of_forall hap
+  have hpL : ((p : ℕ) : L) ≠ 0 := famComp_natCast_ne_zero_of_ringChar_ne hp hℓp
+  have hTp := HardMathSupport.Dickson.Sec6.I1431.excOth_rootDiagUnit_pow_eq_one hap
   have hkind : twistKind S.ρ (rootCharHom a) i = .twoD := by
     unfold twistKind
     rw [ite_eq_right hout, ite_eq_right, ite_eq_left ⟨by omega, hn⟩]
@@ -1650,7 +1633,7 @@ theorem catalogueOver_rationalComponent_of_d4_outer_all [E6Sub τ] (hsearch : D4
     · exact ⟨(rootSpan_inf_model_quasisimple_d4 hL3 S hFr hΦ hn v hu h14 h24.symm h12 hv1 hv4 hv2
         hact).2, rootSpan_inf_model_cat_d4 hR3 S hFr hΦ hn v hu h14
           h24.symm h12 hv1 hv4 hv2 hact⟩
-  rw [rationalComponent_eq_of_layer S i hρ hlayer.1]
+  rw [HardMathSupport.Timmesfeld.LangTorus.rationalComponent_eq_rootSpan_inf_model_of_layer S i hρ hlayer.1]
   exact hlayer.2
 
 end D4Component
@@ -1992,7 +1975,7 @@ theorem catalogueOver_rationalComponent_of_d4_twE6_of_layer {L : Type} [Field L]
       Q.equivMapOfInjective _ (MulAut.conj nv).injective
     exact ⟨CFSG.LocalCores.isQuasisimple_of_mulEquiv e hlayer.1,
       catalogueOver_map_conj (MulAut.conj nv) hlayer.2⟩
-  rw [rationalComponent_eq_of_layer S i hρ hqs.1, ringChar.eq L ℓ, hq]
+  rw [HardMathSupport.Timmesfeld.LangTorus.rationalComponent_eq_rootSpan_inf_model_of_layer S i hρ hqs.1, ringChar.eq L ℓ, hq]
   exact hqs.2
 
 end D4TwComponent
@@ -2141,8 +2124,8 @@ theorem ratCat_of_outerD_all {τ : Tag} {L : Type} [Field L] [IsAlgClosed L] {p�
     have hc : (componentRoots (rootCharHom a) i).ncard = 24 := by
       rw [hshape.2, hr4]
     have hℓp : ringChar L ≠ p := ringChar_ne_of_pow_eq_one hp hap h1
-    have hpL : ((p : ℕ) : L) ≠ 0 := natCast_ne_zero_of_ringChar_ne hp hℓp
-    have hTp := rootDiagUnit_pow_eq_one_of_forall hap
+    have hpL : ((p : ℕ) : L) ≠ 0 := famComp_natCast_ne_zero_of_ringChar_ne hp hℓp
+    have hTp := HardMathSupport.Dickson.Sec6.I1431.excOth_rootDiagUnit_pow_eq_one hap
     exact ratCat_of_rank_four_all S hp hpL hT hTp h1 i hr4 hc hout
 
 theorem excUntwOuterDCatalogue_holds : ExcUntwOuterDCatalogue := by
@@ -2157,8 +2140,8 @@ theorem ratCat_E6_all {L : Type} [Field L] [IsAlgClosed L] {p₀ : ℕ} (S : Lan
     RationalCatalogue S i := by
   classical
   have hℓp : ringChar L ≠ p := ringChar_ne_of_pow_eq_one hp hap h1
-  have hpL : ((p : ℕ) : L) ≠ 0 := natCast_ne_zero_of_ringChar_ne hp hℓp
-  have hTp := rootDiagUnit_pow_eq_one_of_forall hap
+  have hpL : ((p : ℕ) : L) ≠ 0 := famComp_natCast_ne_zero_of_ringChar_ne hp hℓp
+  have hTp := HardMathSupport.Dickson.Sec6.I1431.excOth_rootDiagUnit_pow_eq_one hap
   by_cases hA : 1 ≤ compRank (componentRoots (rootCharHom a) i) ∧
       (componentRoots (rootCharHom a) i).ncard = compRank (componentRoots (rootCharHom a) i) *
         (compRank (componentRoots (rootCharHom a) i) + 1)

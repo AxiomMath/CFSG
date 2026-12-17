@@ -3,6 +3,7 @@ module
 public import CFSG.Quasithin.Background.HMathieuO2Data
 public import CFSG.Quasithin.Vol2.Ch8Sec2L828SMB
 public import CFSG.Quasithin.Vol2.Ch8Sec2L829D4Nf
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
 
 public section
 
@@ -58,7 +59,7 @@ theorem autOn_inf_stab_sd4 {V L U : Subgroup G} [IsMulCommutative ↥V] {Uv : Su
 theorem autOn_perfectCore_sd4 [Finite G] {V Y : Subgroup G} [IsMulCommutative ↥V]
     (hY : Y ≤ Subgroup.normalizer (V : Set G)) :
     autOn (CFSG.Quasithin.perfectCore Y) V = CFSG.Quasithin.perfectCore (autOn Y V) := by
-  have : Finite (MulAut ↥V) := CFSG.Quasithin.H.ZTrans.finite_mulAut_z (V := ↥V)
+  have : Finite (MulAut ↥V) := finite_mulAut_z (W := ↥V)
   unfold autOn
   exact (CFSG.Quasithin.H.Mathieu.perfectCore_map_subgroupOf hY (conjAct V)).symm
 

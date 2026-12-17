@@ -5,6 +5,7 @@ public import CFSG.RankThree.GF2n.Stroth80.Sec53FromFix
 public import CFSG.GroupTheory.QuasisimpleCommutingProductBound
 public import CFSG.RankThree.GF2n.Stroth80.Sec123Order
 public import CFSG.RankThree.GF2n.Stroth80.Sec53cVone
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Cyclic.Subgroup
 
 public section
 
@@ -28,12 +29,12 @@ theorem Ctx.comm_A2_LB_le_Z (hc : Ctx M Q Z B) {n : ℕ} {t r : G} (hs : Sec5Hyp
   have hVQ : V ≤ Q := hc.Vt_le_Q t
   have hV1Q : V1 ≤ Q := vone_le_Q hVQ
   have hQV : Q ≤ Subgroup.normalizer (V : Set G) := by
-    refine sec8_le_normalizer_of_conj fun x hx y hy => ?_
+    refine le_normalizer_of_conj fun x hx y hy => ?_
     have hc' : ⁅x, y⁆ ∈ Z := hc.hyp.toHyp79.comm_mem_V hx (hVQ hy)
     rw [show x * y * x⁻¹ = ⁅x, y⁆ * y by rw [commutatorElement_def]; group]
-    exact V.mul_mem (sec39_Z_le_Vt hc') hy
+    exact V.mul_mem (aux_Z_le_Vt hc') hy
   have hA2V : A₂ ⊓ V = Z := by
-    refine le_antisymm ?_ (le_inf hZA₂ sec39_Z_le_Vt)
+    refine le_antisymm ?_ (le_inf hZA₂ aux_Z_le_Vt)
     rintro x ⟨hxA2, hxV⟩
     rw [← hA₁A₂]
     exact ⟨hVA₁ hxV, hxA2⟩
@@ -76,7 +77,7 @@ theorem Ctx.comm_A2_LB_le_Z (hc : Ctx M Q Z B) {n : ℕ} {t r : G} (hs : Sec5Hyp
         ⟨v, hv⟩ ⟨b, hbV⟩)).symm
   have hBZ : B ⊔ Z ≤ V ⊓ QB B :=
     sup_le (le_inf (hc.B_le_Vt hs.mem) hc.B_le_QB)
-      (le_inf sec39_Z_le_Vt hc.Z_le_QB.1)
+      (le_inf aux_Z_le_Vt hc.Z_le_QB.1)
   have hlcW : ⁅l, c⁆ ∈ V ⊓ QB B := hBZ hlc
   have hlvV : ⁅l, v⁆ ∈ V := by
     have hlR : l ∈ Rt M (LB M Q B) t := le_Rt (LB M Q B) hs.mem hl
@@ -133,7 +134,7 @@ theorem Ctx.isIndecSec_vone_of_proj (_h34 : Stroth34Statement) (_h51 : Stroth51S
       rw [h35] at hBCQt
       exact hBCQt
     have hBleV : B₂ ≤ V :=
-      le_trans hBle' (sup_le (hc.B_le_Vt hs.mem) sec39_Z_le_Vt)
+      le_trans hBle' (sup_le (hc.B_le_Vt hs.mem) aux_Z_le_Vt)
     have hBleA : B₂ ≤ A := hBleV.trans hVA
     have hBleZ : B₂ ≤ Z := by
       rw [← hAB]
@@ -176,7 +177,7 @@ theorem Ctx.vone_proj_of_card (h34 : Stroth34Statement) (hRoot : Stroth310RootSt
   have hVtInv : ∀ q ∈ Rt M (LB M Q B) t, conjSubgroup q V = V := by
     intro q hq
     rw [hVdef]
-    exact conjSubgroup_eq_self_iff.mpr (hc.Rt_normalizes_Vt hs.mem hq)
+    exact LargeExtraspecial.S9.TIX.conjSubgroup_eq_self_iff.mpr (hc.Rt_normalizes_Vt hs.mem hq)
   have hUinv : ∀ (A : Subgroup G), (∀ q ∈ Rt M (LB M Q B) t, conjSubgroup q A = A) →
       ∀ q ∈ Rt M (LB M Q B) t, ∀ u ∈ V ⊓ A, q * u * q⁻¹ ∈ V ⊓ A := by
     intro A hA q hq u hu
@@ -185,8 +186,8 @@ theorem Ctx.vone_proj_of_card (h34 : Stroth34Statement) (hRoot : Stroth310RootSt
       rwa [hVtInv q hq] at hmem
     · have hmem : q * u * q⁻¹ ∈ conjSubgroup q A := ⟨u, hu.2, rfl⟩
       rwa [hA q hq] at hmem
-  have hZU₁ : Z ≤ V ⊓ A₁ := le_inf (by rw [hVdef]; exact sec39_Z_le_Vt) hZA₁
-  have hZU₂ : Z ≤ V ⊓ A₂ := le_inf (by rw [hVdef]; exact sec39_Z_le_Vt) hZA₂
+  have hZU₁ : Z ≤ V ⊓ A₁ := le_inf (by rw [hVdef]; exact aux_Z_le_Vt) hZA₁
+  have hZU₂ : Z ≤ V ⊓ A₂ := le_inf (by rw [hVdef]; exact aux_Z_le_Vt) hZA₂
   rcases hrep.eq_or_eq_of_invariant natIrred_statedSp addCommutantScalar_statedSp
     (R := Rt M (LB M Q B) t) (V := V) (Z := Z) (N := hc.CN t)
     hZU₁ inf_le_left (hUinv A₁ (fun q hq => (hinv q hq).1)) with hU₁ | hU₁

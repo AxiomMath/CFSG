@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.ComponentInitial.ChevSp6EpsOneNormalizerStatements
 public import CFSG.LocalAnalysis.ComponentInitial.BinarySymplecticSixDegree64LagrangianCompletion
 import CFSG.LocalAnalysis.ComponentInitial.ChevSp6EpsOneJhatComm
+import CFSG.LocalAnalysis.RankThreeCoreUniqueness.LocalCore
+import CFSG.Shared.Open.LocalVocabulary_3
 
 public noncomputable section
 
@@ -78,7 +80,7 @@ theorem epsOne_jhat_structure (hQ : EpsOneLagrangianNormalizerStmt)
   subst hE
   have hε : ε = 1 := by
     rcases (show ∀ x : ZMod 2, x = 0 ∨ x = 1 by decide) ε with h | h
-    · exact absurd (elemAbelian_of_sq_eq_one (hε0 h).1) hC₂
+    · exact absurd (GH74.GLS.IVK.Lifted.isElementaryAbelian_two_of_sq_eq_one (hε0 h).1) hC₂
     · exact h
   obtain ⟨hexp, hAsq, -⟩ := hε1 hε
   have hlam1 : ∀ d ∈ D₁, ∀ (a v : E × ZMod 2) (ε : ZMod 2), d⁻¹ * z * d = θ₁ (a, 1) →
@@ -92,7 +94,7 @@ theorem epsOne_jhat_structure (hQ : EpsOneLagrangianNormalizerStmt)
   have hlevQ : ∀ g : GL (Fin 3) (ZMod 2), leviHom φ he g ∈ Q₂ := fun g => by
     obtain ⟨hg, -⟩ := hΨlev g
     exact hg
-  have hDhQ : Dhat₂ ≤ Q₂ := pCoreOf_le 2 Q₂
+  have hDhQ : Dhat₂ ≤ Q₂ := RankThreeCoreUniqueness.Helpers.pCoreOf_le 2 Q₂
   have hz2 : z * z = 1 := by
     have := pow_orderOf_eq_one z
     rwa [hz, pow_two] at this
@@ -145,7 +147,7 @@ theorem epsOne_jhat_structure (hQ : EpsOneLagrangianNormalizerStmt)
       D_Dh := hDDh
       Dh_card := hDhcard
       Dh_E := fun t ht x hx => hQE t (hDhQ ht) x hx
-      lev_Dh := fun g t ht => conj_mem_pCoreOf 2 (hlevQ g) ht
+      lev_Dh := fun g t ht => LinearAlgebra.RootGroupSL.pCoreOf_conj_mem 2 (hlevQ g) ht
       zt_C := hzt
       zt_mul := hztmul
       zt_E := hztE

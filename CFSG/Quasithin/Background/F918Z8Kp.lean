@@ -1,6 +1,8 @@
 module
 
 public import CFSG.Quasithin.Background.F918Z8Ka
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -9,15 +11,11 @@ namespace CFSG.Quasithin
 open CFSG.Open CFSG.Assembly.LowTwoRank CFSG.QuasithinUnique CFSG.QuasithinUnique.Bridge
 open scoped Pointwise
 
-theorem lp2_four_le_two_pow {n : ℕ} (hn : 2 ≤ n) : 4 ≤ 2 ^ n :=
-  calc 4 = 2 ^ 2 := by norm_num
-    _ ≤ 2 ^ n := Nat.pow_le_pow_right (by norm_num) hn
-
 theorem lp2_isPSL_of_equiv {n : ℕ} (hn : 2 ≤ n) {K : Type} [Field K] [Finite K]
     (hK : Nat.card K = 2 ^ n) {X : Type} [Group X]
     (e : X ≃* ↥(CFSG.Assembly.LowTwoRank.StatedSL 2 K)) : IsPSL 2 2 n X := by
-  have hchar : CharP K 2 := F918X.NatSL2.charP_two_of_card hK
-  have h4 := lp2_four_le_two_pow hn
+  have hchar : CharP K 2 := HardMathSupport.Solomon.Coordinator.YS08.LieQ.charP_two_of_card_two_pow' hK
+  have h4 := four_le_two_pow hn
   refine ⟨⟨Nat.prime_two, by omega, le_rfl, ?_, ?_⟩, K, inferInstance, inferInstance, hK,
     ⟨e.trans ((specialLinearGroupEquivStatedSL 2 K).symm.trans
       CFSG.QuasithinUnique.Vol2Native.A312L.sl2EquivStatedProj)⟩⟩
@@ -29,8 +27,8 @@ theorem lp2_isPSL_of_equiv {n : ℕ} (hn : 2 ≤ n) {K : Type} [Field K] [Finite
 
 theorem lp2_isSimpleGroup_statedSL {n : ℕ} (hn : 2 ≤ n) {K : Type} [Field K] [Finite K]
     (hK : Nat.card K = 2 ^ n) : IsSimpleGroup ↥(CFSG.Assembly.LowTwoRank.StatedSL 2 K) := by
-  have hchar : CharP K 2 := F918X.NatSL2.charP_two_of_card hK
-  have h4 : 4 ≤ Nat.card K := hK ▸ lp2_four_le_two_pow hn
+  have hchar : CharP K 2 := HardMathSupport.Solomon.Coordinator.YS08.LieQ.charP_two_of_card_two_pow' hK
+  have h4 : 4 ≤ Nat.card K := hK ▸ four_le_two_pow hn
   have : IsSimpleGroup (Matrix.SpecialLinearGroup (Fin 2) K) :=
     CFSG.QuasithinUnique.Vol2Native.A312L.sl2_isSimple
       (CFSG.QuasithinUnique.Vol2Native.A312L.exists_finset_card_four h4)

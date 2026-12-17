@@ -2,6 +2,9 @@ module
 
 public import CFSG.HardMathSupport.Dickson.I271.SporGenR3Aux.HNFiveShape
 public import CFSG.HardMathSupport.Dickson.I271.SporGenR3Aux.HNFiveCert
+import CFSG.Mathlib.Algebra.Group.Conj
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -20,12 +23,6 @@ theorem conj_mem_centralizer_of {G : Type} [Group G] {x s s₀ g : G} (hg : g * 
   calc g⁻¹ * x * g * (g⁻¹ * s * g) = g⁻¹ * (x * s) * g := by group
     _ = g⁻¹ * (s * x) * g := by rw [hxs]
     _ = g⁻¹ * s * g * (g⁻¹ * x * g) := by group
-
-theorem orderOf_conj' {G : Type} [Group G] (g x : G) : orderOf (g * x * g⁻¹) = orderOf x :=
-  orderOf_injective (MulAut.conj g).toMonoidHom (MulAut.conj g).injective x
-
-theorem isConj_conj_inv_mul {G : Type} [Group G] (g x : G) : IsConj x (g⁻¹ * x * g) :=
-  isConj_iff.2 ⟨g⁻¹, by rw [inv_inv]⟩
 
 end Conj
 
@@ -63,16 +60,16 @@ theorem exists_conj_pow_g3J6 {x : JH} (hx : orderOf x = 5) (hnot : ∀ k : ℕ, 
     obtain ⟨g, hg⟩ := isConj_iff.1 h
     have hxm : g⁻¹ * x * g ∈ CJ (sJ 0) := conj_mem_centralizer_of hg hxs
     have hxo : orderOf (g⁻¹ * x * g) = 5 := by
-      have := orderOf_conj' g⁻¹ x
+      have := ClassicalInvolution.Asc77.orderOf_conj_mul_inv_eq g⁻¹ x
       rw [inv_inv] at this
       exact this.trans hx
     obtain ⟨k, hk⟩ := isConj_fJ_of_mem_CJ_s1 hxm hxo
-    exact hnot k ((isConj_conj_inv_mul g x).trans hk)
+    exact hnot k ((isConj_conj_inv g x).trans hk)
   ·
     obtain ⟨g, hg⟩ := isConj_iff.1 h
     have hxm : g⁻¹ * x * g ∈ CJ (sJ 2) := conj_mem_centralizer_of hg hxs
     have hxo : orderOf (g⁻¹ * x * g) = 5 := by
-      have := orderOf_conj' g⁻¹ x
+      have := ClassicalInvolution.Asc77.orderOf_conj_mul_inv_eq g⁻¹ x
       rw [inv_inv] at this
       exact this.trans hx
     have h25 : ¬ 5 ^ 2 ∣ Nat.card ↥(CJ (sJ 2)) := by
@@ -80,7 +77,7 @@ theorem exists_conj_pow_g3J6 {x : JH} (hx : orderOf x = 5) (hnot : ∀ k : ℕ, 
       norm_num
     obtain ⟨k, hk⟩ := isConj_pow_of_mem (CJ (sJ 2)) h25 hxm g3J_pow_six_mem hxo
       orderOf_g3J_pow_six
-    exact ⟨k, (isConj_conj_inv_mul g x).trans hk⟩
+    exact ⟨k, (isConj_conj_inv g x).trans hk⟩
 
 theorem hnFiveMoved_holds : HNFiveMoved := by
   intro x hx hnot h3
@@ -93,7 +90,7 @@ theorem hnFiveMoved_holds : HNFiveMoved := by
   have hy5 := orderOf_g3J_pow_six
   have hko : orderOf ((g3J ^ 6) ^ k) = 5 := by
     obtain ⟨c, hc⟩ := isConj_iff.1 hk
-    rw [← hc, orderOf_conj', hx]
+    rw [← hc, ClassicalInvolution.Asc77.orderOf_conj_mul_inv_eq, hx]
   have hcent : Subgroup.centralizer ({(g3J ^ 6) ^ k} : Set JH) =
       Subgroup.centralizer ({g3J ^ 6} : Set JH) :=
     centralizer_pow_eq (by rw [hko, hy5]) (by rw [hy5]; norm_num)

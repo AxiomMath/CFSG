@@ -3,6 +3,13 @@ module
 public import CFSG.Quasithin.Background.E1Sec7
 import CFSG.GroupTheory.HyperplaneGeneration
 import CFSG.ThirdParty.QiuzhenCFSG.FeitThompson.SubgroupConjAction
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.GroupTheory.Solvable
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Shared.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -69,7 +76,7 @@ theorem eOneAmb_sup {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) {P₀ τ A B : Subg
     Subgroup.mem_centralizer_iff.mp hd.2 y hy
   have hPD : P₀ ≤ Subgroup.normalizer (D : Set G) := by
     intro y hy
-    apply mem_normalizer_of_conj_mem
+    apply mem_normalizer_of_forall
     intro d hd
     have : y * d * y⁻¹ = d := by
       have := hDc d hd y hy
@@ -79,7 +86,7 @@ theorem eOneAmb_sup {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) {P₀ τ A B : Subg
     exact hd
   have hτD : τ ≤ Subgroup.normalizer (D : Set G) := by
     intro t ht
-    apply mem_normalizer_of_conj_mem
+    apply mem_normalizer_of_forall
     intro d hd
     refine Subgroup.mem_inf.mpr ⟨τ.mul_mem (τ.mul_mem ht (hDτ hd)) (τ.inv_mem ht), ?_⟩
     rw [Subgroup.mem_centralizer_iff]
@@ -114,7 +121,7 @@ theorem eOneAmb_sup {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) {P₀ τ A B : Subg
     omega
   refine ⟨p, hp, hp2, P₀ ⊔ N, sup_le hPS hNS, ?_, le_sup_right, ?_, ?_, ?_, ?_, hrel⟩
   · intro s hs
-    exact mem_normalizer_sup (hSP hs) (hSN hs)
+    exact mem_normalizer_sup' (hSP hs) (hSN hs)
   · intro x hx
     rw [← SetLike.mem_coe, Subgroup.coe_mul_of_right_le_normalizer_left P₀ N (hNS.trans hSP)] at hx
     obtain ⟨v, hv, n, hn, rfl⟩ := hx
@@ -124,7 +131,7 @@ theorem eOneAmb_sup {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) {P₀ τ A B : Subg
     exact ⟨k, by rw [hvn, hvk, one_mul]; exact hn'⟩
   · intro s hs
     have hs' : s ∈ P₀ ⊔ τ := hs
-    obtain ⟨j, hj⟩ := exists_pow_mem_of_mem_sup hτ hτP hs'
+    obtain ⟨j, hj⟩ := RankThree.PartTwo.Sec3.Sims321.exists_pow_mem_of_sup hτ hτP hs'
     exact ⟨j, Subgroup.mem_sup_left hj⟩
   · intro h
     apply hne
@@ -186,7 +193,7 @@ theorem tauOf_le_normalizer_commutator {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2)
     tauOf ⊤ T A ≤ Subgroup.normalizer
       ((⁅X ⊓ Subgroup.centralizer (B : Set G), A⁆ : Subgroup G) : Set G) := by
   intro t ht
-  apply mem_normalizer_of_conj_mem
+  apply mem_normalizer_of_forall
   have hO2 : IsPGroup 2 (pCoreOf 2 (⊤ : Subgroup G)) :=
     CFSG.LieType.BorelTits.pCoreOf_isPGroup 2 ⊤
   have hOn : ∀ o ∈ pCoreOf 2 (⊤ : Subgroup G), ∀ g : G,
@@ -242,7 +249,7 @@ theorem tauOf_le_normalizer_commutator {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2)
       simp only [commutatorElement_def]
       group
     have e4 : ⁅c', ⁅t, a⁆ * a⁆ = ⁅c', a⁆ := by
-      rw [comm_mul_right]
+      rw [commutatorElement_mul_right']
       have h5 : ⁅c', ⁅t, a⁆⁆ = 1 := by
         rw [commutatorElement_eq_one_iff_mul_comm]
         exact hcomm1.symm
@@ -260,38 +267,16 @@ theorem tauOf_le_normalizer_commutator {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2)
   have := hle hg
   simpa [MulAut.conj_apply] using this
 
-theorem le_normalizer_commutator_left {X A : Subgroup G} :
-    X ≤ Subgroup.normalizer ((⁅X, A⁆ : Subgroup G) : Set G) := by
-  intro y hy
-  apply mem_normalizer_of_conj_mem
-  intro g hg
-  have hle : ⁅X, A⁆ ≤ (⁅X, A⁆).comap (MulAut.conj y).toMonoidHom := by
-    refine Subgroup.commutator_le.mpr fun x hx a ha => ?_
-    rw [Subgroup.mem_comap]
-    have e : (MulAut.conj y).toMonoidHom ⁅x, a⁆ = ⁅y * x, a⁆ * ⁅y, a⁆⁻¹ := by
-      simp only [MulEquiv.coe_toMonoidHom, MulAut.conj_apply, commutatorElement_def]
-      group
-    rw [e]
-    exact Subgroup.mul_mem _ (Subgroup.commutator_mem_commutator (X.mul_mem hy hx) ha)
-      (Subgroup.inv_mem _ (Subgroup.commutator_mem_commutator hy ha))
-  exact hle hg
-
-omit [Finite G] in
-theorem le_normalizer_commutator_right {X A : Subgroup G}
-    (hAX : A ≤ Subgroup.normalizer (X : Set G)) :
-    A ≤ Subgroup.normalizer ((⁅X, A⁆ : Subgroup G) : Set G) := fun _ ha =>
-  mem_normalizer_commutator (hAX ha) (Subgroup.le_normalizer ha)
-
 theorem comm_sup_inf_centralizer_eq {X A : Subgroup G}
     (hAX : A ≤ Subgroup.normalizer (X : Set G)) (hA : IsPGroup 2 A)
     (hcop : Nat.Coprime 2 (Nat.card X)) (hX : Group.IsSolvable X) :
     ⁅X, A⁆ ⊔ (X ⊓ Subgroup.centralizer (A : Set G)) = X := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   let : MulDistribMulAction ↥A ↥X := Subgroup.conjMulDistribMulActionOfLeNormalizer A X hAX
-  have hX₀X : ⁅X, A⁆ ≤ X := commutator_le_of_le_normalizer hAX
-  have hAX₀ := le_normalizer_commutator_right hAX
+  have hX₀X : ⁅X, A⁆ ≤ X := comm_le_of_le_normalizer hAX
+  have hAX₀ := AGLEmbedding.le_normalizer_commutator_of_le_normalizer hAX
   have hN₀n : ((⁅X, A⁆).subgroupOf X).Normal :=
-    (Subgroup.normal_subgroupOf_iff_le_normalizer hX₀X).mpr le_normalizer_commutator_left
+    (Subgroup.normal_subgroupOf_iff_le_normalizer hX₀X).mpr s2a2_le_normalizer_commutator
   have hN₀inv : ∀ a : ↥A, ∀ x ∈ (⁅X, A⁆).subgroupOf X, a • x ∈ (⁅X, A⁆).subgroupOf X := by
     intro a x hx
     exact (Subgroup.mem_normalizer_iff.mp (hAX₀ a.2) (x : G)).mp hx
@@ -330,10 +315,10 @@ theorem comm_sup_inf_centralizer_eq {X A : Subgroup G}
 theorem comm_comm_eq {X A : Subgroup G} (hAX : A ≤ Subgroup.normalizer (X : Set G))
     (hA : IsPGroup 2 A) (hcop : Nat.Coprime 2 (Nat.card X)) (hX : Group.IsSolvable X) :
     ⁅⁅X, A⁆, A⁆ = ⁅X, A⁆ := by
-  have hX₀X : ⁅X, A⁆ ≤ X := commutator_le_of_le_normalizer hAX
-  have hAX₀ := le_normalizer_commutator_right hAX
+  have hX₀X : ⁅X, A⁆ ≤ X := comm_le_of_le_normalizer hAX
+  have hAX₀ := AGLEmbedding.le_normalizer_commutator_of_le_normalizer hAX
   have hXX₀ : X ≤ Subgroup.normalizer ((⁅X, A⁆ : Subgroup G) : Set G) :=
-    le_normalizer_commutator_left
+    s2a2_le_normalizer_commutator
   have hX₀solv : Group.IsSolvable (⁅X, A⁆ : Subgroup G) :=
     Group.isSolvable_of_isSolvable_injective (f := Subgroup.inclusion hX₀X)
       (Subgroup.inclusion_injective hX₀X)
@@ -341,13 +326,13 @@ theorem comm_comm_eq {X A : Subgroup G} (hAX : A ≤ Subgroup.normalizer (X : Se
     Nat.Coprime.coprime_dvd_right (Subgroup.card_dvd_of_le hX₀X) hcop
   have hfacX := comm_sup_inf_centralizer_eq hAX hA hcop hX
   have hfacX₀ := comm_sup_inf_centralizer_eq hAX₀ hA hcop₀ hX₀solv
-  have hZX₀ : ⁅⁅X, A⁆, A⁆ ≤ ⁅X, A⁆ := commutator_le_of_le_normalizer hAX₀
+  have hZX₀ : ⁅⁅X, A⁆, A⁆ ≤ ⁅X, A⁆ := comm_le_of_le_normalizer hAX₀
   have hX₀Z : ⁅X, A⁆ ≤ Subgroup.normalizer ((⁅⁅X, A⁆, A⁆ : Subgroup G) : Set G) :=
-    le_normalizer_commutator_left
+    s2a2_le_normalizer_commutator
   have hCZ : X ⊓ Subgroup.centralizer (A : Set G) ≤
       Subgroup.normalizer ((⁅⁅X, A⁆, A⁆ : Subgroup G) : Set G) := by
     intro c hc
-    apply mem_normalizer_of_conj_mem
+    apply mem_normalizer_of_forall
     intro g hg
     have hle : ⁅⁅X, A⁆, A⁆ ≤ (⁅⁅X, A⁆, A⁆).comap (MulAut.conj c).toMonoidHom := by
       refine Subgroup.commutator_le.mpr fun x hx a ha => ?_
@@ -375,7 +360,7 @@ theorem comm_comm_eq {X A : Subgroup G} (hAX : A ≤ Subgroup.normalizer (X : Se
       mul_mem' := by
         rintro g h ⟨hgX, hg⟩ ⟨hhX, hh⟩
         refine ⟨X.mul_mem hgX hhX, fun a ha => ?_⟩
-        rw [comm_mul_left]
+        rw [commutatorElement_mul_left_eq_conj_mul]
         refine Subgroup.mul_mem _ ?_ (hg a ha)
         exact (Subgroup.mem_normalizer_iff.mp (hXZ hgX) _).mp (hh a ha)
       inv_mem' := by
@@ -430,8 +415,8 @@ theorem comm_le_iSup_hyperplane {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) {X A : 
   have hXsolv : Group.IsSolvable X := by
     have := hXp.isNilpotent
     infer_instance
-  have hX₀X : ⁅X, A⁆ ≤ X := commutator_le_of_le_normalizer hAX
-  have hAX₀ := le_normalizer_commutator_right hAX
+  have hX₀X : ⁅X, A⁆ ≤ X := comm_le_of_le_normalizer hAX
+  have hAX₀ := AGLEmbedding.le_normalizer_commutator_of_le_normalizer hAX
   have hX₀p : IsPGroup p (⁅X, A⁆ : Subgroup G) := hXp.to_le hX₀X
   have hX₀nil : Group.IsNilpotent (⁅X, A⁆ : Subgroup G) := hX₀p.isNilpotent
   have hcop₀ : Nat.Coprime 2 (Nat.card (⁅X, A⁆ : Subgroup G)) :=
@@ -492,7 +477,7 @@ theorem comm_le_iSup_hyperplane {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) {X A : 
     set M₀ : Subgroup G := M.map X₀.subtype with hM₀
     have hM₀norm : ∀ x ∈ X₀, x ∈ Subgroup.normalizer (M₀ : Set G) := by
       intro x hx
-      apply mem_normalizer_of_conj_mem
+      apply mem_normalizer_of_forall
       rintro _ ⟨m, hm, rfl⟩
       exact ⟨⟨x, hx⟩ * m * ⟨x, hx⟩⁻¹, hMn.conj_mem m hm ⟨x, hx⟩, rfl⟩
     let U' : Subgroup G :=
@@ -501,7 +486,7 @@ theorem comm_le_iSup_hyperplane {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) {X A : 
         mul_mem' := by
           rintro g h ⟨hgX, hg⟩ ⟨hhX, hh⟩
           refine ⟨X₀.mul_mem hgX hhX, fun a ha => ?_⟩
-          rw [comm_mul_left]
+          rw [commutatorElement_mul_left_eq_conj_mul]
           refine M₀.mul_mem ?_ (hg a ha)
           exact (Subgroup.mem_normalizer_iff.mp (hM₀norm g hgX) _).mp (hh a ha)
         inv_mem' := by
@@ -567,11 +552,11 @@ theorem comm_le_iSup_twoResidual {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) {T A X
   have hP₀p : IsPGroup p P₀ := hXp.to_le hP₀X
   have hAC : A ≤ Subgroup.normalizer ((X ⊓ Subgroup.centralizer (S : Set G) : Subgroup G) : Set G) := by
     intro a ha
-    refine mem_normalizer_inf (hAX ha) ?_
+    refine mem_normalizer_inf_of_mem (hAX ha) ?_
     refine Subgroup.le_normalizer ?_
     rw [Subgroup.mem_centralizer_iff]
     intro b hb
-    exact commute_of_isElemAbelian hAab (hSA hb) ha
+    exact StandardType.a8nr_comm_of_mem hAab (hSA hb) ha
   have hCodd : Nat.Coprime 2 (Nat.card (X ⊓ Subgroup.centralizer (S : Set G) : Subgroup G)) :=
     Nat.Coprime.coprime_dvd_right (Subgroup.card_dvd_of_le inf_le_left) hXodd
   have hCsolv : Group.IsSolvable (X ⊓ Subgroup.centralizer (S : Set G) : Subgroup G) :=
@@ -587,7 +572,7 @@ theorem comm_le_iSup_twoResidual {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) {T A X
       refine Subgroup.commutator_le.mpr fun c hc a ha => ?_
       rw [Subgroup.mem_centralizer_singleton_iff]
       have hcb : Commute c b := (Subgroup.mem_centralizer_iff.mp hc.2 b hb).symm
-      have hab : Commute a b := commute_of_isElemAbelian hAab ha (hSA hb)
+      have hab : Commute a b := StandardType.a8nr_comm_of_mem hAab ha (hSA hb)
       exact (((hcb.mul_left hab).mul_left hcb.inv_left).mul_left hab.inv_left).eq
     exact Subgroup.mem_centralizer_singleton_iff.mp (hle hg)
   have hSidx : S.relIndex A ≤ 2 := by
@@ -618,7 +603,7 @@ theorem ten_six {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) {T A X Y : Subgroup G} 
   have hXbn : Xb.Normal := Subgroup.Normal.map inferInstance π hπs
   have hTb : IsSylowIn 2 (T.map π) ⊤ := isSylowIn_two_map_top hπs hT
   have hAbT : Ab ≤ T.map π := Subgroup.map_mono hA
-  have hAbab : IsElemAbelian 2 Ab := isElemAbelian_map' π hAab
+  have hAbab : IsElemAbelian 2 Ab := SignalizerFunctorTheorem.Quadratic.lift_elem_map π hAab
   have key : Xb ≤ (⨆ K ∈ {K : Subgroup G | IsE 1 ⊤ T A K}, K).map π := by
     calc Xb = ⁅Xb, Ab⁆ := hXA.symm
       _ ≤ ⨆ K ∈ {K : Subgroup (G ⧸ Y) | IsE 1 ⊤ (T.map π) Ab K ∧ EOne ↥K (Ab.subgroupOf K) ∧
@@ -644,3 +629,28 @@ theorem ten_six {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) {T A X Y : Subgroup G} 
 end E1
 
 end CFSG.Quasithin
+
+end
+
+namespace CFSG.Quasithin.Vol2.Ch11.SecU1.Comp
+open CFSG.Quasithin
+variable {G : Type} [Group G] [Finite G]
+
+public theorem _root_.CFSG.Quasithin.E2.E22N.E111R.isSylowIn_inf_sup {T L₀ τ : Subgroup G} (hT2 : IsPGroup 2 T) (hτT : τ ≤ T)
+    (hτN : τ ≤ Subgroup.normalizer (L₀ : Set G)) (hL : IsSylowIn 2 (T ⊓ L₀) L₀) :
+    IsSylowIn 2 (T ⊓ (L₀ ⊔ τ)) (L₀ ⊔ τ) := by
+  have hS₀T : T ⊓ L₀ ⊔ τ ≤ T := sup_le inf_le_left hτT
+  have hS₀N : T ⊓ L₀ ⊔ τ ≤ Subgroup.normalizer (L₀ : Set G) :=
+    sup_le (inf_le_right.trans Subgroup.le_normalizer) hτN
+  have hS₀2 : IsPGroup 2 ↥(T ⊓ L₀ ⊔ τ) := hT2.to_le hS₀T
+  have h1 : IsSylowIn 2 ((T ⊓ L₀ ⊔ τ) ⊓ L₀) L₀ :=
+    E1.isSylowIn_two_of_le hL (le_inf le_sup_left inf_le_right) inf_le_right
+      (hS₀2.to_le inf_le_left)
+  have h2 := E1.isSylowIn_two_of_sup_inf hS₀N hS₀2 h1
+  have heq : L₀ ⊔ (T ⊓ L₀ ⊔ τ) = L₀ ⊔ τ :=
+    le_antisymm (sup_le le_sup_left (sup_le (inf_le_right.trans le_sup_left) le_sup_right))
+      (sup_le_sup_left le_sup_right _)
+  rw [heq] at h2
+  exact E1.isSylowIn_two_of_le h2 (le_inf hS₀T h2.1) inf_le_right (hT2.to_le inf_le_left)
+
+end CFSG.Quasithin.Vol2.Ch11.SecU1.Comp

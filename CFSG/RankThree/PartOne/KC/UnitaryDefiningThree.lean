@@ -14,16 +14,9 @@ open Matrix CFSG.LocalAnalysis.ComponentInitial CFSG.LocalAnalysis.ComponentInit
 
 variable {p f : ℕ} {K : Type} [Field K] (h : UnitaryFieldData p f K)
 
-theorem isPrimeFormGram_one {n : ℕ} : IsPrimeFormGram (1 : GL (Fin n) K) := by
-  refine ⟨by simp, fun i j => ?_⟩
-  simp only [Units.val_one, Matrix.one_apply]
-  split_ifs
-  · exact one_mem _
-  · exact zero_mem _
-
 theorem trvN_mul_self (m : ℕ) (η : K) :
     KCUnitaryTrv.trvN K m η * KCUnitaryTrv.trvN K m η = 0 := by
-  have hne : (Fin.last (m + 1) : Fin (m + 2)) ≠ 0 := (KCUnitaryTrv.zero_ne_last (m := m)).symm
+  have hne : (Fin.last (m + 1) : Fin (m + 2)) ≠ 0 := (LieType.Steinberg.CentralExt.SUOddFieldThree.zero_ne_last (m := m)).symm
   rw [KCUnitaryTrv.trvN, Matrix.smul_mul, Matrix.mul_smul,
     Matrix.single_mul_single_of_ne (1 : K) 0 (Fin.last (m + 1)) 0 hne (1 : K), smul_zero,
     smul_zero]
@@ -55,7 +48,7 @@ theorem npc_three_sq_zero (hp3 : 3 < p) {N : Matrix (Fin 3) (Fin 3) K} (hN : N ^
     ext i j
     have := congrFun (LinearMap.congr_fun h0 (Pi.single j 1)) i
     simpa [Nl, mulVec_single_one] using this
-  obtain ⟨η, hη, hη0⟩ := KCUnitaryHerm.exists_traceZero h
+  obtain ⟨η, hη, hη0⟩ := GH74.GLS.Stage2.Signalizer.Odd87.U4C1.exists_traceZero_ne h
   obtain ⟨e, g, hee, hgg, heg, hNe, hNg, hWdim, hWsep, hcases⟩ :=
     KCUnitaryHerm.exists_sq_zero_structure hp3 hB hBl hNl hNl2 hNl0 hη hη0
   set W := (Submodule.span K {e, g}).orthogonalBilin B with hW
@@ -105,6 +98,6 @@ theorem npc_three (hp3 : 3 < p) {N : Matrix (Fin 3) (Fin 3) K} (hN : N ^ 3 = 0)
   · exact npc_three_sq_zero h hp3 hN hskew (by rw [← pow_two]; exact h2) hN0
   · exact fun B hB S hSC hSn hSp =>
       unitary_regular_unipotent_centralizer_normal_prime_complements_trivial h hp3 (le_refl 3)
-        (by omega) isPrimeFormGram_one hskew hN h2 B hB S hSC hSn hSp
+        (by omega) QuasithinUnique.Setup.X5.isPrimeFormGram_one' hskew hN h2 B hB S hSC hSn hSp
 
 end CFSG.RankThree.PartOne.KCUnitaryDefining

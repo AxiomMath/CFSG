@@ -3,6 +3,7 @@ module
 public import CFSG.RankThree.GroupTheory.SteinbergCEQuaternionDihedral
 public import CFSG.Foundations.Basic
 import CFSG.LocalAnalysis.SectionRank.Ccomm.PGroupBasics
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -124,10 +125,6 @@ theorem commutatorElement_qd32I_qd32J : ⁅qd32I, qd32J⁆ = qd32Z := by
   rw [h, qd32Z_eq, qd32_mk_eq_mk_iff]
   decide
 
-theorem sq_eq_one_of_fin_four (a : Multiplicative (Fin 4 → ZMod 2)) : a ^ 2 = 1 := by
-  revert a
-  decide
-
 theorem quaternion_dihedral_extraspecial_involution_generation :
     Nat.card QD32 = 32 ∧ IsExtraspecialPGroup 2 QD32 ∧
       Subgroup.closure {g : QD32 | orderOf g = 2} = ⊤ ∧
@@ -172,7 +169,7 @@ theorem quaternion_dihedral_extraspecial_involution_generation :
     apply le_antisymm
     · rw [← qd32Coord_ker]
       exact SectionRank.Ccomm.frattini_le_ker_of_elementary (p := 2) qd32Coord
-        (fun a b => mul_comm a b) sq_eq_one_of_fin_four
+        (fun a b => mul_comm a b) sq_rho
     · rw [Subgroup.zpowers_le, ← commutatorElement_qd32I_qd32J]
       exact SectionRank.Ccomm.commutator_mem_frattini hP qd32I qd32J
   set Ψ : QD32 ⧸ Subgroup.zpowers qd32Z →* Multiplicative (Fin 4 → ZMod 2) :=
@@ -188,7 +185,7 @@ theorem quaternion_dihedral_extraspecial_involution_generation :
       ⟨⟨fun x y => hΨinj (by rw [map_mul, map_mul, mul_comm])⟩⟩
     have hexp : Monoid.exponent (QD32 ⧸ Subgroup.zpowers qd32Z) ∣ 2 :=
       Monoid.exponent_dvd_of_forall_pow_eq_one fun x =>
-        hΨinj (by rw [map_pow, sq_eq_one_of_fin_four, map_one])
+        hΨinj (by rw [map_pow, sq_rho, map_one])
     exact ⟨hexp⟩
   have hbasis : Function.Bijective (fun e : Fin 4 → ZMod 2 =>
       ((qd32I ^ (e 0).val * qd32J ^ (e 1).val * qd32U ^ (e 2).val * qd32V ^ (e 3).val :
@@ -290,3 +287,18 @@ theorem quaternion_dihedral_extraspecial_involution_generation :
     hbasis, hiu, hju, hiju, hv, hgen⟩
 
 end CFSG.RankThree.GroupTheory.SteinbergBY
+
+end
+
+namespace CFSG.RankThree.PartOne.QD32Facts
+open CFSG.RankThree.GroupTheory
+open CFSG.RankThree.GroupTheory.SteinbergBY
+open scoped commutatorElement
+
+public theorem qd32Z_mul_self : qd32Z * qd32Z = 1 := by
+  have := pow_orderOf_eq_one qd32Z
+  rw [orderOf_qd32Z] at this
+  rw [← pow_two]
+  exact this
+
+end CFSG.RankThree.PartOne.QD32Facts

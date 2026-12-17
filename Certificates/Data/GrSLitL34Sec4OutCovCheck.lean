@@ -122,3 +122,13 @@ abbrev El : Type := ℕ × ZMod 4 × ZMod 4
       (c3Case iS ES.tabs κ t₀ i₀ && c4Case κ t₀ i₀ && c5Case κ t₀ i₀)
 
 end CFSG.ComponentClassification.GrSLit.GrS4.OutCov
+
+end
+
+namespace CFSG.ComponentClassification.GrSLit.GrS4.OutCov
+
+public theorem mem_z4 (a : ZMod 4) : a ∈ z4 := by
+  revert a
+  decide
+
+end CFSG.ComponentClassification.GrSLit.GrS4.OutCov

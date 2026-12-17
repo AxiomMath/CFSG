@@ -11,11 +11,6 @@ open Matrix CFSG.RepresentationTheory CFSG.RankThree.SubgroupLists
 
 variable {F : Type} [Field F] {L : Fin 3 → Submodule F (Fin 3 → F)}
 
-private theorem translate_mul (g h : GL (Fin 3) F) (W : Submodule F (Fin 3 → F)) :
-    translate (g * h) W = translate g (translate h W) := by
-  simp only [CFSG.RankThree.SubgroupLists.translate, Units.val_mul, Matrix.toLin'_mul,
-    Submodule.map_comp]
-
 private theorem translate_one (W : Submodule F (Fin 3 → F)) :
     translate (1 : GL (Fin 3) F) W = W := by
   simp [CFSG.RankThree.SubgroupLists.translate]
@@ -94,7 +89,7 @@ private theorem mul_comm_of_translate_eq (hi : DirectSum.IsInternal L)
   refine LinearMap.ext_on_range hspan fun i => ?_
   obtain ⟨a, ha⟩ := eig g hg i
   obtain ⟨b, hb⟩ := eig h hh i
-  simp only [Matrix.toLin'_apply, ← Matrix.mulVec_mulVec, ha, hb, Matrix.mulVec_smul, smul_smul,
+  simp only [Matrix.toLin'_apply', Matrix.mulVecLin_apply, ← Matrix.mulVec_mulVec, ha, hb, Matrix.mulVec_smul, smul_smul,
     mul_comm a b]
 
 private theorem klein_fin_three : ∀ x y : Fin 3 → Fin 3, x ∘ x = id → y ∘ y = id →

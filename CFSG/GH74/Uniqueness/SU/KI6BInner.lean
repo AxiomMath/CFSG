@@ -1,6 +1,9 @@
 module
 
 public import CFSG.GH74.Uniqueness.SU.KI6BLocal
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Shared.Mathlib.GroupTheory.NoncommCoprod
 
 public section
 
@@ -12,23 +15,6 @@ open CFSG.LocalCores
 
 variable {H : Type} [Group H] [Finite H] {T : Sylow 2 H} {H₀ : Subgroup H}
 
-omit [Finite H] in
-theorem mem_normalizer_of_map_eq {K : Subgroup H} {u : H}
-    (h : K.map (MulAut.conj u).toMonoidHom = K) : u ∈ normalizer (K : Set H) := by
-  rw [Subgroup.mem_normalizer_iff]
-  intro x
-  constructor
-  · intro hx
-    rw [← h]
-    exact ⟨x, hx, by simp⟩
-  · intro hx
-    rw [← h] at hx
-    obtain ⟨y, hy, hyx⟩ := hx
-    have : y = x := by
-      have h1 : u * y * u⁻¹ = u * x * u⁻¹ := by simpa using hyx
-      simpa using h1
-    rw [← this]; exact hy
-
 theorem Cfg.mem_normalizer_of_mem_T (F : KI6BFacts) (h : Cfg H T H₀)
     (hr : ∀ L : Subgroup H, IsComponent L → Open.pRank 2 L ≤ 1) {t : H} (htc : t ∈ center H)
     (ht2 : orderOf t = 2) {K : Subgroup H} (hK : IsComponent K) (hKH : ¬ K ≤ H₀) {u : H}
@@ -37,7 +23,7 @@ theorem Cfg.mem_normalizer_of_mem_T (F : KI6BFacts) (h : Cfg H T H₀)
   by_contra hnot
   set K' : Subgroup H := K.map (MulAut.conj u).toMonoidHom with hK'def
   have hK' : IsComponent K' := isComponent_map_mulEquiv (MulAut.conj u) hK
-  have hne : K ≠ K' := fun heq => hnot (mem_normalizer_of_map_eq heq.symm)
+  have hne : K ≠ K' := fun heq => hnot (mem_normalizer_of_map_conj_eq_self heq.symm)
   have hdata := component_data F h htc ht2 hK (hr K hK)
   have hu1 : u ≠ 1 := by
     intro h1; apply hnot; rw [h1]; exact (normalizer (K : Set H)).one_mem
@@ -48,7 +34,7 @@ theorem Cfg.mem_normalizer_of_mem_T (F : KI6BFacts) (h : Cfg H T H₀)
   have hC := h.centralizer_le_of_involution htc ht2 huH hu2' hut
   obtain ⟨y, hyK, hyT, hy4⟩ := exists_orderFour_mem F h htc ht2 hK (hr K hK)
   have hyH : y ∈ H₀ := h.sylow_le hyT
-  have hcomm : ∀ a ∈ K, ∀ b ∈ K', a * b = b * a := components_commute hK hK' hne
+  have hcomm : ∀ a ∈ K, ∀ b ∈ K', a * b = b * a := RankThree.GF2n.Stroth80.comm_of_ne_component hK hK' hne
   have hconj : ∀ k ∈ K, k * y * k⁻¹ ∈ H₀ := by
     intro k hk
     have hc : u * k * u⁻¹ ∈ K' := ⟨k, hk, by simp⟩
@@ -110,7 +96,7 @@ theorem mem_normalizer_zpowers_sup {u t x : H} (htc : t ∈ center H)
   have key : ∀ x : H, x * u * x⁻¹ ∈ zpowers u ⊔ zpowers t →
       ∀ g ∈ zpowers u ⊔ zpowers t, x * g * x⁻¹ ∈ zpowers u ⊔ zpowers t := by
     intro x hx g hg
-    obtain ⟨a, ha, b, hb, rfl⟩ := SU1.mem_sup_of_commute hcommut hg
+    obtain ⟨a, ha, b, hb, rfl⟩ := mem_sup_of_comm hcommut hg
     obtain ⟨m, rfl⟩ := Subgroup.mem_zpowers_iff.mp ha
     obtain ⟨n, rfl⟩ := Subgroup.mem_zpowers_iff.mp hb
     have hbc : x * t ^ n = t ^ n * x :=
@@ -196,7 +182,7 @@ theorem Cfg.exists_inner (F : KI6BFacts) (h : Cfg H T H₀)
       exact w.2
     have hyW : y ∈ W := ⟨⟨y, hyK⟩, (hS ⟨y, hyK⟩).mpr hyT, rfl⟩
     exact normalizer_le_H₀ F h hr htc ht2 hK hWT hWK ⟨y, hyW, hy4⟩ k.2
-      (coe_mem_normalizer_map (S : Subgroup ↥K) hk)
+      (normalizer_map_subtype_mem (S : Subgroup ↥K) hk)
   have hCD : ∀ x : ↥K, β x * x⁻¹ ∈ center ↥K → x ∈ H₀.subgroupOf K := by
     intro x hx
     apply Subgroup.mem_subgroupOf.mpr

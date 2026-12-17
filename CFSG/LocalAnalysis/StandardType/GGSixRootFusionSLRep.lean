@@ -4,6 +4,8 @@ public import CFSG.LocalAnalysis.StandardType.GGSixRootFusionLinearWitness
 public import CFSG.LocalAnalysis.StandardType.GGTableBTypeAEndDvdBlock
 public import CFSG.LocalAnalysis.StandardType.GGInnerDiagBridgeTypeA
 public import CFSG.LocalAnalysis.StandardType.GGTableBTypeATorus
+import CFSG.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
+import CFSG.Mathlib.RingTheory.RootsOfUnity.Basic
 
 public section
 
@@ -175,14 +177,6 @@ theorem mem_of_frame_diagonal {p : ℕ} {B Bs : Subgroup G} (hBs : GGBstar p B B
   obtain ⟨D', t', hD', hbD⟩ := hframe b hb
   exact commute_of_frame hcent (diagonal_GL_comm hD' hD) hbD hgD
 
-theorem ne_zero_of_diagonal {D : GL (Fin n) F} {t : Fin n → F}
-    (hD : (D : Matrix (Fin n) (Fin n) F) = diagonal t) (k : Fin n) : t k ≠ 0 := by
-  intro hk
-  have h1 := D.isUnit.map (Matrix.detMonoidHom (n := Fin n) (R := F))
-  rw [Matrix.coe_detMonoidHom, hD, det_diagonal,
-    Finset.prod_eq_zero (Finset.mem_univ k) hk] at h1
-  exact not_isUnit_zero h1
-
 theorem eq_of_map_transvection_eq {φ : Matrix.SpecialLinearGroup (Fin n) F →* G}
     (hker : φ.ker ≤ Subgroup.center (Matrix.SpecialLinearGroup (Fin n) F)) {i j : Fin n}
     (hij : i ≠ j) {a c : F}
@@ -320,7 +314,7 @@ theorem card_le_of_frame [Finite F] {p : ℕ} (hp : p.Prime) (hpF : p ∣ Nat.ca
     exact Subtype.ext (eq_of_act_eq hcent fun s => by rw [hb x, hb y, hconj])
   calc Nat.card X ≤ Nat.card (↥Sᶜ → rootsOfUnity p F) := Nat.card_le_card_of_injective r hr
     _ = p ^ Sᶜ.card := by
-      rw [Nat.card_fun, TypeA.card_rootsOfUnity_of_dvd hp hpF, Nat.card_eq_fintype_card,
+      rw [Nat.card_fun, card_rootsOfUnity_prime hp hpF, Nat.card_eq_fintype_card,
         Fintype.card_coe]
 
 end SLRep

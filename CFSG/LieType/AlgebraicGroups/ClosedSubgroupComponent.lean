@@ -2,7 +2,7 @@ module
 
 public import TauCeti.Algebra.AlgebraicGroup.Connected.Comultiplication
 public import TauCeti.Algebra.AlgebraicGroup.HopfIdeal.Points.Vanishing
-public import TauCeti.Algebra.AlgebraicGroup.Smooth.AlgebraicallyClosed
+public import TauCeti.Algebra.AlgebraicGroup.Smooth.PerfectField
 public import TauCeti.RingTheory.FiniteType.PointSeparation
 public import TauCeti.RingTheory.KrullDimension.FiniteType
 public import CFSG.Mathlib.RingTheory.ConnectedRegular
@@ -38,8 +38,8 @@ theorem eq_zero_of_forall_mem_of_forall_exists_mul_inv_mem {H : Type u} [CommRin
     exact hx _ hgf
   obtain ⟨f, -, hf⟩ := Finset.prod_eq_zero_iff.mp hprod
   have hinj : Function.Injective (TauCeti.HopfAlgebra.rightTranslationAlgHom (k := k) f⁻¹) := by
-    rw [← TauCeti.HopfAlgebra.rightTranslationAlgEquiv_toAlgHom]
-    exact (TauCeti.HopfAlgebra.rightTranslationAlgEquiv f⁻¹).injective
+    rw [← TauCeti.HopfAlgebra.rightTranslationAlgAut_toAlgHom]
+    exact (TauCeti.HopfAlgebra.rightTranslationAlgAut f⁻¹).injective
   exact hinj (hf.trans (map_zero _).symm)
 
 
@@ -70,10 +70,11 @@ theorem isDomain_of_isReduced_of_connectedSpace (A : Type u) [CommRing A] [HopfA
     [Algebra.FiniteType k A] [IsReduced A] [ConnectedSpace (PrimeSpectrum A)] : IsDomain A := by
   have hsm : Algebra.Smooth k A :=
     (TauCeti.smoothCommHopfAlgProperty_iff (_root_.CommHopfAlgCat.of k A)).mp
-      (TauCeti.smoothCommHopfAlgProperty_of_isAlgClosed_of_isReduced k
+      (TauCeti.smoothCommHopfAlgProperty_of_perfectField_of_isReduced k
         (_root_.CommHopfAlgCat.of k A))
   exact @CFSG.isDomain_of_smooth_of_connected k _ A _ _ hsm _
 
+omit [IsAlgClosed k] in
 theorem isReduced_quotient_identityComponentHopfIdeal
     (Q : TauCeti.FiniteTypeCommHopfAlgCat.{u,u} k) [IsReduced Q] :
     IsReduced (Q ⧸ (TauCeti.HopfAlgebra.identityComponentHopfIdeal
@@ -122,7 +123,7 @@ theorem isDomain_quotient_closureIdentityComponent (S : Subgroup (WithConv (H �
     TauCeti.HopfAlgebra.identityComponentHopfIdeal (k := k) (H := Q)
   have hQred : IsReduced Q := TauCeti.HopfIdeal.isReduced_quotient_vanishingIdeal S
   have hred : IsReduced (Q ⧸ IC.toIdeal) :=
-    @isReduced_quotient_identityComponentHopfIdeal k _ _ Q hQred
+    @isReduced_quotient_identityComponentHopfIdeal k _ Q hQred
   have hconn : ConnectedSpace (PrimeSpectrum (Q ⧸ IC.toIdeal)) := by
     let _ : IsNoetherianRing ↥Q := Algebra.FiniteType.isNoetherianRing k ↥Q
     let _ : LocallyConnectedSpace (PrimeSpectrum ↥Q) := inferInstance
@@ -143,6 +144,7 @@ theorem isDomain_quotient_closureIdentityComponent (S : Subgroup (WithConv (H �
   let E := _root_.CommHopfAlgCat.isoEquivBialgEquiv e
   exact @MulEquiv.isDomain _ (Q ⧸ IC.toIdeal) _ _ hdom E.toAlgEquiv.toRingEquiv.toMulEquiv
 
+omit [IsAlgClosed k] in
 theorem quotientPointsSubgroup_closureIdentityComponent_le
     (S : Subgroup (WithConv (H →ₐ[k] k))) :
     TauCeti.CommHopfAlgCat.quotientPointsSubgroup H.obj (closureIdentityComponent H S)
@@ -167,6 +169,7 @@ theorem quotientPointsSubgroup_closureIdentityComponent_le
   intro x hx
   exact hg x (hle hx)
 
+omit [IsAlgClosed k] in
 theorem closureIdentityComponent_le_of_vanishingIdeal_le {S : Subgroup (WithConv (H →ₐ[k] k))}
     {I : TauCeti.HopfIdeal k H}
     [IsReduced (TauCeti.FiniteTypeCommHopfAlgCat.quotient H I)]
@@ -225,6 +228,7 @@ theorem closureIdentityComponent_le {S : Subgroup (WithConv (H →ₐ[k] k))}
     exact (TauCeti.HopfIdeal.mem_vanishingIdeal S x).mp hx ⟨g, hI hg⟩
   exact closureIdentityComponent_le_of_vanishingIdeal_le H hv
 
+omit [IsAlgClosed k] in
 theorem vanishingIdeal_le_closureIdentityComponent (S : Subgroup (WithConv (H →ₐ[k] k))) :
     TauCeti.HopfIdeal.vanishingIdeal S ≤ closureIdentityComponent H S := by
   have hdef : closureIdentityComponent H S =
@@ -248,7 +252,7 @@ theorem isDomain_quotient_conjugate (I : TauCeti.HopfIdeal k H)
     _root_.CommHopfAlgCat.ofHom (TauCeti.HopfAlgebra.pointConjugationBialgEquiv g).toBialgHom
   have hf : Function.Surjective f.hom := by
     change Function.Surjective (TauCeti.HopfAlgebra.pointConjugationBialgEquiv g).toBialgHom
-    simpa only [BialgEquiv.toBialgHom_eq_coe, BialgEquiv.coe_toBialgHom] using
+    simpa only [BialgEquiv.coe_toBialgHom] using
       EquivLike.surjective (TauCeti.HopfAlgebra.pointConjugationBialgEquiv g)
   have hconj : I.conjugate g = I.comapOfSurjective f.hom hf :=
     TauCeti.HopfIdeal.conjugate_eq_comapOfSurjective I g

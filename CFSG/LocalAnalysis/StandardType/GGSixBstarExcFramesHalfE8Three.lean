@@ -17,7 +17,7 @@ namespace CFSG.StandardType.ExcFramesHalf
 open CFSG.Assembly CFSG.Blueprint.Chevalley CFSG.LieType.Chevalley
   CFSG.LocalAnalysis.ComponentInitial.FourGroupChevalley TableBExc TableBExc.Three
   TableBExcTwoFusion TableBExcTwoTB TableBExc.E6Three
-open CFSG.RankThree.PartOne.KE (sigmaRootE8 sigmaRootE8_eq_smul e8chain13 e8chainRoot13_values)
+open CFSG.RankThree.PartOne.KE (sigmaRootE8 sigmaRootE8_eq_smul e8chain13)
 open CFSG.HardMathSupport.Timmesfeld.CrossChar (isA2Frame_rhoSigmaE8)
 
 @[expose] def frameWordE8 : Fin 4 → List (Fin Tag.E8.rank) :=
@@ -61,9 +61,9 @@ theorem lemmaT_E8 {K : Type} [Field K] {ζ : Kˣ} (hζo : orderOf ζ = 3) (i : F
   have hg : ∀ w : Fin Tag.E8.rank → ℤ, (gE8 i)⁻¹ • w = wordAct .E8 (wordE8G i).reverse w :=
     fun w => by rw [gE8, ← CoxeterSystem.wordProd_reverse, TableBExc.wordProd_smul]
   have hc01 : CFSG.RankThree.E6.chainRoot e8chain13 0 1 =
-      (Pi.single 0 1 : Fin Tag.E8.rank → ℤ) := e8chainRoot13_values.1
+      (Pi.single 0 1 : Fin Tag.E8.rank → ℤ) := CertificateChecks.Batch1952.e8chainRoot13_values_13.1
   have hc12 : CFSG.RankThree.E6.chainRoot e8chain13 1 2 =
-      (Pi.single 2 1 : Fin Tag.E8.rank → ℤ) := e8chainRoot13_values.2.1
+      (Pi.single 2 1 : Fin Tag.E8.rank → ℤ) := CertificateChecks.Batch1952.e8chainRoot13_values_13.2.1
   have h01 : sigmaRootE8 ((coxeterSystem .E8).wordProd (frameWordE8 i)) 0 1 =
       wordAct .E8 (frameWordE8 i) (Pi.single 0 1) := by
     rw [sigmaRootE8_eq_smul, hc01, TableBExc.wordProd_smul]

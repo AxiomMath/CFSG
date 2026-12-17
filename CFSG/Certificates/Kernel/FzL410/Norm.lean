@@ -4,6 +4,9 @@ public import Certificates.Data.FzL410Norm
 public import Certificates.Data.Kernel.FzL410.Codes
 import Mathlib.Tactic.Abel
 import Mathlib.Tactic.Ring.RingNF
+import CFSG.Mathlib.Data.Nat.Init
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.Data.ZMod.Basic
 
 @[expose] public section
 
@@ -28,13 +31,8 @@ theorem dec_cmp : ∀ p : A, dec (cmp p) = p := by decide
 
 theorem cmp_dec : ∀ k, k < 64 → cmp (dec k) = k := by decide
 
-theorem nA (a b : ℕ) : Nat.add a b = a + b := rfl
-theorem nM (a b : ℕ) : Nat.mul a b = a * b := rfl
-theorem nD (a b : ℕ) : Nat.div a b = a / b := rfl
-theorem nMod (a b : ℕ) : Nat.mod a b = a % b := rfl
-
 theorem spr_eq (k : ℕ) : spr k = enc (dec k) := by
-  simp only [spr, enc, dec, ZMod.val_natCast, nA, nM, nD, nMod]
+  simp only [spr, enc, dec, ZMod.val_natCast, CFSG.r_add, CFSG.r_mul, CFSG.ndiv_eq, CFSG.nmod_eq]
   omega
 
 theorem spr_cmp (p : A) : spr (cmp p) = enc p := by rw [spr_eq, dec_cmp]
@@ -85,7 +83,7 @@ theorem mul_le' {x y m n : ℕ} (hx : x < m + 1) (hy : y < n + 1) : x * y ≤ m 
 theorem nrm_eq {s S1 S2 S3 S4 : ℕ} (hs : s = S1 + 256 * S2 + 65536 * S3 + 16777216 * S4)
     (h1 : S1 < 256) (h2 : S2 < 255) (h3 : S3 < 255) :
     nrm s = S1 % 4 + 256 * (S2 % 4) + 65536 * (S3 % 2) + 16777216 * (S4 % 2) := by
-  simp only [nrm, nA, nM, nD, nMod]
+  simp only [nrm, CFSG.r_add, CFSG.r_mul, CFSG.ndiv_eq, CFSG.nmod_eq]
   omega
 
 theorem evS_nat {A1 B1 C1 D1 A2 B2 C2 D2 A3 B3 C3 D3 A4 B4 C4 D4 K1 K2 K3 K4 : ℕ}
@@ -104,7 +102,7 @@ theorem evS_nat {A1 B1 C1 D1 A2 B2 C2 D2 A3 B3 C3 D3 A4 B4 C4 D4 K1 K2 K3 K4 : �
   have d2 : (K1 + 256 * K2 + 65536 * K3 + 16777216 * K4) / 256 % 256 = K2 := by omega
   have d3 : (K1 + 256 * K2 + 65536 * K3 + 16777216 * K4) / 65536 % 256 = K3 := by omega
   have d4 : (K1 + 256 * K2 + 65536 * K3 + 16777216 * K4) / 16777216 = K4 := by omega
-  simp only [evS, nA, nM, nD, nMod]
+  simp only [evS, CFSG.r_add, CFSG.r_mul, CFSG.ndiv_eq, CFSG.nmod_eq]
   rw [d1, d2, d3, d4]
   have := mul_le' (m := 3) (n := 3) hK1 hA1
   have := mul_le' (m := 3) (n := 3) hK2 hA2
@@ -302,17 +300,14 @@ theorem card_cnt (P : A → Prop) [DecidablePred P] (f : ℕ → Bool)
   · intro p _
     exact dec_cmp p
 
-theorem v1_4 : (1 : ZMod 4).val = 1 := rfl
-theorem v1_2 : (1 : ZMod 2).val = 1 := rfl
-
 theorem ev_e1 (a b c d : A) : ev a b c d e1 = a := by
-  simp only [ev, e1, v1_4, ZMod.val_zero, one_smul, zero_smul, add_zero]
+  simp only [ev, e1, CFSG.v1_4, ZMod.val_zero, one_smul, zero_smul, add_zero]
 theorem ev_e2 (a b c d : A) : ev a b c d e2 = b := by
-  simp only [ev, e2, v1_4, ZMod.val_zero, one_smul, zero_smul, add_zero, zero_add]
+  simp only [ev, e2, CFSG.v1_4, ZMod.val_zero, one_smul, zero_smul, add_zero, zero_add]
 theorem ev_r1 (a b c d : A) : ev a b c d r1 = c := by
-  simp only [ev, r1, v1_2, ZMod.val_zero, one_smul, zero_smul, add_zero, zero_add]
+  simp only [ev, r1, CFSG.val_one2, ZMod.val_zero, one_smul, zero_smul, add_zero, zero_add]
 theorem ev_r2 (a b c d : A) : ev a b c d r2 = d := by
-  simp only [ev, r2, v1_2, ZMod.val_zero, one_smul, zero_smul, zero_add]
+  simp only [ev, r2, CFSG.val_one2, ZMod.val_zero, one_smul, zero_smul, zero_add]
 
 theorem rho_e1 : rho e1 = e2 := by decide
 theorem rho_e2 : rho e2 = -(e1 + e2) := by decide
@@ -500,12 +495,12 @@ theorem psiCodes_eq : psiCodes = psiCands.map encP := by decide
 
 theorem encP_mod (ψ : A × A) : Nat.mod (encP ψ) 4294967296 = enc ψ.1 := by
   have := enc_lt ψ.1
-  rw [nMod, encP]
+  rw [nmod_eq, encP]
   omega
 
 theorem encP_div (ψ : A × A) : Nat.div (encP ψ) 4294967296 = enc ψ.2 := by
   have := enc_lt ψ.1
-  rw [nD, encP]
+  rw [ndiv_eq, encP]
   omega
 
 theorem stageB_of (h : stageBB = true) : StageB := by

@@ -2,6 +2,10 @@ module
 
 public import CFSG.RankThree.PartTwo.Sec19.SeitzTrialityPairUnitary
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.SL2ModulesCount
+import CFSG.Mathlib.Data.Fin.Basic
+import CFSG.Mathlib.Data.Nat.Factorial.NatCast
+import CFSG.Mathlib.Order.Hom.PowersetCard
+import CFSG.Shared.Mathlib.Data.Nat.Factorial.NatCast
 
 public section
 
@@ -69,13 +73,13 @@ private lemma eq_zero_or_eq_single_of_le_single (j : ι) (z : ι → Fin 2)
       exact h0 (funext hcon)
     obtain ⟨i, hi⟩ := hex
     have hzi : z i = 1 := by
-      rcases fin2_cases (z i) with h | h
+      rcases fin_two_cases (z i) with h | h
       · exact absurd h hi
       · exact h
     have hd : (Pi.single j (1 : Fin 2) : ι → Fin 2) i = 1 := by
       have hle := hz i
       rw [hzi] at hle
-      rcases fin2_cases ((Pi.single j (1 : Fin 2) : ι → Fin 2) i) with h | h
+      rcases fin_two_cases ((Pi.single j (1 : Fin 2) : ι → Fin 2) i) with h | h
       · rw [h] at hle; simp at hle
       · exact h
     have hij : i = j := by
@@ -90,7 +94,7 @@ private lemma eq_zero_or_eq_single_of_le_single (j : ι) (z : ι → Fin 2)
       exact hzi
     · rw [Pi.single_eq_of_ne hk]
       have hle := hz k
-      rcases fin2_cases (z k) with h | h
+      rcases fin_two_cases (z k) with h | h
       · exact h
       · rw [h, Pi.single_eq_of_ne hk] at hle
         simp at hle
@@ -207,7 +211,7 @@ private lemma model_024 (x y : F) (_hx : x ≠ 0) (hxy : x * y ^ 4 ≠ y * x ^ 4
       intro hzero
       have hXY : algebraMap F E (x ^ 4 * y) = algebraMap F E (x * y ^ 4) := by
         rw [map_mul, map_mul, map_pow, map_pow]
-        rw [← sub_eq_zero, sub_eq_add_neg, neg_eq_self_of_charTwo E, hzero]
+        rw [← sub_eq_zero, sub_eq_add_neg, Quasithin.InvolMat.neg_eq_self E, hzero]
       have hEq : x ^ 4 * y = x * y ^ 4 := (algebraMap F E).injective hXY
       rw [mul_comm (x ^ 4) y] at hEq
       exact hxy hEq.symm
@@ -563,7 +567,7 @@ private lemma plane_P_ne_zero (E : Type*) [Field E] [CharP E 2] [Algebra F E] [F
       have h := Polynomial.card_le_degree_of_subset_roots hS_sub_roots
       rw [hp_deg] at h
       exact h
-    obtain ⟨ω, hω⟩ := CFSG.RankThree.PartTwo.Sec19.NF5Pair.exists_omega (F := F)
+    obtain ⟨ω, hω⟩ := u4_exists_cube_root (F := F)
       (by rw [Nat.card_eq_fintype_card, hF]; norm_num)
     have hsq : ω ^ 2 = ω + 1 := by
       have h1 : ω ^ 2 + ω = 1 := by

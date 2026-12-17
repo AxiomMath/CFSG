@@ -2,6 +2,8 @@ module
 
 public import CFSG.Quasithin.H13.L32ASk2
 public import CFSG.Quasithin.H13.L32A773o
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
 
 public section
 
@@ -20,7 +22,7 @@ theorem setting147_hz (h : Hyp147 G T L V) (h12213 : Stmt12_2_13) (h13322 : Stmt
   obtain ⟨-, hV1c, hTN⟩ := hT
   have hV1 : Nat.card (fsuV1 T V) = 2 := by rw [hV1c, pow_one]
   have hHN : L32A.hz T V = Subgroup.normalizer (fsuV1 T V : Set G) :=
-    (L32A.normalizer_eq_centralizer_of_card_two hV1).symm
+    (CFSG.normalizer_eq_centralizer_of_card_two hV1).symm
   refine ⟨h, ⟨⟨?_, ?_⟩, hHN.le, ?_⟩⟩
   · rw [hHN]
     exact sup_le ((oTwoUpper_le _).trans inf_le_right) hTN
@@ -47,9 +49,9 @@ theorem le_normalizer_of_cComp_eq {H K : Subgroup G} (hC : cComp H = {K}) :
   have hK : K ∈ cComp H := by rw [hC]; rfl
   have h1 := cComp_map_mulEquiv (MulAut.conj g) hK
   have h2 : H.map (MulAut.conj g).toMonoidHom = H :=
-    conjSub_eq_self_iff.mpr (Subgroup.le_normalizer hg)
+    ASVolI.burnsideF437_conjSub_eq_iff.mpr (Subgroup.le_normalizer hg)
   rw [h2, hC] at h1
-  exact conjSub_eq_self_iff.mp h1
+  exact ASVolI.burnsideF437_conjSub_eq_iff.mp h1
 
 theorem oTwoUpper_eq_of_cComp_eq {H K T : Subgroup G} (hC : cComp H = {K}) (hHK : H = K ⊔ T)
     (hT : IsPGroup 2 T) : oTwoUpper H = K := by
@@ -62,27 +64,10 @@ theorem oTwoUpper_eq_of_cComp_eq {H K T : Subgroup G} (hC : cComp H = {K}) (hHK 
     obtain ⟨a, ha, p, hp, rfl⟩ := (F1.mem_sup_iff_exists_mul_of_normalizes hTK).1 hx
     obtain ⟨k, hk⟩ := hT ⟨p, hp⟩
     have hk' : p ^ 2 ^ k = 1 := by simpa using congrArg Subtype.val hk
-    obtain ⟨x', hx', hxe⟩ := A4.exists_pow_mul_eq ha (hTK hp) (2 ^ k)
+    obtain ⟨x', hx', hxe⟩ := GroupTheory.CoprimeActionSupport.exists_pow_eq_mul_pow ha (hTK hp) (2 ^ k)
     exact ⟨k, by rw [hxe, hk', mul_one]; exact hx'⟩
   · calc K = oTwoUpper K := (oTwoUpper_eq_of_perfect_F9 hK.2.1).symm
       _ ≤ oTwoUpper H := oTwoUpper_mono (hHK ▸ le_sup_left)
-
-omit [Finite G] in
-theorem le_normalizer_of_comm {U X Y : Subgroup G} (hab : ∀ x ∈ U, ∀ y ∈ U, x * y = y * x)
-    (hXU : X ≤ U) (hYU : Y ≤ U) : X ≤ Subgroup.normalizer (Y : Set G) := by
-  intro x hx
-  rw [Subgroup.mem_normalizer_iff]
-  intro y
-  constructor
-  · intro hy
-    rw [hab x (hXU hx) y (hYU hy), mul_inv_cancel_right]
-    exact hy
-  · intro hy
-    have h1 : x * y * x⁻¹ ∈ U := hYU hy
-    have hyU : y ∈ U := by
-      have := U.mul_mem (U.mul_mem (U.inv_mem (hXU hx)) h1) (hXU hx)
-      simpa [mul_assoc] using this
-    rwa [hab x (hXU hx) y hyU, mul_inv_cancel_right] at hy
 
 omit [Finite G] in
 theorem isIndecOnSection_of_isL24Section {K U U₀ D : Subgroup G} (hL24 : IsL24Section K U U₀)
@@ -106,7 +91,7 @@ theorem isIndecOnSection_of_isL24Section {K U U₀ D : Subgroup G} (hL24 : IsL24
     have hBK : ∀ b ∈ B, ∀ k ∈ K, k * b * k⁻¹ * b⁻¹ ∈ D := by
       intro b hb k hk
       have hbU : b ∈ ((A ⊔ U₀ : Subgroup G) : Set G) := by rw [hAU₀]; exact hBU hb
-      rw [Subgroup.coe_mul_of_left_le_normalizer_right _ _ (le_normalizer_of_comm hab hAU hU₀U)]
+      rw [Subgroup.coe_mul_of_left_le_normalizer_right _ _ (le_normalizer_of_le_comm hab hAU hU₀U)]
         at hbU
       obtain ⟨a, ha, c, hcU, rfl⟩ := hbU
       have hka : k * a * k⁻¹ ∈ A := (Subgroup.mem_normalizer_iff.mp (hKA hk) a).mp ha
@@ -123,7 +108,7 @@ theorem isIndecOnSection_of_isL24Section {K U U₀ D : Subgroup G} (hL24 : IsL24
       rw [Subgroup.commutator_le]
       intro u hu k hk
       have hu' : u ∈ ((A ⊔ B : Subgroup G) : Set G) := by rw [hABs]; exact hu
-      rw [Subgroup.coe_mul_of_left_le_normalizer_right _ _ (le_normalizer_of_comm hab hAU hBU)]
+      rw [Subgroup.coe_mul_of_left_le_normalizer_right _ _ (le_normalizer_of_le_comm hab hAU hBU)]
         at hu'
       obtain ⟨a, ha, b, hb, rfl⟩ := hu'
       have hka : k * a⁻¹ * k⁻¹ ∈ A :=
@@ -144,9 +129,9 @@ theorem isIndecOnSection_of_isL24Section {K U U₀ D : Subgroup G} (hL24 : IsL24
     exact le_antisymm (le_inf (hBU.trans hUA) le_rfl) inf_le_right
   intro A B hDA hDB hAU hBU hKA hKB hAB hABs
   rcases hL24.eq_or_eq (D := A ⊔ U₀) le_sup_right (sup_le hAU hU₀U)
-    (le_normalizer_sup_of hKA hKU₀) with hA | hA
+    (Ch4.CentK.le_normalizer_sup_centKU5 hKA hKU₀) with hA | hA
   · rcases hL24.eq_or_eq (D := B ⊔ U₀) le_sup_right (sup_le hBU hU₀U)
-      (le_normalizer_sup_of hKB hKU₀) with hB | hB
+      (Ch4.CentK.le_normalizer_sup_centKU5 hKB hKU₀) with hB | hB
     · exfalso
       apply hlt
       rw [← hABs]
@@ -208,7 +193,7 @@ theorem L32A.thm14_7_63_of (h12213 : Stmt12_2_13)
   have hUe := L32A.isElemAbelian_fsuU_of h hMod
   refine L32A.isIndecOnSection_of_isL24Section hL24 hV1U (centralizerMod_le_left _ _ _)
     ((oTwoUpper_le _).trans (L32A.hz_le_normalizer_u0 h hMod)) (fun c hc k hk => ?_)
-    (fun x hx y hy => F7.isElemAbelian_comm hUe hx hy) hUK
+    (fun x hx y hy => StandardType.a8nr_comm_of_mem hUe hx hy) hUK
   have h1 := ((L32A.mem_u0_iff h hMod).mp hc).2 k hk
   exact h1
 

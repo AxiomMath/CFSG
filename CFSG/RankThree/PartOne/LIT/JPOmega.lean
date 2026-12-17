@@ -4,6 +4,7 @@ public import CFSG.RankThree.PartOne.LIT.JPOmegaMatrices
 public import CFSG.RankThree.PartOne.LIT.CohomologyBasic
 public import CFSG.RankThree.PartOne.LIT.OrthogonalTransport
 public import Mathlib.FieldTheory.Finite.Basic
+import CFSG.Mathlib.Algebra.Field.Defs
 
 public section
 
@@ -68,13 +69,13 @@ theorem jp_omega_cocycle (hp : 7 ≤ p) {V : Type*} [AddCommGroup V] [Module (ZM
       ρ y (b : V) = ((θ.symm (((y : GL (Fin 3) (ZMod p)) : Matrix (Fin 3) (Fin 3) (ZMod p)) *ᵥ
         θ b) : B) : V))
     (hq : ∀ y v, ρ y v - v ∈ B) {v₁ : V}
-    (ht : ρ ⟨dGL 4 (four_ne_zero' (two_ne_zero_of_seven hp)),
+    (ht : ρ ⟨dGL 4 (four_ne_zero_of_two_ne_zero (two_ne_zero_of_seven hp)),
       dGL_four_mem_omega (two_ne_zero_of_seven hp)⟩ v₁ = v₁) :
     ∃ e : ZMod p, ∀ s : ZMod p,
       θ ⟨ρ ⟨uGL s, uGL_mem_omega (two_ne_zero_of_seven hp) s⟩ v₁ - v₁, hq _ _⟩ =
         ![s * e, 0, 0] := by
   have h2 := two_ne_zero_of_seven hp
-  have h4 := four_ne_zero' h2
+  have h4 := four_ne_zero_of_two_ne_zero h2
   let ũ : ZMod p → omegaGL (splitFormK (ZMod p)) := fun s => ⟨uGL s, uGL_mem_omega h2 s⟩
   let t : omegaGL (splitFormK (ZMod p)) := ⟨dGL 4 h4, dGL_four_mem_omega h2⟩
   have hadd_mul : ∀ s r, ũ (s + r) = ũ s * ũ r := fun s r =>
@@ -207,7 +208,7 @@ theorem jp_omega_standard (hp : 7 ≤ p)
     (hq : ∀ y v, ρ y v - v ∈ B) (v₀ : V) :
     ∃ v : V, v - v₀ ∈ B ∧ ∀ y, ρ y v = v := by
   have h2 := two_ne_zero_of_seven hp
-  have h4 := four_ne_zero' h2
+  have h4 := four_ne_zero_of_two_ne_zero h2
   have hpp : p.Prime := Fact.out
   let Ω := omegaGL (splitFormK (ZMod p))
   let ũ : ZMod p → Ω := fun s => ⟨uGL s, uGL_mem_omega h2 s⟩

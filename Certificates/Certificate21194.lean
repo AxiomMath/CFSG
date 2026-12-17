@@ -10,7 +10,6 @@ import CFSG.Certificates.Kernel.Common.ForallChunks
 public import CFSG.Certificates.Kernel.Misc.Coset.PG
 public import Certificates.Data.Kernel.Bounds.TableFact
 public import Mathlib
-import CFSG.Certificates.Kernel.BfsPinSound
 import CFSG.Certificates.Kernel.HeModelKSound
 import CFSG.Certificates.Kernel.HexaKSound
 import CFSG.Certificates.Kernel.J2ModelKSound

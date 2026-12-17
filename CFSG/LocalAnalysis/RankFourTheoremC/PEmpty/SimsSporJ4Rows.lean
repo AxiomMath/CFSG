@@ -1,9 +1,8 @@
 module
 
 public import CFSG.LocalAnalysis.RankFourTheoremC.PEmpty.SimsSporJ4Cent
-public import Certificates.Certificate40360
-public import Certificates.Certificate40361
 public import Certificates.Certificate40362
+import Certificates.Kernel.J4Row.Glue
 
 public section
 
@@ -22,7 +21,7 @@ theorem card_duad_comm_row31_row43 :
 
 theorem row_J4_31 :
     KFactSporLocalRow .J4 31 := by
-  obtain ⟨⟨z, u, L, hR⟩, hcol_lt, hπ, hone, h4, h11, hce⟩ := Certificates.certificate40360
+  obtain ⟨⟨z, u, L, hR⟩, hcol_lt, hπ, hone, h4, h11, hce⟩ := CertificateChecks.KernelJ4Row.facts31
   exact row_of_rowFacts (ce := 8) (gam := 10) hR hcol_lt hπ hone h4 h11 hce
     card_duad_comm_row31_row43.1
     (show Nat.Prime 31 by norm_num) (show 31 ≠ 2 by norm_num) (show 0 < 10 by norm_num)
@@ -34,7 +33,7 @@ theorem row_J4_31 :
 
 theorem row_J4_43 :
     KFactSporLocalRow .J4 43 := by
-  obtain ⟨⟨z, u, L, hR⟩, hcol_lt, hπ, hone, h4, h11, hce⟩ := Certificates.certificate40361
+  obtain ⟨⟨z, u, L, hR⟩, hcol_lt, hπ, hone, h4, h11, hce⟩ := CertificateChecks.KernelJ4Row.facts43
   exact row_of_rowFacts (ce := 4) (gam := 14) hR hcol_lt hπ hone h4 h11 hce
     card_duad_comm_row31_row43.2
     (show Nat.Prime 43 by norm_num) (show 43 ≠ 2 by norm_num) (show 0 < 14 by norm_num)

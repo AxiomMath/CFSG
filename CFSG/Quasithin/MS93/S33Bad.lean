@@ -2,6 +2,8 @@ module
 
 public import CFSG.Quasithin.MS93.S33LamW
 public import CFSG.Quasithin.MS93.S38OffDbl
+import CFSG.Shared.Mathlib.FieldTheory.Normal.Defs_7
+import CFSG.Shared.Quasithin.MS93.SkHyp_2
 
 public section
 
@@ -81,7 +83,7 @@ theorem commutator_le_of_offData (h : PUHyp M T L) (hD : XOffData M T)
         Subgroup.centralizer (XM (puAmalgam h.le) (baseA _) : Set _) := by
       rw [hYY'] at hYX
       exact hYX ⟨y, hy, rfl⟩
-    rw [← hgμ, xm_smul, PU.centralizer_map_mulEquiv] at hy'
+    rw [← hgμ, xm_smul, centralizer_map_mulEquiv_toMonoidHom] at hy'
     exact (Subgroup.mem_map_iff_mem (MulAut.conj g).injective).1 hy'
   have hcomm := imM_commutator_pre h hμ hET
   have hR : critR (puAmalgam h.le) (baseA _) α' =
@@ -98,7 +100,7 @@ theorem commutator_le_of_offData (h : PUHyp M T L) (hD : XOffData M T)
         Subgroup.centralizer (critR (puAmalgam h.le) (baseA _) α' : Set _) := by
       rw [hYY'] at hYR
       exact hYR ⟨y, hy, rfl⟩
-    rw [hR, PU.centralizer_map_mulEquiv] at hy'
+    rw [hR, centralizer_map_mulEquiv_toMonoidHom] at hy'
     exact (Subgroup.mem_map_iff_mem (MulAut.conj g).injective).1 hy'
   have hYqle : pre h.le (Y.map (MulAut.conj g⁻¹).toMonoidHom) ≤
       pre h.le (XM (puAmalgam h.le) (g⁻¹ • baseA _)) ⊔ pCoreOf 2 M := fun y hy =>
@@ -107,7 +109,7 @@ theorem commutator_le_of_offData (h : PUHyp M T L) (hD : XOffData M T)
       Subgroup.normalizer (Xq M : Set G) := hFT.trans (h.le.trans (le_normalizer_Xq M))
   have hQ : pCoreOf 2 M ≤ Subgroup.centralizer (Xq M : Set G) := by
     rw [← Subgroup.le_centralizer_iff]
-    exact (PU.omegaOneCenterOf_le_centerOf _).trans inf_le_right
+    exact (RankThree.PartTwo.Sec15.SimsBaumann.sbred_omegaOneCenterOf_le _).trans inf_le_right
   have h1 : ⁅Z0q M T, pre h.le (Y.map (MulAut.conj g⁻¹).toMonoidHom)⁆ ≤
       ⁅Xq M, pre h.le (XM (puAmalgam h.le) (g⁻¹ • baseA _))⁆ :=
     calc ⁅Z0q M T, pre h.le (Y.map (MulAut.conj g⁻¹).toMonoidHom)⁆

@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.AGLEmbeddingD2.L34Three
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.PerfectSchreier
 public import CFSG.LocalAnalysis.AGLEmbedding.OneSmallGEVIaL34PU
 public import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.SmallThreeOrders
+import CFSG.Mathlib.Data.Nat.Factorization.Defs
 
 public section
 
@@ -188,13 +189,6 @@ theorem D2AlmostSimple.l34BlockFacts
 
 end Theorem
 
-theorem factorization_20160_three : (20160 : ℕ).factorization 3 = 2 := by
-  have h2 : 2 ≤ (20160 : ℕ).factorization 3 :=
-    (Nat.prime_three.pow_dvd_iff_le_factorization (by norm_num)).1 (by norm_num)
-  have h3 : ¬ 3 ≤ (20160 : ℕ).factorization 3 := fun h =>
-    absurd ((Nat.prime_three.pow_dvd_iff_le_factorization (by norm_num)).2 h) (by norm_num)
-  omega
-
 theorem D2AlmostSimple.card_dvd_seventytwo_of_l34 (hI : KFactL34Inner)
     {d : TauCeti.ValidLieTypeIndex} (hd : IsL34Index d) {X : Type} [Group X] [Finite X]
     {R : Sylow 3 X} {A X₀ K : Subgroup X} (hK : D2AlmostSimple 3 X R A X₀ K)
@@ -315,8 +309,8 @@ theorem D2Escape.l34ResidueData (hI : KFactL34Inner) (hNO : KFactL34NotOrthogona
       hesc.maxTwoLocal_H.2 _
         ⟨C, hC1, (CFSG.RankThreeCoreUniqueness.Helpers.pCoreOf_isPGroup 2 (H ⊓ M)).to_le hCU,
           rfl⟩ hHC
-    have h1 := CFSG.LieType.BorelTits.normalizer_le_normalizer_map_of_characteristic
-      (H := pCoreOf 2 (H ⊓ M)) (C.subgroupOf (pCoreOf 2 (H ⊓ M)))
+    have h1 := Holt.General.NoRelevant.normalizer_le_normalizer_map
+      (M := pCoreOf 2 (H ⊓ M)) (C.subgroupOf (pCoreOf 2 (H ⊓ M)))
     rw [Subgroup.map_subgroupOf_eq_of_le hCU] at h1
     have hNH : Subgroup.normalizer (pCoreOf 2 (H ⊓ M) : Set G) ≤ H := h1.trans hNC.le
     have hmaxX := hK.eq_or_eq_top_of_l34 hI hd he hAK

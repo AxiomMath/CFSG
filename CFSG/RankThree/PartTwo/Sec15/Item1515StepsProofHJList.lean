@@ -13,6 +13,8 @@ public import CFSG.RankThree.PartTwo.Sec15.Item1515StepsProofFactor
 public import CFSG.RankThree.PartTwo.Sec15.Item1515StepsProofPoints
 public import CFSG.Sporadic.J2
 public import CFSG.Foundations.FactPrime
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Mathlib.GroupTheory.Coset.Card
 
 public section
 
@@ -187,11 +189,6 @@ theorem not_sq_dvd_small {N : ℕ} (hN : N = 60 ∨ N = 1080) {p : ℕ} (hp : p.
   · exact h1 hd
   · exact h2 hd
 
-theorem isSimpleGroup_of_mulEquiv_J2 {X : Type*} [Group X]
-    (φ : X ≃* CFSG.Blueprint.NativeSporadic.J2) : IsSimpleGroup X := by
-  have : IsSimpleGroup CFSG.Blueprint.NativeSporadic.J2 := CFSG.Sporadic.J2.isSimpleGroup_J2
-  exact φ.isSimpleGroup
-
 theorem not_isLThreeEpsAt_of_card_j2 {X : Type} [Group X] (hX : Nat.card X = 604800) (p f : ℕ)
     [Fact p.Prime] : ¬ IsLThreeEpsAt X p f :=
   KFacts.KS14.not_isLThreeEpsAt_of_card hX
@@ -258,7 +255,7 @@ theorem step1515HJList_of
       Y = (Y ⊓ L) ⊔ CFSG.Open.pCoreOf 2 Y →
       Y = (Y ⊓ L) ⊔ CFSG.Open.pCoreOf 2 Y ∧ L = (L ⊓ Y) ⊔ CFSG.Open.pCoreOf 2 L := by
     rintro ⟨φY⟩ hYL
-    have hs : IsSimpleGroup (↥Y ⧸ CFSG.pCore 2 ↥Y) := isSimpleGroup_of_mulEquiv_J2 φY
+    have hs : IsSimpleGroup (↥Y ⧸ CFSG.pCore 2 ↥Y) := Ronan148J.isSimpleGroup_of_mulEquiv_j2 φY
     refine ⟨hYL, ?_⟩
     have hLK := eq_sup_theta_of_cover inf_le_right inf_le_left hYL hs hY4.2.2.2.1
       (by rw [hLJ, Nat.card_congr φY.toEquiv, hJc])
@@ -296,20 +293,20 @@ theorem step1515HJList_of
       · rw [card_of_isTripleCover h6, card_alternatingGroup_six]
         simp
       · obtain ⟨φ⟩ := h5
-        rw [Nat.card_congr φ.toEquiv, card_alternatingGroup_five]
+        rw [Nat.card_congr φ.toEquiv, card_alternatingGroup_fin_five]
         simp
     · rcases h3 with h3 | hφ | ⟨_, hφ⟩
-      · rw [card_of_isTripleCover h3, CFSG.Sporadic.ON.card_ON]
+      · rw [card_of_isTripleCover h3, CFSG.Sporadic.ON.card_ON_eq]
         simp
       · obtain ⟨φ⟩ := hφ
-        rw [Nat.card_congr φ.toEquiv, card_alternatingGroup_seven]
+        rw [Nat.card_congr φ.toEquiv, card_alt7]
         simp
       · obtain ⟨φ⟩ := hφ
         rw [Nat.card_congr φ.toEquiv, card_projSL_three_seven]
         simp
     · exfalso
       have h1 := hptc c' L' hc' hL'
-      rw [Nat.card_congr φ7.toEquiv, card_alternatingGroup_seven] at h1
+      rw [Nat.card_congr φ7.toEquiv, card_alt7] at h1
       omega
     · exact (not_isLThreeEpsAt_of_card_j2 (hptc c' L' hc' hL') 2 (n * m) hε).elim
   have hX4' : ∀ X ∈ scriptY4 A (lB A), X ≤ L ⊓ Y →
@@ -394,11 +391,11 @@ theorem step1515HJList_of
         rw [card_of_isTripleCover h6, card_alternatingGroup_six]
       have heq := pPrimeCore_three_eq_pCore_two_of_not_sq_dvd hY4.2.2.2 hne
         fun p hp hp6 => hc ▸ not_sq_dvd_small (Or.inr rfl) hp hp6
-      exact Or.inr (Or.inl (isTripleCover_congr (QuotientGroup.quotientMulEquivOfEq heq) h6))
+      exact Or.inr (Or.inl (KFacts.KS14.isTripleCover_congr (QuotientGroup.quotientMulEquivOfEq heq) h6))
     ·
       obtain ⟨φ⟩ := h5
       have hc : Nat.card (↥Y ⧸ CFSG.pPrimeCore 3 ↥Y) = 60 := by
-        rw [Nat.card_congr φ.toEquiv, card_alternatingGroup_five]
+        rw [Nat.card_congr φ.toEquiv, card_alternatingGroup_fin_five]
       have heq := pPrimeCore_three_eq_pCore_two_of_not_sq_dvd hY4.2.2.2 hne
         fun p hp hp6 => hc ▸ not_sq_dvd_small (Or.inl rfl) hp hp6
       exact Or.inl ⟨(QuotientGroup.quotientMulEquivOfEq heq).symm.trans φ⟩
@@ -406,8 +403,8 @@ theorem step1515HJList_of
     rcases h3 with hON' | hφ | ⟨_, hφ⟩
     ·
       have heq := pPrimeCore_three_eq_pCore_two_of hY4.2.2.2 hne fun Z _ hZc hcop ⟨φ⟩ =>
-        hON _ Z hY4.2.2.2.1 hZc hcop (isTripleCover_congr φ.symm hON')
-      exact Or.inr (Or.inr (Or.inl (isTripleCover_congr (QuotientGroup.quotientMulEquivOfEq heq)
+        hON _ Z hY4.2.2.2.1 hZc hcop (KFacts.KS14.isTripleCover_congr φ.symm hON')
+      exact Or.inr (Or.inr (Or.inl (KFacts.KS14.isTripleCover_congr (QuotientGroup.quotientMulEquivOfEq heq)
         hON')))
     ·
       exfalso
@@ -418,7 +415,7 @@ theorem step1515HJList_of
             Nat.card (↥X ⧸ CFSG.pPrimeCore 3 ↥X) = 2520 := by
         intro X hX4 hXLY
         have hdY := card_quot_dvd_card_quot_two (hXLY.trans inf_le_right)
-        rw [Nat.card_congr φY.toEquiv, card_alternatingGroup_seven] at hdY
+        rw [Nat.card_congr φY.toEquiv, card_alt7] at hdY
         rcases hX4' X hX4 hXLY with h1 | h1 | h1 | h1
         · rw [h1] at hdY
           norm_num at hdY
@@ -444,7 +441,7 @@ theorem step1515HJList_of
   ·
     exfalso
     have h1 := hptc c' L' hc' hL'
-    rw [Nat.card_congr φ7.toEquiv, card_alternatingGroup_seven] at h1
+    rw [Nat.card_congr φ7.toEquiv, card_alt7] at h1
     omega
   ·
     exact (not_isLThreeEpsAt_of_card_j2 (hptc c' L' hc' hL') 2 (n * m) hε).elim

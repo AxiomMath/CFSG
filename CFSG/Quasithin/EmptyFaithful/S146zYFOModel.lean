@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.Vol2.F134LieOddModel
 public import CFSG.Quasithin.Vol2.F134LieOddMatrix
+import CFSG.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
 
 public section
 
@@ -27,7 +28,7 @@ include h
 theorem cube_eq_one_of_scalar {x : H} {c : Kˣ}
     (hc : (x : GL (Fin 3) K) = Matrix.GeneralLinearGroup.scalar (Fin 3) c) : c ^ 3 = 1 := by
   have := h.mono.det_eq_one x x.2
-  rw [hc, det_scalar] at this
+  rw [hc, det_scalar_val] at this
   exact Units.ext (by rw [Units.val_pow_eq_pow_val, this, Units.val_one])
 
 theorem pow_three_of_mem_scal {x : H} (hx : x ∈ scal H) : x ^ 3 = 1 := by

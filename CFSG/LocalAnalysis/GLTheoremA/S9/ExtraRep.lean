@@ -2,6 +2,11 @@ module
 
 public import CFSG.LocalAnalysis.GLTheoremA.S9.Inputs96
 public import CFSG.RankThree.GroupTheory.SteinbergCEExtraspecialMinusModule
+import CFSG.Mathlib.Combinatorics.Additive.FreimanHom
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.FieldTheory.Normal.Defs_2
 
 public section
 
@@ -329,21 +334,6 @@ section Key
 
 variable {G : Type} [Group G]
 
-theorem zpowers_cases {z g : G} (hz2 : z ^ 2 = 1) (hg : g ∈ Subgroup.zpowers z) :
-    g = 1 ∨ g = z := by
-  obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.1 hg
-  have hd : orderOf z ∣ 2 := orderOf_dvd_of_pow_eq_one hz2
-  rcases (Nat.dvd_prime Nat.prime_two).1 hd with h1 | h2
-  · rw [orderOf_eq_one_iff.1 h1, one_zpow]
-    exact Or.inl rfl
-  · rw [← zpow_mod_orderOf, h2]
-    have hk : k % ((2 : ℕ) : ℤ) = 0 ∨ k % ((2 : ℕ) : ℤ) = 1 := by omega
-    rcases hk with h | h
-    · left
-      rw [h, zpow_zero]
-    · right
-      rw [h, zpow_one]
-
 theorem key_lemma {Q : Subgroup G} {z : G} (hzN : z ∈ Subgroup.normalizer (Q : Set G))
     (hz2 : z ^ 2 = 1) (hQz : ⁅Q, Subgroup.zpowers z⁆ = Q) (u : ↥Q) :
     z * (u : G) * z * u ∈ ⁅Q, Q⁆ := by
@@ -388,7 +378,7 @@ theorem key_lemma {Q : Subgroup G} {z : G} (hzN : z ∈ Subgroup.normalizer (Q :
   have hle : ⁅Q, Subgroup.zpowers z⁆ ≤ Lz := by
     rw [Subgroup.commutator_le]
     intro a ha b hb
-    rcases zpowers_cases hz2 hb with h | h
+    rcases eq_one_or_eq_of_mem_zpowers_of_sq hz2 hb with h | h
     · rw [h, commutatorElement_one_right]
       exact Lz.one_mem
     · rw [h]
@@ -445,22 +435,6 @@ section Irred
 
 variable {G : Type} [Group G]
 
-theorem conj_mem_commutator {Q : Subgroup G} {w : G} (hw : w ∈ Subgroup.normalizer (Q : Set G))
-    {c : G} (hc : c ∈ ⁅Q, Q⁆) : w * c * w⁻¹ ∈ ⁅Q, Q⁆ := by
-  have hle : ⁅Q, Q⁆ ≤ (⁅Q, Q⁆).comap (MulAut.conj w).toMonoidHom := by
-    rw [Subgroup.commutator_le]
-    intro a ha b hb
-    rw [Subgroup.mem_comap]
-    have ha' : w * a * w⁻¹ ∈ Q := (Subgroup.mem_normalizer_iff.1 hw a).1 ha
-    have hb' : w * b * w⁻¹ ∈ Q := (Subgroup.mem_normalizer_iff.1 hw b).1 hb
-    have e : (MulAut.conj w).toMonoidHom ⁅a, b⁆ = ⁅w * a * w⁻¹, w * b * w⁻¹⁆ := by
-      simp only [MulEquiv.coe_toMonoidHom, MulAut.conj_apply]
-      simp only [commutatorElement_def]
-      group
-    rw [e]
-    exact Subgroup.commutator_mem_commutator ha' hb'
-  exact (Subgroup.mem_comap.1 (hle hc))
-
 theorem irr_of_minimal [Finite G] {q : ℕ} (hq : q.Prime) (hq2 : q ≠ 2) {Q T : Subgroup G} {z : G}
     (hzT : z ∈ T) (hzc : ∀ t ∈ T, z * t = t * z) (hz2 : z ^ 2 = 1)
     (_hTN : T ≤ Subgroup.normalizer (Q : Set G)) (hexp : ∀ g ∈ Q, g ^ q = 1)
@@ -483,7 +457,7 @@ theorem irr_of_minimal [Finite G] {q : ℕ} (hq : q.Prime) (hq2 : q ≠ 2) {Q T 
   have hΦX : Φ ≤ X := by
     rw [hΦ, Subgroup.commutator_le]
     intro a ha b hb
-    rcases zpowers_cases hz2 hb with h | h
+    rcases eq_one_or_eq_of_mem_zpowers_of_sq hz2 hb with h | h
     · rw [h, commutatorElement_one_right]
       exact X.one_mem
     · rw [h]
@@ -501,7 +475,7 @@ theorem irr_of_minimal [Finite G] {q : ℕ} (hq : q.Prime) (hq2 : q ≠ 2) {Q T 
       rw [Subgroup.mem_comap]
       have ha' : t * a * t⁻¹ ∈ X := (Subgroup.mem_normalizer_iff.1 (hXT ht) a).1 ha
       have hb' : t * b * t⁻¹ ∈ Subgroup.zpowers z := by
-        rcases zpowers_cases hz2 hb with h | h
+        rcases eq_one_or_eq_of_mem_zpowers_of_sq hz2 hb with h | h
         · rw [h, mul_one, mul_inv_cancel]
           exact Subgroup.one_mem _
         · rw [h]
@@ -778,16 +752,6 @@ section Count
 
 variable {G : Type} [Group G] [Finite G]
 
-omit [Finite G] in
-theorem mem_centralizer_pair_iff {t g : G} : g ∈ Subgroup.centralizer ({t} : Set G) ↔ t * g = g * t := by
-  constructor
-  · intro hg
-    exact Subgroup.mem_centralizer_iff.1 hg t (Set.mem_singleton t)
-  · intro h
-    exact Subgroup.mem_centralizer_iff.2 (fun k hk => by
-      rw [Set.mem_singleton_iff.1 hk]
-      exact h)
-
 theorem card_centralizer_eq {q : ℕ} (hq : q.Prime) (hq2 : q ≠ 2) {Q T : Subgroup G}
     (hexp : ∀ g ∈ Q, g ^ q = 1) [Module (ZMod q) (QA Q)] (hTN : T ≤ Subgroup.normalizer (Q : Set G))
     {t : G} (htT : t ∈ T) (ht2 : t ^ 2 = 1) :
@@ -845,7 +809,7 @@ theorem card_centralizer_eq {q : ℕ} (hq : q.Prime) (hq2 : q ≠ 2) {Q T : Subg
         rw [hx]
         exact h1
       obtain ⟨y, hyc, hyx⟩ := lift_fixed hq hq2 hexp hTN htT ht2 x hfix
-      have hyC : (y : G) ∈ C := ⟨y.2, mem_centralizer_pair_iff.2 hyc⟩
+      have hyC : (y : G) ∈ C := ⟨y.2, sixK_mem_cent_iff.2 hyc⟩
       refine ⟨⟨ψ ⟨y, hyC⟩, MonoidHom.mem_range.2 ⟨⟨y, hyC⟩, rfl⟩⟩, ?_⟩
       apply Subtype.ext
       show piQ Q y = e.1
@@ -865,18 +829,12 @@ section Glue
 variable {G : Type} [Group G] [Finite G]
 
 omit [Finite G] in
-theorem map_commutator_subtype_eq (Q : Subgroup G) :
-    (_root_.commutator ↥Q).map Q.subtype = ⁅Q, Q⁆ := by
-  show ((⁅(⊤ : Subgroup ↥Q), (⊤ : Subgroup ↥Q)⁆ : Subgroup ↥Q)).map Q.subtype = ⁅Q, Q⁆
-  rw [Subgroup.map_commutator, ← MonoidHom.range_eq_map, Subgroup.range_subtype]
-
-omit [Finite G] in
 theorem card_Q_eq (Q : Subgroup G) :
     Nat.card ↥Q = Nat.card (QA Q) * Nat.card ↥(⁅Q, Q⁆ : Subgroup G) := by
   have h1 := Subgroup.card_eq_card_quotient_mul_card_subgroup (_root_.commutator ↥Q)
   have h2 : Nat.card ↥((_root_.commutator ↥Q).map Q.subtype) = Nat.card ↥(_root_.commutator ↥Q) :=
     Subgroup.card_map_of_injective Q.subtype_injective
-  rw [map_commutator_subtype_eq] at h2
+  rw [map_commutator_subtype] at h2
   have h3 : Nat.card (QA Q) = Nat.card (↥Q ⧸ _root_.commutator ↥Q) :=
     Nat.card_congr (Additive.toMul : QA Q ≃ Group.Abelianization ↥Q)
   rw [h1, h2, h3]
@@ -907,12 +865,6 @@ theorem sq_eq_one_of_center {T : Subgroup G} {n : ℕ} (hT : IsExtraspecialTwo T
 end Glue
 
 section RepAt
-
-theorem two_ne_zero_zmod {q : ℕ} (hq : q.Prime) (hq2 : q ≠ 2) : (2 : ZMod q) ≠ 0 := by
-  intro h
-  have h2 : ((2 : ℕ) : ZMod q) = 0 := by exact_mod_cast h
-  rw [CharP.cast_eq_zero_iff (ZMod q) q] at h2
-  exact hq2 ((Nat.prime_dvd_prime_iff_eq hq Nat.prime_two).1 h2)
 
 theorem extraspecialRepAt_holds : CFSG.LocalAnalysis.GLTheoremA.ExtraspecialRepAt := by
   unfold CFSG.LocalAnalysis.GLTheoremA.ExtraspecialRepAt
@@ -1020,7 +972,7 @@ theorem faithful_of {q : ℕ} (hq : q.Prime) (hq2 : q ≠ 2) {Q T : Subgroup G} 
     obtain ⟨y, hyc, hyx⟩ := lift_fixed hq hq2 hexp hTN heT he2 x hfix
     have hyH : y ∈ H := by
       rw [hH, Subgroup.mem_subgroupOf]
-      exact mem_centralizer_pair_iff.2 hyc
+      exact sixK_mem_cent_iff.2 hyc
     have hn : y⁻¹ * x ∈ _root_.commutator ↥Q := (piQ_eq_iff Q y x).1 hyx
     have := Subgroup.mul_mem_sup hyH hn
     simpa using this
@@ -1033,7 +985,7 @@ theorem faithful_of {q : ℕ} (hq : q.Prime) (hq2 : q ≠ 2) {Q T : Subgroup G} 
       rw [hHtop]
       exact Subgroup.mem_top _
     rw [hH, Subgroup.mem_subgroupOf] at hgQ
-    exact (mem_centralizer_pair_iff.1 hgQ).symm
+    exact (sixK_mem_cent_iff.1 hgQ).symm
   rw [hfaith, Subgroup.mem_bot] at hmem
   exact hmem
 
@@ -1457,16 +1409,6 @@ theorem neg_on_range {q : ℕ} {Q T : Subgroup G} [Module (ZMod q) (QA Q)]
   simp only [LinearMap.sub_apply, one_apply_eq_self, map_sub, repQ_sq_apply hTN he₀ he₀2]
   abel
 
-omit [Finite G] in
-theorem exists_ne_one_of_one_lt_card {Z : Subgroup G} (h : 1 < Nat.card ↥Z) :
-    ∃ e ∈ Z, e ≠ 1 := by
-  by_contra hcon
-  have hbot : Z = ⊥ := eq_bot_iff.2 (fun e he => by
-    by_contra hne
-    exact hcon ⟨e, he, hne⟩)
-  rw [hbot, Subgroup.card_bot] at h
-  norm_num at h
-
 theorem extraspecialRepCenterAt_holds : CFSG.LocalAnalysis.GLTheoremA.ExtraspecialRepCenterAt := by
   unfold CFSG.LocalAnalysis.GLTheoremA.ExtraspecialRepCenterAt
   intro G _ _ q T Q hq hq2 hT2 hZcard hZsq hV hexp hcl hTN hfaith
@@ -1521,7 +1463,7 @@ theorem extraspecialRepCenterAt_holds : CFSG.LocalAnalysis.GLTheoremA.Extraspeci
     obtain ⟨_, hA⟩ := (cenV0_mem_iff hTN W (g : G)).1 g.2
     exact hA w hw
   have hlow := cen_lower_bound hq hq2 hTN hV (cenV0 hTN W) hV0Z hcard4 he₀Z he₀2 he₀V W hW0 hWE
-  obtain ⟨h, hhV0, hh1⟩ := exists_ne_one_of_one_lt_card (by rw [hcard4]; norm_num)
+  obtain ⟨h, hhV0, hh1⟩ := WeakClosure81.wc85s0_exists_ne_one_of_one_lt_card (by rw [hcard4]; norm_num)
   have hhZ : h ∈ T ⊓ Subgroup.centralizer (T : Set G) := hV0Z hhV0
   have hh2 : h ^ 2 = 1 := hZsq h hhZ
   have hEh : cenE q hTN (cenV0 hTN W) hV0Z he₀Z ≤

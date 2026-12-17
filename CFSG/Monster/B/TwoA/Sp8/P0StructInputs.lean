@@ -148,3 +148,16 @@ namespace CFSG.Monster.B.TwoA.Sp8.WordRel
     relCheck ((gens.getD i []).map .lift) (lWord p.1 ++ tWord p.2)
 
 end CFSG.Monster.B.TwoA.Sp8.WordRel
+
+end
+
+namespace CFSG.KC.T8K
+open CFSG.Monster.B
+open CFSG.Monster.B.TwoA
+open CFSG.Monster.B.TwoA.Sp8
+open CFSG.Monster.B.TwoA.Sp8.WordRel
+set_option linter.unusedSectionVars false
+
+public theorem uProd_zero : uProd 0 = ([] : List XLetter) := by decide +kernel
+
+end CFSG.KC.T8K

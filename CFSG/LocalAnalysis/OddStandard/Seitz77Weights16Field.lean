@@ -28,10 +28,6 @@ theorem exists_ringEquiv (hF : Nat.card F = 16) : Nonempty (GF16 ≃+* F) := by
   have h2 : Fintype.card GF16 = 16 := by decide
   exact ⟨FiniteField.ringEquivOfCardEq (h2.trans h1.symm)⟩
 
-theorem nat_card_galoisField : Nat.card (GaloisField 2 4) = 16 := by
-  have := GaloisField.card 2 4 (by norm_num)
-  simpa using this
-
 theorem inv_eq_pow_fourteen {z : F} (hz : orderOf z = 15) : z⁻¹ = z ^ 14 := by
   have h : z * z ^ 14 = 1 := by
     rw [← pow_succ', show 14 + 1 = orderOf z by rw [hz]]

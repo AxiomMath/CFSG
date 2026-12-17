@@ -2,6 +2,9 @@ module
 
 public import CFSG.Quasithin.H13.L32AC41a
 public import CFSG.Quasithin.H13.L32AC32g
+import CFSG.Mathlib.GroupTheory.Solvable
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
+import CFSG.Shared.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
 
 public section
 
@@ -55,7 +58,7 @@ theorem sl2_relIndex_eq_three {A R : Subgroup (Matrix.SpecialLinearGroup (Fin 2)
       rcases hRr s hs with rfl | rfl
       · exact Or.inl rfl
       · exact Or.inr rfl
-    rw [hA, inf_top_eq, hcardR, Subgroup.card_top, L32NSet14.card_sl2] at hmul
+    rw [hA, inf_top_eq, hcardR, Subgroup.card_top, FFC.card_sl2_two] at hmul
     rw [hA]
     omega
   · have hinf : R ⊓ A = ⊥ := by
@@ -114,7 +117,7 @@ theorem isSolvable_szB1_l1T (hN1 : LieSylowOver3) (h1222 : Stmt12_2_2) (h1332 : 
     have hzS := hN hz
     obtain ⟨w, -, rfl⟩ := mem_modO2Image'.mp hz
     exact mem_normalizer_szB1 hzS (mk_mem_normalizer hKH (hKn w.2))
-  exact isSolvable_sup_of_le_normalizer' hBN (isSolvable_szB1_of S hK)
+  exact plumb_isSolvable_sup_of_le_normalizer hBN (isSolvable_szB1_of S hK)
     (isSolvable_l1T_star h1222 h1332 h1334 S)
 
 theorem mem_normalizer_L_of_solvable (h29 : Thm14_7_29) (S : Setting147 G T L V H)
@@ -132,7 +135,7 @@ theorem mem_nX_of (h1332 : Stmt13_3_2) (h1334 : A6.Stmt13_3_4) (S : Setting147 G
     {β : G} (hβH : β ∈ H) (hβL : β ∈ Subgroup.normalizer (L : Set G)) :
     β ∈ L32NSet14.nX T V := by
   have hVc : conjClosure (fsuV1 T V) L = V :=
-    (h1334 G T L V S.hyp.hyp.h13 (S.hyp.hyp1223 (stmt13_3_2_two_of h1332)).irrPlus).2.1
+    (h1334 G T L V S.hyp.hyp.h13 (S.hyp.hyp1223 (CFSG.Quasithin.H13.stmt13_3_2_two_of_stmt13_3_2 h1332)).irrPlus).2.1
   have hβ1 : β ∈ Subgroup.normalizer (fsuV1 T V : Set G) := S.hz.2.1 hβH
   refine ⟨?_, hβ1⟩
   rw [← hVc]

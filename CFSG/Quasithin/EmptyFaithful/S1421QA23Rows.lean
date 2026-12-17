@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.CatLeafProofLieOrder
 public import CFSG.Quasithin.EmptyFaithful.S1421QA22Main
+import CFSG.Shared.Quasithin.Background.A4Four_4
 
 public section
 
@@ -162,17 +163,6 @@ theorem IsL45.false_of_twoF4_small
   rcases hn with rfl | rfl <;> rcases hX.card with h' | h' <;> rw [h'] at hc <;> revert hc <;>
     decide
 
-theorem card_quot_sl35 {X : Type} [Group X] (h : IsSL3 5 X) :
-    Nat.card (X ⧸ Subgroup.center X) = 372000 := by
-  obtain ⟨K, _, _, hK, ⟨eK⟩⟩ := h
-  let e₁ : X ≃* Matrix.SpecialLinearGroup (Fin 3) K :=
-    eK.trans (specialLinearGroupEquivStatedSL 3 K).symm
-  let e₂ : X ⧸ Subgroup.center X ≃* Matrix.ProjectiveSpecialLinearGroup (Fin 3) K :=
-    QuotientGroup.congr _ _ e₁ (Subgroup.map_center_eq e₁)
-  rw [Nat.card_congr (e₂.trans (projectiveSpecialLinearGroupEquivStatedProj 3 K)).toEquiv,
-    CFSG.Timmesfeld.ClassicalOrders.card_statedProj_statedSL (by norm_num), hK]
-  decide
-
 theorem IsL45.false_of_sl3_five {X : Type} [Group X] (hX : IsL45 X) (b : Bool)
     (hb : IsSLEps3 b 5 X ∨ IsPSLEps3 b 5 1 X) : False := by
   have hZ := hX.center_eq_bot
@@ -201,7 +191,7 @@ theorem IsL45.false_of_sl3_five {X : Type} [Group X] (hX : IsL45 X) (b : Bool)
       norm_num at hN
       rcases hX.card with h' | h' <;> omega
   · rcases hb with hb | hb
-    · have h2 : Nat.card X = 372000 := by rw [← hcZ]; exact card_quot_sl35 hb
+    · have h2 : Nat.card X = 372000 := by rw [← hcZ]; exact H13.NotLie.card_sl35_quot hb
       rcases hX.card with h' | h' <;> omega
     · obtain ⟨-, -, -, -, hN⟩ := R3c6.psl3Data hb
       norm_num at hN
@@ -212,7 +202,7 @@ theorem IsL45.false_of_three (hS : FactSporadicOrders) (hM : Vol2.Ch11.SecB.Fact
   have hsimple := hX.simple
   rcases h with h7 | hHat7 | ⟨p, hp, h5, h8, hl2p⟩ | hl2sq | ⟨b, hb⟩ | hM22 | hHatM22 | hM23 |
       hJ1 | hJ2 | hJ4 | hHS | hRu | hcase4 | ⟨p, hp, h5, h8, hF, hE, hNat⟩
-  · have := Vol2.Ch11.SecA.card_alt7 h7
+  · have := H13.Ch4.L4314Row.card_alt7 h7
     rcases hX.card with h' | h' <;> omega
   · exact hX.false_of_isHat hHat7
   · obtain ⟨-, -, -, hN⟩ := R3c6.psl2Data hl2p
@@ -299,7 +289,7 @@ theorem Core3Ctx.false_of_isPSL_four_five
   have hX' := QA23.IsL45.of_isPSL hX
   rcases c.bender_cases hM hP h36 h312 h37 with ⟨n, hn, hK, hconc⟩ | ⟨f, -, hf3, hF⟩
   · obtain ⟨eB⟩ := Vol2.Ch11.SecA.modO2Image_quotEquiv c.lt_L.le
-    obtain ⟨eF⟩ := sl2Equiv_of_isL2Quot hK
+    obtain ⟨eF⟩ := QA24.sl2Equiv_of_isL2Quot hK
     have hD := Vol2.Ch11.SecA.barData_of_quot_SL2 hn (GaloisField.card 2 n (by omega))
       (eB.symm.trans eF)
     obtain ⟨a, ha⟩ := hD.card

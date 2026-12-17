@@ -38,7 +38,7 @@ open CFSG CFSG.Assembly CFSG.Blueprint.Chevalley
     Nat.card K = (2 ^ n) ^ 2 → (∀ c, σ c = c ^ (2 ^ n)) → p ∣ 2 ^ n + 1 →
       TwE6SCTorusInput K σ n p r₀
 
-private theorem ggKGRg_outdiagPrime_of_subset {p : ℕ} {R : Type} [Group R] {I : Set (MulAut R)}
+public theorem ggKGRg_outdiagPrime_of_subset {p : ℕ} {R : Type} [Group R] {I : Set (MulAut R)}
     (h : I ⊆ Set.range (MulAut.conj : R →* MulAut R)) : GGOutdiagPrime p R I :=
   fun _ hφ _ => h hφ
 

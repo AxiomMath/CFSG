@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.ONanP1ThreeLieDefs
 public import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.ONanP1ThreeLieWeakCore
 public import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.ONanCharPGenExc
+import CFSG.Mathlib.RingTheory.Ideal.Defs
 
 public section
 
@@ -55,7 +56,7 @@ private theorem exists_pGroup_weakCore_of_core_eq_top {K X : Type} [Group K] [Fi
   have hinj : ∀ x ∈ posUnipotent D, ψ x = 1 → x = 1 := by
     intro x hx hx1
     obtain ⟨k, hk⟩ := hU ⟨x, hx⟩
-    exact CharPGen.eq_one_of_mem_center_of_pow_prime_pow hcen (hker (MonoidHom.mem_ker.2 hx1))
+    exact eq_one_of_mem_center_of_pow_prime_pow hcen (hker (MonoidHom.mem_ker.2 hx1))
       (congrArg Subtype.val hk)
   exact ⟨(posUnipotent D).map ψ, hU.map ψ, weakCore_map_eq_top hp ψ hψ hinj hcore⟩
 

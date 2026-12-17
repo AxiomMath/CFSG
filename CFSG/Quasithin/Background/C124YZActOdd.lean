@@ -17,24 +17,10 @@ section Odd
 
 variable {m : ℕ}
 
-theorem natKer_odd (hodd : Odd m) :
-    Subgroup.zpowers (G6.allOnes m) ⊓ G6.coreMod m = ⊥ := by
-  rw [eq_bot_iff]
-  rintro x ⟨hz, hc⟩
-  rcases mem_zpowers_allOnes hz with h | h
-  · exact h
-  · exfalso
-    have hc' : G6.allOnes m ∈ G6.coreMod m := h ▸ hc
-    rw [G6.mem_coreMod] at hc'
-    have h1 : ∑ i : Fin m, Multiplicative.toAdd (G6.allOnes m) i = (m : ZMod 2) := by
-      simp [G6.allOnes]
-    rw [h1, ZMod.natCast_eq_zero_iff_even] at hc'
-    exact (Nat.not_even_iff_odd.2 hodd) hc'
-
 @[expose] noncomputable def dmEquivCore (hodd : Odd m) : DM m ≃* ↥(G6.coreMod m) :=
   (QuotientGroup.quotientMulEquivOfEq (show (FFModel.symDn m).ker.subgroupOf
       (FFModel.symDn m).sec = ⊥ by
-    rw [show (FFModel.symDn m).ker = ⊥ from natKer_odd hodd, Subgroup.bot_subgroupOf])).trans
+    rw [show (FFModel.symDn m).ker = ⊥ from Ch3z.zpowers_allOnes_inf_core_eq_bot hodd, Subgroup.bot_subgroupOf])).trans
     QuotientGroup.quotientBot
 
 end Odd
@@ -89,10 +75,10 @@ theorem transport_odd (E : Entry X T V L R m hV) (hodd : Odd m) (hm5 : 5 ≤ m)
     have h2 : β₁ u = 1 := (dmEquivCore hodd).map_eq_one_iff.1 h1
     have h3 := (hβ₀k u).1 h2
     have h4 : g (u : IntMod V hV) ∈ fixV (autI hV L) ⊓ commV (autI hV L) :=
-      ⟨apply_mem_fixV (hXsN hg) h3.1, hu⟩
+      ⟨fixV_apply_mem_of_mem_normalizer (hXsN hg) h3.1, hu⟩
     exact (dmEquivCore hodd).map_eq_one_iff.2 ((hβ₀k _).2 h4)
   obtain ⟨ι, hι, hιπ, hβe⟩ := exists_embedding_of_normalizer hLsXs (commV (autI hV L))
-    (fun g hg u hu => apply_mem_commV (hXsN hg) hu)
+    (fun g hg u hu => commV_apply_mem_of_mem_normalizer (hXsN hg) hu)
     (act := G6.coreAct m)
     (fun ρ hρ => G64.symCore_faithful (by omega) ρ fun x hx => by
       have := hρ ⟨x, hx⟩

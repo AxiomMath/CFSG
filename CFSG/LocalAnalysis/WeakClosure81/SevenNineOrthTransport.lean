@@ -479,7 +479,7 @@ private lemma commutator_not_le_conjSubgroup_pullback {X X' : Type*} [Group X] [
     Subgroup.map_mono (Subgroup.subgroupOf_mono L hle)
   have hLHS : ((⁅pullback e Y', S⁆).subgroupOf L).map e.toMonoidHom =
       ⁅Y'.subgroupOf L', S'.subgroupOf L'⁆ := by
-    rw [← CFSG.Timmesfeld.ARS.Restrict.commutator_subgroupOf (pullback_le e Y') hSL,
+    rw [← rcs_commutator_subgroupOf (pullback_le e Y') hSL,
       Subgroup.map_commutator, hYsub, hSmap]
   rw [hLHS, hmapB] at h1
   have h2 : (⁅Y'.subgroupOf L', S'.subgroupOf L'⁆).map L'.subtype ≤

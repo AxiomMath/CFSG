@@ -5,6 +5,8 @@ public import CFSG.LocalAnalysis.QuasithinUnique.Ch1.Vol2NativeLem125
 public import CFSG.LocalAnalysis.QuasithinUnique.Ch1.Vol2NativeFive
 public import CFSG.LocalAnalysis.QuasithinUnique.Ch1.A3Native36
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.L238FourSylow
+import CFSG.Shared.GroupTheory.ElementaryAbelianTransport_2
+import CFSG.Shared.Milestones.CL_LIT_SQTK_simple_listBase
 
 public section
 
@@ -17,28 +19,6 @@ open scoped commutatorElement
 section Local
 
 variable {G : Type} [Group G] [Finite G] {T M H S L D : Subgroup G} {n : ℕ}
-
-omit [Finite G] in
-theorem exam_pCore_ne_bot {s : G} (hs1 : s ≠ 1) (hs2 : s ^ 2 = 1) :
-    pCoreOf 2 (Subgroup.centralizer ({s} : Set G)) ≠ ⊥ := by
-  have hE := isElemAbelian_zpowers_of_sq_eq_one hs2
-  have hzp : IsPGroup 2 (Subgroup.zpowers s) :=
-    fun y => ⟨1, Subtype.ext (by simpa using hE.2 y y.2)⟩
-  have hsC : s ∈ Subgroup.centralizer ({s} : Set G) :=
-    Subgroup.mem_centralizer_singleton_iff.mpr rfl
-  have hXn : Subgroup.centralizer ({s} : Set G) ≤
-      Subgroup.normalizer ((Subgroup.zpowers s : Subgroup G) : Set G) := by
-    refine le_normalizer_of_commute fun a ha b hb => ?_
-    have hc : Subgroup.centralizer ({s} : Set G) =
-        Subgroup.centralizer ((Subgroup.zpowers s : Subgroup G) : Set G) := by
-      rw [Subgroup.zpowers_eq_closure, Subgroup.centralizer_closure]
-    rw [hc] at hb
-    exact Subgroup.mem_centralizer_iff.1 hb a ha
-  have hsP : s ∈ pCoreOf 2 (Subgroup.centralizer ({s} : Set G)) :=
-    le_pCoreOf_of_normalizes (Subgroup.zpowers_le.2 hsC) hXn hzp (Subgroup.mem_zpowers s)
-  intro h
-  rw [h, Subgroup.mem_bot] at hsP
-  exact hs1 hsP
 
 theorem exam_isLocal (E : Lin2Hyp) (hcfg : Lin2Cfg G T M H S L n D) {s : G} (hs : s ∈ S)
     (hsR : s ∉ thompsonJ S) (hs2 : s ^ 2 = 1) (h4 : 4 < 2 ^ n) :
@@ -54,7 +34,7 @@ theorem exam_isLocal (E : Lin2Hyp) (hcfg : Lin2Cfg G T M H S L n D) {s : G} (hs 
   have hS2 : IsPGroup 2 Ss := hcfg.S_isPGroup.to_le inf_le_left
   have hSyl : IsSylowTwoOf Ss (Ls ⊔ Ss) := by
     have hbase := E.S_s_sylow hcfg hs hsR hs2 hRsyl.card_eq.symm
-    refine isSylowTwoOf_of_le_of_le hbase le_sup_right ?_
+    refine SmithC27.isSylowTwoOf_of_le_of_le'' hbase le_sup_right ?_
     refine sup_le (le_inf ?_ inf_le_right) (le_inf ?_ inf_le_right)
     · exact fun g hg => hcfg.H_le_normalizer_Q (hcfg.L_le_H hg.1)
     · exact fun g hg => hcfg.H_le_normalizer_Q (hcfg.S_le_H hg.1)
@@ -83,7 +63,7 @@ theorem exam_isLocal (E : Lin2Hyp) (hcfg : Lin2Cfg G T M H S L n D) {s : G} (hs 
     exact CFSG.RankThreeCoreUniqueness.Helpers.pCoreOf_isPGroup 2 Ls
   have hUsle : blockU L ⊓ C ≤ Ls ⊔ Ss :=
     (inf_le_inf_right _ (blockU_le L)).trans le_sup_left
-  have hmem : blockU L ⊓ C ≤ pCoreOf 2 (Ls ⊔ Ss) := le_pCoreOf_of_normalizes hUsle hUsN hUs2
+  have hmem : blockU L ⊓ C ≤ pCoreOf 2 (Ls ⊔ Ss) := GroupTheory.le_pCoreOf_of_le_normalizer' hUsle hUsN hUs2
   refine ⟨hS2, ?_, hSyl.2.2, ?_⟩
   · exact L238.mem_cComp_of_isChi0Block_nonsolvable hblk (Or.inl ⟨m, hm1, hlin⟩)
   · intro h
@@ -109,7 +89,7 @@ theorem exam_exists_K
       L ⊓ Subgroup.centralizer ({s} : Set G) ≤ K := by
   obtain ⟨m, hm, hm1, hsh, hlin, hUs, hO, hRsyl⟩ := exam_block E hcfg hs hsR hs2 h4
   have hs1 : s ≠ 1 := fun h => hsR (h ▸ (thompsonJ S).one_mem)
-  have hX := exam_pCore_ne_bot hs1 hs2
+  have hX := H13.kzPCoreCentralizerNeBot_kz3 hs1 hs2
   have hTs : IsSylowTwoOf (T ⊓ Subgroup.centralizer ({s} : Set G))
       (Subgroup.centralizer ({s} : Set G)) :=
     E.T_s_sylow hcfg hs hsR hs2 hO hRsyl.card_eq.symm
@@ -163,7 +143,7 @@ theorem exam_K_conj
   by_contra hne
   obtain ⟨m, hm, hm1, hsh, hlin, hUs, hO, hRsyl⟩ := exam_block E hcfg hs hsR hs2 h4
   have hs1 : s ≠ 1 := fun h => hsR (h ▸ (thompsonJ S).one_mem)
-  have hX := exam_pCore_ne_bot hs1 hs2
+  have hX := H13.kzPCoreCentralizerNeBot_kz3 hs1 hs2
   have hK' : conjR K x ∈ cComp (Subgroup.centralizer ({s} : Set G)) :=
     map_conj_mem_cComp hK ((Subgroup.centralizer ({s} : Set G)).inv_mem hxC)
   obtain ⟨h1, -⟩ := lemma_1_2_1_two hcfg.cs.setting.qtke.1 a37ForSQTKCat_proved hX hK hK'
@@ -223,7 +203,7 @@ theorem exam_K_quasisimple
     : CFSG.IsQuasisimple ↥K := by
   have hxT : x ∈ T := (Subgroup.mem_inf.mp hx).1
   have hs1 : s ≠ 1 := fun h => hsR (h ▸ (thompsonJ S).one_mem)
-  have hX := exam_pCore_ne_bot hs1 hs2
+  have hX := H13.kzPCoreCentralizerNeBot_kz3 hs1 hs2
   have hKC : K ≤ Subgroup.centralizer ({s} : Set G) := le_of_mem_cComp hK
   have hZK : pCoreOf 2 K ≤ centerOf K := by
     intro y hy
@@ -235,7 +215,7 @@ theorem exam_K_quasisimple
     exact ((Commute.zpow_right (show Commute k s from hks) j)).eq
   have hn3 := Five.three_le_of_four_lt_two_pow h4
   have hUel : IsElemAbelian 2 (blockU L ⊓ Subgroup.centralizer ({s} : Set G)) :=
-    IsElemAbelian.mono inf_le_left (E.elemU hcfg hxT hxS).1
+    Fan86.Sigma3.elem_mono inf_le_left (E.elemU hcfg hxT hxS).1
   have hUcard := ((E.U_s_values hcfg hs hsR hs2 hxT hxS).2 hc).1
   have hm : 1 < CFSG.Open.pRank 2 K := by
     have hmem : 3 * n / 2 ∈ {k | ∃ E' : Subgroup G, E' ≤ K ∧ IsElemAbelian 2 E' ∧
@@ -257,7 +237,7 @@ theorem exam_K_list
   have hq := exam_K_quasisimple E hcfg hs hsR hs2 hc h4 hx hxS hK hLK
   have hKC : K ≤ Subgroup.centralizer ({s} : Set G) := le_of_mem_cComp hK
   have hs1 : s ≠ 1 := fun h => hsR (h ▸ (thompsonJ S).one_mem)
-  have hX := exam_pCore_ne_bot hs1 hs2
+  have hX := H13.kzPCoreCentralizerNeBot_kz3 hs1 hs2
   have hSQTK : CFSG.SectionRank.IsSQTKCat ↥(Subgroup.centralizer ({s} : Set G)) :=
     hcfg.cs.setting.qtke.1 _ hX
   have e : ↥K ≃* ↥(K.subgroupOf (Subgroup.centralizer ({s} : Set G))) :=
@@ -269,13 +249,13 @@ theorem exam_K_list
   have hlist := CFSG.Milestones.cl_lit_sqtk_simple_list_section _ hSQTK
     (K.subgroupOf (Subgroup.centralizer ({s} : Set G)))
     (Subgroup.center ↥(K.subgroupOf (Subgroup.centralizer ({s} : Set G)))) hqH.2.2
-  exact CFSG.QuasithinUnique.Ch1.sqtkSimpleList_of_mulEquiv
+  exact F6.sqtkSimpleList_of_mulEquiv
     (QuotientGroup.congr _ _ e
       (CFSG.ComponentClassification.OuterAutomorphisms.center_map_equiv e)) hlist
 
 omit hc hx hxS hLK in
 theorem exam_K_sylow : IsSylowTwoOf ((T ⊓ Subgroup.centralizer ({s} : Set G)) ⊓ K) K :=
-  A312.isSylowTwoOf_inf_of_subnormal (subnormal_of_mem_cComp hK)
+  L246C127.isSylowTwoOf_inf_of_isSubnormal' (subnormal_of_mem_cComp hK)
     (exam_Ts_sylow E hcfg hs hsR hs2 h4)
 
 end KProps

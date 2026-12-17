@@ -15,6 +15,11 @@ import CFSG.LocalAnalysis.StandardType.FS81.SplitE
 import CFSG.LocalAnalysis.RankThreeCoreUniqueness.CentralCoreReduction
 import CFSG.GroupTheory.ElemAbelianClosure
 import CFSG.ClassicalGroups.Alternating.TransvectionGenerationTwo
+import CFSG.Mathlib.GroupTheory.Complement
+import CFSG.Mathlib.GroupTheory.Index
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Shared.Mathlib.FieldTheory.Finite.Basic_2
 
 public section
 namespace CFSG.StandardType.FrameRoute.FS81
@@ -49,37 +54,6 @@ private theorem isRow_E7_data {G : Type} [Group G] {K : Subgroup G} (hK : IsRow 
   obtain ⟨F', fieldF', finiteF', hcardF', hQ'⟩ := hraw
   obtain ⟨-, -, θ', -⟩ := hQ'
   exact ⟨F', fieldF', finiteF', by simpa using hcardF', θ', hperf⟩
-
-private theorem relIndex_inf_centralizer_inf_normalizer_le_two {G : Type} [Group G]
-    [Finite G] {M A : Subgroup G} (hA3 : Nat.card A = 3) :
-    (M ⊓ Subgroup.centralizer (A : Set G)).relIndex
-      (M ⊓ Subgroup.normalizer (A : Set G)) ≤ 2 := by
-  have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
-  let C : Subgroup G := M ⊓ Subgroup.centralizer (A : Set G)
-  let N : Subgroup G := M ⊓ Subgroup.normalizer (A : Set G)
-  change C.relIndex N ≤ 2
-  have hNM : N ≤ M := inf_le_left
-  let ρ : ↥N →* MulAut ↥A := (Subgroup.normalizerMonoidHom A).comp
-    (Subgroup.inclusion (inf_le_right : N ≤ Subgroup.normalizer (A : Set G)))
-  have hker : ρ.ker = C.subgroupOf N := by
-    rw [show ρ = (Subgroup.normalizerMonoidHom A).comp
-        (Subgroup.inclusion (inf_le_right : N ≤ Subgroup.normalizer (A : Set G))) from rfl,
-      ← MonoidHom.comap_ker, Subgroup.normalizerMonoidHom_ker,
-      Subgroup.comap_inclusion_subgroupOf]
-    ext x
-    simp only [Subgroup.mem_subgroupOf, Subgroup.mem_inf, C]
-    simp [hNM x.2]
-  have hrel : C.relIndex N = Nat.card ρ.range := by
-    rw [← Subgroup.index_ker ρ, hker]
-    rfl
-  have hAut : Nat.card (MulAut ↥A) = 2 := by
-    have : IsCyclic ↥A := isCyclic_of_prime_card hA3
-    rw [IsCyclic.card_mulAut, hA3, Nat.totient_prime Nat.prime_three]
-  have hdvd : Nat.card ρ.range ∣ Nat.card (MulAut ↥A) :=
-    Subgroup.card_subgroup_dvd_card ρ.range
-  rw [hAut] at hdvd
-  rw [hrel]
-  exact Nat.le_of_dvd (by norm_num) hdvd
 
 private theorem le_normalizer_inf_of_normalizer_le {G : Type} [Group G] [Finite G]
     {b₀ : G} {K E : Subgroup G}
@@ -169,8 +143,8 @@ private theorem mem_zpowers_of_orderOf_eq_three_of_mem_inf_centralizer
       (Subgroup.mem_centralizer_iff.mp hxD.1 b₀ (by simp)).symm
     exact ((hxb.zpow_left i).zpow_right j).eq
   have hH_ea : IsElemAbelian 3 H :=
-    IsElemAbelian.sup_of_commute (isElemAbelian_zpowers hx3)
-      (isElemAbelian_zpowers (by rw [← hb₀]; exact pow_orderOf_eq_one b₀)) hcomm
+    IsElemAbelian.sup_of_commute (LocalAnalysis.GLTheoremA.idiag_elemAbelian_zpowers hx3)
+      (LocalAnalysis.GLTheoremA.idiag_elemAbelian_zpowers (by rw [← hb₀]; exact pow_orderOf_eq_one b₀)) hcomm
   have hH_p : IsPGroup 3 H := hH_ea.isPGroup
   have : IsCyclic ↥H := hA2 H hH_le_CK hH_p
   have hbH : orderOf (⟨b₀, Subgroup.mem_sup_right (Subgroup.mem_zpowers b₀)⟩ : ↥H) = 3 := by
@@ -260,7 +234,7 @@ private theorem exists_decomposition_of_conj_sylow_generator {G : Type} [Group G
       _ = n * ((dP : G) * (n⁻¹ * e * n)) * n⁻¹ := by rw [hdE]
       _ = (n * (dP : G) * n⁻¹) * e := by group
   obtain ⟨e, heE1, d', hd'D, hed'⟩ :=
-    fs81Sp_mem_sup_of_commute hcomm_E1_D (hCE_le hconj_CE)
+    exists_mul_of_mem_sup_of_comm hcomm_E1_D (hCE_le hconj_CE)
   exact ⟨e, heE1, d', hd'D, hed', hE1max.2.1.2 e heE1,
     Subgroup.mem_centralizer_iff.mp (hD_le_CE hd'D) e heE1.1⟩
 
@@ -292,7 +266,7 @@ private theorem exists_normal_complement_of_central_order_prime
     exact (Fact.out : p.Prime).coprime_iff_not_dvd.mpr hindex
   obtain ⟨Q, hcomp⟩ := Subgroup.exists_right_complement'_of_coprime hcop
   have hQnormal : Q.Normal :=
-    CFSG.RankThreeCoreUniqueness.Helpers.complement_normal_of_central_kernel N Q
+    complement_normal_of_central_kernel N Q
       (by
         intro x hx
         rw [Subgroup.mem_center_iff]
@@ -508,10 +482,10 @@ private theorem normalizer_mem_zpowers_of_decomposition {G : Type} [Group G] [Fi
     rw [hzp_eq, hconjz, hpow]
     exact hd'pow_zp
   have hn_norm_z : n ∈ Subgroup.normalizer (Subgroup.zpowers (zP : G) : Set G) :=
-    (CFSG.GroupTheory.mem_normalizer_zpowers_iff).mpr hnz_z
+    (Quasithin.H13.KGG2.mem_normalizer_zpowers_iff).mpr hnz_z
   have hn_norm_b : n ∈ Subgroup.normalizer (Subgroup.zpowers b₀ : Set G) := by
     rwa [hzp_eq] at hn_norm_z
-  exact (CFSG.GroupTheory.mem_normalizer_zpowers_iff.mp hn_norm_b)
+  exact (Quasithin.H13.KGG2.mem_normalizer_zpowers_iff.mp hn_norm_b)
 
 private theorem exists_complement_data_of_order_three
     {G : Type} [Group G] [Finite G] {b₀ : G} {K : Subgroup G}
@@ -647,7 +621,7 @@ private theorem not_nine_dvd_card_inf_centralizer {G : Type} [Group G] [Finite G
         exact Subgroup.mem_sup_left (Subgroup.mem_zpowers b₀)
       simpa [hy] using Subgroup.mem_centralizer_iff.mp hc b₀ hbE
     obtain ⟨k, hk, d, hd, hkd⟩ :=
-      fs81Sp_mem_sup_of_commute fs81Sp_comm (hC_le_KD hcC)
+      exists_mul_of_mem_sup_of_comm fs81Sp_comm (hC_le_KD hcC)
     have hc_CE1 : c ∈ Subgroup.centralizer (E₁ : Set G) :=
       Subgroup.centralizer_le (inf_le_left : E₁ ≤ E) hc
     have hd_CE1 : d ∈ Subgroup.centralizer (E₁ : Set G) :=
@@ -815,7 +789,7 @@ theorem le_sup_centralizer_of_isRow_E7 {G : Type} [Group G] [Finite G] {K : Subg
     (K.normalizerMonoidHom ⟨r, hR hr⟩)).1 ?_
   obtain ⟨g, hg⟩ := CFSG.SeitzReduction.E8Pilot.exists_eq_conj_of_forall_eq_zero_or_eq_one
     (Or.inl rfl)
-    (fun c => CFSG.ClassicalGroups.Alternating.eq_zero_or_eq_one_of_card_eq_two hFcard c)
+    (fun c => eq_zero_or_eq_one_of_natCard_two hFcard c)
     ((eK.symm.trans (K.normalizerMonoidHom ⟨r, hR hr⟩)).trans eK)
   exact ⟨g, hg.symm⟩
 
@@ -836,7 +810,7 @@ private theorem automizer_inf_le_automizer_of_le_sup_inf {G : Type} [Group G] [F
     intro c hc
     have hc' : c ∈ K ⊔ Subgroup.centralizer (K : Set G) :=
       le_sup_centralizer_of_isRow_E7 hRow hC_le_normK hc
-    obtain ⟨k, hk, d, hd, hkd⟩ := fs81Sp_mem_sup_of_commute
+    obtain ⟨k, hk, d, hd, hkd⟩ := exists_mul_of_mem_sup_of_comm
       (fun a ha b hb => Subgroup.mem_centralizer_iff.mp hb a ha) hc'
     have hdC : d ∈ Subgroup.centralizer ({b₀} : Set G) := by
       have hdeq : d = k⁻¹ * c := by rw [hkd]; group
@@ -847,7 +821,7 @@ private theorem automizer_inf_le_automizer_of_le_sup_inf {G : Type} [Group G] [F
   intro φ hφ
   obtain ⟨m, hmM, hmN, hφm⟩ := mem_ggAutomizer_iff.mp hφ
   obtain ⟨k, hk, d, hd, hmd⟩ :=
-    fs81Sp_mem_sup_of_commute fs81Sp_comm (hC_le_KD hmM.2)
+    exists_mul_of_mem_sup_of_comm fs81Sp_comm (hC_le_KD hmM.2)
   have hdCK : d ∈ Subgroup.centralizer (K : Set G) := hd.2
   have hd_CE1 : d ∈ Subgroup.centralizer ((E ⊓ K : Subgroup G) : Set G) :=
     Subgroup.centralizer_le (inf_le_right : E ⊓ K ≤ K) hdCK
@@ -881,7 +855,7 @@ private theorem exists_normalizer_not_normalizes_zpowers {G : Type} [Group G] [F
   have hNle : Subgroup.normalizer (E : Set G) ≤
       Subgroup.normalizer (Subgroup.zpowers b₀ : Set G) := by
     intro n hn
-    rw [CFSG.GroupTheory.mem_normalizer_zpowers_iff]
+    rw [Quasithin.H13.KGG2.mem_normalizer_zpowers_iff]
     by_contra hn'
     exact hnot ⟨n, hn, hn'⟩
   have hAM_dvd := three_pow_five_dvd_automizer_of_normalizer_le hb₀ hsup hAut hNle
@@ -935,7 +909,7 @@ theorem e7CapAt_holds : E7CapAt := by
         rw [← Subgroup.normal_subgroupOf_iff_le_normalizer hKC]
         exact hKn
       exact le_sup_centralizer_of_isRow_E7 hRow hC_le_normK hc
-    obtain ⟨k, hk, d, hd, hkd⟩ := fs81Sp_mem_sup_of_commute
+    obtain ⟨k, hk, d, hd, hkd⟩ := exists_mul_of_mem_sup_of_comm
       (fun a ha b hb => Subgroup.mem_centralizer_iff.mp hb a ha) hc'
     have hdC : d ∈ Subgroup.centralizer ({b₀} : Set G) := by
       have hdeq : d = k⁻¹ * c := by rw [hkd]; group
@@ -958,7 +932,7 @@ theorem e7CapAt_holds : E7CapAt := by
   · intro y hy
     have hyC : y ∈ Subgroup.centralizer ({b₀} : Set G) := hy.1
     have hyY : y ∈ Y := hy.2
-    obtain ⟨k, hk, d, hd, hyd⟩ := fs81Sp_mem_sup_of_commute fs81Sp_comm (hC_le_KD hyC)
+    obtain ⟨k, hk, d, hd, hyd⟩ := exists_mul_of_mem_sup_of_comm fs81Sp_comm (hC_le_KD hyC)
     obtain ⟨i, q, hqQ, hdq⟩ := hQdecomp d hd
     have hqC : q ∈ Subgroup.centralizer ({b₀} : Set G) := (hQ_le_D hqQ).1
     have hqY : q ∈ Y := by

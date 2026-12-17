@@ -84,18 +84,6 @@ theorem eq_one_or_eq_of_mem_center {z : S} (hz : Subgroup.center S = Subgroup.zp
   · right
     rw [← hk, h1, zpow_one]
 
-theorem commutator_mem_center (hS : IsExtraspecialPGroup 2 S) (x y : S) :
-    ⁅x, y⁆ ∈ Subgroup.center S := by
-  rw [← hS.2.1, commutator_def]
-  exact Subgroup.commutator_mem_commutator (Subgroup.mem_top _) (Subgroup.mem_top _)
-
-theorem sq_mem_center [Finite S] (hS : IsExtraspecialPGroup 2 S) (x : S) :
-    x ^ 2 ∈ Subgroup.center S := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have : Fact (IsPGroup 2 S) := ⟨hS.1⟩
-  rw [← hS.2.2.1]
-  exact pth_power_mem_frattini_of_isPGroup (p := 2) x
-
 theorem exists_noncentral_involution [Finite S] (hS : IsExtraspecialPGroup 2 S)
     (hS32 : Nat.card S = 32) : ∃ s : S, s ∉ Subgroup.center S ∧ orderOf s = 2 := by
   classical
@@ -160,7 +148,7 @@ theorem exists_noncentral_involution [Finite S] (hS : IsExtraspecialPGroup 2 S)
   have hyx : y * x = x * y := Subgroup.mem_centralizer_singleton_iff.1 hyC
   have hx1 : x ≠ 1 := fun h => hx (h ▸ Subgroup.one_mem _)
   have hy1 : y ≠ 1 := fun h => hyZ (h ▸ Subgroup.one_mem _)
-  have hsq := fun (w : S) => eq_one_or_eq_of_mem_center hz hz1 hzz (sq_mem_center hS w)
+  have hsq := fun (w : S) => eq_one_or_eq_of_mem_center hz hz1 hzz (LocalAnalysis.GorensteinLyons.extraspecial_two_sq_mem_center hS w)
   rcases hsq x with hx2 | hx2
   · exact ⟨x, hx, orderOf_eq_prime hx2 hx1⟩
   rcases hsq y with hy2 | hy2
@@ -168,7 +156,7 @@ theorem exists_noncentral_involution [Finite S] (hS : IsExtraspecialPGroup 2 S)
   have hxyZ : x * y ∉ Subgroup.center S := by
     intro hxy
     apply hyxZ
-    have hx2c : x ^ 2 ∈ Subgroup.center S := sq_mem_center hS x
+    have hx2c : x ^ 2 ∈ Subgroup.center S := LocalAnalysis.GorensteinLyons.extraspecial_two_sq_mem_center hS x
     have h1 : x⁻¹ * y = (x ^ 2)⁻¹ * (x * y) := by group
     rw [h1]
     exact Subgroup.mul_mem _ (Subgroup.inv_mem _ hx2c) hxy
@@ -242,7 +230,7 @@ theorem abelianization_sq [Finite S] (hS : IsExtraspecialPGroup 2 S) (x : Group.
   intro s
   show Group.Abelianization.of s ^ 2 = 1
   rw [← map_pow]
-  exact (of_eq_one_iff hS _).2 (sq_mem_center hS s)
+  exact (of_eq_one_iff hS _).2 (LocalAnalysis.GorensteinLyons.extraspecial_two_sq_mem_center hS s)
 
 @[expose] noncomputable def abAut {A : Type*} [Group A] (φ : A →* MulAut S) :
     A →* MulAut (Group.Abelianization S) where

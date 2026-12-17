@@ -2,6 +2,10 @@ module
 
 public import CFSG.Quasithin.EmptyFaithful.SzN31SmD4Pre
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.DihedralGenerators
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.FieldTheory.Finite.Basic
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Mathlib.LinearAlgebra.DFinsupp
 
 public section
 
@@ -109,7 +113,7 @@ theorem two_le_finrank_fixSp (hV : Module.finrank (ZMod 2) V = 4) {a : V ≃ₗ[
     show a (a v - v) - (a v - v) = 0
     rw [map_sub, h1]
     calc v - a v - (a v - v) = (v + v) - (a v + a v) := by abel
-      _ = 0 := by rw [CntLin.zmod2_add_self, CntLin.zmod2_add_self, sub_zero]
+      _ = 0 := by rw [add_self_V, add_self_V, sub_zero]
   have hrange : LinearMap.range f ≤ LinearMap.ker f :=
     LinearMap.range_le_ker_iff.2 (LinearMap.ext hff)
   have hrn := LinearMap.finrank_range_add_finrank_ker f
@@ -188,7 +192,7 @@ theorem five_dihedral (hV : Module.finrank (ZMod 2) V = 4) {c a b : V ≃ₗ[ZMo
       rw [show a * x⁻¹ * a⁻¹ = (a * x * a⁻¹)⁻¹ by group, ih]
   have hfreeH : ∀ x ∈ H, x ≠ 1 → ∀ v : V, x v = v → v = 0 := fun x hx hx1 =>
     five_free hV hc5 hc0 (hcommH x hx c hcH) hx1
-  have hV16 := card_eq_sixteen hV
+  have hV16 := natCard_space_four hV
   have hdvd : Nat.card H ∣ 15 := by
     have h := card_dvd_of_free H hfreeH
     rw [hV16] at h
@@ -347,7 +351,7 @@ theorem five_case {Γ A : Subgroup (GLV V)} {m : ℕ} (hyp : G94Hyp Γ A m)
     exact Subgroup.mem_centralizer_iff.mpr fun g hg => by rw [Subgroup.mem_bot.mp hg]; simp
   obtain ⟨hR5, c, hcR, hc1, hc5, hord, hRz, hc0⟩ := exists_generator_five hyp hV hRne
   set R := pCoreOf 5 Γ with hRdef
-  obtain ⟨a, haA, haR⟩ := IsConcreteLE.not_le_iff_exists.1 hnot
+  obtain ⟨a, haA, haR⟩ := not_le_iff_exists_mem_notMem.1 hnot
   have ha1 : a ≠ 1 := by
     rintro rfl
     exact haR (Subgroup.one_mem _)

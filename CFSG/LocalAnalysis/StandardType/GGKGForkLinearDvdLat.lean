@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.StandardType.GGKGForkLatticePerm
 public import CFSG.LocalAnalysis.StandardType.GGCorFiveTwentySpCoord
 public import CFSG.LocalAnalysis.StandardType.GGTypeABstarFarProofRefl
+import CFSG.Mathlib.Combinatorics.Additive.FreimanHom
+import CFSG.Mathlib.Data.Fin.Basic
 
 public section
 
@@ -58,7 +60,7 @@ private theorem ggKGTl_permAut_swap_mul_inv_const {p d : ℕ} (hp : p.Prime) (hp
     have h2' : (2 : ZMod p) * (toAdd (v j) - toAdd (v i)) = 0 := by
       rw [two_mul]
       exact h2
-    exact (mul_eq_zero.mp h2').resolve_left (coord_two_ne_zero hp hp2)
+    exact (mul_eq_zero.mp h2').resolve_left (two_ne_zero_zmod hp hp2)
   have h4 : toAdd (v j) = toAdd (v i) := sub_eq_zero.mp h3
   exact toAdd.injective h4.symm
 
@@ -70,7 +72,7 @@ private theorem ggKGTl_ratio_ne_const {p d : ℕ} (hp : p.Prime) (hp2 : p ≠ 2)
           fun _ => c := by
   have : Fact p.Prime := ⟨hp⟩
   rintro ⟨c, hc⟩
-  obtain ⟨l, hli, hlj, hlk⟩ := TypeA.exists_fin_avoid_three hd i (σ i) (σ (σ i))
+  obtain ⟨l, hli, hlj, hlk⟩ := exists_ne_three hd i (σ i) (σ (σ i))
   have hl : (permAut σ ((rootV i (σ i) : ↥(sumZero d p)) :
         Fin d → Multiplicative (ZMod p)) *
       (((rootV i (σ i) : ↥(sumZero d p)) : Fin d → Multiplicative (ZMod p)))⁻¹) l = 1 := by
@@ -93,10 +95,10 @@ private theorem ggKGTl_ratio_ne_const {p d : ℕ} (hp : p.Prime) (hp2 : p ≠ 2)
   have hc1 : c = 1 := ((congrFun hc l).symm).trans hl
   have hc2 : c = ofAdd (2 : ZMod p) := ((congrFun hc (σ i)).symm).trans hsi
   rw [hc1] at hc2
-  apply coord_two_ne_zero hp hp2
+  apply two_ne_zero_zmod hp hp2
   simpa using (congrArg toAdd hc2).symm
 
-private theorem ggKGTl_mem_permAut {p d : ℕ} {S : Subgroup (Fin d → Multiplicative (ZMod p))}
+public theorem ggKGTl_mem_permAut {p d : ℕ} {S : Subgroup (Fin d → Multiplicative (ZMod p))}
     (hS : S = ⊤ ∨ S = sumZero d p) (σ : Equiv.Perm (Fin d))
     (f : Fin d → Multiplicative (ZMod p)) (hf : f ∈ S) : permAut σ f ∈ S := by
   rcases hS with h | h
@@ -648,15 +650,6 @@ private theorem ggKGTl_piTop_surjective {p d : ℕ} {L' : Type} [Group L'] {A : 
       ↥(⊤ : Subgroup (Fin d → Multiplicative (ZMod p)))) = f from Subtype.ext rfl, hf]
   rfl
 
-private theorem ggKGTl_latForm_one (d : ℕ) :
-    GGLatForm (1 : Matrix (Fin d) (Fin d) ℤ) := by
-  refine ⟨Matrix.transpose_one, fun y hy => ?_⟩
-  rw [Matrix.one_mulVec]
-  have hnn : 0 ≤ dotProduct y y := by
-    rw [dotProduct]; exact Finset.sum_nonneg fun i _ => mul_self_nonneg (y i)
-  have hne : dotProduct y y ≠ 0 := fun h => hy (dotProduct_self_eq_zero.mp h)
-  exact lt_of_le_of_ne hnn hne.symm
-
 private def ggKGTl_w {d : ℕ} (i j : Fin d) : Fin d → ℤ :=
   Pi.single i (1 : ℤ) - Pi.single j (1 : ℤ)
 
@@ -988,7 +981,7 @@ theorem ggKGTAD_lattice {p d : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) (hpd : p ∣ 
   have : Finite ↥A := Finite.of_surjective Θ hΘ
   rcases hS with h | h
   · subst h
-    refine ⟨d, 1, ggKGTl_piTop Θ, ggKGTl_latForm_one d,
+    refine ⟨d, 1, ggKGTl_piTop Θ, ggKGPm_latForm_one d,
       ggKGTl_piTop_surjective hp Θ hΘ, ?_⟩
     intro φ hφmem hφrefl
     obtain ⟨i, j, hij, hφij⟩ :=

@@ -59,7 +59,7 @@ private theorem CFSG.derived_conj_image_isPGroup_of_narrow_high_rank
   let φ : G →* MulAut R := MulAut.conjNormal (H := R)
   let A : Subgroup (MulAut R) := φ.range
   have hAodd : Odd (Nat.card A) := by
-    exact odd_of_card_dvd hoddG (Subgroup.card_range_dvd φ)
+    exact Odd.of_dvd_nat hoddG (Subgroup.card_range_dvd φ)
   have hsolvA : Group.IsSolvable A := by
     exact Group.isSolvable_of_surjective (f := φ.rangeRestrict) φ.rangeRestrict_surjective
   have hderA : IsPGroup p (derivedSubgroup A) :=
@@ -490,7 +490,7 @@ private theorem CFSG.theorem_5_7_chief_factor_centralized
       have hS_le_centZ : S ≤ Subgroup.centralizer (Z : Set R) := by
         exact (Subgroup.le_centralizer_iff).mp <|
           (omega1Z_le_center p R).trans (Subgroup.center_le_centralizer (S : Set R))
-      exact isElementaryAbelian_sup_of_le_centralizer' (p := p) (E := Z) (C := S) hS_le_centZ
+      exact CFSG.isElementaryAbelian_sup_of_le_centralizer_local (p := p) (E := Z) (C := S) hS_le_centZ
     let : IsElementaryAbelian p (Z ⊔ S : Subgroup R) := hEZ_elem
     let C : Subgroup R := (subgroupCentralizerIn R E).subgroupOf R
     have hZ_le_C : Z ≤ C := by
@@ -583,7 +583,7 @@ private theorem CFSG.theorem_5_7_chief_factor_centralized
           exact hEZ_le_C (show ((d : EZ) : R) ∈ EZ from (d : EZ).2)
         let Dsub : Subgroup C := DmapR.subgroupOf C
         have hDsub_card : Nat.card Dsub = p ^ 3 := by
-          rw [natCard_subgroupOf_eq DmapR C hDmapR_le_C]
+          rw [CFSG.rankThree_card_subgroupOf_eq DmapR C hDmapR_le_C]
           calc
             Nat.card DmapR = Nat.card D := by
               symm
@@ -615,10 +615,10 @@ private theorem CFSG.theorem_5_7_chief_factor_centralized
               exact Nat.card_congr
                 (Subgroup.equivMapOfInjective (f := R.subtype) DmapR R.subtype_injective).toEquiv
             _ = p ^ 3 := by
-              rw [natCard_subgroupOf_eq DmapR C hDmapR_le_C] at hDsub_card
+              rw [CFSG.rankThree_card_subgroupOf_eq DmapR C hDmapR_le_C] at hDsub_card
               exact hDsub_card
         have hDcent_card : Nat.card Dcent = p ^ 3 := by
-          rw [natCard_subgroupOf_eq (DmapR.map R.subtype) (subgroupCentralizerIn R E)
+          rw [CFSG.rankThree_card_subgroupOf_eq (DmapR.map R.subtype) (subgroupCentralizerIn R E)
             hDmapRG_le_cent]
           exact hDmapRG_card
         have hDcent_elem : IsElementaryAbelian p Dcent := by
@@ -675,7 +675,7 @@ private theorem CFSG.theorem_5_7_chief_factor_centralized
           exact hB_le_C d.2
         let Dsub : Subgroup C := DmapR.subgroupOf C
         have hDsub_card : Nat.card Dsub = p ^ 3 := by
-          rw [natCard_subgroupOf_eq DmapR C hDmapR_le_C]
+          rw [CFSG.rankThree_card_subgroupOf_eq DmapR C hDmapR_le_C]
           calc
             Nat.card DmapR = Nat.card D := by
               symm
@@ -707,10 +707,10 @@ private theorem CFSG.theorem_5_7_chief_factor_centralized
               exact Nat.card_congr
                 (Subgroup.equivMapOfInjective (f := R.subtype) DmapR R.subtype_injective).toEquiv
             _ = p ^ 3 := by
-              rw [natCard_subgroupOf_eq DmapR C hDmapR_le_C] at hDsub_card
+              rw [CFSG.rankThree_card_subgroupOf_eq DmapR C hDmapR_le_C] at hDsub_card
               exact hDsub_card
         have hDcent_card : Nat.card Dcent = p ^ 3 := by
-          rw [natCard_subgroupOf_eq (DmapR.map R.subtype) (subgroupCentralizerIn R E)
+          rw [CFSG.rankThree_card_subgroupOf_eq (DmapR.map R.subtype) (subgroupCentralizerIn R E)
             hDmapRG_le_cent]
           exact hDmapRG_card
         have hDcent_elem : IsElementaryAbelian p Dcent := by

@@ -23,7 +23,6 @@ import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.FamilySmall
 import CFSG.Monster.B.Geometry.CoxeterWords
 import CFSG.Quasithin.Background.B1Basic
 import CFSG.Quasithin.Background.B2FactorizationResidual
-import CFSG.Quasithin.Background.E1
 import CFSG.Quasithin.Background.E1Sec4
 import CFSG.Quasithin.Background.E1Sec5
 import CFSG.Quasithin.Background.E1Sec8
@@ -38,6 +37,10 @@ import CFSG.RankThree.PartOne.KE.A1Torus
 import CFSG.RankThree.PartOne.KE.A1TwistedE6
 import CFSG.RankThree.PartOne.KE.SigmaUntwisted
 import CFSG.Walter.Defs
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.Algebra.Star.Rat
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -74,33 +77,12 @@ private lemma conjAutOn_eq_one_iff {G : Type*} [Group G] (S C : Subgroup G) (hSC
     rw [conjAutOn_apply S C hSC hN b u, h u]
     rfl
 
-private lemma map_conj_centralizer {G : Type*} [Group G] (g x : G) :
-    Subgroup.map (MulAut.conj g).toMonoidHom (Subgroup.centralizer ({x} : Set G)) =
-      Subgroup.centralizer ({g * x * g⁻¹} : Set G) := by
-  ext y
-  simp only [Subgroup.mem_map, Subgroup.mem_centralizer_iff, Set.mem_singleton_iff, forall_eq]
-  constructor
-  · rintro ⟨z, hz, rfl⟩
-    simp only [MulEquiv.coe_toMonoidHom, MulAut.conj_apply]
-    calc (g * x * g⁻¹) * (g * z * g⁻¹) = g * (x * z) * g⁻¹ := by group
-      _ = g * (z * x) * g⁻¹ := by rw [hz]
-      _ = (g * z * g⁻¹) * (g * x * g⁻¹) := by group
-  · intro hy
-    refine ⟨(MulAut.conj g)⁻¹ y, ?_, ?_⟩
-    · rw [← map_inv (MulAut.conj) g, MulAut.conj_apply, inv_inv]
-      have h1 : g⁻¹ * ((g * x * g⁻¹) * y) * g = g⁻¹ * (y * (g * x * g⁻¹)) * g := by rw [hy]
-      calc x * (g⁻¹ * y * g)
-          = g⁻¹ * ((g * x * g⁻¹) * y) * g := by group
-        _ = g⁻¹ * (y * (g * x * g⁻¹)) * g := h1
-        _ = (g⁻¹ * y * g) * x := by group
-    · exact MulEquiv.apply_symm_apply _ y
-
 private lemma card_commutator_conj {G : Type*} [Group G] (g x : G) :
     Nat.card ↥(commutator ↥(Subgroup.centralizer ({x} : Set G))) =
       Nat.card ↥(commutator ↥(Subgroup.centralizer ({g * x * g⁻¹} : Set G))) := by
   set Cx : Subgroup G := Subgroup.centralizer ({x} : Set G) with hCx
   set Cy : Subgroup G := Subgroup.centralizer ({g * x * g⁻¹} : Set G) with hCy
-  have hmap := map_conj_centralizer g x
+  have hmap := map_conj_cen g x
   have eC : ↥Cx ≃* ↥Cy :=
     (Subgroup.equivMapOfInjective Cx (MulAut.conj g).toMonoidHom
       (MulAut.conj g).injective).trans (MulEquiv.subgroupCongr hmap)
@@ -165,7 +147,7 @@ private lemma exists_good_prime (n : ℕ) (hn : 2 ≤ n) :
         exact (CFSG.Timmesfeld.Bang.dvd_two_pow_sub_one_iff _).mpr (pow_orderOf_eq_one _)
       have hord : orderOf (2 : ZMod p) = 3 * n := Nat.dvd_antisymm hdvd hdvd'
       have hdiv : orderOf (2 : ZMod p) ∣ p - 1 :=
-        ZMod.orderOf_dvd_card_sub_one (CFSG.Timmesfeld.Bang.two_ne_zero_zmod hp2)
+        ZMod.orderOf_dvd_card_sub_one (two_ne_zero_of_ne_two hp2)
       have hle : 3 * n ≤ p - 1 := by
         rw [← hord]
         exact Nat.le_of_dvd (by have := hp.prime.two_le; omega) hdiv
@@ -201,7 +183,7 @@ theorem triD4Line_conj_z0_of_torus_C0
   have hσ3 : σ ^ 3 = 1 := by
     apply RingEquiv.ext
     intro c
-    rw [ringEquiv_pow_three_apply]
+    rw [iter_three]
     change σ (σ (σ c)) = c
     calc σ (σ (σ c)) = σ (σ (c ^ q)) := by rw [hσ c]
       _ = σ ((c ^ q) ^ q) := by rw [hσ (c ^ q)]
@@ -214,7 +196,7 @@ theorem triD4Line_conj_z0_of_torus_C0
   let S : Subgroup (d4Root K σ.toRingHom) := KS11Lie4Proof.d4ShortSL2 K σ.toRingHom
   have hcardS : Nat.card S = q ^ 3 * (q ^ 6 - 1) := by
     change Nat.card (KS11Lie4Proof.d4ShortSL2 K σ.toRingHom) = q ^ 3 * (q ^ 6 - 1)
-    rw [← Nat.card_congr ε.toEquiv, CFSG.ClassicalInvolution.Asc77.T3CII.card_sl2_eq, hK,
+    rw [← Nat.card_congr ε.toEquiv, card_specialLinearGroup_two, hK,
       show ((q ^ 3) ^ 2) = q ^ 6 by ring]
   have hz3' : z₀ ^ 3 = 1 := orderOf_dvd_iff_pow_eq_one.mp (by rw [hz3])
   have hz1 : z₀ ≠ 1 := by rintro rfl; rw [orderOf_one] at hz3; omega
@@ -304,7 +286,7 @@ theorem triD4Line_conj_z0_of_torus_C0
       have : Fact r.Prime := ⟨hr⟩
       have hexpE : ∀ x : E, x ^ r = 1 := fun x => Subtype.ext (by
         rw [Subgroup.coe_pow, Subgroup.coe_one]; exact hEel.2 x x.2)
-      obtain ⟨eE⟩ := CFSG.Quasithin.Vol2.Ch10.CW.nonempty_mulEquiv_zmod_prod hEcard hexpE
+      obtain ⟨eE⟩ := Quasithin.H13.nonempty_mulEquiv_zmod_prod hEcard hexpE
       let eE' : Multiplicative (ZMod r) × Multiplicative (ZMod r) ≃* E :=
         (MulEquiv.prodMultiplicative (ZMod r) (ZMod r)).symm.trans eE.symm
       let ι : Multiplicative (ZMod r) × Multiplicative (ZMod r) →* C :=

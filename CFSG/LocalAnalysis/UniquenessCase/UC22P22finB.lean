@@ -85,9 +85,9 @@ theorem exists_elemAbelian_mbar (D : Data G) (h61 : UC6.R6_1 D) {V : Subgroup G}
   have : Fact p.Prime := ⟨hpP⟩
   obtain ⟨E₀, hEM, hEel, hEcard⟩ := CFSG.SectionRank.exists_pRank hpP.one_lt D.M
   have hAel : IsElemAbelian p (E₀ ⊓ centralizer (V : Set G)) :=
-    uc22p22n_isElemAbelian_of_le inf_le_left hEel
+    RankFourTheoremC.PPointFrobenius.ms_isElemAbelian_mono inf_le_left hEel
   have hAcard : Nat.card ↥(E₀ ⊓ centralizer (V : Set G)) ≤ p := by
-    obtain ⟨j, hj⟩ := IsPGroup.iff_card.mp (uc22p22e_isPGroup_of_elem hAel)
+    obtain ⟨j, hj⟩ := IsPGroup.iff_card.mp (RankThreeTheoremC.isPGroup_of_openIsElemAbelian hAel)
     have h1 : j ≤ CFSG.Open.pRank p (D.M ⊓ centralizer (V : Set G)) :=
       CFSG.SectionRank.le_pRank hpP.one_lt (le_inf (inf_le_left.trans hEM) inf_le_right) hAel
         hj
@@ -97,7 +97,7 @@ theorem exists_elemAbelian_mbar (D : Data G) (h61 : UC6.R6_1 D) {V : Subgroup G}
       _ = p := pow_one p
   obtain ⟨P, hPE, hPA, hcardP⟩ := uc22p22nb_exists_complement hpP hEel inf_le_left hAcard
   have hPM : P ≤ D.M := hPE.trans hEM
-  have hPel : IsElemAbelian p P := uc22p22n_isElemAbelian_of_le hPE hEel
+  have hPel : IsElemAbelian p P := RankFourTheoremC.PPointFrobenius.ms_isElemAbelian_mono hPE hEel
   have hPV : P ⊓ centralizer (V : Set G) = ⊥ := by
     rw [eq_bot_iff]
     intro x hx
@@ -139,10 +139,10 @@ theorem card_le_sq_of_mbar_eq_pElementSubgroup (D : Data G) {V : Subgroup G} (hV
   have : Fact p.Prime := ⟨hpP⟩
   have hKM : K ≤ D.M := hK.1.le
   have hMt : D.M.map (MulAut.conj t).toMonoidHom = D.M :=
-    UC6S846.mem_normalizer_iff_map_conj.1 (Subgroup.le_normalizer htM)
+    sz32b_mem_normalizer_iff_map.1 (Subgroup.le_normalizer htM)
   have hK' : K.map (MulAut.conj t).toMonoidHom ∈ calC D.M := UC6S846.calC_map D.M _ hMt hK
   have hne : K ≠ K.map (MulAut.conj t).toMonoidHom :=
-    fun h => htN (UC6S846.mem_normalizer_iff_map_conj.2 h.symm)
+    fun h => htN (sz32b_mem_normalizer_iff_map.2 h.symm)
   have hL2 := (isL2Ev_of_isL2 hL).1
   have hL2' : IsL2Ev ↥(mbarImage D.M V (K.map (MulAut.conj t).toMonoidHom)) n := by
     rw [mbarImage_conj htM hKM]

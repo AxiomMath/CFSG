@@ -15,6 +15,9 @@ public import CFSG.Quasithin.EmptyFaithfulMultiple.G2TwoUnitary
 public import CFSG.Blueprint.ChevalleyParameterAddition
 public import CFSG.Blueprint.ChevalleySimpleRoots
 public import CFSG.ClassicalGroups.Unitary.Simple
+import CFSG.Mathlib.GroupTheory.IsPerfect
+import CFSG.Mathlib.GroupTheory.IsSubnormal
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -91,24 +94,6 @@ end Squares
 section G2
 
 
-theorem g2_fixed_equiv {K : Type} [Field K] [Finite K] {n : ℕ} (_hn : 1 ≤ n)
-    (hK : Nat.card K = 2 ^ n) (σ : K ≃+* K) :
-    Nonempty (adjointGroup Tag.G2 (fixSubfield σ) ≃*
-      ↥(ggAutFixedSubgroup (entrywiseAdjointAut Tag.G2 σ))) := by
-  have : Fintype K := Fintype.ofFinite K
-  have hcharP : CharP K 2 :=
-    charP_of_card_eq_prime_pow (p := 2) (f := n)
-      (by rw [← Nat.card_eq_fintype_card]; exact hK)
-  have hchar : ringChar K = 2 := ringChar.eq K 2
-  have hfix : ggAutFixedSubgroup (entrywiseAdjointAut Tag.G2 σ) =
-      (fixedFieldImage Tag.G2 σ).subgroupOf (adjointGroup Tag.G2 K) := by
-    rw [gff_ggAutFixedSubgroup_eq_entrywiseFixedGroup Tag.G2 σ,
-      entrywiseFixedGroup_eq_fixedFieldImage_of_ringChar_two (Or.inl rfl) hchar σ]
-  have hJC : fixedFieldImage Tag.G2 σ ≤ adjointGroup Tag.G2 K :=
-    fun x hx => (fixedFieldImage_le hx).1
-  exact ⟨(fixedFieldImageEquiv (τ := Tag.G2) σ).trans
-    ((Subgroup.subgroupOfEquivOfLe hJC).symm.trans (MulEquiv.subgroupCongr hfix.symm))⟩
-
 theorem g2_chevFixGroupOn {K : Type} [Field K] [Finite K] {n : ℕ} (hn : 1 ≤ n)
     (hK : Nat.card K = 2 ^ n) {p : ℕ} (_hp : 0 < p) :
     ChevFixGroupOn K Tag.G2 (IsRoot Tag.G2) n p := by
@@ -171,7 +156,7 @@ theorem geomBody_g2 (hp : p.Prime) (hp2 : p ≠ 2) {n : ℕ} (hn : 2 ≤ n) (K :
   refine geomBody_of_field (by simp) fun hS hna f hf hord => ?_
   obtain ⟨hpn, k, hkF, hkfin, hk, ⟨E⟩⟩ := g2_fixGroup (by omega) hK hp hf hord
   have := hS
-  have hZ := center_eq_bot_of_simple_noncomm hna
+  have hZ := GorensteinWalter.Helpers.center_eq_bot_of_noncommutative hna
   have hI : ∀ φ ∈ LargeEvenChevIDImage LargeEvenCartanG2 K (LargeEvenChevH LargeEvenCartanG2 K false),
       φ ^ p = 1 → φ ∈ Set.range (MulAut.conj : LargeEvenCenterQuot
         (LargeEvenChevH LargeEvenCartanG2 K false) →* _) := by
@@ -201,10 +186,10 @@ theorem geomBody_g2 (hp : p.Prime) (hp2 : p ≠ 2) {n : ℕ} (hn : 2 ≤ n) (K :
       CFSG.ClassicalGroups.Unitary.isPerfect_statedSU (p := 3) (f := 1) hK₃ le_rfl (by decide)
     have : Group.IsPerfect (StatedProj (StatedSU 3 (3 ^ 1) K₃)) :=
       Group.IsPerfect.ofSurjective (f := QuotientGroup.mk' _) (QuotientGroup.mk'_surjective _)
-    obtain ⟨x, y, hxy⟩ := exists_mul_ne_of_isPerfect (StatedProj (StatedSU 3 (3 ^ 1) K₃))
+    obtain ⟨x, y, hxy⟩ := exists_mul_ne_mul_of_perfect_nontrivial (StatedProj (StatedSU 3 (3 ^ 1) K₃))
     have hnaX : ∃ a b : ↥⁅adjointGroup Tag.G2 k, adjointGroup Tag.G2 k⁆, a * b ≠ b * a :=
       ⟨eU.symm x, eU.symm y, fun h => hxy (by simpa using congrArg eU h)⟩
-    have hZX := center_eq_bot_of_simple_noncomm hnaX
+    have hZX := GorensteinWalter.Helpers.center_eq_bot_of_noncommutative hnaX
     have hsimp : IsSimpleGroup (LargeEvenCenterQuot ⁅adjointGroup Tag.G2 k, adjointGroup Tag.G2 k⁆) :=
       (centerQuotEquivOfBot hZX).isSimpleGroup
     have hnab : ∃ a b : LargeEvenCenterQuot ⁅adjointGroup Tag.G2 k, adjointGroup Tag.G2 k⁆,

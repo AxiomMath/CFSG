@@ -9,6 +9,8 @@ public import CFSG.RankThree.PartOne.K1214.Basic
 public import CFSG.Quasithin.Vol2.KGFact3312Base
 import all CFSG.Blueprint.NativeSporadic
 import all CFSG.LocalAnalysis.QuasithinUnique.Ch1.SporLatHe
+import CFSG.Mathlib.Order.Hom.PowersetCard
+import CFSG.Shared.Mathlib.GroupTheory.Index_3
 
 public section
 
@@ -83,15 +85,6 @@ theorem transvection_mul_transvection_pow_three {n : ℕ} {R : Type*} [CommRing 
         (6 : ℕ) • single x x (1 : R)) := by abel
     _ = 1 := by rw [two_nsmul, h22, add_zero]
 
-theorem eq_one_of_ne_zero_of_card_two {K : Type*} [Field K] [Finite K] (hK : Nat.card K = 2)
-    {a : K} (ha : a ≠ 0) : a = 1 := by
-  classical
-  have : Fintype K := Fintype.ofFinite K
-  have hu : Fintype.card Kˣ = 1 := by
-    rw [Fintype.card_units, ← Nat.card_eq_fintype_card, hK]
-  have := Fintype.card_le_one_iff.mp hu.le (Units.mk0 a ha) 1
-  exact congrArg Units.val this
-
 theorem eq_unitriangular_of_not_three {n : ℕ} {K : Type} [Field K] [Finite K]
     (hK : Nat.card K = 2) {M : Subgroup (SpecialLinearGroup (Fin n) K)}
     (hUM : unitriangular n K ≤ M) (h3 : ¬ 3 ∣ Nat.card M) : M = unitriangular n K := by
@@ -117,7 +110,7 @@ theorem eq_unitriangular_of_not_three {n : ℕ} {K : Type} [Field K] [Finite K]
       rw [SetLike.mem_coe, hg, reflElt_of_lt hi hin]
       exact hr
     have hu : SpecialLinearGroup.transvection hxy.ne (1 : K) ∈ M :=
-      hUM (transvection_mem_unitriangular hxy 1)
+      hUM (K1.transvection_mem_unitriangular hxy 1)
     have hl : SpecialLinearGroup.transvection hxy.ne' (1 : K) ∈ M :=
       hRM (CFSG.QuasithinUnique.Setup.X7a.lower_transvection_mem_reflGroup hi hin hxy.ne' rfl
         (by simp only [hx]; omega) 1)
@@ -161,7 +154,7 @@ theorem eq_unitriangular_of_not_three {n : ℕ} {K : Type} [Field K] [Finite K]
         (fun a b hab => hgU a b hab)
       rw [Matrix.SpecialLinearGroup.det_coe] at h
       exact h.symm
-    refine eq_one_of_ne_zero_of_card_two hK fun h0 => ?_
+    refine eq_one_of_ne_zero_of_card_eq_two hK fun h0 => ?_
     rw [Finset.prod_eq_zero (f := fun k => (g : Matrix (Fin n) (Fin n) K) k k)
       (Finset.mem_univ i) h0] at hdet
     exact zero_ne_one hdet
@@ -178,7 +171,7 @@ theorem eq_sylow_of_not_three_binary {n : ℕ} (hn : 1 ≤ n) {Q : Type} [Group 
   have hsc : scalars n F = ⊥ := by
     rw [eq_bot_iff]
     rintro A ⟨c, -, hA⟩
-    have hc : (c : F) = 1 := eq_one_of_ne_zero_of_card_two hF2 c.ne_zero
+    have hc : (c : F) = 1 := eq_one_of_ne_zero_of_card_eq_two hF2 c.ne_zero
     rw [Subgroup.mem_bot]
     ext a b
     rw [hA, hc]
@@ -191,7 +184,7 @@ theorem eq_sylow_of_not_three_binary {n : ℕ} (hn : 1 ≤ n) {Q : Type} [Group 
     (e₀.trans (CFSG.QuasithinUnique.Id2519.projectiveSLEquivStatedProj n F).symm).trans ψ.symm
   obtain ⟨P₀, hP₀⟩ := exists_sylow_unitriangular (K := F) 2 hn
   obtain ⟨hp', hi'⟩ := K1.isSylowTwoOf_top_iff.mp
-    (KG3312.isSylowTwoOf_map_equiv φ (isSylowTwoOf_top_of_sylow S))
+    (KG3312.isSylowTwoOf_map_equiv φ (L32A.C.SkPf.isSylowTwoOf_sylow S))
   obtain ⟨g, hg⟩ := MulAction.exists_smul_eq (SpecialLinearGroup (Fin n) F) (hp'.toSylow hi') P₀
   have hconj : MulAut.conj g • (S : Subgroup Q).map φ.toMonoidHom = unitriangular n F := by
     have := congrArg (fun P : Sylow 2 (SpecialLinearGroup (Fin n) F) =>
@@ -221,7 +214,7 @@ theorem eq_sylow_of_not_three_he
     norm_num
   rcases CFSG.QuasithinUnique.Ch1.SporLat.He.he_overgroups
       (inferInstance : CFSG.QuasithinUnique.Ch1.SporLat.He.HeOverFacts) hQ
-      (isSylowTwoOf_top_of_sylow S) hSX with h | ⟨m, hm, hcard, -⟩
+      (L32A.C.SkPf.isSylowTwoOf_sylow S) hSX with h | ⟨m, hm, hcard, -⟩
   · exfalso
     apply h3
     rw [h, Subgroup.card_top, hQcard]
@@ -231,7 +224,7 @@ theorem eq_sylow_of_not_three_he
     have h1024 := key m hm (by rw [← hcard]; exact h3)
     have hS : Nat.card (S : Subgroup Q) = 1024 := by
       rw [S.card_eq_multiplicity, hQcard, Nat.factorization_mul (by norm_num) (by norm_num),
-        Finsupp.add_apply, Nat.Prime.factorization_pow Nat.prime_two, Finsupp.single_eq_same,
+        add_apply, Nat.Prime.factorization_pow Nat.prime_two, Finsupp.single_eq_same,
         Nat.factorization_eq_zero_of_not_dvd (by norm_num : ¬ 2 ∣ 3935925)]
       norm_num
     exact (Subgroup.eq_of_le_of_card_ge hSX (by rw [hcard, h1024, hS])).symm
@@ -242,7 +235,7 @@ theorem kg838Par_holds :
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   have hX3 : ¬ 3 ∣ Nat.card ↥(Y ⊔ (S : Subgroup K)) := by
     intro h
-    have hprod := CFSG.RankThree.PartOne.K1214.card_sup_mul_card_inf_of_le_normalizer hSY
+    have hprod := GH74.GLS.Stage1.Thm3.Sec4.M.card_sup_mul_card_inf hSY
     obtain ⟨k, hk⟩ := IsPGroup.iff_card.mp S.isPGroup
     have h1 : 3 ∣ Nat.card Y * Nat.card (S : Subgroup K) := hprod ▸ dvd_mul_of_dvd_left h _
     rcases Nat.prime_three.dvd_mul.mp h1 with h2 | h2

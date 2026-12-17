@@ -35,7 +35,7 @@ theorem qKeys_lt : ∀ q ∈ co2E81.qKeys, q < 2300 := by decide
 theorem factorization_card_co2P_three :
     (Nat.card co2P).factorization 3 = 6 := by
   rw [card_co2P, show (42305421312000 : ℕ) = 3 ^ 6 * 58032128000 by norm_num,
-    Nat.factorization_mul (by norm_num) (by norm_num), Finsupp.add_apply,
+    Nat.factorization_mul (by norm_num) (by norm_num), add_apply,
     Nat.Prime.factorization_pow Nat.prime_three, Finsupp.single_eq_same,
     Nat.factorization_eq_zero_of_not_dvd (by norm_num)]
 

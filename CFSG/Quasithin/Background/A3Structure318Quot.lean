@@ -33,7 +33,7 @@ theorem mem_cComp_quotient {H : Type} [Group H] [Finite H] {L : Subgroup H}
     (hL : L ∈ cComp (⊤ : Subgroup H)) :
     L.map (QuotientGroup.mk' (CFSG.pCore 2 H)) ∈
       cComp (⊤ : Subgroup (H ⧸ CFSG.pCore 2 H)) :=
-  (cComp_quotient_bijOn (CFSG.pCore 2 H) (isSolvable_pCore_two H)).mapsTo hL
+  (cComp_quotient_bijOn (CFSG.pCore 2 H) (isSolvable_pCore_two_group H)).mapsTo hL
 
 theorem normal_of_pRank_gt_one {H : Type} [Group H] [Finite H] (hH : SQTKGroup H)
     (h38 : A38Part3 (H ⧸ CFSG.pCore 2 H)) {L : Subgroup H}
@@ -81,7 +81,7 @@ theorem normal_of_pRank_gt_one {H : Type} [Group H] [Finite H] (hH : SQTKGroup H
   have hLN₂ : (L ⊔ CFSG.pCore 2 H).Normal := by
     have := Subgroup.Normal.comap hLbarN π
     rwa [Subgroup.comap_map_eq, QuotientGroup.ker_mk'] at this
-  obtain ⟨-, hperf⟩ := cComp_commutator_perfectCore hL (le_top) (isSolvable_pCore_two H)
+  obtain ⟨-, hperf⟩ := cComp_commutator_perfectCore hL (le_top) (isSolvable_pCore_two_group H)
     Subgroup.le_normalizer_of_normal
   refine ⟨fun n hn g => ?_⟩
   have hg : g ∈ Subgroup.normalizer ((L ⊔ CFSG.pCore 2 H : Subgroup H) : Set H) :=

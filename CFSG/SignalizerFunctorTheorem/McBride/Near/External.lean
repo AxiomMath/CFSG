@@ -49,16 +49,4 @@ theorem _root_.CFSG.SignalizerFunctorTheorem.McBride.NearSimple.exists_prime_ove
       ∀ Y : Subgroup X, fixedCore1 f ≤ Y → (∃ y ∈ Y, orderOf y = r) → Y = ⊤ :=
   NearSimple.exists_prime_overgroup_C₁' h hf
 
-theorem schur_multiplier_input
-    {p r : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) (hr : r.Prime)
-    {Y : Type*} [Group Y] [Finite Y] (L : Subgroup Y) [L.Normal]
-    (hLc : L ≤ Subgroup.center Y) (hLr : IsPGroup r L) (hL1 : L ≠ ⊥)
-    (hY : Group.IsPerfect Y) (hss : IsSemisimple (⊤ : Subgroup (Y ⧸ L)))
-    (hnear : signalizerNearPSolvable p (Y ⧸ L)) :
-    ∃ J ∈ lcalOf (Y ⧸ L),
-      (r = 2 ∧ (Nonempty (↥J ≃* Matrix.ProjectiveSpecialLinearGroup (Fin 2) (GaloisField 3 p)) ∨
-        (p = 3 ∧ Nonempty (↥J ≃* Sz 1)))) ∨
-      (r = 3 ∧ Nonempty (↥J ≃* PSU3 2 p)) :=
-  schur_multiplier_input' hp hp2 hr L hLc hLr hL1 hY hss hnear
-
 end CFSG.SignalizerFunctorTheorem.McBride.Near

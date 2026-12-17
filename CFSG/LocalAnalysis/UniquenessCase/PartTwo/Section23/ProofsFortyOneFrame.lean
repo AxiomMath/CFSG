@@ -72,7 +72,7 @@ private theorem exists_eigenvector {D : Data G} {Ch : Choice2011 G} {c : Ctx23L 
       (κ.α ⟨l, hlL⟩ : Matrix (Fin 2) (Fin 2) κ.K) *ᵥ e = e := by
   classical
   obtain ⟨z₀, hz₀1⟩ := Subgroup.ne_bot_iff_exists_ne_one.mp (uc22main1_Z_ne_bot D)
-  have hz₀V : (z₀ : G) ∈ c.V := uc22p22v_le_conjClosure c.N D.Z z₀.2
+  have hz₀V : (z₀ : G) ∈ c.V := InS3.Campbell340.le_conjClosure_self c.N D.Z z₀.2
   let zV : ↥c.V := ⟨z₀, hz₀V⟩
   let e : Fin 2 → κ.K := Multiplicative.toAdd (κ.β zV)
   have he : e ≠ 0 := by
@@ -168,7 +168,7 @@ private theorem inf_centralizer_eq_Z_of_mem_T (D : Data G) (Ch : Choice2011 G)
     CFSG.GroupTheory.card_eq_pow_pRank_of_isElemAbelian Nat.prime_two
       (c.isElemAbelian_Z h4 h1930)
   rw [← hZcard] at hle
-  have hZleV : D.Z ≤ c.V := uc22p22v_le_conjClosure c.N D.Z
+  have hZleV : D.Z ≤ c.V := InS3.Campbell340.le_conjClosure_self c.N D.Z
   have hZleC : D.Z ≤ Subgroup.centralizer ({t} : Set G) := by
     intro z hz
     exact Subgroup.mem_centralizer_singleton_iff.mpr
@@ -198,7 +198,7 @@ namespace S2341Frame
 theorem card_W {D : Data G} {Ch : Choice2011 G} {c : Ctx23L D Ch}
     (X : S2341Frame D Ch c) (h4 : S23_4 D Ch) (h23 : S23_23 D Ch) (h1930 : H1930 D) :
     Nat.card X.W = (2 ^ CFSG.Open.pRank 2 D.Z) ^ 2 := by
-  rw [X.hW, E3.card_conjSubgroup, card_V_eq D Ch h4 h23 h1930 c]
+  rw [X.hW, S153E.card_conjSubgroup153, card_V_eq D Ch h4 h23 h1930 c]
 
 theorem isElemAbelian_W {D : Data G} {Ch : Choice2011 G} {c : Ctx23L D Ch}
     (X : S2341Frame D Ch c) (h4 : S23_4 D Ch) (h1930 : H1930 D) :
@@ -311,7 +311,7 @@ theorem W_le_pCore {D : Data G} {Ch : Choice2011 G} {c : Ctx23L D Ch}
     X.W ≤ conjSubgroup (CFSG.Open.pCoreOf 2 D.M) X.h := by
   rw [X.hW]
   exact E3.conjSubgroup_mono_left X.h
-    ((uc22p22v_le_conjClosure D.M c.V).trans (c.E_le_pCoreOf_M h39 h1930))
+    ((InS3.Campbell340.le_conjClosure_self D.M c.V).trans (c.E_le_pCoreOf_M h39 h1930))
 
 theorem centralizer_le {D : Data G} {Ch : Choice2011 G} {c : Ctx23L D Ch}
     (X : S2341Frame D Ch c) (h4 : S23_4 D Ch) (h1930 : H1930 D)

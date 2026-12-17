@@ -4,6 +4,9 @@ public import CFSG.RankThree.PartTwo.Sec21.Item229Pre
 public import CFSG.RankThree.PartTwo.Sec18.Components
 import CFSG.Timmesfeld.Orders.Classical
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.PFAppendixIII.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.GroupTheory.GroupAction.Basic
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
 
 public section
 
@@ -178,7 +181,7 @@ theorem map_conj_kZero (A : Subgroup G) (φ : MulAut A) {x : G}
     (hx : x ∈ Subgroup.centralizer (fixedInG A φ : Set G)) :
     (kZero A φ).map (MulAut.conj x).toMonoidHom = kZero A φ := by
   rw [kZero, map_oPrimeResidualOf, map_inSubgroup_layer,
-    map_conj_eq_of_mem_normalizer (Subgroup.le_normalizer hx)]
+    map_conj_eq_self (Subgroup.le_normalizer hx)]
 
 theorem kOf_eq_of_le [Finite G] (h222 : Item222) {E U L : Subgroup G} {c : G}
     (hpair : Sec21Pair G A E U c L) (hK : KOfWellDefined A) {φ : MulAut A} (hφ : φ ∈ dStar A)
@@ -237,7 +240,7 @@ theorem mem_centralizer_sup_of_fixed [Finite G] (h222 : Item222) {E U L : Subgro
     ∀ a ∈ fixedSubgroupOf φ ⊓ fixedSubgroupOf ψ,
       (a : G) ∈ Subgroup.centralizer ((kOf A φ ⊔ kOf A ψ : Subgroup G) : Set G) := by
   rintro a ⟨haφ, haψ⟩
-  rw [centralizer_sup]
+  rw [LocalAnalysis.UniquenessCase.UC22.InS3.UC49.centralizer_sup_eq_inf]
   refine ⟨?_, ?_⟩
   · have h : (a : G) ∈ A ⊓ Subgroup.centralizer (kOf A φ : Set G) := by
       rw [inf_centralizer_kOf_eq h222 hpair hK hφ]
@@ -302,7 +305,7 @@ theorem even_of_mulEquiv_projSU_four [Finite G] (h222 : Item222) (h228 : Item228
   rcases hX3 hnc with ⟨-, hcase, hnU5⟩ | ⟨⟨eU⟩, -⟩
   · rcases hcase with ⟨-, -, -, -, -, -, ⟨e6⟩⟩ | ⟨-, n, hn0, hne', ⟨eS⟩, -, -⟩ |
         ⟨-, n, hn0, hne', ⟨eU'⟩, -, -⟩ | ⟨-, ⟨eU5⟩, -⟩ | ⟨h81, -⟩
-    · rw [card_of_mulEquiv_perm_three e6] at h4Y
+    · rw [card_six_of_equiv e6] at h4Y
       norm_num at h4Y
     · have hn2 : 2 ≤ n := by obtain ⟨k, hk⟩ := hne'; omega
       exact (not_mulEquiv_projSp_two_projSU_four hn2 hb).elim (eS.symm.trans eY)

@@ -2,6 +2,8 @@ module
 
 public import CFSG.ClassicalInvolution.RouteD.TypeE8ExclR2Layer
 public import CFSG.ClassicalInvolution.RouteD.TwinSL4BridgeBase
+import CFSG.Mathlib.GroupTheory.IsSubnormal
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -13,7 +15,7 @@ open CFSG.LieType.Steinberg.Adjoint (iform iform_comm)
 open CFSG.ClassicalInvolution.RouteD.NonClassical
   (exists_lieSystemData shape_of_perpTableR componentFacts_of_no_exotic card_eq_one_of_linked
     mem_centralizingMembers_pair)
-open CFSG.ClassicalInvolution.RouteD.Gaps (commutes_symm exists_corr_left)
+open CFSG.ClassicalInvolution.RouteD.Gaps (exists_corr_left)
 
 variable {p f : ℕ} [Fact p.Prime]
 
@@ -66,9 +68,9 @@ theorem r2_false' (hMFZ : Gaps.FundNoncentral p) (hB8 : E7FrameRelations p f)
   have hP1xx : LocalOddCentral (conjClass K) {w₁ * w₂} :=
     hP1x G hnab K z S W₁ W₂ w₁ w₂ hW₁.mem_Ω hW₂.mem_Ω hw₁ hw₂ hW₁.commutes_K hW₂.commutes_K hW₁₂
       hcard
-  have hw₁2 : w₁ * w₁ = 1 := DeltaClosure.sq_eq_one hw₁
-  have hw₂2 : w₂ * w₂ = 1 := DeltaClosure.sq_eq_one hw₂
-  have hz2 : z * z = 1 := DeltaClosure.sq_eq_one c.hz
+  have hw₁2 : w₁ * w₁ = 1 := mul_self_of_isClassicalMember hw₁
+  have hw₂2 : w₂ * w₂ = 1 := mul_self_of_isClassicalMember hw₂
+  have hz2 : z * z = 1 := mul_self_of_isClassicalMember c.hz
   have hzw₁ : z * w₁ = w₁ * z := hW₁.commutes_K z c.hz.mem w₁ hw₁.mem
   have hxne : w₁ * w₂ ≠ 1 := by
     intro h1
@@ -82,12 +84,12 @@ theorem r2_false' (hMFZ : Gaps.FundNoncentral p) (hB8 : E7FrameRelations p f)
     rw [hset] at hcard
     omega
   have hxc : ¬ ({w₁ * w₂} : Set G) ⊆ Subgroup.center G :=
-    singleton_not_subset_center hnab hxne
+    not_subset_center_of_ne_one hnab hxne
   obtain ⟨D⟩ := exists_lieSystemData S.ih hxc
   have hK₁ : K ≤ Subgroup.centralizer ({w₁} : Set G) :=
-    NonClassical.le_centralizer_of_commutes hW₁.commutes_K hw₁.mem
+    Q3.Q3W.le_centralizer_of_commutes3 hW₁.commutes_K hw₁.mem
   have hK₂ : K ≤ Subgroup.centralizer ({w₂} : Set G) :=
-    NonClassical.le_centralizer_of_commutes hW₂.commutes_K hw₂.mem
+    Q3.Q3W.le_centralizer_of_commutes3 hW₂.commutes_K hw₂.mem
   have hw₁x : w₁ ∈ locLayer (conjClass K) z := le_centralizingLayer hW₁.1 hw₁.mem
   have hw₂x : w₂ ∈ locLayer (conjClass K) z := le_centralizingLayer hW₂.1 hw₂.mem
   have hrootE : ∀ {δ : Fin 7 → ℤ}, δ ∈ (D7 p f).roots →
@@ -105,7 +107,7 @@ theorem r2_false' (hMFZ : Gaps.FundNoncentral p) (hB8 : E7FrameRelations p f)
       A ≤ Subgroup.centralizer ({r₁ * r₂} : Set (K7 p f)) := fun A _ hAT =>
     (ModelFacts.E7Model.le_centralizer_iff_of_mul_mem_center hcen).mpr fun a ha =>
       Subgroup.mem_centralizer_singleton_iff.mpr (hAT a ha rρ hrρ)
-  have hcenG : Subgroup.center G = ⊥ := center_eq_bot hnab
+  have hcenG : Subgroup.center G = ⊥ := center_eq_bot_of_nonabelian hnab
   have hV1 : ∀ N ∈ centralizingMembers (conjClass K) {w₁ * w₂, z}, N ≠ K →
       N = Nρ ∨ Commutes Nρ N := by
     intro N hN hNK
@@ -125,8 +127,8 @@ theorem r2_false' (hMFZ : Gaps.FundNoncentral p) (hB8 : E7FrameRelations p f)
   have hKx : K ∈ centralizingMembers (conjClass K) {w₁ * w₂} :=
     ⟨c.hK, le_centralizer_mul_of_le hK₁ hK₂⟩
   have hβx : β ∈ centralizingMembers (conjClass K) {w₁ * w₂} :=
-    ⟨hβ, le_centralizer_mul_of_le (NonClassical.le_centralizer_of_commutes hβ₁ hw₁.mem)
-      (NonClassical.le_centralizer_of_commutes hβ₂ hw₂.mem)⟩
+    ⟨hβ, le_centralizer_mul_of_le (Q3.Q3W.le_centralizer_of_commutes3 hβ₁ hw₁.mem)
+      (Q3.Q3W.le_centralizer_of_commutes3 hβ₂ hw₂.mem)⟩
   obtain ⟨φ, hφ, hφK⟩ := exists_visible_equiv_D8 c hw₁x hw₂x hψ₁ hψ₂ hK₁ hK₂ hTF hTvis hLvis
     hNρ.1 hNρ.2.1 hNρ.2.2 hV1 e he
   have hAF : conjSub g (Rroot p f δm) ∈ F7 p f := (hB8 g δm δm hδm hδm).1
@@ -145,10 +147,10 @@ theorem r2_false' (hMFZ : Gaps.FundNoncentral p) (hB8 : E7FrameRelations p f)
     exact ⟨hN, hsub₀.elim j i₀ ▸ hj⟩
   have hW₁x : W₁ ∈ centralizingMembers (conjClass K) {w₁ * w₂} :=
     ⟨hW₁.mem_Ω, le_centralizer_mul_of_le (le_centralizer_of_isClassicalMember hw₁)
-      (NonClassical.le_centralizer_of_commutes hW₁₂ hw₂.mem)⟩
+      (Q3.Q3W.le_centralizer_of_commutes3 hW₁₂ hw₂.mem)⟩
   have hW₂x : W₂ ∈ centralizingMembers (conjClass K) {w₁ * w₂} :=
     ⟨hW₂.mem_Ω, le_centralizer_mul_of_le
-      (NonClassical.le_centralizer_of_commutes (commutes_symm hW₁₂) hw₁.mem)
+      (Q3.Q3W.le_centralizer_of_commutes3 (Commutes.symm hW₁₂) hw₁.mem)
       (le_centralizer_of_isClassicalMember hw₂)⟩
   have hexc : ∀ i, D.tag i ≠ .G2 ∧ D.tag i ≠ .trialityD4 := by
     intro i

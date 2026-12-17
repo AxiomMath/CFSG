@@ -2,6 +2,13 @@ module
 
 public import CFSG.ClassicalInvolution.AschTight.Sec7L98H
 public import CFSG.ClassicalInvolution.AschTight.Sec7L98G
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Shared.Mathlib.FieldTheory.Normal.Defs_2
 
 public section
 
@@ -27,7 +34,7 @@ theorem comm_of_transposition_z {z j g b : G} (hgz : g * z * g⁻¹ = z) (hgj : 
     calc (g * b * g⁻¹ * b) * j * (g * b * g⁻¹ * b)⁻¹
         = g * (b * (g⁻¹ * (b * j * b⁻¹) * g) * b⁻¹) * g⁻¹ := by group
       _ = j := by rw [hbj, hgi _ _ hgj, hbj, hgzj]
-  exact ⟨Tor98.comm_of_conj_eq h1, Tor98.comm_of_conj_eq h2⟩
+  exact ⟨comm_of_conj' h1, comm_of_conj' h2⟩
 
 theorem comm_of_transposition_j {z j g b : G} (hgz : g * z * g⁻¹ = z * j) (hgj : g * j * g⁻¹ = j)
     (hgzj : g * (z * j) * g⁻¹ = z) (hbz : b * z * b⁻¹ = j) (hbj : b * j * b⁻¹ = z * j) :
@@ -42,7 +49,7 @@ theorem comm_of_transposition_j {z j g b : G} (hgz : g * z * g⁻¹ = z * j) (hg
     calc (g * b * g⁻¹ * b) * j * (g * b * g⁻¹ * b)⁻¹
         = g * (b * (g⁻¹ * (b * j * b⁻¹) * g) * b⁻¹) * g⁻¹ := by group
       _ = j := by rw [hbj, hgi _ _ hgz, hbz, hgj]
-  exact ⟨Tor98.comm_of_conj_eq h1, Tor98.comm_of_conj_eq h2⟩
+  exact ⟨comm_of_conj' h1, comm_of_conj' h2⟩
 
 namespace Cfg98
 
@@ -102,8 +109,8 @@ theorem part3_setup [Finite G] {u v : G} {T : Subgroup G}
   have hN₀L : UV ⊔ X ≤ Subgroup.normalizer (L : Set G) :=
     sup_le ((c.UV_le_L t).trans Subgroup.le_normalizer) (c.X_le_N_L t hv)
   have hN₀O : UV ⊔ X ≤ Subgroup.normalizer (O₁ : Set G) := fun g hg =>
-    mem_normalizer_oddCoreOf_of_mem_normalizer (mem_normalizer_inf (hN₀L hg)
-      (normalizer_le_normalizer_centralizer UV
+    mem_normalizer_oddCoreOf_of_mem_normalizer (LocalAnalysis.WeakClosure81.seven_twelve_root_mem_normalizer_inf (hN₀L hg)
+      (normalizer_le_normalizer_CE UV
         (Subgroup.centralizer_le_normalizer (UV : Set G) (hN₀C hg))))
   have hO₁C : O₁ ≤ Subgroup.centralizer (UV : Set G) := (oddCoreOf_le_self _).trans inf_le_right
   have hO₁L : O₁ ≤ L := (oddCoreOf_le_self _).trans inf_le_left
@@ -115,11 +122,11 @@ theorem part3_setup [Finite G] {u v : G} {T : Subgroup G}
   have hbL : b ∈ L := Subgroup.pow_mem _ hρL _
   have hbN := L98_le_normalizer Ω UV z j hbL
   have hbO : b ∈ Subgroup.normalizer (O₁ : Set G) :=
-    mem_normalizer_oddCoreOf_of_mem_normalizer (mem_normalizer_inf (L.le_normalizer hbL)
-      (normalizer_le_normalizer_centralizer UV hbN))
+    mem_normalizer_oddCoreOf_of_mem_normalizer (LocalAnalysis.WeakClosure81.seven_twelve_root_mem_normalizer_inf (L.le_normalizer hbL)
+      (normalizer_le_normalizer_CE UV hbN))
   have hbfp := t.fpf hbz hbj hbzj
   have hO1UV : O₁ ⊓ UV = ⊥ :=
-    inf_eq_bot_of_odd_of_isPGroup (oddCoreOf_odd_natCard _) t.UV_isPGroup
+    LocalAnalysis.UniquenessCase.UC22.uc22p2214_inf_eq_bot_of_odd (oddCoreOf_odd_natCard _) t.UV_isPGroup
   have hOW : ∀ o ∈ O₁, ∀ w ∈ UV, o * w = w * o := fun o ho w hw =>
     (Subgroup.mem_centralizer_iff.mp (hO₁C ho) w hw).symm
   obtain ⟨A, hA⟩ := exists_coset_stab hN₀O b
@@ -149,7 +156,7 @@ theorem part3_setup [Finite G] {u v : G} {T : Subgroup G}
           _ = g * (b * (b⁻¹ * w * b) * b⁻¹) * g⁻¹ := by rw [hginv _ hw']
           _ = g * w * g⁻¹ := by group
           _ = w := hgcomm w hw
-      exact (Tor98.comm_of_conj_eq h1).symm
+      exact (comm_of_conj' h1).symm
     obtain ⟨o, ho, w, hw, hd⟩ := c.CL_decomp t hu hv hdL hdC
     obtain ⟨w', hw', hw'e⟩ := exists_mul_conj_inv_eq t.UV_comm
       (fun a ha => (Subgroup.mem_normalizer_iff.mp hbN a).mp ha) hbfp w⁻¹ (UV.inv_mem hw)
@@ -206,7 +213,7 @@ theorem part3_setup [Finite G] {u v : G} {T : Subgroup G}
   have hb₂o : Odd (orderOf (b * o₀)) := by
     have hzb : Subgroup.zpowers b ≤ Subgroup.normalizer (O₁ : Set G) :=
       Subgroup.zpowers_le.mpr hbO
-    have e1 := Sec6Gen.card_sup_mul_card_inf_of_le_normalizer hzb
+    have e1 := nfCard_sup_mul_card_inf hzb
     have hmem : b * o₀ ∈ Subgroup.zpowers b ⊔ O₁ :=
       Subgroup.mul_mem _ (Subgroup.mem_sup_left (Subgroup.mem_zpowers b))
         (Subgroup.mem_sup_right ho₀)
@@ -239,7 +246,7 @@ theorem mem_centralizerModOdd_sup [Finite G] {a : G} (haK : conjSub a K = K)
     exact sup_le (fun k hk => mem_normalizer_oddCoreOf_of_mem_normalizer (c.K_le hk))
       (fun k hk => mem_normalizer_oddCoreOf_of_mem_normalizer (Subgroup.le_normalizer hk))
   have haN : a ∈ Subgroup.normalizer ((K ⊔ K' : Subgroup G) : Set G) :=
-    mem_normalizer_sup_of (mem_normalizer_iff_conjSub_eq.mpr haK)
+    mem_normalizer_sup_of_mem (mem_normalizer_iff_conjSub_eq.mpr haK)
       (mem_normalizer_iff_conjSub_eq.mpr haK')
   refine ⟨Subgroup.mem_top a, haN, mem_normalizer_oddCoreOf_of_mem_normalizer haN,
     fun l hl => ?_⟩

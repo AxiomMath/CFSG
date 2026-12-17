@@ -4,6 +4,7 @@ public import CFSG.GH74.Generic.S1.TQ3BarGeom
 public import CFSG.GH74.Generic.S1.TQ3BarMain
 public import CFSG.GH74.Generic.S1.TLeafA
 public import CFSG.GH74.Generic.S1.TLeafBar
+import CFSG.Mathlib.Order.Hom.PowersetCard
 
 public section
 
@@ -51,7 +52,7 @@ variable (Fr : Q3Frame G F)
 theorem cfg (hF3 : Nat.card F = 3) {c : G} (hcJ : c ∈ symJ3 Fr.X 3) (hc2 : orderOf c = 2)
     (hcc : ∀ a ∈ symJ3 Fr.X 3, a * c = c * a) :
     Q3Cfg G F c (Fr.X 4) (Fr.X 2) (Fr.X 4 * c) (symJ3 Fr.X 0 ⊔ symJ3 Fr.X 1) (symJ3 Fr.X 3) := by
-  have h2 := q3_two_ne_zero hF3
+  have h2 := two_ne_zero_of_card_three hF3
   have hF4 : Nat.card F % 4 = 3 := by rw [hF3]
   obtain ⟨s, hs, hsc, hss, hs1, hsmat⟩ := Fr.exists_s hF3 hcJ hc2
   obtain ⟨s₀, hs₀c, hs₀2, hs₀1, hs₀x⟩ := Fr.exists_s0

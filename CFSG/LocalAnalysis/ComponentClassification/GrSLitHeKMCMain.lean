@@ -5,6 +5,7 @@ public import CFSG.LocalAnalysis.ComponentClassification.GrSLitHeKComp
 public import CFSG.LocalAnalysis.ComponentClassification.GrSLitHeKDMain
 public import CFSG.LocalAnalysis.ComponentClassification.GrSLitHeKMCInputs
 public import CFSG.LocalAnalysis.ComponentClassification.GrSLitHeKPCore
+import CFSG.Mathlib.GroupTheory.IsSubnormal
 
 public section
 
@@ -43,17 +44,17 @@ theorem type_and_pair
   have hNc : IsComponent (N.subgroupOf Cu) := HeKP.isComponent_conjugate hMc haCu
   have hNu : N ≤ Cu := by
     intro x hx
-    rw [hN, HeKP.mem_conjugate] at hx
+    rw [hN, ASVolI.ChIJK.burnsideI2BN_mem_conjugate] at hx
     have h := mul_mem (mul_mem (inv_mem haCu) (hMu hx)) haCu
     rwa [show a⁻¹ * (a * x * a⁻¹) * a = x by group] at h
-  have hMN := HeKP.commute_of_components hMu hNu hMc hNc (Ne.symm hne)
+  have hMN := HeKN.commute_of_components hMu hNu hMc hNc (Ne.symm hne)
   have hMq : IsQuasisimple ↥M :=
     LocalCores.isQuasisimple_of_mulEquiv (subgroupOfEquivOfLe hMu) hMc.1
   have haM : ∀ y ∈ M, a * y * a⁻¹ ∈ N := fun y hy => by
-    rw [hN, HeKP.mem_conjugate,
+    rw [hN, ASVolI.ChIJK.burnsideI2BN_mem_conjugate,
       show a * (a * y * a⁻¹) * a⁻¹ = (a * a) * y * (a * a)⁻¹ by group, haa]
     simpa using hy
-  have haN : ∀ x ∈ N, a * x * a⁻¹ ∈ M := fun x hx => HeKP.mem_conjugate.mp hx
+  have haN : ∀ x ∈ N, a * x * a⁻¹ ∈ M := fun x hx => ASVolI.ChIJK.burnsideI2BN_mem_conjugate.mp hx
   set K := gsFixedLayer L u with hKdef
   have hKL : K ≤ L := (gsFixedLayer_le_inf L u).trans inf_le_left
   have hKau : K ≤ centralizer ({a} : Set X) ⊓ Cu :=
@@ -79,7 +80,7 @@ theorem type_and_pair
     rw [MonoidHom.mem_ker] at hx ⊢
     exact congrArg Subtype.val hx
   have hKt : IsL34Type (↥K ⧸ center ↥K) := (heldTwoALayerFact X L ⟨e⟩ u hu).2
-  refine ⟨LieType.CurtisTits.lieModel_of_mulEquiv
+  refine ⟨Blueprint.LieModel.of_mulEquiv
     ((HeKM.centerQuotEquivOfSurjective hMq.1 f hf hfker).symm.trans
       (QuotientGroup.quotientMulEquivOfEq hZM).symm) hKt, ?_⟩
   have hVK : V ≤ K := hVZ.trans (map_subtype_le _)
@@ -171,8 +172,8 @@ theorem heldKDiagonalComponentStep_of_rest
     rw [orderOf_one] at hw
     norm_num at hw
   have hMNu : M ≤ N ⊓ centralizer ({u} : Set X) := le_inf hMN hMu
-  exact HeK.false_of_proper_fixed_l34 hD hK hu.2.1 (HeKC.centralizer_ne_top hsimp hnab hw1) hNw
-    hNp hNu hMNu (UnbalancedCorr.isPComponent_subgroupOf_of_le hMNu inf_le_right hMp) hlt htype
+  exact HeK.false_of_proper_fixed_l34 hD hK hu.2.1 (asm_centralizer_ne_top hsimp hnab hw1) hNw
+    hNp hNu hMNu (GSThmB.B5a.isPComponent_subgroupOf_of_le hMNu inf_le_right hMp) hlt htype
     hz₁ hz₂ hs₁ hs₂ hn₁ hn₂ hz hcz hwM hw
 
 end CFSG.ComponentClassification.GrSLit

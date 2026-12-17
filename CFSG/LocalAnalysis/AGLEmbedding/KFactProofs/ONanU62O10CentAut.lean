@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentClassification.OuterAutomorphisms
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 
@@ -37,21 +38,6 @@ theorem centAlt_map {L L' : Type} [Group L] [Group L'] (e : L ≃* L') {x : L} (
     rw [hcard]
     exact h
 
-theorem conj_injective_of_center_eq_bot {T : Type} [Group T] (hc : Subgroup.center T = ⊥) :
-    Function.Injective (MulAut.conj : T →* MulAut T) := by
-  rw [← MonoidHom.ker_eq_bot_iff, eq_bot_iff]
-  intro x hx
-  rw [MonoidHom.mem_ker] at hx
-  have hxc : x ∈ Subgroup.center T := by
-    rw [Subgroup.mem_center_iff]
-    intro z
-    have := congrArg (fun f : MulAut T => f z) hx
-    simp only [MulAut.conj_apply, MulAut.one_apply] at this
-    calc z * x = (x * z * x⁻¹) * x := by rw [this]
-      _ = x * z := by group
-  rw [hc] at hxc
-  exact hxc
-
 theorem card_centralizer_conj_dvd {L : Type} [Group L] [Finite L]
     (hc : Subgroup.center L = ⊥) (x : L) :
     Nat.card (Subgroup.centralizer ({MulAut.conj x} : Set (MulAut L))) ∣
@@ -63,7 +49,7 @@ theorem card_centralizer_conj_dvd {L : Type} [Group L] [Finite L]
   let φ : S →* Outer L := (QuotientGroup.mk' (inner L)).comp S.subtype
   have h1 := Subgroup.card_ker_mul_card_range φ
   have h2 : Nat.card φ.range ∣ Nat.card (Outer L) := Subgroup.card_subgroup_dvd_card φ.range
-  have hinj := conj_injective_of_center_eq_bot hc
+  have hinj := conj_inj_of_center_bot hc
   have h3 : Nat.card φ.ker = Nat.card (Subgroup.centralizer ({x} : Set L)) := by
     refine (Nat.card_congr (Equiv.ofBijective
       (fun g : Subgroup.centralizer ({x} : Set L) =>

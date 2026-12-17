@@ -155,10 +155,6 @@ structure MonomialData (H : Subgroup (GL (Fin 3) K)) (M : Subgroup Kˣ) : Prop w
   s12_mem : s12GL ∈ H
   s02_mem : s02GL ∈ H
 
-theorem det_of_mem_statedSL {n : ℕ} {x : GL (Fin n) K} (hx : x ∈ StatedSL n K) :
-    (x : Matrix (Fin n) (Fin n) K).det = 1 :=
-  CFSG.Open.StatedAPI.det_of_mem_statedSL hx
-
 theorem det_cycMat : (cycMat (K := K)).det = 1 := by simp [cycMat, det_fin_three]
 
 theorem det_s01Mat : (s01Mat (K := K)).det = 1 := by simp [s01Mat, det_fin_three]
@@ -172,7 +168,7 @@ theorem det_diagHom_three (d : Fin 3 → Kˣ) :
   rw [det_diagHom, Fin.prod_univ_three]
 
 theorem monomialData_statedSL : MonomialData (StatedSL 3 K) ⊤ where
-  det_eq_one _ hx := det_of_mem_statedSL hx
+  det_eq_one _ hx := Quasithin.H13.det_eq_one_of_mem_statedSL_ch615 hx
   diag_mem d _ hd := Subgroup.subset_closure (by
     change ((diagHom 3 d : GL (Fin 3) K) : Matrix (Fin 3) (Fin 3) K).det = 1
     rw [det_diagHom_three, ← Units.val_mul, ← Units.val_mul, hd, Units.val_one])
@@ -196,7 +192,7 @@ theorem map_pow_signed {A : Matrix (Fin 3) (Fin 3) K}
   rcases hA i j with h | h | h <;> simp [Matrix.map_apply, h, zero_pow hq, neg_one_pow_char_pow]
 
 theorem monomialData_statedSU : MonomialData (StatedSU 3 (p ^ f) K) (normOne K (p ^ f)) where
-  det_eq_one _ hx := CFSG.LieType.Universal.Unitary.det_eq_one_of_mem_statedSU hx
+  det_eq_one _ hx := GF2Type.Smith1979.Case2.U43SU.det_eq_one_of_mem_stated hx
   diag_mem d hdM hd := Subgroup.subset_closure ⟨by
       rw [det_diagHom_three, ← Units.val_mul, ← Units.val_mul, hd, Units.val_one], by
       rw [coe_diagHom, Matrix.diagonal_map (by simp [zero_pow (pow_ne_zero _
@@ -461,7 +457,7 @@ theorem factorization_order_eq {q e e' m r : ℕ} (hr : r.Prime) (hr2 : r ≠ 2)
     Nat.factorization_mul (by positivity) (by positivity),
     Nat.factorization_mul (by positivity) (by positivity), Nat.factorization_pow,
     Nat.factorization_pow]
-  simp only [Finsupp.add_apply, Finsupp.smul_apply, smul_eq_mul]
+  simp only [add_apply, smul_apply, smul_eq_mul]
   rw [Nat.factorization_eq_zero_of_not_dvd hrq, Nat.factorization_eq_zero_of_not_dvd hre', hmr,
     h2]
   ring
@@ -536,3 +532,169 @@ theorem factorization_sq_sub_add_one {q r : ℕ} (hr : r.Prime) (hrq : r ∣ q +
 end Arith
 
 end CFSG.SectionRank.OddCover
+
+end
+
+namespace CFSG.StandardType
+open CFSG
+open CFSG.SectionRank.OddCover (diagHom coe_diagHom)
+
+public lemma ggQ2s08rN_mat_diag_apply {F : Type} [Field F] {ν : ℕ} (d : Fin ν → Fˣ)
+    (i j : Fin ν) :
+    ((diagHom ν d : GL (Fin ν) F) : Matrix (Fin ν) (Fin ν) F) i j =
+      if i = j then (d i : F) else 0 := by
+  rw [coe_diagHom, Matrix.diagonal_apply]
+
+end CFSG.StandardType
+
+namespace CFSG.AGLEmbedding.KFactProofs.AlphaFive
+open CFSG.SectionRank.OddCover
+variable {F : Type} [Field F] {n : ℕ}
+
+public theorem _root_.CFSG.StandardType.ggQTUo_scalar_eq_diagHom (r : Fˣ) :
+    Matrix.GeneralLinearGroup.scalar (Fin n) r = diagHom n (fun _ => r) := by
+  refine Units.ext ?_
+  rw [Matrix.GeneralLinearGroup.coe_scalar, coe_diagHom, Matrix.scalar_apply]
+
+end CFSG.AGLEmbedding.KFactProofs.AlphaFive
+
+namespace CFSG.Quasithin.F134.LieOdd
+open Matrix
+open CFSG.SectionRank.OddCover
+variable {K : Type} [Field K]
+
+public theorem diagHom_pow (d : Fin 3 → Kˣ) (n : ℕ) : diagHom 3 d ^ n = diagHom 3 (d ^ n) :=
+  (map_pow _ _ _).symm
+
+end CFSG.Quasithin.F134.LieOdd
+
+namespace CFSG.HardMathSupport.Timmesfeld.LinearRank
+open Matrix
+open CFSG.SectionRank.OddCover
+variable {K : Type} [Field K] {n : ℕ}
+
+public theorem _root_.CFSG.StandardType.ggQ2s08rN_diagHom_const (c : Kˣ) :
+    diagHom n (fun _ => c) = Matrix.GeneralLinearGroup.scalar (Fin n) c := by
+  apply Units.ext
+  rw [coe_diagHom, Matrix.GeneralLinearGroup.coe_scalar]
+  rfl
+
+end CFSG.HardMathSupport.Timmesfeld.LinearRank
+
+namespace CFSG.SectionRank.OddCover
+open CFSG.Assembly.LowTwoRank
+
+public theorem card_statedSU_three_of_card_eq_sq {K : Type} [Field K] [Finite K] {q : ℕ}
+    (hK : Nat.card K = q ^ 2) :
+    Nat.card ↥(StatedSU 3 q K) = q ^ 3 * (q ^ 2 - 1) * (q ^ 3 + 1) := by
+  have := Fintype.ofFinite K
+  obtain ⟨n, hp, hn⟩ := FiniteField.card K (ringChar K)
+  have : Fact (ringChar K).Prime := ⟨hp⟩
+  have hqd : q ∣ ringChar K ^ (n : ℕ) := by
+    rw [← Nat.card_eq_fintype_card, hK, pow_two] at hn
+    exact ⟨q, hn.symm⟩
+  obtain ⟨f, -, hf⟩ := (Nat.dvd_prime_pow hp).1 hqd
+  subst hf
+  exact CFSG.SectionRank.OddCover.card_statedSU_three (p := ringChar K) (f := f) hK
+
+end CFSG.SectionRank.OddCover
+
+namespace CFSG.Quasithin.H13.NQCore.U3O
+open Matrix
+open CFSG.SectionRank.OddCover
+variable {K : Type} [Field K]
+
+public theorem s02_comm_diag_iff (d : Fin 3 → Kˣ) :
+    (s02GL : GL (Fin 3) K) * diagHom 3 d = diagHom 3 d * s02GL ↔ d 2 = d 0 := by
+  rw [← mul_inv_eq_iff_eq_mul, s02GL_conj_diagHom, (diagHom_injective 3).eq_iff]
+  constructor
+  · intro h
+    simpa using congrFun h 0
+  · intro h
+    funext i
+    fin_cases i <;> simp [h]
+
+end CFSG.Quasithin.H13.NQCore.U3O
+
+namespace CFSG.Quasithin.H13.NQCore.U3O
+open Matrix
+open CFSG.SectionRank.OddCover
+variable {K : Type} [Field K]
+
+public theorem s01_comm_diag_iff (d : Fin 3 → Kˣ) :
+    (s01GL : GL (Fin 3) K) * diagHom 3 d = diagHom 3 d * s01GL ↔ d 1 = d 0 := by
+  rw [← mul_inv_eq_iff_eq_mul, s01GL_conj_diagHom, (diagHom_injective 3).eq_iff]
+  constructor
+  · intro h
+    simpa using congrFun h 0
+  · intro h
+    funext i
+    fin_cases i <;> simp [h]
+
+end CFSG.Quasithin.H13.NQCore.U3O
+
+namespace CFSG.Quasithin.H13.NQCore.U3O
+open Matrix
+open CFSG.SectionRank.OddCover
+variable {K : Type} [Field K]
+
+public theorem s12_comm_diag_iff (d : Fin 3 → Kˣ) :
+    (s12GL : GL (Fin 3) K) * diagHom 3 d = diagHom 3 d * s12GL ↔ d 2 = d 1 := by
+  rw [← mul_inv_eq_iff_eq_mul, s12GL_conj_diagHom, (diagHom_injective 3).eq_iff]
+  constructor
+  · intro h
+    simpa using congrFun h 1
+  · intro h
+    funext i
+    fin_cases i <;> simp [h]
+
+end CFSG.Quasithin.H13.NQCore.U3O
+
+namespace CFSG.OddSolvableUnitary
+open Matrix
+open CFSG.SectionRank.OddCover
+open scoped commutatorElement
+variable {K : Type} [Field K]
+
+public theorem s01GL_conj_cycGL : (s01GL : GL (Fin 3) K) * cycGL * s01GL⁻¹ = cycGL⁻¹ := by
+  apply Units.ext
+  rw [s01GL_inv, Units.val_mul, Units.val_mul, coe_s01GL, coe_cycGL, coe_cycGL_inv]
+  ext i j
+  fin_cases i <;> fin_cases j <;> simp [s01Mat, cycMat, Matrix.mul_apply, Fin.sum_univ_three]
+
+end CFSG.OddSolvableUnitary
+
+namespace CFSG.HardMathSupport.Timmesfeld.LinearRank
+open Matrix
+open CFSG.SectionRank.OddCover
+variable {K : Type} [Field K] {n : ℕ}
+
+public theorem diagHom_eq_scalar_iff {d : Fin n → Kˣ} {c : Kˣ} :
+    diagHom n d = Matrix.GeneralLinearGroup.scalar (Fin n) c ↔ ∀ i, d i = c := by
+  constructor
+  · intro h i
+    have h1 := congrArg
+      (fun A : GL (Fin n) K => (A : Matrix (Fin n) (Fin n) K) i i) h
+    simp only [coe_diagHom, Matrix.GeneralLinearGroup.coe_scalar, Matrix.scalar_apply,
+      Matrix.diagonal_apply_eq] at h1
+    exact Units.ext (by simpa using h1)
+  · intro h
+    rw [← StandardType.ggQ2s08rN_diagHom_const]
+    congr 1
+    funext i
+    exact h i
+
+end CFSG.HardMathSupport.Timmesfeld.LinearRank
+
+namespace CFSG.StandardType
+open CFSG
+open CFSG.SectionRank.OddCover (diagHom coe_diagHom det_diagHom diagHom_injective)
+variable {F : Type} [Field F] [Finite F]
+
+omit [Finite F] in
+public theorem ggQ2s08rN_det_diagHom_units {n : ℕ} (d : Fin n → Fˣ) :
+    Matrix.GeneralLinearGroup.det (diagHom n d) = ∏ i, d i := by
+  apply Units.ext
+  rw [Matrix.GeneralLinearGroup.val_det_apply, Units.coe_prod, det_diagHom]
+
+end CFSG.StandardType

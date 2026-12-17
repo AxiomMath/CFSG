@@ -23,6 +23,7 @@ import Mathlib.Tactic.NormNum.Prime
 import Mathlib.Tactic.NormNum.RealSqrt
 import Mathlib.Tactic.Polynomial.Basic
 import Mathlib.Tactic.ReduceModChar
+import CFSG.Mathlib.GroupTheory.Exponent
 
 public section
 
@@ -78,7 +79,7 @@ theorem oddCore_eq_bot_of_cyclic [Finite M] (K : Subgroup M) (W : List (M × M �
     set Z : Subgroup K := zpowers ⟨z, hzK⟩
     have hZ : Nat.card Z = q ^ (Nat.card K).factorization q := by
       rw [Nat.card_zpowers, Subgroup.orderOf_mk, hz, hfac]
-    obtain ⟨g, hg⟩ := PJ3Group.exists_conj_mem Z hZ (x := ⟨y, hy⟩) (k := 1)
+    obtain ⟨g, hg⟩ := CFSG.exists_conj_mem Z hZ (x := ⟨y, hy⟩) (k := 1)
       (by rw [Subgroup.orderOf_mk, pow_one, hqy])
     rw [← mem_powers_iff_mem_zpowers, Submonoid.mem_powers_iff] at hg
     obtain ⟨m, hm⟩ := hg
@@ -143,27 +144,6 @@ theorem mul_le_card_of_orbit {n m : ℕ} (K : Subgroup (Equiv.Perm (Fin n))) (x 
     omega
   rw [← h1, mul_comm m]
   exact Nat.mul_le_mul hs ho
-
-theorem closure_subset_of_mul_left [Finite M] {s : Set M} {T : Set M} (h1 : (1 : M) ∈ T)
-    (hmul : ∀ g ∈ s, ∀ y ∈ T, g * y ∈ T) : ∀ x ∈ closure s, x ∈ T := by
-  have hpow : ∀ g ∈ s, ∀ k : ℕ, ∀ y ∈ T, g ^ k * y ∈ T := by
-    intro g hg k
-    induction k with
-    | zero => intro y hy; simpa using hy
-    | succ k ih =>
-      intro y hy
-      rw [pow_succ', mul_assoc]
-      exact hmul g hg _ (ih y hy)
-  intro x hx
-  induction hx using Subgroup.closure_induction_left with
-  | one => exact h1
-  | mul_left g hg y _ ih => exact hmul g hg y ih
-  | inv_mul_cancel g hg y _ ih =>
-    have e : g⁻¹ = g ^ (orderOf g - 1) := by
-      rw [inv_eq_iff_mul_eq_one, ← pow_succ', Nat.sub_add_cancel (orderOf_pos g),
-        pow_orderOf_eq_one]
-    rw [e]
-    exact hpow g hg _ y ih
 
 end CertificateChecks.KernelSporSch.PJ3C81
 

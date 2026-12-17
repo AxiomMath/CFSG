@@ -40,7 +40,7 @@ theorem obl10_2_2FourS5_of
         Subgroup.inf_normalizer_le_normalizer_inf ⟨Subgroup.le_normalizer ht, htM⟩
       refine ⟨K.map (MulAut.conj t).toMonoidHom, t * q * t⁻¹,
         LocDbl.map_conj_mem_cComp hKc (Subgroup.le_normalizer (hH.1.1 ht)),
-        Lin2.IsShort2.map_equiv hKs _, L238.IsAltType.map_equiv hKa _,
+        Lin2.IsShort2.map_equiv hKs _, AppCS2.isAltType_map_equiv hKa _,
         ⟨q, hqK, by simp [MulAut.conj_apply]⟩, hqL, ?_,
         Subgroup.mul_mem _ (Subgroup.mul_mem _ htT0 hqT0) (Subgroup.inv_mem _ htT0), ?_⟩
       · have h := orderOf_injective (MulAut.conj t).toMonoidHom (MulAut.conj t).injective q

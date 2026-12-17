@@ -262,7 +262,7 @@ theorem j2_outer_elems_of_equiv {σ : MulAut S} (hσ2 : σ * σ = 1)
   have hfixeq : (CFSG.ComponentClassification.FixedCommutingProduct.fixedSubgroup σ).map
       θ.toMonoidHom = fixSub β' := by
     ext y
-    rw [mem_map_equiv, mem_fixSub, LocalAnalysis.ComponentInitial.mem_fixedSubgroup_iff]
+    rw [mem_map_equiv, mem_fixSub, CatFC.nfdc_mem_fixedSubgroup]
     have hc : β' y = θ (σ (θ.symm y)) := by
       rw [hβ', MulAut.congr_apply, MulEquiv.trans_apply, MulEquiv.trans_apply]
     rw [hc]

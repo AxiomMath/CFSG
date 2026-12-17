@@ -2,6 +2,10 @@ module
 
 public import CFSG.GH74.GLS.Stage1.Thm6.Sec12.Lemma12_2
 public import CFSG.GH74.GLS.Stage1.Thm6.Sec12.Ext
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
 
 public section
 
@@ -161,13 +165,13 @@ theorem invol_mem_Z (h : HBase G x S T P Q Rd F) (h8 : Nat.card (omegaZ T) = 8) 
   have hd : omegaZ T ⊓ Subgroup.zpowers u = ⊥ := by
     rw [eq_bot_iff]
     rintro c ⟨hcZ, hcu⟩
-    rcases zpowers_sq_cases hu2 hcu with e | e
+    rcases mem_zpowers_involution hu2 hcu with e | e
     · rw [e]; exact Subgroup.one_mem _
     · exact absurd (e ▸ hcZ) hu
   have hE : IsElemAb2 (omegaZ T ⊔ Subgroup.zpowers u) :=
     (omegaZ_isElemAb2 T).sup (isElemAb2_zpowers hu2) hcomm
   have hcard : Nat.card ↥(omegaZ T ⊔ Subgroup.zpowers u) = 16 := by
-    rw [card_sup_of_commute hcomm hd, h8, card_zpowers_of_sq hu2 hu1]
+    rw [card_sup_of_comm hcomm hd, h8, card_zpowers_of_sq hu2 hu1]
   have hle : omegaZ T ⊔ Subgroup.zpowers u ≤ Subgroup.centralizer ({x} : Set G) :=
     sup_le h.omegaZ_le_C (fun a ha => h.T_le_C ((Subgroup.zpowers_le.2 huT) ha))
   have := h.rank_le _ hle hE
@@ -224,11 +228,11 @@ theorem HBase.exists_four_in_Z (h : HBase G x S T P Q Rd F) (hout : IP_outer x T
   have hd : V ⊓ Subgroup.zpowers x = ⊥ := by
     rw [eq_bot_iff]
     rintro c ⟨hcV, hcx⟩
-    rcases zpowers_sq_cases h.x_sq hcx with e | e
+    rcases mem_zpowers_involution h.x_sq hcx with e | e
     · rw [e]; exact Subgroup.one_mem _
     · exact absurd (e ▸ hVP hcV) h.x_not_mem_P
   have hcard : Nat.card ↥(V ⊔ Subgroup.zpowers x) = Nat.card V * 2 := by
-    rw [card_sup_of_commute hcomm hd, card_zpowers_of_sq h.x_sq h.x_ne_one]
+    rw [card_sup_of_comm hcomm hd, card_zpowers_of_sq h.x_sq h.x_ne_one]
   rw [hEq, h8] at hcard
   have hV4 : Nat.card V = 4 := by omega
   exact ⟨V, hVP, ⟨(omegaZ_isElemAb2 T).mono hVZ, hV4⟩, hEq⟩
@@ -288,7 +292,7 @@ theorem HBase.fix_x_of_ne (h : HBase G x S T P Q Rd F) (hout : IP_outer x T Rd)
   obtain ⟨y, hy, hy1, hy2⟩ := exists_involution_of_ne_bot hpg hne2
   have hyx : y ∈ Subgroup.zpowers x := h12 (Subgroup.subset_closure ⟨hy, hy2⟩)
   have hyx' : y = x := by
-    rcases zpowers_sq_cases h.x_sq hyx with e | e
+    rcases mem_zpowers_involution h.x_sq hyx with e | e
     · exact absurd e hy1
     · exact e
   have hx : x ∈ phi2 T := hyx' ▸ hy
@@ -297,7 +301,7 @@ theorem HBase.fix_x_of_ne (h : HBase G x S T P Q Rd F) (hout : IP_outer x T Rd)
     have : m * x * m⁻¹ * (m * x * m⁻¹) = m * (x * x) * m⁻¹ := by group
     rw [this, h.x_sq]; group
   have hmxz : m * x * m⁻¹ ∈ Subgroup.zpowers x := h12 (Subgroup.subset_closure ⟨hmx, hmx2⟩)
-  rcases zpowers_sq_cases h.x_sq hmxz with e | e
+  rcases mem_zpowers_involution h.x_sq hmxz with e | e
   · exfalso
     apply h.x_ne_one
     have : x = m⁻¹ * (m * x * m⁻¹) * m := by group

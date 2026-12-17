@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.ComponentClassification.EvenPumpERed
 public import CFSG.LocalAnalysis.ComponentClassification.RankTwoAltCenter
 public import CFSG.LocalAnalysis.ComponentClassification.CatalogueBAlternatingLocal
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -142,7 +143,7 @@ theorem center_eq_bot_of_autFixed_alt [Finite L] (hq : IsQuasisimple L) {n : ℕ
   have hT1 : IsPComponent 2 ((T.map π).subgroupOf ((autFixed Q).map π)) := by
     have h := CatalogueBCentralQuotient.pComponent_map 2 (π.subgroupMap (autFixed Q))
       (π.subgroupMap_surjective _) ?_ (T.subgroupOf (autFixed Q)) hT
-    · rwa [GSThmB.OddQuot.map_subgroupOf_subgroupMap π hTF] at h
+    · rwa [map_subgroupMap_subgroupOf π hTF] at h
     · intro x hx
       have h1 : (x : L) ∈ center L := by
         rw [← hπk, MonoidHom.mem_ker]

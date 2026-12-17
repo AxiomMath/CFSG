@@ -2,6 +2,9 @@ module
 
 public import CFSG.RankThree.PartTwo.Sec21.Item21Late2ProofFrame
 import CFSG.RankThree.PartTwo.Sec6.Item612Local
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Shared.Mathlib.Algebra.Group.Basic
 
 public section
 
@@ -12,11 +15,6 @@ open CFSG CFSG.RankThree CFSG.RankThree.LocalRank CFSG.RankThree.PartTwo
 variable {G : Type} [Group G]
 
 section Elementary
-
-theorem exists_pow_of_mem_zpowers {x y : G} (hx : x ^ 3 = 1) (hy : y ∈ Subgroup.zpowers x) :
-    ∃ k : ℕ, y = x ^ k := by
-  obtain ⟨k, -, rfl⟩ := Item21LateProof.exists_pow_lt_three_of_mem_zpowers hx hy
-  exact ⟨k, rfl⟩
 
 theorem eq_one_of_inv_eq {x : G} (hx : x ^ 3 = 1) (h : x⁻¹ = x) : x = 1 := by
   have h2 : x * x = 1 := by rw [← mul_inv_cancel x, h]
@@ -330,7 +328,7 @@ theorem false_of_invariant_nine {A X : Subgroup G}
       have h2 : z * x_z⁻¹ * z⁻¹ = x_z := by
         rw [show z * x_z⁻¹ * z⁻¹ = (z * x_z * z⁻¹)⁻¹ by group, hzinv x_z hxzX, inv_inv]
       rw [hc₀, hconj, h1, h2, mul_assoc, ← pow_two,
-        Item21LateProof.sq_eq_inv_of_pow_three hxz3]
+        pow_two_eq_inv hxz3]
     have hdecA₀ := Item21LateProof.exists_pow_mul_of_card hcomm h3 hXA hAX hc₀A hc₀X
     have hfixz : ∀ a ∈ A, z * a * z⁻¹ = a → a ∈ Subgroup.zpowers c₀ := by
       intro a ha hza

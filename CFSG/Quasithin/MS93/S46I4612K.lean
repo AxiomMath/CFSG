@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Quasithin.MS93.S46X3Grp
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -121,21 +122,6 @@ section Lift
 variable {G : Type} [Group G] [Finite G] {M T L : Subgroup G} {F : Type} [Field F] [Fintype F]
   {φ : ↥M →* ↥(StatedSL 3 F)}
 
-private theorem exists_odd_lift {A B : Type*} [Group A] [Group B] [Finite A] {f : A →* B}
-    (hf : Function.Surjective f) {g : B} (hg : Odd (orderOf g)) :
-    ∃ a : A, f a = g ∧ Odd (orderOf a) := by
-  obtain ⟨q, rfl⟩ := hf g
-  obtain ⟨k, m, hm, hkm⟩ := Nat.exists_eq_two_pow_mul_odd (orderOf_pos q).ne'
-  have hr : orderOf (q ^ 2 ^ k) = m := by
-    rw [orderOf_pow_of_dvd (by positivity) (by rw [hkm]; exact dvd_mul_right _ _), hkm,
-      Nat.mul_div_cancel_left _ (by positivity)]
-  have hcop : (2 ^ k).Coprime (orderOf (f q)) :=
-    Nat.Coprime.pow_left k ((Nat.Prime.coprime_iff_not_dvd Nat.prime_two).2 hg.not_two_dvd_nat)
-  obtain ⟨t, ht⟩ := exists_pow_eq_self_of_coprime hcop
-  refine ⟨(q ^ 2 ^ k) ^ t, by rw [map_pow, map_pow, ht], ?_⟩
-  have hdvd : orderOf ((q ^ 2 ^ k) ^ t) ∣ m := hr ▸ orderOf_pow_dvd t
-  exact hm.of_dvd_nat hdvd
-
 variable {c : Hyp46 M T L φ} {α β γ : Vtx (puAmalgam c.pu.le)}
   {ψ : ↥(stab (puAmalgam c.pu.le) α) →* ↥(StatedSL 3 F)}
 
@@ -148,7 +134,7 @@ theorem exists_lift_odd (d : X3Data c α β γ ψ) {s : SL3 F} (hs : Odd (orderO
         ⁅x, (k : (puAmalgam c.pu.le).Universal)⁆ ∈ ZM _ α := by
   have hfull : IsSL3Full M T L := isSL3Full_iff_exists_via.mpr ⟨F, _, _, φ, c.via⟩
   have : Finite ↥(stab (puAmalgam c.pu.le) α) := d.lh.fin
-  obtain ⟨k, hψk, hkodd⟩ := exists_odd_lift (toSL3_surjective d.lh.surj) hs
+  obtain ⟨k, hψk, hkodd⟩ := exists_odd_preimage_of_surjective (toSL3_surjective d.lh.surj) hs
   have hodd : Odd (orderOf (k : (puAmalgam c.pu.le).Universal)) := by
     rwa [Subgroup.orderOf_coe]
   have hN := d.mem_normalizer_qv (k := k) (by rw [hψk]; exact hsN)

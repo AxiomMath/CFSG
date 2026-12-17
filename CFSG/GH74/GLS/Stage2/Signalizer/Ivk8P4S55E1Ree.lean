@@ -3,10 +3,11 @@ module
 public import CFSG.GH74.GLS.Stage2.Signalizer.Ivk8P4S55E1ReeAct
 public import CFSG.GH74.GLS.Stage2.Signalizer.Ivk8P4S55E1Gen
 public import CFSG.GH74.GLS.Stage2.Signalizer.Ivk8P4S55E1Tr
-public import CFSG.GH74.GLS.Stage2.Signalizer.Ivk8P4S55E1BT
 public import CFSG.GH74.GLS.Stage2.Signalizer.Ivk8P4S55E1Types
 public import CFSG.GH74.GLS.Stage2.Signalizer.Odd87FRee
 public import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.ReeModel
+public import CFSG.Milestones.CL_LIT_Borel_Tits_local_parabolic
+import CFSG.Mathlib.GroupTheory.Sylow
 
 public noncomputable section
 
@@ -85,7 +86,7 @@ theorem e1Core_ree_native (hK : Nat.card K = 3 ^ (2 * a + 1))
   have : Finite ↥(ReeTag.G2.reeGamma K a) := Subtype.finite
   obtain ⟨M, S, hM, hS, hR⟩ := e1_engine hBT b hHH hE hinv hne
   obtain ⟨⟨P, hP⟩, hNU, hco, -⟩ := ReeModel.std_facts hK
-  obtain ⟨e', he'⟩ := ReeModel.exists_equiv_map_eq (MulEquiv.refl ↥(ReeTag.G2.reeGamma K a)) S P
+  obtain ⟨e', he'⟩ := exists_equiv_map_eq (MulEquiv.refl ↥(ReeTag.G2.reeGamma K a)) S P
   have h1 : (normalizer ((S : Subgroup ↥(ReeTag.G2.reeGamma K a)) :
       Set ↥(ReeTag.G2.reeGamma K a))).map e'.toMonoidHom = ReeModel.stdB a K := by
     rw [Subgroup.map_equiv_normalizer_eq, he', hP, hNU]
@@ -141,10 +142,10 @@ theorem e1_ree : E1Type FReed := by
   obtain ⟨hp3, f, hf, hm⟩ := hF
   subst hp3
   obtain ⟨f', hR⟩ :=
-    CFSG.GH74.GLS.Stage2.Signalizer.Odd87.reeTitsModel_of_FRee (Y := Y) ⟨f, hf, hm⟩
+    kn_ree_model (Y := Y) ⟨f, hf, hm⟩
   obtain ⟨a, K, _, _, _, ha, hK, ⟨e⟩⟩ :=
     CFSG.GH74.GLS.Stage2.Signalizer.Odd87.ree_model_data_pos hR
-  have hBT : LieType.BorelTits.Holds Y 3 := holds_of_lieModel hm (by decide)
+  have hBT : LieType.BorelTits.Holds Y 3 := LieType.BorelTits.holds_of_lieModel hm (by decide)
   have hBT' : LieType.BorelTits.Holds ↥(ReeTag.G2.reeGamma K a) 3 :=
     LieType.BorelTits.Holds.of_mulEquiv e hBT
   exact E1Core.of_mulEquiv e (e1Core_ree_native hK hBT') b hb1 hbr hHH E hE hinv

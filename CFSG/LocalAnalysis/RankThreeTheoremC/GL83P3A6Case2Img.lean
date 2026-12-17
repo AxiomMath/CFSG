@@ -34,17 +34,6 @@ theorem img_mono {X Y : Subgroup G} (h : X ≤ Y) : img M O X ≤ img M O Y := b
   exact mk_mem_img (h hg) hgM
 
 omit [(O.subgroupOf M).Normal] in
-theorem mk_eq_iff {g h : G} (hg : g ∈ M) (hh : h ∈ M) :
-    (QuotientGroup.mk ⟨g, hg⟩ : M ⧸ O.subgroupOf M) = QuotientGroup.mk ⟨h, hh⟩ ↔
-      g⁻¹ * h ∈ O := by
-  rw [QuotientGroup.eq, mem_subgroupOf]
-  rfl
-
-theorem mk_eq_one_iff {g : G} (hg : g ∈ M) :
-    (QuotientGroup.mk ⟨g, hg⟩ : M ⧸ O.subgroupOf M) = 1 ↔ g ∈ O := by
-  rw [QuotientGroup.eq_one_iff, mem_subgroupOf]
-
-omit [(O.subgroupOf M).Normal] in
 theorem exists_mk (z : M ⧸ O.subgroupOf M) :
     ∃ g : G, ∃ hg : g ∈ M, (QuotientGroup.mk ⟨g, hg⟩ : M ⧸ O.subgroupOf M) = z := by
   obtain ⟨⟨g, hg⟩, rfl⟩ := QuotientGroup.mk_surjective z

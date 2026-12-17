@@ -1,6 +1,10 @@
 module
 
 public import CFSG.LocalAnalysis.SteinbergSFSingleCommLocalSixGStar
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.GroupTheory.Index_3
 
 public section
 
@@ -57,20 +61,11 @@ theorem comm_mul_right_mem_iff {Z : Subgroup G} {m y w : G} (hmZ : m ∈ normali
     exact (mem_normalizer_iff.mp hmZ _).mpr h3
   · exact fun h2 => mul_mem hc ((mem_normalizer_iff.mp hmZ _).mp h2)
 
-theorem comm_mem_swap {Z : Subgroup G} {a b : G} (hab : a * b * a⁻¹ * b⁻¹ ∈ Z) :
-    b * a * b⁻¹ * a⁻¹ ∈ Z := by
-  have := inv_mem hab
-  rwa [show (a * b * a⁻¹ * b⁻¹)⁻¹ = b * a * b⁻¹ * a⁻¹ by group] at this
-
-theorem comm_mem_of_mem_right {Z : Subgroup G} {g z : G} (hg : g ∈ normalizer (Z : Set G))
-    (hz : z ∈ Z) : g * z * g⁻¹ * z⁻¹ ∈ Z :=
-  mul_mem ((mem_normalizer_iff.mp hg z).mp hz) (inv_mem hz)
-
 theorem card_sup_mul_card_inf_of_le_normalizer_swap {A B : Subgroup G}
     (hB : B ≤ normalizer (A : Set G)) :
     Nat.card (B ⊔ A : Subgroup G) * Nat.card (B ⊓ A : Subgroup G) = Nat.card A * Nat.card B := by
   rw [sup_comm, inf_comm]
-  exact CFSG.RankThree.PartOne.K1214.card_sup_mul_card_inf_of_le_normalizer hB
+  exact GH74.GLS.Stage1.Thm3.Sec4.M.card_sup_mul_card_inf hB
 
 end General
 
@@ -174,7 +169,7 @@ omit [Finite G] [Finite K] in
 theorem ZP_le_K (k : Axis) : 𝐙 ≤ 𝐊[k] := (pull_mono φ (center_le_rootA k)).trans le_sup_left
 
 omit [Finite G] [Finite K] in
-theorem U_le_K (i k : Axis) : 𝐔[i] ≤ 𝐊[k] := (pull_mono φ (rootU_le_center i)).trans (ZP_le_K k)
+theorem U_le_K (i k : Axis) : 𝐔[i] ≤ 𝐊[k] := (pull_mono φ (OneAxisRadical.rootU_le_center i)).trans (ZP_le_K k)
 
 theorem X_le_R (h : FCHyp L K n φ t) (k : Axis) : 𝐗[k] ≤ 𝐑[k] := (X_le_E h k).trans le_sup_right
 
@@ -230,7 +225,7 @@ theorem M_inf_X_swap (h : FCHyp L K n φ t) (i : Axis) (hne : ⁅𝐀[i], 𝐅 �
 
 theorem M_le_normalizer_X (h : FCHyp L K n φ t) (i : Axis) (hne : ⁅𝐀[i], 𝐅 ⊓ 𝐃[i.swap]⁆ ≠ ⊥)
     (hbot : ⁅𝐀[i.swap], 𝐅 ⊓ 𝐃[i]⁆ = ⊥) : 𝐌₀[i] ≤ normalizer (𝐗[i.swap] : Set G) := fun _ hm =>
-  mem_normalizer_of_conj_le fun _ hx => SixF.conj_X_mem_P₂ h i hne hbot (SixF.M_le_P₂ h i hm) hx
+  mem_normalizer_of_forall fun _ hx => SixF.conj_X_mem_P₂ h i hne hbot (SixF.M_le_P₂ h i hm) hx
 
 theorem card_Cstar (h : FCHyp L K n φ t) (i : Axis) (hne : ⁅𝐀[i], 𝐅 ⊓ 𝐃[i.swap]⁆ ≠ ⊥)
     (hbot : ⁅𝐀[i.swap], 𝐅 ⊓ 𝐃[i]⁆ = ⊥) : Nat.card 𝐂⋆[i] = Nat.card K ^ 7 := by
@@ -263,7 +258,7 @@ theorem Bstar_inf_X (h : FCHyp L K n φ t) (i : Axis) (hne : ⁅𝐀[i], 𝐅 �
 theorem Bstar_le_normalizer_X (h : FCHyp L K n φ t) (i : Axis)
     (hne : ⁅𝐀[i], 𝐅 ⊓ 𝐃[i.swap]⁆ ≠ ⊥) (hbot : ⁅𝐀[i.swap], 𝐅 ⊓ 𝐃[i]⁆ = ⊥) :
     𝐁⋆[i] ≤ normalizer (𝐗[i.swap] : Set G) :=
-  sup_le (M_le_normalizer_X h i hne hbot) fun _ hk => mem_normalizer_of_conj_le fun _ hx =>
+  sup_le (M_le_normalizer_X h i hne hbot) fun _ hk => mem_normalizer_of_forall fun _ hx =>
     conj_mem_X_of_En h i hbot (R_le_En h _ (H_le_R h _ (Ks_le_H h hk))) hx
 
 theorem card_Astar (h : FCHyp L K n φ t) (i : Axis) (hne : ⁅𝐀[i], 𝐅 ⊓ 𝐃[i.swap]⁆ ≠ ⊥)
@@ -293,8 +288,8 @@ theorem Astar_mul (h : FCHyp L K n φ t) (i : Axis) (hne : ⁅𝐀[i], 𝐅 ⊓ 
     (𝐌₀[i] : Set G) * (𝐊⋆ : Set G) * (𝐅ʷ[i.swap] : Set G) = (𝐀⋆[i] : Set G) := by
   refine le_antisymm ?_ fun y hy => ?_
   · rintro _ ⟨_, ⟨m, hm, k, hk, rfl⟩, f, hf, rfl⟩
-    exact mul_mem (mul_mem (mem_sup_left (mem_sup_left hm)) (mem_sup_left (mem_sup_right hk)))
-      (mem_sup_right hf)
+    exact mul_mem (mul_mem (Subgroup.mem_sup_left (Subgroup.mem_sup_left hm)) (Subgroup.mem_sup_left (Subgroup.mem_sup_right hk)))
+      (Subgroup.mem_sup_right hf)
   obtain ⟨m, hm, k, hk, x, hx, rfl⟩ := (mem_Astar_iff h i hne hbot).mp hy
   rw [← SetLike.mem_coe, ← F_mul_Fw' h] at hx
   obtain ⟨f, hf, f', hf', rfl⟩ := hx
@@ -318,14 +313,14 @@ theorem Astar_le_normalizer_K (h : FCHyp L K n φ t) (i : Axis)
 
 theorem t_mem_normalizer_X (h : FCHyp L K n φ t) (i : Axis) (hne : ⁅𝐀[i], 𝐅 ⊓ 𝐃[i.swap]⁆ ≠ ⊥)
     (hbot : ⁅𝐀[i.swap], 𝐅 ⊓ 𝐃[i]⁆ = ⊥) : t ∈ normalizer (𝐗[i.swap] : Set G) :=
-  mem_normalizer_of_conj_le fun _ hx =>
+  mem_normalizer_of_forall fun _ hx =>
     conj_mem_X_of_En h i hbot (P₂_le _ (t_mem_P₂ h i hne hbot)) hx
 
 theorem t_mem_normalizer_Astar (h : FCHyp L K n φ t) (i : Axis)
     (hne : ⁅𝐀[i], 𝐅 ⊓ 𝐃[i.swap]⁆ ≠ ⊥) (hbot : ⁅𝐀[i.swap], 𝐅 ⊓ 𝐃[i]⁆ = ⊥) :
     t ∈ normalizer (𝐀⋆[i] : Set G) := by
   rw [Astar_eq h i]
-  exact mem_normalizer_of_conj_le fun _ hx => conj_mem_sup
+  exact mem_normalizer_of_forall fun _ hx => conj_mem_sup_of_forall
     (fun _ hy => (mem_normalizer_iff.mp (t_mem_normalizer_Bstar h i hne hbot) _).mp hy)
     (fun _ hy => (mem_normalizer_iff.mp (t_mem_normalizer_X h i hne hbot) _).mp hy) hx
 
@@ -363,7 +358,7 @@ theorem Astar_sup_t (h : FCHyp L K n φ t) (i : Axis) (hne : ⁅𝐀[i], 𝐅 �
   refine ⟨?_, hinf⟩
   refine Subgroup.eq_of_le_of_card_ge
     (sup_le (Astar_le_T₂ h i hne hbot) ((zpowers_le).2 (H_le_T₂ h _ t_mem_H))) ?_
-  have h1 := CFSG.RankThree.PartOne.K1214.card_sup_mul_card_inf_of_le_normalizer
+  have h1 := GH74.GLS.Stage1.Thm3.Sec4.M.card_sup_mul_card_inf
     ((zpowers_le).2 (t_mem_normalizer_Astar h i hne hbot))
   rw [hinf, card_bot, mul_one, card_Astar h i hne hbot, Nat.card_zpowers, h.setup.order_t] at h1
   rw [card_T₂ h i hne hbot, h1, mul_comm]
@@ -409,7 +404,7 @@ theorem Astar_inf_P₂ (h : FCHyp L K n φ t) (i : Axis) (hne : ⁅𝐀[i], 𝐅
       (inv_mem (X_le_P₂ h i hne hbot hx))
   have hkL := (Ks_inf_P₂ h i hne hbot).le (mem_inf.mpr ⟨hk, hkP⟩)
   rw [Cstar_eq h i hne hbot, mul_assoc]
-  exact mul_mem (mem_sup_left hm) (mem_sup_right (mul_mem (L_le_X h _ hkL) hx))
+  exact mul_mem (Subgroup.mem_sup_left hm) (Subgroup.mem_sup_right (mul_mem (L_le_X h _ hkL) hx))
 
 theorem comm_M_Astar (h : FCHyp L K n φ t) (i : Axis) (hne : ⁅𝐀[i], 𝐅 ⊓ 𝐃[i.swap]⁆ ≠ ⊥)
     (hbot : ⁅𝐀[i.swap], 𝐅 ⊓ 𝐃[i]⁆ = ⊥) (hM2 : ∀ x ∈ 𝐌₀[i], x * x ∈ 𝐔[i]) {m : G}
@@ -543,13 +538,13 @@ theorem one_lt_card_K (h : FCHyp L K n φ t) : 1 < Nat.card K := by
   exact Nat.one_lt_two_pow (by have := h.setup.two_le; omega)
 
 theorem exists_Ks_not_mem_L (h : FCHyp L K n φ t) (k : Axis) : ∃ a ∈ 𝐊⋆, a ∉ 𝐋[k] := by
-  refine IsConcreteLE.not_le_iff_exists.mp fun hle => ?_
+  refine not_le_iff_exists_mem_notMem.mp fun hle => ?_
   have := Subgroup.card_le_of_le hle
   rw [card_Ks h, card_L h] at this
   exact absurd this (not_le.mpr (Nat.pow_lt_pow_right (one_lt_card_K h) (by norm_num)))
 
 theorem exists_X_not_mem_L (h : FCHyp L K n φ t) (k : Axis) : ∃ x ∈ 𝐗[k], x ∉ 𝐋[k] := by
-  refine IsConcreteLE.not_le_iff_exists.mp fun hle => ?_
+  refine not_le_iff_exists_mem_notMem.mp fun hle => ?_
   have := Subgroup.card_le_of_le hle
   rw [card_X h, card_L h] at this
   exact absurd this (not_le.mpr (Nat.pow_lt_pow_right (one_lt_card_K h) (by norm_num)))
@@ -576,17 +571,17 @@ theorem elem_le_Bstar_or_Cstar (h : FCHyp L K n φ t) (i : Axis)
     (hcomm : ∀ x ∈ E, ∀ y ∈ E, x * y * x⁻¹ * y⁻¹ ∈ 𝐊[i.swap]) : E ≤ 𝐁⋆[i] ∨ E ≤ 𝐂⋆[i] := by
   by_contra hcon
   rw [not_or] at hcon
-  obtain ⟨e₁, he₁, he₁B⟩ := IsConcreteLE.not_le_iff_exists.mp hcon.1
-  obtain ⟨e₂, he₂, he₂C⟩ := IsConcreteLE.not_le_iff_exists.mp hcon.2
+  obtain ⟨e₁, he₁, he₁B⟩ := not_le_iff_exists_mem_notMem.mp hcon.1
+  obtain ⟨e₂, he₂, he₂C⟩ := not_le_iff_exists_mem_notMem.mp hcon.2
   obtain ⟨m₁, hm₁, a₁, ha₁, x₁, hx₁, rfl⟩ := (mem_Astar_iff h i hne hbot).mp (hEA he₁)
   obtain ⟨m₂, hm₂, a₂, ha₂, x₂, hx₂, rfl⟩ := (mem_Astar_iff h i hne hbot).mp (hEA he₂)
   have hx₁L : x₁ ∉ 𝐋[i.swap] := fun hl => he₁B
-    (mul_mem (mul_mem (mem_sup_left hm₁) (mem_sup_right ha₁)) (mem_sup_right (L_le_Ks h _ hl)))
+    (mul_mem (mul_mem (Subgroup.mem_sup_left hm₁) (Subgroup.mem_sup_right ha₁)) (Subgroup.mem_sup_right (L_le_Ks h _ hl)))
   have ha₁L : a₁ ∈ 𝐋[i.swap] :=
     (mem_L_or_of_sq_mem_K h i hne hbot hM2 hm₁ ha₁ hx₁ (hsq _ he₁)).resolve_right hx₁L
   have ha₂L : a₂ ∉ 𝐋[i.swap] := fun hl => he₂C (by
     rw [Cstar_eq h i hne hbot, mul_assoc]
-    exact mul_mem (mem_sup_left hm₂) (mem_sup_right (mul_mem (L_le_X h _ hl) hx₂)))
+    exact mul_mem (Subgroup.mem_sup_left hm₂) (Subgroup.mem_sup_right (mul_mem (L_le_X h _ hl) hx₂)))
   have hx₂L : x₂ ∈ 𝐋[i.swap] :=
     (mem_L_or_of_sq_mem_K h i hne hbot hM2 hm₂ ha₂ hx₂ (hsq _ he₂)).resolve_left ha₂L
   have hc := hcomm _ he₁ _ he₂
@@ -605,14 +600,14 @@ theorem not_Bstar_le_Cstar (h : FCHyp L K n φ t) (i : Axis) (hne : ⁅𝐀[i], 
     (hbot : ⁅𝐀[i.swap], 𝐅 ⊓ 𝐃[i]⁆ = ⊥) : ¬ 𝐁⋆[i] ≤ 𝐂⋆[i] := fun hle => by
   obtain ⟨a, ha, haL⟩ := exists_Ks_not_mem_L h i.swap
   exact haL ((Ks_inf_P₂ h i hne hbot).le
-    (mem_inf.mpr ⟨ha, Cstar_le_P₂ h i hne hbot (hle (mem_sup_right ha))⟩))
+    (mem_inf.mpr ⟨ha, Cstar_le_P₂ h i hne hbot (hle (Subgroup.mem_sup_right ha))⟩))
 
 theorem not_Cstar_le_Bstar (h : FCHyp L K n φ t) (i : Axis) (hne : ⁅𝐀[i], 𝐅 ⊓ 𝐃[i.swap]⁆ ≠ ⊥)
     (hbot : ⁅𝐀[i.swap], 𝐅 ⊓ 𝐃[i]⁆ = ⊥) : ¬ 𝐂⋆[i] ≤ 𝐁⋆[i] := fun hle => by
   obtain ⟨x, hx, hxL⟩ := exists_X_not_mem_L h i.swap
   have hxC : x ∈ 𝐂⋆[i] := by
     rw [Cstar_eq h i hne hbot]
-    exact mem_sup_right hx
+    exact Subgroup.mem_sup_right hx
   exact hxL ((Bstar_inf_X h i hne hbot).le (mem_inf.mpr ⟨hle hxC, hx⟩))
 
 theorem K_le_Bstar (h : FCHyp L K n φ t) (i : Axis) : 𝐊[i.swap] ≤ 𝐁⋆[i] :=
@@ -675,12 +670,12 @@ theorem center_Astar (h : FCHyp L K n φ t) (i : Axis) (hne : ⁅𝐀[i], 𝐅 �
     have haL : a ∈ 𝐋[i.swap] := (parabolic_Ks_z_eq_zero_iff h _ ha).mp
       ((mul_eq_zero.mp e2).resolve_right (mt (parabolic_X_y_eq_zero_iff h _ hx').mp hx'L))
     rw [← M_sup_L h i hne hbot, mul_assoc]
-    exact mul_mem (mem_sup_left hm) (mem_sup_right (mul_mem haL hxL))
+    exact mul_mem (Subgroup.mem_sup_left hm) (Subgroup.mem_sup_right (mul_mem haL hxL))
   · intro hyM b hb
     refine comm_mem_swap (comm_mem_sup ((M_sup_K_le_Astar h i).trans
       (Astar_le_normalizer_K h i hne hbot))
       (fun m hm => comm_mem_swap (comm_M_Astar h i hne hbot hM2 hm hb))
-      (fun k hk => comm_mem_of_mem_right (Astar_le_normalizer_K h i hne hbot hb) hk) y hyM)
+      (fun k hk => commK_mem (Astar_le_normalizer_K h i hne hbot hb) hk) y hyM)
 
 theorem mem_F_of_comm_t_mem_K (h : FCHyp L K n φ t) (i : Axis)
     (hne : ⁅𝐀[i], 𝐅 ⊓ 𝐃[i.swap]⁆ ≠ ⊥) (hbot : ⁅𝐀[i.swap], 𝐅 ⊓ 𝐃[i]⁆ = ⊥) {m : G}

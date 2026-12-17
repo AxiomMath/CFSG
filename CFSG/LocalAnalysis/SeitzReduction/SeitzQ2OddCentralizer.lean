@@ -10,19 +10,6 @@ open Subgroup CFSG.ComponentClassification.OuterAutomorphisms
 
 variable {G : Type} [Group G] {L : Subgroup G}
 
-theorem mem_conjugate_iff_conj_mem {g x : G} : x ∈ CFSG.conjugate L g ↔ g * x * g⁻¹ ∈ L := by
-  constructor
-  · rintro ⟨l, hl, rfl⟩
-    have h : g * ((MulAut.conj g⁻¹).toMonoidHom l) * g⁻¹ = l := by
-      simp only [MulEquiv.coe_toMonoidHom, MulAut.conj_apply, inv_inv]
-      group
-    rw [h]
-    exact hl
-  · intro h
-    refine ⟨g * x * g⁻¹, h, ?_⟩
-    simp only [MulEquiv.coe_toMonoidHom, MulAut.conj_apply, inv_inv]
-    group
-
 theorem eq_of_odd_of_conj_eq {t : G} (htC : t ∈ centralizer (L : Set G)) (ht : orderOf t = 2)
     (htL : t ∉ L) (hK : centralizer (L : Set G) ⊓ centralizer ({t} : Set G) = zpowers t)
     {c l : G} (hc : c ∈ centralizer ({t} : Set G)) (hco : Odd (orderOf c)) (hl : l ∈ L)
@@ -90,7 +77,7 @@ theorem mem_conjugate_of_odd_of_mem_centralizer (hOut : IsPGroup 2 (Outer L)) {t
       rw [MulAut.conj_apply] at h
       rw [h]
       exact hco
-  exact mem_conjugate_iff_conj_mem.2 hgc
+  exact ASVolI.ChIJK.burnsideI2BN_mem_conjugate.2 hgc
 
 theorem false_of_conj_mem_closure_odd (hOut : IsPGroup 2 (Outer L)) {t : G}
     (htC : t ∈ centralizer (L : Set G)) (ht : orderOf t = 2) (htL : t ∉ L)
@@ -105,7 +92,7 @@ theorem false_of_conj_mem_closure_odd (hOut : IsPGroup 2 (Outer L)) {t : G}
     rintro c ⟨hcw, hco⟩
     exact mem_conjugate_of_odd_of_mem_centralizer hOut htC ht htL hCN hK g
       (mem_centralizer_singleton_iff.2 hcw) hco
-  have h := mem_conjugate_iff_conj_mem.1 (hle hw)
+  have h := ASVolI.ChIJK.burnsideI2BN_mem_conjugate.1 (hle hw)
   have e : g * (g⁻¹ * t * g) * g⁻¹ = t := by group
   rwa [e] at h
 

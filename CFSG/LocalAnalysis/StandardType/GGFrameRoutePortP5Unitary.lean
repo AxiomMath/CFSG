@@ -57,15 +57,15 @@ private theorem exists_psi_of_unitaryCover (hφ : Function.Surjective φ)
     (hθ : ∀ s, θ (QuotientGroup.mk (φ s)) = LargeEvenProjMk _ s)
     (hζ : orderOf ζ = 3)
     (hw : ∀ b ∈ Bs, ∀ s s' : ↥(LargeEvenSUGroup (Fin d) K 2),
-      (s' : GL (Fin d) K) = TauCeti.diagGL (fun i => ζ ^ (w b i).val) * s *
-          (TauCeti.diagGL (fun i => ζ ^ (w b i).val))⁻¹ →
+      (s' : GL (Fin d) K) = Matrix.GeneralLinearGroup.diagonal (fun i => ζ ^ (w b i).val) * s *
+          (Matrix.GeneralLinearGroup.diagonal (fun i => ζ ^ (w b i).val))⁻¹ →
         ((φ s' : ↥L) : G) = b⁻¹ * φ s * b) :
     ∃ ψ : G → MulAut (LargeEvenProj (LargeEvenSUGroup (Fin d) K 2)),
       (∀ b ∈ Bs, LargeEvenInduces θ (fun l l' => (l' : G) = b⁻¹ * l * b) (ψ b)) ∧
       ∀ b ∈ Bs, LargeEvenGraphAut (LargeEvenProjMk (LargeEvenSUGroup (Fin d) K 2))
         (fun h h' => (h' : GL (Fin d) K) =
-          TauCeti.diagGL (fun i => ζ ^ (w b i).val) * (h : GL (Fin d) K) *
-            (TauCeti.diagGL (fun i => ζ ^ (w b i).val))⁻¹) (ψ b) := by
+          Matrix.GeneralLinearGroup.diagonal (fun i => ζ ^ (w b i).val) * (h : GL (Fin d) K) *
+            (Matrix.GeneralLinearGroup.diagonal (fun i => ζ ^ (w b i).val))⁻¹) (ψ b) := by
   classical
   let R := LargeEvenProj (LargeEvenSUGroup (Fin d) K 2)
   have hthree : ∀ b : G, ∀ i : Fin d, (ζ ^ (w b i).val) ^ (2 + 1) = 1 := by
@@ -76,8 +76,8 @@ private theorem exists_psi_of_unitaryCover (hφ : Function.Surjective φ)
       (b ∈ Bs → LargeEvenInduces θ (fun l l' => (l' : G) = b⁻¹ * l * b) ψ) ∧
       (b ∈ Bs → LargeEvenGraphAut (LargeEvenProjMk (LargeEvenSUGroup (Fin d) K 2))
         (fun h h' => (h' : GL (Fin d) K) =
-          TauCeti.diagGL (fun i => ζ ^ (w b i).val) * (h : GL (Fin d) K) *
-            (TauCeti.diagGL (fun i => ζ ^ (w b i).val))⁻¹) ψ) := by
+          Matrix.GeneralLinearGroup.diagonal (fun i => ζ ^ (w b i).val) * (h : GL (Fin d) K) *
+            (Matrix.GeneralLinearGroup.diagonal (fun i => ζ ^ (w b i).val))⁻¹) ψ) := by
     intro b
     by_cases hb : b ∈ Bs
     · obtain ⟨ψ, h1, h2⟩ := exists_mulAut_of_diagConj hφ hθ
@@ -112,8 +112,8 @@ private theorem inf_centralizer_eq_closure (hK : Nat.card K = 4) (hζ : orderOf 
     (hF : ∀ b, b ∈ F ↔ b ∈ Bs ∧ ∀ j ∈ suBlock hK I, (ψ b) j = j)
     (hψG : ∀ b ∈ Bs, LargeEvenGraphAut (LargeEvenProjMk (LargeEvenSUGroup (Fin d) K 2))
       (fun h h' => (h' : GL (Fin d) K) =
-        TauCeti.diagGL (fun i => ζ ^ (w b i).val) * (h : GL (Fin d) K) *
-          (TauCeti.diagGL (fun i => ζ ^ (w b i).val))⁻¹) (ψ b))
+        Matrix.GeneralLinearGroup.diagonal (fun i => ζ ^ (w b i).val) * (h : GL (Fin d) K) *
+          (Matrix.GeneralLinearGroup.diagonal (fun i => ζ ^ (w b i).val))⁻¹) (ψ b))
     (hBF : ∀ b ∈ B, (∀ i ∈ I, ∀ j ∈ I, w b i = w b j) ↔ b ∈ Subgroup.closure {x, z})
     (hDB : Subgroup.closure {x, z} ≤ B) :
     B ⊓ F = Subgroup.closure {x, z} := by
@@ -142,8 +142,8 @@ private theorem exists_unitaryBlock_data (hK : Nat.card K = 4) (hζ : orderOf ζ
     (ψ : G → MulAut (LargeEvenProj (LargeEvenSUGroup (Fin d) K 2)))
     (hψG : ∀ b ∈ Bs, LargeEvenGraphAut (LargeEvenProjMk (LargeEvenSUGroup (Fin d) K 2))
       (fun h h' => (h' : GL (Fin d) K) =
-        TauCeti.diagGL (fun i => ζ ^ (w b i).val) * (h : GL (Fin d) K) *
-          (TauCeti.diagGL (fun i => ζ ^ (w b i).val))⁻¹) (ψ b)) :
+        Matrix.GeneralLinearGroup.diagonal (fun i => ζ ^ (w b i).val) * (h : GL (Fin d) K) *
+          (Matrix.GeneralLinearGroup.diagonal (fun i => ζ ^ (w b i).val))⁻¹) (ψ b)) :
     z ∈ Bs ∧ CFSG.IsQuasisimple ↥(suBlock hK I) ∧
       suBlock hK I ≤ TauCeti.fixedSubgroup (ψ z).toMonoidHom ∧
       ((suBlock hK I).subgroupOf (TauCeti.fixedSubgroup (ψ z).toMonoidHom)).Normal ∧
@@ -207,8 +207,8 @@ private theorem exists_layer_coverComponent_suBlock (hK : Nat.card K = 4)
     (hψI : ∀ b ∈ Bs, LargeEvenInduces θ (fun l l' => (l' : G) = b⁻¹ * l * b) (ψ b))
     (hψG : ∀ b ∈ Bs, LargeEvenGraphAut (LargeEvenProjMk (LargeEvenSUGroup (Fin d) K 2))
       (fun h h' => (h' : GL (Fin d) K) =
-        TauCeti.diagGL (fun i => ζ ^ (w b i).val) * (h : GL (Fin d) K) *
-          (TauCeti.diagGL (fun i => ζ ^ (w b i).val))⁻¹) (ψ b))
+        Matrix.GeneralLinearGroup.diagonal (fun i => ζ ^ (w b i).val) * (h : GL (Fin d) K) *
+          (Matrix.GeneralLinearGroup.diagonal (fun i => ζ ^ (w b i).val))⁻¹) (ψ b))
     (F : Subgroup G)
     (hF : ∀ b, b ∈ F ↔ b ∈ Bs ∧ ∀ j ∈ suBlock hK I, (ψ b) j = j)
     (hBF1 : B ⊓ F = Subgroup.closure {x, z}) :
@@ -248,8 +248,8 @@ private theorem p5Out_of_layer (hK : Nat.card K = 4) (hζ : orderOf ζ = 3)
     (hF : ∀ b, b ∈ F ↔ b ∈ Bs ∧ ∀ j ∈ suBlock hK I, (ψ b) j = j)
     (hψG : ∀ b ∈ Bs, LargeEvenGraphAut (LargeEvenProjMk (LargeEvenSUGroup (Fin d) K 2))
       (fun h h' => (h' : GL (Fin d) K) =
-        TauCeti.diagGL (fun i => ζ ^ (w b i).val) * (h : GL (Fin d) K) *
-          (TauCeti.diagGL (fun i => ζ ^ (w b i).val))⁻¹) (ψ b))
+        Matrix.GeneralLinearGroup.diagonal (fun i => ζ ^ (w b i).val) * (h : GL (Fin d) K) *
+          (Matrix.GeneralLinearGroup.diagonal (fun i => ζ ^ (w b i).val))⁻¹) (ψ b))
     (hSU : Nonempty (↥J₁ ≃* unitarySU 2 1 K I.card))
     (h3 : 3 ∣ Nat.card J₁) (hr : Rank3Witness (unitarySU 2 1 K I.card) r)
     (hm : LargeEvenTwoLocalRank 3 G < 2 * r + 1) :
@@ -280,8 +280,8 @@ theorem exists_p5Out_of_unitaryCover {G : Type} [Group G] [Finite G] {B Bs : Sub
       ((g : GL (Fin d) K) : Matrix (Fin d) (Fin d) K) = Matrix.diagonal fun _ => c)
     {ζ : Kˣ} (hζ : orderOf ζ = 3) {w : G → Fin d → ZMod 3}
     (hw : ∀ b ∈ Bs, ∀ s s' : ↥(LargeEvenSUGroup (Fin d) K 2),
-      (s' : GL (Fin d) K) = TauCeti.diagGL (fun i => ζ ^ (w b i).val) * s *
-          (TauCeti.diagGL (fun i => ζ ^ (w b i).val))⁻¹ →
+      (s' : GL (Fin d) K) = Matrix.GeneralLinearGroup.diagonal (fun i => ζ ^ (w b i).val) * s *
+          (Matrix.GeneralLinearGroup.diagonal (fun i => ζ ^ (w b i).val))⁻¹ →
         ((φ s' : ↥L) : G) = b⁻¹ * φ s * b)
     {I : Finset (Fin d)} {t : ZMod 3} (hI : ∀ i, i ∈ I ↔ w z i = t) (h5 : 5 ≤ I.card)
     (hId : I.card < d) (hdI : d ≤ I.card + 2) (hx : x ∈ Subgroup.centralizer (L : Set G))

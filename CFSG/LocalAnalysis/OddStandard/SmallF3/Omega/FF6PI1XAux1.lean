@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.FF6PSCent
+import CFSG.Init.Core
 
 public section
 
@@ -35,7 +36,7 @@ theorem ffOutFF6PI1X_hat_mem_fix (hQ : Q.Nondegenerate)
   have hπ := ff_piOrth_not_mem_omegaGroup_six_plus hQ hdim hsgn
   rw [ffFix, mem_fixSub_iff, ffOutFF6PI1X_hat_apply]
   apply ffOmegaToSim_injective hQ
-  rw [ff_omegaToSim_act]
+  rw [ffOutMono_omegaToSim_act]
   have hcomm := ffTs_comm_normalizer hQ h2 hπ fr
     (ff6p_mem_normalizer_of_N0 hQ hπ fr (g := ⟨ffHat fr σ, ffHat_mem_omega hQ fr σ⟩)
       (ffHat_mem_ffN0p hQ fr σ))
@@ -112,15 +113,10 @@ theorem ffOutFF6PI1X_sp_mem_fix (hQ : Q.Nondegenerate)
   have hπ := ff_piOrth_not_mem_omegaGroup_six_plus hQ hdim hsgn
   rw [ffFix, mem_fixSub_iff]
   apply ffOmegaToSim_injective hQ
-  rw [ff_omegaToSim_act]
+  rw [ffOutMono_omegaToSim_act]
   have hcomm := ffTs_comm_normalizer hQ h2 hπ fr
     (Subgroup.le_normalizer (ffOutFF6PI1X_sp_mem_B1p hQ fr J hJ))
   rw [hcomm, mul_assoc, mul_inv_cancel, mul_one]
-
-theorem ffOutFF6PI1X_exists_pair :
-    ∀ a b : Fin 5, a ≠ b →
-      ∃ c d : Fin 5, c ≠ a ∧ c ≠ b ∧ d ≠ a ∧ d ≠ b ∧ d ≠ c := by
-  decide
 
 theorem ffOutFF6PI1X_three_cycle_pow :
     ∀ a b c : Fin 5, a ≠ b → a ≠ c → b ≠ c →
@@ -164,7 +160,7 @@ theorem ffOutFF6PI1X_weight_two_mem_twoRes (hQ : Q.Nondegenerate)
     ffOutFF6PI1X_sp hQ fr ({a, b} : Finset (Fin 5)) hPair ∈
       twoRes (ffFix hQ h2 (ffTs fr)) := by
   classical
-  obtain ⟨c, d, hca, hcb, hda, hdb, hdc⟩ := ffOutFF6PI1X_exists_pair a b hab
+  obtain ⟨c, d, hca, hcb, hda, hdb, hdc⟩ := ffOutFF6PI1X_exists_two a b hab
   have hac : a ≠ c := fun h => hca h.symm
   have hbc : b ≠ c := fun h => hcb h.symm
   set σ : Equiv.Perm (Fin 5) := Equiv.swap a c * Equiv.swap a b with hσ

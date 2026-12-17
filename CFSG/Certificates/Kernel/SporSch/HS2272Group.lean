@@ -24,6 +24,7 @@ import Mathlib.Tactic.NormNum.Prime
 import Mathlib.Tactic.NormNum.RealSqrt
 import Mathlib.Tactic.Polynomial.Basic
 import Mathlib.Tactic.ReduceModChar
+import CFSG.Mathlib.GroupTheory.Exponent
 
 public section
 
@@ -100,33 +101,6 @@ theorem ncard_conjClass_mul_fix {n : ℕ} (P : Subgroup (Equiv.Perm (Fin n)))
 
 variable {M : Type*} [Group M]
 
-theorem exists_conj_mem_of_card_prime [Finite M] {K Q : Subgroup M} (hQK : Q ≤ K) {p : ℕ}
-    [hp : Fact p.Prime] (hQ : Nat.card Q = p ^ (Nat.card K).factorization p) {y : M} (hy : y ∈ K)
-    (hyp : orderOf y = p) : ∃ c ∈ K, c⁻¹ * y * c ∈ Q := by
-  let Q' : Sylow p K := Sylow.ofCard (Q.subgroupOf K) (by
-    rw [← hQ]
-    exact Nat.card_congr (subgroupOfEquivOfLe hQK).toEquiv)
-  have hyK : IsPGroup p (zpowers (⟨y, hy⟩ : K)) := by
-    apply IsPGroup.of_card (n := 1)
-    rw [Nat.card_zpowers, Subgroup.orderOf_mk, hyp, pow_one]
-  obtain ⟨T, hT⟩ := hyK.exists_le_sylow
-  obtain ⟨x, hx⟩ := MulAction.exists_smul_eq K Q' T
-  refine ⟨x, x.2, ?_⟩
-  have hyT : (⟨y, hy⟩ : K) ∈ (T : Subgroup K) := hT (mem_zpowers _)
-  rw [← hx, Sylow.coe_subgroup_smul, Subgroup.mem_smul_pointwise_iff_exists] at hyT
-  obtain ⟨s, hs, hsy⟩ := hyT
-  have hsQ : (s : M) ∈ Q := by
-    have : s ∈ Q.subgroupOf K := by
-      rwa [show ((Q' : Subgroup K)) = Q.subgroupOf K from Sylow.coe_ofCard _ _] at hs
-    exact mem_subgroupOf.mp this
-  have e : x⁻¹ * ⟨y, hy⟩ * x = s := by
-    rw [← hsy, MulAut.smul_def, MulAut.conj_apply]
-    group
-  have e' := congrArg Subtype.val e
-  simp only [Subgroup.coe_mul, Subgroup.coe_inv] at e'
-  rw [e']
-  exact hsQ
-
 theorem oddCore_eq_bot_of_sylow [Finite M] (K : Subgroup M) (W : M → Prop)
     (hW : ∀ x, W x → ∃ h ∈ K, 2 ∣ orderOf (x * (h * x * h⁻¹)))
     (hQ : ∀ p : ℕ, p.Prime → p ≠ 2 → p ∣ Nat.card K → ∃ Q : Subgroup M, Q ≤ K ∧
@@ -143,7 +117,7 @@ theorem oddCore_eq_bot_of_sylow [Finite M] (K : Subgroup M) (W : M → Prop)
       have := orderOf_dvd_natCard (⟨y, hy⟩ : K)
       rwa [Subgroup.orderOf_mk] at this
     obtain ⟨Q, hQK, hQc, hQw⟩ := hQ _ hpr hp2 hdvd
-    obtain ⟨c, hc, hcQ⟩ := exists_conj_mem_of_card_prime hQK hQc hy rfl
+    obtain ⟨c, hc, hcQ⟩ := exists_conj_mem_of_sylow hQK hQc hy rfl
     have hx1 : c⁻¹ * y * c ≠ 1 := by
       intro h1
       have : y = 1 := by
@@ -205,24 +179,6 @@ theorem mem_of_enum [Finite M] {gs : Set M} {E : ℕ → M} {N : ℕ} (h1 : ∃ 
   have := key x hx 1 ⟨i, hi, he.symm⟩
   rw [one_mul] at this
   exact this
-
-theorem mem_zpowers_of_prime {y z : M} (hp : (orderOf y).Prime) (hz : z ∈ zpowers y)
-    (hz1 : z ≠ 1) : y ∈ zpowers z := by
-  have hle : zpowers z ≤ zpowers y := zpowers_le.mpr hz
-  have hdvd : orderOf z ∣ orderOf y := orderOf_dvd_of_mem_zpowers hz
-  have hoz : orderOf z = orderOf y := by
-    rcases (Nat.dvd_prime hp).1 hdvd with h | h
-    · exact absurd (orderOf_eq_one_iff.1 h) hz1
-    · exact h
-  have hfin : (orderOf y) ≠ 0 := hp.ne_zero
-  have : Finite (zpowers y) := by
-    have := Nat.card_zpowers y
-    exact Nat.finite_of_card_ne_zero (by rw [this]; exact hfin)
-  have heq : zpowers z = zpowers y := by
-    apply Subgroup.eq_of_le_of_card_ge hle
-    rw [Nat.card_zpowers, Nat.card_zpowers, hoz]
-  rw [heq]
-  exact mem_zpowers y
 
 theorem pow_mod_three {y : M} (h : orderOf y = 3) (a : ℕ) : y ^ a = y ^ (a % 3) := by
   rw [← h, pow_mod_orderOf]

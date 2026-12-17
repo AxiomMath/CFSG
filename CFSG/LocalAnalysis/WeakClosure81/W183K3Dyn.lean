@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.WeakClosure81.EightEightDefs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -11,12 +12,6 @@ namespace W183K3
 open Subgroup CFSG.Quasithin
 
 open scoped Pointwise
-
-private theorem w183K3Dyn_le_normalizer_of_comm {A : Type} [Group A] {N M : Subgroup A}
-    (hcent : ∀ z ∈ N, ∀ l ∈ M, z * l = l * z) : M ≤ Subgroup.normalizer (N : Set A) :=
-  Subgroup.le_normalizer_iff.mpr fun l hl n hn => by
-    rw [show l * n = n * l from (hcent n hn l hl).symm]
-    simpa using hn
 
 private theorem w183K3Dyn_eq_sup_inf_of_le_sup {A : Type} [Group A] {N L₀ X : Subgroup A}
     (hcomm : L₀ ≤ Subgroup.normalizer (N : Set A)) (hN : N ≤ X) (hXL : X ≤ L₀ ⊔ N) :
@@ -188,17 +183,6 @@ theorem actsOnDynkinMod_map {A B : Type} [Group A] [Group B] [Finite A] [Finite 
     exact hmove l hlL (Subgroup.eq_of_le_of_card_ge hle (by
       rw [conjSubgroup, Subgroup.card_map_of_injective (MulAut.conj (t⁻¹ * l)⁻¹).injective]))
 
-private theorem w183K3Dyn_subgroupOf_map_subtype {A : Type} [Group A] {H : Subgroup A}
-    (Y' : Subgroup ↥H) : (Y'.map H.subtype).subgroupOf H = Y' := by
-  ext x
-  rw [Subgroup.mem_subgroupOf, Subgroup.mem_map]
-  constructor
-  · rintro ⟨y, hy, hyx⟩
-    have : y = x := Subtype.ext hyx
-    rwa [this] at hy
-  · intro hx
-    exact ⟨x, hx, rfl⟩
-
 theorem actsOnDynkinMod_subgroupOf {A : Type} [Group A] [Finite A] {N L : Subgroup A}
     (H : Subgroup A) (hLH : L ≤ H) {t : A} (ht : t ∈ H) (h : ActsOnDynkinMod N L t) :
     ActsOnDynkinMod (N.subgroupOf H) (L.subgroupOf H) ⟨t, ht⟩ := by
@@ -227,11 +211,11 @@ theorem actsOnDynkinMod_subgroupOf {A : Type} [Group A] [Finite A] {N L : Subgro
       exact Subgroup.map_mono hY'L
     have hne : P ≠ Y'.map H.subtype := by
       intro heq
-      have : P.subgroupOf H = Y' := by rw [heq, w183K3Dyn_subgroupOf_map_subtype Y']
+      have : P.subgroupOf H = Y' := by rw [heq, EvenSporadicStandard.TwoFi22.DS81.Reifart.subgroupOf_map_subtype_eq Y']
       exact hPY'.ne this
     have hPY : P < Y'.map H.subtype := lt_of_le_of_ne hP_le hne
     have hEq : Y'.map H.subtype = L := hmax _ hPY hY_le
-    rw [← w183K3Dyn_subgroupOf_map_subtype Y', hEq]
+    rw [← EvenSporadicStandard.TwoFi22.DS81.Reifart.subgroupOf_map_subtype_eq Y', hEq]
   · intro s hs
     obtain ⟨k, hk⟩ := hS2 (s : A) hs
     exact ⟨k, by rw [Subgroup.mem_subgroupOf]; simpa using hk⟩

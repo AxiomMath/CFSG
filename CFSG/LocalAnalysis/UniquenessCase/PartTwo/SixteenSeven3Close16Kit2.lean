@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenSeven3Close16Kit1
 public import CFSG.Quasithin.Background.FFC4Zmod
 import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Rank13
 public import CFSG.Quasithin.Vol2.KGFactSLnTwo
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
 
 public section
 

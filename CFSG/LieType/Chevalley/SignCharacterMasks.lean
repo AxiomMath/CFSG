@@ -271,3 +271,35 @@ theorem mk_eq_mk_iff_of_isCharConj
     exact Quotient.sound this
 
 end CFSG.LieType.Chevalley
+
+end
+
+namespace CFSG.HardMathSupport.Timmesfeld.CrossChar.KacData
+open CFSG.Blueprint.Chevalley
+open CFSG.LieType.Chevalley
+open scoped Matrix
+variable {τ : Tag} {M : Type*} [CommGroup M]
+
+public theorem componentRoots_smul_of_isCharConj {χ χ' : Multiplicative (Fin τ.rank → ℤ) →* M}
+    {t : WeylGroup τ} (h : IsCharConj χ χ' t) (i : KernelComponent χ) :
+    ∃ i' : KernelComponent χ', componentRoots χ i = (fun α => t⁻¹ • α) '' componentRoots χ' i' := by
+  obtain ⟨⟨β, hβ⟩, rfl⟩ := Quotient.exists_rep i
+  have htβ : t • β ∈ kernelRoots χ' := (kernelRoots_iff_of_isCharConj h).2 (by
+    rwa [inv_smul_smul])
+  refine ⟨⟦⟨t • β, htβ⟩⟧, ?_⟩
+  ext α
+  constructor
+  · rintro ⟨hα, hαi⟩
+    have htα : t • α ∈ kernelRoots χ' := (kernelRoots_iff_of_isCharConj h).2 (by
+      rwa [inv_smul_smul])
+    refine ⟨t • α, ⟨htα, ?_⟩, inv_smul_smul t α⟩
+    rw [mk_eq_mk_iff_of_isCharConj h htα htβ]
+    simp only [inv_smul_smul]
+    exact hαi
+  · rintro ⟨γ, ⟨hγ, hγi⟩, rfl⟩
+    have hk := (kernelRoots_iff_of_isCharConj h).1 hγ
+    refine ⟨hk, ?_⟩
+    have := (mk_eq_mk_iff_of_isCharConj h hγ htβ).1 hγi
+    simpa only [inv_smul_smul] using this
+
+end CFSG.HardMathSupport.Timmesfeld.CrossChar.KacData

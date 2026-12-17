@@ -19,7 +19,7 @@ theorem R_le_TE : A.R ≤ S.TE := fun _ hr => by
   refine ⟨hr.1, ?_⟩
   obtain ⟨v, c, -, hψ⟩ := ψX_mem_R8 hr
   rw [← hψ, mem_PTE]
-  exact dbit8_two_mul c
+  exact KD46.dbit8_two_mul c
 
 theorem eq_T_of_le {Q : Subgroup X} (hQ : IsPGroup 2 Q) (hTQ : A.T ≤ Q)
     (hQC : Q ≤ centralizer ({t} : Set X)) : Q = A.T := by

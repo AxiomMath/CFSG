@@ -156,3 +156,88 @@ end Conclusions
     G111Hyp B Γ v₁ W X X₀ → IsQuotientOfSQTKTauCeti ↥Γ → G112Conclusion B Γ X
 
 end CFSG.Quasithin
+
+end
+
+namespace CFSG.LocalAnalysis.UniquenessCase.PartTwo
+open CFSG.Quasithin
+open scoped TensorProduct
+
+public lemma s16t_l4f_tensor_add_self {m : ℕ}
+    (x : ↥(CFSG.Quasithin.permCore 3) ⊗[ZMod 2] (Fin m → ZMod 2)) : x + x = 0 := by
+  rw [← one_smul (ZMod 2) x, ← add_smul, show (1 + 1 : ZMod 2) = 0 by decide, zero_smul]
+
+end CFSG.LocalAnalysis.UniquenessCase.PartTwo
+
+namespace CFSG.Quasithin.G11.G117.A6Norm
+
+public theorem _root_.CFSG.Quasithin.G11.P4InspSp.p4inspsp_dot_permAct (σ : Equiv.Perm (Fin 6)) (x y : Fin 6 → ZMod 2) :
+    permAct σ x ⬝ᵥ permAct σ y = x ⬝ᵥ y := by
+  simp only [dotProduct, permAct]
+  exact Equiv.sum_comp σ⁻¹ (fun m => x m * y m)
+
+end CFSG.Quasithin.G11.G117.A6Norm
+
+namespace CFSG.Quasithin.G11.P4InspEnd
+
+public theorem p4inspend_permAct_one {n : ℕ} (x : Fin n → ZMod 2) :
+    permAct (1 : Equiv.Perm (Fin n)) x = x := by
+  funext i
+  simp [permAct]
+
+end CFSG.Quasithin.G11.P4InspEnd
+
+namespace CFSG.LocalAnalysis.UniquenessCase.PartTwo
+
+public lemma s16t_l4f_permAct_one (n : ℕ) (a : Fin n → ZMod 2) :
+    CFSG.Quasithin.permAct (1 : Equiv.Perm (Fin n)) a = a := by
+  funext i
+  simp [CFSG.Quasithin.permAct]
+
+end CFSG.LocalAnalysis.UniquenessCase.PartTwo
+
+namespace CFSG.Quasithin.G11.P4InspEnd
+
+public theorem p4inspend_permAct_mul {n : ℕ} (σ τ : Equiv.Perm (Fin n)) (x : Fin n → ZMod 2) :
+    permAct (σ * τ) x = permAct σ (permAct τ x) := by
+  funext i
+  simp [permAct, Equiv.Perm.mul_apply]
+
+end CFSG.Quasithin.G11.P4InspEnd
+
+namespace CFSG.Quasithin.Background.Harris.IrreducibleModulesAndBounds.Case34A7
+open CFSG.Quasithin
+open Equiv
+
+public theorem _root_.CFSG.Quasithin.G112A2.permAct_mem_permCore_nine {n : ℕ} (σ : Perm (Fin n)) {x : Fin n → ZMod 2}
+    (hx : x ∈ permCore n) : permAct σ x ∈ permCore n := by
+  show ∑ i, permAct σ x i = 0
+  have h : ∑ i, x i = 0 := hx
+  simp only [permAct]
+  rw [← h]
+  exact Equiv.sum_comp σ⁻¹ x
+
+end CFSG.Quasithin.Background.Harris.IrreducibleModulesAndBounds.Case34A7
+
+namespace CFSG.Quasithin.G112A2
+open Module
+variable {V : Type} [AddCommGroup V] [Module (ZMod 2) V] [Finite V]
+
+omit [Finite V] in
+public theorem mem_commSpanOf {L : Subgroup (V ≃ₗ[ZMod 2] V)} {γ : V ≃ₗ[ZMod 2] V} (hγ : γ ∈ L) (v : V) :
+    γ v - v ∈ commSpanOf L :=
+  Submodule.subset_span ⟨γ, hγ, v, rfl⟩
+
+end CFSG.Quasithin.G112A2
+
+namespace CFSG.Quasithin.G112A2
+open Module
+variable {V : Type} [AddCommGroup V] [Module (ZMod 2) V] [Finite V]
+
+omit [Finite V] in
+public theorem map_mem_commSpanOf_self {L : Subgroup (V ≃ₗ[ZMod 2] V)} {γ : V ≃ₗ[ZMod 2] V}
+    (hγ : γ ∈ L) {v : V} (hv : v ∈ commSpanOf L) : γ v ∈ commSpanOf L := by
+  have := (commSpanOf L).add_mem hv (mem_commSpanOf hγ v)
+  rwa [add_sub_cancel] at this
+
+end CFSG.Quasithin.G112A2

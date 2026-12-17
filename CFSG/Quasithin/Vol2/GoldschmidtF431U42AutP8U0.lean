@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.Vol2.GoldschmidtF431U42AutP8Q2
 public import CFSG.Quasithin.Vol2.GoldschmidtF431U42AutP8Q3
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
 
 public section
 
@@ -113,7 +114,7 @@ theorem center_trivial {y : G} (hy : y ∈ oddCl (cenOf (c.iso.toG fhB)))
     apply Subtype.ext
     apply Subtype.ext
     exact (hcen _ ((qd.mem_oddCl_iff _).2 ⟨q, rfl⟩)).symm
-  rw [CFSG.ComponentClassification.CatalogueSchreierAlternating.DegreeSix.center_eq_bot,
+  rw [center_alternatingGroup_six,
     Subgroup.mem_bot] at hz
   have : q₀ = 1 := qd.equiv.injective (hz.trans (map_one qd.equiv).symm)
   rw [this]

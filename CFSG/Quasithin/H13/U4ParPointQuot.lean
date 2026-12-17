@@ -32,11 +32,11 @@ private theorem alphaP_ker (hm : 2 ≤ m) :
     have hxQ := CFSG.Quasithin.H13.U4V.mem_radQ_of_rhoF_eq_one h
       (g := ⟨(x : hypSU h 2 0), perfectCore_parP_le_parH h x.2⟩) hx
     rw [← pCoreOf_perfectCore_parP h hm] at hxQ
-    exact (CFSG.mem_openPCoreOf_iff x).mp hxQ
+    exact (RankThree.PartTwo.Sec17.PropU.pu_mem_pCoreOf_iff x).mp hxQ
   · intro hx
     have hxQ : (x : hypSU h 2 0) ∈ radQ h := by
       rw [← pCoreOf_perfectCore_parP h hm]
-      exact (CFSG.mem_openPCoreOf_iff x).mpr hx
+      exact (RankThree.PartTwo.Sec17.PropU.pu_mem_pCoreOf_iff x).mpr hx
     have hrho : rho h (x : hypSU h 2 0) = 1 := (chi_rho_of_mem_radQ h hxQ).2
     have hmap : (rhoFMat h ⟨(x : hypSU h 2 0), perfectCore_parP_le_parH h x.2⟩).map
         h.fixedField.subtype =

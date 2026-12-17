@@ -1,6 +1,8 @@
 module
 
 public import CFSG.Quasithin.Background.SimsG4OrthUAbel
+import CFSG.Mathlib.Algebra.CharP.Invertible
+import CFSG.Shared.Mathlib.RingTheory.SimpleRing.Principal
 
 public section
 
@@ -19,15 +21,10 @@ section CharTwo
 
 variable [CharP K 2]
 
-theorem eq_one_of_mul_self_eq_one {a : K} (h : a * a = 1) : a = 1 := by
-  have h2 : (a - 1) * (a - 1) = 0 := by
-    linear_combination h + (1 - a) * (CharTwo.two_eq_zero : (2 : K) = 0)
-  exact sub_eq_zero.mp (mul_self_eq_zero.mp h2)
-
 theorem scalar_eq_one_of_isometry (Q : QuadraticForm K W) {x₀ : W} (hx₀ : Q x₀ ≠ 0) {a : K}
     (ha : Q (a • x₀) = Q x₀) : a = 1 := by
   rw [QuadraticMap.map_smul, smul_eq_mul] at ha
-  exact eq_one_of_mul_self_eq_one (mul_right_cancel₀ hx₀ (ha.trans (one_mul _).symm))
+  exact RankThree.PartTwo.Census.eq_one_of_mul_self_eq_one (mul_right_cancel₀ hx₀ (ha.trans (one_mul _).symm))
 
 variable [PerfectField K]
 

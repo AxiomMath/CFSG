@@ -4,6 +4,8 @@ public import CFSG.LocalAnalysis.ComponentClassification.RankTwoSporadicCo1EndFa
 public import CFSG.LocalAnalysis.ComponentClassification.RankTwoSporadicCo1End175
 public import CFSG.LocalAnalysis.ComponentClassification.RankTwoFoundation
 public import CFSG.LocalAnalysis.ComponentClassification.RankTwoSporadicCo1EndData
+import CFSG.Mathlib.Algebra.Group.Conj
+import CFSG.Shared.Mathlib.Algebra.Group.Conj
 
 public section
 
@@ -11,9 +13,6 @@ namespace CFSG.ComponentClassification.RankTwoSporadic.Co1
 
 open Subgroup CFSG.Open CFSG.ComponentClassification.RankTwoSporadic
 open scoped commutatorElement
-
-theorem isConj_conj {α : Type*} [Group α] (c s : α) : IsConj s (c * s * c⁻¹) :=
-  isConj_iff.mpr ⟨c, rfl⟩
 
 theorem sporadicCaseOdd_Co1_of_check
     (hE : co1EndCheck co1EndD co1EndIdx co1EndDB = true)
@@ -34,7 +33,7 @@ theorem sporadicCaseOdd_Co1_of_check
   · rintro t ht2 ⟨w, hw⟩
     refine co1_odd_card_center h32 hyp e hψ ht2 ?_
     rw [hw]
-    exact isCo1TwoB_of_isConj isCo1TwoB_co1E1 (isConj_conj w co1E1)
+    exact isCo1TwoB_of_isConj isCo1TwoB_co1E1 (Monster.GMS.isConj_conj_self w co1E1)
   · intro t ht r hr
     have h1 : ⁅t, r⁆ ∈ ⁅T, RK⁆ := commutator_mem_commutator ht hr
     rw [hTR, mem_bot] at h1

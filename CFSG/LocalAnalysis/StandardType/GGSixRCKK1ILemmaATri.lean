@@ -5,6 +5,7 @@ public import CFSG.LocalAnalysis.StandardType.GGSixRCKC1LemmaHTriD4
 public import CFSG.LocalAnalysis.StandardType.GGLieKnownR2TriD4BridgeLongRoot
 public import CFSG.LieType.HighestRoot.GenModels
 public import CFSG.LieType.Steinberg.CentralExt.TrialityCoprime
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -18,20 +19,7 @@ open CFSG.Assembly CFSG.Blueprint CFSG.Blueprint.Chevalley CFSG.LieType.Chevalle
 open CFSG.Open (StatedLieTag StatedLieAdmissible)
 open CFSG.StandardType.RCKSmall (RCKSmallTag)
 
-private theorem rckK1Ilat_map_conj_one {K : Type*} [Group K] (H : Subgroup K) :
-    H.map (MulAut.conj (1 : K)).toMonoidHom = H := by
-  ext y
-  simp
-
-private theorem rckK1Ilat_map_conj_mul {K : Type*} [Group K] (H : Subgroup K) (a b : K) :
-    H.map (MulAut.conj (a * b)).toMonoidHom =
-      (H.map (MulAut.conj b).toMonoidHom).map (MulAut.conj a).toMonoidHom := by
-  rw [Subgroup.map_map]
-  congr 1
-  ext y
-  simp [MulAut.conj_apply, mul_assoc]
-
-private theorem rckK1Ilat_center_bot_triD4
+public theorem rckK1Ilat_center_bot_triD4
     {F : Type} [Field F] [Finite F] {σ : F →+* F} {g : ℕ} (hF : TriField F σ g) :
     Subgroup.center (triD4Universal F σ).K = ⊥ := by
   have hq : 2 ≤ 2 ^ g := Nat.le_self_pow (by have := hF.1; omega) 2
@@ -50,7 +38,7 @@ private theorem rckK1Ilat_longRootConj_triD4
   obtain ⟨m', hm'⟩ := CFSG.StandardType.LieKnownR2.TriD4.Bridge.triD4_longRoot_conj σ hσ hβ'
   refine ⟨m' * m⁻¹, ?_⟩
   change ((twistedDatum σ).rootGroup β).map (MulAut.conj (m' * m⁻¹)).toMonoidHom = (twistedDatum σ).rootGroup β'
-  rw [hm, hm', ← rckK1Ilat_map_conj_mul, inv_mul_cancel_right]
+  rw [hm, hm', ← map_conj_mul_eq, inv_mul_cancel_right]
 
 theorem rckK1I_lemmaA_triD4
     (hIRG : RCKIntrinsicRoot) {X : Type} [Group X] [Finite X] (hX : IsSimpleGroup X)
@@ -111,8 +99,8 @@ theorem rckK1I_lemmaA_triD4
       apply hker
       apply α.injective
       simpa using hk
-    · rw [ggRootSub, rckK1Ilat_map_conj_one, Subgroup.map_map]
-    · rw [ggRootSub, rckK1Ilat_map_conj_one, Subgroup.map_map]
+    · rw [ggRootSub, LieType.Steinberg.map_conj_one, Subgroup.map_map]
+    · rw [ggRootSub, LieType.Steinberg.map_conj_one, Subgroup.map_map]
   obtain ⟨γ, u, hγ, hlongγ, hαR, _hαRm⟩ :=
     (hIRG X ⊤ (((D.rootGroup β).map ψ).map α.toMonoidHom)
       (((D.rootGroup (-β)).map ψ).map α.toMonoidHom) hQtop hZoddTop hposα).2
@@ -177,11 +165,11 @@ theorem rckK1I_lemmaA_triD4
   have hγeq : D.rootGroup γ =
       (D.rootGroup β).map (MulAut.conj v⁻¹).toMonoidHom := by
     have h := congrArg (Subgroup.map (MulAut.conj v⁻¹).toMonoidHom) hv
-    rw [← rckK1Ilat_map_conj_mul, inv_mul_cancel, rckK1Ilat_map_conj_one] at h
+    rw [← map_conj_mul_eq, inv_mul_cancel, LieType.Steinberg.map_conj_one] at h
     exact h
   have hmemn : x₀ ∈ (D.rootGroup β).map (MulAut.conj (u * v⁻¹)).toMonoidHom := by
     rw [hγeq] at hmemγ
-    rwa [← rckK1Ilat_map_conj_mul] at hmemγ
+    rwa [← map_conj_mul_eq] at hmemγ
   obtain ⟨yβ, hyβ, hyβeq⟩ := Subgroup.mem_map.mp hmemn
   have hyβeq' : (u * v⁻¹) * yβ * (u * v⁻¹)⁻¹ = x₀ := by
     simpa only [MulAut.conj_apply, MulEquiv.coe_toMonoidHom] using hyβeq
@@ -198,7 +186,7 @@ theorem rckK1I_lemmaA_triD4
       hTI x₀ hx₀ hx₀1K ((u * v⁻¹)⁻¹) (by rw [hconj_x]; exact hyβ)
     simpa using Subgroup.inv_mem _ hk
   have hγu : (D.rootGroup γ).map (MulAut.conj u).toMonoidHom = D.rootGroup β := by
-    rw [hγeq, ← rckK1Ilat_map_conj_mul]
+    rw [hγeq, ← map_conj_mul_eq]
     exact (Subgroup.mem_normalizer_iff_map_conj_eq.mp hN)
   calc ((D.rootGroup β).map ψ).map α.toMonoidHom
       = ggRootSub D ψ γ u := hαR

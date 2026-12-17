@@ -3,7 +3,7 @@ module
 public import CFSG.ThirdParty.TauCeti.DynamicSmooth
 public import CFSG.ThirdParty.TauCeti.FullLieAlgebra
 public import TauCeti.Algebra.AlgebraicGroup.HopfIdeal.Points.Vanishing
-public import TauCeti.Algebra.AlgebraicGroup.Smooth.AlgebraicallyClosed
+public import TauCeti.Algebra.AlgebraicGroup.Smooth.PerfectField
 public import TauCeti.RingTheory.FiniteType.PointSeparation
 
 public noncomputable section
@@ -98,26 +98,26 @@ theorem linearMap_coeff_mul
   set q' := q - AddMonoidAlgebra.single 0 β with hq'
   have hcp : ∀ m, Coalgebra.counit (R := k) (p'.coeff m) = 0 := by
     intro m
-    rw [hp', AddMonoidAlgebra.coeff_sub, Finsupp.sub_apply, map_sub, hp,
+    rw [hp', AddMonoidAlgebra.coeff_sub, sub_apply, map_sub, hp,
       AddMonoidAlgebra.coeff_single, Finsupp.single_apply]
     by_cases hm : m = 0
     · subst hm; simp [α]
-    · simp [hm, Ne.symm hm]
+    · simp [hm]
   have hcq : ∀ m, Coalgebra.counit (R := k) (q'.coeff m) = 0 := by
     intro m
-    rw [hq', AddMonoidAlgebra.coeff_sub, Finsupp.sub_apply, map_sub, hq,
+    rw [hq', AddMonoidAlgebra.coeff_sub, sub_apply, map_sub, hq,
       AddMonoidAlgebra.coeff_single, Finsupp.single_apply]
     by_cases hm : m = 0
     · subst hm; simp [β]
-    · simp [hm, Ne.symm hm]
+    · simp [hm]
   have hDp' : D (p'.coeff n) = D (p.coeff n) := by
-    rw [hp', AddMonoidAlgebra.coeff_sub, Finsupp.sub_apply, map_sub,
+    rw [hp', AddMonoidAlgebra.coeff_sub, sub_apply, map_sub,
       AddMonoidAlgebra.coeff_single, Finsupp.single_apply]
     split_ifs
     · rw [linearMap_algebraMap_eq_zero M D hD, sub_zero]
     · rw [map_zero, sub_zero]
   have hDq' : D (q'.coeff n) = D (q.coeff n) := by
-    rw [hq', AddMonoidAlgebra.coeff_sub, Finsupp.sub_apply, map_sub,
+    rw [hq', AddMonoidAlgebra.coeff_sub, sub_apply, map_sub,
       AddMonoidAlgebra.coeff_single, Finsupp.single_apply]
     split_ifs
     · rw [linearMap_algebraMap_eq_zero M D hD, sub_zero]
@@ -140,14 +140,14 @@ theorem linearMap_coeff_mul
     · rw [hD, hcp, hcq, zero_mul, zero_mul, add_zero]
     · exact map_zero D
   rw [hpq, AddMonoidAlgebra.coeff_add, AddMonoidAlgebra.coeff_add, AddMonoidAlgebra.coeff_add,
-    Finsupp.add_apply, Finsupp.add_apply, Finsupp.add_apply, map_add, map_add, map_add, hzero,
+    add_apply, add_apply, add_apply, map_add, map_add, map_add, hzero,
     add_zero, AddMonoidAlgebra.coeff_single_zero_mul, AddMonoidAlgebra.coeff_single_zero_mul,
     AddMonoidAlgebra.coeff_single, Finsupp.single_apply, hD, hD, hDp', hDq']
   have hα : Coalgebra.counit (R := k) α = ρ := by simp [α]
   have hβ : Coalgebra.counit (R := k) β = σ := by simp [β]
   have hDα : D α = 0 := linearMap_algebraMap_eq_zero M D hD ρ
   have hDβ : D β = 0 := linearMap_algebraMap_eq_zero M D hD σ
-  have hDαβ : D (if (0 : ℤ) = n then α * β else 0) = 0 := by
+  have hDαβ : D (if n = (0 : ℤ) then α * β else 0) = 0 := by
     split_ifs
     · rw [hD, hDα, hDβ, mul_zero, mul_zero, add_zero]
     · exact map_zero D
@@ -178,7 +178,7 @@ theorem nonnegPart_apply_of_support_subset (M : TauCeti.FiniteTypeCommHopfAlgCat
     nonnegPart M l D h = ∑ n ∈ s,
       if 0 ≤ n then D ((CFSG.ThirdParty.TauCeti.Cocharacter.conjugationAlgHom l h).coeff n)
       else 0 := by
-  simp only [nonnegPart, LinearMap.coe_comp, Function.comp_apply, LinearEquiv.coe_coe,
+  simp only [nonnegPart, LinearMap.coe_comp, Function.comp_apply, LinearEquiv.coe_toLinearMap,
     AlgHom.toLinearMap_apply, AddMonoidAlgebra.coeffLinearEquiv_apply, Finsupp.lsum_apply]
   rw [Finsupp.sum_of_support_subset _ hs _ fun n _ ↦ map_zero _]
   refine Finset.sum_congr rfl fun n _ ↦ ?_
@@ -280,7 +280,7 @@ theorem vanishingIdeal_eq_bot_of_parabolic_le [IsAlgClosed k]
     TauCeti.HopfIdeal.isReduced_quotient_vanishingIdeal S
   have hsm : Algebra.Smooth k (M ⧸ J.toIdeal) :=
     (TauCeti.smoothCommHopfAlgProperty_iff _).mp
-      (TauCeti.smoothCommHopfAlgProperty_of_isAlgClosed_of_isReduced k
+      (TauCeti.smoothCommHopfAlgProperty_of_perfectField_of_isReduced k
         (TauCeti.FiniteTypeCommHopfAlgCat.quotient M J).obj)
   have hJ₁ := vanishingIdeal_le_parabolicDefiningHopfIdeal M l S h₁
   have hJ₂ := vanishingIdeal_le_parabolicDefiningHopfIdeal M

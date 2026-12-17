@@ -8,6 +8,11 @@ import CFSG.GH74.GLS.Stage2.Bender.Thm1.P67UqHeisZ
 import CFSG.GH74.GLS.Stage2.Bender.Thm1.P67UnField
 import CFSG.GH74.GLS.Stage2.OddAut.LinNAut
 public import CFSG.RankThree.Classical.SteinbergBTUnitarySubfield
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.GroupTheory.IsSubnormal
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
+import CFSG.Mathlib.LinearAlgebra.Matrix.Permutation
 
 public section
 
@@ -22,10 +27,6 @@ open scoped commutatorElement
 section Elements
 
 variable {p f n : ℕ} {K : Type} [Field K] (h : UnitaryFieldData p f K)
-
-theorem uq_norm_pow {s : Kˣ} (hs : h.bar (s : K) * s = 1) (k : ℕ) :
-    h.norm (((s ^ k : Kˣ) : K)) = 1 := by
-  rw [UnitaryFieldData.norm, Units.val_pow_eq_pow_val, map_pow, ← mul_pow, mul_comm, hs, one_pow]
 
 include h in
 theorem uq_exists_gen : ∃ s : Kˣ, orderOf s = p ^ f + 1 := by
@@ -80,7 +81,7 @@ theorem uq_conj_fix_scalar_aux {F x g : GL (Fin n) K} {d : Fin n → K} {ζ : K�
     (by rw [Matrix.det_diagonal]; exact Finset.prod_ne_zero_iff.mpr fun k _ => hd0 k) with hDg
   have hxF' : x * F = F * Dg := Units.ext (by rw [Units.val_mul, Units.val_mul]; exact hxF)
   have hcomm' : Dg * g = GeneralLinearGroup.scalar (Fin n) ζ * (g * Dg) := Units.ext (by
-    rw [Units.val_mul, Units.val_mul, Units.val_mul, coe_scalar_smul_n, Matrix.smul_mul,
+    rw [Units.val_mul, Units.val_mul, Units.val_mul, coe_scalarGL, Matrix.smul_mul,
       Matrix.one_mul]
     exact hcomm)
   have h1 : Dg * g * Dg⁻¹ = GeneralLinearGroup.scalar (Fin n) ζ * g := by rw [hcomm']; group
@@ -120,7 +121,7 @@ variable {K : Type} [Field K]
 
 theorem uq5Cyc_apply (a b : Fin 5) :
     ((uq5Cyc : GL (Fin 5) K) : Matrix (Fin 5) (Fin 5) K) a b = if a + 1 = b then 1 else 0 := by
-  rw [uq5Cyc, coe_unitaryPermGL, permMatrix_apply']
+  rw [uq5Cyc, coe_unitaryPermGL, permMatrix_apply]
   have : finRotate 5 a = a + 1 := finRotate_apply a
   rw [this]
 
@@ -339,7 +340,7 @@ theorem false_of_uq5_heis (hp2 : p ≠ 2) (h5 : 5 ∣ p ^ f + 1)
     intro h1
     obtain ⟨w, hw⟩ := (uq_conj_eq_one_iff h hn3 x).1 h1
     have hxs : ((x : GL (Fin 5) K) : Matrix (Fin 5) (Fin 5) K) =
-        (w : K) • (1 : Matrix (Fin 5) (Fin 5) K) := by rw [hw, coe_scalar_smul_n]
+        (w : K) • (1 : Matrix (Fin 5) (Fin 5) K) := by rw [hw, coe_scalarGL]
     have h01 : ξ ^ ((0 : Fin 5) : ℕ) * m0 = ξ ^ ((1 : Fin 5) : ℕ) * m0 :=
       (uq_diag_eq_of_scalar hxE hxs 0).trans (uq_diag_eq_of_scalar hxE hxs 1).symm
     apply hξ1
@@ -348,11 +349,11 @@ theorem false_of_uq5_heis (hp2 : p ≠ 2) (h5 : 5 ∣ p ^ f + 1)
   have hTs := isSimpleGroup_primeFormP_one h hn3 hq2
   have hTn := not_commute_primeFormP_one h hn3 hq2
   have hcen : Subgroup.center (UqT h 5) = ⊥ := by
-    refine un_center_eq_bot_of_simple hTs ?_
+    refine center_eq_bot_of_simple' hTs ?_
     by_contra hcon
     push Not at hcon
     exact hTn fun a b => hcon a b
-  have hinj := mulAut_conj_injective_of_center_bot hcen
+  have hinj := conj_injective_of_center_bot hcen
   have hnorm := h3 (c x) hx hcx1 (uqPsi h 5 E Com') hcmem
   have hzc : (z : MulAut (UqT h 5)) (uqPsi h 5 E Com') = uqPsi h 5 E Com' := by
     set cc := uqPsi h 5 E Com' with hcc
@@ -364,7 +365,7 @@ theorem false_of_uq5_heis (hp2 : p ≠ 2) (h5 : 5 ∣ p ^ f + 1)
         (z : MulAut (UqT h 5))⁻¹ = MulAut.conj (cc * (z : MulAut (UqT h 5)) cc⁻¹) := by
       have : (z : MulAut (UqT h 5)) * (MulAut.conj cc)⁻¹ * (z : MulAut (UqT h 5))⁻¹ =
           MulAut.conj ((z : MulAut (UqT h 5)) cc⁻¹) := by
-        have := mulAut_conj_conj (z : MulAut (UqT h 5)) cc⁻¹
+        have := mul_conj_mul_inv (z : MulAut (UqT h 5)) cc⁻¹
         simpa [map_inv] using this
       calc MulAut.conj cc * (z : MulAut (UqT h 5)) * (MulAut.conj cc)⁻¹ *
             (z : MulAut (UqT h 5))⁻¹
@@ -435,7 +436,7 @@ theorem false_of_uq5_heis (hp2 : p ≠ 2) (h5 : 5 ∣ p ^ f + 1)
       ((Xp⁻¹ : GL (Fin 5) K) : Matrix (Fin 5) (Fin 5) K) =
         ((ζ⁻¹ : Kˣ) : K) • Matrix.diagonal ![(s : K) ^ 5, ((s : K) ^ 5)⁻¹, 1, 1, 1] := by
     have h1 := congrArg (fun g : GL (Fin 5) K => (g : Matrix (Fin 5) (Fin 5) K)) hX'
-    simp only [Units.val_mul, hτcS, coe_uq5Com, coe_scalar_smul_n, Matrix.mul_smul,
+    simp only [Units.val_mul, hτcS, coe_uq5Com, coe_scalarGL, Matrix.mul_smul,
       Matrix.mul_one] at h1
     exact h1
   exact uq5_heis_torus_contra h hp2 h5 htp ht2 ht5 τ hτord s hs Xp ((ζ⁻¹ : Kˣ) : K) hmat

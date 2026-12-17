@@ -7,6 +7,7 @@ public import CFSG.Quasithin.Background.RonanF13Defs
 public import CFSG.Quasithin.SteinbergCGA7ListedActorSupport
 public import CFSG.Quasithin.Vol2.Ch8Sec2L822CovArith
 public import TauCeti.LinearAlgebra.Matrix.GeneralLinearGroup.SymmetricGroup
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
 
 public section
 
@@ -29,7 +30,7 @@ private theorem s16c11_fr_selfNormSylow_two : SelfNormSylow ↥(S16C11FrO 2) := 
   intro T hT hodd
   let e := s16c11_fr_O_two_equiv_perm5
   have hX : Nat.card ↥(S16C11FrO 2) = 2 ^ 3 * 15 := by
-    rw [Nat.card_congr e.toEquiv, CFSG.Quasithin.F53.card_perm5]
+    rw [Nat.card_congr e.toEquiv, card_perm_five]
     norm_num
   have hcardT : Nat.card T = 8 := by
     have h := CFSG.Quasithin.H13.card_two_subgroup_of_card_cv (X := ↥(S16C11FrO 2))

@@ -48,10 +48,6 @@ theorem band3 {a b c : Bool} (ha : a = true) (hb : b = true) (hc : c = true) :
   subst ha hb hc
   rfl
 
-theorem band2 {a b : Bool} (ha : a = true) (hb : b = true) : (a && b) = true := by
-  subst ha hb
-  rfl
-
 theorem bnot_of {b : Bool} (h : ¬ b = true) : (!b) = true := by
   cases b
   · rfl

@@ -8,6 +8,8 @@ public import CFSG.LieType.HighestRoot.CentLinearModels
 public import CFSG.LieType.HighestRoot.CentChevalleyModels
 public import CFSG.LieType.HighestRoot.CentTrialityMain
 public import CFSG.LocalAnalysis.ComponentClassification.RankTwoOddLieModel
+import CFSG.Mathlib.FieldTheory.Finite.GaloisField
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -18,17 +20,13 @@ open CFSG.ClassicalInvolution.Generic CFSG.LieType.HighestRoot
 open CFSG.Open (classicalInvolutionOddCore)
 open scoped MatrixGroups
 
-theorem natCard_galoisField_three_one : Nat.card (GaloisField 3 1) = 3 := by
-  rw [GaloisField.card 3 1 (by norm_num)]
-  norm_num
-
 theorem isClassicalMember3_of_sl2_three {K : Type} [Group K] {R : Subgroup K}
     (e : R ≃* SL(2, GaloisField 3 1))
     (hCN : Subgroup.centralizer ({((e.symm (-1) : R) : K)} : Set K) ≤
       Subgroup.normalizer (R : Set K)) :
     IsClassicalMember3 R ((e.symm (-1) : R) : K) := by
   have hodd : Odd (Nat.card (GaloisField 3 1)) := by
-    rw [natCard_galoisField_three_one]; decide
+    rw [Q3Z.natCard_galoisField_three]; decide
   have hz2 : orderOf ((e.symm (-1) : R) : K) = 2 := by
     rw [Subgroup.orderOf_coe]
     exact (orderOf_eq_two_iff_of_equiv_sl2 hodd e _).mpr rfl
@@ -39,7 +37,7 @@ theorem isClassicalMember3_of_sl2_three {K : Type} [Group K] {R : Subgroup K}
       apply e.injective
       rw [map_mul, map_mul, MulEquiv.apply_symm_apply, mul_neg_one, neg_one_mul]
     exact congrArg Subtype.val h1
-  obtain ⟨ε⟩ := nonempty_mulEquiv_sl2Three_of_natCard_eq_three natCard_galoisField_three_one
+  obtain ⟨ε⟩ := nonempty_mulEquiv_sl2Three_of_natCard_eq_three Q3Z.natCard_galoisField_three
   let e' : R ≃* SL(2, ZMod 3) := e.trans ε
   have hO : classicalInvolutionOddCore R = ⊥ := by
     have h1 : (classicalInvolutionOddCore R).map e'.toMonoidHom =
@@ -48,7 +46,7 @@ theorem isClassicalMember3_of_sl2_three {K : Type} [Group K] {R : Subgroup K}
     rw [show classicalInvolutionOddCore SL(2, ZMod 3) = ⊥ from componentOddCore_sl2Three] at h1
     exact (Subgroup.map_eq_bot_iff_of_injective _ e'.injective).mp h1
   refine ⟨hz2, (e.symm (-1)).2, ?_, ⟨?_⟩⟩
-  · exact isSubnormal_of_normal_subgroupOf hRC
+  · exact Quasithin.A3.subnormal_of_normal hRC
       ((Subgroup.normal_subgroupOf_iff_le_normalizer hRC).mpr hCN)
   · exact ((QuotientGroup.quotientMulEquivOfEq hO).trans QuotientGroup.quotientBot).trans e'
 
@@ -87,7 +85,7 @@ theorem member3Three : Member3Three := by
       exact ⟨γ, ⟨hγR, hγl⟩, fun z hz hz2 => (hcc z hz hz2).1⟩
   obtain ⟨e⟩ := ComponentClassification.RankTwoOddLie.nonempty_rankOne_equiv hp2 hFT hadm hγ
   have hodd : Odd (Nat.card (GaloisField 3 1)) := by
-    rw [natCard_galoisField_three_one]; decide
+    rw [Q3Z.natCard_galoisField_three]; decide
   have hz2 : orderOf ((e.symm (-1) : rankOneGroup (modelUniv t n 3 1 hp).D γ) :
       (modelUniv t n 3 1 hp).K) = 2 := by
     rw [Subgroup.orderOf_coe]
@@ -98,7 +96,7 @@ theorem member3Three : Member3Three := by
     intro h
     have hc := hker h
     have h1 := ModelFacts.fundNoncentral_generic 3 t n 1 hFT hadm hne
-      (rankOneGroup (modelUniv t n 3 1 hp).D γ) ⟨1, γ, Or.inl hγ, (ModelFacts.map_conj_one _).symm⟩
+      (rankOneGroup (modelUniv t n 3 1 hp).D γ) ⟨1, γ, Or.inl hγ, (LieType.Steinberg.map_conj_one _).symm⟩
       _ (e.symm (-1)).2 (fun y => by
         rw [← Subgroup.mem_center_iff.mp hc y, mul_inv_cancel_right, mul_inv_cancel]
         exact one_mem _)

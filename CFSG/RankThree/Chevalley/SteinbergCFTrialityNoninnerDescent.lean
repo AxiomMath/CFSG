@@ -3,6 +3,10 @@ module
 public import CFSG.RankThree.Chevalley.SteinbergBTTrialityCanonicalField
 public import CFSG.RankThree.Chevalley.SteinbergBTNoninnerLocalCore
 public import CFSG.LieType.Chevalley.EvenQuadraticGraphFieldDescent
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Shared.Mathlib.Algebra.Group.End
+import CFSG.Shared.Mathlib.Algebra.Ring.Aut
 
 public noncomputable section
 
@@ -10,32 +14,6 @@ namespace CFSG.RankThree.Chevalley
 
 open CFSG.Blueprint CFSG.Blueprint.Chevalley CFSG.LieType.Chevalley CFSG.RankThree.LocalRank
 open CFSG.LocalAnalysis.ComponentInitial CFSG.LieType.AlgebraicGroups CFSG.GroupTheory
-
-theorem mem_zpowers_of_pow_eq_one_of_isCyclic {G : Type*} [Group G] [Finite G] [IsCyclic G]
-    {p : ℕ} (hp : 0 < p) {η ε : G} (hη : orderOf η = p) (hε : ε ^ p = 1) :
-    ε ∈ Subgroup.zpowers η := by
-  classical
-  have : Fintype G := Fintype.ofFinite G
-  set S := (Finset.univ : Finset G).filter fun x => x ^ p = 1 with hS
-  have hSle : S.card ≤ p := IsCyclic.card_pow_eq_one_le hp
-  have hsub : (Subgroup.zpowers η : Set G).toFinset ⊆ S := by
-    intro x hx
-    rw [Set.mem_toFinset] at hx
-    obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.1 hx
-    rw [hS, Finset.mem_filter]
-    refine ⟨Finset.mem_univ _, ?_⟩
-    rw [← zpow_natCast, ← zpow_mul, mul_comm, zpow_mul, zpow_natCast, ← hη, pow_orderOf_eq_one,
-      one_zpow]
-  have hcard : (Subgroup.zpowers η : Set G).toFinset.card = p := by
-    rw [Set.toFinset_card, ← Nat.card_eq_fintype_card, Nat.card_coe_set_eq, ← hη,
-      ← Nat.card_zpowers]
-    rfl
-  have heq := Finset.eq_of_subset_of_card_le hsub (by rw [hcard]; exact hSle)
-  have hεS : ε ∈ S := by
-    rw [hS, Finset.mem_filter]
-    exact ⟨Finset.mem_univ _, hε⟩
-  rw [← heq, Set.mem_toFinset] at hεS
-  exact hεS
 
 theorem exists_inner_conj_eq_of_pow_eq_twisted_frobenius (t : TwistTag) {m : ℕ} (hm : 1 ≤ m)
     (K : Type) [Field K] (σ : K →+* K) (L : Type) [Field L] [Algebra K L] (Fr : L →+* L)
@@ -68,7 +46,7 @@ theorem exists_inner_conj_eq_of_pow_eq_twisted_frobenius (t : TwistTag) {m : ℕ
       rw [Function.iterate_succ_apply', ih, pow_succ', MulAut.mul_apply, hβ]
   have hβm : β ^ m = 1 := MulEquiv.ext fun u => hι (by rw [← hβi, hFfix]; rfl)
   have h1 := hαm
-  rw [conj_mul_pow, hβm, mul_one] at h1
+  rw [conj_mul_pow_aut, hβm, mul_one] at h1
   generalize hNdef : ((List.range m).map fun i => (β ^ i) x).prod = N at h1
   have hN : N = 1 := by
     have hc : N ∈ Subgroup.center (graphFixedRootGroup t K σ) := by
@@ -98,7 +76,7 @@ theorem exists_inner_conj_eq_of_pow_eq_twisted_frobenius (t : TwistTag) {m : ℕ
   rw [hx, map_mul, map_inv]
   calc MulAut.conj h₀ * ((MulAut.conj h₀)⁻¹ * MulAut.conj (β h₀) * β) * (MulAut.conj h₀)⁻¹ =
       MulAut.conj (β h₀) * (β * MulAut.conj h₀⁻¹) := by rw [map_inv]; group
-    _ = MulAut.conj (β h₀) * (MulAut.conj (β h₀⁻¹) * β) := by rw [mulAut_mul_conj]
+    _ = MulAut.conj (β h₀) * (MulAut.conj (β h₀⁻¹) * β) := by rw [aut_mul_conj]
     _ = β := by rw [← mul_assoc, ← map_mul, ← map_mul, mul_inv_cancel, map_one, map_one, one_mul]
 
 theorem diagramMap_pow_conj_eq_entrywise {K : Type} [Field K] (σ : K ≃+* K) {r : ℕ}
@@ -235,10 +213,10 @@ theorem exists_inner_conj_triality_field_actor {ℓ f p : ℕ} (hℓ : ℓ.Prime
   have hφdι : Fd.comp ι = ι.comp (φ ^ d).toRingHom := RingHom.ext fun c => by
     rw [RingHom.comp_apply, RingHom.comp_apply, hFd]
     change _ = ι ((φ ^ d) c)
-    rw [ringAut_pow_apply_of_frobenius hφ, map_pow]
+    rw [pow_apply_eq_pow_of_frobenius hφ, map_pow]
   have hFdGL : ∀ u : ModGL TwistTag.D4.tag K, Units.map (entrywiseHom Fd) (baseChangeGL ι u) =
       baseChangeGL ι (Units.map (entrywiseHom (φ ^ d).toRingHom) u) := fun u => by
-    rw [units_map_entrywiseHom_eq_baseChangeGL, units_map_entrywiseHom_eq_baseChangeGL,
+    rw [HardMathSupport.Curtis.NaturalModuleCensus.ExcCross.entrywise_eq_baseChangeGL, HardMathSupport.Curtis.NaturalModuleCensus.ExcCross.entrywise_eq_baseChangeGL,
       baseChangeGL_baseChangeGL, baseChangeGL_baseChangeGL, hφdι]
   have hεcomp : (σ ^ (3 - r) * φ ^ d).toRingHom =
       (σ ^ (3 - r)).toRingHom.comp (φ ^ d).toRingHom := RingHom.ext fun c => rfl
@@ -275,7 +253,7 @@ theorem triality_core_eq_bot_of_conj {ℓ f : ℕ} (hℓ : ℓ.Prime) (hf : 1 �
   have hd1 : 1 ≤ f / p := Nat.div_pos (Nat.le_of_dvd (by omega) hpf) hp.pos
   set d := f / p with hd
   set δc := φ ^ (3 * d) with hδcdef
-  have hδc : ∀ c, δc c = c ^ ℓ ^ (3 * d) := fun c => ringAut_pow_apply_of_frobenius hφ _ c
+  have hδc : ∀ c, δc c = c ^ ℓ ^ (3 * d) := fun c => pow_apply_eq_pow_of_frobenius hφ _ c
   have hm3 : Nat.Coprime p 3 := (Nat.coprime_primes hp Nat.prime_three).2 (by omega)
   have hK' : Nat.card K = ℓ ^ (3 * d * p) := by rw [hK3, mul_assoc, hdp]
   have hσ' : ∀ c, σ c = c ^ ℓ ^ (d * p) := fun c => by rw [hdp]; exact hσ c
@@ -288,7 +266,7 @@ theorem triality_core_eq_bot_of_conj {ℓ f : ℕ} (hℓ : ℓ.Prime) (hf : 1 �
     rw [h, fieldActor_one, orderOf_one] at hδord
     exact hp.one_lt.ne hδord
   obtain ⟨t, -, ht⟩ := Finset.mem_image.1 (mem_zpowers_iff_mem_range_orderOf.1
-    (mem_zpowers_of_pow_eq_one_of_isCyclic hp.pos hηp hδcp))
+    (mem_zpowers_of_pow_eq_one hp.pos hηp hδcp))
   replace ht : η ^ t = δc := ht
   have htp : ¬p ∣ t := fun h => hδc1 (by
     obtain ⟨u, rfl⟩ := h
@@ -387,7 +365,7 @@ theorem triality_noninner_large_prime_field_descent_and_local_core_trivial {ℓ 
   have hdp : f / p * p = f := Nat.div_mul_cancel hpf
   have hd1 : 1 ≤ f / p := Nat.div_pos (Nat.le_of_dvd (by omega) hpf) hp.pos
   set d := f / p with hd
-  have hσφ : σ = φ ^ f := RingEquiv.ext fun c => by rw [hσ, ringAut_pow_apply_of_frobenius hφ]
+  have hσφ : σ = φ ^ f := RingEquiv.ext fun c => by rw [hσ, pow_apply_eq_pow_of_frobenius hφ]
   obtain ⟨r, hr12, hrp⟩ : ∃ r : ℕ, (r = 1 ∨ r = 2) ∧ r * p % 3 = 1 := by
     have h3 : p % 3 ≠ 0 := fun h => by
       have := (Nat.prime_dvd_prime_iff_eq Nat.prime_three hp).1 (Nat.dvd_of_mod_eq_zero h)
@@ -411,10 +389,10 @@ theorem triality_noninner_large_prime_field_descent_and_local_core_trivial {ℓ 
     rcases hr12 with rfl | rfl <;> nlinarith
   have hεord : orderOf ε = p := orderOf_eq_prime hεp hε1
   obtain ⟨k, -, hk⟩ := Finset.mem_image.1 (mem_zpowers_iff_mem_range_orderOf.1
-    (mem_zpowers_of_pow_eq_one_of_isCyclic hp.pos hηp hεp))
+    (mem_zpowers_of_pow_eq_one hp.pos hηp hεp))
   replace hk : η ^ k = ε := hk
   obtain ⟨s, -, hs⟩ := Finset.mem_image.1 (mem_zpowers_iff_mem_range_orderOf.1
-    (mem_zpowers_of_pow_eq_one_of_isCyclic hp.pos hεord
+    (mem_zpowers_of_pow_eq_one hp.pos hεord
       (by rw [← hηp]; exact pow_orderOf_eq_one η)))
   replace hs : ε ^ s = η := hs
   obtain ⟨⟨g, δ'⟩, hgδ', -⟩ :=

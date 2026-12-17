@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.SeitzReduction.SymplecticPilotThreeOmegaUniqueTorus
 public import CFSG.LocalAnalysis.SeitzReduction.SymplecticPilotHR14BlCoordTorusMinus
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -144,7 +145,7 @@ theorem pieceCore_zero_le_centralizer_omegaMinus {r f : ℕ} (hKc : Nat.card K =
     H'.map (StatedOmega (StatedQuadMinus (r + 1) K b c)).subtype with hP
   have hPperf : ⁅P, P⁆ = P := by
     rw [hP, ← Subgroup.map_commutator, hH', ← Subgroup.map_commutator,
-      CFSG.SeitzReduction.commutator_subgroupOf_eq_self hHE hHperf]
+      commutator_subgroupOf_self hHE hHperf]
   have hΦT : ∀ s ∈ leviTorusParam K ({j₀} : Finset (Fin r)),
       ((Φ (kOmMIota hr3 hirr hKc hf (diagSp K r s)) : spGlobal e) : G) ∈ T₀ := by
     intro s hs
@@ -165,7 +166,7 @@ theorem pieceCore_zero_le_centralizer_omegaMinus {r f : ℕ} (hKc : Nat.card K =
     rw [← coe_kOmMIota_diagSp hr3 hirr hKc hf s, ← hd]
     exact (congrArg Subtype.val hcomm).symm
   have hK4 : 4 ≤ Nat.card K := (LinearPilot.four_le_card_iff_two_le hKc).2 hf
-  obtain ⟨κ, hκ⟩ := exists_units_ne_one hK4
+  obtain ⟨κ, hκ⟩ := QuasithinUnique.Vol2Native.L239.Lie.G2.exists_units_ne_one hK4
   have hconst : (fun _ : Fin r => κ) ∈ leviTorusParam K ({j₀} : Finset (Fin r)) := by
     intro j hj
     rw [Finset.mem_singleton] at hj
@@ -200,7 +201,7 @@ theorem pieceCore_zero_le_centralizer_omegaMinus {r f : ℕ} (hKc : Nat.card K =
 
 theorem spThreeOmegaTorusInput_omegaMinus : SpThreeOmegaTorusInput .omegaMinus := by
   intro G _ _ L hset f K _ _ _ hKc hf e t ht hKt hroot hglob
-  have htC : t ∈ centralizer (L : Set G) := LinearPilot.mem_centralizer_of_inf_eq_zpowers hKt
+  have htC : t ∈ centralizer (L : Set G) := mem_centralizer_of_inf_eq_zpowers hKt
   exact centralizerPerfectCore_spATorus_one_le (by norm_num) e htC
     (pieceCore_zero_le_centralizer_omegaMinus hKc hf (by norm_num) e htC ht hglob)
 

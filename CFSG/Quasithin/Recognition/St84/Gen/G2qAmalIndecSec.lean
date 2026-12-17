@@ -6,6 +6,8 @@ public import CFSG.CGT.Timmesfeld75.L2Defs
 public import CFSG.LieType.BorelTits.Basic
 
 import CFSG.CGT.PushingUpLit.Glue.NaturalIrred
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
+import CFSG.Shared.Open.LocalVocabulary_7
 
 public section
 
@@ -90,7 +92,7 @@ theorem natSec_mem_of_conj_mem (hα : Function.Surjective α) (hβinj : Function
     rw [natSecVec_of_mem β hx, toAdd_eq_zero, ← map_one β] at h0
     exact congrArg Subtype.val (hβinj h0)
   obtain ⟨g, hg⟩ :=
-    CFSG.CGT.PushingUpLit.Glue.exists_sl2_mulVec_eq_of_ne_zero (hne hyE hy) (hne hzE hz)
+    exists_SL_mulVec_eq (hne hyE hy) (hne hzE hz)
   obtain ⟨ℓ, rfl⟩ := hα g
   have hc : (ℓ : G) * y * (ℓ : G)⁻¹ ∈ E :=
     (Subgroup.mem_normalizer_iff.mp (hLE ℓ.2) y).mp hyE
@@ -124,24 +126,6 @@ theorem ltriElt_mulVec_apply_one (t : F) (v : Fin 2 → F) :
     (((ltriElt t : SL(2, F)) : Matrix (Fin 2) (Fin 2) F) *ᵥ v) 1 = t * v 0 + v 1 := by
   simp only [Matrix.mulVec, dotProduct, Fin.sum_univ_two]
   rw [ltriElt_apply_10, ltriElt_apply_11, one_mul]
-
-theorem eq_zero_of_forall_sl2_mulVec_eq {v : Fin 2 → F}
-    (h : ∀ g : SL(2, F), (g : Matrix (Fin 2) (Fin 2) F) *ᵥ v = v) : v = 0 := by
-  have h1 : v 1 = 0 := by
-    have k := congrFun (h (utriElt 1)) 0
-    rw [utriElt_mulVec_apply_zero, one_mul] at k
-    linear_combination k
-  have h0 : v 0 = 0 := by
-    have k := congrFun (h (ltriElt 1)) 1
-    rw [ltriElt_mulVec_apply_one, one_mul] at k
-    linear_combination k
-  ext i
-  fin_cases i <;> simp [h0, h1]
-
-theorem conj_utriElt_eq_of_mem_borel {g : SL(2, F)} (hg : g ∈ borel F) (r : F) :
-    g * utriElt r * g⁻¹ = utriElt (g 0 0 ^ 2 * r) :=
-  (eq_utriElt_of_mem_utri (conj_mem_utri_of_mem_borel hg (utriElt_mem_utri r))).trans
-    (by rw [conj_utriElt_apply_01])
 
 end SL2Vec
 
@@ -211,15 +195,6 @@ theorem le_normalizer_centerOf_of_le_normalizer {X Q : Subgroup G}
   have := mem_centerOf_conj_of_mem_normalizer (inv_mem (h hg)) hz
   simpa [mul_assoc] using this
 
-theorem le_normalizer_of_forall_conj_mem_of_mem {L K : Subgroup G}
-    (h : ∀ l ∈ L, ∀ k ∈ K, l * k * l⁻¹ ∈ K) : L ≤ Subgroup.normalizer (K : Set G) := by
-  intro l hl
-  rw [Subgroup.mem_normalizer_iff]
-  intro k
-  refine ⟨h l hl k, fun hk => ?_⟩
-  have := h l⁻¹ (inv_mem hl) _ hk
-  simpa [mul_assoc] using this
-
 theorem commutator_mul_left_eq_of_mem_centerOf {Q : Subgroup G} {z w b : G}
     (hz : z ∈ centerOf Q) (hw : w ∈ Q) (hb : b ∈ Q) : ⁅z * w, b⁆ = ⁅w, b⁆ := by
   have h1 : z * w = w * z := (mul_comm_of_mem_centerOf hz hw).symm
@@ -241,20 +216,16 @@ theorem commutator_mul_right_eq_of_mem_centerOf {Q : Subgroup G} {z w b : G}
     _ = z * ⁅w, b⁆ * z⁻¹ := by rw [commutatorElement_def]; group
     _ = ⁅w, b⁆ := h2
 
-theorem conj_mem_pCoreOf_of_mem {L : Subgroup G} {l x : G} (hl : l ∈ L)
-    (hx : x ∈ pCoreOf 2 L) : l * x * l⁻¹ ∈ pCoreOf 2 L :=
-  (Subgroup.mem_normalizer_iff.mp (le_normalizer_pCoreOf 2 L hl) x).mp hx
-
 theorem commutator_mem_pCoreOf_of_mem {L : Subgroup G} {l x : G} (hl : l ∈ L)
     (hx : x ∈ pCoreOf 2 L) : ⁅l, x⁆ ∈ pCoreOf 2 L := by
   rw [commutatorElement_def]
-  exact mul_mem (conj_mem_pCoreOf_of_mem hl hx) (inv_mem hx)
+  exact mul_mem (EvenSporadicStandard.HSStd.Zassenhaus.PartA.s6_pCoreOf_conj hl hx) (inv_mem hx)
 
 theorem commutator_pCoreOf_le_pCoreOf (L : Subgroup G) : ⁅pCoreOf 2 L, L⁆ ≤ pCoreOf 2 L := by
   rw [Subgroup.commutator_le]
   intro x hx l hl
   rw [commutatorElement_def, show x * l * x⁻¹ * l⁻¹ = x * (l * x⁻¹ * l⁻¹) by group]
-  exact mul_mem hx (conj_mem_pCoreOf_of_mem hl (inv_mem hx))
+  exact mul_mem hx (EvenSporadicStandard.HSStd.Zassenhaus.PartA.s6_pCoreOf_conj hl (inv_mem hx))
 
 theorem exists_pow_two_pow_eq_one_of_mem_pCoreOf [Finite G] {L : Subgroup G} {y : G}
     (hy : y ∈ pCoreOf 2 L) : ∃ m : ℕ, y ^ (2 ^ m) = 1 := by

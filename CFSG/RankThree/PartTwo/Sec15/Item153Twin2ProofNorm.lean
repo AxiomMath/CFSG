@@ -3,6 +3,7 @@ module
 public import CFSG.RankThree.PartTwo.Sec15.Item153TwinProofMain
 import CFSG.RankThree.PartTwo.Sec18.Transport
 import CFSG.CGT.PushingUp.TwoLocals
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -55,7 +56,7 @@ theorem normalizer_le_of_norm {A : Subgroup G} {c : G} {L : Subgroup G} (h : Sec
     rw [eq_bot_iff]
     have hle : P.map (MulAut.conj ((1 : M) : G)).toMonoidHom ≤ K :=
       le_iSup (fun m : M => P.map (MulAut.conj (m : G)).toMonoidHom) 1
-    rw [h0, Subgroup.coe_one, Late.map_conj_one] at hle
+    rw [h0, Subgroup.coe_one, LieType.Steinberg.map_conj_one] at hle
     exact hle
   have hmap : ∀ g : G, K.map (MulAut.conj g).toMonoidHom =
       ⨆ m : M, P.map (MulAut.conj (g * m)).toMonoidHom := by
@@ -73,7 +74,7 @@ theorem normalizer_le_of_norm {A : Subgroup G} {c : G} {L : Subgroup G} (h : Sec
     rw [Subgroup.mem_normalizer_iff_map_conj_eq]
     refine le_antisymm (hle g hg) ?_
     have h2 := Subgroup.map_mono (f := (MulAut.conj g).toMonoidHom) (hle g⁻¹ (M.inv_mem hg))
-    rwa [Late.map_conj_map_conj, mul_inv_cancel, Late.map_conj_one] at h2
+    rwa [Late.map_conj_map_conj, mul_inv_cancel, LieType.Steinberg.map_conj_one] at h2
   have hNK : Subgroup.normalizer (Y : Set G) ≤ Subgroup.normalizer (K : Set G) := by
     intro n hn
     rw [Subgroup.mem_normalizer_iff_map_conj_eq, hK, Subgroup.map_iSup]
@@ -85,7 +86,7 @@ theorem normalizer_le_of_norm {A : Subgroup G} {c : G} {L : Subgroup G} (h : Sec
           Set G) :=
       CFSG.LieType.BorelTits.normalizer_le_normalizer_pCoreOf 2 _ hnm
     rw [Sec18.pCoreOf_map _ (MulAut.conj (m : G)).injective] at hO
-    exact Late.map_conj_eq_of_mem_normalizer hO
+    exact LocalAnalysis.RankThreeTheoremC.TenThirteen.SolvNone.map_conj_eq_of_mem_normalizer_l28 hO
   have hloc := CFSG.CGT.PushingUp.isPLocal_normalizer_of_isPGroup hK2 hK1
   have hMeq : M = Subgroup.normalizer (K : Set G) := by
     by_contra hne

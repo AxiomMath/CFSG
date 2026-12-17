@@ -3,6 +3,8 @@ module
 public import CFSG.CGT.PushingUpLit.A78G0.Cliques
 public import CFSG.CGT.PushingUpLit.A78G0.Linear
 public import CFSG.CGT.PushingUpLit.A78S4.SideRec
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
 
 public section
 
@@ -15,14 +17,6 @@ open scoped commutatorElement
 section Generic
 
 variable {G : Type} [Group G]
-
-theorem mem_normalizer_of_conj_le' [Finite G] {K : Subgroup G} {g : G}
-    (h : ∀ k ∈ K, g * k * g⁻¹ ∈ K) : g ∈ Subgroup.normalizer (K : Set G) := by
-  apply mem_normalizer_of_cs_eq
-  apply Subgroup.eq_of_le_of_card_ge
-  · rintro x ⟨k, hk, rfl⟩
-    simpa [MulAut.conj_apply] using h k hk
-  · rw [card_cs]
 
 theorem comm_conj_eq_of_central {a c v l : G}
     (hcl : c * (l * v⁻¹ * l⁻¹) = (l * v⁻¹ * l⁻¹) * c)
@@ -137,7 +131,7 @@ theorem V_le_comm : V ≤ ⁅V, L₁⁆ := by
 theorem exists_isTorus : ∃ y : G, IsTorus h y := by
   obtain ⟨x, hxL, hxV, hxZ₂, hxZ⟩ := h.exists_x₂
   obtain ⟨D⟩ := h.pair.side₁.nat
-  have hxM : x ∈ Subgroup.normalizer (V : Set G) := mem_normalizer_of_conj_le' hxV
+  have hxM : x ∈ Subgroup.normalizer (V : Set G) := mem_normalizer_of_forall_conj_mem hxV
   have hxN : x ∈ Subgroup.normalizer (V : Set G) ⊓ Subgroup.normalizer (Z : Set G) :=
     ⟨hxM, by rw [h.normalizer_Z_eq]; exact hxM⟩
   have hxNL : x ∈ Subgroup.normalizer (L₁ : Set G) := h.M_le_normalizer_L hxM
@@ -170,7 +164,7 @@ theorem exists_isTorus : ∃ y : G, IsTorus h y := by
           rw [smul_smul, inv_mul_cancel₀ hlam0, one_smul]
       _ = lam⁻¹ • D.κ z₂ := by rw [← h1]
   have hl₀J : l₀ ∈ Subgroup.normalizer ((V ⊔ W : Subgroup G) : Set G) := by
-    apply mem_normalizer_of_conj_le'
+    apply mem_normalizer_of_forall_conj_mem
     intro j hj
     have hjL : j ∈ L₁ := h.J_le_L hj
     have hcL : l₀ * j * l₀⁻¹ ∈ L₁ := mul_mem (mul_mem hl₀ hjL) (inv_mem hl₀)

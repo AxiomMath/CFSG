@@ -34,6 +34,8 @@ import CFSG.HardMathSupport.Foote.FamilyReduction.ClassicalFive
 import CFSG.Quasithin.Background.A3FactsA134
 import CFSG.LocalAnalysis.UniquenessCase.PartOne.Section8.ConjSetCard
 import CFSG.GroupTheory.SylowIntersectionControl.Basic
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
+import CFSG.Shared.RankThree.PartOne.TCB.SchreierFinal
 
 public section
 
@@ -111,7 +113,7 @@ theorem uc22l3p4_exists_conj_isSylowOf (D : Data G) (L : Subgroup G) :
   classical
   obtain ⟨R, hR⟩ := CFSG.ABGLocalTools.exists_isSylowOf 2 (D.M ⊓ normalizer (L : Set G))
   obtain ⟨S, hS⟩ := D.sylowM.exists_sylow_eq_subgroupOf
-  obtain ⟨g, -, hconj⟩ := CFSG.QuasiDihedralFusion.exists_conj_le_sylow
+  obtain ⟨g, -, hconj⟩ := Asc75.exists_conj_le_sylow
     (⊤ : Subgroup ↥D.M) S le_top (R.subgroupOf D.M) le_top hR.isPGroup.comap_subtype
   have hgM : (g : G) ∈ D.M := g.2
   have hRM : R ≤ D.M := hR.le.trans inf_le_left
@@ -129,7 +131,7 @@ theorem uc22l3p4_exists_conj_isSylowOf (D : Data G) (L : Subgroup G) :
     rw [hmap, hS, Subgroup.subgroupOf_map_subtype, inf_eq_left.mpr D.sylowM.le] at h
     exact h
   have hMmap : D.M.map (MulAut.conj (g : G)).toMonoidHom = D.M :=
-    UC6S846.mem_normalizer_iff_map_conj.1 (Subgroup.le_normalizer hgM)
+    sz32b_mem_normalizer_iff_map.1 (Subgroup.le_normalizer hgM)
   have hNmap : (D.M ⊓ normalizer (L : Set G)).map (MulAut.conj (g : G)).toMonoidHom =
       D.M ⊓ normalizer ((L.map (MulAut.conj (g : G)).toMonoidHom : Subgroup G) : Set G) := by
     rw [Subgroup.map_inf _ _ _ (MulAut.conj (g : G)).injective, hMmap,
@@ -157,20 +159,6 @@ theorem uc22l3p4_exists_conj_isSylowOf (D : Data G) (L : Subgroup G) :
   rw [heq]
   exact hR'syl
 
-omit [Finite G] in
-private theorem dvd_card_conj_calC {L : Subgroup G} {g x : G} {q : ℕ}
-    (h : q ∣ Nat.card ↥(L ⊓ centralizer ({g⁻¹ * x * g} : Set G))) :
-    q ∣ Nat.card ↥(L.map (MulAut.conj g).toMonoidHom ⊓ centralizer ({x} : Set G)) := by
-  rw [← card_map_of_injective (f := (MulAut.conj g).toMonoidHom) (MulEquiv.injective _)] at h
-  refine h.trans (card_dvd_of_le ?_)
-  rintro _ ⟨y, hy, rfl⟩
-  rw [SetLike.mem_coe, mem_inf, mem_centralizer_singleton_iff] at hy
-  refine mem_inf.2 ⟨mem_map_of_mem _ hy.1, mem_centralizer_singleton_iff.2 ?_⟩
-  simp only [MulEquiv.coe_toMonoidHom, MulAut.conj_apply]
-  calc g * y * g⁻¹ * x = g * (y * (g⁻¹ * x * g)) * g⁻¹ := by group
-    _ = g * (g⁻¹ * x * g * y) * g⁻¹ := by rw [hy.2]
-    _ = x * (g * y * g⁻¹) := by group
-
 private theorem two_le_pRank_of_ne_calC {M L L' C : Subgroup G} {q : ℕ} (hq : q.Prime)
     (hq2 : q ≠ 2) (hL : L ∈ calC M) (hL' : L' ∈ calC M) (hne : L ≠ L')
     (hZ : ¬ q ∣ Nat.card (center (Bar2 L))) (hCM : C ≤ M) (h : q ∣ Nat.card ↥(L ⊓ C))
@@ -183,8 +171,8 @@ private theorem two_le_pRank_of_ne_calC {M L L' C : Subgroup G} {q : ℕ} (hq : 
     have hxo : orderOf (x : G) = q := by rw [Subgroup.orderOf_coe, hx]
     rw [show Open.pRank q (barImage M X) = Open.pRank q X from
       CFSG.AGLEmbedding.pRank_barM_eq hq hq2 M X hXM]
-    exact UC6S846.le_pRank' hq (zpowers_le.2 x.2)
-      (CFSG.Open.isElemAbelian_zpowers (by rw [← hxo]; exact pow_orderOf_eq_one _))
+    exact GLTheoremA.S11.y10xE_le_pRank hq (zpowers_le.2 x.2)
+      (Quasithin.isElemAbelian_zpowers_of_pow_eq_one (by rw [← hxo]; exact pow_orderOf_eq_one _))
       (by rw [Nat.card_zpowers, hxo, pow_one])
   have hA := h1 _ (inf_le_left.trans hL.1.le) h
   have hB := h1 _ (inf_le_left.trans hL'.1.le) h'
@@ -282,7 +270,7 @@ theorem uc22l3p4_false_of_invertSplit (hIS : L3InvertSplit) {D : Data G} (h149 :
       rw [← CFSG.ABGLocalTools.isSylowOf_map_subtype_iff Γ, Subgroup.subgroupOf_map_subtype,
         inf_eq_left.mpr hTΓ, ← MonoidHom.range_eq_map, Subgroup.range_subtype]
       exact hTsyl
-    have h := PartTwo.s16c7_isSylowOf_map hT θ
+    have h := S15.kSecLift_isSylowOf_map hT θ
     rwa [← MonoidHom.range_eq_map] at h
   have hBab' : IsMulCommutative ↥(B'.map θ) := by
     refine ⟨⟨fun x y => ?_⟩⟩
@@ -469,9 +457,9 @@ theorem uc22l3p4_mem_normalizer_of_inv {D : Data G} {Ch : Choice2011 G} (hKF7 : 
   have hL'mem : L' ∈ calC D.M := by
     rw [hL'def]
     exact UC6S846.calC_map D.M (MulAut.conj m)
-      (UC6S846.mem_normalizer_iff_map_conj.1 (le_normalizer hm)) hL
+      (sz32b_mem_normalizer_iff_map.1 (le_normalizer hm)) hL
   have hne : L ≠ L' :=
-    fun hEq => hmN (UC6S846.mem_normalizer_iff_map_conj.2 (hEq.trans hL'def).symm)
+    fun hEq => hmN (sz32b_mem_normalizer_iff_map.2 (hEq.trans hL'def).symm)
   have hd2 : orderOf d ≠ 2 := by
     intro h2
     have hdvd : orderOf d ∣ Nat.card ↥c.B0 := Subgroup.orderOf_dvd_natCard c.B0 hdB
@@ -491,7 +479,7 @@ theorem uc22l3p4_mem_normalizer_of_inv {D : Data G} {Ch : Choice2011 G} (hKF7 : 
     exact Commute.inv_right_iff
   have hdvd' : p ∣ Nat.card ↥(L' ⊓ centralizer ({d} : Set G)) := by
     rw [hL'def]
-    refine dvd_card_conj_calC (L := L) (g := m) (x := d) (q := p) ?_
+    refine dvd_card_conj (L := L) (g := m) (x := d) (q := p) ?_
     rw [hm'd, hCinv]
     exact hdvd
   obtain ⟨hHne, hHM, hCN, hCH⟩ := uc22s2112r2_normalizer hH c hL.1.le hdB hdp
@@ -538,7 +526,7 @@ theorem uc22l3p4_false (hGA : GriessAllModelsStatement) (hIS : L3InvertSplit) {D
         (·.statedClassicalModel_of_ne_zero (by norm_num)))
   by_cases hMN : D.M ≤ normalizer (L : Set G)
   · exact uc22s2112l3p_false_of_invertSplit hIS h149 hH c hn3 hn2 hL hp hp2 hX hfaith hMN
-  obtain ⟨g, hg, hgN⟩ := IsConcreteLE.not_le_iff_exists.1 hMN
+  obtain ⟨g, hg, hgN⟩ := not_le_iff_exists_mem_notMem.1 hMN
   have hne : L ≠ L.map (MulAut.conj g).toMonoidHom := fun he =>
     hgN (Subgroup.mem_normalizer_iff_map_conj_eq.mpr he.symm)
   have h4 := uc22s213_four_le_pRank_of_two_conj hL
@@ -551,7 +539,7 @@ theorem uc22l3p4_false (hGA : GriessAllModelsStatement) (hIS : L3InvertSplit) {D
       ⟨by norm_num, (uc22s2112l3p_three_five_dvd c hn3 hn2).2⟩ hpσ
   obtain ⟨g', hg', hsyl⟩ := uc22l3p4_exists_conj_isSylowOf D L
   have hL' : L.map (MulAut.conj g').toMonoidHom ∈ calC D.M := UC6S846.calC_map D.M _
-    (UC6S846.mem_normalizer_iff_map_conj.1 (le_normalizer hg')) hL
+    (sz32b_mem_normalizer_iff_map.1 (le_normalizer hg')) hL
   have hX' : LieModel (BarInf (L.map (MulAut.conj g').toMonoidHom)) .PSL 3 p 1 ∨
       LieModel (BarInf (L.map (MulAut.conj g').toMonoidHom)) .PSU 3 p 1 := by
     obtain ⟨e⟩ := uc22p20c_barInf_equiv_map L g'
@@ -577,12 +565,12 @@ theorem s21_12aFR34L3PTwo_core {G : Type} [Group G] [Finite G]
     (hMS : S.InMSigma) (hPart : PartIAt S.M) :
     S21_12aFR34L3PTwo (UC6.dataOfSetup4 hS hU S) (Choice214U (UC6.dataOfSetup4 hS hU S)) := by
   have hs := setup4S21PreRestFacts_dataOfSetup4 hS hU S hMS hPart
-  have hgr := CFSG.HardMathSupport.Foote.FamilyReduction.griessAllModelsStatement
+  have hgr := CFSG.Milestones.cl_lit_griess_schur_multipliers_all_models_statement
   have hSE : StronglyEmbeddedFive := PartOne.Section7.SEFive.stronglyEmbeddedFive_holds
   have hB3 : BadNoStrongThree := PartOne.Section7.badNoStrongThree_holds
   have hG3 := CFSG.LocalAnalysis.RankThreeTheoremC.KFactProofs.gls3StronglyThreeEmbeddedPlus_holds
   have hK3 : StronglyEmbeddedThree :=
-    PartOne.Section7.StronglyEmbeddedThree_of_KIB hG3 CFSG.AGLEmbedding.kFactCatalogSchreier_holds
+    PartOne.Section7.StronglyEmbeddedThree_of_KIB hG3 AGLEmbedding.kFactCatalogSchreier
       (PartOne.Section7.StronglyEmbeddedThreeKIB_of_small hG3 PartOne.Section7.KIB3Small_holds)
   have hCh : ∀ L₀ B₀ : Subgroup G, Choice214U (UC6.dataOfSetup4 hS hU S) L₀ B₀ → True :=
     fun _ _ _ => trivial

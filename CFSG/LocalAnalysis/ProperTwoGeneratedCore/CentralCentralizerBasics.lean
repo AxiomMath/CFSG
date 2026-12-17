@@ -19,13 +19,6 @@ open CFSG.ProperTwoGeneratedCore.LocalCriterionNumerator
 
 variable {G : Type} [Group G] [Finite G] {S : Sylow 2 G} {H : Subgroup G}
 
-omit [Finite G] in
-theorem mem_rightConjugate_iff_conj_mem (X : Subgroup G) (g x : G) :
-    x ∈ rightConjugate X g ↔ g * x * g⁻¹ ∈ X := by
-  change x ∈ X.map (MulAut.conj g⁻¹).toMonoidHom ↔ _
-  rw [Subgroup.mem_map_equiv]
-  simp only [MulAut.conj_symm_apply, inv_inv]
-
 theorem pRank_rightConjugate {p : ℕ} (hp : 1 < p) (X : Subgroup G) (g : G) :
     Open.pRank p (rightConjugate X g) = Open.pRank p X := by
   apply le_antisymm

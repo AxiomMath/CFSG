@@ -41,7 +41,7 @@ theorem ggTorusTorData_of_blockModel {M p r : ℕ} [Fact p.Prime] (hp2 : p ≠ 2
     rw [h, orderOf_one] at hζo
     exact hpp.ne_one hζo.symm
   have hj : Function.Injective (MulAut.conj : G →* MulAut G) :=
-    CFSG.mulAutConj_injective_of_center_eq_bot hcenter
+    conj_injective_of_center_bot hcenter
   let φ : (Fin r → μ) →* G := ψ.comp blockOfRoot.toMonoidHom
   have hφ : Function.Injective φ := hψ.comp blockOfRoot.injective
   have hφapply : ∀ a, φ a = ψ (blockOfRoot a) := fun _ => rfl

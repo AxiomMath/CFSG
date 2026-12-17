@@ -23,11 +23,6 @@ theorem p4inspsp_permAct_mem (σ : Equiv.Perm (Fin 6)) {x : Fin 6 → ZMod 2} (h
   rw [Equiv.sum_comp σ⁻¹ x]
   exact h
 
-theorem p4inspsp_dot_permAct (σ : Equiv.Perm (Fin 6)) (x y : Fin 6 → ZMod 2) :
-    permAct σ x ⬝ᵥ permAct σ y = x ⬝ᵥ y := by
-  simp only [dotProduct, permAct]
-  exact Equiv.sum_comp σ⁻¹ (fun m => x m * y m)
-
 theorem p4inspsp_perm_eq_one : ∀ σ : Equiv.Perm (Fin 6),
     (∀ x : Fin 6 → ZMod 2, ∑ i, x i = 0 →
       (permAct σ x - x = 0 ∨ ∀ i, (permAct σ x - x) i = 1)) → σ = 1 := by decide +kernel
@@ -139,7 +134,7 @@ theorem p4inspsp_exists_embedding [Finite U] {f : LinearMap.BilinForm (ZMod 2) U
     (h : IsSymplectic f) (hd : Module.finrank (ZMod 2) U = 4) (M : A6Model f) :
     ∃ ρ : Equiv.Perm (Fin 6) →* GLV U, Function.Injective ρ ∧ (∀ σ, ρ σ ∈ spSub f) ∧
       (∀ σ x, ρ σ (M.β x) = M.β (permLin σ x)) ∧ spSub f ≤ ρ.range := by
-  have : Finite (GLV U) := p4inspsp_finite_glv
+  have : Finite (GLV U) := SzG11S.M12Vec.finite_glv
   refine ⟨M.rho, M.rho_injective, M.rho_mem, M.rho_β, ?_⟩
   let r : Equiv.Perm (Fin 6) → ↥(spSub f) := fun σ => ⟨M.rho σ, M.rho_mem σ⟩
   have hr : Function.Injective r := fun a b hab => M.rho_injective (congrArg Subtype.val hab)

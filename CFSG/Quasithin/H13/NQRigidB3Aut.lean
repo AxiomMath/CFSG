@@ -49,10 +49,6 @@ theorem card_commutator_outer_congr {J J' : Type*} [Group J] [Group J'] (φ : J 
       map_top_of_surjective ψ.toMonoidHom ψ.surjective]
   rw [← h, card_map_of_injective (f := ψ.toMonoidHom) ψ.injective]
 
-theorem card_center_congr {J J' : Type*} [Group J] [Group J'] (φ : J ≃* J') :
-    Nat.card (center J') = Nat.card (center J) := by
-  rw [← center_map_equiv φ, card_map_of_injective (f := φ.toMonoidHom) φ.injective]
-
 end Aut0
 
 section Pre
@@ -207,7 +203,7 @@ theorem not_dvd_card_center_sup {p : ℕ} (hp : p.Prime) {J₁ J₂ : Subgroup E
     rw [mem_center_iff]
     intro y
     apply Subtype.ext
-    have h1 := congrArg Subtype.val (hzc ⟨y, mem_sup_left y.2⟩)
+    have h1 := congrArg Subtype.val (hzc ⟨y, Subgroup.mem_sup_left y.2⟩)
     simp only [coe_mul] at h1
     rw [← hj] at h1
     change (y : E) * j₁ = j₁ * y
@@ -221,7 +217,7 @@ theorem not_dvd_card_center_sup {p : ℕ} (hp : p.Prime) {J₁ J₂ : Subgroup E
     rw [mem_center_iff]
     intro y
     apply Subtype.ext
-    have h1 := congrArg Subtype.val (hzc ⟨y, mem_sup_right y.2⟩)
+    have h1 := congrArg Subtype.val (hzc ⟨y, Subgroup.mem_sup_right y.2⟩)
     simp only [coe_mul] at h1
     rw [← hj] at h1
     change (y : E) * j₂ = j₂ * y

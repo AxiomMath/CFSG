@@ -73,7 +73,7 @@ theorem quadGroup_le_rootSpanJ
   have hβr : β ∈ D.roots := hβ.2
   have key : ∀ A : SL2 k, rootSL2 τ k β A ∈ D.rootSpanJ := fun A => by
     have hmem : rootSL2 τ k β A ∈ (rootSL2 τ k β).range := ⟨A, rfl⟩
-    rw [range_rootSL2_of_isRoot (D.mem_kernelRoots_of_mem_simpleRootsJ hβ).1] at hmem
+    rw [ExcSelector.range_rootSL2_eq (D.mem_kernelRoots_of_mem_simpleRootsJ hβ).1] at hmem
     refine (sup_le ?_ ?_ : _ ≤ D.rootSpanJ) hmem
     · exact le_iSup₂_of_le (f := fun α (_ : α ∈ unionRoots D.χ D.J) => rootSubgroup τ k α) β
         hβr le_rfl
@@ -176,6 +176,6 @@ theorem oddLieCentralQuotient_orbitGroup_of_quadGroup
   obtain ⟨e₂⟩ := LocalAnalysis.ComponentInitial.center_quotient_equiv_of_surjective hq₁
     (π.subgroupMap C₁) (π.subgroupMap_surjective C₁) hker
   exact oddLieCentralQuotient_of_mulEquiv eC.symm
-    ⟨τ', n', f', hadm, LieType.CurtisTits.lieModel_of_mulEquiv e₂.symm hlie⟩
+    ⟨τ', n', f', hadm, Blueprint.LieModel.of_mulEquiv e₂.symm hlie⟩
 
 end CFSG.ComponentClassification.CatLeafProof

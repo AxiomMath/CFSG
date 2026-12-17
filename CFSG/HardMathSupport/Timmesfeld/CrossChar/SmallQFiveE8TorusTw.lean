@@ -1,6 +1,7 @@
 module
 
 public import CFSG.HardMathSupport.Timmesfeld.CrossChar.SmallQFiveE8Torus
+import CFSG.Shared.HardMathSupport.Timmesfeld.LangTorus.BigAnyClassTriQuad
 
 public section
 
@@ -77,7 +78,7 @@ theorem pow_five_of_mem_twistedFixedTuples {Fr : L →+* L} (hFr : ∀ c, Fr c =
   have h1 := ha (Pi.single i 1)
   rw [CTTorus.rootChar_single, hmap] at h1
   have h2 := ha (e8PhiFourWeyl • (Pi.single i 1 : Fin Tag.E8.rank → ℤ))
-  rw [h1, hmap, e8PhiFourWeyl_sq_smul5] at h2
+  rw [h1, hmap, e8PhiFourWeyl_sq_smul] at h2
   have h3 : rootChar a (-(Pi.single i 1 : Fin Tag.E8.rank → ℤ)) = (a i)⁻¹ := by
     rw [← zero_sub, rootChar_sub, rootChar_zero, one_mul, CTTorus.rootChar_single]
   rw [h3] at h2
@@ -100,7 +101,7 @@ theorem d5_zero (ζ : Lˣ) : d5 (L := L) ζ 0 = 1 := by
 
 theorem d5_injective {ζ : Lˣ} (hζ : orderOf ζ = 5) : Function.Injective (d5 (L := L) ζ) := by
   intro x y h
-  have h1 := rootDiagUnit_injective h
+  have h1 := C14W1.rootDiagUnit_injective' h
   funext i
   exact chiZ_injective hζ (congrFun h1 i)
 
@@ -157,13 +158,6 @@ end Twisted
 section Zeta
 
 variable {L : Type} [Field L] [CharP L 2] [IsAlgClosed L]
-
-theorem exists_zeta5 : ∃ ζ : Lˣ, orderOf ζ = 5 := by
-  have : NeZero ((5 : ℕ) : L) := NeZero.of_not_dvd L (p := 2) (by norm_num)
-  obtain ⟨ζ, hζ⟩ := HasEnoughRootsOfUnity.exists_isPrimitiveRoot L 5
-  have hu : IsUnit ζ := hζ.isUnit (by norm_num)
-  have hζu : IsPrimitiveRoot hu.unit 5 := IsPrimitiveRoot.coe_units_iff.1 (by simpa using hζ)
-  exact ⟨hu.unit, hζu.eq_orderOf.symm⟩
 
 end Zeta
 

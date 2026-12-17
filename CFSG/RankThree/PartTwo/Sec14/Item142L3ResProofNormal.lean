@@ -4,6 +4,8 @@ public import CFSG.RankThree.PartTwo.Sec14.Item142L3ResProofDefs
 public import CFSG.RankThree.PartTwo.Sec14.Item142ResProofPGL
 import CFSG.RankThree.PartTwo.Sec12.KS128NotHJPGL
 import CFSG.RankThree.PartTwo.Sec4.LThreePiProj
+import CFSG.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
+import CFSG.Mathlib.Algebra.Field.Defs
 
 public section
 
@@ -17,10 +19,6 @@ open CFSG.Assembly.LowTwoRank (StatedScalars)
 namespace L3PGL
 
 variable {K : Type} [Field K]
-
-theorem eq_zero_of_mul_eq_mul {x a b : K} (hab : a ≠ b) (h : x * a = b * x) : x = 0 := by
-  have h' : x * (a - b) = 0 := by rw [mul_sub, h, mul_comm, sub_self]
-  exact (mul_eq_zero.mp h').resolve_right (sub_ne_zero.mpr hab)
 
 theorem shape_of_mul_diagTau {τ : K} (hτ : τ ^ 3 = 1) (hτ1 : τ ≠ 1)
     {w : Matrix (Fin 3) (Fin 3) K}

@@ -2,6 +2,9 @@ module
 
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.CampbellSeed
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.WreathTransfer4
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Open.LocalVocabulary
 
 public section
 
@@ -93,7 +96,7 @@ theorem rhoV_odd_le (ht : h.IsT0 t) {g : H} (hgnt : ∀ i, ∃ x ∈ planesIn W 
 
 theorem card_V_eq : Nat.card ↥V = Nat.card ↥W * Nat.card ↥F := by
   have hc : ∀ x ∈ W, ∀ y ∈ F, x * y = y * x := fun x hx y hy =>
-    (isElemAbelian_iff.mp h.V_elem).1 x (h.W_le hx) y (h.F_le hy)
+    (B6.isElemAbelian_iff.mp h.V_elem).1 x (h.W_le hx) y (h.F_le hy)
   have := card_sup_mul_card_inf hc
   rwa [h.W_sup_F, h.W_inf_F, Subgroup.card_bot, mul_one] at this
 
@@ -116,7 +119,7 @@ theorem V_inf_centralizer_eq {X : Subgroup H} (hX : ∀ x ∈ X, ∀ f ∈ F, x 
   · rintro v ⟨hv, hvc⟩
     have hv' : v ∈ W ⊔ F := h.W_sup_F ▸ hv
     obtain ⟨w, hw, f, hf, rfl⟩ :=
-      CFSG.QuasithinUnique.Setup.Layer.mem_sup_mul (normal_le_normalizer' h.W_normal F) hv'
+      exists_mul_of_sup (normal_le_normalizer' h.W_normal F) hv'
     have hwc : w ∈ Subgroup.centralizer (X : Set H) := by
       rw [Subgroup.mem_centralizer_iff]
       intro x hx
@@ -141,7 +144,7 @@ theorem relIndex_V_inf_centralizer {X : Subgroup H} (hX : ∀ x ∈ X, ∀ f ∈
   have h1 := Subgroup.relIndex_mul_card K V
   rw [inf_of_le_left hKV] at h1
   have hc : ∀ x ∈ W ⊓ Subgroup.centralizer (X : Set H), ∀ y ∈ F, x * y = y * x :=
-    fun x hx y hy => (isElemAbelian_iff.mp h.V_elem).1 x (h.W_le hx.1) y (h.F_le hy)
+    fun x hx y hy => (B6.isElemAbelian_iff.mp h.V_elem).1 x (h.W_le hx.1) y (h.F_le hy)
   have h2 := card_sup_mul_card_inf hc
   have h3 : (W ⊓ Subgroup.centralizer (X : Set H)) ⊓ F = ⊥ := by
     rw [eq_bot_iff]

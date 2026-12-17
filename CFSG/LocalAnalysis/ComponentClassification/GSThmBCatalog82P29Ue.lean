@@ -4,6 +4,10 @@ public import CFSG.LocalAnalysis.ComponentClassification.GSThmBCatalog82P29Ud
 public import CFSG.LocalAnalysis.ComponentClassification.GSThmBCatalog82P29Ua
 public import CFSG.LocalAnalysis.ComponentClassification.GSThmBCatalog82P29Lf
 public import CFSG.LocalAnalysis.ComponentClassification.GSThmBCatalog81E6PUt
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.Data.Nat.PadicValNat
 
 public section
 
@@ -93,7 +97,7 @@ theorem cf82Prop29U4Corr : CF82Prop29U4Corr := by
     have hdet : ((Y : GL (Fin 4) K) : Matrix (Fin 4) (Fin 4) K).det = 1 :=
       ((mem_unitarySU_iff h).1 Y.2).1
     have h1 := congrArg Matrix.det hYP
-    rw [Matrix.det_mul, Matrix.det_mul, hdet, one_mul, CSU.det_X1] at h1
+    rw [Matrix.det_mul, Matrix.det_mul, hdet, one_mul, OCU.det_X1'] at h1
     have hP0 : (P : Matrix (Fin 4) (Fin 4) K).det ≠ 0 :=
       ((Matrix.isUnit_iff_isUnit_det _).1 P.isUnit).ne_zero
     exact (mul_right_eq_self₀.mp h1.symm).resolve_right hP0
@@ -160,7 +164,7 @@ theorem cf82Prop29U4Corr : CF82Prop29U4Corr := by
       exact Nat.mul_dvd_mul_left 2 hd
     have hv : padicValNat 2 ((p ^ f) ^ 2 * ((p ^ f) ^ 4 - 1)) = m + 2 := by
       rw [Nat.padicValNat_def, Nat.multiplicity_mul (p := 2) (by positivity) h4,
-        Nat.multiplicity_pow (p ^ f) 2, ← Nat.padicValNat_def, P211.v2_odd hqodd,
+        Nat.multiplicity_pow (p ^ f) 2, ← Nat.padicValNat_def, padicValNat_two_of_odd hqodd,
         ← Nat.padicValNat_def, P211.v2_four hqodd hq3', hv2]
       ring
     have hvm : multiplicity 2 ((p ^ f) ^ 2 * ((p ^ f) ^ 4 - 1)) = m + 2 := by
@@ -170,15 +174,15 @@ theorem cf82Prop29U4Corr : CF82Prop29U4Corr := by
       (Nat.mul_ne_zero (by positivity) h4)
     rw [hvm] at this
     exact this h'
-  have hJp : ⁅J₁, J₁⁆ = J₁ := P211.commutator_eq_of_isPComp hJC hJ
+  have hJp : ⁅J₁, J₁⁆ = J₁ := GH74.GLS.Stage2.Final.Thm6.L2011.perfect_of_pCompIn hJC hJ
   have hJp' : ⁅U4M.JU Y, U4M.JU Y⁆ = U4M.JU Y := by
-    rw [← hJK', ← Subgroup.map_commutator, AZ.subgroupOf_perfect hJF hJp]
+    rw [← hJK', ← Subgroup.map_commutator, perfect_subgroupOf hJF hJp]
   have φ : ↥J₁ ≃* ↥(U4M.JU Y) :=
     (Subgroup.subgroupOfEquivOfLe hJF).symm.trans
       ((Subgroup.equivMapOfInjective _ e.toMonoidHom e.injective).trans
         (MulEquiv.subgroupCongr hJK'))
   have hJZ : U4M.JU Y ⊓ centralizer (U4M.JU Y : Set (StatedProj (StatedSU 4 (p ^ f) K))) = ⊥ :=
-    inf_centralizer_eq_bot (center_eq_bot_of_mulEquiv φ (center_eq_bot_of_sec8 hp hp2 hf hO hJt))
+    inf_centralizer_eq_bot_of_center_eq_bot (center_eq_bot_congr φ (center_eq_bot_of_sec8 hp hp2 hf hO hJt))
   obtain ⟨z, w, hzw, hbz, hbw, hzl⟩ := U4M.exists_zw h hq1 (m := m) (by omega) hm1 hm2 hl
   obtain ⟨M⟩ := U4M.nonempty_modelU h hp2 hq1 P hP hl hbl' hYP hzw hbz hbw hm hzl hJp' hJc hJZ
     hL1 hL2 hJ2

@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.SeitzReduction.E6PilotEndFieldEvenAut
 public import CFSG.LocalAnalysis.SeitzReduction.E6PilotMainRows
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -11,36 +12,6 @@ open Subgroup CFSG.Blueprint.Chevalley CFSG.LieType.Chevalley
 open CFSG.SeitzReduction.EPilot (normalizerQuotMulAut)
 
 section Generic
-
-theorem exists_orderOf_eq_two_pow_of_odd_ker {G : Type*} [Group G] [Finite G] {B : Type*}
-    [Group B] (φ : G →* B) (hker : Odd (Nat.card φ.ker)) {ξ : B} (hξ : ξ ∈ φ.range) {c : ℕ}
-    (hξo : orderOf ξ = 2 ^ c) : ∃ x : G, φ x = ξ ∧ orderOf x = 2 ^ c := by
-  obtain ⟨x₀, rfl⟩ := hξ
-  rcases Nat.eq_zero_or_pos c with rfl | hc
-  · refine ⟨1, ?_, by rw [orderOf_one, pow_zero]⟩
-    rw [pow_zero, orderOf_eq_one_iff] at hξo
-    rw [map_one, hξo]
-  set y := x₀ ^ (2 ^ c) with hy
-  have hyker : y ∈ φ.ker := by
-    rw [MonoidHom.mem_ker, hy, map_pow, ← hξo, pow_orderOf_eq_one]
-  have hr : Odd (orderOf y) := by
-    have h1 : orderOf (⟨y, hyker⟩ : φ.ker) ∣ Nat.card φ.ker := orderOf_dvd_natCard _
-    rw [Subgroup.orderOf_mk] at h1
-    exact Odd.of_dvd_nat hker h1
-  have hcop : Nat.Coprime (orderOf y) (2 ^ c) :=
-    Nat.Coprime.pow_right c (Nat.coprime_two_right.2 hr)
-  have h2c : 1 < 2 ^ c := Nat.one_lt_two_pow (by omega)
-  obtain ⟨u, -, hu⟩ := Nat.exists_mul_mod_eq_one_of_coprime hcop h2c
-  refine ⟨x₀ ^ (orderOf y * u), ?_, ?_⟩
-  · rw [map_pow, ← pow_mod_orderOf, hξo, hu, pow_one]
-  · have hx1 : (x₀ ^ (orderOf y * u)) ^ 2 ^ c = 1 := by
-      rw [← pow_mul, mul_comm (orderOf y * u), pow_mul, ← hy, pow_mul, pow_orderOf_eq_one,
-        one_pow]
-    have hdvd1 : orderOf (x₀ ^ (orderOf y * u)) ∣ 2 ^ c := orderOf_dvd_of_pow_eq_one hx1
-    have hdvd2 : 2 ^ c ∣ orderOf (x₀ ^ (orderOf y * u)) := by
-      have h := orderOf_map_dvd φ (x₀ ^ (orderOf y * u))
-      rwa [map_pow, ← pow_mod_orderOf, hξo, hu, pow_one, hξo] at h
-    exact Nat.dvd_antisymm hdvd1 hdvd2
 
 variable {N B : Type*} [Group N] [Group B]
 
@@ -154,7 +125,7 @@ theorem exists_normal_index_two_of_E6_field_even {f : ℕ} (hfe : Even f) (hf : 
       exact ⟨m, hm⟩
     obtain ⟨ξ, hξA, hξo, hξχ, ψ, hψ⟩ :=
       exists_exact_lift_E6 hK₂ hΘ hσ2 hσ1 hI ⟨y, rfl⟩ hw2 hc2 hyo
-    obtain ⟨x, hxρ, hxo⟩ := exists_orderOf_eq_two_pow_of_odd_ker ρ hker hξA hξo
+    obtain ⟨x, hxρ, hxo⟩ := exists_orderOf_eq_of_odd_ker ρ hker hξA hξo
     refine ⟨x, hxo, ?_, ?_⟩
     · change orderOf (Θ (ρ x)).1 = 2 ^ c
       rw [hxρ, hξχ]

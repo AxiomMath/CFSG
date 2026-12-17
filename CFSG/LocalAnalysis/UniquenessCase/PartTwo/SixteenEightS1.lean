@@ -76,7 +76,7 @@ theorem s16e_s1_survivors (D : Data G) (hx : DataExt D) (h4 : 3 < CFSG.Open.even
       · exact Or.inr (Or.inr (Or.inr (Or.inl
           (s16e_s1_case4_of_elem D hx h4 hSg h61 h127 h1214 h638 h1110 h63 h126 h1211 h111
             h6161ii h77 h1219 hV hset hconc hs (Or.inl rfl) (by omega) hE
-            (by rw [s16c1610_dParam_three]; omega)))))
+            (by rw [s16n9b_dParam_three]; omega)))))
     · exact (s16e_false_of_sig_pRank_three hx h4 h.2.2.2.1 h.2.2.2.2).elim
     · exact Or.inr (Or.inr (Or.inr (Or.inr (Or.inl
         (s16e_s1_case5_of_omegaPlus D hx h4 h61 h127 h1217 hV hset hL hconc h)))))
@@ -114,7 +114,7 @@ theorem s16e_s1_survivors (D : Data G) (hx : DataExt D) (h4 : 3 < CFSG.Open.even
     · exact Or.inr (Or.inr (Or.inr (Or.inl
         (s16e_s1_case4_of_elem D hx h4 hSg h61 h127 h1214 h638 h1110 h63 h126 h1211 h111
           h6161ii h77 h1219 hV hset hconc hs (Or.inr rfl) (by omega) hE
-          (by rw [s16c1610_dParam_seven]; omega)))))
+          (by rw [s16n9b_dParam_seven]; omega)))))
   · exact absurd h.2.2 (by omega)
 
 end CFSG.LocalAnalysis.UniquenessCase.PartTwo

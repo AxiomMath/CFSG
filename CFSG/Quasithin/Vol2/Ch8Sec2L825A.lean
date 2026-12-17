@@ -7,20 +7,11 @@ public import Mathlib.Tactic.Zify
 public import Mathlib.Algebra.Order.Field.Basic
 public import Mathlib.Tactic.Positivity.Finset
 public import Mathlib.Tactic.Ring.RingNF
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
 
 public section
 
 namespace CFSG.Quasithin.H13
-
-theorem two_mul_le_two_pow_82 {x : ℕ} (hx : 1 ≤ x) : 2 * x ≤ 2 ^ x := by
-  induction x with
-  | zero => omega
-  | succ m ih =>
-    rcases Nat.eq_zero_or_pos m with rfl | hm
-    · norm_num
-    · have := ih hm
-      rw [pow_succ]
-      omega
 
 theorem pow_sub_one_eq_mul_82 (d e : ℕ) (he : 2 ≤ e) :
     ∃ q : ℕ, 2 ^ (d * e) - 1 = (2 ^ d - 1) * q ∧ 1 + 2 ^ (d * (e - 1)) ≤ q := by
@@ -88,7 +79,7 @@ theorem dvd_of_pow_sub_one_dvd_82 {k n : ℕ} (hn : 1 ≤ n) (hnk : n < k)
   have h3 : q ∣ n := (Nat.Coprime.dvd_of_dvd_mul_left hcop h2)
   have h4 : q ≤ n := Nat.le_of_dvd (by omega) h3
   have h5 : 2 * (d * (e - 1)) ≤ 2 ^ (d * (e - 1)) :=
-    two_mul_le_two_pow_82 (Nat.one_le_iff_ne_zero.mpr (Nat.mul_ne_zero (by omega) (by omega)))
+    two_mul_le_two_pow (Nat.one_le_iff_ne_zero.mpr (Nat.mul_ne_zero (by omega) (by omega)))
   have h6 : d * e ≤ 2 * (d * (e - 1)) := by
     have : e ≤ 2 * (e - 1) := by omega
     calc d * e ≤ d * (2 * (e - 1)) := Nat.mul_le_mul_left d this

@@ -21,7 +21,7 @@ theorem eq_bot_of_le_normalizer_seitz (hS : CFSG.AGLEmbeddingD2.KFactSeitzRankTw
   set E : Subgroup (MulAut (TauCeti.CFSGIndex.lie d).Group) :=
     P.map (MulAut.congr e).toMonoidHom with hE
   have hexc : ¬ CFSG.AGLEmbeddingD2.IsD2SeitzException p d.1 := fun hx =>
-    h.charOdd (CFSG.LocalAnalysis.UniquenessCase.UCK.Odd.characteristic_eq_two_of_isD2SeitzException
+    h.charOdd (GLTheoremB.MovingAround.Inputs2311c.characteristic_eq_two_of_d2Exc
       hx)
   have hcardE : Nat.card E = p ^ 2 := by
     rw [← hcard, hE]

@@ -5,6 +5,10 @@ public import CFSG.LocalAnalysis.EvenSporadicStandard.SolomonRed.Swap
 public import CFSG.LocalAnalysis.EvenSporadicStandard.SolomonRed.Out
 public import CFSG.ThirdParty.QiuzhenCFSG.Theory.AutAlternating
 public import CFSG.Quasithin.EmptyFaithful.S14110AuxWreath
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Lattice_2
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Alternating_2
 
 public section
 
@@ -13,27 +17,6 @@ namespace CFSG.OddStandard.SmallF3.Omega
 open Subgroup CFSG.Blueprint CFSG.EvenSporadicStandard.SolomonRed
 
 variable {Y : Type} [Group Y] {τ : Y}
-
-private theorem commute_subtype {G : Type*} [Group G] {H K : Subgroup G}
-    (hc : ∀ h ∈ H, ∀ k ∈ K, h * k = k * h) (m : ↥H) (n : ↥K) :
-    Commute (H.subtype m) (K.subtype n) :=
-  hc m m.2 n n.2
-
-private theorem mem_sup_of_commute {G : Type*} [Group G] {H K : Subgroup G}
-    (hc : ∀ h ∈ H, ∀ k ∈ K, h * k = k * h) {x : G} (hx : x ∈ H ⊔ K) :
-    ∃ h ∈ H, ∃ k ∈ K, x = h * k := by
-  have hsup : H ⊔ K = (MonoidHom.noncommCoprod H.subtype K.subtype
-      (commute_subtype hc)).range := by
-    apply le_antisymm
-    · refine sup_le (fun h hh => ⟨(⟨h, hh⟩, 1), ?_⟩) (fun k hk => ⟨(1, ⟨k, hk⟩), ?_⟩)
-      · simp [MonoidHom.noncommCoprod_apply]
-      · simp [MonoidHom.noncommCoprod_apply]
-    · rintro _ ⟨⟨h, k⟩, rfl⟩
-      rw [MonoidHom.noncommCoprod_apply]
-      exact mul_mem (mem_sup_left h.2) (mem_sup_right k.2)
-  rw [hsup] at hx
-  obtain ⟨⟨h, k⟩, rfl⟩ := hx
-  exact ⟨h, h.2, k, k.2, by simp [MonoidHom.noncommCoprod_apply]⟩
 
 theorem outSq_alternatingGroup_five : OutSq (alternatingGroup (Fin 5)) := by
   intro α
@@ -55,7 +38,7 @@ theorem z2a5_swap_index [Finite Y] (h : Z2A5Hyp Y τ) (hZ : CFSG.Open.fusionZSta
     {S₁ S₂ : Subgroup Y} (hs : SwapData Y τ (embA e).range S₁ S₂) :
     (CFSG.layer Y).index = 2 := by
   have : IsSimpleGroup ↥(alternatingGroup (Fin 5)) := alternatingGroup.isSimpleGroup (by simp)
-  have hB := setting_of_equiv sec128_A5_noncomm h.1 hZ e
+  have hB := setting_of_equiv RankThree.PartTwo.Sec15.Y4Core.alternatingGroup_five_nonabelian h.1 hZ e
   have hne : τ ≠ 1 := hB.z_ne
   have hinj := embA_injective e
   have hBle : (embA e).range ≤ CFSG.layer Y := by
@@ -64,7 +47,7 @@ theorem z2a5_swap_index [Finite Y] (h : Z2A5Hyp Y τ) (hZ : CFSG.Open.fusionZSta
   have hC : ∀ d ∈ centralizer ({τ} : Set Y), d ∈ normalizer (S₁ : Set Y) →
       d ∈ CFSG.layer Y := by
     intro d hd hdN
-    rcases mem_range_or_mul sec128_A5_noncomm hne e hd with h1 | h1
+    rcases mem_range_or_mul RankThree.PartTwo.Sec15.Y4Core.alternatingGroup_five_nonabelian hne e hd with h1 | h1
     · exact hBle h1
     · exfalso
       have h2 : d * τ ∈ normalizer (S₁ : Set Y) :=
@@ -86,7 +69,7 @@ theorem z2a5_swap [Finite Y] (h : Z2A5Hyp Y τ) (hZ : CFSG.Open.fusionZStar Y = 
     (e : ↥(centralizer ({τ} : Set Y)) ≃* Multiplicative (ZMod 2) × ↥(alternatingGroup (Fin 5)))
     {S₁ S₂ : Subgroup Y} (hs : SwapData Y τ (embA e).range S₁ S₂) : IsO4Plus4 Y := by
   have : IsSimpleGroup ↥(alternatingGroup (Fin 5)) := alternatingGroup.isSimpleGroup (by simp)
-  have hB := setting_of_equiv sec128_A5_noncomm h.1 hZ e
+  have hB := setting_of_equiv RankThree.PartTwo.Sec15.Y4Core.alternatingGroup_five_nonabelian h.1 hZ e
   have hidx : (CFSG.layer Y).index = 2 := z2a5_swap_index h hZ e hs
   have hτ2 : τ * τ = 1 := z2a5_mul_self h
   have hτN : τ⁻¹ ∉ CFSG.layer Y := fun hh => hs.z_not_mem (inv_mem_iff.mp hh)
@@ -107,7 +90,7 @@ theorem z2a5_swap [Finite Y] (h : Z2A5Hyp Y τ) (hZ : CFSG.Open.fusionZStar Y = 
   have hfact : ∀ n ∈ CFSG.layer Y, ∃ a ∈ S₁, ∃ b ∈ S₂, n = a * b := by
     intro n hn
     rw [hs.layer_eq] at hn
-    exact mem_sup_of_commute hs.commute hn
+    exact HardMathSupport.Solomon.Coordinator.i224_mem_sup_of_comm hs.commute hn
   obtain ⟨w⟩ := CFSG.Quasithin.S14110.nonempty_mulEquiv_wreath (M := ⊤) (N := CFSG.layer Y)
     (M₁ := S₁) (M₂ := S₂) (s := τ) (D := ↥(alternatingGroup (Fin 5)))
     le_top (mem_top τ) hs.le_layer hS₂le hs.commute hdisj hτ2 hs.z_not_mem hcosets hfact

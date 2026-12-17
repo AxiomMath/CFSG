@@ -179,7 +179,7 @@ theorem noSqE1_R3 {m : ℕ} {f : LinearMap.BilinForm (ZMod 3) (Fin m → ZMod 3)
       obtain ⟨i, hi⟩ := Subgroup.mem_zpowers_iff.mp hzZ
       rw [← hi]
       exact (((show Commute (l : R3 f) (reflBar f v) from
-        commute_of_mem_localGroup' (E := D3 f) (d := reflBar f v) hl).symm).zpow_left i).eq.symm
+        Fischer.Classification.mul_eq_of_mem_localGroup (E := D3 f) (d := reflBar f v) hl).symm).zpow_left i).eq.symm
     have hKle : Z ⊔ L ≤ Subgroup.centralizer ({(z : R3 f)} : Set (R3 f)) := sup_le hZle hLle
     have hk : (k : R3 f) ∈ Subgroup.centralizer ({(z : R3 f)} : Set (R3 f)) := hKle k.2
     exact Subtype.ext (Subgroup.mem_centralizer_singleton_iff.mp hk)

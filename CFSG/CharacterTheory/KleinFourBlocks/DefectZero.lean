@@ -54,8 +54,8 @@ theorem admissible_singleton_of_defect_zero {θ : L → ℂ} (hθ : θ ∈ Block
   rw [idempotentCoeff_singleton]
   obtain ⟨d, hd, hdvd⟩ := hdeg
   rw [hd]
-  exact localRing_mul_mem m hm (degree_div_card_mem_localRing m hdvd)
-    (localRing_of_algInt m hm ⟨θ g⁻¹, (mem_integralClosure_iff ℤ ℂ).mpr (irr_integral hθ _)⟩)
+  exact BrauerThirdMainTheorem.Helpers.localRing_mul m hm (degree_div_card_mem_localRing m hdvd)
+    (BlockSectionOrthogonality.Helpers.algebraicInteger_mem_localRing m hm ⟨θ g⁻¹, (mem_integralClosure_iff ℤ ℂ).mpr (irr_integral hθ _)⟩)
 
 include h2 in
 theorem blockOf_eq_singleton_of_defect_zero {θ : L → ℂ} (hθ : θ ∈ BlocksIrr L)
@@ -119,7 +119,7 @@ theorem blockDefect_bot_of_defect_zero {θ : L → ℂ} (hθ : θ ∈ BlocksIrr 
   have hu1 : θ 1 / (Nat.card L : ℂ) ∈ BlocksLocalRing m := by
     rw [hd]; exact degree_div_card_mem_localRing m hdvd
   have ht : θ y⁻¹ ∈ BlocksLocalRing m :=
-    localRing_of_algInt m hm ⟨θ y⁻¹, (mem_integralClosure_iff ℤ ℂ).mpr (irr_integral hθ _)⟩
+    BlockSectionOrthogonality.Helpers.algebraicInteger_mem_localRing m hm ⟨θ y⁻¹, (mem_integralClosure_iff ℤ ℂ).mpr (irr_integral hθ _)⟩
   have hu1_not : θ 1 / (Nat.card L : ℂ) ∉ BlocksLocalMaxIdeal m :=
     fun h => hy (localMaxIdeal_mul_localRing m hm h ht)
   have ht_not : θ y⁻¹ ∉ BlocksLocalMaxIdeal m := fun h => hy (by

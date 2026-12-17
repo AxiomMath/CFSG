@@ -29,7 +29,7 @@ theorem p_spec :
     (List.range 27).filter (fun k => (lnTab.getD k []).contains 0) = p1W.map Prod.fst ∧
     p2W.length = 5 ∧ (∀ pw ∈ p2W, L0.contains pw.1 = true ∧ applyW pw.2 0 = pw.1 ∧
       sameSet (imgSet (evalW pw.2) L0) L0 = true) ∧ p2W.map Prod.fst = L0 := by
-  have h := chkP_spec
+  have h := Certificates.chkP_true
   simp only [chkP, Bool.and_eq_true, List.all_eq_true, beq_iff_eq, and_assoc] at h
   exact h
 

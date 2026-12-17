@@ -4,6 +4,8 @@ public import CFSG.ClassicalInvolution.Q3.PhilipHall.Thm3Step.S7.SocFactsBasic
 public import CFSG.ClassicalInvolution.Q3.PhilipHall.Thm3Step.S7.TwoInputs
 public import CFSG.GH74.GLS.Prop27.LocBalL33
 public import Certificates.Certificate517101
+import Certificates.Kernel.PermCent.KL33Glue
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Quaternion
 
 public section
 
@@ -32,7 +34,7 @@ theorem card_QA : Nat.card L33.QA.originalSubgroup = 11232 := by
 theorem index_QP :
     (L33.QP.originalSubgroup.subgroupOf L33.QA.originalSubgroup).index = 2 := by
   have h := Subgroup.card_mul_index (L33.QP.originalSubgroup.subgroupOf L33.QA.originalSubgroup)
-  rw [Nat.card_congr (Subgroup.subgroupOfEquivOfLe GH74.GLS.Prop27.l33_QP_le_QA).toEquiv,
+  rw [Nat.card_congr (Subgroup.subgroupOfEquivOfLe Kernel.PkCV.L33R.Glue.QP_le_QA).toEquiv,
     card_group L33.QP L33.QP_ok, L33.QP_valid.2, card_QA] at h
   omega
 
@@ -85,7 +87,7 @@ theorem l33Q8Class_proved :
   obtain ⟨M, hMP, hMA⟩ := L33.autModel e
   have hPA : M.P ≤ M.A := by
     rw [hMP, hMA]
-    exact GH74.GLS.Prop27.l33_QP_le_QA
+    exact Kernel.PkCV.L33R.Glue.QP_le_QA
   set θ := GH74.GLS.Prop27.embedFromModel N M with hθdef
   have hθ : Function.Injective θ := GH74.GLS.Prop27.embedFromModel_injective N M hC
   have hθA : ∀ x, θ x ∈ L33.QA.originalSubgroup := fun x =>
@@ -102,7 +104,7 @@ theorem l33Q8Class_proved :
   obtain ⟨l₂, hl₂, R₂, hR₂, h₂'⟩ := SocQ8.exists_conj_ref_of_embed θ hθ hθA hθP hconj h₂
   simp only [l33Refs, List.mem_singleton] at hR₁ hR₂
   subst hR₁ hR₂
-  exact SocQ8.mem_lOrbit_of_ref N θ hθ (by simp [q8Span]) (SocQ8.card_eq_eight h₁)
-    (SocQ8.card_eq_eight h₂) hl₁ hl₂ h₁' h₂'
+  exact SocQ8.mem_lOrbit_of_ref N θ hθ (by simp [q8Span]) (card_of_quat h₁)
+    (card_of_quat h₂) hl₁ hl₂ h₁' h₂'
 
 end CFSG.ClassicalInvolution.Q3.PhilipHall.Thm3Step.S7Ident

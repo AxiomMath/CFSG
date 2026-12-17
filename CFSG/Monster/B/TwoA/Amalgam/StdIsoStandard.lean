@@ -2,6 +2,7 @@ module
 
 public import CFSG.Monster.B.Geometry.InitialIsometryTransport
 public import CFSG.Monster.B.E6.StdF4Action
+import CFSG.Init.Data.Fin.Basic
 
 public noncomputable section
 
@@ -38,17 +39,6 @@ theorem nativeIdx_three : nativeIdx 3 = (3 : Fin Tag.F4.rank) := rfl
 theorem nativeIdx_two : nativeIdx 2 = (2 : Fin Tag.F4.rank) := rfl
 theorem nativeIdx_one : nativeIdx 1 = (1 : Fin Tag.F4.rank) := rfl
 theorem nativeIdx_zero : nativeIdx 0 = (0 : Fin Tag.F4.rank) := rfl
-
-theorem firstJ_eq_setOf : firstJ = {j : Fin 4 | j ≠ 0} := by
-  ext j
-  simp only [firstJ, Set.mem_insert_iff, Set.mem_singleton_iff, Set.mem_ofPred_eq]
-  rcases fin4_cases j with rfl | rfl | rfl | rfl <;> decide
-
-theorem fourthJ_eq_setOf : FourthResidue.fourthJ = {j : Fin 4 | j ≠ 3} := by
-  ext j
-  simp only [FourthResidue.fourthJ, Set.mem_insert_iff, Set.mem_singleton_iff,
-    Set.mem_ofPred_eq]
-  rcases fin4_cases j with rfl | rfl | rfl | rfl <;> decide
 
 theorem preimage_unitTypes : nativeIdx ⁻¹' unitTypes = firstJ :=
   (Set.ext fun _ => Iff.rfl : nativeIdx ⁻¹' unitTypes = {j : Fin 4 | j ≠ 0}).trans

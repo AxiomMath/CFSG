@@ -13,6 +13,7 @@ public import CFSG.LocalAnalysis.AGLEmbedding.OneSmallSPLZeroThreeInner
 public import CFSG.LocalAnalysis.AGLEmbedding.OneSmallSmallPKFacts
 public import CFSG.LocalAnalysis.RankTwoShapes.UnitaryFour.Bridge
 import CFSG.LocalAnalysis.AGLEmbedding.OneSmallGEVIbU33Data
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -67,7 +68,7 @@ theorem exists_pElem_inf_component_pow {Y : Type*} [Group Y] [Finite Y] {p : ℕ
   have hyE : (y : Y) ∈ E := by
     by_contra hyE
     have h1 := CFSG.AGLEmbeddingD2.pRank_succ_le_sup_zpowers E hyp' hy1 hyC
-      (zpowers_inf_eq_bot_of_not_mem' hp hyp hyE)
+      (zpowers_inf_eq_bot_of_notMem hp hyp hyE)
     have h2 := CFSG.PreuniquenessRankFour.Helpers.pRank_mono p hp
       (sup_le hEB (Subgroup.zpowers_le.mpr hyLB.2))
     omega
@@ -85,8 +86,8 @@ theorem card_rbar_inf_of_unitary (hSTO : KFactSmallThreeOrders) (hU : IsSmallUni
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
   rw [← hT, Subgroup.card_map_of_injective K.subtype_injective, T.card_eq_multiplicity,
     (hSTO K).1 hU, show (6048 : ℕ) = 3 ^ 3 * 224 by norm_num,
-    Nat.factorization_mul (by positivity) (by norm_num), Finsupp.add_apply,
-    Nat.factorization_pow, Finsupp.smul_apply, Nat.Prime.factorization_self Nat.prime_three,
+    Nat.factorization_mul (by positivity) (by norm_num), add_apply,
+    Nat.factorization_pow, smul_apply, Nat.Prime.factorization_self Nat.prime_three,
     Nat.factorization_eq_zero_of_not_dvd (by norm_num : ¬ 3 ∣ 224)]
   simp
 

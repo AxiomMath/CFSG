@@ -5,6 +5,7 @@ public import CFSG.ThirdParty.QiuzhenCFSG.FeitThompson.BGsection4.proposition_4_
 public import CFSG.ThirdParty.QiuzhenCFSG.FeitThompson.BGsection4.proposition_4_8_a
 public import CFSG.ThirdParty.QiuzhenCFSG.FeitThompson.BGsection4.proposition_4_3_b
 public import CFSG.ThirdParty.QiuzhenCFSG.FeitThompson.BGsection4.lemma_4_5_a
+import CFSG.Shared.Mathlib.GroupTheory.Index
 
 namespace CFSG
 end CFSG
@@ -113,7 +114,7 @@ public theorem CFSG.lemma_4_9 {R : Type u} [Group R] [Finite R] {p : ℕ} [Fact 
             have hEsub_card : Nat.card Esub = p ^ 2 := by
               calc
                 Nat.card Esub = Nat.card E :=
-                  natCard_subgroupOf_eq E B le_sup_left
+                  CFSG.rankThree_card_subgroupOf_eq E B le_sup_left
                 _ = p ^ 2 := hEcard
             have hEsub_normal : Esub.Normal := by
               exact Subgroup.Normal.subgroupOf (G := G ⧸ U) (hH := hEnorm) B
@@ -214,7 +215,7 @@ public theorem CFSG.lemma_4_9 {R : Type u} [Group R] [Finite R] {p : ℕ} [Fact 
               (groupRank_le_of_subgroup (R := G ⧸ U) (S := ΩU)).trans hqrank_le
             let : Fact (IsPGroup p ΩU) := ⟨hQp.to_subgroup ΩU⟩
             have hΩU_card_le : Nat.card ΩU ≤ p ^ 3 :=
-              proposition_4_8_a (R := ΩU) (p := p) hΩU_rank hΩU_exp
+              CFSG.natCard_le_p_cubed_of_groupRank_le_two_and_exponent_p_local (R := ΩU) (p := p) hΩU_rank hΩU_exp
             have hΩUp : IsPGroup p ΩU := hQp.to_subgroup ΩU
             have hΩU_char : ΩU.Characteristic := by
               simpa [ΩU] using omega₁_characteristic (G := G ⧸ U) (p := p)
@@ -477,7 +478,7 @@ public theorem CFSG.lemma_4_9 {R : Type u} [Group R] [Finite R] {p : ℕ} [Fact 
           have : p = 1 := by simpa [hZcard] using hcard_one
           exact (Fact.out : Nat.Prime p).ne_one this
         have hGquotZ_lt : Nat.card (G ⧸ Z) < n := by
-          simpa [hcardG] using natCard_quotient_lt_natCard_of_ne_bot Z hZ_ne_bot
+          simpa [hcardG] using CFSG.normal_quotient_card_strict Z hZ_ne_bot
         have hind :
             Nat.card (omega₁ (G := (G ⧸ Z) ⧸ Ubar) (p := p)) ≤ p ^ 2 :=
           ih (Nat.card (G ⧸ Z)) hGquotZ_lt (G ⧸ Z) rfl hOmegaGZ Ubar hUbar_normal

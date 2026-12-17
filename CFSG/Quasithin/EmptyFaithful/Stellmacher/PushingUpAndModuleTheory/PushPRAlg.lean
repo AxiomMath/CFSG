@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Quasithin.EmptyFaithful.Stellmacher.PushingUpAndModuleTheory.PushPRBase
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
 
 public section
 
@@ -13,7 +14,7 @@ variable {G : Type*} [Group G]
 theorem decomp_left {P Q Q' Z : Subgroup G} (hQP : Q ≤ P) (hZQ : Z ≤ Q) (hZP : Z ≤ P)
     (hPQ' : P ≤ Subgroup.normalizer (Q' : Set G)) (hP1 : P ≤ Q' ⊔ Z) {a : G} (ha : a ∈ Q) :
     ∃ r ∈ Q ⊓ Q', ∃ z ∈ Z, a = r * z := by
-  obtain ⟨n, hn, k, hk, hnk⟩ := mem_sup_of_le_normalizer (fun x hx => hPQ' (hZP hx))
+  obtain ⟨n, hn, k, hk, hnk⟩ := ABGTheoremB.exists_mul_of_mem_sup (fun x hx => hPQ' (hZP hx))
     (hP1 (hQP ha))
   refine ⟨n, ⟨?_, hn⟩, k, hk, hnk⟩
   have : n = a * k⁻¹ := by rw [hnk]; group
@@ -23,7 +24,7 @@ theorem decomp_left {P Q Q' Z : Subgroup G} (hQP : Q ≤ P) (hZQ : Z ≤ Q) (hZP
 theorem decomp_right {P Q Q' Z' : Subgroup G} (hQ'P : Q' ≤ P) (hZ'Q' : Z' ≤ Q') (hZ'P : Z' ≤ P)
     (hPQ : P ≤ Subgroup.normalizer (Q : Set G)) (hP2 : P ≤ Q ⊔ Z') {b : G} (hb : b ∈ Q') :
     ∃ r ∈ Q ⊓ Q', ∃ z ∈ Z', b = r * z := by
-  obtain ⟨n, hn, k, hk, hnk⟩ := mem_sup_of_le_normalizer (fun x hx => hPQ (hZ'P hx))
+  obtain ⟨n, hn, k, hk, hnk⟩ := ABGTheoremB.exists_mul_of_mem_sup (fun x hx => hPQ (hZ'P hx))
     (hP2 (hQ'P hb))
   refine ⟨n, ⟨hn, ?_⟩, k, hk, hnk⟩
   have : n = b * k⁻¹ := by rw [hnk]; group
@@ -62,7 +63,7 @@ theorem pr_alg {P Q Q' Z Z' : Subgroup G}
       (fun b hb => decomp_right hQ'P hZ'Q' hZ'P hPQ hP2 hb)
   refine ⟨h2.trans h1.symm, fun E hEP hsq => ?_⟩
   refine le_or_le_of_forall_mem fun e he => ?_
-  obtain ⟨a, ha, b, hb, hab⟩ := mem_sup_of_le_normalizer (fun x hx => hPQ (hZ'P hx))
+  obtain ⟨a, ha, b, hb, hab⟩ := ABGTheoremB.exists_mul_of_mem_sup (fun x hx => hPQ (hZ'P hx))
     (hP2 (hEP he))
   by_cases hbQ : b ∈ Q
   · left

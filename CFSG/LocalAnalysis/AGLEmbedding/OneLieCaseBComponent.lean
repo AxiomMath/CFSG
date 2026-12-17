@@ -7,6 +7,9 @@ import CFSG.LocalAnalysis.AGLEmbedding.LinTwoCompetitorAux2
 import CFSG.LocalAnalysis.AGLEmbedding.OneLieCompetitorReduced
 import CFSG.LocalAnalysis.AGLEmbedding.OneLieNormalClosure
 public import CFSG.Quasithin.Background.A1cRank
+import CFSG.Mathlib.GroupTheory.Sylow
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Shared.LocalAnalysis.SectionRank.SQT_4
 
 public section
 
@@ -105,7 +108,7 @@ theorem ReducedNongeneration.isCyclic_of_le_sup_of_inf_eq_bot
       fun b => b.2)
     (fun b c hbc => Subtype.ext (hconj (congrArg Subtype.val hbc)))
   obtain ⟨P₂, hP₂⟩ := CFSG.Walter.exists_sylow_map_eq_inf_of_isSubnormal Rb
-    (ComponentClassification.Components.mathlib_subnormal_of_chain h₂.2.1
+    (IsSubnormal.mathlib h₂.2.1
       Subgroup.IsSubnormal.top)
   have hP₂c : IsCyclic (P₂ : Subgroup L₂) := by
     rw [← hP₂] at hcyc
@@ -208,9 +211,9 @@ theorem D1CompCore.exists_component_le_of_escape (hd : D1CompCore p P M H R Rbar
       · have hc₁ : IsCyclic ((Rb₁ : Subgroup _) ⊓ K₁ : Subgroup _) := by
           by_contra hc₁
           exact hne (htwo₁ L₂ K₁ hL₂ hK₁
-            (two_le_pRank_of_isPGroup_not_isCyclic hp hesc.ne_two
+            (LocalAnalysis.RankFourTheoremC.PEmpty.Fact2314.two_le_pRank_of_not_isCyclic hp hesc.ne_two
               (Rb₁.isPGroup.to_le inf_le_left) hc₂)
-            (two_le_pRank_of_isPGroup_not_isCyclic hp hesc.ne_two
+            (LocalAnalysis.RankFourTheoremC.PEmpty.Fact2314.two_le_pRank_of_not_isCyclic hp hesc.ne_two
               (Rb₁.isPGroup.to_le inf_le_left) hc₁))
         exact hXtnc (hred₁.isCyclic_of_le_sup_of_inf_eq_bot hL₂ hK₁ hne hc₁ hXR
           (hXE.trans (hE.trans (sup_comm K₁ L₂).le)) (hXL L₂ hL₂))
@@ -267,7 +270,7 @@ theorem exists_normal_component (hc : D1OneLieCompetitorData p P M H R Rbar K R�
     exact hc.false_of_mem_center hbS hbC hbp (Subgroup.centralizer_le hJL hbL)
   have hLn : L.Normal := by
     refine Subgroup.normalizer_eq_top_iff.mp (eq_top_iff.mpr fun y _ =>
-      mem_normalizer_of_conj_map_le ?_)
+      CFSG.mem_normalizer_of_map_conj_le ?_)
     by_contra hle
     have hL' : IsComponentOf (L.map (MulAut.conj y).toMonoidHom) ⊤ :=
       (CFSG.isComponent_iff_open _).mp (CFSG.LocalCores.isComponent_map_mulEquiv (MulAut.conj y)
@@ -293,7 +296,7 @@ theorem exists_normal_component (hc : D1OneLieCompetitorData p P M H R Rbar K R�
         (H₁ ⧸ primeComplementCore (G := H₁) p) Rb₁ Q
       have hcQ : (c : H₁ ⧸ primeComplementCore (G := H₁) p) ∈ (Q : Subgroup _) :=
         hQ (Subgroup.mem_zpowers _)
-      rw [← hg, coe_smul_sylow_eq_map_conj] at hcQ
+      rw [← hg, coe_sylow_smul_eq_map] at hcQ
       obtain ⟨x, hxR, hxc⟩ := hcQ
       have hxC : x ∈ Subgroup.centralizer (L : Set (H₁ ⧸ primeComplementCore (G := H₁) p)) := by
         have := (inferInstance : (Subgroup.centralizer

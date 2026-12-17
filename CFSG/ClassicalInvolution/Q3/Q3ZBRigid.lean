@@ -89,7 +89,7 @@ theorem rigid (S : StatedSp 2 F3) (h3 : S * S * S = 1)
       funext r
       rw [mulVec_single_one_apply]
       rcases r with r | r <;> fin_cases r <;> simp [hm, z5, z6, z7, q2']
-  rcases eq_zero_or_one_or_neg_one_f3 (mat 2 F3 S (Sum.inl 0) (Sum.inl 1)) with h | h | h
+  rcases f3_eq_zero_or_one_or_neg_one (mat 2 F3 S (Sum.inl 0) (Sum.inl 1)) with h | h | h
   · left
     rw [key, h, usl_zero, map_one]
   · right; left
@@ -97,10 +97,10 @@ theorem rigid (S : StatedSp 2 F3) (h3 : S * S * S = 1)
   · right; right
     rw [key, h, show (-1 : F3) = -1 from rfl, ← usl_inv, usl_one, map_inv]
 
-open CFSG.ClassicalInvolution.Q3.Q3Z (negOne negOne_mem_center negOne_two_eq longInv_mul_self)
+open CFSG.ClassicalInvolution.Q3.Q3Z (negOne negOne_mem_center negOne_two_eq)
 
 theorem longInv_inv (k : Fin 2) : (longInv F3 2 k)⁻¹ = longInv F3 2 k :=
-  inv_eq_of_mul_eq_one_right (longInv_mul_self k)
+  inv_eq_of_mul_eq_one_right (OddStandard.HigherRank.F3.longInv_mul_self k)
 
 theorem longInv0_sbU : longInv F3 2 0 * sbU * longInv F3 2 0 = sbU⁻¹ := by
   have h := iota_sb_usl 1
@@ -112,7 +112,7 @@ theorem conj_longInv1 (x : StatedSp 2 F3) :
     longInv F3 2 1 * x * (longInv F3 2 1)⁻¹ = longInv F3 2 0 * x * (longInv F3 2 0)⁻¹ := by
   have hc : negOne 2 F3 = longInv F3 2 0 * longInv F3 2 1 := negOne_two_eq
   have h1 : longInv F3 2 1 = longInv F3 2 0 * negOne 2 F3 := by
-    rw [hc, ← mul_assoc, longInv_mul_self, one_mul]
+    rw [hc, ← mul_assoc, OddStandard.HigherRank.F3.longInv_mul_self, one_mul]
   have hcen := Subgroup.mem_center_iff.1 (negOne_mem_center (n := 2) (F := F3))
   rw [h1, _root_.mul_inv_rev, longInv_inv]
   calc longInv F3 2 0 * negOne 2 F3 * x * ((negOne 2 F3)⁻¹ * longInv F3 2 0)

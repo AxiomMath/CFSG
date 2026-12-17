@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.EvenSmallLie.UnitarySix.YamadaN2R3b
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 
@@ -13,19 +14,12 @@ noncomputable def slEquiv3 (F : Type) [Field F] [Finite F] (hF : Nat.card F = 4)
     SL(3, F) ≃* SL3 :=
   have : Fintype F := Fintype.ofFinite F
   let e : F ≃+* CFSG.Fischer.F4 := FiniteField.ringEquivOfCardEq (by
-    rw [← Nat.card_eq_fintype_card, ← Nat.card_eq_fintype_card, hF, card_F4])
+    rw [← Nat.card_eq_fintype_card, ← Nat.card_eq_fintype_card, hF, LocalAnalysis.GLTheoremA.CatB.I2016U6.F4_card_four])
   { toFun := SpecialLinearGroup.map e.toRingHom
     invFun := SpecialLinearGroup.map e.symm.toRingHom
     left_inv := fun g => Subtype.ext (by ext i j; simp)
     right_inv := fun g => Subtype.ext (by ext i j; simp)
     map_mul' := map_mul _ }
-
-theorem mem_center_of_mulEquiv {A B : Type*} [Group A] [Group B] (e : A ≃* B) {a : A}
-    (ha : e a ∈ center B) : a ∈ center A := by
-  rw [Subgroup.mem_center_iff] at ha ⊢
-  intro g
-  apply e.injective
-  rw [map_mul, map_mul, ha (e g)]
 
 section Back
 
@@ -202,7 +196,7 @@ theorem Y14Hyp.type_back (F : Type) [Field F] [Finite F] (hF : Nat.card F = 4)
     · intro g hg
       rw [MonoidHom.mem_ker, MonoidHom.comp_apply, MulEquiv.coe_toMonoidHom,
         MulEquiv.map_eq_one_iff, MonoidHom.comp_apply, MulEquiv.coe_toMonoidHom] at hg
-      exact mem_center_of_mulEquiv e (hk hg)
+      exact mem_center_of_equiv e (hk hg)
 
 end Back
 

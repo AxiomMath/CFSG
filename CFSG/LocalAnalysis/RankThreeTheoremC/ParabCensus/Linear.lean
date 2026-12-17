@@ -41,7 +41,7 @@ theorem hasLeviCensus_of_comap_eq_flagStabilizer {X : Type} [Group X] {L J : Sub
   · rw [hβrange]
     exact pi_le_range_linLeviHom
   · rw [hβrange]
-    exact le_normalizer_of_commutator_le pi_le_range_linLeviHom commutator_range_linLeviHom_le
+    exact le_normalizer_of_commutator_self pi_le_range_linLeviHom commutator_range_linLeviHom_le
   ·
     have h : ¬ 2 ∣ (Subgroup.pi Set.univ (linBlockSL K n I)).relIndex
         (linLeviHom K n I).range := by

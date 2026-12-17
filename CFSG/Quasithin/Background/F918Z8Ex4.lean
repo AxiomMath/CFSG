@@ -16,10 +16,6 @@ section Helpers
 
 variable {W : Type} [CommGroup W]
 
-omit [CommGroup W] in
-theorem d321x_le_stabSub_bot {W : Type} [CommGroup W] (X : Subgroup (MulAut W)) :
-    X ≤ stabSub (⊥ : Subgroup W) := fun g _ u => by simp [Subgroup.mem_bot]
-
 theorem d321x_rkIdx_anti_D [Finite W] {A : Subgroup (MulAut W)} {N D D' : Subgroup W}
     (hDD' : D ≤ D') (hD'N : D' ≤ N) (hAN : A ≤ stabSub N) (hAD : A ≤ stabSub D)
     (hAD' : A ≤ stabSub D') :
@@ -34,7 +30,7 @@ theorem d321x_split_U [Finite W] (hexp : ∀ w : W, w ^ 2 = 1) {A : Subgroup (Mu
     {U U' C : Subgroup W} (hint : (U ⊔ C) ⊓ (U' ⊔ C) ≤ C)
     (hAU : A ≤ stabSub U) (hAU' : A ≤ stabSub U') (hAC : A ≤ stabSub C) :
     rkIdx (fixV (autSec A U ⊥)) + rkIdx (fixV (autSec A U' (U' ⊓ C))) ≤ rkIdx (fixV A) := by
-  have hUU' : A ≤ stabSub (U ⊔ U') := d321d_stabSub_sup hAU hAU'
+  have hUU' : A ≤ stabSub (U ⊔ U') := B5.le_stabSub_sup hAU hAU'
   have h1 := B5.rkIdx_chain hexp (bot_le : (⊥ : Subgroup W) ≤ U) (le_refl U)
     (le_sup_left : U ≤ U ⊔ U') hAU hUU' hAU
   have h2 := d321d_rkIdx_fixV_autSec_sup hAU' hAU
@@ -120,7 +116,7 @@ theorem d321x_inn (hL38 : D3L38) (hstd : D3Std M Mp T L V)
     · right; exact h
   · exact inf_le_right
   · exact inf_le_right.trans (d321p_normalizer_le_stabSub_commV L)
-  · exact d321p_le_stabSub_inf (inf_le_right.trans (d321p_normalizer_le_stabSub_commV L))
+  · exact d321d_stabSub_inf (inf_le_right.trans (d321p_normalizer_le_stabSub_commV L))
       (d321d_le_stabSub_fixV (inf_le_left.trans hTn))
 
 
@@ -177,7 +173,7 @@ theorem d321x_n_lower (hL38 : D3L38) (hstd : D3Std M Mp T L V)
   have hf := d321_faithful_tilde hL38 hstd htT htL hMp htriv
   have haU : a ∈ stabSub (commV L) := d321p_normalizer_le_stabSub_commV L haN
   have haZ : a ∈ stabSub (commV L ⊓ fixV Mp) :=
-    d321p_le_stabSub_inf (X := T ⊓ Subgroup.normalizer (L : Set (MulAut W)))
+    d321d_stabSub_inf (A := T ⊓ Subgroup.normalizer (L : Set (MulAut W)))
       (fun g hg => d321p_normalizer_le_stabSub_commV L hg.2)
       (fun g hg => d321d_le_stabSub_fixV hTn hg.1) ⟨haT, haN⟩
   have hcU : b⁻¹ * a ∈ stabSub (commV L) :=
@@ -229,7 +225,7 @@ theorem d321x_n_lower_t (hL38 : D3L38) (hstd : D3Std M Mp T L V)
   have hperm := d321d_perm hL38 hstd htT htL hMp
   have ha'T : t⁻¹ * a * t ∈ T := T.mul_mem (T.mul_mem (T.inv_mem htT) haT) htT
   have haLt : a ∈ Subgroup.normalizer ((conjAutSub t L : Subgroup (MulAut W)) : Set (MulAut W)) :=
-    d321a_mem_normalizer_iff.mpr (d321d_normalizes_conj hperm htM htL (hTM haT)
+    d321a_mem_normalizer_iff.mpr (d321e_perm_Lt hperm htM htL (hTM haT)
       (d321a_mem_normalizer_iff.mp haN))
   have ha'N : t⁻¹ * a * t ∈ Subgroup.normalizer (L : Set (MulAut W)) := by
     rw [d321a_mem_normalizer_iff, d321a_conjAutSub_mul, d321a_conjAutSub_mul,
@@ -257,7 +253,7 @@ theorem d321x_n_lower_t (hL38 : D3L38) (hstd : D3Std M Mp T L V)
   have hEU : Subgroup.zpowers (t⁻¹ * a * t) ≤ stabSub (commV L) :=
     Subgroup.zpowers_le.2 (d321p_normalizer_le_stabSub_commV L ha'N)
   have ha'Z : t⁻¹ * a * t ∈ stabSub (commV L ⊓ fixV Mp) :=
-    d321p_le_stabSub_inf (X := T ⊓ Subgroup.normalizer (L : Set (MulAut W)))
+    d321d_stabSub_inf (A := T ⊓ Subgroup.normalizer (L : Set (MulAut W)))
       (fun g hg => d321p_normalizer_le_stabSub_commV L hg.2)
       (fun g hg => d321d_le_stabSub_fixV hTn hg.1) ⟨ha'T, ha'N⟩
   have hEZ : Subgroup.zpowers (t⁻¹ * a * t) ≤ stabSub (commV L ⊓ fixV Mp) :=
@@ -290,7 +286,7 @@ theorem d321x_rank_four (hL38 : D3L38) (hstd : D3Std M Mp T L V)
   have hperm := d321d_perm hL38 hstd htT htL hMp
   have hinn := d321x_inn hL38 hstd htT htL hMp htriv hVT hpsl hds
   have hBLt : B ≤ Subgroup.normalizer ((conjAutSub t L : Subgroup (MulAut W)) : Set (MulAut W)) :=
-    fun g hg => d321a_mem_normalizer_iff.mpr (d321d_normalizes_conj hperm htM htL
+    fun g hg => d321a_mem_normalizer_iff.mpr (d321e_perm_Lt hperm htM htL
       (hTM (hBT hg)) (d321a_mem_normalizer_iff.mp (hBN hg)))
   have hpsl' : IsPSL 3 2 1 ↥(conjAutSub t L) :=
     isPSL_congr (Subgroup.equivMapOfInjective L (MulAut.conj t).toMonoidHom
@@ -390,12 +386,12 @@ theorem d321Exact_of_inputs (hL38 : D3L38) : D321Exact := by
     obtain ⟨U', hU'⟩ : ∃ U' : Subgroup W, U' = (commV L).map t.toMonoidHom := ⟨_, rfl⟩
     rw [← hU'] at hsplit
     have hALt : A ≤ Subgroup.normalizer ((conjAutSub t L : Subgroup (MulAut W)) : Set (MulAut W)) :=
-      fun g hg => d321a_mem_normalizer_iff.mpr (d321d_normalizes_conj hperm htM htL (hAM hg)
+      fun g hg => d321a_mem_normalizer_iff.mpr (d321e_perm_Lt hperm htM htL (hAM hg)
         (d321a_mem_normalizer_iff.mp (hAL hg)))
-    have hAU : A ≤ stabSub (commV L) := d321d_le_stabSub_commV hAL
+    have hAU : A ≤ stabSub (commV L) := GroupTheory.le_stabSub_commV_of_le_normalizer hAL
     have hAU' : A ≤ stabSub U' := by
-      have h := d321d_le_stabSub_commV hALt
-      rwa [d321b_commV_conjAutSub, ← hU'] at h
+      have h := GroupTheory.le_stabSub_commV_of_le_normalizer hALt
+      rwa [SmithD321.commV_conjAutSub, ← hU'] at h
     have hAC : A ≤ stabSub (fixV Mp) := d321d_le_stabSub_fixV (hA.le.trans hTn)
     have hAZ : A ≤ stabSub (commV L ⊓ fixV Mp) := d321d_stabSub_inf hAU hAC
     have hAZ' : A ≤ stabSub (U' ⊓ fixV Mp) := d321d_stabSub_inf hAU' hAC
@@ -466,8 +462,8 @@ theorem d321Exact_of_inputs (hL38 : D3L38) : D321Exact := by
     have hAC : (⊥ : Subgroup (MulAut W)) ≤ stabSub (fixV Mp) := bot_le
     have haC : (fixV Mp).map a.toMonoidHom = fixV Mp := d321d_map_fixV (hTn (hA.le haA))
     have hUa : (commV L).map a.toMonoidHom = (commV L).map t.toMonoidHom := by
-      have h1 := d321b_commV_conjAutSub a L
-      rw [haconj, d321b_commV_conjAutSub] at h1
+      have h1 := SmithD321.commV_conjAutSub a L
+      rw [haconj, SmithD321.commV_conjAutSub] at h1
       exact h1.symm
     have hsumU : commV L ⊔ (commV L).map a.toMonoidHom ⊔ fixV Mp = ⊤ := by
       rw [hUa]

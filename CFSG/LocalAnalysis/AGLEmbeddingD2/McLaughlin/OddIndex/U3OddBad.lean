@@ -4,6 +4,9 @@ public import CFSG.LocalAnalysis.AGLEmbeddingD2.McLaughlin.OddIndex.L32Facts
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.McLaughlin.OddIndex.CoreQ
 public import CFSG.LocalAnalysis.AGLEmbedding.TrialityTwo.SevenGroup
 public import CFSG.Quasithin.Background.A4V
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.GroupTheory.Index
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
 
 public section
 
@@ -52,17 +55,6 @@ theorem card_inf_le_two_of_isCyclic {T E : Subgroup G} (hT : IsCyclic T)
   let _ : Fintype (T ⊓ E : Subgroup G) := Fintype.ofFinite _
   rw [Nat.card_eq_fintype_card, ← Finset.card_univ]
   exact (Finset.card_le_card_of_injOn f (fun x _ => hrange x) hf.injOn).trans hle
-
-omit [Finite G] in
-theorem mul_comm_of_isCyclic {T : Subgroup G} (hT : IsCyclic T) {u v : G} (hu : u ∈ T)
-    (hv : v ∈ T) : u * v = v * u := by
-  have h := (inferInstance : IsMulCommutative T).is_comm.comm ⟨u, hu⟩ ⟨v, hv⟩
-  exact congrArg Subtype.val h
-
-omit [Finite G] in
-theorem mul_self_mem_of_relIndex_eq_two {N T : Subgroup G} (h : T.relIndex N = 2) {x : G}
-    (hx : x ∈ N) : x * x ∈ T :=
-  Subgroup.mem_subgroupOf.mp (Subgroup.mul_self_mem_of_index_two (H := T.subgroupOf N) h ⟨x, hx⟩)
 
 omit [Finite G] in
 theorem isSolvable_of_relIndex_eq_two {N T : Subgroup G} (hT : IsCyclic T)
@@ -195,7 +187,7 @@ variable {W N T : Subgroup G} {z p₀ a : G} {k : ℕ}
 omit [Finite G] in
 theorem z_mem (h : BadCase W N T z p₀ a k) : z ∈ T := by
   rw [← h.pow_eq]
-  exact T.pow_mem (mul_self_mem_of_relIndex_eq_two h.relIndex_eq h.p₀_mem) k
+  exact T.pow_mem (mul_self_mem_S h.relIndex_eq h.p₀_mem) k
 
 omit [Finite G] in
 theorem z_central (h : BadCase W N T z p₀ a k) {x : G} (hx : x ∈ N) : x * z = z * x := by
@@ -210,7 +202,7 @@ theorem eq_z (h : BadCase W N T z p₀ a k) {x : G} (hx : x ∈ T) (hx2 : x * x 
 theorem mul_z_comm (h : BadCase W N T z p₀ a k) {u x : G} (huz : u * u = z)
     (hxu : x * u * x⁻¹ ∈ N) : x * z = z * x := by
   have h1 : x * z * x⁻¹ = x * u * x⁻¹ * (x * u * x⁻¹) := by rw [← huz]; group
-  have h2 : x * z * x⁻¹ ∈ T := h1 ▸ mul_self_mem_of_relIndex_eq_two h.relIndex_eq hxu
+  have h2 : x * z * x⁻¹ ∈ T := h1 ▸ mul_self_mem_S h.relIndex_eq hxu
   have h3 : x * z * x⁻¹ * (x * z * x⁻¹) = 1 := by
     calc x * z * x⁻¹ * (x * z * x⁻¹) = x * (z * z) * x⁻¹ := by group
       _ = 1 := by rw [h.z_mul_self]; group
@@ -260,17 +252,6 @@ theorem exists_conj (h : BadCase W N T z p₀ a k) {E : Subgroup G} (hEW : E ≤
   obtain ⟨g, hgW, hg⟩ := exists_conj_mem_of_isPGroup_of_le h.le_W hS₀N hS₀2 hsyl hnorm hEW hE
   exact ⟨g, hgW, fun e he => hS₀N (hg e he)⟩
 
-omit [Finite G] in
-theorem mem_map_conj_iff {E : Subgroup G} {g x : G} :
-    x ∈ E.map (MulAut.conj g⁻¹).toMonoidHom ↔ g * x * g⁻¹ ∈ E := by
-  rw [Subgroup.mem_map]
-  constructor
-  · rintro ⟨e, he, rfl⟩
-    simpa [MulAut.conj_apply, mul_assoc] using he
-  · intro hx
-    refine ⟨g * x * g⁻¹, hx, ?_⟩
-    simp [mul_assoc]
-
 theorem card_le_four (h : BadCase W N T z p₀ a k) {E : Subgroup G} (hEW : E ≤ W)
     (hE : ∀ e ∈ E, e * e = 1) : Nat.card E ≤ 4 := by
   have hE2 : IsPGroup 2 E := fun e => ⟨1, Subtype.ext (by simpa [pow_one, pow_two] using hE e e.2)⟩
@@ -279,11 +260,11 @@ theorem card_le_four (h : BadCase W N T z p₀ a k) {E : Subgroup G} (hEW : E �
   have hcard : Nat.card E' = Nat.card E :=
     Subgroup.card_map_of_injective (fun x y hxy => (MulAut.conj g⁻¹).injective hxy)
   have hE'N : E' ≤ N := fun x hx => by
-    have := hg _ (mem_map_conj_iff.mp hx)
+    have := hg _ (mem_map_conj_inv.mp hx)
     have e : g⁻¹ * (g * x * g⁻¹) * g = x := by group
     rwa [e] at this
   have hE'2 : ∀ x ∈ E', x * x = 1 := fun x hx => by
-    have := hE _ (mem_map_conj_iff.mp hx)
+    have := hE _ (mem_map_conj_inv.mp hx)
     calc x * x = g⁻¹ * ((g * x * g⁻¹) * (g * x * g⁻¹)) * g := by group
       _ = 1 := by rw [this]; group
   have h1 := card_inf_le_two_of_isCyclic h.isCyclic hE'2
@@ -318,7 +299,7 @@ theorem pCore_eq_bot (h : BadCase W N T z p₀ a k) {Y : Subgroup G} (hYW : Y �
   have hE1 : E ≠ ⊥ := CFSG.QuasithinUnique.Setup.omegaOneCenterOf_ne_bot hQ2 hQ
   have hEsq : ∀ e ∈ E, e * e = 1 := fun e he => by
     rw [← pow_two]
-    exact (CFSG.AGLEmbedding.isElemAbelian_omegaOneCenterOf (CFSG.pCore 2 ↥Y)).2 e he
+    exact (RankThree.PartTwo.Sec15.SimsBaumann.sbred_isElemAbelian (CFSG.pCore 2 ↥Y)).2 e he
   have hEn : E.Normal := by
     rw [← Subgroup.normalizer_eq_top_iff]
     apply top_unique
@@ -407,7 +388,7 @@ theorem false_of_isLThreeTwo (h : BadCase W N T z p₀ a k) {Y : Subgroup G} (hY
     rw [hD', Subgroup.card_map_of_injective (fun x y hxy => (MulAut.conj g⁻¹).injective hxy),
       hDcard]
   have hD'N : D' ≤ N := fun x hx => by
-    have := hg _ (mem_map_conj_iff.mp hx)
+    have := hg _ (mem_map_conj_inv.mp hx)
     have e : g⁻¹ * (g * x * g⁻¹) * g = x := by group
     rwa [e] at this
   have h2 : T.relIndex D' ≤ 2 := by
@@ -432,7 +413,7 @@ theorem false_of_isLThreeTwo (h : BadCase W N T z p₀ a k) {Y : Subgroup G} (hY
       norm_num at hx
     exact h.eq_z x.2.1 hx2 hx1
   have hzD' : z ∈ D' := hxz ▸ x.2.2
-  obtain ⟨c, hcC, hcz⟩ := Subgroup.mem_map.mp (mem_map_conj_iff.mp hzD')
+  obtain ⟨c, hcC, hcz⟩ := Subgroup.mem_map.mp (mem_map_conj_inv.mp hzD')
   have hcc : ∀ d ∈ C, c * d = d * c := by
     intro d hd
     have hdN : g⁻¹ * d * g ∈ N := hg _ ⟨d, hd, rfl⟩
@@ -470,7 +451,7 @@ theorem false_of_isLThreeTwo (h : BadCase W N T z p₀ a k) {Y : Subgroup G} (hY
       have e : (g⁻¹ * p₀ * g) * (g⁻¹ * p₀ * g) = g⁻¹ * (p₀ * p₀) * g⁻¹⁻¹ := by group
       rw [e, conj_pow, inv_inv]
     rw [h1]
-    exact T.pow_mem (mul_self_mem_of_relIndex_eq_two h.relIndex_eq hp₁N) k
+    exact T.pow_mem (mul_self_mem_S h.relIndex_eq hp₁N) k
   have hzz : g⁻¹ * z * g = z := by
     refine h.eq_z hzT ?_ ?_
     · calc g⁻¹ * z * g * (g⁻¹ * z * g) = g⁻¹ * (z * z) * g := by group

@@ -5,6 +5,7 @@ public import CFSG.LocalAnalysis.StandardType.GGK0LEGamma
 public import CFSG.LocalAnalysis.StandardType.GGK0LQAlgSetup
 public import CFSG.LieType.Chevalley.EvenE7E8AutomorphismNormalForm
 public import CFSG.Sporadic.ThSchreier.GlobalData
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -46,7 +47,7 @@ private lemma lea12e_isInner_of_card_two
       (by simpa using hK) τ (Or.inl hτ)
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   have hsub : Subsingleton (K ≃+* K) :=
-    CFSG.RankThree.PartOne.CTP.subsingleton_ringEquiv_of_card_eq_prime (p := 2) hK
+    subsingleton_ringEquiv_of_card_eq_prime (p := 2) hK
   have h1 : Θ α = 1 := Subsingleton.elim _ _
   have h2 : α ∈ Θ.ker := MonoidHom.mem_ker.mpr h1
   rw [hΘker] at h2

@@ -4,6 +4,8 @@ public import CFSG.Quasithin.Vol2.Ch12Sec7ModQ
 import all CFSG.Quasithin.Vol2.Ch12Sec7ModData
 import all CFSG.Quasithin.Vol2.Ch12Sec7ModData2
 public import CFSG.Quasithin.Vol2.Ch12Sec7ModL
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.GroupTheory.GroupAction.ConjAct
 
 public section
 
@@ -129,7 +131,7 @@ omit [IsMulCommutative ↥V] in
 theorem normalizer_inf_centralizer {A B : Subgroup G} {g : G}
     (hA : g ∈ Subgroup.normalizer (A : Set G)) (hB : g ∈ Subgroup.normalizer (B : Set G)) :
     g ∈ Subgroup.normalizer ((A ⊓ Subgroup.centralizer (B : Set G) : Subgroup G) : Set G) := by
-  apply normalizer_of_maps
+  apply mem_normalizer_of_forall_conj_mem
   intro w hw
   obtain ⟨hwA, hwB⟩ := Subgroup.mem_inf.1 hw
   refine Subgroup.mem_inf.2 ⟨(Subgroup.mem_normalizer_iff.1 hA w).1 hwA, ?_⟩
@@ -148,7 +150,7 @@ theorem normalizer_centralizerMod {W A : Subgroup G} {g : G}
     (hA : g ∈ Subgroup.normalizer (A : Set G)) (hV : g ∈ Subgroup.normalizer (V : Set G))
     (hW : g ∈ Subgroup.normalizer (W : Set G)) :
     g ∈ Subgroup.normalizer (centralizerMod W A V : Set G) := by
-  apply normalizer_of_maps
+  apply mem_normalizer_of_forall_conj_mem
   rintro x ⟨hxA, hxW, hxc⟩
   refine ⟨(Subgroup.mem_normalizer_iff.1 hA x).1 hxA,
     Subgroup.mul_mem _ (Subgroup.mul_mem _ hW hxW) (Subgroup.inv_mem _ hW), fun u hu => ?_⟩
@@ -160,15 +162,6 @@ theorem normalizer_centralizerMod {W A : Subgroup G} {g : G}
       g * x * g⁻¹ * u * (g * x * g⁻¹)⁻¹ * u⁻¹ := by group
   rw [← e]
   exact hc
-
-theorem centralizer_le_normalizer' (S : Subgroup G) :
-    Subgroup.centralizer (S : Set G) ≤ Subgroup.normalizer (S : Set G) := by
-  intro g hg
-  apply normalizer_of_maps
-  intro w hw
-  rw [Subgroup.mem_centralizer_iff] at hg
-  rw [← hg w hw, mul_inv_cancel_right]
-  exact hw
 
 theorem l1_sub_gm6 : ∀ B ∈ l1, B ∈ gm6 := by
   intro B hB
@@ -193,14 +186,14 @@ theorem XOf_le_Pof
     (h1222 : Stmt12_2_2) (h : Hyp1271 G T L V) {C : Coding ↥V} (hC : Std C T L)
     {l : List ℕ} {h0 : 0 ∈ l} {hx : ∀ a ∈ l, ∀ b ∈ l, a ^^^ b ∈ l}
     (hz : ∀ z ∈ zs6, ∀ c ∈ l, z.app c ∈ l) : XOf L ≤ Pof T L (C.subG l h0 hx) :=
-  le_inf ((XOf_le L).trans le_sup_left) (XOf_le_normalizer_subG h1222 h hC.1 hz)
+  le_inf ((L5.XOf_le L).trans le_sup_left) (XOf_le_normalizer_subG h1222 h hC.1 hz)
 
 theorem relIndex_X
     (h1222 : Stmt12_2_2) (h : Hyp1271 G T L V) {C : Coding ↥V} (hC : Std C T L) :
     (pCoreOf 2 (XOf L)).relIndex (XOf L) = 3 := by
   have hXP := XOf_le_Pof h1222 h hC (h0 := p1c_zero) (hx := p1c_xor) zs6_presv_p1c
   have := relIndex_pCoreOf_mul (J := XOf L) (C := C) (lJ := zs6) (rl := [B6.id])
-    (fun x hx => L_le_normalizer h (XOf_le L hx))
+    (fun x hx => L5.le_normalizer_V h (L5.XOf_le L hx))
     ((pof_inf_centralizer_isPGroup h1222 h _).to_le (inf_le_inf_right _ hXP))
     (mem_autOn_XOf h1222 h hC.1) (fun B hB => hC.1.2 B (zs6_sub_gm6 B hB)) zs6_nodup
     (by decide) (by decide) (by decide) (by decide) (by decide) (by decide) two_zs6 zs6_sub_gm6
@@ -257,7 +250,7 @@ theorem lemma12_7_2_five
       (normalizer_inf_centralizer (hTL t ht) (T_le_normalizer_V1 h1222 h ht)))
     (fun g hg => normalizer_le_normalizer_oTwoUpper _
       (normalizer_inf_centralizer (pof_le_normalizer_L h _ hg) (Subgroup.mem_inf.1 hg).2))
-    (oTwoUpper_idem _) (relIndex_L1 h1222 h hC)
+    (S15221.oTwoUpper_idem_eq _) (relIndex_L1 h1222 h hC)
     (by rw [hV1]; exact XOf_le_Pof h1222 h hC zs6_presv_p1c) (relIndex_X h1222 h hC)
     cert_ord3a cert_beta1 cert_sq1
   obtain ⟨h2a, h2b⟩ := five_generic h1222 h hC (W := V2 T L V) (l := l2c) (lc := l2)
@@ -269,7 +262,7 @@ theorem lemma12_7_2_five
     (fun g hg => normalizer_le_normalizer_oTwoUpper _
       (normalizer_centralizerMod (pof_le_normalizer_L h _ hg) (pof_le_normalizer h1222 h _ hg)
         (Subgroup.mem_inf.1 hg).2))
-    (oTwoUpper_idem _) (relIndex_L2 h1222 h hC)
+    (S15221.oTwoUpper_idem_eq _) (relIndex_L2 h1222 h hC)
     (by rw [hV2]; exact XOf_le_Pof h1222 h hC zs6_presv_l2c) (relIndex_X h1222 h hC)
     cert_ord3b cert_beta2 cert_sq2
   exact ⟨h1a, h1b, h2a, h2b⟩

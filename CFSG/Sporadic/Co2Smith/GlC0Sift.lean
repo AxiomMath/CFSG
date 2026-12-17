@@ -2,6 +2,7 @@ module
 
 public import CFSG.Sporadic.Co2Smith.GlDataC0Card
 public import CFSG.Sporadic.Co2Smith.GlC0FixInputs
+import Certificates.Kernel.Co2Smith.Ref
 
 public section
 
@@ -176,7 +177,7 @@ theorem orbit_C0zP {s : ℕ} (hs : s < 3) :
   have hpts : [Native.glWitZ0.map (·.1), Native.glWitZ1.map (·.1), Native.glWitZ2.map (·.1)][s]! =
       (glWitZ s).map (·.1) := by
     interval_cases s <;> rfl
-  exact glGroup_C0zP.orbit_eq_facts glRefineCz_check hs hpts fun x hx => by
+  exact glGroup_C0zP.orbit_eq_facts CertificateChecks.KernelCo2Smith.refCz_facts hs hpts fun x hx => by
     obtain ⟨e, he, rfl⟩ := List.mem_map.1 hx
     exact glWitZ_entry hs he
 
@@ -209,7 +210,7 @@ theorem exists_wit_D {g : K} (hg : g ∈ C0c ⊓ Cz) :
     obtain ⟨-, -, -, hx, hmap⟩ := glWitZ_spec hs he
     exact ⟨_, ⟨e, he, rfl⟩, by rw [hmap]; exact Fin.ext hex⟩
   have hbot : stabChain (G := C0zP) glBasePt 3 = ⊥ :=
-    glGroup_C0zP.stabChain_three_facts glRefineCz_check
+    glGroup_C0zP.stabChain_three_facts CertificateChecks.KernelCo2Smith.refCz_facts
   obtain ⟨a₀, ⟨e₀, he₀, rfl⟩, a₁, ⟨e₁, he₁, rfl⟩, a₂, ⟨e₂, he₂, rfl⟩, h⟩ :=
     exists_sift3 S hS horb (fun g hg hfix => eq_one_of_stabChain hbot hg hfix) g hg
   exact ⟨e₀, he₀, e₁, he₁, e₂, he₂, h⟩

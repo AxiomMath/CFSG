@@ -7,6 +7,7 @@ public import CFSG.Walter.PSL2Facts.Even
 public import CFSG.LinearAlgebra.LinearGroups.ProjectiveSimple
 public import CFSG.LinearAlgebra.SL2MinimalFaithfulMatrix
 public import CFSG.Timmesfeld.ARS.NaturalModule
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -15,7 +16,6 @@ namespace CFSG.LocalAnalysis.ComponentInitial.EvenLinearTwoSquareField
 open scoped MatrixGroups
 open Matrix CFSG.ProperTwoGeneratedCore.LocalCriterionSquareField
 open CFSG.Timmesfeld.RankOne (upperElt lowerElt)
-open CFSG.Timmesfeld.ARS.NaturalModule (coe_upperElt coe_lowerElt)
 open CFSG.ComponentClassification.FixedCommutingProduct (fixedSubgroup)
 open CFSG.Semidihedral.OddFieldLift (fixedSL2Inclusion fixedSL2Inclusion_injective
   fixedSL2Inclusion_range fixedEntrySL2 fixedSL2EquivRange)
@@ -28,19 +28,19 @@ theorem upperElt_one_mul_lowerElt_one_ne :
     upperElt F 1 * lowerElt F 1 ≠ lowerElt F 1 * upperElt F 1 := by
   intro h
   have h00 := congrArg (fun g : SL(2, F) => (g : Matrix (Fin 2) (Fin 2) F) 0 0) h
-  simp [coe_upperElt, coe_lowerElt, Matrix.mul_apply, Fin.sum_univ_two] at h00
+  simp [CFSG.Timmesfeld.ARS.CaseH.val_upperElt, CFSG.Timmesfeld.ARS.CaseH.val_lowerElt, Matrix.mul_apply, Fin.sum_univ_two] at h00
 
 theorem map_upperElt {F' : Type*} [Field F'] (f : F →+* F') (t : F) :
     Matrix.SpecialLinearGroup.map f (upperElt F t) = upperElt F' (f t) := by
   ext i j
   fin_cases i <;> fin_cases j <;>
-    simp [coe_upperElt, Matrix.SpecialLinearGroup.map_apply_coe]
+    simp [CFSG.Timmesfeld.ARS.CaseH.val_upperElt, Matrix.SpecialLinearGroup.map_apply_coe]
 
 theorem map_lowerElt_one {F' : Type*} [Field F'] (f : F →+* F') :
     Matrix.SpecialLinearGroup.map f (lowerElt F 1) = lowerElt F' 1 := by
   ext i j
   fin_cases i <;> fin_cases j <;>
-    simp [coe_lowerElt, Matrix.SpecialLinearGroup.map_apply_coe]
+    simp [CFSG.Timmesfeld.ARS.CaseH.val_lowerElt, Matrix.SpecialLinearGroup.map_apply_coe]
 
 theorem eq_one_of_commute_upperElt_lowerElt [CharP F 2] {M : SL(2, F)}
     (h1 : M * upperElt F 1 = upperElt F 1 * M) (h2 : M * lowerElt F 1 = lowerElt F 1 * M) :
@@ -52,7 +52,7 @@ theorem eq_one_of_commute_upperElt_lowerElt [CharP F 2] {M : SL(2, F)}
   have h10 := e 0 0 h1
   have h01 := e' 0 0 h2
   have hd := e 0 1 h1
-  simp [coe_upperElt, coe_lowerElt, Matrix.mul_apply, Fin.sum_univ_two] at h10 h01 hd
+  simp [CFSG.Timmesfeld.ARS.CaseH.val_upperElt, CFSG.Timmesfeld.ARS.CaseH.val_lowerElt, Matrix.mul_apply, Fin.sum_univ_two] at h10 h01 hd
   have hdet := M.2
   rw [Matrix.det_fin_two] at hdet
   have hc : (M : Matrix (Fin 2) (Fin 2) F) 1 0 = 0 := h10

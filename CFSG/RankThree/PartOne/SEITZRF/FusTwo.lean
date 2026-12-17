@@ -4,6 +4,7 @@ public import CFSG.RankThree.PartOne.SEITZRF.Defs
 public import Certificates.Certificate14948
 import CFSG.SignalizerFunctorTheorem.CatalogBridge.LargeReeFixed
 import CFSG.RankThree.SteinbergR3ELargeReeOrder
+import CFSG.Mathlib.Data.List.Basic
 
 public noncomputable section
 
@@ -111,11 +112,6 @@ theorem wordEval_eq_of_collEq {w w' : Word} (h : collEq w w' = true) (x : ℕ �
   rw [← h1, ← h2, hc]
 
 end Collect
-
-theorem mem_of_lookup {pairs : List (ℕ × ℕ)} {r r' : ℕ} (h : pairs.lookup r = some r') :
-    (r, r') ∈ pairs := by
-  obtain ⟨l₁, l₂, rfl, -⟩ := List.lookup_eq_some_iff.1 h
-  simp
 
 section Edges
 
@@ -273,7 +269,7 @@ theorem card_Ssub (hK : Nat.card K = 2 ^ (2 * a + 1)) (β : K ≃+* K)
 
 omit [CharP K F4.prime] [Finite K] in
 theorem factorization_two_card : (2 ^ 12 * 8775 : ℕ).factorization 2 = 12 := by
-  rw [Nat.factorization_mul (by positivity) (by norm_num), Finsupp.add_apply,
+  rw [Nat.factorization_mul (by positivity) (by norm_num), add_apply,
     Nat.Prime.factorization_pow Nat.prime_two, Finsupp.single_eq_same,
     Nat.factorization_eq_zero_of_not_dvd (by norm_num : ¬ 2 ∣ 8775)]
 
@@ -352,22 +348,6 @@ end Order
 section Roots
 
 variable {K : Type} [Field K] [CharP K F4.prime] {a : ℕ}
-
-omit [CharP K F4.prime] in
-theorem centralZ_one_eq_sylowVec : centralZ K a 1 = sylowVec a K (Pi.single 8 1) := by
-  rw [← sylowH_zero_eq_centralZ]
-  simp [sylowVec, sylowV, sylowA, sylowB, sylowD, sylowF, sylowJ, sylowK, sylowL, sylowX,
-    largeReeSigma_zero, pinnedX_zero]
-
-omit [CharP K F4.prime] in
-theorem sylowL_one_eq_sylowVec : sylowL a K 1 = sylowVec a K (Pi.single 11 1) := by
-  simp [sylowVec, sylowV, sylowA, sylowB, sylowD, sylowF, sylowH, sylowJ, sylowK, sylowX,
-    largeReeSigma_zero, pinnedX_zero]
-
-omit [CharP K F4.prime] in
-theorem sylowVec_zero_eq_one : sylowVec a K 0 = 1 := by
-  simp [sylowVec, sylowV, sylowA, sylowB, sylowD, sylowF, sylowH, sylowJ, sylowK, sylowL, sylowX,
-    largeReeSigma_zero, pinnedX_zero]
 
 omit [CharP K F4.prime] in
 theorem castBits_zBits : castBits K zBits = Pi.single 8 1 := by

@@ -2,6 +2,8 @@ module
 
 public import CFSG.RankThree.PartTwo.Sec4.Census.Item44TwoCoverList
 public import CFSG.LocalAnalysis.EvenSporadicStandard.TwoSuz.Model
+import Certificates.Kernel.CosetJ.Rho0
+import Certificates.Kernel.CosetJ.Suz2
 
 public section
 
@@ -36,7 +38,7 @@ theorem two_dvd_card_griessHopfMultiplier_Suz :
       Nat.card (CFSG.Open.griessHopfMultiplier suzM) :=
     card_griessHopfMultiplier_of_mulEquiv Certificates.certificate15030 e
       Certificates.certificate15033
-    Certificates.certificate15034 Certificates.certificate15035
+    Certificates.certificate15034 CertificateChecks.KernelCosetJ.Suz2.card
   rw [h]
   exact two_dvd_card_griessHopfMultiplier_suzM Certificates.certificate15030
 
@@ -46,8 +48,8 @@ theorem nativeRow_Suz :
   have h6 : Nat.card (CFSG.Open.griessHopfMultiplier NativeSporadic.Suz) = 6 := by
     have h2 := two_dvd_card_griessHopfMultiplier_Suz
     rcases card_griessHopfMultiplier_Suz Certificates.certificate15030
-      Certificates.certificate15031 Certificates.certificate15033
-      Certificates.certificate15034 Certificates.certificate15035 with h | h
+      CertificateChecks.KernelCosetJ.Rho0.check Certificates.certificate15033
+      Certificates.certificate15034 CertificateChecks.KernelCosetJ.Suz2.card with h | h
     · rw [h] at h2
       omega
     · exact h

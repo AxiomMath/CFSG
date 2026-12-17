@@ -2,6 +2,7 @@ module
 
 public import CFSG.SignalizerFunctorTheorem.McBride.Near.Sec4.Degree
 public import CFSG.GroupTheory.PerfectResidualNodes
+import CFSG.Mathlib.GroupTheory.Solvable
 
 public section
 
@@ -11,20 +12,10 @@ namespace CFSG.SignalizerFunctorTheorem.McBride.Near.KAPI
 
 variable {A B : Type*} [Group A] [Group B]
 
-theorem isSolvable_comap_of_ker {f : A →* B} {N : Subgroup B} [Group.IsSolvable N]
-    (hk : Group.IsSolvable f.ker) : Group.IsSolvable (N.comap f) := by
-  have hle : f.ker ≤ N.comap f := fun x hx => by
-    rw [Subgroup.mem_comap, MonoidHom.mem_ker.mp hx]
-    exact one_mem _
-  refine Group.isSolvable_of_ker_le_range (Subgroup.inclusion hle) (f.subgroupComap N)
-    fun x hx => ?_
-  have hx1 : f (x : A) = 1 := congrArg Subtype.val (MonoidHom.mem_ker.mp hx)
-  exact ⟨⟨x, MonoidHom.mem_ker.mpr hx1⟩, rfl⟩
-
 theorem map_solvableRadical_le [Finite A] {f : A →* B} (hf : Function.Surjective f) :
     (CFSG.solvableRadical A).map f ≤ CFSG.solvableRadical B := by
   have : Group.IsSolvable (CFSG.solvableRadical A) := isSolvable_solvableRadical
-  exact le_solvableRadical (Subgroup.Normal.map inferInstance f hf)
+  exact Timmesfeld.Bridge.le_solvableRadical' (Subgroup.Normal.map inferInstance f hf)
     (Group.isSolvable_of_surjective (f.subgroupMap_surjective _))
 
 theorem comap_solvableRadical_eq [Finite A] {f : A →* B} (hf : Function.Surjective f)
@@ -33,7 +24,7 @@ theorem comap_solvableRadical_eq [Finite A] {f : A →* B} (hf : Function.Surjec
   have : Finite B := Finite.of_surjective f hf
   have hs : Group.IsSolvable (CFSG.solvableRadical B) := isSolvable_solvableRadical
   refine le_antisymm ?_ (Subgroup.map_le_iff_le_comap.mp (map_solvableRadical_le hf))
-  exact le_solvableRadical (Subgroup.Normal.comap inferInstance f) (isSolvable_comap_of_ker hk)
+  exact Timmesfeld.Bridge.le_solvableRadical' (Subgroup.Normal.comap inferInstance f) (isSolvable_comap_of_ker hk)
 
 noncomputable def solQuotEquiv [Finite A] {f : A →* B} (hf : Function.Surjective f)
     (hk : Group.IsSolvable f.ker) :
@@ -65,7 +56,7 @@ theorem permDeg_eq_zero_of_subsingleton (H : Type*) [Group H] [Subsingleton H] :
 
 theorem deg_eq_zero_of_isSolvable [Finite A] (h : Group.IsSolvable A) : deg A = 0 := by
   have hs : CFSG.solvableRadical A = ⊤ :=
-    top_le_iff.mp (le_solvableRadical inferInstance
+    top_le_iff.mp (Timmesfeld.Bridge.le_solvableRadical' inferInstance
       (Group.isSolvable_of_isSolvable_injective (f := (⊤ : Subgroup A).subtype)
         Subtype.val_injective))
   have : Subsingleton (A ⧸ CFSG.solvableRadical A) := by
@@ -106,17 +97,6 @@ theorem isSolvable_of_perfectResidual_le {W Z : Type*} [Group W] [Finite W] [Gro
   exact Group.isSolvable_of_surjective
     (f := (QuotientGroup.quotientKerEquivOfSurjective θ hθ).toMonoidHom)
     (QuotientGroup.quotientKerEquivOfSurjective θ hθ).surjective
-
-theorem oStar_eq_top_iff [Finite A] :
-    oStar A = ⊤ ↔ CFSG.layer (A ⧸ CFSG.solvableRadical A) = ⊤ := by
-  rw [oStar_eq_comap_layer]
-  constructor
-  · intro h
-    have := congrArg (Subgroup.map (QuotientGroup.mk' (CFSG.solvableRadical A))) h
-    rwa [Subgroup.map_comap_eq_self_of_surjective (QuotientGroup.mk'_surjective _),
-      Subgroup.map_top_of_surjective _ (QuotientGroup.mk'_surjective _)] at this
-  · intro h
-    rw [h, Subgroup.comap_top]
 
 theorem oStar_eq_top_of_surjective [Finite A] (hA : oStar A = ⊤) {f : A →* B}
     (hf : Function.Surjective f) : oStar B = ⊤ := by
@@ -159,11 +139,6 @@ theorem DirFac.normal_of_conj_closed {Q : Type*} [Group Q] (hQ : DirFac Q) {N M 
       _ = y * m * y⁻¹ := by group
   rw [e]
   exact h y hy m hm
-
-theorem isSolvable_subgroupOf (R H : Subgroup A) [Group.IsSolvable R] :
-    Group.IsSolvable (R.subgroupOf H) :=
-  Group.isSolvable_of_isSolvable_injective (f := H.subtype.subgroupComap R)
-    (MonoidHom.subgroupComap_injective _ _ H.subtype_injective)
 
 theorem oStar_eq_top_of_normal [Finite A] (hA : oStar A = ⊤) (N : Subgroup A) [N.Normal] :
     oStar N = ⊤ := by
@@ -246,7 +221,7 @@ theorem deg_le_of_injective [Finite B] (hA : oStar A = ⊤) {f : A →* B}
 
 theorem deg_perfectResidual [Finite A] (hA : oStar A = ⊤) :
     deg (CFSG.perfectResidual A) = deg A := by
-  have h := deg_add hA (CFSG.perfectResidual A)
+  have h := Deg.deg_add_of_oStar hA (CFSG.perfectResidual A)
   have hs : Group.IsSolvable (A ⧸ CFSG.perfectResidual A) :=
     (CFSG.perfect_residual_characterization (G := A)).2.2.2.1
   rw [deg_eq_zero_of_isSolvable hs, add_zero] at h
@@ -256,7 +231,7 @@ theorem deg_le_deg_inf_add [Finite A] (hA : oStar A = ⊤) (D₁ D₂ : Subgroup
     [D₂.Normal] : deg D₁ ≤ deg ↥(D₁ ⊓ D₂) + deg (A ⧸ D₂) := by
   have hD₁ : oStar D₁ = ⊤ := oStar_eq_top_of_normal hA D₁
   have hNn : (D₂.subgroupOf D₁).Normal := Subgroup.normal_subgroupOf
-  have h1 := deg_add hD₁ (D₂.subgroupOf D₁)
+  have h1 := Deg.deg_add_of_oStar hD₁ (D₂.subgroupOf D₁)
   have h2 : deg ↥(D₂.subgroupOf D₁) = deg ↥(D₁ ⊓ D₂) := by
     have e1 : deg ↥(D₂.subgroupOf D₁) = deg ↥((D₂.subgroupOf D₁).map D₁.subtype) :=
       deg_congr (Subgroup.equivMapOfInjective _ D₁.subtype D₁.subtype_injective)
@@ -283,7 +258,7 @@ theorem deg_le_deg_inf_add [Finite A] (hA : oStar A = ⊤) (D₁ D₂ : Subgroup
     exact Subgroup.Normal.map inferInstance _ (QuotientGroup.mk'_surjective _)
   have hAD : oStar (A ⧸ D₂) = ⊤ :=
     oStar_eq_top_of_surjective hA (QuotientGroup.mk'_surjective D₂)
-  have h3 := deg_add hAD ι.range
+  have h3 := Deg.deg_add_of_oStar hAD ι.range
   have h4 : deg (D₁ ⧸ D₂.subgroupOf D₁) = deg ι.range :=
     deg_congr (MonoidHom.ofInjective hι)
   rw [h1, h2, h4]
@@ -293,8 +268,8 @@ theorem deg_two_normal [Finite A] (hA : oStar A = ⊤) (D₁ D₂ : Subgroup A) 
     [D₂.Normal] {a₁ a₂ : ℕ} (h₁ : deg A ≤ deg D₁ + a₁) (h₂ : deg A ≤ deg D₂ + a₂) :
     deg A ≤ deg ↥(D₁ ⊓ D₂) + (a₁ + a₂) ∧
       (deg A = deg ↥(D₁ ⊓ D₂) + (a₁ + a₂) → deg A = deg D₁ + a₁ ∧ deg A = deg D₂ + a₂) := by
-  have e1 := deg_add hA D₁
-  have e2 := deg_add hA D₂
+  have e1 := Deg.deg_add_of_oStar hA D₁
+  have e2 := Deg.deg_add_of_oStar hA D₂
   have s1 := deg_le_deg_inf_add hA D₁ D₂
   have s2 := deg_le_deg_inf_add hA D₂ D₁
   rw [inf_comm] at s2

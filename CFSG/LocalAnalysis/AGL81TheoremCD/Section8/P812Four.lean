@@ -235,13 +235,13 @@ private theorem two_le_pRank_inf_centralizer_of_commutator_le (h : P812Hyp G M p
       hcop₂ hr₂ (Subgroup.zpowers_le.mpr hx₂L₁) hcard (Subgroup.zpowers_le.mpr hx₂.1)
   have hx₁C : (x₁ : G) ∈ Subgroup.centralizer (A₀ : Set G) := by
     have h := hx₁.2
-    rwa [CFSG.QuasiDihedralFusion.centralizer_subgroupOf hA₀] at h
+    rwa [subgroupOf_centralizer_eq hA₀] at h
   have hx₂C : (x₂ : G) ∈ Subgroup.centralizer (A₀ : Set G) := by
     have hC₀ : x₂ ∈ Subgroup.centralizer ((A₀.subgroupOf M : Subgroup M) : Set M) :=
       Subgroup.mem_centralizer_iff.mpr fun y hy =>
         Subgroup.mem_centralizer_iff.mp hx₂.2 y (Subgroup.mem_sup_right hy)
     have h := hC₀
-    rwa [CFSG.QuasiDihedralFusion.centralizer_subgroupOf hA₀] at h
+    rwa [subgroupOf_centralizer_eq hA₀] at h
   have hcomm₁₂ : Commute (x₁ : G) (x₂ : G) := by
     have h := Subgroup.mem_centralizer_iff.mp hx₂.2 x₁
       (Subgroup.mem_sup_left (Subgroup.mem_zpowers x₁))

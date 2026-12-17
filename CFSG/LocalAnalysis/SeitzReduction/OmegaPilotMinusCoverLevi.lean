@@ -86,14 +86,6 @@ theorem mulVec_single_one_apply_minus {ι : Type*} [Fintype ι] [DecidableEq ι]
     (A : Matrix ι ι F) (j u : ι) : (A *ᵥ Pi.single j 1) u = A u j := by
   simp [Matrix.mulVec, dotProduct, Pi.single_apply]
 
-theorem diagSpEntry_mulSingle_of_ne {p : Fin m} (μ : Fˣ) {u : Fin m ⊕ Fin m}
-    (hu : planeOf u ≠ p) : diagSpEntry (Pi.mulSingle p μ) u = 1 := by
-  rcases u with i | i
-  · have hi : i ≠ p := hu
-    simp [diagSpEntry, Pi.mulSingle_eq_of_ne hi]
-  · have hi : i ≠ p := hu
-    simp [diagSpEntry, Pi.mulSingle_eq_of_ne hi]
-
 theorem statedQuadPlus_of_supp {p : Fin m} {w : Fin m ⊕ Fin m → F}
     (hw : ∀ u, planeOf u ≠ p → w u = 0) :
     StatedQuadPlus m F w = w (.inl p) * w (.inr p) := by
@@ -163,10 +155,10 @@ theorem conj_freeTorus {x : GL (Fin m ⊕ Fin m) F} (hx : x ∈ StatedOmega (Sta
     exact Subgroup.commutator_le_self _ hx
   obtain ⟨h1, h2, h3⟩ := freePlane_block hiso hzero
   have hent : ∀ u, planeOf u ≠ p → diagSpEntry (Pi.mulSingle p μ) u = 1 :=
-    fun u hu => diagSpEntry_mulSingle_of_ne μ hu
+    fun u hu => F4Pilot.diagSpEntry_mulSingle_of_planeOf_ne μ hu
   have hent' : ∀ u, planeOf u ≠ p → diagSpEntry (Pi.mulSingle p μ)⁻¹ u = 1 := fun u hu => by
     rw [← Pi.mulSingle_inv]
-    exact diagSpEntry_mulSingle_of_ne μ⁻¹ hu
+    exact F4Pilot.diagSpEntry_mulSingle_of_planeOf_ne μ⁻¹ hu
   by_cases hα : (x : Matrix (Fin m ⊕ Fin m) (Fin m ⊕ Fin m) F) (.inl p) (.inl p) = 0
   ·
     right

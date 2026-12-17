@@ -6,6 +6,7 @@ import CFSG.LinearAlgebra.LinearGroups.QuadraticActions
 import CFSG.GroupTheory.WeirSylow.Symplectic
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.Tits.OrdinaryProofs.PCoreQuotient
 public import CFSG.LocalAnalysis.RankThreeUC.AGL81CNineTenDefs
+import CFSG.Mathlib.Data.Nat.Prime.Defs
 
 public section
 
@@ -99,10 +100,6 @@ private theorem units_pow_eq_one_of_pow_eq_zero {R : Type*} [Ring R] {p k : ℕ}
   exact one_add_pow_eq_one_of_pow_eq_zero hp hprime hp2 hk hkp
 
 end Nilpotent
-
-private theorem three_le_of_prime_ne_two {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) : 3 ≤ p := by
-  have := hp.two_le
-  omega
 
 private theorem natCast_end_eq_zero (p : ℕ) (W : Type) [AddCommGroup W] [Module (ZMod p) W] :
     (p : Module.End (ZMod p) W) = 0 := by
@@ -213,7 +210,7 @@ private theorem units_pow_eq_one_of_cube_zero {p : ℕ} [Fact p.Prime] (hp2 : p 
     rw [mul_apply_eq_comp, mul_apply_eq_comp, LinearMap.zero_apply]
     exact hkill _ (himgU _ (himgW w))
   exact units_pow_eq_one_of_pow_eq_zero (natCast_end_eq_zero p W) (Fact.out) hp2 hcube
-    (three_le_of_prime_ne_two Fact.out hp2)
+    (three_le_of_odd_prime Fact.out hp2)
 
 private theorem exists_quotient_action_of_finrank_eq_one {p : ℕ} [Fact p.Prime]
     (hp2 : p ≠ 2) {W : Type} [AddCommGroup W] [Module (ZMod p) W]

@@ -46,7 +46,7 @@ theorem stmt6_1_15_F4 (h432 : Stmt4_3_2_F4) (h6110 : Stmt6_1_10_F4) (h6111 : Stm
       _ ≤ 2 ^ n := Nat.pow_le_pow_right (by norm_num) h.two_le
   have hU := h.toHyp611.isUniqueM_F4 h432
   have hV := h.toHyp611.isElemAbelian
-  have hV2 : IsPGroup 2 V := B2F.isPGroup_of_isElemAbelian hV
+  have hV2 : IsPGroup 2 V := G92.isPGroup_two_of_elem hV
 
   have hQ := h.toHyp611.centralizer_eq
   have hQ1 : ch6Q T V ≠ ⊥ := by rw [hQ]; exact h.maximal.1.2.2.2

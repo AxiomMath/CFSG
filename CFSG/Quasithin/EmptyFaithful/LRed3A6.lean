@@ -2,6 +2,12 @@ module
 
 public import CFSG.Quasithin.EmptyFaithful.LRed3A6Facts
 public import CFSG.Quasithin.Vol2.Ch10SecAShapeB42
+import CFSG.Mathlib.GroupTheory.IsSubnormal
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating.KleinFour
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Alternating_2
+import CFSG.Shared.Open.Defs
 
 public section
 
@@ -26,7 +32,7 @@ theorem lred3_alt_of_symmetric (hV : ∀ v : V, v ^ 2 = 1) {G L : Subgroup (MulA
     hLF ▸ le_normalizer_quasithinGenFitting G
   have hHG : (ffJ G) ≤ G := B6.ffJ_le G
   have hGH : G ≤ Subgroup.normalizer ((ffJ G) : Set (MulAut V)) := B6.le_normalizer_ffJ G
-  have hqo := B1Red.isQuasisimple_to_open hq
+  have hqo := LocalAnalysis.GLTheoremA.T263.DX.open_of_native hq
   have hLH : L ≤ (ffJ G) := by
     by_contra hLH
     have hcomm := B1Red.commute_of_normal_not_le hqo
@@ -36,7 +42,7 @@ theorem lred3_alt_of_symmetric (hV : ∀ v : V, v ^ 2 = 1) {G L : Subgroup (MulA
       intro x hx a p
       exact congrArg (fun f : MulAut V => f p) (hcomm x hx a a.2)
     have hodd := InternalSec.odd_card_eqvAut_of_irr hV hirr
-      (InternalSec.exists_noncomm_of_isQuasisimple hq)
+      (HardMathSupport.Solomon.Coordinator.ChevQ.E6Three.shiftQs_exists_noncomm hq)
     have hdvd := Subgroup.card_dvd_of_le hHe
     have hcardH : Nat.card ↥(ffJ G) = n.factorial := by
       rw [← Nat.card_congr e.toEquiv, Nat.card_perm, Nat.card_fin]
@@ -136,12 +142,12 @@ theorem lred3_b42_alt6 (hF : Facts10_1) (hV : ∀ v : V, v ^ 2 = 1) (hB : B4Hyp 
   ·
     obtain ⟨F, _, _, hFc, ⟨e⟩⟩ := hnat.exists_equiv
     have hcL : Nat.card ↥L = 2 ^ n * (4 ^ n - 1) := by
-      rw [← Nat.card_congr e.toEquiv, card_statedSL, card_SL_two_pow hFc]
+      rw [← Nat.card_congr e.toEquiv, Open.StatedAPI.card_statedSL, card_SL_two_pow hFc]
     exact (lred3_sl2_ne_360 (one_le hFc) (hcL.symm.trans hL.card)).elim
   ·
     obtain ⟨F, _, _, hFc, ⟨e⟩⟩ := hnat.exists_equiv
     have hcL : Nat.card ↥L = 2 ^ (3 * n) * ((2 ^ (3 * n) - 1) * (2 ^ (2 * n) - 1)) := by
-      rw [← Nat.card_congr e.toEquiv, card_statedSL, card_SL_three_pow hFc]
+      rw [← Nat.card_congr e.toEquiv, Open.StatedAPI.card_statedSL, Vol2.Ch11.SecC.B51.card_SL3_eq_pow hFc]
     exact (lred3_sl3_ne_360 (one_le hFc) (hcL.symm.trans hL.card)).elim
   ·
     rcases Nat.lt_or_ge n 2 with h2 | h2
@@ -197,7 +203,7 @@ theorem lred3_b42_alt6 (hF : Facts10_1) (hV : ∀ v : V, v ^ 2 = 1) (hB : B4Hyp 
   ·
     exact c6.2.1
   ·
-    obtain ⟨e⟩ := nonempty_mulEquiv_of_surjective (isSimpleGroup_alt (n := 7) (by norm_num)) π hR.1
+    obtain ⟨e⟩ := nonempty_mulEquiv_of_surjective (Bridge.alt_isSimple (m := 7) (by norm_num)) π hR.1
     have h360 := hL.card
     rw [← Nat.card_congr e.toEquiv, card_alt 7 (by norm_num)] at h360
     norm_num [Nat.factorial] at h360
@@ -205,7 +211,7 @@ theorem lred3_b42_alt6 (hF : Facts10_1) (hV : ∀ v : V, v ^ 2 = 1) (hB : B4Hyp 
     have e : ↥Γ₀ ≃* ↥L := MulEquiv.ofBijective π
       ⟨hR.injective_of_faithful (FFModel.nat_faithful _), hR.1⟩
     have hc1 : Nat.card (Subgroup.center ↥L) = 1 := by
-      rw [center_eq_bot_of_simple hnc, Subgroup.card_bot]
+      rw [center_eq_bot_of_nonabelian hnc, Subgroup.card_bot]
     have hc3 := hhat.2.1
     rw [Nat.card_congr (Subgroup.centerCongr e).toEquiv, hc1] at hc3
     norm_num at hc3
@@ -214,21 +220,21 @@ theorem lred3_b42_alt6 (hF : Facts10_1) (hV : ∀ v : V, v ^ 2 = 1) (hB : B4Hyp 
     have hF2 : Nat.card F = 2 := by rw [hFc]; norm_num
     have h360 := hL.card
     rcases hn with rfl | rfl
-    · rw [← Nat.card_congr e.toEquiv, card_statedSL, card_SL_four_of_two hF2] at h360
+    · rw [← Nat.card_congr e.toEquiv, Open.StatedAPI.card_statedSL, card_sl_four hF2] at h360
       norm_num at h360
-    · rw [← Nat.card_congr e.toEquiv, card_statedSL, card_SL_five_of_two hF2] at h360
+    · rw [← Nat.card_congr e.toEquiv, Open.StatedAPI.card_statedSL, card_sl_five hF2] at h360
       norm_num at h360
   ·
     obtain ⟨e⟩ := nonempty_mulEquiv_of_surjective
       (isSimpleGroup_statedSL_two (n := 4) (by norm_num)) π hR.1
     have h360 := hL.card
-    rw [← Nat.card_congr e.toEquiv, card_statedSL, card_SL_four_two] at h360
+    rw [← Nat.card_congr e.toEquiv, Open.StatedAPI.card_statedSL, card_SL_four_two] at h360
     norm_num at h360
   ·
     obtain ⟨e⟩ := nonempty_mulEquiv_of_surjective
       (isSimpleGroup_statedSL_two (n := 5) (by norm_num)) π hR.1
     have h360 := hL.card
-    rw [← Nat.card_congr e.toEquiv, card_statedSL, card_SL_five_two] at h360
+    rw [← Nat.card_congr e.toEquiv, Open.StatedAPI.card_statedSL, card_sl_five_zmod_two] at h360
     norm_num at h360
 
 end B42
@@ -248,7 +254,7 @@ theorem lred3_table_alt6 (hFA : FactsA6) (ht : AsB45Table G L)
       ⟨⟨eY, heY, hw, π, hR⟩, -⟩ | ⟨⟨K, _, _, Γ₀, -, hhat, -, π, hR⟩, -⟩ |
       ⟨⟨x, y, hxy, π, hR⟩, -⟩ | ⟨⟨x, y, hxy, π, hR⟩, -⟩ | ⟨h2324, -⟩
   ·
-    obtain ⟨e⟩ := nonempty_mulEquiv_of_surjective (isSimpleGroup_alt (n := 7) (by norm_num)) π hR.1
+    obtain ⟨e⟩ := nonempty_mulEquiv_of_surjective (Bridge.alt_isSimple (m := 7) (by norm_num)) π hR.1
     have h360 := hL.card
     rw [← Nat.card_congr e.toEquiv, card_alt 7 (by norm_num)] at h360
     norm_num [Nat.factorial] at h360
@@ -256,7 +262,7 @@ theorem lred3_table_alt6 (hFA : FactsA6) (ht : AsB45Table G L)
     obtain ⟨K, _, _, _, hK, π, hR⟩ := horth
     have hinj := hR.injective_of_faithful (twistTensor_faithful (F := K) m)
     have hcG : Nat.card ↥(StatedSL 2 K) = 2 ^ (2 * m) * (4 ^ (2 * m) - 1) := by
-      rw [card_statedSL, card_SL_two_pow hK]
+      rw [Open.StatedAPI.card_statedSL, card_SL_two_pow hK]
     have hcL : Nat.card ↥L = 2 ^ (2 * m) * (4 ^ (2 * m) - 1) := by
       rw [← hcG]
       exact (Nat.card_congr (MulEquiv.ofBijective π ⟨hinj, hR.1⟩).toEquiv).symm
@@ -276,7 +282,7 @@ theorem lred3_table_alt6 (hFA : FactsA6) (ht : AsB45Table G L)
     have e : ↥Γ₀ ≃* ↥L := MulEquiv.ofBijective π
       ⟨hR.injective_of_faithful (FFModel.nat_faithful _), hR.1⟩
     have hc1 : Nat.card (Subgroup.center ↥L) = 1 := by
-      rw [center_eq_bot_of_simple hnc, Subgroup.card_bot]
+      rw [center_eq_bot_of_nonabelian hnc, Subgroup.card_bot]
     have hc3 := hhat.2.1
     rw [Nat.card_congr (Subgroup.centerCongr e).toEquiv, hc1] at hc3
     norm_num at hc3

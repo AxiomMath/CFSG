@@ -4,6 +4,9 @@ public import CFSG.Sporadic.SuzRecog.SettingType
 public import CFSG.Sporadic.SuzRecog.Fibre
 public import CFSG.Sporadic.SuzRecog.TwistCount
 public import CFSG.Sporadic.SuzRecog.SwapCount
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Mathlib.SetTheory.Cardinal.Finite
 
 public section
 
@@ -34,7 +37,7 @@ theorem isPGroup_ker_twTau (hker : ∀ e, π e = 1 ↔ e = 1 ∨ e = ζ) (hζ2 :
   have hh : nativeType.φ h = 1 := hx
   have he : π e = 1 := by rw [← mem_fibreProd.1 hf]; exact hh
   have hh4 : h * h * (h * h) = 1 := by
-    rcases (CFSG.RankThree.Literature.FSmith.zmod2_eq_zero_or_eq_one
+    rcases (zmod2_cases
       (qMinus (nativeType.vec h))) with h0 | h1
     · rw [(nativeType.mul_self_eq_one_iff h hh).2 h0, one_mul]
     · rw [(nativeType.mul_self_eq_z_iff h hh).2 h1, nativeType.z_mul_self]
@@ -185,7 +188,7 @@ theorem false_of_twist
       ∃ γ : Lm, phi0 h * γ = γ * lB} ≤
       Nat.card {h : ↥(invE 1) // h * w0C = w0C * h ∧ h * h = 1 ∧
         ∀ e, π e = nativeType.φ h → e * e = ζ} :=
-    card_subtype_mono fun h ⟨hc, hs, γ, hγ⟩ => ⟨hc, hs, fun e he =>
+    OddStandard.SmallF3.Omega.sec12J_card_subtype_le fun h ⟨hc, hs, γ, hγ⟩ => ⟨hc, hs, fun e he =>
       sq_eq_of_conj hE π hπ hζc hker hζ1 (by rw [he]; exact hγ)⟩
   have hz' : nativeType.z = t1C := rfl
   rw [hz'] at hup

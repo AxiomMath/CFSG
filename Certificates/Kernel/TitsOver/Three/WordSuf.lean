@@ -135,17 +135,6 @@ theorem allN_of_zipIdx_chunks {α : Type} [Inhabited α] {l : List α} {f : Nat 
     rw [List.getElem!_eq_getElem?_getD, List.getElem?_eq_getElem hi', Option.getD_some]
     simpa using hm
 
-theorem canonK_of_permOK {n w p q : Nat} (hs : szOK n w = true)
-    (h : permOK n w (mask w) (n * w) p q = true) : canonK n w (mask w) (n * w) p = true := by
-  unfold permOK at h
-  unfold canonK
-  simp only [PK.bAnd_eq, Bool.and_eq_true] at h ⊢
-  refine ⟨hs, h.1, PK.allN_iff.2 fun i hi => ?_⟩
-  have h3 := PK.allN_iff.1 h.2.2 i hi
-  rw [CFSG.KS.PF.strictB_eqP] at h3
-  simp only [Bool.and_eq_true] at h3
-  exact h3.1
-
 theorem wordK_of_split {n w N : Nat} {S SI R a s K : Nat → Nat} {W : Nat → List Int}
     (hS : ∀ k, canonK n w (mask w) (n * w) (S k) = true)
     (hSI : ∀ k, canonK n w (mask w) (n * w) (SI k) = true)

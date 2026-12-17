@@ -5,6 +5,8 @@ public import CFSG.RankThree.PartTwo.KFacts.AutPSUFaithful
 import CFSG.RankThree.PartOne.S11d.OddHerm
 import CFSG.RankThree.PartTwo.Sec14.Item148Res8ProofLinRat
 import CFSG.LinearAlgebra.LinearGroups.Elations
+import CFSG.Mathlib.LinearAlgebra.Dimension.Finrank
+import CFSG.Shared.Mathlib.Algebra.CharP.Two
 
 public section
 
@@ -174,7 +176,7 @@ private theorem exists_eigenvector_of_alpha_eq (hu : UnitaryFieldData 2 n K) (hn
     rw [pow_smul_of_eigenvector (A : GL (Fin 3) K) hα N] at hNa
     exact smul_left_injective (R := K) (m := a) ha0 (by simpa using hNa)
   have hNw : (A : GL (Fin 3) K) ^ N • w = w := by rw [hAN, one_smul]
-  have hcoeff : (N : K) = 1 := CFSG.RankThree.PartOne.OddIso.natCast_odd_eq_one hNodd
+  have hcoeff : (N : K) = 1 := cast_odd_eq_one hNodd
   have hw_eq : (A : GL (Fin 3) K) • w = al • w + p • a := by
     rw [hAw, hαr]
     abel

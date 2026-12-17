@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.ProperTwoGeneratedCore.Lemma37.TwoANine.JankoPropTwelveA
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -59,30 +60,6 @@ theorem card_conj_subgroup_orbit_mul [Finite G] (H B : Subgroup G) :
   rw [MulAction.index_stabilizer, horb, hstab, ← Subgroup.inf_subgroupOf_left,
     Nat.card_congr (Subgroup.subgroupOfEquivOfLe inf_le_left).toEquiv] at hcard
   exact hcard
-
-theorem eq_one_or_eq_or_eq_inv_of_mem_zpowers {g x : G} (hg : orderOf g = 3)
-    (hx : x ∈ zpowers g) : x = 1 ∨ x = g ∨ x = g⁻¹ := by
-  obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.mp hx
-  rw [← zpow_mod_orderOf, hg]
-  have hk : k % ((3 : ℕ) : ℤ) = 0 ∨ k % ((3 : ℕ) : ℤ) = 1 ∨ k % ((3 : ℕ) : ℤ) = 2 := by omega
-  rcases hk with hk | hk | hk <;> rw [hk]
-  · left; exact zpow_zero g
-  · right; left; exact zpow_one g
-  · right; right
-    rw [eq_inv_iff_mul_eq_one, ← zpow_add_one, show (2 : ℤ) + 1 = ((3 : ℕ) : ℤ) by norm_num,
-      zpow_natCast, ← hg, pow_orderOf_eq_one]
-
-theorem conj_eq_or_eq_inv {y g : G} (hy : orderOf y = 3)
-    (hg : g ∈ normalizer (zpowers y : Set G)) : g * y * g⁻¹ = y ∨ g * y * g⁻¹ = y⁻¹ := by
-  have hmem : g * y * g⁻¹ ∈ zpowers y :=
-    (Subgroup.mem_normalizer_iff.mp hg y).mp (Subgroup.mem_zpowers y)
-  rcases eq_one_or_eq_or_eq_inv_of_mem_zpowers hy hmem with h | h | h
-  · exfalso
-    rw [mul_inv_eq_one, mul_eq_left] at h
-    rw [h, orderOf_one] at hy
-    exact absurd hy (by norm_num)
-  · exact Or.inl h
-  · exact Or.inr h
 
 theorem conj_eq_of_odd {y g : G} (hy : orderOf y = 3) (hg : g ∈ normalizer (zpowers y : Set G))
     (hodd : Odd (orderOf g)) : g * y * g⁻¹ = y := by

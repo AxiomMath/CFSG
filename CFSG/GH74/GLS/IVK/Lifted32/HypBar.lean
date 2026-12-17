@@ -3,6 +3,9 @@ module
 public import CFSG.GH74.GLS.Stage1.Thm3.Sec5.Basic
 public import CFSG.GH74.GLS.Stage1.Thm4.L97b
 public import CFSG.LocalAnalysis.RankTwoShapes.UnitaryFour.Bridge
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -30,30 +33,8 @@ theorem barOf_sup {X Y : Subgroup G} (hX : X ≤ Cz z) (hY : Y ≤ Cz z) :
   congr 1
   exact subgroupOf_sup hX hY
 
-theorem mem_barOf {X : Subgroup G} {y : CentralizerBar z} :
-    y ∈ barOf z X ↔ ∃ c : ↥(Cz z), (c : G) ∈ X ∧ toBar z c = y := mem_barOf_iff
-
 theorem toBar_mem_barOf {X : Subgroup G} {c : ↥(Cz z)} (hc : (c : G) ∈ X) :
-    toBar z c ∈ barOf z X := mem_barOf.2 ⟨c, hc, rfl⟩
-
-theorem mem_normalizer_of_subgroupOf {C K : Subgroup G} (hKC : K ≤ C) {c : ↥C}
-    (hc : c ∈ normalizer ((K.subgroupOf C : Subgroup ↥C) : Set ↥C)) :
-    (c : G) ∈ normalizer (K : Set G) := by
-  rw [Subgroup.mem_normalizer_iff] at hc ⊢
-  intro x
-  by_cases hx : x ∈ C
-  · have := hc ⟨x, hx⟩
-    simpa [Subgroup.mem_subgroupOf] using this
-  · constructor
-    · intro hxK
-      exact absurd (hKC hxK) hx
-    · intro h
-      have : (c : G) * x * (c : G)⁻¹ ∈ C := hKC h
-      have hc' : x ∈ C := by
-        have h2 : (c : G)⁻¹ * ((c : G) * x * (c : G)⁻¹) * (c : G) ∈ C :=
-          C.mul_mem (C.mul_mem (C.inv_mem c.2) this) c.2
-        simpa [mul_assoc] using h2
-      exact absurd hc' hx
+    toBar z c ∈ barOf z X := Stage1.Thm4.mem_barOf_iff.2 ⟨c, hc, rfl⟩
 
 theorem mem_normalizer_map_of_surjective {A B : Type*} [Group A] [Group B] (f : A →* B)
     (hf : Function.Surjective f) {L : Subgroup A} {c : A} (hc : c ∈ normalizer (L : Set A)) :
@@ -94,7 +75,7 @@ theorem mem_normalizer_iff_bar {K : Subgroup G} (hKC : K ≤ Cz z)
   · intro hc
     have h1 := CFSG.ComponentClassification.UnbalancedLayer.mem_normalizer_of_map (p := 2)
       (L := K.subgroupOf (Cz z)) hK (d := c) hc
-    exact mem_normalizer_of_subgroupOf hKC h1
+    exact OddStandard.Solomon75.ec_mem_normalizer_of_subgroupOf hKC h1
 
 end BasicFin
 
@@ -135,7 +116,7 @@ theorem bar_comm (hC : Cfg5 G z S K₁ K₂) :
   · exact Subgroup.commutator_eq_bot_iff_le_centralizer.mp h
 
 theorem S_inf_Oz (hC : Cfg5 G z S K₁ K₂) : S ⊓ Oz z = ⊥ :=
-  M.inf_eq_bot_of_pgroup_odd hC.std.sylow.isPGroup card_Oz_odd
+  RankThree.OddKernel.inf_eq_bot_of_odd hC.std.sylow.isPGroup card_Oz_odd
 
 end Cfg
 

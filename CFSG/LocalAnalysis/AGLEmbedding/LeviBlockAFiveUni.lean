@@ -5,6 +5,8 @@ public import CFSG.LocalAnalysis.AGLEmbedding.LeviBlockUniPosCover
 import CFSG.LocalAnalysis.RankThreeTheoremC.KFactProofs.BlockL28Uni
 import CFSG.LocalAnalysis.RankThreeTheoremC.KFactProofs.BlockL28OrthMinusTorus
 import CFSG.LocalAnalysis.RankThreeTheoremC.KFactProofs.BlockHeisFamURankBasic
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement_3
+import CFSG.Shared.Open.StatedDefs
 
 public section
 
@@ -97,17 +99,11 @@ section Torus
 
 variable {K : Type} [Field K]
 
-private theorem pow_three_eq_one_of_card_four (hK : Nat.card K = 4) (u : Kˣ) : u ^ 3 = 1 := by
-  have : Finite K := Nat.finite_of_card_ne_zero (by rw [hK]; norm_num)
-  have hU : Nat.card Kˣ = 3 := by rw [Nat.card_units, hK]
-  rw [← hU]
-  exact pow_card_eq_one'
-
 private noncomputable def diagTorus (hK : Nat.card K = 4) (k : ℕ) {n : ℕ} (hn : k + 1 ≤ n) :
     (Fin k → Kˣ) →* StatedSU n 2 K :=
   MonoidHom.mk' (fun c => ⟨WeakClosureHeis.diagGL n (KFactProofs.minusTorusVec k c),
       KFactProofs.heisU_diagGL_mem_statedSU two_ne_zero _
-        (fun _ => pow_three_eq_one_of_card_four hK _) (KFactProofs.prod_minusTorusVec hn c)⟩)
+        (fun _ => unit_pow_three hK _) (KFactProofs.prod_minusTorusVec hn c)⟩)
     fun c c' => Subtype.ext (by
       change WeakClosureHeis.diagGL n (KFactProofs.minusTorusVec k (c * c')) =
         WeakClosureHeis.diagGL n (KFactProofs.minusTorusVec k c) *
@@ -118,7 +114,7 @@ private theorem eq_one_of_diagTorus_mem_scalars (hK : Nat.card K = 4) {k n : ℕ
     {c : Fin k → Kˣ}
     (hc : ((diagTorus hK k (n := n) (by omega) c : StatedSU n 2 K) : GL (Fin n) K) ∈
       StatedScalars (Fin n) K) : c = 1 := by
-  obtain ⟨u, hu⟩ := KFactProofs.heisU_diagGL_mem_scalars hc
+  obtain ⟨u, hu⟩ := WeakClosureHeis.diagGL_mem_scalars hc
   have hu1 : u = 1 := by
     have e := hu ⟨k + 1, by omega⟩
     have h1 : ¬ k + 1 < k := by omega
@@ -254,7 +250,7 @@ theorem kFactCompParabTwoFivesOn_twistedA (hLB : LeviBlocksOfFiveComponents) :
       (fun a => ?_) ?_ (L.subtype.comp (ρ'.comp (diagTorus hK4 4 (n := n) (by omega)))) ?_ ?_
     · funext j
       rw [Pi.pow_apply, Pi.one_apply]
-      exact pow_three_eq_one_of_card_four hK4 (a j)
+      exact unit_pow_three hK4 (a j)
     · rw [Nat.card_fun, Nat.card_units, hK4, Nat.card_fin]
     · rw [injective_iff_map_eq_one]
       exact fun c hc1 => hc c (by rw [hc1]; exact Subgroup.one_mem _)

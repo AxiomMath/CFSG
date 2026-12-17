@@ -3,6 +3,7 @@ module
 public import CFSG.Quasithin.Background.SmithD39TwoWit
 public import CFSG.Quasithin.Background.SmithD37Out1
 public import CFSG.Quasithin.Background.B15P4Res
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -351,7 +352,7 @@ theorem d321Three_of_family (hMp : M ≤ Subgroup.normalizer (Mp : Set (MulAut W
     (hsup : (⨆ i, S i) = tilde Mp ⊤ (commV L)) : D321Three Mp L := by
   obtain ⟨K, hKf, hKfin, hK, e, he⟩ := exists_equiv_of_binaryNaturalSL hnat
   rw [hVZ] at he
-  have : CharP K 2 := charP_two_of_card hK
+  have : CharP K 2 := HardMathSupport.Solomon.Coordinator.YS08.LieQ.charP_two_of_card_two_pow' hK
   have : Fintype K := Fintype.ofFinite K
   refine ⟨n, SmithD37.isPSL_of_mulEquiv hn hK e.symm, K, hKf, hKfin, hK, ?_⟩
   exact directSumOfCopies_of_family hMp hLM he

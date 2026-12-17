@@ -2,6 +2,10 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.RankTwoClassicalDichotomy
 public import CFSG.LocalAnalysis.ComponentClassification.AS76bLemma38
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.GroupTheory.GroupAction.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.FieldTheory.Normal.Defs_2
 
 public section
 
@@ -56,13 +60,6 @@ theorem rightConjugate_centralizer_singleton (p h : G) :
       _ = p * (h * x * h⁻¹) := by group
 
 omit [Finite G] in
-theorem mem_normalizer_inf {H K : Subgroup G} {x : G} (hH : x ∈ normalizer (H : Set G))
-    (hK : x ∈ normalizer (K : Set G)) : x ∈ normalizer ((H ⊓ K : Subgroup G) : Set G) := by
-  rw [mem_normalizer_iff] at hH hK ⊢
-  intro y
-  rw [mem_inf, mem_inf, hH y, hK y]
-
-omit [Finite G] in
 theorem mem_centralizer_of_noInvolutory {A X : Subgroup G} (hX : NoInvolutoryCentralizing A X)
     {k : ℕ} : ∀ {s : G}, s ∈ normalizer (A : Set G) → s ∈ centralizer (X : Set G) →
       s ^ 2 ^ k ∈ centralizer (A : Set G) → s ∈ centralizer (A : Set G) := by
@@ -105,7 +102,7 @@ theorem isSylowOf_of_noInvolutory {A R X : Subgroup G} (hA : Hyp31 A)
     {H : Subgroup G} (hRH : R ≤ H) (hHX : H ≤ centralizer (X : Set G))
     (hHR : H ≤ normalizer (R : Set G)) : IsSylowOf 2 R H := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  obtain ⟨S, hS, hRS⟩ := exists_isSylowOf_le hRH hR.isPGroup
+  obtain ⟨S, hS, hRS⟩ := RankThree.GF2n.Parrott.lemma34_exists_isSylowOf_ge hRH hR.isPGroup
   have hNA : normalizer (R : Set G) ≤ normalizer (A : Set G) := by
     have h := Lemma36.normalizer_le hA hR 1
     rwa [rightConjugate_one, rightConjugate_one] at h
@@ -185,10 +182,10 @@ theorem perfectCore_eq (hOut : Odd (Nat.card (commutator (outerAutomorphismGroup
   refine le_antisymm (hc.perfectCore_le h32 h4 h34 hOut) ?_
   have h := hc.swap.perfectCore_le h32 h4 h34 hOut
   have h' := (rightConjugate_le_rightConjugate_iff (x := g)).mpr h
-  rwa [rightConjugate_perfectCore, rightConjugate_perfectCore, rightConjugate_inf,
-    rightConjugate_inf, centralizer_rightConjugate R, centralizer_rightConjugate T,
-    rightConjugate_inv_rightConjugate, rightConjugate_inv_rightConjugate,
-    rightConjugate_inv_rightConjugate] at h'
+  rwa [rightConjugate_perfectCore, rightConjugate_perfectCore, AschbacherTheorem3.rightConjugate_inf,
+    AschbacherTheorem3.rightConjugate_inf, centralizer_rightConjugate R, centralizer_rightConjugate T,
+    Asc76.L28.rightConjugate_inv_cancel', Asc76.L28.rightConjugate_inv_cancel',
+    Asc76.L28.rightConjugate_inv_cancel'] at h'
 
 omit h4 h34 in
 theorem orderOf_aPart_swap {p₂ : G} {J₂ : Subgroup G}
@@ -231,8 +228,8 @@ theorem not_le_normalizer {D : ClassicalModel A}
     have h : rightConjugate (A ⊓ centralizer (rightConjugate R g⁻¹ : Set G)) g =
         rightConjugate (A ⊓ centralizer ({p₂} : Set G)) g := by
       rw [hc.swap.inf_centralizer_eq h32 h4 h34 hJ₂]
-    rwa [rightConjugate_inf, rightConjugate_inf, centralizer_rightConjugate,
-      rightConjugate_inv_rightConjugate, rightConjugate_centralizer_singleton] at h
+    rwa [AschbacherTheorem3.rightConjugate_inf, AschbacherTheorem3.rightConjugate_inf, centralizer_rightConjugate,
+      Asc76.L28.rightConjugate_inv_cancel', rightConjugate_centralizer_singleton] at h
   have heq : CFSG.Quasithin.perfectCore (A ⊓ centralizer ({p} : Set G)) =
       CFSG.Quasithin.perfectCore
         (rightConjugate A g ⊓ centralizer ({g⁻¹ * p₂ * g} : Set G)) := by
@@ -250,13 +247,13 @@ theorem not_le_normalizer {D : ClassicalModel A}
     obtain ⟨hcA, hcY⟩ := mem_inf.mp hc'
     have hcT := hAgT hcA
     have hcR : c ∈ normalizer (R : Set G) := hle (mem_inf.mpr ⟨hcY, hcT⟩)
-    exact mem_normalizer_inf (mem_normalizer_sup hcR (centralizer_le_normalizer _ hcT))
+    exact LocalAnalysis.WeakClosure81.seven_twelve_root_mem_normalizer_inf (mem_normalizer_sup_of_mem hcR (centralizer_le_normalizer _ hcT))
       (Subgroup.le_normalizer hcA)
   have hQbot := hNN _ hQle (hc.isPGroup_sup.to_le inf_le_left) hQN
   have hRTA : R ≤ T ⊔ rightConjugate A g := by
     have h := (rightConjugate_le_rightConjugate_iff (x := g)).mpr (hc.swap.le_sup h32 h4 h34)
-    rwa [rightConjugate_sup, rightConjugate_inv_rightConjugate,
-      rightConjugate_inv_rightConjugate] at h
+    rwa [AS81.rightConjugate_sup, Asc76.L28.rightConjugate_inv_cancel',
+      Asc76.L28.rightConjugate_inv_cancel'] at h
   obtain ⟨r, hr, hr1⟩ := R.bot_or_exists_ne_one.resolve_left hc.R_ne_bot
   have hTA : T ≤ normalizer (rightConjugate A g : Set G) :=
     le_centralizer_iff.mp hAgT |>.trans (centralizer_le_normalizer _)
@@ -268,7 +265,7 @@ theorem not_le_normalizer {D : ClassicalModel A}
     refine mem_inf.mpr ⟨?_, ha⟩
     have : a = t⁻¹ * r := by rw [← hra']; group
     rw [this]
-    exact mul_mem (mem_sup_right (inv_mem ht)) (mem_sup_left hr)
+    exact mul_mem (Subgroup.mem_sup_right (inv_mem ht)) (Subgroup.mem_sup_left hr)
   rw [hQbot, mem_bot] at haQ
   rw [haQ, mul_one] at hra'
   rw [← hra'] at hr hr1
@@ -303,7 +300,7 @@ theorem levi75_of_not_le
     obtain ⟨p', hp'A, hρ'⟩ := hc.exists_aPart h32 h4 h34 ht
     have hp' := hJ.aPart_le t ht p' hp'A hρ'
     rw [show t = p' * (t⁻¹ * p')⁻¹ by group]
-    exact mul_mem (mem_sup_right (hW.alpha_le hp')) (mem_sup_left (inv_mem hρ'))
+    exact mul_mem (Subgroup.mem_sup_right (hW.alpha_le hp')) (Subgroup.mem_sup_left (inv_mem hρ'))
   have hTL : T ⊓ layerCentralizer A Y = ⊥ := by
     rw [eq_bot_iff, ← hch.inf_eq_bot]
     exact inf_le_inf_left T (hLA.trans inf_le_left)

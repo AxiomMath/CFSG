@@ -36,7 +36,7 @@ public theorem CFSG.lemma_12_1_c
   have hE_le_der : E ≤ ambientDerivedSubgroup E := by
     simpa [hE3eqE] using hE3_le_der
   have hder_eq_E : ambientDerivedSubgroup E = E :=
-    le_antisymm section12_ambientDerivedSubgroup_le hE_le_der
+    le_antisymm CFSG.section15_ambientDerived_le hE_le_der
   have hder_lt_E : ambientDerivedSubgroup E < E :=
     section12_ambientDerivedSubgroup_lt hM hcomp
   exact hder_lt_E.ne hder_eq_E

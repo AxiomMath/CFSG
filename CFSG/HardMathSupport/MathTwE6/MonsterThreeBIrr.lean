@@ -12,9 +12,8 @@ open _root_.Timmesfeld.M3B (F3 Vec Mat fsum vget vofFn zeroV mget mofFn mmul mon
   mOfRows)
 open Matrix
 open CFSG.HardMathSupport.Timmesfeld.SporadicBalance
-open CFSG.HardMathSupport.Timmesfeld.SporadicBalance.ThreeBNF (vfun toMat toMatrix
-  toMatrix_apply toMatrix_mmul toMatrix_mone toMatrix_mpow vget_vofFn vfun_zeroV fsum_eq
-  mget_mofFn meq_sound)
+open CFSG.HardMathSupport.Timmesfeld.SporadicBalance.ThreeBNF (vfun toMat toMatrix toMatrix_apply
+  toMatrix_mmul toMatrix_mone toMatrix_mpow vget_vofFn vfun_zeroV fsum_eq meq_sound)
 
 theorem vfun_axpy (c : F3) (x y : Vec) : vfun (axpy c x y) = vfun x + ThreeBNF.toZ c • vfun y := by
   funext i
@@ -43,18 +42,18 @@ theorem toMatrix_eq_of_meq {A A' : Mat} (h : meq A A' = true) : toMatrix A = toM
 
 theorem toMatrix_madd (A B : Mat) : toMatrix (madd A B) = toMatrix A + toMatrix B := by
   ext i j
-  simp only [toMatrix_apply, madd, mget_mofFn, Matrix.add_apply]
+  simp only [toMatrix_apply, madd, KC.M3BIrr.mget_mofFn, Matrix.add_apply]
   rfl
 
 theorem toMatrix_mzero : toMatrix mzero = 0 := by
   ext i j
-  simp only [toMatrix_apply, mzero, mget_mofFn, Matrix.zero_apply]
+  simp only [toMatrix_apply, mzero, KC.M3BIrr.mget_mofFn, Matrix.zero_apply]
   rfl
 
 theorem toMatrix_scalar (c : F3) :
     toMatrix (mofFn fun i j => if i = j then c else 0) = Matrix.diagonal fun _ => ThreeBNF.toZ c := by
   ext i j
-  simp only [toMatrix_apply, mget_mofFn, Matrix.diagonal_apply]
+  simp only [toMatrix_apply, KC.M3BIrr.mget_mofFn, Matrix.diagonal_apply]
   split_ifs <;> rfl
 
 variable {W : Submodule (ZMod 3) (Fin 12 → ZMod 3)}
@@ -104,6 +103,7 @@ theorem spinLoop_mem : ∀ (n : ℕ) (bas : List (Fin 12 × Vec)) (q : List Vec)
     have hq' : ∀ y ∈ q, vfun y ∈ W := fun y hy => hq y (List.mem_cons_of_mem _ hy)
     have hr := reduce_mem bas hbas hx
     rw [spinLoop]
+    dsimp only
     split_ifs
     · exact spinLoop_mem n bas q hbas hq'
     · have hr' := axpy_mem (vget (reduce bas x) (pivot (reduce bas x)))
@@ -283,7 +283,7 @@ theorem tbL_dichotomy (hirr : irrCheck () = true) (N : Subgroup Gmat) (hN : N �
     (hnorm : ∀ g ∈ tbL, g ^ (10 : ℕ).factorial ∈ Subgroup.normalizer (N : Set Gmat)) :
     N ≤ Subgroup.zpowers tbw ∨ N = QQ := by
   classical
-  have : Finite Gmat := ThreeBNF.finite_Gmat
+  have : Finite Gmat := CFSG.Monster.Generated.instFiniteSubtypeLinearEquivRatIdSpaceBMemSubgroupGmat
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
   have hirr' := hirr
   unfold irrCheck at hirr'

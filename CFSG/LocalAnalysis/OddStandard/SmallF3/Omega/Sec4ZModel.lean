@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec4IDict
 import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec4Struct
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -14,7 +16,7 @@ open Subgroup
 
 private theorem sec4Z_factorization_27648 : Nat.factorization 27648 2 = 10 := by
   have h : (27648 : ℕ) = 2 ^ 10 * 27 := by norm_num
-  rw [h, Nat.factorization_mul (by norm_num) (by norm_num), Finsupp.add_apply,
+  rw [h, Nat.factorization_mul (by norm_num) (by norm_num), add_apply,
     Nat.Prime.factorization_pow Nat.prime_two, Finsupp.single_eq_same,
     Nat.factorization_eq_zero_of_not_dvd (by norm_num : ¬ 2 ∣ 27)]
 
@@ -65,7 +67,7 @@ theorem sec4Z_exists_central_four_plus (Q : Sylow 2 (ProjOrth Sec4IQ)) :
   · refine hasType_of_natCard_eq_seven sec4IQ_nondegenerate sec4IQ_nondegenerate
       sec4IQ_finrank sec4IQ_finrank sec4IQ_quadSign sec4IQ_quadSign hxx hx₀.1 hzzs hz1 ?_
       (Or.inr (Or.inl rfl)) hx₀
-    exact (natCard_centralizer_singleton_mulEquiv (MulAut.conj g) x₀).symm
+    exact (OddTranspositions.PartThree.card_centralizer_mulEquiv (MulAut.conj g) x₀).symm
   · intro q hq
     obtain ⟨r, hr, rfl⟩ := (hQmem q).mp hq
     have h := hRcomm r hr

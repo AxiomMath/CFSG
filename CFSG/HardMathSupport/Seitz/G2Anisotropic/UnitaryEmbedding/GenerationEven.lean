@@ -27,7 +27,7 @@ theorem rootTorusSL2_tuple {L : Type} [Field L] {β : Fin Tag.G2.rank → ℤ} (
   change rootDiag a (rootVec .G2 L (Pi.single i 1)) = _ at h1
   rw [rootDiag_rootVec a hγ] at h1
   have hne : rootVec .G2 L (Pi.single i 1 : Fin Tag.G2.rank → ℤ) ≠ 0 := by
-    rw [rootVec_eq_single_of_isRoot hγ]
+    rw [Blueprint.Chevalley.rootVec_eq_basisVec_of_isRoot hγ]
     exact Finsupp.single_ne_zero.2 one_ne_zero
   have h2 := smul_left_injective L hne h1
   have h3 : rootChar a (Pi.single i 1 : Fin Tag.G2.rank → ℤ) = a i := by

@@ -3,6 +3,7 @@ module
 public import CFSG.HardMathSupport.Solomon.Coordinator.I14_20SporGrp
 public import CFSG.HardMathSupport.Solomon.Coordinator.I14_20SporOrd
 public import CFSG.HardMathSupport.Solomon.Coordinator.I14_20Tools
+import CFSG.Mathlib.GroupTheory.IsSubnormal
 
 public section
 
@@ -34,14 +35,6 @@ theorem exists_conj_of_pow_five {S : Type} [Group S] (hOut : ¬ 5 ∣ Nat.card (
     exact h1
   · exact absurd (h5o ▸ orderOf_dvd_natCard _) hOut
 
-theorem center_eq_bot_of_simple {S : Type} [Group S] [IsSimpleGroup S]
-    (hnab : ∃ a b : S, a * b ≠ b * a) : Subgroup.center S = ⊥ := by
-  rcases Subgroup.Normal.eq_bot_or_eq_top (Subgroup.center S) with h | h
-  · exact h
-  · exfalso
-    obtain ⟨a, b, hab⟩ := hnab
-    exact hab (Subgroup.mem_center_iff.1 (h ▸ Subgroup.mem_top b) a)
-
 section Certificates
 
 
@@ -58,7 +51,7 @@ theorem noFi22Cfg_sporadic
   obtain ⟨hsimple, hcard⟩ := fi22_facts
   have hcenFi : Subgroup.center Fi22G = ⊥ := by
     have := hsimple
-    exact center_eq_bot_of_simple (by
+    exact center_eq_bot_of_nonabelian (by
       by_contra hc
       push Not at hc
       have hcomm : ∀ a b : Fi22G, a * b = b * a := hc
@@ -69,7 +62,7 @@ theorem noFi22Cfg_sporadic
     rw [Nat.card_congr (equivalence e).toEquiv]
     exact hOutS s 5 (by norm_num) (by norm_num)
   obtain ⟨x, hx⟩ := exists_conj_of_pow_five hOutSs h5
-  have hZ := center_eq_bot_of_simple hnab
+  have hZ := center_eq_bot_of_nonabelian hnab
   have hx1 : x ≠ 1 := by
     rintro rfl
     exact h1 (hx.symm.trans (map_one _))
@@ -99,7 +92,7 @@ theorem noFi22Cfg_sporadic
   · push Not at hbigs
     obtain ⟨H, hH, N, hN, hc, ⟨φ⟩⟩ := hcfg
     have hHx : H ≤ Subgroup.centralizer ({x} : Set S) := by
-      have := le_of_isSubnormal' hH
+      have := Open.IsSubnormal.le hH
       rw [← hx, fixedSub_conj] at this
       exact this
     have hdvd := five_mul_card_dvd hcenFi hx5 hx1 hHx N hc φ

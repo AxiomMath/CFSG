@@ -3,6 +3,8 @@ module
 public import CFSG.GH74.GLS.IVK.L2.Lemma19Aut
 public import CFSG.GH74.GLS.IVK.L2.Hilbert90
 public import CFSG.CharacterTheory.Semidihedral.MatrixCoverData
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
+import CFSG.Mathlib.Data.Nat.Factorial.NatCast
 
 public section
 
@@ -14,25 +16,6 @@ open CFSG.Semidihedral.MatrixCoverData (slConjugation slConjugation_toGL)
 section L113A
 
 variable {F : Type} [Field F] [Finite F]
-
-theorem exists_sq_sub_eq_neg_one (hF2 : ringChar F ≠ 2) (l : F) (hl : l ≠ 0) :
-    ∃ a b : F, a ^ 2 - l * b ^ 2 = -1 := by
-  have : Fintype F := Fintype.ofFinite F
-  have hdeg : (Polynomial.X ^ 2 : Polynomial F).degree = 2 := by
-    rw [Polynomial.degree_X_pow]
-    rfl
-  have hdeg2 : (Polynomial.C (-l) * Polynomial.X ^ 2 + Polynomial.C 1 : Polynomial F).degree = 2 := by
-    rw [Polynomial.degree_add_C (by
-      rw [Polynomial.degree_C_mul_X_pow 2 (neg_ne_zero.2 hl)]; norm_num)]
-    rw [Polynomial.degree_C_mul_X_pow 2 (neg_ne_zero.2 hl)]
-    rfl
-  obtain ⟨a, b, h⟩ := FiniteField.exists_root_sum_quadratic
-    (f := (Polynomial.X ^ 2 : Polynomial F))
-    (g := (Polynomial.C (-l) * Polynomial.X ^ 2 + Polynomial.C 1)) hdeg hdeg2
-    (FiniteField.odd_card_of_char_ne_two hF2)
-  refine ⟨a, b, ?_⟩
-  simp at h
-  linear_combination h
 
 theorem exists_anticommuting_sl (hF2 : ringChar F ≠ 2)
     (G : Matrix (Fin 2) (Fin 2) F) (lam : F)
@@ -164,7 +147,7 @@ theorem exists_inverted_sl_inner (hodd : Odd (Nat.card F))
     (G : GL (Fin 2) F)
     (hα : ∀ b, SpecialLinearGroup.toGL (α b) = G * SpecialLinearGroup.toGL b * G⁻¹) :
     ∃ x : SpecialLinearGroup (Fin 2) F, (x : Matrix (Fin 2) (Fin 2) F) * x = -1 ∧ α x = x⁻¹ := by
-  have hF2 : ringChar F ≠ 2 := ringChar_ne_two_of_odd_card hodd
+  have hF2 : ringChar F ≠ 2 := ComponentClassification.RankTwoOddLie.ringChar_ne_two_of_odd hodd
   have hcomm : ∀ b : SpecialLinearGroup (Fin 2) F,
       ((G * G : GL (Fin 2) F) : Matrix (Fin 2) (Fin 2) F) * (b : Matrix (Fin 2) (Fin 2) F) =
         (b : Matrix (Fin 2) (Fin 2) F) * ((G * G : GL (Fin 2) F) : Matrix (Fin 2) (Fin 2) F) := by

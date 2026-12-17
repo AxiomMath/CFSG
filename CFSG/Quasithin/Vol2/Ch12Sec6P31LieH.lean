@@ -12,13 +12,9 @@ namespace CFSG.Quasithin.H13.S126P31
 
 open CFSG.Open CFSG.Quasithin CFSG.Assembly.LowTwoRank
 
-theorem center_statedSL_eq (n : ℕ) (F : Type) [Field F] :
-    Subgroup.center ↥(StatedSL n F) = (StatedScalars (Fin n) F).subgroupOf (StatedSL n F) := by
-  rw [← map_center_eq_statedScalars n F, Subgroup.map_center_eq]
-
 theorem commutator_statedSL_three (F : Type) [Field F] : commutator ↥(StatedSL 3 F) = ⊤ := by
   have : Group.IsPerfect (Matrix.SpecialLinearGroup (Fin 3) F) :=
-    CFSG.LinearGroups.special_linear_dimension_at_least_three_perfect (K := F) (n := 3) le_rfl
+    ClassicalModels.specialLinear_isPerfect_of_three_le (K := F) (n := 3) le_rfl
   have h : Group.IsPerfect ↥(StatedSL 3 F) :=
     Group.IsPerfect.ofSurjective (f := (specialLinearGroupEquivStatedSL 3 F).toMonoidHom)
       (specialLinearGroupEquivStatedSL 3 F).surjective
@@ -38,7 +34,7 @@ theorem card_center_statedSL_three {F : Type} [Field F] [Finite F] (hF : Nat.car
   have hP' : Nat.card (↥(StatedSL 3 F) ⧸ (StatedScalars (Fin 3) F).subgroupOf (StatedSL 3 F)) =
       20160 := hP
   rw [hS, hP'] at h
-  rw [center_statedSL_eq]
+  rw [A5.center_statedSL_eq_statedScalars]
   omega
 
 theorem sl34_central_extension {K : Type} [Group K] [Finite K] {F : Type} [Field F] [Finite F]
@@ -47,7 +43,7 @@ theorem sl34_central_extension {K : Type} [Group K] [Finite K] {F : Type} [Field
       IsPSL 3 2 2 (K ⧸ Subgroup.center K) := by
   have hmap : (Subgroup.center K).map e.toMonoidHom =
       (StatedScalars (Fin 3) F).subgroupOf (StatedSL 3 F) :=
-    (Subgroup.map_center_eq e).trans (center_statedSL_eq 3 F)
+    (Subgroup.map_center_eq e).trans (A5.center_statedSL_eq_statedScalars 3 F)
   refine ⟨?_, ?_, ?_⟩
   · have h : Group.IsPerfect ↥(StatedSL 3 F) :=
       Group.isPerfect_def.mpr (commutator_statedSL_three F)
@@ -57,7 +53,7 @@ theorem sl34_central_extension {K : Type} [Group K] [Finite K] {F : Type} [Field
   · have h1 : Nat.card ((Subgroup.center K).map e.toMonoidHom) = Nat.card (Subgroup.center K) :=
       Subgroup.card_map_of_injective (f := e.toMonoidHom) e.injective
     have h3 := card_center_statedSL_three hF
-    rw [center_statedSL_eq] at h3
+    rw [A5.center_statedSL_eq_statedScalars] at h3
     rw [← h1, hmap]
     exact h3
   · refine ⟨⟨Nat.prime_two, by norm_num, by norm_num, by decide, by decide⟩, F, inferInstance,

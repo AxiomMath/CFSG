@@ -231,7 +231,7 @@ theorem factBorelOddSL3_holds : Ch11.SecC.FactBorelOddSL3 := by
       (n := 3) (K := F)).1 Y' hUY').1
     rwa [hcuts, ← CFSG.QuasithinUnique.Setup.X7a.upperTriangular_eq_flagStabilizer] at h1
   intro y hy
-  rw [← hg, mem_normalizer_conjSubgroup, hP₀, normalizer_unitriangular]
+  rw [← hg, CGT.T75JM.mem_normalizer_conj, hP₀, normalizer_unitriangular]
   exact hY'B ((hmemY' _).mpr (by rwa [show g * (g⁻¹ * y * g) * g⁻¹ = y by group]))
 
 end CFSG.Quasithin.Vol2.KGNat

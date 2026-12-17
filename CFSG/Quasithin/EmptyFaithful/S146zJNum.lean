@@ -3,6 +3,7 @@ module
 public import CFSG.Quasithin.EmptyFaithful.S146zHOfour
 public import CFSG.Quasithin.EmptyFaithful.S146zIAlg
 public import CFSG.Quasithin.EmptyFaithful.S146zIGen
+import CFSG.Mathlib.Combinatorics.Additive.FreimanHom
 
 public section
 
@@ -13,12 +14,6 @@ open CFSG.Open CFSG.QuasithinUnique CFSG.LieType.BorelTits CFSG.Quasithin.F7 CFS
 open scoped commutatorElement Pointwise
 
 section Dih
-
-theorem two_ne_zero_zmod {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) : (2 : ZMod p) ≠ 0 := by
-  intro h
-  have h' : ((2 : ℕ) : ZMod p) = 0 := by exact_mod_cast h
-  rw [ZMod.natCast_eq_zero_iff] at h'
-  exact hp2 ((Nat.prime_dvd_prime_iff_eq hp Nat.prime_two).mp h')
 
 theorem dih_comm_invol {p : ℕ} [Fact p.Prime] (hp2 : (2 : ZMod p) ≠ 0) {a b : DihedralGroup p}
     (ha : a * a = 1) (hb : b * b = 1) (hab : a * b = b * a) : a = 1 ∨ b = 1 ∨ a = b := by
@@ -75,8 +70,8 @@ theorem IsDecP.card_Wsub_of_mIdx_eight (S : Setting146 G T M) {PQ : Subgroup G}
   have hUZ : conjClosure (VZ T M) H ≤ Subgroup.normalizer (quasithinOmegaOneCenter T : Set G) :=
     S.conjClosure_le_normalizer_Z hH
   have hUp : IsPGroup 2 (conjClosure (VZ T M) H) :=
-    isPGroup_of_isElemAbelian (S.lemma_14_5_15_two hH)
-  rw [card_Wsub h91 hi₁, card_tildeOf_eq_relIndex (Z_le_uHi T M H H₁) (hi₁.trans hUZ),
+    LocalAnalysis.GLTheoremB.isPGroup_of_isElemAbelian' (S.lemma_14_5_15_two hH)
+  rw [card_Wsub h91 hi₁, S146zU.UF3.card_tildeOf_relIndex (Z_le_uHi T M H H₁) (hi₁.trans hUZ),
     HypF98.relIndex_eq_two_pow_mIdx (hUp.to_le hi₁), hr₁]
   norm_num
 
@@ -90,11 +85,11 @@ theorem IsDecP.relIndex_inf_pCore_le_two (h : IsDecP T M H p H₀ H₁ H₂ t) (
   by_cases hB : B ≤ pCoreOf 2 H
   · rw [inf_eq_left.mpr hB, Subgroup.relIndex_self]
     norm_num
-  · obtain ⟨y, hyB, hyQ⟩ := IsConcreteLE.not_le_iff_exists.mp hB
+  · obtain ⟨y, hyB, hyQ⟩ := not_le_iff_exists_mem_notMem.mp hB
     unfold Subgroup.relIndex
     refine index_le_two_of_forall _ (⟨y, hyB⟩ : ↥B) fun z => ?_
     rw [Subgroup.mem_subgroupOf, Subgroup.mem_subgroupOf]
-    have hyz : (y : G) * z = z * y := isElemAbelian_comm hBab hyB z.2
+    have hyz : (y : G) * z = z * y := StandardType.a8nr_comm_of_mem hBab hyB z.2
     have hy₁ : y ∈ H₁ := hBH₁ hyB
     have hz₁ : (z : G) ∈ H₁ := hBH₁ z.2
     let ψ : ↥B →* DihedralGroup p := φ.comp (Subgroup.inclusion hBH₁)

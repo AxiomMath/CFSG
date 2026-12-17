@@ -18,7 +18,7 @@ theorem Sit813.odd_relIndex_inf_sGrp {V H T A L K : Subgroup G} {i : ℕ}
   have hcard := Sit813.card_inf_sGrp h
   rw [hα, Subgroup.card_bot, h.card_A_eq_four] at hcard
   have hPK : K ⊓ sGrp H T A K ≤ K := inf_le_left
-  have hNK : oTwoMod (cGrp H T) K ≤ K := oTwoMod_le_self
+  have hNK : oTwoMod (cGrp H T) K ≤ K := oTwoMod_le
   have hTN : T ⊓ oTwoMod (cGrp H T) K ≤ oTwoMod (cGrp H T) K := inf_le_right
   have e1 : (K ⊓ sGrp H T A K).relIndex K * Nat.card ↥(K ⊓ sGrp H T A K) = Nat.card ↥K := by
     simpa [inf_of_le_left hPK] using
@@ -68,8 +68,8 @@ theorem Sit813.fiveData {V H T A L K : Subgroup G} {i : ℕ} (h : Sit813 V H T i
   a_le_T := h.mem.1
   a_normV := h.a_le_normalizer_V
   a_normK := Sit813.a_le_normalizer h
-  r_le_T := Sit813.rGrp_le_T
-  r_comm := fun _t ht _k hk => (Sit813.mem_rGrp_iff.mp ht).2.2 _k hk
+  r_le_T := rGrp_le_T
+  r_comm := fun _t ht _k hk => (mem_rGrp_iff.mp ht).2.2 _k hk
   inf_le_R := fun _x hx hxT => h.mem_rGrp_of_mem_oTwoMod hx hxT
   decomp := fun _a ha => h.exists_decomp ha
   alpha := ((Sit813.isSylowIn_sup_iff h).mp h.isSylowIn_sup).1

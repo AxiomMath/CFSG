@@ -9,21 +9,6 @@ namespace CFSG.RankThree.PartTwo.Sec21.FF84.S3
 
 open Equiv Equiv.Perm Subgroup
 
-set_option maxRecDepth 200000 in
-set_option synthInstance.maxHeartbeats 400000 in
-set_option synthInstance.maxSize 1024 in
-theorem C_m1_facts : ∀ σ : P8, σ * m₁ = m₁ * σ →
-    (σ * m₂ * σ⁻¹ = m₂ ∨ σ * m₂ * σ⁻¹ = m₂⁻¹) ∧
-    (σ ^ 3 = 1 → σ ≠ 1 → σ ≠ m₁ → σ ≠ m₁ ^ 2 →
-      (σ = m₂ ∨ σ = m₂⁻¹ ∨ σ = m₁ * m₂ ∨ σ = (m₁ * m₂)⁻¹ ∨ σ = m₁ * m₂ ^ 2 ∨
-        σ = (m₁ * m₂ ^ 2)⁻¹)) ∧
-    (σ * σ = 1 → σ ≠ 1 → Equiv.Perm.sign σ = 1 →
-      (σ * (m₂ * σ * m₂⁻¹)) ^ 3 = 1 ∧ σ * (m₂ * σ * m₂⁻¹) ≠ 1) ∧
-    (σ * m₂ = m₂ * σ → ∃ i : ℕ, i < 3 ∧ ∃ j : ℕ, j < 3 ∧ ∃ k : ℕ, k < 2 ∧
-      σ = m₁ ^ i * m₂ ^ j * τ₀ ^ k) := by
-  intro σ hσ
-  exact S3A2K.facts σ hσ
-
 theorem A3_small (i j k : ℕ) (hi : i < 3) (hj : j < 3) (hk : k < 2) :
     (m₁ ^ i * m₂ ^ j * τ₀ ^ k) * (m₁ ^ i * m₂ ^ j * τ₀ ^ k) = 1 →
       m₁ ^ i * m₂ ^ j * τ₀ ^ k = 1 ∨ m₁ ^ i * m₂ ^ j * τ₀ ^ k = τ₀ := by
@@ -36,20 +21,20 @@ theorem m₂_cube : m₂ ^ 3 = 1 := by decide +kernel
 theorem cycleType_m1m2 : (m₁ * m₂).cycleType = {3} := by
   have e : m₁ * m₂ = (List.formPerm [0, 2, 1] : P8) := by decide +kernel
   have h3 : (List.formPerm [0, 2, 1] : P8).IsThreeCycle :=
-    card_support_eq_three_iff.mp (by decide +kernel)
+    card_supportFinset_eq_three_iff.mp (by decide +kernel)
   rw [e]
   exact h3.cycleType
 
 theorem cycleType_m1m2sq : (m₁ * m₂ ^ 2).cycleType = {3} := by
   have e : m₁ * m₂ ^ 2 = (List.formPerm [3, 5, 4] : P8) := by decide +kernel
   have h3 : (List.formPerm [3, 5, 4] : P8).IsThreeCycle :=
-    card_support_eq_three_iff.mp (by decide +kernel)
+    card_supportFinset_eq_three_iff.mp (by decide +kernel)
   rw [e]
   exact h3.cycleType
 
 theorem A3_centralizer_Eo (σ : P8) (h₁ : σ * m₁ = m₁ * σ) (h₂ : σ * m₂ = m₂ * σ) :
     ∃ i j k : ℕ, k < 2 ∧ σ = m₁ ^ i * m₂ ^ j * τ₀ ^ k := by
-  obtain ⟨i, _, j, _, k, hk, heq⟩ := (C_m1_facts σ h₁).2.2.2 h₂
+  obtain ⟨i, _, j, _, k, hk, heq⟩ := (S3A2K.facts σ h₁).2.2.2 h₂
   exact ⟨i, j, k, hk, heq⟩
 
 theorem A3_inv (σ : P8) (h₁ : σ * m₁ = m₁ * σ) (h₂ : σ * m₂ = m₂ * σ) (h : σ * σ = 1) :
@@ -62,7 +47,7 @@ theorem A3_inv (σ : P8) (h₁ : σ * m₁ = m₁ * σ) (h₂ : σ * m₂ = m₂
 
 theorem A4_centralizer_m₁ (σ : P8) (h : σ * m₁ = m₁ * σ) :
     σ * m₂ * σ⁻¹ = m₂ ∨ σ * m₂ * σ⁻¹ = m₂⁻¹ :=
-  (C_m1_facts σ h).1
+  (S3A2K.facts σ h).1
 
 theorem conj_fix_m₁ (y : P8) (h : y = m₂ ∨ y = m₂⁻¹) :
     ∃ g : P8, g * m₁ * g⁻¹ = m₁ ∧ g * y * g⁻¹ = m₂ := by
@@ -101,7 +86,7 @@ theorem A2_normalize (x₁ x₂ : P8) (_h₁ : x₁ ∈ A8s) (_h₂ : x₂ ∈ A
   have hne_m1 : σ₁ * x₂ * σ₁⁻¹ ≠ m₁ := fun h => hmem 1 (by rw [h, pow_one])
   have hne_m1sq : σ₁ * x₂ * σ₁⁻¹ ≠ m₁ ^ 2 := fun h => hmem 2 h
   have hy' : σ₁ * x₂ * σ₁⁻¹ = m₂ ∨ σ₁ * x₂ * σ₁⁻¹ = m₂⁻¹ := by
-    rcases (C_m1_facts _ hyc).2.1 hy3 hne1 hne_m1 hne_m1sq with h | h | h | h | h | h
+    rcases (S3A2K.facts _ hyc).2.1 hy3 hne1 hne_m1 hne_m1sq with h | h | h | h | h | h
     · exact Or.inl h
     · exact Or.inr h
     · rw [h, cycleType_m1m2] at hyct; exact absurd hyct (by decide)

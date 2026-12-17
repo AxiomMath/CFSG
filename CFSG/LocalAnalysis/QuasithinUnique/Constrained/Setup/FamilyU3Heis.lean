@@ -34,11 +34,6 @@ theorem heisGL_mul (a c a' c' : K) :
     heisGL σ a c * heisGL σ a' c' = heisGL σ (a + a') (c + c' - a * σ a') :=
   Units.ext (by rw [Units.val_mul, coe_heisGL, coe_heisGL, coe_heisGL, heisMat_mul])
 
-theorem antidiag_three' :
-    (antidiag 3 : Matrix (Fin 3) (Fin 3) K) = !![0, 0, 1; 0, 1, 0; 1, 0, 0] := by
-  ext i j
-  fin_cases i <;> fin_cases j <;> simp [antidiag]
-
 theorem heisGL_mem_SU (hσ : ∀ x, σ (σ x) = x) {a c : K} (h : c + σ c + a * σ a = 0) :
     heisGL σ a c ∈ SU σ 3 := by
   refine ⟨det_heisMat σ a c, ?_⟩

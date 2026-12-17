@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.ComponentClassification.AschbacherFactsL2Orders
 public import CFSG.LocalAnalysis.ComponentClassification.AschbacherFactsL2CaseTwo
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Section4.PSL2ReflectedTorusCard
+import CFSG.Mathlib.Algebra.Divisibility.Finite
 
 public section
 
@@ -36,7 +37,7 @@ theorem psl2_torus_of_involution {K : Type} [Field K] [Finite K]
   have hsT : s ∉ T := by
     intro hsT
     apply hst
-    have := eq_of_sq_eq_one_of_isCyclic (C := T) (u := ⟨s, hsT⟩) (w := ⟨t, htT⟩)
+    have := eq_of_sq_eq_one_of_isCyclic (C := T) (x := ⟨s, hsT⟩) (y := ⟨t, htT⟩)
       (Subtype.ext (by simpa using hs2)) (Subtype.ext (by simpa using ht2))
       (fun h => hs1 (congrArg Subtype.val h)) (fun h => ht1 (congrArg Subtype.val h))
     exact congrArg Subtype.val this

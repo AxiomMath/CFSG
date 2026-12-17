@@ -25,19 +25,6 @@ section Transport
 
 variable {G G' : Type*} [Group G] [Group G']
 
-theorem isChevTwo_congr {Y Y' : Type} [Group Y] [Group Y'] (e : Y ≃* Y') (h : IsChevTwo Y) :
-    IsChevTwo Y' := by
-  rcases h with ⟨d, hd, ⟨φ⟩⟩ | ⟨n, hn, ⟨φ⟩⟩ | ⟨d, hd, ⟨φ⟩⟩
-  · exact Or.inl ⟨d, hd, ⟨e.symm.trans φ⟩⟩
-  · exact Or.inr (Or.inl ⟨n, hn, ⟨e.symm.trans φ⟩⟩)
-  · exact Or.inr (Or.inr ⟨d, hd, ⟨e.symm.trans φ⟩⟩)
-
-theorem quasisimpleModTwoNonab_congr {A B : Type*} [Group A] [Group B] (e : A ≃* B)
-    (h : QuasisimpleModTwoNonab A) : QuasisimpleModTwoNonab B :=
-  (quasisimpleModTwoNonab_iff B).2
-    (IsQuasisimpleTwoNonab.of_mulEquiv (QuotientGroup.congr _ _ e (CFSG.pCore_map_iso 2 e))
-      ((quasisimpleModTwoNonab_iff A).1 h))
-
 theorem map_conjSub (φ : G →* G') (g : G) (X : Subgroup G) :
     (B6.conjSub g X).map φ = B6.conjSub (φ g) (X.map φ) := by
   ext y
@@ -51,13 +38,6 @@ theorem map_conjSub (φ : G →* G') (g : G) (X : Subgroup G) :
       exact hx'
     · rw [map_mul, map_mul, map_inv, hxy]
       group
-
-theorem pCoreOf_map_injective {ι : G →* G'} (hι : Function.Injective ι) (W : Subgroup G) :
-    pCoreOf 2 (W.map ι) = (pCoreOf 2 W).map ι := by
-  have h := CFSG.pCore_map_iso 2 (W.equivMapOfInjective ι hι)
-  unfold pCoreOf
-  rw [← h, Subgroup.map_map, Subgroup.map_map]
-  congr 1
 
 theorem comap_normalizer_map {ψ : G →* G'} (hψ : Function.Injective ψ) (S : Subgroup G) :
     (Subgroup.normalizer ((S.map ψ : Subgroup G') : Set G')).comap ψ =
@@ -139,26 +119,12 @@ theorem isSylowTwoOf_map_iff {φ : G →* G'} (hφ : Function.Injective φ) {S L
   rwa [show ((S.map φ).subgroupOf (L.map φ)).index = (S.subgroupOf L).index from
     Subgroup.relIndex_map_map_of_injective S L hφ] at this
 
-theorem eq_of_isSylowTwoOf_of_le [Finite G] {S T L : Subgroup G} (hS : IsSylowTwoOf S L)
-    (hST : S ≤ T) (hTL : T ≤ L) (hT : IsPGroup 2 T) : T = S := by
-  have h1 : S.relIndex T * T.relIndex L = S.relIndex L :=
-    Subgroup.relIndex_mul_relIndex S T L hST hTL
-  obtain ⟨n, hn⟩ := B6.exists_relIndex_eq_two_pow_of_isPGroup hT S
-  have hodd : ¬ 2 ∣ S.relIndex L := hS.2.2
-  have hn0 : n = 0 := by
-    by_contra hne
-    apply hodd
-    rw [← h1, hn]
-    exact Dvd.dvd.mul_right (dvd_pow_self 2 hne) _
-  rw [hn0, pow_zero] at hn
-  exact le_antisymm (Subgroup.relIndex_eq_one.1 hn) hST
-
 theorem inf_map_eq_map_inf [Finite G'] (f : G →* G') {L R : Subgroup G} (hR : IsPGroup 2 R)
     (hS : IsSylowTwoOf (R ⊓ L) L) :
     R.map f ⊓ L.map f = (R ⊓ L).map f ∧ IsSylowTwoOf (R.map f ⊓ L.map f) (L.map f) := by
   have hS' := isSylowTwoOf_map f hS
   have heq : R.map f ⊓ L.map f = (R ⊓ L).map f :=
-    eq_of_isSylowTwoOf_of_le hS' (Subgroup.map_inf_le R L f) inf_le_right
+    SmithC27.sylow_eq_of_le_of_isPGroup hS' (Subgroup.map_inf_le R L f) inf_le_right
       ((hR.map f).to_le inf_le_left)
   exact ⟨heq, heq ▸ hS'⟩
 
@@ -194,12 +160,12 @@ theorem gOrbConcl_map [Finite G] {ι : G →* G'} (hι : Function.Injective ι) 
     have hrP' : r ∉ Subgroup.normalizer (P : Set G) := fun hn =>
       hrP (Subgroup.le_normalizer_map ι ⟨r, hn, rfl⟩)
     have h1 := Subgroup.map_mono (f := ι) (hcomm r hr hrP')
-    rw [Subgroup.map_commutator, map_conjSub, ← pCoreOf_map_injective hι] at h1
+    rw [Subgroup.map_commutator, map_conjSub, ← H13.NQCore.pCoreOf_map_of_injective hι] at h1
     exact h1
   · right
     right
     rw [← map_twoResidual ι W₁]
-    exact quasisimpleModTwoNonab_congr (Subgroup.equivMapOfInjective _ ι hι) h
+    exact quasisimpleModTwoNonab_of_mulEquiv_self (Subgroup.equivMapOfInjective _ ι hι) h
 
 end Concl
 

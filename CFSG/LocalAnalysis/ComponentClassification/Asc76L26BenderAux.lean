@@ -22,7 +22,7 @@ theorem card_sylow_of_isBender (hX : fusionIsBenderGroup X) (T : Sylow 2 X) :
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   rcases hX with ⟨f, hf, ⟨e⟩⟩ | ⟨f, hf, ⟨e⟩⟩ | ⟨a, ha, ⟨e⟩⟩
   · have : Finite PSL(2, GaloisField 2 f) := Finite.of_surjective e e.surjective
-    have hB := CFSG.Milestones.ctgms_bender_1971_even_rank_one_model_and_strong_embedding_input_1
+    have hB := Open.bender_psl2_borel_full
       f hf
     obtain ⟨R⟩ := (inferInstance : Nonempty (Sylow 2 PSL(2, GaloisField 2 f)))
     obtain ⟨-, -, -, hRcard⟩ := benderBorel_sylowCenter hB R
@@ -39,7 +39,7 @@ theorem isSzOrU3_or_abelian (hX : fusionIsBenderGroup X) :
   · right
     intro T
     have : Finite PSL(2, GaloisField 2 f) := Finite.of_surjective e e.surjective
-    have hB := (CFSG.Milestones.ctgms_bender_1971_even_rank_one_model_and_strong_embedding_input_1
+    have hB := (Open.bender_psl2_borel_full
       f hf).map_mulEquiv e.symm
     obtain ⟨-, -, hZcard, hTcard⟩ := benderBorel_sylowCenter hB T
     exact le_sylowCenter_of_card (by rw [hZcard, hTcard, pow_one])
@@ -101,8 +101,8 @@ theorem exists_sq_mem_centralizer (hK : fusionIsBenderGroup K) (P : Sylow 2 Y) {
       rw [sq, sq]
       group
     rw [e]
-    exact mul_mem (mul_mem (mem_sup_left (T.inv_mem hrT))
-      (mem_sup_left (conj_mem_inf hy (T.inv_mem hrT)))) hy2
+    exact mul_mem (mul_mem (Subgroup.mem_sup_left (T.inv_mem hrT))
+      (Subgroup.mem_sup_left (conj_mem_inf hy (T.inv_mem hrT)))) hy2
   obtain ⟨t₂, ht₂, c₂, hc₂, he⟩ := mem_sup_of_normal_right.mp hsq
   have ht₂K : t₂ ∈ K := (mem_inf.mp ht₂).2
   have hβ2 : MulAut.conjNormal (((r : Y)⁻¹ * y) ^ 2) = MulAut.conj (⟨t₂, ht₂K⟩ : K) := by

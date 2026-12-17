@@ -141,13 +141,13 @@ theorem pow_off {t : List ℤ} {k : ℕ} (ht : ∀ d < 6, d ≠ k → d ≠ 3 �
 theorem z0_eq : z 0 = 1 := by
   have t := zprod_target gg_comm 6 [4, -10, -3, 0, 5] rhos rhos_one [1, 0, 0, 3, -3, 0]
     (by decide +kernel)
-  rw [zprod_eq_single (k := 0) (by omega) (by rfl) (pow_off (by decide))] at t
+  rw [CFSG.Certificates.LabZ.zprod_eq_single (k := 0) (by omega) (by rfl) (pow_off (by decide))] at t
   rw [← gg_rel (by omega), t]
 
 theorem z1_eq : z 1 = 1 := by
   have t := zprod_target gg_comm 6 [-7, 2, 1, 0, -2] rhos rhos_one [0, 1, 0, 5, 6, 0]
     (by decide +kernel)
-  rw [zprod_eq_single (k := 1) (by omega) (by rfl) (pow_off (by decide))] at t
+  rw [CFSG.Certificates.LabZ.zprod_eq_single (k := 1) (by omega) (by rfl) (pow_off (by decide))] at t
   rw [← gg_rel (by omega), t]
 
 theorem z2_sq : z 2 ^ 2 = 1 := by

@@ -136,3 +136,15 @@ theorem eq_uvec {c : ShortIdx} {v : Fin 24 → ℤ} (hv : v ∈ minVecs)
     exact hne (toLex.injective (le_antisymm hle hleu))
 
 end CFSG.Monster.Griess
+
+end
+
+namespace CFSG.Monster.Griess
+open CFSG.Monster
+open CFSG.Monster.Code
+open CFSG.Monster.Spin
+
+public theorem coordOf_spinEquiv (x : SpinCoord) : coordOf (spinEquiv x) = (x.a, x.δ) :=
+  congrArg (fun y : SpinCoord => (y.a, y.δ)) (spinEquiv.symm_apply_apply x)
+
+end CFSG.Monster.Griess

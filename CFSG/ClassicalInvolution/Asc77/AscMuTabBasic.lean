@@ -89,7 +89,7 @@ theorem exists_rep_of_member_U (hP : PartIHyp p f Ω) (hW : W ∈ WSet Ω) (K U 
     ∃ g : G, ∀ i, ∃ ρ : Rep Ω W, ρ.K = conjSub g (K i) := by
   obtain ⟨S₀, hS₀⟩ := hQ.exists_le_sylow
   obtain ⟨S, hWS⟩ := exists_sylow_ge_of_mem_WSet hW
-  obtain ⟨g, hg⟩ := exists_conjSub_eq_of_sylow S₀ S
+  obtain ⟨g, hg⟩ := AscP1Nine3.exists_conjSub_eq_sylow S₀ S
   refine ⟨g, fun i => ?_⟩
   have hUi : conjSub g (U i) ≤ (S : Subgroup G) := by
     have := conjSub_mono (n := g) ((hUQ i).trans hS₀)

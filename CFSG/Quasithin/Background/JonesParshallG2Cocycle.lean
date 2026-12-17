@@ -161,3 +161,45 @@ theorem fG_g2Y (b : Fin 3 → F) : fG (g2Y b) = q6 0 0 0 (b 0) (b 1) (b 2) := by
   apply q6_congr <;> simp
 
 end CFSG.Quasithin.JonesParshall
+
+end
+
+namespace CFSG.Quasithin.B5.G2D
+open CFSG.Quasithin
+open CFSG.Quasithin.JonesParshall
+variable {F : Type} [Field F]
+
+public theorem bilQ_comm (w w' : Ix3 → F) : bilQ w w' = bilQ w' w := by
+  simp only [bilQ]
+  ring
+
+end CFSG.Quasithin.B5.G2D
+
+namespace CFSG.Quasithin.G11.Harris.G2
+open CFSG.Quasithin.JonesParshall
+variable {K : Type} [Field K]
+
+public theorem eq_zero_of_bilQ {z : Ix3 → K} (h : ∀ w, bilQ z w = 0) : z = 0 :=
+  eq_of_bilQ fun w => by rw [h, show bilQ (0 : Ix3 → K) w = 0 by simp [bilQ]]
+
+end CFSG.Quasithin.G11.Harris.G2
+
+namespace CFSG.Quasithin.B5.G2D
+open CFSG.Quasithin
+open CFSG.Quasithin.JonesParshall
+variable {F : Type} [Field F]
+
+public theorem bilQ_add_right (w x x' : Ix3 → F) : bilQ w (x + x') = bilQ w x + bilQ w x' := by
+  rw [bilQ_comm, bilQ_add_left, bilQ_comm x, bilQ_comm x']
+
+end CFSG.Quasithin.B5.G2D
+
+namespace CFSG.Quasithin.B5.G2D
+open CFSG.Quasithin
+open CFSG.Quasithin.JonesParshall
+variable {F : Type} [Field F]
+
+public theorem bilQ_smul_right (c : F) (w x : Ix3 → F) : bilQ w (c • x) = c * bilQ w x := by
+  rw [bilQ_comm, bilQ_smul_left, bilQ_comm]
+
+end CFSG.Quasithin.B5.G2D

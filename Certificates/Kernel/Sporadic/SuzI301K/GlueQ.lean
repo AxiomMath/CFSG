@@ -5,6 +5,9 @@ public import CFSG.Certificates.Kernel.B0SuzK.Glue
 public import CFSG.Certificates.Kernel.SuzI301LinSound
 public import CFSG.Certificates.Kernel.LinRep.CheckSound
 public import Certificates.Kernel.Sporadic.SuzI301K.Words
+import CFSG.Mathlib.Data.Nat.Init
+import CFSG.Shared.Init.Data.Nat.Bitwise.Lemmas
+import CFSG.Shared.Mathlib.Algebra.Group.Nat.Defs_2
 
 public section
 
@@ -37,14 +40,14 @@ theorem qe_eq {j : Nat} (hj : j < 128) : qElts[j]! = unpack 1782 11 (SuzB0QE j) 
   rw [getElem!_pos _ j (by simpa using hj), Array.getElem_ofFn]
   dsimp only
   unfold tPow
-  rw [hqs, tPow_unpack B0Suz.t_eq, compA_PP hPQP (PP_tPowK hT _), hQE j hj, shiftRight_one_eq,
-    land_one_eq]
+  rw [hqs, tPow_unpack B0Suz.t_eq, compA_PP hPQP (PP_tPowK hT _), hQE j hj, CFSG.KC.SlpM.chk_shr,
+    CFSG.KC.SlpM.chk_land]
   rfl
 
 theorem pQE {j : Nat} (hj : j < 128) : PP 1782 11 (SuzB0QE j) := by
   obtain ⟨hT, -, -, hQ, hQP, hQE⟩ := baseK_facts B0Suz.kBase
   have hP : ∀ i < 6, PP 1782 11 (SuzB0Q.F i) := fun i hi => (hQ i hi).1
-  rw [hQE j hj, hQP _ (by rw [shiftRight_one_eq]; omega)]
+  rw [hQE j hj, hQP _ (by rw [CFSG.KC.SlpM.chk_shr]; omega)]
   exact (qProdK_spec hP (fun i hi => B0Suz.q_eq hi) _).1.mul (PP_tPowK hT _)
 
 theorem qe_dist {j j' : Nat} (hj : j < 128) (hj' : j' < 128) (h : j ≠ j') :
@@ -87,12 +90,12 @@ theorem qIdx_eq {C : Nat} {Jf : Nat → Nat} (hC : permB 1782 11 C = true)
   obtain ⟨hlt, hb⟩ := band e
   have hJ : Jf i < 128 := Nat.blt_eq.mp hlt
   have hq' : permB 1782 11 (SuzB0Q.F i) = true := permB_of_pp (pQ hi)
-  have hi' := permB_pinvS hw hC
+  have hi' := CFSG.KC.Wit3.permB_inv CertificateChecks.KernelSuzPump.hw hC
   have hc : conj1782 (unpack 1782 11 C) (invCand 1782 (unpack 1782 11 C)) (qArr i) =
       qElts[Jf i]! := by
     unfold conj1782
-    rw [B0Suz.q_eq hi, invCand_PP (pp_of_permB hw hC), comp_unpack' hw hq' hi',
-      comp_unpack' hw hC (permB_pcomp hw hq' hi'), qe_eq hJ, ← Nat.eq_of_beq_eq_true hb]
+    rw [B0Suz.q_eq hi, invCand_PP (pp_of_permB CertificateChecks.KernelSuzPump.hw hC), comp_unpack' CertificateChecks.KernelSuzPump.hw hq' hi',
+      comp_unpack' CertificateChecks.KernelSuzPump.hw hC (CFSG.KC.Wit3.permB_mul CertificateChecks.KernelSuzPump.hw hq' hi'), qe_eq hJ, ← Nat.eq_of_beq_eq_true hb]
     rfl
   have hself : eqA 1782 qElts[Jf i]! qElts[Jf i]! = true := by
     rw [qe_eq hJ, eqA_PP (pQE hJ) (pQE hJ)]
@@ -119,41 +122,36 @@ theorem mat64_J {C : Nat} {Jf : Nat → Nat} (hC : permB 1782 11 C = true)
   rw [CFSG.KC.SuzI301Lin.mat64_eq]
   exact CFSG.KC.LinRepSound.linTab_congr fun i hi => by rw [(qIdx_eq hC hk hi).1]
 
-theorem crdD : crdK (SuzHS.F 1) SuzB0Q.F SuzB0QE (J 0) = true := kCrdD
-theorem crdB2 : crdK (SuzHS.F 2) SuzB0Q.F SuzB0QE (J 1) = true := kCrdB2
-theorem crdB3 : crdK (SuzHS.F 3) SuzB0Q.F SuzB0QE (J 2) = true := kCrdB3
-theorem crdT : crdK TAU SuzB0Q.F SuzB0QE (J 3) = true := kCrdT
-
 theorem coords_facts : coordsOK (sD ()) = true ∧ coordsOK (sB2 ()) = true ∧
     coordsOK (sB3 ()) = true ∧ coordsOK (sTau ()) = true := by
   rw [d_eq, b2_eq, b3_eq, tau_eq]
-  exact ⟨coords_of pD crdD, coords_of pB2 crdB2, coords_of pB3 crdB3, coords_of pTAU crdT⟩
+  exact ⟨coords_of pD CertificateChecks.KernelSpor.SuzI301K.kCrdD, coords_of pB2 CertificateChecks.KernelSpor.SuzI301K.kCrdB2, coords_of pB3 CertificateChecks.KernelSpor.SuzI301K.kCrdB3, coords_of pTAU CertificateChecks.KernelSpor.SuzI301K.kCrdT⟩
 
 theorem mat64_D : mat64 (sD ()) = CFSG.KC.LinRepSound.linTab (fun i => J 0 i / 2) := by
   rw [d_eq]
-  exact mat64_J pD crdD
+  exact mat64_J pD CertificateChecks.KernelSpor.SuzI301K.kCrdD
 
 theorem mat64_B2 : mat64 (sB2 ()) = CFSG.KC.LinRepSound.linTab (fun i => J 1 i / 2) := by
   rw [b2_eq]
-  exact mat64_J pB2 crdB2
+  exact mat64_J pB2 CertificateChecks.KernelSpor.SuzI301K.kCrdB2
 
 theorem mat64_B3 : mat64 (sB3 ()) = CFSG.KC.LinRepSound.linTab (fun i => J 2 i / 2) := by
   rw [b3_eq]
-  exact mat64_J pB3 crdB3
+  exact mat64_J pB3 CertificateChecks.KernelSpor.SuzI301K.kCrdB3
 
 theorem mat64_T : mat64 (sTau ()) = CFSG.KC.LinRepSound.linTab (fun i => J 3 i / 2) := by
   rw [tau_eq]
-  exact mat64_J pTAU crdT
+  exact mat64_J pTAU CertificateChecks.KernelSpor.SuzI301K.kCrdT
 
 theorem J_lt {c i : Nat} (hc : c < 4) (hi : i < 6) : J c i < 128 := by
   have h : ∀ c < 4, crdK (match c with | 0 => SuzHS.F 1 | 1 => SuzHS.F 2 | 2 => SuzHS.F 3 | _ => TAU)
       SuzB0Q.F SuzB0QE (J c) = true := by
     intro c hc
     interval_cases c
-    · exact crdD
-    · exact crdB2
-    · exact crdB3
-    · exact crdT
+    · exact CertificateChecks.KernelSpor.SuzI301K.kCrdD
+    · exact CertificateChecks.KernelSpor.SuzI301K.kCrdB2
+    · exact CertificateChecks.KernelSpor.SuzI301K.kCrdB3
+    · exact CertificateChecks.KernelSpor.SuzI301K.kCrdT
   have e := allN_spec (h c hc) i hi
   beta_reduce at e
   exact Nat.blt_eq.mp (band e).1
@@ -167,7 +165,7 @@ theorem cw_col {c i : Nat} (hc : c < 4) (hi : i < 6) :
   have hw := Nat.eq_of_beq_eq_true e
   have hl : ∀ k < 6, hq CFSG.KD.SuzI301.QJ (Nat.add (Nat.mul 6 c) k) < 64 := fun k hk => by
     unfold hq
-    rw [shiftRight_one_eq]
+    rw [CFSG.KC.SlpM.chk_shr]
     have := J_lt hc hk
     unfold J at this
     omega
@@ -176,7 +174,7 @@ theorem cw_col {c i : Nat} (hc : c < 4) (hi : i < 6) :
     (hl 5 (by norm_num))
   have hJ : ∀ k, hq CFSG.KD.SuzI301.QJ (Nat.add (Nat.mul 6 c) k) = J c k / 2 := fun k => by
     unfold hq J
-    rw [shiftRight_one_eq]
+    rw [CFSG.KC.SlpM.chk_shr]
   rw [hw]
   rcases CFSG.KC.LinRepSound.six_cases hi with rfl | rfl | rfl | rfl | rfl | rfl
   · rw [← hJ 0]

@@ -8,6 +8,8 @@ public import CFSG.HardMathSupport.Cooperstein.Coordinator.TwE6.OffenderOut
 public import CFSG.HardMathSupport.Cooperstein.Coordinator.TwE6.RedArith
 public import CFSG.HardMathSupport.Cooperstein.Coordinator.FFExcFamilies
 public import CFSG.Monster.B.TwoA.Census.PermClasses
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.Shared.Mathlib.RepresentationTheory.Irreducible
 
 set_option linter.unusedSectionVars false
 set_option linter.unusedVariables false

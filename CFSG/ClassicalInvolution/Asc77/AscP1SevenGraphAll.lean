@@ -14,20 +14,6 @@ section Conj
 
 variable {G : Type} [Group G] {Ω : Set (Subgroup G)}
 
-theorem mem_dComp_conjSub (hΩ : ConjInvariant Ω) {K J : Subgroup G} (h : J ∈ dComp Ω K) (g : G) :
-    conjSub g J ∈ dComp Ω (conjSub g K) := by
-  have h' : Relation.ReflTransGen (fun M N : Subgroup G => N ∈ Ω ∧ Disconnected.dAdj Ω M N) K J :=
-    h
-  clear h
-  show Relation.ReflTransGen (fun M N : Subgroup G => N ∈ Ω ∧ Disconnected.dAdj Ω M N) _ _
-  induction h' with
-  | refl => exact Relation.ReflTransGen.refl
-  | @tail b c _ hbc ih =>
-    refine Relation.ReflTransGen.tail ih ⟨hΩ g c hbc.1, ?_⟩
-    rcases hbc.2 with h | h
-    · exact Or.inl (omegaNbr_conj hΩ h g)
-    · exact Or.inr (omegaNbr_conj hΩ h g)
-
 end Conj
 
 section Existence
@@ -42,14 +28,14 @@ theorem mem_DSet_of_le_sylow (hp : p ≠ 2) (hq : 5 ≤ p ^ f) (hΩ : HypOmegaMo
   have hηS : ∀ V ∈ η, V ≤ (S : Subgroup G) := fun V hV =>
     (hWη ▸ le_iSup₂ (f := fun U (_ : U ∈ η) => U) V hV : V ≤ W).trans hWS
   refine ⟨hR, ?_⟩
-  have := le_normalizer_biSup_of_acts ((l6_10_proved p f hp hq G Ω hΩ S η hηG hηS).1 R hR hRS)
+  have := RouteD.TWT4.le_normalizer_iSup_of_forall ((l6_10_proved p f hp hq G Ω hΩ S η hηG hηS).1 R hR hRS)
   rwa [← hWη] at this
 
 theorem exists_conj_mem_DSet (hp : p ≠ 2) (hq : 5 ≤ p ^ f) (hΩ : HypOmegaMod p f Ω)
     (hW : W ∈ WSet Ω) (S : Sylow 2 G) :
     ∃ g : G, ∀ R ∈ RSet Ω, R ≤ (S : Subgroup G) → conjSub g R ∈ DSet Ω W := by
   obtain ⟨S', hWS'⟩ := exists_sylow_ge_of_mem_WSet hW
-  obtain ⟨g, hg⟩ := exists_conjSub_eq_of_sylow S S'
+  obtain ⟨g, hg⟩ := AscP1Nine3.exists_conjSub_eq_sylow S S'
   refine ⟨g, fun R hR hRS => ?_⟩
   refine mem_DSet_of_le_sylow hp hq hΩ hW hWS' (RSet.conj hΩ.conjInvariant hR g) ?_
   rw [← hg]
@@ -108,7 +94,7 @@ theorem not_connected_of_dComp_ne (hp : p ≠ 2) (hq : 5 ≤ p ^ f) (hΩ : HypOm
     {K : Subgroup G} (hK : K ∈ Ω) (hne : dComp Ω K ≠ dstarComp Ω K) : ¬ DbarConnected Ω W := by
   intro hconn
   obtain ⟨K₁, hK₁d, J₁, hJ₁, hJ₁n⟩ := exists_boundary_of_dComp_ne hp hq hΩ hK hne
-  have hK₁ : K₁ ∈ Ω := mem_of_mem_dComp' hK hK₁d
+  have hK₁ : K₁ ∈ Ω := T7A.mem_of_mem_dComp hK hK₁d
   obtain ⟨hJ₁Ω, -, U, hU, hUJ₁, hUN⟩ := hJ₁
   have hU2 : IsPGroup 2 U := hΩ.isPGroup_of_mem_USet hp hU
   obtain ⟨R, hRK, hRU⟩ := T3.exists_sylow_normalized hU2 hUN
@@ -116,7 +102,7 @@ theorem not_connected_of_dComp_ne (hp : p ≠ 2) (hq : 5 ≤ p ^ f) (hΩ : HypOm
     mem_normalizer_iff_conjSub_eq.mpr (hRU u hu)
   obtain ⟨S₁, hS₁⟩ := (hU2.to_sup_of_normal_right' hRK.2.1 hUR).exists_le_sylow
   obtain ⟨S, hWS⟩ := exists_sylow_ge_of_mem_WSet hW
-  obtain ⟨g, hg⟩ := exists_conjSub_eq_of_sylow S₁ S
+  obtain ⟨g, hg⟩ := AscP1Nine3.exists_conjSub_eq_sylow S₁ S
   have hUS : conjSub g U ≤ (S : Subgroup G) := by
     have := conjSub_mono (n := g) (le_sup_left.trans hS₁)
     rwa [hg] at this

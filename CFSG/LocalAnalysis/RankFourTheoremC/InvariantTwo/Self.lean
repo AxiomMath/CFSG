@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.RankFourTheoremC.InvariantTwo.Sylow
 import CFSG.LocalAnalysis.RankThreeTheoremC.Bal3Lemma2_2Self
 import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Section2.NormalizerLeNormalizerCentralizer
 import CFSG.ThirdParty.QiuzhenCFSG.FeitThompson.BGsection1.CentralizerLemmas
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -27,7 +28,7 @@ theorem ObstructionSetting.inf_centralizer_le_self (hS : ObstructionSetting G)
   have hDP : D ≤ (P : Subgroup G) := hext.obstruction.2.1
   have hCM : centralizer (D : Set G) ≤ M :=
     (centralizer_le (Set.singleton_subset_iff.mpr hzD)).trans
-      ((centralizer_singleton_le_normalizer_zpowers z).trans hN₀M)
+      ((ggCentralizer_le_normalizer_zpowers z).trans hN₀M)
   have hCp : ∀ y ∈ centralizer (D : Set G), y ^ p = 1 → y ∈ D := fun y hyC hyp =>
     hS.mem_of_mem_centralizer_of_isMulCommutative hD1 hp hext hDab hCM hyC hyp
   have hDC : D ≤ centralizer (D : Set G) := le_centralizer_iff_isMulCommutative.mpr hDab
@@ -41,10 +42,10 @@ theorem ObstructionSetting.inf_centralizer_le_self (hS : ObstructionSetting G)
   have hsyl : CFSG.ABGLocalTools.IsSylowOf p S (centralizer (D : Set G)) := by
     have hN := hS.isSylowOf_normalizer_inf hD1 hp hext hPD hDab hCM hzD hz1 hzc hN₀M
     have hC := hN.inf_of_le_normalizer hCN
-      (CFSG.GorensteinWalter.normalizer_le_normalizer_centralizer_subgroup D)
+      (normalizer_le_centralizer_normalizer D)
     rwa [inf_assoc, inf_eq_right.mpr hCN] at hC
   by_contra hSnD
-  obtain ⟨s, hsS, hsD⟩ := IsConcreteLE.not_le_iff_exists.mp hSnD
+  obtain ⟨s, hsS, hsD⟩ := not_le_iff_exists_mem_notMem.mp hSnD
   obtain ⟨y, hyD, hy1, hyW⟩ := exists_ne_one_mem_inf_pPowerSubgroup hSp hSD hsS hsD
   have hDW : D ≤ pPowerSubgroup p S := by
     have hN := normalizer_le_normalizer_inf_pPowerSubgroup hsyl hDS hDe.2 hSD

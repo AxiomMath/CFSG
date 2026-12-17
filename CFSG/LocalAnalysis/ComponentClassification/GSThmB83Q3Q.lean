@@ -2,6 +2,10 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.GSThmB83Q3Data
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.CardSupOfDisjointNormalizer
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -15,22 +19,6 @@ theorem subgroupOf_sup_of_le {G : Type*} [Group G] {A B M : Subgroup G} (hA : A 
   apply map_injective M.subtype_injective
   rw [Subgroup.map_sup, map_subgroupOf_eq_of_le (sup_le hA hB), map_subgroupOf_eq_of_le hA,
     map_subgroupOf_eq_of_le hB]
-
-theorem zpowers_subgroupOf {G : Type*} [Group G] {M : Subgroup G} {x : G} (hx : x ∈ M) :
-    (zpowers x).subgroupOf M = zpowers (⟨x, hx⟩ : M) := by
-  apply map_injective M.subtype_injective
-  rw [map_subgroupOf_eq_of_le (zpowers_le.mpr hx), MonoidHom.map_zpowers]
-  rfl
-
-theorem mem_zpowers_two {G : Type*} [Group G] {b y : G} (hb : orderOf b = 2)
-    (hy : y ∈ zpowers b) : y = 1 ∨ y = b := by
-  obtain ⟨k, rfl⟩ := mem_zpowers_iff.mp hy
-  rw [← zpow_mod_orderOf, hb]
-  rcases Int.emod_two_eq_zero_or_one k with h0 | h1
-  · left
-    rw [Nat.cast_ofNat, h0, zpow_zero]
-  · right
-    rw [Nat.cast_ofNat, h1, zpow_one]
 
 namespace Hyp52
 
@@ -101,7 +89,7 @@ theorem isPGroup_RM : IsPGroup 2 d.RM := by
 
 theorem Q1_le_RM : h.Q ⊓ h.M3 ≤ d.RM := le_sup_left.trans d.Q1g_le
 
-theorem g_mem_RM : d.g ∈ d.RM := d.Q1g_le (mem_sup_right (mem_zpowers _))
+theorem g_mem_RM : d.g ∈ d.RM := d.Q1g_le (Subgroup.mem_sup_right (mem_zpowers _))
 
 theorem rho_inj (hCF1 : CFSec8Simple) (hCF2 : CFSec8InnerCentralizer) {u v : X} (hu : u ∈ d.RM)
     (hv : v ∈ d.RM) (huv : H.rho ⟨u, d.RM_le hu⟩ = H.rho ⟨v, d.RM_le hv⟩) : u = v := by
@@ -169,7 +157,7 @@ theorem Q1_eq (hCF1 : CFSec8Simple) (hCF2 : CFSec8InnerCentralizer) (hq : h.IsQ3
     rw [subgroupOf_sup_of_le (sup_le H.D_le_M3 (zpowers_le.mpr d.tau_mem.2))
         (zpowers_le.mpr h.a_mem_M3),
       subgroupOf_sup_of_le H.D_le_M3 (zpowers_le.mpr d.tau_mem.2),
-      zpowers_subgroupOf d.tau_mem.2, zpowers_subgroupOf h.a_mem_M3, Subgroup.map_sup,
+      zpowers_subgroupOf_eq d.tau_mem.2, zpowers_subgroupOf_eq h.a_mem_M3, Subgroup.map_sup,
       Subgroup.map_sup, MonoidHom.map_zpowers, MonoidHom.map_zpowers, d.rho_tau, H.rho_aM,
       H.map_D_eq hq hCF1 hCF2 hL0, ← d.c_Q, ← d.c_a]
     exact d.c_props.Q_eq.symm
@@ -261,7 +249,7 @@ theorem B_le_centralizer_Q : h.B ≤ centralizer (h.Q : Set X) := by
 
 theorem card_Q (hCF1 : CFSec8Simple) (hCF2 : CFSec8InnerCentralizer) : Nat.card h.Q = 64 := by
   have hB : h.B ≤ normalizer ((h.Q ⊓ h.M3 : Subgroup X) : Set X) := by
-    refine le_normalizer_of_conj fun y hy w hw => ?_
+    refine LocalAnalysis.EvenBN.G2.le_normalizer_of_conj_mem fun y hy w hw => ?_
     have hc := mem_centralizer_iff.mp (d.B_le_centralizer_Q hy) w hw.1
     rw [← hc, mul_inv_cancel_right]
     exact hw
@@ -269,7 +257,7 @@ theorem card_Q (hCF1 : CFSec8Simple) (hCF2 : CFSec8InnerCentralizer) : Nat.card 
     rw [disjoint_iff]
     refine eq_bot_iff.mpr fun y hy => ?_
     obtain ⟨hy1, hy2⟩ := hy
-    rcases mem_zpowers_two d.b_ord (d.B_eq ▸ hy2) with h1 | h1
+    rcases ProperTwoGeneratedCore.involution_zpowers_elements d.b_ord (d.B_eq ▸ hy2) with h1 | h1
     · rw [h1]
       exact one_mem _
     · exact absurd (h1 ▸ hy1.2) (d.b_not_mem_M3 hCF1 hCF2)
@@ -283,11 +271,11 @@ theorem g_norm_Q : d.g ∈ normalizer (h.Q : Set X) := by
   have hgb : d.g * d.b = d.b * d.g := mem_centralizer_singleton_iff.mp (d.K_le_centralizer_b d.g_K)
   have hgB : d.g ∈ normalizer (h.B : Set X) := by
     rw [d.B_eq]
-    refine mem_normalizer_of_conjugate_eq ?_
-    rw [Eight.conjugate_zpowers_eq, show d.g⁻¹ * d.b * d.g = d.b by rw [mul_assoc, ← hgb,
+    refine LocalAnalysis.SteinbergBV.ConstantRank.mem_normalizer_of_conjugate_eq ?_
+    rw [ASVolI.RuChoice.fx_conjugate_zpowers, show d.g⁻¹ * d.b * d.g = d.b by rw [mul_assoc, ← hgb,
       inv_mul_cancel_left]]
-  refine mem_normalizer_of_conjugate_eq ?_
-  rw [d.Q_eq_sup, conjugate_sup, conjugate_eq_of_mem_normalizer d.g_norm,
+  refine LocalAnalysis.SteinbergBV.ConstantRank.mem_normalizer_of_conjugate_eq ?_
+  rw [d.Q_eq_sup, SeitzReduction.F4Pilot.conjugate_sup_eq_sup_conjugate, conjugate_eq_of_mem_normalizer d.g_norm,
     conjugate_eq_of_mem_normalizer hgB]
 
 theorem tau_ne_one : d.tau ≠ 1 := by
@@ -303,18 +291,18 @@ theorem tau_ne_one : d.tau ≠ 1 := by
   have h2 : IsPGroup 2 ↥(h.Q ⊔ zpowers d.g) :=
     isPGroup_sup_zpowers h.sec8_isPGroup_Q d.g_norm_Q d.g_sq
   have h3 := eq_of_sylow_of_le hQS le_sup_left (sup_le hQY (zpowers_le.mpr ⟨hgC, hgN⟩)) h2
-  exact d.g_not_mem (h3 ▸ mem_sup_right (mem_zpowers d.g))
+  exact d.g_not_mem (h3 ▸ Subgroup.mem_sup_right (mem_zpowers d.g))
 
 theorem card_S (hCF1 : CFSec8Simple) (hCF2 : CFSec8InnerCentralizer) : Nat.card h.S = 128 := by
   have h1 := card_mul_index ((centralizer ({d.b} : Set X)).subgroupOf h.S)
-  rw [d.index_Q, Six.card_subgroupOf_eq, inf_comm, ← d.Q_eq, d.card_Q hCF1 hCF2] at h1
+  rw [d.index_Q, natCard_subgroupOf_eq_inf, inf_comm, ← d.Q_eq, d.card_Q hCF1 hCF2] at h1
   omega
 
 theorem card_D (hq : h.IsQ3) (hCF1 : CFSec8Simple) (hCF2 : CFSec8InnerCentralizer)
     (hL0 : CFQ3L0) : Nat.card h.D = 8 := by
   have hker := H.not_two_dvd_card_ker_modelHom hCF1 hCF2
   have hD2 : IsPGroup 2 (h.D.subgroupOf h.M3) :=
-    ((Six.isPGroup_S h).to_le inf_le_left : IsPGroup 2 h.D).comap_subtype
+    ((isPGroup_S_aux h).to_le inf_le_left : IsPGroup 2 h.D).comap_subtype
   have h1 := d.c_props.card_D.1
   rw [Cat8.Q3Conf.D, d.c_Q, d.c_a, ← H.map_D_eq hq hCF1 hCF2 hL0,
     Eight.card_map_of_isPGroup hker hD2, ← card_map_of_injective h.M3.subtype_injective,
@@ -331,8 +319,8 @@ theorem tau_ne_z (hq : h.IsQ3) (hCF1 : CFSec8Simple) (hCF2 : CFSec8InnerCentrali
   rw [sup_eq_left.mpr hle] at h1
   have haN : zpowers h.a ≤ normalizer (h.D : Set X) := by
     rw [zpowers_le]
-    refine le_normalizer_of_conj (N := zpowers h.a) (fun y hy w hw => ?_) (mem_zpowers h.a)
-    rcases mem_zpowers_two h.orderOf_a hy with rfl | rfl
+    refine LocalAnalysis.EvenBN.G2.le_normalizer_of_conj_mem (X := zpowers h.a) (fun y hy w hw => ?_) (mem_zpowers h.a)
+    rcases ProperTwoGeneratedCore.involution_zpowers_elements h.orderOf_a hy with rfl | rfl
     · rw [one_mul, inv_one, mul_one]
       exact hw
     · rw [← H.comm_a_of_mem_Q (h.sec8_D_le_Q hw), mul_inv_cancel_right]
@@ -340,7 +328,7 @@ theorem tau_ne_z (hq : h.IsQ3) (hCF1 : CFSec8Simple) (hCF2 : CFSec8InnerCentrali
   have hdisj : Disjoint h.D (zpowers h.a) := by
     rw [disjoint_iff]
     refine eq_bot_iff.mpr fun y hy => ?_
-    rcases mem_zpowers_two h.orderOf_a hy.2 with rfl | rfl
+    rcases ProperTwoGeneratedCore.involution_zpowers_elements h.orderOf_a hy.2 with rfl | rfl
     · exact one_mem _
     · exact absurd (H.fixedLayer_le_K (h.D_le_JB hy.1)) (H.a_not_mem_K hCF1 hCF2)
   have h2 := GorensteinWalter.card_sup_eq_mul_of_disjoint_of_le_normalizer _ _ haN hdisj

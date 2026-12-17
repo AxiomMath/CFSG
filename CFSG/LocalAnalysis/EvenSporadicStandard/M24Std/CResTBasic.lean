@@ -39,6 +39,7 @@ public import Mathlib.Tactic.NormNum.RealSqrt
 public import Mathlib.Tactic.Polynomial.Basic
 public import Mathlib.Tactic.ReduceModChar
 public import Mathlib.Topology.Sheaves.Init
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -157,35 +158,6 @@ theorem commutator_comap_alt_six (σ : K →* Equiv.Perm (Fin 6)) (hσ : Functio
   rw [this]
   exact mul_mem hd (hZD hker)
 
-theorem le_center_of_cyclic_normal {G : Type*} [Group G] (hG : commutator G = ⊤) {Z : Subgroup G}
-    [Z.Normal] [IsCyclic Z] : Z ≤ center G := by
-  let φ : G →* MulAut Z := MulAut.conjNormal
-  have hcomm : ∀ α β : MulAut Z, α * β = β * α := by
-    intro α β
-    obtain ⟨m, hm⟩ := MonoidHom.map_cyclic α.toMonoidHom
-    obtain ⟨n, hn⟩ := MonoidHom.map_cyclic β.toMonoidHom
-    refine MulEquiv.ext fun k => ?_
-    change α (β k) = β (α k)
-    have e1 : α (β k) = (k ^ n) ^ m := by
-      rw [show β k = k ^ n from hn k, show α (k ^ n) = (k ^ n) ^ m from hm (k ^ n)]
-    have e2 : β (α k) = (k ^ m) ^ n := by
-      rw [show α k = k ^ m from hm k, show β (k ^ m) = (k ^ m) ^ n from hn (k ^ m)]
-    rw [e1, e2, ← zpow_mul, ← zpow_mul, mul_comm]
-  have hker : commutator G ≤ φ.ker := by
-    rw [_root_.commutator_def, Subgroup.commutator_le]
-    intro a _ b _
-    rw [MonoidHom.mem_ker, map_commutatorElement, commutatorElement_def, hcomm (φ a) (φ b),
-      mul_inv_cancel_right, mul_inv_cancel]
-  intro k hk
-  rw [Subgroup.mem_center_iff]
-  intro g
-  have hg : g ∈ φ.ker := hker (hG ▸ Subgroup.mem_top g)
-  rw [MonoidHom.mem_ker] at hg
-  have := congrArg (fun α : MulAut Z => ((α ⟨k, hk⟩ : Z) : G)) hg
-  simp only [φ, MulAut.conjNormal_apply, MulAut.one_apply] at this
-  calc g * k = g * k * g⁻¹ * g := by group
-    _ = k * g := by rw [this]
-
 theorem exists_central_order_three (σ : K →* Equiv.Perm (Fin 6)) (hZ : Nat.card σ.ker = 3)
     (hperf : ⁅(alternatingGroup (Fin 6)).comap σ, (alternatingGroup (Fin 6)).comap σ⁆ =
       (alternatingGroup (Fin 6)).comap σ) :
@@ -204,7 +176,7 @@ theorem exists_central_order_three (σ : K →* Equiv.Perm (Fin 6)) (hZ : Nat.ca
     apply isCyclic_of_prime_card (p := 3)
     rw [Nat.card_congr (Subgroup.subgroupOfEquivOfLe hZT).toEquiv]
     exact hZ
-  have hcenter := le_center_of_cyclic_normal hTperf (Z := σ.ker.subgroupOf T)
+  have hcenter := le_center_of_isCyclic hTperf (K := σ.ker.subgroupOf T)
   refine ⟨(g : K), g.2, ?_, fun t ht => ?_⟩
   · rw [Subgroup.orderOf_coe, orderOf_eq_card_of_forall_mem_zpowers hg, hZ]
   · have hmem : (⟨(g : K), hZT g.2⟩ : T) ∈ σ.ker.subgroupOf T := Subgroup.mem_subgroupOf.2 g.2

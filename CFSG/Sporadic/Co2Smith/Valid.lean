@@ -1,7 +1,10 @@
 module
 
 public import CFSG.Sporadic.Co2Smith.Generators
-public import CFSG.Sporadic.Co2Smith.SeedValidCheck
+public meta import CFSG.Sporadic.Co2Smith.Cat
+public meta import CFSG.Sporadic.Co2Smith.CheckInputs
+public import Certificates.Certificate10083
+public meta import Certificates.Data.CFSGNative.Co2Smith.SeedValid
 
 public section
 
@@ -62,7 +65,7 @@ theorem validM_wRows {L : Array (Array ℕ)} : ∀ w : List ℕ,
 
 theorem validM_seeds :
     ∀ k < 2, Native.validM seedRowsArr[k]! = true := by
-  have h := seedsValid_check
+  have h := Certificates.certificate10083
   simp only [Native.seedsValidOK, Bool.and_eq_true] at h
   intro k hk
   rcases (show k = 0 ∨ k = 1 by omega) with rfl | rfl

@@ -19,7 +19,7 @@ variable
 
 theorem v7_add_self_eq_zero [CharP K 2] (v : V K) : v + v = 0 := by
   ext a
-  rw [Finsupp.add_apply, Finsupp.zero_apply]
+  rw [add_apply, zero_apply]
   exact CharTwo.add_self_eq_zero (v a)
 
 theorem act7_xm_one_single [CharP K 2] {γ : Fin (Tag.rank .E7) → ℤ} (hγ : IsRoot .E7 γ)
@@ -31,7 +31,7 @@ theorem act7_xm_one_single [CharP K 2] {γ : Fin (Tag.rank .E7) → ℤ} (hγ : 
 theorem act7_nBeta_single [CharP K 2] {β : Fin (Tag.rank .E7) → ℤ} (hβ : IsRoot .E7 β)
     {ν : Fin e7Data.d} (h : pr ν β = -1) :
     act7 (nBeta K β) (Finsupp.single ν 1) = Finsupp.single (shift β ν) 1 := by
-  have hβn : IsRoot .E7 (-β) := isRoot_neg hβ
+  have hβn : IsRoot .E7 (-β) := GF2Type.SmithTypeE.E8.F.isRoot_neg hβ
   have h1 : ¬ pr ν (-β) = -1 := by rw [pr_neg, h]; norm_num
   have h2 : pr (shift β ν) β = 1 := pr_shift_self hβ h
   have h3 : pr (shift β ν) (-β) = -1 := by simp [pr_neg, h2]
@@ -88,7 +88,7 @@ theorem nBeta_comm_theta [CharP K 2] {β : Fin (Tag.rank .E7) → ℤ} (hβ : β
       ((e7Data_valid.commutator_xm K isRoot_theta hβr hne1).2 hnr1 a 1)
   have hc2 : Commute (e7Data_valid.xm K theta a) (e7Data_valid.xm K (-β) 1) :=
     commutatorElement_eq_one_iff_commute.1
-      ((e7Data_valid.commutator_xm K isRoot_theta (isRoot_neg hβr) hne2).2 hnr2 a 1)
+      ((e7Data_valid.commutator_xm K isRoot_theta (GF2Type.SmithTypeE.E8.F.isRoot_neg hβr) hne2).2 hnr2 a 1)
   have hc : Commute (e7Data_valid.xm K theta a) (nBeta K β) := by
     unfold nBeta
     exact (hc1.mul_right hc2).mul_right hc1

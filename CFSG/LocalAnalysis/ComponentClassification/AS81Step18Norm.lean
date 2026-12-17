@@ -3,6 +3,9 @@ module
 public import CFSG.LocalAnalysis.ComponentClassification.AS81Step18
 public import CFSG.LocalAnalysis.ComponentClassification.AS81Step18Fusion
 public import CFSG.RankThree.PartTwo.Sec21.HoltCatalog
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.GroupTheory.IsSubnormal
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -61,7 +64,7 @@ theorem isQuasisimple_closureIn
       @MulEquiv.isSimpleGroup _ _ _ _ Sporadic.He.isSimpleGroup_He e
     obtain ⟨a, ha, b, hb, hab⟩ := exists_mul_ne_of_isQuasisimple hq
     have hZ : center ↥(closureIn A N) = ⊥ :=
-      RankThree.PartTwo.Sec21.center_eq_bot_of_simple ⟨⟨a, le_closureIn hAN ha⟩,
+      GorensteinWalter.Helpers.center_eq_bot_of_noncommutative ⟨⟨a, le_closureIn hAN ha⟩,
         ⟨b, le_closureIn hAN hb⟩, fun h => hab (congrArg Subtype.val h)⟩
     exact @MulEquiv.isSimpleGroup _ _ _ _ hs
       ((QuotientGroup.quotientMulEquivOfEq hZ).trans QuotientGroup.quotientBot)
@@ -71,7 +74,7 @@ theorem le_of_normal_of_isQuasisimple {L K : Subgroup G} (hq : CFSG.Open.IsQuasi
     (hKL : K ≤ L) (hn : L ≤ normalizer (K : Set G)) {a b : G} (ha : a ∈ K) (hb : b ∈ K)
     (hab : a * b ≠ b * a) : L ≤ K := by
   have hKn : (K.subgroupOf L).Normal := (normal_subgroupOf_iff_le_normalizer hKL).mpr hn
-  rcases quasisimple_normal_le_center_or_eq_top hq hKn with h | h
+  rcases ClassicalInvolution.Q3.Q3T.normal_le_center_or_eq_top_qs hq hKn with h | h
   · exfalso
     have hz : (⟨a, hKL ha⟩ : ↥L) ∈ center ↥L := h (mem_subgroupOf.mpr ha)
     exact hab (congrArg Subtype.val (mem_center_iff.mp hz ⟨b, hKL hb⟩)).symm
@@ -82,7 +85,7 @@ theorem card_eq_of_suz {L : Subgroup G}
     (e : ↥L ⧸ center ↥L ≃* Blueprint.NativeSporadic.Suz) :
     Nat.card L = 448345497600 * Nat.card (centerIn L) := by
   rw [Subgroup.card_eq_card_quotient_mul_card_subgroup (center ↥L), Nat.card_congr e.toEquiv,
-    Sporadic.Suz.card_Suz, centerIn_eq_map_center', card_map_of_injective L.subtype_injective]
+    Sporadic.Suz.card_Suz, Sec2.centerIn_eq_map, card_map_of_injective L.subtype_injective]
 
 theorem closureIn_eq_of_le
     {A N₁ N₂ : Subgroup G} (hq : CFSG.Open.IsQuasisimple ↥A) (hA₁ : A ≤ N₁) (hA₂ : A ≤ N₂)
@@ -115,7 +118,7 @@ theorem closureIn_eq_of_le
     have hZC : Z ≤ centralizer (L₂ : Set G) := fun x hx =>
       mem_centralizer_iff.mpr fun y hy => mem_centralizer_iff.mp hx.2 y (h21 hy)
     have hZN : Z ≤ normalizer (L₂ : Set G) := hZC.trans (centralizer_le_normalizer _)
-    have hprod := card_sup_mul_card_inf hZN
+    have hprod := card_sup_mul_card_inf_ch62 hZN
     have hinf : L₂ ⊓ Z ≤ centerIn L₂ := fun x hx =>
       ⟨hx.1, mem_centralizer_iff.mpr fun y hy => (mem_centralizer_iff.mp (hZC hx.2) y hy)⟩
     have hle₁ : Nat.card ↥(L₂ ⊓ Z) ≤ Nat.card (centerIn L₂) := card_le_of_le hinf
@@ -136,7 +139,7 @@ theorem closureIn_eq_of_le
     exfalso
     rw [card_eq_of_suz e₁, Nat.card_congr e₂.toEquiv, Sporadic.He.card_He] at hdvd
     have h3 : Nat.card (centerIn L₁) ∣ 3 := by
-      rwa [centerIn_eq_map_center', card_map_of_injective L₁.subtype_injective]
+      rwa [Sec2.centerIn_eq_map, card_map_of_injective L₁.subtype_injective]
     have hle3 := Nat.le_of_dvd (by norm_num) h3
     have hpos : 0 < Nat.card (centerIn L₁) := Nat.card_pos
     interval_cases (Nat.card (centerIn L₁)) <;> norm_num at hdvd
@@ -167,7 +170,7 @@ theorem normalizer_le_normalizer_closureIn (h4 : AS76b.Asc75Theorem4)
   obtain ⟨hWX, hX⟩ := oddCoreIn_centralizer_le_of_frame h4 h34 hF hL hzE
   have hX1 : X ≠ ⊥ := fun h => hW (le_bot_iff.mp (h ▸ hWX))
   obtain ⟨-, hAX, hLX⟩ := step17_of h4 h34 hE16 G A R g E F hF hL hbelow X hX hX1
-  have hACX : A ≤ centralizer (X : Set G) := le_centralizer_iff.mp (AS76b.oddCoreIn_le K)
+  have hACX : A ≤ centralizer (X : Set G) := le_centralizer_iff.mp (Asc76X.oddCoreIn_le K)
   have hAW : A ≤ normalizer (W : Set G) :=
     (hACX.trans (centralizer_le hWX)).trans (centralizer_le_normalizer _)
   have hle : closureIn A (normalizer (X : Set G)) ≤ normalizer (W : Set G) :=

@@ -21,7 +21,7 @@ variable {G : Type} [Group G] [Finite G] {M V A B : Subgroup G} {h : G} {n f : �
 private theorem conj_p0Of_eq (hS : Sec6Hyp M V) {X : Subgroup G} (g : ↥M) :
     conjSubgroup (g : G) (p0Of M V X) = p0Of M V (conjSubgroup (g : G) X) := by
   have hP : conjSubgroup (g : G) (Pc M V) = Pc M V :=
-    conjSubgroup_eq_self_iff.mpr (hS.sec5.toRootHyp.toHyp.le_normalizer_Pc g.2)
+    LargeExtraspecial.S9.TIX.conjSubgroup_eq_self_iff.mpr (hS.sec5.toRootHyp.toHyp.le_normalizer_Pc g.2)
   rw [p0Of, p0Of, conjSubgroup_inf, hP,
     show cenOf (conjSubgroup (g : G) X) = conjSubgroup (g : G) (cenOf X) from
       centralizer_conjSubgroup_eq (g : G) X]
@@ -70,7 +70,7 @@ theorem L2Datum.mem_conj_p0_iff (hS : Sec7Hyp M V n f) (h72 : Sec7.Stmt72 M V n 
   have hconjM : conjSubgroup (g : G) (A ⊔ B) ≤ M := by
     have h1 : conjSubgroup (g : G) (A ⊔ B) ≤ conjSubgroup (g : G) M := conjSubgroup_mono hXM
     rwa [show conjSubgroup (g : G) M = M from
-      conjSubgroup_eq_self_iff.mpr (Subgroup.le_normalizer g.2)] at h1
+      LargeExtraspecial.S9.TIX.conjSubgroup_eq_self_iff.mpr (Subgroup.le_normalizer g.2)] at h1
   have hR0X : r0Of M V (A ⊔ B) ≤ conjSubgroup (g : G) (A ⊔ B) ⊔ Pc M V :=
     hS.toSec6Hyp.le_sup_Pc_of_imgQ_le hR0M (le_of_eq hg.symm)
   have hXgR : conjSubgroup (g : G) (A ⊔ B) ≤ r0Of M V (A ⊔ B) ⊔ Pc M V :=
@@ -120,7 +120,7 @@ theorem L2Datum.mem_conj_p0_iff (hS : Sec7Hyp M V n f) (h72 : Sec7.Stmt72 M V n 
     have hS1' := (h72 (conjSubgroup (g : G) A) (conjSubgroup (g : G) B)
       (g * h * (g : G)⁻¹) hdatum).1
     have hp0 := L2Datum.mem_p0_of_commutator_mem hS hdatum hS1' hp hhV'
-    rw [conj_p0Of_eq hS.toSec6Hyp g, conjSubgroup_sup]
+    rw [conj_p0Of_eq hS.toSec6Hyp g, CGT.Timmesfeld75.conjSubgroup_sup_eq_sup]
     exact hp0
 
 theorem L2Datum.Pc_eq_p0_sup_conj (hS : Sec7Hyp M V n f) (h72 : Sec7.Stmt72 M V n f)
@@ -232,12 +232,12 @@ theorem L2Datum.p0_inf_conj_p0 (hS : Sec7Hyp M V n f) (h72 : Sec7.Stmt72 M V n f
     have h1 : conjSubgroup (g : G) V ≤ conjSubgroup (g : G) (p0Of M V (A ⊔ B)) :=
       conjSubgroup_mono hVle
     rwa [show conjSubgroup (g : G) V = V from
-      conjSubgroup_eq_self_iff.mpr (hS.sec5.toRootHyp.toHyp.le_normalizer g.2)] at h1
+      LargeExtraspecial.S9.TIX.conjSubgroup_eq_self_iff.mpr (hS.sec5.toRootHyp.toHyp.le_normalizer g.2)] at h1
   have hKle : conjSubgroup (g : G) (p0Of M V (A ⊔ B)) ≤ Pc M V := by
     have h1 : conjSubgroup (g : G) (p0Of M V (A ⊔ B)) ≤ conjSubgroup (g : G) (Pc M V) :=
       conjSubgroup_mono inf_le_left
     rwa [show conjSubgroup (g : G) (Pc M V) = Pc M V from
-      conjSubgroup_eq_self_iff.mpr (hS.sec5.toRootHyp.toHyp.le_normalizer_Pc g.2)] at h1
+      LargeExtraspecial.S9.TIX.conjSubgroup_eq_self_iff.mpr (hS.sec5.toRootHyp.toHyp.le_normalizer_Pc g.2)] at h1
   have hPK : Pc M V ≤ Subgroup.normalizer
       (conjSubgroup (g : G) (p0Of M V (A ⊔ B))) := by
     refine (Subgroup.le_normalizer_iff_commutator_le_right (H := Pc M V)
@@ -252,7 +252,7 @@ theorem L2Datum.p0_inf_conj_p0 (hS : Sec7Hyp M V n f) (h72 : Sec7.Stmt72 M V n f
       (K := conjSubgroup (g : G) (p0Of M V (A ⊔ B))) (inf_le_left.trans hPK)
   have hS2 := (h72 A B h hD).2.1
   have hcardK : Nat.card ↥(conjSubgroup (g : G) (p0Of M V (A ⊔ B))) =
-      Nat.card ↥(p0Of M V (A ⊔ B)) := card_conjSubgroup (g : G) _
+      Nat.card ↥(p0Of M V (A ⊔ B)) := Stroth80.natCard_conjSubgroup (g : G) _
   have hprod' : Nat.card V ^ 9 * Nat.card ↥(p0Of M V (A ⊔ B) ⊓
       conjSubgroup (g : G) (p0Of M V (A ⊔ B))) =
       Nat.card V ^ 5 * Nat.card V ^ 5 := by
@@ -359,10 +359,10 @@ private theorem exists_mem_Pc_conj_eq (hS : Sec7Hyp M V n f) {U : Subgroup G}
   have hUm : conjSubgroup m U ∈ sigmaSet M V := hS.sec5.conj_mem_sigmaSet hm hU
   have hUcard : Nat.card U = Nat.card V := by
     obtain ⟨a, rfl, -⟩ := hU
-    exact card_conjSubgroup a V
+    exact Stroth80.natCard_conjSubgroup a V
   have hne : conjSubgroup m U ≠ ⊥ := by
     intro hbot
-    have hcard : Nat.card ↥(conjSubgroup m U) = Nat.card U := card_conjSubgroup m U
+    have hcard : Nat.card ↥(conjSubgroup m U) = Nat.card U := Stroth80.natCard_conjSubgroup m U
     rw [hbot, Subgroup.card_bot] at hcard
     have h4 : 4 ≤ Nat.card U := by rw [hUcard]; exact hS.sec5.toRootHyp.four_le_card
     omega
@@ -376,7 +376,7 @@ private theorem conj_mk_swap (g : ↥M)
     conjSubgroup (QuotientGroup.mk' (pCore 2 ↥M) g)
       (imgQ M (A ⊔ B) ⊔ imgQ M (r0Of M V (A ⊔ B))) =
       imgQ M (A ⊔ B) ⊔ imgQ M (r0Of M V (A ⊔ B)) := by
-  rw [conjSubgroup_sup, ← imgQ_conjSubgroup g (A ⊔ B),
+  rw [CGT.Timmesfeld75.conjSubgroup_sup_eq_sup, ← imgQ_conjSubgroup g (A ⊔ B),
     ← imgQ_conjSubgroup g (r0Of M V (A ⊔ B)), hg₁, hg₂, sup_comm]
 
 
@@ -421,7 +421,7 @@ private theorem exists_lift_conj (hS : Sec7Hyp M V n f) (h72 : Sec7.Stmt72 M V n
   obtain ⟨p₂, hp₂P, c₂, hc₂eq, hc₂B⟩ := exists_conj_eq_mul hS hD.memB m.2
     (fun x hx => hcomm x (Subgroup.mem_sup_right hx))
   have hmP : conjSubgroup (m : G) (Pc M V) = Pc M V :=
-    conjSubgroup_eq_self_iff.mpr (hS.sec5.toRootHyp.toHyp.le_normalizer_Pc m.2)
+    LargeExtraspecial.S9.TIX.conjSubgroup_eq_self_iff.mpr (hS.sec5.toRootHyp.toHyp.le_normalizer_Pc m.2)
   have htP : c₁⁻¹ * c₂ ∈ Pc M V := by
     have h1 : (p₁ : G) * (p₂ : G)⁻¹ ∈ Pc M V :=
       (Pc M V).mul_mem hp₁P ((Pc M V).inv_mem hp₂P)
@@ -676,7 +676,7 @@ private theorem twist_contradiction (hS : Sec7Hyp M V n f) (h72 : Sec7.Stmt72 M 
     have h1 : conjSubgroup (g : G) (p0Of M V (A ⊔ B)) ≤ conjSubgroup (g : G) (Pc M V) :=
       conjSubgroup_mono inf_le_left
     rwa [show conjSubgroup (g : G) (Pc M V) = Pc M V from
-      conjSubgroup_eq_self_iff.mpr (hS.sec5.toRootHyp.toHyp.le_normalizer_Pc g.2)] at h1
+      LargeExtraspecial.S9.TIX.conjSubgroup_eq_self_iff.mpr (hS.sec5.toRootHyp.toHyp.le_normalizer_Pc g.2)] at h1
   let d : G := (g : G) * (c' : G) * (g : G)⁻¹
   have hdM : d ∈ M := M.mul_mem (M.mul_mem g.2 hc'M) (M.inv_mem g.2)
   have hd_eq : QuotientGroup.mk' (pCore 2 ↥M) ⟨d, hdM⟩ = QuotientGroup.mk' (pCore 2 ↥M) c := by

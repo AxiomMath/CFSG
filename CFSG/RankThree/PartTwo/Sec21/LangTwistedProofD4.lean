@@ -5,6 +5,8 @@ public import CFSG.RankThree.PartOne.KGD.D4Frame
 public import CFSG.LieType.AlgebraicGroups.E6GraphCentralizerLangCurves
 public import CFSG.LieType.AlgebraicGroups.ConnectedToralLangFrobenius
 public import CFSG.LieType.Chevalley.E6GraphRootSL2Basic
+import CFSG.Mathlib.FieldTheory.Finite.GaloisField
+import CFSG.Shared.Mathlib.Algebra.Group.End
 
 public noncomputable section
 
@@ -73,7 +75,7 @@ theorem entrywise_d4TrialityY0 (σ : K →+* K) :
 theorem d4TrialityY0_mem
     (σ : K →+* K) : d4TrialityY0 K ∈ graphFixedRootGroup TwistTag.D4 K σ := by
   have hx : xUnit TwistTag.D4.tag K 2 1 ∈ graphFixedPosUnipotent TwistTag.D4 K σ := by
-    refine Subgroup.mem_inf.2 ⟨xUnit_mem_posUnipotent 2 1, ?_⟩
+    refine Subgroup.mem_inf.2 ⟨SignalizerFunctorTheorem.NonLocalExc.xUnit_mem_posUnipotent 2 1, ?_⟩
     refine (mem_twistedFixedGroup_iff_twistHom _ _ _).2 ⟨xUnit_mem_adjointGroup 2 1, ?_⟩
     rw [twistHom_xUnit, map_one]
     rfl
@@ -95,26 +97,10 @@ theorem baseChangeGL_d4TrialityY0
 
 end Y0
 
-theorem conj_mul_pow_three {X : Type*} [Group X] (α : MulAut X) (hα : α ^ 3 = 1) (g : X) :
-    (MulAut.conj g * α) ^ 3 = MulAut.conj (g * α g * α (α g)) := by
-  have h1 : α * MulAut.conj g = MulAut.conj (α g) * α := by
-    ext u
-    simp [MulAut.conj_apply, map_mul, map_inv]
-  have h3 : α * α * α = 1 := by rw [← hα, pow_three, mul_assoc]
-  calc (MulAut.conj g * α) ^ 3 = MulAut.conj g * (α * MulAut.conj g) * (α * MulAut.conj g) * α :=
-        by rw [pow_three]; group
-    _ = MulAut.conj g * (MulAut.conj (α g) * α) * (MulAut.conj (α g) * α) * α := by rw [h1]
-    _ = MulAut.conj g * MulAut.conj (α g) * (α * MulAut.conj (α g)) * (α * α) := by group
-    _ = MulAut.conj g * MulAut.conj (α g) * (MulAut.conj (α (α g)) * α) * (α * α) := by
-        rw [show α * MulAut.conj (α g) = MulAut.conj (α (α g)) * α by
-          ext u; simp [MulAut.conj_apply, map_mul, map_inv]]
-    _ = MulAut.conj g * MulAut.conj (α g) * MulAut.conj (α (α g)) * (α * α * α) := by group
-    _ = MulAut.conj (g * α g * α (α g)) := by rw [h3, mul_one, map_mul, map_mul]
-
 theorem norm_eq_one_of_pow_three {X : Type*} [Group X] (hZ : Subgroup.center X = ⊥)
     (α : MulAut X) (hα : α ^ 3 = 1) (g : X) (hg : (MulAut.conj g * α) ^ 3 = 1) :
     g * α g * α (α g) = 1 := by
-  rw [conj_mul_pow_three α hα] at hg
+  rw [triD4Line_conj_alpha_cube α hα] at hg
   have hc : g * α g * α (α g) ∈ Subgroup.center X := by
     refine Subgroup.mem_center_iff.2 fun u => ?_
     have h1 := congrArg (fun φ : MulAut X => φ u) hg
@@ -124,22 +110,6 @@ theorem norm_eq_one_of_pow_three {X : Type*} [Group X] (hZ : Subgroup.center X =
       _ = (g * α g * α (α g)) * u := by group
   rw [hZ] at hc
   exact Subgroup.mem_bot.1 hc
-
-theorem isAlgebraic_zmod_algebraicClosure (K : Type) [Field K] [Finite K] (p : ℕ)
-    [Fact p.Prime] [CharP (AlgebraicClosure K) p] :
-    letI := ZMod.algebra (AlgebraicClosure K) p
-    Algebra.IsAlgebraic (ZMod p) (AlgebraicClosure K) := by
-  let _ : Algebra (ZMod p) (AlgebraicClosure K) := ZMod.algebra (AlgebraicClosure K) p
-  refine ⟨fun y => ?_⟩
-  obtain ⟨E, hEf, hyE, -⟩ :=
-    exists_finite_subfield_of_finset (K := K) ({y} : Finset (AlgebraicClosure K))
-  have hy : y ∈ E := hyE (Finset.mem_coe.2 (Finset.mem_singleton_self y))
-  have : Fintype E := Fintype.ofFinite E
-  have hpow : y ^ Fintype.card E = y :=
-    congrArg Subtype.val (FiniteField.pow_card (⟨y, hy⟩ : E))
-  refine ⟨Polynomial.X ^ Fintype.card E - Polynomial.X,
-    Polynomial.X_pow_sub_X_ne_zero (R := ZMod p) Fintype.one_lt_card, ?_⟩
-  rw [map_sub, map_pow, Polynomial.aeval_X, hpow, sub_self]
 
 section Lang
 
@@ -277,7 +247,7 @@ theorem exists_conj_eq_of_geom (hG : D4TrialityGeomClasses) (hP : D4DiagramCentI
       _ = 1 := by rw [h1, hP3', mul_one]
   set L := AlgebraicClosure K
   have : CharP L 2 := charP_of_injective_algebraMap (algebraMap K L).injective 2
-  have halg := isAlgebraic_zmod_algebraicClosure K 2
+  have halg := OddE6AllInvolution.isAlgebraic_zmod_algebraicClosure K 2
   set ι := algebraMap K L with hιdef
   set PL := diagramMap TwistTag.D4 L with hPLdef
   have hιP : baseChangeGL ι P = PL := baseChangeGL_diagramMap ι TwistTag.D4
@@ -287,7 +257,7 @@ theorem exists_conj_eq_of_geom (hG : D4TrialityGeomClasses) (hP : D4DiagramCentI
   have hFtw : ∀ u, F u = twistHom TwistTag.D4 L Fr u := fun u => rfl
   have hcomm : ι.comp σ.toRingHom = Fr.comp ι := by
     ext c
-    simp only [RingHom.comp_apply, RingEquiv.toRingHom_eq_coe, RingEquiv.coe_toRingHom]
+    simp only [RingHom.comp_apply, RingEquiv.toRingHom_eq_coe, RingHom.coe_coe]
     rw [hFr, hσ, map_pow]
   set gL := CFSG.RankThree.PartOne.KGD.triEmb K σ L g with hgLdef
   have hgLC : gL ∈ adjointGroup TwistTag.D4.tag L :=
@@ -344,7 +314,7 @@ theorem exists_conj_eq_of_geom (hG : D4TrialityGeomClasses) (hP : D4DiagramCentI
         _ = _ := by rw [hh]; group
     rw [hgeq, map_one, one_mul, map_mul, mul_assoc,
       show MulAut.conj (σ₀ h) * σ₀ = σ₀ * MulAut.conj h by
-        rw [← KFacts.mul_mulAutConj_mul_inv σ₀ h]; group]
+        rw [← Fischer.mul_conj_mul_inv σ₀ h]; group]
     simp only [map_inv, inv_inv]
     group
   ·
@@ -367,7 +337,7 @@ theorem exists_conj_eq_of_geom (hG : D4TrialityGeomClasses) (hP : D4DiagramCentI
         _ = _ := by rw [hh]; group
     rw [hgeq, map_mul, map_mul, mul_assoc,
       show MulAut.conj (σ₀ h) * σ₀ = σ₀ * MulAut.conj h by
-        rw [← KFacts.mul_mulAutConj_mul_inv σ₀ h]; group]
+        rw [← Fischer.mul_conj_mul_inv σ₀ h]; group]
     simp only [map_inv, inv_inv]
     group
 

@@ -1,6 +1,8 @@
 module
 
 public import CFSG.HardMathSupport.Foote.Coordinator.TwistedFrame.Leaf.ClosingF4EvenAux7
+import CFSG.Mathlib.Algebra.CharP.Lemmas
+import CFSG.Shared.HardMathSupport.Foote.Coordinator.SplitFrame.Detect.F4.LAData
 
 public noncomputable section
 

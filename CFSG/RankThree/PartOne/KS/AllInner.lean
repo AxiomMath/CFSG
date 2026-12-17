@@ -15,7 +15,7 @@ open Subgroup CFSG CFSG.Sporadic.SmallOddCore
 theorem card_mulAut_eq_card_of_allInner {G : Type*} [Group G] (hc : center G = ⊥)
     (h : ∀ α : MulAut G, ∃ g : G, α = MulAut.conj g) : Nat.card (MulAut G) = Nat.card G :=
   (Nat.card_congr (Equiv.ofBijective (MulAut.conj : G →* MulAut G)
-    ⟨conj_injective_of_center_eq_bot hc, fun α => by
+    ⟨LieType.Chevalley.mulAut_conj_injective_of_center_eq_bot hc, fun α => by
       obtain ⟨g, hg⟩ := h α
       exact ⟨g, hg.symm⟩⟩)).symm
 

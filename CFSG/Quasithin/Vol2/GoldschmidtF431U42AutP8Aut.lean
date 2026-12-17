@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LieType.SteinbergBRAutGL32
+import CFSG.Shared.LocalAnalysis.QuasithinUnique.Constrained.Setup.FamilyGL3Irred
 
 public section
 
@@ -37,7 +38,7 @@ theorem ker_card_eight {X : Type*} [Group X] [Finite X] (Q : Subgroup X) [Q.Norm
       have := hker x hx q
       calc (q : X) * x = (x * (q : X) * x⁻¹) * x := by rw [this]
         _ = x * q := by group
-    rw [center_GL32, Subgroup.mem_bot] at hcen
+    rw [LocalAnalysis.RankThreeTheoremC.KFactProofs.Campbell.lie2_center_GL32, Subgroup.mem_bot] at hcen
     have : (⟨x, hxQ⟩ : ↥Q) = 1 := e.injective (hcen.trans (map_one e).symm)
     exact congrArg Subtype.val this
   have hKdvd : Nat.card ↥K ∣ 8 := by

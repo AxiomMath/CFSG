@@ -2,6 +2,7 @@ module
 
 public import CFSG.Assembly.OrderReductions.ActionPrimeCore
 public import CFSG.Assembly.OrderReductions.ReplacementGeometry
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -70,8 +71,8 @@ theorem exists_sylow_intersection_normal {group : Type*} [Group group] [Finite g
       Nat.card ((sylow : Subgroup group).subgroupOf normal) := by
     rw [← ambient_eq]
     change Nat.card ((ambient : Subgroup group).subgroupOf normal) = _
-    rw [CFSG.OrderReductions.ReplacementGeometry.card_subgroupOf_eq_intersection,
-      CFSG.OrderReductions.ReplacementGeometry.card_subgroupOf_eq_intersection, inf_comm normal (ambient : Subgroup group),
+    rw [card_subgroupOf_eq_inf,
+      card_subgroupOf_eq_inf, inf_comm normal (ambient : Subgroup group),
       inf_comm normal (sylow : Subgroup group)]
     exact intersection_card
   have equal := Subgroup.eq_of_le_of_card_ge contains internal_card.le

@@ -13,7 +13,7 @@ open scoped commutatorElement
 variable {G : Type} [Group G] [Finite G] {L : Subgroup G}
 
 private lemma y7b_V_le_M3 (c : Ctx7 G L) (hb : B5Std c) : cen c.s.fr.B ≤ M3 c.s :=
-  (y54_V_le_F hb.hH).trans (le_sup_right : c.s.fr.F ≤ M3 c.s)
+  (y5_V_le_F hb.hH).trans (le_sup_right : c.s.fr.F ≤ M3 c.s)
 
 theorem y7b_cent_W_eq_V (c : Ctx7 G L) (hb : B5Std c) :
     M3 c.s ⊓ centralizer (y7bW c.s : Set G) = cen c.s.fr.B := by
@@ -31,7 +31,7 @@ theorem y7b_cent_W_eq_V (c : Ctx7 G L) (hb : B5Std c) :
   · intro v hv
     have hvM3 : v ∈ M3 c.s := y7b_V_le_M3 c hb hv
     have hvcentB : v ∈ centralizer (c.s.fr.B : Set G) := hv.2
-    have hvF : v ∈ c.s.fr.F := y54_V_le_F hb.hH hv
+    have hvF : v ∈ c.s.fr.F := y5_V_le_F hb.hH hv
     have hvcentW : v ∈ centralizer (y7bW c.s : Set G) := by
       have hW : y7bW c.s ≤ centralizer (Subgroup.zpowers v : Set G) := by
         rw [y7bW, y54_C3_eq_M3 c.toCtx5 hb.hH]
@@ -75,7 +75,7 @@ theorem y7b_BM_sq_mem_M3 (c : Ctx7 G L) (hb : B5Std c) :
   intro u hu
   obtain ⟨b, hbB, m, hmM3, rfl⟩ := (y7b_mem_BM c hb).mp hu
   have hb2 : b ^ 2 ∈ M3 c.s :=
-    y7b_V_le_M3 c hb (y7b_B_sq_mem_V hb.hH b hbB)
+    y7b_V_le_M3 c hb (y5_B_sq hb.hH b hbB)
   have hbmb : b⁻¹ * m * b ∈ M3 c.s :=
     (Subgroup.mem_normalizer_iff''.mp (y7b_B_le_NM3 c hb hbB) m).mp hmM3
   rw [show (b * m) ^ 2 = b ^ 2 * (b⁻¹ * m * b) * m by

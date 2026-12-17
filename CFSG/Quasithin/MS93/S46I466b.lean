@@ -12,13 +12,6 @@ open CFSG.Open hiding StatedSL StatedSp StatedSU StatedOmega StatedQuadMinus Sta
 open CFSG.Quasithin.MS93.S4A CFSG.Quasithin.MS93.S46.I464
 open scoped commutatorElement
 
-theorem commutator_iSup₂_le_of {𝔾 : Type*} [Group 𝔾] {ι : Type*} {p : ι → Prop}
-    {A : ι → Subgroup 𝔾} {H N : Subgroup 𝔾} (hA : ∀ i, p i → ⁅A i, H⁆ ≤ N)
-    (hN : ∀ i, p i → A i ≤ Subgroup.normalizer (N : Set 𝔾)) :
-    ⁅⨆ i, ⨆ (_ : p i), A i, H⁆ ≤ N := by
-  rw [iSup_subtype']
-  exact commutator_iSup_le_of (fun i => hA i.1 i.2) (iSup_le fun i => hN i.1 i.2)
-
 section Main
 
 variable {G : Type} [Group G] [Finite G] {M T L : Subgroup G} (h : PUHyp M T L)
@@ -89,7 +82,7 @@ theorem commutator_mem_zloc_of_mem_centerOf (hb4 : critDist (puAmalgam h.le) = 4
   have hQg : Qv 𝔛 g ≤ Qv _ ρ := qv_le_qv _ h20 hg hgρ
   have hVQ : Vv 𝔛 g ≤ Qv _ g := vv_le_qv h hb hg
   have hQn := stab_le_normalizer_qv 𝔛 g
-  have hUn := stab_le_normalizer_puTrans h.le (S4A.Uq_normal h) g
+  have hUn := stab_le_normalizer_puTrans h.le (S36.Uq_normal h) g
   set Y : Subgroup 𝔘 := Subgroup.closure {w | ∃ s ∈ Qv 𝔛 g, w = ⁅z, s⁆} with hYdef
   have hYZ : Y ≤ ZM 𝔛 g := by
     rw [hYdef, Subgroup.closure_le]
@@ -102,7 +95,7 @@ theorem commutator_mem_zloc_of_mem_centerOf (hb4 : critDist (puAmalgam h.le) = 4
     rw [Usup, zv_of_isMVtx _ hy] at this
     exact this (Subgroup.commutator_mem_commutator hzy (hQg hs))
   have hYn : stab 𝔛 g ≤ Subgroup.normalizer (Y : Set 𝔘) := by
-    refine le_normalizer_of_map_conj_le fun k hk => ?_
+    refine AGLEmbedding.le_normalizer_of_forall_map_conj_le fun k hk => ?_
     rw [hYdef, MonoidHom.map_closure, Subgroup.closure_le]
     rintro _ ⟨_, ⟨s, hs, rfl⟩, rfl⟩
     have hc : k * z * k⁻¹ * z⁻¹ ∈ ZM 𝔛 g :=
@@ -122,8 +115,8 @@ theorem commutator_mem_zloc_of_mem_centerOf (hb4 : critDist (puAmalgam h.le) = 4
           (k * s * k⁻¹)⁻¹ := by rw [← e1]
       _ = z * (k * s * k⁻¹) * z⁻¹ * (k * s * k⁻¹)⁻¹ := by group
   have hn : stab 𝔛 g ≤ Subgroup.normalizer ((Y ⊓ Uloc h.le L g : Subgroup 𝔘) : Set 𝔘) :=
-    le_normalizer_of_map_conj_le fun k hk => (Subgroup.map_inf_le _ _ _).trans (le_of_eq (by
-      rw [map_conj_eq_of_mem_normalizer (hYn hk), map_conj_eq_of_mem_normalizer (hUn hk)]))
+    AGLEmbedding.le_normalizer_of_forall_map_conj_le fun k hk => (Subgroup.map_inf_le _ _ _).trans (le_of_eq (by
+      rw [LocalAnalysis.RankThreeTheoremC.TenThirteen.SolvNone.map_conj_eq_of_mem_normalizer_l28 (hYn hk), LocalAnalysis.RankThreeTheoremC.TenThirteen.SolvNone.map_conj_eq_of_mem_normalizer_l28 (hUn hk)]))
   have hY : Y ⊓ Uloc h.le L g = ⊥ := by
     rcases eq_bot_or_eq_uloc_of_le h hφ hg inf_le_right hn with h0 | h1
     · exact h0
@@ -207,15 +200,15 @@ theorem commutator_vv_qv_le_zloc_of (hb4 : critDist (puAmalgam h.le) = 4)
     stab_le_normalizer_puTrans h.le (S4A.Zq_normal h) g
   have hVs : Vv 𝔛 g ≤ stab _ g := (vv_le_qv h hb hg).trans (qv_le_stab _ g)
   rw [vv_eq_iSup_vv hg]
-  refine commutator_iSup₂_le_of (fun ρ hρ => ?_) fun ρ hρ =>
-    ((vv_le_vv_of_adj h hg hρ).trans hVs).trans hN
+  refine I467.commutator_biSup_le_of (fun ρ hρ => ?_) fun ρ hρ =>
+    ((I467.vv_adj_le_vv h hg hρ).trans hVs).trans hN
   have hρH : ¬ IsMVtx 𝔛 ρ := (isMVtx_iff_of_adj _ hρ).mp hg
-  have hVρ : Vv 𝔛 ρ ≤ Vv 𝔛 g := vv_le_vv_of_adj h hg hρ
+  have hVρ : Vv 𝔛 ρ ≤ Vv 𝔛 g := I467.vv_adj_le_vv h hg hρ
   have hyM : ∀ y, (puAmalgam h.le).treeGraph.Adj ρ y → IsMVtx 𝔛 y := fun y hy => by
     have := isMVtx_iff_of_adj _ hy
     tauto
   rw [vv_eq_iSup_of_not_isMVtx hρH]
-  refine commutator_iSup₂_le_of (fun y hy => ?_) fun y hy =>
+  refine I467.commutator_biSup_le_of (fun y hy => ?_) fun y hy =>
     (((zm_le_vv_of_adj hy (hyM y hy)).trans hVρ).trans hVs).trans hN
   by_cases hyg : y = g
   · subst hyg
@@ -268,7 +261,7 @@ theorem false_of_commutator_vv_le_zloc (h43 : S43) (hmin : PUMin M T L)
     apply commutator_vv_ne_bot h hC h43 hmin hfull hb4 hz
     rw [eq_bot_iff, ← uloc_inf_zloc h hfull z]
     exact le_inf (h462 z As hz hA) (hW z hz)
-  obtain ⟨α', hc⟩ := exists_isCritical_of_isMVtx _ h20 (isMVtx_baseA 𝔛)
+  obtain ⟨α', hc⟩ := exists_isCritical_of_isMVtx _ h20 (PU.isMVtx_baseA 𝔛)
   rcases exists_offender_bloc h hC h43 hmin hfull hb4 h463 hcomm hc with hoff | hoff
   · exact key _ hc.1 hoff
   · exact key _ (isMVtx_geo_two' hb4 hc) hoff

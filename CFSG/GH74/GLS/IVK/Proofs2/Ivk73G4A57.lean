@@ -30,7 +30,7 @@ theorem ivk_7_3_A57_core_of_hord
   have hQN : Q ≤ NW x := (h.Q_le_T.trans h.T_le_C).trans (centralizer_le_NW x)
   have hxN : x ∈ NW x := centralizer_le_NW x (mem_centralizer_singleton_iff.2 rfl)
   have hQS : IsSylowOf 2 Q (centralizer (K : Set G)) := isSylowOf_Q_centralizer hn h
-  have hKq : IsQuasisimple ↥K := isQuasisimple_of_isCompIn' h.terminal.2.1
+  have hKq : IsQuasisimple ↥K := Stage2.Signalizer.Ivk8.K0.quasisimple_of_isCompIn h.terminal.2.1
   have hQ2 : IsPGroup 2 ↥Q := h.sylowQ.isPGroup
   have hKqn : IsQuasisimple ↥(K.subgroupOf (NW x)) :=
     CFSG.LocalCores.isQuasisimple_of_mulEquiv (Subgroup.subgroupOfEquivOfLe hKN).symm hKq
@@ -58,7 +58,7 @@ theorem ivk_7_3_A57_core_of_hord
   have hQle : Q ≤ centralizer (K : Set G) ⊓ NW x := le_inf hQS.le hQN
   have hQSn : IsSylowOf 2 (Q.subgroupOf (NW x)) (centralizer ((K.subgroupOf (NW x) : Subgroup ↥(NW x)) :
       Set ↥(NW x))) := by
-    rw [centralizer_subgroupOf_eq hKN]
+    rw [a9_centralizer_subgroupOf hKN]
     exact isSylowOf_subgroupOf_of_le hQle inf_le_right (hQS.of_le hQle inf_le_left)
   have htermn : ∀ u ∈ Q.subgroupOf (NW x), orderOf u = 2 →
       IsPCompIn 2 (centralizer ({u} : Set ↥(NW x))) (K.subgroupOf (NW x)) := by
@@ -98,7 +98,7 @@ theorem ivk_7_3_A57_core_of_hord
     have hK2n := htermn u hu hu2
     have hmap := CFSG.ComponentClassification.UGSChain.map_twoComponent_centralizer_quotient hu2
       hK2n.1 hK2n.2
-    exact isCompIn_of_isPCompIn_of_quasisimple ⟨hmap.1, hmap.2⟩ hKhat_q
+    exact Th2.P72c.isCompIn_of_isPCompIn_qs ⟨hmap.1, hmap.2⟩ hKhat_q
   have hNK : IsKGroupNative ↥(NW x) := hks.isKGroupNative_of_ne_top hNtop
   have hY : IsKGroupNative (NWbar x) :=
     isKGroupNative_of_surjective hNK ⊤

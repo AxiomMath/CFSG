@@ -67,13 +67,14 @@ theorem HexagonData.twelve_le_length_of_inl (H : HexagonData inc) {p₀ : P}
   have hinj := hc.getVert_injOn'
   have hqinj : ∀ i j, i < k → j < k → q i = q j → i = j := by
     intro i j hi hj hij
-    have := hinj (show 2 * i ≤ c.length - 1 by omega) (show 2 * j ≤ c.length - 1 by omega)
+    have := hinj (show 2 * i ∈ Set.Iio c.length by simp only [Set.mem_Iio]; omega)
+      (show 2 * j ∈ Set.Iio c.length by simp only [Set.mem_Iio]; omega)
       (by rw [hqv i hi.le, hqv j hj.le, hij])
     omega
   have hminj : ∀ i j, i < k → j < k → m i = m j → i = j := by
     intro i j hi hj hij
-    have := hinj (show 2 * i + 1 ≤ c.length - 1 by omega)
-      (show 2 * j + 1 ≤ c.length - 1 by omega) (by rw [hmv i hi, hmv j hj, hij])
+    have := hinj (show 2 * i + 1 ∈ Set.Iio c.length by simp only [Set.mem_Iio]; omega)
+      (show 2 * j + 1 ∈ Set.Iio c.length by simp only [Set.mem_Iio]; omega) (by rw [hmv i hi, hmv j hj, hij])
     omega
   have hd : ∀ i j, i < k → j < k → i ≠ j → q i ≠ q j := fun i j hi hj hij e =>
     hij (hqinj i j hi hj e)

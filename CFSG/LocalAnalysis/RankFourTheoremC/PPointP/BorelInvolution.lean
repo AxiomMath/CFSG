@@ -7,6 +7,10 @@ import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.Unitary
 import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.UnitaryInvolution
 import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.UnitaryModel
 public import CFSG.Permutation.UnitaryThreeRecognition.ModelBasic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.GroupTheory.Sylow
 
 public section
 
@@ -40,7 +44,7 @@ theorem kFactUnitaryInvolution_p {L : Type} [Group L] [Finite L] {p : ℕ} [Fact
     UnitaryModel.exists_equiv_psu (UnitaryModel.statedClassicalModel hd h)
   have : CharP K p := UnitaryModel.charP_of_card Fact.out hK
   obtain ⟨S, hS⟩ := UnitaryModel.exists_sylow_eq_rootGroup J hJ hK hfix hf
-  obtain ⟨e', he'⟩ := UnitaryModel.exists_equiv_map_eq e U S
+  obtain ⟨e', he'⟩ := exists_equiv_map_eq e U S
   have hU : (U : Subgroup L).map e'.toMonoidHom = rootGroup J hJ :=
     he'.trans hS
   have hN : (normalizer ((U : Subgroup L) : Set L)).map e'.toMonoidHom =
@@ -51,11 +55,11 @@ theorem kFactUnitaryInvolution_p {L : Type} [Group L] [Finite L] {p : ℕ} [Fact
   have hmemN : ∀ x : L, x ∈ normalizer ((U : Subgroup L) : Set L) ↔
       e' x ∈ normalizer (rootGroup J hJ : Set _) := fun x => by
     rw [← hN]
-    exact (UnitaryModel.mem_map_iff e' _ x).symm
+    exact (mem_map_equiv_iff e' _ x).symm
   have hinf : ((U : Subgroup L) ⊓ centralizer ({e'.symm Jv} : Set L)).map e'.toMonoidHom =
       rootGroup J hJ ⊓ centralizer ({Jv} : Set _) := by
     rw [Subgroup.map_inf _ _ e'.toMonoidHom e'.injective, hU,
-      UnitaryModel.map_centralizer_singleton, MulEquiv.apply_symm_apply]
+      map_centralizer_singleton_eq, MulEquiv.apply_symm_apply]
   refine ⟨e'.symm Jv, (hmemN _).2 (by simpa using hJvN), ?_, ?_, ?_, ?_, ?_⟩
   · rw [MulEquiv.orderOf_eq]
     exact hJv2
@@ -77,7 +81,7 @@ theorem kFactUnitaryInvolution_p {L : Type} [Group L] [Finite L] {p : ℕ} [Fact
   · intro hle
     apply hnc
     have := Subgroup.map_mono (f := e'.toMonoidHom) hle
-    rw [UnitaryModel.map_centralizer_singleton, MulEquiv.apply_symm_apply, hN] at this
+    rw [map_centralizer_singleton_eq, MulEquiv.apply_symm_apply, hN] at this
     exact this
 
 theorem borelData_of_unitary_p {K : Type} [Group K] [Finite K] {p : ℕ} [Fact p.Prime]
@@ -156,7 +160,7 @@ theorem exists_involution_of_borelData_p {p : ℕ} [Fact p.Prime] {Tb : Sylow p 
     rw [show J = 1 from Subtype.ext h, orderOf_one] at hJ2
     omega
   have hUN : ∀ y ∈ (Tb : Subgroup X), y ∈ normalizer (U : Set X) := fun y hy =>
-    mem_normalizer_inf_of_mem_normalizer (Subgroup.le_normalizer hy)
+    mem_normalizer_inf_of_mem (Subgroup.le_normalizer hy)
       ((Subgroup.normalizer_eq_top K).symm ▸ Subgroup.mem_top y)
   have hAU : A ⊓ U = ⊥ := eq_bot_iff.mpr ((inf_le_inf_left _ inf_le_right).trans hAK.le)
   have hYP : A ⊔ U ≤ Tb := sup_le hATb inf_le_left
@@ -222,7 +226,7 @@ theorem false_of_borelData_p [Fact p.Prime] (hp2 : p ≠ 2) (h243 : GL83Componen
     zpowers_le.mpr (mem_sylow_of_mem_center hzc hzp R)
   obtain ⟨J, hJX, hJ2, hJ1, Ys, hYp, hYX, hYJ, -, hYrk, hCJ⟩ :=
     exists_involution_of_borelData_p hRK.red hzc hzp hRK.normal hzK hn hB hATb (mem_zpowers z)
-      (CFSG.RankThree.zpowers_inf_eq_bot_of_not_mem hp hzp hzK)
+      (RankThreeTheoremC.TenThirteen.Sp48Cfg.zpowers_inf_eq_bot hp hzp hzK)
   exact hCJ (h.centralizer_le_redCentM_of_involution hS hD1 hloc hJX hJ2 hJ1 hYp hYX hYJ
     (by omega))
 

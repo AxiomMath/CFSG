@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Open.QuasithinDefs
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
 
 public section
 
@@ -47,17 +48,6 @@ theorem not_two_dvd_index_inf {G : Type} [Group G] [Finite G] {L T : Subgroup G}
   rw [key]
   exact ha
 
-theorem two_pow_eq_64_of_mul {k m : ℕ} (h : 2 ^ k * m = 20160) (hm : ¬ 2 ∣ m) :
-    2 ^ k = 64 := by
-  have hk : k < 15 := by
-    by_contra hk
-    have h1 : (32768 : ℕ) ≤ 2 ^ k :=
-      calc (32768 : ℕ) = 2 ^ 15 := by norm_num
-        _ ≤ 2 ^ k := Nat.pow_le_pow_right (by norm_num) (by omega)
-    have h2 : 2 ^ k ≤ 20160 := Nat.le_of_dvd (by norm_num) ⟨m, h.symm⟩
-    omega
-  interval_cases k <;> norm_num at h <;> norm_num <;> omega
-
 theorem card_map_sylow {G A : Type} [Group G] [Finite G] [Group A] [Finite A] {L T : Subgroup G}
     (hTL : T ≤ Subgroup.normalizer (L : Set G)) (hT : CFSG.Open.quasithinIsSylowTwo T)
     (ψ : ↥L →* A) (hψ : Function.Surjective ψ) (hA : Nat.card A = 20160) :
@@ -76,7 +66,7 @@ theorem card_map_sylow {G A : Type} [Group G] [Finite G] [Group A] [Finite A] {L
     hodd (dvd_trans h (Subgroup.index_map_dvd (H := (T ⊓ L).subgroupOf L) hψ))
   rw [hk, hA] at hmul
   rw [hk]
-  exact two_pow_eq_64_of_mul hmul hodd'
+  exact card_eq_64 hmul hodd'
 
 theorem card_map_sup_le {G A : Type} [Group G] [Group A] [Finite G] {L P T : Subgroup G}
     (hPL : P ≤ L) (hPT : (P : Set G) * (T : Set G) = (T : Set G) * (P : Set G))

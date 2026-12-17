@@ -13,6 +13,8 @@ import CFSG.LocalAnalysis.SectionRank.DerivedQuotient
 import CFSG.LocalAnalysis.SectionRank.GroupRankTransport
 import CFSG.GroupTheory.PCore.PCoreOfMulEquiv
 public import CFSG.Open.LocalVocabulary
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
+import CFSG.Shared.LocalAnalysis.SectionRank.SQT_2
 
 public noncomputable section
 
@@ -183,10 +185,10 @@ private theorem three_le_rank_adjoin {G : Type} [Group G] [Finite G]
     · simp [mem_centralizer_singleton_iff]
   have hhC : h ∈ centralizer (A : Set G) := mem_centralizer_iff.mpr hAh
   have hD : CFSG.Open.IsElemAbelian 2 D :=
-    hA.sup_of_commute (CFSG.Open.isElemAbelian_zpowers hh2)
+    hA.sup_of_commute (Quasithin.isElemAbelian_zpowers_of_pow_eq_one hh2)
       (fun a ha b hb => ((le_centralizer_iff.mpr (zpowers_le.mpr hhC) ha) b hb).symm)
   have hcard : Nat.card D = 2 * Nat.card A :=
-    CFSG.GroupTheory.card_sup_zpowers_of_sq_mem
+    card_sup_zpowers_of_sq_mem
       (centralizer_le_normalizer _ hhC) (by rw [← pow_two, hh2]; exact A.one_mem) hhA
   have hD3 : 3 ≤ CFSG.Open.pRank 2 D := by
     have hr := CFSG.GroupTheory.card_eq_pow_pRank_of_isElemAbelian Nat.prime_two hD
@@ -252,7 +254,7 @@ private theorem three_le_rank_centralizer_of_le_upper
       intro a ha
       exact mem_centralizer_singleton_iff.mp ha.2
   · obtain ⟨e, heE, hei⟩ : ∃ e ∈ E, e ∉ linearKernel F16 := by
-      simpa only [_root_.IsConcreteLE.le_iff, not_forall, exists_prop] using hEi
+      simpa only [_root_.IsMemLE.le_iff_mem_imp_mem, not_forall, exists_prop] using hEi
     by_cases hhi : h ∈ linearKernel F16
     · by_cases heh : e * h = h * e
       · exact three_le_rank_of_eight hE

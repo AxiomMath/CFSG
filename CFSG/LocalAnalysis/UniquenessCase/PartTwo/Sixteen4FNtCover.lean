@@ -30,12 +30,6 @@ variable {ι : Type} [Fintype ι] [DecidableEq ι] {K : Type} [Field K]
     ext x i
     simp
 
-theorem s16nt_card_natMod [Finite K] (Γ : Subgroup (Matrix.GeneralLinearGroup ι K)) :
-    Nat.card (FFModel.nat Γ).Mod = Nat.card K ^ Fintype.card ι := by
-  rw [← Nat.card_congr (MulEquiv.ofBijective (G64.natQuot Γ)
-      ⟨G64.natQuot_injective, G64.natQuot_surjective⟩).toEquiv,
-    Nat.card_congr Multiplicative.toAdd, Nat.card_fun, Nat.card_eq_fintype_card (α := ι)]
-
 theorem s16nt_cover_of_h1 [Finite K] [Algebra (ZMod 2) K]
     (Γ : Subgroup (Matrix.GeneralLinearGroup ι K)) {c : ℕ}
     (h : Module.finrank (ZMod 2) (CFSG.Quasithin.JonesParshall.H1

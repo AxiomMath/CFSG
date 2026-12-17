@@ -4,6 +4,9 @@ public import CFSG.SignalizerFunctorTheorem.McBride.Near.Sec5.Thm53AuxB1
 public import CFSG.SignalizerFunctorTheorem.McBride.Near.Sec5.Thm53AuxB2
 public import CFSG.SignalizerFunctorTheorem.McBride.Near.Sec5.Thm53AuxA1
 public import CFSG.SignalizerFunctorTheorem.McBride.Near.Sec5.Thm52AuxQuot
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -56,7 +59,7 @@ theorem fixData_of_cset
     have hDb : dsub A θ ≤ Subgroup.centralizer {b} :=
       (dsub_le_centralizer hθ).trans (Subgroup.centralizer_le (Set.singleton_subset_iff.mpr hbA))
     have hAb : A ≤ Subgroup.centralizer {b} := fun g hg =>
-      Subgroup.mem_centralizer_singleton_iff.mpr (commute_of_mem hθ.elemAbelian.1 hg hbA)
+      Subgroup.mem_centralizer_singleton_iff.mpr (commute_of_mem_comm hθ.elemAbelian.1 hg hbA)
     intro g hg
     exact Subgroup.mem_centralizer_singleton_iff.mp ((sup_le hDb hAb) hg)
   hfix := hfix_of_near hb.nearFunctor.prime hX.1.1.2.2.2.1
@@ -78,7 +81,7 @@ theorem key_le {S : Subgroup G}
   have hDb : dsub A θ ≤ Subgroup.centralizer {b} :=
     (dsub_le_centralizer hθ).trans (Subgroup.centralizer_le (Set.singleton_subset_iff.mpr hbA))
   have hAb : A ≤ Subgroup.centralizer {b} := fun g hg =>
-    Subgroup.mem_centralizer_singleton_iff.mpr (commute_of_mem hθ.elemAbelian.1 hg hbA)
+    Subgroup.mem_centralizer_singleton_iff.mpr (commute_of_mem_comm hθ.elemAbelian.1 hg hbA)
   have hKadm : Admits (dsub A θ ⊔ A) (kOf X) :=
     sup_le (hXm.2.trans (Thm41Aux.le_normalizer_kOf X)) (Thm41Aux.admits_kOf hXm.1.1)
   have hUadm : Admits (dsub A θ ⊔ A) (kOf X ⊓ Subgroup.centralizer {b}) :=
@@ -193,14 +196,14 @@ theorem theta1_balance
     have hbp : b ^ p = 1 := hθ.elemAbelian.2 b hbA
     have hzb : Subgroup.zpowers b ≤ A := Subgroup.zpowers_le.mpr hbA
     have hxz : x ∈ Subgroup.centralizer (Subgroup.zpowers b : Set G) := by
-      rw [Thm52Aux.centralizer_zpowers_eq]
+      rw [centralizer_zpowers_om]
       exact hxC
     obtain ⟨s, hs, k, hk, rfl⟩ := exists_mul_of_mem_centralizer hθ.prime
-      (Thm52Aux.isPGroup_zpowers hbp)
+      (isPGroup_zpowers_four hbp)
       (hS.1.2.1.coprime_dvd_right (Subgroup.card_dvd_of_le (inf_le_left : S ⊓ θ a ≤ S)))
       (hzb.trans (Admits.inf hS.1.1 (hθ.isFunctor.normalized a ha ha1)))
       (hzb.trans (admits_thetaM ⊥ (θ a))) hxmul hxz
-    rw [Thm52Aux.centralizer_zpowers_eq] at hs hk
+    rw [centralizer_zpowers_om] at hs hk
     have hsmem : s ∈ theta1 p A θ S b := hSθ s hs.1 hs.2
     have hkmem : k ∈ theta1 p A θ S b := by
       have hk' : k ∈ kOf (θ a) ⊓ Subgroup.centralizer {b} := by

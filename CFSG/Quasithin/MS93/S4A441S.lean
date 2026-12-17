@@ -2,6 +2,10 @@ module
 
 public import CFSG.Quasithin.MS93.S4A441L
 public import CFSG.Quasithin.MS93.S4A42W
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Shared.Quasithin.MS93.SkHyp
 
 public section
 
@@ -15,12 +19,6 @@ open scoped commutatorElement Matrix Pointwise
 section Grp
 
 variable {G : Type*} [Group G]
-
-theorem conjCl_le_of_le_normalizer' {H K N : Subgroup G} (hK : K ≤ N)
-    (hH : H ≤ Subgroup.normalizer (N : Set G)) : conjCl H K ≤ N := by
-  refine iSup₂_le fun g hg => ?_
-  rintro _ ⟨k, hk, rfl⟩
-  exact (Subgroup.mem_normalizer_iff.mp (hH hg) k).mp (hK hk)
 
 theorem commutator_conjCl_zpowers_le {H K N : Subgroup G} {w : G}
     (hHN : H ≤ Subgroup.normalizer (N : Set G)) (hKH : K ≤ H) (hw : w ∈ H)
@@ -110,7 +108,7 @@ theorem commutator_conjCl_qv_le (hb : 4 < critDist 𝔛) {F : Type} [Field F] [F
   have hb0 := h.critDist_pos
   obtain ⟨n, hn⟩ := hφ.1
   have hFn : Nat.card F = 2 ^ n := by rw [Nat.card_eq_fintype_card, hn]
-  have : CharP F 2 := FFC.charP_two_of_card_pow hFn
+  have : CharP F 2 := HardMathSupport.Solomon.Coordinator.YS08.LieQ.charP_two_of_card_two_pow' hFn
   have hβH : ¬ IsMVtx 𝔛 β := by rw [← isMVtx_iff_of_adj _ hαβ]; exact hα
   have hQs : Qv 𝔛 γ ≤ stab 𝔛 γ := qv_le_stab _ γ
   have hdγα : (puAmalgam h.le).treeGraph.dist γ α ≤ 2 := by
@@ -122,7 +120,7 @@ theorem commutator_conjCl_qv_le (hb : 4 < critDist 𝔛) {F : Type} [Field F] [F
     rwa [zv_of_isMVtx _ hα] at this
   have hVQ : Vv 𝔛 γ ≤ Qv 𝔛 γ := vv_le_qv h (by omega) hγ
   have hUn : stab 𝔛 γ ≤ Subgroup.normalizer (Uloc h.le L γ : Set 𝔘) :=
-    stab_le_normalizer_puTrans h.le (S4A.Uq_normal h) γ
+    stab_le_normalizer_puTrans h.le (S36.Uq_normal h) γ
   have hDn : stab 𝔛 γ ≤ Subgroup.normalizer (Dloc h.le L γ : Set 𝔘) :=
     stab_le_normalizer_puTrans h.le (S4A.Dq_normal h) γ
   have hUDn : stab 𝔛 γ ≤
@@ -190,7 +188,7 @@ theorem commutator_conjCl_qv_le (hb : 4 < critDist 𝔛) {F : Type} [Field F] [F
         exact (Subgroup.mem_normalizer_iff.mp (hUDn (Subgroup.inv_mem _ ha)) _).mp
           (Subgroup.inv_mem _ (ha' y hy)) }
   have hNn : stab 𝔛 γ ≤ Subgroup.normalizer (N : Set 𝔘) := by
-    refine le_normalizer_of_map_conj_le fun g hg => ?_
+    refine AGLEmbedding.le_normalizer_of_forall_map_conj_le fun g hg => ?_
     rintro _ ⟨w, ⟨hw, hw'⟩, rfl⟩
     simp only [MulEquiv.coe_toMonoidHom, MulAut.conj_apply]
     refine ⟨Subgroup.mul_mem _ (Subgroup.mul_mem _ hg hw) (Subgroup.inv_mem _ hg),
@@ -217,7 +215,7 @@ theorem card_uloc_inf_sup_dloc_le {F : Type} [Field F] [Fintype F]
   have hDs : Dloc h.le L μ ≤ stab 𝔛 μ := puTrans_le_stab h.le _ μ
   have hUs : Uloc h.le L μ ≤ stab 𝔛 μ :=
     (uloc_le_zm h hfull hμ).trans ((zm_le_qv_self _ hμ hb0).trans (qv_le_stab _ μ))
-  have : Finite ↥(stab 𝔛 μ) := finite_stab h hμ
+  have : Finite ↥(stab 𝔛 μ) := S310.finite_stab_of_isMVtx h hμ
   have hfinD : Finite ↥(Dloc h.le L μ) := Finite.of_injective _ (Subgroup.inclusion_injective hDs)
   have hZD : Uloc h.le L μ ⊓ Dloc h.le L μ = ⊥ := by
     have hUD : Uq M T L ⊓ Dq M L = ⊥ := by
@@ -252,7 +250,7 @@ theorem commutator_mem_dloc_of_conj {F : Type} [Field F] [Fintype F]
   classical
   have hb0 := h.critDist_pos
   have hUn : stab 𝔛 μ ≤ Subgroup.normalizer (Uloc h.le L μ : Set 𝔘) :=
-    stab_le_normalizer_puTrans h.le (S4A.Uq_normal h) μ
+    stab_le_normalizer_puTrans h.le (S36.Uq_normal h) μ
   have hDn : stab 𝔛 μ ≤ Subgroup.normalizer (Dloc h.le L μ : Set 𝔘) :=
     stab_le_normalizer_puTrans h.le (S4A.Dq_normal h) μ
   have hQs : Qv 𝔛 μ ≤ stab 𝔛 μ := qv_le_stab _ μ
@@ -260,7 +258,7 @@ theorem commutator_mem_dloc_of_conj {F : Type} [Field F] [Fintype F]
   have hZs : ZM 𝔛 μ ≤ stab 𝔛 μ := (zm_le_qv_self _ hμ hb0).trans hQs
   have hUZ : Uloc h.le L μ ≤ ZM 𝔛 μ := uloc_le_zm h hfull hμ
   have hUs : Uloc h.le L μ ≤ stab 𝔛 μ := hUZ.trans hZs
-  have : Finite ↥(stab 𝔛 μ) := finite_stab h hμ
+  have : Finite ↥(stab 𝔛 μ) := S310.finite_stab_of_isMVtx h hμ
   have hfinD : Finite ↥(Dloc h.le L μ) := Finite.of_injective _ (Subgroup.inclusion_injective hDs)
   have hZD : Uloc h.le L μ ⊓ Dloc h.le L μ = ⊥ := by
     have hUD : Uq M T L ⊓ Dq M L = ⊥ := by
@@ -296,7 +294,7 @@ theorem commutator_mem_dloc_of_conj {F : Type} [Field F] [Fintype F]
       rw [e]
       exact Subgroup.inv_mem _ ha
   have hRDn : stab 𝔛 μ ≤ Subgroup.normalizer ((R ⊔ Dloc h.le L μ : Subgroup 𝔘) : Set 𝔘) := by
-    refine le_normalizer_of_map_conj_le fun k hk => ?_
+    refine AGLEmbedding.le_normalizer_of_forall_map_conj_le fun k hk => ?_
     rw [Subgroup.map_sup]
     refine sup_le ?_ ?_
     · rintro _ ⟨a, ha, rfl⟩
@@ -304,7 +302,7 @@ theorem commutator_mem_dloc_of_conj {F : Type} [Field F] [Fintype F]
     · rintro _ ⟨d, hd, rfl⟩
       exact Subgroup.mem_sup_right ((Subgroup.mem_normalizer_iff.mp (hDn hk) d).mp hd)
   set Tt := Uloc h.le L μ ⊓ (R ⊔ Dloc h.le L μ) with hTdef
-  have hTn : stab 𝔛 μ ≤ Subgroup.normalizer (Tt : Set 𝔘) := le_normalizer_inf hUn hRDn
+  have hTn : stab 𝔛 μ ≤ Subgroup.normalizer (Tt : Set 𝔘) := le_normalizer_inf' hUn hRDn
   have hfinT : Finite ↥Tt := Finite.of_injective _ (Subgroup.inclusion_injective
     (inf_le_left.trans hUs))
   have hTcard : Nat.card ↥Tt ≤ Nat.card ↥R' := by
@@ -368,7 +366,7 @@ theorem exists_ms17i_of_same (h17 : MS17i) (hb : 4 < critDist 𝔛) {F : Type} [
   have hWs : W ≤ stab 𝔛 γ := hWV.trans hVs
   have hZs : ZM 𝔛 γ ≤ stab 𝔛 γ := (zm_le_qv_self _ hγ hb0).trans hQs
   have hUn : stab 𝔛 γ ≤ Subgroup.normalizer (Uloc h.le L γ : Set 𝔘) :=
-    stab_le_normalizer_puTrans h.le (S4A.Uq_normal h) γ
+    stab_le_normalizer_puTrans h.le (S36.Uq_normal h) γ
   have hDn : stab 𝔛 γ ≤ Subgroup.normalizer (Dloc h.le L γ : Set 𝔘) :=
     stab_le_normalizer_puTrans h.le (S4A.Dq_normal h) γ
   have hDs : Dloc h.le L γ ≤ stab _ γ := puTrans_le_stab h.le _ γ
@@ -402,7 +400,7 @@ theorem exists_ms17i_of_same (h17 : MS17i) (hb : 4 < critDist 𝔛) {F : Type} [
     have := finite_qv _ h20 hβH
     have hle : Usup 𝔛 α β ≤ Qv _ β := by
       rw [Usup, zv_of_isMVtx _ hα]
-      exact commutator_le_of_le ((zm_le_qv_self _ hα hb0).trans (qv_le_qv _ h20 hα hαβ))
+      exact commutator_le_M ((zm_le_qv_self _ hα hb0).trans (qv_le_qv _ h20 hα hαβ))
         le_rfl
     exact Finite.of_injective _ (Subgroup.inclusion_injective hle)
   have hxR : ∀ y ∈ Qv 𝔛 γ, ⁅x, y⁆ ∈ Usup 𝔛 α β := by
@@ -548,7 +546,7 @@ theorem exists_ms17i_of_same (h17 : MS17i) (hb : 4 < critDist 𝔛) {F : Type} [
         exact this
       rw [commutatorElement_eq_one_iff_mul_comm] at h1
       exact h1.symm
-    exact (le_inf (le_normalizer_of_le_centralizer hXc) ((hXW.trans hWs).trans hDn)).trans
+    exact (le_inf (le_normalizer_of_le_centralizer' hXc) ((hXW.trans hWs).trans hDn)).trans
       (Subgroup.inf_normalizer_le_normalizer_sup _ _)
   have hXQ : ⁅X, Qv 𝔛 γ⁆ ≤ S₀ ⊔ Dloc h.le L γ := by
     rw [hXdef]
@@ -593,7 +591,7 @@ theorem exists_ms17i_of_same (h17 : MS17i) (hb : 4 < critDist 𝔛) {F : Type} [
   have hUU' : Uloc h.le L γ ≤ U' ⊔ Dloc h.le L γ := by
     set N₁ := Uloc h.le L γ ⊓ (U' ⊔ Dloc h.le L γ) with hN₁
     have hN₁n : stab 𝔛 γ ≤ Subgroup.normalizer (N₁ : Set 𝔘) :=
-      le_normalizer_inf hUn ((le_inf hU'n hDn).trans
+      le_normalizer_inf' hUn ((le_inf hU'n hDn).trans
         (Subgroup.inf_normalizer_le_normalizer_sup _ _))
     have hxy₀U' : ⁅x, y₀⁆ ∈ U' := by
       have e : ⁅x, y₀⁆ = x * (y₀ * x⁻¹ * y₀⁻¹) := by simp only [commutatorElement_def]; group
@@ -666,7 +664,7 @@ theorem exists_ms17i_of_same (h17 : MS17i) (hb : 4 < critDist 𝔛) {F : Type} [
     rw [hψ'def, conjSL, MonoidHom.comp_apply, h2, map_one]
   have : ((Dloc h.le L γ).subgroupOf (stab 𝔛 γ)).Normal :=
     Subgroup.normal_subgroupOf_of_le_normalizer hDn
-  have : Finite ↥(stab 𝔛 γ) := finite_stab h hγ
+  have : Finite ↥(stab 𝔛 γ) := S310.finite_stab_of_isMVtx h hγ
   have : Finite ↥S₀ := Finite.of_injective _ (Subgroup.inclusion_injective (hS₀U.trans hUs))
   have hcard : Nat.card ↥S₀ ≤ Nat.card F ^ 2 := by
     rw [hS₀card, Nat.card_eq_fintype_card]
@@ -719,7 +717,7 @@ theorem dloc_inf_le_of_isSum {γ : Vtx 𝔛} (hγ : IsMVtx 𝔛 γ) {F : Type} [
   rintro v ⟨hvD, hvW⟩
   set NW := NatSec.ofIsSum hWC with hNW
   rw [← NW.coord_eq_zero_iff hvW]
-  refine S4A.eq_zero_of_forall_mulVec_eq fun s => ?_
+  refine eq_zero_of_fixed fun s => ?_
   have hfix : ∀ l : ↥(stab 𝔛 γ), (l : 𝔘) ∈ Ltil h.le L γ →
       NW.coord v = natAct dual (toSL3 ψ l) *ᵥ NW.coord v := by
     intro l hl
@@ -748,10 +746,10 @@ theorem exists_dual_of_isC1' {γ : Vtx 𝔛} (hγ : IsMVtx 𝔛 γ) {F : Type} [
       (⁅W, Qv 𝔛 γ⁆ ⊔ ZM 𝔛 γ) ψ dual 1 := by
   obtain ⟨n, hn⟩ := hφ.1
   have hFn : Nat.card F = 2 ^ n := by rw [Nat.card_eq_fintype_card, hn]
-  have : CharP F 2 := FFC.charP_two_of_card_pow hFn
+  have : CharP F 2 := HardMathSupport.Solomon.Coordinator.YS08.LieQ.charP_two_of_card_two_pow' hFn
   obtain ⟨-, C, hKC, hCW, -, -, -, F', _, _, ψ', hcard', hsurj, hnat⟩ := hc
   have hF'n : Nat.card F' = 2 ^ n := by rw [Nat.card_eq_fintype_card, hcard', hn]
-  have : CharP F' 2 := FFC.charP_two_of_card_pow hF'n
+  have : CharP F' 2 := HardMathSupport.Solomon.Coordinator.YS08.LieQ.charP_two_of_card_two_pow' hF'n
   refine isSumOfNaturalModulesVia_of_surj hψs hsurj ?_ hnat
   intro x hx
   rw [MonoidHom.mem_ker] at hx ⊢
@@ -759,7 +757,7 @@ theorem exists_dual_of_isC1' {γ : Vtx 𝔛} (hγ : IsMVtx 𝔛 γ) {F : Type} [
   have hxQ := (S46.toSL3_eq_one_iff_mem_qv h hφ hγ hψ x).mp h1
   have hPn : stab 𝔛 γ ≤ Subgroup.normalizer
       ((⁅W, stab 𝔛 γ⁆ ⊔ ZM 𝔛 γ : Subgroup 𝔘) : Set 𝔘) :=
-    (le_inf (le_normalizer_commutator hWn Subgroup.le_normalizer)
+    (le_inf (CFSG.le_normalizer_commutator_of hWn Subgroup.le_normalizer)
       (stab_le_normalizer_zm _ γ)).trans (Subgroup.inf_normalizer_le_normalizer_sup _ _)
   have hPW : ⁅W, stab 𝔛 γ⁆ ⊔ ZM 𝔛 γ ≤ W :=
     sup_le (Subgroup.le_normalizer_iff_commutator_le_left.mp hWn)
@@ -879,7 +877,7 @@ theorem mem_of_commutator_mem_dloc (hb : 4 < critDist 𝔛) {F : Type} [Field F]
     have := finite_qv _ h20 hβH
     have hle : Usup 𝔛 α β ≤ Qv _ β := by
       rw [Usup, zv_of_isMVtx _ hα]
-      exact commutator_le_of_le ((zm_le_qv_self _ hα hb0).trans (qv_le_qv _ h20 hα hαβ))
+      exact commutator_le_M ((zm_le_qv_self _ hα hb0).trans (qv_le_qv _ h20 hα hαβ))
         le_rfl
     exact Finite.of_injective _ (Subgroup.inclusion_injective hle)
   have hRq : Nat.card ↥(Usup 𝔛 α β) < Fintype.card F ^ 3 := by
@@ -1003,7 +1001,7 @@ theorem concl441_of_secD (h17 : MS17i) (hb : 4 < critDist 𝔛) {F : Type} [Fiel
     have := finite_qv _ h20 hβH
     have hle : Usup 𝔛 α β ≤ Qv _ β := by
       rw [Usup, zv_of_isMVtx _ hα]
-      exact commutator_le_of_le ((zm_le_qv_self _ hα hb0).trans (qv_le_qv _ h20 hα hαβ))
+      exact commutator_le_M ((zm_le_qv_self _ hα hb0).trans (qv_le_qv _ h20 hα hαβ))
         le_rfl
     exact Finite.of_injective _ (Subgroup.inclusion_injective hle)
   have hxR : ∀ z ∈ ZM 𝔛 α, ∀ y ∈ Qv 𝔛 γ, ⁅z, y⁆ ∈ Usup 𝔛 α β := by
@@ -1017,7 +1015,7 @@ theorem concl441_of_secD (h17 : MS17i) (hb : 4 < critDist 𝔛) {F : Type} [Fiel
     omega
   have hRs : Usup 𝔛 α β ≤ stab 𝔛 γ := by
     rw [Usup, zv_of_isMVtx _ hα]
-    exact commutator_le_of_le hZαs (qv_le_stab_of_adj _ hβγ)
+    exact commutator_le_M hZαs (qv_le_stab_of_adj _ hβγ)
   have hcases : ∀ z ∈ ZM 𝔛 α, (∀ y ∈ Qv 𝔛 γ, ⁅z, y⁆ ∈ Dloc h.le L γ) ∨
       ∃ U' : Subgroup 𝔘, z ∈ U' ∧ U' ≤ conjCl (stab 𝔛 γ) (ZM 𝔛 α) ∧
         stab 𝔛 γ ≤ Subgroup.normalizer (U' : Set 𝔘) ∧

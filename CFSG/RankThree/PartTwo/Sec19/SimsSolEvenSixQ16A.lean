@@ -1,6 +1,7 @@
 module
 
 public import CFSG.RankThree.PartTwo.Sec19.SimsSolEvenSixQ16Mod
+import CFSG.Mathlib.GroupTheory.Sylow
 
 public section
 
@@ -43,18 +44,6 @@ theorem q16_card_M (hR : Nat.card ↥(Rc X) ≤ 2) (hQ : Nat.card ↥(CFSG.Open.
     ← MonoidHom.range_eq_map] at h1
   exact h1
 
-theorem sylow_of_card_of_not_dvd {H : Subgroup G} {k : ℕ} (hH : Nat.card H = 2 ^ k)
-    (hk : ¬ 2 ^ (k + 1) ∣ Nat.card G) : ∃ S : Sylow 2 G, (S : Subgroup G) = H := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have hG0 : Nat.card G ≠ 0 := Nat.card_pos.ne'
-  have hdvd : 2 ^ k ∣ Nat.card G := hH ▸ Subgroup.card_subgroup_dvd_card H
-  have hle : k ≤ (Nat.card G).factorization 2 :=
-    (Nat.Prime.pow_dvd_iff_le_factorization Nat.prime_two hG0).1 hdvd
-  have hlt : ¬ k + 1 ≤ (Nat.card G).factorization 2 := fun h =>
-    hk ((Nat.Prime.pow_dvd_iff_le_factorization Nat.prime_two hG0).2 h)
-  have heq : (Nat.card G).factorization 2 = k := by omega
-  exact ⟨Sylow.ofCard H (by rw [hH, heq]), rfl⟩
-
 include D in
 theorem q16_false_of_not_dvd (hR : Nat.card ↥(Rc X) ≤ 2)
     (hQ : Nat.card ↥(CFSG.Open.pCoreOf 2 M) = 16) (hsurj : Function.Surjective C.θ)
@@ -68,12 +57,12 @@ theorem q16_false_of_not_dvd (hR : Nat.card ↥(Rc X) ≤ 2)
   have hS₀ : Nat.card ↥(S₀ : Subgroup ↥M) = 2 ^ 8 := by
     rw [Sylow.card_eq_multiplicity, hM]
     congr 1
-    rw [Nat.factorization_mul (by norm_num) (by norm_num), Finsupp.add_apply,
+    rw [Nat.factorization_mul (by norm_num) (by norm_num), add_apply,
       Nat.Prime.factorization_pow Nat.prime_two]
     simp [Nat.factorization_eq_zero_of_not_dvd (show ¬ 2 ∣ 45 by norm_num)]
   have hS₁ : Nat.card ↥((S₀ : Subgroup ↥M).map M.subtype) = 2 ^ 8 := by
     rw [Subgroup.card_map_of_injective M.subtype_injective, hS₀]
-  obtain ⟨S, hS⟩ := sylow_of_card_of_not_dvd hS₁ h9
+  obtain ⟨S, hS⟩ := sylow_of_card_two hS₁ h9
   refine D.q16_false_of_sylow_le hR hQ S ?_
   rw [hS]
   exact Subgroup.map_subtype_le _

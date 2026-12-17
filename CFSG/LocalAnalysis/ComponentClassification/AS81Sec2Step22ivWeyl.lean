@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentClassification.AS81Sec2F0
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Shared.Mathlib.FieldTheory.Finite.Basic_2
 
 public section
 
@@ -229,10 +231,10 @@ theorem exists_torus_weyl_of_card_sixteen {A H K T : Subgroup G}
     refine mem_normalizer_of_map φ hkerZ hkerodd hK₀ ?_
     rw [map_mul, map_mul, map_inv, hm, hn, Sec2Weyl.levi_weyl_conj_torus i ht0, hj]
     exact Sec2Weyl.levi_torus_mem_normalizer i j (inv_ne_zero ht0)
-  refine ⟨n, n.2, m, m.2, mem_normalizer_of_mem_normalizer_subgroupOf hHA hnH,
-    mem_normalizer_of_mem_normalizer_subgroupOf hKA hnK, fun w hw hfix => ?_, ?_,
-    mem_normalizer_of_mem_normalizer_subgroupOf hHA hmH,
-    mem_normalizer_of_mem_normalizer_subgroupOf hKA hmnK, fun w hw hmem => ?_⟩
+  refine ⟨n, n.2, m, m.2, OddStandard.Solomon75.ec_mem_normalizer_of_subgroupOf hHA hnH,
+    OddStandard.Solomon75.ec_mem_normalizer_of_subgroupOf hKA hnK, fun w hw hfix => ?_, ?_,
+    OddStandard.Solomon75.ec_mem_normalizer_of_subgroupOf hHA hmH,
+    OddStandard.Solomon75.ec_mem_normalizer_of_subgroupOf hKA hmnK, fun w hw hmem => ?_⟩
   ·
     set w₀ : ↥A := ⟨w, hWA hw⟩
     have hw₀ : w₀ ∈ (centerIn T).subgroupOf A := hw
@@ -252,7 +254,7 @@ theorem exists_torus_weyl_of_card_sixteen {A H K T : Subgroup G}
   ·
     have h3 : φ (n * n * n) = 1 := by
       rw [map_mul, map_mul, hn, ← map_mul, ← map_mul, ← map_mul, ← map_mul, ← pow_three',
-        Sec2Weyl.torusSL2_pow_three ht0 (pow_three_eq_one_of_card c.card_k ht0), map_one,
+        Sec2Weyl.torusSL2_pow_three ht0 (StandardType.QTwoFrameTorus.frame_pow_three_eq_one c.card_k ht0), map_one,
         map_one]
     have hmem : n * n * n ∈ center ↥A := by rw [← hφk]; exact h3
     exact ⟨n * n * n, hmem, rfl⟩
@@ -293,8 +295,8 @@ theorem exists_torus_weyl_frame (hF : Frame G A A R g E F) (hL : TypeL34 (rankTw
   obtain ⟨y, hyA, a, haA, hyH, hyK, hyfix, hy3, haH, hayK, hafix⟩ :=
     exists_torus_weyl_of_card_sixteen hF.base.hyp.standard.1 hL hodd hDA
       (inf_le_inf_right A le_sup_left) (inf_le_inf_right A le_sup_right)
-      (AS76b.IsElemAbelian.mono hF.elemE inf_le_left)
-      (AS76b.IsElemAbelian.mono hF.elemF inf_le_left) (card_inf_left hF hodd) hF16
+      (IsElemAbelian.mono hF.elemE inf_le_left)
+      (IsElemAbelian.mono hF.elemF inf_le_left) (card_inf_left hF hodd) hF16
   have hW := centerIn_inf_eq hF
   exact ⟨y, hyA, a, haA, hyH, hyK, fun w hw => hyfix w (hW ▸ hw), hy3, haH, hayK,
     fun w hw hmem => hafix w (hW ▸ hw) (hW ▸ hmem)⟩

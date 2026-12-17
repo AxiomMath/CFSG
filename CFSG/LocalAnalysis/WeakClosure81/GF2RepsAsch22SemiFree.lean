@@ -8,6 +8,7 @@ import CFSG.LocalAnalysis.ComponentClassification.PerfectCyclicActions
 import CFSG.HardMathSupport.Timmesfeld.ComponentBalance.TableGeneric
 import CFSG.Quasithin.EmptyFaithful.S146D1
 import CFSG.LocalAnalysis.GL83PartI.I713.Basic
+import CFSG.Shared.LocalAnalysis.SectionRank.SQT_4
 
 public section
 
@@ -126,13 +127,13 @@ theorem pRank_le_three_of_center_eq_bot (hC5 : CFSG.AGLEmbedding.KFactCoverRankF
         _ = CFSG.Open.pRank p I := by rw [hzero, add_zero]
         _ ≤ 3 := hIle
     · have h2P : 2 ≤ CFSG.Open.pRank p P :=
-        CFSG.AGLEmbedding.two_le_pRank_of_isPGroup_not_isCyclic hp hp2 hPp hcyc
+        RankFourTheoremC.PEmpty.Fact2314.two_le_pRank_of_not_isCyclic hp hp2 hPp hcyc
       have hcomm : ∀ x ∈ I, ∀ y ∈ P, x * y = y * x := by
         intro x hx y hy
         exact (Subgroup.mem_centralizer_iff.mp (hIC hx) y hy).symm
       have hadd : CFSG.Open.pRank p I + CFSG.Open.pRank p P ≤
           CFSG.Open.pRank p (I ⊔ P) :=
-        CFSG.Quasithin.pRank_add_le_pRank_sup hp hcomm hIP
+        Quasithin.Vol2.Ch10.SecB.pRank_add_le_pRank_sup' hp hcomm hIP
       have hsup : CFSG.Open.pRank p (I ⊔ P) ≤ 3 := by
         rw [show I ⊔ P = Subgroup.centralizer (P : Set Y) ⊔ P from hIR]
         exact (CFSG.SectionRank.pRank_mono hp.one_lt le_top).trans hrk'

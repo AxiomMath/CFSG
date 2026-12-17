@@ -1,6 +1,7 @@
 module
 
 public import Mathlib
+import CFSG.Mathlib.Algebra.EuclideanDomain.Field
 
 public section
 
@@ -167,16 +168,6 @@ lemma trace_Yg_inv_mul {p q : Fin 3 × Fin 3} (hpq : p ≠ q) :
     rw [inv_mul_eq_one] at h
     exact hj (Fin.ext (pow_inj3 hc3 hc1 p.2.2 q.2.2 h.symm))
 
-include hc3 hc1 in
-lemma three_ne_zero' : (3 : K) ≠ 0 := by
-  intro h3
-  have h : ((c : K) - 1) ^ 3 = 0 := by
-    have hc : (c : K) ^ 3 = 1 := by simpa using congrArg Units.val hc3
-    linear_combination hc - (c : K) * ((c : K) - 1) * h3
-  have : (c : K) = 1 :=
-    sub_eq_zero.mp ((pow_eq_zero_iff (by norm_num : (3:ℕ) ≠ 0)).mp h)
-  exact hc1 (Units.ext this)
-
 include hc3 hc1 hAB in
 lemma linIndep_Yg : LinearIndependent K
     (fun p : Fin 3 × Fin 3 => ((Yg A B p : GL (Fin 3) K) : Matrix (Fin 3) (Fin 3) K)) := by
@@ -191,7 +182,7 @@ lemma linIndep_Yg : LinearIndependent K
         ((Yg A B q : GL (Fin 3) K) : Matrix (Fin 3) (Fin 3) K)) = 3 := by
       rw [← Units.val_mul, inv_mul_cancel]; simp
     rw [e, smul_eq_mul] at h1
-    exact (mul_eq_zero.mp h1).resolve_right (three_ne_zero' hc3 hc1)
+    exact (mul_eq_zero.mp h1).resolve_right (e6Cen_three_ne_zero hc3 hc1)
   · intro p _ hp
     have := trace_Yg_inv_mul hc3 hc1 hAB hp
     rw [Units.val_mul] at this

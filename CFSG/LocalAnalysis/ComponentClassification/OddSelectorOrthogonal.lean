@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.ComponentClassification.OddSelectorSymplectic
 public import CFSG.LocalAnalysis.ComponentInitial.OrthogonalFamilyLemmas
 public import CFSG.LocalAnalysis.ComponentInitial.OrthogonalLowDimCoverage
+import CFSG.Mathlib.GroupTheory.IsPerfect
 
 public noncomputable section
 
@@ -219,7 +220,7 @@ theorem orthogonal_case_false {ℓ e : ℕ} (hm : 5 ≤ m) (hℓ : ℓ.Prime) (h
     rw [← hDmap]
     exact Subgroup.map_subtype_le _
   have hXD : Xh = D := by
-    have hc := isComponentOf_of_le hXh hXhD hDO
+    have hc := Assembly.IsComponentOf.of_le_of_le hXh hXhD hDO
     have hcomp := (isComponentOf_iff_isComponent_subgroupOf hXhD).mp hc
     have htop := eq_top_of_isComponent_quasisimple hqD hcomp
     exact le_antisymm hXhD fun x hx => by

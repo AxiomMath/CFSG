@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.Recognition.M12AscGlobal
 public import CFSG.Quasithin.Recognition.M12AscHFacts
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
 
 public section
 
@@ -406,7 +407,7 @@ theorem outer_involution_conj_z [Finite G] (hyp : Asc03Hyp G z) {g : G} (hgz : g
     apply hgz
     have := congrArg (fun w => g * w * g⁻¹) h
     simpa [mul_assoc] using this.symm
-  have hjQ : g⁻¹ * v * g ∈ ascQ z := (mem_map_conj_iff _ g v).1 hv.2
+  have hjQ : g⁻¹ * v * g ∈ ascQ z := (ffTorus_mem_map_conj_iff _ g v).1 hv.2
   have hj2 : g⁻¹ * v * g * (g⁻¹ * v * g) = 1 := by
     calc g⁻¹ * v * g * (g⁻¹ * v * g) = g⁻¹ * (v * v) * g := by group
       _ = 1 := by rw [hv2]; group
@@ -416,14 +417,14 @@ theorem outer_involution_conj_z [Finite G] (hyp : Asc03Hyp G z) {g : G} (hgz : g
       _ = g⁻¹ * (z * v) * g := by rw [hvz]
       _ = (g⁻¹ * z * g) * (g⁻¹ * v * g) := by group
   have hzE : z ∈ ascQ z ⊓ (ascQ z).map (MulAut.conj g).toMonoidHom :=
-    ⟨z_mem_ascQ hyp, (mem_map_conj_iff _ g z).2 hzQ⟩
+    ⟨z_mem_ascQ hyp, (ffTorus_mem_map_conj_iff _ g z).2 hzQ⟩
   have hsE : g * z * g⁻¹ ∈ ascQ z ⊓ (ascQ z).map (MulAut.conj g).toMonoidHom := by
-    refine ⟨hsQ, (mem_map_conj_iff _ g _).2 ?_⟩
+    refine ⟨hsQ, (ffTorus_mem_map_conj_iff _ g _).2 ?_⟩
     rw [show g⁻¹ * (g * z * g⁻¹) * g = z by group]
     exact z_mem_ascQ hyp
   have hjF : g⁻¹ * v * g ∈ m.fSub := by
     by_contra hjF
-    have hy'Q : g⁻¹ * e * g ∈ ascQ z := (mem_map_conj_iff _ g e).1 he.2
+    have hy'Q : g⁻¹ * e * g ∈ ascQ z := (ffTorus_mem_map_conj_iff _ g e).1 he.2
     have hy'2 : g⁻¹ * e * g * (g⁻¹ * e * g) = 1 := by
       calc g⁻¹ * e * g * (g⁻¹ * e * g) = g⁻¹ * (e * e) * g := by group
         _ = 1 := by rw [(helem e he).1]; group
@@ -499,7 +500,7 @@ theorem le_tSub_of_isPGroup [Finite G] (hyp : Asc03Hyp G z) {S : Subgroup G} (hS
     intro g hg
     have : (⟨g, hg⟩ : ↥S) ∈ T' := by rw [htop]; trivial
     exact (Subgroup.mem_subgroupOf.1 this)
-  obtain ⟨⟨n, hnS⟩, hnN, hnT⟩ := IsConcreteLE.exists_of_lt (Group.normalizerCondition_of_isNilpotent T' hlt)
+  obtain ⟨⟨n, hnS⟩, hnN, hnT⟩ := exists_mem_notMem_of_lt (Group.normalizerCondition_of_isNilpotent T' hlt)
   have hnT' : n ∉ m.tSub := fun h => hnT (Subgroup.mem_subgroupOf.2 h)
   have hnorm : ∀ t ∈ m.tSub, n * t * n⁻¹ ∈ m.tSub := by
     intro t ht

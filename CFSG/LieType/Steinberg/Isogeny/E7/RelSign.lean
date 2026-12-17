@@ -77,7 +77,7 @@ theorem relSign_eq_of_signs (δ : Root τ → ℤ) (hδs : ∀ j, δ (simpleRoot
     (D_one_eq F hD α ℤ)
   have h2 := congrArg (fun f : Module.End ℤ (RootModule τ ℤ) => f (Finsupp.single b 1) a)
     (D_one_eq_of_signs F hD δ hδs hδr α ℤ)
-  simp only [LinearMap.smul_apply, Finsupp.smul_apply, smul_eq_mul, Int.cast_id] at h1 h2
+  simp only [LinearMap.smul_apply, smul_apply, smul_eq_mul, Int.cast_id] at h1 h2
   have hne : D.rootOp ℤ α (Finsupp.single b 1) a ≠ 0 := fun h => hab (by rw [h1, h, mul_zero])
   exact mul_right_cancel₀ hne (h1.symm.trans h2)
 

@@ -22,7 +22,7 @@ open CFSG.SectionRank.Native CFSG.RankThree.Asc83Table.Native CFSG.AGLEmbedding.
 theorem certificate9630 : mcertCheck (opsP 5 133) HNSeed1 HNSeed2 hnE125Cert = true ∧
     hnE125Mod.wf 5 = true := by
   have h := KernelAM.hnE125_K
-  rw [forceB_eq, forceB_eq] at h
+  rw [CFSG.KC.J3Rec.forceB_eq, CFSG.KC.J3Rec.forceB_eq] at h
   simp only [Bool.and_eq_true] at h
   obtain ⟨⟨vA, vB⟩, h⟩ := h
   have hA : (opsP 5 133).decode NativeSporadic.HNSeed1 =

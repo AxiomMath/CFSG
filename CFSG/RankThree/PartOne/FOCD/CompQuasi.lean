@@ -1,6 +1,7 @@
 module
 
 public import CFSG.RankThree.PartOne.FOCD.CompSimple
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -24,7 +25,7 @@ theorem compGoodZAt_of_mulEquiv {p : ℕ} {T T' : Type} [Group T] [Group T'] (φ
     (h : CompGoodZAt p (φ b)) : CompGoodZAt p b := by
   intro E hE
   have hE' := isComponentOf_map_mulEquiv φ hE
-  rw [map_centralizer_singleton_mulEquiv_good φ b] at hE'
+  rw [lmap_centralizer φ b] at hE'
   obtain ⟨hZ, hp⟩ := h _ hE'
   refine ⟨fun z hz hzp => ?_, ?_⟩
   · obtain ⟨hzE, hzC⟩ := Subgroup.mem_inf.1 hz

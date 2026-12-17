@@ -129,11 +129,11 @@ theorem exists_mem_pCoreOf_centralizer (h142 : Item142AllS14) {A L : Subgroup G}
   have hS13 := h.toSec13Data
   obtain ⟨hXs, hX60⟩ := isSimpleGroup_theta_quotJ hctx
   have hXp : Group.IsPerfect (↥X ⧸ aschbacherSolvableCore 3 ↥X) :=
-    (isQuasisimple_theta_of_mem_thetaComponentsIn hctx.mem_comp).1
+    (Sec18.quasisimple_of_mem_thetaComponentsIn hctx.mem_comp).1
   have hd3 : d ^ 3 = 1 := (Late.isE27_of_mem_partTwoE hS13.mem_partTwoE).1.2 d hdA
   obtain ⟨hdL, S3, hdS3, hS3d⟩ := hdc
   have hdXL : d ∈ Subgroup.normalizer ((X ⊓ L : Subgroup G) : Set G) :=
-    Late.le_normalizer_inf hctx.norm_x hS13.le_normalizer hdA
+    LocalAnalysis.SteinbergBV.ConstantRank.le_normalizer_inf hctx.norm_x hS13.le_normalizer hdA
   have hdsc : d ∈ Late.sectionCentralizer A X ((aschbacherSolvableCore 3 ↥X).map X.subtype) := by
     rw [hcent]
     exact Subgroup.subset_closure (Set.mem_insert_of_mem _ rfl)

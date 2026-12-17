@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.EvenBN.U5.LinGraphFieldLift
 public import CFSG.LocalAnalysis.EvenBN.U5.LinTwin39dDih
 public import CFSG.LocalAnalysis.EvenBN.U5.Sec3ProofEightOdd
+import CFSG.Shared.Open.StandardComponentRecognitionMilestoneDefs_2
 
 public noncomputable section
 
@@ -65,7 +66,7 @@ theorem lin_card_ECent_le_invol (hl : d.LinCtx) (k8 : d.Know8)
     have h1 := d.card_CPI₆
     rw [hbot, Subgroup.card_bot] at h1
     omega
-  have hzM : z ∈ d.M₂ := sec39d_N₂_le_M₂ d (sec39d_ec_z_mem hz).2
+  have hzM : z ∈ d.M₂ := s39a1_N₂_le_M₂ d (sec39d_ec_z_mem hz).2
   have hz2 : z * z = 1 := sec39d_CPI₆_sq d hz
   obtain ⟨u, huM, huz⟩ := lin_invol_conj hl hyM hzM hy2 hz2 hy1 hz1
   obtain ⟨hML₂, -, -, -, -⟩ := k8.s8
@@ -187,7 +188,7 @@ theorem lin_swap_radicals (hl : d.LinCtx) {R R₁ R₂ : Subgroup G} (hR : IsSyl
     exact (CFSG.ABGLocalTools.isSylowOf_iff.1 hR).2.2
   have hrad' : LinearThree.Radicals (R.subgroupOf d.M₂) (R₁.subgroupOf d.M₂)
       (R₂.subgroupOf d.M₂) ((2 ^ f) ^ 2) := by
-    apply LinCase.radicals_of_map d.M₂.subtype_injective
+    apply LinCase.linrq_of_map d.M₂.subtype_injective
     rw [Subgroup.subgroupOf_map_subtype, Subgroup.subgroupOf_map_subtype,
       Subgroup.subgroupOf_map_subtype, inf_eq_left.2 hRle, inf_eq_left.2 (hrad.le₁.trans hRle),
       inf_eq_left.2 (hrad.le₂.trans hRle)]

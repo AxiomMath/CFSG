@@ -138,29 +138,11 @@ theorem y6_order_six {X K Y C1 : Subgroup G} (ψ : ↥X →* Equiv.Perm (Fin 6))
       exact C1.mul_mem h6 (C1.inv_mem hy5)
     exact h2 (by simpa [pow_two] using C1.mul_mem hy1 hy1)
 
-private lemma conj_mem_centralizerSection {K M : Subgroup G} {c x : G}
-    (hcK : c ∈ normalizer (K : Set G)) (hcM : c ∈ normalizer (M : Set G))
-    (hx : x ∈ CFSG.GH74.GLS.centralizerSection K M) :
-    c * x * c⁻¹ ∈ CFSG.GH74.GLS.centralizerSection K M := by
-  obtain ⟨hxK, hxM, hx⟩ := hx
-  refine ⟨?_, ?_, fun k hk => ?_⟩
-  · exact mul_mem (mul_mem hcK hxK) (inv_mem hcK)
-  · exact mul_mem (mul_mem hcM hxM) (inv_mem hcM)
-  · have hk' : c⁻¹ * k * c ∈ K := (Subgroup.mem_normalizer_iff''.mp hcK k).mp hk
-    have hcomm : ⁅c⁻¹ * k * c, x⁆ ∈ M := hx (c⁻¹ * k * c) hk'
-    have hconj : c * ⁅c⁻¹ * k * c, x⁆ * c⁻¹ ∈ M :=
-      (Subgroup.mem_normalizer_iff.mp hcM (⁅c⁻¹ * k * c, x⁆)).mp hcomm
-    rw [show ⁅k, c * x * c⁻¹⁆ = c * ⁅c⁻¹ * k * c, x⁆ * c⁻¹ by
-      rw [conjugate_commutatorElement]
-      congr 1
-      group]
-    exact hconj
-
 theorem y6_centSec_normal {K M N : Subgroup G} (hNK : N ≤ normalizer (K : Set G))
     (hNM : N ≤ normalizer (M : Set G)) :
     ((CFSG.GH74.GLS.centralizerSection K M).subgroupOf N).Normal := by
   refine ⟨fun n hn g => ?_⟩
   rw [Subgroup.mem_subgroupOf] at hn ⊢
-  simpa using conj_mem_centralizerSection (hNK g.2) (hNM g.2) hn
+  simpa using Solomon75.ctl_conj_mem_cs (hNK g.2) (hNM g.2) hn
 
 end CFSG.OddStandard.HigherRank.YamadaG23

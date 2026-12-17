@@ -5,6 +5,7 @@ public import CFSG.LocalAnalysis.StandardType.GGLieKnownR2GeoSU
 public import CFSG.LocalAnalysis.StandardType.GGSixRCKRPrimeGeoCard
 public import CFSG.LocalAnalysis.StandardType.ClassicalPosition.GeoPSURoot
 public import Mathlib.LinearAlgebra.SesquilinearForm.Basic
+import CFSG.Mathlib.Data.Matrix.Mul
 
 public section
 
@@ -72,14 +73,6 @@ private theorem rckRPhr_uNil_map {F K : Type} [Field F] [Field K] {n : ℕ}
   congr 1
   exact hτ _
 
-private theorem rckRPhr_one_add_smul_mul {ι F : Type} [Fintype ι] [DecidableEq ι] [Field F]
-    {N : Matrix ι ι F} (hN : N * N = 0) (a b : F) :
-    (1 + a • N) * (1 + b • N) = 1 + (a + b) • N := by
-  have h : (a • N) * (b • N) = 0 := by
-    rw [Matrix.smul_mul, Matrix.mul_smul, smul_smul, hN, smul_zero]
-  rw [Matrix.mul_add, Matrix.mul_one, Matrix.add_mul, Matrix.one_mul, h, add_zero, add_assoc,
-    ← add_smul]
-
 private theorem rckRPhr_mem_unitTransvGroup_iff {ι F : Type} [Fintype ι] [DecidableEq ι]
     [Field F] {σ : F →+* F} {G : Matrix ι ι F} {v : ι → F}
     (hiso : Matrix.vecMul (fun i => σ (v i)) G ⬝ᵥ v = 0) (g : GL ι F) :
@@ -95,17 +88,17 @@ private theorem rckRPhr_mem_unitTransvGroup_iff {ι F : Type} [Fintype ι] [Deci
       mul_mem' := by
         rintro g h ⟨a, ha, hga⟩ ⟨b, hb, hgb⟩
         refine ⟨a + b, by rw [map_add, ha, hb], ?_⟩
-        rw [Units.val_mul, hga, hgb, rckRPhr_one_add_smul_mul hN]
+        rw [Units.val_mul, hga, hgb, rckRPgc_one_add_smul_mul hN]
       one_mem' := ⟨0, map_zero σ, by rw [zero_smul, add_zero, Units.val_one]⟩
       inv_mem' := by
         rintro g ⟨a, ha, hga⟩
         let u : GL ι F := Units.mk (1 + (-a) • N) (1 + a • N)
-          (by rw [rckRPhr_one_add_smul_mul hN]; simp)
-          (by rw [rckRPhr_one_add_smul_mul hN]; simp)
+          (by rw [rckRPgc_one_add_smul_mul hN]; simp)
+          (by rw [rckRPgc_one_add_smul_mul hN]; simp)
         have hu : (u : Matrix ι ι F) = 1 + (-a) • N := rfl
         have hmul : g * u = 1 := by
           ext
-          rw [Units.val_mul, Units.val_one, hga, hu, rckRPhr_one_add_smul_mul hN]
+          rw [Units.val_mul, Units.val_one, hga, hu, rckRPgc_one_add_smul_mul hN]
           simp
         refine ⟨-a, by rw [map_neg, ha], ?_⟩
         rw [show g⁻¹ = u from inv_eq_of_mul_eq_one_right hmul, hu] }
@@ -175,7 +168,7 @@ theorem exists_longRoot_transv_of_suModel {F₀ K W : Type} [Field F₀] [Finite
       rckRPhr_vecMul_single_rev (F := F₀) (n := m) i₀, rckRPhr_single_dot_single]
     simp
   obtain ⟨β₀, hβ₀, hlong, u, -, -⟩ :=
-    CFSG.StandardType.ClassicalPosition.exists_conj_rootGroup_eq_unitTransvGroup_PSU
+    ClassicalPosition.gPSUr_long
       hc m hm v₀ w₀ hv₀ hw₀ hvw₀
   let R : Subgroup ↥(Unitary.SU σ₀ m) := (Unitary.rootDatum hc m).rootGroup β₀
   obtain ⟨v₁, w₁, hv₁, hw₁, hvw₁, hR₁, -⟩ :=

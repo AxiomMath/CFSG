@@ -2,6 +2,13 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.AS81Sec3CentXZ
 public import CFSG.LocalAnalysis.ComponentClassification.AS81Sec3SHatZ
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Shared.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -13,7 +20,6 @@ namespace CFSG.ComponentClassification.AS81
 open Subgroup Module QuadraticMap CFSG.RankThree.OrthogonalInvolutions CFSG.Open
 open CFSG.ABGLocalTools Sec3
 open CFSG.LargeExtraspecial.S2 (perp mem_perp)
-open CFSG.LargeExtraspecial.OrthoF2 (isRefl_polarBilin zmod2_eq_zero_or_eq_one)
 open scoped Pointwise
 
 namespace Sec3U
@@ -29,7 +35,7 @@ theorem eq_one_of_forall_polar_eq_zero (hq : q.polarBilin.Nondegenerate) {a : V}
   by_cases hv : polar q a v = 0
   · exact hfix v hv
   have hv1 : polar q a v = 1 := by
-    rcases zmod2_eq_zero_or_eq_one (polar q a v) with h | h
+    rcases LargeExtraspecial.A2Mod.zmodTwo_eq_zero_or_one (polar q a v) with h | h
     · exact absurd h hv
     · exact h
   have hd : g v - v ∈ perp q (perp q ((ZMod 2) ∙ a)) := by
@@ -39,7 +45,7 @@ theorem eq_one_of_forall_polar_eq_zero (hq : q.polarBilin.Nondegenerate) {a : V}
       TauCeti.QuadraticMap.polar_apply_of_mem_orthogonalGroup hg, hfix w hwa, sub_self]
   have hd' : g v - v ∈ LinearMap.BilinForm.orthogonal (polarBilin q)
       (LinearMap.BilinForm.orthogonal (polarBilin q) ((ZMod 2) ∙ a)) := hd
-  rw [LinearMap.BilinForm.orthogonal_orthogonal hq (isRefl_polarBilin q)] at hd'
+  rw [LinearMap.BilinForm.orthogonal_orthogonal hq (omegaA2_isRefl q)] at hd'
   obtain ⟨c, hc⟩ := Submodule.mem_span_singleton.mp hd'
   have hgv : g v = v + c • a := by rw [hc]; abel
   have hq' : q (g v) = q v := TauCeti.QuadraticMap.map_app_of_mem_orthogonalGroup hg v
@@ -50,22 +56,6 @@ theorem eq_one_of_forall_polar_eq_zero (hq : q.polarBilin.Nondegenerate) {a : V}
     hv1, smul_eq_mul, mul_one] at hq'
   have hc0 : c = 0 := by simpa using hq'
   rw [hgv, hc0, zero_smul, add_zero]
-
-omit [FiniteDimensional (ZMod 2) V] in
-theorem lt_inf_normalizer {G : Type*} [Group G] [Finite G] {p : ℕ} [Fact p.Prime]
-    {M S : Subgroup G} (hS : IsPGroup p S) (hMS : M < S) : M < S ⊓ normalizer (M : Set G) := by
-  have : Group.IsNilpotent S := hS.isNilpotent
-  have hproper : M.subgroupOf S < ⊤ := by
-    apply lt_top_iff_ne_top.mpr
-    intro heq
-    exact (not_le_of_gt hMS) (Subgroup.subgroupOf_eq_top.mp heq)
-  have hgrowth := Group.normalizerCondition_of_isNilpotent (G := S) (M.subgroupOf S) hproper
-  have hmapgrowth := Subgroup.map_subtype_lt_map_subtype.mpr hgrowth
-  rw [Subgroup.map_subgroupOf_eq_of_le hMS.le] at hmapgrowth
-  have hnormalizer : (Subgroup.normalizer (M.subgroupOf S : Set S)).map S.subtype =
-      S ⊓ Subgroup.normalizer (M : Set G) := by
-    rw [← Subgroup.subgroupOf_normalizer_eq hMS.le, Subgroup.subgroupOf_map_subtype, inf_comm]
-  rwa [hnormalizer] at hmapgrowth
 
 end Sec3U
 
@@ -95,7 +85,7 @@ theorem mem_Zs_of_mem_Q₁ (hZQ : Zs ≤ Q) {c : G} (hcQ : c ∈ Q₀ ⊔ Q)
   have h2 : H.xsub.cl c ∈ LinearMap.BilinForm.orthogonal (polarBilin H.xsub.q)
       (LinearMap.BilinForm.orthogonal (polarBilin H.xsub.q) ((ZMod 2) ∙ H.xsub.cl z₂)) := h1
   rwa [LinearMap.BilinForm.orthogonal_orthogonal H.xsub.q_nondegenerate
-    (isRefl_polarBilin H.xsub.q)] at h2
+    (omegaA2_isRefl H.xsub.q)] at h2
 
 theorem mem_Zs_of_two_elt (hZQ : Zs ≤ Q) {c : G} (hcN : c ∈ H.xsub.N)
     (hcU : c ∈ centralizer (((Q₀ ⊔ Q) ⊓ centralizer (Zs : Set G) : Subgroup G) : Set G))
@@ -131,7 +121,7 @@ theorem mem_Zs_of_two_elt (hZQ : Zs ≤ Q) {c : G} (hcN : c ∈ H.xsub.N)
   have h2 : c ^ 2 ^ (n + 1) = 1 := by rw [pow_succ, pow_mul, hc2, one_pow]
   have hd2 : (c₀⁻¹ * c) ^ 2 ^ (n + 1) = 1 := by rw [hcom.mul_pow, h1, h2, one_mul]
   have hdz : zpowers (c₀⁻¹ * c) ≤ zpowers z :=
-    H.le_zpowers_of_le_centralizer (AS76b.isPGroup_zpowers_of_pow_eq_one hd2)
+    H.le_zpowers_of_le_centralizer (GH74.GLS.Stage1.Thm3.Sec6.G2Syl.IASL2.isPGroup_zpowers_two hd2)
       (zpowers_le.mpr hd)
   have hzZ : zpowers z ≤ Zs := zpowers_le.mpr H.z_mem_Zs
   have e : c = c₀ * (c₀⁻¹ * c) := by group
@@ -157,7 +147,7 @@ theorem zpowers_z_le_centralizer : zpowers z ≤ centralizer (Zs : Set G) :=
 
 theorem mem_normalizer_U_of_mem_Q₁ {q : G} (hq : q ∈ Q₀ ⊔ Q) :
     q ∈ normalizer (((Q₀ ⊔ Q) ⊓ centralizer (Zs : Set G) : Subgroup G) : Set G) := by
-  refine AS76b.mem_normalizer_of_map_conj_le ?_
+  refine mem_normalizer_of_map_le ?_
   rintro _ ⟨u, hu, rfl⟩
   change q * u * q⁻¹ ∈ (Q₀ ⊔ Q) ⊓ centralizer (Zs : Set G)
   refine mem_inf.mpr ⟨H.xsub.conj_mem (H.xsub.le_N hq) hu.1, ?_⟩
@@ -167,7 +157,7 @@ theorem mem_normalizer_U_of_mem_Q₁ {q : G} (hq : q ∈ Q₀ ⊔ Q) :
 
 theorem mem_normalizer_U {g : G} (hgN : g ∈ H.xsub.N) (hgZ : g ∈ centralizer (Zs : Set G)) :
     g ∈ normalizer (((Q₀ ⊔ Q) ⊓ centralizer (Zs : Set G) : Subgroup G) : Set G) := by
-  refine AS76b.mem_normalizer_of_map_conj_le ?_
+  refine mem_normalizer_of_map_le ?_
   rintro _ ⟨u, hu, rfl⟩
   change g * u * g⁻¹ ∈ (Q₀ ⊔ Q) ⊓ centralizer (Zs : Set G)
   refine mem_inf.mpr ⟨H.xsub.conj_mem hgN hu.1, mem_centralizer_iff.mpr fun s hs => ?_⟩
@@ -182,7 +172,7 @@ theorem mem_normalizer_U {g : G} (hgN : g ∈ H.xsub.N) (hgZ : g ∈ centralizer
 theorem Q₁_le_normalizer_C :
     Q₀ ⊔ Q ≤ normalizer ((centralizer (((Q₀ ⊔ Q) ⊓ centralizer (Zs : Set G) : Subgroup G) :
       Set G) : Subgroup G) : Set G) :=
-  fun _ hq => AS81.mem_normalizer_centralizer (H.mem_normalizer_U_of_mem_Q₁ hq)
+  fun _ hq => mem_normalizer_centralizer_of_mem_normalizer (H.mem_normalizer_U_of_mem_Q₁ hq)
 
 omit [Finite G] H in
 theorem Zs_le_C :
@@ -207,7 +197,7 @@ theorem isSylowOf_Q₁_sup (hZQ : Zs ≤ Q) :
   have hS'Q : S' ≤ Q₀ ⊔ Q := by
     by_contra hne
     have hlt : Q₀ ⊔ Q < S' := lt_of_le_of_ne hQS' fun e => hne (e ▸ le_rfl)
-    obtain ⟨g, hg, hgQ⟩ := IsConcreteLE.exists_of_lt (Sec3U.lt_inf_normalizer hS'2 hlt)
+    obtain ⟨g, hg, hgQ⟩ := exists_mem_notMem_of_lt (GroupTheory.FT63ChII.lt_inf_normalizer_of_lt hS'2 hlt)
     have hgY : g ∈ ((Y : Subgroup G) : Set G) := map_subtype_le _ hg.1
     rw [hYmul] at hgY
     obtain ⟨q, hq, c, hc, rfl⟩ := hgY
@@ -326,16 +316,6 @@ theorem comm_eq_of_cl_eq
   have e : v = u * (u⁻¹ * v) := by group
   rw [e, H.comm_mul_of_trivial hg hu hwU, hcw, mul_one]
 
-omit H [Finite G] in
-theorem comm_eq_one_iff {a b : G} : a * b * a⁻¹ * b⁻¹ = 1 ↔ a * b = b * a := by
-  constructor
-  · intro h
-    calc a * b = (a * b * a⁻¹ * b⁻¹) * (b * a) := by group
-      _ = b * a := by rw [h, one_mul]
-  · intro h
-    rw [h]
-    group
-
 theorem exists_mem_Q₁_of_trivial
     (hg : ∀ u ∈ (Q₀ ⊔ Q) ⊓ centralizer (Zs : Set G), g * u * g⁻¹ * u⁻¹ ∈ zpowers z)
     (hZQ : Zs ≤ Q) : ∃ q ∈ Q₀ ⊔ Q, q⁻¹ * g ∈
@@ -422,14 +402,14 @@ theorem exists_mem_Q₁_of_trivial
     · have hδ0 : δ (H.xsub.cl u) = 0 := by simp [δ, h]
       rw [hδ0, H.xsub.polar_cl_eq_zero_iff hq₀Q hu.1] at hp
       rw [← hcu u hu, h]
-      exact comm_eq_one_iff.mpr hp
+      exact comm_eq_one_iff'.mpr hp
     · have hδ1 : δ (H.xsub.cl u) = 1 := by simp [δ, h, hz1]
       have hne : ¬ q₀ * u = u * q₀ := by
         rw [← H.xsub.polar_cl_eq_zero_iff hq₀Q hu.1, hp, hδ1]
         decide
       rw [← hcu u hu, h]
       rcases hcq with h' | h'
-      · exact absurd (comm_eq_one_iff.mp h') hne
+      · exact absurd (comm_eq_one_iff'.mp h') hne
       · exact h'
   have h2 : q₀ * u * q₀⁻¹ = g * u * g⁻¹ := by
     have := congrArg (· * u) key
@@ -445,7 +425,7 @@ theorem E_le_centralizer_Zs : E ≤ centralizer (Zs : Set G) := by
   intro e he
   refine mem_centralizer_iff.mpr fun s hs => ?_
   have hs' : s ∈ sec2Z A₁ E F := by rw [← hSz.Zs_eq]; exact hs
-  exact (mem_centralizer_iff.mp (mem_inf.mp hs').2.2 e (mem_sup_left he)).symm
+  exact (mem_centralizer_iff.mp (mem_inf.mp hs').2.2 e (Subgroup.mem_sup_left he)).symm
 
 theorem E_le_N
     (hCBz : ∀ k ∈ sec3B A₁ x ⊓ centralizer ({z} : Set G), ∃ b₀ ∈ B₀, ∃ i : ℤ, k = b₀ * x ^ i) :
@@ -473,7 +453,7 @@ theorem le_N_of_odd
   have hxZ : x ∈ centerIn A₁ := by rw [hS.center_A₁]; exact mem_zpowers x
   have hxA : x ∈ A := hS.le hxZ.1
   have hOK : AS76b.oddCoreIn (centralizer (A : Set G)) ≤ centralizer (A : Set G) :=
-    AS76b.oddCoreIn_le _
+    Asc76X.oddCoreIn_le _
   have hWx : W ≤ centralizer ({x} : Set G) := hWX.trans (sup_le
     (zpowers_le.mpr (mem_centralizer_singleton_iff.mpr rfl))
     (fun k hk => mem_centralizer_singleton_iff.mpr (mem_centralizer_iff.mp (hOK hk) x hxA).symm))
@@ -495,10 +475,10 @@ theorem centralizer_U_le_N
   have hxU : x ∈ normalizer (U' : Set G) :=
     H.mem_normalizer_U H.x_mem_N (mem_centralizer_iff.mpr fun s hs => (H.x_comm_Zs hs).symm)
   have hNC : normalizer (U' : Set G) ≤ normalizer (C₁ : Set G) := fun g hg =>
-    AS81.mem_normalizer_centralizer hg
+    mem_normalizer_centralizer_of_mem_normalizer hg
   have hCO := AS76b.normalizer_le_normalizer_oddCoreIn C₁
   have hOz : AS76b.oddCoreIn C₁ ≤ centralizer ({z} : Set G) := fun w hw =>
-    mem_centralizer_singleton_iff.mpr (mem_centralizer_iff.mp (AS76b.oddCoreIn_le C₁ hw) z
+    mem_centralizer_singleton_iff.mpr (mem_centralizer_iff.mp (Asc76X.oddCoreIn_le C₁ hw) z
       (H.Zs_le_U hZQ H.z_mem_Zs)).symm
   have hON := H.le_N_of_odd h17 hinner hCBz (AS76b.odd_card_oddCoreIn C₁)
     (fun e he => hCO (hNC (hEU he))) (hCO (hNC hxU)) hOz
@@ -551,7 +531,7 @@ theorem mem_N_of_mem_normalizer_U
       Set G) := hconj.trans hYN
   have hsup := hP2.to_sup_of_normal_right' hQ2 hPN
   have heq := (H.isSylowOf_Q₁_sup hZQ).eq_of_le le_sup_right (sup_le hconj le_sup_left) hsup
-  exact AS76b.mem_normalizer_of_map_conj_le (le_sup_left.trans heq.le)
+  exact mem_normalizer_of_map_le (le_sup_left.trans heq.le)
 
 end Sec38Hyp
 

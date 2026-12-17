@@ -33,37 +33,11 @@ variable {m n : Type} [Fintype m] [DecidableEq m] [Fintype n] [DecidableEq n] {R
 
 end Reindex
 
-theorem isQuasisimple_of_simple {S : Type} [Group S] (hs : IsSimpleGroup S)
-    (hnc : ∃ a b : S, a * b ≠ b * a) : CFSG.IsQuasisimple S := by
-  have hcomm : commutator S = ⊤ := by
-    rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal (commutator S) with h | h
-    · exfalso
-      obtain ⟨a, b, hab⟩ := hnc
-      apply hab
-      have : ⁅a, b⁆ ∈ commutator S := Subgroup.commutator_mem_commutator (Subgroup.mem_top a)
-        (Subgroup.mem_top b)
-      rw [h, Subgroup.mem_bot] at this
-      exact commutatorElement_eq_one_iff_mul_comm.mp this
-    · exact h
-  have hcenter : Subgroup.center S = ⊥ := by
-    rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal (Subgroup.center S) with h | h
-    · exact h
-    · exfalso
-      obtain ⟨a, b, hab⟩ := hnc
-      apply hab
-      have : a ∈ Subgroup.center S := by rw [h]; exact Subgroup.mem_top a
-      exact (Subgroup.mem_center_iff.mp this b).symm
-  have e : S ⧸ Subgroup.center S ≃* S :=
-    (QuotientGroup.quotientMulEquivOfEq hcenter).trans QuotientGroup.quotientBot
-  refine ⟨Group.isPerfect_def.mpr hcomm, (MulEquiv.isSimpleGroup_congr e).mpr hs, ?_⟩
-  obtain ⟨a, b, hab⟩ := hnc
-  exact ⟨e.symm a, e.symm b, fun h => hab (by simpa using congrArg e h)⟩
-
 theorem isChevComponent_sl {k : ℕ} {F : Type} [Field F] [Finite F]
     [CharP F 2] (hk : 3 ≤ k ∨ (k = 2 ∧ 4 ≤ Nat.card F)) :
     CFSG.IsQuasisimple (SpecialLinearGroup (Fin k) F) ∧
       IsClassicalTwoOrG2 (SpecialLinearGroup (Fin k) F ⧸ Subgroup.center (SpecialLinearGroup (Fin k) F)) := by
-  obtain ⟨f, hf1, hfcard⟩ := CFSG.AGLEmbedding.ParabHub.exists_card_eq_two_pow F
+  obtain ⟨f, hf1, hfcard⟩ := StandardType.RankOneXfer.ggCard_eq_two_pow F
   have hk2 : 2 ≤ k := by omega
   obtain ⟨m, rfl⟩ : ∃ m, k = m + 1 := ⟨k - 1, by omega⟩
   have hquasi : CFSG.IsQuasisimple (SpecialLinearGroup (Fin (m + 1)) F) := by
@@ -71,7 +45,7 @@ theorem isChevComponent_sl {k : ℕ} {F : Type} [Field F] [Finite F]
     · exact CFSG.LieType.Universal.SpecialLinear.isQuasisimple m F (by omega)
     · have hm : m = 1 := by omega
       subst hm
-      refine isQuasisimple_of_simple (CFSG.AGLEmbedding.ParabPrime.sl2_isSimpleGroup (k := F) hF4) ?_
+      refine OddStandard.SmallF3.Omega.ff_isQuasisimple_of_simple (Quasithin.H.Om4.sl2_isSimple (K := F) hF4) ?_
       exact ⟨_, _, CFSG.AGLEmbedding.ParabHub.sl2_upper_lower_not_commute (F := F)⟩
   refine ⟨hquasi, ?_⟩
   have hadm : CFSG.Assembly.LowTwoRank.StatedLieAdmissible .PSL (m + 1) 2 f := by

@@ -1,6 +1,7 @@
 module
 
 public import Mathlib.GroupTheory.SpecificGroups.Dihedral
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -9,8 +10,6 @@ namespace CFSG.ComponentClassification.HSDihedral
 open DihedralGroup
 
 variable {n : ℕ}
-
-theorem sr_ne_r (i j : ZMod n) : (sr i : DihedralGroup n) ≠ r j := fun h => by cases h
 
 theorem commute_r_r (i j : ZMod n) : (r i : DihedralGroup n) * r j = r j * r i := by
   rw [r_mul_r, r_mul_r, add_comm]
@@ -181,25 +180,19 @@ theorem r_half_ne_one (hn : Even n) (hn0 : n ≠ 0) :
   have := Nat.le_of_dvd (by omega) h'
   omega
 
-theorem card_le_of_forall_mem_finset {G : Type*} [Group G] (E : Subgroup G) (s : Finset G)
-    (h : ∀ x ∈ E, x ∈ s) : Nat.card E ≤ s.card := by
-  calc Nat.card E = (E : Set G).ncard := (Nat.card_coe_set_eq _)
-    _ ≤ (s : Set G).ncard := Set.ncard_le_ncard (fun x hx => h x hx) s.finite_toSet
-    _ = s.card := Set.ncard_coe_finset s
-
 theorem card_le_four_of_sq (hn : Even n) (hn0 : n ≠ 0) (E : Subgroup (DihedralGroup n))
     (hsq : ∀ x ∈ E, x ^ 2 = 1) (hcomm : ∀ x ∈ E, ∀ y ∈ E, x * y = y * x) :
     Nat.card E ≤ 4 := by
   classical
   by_cases hs : ∃ i, (sr i : DihedralGroup n) ∈ E
   · obtain ⟨i, hi⟩ := hs
-    refine (card_le_of_forall_mem_finset E {1, r ((n / 2 : ℕ) : ZMod n), sr i,
+    refine (card_le_of_forall_mem E {1, r ((n / 2 : ℕ) : ZMod n), sr i,
       sr (i + ((n / 2 : ℕ) : ZMod n))} fun x hx => ?_).trans (Finset.card_le_four)
     have := (commute_sr_iff hn hn0 i x).mp (hcomm x hx _ hi)
     simp only [Finset.mem_insert, Finset.mem_singleton]
     exact this
   · push Not at hs
-    refine (card_le_of_forall_mem_finset E {1, r ((n / 2 : ℕ) : ZMod n)} fun x hx => ?_).trans
+    refine (card_le_of_forall_mem E {1, r ((n / 2 : ℕ) : ZMod n)} fun x hx => ?_).trans
       ((Finset.card_le_two).trans (by norm_num))
     rcases x with j | i
     · have := (r_sq_eq_one_iff' hn hn0 j).mp (hsq _ hx)

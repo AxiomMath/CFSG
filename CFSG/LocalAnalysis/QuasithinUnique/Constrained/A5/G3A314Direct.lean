@@ -8,6 +8,7 @@ public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.A5.Inputs314
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.L238FourSylow
 public import CFSG.Quasithin.Background.KnownMultL2
 public import CFSG.Quasithin.Vol2.Ch1List
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -33,7 +34,7 @@ structure Delta5Rows : Prop where
 
 theorem not_isAlt_five_of_delta5 {X : Type} [Group X] [Finite X] (hD : IsDelta5Group X)
     (h : IsAlt 5 X) : False := by
-  have h1 := A314.card_isAlt_five h
+  have h1 := H13.L32A.C.card_of_isAlt_five h
   have h2 := hD.card
   omega
 
@@ -94,7 +95,7 @@ theorem not_a312Case_of_delta5 {G : Type} [Group G] [Finite G] {T B L : Subgroup
     subst hp5
     obtain ⟨V, hVn, hV, hY⟩ := hBext
     have h1 := Subgroup.card_eq_card_quotient_mul_card_subgroup V
-    rw [card_of_isElemAbelianOfRank hV, card_isSL2_five hY, hcard] at h1
+    rw [He16.card_isElemAbelianOfRank hV, card_isSL2_five hY, hcard] at h1
     omega
   ·
     exact A314.excl_alt_self (by norm_num) (by norm_num) h.1 hA
@@ -130,7 +131,7 @@ theorem not_a312Case_of_delta5 {G : Type} [Group G] [Finite G] {T B L : Subgroup
   ·
     obtain ⟨⟨V, hVn, hV, hY⟩, -⟩ := h
     have h1 := Subgroup.card_eq_card_quotient_mul_card_subgroup V
-    rw [hV.2, A314.card_isAlt_five hY, hcard] at h1
+    rw [hV.2, H13.L32A.C.card_of_isAlt_five hY, hcard] at h1
     omega
   ·
     obtain ⟨hL, hB | hB | hB | hB | hB | hB⟩ := h
@@ -149,7 +150,7 @@ theorem not_a312Case_of_delta5 {G : Type} [Group G] [Finite G] {T B L : Subgroup
     · obtain ⟨V, hVn, hV, hY⟩ := hB
       obtain ⟨Z, E, -, -, hE, -⟩ := hV
       have h1 := Subgroup.card_eq_card_quotient_mul_card_subgroup V
-      rw [A314.card_isAlt_five hY, hcard] at h1
+      rw [H13.L32A.C.card_of_isAlt_five hY, hcard] at h1
       have h2 : Nat.card E ≤ Nat.card V := Subgroup.card_le_card_group _
       rw [hE.2] at h2
       omega
@@ -183,17 +184,6 @@ theorem noDelta5In_of_a312Case {X : Type} [Group X] [Finite X] (hM : A314ModelFa
 section Reduction
 
 variable {G : Type} [Group G] [Finite G]
-
-omit [Finite G] in
-theorem subgroupOf_le_normalizer {N B Λ : Subgroup G} (h : N ≤ Subgroup.normalizer (B : Set G)) :
-    N.subgroupOf Λ ≤ Subgroup.normalizer ((B.subgroupOf Λ : Subgroup ↥Λ) : Set ↥Λ) := by
-  intro x hx
-  rw [Subgroup.mem_normalizer_iff]
-  intro y
-  rw [Subgroup.mem_subgroupOf, Subgroup.mem_subgroupOf]
-  have hx' : (x : G) ∈ Subgroup.normalizer (B : Set G) := h (Subgroup.mem_subgroupOf.mp hx)
-  have := Subgroup.mem_normalizer_iff.mp hx' (y : G)
-  simpa using this
 
 theorem a314A5Excluded_of_noDelta5 (hcore : A36CoreForSQTKCat) (h37 : A37ForSQTKCat)
     (h39 : A39ForSQTKCat)
@@ -247,7 +237,7 @@ theorem a314A5Excluded_of_noDelta5 (hcore : A36CoreForSQTKCat) (h37 : A37ForSQTK
     have hKc : ψ.ker ≤ Subgroup.center ↥Λ := by
       rw [hker]
       intro x hx
-      have hxG : (x : G) ∈ pCoreOf 2 Λ := (mem_pCore_iff_mem_pCoreOf x).mp hx
+      have hxG : (x : G) ∈ pCoreOf 2 Λ := (Quasithin.szN4_mem_pCore_iff x).mp hx
       have hxc := (hZΛ hxG).2
       rw [Subgroup.mem_center_iff]
       intro g
@@ -284,7 +274,7 @@ theorem a314A5Excluded_of_noDelta5 (hcore : A36CoreForSQTKCat) (h37 : A37ForSQTK
         modO2Image C Λ).subgroupOf (modO2Image C Λ)) ≤
       Subgroup.normalizer (((modO2Image C L).subgroupOf (modO2Image C Λ) : Subgroup
         ↥(modO2Image C Λ)) : Set ↥(modO2Image C Λ)) :=
-    subgroupOf_le_normalizer (inf_le_left.trans (map_normalizes hSN))
+    subgroupOf_le_normalizer_subgroupOf (inf_le_left.trans (map_normalizes hSN))
   have hD' : IsDelta5Group ↥((modO2Image C L).subgroupOf (modO2Image C Λ)) :=
     hDB.of_equiv (Subgroup.subgroupOfEquivOfLe hBLbar).symm
   exact hΔ ↥(modO2Image C Λ) hΛbq hΛ'.isSQTKCat hΛ'.o2 _ hT' _ hB' hne' hTN hD'

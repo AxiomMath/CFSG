@@ -75,7 +75,7 @@ theorem e7_move [Finite K] [CharP K 2] {r s : V K ≃ₗ[K] V K} (hr : IsRt5 r) 
     rw [LinearMap.mem_range]
     refine ⟨act7 e w, ?_⟩
     rw [← hw]
-    simp only [LinearMap.sub_apply, one_apply_eq_self, LinearEquiv.coe_coe, map_sub, hA2]
+    simp only [LinearMap.sub_apply, one_apply_eq_self, LinearEquiv.coe_toLinearMap, map_sub, hA2]
   obtain ⟨n, hncomm, hnfix⟩ := move_normal_form ha hδ hδne b hq hqr
   have hfin1 : act7 (e⁻¹ * n * e) * act7 gr = act7 gr * act7 (e⁻¹ * n * e) := by
     rw [← act7_mul, ← act7_mul]

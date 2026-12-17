@@ -2,21 +2,16 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.BurgoyneBSp4
 public import Certificates.Kernel.ThCent.Leaves
-public import CFSG.Foundations
-public import CFSG.LieType.Steinberg.Classical.SpinFrame
 public import CFSG.LieType.Steinberg.Exceptional.E6E7
 public import CFSG.LieType.Steinberg.Families
-public import CFSG.LieType.Steinberg.G2
-public import CFSG.LieType.Universal.Spin.Generation
-public import CFSG.LieType.Universal.Spin.OddCT
-public import CFSG.LieType.Universal.Spin.PlusCT
-public import CFSG.LieType.Universal.Spin.Structure
-public import CFSG.LieType.Universal.SpinOmega
-public import CFSG.LieType.Universal.Unitary
 public import CFSG.LocalAnalysis.ComponentClassification.BurgoyneBFinal
 public import CFSG.LocalAnalysis.ComponentClassification.BurgoyneSp
 public import CFSG.LocalAnalysis.SectionRank.KGroupSectionClosure
 public import TauCeti.LinearAlgebra.CliffordAlgebra.Monomials
+public import CFSG.LieType.Steinberg.G2.Perfect
+public import CFSG.LieType.Universal.Spin.Structure.Entries
+public import CFSG.LieType.Universal.Spin.Structure.Levels
+public import CFSG.LieType.Universal.Spin.Structure.Spinor
 
 public noncomputable section
 
@@ -121,7 +116,7 @@ theorem exists_conj_transfer' {r : ℕ} (hr : 1 ≤ r) {X : Type} [Group X]
   set Hg : gsp r K := ⟨H, statedSp_le_gsp H.2⟩ with hHg
   obtain ⟨hinj', hInn'⟩ := conj_embedding hψ hInn (conjAut r K Hg⁻¹)
   have hN : (MulAut.conj : StatedProj (StatedSp r K) →*
-      MulAut (StatedProj (StatedSp r K))).range.Normal := conj_range_normal
+      MulAut (StatedProj (StatedSp r K))).range.Normal := CFSG.ComponentClassification.Burgoyne.PSL.conj_range_normal
   refine ⟨_, hinj', hInn', ?_, fun x => ?_⟩
   · change conjAut r K Hg⁻¹ * ψ t * (conjAut r K Hg⁻¹)⁻¹ = _
     rw [htA, ← map_inv, inv_inv, ← map_mul, ← map_mul]
@@ -246,7 +241,7 @@ theorem sp4_twin_X {ℓ f : ℕ} (hℓ : ℓ.Prime) (hℓ2 : ℓ ≠ 2) (hf : 1 
       (((linA A : LinearMap.GeneralLinearGroup K (Fin 2 ⊕ Fin 2 → K)) :
         Module.End K (Fin 2 ⊕ Fin 2 → K)) w) = μ * pairedSympForm K 2 v w := by
     intro v w
-    rw [linA_apply, linA_apply, form_similitude hJμ]
+    rw [linA_apply, linA_apply, SymplecticHigher.pairedSympForm_mulVec_of_formJ hJμ]
   have hratio := UnitaryHigher.multiplier_ratio SymplecticFlag.pairedSympForm_nondegenerate hd0
     (linA_mul_self hAA) hAμ
   have hμd : μ = d ∨ μ = -d := by

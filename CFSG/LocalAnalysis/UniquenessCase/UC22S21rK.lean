@@ -6,6 +6,8 @@ import CFSG.GroupTheory.CyclicSylowNormalOddComplement
 import CFSG.LocalAnalysis.ComponentClassification.FooteLitNormalFour
 import CFSG.FeitThompson.OddOrderTheorem
 import Mathlib.Tactic.LinearCombination
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.FeitThompson.OddOrderTheorem_9
 
 public section
 
@@ -56,31 +58,11 @@ theorem uc22s21rk_eq_one_or_eq_neg_one {F : Type*} [Field F] (h2 : (2 : F) ≠ 0
       have := congrArg (fun M : Matrix (Fin 2) (Fin 2) F => M i j) hA
       fin_cases i <;> fin_cases j <;> simp_all
 
-theorem uc22s21rk_two_ne_zero {q : ℕ} [Fact q.Prime] (hq2 : q ≠ 2) : (2 : ZMod q) ≠ 0 := by
-  intro h
-  have h' : ((2 : ℕ) : ZMod q) = 0 := by exact_mod_cast h
-  rw [ZMod.natCast_eq_zero_iff] at h'
-  exact hq2 ((Nat.prime_dvd_prime_iff_eq Fact.out Nat.prime_two).mp h')
-
 theorem uc22s21rk_map_eq_one_of_perfect {G : Type*} [Group G] [Group.IsPerfect G] {A : Type*}
     [CommGroup A] (f : G →* A) (g : G) : f g = 1 := by
   have : Group.IsPerfect f.range := Group.IsPerfect.range f
   have : Subsingleton f.range := Group.IsPerfect.subsingleton_of_isMulCommutative
   exact congrArg Subtype.val (Subsingleton.elim (⟨f g, g, rfl⟩ : f.range) 1)
-
-theorem uc22s21rk_isSolvable_of_cyclic_sylow {K : Type*} [Group K] [Finite K] (P : Sylow 2 K)
-    (hP : IsCyclic P) : Group.IsSolvable K := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  obtain ⟨-, -, -, ⟨hnormal, hodd, hindex, -⟩, -⟩ := cyclic_sylow_normal_odd_complement P hP
-  have hs1 : Group.IsSolvable (pPrimeCore 2 K) := CFSG.FeitThompson.isSolvable_of_odd_natCard _ hodd
-  have : (pPrimeCore 2 K).Normal := hnormal
-  have hs2 : Group.IsSolvable (K ⧸ pPrimeCore 2 K) := by
-    obtain ⟨n, hn⟩ := P.isPGroup.exists_card_eq
-    have hq : IsPGroup 2 (K ⧸ pPrimeCore 2 K) :=
-      IsPGroup.of_card (n := n) (by rw [← Subgroup.index_eq_card, hindex, hn])
-    have := hq.isNilpotent
-    infer_instance
-  exact Group.isSolvable_of_subgroup_quotient (pPrimeCore 2 K)
 
 theorem uc22s21rk_eq_one_of_perfect {q : ℕ} [Fact q.Prime] (hq2 : q ≠ 2) {G : Type*} [Group G]
     [Finite G] [Group.IsPerfect G] (σ : G →* GL (Fin 2) (ZMod q)) (P : Sylow 2 G)
@@ -107,7 +89,7 @@ theorem uc22s21rk_eq_one_of_perfect {q : ℕ} [Fact q.Prime] (hq2 : q ≠ 2) {G 
     have hdetz : ((z : σ.range) : GL (Fin 2) (ZMod q)).det = 1 := by
       rw [← hh]
       exact hdet h
-    rcases uc22s21rk_eq_one_or_eq_neg_one (uc22s21rk_two_ne_zero hq2) hdetz hz' with h1 | h1
+    rcases uc22s21rk_eq_one_or_eq_neg_one (two_ne_zero_of_ne_two hq2) hdetz hz' with h1 | h1
     · exact Or.inl (Subtype.ext (Subtype.ext h1))
     · exact Or.inr h1
   have hcyc : IsCyclic Pσ := by
@@ -119,7 +101,7 @@ theorem uc22s21rk_eq_one_of_perfect {q : ℕ} [Fact q.Prime] (hq2 : q ≠ 2) {G 
     rcases key y hy with h2 | h2
     · exact Or.inr (Or.inl h2)
     · exact Or.inr (Or.inr (Subtype.ext (Subtype.ext (h1.trans h2.symm))))
-  have hsolv : Group.IsSolvable σ.range := uc22s21rk_isSolvable_of_cyclic_sylow Pσ hcyc
+  have hsolv : Group.IsSolvable σ.range := ComponentClassification.Asc75T4.RankOne.isSolvable_of_isCyclic_sylow Pσ hcyc
   have hsub : Subsingleton σ.range := by
     by_contra hns
     have : Nontrivial σ.range := not_subsingleton_iff_nontrivial.mp hns
@@ -159,7 +141,7 @@ theorem uc22s21rk_perfect_le_ker {q : ℕ} [Fact q.Prime] (hq2 : q ≠ 2) {V : T
     [Finite W] (ρ : W →* MulAut V) (S : Sylow 2 W)
     (hS : ∀ s ∈ S, ∀ t ∈ S, ρ s * ρ t = ρ t * ρ s) {K : Subgroup W} (hK : ⁅K, K⁆ = K) :
     K ≤ ρ.ker := by
-  obtain ⟨e⟩ := ru_nonempty_mulEquiv_of_elementary (p := q) (fun a b => mul_comm a b) hV hcard
+  obtain ⟨e⟩ := nonempty_mulEquiv_of_elementary (p := q) (fun a b => mul_comm a b) hV hcard
   let Φ : MulAut V ≃* GL (Fin 2) (ZMod q) := (MulAut.congr e).trans (ruMulAutEquivGL 2)
   have hK' := uc22s21rk_perfect_le_ker_gl hq2 (Φ.toMonoidHom.comp ρ) S
     (fun s hs t ht => by

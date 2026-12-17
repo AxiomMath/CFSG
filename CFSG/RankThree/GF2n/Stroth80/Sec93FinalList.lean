@@ -4,6 +4,7 @@ public import CFSG.RankThree.GF2n.Stroth80.Sec93FinalCorB
 public import CFSG.RankThree.GF2n.Stroth80.Sec4Bar
 public import CFSG.RankThree.GF2n.Stroth80.Sec7TailCorBList
 public import CFSG.RankThree.GF2n.Stroth80.Tim81Stroth.O2Hbar
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -33,10 +34,10 @@ theorem sec93f_listGroup (h44 : Stroth44Statement) (hB : CorollaryBStmt)
     obtain ⟨s, hsZ, hsQ⟩ := hnQ
     have hsM : s ∈ M := hZ0M hsZ
     have hmem : QuotientGroup.mk' (Q.subgroupOf M) ⟨s, hsM⟩ ∈ Hb :=
-      (mk_mem_bar_iff_sec4 hQH ⟨s, hsM⟩).mpr (hZ0H hsZ)
+      (mk_mem_bar_iff hQH ⟨s, hsM⟩).mpr (hZ0H hsZ)
     have hmemT : (⟨_, hmem⟩ : ↥Hb) ∈ T := by
       rw [hT, Subgroup.mem_subgroupOf]
-      exact (mk_mem_bar_iff_sec4 hQZ0 ⟨s, hsM⟩).mpr hsZ
+      exact (mk_mem_bar_iff hQZ0 ⟨s, hsM⟩).mpr hsZ
     intro h
     rw [h, Subgroup.mem_bot] at hmemT
     apply hsQ
@@ -57,7 +58,7 @@ theorem sec93f_listGroup (h44 : Stroth44Statement) (hB : CorollaryBStmt)
       exact hPodd
     have hbot := h44 G M Q Z B hc n hs.width hs.n_gt hs.noA2 hs.gen (P.map Hb.subtype)
       (Subgroup.map_subtype_le P)
-      (fun x hx => sec93f_mem_normalizer_map P (hΛH hx)) hodd
+      (fun x hx => mem_normalizer_map_of_normal P (hΛH hx)) hodd
     exact (Subgroup.map_eq_bot_iff_of_injective P Hb.subtype_injective).mp hbot
   exact corB_listGroup hTne hTp hThm hO2 hO
 

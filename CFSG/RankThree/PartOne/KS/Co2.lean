@@ -26,18 +26,14 @@ theorem co2P_isSimpleGroup : IsSimpleGroup co2P := by
 theorem co2P_nonabelian : ∃ a b : co2P, a * b ≠ b * a := by
   obtain ⟨-, -, -, -, -, -, -, -, -, -, -, -, hC1, -, -, ⟨g, hg, h, hh, hne⟩, -⟩ :=
     R3E_Co2_full_five_centralizer_structures
-  have hD : co2FiveD ≤ co2P := (commutator_self_le co2FiveC1).trans (hC1.le.trans inf_le_right)
+  have hD : co2FiveD ≤ co2P := (Subgroup.commutator_le_self co2FiveC1).trans (hC1.le.trans inf_le_right)
   exact ⟨⟨g, hD hg⟩, ⟨h, hD hh⟩, fun e => hne (congrArg Subtype.val e)⟩
 
-theorem co2P_center : center co2P = ⊥ :=
-  have := co2P_isSimpleGroup
-  center_eq_bot_of_simple co2P_nonabelian
-
 theorem co2_autModel (hAut : Co2AllInner) : AutModel co2P co2P :=
-  autModel_self_of_allInner co2P_center hAut
+  autModel_self_of_allInner ComponentClassification.RankTwoSporadic.Co2.co2P_center_eq_bot hAut
 
 theorem card_mulAut_co2P (hAut : Co2AllInner) : Nat.card (MulAut co2P) = 42305421312000 := by
-  rw [card_mulAut_eq_card_of_allInner co2P_center hAut, card_co2P]
+  rw [card_mulAut_eq_card_of_allInner ComponentClassification.RankTwoSporadic.Co2.co2P_center_eq_bot hAut, card_co2P]
 
 theorem co2_core_bot_rep (i : Fin 2) (B : Subgroup (Equiv.Perm (Fin 2300))) (hPB : co2P ≤ B)
     (hBR : B ≤ co2P) :
@@ -49,7 +45,7 @@ theorem co2_core_bot_rep (i : Fin 2) (B : Subgroup (Equiv.Perm (Fin 2300))) (hPB
   · exact core_bot_of_record_five hC0 hAC hAn (hAC.trans (hC0.le.trans inf_le_right)) hAexp
       hAcent hPB hBR
   · exact core_bot_of_record_derived hC1 hDs hDnab
-      ((commutator_self_le co2FiveC1).trans (hC1.le.trans inf_le_right)) hDcard hPB hBR
+      ((Subgroup.commutator_le_self co2FiveC1).trans (hC1.le.trans inf_le_right)) hDcard hPB hBR
 
 theorem co2_core_bot (hAut : Co2AllInner) (B : Subgroup (Equiv.Perm (Fin 2300)))
     (hPB : co2P ≤ B) (hBR : B ≤ co2P) (y : Equiv.Perm (Fin 2300)) (hy : y ∈ co2P)

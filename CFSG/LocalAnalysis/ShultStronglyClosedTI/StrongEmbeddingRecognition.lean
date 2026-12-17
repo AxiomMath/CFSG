@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.ShultStronglyClosedTI.StrongEmbeddingMaximality
 public import CFSG.LocalAnalysis.ShultStronglyClosedTI.ElementaryRecognition
 public import CFSG.StronglyEmbedded.BenderNormalSeries
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public noncomputable section
 

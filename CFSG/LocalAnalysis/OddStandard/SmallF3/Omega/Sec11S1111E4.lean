@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec11S1111Th
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec11S1111Odd
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec10S109Dg
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec11L116
+import CFSG.Shared.LocalAnalysis.OddStandard.SmallF3.Omega.Sec10Notation
 
 public section
 
@@ -75,7 +76,7 @@ theorem sec11_X_E4 [Finite G] (hp : Asc82Pre11) (h111N : Asc82Lemma111N) {t : G}
     rw [show o * (c * t * c⁻¹) * o⁻¹ =
       (o * (c * t * c⁻¹ * o⁻¹ * (c * t * c⁻¹)⁻¹)) * (c * t * c⁻¹) by group]
     exact Subgroup.mul_mem _ (Subgroup.mem_sup_right hOv) (Subgroup.mem_sup_left hvV)
-  refine ⟨zpowers t ⊔ zpowers z, ?_, Or.inl (sec11_V4_isDih2 ht2 hz2 htz ht1 hz1 hne)⟩
+  refine ⟨zpowers t ⊔ zpowers z, ?_, Or.inl (sec11L114_pair_isDih2 ht2 hz2 htz ht1 hz1 hne)⟩
   let N : Subgroup G := secXH t z ⊓ oddCoreIn (centralizer ({z} : Set G))
   have hNX : N ≤ secXH t z := inf_le_left
   have hNn : ∀ x ∈ secXH t z, ∀ n ∈ N, x * n * x⁻¹ ∈ N := by
@@ -105,7 +106,7 @@ theorem sec11_X_E4 [Finite G] (hp : Asc82Pre11) (h111N : Asc82Lemma111N) {t : G}
     rw [← hvo]
     exact Subgroup.mul_mem _ (Subgroup.mem_sup_left hv) (Subgroup.mem_sup_right ⟨hoX, ho⟩)
   have hP : IsPGroup 2 ↥(zpowers t ⊔ zpowers z) :=
-    IsPGroup.of_card (n := 2) (by rw [sec11_V4_card ht2 hz2 htz ht1 hz1 hne]; norm_num)
+    IsPGroup.of_card (n := 2) (by rw [sec11L114_pair_card ht2 hz2 htz ht1 hz1 hne]; norm_num)
   exact sec11_isSylow2Of_of_sup_odd hP hVX hNX hNn hodd hsup
 
 theorem sec11_K_E4 [Finite G] (hp : Asc82Pre11) {t : G} {L S : Subgroup G} {z : G}

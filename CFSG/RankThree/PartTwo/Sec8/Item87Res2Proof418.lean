@@ -5,6 +5,7 @@ import CFSG.RankThree.PartTwo.KFacts.K71Residual
 import CFSG.RankThree.PartTwo.KFacts.AutKindsUnique
 import CFSG.RankThree.PartTwo.Sec6.Item65Tools
 import CFSG.RankThree.LocalRank.ThetaCoreQuotients
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -15,20 +16,6 @@ open CFSG CFSG.RankThree CFSG.RankThree.LocalRank CFSG.RankThree.PartTwo
 namespace Item87Res2Proof
 
 variable {G : Type} [Group G] [Finite G]
-
-omit [Finite G] in
-theorem isPGroup_zpowers_of_pow_three {x : G} (hx : x ^ 3 = 1) :
-    IsPGroup 3 (Subgroup.zpowers x) := by
-  rw [IsPGroup.iff_orderOf]
-  rintro ⟨g, hg⟩
-  obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.mp hg
-  have h1 : (⟨x ^ k, hg⟩ : Subgroup.zpowers x) ^ 3 = 1 := by
-    apply Subtype.ext
-    rw [SubmonoidClass.coe_pow, Subgroup.coe_one, ← zpow_natCast, ← zpow_mul, mul_comm,
-      zpow_mul, zpow_natCast, hx, one_zpow]
-  obtain ⟨i, -, hi⟩ := (Nat.dvd_prime_pow Nat.prime_three).mp
-    (orderOf_dvd_of_pow_eq_one (by rw [show (3 : ℕ) = 3 ^ 1 by norm_num] at h1; exact h1))
-  exact ⟨i, hi⟩
 
 theorem pCore_three_ne_bot (h : 3 ∣ Nat.card (Subgroup.center G)) : CFSG.pCore 3 G ≠ ⊥ := by
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
@@ -43,7 +30,7 @@ theorem pCore_three_ne_bot (h : 3 ∣ Nat.card (Subgroup.center G)) : CFSG.pCore
   have hN : (Subgroup.zpowers (z : G)).Normal :=
     Subgroup.normal_of_le_center (Subgroup.zpowers_le.mpr z.2)
   have hle : Subgroup.zpowers (z : G) ≤ CFSG.pCore 3 G :=
-    le_sSup ⟨hN, isPGroup_zpowers_of_pow_three hz3⟩
+    le_sSup ⟨hN, isPGroup_three_zpowers hz3⟩
   intro hbot
   rw [hbot, le_bot_iff, Subgroup.zpowers_eq_bot] at hle
   exact hz1 hle
@@ -183,7 +170,7 @@ theorem imageModTheta_eq_top_of_trivial {L : Subgroup G} (hL : L ∈ thetaCompon
     refine eq_top_iff.mpr (KFacts.le_inSubgroup_perfectResidual ?_ le_rfl)
     exact Group.IsPerfect.ofSurjective (f := (Subgroup.topEquiv.symm :
       L ⧸ aschbacherSolvableCore 3 L ≃* (⊤ : Subgroup _)).toMonoidHom) (MulEquiv.surjective _)
-  have hWM : W ≤ M := Item87Proof.residual_le M
+  have hWM : W ≤ M := PartOne.FieldFix.inSubgroup_perfectResidual_le_self M
   have hWL : W ≤ L := hWM.trans inf_le_left
   have hWq : IsQuasisimple (W ⧸ aschbacherSolvableCore 3 W) :=
     Item87Proof.isQuasisimple_quot_of_imageModTheta hWL (by
@@ -197,7 +184,7 @@ theorem imageModTheta_eq_top_of_trivial {L : Subgroup G} (hL : L ∈ thetaCompon
     (MulEquiv.surjective _)
   have hKW : K ≤ W := KFacts.le_inSubgroup_perfectResidual hKp (le_of_mem_thetaComponentsIn hK)
   have hKW' : K = W := Sec6.eq_of_mem_thetaComponentsIn_of_le hK hWmem hKp
-    (Item87Proof.ne_bot_of_mem_thetaComponentsIn hK) le_rfl hKW
+    (Sec21.Item2119End3Proof.ne_bot_of_mem_thetaComponentsIn' hK) le_rfl hKW
   rw [hKW']
   exact himg
 
@@ -299,10 +286,10 @@ theorem item418Theta_of (h45 : Sec4.Item4_5) (hF : KF418Faithful) : Item418Theta
   intro G _ _ hS4 hZ a b ha3 hb3 hab hb1 habz L hL K hK n hn htype hKa
   have hO3 := Item87Res2Proof.pCore_three_ne_bot hZ
   have haN : a ∈ Subgroup.normalizer (L : Set G) :=
-    h45 G hS4 (Subgroup.zpowers a) (Item87Res2Proof.isPGroup_zpowers_of_pow_three ha3)
+    h45 G hS4 (Subgroup.zpowers a) (isPGroup_three_zpowers ha3)
       (Or.inl hO3) L hL (Subgroup.mem_zpowers a)
   have hbN : b ∈ Subgroup.normalizer (L : Set G) :=
-    h45 G hS4 (Subgroup.zpowers b) (Item87Res2Proof.isPGroup_zpowers_of_pow_three hb3)
+    h45 G hS4 (Subgroup.zpowers b) (isPGroup_three_zpowers hb3)
       (Or.inl hO3) L hL (Subgroup.mem_zpowers b)
   have hKM := le_of_mem_thetaComponentsIn hK
   have hKL : K ≤ L := hKM.trans inf_le_left

@@ -145,7 +145,7 @@ theorem layer_a_frame {S : Sylow 2 G} {R R' : Subgroup G} {t u₁ u₂ : G}
     obtain ⟨z₀, hz₀⟩ := hΩ.classical K hKΩ
     obtain ⟨x, -, y, -, hxy⟩ := ih8_exists_noncomm hz₀
     have hacen : a ∈ Subgroup.center G := hsub (Set.mem_singleton a)
-    exact ha1 (T7B.eq_one_of_central ⟨x, y, hxy⟩
+    exact ha1 (T7A.eq_one_of_central ⟨x, y, hxy⟩
       (fun g' => Subgroup.mem_center_iff.mp hacen g'))
   have hlt : Nat.card (↥Y ⧸ N₀) < Nat.card G := by
     have h1 : Nat.card (↥Y ⧸ N₀) ≤ Nat.card ↥Y :=

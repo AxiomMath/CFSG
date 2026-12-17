@@ -17,12 +17,6 @@ theorem rank_two_rep_meets_psl :
   decide +kernel
 
 
-theorem mem_PslSub_of_cd_mem {x : AutA6} (h : Core.pslLit.contains (cd x) = true) : x ∈ PslSub := by
-  obtain ⟨y, hy, hyc⟩ := exists_psl29_of_code (List.contains_iff_mem.mp h)
-  have : (x : P10) = y := code_injective hyc.symm
-  rw [mem_PslSub, this]
-  exact hy
-
 theorem noKlein_alternatingGroup_six : NoKlein (alternatingGroup (Fin 6)) := by
   classical
   intro B hcomm hsq hcard hinn

@@ -3,6 +3,7 @@ module
 public import CFSG.Certificates.Kernel.Misc.HypSoundQ0Geom
 public import CFSG.Certificates.Kernel.Misc.XiTab
 import CFSG.Certificates.Kernel.Misc.LinesAlg
+import CFSG.Init.Data.List.BasicAux
 
 public section
 
@@ -10,18 +11,6 @@ namespace CFSG.KC.Misc.Hyp
 
 open CFSG.F4.Native CFSG.Sporadic.Th.Native CFSG.KC.Misc.Lines CFSG.KC.Misc.Xi CFSG.KS.PK
   CFSG.KC.Misc.O73 CFSG.KC.Misc.T46
-
-private theorem genK_of_htab {UP : Nat} {TP : Nat → Nat}
-    (htab : ∀ k < 21, tabK UP TP (33 * k) 33 = true) {f : Nat} (hf : f < 693) :
-    genK UP (at' 12 UP f) (TP f) = true := by
-  have h1 := htab (f / 33) (by omega)
-  unfold tabK at h1
-  rw [allN_lqt_iff] at h1
-  have h2 := h1 (f % 33) (by omega)
-  have e : 33 * (f / 33) + f % 33 = f := by omega
-  have hb : Nat.blt f 693 = true := Nat.blt_eq.mpr hf
-  simp only [Nat.add_eq, e, letB_eq, impB_eq, hb, Bool.not_true, Bool.false_or] at h2
-  exact h2
 
 private theorem getD_eq_uPts {UL : List Nat} {UP PP : Nat} (H : Pts UL UP PP) (i : Nat) :
     UL.getD i 0 = (uPts ())[i]! := by
@@ -38,10 +27,10 @@ private theorem fd_fix_iff {UL : List Nat} {UP PP : Nat} {TP : Nat → Nat} (H :
   have h1 : fd 10 (TP f) z = ap ((tvTabsG UL.toArray)[f]!) z :=
     ((tvTabs_TR H htab hf).2 z hz).1.symm
   have h2 : (tvTabsG UL.toArray)[f]! = tvTableG UL.toArray (UL.getD f 0) := by
-    rw [tvTabs_getElem hf, list_toArray_getElem! UL f]
+    rw [tvTabs_getElem hf, arr_get UL f]
   have h3 : ap (tvTableG UL.toArray (UL.getD f 0)) z =
       (UInt32.ofNat ((uPosG UL.toArray)[normC (tvC (UL.getD f 0) (UL.getD z 0))]!)).toNat := by
-    rw [ap_tvTableG _ _ hz, list_toArray_getElem! UL z]
+    rw [ap_tvTableG _ _ hz, arr_get UL z]
   have h4 : (uPosG UL.toArray)[normC (tvC (UL.getD f 0) (UL.getD z 0))]! =
       fd 10 PP (normC (tvC (UL.getD f 0) (UL.getD z 0))) := H.uPosG_get (normC_lt _)
   have h5 : (UInt32.ofNat (fd 10 PP (normC (tvC (UL.getD f 0) (UL.getD z 0))))).toNat =

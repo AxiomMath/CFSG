@@ -4,6 +4,7 @@ public import CFSG.HardMathSupport.Timmesfeld.LangTorus.GoodPoly
 public import CFSG.HardMathSupport.Timmesfeld.CrossChar.TwistedLineFix
 public import CFSG.HardMathSupport.Timmesfeld.LangTorus.GoodRoot
 public import CFSG.LocalAnalysis.RankTwoShapes.UnitaryFour.Bridge
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
 
 public section
 
@@ -160,10 +161,10 @@ theorem isGoodRoot_of_splitFrame (hτ : τ ≠ .G2) (hsl : SimplyLacedTag τ) (h
     have hε1 : ε = 1 ∨ ε = -1 := mul_self_eq_one_iff.1 hε2
     rcases hε1 with rfl | rfl
     · have h := hYmem (Matrix.SpecialLinearGroup.transvection hij t)
-      rw [splitLine_map_transvection, map_mul, map_mul, map_inv, hε] at h
+      rw [rcl_map_transvection, map_mul, map_mul, map_inv, hε] at h
       simpa using h
     · have h := hYmem (Matrix.SpecialLinearGroup.transvection hij (-t))
-      rw [splitLine_map_transvection, map_mul, map_mul, map_inv, hε] at h
+      rw [rcl_map_transvection, map_mul, map_mul, map_inv, hε] at h
       simpa using h
   have hYspan : Y ≤ rootSpan τ L (rhoOrbitPM S.ρ (σ 0 1)) := by
     refine inf_le_left.trans ?_

@@ -50,7 +50,7 @@ import CFSG.Quasithin.Background.SmithB42L2L32
 import CFSG.Quasithin.Background.SmithB42L2Nat
 import CFSG.Quasithin.Background.SmithB51LnRealB
 import CFSG.Quasithin.SteinbergBNA7ThreeRankClosure
-import Certificates.Certificate9681
+meta import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.ONanM12CoverData
 
 public section
 
@@ -111,7 +111,7 @@ theorem s168e3_false_of_omegaMinus_six_four_natural_original_denominator
   obtain ⟨-, K, hF, hFin, b, d, hK, hirr, hR⟩ := hN
   let := hF
   let := hFin
-  have hchar : CharP K 2 := s16k_charP_two_of_card (a := 2) (by norm_num) hK
+  have hchar : CharP K 2 := ASVolI.burnsideB49_charP_two (n := 2) (by norm_num) hK
   let := hchar
   have hwt : wTil V₀ V hV L = ⊤ := wTil_eq_top_of_case163_2 c.conc hs
   have hcomm : commV (lBar V₀ V hV L) = ⊤ := by

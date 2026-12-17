@@ -30,7 +30,7 @@ theorem index_le_sq_of_offender2 (E : Subgroup (MulAut W))
 theorem index_zpowers_le_index (E : Subgroup (MulAut W)) {b : MulAut W} (hb : b ∈ E) :
     (fixV (Subgroup.zpowers b)).index ≤ (fixV E).index := by
   apply Subgroup.index_antitone
-  apply fixV_anti
+  apply LocalAnalysis.UniquenessCase.PartTwo.s16t_blk_fixV_anti
   rw [Subgroup.zpowers_le]
   exact hb
 
@@ -227,7 +227,7 @@ theorem dispHom_eq_one_iff (g : MulAut W) (v : W) : dispHom g v = 1 ↔ g v = v 
 
 theorem mem_fixV_zpowers_iff_dispHom {g : MulAut W} {v : W} :
     v ∈ fixV (Subgroup.zpowers g) ↔ dispHom g v = 1 := by
-  rw [mem_fixV_zpowers, dispHom_eq_one_iff]
+  rw [Vol2.Ch10.SecB.KL7.mem_fixV_zp, dispHom_eq_one_iff]
 
 theorem dispHom_dispHom (hW : ∀ w : W, w * w = 1) (g : MulAut W) (v : W) :
     dispHom g (dispHom g v) = dispHom (g ^ 2) v := by
@@ -248,7 +248,7 @@ theorem fixV_lt_fixV_sq (hW : ∀ w : W, w * w = 1) {w : MulAut W} (h4 : w ^ 4 =
     (h2 : w ^ 2 ≠ 1) :
     fixV (Subgroup.zpowers w) < fixV (Subgroup.zpowers (w ^ 2)) := by
   have hle : fixV (Subgroup.zpowers w) ≤ fixV (Subgroup.zpowers (w ^ 2)) := by
-    apply fixV_anti
+    apply LocalAnalysis.UniquenessCase.PartTwo.s16t_blk_fixV_anti
     rw [Subgroup.zpowers_le]
     exact Subgroup.pow_mem _ (Subgroup.mem_zpowers w) 2
   refine lt_of_le_of_ne hle fun heq => h2 ?_
@@ -285,7 +285,7 @@ theorem index_fixV_lt_of_sq [Finite W] (hW : ∀ w : W, w * w = 1) {w : MulAut W
 
 theorem mem_fixV_zpowers_conj {g x : MulAut W} {v : W} :
     v ∈ fixV (Subgroup.zpowers (g * x * g⁻¹)) ↔ g⁻¹ v ∈ fixV (Subgroup.zpowers x) := by
-  rw [mem_fixV_zpowers, mem_fixV_zpowers]
+  rw [Vol2.Ch10.SecB.KL7.mem_fixV_zp, Vol2.Ch10.SecB.KL7.mem_fixV_zp]
   constructor
   · intro h
     have h1 : g (x (g⁻¹ v)) = v := h
@@ -301,7 +301,7 @@ theorem fixV_le_fixV_conj {t e g : MulAut W} (hte : fixV (Subgroup.zpowers t) �
   intro v hv
   rw [mem_fixV_zpowers_conj]
   apply hte
-  rw [mem_fixV_zpowers] at hv ⊢
+  rw [Vol2.Ch10.SecB.KL7.mem_fixV_zp] at hv ⊢
   have hgt : g⁻¹ * t = t * g⁻¹ := by
     calc g⁻¹ * t = g⁻¹ * (t * g) * g⁻¹ := by group
       _ = g⁻¹ * (g * t) * g⁻¹ := by rw [hg]
@@ -315,23 +315,17 @@ theorem fixV_le_fixV_mul {t x y : MulAut W} (hx : fixV (Subgroup.zpowers t) ≤
     fixV (Subgroup.zpowers x)) (hy : fixV (Subgroup.zpowers t) ≤ fixV (Subgroup.zpowers y)) :
     fixV (Subgroup.zpowers t) ≤ fixV (Subgroup.zpowers (x * y)) := by
   intro v hv
-  rw [mem_fixV_zpowers] at ⊢
-  have h1 := (mem_fixV_zpowers).1 (hx hv)
-  have h2 := (mem_fixV_zpowers).1 (hy hv)
+  rw [Vol2.Ch10.SecB.KL7.mem_fixV_zp] at ⊢
+  have h1 := (Vol2.Ch10.SecB.KL7.mem_fixV_zp).1 (hx hv)
+  have h2 := (Vol2.Ch10.SecB.KL7.mem_fixV_zp).1 (hy hv)
   show x (y v) = v
   rw [h2, h1]
 
 theorem fixV_zpowers_le_pow (x : MulAut W) (n : ℕ) :
     fixV (Subgroup.zpowers x) ≤ fixV (Subgroup.zpowers (x ^ n)) := by
-  apply fixV_anti
+  apply LocalAnalysis.UniquenessCase.PartTwo.s16t_blk_fixV_anti
   rw [Subgroup.zpowers_le]
   exact Subgroup.pow_mem _ (Subgroup.mem_zpowers x) n
-
-theorem fixV_le_fixV_zpowers {E : Subgroup (MulAut W)} {e : MulAut W} (he : e ∈ E) :
-    fixV E ≤ fixV (Subgroup.zpowers e) := by
-  apply fixV_anti
-  rw [Subgroup.zpowers_le]
-  exact he
 
 theorem false_of_order_four [Finite W] (hW : ∀ w : W, w * w = 1) {t w : MulAut W}
     (htw : fixV (Subgroup.zpowers t) ≤ fixV (Subgroup.zpowers w)) (h4 : w ^ 4 = 1)
@@ -346,7 +340,7 @@ theorem false_of_order_four [Finite W] (hW : ∀ w : W, w * w = 1) {t w : MulAut
 theorem fixV_eq_of_index_le [Finite W] {E : Subgroup (MulAut W)} {t : MulAut W} (ht : t ∈ E)
     (h : (fixV E).index ≤ (fixV (Subgroup.zpowers t)).index) :
     fixV E = fixV (Subgroup.zpowers t) := by
-  have hle := fixV_le_fixV_zpowers (W := W) ht
+  have hle := HardMathSupport.Cooperstein.Coordinator.EightFive.fixV_zpowers_le (V := W) ht
   have hidx : (fixV (Subgroup.zpowers t)).index = (fixV E).index :=
     le_antisymm (Subgroup.index_antitone hle) h
   have hcard : Nat.card (fixV E) = Nat.card (fixV (Subgroup.zpowers t)) := by
@@ -464,7 +458,7 @@ theorem false_of_o4_witness (hW : ∀ w : W, w * w = 1) {L : Subgroup (MulAut W)
   obtain ⟨m, hm4, hm2⟩ := exists_pow_four_of_redHom hW hirr e h4 h2
   have htu : fixV (Subgroup.zpowers t) ≤ fixV (Subgroup.zpowers u) := by
     rw [← hfix]
-    exact fixV_le_fixV_zpowers hu
+    exact HardMathSupport.Cooperstein.Coordinator.EightFive.fixV_zpowers_le hu
   have htx : fixV (Subgroup.zpowers t) ≤ fixV (Subgroup.zpowers (x : MulAut W)) := by
     have h1 := fixV_le_fixV_conj (g := (g : MulAut W)) htu hgt'
     have h2 := fixV_le_fixV_mul htu h1

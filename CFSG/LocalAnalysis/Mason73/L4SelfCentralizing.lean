@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.Mason73.Extremal
 public import CFSG.LocalAnalysis.Mason73.Powers2
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
 
 public section
 
@@ -47,11 +48,11 @@ theorem mem_of_commute_of_card_eq_sixteen (hn : 3 ≤ n) (E : Subgroup (L4Model 
     have : Nat.card E ≤ 8 * 1 := hsplit ▸ Nat.mul_le_mul h8 h1
     omega
   have hA4 : Nat.card (E ⊓ A n : Subgroup (L4Model n)) ≤ 4 :=
-    card_inf_A_le_four hn E hE hg1 fun x hx => mul_comm_of_mul_self hE hg (Subgroup.mem_inf.1 hx).1
+    card_inf_A_le_four hn E hE hg1 fun x hx => comm_of_sq hE hg (Subgroup.mem_inf.1 hx).1
   obtain ⟨hA, hP⟩ := eq_four_of_mul_eq_sixteen hA4 (card_map_piT_le_four E hE)
     (hsplit ▸ h16)
   have hcent : ∀ x ∈ E, E ≤ centralizer {x} := fun x hx y hy =>
-    Subgroup.mem_centralizer_singleton_iff.2 (mul_comm_of_mul_self hE hy hx)
+    Subgroup.mem_centralizer_singleton_iff.2 (comm_of_sq hE hy hx)
   have hno01 : ∀ x ∈ E, (piT x : Perm (Fin 4)) ≠ swap 0 1 := fun x hx h => by
     have := card_le_eight_of_le_centralizer_s01 hn h E hE (hcent x hx)
     omega
@@ -87,7 +88,7 @@ theorem mem_of_commute_of_card_eq_sixteen (hn : 3 ≤ n) (E : Subgroup (L4Model 
     rw [mem_A_iff, ha, map_mul, map_inv, heπ, inv_mul_cancel]
   have hacomm : ∀ x ∈ E, x * a = a * x := by
     intro x hx
-    have hex : e * x = x * e := mul_comm_of_mul_self hE he hx
+    have hex : e * x = x * e := comm_of_sq hE he hx
     have hcx := hc x hx
     rw [ha]
     calc x * (e⁻¹ * c) = e⁻¹ * (e * x) * e⁻¹ * c := by group
@@ -113,8 +114,8 @@ theorem mem_of_commute_of_card_eq_sixteen (hn : 3 ≤ n) (E : Subgroup (L4Model 
       (P.image (omegaEl hn) : Set (L4Model n)) := by
     intro x hx
     have hx' := Subgroup.mem_inf.1 hx
-    exact hpatA x hx'.2 (hE x hx'.1) (mul_comm_of_mul_self hE hg₁ hx'.1)
-      (mul_comm_of_mul_self hE hg₂ hx'.1)
+    exact hpatA x hx'.2 (hE x hx'.1) (comm_of_sq hE hg₁ hx'.1)
+      (comm_of_sq hE hg₂ hx'.1)
   have hcardP : ((P.image (omegaEl hn) : Finset (L4Model n)) : Set (L4Model n)).ncard ≤ 4 := by
     rw [Set.ncard_coe_finset]
     exact Finset.card_image_le.trans card_patFix_zP_tP_le

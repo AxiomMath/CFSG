@@ -29,7 +29,7 @@ theorem e6_perp_a2_foldr : ∀ (k : Fin 6) (i j : Fin 3),
 
 theorem wbE8_a2W (k : Fin 3) : wbE8 a2W k = wordL.foldr (reflect .E8) (e8a2Weight k) := by
   rw [wbE8, a2W]
-  exact wordProd_smul (τ := Tag.E8) wordL _
+  exact HardMathSupport.Cooperstein.Coordinator.CurtisExc.wordProd_smul' (τ := Tag.E8) wordL _
 
 theorem perp_e6_sigma (k : Fin 6) (i j : Fin 3) :
     (Pi.single (e8E6Node k) 1 : Fin Tag.E8.rank → ℤ) ⬝ᵥ
@@ -40,20 +40,6 @@ theorem perp_e6_sigma (k : Fin 6) (i j : Fin 3) :
 section Field
 
 variable {K L : Type} [Field K] [Field L]
-
-theorem bc_mem_adjointGroup {K₁ K₂ : Type} [Field K₁] [Field K₂] (f : K₁ →+* K₂)
-    {g : ModGL Tag.E8 K₁} (hg : g ∈ adjointGroup Tag.E8 K₁) :
-    baseChangeGL f g ∈ adjointGroup Tag.E8 K₂ := by
-  induction hg using Subgroup.closure_induction with
-  | mem y hy =>
-    obtain ⟨i, c, h | h⟩ := hy
-    · rw [show y = xUnit Tag.E8 K₁ i c from Units.ext h, baseChangeGL_xUnit]
-      exact xUnit_mem_adjointGroup _ _
-    · rw [show y = yUnit Tag.E8 K₁ i c from Units.ext h, baseChangeGL_yUnit]
-      exact yUnit_mem_adjointGroup _ _
-  | one => simp
-  | mul x y _ _ hx hy => simpa using mul_mem hx hy
-  | inv x _ hx => simpa using inv_mem hx
 
 theorem commute_e6_a2 {g g' : ModGL Tag.E8 L} (hg : g ∈ rootSpan Tag.E8 L e6RootsE8)
     (hg' : g' ∈ (rhoSigmaE8 L a2W).range) : Commute g g' := by

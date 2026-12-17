@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.StandardType.GGTableBTwE6DvdCore
 public import CFSG.LocalAnalysis.StandardType.GGTableBTwE6RankSix
 public import CFSG.LocalAnalysis.StandardType.GGRecipeFieldExcLangTwisted
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.Shared.Mathlib.GroupTheory.Index
 
 public section
 
@@ -21,7 +23,7 @@ theorem isSimpleGroup_recipeR (hn : 1 ≤ n) (hK : Nat.card K = (2 ^ n) ^ 2) :
   have : CharP K 2 := charP_two_of_card (m := n * 2) (by rw [hK, pow_mul])
   set σ := iterateFrobeniusEquiv K 2 n with hσdef
   have hσ : ∀ c, σ.toRingHom c = c ^ 2 ^ n := fun c => by
-    rw [RingEquiv.toRingHom_eq_coe, RingEquiv.coe_toRingHom, hσdef, iterateFrobeniusEquiv_apply,
+    rw [RingEquiv.toRingHom_eq_coe, RingHom.coe_coe, hσdef, iterateFrobeniusEquiv_apply,
       iterateFrobenius_def]
   obtain ⟨hperf, ⟨x, hx, y, hy, hxy⟩, hΓ, -, -⟩ :=
     finite_fixed_root_group_perfect TwistTag.E6 Nat.prime_two hn K hK σ.toRingHom hσ
@@ -145,7 +147,7 @@ section Main
 theorem ggTwE6BstarDvdInput_of_fieldCentInv (h : GGTwE6FieldCentInvInput) :
     GGTwE6BstarDvdInput := by
   intro K _ _ n p hn hK hp hpn hp3 hpd
-  have hp2 : p ≠ 2 := TableBU.ne_two_of_dvd_two_pow_add_one hn hpn
+  have hp2 : p ≠ 2 := ne_two_of_dvd_two_pow_add_one hn hpn
   have := TwE6Delta.finite_recipeR hK
   refine TwE6Dvd.ggBstarBoundInnR_of_centInv hp (TwE6Delta.center_recipeR_eq_bot hn hK)
     (TwE6Delta.ggOutdiagPrime_twE6 hn hK hp hp3)

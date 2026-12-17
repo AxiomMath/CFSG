@@ -44,17 +44,16 @@ public import CFSG.LocalAnalysis.ComponentClassification.OutcomeLocalOddCentrali
 public import CFSG.LocalAnalysis.ComponentClassification.UnbalancedCorrCriticalStandard
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Induction.Rows.BRow
 public import CFSG.LocalAnalysis.SectionRank.Sporadic.LocalWitness
-public import Certificates.Certificate1016
-public import Certificates.Certificate1016Base
 public import Certificates.Certificate3084
-public import Certificates.Certificate3091
-public import Certificates.Certificate3167
-public import Certificates.Certificate3169
-public import Certificates.Certificate3171
-public import Certificates.Certificate3171Base
-public import Certificates.Certificate3172
 public import TauCeti.LinearAlgebra.Dimension.IsQuadraticExtension
 public import TauCeti.LinearAlgebra.QuadraticForm.OrthogonalBasis
+import CFSG.Mathlib.GroupTheory.Index
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+public import Certificates.Data.CFSGNative.HS.Data
+public import Certificates.Data.CFSGNative.J3.Data
+public import Certificates.Kernel.Sporadic.Fi24OrbL.FactsPrelude
+import CFSG.Shared.Mathlib.GroupTheory.IndexNormal
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -104,7 +103,7 @@ theorem babyCover_mem_iff {C : Type*} [Group C] (Ψ : C ≃* ↥Eam) {K : Subgro
     rw [hK1card, hEam] at h
     have ho : 0 < ordTwistedE6 2 := by unfold ordTwistedE6; norm_num
     nlinarith
-  have hle : commutator ↥Eam ≤ K.map Ψ.toMonoidHom := commutator_le_of_index_two hidx
+  have hle : commutator ↥Eam ≤ K.map Ψ.toMonoidHom := Wreathed.BrauerWong.commutator_le_of_index_two hidx
   have hfin : Finite ↥(K.map Ψ.toMonoidHom) :=
     Nat.finite_of_card_ne_zero (by rw [hK1card]; unfold ordTwistedE6; norm_num)
   have hEq : commutator ↥Eam = K.map Ψ.toMonoidHom :=
@@ -147,7 +146,7 @@ theorem babyCover_centralizerEquiv_native {u : NativeSporadic.B} (hu2 : orderOf 
   subst hk0
   have hconj1 := isConj_rep_one_of_rank orderOf_phiB_uBar rank_phiB_uBar_sub_one
   have hord1 : orderOf (babyRep 1) = 2 :=
-    (orderOf_eq_of_isConj_baby hconj1).symm.trans orderOf_phiB_uBar
+    (HNRecog.Section3.orderOf_eq_of_isConj_five hconj1).symm.trans orderOf_phiB_uBar
   have hrep : BabyInv 0 (babyRep 1) := ⟨hord1, natCard_centralizer_rep_one⟩
   have hconj : IsConj u (babyRep 1) := hT3.2 0 u (babyRep 1) ⟨hk2, hkc⟩ hrep
   have hrank : Matrix.rank (u.val.val - 1) = 1860 := by

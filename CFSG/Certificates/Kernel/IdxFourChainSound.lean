@@ -371,3 +371,26 @@ end Chain
 end CFSG.KC.IF4C
 
 end
+
+namespace CFSG.KC.GUS
+open CFSG.KC.IF4C
+open CFSG.GF2Type.Smith1979.GammaU
+open scoped commutatorElement
+
+public theorem linP_single (m : Nat) (j : Fin 12) : linP m (Pi.single j 1) = vecOf (fld m j) := by
+  rw [linP_apply, Finset.sum_eq_single j]
+  · simp
+  · intro b _ hb
+    simp [hb]
+  · simp
+
+end CFSG.KC.GUS
+
+namespace CFSG.KC.GUS
+open CFSG.KC.IF4C
+open scoped commutatorElement
+
+public theorem fld_lt (m j : Nat) : fld m j < 4096 :=
+  Nat.lt_of_le_of_lt Nat.and_le_right (by norm_num)
+
+end CFSG.KC.GUS

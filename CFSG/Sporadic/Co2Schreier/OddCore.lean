@@ -53,13 +53,9 @@ theorem eq_bot_of_odd_normal {G : Type*} [Group G] [Finite G] {K M : Subgroup G}
   rw [h]
   exact Subgroup.one_mem _
 
-theorem oddCore_eq_bot_of_forall {K : Type*} [Group K]
-    (h : ∀ N : Subgroup K, N.Normal → Odd (Nat.card N) → N = ⊥) : CFSG.oddCore K = ⊥ :=
-  sSup_eq_bot.2 fun N hN => h N hN.1 hN.2
-
 theorem oddCore_bot_of_equiv {A B : Type*} [Group A] [Group B] (e : A ≃* B)
     (h : CFSG.oddCore B = ⊥) : CFSG.oddCore A = ⊥ := by
-  refine oddCore_eq_bot_of_forall fun N hN hodd => ?_
+  refine LieType.Ree.LargeReeInvolution.oddCore_eq_bot_of_forall fun N hN hodd => ?_
   have hN' : (N.map e.toMonoidHom).Normal := hN.map _ e.surjective
   have hcard : Nat.card (N.map e.toMonoidHom) = Nat.card N :=
     Subgroup.card_map_of_injective e.injective
@@ -70,19 +66,19 @@ theorem oddCore_bot_of_equiv {A B : Type*} [Group A] [Group B] (e : A ≃* B)
 
 theorem oddCore_locC :
     CFSG.oddCore locC = ⊥ :=
-  oddCore_eq_bot_of_forall fun N _ hodd =>
+  LieType.Ree.LargeReeInvolution.oddCore_eq_bot_of_forall fun N _ hodd =>
     eq_bot_of_odd_normal locQ_le_C (hMn := locQ_normal) (m := 9) (by rw [card_locQ]; norm_num)
       (by rw [locC_inf_centralizer_Q]; exact inf_le_left) N hodd
 
 theorem oddCore_locD :
     CFSG.oddCore locD = ⊥ :=
-  oddCore_eq_bot_of_forall fun N _ hodd =>
+  LieType.Ree.LargeReeInvolution.oddCore_eq_bot_of_forall fun N _ hodd =>
     eq_bot_of_odd_normal locR_le_D (hMn := locR_normal) (m := 11) (by rw [card_locR]; norm_num)
       (by rw [locD_inf_centralizer_R]; exact inf_le_left) N hodd
 
 theorem oddCore_locH3 :
     CFSG.oddCore locH3 = ⊥ :=
-  oddCore_eq_bot_of_forall fun N _ hodd =>
+  LieType.Ree.LargeReeInvolution.oddCore_eq_bot_of_forall fun N _ hodd =>
     eq_bot_of_odd_normal locQu_le_H3 (hMn := locQu_normal_H3) (m := 10)
       (by rw [card_locQu]; norm_num) (le_of_eq locH3_inf_centralizer_Qu) N hodd
 

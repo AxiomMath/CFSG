@@ -2,6 +2,8 @@ module
 
 public import CFSG.Quasithin.Vol2.Ch1Sec3Basic
 public import CFSG.Quasithin.Vol2.Ch3Sec3Lem3323C45
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Shared.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -15,13 +17,13 @@ variable {G : Type} [Group G] [Finite G] {T Y : Subgroup G}
 
 omit [Finite G] in
 theorem c134Q_le_pCoreOf : c134Q (Y ⊔ T) Y ≤ pCoreOf 2 (Y ⊔ T) :=
-  Ch1Sec3.commutator_le_left_of_le_normalizer fun _ hx =>
+  comm_le_of_le_normalizer fun _ hx =>
     CFSG.LieType.BorelTits.le_normalizer_pCoreOf 2 (Y ⊔ T) (Subgroup.mem_sup_left hx)
 
 omit [Finite G] in
 theorem le_normalizer_c134Q (hTY : T ≤ Subgroup.normalizer (Y : Set G)) :
     Y ⊔ T ≤ Subgroup.normalizer (c134Q (Y ⊔ T) Y : Set G) := fun _ hx =>
-  Ch1Sec3.commutator_le_normalizer (CFSG.LieType.BorelTits.le_normalizer_pCoreOf 2 (Y ⊔ T) hx)
+  mem_normalizer_commutator' (CFSG.LieType.BorelTits.le_normalizer_pCoreOf 2 (Y ⊔ T) hx)
     (sup_le Subgroup.le_normalizer hTY hx)
 
 omit [Finite G] in

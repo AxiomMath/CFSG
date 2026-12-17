@@ -2,6 +2,9 @@ module
 
 public import CFSG.Quasithin.Background.GoldschmidtAmalgamL2SShape
 public import CFSG.Quasithin.Background.GoldschmidtAmalgamL2TQB
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -48,7 +51,7 @@ theorem card_U_inf_QA_le : Nat.card ↥(conjClosure V B ⊓ pCoreOf 2 A) ≤ 8 :
   have hp : IsPGroup 2 ↥(conjClosure V B ⊓ pCoreOf 2 A) :=
     g.hyp.isPGroup_T.to_le (inf_le_left.trans g.hyp.U_le_T)
   obtain ⟨n, hn⟩ := hp.exists_card_eq
-  have h1 := card_lt_of_lt' hlt
+  have h1 := SignalizerFunctor.Helpers.subgroup_card_strict_mono hlt
   rw [hn, g.card_U] at h1
   have hn3 : n ≤ 3 := by
     by_contra hc
@@ -96,7 +99,7 @@ theorem K_comm_conj {u : D} (hu : u ∈ A) {k k' : D} (hk : k ∈ kerK B V) (hk'
     exact g.hyp.kerK_comm_conjSub hu huT k hk _ hmem
 
 theorem yGrp_comm {u v : D} (hu : u ∈ yGrp A B V) (hv : v ∈ yGrp A B V) : u * v = v * u := by
-  refine closure_comm (s := {x | ∃ h ∈ A, ∃ z ∈ kerK B V, h * z * h⁻¹ = x}) ?_ hu hv
+  refine closure_comm (T := {x | ∃ h ∈ A, ∃ z ∈ kerK B V, h * z * h⁻¹ = x}) ?_ hu hv
   rintro _ ⟨a₁', ha₁, k₁, hk₁, rfl⟩ _ ⟨a₂', ha₂, k₂, hk₂, rfl⟩
   have key := K_comm_conj g (A.mul_mem (A.inv_mem ha₁) ha₂) hk₁ hk₂
   calc a₁' * k₁ * a₁'⁻¹ * (a₂' * k₂ * a₂'⁻¹)

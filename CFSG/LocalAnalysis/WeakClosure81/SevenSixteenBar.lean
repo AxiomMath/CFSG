@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.WeakClosure81.SevenSixteenSetup
 public import CFSG.LocalAnalysis.WeakClosure81.SevenKFactsBar
+import CFSG.Shared.LocalAnalysis.WeakClosure81.SevenKDefs
 
 public section
 
@@ -66,11 +67,11 @@ theorem isTI_barSub_iSub (h : Hyp716 V H E) {Q : Type} [Group Q]
         h.pcore_le h.jnormal h.iSub_le (h := (k : G)⁻¹) (hKleH (K.inv_mem k.2))
         haV haJ ha' haJ'
     have hbar1 : barSub K φ (conjSubgroup V (k : G)⁻¹) = conjSubgroup T (φ k)⁻¹ := by
-      have hh := barSub_conjSubgroup (K := K) φ V k⁻¹
+      have hh := DichCfg.w16q_barSub_conjSubgroup (K := K) φ V k⁻¹
       simpa [hT] using hh
     have hbar2 : barSub K φ (conjSubgroup V y) = T := by
       have hphi_y : φ (⟨y, hJleK hyJ⟩ : ↥K) = 1 := (hφ.ker_iff _).mpr hyJ
-      have hh := barSub_conjSubgroup (K := K) φ V ⟨y, hJleK hyJ⟩
+      have hh := DichCfg.w16q_barSub_conjSubgroup (K := K) φ V ⟨y, hJleK hyJ⟩
       simpa [hT, hphi_y, CFSG.Quasithin.conjSubgroup_one] using hh
     have hconj : conjSubgroup T (φ k)⁻¹ = T :=
       calc conjSubgroup T (φ k)⁻¹ = barSub K φ (conjSubgroup V (k : G)⁻¹) := hbar1.symm
@@ -103,7 +104,7 @@ theorem normalClosure_barSub_iSub_eq_top (h : Hyp716 V H E) {Q : Type} [Group Q]
     obtain ⟨k, hk, hUk⟩ := h.transitive U hU
     have hbarU : barSub K φ U = conjSubgroup T (φ ⟨k, hk⟩) := by
       rw [hUk]
-      simpa [hT] using barSub_conjSubgroup (K := K) φ V ⟨k, hk⟩
+      simpa [hT] using DichCfg.w16q_barSub_conjSubgroup (K := K) φ V ⟨k, hk⟩
     have hleN : barSub K φ U ≤ N := by
       rw [hbarU]
       calc conjSubgroup T (φ ⟨k, hk⟩) ≤ conjSubgroup N (φ ⟨k, hk⟩) :=
@@ -197,7 +198,7 @@ theorem card_barSub_eq_two_pow (h : Hyp716 V H E) {Q : Type} [Group Q]
         rintro ⟨_, ⟨y, hy, rfl⟩⟩
         exact ⟨⟨y, hy⟩, rfl⟩)
   rw [← hn]
-  exact card_eq_two_pow_of_isPGroup (isPGroup_two_of_isElemAbelian hab)
+  exact card_eq_two_pow_of_isPGroup (G92.isPGroup_two_of_elem hab)
 
 omit [Finite G] in
 theorem barSub_comp {K A : Subgroup G} {Q P : Type} [Group Q] [Group P] (φ : ↥K →* Q)

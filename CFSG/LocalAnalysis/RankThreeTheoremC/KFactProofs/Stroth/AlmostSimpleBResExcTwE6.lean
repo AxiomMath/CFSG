@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.RankThreeTheoremC.KFactProofs.Stroth.AlmostSimp
 public import CFSG.RankThree.PartOne.S11d.FixedFactsE6TwDescent
 public import CFSG.LieType.SeitzGeneration.ExcTorusThreeTwCat
 public import CFSG.HardMathSupport.Timmesfeld.CrossChar.ExcInnerBridge
+import CFSG.Mathlib.Algebra.Group.End
 
 public section
 
@@ -13,13 +14,6 @@ open CFSG CFSG.Open CFSG.Blueprint CFSG.Blueprint.Chevalley CFSG.LieType.Chevall
   CFSG.LieType.SeitzGeneration CFSG.TauCetiBridge TauCeti
 open CFSG.RankThree.PartOne.FieldFix CFSG.RankThree.PartOne.Sec66T
 open CFSG.ComponentClassification.OuterAutomorphisms (inner)
-
-theorem apply_zpow_eq_of_apply_eq {G : Type*} [Group G] (f : MulAut G) {z : G} (h : f z = z)
-    (s : ℤ) : (f ^ s) z = z := by
-  have hz : f ∈ MulAction.stabilizer (MulAut G) z := by
-    rw [MulAction.mem_stabilizer_iff]
-    exact h
-  exact (MulAction.mem_stabilizer_iff.1 (Subgroup.zpow_mem _ hz s))
 
 section
 
@@ -72,7 +66,7 @@ theorem fixesPair_twistedE6 {L : Type} [Group L] [Finite L] {f p : ℕ} (hf : 1 
     Subtype.ext (by rw [hσ₀ c]; rfl)
   have hK₀ : Nat.card (fixSubfield κ) = (2 ^ f₀) ^ 2 := by rw [hK₀card, ← pow_mul, mul_comm]
   have hpair₀ : HasIndepPair p (twistedE6RootGroup (fixSubfield κ) σ₀) := by
-    have h34 := degCountTw_eq_two (by omega : degCountTw (orderOf (((2 ^ (f₀ * p) : ℕ)) :
+    have h34 := WeakClosureHeis.degCountTw_eq_two' (by omega : degCountTw (orderOf (((2 ^ (f₀ * p) : ℕ)) :
       ZMod p)) = 2)
     rcases h34 with h3 | h4
     · obtain ⟨E, hE, hEc⟩ := (sylowTorus_twistedE6_three Nat.prime_two hf₀ (fixSubfield κ) hK₀ σ₀
@@ -116,7 +110,7 @@ theorem chevTwoOuterFixesPair_twistedE6 : ChevTwoOuterFixesPair LieIndexTwistedE
       subst hp3
       exact not_rankLE2_cat_twistedE6_three q hv (by omega)
         (RankLE2.of_mulEquiv e (RankLE2.of_pRank hp hrk.le))
-    · have hp5 := five_le_of_prime_ne hp hp2 hp3
+    · have hp5 := Nat.Prime.five_le_of_ne_two_of_ne_three hp hp2 hp3
       have hCEM0 := CFSG.HardMathSupport.Timmesfeld.CrossChar.chevalleyModel_cat_twistedE6 hv
       rw [hq2] at hCEM0
       have hCEM : ChevalleyExceptionalModel L .twistedE6 2 q.exponent := by

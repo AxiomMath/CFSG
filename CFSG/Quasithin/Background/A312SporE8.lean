@@ -4,6 +4,13 @@ public import CFSG.Quasithin.Background.A312SporAlt5
 public import CFSG.Quasithin.Background.A312SporE8Check
 public import CFSG.LocalAnalysis.QuasithinUnique.Ch1.SporLatCore
 public import CFSG.LocalAnalysis.QuasithinUnique.Ch1.SporLatQuot
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.Combinatorics.SimpleGraph.IncMatrix
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.LinearAlgebra.LinearGroups.ProjectiveSimple
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Card_2
 
 public section
 
@@ -25,13 +32,6 @@ structure E8Basis (v : Fin 3 → Γ) : Prop where
 
 variable {v : Fin 3 → Γ}
 
-theorem pow_mod_two_of_mul_self {x : Γ} (hx : x * x = 1) (m : ℕ) : x ^ (m % 2) = x ^ m := by
-  conv_rhs => rw [← Nat.mod_add_div m 2, pow_add, pow_mul, sq, hx, one_pow, mul_one]
-
-theorem pow_val_add_of_mul_self {x : Γ} (hx : x * x = 1) (a b : ZMod 2) :
-    x ^ (a + b).val = x ^ a.val * x ^ b.val := by
-  rw [ZMod.val_add, pow_mod_two_of_mul_self hx, pow_add]
-
 theorem e8Elt_zero : e8Elt v 0 = 1 := by simp [e8Elt]
 
 theorem e8Elt_add (h : E8Basis v) (c d : Fin 3 → ZMod 2) :
@@ -46,15 +46,8 @@ theorem e8Elt_add (h : E8Basis v) (c d : Fin 3 → ZMod 2) :
   simp only [mul_assoc]
   rw [c01.left_comm, c12.left_comm, c02.left_comm]
 
-theorem add_self_f2 (x : Fin 3 → ZMod 2) : x + x = 0 := by
-  funext i
-  simp only [Pi.add_apply, Pi.zero_apply]
-  generalize x i = a
-  revert a
-  decide
-
 theorem e8Elt_mul_self (h : E8Basis v) (c : Fin 3 → ZMod 2) : e8Elt v c * e8Elt v c = 1 := by
-  rw [← e8Elt_add h, add_self_f2, e8Elt_zero]
+  rw [← e8Elt_add h, add_self_v, e8Elt_zero]
 
 theorem e8Elt_injective (h : E8Basis v) : Function.Injective (e8Elt v) := by
   intro c d hcd
@@ -147,7 +140,7 @@ theorem e8Co_smul (g : ↥(e8Norm h)) (a : ZMod 2) (x : Fin 3 → ZMod 2) :
   have ha : a = 0 ∨ a = 1 := by revert a; decide
   rcases ha with rfl | rfl
   · have h1 := e8Co_add h g 0 0
-    rw [add_zero, add_self_f2] at h1
+    rw [add_zero, add_self_v] at h1
     rw [zero_smul, zero_smul, h1]
   · rw [one_smul, one_smul]
 
@@ -165,17 +158,12 @@ theorem e8Mat_mulVec (g : ↥(e8Norm h)) (c : Fin 3 → ZMod 2) : e8Mat h g *ᵥ
     Pi.add_apply, Pi.smul_apply, smul_eq_mul]
   ring
 
-theorem matrix_ext_mulVec {M N : Matrix (Fin 3) (Fin 3) (ZMod 2)} (hMN : ∀ c, M *ᵥ c = N *ᵥ c) :
-    M = N :=
-  Matrix.toLin'.injective (LinearMap.ext fun c => by
-    rw [Matrix.toLin'_apply, Matrix.toLin'_apply, hMN])
-
 theorem e8Mat_mul (g k : ↥(e8Norm h)) : e8Mat h (g * k) = e8Mat h g * e8Mat h k :=
-  matrix_ext_mulVec fun c => by
+  matrix_ext fun c => by
     rw [e8Mat_mulVec, e8Co_mul, ← Matrix.mulVec_mulVec, e8Mat_mulVec, e8Mat_mulVec]
 
 theorem e8Mat_one : e8Mat h 1 = 1 :=
-  matrix_ext_mulVec fun c => by rw [e8Mat_mulVec, e8Co_one, Matrix.one_mulVec]
+  matrix_ext fun c => by rw [e8Mat_mulVec, e8Co_one, Matrix.one_mulVec]
 
 theorem e8Mat_det (g : ↥(e8Norm h)) : (e8Mat h g).det = 1 := by
   have h1 : (e8Mat h g).det * (e8Mat h g⁻¹).det = 1 := by
@@ -194,7 +182,7 @@ theorem e8SL_eq (g : ↥(e8Norm h)) (M : SpecialLinearGroup (Fin 3) (ZMod 2))
     (hM : ∀ i, (g : Γ) * v i * (g : Γ)⁻¹ =
       e8Elt v fun r => (M : Matrix (Fin 3) (Fin 3) (ZMod 2)) r i) : e8SL h g = M := by
   apply Subtype.ext
-  apply matrix_ext_mulVec
+  apply matrix_ext
   intro c
   change e8Mat h g *ᵥ c = _
   rw [e8Mat_mulVec]
@@ -231,8 +219,8 @@ end E8
 theorem eq_top_of_orders_sl32 {H : Subgroup (SpecialLinearGroup (Fin 3) (ZMod 2))}
     {x₃ x₄ x₇ : SpecialLinearGroup (Fin 3) (ZMod 2)} (h₃ : x₃ ∈ H) (h₄ : x₄ ∈ H) (h₇ : x₇ ∈ H)
     (o₃ : orderOf x₃ = 3) (o₄ : orderOf x₄ = 4) (o₇ : orderOf x₇ = 7) : H = ⊤ := by
-  have := Seven.slThree_isSimple
-  have hc := Seven.card_slThree
+  have := ClassicalInvolution.Q3.TL4.isSimpleGroup_sl3Two
+  have hc := E9P2.FinL3.card_sl3
   have hd : ∀ x ∈ H, orderOf x ∣ Nat.card H := fun x hx => by
     rw [← Subgroup.orderOf_mk x hx]
     exact orderOf_dvd_natCard _
@@ -267,10 +255,10 @@ theorem lFamily_psl32_of_hom {S B Y : Subgroup Γ} (hB : B ∈ lFamily S) (hY : 
     IsPSL 3 2 1 (ModO2 B) ∧ Nat.card (CFSG.pCore 2 ↥B) = 2 ^ e := by
   subst hY
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have := Seven.slThree_isSimple
-  have hc := Seven.card_slThree
+  have := ClassicalInvolution.Q3.TL4.isSimpleGroup_sl3Two
+  have hc := E9P2.FinL3.card_sl3
   have hK : Nat.card ψ.ker = 2 ^ e := by
-    have h1 := card_eq_card_ker_mul_card_range ψ
+    have h1 := elation_count_card ψ
     rw [MonoidHom.range_eq_top.mpr hψ, Subgroup.card_top, hc, hcard] at h1
     have h2 : 168 * Nat.card ψ.ker = 168 * 2 ^ e := by rw [h1, mul_comm]
     exact Nat.eq_of_mul_eq_mul_left (by norm_num) h2
@@ -282,7 +270,7 @@ theorem lFamily_psl32_of_hom {S B Y : Subgroup Γ} (hB : B ∈ lFamily S) (hY : 
     rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal
       (((perfectCore (B ⊔ S)).subgroupOf (B ⊔ S)).map ψ) with h | h
     · exfalso
-      apply not_isSolvable_sup hB
+      apply A312Ru.not_isSolvable_join hB
       have hle : (perfectCore (B ⊔ S)).subgroupOf (B ⊔ S) ≤ ψ.ker := by
         intro x hx
         have h1 : ψ x ∈ ((perfectCore (B ⊔ S)).subgroupOf (B ⊔ S)).map ψ := ⟨x, hx, rfl⟩
@@ -326,7 +314,7 @@ theorem lFamily_psl32_of_hom {S B Y : Subgroup Γ} (hB : B ∈ lFamily S) (hY : 
     lFamily_eq_perfectCore hB Seven.slThree_nonabelian f hf hkerf
   obtain ⟨a, ha⟩ := IsPGroup.iff_card.mp hkf2
   have hP : Nat.card ↥(perfectCore (B ⊔ S)) = 2 ^ a * 168 := by
-    rw [card_eq_card_ker_mul_card_range f, ha, MonoidHom.range_eq_top.mpr hf, Subgroup.card_top,
+    rw [elation_count_card f, ha, MonoidHom.range_eq_top.mpr hf, Subgroup.card_top,
       hc]
   have hQ := Subgroup.card_eq_card_quotient_mul_card_subgroup
     ((perfectCore (B ⊔ S)).subgroupOf (B ⊔ S))
@@ -352,7 +340,7 @@ theorem lFamily_psl32_of_hom {S B Y : Subgroup Γ} (hB : B ∈ lFamily S) (hY : 
 theorem quot_le_one_of_ker_le {Y : Type} [Group Y] [Finite Y]
     (ψ : Y →* SpecialLinearGroup (Fin 3) (ZMod 2)) (hψ : Function.Surjective ψ) (N : Subgroup Y)
     [N.Normal] (hp : IsPGroup 2 (Y ⧸ N)) (hker : ψ.ker ≤ N) : Nat.card (Y ⧸ N) ≤ 1 := by
-  have := Seven.slThree_isSimple
+  have := ClassicalInvolution.Q3.TL4.isSimpleGroup_sl3Two
   have hN := (inferInstance : N.Normal).map ψ hψ
   rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal (N.map ψ) with h | h
   · exfalso
@@ -360,7 +348,7 @@ theorem quot_le_one_of_ker_le {Y : Type} [Group Y] [Finite Y]
     have e : (Y ⧸ N) ≃* SpecialLinearGroup (Fin 3) (ZMod 2) :=
       (QuotientGroup.quotientMulEquivOfEq heq.symm).trans
         (QuotientGroup.quotientKerEquivOfSurjective ψ hψ)
-    have h168 : Nat.card (Y ⧸ N) = 168 := by rw [Nat.card_congr e.toEquiv, Seven.card_slThree]
+    have h168 : Nat.card (Y ⧸ N) = 168 := by rw [Nat.card_congr e.toEquiv, E9P2.FinL3.card_sl3]
     have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
     obtain ⟨k, hk⟩ := IsPGroup.iff_card.mp hp
     rw [h168] at hk
@@ -407,16 +395,6 @@ section Tables
 open CFSG.QuasithinUnique.K1.SporadicPerm CFSG.QuasithinUnique.Ch1.SporLat
 
 variable {G : Type} [Group G] {n : ℕ} [MulAction G (Fin n)]
-
-theorem tabArr_mul (x y : G) :
-    (tab n (x * y)).toArray = compArr (tab n x).toArray (tab n y).toArray := by
-  apply Array.ext'
-  rw [compArr_toList, List.toList_toArray, List.toList_toArray, List.toList_toArray, tab_mul]
-
-theorem eq_of_tabArr_eq {B : List ℕ} (hB : ∀ b ∈ B, b < n)
-    (hbase : ∀ g : G, (∀ b ∈ B, act n g b = b) → g = 1) {x y : G}
-    (h : (tab n x).toArray = (tab n y).toArray) : x = y :=
-  eq_of_act_eq_base hB hbase fun b _ => by rw [← img_tab, ← img_tab, h]
 
 theorem tabArr_pow_of_lt_two (x : G) {b : ℕ} (hb : b < 2) {vt : Array (Array ℕ)} {i : ℕ}
     (hx : (tab n x).toArray = vt.getD i #[]) : (tab n (x ^ b)).toArray = e8VPow vt n b i := by

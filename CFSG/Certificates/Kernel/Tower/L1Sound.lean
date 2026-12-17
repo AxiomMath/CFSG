@@ -3,15 +3,14 @@ module
 public import Certificates.Data.Kernel.Tower.L1
 public import CFSG.Certificates.Kernel.Tower.WSound
 public import CFSG.LocalAnalysis.OddStandard.AltStdSmall4TowerFacts
+import CFSG.Init.Prelude
+import CFSG.Init.Data.Nat.Bitwise.Basic
 
 public section
 
 namespace Certificates.KernelTower
 
 open CFSG.OddStandard.AltStdSmall4.Tower CFSG.SCATWreath Subgroup
-
-theorem nbeq (a b : Nat) : Nat.beq a b = (a == b) := by
-  rw [Bool.eq_iff_iff, Nat.beq_eq, beq_iff_eq]
 
 theorem cntB_eq (n : Nat) (f : Nat → Bool) : cntB n f = ((List.range n).filter f).length := by
   induction n with
@@ -23,13 +22,13 @@ theorem cntB_eq (n : Nat) (f : Nat → Bool) : cntB n f = ((List.range n).filter
 
 theorem cntW_eq (SM AC x : Nat) : cntW SM AC x = cntC (wm SM AC) (List.range 8192) x := by
   rw [cntW, cntB_eq, cntC]
-  exact congrArg List.length (List.filter_congr fun c _ => nbeq _ _)
+  exact congrArg List.length (List.filter_congr fun c _ => CFSG.nbeq_eq _ _)
 
 theorem ninvW_eq (SM AC x : Nat) :
     ninvW SM AC x = cntC (wm SM AC) (invols 8192 (wm SM AC)) x := by
   rw [ninvW, cntB_eq, cntC, invols, List.filter_filter]
   refine congrArg List.length (List.filter_congr fun c _ => ?_)
-  simp only [nbeq, bne]
+  simp only [CFSG.nbeq_eq, bne]
   cases (c == 0) <;> cases (wm SM AC c c == 0) <;> cases (wm SM AC x c == wm SM AC c x) <;> rfl
 
 theorem bit_le (T i : Nat) : bit T i ≤ 1 := Nat.and_le_right
@@ -48,7 +47,7 @@ theorem wm_shr (SM AC a b : Nat) : Nat.shiftRight (wm SM AC a b) 6 =
     Nat.lt_succ_of_le (lane_le _ _ _ _)
   have hx : Nat.xor (Nat.land a 63) (lane AC 6 63 (Nat.add (Nat.mul 64 (Nat.shiftRight a 6))
       (Nat.land b 63))) < 64 := Nat.xor_lt_two_pow h1 h2
-  rw [wm, shr6]
+  rw [wm, CFSG.shiftRight_one_eq_six]
   generalize lane SM 7 127 (Nat.add (Nat.mul 128 (Nat.shiftRight a 6)) (Nat.shiftRight b 6)) = k
   generalize Nat.xor (Nat.land a 63) (lane AC 6 63 (Nat.add (Nat.mul 64 (Nat.shiftRight a 6))
     (Nat.land b 63))) = x at hx ⊢
@@ -58,7 +57,7 @@ theorem wm_shr (SM AC a b : Nat) : Nat.shiftRight (wm SM AC a b) 6 =
 theorem psi_get {SM PS : Nat} (h : psiOK SM PS = true) {i j : Nat} (hi : i < 128) (hj : j < 128) :
     bit PS (lane SM 7 127 (Nat.add (Nat.mul 128 i) j)) = Nat.xor (bit PS i) (bit PS j) := by
   rw [psiOK, Bool.and_eq_true, Bool.and_eq_true] at h
-  exact Nat.eq_of_beq_eq_true (allB_eq_true.1 (allB_eq_true.1 h.2 i hi) j hj)
+  exact Nat.eq_of_beq_eq_true (allB_true_iff.1 (allB_true_iff.1 h.2 i hi) j hj)
 
 theorem psi_zero {SM PS : Nat} (h : psiOK SM PS = true) : bit PS 0 = 0 := by
   rw [psiOK, Bool.and_eq_true, Bool.and_eq_true] at h
@@ -102,8 +101,8 @@ variable {SM AC PS RW MR : Nat} {dec : Nat → X}
     ZMod 2)) fun x y => by
     have hx := M.code_lt (mem_top x)
     have hy := M.code_lt (mem_top y)
-    have hi : Nat.shiftRight (M.code x) 6 < 128 := by rw [shr6]; omega
-    have hj : Nat.shiftRight (M.code y) 6 < 128 := by rw [shr6]; omega
+    have hi : Nat.shiftRight (M.code x) 6 < 128 := by rw [CFSG.shiftRight_one_eq_six]; omega
+    have hj : Nat.shiftRight (M.code y) 6 < 128 := by rw [CFSG.shiftRight_one_eq_six]; omega
     rw [M.code_mul (mem_top x) (mem_top y), wm_shr, psi_get hP hi hj,
       cast_xor (bit_le _ _) (bit_le _ _), ofAdd_add]
 
@@ -135,12 +134,12 @@ theorem invC_of (M : IsModel (⊤ : Subgroup X) 8192 (wm SM AC) dec)
   have hc := M.code_lt (mem_top x)
   have hdc := M.dec_code (mem_top x)
   have hsq := (M.dec_sq_iff hc).1 (by rw [hdc]; exact ⟨hx2, hx1⟩)
-  have h := allB_eq_true.1 hI _ hc
+  have h := allB_true_iff.1 hI _ hc
   have hc0 : Nat.beq (M.code x) 0 = false := by
-    rw [nbeq]
+    rw [CFSG.nbeq_eq]
     exact beq_eq_false_iff_ne.2 hsq.1
   have hcc : Nat.beq (wm SM AC (M.code x) (M.code x)) 0 = true := by
-    rw [nbeq, beq_iff_eq]
+    rw [CFSG.nbeq_eq, beq_iff_eq]
     exact hsq.2
   rw [hc0, hcc] at h
   simp only [Bool.false_or, Bool.not_true] at h
@@ -194,7 +193,7 @@ theorem l1_sound (M : IsModel (⊤ : Subgroup X) 8192 (wm SM AC) dec)
     have hc := invC_cond hC
     rw [hb] at hc
     have hmr : bit MR r = 1 := Nat.eq_of_beq_eq_true hc
-    have hR := allB_eq_true.1 h2 r hr
+    have hR := allB_true_iff.1 h2 r hr
     have hmr0 : Nat.beq (bit MR r) 0 = false := by rw [hmr]; rfl
     rw [hmr0, Bool.false_or, repN, Bool.and_eq_true, Bool.or_eq_true] at hR
     have hcard : Nat.card (centralizer {dec w * dec r * (dec w)⁻¹}) = cntW SM AC r := by

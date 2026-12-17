@@ -73,7 +73,7 @@ theorem isBlockScalar_of_commute_rootSU2 (hK : Nat.card K = (p ^ f) ^ 2) (hp : p
       M * (((x : Phan.Su K p f 3) : GL (Fin 3) K) : Matrix (Fin 3) (Fin 3) K) =
       (((x : Phan.Su K p f 3) : GL (Fin 3) K) : Matrix (Fin 3) (Fin 3) K) * M) :
     IsBlockScalar M := by
-  have h2 : (2 : K) ≠ 0 := Models.two_ne_zero_of_charP_ne_two hp
+  have h2 : (2 : K) ≠ 0 := RankThree.PartOne.Census3.two_ne_zero_of_charP hp
   obtain ⟨u, hu⟩ := IsCyclic.exists_ofOrder_eq_natCard (α := normOne (unitaryInvolution K p f))
   rw [Phan.card_normOne hK] at hu
   have hu2 : ((u : Kˣ) : K) ≠ ((u : Kˣ) : K)⁻¹ := by

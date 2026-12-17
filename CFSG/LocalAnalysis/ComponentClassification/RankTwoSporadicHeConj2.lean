@@ -6,6 +6,10 @@ public import CFSG.Certificates.Kernel.Census.SoundProof
 public import CFSG.GroupTheory.ElementaryAbelianTransport
 public import CFSG.Sporadic.HeldB.AutModelCore
 public import CFSG.Sporadic.Schreier.PairHeClassesBase
+import CFSG.Init.Prelude
+import CFSG.Mathlib.Data.Bool.Basic
+import Certificates.Kernel.Sporadic.He.Order2112
+import CFSG.Shared.GroupTheory.ElementaryAbelianTransport_2
 
 public section
 
@@ -22,15 +26,6 @@ theorem map_pcG {G H : Type*} [Group G] [Group H] (f : G →* H) :
   | x :: l, m => by
     simp only [pcG, List.map_cons, map_mul, map_pcG f l]
     split_ifs <;> simp
-
-theorem nbeq_true {a b : ℕ} (h : a = b) : Nat.beq a b = true := by
-  rw [Nat.beq_eq]
-  exact h
-
-theorem nbeq_false {a b : ℕ} (h : a ≠ b) : Nat.beq a b = false := by
-  cases hh : Nat.beq a b
-  · rfl
-  · exact absurd (Nat.eq_of_beq_eq_true hh) h
 
 section Transport
 
@@ -79,7 +74,7 @@ theorem facts_map (φ : A →* B) (hφ : Function.Injective φ) (l : List A) (N 
 theorem isElemAbelian_of_map_le {N E : Subgroup A} {s : A}
     (h : N.map (MulAut.conj s).toMonoidHom ≤ E) (hE : IsElemAbelian 2 E) : IsElemAbelian 2 N := by
   have hE' := (CFSG.Open.IsElemAbelian.mono hE h).map (MulAut.conj s⁻¹).toMonoidHom
-  rwa [CFSG.ComponentClassification.RankTwoSporadic.map_conj_map_conj, inv_mul_cancel,
+  rwa [Subgroup.map_conj_map_conj, inv_mul_cancel,
     show (MulAut.conj (1 : A)).toMonoidHom = MonoidHom.id A by ext; simp, map_id] at hE'
 
 end Transport
@@ -109,11 +104,11 @@ theorem repF_xE {f F : ℕ} (hF : nfv F = true) : RepF n (xp nfp uf f F) (xE uR 
   intro x hx
   have h := (huf.comp (hnf F hF).2) x hx
   have h1 := (hnf F hF).2 x hx
-  simp only [xp, xE, strictN_val]
+  simp only [xp, xE, QMdlK.strictN_q]
   by_cases hf : f = 1
   · subst hf
     simpa using h
-  · simp only [nbeq_false hf, hf, ite_false, one_mul]
+  · simp only [nbeqF hf, hf, ite_false, one_mul]
     exact h1
 
 include hnf hu2 in
@@ -155,9 +150,9 @@ theorem bpar_cons (f : ℕ) (fl : List ℕ) (m : ℕ) :
     bpar (f :: fl) m = ((if m % 2 = 1 then f else 0) + bpar fl (m / 2)) % 2 := by
   change ((bif Nat.beq (m % 2) 1 then f else 0) + bpar fl (m / 2)) % 2 = _
   by_cases h : m % 2 = 1
-  · rw [nbeq_true h, ite_eq_left h]
+  · rw [beq_t h, ite_eq_left h]
     rfl
-  · rw [nbeq_false h, ite_eq_right h]
+  · rw [nbeqF h, ite_eq_right h]
     rfl
 
 theorem bpcOK_facts {bs : List ℕ} : ∀ {fl xf rs : List ℕ} {cs : List (List ℕ)},
@@ -192,12 +187,12 @@ theorem repF_bpcAt : ∀ {fl xf : List ℕ}, fl.length = xf.length → (∀ F �
     intro x hx'
     change strictN (bpcAt nfp uf fl xf (m / 2) x) (fun y => nIf(Nat.beq (m % 2) 1,
       xp nfp uf f F y, y)) = _
-    simp only [strictN_val, xsE, List.zipWith_cons_cons]
+    simp only [QMdlK.strictN_q, xsE, List.zipWith_cons_cons]
     rw [pcG]
     by_cases hm : m % 2 = 1
-    · rw [nbeq_true hm, ite_eq_left hm]
+    · rw [beq_t hm, ite_eq_left hm]
       exact (hx.comp ih) x hx'
-    · rw [nbeq_false hm, ite_eq_right hm, one_mul]
+    · rw [nbeqF hm, ite_eq_right hm, one_mul]
       exact ih x hx'
   | [], _ :: _, hl, _, _ | _ :: _, [], hl, _, _ => by simp at hl
 
@@ -261,7 +256,7 @@ theorem brel_spec {f F : ℕ} (hF : nfv F = true) (hf : f < 2) {fl xf : List ℕ
           (inC_pcG hnf hu2 hN hl hxf hfl c)
         rw [Nat.eq_of_beq_eq_true hpar, Nat.add_comm]
         exact h1
-      · simpa only [eqB, strictN_val] using heq
+      · simpa only [eqB, QMdlK.strictN_q] using heq
     · exact brel_spec hF hf hl hxf hfl (fun G hG => hF' G (List.mem_cons_of_mem Fy hG))
         (fun g hg => hf' g (List.mem_cons_of_mem fy hg)) hrest y hy
   | [], _ :: _, _, _, _, h | [], [], _ :: _, _, _, h | _ :: _, [], _, _, _, h
@@ -288,7 +283,7 @@ theorem pcRel_of_bpcOK : ∀ {fl xf rs : List ℕ} {cs : List (List ℕ)},
       rw [Nat.eq_of_beq_eq_true hpar] at h1
       rw [show (f + f) % 2 = 0 by omega]
       exact h1
-    · simpa only [eqB, strictN_val] using hsq
+    · simpa only [eqB, QMdlK.strictN_q] using hsq
   | [], _ :: _, _, _, h | _ :: _, [], _, _, h => by simp [bpcOK] at h
   | _ :: _, _ :: _, [], _, h | _ :: _, _ :: _, _ :: _, [], h => by simp [bpcOK] at h
 
@@ -584,7 +579,7 @@ theorem witness_he_of_heConjOK (hU : heUArr = unpack 8330 14 U)
       nfElt 8330 heStrongArrs heBase.toArray (nfArr 5 F) ∈ heP ∧
         RepF 8330 (nfPtT w NR NL LT PT 5 F) (nfElt 8330 heStrongArrs heBase.toArray (nfArr 5 F)) :=
     fun F hF => ⟨heP_eq_originalSubgroup ▸ nfElt_mem heChainArrays
-      (chainCheckFacts heChain_check.1) heChain_valid.1 (nfPtT_sound hT hF).1,
+      (chainCheckFacts CertificateChecks.KernelSpor.He2112.facts.1) heChain_valid.1 (nfPtT_sound hT hF).1,
       (nfPtT_sound hT hF).2⟩
   have huf : RepF 8330 (pg 14 (mask 14) U) heAutU := by
     intro x hx

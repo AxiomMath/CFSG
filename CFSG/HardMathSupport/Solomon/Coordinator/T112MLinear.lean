@@ -10,6 +10,8 @@ public import CFSG.Quasithin.Vol2.Ch10SecKGA318
 public import CFSG.Quasithin.Background.GoldschmidtListedSolv
 public import CFSG.ClassicalInvolution.PerfectCase.Basic
 import CFSG.LocalAnalysis.SectionRank.OddCover.DegreeThreeSU
+import CFSG.Mathlib.Order.Hom.PowersetCard
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
 
 public section
 
@@ -20,14 +22,6 @@ open CFSG.Open CFSG.LocalAnalysis.GLTheoremB CFSG.HardMathSupport.Solomon.LocalB
 section Transport
 
 variable {G H : Type} [Group G] [Group H]
-
-theorem t112m_commutator_eq_top_of_mulEquiv (e : G ≃* H) (h : commutator G = ⊤) :
-    commutator H = ⊤ := by
-  have h1 := congrArg (Subgroup.map e.toMonoidHom) h
-  rw [commutator, Subgroup.map_commutator,
-    Subgroup.map_top_of_surjective e.toMonoidHom e.surjective] at h1
-  rw [commutator]
-  exact h1
 
 theorem t112m_two_le_of_data_mulEquiv [Finite G] (e : G ≃* H)
     (h : ∃ (T : Subgroup H) (u v : H), T ≠ ⊥ ∧ IsPGroup 2 T ∧ u ≠ 1 ∧ u ^ 3 = 1 ∧ v ^ 3 = 1 ∧
@@ -90,11 +84,6 @@ theorem t112m_sylow_SL (hq : CFSG.Open.IsQuasisimple K) (h : IsSLThreeExc K) (R 
     exact t112m_factorization_SL hq9
   exact i112v_sylow_facts_of_mulEquiv e (t112m_sylow_of_perfect hperf le_rfl hZ h3) R
 
-theorem t112m_card_statedSU_three {F : Type} [Field F] [Finite F] {q : ℕ}
-    (hK : Nat.card F = q ^ 2) :
-    Nat.card ↥(StatedSU 3 q F) = q ^ 3 * (q ^ 2 - 1) * (q ^ 3 + 1) :=
-  CFSG.SectionRank.OddCover.card_statedSU_three_of_card_eq_sq hK
-
 theorem t112m_sylow_SU (hq : CFSG.Open.IsQuasisimple K) (h : IsSUThreeExc K) (R : Sylow 3 K) :
     Nat.card ↥(R : Subgroup K) = 27 ∧
       (∃ r ∈ (R : Subgroup K), ∃ s ∈ (R : Subgroup K), r * s ≠ s * r) ∧
@@ -104,7 +93,7 @@ theorem t112m_sylow_SU (hq : CFSG.Open.IsQuasisimple K) (h : IsSUThreeExc K) (R 
   have hZ : Nat.card (Subgroup.center ↥(StatedSU 3 q F)) = 3 :=
     CFSG.Quasithin.Vol2.Ch11.SecA.C10KG.card_center_statedSU_three hFq (by omega)
   have h3 : (Nat.card ↥(StatedSU 3 q F)).factorization 3 = 3 := by
-    rw [t112m_card_statedSU_three hFq]
+    rw [SectionRank.OddCover.card_statedSU_three_of_card_eq_sq hFq]
     exact t112m_factorization_SU hq9
   exact i112v_sylow_facts_of_mulEquiv e (t112m_sylow_of_perfect hperf le_rfl hZ h3) R
 
@@ -112,19 +101,9 @@ end Sylow
 
 section TwoLocal
 
-theorem t112m_of_two_pow_mod_nine {n : ℕ} (h : 2 ^ n % 9 = 2 ∨ 2 ^ n % 9 = 5) :
-    n % 2 = 1 ∧ n % 3 ≠ 0 := by
-  have h6 : 2 ^ n % 9 = 2 ^ (n % 6) % 9 := by
-    conv_lhs => rw [← Nat.div_add_mod n 6, pow_add, pow_mul]
-    rw [Nat.mul_mod, Nat.pow_mod]
-    norm_num
-  have hr : n % 6 < 6 := Nat.mod_lt _ (by norm_num)
-  rw [h6] at h
-  interval_cases hn : n % 6 <;> simp at h <;> omega
-
 theorem t112m_exists_cube_root_unit (F : Type) [Field F] [Finite F] (h : 3 ∣ Nat.card F - 1) :
     ∃ ω : Fˣ, ω ^ 3 = 1 ∧ ω ≠ 1 := by
-  obtain ⟨ω, hω3, hω1⟩ := exists_primitive_cube_root F h
+  obtain ⟨ω, hω3, hω1⟩ := exists_orderThree_ne_one F h
   have hω0 : ω ≠ 0 := by
     rintro rfl
     norm_num at hω3

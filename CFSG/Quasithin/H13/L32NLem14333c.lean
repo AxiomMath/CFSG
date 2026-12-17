@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Quasithin.H13.L32NLem14333b
+import CFSG.Mathlib.Algebra.Group.Basic
 
 public section
 
@@ -12,12 +13,6 @@ open scoped commutatorElement
 namespace L14333
 
 variable {G : Type} [Group G]
-
-theorem pow_eq_pow_mod_four {s : G} (hs : s ^ 4 = 1) (n : ℕ) : s ^ n = s ^ (n % 4) := by
-  conv_lhs => rw [← Nat.div_add_mod n 4, pow_add, pow_mul, hs, one_pow, one_mul]
-
-theorem pow_eq_pow_mod_two {s : G} (hs : s ^ 2 = 1) (n : ℕ) : s ^ n = s ^ (n % 2) := by
-  conv_lhs => rw [← Nat.div_add_mod n 2, pow_add, pow_mul, hs, one_pow, one_mul]
 
 theorem isZ4Cube_of [Finite G] {P : Subgroup G} (hPab : ∀ x ∈ P, ∀ y ∈ P, x * y = y * x)
     {s₁ s₂ s₃ : G} (h₁ : s₁ ∈ P) (h₂ : s₂ ∈ P) (h₃ : s₃ ∈ P) (h₁4 : s₁ ^ 4 = 1)
@@ -262,8 +257,8 @@ theorem isZ4Cube (hyp : AlmostSpecialL3Hyp 1 V (fsuV1 T V) L T (l32nH T V)) :
     rw [e1, ← pow_add, ← pow_add, ← pow_add, ← two_mul, ← two_mul, ← two_mul, hsq2 _ _ hs₁z,
       hsq2 _ _ hs₂a, hsq2 _ _ hs₃b]
   have h1 : z ^ (i % 2) * a ^ (j % 2) * b ^ (k % 2) = 1 := by
-    rw [← pow_eq_pow_mod_two (hv2 z c.z_mem_V), ← pow_eq_pow_mod_two (hv2 a c.a_mem_V),
-      ← pow_eq_pow_mod_two (hv2 b c.b_mem), ← hsq, h, one_mul]
+    rw [← pow_mod_two (hv2 z c.z_mem_V), ← pow_mod_two (hv2 a c.a_mem_V),
+      ← pow_mod_two (hv2 b c.b_mem), ← hsq, h, one_mul]
   obtain ⟨ei, ej, ek⟩ := c.indep (Nat.mod_lt _ (by norm_num)) (Nat.mod_lt _ (by norm_num))
     (Nat.mod_lt _ (by norm_num)) h1
   obtain ⟨i', rfl⟩ : ∃ i', i = 2 * i' := ⟨i / 2, by omega⟩

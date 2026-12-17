@@ -1,6 +1,7 @@
 module
 
 public import CFSG.HardMathSupport.Solomon.Coordinator.B3FamAltQ
+import CFSG.Mathlib.Algebra.Group.End
 
 public section
 
@@ -99,7 +100,7 @@ theorem input14_5_of_quotient {Y : Type} [Group Y] [Finite Y] {p : ℕ} (hp : p.
   have e₂ : ↥J₁ ≃* ↥J :=
     (J₁.equivMapOfInjective K.subtype K.subtype_injective).trans
       (MulEquiv.subgroupCongr hJ₁map)
-  exact CFSG.SignalizerFunctorTheorem.TransportA.isQuasisimple_of_mulEquiv e₂ hQ1'
+  exact RankThreeCoreUniqueness.Helpers.quasisimple_of_mulEquiv e₂ hQ1'
 
 theorem input14_5Spor_of_pairs (h : ∀ name p, p.Prime → p ≠ 2 → B3SporPair name p) :
     Input14_5Spor := by

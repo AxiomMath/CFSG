@@ -87,15 +87,11 @@ section Form
 
 variable {F : Type} [Field F] [Finite F] {p f : ℕ} [Fact p.Prime] [CharP F p]
 
-theorem ringEquiv_unitaryInvolution_comm (σ : F ≃+* F) (c : F) :
-    σ (unitaryInvolution F p f c) = unitaryInvolution F p f (σ c) := by
-  rw [unitaryInvolution_apply, unitaryInvolution_apply, map_pow]
-
 theorem unitaryForm_β_ringEquiv (hK : Nat.card F = (p ^ f) ^ 2) (σ : F ≃+* F) {n : ℕ}
     (u v : Fin n → F) :
     (unitaryForm p f hK n).β (fun i => σ (u i)) (fun i => σ (v i)) =
       σ ((unitaryForm p f hK n).β u v) := by
-  simp only [unitaryForm_β, map_sum, map_mul, ringEquiv_unitaryInvolution_comm]
+  simp only [unitaryForm_β, map_sum, map_mul, HardMathSupport.Solomon.Coordinator.sigma_comm_bar]
 
 end Form
 

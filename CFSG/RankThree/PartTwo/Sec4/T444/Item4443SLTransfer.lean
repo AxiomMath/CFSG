@@ -4,6 +4,13 @@ public import CFSG.RankThree.PartTwo.Sec4.T444.Item4443SLCore
 import CFSG.RankThree.PartTwo.Sec4.StepsBender
 import CFSG.RankThree.PartTwo.Sec4.Item4442Proof
 import CFSG.RankThree.PartTwo.KFacts.KS18OuterHeisCore
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Mathlib.Algebra.Group.Int.Units
+import CFSG.Mathlib.FieldTheory.Finite.GaloisField
 
 public section
 
@@ -14,15 +21,6 @@ open CFSG.Assembly.RankThreeEven (projSL)
 open scoped Pointwise
 
 variable {Y : Type} [Group Y] [Finite Y]
-
-omit [Finite Y] in
-theorem le_normalizer_centralizer_of_le {I L : Subgroup Y}
-    (hIL : I ≤ Subgroup.normalizer (L : Set Y)) :
-    I ≤ Subgroup.normalizer ((Subgroup.centralizer (L : Set Y) : Subgroup Y) : Set Y) :=
-  fun i hi => Subgroup.mem_normalizer_iff.mpr fun c =>
-    ⟨fun hc => conj_mem_centralizer (hIL hi) hc, fun hc => by
-      have := conj_mem_centralizer (Subgroup.inv_mem _ (hIL hi)) hc
-      simpa [mul_assoc] using this⟩
 
 theorem le_centralizer_of_quotient {I L T : Subgroup Y} (hTI : T ≤ I)
     [hTn : (T.subgroupOf I).Normal] (hT2 : IsPGroup 2 T)
@@ -43,9 +41,9 @@ theorem le_centralizer_of_quotient {I L T : Subgroup Y} (hTI : T ≤ I)
     Nat.card_congr (Subgroup.subgroupOfEquivOfLe hTI).toEquiv
   have hIcard : Nat.card I = 60480 * Nat.card T := by
     rw [Subgroup.card_eq_card_quotient_mul_card_subgroup (T.subgroupOf I),
-      Nat.card_congr eI.toEquiv, KFacts.KS14.card_SL_three_four, hTcard]
-  have hICn := le_normalizer_centralizer_of_le hIL
-  have hLCn := le_normalizer_centralizer_of_le (Subgroup.le_normalizer : L ≤ _)
+      Nat.card_congr eI.toEquiv, RonanK429F.card_SL3_gf4, hTcard]
+  have hICn := le_normalizer_centralizer_of_le_normalizer hIL
+  have hLCn := le_normalizer_centralizer_of_le_normalizer (Subgroup.le_normalizer : L ≤ _)
   have hTpos : 0 < Nat.card T := Nat.card_pos
   have hCpos : 0 < Nat.card C := Nat.card_pos
   have hK : Nat.card (I ⊓ C : Subgroup Y) ≤ 3 * Nat.card T := by
@@ -88,9 +86,9 @@ theorem le_centralizer_of_quotient {I L T : Subgroup Y} (hTI : T ≤ I)
       exact (Subgroup.mem_subgroupOf.mp h1).2
     ·
       have hZ3 : Nat.card (Subgroup.center (I ⧸ T.subgroupOf I)) = 3 := by
-        rw [← KFacts.L34.card_center_specialLinearGroup KFacts.L34.card_galoisField_two_two,
+        rw [← KFacts.L34.card_center_specialLinearGroup card_galoisField_two_two,
           ← Subgroup.map_center_eq eI, Subgroup.card_map_of_injective eI.injective]
-      have h1 := KFacts.KS18.card_eq_card_map_mul_card_inf_ker f K
+      have h1 := ComponentClassification.GrSLit.GrS4.card_eq_card_map_mul_card_inf_ker' f K
       have h2 : Nat.card (K.map f) ≤ 3 := hZ3 ▸ Subgroup.card_le_of_le hcen
       have h3 : Nat.card ↥(K ⊓ f.ker) ≤ Nat.card T := by
         rw [hf, QuotientGroup.ker_mk', ← hTcard]
@@ -98,8 +96,8 @@ theorem le_centralizer_of_quotient {I L T : Subgroup Y} (hTI : T ≤ I)
       rw [← hKcard, h1]
       exact Nat.mul_le_mul h2 h3
   have hLIC : L ≤ I ⊔ C := by
-    have h1 := Item4443SL.card_sup_mul_card_inf hICn
-    have h2 := Item4443SL.card_sup_mul_card_inf hLCn
+    have h1 := nfCard_sup_mul_card_inf hICn
+    have h2 := nfCard_sup_mul_card_inf hLCn
     rw [hIcard] at h1
     rw [hLcard] at h2
     have hZLpos : 0 < Nat.card (L ⊓ C : Subgroup Y) := Nat.card_pos
@@ -126,7 +124,7 @@ theorem le_centralizer_of_quotient {I L T : Subgroup Y} (hTI : T ≤ I)
   have hTCset : ((T ⊔ C : Subgroup Y) : Set Y) = (T : Set Y) * (C : Set Y) :=
     Subgroup.coe_mul_of_left_le_normalizer_right T C hTC
   have hNTC : I ⊔ C ≤ Subgroup.normalizer ((T ⊔ C : Subgroup Y) : Set Y) := by
-    refine sup_le (fun i hi => Item4442.mem_normalizer_sup (hIT hi) (hICn hi))
+    refine sup_le (fun i hi => mem_normalizer_sup' (hIT hi) (hICn hi))
       (le_sup_right.trans Subgroup.le_normalizer)
   set K' := L ⊓ (T ⊔ C) with hK'def
   have hK'n : (K'.subgroupOf L).Normal := by
@@ -141,8 +139,8 @@ theorem le_centralizer_of_quotient {I L T : Subgroup Y} (hTI : T ≤ I)
       exact (Subgroup.mem_subgroupOf.mp this).2
     have hdvd : Nat.card (L ⊔ C : Subgroup Y) ∣ Nat.card (T ⊔ C : Subgroup Y) :=
       Subgroup.card_dvd_of_le (sup_le hLTC le_sup_right)
-    have h2 := Item4443SL.card_sup_mul_card_inf hLCn
-    have h3 := Item4443SL.card_sup_mul_card_inf hTC
+    have h2 := nfCard_sup_mul_card_inf hLCn
+    have h3 := nfCard_sup_mul_card_inf hTC
     rw [hLcard] at h2
     have h5 : Nat.card (L ⊔ C : Subgroup Y) = 20160 * Nat.card C := by
       have h6 : Nat.card (L ⊔ C : Subgroup Y) * Nat.card (L ⊓ C : Subgroup Y) =
@@ -154,7 +152,7 @@ theorem le_centralizer_of_quotient {I L T : Subgroup Y} (hTI : T ≤ I)
         Nat.card T * Nat.card C := by rw [← h3]; ring
     have h7 := Nat.eq_of_mul_eq_mul_right hCpos h6
     have h3T : 3 ∣ Nat.card T := ⟨6720 * m * Nat.card (T ⊓ C : Subgroup Y), by rw [← h7]; ring⟩
-    exact not_three_dvd_card_of_isPGroup_two hT2 h3T
+    exact not_three_dvd_of_isPGroup_two hT2 h3T
   ·
     intro t ht
     have ht' : t ∈ ((L ⊔ C : Subgroup Y) : Set Y) := hIC (hTI ht)
@@ -174,17 +172,6 @@ theorem le_centralizer_of_quotient {I L T : Subgroup Y} (hTI : T ≤ I)
       exact congrArg Subtype.val (Subgroup.mem_center_iff.mp hlZ ⟨y, hy⟩)
     rw [← hlc']
     exact Subgroup.mul_mem _ hlC hc
-
-omit [Finite Y] in
-theorem subgroupOf_le_normalizer_subgroupOf {H K N : Subgroup Y}
-    (hHK : H ≤ Subgroup.normalizer (K : Set Y)) :
-    H.subgroupOf N ≤ Subgroup.normalizer ((K.subgroupOf N : Subgroup N) : Set N) := by
-  intro h hh
-  rw [Subgroup.mem_normalizer_iff]
-  intro k
-  rw [Subgroup.mem_subgroupOf, Subgroup.mem_subgroupOf]
-  simp only [Subgroup.coe_mul, Subgroup.coe_inv]
-  exact Subgroup.mem_normalizer_iff.mp (hHK (Subgroup.mem_subgroupOf.mp hh)) k
 
 omit [Finite Y] in
 theorem mk_injective_of_inf_eq_bot {T H : Subgroup Y}
@@ -257,7 +244,7 @@ theorem le_of_quotient {A I L T : Subgroup Y} (hTI : T ≤ I) [hTn : (T.subgroup
       exact this.trans hZL3
     obtain ⟨k, hk⟩ := hT2 ⟨x, hx.2⟩
     have h2 : x ^ (2 ^ k) = 1 := by simpa using congrArg Subtype.val hk
-    exact Subgroup.mem_bot.mpr (KFacts.KS18.eq_one_of_pow_two_of_pow_three (m := k) (n := 1) h2
+    exact Subgroup.mem_bot.mpr (Quasithin.He9.WrH.eq_one_of_pow_two_three (m := k) (k := 1) h2
       (by rw [pow_one]; exact orderOf_dvd_iff_pow_eq_one.mp h1))
   have hALT : (A ⊔ L) ⊓ T = ⊥ := by
     rw [eq_bot_iff]
@@ -296,10 +283,10 @@ theorem le_of_quotient {A I L T : Subgroup Y} (hTI : T ≤ I) [hTn : (T.subgroup
   have eALb : ↥(A ⊔ L) ≃* ↥(Ab ⊔ Lb) :=
     (MonoidHom.ofInjective (mk_injective_of_inf_eq_bot hALN hALT)).trans
       (MulEquiv.subgroupCongr ((range_mk_comp_inclusion hALN).trans hALb.symm))
-  have hLCn := le_normalizer_centralizer_of_le (Subgroup.le_normalizer : L ≤ _)
+  have hLCn := le_normalizer_centralizer_of_le_normalizer (Subgroup.le_normalizer : L ≤ _)
   have hTN3 : ¬ 3 ∣ Nat.card (T.subgroupOf N) := by
     rw [Nat.card_congr (Subgroup.subgroupOfEquivOfLe (Subgroup.le_normalizer : T ≤ N)).toEquiv]
-    exact not_three_dvd_card_of_isPGroup_two hT2
+    exact not_three_dvd_of_isPGroup_two hT2
   have hcore : CoreHyp Ab Ib Lb := by
     refine ⟨⟨eIb⟩, LocalCores.isQuasisimple_of_mulEquiv eLb hLq,
       (Subgroup.map_mono (subgroupOf_le_normalizer_subgroupOf hIL)).trans

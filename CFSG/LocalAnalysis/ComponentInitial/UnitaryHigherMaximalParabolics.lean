@@ -125,7 +125,7 @@ theorem eq_projIsoStabilizer_of_isCoatom (hr : 1 ≤ r) (hε : ε ≤ 1)
     (Subgroup.map_comap_eq_self_of_surjective (hypProj_surjective h r ε) M).symm
   obtain ⟨hsub, hAI, -, -⟩ := unitary_Borel_overgroups h hr hε hc hc0 A hBA
   obtain ⟨d, hdmem⟩ : (overgroupCuts ε h c hc A).Nonempty := by
-    rw [Set.nonempty_iff_ne_empty]
+    rw [← Set.ne_empty_iff_nonempty]
     intro he
     apply hM.1
     rw [hMA, hAI, he, flagStabilizer_empty,

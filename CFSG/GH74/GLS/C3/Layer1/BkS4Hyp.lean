@@ -3,6 +3,7 @@ module
 public import CFSG.GH74.GLS.C3.Layer1.BkS4Gen
 public import CFSG.GH74.GLS.C3.Layer1.BkS4K6
 public import CFSG.GH74.GLS.C3.Layer1.BkD6
+import CFSG.Mathlib.Data.Nat.Factorization.Defs
 
 public section
 
@@ -22,12 +23,6 @@ theorem exists_noncomm_of_equiv_A6 {H : Type*} [Group H] (e : H ≃* alternating
   have h3 := alternatingGroup.isMulCommutative_iff_card_le_three.1 hc
   simp at h3
 
-theorem factorization_threeSixty : (360 : ℕ).factorization 2 = 3 := by
-  have h : (360 : ℕ) = 2 ^ 3 * 45 := by norm_num
-  rw [h, Nat.factorization_mul (by norm_num) (by norm_num), Finsupp.add_apply,
-    Nat.Prime.factorization_pow Nat.prime_two, Nat.factorization_eq_zero_of_not_dvd (by norm_num)]
-  simp
-
 theorem factorization_two_card_of_equiv_A6 {G : Type} [Group G] [Finite G] {K : Subgroup G}
     (e : kBar K ≃* alternatingGroup (Fin 6)) : (Nat.card ↥K).factorization 2 = 3 := by
   have h1 := Subgroup.card_eq_card_quotient_mul_card_subgroup (pPrimeCore 2 ↥K)
@@ -41,8 +36,8 @@ theorem factorization_two_card_of_equiv_A6 {G : Type} [Group G] [Finite G] {K : 
     rw [h1]
     show Nat.card (kBar K) * _ = _
     rw [h2]
-  rw [h3, Nat.factorization_mul (by norm_num) hne, Finsupp.add_apply, factorization_threeSixty,
-    Setup91.factorization_two_of_odd hodd]
+  rw [h3, Nat.factorization_mul (by norm_num) hne, add_apply, factorization_360,
+    factorization_two_of_odd hodd]
 
 end A6
 

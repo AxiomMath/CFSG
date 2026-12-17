@@ -26,8 +26,8 @@ theorem muTab_omegaNbr_iff (hΩ : HypOmegaMod p f Ω) (hp2 : p ≠ 2) (hq : 5 �
     exact ⟨fun h => hJ.2.1 (by rw [h]), M.commutes_of_omegaNbr_sect hΩ hp2 hq hG2 hD4 hR hS hJ⟩
   · rintro ⟨hne, hc⟩
     refine MuTab.mem_omegaNbr_of_commutes (M.map_mem hS) (fun h => hne ?_)
-      (ih8_commutes_map M.ψ hc)
-    exact ih8_eq_of_map_eq M.ψ M.ker_le_center (M.cls_perfect hp2 hD4 hq hR)
+      (RouteD.commutes_map M.ψ hc)
+    exact RouteD.eq_of_map_eq_of_perfect M.ψ M.ker_le_center (M.cls_perfect hp2 hD4 hq hR)
       (M.cls_perfect hp2 hD4 hq hS) h.symm
 
 theorem muTab_noTriangle (hΩ : HypOmegaMod p f Ω) (hp2 : p ≠ 2) (hq : 5 ≤ p ^ f)
@@ -71,7 +71,7 @@ omit [Finite G] in
 theorem muTab_map_inj (hp2 : p ≠ 2) (hq : 5 ≤ p ^ f) (hD4 : t ≠ .trialityD4)
     {R S : Subgroup (modelUniv t k p e Fact.out).K} (hR : R ∈ M.cls) (hS : S ∈ M.cls)
     (h : R.map M.ψ = S.map M.ψ) : R = S :=
-  ih8_eq_of_map_eq M.ψ M.ker_le_center (M.cls_perfect hp2 hD4 hq hR)
+  RouteD.eq_of_map_eq_of_perfect M.ψ M.ker_le_center (M.cls_perfect hp2 hD4 hq hR)
     (M.cls_perfect hp2 hD4 hq hS) h
 
 theorem muTab_dAdj_iff (hΩ : HypOmegaMod p f Ω) (hp2 : p ≠ 2) (hq : 5 ≤ p ^ f)

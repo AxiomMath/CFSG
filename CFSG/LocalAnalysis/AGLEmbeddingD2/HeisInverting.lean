@@ -3,6 +3,7 @@ module
 public import Mathlib.Data.ZMod.Basic
 import Mathlib.Algebra.Field.ZMod
 import Mathlib.Tactic.Group
+import CFSG.Mathlib.Data.Int.ModEq
 
 public section
 
@@ -49,12 +50,6 @@ theorem exists_mul_of_pow_inverts_mod {R Z : Subgroup G}
   obtain ⟨-, h2⟩ := h1.pow hZc j
   obtain ⟨z, hz, hz'⟩ := h2 x hx
   exact ⟨z, hz, by simpa [hj.neg_one_pow] using hz'⟩
-
-private theorem zpow_eq_zpow_of_modEq {x : G} {n : ℕ} (hx : x ^ n = 1) {a b : ℤ}
-    (hab : a ≡ b [ZMOD n]) : x ^ a = x ^ b := by
-  have h1 : (orderOf x : ℤ) ∣ n := Int.natCast_dvd_natCast.mpr (orderOf_dvd_of_pow_eq_one hx)
-  rw [zpow_eq_zpow_iff_modEq]
-  exact hab.of_dvd h1
 
 theorem exists_mul_of_pow_scalar_inverts_mod {R Z : Subgroup G} {p : ℕ} (hp : p.Prime)
     (hp2 : p ≠ 2) (hexp : ∀ r ∈ R, r ^ p = 1) (hZc : ∀ z ∈ Z, ∀ r ∈ R, z * r = r * z) {g : G}

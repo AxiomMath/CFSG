@@ -71,8 +71,6 @@ theorem toPerm_autEmbed (p : Ppair) (y : Carrier .M22) :
   rw [← psiHom_jCat, h3, hinv, psiHom_jCat, ← jCat_sigHom]
   rfl
 
-theorem toPerm_inj : Function.Injective toPerm := Subtype.val_injective
-
 theorem sigHom_P0inEquiv_symm (y : Carrier .M22) :
     sigHom (P0inEquiv.symm y : Ppair) = toPerm y := by
   refine Equiv.ext fun i => jCat_injective ?_

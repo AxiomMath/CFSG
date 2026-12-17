@@ -11,12 +11,6 @@ namespace CFSG.OddStandard.SmallF3.Omega
 
 open Subgroup
 
-theorem sec128_isEven_permVec (σ : Equiv.Perm (Fin 5)) {v : Fin 5 → ZMod 2} (hv : IsEvenVec v) :
-    IsEvenVec (permVec σ v) := by
-  unfold IsEvenVec permVec at *
-  rw [show (∑ i, (v ∘ ⇑σ.symm) i) = ∑ i, v i from Equiv.sum_comp σ.symm v]
-  exact hv
-
 @[expose] def evenSub : Submodule (ZMod 2) (Fin 5 → ZMod 2) where
   carrier := {v | IsEvenVec v}
   add_mem' := by
@@ -37,7 +31,7 @@ theorem sec128_isEven_permVec (σ : Equiv.Perm (Fin 5)) {v : Fin 5 → ZMod 2} (
 abbrev EvW : Type := ↥evenSub
 
 @[expose] def permW (σ : Equiv.Perm (Fin 5)) : EvW →+ EvW where
-  toFun a := ⟨permVec σ a.1, sec128_isEven_permVec σ a.2⟩
+  toFun a := ⟨permVec σ a.1, kl_even_perm σ a.2⟩
   map_zero' := rfl
   map_add' _ _ := rfl
 
@@ -65,7 +59,7 @@ theorem sec128_schurW (g : EvW →+ EvW)
       rw [this, map_add]
       rfl)
     (fun σ hσ v hv => by
-      have hpv : permVec σ v ∈ evenSub := sec128_isEven_permVec σ hv
+      have hpv : permVec σ v ∈ evenSub := kl_even_perm σ hv
       rw [hδ (permVec σ v) hpv, hδ v (hmem v hv)]
       have : (⟨permVec σ v, hpv⟩ : EvW) = permW σ ⟨v, hmem v hv⟩ := rfl
       rw [this, h σ hσ]

@@ -2,6 +2,7 @@ module
 
 public import CFSG.Certificates.Kernel.EvenSporSuz.Sound
 public import Certificates.Kernel.EvenSporSuz.Data
+import CFSG.Init.Data.String.Bootstrap
 
 public section
 
@@ -36,13 +37,13 @@ theorem tok {L : List Char}
 
 theorem lineS (i : ℕ) : sylowLines.getD i "" = String.ofList (swL i) := by
   unfold sylowLines swL linesK
-  rw [SW.eq, nl_eq, splitOn_ofList, Array.getD_eq_getD_getElem?, List.getElem?_toArray,
+  rw [SW.eq, CFSG.nl_eq, splitOn_ofList, Array.getD_eq_getD_getElem?, List.getElem?_toArray,
     List.getElem?_map, List.getD_eq_getElem?_getD]
   cases (SW.chars.splitOn '\n')[i]? <;> simp
 
 theorem lineJ (i : ℕ) : jLines.getD i "" = String.ofList (jwL i) := by
   unfold jLines jwL linesK
-  rw [JW.eq, nl_eq, splitOn_ofList, Array.getD_eq_getD_getElem?, List.getElem?_toArray,
+  rw [JW.eq, CFSG.nl_eq, splitOn_ofList, Array.getD_eq_getD_getElem?, List.getElem?_toArray,
     List.getElem?_map, List.getD_eq_getElem?_getD]
   cases (JW.chars.splitOn '\n')[i]? <;> simp
 

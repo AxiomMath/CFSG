@@ -43,12 +43,6 @@ theorem torusGroup_le_normalizer_negUnipotent
     rintro _ ⟨⟨i, t⟩, rfl⟩
     exact torusElt_mem_normalizer_negUnipotent i t)
 
-theorem map_conj_eq_of_mem_normalizer {G : Type*} [Group G] {H : Subgroup G} {g : G}
-    (hg : g ∈ Subgroup.normalizer (H : Set G)) : H.map (MulAut.conj g).toMonoidHom = H := by
-  refine SetLike.coe_injective ?_
-  rw [Subgroup.coe_map]
-  exact Subgroup.mem_normalizer_iff_conj_image_eq.1 hg
-
 theorem eq_one_of_isUpperTriangular_of_isLowerUnitriangular
     {R : Type*} [CommRing R]
     {A : Module.End R (RootModule τ R)} (hu : IsUpperTriangular τ R A)
@@ -58,7 +52,7 @@ theorem eq_one_of_isUpperTriangular_of_isLowerUnitriangular
   by_cases hab : a = b
   · subst hab
     rw [hl.1 a, Finsupp.single_eq_same]
-  · rw [Finsupp.single_apply, ite_eq_right_iff.2 fun h => absurd h (Ne.symm hab)]
+  · rw [Finsupp.single_apply, ite_eq_right_iff.2 fun h => absurd h hab]
     rcases Label.precedes_or_precedes hab with h | h
     · exact hl.2 a b h
     · exact hu a b h
@@ -89,7 +83,7 @@ theorem opposite_Borel_intersection
   have hmap : (borelGroup τ R).map
       (MulAut.conj (canonicalRep (coxeterSystem τ) R w₀)).toMonoidHom =
       torusGroup τ R ⊔ negUnipotent τ R := by
-    rw [borelGroup, Subgroup.map_sup, map_conj_eq_of_mem_normalizer (hnorm w₀), hU]
+    rw [borelGroup, Subgroup.map_sup, LocalAnalysis.RankThreeTheoremC.TenThirteen.SolvNone.map_conj_eq_of_mem_normalizer_l28 (hnorm w₀), hU]
   have hupper := ((triangular_borel_structure.{0, 0} τ R).2.2.2.2.2.2.2.2.2).1
   have hinf : borelGroup τ R ⊓ negUnipotent τ R = ⊥ := by
     refine eq_bot_iff.2 fun g hg => Subgroup.mem_bot.2 (Units.ext ?_)

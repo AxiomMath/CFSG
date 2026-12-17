@@ -18,13 +18,11 @@ public import CFSG.LocalAnalysis.SectionRank.EvenCover.Catalog
 public import CFSG.LocalAnalysis.SectionRank.LargeRee.SuzukiData
 public import CFSG.LocalAnalysis.SectionRank.OddCover.CatalogOdd
 public import CFSG.LocalAnalysis.SectionRank.SectionAssemblyBase
-public import CFSG.LocalAnalysis.SectionRank.Sporadic.J4LocalBase
 public import CFSG.LocalAnalysis.SectionRank.Sporadic.MathieuLocalBase
 public import CFSG.LocalAnalysis.SectionRank.TitsCover
 public import CFSG.LocalAnalysis.ZStar.BrauerSylowFusion
 public import CFSG.LocalAnalysis.ZStar.PrincipalBlockTraceApplication
 public import CFSG.Monster.B.Geometry.CoxeterWords
-public import CFSG.Quasithin.Background.A3Components
 public import CFSG.Quasithin.Background.A3ComponentsAmbient
 public import CFSG.Quasithin.Background.A3Structure36BAction
 public import CFSG.Quasithin.Background.A3Structure36BBasic
@@ -39,10 +37,11 @@ public import CFSG.RankThree.PartOne.KLR.Master
 public import CFSG.RankThree.PartOne.KLR.SectorAssembly
 public import CFSG.RankThree.PartOne.S8.Statements
 public import CFSG.Sporadic.J4.Simple
-public import CFSG.Sporadic.J4Base
 public import CFSG.Sporadic.Mathieu.M12
 public import CFSG.Sporadic.Mathieu.M24
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.External.Isaacs.VII.lemma_7_7
+public import Certificates.Data.CFSGNative.SectionRank.J4Local
+public meta import Certificates.Data.CFSGNative.SectionRank.J4Local
 
 public section
 
@@ -253,3 +252,38 @@ structure MarkedRationalKacRealization (Omega : Type) [Field Omega] [IsAlgClosed
 end CFSG.StandardType.GGK0MarkedKacIface1587
 
 end
+
+namespace CFSG.StandardType.GGK0MarkedKacIface1587
+
+public theorem k0Kac_marks_length (T : GGKacType) :
+    (k0DiagOf T).marks.length = (absTag T).rank + 1 := by
+  cases T <;> rfl
+
+end CFSG.StandardType.GGK0MarkedKacIface1587
+
+namespace CFSG.StandardType.S2MathAs1E6Companion1625
+open CFSG
+open CFSG.Assembly
+open CFSG.StandardType
+open CFSG.StandardType.GGK0MarkedKacIface1587
+
+public lemma ltrb1r1_kacRow_type_of_tag_tw {lab : LargeEvenLabel} {p : ℕ} (row : KacRow lab p)
+    (htag : lab.tag = .twE6) : row.T = .E6 ∧ row.tw = true := by
+  have h := row.type_eq
+  unfold ggKacTypeOfLabel at h
+  rw [htag] at h
+  simp only [Option.some.injEq, Prod.mk.injEq] at h
+  exact ⟨h.1.symm, h.2.symm⟩
+
+end CFSG.StandardType.S2MathAs1E6Companion1625
+
+namespace CFSG.StandardType.GGK0LQ
+open CFSG
+open CFSG.StandardType
+open CFSG.StandardType.GGK0MarkedKacIface1587
+open CFSG.Blueprint.Chevalley
+
+public lemma lqKindA_absTag_eq_F4 {T : GGKacType} (h : absTag T = .F4) : T = .F4 := by
+  cases T <;> simp [absTag] at h ⊢
+
+end CFSG.StandardType.GGK0LQ

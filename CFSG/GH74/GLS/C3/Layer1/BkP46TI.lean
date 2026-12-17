@@ -2,6 +2,7 @@ module
 
 public import CFSG.GH74.GLS.C3.Layer1.BkL114A5
 public import CFSG.GH74.GLS.C3.Layer1.Th2Pump
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -27,7 +28,7 @@ theorem no_central_involution_of_centerless [Finite G] {M : Subgroup G} (hcen : 
     rw [commutatorElement_def, hc k' hk']
     simp
   have hodd2 : Odd (orderOf v) :=
-    Odd.of_dvd_nat (TwoThin.card_pPrimeCoreOf_odd M) (Subgroup.orderOf_dvd_natCard _ huO)
+    Odd.of_dvd_nat (Stage2.Signalizer.L52Two.odd_card_O M) (Subgroup.orderOf_dvd_natCard _ huO)
   rw [hv2] at hodd2
   exact absurd hodd2 (by decide)
 
@@ -46,7 +47,7 @@ theorem pump_comp_unique [Finite G] {u : G} (hu2 : orderOf u = 2) {M M' Q : Subg
       have : e ∈ centralizer ({u} : Set G) := hM'.1 (hEM he)
       exact (Commute.zpow_right (mem_centralizer_singleton_iff.1 this) m).symm.eq.symm
     · refine eq_bot_iff.2 fun z hz => ?_
-      rcases mem_zpowers_two hu2 hz.2 with h0 | h0
+      rcases eq_one_or_eq_of_mem_zpowers_two hu2 hz.2 with h0 | h0
       · simp [h0]
       · exact absurd (hEM (h0 ▸ hz.1)) huM'
   have hFel := hcd.isElementaryAbelian_sup' hEel hxel le_rfl le_rfl
@@ -132,7 +133,7 @@ theorem aconfigW_five_TI [Finite G] {x : G} {K T Q S : Subgroup G} {a : G}
   obtain ⟨⟨u, hu⟩, hu1⟩ := Subgroup.ne_bot_iff_exists_ne_one.1 hne
   have huQ : u ∈ Q := hu.1
   have hu1' : u ≠ 1 := fun h1 => hu1 (Subtype.ext h1)
-  have hu'Q : g * u * g⁻¹ ∈ Q := mem_conjugate_iff'.1 hu.2
+  have hu'Q : g * u * g⁻¹ ∈ Q := ASVolI.ChIJK.burnsideI2BN_mem_conjugate.1 hu.2
   have hu'1 : g * u * g⁻¹ ≠ 1 := by
     intro h1
     apply hu1'
@@ -146,7 +147,7 @@ theorem aconfigW_five_TI [Finite G] {x : G} {K T Q S : Subgroup G} {a : G}
   obtain ⟨M₂, hM₂, hcenM₂, hrM₂, hQM₂⟩ := aconfigW_five_pumpup h hu'Q hu'1
   have hM' : IsPCompIn 2 (centralizer ({g * u * g⁻¹} : Set G)) (Th2.cj g M) := by
     have := Stage1.Thm2.Recip.isPCompIn_map_conj hM g
-    rwa [Stage1.Thm2.Recip.map_centralizer_singleton_conj] at this
+    rwa [map_centralizer_singleton_conj] at this
   have hu'M' : g * u * g⁻¹ ∉ Th2.cj g M := by
     intro hmem
     have hm : g⁻¹ * (g * u * g⁻¹) * g ∈ M := (Th2.mem_cj_iff g M _).1 hmem
@@ -173,7 +174,7 @@ theorem aconfigW_five_TI [Finite G] {x : G} {K T Q S : Subgroup G} {a : G}
       rwa [heq] at this
     rw [← hQeq]
     exact ⟨hz1, hz2⟩
-  have hle : Q ≤ conjugate Q g := fun z hz => mem_conjugate_iff'.2 (hsub z hz)
-  exact (Subgroup.eq_of_le_of_card_ge hle (by rw [card_conjugate'])).symm
+  have hle : Q ≤ conjugate Q g := fun z hz => ASVolI.ChIJK.burnsideI2BN_mem_conjugate.2 (hsub z hz)
+  exact (Subgroup.eq_of_le_of_card_ge hle (by rw [Stage1.Thm3.Sec8.conjugate_card])).symm
 
 end CFSG.GH74.GLS.C3.Layer1.Bk

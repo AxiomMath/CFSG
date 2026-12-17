@@ -2,6 +2,7 @@ module
 
 public import CFSG.RankThree.PartOne.KE6.E8T3Check
 public import CFSG.RankThree.PartOne.KF4.KernelTools
+import CFSG.Mathlib.Data.Matrix.Mul
 
 public noncomputable section
 
@@ -64,7 +65,7 @@ theorem e8T3_supports {T : WeylGroup Tag.E8} {J : Finset (Fin Tag.E8.rank)}
     exact (hmaps _ hmem).2 i (by simpa using hi)
   have hM := weylMatrix_sq_E8 hrel
   have heven : J.card % 2 = 0 := by
-    have := CFSG.RankThree.PartOne.KF4.even_card_of_sq_add_self_add_one hM J
+    have := even_card_of_sq_add_self_add_one hM J
       (fun a ha c hc => hcols c hc a ha)
     exact Nat.even_iff.1 this
   have hT3 : T ^ 3 = 1 := by
@@ -79,7 +80,7 @@ theorem e8T3_supports {T : WeylGroup Tag.E8} {J : Finset (Fin Tag.E8.rank)}
           abel
   have h3 : 3 ∣ e8PhiCard J := by
     rw [← ncard_parabolicRoots_E8]
-    refine CFSG.RankThree.PartOne.KF4.three_dvd_ncard_of_free (finite_parabolicRoots_E8 _) hT3 hmaps
+    refine Lattice.three_dvd_ncard_of_free (finite_parabolicRoots_E8 _) hT3 hmaps
       ?_
     intro x hx hxx
     have h1 := hrel x

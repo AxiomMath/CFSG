@@ -3,6 +3,10 @@ module
 public import CFSG.Walter.W67.Section6.Core65A
 public import CFSG.Walter.W67.Section5.Prop52
 public import CFSG.Walter.W67.Section6.Core62H
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.Data.Nat.Prime.Defs
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -12,12 +16,6 @@ open Sec6
 
 variable {G : Type} [Group G] [Finite G]
 
-theorem eq_of_prime_dvd_48 {ℓ : ℕ} (hℓ : ℓ.Prime) (hd : ℓ ∣ 48) : ℓ = 2 ∨ ℓ = 3 := by
-  rw [show (48 : ℕ) = 2 ^ 4 * 3 by norm_num] at hd
-  rcases (Nat.Prime.dvd_mul hℓ).mp hd with h | h
-  · exact Or.inl ((Nat.prime_dvd_prime_iff_eq hℓ Nat.prime_two).mp (hℓ.dvd_of_dvd_pow h))
-  · exact Or.inr ((Nat.prime_dvd_prime_iff_eq hℓ Nat.prime_three).mp h)
-
 theorem eq_of_prime_dvd_mul_seven_pow {ℓ m k : ℕ} (hℓ : ℓ.Prime) (hd : ℓ ∣ m * 7 ^ k)
     (hm : ∀ q : ℕ, q.Prime → q ∣ m → q = 2 ∨ q = 3) : ℓ = 2 ∨ ℓ = 3 ∨ ℓ = 7 := by
   rcases (Nat.Prime.dvd_mul hℓ).mp hd with h | h
@@ -25,12 +23,6 @@ theorem eq_of_prime_dvd_mul_seven_pow {ℓ m k : ℕ} (hℓ : ℓ.Prime) (hd : �
     · exact Or.inl h2
     · exact Or.inr (Or.inl h3)
   · exact Or.inr (Or.inr ((Nat.prime_dvd_prime_iff_eq hℓ (by norm_num)).mp (hℓ.dvd_of_dvd_pow h)))
-
-theorem eq_of_prime_dvd_6 {ℓ : ℕ} (hℓ : ℓ.Prime) (hd : ℓ ∣ 6) : ℓ = 2 ∨ ℓ = 3 := by
-  rw [show (6 : ℕ) = 2 * 3 by norm_num] at hd
-  rcases (Nat.Prime.dvd_mul hℓ).mp hd with h | h
-  · exact Or.inl ((Nat.prime_dvd_prime_iff_eq hℓ Nat.prime_two).mp h)
-  · exact Or.inr ((Nat.prime_dvd_prime_iff_eq hℓ Nat.prime_three).mp h)
 
 theorem eq_of_prime_dvd_342 {ℓ : ℕ} (hℓ : ℓ.Prime) (hd : ℓ ∣ 342) : ℓ = 2 ∨ ℓ = 3 ∨ ℓ = 19 := by
   rw [show (342 : ℕ) = 2 * 3 ^ 2 * 19 by norm_num] at hd
@@ -84,7 +76,7 @@ theorem exists_invariant_sylow {H Q : Subgroup G} {ρ : G} (hρ3 : orderOf ρ = 
   · intro x hx
     exact ⟨⟨x, hQH hx⟩, hQS hx, rfl⟩
   · rw [Subgroup.card_map_of_injective H.subtype_injective, Sylow.card_eq_multiplicity]
-  · apply Sec53.mem_normalizer_of_conj_le
+  · apply mem_normalizer_of_forall_conj_mem
     rintro _ ⟨y, hy, rfl⟩
     exact ⟨_, hSinv ⟨ρ, Subgroup.mem_zpowers ρ⟩ y hy, rfl⟩
 
@@ -118,13 +110,13 @@ theorem prime_dvd_card_normalizer_P {ℓ : ℕ} (hℓ : ℓ.Prime)
   interval_cases j
   · have h48 := (Nat.modEq_iff_dvd' (by norm_num)).mp hmod.symm
     norm_num at h48
-    rcases eq_of_prime_dvd_48 hℓ h48 with h' | h'
+    rcases prime_dvd_forty_eight hℓ h48 with h' | h'
     · exact h2 h'
     · exact h37.1 h'
   · have h42 := (Nat.modEq_iff_dvd' (by norm_num)).mp hmod.symm
     norm_num at h42
     rcases eq_of_prime_dvd_mul_seven_pow (m := 6) (k := 1) hℓ (by simpa using h42)
-      (fun q hq hqd => eq_of_prime_dvd_6 hq hqd) with h' | h' | h'
+      (fun q hq hqd => prime_dvd_six hq hqd) with h' | h' | h'
     · exact h2 h'
     · exact h37.1 h'
     · exact h37.2 h'
@@ -189,7 +181,7 @@ theorem exists_P₁ (hPc : Nat.card (PP e u) ≠ 7 ^ (Nat.card G).factorization 
     intro x hx
     exact ⟨⟨x, Subgroup.le_normalizer hx⟩, this hx, rfl⟩
   have hρP₁ : ρ ∈ Subgroup.normalizer (P₁ : Set G) := by
-    apply Sec53.mem_normalizer_of_conj_le
+    apply mem_normalizer_of_forall_conj_mem
     rintro _ ⟨y, hy, rfl⟩
     exact ⟨_, hSn.conj_mem y hy ⟨ρ, h.ρ_mem_normalizer_P⟩, rfl⟩
   have hlt : Nat.card (PP e u) < Nat.card P₁ := by
@@ -227,7 +219,7 @@ theorem exists_P₁ (hPc : Nat.card (PP e u) ≠ 7 ^ (Nat.card G).factorization 
     · rw [hjc, pow_one]
     · exact absurd (Subgroup.eq_of_le_of_card_ge hZP (by rw [hjc, h.card_P])) hZP'
   have hρZ : ρ ∈ Subgroup.normalizer (Z : Set G) :=
-    mem_normalizer_inf hρP₁ (normalizer_le_normalizer_centralizer' P₁ hρP₁)
+    LocalAnalysis.WeakClosure81.seven_twelve_root_mem_normalizer_inf hρP₁ (normalizer_le_normalizer_centralizer' P₁ hρP₁)
   rcases h.eq_E_or_U hZP hZc hρZ with hZE | hZU
   · exfalso
     have heZ : e ∈ Z := hZE ▸ Subgroup.mem_zpowers e
@@ -298,7 +290,7 @@ theorem exists_Pstar (hPc : Nat.card (PP e u) ≠ 7 ^ (Nat.card G).factorization
   have : Fact (Nat.Prime 7) := ⟨by norm_num⟩
   set H := Subgroup.centralizer ({u} : Set G) with hH
   have hρH : ρ ∈ Subgroup.normalizer (H : Set G) := by
-    rw [hH, ← Sec52.centralizer_zpowers_eq]
+    rw [hH, ← centralizer_zpowers']
     exact normalizer_le_normalizer_centralizer' _ h.ρ_mem
   have hPH : PP e u ≤ H := fun x hx =>
     Subgroup.mem_centralizer_singleton_iff.mpr (h.P_comm x hx u u_mem_P)

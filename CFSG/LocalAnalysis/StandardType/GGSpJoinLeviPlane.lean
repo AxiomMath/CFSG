@@ -26,17 +26,10 @@ private theorem pairMat_injective {ι : Type*} [DecidableEq ι] {R : Type*} [Com
   · simpa [g21, g21'] using congrFun (congrFun h b) a
   · simpa [g22, g22'] using congrFun (congrFun h b) b
 
-private theorem lam_eq_longBlock {r : ℕ} (i : Fin r) (g : SpecialLinearGroup (Fin 2) F) :
+public theorem lam_eq_longBlock {r : ℕ} (i : Fin r) (g : SpecialLinearGroup (Fin 2) F) :
     lam i g = longBlock F r i g := by
   apply statedSp_ext
   rfl
-
-theorem lam_injective {r : ℕ} (i : Fin r) :
-    Function.Injective (lam i : SpecialLinearGroup (Fin 2) F →* StatedSp r F) := by
-  intro g g' h
-  have hm : mat r F (lam i g) = mat r F (lam i g') := by rw [h]
-  simp only [mat_apply, coe_lam] at hm
-  exact Subtype.ext (pairMat_injective Sum.inl_ne_inr hm)
 
 theorem spLeviBlock_lam {m : ℕ} (i : Fin m) (g : SpecialLinearGroup (Fin 2) F) :
     CFSG.StandardType.spLeviBlock m F (lam i g) = lam i.succ g := by
@@ -44,7 +37,7 @@ theorem spLeviBlock_lam {m : ℕ} (i : Fin m) (g : SpecialLinearGroup (Fin 2) F)
   rw [spEmbed_longBlock (Fin.succ_injective m) i g]
   exact (lam_eq_longBlock i.succ g).symm
 
-private theorem isSupp_iff_basic {n : ℕ} {A : Set (Fin n ⊕ Fin n)}
+public theorem isSupp_iff_basic {n : ℕ} {A : Set (Fin n ⊕ Fin n)}
     {M : Matrix (Fin n ⊕ Fin n) (Fin n ⊕ Fin n) F} :
     CFSG.LocalAnalysis.ComponentInitial.SymplecticTorusWeyl.IsSupp A M ↔
       CFSG.ClassicalInvolution.Models.SymplecticPairs.IsSupp A M := by

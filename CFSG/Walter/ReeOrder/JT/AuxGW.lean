@@ -44,7 +44,7 @@ theorem exists_psl2_of_isKleinFour_sylow
     have := hX S
     exact ⟨1, le_rfl, by rw [pow_one]; exact IsKleinFour.nonempty_mulEquiv⟩
   have hOsolv : Group.IsSolvable (pPrimeCore 2 X) :=
-    CFSG.FeitThompson.isSolvable_of_odd_natCard _ Suzuki.odd_card_pPrimeCore
+    CFSG.FeitThompson.isSolvable_of_odd_natCard _ ComponentClassification.Burgoyne.C.odd_card_pPrimeCore
   rcases gorensteinWalter X hD with ⟨-, h2⟩ | ⟨-, ⟨e⟩⟩ | ⟨-, K, hK, L, hLn, hLi, hLmodel⟩
   ·
     exfalso
@@ -69,7 +69,7 @@ theorem exists_psl2_of_isKleinFour_sylow
         exact hp.pow
       have h8L : 8 ∣ Nat.card L := by
         rw [Nat.card_congr e.toEquiv, pgl2_card_formula]
-        exact Dvd.dvd.mul_left (Suzuki.eight_dvd_sq_sub_one hodd) _
+        exact Dvd.dvd.mul_left (Nat.eight_dvd_sq_sub_one_of_odd hodd) _
       exact h8L.trans (Subgroup.card_subgroup_dvd_card L)
 
 end CFSG.Walter.JT

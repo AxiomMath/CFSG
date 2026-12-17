@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.QuasithinUnique.K1.EvenClassicalLinearAut
 public import CFSG.LocalAnalysis.ComponentInitial.LinearHigherConjAutInner
 public import CFSG.RankThree.PartOne.S11d.OutLinear
+import CFSG.Mathlib.Algebra.Order.Star.Basic
+import CFSG.TauCeti.LinearAlgebra.Matrix.GeneralLinearGroup.InverseTranspose
 
 public section
 
@@ -113,13 +115,9 @@ variable {K : Type} [Field K] [Finite K] {n : ℕ}
   map_mul' _ _ := (scalarElement_mul _ _ _ _).symm
 
 omit [Finite K] in
-private theorem zpow_pow_comm' (c : Kˣ) (k : ℤ) (n : ℕ) : (c ^ k) ^ n = (c ^ n) ^ k := by
-  rw [← zpow_natCast, ← zpow_natCast c n, ← _root_.zpow_mul, ← _root_.zpow_mul, mul_comm]
-
-omit [Finite K] in
 theorem sclHom_zpow (c : Kˣ) (hc : c ^ n = 1) (k : ℤ) :
     (scalarElement c hc) ^ k =
-      scalarElement (c ^ k) (by rw [zpow_pow_comm', hc, _root_.one_zpow]) := by
+      scalarElement (c ^ k) (by rw [GLTheoremA.KD264Lie.zpow_pow_comm', hc, _root_.one_zpow]) := by
   have h := map_zpow (sclHom n K) (⟨c, (mem_rootsOfUnity n c).2 hc⟩ : rootsOfUnity n K) k
   exact h.symm
 
@@ -160,7 +158,7 @@ theorem commutator_mem_linearAutGroup (hn : 3 ≤ n) (γ α : MulAut (projective
     (QuotientGroup.eq_one_iff _).mpr (conjAut_mem_linearAutGroup C)
   have hfσ : Commute (π (fieldAut n K σ)) (π (fieldAut n K τ)) := by
     have h1 : fieldAut n K σ * fieldAut n K τ = fieldAut n K τ * fieldAut n K σ := by
-      rw [htrans.2.1, htrans.2.1, CFSG.RankThree.PartOne.OutStructure.ringAut_comm K σ τ]
+      rw [htrans.2.1, htrans.2.1, ringAut_comm K σ τ]
     have h3 := congrArg π h1
     rw [map_mul π, map_mul π] at h3
     exact h3
@@ -183,14 +181,6 @@ theorem commutator_mem_linearAutGroup (hn : 3 ≤ n) (γ α : MulAut (projective
     rw [map_commutatorElement]
     exact commutatorElement_eq_one_iff_commute.mpr hc
   exact (QuotientGroup.eq_one_iff _).mp h1
-
-omit [Finite K] in
-private theorem det_inverseTranspose' (B : GL (Fin n) K) :
-    GeneralLinearGroup.det (GeneralLinearGroup.inverseTranspose B) =
-      (GeneralLinearGroup.det B)⁻¹ := by
-  refine Units.ext ?_
-  rw [GeneralLinearGroup.val_det_apply, GeneralLinearGroup.coe_inverseTranspose, det_transpose,
-    ← GeneralLinearGroup.val_det_apply, map_inv]
 
 theorem mem_linearAutGroup_of_inverted (hn : 3 ≤ n) {r : ℕ} (hr2 : Odd r)
     {βa βy : MulAut (projectiveSL n K)} (hinv : βa * βy * βa⁻¹ = βy⁻¹)
@@ -265,7 +255,7 @@ theorem det_relation (hn : 3 ≤ n) (A' B : GL (Fin n) K) (σ : K ≃+* K) (ε :
   have h1 : conjAut n K ((B * GeneralLinearGroup.map (σ : K →+* K)
         (if ε = 0 then A' else GeneralLinearGroup.inverseTranspose A') * B⁻¹) * A') = 1 := by
     rw [map_mul, h, ← map_mul, inv_mul_cancel, map_one]
-  obtain ⟨u, hu⟩ := (CFSG.LocalAnalysis.ComponentInitial.ProjectivePlane.conjAut_eq_one_iff hn _).mp h1
+  obtain ⟨u, hu⟩ := (GH74.GLS.Stage2.OddAut.conjAut_eq_one_iff_of_three_le hn _).mp h1
   refine ⟨u, ?_⟩
   have h2 := congrArg GeneralLinearGroup.det hu
   rw [map_mul, map_mul, map_mul, map_inv, GeneralLinearGroup.det_scalar, Fintype.card_fin] at h2
@@ -275,7 +265,7 @@ theorem det_relation (hn : 3 ≤ n) (A' B : GL (Fin n) K) (σ : K ≃+* K) (ε :
         else (Units.map (σ : K →* K) (GeneralLinearGroup.det A'))⁻¹) := by
     split_ifs
     · exact GeneralLinearGroup.map_det _ _
-    · rw [GeneralLinearGroup.map_det, det_inverseTranspose', map_inv]
+    · rw [GeneralLinearGroup.map_det, det_inverseTranspose, map_inv]
       rfl
   rw [h3] at h2
   generalize (if ε = 0 then Units.map (σ : K →* K) (GeneralLinearGroup.det A')
@@ -294,7 +284,7 @@ theorem det_pow_mem_range (hn : 3 ≤ n) {A : GL (Fin n) K} {k : ℕ}
   have h1 : conjAut n K (A ^ k * (SpecialLinearGroup.toGL g)⁻¹) = 1 := by
     rw [map_mul, ← hs, map_inv, mul_inv_cancel]
   obtain ⟨u, hu⟩ :=
-    (CFSG.LocalAnalysis.ComponentInitial.ProjectivePlane.conjAut_eq_one_iff hn _).mp h1
+    (GH74.GLS.Stage2.OddAut.conjAut_eq_one_iff_of_three_le hn _).mp h1
   have hAu : A ^ k = GeneralLinearGroup.scalar (Fin n) u * SpecialLinearGroup.toGL g := by
     rw [← hu]; group
   refine ⟨u, ?_⟩

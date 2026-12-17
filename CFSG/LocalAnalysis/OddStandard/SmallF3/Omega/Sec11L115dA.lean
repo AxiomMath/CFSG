@@ -73,23 +73,4 @@ theorem IsDirectSplit.exists_proj {N K K0 : Subgroup G} (D : IsDirectSplit N K K
       _ = nn x * (nn y * kk x) * kk y := by rw [← hc]
       _ = (nn x * nn y) * (kk x * kk y) := by group
 
-theorem sec11d_mem_sup {A N : Subgroup G} (h : ∀ a ∈ A, ∀ n ∈ N, a * n * a⁻¹ ∈ N) :
-    ∀ x ∈ A ⊔ N, ∃ a ∈ A, ∃ n ∈ N, x = a * n := by
-  let U : Subgroup G :=
-    { carrier := {x | ∃ a ∈ A, ∃ n ∈ N, x = a * n}
-      mul_mem' := by
-        rintro _ _ ⟨a, ha, n, hn, rfl⟩ ⟨a', ha', n', hn', rfl⟩
-        refine ⟨a * a', A.mul_mem ha ha', (a'⁻¹ * n * a'⁻¹⁻¹) * n', ?_, ?_⟩
-        · exact N.mul_mem (h a'⁻¹ (A.inv_mem ha') n hn) hn'
-        · group
-      one_mem' := ⟨1, A.one_mem, 1, N.one_mem, by simp⟩
-      inv_mem' := by
-        rintro _ ⟨a, ha, n, hn, rfl⟩
-        refine ⟨a⁻¹, A.inv_mem ha, a * n⁻¹ * a⁻¹, h a ha n⁻¹ (N.inv_mem hn), ?_⟩
-        group }
-  have hle : A ⊔ N ≤ U :=
-    sup_le (fun x hx => ⟨x, hx, 1, N.one_mem, by simp⟩) (fun x hx => ⟨1, A.one_mem, x, hx, by simp⟩)
-  intro x hx
-  exact hle hx
-
 end CFSG.OddStandard.SmallF3.Omega

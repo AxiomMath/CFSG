@@ -2,32 +2,13 @@ module
 
 public import CFSG.Open.LocalVocabulary
 import CFSG.CGT.PushingUpLit.CGT6X.End4Cover
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
 
 public section
 
 namespace CFSG.StandardType.GGQ2Frame
 
 open CFSG.Open (IsElemAbelian)
-
-private theorem eleH_centralizer_three_eq_one {G : Type} [Group G] [Finite G] {H : Subgroup G}
-    (hC3 : ¬ 3 ∣ Nat.card ↥(Subgroup.centralizer (H : Set G))) {g : G}
-    (hg : g ∈ Subgroup.centralizer (H : Set G)) (hg3 : g ^ 3 = 1) : g = 1 := by
-  by_contra hg1
-  have hord : orderOf g = 3 := orderOf_eq_prime hg3 hg1
-  exact hC3 (hord ▸ Subgroup.orderOf_dvd_natCard (Subgroup.centralizer (H : Set G)) hg)
-
-private theorem eleH_ker_three_eq_one {G R : Type} [Group G] [Finite G] {H : Subgroup G}
-    [Group R] {π : ↥H →* R}
-    (hC3 : ¬ 3 ∣ Nat.card ↥(Subgroup.centralizer (H : Set G)))
-    (hker : π.ker ≤ Subgroup.center ↥H) {z : ↥H} (hz : z ∈ π.ker) (hz3 : z ^ 3 = 1) :
-    z = 1 := by
-  apply Subtype.ext
-  refine eleH_centralizer_three_eq_one hC3 ?_ ?_
-  · rw [Subgroup.mem_centralizer_iff]
-    intro g hg
-    exact congrArg Subtype.val
-      (Subgroup.mem_center_iff.mp (hker hz) ⟨g, hg⟩)
-  · simpa using congrArg Subtype.val hz3
 
 theorem le_of_cover_intertwine {G R : Type} [Group G] [Finite G] [Group R] {H E : Subgroup G}
     (hEN : E ≤ Subgroup.normalizer (H : Set G)) (π : ↥H →* R) (hπ : Function.Surjective π)
@@ -69,7 +50,7 @@ theorem le_of_cover_intertwine {G R : Type} [Group G] [Finite G] [Group R] {H E 
     have hcube : ((x ^ 3) ^ (n / 3)) ^ 3 = 1 := by
       rw [← pow_mul, Nat.div_mul_cancel hdvd]
       simp [n]
-    exact hne (eleH_ker_three_eq_one hC3 hker hmem hcube)
+    exact hne (OrthPlacement.oeh_ker_three_eq_one hC3 hker hmem hcube)
   let k : ℕ := n % 3
   have hk : k = n % 3 := rfl
   have hmodnk : n * k % 3 = 1 := by
@@ -128,7 +109,7 @@ theorem le_of_cover_intertwine {G R : Type} [Group G] [Finite G] [Group R] {H E 
   have hz3 : z ^ 3 = 1 := by
     rw [← hy3z]
     exact hy3
-  have hz1 : z = 1 := eleH_ker_three_eq_one hC3 hker hzker hz3
+  have hz1 : z = 1 := OrthPlacement.oeh_ker_three_eq_one hC3 hker hzker hz3
   have hyh : y = h := by
     rw [hzy, hz1, mul_one]
   have hcoe_y : (y : G) = b * (h : G) * b⁻¹ :=
@@ -189,7 +170,7 @@ theorem le_of_cover_intertwine {G R : Type} [Group G] [Finite G] [Group R] {H E 
   have hc3 : c ^ 3 = 1 := by
     show ((h : G)⁻¹ * b) ^ 3 = 1
     rw [Commute.mul_pow hcomm_c, inv_pow, hh3G, inv_one, hb3, one_mul]
-  have hc1 : c = 1 := eleH_centralizer_three_eq_one hC3 hc hc3
+  have hc1 : c = 1 := oeh_centralizer_three_eq_one hC3 hc hc3
   have hb_eq : b = (h : G) := by
     have h1 : (h : G) * c = b := by
       show (h : G) * ((h : G)⁻¹ * b) = b

@@ -5,6 +5,7 @@ public import CFSG.LocalAnalysis.ComponentClassification.GSThmBCatalog5CovAltLif
 public import CFSG.LocalAnalysis.ComponentClassification.GSThmBCatalog5CovAltComp
 public import CFSG.GH74.Generic.GKFAlt
 public import CFSG.LocalAnalysis.ComponentClassification.GSThmBCatalog5CovSpor
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 
@@ -24,7 +25,7 @@ theorem isComponentOf_comap_conj {Y : Type*} [Group Y] (hZ : center Y = ⊥)
     CFSG.Assembly.IsComponentOf ((Jh.map G.subtype).comap (MulAut.conj : Y →* MulAut Y))
       (fixSub (φ : MulAut Y)) := by
   set ι := (MulAut.conj : Y →* MulAut Y) with hιdef
-  have hι : Function.Injective ι := conj_injective_of_center hZ
+  have hι : Function.Injective ι := conj_injective_of_center_bot hZ
   have hG : Function.Injective G.subtype := Subtype.val_injective
   have h1 : CFSG.Assembly.IsComponentOf Jh (centralizer ({φ} : Set G)) :=
     (isComponentOf_iff_isComponent_subgroupOf hJc).2 hJ
@@ -37,7 +38,7 @@ theorem isComponentOf_comap_conj {Y : Type*} [Group Y] (hZ : center Y = ⊥)
   have hR : ι.range ⊓ centralizer ({(φ : MulAut Y)} : Set (MulAut Y)) ≤
       G ⊓ centralizer ({(φ : MulAut Y)} : Set (MulAut Y)) :=
     inf_le_inf_right _ hInn
-  have h3 := isComponentOf_of_le h2 (le_inf hJι (h2.1.trans inf_le_right)) hR
+  have h3 := Assembly.IsComponentOf.of_le_of_le h2 (le_inf hJι (h2.1.trans inf_le_right)) hR
   rw [← map_conj_fixSub hZ] at h3
   rw [← isComponentOf_map_iff hι, map_comap_eq_self hJι]
   exact h3

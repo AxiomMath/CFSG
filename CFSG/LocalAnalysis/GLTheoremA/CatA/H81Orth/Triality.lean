@@ -84,7 +84,7 @@ theorem exists_of_fixFam_solid_Xstar
       CFSG.LocalAnalysis.ComponentInitial.OrthogonalSplit.singularSubspaces (quadPlus 4 K) 4 := by
     obtain ⟨hd, hs⟩ := Xstar_data (K := K) (n := 4) (by omega)
     exact ⟨hd, fun v hv => by rw [coe_quadPlus]; exact hs v hv⟩
-  exact CFSG.LocalAnalysis.ComponentInitial.OrthogonalSplit.map_mem_singularSubspaces
+  exact ComponentClassification.UnbalancedCatalog.map_mem_singularSubspaces
     (toLinEquiv_mem_orthogonalGroup U.2) hX
 
 theorem exists_similarity_plus_four_of_family {ℓ f : ℕ}
@@ -234,7 +234,7 @@ theorem smul_statedPointFamily_eq_of_fixes {ℓ f : ℕ}
       refine Subgroup.mem_inf.mpr
         ⟨⟨projT (quadPlus 4 K) Eω, ⟨Eω, Subgroup.mem_subgroupOf.mpr hES, rfl⟩, rfl⟩, ?_⟩
       rw [statedProjOrthEquiv_symm_projT, mk_mem_stabilizer_iff, hmat, Submodule.map_span,
-        Set.image_singleton, LinearEquiv.coe_coe, hEu]
+        Set.image_singleton, LinearEquiv.coe_toLinearMap, hEu]
     have h1 := hS htH
     rw [statedProjOrthEquiv_symm_projT, mk_mem_stabilizer_iff, hmat] at h1
     rw [← h1]

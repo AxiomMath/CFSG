@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Inputs1719.W4Thm14_5.SmallSp6BridgeGeometry
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Inputs1719.W4Thm14_5.SmallSp6B3
+import CFSG.Mathlib.LinearAlgebra.Dimension.Finrank
 
 public section
 
@@ -37,7 +38,7 @@ theorem rank_sub_one_le_three_of_involution {K : Type} [Field K] [CharP K 2]
   have hmono := Submodule.finrank_mono hle
   have hdim := LinearMap.finrank_range_add_finrank_ker (nilL y)
   have hrange : finrank K (LinearMap.range (nilL y)) = (mat 3 K y - 1).rank := by
-    rw [nilL, Matrix.range_mulVecLin, ← Matrix.rank_eq_finrank_span_cols]
+    rw [nilL, Matrix.range_mulVecLin, ← Matrix.finrank_span_range_col]
   rw [finrank_ambient, hrange] at hdim
   rw [hrange] at hmono
   change (mat 3 K y - 1).rank ≤ 3

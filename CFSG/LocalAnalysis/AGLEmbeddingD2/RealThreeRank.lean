@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.SectionRank.ClassicalEven.Basic
 import CFSG.LocalAnalysis.AGLEmbeddingD2.AltCentralExtThree
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 
@@ -71,7 +72,7 @@ theorem exists_lift_mem (ρ : X →* Y) (hρ : Function.Surjective ρ)
     (hker : ρ.ker ≤ Subgroup.center X) {P : Subgroup X} (hkP : ρ.ker ≤ P) {g w : Y}
     (hgP : g ∈ P.map ρ) (hg3 : g ^ 3 = 1) (hw : w * g * w⁻¹ = g⁻¹) :
     ∃ x ∈ P, ρ x = g ∧ x ^ 3 = 1 := by
-  obtain ⟨x, hx, hx3⟩ := AltCentralExtThree.exists_lift_pow_three_eq_one ρ hρ hker hg3 hw
+  obtain ⟨x, hx, hx3⟩ := exists_lift_order_three ρ hρ hker hg3 hw
   obtain ⟨p, hp, hpg⟩ := hgP
   refine ⟨x, ?_, hx, hx3⟩
   have hk : p⁻¹ * x ∈ ρ.ker := by

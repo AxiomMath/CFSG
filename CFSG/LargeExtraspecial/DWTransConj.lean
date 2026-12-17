@@ -2,6 +2,7 @@ module
 
 public import CFSG.LargeExtraspecial.DWTrans
 public import CFSG.LargeExtraspecial.S3Qa
+import CFSG.Mathlib.RingTheory.ZMod.LocalRing
 
 public section
 
@@ -83,7 +84,7 @@ theorem eq_of_forall_conj_mem {T : Setting G} {w : G} (hw : w ∈ T.QG) (hw0 : T
   push Not at hne
   obtain ⟨hj1, hjw, hjwz⟩ := hne
   have hspan : T.cl j ∉ Submodule.span (ZMod 2) {T.cl w} := by
-    rw [CFSG.GroupTheory.GLnTwoSplitting.mem_span_singleton_iff_two]
+    rw [mem_span_singleton_iff]
     rintro (h0 | h0)
     · rcases (T.cl_eq_zero_iff hjQ).mp h0 with h | h
       · exact hj1 h

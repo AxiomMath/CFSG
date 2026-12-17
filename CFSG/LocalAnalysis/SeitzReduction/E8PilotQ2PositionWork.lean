@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.SeitzReduction.E8PilotQ2PositionHR8
 public import CFSG.LocalAnalysis.SeitzReduction.E8PilotMainSetup
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -33,8 +35,8 @@ theorem E8Work.exists_not_normal_neighbour_nonsplit_two (h : E8Work L K t 1)
           (centralizer (((A.map e.symm.toMonoidHom).map L.subtype : Subgroup G) : Set G))).map
         (QuotientGroup.mk' (oddCore (centralizer
           (((A.map e.symm.toMonoidHom).map L.subtype : Subgroup G) : Set G))))).Normal := by
-  have := F4Pilot.finite_of_natCard_eq_two_pow h.card_eq
-  have := F4Pilot.charP_two_of_natCard_eq_two_pow h.card_eq
+  have := finite_of_card_eq_two_pow h.card_eq
+  have := charTwo_of_natCard_eq_two_pow h.card_eq
   obtain ⟨A, hAJ, hcyc, hA⟩ := exists_nonsplit_le_posJE8 (K := K)
   refine ⟨A, hAJ, hcyc, hA, centralizer_le (map_subtype_le _) h.mem_centralizer,
     h.not_normal_neighbour_nonsplit_two e hAJ hA rfl rfl⟩

@@ -13,7 +13,6 @@ public import CFSG.Adapters.StatedPSLTwoNine
 public import CFSG.GroupTheory.ElementaryAbelianTransport
 public import CFSG.Certificates.Kernel.LocalCompTits.Span
 public import CFSG.CharacterTheory.Blocks.Defs
-public import CFSG.GH74.GLS.Defs
 public import CFSG.GH74.GLS.Stage2.Local.Statements
 public import CFSG.GH74.SmallRanks
 public import CFSG.LinearAlgebra.LinearGroups.CoordinateData
@@ -48,7 +47,6 @@ public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.SL2ModulesBor
 public import CFSG.Quasithin.Background.A3Structure318Red
 public import CFSG.Quasithin.Background.A3Structure36A
 public import CFSG.Quasithin.Background.A3Structure36BAction
-public import CFSG.Quasithin.Background.A3Structure36BBase
 public import CFSG.Quasithin.Background.A3Structure36BCase3Base
 public import CFSG.Quasithin.Background.A3Structure36BCasesBase
 public import CFSG.Quasithin.Background.A3Structure36BCommonBase
@@ -65,7 +63,6 @@ public import CFSG.Quasithin.Background.B4ModelsAction
 public import CFSG.Quasithin.Background.B4ModelsIso
 public import CFSG.Quasithin.Background.C2Basic
 public import CFSG.Quasithin.Background.C2Inputs
-public import CFSG.Quasithin.Background.E1
 public import CFSG.Quasithin.Background.E1Sec4
 public import CFSG.Quasithin.Background.E1Sec5
 public import CFSG.Quasithin.Background.E1Sec8
@@ -81,8 +78,7 @@ public import CFSG.Quasithin.Vol2.Ch1Faithful
 public import CFSG.StronglyEmbedded.ParityCriterion
 public import Certificates.Data.CFSGNative.MonsterB.Rep4371Model
 public import Certificates.Kernel.J4Count.FixCE
-public import Certificates.Kernel.J4Count.FixCPairBase1
-public import Certificates.Kernel.J4Count.KFactsBase
+import CFSG.Shared.LocalAnalysis.SectionRank.SQT
 
 public section
 
@@ -106,25 +102,11 @@ private theorem ffOutFFRankAutMain_elemAbelian {K : Type} [Group K] {X : Subgrou
   refine ⟨⟨⟨fun a b => Subtype.ext (hc a.1 a.2 b.1 b.2)⟩⟩, fun x hx => ?_⟩
   simpa [pow_two] using hsq x hx
 
-private theorem ffOutFFRankAutMain_isSimple {K : Type} [Group K] {t : CFSG.Open.StatedLieTag}
-    {n p f : ℕ} (h : CFSG.Open.StatedClassicalModel K t n p f) : IsSimpleGroup K :=
-  (CFSG.LieType.Simplicity.fam_classical_converse K ⟨t, n, p, f, h⟩).2.2
-
 private theorem ffOutFFRankAutMain_l29 {K : Type} [Group K] (hK : LieModel K .PSL 2 3 2)
     (X : Subgroup (MulAut K)) (hsq : ∀ x ∈ X, x * x = 1) : Nat.card X ≤ 8 := by
   obtain ⟨e⟩ := CFSG.Open.StatedAPI.nonempty_mulEquiv_alternating_six_of_psl_two_nine
     (hK.statedClassicalModel_of_ne_zero (by norm_num))
   exact CFSG.Quasithin.card_le_eight_of_alt_six e (ffOutFFRankAutMain_elemAbelian hsq)
-
-private theorem ffOutFFRankAutMain_l281 {K : Type} [Group K] [Finite K]
-    (hK : LieModel K .PSL 2 3 4) (X : Subgroup (MulAut K))
-    (hsq : ∀ x ∈ X, x * x = 1) : Nat.card X ≤ 8 :=
-  ffRA_aut_psl281_elemAb_le_eight hK X hsq
-
-private theorem ffOutFFRankAutMain_l281_ab {K : Type} [Group K] [Finite K]
-    (hK : LieModel K .PSL 2 3 4) (X : Subgroup (MulAut K))
-    (hp : IsPGroup 2 X) (hc : IsMulCommutative X) : Nat.card X ≤ 16 :=
-  aut_psl281_abelian_two_le_16 hK X hp hc
 
 private theorem ffOutFFRankAutMain_l33 {K : Type} [Group K] [Finite K]
     (hK : LieModel K .PSL 3 3 1) (X : Subgroup (MulAut K))
@@ -139,11 +121,6 @@ private theorem ffOutFFRankAutMain_u33 {K : Type} [Group K] [Finite K]
     ⟨3, 1, Nat.prime_three, le_rfl, by norm_num, hK⟩ X
     ((CFSG.Open.isElemAbelian_iff_isElementaryAbelian (p := 2) (E := X)).mp
       (ffOutFFRankAutMain_elemAbelian hsq))
-
-private theorem ffOutFFRankAutMain_omega5
-    {K : Type} [Group K] (hK : LieModel K .PSp 2 3 1) (X : Subgroup (MulAut K))
-    (hp : IsPGroup 2 X) (hc : IsMulCommutative X) : Nat.card X ≤ 16 :=
-  card_le_16_of_psp43 hK X hp hc
 
 private theorem ffOutFFRankAutMain_omega6plus
     {K : Type} [Group K] (hK : LieModel K .PSL 4 3 1) (X : Subgroup (MulAut K))
@@ -184,7 +161,7 @@ theorem ffRankAut_of_cert :
     · refine ffRA_rank_of_aut hY
         (ffOutFFRankAutMain_isSimple (hK.statedClassicalModel_of_ne_zero (by norm_num)))
         hEN hE (b := 3) fun X hx => ?_
-      simpa using ffOutFFRankAutMain_l281 hK X hx
+      simpa using ffRA_aut_psl281_elemAb_le_eight hK X hx
     · refine ffRA_rank_of_aut hY
         (ffOutFFRankAutMain_isSimple (hK.statedClassicalModel_of_ne_zero (by norm_num)))
         hEN hE (b := 3) fun X hx => ?_
@@ -197,7 +174,7 @@ theorem ffRankAut_of_cert :
       (ffOutFFRankAutMain_isSimple (h.statedClassicalModel_of_ne_zero (by norm_num)))
       hEN hE (b := 4) fun X hx => ?_
     have hel := ffOutFFRankAutMain_elemAbelian hx
-    simpa using ffOutFFRankAutMain_omega5 h X (CFSG.Open.IsElemAbelian.isPGroup hel) hel.1
+    simpa using card_le_16_of_psp43 h X (CFSG.Open.IsElemAbelian.isPGroup hel) hel.1
   · rcases h with hK | hK
     · refine ffRA_rank_of_aut hY
         (ffOutFFRankAutMain_isSimple (hK.statedClassicalModel_of_ne_zero (by norm_num)))
@@ -215,10 +192,10 @@ theorem ffAbelAutBound_of_cert :
   refine ⟨fun h => ?_, fun h => ?_, fun h => ?_⟩
   · exact ffRA_card_autIn_le hY
       (ffOutFFRankAutMain_isSimple (h.statedClassicalModel_of_ne_zero (by norm_num)))
-      hUN hU hab fun X hX hXc => ffOutFFRankAutMain_omega5 h X hX hXc
+      hUN hU hab fun X hX hXc => card_le_16_of_psp43 h X hX hXc
   · exact ffRA_card_autIn_le hY
       (ffOutFFRankAutMain_isSimple (h.statedClassicalModel_of_ne_zero (by norm_num)))
-      hUN hU hab fun X hX hXc => ffOutFFRankAutMain_l281_ab h X hX hXc
+      hUN hU hab fun X hX hXc => aut_psl281_abelian_two_le_16 h X hX hXc
   · exact ffRA_card_autIn_le hY
       (ffOutFFRankAutMain_isSimple (h.statedClassicalModel_of_ne_zero (by norm_num)))
       hUN hU hab fun X hX hXc => ffOutFFRankAutMain_omega6plus h X hX hXc

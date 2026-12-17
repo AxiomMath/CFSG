@@ -76,8 +76,6 @@ noncomputable def quotientDataA (h : Tim79a.ParrottHypA z) :
     QuotientData (z := z) (J_subgroupOf_normal z) :=
   Classical.choice h.quotient
 
-theorem card_J_A (h : Tim79a.ParrottHypA z) : Nat.card (J z) = 2 ^ 9 := h.card_J
-
 noncomputable def quotientDataA1 (h : Tim79a.ParrottHypA1 z) :
     QuotientDataPSp (z := z) (J_subgroupOf_normal z) :=
   Classical.choice h.quotient

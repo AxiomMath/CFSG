@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.RankThreeTheoremC.AGL81ThreeFourTwoDefs
 import CFSG.LocalAnalysis.RankThreeTheoremC.AGL81ThreeFourTwoLTwoEight
 import CFSG.LocalAnalysis.RankThreeTheoremC.AGL81ThreeFourTwoTools
 import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenSeven2TwentyNineFrameOuter
+import CFSG.Shared.Mathlib.GroupTheory.Sylow_4
 
 public section
 
@@ -31,7 +32,7 @@ private theorem map_proj_ne_top {p : ℕ} [Fact p.Prime] [Finite X] [IsSimpleGro
     exact H.mul_mem (H.mul_mem hh ha) (H.inv_mem hh)⟩
   rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal N with hb | ht
   ·
-    obtain ⟨P, hP⟩ := CFSG.QuasithinUnique.exists_sylow_map_eq_inf_of_normal S π'.ker
+    obtain ⟨P, hP⟩ := exists_sylow_inf_normal S π'.ker
     have hcard : Nat.card π'.ker = Nat.card X :=
       Nat.card_congr
         { toFun := fun y => π y
@@ -130,7 +131,7 @@ theorem threeFourTwoLTwoEightSq_holds : ThreeFourTwoLTwoEightSq := by
   obtain ⟨e⟩ := hKX
   set X := (TauCeti.CFSGIndex.lie d).Group
   set H : Subgroup (X × X) := (Y₀.subgroupOf K).map e.toMonoidHom with hHdef
-  obtain ⟨T, hT⟩ := CFSG.QuasithinUnique.exists_sylow_map_eq_inf_of_normal R K
+  obtain ⟨T, hT⟩ := exists_sylow_inf_normal R K
   have he : Function.Surjective e.toMonoidHom := e.surjective
   have hSH : ((T.mapSurjective he : Sylow 3 (X × X)) : Subgroup (X × X)) ≤ H := by
     rw [Sylow.coe_mapSurjective]

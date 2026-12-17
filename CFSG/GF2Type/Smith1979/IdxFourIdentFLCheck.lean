@@ -3,6 +3,7 @@ module
 
 public import CFSG.GF2Type.Smith1979.IdxFourIdentFLDefs
 public import CFSG.GF2Type.Smith1979.IdxFourIdentMon2
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -127,7 +128,7 @@ theorem dvd_orderOf_of_pow {w : G12} {q : ℕ} (h11 : (w ^ q) ^ 11 = 1) (hne : w
 
 theorem frobPow_pairVec (ε : ZMod 2) (i : Fin 6) (p : ZMod 2 × ZMod 2) :
     (frobE ^ ε.val) (MonAux.pairVec i p) = MonAux.pairVec i (frIter ε p) := by
-  rcases MonAux.zmod2_cases ε with rfl | rfl
+  rcases CFSG.zmod2_cases ε with rfl | rfl
   · rw [MonAux.frobPow_zero]
     rfl
   · rw [MonAux.frobPow_one, MonAux.frobE_pairVec]
@@ -175,7 +176,7 @@ theorem mon_hasRows (c : Fin 6 → ZMod 3) (π : Equiv.Perm (Fin 6)) (ε : ZMod 
     HasRows (diagE c * permE π * frobE ^ ε.val) (monRowsF c π ε) := by
   have hf : ((diagE c * permE π * frobE ^ ε.val : G12) : V12 →ₗ[ZMod 2] V12) =
       linOfRows (monRowsF c π ε).toArray := linMap_ext fun j => by
-    rw [linOfRows_unit, List.getElem!_toArray, LinearEquiv.coe_coe]
+    rw [linOfRows_unit, List.getElem!_toArray, LinearEquiv.coe_toLinearMap]
     obtain ⟨i, rfl | rfl⟩ := exists_lo_hi j
     · rw [Fin.val_castAdd, monRowsF_lo, monCode, vecOf_pairCode, ← pairCode_lo, vecOf_pairCode,
         mon_pairVec]
@@ -232,7 +233,7 @@ theorem f0_smul_left (c : ZMod 2) (x y : V12) : f0 (c • x) y = c * f0 x y := b
     ring
 
 theorem q0_smul (c : ZMod 2) (x : V12) : q0 (c • x) = c * q0 x := by
-  rcases MonAux.zmod2_cases c with rfl | rfl
+  rcases CFSG.zmod2_cases c with rfl | rfl
   · simp [q0]
   · simp
 

@@ -44,10 +44,10 @@ theorem a36Strong_of_fitting_le_center (hT : ThreeCoverFact) (hList : A23SQTKLis
   have hQ : CFSG.IsQuasisimple ↥L :=
     isQuasisimple_of_fitting_le_center (isPerfect_of_mem_cComp hL) hs hna hFZ
   have hodd : Odd (Nat.card (Subgroup.center ↥L)) :=
-    odd_card_center (hG.pCore_two_of_subnormal (subnormal_of_mem_cComp hL))
+    SteinbergCD.odd_card_center_of_pCore_eq_bot (hG.pCore_two_of_subnormal (subnormal_of_mem_cComp hL))
   have hZ13 := hCat ↥L hQ (hG.subgroup L) hodd
   have hcomp : CFSG.IsComponent L :=
-    ⟨hQ, A3.subnormal_top_iff.mp (subnormal_of_mem_cComp hL)⟩
+    ⟨hQ, IsSubnormal.top_iff.mp (subnormal_of_mem_cComp hL)⟩
   have hlist : A23List (↥L ⧸ Subgroup.center ↥L) :=
     hList G hG.sqtkGroup L (Subgroup.center ↥L) hQ.2.1 hQ.2.2
   refine ⟨?_, ?_, ?_⟩

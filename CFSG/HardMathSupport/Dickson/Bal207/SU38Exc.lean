@@ -3,6 +3,7 @@ module
 public import CFSG.HardMathSupport.Dickson.Bal207.SU38Reduction
 public import CFSG.HardMathSupport.Dickson.Bal207.Dvd
 import CFSG.Adapters.TauCetiLieModels
+import CFSG.Shared.Adapters.StatedClassicalUnitaryOrders
 
 public section
 

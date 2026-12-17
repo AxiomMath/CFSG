@@ -1,6 +1,7 @@
 module
 
 public import CFSG.ClassicalInvolution.AschTight.S1911EtaY
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -101,7 +102,7 @@ theorem inf_centralizer_inf_eq_bot (hd : Sec19DataT p f K z S W L t V) {RL : Sub
   intro x hx
   rw [Subgroup.mem_bot]
   by_contra hx1
-  obtain ⟨i, hi⟩ := AscL62.orderOf_eq_two_pow_of_isPGroup (S.isPGroup.to_le hd.hWS) hx.1.1
+  obtain ⟨i, hi⟩ := orderOf_eq_two_pow_of_isPGroup (S.isPGroup.to_le hd.hWS) hx.1.1
   obtain ⟨e, he, he2, he1⟩ := AscL62.exists_involution_pow hx1 hi
   have heW : e ∈ W := (Subgroup.zpowers_le.mpr hx.1.1) he
   have heC : e ∈ Subgroup.centralizer (((S : Subgroup G) ⊓ K : Subgroup G) : Set G) :=

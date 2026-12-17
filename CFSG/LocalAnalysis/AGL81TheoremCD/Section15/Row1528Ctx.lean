@@ -15,6 +15,7 @@ import CFSG.LocalAnalysis.RankThreeUC.AGL81S15R1526J2
 import CFSG.LocalAnalysis.RankThreeUC.AGL81S15R1526P0b
 import CFSG.LocalAnalysis.RankThreeUC.AGL81S15R1528Outer
 public import CFSG.LocalAnalysis.RankThreeUC.AGL81S15RowStmts
+import CFSG.Shared.HardMathSupport.Malle.OvergroupTransport.Transport
 
 public section
 
@@ -228,7 +229,7 @@ theorem row1528_noncyclic_of_pRank_le_six (hK55 : K55) (hKSML3 : KSML3) (hKOut :
   have hNA := normalizer_le_of_sylow_L_gen hO h20 h25 hLs hL hI hIc hI1 hA hA3
   have hBne : 1 ≤ CFSG.Open.pRank 3 (B.map M.subtype) := by
     rw [pRank_map_subtype]
-    exact one_le_pRank_of_dvd B Nat.prime_three (by rw [hB3])
+    exact UniquenessCase.PartTwo.s13_one_le_pRank_of_dvd B Nat.prime_three (by rw [hB3])
   have hNB : Subgroup.normalizer ((B.map M.subtype : Subgroup G) : Set G) ≤ M :=
     (normalizer_le_gamma (Subgroup.map_mono hBQ₁) hBne).trans hΓ
   have hAB1 : ∀ y ∈ A ⊓ B, y = 1 := by

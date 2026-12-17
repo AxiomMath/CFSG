@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.RankThreeTheoremC.SmallRankE3.Parrott.P614Defs
 import CFSG.LocalAnalysis.RankThreeTheoremC.KFactProofs.Stroth.AlmostSimpleBInnerPClosure
 import CFSG.LocalAnalysis.RankThreeTheoremC.KFactProofs.Stroth.AlmostSimpleBResCore
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -27,26 +28,6 @@ variable {G : Type} [Group G]
 @[simp] theorem coe_conjAut {X : Subgroup G} {g : G} (hg : g ∈ normalizer (X : Set G))
     (x : ↥X) : ((conjAut hg x : ↥X) : G) = g * x * g⁻¹ := rfl
 
-theorem mem_normalizer_map_of_characteristic {X : Subgroup G} {C : Subgroup ↥X}
-    [C.Characteristic] {g : G} (hg : g ∈ normalizer (X : Set G)) :
-    g ∈ normalizer ((C.map X.subtype : Subgroup G) : Set G) := by
-  have key : ∀ g' ∈ normalizer (X : Set G), ∀ c ∈ C.map X.subtype,
-      g' * c * g'⁻¹ ∈ C.map X.subtype := by
-    rintro g' hg' _ ⟨c, hc, rfl⟩
-    exact ⟨conjAut hg' c, (characteristic_iff_le_comap.mp inferInstance (conjAut hg')) hc, rfl⟩
-  rw [mem_normalizer_iff]
-  intro c
-  refine ⟨key g hg c, fun h => ?_⟩
-  have := key g⁻¹ (inv_mem hg) _ h
-  simpa [mul_assoc] using this
-
-theorem le_normalizer_pCoreOf (p : ℕ) (H : Subgroup G) :
-    H ≤ normalizer (pCoreOf p H : Set G) := fun _ hh =>
-  mem_normalizer_map_of_characteristic (C := CFSG.pCore p ↥H) (Subgroup.le_normalizer hh)
-
-theorem isPGroup_pCoreOf (p : ℕ) (H : Subgroup G) : IsPGroup p (pCoreOf p H) :=
-  CFSG.pCore_isPGroup.map H.subtype
-
 theorem not_nontrivial_of_perfect {Q : Type*} [Group Q] [Group.IsSolvable Q]
     (hQ : ⁅(⊤ : Subgroup Q), (⊤ : Subgroup Q)⁆ = ⊤) : ¬ Nontrivial Q := fun _ =>
   (Group.IsSolvable.commutator_lt_top_of_nontrivial Q).ne hQ
@@ -56,11 +37,6 @@ theorem commutator_top_of_surjective {A Q : Type*} [Group A] [Group Q] (f : A �
     ⁅(⊤ : Subgroup Q), (⊤ : Subgroup Q)⁆ = ⊤ := by
   have h := congrArg (Subgroup.map f) hA
   rwa [Subgroup.map_commutator, Subgroup.map_top_of_surjective f hf] at h
-
-theorem commutator_top_of_commutator_eq {K : Subgroup G} (hK : ⁅K, K⁆ = K) :
-    ⁅(⊤ : Subgroup ↥K), (⊤ : Subgroup ↥K)⁆ = ⊤ := by
-  apply Subgroup.map_injective K.subtype_injective
-  rw [Subgroup.map_commutator, Subgroup.map_top, Subgroup.range_subtype, hK]
 
 theorem eq_top_of_isPGroup_quotient {A : Type*} [Group A] [Finite A] {p : ℕ} [Fact p.Prime]
     (hA : ⁅(⊤ : Subgroup A), (⊤ : Subgroup A)⁆ = ⊤) (N : Subgroup A) [N.Normal]
@@ -153,7 +129,7 @@ theorem pPrimeCore_le_comap_inclusion {p : ℕ} [Fact p.Prime] {J W : Subgroup G
   have hNW : (CFSG.pPrimeCore p ↥J).map J.subtype ≤ W := (Subgroup.map_subtype_le _).trans hJW
   have hn : (((CFSG.pPrimeCore p ↥J).map J.subtype).subgroupOf W).Normal :=
     (normal_subgroupOf_iff_le_normalizer hNW).mpr fun _ hw =>
-      mem_normalizer_map_of_characteristic (hWJ hw)
+      RankThree.PartTwo.Sec13.CritProof.mem_normalizer_map_of_characteristic (hWJ hw)
   have hc : Nat.Coprime p (Nat.card (((CFSG.pPrimeCore p ↥J).map J.subtype).subgroupOf W)) := by
     rw [Nat.card_congr (Subgroup.subgroupOfEquivOfLe hNW).toEquiv,
       Subgroup.card_map_of_injective J.subtype_injective]
@@ -251,7 +227,7 @@ theorem kbar_nonabelian (hK : PComp 3 Y H K z) : ∃ a b : Kbar K, a * b ≠ b *
     exact h ⟨a, b, hab⟩
   exact not_nontrivial_of_perfect
     (commutator_top_of_surjective (QuotientGroup.mk' (CFSG.pPrimeCore 3 ↥K))
-      (QuotientGroup.mk'_surjective _) (commutator_top_of_commutator_eq hK.perfect)) inferInstance
+      (QuotientGroup.mk'_surjective _) (perfect_top_subgroup hK.perfect)) inferInstance
 
 theorem center_kbar (hK : PComp 3 Y H K z) : center (Kbar K) = ⊥ := by
   have := isSimpleGroup_kbar hK
@@ -298,7 +274,7 @@ theorem pElementSubgroup_eq (hK : PComp 3 Y H K z)
   have hQ : IsPGroup 2 (↥K ⧸ (pElementSubgroup 3 K).subgroupOf K) :=
     isPGroup_quotient_of_sup htop (hD2.to_le inf_le_right).comap_subtype
   have hJtop : (pElementSubgroup 3 K).subgroupOf K = ⊤ :=
-    eq_top_of_isPGroup_quotient (commutator_top_of_commutator_eq hK.perfect) _ hQ
+    eq_top_of_isPGroup_quotient (perfect_top_subgroup hK.perfect) _ hQ
   calc pElementSubgroup 3 K = ((pElementSubgroup 3 K).subgroupOf K).map K.subtype :=
         (Subgroup.map_subgroupOf_eq_of_le hJK).symm
     _ = K := by rw [hJtop, Subgroup.map_top, Subgroup.range_subtype]

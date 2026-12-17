@@ -174,32 +174,9 @@ theorem exists_gam_S135 : ∃ g ∈ Gam K, g (p0 K) = cubeBasis K S135 := by
   obtain ⟨g, hg, hgp⟩ := exists_gam_p0_eq_iota ![e K 1, e K 3, e K 5] hli
   exact ⟨g, hg, hgp.trans cubeBasis_S135.symm⟩
 
-private theorem a5l_p0_mem_W0 : p0 K ∈ Wsp (Submodule.span K {p0 K}) (U0 K) := by
-  rw [mem_Wsp]
-  intro u hu
-  rw [U0_fix u hu, sub_self]
-  exact Submodule.zero_mem _
-
 private theorem a5l_span_le :
     Submodule.span K {p0 K} ≤ Wsp (Submodule.span K {p0 K}) (U0 K) :=
-  Submodule.span_le.mpr (Set.singleton_subset_iff.mpr a5l_p0_mem_W0)
-
-private theorem a5l_cube013_not_mem :
-    cubeBasis K S013 ∉ Wsp (Submodule.span K {p0 K}) (U0 K) := by
-  intro hmem
-  have hodd : 2 ≤ (S013.val.filter (fun i : Fin 6 => i.val % 2 = 1)).card := by
-    show 2 ≤ (({0, 1, 3} : Finset (Fin 6)).filter (fun i : Fin 6 => i.val % 2 = 1)).card
-    decide
-  have h1 := coord_eq_zero_of_mem_W0 hmem S013 hodd
-  rw [coord_cubeBasis, ite_eq_left rfl] at h1
-  exact one_ne_zero h1
-
-private theorem a5l_beta013 : beta K (p0 K) (cubeBasis K S013) = 0 := by
-  have hnd : ¬ Disjoint S024.val S013.val := by
-    show ¬ Disjoint ({0, 2, 4} : Finset (Fin 6)) ({0, 1, 3} : Finset (Fin 6))
-    decide
-  rw [p0]
-  exact beta_cubeBasis_of_not_disjoint hnd
+  Submodule.span_le.mpr (Set.singleton_subset_iff.mpr nfP0MemW0)
 
 theorem a5_line_special [Finite K] {g g' : Cube K ≃ₗ[K] Cube K} (hg : g ∈ Gam K) (hg' : g' ∈ Gam K)
     (hW : g (p0 K) ∉ Wsp (Submodule.span K {p0 K}) (U0 K))
@@ -208,10 +185,10 @@ theorem a5_line_special [Finite K] {g g' : Cube K ≃ₗ[K] Cube K} (hg : g ∈ 
   obtain ⟨gs, hgs, hgsp⟩ := exists_gam_S013 (K := K)
   have hgsW : gs (p0 K) ∉ Wsp (Submodule.span K {p0 K}) (U0 K) := by
     rw [hgsp]
-    exact a5l_cube013_not_mem
+    exact nfCube013NotMem
   have hgsb : beta K (p0 K) (gs (p0 K)) = 0 := by
     rw [hgsp]
-    exact a5l_beta013
+    exact nfBeta013
   have hsp : g (p0 K) ∈ Submodule.span K {p0 K} ↔ gs (p0 K) ∈ Submodule.span K {p0 K} :=
     iff_of_false (fun hm => hW (a5l_span_le hm)) (fun hm => hgsW (a5l_span_le hm))
   have hWiff : g (p0 K) ∈ Wsp (Submodule.span K {p0 K}) (U0 K) ↔
@@ -227,13 +204,6 @@ theorem a5_line_special [Finite K] {g g' : Cube K ≃ₗ[K] Cube K} (hg : g ∈ 
   rw [hv'] at hrel
   exact not_pure_special (mul_ne_zero ha hd) (mul_ne_zero hb ht) hc v hrel
 
-private theorem a5l_beta135 : beta K (p0 K) (cubeBasis K S135) ≠ 0 := by
-  have hd : Disjoint S024.val S135.val := by
-    show Disjoint ({0, 2, 4} : Finset (Fin 6)) ({1, 3, 5} : Finset (Fin 6))
-    decide
-  rw [p0]
-  exact beta_cubeBasis_ne_zero_of_disjoint hd
-
 theorem a5_line_opposite [Finite K] {g g' : Cube K ≃ₗ[K] Cube K} (hg : g ∈ Gam K)
     (hg' : g' ∈ Gam K) (hβ : beta K (p0 K) (g (p0 K)) ≠ 0) {a b c : K} (ha : a ≠ 0)
     (hb : b ≠ 0) (hc : c ≠ 0) (h : a • p0 K + b • g (p0 K) = c • g' (p0 K)) : False := by
@@ -242,7 +212,7 @@ theorem a5_line_opposite [Finite K] {g g' : Cube K ≃ₗ[K] Cube K} (hg : g ∈
     fun hm => hβ (beta_p0_of_mem_W0 hm)
   have hgob : beta K (p0 K) (go (p0 K)) ≠ 0 := by
     rw [hgop]
-    exact a5l_beta135
+    exact nfBeta135
   have hgoW : go (p0 K) ∉ Wsp (Submodule.span K {p0 K}) (U0 K) :=
     fun hm => hgob (beta_p0_of_mem_W0 hm)
   have hsp : g (p0 K) ∈ Submodule.span K {p0 K} ↔ go (p0 K) ∈ Submodule.span K {p0 K} :=

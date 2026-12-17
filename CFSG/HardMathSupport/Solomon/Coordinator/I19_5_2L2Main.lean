@@ -3,6 +3,9 @@ module
 public import CFSG.HardMathSupport.Solomon.Coordinator.I19_5_2L2Hilb
 public import CFSG.HardMathSupport.Solomon.LocalBalance.PartIInputs2
 public import CFSG.HardMathSupport.Timmesfeld.Coordinator.LocalThreeReduction
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
+import CFSG.Shared.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup_3
 
 public section
 
@@ -15,7 +18,7 @@ open Matrix CFSG.Open CFSG.HardMathSupport.Solomon.LocalBalance
 
 theorem l2op_isLocallyBalancedAbs_sl2 {F : Type} [Field F] [Finite F] [CharP F 2] {n : ℕ}
     (hn : 1 ≤ n) (hcard : Nat.card F = 2 ^ n) : IsLocallyBalancedAbs 3 2 SL(2, F) := by
-  have hZ : Subgroup.center SL(2, F) = ⊥ := CFSG.Walter.sl2_center_eq_bot_of_charTwo
+  have hZ : Subgroup.center SL(2, F) = ⊥ := ShultStronglyClosedTI.linearCover_sl_center_eq_bot
   refine l2op_isLocallyBalancedAbs_of_fix hZ fun D hD hcard9 => ?_
   have hout : ∃ f ∈ D, f ∉ innerAut SL(2, F) := by
     by_contra hcon
@@ -25,10 +28,10 @@ theorem l2op_isLocallyBalancedAbs_sl2 {F : Type} [Field F] [Finite F] [CharP F 2
     have hcardE : Nat.card (D.comap (MulAut.conj : SL(2, F) →* MulAut SL(2, F))) = 9 := by
       rw [← hcard9]
       nth_rewrite 2 [← hmap]
-      rw [Subgroup.card_map_of_injective (l2op_conj_injective hZ)]
+      rw [Subgroup.card_map_of_injective (conj_injective_of_center_bot hZ)]
     have hexp : ∀ x ∈ D.comap (MulAut.conj : SL(2, F) →* MulAut SL(2, F)), x ^ 3 = 1 := by
       intro x hx
-      apply l2op_conj_injective hZ
+      apply conj_injective_of_center_bot hZ
       rw [map_pow, map_one]
       exact hD.2 _ hx
     have := l2op_card_le_three _ hexp
@@ -42,14 +45,9 @@ theorem l2op_isLocallyBalancedAbs_sl2 {F : Type} [Field F] [Finite F] [CharP F 2
     (fun y hy hcop => l2op_fix_fieldAut_centralizer hn hcard σ hσ3 y hy hcop)
   exact ⟨_, hfD, hf1, hi, hii⟩
 
-theorem l2op_statedSL_eq_range (n : ℕ) (K : Type) [Field K] :
-    StatedSL n K = (Matrix.SpecialLinearGroup.toGL :
-      Matrix.SpecialLinearGroup (Fin n) K →* GL (Fin n) K).range :=
-  CFSG.Open.StatedAPI.statedSL_eq_range_toGL n K
-
 @[expose] noncomputable def l2opStatedSLEquiv (n : ℕ) (K : Type) [Field K] :
     ↥(StatedSL n K) ≃* Matrix.SpecialLinearGroup (Fin n) K :=
-  (MulEquiv.subgroupCongr (l2op_statedSL_eq_range n K)).trans
+  (MulEquiv.subgroupCongr (StatedAPI.statedSL_eq_range_toGL n K)).trans
     (MonoidHom.ofInjective Matrix.SpecialLinearGroup.toGL_injective).symm
 
 theorem isLocallyBalancedAbs_L2OddPow : ∀ (S : Type) [Group S] [Finite S],

@@ -3,6 +3,7 @@ module
 public import CFSG.ClassicalInvolution.ModelFacts.FundPerfectMain
 public import CFSG.ClassicalInvolution.Balance.LayerGenerationShortAdjoint
 public import CFSG.ClassicalInvolution.ModelFacts.ClassicalIsFundamentalIsogeny
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 
@@ -54,16 +55,6 @@ theorem mem_excSignGroup {t : StatedLieTag} {u : (Generic.modelUniv t 0 p e Fact
 
 section Commute
 
-theorem central_conj {G : Type*} [Group G] {z : G} (hz : z ∈ Subgroup.center G) (x : G) :
-    z * x * z⁻¹ = x := by
-  have := (Subgroup.mem_center_iff.1 hz x).symm
-  rw [this, mul_inv_cancel_right]
-
-theorem conj_central {G : Type*} [Group G] {z : G} (hz : z ∈ Subgroup.center G) (x : G) :
-    x * z * x⁻¹ = z := by
-  have := Subgroup.mem_center_iff.1 hz x
-  rw [this, mul_inv_cancel_right]
-
 theorem commutator_central_mul {G : Type*} [Group G] {z w a b : G} (hz : z ∈ Subgroup.center G)
     (hw : w ∈ Subgroup.center G) : ⁅z * a, w * b⁆ = ⁅a, b⁆ := by
   have h1 : ⁅z * a, w * b⁆ = (z * (a * (w * b) * a⁻¹) * z⁻¹) * (b⁻¹ * w⁻¹) := by
@@ -73,11 +64,11 @@ theorem commutator_central_mul {G : Type*} [Group G] {z w a b : G} (hz : z ∈ S
     have := conj_central hw a
     calc a * (w * b) * a⁻¹ = (a * w * a⁻¹) * (a * b * a⁻¹) := by group
       _ = w * (a * b * a⁻¹) := by rw [this]
-  rw [h1, central_conj hz, h2]
+  rw [h1, center_conj_eq hz, h2]
   have h3 : w * (a * b * a⁻¹) * (b⁻¹ * w⁻¹) = w * ⁅a, b⁆ * w⁻¹ := by
     simp only [commutatorElement_def]
     group
-  rw [h3, central_conj hw]
+  rw [h3, center_conj_eq hw]
 
 theorem commute_of_commutator_central {G : Type*} [Group G] (R : Subgroup G) (hR : R ≤ ⁅R, R⁆)
     (u : G) (hu : ∀ r ∈ R, u * r * u⁻¹ * r⁻¹ ∈ Subgroup.center G) : ∀ r ∈ R, u * r = r * u := by
@@ -125,8 +116,8 @@ theorem rootDiagUnit_commute_rankOne (b : Fin τ.rank → Kˣ) (i : Fin τ.rank)
       _ = _ := by rw [h2]; rfl
   have hle : rankOne (rootGroup (rootOperatorFamily τ) K) i ≤
       (Subgroup.centralizer {rootDiagUnit τ b}).comap (adjointGroup τ K).subtype :=
-    sup_le (hS _ (isRoot_single τ i) (by rw [rootChar_single_eq, hi]))
-      (hS _ (isRoot_neg_single τ i) (by rw [rootChar_neg_eq_inv, rootChar_single_eq, hi]; simp))
+    sup_le (hS _ (isRoot_single τ i) (by rw [RankThree.PartOne.KE.CTTorus.rootChar_single, hi]))
+      (hS _ (isRoot_neg_single τ i) (by rw [G2D4Models.rootChar_neg_inv, RankThree.PartOne.KE.CTTorus.rootChar_single, hi]; simp))
   have := Subgroup.mem_centralizer_iff.1 (hle hr) (rootDiagUnit τ b) (Set.mem_singleton _)
   exact this
 

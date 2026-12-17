@@ -76,3 +76,14 @@ open CFSG.Sporadic.J4.Native
 ]
 
 end CFSG.QuasithinUnique.A5
+
+end
+
+namespace CertificateChecks.KernelJ4Q
+open CFSG.Sporadic.J4.Native
+open CFSG.QuasithinUnique.A5
+set_option maxRecDepth 400000
+
+public theorem reps_wf : ∀ i < 30, (d4Reps[i]!).wf = true := by decide
+
+end CertificateChecks.KernelJ4Q

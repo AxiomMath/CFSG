@@ -3,18 +3,12 @@ module
 public import Mathlib.GroupTheory.Subgroup.Center
 public import Mathlib.Data.Set.Card
 public import Mathlib.Tactic.Group
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Shared.Mathlib.Algebra.Group.Basic_3
 
 public section
 
 namespace CFSG.Quasithin.SBd19F
-
-theorem mul_comm_of_sq_eq_one {G : Type*} [Group G] {u v : G} (hu : u * u = 1) (hv : v * v = 1)
-    (huv : (u * v) * (u * v) = 1) : u * v = v * u := by
-  have e1 : u⁻¹ = u := inv_eq_of_mul_eq_one_right hu
-  have e2 : v⁻¹ = v := inv_eq_of_mul_eq_one_right hv
-  calc u * v = (u * v)⁻¹ := (inv_eq_of_mul_eq_one_right huv).symm
-    _ = v⁻¹ * u⁻¹ := mul_inv_rev u v
-    _ = v * u := by rw [e1, e2]
 
 theorem eq_one_of_fixed_klein {G : Type*} [Group G] {V : Subgroup G}
     (hV2 : ∀ v ∈ V, v * v = 1) (hV4 : Nat.card V = 4) {b : G}
@@ -40,7 +34,7 @@ theorem eq_one_of_fixed_klein {G : Type*} [Group G] {V : Subgroup G}
   have hcdV : c * d ∈ V := V.mul_mem hc hdV
   have hcc : c * c = 1 := hV2 c hc
   have hdd : d * d = 1 := hV2 d hdV
-  have hcom : c * d = d * c := mul_comm_of_sq_eq_one hcc hdd (hV2 _ hcdV)
+  have hcom : c * d = d * c := comm_of_sq_eq_one hcc hdd (hV2 _ hcdV)
   have hcd1 : c * d ≠ 1 := by
     intro h
     have h' : c = d⁻¹ := mul_eq_one_iff_eq_inv.mp h

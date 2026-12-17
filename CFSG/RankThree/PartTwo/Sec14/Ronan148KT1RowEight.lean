@@ -9,6 +9,8 @@ public import CFSG.RankThree.PartTwo.Sec4.T444.Item434SmallTwoIIISp62
 public import CFSG.RankThree.PartTwo.KFacts.KS21FusionL44
 public import CFSG.RankThree.PartTwo.Sec19.Step1919EndProof
 public import CFSG.LocalAnalysis.EvenSmallLie.OmegaEightMinus.NativeAut
+import CFSG.Mathlib.FieldTheory.Finite.GaloisField
+import CFSG.Shared.Models.PGLOrders
 
 public section
 
@@ -22,7 +24,7 @@ set_option linter.unusedSectionVars false
 
 theorem card_projSL_five_two_gf2 : Nat.card (projSL 5 (GaloisField 2 1)) = 9999360 := by
   rw [← Nat.card_congr (CFSG.RankThree.PartTwo.Sec4.Item434SmallTwoOther.slEquivProjSL
-    (by norm_num : 1 ≤ 5)).toEquiv, CFSG.RankThree.PartTwo.Sec4.Item434SmallTwoOther.L52.card_SL5]
+    (by norm_num : 1 ≤ 5)).toEquiv, card_SL_five_two]
 
 open CFSG.LocalAnalysis.ComponentInitial.UnitaryHigher
   (higher_linear_outer_order_divides_field_gcd_bound) in
@@ -79,7 +81,7 @@ theorem card_outer_projOmegaPlus_four_two_dvd :
       ⟨CFSG.RankThree.PartTwo.Sec4.Item434SmallTwoIV.statedOmegaPlusEquiv.symm⟩⟩
   have : Finite (projOmegaPlus 4 (GaloisField 2 1)) :=
     Nat.finite_of_card_ne_zero (by
-      rw [CFSG.RankThree.PartTwo.Sec4.RonanEps.card_projOmegaPlus_four_two_gf2]; norm_num)
+      rw [Sec4.RonanK429E.O8.card_projOmegaPlus]; norm_num)
   exact card_outer_dvd_sixty_of_le_six (CFSG.EvenSmallLie.OmegaEight.card_outer_le_six hmodel)
 
 theorem card_outer_projOmegaMinus_four_two_le_two {b c : GaloisField 2 1}
@@ -91,7 +93,7 @@ theorem card_outer_projOmegaMinus_four_two_le_two {b c : GaloisField 2 1}
         (CFSG.Open.StatedQuadMinus 4 (GaloisField 2 1) b c)) :=
     ((CFSG.Adapters.RankTwoModelTransports.statedProjEquivMapMk _).trans
       (MulEquiv.subgroupCongr
-        (CFSG.RankThree.PartOne.projImage_statedOmegaMinus_eq_projOmegaMinus 4 _ b c))).symm
+        (PGLModel.projImage_statedOmegaMinus 4 _ b c))).symm
   have hmod : CFSG.Open.StatedClassicalModel (projOmegaMinus 3 (GaloisField 2 1) b c)
       .POmegaMinus 4 2 1 :=
     ⟨⟨Nat.prime_two, le_rfl, le_rfl⟩, GaloisField 2 1, inferInstance, inferInstance, hK, b, c, hbc,
@@ -160,7 +162,7 @@ theorem rowOf143_eight_SL7 : RowOf143 (projSL 7 (GaloisField 2 1)) := by
   exact not_suzukiOrder_dvd_of_check (B := 11) (by norm_num) (by norm_num) (by decide)
 
 theorem rowOf143_eight_Sp6 : RowOf143 (projSp 3 (GaloisField 2 1)) := by
-  have hX := CFSG.RankThree.PartTwo.Sec4.RonanEps.card_projSp_three_two_gf2
+  have hX := PGLModel.card_projSp_three_two
   have : Finite (projSp 3 (GaloisField 2 1)) :=
     Nat.finite_of_card_ne_zero (by rw [hX]; norm_num)
   refine rowOf143_of_outer_dvd (k := 1) (by simp [card_outer_projSp_three_two]) ?_
@@ -172,12 +174,12 @@ theorem rowOf143_eight_Sp8 : RowOf143 (projSp 4 (GaloisField 2 1)) := by
   have : Finite (projSp 4 (GaloisField 2 1)) :=
     Nat.finite_of_card_ne_zero (by rw [hX]; norm_num)
   refine rowOf143_of_outer_dvd (k := 2)
-    (card_outer_dvd_two_of_le_two card_outer_projSp_four_two_le_two) ?_
+    (Sec13.KF135Proof.FamOdd.card_outer_dvd_two_of_le card_outer_projSp_four_two_le_two) ?_
   rw [hX]
   exact not_suzukiOrder_dvd_of_check (B := 8) (by norm_num) (by norm_num) (by decide)
 
 theorem rowOf143_eight_OmegaPlus : RowOf143 (projOmegaPlus 4 (GaloisField 2 1)) := by
-  have hX := CFSG.RankThree.PartTwo.Sec4.RonanEps.card_projOmegaPlus_four_two_gf2
+  have hX := Sec4.RonanK429E.O8.card_projOmegaPlus
   have : Finite (projOmegaPlus 4 (GaloisField 2 1)) :=
     Nat.finite_of_card_ne_zero (by rw [hX]; norm_num)
   refine rowOf143_of_outer_dvd (k := 60) card_outer_projOmegaPlus_four_two_dvd ?_
@@ -191,7 +193,7 @@ theorem rowOf143_eight_OmegaMinus (b c : GaloisField 2 1)
   have : Finite (projOmegaMinus 3 (GaloisField 2 1) b c) :=
     Nat.finite_of_card_ne_zero (by rw [hX]; norm_num)
   refine rowOf143_of_outer_dvd (k := 2)
-    (card_outer_dvd_two_of_le_two (card_outer_projOmegaMinus_four_two_le_two hbc)) ?_
+    (Sec13.KF135Proof.FamOdd.card_outer_dvd_two_of_le (card_outer_projOmegaMinus_four_two_le_two hbc)) ?_
   rw [hX]
   exact not_suzukiOrder_dvd_of_check (B := 6) (by norm_num) (by norm_num) (by decide)
 

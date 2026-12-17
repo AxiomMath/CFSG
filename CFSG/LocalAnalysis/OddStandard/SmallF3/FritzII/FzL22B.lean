@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.FritzII.FzL22A
 public import Mathlib.GroupTheory.Index
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Mathlib.Algebra.Group.End
 
 public section
 
@@ -11,11 +13,6 @@ open Subgroup
 open scoped commutatorElement
 
 variable {S : Type} [Group S]
-
-private lemma fzl_apply_pow_three (f : MulAut S) (hf3 : f ^ 3 = 1) (x : S) :
-    f (f (f x)) = x := by
-  have h : (f ^ 3) x = x := by rw [hf3]; rfl
-  simpa [pow_succ, MulAut.mul_apply] using h
 
 private lemma fzl_apply_mul_self (u : MulAut S) (hu2 : u * u = 1) (x : S) :
     u (u x) = x := by
@@ -39,7 +36,7 @@ theorem fzl_fpf_mod_center (hS : FzSuz S) (f : MulAut S) (hfix : ∀ g : S, f g 
     {g : S} (hg : f g * g⁻¹ ∈ center S) : g ∈ center S := by
   have : Finite (center S) := Nat.finite_of_card_ne_zero (by rw [hS.center_card]; norm_num)
   let φ : center S →* center S :=
-    { toFun := fun z => ⟨f z.1, fzl_map_center f z.2⟩
+    { toFun := fun z => ⟨f z.1, aut_mem_center f z.2⟩
       map_one' := by ext; simp
       map_mul' := by intro a b; ext; simp [map_mul] }
   let ψ : center S →* center S :=
@@ -153,7 +150,7 @@ theorem fzl_exists_fixed_pair (hS : FzSuz S) (u : MulAut S) (hu2 : u * u = 1) :
   have : Finite S := Nat.finite_of_card_ne_zero (by rw [hS.card]; norm_num)
   have huu : ∀ x : S, u (u x) = x := fzl_apply_mul_self u hu2
   let φ : S ⧸ center S →* S ⧸ center S :=
-    QuotientGroup.map (center S) (center S) u.toMonoidHom (fun z hz => fzl_map_center u hz)
+    QuotientGroup.map (center S) (center S) u.toMonoidHom (fun z hz => aut_mem_center u hz)
   have hφ : ∀ v : S ⧸ center S, φ (φ v) = v := by
     intro v
     induction v using QuotientGroup.induction_on with
@@ -203,7 +200,7 @@ theorem fzl_exists_fixed_pair (hS : FzSuz S) (u : MulAut S) (hu2 : u * u = 1) :
   obtain ⟨a, ha⟩ := QuotientGroup.mk_surjective (s := center S) p.1
   obtain ⟨c, hc'⟩ := QuotientGroup.mk_surjective (s := center S) q.1
   have hφmk : ∀ x : S, φ (x : S ⧸ center S) = (u x : S ⧸ center S) := fun x =>
-    QuotientGroup.map_mk (center S) (center S) u.toMonoidHom (fun z hz => fzl_map_center u hz) x
+    QuotientGroup.map_mk (center S) (center S) u.toMonoidHom (fun z hz => aut_mem_center u hz) x
   have hu_a : (u a : S ⧸ center S) = (a : S ⧸ center S) := by
     rw [show (u a : S ⧸ center S) = φ (a : S ⧸ center S) from (hφmk a).symm, ha, p.2]
   have hu_c : (u c : S ⧸ center S) = (c : S ⧸ center S) := by
@@ -228,7 +225,7 @@ theorem fzl_Z_structure (hS : FzSuz S) (f u : MulAut S) (hf3 : f ^ 3 = 1)
     Nat.finite_of_card_ne_zero (by rw [hS.center_card]; norm_num)
   have huu : ∀ x : S, u (u x) = x := fzl_apply_mul_self u hu2
   let φ : center S →* center S :=
-    { toFun := fun z => ⟨u z.1, fzl_map_center u z.2⟩
+    { toFun := fun z => ⟨u z.1, aut_mem_center u z.2⟩
       map_one' := by ext; simp
       map_mul' := by intro a b; ext; simp [map_mul] }
   have hφ : ∀ z : center S, φ (φ z) = z := by intro z; ext; exact huu z.1
@@ -251,7 +248,7 @@ theorem fzl_Z_structure (hS : FzSuz S) (f u : MulAut S) (hf3 : f ^ 3 = 1)
   let z₂ : S := f z₁
   let z₃ : S := z₁ * z₂
   have hz₂Z : z₂ ∈ center S := by
-    change f z₁ ∈ center S; exact fzl_map_center f hz₁Z
+    change f z₁ ∈ center S; exact aut_mem_center f hz₁Z
   have hz₃Z : z₃ ∈ center S := by
     change z₁ * z₂ ∈ center S; exact Subgroup.mul_mem _ hz₁Z hz₂Z
   have hz₂_ne_z₁ : z₂ ≠ z₁ := fun h => hz₁ne (hfix z₁ h)
@@ -283,7 +280,7 @@ theorem fzl_Z_structure (hS : FzSuz S) (f u : MulAut S) (hf3 : f ^ 3 = 1)
     have hzT : z ∈ ({1, z₁, z₂, z₃} : Set S) := by rw [hZeq]; exact hz
     simpa only [Set.mem_insert_iff, Set.mem_singleton_iff] using hzT
   have hfz₂ : f z₂ = z₃ := by
-    rcases henum (f z₂) (fzl_map_center f hz₂Z) with h | h | h | h
+    rcases henum (f z₂) (aut_mem_center f hz₂Z) with h | h | h | h
     · exact absurd (f.injective (by rw [h, map_one])) hz₂_ne_one
     · exfalso
       have h3 := fzl_apply_pow_three f hf3 z₁

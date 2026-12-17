@@ -5,6 +5,9 @@ public import CFSG.LocalAnalysis.UniquenessCase.UC22P22y
 import CFSG.LinearAlgebra.SteinbergBQEvenSL2OddCyclic
 import CFSG.Quasithin.SteinbergOuterPrimeControl
 import CFSG.RankThree.PartOne.CTP.SeitzL2
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
+import CFSG.Mathlib.Order.Hom.PowersetCard
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -21,12 +24,12 @@ theorem exists_equiv_sl2 {X : Type} [Group X] {n : ℕ} (h : IsL2Ev X n) :
     ∃ (F : Type) (_ : Field F) (_ : Finite F) (_ : CharP F 2), Nat.card F = 2 ^ n ∧
       Nonempty (X ≃* Matrix.SpecialLinearGroup (Fin 2) F) := by
   obtain ⟨F, _, _, hF, ⟨e⟩⟩ := h
-  exact ⟨F, inferInstance, inferInstance, charP_two_of_card hF, hF,
+  exact ⟨F, inferInstance, inferInstance, HardMathSupport.Solomon.Coordinator.YS08.LieQ.charP_two_of_card_two_pow' hF, hF,
     ⟨e.trans (CFSG.Assembly.LowTwoRank.specialLinearGroupEquivStatedSL 2 F).symm⟩⟩
 
 noncomputable def psl2EquivSl2 (F : Type) [Field F] [CharP F 2] :
     Matrix.ProjectiveSpecialLinearGroup (Fin 2) F ≃* Matrix.SpecialLinearGroup (Fin 2) F :=
-  (QuotientGroup.quotientMulEquivOfEq center_sl2_eq_bot).trans QuotientGroup.quotientBot
+  (QuotientGroup.quotientMulEquivOfEq center_SL2_eq_bot').trans QuotientGroup.quotientBot
 
 theorem isCyclic_of_isPGroup_of_isL2Ev {X : Type} [Group X] {n : ℕ} (h : IsL2Ev X n) {p : ℕ}
     (hp : p.Prime) (hp2 : p ≠ 2) (P : Subgroup X) (hP : IsPGroup p P) : IsCyclic P := by
@@ -37,26 +40,12 @@ theorem isCyclic_of_isPGroup_of_isL2Ev {X : Type} [Group X] {n : ℕ} (h : IsL2E
   exact isCyclic_of_injective (P.equivMapOfInjective e.toMonoidHom e.injective).toMonoidHom
     (P.equivMapOfInjective e.toMonoidHom e.injective).injective
 
-theorem conj_injective_of_center_eq_bot {X : Type} [Group X] (hZ : Subgroup.center X = ⊥) :
-    Function.Injective (MulAut.conj : X →* MulAut X) := by
-  intro a b hab
-  have hc : a⁻¹ * b ∈ Subgroup.center X := by
-    rw [Subgroup.mem_center_iff]
-    intro g
-    have h1 := congrArg (fun α : MulAut X => α g) hab
-    simp only [MulAut.conj_apply] at h1
-    calc g * (a⁻¹ * b) = a⁻¹ * (a * g * a⁻¹) * b := by group
-      _ = a⁻¹ * (b * g * b⁻¹) * b := by rw [h1]
-      _ = a⁻¹ * b * g := by group
-  rw [hZ, Subgroup.mem_bot] at hc
-  exact inv_mul_eq_one.1 hc
-
 theorem isCyclic_range_inf_inner {X : Type} [Group X] {n : ℕ} (h : IsL2Ev X n) {P : Type} [Group P]
     {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) (hexp : ∀ x : P, x ^ p = 1) (φ : P →* MulAut X) :
     IsCyclic ↥(φ.range ⊓ (MulAut.conj : X →* MulAut X).range) := by
   have : Fact p.Prime := ⟨hp⟩
   have hZ := center_eq_bot_of_isL2Ev h
-  have hinj := conj_injective_of_center_eq_bot hZ
+  have hinj := conj_inj_of_center_bot hZ
   set B : Subgroup X := (φ.range ⊓ (MulAut.conj : X →* MulAut X).range).comap MulAut.conj with hB
   have hBp : IsPGroup p B := by
     intro b
@@ -85,7 +74,7 @@ theorem isCyclic_outer_of_isL2Ev {X : Type} [Group X] {n : ℕ} (h : IsL2Ev X n)
   obtain ⟨F, _, _, _, hF, ⟨e⟩⟩ := exists_equiv_psl2 h
   have hev : Even (Nat.card F) := by
     rw [hF]
-    exact (Nat.even_pow.2 ⟨even_two, by have := one_le_of_card hF; omega⟩)
+    exact (Nat.even_pow.2 ⟨even_two, by have := one_le_of_card_field hF; omega⟩)
   have := CFSG.Quasithin.OuterPrimeControl.outer_psl2_isCyclic F (Or.inl hev)
   exact isCyclic_of_surjective
     (CFSG.ComponentClassification.OuterAutomorphisms.equivalence e).symm.toMonoidHom
@@ -186,7 +175,7 @@ theorem exists_sylow_fixed {X : Type} [Group X] [Finite X] {n : ℕ} (h : IsL2Ev
     CFSG.GorensteinWalter.psl2ProjectiveLineEquivSylow F hF
       (CFSG.GorensteinWalter.psl2ProjectiveInfinity F) with hS
   have hfS : CFSG.GorensteinWalter.psl2FieldAut F τ • Sinf = Sinf := by
-    have h1 := CFSG.ComponentClassification.CatalogueSchreierLinearTwo.fieldAut_projectiveLine_infinity F hF τ
+    have h1 := GorensteinWalter.psl2MulAutProjectiveLine_fieldAut_infinity F hF τ
     rw [CFSG.GorensteinWalter.psl2MulAutProjectiveLine_apply] at h1
     have h2 := congrArg (CFSG.GorensteinWalter.psl2ProjectiveLineEquivSylow F hF) h1
     rwa [Equiv.apply_symm_apply] at h2
@@ -213,7 +202,7 @@ theorem exists_sylow_fixed_of_not_dvd {X : Type} [Group X] [Finite X] {n : ℕ} 
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   have : Fact p.Prime := ⟨hp⟩
   have hZ := center_eq_bot_of_isL2Ev h
-  have hinj := conj_injective_of_center_eq_bot hZ
+  have hinj := conj_inj_of_center_bot hZ
   have hrp : ∀ x : P, φ x ^ p = 1 := fun x => by rw [← map_pow, hexp, map_one]
   have hinn : ∀ x : P, φ x ∈ (MulAut.conj : X →* MulAut X).range → φ x = 1 := by
     rintro x ⟨g, hg⟩

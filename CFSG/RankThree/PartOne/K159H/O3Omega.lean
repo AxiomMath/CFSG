@@ -3,6 +3,8 @@ module
 public import CFSG.RankThree.PartOne.K159H.O3Group
 public import CFSG.RankThree.PartOne.S11d.OrthDicksonOmega
 public import CFSG.LocalAnalysis.ComponentInitial.OrthogonalTailWittFlags
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 set_option linter.unusedSectionVars false
 
@@ -42,21 +44,6 @@ theorem torH_pow (d : Fin r → Kˣ) (n : ℕ) : torH K A r d ^ n = torH K A r (
 
 
 variable [Finite K] [CharP K 2] in
-theorem odd_card_units : Odd (Nat.card Kˣ) := by
-  classical
-  have := Fintype.ofFinite K
-  obtain ⟨n, -, hn⟩ := FiniteField.card K 2
-  have h1 : Nat.card Kˣ = Nat.card K - 1 := by
-    rw [Nat.card_eq_fintype_card, Fintype.card_units, Nat.card_eq_fintype_card]
-  rw [h1, Nat.card_eq_fintype_card, hn]
-  have : 2 ≤ 2 ^ (n : ℕ) := by
-    calc 2 = 2 ^ 1 := by norm_num
-      _ ≤ 2 ^ (n : ℕ) := Nat.pow_le_pow_right (by norm_num) n.pos
-  have h2 : Even (2 ^ (n : ℕ)) := (Nat.even_pow.mpr ⟨by norm_num, n.pos.ne'⟩)
-  obtain ⟨m, hm⟩ := h2
-  exact ⟨m - 1, by omega⟩
-
-variable [Finite K] [CharP K 2] in
 theorem odd_orderOf_torH (d : Fin r → Kˣ) : Odd (orderOf (torH K A r d)) := by
   have h1 : torH K A r d ^ Nat.card Kˣ = 1 := by
     rw [torH_pow, ← map_one (torH K A r)]
@@ -64,27 +51,6 @@ theorem odd_orderOf_torH (d : Fin r → Kˣ) : Odd (orderOf (torH K A r d)) := b
     funext k
     simp [pow_card_eq_one']
   exact Odd.of_dvd_nat odd_card_units (orderOf_dvd_of_pow_eq_one h1)
-
-theorem mem_of_odd_orderOf_of_relIndex_two {G : Type*} [Group G] {N H : Subgroup G}
-    (hidx : N.relIndex H = 2) {g : G} (hg : g ∈ H) (hodd : Odd (orderOf g)) : g ∈ N := by
-  have hN : (N.subgroupOf H).index = 2 := hidx
-  have : (N.subgroupOf H).Normal := Subgroup.normal_of_index_eq_two hN
-  set x : ↥H := ⟨g, hg⟩ with hx
-  have h2 : x ^ 2 ∈ N.subgroupOf H := by
-    have := Subgroup.pow_index_mem (N.subgroupOf H) x
-    rwa [hN] at this
-  obtain ⟨k, hk⟩ := hodd
-  have hord : orderOf x = 2 * k + 1 := by
-    rw [hx, Subgroup.orderOf_mk]
-    exact hk
-  have : x = (x ^ 2) ^ (k + 1) := by
-    have e : (x ^ 2) ^ (k + 1) = x ^ (2 * k + 1) * x := by
-      rw [← pow_mul, show 2 * (k + 1) = (2 * k + 1) + 1 by ring, pow_succ]
-    rw [e, ← hord, pow_orderOf_eq_one, one_mul]
-  have : x ∈ N.subgroupOf H := by
-    rw [this]
-    exact pow_mem h2 _
-  exact Subgroup.mem_subgroupOf.mp this
 
 end Basic
 
@@ -116,7 +82,7 @@ theorem torH_mem_Om (d : Fin r → Kˣ) : torH K A r d ∈ Om qA r := by
   have hQ := nondegenerate_polarBilin_quadTail (r := r) hreg
   have : Nontrivial ((Fin r ⊕ Fin r → K) × A) := nontrivial_tail (by omega)
   rw [Om_eq_omega hreg hr]
-  exact mem_of_odd_orderOf_of_relIndex_two (relIndex_omegaGroup (quadTail r qA) hQ)
+  exact mem_of_odd_of_relIndex_eq_two (relIndex_omegaGroup (quadTail r qA) hQ)
     (torH_mem_orth qA d) (odd_orderOf_torH d)
 
 theorem Tor_le_Om : Tor K A r ≤ Om qA r := by

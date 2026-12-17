@@ -12,16 +12,6 @@ open CFSG.Open CFSG.QuasithinUnique CFSG.Assembly.LowTwoRank
 
 variable {G : Type} [Group G] [Finite G] {T Mc M Z₁ Z₂ V₁ V₂ L : Subgroup G}
 
-theorem center_eq_bot_of_simple {Q : Type} [Group Q] (hs : IsSimpleGroup Q)
-    (hq : CFSG.IsQuasisimple Q) : Subgroup.center Q = ⊥ := by
-  rcases hs.eq_bot_or_eq_top_of_normal (Subgroup.center Q) with h | h
-  · exact h
-  · exfalso
-    have hsub : Subsingleton (Q ⧸ Subgroup.center Q) := by
-      rw [h]
-      exact QuotientGroup.subsingleton_quotient_top
-    exact (not_nontrivial_iff_subsingleton.mpr hsub) hq.2.1.toNontrivial
-
 omit [Finite G] in
 theorem exists_epi_of_center_bot {X : Type} [Group X] {L : Subgroup G}
     (hcen : Subgroup.center (LStar L) = ⊥)
@@ -50,7 +40,7 @@ theorem g1_le_normalizer
   · exfalso
     have hs : IsSimpleGroup (LStar L) :=
       CFSG.QuasithinUnique.Vol2Native.L122A.isSimpleGroup_of_a38Types hA
-    have hcen := center_eq_bot_of_simple hs hc.hL.quasi
+    have hcen := H13.A5.center_eq_bot_of_isSimple_of_isQuasisimple hs hc.hL.quasi
     rcases hD with h | h | h
     · obtain ⟨e⟩ : Nonempty ((LStar L ⧸ Subgroup.center (LStar L)) ≃* alternatingGroup (Fin 7)) := h
       exact a7NotA38Type_holds G L (exists_epi_of_center_bot hcen e) hA

@@ -2,18 +2,11 @@ module
 
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.U33.Outside.OutDefs
 public import Mathlib.GroupTheory.SpecificGroups.Quaternion
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
 namespace CFSG.OddStandard.SmallF3.HarrisU33.Outside
-
-lemma orderOf_eq_four {G : Type*} [Group G] {a : G} (ha4 : a ^ 4 = 1)
-    (ha2 : a ^ 2 ≠ 1) : orderOf a = 4 := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have h := orderOf_eq_prime_pow (x := a) (p := 2) (n := 1) (by simpa using ha2) (by
-    rw [show (2 : ℕ) ^ (1 + 1) = 4 by norm_num]
-    exact ha4)
-  simpa using h
 
 private noncomputable def zmod4Equiv {G : Type*} [Group G] (a : G)
     (hcard : Nat.card (Subgroup.zpowers a) = 4) :

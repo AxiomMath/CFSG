@@ -1,6 +1,9 @@
 module
 
 public import CFSG.Quasithin.EmptyFaithful.S151Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Shared.GroupTheory.ElementaryAbelianTransport_2
+import CFSG.Shared.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -18,18 +21,18 @@ theorem lemma_15_1_6 {T Mc M : Subgroup G} (h : quasithinQTFE14Cat G T Mc) (hM :
   have hMT : InM T M := hM.1.1
   have hTM : T ≤ M := hMT.2
   have hVn : M ≤ Subgroup.normalizer (V154 T Mc M : Set G) := le_normalizer_V154 T Mc M
-  have hVT : V154 T Mc M ≤ T := (V154_le_VZ T Mc M).trans (isTwoReducedIn_VZ h hMT).2
+  have hVT : V154 T Mc M ≤ T := (V154_le_VZ T Mc M).trans (s14118_isTwoReducedIn h hMT).2
   have hVelem : IsElemAbelian 2 (V154 T Mc M) :=
-    isElemAbelian_mono151 (V154_le_VZ T Mc M) (isElemAbelian_VZ h hMT)
+    HardMathSupport.Solomon.Proving.isElemAbelian_two_of_le (V154_le_VZ T Mc M) (isElemAbelian_VZ h hMT)
   have hTC : T ≤ M ⊓ Subgroup.centralizer (quasithinOmegaOneCenter T : Set G) :=
     le_inf hTM fun t ht => Subgroup.mem_centralizer_iff.mpr fun z hz =>
-      (Subgroup.mem_centralizer_iff.mp (quasithinOmegaOneCenter_le_center T hz).2 t ht).symm
+      (Subgroup.mem_centralizer_iff.mp (SzF53B2.B2Base.zb_le_S T hz).2 t ht).symm
   have hPn : M ≤ Subgroup.normalizer (preOn M (V154 T Mc M) N : Set G) :=
     le_normalizer_preOn hVn hNnorm
   have hDC : M ⊓ Subgroup.centralizer (quasithinOmegaOneCenter T : Set G) ≤
       Subgroup.normalizer ((M ⊓ Subgroup.centralizer (quasithinOmegaOneCenter T : Set G) ⊓
         preOn M (V154 T Mc M) N : Subgroup G) : Set G) :=
-    le_normalizer_inf151 Subgroup.le_normalizer (inf_le_left.trans hPn)
+    le_normalizer_inf' Subgroup.le_normalizer (inf_le_left.trans hPn)
   have key : M ⊓ Subgroup.centralizer (quasithinOmegaOneCenter T : Set G) ⊓
       preOn M (V154 T Mc M) N ≤ Subgroup.centralizer (V154 T Mc M : Set G) := by
     by_contra hnot
@@ -39,7 +42,7 @@ theorem lemma_15_1_6 {T Mc M : Subgroup G} (h : quasithinQTFE14Cat G T Mc) (hM :
     have hDbar : autOn (M ⊓ Subgroup.centralizer (quasithinOmegaOneCenter T : Set G) ⊓
         preOn M (V154 T Mc M) N) (V154 T Mc M) ≤ N := by
       intro a ha
-      obtain ⟨x, hxN, hxD, rfl⟩ := mem_autOn_iff_exists.mp ha
+      obtain ⟨x, hxN, hxD, rfl⟩ := FLc.mem_autOn_iff.mp ha
       obtain ⟨-, hxN', hxL⟩ := mem_preOn.mp (Subgroup.mem_inf.mp hxD).2
       exact hxL
     have hodd : Odd (Nat.card (autOn (M ⊓ Subgroup.centralizer
@@ -54,7 +57,7 @@ theorem lemma_15_1_6 {T Mc M : Subgroup G} (h : quasithinQTFE14Cat G T Mc) (hM :
       Subgroup.le_normalizer_iff_commutator_le_left.mp hDV
     have hTW : T ≤ Subgroup.normalizer ((⁅V154 T Mc M, M ⊓ Subgroup.centralizer
         (quasithinOmegaOneCenter T : Set G) ⊓ preOn M (V154 T Mc M) N⁆ : Subgroup G) : Set G) :=
-      fun t ht => A4.mem_normalizer_commutator (hVn (hTM ht)) (hDC (hTC ht))
+      fun t ht => mem_normalizer_commutator' (hVn (hTM ht)) (hDC (hTC ht))
     obtain ⟨z, hzW, hz1, hzZ⟩ := exists_ne_one_mem_omegaOneCenter_of_normalized h.sylow.1
       (hWV.trans hVT) hW1 hTW
     have hzC : z ∈ Subgroup.centralizer ((M ⊓ Subgroup.centralizer
@@ -73,7 +76,7 @@ theorem lemma_15_1_6 {T Mc M : Subgroup G} (h : quasithinQTFE14Cat G T Mc) (hM :
   refine oTwoUpper_le_of_pow_mem fun x hx => ?_
   have hxN : x ∈ Subgroup.normalizer (V154 T Mc M : Set G) := hVn hx.1
   have hxbar : conjAct (V154 T Mc M) ⟨x, hxN⟩ ∈ autOn M (V154 T Mc M) :=
-    mem_autOn_iff_exists.mpr ⟨x, hxN, hx.1, rfl⟩
+    FLc.mem_autOn_iff.mpr ⟨x, hxN, hx.1, rfl⟩
   obtain ⟨k, hk⟩ := hN2 _ hxbar
   refine ⟨k, ?_⟩
   have hyC : x ^ 2 ^ k ∈ M ⊓ Subgroup.centralizer (quasithinOmegaOneCenter T : Set G) :=

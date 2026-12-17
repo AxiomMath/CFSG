@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.StandardType.GGSporKF1F4At
 import CFSG.LocalAnalysis.StandardType.GGSporKBMTransportA
 import CFSG.Fischer.Classification.Recognition.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -10,20 +11,6 @@ namespace CFSG.StandardType.SporadicShape
 
 open CFSG CFSG.StandardType CFSG.Assembly
 open scoped commutatorElement
-
-private theorem gkj_map_centralizer_subgroup {G G' : Type} [Group G] [Group G'] (e : G ≃* G')
-    (Q : Subgroup G) :
-    Subgroup.map e.toMonoidHom (Subgroup.centralizer (Q : Set G)) =
-      Subgroup.centralizer (Subgroup.map e.toMonoidHom Q : Set G') := by
-  refine le_antisymm (Subgroup.map_centralizer_le_centralizer_image _ e.toMonoidHom) ?_
-  intro y hy
-  rw [Subgroup.mem_map]
-  refine ⟨e.symm y, ?_, e.apply_symm_apply y⟩
-  rw [Subgroup.mem_centralizer_iff] at hy ⊢
-  intro s hs
-  apply e.injective
-  rw [map_mul, map_mul, e.apply_symm_apply]
-  exact hy (e s) ⟨s, hs, rfl⟩
 
 private theorem gkj_F1At_map {K K' : Type} [Group K] [Finite K] [Group K'] [Finite K']
     (p : ℕ) (e : K ≃* K') {x : K} (h : BMPCentralF1At p x) : BMPCentralF1At p (e x) := by
@@ -35,13 +22,13 @@ private theorem gkj_F1At_map {K K' : Type} [Group K] [Finite K] [Group K'] [Fini
     exact Subgroup.mem_map.mpr ⟨x, hxQ, rfl⟩
   · rw [hQ, ← Subgroup.map_commutator (BMOpCent p x) (BMOpCent p x) e.toMonoidHom,
       hcomm, MonoidHom.map_zpowers, MulEquiv.coe_toMonoidHom]
-  · rw [hQ, ← gkj_map_centralizer_subgroup e (BMOpCent p x),
+  · rw [hQ, ← map_centralizer_subgroup e (BMOpCent p x),
       ← Subgroup.map_inf (BMOpCent p x) (Subgroup.centralizer (BMOpCent p x : Set K))
         e.toMonoidHom e.injective, hcen, MonoidHom.map_zpowers, MulEquiv.coe_toMonoidHom]
   · have hmono := Subgroup.map_mono (f := e.toMonoidHom) hle
     rw [Subgroup.map_inf _ _ e.toMonoidHom e.injective,
-      CFSG.Fischer.Classification.Recognition.map_centralizer_singleton e x,
-      gkj_map_centralizer_subgroup e (BMOpCent p x), ← hQ] at hmono
+      Walter.map_centralizer_singleton_mulEquiv e x,
+      map_centralizer_subgroup e (BMOpCent p x), ← hQ] at hmono
     exact hmono
 
 private theorem gkj_F4At_map {K K' : Type} [Group K] [Finite K] [Group K'] [Finite K']
@@ -58,12 +45,12 @@ private theorem gkj_F4At_map {K K' : Type} [Group K] [Finite K] [Group K'] [Fini
       exact hN'le
     have h2 : N ≤ Subgroup.comap e.toMonoidHom (Subgroup.centralizer ({e x} : Set K')) :=
       (Subgroup.map_le_iff_le_comap (f := e.toMonoidHom)).mp h1
-    rwa [← CFSG.Fischer.Classification.Recognition.map_centralizer_singleton e x,
+    rwa [← Walter.map_centralizer_singleton_mulEquiv e x,
       Subgroup.comap_map_eq_self_of_injective e.injective] at h2
   have hNnormal : ∀ g ∈ Subgroup.centralizer ({x} : Set K), ∀ n ∈ N, g * n * g⁻¹ ∈ N := by
     intro g hg n hn
     have hg' : e g ∈ Subgroup.centralizer ({e x} : Set K') := by
-      rw [← CFSG.Fischer.Classification.Recognition.map_centralizer_singleton e x]
+      rw [← Walter.map_centralizer_singleton_mulEquiv e x]
       exact Subgroup.mem_map.mpr ⟨g, hg, rfl⟩
     have hn' : e n ∈ N' := hn
     have hstep := hN'normal (e g) hg' (e n) hn'
@@ -109,12 +96,6 @@ private theorem gkj_zpowers_pow_eq {K : Type} [Group K] [Finite K] {p : ℕ} (hp
   refine Subgroup.eq_of_le_of_card_ge hle ?_
   rw [Nat.card_zpowers, Nat.card_zpowers, hord, ht]
 
-private theorem gkj_centralizer_eq_of_zpowers_eq {K : Type} [Group K] {a b : K}
-    (h : Subgroup.zpowers a = Subgroup.zpowers b) :
-    Subgroup.centralizer ({a} : Set K) = Subgroup.centralizer ({b} : Set K) := by
-  rw [← Subgroup.centralizer_closure ({a} : Set K), ← Subgroup.centralizer_closure ({b} : Set K),
-    ← Subgroup.zpowers_eq_closure, ← Subgroup.zpowers_eq_closure, h]
-
 private theorem gkj_bmOpCent_congr {K : Type} [Group K] (p : ℕ) {a b : K}
     (h : Subgroup.centralizer ({a} : Set K) = Subgroup.centralizer ({b} : Set K)) :
     BMOpCent p a = BMOpCent p b := by
@@ -126,7 +107,7 @@ private theorem gkj_At_of_pow {K : Type} [Group K] [Finite K] {p : ℕ} (hp : p.
     (h14 : BMPCentralF1At p t ∧ BMPCentralF4At p t) :
     BMPCentralF1At p (t ^ k) ∧ BMPCentralF4At p (t ^ k) := by
   have hz := gkj_zpowers_pow_eq hp ht hk
-  have hC := gkj_centralizer_eq_of_zpowers_eq hz
+  have hC := centralizer_singleton_eq_of_zpowers_eq hz
   have hQ := gkj_bmOpCent_congr p hC
   obtain ⟨⟨h1, h2, h3, h4⟩, h5⟩ := h14
   refine ⟨⟨?_, ?_, ?_, ?_⟩, ?_⟩

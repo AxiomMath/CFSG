@@ -23,14 +23,6 @@ namespace CT
 theorem rankOne_le_leviC (i : Fin m) : rankOne D.rootGroup (e i) ≤ leviC D e :=
   rankOne_le_levi D.rootGroup (Finset.mem_image_of_mem e (Finset.mem_univ i))
 
-theorem rootGroup_single_le_leviC (i : Fin m) :
-    D.rootGroup (Pi.single (e i) 1) ≤ leviC D e :=
-  le_sup_left.trans (rankOne_le_leviC i)
-
-theorem rootGroup_neg_single_le_leviC (i : Fin m) :
-    D.rootGroup (-Pi.single (e i) 1) ≤ leviC D e :=
-  le_sup_right.trans (rankOne_le_leviC i)
-
 include he in
 theorem ext_neg_single (i : Fin m) : ext e (-Pi.single i 1) = -Pi.single (e i) 1 := by
   have h := ext_smul he (-1) (Pi.single i 1)
@@ -50,7 +42,7 @@ theorem rankOne_eq (i : Fin m) :
     rankOne X i = (rankOne D.rootGroup (e i)).subgroupOf (leviC D e) := by
   unfold rankOne
   rw [hX, hX, ext_single he, ext_neg_single he,
-    Subgroup.subgroupOf_sup (rootGroup_single_le_leviC i) (rootGroup_neg_single_le_leviC i)]
+    Subgroup.subgroupOf_sup (SE.rootGroup_single_le i) (SE.rootGroup_neg_single_le i)]
 
 include he hX in
 theorem iSup_rankOne_eq_top : ⨆ i : Fin m, rankOne X i = ⊤ := by

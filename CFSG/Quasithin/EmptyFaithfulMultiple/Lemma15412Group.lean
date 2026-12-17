@@ -3,6 +3,9 @@ module
 public import CFSG.Quasithin.EmptyFaithfulMultiple.Statements
 public import CFSG.Quasithin.Background.F6Basic
 public import CFSG.Quasithin.Background.B2FactorizationBridge
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Mathlib.GroupTheory.Index
+import CFSG.Shared.Quasithin.Background.A4Defs
 
 public section
 
@@ -15,66 +18,20 @@ open scoped Pointwise
 
 variable {G : Type*} [Group G]
 
-theorem mem_sup_iff_exists_mul {Y T : Subgroup G} (hTY : T ≤ Subgroup.normalizer (Y : Set G))
-    {x : G} : x ∈ Y ⊔ T ↔ ∃ y ∈ Y, ∃ t ∈ T, x = y * t := by
-  have h : ((Y ⊔ T : Subgroup G) : Set G) = (Y : Set G) * (T : Set G) :=
-    Subgroup.coe_mul_of_right_le_normalizer_left Y T hTY
-  constructor
-  · intro hx
-    have hx' : x ∈ ((Y ⊔ T : Subgroup G) : Set G) := hx
-    rw [h] at hx'
-    obtain ⟨y, hy, t, ht, rfl⟩ := Set.mem_mul.mp hx'
-    exact ⟨y, hy, t, ht, rfl⟩
-  · rintro ⟨y, hy, t, ht, rfl⟩
-    exact Subgroup.mul_mem_sup hy ht
-
-theorem card_sup_mul_card_inf [Finite G] {Y T : Subgroup G}
-    (hTY : T ≤ Subgroup.normalizer (Y : Set G)) :
-    Nat.card ↥(Y ⊔ T) * Nat.card ↥(Y ⊓ T) = Nat.card Y * Nat.card T := by
-  have h1 := B2F.relIndex_sup_eq_of_le_normalizer' hTY
-  have h2 := Subgroup.relIndex_mul_card Y (T ⊔ Y)
-  have h3 := Subgroup.relIndex_mul_card Y T
-  have h4 : Y ⊓ (T ⊔ Y) = Y := inf_of_le_left le_sup_right
-  rw [h4, h1] at h2
-  rw [sup_comm] at h2
-  rw [← h2, ← h3, inf_comm]
-  ring
-
-theorem relIndex_sup_eq [Finite G] {Y T : Subgroup G}
-    (hTY : T ≤ Subgroup.normalizer (Y : Set G)) :
-    T.relIndex (Y ⊔ T) = (Y ⊓ T).relIndex Y := by
-  have e1 := card_sup_mul_card_inf hTY
-  have e2 := Subgroup.relIndex_mul_card T (Y ⊔ T)
-  rw [inf_eq_left.2 le_sup_right] at e2
-  have e3 := Subgroup.relIndex_mul_card (Y ⊓ T) Y
-  rw [inf_eq_left.2 inf_le_left] at e3
-  have hpos : 0 < Nat.card ↥(Y ⊓ T) := Nat.card_pos
-  have hposT : 0 < Nat.card T := Nat.card_pos
-  have key : T.relIndex (Y ⊔ T) * Nat.card T * Nat.card ↥(Y ⊓ T) =
-      (Y ⊓ T).relIndex Y * Nat.card ↥(Y ⊓ T) * Nat.card T := by
-    rw [e2, e1, e3]
-  have key' : T.relIndex (Y ⊔ T) * (Nat.card T * Nat.card ↥(Y ⊓ T)) =
-      (Y ⊓ T).relIndex Y * (Nat.card T * Nat.card ↥(Y ⊓ T)) := by
-    calc T.relIndex (Y ⊔ T) * (Nat.card T * Nat.card ↥(Y ⊓ T))
-        = T.relIndex (Y ⊔ T) * Nat.card T * Nat.card ↥(Y ⊓ T) := by ring
-      _ = (Y ⊓ T).relIndex Y * Nat.card ↥(Y ⊓ T) * Nat.card T := key
-      _ = (Y ⊓ T).relIndex Y * (Nat.card T * Nat.card ↥(Y ⊓ T)) := by ring
-  exact Nat.eq_of_mul_eq_mul_right (Nat.mul_pos hposT hpos) key'
-
 theorem oTwoUpper_sup_eq [Finite G] {T Y : Subgroup G} (hT : IsPGroup 2 T)
     (hTY : T ≤ Subgroup.normalizer (Y : Set G)) (hY : Y = oTwoUpper Y) :
     oTwoUpper (Y ⊔ T) = Y := by
   refine (eq_oTwoUpper_of_pow_mem le_sup_left (fun x hx => ?_) hY).symm
-  obtain ⟨y, hy, t, ht, rfl⟩ := (mem_sup_iff_exists_mul hTY).mp hx
+  obtain ⟨y, hy, t, ht, rfl⟩ := (SignalizerFunctorTheorem.McBride.Near.mem_sup_iff_mul_of_le_normalizer' hTY).mp hx
   obtain ⟨j, hj⟩ := hT ⟨t, ht⟩
   have hj' : t ^ 2 ^ j = 1 := congrArg Subtype.val hj
-  obtain ⟨y', hy', hpow⟩ := A4.exists_pow_mul_eq hy (hTY ht) (2 ^ j)
+  obtain ⟨y', hy', hpow⟩ := GroupTheory.CoprimeActionSupport.exists_pow_eq_mul_pow hy (hTY ht) (2 ^ j)
   exact ⟨j, by rw [hpow, hj', mul_one]; exact hy'⟩
 
 theorem twoResidual_sup_eq [Finite G] {T Y : Subgroup G} (hT : IsPGroup 2 T)
     (hTY : T ≤ Subgroup.normalizer (Y : Set G)) (hY : Y = oTwoUpper Y) :
     twoResidual (Y ⊔ T) = Y := by
-  rw [F6.twoResidual_eq_oTwoUpper, oTwoUpper_sup_eq hT hTY hY]
+  rw [H13.twoResidual_eq_oTwoUpper_bridge, oTwoUpper_sup_eq hT hTY hY]
 
 theorem isMaxSubgroupIn_sup {Y T P : Subgroup G} (hTY : T ≤ Subgroup.normalizer (Y : Set G))
     (hP : Y ⊓ T = P) (hYT : ¬ Y ≤ T)
@@ -87,12 +44,12 @@ theorem isMaxSubgroupIn_sup {Y T P : Subgroup G} (hTY : T ≤ Subgroup.normalize
     rw [← hP]
     exact le_inf (inf_le_right.trans hTK') inf_le_left
   have hTN : T ≤ Subgroup.normalizer ((K ⊓ Y : Subgroup G) : Set G) :=
-    B2F.le_normalizer_inf (hTK'.trans Subgroup.le_normalizer) hTY
+    LocalAnalysis.SteinbergBV.ConstantRank.le_normalizer_inf (hTK'.trans Subgroup.le_normalizer) hTY
   rcases hirr (K ⊓ Y) hPK inf_le_right hTN with h | h
   · exfalso
     apply hTK.ne'
     refine le_antisymm (fun k hk => ?_) hTK'
-    obtain ⟨y, hy, t, ht, rfl⟩ := (mem_sup_iff_exists_mul hTY).mp (hKH hk)
+    obtain ⟨y, hy, t, ht, rfl⟩ := (SignalizerFunctorTheorem.McBride.Near.mem_sup_iff_mul_of_le_normalizer' hTY).mp (hKH hk)
     have hyK : y ∈ K := by
       have := K.mul_mem hk (K.inv_mem (hTK' ht))
       simpa using this

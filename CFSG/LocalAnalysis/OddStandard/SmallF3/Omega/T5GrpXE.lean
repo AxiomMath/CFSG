@@ -36,11 +36,6 @@ private lemma commutator_sup_center_le {G : Type*} [Group G] (X Z : Subgroup G)
   rw [hcomm]
   exact Subgroup.commutator_le_self X (Subgroup.commutator_mem_commutator hx1 hx2)
 
-theorem t5_layer_perfect (C : Subgroup A) :
-    Group.IsPerfect ↥(CFSG.inSubgroup CFSG.layer C) := by
-  have h : Group.IsPerfect ↥(CFSG.layer ↥C) := CFSG.LocalCores.layer_isPerfect
-  exact h.map C.subtype
-
 theorem t5_xout_eq_layer [Finite A] (f : A →* B) {t : A} (ht : t ∈ Subgroup.center A)
     (ht2 : t * t = 1) (hker : f.ker ≤ Subgroup.zpowers t) {C : Subgroup A} (_htC : t ∈ C)
     (h : (twoPrimeRes (twoRes C)).map f = (CFSG.inSubgroup CFSG.layer C).map f) :
@@ -84,13 +79,13 @@ theorem t5_xout_eq_layer [Finite A] (f : A →* B) {t : A} (ht : t ∈ Subgroup.
       ⟨x, hxX, x⁻¹ * e, hker hkerx, by group⟩
   have hYX : ⁅X ⊔ Z, X ⊔ Z⁆ ≤ X := commutator_sup_center_le X Z hZc
   have hEX : E ≤ X := by
-    have hperf : ⁅E, E⁆ = E := Subgroup.isPerfect_iff.mp (t5_layer_perfect C)
+    have hperf : ⁅E, E⁆ = E := Subgroup.isPerfect_iff.mp (RankThree.PartTwo.Sec21.Item21Res7Proof.isPerfect_inSubgroup_layer C)
     calc E = ⁅E, E⁆ := hperf.symm
       _ ≤ ⁅X ⊔ Z, X ⊔ Z⁆ := Subgroup.commutator_mono hEXZ hEXZ
       _ ≤ X := hYX
   suffices hXle : X ≤ E by exact le_antisymm hXle hEX
   by_contra hne
-  obtain ⟨x, hxX, hxE⟩ := IsConcreteLE.not_le_iff_exists.mp hne
+  obtain ⟨x, hxX, hxE⟩ := not_le_iff_exists_mem_notMem.mp hne
   obtain ⟨e, heE, z, hzZ, hez⟩ :=
     (Subgroup.mem_sup_of_normal_right (s := E) (t := Z)).mp (hXEZ hxX)
   have hx_et : x = e * t := by

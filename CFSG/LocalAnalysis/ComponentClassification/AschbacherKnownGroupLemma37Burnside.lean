@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentClassification.AschbacherKnownGroupLemma37Components
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
 
 public section
 
@@ -67,7 +69,7 @@ theorem conj_eq_of_odd {S : Subgroup G} (hSab : ∀ a ∈ S, ∀ b ∈ S, a * b 
 
 theorem mem_sup_involution {a e : G} (he2 : e ^ 2 = 1) (hae : a * e = e * a) {g : G} :
     g ∈ zpowers a ⊔ zpowers e ↔ g ∈ zpowers a ∨ e⁻¹ * g ∈ zpowers a := by
-  refine mem_sup_zpowers_iff (mem_normalizer_of_comm fun h hh => ?_)
+  refine mem_sup_zpowers_iff (mem_normalizer_of_commutes fun h hh => ?_)
     (by rw [he2]; exact one_mem _)
   obtain ⟨k, rfl⟩ := mem_zpowers_iff.1 hh
   exact ((Commute.zpow_left hae k)).eq.symm
@@ -193,7 +195,7 @@ theorem not_abelian_sylow_cyclic_times_two [Finite G] {A : Subgroup G} [Group.Is
       have hQ := S₀.isPGroup.to_sup_of_normal_left' hp hle
       have heq : T ⊔ zpowers (g ^ β) = T := S₀.maximal_isPGroup.eq_of_ge hQ le_sup_left
       rw [← heq]
-      exact mem_sup_right (mem_zpowers _)
+      exact Subgroup.mem_sup_right (mem_zpowers _)
     set h : G := (g : G) ^ 2 ^ α with hh
     have hhβ : h ^ β = 1 := by
       rw [hh, ← pow_mul, ← hαβ, ← Subgroup.coe_pow, pow_orderOf_eq_one]

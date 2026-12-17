@@ -3,6 +3,12 @@ module
 public import CFSG.Quasithin.EmptyFaithfulMultiple.Lemma15412Blocks
 public import CFSG.Quasithin.Background.A4Aut
 public import CFSG.Quasithin.Background.A4Local
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.GroupTheory.ElemAbelianClosure
+import CFSG.GroupTheory.ElementaryAbelianTransport
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Shared.Mathlib.GroupTheory.Index_4
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
 
 public section
 
@@ -71,12 +77,8 @@ theorem eq_oTwoUpper_preI [Finite G] {Y : Subgroup G} (hYM : Y ≤ M) (hY : Y = 
   obtain ⟨y, hy, c, hc, rfl⟩ := exists_mul_of_mem_preI hV hMN hYM hx
   obtain ⟨k, hk⟩ := h2 ⟨c, hc⟩
   have hk' : c ^ 2 ^ k = 1 := congrArg Subtype.val hk
-  obtain ⟨y', hy', hpow⟩ := A4.exists_pow_mul_eq hy (hC hc) (2 ^ k)
+  obtain ⟨y', hy', hpow⟩ := GroupTheory.CoprimeActionSupport.exists_pow_eq_mul_pow hy (hC hc) (2 ^ k)
   exact ⟨k, by rw [hpow, hk', mul_one]; exact hy'⟩
-
-theorem oTwoUpper_eq_self {K : Type*} [Group K] {D : Subgroup K}
-    (hD : ∀ x ∈ D, Odd (orderOf x)) : oTwoUpper D = D :=
-  le_antisymm (oTwoUpper_le D) fun x hx => mem_oTwoUpper_of_odd hx (hD x hx)
 
 @[expose] noncomputable def psi (D : Subgroup (MulAut (IntMod V hV))) : Subgroup G :=
   oTwoUpper (preI hV M hMN D)
@@ -86,7 +88,7 @@ theorem psi_le (D : Subgroup (MulAut (IntMod V hV))) : psi hV hMN D ≤ M :=
 
 theorem psi_eq_oTwoUpper (D : Subgroup (MulAut (IntMod V hV))) :
     psi hV hMN D = oTwoUpper (psi hV hMN D) :=
-  (A4.oTwoUpper_oTwoUpper _).symm
+  (Vol2.Ch10.SecB.oTwoUpper_oTwoUpper' _).symm
 
 theorem autI_psi [Finite G] {D : Subgroup (MulAut (IntMod V hV))} (hDM : D ≤ autI hV M)
     (hD : ∀ x ∈ D, Odd (orderOf x)) : autI hV (psi hV hMN D) = D := by
@@ -174,7 +176,7 @@ theorem pCoreOf_eq_inf_centralizer [Finite G] {V Y : Subgroup G} (hV : IsElemAbe
       have h2' : 2 ∣ Nat.card (autI hV Y) := (dvd_pow_self 2 (Nat.succ_ne_zero n)).trans hdvd
       exact (Nat.not_even_iff_odd.mpr hodd) (even_iff_two_dvd.mpr h2')
   · exact le_pCoreOf_of_le_normalizer 2 inf_le_left
-      (B2F.le_normalizer_inf Subgroup.le_normalizer (B2F.le_normalizer_centralizer hYV)) h2
+      (LocalAnalysis.SteinbergBV.ConstantRank.le_normalizer_inf Subgroup.le_normalizer (B6.le_normalizer_centralizer hYV)) h2
 
 theorem relIndex_pCoreOf_eq [Finite G] {V Y : Subgroup G} (hV : IsElemAbelian 2 V)
     (hYV : Y ≤ Subgroup.normalizer (V : Set G)) (hodd : Odd (Nat.card (autI hV Y)))
@@ -208,7 +210,7 @@ theorem blocks_card_le_two (B : E2.Blocks hV M 𝓗 I) (hred : IsTwoReducedIn M 
   have c12 : ∀ a ∈ Subgroup.zpowers f₁, ∀ b ∈ Subgroup.zpowers f₂, a * b = b * a :=
     fun a ha b hb' => hb.comm L₁ s₁ L₂ s₂ h12 a (hZ₁ ha) b (hZ₂ hb')
   have hZ12 : Nat.card ↥(Subgroup.zpowers f₁ ⊔ Subgroup.zpowers f₂) = 9 := by
-    have h := card_sup_mul_card_inf_of_commute c12
+    have h := card_sup_mul_card_inf_of_comm c12
     have hinf : Subgroup.zpowers f₁ ⊓ Subgroup.zpowers f₂ = ⊥ :=
       le_bot_iff.1 ((inf_le_inf hZ₁ hZ₂).trans (inf_eq_bot_of_ne hb s₁ s₂ h12).le)
     rw [hinf, Subgroup.card_bot, mul_one, Nat.card_zpowers, Nat.card_zpowers, h3₁, h3₂] at h
@@ -218,8 +220,8 @@ theorem blocks_card_le_two (B : E2.Blocks hV M 𝓗 I) (hred : IsTwoReducedIn M 
     intro a ha c hc
     have hN : Subgroup.zpowers f₂ ≤
         Subgroup.normalizer ((Subgroup.zpowers f₁ : Subgroup _) : Set (MulAut (IntMod V hV))) :=
-      E2.le_normalizer_of_commute fun b hb' a ha => (c12 a ha b hb').symm
-    obtain ⟨x, hx, y, hy, rfl⟩ := (mem_sup_iff_exists_mul hN).mp ha
+      shift_le_normalizer_of_comm fun b hb' a ha => (c12 a ha b hb').symm
+    obtain ⟨x, hx, y, hy, rfl⟩ := (SignalizerFunctorTheorem.McBride.Near.mem_sup_iff_mul_of_le_normalizer' hN).mp ha
     have e1 := hb.comm L₁ s₁ L₃ s₃ h13 x (hZ₁ hx) c (hZ₃ hc)
     have e2 := hb.comm L₂ s₂ L₃ s₃ h23 y (hZ₂ hy) c (hZ₃ hc)
     rw [mul_assoc, e2, ← mul_assoc, e1, mul_assoc]
@@ -235,7 +237,7 @@ theorem blocks_card_le_two (B : E2.Blocks hV M 𝓗 I) (hred : IsTwoReducedIn M 
     exact (inf_le_inf hZ₃ hle).trans (hb.inf_biSup_ne_eq_bot s₃).le
   have hcard : Nat.card ↥(Subgroup.zpowers f₁ ⊔ Subgroup.zpowers f₂ ⊔ Subgroup.zpowers f₃) =
       3 ^ 3 := by
-    have h := card_sup_mul_card_inf_of_commute c123
+    have h := card_sup_mul_card_inf_of_comm c123
     rw [hinf3, Subgroup.card_bot, mul_one, hZ12, Nat.card_zpowers, h3₃] at h
     rw [h]
     norm_num
@@ -244,8 +246,8 @@ theorem blocks_card_le_two (B : E2.Blocks hV M 𝓗 I) (hred : IsTwoReducedIn M 
     exact pow_orderOf_eq_one _
   have hel : IsElemAbelian 3 (Subgroup.zpowers f₁ ⊔ Subgroup.zpowers f₂ ⊔
       Subgroup.zpowers f₃) :=
-    isElemAbelian_sup (isElemAbelian_sup (isElemAbelian_zpowers (hp h3₁))
-      (isElemAbelian_zpowers (hp h3₂)) c12) (isElemAbelian_zpowers (hp h3₃)) c123
+    IsElemAbelian.sup_of_commute (IsElemAbelian.sup_of_commute (isElemAbelian_zpowers_of_pow_eq_one (hp h3₁))
+      (isElemAbelian_zpowers_of_pow_eq_one (hp h3₂)) c12) (isElemAbelian_zpowers_of_pow_eq_one (hp h3₃)) c123
   have hle : Subgroup.zpowers f₁ ⊔ Subgroup.zpowers f₂ ⊔ Subgroup.zpowers f₃ ≤ autI hV M :=
     sup_le (sup_le (hZ₁.trans (B.le_autI hL₁)) (hZ₂.trans (B.le_autI hL₂)))
       (hZ₃.trans (B.le_autI hL₃))
@@ -350,7 +352,7 @@ theorem conjAut_sup_zpowers (B : E2.Blocks hV M 𝓗 I) {L₁ L₂ : Subgroup (M
     ∀ g ∈ autI hV M, B1.conjAut g (Subgroup.zpowers f₁ ⊔ Subgroup.zpowers f₂) =
       Subgroup.zpowers f₁ ⊔ Subgroup.zpowers f₂ := by
   intro g hg
-  rw [conjAut_eq_map, Subgroup.map_sup, ← conjAut_eq_map, ← conjAut_eq_map]
+  rw [B3.conjAut_eq_map_conj, Subgroup.map_sup, ← B3.conjAut_eq_map_conj, ← B3.conjAut_eq_map_conj]
   rcases hI' _ (B.conjAut_mem hg hL₁) with h | h
   · have h' : B1.conjAut g L₂ = L₂ := (hI' _ (B.conjAut_mem hg hL₂)).resolve_left
       fun e => h12 (conjAut_injective g (h.trans e.symm))

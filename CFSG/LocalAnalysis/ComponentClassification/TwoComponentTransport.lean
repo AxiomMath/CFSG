@@ -31,7 +31,7 @@ theorem quasisimple_coreQuotient_of_equiv {G H : Type*} [Group G] [Group H]
     (equivalence : G ≃* H)
     (hquasisimple : IsQuasisimple (G ⧸ componentClassificationOddCore G)) :
     IsQuasisimple (H ⧸ componentClassificationOddCore H) := by
-  exact Components.quasisimple_of_equiv
+  exact Open.IsQuasisimple.of_mulEquiv
     (QuotientGroup.congr (componentClassificationOddCore G)
       (componentClassificationOddCore H) equivalence (OddCore.equiv_invariant equivalence)).symm
     hquasisimple
@@ -41,8 +41,8 @@ theorem of_overgroup {G : Type*} [Group G] [Finite G]
     (hle : component ≤ overgroup) :
     TwoComponents.IsTwoComponent (component.subgroupOf overgroup) := by
   apply (TwoComponentConvention.twoComponent_iff _).mpr
-  refine ⟨Components.chain_of_mathlib_subnormal
-    ((Components.mathlib_subnormal_of_chain hcomponent.1
+  refine ⟨IsSubnormal.of_mathlib
+    ((IsSubnormal.mathlib hcomponent.1
       Subgroup.IsSubnormal.top).subgroupOf), ?_, ?_⟩
   · exact residual_eq_top_of_equiv (Subgroup.subgroupOfEquivOfLe hle).symm
       (TwoComponentConvention.residual_eq_top_of_twoComponent hcomponent)
@@ -54,9 +54,9 @@ theorem of_subnormal_subgroup {G : Type*} [Group G] [Finite G]
     (component : Subgroup subgroup) (hcomponent : TwoComponents.IsTwoComponent component) :
     TwoComponents.IsTwoComponent (component.map subgroup.subtype) := by
   apply (TwoComponentConvention.twoComponent_iff _).mpr
-  refine ⟨Components.chain_of_mathlib_subnormal
-    ((Components.mathlib_subnormal_of_chain hcomponent.1 Subgroup.IsSubnormal.top).trans'
-      (Components.mathlib_subnormal_of_chain hsubnormal Subgroup.IsSubnormal.top)), ?_, ?_⟩
+  refine ⟨IsSubnormal.of_mathlib
+    ((IsSubnormal.mathlib hcomponent.1 Subgroup.IsSubnormal.top).trans'
+      (IsSubnormal.mathlib hsubnormal Subgroup.IsSubnormal.top)), ?_, ?_⟩
   · exact residual_eq_top_of_equiv
       (component.equivMapOfInjective subgroup.subtype subgroup.subtype_injective)
       (TwoComponentConvention.residual_eq_top_of_twoComponent hcomponent)
@@ -83,8 +83,8 @@ theorem equiv_iff {G H : Type*} [Group G] [Finite G] [Group H] [Finite H]
         exact ⟨equivalence element, ⟨element, hmem, rfl⟩,
           equivalence.symm_apply_apply element⟩
     refine ⟨?_, ?_, ?_⟩
-    · apply Components.chain_of_mathlib_subnormal
-      have hchain := (Components.mathlib_subnormal_of_chain hcomponent.1
+    · apply IsSubnormal.of_mathlib
+      have hchain := (IsSubnormal.mathlib hcomponent.1
         Subgroup.IsSubnormal.top).map (f := equivalence.symm.toMonoidHom)
           equivalence.symm.surjective
       rwa [hmap] at hchain
@@ -96,8 +96,8 @@ theorem equiv_iff {G H : Type*} [Group G] [Finite G] [Group H] [Finite H]
         (TwoComponents.quasisimple_quotient hcomponent)
   · intro hcomponent
     apply (TwoComponentConvention.twoComponent_iff _).mpr
-    refine ⟨Components.chain_of_mathlib_subnormal
-      ((Components.mathlib_subnormal_of_chain hcomponent.1
+    refine ⟨IsSubnormal.of_mathlib
+      ((IsSubnormal.mathlib hcomponent.1
         Subgroup.IsSubnormal.top).map equivalence.surjective), ?_, ?_⟩
     · exact residual_eq_top_of_equiv
         (component.equivMapOfInjective equivalence.toMonoidHom equivalence.injective)
@@ -115,14 +115,14 @@ theorem subgroupOf_iff {G : Type*} [Group G] [Finite G]
   let equivalence := Subgroup.subgroupOfEquivOfLe hle
   constructor
   · intro hcomponent
-    exact ⟨Components.mathlib_subnormal_of_chain hcomponent.1 Subgroup.IsSubnormal.top,
+    exact ⟨IsSubnormal.mathlib hcomponent.1 Subgroup.IsSubnormal.top,
       residual_eq_top_of_equiv equivalence
         (TwoComponentConvention.residual_eq_top_of_twoComponent hcomponent),
       quasisimple_coreQuotient_of_equiv equivalence
         (TwoComponents.quasisimple_quotient hcomponent)⟩
   · rintro ⟨hsubnormal, hgenerated, hquasisimple⟩
     exact (TwoComponentConvention.twoComponent_iff _).mpr
-      ⟨Components.chain_of_mathlib_subnormal hsubnormal,
+      ⟨IsSubnormal.of_mathlib hsubnormal,
         residual_eq_top_of_equiv equivalence.symm hgenerated,
         quasisimple_coreQuotient_of_equiv equivalence.symm hquasisimple⟩
 
@@ -161,3 +161,55 @@ theorem extend_nested {G : Type*} [Group G] [Finite G]
   exact hchain.trans (by intro element hmem; exact hcomponentSmaller hmem) hsmaller
 
 end CFSG.ComponentClassification.TwoComponentTransport
+
+end
+
+namespace CFSG.GH74.GLS.TwoThin
+open Subgroup
+open CFSG.ComponentClassification
+open CFSG.Open
+
+public theorem le_of_map_le_of_residual {Z H : Type*} [Group Z] [Finite Z] [Group H] [Finite H]
+    (q : Z →* H) (hq : Function.Surjective q) (hodd : Odd (Nat.card q.ker))
+    (X S : Subgroup Z) (hX : TwoResidual.subgroup ↥X = ⊤) (hS : IsSubnormal S ⊤)
+    (himages : X.map q ≤ S.map q) : X ≤ S := by
+  let image := S.map q
+  let preimage := image.comap q
+  let restriction : preimage →* image :=
+    (q.domRestrict preimage).codRestrict image fun element => element.property
+  have hsurjectiveRestriction : Function.Surjective restriction := by
+    intro element
+    obtain ⟨lift, hvalue⟩ := hq element.val
+    have hmem : lift ∈ preimage := by
+      change q lift ∈ image
+      rw [hvalue]
+      exact element.property
+    exact ⟨⟨lift, hmem⟩, Subtype.ext hvalue⟩
+  have hkernel : restriction.ker = (q.domRestrict preimage).ker := by
+    ext element
+    change restriction element = 1 ↔ q element.val = 1
+    exact ⟨fun hone => congrArg Subtype.val hone, fun hone => Subtype.ext hone⟩
+  have hoddRestriction : Odd (Nat.card restriction.ker) := by
+    rw [hkernel]
+    exact OddKernel.odd_card_restriction_kernel q hodd preimage
+  have hsubnormalLe : S ≤ preimage := Subgroup.le_comap_map q _
+  have hcovering : Function.Surjective (restriction.domRestrict (S.subgroupOf preimage)) := by
+    intro element
+    obtain ⟨lift, hmem, hvalue⟩ := Subgroup.mem_map.mp element.property
+    exact ⟨⟨⟨lift, hsubnormalLe hmem⟩, hmem⟩, Subtype.ext hvalue⟩
+  have hoddIndex := TwoResidual.odd_index_of_covering restriction hsurjectiveRestriction
+    hoddRestriction (S.subgroupOf preimage) hcovering
+  have hlocalChain : IsSubnormal (S.subgroupOf preimage) ⊤ :=
+    IsSubnormal.of_mathlib
+      ((IsSubnormal.mathlib hS Subgroup.IsSubnormal.top).subgroupOf)
+  have hresidual := TwoResidual.subnormal_contains_of_odd_index
+    (S.subgroupOf preimage) hlocalChain hoddIndex
+  have hXle : X ≤ preimage := Subgroup.map_le_iff_le_comap.mp himages
+  have hgenerated : TwoResidual.subgroup ↥(X.subgroupOf preimage) = ⊤ :=
+    TwoComponentTransport.residual_eq_top_of_equiv (Subgroup.subgroupOfEquivOfLe hXle).symm hX
+  have hmap := TwoResidual.map_le (X.subgroupOf preimage).subtype
+  rw [hgenerated] at hmap
+  intro element hmem
+  exact hresidual (hmap ⟨⟨⟨element, hXle hmem⟩, hmem⟩, Subgroup.mem_top _, rfl⟩)
+
+end CFSG.GH74.GLS.TwoThin

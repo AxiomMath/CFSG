@@ -4,6 +4,8 @@ public import CFSG.ClassicalInvolution.Q3.TL4ConnMu
 public import CFSG.ClassicalInvolution.Q3.TL4Conn274B
 public import CFSG.ClassicalInvolution.Q3.TL4Conn274A
 public import CFSG.Sporadic.Schreier.J4SSylowBase
+import CFSG.ClassicalInvolution.Q3.Q3CLFrame274
+import CFSG.Shared.LocalAnalysis.ComponentClassification.GeneralizedFitting
 
 public section
 
@@ -44,7 +46,7 @@ theorem center_genFittingFStar_le_of_selfGen (hd : TightDatum R S t) (hgen : Tig
     (Subgroup.center ↥(genFittingFStar Y)).map (genFittingFStar Y).subtype ≤
       Subgroup.center Y := by
   set F : Subgroup Y := genFittingFStar Y with hF
-  have hFn : F.Normal := genFittingFStar_normal Y
+  have hFn : F.Normal := Quasithin.G11.SzG11S.B5b.fstar_normal Y
   set Z : Subgroup Y := (Subgroup.center ↥F).map F.subtype with hZ
   have hZn : Z.Normal := by
     refine ⟨fun z hz y => ?_⟩
@@ -159,7 +161,7 @@ theorem tightC27_4R_of (h2 : TightC27_2R r n) (h4a : TightC27_4aR r n)
       ∃! c : Y ⧸ H274 (CoreAssembly.conjClass (tightCore Rd)) (tightCore Rd) z,
         (z * (g⁻¹ * z * g)) • c = c := by
     intro g hne hcomm
-    rcases isConj_or_mem_omegaNbr_gen hs.hyp hs.mem (hs.large.datum.aEmpty _ hs.mem)
+    rcases Q3CL.Frame.T8.isConj_or_mem_omegaNbr hs.hyp hs.mem (hs.large.datum.aEmpty _ hs.mem)
       hs.noTwins hz hne hcomm with hconj | hnbr
     · exact existsUnique_fixed_of_isConj hconj h1
     · have hb : IsUniqueInvolution (conjSub g⁻¹ (tightCore Rd)) (g⁻¹ * z * g) := by
@@ -168,7 +170,7 @@ theorem tightC27_4R_of (h2 : TightC27_2R r n) (h4a : TightC27_4aR r n)
       obtain ⟨S', R', T', W', hstd⟩ := TightLargeHypR.exists_std8 hs.large hnbr hb
       exact h4a Y Rd Sd z _ S' R' T' W' _ hstd hdisc
   obtain ⟨hFs, hFnab, hFc⟩ := TightLargeHypR.isSimpleGroup_genFittingFStar hs.large
-  have : (genFittingFStar Y).Normal := genFittingFStar_normal Y
+  have : (genFittingFStar Y).Normal := Quasithin.G11.SzG11S.B5b.fstar_normal Y
   have hTnab : ∃ x ∈ genFittingFStar Y, ∃ y ∈ genFittingFStar Y, x * y ≠ y * x := by
     obtain ⟨a, b, hab⟩ := hFnab
     exact ⟨a, a.2, b, b.2, fun h => hab (Subtype.ext h)⟩

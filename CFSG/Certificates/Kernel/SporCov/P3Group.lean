@@ -43,6 +43,8 @@ import Mathlib.Tactic.Polynomial.Basic
 import Mathlib.Tactic.ReduceModChar
 import Mathlib.Topology.Sheaves.Init
 import Std.Tactic.BVDecide.Normalize.Prop
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
 
 public section
 
@@ -61,22 +63,6 @@ structure P3Rel (p : ℕ) (g₁ g₂ z : G) : Prop where
   p₂ : ∃ e : ℕ, g₂ ^ p = z ^ e
 
 @[expose] def nf (g₁ g₂ z : G) (a b c : ℤ) : G := g₁ ^ a * g₂ ^ b * z ^ c
-
-theorem comm_of_mem_closure {s : Set G} (hs : ∀ a ∈ s, ∀ b ∈ s, a * b = b * a) :
-    ∀ x ∈ closure s, ∀ y ∈ closure s, x * y = y * x := by
-  have h1 : closure s ≤ centralizer s := by
-    rw [closure_le]
-    intro a ha
-    rw [SetLike.mem_coe, mem_centralizer_iff]
-    intro b hb
-    exact hs b hb a ha
-  intro x hx y hy
-  have h2 : closure s ≤ centralizer {x} := by
-    rw [closure_le]
-    intro a ha
-    rw [SetLike.mem_coe, mem_centralizer_singleton_iff]
-    exact mem_centralizer_iff.1 (h1 hx) a ha
-  exact (mem_centralizer_singleton_iff.1 (h2 hy)).symm
 
 theorem exists_inv_mod {p : ℕ} (hp : p.Prime) {b : ℤ} (hb : ¬ (p : ℤ) ∣ b) :
     ∃ u : ℕ, (p : ℤ) ∣ b * u - 1 := by
@@ -299,7 +285,7 @@ theorem z_mem_of_le [Finite G] (hp : p.Prime) (hz : z ≠ 1)
   set T := closure ((E : Set G) ∪ {z}) with hT
   have hzc := hR.le_centralizer
   have hTc : ∀ x ∈ T, ∀ y ∈ T, x * y = y * x := by
-    apply comm_of_mem_closure
+    apply GroupTheory.TwoWeights.closure_comm
     rintro a (ha | ha) b (hb | hb)
     · exact hEc a ha b hb
     · rw [Set.mem_singleton_iff] at hb

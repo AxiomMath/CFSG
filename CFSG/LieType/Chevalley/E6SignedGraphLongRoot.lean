@@ -2,6 +2,8 @@ module
 
 public import CFSG.LieType.Chevalley.E6SignedGraphFixed
 public import CFSG.LieType.Chevalley.E6SignedGraphRoots
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public noncomputable section
 
@@ -78,17 +80,6 @@ theorem commute_pinnedX_of_not_isRoot
   (simply_laced_root_commutator_unit TwistTag.E6.tag simplyLaced_E6 hα hβ hne hne').2 h K _
     (Subgroup.subset_closure ⟨c, rfl⟩) _ (Subgroup.subset_closure ⟨d, rfl⟩)
 
-theorem conj_commutatorElement {G : Type*} [Group G] (p g h : G) :
-    p * ⁅g, h⁆ * p⁻¹ = ⁅p * g * p⁻¹, p * h * p⁻¹⁆ := by
-  simp only [commutatorElement_def]
-  group
-
-theorem conj_eq_of_mul_eq {G : Type*} [Group G] {p g h : G} (e : g * h = h * g) :
-    p * g * p⁻¹ * (p * h * p⁻¹) = p * h * p⁻¹ * (p * g * p⁻¹) := by
-  calc p * g * p⁻¹ * (p * h * p⁻¹) = p * (g * h) * p⁻¹ := by group
-    _ = p * (h * g) * p⁻¹ := by rw [e]
-    _ = p * h * p⁻¹ * (p * g * p⁻¹) := by group
-
 end CFSG.LieType.Chevalley.E6SignedGraph
 
 namespace CFSG.LieType.Chevalley
@@ -133,7 +124,7 @@ theorem E6_signed_graph_long_root_two_commutator :
     rw [← pinnedX_single, hW K c, hr]
   have hPa : ∀ c : K, P * (n * xUnit TwistTag.E6.tag K ⟨2, by decide⟩ c * n⁻¹) * P⁻¹ =
       n * xUnit TwistTag.E6.tag K ⟨4, by decide⟩ c * n⁻¹ := fun c => by
-    rw [conj_mul_mul, hPn, conjP_xUnit, hp2, show P * n⁻¹ * P⁻¹ = (P * n * P⁻¹)⁻¹ by group, hPn]
+    rw [conj_mul3, hPn, conjP_xUnit, hp2, show P * n⁻¹ * P⁻¹ = (P * n * P⁻¹)⁻¹ by group, hPn]
   have hay : ∀ c d : K, ⁅n * xUnit TwistTag.E6.tag K ⟨2, by decide⟩ c * n⁻¹,
       yUnit TwistTag.E6.tag K ⟨2, by decide⟩ d⁆ =
         xUnit TwistTag.E6.tag K ⟨3, by decide⟩ (((κ * η : ℤ) : K) * c * d) := fun c d => by
@@ -145,7 +136,7 @@ theorem E6_signed_graph_long_root_two_commutator :
       yUnit TwistTag.E6.tag K ⟨4, by decide⟩ d⁆ =
         xUnit TwistTag.E6.tag K ⟨3, by decide⟩ (((κ * η : ℤ) : K) * c * d) := fun c d => by
     have h := congrArg (fun g => P * g * P⁻¹) (hay c d)
-    rwa [conj_commutatorElement, hPa, conjP_yUnit, hp2, conjP_xUnit, hp3] at h
+    rwa [conj_commutatorElement_eq, hPa, conjP_yUnit, hp2, conjP_xUnit, hp3] at h
   have haz : ∀ c d : K, n * xUnit TwistTag.E6.tag K ⟨2, by decide⟩ c * n⁻¹ *
       yUnit TwistTag.E6.tag K ⟨4, by decide⟩ d =
         yUnit TwistTag.E6.tag K ⟨4, by decide⟩ d *
@@ -157,7 +148,7 @@ theorem E6_signed_graph_long_root_two_commutator :
       yUnit TwistTag.E6.tag K ⟨2, by decide⟩ d =
         yUnit TwistTag.E6.tag K ⟨2, by decide⟩ d *
           (n * xUnit TwistTag.E6.tag K ⟨4, by decide⟩ c * n⁻¹) := fun c d => by
-    have h := conj_eq_of_mul_eq (p := P) (haz c d)
+    have h := rt_conj_comm (p := P) (haz c d)
     rwa [hPa, conjP_yUnit, hp4] at h
   have hva : ∀ c t : K, xUnit TwistTag.E6.tag K ⟨3, by decide⟩ t *
       (n * xUnit TwistTag.E6.tag K ⟨2, by decide⟩ c * n⁻¹) =
@@ -203,7 +194,7 @@ theorem E6_signed_graph_long_root_two_commutator :
       xUnit TwistTag.E6.tag K ⟨4, by decide⟩ c) * n⁻¹) * P⁻¹ =
         n * (xUnit TwistTag.E6.tag K ⟨2, by decide⟩ c * xUnit TwistTag.E6.tag K ⟨4, by decide⟩ c) *
           n⁻¹
-    rw [conj_mul_mul, hPn, show P * n⁻¹ * P⁻¹ = (P * n * P⁻¹)⁻¹ by group, hPn,
+    rw [conj_mul3, hPn, show P * n⁻¹ * P⁻¹ = (P * n * P⁻¹)⁻¹ by group, hPn,
       show P * (xUnit TwistTag.E6.tag K ⟨2, by decide⟩ c * xUnit TwistTag.E6.tag K ⟨4, by decide⟩ c)
         * P⁻¹ = (P * xUnit TwistTag.E6.tag K ⟨2, by decide⟩ c * P⁻¹) *
           (P * xUnit TwistTag.E6.tag K ⟨4, by decide⟩ c * P⁻¹) by group,
@@ -213,7 +204,7 @@ theorem E6_signed_graph_long_root_two_commutator :
       xUnit TwistTag.E6.tag K ⟨4, by decide⟩ c) * n⁻¹) * D⁻¹ =
         n * (xUnit TwistTag.E6.tag K ⟨2, by decide⟩ c * xUnit TwistTag.E6.tag K ⟨4, by decide⟩ c) *
           n⁻¹
-    rw [conj_mul_mul, hDn, show D * n⁻¹ * D⁻¹ = (D * n * D⁻¹)⁻¹ by group, hDn,
+    rw [conj_mul3, hDn, show D * n⁻¹ * D⁻¹ = (D * n * D⁻¹)⁻¹ by group, hDn,
       show D * (xUnit TwistTag.E6.tag K ⟨2, by decide⟩ c * xUnit TwistTag.E6.tag K ⟨4, by decide⟩ c)
         * D⁻¹ = (D * xUnit TwistTag.E6.tag K ⟨2, by decide⟩ c * D⁻¹) *
           (D * xUnit TwistTag.E6.tag K ⟨4, by decide⟩ c * D⁻¹) by group,

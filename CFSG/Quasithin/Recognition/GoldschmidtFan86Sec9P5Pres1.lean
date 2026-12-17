@@ -4,6 +4,7 @@ public import CFSG.Quasithin.Recognition.GoldschmidtFan86Sec9P5Alg6
 public import Mathlib.GroupTheory.Index
 public import CFSG.Quasithin.Recognition.GoldschmidtFan86Sec9P5Alg1c
 public import CFSG.Quasithin.Recognition.GoldschmidtFan86Sec9P5Alg2
+import CFSG.Mathlib.Data.Fin.Basic
 
 public section
 
@@ -53,7 +54,7 @@ theorem P5Ids.mem_of_gens (h : P5Ids w za y z xb t w2 ub zm ym za' e₁ e₂) {K
     t ∈ K ∧ w2 ∈ K ∧ ub ∈ K ∧ (∀ i, zm i ∈ K) ∧ (∀ i, ym i ∈ K) ∧ (∀ i, za' i ∈ K) := by
   have ht : t ∈ K := h.t_eq ▸ hy 0
   have hza' : ∀ i, za' i ∈ K := by
-    refine fin3_forall ?_ ?_ ?_
+    refine forall_fin_three ?_ ?_ ?_
     · rw [h.za0]; exact hza
     · rw [h.za1]; exact K.mul_mem (hz 2) hza
     · rw [h.za2]; exact hz 2
@@ -72,11 +73,11 @@ theorem P5Ids.mem_of_gens (h : P5Ids w za y z xb t w2 ub zm ym za' e₁ e₂) {K
       (K.pow_mem (hz 2) e₁)) (K.pow_mem hza e₂)
   · rw [h.ub_eq]
     exact K.mul_mem (K.mul_mem (hz 1) (hz 3)) hza
-  · refine fin3_forall ?_ ?_ ?_
+  · refine forall_fin_three ?_ ?_ ?_
     · rw [h.zm0]; exact hz 0
     · rw [h.zm1]; exact K.mul_mem (K.mul_mem (K.inv_mem ht) hzm2) ht
     · exact hzm2
-  · refine fin3_forall hym0 ?_ hym2
+  · refine forall_fin_three hym0 ?_ hym2
     rw [h.ym1]
     exact K.mul_mem hym0 hym2
 

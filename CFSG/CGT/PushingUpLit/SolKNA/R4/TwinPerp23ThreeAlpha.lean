@@ -1,6 +1,7 @@
 module
 
 public import CFSG.CGT.PushingUpLit.SolKNA.R4.TwinPerp23ThreeHyp
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -20,16 +21,6 @@ namespace Perp23
 namespace Three
 
 section Alpha
-
-theorem eq_one_of_sq_of_mem_odd {G : Type} [Group G] [Finite G] {O : Subgroup G}
-    (hO : Odd (Nat.card O)) {w : G} (hw : w ∈ O) (hw2 : w * w = 1) : w = 1 := by
-  have hdvd : orderOf w ∣ Nat.card O := Subgroup.orderOf_dvd_natCard O hw
-  have h2 : orderOf w ∣ 2 := orderOf_dvd_of_pow_eq_one (by rw [pow_two]; exact hw2)
-  rcases (Nat.dvd_prime Nat.prime_two).mp h2 with h | h
-  · exact orderOf_eq_one_iff.mp h
-  · exfalso
-    rw [h] at hdvd
-    exact (Nat.not_even_iff_odd.mpr hO) (even_iff_two_dvd.mpr hdvd)
 
 
 variable {r n : ℕ} {Y : Type} [Group Y] [Finite Y] {R : Subgroup Y} {S : Sylow 2 R} {t : Y}
@@ -77,15 +68,6 @@ theorem alpha_odd (he1 : d.D.ce ≠ 1) : Odd (Nat.card d.alpha) := by
     (t_ne_one d.D) d.u_ne_t
   exact (lemma54_odd_and_eq hH (d.pair_le (u_mem_bGrp d.D d.hc) (t_mem_bGrp d.D)) hut).1
 
-omit hH d in
-theorem mem_normalizer_alphaOf_of_mem_normalizer {G : Type} [Group G] {A : Subgroup G} {g : G}
-    (hg : g ∈ Subgroup.normalizer (A : Set G)) :
-    g ∈ Subgroup.normalizer (alphaOf A : Set G) := by
-  rw [mem_normalizer_iff_conjSub_eq] at hg ⊢
-  have := alphaOf_conjSub g A
-  rw [hg] at this
-  exact this.symm
-
 omit hH in
 theorem alphaOf_pair_comm {a b : Y} : alphaOf (Subgroup.closure ({a, b} : Set Y)) =
     alphaOf (Subgroup.closure ({b, a} : Set Y)) := by
@@ -127,8 +109,8 @@ theorem centralizer_u_le_normalizer (he1 : d.D.ce ≠ 1)
 omit hH in
 theorem r_mem_normalizer_alpha :
     d.D.F.ρ.r ∈ Subgroup.normalizer (d.alpha : Set Y) := by
-  apply mem_normalizer_alphaOf_of_mem_normalizer (A := Subgroup.closure ({d.D.u, t} : Set Y))
-  refine Two.mem_normalizer_closure_pair ?_ ?_
+  apply T3CII.alpha_normalizer (Z := Subgroup.closure ({d.D.u, t} : Set Y))
+  refine OddStandard.SmallF3.HarrisU33.S4A.mem_normalizer_closure_pair_of_conj_mem ?_ ?_
   · rw [d.D.r_u d.hc]
     exact Subgroup.mul_mem _ (Subgroup.subset_closure (by simp)) (Subgroup.subset_closure (by simp))
   · have hrt : d.D.F.ρ.r * t * d.D.F.ρ.r⁻¹ = t := by rw [d.D.r_t]; group
@@ -243,7 +225,7 @@ theorem centralizer_u_le_centralizer_ce (he1 : d.D.ce ≠ 1) (hα1 : d.alpha = �
             _ = w⁻¹ * d.D.ce * (w⁻¹ * d.D.ce) := by rw [hwe]
       _ = 1 := hsq
   have hw1 : w⁻¹ = 1 :=
-    eq_one_of_sq_of_mem_odd (odd_card_oddCoreIn _) hwO' hsq'
+    eq_one_of_sq_eq_one_of_mem_odd (odd_card_oddCoreIn _) hwO' hsq'
   rw [hw1, one_mul] at hconj
   calc ℓ * d.D.ce = (ℓ * d.D.ce * ℓ⁻¹) * ℓ := by group
     _ = d.D.ce * ℓ := by rw [hconj]
@@ -286,7 +268,7 @@ theorem centralizer_t_le_centralizer_ce (he1 : d.D.ce ≠ 1) (hα1 : d.alpha = �
         _ = v⁻¹ * d.D.u * (d.D.u * v⁻¹) := by group
         _ = v⁻¹ * d.D.u * (v⁻¹ * d.D.u) := by rw [hvu]
         _ = 1 := hsq
-    have hv1 : v⁻¹ = 1 := eq_one_of_sq_of_mem_odd (odd_card_oddCoreIn _) hvO' hsq'
+    have hv1 : v⁻¹ = 1 := eq_one_of_sq_eq_one_of_mem_odd (odd_card_oddCoreIn _) hvO' hsq'
     rw [hv1, one_mul] at hconj
     have hℓu : ℓ ∈ Subgroup.centralizer ({d.D.u} : Set Y) := by
       refine Subgroup.mem_centralizer_singleton_iff.mpr ?_

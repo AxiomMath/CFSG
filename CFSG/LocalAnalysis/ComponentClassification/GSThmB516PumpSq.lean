@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.ComponentClassification.GSThmB516PumpCore
 public import CFSG.LocalAnalysis.ComponentClassification.GSThmB516Over
 public import CFSG.LocalAnalysis.SeitzReduction.F4PilotBLiftGomi
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
 
 public section
 
@@ -13,13 +14,6 @@ open CFSG Subgroup CFSG.ComponentClassification.UnbalancedLayer
 namespace Pump516
 
 variable {Y : Type} [Group Y] [Finite Y]
-
-omit [Finite Y] in
-theorem mem_normalizer_inf {A B : Subgroup Y} {g : Y} (hA : g ∈ normalizer (A : Set Y))
-    (hB : g ∈ normalizer (B : Set Y)) : g ∈ normalizer ((A ⊓ B : Subgroup Y) : Set Y) := by
-  rw [mem_normalizer_iff] at hA hB ⊢
-  intro h
-  exact and_congr (hA h) (hB h)
 
 omit [Finite Y] in
 theorem centralizer_le_centralizer_sq (β : Y) :
@@ -48,13 +42,13 @@ theorem fixedLayer_sq_data {L J JB : Subgroup Y} {β t : Y} (hβ : ∃ n : ℕ, 
   set J' := GSLit.fixedLayer J (zpowers (β ^ 2)) with hJ'
   have hJq : IsQuasisimple (J ⧸ pPrimeCore 2 J) :=
     ((CatalogueBPrimeJoin.pComponent_subgroupOf_iff 2 J C hJLC).mp hJ).2.2
-  have hE2 := isPGroup_zpowers_of_pow hβ
+  have hE2 := LocalAnalysis.GLTheoremB.MovingAround.AltFacts2.isPGroup_zpowers_two hβ
   have hβE : zpowers β ≤ coreActionKernel J := zpowers_le.mpr hβJ
   have hγβ : zpowers (β ^ 2) ≤ zpowers β := zpowers_le.mpr (pow_mem (mem_zpowers β) 2)
   have hγE := hγβ.trans hβE
   have hγ2 := hE2.to_le hγβ
   set XJ := C ⊔ zpowers β with hXJ
-  have hβC : β ∈ normalizer (C : Set Y) := mem_normalizer_inf hN (le_normalizer hβt)
+  have hβC : β ∈ normalizer (C : Set Y) := LocalAnalysis.WeakClosure81.seven_twelve_root_mem_normalizer_inf hN (le_normalizer hβt)
   have hCXJ : C ≤ XJ := le_sup_left
   have hCn : (C.subgroupOf XJ).Normal :=
     (normal_subgroupOf_iff_le_normalizer hCXJ).mpr (sup_le le_normalizer (zpowers_le.mpr hβC))
@@ -106,7 +100,7 @@ theorem fixedLayer_sq_data {L J JB : Subgroup Y} {β t : Y} (hβ : ∃ n : ℕ, 
       show o ∈ (pPrimeCore 2 ↥J').map J'.subtype
       rw [hJ'O]
       exact mem_inf.mpr ⟨hoJ', ho⟩
-    exact mul_mem (mem_sup_left hy) (mem_sup_right hoO)
+    exact mul_mem (Subgroup.mem_sup_left hy) (Subgroup.mem_sup_right hoO)
   ·
     have hβz : β ∈ normalizer ((zpowers (β ^ 2) : Subgroup Y) : Set Y) :=
       centralizer_le_normalizer _ (by

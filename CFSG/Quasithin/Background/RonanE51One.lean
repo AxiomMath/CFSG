@@ -4,6 +4,7 @@ public import CFSG.Quasithin.Background.RonanE51Basic
 public import CFSG.Quasithin.Background.E2Basic
 public import CFSG.Quasithin.Background.E1Sec6
 public import CFSG.GroupTheory.Fitting.CharacteristicP
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
 
 public section
 
@@ -28,7 +29,7 @@ theorem inf_le_twoResidual_of_isPGroup {Λ : Type*} [Group Λ] [Finite Λ] {p : 
   intro x hx
   obtain ⟨a, ha⟩ := hN ⟨x, hx.2⟩
   obtain ⟨k, hk⟩ := twoResidual_isTwoQuotient S x hx.1
-  refine E1.mem_of_pow_mem_of_coprime (a := p ^ a) (b := 2 ^ k) ?_ ?_ hk
+  refine mem_of_pow_mem_of_pow_mem (a := p ^ a) (b := 2 ^ k) ?_ ?_ hk
   · exact Nat.Coprime.pow _ _ ((Nat.coprime_primes hp Nat.prime_two).2 hp2)
   · have : x ^ p ^ a = 1 := by simpa using congrArg Subtype.val ha
     rw [this]
@@ -54,7 +55,7 @@ theorem le_pCore_of_eOne {Γ : Type} [Group Γ] [Finite Γ] {B : Subgroup Γ} (h
       have hq : q ∈ E1.oTwoPTwo Γ p := by rw [h22]; exact Subgroup.mem_top q
       exact hq) x
     exact ⟨k, by rw [← map_pow]; exact hk⟩
-  have hO2 : CFSG.pCore 2 (Γ ⧸ Q) = ⊥ := VolI.E54.pCore_two_quotient_eq_bot
+  have hO2 : CFSG.pCore 2 (Γ ⧸ Q) = ⊥ := P1469Two.pCore_two_quotient_eq_bot'
   have hsolv₀ : Group.IsSolvable ↥P₀ := by
     have := hP₀p.isNilpotent
     infer_instance

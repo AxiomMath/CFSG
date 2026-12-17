@@ -1,6 +1,8 @@
 module
 
 public import CFSG.Monster.Existence.TwoPoint.ThreeIII
+import CFSG.Mathlib.Algebra.Group.Conj
+import CFSG.Shared.Sporadic.Th.Certificate
 
 public section
 
@@ -15,15 +17,12 @@ section General
 
 variable {G : Type} [Group G]
 
-theorem fd_isConj_mul_comm (a b : G) : IsConj (a * b) (b * a) :=
-  isConj_iff.2 ⟨b, by group⟩
-
 theorem fd_lieModel_cent2_inf_cent_of_conj (g α β γ α' β' γ' : G) (h1 : g * α * g⁻¹ = α')
     (h2 : g * β * g⁻¹ = β') (h3 : g * γ * g⁻¹ = γ')
     (h : CFSG.Blueprint.LieModel ↥(cent2 α β ⊓ cent γ) .PSp 4 2 1) :
     CFSG.Blueprint.LieModel ↥(cent2 α' β' ⊓ cent γ') .PSp 4 2 1 := by
   subst h1 h2 h3
-  exact CFSG.LieType.CurtisTits.lieModel_of_mulEquiv (cent2InfCentConjEquiv g α β γ) h
+  exact Blueprint.LieModel.of_mulEquiv (cent2InfCentConjEquiv g α β γ) h
 
 theorem fd_natCard_cent2_inf_cent_of_conj (g α β γ α' β' γ' : G) (h1 : g * α * g⁻¹ = α')
     (h2 : g * β * g⁻¹ = β') (h3 : g * γ * g⁻¹ = γ') :
@@ -55,7 +54,7 @@ theorem exists_fourD_delta
   have hG := gmsF1Type_MGriess_uncond
   obtain ⟨y, hy, -, -, -, h3A, h3C⟩ :=
     oddShapes_MGriess I hex hcard (natCard_cent_tGriess_of hA) hTh
-      CFSG.Monster.Existence.Compat.card_nativeTh exists_hn_two_point'
+      natCard_Th_eq_monsterThOrder exists_hn_two_point'
   have hsep := oddTypesSeparated_MGriess I (hy 0).1 (hy 0).2 (hy 1).1 (hy 1).2 h3A h3C
   have hKeq := fiK_eq_cent2_MGriess I hex hcard hA hTh
   obtain ⟨g, hg1, hg2⟩ := exists_conj_pair_of_isConj I hG hex hsep (α := fiBeta)
@@ -75,11 +74,11 @@ theorem exists_fourD_delta
   · have e : tGriess * (g⁻¹ * fiAlpha * g) = g⁻¹ * (fiBeta * fiAlpha) * g := by
       rw [← ht]; group
     rw [e]
-    exact (hback _).trans ((fd_isConj_mul_comm fiBeta fiAlpha).trans isConj_fiAlpha_mul_fiBeta)
+    exact (hback _).trans ((isConj_mul_comm fiBeta fiAlpha).trans isConj_fiAlpha_mul_fiBeta)
   · have e : uGriess * (g⁻¹ * fiAlpha * g) = g⁻¹ * (gammaZero * fiAlpha) * g := by
       rw [← hu]; group
     rw [e]
-    exact (hback _).trans ((fd_isConj_mul_comm gammaZero fiAlpha).trans
+    exact (hback _).trans ((isConj_mul_comm gammaZero fiAlpha).trans
       (isConj_fiAlpha_mul_gammaZero I hex hcard hA hTh))
   · refine fd_lieModel_cent2_inf_cent_of_conj g⁻¹ fiBeta gammaZero fiAlpha tGriess uGriess
       (g⁻¹ * fiAlpha * g) ht' hu' hδ' ?_

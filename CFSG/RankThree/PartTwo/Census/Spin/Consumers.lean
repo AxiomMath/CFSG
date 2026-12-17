@@ -10,19 +10,14 @@ public import CFSG.RankThree.PartTwo.Census.Spin.ExcludeTD
 public import CFSG.RankThree.PartTwo.Census.Spin.WitnessBThree
 public import CFSG.RankThree.PartTwo.Census.Spin.WitnessDTheta
 public import CFSG.RankThree.PartTwo.Census.Spin.WitnessTDFour
+import CFSG.Mathlib.Data.Nat.Prime.Defs
+import CFSG.Shared.RankThree.PartOne.Census3.Interface
 
 public section
 
 namespace CFSG.RankThree.PartTwo.Census.Spin
 
 open CFSG.Assembly CFSG.Assembly.RankThreeEven TauCeti
-
-theorem four_le_e_of_hasWitness {d : ValidLieTypeIndex} {p k : ℕ} (hp : p.Prime) (hp2 : p ≠ 2)
-    (hk : 4 ≤ k) (h : HasWitness d.Group p k) [hfin : Finite (CFSGIndex.lie d).Group] :
-    4 ≤ CFSG.twoLocalOddRank (CFSGIndex.lie d).Group := by
-  have : Finite d.Group := hfin
-  exact CFSG.RankThree.PartOne.Census3.four_le_twoLocalOddRank_of_localRank hp hp2
-    (hk.trans (le_localRank_of_hasWitness hp h))
 
 theorem le_localRank_of_hasWitness' {d : ValidLieTypeIndex} {p k : ℕ} (hp : p.Prime)
     (h : HasWitness d.Group p k) [hfin : Finite (CFSGIndex.lie d).Group] :

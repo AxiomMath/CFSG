@@ -15,6 +15,12 @@ import CFSG.RankThree.PartTwo.Sec16.Item16KFactsProofNoSz
 import CFSG.LocalAnalysis.AGLEmbeddingD2.SeitzSurvivor
 public import CFSG.GroupTheory.ElementaryAbelianTransport
 public import CFSG.LocalAnalysis.QuasithinUnique.SQTK.UnitaryTauCeti
+import Certificates.Kernel.LocalQT.SR.HeLocal
+import Certificates.Kernel.LocalQT.SR.J3
+import CFSG.Shared.Certificates.Kernel.LocalQT.SR.HSLocal
+import CFSG.Shared.Certificates.Kernel.LocalQT.SR.RuLocal
+import CFSG.Shared.LocalAnalysis.SectionRank.SQT_2
+import CFSG.Shared.LocalAnalysis.SectionRank.SQT_3
 
 public section
 
@@ -261,7 +267,7 @@ theorem sporThree
     have h := CFSG.QuasithinUnique.Vol2Native.two_le_pRank_three_M12 (e.trans b.symm)
     rwa [CFSG.SectionRank.pRank_eq_open_pRank_top] at h
   · have h := of_carrier_elem (s := .J3) (k := 3) Nat.prime_three
-      CFSG.Sporadic.Bridge.J3.nonempty_mulEquiv CFSG.SectionRank.J3_elementary_three_rank_three e
+      CFSG.Sporadic.Bridge.J3.nonempty_mulEquiv CertificateChecks.KernelLocalQT.j3_elem e
     omega
 
 theorem sporFive
@@ -272,11 +278,11 @@ theorem sporFive
       CFSG.Sporadic.Bridge.McL.nonempty_mulEquiv CFSG.RankThree.PartOne.CTP.hasNoncommPair_McL e
   · refine of_carrier_cubic (s := .HS) Nat.prime_five CFSG.Sporadic.Bridge.HS.nonempty_mulEquiv
       ?_ e
-    obtain ⟨x, y, -, hx, -, hz, hzx, hzy, -⟩ := CFSG.SectionRank.HS_sylow5_cubic_witness
+    obtain ⟨x, y, -, hx, -, hz, hzx, hzy, -⟩ := CertificateChecks.KernelLocalQT.hs_sylow5
     exact ⟨x, y, hx, hz, hzx, hzy⟩
   · refine of_carrier_cubic (s := .Ru) Nat.prime_five CFSG.Sporadic.Bridge.Ru.nonempty_mulEquiv
       ?_ e
-    obtain ⟨x, y, -, hx, -, hz, hzx, hzy, -⟩ := CFSG.SectionRank.Ru_sylow5_cubic_witness
+    obtain ⟨x, y, -, hx, -, hz, hzx, hzy, -⟩ := CertificateChecks.KernelLocalQT.ru_sylow5
     exact ⟨x, y, hx, hz, hzx, hzy⟩
 
 theorem sporSeven
@@ -291,7 +297,7 @@ theorem sporSeven
       CFSG.RankThree.PartTwo.Sec4.Census.Karpilovsky.ComponentPrimary.Fi24prime_sylow7_cubic_witness
     exact ⟨x, y, hx, hz, hzx, hzy⟩
   · refine of_carrier_cubic (s := .He) h7 CFSG.Sporadic.Bridge.He.nonempty_mulEquiv ?_ e
-    obtain ⟨x, y, -, hx, -, hz, hzx, hzy, -⟩ := CFSG.SectionRank.He_sylow7_cubic_witness
+    obtain ⟨x, y, -, hx, -, hz, hzx, hzy, -⟩ := CertificateChecks.KernelLocalQT.he_sylow7
     exact ⟨x, y, hx, hz, hzx, hzy⟩
 
 theorem sporEleven

@@ -1,6 +1,7 @@
 module
 
 public import CFSG.GH74.GLS.Bg.TwoGroups.Free2
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -186,7 +187,7 @@ theorem actsRegularly_iff_card {t : G} (ht : orderOf t = 2) {N M : Subgroup G} (
     have hfsurj : Function.Surjective (QuotientGroup.mk' Nn : M →* V) :=
       QuotientGroup.mk'_surjective Nn
     have hker' : (QuotientGroup.mk' Nn : M →* V).ker = Nn := QuotientGroup.ker_mk' Nn
-    have hcomap := CFSG.GH74.GLS.Bg.TwoGroups.card_comap_of_surjective
+    have hcomap := ggRCSS_card_comap_of_surjective
       (QuotientGroup.mk' Nn : M →* V) hfsurj Fx
     rw [hker'] at hcomap
     have hNnN : Nat.card Nn = Nat.card ↥N :=

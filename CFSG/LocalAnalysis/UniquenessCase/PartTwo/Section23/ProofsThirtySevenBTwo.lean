@@ -7,6 +7,7 @@ public import CFSG.GroupTheory.ConjCommuteModCoprime
 public import CFSG.LinearAlgebra.SL2LineStabilizer
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Section23.ProofsThirtyNineAbFinal
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Section23.StatementsThirtySeven
+import CFSG.Shared.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup_3
 
 public section
 
@@ -34,10 +35,10 @@ namespace B2Data
 variable {D : Data G} {Ch : Choice2011 G} {c : Ctx23L D Ch} (X : B2Data D Ch c)
 
 @[expose] noncomputable def e : Fin 2 → X.κ.K :=
-  Multiplicative.toAdd (X.κ.β ⟨X.z₀, uc22p22v_le_conjClosure c.N D.Z X.z₀.2⟩)
+  Multiplicative.toAdd (X.κ.β ⟨X.z₀, InS3.Campbell340.le_conjClosure_self c.N D.Z X.z₀.2⟩)
 
 @[expose] noncomputable def eOf (z : ↥D.Z) : Fin 2 → X.κ.K :=
-  Multiplicative.toAdd (X.κ.β ⟨z, uc22p22v_le_conjClosure c.N D.Z z.2⟩)
+  Multiplicative.toAdd (X.κ.β ⟨z, InS3.Campbell340.le_conjClosure_self c.N D.Z z.2⟩)
 
 @[expose] noncomputable def P : Subgroup (Matrix.SpecialLinearGroup (Fin 2) X.κ.K) :=
   ((D.T ⊓ c.L).subgroupOf c.L).map X.κ.α
@@ -56,7 +57,7 @@ theorem P_mulVec_eOf (z : ↥D.Z) :
   intro x hx
   obtain ⟨l, hl, rfl⟩ := Subgroup.mem_map.mp hx
   have hlT : (l : G) ∈ D.T := (Subgroup.mem_subgroupOf.mp hl).1
-  have hzV : (z : G) ∈ c.V := uc22p22v_le_conjClosure c.N D.Z z.2
+  have hzV : (z : G) ∈ c.V := InS3.Campbell340.le_conjClosure_self c.N D.Z z.2
   have hcomm : Commute (l : G) (z : G) :=
     (Subgroup.mem_centralizer_iff.mp
       (uc22main1_T_le_centralizer D hlT) (z : G) z.2).symm
@@ -84,7 +85,7 @@ theorem P_ne_bot (h4 : S23_4 D Ch) (h23 : S23_23 D Ch) (h1930 : H1930 D) : X.P �
       card_map_alpha_T_inf_L D Ch h4 h23 h1930 c X.hV X.hLV X.κ]
   have hKcard : Nat.card X.κ.K = 2 ^ CFSG.Open.pRank 2 D.Z := X.κ.cardK
   have hpRank : 1 ≤ CFSG.Open.pRank 2 D.Z :=
-    CFSG.LocalAnalysis.UniquenessCase.UC6.one_le_pRank_of_ne_bot Nat.prime_two
+    RankThreeTheoremC.SmallRankE3.n4_one_le_pRank_of_ne_bot Nat.prime_two
       (D.sylowM.isPGroup.to_le (uc22main1_Z_le_T D)) (uc22main1_Z_ne_bot D)
   have h2 : 2 ≤ Nat.card X.κ.K := by
     rw [hKcard]
@@ -147,8 +148,8 @@ theorem mulVec_e_of_mem_B0 (h4 : S23_4 D Ch) (h23 : S23_23 D Ch) (h1930 : H1930 
   have hbz : b * (X.z₀ : G) * b⁻¹ ∈ D.Z :=
     (Subgroup.mem_normalizer_iff.mp (hMNZ hbM) (X.z₀ : G)).1 X.z₀.2
   let z₁ : ↥D.Z := ⟨b * (X.z₀ : G) * b⁻¹, hbz⟩
-  have hz₁V : (z₁ : G) ∈ c.V := uc22p22v_le_conjClosure c.N D.Z z₁.2
-  have hz₀V : (X.z₀ : G) ∈ c.V := uc22p22v_le_conjClosure c.N D.Z X.z₀.2
+  have hz₁V : (z₁ : G) ∈ c.V := InS3.Campbell340.le_conjClosure_self c.N D.Z z₁.2
+  have hz₀V : (X.z₀ : G) ∈ c.V := InS3.Campbell340.le_conjClosure_self c.N D.Z X.z₀.2
   have hconj : CFSG.LocalAnalysis.UniquenessCase.PartTwo.conjV X.hLV ⟨b, hbL⟩
       ⟨X.z₀, hz₀V⟩ = ⟨z₁, hz₁V⟩ := Subtype.ext rfl
   have h' : Multiplicative.toAdd (X.κ.β ⟨z₁, hz₁V⟩) =
@@ -307,7 +308,7 @@ theorem orderOf_alpha_lift_dvd {K A₀ : Subgroup G} {m : ℕ}
     rw [← map_mul, ← map_mul]
     exact congrArg θ (hcentral q).symm
   have hθz : θ (ℓ₀ ^ (2 ^ m - 1)) = 1 := by
-    rw [CFSG.Walter.sl2_center_eq_bot_of_charTwo] at hcenter
+    rw [ShultStronglyClosedTI.linearCover_sl_center_eq_bot] at hcenter
     exact Subgroup.mem_bot.mp hcenter
   have hpowα : (X.κ.α l₀) ^ (2 ^ m - 1) = 1 := by
     have h : θ (QuotientGroup.mk (l₀ ^ (2 ^ m - 1))) = 1 := by

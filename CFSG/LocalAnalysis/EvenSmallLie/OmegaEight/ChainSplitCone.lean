@@ -13,7 +13,7 @@ open Subgroup Matrix Stage1 SplitIn CFSG.EvenSmallLie.UnitarySix.YamadaPar
 variable {G : Type} [Group G]
 
 theorem eq_of_add_eq_zero2' {v w : V6} (h : v + w = 0) : v = w := by
-  calc v = v + w + w := by rw [add_assoc, v6_add_self, add_zero]
+  calc v = v + w + w := by rw [add_assoc, CPrime.add_self_V6, add_zero]
     _ = w := by rw [h, zero_add]
 
 namespace Config
@@ -45,7 +45,7 @@ theorem mem_At_of_affX [Finite G] {y₁ y₂ : G}
     exact (eq_of_add_eq_zero2' h.symm)
   refine hC.mem_At_of_cOfX hS hinv (mem_Rsub.2 ⟨mul_mem (inv_mem h₂) h₁, hcomm⟩) ?_
   rw [hC.cOf_mulX hS hinv (inv_mem h₂) h₁, hinvc, ← hR.lin_add (inv_mem hN₂), hc,
-    v6_add_self, (hR.lin_eq_iff (inv_mem hN₂) 0 0).2 (by rw [hR.ψ_zero]; group)]
+    CPrime.add_self_V6, (hR.lin_eq_iff (inv_mem hN₂) 0 0).2 (by rw [hR.ψ_zero]; group)]
 
 theorem rep_of_mem_AtX [Finite G] {B : Subgroup G} (hBA : B ≤ A) {Φ : (Fin 6 → ZMod 4) → G}
     (hΦ : Coord4 B ψ Φ) {z : G} (hz : z ∈ A ⊔ zpowers t) :
@@ -74,7 +74,7 @@ theorem false_of_coneX [Finite G]
     rwa [show k - (k - 2) = 2 by omega] at this
   have hBA : B ≤ A := pw_le A _
   have hBP : ∀ x ∈ P, ∀ y ∈ B, x * y * x⁻¹ ∈ B := fun x hx y hy =>
-    pw_conj_mem_gen hC.level.comm (hC.P_norm x (mem_sup_left hx)) hy
+    pw_conj_mem_gen hC.level.comm (hC.P_norm x (Subgroup.mem_sup_left hx)) hy
   obtain ⟨Φ, hΦ, hw⟩ := exists_coord_lift_of hR (fun x hx hc => hS.mem_Q_of_mem_P hx hc) hB hBP
   have hgQ := hC.normalizes_QX hS hinv hg
   obtain ⟨T, hT⟩ := hΦ.exists_rep (g := g) fun y hy =>
@@ -83,7 +83,7 @@ theorem false_of_coneX [Finite G]
     hΦ.map_red4_of_rep hT hR.ψ_inj fun v => by rw [← hl, hR.ψ_lin hgQ]
   have hsq : (1 : G)⁻¹ * (g * g) ∈ A ⊔ zpowers t := by
     refine hC.mem_At_of_affX hS hinv (mul_mem hg hg) (one_mem _) ?_ fun v => ?_
-    · rw [hC.cOf_mulX hS hinv hg hg, hc, hl, tauMat_e₀, v6_add_self, cOf_oneX hS]
+    · rw [hC.cOf_mulX hS hinv hg hg, hc, hl, tauMat_e₀, CPrime.add_self_V6, cOf_oneX hS]
     · rw [hR.lin_mul hgQ hgQ, hl, hl, mulVec_mulVec, tauMat_mul_self, one_mulVec, hR.lin_one]
   obtain ⟨s₀, hs₀⟩ := hC.rep_of_mem_AtX hS hinv hBA hΦ hsq
   rw [inv_one, one_mul] at hs₀

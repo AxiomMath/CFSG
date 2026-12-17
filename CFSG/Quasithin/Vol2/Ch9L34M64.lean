@@ -1,6 +1,7 @@
 module
 
-public import Certificates.Certificate7241
+import Certificates.Kernel.L34M64.Glue
+public import CFSG.Quasithin.Vol2.Ch9L34M64D
 
 public section
 
@@ -149,6 +150,6 @@ theorem cube64 {B : Subgroup (MulAut (Wn 64))}
     (hq : ∀ s ∈ B, ∀ t ∈ B, ∀ v, s (t v * v) = t v * v) :
     Nat.card B ^ 3 * Nat.card (fixV B) ≤ 2 ^ 64 :=
   cube_of_cov1 (MaskCoords.std 64) rho64 sylSig dat64 (by rw [coe_sylSig]; exact cov64)
-    Certificates.certificate7241 hB hB1 hsq hq
+    CertificateChecks.KernelL34M64.chk64_true hB hB1 hsq hq
 
 end CFSG.Quasithin.H13.Ch9.L34M

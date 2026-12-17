@@ -88,7 +88,7 @@ theorem l3u3_inn_a2_central (hF : L3U3Facts) (hT : rootDiagUnit τ a ∈ S.D.tor
   set c : ↥(componentRootSpan (fixSubfield D.σ) (rootCharHom a) i) := ⟨_, hz0C⟩ with hc
   have hιc : baseChangeGL ι c.1 = dω := by
     change baseChangeGL ι (z0 τ γ₁ γ₂ ωK) = _
-    rw [z0, baseChangeGL_rootDiagUnit, hdω]
+    rw [z0, SeitzReduction.F4Pilot.baseChangeGL_rootDiagUnit_eq_map, hdω]
     congr 1
     funext j
     rw [map_zpow]
@@ -99,7 +99,7 @@ theorem l3u3_inn_a2_central (hF : L3U3Facts) (hT : rootDiagUnit τ a ∈ S.D.tor
     · rw [← h]; exact hzd
     · rw [h] at hzd; exact Commute.inv_right_iff.1 hzd
   have hstep_a : S.D.step (rootDiagUnit τ a) = rootDiagUnit τ a :=
-    step_rootDiagUnit_of_mem_torus S hT
+    HardMathSupport.Solomon.Coordinator.ChevQ.E6Three.KSNotAll24.CubeCentre.step_rootDiagUnit S hT
   have hstep_ω : S.D.step dω = dω := by
     rcases hrel with h | h
     · rw [← h]; exact hstep_a
@@ -118,7 +118,7 @@ theorem l3u3_inn_a2_central (hF : L3U3Facts) (hT : rootDiagUnit τ a ∈ S.D.tor
       exact congrArg (fun x => D.z * x * D.z⁻¹) hιc
     rw [e] at h
     exact h
-  have hd3 : rootDiagUnit τ a ^ 3 = 1 := rootDiagUnit_pow_eq_one_of_forall hap
+  have hd3 : rootDiagUnit τ a ^ 3 = 1 := HardMathSupport.Dickson.Sec6.I1431.excOth_rootDiagUnit_pow_eq_one hap
   have h3s : ¬ 3 ∣ D.s := by
     obtain ⟨g, hg, hgk⟩ := exists_surjective_central_of_perfect D hperf
     have hcard := l3u3_inn_card_centerQuotient_mul hperf g hg hgk
@@ -128,7 +128,7 @@ theorem l3u3_inn_a2_central (hF : L3U3Facts) (hT : rootDiagUnit τ a ∈ S.D.tor
     have hΨ := isRootComponent_componentRoots (χ := rootCharHom a) i
     have hfin : (componentRoots (rootCharHom a) i).Finite :=
       (finite_setOf_isRoot τ).subset fun γ hγ => hΨ.isRoot γ hγ
-    have h2N := ncard_eq_two_mul_ncard_posRoots hΨ hfin
+    have h2N := StandardType.LangRat.ncard_eq_two_mul_posRoots hΨ hfin
     have hN3 : (posRoots (componentRoots (rootCharHom a) i)).ncard = 3 := by omega
     rw [hN3] at hcardC
     have hQeven : Even (Nat.card (fixSubfield D.σ)) :=

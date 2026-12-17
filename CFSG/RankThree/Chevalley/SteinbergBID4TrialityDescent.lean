@@ -3,6 +3,7 @@ module
 public import CFSG.RankThree.Chevalley.SteinbergBID4ThetaFixed
 public import CFSG.LieType.Chevalley.TrialityFullAmbientFixedGroup
 public import CFSG.RankThree.Chevalley.EvenPinnedRootSL2
+import CFSG.Mathlib.Algebra.Group.Defs
 
 public noncomputable section
 
@@ -116,14 +117,6 @@ abbrev d4OuterX (a a' a'' : Ω) : subsystemGroup Tag.E6 Ω d4Support :=
 abbrev d4OuterY (a a' a'' : Ω) : subsystemGroup Tag.E6 Ω d4Support :=
   d4QY 0 a * d4QY 1 a' * d4QY 3 a''
 
-theorem mul_mul_cycle_of_commute {G : Type*} [Group G] {a b c : G} (hab : Commute a b)
-    (hac : Commute a c) : b * c * a = a * b * c := by
-  rw [mul_assoc, ← hac.eq, ← mul_assoc, ← hab.eq]
-
-theorem mul_mul_cycle_of_commute' {G : Type*} [Group G] {a b c : G} (hac : Commute a c)
-    (hbc : Commute b c) : c * a * b = a * b * c := by
-  rw [← hac.eq, mul_assoc, ← hbc.eq, ← mul_assoc]
-
 
 theorem d4QBaseChange_d4QX (Fr : Ω →+* Ω) (k : Fin Tag.D4.rank) (c : Ω) :
     d4QBaseChange Ω Fr (d4QX k c) = d4QX k (Fr c) :=
@@ -171,7 +164,7 @@ theorem d4OuterX_mem_d4ThetaFixed {Fr : Ω →+* Ω} {q : ℕ} (hFr : ∀ c, Fr 
     have e2 : Fr (a ^ (q ^ 1)) = a ^ (q ^ (2 * 1)) := by rw [frob_pow_pow hFr]
     have e3 : Fr (a ^ (q ^ (2 * 1))) = a := by rw [frob_pow_pow hFr, ha]
     rw [e1, e2, e3]
-    exact mul_mul_cycle_of_commute (commute_d4QX h01 _ _) (commute_d4QX h03 _ _)
+    exact mul_comm_rotate (commute_d4QX h01 _ _) (commute_d4QX h03 _ _)
   · rw [(d4Theta_d4QX Fr 0 a).2, (d4Theta_d4QX Fr 1 _).2, (d4Theta_d4QX Fr 3 _).2]
     have e1 : Fr a = a ^ (q ^ (2 * 2)) := by
       rw [hFr, show 2 * 2 = 3 + 1 by rfl, pow_succ, pow_mul, ha]
@@ -179,7 +172,7 @@ theorem d4OuterX_mem_d4ThetaFixed {Fr : Ω →+* Ω} {q : ℕ} (hFr : ∀ c, Fr 
     have e3 : Fr (a ^ (q ^ (2 * 2))) = a ^ (q ^ 2) := by
       rw [frob_pow_pow hFr, show 2 * 2 + 1 = 3 + 2 by rfl, pow_add, pow_mul, ha]
     rw [e1, e2, e3]
-    exact mul_mul_cycle_of_commute' (commute_d4QX h03 _ _) (commute_d4QX h13 _ _)
+    exact comm_reorder_neg (commute_d4QX h03 _ _) (commute_d4QX h13 _ _)
 
 theorem d4OuterY_mem_d4ThetaFixed {Fr : Ω →+* Ω} {q : ℕ} (hFr : ∀ c, Fr c = c ^ q) {e : ℕ}
     (he : e = 1 ∨ e = 2) {a : Ω} (ha : a ^ (q ^ 3) = a) :
@@ -192,7 +185,7 @@ theorem d4OuterY_mem_d4ThetaFixed {Fr : Ω →+* Ω} {q : ℕ} (hFr : ∀ c, Fr 
     have e2 : Fr (a ^ (q ^ 1)) = a ^ (q ^ (2 * 1)) := by rw [frob_pow_pow hFr]
     have e3 : Fr (a ^ (q ^ (2 * 1))) = a := by rw [frob_pow_pow hFr, ha]
     rw [e1, e2, e3]
-    exact mul_mul_cycle_of_commute (commute_d4QY h01 _ _) (commute_d4QY h03 _ _)
+    exact mul_comm_rotate (commute_d4QY h01 _ _) (commute_d4QY h03 _ _)
   · rw [(d4Theta_d4QY Fr 0 a).2, (d4Theta_d4QY Fr 1 _).2, (d4Theta_d4QY Fr 3 _).2]
     have e1 : Fr a = a ^ (q ^ (2 * 2)) := by
       rw [hFr, show 2 * 2 = 3 + 1 by rfl, pow_succ, pow_mul, ha]
@@ -200,7 +193,7 @@ theorem d4OuterY_mem_d4ThetaFixed {Fr : Ω →+* Ω} {q : ℕ} (hFr : ∀ c, Fr 
     have e3 : Fr (a ^ (q ^ (2 * 2))) = a ^ (q ^ 2) := by
       rw [frob_pow_pow hFr, show 2 * 2 + 1 = 3 + 2 by rfl, pow_add, pow_mul, ha]
     rw [e1, e2, e3]
-    exact mul_mul_cycle_of_commute' (commute_d4QY h03 _ _) (commute_d4QY h13 _ _)
+    exact comm_reorder_neg (commute_d4QY h03 _ _) (commute_d4QY h13 _ _)
 
 theorem d4Middle_mem_d4ThetaFixed {Fr : Ω →+* Ω} {q : ℕ} (hFr : ∀ c, Fr c = c ^ q) {e : ℕ}
     (he : e = 1 ∨ e = 2) {b : Ω} (hb : b ^ q = b) :
@@ -477,3 +470,40 @@ theorem exists_d4ThetaFixed_SL2 {Fr : Ω →+* Ω} {q : ℕ} (hFr : ∀ c, Fr c 
 end SL2
 
 end CFSG.RankThree.Chevalley
+
+end
+
+namespace CFSG.LocalAnalysis.GLTheoremA
+open CFSG
+open CFSG.Blueprint
+open CFSG.Blueprint.Chevalley
+open CFSG.LieType.Chevalley
+open scoped MatrixGroups
+
+public theorem not_dvd_card_inf_subsystemGroup_e8 {K : Type} [Field K] [Finite K] [CharP K 2] {p : ℕ}
+    (hp : p.Prime) (hpq : ¬ p ∣ Nat.card K - 1) {J₁ J₂ : Set (Fin Tag.E8.rank)}
+    (hcomm : ∀ x ∈ subsystemGroup Tag.E8 K J₁, ∀ y ∈ subsystemGroup Tag.E8 K J₂,
+      Commute x y) :
+    ¬ p ∣ Nat.card ↥(subsystemGroup Tag.E8 K J₁ ⊓ subsystemGroup Tag.E8 K J₂) := by
+  have : Fintype K := Fintype.ofFinite K
+  have hT : Nat.card (torusGroup Tag.E8 K) = (Nat.card K - 1) ^ 8 :=
+    CFSG.Timmesfeld.ExceptionalOrders.card_torusGroup_E8 (K := K)
+  have hle : subsystemGroup Tag.E8 K J₁ ⊓ subsystemGroup Tag.E8 K J₂ ≤
+      torusGroup Tag.E8 K := by
+    rintro z ⟨hz1, hz2⟩
+    have hz : (⟨z, hz1⟩ : subsystemGroup Tag.E8 K J₁) ∈
+        Subgroup.center (subsystemGroup Tag.E8 K J₁) := by
+      rw [Subgroup.mem_center_iff]
+      intro w
+      exact Subtype.ext (hcomm w w.2 z hz2).eq
+    exact supportedTorus_le_torusGroup J₁
+      ((mem_center_subsystemGroup_iff (g := ⟨z, hz1⟩)).1 hz).1
+  intro hd
+  have hdvd0 : Nat.card ↥(subsystemGroup Tag.E8 K J₁ ⊓ subsystemGroup Tag.E8 K J₂) ∣
+      Nat.card ↥(torusGroup Tag.E8 K) :=
+    Subgroup.card_dvd_of_le (H := subsystemGroup Tag.E8 K J₁ ⊓ subsystemGroup Tag.E8 K J₂)
+      (K := torusGroup Tag.E8 K) hle
+  rw [hT] at hdvd0
+  exact hpq (hp.dvd_of_dvd_pow (hd.trans hdvd0))
+
+end CFSG.LocalAnalysis.GLTheoremA

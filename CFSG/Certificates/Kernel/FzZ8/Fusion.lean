@@ -2,18 +2,21 @@ module
 
 public import Certificates.Data.Kernel.FzZ8.Fusion
 public import CFSG.Certificates.Kernel.FzUT.FusionP
+import CFSG.Init.Core
+import CFSG.Init.Data.Nat.Basic
+import CFSG.Mathlib.Data.Bool.Basic
+import CFSG.Shared.Init.Data.Nat.Bitwise.Basic
 
 public section
 
 namespace CFSG.KC.FzZ8
 
 open Certificates.FzR10 CFSG.OddStandard.SmallF3.FritzII
-open CFSG.KC.FzUT (bor_iff bxor_eq beqB_iff blt_iff ble_iff beq_false_iff fl9_lt and63 shr6
-  band_iff beq_iff bnot_iff bimp_iff allN_iff anyN_iff cntN_eq sbB_eq fldN_le fp_blt fp_ble
-  fp_ble' parN_flip parN_zero fp_exists lt_of_bits xc_lt xd_lt fp_beq_f histN_eq sum_key_eq
-  keyN_lt band bimp bnot allN anyN fldN bor bxor beqB bitN cntN fE frec fcls fdep fpar fkind faux
-  dwit dkind dord parN xtr xS xc xk xd trec tpar tgen tdep inK kgen rk thB keyN histN hB sbB iwit
-  lrec lIN)
+open CFSG.KC.FzUT (bor_iff bxor_eq beqB_iff fl9_lt and63 shr6 band_iff bnot_iff bimp_iff allN_iff
+  anyN_iff cntN_eq sbB_eq fldN_le parN_flip parN_zero fp_exists lt_of_bits xc_lt xd_lt histN_eq
+  sum_key_eq keyN_lt band bimp bnot allN anyN fldN bor bxor beqB bitN cntN fE frec fcls fdep fpar
+  fkind faux dwit dkind dord parN xtr xS xc xk xd trec tpar tgen tdep inK kgen rk thB keyN histN hB
+  sbB iwit lrec lIN)
 
 structure FuParG (P : Par) (e : Nat → Nat → Nat) (tl wt tz : Nat → Bool) (rh : Nat → Nat)
     (pm ac : Nat → Nat → Nat) : Prop where
@@ -54,7 +57,7 @@ theorem edge_sound {k a x y : Nat} (ha : a < 512) (hx : x < 512) (hy : y < 512)
     right
     rw [hP.tI, hP.sI, hP.he 64 128 (by norm_num) (by norm_num)]
   have h25 : e 64 128 < 512 := e_lt hP hθ (by norm_num) (by norm_num)
-  simp only [fuEdgeG, koutG, bor_iff, band_iff, beq_iff, blt_iff] at h
+  simp only [fuEdgeG, koutG, bor_iff, band_iff, nat_beq_iff, cent_blt] at h
   rcases h with ⟨-, h⟩ | ⟨-, h⟩ | ⟨-, hx2, rfl⟩ | ⟨-, hy2, rfl⟩ | ⟨-, htl, rfl, h', rfl⟩ |
     ⟨-, htl, rfl, h', rfl⟩ | ⟨-, htl, rfl, h', rfl⟩ | ⟨-, htl, rfl, h', rfl⟩
   · exact hθ.conj a x y ha hx hy (by rw [hP.he y a hy ha, hP.he a x ha hx]; exact h)
@@ -78,7 +81,7 @@ theorem forest_sound {FR : Nat} (hF : forestG e tl rh FR = true) :
   refine Nat.strong_induction_on d ?_
   intro d ih x hx hd
   have hr := hF x hx
-  simp only [recG, bor_iff, band_iff, beq_iff] at hr
+  simp only [recG, bor_iff, band_iff, nat_beq_iff] at hr
   rcases hr with ⟨-, hc, -⟩ | ⟨hdp, hcp, he⟩
   · rw [hc]
   · have hp5 : fpar FR x < 512 := fl9_lt _ _
@@ -94,16 +97,16 @@ theorem kord_eq {x : Nat} (hx : x < 512) : kord P.e x = kordG e x := by
   unfold kord kordG
   rw [e1, e2, e3]
   by_cases a : x = 0
-  · rw [ite_eq_left a, (beq_iff x 0).mpr a]
+  · rw [ite_eq_left a, (nat_beq_iff x 0).mpr a]
   rw [ite_eq_right a, (beq_false_iff x 0).mpr a]
   by_cases b : e x x = 0
-  · rw [ite_eq_left b, (beq_iff _ 0).mpr b]
+  · rw [ite_eq_left b, (nat_beq_iff _ 0).mpr b]
   rw [ite_eq_right b, (beq_false_iff _ 0).mpr b]
   by_cases c : e (e x x) (e x x) = 0
-  · rw [ite_eq_left c, (beq_iff _ 0).mpr c]
+  · rw [ite_eq_left c, (nat_beq_iff _ 0).mpr c]
   rw [ite_eq_right c, (beq_false_iff _ 0).mpr c]
   by_cases d : e (e (e x x) (e x x)) (e (e x x) (e x x)) = 0
-  · rw [ite_eq_left d, (beq_iff _ 0).mpr d]
+  · rw [ite_eq_left d, (nat_beq_iff _ 0).mpr d]
   rw [ite_eq_right d, (beq_false_iff _ 0).mpr d]
 
 omit hθ in
@@ -113,7 +116,7 @@ theorem cent_card {w : Nat} (hw : w < 512) :
   unfold fzrCent cmG
   refine congrArg Finset.card (Finset.filter_congr fun x hx => ?_)
   rw [Finset.mem_range] at hx
-  rw [beq_iff, hP.he x w hx hw, hP.he w x hw hx]
+  rw [nat_beq_iff, hP.he x w hx hw, hP.he w x hw hx]
 
 theorem cntC_eq {w o : Nat} (hw : w < 512) :
     cntCG e w o = ((fzrCent P w).filter fun x => kord P.e x = o).card := by
@@ -123,48 +126,11 @@ theorem cntC_eq {w o : Nat} (hw : w < 512) :
   rw [Finset.filter_filter]
   refine congrArg Finset.card (Finset.filter_congr fun x hx => ?_)
   rw [Finset.mem_range] at hx
-  rw [band_iff, beq_iff, beq_iff, kord_eq hP hθ hx, hP.he x w hx hw, hP.he w x hw hx]
-
-open Classical in
-omit hP hθ in
-theorem key_split (A : Finset ℕ) (o : Nat) :
-    (A.filter fun x => kord P.e x = o).card =
-      (A.filter fun x => fzrKey P θ x = 2 * o + 1).card +
-        (A.filter fun x => fzrKey P θ x = 2 * o).card := by
-  have e1 : (A.filter fun x => kord P.e x = o ∧ θ x) =
-      A.filter fun x => fzrKey P θ x = 2 * o + 1 := by
-    refine Finset.filter_congr fun x _ => ?_
-    unfold fzrKey
-    constructor
-    · rintro ⟨h1, h2⟩
-      rw [ite_eq_left h2]
-      omega
-    · intro h1
-      by_cases h2 : θ x
-      · rw [ite_eq_left h2] at h1
-        exact ⟨by omega, h2⟩
-      · rw [ite_eq_right h2] at h1
-        omega
-  have e2 : (A.filter fun x => kord P.e x = o ∧ ¬ θ x) =
-      A.filter fun x => fzrKey P θ x = 2 * o := by
-    refine Finset.filter_congr fun x _ => ?_
-    unfold fzrKey
-    constructor
-    · rintro ⟨h1, h2⟩
-      rw [ite_eq_right h2]
-      omega
-    · intro h1
-      by_cases h2 : θ x
-      · rw [ite_eq_left h2] at h1
-        omega
-      · rw [ite_eq_right h2] at h1
-        exact ⟨by omega, h2⟩
-  rw [← Finset.card_filter_add_card_filter_not (s := A.filter fun x => kord P.e x = o)
-    (fun x => θ x), Finset.filter_filter, Finset.filter_filter, e1, e2]
+  rw [band_iff, nat_beq_iff, nat_beq_iff, kord_eq hP hθ hx, hP.he x w hx hw, hP.he w x hw hx]
 
 theorem kill_sound {w k o : Nat} (hw : w < 512) (h : killG e tl wt tz w k o = true) : ¬ θ w := by
-  simp only [killG, invG, bor_iff, band_iff, beq_iff, bnot_iff, beq_false_iff, ble_iff,
-    blt_iff] at h
+  simp only [killG, invG, bor_iff, band_iff, nat_beq_iff, bnot_iff, beq_false_iff, ble_iff,
+    cent_blt] at h
   rcases h with ⟨-, htl, h0, h2⟩ | ⟨-, hw', hz⟩ | ⟨-, hc, hlt⟩
   · exact hθ.forb w hw (by rw [hP.inTL w hw]; exact htl) h0 (by rw [hP.he w w hw hw]; exact h2)
   · intro hθw
@@ -176,8 +142,8 @@ theorem kill_sound {w k o : Nat} (hw : w < 512) (h : killG e tl wt tz w k o = tr
       rw [cent_card hP hw]
       exact hc
     obtain ⟨f₀, f₁, -, -, -, -, -, hkey⟩ := hθ.prof w hθw hc'
-    have e1 := key_split (P := P) (θ := θ) (fzrH P f₀ f₁) o
-    have e2 := key_split (P := P) (θ := θ) (fzrCent P w) o
+    have e1 := CFSG.KC.FzUT.key_split (P := P) (θ := θ) (fzrH P f₀ f₁) o
+    have e2 := CFSG.KC.FzUT.key_split (P := P) (θ := θ) (fzrCent P w) o
     rw [hkey, hkey] at e1
     have sub : ((fzrH P f₀ f₁).filter fun x => kord P.e x = o).card ≤
         ((fzrCent P 64).filter fun x => kord P.e x = o).card := by
@@ -196,7 +162,7 @@ theorem dead_sound {DW n : Nat} (hD : deadG e tl wt tz DW n = true) :
 omit hθ in
 theorem fE_add {FP FV : Nat} (hfun : funG pm ac FP FV = true) {x y : Nat} (hx : x < 512)
     (hy : y < 512) : fE FP FV (P.e x y) = xor (fE FP FV x) (fE FP FV y) := by
-  simp only [funG, band_iff, allN_iff, blt_iff, beqB_iff, bxor_eq] at hfun
+  simp only [funG, band_iff, allN_iff, cent_blt, beqB_iff, bxor_eq] at hfun
   obtain ⟨hPm, hV, hA, -⟩ := hfun
   have hp : x &&& 63 < 64 := by rw [and63]; omega
   have hq : y &&& 63 < 64 := by rw [and63]; omega
@@ -238,8 +204,8 @@ theorem tree_sound (hst : ∀ x < 512, A x = true → tstepG e TR n A G cd x = t
   intro x hx hA hd
   have h := hst x hx hA
   unfold tstepG at h
-  rw [bor_iff, band_iff, band_iff, beq_iff, beq_iff, band_iff, Nat.blt_eq, band_iff, band_iff,
-    beq_iff, band_iff, beq_iff, beq_iff] at h
+  rw [bor_iff, band_iff, band_iff, nat_beq_iff, nat_beq_iff, band_iff, Nat.blt_eq, band_iff, band_iff,
+    nat_beq_iff, band_iff, nat_beq_iff, nat_beq_iff] at h
   rcases h with ⟨-, rfl, h0⟩ | ⟨hg, hp, hdp, hx', hc⟩
   · have := hf 0 0 (by omega) (by omega) hA hA
     rw [h00] at this
@@ -247,7 +213,7 @@ theorem tree_sound (hst : ∀ x < 512, A x = true → tstepG e TR n A G cd x = t
     cases h' : f 0 <;> simp_all
   · have hp5 : tpar TR x < 512 := Nat.lt_succ_of_le (fldN_le _ _ _ _)
     have hdp' : tdep TR (tpar TR x) + 1 = tdep TR x := hdp
-    rw [beq_iff] at hc
+    rw [nat_beq_iff] at hc
     have ihp := ih _ (by omega) _ hp5 hp rfl
     have hgn := hG _ hg
     rw [hx', hf _ _ hp5 hgn.2 hp hgn.1, ihp, ← ha _ hg, ← hx', hc,
@@ -260,7 +226,7 @@ section Sub
 variable {P : Par} {e : Nat → Nat → Nat} {XT : Nat}
 
 theorem cmG_iff (e : Nat → Nat → Nat) (x y : Nat) : cmG e x y = true ↔ e x y = e y x :=
-  beq_iff _ _
+  nat_beq_iff _ _
 
 theorem xS_iff (hxt : xtG e XT = true) {x : Nat} (hx : x < 512) :
     xS XT x = true ↔ e x 64 = e 64 x := by
@@ -270,7 +236,7 @@ theorem xS_iff (hxt : xtG e XT = true) {x : Nat} (hx : x < 512) :
 
 theorem xk_eq (hxt : xtG e XT = true) {x : Nat} (hx : x < 512) : xk XT x = kordG e x := by
   have h := (allN_iff _ _).1 hxt x hx
-  rw [band_iff, beq_iff] at h
+  rw [band_iff, nat_beq_iff] at h
   exact h.2
 
 theorem kordG_two (e : Nat → Nat → Nat) (x : Nat) : kordG e x = 2 ↔ x ≠ 0 ∧ e x x = 0 := by
@@ -279,24 +245,24 @@ theorem kordG_two (e : Nat → Nat → Nat) (x : Nat) : kordG e x = 2 ↔ x ≠ 
   · subst h1
     rw [Nat.beq_refl]
     simp
-  · rw [fp_beq_f h1]
+  · rw [nbeqF h1]
     by_cases h2 : e x x = 0
     · rw [h2, Nat.beq_refl]
       simp [h1]
-    · rw [fp_beq_f h2]
+    · rw [nbeqF h2]
       cases Nat.beq (e (e x x) (e x x)) 0 <;>
         cases Nat.beq (e (e (e x x) (e x x)) (e (e x x) (e x x))) 0 <;> simp [h2]
 
 theorem invG_iff (e : Nat → Nat → Nat) (x : Nat) : invG e x = true ↔ x ≠ 0 ∧ e x x = 0 := by
   unfold invG
-  rw [band_iff, bnot_iff, beq_iff]
+  rw [band_iff, bnot_iff, nat_beq_iff]
   constructor
   · rintro ⟨h1, h2⟩
     refine ⟨fun h => ?_, h2⟩
     rw [h, Nat.beq_refl] at h1
     exact Bool.noConfusion h1
   · rintro ⟨h1, h2⟩
-    exact ⟨fp_beq_f h1, h2⟩
+    exact ⟨nbeqF h1, h2⟩
 
 variable (hE : ∀ x y, x < 512 → y < 512 → P.e x y = e x y) (htI : P.tI = 64)
   (hxt : xtG e XT = true)
@@ -322,7 +288,7 @@ theorem f0_code {GS TS : Nat} (h00 : e 0 0 = 0) (hts : treeSG e XT GS TS = true)
   have h16 : a < 16 := by
     have h := (allN_iff _ _).1 CFSG.KC.FzUT.fp_lt16 a ha
     rw [bimp_iff, bnot_iff] at h
-    exact fp_blt (h (by simpa using hb 4 (by omega)))
+    exact lt_of_blt (h (by simpa using hb 4 (by omega)))
   refine ⟨a, h16, tree_sound (fun x hx hA => (bimp_iff _ _).1 (hts.2 x hx) hA) (xc_lt XT)
     (by omega) h00 f ?_ ?_ ha ?_⟩
   · intro x y hx hy hAx hAy
@@ -357,7 +323,7 @@ theorem f1_code {GK RK TK a : Nat} (h00 : e 0 0 = 0) (htk : treeKG e XT GK RK TK
     tree_sound (fun x hx hA => (bimp_iff _ _).1 (htk.2 x hx) hA) (xd_lt XT a) (le_refl 5)
       h00 f hf' hG hb fun j hj => hbj j hj⟩
   have hk : kgen GK a j = 0 :=
-    (beq_iff _ _).1 ((bimp_iff _ _).1 ((band_iff _ _).1 (htk.1 j hj)).2 (fp_ble' hrj))
+    (nat_beq_iff _ _).1 ((bimp_iff _ _).1 ((band_iff _ _).1 (htk.1 j hj)).2 (ble_true hrj))
   have h0 := (hG j hj).1
   rw [hk] at h0
   rw [hbj j hj, hk, hf0 h0]
@@ -378,9 +344,9 @@ theorem leaf_sound : ∀ x < 512, (θ x ↔ thB XT FR IN x = true) := by
   intro x hx
   have hl' := (bimp_iff _ _).1 ((allN_iff _ _).1 hl x hx)
   unfold thB
-  rw [band_iff, beq_iff, xk_eq hxt hx, kordG_two]
+  rw [band_iff, nat_beq_iff, xk_eq hxt hx, kordG_two]
   by_cases hinv : x ≠ 0 ∧ e x x = 0
-  · have hb := hl' (by rw [beq_iff, xk_eq hxt hx, kordG_two]; exact hinv)
+  · have hb := hl' (by rw [nat_beq_iff, xk_eq hxt hx, kordG_two]; exact hinv)
     rw [hcls x hx]
     simp only [hinv, ne_eq, not_false_eq_true, and_self, true_and]
     cases hc : bitN IN (fcls FR x)
@@ -390,21 +356,21 @@ theorem leaf_sound : ∀ x < 512, (θ x ↔ thB XT FR IN x = true) := by
       rw [bor_iff, anyN_iff, anyN_iff] at hb
       simp only [Bool.false_eq_true, iff_false]
       rcases hb with ⟨i, hi, he⟩ | ⟨j, hj, he⟩
-      · rw [beq_iff] at he
+      · rw [nat_beq_iff] at he
         rw [← he, ← hcls (dwit DW i) (fl9_lt _ _)]
         exact hdead i hi
-      · rw [band_iff, bnot_iff, beq_iff] at he
+      · rw [band_iff, bnot_iff, nat_beq_iff] at he
         rw [he.2, ← hcls (fldN U 9 511 j) (fl9_lt _ _), hU j hj, he.1]
         exact Bool.false_ne_true
     · rw [hc] at hb
       change inCG e FR IW nI U m x = true at hb
       unfold inCG at hb
-      rw [bor_iff, bor_iff, beq_iff, anyN_iff, anyN_iff] at hb
+      rw [bor_iff, bor_iff, nat_beq_iff, anyN_iff, anyN_iff] at hb
       simp only [iff_true]
       rcases hb with he | ⟨i, hi, he⟩ | ⟨j, hj, he⟩
       · rw [he, ← hcls 64 (by omega), ← hP.tI]
         exact hR.th_t
-      · rw [beq_iff] at he
+      · rw [nat_beq_iff] at he
         have hw := (allN_iff _ _).1 hiw i hi
         rw [band_iff, invG_iff] at hw
         have h5 : iwit IW i < 512 := fl9_lt IW i
@@ -413,7 +379,7 @@ theorem leaf_sound : ∀ x < 512, (θ x ↔ thB XT FR IN x = true) := by
         rw [hP.tI, hP.he _ _ (by omega) h5] at hk
         rw [he, ← hcls _ (e_lt hP hR (by omega) h5)]
         exact hk
-      · rw [band_iff, beq_iff] at he
+      · rw [band_iff, nat_beq_iff] at he
         rw [he.2, ← hcls (fldN U 9 511 j) (fl9_lt _ _), hU j hj]
         exact he.1
   · simp only [hinv, false_and, iff_false]
@@ -453,7 +419,7 @@ theorem killP_sound {GS TS GK RK TK u : Nat} (hts : treeSG e XT GS TS = true)
     rw [← hE 0 0 (by omega) (by omega)]
     exact hR.mul.one_l 0 (by omega)
   unfold profG at hp
-  rw [band_iff, band_iff, band_iff, blt_iff, ble_iff, sbB_eq, allN_iff] at hp
+  rw [band_iff, band_iff, band_iff, cent_blt, ble_iff, sbB_eq, allN_iff] at hp
   obtain ⟨hu, hu5, hcnt, hall⟩ := hp
   have hθu : θ u := (hth u hu5).2 hu
   have hcent : fzrCent P u = (Finset.range 512).filter (fun x => cmG e x u = true) := by
@@ -564,7 +530,7 @@ theorem refuteG {P : Par} {e : Nat → Nat → Nat} {tl wt tz : Nat → Bool} {r
   have hm : m < 8 := by
     have h := (allN_iff _ _).1 fp_lt8 m hm32
     rw [bimp_iff, band_iff, bnot_iff, bnot_iff] at h
-    exact fp_blt (h ⟨by simpa using hmb 3 (by omega), by simpa using hmb 4 (by omega)⟩)
+    exact lt_of_blt (h ⟨by simpa using hmb 3 (by omega), by simpa using hmb 4 (by omega)⟩)
   have hU : ∀ j < 3, (θ (fldN U 9 511 j) ↔ bitN m j = true) := fun j hj => by
     rw [hmb j (by omega)]
     simp [hj]

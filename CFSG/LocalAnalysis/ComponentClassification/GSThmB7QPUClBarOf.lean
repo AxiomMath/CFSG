@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.GSThmB7QPUClBar
 public import CFSG.LieType.CurtisTits.Conclusion
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -9,23 +10,6 @@ namespace CFSG.ComponentClassification.GSThmB.QPUCl
 
 open CFSG Subgroup
 open scoped commutatorElement
-
-theorem commutatorElement_mul_center {G : Type*} [Group G] (x y : G) {z w : G}
-    (hz : z ∈ center G) (hw : w ∈ center G) : ⁅x * z, y * w⁆ = ⁅x, y⁆ := by
-  have hz' := mem_center_iff.1 hz
-  have hw' := mem_center_iff.1 hw
-  have h1 : z * (y * w) * z⁻¹ = y * w := by rw [← hz' (y * w), mul_inv_cancel_right]
-  have h2 : x * (y * w) * x⁻¹ = x * y * x⁻¹ * w := by
-    calc x * (y * w) * x⁻¹ = x * y * (w * x⁻¹) := by group
-      _ = x * y * (x⁻¹ * w) := by rw [hw' x⁻¹]
-      _ = x * y * x⁻¹ * w := by group
-  calc ⁅x * z, y * w⁆ = x * (z * (y * w) * z⁻¹) * x⁻¹ * (y * w)⁻¹ := by
-        rw [commutatorElement_def]
-        group
-    _ = x * (y * w) * x⁻¹ * (y * w)⁻¹ := by rw [h1]
-    _ = ⁅x, y⁆ := by
-        rw [h2, commutatorElement_def]
-        group
 
 variable {M : Type} [Group M] [Finite M]
 
@@ -54,7 +38,7 @@ theorem map_mk_ne_top [Group.IsPerfect M] {L : Subgroup M} (hL : L ≠ ⊤) :
     rw [QuotientGroup.mk'_apply, QuotientGroup.mk'_apply, QuotientGroup.eq] at hla' hlb'
     have hae : a = la * (la⁻¹ * a) := by group
     have hbe : b = lb * (lb⁻¹ * b) := by group
-    rw [hae, hbe, commutatorElement_mul_center la lb hla' hlb']
+    rw [hae, hbe, comm_mul_central la lb hla' hlb']
     rw [commutatorElement_def]
     exact mul_mem (mul_mem (mul_mem hla hlb) (inv_mem hla)) (inv_mem hlb)
   rw [eq_top_iff, ← Group.IsPerfect.commutator_eq_top (G := M)]
@@ -82,10 +66,10 @@ theorem barConfig_of_central (hM : IsQuasisimple M) (hZ : IsPGroup 2 (center M))
   refine ⟨E.map (quotAut M), L.map (QuotientGroup.mk' (center M)),
     QuotientGroup.mk' (center M) t, J.map (QuotientGroup.mk' (center M)),
     J₀.map (QuotientGroup.mk' (center M)), hE.map _, hLb, hLbc, map_mk_ne_top hLtop,
-    LieType.CurtisTits.lieModel_of_mulEquiv
+    Blueprint.LieModel.of_mulEquiv
       (QuotientGroup.congr _ _ eL (pPrimeCore_map_iso 2 eL)) hLm,
     ⟨t, htL, rfl⟩, by rw [← map_mul, ht2, map_one], ?_, hJb, hJbc,
-    LieType.CurtisTits.lieModel_of_mulEquiv
+    Blueprint.LieModel.of_mulEquiv
       (QuotientGroup.congr _ _ eJ (pPrimeCore_map_iso 2 eJ)) hJm,
     map_mono hJ₀L, map_mono hJ₀J, ?_⟩
   · rw [Ne, QuotientGroup.mk'_apply, QuotientGroup.eq_one_iff]

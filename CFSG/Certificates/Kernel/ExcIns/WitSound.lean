@@ -5,6 +5,8 @@ public import Certificates.Data.Kernel.ExcIns.Wit
 public import CFSG.Certificates.Kernel.ExcExt.Sound
 public import CFSG.LocalAnalysis.StandardType.GGQ2ExtExcRefl
 public import CFSG.LocalAnalysis.StandardType.GGQ2ExcCensusInsideCodeBase
+import CFSG.Init.Prelude
+import CFSG.Init.Data.Nat.Fold
 
 public section
 
@@ -77,9 +79,9 @@ theorem pairSigned_of {m : Fin 6} {K : KT} {fx hx fx' hx' : Nat} (h : TabsOK m K
 
 theorem factorOK_tabsK (m : Fin 6) (K : KT) :
     Chk.factorOK (tabsK m K) (nroots m) (dim (pairMode m)) (Qarr m) (Parr m) = true := by
-  rw [Chk.factorOK, ExcExtK.nat_all_iff]
+  rw [Chk.factorOK, nat_all_iff]
   intro i hi
-  rw [ExcExtK.nat_all_iff]
+  rw [nat_all_iff]
   intro j hj
   rw [beq_iff_eq, tabsK_pair hi hj, pairN_eq, nat_fold_add, nat_fold_add]
   refine Finset.sum_congr rfl fun k _ => ?_
@@ -134,7 +136,7 @@ theorem sumL_sum : ∀ row : List Nat,
     simp
   | N :: row => by
     have e : sumL (N :: row) = Nat.add N (sumL row) := rfl
-    rw [e, List.length_cons, Finset.sum_range_succ', xk_add, Int.natCast_add, sumL_sum row]
+    rw [e, List.length_cons, Finset.sum_range_succ', CFSG.KC.Benes.nadd, Int.natCast_add, sumL_sum row]
     simp only [List.getElem!_cons_succ, List.getElem!_cons_zero]
     ring
 
@@ -145,7 +147,7 @@ theorem sumP_sum (hx D kk : Nat) : ∀ b : List Nat,
     simp
   | ba :: b => by
     have e : sumP hx D kk (ba :: b) = Nat.add (plK hx D ba kk) (sumP hx D kk b) := rfl
-    rw [e, List.length_cons, Finset.sum_range_succ', xk_add, Int.natCast_add, sumP_sum hx D kk b]
+    rw [e, List.length_cons, Finset.sum_range_succ', CFSG.KC.Benes.nadd, Int.natCast_add, sumP_sum hx D kk b]
     simp only [List.getElem!_cons_succ, List.getElem!_cons_zero]
     ring
 
@@ -159,7 +161,7 @@ theorem dotK_sum (hx D kk : Nat) : ∀ (row b : List Nat), row.length = b.length
   | N :: row, ba :: b, h => by
     have e : dotK hx D kk (N :: row) (ba :: b) =
         Nat.add (Nat.mul N (plK hx D ba kk)) (dotK hx D kk row b) := rfl
-    rw [e, List.length_cons, Finset.sum_range_succ', xk_add, xk_mul, Int.natCast_add,
+    rw [e, List.length_cons, Finset.sum_range_succ', CFSG.KC.Benes.nadd, CFSG.KC.Benes.nmul, Int.natCast_add,
       Int.natCast_mul, dotK_sum hx D kk row b (by simpa using h)]
     simp only [List.getElem!_cons_succ, List.getElem!_cons_zero]
     ring
@@ -213,7 +215,7 @@ theorem invRow_sum (K : KT) (B a bj : Nat) : ∀ (k : List Nat) (l : Nat),
     have e : invRow K B a bj (kl :: k) l =
         Nat.add (Nat.mul (ln2 B (Nat.add (Nat.mul 8 a) l)) (Nat.succ (prK K kl bj)))
           (invRow K B a bj k (Nat.succ l)) := rfl
-    rw [e, List.length_cons, Finset.sum_range_succ', xk_add, xk_mul, xk_add, xk_mul,
+    rw [e, List.length_cons, Finset.sum_range_succ', CFSG.KC.Benes.nadd, CFSG.KC.Benes.nmul, CFSG.KC.Benes.nadd, CFSG.KC.Benes.nmul,
       Int.natCast_add, Int.natCast_mul, invRow_sum K B a bj k (Nat.succ l)]
     simp only [List.getElem!_cons_succ, List.getElem!_cons_zero, Nat.add_zero, Nat.succ_eq_add_one]
     push_cast
@@ -233,18 +235,11 @@ theorem invCols_sound {K : KT} {B a : Nat} {k : List Nat} :
     rw [e, band_eq_true, Nat.beq_eq] at hL
     rcases p with _ | p
     · have h0 := hL.1
-      rw [nif_eq, nbeq_eq, xk_add, xk_mod] at h0
+      rw [nif_eq, nbeq_eq, CFSG.KC.Benes.nadd, xk_mod] at h0
       simpa [beq_iff_eq] using h0
     · have := invCols_sound b (Nat.succ j) hL.2 p (by simpa using hp)
       rw [show j + (p + 1) = Nat.succ j + p by omega]
       simpa using this
-
-theorem flatMap_single_map {α β : Type} (f : α → β) :
-    ∀ l : List α, (l.flatMap fun a => [f a]) = l.map f
-  | [] => rfl
-  | a :: l => by
-    rw [List.flatMap_cons, flatMap_single_map f l]
-    rfl
 
 theorem satK_sound {m : Fin 6} {K : KT} {fx hx fx' hx' : Nat} (h : TabsOK m K fx hx fx' hx')
     {c : Nat} {w : KSat} (hs : satK K hx' (dim (pairMode m)) c w = true) :
@@ -304,17 +299,17 @@ theorem satK_sound {m : Fin 6} {K : KT} {fx hx fx' hx' : Nat} (h : TabsOK m K fx
   rw [Nat.zero_add, h.hr] at hnlen
   simp only [Chk.satOK, Bool.and_eq_true, hbs, hbget, hkget]
   refine ⟨⟨⟨⟨?_, ?_⟩, ?_⟩, ?_⟩, ?_⟩
-  · rw [ExcExtK.nat_all_iff]
+  · rw [nat_all_iff]
     intro a ha
     obtain ⟨h1, h2⟩ := hbmem a ha
     rw [Bool.and_eq_true, decide_eq_true_eq]
     exact ⟨h1, h2⟩
   · rw [he, hO, bne_iff_ne, ne_eq]
     omega
-  · rw [ExcExtK.nat_all_iff]
+  · rw [nat_all_iff]
     intro i hi
     by_cases hc : c.testBit i = true
-    · rw [hc, Bool.not_true, Bool.false_or, ExcExtK.nat_all_iff]
+    · rw [hc, Bool.not_true, Bool.false_or, nat_all_iff]
       intro kk hkk
       have hin : i < w.n.length := by omega
       obtain ⟨hl, hid⟩ := hR i hin (by rw [Nat.zero_add]; exact hc)
@@ -338,12 +333,12 @@ theorem satK_sound {m : Fin 6} {K : KT} {fx hx fx' hx' : Nat} (h : TabsOK m K fx
     · rw [Bool.not_eq_true] at hc
       rw [hc]
       rfl
-  · rw [ExcExtK.nat_all_iff]
+  · rw [nat_all_iff]
     intro a ha
     exact decide_eq_true (hkmem a ha)
-  · rw [Chk.invOK, ExcExtK.nat_all_iff]
+  · rw [Chk.invOK, nat_all_iff]
     intro a ha
-    rw [ExcExtK.nat_all_iff]
+    rw [nat_all_iff]
     intro j hj
     have hc := invCols_sound w.b 0 (allN_iff.mp hinv a (by rw [lenK_eq]; exact ha)) j hj
     have hj' := hbmem j hj

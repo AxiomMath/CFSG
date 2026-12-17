@@ -12,68 +12,6 @@ attribute [-instance] instAddCommGroupOfIsSimpleAddGroupOfIsNilpotent
 
 variable {G : Type} [Group G] {Bs L : Subgroup G} {x : G}
 
-private lemma ggQ2S08_root_xV (M : GGQ2LDatum 3 Bs L x) (i : M.Λ) : M.root i M.xV = 0 := by
-  have hxV_fixed : M.xV ∈ ggFixedSubmodule (p := 3) M.model (ggAutomizer L Bs) := by
-    rw [M.fixed_x]
-    exact Submodule.subset_span (Set.mem_singleton M.xV)
-  have hmem : M.simple i ∈ ggAutomizer L Bs := by
-    rw [M.automizer_L]
-    exact Subgroup.subset_closure (Set.mem_range_self i)
-  have hfix : ggLin (p := 3) M.model (M.simple i) M.xV = M.xV :=
-    (mem_ggFixedSubmodule_iff.mp hxV_fixed) (M.simple i) hmem
-  rw [M.simple_apply i M.xV] at hfix
-  have h0 : (M.root i M.xV) • M.coroot i = 0 := sub_eq_self.mp hfix
-  have h2 : (M.root i M.xV) * (M.cartan i i : ZMod 3) = 0 := by
-    have := congrArg (fun w => M.root i w) h0
-    simpa [map_smul, M.pairing i i, smul_eq_mul, RingHom.id_apply] using this
-  have hc2 : (M.cartan i i : ZMod 3) = 2 := by
-    rw [M.isCartan.1 i]
-    norm_num
-  rw [hc2] at h2
-  exact (mul_eq_zero.mp h2).resolve_right (by decide : (2 : ZMod 3) ≠ 0)
-
-private lemma ggQ2S08_mem_span_xV (M : GGQ2LDatum 3 Bs L x) (v : M.V)
-    (h : ∀ i, M.root i v = 0) : v ∈ Submodule.span (ZMod 3) {M.xV} := by
-  have hfix : ∀ i, ggLin (p := 3) M.model (M.simple i) v = v := by
-    intro i
-    rw [M.simple_apply i v, h i, zero_smul, sub_zero]
-  let H : Subgroup (MulAut ↥Bs) :=
-    { carrier := {φ | ggLin (p := 3) M.model φ v = v}
-      one_mem' := by
-        simp only [Set.mem_ofPred_eq]
-        rw [map_one]
-        rfl
-      mul_mem' := by
-        intro φ ψ hφ hψ
-        simp only [Set.mem_ofPred_eq] at hφ hψ ⊢
-        rw [map_mul, mul_apply_eq_comp, hψ, hφ]
-      inv_mem' := by
-        intro φ hφ
-        simp only [Set.mem_ofPred_eq] at hφ ⊢
-        apply (ggLin (p := 3) M.model φ).injective
-        rw [← mul_apply_eq_comp, ← map_mul, mul_inv_cancel, map_one]
-        rw [hφ]
-        rfl }
-  have hle : Subgroup.closure (Set.range M.simple) ≤ H := by
-    rw [Subgroup.closure_le]
-    rintro φ ⟨i, rfl⟩
-    exact hfix i
-  have hmem : v ∈ ggFixedSubmodule (p := 3) M.model (ggAutomizer L Bs) := by
-    rw [mem_ggFixedSubmodule_iff]
-    intro φ hφ
-    rw [M.automizer_L] at hφ
-    exact hle hφ
-  rw [M.fixed_x] at hmem
-  exact hmem
-
-private lemma ggQ2S08_root_sum (M : GGQ2LDatum 3 Bs L x) {ℓ : ℕ} (e : Fin ℓ ≃ M.Λ)
-    (C₀ : Matrix (Fin ℓ) (Fin ℓ) ℤ) (hC : ∀ i j, M.cartan (e i) (e j) = C₀ i j)
-    (y : Fin ℓ → ZMod 3) (i : Fin ℓ) :
-    M.root (e i) (∑ j, y j • M.coroot (e j)) = ∑ j, (C₀ i j : ZMod 3) * y j := by
-  rw [map_sum]
-  refine Finset.sum_congr rfl fun j _ => ?_
-  rw [map_smul, M.pairing, hC, smul_eq_mul, mul_comm]
-
 private lemma ggQ2S08_conj_of_bases (M : GGQ2LDatum 3 Bs L x) {ι : Type} {ℓ n : ℕ}
     (e : Fin ℓ ≃ M.Λ) (bV : Module.Basis ι (ZMod 3) M.V)
     (bM : Module.Basis ι (ZMod 3) (Vn n)) (S : Fin ℓ → (Vn n ≃ₗ[ZMod 3] Vn n))
@@ -529,7 +467,7 @@ theorem ggQ2LDatum_coords_shapeC (M : GGQ2LDatum 3 Bs L x) (hSc : M.ShapeC) {ℓ
   have hQS : ∀ k, Q.comp (S k).toLinearMap = (rootCoordReflLin C₀ k).comp Q := by
     intro k
     refine LinearMap.ext fun v => funext fun o => ?_
-    simp only [LinearMap.comp_apply, LinearEquiv.coe_coe]
+    simp only [LinearMap.comp_apply, LinearEquiv.coe_toLinearMap]
     rw [hS, map_sub, map_smul]
     cases o with
     | none =>

@@ -1,6 +1,7 @@
 module
 
 public import CFSG.GH74.Generic.Front.SpFld
+import CFSG.Mathlib.Algebra.CharP.Invertible
 
 public section
 
@@ -56,7 +57,7 @@ theorem exists_q8q8_fixed [Finite F] (hF : Odd (Nat.card F)) (σ : F ≃+* F) (h
   have hF₀ : Odd (Nat.card ↥F₀) := by
     have h2 : Odd (Nat.card ↥F₀ * Nat.card ↥F₀) := by rw [← pow_two, ← hcardF]; exact hF
     exact (Nat.odd_mul.1 h2).1
-  have hch : ringChar ↥F₀ ≠ 2 := ringChar_ne_two_of_two_ne_zero (two_ne_zero_of_odd_card hF₀)
+  have hch : ringChar ↥F₀ ≠ 2 := LocalAnalysis.UniquenessCase.PartOne.Theorem82.SignedFacts.ringChar_ne_two (ClassicalInvolution.Models.two_ne_zero_of_odd_natCard hF₀)
   obtain ⟨φ₀, hφ₀, -⟩ := exists_q8q8_Sp4 (F := ↥F₀) hch
   have hfix : ∀ k : StatedSp 2 ↥F₀,
       fieldSp 2 F σ (embedSp F₀.subtype k) = embedSp F₀.subtype k := by

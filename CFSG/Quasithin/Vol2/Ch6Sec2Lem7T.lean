@@ -7,6 +7,7 @@ public import CFSG.Quasithin.Vol2.Ch11SecD556A
 public import CFSG.Quasithin.Vol2.Ch6Sec2Lem11B
 public import CFSG.Quasithin.Vol2.Ch6Sec2Lem11F
 public import CFSG.Quasithin.Vol2.Ch6Sec2Lem4
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -25,7 +26,7 @@ theorem res627T_of (hG31 : Ch6G31O2) : Res627T := by
   classical
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   obtain ⟨hUUH, hUHH, hHUH, hHU, -, hO2t⟩ := a13
-  have hUHc : ∀ a ∈ UH, ∀ b ∈ UH, a * b = b * a := fun a ha b hb => B2F.isElemAbelian_comm a9 ha hb
+  have hUHc : ∀ a ∈ UH, ∀ b ∈ UH, a * b = b * a := fun a ha b hb => LocalAnalysis.RankThreeTheoremC.parity_comm a9 ha hb
   have hnorm : (U.subgroupOf UH).Normal := by
     refine ⟨fun x hx y => ?_⟩
     rw [Subgroup.mem_subgroupOf] at hx ⊢
@@ -50,7 +51,7 @@ theorem res627T_of (hG31 : Ch6G31O2) : Res627T := by
   have hDNU : D ≤ Subgroup.normalizer (U : Set G) := a31.trans ((oTwoUpper_le _).trans inf_le_right)
   have hDNV : D ≤ Subgroup.normalizer (V : Set G) := hDL.trans h.toHyp611.L_le_normalizer
   have hDNH : D ≤ Subgroup.normalizer (H : Set G) := fun d hd =>
-    mem_normalizer_centralizer_ch62 (hDNU hd)
+    mem_normalizer_centralizer_of_mem_normalizer (hDNU hd)
   have hDNUH : D ≤ Subgroup.normalizer (UH : Set G) := fun d hd =>
     mem_normalizer_conjClosure_ch62 (hDNV hd) (hDNH hd)
   have hD3 : ∀ d ∈ D, d ^ 3 = 1 := by
@@ -137,7 +138,7 @@ theorem res627T_of (hG31 : Ch6G31O2) : Res627T := by
     rw [e]
     exact UH.mul_mem hu hau
   have hV16 : Nat.card V = 16 := by rw [h.natural.card_eq]; norm_num
-  have hA16 : Nat.card A = 16 := by rw [a16, E3.card_conjSubgroup, hV16]
+  have hA16 : Nat.card A = 16 := by rw [a16, S153E.card_conjSubgroup153, hV16]
   set X₀ := quotSub UH U (U ⊔ B) with hX₀
   have hUBU : U ≤ U ⊔ B := le_sup_left
   have hBUUH : U ⊔ B ≤ UH := sup_le hUUH hBUH

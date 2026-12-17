@@ -2,6 +2,7 @@ module
 
 public import CFSG.GH74.Generic.BProg.B2.GenLocL3ThreeShape
 public import CFSG.GH74.Generic.BProg.B2.GenLocBasicExc
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -114,7 +115,7 @@ theorem gammaAct_subtype_rank2_three (D : Subgroup (MulAut P3)) (hfs : D ≤ fra
   have hfix : ∀ e : D, e ≠ 1 → ∀ x : P3, (e : MulAut P3) x = x → x ∈ gammaAct D.subtype :=
     fun e he x hx => mem_gammaAct_of_fixed D hD.1 h4 e he hx
   have h2 : 2 < Nat.card ↥(⊤ : Subgroup ↥D) := by rw [Subgroup.card_top, h4]; norm_num
-  obtain ⟨s, -, t, -, hs, ht, hst⟩ := GenLocBasic.exists_two_ne_one h2
+  obtain ⟨s, -, t, -, hs, ht, hst⟩ := exists_ne_one_of_two_lt h2
   obtain ⟨a, b, ha, hb, hab, -, hshape⟩ := pair_shape D hfs hD.1 s t hs ht hst
   rcases hshape with ⟨k, m, hkm, hak, hbm⟩ | ⟨k, u, hak, hbu⟩
   · exact top_of_two_blocks3 _ hkm (fun x hx => hfix a ha x (by rw [hak]; exact hx))

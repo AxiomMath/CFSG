@@ -27,6 +27,7 @@ public import CFSG.Quasithin.Vol2.KGFactC31M11
 public import CFSG.Quasithin.Vol2.KGFactC31M12
 public import CFSG.Quasithin.Vol2.KGFactC31M23
 public import CFSG.Quasithin.Vol2.KGFactC31M24
+import CFSG.Shared.Quasithin.H13.VolII16SL3
 
 public section
 
@@ -99,7 +100,7 @@ theorem c48SporStep_core_G4 (hG : CFSG.GH74.Gen4 G) {H R M L V K : Subgroup G} (
     img_V_ne_bot h h31 (le_bot_iff.mp (hb ▸ img_mono h.V_le))
   obtain ⟨-, hC48, hbound⟩ := hInsp (↥(sporX H K) ⧸ sporN H K) (CFSG.GH74.Gen4.quotient (sporN H K) (CFSG.GH74.Gen4.subgroup (sporX H K) hG)) (img (sporN H K) K)
     (img (sporN H K) (conjClosure L M)) (img (sporN H K) R) (img (sporN H K) M)
-    (img (sporN H K) V) (img_K_normal H K) (IsSporadic.of_mulEquiv (kStarEquiv hKX) hsK)
+    (img (sporN H K) V) (img_K_normal H K) (isSporadic_congr (kStarEquiv hKX) hsK)
     (centralizer_kStar_eq_bot (commutator_eq_of_isComponentOf hK) hKX) (img_mono h31.1)
     (img_M0_perfect h h31) hM0ne (exists_cComp_img h h31) (isPGroup_img h.pgroup)
     (img_mono h.le_M) (img_le_normalizer (le_normalizer_conjClosure L M))
@@ -134,7 +135,7 @@ theorem c48SporStep_core_G4 (hG : CFSG.GH74.Gen4 G) {H R M L V K : Subgroup G} (
           rcases hm with rfl | rfl
           · have hp : IsPSL 3 2 1 (ModO2 L) := by
               rw [hL0]
-              exact Setup.Family.statedClassicalModel_of_mulEquiv (modO2EquivL h h31).symm hpsl
+              exact Open.StatedAPI.statedClassicalModel_of_mulEquiv (modO2EquivL h h31).symm hpsl
             have h1 := hcov hp
             rw [eq_bot_iff] at h1 ⊢
             rintro v ⟨hv, hvC⟩
@@ -149,15 +150,15 @@ theorem c48SporStep_core_G4 (hG : CFSG.GH74.Gen4 G) {H R M L V K : Subgroup G} (
       obtain ⟨hspor, hblock⟩ := c3
       refine ⟨?_, ?_⟩
       · rcases hspor with hs | hs
-        · exact Or.inl (IsSporadic.of_mulEquiv (kStarQuotEquiv hK) hs)
-        · exact Or.inr (IsSporadic.of_mulEquiv (kStarQuotEquiv hK) hs)
+        · exact Or.inl (isSporadic_congr (kStarQuotEquiv hK) hs)
+        · exact Or.inr (isSporadic_congr (kStarQuotEquiv hK) hs)
       · rw [hL0]
         exact isAltBlockType_of_img h h31 hblock
     ·
       right; right; right; left
       obtain ⟨hM23, hexc⟩ := c4
       have hZ' := hshape 2520 (Or.inl rfl) (card_modO2_of_isExcA7Block hexc)
-      refine ⟨IsSporadic.of_mulEquiv (kEquivKStar hK hZ').symm hM23, ?_⟩
+      refine ⟨isSporadic_congr (kEquivKStar hK hZ').symm hM23, ?_⟩
       rw [hL0]
       exact isExcA7Block_of_img h h31 hexc
     ·
@@ -166,8 +167,8 @@ theorem c48SporStep_core_G4 (hG : CFSG.GH74.Gen4 G) {H R M L V K : Subgroup G} (
       have hZ' := hshape 1080 (Or.inr (Or.inl rfl)) (card_modO2_of_isHatA6Block hhat)
       refine ⟨?_, ?_⟩
       · rcases hspor with hs | hs
-        · exact Or.inl (IsSporadic.of_mulEquiv (kEquivKStar hK hZ').symm hs)
-        · exact Or.inr (IsSporadic.of_mulEquiv (kEquivKStar hK hZ').symm hs)
+        · exact Or.inl (isSporadic_congr (kEquivKStar hK hZ').symm hs)
+        · exact Or.inr (isSporadic_congr (kEquivKStar hK hZ').symm hs)
       · rw [hL0]
         exact isHatA6Block_of_img h h31 hZ' hhat
     ·
@@ -187,7 +188,7 @@ theorem c48SporStep_core_G4 (hG : CFSG.GH74.Gen4 G) {H R M L V K : Subgroup G} (
     ·
       right; right; right; right; right; right
       obtain ⟨hRu, hG2⟩ := c7
-      refine ⟨IsSporadic.of_mulEquiv (kStarQuotEquiv hK) hRu, ?_⟩
+      refine ⟨isSporadic_congr (kStarQuotEquiv hK) hRu, ?_⟩
       rw [hL0]
       exact isG2Block_of_img h h31 hG2
   ·
@@ -196,7 +197,7 @@ theorem c48SporStep_core_G4 (hG : CFSG.GH74.Gen4 G) {H R M L V K : Subgroup G} (
     obtain ⟨-, hsum'⟩ := sum_img h h31 hL hm2 hsum
     have hpsl' : IsPSL m 2 1 (ModO2 (img (sporN H K) (conjClosure L M))) := by
       rw [hL0] at hpsl
-      exact Setup.Family.statedClassicalModel_of_mulEquiv (modO2EquivL h h31) hpsl
+      exact Open.StatedAPI.statedClassicalModel_of_mulEquiv (modO2EquivL h h31) hpsl
     exact hbound m k hm hpsl' hsum'
 
 
@@ -265,11 +266,11 @@ theorem c31SporStep_of_G4
   have hKX := K_le_sporX (H := H) hK.1
   have hM0ne : img (sporN H K) (conjClosure L M) ≠ ⊥ := fun hb =>
     img_V_ne_bot h h31 (le_bot_iff.mp (hb ▸ img_mono h.V_le))
-  have hsK' : IsSporadic s ↥(img (sporN H K) K) := IsSporadic.of_mulEquiv (kStarEquiv hKX) hsK
+  have hsK' : IsSporadic s ↥(img (sporN H K) K) := isSporadic_congr (kStarEquiv hKX) hsK
   have hJ : s = .J4 → C31SporJ.J4Cond (img (sporN H K) R) (img (sporN H K) M) := by
     rintro rfl
     exact C31SporJ.normalizer_img_le_of_j4 h22 h hK h31
-      (IsSporadic.of_mulEquiv (kEquivKStar hK (center_eq_bot_of_img hK h31 hJ4 hsK')).symm hsK')
+      (isSporadic_congr (kEquivKStar hK (center_eq_bot_of_img hK h31 hJ4 hsK')).symm hsK')
   obtain ⟨hC31, -, -⟩ := hInsp s hsn (↥(sporX H K) ⧸ sporN H K) (CFSG.GH74.Gen4.quotient (sporN H K) (CFSG.GH74.Gen4.subgroup (sporX H K) hG)) (img (sporN H K) K)
     (img (sporN H K) (conjClosure L M)) (img (sporN H K) R) (img (sporN H K) M)
     (img (sporN H K) V) (img_K_normal H K) hsK'
@@ -394,7 +395,7 @@ theorem asc48Statement_of_open_G4
   asc48Statement_of_inputs_G4 (C31.asc31Statement_of_open_G4 hC41 hG hInsp hInsp35) hC41
     (H13.VolI.asc129Statement_holds G) (asc111Statement_holds G) (asc19Statement_holds G)
     (a3Orbits_of_a37_a38 hA37 hA38) hStep H13.VolI.a36ForSQTK_holds hA37 hA38 h27 B5.asB51_holds
-    asI16Cover_of asI16CoverA8_of hG hInsp hCov
+    H13.VolI.asI16Cover_holds asI16CoverA8_of hG hInsp hCov
 
 
 end CFSG.Quasithin.C48

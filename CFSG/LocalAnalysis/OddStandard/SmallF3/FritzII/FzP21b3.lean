@@ -139,23 +139,4 @@ lemma fz21b_card_sup {G : Type*} [Group G] (H K : Subgroup G)
   rw [← hA]
   exact hcard.symm
 
-lemma fz21b_card_map_of_disjoint {G H : Type*} [Group G] [Group H] (f : G →* H)
-    (K : Subgroup G) (h : K ⊓ f.ker = ⊥) : Nat.card (K.map f) = Nat.card K := by
-  have hinj : Function.Injective (f.domRestrict K) := by
-    intro x y hxy
-    have hmem : (x : G) * (y : G)⁻¹ ∈ K ⊓ f.ker := by
-      rw [Subgroup.mem_inf]
-      refine ⟨K.mul_mem x.2 (K.inv_mem y.2), ?_⟩
-      rw [MonoidHom.mem_ker, map_mul, map_inv, show f (x : G) = f (y : G) from hxy,
-        mul_inv_cancel]
-    rw [h] at hmem
-    have h1 : (x : G) * (y : G)⁻¹ = 1 := Subgroup.mem_bot.mp hmem
-    have hxy' : (x : G) = y := by
-      calc (x : G) = (x : G) * (y : G)⁻¹ * (y : G) := by group
-        _ = 1 * (y : G) := by rw [h1]
-        _ = (y : G) := one_mul _
-    exact Subtype.ext hxy'
-  rw [← MonoidHom.domRestrict_range (f := f) (K := K)]
-  exact (Nat.card_congr (MonoidHom.ofInjective hinj).toEquiv).symm
-
 end CFSG.OddStandard.SmallF3.FritzII

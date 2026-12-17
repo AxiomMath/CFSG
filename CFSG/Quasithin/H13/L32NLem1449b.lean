@@ -4,6 +4,8 @@ public import CFSG.Quasithin.H13.L32N1447Inputs
 public import CFSG.Quasithin.H13.L32N1449Inputs
 public import CFSG.Quasithin.H13.L32NLem1447g
 public import CFSG.Quasithin.H13.L32NO3Model2
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
 
 public section
 
@@ -16,9 +18,6 @@ open CFSG.Open CFSG.Blueprint CFSG.QuasithinUnique CFSG.Quasithin L14411 L144B L
 
 variable {G : Type} [Group G] [Finite G] {T L V V₂ : Subgroup G} {g : G}
   {D : HatModelU (fsuU T V)}
-
-theorem add_self_V {W : Type*} [AddCommGroup W] [Module (ZMod 2) W] (v : W) : v + v = 0 := by
-  rw [← two_smul (ZMod 2) v, show (2 : ZMod 2) = 0 by decide, zero_smul]
 
 theorem b5V_comm (v w : Fin 8 → ZMod 2) : G5Cert.b5V v w = G5Cert.b5V w v := by
   unfold G5Cert.b5V
@@ -108,7 +107,7 @@ theorem Y_ne_one : Y ≠ 1 := by
   have h2 : (Finset.univ.image fun v : Fin 8 → ZMod 2 =>
       ((1 : GL (Fin 8) (ZMod 2)) : Matrix (Fin 8) (Fin 8) (ZMod 2)).mulVec v + v) = {0} := by
     ext w
-    simp [add_self_V, eq_comm]
+    simp [f2_add_self, eq_comm]
   rw [h2] at h1
   simp at h1
 
@@ -124,7 +123,7 @@ theorem comm_V1 {h z : G} (hh : h ∈ l32nH T V) (hz : z ∈ fsuV1 T V) : h * z 
   exact (Subgroup.mem_centralizer_iff.mp hh' z hz).symm
 
 theorem conj_mem {u : G} (hu : u ∈ fsuU T V) : y * u * y⁻¹ ∈ fsuU T V :=
-  L128A.HatU.conj_mem C.yN hu
+  conj_mem_of_mem_normalizer' C.yN hu
 
 theorem comm_mem {u : G} (hu : u ∈ fsuU T V) : u * y * u⁻¹ * y⁻¹ ∈ fsuU T V := by
   have h1 := C.conj_mem ((fsuU T V).inv_mem hu)
@@ -159,7 +158,7 @@ theorem comm_sq {u : G} (hu : u ∈ fsuU T V) :
   have hsq : u * u ∈ fsuV1 T V := by
     rw [← C.base.zU, ← L128A.HatU.π_eq_zero_iff D ((fsuU T V).mul_mem hu hu),
       D.π_mul _ hu _ hu]
-    exact add_self_V _
+    exact f2_add_self _
   have hu'sq : u' * u' = u * u := by
     have h3 := C.comm_V1 C.yH hsq
     calc u' * u' = y * (u * u) * y⁻¹ := by rw [hu']; group
@@ -391,7 +390,7 @@ end Inv
   toFun u := Multiplicative.ofAdd (D.π u)
   map_one' := by
     show Multiplicative.ofAdd (D.π 1) = 1
-    rw [L128A.HatU.π_one]
+    rw [HatModelU.π_one]
     rfl
   map_mul' u v := by
     show Multiplicative.ofAdd (D.π (u * v)) =
@@ -491,7 +490,7 @@ theorem card_dI : Nat.card (dI T V y) = 64 := by
           _ = y * r * y⁻¹ := by group
       rw [h3]
       exact hr
-  have h1 := L32NSet14.card_sup_mul_card_inf hN
+  have h1 := L32A.TJ1.card_sup_mul_card_inf hN
   rw [sup_comm] at h1
   have hinf : Subgroup.zpowers y ⊓ rI T V y = ⊥ := by
     rw [eq_bot_iff]

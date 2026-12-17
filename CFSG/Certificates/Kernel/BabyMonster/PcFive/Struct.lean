@@ -1,6 +1,8 @@
 module
 
 public import CFSG.Certificates.Kernel.BabyMonster.PcFive.Cover
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Shared.Mathlib.Algebra.Group.Conj
 
 public section
 
@@ -94,9 +96,6 @@ theorem flip_comm {a b z : G} {k n : ℕ} (h : a * b = b * a * z ^ k) (hz : z ^ 
   rw [← e, h]
   group
 
-theorem conjInv_pow' (g y : G) (n : ℕ) : (g⁻¹ * y * g) ^ n = g⁻¹ * y ^ n * g := by
-  rw [← conjInv_apply, ← conjInv_apply, map_pow]
-
 variable {x h : G}
 
 theorem FiveRel.qrel (R : FiveRel x h) : QRel cmFive (qW x h) (zW x h) where
@@ -104,16 +103,16 @@ theorem FiveRel.qrel (R : FiveRel x h) : QRel cmFive (qW x h) (zW x h) where
   q5 i := by
     have e1 : qW x h 1 ^ 5 = 1 := by
       have e : qW x h 1 = h⁻¹ * qW x h 0 * h := rfl
-      rw [e, conjInv_pow', R.q5]
+      rw [e, Wreathed.BrauerWong.inv_conj_pow, R.q5]
       group
     fin_cases i
     · exact R.q5
     · exact e1
     · change (x⁻¹ * qW x h 0 * x) ^ 5 = 1
-      rw [conjInv_pow', R.q5]
+      rw [Wreathed.BrauerWong.inv_conj_pow, R.q5]
       group
     · change (x⁻¹ * qW x h 1 * x) ^ 5 = 1
-      rw [conjInv_pow', e1]
+      rw [Wreathed.BrauerWong.inv_conj_pow, e1]
       group
   zc i := (R.zq i).symm
   s01 := flip_comm (k := 1) (by rw [pow_one]; exact R.c01) R.z5 rfl

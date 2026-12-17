@@ -7,6 +7,7 @@ public meta import CFSG.LocalAnalysis.QuasithinUnique.Constrained.L246C127EvenBu
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.L246B113OverCertA5Inputs
 public import Certificates.Certificate4123
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.LayerFinal
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
 
 public section
 
@@ -28,12 +29,8 @@ theorem mGens_even : ∀ g ∈ mGens, Equiv.Perm.sign g = 1 :=
 theorem tGens_even : ∀ g ∈ tGens, Equiv.Perm.sign g = 1 :=
   Certificates.certificate4123.2.2.2
 
-theorem card_alt : Nat.card (alternatingGroup (Fin 5)) = 60 := by
-  rw [Nat.card_eq_fintype_card, card_alternatingGroup, Fintype.card_fin]
-  decide
-
 theorem closure_mGens : Subgroup.closure {g | g ∈ mGens} = alternatingGroup (Fin 5) :=
-  closure_eq_alt_of_cert cert cert_check mGens_even (by rw [card_alt]; rfl)
+  closure_eq_alt_of_cert cert cert_check mGens_even (by rw [card_alternatingGroup_fin_five]; rfl)
 
 abbrev D : Subgroup (Perm (Fin 5)) := Subgroup.closure {g | g ∈ tGens}
 

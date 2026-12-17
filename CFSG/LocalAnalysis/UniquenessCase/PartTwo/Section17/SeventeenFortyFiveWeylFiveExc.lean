@@ -5,6 +5,7 @@ import CFSG.HardMathSupport.Timmesfeld.CrossChar.ExcVacuousTriality
 import CFSG.HardMathSupport.Timmesfeld.Tables.T1b.Bridge
 import CFSG.RankThree.PartOne.K133H.G2Plane
 import CFSG.RankThree.PartOne.K133H.F4Weyl
+import CFSG.Shared.Mathlib.Algebra.Group.End
 
 public section
 
@@ -55,7 +56,7 @@ private theorem weylFivePower_adjointGroup_G2_three
       have hαeq' : α = MulAut.conj g₀ * φ ^ k := hαeq
       let g' : ↥(adjointGroup Tag.G2 K) := g₀ * (φ ^ k) g₀
       have hsq : α ^ 2 = MulAut.conj g' * φ ^ (2 * k) := by
-        have hstep := CFSG.LieType.Chevalley.mulAut_mul_conj (φ ^ k) g₀
+        have hstep := aut_mul_conj (φ ^ k) g₀
         rw [hαeq', pow_two]
         calc (MulAut.conj g₀ * φ ^ k) * (MulAut.conj g₀ * φ ^ k) =
               MulAut.conj g₀ * (φ ^ k * MulAut.conj g₀) * φ ^ k := by group
@@ -135,7 +136,7 @@ theorem weylFivePower_F4
       have hpow : WeylFivePower (adjointGroup Tag.F4 K) :=
         weylFivePower_adjointGroup_of_normalForm (Or.inr (Or.inr rfl)) hK31
           (innerFieldNormalForm_F4 q.prime_p hp2 q.exponent_pos K hcard) (by
-            rw [CFSG.RankThree.PartOne.K133H.card_weylGroup_F4]
+            rw [Monster.B.Geometry.card_f4WeylGroup]
             norm_num)
       exact WeylFivePower.of_mulEquiv e.symm hpow
 

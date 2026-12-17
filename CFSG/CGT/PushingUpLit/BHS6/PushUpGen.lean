@@ -4,6 +4,11 @@ public import CFSG.CGT.PushingUpLit.BHS.Prelim
 public import CFSG.CGT.PushingUpLit.BHS.ThreeEightAux
 public import CFSG.CGT.PushingUpLit.BHS.ThreeSeven
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.LiftPieceCommon
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Shared.LocalAnalysis.QuasithinUnique.CharTwoTransport
 
 public section
 
@@ -32,7 +37,7 @@ theorem mem_of_map_mem_normalizer_gen (hT : IsSylowTwoOf T G)
   classical
   set K : Subgroup Γ := G ⊓ Subgroup.centralizer (V : Set Γ) with hK
   have hKG : K ≤ G := inf_le_left
-  have hGK : G ≤ Subgroup.normalizer (K : Set Γ) := le_normalizer_inf_centralizer hVG
+  have hGK : G ≤ Subgroup.normalizer (K : Set Γ) := normalizer_inf_centralizer hVG
   have hTK : T ≤ Subgroup.normalizer (K : Set Γ) := hT.1.trans hGK
   have hker : ∀ (x : Γ) (hx : x ∈ G), α ⟨x, hx⟩ = 1 ↔ x ∈ K := by
     intro x hx
@@ -87,7 +92,7 @@ theorem mem_of_map_mem_normalizer_gen (hT : IsSylowTwoOf T G)
     refine ⟨hcl g hg hgn y, fun hy => ?_⟩
     have := hcl g⁻¹ (G.inv_mem hg) hgn' _ hy
     simpa [mul_assoc] using this
-  have hH : IsSylowTwoOf T T' := isSylowTwoOf_of_le hT le_sup_left hT'G
+  have hH : IsSylowTwoOf T T' := Quasithin.ya7_isSylowTwoOf_restrict hT le_sup_left hT'G
   have hfr := B6.frattini_two (H := G ⊓ Subgroup.normalizer (T' : Set Γ)) (N := T') (S := T)
     (le_inf hT'G Subgroup.le_normalizer) inf_le_right hH
   have hgmem : g ∈ G ⊓ Subgroup.normalizer (T' : Set Γ) := ⟨hg, hnormT'⟩
@@ -123,7 +128,7 @@ theorem map_eq_top_of_not_le_gen (hT : IsSylowTwoOf T G)
     have hmem : (t : Γ) ∈ ((X ⊔ (G ⊓ Subgroup.centralizer (V : Set Γ)) : Subgroup Γ) : Set Γ) :=
       hTX htT
     rw [Subgroup.coe_mul_of_left_le_normalizer_right X (G ⊓ Subgroup.centralizer (V : Set Γ))
-      (hXG.trans (le_normalizer_inf_centralizer hVG))] at hmem
+      (hXG.trans (normalizer_inf_centralizer hVG))] at hmem
     obtain ⟨x, hx, k, hk, hxk⟩ := hmem
     have hxG : x ∈ G := hXG hx
     have hkα : α ⟨k, hk.1⟩ = 1 := (map_eq_one_iff_centralizer α hαk hk.1).mpr hk.2
@@ -218,20 +223,20 @@ theorem exists_pushUp_parabolics_gen {G T V M : Subgroup Γ}
     simp
   have hTM : T ≤ M := fun t ht => hN ⟨hT.1 ht, Subgroup.le_normalizer ht⟩
   have hOT : pCoreOf 2 G ≤ T := hT.pCoreOf_le
-  have hVQ' : V ≤ pCoreOf 2 G := hVQ.trans (C1GN.omegaOneCenterOf_le_self _)
+  have hVQ' : V ≤ pCoreOf 2 G := hVQ.trans (RankThree.PartTwo.Sec15.SimsBaumann.sbl2triv_omega_le _)
   have hVT' : V ≤ T := hVQ'.trans hOT
-  have hVe : IsElemAbelian 2 V := isElemAbelian_of_le' hVQ (isElemAbelian_omegaOneCenterOf' _)
+  have hVe : IsElemAbelian 2 V := LocalAnalysis.WeakClosure81.b12_TwelveSubgroup_isElemAbelian_of_le hVQ (isElemAbelian_omegaOneCenterOf' _)
   have hb0 : baum T ≠ ⊥ := C1GN.baum_ne_bot hT2 hT0
   have hbN : G ⊓ Subgroup.normalizer (baum T : Set Γ) ≤ M := by
     refine hchN (baum T) le_rfl hb0 ?_
     rw [Subgroup.subgroupOf_self]
     infer_instance
-  obtain ⟨P, hTP, hPG, hPC, hmin⟩ := exists_minimal_not_le (S := T) (Y := G) (M := M)
+  obtain ⟨P, hTP, hPG, hPC, hmin⟩ := C1Pack.exists_minimal_not_le (S := T) (Y := G) (M := M)
     hT.1 (fun h => hne (le_antisymm hMG h))
   have hnnP : ¬ P ≤ Subgroup.normalizer (T : Set Γ) := fun hPN =>
     hPC fun x hx => hN ⟨hPG hx, hPN hx⟩
   have hminP : IsMinParabolic2 T P :=
-    isMinParabolic2_of_minimal_gen (isSylowTwoOf_of_le hT hTP hPG) hTM hnnP hPC hmin
+    isMinParabolic2_of_minimal_gen (Quasithin.ya7_isSylowTwoOf_restrict hT hTP hPG) hTM hnnP hPC hmin
   have hVP : V ≤ P := hVT'.trans hTP
   have hVnP : P ≤ Subgroup.normalizer (V : Set Γ) := hPG.trans hVn
   have hPtop : (P.subgroupOf G).map α = ⊤ :=
@@ -253,11 +258,11 @@ theorem exists_pushUp_parabolics_gen {G T V M : Subgroup Γ}
     refine top_unique fun A _ => ?_
     obtain ⟨x, hxH, hxA⟩ := hαH₀ A
     exact ⟨⟨x, hPG x.2⟩, Subgroup.mem_subgroupOf.mpr (h hxH), hxA⟩
-  obtain ⟨P', hSP', hP'H₀, hP'C, hminP'⟩ := exists_minimal_not_le (S := baum T)
+  obtain ⟨P', hSP', hP'H₀, hP'C, hminP'⟩ := C1Pack.exists_minimal_not_le (S := baum T)
     (Y := twoResidual P ⊔ baum T) (M := M) hSP hH₀C
   have hP'P : P' ≤ P := hP'H₀.trans hH₀P
   have hP'G : P' ≤ G := hP'P.trans hPG
-  have hSylP' : IsSylowTwoOf (baum T) P' := isSylowTwoOf_of_le hSylH₀ hSP' hP'H₀
+  have hSylP' : IsSylowTwoOf (baum T) P' := Quasithin.ya7_isSylowTwoOf_restrict hSylH₀ hSP' hP'H₀
   have hP'T : P' ⊔ T = P := by
     by_contra hne'
     have hlt : P' ⊔ T < P := lt_of_le_of_ne (sup_le hP'P hTP) hne'
@@ -283,15 +288,15 @@ theorem exists_pushUp_parabolics_gen {G T V M : Subgroup Γ}
     exact Subgroup.mul_mem_sup (hSP' hb) ⟨G.mul_mem (G.inv_mem hbG) htG, hbt⟩
   have hVH₀n : twoResidual P ⊔ baum T ≤ Subgroup.normalizer (V : Set Γ) := hH₀P.trans hVnP
   have hVS : V ≤ baum T :=
-    (le_pCoreOf_of_normalizes (p := 2) hVH₀ hVH₀n (hT2.to_le hVT')).trans hSylH₀.pCoreOf_le
+    (GroupTheory.le_pCoreOf_of_le_normalizer' (p := 2) hVH₀ hVH₀n (hT2.to_le hVT')).trans hSylH₀.pCoreOf_le
   have hVP' : V ≤ P' := hVS.trans hSP'
   have hcharP : CharTwo P := two_two_core hG (hOT.trans hTP) hPG
   have hTnH₀ : T ≤ Subgroup.normalizer ((twoResidual P ⊔ baum T : Subgroup Γ) : Set Γ) := by
     intro t ht
     have h1 : t ∈ Subgroup.normalizer (twoResidual P : Set Γ) :=
       le_normalizer_twoResidual P (hTP ht)
-    exact C1.mem_normalizer_sup h1 (hTn ht)
-  have hTsylP : IsSylowTwoOf T P := isSylowTwoOf_of_le hT hTP hPG
+    exact mem_normalizer_sup' h1 (hTn ht)
+  have hTsylP : IsSylowTwoOf T P := Quasithin.ya7_isSylowTwoOf_restrict hT hTP hPG
   have hcharH₀ : CharTwo (twoResidual P ⊔ baum T) :=
     two_two_normalizes hcharP hH₀P (hTsylP.pCoreOf_le.trans hTnH₀)
   have hcharP' : CharTwo P' := two_two_core hcharH₀ (hSylH₀.pCoreOf_le.trans hSP') hP'H₀
@@ -299,11 +304,11 @@ theorem exists_pushUp_parabolics_gen {G T V M : Subgroup Γ}
   · intro C hCS hC0 hCchar hn
     apply hPC
     have hTC' : T ≤ Subgroup.normalizer (C : Set Γ) :=
-      hTn.trans (normalizer_le_normalizer_of_char' hCS hCchar)
+      hTn.trans (normalizer_le_normalizer_of_characteristic hCS hCchar)
     have hPn : P ≤ Subgroup.normalizer (C : Set Γ) := hP'T ▸ sup_le hn hTC'
     intro x hx
     exact hchN C hCS hC0 hCchar ⟨hPG hx, hPn hx⟩
-  · rw [B6.thompsonJ_eq_of_le (B6.thompsonJ_le_baum T) inf_le_left]
+  · rw [GammaExtra.thompsonJ_eq_of_le (C5.thompsonJ_le_baum' T) inf_le_left]
     exact hJ
 
 end Main

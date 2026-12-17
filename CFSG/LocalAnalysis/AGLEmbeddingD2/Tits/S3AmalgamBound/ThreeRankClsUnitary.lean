@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.Tits.S3AmalgamBound.ThreeRankPair
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.Tits.S3AmalgamBound.ThreeRankClsThree
+import CFSG.Mathlib.Algebra.CharP.Invertible
 
 public section
 
@@ -129,11 +130,6 @@ theorem scalar_mulVec {ι : Type*} [Fintype ι] [DecidableEq ι] (u : Kˣ) (v : 
     ((Matrix.GeneralLinearGroup.scalar ι u : GL ι K) : Matrix ι ι K) *ᵥ v = (u : K) • v := by
   simp [Matrix.GeneralLinearGroup.coe_scalar, Matrix.scalar_apply]
 
-theorem three_ne_zero_of_ne (hp3 : p ≠ 3) : (3 : K) ≠ 0 := by
-  intro h
-  have : p ∣ 3 := (CharP.cast_eq_zero_iff K p 3).1 (by exact_mod_cast h)
-  exact hp3 ((Nat.prime_dvd_prime_iff_eq (Fact.out : p.Prime) Nat.prime_three).1 this)
-
 theorem psu_two_le_pRank_three_of_four_le [Finite K] (hK : Nat.card K = (p ^ f) ^ 2)
     (hf : 1 ≤ f) (hp3 : p ≠ 3) {n : ℕ} (hn : 4 ≤ n) :
     2 ≤ pRank 3 (⊤ : Subgroup (StatedProj (StatedSU n (p ^ f) K))) := by
@@ -195,7 +191,7 @@ theorem psu_two_le_pRank_three_of_four_le [Finite K] (hK : Nat.card K = (p ^ f) 
     have hd := congrFun h1 i1
     simp [h01, h01.symm] at ha hd
     have : (3 : K) = 0 := by linear_combination hα - ha - hd
-    exact three_ne_zero_of_ne hp3 this
+    exact three_ne_zero_of_charP hp3 this
   · intro m c hc he
     obtain ⟨u, rfl⟩ := hc
     have hfix2 : (pairMatrix i0 i1 α (-frobQ K p f γ) γ (frobQ K p f α) ^ m) *ᵥ Pi.single i2 1 =
@@ -221,7 +217,7 @@ theorem psu_two_le_pRank_three_of_four_le [Finite K] (hK : Nat.card K = (p ^ f) 
       have h2 : α = frobQ K p f α := hu.symm.trans hd
       linear_combination (α + frobQ K p f α - 1) * hα - (α - frobQ K p f α) * h2 - 4 * hdet +
         4 * frobQ K p f γ * hg
-    exact three_ne_zero_of_ne hp3 h4
+    exact three_ne_zero_of_charP hp3 h4
 
 end Main
 

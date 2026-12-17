@@ -2,6 +2,8 @@ module
 
 public import CFSG.GH74.Generic.BProg.B3.S3Ctx29Defs
 public import CFSG.GH74.Generic.BProg.B3.S3L3Facts
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -19,7 +21,7 @@ variable {G : Type} [Group G] [Finite G]
 theorem piC_eq_one_of_mem {x : G} {K : Subgroup G}
     (hK : GLS.IsPCompIn 2 (centralizer ({x} : Set G)) K) {z : G} (hz : z ∈ pPrimeCoreOf 2 K) :
     piC x z = 1 := by
-  have hzK : z ∈ K := TwoThin.pPrimeCoreOf_le K hz
+  have hzK : z ∈ K := Stage2.Bender.Thm2.L128.pPrimeCoreOf_le K hz
   have hzC : z ∈ centralizer ({x} : Set G) := hK.1 hzK
   obtain ⟨o, ho, hoz⟩ := CFSG.GH74.GLS.Th2.Bal.pPrimeCoreOf_le_of_pCompIn hK hz
   rw [piC_of_mem x hzC]
@@ -46,14 +48,6 @@ theorem mem_pPrimeCoreOf_of_piC_eq_one {x : G} {K : Subgroup G}
     rw [hz] at this
     exact this.symm
   exact ⟨⟨z, hzK⟩, hle hmem, rfl⟩
-
-omit [Finite G] in
-theorem card_subgroupOf_of_le {A Y : Subgroup G} (h : A ≤ Y) :
-    Nat.card (A.subgroupOf Y) = Nat.card A := by
-  have h1 := Subgroup.card_map_of_injective (K := A.subgroupOf Y) (f := Y.subtype)
-    Y.subtype_injective
-  rw [Subgroup.subgroupOf_map_subtype, inf_eq_left.2 h] at h1
-  exact h1.symm
 
 theorem phiY_range_mul {x : G} {K : Subgroup G}
     (hK : GLS.IsPCompIn 2 (centralizer ({x} : Set G)) K)
@@ -87,7 +81,7 @@ theorem phiY_range_mul {x : G} {K : Subgroup G}
         _ = e * (⁅u, (w : G)⁆ * w) := by simp only [commutatorElement_def]; group
     have hcw : piC x ⁅u, (w : G)⁆ = 1 := piC_eq_one_of_mem hK (hcu w hwK)
     have hcwC : ⁅u, (w : G)⁆ ∈ centralizer ({x} : Set G) :=
-      hKC (TwoThin.pPrimeCoreOf_le K (hcu w hwK))
+      hKC (Stage2.Bender.Thm2.L128.pPrimeCoreOf_le K (hcu w hwK))
     rw [← piC_mul x hwC heC, key, piC_mul x heC (mul_mem hcwC hwC), piC_mul x hcwC hwC, hcw,
       one_mul]
   · intro hc
@@ -119,15 +113,15 @@ theorem phiY_range_mul {x : G} {K : Subgroup G}
     set H : Subgroup G := K ⊔ zpowers b with hH
     have hKH : K ≤ H := le_sup_left
     have hbH : b ∈ H := Subgroup.mem_sup_right (Subgroup.mem_zpowers b)
-    have hOK : pPrimeCoreOf 2 K ≤ K := TwoThin.pPrimeCoreOf_le K
+    have hOK : pPrimeCoreOf 2 K ≤ K := Stage2.Bender.Thm2.L128.pPrimeCoreOf_le K
     have hHN : H ≤ normalizer (pPrimeCoreOf 2 K : Set G) :=
       sup_le (fun k hk => TwoThin.mem_normalizer_pPrimeCoreOf (Subgroup.le_normalizer hk))
         (Subgroup.zpowers_le.2 (TwoThin.mem_normalizer_pPrimeCoreOf hbN))
     set N : Subgroup ↥H := (pPrimeCoreOf 2 K).subgroupOf H with hN
     have hNn : N.Normal := (Subgroup.normal_subgroupOf_iff_le_normalizer (hOK.trans hKH)).2 hHN
     have hNodd : Odd (Nat.card N) := by
-      rw [hN, card_subgroupOf_of_le (hOK.trans hKH)]
-      exact TwoThin.card_pPrimeCoreOf_odd K
+      rw [hN, LocalAnalysis.UniquenessCase.PartTwo.s16c4v1_shp_card_subgroupOf (hOK.trans hKH)]
+      exact Stage2.Signalizer.L52Two.odd_card_O K
     set kH : ↥H := ⟨(g : G), hKH hgK⟩ with hkH
     set bH : ↥H := ⟨b, hbH⟩ with hbHdef
     have hbH2 : orderOf bH = 2 := by rw [hbHdef, Subgroup.orderOf_mk]; exact hb
@@ -144,7 +138,7 @@ theorem phiY_range_mul {x : G} {K : Subgroup G}
       exact (Commute.zpow_left (show Commute (QuotientGroup.mk' N bH) (QuotientGroup.mk' N kH)
         from hcommbk) n).eq
     obtain ⟨g', hg'1, hg'2⟩ := B1.centralizer_quotient_of_pGroup N hNodd
-      (B1.isPGroup_two_zpowers_of_orderOf hbH2) (c := QuotientGroup.mk' N kH) hc'
+      (isPGroup_zpowers_of_orderOf_two hbH2) (c := QuotientGroup.mk' N kH) hc'
     have hg'b : (g' : G) * b = b * (g' : G) :=
       (congrArg Subtype.val (hg'2 bH (Subgroup.mem_zpowers bH))).symm
     have hzO : (g' : G)⁻¹ * (g : G) ∈ pPrimeCoreOf 2 K := by

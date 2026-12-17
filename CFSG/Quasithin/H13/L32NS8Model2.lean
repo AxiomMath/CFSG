@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.H13.L32NS8Model
 public import CFSG.Quasithin.H13.L32NS7Model2
+import CFSG.Init.Prelude
 
 public section
 
@@ -23,7 +24,7 @@ theorem zB_spec :
     List.contains_iff_mem] at h
   obtain ⟨⟨⟨⟨h1, h2⟩, h3⟩, h4⟩, h5⟩ := h
   refine ⟨h1, h2, h3, h4, fun x hx hsq hcomm => ?_⟩
-  have := bimp (h5 x hx) (by
+  have := imp_of_or (h5 x hx) (by
     simp only [Bool.and_eq_true, beq_iff_eq, List.all_eq_true]
     exact ⟨hsq, hcomm⟩)
   simpa [Std.HashSet.contains_ofList, List.contains_iff_mem] using this

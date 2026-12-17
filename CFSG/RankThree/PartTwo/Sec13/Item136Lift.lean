@@ -48,12 +48,6 @@ theorem exists_isPGroup_le_map_eq {M : Subgroup H}
       obtain ⟨y, hy, hyb⟩ := hmem
       exact ⟨y, ⟨y, hy, rfl⟩, congrArg Subtype.val hyb⟩
 
-theorem card_map_eq_of_injOn {M M' : Type*} [Group M] [Group M'] (f : M →* M')
-    {S : Subgroup M} (h : Set.InjOn f S) : Nat.card (S.map f) = Nat.card S := by
-  have := Nat.card_image_of_injOn h
-  rw [← Subgroup.coe_map] at this
-  exact this
-
 theorem exists_elemAbelian_map_eq {M : Subgroup H}
     {B : Subgroup (H ⧸ aschbacherSolvableCore 3 H)} (hB : CFSG.Assembly.IsElemAbelian 3 B)
     (hBM : B ≤ M.map (QuotientGroup.mk' (aschbacherSolvableCore 3 H))) :

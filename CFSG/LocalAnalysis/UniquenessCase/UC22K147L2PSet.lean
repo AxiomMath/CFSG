@@ -2,6 +2,9 @@ module
 
 public import CFSG.LocalAnalysis.UniquenessCase.UC22K147L2N
 public import CFSG.Quasithin.Background.Harris.CaseClassificationAndDescent.TwoComp.Surv15
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Shared.Mathlib.RepresentationTheory.Irreducible
 
 public section
 
@@ -16,18 +19,6 @@ open scoped MatrixGroups
 section Group
 
 variable {G : Type} [Group G]
-
-theorem map_conj_mul (K : Subgroup G) (g h : G) :
-    K.map (MulAut.conj (g * h)).toMonoidHom =
-      (K.map (MulAut.conj h).toMonoidHom).map (MulAut.conj g).toMonoidHom := by
-  rw [Subgroup.map_map]
-  congr 1
-  ext x
-  simp [mul_assoc]
-
-theorem map_conj_one (K : Subgroup G) : K.map (MulAut.conj (1 : G)).toMonoidHom = K := by
-  ext x
-  simp
 
 structure IsPair (L L₂ : Subgroup G) : Prop where
   ne : L ≠ L₂
@@ -59,7 +50,7 @@ theorem exists_isPair [Finite G] {L : Subgroup G}
   obtain ⟨g₀, hg₀, hall⟩ : ∃ g₀ : G, L ≠ L.map (MulAut.conj g₀).toMonoidHom ∧
       ∀ g : G, L.map (MulAut.conj g).toMonoidHom = L ∨
         L.map (MulAut.conj g).toMonoidHom = L.map (MulAut.conj g₀).toMonoidHom := by
-    rcases hmem 1 with hL | hL <;> rw [map_conj_one] at hL
+    rcases hmem 1 with hL | hL <;> rw [conj_map_one] at hL
     · refine ⟨b, fun h => hAB (hL.symm.trans h), fun g => ?_⟩
       rw [← hL] at hmem
       exact hmem g
@@ -70,7 +61,7 @@ theorem exists_isPair [Finite G] {L : Subgroup G}
   have hinj : Function.Injective (Subgroup.map (MulAut.conj g).toMonoidHom) :=
     Subgroup.map_injective (MulAut.conj g).injective
   have h2 := hall (g * g₀)
-  rw [map_conj_mul] at h2
+  rw [conj_map_mul] at h2
   rcases hall g with h1 | h1 <;> rcases h2 with h2 | h2
   · exact absurd (hinj (h2.trans h1.symm)).symm hg₀
   · exact Or.inl ⟨h1, h2⟩
@@ -173,7 +164,7 @@ theorem lgConj_eq : CFSG.LocalAnalysis.UniquenessCase.UC22.Ext.lgConj L = L ⊔ 
       exact le_sup_right
   · obtain ⟨g₀, hg₀⟩ := hP.ex
     refine sup_le ?_ ?_
-    · calc L = L.map (MulAut.conj (1 : G)).toMonoidHom := (map_conj_one L).symm
+    · calc L = L.map (MulAut.conj (1 : G)).toMonoidHom := (conj_map_one L).symm
         _ ≤ ⨆ g : G, L.map (MulAut.conj g).toMonoidHom :=
           le_iSup (fun g : G => L.map (MulAut.conj g).toMonoidHom) 1
     · rw [← hg₀]
@@ -230,7 +221,7 @@ theorem IsPair.apply_mem_sup (hP : IsPair L L₂) (g : G) {v : V}
 
 theorem IsPair.fixSub_inf_eq_bot (hP : IsPair L L₂) (hirr : ρ.IsIrreducible)
     (hnt : ∃ l ∈ L, ρ l ≠ 1) : fixSub ρ L ⊓ fixSub ρ L₂ = ⊥ := by
-  rcases ((CFSG.QuasithinUnique.Setup.X7.isIrreducible_iff ρ).mp hirr).2 _
+  rcases ((QuasithinUnique.Setup.SL2Modules.isIrreducible_iff ρ).mp hirr).2 _
       (fun g v hv => hP.apply_mem_inf g hv) with h | h
   · exact h
   · exfalso
@@ -243,7 +234,7 @@ theorem IsPair.fixSub_inf_eq_bot (hP : IsPair L L₂) (hirr : ρ.IsIrreducible)
 
 theorem IsPair.fixSub_sup_eq_top (hP : IsPair L L₂) (hirr : ρ.IsIrreducible)
     (h : fixSub ρ L₂ ≠ ⊥) : fixSub ρ L ⊔ fixSub ρ L₂ = ⊤ := by
-  rcases ((CFSG.QuasithinUnique.Setup.X7.isIrreducible_iff ρ).mp hirr).2 _
+  rcases ((QuasithinUnique.Setup.SL2Modules.isIrreducible_iff ρ).mp hirr).2 _
       (fun g v hv => hP.apply_mem_sup g hv) with h' | h'
   · exfalso
     apply h
@@ -279,7 +270,7 @@ theorem two_mul_le_finrank_of_moves {K : Subgroup G} {F : Type} [Field F] [Finit
     calc 4 = 2 ^ 2 := by norm_num
       _ ≤ 2 ^ n := Nat.pow_le_pow_right (by norm_num) hn
   have : IsSimpleGroup SL(2, F) :=
-    CFSG.LocalAnalysis.UniquenessCase.UC22.P22y.isSimpleGroup_sl2 h4
+    isSimpleGroup_SL_two_of_charTwo h4
   have : IsSimpleGroup ↥K := e.isSimpleGroup
   have hper : Group.IsPerfect ↥K := by
     have := CFSG.ClassicalModels.specialLinear_isPerfect_two_of_four_le_card F h4
@@ -307,10 +298,10 @@ theorem IsPair.two_mul_le_finrank (hP : IsPair L L₂) {F : Type} [Field F] [Fin
     (hY : CFSG.HardMathSupport.Meierfrankenfeld.GeneralFF.IsInvariant ρ (L ⊔ L₂) Y) (h0 : Y ≠ ⊥) : 2 * n ≤ Module.finrank (ZMod 2) Y := by
   obtain ⟨e₂⟩ := hP.nonempty_mulEquiv
   by_cases h1 : ∃ k ∈ L, ∃ y ∈ Y, ρ k y ≠ y
-  · exact two_mul_le_finrank_of_moves ρ e hn hF (fun k hk => hY k (mem_sup_left hk)) h1
+  · exact two_mul_le_finrank_of_moves ρ e hn hF (fun k hk => hY k (Subgroup.mem_sup_left hk)) h1
   by_cases h2 : ∃ k ∈ L₂, ∃ y ∈ Y, ρ k y ≠ y
   · exact two_mul_le_finrank_of_moves ρ (e₂.trans e) hn hF
-      (fun k hk => hY k (mem_sup_right hk)) h2
+      (fun k hk => hY k (Subgroup.mem_sup_right hk)) h2
   exfalso
   push Not at h1 h2
   apply h0
@@ -439,7 +430,7 @@ theorem exists_isMinInv_moved [Finite V] (hirr : ρ.IsIrreducible) {X : Subgroup
     (hX : X.Normal) {t : G} (ht : ρ t ≠ 1) : ∃ M, IsMinInv ρ X M ∧ ∃ m ∈ M, ρ t m ≠ m := by
   by_contra hc
   push Not at hc
-  obtain ⟨hVnt, hirr'⟩ := (CFSG.QuasithinUnique.Setup.X7.isIrreducible_iff ρ).mp hirr
+  obtain ⟨hVnt, hirr'⟩ := (QuasithinUnique.Setup.SL2Modules.isIrreducible_iff ρ).mp hirr
   have := hVnt
   let 𝒲 : Set (Submodule (ZMod 2) V) := {M | IsMinInv ρ X M}
   have hS : ∀ g : G, ∀ v ∈ sSup 𝒲, ρ g v ∈ sSup 𝒲 := by

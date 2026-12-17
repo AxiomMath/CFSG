@@ -78,7 +78,7 @@ theorem hall_d8 :
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   have hD8 : Nat.card D = 8 := by rw [Nat.card_congr e.toEquiv, DihedralGroup.nat_card]
   have hD2 : IsPGroup 2 D := IsPGroup.of_card (n := 3) (by rw [hD8]; norm_num)
-  obtain ⟨T, hT, hDT⟩ := FooteLit.exists_isSylowOf_ge_of_le (le_top : D ≤ ⊤) hD2
+  obtain ⟨T, hT, hDT⟩ := GH74.Generic.BProg.B2.twoSided_exists_isSylowOf_ge (le_top : D ≤ ⊤) hD2
   have hTN := le_normalizer_of_sic e hcl hT.isPGroup hDT
   have hDM := le_Mq e
   have hrot : ∀ {p g : G}, p ∈ Mq e → p * p = cen e → g⁻¹ * p * g ∈ T →

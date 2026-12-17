@@ -3,6 +3,7 @@ module
 public import CFSG.ClassicalInvolution.Asc77.AscT7OB
 public import CFSG.ClassicalInvolution.Asc77.AscT7MK
 public import CFSG.ClassicalInvolution.ModelFacts.Orth15Local
+import CFSG.LocalAnalysis.RankThreeCoreUniqueness.CentralComponentLifts
 
 public section
 
@@ -109,7 +110,7 @@ theorem cplxLayer (hodd : Odd (Nat.card F)) (hQ : (polarBilin Q).Nondegenerate)
         ((TauCeti.QuadraticMap.orthogonalGroup Q).subtype.comp
           (orthogonalOperatorCentralizer Q A.toLinearMap).subtype) :=
       Subtype.val_injective.comp Subtype.val_injective
-    exact isQuasisimple_of_equiv (Subgroup.equivMapOfInjective _ _ hinj) hqs
+    exact LocalCores.isQuasisimple_of_mulEquiv (Subgroup.equivMapOfInjective _ _ hinj) hqs
   refine ⟨fun s hs => mem_cplxD.mp (cplxS_le_cplxD A hs), ?_, ⟨Group.isPerfect_def.mp hqS.1,
     hqS.2.1⟩, fun g hg hc s hs => conj_mem_cplxS hg hc hs, fun P hPO hPA hP =>
       le_cplxS_of_perfect hPO hPA hP⟩
@@ -146,7 +147,7 @@ theorem layerData_of_outer (e : ↥(elementaryGroup Q) →* X) (hker : KerScalar
   have hAmem : ∀ g : ↥(elementaryGroup Q), A * (g : V ≃ₗ[F] V) * A⁻¹ ∈ elementaryGroup Q :=
     fun g => conj_mem_elementaryGroup hAO g.2
   have hSq : CFSG.Open.IsQuasisimple ↥(S.subgroupOf (elementaryGroup Q)) :=
-    openQuasisimple_of_mulEquiv (Subgroup.subgroupOfEquivOfLe hS.le_E).symm hS.quasi
+    RankThreeCoreUniqueness.Helpers.quasisimple_of_mulEquiv (Subgroup.subgroupOfEquivOfLe hS.le_E).symm hS.quasi
   have hq : CFSG.Open.IsQuasisimple ↥(img e S) := by
     rw [img_eq_map]
     exact CFSG.ClassicalInvolution.Balance.Bootstrap.isQuasisimple_map_of_ker_le_center e

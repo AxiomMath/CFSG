@@ -11,15 +11,6 @@ open Subgroup
 
 variable {G : Type} [Group G]
 
-private theorem open_isQuasisimple_of_mulEquiv {A B : Type*} [Group A] [Group B] (e : A ≃* B)
-    (h : CFSG.Open.IsQuasisimple A) : CFSG.Open.IsQuasisimple B := by
-  obtain ⟨hperf, hsimple⟩ := h
-  have : Group.IsPerfect A := ⟨hperf⟩
-  have : IsSimpleGroup (A ⧸ Subgroup.center A) := hsimple
-  exact ⟨(Group.IsPerfect.ofSurjective (f := e.toMonoidHom) e.surjective).commutator_eq_top,
-    (QuotientGroup.congr (Subgroup.center A) (Subgroup.center B) e
-      (Subgroup.map_center_eq e)).symm.isSimpleGroup⟩
-
 theorem y6f4a_standard_lift [Finite G] {g : G} (hg : orderOf g = 2)
     {K : Subgroup ↥(centralizer ({g} : Set G))} [K.Normal] (hKq : CFSG.Open.IsQuasisimple ↥K)
     (hKc : centralizer (K : Set ↥(centralizer ({g} : Set G))) = zpowers (y6f4aG g))
@@ -36,7 +27,7 @@ theorem y6f4a_standard_lift [Finite G] {g : G} (hg : orderOf g = 2)
     intro a
     change a ∈ K.map C.subtype ↔ ∃ k : ↥C, k ∈ K ∧ C.subtype k = a
     exact Subgroup.mem_map
-  have hA : CFSG.Open.IsQuasisimple ↥A := open_isQuasisimple_of_mulEquiv e hKq
+  have hA : CFSG.Open.IsQuasisimple ↥A := RankThreeCoreUniqueness.Helpers.quasisimple_of_mulEquiv e hKq
   have hτA : g ∈ centralizer (A : Set G) := by
     rw [Subgroup.mem_centralizer_iff]
     intro a ha

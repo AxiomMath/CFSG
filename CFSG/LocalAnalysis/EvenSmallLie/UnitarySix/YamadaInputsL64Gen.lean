@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.EvenSmallLie.UnitarySix.YamadaInputsStd
 public import CFSG.LocalAnalysis.EvenSmallLie.UnitarySix.YamadaInputsGen
 public import CFSG.GroupTheory.ABGLocalTools.CoreLemmas
+import CFSG.Shared.LocalAnalysis.ComponentInitial.BasicFacts
 
 public section
 
@@ -94,7 +95,7 @@ theorem X05_mul_inv (c d : F) : X05 c * (X05 d)⁻¹ = X05 (c - d) := by
   rw [X05_inv, X05_mul, sub_eq_add_neg]
 
 theorem X05_mem_unitriangular (c : F) : X05 c ∈ unitriangular 6 F :=
-  transvection_mem_unitriangular (show (0 : Fin 6) < 5 by decide) c
+  QuasithinUnique.K1.transvection_mem_unitriangular (show (0 : Fin 6) < 5 by decide) c
 
 theorem X05_mul_comm (c : F) {u : SL(6, F)} (hu : u ∈ unitriangular 6 F) :
     X05 c * u = u * X05 c := by
@@ -146,7 +147,7 @@ theorem sub_fixed_of_card_four [Finite F] (hF : Nat.card F = 4) {σ : F ≃+* F}
   have h4 : c ^ 4 = c := by
     have := FiniteField.pow_card c
     rwa [← Nat.card_eq_fintype_card, hF] at this
-  have : CharP F 2 := charP_two_of_card_four hF
+  have : CharP F 2 := MatrixExtension.four_charP hF
   have h : (c ^ 2) ^ 2 = c := by rw [← pow_mul]; exact h4
   rw [map_sub, hσ, hσ, h, sub_eq_add_neg, sub_eq_add_neg, CharTwo.neg_eq, CharTwo.neg_eq,
     add_comm]
@@ -161,7 +162,7 @@ theorem eq_sup_normalizer_std (hF : Nat.card F = 4) (φ : SL(6, F) →* K)
       (P₀ ⊓ normalizer ((S₀ ⊔ zpowers t : Subgroup G) : Set G)) := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   have hF' : Finite F := Nat.finite_of_card_ne_zero (by rw [hF]; norm_num)
-  have : CharP F 2 := charP_two_of_card_four hF
+  have : CharP F 2 := MatrixExtension.four_charP hF
   set f := K.subtype.comp φ with hf
   set C := K ⊓ centralizer ({t} : Set G) with hCdef
   have hC : C = (slUnitary (σ : F →+* F) (revGL 6 F : Matrix (Fin 6) (Fin 6) F)).map f :=
@@ -178,7 +179,7 @@ theorem eq_sup_normalizer_std (hF : Nat.card F = 4) (φ : SL(6, F) →* K)
       range_subtype]
   have hXN : ∀ c : F, f (X05 c) ∈ P₀ ⊓ normalizer ((S₀ ⊔ zpowers t : Subgroup G) : Set G) := by
     intro c
-    refine ⟨hPeq ▸ ⟨X05 c, X05_mem_unitriangular c, rfl⟩, mem_normalizer_sup_zpowers ?_ ?_⟩
+    refine ⟨hPeq ▸ ⟨X05 c, X05_mem_unitriangular c, rfl⟩, OmegaEight.N3Split.mem_normalizer_sup ?_ ?_⟩
     · intro a ha
       have ha' : a ∈ (unitriangular 6 F).map f ⊓ C := hSeq ▸ ha
       obtain ⟨v, hv, rfl⟩ := ha'.1
@@ -216,7 +217,7 @@ theorem eq_sup_normalizer_of_graphField (hF : Nat.card F = 4) (φ : SL(6, F) →
       (P₀ ⊓ normalizer ((S₀ ⊔ zpowers t : Subgroup G) : Set G)) := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   have hF' : Finite F := Nat.finite_of_card_ne_zero (by rw [hF]; norm_num)
-  have : CharP F 2 := charP_two_of_card_four hF
+  have : CharP F 2 := MatrixExtension.four_charP hF
   set f := K.subtype.comp φ with hf
   set S := slUnitary (σ : F →+* F) (revGL 6 F : Matrix (Fin 6) (Fin 6) F) with hSdef
   have hC : K ⊓ centralizer ({t} : Set G) = S.map f :=

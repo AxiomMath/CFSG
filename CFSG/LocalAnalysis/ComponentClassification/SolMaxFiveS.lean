@@ -14,15 +14,15 @@ open CFSG Subgroup Equiv
   SignalizerFivePumpExactDataInput fun X _ t J θ c _ he₀ Jc M a =>
     a ∈ Jc ∧ (∃ (θM : ↥M ⧸ pPrimeCore 2 ↥M ≃* alternatingGroup (Fin 7))
       (ρ : ↥(normalizer (M : Set X)) →* Perm (Fin 7)) (haM : a ∈ normalizer (M : Set X)),
-      IsPermAction θM ρ ∧ (ρ ⟨a, haM⟩).supportᶜ.card = 3) ∧
+      IsPermAction θM ρ ∧ (ρ ⟨a, haM⟩).supportFinsetᶜ.card = 3) ∧
     (∃ E₀ : Subgroup X, E₀ ≤ J ⊓ centralizer ({c} : Set X) ⊓ centralizer ({a} : Set X) ∧
       Nonempty (E₀ ≃* Multiplicative (ZMod 2) × Multiplicative (ZMod 2)) ∧
-      ∀ (x : X) (hx : x ∈ J), x ∈ E₀ → (coreImage θ hx).support ⊆ (coreImage θ he₀).support) ∧
+      ∀ (x : X) (hx : x ∈ J), x ∈ E₀ → (coreImage θ hx).supportFinset ⊆ (coreImage θ he₀).supportFinset) ∧
     ∃ (β : X) (M' : Subgroup X), orderOf β = 2 ∧ β * c = c * β ∧ β * a = a * β ∧
       β * t = t * β ∧
       (∃ (hβJ : β ∈ normalizer (J : Set X)) (ρJ : ↥(normalizer (J : Set X)) →* Perm (Fin 9)),
-        IsPermAction θ ρJ ∧ (ρJ ⟨β, hβJ⟩).support.card = 2 ∧
-        (ρJ ⟨β, hβJ⟩).support ⊆ (coreImage θ he₀).support) ∧
+        IsPermAction θ ρJ ∧ (ρJ ⟨β, hβJ⟩).supportFinset.card = 2 ∧
+        (ρJ ⟨β, hβJ⟩).supportFinset ⊆ (coreImage θ he₀).supportFinset) ∧
       β ∈ UnbalancedLayer.coreActionKernel M ∧ M' ≤ centralizer ({β} : Set X) ∧
       IsPComponent 2 (M'.subgroupOf (centralizer ({β} : Set X))) ∧
       GSLit.fixedLayer M (zpowers β) ≤ M' ⊔ M'.map (MulAut.conj c).toMonoidHom ∧
@@ -54,9 +54,9 @@ theorem signalizerFivePumpThreeFixFourInput_of_betaSeven
   have hJcCt : Jc ≤ centralizer ({t} : Set X) := (hJcJ.trans inf_le_left).trans hpair.1.2.1
   have hJcC : Jc ≤ centralizer ({t} : Set X) ⊓ centralizer ({c} : Set X) :=
     le_inf hJcCt (hJcJ.trans inf_le_right)
-  have hJcperf : ⁅Jc, Jc⁆ = Jc := UnbalancedCorr.commutator_eq_of_isPComponent hJcC hJcpc
+  have hJcperf : ⁅Jc, Jc⁆ = Jc := GH74.GLS.Stage2.Final.Thm6.L2011.perfect_of_pCompIn hJcC hJcpc
   have hres := primeResidual_eq_top_of_isPComponent hJcC hJcpc
-  have hβ : Fintype.card ↥((coreImage θ he₀).supportᶜ : Finset (Fin 9)) = 5 := by
+  have hβ : Fintype.card ↥((coreImage θ he₀).supportFinsetᶜ : Finset (Fin 9)) = 5 := by
     rw [Fintype.card_coe, Finset.card_compl, Fintype.card_fin, hs4]
   let eJc : ↥Jc ⧸ pPrimeCore 2 ↥Jc ≃* alternatingGroup (Fin 5) :=
     χ.trans (Fintype.equivFinOfCardEq hβ).altCongrHom

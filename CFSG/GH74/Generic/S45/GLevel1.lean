@@ -61,7 +61,7 @@ variable [Finite G]
 
 theorem exists_sylowLift (x : G) (S₀ : Sylow 2 (CentralizerBar x)) :
     ∃ T : Subgroup G, SylowLift x (S₀ : Subgroup (CentralizerBar x)) T := by
-  obtain ⟨T', hT'⟩ := exists_sylow_map_eq (proj x) (QuotientGroup.mk'_surjective _) S₀
+  obtain ⟨T', hT'⟩ := QuasiDihedralFusion.exists_sylow_map_eq (proj x) (QuotientGroup.mk'_surjective _) S₀
   refine ⟨(T' : Subgroup ↥(centralizer ({x} : Set G))).map (centralizer ({x} : Set G)).subtype,
     ⟨T', rfl⟩, fun z => ?_⟩
   rw [← hT']
@@ -158,7 +158,7 @@ theorem card_D_eq_two (hs : IsSimpleGroup G) (hn : ∃ a b : G, a * b ≠ b * a)
   have hab : ∀ s ∈ T, ∀ t ∈ T, s * t = t * s := fun s hs t ht => hT.comm hScomm hs ht
   obtain ⟨e, heD, hee⟩ := hd.exists_sq_in_D hD2
   have heS : e ∈ (S₀ : Subgroup (CentralizerBar x)) := by
-    rw [hS₀eq]; exact mem_sup_right heD
+    rw [hS₀eq]; exact Subgroup.mem_sup_right heD
   obtain ⟨t₀, ht₀T, ht₀⟩ := (hT.image e).1 heS
   have ht₀C : t₀ ∈ centralizer ({x} : Set G) := hT.le_C ht₀T
   have ht₀sq : t₀ * t₀ = x := by

@@ -166,7 +166,7 @@ theorem overBool2_mulAut_of_orbits (hn : 3 ≤ n) {O₁ O₂ : Set ℕ}
     have h1 := Subgroup.relIndex_mul_index hle
     rw [index_inn_eq_two hn] at h1
     exact Q.not_dvd_index (h1 ▸ dvd_mul_left 2 _)
-  obtain ⟨τ, hτQ, hτ⟩ := IsConcreteLE.not_le_iff_exists.mp hQnle
+  obtain ⟨τ, hτQ, hτ⟩ := not_le_iff_exists_mem_notMem.mp hQnle
   have hφ : ∀ g, (MulAut.conj : projectiveSL n K2 →* MulAut (projectiveSL n K2)) (τ g) =
       τ * (MulAut.conj : projectiveSL n K2 →* MulAut (projectiveSL n K2)) g * τ⁻¹ :=
     fun g => conj_apply_aut τ g

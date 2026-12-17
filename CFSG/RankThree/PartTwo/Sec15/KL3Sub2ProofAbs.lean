@@ -8,6 +8,7 @@ public import Mathlib.Tactic.Linarith.Frontend
 public import Mathlib.Tactic.NormNum.Abs
 public import Mathlib.Tactic.NormNum.DivMod
 public import Mathlib.Tactic.NormNum.OfScientific
+import CFSG.Mathlib.Algebra.Group.End
 
 public section
 
@@ -70,15 +71,6 @@ theorem conjOn_eq_one_iff (M : Subgroup X) {u : X} (hu : u ∈ Subgroup.normaliz
     ext m
     simp only [coe_conjOn, MulAut.one_apply]
     rw [h m m.2, mul_inv_cancel_right]
-
-theorem congr_apply_eq {M P : Type*} [Group M] [Group P] (e : M ≃* P) (f : MulAut M) (p : P) :
-    MulAut.congr e f p = e (f (e.symm p)) := rfl
-
-theorem congr_conj {M P : Type*} [Group M] [Group P] (e : M ≃* P) (m : M) :
-    MulAut.congr e (MulAut.conj m) = MulAut.conj (e m) := by
-  ext p
-  rw [congr_apply_eq, MulAut.conj_apply, MulAut.conj_apply, map_mul, map_mul, map_inv,
-    MulEquiv.apply_symm_apply]
 
 theorem exists_sq_eq_one_card_gt_four [Finite X] {V : Subgroup X} (hV2 : ∀ v ∈ V, v * v = 1)
     (hV3 : 2 < Nat.card V) {w : X} (hw2 : w * w = 1) (hwV : w ∉ V)
@@ -203,12 +195,12 @@ theorem mem_of_pow_two_pow_eq_one [Finite X] {P : Type*} [Group P] {M : Subgroup
     intro w hw β hwβ hβ2 hβV hβinn
     have hwact : ∀ x : ↥M, conjOn M hw x = e.symm (β (e x)) := by
       intro x
-      rw [← hwβ, hT, congr_apply_eq, MulEquiv.symm_apply_apply, MulEquiv.symm_apply_apply]
+      rw [← hwβ, hT, congr_apply', MulEquiv.symm_apply_apply, MulEquiv.symm_apply_apply]
     have hwM : ∀ (w' : X) (hw' : w' ∈ Subgroup.normalizer (M : Set X)),
         T (conjOn M hw') = β → w' ∉ M := by
       intro w' hw' hw'β hw'M
       apply hβinn (e ⟨w', hw'M⟩)
-      rw [← hw'β, ← congr_conj, ← conjOn_of_mem M ⟨w', hw'M⟩]
+      rw [← hw'β, ← congr_conj_eq, ← conjOn_of_mem M ⟨w', hw'M⟩]
     have hwV : ∀ (w' : X) (hw' : w' ∈ Subgroup.normalizer (M : Set X)),
         T (conjOn M hw') = β → ∀ x ∈ W, w' * x = x * w' := by
       intro w' hw' hw'β x hx
@@ -216,7 +208,7 @@ theorem mem_of_pow_two_pow_eq_one [Finite X] {P : Type*} [Group P] {M : Subgroup
       have hact : conjOn M hw' (e.symm v) = e.symm v := by
         have : ∀ y : ↥M, conjOn M hw' y = e.symm (β (e y)) := by
           intro y
-          rw [← hw'β, hT, congr_apply_eq, MulEquiv.symm_apply_apply, MulEquiv.symm_apply_apply]
+          rw [← hw'β, hT, congr_apply', MulEquiv.symm_apply_apply, MulEquiv.symm_apply_apply]
         rw [this, MulEquiv.apply_symm_apply, hβV v hv]
       have h1 := congrArg Subtype.val hact
       rw [coe_conjOn] at h1
@@ -283,7 +275,7 @@ theorem mem_of_pow_two_pow_eq_one [Finite X] {P : Type*} [Group P] {M : Subgroup
             conjOn M hu := conjOn_mul M _ hu
         rw [h2, conjOn_inv M (Subgroup.le_normalizer m.2), conjOn_of_mem M m]
         apply T.injective
-        rw [map_mul, map_inv, congr_conj, ← hα, hαy, hm, MulEquiv.apply_symm_apply, map_one,
+        rw [map_mul, map_inv, congr_conj_eq, ← hα, hαy, hm, MulEquiv.apply_symm_apply, map_one,
           inv_mul_cancel]
       exact (conjOn_eq_one_iff M hcN).mp h1
     have hum : u = (m : X) * c := by rw [hc, mul_inv_cancel_left]
@@ -322,7 +314,7 @@ theorem mem_of_pow_two_pow_eq_one [Finite X] {P : Type*} [Group P] {M : Subgroup
       Subgroup.mul_mem _ (Subgroup.inv_mem _ (Subgroup.le_normalizer m.2)) hu
     refine hβ _ hwN _ ?_ hy2 hyV hyinn
     rw [conjOn_mul M (Subgroup.inv_mem _ (Subgroup.le_normalizer m.2)) hu,
-      conjOn_inv M (Subgroup.le_normalizer m.2), conjOn_of_mem M m, map_mul, map_inv, congr_conj,
+      conjOn_inv M (Subgroup.le_normalizer m.2), conjOn_of_mem M m, map_mul, map_inv, congr_conj_eq,
       hm, MulEquiv.apply_symm_apply]
 
 end KL3Sub2Proof

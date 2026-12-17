@@ -13,65 +13,6 @@ variable {W : Type} [CommGroup W] [Finite W]
 
 variable {A Q O : Subgroup (MulAut W)} {t : MulAut W}
 
-omit [Finite W] in
-private theorem w16n_map_mul (U : Subgroup W) (g h : MulAut W) :
-    (U.map g.toMonoidHom).map h.toMonoidHom = U.map (h * g).toMonoidHom := by
-  rw [Subgroup.map_map]
-  rfl
-
-omit [Finite W] in
-private theorem w16n_map_one (U : Subgroup W) :
-    U.map (1 : MulAut W).toMonoidHom = U := by
-  have hone : (1 : MulAut W).toMonoidHom = MonoidHom.id W := by ext x; rfl
-  rw [hone, Subgroup.map_id]
-
-omit [Finite W] in
-private theorem w16n_map_conj_inv (U : Subgroup (MulAut W)) (g : MulAut W) :
-    (U.map (MulAut.conj g⁻¹).toMonoidHom).map (MulAut.conj g).toMonoidHom = U := by
-  rw [Subgroup.map_map]
-  have h : (MulAut.conj g).toMonoidHom.comp (MulAut.conj g⁻¹).toMonoidHom =
-      MonoidHom.id (MulAut W) := by
-    ext x
-    simp [MulAut.conj_apply]
-  rw [h, Subgroup.map_id]
-
-omit [Finite W] in
-private theorem w16n_conj_mem_centSub_map_iff (U : Subgroup W) (g : MulAut W) (y : MulAut W) :
-    g * y * g⁻¹ ∈ centSub (U.map g.toMonoidHom) ↔ y ∈ centSub U := by
-  rw [mem_centSub, mem_centSub]
-  constructor
-  · intro hh u hu
-    have hgu : g u ∈ U.map g.toMonoidHom := Subgroup.mem_map.mpr ⟨u, hu, rfl⟩
-    have h1 : (g * y * g⁻¹) (g u) = g u := hh (g u) hgu
-    have h2 : (g * y * g⁻¹) (g u) = g (y u) := by simp [MulAut.mul_apply]
-    rw [h2] at h1
-    exact g.injective h1
-  · intro hh u hu
-    obtain ⟨v, hv, rfl⟩ := Subgroup.mem_map.mp hu
-    have hv' : y v = v := hh v hv
-    simp [MulAut.mul_apply, hv']
-
-omit [Finite W] in
-private theorem w16n_kerOn_map_eq (h : HNon A Q O t) {x : MulAut W} (hxO : x ∈ O)
-    {U : Subgroup W} (_hU : U ∈ s13IsoComps Q) :
-    s13KerOn Q (U.map x.toMonoidHom) = (s13KerOn Q U).map (MulAut.conj x).toMonoidHom := by
-  ext z
-  constructor
-  · intro hz
-    refine Subgroup.mem_map.mpr ⟨x⁻¹ * z * x, ?_, ?_⟩
-    · refine ⟨?_, ?_⟩
-      · exact h.hQN x⁻¹ (O.inv_mem hxO) z hz.1
-      · have hzeq : x * (x⁻¹ * z * x) * x⁻¹ = z := by group
-        have hz' : x * (x⁻¹ * z * x) * x⁻¹ ∈ centSub (U.map x.toMonoidHom) := by
-          rw [hzeq]; exact hz.2
-        exact (w16n_conj_mem_centSub_map_iff U x (x⁻¹ * z * x)).mp hz'
-    · change x * (x⁻¹ * z * x) * x⁻¹ = z
-      group
-  · intro hz
-    obtain ⟨y, hy, hyz⟩ := Subgroup.mem_map.mp hz
-    rw [← hyz]
-    exact ⟨h.hQN x hxO y hy.1, (w16n_conj_mem_centSub_map_iff U x y).mpr hy.2⟩
-
 private theorem w16n_kerOn_card (h : HNon A Q O t) {U : Subgroup W}
     (hU : U ∈ s13IsoComps Q) : Nat.card (s13KerOn Q U) = 3 := by
   have hp3 : Nat.Prime 3 := by norm_num
@@ -80,10 +21,6 @@ private theorem w16n_kerOn_card (h : HNon A Q O t) {U : Subgroup W}
   have hm := Subgroup.relIndex_mul_card (H := s13KerOn Q U) (K := Q)
   rw [inf_eq_left.mpr hle, hrel, (w16n_shape_aux h).1] at hm
   omega
-
-private theorem w16n_Q_odd (h : HNon A Q O t) : Odd (Nat.card ↥Q) := by
-  rw [(w16n_shape_aux h).1]
-  norm_num
 
 private theorem w16n_perm_fix_of_three (h : HNon A Q O t) {y : MulAut W} (hy3 : y ^ 3 = 1)
     (hperm : ∀ V ∈ s13IsoComps Q, V.map y.toMonoidHom ∈ s13IsoComps Q)
@@ -123,16 +60,16 @@ private theorem w16n_perm_fix_of_three (h : HNon A Q O t) {y : MulAut W} (hy3 : 
         have h4 : ((V.map y.toMonoidHom).map y.toMonoidHom).map y.toMonoidHom =
             V.map y.toMonoidHom := by rw [h2']
         have h5 : ((V.map y.toMonoidHom).map y.toMonoidHom).map y.toMonoidHom = V := by
-          rw [w16n_map_mul, w16n_map_mul]
+          rw [map_map_mulAut, map_map_mulAut]
           rw [show y * y * y = 1 from by rw [mul_assoc, ← pow_three]; exact hy3]
-          exact w16n_map_one V
+          exact Quasithin.n5_map_one V
         exact h4.symm.trans h5
       exact hVW (h3.symm.trans h)
     ·
       have h4 : ((V.map y.toMonoidHom).map y.toMonoidHom).map y.toMonoidHom = V := by
-        rw [w16n_map_mul, w16n_map_mul]
+        rw [map_map_mulAut, map_map_mulAut]
         rw [show y * y * y = 1 from by rw [mul_assoc, ← pow_three]; exact hy3]
-        exact w16n_map_one V
+        exact Quasithin.n5_map_one V
       have h5 : ((V.map y.toMonoidHom).map y.toMonoidHom).map y.toMonoidHom = W' := by
         rw [h, h2, h2]
       exact hVW (h4.symm.trans h5)
@@ -262,7 +199,7 @@ private theorem w16n_commutator_not_le_ker (h : HNon A Q O t) {g : MulAut W} (hg
     have := h.hQN y⁻¹ (O.inv_mem hyO) q hq
     simpa using this
   have hperm : ∀ V ∈ s13IsoComps Q, V.map y.toMonoidHom ∈ s13IsoComps Q :=
-    fun V hV => map_mem_s13IsoComps hyQN hyQN' hV
+    fun V hV => w16g_map_mem_s13IsoComps hyQN hyQN' hV
   have hy3 : y ^ 3 = 1 := by
     obtain ⟨q, hq, hyq⟩ := Subgroup.mem_map.mp hyQg
     rw [← hyq]
@@ -275,8 +212,8 @@ private theorem w16n_commutator_not_le_ker (h : HNon A Q O t) {g : MulAut W} (hg
     have hnormQg : ∀ n ∈ O, ∀ x ∈ Q.map (MulAut.conj g).toMonoidHom, n * x * n⁻¹ ∈
         Q.map (MulAut.conj g).toMonoidHom := fun n hn x hx =>
       (Subgroup.le_normalizer_iff.mp (w16n_O_le_normalizer_Qg h hg)) n hn x hx
-    rw [s13_map_conj_eq_of_normalizes hnormQ hyO,
-      s13_map_conj_eq_of_normalizes hnormQg hyO]
+    rw [s16t_ten_map_conj_eq hnormQ hyO,
+      s16t_ten_map_conj_eq hnormQg hyO]
   have hfixU : U.map y.toMonoidHom = U := by
     have hker : s13KerOn Q (U.map y.toMonoidHom) = s13KerOn Q U := by
       rw [w16n_kerOn_map_eq h hyO hU]
@@ -377,12 +314,12 @@ private theorem w16n_commSub_top_eq_line (h : HNon A Q O t) {g : MulAut W} (hg :
     · intro hU
       refine ⟨hU, ?_⟩
       have hnot := w16n_commutator_not_le_ker h hg hcomm U hU
-      rw [(s13IsoComps_commSub_eq h.hW hp3 hp32 h.hQe hZQ hU).2 hnot]
+      rw [(w16g_s13IsoComps_commSub_eq h.hW hp3 hp32 h.hQe hZQ hU).2 hnot]
       exact (s13IsoComps_le_commSub h.hW (w16n_Q_odd h) hU).1
   calc commSub ⊤ Q = ⨆ U ∈ s13IsoComps Q, U := (iSup_s13IsoComps h.hW (w16n_Q_odd h)).symm
     _ = ⨆ U ∈ s13Supp Q ⁅Q, Q.map (MulAut.conj g).toMonoidHom⁆, U := by rw [hsupp]
     _ = commSub ⊤ ⁅Q, Q.map (MulAut.conj g).toMonoidHom⁆ :=
-          (commSub_top_eq_iSup_s13Supp h.hW hp3 hp32 h.hQe hZQ).symm
+          (w16g_commSub_top_eq_iSup_s13Supp h.hW hp3 hp32 h.hQe hZQ).symm
 
 theorem w16n_rk_commSub_top_Q (h : HNon A Q O t) : rk ↥(commSub ⊤ Q) = 6 := by
   have hp3 : Nat.Prime 3 := by norm_num
@@ -434,12 +371,12 @@ theorem w16n_commSub_top_eq_conj (h : HNon A Q O t) {g : MulAut W} (hg : g ∈ A
   have hQgZ : commSub ⊤ (Q.map (MulAut.conj g).toMonoidHom) = commSub ⊤ Q := by
     calc commSub ⊤ (Q.map (MulAut.conj g).toMonoidHom)
         = (commSub ⊤ Q).map g.toMonoidHom :=
-            CFSG.Quasithin.Asc81c.commSub_map_conj Q g
+            UniquenessCase.PartTwo.s15_Infra_commSub_top_map_conj Q g
       _ = (commSub ⊤ ⁅Q, Q.map (MulAut.conj g⁻¹).toMonoidHom⁆).map g.toMonoidHom := by
             rw [hQZ']
       _ = commSub ⊤ ((⁅Q, Q.map (MulAut.conj g⁻¹).toMonoidHom⁆).map
             (MulAut.conj g).toMonoidHom) :=
-            (CFSG.Quasithin.Asc81c.commSub_map_conj
+            (UniquenessCase.PartTwo.s15_Infra_commSub_top_map_conj
               ⁅Q, Q.map (MulAut.conj g⁻¹).toMonoidHom⁆ g).symm
       _ = commSub ⊤ ⁅Q, Q.map (MulAut.conj g).toMonoidHom⁆ := by rw [hZ'map]
       _ = commSub ⊤ Q := hQZ.symm

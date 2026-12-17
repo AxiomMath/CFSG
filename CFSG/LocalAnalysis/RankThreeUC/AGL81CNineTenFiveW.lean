@@ -5,6 +5,7 @@ import CFSG.GroupTheory.ElemAbelianClosure
 import CFSG.GH74.GLS.Stage1.Thm3.Sec7.GrpA
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.Tits.OrdinaryProofs.PCoreQuotient
 public import CFSG.LocalAnalysis.SectionRank.PRank
+import CFSG.Shared.Mathlib.GroupTheory.Index_4
 
 public section
 
@@ -215,9 +216,9 @@ theorem pRank_le_two (hp : p.Prime) (hLn : L.Normal) (hW : IsSplitCover p L W)
     exact (hzc b hb).zpow_left j
   have hElem : CFSG.Open.IsElemAbelian p (Z ⊔ E) :=
     CFSG.Open.IsElemAbelian.sup_of_commute
-      (CFSG.Open.isElemAbelian_zpowers (by rw [← hzord]; exact pow_orderOf_eq_one z)) hE hcZE
+      (Quasithin.isElemAbelian_zpowers_of_pow_eq_one (by rw [← hzord]; exact pow_orderOf_eq_one z)) hE hcZE
   have hcard : Nat.card ↥(Z ⊔ E) = p ^ (r + 1) := by
-    have hprod := CFSG.GH74.GLS.Stage1.Thm3.Sec7.A.card_sup_mul_card_inf_of_commute
+    have hprod := card_sup_mul_card_inf_of_comm
       (A := Z) (B := E) hcZE
     rw [hinf, Subgroup.card_bot, hZcard, hr, mul_one, ← pow_succ' p r] at hprod
     exact hprod

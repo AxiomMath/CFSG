@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.Vol2.Ch10Reselect.ModelAlgId
 public import CFSG.Quasithin.Background.B5Statement
+import CFSG.Mathlib.Data.Matrix.Mul
 
 public section
 
@@ -50,13 +51,6 @@ private theorem natHom_of_realizes {V : Type} [CommGroup V] {K : Type} [Field K]
     show Θ (β₀ ⟨((π γ : ↥H) : MulAut V) (u : V), hu⟩) = natAct Γ γ (Θ (β₀ u))
     rw [key, ← hm]
     rfl
-
-private theorem matrix_eq_one_of_mulVec {K : Type} [Field K] (M : Matrix (Fin 2) (Fin 2) K)
-    (h : ∀ y : Fin 2 → K, M *ᵥ y = y) : M = 1 := by
-  ext i j
-  have hj := congrFun (h (Pi.single j 1)) i
-  rw [Matrix.mulVec_single_one] at hj
-  simpa [Matrix.one_apply, Pi.single_apply] using hj
 
 private theorem nat_gamma_eq_one {V : Type} [CommGroup V] {K : Type} [Field K]
     (Γ : Subgroup (GL (Fin 2) K)) (H : Subgroup (MulAut V)) {U' : Subgroup V}

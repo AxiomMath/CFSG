@@ -3,6 +3,7 @@ module
 public import CFSG.GH74.GLS.Stage2.Bender.Thm2.Der10Basic
 public import CFSG.GH74.GLS.Stage2.Final.Basic
 public import CFSG.GH74.Uniqueness.SU.SU1BgNormalEp2
+import CFSG.Shared.GH74.GLS.Stage2.Local.Basic
 
 public section
 
@@ -18,7 +19,7 @@ section C1
 variable {G : Type} [Group G] [Finite G] {z : G} {k : Kind} {S M : Subgroup G}
 
 theorem not_comm_S (ctx : Stage2Ctx G z k S) : ¬ IsMulCommutative ↥S := by
-  obtain ⟨P, hP⟩ := CFSG.GH74.GLS.Stage2.Final.sylow_of_sylowTop ctx.sylow_top
+  obtain ⟨P, hP⟩ := LocalAnalysis.RankThreeUC.Section5.NotIsPrimePowTwoPowSubOne.exists_sylow_coe ctx.sylow_top
   rw [← hP]
   exact ctx.std.nonab P
 
@@ -58,7 +59,7 @@ variable {G : Type} [Group G] [Finite G] {z : G} {k : Kind} {S M : Subgroup G} {
 omit [Finite G] in
 theorem mem_zStar_of_cover (hz : z ∈ M)
     (hcov : ∀ h ∈ M, ∃ c ∈ Cen z, ∃ o ∈ pPrimeCoreOf 2 M, h = c * o) : z ∈ zStar M := by
-  have hnorm := le_normalizer_pPrimeCoreOf M
+  have hnorm := Generic.BProg.B2.SD.TwoA7Geo.le_normalizer_pPrimeCoreOf' M
   refine ⟨hz, Subgroup.le_normalizer hz, hnorm hz, fun kk hkk => ?_⟩
   obtain ⟨c, hc, o, ho, rfl⟩ := hcov kk hkk
   have hoM : o ∈ M := (Subgroup.map_subtype_le _) ho

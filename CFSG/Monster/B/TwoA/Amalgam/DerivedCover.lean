@@ -42,3 +42,15 @@ theorem derived_cover_Eam
     zpowers_cE'_le_commutator θ
 
 end CFSG.Monster.B.TwoA.Amalgam
+
+end
+
+namespace CFSG.EvenSmallLie.TwoE6.Stroth21Aux
+open Subgroup
+open CFSG.Monster.B.TwoA.Amalgam
+
+public theorem orderOf_cE'_eq_two :
+    orderOf cE' = 2 := by
+  rw [← Nat.card_zpowers, natCard_zpowers_cE'_eq_two]
+
+end CFSG.EvenSmallLie.TwoE6.Stroth21Aux

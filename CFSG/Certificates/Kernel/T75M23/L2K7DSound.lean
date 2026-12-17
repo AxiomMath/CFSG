@@ -50,14 +50,14 @@ theorem inv_class_of (hL : LetterRd L) (h1 : n7InvCheck = true)
     (h2 : n7RelCheck = true) (hok : n7kOk L = true) {rs : List (List Nat)} (h : icK L rs = true) :
     ∀ x : N7, x * x = 1 → (∀ k < 16, x ≠ n7 (tw7 k)) → ∃ n : N7, n * n7 (bGen7 0) * n⁻¹ = x := by
   unfold icK at h
-  rw [withL_eq, sB_eq] at h
+  rw [withL_eq, CFSG.KS.PK.strictB_eq] at h
   unfold icE at h
   refine n7K_forall hL h1 h2 hok _ fun a ha k hk => ?_
   intro hsq hT
   have hg := allW2_spec h a (by rw [a7Words_length]; exact ha)
-  rw [Nat.zero_add, sB_eq, ← a7Words_getD ha] at hg
+  rw [Nat.zero_add, CFSG.KS.PK.strictB_eq, ← a7Words_getD ha] at hg
   have hg' := List.all_eq_true.1 hg k (List.mem_range.2 hk)
-  rw [sB_eq] at hg'
+  rw [CFSG.KS.PK.strictB_eq] at hg'
   have hdef : wordK 23 5 idn L ((a7Words.getD a []).map a7Z) = ak L a := rfl
   rw [hdef] at hg'
   have ha0 : Nat.beq a 0 = false := by

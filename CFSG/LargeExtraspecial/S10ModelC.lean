@@ -41,11 +41,4 @@ theorem σ₁_spec : σ₁.2 = 1 ∧ σ₁ ^ 3 = 1 ∧ σ₁ ≠ 1 := by decide 
 
 theorem σ₂_spec : σ₂.1 = 1 ∧ σ₂ ^ 3 = 1 ∧ σ₂ ≠ 1 := by decide +kernel
 
-theorem pow_four_pow_of_cube {X : Type*} [Monoid X] {s : X} (hs : s ^ 3 = 1) (k : ℕ) :
-    s ^ (4 ^ k) = s := by
-  induction k with
-  | zero => simp
-  | succ k ih =>
-    rw [pow_succ, pow_mul, ih, show 4 = 3 + 1 by rfl, pow_succ, hs, one_mul]
-
 end CFSG.LargeExtraspecial.S10

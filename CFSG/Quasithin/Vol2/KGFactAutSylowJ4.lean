@@ -4,6 +4,9 @@ public import CFSG.Sporadic.Schreier.J4SOuter
 public import CFSG.Sporadic.J4.QTOutAuto
 public import CFSG.LocalAnalysis.QuasithinUnique.Ch1.SporLatExport
 public import CFSG.Quasithin.Vol2.KGFactAutSylowSmall
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import Certificates.Kernel.J4Hub.Card
+import CFSG.Shared.Certificates.Kernel.J4Hub.Card
 
 public section
 
@@ -174,7 +177,7 @@ theorem maps_inner_of_mulEquiv {G H : Type} [Group G] [Group H] [Finite G] (e : 
   have : Finite H := Finite.of_equiv G e.toEquiv
   let α' : MulAut H := (e.symm.trans α).trans e
   have hα'app : ∀ y, α' y = e (α (e.symm y)) := fun y => rfl
-  have hP' := CFSG.QuasithinUnique.Ch1.SporLat.isSylowTwoOf_map e hP
+  have hP' := AGLEmbeddingD2.Tits.MsideParabolicEscape.ChevGen.isSylowTwoOf_top_map_equiv e hP
   obtain ⟨k, hk⟩ := h _ hP' α' fun y hy => by
     obtain ⟨x, hx, rfl⟩ := hy
     refine ⟨α x, hα x hx, ?_⟩
@@ -202,7 +205,7 @@ theorem factAutSylowJ4_holds :
     (Subgroup.toGroup J) _ 2 _ eJ S0Sylow hsJ
   have hZ : Subgroup.center Q = ⊥ := by
     have hQs : IsSimpleGroup Q :=
-      @MulEquiv.isSimpleGroup Q _ J (Subgroup.toGroup J) (isSimpleGroup_J j4Facts) eJ
+      @MulEquiv.isSimpleGroup Q _ J (Subgroup.toGroup J) (J4Facts.simple j4Facts) eJ
     rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal (Subgroup.center Q) with h | h
     · exact h
     · exfalso
@@ -217,9 +220,9 @@ theorem factAutSylowJ4_holds :
       have h2 : Nat.card (P₀ : Subgroup Q) = 2 ^ 21 := by
         rw [P₀.card_eq_multiplicity, Nat.card_congr eJ.toEquiv, factorization_card_J]
       have h3 : Nat.card Q = 86775571046077562880 := by
-        rw [Nat.card_congr eJ.toEquiv, card_J4J]
+        rw [Nat.card_congr eJ.toEquiv, CertificateChecks.KernelJ4Hub.card_J']
       omega
-  exact normalizer_inf_le_of_maps_inner (KG68.conj_injective_of_center hZ)
+  exact normalizer_inf_le_of_maps_inner (conj_inj_of_center_bot hZ)
     (selfNormalizing_of_exists ⟨P₀, hP₀⟩)
     (@maps_inner_of_mulEquiv Q J _ (Subgroup.toGroup J) _ eJ j4_maps_inner) hA hS
 

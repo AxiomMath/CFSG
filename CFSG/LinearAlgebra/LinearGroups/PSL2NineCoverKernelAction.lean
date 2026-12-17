@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LocalAnalysis.SectionRank.OddCover.PSL2
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -246,14 +248,14 @@ theorem perfect_odd_PSL2_nine_cover_semilinear_kernel_action (hF : Nat.card F = 
       apply hbext
       rw [toMul_add, Subgroup.coe_mul, hb, hb, hb]
       obtain ⟨c, hc, hc'⟩ := hxadd s s'
-      rw [hc', commutatorElement_mul_central_left hc,
+      rw [hc', commutatorElement_mul_center_left hc,
         commutatorElement_mul_left_of_mem_center (hcen _ (hcomm s' t))]
     have hadd₂ : ∀ s t t', b s (t + t') = b s t + b s t' := by
       intro s t t'
       apply hbext
       rw [toMul_add, Subgroup.coe_mul, hb, hb, hb]
       obtain ⟨c, hc, hc'⟩ := hxadd t t'
-      rw [hc', commutatorElement_mul_central_right hc,
+      rw [hc', commutator_mul_central_right hc,
         commutatorElement_mul_right_of_mem_center (hcen _ (hcomm s t'))]
     have halt : ∀ t, b t t = 0 := by
       intro t
@@ -299,7 +301,7 @@ theorem perfect_odd_PSL2_nine_cover_semilinear_kernel_action (hF : Nat.card F = 
       intro g₁ hg₁ g₂ hg₂
       obtain ⟨s, c, hc, rfl⟩ := hdecomp g₁ hg₁
       obtain ⟨t, d, hd, rfl⟩ := hdecomp g₂ hg₂
-      rw [commutatorElement_mul_central_left hc, commutatorElement_mul_central_right hd]
+      rw [commutatorElement_mul_center_left hc, commutator_mul_central_right hd]
       obtain ⟨m, n, rfl⟩ := hcoord s
       obtain ⟨m', n', rfl⟩ := hcoord t
       rw [hexpand']
@@ -359,7 +361,7 @@ theorem perfect_odd_PSL2_nine_cover_semilinear_kernel_action (hF : Nat.card F = 
             group
         _ = ⁅x (a * σ 1) * c, x (a * σ ω) * d⁆ := by rw [hc', hd']
         _ = ⁅x a, x (a * σ ω)⁆ := by
-            rw [commutatorElement_mul_central_left hc, commutatorElement_mul_central_right hd,
+            rw [commutatorElement_mul_center_left hc, commutator_mul_central_right hd,
               map_one, mul_one]
     have hσω : σ ω = (-1 : F) ^ j * ω := by
       rw [hσ]

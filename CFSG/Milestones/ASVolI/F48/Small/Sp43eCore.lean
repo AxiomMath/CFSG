@@ -4,6 +4,7 @@ public import CFSG.Milestones.ASVolI.F48.Small.Eng
 public import CFSG.Milestones.ASVolI.F48.Small.AutBase
 public import Certificates.Certificate7550
 public import Certificates.Certificate7551
+import CFSG.Mathlib.Data.List.Basic
 
 public section
 
@@ -15,14 +16,9 @@ open CFSG.ComponentClassification.CatFactsSmall.PSp43 (QA45 f45)
 section Facts
 
 
-theorem burnsideF48s_sp43e_checks : burnsideF48s_sp43eCheckGens () = true ∧
-    burnsideF48s_sp43eCheckRels () = true ∧ burnsideF48s_sp43eCheckLetters () = true ∧
-    burnsideF48s_sp43eCheckClosed () = true ∧ burnsideF48s_sp43eCheckCand () = true :=
-  Certificates.certificate7551
-
 theorem burnsideF48s_sp43e_rep :
     burnsideF48s_eRec burnsideF48s_sp43eG burnsideF48s_sp43eLS burnsideF48s_sp43eLSi := by
-  have hg := burnsideF48s_sp43e_checks.1
+  have hg := Certificates.certificate7551.1
   simp only [burnsideF48s_sp43eCheckGens, Bool.and_eq_true, decide_eq_true_eq] at hg
   intro i
   have hi : (i : ℕ) < burnsideF48s_sp43eXY.length := by
@@ -73,7 +69,7 @@ theorem burnsideF48s_sp43e_letters :
       l.1 ≠ 2) ∧
     (∀ w ∈ burnsideF48s_sp43eKW ++ burnsideF48s_sp43eTW ++ burnsideF48s_sp43eW, ∀ l ∈ w,
       l.1 ≠ 2 ∧ l.1 ≠ 3) := by
-  have hl := burnsideF48s_sp43e_checks.2.2.1
+  have hl := Certificates.certificate7551.2.2.1
   simp only [burnsideF48s_sp43eCheckLetters, Bool.and_eq_true, List.all_eq_true,
     decide_eq_true_eq] at hl
   exact ⟨hl.1.1, hl.1.2, hl.2⟩
@@ -91,7 +87,7 @@ theorem burnsideF48s_sp43e_closed :
     burnsideF48s_eClosedW (burnsideF48s_sp43eKW.map burnsideF48s_sp43eEvL)
       ([burnsideF48s_sp43eWord "f", burnsideF48s_sp43eWord "aaa"].map burnsideF48s_sp43eEvL) =
         true := by
-  have hc := burnsideF48s_sp43e_checks.2.2.2.1
+  have hc := Certificates.certificate7551.2.2.2.1
   simp only [burnsideF48s_sp43eCheckClosed, Bool.and_eq_true, decide_eq_true_eq] at hc
   obtain ⟨⟨⟨⟨⟨⟨⟨⟨⟨⟨h1, h2⟩, h3⟩, h4⟩, h5⟩, h6⟩, h7⟩, h8⟩, h9⟩, h10⟩, h11⟩ := hc
   exact ⟨h1, h2, h3, h4, h5, h6, h7, h8, h9, h10, h11⟩
@@ -121,7 +117,7 @@ theorem burnsideF48s_sp43e_rels :
     ((burnsideF48s_ev burnsideF48s_sp43eG (burnsideF48s_sp43eWord "abapBQpfb") : Ah) : P45) =
       f45 ∧
     (burnsideF48s_sp43eKW.map burnsideF48s_sp43eEvL).Nodup := by
-  have hr := burnsideF48s_sp43e_checks.2.1
+  have hr := Certificates.certificate7551.2.1
   simp only [burnsideF48s_sp43eCheckRels, Bool.and_eq_true, List.all_eq_true,
     decide_eq_true_eq] at hr
   obtain ⟨⟨⟨⟨⟨h1, h2⟩, h3⟩, h4⟩, h5⟩, h6⟩ := hr
@@ -151,11 +147,6 @@ theorem burnsideF48s_sp43e_let2 {w : List (Fin 5 × Bool)} (h : ∀ l ∈ w, l.1
     ∀ l ∈ w, burnsideF48s_sp43eG l.1 ∈ burnsideF48s_sp43eP2 :=
   fun l hl => burnsideF48s_sp43e_G_mem2 (h l hl)
 
-theorem burnsideF48s_sp43e_getD0 {Ws : List (List (Fin 5 × Bool))} (hn : 0 < Ws.length)
-    (h : Ws.getD 0 [(0, true)] = []) : Ws.getD 0 [] = [] := by
-  rw [List.getD_eq_getElem _ _ hn] at h ⊢
-  exact h
-
 theorem burnsideF48s_sp43e_model : burnsideF48s_EModel burnsideF48s_sp43eG burnsideF48s_sp43eLS
     burnsideF48s_sp43eLSi burnsideF48s_sp43eP1 burnsideF48s_sp43eP2 burnsideF48s_sp43eK
     burnsideF48s_sp43eP1W burnsideF48s_sp43eP2W burnsideF48s_sp43eKW burnsideF48s_sp43eR1
@@ -183,7 +174,7 @@ theorem burnsideF48s_sp43e_model : burnsideF48s_EModel burnsideF48s_sp43eG burns
     · exact ⟨burnsideF48s_sp43e_G_mem1 (by decide), burnsideF48s_sp43e_G_mem2 (by decide)⟩
     · exact ⟨pow_mem (burnsideF48s_sp43e_G_mem1 (by decide)) 3,
         pow_mem (burnsideF48s_sp43e_G_mem2 (by decide)) 3⟩
-  · refine burnsideF48s_e_cover hrep (by rw [c1]; norm_num) (burnsideF48s_sp43e_getD0
+  · refine burnsideF48s_e_cover hrep (by rw [c1]; norm_num) (burnsideF48s_u42e_getD0
       (by rw [c1]; norm_num) c3) (gs := [0, 1, 2, 4]) c9 (S := {burnsideF48s_sp43eG 0,
       burnsideF48s_sp43eG 1, burnsideF48s_sp43eG 2, burnsideF48s_sp43eG 4}) ?_
     rintro s (rfl | rfl | rfl | rfl)
@@ -191,7 +182,7 @@ theorem burnsideF48s_sp43e_model : burnsideF48s_EModel burnsideF48s_sp43eG burns
     · exact ⟨1, by simp, rfl⟩
     · exact ⟨2, by simp, rfl⟩
     · exact ⟨4, by simp, rfl⟩
-  · refine burnsideF48s_e_cover hrep (by rw [c2]; norm_num) (burnsideF48s_sp43e_getD0
+  · refine burnsideF48s_e_cover hrep (by rw [c2]; norm_num) (burnsideF48s_u42e_getD0
       (by rw [c2]; norm_num) c4) (gs := [0, 1, 3, 4]) c10 (S := {burnsideF48s_sp43eG 0,
       burnsideF48s_sp43eG 1, burnsideF48s_sp43eG 3, burnsideF48s_sp43eG 4}) ?_
     rintro s (rfl | rfl | rfl | rfl)
@@ -259,7 +250,7 @@ theorem burnsideF48s_sp43e_cands : burnsideF48s_ECands burnsideF48s_sp43eG burns
   have hB : ∀ {w : List (Fin 5 × Bool)}, (∀ l ∈ w, l.1 ≠ 2 ∧ l.1 ≠ 3) →
       ∀ l ∈ w, burnsideF48s_sp43eG l.1 ∈ burnsideF48s_sp43eP1 ⊓ burnsideF48s_sp43eP2 :=
     fun h l hl => ⟨burnsideF48s_sp43e_G_mem1 (h l hl).2, burnsideF48s_sp43e_G_mem2 (h l hl).1⟩
-  have hX : Nat.card ↥QA45.originalSubgroup = 51840 := card_A
+  have hX : Nat.card ↥QA45.originalSubgroup = 51840 := RankThree.GF2n.Parrott.card_QA45
   refine ⟨by rw [c6, c7], by rw [c6, c8], fun t ht => hB (hl3 _ (List.mem_append_left _
     (List.mem_append_right _ (burnsideF48s_e_getD_mem _ ht [])))), fun k hk =>
     burnsideF48s_sp43e_let1 (hl1 _ (List.mem_append_right _ (burnsideF48s_e_getD_mem _ hk []))),
@@ -267,7 +258,7 @@ theorem burnsideF48s_sp43e_cands : burnsideF48s_ECands burnsideF48s_sp43eG burns
       (burnsideF48s_e_getD_mem _ (by rw [c7]; rw [c6] at hk; exact hk) []))),
     fun k hk => hB (hl3 _ (List.mem_append_right _
       (burnsideF48s_e_getD_mem _ (by rw [c8]; rw [c6] at hk; exact hk) []))),
-    burnsideF48s_sp43e_checks.2.2.2.2, fun k hk => ?_⟩
+    Certificates.certificate7551.2.2.2.2, fun k hk => ?_⟩
   rw [c6] at hk
   obtain ⟨hfin, hcard⟩ := burnsideF48s_sp43e_tc hk
   refine ⟨hfin, ?_⟩
@@ -321,7 +312,7 @@ theorem burnsideF48s_sp43e_qe
     {c : ↥(M₁ ⊓ M₂)} (hcK : (c : E) ∈ K') (hrel : (β.φ1 a * β.φ2 b) ^ 4 = β.φ12 c) :
     Amalgam.Completion.IsQuasiEquivalent β.toCompletion (incl M₁ M₂).toCompletion :=
   burnsideF48s_e_qe burnsideF48s_sp43e_model burnsideF48s_sp43e_cands (burnsideF48s_sp43e_conj hB)
-    θ hA hM1 hM2 hgen β hβ (by rw [card_A]; exact hcard) haM hbM hK'le
+    θ hA hM1 hM2 hgen β hβ (by rw [RankThree.GF2n.Parrott.card_QA45]; exact hcard) haM hbM hK'le
     (by rw [hK'card, burnsideF48s_sp43e_card_K]) haK hbK ha2 hb2 hcK hrel
 
 end QE

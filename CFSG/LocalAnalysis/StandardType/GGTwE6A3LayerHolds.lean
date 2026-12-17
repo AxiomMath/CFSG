@@ -144,9 +144,9 @@ theorem ggTwE6A3LayerInput_holds : GGTwE6A3LayerInput := by
       rw [hS]
       exact ⟨hγ, hγα, hγβ⟩
     have hnα : iform (τ := Tag.E6) (-γ) α = 0 := by
-      rw [iform_neg_left (τ := Tag.E6) γ α, hγα, neg_zero]
+      rw [HardMathSupport.Timmesfeld.CrossChar.iform_neg_fst (τ := Tag.E6) γ α, hγα, neg_zero]
     have hnβ : iform (τ := Tag.E6) (-γ) β = 0 := by
-      rw [iform_neg_left (τ := Tag.E6) γ β, hγβ, neg_zero]
+      rw [HardMathSupport.Timmesfeld.CrossChar.iform_neg_fst (τ := Tag.E6) γ β, hγβ, neg_zero]
     have hnγS : -γ ∈ famKernel {zetaVec ζ hζ (kgExpVec α), zetaVec ζ hζ (kgExpVec β)} := by
       rw [hS]
       exact ⟨IsRoot.neg hγ, hnα, hnβ⟩

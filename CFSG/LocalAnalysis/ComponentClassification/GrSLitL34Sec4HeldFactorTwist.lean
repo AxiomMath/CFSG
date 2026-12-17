@@ -47,7 +47,7 @@ theorem exists_twist
     refine hqeq k (a * k * a⁻¹) hk ((mem_normalizer_iff.mp haN k).mp hk) ?_
     rw [hqa k hk, hkν]
     group
-  obtain ⟨o, ho, hko⟩ := exists_commute_mul_mem (odd_card_map_pPrimeCore K) haa hk1
+  obtain ⟨o, ho, hko⟩ := exists_commute_mul_mem (UnbalancedGS.odd_card_map_pPrimeCore_two K) haa hk1
   obtain ⟨o', ho', rfl⟩ := mem_map.mp ho
   set n₁ : G := k * (o' : G) with hn₁
   have hn₁K : n₁ ∈ K := mul_mem hk o'.2

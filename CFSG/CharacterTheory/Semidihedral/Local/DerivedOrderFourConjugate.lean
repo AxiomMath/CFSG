@@ -3,6 +3,8 @@ module
 public import CFSG.CharacterTheory.Semidihedral.Local.FourSubgroupCentralizers
 public import CFSG.CharacterTheory.Semidihedral.Local.PowerFusionTransfer
 public import CFSG.CharacterTheory.Semidihedral.InvolutionFusion
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -60,7 +62,7 @@ theorem semidihedral_derived_order_four_conjugate [Finite G] (n : ℕ) (hn : 4 �
       IsPGroup.of_card (n := 2) (by rw [Nat.card_zpowers, ht4]; norm_num)
     obtain ⟨y, hty⟩ := InvolutionFusion.exists_ambient_conjugate_mem_sylow S t hpt
     have hy4 : orderOf y = 4 := by
-      rw [← Subgroup.orderOf_coe, ← conjugate_orderOf_eq hty, ht4]
+      rw [← Subgroup.orderOf_coe, ← EvenSporadicStandard.HNRecog.Section3.orderOf_eq_of_isConj_five hty, ht4]
     have hyG : (y : G) ∈ commutator G := by
       obtain ⟨c, hc⟩ := isConj_iff.mp hty
       rw [← hc]
@@ -134,7 +136,7 @@ theorem semidihedral_derived_order_four_conjugate [Finite G] (n : ℕ) (hn : 4 �
     have hconj : IsConj (y : G) (g⁻¹ * (y : G) * g) :=
       isConj_iff.mpr ⟨g⁻¹, by rw [inv_inv]⟩
     have hw4 : orderOf (⟨g⁻¹ * (y : G) * g, hgS⟩ : S) = 4 := by
-      rw [Subgroup.orderOf_mk, ← conjugate_orderOf_eq hconj, Subgroup.orderOf_coe, hy4]
+      rw [Subgroup.orderOf_mk, ← EvenSporadicStandard.HNRecog.Section3.orderOf_eq_of_isConj_five hconj, Subgroup.orderOf_coe, hy4]
     rcases (supplied_dihedral_order_four n hn f _ hgD).mp hw4 with hw | hw
     · refine hty.trans (hconj.trans ?_)
       rw [show g⁻¹ * (y : G) * g = ((⟨g⁻¹ * (y : G) * g, hgS⟩ : S) : G) from rfl, hw]
@@ -144,6 +146,6 @@ theorem semidihedral_derived_order_four_conjugate [Finite G] (n : ℕ) (hn : 4 �
         zpow_neg, zpow_natCast, Subgroup.coe_inv]
       exact hvinv
   refine ⟨hv4, hmain, fun hperf t => ⟨fun ht => hmain t (hperf ▸ Subgroup.mem_top t) ht,
-    fun h => (conjugate_orderOf_eq h).trans hv4⟩⟩
+    fun h => (EvenSporadicStandard.HNRecog.Section3.orderOf_eq_of_isConj_five h).trans hv4⟩⟩
 
 end CFSG.Semidihedral.Local

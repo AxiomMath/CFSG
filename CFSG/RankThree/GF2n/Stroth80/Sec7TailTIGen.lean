@@ -3,6 +3,7 @@ module
 public import CFSG.RankThree.GF2n.Stroth80.Sec7TailTIConfig
 public import CFSG.RankThree.GF2n.Basic
 public import CFSG.CGT.Timmesfeld75.WCBasic
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
 
 public section
 
@@ -36,7 +37,7 @@ theorem TIConfig.gen_of_inv (h : TIConfig ⊤ V N)
     have hg0 : conjSubgroup g V ≤ N₀ := le_iSup₂_of_le g hgN le_rfl
     rw [← hVeq] at hg0
     apply hgne
-    exact Subgroup.eq_of_le_of_card_ge hg0 (by rw [CFSG.RankThree.GF2n.card_conjSubgroup])
+    exact Subgroup.eq_of_le_of_card_ge hg0 (by rw [natCard_conjSubgroup])
   have hinv : ∀ k ∈ NormIn ⊤ V, k ∈ normalizer (N₀ : Set Y) := by
     intro k hk
     have hkN : k ∈ normalizer (N : Set Y) := h.N_normal k hk
@@ -47,10 +48,10 @@ theorem TIConfig.gen_of_inv (h : TIConfig ⊤ V N)
       refine iSup_le fun hg => ?_
       have hkg : conjSubgroup k (conjSubgroup g V) ≤ N := by
         calc conjSubgroup k (conjSubgroup g V) ≤ conjSubgroup k N := Subgroup.map_mono hg
-          _ = N := CFSG.RankThree.GF2n.conjSubgroup_eq_self_iff.mpr hkN
+          _ = N := LargeExtraspecial.S9.TIX.conjSubgroup_eq_self_iff.mpr hkN
       rw [conjSubgroup_conjSubgroup] at hkg ⊢
       exact le_iSup₂_of_le (k * g) hkg le_rfl
-    refine mem_normalizer_of_conj_mem fun z hz => hle ?_
+    refine mem_normalizer_of_forall fun z hz => hle ?_
     rw [mem_conjSubgroup, show k⁻¹ * (k * z * k⁻¹) * k = z by group]
     exact hz
   by_contra hNne

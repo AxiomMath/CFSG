@@ -5,6 +5,8 @@ public import CFSG.LocalAnalysis.OddStandard.Solomon75LPlusFactors
 public import CFSG.LocalAnalysis.OddStandard.Solomon75LPlusTransport
 public import Mathlib.Tactic.Basify
 public import Mathlib.Tactic.ENatToNat
+import CFSG.Mathlib.GroupTheory.Solvable
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -26,8 +28,8 @@ theorem central_of_not_twoSet_le {F X : Subgroup W} (hF : QFacts F)
   intro q hq
   obtain ⟨a, ha, b, hb, hqab⟩ := hF.normal_dich d hd.1 ⟨g, hg, hgne⟩ q hq.1 hq.2
   rw [hqab]
-  exact X.mul_mem (commutator_mem_of_normalizes (A := X) (B := F) hFX hd.2 ha)
-    (commutator_mem_of_normalizes (A := X) (B := F) hFX hd.2 hb)
+  exact X.mul_mem (comm_mem_of_normal (A := X) (B := F) hFX hd.2 ha)
+    (comm_mem_of_normal (A := X) (B := F) hFX hd.2 hb)
 
 theorem QFacts.pow_four_of_twoElt {F : Subgroup W} (hF : QFacts F) {q : W} (hq : q ∈ F)
     (h2 : TwoElt q) : q ^ 4 = 1 := by
@@ -59,14 +61,14 @@ theorem pow_four_of_twoElt_commProd (hQ : ∀ A ∈ S, QFacts A) (hc : PComm S) 
   · intro F N hF _ hFN ihN x hx hx2
     obtain ⟨f, hf, n, hn, rfl⟩ := (mem_sup_of_commutator_eq_bot hFN).mp hx
     obtain ⟨k, hk⟩ := hx2
-    have hcm : Commute f n := commute_of_commutator_eq_bot hFN hf hn
+    have hcm : Commute f n := ComponentClassification.GSThmB.HConfig.commute_of_commutator_eq_bot hFN hf hn
     rw [hcm.mul_pow] at hk
     have hfN : f ^ (2 ^ k) ∈ N := by
       have : f ^ (2 ^ k) = (n ^ (2 ^ k))⁻¹ := eq_inv_of_mul_eq_one_left hk
       rw [this]
       exact N.inv_mem (N.pow_mem hn _)
     have hcen : ∀ g ∈ F, g * f ^ (2 ^ k) = f ^ (2 ^ k) * g := fun g hg =>
-      (commute_of_commutator_eq_bot hFN hg hfN).eq
+      (ComponentClassification.GSThmB.HConfig.commute_of_commutator_eq_bot hFN hg hfN).eq
     have hsq := hF.center_sq (f ^ (2 ^ k)) (F.pow_mem hf _) hcen
     have hf2 : TwoElt f := ⟨k + 1, by rw [pow_succ, pow_mul, sq]; exact hsq⟩
     have hf4 : f ^ 4 = 1 := hF.pow_four_of_twoElt hf hf2

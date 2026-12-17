@@ -1,6 +1,10 @@
 module
 
 public import CFSG.LargeExtraspecial.S3Thompson
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Shared.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -9,16 +13,6 @@ namespace CFSG.LargeExtraspecial.S14
 open Subgroup
 
 variable {O : Type*} [Group O]
-
-theorem eq_one_or_eq_of_mem_zpowers {t x : O} (htt : t * t = 1) (hx : x ∈ zpowers t) :
-    x = 1 ∨ x = t := by
-  obtain ⟨k, rfl⟩ := mem_zpowers_iff.mp hx
-  have ht2 : t ^ (2 : ℤ) = 1 := by rw [zpow_two, htt]
-  rcases Int.even_or_odd k with ⟨r, rfl⟩ | ⟨r, rfl⟩
-  · left
-    rw [← two_mul, zpow_mul, ht2, one_zpow]
-  · right
-    rw [zpow_add, zpow_mul, ht2, one_zpow, one_mul, zpow_one]
 
 structure WeakSetting (X : Subgroup O) (t : O) (N : Subgroup O) : Prop where
   t_mem : t ∈ X
@@ -41,18 +35,18 @@ include W
 
 theorem comm_eq {x y : O} (hx : x ∈ N) (hy : y ∈ N) :
     x * y * x⁻¹ * y⁻¹ = 1 ∨ x * y * x⁻¹ * y⁻¹ = t :=
-  eq_one_or_eq_of_mem_zpowers W.tt (W.comm x hx y hy)
+  mem_zpowers_involution W.tt (W.comm x hx y hy)
 
 theorem zpowers_comm {z n : O} (hz : z ∈ zpowers t) (hn : n ∈ N) : z * n = n * z := by
-  rcases eq_one_or_eq_of_mem_zpowers W.tt hz with rfl | rfl
+  rcases mem_zpowers_involution W.tt hz with rfl | rfl
   · rw [one_mul, mul_one]
   · exact (W.N_comm n hn).symm
 
 theorem zpowers_comm' {z₁ z₂ : O} (h₁ : z₁ ∈ zpowers t) (h₂ : z₂ ∈ zpowers t) :
     z₁ * z₂ = z₂ * z₁ := by
-  rcases eq_one_or_eq_of_mem_zpowers W.tt h₁ with rfl | rfl
+  rcases mem_zpowers_involution W.tt h₁ with rfl | rfl
   · rw [one_mul, mul_one]
-  · rcases eq_one_or_eq_of_mem_zpowers W.tt h₂ with rfl | rfl
+  · rcases mem_zpowers_involution W.tt h₂ with rfl | rfl
     · rw [one_mul, mul_one]
     · rfl
 
@@ -77,15 +71,6 @@ theorem comm_mul_right {a b c : O} (ha : a ∈ N) (hb : b ∈ N) (hc : c ∈ N) 
   rw [e1, h, mul_inv_rev, comm_inv, comm_inv]
   exact W.zpowers_comm' (W.comm a ha c hc) (W.comm a ha b hb)
 
-omit W in
-theorem comm_eq_one_iff (a b : O) : a * b * a⁻¹ * b⁻¹ = 1 ↔ a * b = b * a := by
-  constructor
-  · intro h
-    calc a * b = a * b * a⁻¹ * b⁻¹ * (b * a) := by group
-      _ = b * a := by rw [h, one_mul]
-  · intro h
-    rw [h]; group
-
 theorem exists_comm_eq_t {x : O} (hx : x ∈ N) (hx1 : x ≠ 1) (hxt : x ≠ t) :
     ∃ a ∈ N, a * x * a⁻¹ * x⁻¹ = t := by
   obtain ⟨a, ha, hax⟩ : ∃ a ∈ N, a * x ≠ x * a := by
@@ -94,12 +79,12 @@ theorem exists_comm_eq_t {x : O} (hx : x ∈ N) (hx1 : x ≠ 1) (hxt : x ≠ t) 
     rcases W.center x hx (fun y hy => (h y hy).symm) with h1 | h1
     · exact hx1 h1
     · exact hxt h1
-  exact ⟨a, ha, (W.comm_eq ha hx).resolve_left fun h => hax ((comm_eq_one_iff a x).mp h)⟩
+  exact ⟨a, ha, (W.comm_eq ha hx).resolve_left fun h => hax ((comm_iff_of_group a x).mp h)⟩
 
 theorem t_mem_of_relIndex_eq_two {F : Subgroup O} (hF : F.relIndex N = 2) : t ∈ F := by
   obtain ⟨a, ha, b, hb, hab⟩ := W.nonab
   have hc : a * b * a⁻¹ * b⁻¹ = t :=
-    (W.comm_eq ha hb).resolve_left fun h => hab ((comm_eq_one_iff a b).mp h)
+    (W.comm_eq ha hb).resolve_left fun h => hab ((comm_iff_of_group a b).mp h)
   rw [← hc]
   have h1 := mul_mem_iff_of_relIndex_eq_two hF (mul_mem (mul_mem ha hb) (inv_mem ha))
     (inv_mem hb)
@@ -113,7 +98,7 @@ theorem relIndex_centralizer_eq_two {x : O} (hx : x ∈ N) (hx1 : x ≠ 1) (hxt 
   obtain ⟨a, ha, hat⟩ := W.exists_comm_eq_t hx hx1 hxt
   have hiff : ∀ b ∈ N, b ∈ N ⊓ centralizer ({x} : Set O) ↔ b * x * b⁻¹ * x⁻¹ = 1 := by
     intro b hb
-    rw [mem_inf, mem_centralizer_singleton_iff, comm_eq_one_iff]
+    rw [mem_inf, mem_centralizer_singleton_iff, comm_iff_of_group]
     exact ⟨fun h => h.2, fun h => ⟨hb, h⟩⟩
   rw [relIndex_eq_two_iff]
   refine ⟨a, ha, fun b hb => ?_⟩
@@ -135,7 +120,7 @@ theorem mem_centralizer_centralizer {x : O} (hx : x ∈ N) (hx1 : x ≠ 1) (hxt 
     · right
       rw [W.comm_mul_left hb ha hx, h, hat, W.tt]
   have hya : ∀ b ∈ N, b * x * b⁻¹ * x⁻¹ = 1 → y * b * y⁻¹ * b⁻¹ = 1 := fun b hb h =>
-    (comm_eq_one_iff y b).mpr (hyc b hb ((comm_eq_one_iff b x).mp h))
+    (comm_iff_of_group y b).mpr (hyc b hb ((comm_iff_of_group b x).mp h))
   have hyb : ∀ b ∈ N, (b * a) * x * (b * a)⁻¹ * x⁻¹ = 1 →
       y * b * y⁻¹ * b⁻¹ = y * a * y⁻¹ * a⁻¹ := by
     intro b hb h
@@ -148,7 +133,7 @@ theorem mem_centralizer_centralizer {x : O} (hx : x ∈ N) (hx1 : x ≠ 1) (hxt 
     · rw [h2, h3]
   rcases W.comm_eq hy ha with h | h
   ·
-    rcases W.center y hy (fun b hb => (comm_eq_one_iff y b).mp (by
+    rcases W.center y hy (fun b hb => (comm_iff_of_group y b).mp (by
       rcases hsplit b hb with h' | h'
       · exact hya b hb h'
       · rw [hyb b hb h', h])) with h' | h'
@@ -164,11 +149,11 @@ theorem mem_centralizer_centralizer {x : O} (hx : x ∈ N) (hx1 : x ≠ 1) (hxt 
       rw [← comm_inv, this, W.t_inv]
     have hc : ∀ b ∈ N, (y * x) * b = b * (y * x) := by
       intro b hb
-      rw [← comm_eq_one_iff, W.comm_mul_left hy hx hb]
+      rw [← comm_iff_of_group, W.comm_mul_left hy hx hb]
       rcases hsplit b hb with h' | h'
-      · rw [hya b hb h', (comm_eq_one_iff x b).mpr ((comm_eq_one_iff b x).mp h').symm, one_mul]
+      · rw [hya b hb h', (comm_iff_of_group x b).mpr ((comm_iff_of_group b x).mp h').symm, one_mul]
       · rw [hyb b hb h', h, hxb b hb h', W.tt]
-    have hxx : x * x = 1 ∨ x * x = t := eq_one_or_eq_of_mem_zpowers W.tt (W.sq x hx)
+    have hxx : x * x = 1 ∨ x * x = t := mem_zpowers_involution W.tt (W.sq x hx)
     rcases W.center _ (mul_mem hy hx) hc with h' | h'
     · right; right
       rcases hxx with hxx | hxx
@@ -188,11 +173,11 @@ theorem mem_centralizer_centralizer {x : O} (hx : x ∈ N) (hx1 : x ≠ 1) (hxt 
           _ = x := by rw [h', ← W.N_comm x hx, mul_assoc, W.tt, mul_one]
 
 theorem mem_of_commute {h : O} (hX : h ∈ X) (hc : ∀ n ∈ N, h * n = n * h) : h ∈ N :=
-  W.self h hX fun n hn => by rw [(comm_eq_one_iff h n).mpr (hc n hn)]; exact one_mem _
+  W.self h hX fun n hn => by rw [(comm_iff_of_group h n).mpr (hc n hn)]; exact one_mem _
 
 theorem pow_four_eq_one {x : O} (hx : x ∈ N) : x ^ 4 = 1 := by
   have h : x ^ 4 = (x * x) * (x * x) := by rw [show (4 : ℕ) = 2 + 2 from rfl, pow_add, pow_two]
-  rcases eq_one_or_eq_of_mem_zpowers W.tt (W.sq x hx) with h' | h' <;> rw [h, h']
+  rcases mem_zpowers_involution W.tt (W.sq x hx) with h' | h' <;> rw [h, h']
   · rw [one_mul]
   · exact W.tt
 
@@ -209,7 +194,7 @@ theorem mem_of_sq_eq_one_of_commute {F : Subgroup O} (hFN : F ≤ N) (hF : F.rel
   have hconjN : ∀ v ∈ N, x * v * x⁻¹ ∈ N := W.N_norm x hxX hxt
   set c := x * w * x⁻¹ * w⁻¹ with hc
   have hcN : c ∈ N := mul_mem (hconjN w hwN) (inv_mem hwN)
-  have hc1 : c ≠ 1 := fun h => hxw ((comm_eq_one_iff x w).mp h)
+  have hc1 : c ≠ 1 := fun h => hxw ((comm_iff_of_group x w).mp h)
   have hfx : ∀ f ∈ F, x * f * x⁻¹ = f := fun f hf => by rw [hxF f hf]; group
   have key : ∀ v ∈ N, v ∉ F → x * v * x⁻¹ * v⁻¹ = c := by
     intro v hvN hvF
@@ -280,19 +265,11 @@ theorem mem_of_sq_eq_one_of_commute {F : Subgroup O} (hFN : F ≤ N) (hF : F.rel
 
 end WeakSetting
 
-theorem mem_map_conj_iff {N : Subgroup O} {k z : O} :
-    z ∈ N.map (MulAut.conj k).toMonoidHom ↔ k⁻¹ * z * k ∈ N := by
-  constructor
-  · rintro ⟨n, hn, rfl⟩
-    simpa [mul_assoc] using hn
-  · intro h
-    exact ⟨k⁻¹ * z * k, h, by simp [mul_assoc]⟩
-
 theorem mem_zpowers_conj_iff {t k z : O} :
     z ∈ zpowers (k * t * k⁻¹) ↔ k⁻¹ * z * k ∈ zpowers t := by
   have h := MonoidHom.map_zpowers (MulAut.conj k).toMonoidHom t
   simp only [MulEquiv.coe_toMonoidHom, MulAut.conj_apply] at h
-  rw [← h, mem_map_conj_iff]
+  rw [← h, mem_map_conj_iff']
 
 namespace WeakSetting
 
@@ -302,7 +279,7 @@ include W
 theorem conj {k : O} (hk : k ∈ X) :
     WeakSetting X (k * t * k⁻¹) (N.map (MulAut.conj k).toMonoidHom) := by
   have hmem : ∀ {z : O}, z ∈ N.map (MulAut.conj k).toMonoidHom ↔ k⁻¹ * z * k ∈ N :=
-    mem_map_conj_iff
+    mem_map_conj_iff'
   have hzp : ∀ {z : O}, z ∈ zpowers (k * t * k⁻¹) ↔ k⁻¹ * z * k ∈ zpowers t :=
     mem_zpowers_conj_iff
   have hkt : k⁻¹ * (k * t * k⁻¹) * k = t := by group

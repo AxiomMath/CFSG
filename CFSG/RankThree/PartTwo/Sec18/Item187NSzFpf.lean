@@ -4,6 +4,7 @@ public import CFSG.Blueprint.Catalog
 import CFSG.RankThree.PartTwo.KFacts.AutSzOrderThree
 import CFSG.RankThree.PartTwo.KFacts.KP7Suzuki
 import CFSG.SignalizerFunctorTheorem.CatalogBridge.FixedFieldCard
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
 
 public section
 
@@ -25,11 +26,6 @@ private theorem eq_one_of_pow_succ_eq {G : Type*} [Group G] {s j : ℕ} (hs : s 
   have hgs : g ^ s = g := by
     rw [hs, pow_succ, pow_mul, h3, one_pow, one_mul]
   exact hgs.symm.trans h1
-
-private theorem two_pow_mod_three_of_odd {m : ℕ} (hm : m % 2 = 1) : 2 ^ m % 3 = 2 := by
-  obtain ⟨k, rfl⟩ : ∃ k, m = 2 * k + 1 := ⟨m / 2, by omega⟩
-  rw [pow_succ, pow_mul, Nat.mul_mod, Nat.pow_mod]
-  norm_num
 
 section Cert113
 
@@ -81,7 +77,7 @@ private theorem exists_fpf_cyclic_suzuki {a : ℕ} {K : Type} [Field K] (ha : 2 
   have hKcard : Nat.card K = (2 ^ m) ^ 3 := by rw [hK, hm, pow_mul']
   have hodd : m % 2 = 1 := by omega
   have hm3 : 3 ≤ m := by omega
-  have hmod : 2 ^ m % 3 = 2 := two_pow_mod_three_of_odd hodd
+  have hmod : 2 ^ m % 3 = 2 := two_pow_mod_three_of_odd_chev2 hodd
   obtain ⟨s, hs⟩ : ∃ s, 2 ^ m = s + 1 :=
     ⟨2 ^ m - 1, by have := pow_pos (by norm_num : (0 : ℕ) < 2) m; omega⟩
   have hs3 : s = 3 * (s / 3) + 1 := by omega

@@ -1,6 +1,8 @@
 module
 
 public import CFSG.ClassicalGroups.Orthogonal.Derived
+import CFSG.Mathlib.Data.Nat.Factorial.NatCast
+import CFSG.Shared.Mathlib.Algebra.CharP.Two
 
 public section
 
@@ -11,25 +13,10 @@ open scoped commutatorElement
 
 variable {K V : Type*} [Field K] [AddCommGroup V] [Module K V]
 
-private theorem s1614_rt_neg_eq [CharP K 2] (x : V) : -x = x := by
-  rw [← neg_one_smul K x, CharTwo.neg_eq, one_smul]
-
-private theorem s1614_rt_sub_eq_add [CharP K 2] (x y : V) : x - y = x + y := by
-  rw [sub_eq_add_neg, s1614_rt_neg_eq (K := K)]
-
-private theorem s1614_rt_add_self_eq_zero [CharP K 2] (x : V) : x + x = 0 := by
-  rw [← two_smul K x, CharTwo.two_eq_zero, zero_smul]
-
 private theorem s1614_rt_reflect_apply_of_map_eq_one [CharP K 2] {Q : QuadraticForm K V} {v : V}
     (hv : Q v = 1) (x : V) : reflect Q v x = x + polar Q x v • v := by
-  rw [reflect_apply (by rw [hv]; exact one_ne_zero), hv, div_one, s1614_rt_sub_eq_add (K := K),
+  rw [reflect_apply (by rw [hv]; exact one_ne_zero), hv, div_one, StandardType.RCKC1.rckSOmM1_sub_eq_add (K := K),
     polar_comm Q v x]
-
-private theorem s1614_rt_commute_reflect_of_polar_eq_zero {Q : QuadraticForm K V} {u w : V}
-    (h : polar Q u w = 0) : Commute (reflect Q u) (reflect Q w) := by
-  have hh := reflect_conj (reflect_mem_orthogonalGroup Q u) w
-  rw [reflect_apply_of_polar_eq_zero h] at hh
-  exact mul_inv_eq_iff_eq_mul.mp hh
 
 @[expose] noncomputable def s1614_rot (Q : QuadraticForm K V) (a a' : V) : V ≃ₗ[K] V :=
   reflect Q a * reflect Q a'
@@ -42,7 +29,7 @@ theorem s1614_rot_apply_left [CharP K 2] {Q : QuadraticForm K V} {a a' : V} (ha 
   have h2 : reflect Q a (a + a') = a' := by
     rw [s1614_rt_reflect_apply_of_map_eq_one ha (a + a'), polar_add_left,
       polar_comm Q a' a, haa, h, zero_add, one_smul]
-    rw [add_assoc, add_comm a' a, ← add_assoc, s1614_rt_add_self_eq_zero (K := K), zero_add]
+    rw [add_assoc, add_comm a' a, ← add_assoc, RankFourTheoremC.PEmpty.KFAE.OLThreeAdic.add_self_eq_zero_of_charTwo (F := K), zero_add]
   rw [s1614_rot, mul_apply_eq_comp, h1, h2]
 
 theorem s1614_rot_apply_right [CharP K 2] {Q : QuadraticForm K V} {a a' : V} (ha : Q a = 1)

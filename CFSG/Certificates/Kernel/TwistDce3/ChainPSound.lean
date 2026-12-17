@@ -3,6 +3,11 @@ module
 public import Certificates.Data.Kernel.TwistDce3.ChainP
 public import CFSG.Certificates.Kernel.TwistDce2.ChainB
 public import CFSG.Certificates.Kernel.TwistDce3.CoverSound
+import CFSG.Init.Data.Nat.Bitwise.Basic
+import CFSG.Mathlib.Data.Nat.Init
+import CFSG.Certificates.Kernel.TwistDce.Core
+import CFSG.Shared.Init.Data.Nat.Bitwise.Lemmas
+import CFSG.Shared.Mathlib.Algebra.Group.Nat.Defs_2
 
 public section
 
@@ -14,23 +19,23 @@ open CFSG.Certificates.TwDce2.ChainB
 open CFSG.KC.TwDce2 (wvld gRegs gWord isStabOf allRange getLL)
 open CFSG.KC.TwDce (wLen wOK wCat wStr wAt)
 open CFSG.KS.LaneChain (getR_mem getN_mem getN_eq_getElem lenL_eq allLt_spec memN_spec gensK_spec
-  strictB_app strictN_app andT)
+  strictB_app)
 
 theorem wmulP_odd (PB : ℕ) (F : ℕ → ℕ) {g h : ℕ} (hh : h % 2 = 1) :
     wmulP PB F g h = 2 * wCat (h / 2) (g / 2) + 1 := by
-  have hb : Nat.beq (Nat.land h 1) 1 = true := by rw [land1, hh]; rfl
+  have hb : Nat.beq (Nat.land h 1) 1 = true := by rw [KC.SlpM.chk_land, hh]; rfl
   unfold wmulP
   rw [hb]
   change 2 * wCat (Nat.shiftRight h 1) (Nat.shiftRight g 1) + 1 = _
-  rw [shr1, shr1]
+  rw [KC.SlpM.chk_shr, KC.SlpM.chk_shr]
 
 theorem wmulP_even (PB : ℕ) (F : ℕ → ℕ) {g h : ℕ} (hh : h % 2 = 0) :
     wmulP PB F g h = 2 * CFSG.KC.TwDce3.evP PB F (g / 2) (h / 2) := by
-  have hb : Nat.beq (Nat.land h 1) 1 = false := by rw [land1, hh]; rfl
+  have hb : Nat.beq (Nat.land h 1) 1 = false := by rw [KC.SlpM.chk_land, hh]; rfl
   unfold wmulP
   rw [hb]
   change 2 * CFSG.KC.TwDce3.evP PB F (Nat.shiftRight g 1) (Nat.shiftRight h 1) = _
-  rw [shr1, shr1]
+  rw [KC.SlpM.chk_shr, KC.SlpM.chk_shr]
 
 theorem good_wmulP (PB : ℕ) (F : ℕ → ℕ) {G : Type*} [Group G] {K : Subgroup G} {x : ℕ → G}
     {g h : ℕ} (hg : GoodW K x g) (hh : GoodW K x h) (hl : wLen (h / 2) + wLen (g / 2) < 2 ^ 32) :
@@ -47,7 +52,7 @@ theorem good_wmulP (PB : ℕ) (F : ℕ → ℕ) {G : Type*} [Group G] {K : Subgr
     rcases List.mem_append.1 hc with hc | hc
     · exact hh3 c hc
     · exact hg3 c hc
-  · rw [wVal_lst, c3, evalWord_append']
+  · rw [wVal_lst, c3, CosetEnumeration.evalWord_append]
     exact K.mul_mem hh4 hg4
 
 theorem good_wfoldP (PB : ℕ) (F : ℕ → ℕ) {G : Type*} [Group G] {K : Subgroup G} {x : ℕ → G}
@@ -63,7 +68,7 @@ theorem good_wfoldP (PB : ℕ) (F : ℕ → ℕ) {G : Type*} [Group G] {K : Subg
         (wfold (wmulP PB F) M M.length rs)) ∧
       wLen (CFSG.KC.Loop.strictN (wmulP PB F acc (getR M M.length r))
         (wfold (wmulP PB F) M M.length rs) / 2) = _
-    rw [strictN_app]
+    rw [KS.Ord.strictN_eqO]
     have hgr := hM _ (getR_mem (hr r List.mem_cons_self))
     rw [List.map_cons, List.sum_cons] at hl ⊢
     obtain ⟨g1, g2⟩ := good_wmulP PB F h hgr (by omega)
@@ -78,8 +83,8 @@ theorem regsBP_spec (PB : ℕ) (F : ℕ → ℕ) {G : Type*} [Group G] {K : Subg
       ∃ M', (∀ r ∈ M', GoodW K x r) ∧ k M' M'.length = true
   | [], M, hM, _, h => ⟨M, hM, h⟩
   | wd :: W, M, hM, hl, h => by
-    obtain ⟨h1, h2⟩ := andT h
-    obtain ⟨h1a, h1b⟩ := andT h1
+    obtain ⟨h1, h2⟩ := KS.Mat3.andB_true3 h
+    obtain ⟨h1a, h1b⟩ := KS.Mat3.andB_true3 h1
     obtain ⟨r0, rs, rfl⟩ : ∃ r0 rs, wd = r0 :: rs := by
       cases wd with
       | nil => exact absurd h1a (by decide)
@@ -183,16 +188,16 @@ theorem treeBP_spec {M Gl Fx : List ℕ} {b : ℕ} (hM : ∀ r ∈ M, GoodW K x 
       treeBP PB F M M.length Gl k T pend mask V.length = true →
       ∃ V' ts' mask', TreeI K pt NP Fx b V' ts' mask' ∧ k V'.length = true
   | [], pend, mask, V, ts, I, _, h => by
-    rw [treeBP_nil, kandB_iff] at h
+    rw [treeBP_nil, KC.KDenseP.rpAnd] at h
     exact ⟨V, ts, mask, I, h.2⟩
   | c :: T, 0, mask, V, ts, I, _, h => by
-    rw [treeBP_zero, kandB_iff] at h
+    rw [treeBP_zero, KC.KDenseP.rpAnd] at h
     have hc : c ∈ V := (I.bit c).1 (fld_one_eq_one.1 (Nat.eq_of_beq_eq_true h.1))
     exact treeBP_spec hM hG T (c + 1) mask V ts I (fun q e => by
       obtain rfl := Nat.succ.inj e
       exact hc) h.2
   | c :: T, q + 1, mask, V, ts, I, hp, h => by
-    rw [treeBP_succ, kandB_iff, kandB_iff, sB_eq] at h
+    rw [treeBP_succ, KC.KDenseP.rpAnd, KC.KDenseP.rpAnd, sB_eq] at h
     obtain ⟨⟨hm, -⟩, h⟩ := h
     obtain ⟨hcM, hfix⟩ := hG c (memN_spec Gl hm)
     have hgood := hM _ (getR_mem hcM)
@@ -204,9 +209,9 @@ theorem treeBP_spec {M Gl Fx : List ℕ} {b : ℕ} (hM : ∀ r ∈ M, GoodW K x 
     rw [e2] at w1 w2
     have e3 : Nat.shiftRight (wmulP PB F (getR M M.length c) (2 * q)) 1 =
         pt (wVal x (getR M M.length c / 2)) q := by
-      rw [w1, shr1]
+      rw [w1, KC.SlpM.chk_shr]
       omega
-    rw [e3, kandB_iff, sB_eq] at h
+    rw [e3, KC.KDenseP.rpAnd, sB_eq] at h
     obtain ⟨hv, h⟩ := h
     have hvV : pt (wVal x (getR M M.length c / 2)) q ∉ V := fun hmem =>
       absurd ((I.bit _).2 hmem) (by rw [fld_one_eq_zero.1 (Nat.eq_of_beq_eq_true hv)]; decide)
@@ -228,7 +233,7 @@ theorem treeBP_spec {M Gl Fx : List ℕ} {b : ℕ} (hM : ∀ r ∈ M, GoodW K x 
         rintro rfl
         exact hvV ha
       · change (mask ||| Nat.shiftLeft 1 _).testBit q' = true ↔ _
-        rw [Nat.testBit_or, testBit_shl_one, Bool.or_eq_true, I.bit, List.mem_append,
+        rw [Nat.testBit_or, testBit_one_shiftLeft, Bool.or_eq_true, I.bit, List.mem_append,
           List.mem_singleton, decide_eq_true_iff, eq_comm]
       · rcases List.mem_append.1 ht with ht | ht
         · exact I.mem t ht
@@ -250,7 +255,7 @@ theorem levelsBP_spec {M Xs : List ℕ} (hM : ∀ r ∈ M, GoodW K x r)
     rw [levelsBP_nil] at h
     exact ⟨[], trivial, by simpa using Nat.eq_of_beq_eq_true h, by simp, by simp⟩
   | Gl :: Gs, k, acc, h => by
-    rw [levelsBP_cons, kandB_iff, kandB_iff, shr1] at h
+    rw [levelsBP_cons, KC.KDenseP.rpAnd, KC.KDenseP.rpAnd, KC.SlpM.chk_shr] at h
     obtain ⟨⟨hk, hgen⟩, h⟩ := h
     have hk' : k < Xs.length := by
       rw [← lenL_eq]
@@ -274,7 +279,7 @@ theorem levelsBP_spec {M Xs : List ℕ} (hM : ∀ r ∈ M, GoodW K x r)
         fun t ht => ?_, fun t ht y _ => ?_⟩
       · rw [List.mem_singleton.1 hv]
         exact hXk.2
-      · rw [testBit_shl_one, decide_eq_true_iff, List.mem_singleton, eq_comm]
+      · rw [testBit_one_shiftLeft, decide_eq_true_iff, List.mem_singleton, eq_comm]
       · rw [List.mem_singleton.1 ht]
         exact K.one_mem
       · rw [List.mem_singleton.1 ht, hpt1]

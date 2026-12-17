@@ -17,7 +17,7 @@ theorem fusionIsBenderGroup_of_isStronglyEmbedded {X : Type*} [Group X] [Finite 
     [IsSimpleGroup X] {H : Subgroup X} (hH : CFSG.IsStronglyEmbedded H) :
     CFSG.Open.fusionIsBenderGroup X := by
   refine CFSG.Open.fusionIsBenderGroup_of_isBenderGroup
-    (CFSG.Milestones.bender_suzuki H ⟨hH.1, hH.2.1, fun g hg => ?_⟩)
+    (BenderSuzuki.bender_suzuki H ⟨hH.1, hH.2.1, fun g hg => ?_⟩)
   simpa only [CFSG.conjugate, inv_inv] using hH.2.2 g⁻¹ fun h => hg (H.inv_mem_iff.mp h)
 
 end Bender

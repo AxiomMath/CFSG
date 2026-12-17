@@ -3,6 +3,9 @@ module
 public import CFSG.LocalAnalysis.ComponentClassification.CatFactsL4U4InnerTL
 public import CFSG.LocalAnalysis.ComponentClassification.CatFactsL4U4TEHW
 public import CFSG.LocalAnalysis.ComponentClassification.GSThmB5aKernelHW
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Center_3
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
 
 public section
 
@@ -42,7 +45,7 @@ theorem mem_B_of_mem_coreActionKernel' (h : Hyp52W H) (hKa : conjugate h.K h.a =
     exact Subgroup.card_le_of_le hQ
   have hXB : h.B = X := eq_of_le_of_card_ge le_sup_right hcard
   rw [hXB]
-  exact mem_sup_left (mem_zpowers w)
+  exact Subgroup.mem_sup_left (mem_zpowers w)
 
 variable {h : Hyp52W H}
 
@@ -57,7 +60,7 @@ theorem mem_sup_B_of_inner (hKa : conjugate h.K h.a = h.K) (hZ : center (OddBar 
       rw [map_pow, ← hτ, ← map_pow]
       have : (⟨t, htW⟩ : h.W) ^ 2 ^ n = 1 := Subtype.ext (by simpa using hn)
       rw [this, map_one]
-    rw [conj_eq_one_iff_mem_center, hZ, mem_bot] at h1
+    rw [HardMathSupport.Dickson.ElementCaseBp.conj_eq_one_iff_mem_center, hZ, mem_bot] at h1
     exact h1
   obtain ⟨k₀, rfl⟩ := QuotientGroup.mk_surjective kb
   set O : Subgroup H := (pPrimeCore 2 h.K).map h.K.subtype with hO
@@ -84,7 +87,7 @@ theorem mem_sup_B_of_inner (hKa : conjugate h.K h.a = h.K) (hZ : center (OddBar 
   have hKN := W_le_normalizer_K h hKa
   have hON : ∀ y ∈ normalizer (h.K : Set H), ∀ o ∈ O, y * o * y⁻¹ ∈ O := by
     intro y hy o ho
-    have h1 := UnbalancedGS.normalizer_le_normalizer_map_of_characteristic h.K
+    have h1 := normalizer_le_normalizer_map_characteristic h.K
       (pPrimeCore 2 h.K) hy
     exact (mem_normalizer_iff.mp h1 o).mp ho
   have hA : IsPGroup 2 (zpowers t) := by
@@ -160,7 +163,7 @@ theorem mem_sup_B_of_inner (hKa : conjugate h.K h.a = h.K) (hZ : center (OddBar 
   have : t = (c₂ : H) * n₀ := by
     rw [hn₀, ← mul_assoc, ← htc₂, mul_assoc, mul_inv_cancel, mul_one]
   rw [this]
-  exact mul_mem (mem_sup_left c₂.2) (mem_sup_right hn₀B)
+  exact mul_mem (Subgroup.mem_sup_left c₂.2) (Subgroup.mem_sup_right hn₀B)
 
 theorem commutator_mem_pPrimeCore_JB {t : H} (htB : t ∈ normalizer (h.B : Set H))
     (htJ : t ∈ coreActionKernel h.J) {x : H} (hx : x ∈ GSLit.fixedLayer h.J h.B) :

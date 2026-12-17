@@ -3,6 +3,9 @@ module
 public import CFSG.Quasithin.Background.FFC4NatS3
 public import CFSG.Quasithin.Background.FFC4Tr2
 public import CFSG.Dihedral.PerfectDihedralFourgroupAction
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
+import CFSG.Mathlib.GroupTheory.SpecificGroups.KleinFour
+import CFSG.Shared.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
 
 public section
 
@@ -16,8 +19,8 @@ theorem nonempty_mulEquiv_perm_of_s3 {V : Type} [CommGroup V] [Finite V] (hV : �
     {H : Subgroup (MulAut V)} {U : Subgroup V} (hH6 : Nat.card ↥H = 6) (hU4 : Nat.card U = 4)
     (hUinv : ∀ h ∈ H, ∀ u ∈ U, h u ∈ U) (hfaith : ∀ h ∈ H, (∀ u ∈ U, h u = u) → h = 1) :
     Nonempty (↥H ≃* Equiv.Perm (Fin 3)) := by
-  have hUK : IsKleinFour ↥U := isKleinFour_of_card_four hU4 fun u => Subtype.ext (hV u)
-  have hstab : H ≤ stabSub U := le_stabSub_of_invariant hUinv
+  have hUK : IsKleinFour ↥U := isKleinFour_of_card_four_sq hU4 fun u => Subtype.ext (hV u)
+  have hstab : H ≤ stabSub U := le_stabSub_of_forall hUinv
   have hρinj : Function.Injective (resG hstab) := resG_injective hstab hfaith
   have hMA : Nat.card (MulAut ↥U) ≤ 6 := card_mulAut_le_six hU4
   have hρbij : Function.Bijective (resG hstab) :=
@@ -27,11 +30,7 @@ theorem nonempty_mulEquiv_perm_of_s3 {V : Type} [CommGroup V] [Finite V] (hV : �
 
 theorem commV_invariant_self {V : Type} [CommGroup V] (X : Subgroup (MulAut V)) :
     ∀ g ∈ X, ∀ u ∈ commV X, g u ∈ commV X := fun _ hg _ hu =>
-  commV_invariant (fun _ hx => X.mul_mem (X.mul_mem hg hx) (X.inv_mem hg)) hu
-
-theorem card_perm_three : Nat.card (Equiv.Perm (Fin 3)) = 6 := by
-  rw [Nat.card_eq_fintype_card, Fintype.card_perm]
-  decide
+  CGT.PushingUpLit.CGT6.commV_invariant_norm (fun _ hx => X.mul_mem (X.mul_mem hg hx) (X.inv_mem hg)) hu
 
 theorem good_of_case2 {W : Type} [CommGroup W] [Finite W] (hW : ∀ w : W, w ^ 2 = 1)
     {H : Subgroup (MulAut W)} (h : B56Case2 H) : GoodFactor H := by

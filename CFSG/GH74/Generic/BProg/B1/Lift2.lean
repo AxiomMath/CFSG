@@ -2,6 +2,7 @@ module
 
 public import CFSG.GH74.Generic.BProg.B1.Lift1
 public import CFSG.GH74.Generic.BProg.Thm2
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -78,7 +79,7 @@ theorem imgBar_centralizer_sup {x y : G} {E : Subgroup G} (hxy : x * y = y * x) 
       exact (commute_of_mem_centralizer_sup hg he).symm
   · intro hc
     obtain ⟨hcy, hcE⟩ := Subgroup.mem_inf.1 hc
-    have hzp : IsPGroup 2 ↥(zpowers y) := isPGroup_two_zpowers_of_orderOf hy
+    have hzp : IsPGroup 2 ↥(zpowers y) := isPGroup_zpowers_of_orderOf_two hy
     have hA : IsPGroup 2 ↥(zpowers y ⊔ E) :=
       IsPGroup.to_sup_of_normal_right' hzp hE (Subgroup.zpowers_le.2 hyE)
     have hAC : zpowers y ⊔ E ≤ C := sup_le (Subgroup.zpowers_le.2 hyC) hEC

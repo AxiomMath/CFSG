@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LocalAnalysis.StandardType.GGTorusGenSLDiag
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
+import CFSG.Mathlib.RingTheory.RootsOfUnity.PrimitiveRoots
 
 public section
 
@@ -64,12 +66,12 @@ theorem mem_diagImage_of_commute_pTorsion_SL_all
   obtain ⟨s, hs⟩ := hφs c
   obtain ⟨ζ, hζ⟩ := TypeA.exists_isPrimitiveRoot (K := K) hp hpK
   have hp2 : p ≠ 2 := LinUnitL.prime_ne_two_of_dvd_card_sub_one (K := K) hpK
-  have hζinv : ζ ≠ ζ⁻¹ := TypeA.ne_inv_of_isPrimitiveRoot hζ hp hp2
+  have hζinv : ζ ≠ ζ⁻¹ := ne_inv_of_isPrimitiveRoot hζ hp hp2
   have hζp : ζ ^ p = 1 := hζ.pow_eq_one
   have hsd : (s : Matrix (Fin d) (Fin d) K).IsDiag := by
     refine TypeANbrDvd.isDiag_of_conj_comm hker hd hζinv (fun k l _ D hD => ?_)
     have hDp : D ^ p = 1 :=
-      TypeANbrDvd.pow_eq_one_of_diagonal hD (TypeA.pow_ggPairVec hζp)
+      pow_eq_one_of_pow_diagonal hD (TypeA.pow_ggPairVec hζp)
     have hcD : c * φ' D = φ' D * c := hc D ⟨TypeA.ggPairVec k l ζ, hD⟩ hDp
     have hφsD : φ' s * φ' D = φ' D * φ' s := by rw [hs]; exact hcD
     calc MulAut.conj (φ' s) * MulAut.conj (φ' D)

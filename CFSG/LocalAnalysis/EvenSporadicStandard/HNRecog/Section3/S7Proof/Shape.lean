@@ -12,11 +12,6 @@ open CFSG.EvenSporadicStandard.HNRecog
 
 variable {G : Type} [Group G]
 
-private theorem s7_shape_Gxyz_inf (a d x : G) : Gxyz a d x = Gxy a x ⊓ Gx d := by
-  ext g
-  simp only [Gxyz_eq_inf, Gxy_eq_inf, Subgroup.mem_inf]
-  tauto
-
 theorem s7_shape [Finite G] {a z x : G} (H : S7Hyps a z) (hx : x ∈ orb3A a a) :
     IsShapeSym 7 ↥(Gxy a x) := by
   refine s7_fischer_abstract (Gxy a x) (orb2A a a ∩ orb2A a x) ?_ ?_ ?_ ?_ ?_ ?_ ?_

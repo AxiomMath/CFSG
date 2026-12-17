@@ -3,6 +3,11 @@ module
 public import CFSG.LocalAnalysis.GH72.Sec5TTools
 public import CFSG.LocalAnalysis.GH72.Sec5C13
 public import CFSG.LocalAnalysis.GH72.Sec5DTools
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.GroupTheory.SpecificGroups.KleinFour
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Shared.Mathlib.GroupTheory.Index_6
 
 public section
 
@@ -37,8 +42,8 @@ theorem P_le_normalizer_V_sup (hPP : 𝔨.P = 𝔨.Pstar) {x : G} (hPx : 𝔨.P 
   intro g hg
   have hgV : g ∈ normalizer (𝔨.V : Set G) := 𝔨.K_eq_normalizer_V ▸ hPK hg
   have h1 : g ∈ normalizer ((𝔨.V ⊔ ρ.Y : Subgroup G) : Set G) := by
-    apply mem_normalizer_of_map_conj_le
-    rw [Subgroup.map_sup, map_conj_eq_of_mem_normalizer hgV]
+    apply mem_normalizer_of_map_le
+    rw [Subgroup.map_sup, map_conj_eq_self hgV]
     refine sup_le le_sup_left ?_
     rintro _ ⟨y, hy, rfl⟩
     have hyA : y ∈ A := ρ.Y_le_A hy
@@ -59,9 +64,9 @@ theorem P_le_normalizer_V_sup (hPP : 𝔨.P = 𝔨.Pstar) {x : G} (hPx : 𝔨.P 
     have e : (MulAut.conj g).toMonoidHom y = g * y * g⁻¹ * y⁻¹ * y := by
       simp [mul_assoc]
     rw [e]
-    exact mul_mem (mem_sup_left hc) (mem_sup_right hy)
+    exact mul_mem (Subgroup.mem_sup_left hc) (Subgroup.mem_sup_right hy)
   have h2 : g ∈ normalizer ((zpowers x : Subgroup G) : Set G) := by
-    apply mem_normalizer_of_map_conj_le
+    apply mem_normalizer_of_map_le
     have hgx : g * x * g⁻¹ = x := by
       rw [mem_centralizer_singleton_iff.mp (hPx hg), mul_inv_cancel_right]
     rw [MonoidHom.map_zpowers]
@@ -86,9 +91,9 @@ theorem bar_W_le_bar_centralizer_V {WK : Subgroup G} [IsSimpleGroup (bar 𝔨.K�
     apply bar_ne_bot_of_isKleinFour 𝔨.X_le_K₁ ρ.isKleinFour_X
     rw [eq_bot_iff]
     intro y hy
-    have hyJ : y ∈ bar 𝔨.K₁ WK := bar_mono hXWK hy
+    have hyJ : y ∈ bar 𝔨.K₁ WK := G4b.bar_mono hXWK hy
     have hyC : y ∈ bar 𝔨.K₁ (𝔨.K₁ ⊓ centralizer (𝔨.V : Set G)) :=
-      bar_mono (le_inf 𝔨.X_le_K₁ 𝔨.X_le_centralizer_V) hy
+      G4b.bar_mono (le_inf 𝔨.X_le_K₁ 𝔨.X_le_centralizer_V) hy
     have h1 : (⟨y, hyJ⟩ : bar 𝔨.K₁ WK) ∈
         (bar 𝔨.K₁ (𝔨.K₁ ⊓ centralizer (𝔨.V : Set G))).subgroupOf (bar 𝔨.K₁ WK) := hyC
     rw [h, mem_bot] at h1
@@ -134,12 +139,12 @@ theorem exists_psl {WK Q : Subgroup G} (hWK : WK ≤ 𝔨.K₁ ⊓ ρ.N₀)
       refine sup_le (sup_le ?_ le_normalizer) (𝔨.bar_Y_le_center.trans (center_le_normalizer _))
       exact (le_centralizer_iff.mp (bar_le_centralizer hXPs)).trans (centralizer_le_normalizer _)
     have hPodd : Odd (Nat.card (bar 𝔨.K₁ 𝔨.Pstar)) :=
-      odd_card_bar (CFSG.GH72.odd_card_of_isPGroup 𝔨.hp 𝔨.hp2 (hPP ▸ 𝔨.isPGroup_P))
+      odd_card_bar (ABGTheoremB.odd_card_of_isPGroup_of_ne_two 𝔨.hp 𝔨.hp2 (hPP ▸ 𝔨.isPGroup_P))
     have hP1 : bar 𝔨.K₁ 𝔨.Pstar = ⊥ := by
-      have h1 := le_oddCore_of_normal_of_odd hPn hPodd
+      have h1 := ComponentClassification.UnbalancedCatalog.EvenCatalog.le_oddCore_of_normal hPn hPodd
       rw [𝔨.oddCore_bar_K₁] at h1
       exact eq_bot_iff.mpr h1
-    exact 𝔨.bar_U_ne_bot hQUV (eq_bot_iff.mpr (hP1 ▸ bar_mono 𝔨.U_le_Pstar))
+    exact 𝔨.bar_U_ne_bot hQUV (eq_bot_iff.mpr (hP1 ▸ G4b.bar_mono 𝔨.U_le_Pstar))
 
 theorem exists_Tbar
     {r k : ℕ} [Fact r.Prime] (hr2 : r ≠ 2) (hrk : 5 ≤ r ^ k)
@@ -161,21 +166,21 @@ theorem exists_Tbar
   have : Fact p.Prime := ⟨hp⟩
   have hJn : (bar 𝔨.K₁ WK).Normal := 𝔨.bar_W_normal hWKK₁ hWKn
   have hXb := 𝔨.isKleinFour_bar_X
-  have hXJ : bar 𝔨.K₁ ρ.X ≤ bar 𝔨.K₁ WK := bar_mono hXWK
+  have hXJ : bar 𝔨.K₁ ρ.X ≤ bar 𝔨.K₁ WK := G4b.bar_mono hXWK
   have hPJ : bar 𝔨.K₁ 𝔨.P ≤ normalizer (bar 𝔨.K₁ WK : Set (Bar 𝔨.K₁)) := by
     rw [normalizer_eq_top_iff.mpr hJn]
     exact le_top
   have hPXb : bar 𝔨.K₁ 𝔨.P ≤ centralizer (bar 𝔨.K₁ ρ.X : Set (Bar 𝔨.K₁)) :=
     bar_le_centralizer hXP
   have hPb : IsPGroup p (bar 𝔨.K₁ 𝔨.P) := isPGroup_bar_of_isPGroup 𝔨.isPGroup_P
-  have hPbodd : Odd (Nat.card (bar 𝔨.K₁ 𝔨.P)) := CFSG.GH72.odd_card_of_isPGroup hp hp2 hPb
+  have hPbodd : Odd (Nat.card (bar 𝔨.K₁ 𝔨.P)) := ABGTheoremB.odd_card_of_isPGroup_of_ne_two hp hp2 hPb
   have hmax := 𝔨.isMaxInvIn_bar_sup hPP hXP (bar 𝔨.K₁ WK)
   obtain ⟨x₁, hx₁X, hx₁1⟩ := exists_ne_one_of_isKleinFour ρ.isKleinFour_X
   have hxb : (QuotientGroup.mk (⟨x₁, 𝔨.X_le_K₁ hx₁X⟩ : 𝔨.K₁) : Bar 𝔨.K₁) ∈
       bar 𝔨.K₁ ρ.X := mk_mem_bar _ hx₁X
   have hxb1 : (QuotientGroup.mk (⟨x₁, 𝔨.X_le_K₁ hx₁X⟩ : 𝔨.K₁) : Bar 𝔨.K₁) ≠ 1 := by
     intro h
-    have hxO : x₁ ∈ O 𝔨.K₁ := (mk_eq_one_iff _).mp h
+    have hxO : x₁ ∈ O 𝔨.K₁ := (mk_eq_one_iff_mem_O _).mp h
     have : x₁ ∈ ρ.X ⊓ O 𝔨.K₁ := ⟨hx₁X, hxO⟩
     rw [inf_eq_bot_of_isKleinFour ρ.isKleinFour_X (card_O_odd _), mem_bot] at this
     exact hx₁1 this
@@ -197,7 +202,7 @@ theorem exists_Tbar
   have hXTb : bar 𝔨.K₁ ρ.X ≤ normalizer (Tb : Set (Bar 𝔨.K₁)) := by
     refine le_trans (le_inf (hXJ.trans le_normalizer) ?_) hTN
     intro y hy
-    exact mem_centralizer_singleton_iff.mpr (mul_comm_of_mem_kleinFour hXb hy hxb)
+    exact mem_centralizer_singleton_iff.mpr (kleinFour_mul_comm hXb hy hxb)
   have hATb : bar 𝔨.K₁ A ≤ normalizer (Tb : Set (Bar 𝔨.K₁)) := by
     rw [𝔨.bar_A_eq]
     exact sup_le hXTb (𝔨.bar_Y_le_center.trans (center_le_normalizer _))
@@ -213,7 +218,7 @@ theorem exists_Tbar
   have hTbC : Tb ⊓ centralizer (bar 𝔨.K₁ ρ.X : Set (Bar 𝔨.K₁)) = ⊥ := by
     have h1 := inf_eq_bot_of_odd_of_le_centralizer_kleinFour hr2 hrk e hXb hXJ
       (U := Tb ⊓ centralizer (bar 𝔨.K₁ ρ.X : Set (Bar 𝔨.K₁)))
-      ((CFSG.GH72.odd_card_of_isPGroup ht ht2 hTbp).of_dvd_nat (card_dvd_of_le inf_le_left))
+      ((ABGTheoremB.odd_card_of_isPGroup_of_ne_two ht ht2 hTbp).of_dvd_nat (card_dvd_of_le inf_le_left))
       inf_le_right
     rwa [inf_eq_left.mpr (inf_le_left.trans hTbJ)] at h1
   have hTbX : ⁅Tb, bar 𝔨.K₁ ρ.X⁆ = Tb := by
@@ -248,12 +253,12 @@ theorem exists_Tstar_of_Tbar {t : ℕ} (ht : t.Prime ∧ t ≠ 2 ∧ t ≠ p) {x
   have hx₁K₁ : x₁ ∈ 𝔨.K₁ := 𝔨.X_le_K₁ hx₁
   have hPx₁ : 𝔨.P ≤ C x₁ := fun g hg =>
     mem_centralizer_singleton_iff.mpr ((mem_centralizer_iff.mp (hXP hg)) x₁ hx₁).symm
-  have hPodd : Odd (Nat.card 𝔨.P) := CFSG.GH72.odd_card_of_isPGroup hp 𝔨.hp2 𝔨.isPGroup_P
+  have hPodd : Odd (Nat.card 𝔨.P) := ABGTheoremB.odd_card_of_isPGroup_of_ne_two hp 𝔨.hp2 𝔨.isPGroup_P
   set Tpre : Subgroup G := (Tb.comap (QuotientGroup.mk' (CFSG.oddCore 𝔨.K₁))).map 𝔨.K₁.subtype
     with hTpredef
   have hTpreK₁ : Tpre ≤ 𝔨.K₁ := map_subtype_le _
   have hTpreodd : Odd (Nat.card Tpre) :=
-    odd_card_comap_map Tb (CFSG.GH72.odd_card_of_isPGroup htp' ht2 hTbp)
+    odd_card_comap_map Tb (ABGTheoremB.odd_card_of_isPGroup_of_ne_two htp' ht2 hTbp)
   have hbarTpre : bar 𝔨.K₁ Tpre = Tb := bar_comap_map Tb
   have hATpre : A ≤ normalizer (Tpre : Set G) := le_normalizer_comap_map Tb 𝔨.A_le_K₁ hATb
   have hPTpre : 𝔨.P ≤ normalizer (Tpre : Set G) := le_normalizer_comap_map Tb hPK₁ hPTb
@@ -263,7 +268,7 @@ theorem exists_Tstar_of_Tbar {t : ℕ} (ht : t.Prime ∧ t ≠ 2 ∧ t ≠ p) {x
   have hAB₀ : A ≤ normalizer (B₀ : Set G) := fun a ha => inf_normalizer_le_normalizer_inf
     ⟨normalizer_le_normalizer_centralizer _ (𝔨.A_le_normalizer_V ha), hATpre ha⟩
   have hbarB₀ : bar 𝔨.K₁ B₀ = Tb := by
-    refine le_antisymm ((bar_mono inf_le_right).trans hbarTpre.le) ?_
+    refine le_antisymm ((G4b.bar_mono inf_le_right).trans hbarTpre.le) ?_
     intro τ hτ
     obtain ⟨⟨c, hcK₁⟩, hc, hcτ⟩ := mem_bar_iff.mp (hcovJ (hTbJ hτ))
     have hcT : c ∈ Tpre := mem_comap_map_of_mk_mem Tb hcK₁ (by rw [hcτ]; exact hτ)
@@ -285,13 +290,13 @@ theorem exists_Tstar_of_Tbar {t : ℕ} (ht : t.Prime ∧ t ≠ 2 ∧ t ≠ p) {x
       ((bar_zpowers_le hx₁K₁).trans (zpowers_le.mpr hxTb))
   set T₁ : Subgroup G := S ⊓ centralizer (Z : Set G) with hT₁def
   have hbarT₁ : bar 𝔨.K₁ T₁ = Tb := by
-    refine le_antisymm ((bar_mono inf_le_left).trans hbarS.le) ?_
+    refine le_antisymm ((G4b.bar_mono inf_le_left).trans hbarS.le) ?_
     have h1 := le_commutator_sup_inf_centralizer_of_coprime_pGroup htp' ht2 hS.isPGroup
       (ρ.isPGroup_A.to_le hZA) (hZA.trans hAS)
     have h2 : bar 𝔨.K₁ ⁅S, Z⁆ = ⊥ := by
       rw [bar_commutator hSK₁ hZK₁, hbarS, commutator_eq_bot_iff_le_centralizer]
       exact le_centralizer_iff.mpr hbarZ
-    have h3 := bar_mono (H := 𝔨.K₁) h1
+    have h3 := G4b.bar_mono (H := 𝔨.K₁) h1
     rw [bar_sup ((commutator_mono hSK₁ hZK₁).trans (commutator_le_self _))
       (inf_le_left.trans hSK₁), h2, bot_sup_eq, hbarS] at h3
     exact h3
@@ -308,13 +313,13 @@ theorem exists_Tstar_of_Tbar {t : ℕ} (ht : t.Prime ∧ t ≠ 2 ∧ t ≠ p) {x
     have hZ : Z ≤ centralizer (T₁ : Set G) := le_centralizer_iff.mp inf_le_right
     exact sup_le (sup_le hV (le_sup_left.trans hZ)) (le_sup_right.trans hZ)
   have hbarB₂ : bar 𝔨.K₁ B₂ = Tb :=
-    le_antisymm ((bar_mono inf_le_right).trans hbarTpre.le) (hbarT₁.ge.trans (bar_mono hT₁B₂))
+    le_antisymm ((G4b.bar_mono inf_le_right).trans hbarTpre.le) (hbarT₁.ge.trans (G4b.bar_mono hT₁B₂))
   have hAB₂ : A ≤ normalizer (B₂ : Set G) := fun a ha => inf_normalizer_le_normalizer_inf
     ⟨normalizer_le_normalizer_centralizer _ (𝔨.A_le_normalizer_V_sup hx₁ ha), hATpre ha⟩
   have hPB₂ : 𝔨.P ≤ normalizer (B₂ : Set G) := fun g hg => inf_normalizer_le_normalizer_inf
     ⟨normalizer_le_normalizer_centralizer _ (𝔨.P_le_normalizer_V_sup hPP hPx₁ hg), hPTpre hg⟩
   have hLodd : Odd (Nat.card (B₂ ⊔ 𝔨.P : Subgroup G)) :=
-    CFSG.ABGTheoremB.odd_card_sup_of_le_normalizer_of_odd hPB₂ hB₂odd hPodd
+    ZStar.TransferReduction.odd_card_sup_of_le_normalizer hPB₂ hB₂odd hPodd
   have hAL : A ≤ normalizer ((B₂ ⊔ 𝔨.P : Subgroup G) : Set G) :=
     (le_inf hAB₂ 𝔨.A_le_normalizer_P).trans
       (CFSG.ABGTheoremB.normalizer_inf_normalizer_le_normalizer_sup _ _)
@@ -338,7 +343,7 @@ theorem exists_Tstar_of_Tbar {t : ℕ} (ht : t.Prime ∧ t ≠ 2 ∧ t ≠ p) {x
       rw [commutator_comm]
       exact le_normalizer_iff_commutator_le_right.mp (ρ.X_le_A.trans hAT')
     refine ⟨hle.trans hT'B₂, hT'L.isPGroup.to_le hle,
-      le_normalizer_commutator hAT' (ρ.A_le_normalizer_of_le ρ.X_le_A),
+      Quasithin.H13.A5.le_normalizer_commutator hAT' (ρ.A_le_normalizer_of_le ρ.X_le_A),
       G5d.le_normalizer_commutator_of_mul_comm hXP hT'P, ?_⟩
     rw [bar_commutator hT'K₁ 𝔨.X_le_K₁, hbarT', hTbX]
   obtain ⟨Ts, hTs⟩ := Set.Finite.exists_minimalFor id 𝒯 (Set.toFinite _) ⟨_, hT₀⟩
@@ -349,8 +354,8 @@ theorem exists_Tstar_of_Tbar {t : ℕ} (ht : t.Prime ∧ t ≠ 2 ∧ t ≠ p) {x
       rw [commutator_comm]
       exact le_normalizer_iff_commutator_le_right.mp (ρ.X_le_A.trans hATs)
     have hmem : ⁅Ts, ρ.X⁆ ∈ 𝒯 := ⟨hle.trans hTsB₂, hTsp.to_le hle,
-      le_normalizer_commutator hATs (ρ.A_le_normalizer_of_le ρ.X_le_A),
-      le_normalizer_commutator hPTs hPX, by rw [bar_commutator hTsK₁ 𝔨.X_le_K₁, hbarTs, hTbX]⟩
+      Quasithin.H13.A5.le_normalizer_commutator hATs (ρ.A_le_normalizer_of_le ρ.X_le_A),
+      Quasithin.H13.A5.le_normalizer_commutator hPTs hPX, by rw [bar_commutator hTsK₁ 𝔨.X_le_K₁, hbarTs, hTbX]⟩
     exact le_antisymm hle (hmin hmem hle)
   have hTsD : Ts ≤ D := hTsB₂.trans inf_le_left
   refine ⟨Ts, hTsp, hATs, hTsD, hTsX, ?_, hPTs⟩
@@ -363,7 +368,7 @@ theorem exists_Tstar_of_Tbar {t : ℕ} (ht : t.Prime ∧ t ≠ 2 ∧ t ≠ p) {x
       rw [← hbarTs]
       exact bar_le_centralizer (P := Ts) (Q := 𝔨.P ⊓ centralizer (Ts : Set G)) inf_le_right
         (mk_mem_bar hgK₁ ⟨hgP, hgC⟩)
-    rw [hPTbC, mem_bot, mk_eq_one_iff] at hmk
+    rw [hPTbC, mem_bot, mk_eq_one_iff_mem_O] at hmk
     rw [← 𝔨.V_eq]
     exact ⟨⟨hgP, hPK hgP⟩, hmk⟩
   · refine le_inf (inf_le_left.trans inf_le_left) (le_centralizer_iff.mp
@@ -391,10 +396,10 @@ theorem isSylowOf_Q_O_C {x₁ : G} (hx₁ : x₁ ∈ ρ.X) (hx₁1 : x₁ ≠ 1)
     apply 𝔠.hno
     have hNQ : normalizer (𝔠.Q : Set G) = ⊤ := eq_top_iff.mpr (h.ge.trans inf_le_right)
     exact ⟨⊤, ⟨⟨𝔠.Q, hQ1, 𝔠.isPGroup_P.to_le 𝔠.Q_le_P, hNQ.symm⟩, le_top, 𝔠.P, 𝔠.hP, le_top⟩,
-      fun m hm => mem_sup_left ⟨mem_top m, hm⟩, fun m hm => mem_sup_left ⟨mem_top m, hm⟩⟩
+      fun m hm => Subgroup.mem_sup_left ⟨mem_top m, hm⟩, fun m hm => Subgroup.mem_sup_left ⟨mem_top m, hm⟩⟩
   have hQH₁ : 𝔠.Q ≤ O (𝔠.H₀ ⊓ normalizer (𝔠.Q : Set G)) :=
     G5d.le_O_of_le_normalizer (le_inf (𝔠.Q_le_P.trans 𝔠.P_le_H₀) le_normalizer) inf_le_right
-      (CFSG.GH72.odd_card_of_isPGroup 𝔠.hp 𝔠.hp2 (𝔠.isPGroup_P.to_le 𝔠.Q_le_P))
+      (ABGTheoremB.odd_card_of_isPGroup_of_ne_two 𝔠.hp 𝔠.hp2 (𝔠.isPGroup_P.to_le 𝔠.Q_le_P))
   have hQO : 𝔠.Q ≤ O (C x₁) := fun q hq =>
     (h413 _ hH₁top).1 𝔠.covers_H₁ x₁ hx₁ hx₁1 hx₁H₁ ⟨hQH₁ hq, hPC (𝔠.Q_le_P hq)⟩
   have hAC : A ≤ normalizer (C x₁ : Set G) := fun a ha => le_normalizer
@@ -435,16 +440,16 @@ theorem exists_T {t : ℕ} (ht : t.Prime ∧ t ≠ 2 ∧ t ≠ p) {x₁ : G} (hx
   have hAC : A ≤ C x₁ := fun a ha =>
     mem_centralizer_singleton_iff.mpr (ρ.comm (ρ.X_le_A hx₁) ha).symm
   have hTsO : Ts ≤ O (C x₁) := by
-    have h := h411.1 x₁ hx₁ hx₁1 Ts hTsC (CFSG.GH72.odd_card_of_isPGroup htp' ht2 hTsp) hATs
+    have h := h411.1 x₁ hx₁ hx₁1 Ts hTsC (ABGTheoremB.odd_card_of_isPGroup_of_ne_two htp' ht2 hTsp) hATs
     rw [hTsX] at h
     exact le_sup_left.trans h
   have hQ := 𝔠.isSylowOf_Q_O_C hx₁ hx₁1 hXP hQ1 h413
-  have hPO : 𝔠.P ≤ normalizer (O (C x₁) : Set G) := hPC.trans (le_normalizer_O _)
+  have hPO : 𝔠.P ≤ normalizer (O (C x₁) : Set G) := hPC.trans (G4c.le_normalizer_O _)
   have hLodd : Odd (Nat.card (O (C x₁) ⊔ 𝔠.P : Subgroup G)) :=
-    CFSG.ABGTheoremB.odd_card_sup_of_le_normalizer_of_odd hPO (card_O_odd _)
-      (CFSG.GH72.odd_card_of_isPGroup hp 𝔠.hp2 𝔠.isPGroup_P)
+    ZStar.TransferReduction.odd_card_sup_of_le_normalizer hPO (card_O_odd _)
+      (ABGTheoremB.odd_card_of_isPGroup_of_ne_two hp 𝔠.hp2 𝔠.isPGroup_P)
   have hAL : A ≤ normalizer ((O (C x₁) ⊔ 𝔠.P : Subgroup G) : Set G) :=
-    (le_inf (hAC.trans (le_normalizer_O _)) 𝔠.A_le_normalizer_P).trans
+    (le_inf (hAC.trans (G4c.le_normalizer_O _)) 𝔠.A_le_normalizer_P).trans
       (CFSG.ABGTheoremB.normalizer_inf_normalizer_le_normalizer_sup _ _)
   have hPL := 𝔠.isSylowOf_P_of_odd le_sup_right hAL hLodd
   obtain ⟨T, K, hTL, hTsT, hAT, hTP, hTK, hPK, -, hKprimes⟩ := exists_isSylowOf_mul_comm hp htp'
@@ -519,7 +524,7 @@ theorem exists_sec5ConfigT_of
     𝔠.exists_Tstar_of_Tbar ht hx₁ hTbp hTbJ hATb hPTb hxTb hTbX hPTbC
       (𝔠.bar_W_le_bar_centralizer_V hXWK) hPP hXP
   have hTsx₁ : Ts ≤ C x₁ := hTsD.trans (centralizer_le (Set.singleton_subset_iff.mpr
-    (mem_sup_right (mem_zpowers x₁))))
+    (Subgroup.mem_sup_right (mem_zpowers x₁))))
   have hPx₁ : 𝔠.P ≤ C x₁ := fun g hg =>
     mem_centralizer_singleton_iff.mpr ((mem_centralizer_iff.mp (hXP hg)) x₁ hx₁).symm
   obtain ⟨T, hT, hQ⟩ :=

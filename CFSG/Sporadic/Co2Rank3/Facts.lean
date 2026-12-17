@@ -3,7 +3,7 @@ module
 
 public import CFSG.Sporadic.Co2Rank3.FactsBase
 
-public import CFSG.Sporadic.Co2Rank3.Check
+import Certificates.Kernel.Sporadic.Co2R3.Final
 
 public noncomputable section
 
@@ -13,7 +13,7 @@ open CFSG.Sporadic.Co2Cert CFSG.Certificates CFSG.Certificates.Native CFSG.Monst
   CFSG.Sporadic.Co2Rank3.Native MulAction
 
 theorem co2Rank3Facts : Co2Rank3Facts := by
-  have h := co2Rank3_check
+  have h := CertificateChecks.KernelSpor.Co2R3.facts10079
   simp only [co2Rank3TOK, Bool.and_eq_true, and_assoc, beq_iff_eq] at h
   obtain ⟨h1, h2, h3, h4, h5, h6, h7, h8, h9, h10, h11, h12, h13, h14, h15, h16, h17, h18, h19,
     h20, h21⟩ := h

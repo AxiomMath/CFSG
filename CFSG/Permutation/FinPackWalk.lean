@@ -4,6 +4,7 @@ public import CFSG.Permutation.FinPack
 public import Mathlib.GroupTheory.Perm.Sign
 public import Mathlib.Algebra.BigOperators.Group.Finset.Sigma
 public import Mathlib.Data.Fintype.BigOperators
+import CFSG.Mathlib.GroupTheory.Perm.Sign
 
 public section
 
@@ -152,12 +153,6 @@ theorem invK_eq (n c : ℕ) :
     rw [Finset.sum_range_succ, ← ih, ← rowK_eq]
     rfl
 
-theorem sign_eq_signAuxK (σ : Perm (Fin n)) : Perm.sign σ = Perm.signAux σ := by
-  induction σ using Equiv.Perm.swap_induction_on with
-  | one => rw [map_one, Perm.signAux_one]
-  | swap_mul f x y hxy ih =>
-    rw [Perm.sign_mul, Perm.signAux_mul, ih, Perm.sign_swap hxy, Perm.signAux_swap hxy]
-
 theorem signAux_eq_powK (σ : Perm (Fin n)) : Perm.signAux σ =
     (-1) ^ (Finset.filter (fun x : (Σ _ : Fin n, Fin n) => σ x.1 ≤ σ x.2) (Perm.finPairsLT n)).card := by
   rw [Perm.signAux, ← Finset.prod_filter, Finset.prod_const]
@@ -203,3 +198,15 @@ theorem comm_enc_iff (hn : n ≤ 16) {σ τ : Perm (Fin n)} :
   rw [← enc_mul hn, ← enc_mul hn, beq_enc_iff hn]
 
 end CFSG.Permutation.FinPack
+
+end
+
+namespace CFSG.EvenSporadicStandard.HSStd.Zassenhaus.AutA6CodeK
+open CFSG.Permutation.FinPack
+
+public theorem encF_sum (a : ℕ → ℕ) (k : ℕ) : encF a k = ∑ i ∈ Finset.range k, a i * 16 ^ i := by
+  induction k with
+  | zero => simp [encF_zero]
+  | succ k ih => rw [encF_succ, ih, Finset.sum_range_succ]
+
+end CFSG.EvenSporadicStandard.HSStd.Zassenhaus.AutA6CodeK

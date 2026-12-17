@@ -7,6 +7,7 @@ public import CFSG.Assembly.ComponentTypeDefs
 public import CFSG.Assembly.RankThreeEvenDefs
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.Ambient
 public import CFSG.Quasithin.Background.B5Sec
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
 
 public section
 
@@ -19,8 +20,8 @@ variable {W : Type} [CommGroup W]
 private theorem isInv_sup_of_isInv {V : Type} [CommGroup V]
     {L A : Subgroup (MulAut V)} {T : Subgroup V}
     (hL : XMod.IsInv ↥L T) (hA : XMod.IsInv ↥A T) : XMod.IsInv ↥(L ⊔ A) T := by
-  have hls : L ≤ stabSub T := B1.le_stabSub_of_invariant (fun a ha w hw => hL ⟨a, ha⟩ w hw)
-  have has : A ≤ stabSub T := B1.le_stabSub_of_invariant (fun a ha w hw => hA ⟨a, ha⟩ w hw)
+  have hls : L ≤ stabSub T := Quasithin.le_stabSub_of_forall (fun a ha w hw => hL ⟨a, ha⟩ w hw)
+  have has : A ≤ stabSub T := Quasithin.le_stabSub_of_forall (fun a ha w hw => hA ⟨a, ha⟩ w hw)
   intro x y hy
   exact ((mem_stabSub.mp ((sup_le hls has) x.2)) y).2 hy
 
@@ -275,36 +276,13 @@ private theorem mem_graph {V : Type} [CommGroup V] {X X' : Subgroup V}
   exact ⟨fun ⟨x, hx⟩ => ⟨x, by simpa [MonoidHom.mul_apply] using hx⟩,
     fun ⟨x, hx⟩ => ⟨x, by simpa [MonoidHom.mul_apply] using hx⟩⟩
 
-private theorem eq_of_mul_eq_mul_of_inf_eq_bot {V : Type} [CommGroup V]
-    {X X' : Subgroup V} (hdisj : X ⊓ X' = ⊥) {x x' y y' : V}
-    (hx : x ∈ X) (hx' : x' ∈ X') (hy : y ∈ X) (hy' : y' ∈ X')
-    (h : x * x' = y * y') : x = y ∧ x' = y' := by
-  have heq : y⁻¹ * x = y' * x'⁻¹ := by
-    calc y⁻¹ * x = y⁻¹ * (x * x') * x'⁻¹ := by group
-      _ = y⁻¹ * (y * y') * x'⁻¹ := by rw [h]
-      _ = y' * x'⁻¹ := by group
-  have h1 : y⁻¹ * x ∈ X ⊓ X' := by
-    refine ⟨X.mul_mem (X.inv_mem hy) hx, ?_⟩
-    rw [heq]
-    exact X'.mul_mem hy' (X'.inv_mem hx')
-  have hx1 : y⁻¹ * x = 1 := by
-    have := h1
-    rw [hdisj] at this
-    simpa using this
-  have hx'1 : y' * x'⁻¹ = 1 := by
-    have := h1
-    rw [hdisj, heq] at this
-    simpa using this
-  exact ⟨mul_inv_eq_one.mp (by simpa [mul_comm] using hx1),
-    (mul_inv_eq_one.mp (by simpa [mul_comm] using hx'1)).symm⟩
-
 private theorem exists_unique_coord {V : Type} [CommGroup V] {X X' Y : Subgroup V}
     (hdisj : X ⊓ X' = ⊥) (hYH : Y ≤ X ⊔ X') (d : ↥Y) :
     ∃! p : ↥X × ↥X', (p.1 : V) * (p.2 : V) = (d : V) := by
   obtain ⟨x, hx, y, hy, hxy⟩ := Subgroup.mem_sup.mp (hYH d.2)
   refine ⟨(⟨x, hx⟩, ⟨y, hy⟩), hxy, ?_⟩
   rintro ⟨x', y'⟩ hx'y'
-  obtain ⟨h1, h2⟩ := eq_of_mul_eq_mul_of_inf_eq_bot hdisj hx hy x'.2 y'.2
+  obtain ⟨h1, h2⟩ := s1611e3_eq_of_mul_eq_mul_of_inf_bot hdisj hx hy x'.2 y'.2
     (hxy.trans hx'y'.symm)
   exact Prod.ext (Subtype.ext h1.symm) (Subtype.ext h2.symm)
 
@@ -451,7 +429,7 @@ private theorem graphMap_injective {V : Type} [CommGroup V] {X X' : Subgroup V}
   have hv : (x₁ : V) * (φ x₁ : V) = (x₂ : V) * (φ x₂ : V) := by
     have := congrArg (fun y : ↥(graph φ) => (y : V)) h
     simpa [graphMap_apply] using this
-  exact Subtype.ext (eq_of_mul_eq_mul_of_inf_eq_bot hdisj x₁.2 (φ x₁).2 x₂.2 (φ x₂).2 hv).1
+  exact Subtype.ext (s1611e3_eq_of_mul_eq_mul_of_inf_bot hdisj x₁.2 (φ x₁).2 x₂.2 (φ x₂).2 hv).1
 
 private theorem graphMap_surjective {V : Type} [CommGroup V] {X X' : Subgroup V}
     (φ : ↥X →* ↥X') : Function.Surjective (graphMap φ) := by
@@ -506,10 +484,10 @@ private theorem eqvHoms_of_isInv_graph {V : Type} [CommGroup V]
       ((l : MulAut V) x) * ((l : MulAut V) (φ x)) := by
     rw [hx', map_mul]
   have hx'l : x' = ⟨(l : MulAut V) x, hX l x x.2⟩ :=
-    Subtype.ext (eq_of_mul_eq_mul_of_inf_eq_bot hdisj x'.2
+    Subtype.ext (s1611e3_eq_of_mul_eq_mul_of_inf_bot hdisj x'.2
       (φ x').2 (hX l x x.2) (hX' l (φ x) (φ x).2) hprod).1
   have hphi : φ x' = ⟨(l : MulAut V) (φ x), hX' l (φ x) (φ x).2⟩ :=
-    Subtype.ext (eq_of_mul_eq_mul_of_inf_eq_bot hdisj x'.2
+    Subtype.ext (s1611e3_eq_of_mul_eq_mul_of_inf_bot hdisj x'.2
       (φ x').2 (hX l x x.2) (hX' l (φ x) (φ x).2) hprod).2
   rw [hx'l] at hphi
   exact congrArg Subtype.val hphi
@@ -734,7 +712,7 @@ private theorem graph_injective {V : Type} [CommGroup V] {X X' : Subgroup V}
   have hxmem' : (x : V) * (φ x : V) ∈ graph ψ := by
     simpa [h] using hxmem
   obtain ⟨x', hx'⟩ := (mem_graph).1 hxmem'
-  obtain ⟨h1, h2⟩ := eq_of_mul_eq_mul_of_inf_eq_bot hdisj x'.2 (ψ x').2 x.2 (φ x).2 hx'
+  obtain ⟨h1, h2⟩ := s1611e3_eq_of_mul_eq_mul_of_inf_bot hdisj x'.2 (ψ x').2 x.2 (φ x).2 hx'
   have h1s : x' = ⟨x, x.2⟩ := Subtype.ext h1
   rw [h1s] at h2
   exact Subtype.ext h2.symm
@@ -876,36 +854,11 @@ private theorem isMinInv_le_sup_eq {V : Type} [CommGroup V] [Finite V]
     ⟨⟨φ, hφE⟩, fun h => hφne (congrArg Subtype.val h)⟩
   obtain ⟨ψ, hψne, hψfix⟩ := exists_fixed_of_nontrivial hV hX hX' hdisj haN ha2 haX hE
   exact hno (graph (ψ : ↥X →* ↥X')) (isMinInv_graph hX hX' hdisj ψ.2) hψfix
-private theorem card_sup_mul_card_inf {V : Type} [CommGroup V] [Finite V] (X Y : Subgroup V) :
-    Nat.card ↥(X ⊔ Y) * Nat.card ↥(X ⊓ Y) = Nat.card X * Nat.card Y := by
-  let π : V →* V ⧸ Y := QuotientGroup.mk' Y
-  have h1 := B1More.card_map_mul_card_inf_ker X π
-  have h2 := B1More.card_map_mul_card_inf_ker (X ⊔ Y) π
-  have hker : π.ker = Y := QuotientGroup.ker_mk' Y
-  have hsupinf : (X ⊔ Y) ⊓ Y = Y := inf_eq_right.2 le_sup_right
-  have hmap : (X ⊔ Y).map π = X.map π := by
-    ext z
-    constructor
-    · rintro ⟨w, hw, rfl⟩
-      obtain ⟨x, hx, y, hy, rfl⟩ := Subgroup.mem_sup.mp hw
-      refine ⟨x, hx, ?_⟩
-      rw [map_mul]
-      have hy1 : π y = 1 := by
-        rw [← MonoidHom.mem_ker, hker]
-        exact hy
-      rw [hy1, mul_one]
-    · rintro ⟨x, hx, rfl⟩
-      exact ⟨x, Subgroup.mem_sup_left hx, rfl⟩
-  rw [hker, hsupinf] at h2
-  rw [hker] at h1
-  rw [hmap] at h2
-  rw [← h2, ← h1]
-  ac_rfl
 
 private theorem card_sup_of_inf_eq_bot {V : Type} [CommGroup V] [Finite V]
     (X Y : Subgroup V) (h : X ⊓ Y = ⊥) :
     Nat.card ↥(X ⊔ Y) = Nat.card X * Nat.card Y := by
-  have := card_sup_mul_card_inf X Y
+  have := card_sup_mul_inf_V X Y
   rw [h] at this
   simpa using this
 private theorem IsMinInv.ne_top_of_ne {V : Type} [CommGroup V] {L : Subgroup (MulAut V)}
@@ -1294,7 +1247,7 @@ private theorem D_min_of_card_two {V : Type} [CommGroup V] [Finite V]
       have : Nat.card D = 1 := by rw [h]; simp
       omega
     · intro U hUne hUinv hUle
-      obtain ⟨u, hu, hu1⟩ := _root_.IsConcreteLE.exists_of_lt (bot_lt_iff_ne_bot.mpr hUne)
+      obtain ⟨u, hu, hu1⟩ := _root_.exists_mem_notMem_of_lt (bot_lt_iff_ne_bot.mpr hUne)
       have hnt : Nontrivial ↥U :=
         ⟨⟨⟨u, hu⟩, ⟨1, U.one_mem⟩, fun h => hu1 (by simpa using congrArg Subtype.val h)⟩⟩
       have h1 : 1 < Nat.card U := Finite.one_lt_card
@@ -1395,7 +1348,7 @@ private theorem isIrrSec_of_isIrrSec_sup_abstract {V : Type} [CommGroup V] [Fini
     have hL : L ⊔ A = L := by rw [hAbot, sup_bot_eq]
     rw [hL] at hirr
     exact hirr
-  · obtain ⟨a, ha, ha1⟩ := IsConcreteLE.exists_of_lt (bot_lt_iff_ne_bot.mpr hAbot)
+  · obtain ⟨a, ha, ha1⟩ := exists_mem_notMem_of_lt (bot_lt_iff_ne_bot.mpr hAbot)
     have ha1' : a ≠ 1 := fun h => ha1 (by simp [h])
     have ha2 : a * a = 1 := by simpa [pow_two] using hA.2 a ha
     have hXa : IsMinInv L (X.map a.toMonoidHom) := IsMinInv.map (a := a) hX (hAL ha)
@@ -1576,7 +1529,7 @@ private theorem exists_fixed_sec [Finite W] (hW : ∀ w : W, w ^ 2 = 1)
     {L A : Subgroup (MulAut W)} {I Z : Subgroup W}
     (hA : IsElemAbelian2 (autSec A I Z)) (hirr : XMod.IsIrrSec ↥(L ⊔ A) Z I) :
     ∃ w : Sec I Z, w ∈ MulAction.fixedPoints ↥(autSec A I Z) (Sec I Z) ∧ w ≠ 1 := by
-  obtain ⟨w0, hw0I, hw0Z⟩ := IsConcreteLE.exists_of_lt hirr.1
+  obtain ⟨w0, hw0I, hw0Z⟩ := exists_mem_notMem_of_lt hirr.1
   have hne : (QuotientGroup.mk (⟨w0, hw0I⟩ : ↥I) : Sec I Z) ≠ 1 := by
     intro h
     apply hw0Z
@@ -1689,7 +1642,7 @@ private theorem sec_dichotomy_of_J [Finite W] (hW : ∀ w : W, w ^ 2 = 1) {I Z :
   · exact Or.inl hJ'Z
   · right
     have hlt : Z < J' := lt_of_le_of_ne hZJ' (Ne.symm hJ'Z)
-    obtain ⟨j, hjJ', hjZ⟩ := IsConcreteLE.exists_of_lt hlt
+    obtain ⟨j, hjJ', hjZ⟩ := exists_mem_notMem_of_lt hlt
     have hjI : j ∈ I := hJ'I hjJ'
     have hjJ : j ∈ Z ⊔ Subgroup.zpowers (w1 : W) := by rw [hJIeq]; exact hjI
     obtain ⟨z, hz, c, hc, hjc⟩ := Subgroup.mem_sup.mp hjJ

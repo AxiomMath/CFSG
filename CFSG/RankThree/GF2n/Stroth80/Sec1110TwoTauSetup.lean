@@ -4,6 +4,7 @@ public import CFSG.RankThree.GF2n.Stroth80.Sec1110TwoQB
 public import CFSG.RankThree.GF2n.Stroth80.Sec37Action
 public import CFSG.RankThree.GF2n.Stroth80.HeringSec63Bar
 import CFSG.Adapters.StatedPSLTwo
+import CFSG.Shared.Adapters.StatedPSLTwo
 
 public section
 
@@ -168,7 +169,7 @@ theorem Ctx.exists_Xbar_act_not_mem_line [Finite G]
 theorem charP_two_of_globalModelData {K : Type} [Field K] [Finite K] {γ : G → K}
     {M₀ : Tim79.QuadModel Q Z K γ} (hD : GlobalModelData M Q Z γ M₀) {x : ℕ}
     (hZ : Nat.card Z = 2 ^ x) : CharP K 2 :=
-  CFSG.Timmesfeld.ClassicalOrders.charP_two_of_card_eq (hD.card.trans hZ)
+  HardMathSupport.Solomon.Coordinator.YS08.LieQ.charP_two_of_card_two_pow' (hD.card.trans hZ)
 
 theorem exists_lagrangian_img_inf_QB_of_lieModel [Finite G]
     [(Q.subgroupOf M).Normal] (hc : Ctx M Q Z B) {n x : ℕ} (hw : Width Q Z n) (hn : 2 < n)

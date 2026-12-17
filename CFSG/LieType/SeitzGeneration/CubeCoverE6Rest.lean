@@ -44,7 +44,7 @@ theorem normalizesRSub_innerImage {K C : Type*} [Group K] [Group C]
         coverImage (e.trans φ) E := by
       have h := Subgroup.mem_map_of_mem
         ((MulAut.congr (e.trans φ)).toMonoidHom.comp (quotientCenterAut' K)) hg'
-      simp only [MonoidHom.comp_apply, QuasiHigh.quotientCenterAut'_conj,
+      simp only [MonoidHom.comp_apply, MovingAround.Inputs123b.quotientCenterAut'_conj,
         mulAut_congr_conj] at h
       simpa [coverImage, MulEquiv.trans_apply] using h
     have h2 : R.map

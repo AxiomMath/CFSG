@@ -42,7 +42,7 @@ private lemma sum_Ico_pow_mul_pow [DecidableEq K] {x y : K} (hy : y ≠ 0) :
             rw [Nat.card_Ico, FiniteField.pow_card_sub_one_eq_one x hx]
       _ = -1 := by
             have hq : 1 ≤ Fintype.card K := Fintype.card_pos
-            rw [Nat.cast_sub hq, FiniteField.cast_card_eq_zero, Nat.cast_one, zero_sub,
+            rw [Nat.cast_sub hq, Nat.cast_card_eq_zero, Nat.cast_one, zero_sub,
               mul_one]
   · rw [ite_eq_right hxy]
     have hmul := (Commute.all x y).geom_sum₂_Ico_mul (m := 1) (n := Fintype.card K)

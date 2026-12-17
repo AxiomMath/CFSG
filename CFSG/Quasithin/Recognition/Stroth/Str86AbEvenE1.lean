@@ -9,6 +9,8 @@ import CFSG.Quasithin.Recognition.Stroth.Str86ZTwoTrans
 import CFSG.Quasithin.Recognition.Stroth.L2ChiefNatural
 import CFSG.Quasithin.Recognition.Stroth.Str86LinearVertexDisplacement
 public import CFSG.Quasithin.Recognition.Stroth.Str86ZNotLeB2Core
+import CFSG.Mathlib.GroupTheory.Index
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Pointwise_2
 
 public section
 
@@ -44,11 +46,11 @@ theorem str86_e1_offender {L1 L2 S : Subgroup G} {k m : ℕ}
   set W : Subgroup G := MulAut.conj g • Z2 L1 L2 S with hWdef
   set W' : Subgroup G := MulAut.conj g⁻¹ • Z2 L1 L2 S with hW'def
   have hmemW' : ∀ x, x ∈ W' ↔ g * x * g⁻¹ ∈ Z2 L1 L2 S := fun x => by
-    rw [hW'def, mem_conj_smul_iff', inv_inv]
+    rw [hW'def, H13.AS91.mem_conj_smul, inv_inv]
   have hWS : W ≤ S := hZg
   have hW'S : W' ≤ S := by
     intro x hx
-    have h' := mem_conj_smul_iff'.mp (hgZ ((hmemW' x).mp hx))
+    have h' := H13.AS91.mem_conj_smul.mp (hgZ ((hmemW' x).mp hx))
     have e : g⁻¹ * (g * x * g⁻¹) * g = x := by group
     rwa [e] at h'
   have hWe : IsElemAbelian 2 W := isElemAbelian_conj_smul hZ2e g
@@ -59,7 +61,7 @@ theorem str86_e1_offender {L1 L2 S : Subgroup G} {k m : ℕ}
     intro hle
     apply hnc
     intro z hz
-    rw [mem_conj_smul_iff']
+    rw [H13.AS91.mem_conj_smul]
     refine hle ((hmemW' _).mpr ?_)
     have e : g * (g⁻¹ * z * g) * g⁻¹ = z := by group
     rwa [e]
@@ -75,7 +77,7 @@ theorem str86_e1_offender {L1 L2 S : Subgroup G} {k m : ℕ}
       rw [Subgroup.mem_centralizer_iff]
       intro z hz
       have hz' : g * z * g⁻¹ ∈ W := by
-        rw [hWdef, mem_conj_smul_iff']
+        rw [hWdef, H13.AS91.mem_conj_smul]
         have e : g⁻¹ * (g * z * g⁻¹) * g = z := by group
         rwa [e]
       have h' := Subgroup.mem_centralizer_iff.mp (hQ2CZ (hle hz')) _ ((hmemW' x).mp hx)
@@ -158,7 +160,7 @@ theorem str86_z2_natural_facts
   have hpH : pCoreOf 2 (L2 ⊔ Q2 L1 L2 S) = Q2 L1 L2 S := str86_pCoreOf_u3H hF.toW
   have hLH : IsL2Quot m (oTwoQuot ↥(L2 ⊔ Q2 L1 L2 S)) := str86_isL2Quot_u3H hF.toW hL2
   have hZ2e : IsElemAbelian 2 (Z2 L1 L2 S) := SmithC27.isElemAbelian_omegaOneCenterOf _
-  have hZ2Q2 : Z2 L1 L2 S ≤ Q2 L1 L2 S := omegaOneCenterOf_le _
+  have hZ2Q2 : Z2 L1 L2 S ≤ Q2 L1 L2 S := RankThree.PartTwo.Sec15.SimsBaumann.sbl2triv_omega_le _
   have hZ2H : Z2 L1 L2 S ≤ L2 ⊔ Q2 L1 L2 S := hZ2Q2.trans le_sup_right
   have hQ2S : Q2 L1 L2 S ≤ S := F7.isSylowTwoOf_pCoreOf_le (f112_isSylowTwoOf_P2 hF.toW)
   have hQ1S : Q1 L1 L2 S ≤ S := F7.isSylowTwoOf_pCoreOf_le (f112_isSylowTwoOf_P1 hF.toW)
@@ -236,7 +238,7 @@ theorem str86_z2_natural_facts
       exact inf_le_inf_right _ (Subgroup.centralizer_le (Set.singleton_subset_iff.mpr hxS))
     have hup : (Subgroup.centralizer ({x} : Set G)).relIndex (Z2 L1 L2 S) ≤ 2 ^ m := by
       rw [← Subgroup.inf_relIndex_right, ← hZ1rel]
-      exact Subgroup.relIndex_le_of_le_left hZ1C (CFSG.Quasithin.D15Proof.relIndex_ne_zero _ _)
+      exact Subgroup.relIndex_le_of_le_left hZ1C (relIndex_ne_zero_of_finite' _ _)
     have hcnt := CFSG.Quasithin.H13.A7.card_range_commutator_eq_relIndex hZcomm (hHZ (hSH hxS))
     rw [le_antisymm hup hlow] at hcnt
     have hle : ⁅Z2 L1 L2 S, Subgroup.zpowers x⁆ ≤ Z1 L1 L2 S :=
@@ -294,22 +296,22 @@ theorem str86_e1
   have h1 : VU3Big L1 := ⟨k, hk, F, inferInstance, inferInstance, hFc, hU3⟩
   have h2 : VL2 L2 := ⟨m, hL2⟩
   obtain ⟨-, hZ1Z2, -, -, hZ2CS⟩ := str86_caseI_basics hF hSB h1 hB2 h2 hZI
-  have hZ2Q2 : Z2 L1 L2 S ≤ Q2 L1 L2 S := omegaOneCenterOf_le _
+  have hZ2Q2 : Z2 L1 L2 S ≤ Q2 L1 L2 S := RankThree.PartTwo.Sec15.SimsBaumann.sbl2triv_omega_le _
   have hQ2CZ : Q2 L1 L2 S ≤ Subgroup.centralizer (Z2 L1 L2 S : Set G) :=
     SmithC27.pCoreOf_le_centralizer_omegaOneCenterOf (P2 L1 L2 S)
   set W' : Subgroup G := MulAut.conj g⁻¹ • Z2 L1 L2 S with hW'def
   have hmemW' : ∀ x, x ∈ W' ↔ g * x * g⁻¹ ∈ Z2 L1 L2 S := fun x => by
-    rw [hW'def, mem_conj_smul_iff', inv_inv]
+    rw [hW'def, H13.AS91.mem_conj_smul, inv_inv]
   have hW'S : W' ≤ S := by
     intro x hx
-    have h' := mem_conj_smul_iff'.mp (hgZ ((hmemW' x).mp hx))
+    have h' := H13.AS91.mem_conj_smul.mp (hgZ ((hmemW' x).mp hx))
     have e : g⁻¹ * (g * x * g⁻¹) * g = x := by group
     rwa [e] at h'
   have hW'Q2 : ¬ W' ≤ Q2 L1 L2 S := by
     intro hle
     apply hnc
     intro z hz
-    rw [mem_conj_smul_iff']
+    rw [H13.AS91.mem_conj_smul]
     refine hle ((hmemW' _).mpr ?_)
     have e : g * (g⁻¹ * z * g) * g⁻¹ = z := by group
     rwa [e]
@@ -333,7 +335,7 @@ theorem str86_e1
   have hWQ : MulAut.conj g • Z2 L1 L2 S ⊓ Q2 L1 L2 S = Z1 L1 L2 S := by
     refine le_antisymm (fun w hw => ?_) (le_inf (fun z hz => ?_) (hZ1Z2.trans hZ2Q2))
     · obtain ⟨hwW, hwQ⟩ := Subgroup.mem_inf.mp hw
-      have hw' : g⁻¹ * w * g ∈ Z2 L1 L2 S := mem_conj_smul_iff'.mp hwW
+      have hw' : g⁻¹ * w * g ∈ Z2 L1 L2 S := H13.AS91.mem_conj_smul.mp hwW
       have hle : Z2 L1 L2 S ⊔ MulAut.conj g • Q2 L1 L2 S ≤
           Subgroup.centralizer ({w} : Set G) := by
         refine sup_le (fun z hz => ?_) (fun q hq => ?_)
@@ -344,7 +346,7 @@ theorem str86_e1
         · rw [Subgroup.mem_centralizer_iff]
           intro y hy
           rw [Set.mem_singleton_iff.mp hy]
-          have h' := Subgroup.mem_centralizer_iff.mp (hQ2CZ (mem_conj_smul_iff'.mp hq)) _ hw'
+          have h' := Subgroup.mem_centralizer_iff.mp (hQ2CZ (H13.AS91.mem_conj_smul.mp hq)) _ hw'
           calc w * q = g * ((g⁻¹ * w * g) * (g⁻¹ * q * g)) * g⁻¹ := by group
             _ = g * ((g⁻¹ * q * g) * (g⁻¹ * w * g)) * g⁻¹ := by rw [h']
             _ = q * w := by group
@@ -360,7 +362,7 @@ theorem str86_e1
         exact Subgroup.mem_inf.mpr ⟨hwW, hwC⟩
       rwa [hZ2CS, hZ1g] at hmem
     · rw [← hZ1g] at hz
-      exact mem_conj_smul_iff'.mpr (hZ1Z2 (mem_conj_smul_iff'.mp hz))
+      exact H13.AS91.mem_conj_smul.mpr (hZ1Z2 (H13.AS91.mem_conj_smul.mp hz))
   exact ⟨hWQ2, hWQS, hZ2card, hZ1card, hZW, hZ1g, hWQ, hZQ1⟩
 
 theorem str86E1_holds :

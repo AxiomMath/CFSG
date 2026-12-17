@@ -2,6 +2,8 @@ module
 
 public import CFSG.RankThree.PartTwo.Sec4.LThreePiDefs
 public import CFSG.RankThree.PartTwo.Sec4.Vocabulary
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -169,13 +171,6 @@ theorem three_dvd_card_of_mulEquiv {Y : Type*} [Group Y] (e : X ≃* Y) (h : 3 �
     3 ∣ Nat.card X := by
   rwa [Nat.card_congr e.toEquiv]
 
-theorem three_dvd_card_of_mem {G : Type*} [Group G] {H : Subgroup G} {g : G} (hg : g ∈ H)
-    (hg3 : g ^ 3 = 1) (hg1 : g ≠ 1) : 3 ∣ Nat.card H := by
-  have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
-  have h := orderOf_dvd_natCard (⟨g, hg⟩ : H)
-  rwa [orderOf_eq_prime (Subtype.ext (by simpa using hg3)) (fun h => hg1 (congrArg Subtype.val h))]
-    at h
-
 theorem three_dvd_card_projSL_two (K : Type*) [Field K] : 3 ∣ Nat.card (projSL 2 K) := by
   refine three_dvd_card_projImage_of_mem ?_ slTwoThree_pow_three slTwoThree_not_mem_center
   rw [MonoidHom.mem_ker]
@@ -234,20 +229,15 @@ theorem cycThree_ne_one {K : Type} [Field K] : (Sec4.cycThree : GL (Fin 3) K) �
   have h1 := congrArg (fun g : GL (Fin 3) K => (g : Matrix (Fin 3) (Fin 3) K) 0 0) h
   simp [Sec4.coe_cycThree] at h1
 
-theorem cycThree_pow_three {K : Type} [Field K] : (Sec4.cycThree : GL (Fin 3) K) ^ 3 = 1 := by
-  ext i j
-  rw [Units.val_pow_eq_pow_val, Sec4.coe_cycThree, Units.val_one]
-  fin_cases i <;> fin_cases j <;> simp [pow_succ, Matrix.mul_apply, Fin.sum_univ_three]
-
 theorem three_dvd_card_of_isSLThreeEpsAt {X : Type} [Group X] {p e : ℕ} (hp : p.Prime)
     (he : 1 ≤ e) (h : Sec4.IsSLThreeEpsAt X (p ^ e)) : 3 ∣ Nat.card X := by
   obtain ⟨K, _, _, ⟨-, ⟨φ⟩⟩ | ⟨hK, ⟨φ⟩⟩⟩ := h
-  · refine three_dvd_card_of_mulEquiv φ (three_dvd_card_of_mem ?_ cycThree_pow_three
+  · refine three_dvd_card_of_mulEquiv φ (three_dvd_card_of_mem ?_ RonanItem137PGL.cycThree_cube
       cycThree_ne_one)
     exact Sec4.cycThree_mem_slPi (π := true) (p := p) (f := e) (fun h => absurd h (by decide))
   · have hU : CFSG.LocalAnalysis.ComponentInitial.UnitaryFieldData p e K :=
       ⟨hp, he, by rw [hK, ← pow_mul, mul_comm]⟩
-    refine three_dvd_card_of_mulEquiv φ (three_dvd_card_of_mem ?_ cycThree_pow_three
+    refine three_dvd_card_of_mulEquiv φ (three_dvd_card_of_mem ?_ RonanItem137PGL.cycThree_cube
       cycThree_ne_one)
     exact Sec4.cycThree_mem_slPi (π := false) (fun _ => hU)
 
@@ -259,19 +249,6 @@ theorem three_dvd_card_of_isExtOf {Y : Type*} [Group Y]
       ZMod.card]
   rw [← h3]
   exact Subgroup.card_subgroup_dvd_card N
-
-theorem three_dvd_mul_sq_sub_one (q : ℕ) : 3 ∣ q * (q ^ 2 - 1) := by
-  rcases Nat.eq_zero_or_pos q with rfl | hq
-  · simp
-  have h1 : 1 ≤ q ^ 2 := Nat.one_le_pow _ _ hq
-  have hq3 : q % 3 = 0 ∨ q % 3 = 1 ∨ q % 3 = 2 := by omega
-  rcases hq3 with h | h | h
-  · exact Dvd.dvd.mul_right (Nat.dvd_of_mod_eq_zero h) _
-  all_goals
-    refine Dvd.dvd.mul_left ?_ _
-    apply Nat.dvd_of_mod_eq_zero
-    have hq2 : q ^ 2 % 3 = 1 := by rw [Nat.pow_mod, h]
-    omega
 
 theorem three_dvd_ordG2 (q : ℕ) : 3 ∣ CFSG.Open.ordG2 q := by
   unfold CFSG.Open.ordG2

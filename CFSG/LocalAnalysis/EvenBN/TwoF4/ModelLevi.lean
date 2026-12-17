@@ -3,6 +3,11 @@ module
 public import CFSG.LocalAnalysis.EvenBN.TwoF4.ModelLeviWeyl
 public import CFSG.Quasithin.Background.A3ComponentsBasic
 public import CFSG.GroupTheory.ABGLocalTools.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.GroupTheory.Solvable
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public noncomputable section
 
@@ -148,31 +153,6 @@ section Simple
 
 variable {G : Type*} [Group G]
 
-theorem commutator_eq_self_of_isSimpleGroup {N : Subgroup G} (hs : IsSimpleGroup N)
-    (hne : ∃ x y : N, x * y ≠ y * x) : ⁅N, N⁆ = N := by
-  have hnorm : (⁅(⊤ : Subgroup N), ⊤⁆ : Subgroup N).Normal := inferInstance
-  rcases @IsSimpleGroup.eq_bot_or_eq_top_of_normal _ _ hs _ hnorm with h | h
-  · exfalso
-    obtain ⟨x, y, hxy⟩ := hne
-    rw [Subgroup.commutator_eq_bot_iff_le_centralizer] at h
-    exact hxy (Subgroup.mem_centralizer_iff.1 (h (Subgroup.mem_top y)) x (Subgroup.mem_top x))
-  · have := congrArg (Subgroup.map N.subtype) h
-    rwa [Subgroup.map_commutator, ← MonoidHom.range_eq_map, Subgroup.range_subtype] at this
-
-theorem eq_one_of_forall_commute_of_isSimpleGroup {N : Subgroup G} (hs : IsSimpleGroup N)
-    (hne : ∃ x y : N, x * y ≠ y * x) {x : G} (hx : x ∈ N) (hc : ∀ y ∈ N, x * y = y * x) :
-    x = 1 := by
-  have hnorm : (Subgroup.center N).Normal := inferInstance
-  rcases @IsSimpleGroup.eq_bot_or_eq_top_of_normal _ _ hs _ hnorm with h | h
-  · have hmem : (⟨x, hx⟩ : N) ∈ Subgroup.center N :=
-      Subgroup.mem_center_iff.2 fun y => Subtype.ext (hc y y.2).symm
-    rw [h, Subgroup.mem_bot] at hmem
-    exact congrArg Subtype.val hmem
-  · exfalso
-    obtain ⟨y, z, hyz⟩ := hne
-    have hy : y ∈ Subgroup.center N := h ▸ Subgroup.mem_top y
-    exact hyz (Subgroup.mem_center_iff.1 hy z).symm
-
 theorem isSimpleGroup_map_conj {R : Subgroup G} (hs : IsSimpleGroup R)
     (hne : ∃ x y : R, x * y ≠ y * x) (g : G) :
     IsSimpleGroup (R.map (MulAut.conj g).toMonoidHom) ∧
@@ -205,7 +185,7 @@ open scoped Pointwise commutatorElement in
 theorem commutator_sup_le_of_central {Z N : Subgroup G}
     (hZ : ∀ z ∈ Z, ∀ y ∈ Z ⊔ N, z * y = y * z) : ⁅Z ⊔ N, Z ⊔ N⁆ ≤ ⁅N, N⁆ := by
   have hle : Z ≤ Subgroup.normalizer (N : Set G) := fun z hz =>
-    mem_normalizer_of_conj_mem (fun n hn => by
+    mem_normalizer_of_both (fun n hn => by
         rw [hZ z hz n (Subgroup.mem_sup_right hn), mul_inv_cancel_right]
         exact hn)
       fun n hn => by
@@ -256,7 +236,7 @@ theorem isSimpleGroup_leviN (ha : 1 ≤ a) (hK : Nat.card K = 2 ^ (2 * a + 1)) (
 
 theorem commutator_leviN (ha : 1 ≤ a) (hK : Nat.card K = 2 ^ (2 * a + 1)) (i : Idx) :
     ⁅leviN K a i, leviN K a i⁆ = leviN K a i :=
-  commutator_eq_self_of_isSimpleGroup (isSimpleGroup_leviN ha hK i).1
+  commutator_eq_self_of_simple (isSimpleGroup_leviN ha hK i).1
     (isSimpleGroup_leviN ha hK i).2
 
 theorem isSylowOf_rootV_leviN (ha : 1 ≤ a) (hK : Nat.card K = 2 ^ (2 * a + 1)) {i : Idx}
@@ -394,14 +374,14 @@ theorem levi_core_map {i j : Idx} {g : ModGL F4.tag K} (hgΓ : g ∈ F4.reeGamma
       leviN K a j ≤ Subgroup.centralizer (torusHi K a j : Set (ModGL F4.tag K)) ∧
       torusH K a = torusHi K a j ⊔ (leviN K a j ⊓ torusH K a) := by
   obtain ⟨h1, h2, h3⟩ := h
-  have hΓ := map_conj_eq_of_mem_normalizer (Subgroup.le_normalizer hgΓ)
-  have hHH := map_conj_eq_of_mem_normalizer hgH
+  have hΓ := RankThreeTheoremC.TenThirteen.SolvNone.map_conj_eq_of_mem_normalizer_l28 (Subgroup.le_normalizer hgΓ)
+  have hHH := RankThreeTheoremC.TenThirteen.SolvNone.map_conj_eq_of_mem_normalizer_l28 hgH
   have hinj : Function.Injective (MulAut.conj g).toMonoidHom := (MulAut.conj g).injective
   refine ⟨?_, ?_, ?_⟩
   · have := congrArg (Subgroup.map (MulAut.conj g).toMonoidHom) h1
-    rwa [Subgroup.map_inf_eq _ _ _ hinj, hΓ, map_conj_centralizer, hH, Subgroup.map_sup, hH,
+    rwa [Subgroup.map_inf_eq _ _ _ hinj, hΓ, burnsideMag568_map_conj_centralizer, hH, Subgroup.map_sup, hH,
       hN] at this
-  · rw [← hN, ← hH, ← map_conj_centralizer]
+  · rw [← hN, ← hH, ← burnsideMag568_map_conj_centralizer]
     exact Subgroup.map_mono h2
   · have := congrArg (Subgroup.map (MulAut.conj g).toMonoidHom) h3
     rwa [hHH, Subgroup.map_sup, Subgroup.map_inf_eq _ _ _ hinj, hH, hN, hHH] at this
@@ -422,24 +402,24 @@ theorem levi_core (ha : 1 ≤ a) (hK : Nat.card K = 2 ^ (2 * a + 1)) {i : Idx}
     rfl c1
   have c6 := levi_core_map (j := .i6) hr hrN
     (map_conj_weylR_torusHi hK (i := .i4) (by decide) (by decide))
-    (map_conj_mul (rankOneGroupTwo K a) _ _).symm c4
+    (map_conj_mul_eq (rankOneGroupTwo K a) _ _).symm c4
   have c5 := levi_core_map (j := .i5) hs hsN (map_conj_weylS_torusHi hK (i := .i6) (by decide))
     (by
       change ((rankOneGroupTwo K a).map (MulAut.conj (weylR K * weylS K)).toMonoidHom).map
         (MulAut.conj (weylS K)).toMonoidHom =
           (rankOneGroupTwo K a).map (MulAut.conj (weylS K * weylR K * weylS K)).toMonoidHom
-      rw [← map_conj_mul, mul_assoc]) c6
+      rw [← map_conj_mul_eq, mul_assoc]) c6
   have c7 := levi_core_map (j := .i7) hr hrN
     (map_conj_weylR_torusHi hK (i := .i3) (by decide) (by decide)) rfl c3
   have c9 := levi_core_map (j := .i9) hs hsN (map_conj_weylS_torusHi hK (i := .i7) (by decide))
-    (map_conj_mul (rankOneGroupOne K a) _ _).symm c7
+    (map_conj_mul_eq (rankOneGroupOne K a) _ _).symm c7
   have c10 := levi_core_map (j := .i10) hr hrN
     (map_conj_weylR_torusHi hK (i := .i9) (by decide) (by decide))
     (by
       change ((rankOneGroupOne K a).map (MulAut.conj (weylS K * weylR K)).toMonoidHom).map
         (MulAut.conj (weylR K)).toMonoidHom =
           (rankOneGroupOne K a).map (MulAut.conj (weylR K * weylS K * weylR K)).toMonoidHom
-      rw [← map_conj_mul, mul_assoc]) c9
+      rw [← map_conj_mul_eq, mul_assoc]) c9
   cases i
   case i1 => exact c1
   case i3 => exact c3
@@ -471,7 +451,7 @@ theorem miyamoto_2_2 (ha : 1 ≤ a) (hK : Nat.card K = 2 ^ (2 * a + 1)) {i : Idx
     fun h => nonempty_leviN_equiv_SL2 hK h, isSylowOf_rootV_leviN ha hK hi, h3⟩
   · refine eq_bot_iff.2 fun x hx => Subgroup.mem_bot.2 ?_
     obtain ⟨hxH, hxN⟩ := Subgroup.mem_inf.1 hx
-    exact eq_one_of_forall_commute_of_isSimpleGroup hs hne hxN fun y hy =>
+    exact eq_one_of_mem_center hs hne hxN fun y hy =>
       Subgroup.mem_centralizer_iff.1 (h2 hy) x hxH
   · refine le_antisymm ?_ (CFSG.Quasithin.le_perfectCore_of_perfect (h1 ▸ le_sup_right) hperf)
     refine (CFSG.Quasithin.perfectCore_le_derivedSeriesOf _ 1).trans ?_

@@ -4,6 +4,7 @@ public import CFSG.Assembly.InCatalog
 import CFSG.Adapters.LinearCatalog
 import CFSG.ThirdParty.QiuzhenCFSG.Glauberman.DicksonClassification
 import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.External.Huppert.II.theorem_6_14
+import CFSG.Shared.ThirdParty.QiuzhenCFSG.BenderSuzuki.External.Huppert.II.theorem_6_14
 
 public section
 
@@ -50,7 +51,7 @@ theorem nonempty_mulEquiv_alternatingGroup_five_of_card_sixty {G : Type*} [Group
   obtain ⟨P⟩ : Nonempty (Sylow 5 G) := inferInstance
   have hP : Nat.card P = 5 := by
     rw [Sylow.card_eq_multiplicity, hG, show (60 : ℕ) = 5 * 12 by rfl,
-      Nat.factorization_mul (by norm_num) (by norm_num), Finsupp.add_apply,
+      Nat.factorization_mul (by norm_num) (by norm_num), add_apply,
       Nat.Prime.factorization_self (by norm_num),
       Nat.factorization_eq_zero_of_not_dvd (by norm_num)]
     norm_num
@@ -90,26 +91,13 @@ theorem nonempty_mulEquiv_alternatingGroup_five_of_card_sixty {G : Type*} [Group
   exact Glauberman.Dickson.huppert_II_8_25_transitive_degree_six_order_sixty
     (Ω := Sylow 5 G) inferInstance hcard hG
 
-private theorem card_psl_two_galoisField_two : Nat.card PSL(2, GaloisField 2 2) = 60 := by
-  have hK : Nat.card (GaloisField 2 2) = 4 := by
-    rw [GaloisField.card 2 2 (by norm_num)]
-    norm_num
-  have : CharP (GaloisField 2 2) 2 := inferInstance
-  have hcenter := CFSG.BenderSuzuki.External.huppert614_card_center_of_neg_one_eq_one
-    (K := GaloisField 2 2) (CharTwo.neg_eq 1)
-  have hcard := CFSG.BenderSuzuki.External.huppert614_card_psl_mul_center
-    (K := GaloisField 2 2)
-  rw [hK, hcenter] at hcard
-  norm_num at hcard
-  exact hcard
-
 theorem inCatalog_of_mulEquiv_psl_two_galoisField_two {X : Type} [Group X] [Finite X]
     [IsSimpleGroup X] {f : ℕ} (hf : 2 ≤ f) (e : X ≃* PSL(2, GaloisField 2 f)) :
     CFSG.Assembly.InCatalog X := by
   rcases (show f = 2 ∨ 3 ≤ f by omega) with rfl | hf3
   · have hcard : Nat.card X = 60 := by
       rw [Nat.card_congr e.toEquiv]
-      exact card_psl_two_galoisField_two
+      exact K1.Alt.card_psl_two_four
     obtain ⟨e5⟩ := nonempty_mulEquiv_alternatingGroup_five_of_card_sixty hcard
     exact ⟨.alternating 5 le_rfl, ⟨e5⟩⟩
   · let q : PrimePower := ⟨2, f, Nat.prime_two, by omega⟩

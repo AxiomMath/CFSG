@@ -19,16 +19,12 @@ section Even
 
 variable {F K : Type} [Field F] [Field K] {b c : F}
 
-private theorem conjTr_diagonal (σ : K ≃+* K) (d : Fin 4 → K) :
-    conjTr σ (Matrix.diagonal d) = Matrix.diagonal fun i => σ (d i) := by
-  rw [conjTr, Matrix.diagonal_map (map_zero σ), Matrix.diagonal_transpose]
-
 private theorem conjTr_dmat_mul_unitaryJInv_mul_dmat [Algebra F K] {σ : K ≃+* K}
     (D : KleinDataEven F K σ b c) :
     conjTr σ (CompsPTwoDPairE.dmat D) * unitaryJInv * CompsPTwoDPairE.dmat D =
       D.δ • antidiag 4 := by
   have h := D.σ_δ
-  rw [CompsPTwoDPairE.dmat, conjTr_diagonal]
+  rw [CompsPTwoDPairE.dmat, RankThree.PartTwo.Sec4.RonanK423.conjTr_diagonal_eq]
   ext i j
   rw [Matrix.mul_diagonal, Matrix.diagonal_mul]
   fin_cases i <;> fin_cases j <;>
@@ -39,7 +35,7 @@ private theorem conjTr_dinv_mul_antidiag_mul_dinv [Algebra F K] {σ : K ≃+* K}
     conjTr σ (CompsPTwoDPairE.dinv D) * antidiag 4 * CompsPTwoDPairE.dinv D =
       D.ε • unitaryJInv := by
   have h := D.σ_ε
-  rw [CompsPTwoDPairE.dinv, conjTr_diagonal]
+  rw [CompsPTwoDPairE.dinv, RankThree.PartTwo.Sec4.RonanK423.conjTr_diagonal_eq]
   ext i j
   rw [Matrix.mul_diagonal, Matrix.diagonal_mul]
   fin_cases i <;> fin_cases j <;>

@@ -91,7 +91,7 @@ theorem rootElt_apply_eq_of_card_le [Finite F] [Finite V] (ρ : SL3 F →* MulAu
       mul_smul := fun a b r => Subtype.ext (by
         change ρ (rootElt i j (Multiplicative.toAdd (a * b))) r =
           ρ (rootElt i j (Multiplicative.toAdd a)) (ρ (rootElt i j (Multiplicative.toAdd b)) r)
-        rw [toAdd_mul, rootElt_add, rho_mul]) }
+        rw [toAdd_mul, rootElt_add, ML3.rho_mul_apply]) }
   have hsmul : ∀ (a : Multiplicative F) (r : ↥R),
       ((a • r : ↥R) : V) = ρ (rootElt i j (Multiplicative.toAdd a)) r := fun _ _ => rfl
   have hle : ∀ a b : Multiplicative F, a ≠ 1 → b ≠ 1 →
@@ -106,7 +106,7 @@ theorem rootElt_apply_eq_of_card_le [Finite F] [Finite V] (ρ : SL3 F →* MulAu
         apply Subtype.ext
         rw [hsmul]
         change ρ (rootElt i j (Multiplicative.toAdd b)) (ρ h x.1) = ρ h x.1
-        rw [← hconj, rho_mul, rho_mul, rho_inv_rho, ← hsmul, hx]⟩
+        rw [← hconj, ML3.rho_mul_apply, ML3.rho_mul_apply, rho_inv_rho, ← hsmul, hx]⟩
     refine Nat.card_le_card_of_injective f fun x y hxy => ?_
     have h1 := congrArg (fun z : fixedBy ↥R b => ((z.1 : ↥R) : V)) hxy
     simp only [f] at h1

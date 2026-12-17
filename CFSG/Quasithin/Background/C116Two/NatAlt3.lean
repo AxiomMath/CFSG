@@ -8,16 +8,6 @@ namespace CFSG.Quasithin.C116Two
 
 open CFSG.QuasithinUnique CFSG.Open
 
-theorem card_evenWeight_three : Nat.card (evenWeight 3) = 4 := by
-  rw [Nat.card_congr (Equiv.subtypeEquivRight (fun x => Iff.rfl) :
-      ↥(evenWeight 3) ≃ {f : Fin 3 → ZMod 2 // ∑ i, f i = 0}), Nat.card_eq_fintype_card,
-    Fintype.card_subtype]
-  decide +kernel
-
-theorem alt3_card_mult : Nat.card (Multiplicative (evenWeight 3)) = 4 := by
-  rw [Nat.card_congr (Multiplicative.toAdd : Multiplicative (evenWeight 3) ≃ evenWeight 3)]
-  exact card_evenWeight_three
-
 theorem alt3_finite : Finite (Multiplicative (evenWeight 3)) :=
   Nat.finite_of_card_ne_zero (by rw [alt3_card_mult]; norm_num)
 
@@ -84,7 +74,7 @@ theorem card_fixed_le_two {b : MulAut (Multiplicative (evenWeight 3))} (hb : b �
     Nat.card {x : Multiplicative (evenWeight 3) // b x = x} ≤ 2 := by
   have hV : Nat.card (Multiplicative (evenWeight 3)) = 4 := by
     rw [Nat.card_congr (Multiplicative.toAdd : Multiplicative (evenWeight 3) ≃ evenWeight 3)]
-    exact card_evenWeight_three
+    exact zb_card_evenWeight_three
   have : Finite (Multiplicative (evenWeight 3)) :=
     Nat.finite_of_card_ne_zero (by rw [hV]; norm_num)
   let H : Subgroup (Multiplicative (evenWeight 3)) :=
@@ -116,22 +106,18 @@ theorem card_fixed_le_two {b : MulAut (Multiplicative (evenWeight 3))} (hb : b �
   generalize Nat.card H = n at hdvd hle hne' ⊢
   interval_cases n <;> first | omega
 
-theorem card_multiplicative_evenWeight_three : Nat.card (Multiplicative (evenWeight 3)) = 4 := by
-  rw [Nat.card_congr (Multiplicative.toAdd : Multiplicative (evenWeight 3) ≃ evenWeight 3)]
-  exact card_evenWeight_three
-
 theorem natCountMod_alt3 : NatCountMod (Multiplicative (evenWeight 3)) (altAct 3).range := by
   intro B hB _
   have : Finite (Multiplicative (evenWeight 3)) :=
-    Nat.finite_of_card_ne_zero (by rw [card_multiplicative_evenWeight_three]; norm_num)
+    Nat.finite_of_card_ne_zero (by rw [CFSG.Quasithin.C116Two.alt3_card_mult]; norm_num)
   by_cases hbot : B = ⊥
   · subst hbot
-    rw [Subgroup.card_bot, card_multiplicative_evenWeight_three, one_mul]
+    rw [Subgroup.card_bot, CFSG.Quasithin.C116Two.alt3_card_mult, one_mul]
     have := Nat.card_le_card_of_injective
       (fun x : {x : Multiplicative (evenWeight 3) //
         ∀ b ∈ (⊥ : Subgroup (MulAut (Multiplicative (evenWeight 3)))), b x = x} => x.1)
       Subtype.val_injective
-    rw [card_multiplicative_evenWeight_three] at this
+    rw [CFSG.Quasithin.C116Two.alt3_card_mult] at this
     exact this
   · obtain ⟨⟨b, hbB⟩, hb1⟩ := (Subgroup.ne_bot_iff_exists_ne_one).mp hbot
     have h2 : Nat.card B ≤ 2 := card_le_two_of_elemAbelian B hB
@@ -145,7 +131,7 @@ theorem natCountMod_alt3 : NatCountMod (Multiplicative (evenWeight 3)) (altAct 3
         simpa using h'
       · intro h
         exact hb1 (Subtype.ext h)
-    rw [card_multiplicative_evenWeight_three]
+    rw [CFSG.Quasithin.C116Two.alt3_card_mult]
     calc Nat.card B * Nat.card {x : Multiplicative (evenWeight 3) // ∀ b ∈ B, b x = x}
         ≤ 2 * 2 := Nat.mul_le_mul h2 hfix
       _ = 4 := rfl

@@ -4,6 +4,11 @@ public import CFSG.RankThree.Native.ONSevenArrays
 public import CFSG.Sporadic.Schreier.ONThreePoint
 public import CFSG.Sporadic.Schreier.ONRestrict
 public import CFSG.Sporadic.Schreier.ONOuterDefs
+import CFSG.Mathlib.Algebra.CharP.Two
+import CFSG.Mathlib.Data.Array
+import Certificates.Kernel.Sporadic.ON.Order2212
+import CFSG.Shared.Mathlib.Algebra.Order.Ring.Nat
+import CFSG.Shared.Sporadic.Schreier.ONRestrict
 
 public noncomputable section
 
@@ -21,7 +26,7 @@ theorem onSeven_eqA_comm {n : ℕ} {t u : Array ℕ} (h : eqA n t u = true) : eq
 
 theorem onSeven_prep_strong {j : ℕ} (hj : j < 7) :
     PRep N qonStrongArrs[j]! (sgen j) ∧ PRep N onSevenInvArrs[j]! (sgen j)⁻¹ := by
-  have hF := chainFacts qon_chain_cert.1
+  have hF := chainFacts CertificateChecks.KernelSpor.ON.facts2212.1
   have hs : j < qonStrongArrs.size := by rw [strong_parts.1]; exact hj
   have h1 := qon_arrays.prep_strong hF j hs
   have h2 := qon_arrays.prep_strongInv hF hs
@@ -52,10 +57,6 @@ theorem prep_onSevenConjInv {u x : Array ℕ} {U X : Equiv.Perm (Fin N)} (hu : P
     (hx : PRep N x X) (hinv : pisInv nPts u (pinvCand nPts u) = true) :
     PRep N (onSevenConjInv u x) (U⁻¹ * X * U) :=
   prep_pcomp (prep_pcomp (prep_inv_of_pisInv hu hinv) hx) hu
-
-theorem getElem!_map_onSeven {α β : Type*} [Inhabited α] [Inhabited β] (f : α → β)
-    (a : Array α) {i : ℕ} (hi : i < a.size) : (a.map f)[i]! = f a[i]! :=
-  getElem!_map' f a hi
 
 theorem evalList_getElem {ws : Array (List ℤ)} {k : ℕ} (hk : k < (evalList ws).length) :
     (evalList ws)[k] = evalS ws[k]! := by
@@ -157,8 +158,8 @@ theorem onSevenTabsOf_size (R : Array ℕ) (ws : Array (List ℤ)) :
 
 theorem onSevenTabsOf_get {R : Array ℕ} {ws : Array (List ℤ)} {k : ℕ} (hk : k < ws.size) :
     (onSevenTabsOf R ws)[k]! = onSevenTab R (onSevenArr ws[k]!) := by
-  rw [onSevenTabsOf, getElem!_map_onSeven _ _ (by simpa using hk),
-    getElem!_map_onSeven _ _ hk]
+  rw [onSevenTabsOf, getElem!_map_of_lt _ _ (by simpa using hk),
+    getElem!_map_of_lt _ _ hk]
 
 namespace ONSevenRes
 
@@ -348,10 +349,6 @@ theorem mem_of_rho_any {vs : Array (List ℤ)} (hE : ONSevenRes R vs) {c : ArrCe
 
 end ONSevenRes
 
-theorem onSevenQF : CChainFacts nPts 2 qonStrongArrs Data.baseList.toArray Data.strongWords
-    Data.baseList.toArray (Array.ofFn (n := Data.baseList.toArray.size) fun i => i.val) false 4 :=
-  chainFacts qon_chain_cert.1
-
 abbrev onSevenQpts (i k : ℕ) : Fin N := CArrays.levPts QON qonStrongArrs Data.baseList.toArray i k
 
 abbrev onSevenQtr (i k : ℕ) : Equiv.Perm (Fin N) :=
@@ -374,13 +371,13 @@ theorem onSevenQtr_facts {i k : ℕ} (hi : i < QON.baseCount) (hk : k < onSevenQ
     onSevenQtr i k ∈ QON.levelSubgroup i ∧
       (∀ b ∈ QON.base.toList.take i, onSevenQtr i k b = b) ∧
       onSevenQtr i k (QON.base.get ⟨i, hi⟩) = onSevenQpts i k :=
-  QON.transversal_sound ⟨i, hi⟩ _ _ (qon_arrays.transversal_of_lt onSevenQF hi hk)
+  QON.transversal_sound ⟨i, hi⟩ _ _ (qon_arrays.transversal_of_lt ONSchreier.qonF hi hk)
 
 theorem onSevenQpts_inj {i k k' : ℕ} (hi : i < QON.baseCount) (hk : k < onSevenQsize i)
     (hk' : k' < onSevenQsize i) (h : onSevenQpts i k = onSevenQpts i k') : k = k' := by
-  have F := qon_arrays.levelFacts onSevenQF hi
+  have F := qon_arrays.levelFacts ONSchreier.qonF hi
   have h1 := congrArg Fin.val h
-  rw [qon_arrays.levPts_val onSevenQF hi hk, qon_arrays.levPts_val onSevenQF hi hk'] at h1
+  rw [qon_arrays.levPts_val ONSchreier.qonF hi hk, qon_arrays.levPts_val ONSchreier.qonF hi hk'] at h1
   rw [← F.pos_pts k hk, ← F.pos_pts k' hk', h1]
 
 theorem onSevenQbase0 : QON.base.get ⟨0, by rw [qon_baseCount]; norm_num⟩ = x0 :=
@@ -448,7 +445,7 @@ theorem exists_onSevenPairT {g : Equiv.Perm (Fin N)}
     have h1 := (QON.orbitTransversal_spec ⟨i, hi⟩ x).1
     change (QON.orbitSearch ⟨i, hi⟩).transversal? x = _ at h1
     have h1' := h1
-    rw [qon_arrays.orbitSearch_eq onSevenQF hi] at h1'
+    rw [qon_arrays.orbitSearch_eq ONSchreier.qonF hi] at h1'
     change List.lookup (x : Fin N) ((List.range (onSevenQsize i)).map fun k =>
       (onSevenQpts i k, onSevenQtr i k)) = _ at h1'
     obtain ⟨before, after, heq, -⟩ := List.lookup_eq_some_iff.1 h1'
@@ -471,8 +468,8 @@ theorem onSeven_tr2App_eq {k₁ k₂ : ℕ} (h1 : k₁ < onSevenQsize 1) (h2 : k
   have hb1 : 1 < QON.baseCount := by rw [qon_baseCount]; norm_num
   have hb2 : 2 < QON.baseCount := by rw [qon_baseCount]; norm_num
   unfold tr2App
-  rw [qon_arrays.trApp_eq onSevenQF hb2 _ _ h2 h2 p hp,
-    qon_arrays.trApp_eq onSevenQF hb1 _ _ h1 h1 _ (Fin.isLt _), onSevenPairT,
+  rw [qon_arrays.trApp_eq ONSchreier.qonF hb2 _ _ h2 h2 p hp,
+    qon_arrays.trApp_eq ONSchreier.qonF hb1 _ _ h1 h1 _ (Fin.isLt _), onSevenPairT,
     Equiv.Perm.mul_apply]
 
 theorem onSeven_eq_of_base_all {A B : Equiv.Perm (Fin N)} (hA : A ∈ Pv) (hB : B ∈ Pv)
@@ -523,29 +520,12 @@ theorem onSevenCosetTest_iff {u : Array ℕ} {U : Equiv.Perm (Fin N)} (hu : PRep
 
 end Count
 
-theorem onSeven_list_sum_range (m : ℕ) (f : ℕ → ℕ) :
-    ((List.range m).map f).sum = ∑ a ∈ Finset.range m, f a := by
-  induction m with
-  | zero => simp
-  | succ m ih =>
-    rw [List.range_succ, List.map_append, List.sum_append, ih, Finset.sum_range_succ]
-    simp
-
-theorem onSeven_sum_filter_length (m₁ m₂ : ℕ) (p : ℕ → ℕ → Bool) :
-    ((List.range m₁).map fun a => ((List.range m₂).filter (p a)).length).sum =
-      ((Finset.range m₁ ×ˢ Finset.range m₂).filter fun x => p x.1 x.2 = true).card := by
-  rw [onSeven_list_sum_range, Finset.card_filter, Finset.sum_product]
-  apply Finset.sum_congr rfl
-  intro a _
-  rw [← Finset.card_filter]
-  exact countBelowN_eq m₂ (p a)
-
 abbrev onSevenPassing (x : Array ℕ) : Finset (ℕ × ℕ) :=
   (Finset.range (onSevenQsize 1) ×ˢ Finset.range (onSevenQsize 2)).filter
     fun y => onSevenTestF x y.1 y.2 = true
 
 theorem card_onSevenPassing (x : Array ℕ) : (onSevenPassing x).card = onSevenCount x := by
-  rw [onSevenCount, commCount, ← onSeven_sum_filter_length]
+  rw [onSevenCount, commCount, ← ONSchreier.sum_filter_length]
 
 theorem card_centralizer_P0 {x : Array ℕ} {X : Equiv.Perm (Fin N)} (hx : PRep N x X)
     (hX : X ∈ Pv) :

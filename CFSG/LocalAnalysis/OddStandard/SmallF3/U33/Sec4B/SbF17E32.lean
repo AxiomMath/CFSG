@@ -6,6 +6,8 @@ public import CFSG.LocalAnalysis.OddStandard.SmallF3.U33.Sec4B.SbL414c
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.U33.Sec4B.SbP15
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.U33.Sec4B.SbP16f
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.U33.Sec4B.SbF17a
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Shared.LocalAnalysis.OddStandard.SmallF3.U33.Sec4B.SbConcl2
 
 public section
 
@@ -17,24 +19,6 @@ variable {G : Type} [Group G] [Finite G] {t : G} {L S : Subgroup G}
   {x₁ x₂ lam rho tau om : G} {𝒮 : Subgroup G}
 
 omit [Finite G] in
-private theorem isElemAbelian_zpowers_of_sq {a : G} (ha : a ^ 2 = 1) :
-    CFSG.Open.IsElemAbelian 2 (zpowers a) := by
-  have haz : a ^ (2 : ℤ) = 1 := by
-    rw [show (2 : ℤ) = ((2 : ℕ) : ℤ) by norm_num, zpow_natCast]
-    exact ha
-  refine ⟨IsMulCommutative.of_comm ?_, ?_⟩
-  · intro x y
-    apply Subtype.ext
-    obtain ⟨m, hm⟩ := Subgroup.mem_zpowers_iff.mp x.2
-    obtain ⟨n, hn⟩ := Subgroup.mem_zpowers_iff.mp y.2
-    show (x : G) * (y : G) = (y : G) * (x : G)
-    rw [← hm, ← hn, ← zpow_add, ← zpow_add, add_comm]
-  · intro x hx
-    obtain ⟨m, hm⟩ := Subgroup.mem_zpowers_iff.mp hx
-    show (x : G) ^ 2 = 1
-    rw [← hm, pow_two, ← zpow_add, show m + m = 2 * m by ring, zpow_mul a 2 m, haz, one_zpow]
-
-omit [Finite G] in
 private theorem isElemAbelian_closure_pair {a b : G} (ha : a * a = 1) (hb : b * b = 1)
     (hab : a * b = b * a) :
     CFSG.Open.IsElemAbelian 2 (closure ({a, b} : Set G)) := by
@@ -44,36 +28,13 @@ private theorem isElemAbelian_closure_pair {a b : G} (ha : a * a = 1) (hb : b * 
     rw [Set.insert_eq, Subgroup.closure_union, ← Subgroup.zpowers_eq_closure,
       ← Subgroup.zpowers_eq_closure]
   rw [heq]
-  refine isElemAbelian_sup (isElemAbelian_zpowers_of_sq ha2)
-    (isElemAbelian_zpowers_of_sq hb2) ?_
+  refine isElemAbelian_sup (Quasithin.isElemAbelian_zpowers151b ha2)
+    (Quasithin.isElemAbelian_zpowers151b hb2) ?_
   intro x hx y hy
   rw [Subgroup.mem_zpowers_iff] at hx hy
   obtain ⟨i, rfl⟩ := hx
   obtain ⟨j, rfl⟩ := hy
   exact (Commute.zpow_zpow (show Commute a b from hab) i j).eq
-
-omit [Finite G] in
-private theorem isElemAbelian_mono {H K : Subgroup G} (hH : CFSG.Open.IsElemAbelian 2 H)
-    (hKH : K ≤ H) : CFSG.Open.IsElemAbelian 2 K := by
-  have : IsMulCommutative ↥H := hH.1
-  refine ⟨IsMulCommutative.of_comm ?_, ?_⟩
-  · intro a b
-    apply Subtype.ext
-    show (a : G) * (b : G) = (b : G) * (a : G)
-    exact congrArg Subtype.val (mul_comm' (⟨(a : G), hKH a.2⟩ : H) (⟨(b : G), hKH b.2⟩ : H))
-  · intro x hx
-    exact hH.2 x (hKH hx)
-
-private theorem isElemAbelian_ctxYq (hc : Ctx13 t L S x₁ x₂ lam rho tau om) :
-    CFSG.Open.IsElemAbelian 2 (ctxYq t tau x₁ x₂ rho) := by
-  refine ⟨IsMulCommutative.of_comm ?_, ?_⟩
-  · intro a b
-    apply Subtype.ext
-    show (a : G) * (b : G) = (b : G) * (a : G)
-    exact IsZ4Z4E4.comm hc.q_iso ((mem_ctxYq_iff hc.q_iso a).mp a.2).1
-      ((mem_ctxYq_iff hc.q_iso b).mp b.2).1
-  · intro x hx
-    exact ((mem_ctxYq_iff hc.q_iso x).mp hx).2
 
 theorem l17_E32 (hc : Ctx13 t L S x₁ x₂ lam rho tau om) :
     ∃ B : Subgroup G, closure ({tau, om, lam} : Set G) ≤ B ∧
@@ -195,7 +156,7 @@ theorem l17_E32 (hc : Ctx13 t L S x₁ x₂ lam rho tau om) :
       exact isElemAbelian_closure_pair (by rw [← pow_two]; exact htau2)
         (by rw [← pow_two]; exact hom2) htau_om
     have hC0elem : CFSG.Open.IsElemAbelian 2 C0 :=
-      isElemAbelian_mono (isElemAbelian_ctxYq hc) (show C0 ≤ Y from inf_le_left)
+      S4A.pt_elem_of_le (Yq_elemAbelian hc) (show C0 ≤ Y from inf_le_left)
     have hA0C0comm : ∀ a ∈ A0, ∀ c ∈ C0, a * c = c * a := by
       intro a ha c hcC
       have hcY : c ∈ Y := (Subgroup.mem_inf.mp hcC).1
@@ -204,7 +165,7 @@ theorem l17_E32 (hc : Ctx13 t L S x₁ x₂ lam rho tau om) :
       dsimp [B1]
       exact isElemAbelian_sup hA0elem hC0elem hA0C0comm
     have hZelem : CFSG.Open.IsElemAbelian 2 (zpowers lam) :=
-      isElemAbelian_zpowers_of_sq hlam2
+      Quasithin.isElemAbelian_zpowers151b hlam2
     refine isElemAbelian_sup hB1elem hZelem ?_
     intro x hx y hy
     obtain ⟨j, rfl⟩ := Subgroup.mem_zpowers_iff.mp hy

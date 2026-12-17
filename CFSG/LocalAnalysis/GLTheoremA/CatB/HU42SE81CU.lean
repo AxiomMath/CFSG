@@ -2,6 +2,9 @@ module
 
 public import CFSG.LocalAnalysis.GLTheoremA.CatB.HU42SE81CLin
 public import CFSG.LocalAnalysis.ComponentClassification.BurgoyneUModel
+import CFSG.Mathlib.Algebra.CharP.Invertible
+import CFSG.Mathlib.Data.Matrix.Basic
+import CFSG.Mathlib.Data.Matrix.Mul
 
 public section
 
@@ -12,25 +15,6 @@ open CFSG.LocalAnalysis.ComponentInitial CFSG.LocalAnalysis.ComponentInitial.Uni
 open CFSG.ComponentClassification.Burgoyne.U CFSG.ComponentClassification.Burgoyne.Proj
 
 variable {K : Type} [Field K] {n : ℕ}
-
-private theorem eq_one_of_sq [CharP K 2] {x : K} (hx : x ^ 2 = 1) : x = 1 := by
-  have h2 : (x - 1) ^ 2 = 0 := by
-    linear_combination hx + (1 - x) * (CharTwo.two_eq_zero : (2 : K) = 0)
-  exact sub_eq_zero.1 ((pow_eq_zero_iff two_ne_zero).1 h2)
-
-private theorem card_four (h : UnitaryFieldData 2 1 K) : Nat.card K = 4 :=
-  h.card.trans (by norm_num)
-
-private theorem pow_three_unit (h : UnitaryFieldData 2 1 K) (u : Kˣ) : u ^ 3 = 1 := by
-  classical
-  have := h.finite
-  have := Fintype.ofFinite K
-  have hcard : Fintype.card Kˣ = 3 := by
-    have e1 := Fintype.card_units (α := K)
-    rw [← Nat.card_eq_fintype_card (α := K), card_four h] at e1
-    exact e1
-  rw [← hcard]
-  exact pow_card_eq_one
 
 private theorem eq_one_of_bar_eq (h : UnitaryFieldData 2 1 K) {x : K} (hx : h.bar x = x)
     (hx0 : x ≠ 0) : x = 1 := by
@@ -43,7 +27,7 @@ private theorem eq_one_of_bar_eq (h : UnitaryFieldData 2 1 K) {x : K} (hx : h.ba
 private theorem mem_statedSU_of_mem_uU (h : UnitaryFieldData 2 1 K) (hn : 1 ≤ n)
     {B : GL (Fin n) K} (hB : B ∈ uU h n) (hdet : (B : Matrix (Fin n) (Fin n) K).det = 1) :
     B ∈ StatedSU n (2 ^ 1) K := by
-  have hK : Nat.card K = (2 ^ 1) ^ 2 := (card_four h).trans (by norm_num)
+  have hK : Nat.card K = (2 ^ 1) ^ 2 := (UnitarySixFieldTwoAut.natCard_eq_four h).trans (by norm_num)
   have hset := (CFSG.LinearGroups.unitary_scalar_kernel Nat.prime_two hK hn).1
   have hmem : B ∈ (StatedSU n (2 ^ 1) K : Set (GL (Fin n) K)) := by
     rw [hset]
@@ -64,9 +48,9 @@ theorem exists_conj_of_uConjAut (h : UnitaryFieldData 2 1 K) (hn : 4 ≤ n) (A :
     have e : ((A ^ 3 : uU h n) : GL (Fin n) K) ^ 2 = ((A ^ 2 : uU h n) : GL (Fin n) K) ^ 3 := by
       simp only [Subgroup.coe_pow]
       rw [← pow_mul, ← pow_mul]
-    rw [e, hc, ← map_pow, pow_three_unit h c, map_one]
+    rw [e, hc, ← map_pow, HardMathSupport.Foote.E27.Uni.unit_cube h c, map_one]
   have hdet : (((A ^ 3 : uU h n) : GL (Fin n) K) : Matrix (Fin n) (Fin n) K).det = 1 := by
-    apply eq_one_of_sq
+    apply eq_one_of_sq_eq_one
     rw [← Matrix.det_pow, ← Units.val_pow_eq_pow_val, hB2, Units.val_one, Matrix.det_one]
   have hBSU := mem_statedSU_of_mem_uU h (by omega) (A ^ 3).2 hdet
   have htB : uConjAut h (by omega) (A ^ 3) = uConjAut h (by omega) A := by
@@ -78,26 +62,9 @@ theorem exists_conj_of_uConjAut (h : UnitaryFieldData 2 1 K) (hn : 4 ≤ n) (A :
   rw [uConjAut_proj, MulAut.conj_apply, ← map_inv, ← map_mul, ← map_mul]
   rfl
 
-private theorem scalar_map (φ : K ≃+* K) (x : K) :
-    (Matrix.scalar (Fin n) x).map φ = Matrix.scalar (Fin n) (φ x) := by
-  ext i j
-  simp only [Matrix.map_apply, Matrix.scalar_apply, Matrix.diagonal_apply]
-  split_ifs <;> simp
-
 private theorem mul_scalar_comm (M : Matrix (Fin n) (Fin n) K) (x : K) :
     M * Matrix.scalar (Fin n) x = Matrix.scalar (Fin n) x * M :=
   (Matrix.scalar_commute x (fun r' => Commute.all _ r') M).eq.symm
-
-private theorem conj_scalar (g : GL (Fin n) K) (x : K) :
-    (g : Matrix (Fin n) (Fin n) K) * Matrix.scalar (Fin n) x *
-        ((g⁻¹ : GL (Fin n) K) : Matrix (Fin n) (Fin n) K) = Matrix.scalar (Fin n) x := by
-  rw [mul_scalar_comm, Matrix.mul_assoc, ← Units.val_mul, mul_inv_cancel, Units.val_one,
-    Matrix.mul_one]
-
-private theorem phi_mulVec (φ : K ≃+* K) (M : Matrix (Fin n) (Fin n) K) (v : Fin n → K) :
-    (fun i => φ ((M *ᵥ v) i)) = M.map φ *ᵥ (fun i => φ (v i)) := by
-  funext i
-  simp only [Matrix.mulVec, dotProduct, map_sum, map_mul, Matrix.map_apply]
 
 private theorem bar_bar' (h : UnitaryFieldData 2 1 K) {φ : K ≃+* K} (hφ : ∀ c, φ c = h.bar c)
     (c : K) : φ (φ c) = c := by
@@ -141,7 +108,7 @@ private theorem coe_uLift_scalar (h : UnitaryFieldData 2 1 K) (A : uU h n) (φ :
     (hg : (g : GL (Fin n) K) = Matrix.GeneralLinearGroup.scalar (Fin n) μ) :
     (((uLift h A φ g : StatedSU n (2 ^ 1) K) : GL (Fin n) K) : Matrix (Fin n) (Fin n) K) =
       Matrix.scalar (Fin n) (φ (μ : K)) := by
-  rw [coe_uLift, hg, Matrix.GeneralLinearGroup.coe_scalar, scalar_map, conj_scalar]
+  rw [coe_uLift, hg, Matrix.GeneralLinearGroup.coe_scalar, map_scalar_eq, RankThree.PartTwo.KFacts.OutFixCentralThree.conj_scalar_eq]
 
 private def liftSub (h : UnitaryFieldData 2 1 K) (A : uU h n) (φ : K ≃+* K)
     (E : Subgroup (StatedProj (StatedSU n (2 ^ 1) K))) : Subgroup (StatedSU n (2 ^ 1) K) where
@@ -199,7 +166,7 @@ theorem false_of_bar (h : UnitaryFieldData 2 1 K) (A : uU h n) {φ : K ≃+* K} 
     simp only [Matrix.map_apply, hφφ]
   have hcφ : Matrix.scalar (Fin n) (φ (c : K)) = Matrix.scalar (Fin n) (c : K) :=
     calc Matrix.scalar (Fin n) (φ (c : K)) = (Matrix.scalar (Fin n) (c : K)).map φ :=
-          (scalar_map φ _).symm
+          (map_scalar_eq φ _).symm
       _ = (Am * Am.map φ).map φ := by rw [hcM]
       _ = Am.map φ * Am := h2
       _ = Matrix.scalar (Fin n) (c : K) := h1
@@ -235,7 +202,7 @@ theorem false_of_bar (h : UnitaryFieldData 2 1 K) (A : uU h n) {φ : K ≃+* K} 
     have hz1 : projH _ z = 1 := (QuotientGroup.eq_one_iff z).2 hz
     rw [Subgroup.mem_subgroupOf] at hz
     obtain ⟨μ, hμ⟩ := hz
-    have hμ3 : μ ^ 3 = 1 := pow_three_unit h μ
+    have hμ3 : μ ^ 3 = 1 := HardMathSupport.Foote.E27.Uni.unit_cube h μ
     have hLz : uLift h A φ z = z⁻¹ := by
       apply Subtype.ext
       apply Units.ext
@@ -317,13 +284,13 @@ theorem false_of_bar (h : UnitaryFieldData 2 1 K) (A : uU h n) {φ : K ≃+* K} 
     rfl
   have ττ : ∀ v, τ (τ v) = v := fun v => by
     simp only [hτ]
-    rw [phi_mulVec, Matrix.mulVec_mulVec, hAA, Matrix.one_mulVec]
+    rw [map_mulVec_ringEquiv, Matrix.mulVec_mulVec, hAA, Matrix.one_mulVec]
     funext i
     exact hφφ (v i)
   have τg : ∀ x ∈ Ehat, ∀ v, τ (((x : GL (Fin n) K) : Matrix (Fin n) (Fin n) K) *ᵥ v) =
       ((x : GL (Fin n) K) : Matrix (Fin n) (Fin n) K) *ᵥ τ v := fun x hx v => by
     simp only [hτ]
-    rw [phi_mulVec, Matrix.mulVec_mulVec, Matrix.mulVec_mulVec, hcomm x hx]
+    rw [map_mulVec_ringEquiv, Matrix.mulVec_mulVec, Matrix.mulVec_mulVec, hcomm x hx]
   let Vτ : AddSubgroup (Fin n → K) :=
     { carrier := {v | τ v = v}
       add_mem' := fun {a b} ha hb => by
@@ -392,7 +359,7 @@ theorem false_of_bar (h : UnitaryFieldData 2 1 K) (A : uU h n) {φ : K ≃+* K} 
       rw [haa, hbb]
     have hle := Nat.card_le_card_of_injective _ hpair
     rw [Nat.card_prod, ← FiniteField.pow_finrank_eq_natCard 2 W, Nat.card_fun, Nat.card_fin,
-      card_four h] at hle
+      UnitarySixFieldTwoAut.natCard_eq_four h] at hle
     have h4 : 2 ^ (2 * finrank (ZMod 2) W) ≤ 2 ^ (2 * n) := by
       calc 2 ^ (2 * finrank (ZMod 2) W) = 2 ^ finrank (ZMod 2) W * 2 ^ finrank (ZMod 2) W := by
             ring

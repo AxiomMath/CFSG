@@ -175,13 +175,13 @@ theorem exists_offender_of_commutator (hWe : IsElemAbelian 2 W) (hred : IsTwoRed
       refine iSup₂_le fun A hA => ?_
       intro a ha
       have haN : a ∈ Subgroup.normalizer (W : Set G) := hTW (hA.1 ha)
-      exact ⟨⟨a, haN⟩, hbot A hA (Setup.mem_autOn_iff.2 ⟨⟨a, haN⟩, ha, rfl⟩), rfl⟩
+      exact ⟨⟨a, haN⟩, hbot A hA (CGT.PushingUpLit.BHS.mem_autOn_iff.2 ⟨⟨a, haN⟩, ha, rfl⟩), rfl⟩
     apply hKJ
     rw [Subgroup.commutator_le]
     intro k hk j hj
     obtain ⟨g, hg, rfl⟩ := hJS' hj
     have hkN : k ∈ Subgroup.normalizer (W : Set G) := hred.2.1 (hLY (hKL hk))
-    have hkA : conjAct W ⟨k, hkN⟩ ∈ autOn L W := Setup.mem_autOn_iff.2 ⟨⟨k, hkN⟩, hKL hk, rfl⟩
+    have hkA : conjAct W ⟨k, hkN⟩ ∈ autOn L W := CGT.PushingUpLit.BHS.mem_autOn_iff.2 ⟨⟨k, hkN⟩, hKL hk, rfl⟩
     have hc := Subgroup.mem_centralizer_iff.mp (Subgroup.mem_comap.mp hg) _ hkA
     have h1 : conjAct W ⁅(⟨k, hkN⟩ : Subgroup.normalizer (W : Set G)), g⁆ = 1 := by
       rw [map_commutatorElement, commutatorElement_eq_one_iff_mul_comm]
@@ -211,7 +211,7 @@ theorem b51_alt7 (h51 : AsB51) (h56 : AsB56) {Y T K KY V : Subgroup G} [IsMulCom
     rw [Nat.card_congr e.toEquiv, nat_card_alternatingGroup, Nat.card_eq_fintype_card,
       Fintype.card_fin]
     decide
-  have hSKY : SQTKGroup ↥KY := K8.sqtkGroup_of_le hSQ hKYY
+  have hSKY : SQTKGroup ↥KY := InternalSec.sqtkGroup_mono hSQ hKYY
   have hSA : SQTKGroup ↥(autOn KY V) :=
     ⟨K8.stronglyQuasithin_of_card hcard,
       (hSKY.2.quotient (InternalSec.autOnHom hKYN).ker).of_mulEquiv

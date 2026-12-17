@@ -23,7 +23,7 @@ theorem suScalars_pow_three (z : ↥(unitarySU p f K 3)) (hz : z ∈ suScalars p
   obtain ⟨c, hc⟩ := (Subgroup.mem_subgroupOf.mp hz : (z : GL (Fin 3) K) ∈
     (Matrix.GeneralLinearGroup.scalar (Fin 3)).range)
   have hdet : ((z : GL (Fin 3) K) : Matrix (Fin 3) (Fin 3) K).det = 1 :=
-    CFSG.LieType.Universal.Unitary.det_eq_one_of_mem_statedSU z.2
+    GF2Type.Smith1979.Case2.U43SU.det_eq_one_of_mem_stated z.2
   have hc3 : (c : K) ^ 3 = 1 := by
     rw [← hc] at hdet
     simpa [Matrix.GeneralLinearGroup.coe_scalar, Matrix.scalar_apply, Matrix.det_diagonal] using

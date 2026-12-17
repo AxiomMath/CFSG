@@ -3,6 +3,7 @@ module
 public import CFSG.Quasithin.Vol2.Ch5Sec1L34FiveLieGen
 public import CFSG.Quasithin.H13.NQCatBND4
 public import CFSG.LieType.Chevalley.EvenTrialityAutomorphismNormalForm
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -29,7 +30,7 @@ theorem powOver_twistedGroup
   have htU : ((x ^ (Nat.card K - 1) : twistedGroup σ) : adjointGroup d4 K) ∈
       (nativeData d4 K).U := by
     rw [Subgroup.coe_pow]
-    exact pow_mem_of_mem_sup RootGroupData.H_le_normalizer_U
+    exact ggStdPosLevi_pow_mem RootGroupData.H_le_normalizer_U
       (fun t ht => (nativeRootSubgroups d4 K).pow_card_sub_one_eq_one ht) hnB
   have h62 := iSup_rootGroup_inf_twistFixed_le σ (f := htHom)
     (fun v => by rw [htHom_apply, htHom_apply, ht_rho])
@@ -87,7 +88,7 @@ theorem fiveRigid_quot_of_is3D4
     exact mem_center_iff.mp hx (e₁ y)
   have hpow := (powOver_twistedGroup hσ hK4 hF4).map_of_ker_le_center π hπs hker
   obtain ⟨Q, hQ⟩ := NQCat.BN.exists_sylow_posUnipotent_d4 hσ hK4 hF4
-  have hU₀ := NQCat.BN.isSylowTwoOf_map π hπs (hQ ▸ isSylowTwoOf_top_of_sylow Q)
+  have hU₀ := NQCat.BN.isSylowTwoOf_map π hπs (hQ ▸ L32A.C.SkPf.isSylowTwoOf_sylow Q)
   have hbij : Function.Bijective σ := ⟨σ.injective, Finite.surjective_of_injective σ.injective⟩
   let σ' : K ≃+* K := RingEquiv.ofBijective σ hbij
   have hσ' : ∀ c, σ' c = c ^ (2 ^ 2) := hσc
@@ -101,7 +102,7 @@ theorem fiveRigid_quot_of_is3D4
     obtain ⟨x, hx⟩ := hmem
     exact ⟨x, hx.symm⟩
   have hno : NoFiveOver (graphFixedRootGroup TwistTag.D4 K σ'.toRingHom) :=
-    noFiveOver_of_powOver (isSylowTwoOf_map_mulEquiv iso hU₀) (by rw [hK3]; norm_num)
+    noFiveOver_of_powOver (F431.U42.isSylowTwoOf_top_map' iso hU₀) (by rw [hK3]; norm_num)
       (hpow.map_equiv iso)
   have hP : FiveRigid (graphFixedRootGroup TwistTag.D4 K σ'.toRingHom) := ⟨hZC, hinn, hno⟩
   obtain ⟨-, ⟨e'⟩⟩ := nonempty_quotCenter_equiv (e.trans iso) hP.1

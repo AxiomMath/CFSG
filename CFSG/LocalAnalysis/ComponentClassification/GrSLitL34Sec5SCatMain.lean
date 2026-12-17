@@ -23,7 +23,7 @@ theorem l34CyclicProperFixedCatalog_of_inputs
     obtain ⟨eH⟩ := hH
     have hZ1 : center Q = ⊥ :=
       Sporadic.Recognition.HeMultiplier.heldTrivialMultiplier_of_certificate Q hQ ⟨eH⟩
-    have : IsSimpleGroup Q := UnbalancedCorr.isSimpleGroup_of_isQuasisimple_of_center_eq_bot hQ hZ1
+    have : IsSimpleGroup Q := Quasithin.S153G93D.isSimpleGroup_of_quasisimple_center hQ hZ1
     have eQ : Q ≃* NativeSporadic.He :=
       ((QuotientGroup.quotientMulEquivOfEq hZ1).trans QuotientGroup.quotientBot).symm.trans eH
     have h2 := two_le_pRank_of_he eQ ⟨hσ, hPF, hP, hPne⟩ htype

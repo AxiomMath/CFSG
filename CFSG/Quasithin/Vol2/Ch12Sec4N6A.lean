@@ -2,6 +2,8 @@ module
 
 public import CFSG.Quasithin.Vol2.Ch12Sec4N6Ctx
 public import CFSG.Quasithin.Vol2.Ch12Sec4Lemma6
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Shared.Mathlib.GroupTheory.Index_4
 
 public section
 
@@ -13,19 +15,6 @@ open CFSG.Open CFSG.Blueprint CFSG.Quasithin
 open scoped IsMulCommutative Pointwise
 
 variable {G : Type} [Group G] [Finite G]
-
-omit [Finite G] in
-theorem Z_le_CT (T : Subgroup G) :
-    quasithinOmegaOneCenter T ≤ Subgroup.centralizer (T : Set G) :=
-  by
-  intro x hx
-  have hx' : x ∈ Subgroup.closure {z | z ∈ T ⊓ Subgroup.centralizer (T : Set G) ∧ z ^ 2 = 1} := hx
-  rw [Subgroup.mem_closure] at hx'
-  exact hx' _ fun y hy => hy.1.2
-
-omit [Finite G] in
-theorem Z_le_T (T : Subgroup G) : quasithinOmegaOneCenter T ≤ T :=
-  (Subgroup.closure_le _).mpr fun _ hz => hz.1.1
 
 namespace Ctx
 
@@ -65,7 +54,7 @@ theorem R1_not_le_CV : ¬ c.R1 ≤ Subgroup.centralizer (V : Set G) := by
   intro h
   have hRQ : c.R1 ≤ T ⊓ Subgroup.centralizer (V : Set G) := le_inf c.R1_le_T h
   have h8 := c.card_autOn_T
-  rw [card_autOn_eq_relIndex c.f.T_le] at h8
+  rw [AutOn.card_autOn_eq_relIndex c.f.T_le] at h8
   have h2 := c.R1_facts.2
   have hdvd : (T ⊓ Subgroup.centralizer (V : Set G)).relIndex T ∣ c.R1.relIndex T :=
     Subgroup.relIndex_dvd_of_le_left T hRQ
@@ -78,7 +67,7 @@ theorem inf_centralizer_R1 : V ⊓ Subgroup.centralizer (c.R1 : Set G) = E := by
   have hyp := c.cx.hyp
   obtain ⟨D⟩ := c.nat.toL3Coord
   have h16 : Nat.card ↥V = 16 := by rw [c.card16]; norm_num
-  have hcommGr := commV_autOn_eq_top c.f.normalizes c.f.commutator
+  have hcommGr := Vol2.Ch11.SecB.BK4.commV_autOn_top c.f.normalizes c.f.commutator
   have hind := Vol2.Ch10.SecD.isIndecompModule_of D hcommGr h16
   have hW : ∀ w : ↥V, w ^ 2 = 1 := fun w => Subtype.ext (by simpa using c.f.sq w w.2)
   obtain ⟨-, -, -, h4⟩ := B4_8_2 hW h16 c.nat hind
@@ -94,7 +83,7 @@ theorem inf_centralizer_R1 : V ⊓ Subgroup.centralizer (c.R1 : Set G) = E := by
   have ha : conjAct V ⟨r, hrN⟩ ∈ autOn c.R1 V :=
     Subgroup.mem_map_of_mem _ (Subgroup.mem_subgroupOf.2 hrR)
   have ha1 : conjAct V ⟨r, hrN⟩ ≠ 1 := fun h => hrV (A4.conjAct_eq_one_iff.1 h)
-  have hRp : IsPGroup 2 (autOn c.R1 V) := isPGroup_autOn (hyp.sylow.1.to_le c.R1_le_T)
+  have hRp : IsPGroup 2 (autOn c.R1 V) := autOn_isPGroup (hyp.sylow.1.to_le c.R1_le_T)
   have hne : Nat.card (autOn c.R1 V) ≠ 1 := by
     intro h1
     have hbot := Subgroup.eq_bot_of_card_eq _ h1
@@ -124,7 +113,7 @@ theorem inf_centralizer_R1 : V ⊓ Subgroup.centralizer (c.R1 : Set G) = E := by
   have hfixb : Nat.card (fixV (Subgroup.zpowers (b : MulAut ↥V))) = 4 := by
     rw [card_eq_two_pow hW, hrk]
     norm_num
-  rw [← hfixb, ← card_subgroupOf_eq_card_inf, ← fixV_autOn_eq c.R1_le_NV]
+  rw [← hfixb, ← uc22p22w_card_subgroupOf, ← Vol2.Ch11.SecA.fixV_autOn_eq_subgroupOf c.R1_le_NV]
   exact Subgroup.card_le_of_le fun v hv x hx => hv x ((Subgroup.zpowers_le.2 b.2) hx)
 
 theorem Z_le_CL : quasithinOmegaOneCenter T ≤ Subgroup.centralizer (L : Set G) :=
@@ -146,7 +135,7 @@ theorem Z_inf_V : quasithinOmegaOneCenter T ⊓ V = Subgroup.zpowers z := by
 
 theorem omega_R1_le_Q : omegaOneCenterOf c.R1 ≤ pCoreOf 2 (L ⊔ T) := by
   intro x hx
-  have hxc := A4.omegaOneCenterOf_le_centerOf c.R1 hx
+  have hxc := RankThree.PartTwo.Sec15.SimsBaumann.sbred_omegaOneCenterOf_le c.R1 hx
   have hxR : x ∈ c.R1 := A4.centerOf_le c.R1 hxc
   have hxC : x ∈ Subgroup.centralizer (c.R1 : Set G) := A4.centerOf_le_centralizer c.R1 hxc
   exact c.char ⟨(le_sup_right : T ≤ L ⊔ T) (c.R1_le_T hxR),
@@ -154,7 +143,7 @@ theorem omega_R1_le_Q : omegaOneCenterOf c.R1 ≤ pCoreOf 2 (L ⊔ T) := by
 
 theorem omega_R1_le : omegaOneCenterOf c.R1 ≤ quasithinOmegaOneCenter T ⊔ E := by
   have hZN : quasithinOmegaOneCenter T ≤ Subgroup.normalizer (V : Set G) :=
-    (N1246.Z_le_T T).trans c.f.T_le
+    (quasithinOmegaOneCenter_le_self T).trans c.f.T_le
   rw [omegaOneCenterOf, omegaOneOf, Subgroup.closure_le]
   rintro x ⟨hxc, hx2⟩
   have hxR : x ∈ c.R1 := A4.centerOf_le c.R1 hxc
@@ -188,7 +177,7 @@ theorem Z_inf_E : quasithinOmegaOneCenter T ⊓ E = Subgroup.zpowers z := by
 
 theorem card_sup_ZE : Nat.card ↥(quasithinOmegaOneCenter T ⊔ E) =
     2 * Nat.card (quasithinOmegaOneCenter T) := by
-  have h := B2F.card_sup_mul_card_inf_of_commute c.Z_E_comm
+  have h := card_sup_mul_card_inf_of_comm c.Z_E_comm
   rw [c.Z_inf_E, Nat.card_zpowers, c.f.order, c.E4] at h
   omega
 
@@ -215,11 +204,11 @@ theorem partA (hN : ¬ Subgroup.normalizer (c.R1 : Set G) ≤ Subgroup.normalize
     exact c.omega_R1_le h2
   have hZle : Z ≤ quasithinOmegaOneCenter T ⊔ E := le_sup_left
   have hZET : quasithinOmegaOneCenter T ⊔ E ≤ T :=
-    sup_le (N1246.Z_le_T T) (c.EV.trans c.f.le_T)
+    sup_le (quasithinOmegaOneCenter_le_self T) (c.EV.trans c.f.le_T)
   have hcomm : ∀ a ∈ Z, ∀ b ∈ conjSubgroup Z g, a * b = b * a := by
     intro a ha b hb
     exact (Subgroup.mem_centralizer_iff.1 ((N1246.Z_le_CT T ha)) b (hZET (hZgle hb))).symm
-  have hcard := B2F.card_sup_mul_card_inf_of_commute hcomm
+  have hcard := card_sup_mul_card_inf_of_comm hcomm
   rw [hdisj, Subgroup.card_bot, mul_one] at hcard
   have hcg : Nat.card (conjSubgroup Z g) = Nat.card Z :=
     Subgroup.card_map_of_injective (MulAut.conj g⁻¹).injective

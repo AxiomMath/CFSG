@@ -2,31 +2,11 @@ module
 
 public import CFSG.CharacterTheory.Burnside
 public import CFSG.GroupTheory.HallHigmanPiCore
+import CFSG.Shared.CharacterTheory.Burnside
 
 public section
 
 namespace CFSG.AGLEmbeddingD2.Tits.S3AmalgamBound.OvergroupA5
-
-theorem isPSolvable_of_isSolvable {X : Type*} [Group X] {p : ℕ} (hp : p.Prime)
-    (hX : Group.IsSolvable X) : CFSG.HallHigman.IsPSolvable p X := by
-  intro H _ T _ hs
-  have := hX
-  have := hs
-  have hcomm : ∀ a b : ↥H ⧸ T, a * b = b * a :=
-    (IsSimpleGroup.comm_iff_isSolvable).mpr inferInstance
-  have : IsMulCommutative (↥H ⧸ T) := ⟨⟨hcomm⟩⟩
-  have hq : (Nat.card (↥H ⧸ T)).Prime := Group.is_simple_iff_prime_card.mp hs
-  change Nat.card (↥H ⧸ T) = p ∨ Nat.Coprime p (Nat.card (↥H ⧸ T))
-  by_cases hpq : Nat.card (↥H ⧸ T) = p
-  · exact Or.inl hpq
-  · exact Or.inr ((Nat.coprime_primes hp hq).mpr (Ne.symm hpq))
-
-theorem isSolvable_of_card_eq_pow_mul_pow {G : Type*} [Group G] [Finite G] {p q a b : ℕ}
-    (hp : p.Prime) (hq : q.Prime) (hpq : p ≠ q) (h : Nat.card G = p ^ a * q ^ b) :
-    Group.IsSolvable G := by
-  have := Fintype.ofFinite G
-  exact CFSG.Burnside.finite_group_isSolvable_of_card_eq_prime_pow_mul_prime_pow hp hq hpq
-    (by rwa [← Nat.card_eq_fintype_card])
 
 theorem isSolvable_of_index {K : Type*} [Group K] [Finite K] (hK : Nat.card K = 60)
     (W : Subgroup K) (hn : 5 ≤ W.index) : Group.IsSolvable W := by
@@ -38,21 +18,21 @@ theorem isSolvable_of_index {K : Type*} [Group K] [Finite K] (hK : Nat.card K = 
   rw [heq] at hmem
   simp only [Finset.mem_insert, Finset.mem_singleton] at hmem
   rcases hmem with h | h | h | h | h | h | h | h
-  · exact isSolvable_of_card_eq_pow_mul_pow (p := 2) (q := 3) (a := 0) (b := 0)
+  · exact SignalizerFunctorTheorem.NearModels.isSolvable_of_natCard (p := 2) (q := 3) (a := 0) (b := 0)
       Nat.prime_two Nat.prime_three (by norm_num) (by simpa using h)
-  · exact isSolvable_of_card_eq_pow_mul_pow (p := 2) (q := 3) (a := 1) (b := 0)
+  · exact SignalizerFunctorTheorem.NearModels.isSolvable_of_natCard (p := 2) (q := 3) (a := 1) (b := 0)
       Nat.prime_two Nat.prime_three (by norm_num) (by simpa using h)
-  · exact isSolvable_of_card_eq_pow_mul_pow (p := 2) (q := 3) (a := 0) (b := 1)
+  · exact SignalizerFunctorTheorem.NearModels.isSolvable_of_natCard (p := 2) (q := 3) (a := 0) (b := 1)
       Nat.prime_two Nat.prime_three (by norm_num) (by simpa using h)
-  · exact isSolvable_of_card_eq_pow_mul_pow (p := 2) (q := 3) (a := 2) (b := 0)
+  · exact SignalizerFunctorTheorem.NearModels.isSolvable_of_natCard (p := 2) (q := 3) (a := 2) (b := 0)
       Nat.prime_two Nat.prime_three (by norm_num) (by simpa using h)
-  · exact isSolvable_of_card_eq_pow_mul_pow (p := 2) (q := 5) (a := 0) (b := 1)
+  · exact SignalizerFunctorTheorem.NearModels.isSolvable_of_natCard (p := 2) (q := 5) (a := 0) (b := 1)
       Nat.prime_two (by norm_num) (by norm_num) (by simpa using h)
-  · exact isSolvable_of_card_eq_pow_mul_pow (p := 2) (q := 3) (a := 1) (b := 1)
+  · exact SignalizerFunctorTheorem.NearModels.isSolvable_of_natCard (p := 2) (q := 3) (a := 1) (b := 1)
       Nat.prime_two Nat.prime_three (by norm_num) (by simpa using h)
-  · exact isSolvable_of_card_eq_pow_mul_pow (p := 2) (q := 5) (a := 1) (b := 1)
+  · exact SignalizerFunctorTheorem.NearModels.isSolvable_of_natCard (p := 2) (q := 5) (a := 1) (b := 1)
       Nat.prime_two (by norm_num) (by norm_num) (by simpa using h)
-  · exact isSolvable_of_card_eq_pow_mul_pow (p := 2) (q := 3) (a := 2) (b := 1)
+  · exact SignalizerFunctorTheorem.NearModels.isSolvable_of_natCard (p := 2) (q := 3) (a := 2) (b := 1)
       Nat.prime_two Nat.prime_three (by norm_num) (by simpa using h)
 
 theorem eq_top_of_not_isPSolvable_three {K : Type*} [Group K] [Finite K] [IsSimpleGroup K]
@@ -60,7 +40,7 @@ theorem eq_top_of_not_isPSolvable_three {K : Type*} [Group K] [Finite K] [IsSimp
     W = ⊤ := by
   by_contra hne
   apply hW
-  refine isPSolvable_of_isSolvable Nat.prime_three (isSolvable_of_index hK W ?_)
+  refine HardMathSupport.Dickson.Sec6.I1431.isPSolvable_of_solvable Nat.prime_three (isSolvable_of_index hK W ?_)
   have hmul : W.index * Nat.card W = 60 := by rw [← hK]; exact W.index_mul_card
   have hdvd : W.index ∣ 60 := ⟨_, hmul.symm⟩
   have hne1 : W.index ≠ 1 := fun h => hne (Subgroup.index_eq_one.mp h)

@@ -5,6 +5,7 @@ public import CFSG.FeitThompson.Representations.CommutingOperatorFiniteScalarFie
 import CFSG.FeitThompson.Representations.AnticommutatorSquareZeroOperators
 import CFSG.FeitThompson.Representations.OddLinearGroupsDimTwo
 public import CFSG.FeitThompson.Local.PLengthOneNormalComplementElementSubgroup
+import CFSG.Mathlib.RepresentationTheory.Irreducible
 
 namespace CFSG.FeitThompson
 
@@ -88,7 +89,7 @@ theorem isIrreducible_ofDistribMulAction_of_range_le {G : Type*} [Group G]
     (σ : Representation K G V) [σ.IsIrreducible] {H : Subgroup (Module.End K V)ˣ}
     (hH : σ.asGroupHom.range ≤ H) :
     (Representation.ofDistribMulAction K H V).IsIrreducible := by
-  have hV : Nontrivial V := nontrivial_of_isIrreducible σ
+  have hV : Nontrivial V := irreducible_module_nontrivial σ
   refine isIrreducible_of_forall_eq_bot_or_eq_top _ fun U hU => ?_
   refine eq_bot_or_eq_top_of_forall_apply_mem σ (fun g v hv => ?_)
   have hu : σ.asGroupHom g ∈ H := hH ⟨g, rfl⟩

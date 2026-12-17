@@ -3,6 +3,9 @@ module
 public import CFSG.LocalAnalysis.SeitzReduction.F4PilotQ2E6ChainTw
 public import CFSG.LocalAnalysis.SeitzReduction.F4PilotQ2OverlapUOCover
 public import CFSG.LocalAnalysis.SeitzReduction.F4PilotQ2E6ChainLong
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.Order.Hom.PowersetCard
 
 public section
 
@@ -19,8 +22,7 @@ open CFSG.SeitzReduction.LinearPilot (blockSpecialLinear pairEmbed)
 open CFSG.SeitzReduction.SymplecticPilot (zThreeSL)
 open CFSG.Timmesfeld.LieEmbed (c3ToF4 c3ToF4_single)
 open CFSG.LieType.Ree (ReeTag)
-open CFSG.ComponentClassification.UnbalancedCatalog.UnitaryFieldTransfer
-  (fixedField_charP fixedField_finite)
+open CFSG.ComponentClassification.UnbalancedCatalog.UnitaryFieldTransfer (fixedField_finite)
 
 local instance f4PilotQ2E6ChainTwLongNeZeroRankF4 : NeZero Tag.F4.rank := ⟨by decide⟩
 
@@ -196,7 +198,7 @@ theorem exists_chainSU6_eq_of_mem_centralizerPerfectCore {e : L ≃* adjointGrou
     rw [map_mul, map_mul, map_mul, map_inv, map_inv, ← h2]
     group
   have hP1 : ⁅P, P⁆ ≤ centralizer ({c'} : Set (uGroup6 h)) :=
-    commutator_le_centralizer_of_conj_mem_center hcen
+    commutator_le_centralizer_of_central hcen
   have hP2 : ⁅⁅P, P⁆, ⁅P, P⁆⁆ ≤
       (blockSpecialLinear ({a, b} : Finset (Fin 6))ᶜ).comap (gramSUToSL h _) := by
     rw [Subgroup.commutator_le]
@@ -367,12 +369,12 @@ theorem commute_rootSL2_rootR_centralizerPerfectCore_chainTw (hK : Nat.card K = 
   have hZle : Z ≤ rootSL2 K β := zpowers_chainZ_le hβ
   have hX' : X₀.map (MulAut.conj w⁻¹).toMonoidHom = Z := by
     refine eq_of_le_rootSL2 hK hβ ?_ hZle ?_ hZ3
-    · rw [← map_conj_inv_eq_of_map_conj_eq_chain hβθ]
+    · rw [← map_conj_inv_eq hβθ]
       exact Subgroup.map_mono hXr
     · rw [Subgroup.card_map_of_injective (MulAut.conj w⁻¹).injective, hX₀]
   have hZ' : Z.map (MulAut.conj w⁻¹).toMonoidHom = X₀ := by
     refine eq_of_le_rootSL2 hK isRoot_rootR ?_ hXr ?_ hX₀
-    · rw [← map_conj_inv_eq_of_map_conj_eq_chain hθβ]
+    · rw [← map_conj_inv_eq hθβ]
       exact Subgroup.map_mono hZle
     · rw [Subgroup.card_map_of_injective (MulAut.conj w⁻¹).injective, hZ3]
   have H := commute_rootSL2_centralizerPerfectCore_chainTw h (range_conjParamU h w hr)
@@ -424,7 +426,7 @@ theorem gramSUToSL_uEmbed6_x_root221 (d : h.fixedField) :
     gramSUToSL h _ (uEmbed6 h (Sp.x 3 h.fixedField ![2, 2, 1] d)) =
       SpecialLinearGroup.transvection (show (0 : Fin 6) ≠ 3 by decide) (d : F) := by
   have := fixedField_finite h
-  have := fixedField_charP h
+  have := Quasithin.H13.U4Par.charP_fixedField h
   rw [gramSUToSL_uEmbed6, sp6ToSL6_x_root221, map_transvection]
   rfl
 
@@ -433,7 +435,7 @@ theorem gramSUToSL_uEmbed6_x_neg_root221 (d : h.fixedField) :
     gramSUToSL h _ (uEmbed6 h (Sp.x 3 h.fixedField (-![2, 2, 1]) d)) =
       SpecialLinearGroup.transvection (show (0 : Fin 6) ≠ 3 by decide).symm (d : F) := by
   have := fixedField_finite h
-  have := fixedField_charP h
+  have := Quasithin.H13.U4Par.charP_fixedField h
   rw [gramSUToSL_uEmbed6, sp6ToSL6_x_neg_root221, map_transvection]
   rfl
 
@@ -449,7 +451,7 @@ theorem exists_unit_zpow_two_ne_one_chainTw : ∃ t : Fˣ, ((t ^ (2 : ℤ) : Fˣ
     rw [h.card]
     calc 4 = 2 ^ 2 := by norm_num
       _ ≤ 2 ^ (2 * f) := Nat.pow_le_pow_right (by norm_num) (by have := h.one_le; omega)
-  obtain ⟨t, ht⟩ := exists_units_sq_ne_one_of_four_le (F := F) h4
+  obtain ⟨t, ht⟩ := exists_unit_sq_ne_one_fin (K := F) h4
   refine ⟨t, fun h1 => ht ?_⟩
   rw [zpow_two] at h1
   rw [sq]

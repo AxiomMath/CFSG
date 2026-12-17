@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Inputs1719.W4Thm14_5.SmallSL3Module
 public import CFSG.Quasithin.Background.L34BinPair
 public import CFSG.Quasithin.Background.SmithB42G2TenProd
+import CFSG.Shared.Mathlib.RepresentationTheory.Irreducible
 
 public section
 
@@ -112,7 +113,7 @@ private theorem exists_frobPair {n : ℕ} (hF : Fintype.card F = 2 ^ 2)
       exact hmem
   have hWne : W.toSubmodule ≠ ⊥ := by
     intro hbot
-    have hnt : Nontrivial ↥W.toSubmodule := (X7.isIrreducible_iff W.toRepresentation |>.mp hW).1
+    have hnt : Nontrivial ↥W.toSubmodule := (SL2Modules.isIrreducible_iff W.toRepresentation |>.mp hW).1
     rw [hbot] at hnt
     exact not_subsingleton_iff_nontrivial.mpr hnt (by infer_instance)
   have hMne : M ≠ ⊥ := by

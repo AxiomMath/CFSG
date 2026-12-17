@@ -4,6 +4,9 @@ public import CFSG.LocalAnalysis.EvenBN.GMSK.CatOddLinearTwo
 public import CFSG.LocalAnalysis.EvenBN.GMSK.CatSporadicBase
 public import CFSG.CGT.PushingUpLit.K1R.Defs
 public import CFSG.LocalAnalysis.EvenBN.GMSK.CatOddLinear
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.LieType.Steinberg.CentralExt.Model
+import CFSG.Shared.LocalAnalysis.ComponentInitial.LocalComponents
 
 public noncomputable section
 
@@ -45,14 +48,14 @@ theorem projective_inner_false {ℓ e : ℕ} (hℓ : ℓ.Prime) (hℓ2 : ℓ ≠
     obtain ⟨x, y, hxy⟩ := hSnab
     exact ⟨((x : fixedSubgroup β) : projectiveSL d F), ((y : fixedSubgroup β) : projectiveSL d F),
       fun h => hxy (Subtype.ext (Subtype.ext h))⟩
-  have hZ : center (projectiveSL d F) = ⊥ := ComponentInitial.center_eq_bot_of_isSimpleGroup hnabP
-  have hconj := OddClassSelector.conj_injective hZ
+  have hZ : center (projectiveSL d F) = ⊥ := HardMathSupport.Solomon.Coordinator.b3Lie_center_eq_bot hnabP
+  have hconj := conj_injective_of_center_bot hZ
   set ι := (MulAut.conj : projectiveSL d F →* MulAut (projectiveSL d F)).comp
     (fixedSubgroup β).subtype
   have hιi : Function.Injective ι := hconj.comp (Subgroup.subtype_injective _)
   set X := S.map ι
   have hX : CFSG.Assembly.IsComponentOf X (inner (projectiveSL d F) ⊓ centralizer {β}) := by
-    have h1 := SymmetricLocal.isComponentOf_map_of_injective _ hconj
+    have h1 := StandardType.E6ThreeModel.isComponentOf_map_of_injective _ hconj
       (isComponentOf_map_subtype S hSn hSs hSnab)
     rwa [Subgroup.map_map, OddClassSelector.map_conj_fixedSubgroup hconj β] at h1
   have eX : X ≃* Matrix.SpecialLinearGroup (Fin 2) K :=
@@ -94,7 +97,7 @@ theorem innerKernelSelector_oddLinearTwo :
     InnerKernelSelector fun D _ => ∃ p f : ℕ, p ≠ 2 ∧ LieModel D .PSL 2 p f := by
   refine InnerKernelSelector.of_false ?_
   intro D _ _ _ ⟨p, f, hp2, hD⟩ n hn K _ _ hK α hα hin S hSα hSn hSK _
-  have hC : StatedClassicalModel D .PSL 2 p f := statedClassicalModel_of_lieModel (by decide) hD
+  have hC : StatedClassicalModel D .PSL 2 p f := ComponentClassification.HarrisLit.T1.F3FG.lieModel_classical (by decide) hD
   exact (odd_linear_two_involution_fixed_normal_even_SL2_square_five hC hp2 hn K hK α hα S hSα hSn
     hSK).2.2.2.1 hin
 
@@ -103,7 +106,7 @@ theorem innerKernelSelector_oddHigherLinear :
   refine InnerKernelSelector.of_false ?_
   intro D _ _ _ ⟨d, p, f, hp, hd, hM⟩ n hn K _ _ hK α hα hin S hSα hSn hSK _
   obtain ⟨⟨hprime, hf, -, -, -⟩, F₀, _, _, hF₀, ⟨θ₀⟩⟩ :=
-    statedClassicalModel_of_lieModel (by decide) hM
+    ComponentClassification.HarrisLit.T1.F3FG.lieModel_classical (by decide) hM
   obtain ⟨hSs, hSnab, ⟨φS⟩, -⟩ := subgroupOf_fixedRoot_data hn hK hSα hSK
   set η₀ := θ₀.trans
     (CFSG.ComponentClassification.SymmetricLocal.statedProjEquivProjectiveSL d F₀)
@@ -112,7 +115,7 @@ theorem innerKernelSelector_oddHigherLinear :
   have hint : ∀ x, η₀ (α x) = MulAut.congr η₀ α (η₀ x) := fun x => by
     change η₀ (α x) = η₀ (α (η₀.symm (η₀ x)))
     rw [MulEquiv.symm_apply_apply]
-  have hfix := CFSG.ComponentClassification.OddClassSelector.map_fixedSubgroup_of_comm η₀ α
+  have hfix := ComponentClassification.CatalogueBOrthogonalFixedTransfer.fixedSubgroup_map_of_intertwining η₀ α
     (MulAut.congr η₀ α) hint
   let eF : fixedSubgroup α ≃* fixedSubgroup (MulAut.congr η₀ α) :=
     ((fixedSubgroup α).equivMapOfInjective η₀.toMonoidHom η₀.injective).trans

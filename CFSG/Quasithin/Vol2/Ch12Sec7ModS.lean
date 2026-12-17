@@ -3,6 +3,8 @@ module
 import all CFSG.Quasithin.Vol2.Ch12Sec7ModData
 import all CFSG.Quasithin.Vol2.Ch12Sec7ModData2
 public import CFSG.Quasithin.Vol2.Ch12Sec7ModO
+import CFSG.Adapters.StatedClassicalOrders
+import CFSG.Shared.Mathlib.Data.LawfulXor.Basic_2
 
 public section
 
@@ -168,7 +170,7 @@ theorem normalizer_code
       rw [this, hgc]
     have hBc0 : B.app c ≠ 0 := by
       intro h0
-      have : c = 0 := hinj c hclt 0 (by norm_num) (by rw [h0, B6.app_zero])
+      have : c = 0 := hinj c hclt 0 (by norm_num) (by rw [h0, KS.C7214.app_zero])
       exact ((oVecL_iff c hclt).1 hc).1 this
     by_contra hnot
     exact cert_fix5a _ (List.mem_range.2 (B6.app_lt hv c)) hBc0 hnot _
@@ -195,7 +197,7 @@ theorem normalizer_code
   · exact List.mem_append.2 (Or.inl (mem_gm6_of_linear hv hlin hinj hO))
   ·
     set B' := B.comp sig6 with hB'
-    have hB'v : B'.Valid := B6.comp_valid hv _
+    have hB'v : B'.Valid := KS.C7214.valid_comp hv _
     have hlin' : ∀ v < 64, B'.app (wV v) = wV (B'.app v) := by
       intro v hv'
       have hs := B6.app_lt sig6_valid v
@@ -206,14 +208,14 @@ theorem normalizer_code
       rw [hB', B6.app_comp, B6.app_comp] at h
       have := hinj _ (B6.app_lt sig6_valid u) _ (B6.app_lt sig6_valid u') h
       have e := congrArg sig6.app this
-      rw [← B6.app_comp, ← B6.app_comp, sig6_sig6, B6.id_app u hu, B6.id_app u' hu'] at e
+      rw [← B6.app_comp, ← B6.app_comp, sig6_sig6, KS.S1277Q.id_app u hu, KS.S1277Q.id_app u' hu'] at e
       exact e
     have hO' : ∀ c ∈ oVecL, B'.app c ∈ oVecL := fun c hc => by
       rw [hB', B6.app_comp]
       exact hO _ (sig6_oVec c hc)
     have hgm := mem_gm6_of_linear hB'v hlin' hinj' hO'
     refine List.mem_append.2 (Or.inr (List.mem_map.2 ⟨B', hgm, ?_⟩))
-    rw [hB', B6.comp_assoc, sig6_sig6, B6.comp_id]
+    rw [hB', KS.C7214.comp_assoc, sig6_sig6, B6.comp_id]
 
 end Norm
 
@@ -236,7 +238,7 @@ theorem pow_three_eq_one (h1222 : Stmt12_2_2)
     (h : Hyp1271 G T L V) {x : G} (hxL : x ∈ L) {k : ℕ} (hk : x ^ 3 ^ k = 1) : x ^ 3 = 1 := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   obtain ⟨C, hC⟩ := exists_identL_G h1222 h
-  have hxN := L_le_normalizer h hxL
+  have hxN := L5.le_normalizer_V h hxL
   set a := conjAct V ⟨x, hxN⟩ with ha
   have hagm : C.cB a ∈ gm6 := (hC.1 a).1 (conjAct_mem_autOn hxL hxN)
   have h60 : a ^ 60 = 1 := (C.pow_eq_one_iff a 60).2 (gm6_pow60 _ hagm)
@@ -292,7 +294,7 @@ theorem lemma12_7_2_six (h1222 : Stmt12_2_2)
     · exfalso
       have h135 := dvd_card_quot_pCore h.hatA6 (MulEquiv.refl _)
       rcases hL32 with ⟨-, hM⟩ | ⟨h0, -⟩ | ⟨h0, -⟩ | ⟨h0, -⟩
-      · rw [card_of_statedPSL (by norm_num) hM] at h135
+      · rw [StatedAPI.card_of_statedClassicalModel_psl (by norm_num) hM] at h135
         exact absurd h135 (by decide)
       all_goals exact absurd h0 (by norm_num)
     · rw [thetaOf]

@@ -3,6 +3,9 @@ module
 public import CFSG.RankThree.PartTwo.Sec4.Ronan148SRankTwo
 public import CFSG.HardMathSupport.Solomon.Coordinator.LieComp.Interface
 public import CFSG.RankThree.PartTwo.Sec4.Ronan148RH1A11Gen
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Shared.Open.Defs
 
 public section
 
@@ -28,7 +31,7 @@ theorem not_normalizer_le_of_e27Move {S : Type} [Group S] {L A : Subgroup G} (φ
   intro hN
   have hcL : c ∈ L := hAL hcA
   have hASe : Late.IsE27 ((A.subgroupOf L).map φ.toMonoidHom) :=
-    ⟨isElemAbelian_map _ (isElemAbelian_comap L.subtype L.subtype_injective hA.1), by
+    ⟨LocalAnalysis.RankThreeTheoremC.r1s_isElemAbelian_map _ (isElemAbelian_comap L.subtype L.subtype_injective hA.1), by
       rw [Subgroup.card_map_of_injective φ.injective,
         Nat.card_congr (Subgroup.subgroupOfEquivOfLe hAL).toEquiv, hA.2]⟩
   have hsAS : φ ⟨c, hcL⟩ ∈ (A.subgroupOf L).map φ.toMonoidHom := ⟨⟨c, hcL⟩, hcA, rfl⟩
@@ -38,14 +41,14 @@ theorem not_normalizer_le_of_e27Move {S : Type} [Group S] {L A : Subgroup G} (φ
   obtain ⟨n, hn, hns⟩ := hmove _ hASe _ hsAS hs1
   rw [← Subgroup.map_equiv_normalizer_eq] at hn
   obtain ⟨m, hm, rfl⟩ := hn
-  have hmc := hN (mem_normalizer_of_subgroupOf hAL hm)
+  have hmc := hN (OddStandard.Solomon75.ec_mem_normalizer_of_subgroupOf hAL hm)
   apply hns
   have hZc : (Subgroup.zpowers (⟨c, hcL⟩ : L)).map φ.toMonoidHom =
       Subgroup.zpowers (φ ⟨c, hcL⟩) := MonoidHom.map_zpowers _ _
   rw [← hZc, ← Subgroup.map_equiv_normalizer_eq]
   refine ⟨m, ?_, rfl⟩
-  rw [← zpowers_subgroupOf hcL]
-  exact mem_normalizer_subgroupOf (Subgroup.zpowers_le.mpr hcL) hmc
+  rw [← main_subgroupOf_zpowers hcL]
+  exact Quasithin.S152T.mem_normalizer_subgroupOf (Subgroup.zpowers_le.mpr hcL) hmc
 
 theorem eq_one_of_mem_centralizer_of_rank (h3 : CFSG.Open.pRank 3 (⊤ : Subgroup G) ≤ 3)
     {L E : Subgroup G} (hZ : ∀ x ∈ L, x ∈ Subgroup.centralizer (L : Set G) → x = 1)
@@ -54,7 +57,7 @@ theorem eq_one_of_mem_centralizer_of_rank (h3 : CFSG.Open.pRank 3 (⊤ : Subgrou
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
   by_contra hw1
   have hW : CFSG.Assembly.IsElemAbelian 3 (Subgroup.zpowers w) :=
-    CFSG.RankThree.PartTwo.Sec13.isElemAbelian_zpowers hw3
+    Quasithin.SBd19F.isElemAbelian_zpowers_of_cube hw3
   have hWc : Nat.card (Subgroup.zpowers w) = 3 := by
     rw [Nat.card_zpowers, orderOf_eq_prime hw3 hw1]
   have hc : ∀ x ∈ E, ∀ y ∈ Subgroup.zpowers w, x * y = y * x := by
@@ -70,7 +73,7 @@ theorem eq_one_of_mem_centralizer_of_rank (h3 : CFSG.Open.pRank 3 (⊤ : Subgrou
     obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.mp hxW
     exact Subgroup.zpow_mem _ hw k
   have hB := CFSG.RankThree.PartTwo.Sec13.isElemAbelian_sup hE.1 hW hc
-  have hBc := Ronan148R.card_sup_of_commute_of_inf hc hinf
+  have hBc := card_sup_of_commute_of_inf hc hinf
   rw [hE.2, hWc] at hBc
   have hle := card_le_of_pRank_le h3 hB
   rw [hBc] at hle
@@ -86,7 +89,7 @@ theorem center_eq_bot_of_noThreeCover {G : Type} [Group G] [Finite G] {S : Type}
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
   obtain ⟨k, hk⟩ := (RonanK429.isPGroup_center_of_isComponent hθ hL).exists_card_eq
   have hn3 : ¬ 3 ∣ Nat.card (Subgroup.center L) :=
-    h3 L (HardMathSupport.Solomon.Coordinator.LieSemisimple.open_isQuasisimple hL.1) ⟨eL⟩
+    h3 L (LocalAnalysis.GLTheoremA.T263.DX.open_of_native hL.1) ⟨eL⟩
   rcases k with _ | k
   · exact Subgroup.eq_bot_of_card_eq _ (by rw [hk, pow_zero])
   · exact absurd (hk ▸ dvd_pow_self 3 (Nat.succ_ne_zero k)) hn3
@@ -124,7 +127,7 @@ theorem row425_of_e27Move {S : Type} [Group S] (h3 : NoThreeCover S) (hcube : Cu
   have hLE : ∃ E : Subgroup G, E ≤ L ∧ Late.IsE27 E := by
     obtain ⟨E, hE⟩ := hE
     refine ⟨(E.map φ.symm.toMonoidHom).map L.subtype, Subgroup.map_subtype_le _,
-      isElemAbelian_map _ (isElemAbelian_map _ hE.1), ?_⟩
+      LocalAnalysis.RankThreeTheoremC.r1s_isElemAbelian_map _ (LocalAnalysis.RankThreeTheoremC.r1s_isElemAbelian_map _ hE.1), ?_⟩
     rw [Subgroup.card_map_of_injective L.subtype_injective,
       Subgroup.card_map_of_injective φ.symm.injective, hE.2]
   obtain ⟨E, hEL, hEe⟩ := hLE
@@ -148,7 +151,7 @@ theorem row425_of_e81 {S : Type} [Group S] (h3 : NoThreeCover S)
   let φ : L ≃* S := (RonanK429.quotCenterEquivOfEqBot hZ).trans eL
   obtain ⟨E, hE, hE81⟩ := hE
   have hle := card_le_of_pRank_le hrk.le
-    (isElemAbelian_map L.subtype (isElemAbelian_map φ.symm.toMonoidHom hE))
+    (LocalAnalysis.RankThreeTheoremC.r1s_isElemAbelian_map L.subtype (LocalAnalysis.RankThreeTheoremC.r1s_isElemAbelian_map φ.symm.toMonoidHom hE))
   rw [Subgroup.card_map_of_injective L.subtype_injective,
     Subgroup.card_map_of_injective φ.symm.injective, hE81] at hle
   norm_num at hle

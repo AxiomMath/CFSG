@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.RankThreeTheoremC.AGL81AutSectionDefs
 import CFSG.LocalAnalysis.RankFourTheoremC.InvariantTwo.KFacts.I294CrossFamTorus
+import CFSG.Mathlib.Data.Nat.Prime.Defs
 
 public section
 
@@ -14,15 +15,6 @@ open CFSG.Open
     Module.finrank (ZMod q) W ≤ 4 → ∀ P : Subgroup (Module.End (ZMod q) W)ˣ, IsPGroup p P →
     IsMulCommutative P → ∀ g ∈ Subgroup.normalizer (P : Set (Module.End (ZMod q) W)ˣ),
       (∀ x ∈ P, g ^ 3 * x * (g ^ 3)⁻¹ = x) ∨ (∀ x ∈ P, g ^ 4 * x * (g ^ 4)⁻¹ = x)
-
-theorem eq_one_of_coprime_prime_pows {G : Type*} [Group G] {p q : ℕ} (hp : p.Prime)
-    (hq : q.Prime) (hpq : p ≠ q) {x : G} {m n : ℕ} (hm : x ^ (p ^ m) = 1) (hn : x ^ (q ^ n) = 1) :
-    x = 1 := by
-  have h1 : orderOf x ∣ p ^ m := orderOf_dvd_of_pow_eq_one hm
-  have h2 : orderOf x ∣ q ^ n := orderOf_dvd_of_pow_eq_one hn
-  have hcop : Nat.Coprime (p ^ m) (q ^ n) :=
-    Nat.Coprime.pow m n ((Nat.coprime_primes hp hq).mpr hpq)
-  exact orderOf_eq_one_iff.mp (Nat.eq_one_of_dvd_coprimes hcop h1 h2)
 
 theorem dvd_pow_sub_one_iff_orderOf_dvd {p q : ℕ} [hp : Fact p.Prime] (hq : q.Prime)
     (_hpq : p ≠ q) (j : ℕ) : p ∣ q ^ j - 1 ↔ orderOf (q : ZMod p) ∣ j := by

@@ -3,6 +3,9 @@ module
 public import CFSG.Walter.W67.Section6.Core64A
 public import CFSG.Walter.Bender1970.S2.Subnormal
 public import CFSG.Walter.W67.Section6.Core62F
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -58,22 +61,16 @@ theorem isPGroup_E : IsPGroup 7 (Subgroup.zpowers e) :=
 theorem isPGroup_U : IsPGroup 7 (Subgroup.zpowers u) :=
   IsPGroup.of_card (n := 1) (by rw [h.card_U, pow_one])
 
-omit [Finite G] h in
-theorem comm_of_mem_zpowers {g x y : G} (hx : x * g = g * x) (hy : y ∈ Subgroup.zpowers g) :
-    x * y = y * x := by
-  obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.mp hy
-  exact (Commute.zpow_right (show Commute x g from hx) k).eq
-
 theorem E_le_centralizer_ρ : Subgroup.zpowers e ≤ Subgroup.centralizer ({ρ} : Set G) := by
   intro x hx
   rw [Subgroup.mem_centralizer_singleton_iff]
-  exact (comm_of_mem_zpowers h.comm_eρ.symm hx).symm
+  exact (threeComm_cent h.comm_eρ.symm hx).symm
 
 theorem ρ_mem_normalizer_E : ρ ∈ Subgroup.normalizer ((Subgroup.zpowers e : Subgroup G) : Set G) :=
   Subgroup.centralizer_le_normalizer _ (by
     rw [Subgroup.mem_centralizer_iff]
     intro x hx
-    exact (comm_of_mem_zpowers h.comm_eρ.symm hx).symm)
+    exact (threeComm_cent h.comm_eρ.symm hx).symm)
 
 theorem U_inf_centralizer_ρ : Subgroup.zpowers u ⊓ Subgroup.centralizer ({ρ} : Set G) = ⊥ := by
   have hdvd : Nat.card ↥(Subgroup.zpowers u ⊓ Subgroup.centralizer ({ρ} : Set G)) ∣ 7 :=
@@ -96,8 +93,8 @@ theorem U_le_centralizer_E : Subgroup.zpowers u ≤
   intro x hx
   rw [Subgroup.mem_centralizer_iff]
   intro y hy
-  have hxe : x * e = e * x := (comm_of_mem_zpowers h.comm_eu hx).symm
-  exact (comm_of_mem_zpowers hxe hy).symm
+  have hxe : x * e = e * x := (threeComm_cent h.comm_eu hx).symm
+  exact (threeComm_cent hxe hy).symm
 
 theorem P_comm : ∀ a ∈ PP e u, ∀ b ∈ PP e u, a * b = b * a := by
   have hP : ∀ g : G, g * e = e * g → g * u = u * g → PP e u ≤ Subgroup.centralizer ({g} : Set G) :=
@@ -112,7 +109,7 @@ theorem P_comm : ∀ a ∈ PP e u, ∀ b ∈ PP e u, a * b = b * a := by
   exact (Subgroup.mem_centralizer_singleton_iff.mp (hb' ha))
 
 theorem card_P : Nat.card (PP e u) = 7 ^ 2 := by
-  rw [card_sup_of_inf_eq_bot (h.U_le_centralizer_E.trans (Subgroup.centralizer_le_normalizer _))
+  rw [ComponentClassification.AschbacherTheorem3.card_sup_of_le_normalizer (h.U_le_centralizer_E.trans (Subgroup.centralizer_le_normalizer _))
     h.E_inf_U, h.card_E, h.card_U]
   norm_num
 
@@ -136,7 +133,7 @@ theorem exists_mul_of_mem_P {x : G} (hx : x ∈ PP e u) :
     (h.U_le_centralizer_E.trans (Subgroup.centralizer_le_normalizer _))).mp hx
 
 theorem ρ_mem_normalizer_P : ρ ∈ Subgroup.normalizer ((PP e u : Subgroup G) : Set G) :=
-  mem_normalizer_sup h.ρ_mem_normalizer_E h.ρ_mem
+  mem_normalizer_sup' h.ρ_mem_normalizer_E h.ρ_mem
 
 theorem commutator_ρ_mem_U {x : G} (hx : x ∈ PP e u) :
     ρ * x * ρ⁻¹ * x⁻¹ ∈ Subgroup.zpowers u := by
@@ -233,7 +230,7 @@ theorem card_le_three {X : Subgroup G} (hXρ : X ⊓ Subgroup.centralizer ({ρ} 
     Subgroup.mem_centralizer_singleton_iff.mpr htρ
   have htN : t ∈ Subgroup.normalizer ((Subgroup.zpowers e : Subgroup G) : Set G) := by
     rw [← hXρ]
-    exact mem_normalizer_inf (hTX ht) (Subgroup.le_normalizer htC)
+    exact LocalAnalysis.WeakClosure81.seven_twelve_root_mem_normalizer_inf (hTX ht) (Subgroup.le_normalizer htC)
   have := Subgroup.mem_centralizer_iff.mp (h.normalizer_E htN) e (Subgroup.mem_zpowers e)
   exact Subgroup.mem_centralizer_singleton_iff.mpr this.symm
 
@@ -318,7 +315,7 @@ theorem normalizer_eq_sup {X : Subgroup G} (hX : IsPGroup 7 X)
     rw [hk, Nat.card_zpowers, h.orderOf_ρ]
     exact Nat.Coprime.pow_left _ (by norm_num)
   have hcard : Nat.card ↥(X ⊔ Subgroup.zpowers ρ) = Nat.card X * 3 := by
-    rw [card_sup_of_inf_eq_bot hR hinf, Nat.card_zpowers, h.orderOf_ρ]
+    rw [ComponentClassification.AschbacherTheorem3.card_sup_of_le_normalizer hR hinf, Nat.card_zpowers, h.orderOf_ρ]
   have hle : X ⊔ Subgroup.zpowers ρ ≤ N := sup_le Subgroup.le_normalizer hR
   have hNc := eq_three_pow_mul_seven_pow Nat.card_pos.ne' hp
   have h3 := h.factorization_three_le hρX hXρ

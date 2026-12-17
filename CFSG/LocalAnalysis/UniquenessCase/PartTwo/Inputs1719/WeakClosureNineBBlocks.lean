@@ -220,10 +220,10 @@ theorem sup_TB_eq_GB (i : Fin 4) : L01 ⊔ L02 ⊔ TB i = GB i := by
   simp only [Set.mem_ofPred_eq, List.mem_append, List.mem_cons, List.not_mem_nil,
     or_false] at hx
   rcases hx with (rfl | rfl | rfl | rfl) | hx
-  · exact mem_sup_left (mem_sup_left (subset_closure (by simp)))
-  · exact mem_sup_left (mem_sup_left (subset_closure (by simp)))
-  · exact mem_sup_left (mem_sup_right (subset_closure (by simp)))
-  · exact mem_sup_left (mem_sup_right (subset_closure (by simp)))
-  · exact mem_sup_right (mem_TB (List.mem_append_right _ hx))
+  · exact Subgroup.mem_sup_left (Subgroup.mem_sup_left (subset_closure (by simp)))
+  · exact Subgroup.mem_sup_left (Subgroup.mem_sup_left (subset_closure (by simp)))
+  · exact Subgroup.mem_sup_left (Subgroup.mem_sup_right (subset_closure (by simp)))
+  · exact Subgroup.mem_sup_left (Subgroup.mem_sup_right (subset_closure (by simp)))
+  · exact Subgroup.mem_sup_right (mem_TB (List.mem_append_right _ hx))
 
 end CFSG.LocalAnalysis.WeakClosure81.NGM

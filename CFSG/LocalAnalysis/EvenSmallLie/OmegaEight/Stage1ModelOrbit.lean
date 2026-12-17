@@ -1,6 +1,9 @@
 module
 
 public import CFSG.LocalAnalysis.EvenSmallLie.OmegaEight.Stage1ModelElts
+import CFSG.Mathlib.Data.Array
+import Certificates.Kernel.OmegaEight.ModelCert
+import CFSG.Shared.Mathlib.Algebra.Order.Ring.Nat
 
 public section
 
@@ -25,7 +28,7 @@ theorem inO_iff {z : ℕ} (hz : z < deg ε) :
   · intro h v hv e
     have hv' := vecBits_ne_zero hv
     have h1 := h (vecBits v - 1) (by have := vecBits_lt v; omega)
-    rw [Nat.sub_add_cancel (Nat.one_le_iff_ne_zero.2 hv'), psiT_eq ε (vecBits_lt v),
+    rw [Nat.sub_add_cancel (Nat.one_le_iff_ne_zero.2 hv'), CertificateChecks.KernelO8.psiT_eq ε (vecBits_lt v),
       (rep_psiM v).1.apply hz, e] at h1
     simp at h1
   · intro h y hy
@@ -34,7 +37,7 @@ theorem inO_iff {z : ℕ} (hz : z < deg ε) :
     have hv0 : toVec 6 (y + 1) ≠ 0 := fun h0 => by
       rw [h0, vecBits_zero] at hv
       omega
-    rw [psiT_eq ε hy1, ← hv, (rep_psiM _).1.apply hz]
+    rw [CertificateChecks.KernelO8.psiT_eq ε hy1, ← hv, (rep_psiM _).1.apply hz]
     have := h _ hv0
     simp only [bne_iff_ne, ne_eq]
     exact fun e => this (Fin.ext e)
@@ -74,7 +77,7 @@ theorem exists_psiM_apply {z : Fin (deg ε)} (hz : z ∈ Oset ε) :
     ∃ v, psiM ε v ⟨0, by have := one_le_deg ε; omega⟩ = z := by
   obtain ⟨y, hy, e⟩ := (oSet_parts ε).2.2.1 z.val z.2 ((mem_Oset_iff_inOT z.2).1 hz)
   refine ⟨toVec 6 y, Fin.ext ?_⟩
-  rw [psiT_eq ε hy, ← vecBits_toVec hy, (rep_psiM _).1.apply (by have := one_le_deg ε; omega)] at e
+  rw [CertificateChecks.KernelO8.psiT_eq ε hy, ← vecBits_toVec hy, (rep_psiM _).1.apply (by have := one_le_deg ε; omega)] at e
   exact e
 
 theorem apply_mem_Oset {g : Equiv.Perm (Fin (deg ε))} (hg : g ∈ normalizer (QMm ε : Set _))
@@ -116,10 +119,6 @@ theorem maskOf_iff {g : Array ℕ} {G : Equiv.Perm (Fin (deg ε))}
   rw [maskOf_get g hz, Set.mem_smul_set_iff_inv_smul_mem, Equiv.Perm.smul_def, hG.apply hz,
     ← mem_Oset_iff_inOT]
 
-theorem map_getElem! {α β : Type*} [Inhabited α] [Inhabited β] (f : α → β) (a : Array α) {i : ℕ}
-    (hi : i < a.size) : (a.map f)[i]! = f a[i]! := by
-  rw [getElem!_pos _ i (by simpa using hi), Array.getElem_map, getElem!_pos a i hi]
-
 theorem smul_Oset_injective {i j : ℕ} (hi : i < nOrb ε) (hj : j < nOrb ε)
     {Gi Gj : Equiv.Perm (Fin (deg ε))} (hGi : Rep (deg ε) (invCand (deg ε) (oOrbitW ε)[i]!) Gi⁻¹)
     (hGj : Rep (deg ε) (invCand (deg ε) (oOrbitW ε)[j]!) Gj⁻¹) (e : Gi • Oset ε = Gj • Oset ε) :
@@ -131,7 +130,7 @@ theorem smul_Oset_injective {i j : ℕ} (hi : i < nOrb ε) (hj : j < nOrb ε)
         Rep (deg ε) (invCand (deg ε) (oOrbitW ε)[j]!) Gj⁻¹ → Gi • Oset ε ≠ Gj • Oset ε := by
     intro i j hi hji Gi Gj hGi hGj e
     obtain ⟨z, hz, hne⟩ := (oSet_parts ε).2.2.2.2.2 i (by omega) j hji
-    rw [map_getElem! _ _ (by omega), map_getElem! _ _ (by omega)] at hne
+    rw [getElem!_map_of_lt _ _ (by omega), getElem!_map_of_lt _ _ (by omega)] at hne
     apply hne
     rw [Bool.eq_iff_iff, maskOf_iff hGi hz, maskOf_iff hGj hz, e]
   rcases lt_trichotomy i j with h | h | h

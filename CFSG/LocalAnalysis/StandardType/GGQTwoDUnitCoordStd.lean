@@ -88,7 +88,7 @@ theorem ggQTwoDUnit_endo_scalar {m : ℕ} (hm : 4 ≤ m) (T : DVec m →+ DVec m
         rw [dPerm_apply, hσi, ← hw] at hk
         exact hk
       rw [hk']
-      simp only [hw_eq, map_add, map_smul, dPerm_apply, hσi, qtwoDB32_dPerm_const]
+      simp only [hw_eq, map_add, map_smul, dPerm_apply, hσi, qtwoDRMStab_dPerm_const]
       funext j
       simp only [Pi.add_apply, Pi.smul_apply, smul_eq_mul]
       ring
@@ -149,11 +149,11 @@ theorem ggQTwoDUnit_perm_standard {m : ℕ} (hm : 5 ≤ m)
     have hπab : π₀ a ≠ π₀ b := fun h => hab (π₀.injective h)
     have hpair := qtwoDB32_pair_eq_of_swap_eq hab' hπab hswap
     have hconj : φ' (Equiv.swap a b) = qtwoDB32_dTauZ m (qtwoDB32_dSgn sgn) a b := by
-      rw [hφ', heq, qtwoDB32_dPerm_inv]
+      rw [hφ', heq, plh_dPerm_inv]
       have h2 : dPerm m π₀⁻¹ * dTau m sgn a' b' * dPerm m π₀ =
           dTau m sgn (π₀⁻¹ a') (π₀⁻¹ b') := by
         have h3 := dPerm_conj_dTau m π₀⁻¹ sgn a' b'
-        simpa only [qtwoDB32_dPerm_inv, inv_inv] using h3
+        simpa only [plh_dPerm_inv, inv_inv] using h3
       rw [h2, qtwoDB32_dTauZ_dSgn]
       rcases hpair with ⟨hpa, hpb⟩ | ⟨hpa, hpb⟩
       · rw [hpa, hpb, show π₀⁻¹ (π₀ a) = a from Equiv.symm_apply_apply π₀ a,
@@ -239,7 +239,7 @@ theorem ggQTwoDUnit_perm_standard {m : ℕ} (hm : 5 ≤ m)
   set D : DVec m ≃ₗ[ZMod 3] DVec m := ZS.diagMap 3 (dBasis m) du with hD_def
   have hD_apply : ∀ i, D (dBasis m i) = t i • dBasis m i := by
     intro i
-    rw [hD_def, ZS.diagMap_apply_basis]
+    rw [hD_def, ZS.wMon_diagMap_apply]
     rw [show du i = qtwoDB32_unitOfSign (t i) from rfl, qtwoDB32_unitOfSign_val (ht i)]
   have hD_inv_apply : ∀ i, D⁻¹ (dBasis m i) = t i • dBasis m i := by
     intro i
@@ -290,7 +290,7 @@ theorem ggQTwoDUnit_perm_standard {m : ℕ} (hm : 5 ≤ m)
     exact hD_conj a b hab
   refine ⟨D * (dPerm m π₀)⁻¹, π₀⁻¹, fun i => t (π₀⁻¹ i), fun i => ht (π₀⁻¹ i), ?_, ?_⟩
   · intro i
-    rw [mul_apply_eq_comp, qtwoDB32_dPerm_inv, dPerm_apply, hD_apply]
+    rw [mul_apply_eq_comp, plh_dPerm_inv, dPerm_apply, hD_apply]
   · intro σ
     have h := congrArg (fun F : Equiv.Perm (Fin m) →* (DVec m ≃ₗ[ZMod 3] DVec m) =>
       F σ) hF

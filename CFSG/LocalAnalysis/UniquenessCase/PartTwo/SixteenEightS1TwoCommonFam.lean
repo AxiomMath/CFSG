@@ -16,6 +16,9 @@ public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenSeven10Case2Ord
 import CFSG.LocalAnalysis.ComponentClassification.FooteLitCF23L52
 import CFSG.LieType.ChevTwo.Orthogonal
 public import CFSG.Quasithin.Background.F918V2GDA
+import CFSG.Mathlib.GroupTheory.GroupAction.Iwasawa
+import CFSG.Shared.LocalAnalysis.ComponentInitial.LinearCoverModel_2
+import CFSG.Shared.Mathlib.GroupTheory.IsPerfect
 
 public section
 
@@ -27,24 +30,6 @@ open scoped commutatorElement
 
 section Generic
 
-private theorem s16e_two_perfect_of_commutator_top {Γ : Type*} [Group Γ] {S : Subgroup Γ}
-    (h : _root_.commutator ↥S = ⊤) : ⁅S, S⁆ = S :=
-  Subgroup.isPerfect_iff.1 (Group.isPerfect_def.2 h)
-
-private theorem s16e_two_perfect_of_simple {Γ : Type*} [Group Γ] {S : Subgroup Γ}
-    (hS : IsSimpleGroup ↥S) (hnp : ¬ (Nat.card ↥S).Prime) : ⁅S, S⁆ = S := by
-  apply s16e_two_perfect_of_commutator_top
-  have := hS
-  rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal (_root_.commutator ↥S) with h | h
-  · exfalso
-    have : IsMulCommutative ↥S := ⟨⟨fun a b => by
-      have hc : ⁅a, b⁆ ∈ _root_.commutator ↥S :=
-        Subgroup.commutator_mem_commutator (Subgroup.mem_top a) (Subgroup.mem_top b)
-      rw [h, Subgroup.mem_bot, commutatorElement_eq_one_iff_mul_comm] at hc
-      exact hc⟩⟩
-    exact hnp (Group.is_simple_iff_prime_card.mp hS)
-  · exact h
-
 private theorem s16e_two_not_prime_of_two_pow_dvd {N : ℕ} (h : 2 ^ 7 ∣ N) : ¬ N.Prime := by
   intro hp
   have h2 : 2 ∣ N := (dvd_pow_self 2 (by norm_num)).trans h
@@ -52,7 +37,7 @@ private theorem s16e_two_not_prime_of_two_pow_dvd {N : ℕ} (h : 2 ^ 7 ∣ N) : 
   subst hN
   exact absurd (Nat.le_of_dvd (by norm_num) h) (by norm_num)
 
-private theorem s16e_two_card_inner {S : Type} [Group S] (hz : Subgroup.center S = ⊥) :
+public theorem s16e_two_card_inner {S : Type} [Group S] (hz : Subgroup.center S = ⊥) :
     Nat.card (CFSG.ComponentClassification.OuterAutomorphisms.inner S) = Nat.card S := by
   have hinj : Function.Injective (MulAut.conj : S →* MulAut S) := by
     rw [← MonoidHom.ker_eq_bot_iff, eq_bot_iff]
@@ -70,48 +55,6 @@ private theorem s16e_two_card_inner {S : Type} [Group S] (hz : Subgroup.center S
     exact hxc
   unfold CFSG.ComponentClassification.OuterAutomorphisms.inner
   exact (Nat.card_congr (MonoidHom.ofInjective hinj).toEquiv).symm
-
-theorem s16e_two_card_mulAut_dvd {S : Type} [Group S] {k : ℕ} (hz : Subgroup.center S = ⊥)
-    (hk : Nat.card (Outer S) ∣ k) : Nat.card (MulAut S) ∣ k * Nat.card S := by
-  have h := Subgroup.card_eq_card_quotient_mul_card_subgroup
-    (CFSG.ComponentClassification.OuterAutomorphisms.inner S)
-  rw [h, s16e_two_card_inner hz]
-  exact Nat.mul_dvd_mul_right hk _
-
-theorem s16e_two_card_aut_dvd_of_le {S : Type} [Group S] [Finite S]
-    (hz : Subgroup.center S = ⊥) (h : Nat.card (MulAut S) ≤ 2 * Nat.card S) :
-    Nat.card (MulAut S) ∣ 2 * Nat.card S := by
-  have : Finite (MulAut S) := Finite.of_injective (fun f : MulAut S => (f : S → S))
-    DFunLike.coe_injective
-  obtain ⟨d, hd⟩ := Subgroup.card_subgroup_dvd_card
-    (CFSG.ComponentClassification.OuterAutomorphisms.inner S)
-  rw [s16e_two_card_inner hz] at hd
-  have hSpos : 0 < Nat.card S := Nat.card_pos
-  have hApos : 0 < Nat.card (MulAut S) := Nat.card_pos
-  have hd2 : d ≤ 2 := by
-    rw [hd] at h
-    exact Nat.le_of_mul_le_mul_left (by linarith) hSpos
-  have hd0 : d ≠ 0 := by
-    rintro rfl
-    rw [mul_zero] at hd
-    omega
-  rw [hd]
-  rcases (by omega : d = 1 ∨ d = 2) with rfl | rfl
-  · exact ⟨2, by ring⟩
-  · exact ⟨1, by ring⟩
-
-private theorem s16e_two_center_bot_of_simple {X : Type} [Group X] (hS : IsSimpleGroup X)
-    (hnp : ¬ (Nat.card X).Prime) : Subgroup.center X = ⊥ := by
-  have := hS
-  rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal (Subgroup.center X) with h | h
-  · exact h
-  · exfalso
-    have : IsMulCommutative X := ⟨⟨fun a b => by
-      have ha : a ∈ Subgroup.center X := by
-        rw [h]
-        exact Subgroup.mem_top a
-      exact (Subgroup.mem_center_iff.1 ha b).symm⟩⟩
-    exact hnp (Group.is_simple_iff_prime_card.mp hS)
 
 private theorem s16e_two_no_cube {N : ℕ} (S : Finset ℕ) (hN : N ≠ 0) (hS : N.primeFactors = S)
     (hS' : ∀ p ∈ S, p = 2 ∨ p = 3 ∨ ¬ p ^ 3 ∣ N) :
@@ -154,8 +97,8 @@ theorem s16e_two_fam_alt (D : Data G) {V₀ V L : Subgroup G} (hV : IsElemAbelia
     s16e_two_Fam D V₀ V L hV (fun H U Z => AlternatingNatural H U Z n) where
   natFacts := ⟨fun _J hJ => s16c167_mem_irrSet_alt hn5 hJ,
     fun _J hJ => s16c167_cfg2_fix_alt hn5 hJ, fun _J hJ => s16c167_endUnits_alt hn5 hJ⟩
-  simple := s16c167_cfg2_simple_alt hn5 hA
-  perfect := s16e_two_perfect_of_commutator_top (s16c1610_commutator_of_isAlt hn5 hA)
+  simple := UCK.K332Route.isSimpleGroup_of_isAlt hn5 hA
+  perfect := commutator_self_eq_of_commutator_eq_top (s16c1610_commutator_of_isAlt hn5 hA)
   sum := hsum
 
 theorem s16e_two_fam_ln (D : Data G) {V₀ V L : Subgroup G} (hV : IsElemAbelian 2 V) {m : ℕ}
@@ -167,7 +110,7 @@ theorem s16e_two_fam_ln (D : Data G) {V₀ V L : Subgroup G} (hV : IsElemAbelian
     fun J hJ => s16c167_inf_fixV_eq_bot_of_binaryNaturalSL (by omega) hJ,
     fun J hJ => s16c167_endUnits_ln hm3 hJ⟩
   simple := s16c167_cfg2_simple_ln hLm
-  perfect := s16e_two_perfect_of_simple (s16c167_cfg2_simple_ln hLm)
+  perfect := Sporadic.HNOddCore.sub_perfect_of_simple (s16c167_cfg2_simple_ln hLm)
     (s16e_two_ln_not_prime hm3 hLm)
   sum := hsum
 
@@ -180,7 +123,7 @@ theorem s16e_two_fam_sp (D : Data G) {V₀ V L : Subgroup G} (hV : IsElemAbelian
     fun J hJ => s16c167_cfg2_fix_sp (by norm_num) hJ,
     fun J hJ => s15k_abs_endUnits_sp (by norm_num) hJ⟩
   simple := s16c167_cfg2_simple_sp hSp
-  perfect := s16e_two_perfect_of_simple (s16c167_cfg2_simple_sp hSp)
+  perfect := Sporadic.HNOddCore.sub_perfect_of_simple (s16c167_cfg2_simple_sp hSp)
     (s16e_two_not_prime_of_two_pow_dvd (s15k_pord_sp (by norm_num) hSp))
   sum := hsum
 
@@ -198,10 +141,10 @@ theorem s16e_two_fam_om (D : Data G) {V₀ V L : Subgroup G} (hV : IsElemAbelian
     · exact s16c167_cfg2_simple_omegaMinus_eight hO
   perfect := by
     rcases hn with rfl | rfl
-    · refine s16e_two_perfect_of_simple (s16c1_isSimpleGroup_of_isOmegaMinus_six hO) ?_
+    · refine Sporadic.HNOddCore.sub_perfect_of_simple (s16c1_isSimpleGroup_of_isOmegaMinus_six hO) ?_
       rw [(s15k_six_om6 hO).1]
       norm_num
-    · exact s16e_two_perfect_of_simple (s16c167_cfg2_simple_omegaMinus_eight hO)
+    · exact Sporadic.HNOddCore.sub_perfect_of_simple (s16c167_cfg2_simple_omegaMinus_eight hO)
         (s16e_two_not_prime_of_two_pow_dvd (s15k_pord_omega_minus (by norm_num) hO))
   sum := hsum
 
@@ -265,7 +208,7 @@ theorem s16e_two_alt6_card_aut_dvd {X : Type} [Group X] (hA : UC22.IsAlt X 6) :
     rw [s15k_six_alt_card hA (by norm_num)]
     norm_num [Nat.factorial]
   have hz : Subgroup.center X = ⊥ :=
-    s16e_two_center_bot_of_simple (s16c167_cfg2_simple_alt (by norm_num) hA)
+    s16e_two_center_bot_of_simple (UCK.K332Route.isSimpleGroup_of_isAlt (by norm_num) hA)
       (by rw [hcard]; norm_num)
   obtain ⟨e⟩ := hA
   have hout : Nat.card (Outer X) ∣ 4 := by
@@ -274,7 +217,7 @@ theorem s16e_two_alt6_card_aut_dvd {X : Type} [Group X] (hA : UC22.IsAlt X 6) :
     · rw [h2]
       norm_num
     · rw [h4]
-  have h := s16e_two_card_mulAut_dvd hz hout
+  have h := s16t3_card_mulAut_dvd_of_outer hz hout
   rwa [hcard] at h
 
 theorem s16e_two_alt6_not_cube_aut {X : Type} [Group X] (hA : UC22.IsAlt X 6) :
@@ -403,12 +346,12 @@ theorem s16e_two_ln_card_cases {X : Type} [Group X] {m : ℕ} (hm3 : 3 ≤ m) (h
   rcases (by omega : m = 3 ∨ m = 4 ∨ m = 5) with rfl | rfl | rfl
   · exact Or.inl ((s15k_pord_ln hm3 h).1 rfl)
   · exact Or.inr (Or.inl ((s15k_pord_ln hm3 h).2.1 rfl))
-  · exact Or.inr (Or.inr (CFSG.ComponentClassification.GSThmB.CF23I.card_of_lieModel_L52 h))
+  · exact Or.inr (Or.inr (H13.S127.card_of_lieModel_psl_five_two h))
 
 theorem s16e_two_ln_card_outer_five {X : Type} [Group X] (h : IsLn X 5 1) :
     Nat.card (Outer X) ∣ 2 := by
   obtain ⟨K, hF, hFin, hK, ⟨e⟩⟩ :=
-    CFSG.RankThree.PartOne.AUTSL.exists_projectiveSL_equiv_of_lieModel h
+    ComponentInitial.LinearCover.exists_mulEquiv_projectiveSL_of_lieModel h
   let : Field K := hF
   have hK2 : Nat.card K = 2 := by simpa using hK
   obtain ⟨hfin, hle⟩ := CFSG.SeitzReduction.SeitzQ2.card_outer_le_two_of_mulEquiv_PSL_two
@@ -425,9 +368,9 @@ theorem s16e_two_ln_card_aut_dvd {X : Type} [Group X] {m : ℕ} (hm3 : 3 ≤ m) 
   have : Finite X := Nat.finite_of_card_ne_zero (by
     rcases s16e_two_ln_card_cases hm3 hm5 h with h | h | h <;> rw [h] <;> norm_num)
   rcases (by omega : m = 3 ∨ m = 4 ∨ m = 5) with rfl | rfl | rfl
-  · exact s16e_two_card_aut_dvd_of_le hz (s15k_six_l3 h).2
-  · exact s16e_two_card_aut_dvd_of_le hz (s15k_six_l4 h).2
-  · exact s16e_two_card_mulAut_dvd hz (s16e_two_ln_card_outer_five h)
+  · exact CFSG.LocalAnalysis.UniquenessCase.PartTwo.s16t3_card_mulAut_dvd_two hz (s15k_six_l3 h).2
+  · exact CFSG.LocalAnalysis.UniquenessCase.PartTwo.s16t3_card_mulAut_dvd_two hz (s15k_six_l4 h).2
+  · exact s16t3_card_mulAut_dvd_of_outer hz (s16e_two_ln_card_outer_five h)
 
 theorem s16e_two_ln_not_cube {X : Type} [Group X] {m : ℕ} (hm3 : 3 ≤ m) (hm5 : m ≤ 5)
     (h : IsLn X m 1) : ¬ 3 ^ 3 ∣ Nat.card (MulAut X) := by
@@ -523,8 +466,8 @@ theorem s16e_two_om_card_aut_dvd {X : Type} [Group X] {n : ℕ} (hn : n = 6 ∨ 
   have hz := s16e_two_om_center_bot hn h
   rcases hn with rfl | rfl
   · have : Finite X := Nat.finite_of_card_ne_zero (by rw [(s15k_six_om6 h).1]; norm_num)
-    exact s16e_two_card_aut_dvd_of_le hz (s15k_six_om6 h).2
-  · exact s16e_two_card_mulAut_dvd hz (s16e_two_om_card_outer_eight h)
+    exact CFSG.LocalAnalysis.UniquenessCase.PartTwo.s16t3_card_mulAut_dvd_two hz (s15k_six_om6 h).2
+  · exact s16t3_card_mulAut_dvd_of_outer hz (s16e_two_om_card_outer_eight h)
 
 theorem s16e_two_om_card_aut_le {X : Type} [Group X] {n : ℕ} (hn : n = 6 ∨ n = 8)
     (h : IsOmegaMinus X n 1) : Nat.card (MulAut X) ≤ 2 * Nat.card X := by

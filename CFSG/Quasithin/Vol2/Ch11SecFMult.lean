@@ -4,6 +4,7 @@ public import CFSG.Quasithin.Vol2.Ch11StatementsInputsAS3
 public import CFSG.Quasithin.Background.B2FactorizationResidual
 public import CFSG.Quasithin.Vol2.Ch11SecDFacts
 public import CFSG.Quasithin.Vol2.Ch11SecFGroup
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -14,21 +15,15 @@ open scoped commutatorElement
 
 variable {G : Type} [Group G] [Finite G] {T L I : Subgroup G} {n : ℕ}
 
-omit [Finite G] in
-theorem commutator_pCoreOf_le (L : Subgroup G) : ⁅pCoreOf 2 L, L⁆ ≤ pCoreOf 2 L :=
-  (commutator_le_inf_of_le_normalizer
-    ((CFSG.LieType.BorelTits.pCoreOf_le 2 L).trans Subgroup.le_normalizer)
-    (CFSG.LieType.BorelTits.le_normalizer_pCoreOf 2 L)).trans inf_le_left
-
 theorem pCoreOf_eq_commutator (h13 : ASInputs.AS_I_1_3_Sp4)
     (hset : SecD.NatSetting11 G T L I n) (hk : KindSp4 L (fsuV T I) n) :
     pCoreOf 2 L = ⁅pCoreOf 2 L, L⁆ := by
-  refine le_antisymm ?_ (commutator_pCoreOf_le L)
+  refine le_antisymm ?_ (ASVolI.burnsideC6h_c63_commutator_le_pCore L)
   have h1n : 2 ≤ n := hset.one_lt
   obtain ⟨F, _, _, hF, ⟨e⟩⟩ := hk
   obtain ⟨q⟩ := hset.quot
   set C : Subgroup G := ⁅pCoreOf 2 L, L⁆ with hCdef
-  have hCL : C ≤ L := (commutator_pCoreOf_le L).trans (CFSG.LieType.BorelTits.pCoreOf_le 2 L)
+  have hCL : C ≤ L := (ASVolI.burnsideC6h_c63_commutator_le_pCore L).trans (CFSG.LieType.BorelTits.pCoreOf_le 2 L)
   set N : Subgroup ↥L := C.subgroupOf L with hNdef
   have hNn : N.Normal := by
     refine ⟨fun x hx l => ?_⟩
@@ -36,7 +31,7 @@ theorem pCoreOf_eq_commutator (h13 : ASInputs.AS_I_1_3_Sp4)
     have hLC : L ≤ Subgroup.normalizer (C : Set G) := by
       rw [hCdef]
       exact (le_sup_right : L ≤ pCoreOf 2 L ⊔ L).trans
-        (A3.sup_le_normalizer_commutator (pCoreOf 2 L) L)
+        (ProperTwoGeneratedCore.LocalCriterionProperHull.properHull_commutator_normalized (pCoreOf 2 L) L)
     exact (Subgroup.mem_normalizer_iff.mp (hLC l.2) x).mp hx
   set P : Subgroup ↥L := CFSG.pCore 2 ↥L with hPdef
   have hP : (pCoreOf 2 L).subgroupOf L = P := by
@@ -47,7 +42,7 @@ theorem pCoreOf_eq_commutator (h13 : ASInputs.AS_I_1_3_Sp4)
     rw [← hP]
     intro x hx
     rw [Subgroup.mem_subgroupOf] at hx ⊢
-    exact commutator_pCoreOf_le L hx
+    exact ASVolI.burnsideC6h_c63_commutator_le_pCore L hx
   let φ₀ : ↥L ⧸ N →* ↥L ⧸ P := QuotientGroup.map N P (MonoidHom.id _) hNP
   let φ : ↥L ⧸ N →* ↥(CFSG.Assembly.LowTwoRank.StatedSp 2 F) :=
     (e.toMonoidHom.comp q.toMonoidHom).comp φ₀

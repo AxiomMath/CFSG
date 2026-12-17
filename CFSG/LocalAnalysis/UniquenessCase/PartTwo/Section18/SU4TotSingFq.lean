@@ -2,6 +2,7 @@ module
 
 public import CFSG.ClassicalGroups.Unitary.Form
 import CFSG.LocalAnalysis.RankThreeUC.AGL81S16RankFix
+import CFSG.Mathlib.Order.Hom.PowersetCard
 
 public section
 
@@ -104,21 +105,6 @@ private lemma B_T1J1_vanishes_span (hσ : IsUnitaryInvolution σ) (h2 : (2 : F) 
     exact hspanSnd x hx b hb
   exact hle ha
 
-private lemma two_le_two_pow_T1J1 (hF : Nat.card F = (2 ^ n) ^ 2) : 2 ≤ 2 ^ n := by
-  have : Fintype F := Fintype.ofFinite F
-  have hcardF : 1 < Nat.card F := by
-    rw [Nat.card_eq_fintype_card]
-    exact Fintype.one_lt_card
-  have h1 : 1 ≤ 2 ^ n := Nat.one_le_two_pow
-  by_contra h
-  have hle : 2 ^ n ≤ 1 := by omega
-  have hone : 2 ^ n = 1 := le_antisymm hle h1
-  have hcard : Nat.card F = 1 := by
-    calc Nat.card F = (2 ^ n) ^ 2 := hF
-      _ = 1 ^ 2 := by rw [hone]
-      _ = 1 := by norm_num
-  omega
-
 omit [Finite F] in
 private lemma card_fixedField_T1J1 (hσ : IsUnitaryInvolution σ) (h2 : (2 : F) = 0)
     (hF : Nat.card F = (2 ^ n) ^ 2) :
@@ -133,7 +119,7 @@ private lemma card_fixedField_T1J1 (hσ : IsUnitaryInvolution σ) (h2 : (2 : F) 
 private lemma finrank_vec_T1J1 (hσ : IsUnitaryInvolution σ) (h2 : (2 : F) = 0)
     (hF : Nat.card F = (2 ^ n) ^ 2) :
     Module.finrank ↥(fixedField_T1J1 σ) (Fin 4 → F) = 8 := by
-  have hbase : 2 ≤ 2 ^ n := two_le_two_pow_T1J1 hF
+  have hbase : 2 ≤ 2 ^ n := two_le_two_pow_of_card hF
   have h := Module.natCard_eq_pow_finrank (K := ↥(fixedField_T1J1 σ)) (V := Fin 4 → F)
   rw [card_fixedField_T1J1 hσ h2 hF, Nat.card_fun, hF, Nat.card_fin, ← pow_mul] at h
   norm_num at h

@@ -98,7 +98,7 @@ theorem exists_d_mem_K (h45 : Sec4.Item4_5) (C : Cfg611 G A c L E T d S K)
       QuotientGroup.eq] at h1
     have h2 : (((K.normalizerMonoidHom ⟨a, hAK ha⟩ y₀)⁻¹ * y₀ : K) : G) ∈
         inSubgroup (aschbacherSolvableCore 3) K := ⟨_, h1, rfl⟩
-    rw [Subgroup.coe_mul, Subgroup.coe_inv, normalizerMonoidHom_apply_coe] at h2
+    rw [Subgroup.coe_mul, Subgroup.coe_inv, StandardType.GGRootNorm.coe_normalizerMonoidHom] at h2
     have h3 : (y₀ : G)⁻¹ * (a * (y₀ : G) * a⁻¹) ∈ inSubgroup (aschbacherSolvableCore 3) K := by
       have e : (y₀ : G)⁻¹ * (a * (y₀ : G) * a⁻¹) =
           ((a * (y₀ : G) * a⁻¹)⁻¹ * (y₀ : G))⁻¹ := by
@@ -130,7 +130,7 @@ theorem exists_d_mem_K (h45 : Sec4.Item4_5) (C : Cfg611 G A c L E T d S K)
   have hyC : y ∈ thetaQuotCentralizer K := by
     rw [Sec12.mem_thetaQuotCentralizer_iff_thetaBarAct (hAK hyA), Sec12.thetaBarAct_of_mem hyK,
       hy'mk]
-    exact Sec12.conj_eq_one_of_mem_center hyZ
+    exact LocalAnalysis.GLTheoremB.MovingAround.Lemma123.conj_eq_one_of_mem_center hyZ
   have hyc : y ∈ A ⊓ thetaQuotCentralizer K := ⟨hyA, hyC⟩
   rw [C.cent_K] at hyc
   have hy_ne : y ≠ 1 := by

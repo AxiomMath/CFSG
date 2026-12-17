@@ -52,7 +52,7 @@ theorem isPGroup_two_centralizer_genFittingFStar (hO : oddCore X = ⊥) :
   have hnil : Group.IsNilpotent Z := inferInstance
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   exact isPGroup_of_nilpotent_normal Z normal_centralizer_genFittingFStar hnil
-    (by rw [← QuaternionStructure.oddCore_eq_pPrimeCore_two]; exact hO)
+    (by rw [← ComponentClassification.BMCase.gmat_oddCore_eq_pPrimeCore_two]; exact hO)
 
 @[expose] def autFixSubgroup (η : MulAut X) : Subgroup X where
   carrier := {y | η y = y}
@@ -125,7 +125,7 @@ theorem isPGroup_two_genFittingFitting (hO : oddCore X = ⊥) :
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   have : Group.IsNilpotent (genFittingFitting X) := genFittingFitting_isNilpotent
   exact isPGroup_of_nilpotent_normal _ genFittingFitting_normal this
-    (by rw [← QuaternionStructure.oddCore_eq_pPrimeCore_two]; exact hO)
+    (by rw [← ComponentClassification.BMCase.gmat_oddCore_eq_pPrimeCore_two]; exact hO)
 
 theorem layer_commutes_fitting {e p : X} (he : e ∈ genFittingLayer X)
     (hp : p ∈ genFittingFitting X) : e * p = p * e := by
@@ -188,11 +188,6 @@ theorem exists_inner_of_fixes_fitting_inner_layer (hO : oddCore X = ⊥) (δ : M
 end Main
 
 section OddKernel
-
-theorem oddCore_characteristic_of_finite (X : Type*) [Group X] [Finite X] :
-    (oddCore X).Characteristic := by
-  rw [QuaternionStructure.oddCore_eq_pPrimeCore_two]
-  infer_instance
 
 theorem odd_natCard_comap_of_odd_ker {A B : Type*} [Group A] [Group B] [Finite A] (f : A →* B)
     (hker : Odd (Nat.card f.ker)) (K : Subgroup B) (hK : Odd (Nat.card K)) :

@@ -4,6 +4,11 @@ public import CFSG.CharacterTheory.Semidihedral.Local.LocalNormalizerQuotients
 public import CFSG.CharacterTheory.Semidihedral.Local.FourQuaternionFusion
 public import CFSG.CharacterTheory.Semidihedral.Local.DerivedInvolutionsConjugate
 public import CFSG.CharacterTheory.Semidihedral.Local.DerivedOrderFourConjugate
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Quaternion
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.SetTheory.Cardinal.Finite
 
 public section
 
@@ -44,7 +49,7 @@ theorem card_normalizerMonoidHom_range_map_conj [Finite G] (T : Subgroup G) (g :
     intro H
     have h := Subgroup.card_eq_card_quotient_mul_card_subgroup H.normalizerMonoidHom.ker
     rw [Nat.card_congr (QuotientGroup.quotientKerEquivRange _).toEquiv,
-      Subgroup.normalizerMonoidHom_ker, card_subgroupOf_eq,
+      Subgroup.normalizerMonoidHom_ker, Monster.B.TwoA.Fischer.natCard_subgroupOf,
       inf_eq_left.mpr (Subgroup.centralizer_le_normalizer _)] at h
     exact h
   have hN : Nat.card (Subgroup.normalizer
@@ -61,12 +66,6 @@ theorem card_normalizerMonoidHom_range_map_conj [Finite G] (T : Subgroup G) (g :
   have hpos : 0 < Nat.card (Subgroup.centralizer (T : Set G)) := Nat.card_pos
   exact Nat.eq_of_mul_eq_mul_right hpos (h1.symm.trans h2)
 
-theorem map_subtype_map_conj (K : Subgroup G) (P : Subgroup K) (a : K) :
-    (P.map (MulAut.conj a).toMonoidHom).map K.subtype =
-      (P.map K.subtype).map (MulAut.conj (a : G)).toMonoidHom := by
-  rw [Subgroup.map_map, Subgroup.map_map]
-  congr 1
-
 variable {n : ℕ} (hn : 4 ≤ n) (S : Sylow 2 G) (f : SemidihedralGroup n ≃* S)
 
 include hn f in
@@ -78,7 +77,7 @@ theorem kleinFour_conj_in_sylow (V W : Subgroup G) (hV : V ≤ S) (hW : W ≤ S)
     isKleinFour_of_mulEquiv (Subgroup.subgroupOfEquivOfLe hW).symm
   obtain ⟨g, -, hg⟩ := kleinFour_conj hn f (V.subgroupOf S) (W.subgroupOf S)
   refine ⟨g, g.2, ?_⟩
-  rw [← Subgroup.map_subgroupOf_eq_of_le hW, hg, map_subtype_map_conj,
+  rw [← Subgroup.map_subgroupOf_eq_of_le hW, hg, map_conj_map_subtype,
     Subgroup.map_subgroupOf_eq_of_le hV]
 
 include hn f in
@@ -91,7 +90,7 @@ theorem quaternionEight_conj_in_sylow (Q Q' : Subgroup G) (hQ : Q ≤ S) (hQ' : 
   obtain ⟨g, -, hg⟩ := hconj (Q.subgroupOf S) (Q'.subgroupOf S)
     ⟨(Subgroup.subgroupOfEquivOfLe hQ).trans e⟩ ⟨(Subgroup.subgroupOfEquivOfLe hQ').trans e'⟩
   refine ⟨g, g.2, ?_⟩
-  rw [← Subgroup.map_subgroupOf_eq_of_le hQ', hg, map_subtype_map_conj,
+  rw [← Subgroup.map_subgroupOf_eq_of_le hQ', hg, map_conj_map_subtype,
     Subgroup.map_subgroupOf_eq_of_le hQ]
 
 end Conjugates
@@ -137,10 +136,6 @@ theorem eq_of_involutions_of_quaternionEight {Q : Subgroup G} (e : Q ≃* Quater
     · exact absurd (congrArg Subtype.val (e.injective (h.trans (map_one e).symm))) hc1
     · exact h
   exact congrArg Subtype.val (e.injective ((key a ha ha2 ha1).trans (key b hb hb2 hb1).symm))
-
-theorem orderOf_conj_inv (h y : G) : orderOf (h⁻¹ * y * h) = orderOf y := by
-  have h1 := MulEquiv.orderOf_eq (MulAut.conj h⁻¹) y
-  simpa only [MulAut.conj_apply, inv_inv] using h1
 
 end Elementary
 

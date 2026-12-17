@@ -5,6 +5,7 @@ public import CFSG.LocalAnalysis.ComponentClassification.BurgoyneE2TwE7CoreRows
 public import CFSG.LocalAnalysis.ComponentClassification.HarrisLit82T1F3ThetaExc
 public import CFSG.LocalAnalysis.ComponentClassification.BurgoyneE2E7Field
 public import CFSG.LocalAnalysis.ComponentClassification.BurgoyneE2E7Split
+import CFSG.Mathlib.Order.Hom.PowersetCard
 
 public noncomputable section
 
@@ -74,7 +75,7 @@ theorem oddCoreExp_E7_t7 {K : Type} [Field K] [Finite K] {p f : ℕ} (hp : p.Pri
   have he : e ^ (Nat.card K - 1) = 1 := by
     funext i
     rw [Pi.pow_apply, Pi.one_apply]
-    exact PSL.units_pow_card_sub_one (e i)
+    exact GroupTheory.WeirSylow.units_pow_card_sub_one (e i)
   rw [← map_pow, he, map_one]
 
 theorem burgRowExp_E7_split {K : Type} [Field K] [Finite K] {p f : ℕ} (hp : p.Prime)

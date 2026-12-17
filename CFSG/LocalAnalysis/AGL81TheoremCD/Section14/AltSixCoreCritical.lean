@@ -6,6 +6,8 @@ import CFSG.GH74.GLS.Stage2.Signalizer.L53Basic
 import CFSG.LocalAnalysis.AGL81TheoremCD.Section14.AltSixCoreClassTwo
 import CFSG.RankThree.PartTwo.Sec13.Item135CritProof
 import TauCeti.GroupTheory.OrderOfElement.PPart
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
 
 public section
 
@@ -108,10 +110,10 @@ private theorem normalizer_le_normalizer_inf_centralizer {R : Subgroup G} {Ω : 
       normalizer ((Ω.map R.subtype ⊓ centralizer (Ω.map R.subtype : Set G) : Subgroup G) :
         Set G) := by
   have : Ω.Characteristic := hchar
-  have hZeq := map_center_subtype_eq_inf_centralizer (Ω.map R.subtype)
+  have hZeq := center_map_subtype_eq_inf_centralizer (Ω.map R.subtype)
   rw [← hZeq]
-  exact (CFSG.normalizer_le_normalizer_image_of_characteristic R Ω).trans
-    (CFSG.normalizer_le_normalizer_image_of_characteristic (Ω.map R.subtype)
+  exact (normalizer_le_normalizer_map_characteristic R Ω).trans
+    (normalizer_le_normalizer_map_characteristic (Ω.map R.subtype)
       (Subgroup.center ↥(Ω.map R.subtype)))
 
 theorem le_centralizer_of_commutator_eq_of_coprime {p : ℕ} [Fact p.Prime] {R Y : Subgroup G}
@@ -164,7 +166,7 @@ theorem exists_critical_reduction {p : ℕ} [Fact p.Prime] (hp2 : p ≠ 2) {R : 
   have hDR : D ≤ R := Subgroup.map_subtype_le Ω
   have : Ω.Characteristic := hchar
   have hND : normalizer (R : Set G) ≤ normalizer (D : Set G) :=
-    CFSG.normalizer_le_normalizer_image_of_characteristic R Ω
+    normalizer_le_normalizer_map_characteristic R Ω
   have hNZ : normalizer (R : Set G) ≤
       normalizer ((D ⊓ centralizer (D : Set G) : Subgroup G) : Set G) :=
     normalizer_le_normalizer_inf_centralizer hchar

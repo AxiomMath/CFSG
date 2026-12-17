@@ -1,6 +1,10 @@
 module
 
 public import CFSG.LocalAnalysis.SeitzReduction.TwistedE6PilotSwapPair
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Mathlib.GroupTheory.IsPerfect
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib
 
 public section
 
@@ -47,7 +51,7 @@ theorem mem_of_conj_fix_nonsplit (hf : 1 ≤ f) (hk : Nat.card k = 2 ^ f)
   set D' := (su6Levi σ).subgroupOf (graphFixedRootGroup TwistTag.E6 K σ) with hD'
   set A' := X.subgroupOf (graphFixedRootGroup TwistTag.E6 K σ) with hA'
   have hAD : A' ≤ centralizer (D' : Set (graphFixedRootGroup TwistTag.E6 K σ)) :=
-    subgroupOf_le_centralizer_subgroupOf hXD
+    FeitThompson.Proofs.subgroupOf_le_centralizer_subgroupOf hXD
   have hxc : x ∈ centralizer (A' : Set (graphFixedRootGroup TwistTag.E6 K σ)) := by
     rw [mem_centralizer_iff]
     intro a ha
@@ -85,7 +89,7 @@ theorem card_su6Levi_dvd_card_fixedSubgroup {σ : K →+* K}
     (hβD : ∀ x ∈ (su6Levi σ).subgroupOf (graphFixedRootGroup TwistTag.E6 K σ), β x = x) :
     Nat.card (su6Levi σ) ∣ Nat.card (fixedSubgroup β) := by
   have hle : (su6Levi σ).subgroupOf (graphFixedRootGroup TwistTag.E6 K σ) ≤ fixedSubgroup β :=
-    fun x hx => swapMem_fixedSubgroup_iff.2 (hβD x hx)
+    fun x hx => ComponentClassification.CatFC.nfdc_mem_fixedSubgroup.2 (hβD x hx)
   rw [← Nat.card_congr (subgroupOfEquivOfLe (su6Levi_le_graphFixedRootGroup σ)).toEquiv]
   exact Subgroup.card_dvd_of_le hle
 
@@ -140,7 +144,7 @@ theorem eq_one_of_mul_self_of_fix_nonsplit_two (hk : Nat.card k = 2 ^ 1)
           Nat.card (fixedSubgroup β₀) ∣ Nat.card (adjointGroup Tag.F4 k) →
           Nat.card (fixedSubgroup β) ∣ Nat.card (adjointGroup Tag.F4 k) := by
         rintro β₀ ⟨φ, rfl⟩ h
-        rwa [swapFixedSubgroup_conj, Subgroup.card_map_of_injective φ.injective] at h
+        rwa [SymplecticPilot.fixedSubgroup_conj_eq_map, Subgroup.card_map_of_injective φ.injective] at h
       rcases (conj_etaAut_or_xiAut_of_outer hf hK σ hσ).1 β (by rw [sq]; exact hβ) hin with
         h | h
       · refine key _ h ?_
@@ -199,8 +203,8 @@ theorem neighbour_layer_2E6_nonsplit_two (hk : Nat.card k = 2 ^ 1)
   subst hX hDe
   exact ⟨(F4Pilot.inSubgroup_layer_inf_centralizer_map_symm e
       (centralizer_nonsplit_subgroupOf hf hk hK hσ hAJ hA hcyc)
-      (subgroupOf_le_centralizer_subgroupOf hXD)
-      (subgroupOf_le_centralizer_subgroupOf (zpowers_le_centralizer_zpowers x))
+      (FeitThompson.Proofs.subgroupOf_le_centralizer_subgroupOf hXD)
+      (FeitThompson.Proofs.subgroupOf_le_centralizer_subgroupOf (zpowers_le_centralizer_zpowers x))
       (isQuasisimple_su6Levi_subgroupOf hf hk hK hσ)).symm,
     isQuasisimple_map_symm e (isQuasisimple_su6Levi_subgroupOf hf hk hK hσ)⟩
 
@@ -237,7 +241,7 @@ theorem neighbour_standard_2E6_nonsplit_two (hset : SeitzSetting G L)
   exact neighbour_standard_of_centralizer_eq_sup_gen hset.standardSetting.standard htC ht
     (inf_centralizer_eq_zpowers_twistedE6 hset hf hK hσ e htC ht) e
     (centralizer_nonsplit_subgroupOf hf hk hK hσ hAJ hA hcyc)
-    (subgroupOf_le_centralizer_subgroupOf hXD) (subgroupOf_le_centralizer_subgroupOf hAc)
+    (FeitThompson.Proofs.subgroupOf_le_centralizer_subgroupOf hXD) (FeitThompson.Proofs.subgroupOf_le_centralizer_subgroupOf hAc)
     (isQuasisimple_su6Levi_subgroupOf hf hk hK hσ)
     (fun β hβX hβD n hβn => eq_one_of_fix_nonsplit_two hk hK hσ hAJ hA hcyc β hβX hβD n hβn)
     hX htX hDe

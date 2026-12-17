@@ -44,7 +44,7 @@ theorem exists_set14_of_producers (h1332 : Stmt13_3_2)
   obtain ⟨-, -, -, hab, hmod⟩ := hall V hV
   rcases hmod with ⟨h5, -⟩ | ⟨h6, -⟩ | ⟨-, hc2, -⟩ | ⟨hl, hn, -⟩ | ⟨hu, hg, -⟩
   · exfalso
-    obtain ⟨e⟩ := A6.nonempty_mulEquiv_of_realizes (A6.altDn_faithful (by norm_num)) h5
+    obtain ⟨e⟩ := A6.nonempty_mulEquiv_of_realizes (altDn_faithful_of_five_le (by norm_num)) h5
     exact hA5.false e
   · exact hA6 G T L V V₂ hH hV hZV hV2 h6
   · exfalso

@@ -65,7 +65,7 @@ theorem commute_Abar_of_fix {τ : S.O} (hτM : τ ∈ S.Mbar) (hτt : τ * t = t
   have hyN := commute_Nbar_of_comm_mem hCE H C ht ht1 hVQ hSp hh hb hNo hyt hyR
   intro β hβ
   have h1 := hyN β hβ.2
-  have hαβ : α * β = β * α := Lbar_comm S H.conj_mem hα.1 hβ.1
+  have hαβ : α * β = β * α := Setting.Lbar_comm S H.conj_mem hα.1 hβ.1
   calc τ * β = α * (α⁻¹ * τ * β) := by group
     _ = α * (β * (α⁻¹ * τ)) := by rw [h1]
     _ = (α * β) * α⁻¹ * τ := by group
@@ -88,7 +88,7 @@ theorem fix_clSub_of_commute_Abar {τ : S.O} (hτM : τ ∈ S.Mbar)
     have hinv : ∀ x ∈ S.Lbar g ⊓ Nbar S g t, ∀ u ∈ E, (x : S.Qt ≃ₗ[ZMod 2] S.Qt) u ∈ E := by
       rintro x hx u ⟨huP, huC⟩
       exact ⟨Lbar_apply_mem_clSub haQ hx.1 huP,
-        S6.apply_mem_commSpace_of_commute (hτA x hx).symm huC⟩
+        S7.apply_mem_commSpace_of_comm (hτA x hx).symm huC⟩
     obtain ⟨u, huE, hu0, hfix⟩ := exists_fixed_of_isPGroup S hA2 hinv hne
     have h1 := pair_one (t := t) hb
     have hfixeq := clSub_inf_Vone_eq hCE H hNo C ht ht1 hVQ hSp h1.1 hh h1.2

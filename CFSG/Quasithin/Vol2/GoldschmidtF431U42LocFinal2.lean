@@ -3,6 +3,9 @@ module
 public import CFSG.Quasithin.Vol2.GoldschmidtF431U42LocFinal
 public import CFSG.Quasithin.Vol2.GoldschmidtF431U42LocGeomG
 public import CFSG.Quasithin.Vol2.GoldschmidtF431U42LocLineG5
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
 
 public section
 
@@ -70,7 +73,7 @@ theorem X1_G (K : Subgroup G)
   obtain ⟨y, hyP, rfl⟩ := C.exists_Φ2_of_mem_range (hKr hg)
   have hy : y ∈ C.pre2 K := C.mem_pre2.2 ⟨hyP, hg⟩
   rw [hK'] at hy
-  rcases mem_zpowers_two tPrime_sq hy with h | h
+  rcases mem_zpowers_involution tPrime_sq hy with h | h
   · rw [h, C.Φ2_one]
     exact Subgroup.one_mem _
   · rw [h]
@@ -105,7 +108,7 @@ theorem X1_G (K : Subgroup G)
   hu15ne := C.isPt_ne_one (C.isPt_Φ2_sY mem_L0S_fifteen)
   hPt := fun g _ hu => C.isPt_conj hu g
   hLn := fun g _ hW => C.isLn_conj hW g
-  hLnV := ⟨1, by ext x; rw [mem_map_conj]; simp⟩
+  hLnV := ⟨1, by ext x; rw [mem_map_conj_iff']; simp⟩
   hPt0 := ⟨1, by group⟩
   hPt15 := C.isPt_Φ2_sY mem_L0S_fifteen
   hPt20 := C.isPt_Φ2_sY mem_L0S_twenty

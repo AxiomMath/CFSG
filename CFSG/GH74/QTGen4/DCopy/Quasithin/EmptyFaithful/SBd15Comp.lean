@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.EmptyFaithful.SBd15Comp
 public import CFSG.GH74.QTGen4.DCopy.Quasithin.EmptyFaithful.S153D44
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -64,7 +65,7 @@ theorem concl15333_of_isComponentIn_F4 (h11 : StageLemma14111) (h113 : StageLemm
     have hcent : Subgroup.centralizer (quasithinOmegaOneCenter T : Set G) =
         Subgroup.centralizer {z} := by
       rw [hZ]
-      exact S153H.centralizer_zpowers_eq z
+      exact centralizer_zpowers' z
     refine ⟨S153H.not_le_M_of_isComponentIn c hKc, ?_, ?_, ?_⟩
     · rw [hZ]
       exact hcomm

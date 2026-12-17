@@ -6,22 +6,14 @@ public import CFSG.Quasithin.Background.B4Models
 public import CFSG.Quasithin.Background.G6Natural
 public import CFSG.Blueprint.NativeSporadic
 public import Certificates.Certificate110
-public import Certificates.Certificate2193
 public import Certificates.Certificate2194
 public import Certificates.Certificate2197
-public import Certificates.Certificate2198
-public import Certificates.Certificate2200
-public import Certificates.Certificate2201
-public import Certificates.Certificate2205
-public import Certificates.Certificate3017
 public import Certificates.Certificate3046
-public import Certificates.Certificate3086
 public import Certificates.Certificate3120
 public import Certificates.Certificate4069
 public import Certificates.Certificate4086
 public import Certificates.Certificate7061
 public import Certificates.Certificate7062
-public import Certificates.Certificate7065
 public import Certificates.Certificate7068
 public import Certificates.Certificate7074
 public import Certificates.Certificate7105
@@ -44,7 +36,6 @@ import CFSG.Assembly.OrderReductions.InvertedSubgroup
 import CFSG.Assembly.OrderReductions.OddInversion
 import CFSG.CGT.Timmesfeld75.L2Pair
 import CFSG.CGT.Timmesfeld75.ListWCBasic
-import CFSG.ClassicalGroups
 import CFSG.Dihedral.FourgroupCycleControl
 import CFSG.Dihedral.OriginalCentralizerOddCore
 import CFSG.LieType.Ree.LargeReeEightTorus
@@ -70,9 +61,7 @@ import CFSG.LocalAnalysis.RankThreeEvenClassification.SignalizerImageCompletion
 import CFSG.LocalAnalysis.RankThreeEvenClassification.SignalizerPrimeCompatibility
 import CFSG.LocalAnalysis.RankThreeEvenClassification.SignalizerRestrictionCompletion
 import CFSG.LocalAnalysis.ShultStronglyClosedTI.SuzukiModelPointStructure
-import CFSG.Permutation.AlternatingAutomorphism
 import CFSG.Quasithin.Background.A3Structure36A
-import CFSG.Quasithin.Background.A3Structure36BBase
 import CFSG.Quasithin.Background.A3Structure36BPrimeDataBase
 import CFSG.Quasithin.Background.F9G2
 import CFSG.Quasithin.Background.F9Geometry
@@ -97,7 +86,13 @@ import CFSG.RankThree.Asc83Table.PermTables
 import CFSG.Sporadic.Schreier.M11
 import CFSG.Sporadic.Schreier.TitsOther
 import CFSG.StronglyEmbedded.ParityCriterion
-import CFSG.Walter.J1
+import CFSG.ClassicalGroups.SpecialLinear.InvolutionTransvectionClass
+import CFSG.ClassicalGroups.SpecialLinear.TransvectionConjugacy
+import CFSG.ClassicalGroups.Symplectic.Perfect
+import CFSG.Permutation.AlternatingAutomorphism.JohnsonGraphAction
+import CFSG.Permutation.AlternatingAutomorphism.JohnsonGraphIso
+import CFSG.Permutation.AlternatingAutomorphism.ThreeCycle
+import CFSG.Permutation.AlternatingAutomorphism.ThreeCyclesPreserved
 
 public section
 
@@ -160,10 +155,10 @@ theorem as_H_11_1 : H_11_1 := by
     obtain ⟨hfix, hxi⟩ := m12_E16 hLM h hAM hAe hcard
     refine ⟨nonempty_mulEquiv_mulAut_of_ne hLM hC c.mulEquiv.symm (hne_of A hAM hAe hcard),
       ?_, ?_⟩
-    · have hpow := card_eq_two_pow_rk hV (fixV A)
+    · have hpow := Quasithin.card_eq_two_pow hV (fixV A)
       rw [hpow] at hfix
       exact (Nat.pow_le_pow_iff_right (by norm_num : 1 < 2)).mp hfix
-    · have hpow := card_eq_two_pow_rk hV (xiSub A)
+    · have hpow := Quasithin.card_eq_two_pow hV (xiSub A)
       have hxi' : 2 ^ 8 ≤ Nat.card ↥(xiSub A) := hxi
       rw [hpow] at hxi'
       exact (Nat.pow_le_pow_iff_right (by norm_num : 1 < 2)).mp hxi'

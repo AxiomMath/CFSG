@@ -45,11 +45,6 @@ theorem gmul_mem_fixL (hmul : IsAlgAut g) (hL : ∀ v ∈ L5, g v ∈ L5) {u v :
 theorem mem_fixL_of_cong5 {v : SpaceB} (h : Cong5 (g v) v) : v ∈ fixL g :=
   ⟨(cong5_iff.1 h).2.1, (cong5_iff.1 h).2.2⟩
 
-theorem qf_smul (c : ShortIdx) (t : ℚ) (M : Matrix (Fin 24) (Fin 24) ℚ) :
-    qf c (t • M) = t * qf c M := by
-  unfold qf
-  rw [Matrix.smul_mulVec, dotProduct_smul, smul_eq_mul]
-
 @[expose] noncomputable def symPow (a : symMat) (k : ℕ) : symMat :=
   ⟨(4 : ℚ) ^ k • (a : Matrix (Fin 24) (Fin 24) ℚ) ^ (k + 1), by
     rw [mem_symMat, transpose_smul, transpose_pow, mem_symMat.1 a.2]⟩

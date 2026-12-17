@@ -4,6 +4,8 @@ public import CFSG.ClassicalInvolution.Q3.TL4Conn264D
 public import CFSG.ClassicalInvolution.Q3.TL4E4CoverNbrs
 public import Certificates.Certificate55120
 public import CFSG.ClassicalInvolution.Q3.TL4Conn264T
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Mathlib.GroupTheory.IsSubnormal
 
 public section
 
@@ -69,14 +71,6 @@ theorem le_center_of_meet (h : TypeRFam 3 (CoreAssembly.conjClass K))
   intro y
   exact (Subgroup.mem_centralizer_iff.mp (hX (Subgroup.mem_top y)) n hn).symm
 
-theorem center_eq_bot_of_simple {M : Type} [Group M] [IsSimpleGroup M]
-    (hnab : ∃ a b : M, a * b ≠ b * a) : Subgroup.center M = ⊥ := by
-  rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal (Subgroup.center M) with h1 | h1
-  · exact h1
-  · obtain ⟨a, b, hab⟩ := hnab
-    have hb : b ∈ Subgroup.center M := h1 ▸ Subgroup.mem_top b
-    exact absurd (Subgroup.mem_center_iff.mp hb a) hab
-
 theorem twinE4_center (h : TypeRFam 3 (CoreAssembly.conjClass K))
     (hgen : (⨆ g : X, conjSub g K) = ⊤) (hO : classicalInvolutionOddCore X = ⊥)
     (hu : IsUniqueInvolution K u) (hu2 : ¬ ∃ P : Subgroup X, P.Normal ∧ IsPGroup 2 ↥P ∧ u ∈ P)
@@ -105,7 +99,7 @@ theorem twinE4_center (h : TypeRFam 3 (CoreAssembly.conjClass K))
     rw [hKk, Subgroup.mem_bot, mul_inv_eq_one] at hm
     exact hm
   have hs : IsSimpleGroup Q := Vtx.isSimpleGroup_of_exLie hQ
-  have hZQ : Subgroup.center Q = ⊥ := center_eq_bot_of_simple hnabQ
+  have hZQ : Subgroup.center Q = ⊥ := center_eq_bot_of_nonabelian hnabQ
   have hck : Subgroup.center X ≤ f.ker := by
     intro c hc
     have hfc : f c ∈ Subgroup.center Q := by
@@ -123,8 +117,8 @@ theorem twinE4_center (h : TypeRFam 3 (CoreAssembly.conjClass K))
       (QuotientGroup.quotientKerEquivOfSurjective f hfs)
   have hM : PhilipHall.QuaternionBridge.ExLie (X ⧸ Subgroup.center X) := by
     rcases hQ with hQ | hQ
-    · exact Or.inl (CFSG.LieType.CurtisTits.lieModel_of_mulEquiv e.symm hQ)
-    · exact Or.inr (CFSG.LieType.CurtisTits.lieModel_of_mulEquiv e.symm hQ)
+    · exact Or.inl (Blueprint.LieModel.of_mulEquiv e.symm hQ)
+    · exact Or.inr (Blueprint.LieModel.of_mulEquiv e.symm hQ)
   have hsM : IsSimpleGroup (X ⧸ Subgroup.center X) := Vtx.isSimpleGroup_of_exLie hM
   have hZM := Vtx.center_quot_center_eq_bot hsM
   have ht : orderOf (QuotientGroup.mk u : X ⧸ Subgroup.center X) = 2 := by
@@ -144,15 +138,7 @@ theorem twinE4_center (h : TypeRFam 3 (CoreAssembly.conjClass K))
     exact le_bot_iff.mp hO'
   have hK2 : IsPGroup 2 ↥K :=
     PhilipHall.Frame.isPGroup_of_oddCent h.hyp hK hu hθ (h.twoGroup K hK)
-  exact ⟨hZ2, huZ, hM, h.quat K hK K (Vtx.isSylow2In_self hK2)⟩
-
-omit [Finite X] in
-theorem zpowers_le_normalizer_of_mul_comm {M : Type} [Group M] {a b : M} (h : a * b = b * a) :
-    Subgroup.zpowers a ≤ Subgroup.normalizer (Subgroup.zpowers b : Set M) := by
-  refine le_trans ?_ (Subgroup.centralizer_le_normalizer _)
-  rw [Subgroup.zpowers_le, Subgroup.mem_centralizer_iff]
-  rintro _ ⟨k, rfl⟩
-  exact Commute.zpow_left (Commute.symm h) k
+  exact ⟨hZ2, huZ, hM, h.quat K hK K (Sec13.e15b_isSylow2In_self hK2)⟩
 
 theorem exists_three_of_mk {N : Subgroup X} [N.Normal] (hN2 : IsPGroup 2 ↥N)
     (hK2 : IsPGroup 2 ↥K) {g₁ g₂ : X} {v₀ v₁ v₂ : X ⧸ N}
@@ -174,9 +160,9 @@ theorem exists_three_of_mk {N : Subgroup X} [N.Normal] (hN2 : IsPGroup 2 ↥N)
     Subgroup.zpowers v₀ ⊔ Subgroup.zpowers v₁ ⊔ Subgroup.zpowers v₂ with hPbdef
   have hPb : IsPGroup 2 ↥Pb :=
     ((hz K v₀ hK2 h0).to_sup_of_normal_right' (hz _ v₁ (hc2 g₁) h1)
-      (zpowers_le_normalizer_of_mul_comm c01)).to_sup_of_normal_right'
+      (OddTranspositions.PartThree.Nine.NineSixSetting.zpowers_le_normalizer_of_commute c01)).to_sup_of_normal_right'
       (hz _ v₂ (hc2 g₂) h2)
-      (sup_le (zpowers_le_normalizer_of_mul_comm c02) (zpowers_le_normalizer_of_mul_comm c12))
+      (sup_le (OddTranspositions.PartThree.Nine.NineSixSetting.zpowers_le_normalizer_of_commute c02) (OddTranspositions.PartThree.Nine.NineSixSetting.zpowers_le_normalizer_of_commute c12))
   set P : Subgroup X := Pb.comap (QuotientGroup.mk' N) with hPdef
   have hP : IsPGroup 2 ↥P :=
     hPb.comap_of_ker_isPGroup _ (by rw [QuotientGroup.ker_mk']; exact hN2)

@@ -21,16 +21,6 @@ section Restrict
 
 variable {G : Type} [Group G]
 
-theorem isElemAbelian_subgroupOf {p : ℕ} {A Y : Subgroup G}
-    (hA : CFSG.Assembly.IsElemAbelian p A) : CFSG.Assembly.IsElemAbelian p (A.subgroupOf Y) := by
-  have hcomm : IsMulCommutative (A.subgroupOf Y) := by
-    refine ⟨⟨fun a b => ?_⟩⟩
-    have h' := hA.1.is_comm.comm (⟨(a.1 : G), a.2⟩ : ↥A) ⟨(b.1 : G), b.2⟩
-    have h'' : (a.1 : G) * (b.1 : G) = (b.1 : G) * (a.1 : G) := congrArg Subtype.val h'
-    exact Subtype.ext (Subtype.ext h'')
-  refine ⟨hcomm, fun g hg => ?_⟩
-  exact Subtype.ext (by simpa using hA.2 (g : G) (Subgroup.mem_subgroupOf.mp hg))
-
 variable [Finite G] in
 noncomputable def thetaQuotEquivSubgroupOf {L Y : Subgroup G} (hLY : L ≤ Y) :
     ↥(L.subgroupOf Y) ⧸ aschbacherSolvableCore 3 ↥(L.subgroupOf Y) ≃*
@@ -174,7 +164,7 @@ theorem acts_of_k150 (h1 : Sec4.Item4_1LargePrime) (h2 : Sec4.Item4_1ThreeCover)
   have hLY : L ≤ Subgroup.centralizer ({j} : Set G) :=
     τ.l_le.trans (τ.x_le_centralizer_of_mem_j h149 hj)
   exact hcc (mem_thetaQuotCentralizer_of_k150 (sectionFourHyp_centralizer τ hj1) h1 h2
-    (isElemAbelian_subgroupOf τ.std.isElemAbelian) (Subgroup.mem_subgroupOf.mpr τ.std.mem_A)
+    (LocalAnalysis.RankThreeTheoremC.thg_isElemAbelian_subgroupOf τ.std.isElemAbelian) (Subgroup.mem_subgroupOf.mpr τ.std.mem_A)
     (subgroupOf_mem_thetaComponentsAt τ.std.mem_thetaComponentsAt hLY _)
     (thetaQuotEquivSubgroupOf hLY) hJs hK
     (fun Λ' hΛ' hAΛ' hLΛ' hcΛ' h7 h10 => hA10 Λ' hΛ' hAΛ' _ rfl hLΛ' hcΛ' h7 h10) hΛ hAΛ hLΛ)
@@ -216,7 +206,7 @@ theorem commutator_le_theta_of_tau_of_acts (h45 : Sec4.Item4_5) (h48 : Sec4.Item
   have hL' : L.subgroupOf Yj ∈ thetaComponentsAt 3 (⟨c, hcY⟩ : ↥Yj) :=
     subgroupOf_mem_thetaComponentsAt τ.std.mem_thetaComponentsAt hLY hcY
   have hAe : CFSG.Assembly.IsElemAbelian 3 (A.subgroupOf Yj) :=
-    isElemAbelian_subgroupOf τ.std.isElemAbelian
+    LocalAnalysis.RankThreeTheoremC.thg_isElemAbelian_subgroupOf τ.std.isElemAbelian
   have hA27 : Nat.card (A.subgroupOf Yj) = 27 :=
     (Nat.card_congr (Subgroup.subgroupOfEquivOfLe hAY).toEquiv).trans τ.std.card_eq
   have hc'A : (⟨c, hcY⟩ : ↥Yj) ∈ A.subgroupOf Yj := Subgroup.mem_subgroupOf.mpr hcA

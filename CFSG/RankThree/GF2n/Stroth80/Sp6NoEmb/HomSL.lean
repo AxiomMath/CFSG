@@ -90,10 +90,10 @@ variable {K : Type} [Field K]
 @[expose] noncomputable def natSL : Representation K SL(2, K) (Fin 2 → K) where
   toFun g := Matrix.toLin' (g : Matrix (Fin 2) (Fin 2) K)
   map_one' := by
-    rw [Matrix.SpecialLinearGroup.coe_one, Matrix.toLin'_one]
+    rw [Matrix.SpecialLinearGroup.coe_one, Matrix.toLin'_apply', Matrix.mulVecLin_one]
     rfl
   map_mul' g h := by
-    rw [Matrix.SpecialLinearGroup.coe_mul, Matrix.toLin'_mul]
+    rw [Matrix.SpecialLinearGroup.coe_mul, Matrix.toLin'_apply', Matrix.mulVecLin_mul]
     rfl
 
 theorem natSL_apply (g : SL(2, K)) (v : Fin 2 → K) :
@@ -333,7 +333,8 @@ theorem slPat_linHom_natSL_zero (hK : Fintype.card K = 2 ^ n) (hn : 2 ≤ n) {J'
   rw [slPat_congr linHomFrobZeroEquiv, slPat, repMultiplicity_eEnd, repMultiplicity_endSub, h0,
     h1]
   rcases eq_or_ne J'' ∅ with rfl | h
-  · simp
+  · simp only [ite_true]
+    split_ifs <;> omega
   · simp [h]
 
 end End

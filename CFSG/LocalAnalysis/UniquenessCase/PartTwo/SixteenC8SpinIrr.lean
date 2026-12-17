@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenC8SpinIso
 import CFSG.LocalAnalysis.StandardType.SpSimpleOrder
 import CFSG.Sporadic.Co2Smith.Timmesfeld
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -13,31 +15,14 @@ open CFSG.Quasithin CFSG.Open CFSG.LieType.SpinGeom CFSG.LieType.Sp6Spin CFSG.Li
 open QuadraticMap
 open scoped Matrix
 
-private lemma sixteenC8SpinIrr_zmod_two_add_self (x : ZMod 2) : x + x = 0 :=
-  (by decide : ∀ x : ZMod 2, x + x = 0) x
-
-private lemma sixteenC8SpinIrr_zmod_two_eq_one {x : ZMod 2} (hx : x ≠ 0) : x = 1 :=
-  (by decide : ∀ x : ZMod 2, x ≠ 0 → x = 1) x hx
-
-private lemma sixteenC8SpinIrr_zmod_two_eq_zero_or_eq_one (x : ZMod 2) : x = 0 ∨ x = 1 :=
-  (by decide : ∀ x : ZMod 2, x = 0 ∨ x = 1) x
-
-private lemma sixteenC8SpinIrr_zmod_two_eq_one_of_one_eq_add (c : ZMod 2)
-    (h : (1 : ZMod 2) = 1 + 1 + c) : c = 1 :=
-  (by decide : ∀ c : ZMod 2, (1 : ZMod 2) = 1 + 1 + c → c = 1) c h
-
 private lemma sixteenC8SpinIrr_mul_self (w : SpinW) : w * w = 1 := by
   apply Multiplicative.toAdd.injective
   rw [toAdd_mul, toAdd_one]
   funext i
-  exact sixteenC8SpinIrr_zmod_two_add_self _
+  exact two_add_self _
 
 private lemma sixteenC8SpinIrr_inv_eq_self (w : SpinW) : w⁻¹ = w :=
   inv_eq_of_mul_eq_one_right (sixteenC8SpinIrr_mul_self w)
-
-private lemma sixteenC8SpinIrr_polarQ_eq_polar (x y : SpinW) :
-    polarQ spinQ x y = polar (coordinateQuadPlus 4 (ZMod 2)) x.toAdd y.toAdd :=
-  rfl
 
 private lemma sixteenC8SpinIrr_quad_mul (x y : SpinW) :
     spinQ (x * y) = spinQ x + spinQ y + polarQ spinQ x y := by
@@ -46,14 +31,14 @@ private lemma sixteenC8SpinIrr_quad_mul (x y : SpinW) :
 
 private lemma sixteenC8SpinIrr_polarQ_add_left (x y z : SpinW) :
     polarQ spinQ (x * y) z = polarQ spinQ x z + polarQ spinQ y z := by
-  rw [sixteenC8SpinIrr_polarQ_eq_polar, sixteenC8SpinIrr_polarQ_eq_polar,
-    sixteenC8SpinIrr_polarQ_eq_polar, toAdd_mul]
+  rw [sixteenC8SpinForm_polarQ_eq, sixteenC8SpinForm_polarQ_eq,
+    sixteenC8SpinForm_polarQ_eq, toAdd_mul]
   exact (polar_add_left_iff (f := ⇑(coordinateQuadPlus 4 (ZMod 2)))).mpr
     (QuadraticMap.map_add_add_add_map (coordinateQuadPlus 4 (ZMod 2)) x.toAdd y.toAdd z.toAdd)
 
 private lemma sixteenC8SpinIrr_polarQ_comm (x y : SpinW) :
     polarQ spinQ x y = polarQ spinQ y x := by
-  rw [sixteenC8SpinIrr_polarQ_eq_polar, sixteenC8SpinIrr_polarQ_eq_polar, polar_comm]
+  rw [sixteenC8SpinForm_polarQ_eq, sixteenC8SpinForm_polarQ_eq, polar_comm]
 
 private lemma sixteenC8SpinIrr_polarQ_add_right (x y z : SpinW) :
     polarQ spinQ x (y * z) = polarQ spinQ x y + polarQ spinQ x z := by
@@ -75,7 +60,7 @@ private lemma sixteenC8SpinIrr_polarQ_eq_one (J : Subgroup SpinW)
   have hqQ : spinQ q = 1 := hQ q hq hq1
   have hquad := sixteenC8SpinIrr_quad_mul p q
   rw [hpqQ, hpQ, hqQ] at hquad
-  exact sixteenC8SpinIrr_zmod_two_eq_one_of_one_eq_add _ hquad
+  exact zmod2_eq_one_of_eq _ hquad
 
 private lemma sixteenC8SpinIrr_card_le_four (J : Subgroup SpinW) (hJne : J ≠ ⊥)
     (hQ : ∀ w ∈ J, w ≠ 1 → spinQ w = 1) : Nat.card ↥J ≤ 4 := by
@@ -133,22 +118,6 @@ private lemma sixteenC8SpinIrr_card_le_four (J : Subgroup SpinW) (hJne : J ≠ �
             Set.ncard_le_ncard hsub (by simp)
         _ = ({1, a, a, a * a} : Finset SpinW).card := Set.ncard_coe_finset _
     exact hle.trans Finset.card_le_four
-
-private lemma sixteenC8SpinIrr_frameE_ne_zero (k : Fin 4) : frameE (ZMod 2) k ≠ 0 := by
-  intro h
-  have h1 : coordX (ZMod 2) (frameE (ZMod 2) k) k = 1 := by
-    rw [coordX_frameE]
-    exact ite_eq_left rfl
-  rw [h, coordX_zero] at h1
-  exact zero_ne_one h1
-
-private lemma sixteenC8SpinIrr_frameF_ne_zero (k : Fin 4) : frameF (ZMod 2) k ≠ 0 := by
-  intro h
-  have h1 : coordY (ZMod 2) (frameF (ZMod 2) k) k = 1 := by
-    rw [coordY_frameF]
-    exact ite_eq_left rfl
-  rw [h, coordY_zero] at h1
-  exact zero_ne_one h1
 
 private noncomputable def sixteenC8SpinIrr_permHom (J : Subgroup SpinW)
     (hJ : StableUnder spinH J) : ↥spinH →* Equiv.Perm ↥J where
@@ -214,7 +183,7 @@ theorem spinH_irr : IsIrrOn spinH (⊤ : Subgroup SpinW) ⊥ := by
               simp only [Set.mem_ofPred_eq, ofAdd_add]
               exact J.mul_mem hx hy
             smul_mem' := fun c {v} hv => by
-              rcases sixteenC8SpinIrr_zmod_two_eq_zero_or_eq_one c with rfl | rfl
+              rcases zmod2_cases c with rfl | rfl
               · rw [zero_smul]
                 change Multiplicative.ofAdd (0 : Fin (2 * 4) → ZMod 2) ∈ J
                 exact J.one_mem
@@ -235,7 +204,7 @@ theorem spinH_irr : IsIrrOn spinH (⊤ : Subgroup SpinW) ⊥ := by
       ·
         have hQ1 : ∀ w ∈ J, w ≠ 1 → spinQ w = 1 := by
           intro w hw hw1
-          exact sixteenC8SpinIrr_zmod_two_eq_one (fun h0 => hsing ⟨w, hw, hw1, h0⟩)
+          exact zmod_two_eq_one (fun h0 => hsing ⟨w, hw, hw1, h0⟩)
         obtain ⟨e⟩ := nonempty_spinSeven_mulEquiv (ZMod 2)
         let eH : ↥spinH ≃* ↥(StatedSp 3 (ZMod 2)) := spinHEquiv.symm.trans e
         have : IsSimpleGroup ↥(StatedSp 3 (ZMod 2)) :=

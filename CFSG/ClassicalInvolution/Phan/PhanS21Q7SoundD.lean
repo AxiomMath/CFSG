@@ -2,6 +2,7 @@ module
 
 public import CFSG.ClassicalInvolution.Phan.PhanS19Q7Inputs
 public import Mathlib.Logic.Relation
+import CFSG.Mathlib.Logic.Relation
 
 public section
 
@@ -43,12 +44,6 @@ theorem bfsAux_sound {α : Type} (adj : α → α → Bool) (L : List α) (r : �
       · rw [List.partition_eq_filter_filter] at hu2
         exact hrest u hu2
 
-theorem reflTransGen_symm {α : Type} {r : α → α → Prop} (hr : ∀ x y, r x y → r y x) {a b : α}
-    (h : Relation.ReflTransGen r a b) : Relation.ReflTransGen r b a := by
-  induction h with
-  | refl => exact Relation.ReflTransGen.refl
-  | tail _ hbc ih => exact Relation.ReflTransGen.head (hr _ _ hbc) ih
-
 theorem bfsOk_sound {α : Type} (adj : α → α → Bool)
     (hsymm : ∀ x y, adj x y = true → adj y x = true) {L : List α} (h : bfsOk adj L = true) :
     ∀ p ∈ L, ∀ q ∈ L, Relation.ReflTransGen (AdjIn adj L) p q := by
@@ -75,6 +70,6 @@ theorem bfsOk_sound {α : Type} (adj : α → α → Bool)
     have hsym : ∀ x y, AdjIn adj (r :: rest) x y → AdjIn adj (r :: rest) y x := fun x y hxy =>
       ⟨hxy.2.1, hxy.1, hsymm x y hxy.2.2⟩
     intro p hp q hq
-    exact (reflTransGen_symm hsym (hroot p hp)).trans (hroot q hq)
+    exact (tenLinAux_reflTransGen_symm hsym (hroot p hp)).trans (hroot q hq)
 
 end CFSG.ClassicalInvolution.PhanB3.S.Std.Q7

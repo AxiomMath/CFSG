@@ -3,6 +3,7 @@ module
 public import CFSG.RankThree.GF2n.Smith81.Orth28FourPlusAct
 public import CFSG.RankThree.GF2n.Smith81.Orth28FourPlusPure
 public import CFSG.RankThree.GF2n.Smith81.Orth28DT
+import CFSG.Shared.Mathlib.FieldTheory.Finite.Basic_3
 
 public section
 
@@ -156,7 +157,7 @@ theorem comm_mem_ZA (F : Data M Q Z B) (h52 : Smith52ActStatement) {A : Subgroup
     have h3 := Submodule.add_mem_sup h1 h2
     have e : w - o w - a • u = -(((o : (F.C.ι → F.C.K) →ₗ[F.C.K] (F.C.ι → F.C.K)) - 1) w) +
         (-a) • u := by
-      simp only [LinearMap.sub_apply, LinearEquiv.coe_coe, one_apply_eq_self]
+      simp only [LinearMap.sub_apply, LinearEquiv.coe_toLinearMap, one_apply_eq_self]
       module
     rw [e]
     exact h3
@@ -315,7 +316,7 @@ theorem dt_four (F : Data M Q Z B) (h52 : Smith52ActStatement) {X : Subgroup G} 
   by_cases hgZ : conjSubgroup g Z = Z
   ·
     have hgM : g ∈ M := by
-      have := conjSubgroup_eq_self_iff.mp hgZ
+      have := LargeExtraspecial.S9.TIX.conjSubgroup_eq_self_iff.mp hgZ
       rwa [H.normalizer_Z.1] at this
     have hmem := (Subgroup.mem_normalizer_iff.mp
       (Lgen_normalizes M (LB M Q B) (M.inv_mem hgM)) x).mp hxL
@@ -390,9 +391,9 @@ theorem dt_four (F : Data M Q Z B) (h52 : Smith52ActStatement) {X : Subgroup G} 
   have hYZ : Y ≠ Z := by
     intro h
     apply hgZ
-    have h1 : g⁻¹ ∈ Subgroup.normalizer (Z : Set G) := conjSubgroup_eq_self_iff.mp h
+    have h1 : g⁻¹ ∈ Subgroup.normalizer (Z : Set G) := LargeExtraspecial.S9.TIX.conjSubgroup_eq_self_iff.mp h
     have h2 : g ∈ Subgroup.normalizer (Z : Set G) := by simpa using Subgroup.inv_mem _ h1
-    exact conjSubgroup_eq_self_iff.mpr h2
+    exact LargeExtraspecial.S9.TIX.conjSubgroup_eq_self_iff.mpr h2
   have hcY : Ctx M Q Z Y := ⟨H, ⟨g⁻¹, rfl⟩, hYQ, hYZ⟩
   have hx'Y : ∀ a ∈ Y, x' * a * x'⁻¹ = a := by
     intro a ha

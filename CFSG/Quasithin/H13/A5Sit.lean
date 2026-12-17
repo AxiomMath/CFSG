@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.H13.A5HBar
 public import CFSG.Quasithin.EmptyFaithful.QTKELocal
+import CFSG.Shared.LocalAnalysis.QuasithinUnique.QTKECore
 
 public section
 
@@ -58,7 +59,7 @@ theorem L1_le_H : L₁ ≤ H := by
 theorem T_le_normalizer_L1 : T ≤ Subgroup.normalizer (L₁ : Set G) := by
   rw [S.L1_eq]
   exact A5.le_normalizer_oTwoRes_of_le_normalizer
-    (F7.le_normalizer_inf S.hF.normalizes_L (S.hF.T_normalizes_V₁.trans Subgroup.le_normalizer))
+    (LocalAnalysis.SteinbergBV.ConstantRank.le_normalizer_inf S.hF.normalizes_L (S.hF.T_normalizes_V₁.trans Subgroup.le_normalizer))
 
 theorem relIndex_V3 : V₃.relIndex V = 2 := by
   have h := Subgroup.relIndex_mul_card V₃ V
@@ -67,7 +68,7 @@ theorem relIndex_V3 : V₃.relIndex V = 2 := by
 
 theorem not_V_le : ¬ V ≤ pCoreOf 2 H := fun h => S.nonabelian (S.hF.F94_1 h)
 
-theorem Q_le_T : pCoreOf 2 H ≤ T := pCoreOf_two_le_of_isSylowTwoOf S.hF.sylow_H
+theorem Q_le_T : pCoreOf 2 H ≤ T := F53Push.pCoreOf_le_of_sylow S.hF.sylow_H
 
 theorem U_le_Q : conjClosure V₃ H ≤ pCoreOf 2 H := S.hF.conjClosure_Vp_le_pCoreOf
 

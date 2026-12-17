@@ -32,7 +32,7 @@ theorem rightCosetTranslate_mk (H : Subgroup G) (x g : G) :
 
 theorem rightCosetTranslate_one (H : Subgroup G) (omega : rightCosetSpace H) :
     rightCosetTranslate H omega 1 = omega := by
-  refine Quotient.inductionOn' omega fun x => ?_
+  refine Quotient.inductionOn omega fun x => ?_
   change rightCosetMk H (x * 1) = rightCosetMk H x
   rw [mul_one]
 
@@ -40,7 +40,7 @@ theorem rightCosetTranslate_mul (H : Subgroup G) (omega : rightCosetSpace H)
     (g k : G) :
     rightCosetTranslate H (rightCosetTranslate H omega g) k =
       rightCosetTranslate H omega (g * k) := by
-  refine Quotient.inductionOn' omega fun x => ?_
+  refine Quotient.inductionOn omega fun x => ?_
   change rightCosetMk H ((x * g) * k) = rightCosetMk H (x * (g * k))
   rw [mul_assoc]
 
@@ -49,7 +49,7 @@ theorem rightCosetTranslate_inversion (H : Subgroup G) (omega : rightCosetSpace 
     QuotientGroup.quotientRightRelEquivQuotientLeftRel H
         (rightCosetTranslate H omega g) =
       g⁻¹ • QuotientGroup.quotientRightRelEquivQuotientLeftRel H omega := by
-  refine Quotient.inductionOn' omega fun x => ?_
+  refine Quotient.inductionOn omega fun x => ?_
   change (QuotientGroup.mk ((x * g)⁻¹) : G ⧸ H) =
     QuotientGroup.mk (g⁻¹ * x⁻¹)
   rw [mul_inv_rev]
@@ -79,7 +79,7 @@ theorem mem_rightCosetStabilizer_iff (H : Subgroup G) (omega : rightCosetSpace H
 theorem rightCosetStabilizer_base (H : Subgroup G) :
     rightCosetStabilizer H (rightCosetMk H 1) = H := by
   change MulAction.stabilizer G (QuotientGroup.mk ((1 : G)⁻¹) : G ⧸ H) = H
-  simpa only [inv_one] using baseCoset_stabilizer H
+  simpa only [inv_one] using MulAction.stabilizer_quotient H
 
 theorem rightCosetStabilizer_mk (H : Subgroup G) (x : G) :
     rightCosetStabilizer H (rightCosetMk H x) = rightConjugate H x := by
@@ -96,16 +96,10 @@ theorem rightCosetStabilizer_mk (H : Subgroup G) (x : G) :
     (beta : rightCosetSpace H) (t₀ : G) : Set G :=
   (fun t : G => t * t₀) '' rightPairFlipFiber H z beta
 
-private theorem pointClass_eq_conjugatesOf (z : G) :
-    involutionPointClass z = conjugatesOf z := by
-  rw [pointClass_eq_conjAct_orbit]
-  ext t
-  exact ConjAct.mem_orbit_conjAct.trans ⟨IsConj.symm, IsConj.symm⟩
-
 private theorem mem_pointClass_iff_isConj (z t : G) :
     t ∈ involutionPointClass z ↔ IsConj z t := by
   change t ∈ involutionPointClass z ↔ t ∈ conjugatesOf z
-  rw [pointClass_eq_conjugatesOf]
+  rw [ShultStronglyClosedTI.localInduction_pointClass_eq_conjugatesOf]
 
 private theorem subgroupClass_eq_conjugacyWithin (H : Subgroup G) (z : G) :
     {t : G | ∃ g : G, g ∈ H ∧ rightConjugateElem z g = t} =
@@ -152,7 +146,7 @@ private theorem embedding_product_confinement [Finite G]
         t ∈ MulAction.stabilizer G (QuotientGroup.mk 1 : conjugateCosetSpace H) ∧
         s ∈ MulAction.stabilizer G (QuotientGroup.mk 1 : conjugateCosetSpace H) := by
   intro t s ht hs hne hcentral
-  rw [baseCoset_stabilizer]
+  rw [MulAction.stabilizer_quotient]
   exact pointClass_factors_mem_of_product_centralizing h
     ((mem_pointClass_iff_isConj z t).mpr ht)
     ((mem_pointClass_iff_isConj z s).mpr hs) hne
@@ -170,20 +164,20 @@ private theorem embedding_uniform_left_flip_fibers [Finite G]
       change t ∈ MulAction.stabilizer G base ↔ t ∈ H
       change t ∈ MulAction.stabilizer G (QuotientGroup.mk 1 : conjugateCosetSpace H) ↔
         t ∈ H
-      rw [baseCoset_stabilizer]
+      rw [MulAction.stabilizer_quotient]
     change (IsConj z t ∧ t • base = base) ↔ t ∈ conjugacyWithin H z
     rw [hfix]
     change t ∈ conjugatesOf z ∩ (H : Set G) ↔ t ∈ conjugacyWithin H z
-    rw [← pointClass_eq_conjugatesOf z, pointClass_inter_eq_subgroupClass h,
+    rw [← ShultStronglyClosedTI.localInduction_pointClass_eq_conjugatesOf z, pointClass_inter_eq_subgroupClass h,
       subgroupClass_eq_conjugacyWithin]
   have hclass := pointClass_card_factorization h
-  rw [pointClass_eq_conjugatesOf, subgroupClass_eq_conjugacyWithin,
+  rw [ShultStronglyClosedTI.localInduction_pointClass_eq_conjugatesOf, subgroupClass_eq_conjugacyWithin,
     H.index_eq_card] at hclass
   have hh := uniform_flip_fiber_cards base z h.distinguished_order
     (embedding_product_confinement h)
-    (by rw [baseCoset_stabilizer, hfixed])
-    (by simpa only [base, baseCoset_stabilizer] using hclass)
-  simpa only [base, baseCoset_stabilizer] using hh
+    (by rw [MulAction.stabilizer_quotient, hfixed])
+    (by simpa only [base, MulAction.stabilizer_quotient] using hclass)
+  simpa only [base, MulAction.stabilizer_quotient] using hh
 
 theorem involution_point_uniform_pair_flips [Finite G]
     {H : Subgroup G} {z : G} (h : InvolutionPointLocalEmbedding H z)
@@ -231,11 +225,11 @@ theorem involution_point_uniform_pair_flips [Finite G]
     · intro a
       have hcard' : Nat.card (flipFiber z base (e beta)) =
           Nat.card (conjugacyWithin (MulAction.stabilizer G base) z) := by
-        simpa only [base, baseCoset_stabilizer] using hcard
+        simpa only [base, MulAction.stabilizer_quotient] using hcard
       obtain ⟨t, ht, hunique⟩ := flip_products_class_map_bijective base (e beta) z
         h.distinguished_order hbetaleft (embedding_product_confinement h)
         hcard' t₀ ht₀left
-        (⟨a, (baseCoset_stabilizer H).symm ▸ a.property⟩ : MulAction.stabilizer G base)
+        (⟨a, (MulAction.stabilizer_quotient H).symm ▸ a.property⟩ : MulAction.stabilizer G base)
       have htright : (t : G) ∈ rightPairFlipFiber H z beta := hfiber.symm ▸ t.property
       refine ⟨⟨t.val * t₀, ⟨t.val, htright, rfl⟩⟩,
         (mem_rightCoset_iff (s := (Subgroup.centralizer ({z} : Set G) : Set G))
@@ -257,3 +251,45 @@ theorem involution_point_uniform_pair_flips [Finite G]
       rw [← hsk, heq]
 
 end CFSG.ProperTwoGeneratedCore.LocalCriterionGeometry
+
+end
+
+namespace CFSG.ShultStronglyClosedTI
+open CFSG.ProperTwoGeneratedCore.LocalCriterionGeometry
+open scoped Pointwise
+universe u
+variable {G : Type u} [Group G] [Finite G]
+
+public theorem localPointHull_pair_flip_nonempty {H : Subgroup G} {z : G}
+    (h : InvolutionPointLocalEmbedding H z) (beta : rightCosetSpace H)
+    (hbeta : beta ≠ rightCosetMk H 1) :
+    (rightPairFlipFiber H z beta).Nonempty := by
+  have hpositive : 0 < Nat.card (rightPairFlipFiber H z beta) := by
+    rw [(involution_point_uniform_pair_flips h beta hbeta).1]
+    let : Nonempty (conjugacyWithin H z) :=
+      ⟨⟨z, ⟨1, by simp⟩⟩⟩
+    exact Nat.card_pos
+  obtain ⟨t, ht⟩ := (Nat.card_pos_iff.mp hpositive).1
+  exact ⟨t, ht⟩
+
+end CFSG.ShultStronglyClosedTI
+
+namespace CFSG.ProperTwoGeneratedCore.HighRankPair
+open CFSG.ShultStronglyClosedTI
+open CFSG.ProperTwoGeneratedCore.LocalCriterionGeometry
+universe u
+variable {G : Type u} [Group G]
+
+public theorem not_mem_of_mem_rightPairFlipFiber {H : Subgroup G} {z : G} {beta : rightCosetSpace H}
+    (hbeta : beta ≠ rightCosetMk H 1) {t : G} (ht : t ∈ rightPairFlipFiber H z beta) :
+    t ∉ H := by
+  intro htH
+  apply hbeta
+  rw [← ht.2]
+  change rightCosetMk H (1 * t) = rightCosetMk H 1
+  refine Quotient.sound ?_
+  change (QuotientGroup.rightRel H) (1 * t) 1
+  rw [QuotientGroup.rightRel_apply]
+  simpa using H.inv_mem htH
+
+end CFSG.ProperTwoGeneratedCore.HighRankPair

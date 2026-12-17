@@ -92,7 +92,7 @@ theorem conj_phiTwoTorus
           (TableBExc.E6Three.adAct τ p v t)) * g0⁻¹ := by
           rw [canonicalRep_conj_rootDiagUnit, TableBExc.E6Three.weylTuple_zetaVec]
 
-private theorem frobenius_baseChangeGL
+public theorem frobenius_baseChangeGL
     {τ : Tag} {K : Type} [Field K]
     [Finite K]
     {Fr : AlgebraicClosure K →+* AlgebraicClosure K} (hFr : ∀ c, Fr c = c ^ Nat.card K)
@@ -110,7 +110,7 @@ private theorem frobenius_baseChangeGL
   calc
     Units.map (entrywiseHom Fr) (baseChangeGL (algebraMap K (AlgebraicClosure K)) y)
         = baseChangeGL Fr (baseChangeGL (algebraMap K (AlgebraicClosure K)) y) :=
-          units_map_entrywiseHom_eq_baseChangeGL Fr _
+          HardMathSupport.Curtis.NaturalModuleCensus.ExcCross.entrywise_eq_baseChangeGL Fr _
     _ = baseChangeGL (Fr.comp (algebraMap K (AlgebraicClosure K))) y :=
           baseChangeGL_baseChangeGL (f := algebraMap K (AlgebraicClosure K)) Fr y
     _ = baseChangeGL (algebraMap K (AlgebraicClosure K)) y := by rw [hcomp]
@@ -258,7 +258,7 @@ private theorem smul_eq_neg_of_torusAct_eq_neg_aux
     have hgoal : CFSG.LieType.Steinberg.Adjoint.iform (w • β) (Pi.single i 1) -
         CFSG.LieType.Steinberg.Adjoint.iform (-β) (Pi.single i 1) =
         CFSG.LieType.Steinberg.Adjoint.iform (w • β + β) (Pi.single i 1) := by
-      rw [iform_neg_left, sub_neg_eq_add]
+      rw [HardMathSupport.Timmesfeld.CrossChar.iform_neg_fst, sub_neg_eq_add]
       rw [CFSG.LieType.Steinberg.Adjoint.iform, CFSG.LieType.Steinberg.Adjoint.iform,
         CFSG.LieType.Steinberg.Adjoint.iform]
       simp only [Pi.add_apply, add_mul, Finset.sum_add_distrib]

@@ -71,7 +71,7 @@ public theorem secondCase_linear_P0_centralizer_eq_torus
     rw [post.od.K0_eq]
     exact inf_le_right.trans post.od.K_le_E
   have hK0maple : (post.od.K0.subgroupOf d.E).map q ≤ post.torus.T := by
-    have hK0leT := secondCase_equationNine_K0_quotient_le_torus
+    have hK0leT := eq7prime_K0_image_le_torus
       c w d post.od.s post.od.K post.od.K0 post.od.K_inverted
       post.od.K0_eq hK0leE post.torus.T post.torus.T_odd_centralized_le
     intro x hx

@@ -5,6 +5,7 @@ public import CFSG.GH74.GLS.IVK.Proofs2.GHInvExcShape
 public import CFSG.GH74.GLS.Stage2.Signalizer.Odd87FG2SRed
 public import CFSG.GH74.GLS.Stage2.Signalizer.Odd87FG2SShape
 public import CFSG.LieType.BorelTits.AllModels
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -61,11 +62,11 @@ theorem g2_native_parity {F : Type} [Field F] [Finite F] (hodd : Odd (Nat.card F
     ∃ a m : ℕ, Nat.card ↥P ∣ a ∧ Nat.card ↥(adjointGroup Tag.G2 F) = a * m ∧ 2 ∣ m := by
   classical
   have hfin : Finite (ModGL Tag.G2 F) := finite_modGL
-  have hBC : borelGroup Tag.G2 F ≤ adjointGroup Tag.G2 F := g2Sub_borel_le_adjointGroup
+  have hBC : borelGroup Tag.G2 F ≤ adjointGroup Tag.G2 F := ComponentClassification.AS81.G2.borelGroup_le_adjointGroup₀
   have hUC : posUnipotent Tag.G2 F ≤ adjointGroup Tag.G2 F := le_sup_right.trans hBC
   obtain ⟨hUp, hUi⟩ := isPGroup_and_not_dvd_index r hUC card_posUnipotent
   have hUc := IsPGroup.toSylow_coe hUp hUi
-  obtain ⟨g, hg⟩ := g2Sub_exists_conj_le (hUp.toSylow hUi) S
+  obtain ⟨g, hg⟩ := RankThree.PartOne.KFU.exists_conj_le_of_normalizes (hUp.toSylow hUi) S
     ((borelGroup Tag.G2 F).subgroupOf (adjointGroup Tag.G2 F)) P
     (by rw [hUc]; exact g2Sub_borel_le_normalizer) hS
   have hP₁top : P.comap (MulAut.conj g).toMonoidHom ≠ ⊤ := by
@@ -162,7 +163,7 @@ theorem g2_index_odd {Y : Type} [Group Y] [Finite Y] {r f : ℕ} (hr : r.Prime) 
   classical
   have : Fact r.Prime := ⟨hr⟩
   obtain ⟨F, hF, hFin, S, hcard, hSz⟩ :=
-    CFSG.GH74.GLS.IVK.GHInv.exists_shape_G2 hr hr2 hm u (orderOf_eq_two_of_inv hu hu1)
+    CFSG.GH74.GLS.IVK.GHInv.exists_shape_G2 hr hr2 hm u (OddStandard.Solomon75.sca_orderOf_two hu hu1)
   have hodd : Odd (Nat.card F) := by rw [hcard]; exact (hr.odd_of_ne_two hr2).pow
   have hD : Nat.card ↥(centralizer ({u} : Set Y)) =
       Nat.card F * (Nat.card F ^ 2 - 1) * (Nat.card F * (Nat.card F ^ 2 - 1)) :=

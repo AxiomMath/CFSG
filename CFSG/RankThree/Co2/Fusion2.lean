@@ -2,6 +2,8 @@ module
 
 public import CFSG.RankThree.Co2.Fusion
 public import CFSG.RankThree.Co2.JOrbits
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Shared.Mathlib.Data.Fintype.Card
 
 public noncomputable section
 
@@ -206,7 +208,7 @@ theorem piece_subset_orbitM {c : ℕ} {x y y' : G} (hy : y ∈ h.piece c) (hy' :
   have := h.finite
   obtain ⟨m, hm, e⟩ := exists_normalizer_conj_of_mem_J hj hj' (hcj.symm.trans hcj')
   refine h.orbitM_trans hyx ⟨((h.φ.symm m : h.H) : G), ?_, ?_⟩
-  · apply mem_normalizer_of_conj_mem
+  · apply StandardType.GGL48TW.Cent.mem_normalizer_of_conj_mem
     intro w hw
     obtain ⟨u, hu, rfl⟩ := (h.mem_JG).1 hw
     rw [h.mem_JG]

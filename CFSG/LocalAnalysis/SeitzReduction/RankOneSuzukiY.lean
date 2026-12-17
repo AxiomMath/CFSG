@@ -3,6 +3,9 @@ module
 public import CFSG.LocalAnalysis.SeitzReduction.RankOneSuzukiYDelta
 public import CFSG.LocalAnalysis.ComponentClassification.ClassicalModelStatedBridge
 public import CFSG.LocalAnalysis.SeitzReduction.RankOneSuzukiRegularStab
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Mathlib.GroupTheory.Nilpotent.LowerCentralSeries
 
 public section
 
@@ -11,27 +14,6 @@ set_option linter.unusedSectionVars false
 namespace CFSG.SeitzReduction.RankOne
 
 open Subgroup CFSG.LocalAnalysis CFSG.ABGLocalTools
-
-theorem mem_normalizer_of_map_conj_eq {G : Type*} [Group G] {H : Subgroup G} {g : G}
-    (hg : H.map (MulAut.conj g).toMonoidHom = H) : g ∈ normalizer (H : Set G) := by
-  refine mem_normalizer_iff.mpr fun x => ⟨fun hx => ?_, fun hx => ?_⟩
-  · rw [← hg]
-    exact ⟨x, hx, rfl⟩
-  · rw [← hg] at hx
-    obtain ⟨y, hy, hyx⟩ := hx
-    have h1 : g * y * g⁻¹ = g * x * g⁻¹ := hyx
-    have h2 : y = x := by simpa using h1
-    rwa [← h2]
-
-theorem map_conj_eq_of_mem_normalizer {G : Type*} [Group G] {H : Subgroup G} {g : G}
-    (hg : g ∈ normalizer (H : Set G)) : H.map (MulAut.conj g).toMonoidHom = H := by
-  ext x
-  constructor
-  · rintro ⟨y, hy, rfl⟩
-    exact (mem_normalizer_iff.mp hg y).mp hy
-  · intro hx
-    refine ⟨g⁻¹ * x * g, (mem_normalizer_iff''.mp hg x).mp hx, ?_⟩
-    simp [mul_assoc]
 
 variable {G : Type} [Group G] [Finite G] {K : Type*} [Field K] [Fintype K] [CharP K 2]
   {T₁ R₂ : Subgroup G} {t d : G} {a : ℕ} {u v : G → K} {κ : K}
@@ -74,7 +56,7 @@ theorem card_sylow_centralizer_of_card_sylow (h : SzStart G L f t T)
 theorem not_exists_normal_index_two (h : SzStart G L f t T) :
     ¬ ∃ N : Subgroup G, N.Normal ∧ N.index = 2 := by
   have : IsSimpleGroup G := h.setting.1
-  exact Endings.not_exists_normal_index_two h.setting.2.1
+  exact CFSG.not_exists_normal_index_two h.setting.2.1
 
 theorem not_isSylow_szR_of_card_sylow (h : SzStart G L f t T)
     (hS2 : ∀ S : Sylow 2 (centralizer (L : Set G)), Nat.card S = 2)
@@ -137,13 +119,13 @@ theorem card_range_inf_stabilizer_of_card_sylow
     apply le_antisymm
     · rintro _ ⟨n, hn, rfl⟩
       have hnA : (n : G) ∈ normalizer (A : Set G) :=
-        mem_normalizer_of_map_conj_eq (congrArg Subtype.val (MulAction.mem_stabilizer_iff.mp hn))
+        mem_normalizer_of_map_conj_eq' (congrArg Subtype.val (MulAction.mem_stabilizer_iff.mp hn))
       have htA : (n : G) * t * (n : G)⁻¹ ∈ A :=
         (mem_normalizer_iff.mp hnA t).mp (mem_szA_right L T t)
       have htA₁ : t ∈ centralizer (szA₁ (szT₁ L T) : Set G) :=
         centralizer_le (szA₁_le _) h.mem_centralizer_szT₁
       obtain ⟨b, hb, z, hz, hbz⟩ := exists_mul_eq_of_mem_sup_zpowers htA₁ htA
-      rcases mem_zpowers_involution_eq_one_or_eq h.sq_eq_one hz with hz1 | hz1
+      rcases mem_zpowers_of_sq h.sq_eq_one hz with hz1 | hz1
       · exfalso
         apply hnA₁ (n : G)⁻¹
         rw [inv_inv, ← hbz, hz1, mul_one]
@@ -153,7 +135,7 @@ theorem card_range_inf_stabilizer_of_card_sylow
       have hrR : r ∈ R := le_szR_mid _ R₂ t hr
       have hrY : r ∈ Y := le_normalizer hrR
       have hrA : r ∈ normalizer (A : Set G) :=
-        mem_normalizer_of_map_conj_eq (hφ.map_conj_eq_of_mem_szR hG hR hc ha hKa hμ hCt
+        mem_normalizer_of_map_conj_eq' (hφ.map_conj_eq_of_mem_szR hG hR hc ha hKa hμ hCt
           (szA_mem_gmsRootConjugates (szT₁ L T) R₂ t) hrR)
       have hmM : r⁻¹ * (n : G) ∈ M := by
         refine mem_inf.mpr ⟨mul_mem (inv_mem hrA) hnA, mem_centralizer_singleton_iff.mpr ?_⟩
@@ -169,7 +151,7 @@ theorem card_range_inf_stabilizer_of_card_sylow
       rw [e, map_mul, map_inv, htriv r hrR hrY, inv_one, one_mul]
     · rintro _ ⟨m, hm, rfl⟩
       refine ⟨m, MulAction.mem_stabilizer_iff.mpr (Subtype.ext ?_), rfl⟩
-      exact map_conj_eq_of_mem_normalizer (mem_inf.mp (mem_subgroupOf.mp hm)).1
+      exact map_conj_eq_of_mem_normalizer' (mem_inf.mp (mem_subgroupOf.mp hm)).1
   set ψ' := ψ.comp (M.subgroupOf Y).subtype with hψ'
   have hrange : ψ'.range = (M.subgroupOf Y).map ψ := by
     rw [hψ', MonoidHom.range_comp, Subgroup.range_subtype]

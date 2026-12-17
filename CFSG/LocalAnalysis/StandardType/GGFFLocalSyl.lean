@@ -15,14 +15,6 @@ namespace SettingCore
 
 variable {b : G} {K : Subgroup G} {z : Fin 3 → K}
 
-private theorem conjAut_pow_apply {n : G} (hn : ∀ k ∈ K, n * k * n⁻¹ ∈ K) (m : ℕ) (k : K) :
-    (((conjAut hn) ^ m) k : G) = n ^ m * (k : G) * (n ^ m)⁻¹ := by
-  induction m with
-  | zero => simp
-  | succ m ih =>
-    rw [pow_succ', MulAut.mul_apply, conjAut_apply, ih, pow_succ']
-    group
-
 private theorem cube_mem_zpowers_of_mem_cenS_Bt (h : SettingCore b K z)
     (hcen : ∀ k : K, (∀ i, k * z i = z i * k) → ∃ v, k = vecElt z v)
     {y : G} (hy : y ∈ CenS (Bt b z)) (hy9 : y ^ 9 = 1) :
@@ -33,7 +25,7 @@ private theorem cube_mem_zpowers_of_mem_cenS_Bt (h : SettingCore b K z)
   have hn : ∀ k ∈ K, y * k * y⁻¹ ∈ K := h.nor y hyCen
   have hα9 : (conjAut hn) ^ 9 = 1 := by
     refine MulEquiv.ext fun w => Subtype.ext ?_
-    rw [conjAut_pow_apply hn 9 w, hy9]
+    rw [FF81.PropOne.conjAut_pow_apply hn 9 w, hy9]
     simp
   obtain ⟨k, hk⟩ := h.model.inner_odd (conjAut hn) 9 (by decide) hα9
   have hk_apply : ∀ w : K, y * (w : G) * y⁻¹ = (k : G) * (w : G) * (k : G)⁻¹ := by

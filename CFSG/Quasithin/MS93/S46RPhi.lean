@@ -167,7 +167,7 @@ theorem le_bloc_of_commutator_qv_le_cfg (h464 : I464) (h467 : I467) (h469 : I469
     (h469 c α β d.mα d.adjαβ).2.1.le
   have hBn : stab (puAmalgam c.pu.le) α ≤
       Subgroup.normalizer (Bloc c.pu.le L α : Set (puAmalgam c.pu.le).Universal) :=
-    stab_le_normalizer_bloc c.pu α
+    S46.stab_le_normalizer_bloc₀ c.pu α
   have hZB : ZM (puAmalgam c.pu.le) α ≤ Bloc c.pu.le L α := zm_le_bloc c.pu hb d.mα
   set S := centMod (stab (puAmalgam c.pu.le) α) C (Bloc c.pu.le L α) hBn with hS
   have hQS : Qv (puAmalgam c.pu.le) α ≤ S := fun q hq =>
@@ -274,7 +274,7 @@ theorem le_bloc_of_commutator_qv_le_cfg (h464 : I464) (h467 : I467) (h469 : I469
     refine iSup₂_le fun β' hβ' => ?_
     obtain ⟨g, hg, rfl⟩ := I467.exists_mem_stab_smul_eq d.mα d.adjαβ hβ'
     have hV : Vv (puAmalgam c.pu.le) (g • β) =
-        (Vv (puAmalgam c.pu.le) β).map (MulAut.conj g).toMonoidHom := PU.vi_smul _ g β 2
+        (Vv (puAmalgam c.pu.le) β).map (MulAut.conj g).toMonoidHom := vi_smul _ g β 2
     rw [hV]
     rintro _ ⟨x, hx, rfl⟩
     rw [Subgroup.mem_centralizer_iff]

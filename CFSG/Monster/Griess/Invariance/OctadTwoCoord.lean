@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Monster.Griess.Invariance.Octad.Basic
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -12,10 +13,6 @@ namespace CFSG.Monster.Griess
 open CFSG.Monster CFSG.Monster.Code CFSG.Monster.Spin CFSG.Monster.SpinLattice Matrix Module
 
 namespace OctadInv
-
-private theorem zmod2_cases : ∀ c : ZMod 2, c = 0 ∨ c = 1 := by decide
-
-private theorem two_eq_zero' : (2 : ZMod 2) = 0 := rfl
 
 @[expose] noncomputable def octZ (d : OctadWord) (h : Octad.EvenQuot (octSupp d)) :
     Matrix (Octad.EvenQuot (octSupp d)) (Octad.EvenQuot (octSupp d)) ℚ :=
@@ -50,27 +47,10 @@ theorem octLab_inj {o o' : OctIdx} : octLab o' = octLab o ↔ o' = o := by
   rw [labelIdx_injective.eq_iff]
   simp
 
-theorem inX_sub' (x y : SpaceX) : inX (x - y) = inX x - inX y := by
-  show ((0 : symMat), x - y, (0 : SpaceW)) =
-    ((0 : symMat), x, (0 : SpaceW)) - ((0 : symMat), y, (0 : SpaceW))
-  rw [Prod.mk_sub_mk, Prod.mk_sub_mk, sub_zero, sub_zero]
-
-theorem inX_add' (x y : SpaceX) : inX (x + y) = inX x + inX y := by
-  show ((0 : symMat), x + y, (0 : SpaceW)) =
-    ((0 : symMat), x, (0 : SpaceW)) + ((0 : symMat), y, (0 : SpaceW))
-  rw [Prod.mk_add_mk, Prod.mk_add_mk, add_zero, add_zero]
-
-theorem qf_basisA_pair (c : ShortIdx) {k l : Fin 24} (hkl : k ≠ l) :
-    qf c (basisA s(k, l)) = 2 * (uQ c k * uQ c l) := by
-  rw [qf, coe_basisA, ite_eq_right hkl, add_mulVec, single_mulVec_eq, single_mulVec_eq,
-    dotProduct_add, dotProduct_smul, dotProduct_smul, dotProduct_single, dotProduct_single,
-    smul_eq_mul, smul_eq_mul]
-  ring
-
 theorem T_oct_oct_A (o o' : OctIdx) (p : LtPair) :
     T (octVec o) (octVec o') (pairVec p 0) =
       if o' = o then qf (octLab o) (basisA s(p.1.1, p.1.2)) / 8 else 0 := by
-  rw [octVec_eq, octVec_eq, pairVec_zero, T_sgl_sgl_A]
+  rw [octVec_eq, octVec_eq, pairVec_zero, OddTwoInv.T_single_single_inA]
   by_cases h : o' = o
   · rw [ite_eq_left h, ite_eq_left (by rw [h])]
   · rw [ite_eq_right h, ite_eq_right (fun h' => h (octLab_inj.1 h'))]
@@ -78,12 +58,12 @@ theorem T_oct_oct_A (o o' : OctIdx) (p : LtPair) :
 theorem T_oct_oct_B (o o' : OctIdx) (p : LtPair) :
     T (octVec o) (octVec o') (pairVec p 1) =
       tau (octLab o) (octLab o') (minusLab p) - tau (octLab o) (octLab o') (plusLab p) := by
-  rw [octVec_eq, octVec_eq, pairVec_one, inX_sub', map_sub, T_sgl3, T_sgl3]
+  rw [octVec_eq, octVec_eq, pairVec_one, B.Rep4371.inX_sub, map_sub, OddTwoInv.T_single_single_single, OddTwoInv.T_single_single_single]
 
 theorem T_oct_oct_C (o o' : OctIdx) (p : LtPair) :
     T (octVec o) (octVec o') (pairVec p 2) =
       tau (octLab o) (octLab o') (minusLab p) + tau (octLab o) (octLab o') (plusLab p) := by
-  rw [octVec_eq, octVec_eq, pairVec_two, inX_add', map_add, T_sgl3, T_sgl3]
+  rw [octVec_eq, octVec_eq, pairVec_two, inX_add', map_add, OddTwoInv.T_single_single_single, OddTwoInv.T_single_single_single]
 
 theorem T_oct_oct_A_same (d : OctadWord) (v w : Octad.EvenQuot (octSupp d)) (p : LtPair) :
     T (octVec ⟨d, v⟩) (octVec ⟨d, w⟩) (pairVec p 0) =
@@ -110,10 +90,10 @@ theorem T_oct_oct_A_same (d : OctadWord) (v w : Octad.EvenQuot (octSupp d)) (p :
   · rw [ite_eq_right (fun h => hvw (hiff.1 h)), ite_eq_right hvw]
 
 theorem oct_add_oct (d : C) (n n' : ZMod 2) : d + n • ΩC + (d + n' • ΩC) = (n + n') • ΩC := by
-  rw [add_add_add_comm, add_self_F2, zero_add, add_smul]
+  rw [add_add_add_comm, f2_add_self, zero_add, add_smul]
 
 theorem cocode_add_cocode (θ x y : Cocode) : θ + x + (θ + y) = x + y := by
-  rw [add_add_add_comm, add_self_F2, zero_add]
+  rw [add_add_add_comm, f2_add_self, zero_add]
 
 theorem fst_eq_octLab_add_iff (d : OctadWord) (v w : Octad.EvenQuot (octSupp d)) (m : ZMod 2)
     (ζ : Cocode) :
@@ -135,7 +115,7 @@ theorem fst_ne_octLab_add {d d' : OctadWord} (hne : d ≠ d') (v : Octad.EvenQuo
         nOct (octRep d v) • ΩC + nOct (octRep d' w) • ΩC =
         (d : C) + d' + (nOct (octRep d v) • ΩC + nOct (octRep d v) • ΩC) +
           (nOct (octRep d' w) • ΩC + nOct (octRep d' w) • ΩC) := by abel
-    rw [e', add_self_F2, add_self_F2, add_zero, add_zero]
+    rw [e', f2_add_self, f2_add_self, add_zero, add_zero]
   exact hne (octad_eq_of_add_eq_smul e).1
 
 theorem pair_octLab_same (d : OctadWord) (v w : Octad.EvenQuot (octSupp d)) :
@@ -316,7 +296,7 @@ theorem conj_zero (d : OctadWord) (h v w : Octad.EvenQuot (octSupp d)) :
       LinearMap.add_apply]
     have e : bd d v x + qd d x + (bd d w x + bd d w h) + (qd d x + qd d h + bd d x h) +
         (qd d x + (qd d x + qd d h + bd d x h)) = bd d w h + (bd d v x + bd d w x) := by
-      linear_combination (2 * qd d x + qd d h + bd d x h) * two_eq_zero'
+      linear_combination (2 * qd d x + qd d h + bd d x h) * zmod_two_two
     have e2 := congrArg sgn e
     simp only [sgn_add] at e2 ⊢
     linear_combination (64 : ℚ)⁻¹ * e2
@@ -338,7 +318,7 @@ theorem conj_one (d : OctadWord) (h v w : Octad.EvenQuot (octSupp d)) :
       map_add (bd d) v w, LinearMap.add_apply, LinearMap.add_apply, bd_comm d h x]
     have e : bd d v x + qd d x + (bd d w x + bd d w h + (qd d x + qd d h + bd d x h)) =
         bd d w h + qd d h + (bd d v x + bd d w x + bd d x h) := by
-      linear_combination (qd d x) * two_eq_zero'
+      linear_combination (qd d x) * zmod_two_two
     have e2 := congrArg sgn e
     simp only [sgn_add] at e2 ⊢
     linear_combination (64 : ℚ)⁻¹ * e2
@@ -347,7 +327,7 @@ theorem conj_one (d : OctadWord) (h v w : Octad.EvenQuot (octSupp d)) :
   · rw [ite_eq_left (add_add_eq_zero_iff_F2.2 hw), ite_eq_left hw]
     have e : bd d w h + qd d h = qd d v + qd d w := by
       rw [hw, qd_add, map_add (bd d) v h, LinearMap.add_apply, bd_self]
-      linear_combination (-(qd d v)) * two_eq_zero'
+      linear_combination (-(qd d v)) * zmod_two_two
     rw [e]
     ring
   · rw [ite_eq_right (fun h' => hw (add_add_eq_zero_iff_F2.1 h')), ite_eq_right hw, mul_zero]
@@ -363,7 +343,7 @@ theorem conj_two (d : OctadWord) (h v w : Octad.EvenQuot (octSupp d)) :
       LinearMap.add_apply, LinearMap.add_apply, bd_comm d h x]
     have e : bd d v x + qd d x + (bd d w x + qd d x) + bd d x h =
         bd d v x + bd d w x + bd d x h := by
-      linear_combination (qd d x) * two_eq_zero'
+      linear_combination (qd d x) * zmod_two_two
     have e2 := congrArg sgn e
     simp only [sgn_add] at e2 ⊢
     linear_combination (64 : ℚ)⁻¹ * e2

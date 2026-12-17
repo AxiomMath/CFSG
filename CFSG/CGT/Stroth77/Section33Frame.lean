@@ -12,31 +12,11 @@ section Torus
 
 variable (s : ℕ)
 
-theorem rho_gens_t101 (x y z : ℤ) :
-    (StrothTypeIndex.t101 s).action.φρ
-        (x • gen (StrothTypeIndex.t101 s).k 0 + y • gen _ 1 + z • gen _ 2) =
-      (x - 2 * z) • gen (StrothTypeIndex.t101 s).k 0 + (-z) • gen _ 1 + (y - z) • gen _ 2 := by
-  have h0 : (StrothTypeIndex.t101 s).action.φρ (gen _ 0) =
-      (1 : ℤ) • gen (StrothTypeIndex.t101 s).k 0 := Type101.rho_c s
-  have h1 : (StrothTypeIndex.t101 s).action.φρ (gen _ 1) =
-      (1 : ℤ) • gen (StrothTypeIndex.t101 s).k 2 := Type101.rho_a s
-  have h2 : (StrothTypeIndex.t101 s).action.φρ (gen _ 2) =
-      (-2 : ℤ) • gen (StrothTypeIndex.t101 s).k 0 + (-1 : ℤ) • gen _ 1 + (-1 : ℤ) • gen _ 2 :=
-    Type101.rho_b s
-  rw [map_add, map_add, map_zsmul, map_zsmul, map_zsmul, h0, h1, h2]
-  module
-
 abbrev aInv101 : Torus (StrothTypeIndex.t101 s).k :=
   (0 : ℤ) • gen _ 0 + (2 ^ (s + 1) : ℤ) • gen _ 1 + (0 : ℤ) • gen _ 2
 
 abbrev cInv101 : Torus (StrothTypeIndex.t101 s).k :=
   (2 ^ s : ℤ) • gen _ 0 + (0 : ℤ) • gen _ 1 + (0 : ℤ) • gen _ 2
-
-omit s in
-private theorem gens_add101 {k : Fin 3 → ℕ} (p q r p' q' r' : ℤ) :
-    (p • gen k 0 + q • gen k 1 + r • gen k 2) + (p' • gen k 0 + q' • gen k 1 + r' • gen k 2) =
-      (p + p') • gen k 0 + (q + q') • gen k 1 + (r + r') • gen k 2 := by
-  module
 
 omit s in
 private theorem gens_zero101 {k : Fin 3 → ℕ} :
@@ -52,18 +32,18 @@ theorem sigma_cocycle_t101 :
           (StrothTypeIndex.t101 s).action.φu
             ((StrothTypeIndex.t101 s).action.φuv (aInv101 s)) := by
   refine ⟨?_, ?_, ?_⟩
-  · simp only [aInv101, t_gens_t101, gens_add101]
+  · simp only [aInv101, t_gens_t101, gens_add]
     rw [gens_zero101]
     apply zsmul_gens_eq_of_dvd
     · exact ⟨0, by ring⟩
     · rw [k_one_t101]; exact ⟨-2 ^ s, by ring⟩
     · exact ⟨0, by ring⟩
-  · simp only [aInv101, cInv101, uv_gens_t101, u_gens_t101, gens_add101]
+  · simp only [aInv101, cInv101, uv_gens_t101, u_gens_t101, gens_add]
     apply zsmul_gens_eq_of_dvd
     · rw [k_zero_t101]; exact ⟨2, by ring⟩
     · exact ⟨0, by ring⟩
     · rw [k_two_t101]; exact ⟨1, by ring⟩
-  · simp only [aInv101, cInv101, uv_gens_t101, u_gens_t101, t_gens_t101, gens_add101]
+  · simp only [aInv101, cInv101, uv_gens_t101, u_gens_t101, t_gens_t101, gens_add]
     apply zsmul_gens_eq_of_dvd
     · rw [k_zero_t101]; exact ⟨2, by ring⟩
     · rw [k_one_t101]; exact ⟨2 ^ s, by ring⟩
@@ -83,7 +63,7 @@ theorem aInv_eq_of_rho_t101 {v : Torus (StrothTypeIndex.t101 s).k} (h2 : v + v =
     aInv101 s = v ∨ aInv101 s = (StrothTypeIndex.t101 s).action.φρ v ∨
       aInv101 s = v + (StrothTypeIndex.t101 s).action.φρ v := by
   obtain ⟨x, y, z, rfl⟩ := torus_eq_zsmul_gens _ v
-  rw [gens_add101, gens_zero101] at h2
+  rw [gens_add, gens_zero101] at h2
   obtain ⟨hx, hy, hz⟩ := zsmul_gens_dvd_of_eq h2
   rw [k_zero_t101] at hx
   rw [k_one_t101] at hy
@@ -91,7 +71,7 @@ theorem aInv_eq_of_rho_t101 {v : Torus (StrothTypeIndex.t101 s).k} (h2 : v + v =
   obtain ⟨α, rfl⟩ := pow_dvd_of_pow_succ_dvd_neg_double101 hx
   obtain ⟨β, rfl⟩ := pow_dvd_of_pow_succ_dvd_neg_double101 hy
   obtain ⟨γ, rfl⟩ := pow_dvd_of_pow_succ_dvd_neg_double101 hz
-  simp only [rho_gens_t101, gens_add101] at hρ ⊢
+  simp only [rho_gens_t101, gens_add] at hρ ⊢
   obtain ⟨h0, -, -⟩ := zsmul_gens_dvd_of_eq hρ
   rw [k_zero_t101] at h0
   obtain ⟨α', rfl⟩ : (2 : ℤ) ∣ α := by

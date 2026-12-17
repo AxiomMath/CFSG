@@ -3,6 +3,9 @@ module
 public import CFSG.LocalAnalysis.RankThreeUC.Section5.InvariantAbelianCentralizedByBstar
 import all CFSG.LocalAnalysis.RankThreeUC.Section3.CoprimeSpecialGroups.CommPowPow
 import CFSG.LocalAnalysis.RankThreeUC.Section5.NotIsPrimePowTwoPowSubOne
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Cyclic.Subgroup
 
 public section
 
@@ -16,16 +19,6 @@ open scoped commutatorElement
 section Generic
 
 variable {H : Type} [Group H]
-
-theorem le_normalizer_of_forall_conj_mem {X N : Subgroup H} (h : ∀ x ∈ X, ∀ n ∈ N, x * n * x⁻¹ ∈ N) :
-    X ≤ Subgroup.normalizer (N : Set H) := by
-  intro x hx
-  rw [Subgroup.mem_normalizer_iff]
-  intro n
-  refine ⟨h x hx n, fun hn => ?_⟩
-  have h1 := h x⁻¹ (X.inv_mem hx) _ hn
-  have e : x⁻¹ * (x * n * x⁻¹) * x⁻¹⁻¹ = n := by group
-  rwa [e] at h1
 
 theorem mul_comm_of_mem_center {S : Subgroup H} {z : H} (hz : z ∈ (Subgroup.center S).map S.subtype)
     {ψ : H} (hψ : ψ ∈ S) : z * ψ = ψ * z := by
@@ -172,7 +165,7 @@ theorem apply_eq_zpow_of_commute (hc : BinaryActionRankCounterexample G p P T B 
     (hQ : ∀ x : ↥P, (x : G) ∈ Subgroup.centralizer (B : Set G) → z x = x ^ k) (x : ↥P) : z x = x ^ k := by
   have hP := hc.faithfulBinaryIrreducibleAction.normal
   have hcommP : ∀ a b : ↥P, a * b = b * a := fun a b =>
-    (CentralBinaryBlocks.elemAbelian hc).1.is_comm.comm a b
+    (isElemAbelian_of_binary_rank_counterexample hc).1.is_comm.comm a b
   let F : Subgroup G :=
     { carrier := {y | ∃ h : y ∈ P, z ⟨y, h⟩ = ⟨y, h⟩ ^ k}
       mul_mem' := by
@@ -323,20 +316,20 @@ theorem conjOnP_mem_center_of_mem_normalizer (hc : BinaryActionRankCounterexampl
   have h520 := cyclic_actor_and_hyperplane_transitivity_and_irreducible_commutator_action hc
   have hDΔ : D₀ ∈ Delta p P ρ := h520.1
   have hcommP : ∀ a b : ↥P, a * b = b * a := fun a b =>
-    (CentralBinaryBlocks.elemAbelian hc).1.is_comm.comm a b
+    (isElemAbelian_of_binary_rank_counterexample hc).1.is_comm.comm a b
   set N : Subgroup (MulAut ↥P) := (twoCoreCommutator T B ⊓ Subgroup.normalizer (D₀ : Set G)).map φ with hN
   have hNS : N ≤ Sstar P T B := by
     rw [show Sstar P T B = (twoCoreCommutator T B).map φ from (image_eq P hP _).symm]
     exact Subgroup.map_mono inf_le_left
   have hBD : ∀ b ∈ B, b ∈ Subgroup.normalizer (D₀ : Set G) := fun b hb =>
-    NotIsPrimePowTwoPowSubOne.mem_normalizer_commutator_of (Subgroup.le_normalizer hb)
+    mem_normalizer_commutator_of_mem (Subgroup.le_normalizer hb)
       (hc.oddPrimeClassTwoAction.setting.normB hb)
   have hBS : ∀ b ∈ B, b ∈ Subgroup.normalizer ((twoCoreCommutator T B : Subgroup G) : Set G) := fun b hb => by
     have hK : B ≤ Subgroup.normalizer ((CFSG.Open.pCoreOf 2 (B ⊔ T) : Subgroup G) : Set G) :=
       Subgroup.le_normalizer_iff_commutator_le_left.mpr (SstarQuotientFaithful.Xs_le_pCoreOf T B le_sup_left)
-    exact NotIsPrimePowTwoPowSubOne.mem_normalizer_commutator_of (hK hb) (Subgroup.le_normalizer hb)
+    exact mem_normalizer_commutator_of_mem (hK hb) (Subgroup.le_normalizer hb)
   have hBN : Bstar P B ≤ Subgroup.normalizer (N : Set (MulAut ↥P)) := by
-    refine le_normalizer_of_forall_conj_mem fun β hβ u hu => ?_
+    refine le_normalizer_of_conj fun β hβ u hu => ?_
     obtain ⟨b, hb, rfl⟩ := (mem_Bstar_iff hP).mp hβ
     obtain ⟨s', hs', rfl⟩ := hu
     refine ⟨b * s' * b⁻¹, ⟨(Subgroup.mem_normalizer_iff.mp (hBS b hb) s').mp hs'.1, ?_⟩, ?_⟩

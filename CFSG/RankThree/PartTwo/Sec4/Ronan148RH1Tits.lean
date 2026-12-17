@@ -39,7 +39,7 @@ theorem rowOf427_tits
     Nat.finite_of_card_ne_zero (by rw [hcard]; norm_num)
   have hout3 : ¬ 3 ∣ Nat.card (CFSG.ComponentClassification.OuterAutomorphisms.Outer S) :=
     not_three_dvd_outer_of_mulEquiv e (not_three_dvd_outer_of_le_two hout.le)
-  refine ⟨noCfgS427_of_model (e.trans e₀) (center_eq_bot_of_simple_nonab hna) hout3 good427_titsD,
+  refine ⟨noCfgS427_of_model (e.trans e₀) (center_eq_bot_of_nonabelian hna) hout3 good427_titsD,
     noONS427_of_card ?_⟩
   rw [Nat.card_congr e.toEquiv]
   change ¬ 19 * 31 * 343 ∣ Nat.card (CFSG.LieType.SeitzGeneration.Cat ⟨.tits, ht⟩)

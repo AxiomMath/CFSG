@@ -2,6 +2,9 @@ module
 
 public import CFSG.LocalAnalysis.ComponentInitial.QTNQRLinearUnitaryOuterDerivedUnitary
 public import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.ONanP1ThreeLieOffCharDetCover
+import CFSG.Mathlib.Algebra.Order.Star.Basic
+import CFSG.Mathlib.Algebra.Ring.MinimalAxioms
+import CFSG.Shared.Mathlib.GroupTheory.Nilpotent_4
 
 public section
 
@@ -18,7 +21,7 @@ theorem exists_zpow_mem_primeFormD {ℓ f : ℕ} {K : Type} [Field K] (hU : Unit
         ∃ i : ℤ, α * γ₀ ^ i ∈ primeFormD hU ((1 : GL (Fin N) K) : Matrix (Fin N) (Fin N) K) := by
   have : Finite K := hU.finite
   have hcyc : IsCyclic (K ≃+* K) :=
-    CFSG.ComponentClassification.CatalogueSchreierLinearTwo.fieldAut_isCyclic K
+    fieldAut_isCyclic K
   obtain ⟨-, -, -, -, -, -, hFsurj, hFker, -⟩ :=
     unitary_prime_form_full_semilinear_realization hU
       (UnitaryHigher.isPrimeFormGram_one (n := N)) hN hq
@@ -56,25 +59,6 @@ theorem mem_inner_of_pow_eq_one_primeFormD {ℓ f : ℕ} {K : Type} [Field K]
       exact hq1 (h2.trans (Nat.gcd_dvd_right _ _))
   rw [orderOf_eq_one_iff, hx, QuotientGroup.eq_one_iff, Subgroup.mem_subgroupOf] at h3
   exact h3
-
-private theorem neg_pow_eq_one_iff_sub_eq_zero {R : Type*} [CommRing R] (x : R) (N : ℕ) :
-    (-x) ^ N = 1 ↔ x ^ N - (-1) ^ N = 0 := by
-  have hs : ((-1 : R) ^ N) * ((-1 : R) ^ N) = 1 := by
-    rw [← mul_pow, neg_mul_neg, one_mul, one_pow]
-  have h1 : (-x) ^ N = (-1) ^ N * x ^ N := by rw [neg_eq_neg_one_mul, mul_pow]
-  rw [h1, sub_eq_zero]
-  constructor
-  · intro h
-    linear_combination ((-1 : R) ^ N) * h - (x ^ N) * hs
-  · intro h
-    rw [h]
-    exact hs
-
-private theorem neg_pow_eq_one_iff_dvd_sub (p N ℓ f : ℕ) [Fact p.Prime] :
-    (-((ℓ : ZMod p) ^ f)) ^ N = 1 ↔ (p : ℤ) ∣ ((ℓ ^ f : ℕ) : ℤ) ^ N - (-1) ^ N := by
-  rw [← ZMod.intCast_zmod_eq_zero_iff_dvd]
-  push_cast
-  exact neg_pow_eq_one_iff_sub_eq_zero _ N
 
 theorem exists_isPGroup_map_eq {G : Type*} [Group G] [Finite G] {p : ℕ} [Fact p.Prime]
     (Z : Subgroup G) [Z.Normal] (P : Subgroup (G ⧸ Z)) (hP : IsPGroup p P) :
@@ -262,7 +246,7 @@ theorem detCoverAt_primeFormP {ℓ f : ℕ} {K : Type} [Field K] (hU : UnitaryFi
     push_cast at h0
     have h1 : -((ℓ : ZMod p) ^ f) = 1 := neg_eq_of_add_eq_zero_right h0
     rw [h1, one_pow]
-  refine ⟨primeFormD hU _, fun α β => OuterDerived.commutator_mem_primeFormD hU hN hq α β, ?_,
+  refine ⟨primeFormD hU _, fun α β => GH74.Generic.BProg.B2.T4.T4OutCore.commutator_mem_primeFormD' hU hN hq α β, ?_,
     fun δ hδ hδp => mem_inner_of_pow_eq_one_primeFormD hU hN hq hp hq1 hδ hδp,
     fun P hP δ hδ => ?_⟩
   · obtain ⟨γ₀, hγ₀⟩ := exists_zpow_mem_primeFormD hU hN hq

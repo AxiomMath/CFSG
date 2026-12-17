@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.Vol2.Ch11SecU1U3L
 public import CFSG.Quasithin.Vol2.Ch11SecU1U3I
+import CFSG.Mathlib.GroupTheory.IsPerfect
 
 public section
 
@@ -10,23 +11,6 @@ namespace CFSG.Quasithin.Vol2.Ch11.SecU1.U3
 open Matrix CFSG.ClassicalGroups.UnitaryFlag CFSG.LocalAnalysis.ComponentInitial
   CFSG.LocalAnalysis.ComponentInitial.UnitaryHigher
 open CFSG.LocalAnalysis.ComponentInitial.FourGroupOddBilinear (isometrySL)
-
-theorem exists_ne_comm_of_isPerfect {N : Type*} [Group N] [Nontrivial N] [Group.IsPerfect N] :
-    ∃ a b : N, a * b ≠ b * a := by
-  by_contra hall
-  push Not at hall
-  have hbot : commutator N = ⊥ := by
-    rw [commutator_def, Subgroup.commutator_eq_bot_iff_le_centralizer]
-    intro a _
-    rw [Subgroup.mem_centralizer_iff]
-    intro b _
-    exact hall b a
-  obtain ⟨a, ha⟩ := exists_ne (1 : N)
-  have h1 : a ∈ commutator N := by
-    rw [Group.IsPerfect.commutator_eq_top]
-    exact Subgroup.mem_top a
-  rw [hbot, Subgroup.mem_bot] at h1
-  exact ha h1
 
 variable {p : ℕ} [Fact p.Prime] {K : Type} [Field K]
 
@@ -60,7 +44,7 @@ theorem exists_fixed_sigma (h : UnitaryFieldData p 1 K) (hp5 : 5 ≤ p)
   have hsimple : IsSimpleGroup ↥⁅φ.range, φ.range⁆ := E.isSimpleGroup
   have : Group.IsPerfect ↥⁅φ.range, φ.range⁆ :=
     Group.IsPerfect.ofSurjective (f := E.symm.toMonoidHom) E.symm.surjective
-  refine ⟨φ.range, hfix, hsimple, exists_ne_comm_of_isPerfect, ?_⟩
+  refine ⟨φ.range, hfix, hsimple, exists_mul_ne_of_isPerfect, ?_⟩
   rw [hMM]
   exact centralizer_map_commutator_eq_bot h hp5 hRdet hRs hHW hWH hmat
 

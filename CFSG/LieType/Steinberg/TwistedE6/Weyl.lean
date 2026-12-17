@@ -8,6 +8,7 @@ public import Certificates.Certificate114
 public import Certificates.Certificate115
 public import Certificates.Certificate116
 public import Certificates.Certificate123
+import CFSG.Mathlib.Algebra.Ring.Int.Units
 
 public noncomputable section
 
@@ -336,10 +337,6 @@ theorem nm_conj_torusHom (c : Fin (Tag.rank .E6)) (u : Fin (Tag.rank .E6) → k�
 
 @[expose] def IsSymU (u : Fin (Tag.rank .E6) → kˣ) : Prop :=
   ∀ a, u (rhoPerm a) = Units.map (θ : k →* k) (u a)
-
-theorem rhoPerm_apply_rhoPerm (a : Fin (Tag.rank .E6)) : rhoPerm (rhoPerm a) = a := by
-  revert a
-  decide
 
 theorem cartan_rhoPerm_rhoPerm (a c : Fin (Tag.rank .E6)) :
     Tag.cartan .E6 (rhoPerm a) (rhoPerm c) = Tag.cartan .E6 a c :=

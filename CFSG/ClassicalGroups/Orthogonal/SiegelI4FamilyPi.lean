@@ -3,6 +3,8 @@ module
 public import CFSG.ClassicalGroups.Orthogonal.SiegelRT1Pair
 public import CFSG.ClassicalGroups.Orthogonal.RootGroupCard
 public import CFSG.HardMathSupport.Kantor79.SiegelEichler
+import CFSG.Mathlib.LinearAlgebra.QuadraticForm.Basic
+import CFSG.Shared.Mathlib.LinearAlgebra.QuadraticForm.Basic
 
 public section
 
@@ -64,7 +66,7 @@ theorem mem_piGroup_iff (hnd : ∀ x : V, (∀ y, polar Qf x y = 0) → x = 0) {
     (hW : ∀ w ∈ W, Qf w = 0) {p : V} (hp0 : p ≠ 0) (hpW : p ∈ W) {s : V ≃ₗ[K] V} :
     s ∈ piGroup Qf (Submodule.span K ({p} : Set V)) W ↔ ∃ w ∈ W, s = eichler Qf p w := by
   have hp : Qf p = 0 := hW p hpW
-  have hpol : ∀ w ∈ W, polar Qf p w = 0 := fun w hw => polar_eq_zero_of_totallySingular hW hpW hw
+  have hpol : ∀ w ∈ W, polar Qf p w = 0 := fun w hw => polar_eq_zero_of_totally_singular hW hpW hw
   constructor
   · intro hs
     let T : Subgroup (V ≃ₗ[K] V) :=
@@ -115,7 +117,7 @@ theorem mem_piGroup_iff_of_ne_one [FiniteDimensional K V]
   have hwp : w ∉ Submodule.span K ({p} : Set V) := fun h =>
     hs1 (eichler_eq_one_of_mem_span (hW p hpW) h)
   obtain ⟨h1, h2⟩ := isLongRootElement_eichler hnd (hW p hpW) (hW w hw)
-    (polar_eq_zero_of_totallySingular hW hpW hw) hp0 hwp
+    (polar_eq_zero_of_totally_singular hW hpW hw) hp0 hwp
   refine ⟨h1, ?_, ?_⟩
   · rw [h2, Submodule.span_singleton_le_iff_mem]
     exact Submodule.subset_span (by simp)
@@ -130,7 +132,7 @@ theorem natCard_piGroup [Finite K] [FiniteDimensional K V]
   obtain ⟨p, hp0, rfl⟩ := exists_ne_zero_span_eq_of_finrank_eq_one hP
   have hpW : p ∈ W := hPW (Submodule.mem_span_singleton_self p)
   have hp : Qf p = 0 := hW p hpW
-  have hpol : ∀ w ∈ W, polar Qf p w = 0 := fun w hw => polar_eq_zero_of_totallySingular hW hpW hw
+  have hpol : ∀ w ∈ W, polar Qf p w = 0 := fun w hw => polar_eq_zero_of_totally_singular hW hpW hw
   obtain ⟨C, hC⟩ := Submodule.exists_isCompl (Submodule.span K ({p} : Set V))
   have hsup : Submodule.span K ({p} : Set V) ⊔ C ⊓ W = W := by
     rw [← sup_inf_assoc_of_le C hPW, hC.sup_eq_top, top_inf_eq]
@@ -174,7 +176,7 @@ theorem piGroup_iSup {ι : Type*} [Nonempty ι] (hnd : ∀ x : V, (∀ y, polar 
   refine le_antisymm (fun s hs => ?_) (iSup_le fun i => piGroup_mono le_rfl (le_iSup W i))
   obtain ⟨w, hw, rfl⟩ := (mem_piGroup_iff hnd hW hp0 hpS).mp hs
   have hpol : ∀ w ∈ ⨆ i, W i, polar Qf p w = 0 := fun w hw =>
-    polar_eq_zero_of_totallySingular hW hpS hw
+    polar_eq_zero_of_totally_singular hW hpS hw
   clear hs
   induction hw using Submodule.iSup_induction' with
   | mem i x hx =>
@@ -188,3 +190,27 @@ theorem piGroup_iSup {ι : Type*} [Nonempty ι] (hnd : ∀ x : V, (∀ y, polar 
     exact mul_mem ihx ihy
 
 end CFSG.ClassicalGroups.Orthogonal.SiegelRT1
+
+end
+
+namespace CFSG.ClassicalGroups.Orthogonal.OmegaSiegel
+open QuadraticMap
+open Module
+variable {K' : Type*} [Field K'] [CharP K' 2] [Finite K'] {N : Type*} [AddCommGroup N] [Module K' N] [FiniteDimensional K' N] {QN : QuadraticForm K' N}
+
+omit [Finite K'] [FiniteDimensional K' N] in
+public theorem cpl_qf_zero_span_triple {a d u : N} (ha : QN a = 0) (hd : QN d = 0)
+    (hu : QN u = 0) (had : polar QN a d = 0) (hau : polar QN a u = 0) (hdu : polar QN d u = 0) :
+    ∀ w ∈ Submodule.span K' ({a, d, u} : Set N), QN w = 0 := by
+  have hda : polar QN d a = 0 := by rw [polar_comm]; exact had
+  have hua : polar QN u a = 0 := by rw [polar_comm]; exact hau
+  have hud : polar QN u d = 0 := by rw [polar_comm]; exact hdu
+  intro w hw
+  refine map_eq_zero_of_mem_span (S := {a, d, u}) ?_ ?_ hw
+  · intro x hx
+    rcases hx with rfl | rfl | rfl <;> assumption
+  · intro x hx y hy
+    rcases hx with rfl | rfl | rfl <;> rcases hy with rfl | rfl | rfl <;>
+      first | assumption | exact copl_polar_self _
+
+end CFSG.ClassicalGroups.Orthogonal.OmegaSiegel

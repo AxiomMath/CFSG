@@ -27,7 +27,7 @@ theorem orderOf_add_one_le_finrank_range_avgOp {E0 : Subgroup (SpecialLinearGrou
   have hvtop : v ∈ LinearMap.range (projTop ρ) := by
     rw [range_projTop ρ hP hpK, mem_fixedSpace]
     intro y _
-    rw [hρ, act_planeRep, Matrix.toLin'_apply]
+    rw [hρ, act_planeRep, Matrix.toLin'_apply', Matrix.mulVecLin_apply]
     exact hv _ y.2
   have h1 : 1 ≤ finrank K (LinearMap.range (projTop ρ)) := by
     have h := Submodule.finrank_mono ((Submodule.span_singleton_le_iff_mem v _).2 hvtop)

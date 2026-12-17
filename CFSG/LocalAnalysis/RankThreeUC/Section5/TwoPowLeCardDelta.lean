@@ -5,6 +5,9 @@ import all CFSG.LocalAnalysis.RankThreeUC.Section5.Context
 import CFSG.LocalAnalysis.RankThreeUC.Section5.NotIsPrimePowTwoPowSubOne
 import CFSG.LocalAnalysis.RankThreeUC.Section5.TwoPowSubOneExponentDvd
 import CFSG.RankThree.PartOne.S9.MinTwoAction.QuotientShape
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Pointwise
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -14,16 +17,6 @@ open CFSG.LocalAnalysis.RankThreeUC CFSG.LocalAnalysis.RankThreeUC.Section5
   CFSG.LocalAnalysis.RankThreeUC.Section5.FaithfulPImageVocabulary
   CFSG.LocalAnalysis.RankThreeUC.Section5.ExtraspecialSstarNormalizerEqCenter
 open scoped Pointwise
-
-theorem smul_eq_map {H : Type} [Group H] (ψ : MulAut H) (K : Subgroup H) : ψ • K = K.map ψ.toMonoidHom :=
-  rfl
-
-theorem succ_lt_two_pow {e : ℕ} (he : 2 ≤ e) : e + 1 < 2 ^ e := by
-  induction e, he using Nat.le_induction with
-  | base => norm_num
-  | succ k hk ih =>
-    rw [pow_succ]
-    omega
 
 variable {G : Type} [Group G] [Finite G] {p : ℕ} {P T B : Subgroup G} {e : ℕ}
   {V : Type} [AddCommGroup V] [Module (ZMod 2) V] {ρ : Representation (ZMod 2) G V}
@@ -45,14 +38,14 @@ theorem image_orbit_eq_Delta (hc : BinaryActionRankCounterexample G p P T B e ρ
   · rintro ⟨K, ⟨ψ, rfl⟩, rfl⟩
     obtain ⟨s, -, hψ⟩ := (mem_Sstar_iff hP).mp ψ.2
     show ((ψ : MulAut ↥P) • ((⁅B, P⁆ : Subgroup G).subgroupOf P)).map P.subtype ∈ Delta p P ρ
-    rw [smul_eq_map, ← hψ, key]
+    rw [smul_subgroup_eq_map, ← hψ, key]
     exact DeltaConjugationAction.map_mem hP ρ s h520.1
   · intro hE
     obtain ⟨s, hs, rfl⟩ := h520.2.2.2.2.1 ⁅B, P⁆ h520.1 E hE
     refine ⟨(⟨conjOnP P hP s, (mem_Sstar_iff hP).mpr ⟨s, hs, rfl⟩⟩ : ↥(Sstar P T B)) •
       ((⁅B, P⁆ : Subgroup G).subgroupOf P), MulAction.mem_orbit _ _, ?_⟩
     show ((conjOnP P hP s) • ((⁅B, P⁆ : Subgroup G).subgroupOf P)).map P.subtype = _
-    rw [smul_eq_map, key]
+    rw [smul_subgroup_eq_map, key]
 
 theorem stabilizer_eq_center (hc : BinaryActionRankCounterexample G p P T B e ρ) :
     MulAction.stabilizer ↥(Sstar P T B) ((⁅B, P⁆ : Subgroup G).subgroupOf P) =
@@ -101,7 +94,7 @@ theorem prime_dvd_card_Delta_sub_one (hc : BinaryActionRankCounterexample G p P 
   have hmod := hZp.card_modEq_card_fixedPoints ↥(Delta p P ρ)
   have hBD : ∀ g ∈ B, (⁅B, P⁆ : Subgroup G).map (MulAut.conj g).toMonoidHom = ⁅B, P⁆ := fun g hg =>
     Subgroup.mem_normalizer_iff_map_conj_eq.mp
-      (NotIsPrimePowTwoPowSubOne.mem_normalizer_commutator_of (Subgroup.le_normalizer hg)
+      (mem_normalizer_commutator_of_mem (Subgroup.le_normalizer hg)
         (hc.oddPrimeClassTwoAction.setting.normB hg))
   have hZB : Subgroup.zpowers (b : G) ≤ B := (Subgroup.zpowers_le).mpr b.2
   have hfix : Nat.card (MulAction.fixedPoints (Subgroup.zpowers (b : G)) ↥(Delta p P ρ)) = 1 := by

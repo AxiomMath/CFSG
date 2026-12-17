@@ -4,6 +4,7 @@ public import CFSG.RankThree.PartTwo.Sec16.Item167StepsProof
 public import CFSG.RankThree.PartTwo.Sec17.Item17Q0ProofTools
 public import CFSG.RankThree.PartTwo.Sec17.RouteWire14
 import CFSG.RankThree.PartTwo.Sec16.Item163StepsAltProofTools
+import CFSG.Shared.RankThree.PartTwo.Sec17.Item17Q0ProofTools
 
 public section
 
@@ -16,14 +17,6 @@ open CFSG CFSG.RankThree CFSG.RankThree.PartTwo CFSG.RankThree.PartTwo.Sec13
 namespace ProofVB167
 
 variable {G : Type} [Group G] [Finite G] {A : Subgroup G} {c : G} {L : Subgroup G}
-
-theorem lB_eq_bot_of_forall_not_le {B : Subgroup G} (hΩ : ∀ F ∈ omegaA A, ¬ F ≤ B) :
-    lB A B = ⊥ :=
-  lB_eq_bot fun b d L' hc => by
-    obtain ⟨hBbd, hb, -⟩ := hc
-    refine hΩ _ hb (Subgroup.zpowers_le.mpr ?_)
-    rw [hBbd]
-    exact Subgroup.subset_closure (Set.mem_insert b _)
 
 theorem step167VB_of_pCoreOf_mem
     (hQ0 : ∀ Y₀ ∈ scriptY0Star A (lB A), CFSG.Open.pCoreOf 2 Y₀ ∈ scriptQ A (lB A)) :
@@ -50,14 +43,6 @@ theorem pCoreOf_mem_scriptQ_of_commutator (h : Sec14Std G A c L) (h146 : Item146
       (inf_le_left.trans (CFSG.LieType.BorelTits.le_normalizer_pCoreOf 2 Y)) (hAV hcA)
       (inf_le_right.trans h.toSec13Data.le_centralizer))
   · exact Or.inl hcY
-
-theorem pCoreOf_mem_scriptQ_of_cover (h : Sec14Std G A c L) (h1444 : Item1444 A (lB A))
-    (h146 : Item146 A (lB A)) (hbot : ∃ B, IsHyperplane A B ∧ lB A B = ⊥)
-    (h142 : Concl142 A (lB A)) {Y : Subgroup G} (hY : Y ∈ scriptY4 A (lB A))
-    (hcov : Y = (Y ⊓ L) ⊔ CFSG.Open.pCoreOf 2 Y ∨ c ∈ Y) :
-    CFSG.Open.pCoreOf 2 Y ∈ scriptQ A (lB A) :=
-  pCoreOf_mem_scriptQ_of_commutator h h146 h142 hY
-    (Proof17Q0.commutator_pCoreOf_mem_scriptQ h.isE27 h1444 h146 hbot hY) hcov
 
 theorem cover_of_item163 (h : Sec15R G A c L) (h163 : Item163 A (lB A) c L)
     (h1514 : Item1514 A (lB A) c L) (hMeets : Step163Meets) {Y₀ : Subgroup G}
@@ -88,7 +73,7 @@ theorem pCoreOf_mem_scriptQ_of_y0Star (h : Sec15R G A c L) (h163 : Item163 A (lB
     (h146 : Item146 A (lB A)) (hbot : ∃ B, IsHyperplane A B ∧ lB A B = ⊥)
     (h142 : Concl142 A (lB A)) {Y₀ : Subgroup G} (hY₀ : Y₀ ∈ scriptY0Star A (lB A)) :
     CFSG.Open.pCoreOf 2 Y₀ ∈ scriptQ A (lB A) :=
-  pCoreOf_mem_scriptQ_of_cover h.toSec14Std h1444 h146 hbot h142 hY₀.prop.1
+  Proof17Q0.pCoreOf_mem_scriptQ_of_cover h.toSec14Std h1444 h146 hbot h142 hY₀.prop.1
     (cover_of_item163 h h163 h1514 hMeets hY₀)
 
 end ProofVB167

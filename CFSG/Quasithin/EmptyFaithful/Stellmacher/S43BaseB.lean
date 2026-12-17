@@ -3,6 +3,9 @@ module
 public import CFSG.Quasithin.EmptyFaithful.Stellmacher.S43BaseA
 public import CFSG.Quasithin.EmptyFaithful.Stellmacher.S43BaseModA
 public import CFSG.Quasithin.EmptyFaithful.Stellmacher.S29
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.GroupTheory.Index
+import CFSG.Shared.Mathlib.GroupTheory.Index
 
 public section
 
@@ -27,7 +30,7 @@ theorem exists_sit29 (hA : F53Amalgam H M S) (h26 : Hss26AAt H M) (hs : Sit43 α
     ∃ a₂ a₃ : Geo H M, S29.Sit29 H M S l a₂ a₃ δ := by
   have hlv : vtype l = false := vtype_false_of_adj hδ hl
   have hs' := hs.of_vtype_false hlv
-  exact S29.exists_sit29' hA (hss28At_of_hss26A hA h26) h26 hs.b1 (nbrs_symm hl) hlv hs'.bα
+  exact S29.exists_sit29' hA (hss28At_of_hss26A hA h26) h26 hs.b1 (S42B1.nbrs_symm hl) hlv hs'.bα
     (hs.Zv_le_centerOf hA h26 hδ) (Or.inl hs'.orth)
 
 end Sit43
@@ -104,30 +107,6 @@ theorem commutator_iSup_le {ι : Type*} {A : ι → Subgroup G} {Q X Y : Subgrou
   rw [Subgroup.commutator_le]
   intro v hv q hq
   exact (hle hv).2 q hq
-
-omit [Finite G] in
-theorem normalizer_inf_centralizer {X Y : Subgroup G} (hn : X ≤ Subgroup.normalizer (Y : Set G)) :
-    X ≤ Subgroup.normalizer ((X ⊓ Subgroup.centralizer (Y : Set G) : Subgroup G) : Set G) := by
-  have key : ∀ g ∈ X, ∀ x ∈ X ⊓ Subgroup.centralizer (Y : Set G),
-      g * x * g⁻¹ ∈ X ⊓ Subgroup.centralizer (Y : Set G) := by
-    intro g hg x hx
-    refine ⟨X.mul_mem (X.mul_mem hg hx.1) (X.inv_mem hg), ?_⟩
-    refine Subgroup.mem_centralizer_iff.mpr fun y hy => ?_
-    have hy' : g⁻¹ * y * g ∈ Y := by
-      have := (Subgroup.mem_normalizer_iff.mp (hn (X.inv_mem hg)) y).mp hy
-      simpa using this
-    have h1 := Subgroup.mem_centralizer_iff.mp hx.2 _ hy'
-    calc y * (g * x * g⁻¹) = g * ((g⁻¹ * y * g) * x) * g⁻¹ := by group
-      _ = g * (x * (g⁻¹ * y * g)) * g⁻¹ := by rw [h1]
-      _ = (g * x * g⁻¹) * y := by group
-  intro g hg
-  rw [Subgroup.mem_normalizer_iff]
-  intro x
-  constructor
-  · intro hx; exact key g hg x hx
-  · intro hx
-    have := key g⁻¹ (X.inv_mem hg) _ hx
-    simpa [mul_assoc] using this
 
 omit [Finite G] in
 theorem relIndex_centralizer_dvd_six {X Y : Subgroup G}
@@ -219,7 +198,7 @@ theorem Yv_eq_comm_comm (hA : F53Amalgam H M S) (h26 : Hss26AAt H M) (hs : Sit43
     {δ l : Geo H M} (hδ : vtype δ = true) (hl : l ∈ nbrs δ) :
     Yv δ = ⁅⁅Zv l, stab l ⊓ stab δ⁆, stab l ⊓ stab δ⁆ := by
   have hlv : vtype l = false := vtype_false_of_adj hδ hl
-  have hS := sylow_stab_inf_left hA (nbrs_symm hl)
+  have hS := sylow_stab_inf_left hA (S42B1.nbrs_symm hl)
   refine eq_comm_comm_of_inv (quot_stab_five hA hlv) hS (hs.of_vtype_false hlv).orth _
     (Yv_le_Zv hl) ?_ (hs.card_Yv hA h26 hδ)
   intro g hg
@@ -229,7 +208,7 @@ theorem comm_Qv_eq (hA : F53Amalgam H M S) (h26 : Hss26AAt H M) (hs : Sit43 α)
     {δ l : Geo H M} (hδ : vtype δ = true) (hl : l ∈ nbrs δ) :
     ⁅Zv l, Qv δ⁆ = ⁅Zv l, stab l ⊓ stab δ⁆ := by
   have hlv : vtype l = false := vtype_false_of_adj hδ hl
-  have h8 := hs.sup_Qv_edge hA h26 hlv (nbrs_symm hl)
+  have h8 := hs.sup_Qv_edge hA h26 hlv (S42B1.nbrs_symm hl)
   rw [← h8]
   have h1 := commutator_sup_eq_of_centralizes (Z := Zv l) (C := Qv l) (T := Qv δ)
     (fun c hc z hz => ((Subgroup.mem_centralizer_iff.mp (Qv_le_centralizer_Zv hA l hc) z hz)).symm)
@@ -242,12 +221,12 @@ theorem card_comm_Qv (hA : F53Amalgam H M S) (h26 : Hss26AAt H M) (hs : Sit43 α
     Nat.card ↥⁅Zv l, Qv δ⁆ = 8 := by
   have hlv : vtype l = false := vtype_false_of_adj hδ hl
   rw [hs.comm_Qv_eq hA h26 hδ hl]
-  exact card_comm_S (quot_stab_five hA hlv) (sylow_stab_inf_left hA (nbrs_symm hl))
+  exact card_comm_S (quot_stab_five hA hlv) (sylow_stab_inf_left hA (S42B1.nbrs_symm hl))
     (hs.of_vtype_false hlv).orth
 
 theorem Qv_le_centralizer_Yv (hA : F53Amalgam H M S) {δ l : Geo H M} (hl : l ∈ nbrs δ) :
     Qv l ≤ stab δ ⊓ Subgroup.centralizer (Yv δ : Set G) :=
-  le_inf (Qv_le_stab_of_mem_nbrs hA (nbrs_symm hl))
+  le_inf (Qv_le_stab_of_mem_nbrs hA (S42B1.nbrs_symm hl))
     ((Qv_le_centralizer_Zv hA l).trans (Subgroup.centralizer_le (Yv_le_Zv hl)))
 
 theorem centralizer_sup_Qv (hA : F53Amalgam H M S) (h26 : Hss26AAt H M) (hs : Sit43 α)
@@ -258,7 +237,7 @@ theorem centralizer_sup_Qv (hA : F53Amalgam H M S) (h26 : Hss26AAt H M) (hs : Si
   have hKn : stab δ ≤ Subgroup.normalizer (K : Set G) :=
     normalizer_inf_centralizer (hs.stab_le_normalizer_Yv hA h26 hδ)
   have hKQ : ¬ K ≤ pCoreOf 2 (stab δ) := fun h =>
-    not_Qv_le_Qv_nbr hA h26 hs (δ := l) (l := δ) hlv (nbrs_symm hl)
+    not_Qv_le_Qv_nbr hA h26 hs (δ := l) (l := δ) hlv (S42B1.nbrs_symm hl)
       ((Qv_le_centralizer_Yv hA hl).trans h)
   have hup := sup_sylow_eq_of_normal_not_le (Or.inl rfl) (quot_stab_three hA hδ)
     (sylow_stab_inf_left hA hl) inf_le_left hKn hKQ
@@ -267,7 +246,7 @@ theorem centralizer_sup_Qv (hA : F53Amalgam H M S) (h26 : Hss26AAt H M) (hs : Si
   have h1 := hup hx
   have h2 : K ⊔ (stab δ ⊓ stab l) ≤ K ⊔ Qv δ := by
     refine sup_le le_sup_left ?_
-    rw [inf_comm, ← hs.sup_Qv_edge hA h26 hlv (nbrs_symm hl)]
+    rw [inf_comm, ← hs.sup_Qv_edge hA h26 hlv (S42B1.nbrs_symm hl)]
     exact sup_le (le_sup_of_le_left (Qv_le_centralizer_Yv hA hl)) le_sup_right
   exact h2 h1
 
@@ -277,9 +256,9 @@ theorem not_Qv_le_centralizer (hA : F53Amalgam H M S) (h26 : Hss26AAt H M) (hs :
   intro h
   have hlv : vtype l = false := vtype_false_of_adj hδ hl
   have hE : stab l ⊓ stab δ ≤ Subgroup.centralizer (Yv δ : Set G) := by
-    rw [← hs.sup_Qv_edge hA h26 hlv (nbrs_symm hl)]
+    rw [← hs.sup_Qv_edge hA h26 hlv (S42B1.nbrs_symm hl)]
     exact sup_le ((Qv_le_centralizer_Yv hA hl).trans inf_le_right) h
-  have h6 := relIndex_centralizer_Y (quot_stab_five hA hlv) (sylow_stab_inf_left hA (nbrs_symm hl))
+  have h6 := relIndex_centralizer_Y (quot_stab_five hA hlv) (sylow_stab_inf_left hA (S42B1.nbrs_symm hl))
     (hs.of_vtype_false hlv).orth
   rw [← hs.Yv_eq_comm_comm hA h26 hδ hl, inf_eq_left.mpr hE, Subgroup.relIndex_self] at h6
   omega
@@ -292,7 +271,7 @@ theorem relIndex_centralizer_Yv (hA : F53Amalgam H M S) (h26 : Hss26AAt H M) (hs
   have hn := hs.stab_le_normalizer_Yv hA h26 hδ
   have hKn : stab δ ≤ Subgroup.normalizer (K : Set G) := normalizer_inf_centralizer hn
   have h1 : K.relIndex (Qv δ ⊔ K) = K.relIndex (Qv δ) :=
-    relIndex_sup_of_le_normalizer ((pCoreOf_le 2 _).trans hKn)
+    relIndex_sup_right_of_le_normalizer ((pCoreOf_le 2 _).trans hKn)
   rw [sup_comm, hs.centralizer_sup_Qv hA h26 hδ hl] at h1
   have hQst : Qst δ = K ⊓ Qv δ := by
     ext x
@@ -365,7 +344,7 @@ theorem Qv_sup_Qst (hA : F53Amalgam H M S) (h26 : Hss26AAt H M) (hs : Sit43 α)
     {δ l : Geo H M} (hδ : vtype δ = true) (hl : l ∈ nbrs δ) :
     Qv l ⊔ Qst δ = (stab l ⊓ stab δ) ⊓ Subgroup.centralizer (Yv δ : Set G) := by
   have hlv : vtype l = false := vtype_false_of_adj hδ hl
-  have h8 := hs.sup_Qv_edge hA h26 hlv (nbrs_symm hl)
+  have h8 := hs.sup_Qv_edge hA h26 hlv (S42B1.nbrs_symm hl)
   have hQlC := Qv_le_centralizer_Yv hA hl
   have hQδl : Qv δ ≤ stab l := Qv_le_stab_of_mem_nbrs hA hl
   apply le_antisymm
@@ -387,7 +366,7 @@ theorem relIndex_edge_centralizer (hA : F53Amalgam H M S) (h26 : Hss26AAt H M) (
     {δ l : Geo H M} (hδ : vtype δ = true) (hl : l ∈ nbrs δ) :
     ((stab l ⊓ stab δ) ⊓ Subgroup.centralizer (Yv δ : Set G)).relIndex (stab l ⊓ stab δ) = 2 := by
   have hlv : vtype l = false := vtype_false_of_adj hδ hl
-  have h6 := relIndex_centralizer_Y (quot_stab_five hA hlv) (sylow_stab_inf_left hA (nbrs_symm hl))
+  have h6 := relIndex_centralizer_Y (quot_stab_five hA hlv) (sylow_stab_inf_left hA (S42B1.nbrs_symm hl))
     (hs.of_vtype_false hlv).orth
   rwa [← hs.Yv_eq_comm_comm hA h26 hδ hl] at h6
 
@@ -403,7 +382,7 @@ theorem comm_Zv_Qst (hA : F53Amalgam H M S) (h26 : Hss26AAt H M) (hs : Sit43 α)
   rw [← h1, hs.Qv_sup_Qst hA h26 hδ hl]
   have hY := hs.Yv_eq_comm_comm hA h26 hδ hl
   rw [hY]
-  exact comm_centralizer_Y (quot_stab_five hA hlv) (sylow_stab_inf_left hA (nbrs_symm hl))
+  exact comm_centralizer_Y (quot_stab_five hA hlv) (sylow_stab_inf_left hA (S42B1.nbrs_symm hl))
     (hs.of_vtype_false hlv).orth
 
 theorem comm_Vn_Qst (hA : F53Amalgam H M S) (h26 : Hss26AAt H M) (hs : Sit43 α)
@@ -414,7 +393,7 @@ theorem comm_Vn_Qst (hA : F53Amalgam H M S) (h26 : Hss26AAt H M) (hs : Sit43 α)
     rw [iSup_subtype']
     refine commutator_iSup_le (X := stab δ) (fun i => ?_)
       (hs.stab_le_normalizer_Yv hA h26 hδ) (fun i => ?_)
-    · exact (Zv_le_Qv hA i.1).trans (Qv_le_stab_of_mem_nbrs hA (nbrs_symm i.2))
+    · exact (Zv_le_Qv hA i.1).trans (Qv_le_stab_of_mem_nbrs hA (S42B1.nbrs_symm i.2))
     · exact (hs.comm_Zv_Qst hA h26 hδ i.2).le
   · rw [← hs.comm_Zv_Qst hA h26 hδ hl]
     exact Subgroup.commutator_mono
@@ -458,10 +437,10 @@ theorem S14 (hA : F53Amalgam H M S) (h26 : Hss26AAt H M) (hs : Sit43 α)
 theorem comm_Yv_Qv (hA : F53Amalgam H M S) (h26 : Hss26AAt H M) (hs : Sit43 α)
     {δ l : Geo H M} (hδ : vtype δ = true) (hl : l ∈ nbrs δ) : ⁅Yv δ, Qv δ⁆ = Zv δ := by
   have hlv : vtype l = false := vtype_false_of_adj hδ hl
-  have hS := sylow_stab_inf_left hA (nbrs_symm hl)
+  have hS := sylow_stab_inf_left hA (S42B1.nbrs_symm hl)
   have hq := quot_stab_five hA hlv
   have hZ := (hs.of_vtype_false hlv).orth
-  have h8 := hs.sup_Qv_edge hA h26 hlv (nbrs_symm hl)
+  have h8 := hs.sup_Qv_edge hA h26 hlv (S42B1.nbrs_symm hl)
   have hY := hs.Yv_eq_comm_comm hA h26 hδ hl
   have h1 := commutator_sup_eq_of_centralizes (Z := Yv δ) (C := Qv l) (T := Qv δ)
     (fun c hc z hz => ((Subgroup.mem_centralizer_iff.mp (Qv_le_centralizer_Zv hA l hc) z
@@ -477,3 +456,27 @@ end Sit43
 end F53.Stellmacher.S43
 
 end CFSG.Quasithin
+
+end
+
+namespace CFSG.Quasithin.F53.Stellmacher.S43.Odd.Three
+open scoped commutatorElement
+open CosetGeom
+variable {G : Type} [Group G] [Finite G] {H : Subgroup G} {M : Subgroup G}
+
+omit [Finite G] in
+public theorem Yv_smul (g : ↥(H ⊔ M)) (δ : Geo H M) : Yv (g • δ) = conjSub (g : G) (Yv δ) := by
+  apply le_antisymm
+  · rw [le_conjSub_iff]
+    refine le_iInf₂ fun l hl => ?_
+    have hl' : g • l ∈ nbrs (g • δ) := (smul_adj g).mpr hl
+    have h1 := conjSub_mono ((g : G)⁻¹) (Yv_le_Zv hl')
+    rwa [Zv_smul, conjSub_conjSub_inv] at h1
+  · refine le_iInf₂ fun l hl => ?_
+    have hl' : g⁻¹ • l ∈ nbrs δ := by
+      have : g⁻¹ • l ∈ nbrs (g⁻¹ • g • δ) := (smul_adj g⁻¹).mpr hl
+      rwa [inv_smul_smul] at this
+    have h1 := conjSub_mono (g : G) (Yv_le_Zv hl')
+    rwa [← Zv_smul, smul_inv_smul] at h1
+
+end CFSG.Quasithin.F53.Stellmacher.S43.Odd.Three

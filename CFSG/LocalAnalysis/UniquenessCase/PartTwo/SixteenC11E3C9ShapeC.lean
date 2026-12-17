@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenC11E3C9ShapeB
 public import CFSG.GH74.GLS.Stage1.Main.NoFAutProof
+import CFSG.Mathlib.GroupTheory.IsPerfect
+import CFSG.Shared.LocalAnalysis.UniquenessCase.UC22Defs_4
 
 public section
 
@@ -20,7 +22,7 @@ theorem s1611e3_shape_of_normal_solvable_quotient {P : Type} [Group P] [Finite P
     (hXnc : ¬ IsMulCommutative X) :
     ∀ L0 : Subgroup P, CFSG.Open.IsComponentOf L0 X → IsL3 ↥L0 1 := by
   classical
-  have hLsimple : IsSimpleGroup L := isSimpleGroup_of_isL3 hL
+  have hLsimple : IsSimpleGroup L := s168e3_isSimpleGroup_of_isL3 hL
   have hXcomm : ⁅X, X⁆ = X := by
     have hcomm_le : ⁅X, X⁆ ≤ X := Subgroup.commutator_le_left X X
     have hcomm_normal : (⁅X, X⁆).Normal := inferInstance
@@ -37,7 +39,7 @@ theorem s1611e3_shape_of_normal_solvable_quotient {P : Type} [Group P] [Finite P
     · exact htop
   have hXperf : Group.IsPerfect ↥X := Subgroup.isPerfect_iff.mpr hXcomm
   have hXleE : X ≤ Ehat :=
-    CFSG.GH74.GLS.Stage1.Main.le_of_perfect_of_solvable_quotient_top hPE hXperf
+    le_of_isPerfect_of_isSolvable_quotient hPE hXperf
   have hXR : X ⊓ R = ⊥ := by
     have hnormal : (X ⊓ R).Normal := inferInstance
     rcases hXmin (X ⊓ R) hnormal inf_le_left with hbot | htop
@@ -114,7 +116,7 @@ theorem s1611e3_shape_of_normal_solvable_quotient {P : Type} [Group P] [Finite P
         rw [hL1]
         exact (Subgroup.prodEquiv (⊤ : Subgroup L) (⊥ : Subgroup L)).trans
           (MulEquiv.prodUnique.trans Subgroup.topEquiv)
-      have : IsSimpleGroup ↥N' := hN'iso.isSimpleGroup_congr.mpr (isSimpleGroup_of_isL3 hL)
+      have : IsSimpleGroup ↥N' := hN'iso.isSimpleGroup_congr.mpr (s168e3_isSimpleGroup_of_isL3 hL)
       rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal fN.ker with hK | hK
       · refine ⟨hXbarQuot.symm.trans ?_⟩
         exact (QuotientGroup.quotientMulEquivOfEq hK).trans
@@ -131,7 +133,7 @@ theorem s1611e3_shape_of_normal_solvable_quotient {P : Type} [Group P] [Finite P
         rw [h1L]
         exact (Subgroup.prodEquiv (⊥ : Subgroup L) (⊤ : Subgroup L)).trans
           (MulEquiv.uniqueProd.trans Subgroup.topEquiv)
-      have : IsSimpleGroup ↥N' := hN'iso.isSimpleGroup_congr.mpr (isSimpleGroup_of_isL3 hL)
+      have : IsSimpleGroup ↥N' := hN'iso.isSimpleGroup_congr.mpr (s168e3_isSimpleGroup_of_isL3 hL)
       rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal fN.ker with hK | hK
       · refine ⟨hXbarQuot.symm.trans ?_⟩
         exact (QuotientGroup.quotientMulEquivOfEq hK).trans

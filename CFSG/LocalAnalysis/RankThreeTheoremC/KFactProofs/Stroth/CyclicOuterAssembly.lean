@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.RankThreeTheoremC.KFactProofs.Stroth.CyclicOuterChar
 public import CFSG.LocalAnalysis.RankThreeTheoremC.OutCyclicThree
 import CFSG.RankThree.PartOne.CTP.SeitzExcModels
+import CFSG.Shared.Sporadic.Bridge.BBound
 
 public section
 
@@ -16,7 +17,7 @@ private theorem stronglyEmbeddedCyclicOuter_aux (hS : SeitzOuterRankOne)
     (hChar : CharPCyclicSylow) : StronglyEmbeddedCyclicOuterKFact := by
   refine stronglyEmbeddedCyclicOuter_of_inputs hS kFactOutCyclic_holds hChar ?_ ?_
   · exact fun s p hp hp2 => CFSG.AGLEmbedding.not_dvd_card_outer_sporadic
-      CFSG.Sporadic.Bridge.nonempty_carrier_mulEquiv_group s p hp hp2
+      RankThree.PartOne.TCB.nonempty_carrier_mulEquiv_group s p hp hp2
   · intro K _ _ h p hp hp2 hd
     obtain ⟨k, hk⟩ := (CFSG.Sporadic.Schreier.Tits.AT_Tits_model_Schreier K 2 1
       (CFSG.RankThree.PartOne.CTP.reeTitsModel_tits h)).1.exists_card_eq

@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.AGLEmbedding.TrialityTwo.SevenOrth
 public import Mathlib.FieldTheory.Finite.Basic
 public import Mathlib.Tactic.NormNum.Prime
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
 
 public section
 
@@ -15,31 +16,18 @@ variable {K V : Type*} [Field K] [AddCommGroup V] [Module K V] {Q : QuadraticFor
 
 section Two
 
-theorem eq_zero_or_eq_one_of_card (hK : Nat.card K = 2) (c : K) : c = 0 ∨ c = 1 := by
-  have : Finite K := Nat.finite_of_card_ne_zero (by rw [hK]; norm_num)
-  have := Fintype.ofFinite K
-  rcases eq_or_ne c 0 with h | h
-  · exact .inl h
-  · right
-    have h1 := FiniteField.pow_card_sub_one_eq_one c h
-    rwa [← Nat.card_eq_fintype_card, hK, show 2 - 1 = 1 from rfl, pow_one] at h1
-
 theorem two_eq_zero_of_card (hK : Nat.card K = 2) : (2 : K) = 0 := by
   have : Finite K := Nat.finite_of_card_ne_zero (by rw [hK]; norm_num)
   have := Fintype.ofFinite K
-  have h := FiniteField.cast_card_eq_zero K
+  have h := Nat.cast_card_eq_zero K
   rwa [← Nat.card_eq_fintype_card, hK, Nat.cast_ofNat] at h
 
 end Two
 
-theorem two_pow_mod_seven (a : ℕ) : 2 ^ a % 7 = 2 ^ (a % 3) % 7 := by
-  conv_lhs => rw [← Nat.div_add_mod a 3, pow_add, pow_mul]
-  norm_num [Nat.mul_mod, Nat.pow_mod]
-
 theorem mod_three_eq_of_two_pow_modEq {a b : ℕ} (h : 2 ^ a ≡ 2 ^ b [MOD 7]) :
     a % 3 = b % 3 := by
   unfold Nat.ModEq at h
-  rw [two_pow_mod_seven a, two_pow_mod_seven b] at h
+  rw [ggA8Nbr_two_pow_mod_seven a, ggA8Nbr_two_pow_mod_seven b] at h
   have ha : a % 3 = 0 ∨ a % 3 = 1 ∨ a % 3 = 2 := by omega
   have hb : b % 3 = 0 ∨ b % 3 = 1 ∨ b % 3 = 2 := by omega
   rcases ha with ha | ha | ha <;> rcases hb with hb | hb | hb <;> rw [ha, hb] at h ⊢ <;>

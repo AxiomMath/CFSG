@@ -3,6 +3,9 @@ module
 public import CFSG.Quasithin.Background.C116Two.Ctx
 public import CFSG.Quasithin.Background.C1PackC19
 public import CFSG.Quasithin.Background.C2Aux
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
 
 public section
 
@@ -185,11 +188,6 @@ theorem fh7_inv_mul_normalizer {G : Type} [Group G] {K : Subgroup G} {s t : G}
   rw [e1]
   exact h2.symm
 
-theorem fh7_mul_comm_of_comm_eq_bot {G : Type} [Group G] {A B : Subgroup G}
-    (hAB : ⁅A, B⁆ = ⊥) {a b : G} (ha : a ∈ A) (hb : b ∈ B) : a * b = b * a := by
-  have h1 := Subgroup.commutator_eq_bot_iff_le_centralizer.mp hAB ha
-  exact (Subgroup.mem_centralizer_iff.mp h1 b hb).symm
-
 theorem fh7_conj_comm {G : Type} [Group G] [Finite G] {P T K : Subgroup G}
     (hP : CharTwo P) (hTP : T ≤ P) (hKP : IsBlock2 P K) {u : G} (huK : u ∈ K)
     (hfix : ∀ x ∈ T ⊓ Subgroup.normalizer (K : Set G), x * u * x⁻¹ = u)
@@ -216,27 +214,7 @@ theorem fh7_conj_comm {G : Type} [Group G] [Finite G] {P T K : Subgroup G}
       have e : t'⁻¹ * (t' * u * t'⁻¹) * t' = u := by group
       rw [e]
       exact huK
-    exact fh7_mul_comm_of_comm_eq_bot hcomm hx hy
-
-theorem fh7_closure_comm {G : Type} [Group G] {S : Set G}
-    (hS : ∀ x ∈ S, ∀ y ∈ S, x * y = y * x) :
-    ∀ a ∈ Subgroup.closure S, ∀ b ∈ Subgroup.closure S, a * b = b * a := by
-  have hc : Subgroup.closure S ≤ Subgroup.centralizer S := by
-    apply (Subgroup.closure_le _).mpr
-    intro x hx
-    show x ∈ Subgroup.centralizer S
-    exact Subgroup.mem_centralizer_iff.mpr (fun h hh => hS h hh x hx)
-  intro a ha b hb
-  have hab : Subgroup.closure S ≤ Subgroup.centralizer ({a} : Set G) := by
-    apply (Subgroup.closure_le _).mpr
-    intro x hx
-    show x ∈ Subgroup.centralizer ({a} : Set G)
-    apply Subgroup.mem_centralizer_iff.mpr
-    intro h hh
-    rw [Set.mem_singleton_iff] at hh
-    rw [hh]
-    exact (Subgroup.mem_centralizer_iff.mp (hc ha) x hx).symm
-  exact Subgroup.mem_centralizer_iff.mp (hab hb) a (Set.mem_singleton a)
+    exact comm_of_commutator_eq_bot hcomm hx hy
 
 theorem fh7_closure_sq {G : Type} [Group G] {S : Set G}
     (hS : ∀ x ∈ S, ∀ y ∈ S, x * y = y * x) (hS2 : ∀ x ∈ S, x ^ 2 = 1) :
@@ -246,22 +224,10 @@ theorem fh7_closure_sq {G : Type} [Group G] {S : Set G}
   | mem x hx => exact hS2 x hx
   | one => simp
   | mul x y hx hy hxs hys =>
-    have hcomm : Commute x y := fh7_closure_comm hS x hx y hy
+    have hcomm : Commute x y := GH74.GLS.Stage2.Signalizer.Odd87.closure_comm hS x hx y hy
     rw [hcomm.mul_pow, hxs, hys, one_mul]
   | inv x hx hxs =>
     rw [inv_pow, hxs, inv_one]
-
-theorem fh7_closure_conj {G : Type} [Group G] {S : Set G} {m : G}
-    (hm : ∀ x ∈ S, m * x * m⁻¹ ∈ Subgroup.closure S) :
-    ∀ w ∈ Subgroup.closure S, m * w * m⁻¹ ∈ Subgroup.closure S := by
-  have hle : Subgroup.closure S ≤ (Subgroup.closure S).comap (MulAut.conj m).toMonoidHom := by
-    apply (Subgroup.closure_le _).mpr
-    intro x hx
-    show x ∈ (Subgroup.closure S).comap (MulAut.conj m).toMonoidHom
-    rw [Subgroup.mem_comap]
-    exact hm x hx
-  intro w hw
-  exact Subgroup.mem_comap.mp (hle hw)
 
 theorem exists_central_not_centralized {G : Type} [Group G] [Finite G] {P T K : Subgroup G}
     (hP : CharTwo P) (_hT2 : IsPGroup 2 T) (hTP : T ≤ P) (hKP : IsBlock2 P K)
@@ -270,7 +236,7 @@ theorem exists_central_not_centralized {G : Type} [Group G] [Finite G] {P T K : 
     ∃ z ∈ quasithinOmegaOneCenter T, ∃ k ∈ K, z * k ≠ k * z := by
   classical
   have huK : u ∈ K :=
-    CFSG.QuasithinUnique.C1.blockQ_le K (CFSG.QuasithinUnique.C1.blockU_le_blockQ hKP.1 hu)
+    Setup.Campbell.blockQ_le_self K (H13.Ch4.G2Ru.blockU_le_blockQ hKP.1 hu)
   have huT : u ∈ T := hUT hu
   have hu2 : u ^ 2 = 1 := CFSG.QuasithinUnique.C1.blockU_sq hKP.1 u hu
   have huu : u * u = 1 := (sq u).symm.trans hu2
@@ -301,7 +267,7 @@ theorem exists_central_not_centralized {G : Type} [Group G] [Finite G] {P T K : 
     exact ⟨m * t, T.mul_mem hm ht, by group⟩
   have huS : u ∈ S := (hmemS u).mpr ⟨1, T.one_mem, by simp⟩
   have hW : ∀ a ∈ Subgroup.closure S, ∀ b ∈ Subgroup.closure S, a * b = b * a :=
-    fh7_closure_comm hScomm
+    GH74.GLS.Stage2.Signalizer.Odd87.closure_comm hScomm
   have hWT : Subgroup.closure S ≤ T := (Subgroup.closure_le _).mpr hST
   have hWsq : ∀ a ∈ Subgroup.closure S, a ^ 2 = 1 := fh7_closure_sq hScomm hSsq
   have hMW : ∀ m ∈ T, ∀ w ∈ Subgroup.closure S, m * w * m⁻¹ ∈ Subgroup.closure S :=

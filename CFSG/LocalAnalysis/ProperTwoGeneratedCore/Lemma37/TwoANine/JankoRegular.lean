@@ -36,18 +36,18 @@ theorem nine_add_eight_mul_eq {B : Subgroup (Perm (Fin 9))} (hB : Nat.card B = 9
   omega
 
 theorem card_filter_apply_eq (g : Perm (Fin 9)) :
-    (Finset.univ.filter fun i => g i = i).card = 9 - g.support.card := by
+    (Finset.univ.filter fun i => g i = i).card = 9 - g.supportFinset.card := by
   have h := Finset.card_filter_add_card_filter_not
     (s := (Finset.univ : Finset (Fin 9))) (fun i => g i = i)
   rw [Finset.card_univ, Fintype.card_fin] at h
-  have hs : (Finset.univ.filter fun i => ¬ g i = i) = g.support := by
+  have hs : (Finset.univ.filter fun i => ¬ g i = i) = g.supportFinset := by
     ext i
-    simp [Perm.mem_support]
+    simp [Perm.mem_supportFinset_iff]
   rw [hs] at h
   omega
 
 theorem card_support_of_pow_three {g : Perm (Fin 9)} (h3 : g ^ 3 = 1) (h1 : g ≠ 1) :
-    g.support.card = 3 ∨ g.support.card = 6 ∨ g.support.card = 9 := by
+    g.supportFinset.card = 3 ∨ g.supportFinset.card = 6 ∨ g.supportFinset.card = 9 := by
   rcases cycleType_of_pow_three_eq_one h3 h1 with h | h | h <;> rw [← Perm.sum_cycleType, h]
   · exact Or.inl rfl
   · exact Or.inr (Or.inl rfl)
@@ -61,7 +61,7 @@ theorem exists_ne_one_of_card_eq {X : Type*} [Group X] {B : Subgroup X} (hB : Na
   exact ⟨g, hg, fun h => hg1 (Subtype.ext h)⟩
 
 theorem card_support_eq_nine {B : Subgroup (Perm (Fin 9))} (hB : Nat.card B = 9)
-    (h3 : ∀ g ∈ B, g ^ 3 = 1) {m : ℕ} (hm : ∀ g ∈ B, g ≠ 1 → g.support.card = m) : m = 9 := by
+    (h3 : ∀ g ∈ B, g ^ 3 = 1) {m : ℕ} (hm : ∀ g ∈ B, g ≠ 1 → g.supportFinset.card = m) : m = 9 := by
   obtain ⟨g, hg, hg1⟩ := exists_ne_one_of_card_eq hB
   have hm' := card_support_of_pow_three (h3 g hg) hg1
   rw [hm g hg hg1] at hm'
@@ -70,7 +70,7 @@ theorem card_support_eq_nine {B : Subgroup (Perm (Fin 9))} (hB : Nat.card B = 9)
   rcases hm' with rfl | rfl | rfl <;> omega
 
 theorem exists_ne_card_support_nine {B : Subgroup (Perm (Fin 9))} (hB : Nat.card B = 9)
-    (h0 : ∀ g ∈ B, ((g 0 : Fin 9) : ℕ) < 3) : ∃ g ∈ B, g ≠ 1 ∧ g.support.card ≠ 9 := by
+    (h0 : ∀ g ∈ B, ((g 0 : Fin 9) : ℕ) < 3) : ∃ g ∈ B, g ≠ 1 ∧ g.supportFinset.card ≠ 9 := by
   by_contra h
   simp only [not_exists, not_and, not_not] at h
   have h1 := nine_add_eight_mul_eq hB (f := 0) fun g hg hg1 => by
@@ -98,7 +98,7 @@ theorem apply_zero_lt_of_mem_Ebar {g : alternatingGroup (Fin 9)} (hg : g ∈ Eba
 
 private theorem card_eword_support_eq_nine :
     Fintype.card {p : Fin 3 × Fin 3 × Fin 3 //
-      ((eword p : alternatingGroup (Fin 9)) : Perm (Fin 9)).support.card = 9} = 8 := by
+      ((eword p : alternatingGroup (Fin 9)) : Perm (Fin 9)).supportFinset.card = 9} = 8 := by
   decide +kernel
 
 variable {J : Type*} [Group J] (hJ : IsTwoANine J) (e : J ⧸ center J ≃* alternatingGroup (Fin 9))
@@ -114,7 +114,7 @@ theorem pow_three_of_mem_liftOddSubgroup_Ebar {x : J} (hx : x ∈ liftOddSubgrou
 
 theorem card_centralizer_eq_iff {x : J} (hx3 : x ^ 3 = 1) :
     Nat.card (centralizer ({x} : Set J)) = 162 ↔
-      ((proj e x : alternatingGroup (Fin 9)) : Perm (Fin 9)).support.card = 9 := by
+      ((proj e x : alternatingGroup (Fin 9)) : Perm (Fin 9)).supportFinset.card = 9 := by
   have h3' : ((proj e x : alternatingGroup (Fin 9)) : Perm (Fin 9)) ^ 3 = 1 := by
     rw [← Subgroup.coe_pow, ← map_pow, hx3, map_one, OneMemClass.coe_one]
   constructor
@@ -191,16 +191,16 @@ theorem type_s₃_of_conj : ∀ B : Subgroup G, B ≤ centralizer ({z} : Set G) 
     obtain ⟨h, -, hh⟩ := hconj _ hx₀B y hy hx₀1 hy1
     rw [← hh, conj_pow, hx₀3, mul_one, mul_inv_cancel]
   set x' : centralizer ({z} : Set G) := ⟨x, hB hx⟩
-  set m := ((proj e x' : alternatingGroup (Fin 9)) : Perm (Fin 9)).support.card
+  set m := ((proj e x' : alternatingGroup (Fin 9)) : Perm (Fin 9)).supportFinset.card
   have hm : ∀ g ∈ ((B.subgroupOf (centralizer ({z} : Set G))).map (proj e)).map
-      (alternatingGroup (Fin 9)).subtype, g ≠ 1 → g.support.card = m := by
+      (alternatingGroup (Fin 9)).subtype, g ≠ 1 → g.supportFinset.card = m := by
     rintro _ ⟨_, ⟨y, hy, rfl⟩, rfl⟩ hg1
     have hy1 : (y : G) ≠ 1 := fun h => hg1 (by
       rw [show y = 1 from Subtype.ext h, map_one, map_one])
     obtain ⟨h, hh, hhy⟩ := hconj x hx (y : G) (mem_subgroupOf.mp hy) hx1 hy1
     have hy' : y = ⟨h, hh⟩ * x' * ⟨h, hh⟩⁻¹ := Subtype.ext hhy.symm
     simp only [coe_subtype, hy', map_mul, map_inv]
-    exact Perm.card_support_conj
+    exact Perm.card_supportFinset_conj
   have h3 : ∀ g ∈ ((B.subgroupOf (centralizer ({z} : Set G))).map (proj e)).map
       (alternatingGroup (Fin 9)).subtype, g ^ 3 = 1 := by
     rintro _ ⟨_, ⟨y, hy, rfl⟩, rfl⟩
@@ -243,7 +243,7 @@ theorem card_type_s₃_E : Nat.card {x : G // x ∈ E e ∧
   have hmem : ∀ p, liftOdd e (eword p) ∈ liftOddSubgroup e Ebar := fun p =>
     hH.liftOdd_mem_liftOddSubgroup e hodd (eword_mem p)
   let f : {p : Fin 3 × Fin 3 × Fin 3 //
-      ((eword p : alternatingGroup (Fin 9)) : Perm (Fin 9)).support.card = 9} →
+      ((eword p : alternatingGroup (Fin 9)) : Perm (Fin 9)).supportFinset.card = 9} →
       {x : G // x ∈ E e ∧ Nat.card (centralizer ({x} : Set G) ⊓ centralizer ({z} : Set G) :
         Subgroup G) = 162} := fun p =>
     ⟨((liftOdd e (eword p.1) : centralizer ({z} : Set G)) : G), ⟨_, hmem p.1, rfl⟩, by

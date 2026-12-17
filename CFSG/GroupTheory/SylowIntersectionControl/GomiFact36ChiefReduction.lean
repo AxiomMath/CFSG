@@ -27,10 +27,6 @@ private abbrev FaithfulOn (L A : Subgroup (MulAut W)) (V₀ : Subgroup W) : Prop
   ∀ I Z : Subgroup W, I ≤ V₀ → A ≤ stabSub I → A ≤ stabSub Z → IsGomiNoncentralFactor L I Z →
     L ⊓ centSec I Z = ⊥
 
-private theorem le_stabSub_of_isInv {X : Subgroup (MulAut W)} {U : Subgroup W}
-    (h : XMod.IsInv ↥X U) : X ≤ stabSub U :=
-  B1.le_stabSub_of_invariant fun x hx u hu => h ⟨x, hx⟩ u hu
-
 private theorem isInv_of_le_stabSub {X : Subgroup (MulAut W)} {U : Subgroup W}
     (h : X ≤ stabSub U) : XMod.IsInv ↥X U :=
   fun x u hu => (mem_stabSub.1 (h x.2) u).2 hu

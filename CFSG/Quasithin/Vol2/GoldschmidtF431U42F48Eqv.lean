@@ -14,25 +14,6 @@ section Generic
 
 variable {α : RankTwoAmalgam.{0}} {Y : Type} [Group Y]
 
-theorem f48_f1_sup_f2 (c : α.Completion Y) : (f1 (c := c)).range ⊔ (f2 (c := c)).range = ⊤ := by
-  have h1 : (f1 (c := c)).range.map (c.φ1.range ⊔ c.φ2.range).subtype = c.φ1.range := by
-    ext y
-    constructor
-    · rintro ⟨_, ⟨a, rfl⟩, rfl⟩
-      exact ⟨a, rfl⟩
-    · rintro ⟨a, rfl⟩
-      exact ⟨_, ⟨a, rfl⟩, rfl⟩
-  have h2 : (f2 (c := c)).range.map (c.φ1.range ⊔ c.φ2.range).subtype = c.φ2.range := by
-    ext y
-    constructor
-    · rintro ⟨_, ⟨a, rfl⟩, rfl⟩
-      exact ⟨a, rfl⟩
-    · rintro ⟨a, rfl⟩
-      exact ⟨_, ⟨a, rfl⟩, rfl⟩
-  refine Subgroup.map_injective (f := (c.φ1.range ⊔ c.φ2.range).subtype)
-    (Subgroup.subtype_injective _) ?_
-  rw [Subgroup.map_sup, h1, h2, Subgroup.map_top, Subgroup.range_subtype]
-
 @[expose] def f48MapEquivComp {Y' : Type} [Group Y'] (c : α.Completion Y) (e : Y ≃* Y') :
     α.Completion Y' where
   φ1 := e.toMonoidHom.comp c.φ1

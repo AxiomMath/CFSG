@@ -2,6 +2,13 @@ module
 
 public import Certificates.Data.Kernel.O8.SBCenU
 public import CFSG.Certificates.Kernel.O8.SBCenLSound
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.Mathlib.Algebra.CharP.Two
+import CFSG.Init.Data.Nat.Basic
+import CFSG.Init.Data.Nat.Bitwise.Basic
+import CFSG.Init.Prelude
+import CFSG.Mathlib.Algebra.GroupWithZero.Nat
+import CFSG.Mathlib.Data.Bool.Basic
 
 public section
 
@@ -21,7 +28,7 @@ theorem mul_lt {c d : ℕ} (hc : c < 65536) (hd : d < 65536) : mul c d < 65536 :
   obtain ⟨hcs, hce, hcg⟩ := code_split hc
   obtain ⟨hds, hde, hdg⟩ := code_split hd
   rw [hmul c d hc hd, hcs, hds, sMulG_eq AR MR hce hcg hde hdg]
-  have h1 := xor_lt hce (ln_lt (AR (c >>> 7)) (7 * (d &&& 127)))
+  have h1 := xor_lt128 hce (ln_lt (AR (c >>> 7)) (7 * (d &&& 127)))
   have h2 := mt_lt MR (c >>> 7) (d >>> 7)
   omega
 
@@ -65,7 +72,7 @@ theorem lowCntV_eq {g q : ℕ} (hg : g < 512) (hq : q < 65536) (p : ℕ → Bool
     omega
   simp only [hc]
   unfold lowCntV
-  simp only [cen_strictN, cen_nIf, cen_beq, decide_eq_true_eq, nl_and, nl_shr, nl_xor, Nat.mul_eq]
+  simp only [KS.QMdlK.strictN_q, nIf_eq, cen_beq, decide_eq_true_eq, CFSG.KC.Benes.nland, CFSG.KC.Benes.nshr, CFSG.KC.Benes.nxor, Nat.mul_eq]
   generalize F q = v at hvs hve hvg ⊢
   generalize q &&& 127 = e' at hqs he' ⊢
   generalize q >>> 7 = h at hqs hh ⊢
@@ -77,9 +84,9 @@ theorem lowCntV_eq {g q : ℕ} (hg : g < 512) (hq : q < 65536) (p : ℕ → Bool
     refine Finset.sum_congr rfl fun e he => ?_
     have he := Finset.mem_range.1 he
     simp only [ln_xor]
-    rw [ln_IDX he, ln_RU (xor_lt he' (ln_lt _ _)) he, mul_code AR MR hmul he hg hve hvg,
+    rw [ln_IDX he, ln_RU (xor_lt128 he' (ln_lt _ _)) he, mul_code AR MR hmul he hg hve hvg,
       mul_code AR MR hmul he' hh he hg, hm, xor4]
-    simp only [code_eq (xor_lt he (ln_lt _ _)) (xor_lt he' (ln_lt _ _))]
+    simp only [code_eq (xor_lt128 he (ln_lt _ _)) (xor_lt128 he' (ln_lt _ _))]
     by_cases hx : e ^^^ ((AR g >>> (7 * ve)) &&& 127) = e' ^^^ ((AR h >>> (7 * e)) &&& 127) <;>
       simp [hx]
   · rw [ite_eq_right hm]
@@ -88,7 +95,7 @@ theorem lowCntV_eq {g q : ℕ} (hg : g < 512) (hq : q < 65536) (p : ℕ → Bool
     intro e he
     have he := Finset.mem_range.1 he
     rw [mul_code AR MR hmul he hg hve hvg, mul_code AR MR hmul he' hh he hg]
-    simp only [code_eq (xor_lt he (ln_lt _ _)) (xor_lt he' (ln_lt _ _))]
+    simp only [code_eq (xor_lt128 he (ln_lt _ _)) (xor_lt128 he' (ln_lt _ _))]
     simp [hm]
 
 include hmul hF in
@@ -117,7 +124,7 @@ theorem qWalkU_eq {g : ℕ} (hg : g < 512) (p : ℕ → Bool) : ∀ Q : List ℕ
           (Nat.beq (extMulF 65536 mul F z c q) (extMulF 65536 mul F z q c)))
         (Nat.shiftLeft (cmL (extMulF 65536 mul F z) c Q) 20) := fun _ => rfl
     rw [e1]
-    simp only [e2, e3, cen_nIf, cen_blt, cen_beq, cen_shl, Nat.add_eq, decide_eq_true_eq]
+    simp only [e2, e3, nIf_eq, blt_eq_decide, cen_beq, k7_shl, Nat.add_eq, decide_eq_true_eq]
     rw [sum_ite_add, sum_ite_add, ← ih]
     by_cases hq : q < 65536
     · simp only [hq, ↓reduceIte]
@@ -157,7 +164,7 @@ theorem uWalkU_eq {g : ℕ} (hg : g < 512) (p : ℕ → Bool) : ∀ U : List ℕ
           (Nat.beq (extMulF 65536 mul F z c u) (extMulF 65536 mul F z u c)))
         (Nat.shiftLeft (cmL (extMulF 65536 mul F z) c U) 20) := fun _ => rfl
     rw [e1, lowCntV_eq AR MR F z hmul hF hg (hU u (List.mem_cons_self ..)) p, ih]
-    simp only [e3, cen_nIf, cen_beq, cen_shl, Nat.add_eq, decide_eq_true_eq]
+    simp only [e3, nIf_eq, cen_beq, k7_shl, Nat.add_eq, decide_eq_true_eq]
     rw [sum_ite_add]
     have h1 : (∑ e ∈ Finset.range 128,
         if (p e && decide (extMulF 65536 mul F z (e + 128 * (g + 512)) u =
@@ -180,7 +187,7 @@ theorem zIU_eq (g : ℕ) (hg : g < 512) :
   rw [lanesK_eq]
   unfold flg
   refine congrArg (fun f => lanes 7 f 128) (funext fun e => ?_)
-  simp only [cen_strictN, cen_nIf, cen_beq, Nat.add_eq, Nat.mul_eq, ext_uu (mul := mul) F z e g]
+  simp only [KS.QMdlK.strictN_q, nIf_eq, cen_beq, Nat.add_eq, Nat.mul_eq, ext_uu (mul := mul) F z e g]
   have : e + 128 * (g + 512) ≠ 0 := by omega
   simp
 
@@ -198,7 +205,7 @@ theorem zOU_eq (g : ℕ) (hg : g < 512) :
         mul (mul (mul (e + 128 * g) (F (e + 128 * g))) z) (mul (mul (e + 128 * g) (F (e + 128 * g))) z) = 0)
           = true then 64 else 0 := by
     funext e
-    simp only [cen_strictN, cen_nIf, cen_beq, Nat.add_eq, Nat.mul_eq]
+    simp only [KS.QMdlK.strictN_q, nIf_eq, cen_beq, Nat.add_eq, Nat.mul_eq]
     by_cases h0 : mul (mul (e + 128 * g) (F (e + 128 * g))) z = 0 <;> simp [h0]
   rw [e1]
   change flg _ = flg _
@@ -221,8 +228,8 @@ theorem grpU_eq {g : ℕ} (hg : g < 512) {Q U : List ℕ} (hU : ∀ u ∈ U, u <
       ∑ e ∈ Finset.range 128, cen (extMulF 65536 mul F z) Q U nQ (e + 128 * (g + 512)) := by
   unfold grpU
   rw [zIU_eq F z g hg, zOU_eq AR MR F z hmul hF hz g hg]
-  simp only [cen_strictN]
-  simp only [Nat.add_eq, cen_shl, Nat.mul_eq, Nat.succ_eq_add_one]
+  simp only [KS.QMdlK.strictN_q]
+  simp only [Nat.add_eq, k7_shl, Nat.mul_eq, Nat.succ_eq_add_one]
   have hq := qWalkU_eq AR MR F z hmul hF hg (fun e => decide
     (extMulF 65536 mul F z (e + 128 * (g + 512)) (e + 128 * (g + 512)) = 0 ∧ e + 128 * (g + 512) ≠ 0)) Q
   rw [pop_eq, cuSum_eq, uWalkU_eq AR MR F z hmul hF hg _ U hU]
@@ -259,12 +266,12 @@ theorem blkU_eq {AR MR : ℕ → ℕ} {mul : ℕ → ℕ → ℕ} {F : ℕ → �
     {Q U : List ℕ} (hU : ∀ u ∈ U, u < 65536) (nQ : ℕ) {t : ℕ} (ht : t < 8) :
     blkU mul AR MR F z Q U nQ t = cenBlk (extMulF 65536 mul F z) Q U nQ (8192 * (t + 8)) := by
   unfold blkU
-  rw [natRec_sum, cenBlk, sumBelow_list _ (by norm_num : 8192 ≤ 64 * 128),
+  rw [rec_add, cenBlk, sumBelow_list _ (by norm_num : 8192 ≤ 64 * 128),
     show (8192 : ℕ) = 128 * 64 from rfl, sum_blocks _ 128 64]
   refine congrArg List.sum (List.map_congr_left fun j hj => ?_)
   have hj := List.mem_range.1 hj
   simp only [Nat.add_eq, Nat.mul_eq]
-  rw [grpU_eq AR MR F z hmul hF hz (by omega) hU, lsum_eq]
+  rw [grpU_eq AR MR F z hmul hF hz (by omega) hU, list_sum_range]
   refine Finset.sum_congr rfl fun e _ => ?_
   congr 1
   ring
@@ -272,9 +279,9 @@ theorem blkU_eq {AR MR : ℕ → ℕ} {mul : ℕ → ℕ → ℕ} {F : ℕ → �
 theorem conjB_sound {mul : ℕ → ℕ → ℕ} {F : ℕ → ℕ} {z a n : ℕ} (h : conjB mul F z a n = true) :
     ∀ i < n, mul z (a + i) = mul (F (F (a + i))) z := by
   intro i hi
-  have := @recAnd (fun i => strictB (Nat.add a i) fun y => strictB (F y) fun u => strictB (F u) fun v =>
+  have := @allRec (fun i => strictB (Nat.add a i) fun y => strictB (F y) fun u => strictB (F u) fun v =>
     Nat.beq (mul z y) (mul v z)) n h i hi
-  simp only [cen_strictB, Nat.add_eq] at this
+  simp only [C690.gcSB, Nat.add_eq] at this
   exact Nat.eq_of_beq_eq_true this
 
 end CFSG.KC.SBCenU

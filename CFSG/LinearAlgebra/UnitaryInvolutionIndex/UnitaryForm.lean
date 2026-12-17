@@ -174,3 +174,46 @@ theorem baseChange_separatingLeft {h : (n → F) →ₛₗ[σ] (n → F) →ₗ[
   exact hdet (Matrix.exists_vecMul_eq_zero_iff.mp ⟨φ ∘ v, hφv, hvec⟩)
 
 end CFSG.UnitaryInvolutionIndex
+
+end
+
+namespace CFSG.StandardType.ClassicalPosition
+
+public lemma fepome_selfDual_gram_det_ne_zero {K W : Type} [Field K] [AddCommGroup W] [Module K W]
+    [FiniteDimensional K W] {m : ℕ} {τ : K →+* K}
+    (H : W →ₛₗ[τ] W →ₗ[K] K) (hHsymm : H.IsSymm) (hHnd : H.SeparatingLeft)
+    (Φ : W ≃ₗ[K] (Fin m → K)) :
+    (Matrix.of (fun i j => H (Φ.symm (Pi.single i 1)) (Φ.symm (Pi.single j 1)))).det ≠ 0 := by
+  let h : (Fin m → K) →ₛₗ[τ] (Fin m → K) →ₗ[K] K :=
+    LinearMap.mk₂'ₛₗ τ (RingHom.id K) (fun x y => H (Φ.symm x) (Φ.symm y))
+      (fun x y z => by simp only [map_add, LinearMap.add_apply])
+      (fun a x y => by
+        simp only [map_smul, map_smulₛₗ, LinearMap.smul_apply])
+      (fun x y z => by simp only [map_add])
+      (fun a x y => by
+        simp only [map_smul, RingHom.id_apply])
+  have hnd : h.Nondegenerate := by
+    refine ⟨?_, ?_⟩
+    · intro x hx
+      apply Φ.symm.injective
+      rw [map_zero]
+      apply hHnd (Φ.symm x)
+      intro y
+      simpa only [h, LinearMap.mk₂'ₛₗ_apply, LinearEquiv.symm_apply_apply] using hx (Φ y)
+    · intro y hy
+      apply Φ.symm.injective
+      rw [map_zero]
+      apply hHnd (Φ.symm y)
+      intro x
+      have h2 := hHsymm.eq x (Φ.symm y)
+      rw [show H x (Φ.symm y) = 0 from by
+        simpa only [h, LinearMap.mk₂'ₛₗ_apply, LinearEquiv.symm_apply_apply] using hy (Φ x),
+        map_zero] at h2
+      exact h2.symm
+  have := CFSG.UnitaryInvolutionIndex.det_gram_ne_zero hnd
+  have hgram : CFSG.UnitaryInvolutionIndex.gram h =
+      Matrix.of (fun i j => H (Φ.symm (Pi.single i 1)) (Φ.symm (Pi.single j 1))) := rfl
+  rw [hgram] at this
+  exact this
+
+end CFSG.StandardType.ClassicalPosition

@@ -45,15 +45,6 @@ abbrev VM (p : ℕ) : Type := Multiplicative (Fin 5 → ZMod p)
 
 instance : Finite (VM p) := inferInstanceAs (Finite (Fin 5 → ZMod p))
 
-theorem card_comap_eq {G G' : Type*} [Group G] [Group G'] [Finite G] (φ : G →* G')
-    (A : Subgroup G') (hA : A ≤ φ.range) : Nat.card (A.comap φ) = Nat.card A * Nat.card φ.ker := by
-  have h1 := Subgroup.relIndex_mul_card (H := φ.ker) (K := A.comap φ)
-  rw [Subgroup.relIndex_ker, Subgroup.map_comap_eq, inf_eq_right.2 hA,
-    inf_eq_left.2 (fun x hx => by
-      have : φ x = 1 := hx
-      simp [this, A.one_mem] : φ.ker ≤ A.comap φ)] at h1
-  rw [← h1, mul_comm]
-
 @[expose] def constSub (p : ℕ) [Fact p.Prime] : Subgroup (VM p) where
   carrier := {a | ∀ s t, Multiplicative.toAdd a s = Multiplicative.toAdd a t}
   mul_mem' := by

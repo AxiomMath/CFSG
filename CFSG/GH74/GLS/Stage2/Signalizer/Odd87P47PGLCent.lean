@@ -2,6 +2,8 @@ module
 
 public import CFSG.GH74.GLS.Stage2.Signalizer.Odd87P47PGLMat
 public import Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Projective
+import CFSG.Mathlib.Order.Hom.PowersetCard
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement_3
 
 public section
 
@@ -136,7 +138,7 @@ theorem vSub_le_commutator [Finite F] (hF : Nat.card F = 4) :
 
 open Matrix.ProjGenLinGroup in
 theorem vSub_isPGroup [Finite F] (hF : Nat.card F = 4) : IsPGroup 2 (vSub F) := by
-  have h2 := char_two_of_card_four hF
+  have h2 := two_eq_zero_of_card_four hF
   have hU : IsPGroup 2 ((uniSub h2).map ProjGenLinGroup.mk) := (uniSub_isPGroup h2).map _
   refine hU.to_le ?_
   rw [vSub, Subgroup.closure_le]
@@ -169,7 +171,7 @@ open Matrix.ProjGenLinGroup in
 theorem commutator_pgl_ne_top [Finite F] (hF : Nat.card F = 4) :
     ⁅(⊤ : Subgroup (ProjGenLinGroup (Fin 3) F)), (⊤ : Subgroup (ProjGenLinGroup (Fin 3) F))⁆ ≠
       (⊤ : Subgroup (ProjGenLinGroup (Fin 3) F)) := by
-  have hcube := cube_eq_one_of_card_four hF
+  have hcube := unit_pow_three hF
   obtain ⟨a, ha0, ha1⟩ := exists_ne_zero_one_of_card_four hF
   intro htop
   have hle : ⁅(⊤ : Subgroup (ProjGenLinGroup (Fin 3) F)), ⊤⁆ ≤ (detPGL hcube).ker := by

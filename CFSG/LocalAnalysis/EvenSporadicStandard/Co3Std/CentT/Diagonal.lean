@@ -33,11 +33,6 @@ private theorem rightComponent_eq_map_conj_inv {G : Type*} [Group G] (L : Subgro
   unfold rightComponent UniversalOrbitBlock.conjugate
   rfl
 
-private theorem rightComponent_one' {G : Type*} [Group G] (L : Subgroup G) :
-    rightComponent L 1 = L := by
-  rw [rightComponent_eq_map_conj_inv, inv_one]
-  exact UniversalOrbitBlock.conjugate_one L
-
 theorem isSp62Cover_of_diagonal (h : CentConfig X a b E Fus) {L : Subgroup X}
     (hL : IsComponentOf L ⊤) (hmoved : a ∉ normalizer (L : Set X)) (hdiag : E = diagDerived L a) :
     IsSp62Cover ↥L := by
@@ -116,7 +111,7 @@ theorem index_normalizer_of_diagonal (h : CentConfig X a b E Fus) {L : Subgroup 
           _ = rightComponent (rightComponent L a) a := by rw [hxright]
           _ = rightComponent L (a * a) := rightComponent_mul L a a
           _ = rightComponent L 1 := by rw [h.a_sq]
-          _ = L := rightComponent_one' L
+          _ = L := AschbacherComponentAction.rightComponent_one L
       exact (rightComponent_eq_iff_normalizer L (x * a)).mp hcalc
 
 theorem case_diagonal (h : CentConfig X a b E Fus) {L : Subgroup X} (hL : IsComponentOf L ⊤)

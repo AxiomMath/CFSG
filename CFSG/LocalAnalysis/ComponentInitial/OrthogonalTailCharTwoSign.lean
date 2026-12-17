@@ -2,6 +2,12 @@ module
 
 public import CFSG.LocalAnalysis.ComponentInitial.OrthogonalFamilyLemmasThree
 public import CFSG.LocalAnalysis.ComponentInitial.OrthogonalSplitSubspaceCount
+import CFSG.Mathlib.LinearAlgebra.Matrix.Determinant.Bird.Defs
+public import CFSG.Mathlib.Algebra.Module.Submodule.Invariant
+import CFSG.Mathlib.GroupTheory.IsPerfect
+import CFSG.Mathlib.LinearAlgebra.QuadraticForm.Basic
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Mathlib.LinearAlgebra.QuadraticForm.Basic
 
 public section
 
@@ -12,27 +18,9 @@ open CFSG.LocalAnalysis.ComponentInitial.OrthogonalSplit
 
 variable {K : Type*} [Field K]
 
-theorem sign_eq_neg_one_of_involution {α : Type*} [Fintype α] [DecidableEq α]
-    {σ : Equiv.Perm α} (h2 : σ ^ 2 = 1) (hfix : ∀ x, σ x ≠ x) {m : ℕ}
-    (hcard : Fintype.card α = 2 * m) (hm : Odd m) : Equiv.Perm.sign σ = -1 := by
-  rw [Equiv.Perm.sign_of_pow_two_eq_one h2]
-  have h0 : Fintype.card (Function.fixedPoints σ) = 0 :=
-    Fintype.card_eq_zero_iff.2 ⟨fun x => hfix x.1 x.2⟩
-  rw [h0, Nat.sub_zero, hcard, Nat.mul_div_cancel_left m two_pos]
-  exact hm.neg_one_pow
-
-theorem hom_eq_one_of_isPerfect {G : Type*} [Group G] [Group.IsPerfect G] (f : G →* ℤˣ)
-    (g : G) : f g = 1 :=
-  MonoidHom.mem_ker.1 (Group.Abelianization.commutator_le_ker f Group.IsPerfect.mem_commutator)
-
 section Perm
 
 variable {W : Type*} [AddCommGroup W] [Module K W] {Q₂ : QuadraticForm K W}
-
-theorem map_coe_mul (a b : W ≃ₗ[K] W) (L : Submodule K W) :
-    L.map ((a * b : W ≃ₗ[K] W) : W →ₗ[K] W) = (L.map (b : W →ₗ[K] W)).map (a : W →ₗ[K] W) := by
-  rw [← Submodule.map_comp]
-  rfl
 
 theorem map_coe_one (L : Submodule K W) : L.map ((1 : W ≃ₗ[K] W) : W →ₗ[K] W) = L :=
   Submodule.map_id L
@@ -42,7 +30,7 @@ theorem map_mem_singularSubspaces {k : ℕ} {e : W ≃ₗ[K] W} (he : ∀ x, Q�
     L.map (e : W →ₗ[K] W) ∈ singularSubspaces Q₂ k := by
   refine ⟨by rw [LinearEquiv.finrank_map_eq]; exact hL.1, ?_⟩
   rintro _ ⟨y, hy, rfl⟩
-  rw [LinearEquiv.coe_coe, he]
+  rw [LinearEquiv.coe_toLinearMap, he]
   exact hL.2 y hy
 
 variable (Q₂) in
@@ -87,11 +75,11 @@ theorem card_singularSubspaces_eq {W' : Type*} [AddCommGroup W'] [Module K W']
         rwa [LinearEquiv.symm_symm] at this) }
   · refine ⟨by rw [LinearEquiv.finrank_map_eq]; exact L.2.1, ?_⟩
     rintro _ ⟨y, hy, rfl⟩
-    rw [LinearEquiv.coe_coe, hφ]
+    rw [LinearEquiv.coe_toLinearMap, hφ]
     exact L.2.2 y hy
   · refine ⟨by rw [LinearEquiv.finrank_map_eq]; exact L.2.1, ?_⟩
     rintro _ ⟨y, hy, rfl⟩
-    rw [LinearEquiv.coe_coe, hφ']
+    rw [LinearEquiv.coe_toLinearMap, hφ']
     exact L.2.2 y hy
 
 theorem map_reflect_ne [FiniteDimensional K W] (hQ₂ : (polarBilin Q₂).Nondegenerate) {k : ℕ}
@@ -161,7 +149,7 @@ theorem prodCongr_reflect {v : V} (hv : Q v ≠ 0) :
 
 theorem nondegenerate_polarBilin_prod (hQ : (polarBilin Q).Nondegenerate) :
     (polarBilin (Q.prod Q)).Nondegenerate := by
-  refine nondegenerate_polarBilin_of_forall fun v hv => ?_
+  refine nondegenerate_polarBilin fun v hv => ?_
   have h1 : v.1 = 0 := eq_zero_of_polar_eq_zero hQ fun w => by
     have := hv (w, 0)
     rwa [polar_prod, polar_zero_right, add_zero] at this
@@ -197,19 +185,6 @@ theorem card_singularSubspaces_prod [Finite K] [FiniteDimensional K V] [CharP K 
   rw [card_singularSubspaces_eq b.equivFun.symm hφ d] at h
   exact_mod_cast h
 
-theorem odd_prod_pow_add_one {q : ℕ} (hq : Even q) (n : ℕ) :
-    Odd (∏ i ∈ Finset.Icc 1 n, (q ^ i + 1)) := by
-  refine Finset.prod_induction _ Odd (fun a b ha hb => ha.mul hb) odd_one fun i hi => ?_
-  have hi0 : i ≠ 0 := by
-    have := (Finset.mem_Icc.1 hi).1
-    omega
-  exact ((Nat.even_pow' hi0).2 hq).add_one
-
-theorem even_card_of_charTwo [Finite K] [CharP K 2] : Even (Nat.card K) := by
-  have : Fintype K := Fintype.ofFinite K
-  rw [Nat.card_eq_fintype_card]
-  exact even_iff_two_dvd.2 ((CharP.cast_eq_zero_iff K 2 _).1 (FiniteField.cast_card_eq_zero K))
-
 end Doubled
 
 theorem orthogonal_geometry_char_two_reflection_separation {K V : Type*} [Field K] [Finite K]
@@ -234,7 +209,7 @@ theorem orthogonal_geometry_char_two_reflection_separation {K V : Type*} [Field 
   have hE : ∀ g (hg : g ∈ orthElementaryGroup Q), χ ⟨g, orthElementaryGroup_le Q hg⟩ = 1 := by
     intro g hg
     have := (orthogonal_elementary_perfect hQ hT).1
-    exact hom_eq_one_of_isPerfect (χ.comp (Subgroup.inclusion (orthElementaryGroup_le Q))) ⟨g, hg⟩
+    exact perfect_sign_eq_one (χ.comp (Subgroup.inclusion (orthElementaryGroup_le Q))) ⟨g, hg⟩
   have hs : ∀ v, Q v ≠ 0 → χ ⟨reflect Q v, reflect_mem_orthogonalGroup Q v⟩ = -1 := by
     intro v hv
     set s : TauCeti.QuadraticMap.orthogonalGroup Q := ⟨reflect Q v, reflect_mem_orthogonalGroup Q v⟩
@@ -245,7 +220,7 @@ theorem orthogonal_geometry_char_two_reflection_separation {K V : Type*} [Field 
       (by rw [← map_pow, ← map_pow, hs2, map_one, map_one]) (fun L hL => ?_)
       (m := ∏ i ∈ Finset.Icc 1 (d - 1), (Nat.card K ^ i + 1))
       (by rw [← Nat.card_eq_fintype_card, card_singularSubspaces_prod hQ hd])
-      (odd_prod_pow_add_one even_card_of_charTwo _)
+      (odd_prod_pow_add_one card_F_even _)
     have hL' := congrArg Subtype.val hL
     rw [coe_singPermHom_apply, coe_doubleHom, prodCongr_reflect hv] at hL'
     have hW : finrank K (V × V) = 2 * d := by
@@ -258,3 +233,15 @@ theorem orthogonal_geometry_char_two_reflection_separation {K V : Type*} [Field 
   exact absurd h1 (by decide)
 
 end CFSG.LocalAnalysis.ComponentInitial.OrthogonalTail
+
+end
+
+namespace CFSG.EvenSmallLie.OmegaEight
+variable {K : Type} [Field K] [Finite K]
+
+public theorem one_add_one_eq_zero (hK : Nat.card K = 2) : (1 : K) + 1 = 0 := by
+  have := charP_two_of_card_two hK
+  rw [one_add_one_eq_two]
+  exact CharTwo.two_eq_zero
+
+end CFSG.EvenSmallLie.OmegaEight

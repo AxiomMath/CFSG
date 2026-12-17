@@ -1,6 +1,8 @@
 module
 
 public import CFSG.GH74.GLS.Stage1.Thm3.Sec7.Glue73
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -61,7 +63,7 @@ theorem lemma_7_6 (hII : II4_4_4_center) (hL76 : L76_struct) :
     have h1 : zpowers d₀ = zpowers (u₁ * (t * u₁ * t⁻¹)) := hd₀.symm.trans hcen
     have h2 : d₀ ∈ zpowers (u₁ * (t * u₁ * t⁻¹)) := h1 ▸ mem_zpowers d₀
     obtain ⟨k, hk⟩ := mem_zpowers_iff.1 h2
-    rcases B.zpow_of_sq_eq_one hw₀sq k with h3 | h3
+    rcases ComponentClassification.HarrisLit.Hin.zpow_eq_one_or_eq hw₀sq k with h3 | h3
     · exfalso
       have h4 : d₀ = 1 := hk.symm.trans h3
       have h5 : u₁ * (t * u₁ * t⁻¹) ∈ zpowers (1 : G) := by

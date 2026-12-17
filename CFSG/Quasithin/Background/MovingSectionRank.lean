@@ -18,7 +18,7 @@ theorem mQuot_le_rk_commSub_of_inf_map_le (t : MulAut W)
     have hxfix : x ∈ fixV (Subgroup.zpowers t) := by
       rw [← ker_commHom t]
       exact hx.2
-    have htx : t x = x := mem_fixV_zpowers_iff.mp hxfix
+    have htx : t x = x := mem_fixV_zpowers_iff_apply.mp hxfix
     have hxmap : x ∈ U.map t.toMonoidHom := Subgroup.mem_map.mpr ⟨x, hx.1, htx⟩
     exact hint ⟨hx.1, hxmap⟩
   have h1 := rk_map_add_rk_inf_ker (commHom t) U

@@ -3,6 +3,10 @@ module
 public import CFSG.Quasithin.Background.F6GoldschmidtList
 public import CFSG.Quasithin.Background.F6Basic
 public import CFSG.Quasithin.Recognition.GoldschmidtTripleQuotient
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Quaternion
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Quaternion_2
+import CFSG.Shared.Mathlib.SetTheory.Cardinal.Finite_2
 
 public section
 
@@ -21,24 +25,6 @@ theorem isGoldCase_quotient_pCore (hlist : GoldschmidtS3List.{u}) {D : Type u} [
   hlist _ _ _ h.quotient_pCore
 
 variable {D : Type*} [Group D]
-
-theorem charTwo_iff_centralizer_le {H : Subgroup D} :
-    CharTwo H ↔ Subgroup.centralizer (Open.pCore 2 ↥H : Set ↥H) ≤ Open.pCore 2 ↥H := by
-  constructor
-  · intro hc x hx
-    have hx' : (x : D) ∈ H ⊓ Subgroup.centralizer (pCoreOf 2 H : Set D) := by
-      refine Subgroup.mem_inf.mpr ⟨x.2, ?_⟩
-      rw [Subgroup.mem_centralizer_iff]
-      rintro _ ⟨y, hy, rfl⟩
-      exact congrArg Subtype.val ((Subgroup.mem_centralizer_iff.mp hx) y hy)
-    obtain ⟨y, hy, hyx⟩ := hc hx'
-    rwa [← Subtype.ext hyx]
-  · rintro hc x ⟨hxH, hxc⟩
-    have hx' : (⟨x, hxH⟩ : ↥H) ∈ Subgroup.centralizer (Open.pCore 2 ↥H : Set ↥H) := by
-      rw [Subgroup.mem_centralizer_iff]
-      intro y hy
-      exact Subtype.ext ((Subgroup.mem_centralizer_iff.mp hxc) y ⟨y, hy, rfl⟩)
-    exact ⟨_, hc hx', rfl⟩
 
 theorem centralizer_pCore_le_of_mulEquiv {M M' : Type*} [Group M] [Group M'] (e : M ≃* M')
     (h : Subgroup.centralizer (Open.pCore 2 M : Set M) ≤ Open.pCore 2 M) :
@@ -391,18 +377,6 @@ theorem exists_mul_of_mem_center {R : Type*} [Group R] {A B : Subgroup R} (hAB :
     rw [inv_mul_cancel_left] at h3
     exact h3
 
-theorem eq_of_card_eq_two {G : Type*} [Group G] {S : Subgroup G} (hS : Nat.card S = 2) {x y : G}
-    (hx : x ∈ S) (hy : y ∈ S) (hx1 : x ≠ 1) (hy1 : y ≠ 1) : x = y := by
-  obtain ⟨z, -, hz⟩ := (Nat.card_eq_two_iff' (1 : ↥S)).mp hS
-  have h1 := hz ⟨x, hx⟩ (fun h => hx1 (congrArg Subtype.val h))
-  have h2 := hz ⟨y, hy⟩ (fun h => hy1 (congrArg Subtype.val h))
-  exact congrArg Subtype.val (h1.trans h2.symm)
-
-theorem quaternion_center_facts :
-    ∀ q : QuaternionGroup 2, (∀ r : QuaternionGroup 2, q * r = r * q) →
-      q = 1 ∨ q = QuaternionGroup.a 2 := by
-  decide
-
 theorem zmod_four_involution : ∀ u v : Multiplicative (ZMod 4), u ^ 2 = 1 → v ^ 2 = 1 → u ≠ 1 →
     v ≠ 1 → u = v := by
   decide
@@ -432,11 +406,11 @@ theorem mem_of_center_quaternion {R : Type*} [Group R] {A B : Subgroup R}
     have h1 := e.injective (h.trans (map_one e).symm)
     have h2 : (w : R) = 1 := by simpa using congrArg Subtype.val h1
     exact Subtype.ext h2
-  rcases quaternion_center_facts _ hbc' with h1 | h1
+  rcases ClassicalInvolution.Q3.PhilipHall.Frame.TwinPerpV3.WF.q8_central _ hbc' with h1 | h1
   · have : (⟨b, hb⟩ : ↥B) = 1 := e.injective (by rw [h1, map_one])
     rw [show b = 1 from congrArg Subtype.val this]
     exact A.one_mem
-  · rcases quaternion_center_facts _ hwc with h2 | h2
+  · rcases ClassicalInvolution.Q3.PhilipHall.Frame.TwinPerpV3.WF.q8_central _ hwc with h2 | h2
     · exact absurd h2 hw
     · have : (⟨b, hb⟩ : ↥B) = ⟨w, w.2.2⟩ := e.injective (h1.trans h2.symm)
       rw [show b = w from congrArg Subtype.val this]
@@ -528,7 +502,7 @@ theorem atMostOneInvolution_of_center_le_zmod_four {R : Subgroup D} {A : Subgrou
 theorem atMostOneInvolution_of_isSpecial {R : Subgroup D} (hR : IsSpecialTwoOnePlusFour ↥R) :
     AtMostOneInvolution (centerOf R) := by
   intro x hx y hy _ _ hx1 hy1
-  have := eq_of_card_eq_two hR.2.1 (mem_center_of_mem_centerOf hx) (mem_center_of_mem_centerOf hy)
+  have := LieType.Multipliers.L34Upper.eq_of_card_two hR.2.1 (mem_center_of_mem_centerOf hx) (mem_center_of_mem_centerOf hy)
     (fun h => hx1 (congrArg Subtype.val h)) (fun h => hy1 (congrArg Subtype.val h))
   exact congrArg Subtype.val this
 
@@ -548,7 +522,7 @@ theorem atMostOneInvolution_of_q8_q8 {R : Subgroup D}
   intro x hx y hy _ _ hx1 hy1
   have hx' := mem_center_of_mem_centerOf hx
   have hy' := mem_center_of_mem_centerOf hy
-  have := eq_of_card_eq_two h2 ⟨hA hx', hB hx'⟩ ⟨hA hy', hB hy'⟩
+  have := LieType.Multipliers.L34Upper.eq_of_card_two h2 ⟨hA hx', hB hx'⟩ ⟨hA hy', hB hy'⟩
     (fun h => hx1 (congrArg Subtype.val h)) (fun h => hy1 (congrArg Subtype.val h))
   exact congrArg Subtype.val this
 
@@ -657,22 +631,9 @@ theorem isGoldCaseSp42_of_card_omegaOneCenter [Finite D] {H₁ H₂ : Subgroup D
   · have := card_omegaOneCenterOf_le_two hZ (atMostOneInvolution_of_z4_q8_q8 hR)
     omega
 
-theorem card_centerOf (X : Subgroup D) :
-    Nat.card ↥(centerOf X) = Nat.card ↥(Subgroup.center ↥X) := by
-  have : (Subgroup.center ↥X).map X.subtype = centerOf X := by
-    ext x
-    constructor
-    · rintro ⟨y, hy, rfl⟩
-      refine Subgroup.mem_inf.mpr ⟨y.2, Subgroup.mem_centralizer_iff.mpr fun g hg => ?_⟩
-      exact congrArg Subtype.val (Subgroup.mem_center_iff.mp hy ⟨g, hg⟩)
-    · intro hx
-      exact ⟨⟨x, hx.1⟩, mem_center_of_mem_centerOf hx, rfl⟩
-  rw [← this]
-  exact Nat.card_congr ((Subgroup.center ↥X).equivMapOfInjective _ X.subtype_injective).symm
-
 theorem card_centerOf_of_mulEquiv {M : Type*} [Group M] {X : Subgroup D} (e : ↥X ≃* M) :
     Nat.card ↥(centerOf X) = Nat.card ↥(Subgroup.center M) := by
-  rw [card_centerOf]
+  rw [card_centerOf_eq_card_center]
   exact Nat.card_congr (Subgroup.centerCongr e).toEquiv
 
 theorem not_centerOf_le_of_card_lt [Finite D] {T H : Subgroup D}
@@ -828,7 +789,7 @@ theorem IsGoldCaseL32.not_centerOf_le (hG : IsGoldschmidtTriple H₁ H₂)
     ¬ centerOf (H₁ ⊓ H₂) ≤ centerOf H₁ ∧ ¬ centerOf (H₁ ⊓ H₂) ≤ centerOf H₂ := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   have hT : 1 < Nat.card ↥(centerOf (H₁ ⊓ H₂)) := by
-    rw [card_centerOf]
+    rw [card_centerOf_eq_card_center]
     have hTn : Nontrivial ↥(H₁ ⊓ H₂) := by
       rw [← Finite.one_lt_card_iff_nontrivial, h.card_inf hG]
       norm_num

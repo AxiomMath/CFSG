@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LocalAnalysis.UniquenessCase.Lie.DiagCore
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -16,31 +18,9 @@ section ClassPres
 
 variable {S : Type} [Group S]
 
-theorem uc22pdiag_map_map_conj (ψ : MulAut S) (g : S) (P : Subgroup S) :
-    (P.map (MulAut.conj g).toMonoidHom).map ψ.toMonoidHom =
-      (P.map ψ.toMonoidHom).map (MulAut.conj (ψ g)).toMonoidHom := by
-  rw [Subgroup.map_map, Subgroup.map_map]
-  congr 1
-  ext x
-  simp [MulAut.conj_apply]
-
-theorem uc22pdiag_map_map_conj_conj (a b : S) (P : Subgroup S) :
-    (P.map (MulAut.conj b).toMonoidHom).map (MulAut.conj a).toMonoidHom =
-      P.map (MulAut.conj (a * b)).toMonoidHom := by
-  rw [Subgroup.map_map]
-  congr 1
-  ext x
-  simp [MulAut.conj_apply, mul_assoc]
-
-theorem uc22pdiag_map_conj_one (P : Subgroup S) :
-    P.map (MulAut.conj (1 : S)).toMonoidHom = P := by
-  have h1 : (MulAut.conj (1 : S)).toMonoidHom = MonoidHom.id S := by
-    ext x; simp
-  rw [h1, Subgroup.map_id]
-
 theorem uc22pdiag_ClassPres_one : uc22pdiag_ClassPres S 1 := fun _ P _ _ => by
   have h1 : (1 : MulAut S).toMonoidHom = MonoidHom.id S := by ext x; rfl
-  exact ⟨1, by rw [uc22pdiag_map_conj_one, h1, Subgroup.map_id]⟩
+  exact ⟨1, by rw [conj_map_one, h1, Subgroup.map_id]⟩
 
 theorem uc22pdiag_ClassPres_conj (x : S) : uc22pdiag_ClassPres S (MulAut.conj x) :=
   fun _ _ _ _ => ⟨x, rfl⟩
@@ -53,7 +33,7 @@ theorem uc22pdiag_ClassPres_mul {ψ₁ ψ₂ : MulAut S} (h₁ : uc22pdiag_Class
   refine ⟨ψ₁ g * h, ?_⟩
   have e1 : P.map (ψ₁ * ψ₂).toMonoidHom = (P.map ψ₂.toMonoidHom).map ψ₁.toMonoidHom := by
     rw [Subgroup.map_map]; rfl
-  rw [e1, hg, uc22pdiag_map_map_conj, hh, uc22pdiag_map_map_conj_conj]
+  rw [e1, hg, uc22pdiag_map_map_conj, hh, a6vi_map_conj_mul]
 
 theorem uc22pdiag_ClassPres_of_std {θ : MulAut S} (𝓕 : Set (Subgroup S))
     (hcov : ∀ (Q : Sylow 2 S) (P : Subgroup S), IsCoatom P → normalizer (Q : Set S) ≤ P →
@@ -64,7 +44,7 @@ theorem uc22pdiag_ClassPres_of_std {θ : MulAut S} (𝓕 : Set (Subgroup S))
   obtain ⟨F, hF, h, rfl⟩ := hcov Q P hP hN
   obtain ⟨g, hg⟩ := hθ F hF
   refine ⟨θ h * g * h⁻¹, ?_⟩
-  rw [uc22pdiag_map_map_conj, hg, uc22pdiag_map_map_conj_conj, uc22pdiag_map_map_conj_conj,
+  rw [uc22pdiag_map_map_conj, hg, a6vi_map_conj_mul, a6vi_map_conj_mul,
     mul_assoc (θ h * g) h⁻¹ h, inv_mul_cancel, mul_one]
 
 theorem uc22pdiag_ClassPres_of_congr [Finite S] {N : Type} [Group N] (e : S ≃* N) (ψ : MulAut S)
@@ -121,13 +101,13 @@ theorem uc22pdiag_join_eq_top_of_twoClasses {M : Type} [Group M] [Finite M] (V :
       intro Q Q' hQ hNQ hnc' hall'
       have hle : normalizer ((V : Subgroup M) : Set M) ≤ Q.map β.toMonoidHom := by
         rw [← hNβ]; exact Subgroup.map_mono hNQ
-      rcases hall' _ (uc22pdiag_isCoatom_map_aut β hQ) hle with h | h
+      rcases hall' _ (isCoatom_map_mulAut β hQ) hle with h | h
       · exact h
       · obtain ⟨g, hg⟩ := hcp β hβ V Q hQ hNQ
         exact absurd (hg.symm.trans h) (hnc' g)
     refine ⟨key Q₁ Q₂ h1 hN1 hnc hall, key Q₂ Q₁ h2 hN2 (fun g hg => hnc g⁻¹ ?_)
       (fun P hP hNP => (hall P hP hNP).symm)⟩
-    rw [← hg, uc22pdiag_map_map_conj_conj, inv_mul_cancel, uc22pdiag_map_conj_one]
+    rw [← hg, a6vi_map_conj_mul, inv_mul_cancel, conj_map_one]
   exact uc22pdiag_join_eq_top_of_pair (Q₁ := Q₁) (Q₂ := Q₂) (h1.sup_eq_top_of_ne h2 hne)
     ⟨hN1, h1.1, fun α hα x => (uc22pdiag_map_eq_iff_aut α Q₁).1 (hfix α hα).1 x⟩
     ⟨hN2, h2.1, fun α hα x => (uc22pdiag_map_eq_iff_aut α Q₂).1 (hfix α hα).2 x⟩
@@ -175,7 +155,7 @@ theorem uc22pdiag_fixes_of_join_eq_top {M : Type} [Group M] [Finite M] {V : Subg
   have hNα := uc22pdiag_map_normalizer_eq_of_aut α hα
   have hco : ∀ Q : Subgroup M, IsCoatom Q → normalizer (V : Set M) ≤ Q →
       Q.map α.toMonoidHom = Q₁ ∨ Q.map α.toMonoidHom = Q₂ := fun Q hQ hNQ =>
-    hall _ (uc22pdiag_isCoatom_map_aut α hQ) (by rw [← hNα]; exact Subgroup.map_mono hNQ)
+    hall _ (isCoatom_map_mulAut α hQ) (by rw [← hNα]; exact Subgroup.map_mono hNQ)
   refine ⟨Q₁, Q₂, hne, h1, h2, hall, ?_⟩
   by_contra hnot
   have hswap : Q₁.map α.toMonoidHom = Q₂ ∧ Q₂.map α.toMonoidHom = Q₁ := by
@@ -208,7 +188,7 @@ theorem uc22pdiag_ClassPres_of_all {M : Type} [Group M] [Finite M] (hAll : uc22p
     fun R => by rw [Subgroup.map_map]; rfl
   have hαQ : ∀ x, x ∈ (Q : Subgroup M) ↔ α x ∈ (Q : Subgroup M) := by
     refine (uc22pdiag_map_eq_iff_aut α _).1 ?_
-    rw [hαmap, hQg, uc22pdiag_map_map_conj_conj, inv_mul_cancel, uc22pdiag_map_conj_one]
+    rw [hαmap, hQg, a6vi_map_conj_mul, inv_mul_cancel, conj_map_one]
   have hj : uc22pdiag_join (Q : Subgroup M) {α} = ⊤ :=
     hAll Q {α} fun β hβ => by rw [Set.mem_singleton_iff.mp hβ]; exact hαQ
   obtain ⟨Q₁, Q₂, -, -, -, hall, h1, h2⟩ := uc22pdiag_fixes_of_join_eq_top (hT Q) α hαQ hj
@@ -216,7 +196,7 @@ theorem uc22pdiag_ClassPres_of_all {M : Type} [Group M] [Finite M] (hAll : uc22p
     rcases hall P hP hNP with rfl | rfl <;> assumption
   refine ⟨g, ?_⟩
   have hψ : P.map ψ.toMonoidHom = (P.map α.toMonoidHom).map (MulAut.conj g).toMonoidHom := by
-    rw [hαmap, uc22pdiag_map_map_conj_conj, mul_inv_cancel, uc22pdiag_map_conj_one]
+    rw [hαmap, a6vi_map_conj_mul, mul_inv_cancel, conj_map_one]
   rw [hψ, hPα]
 
 end CFSG.LocalAnalysis.UniquenessCase.UC22

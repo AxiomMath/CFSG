@@ -75,14 +75,6 @@ section Fixed
 
 variable {G : Type*} [Group G]
 
-theorem fixedSubgroup_conj (a : G) :
-    FixedCommutingProduct.fixedSubgroup (MulAut.conj a) = Subgroup.centralizer {a} := by
-  ext x
-  rw [Subgroup.mem_centralizer_singleton_iff]
-  change a * x * a⁻¹ = x ↔ x * a = a * x
-  rw [mul_inv_eq_iff_eq_mul]
-  exact eq_comm
-
 @[expose] def infSubgroupOfEquiv (N C : Subgroup G) : (N ⊓ C : Subgroup G) ≃* N.subgroupOf C :=
   (Subgroup.subgroupOfEquivOfLe (inf_le_right : N ⊓ C ≤ C)).symm.trans
     (MulEquiv.subgroupCongr (Subgroup.inf_subgroupOf_right N C))

@@ -2,6 +2,10 @@ module
 
 public import CFSG.Quasithin.Vol2.Ch4Sec3C136Off2
 public import CFSG.Quasithin.Vol2.KGFactL34Uni
+import CFSG.Mathlib.Algebra.CharP.Invertible
+import CFSG.Mathlib.Data.Matrix.Mul
+import CFSG.Mathlib.Order.Hom.PowersetCard
+import CFSG.Shared.Mathlib.RingTheory.SimpleRing.Principal
 
 public section
 
@@ -11,23 +15,6 @@ open Matrix CFSG.LocalAnalysis.ComponentInitial CFSG.LocalAnalysis.ComponentInit
 
 variable {F : Type} [Field F]
 
-theorem card_le_of_isPGroup_SL2 [Finite F] [CharP F 2]
-    {H : Subgroup (SpecialLinearGroup (Fin 2) F)} (hH : IsPGroup 2 H) :
-    Nat.card H ≤ Nat.card F := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  obtain ⟨P, hP⟩ := hH.exists_le_sylow
-  obtain ⟨P₀, hP₀⟩ := exists_sylow_unitriangular (K := F) 2 (n := 2) (by norm_num)
-  have h1 : Nat.card P = Nat.card P₀ := by
-    rw [Sylow.card_eq_multiplicity, Sylow.card_eq_multiplicity]
-  have h2 : Nat.card P₀ = Nat.card F := by
-    have h3 := card_unitriangular (K := F) 2
-    rw [← hP₀] at h3
-    rw [h3]
-    norm_num
-  calc Nat.card H ≤ Nat.card P := Subgroup.card_le_of_le hP
-    _ = Nat.card P₀ := h1
-    _ = Nat.card F := h2
-
 theorem card_le_sq_of_ne_top [Finite F] {C : Submodule F (Fin 3 → F)} (hC : C ≠ ⊤) :
     Nat.card C ≤ Nat.card F ^ 2 := by
   have h1 : Module.finrank F C < 3 := by
@@ -35,11 +22,6 @@ theorem card_le_sq_of_ne_top [Finite F] {C : Submodule F (Fin 3 → F)} (hC : C 
     rwa [Module.finrank_fin_fun] at this
   rw [Module.natCard_eq_pow_finrank (K := F) (V := ↥C)]
   exact Nat.pow_le_pow_right Nat.card_pos (by omega)
-
-theorem two_le_card_field [Finite F] : 2 ≤ Nat.card F := by
-  have := Fintype.ofFinite F
-  rw [Nat.card_eq_fintype_card]
-  exact Fintype.one_lt_card
 
 section CharTwo
 
@@ -50,7 +32,7 @@ theorem det_eq_one_of_mul_self' {n : ℕ} {A : Matrix (Fin n) (Fin n) F} (h : A 
     A.det = 1 := by
   have h1 := congrArg Matrix.det h
   rw [Matrix.det_mul, Matrix.det_one] at h1
-  exact eq_one_of_mul_self_eq_one h1
+  exact RankThree.PartTwo.Census.eq_one_of_mul_self_eq_one h1
 
 omit [Finite F] in
 theorem offDiag_ne_zero_of_mul_self {c : Matrix (Fin 2) (Fin 2) F} (hc : c * c = 1)
@@ -63,8 +45,8 @@ theorem offDiag_ne_zero_of_mul_self {c : Matrix (Fin 2) (Fin 2) F} (hc : c * c =
   have e11 := congrFun (congrFun hc 1) 1
   simp only [Matrix.mul_apply, Fin.sum_univ_two, h01, h10, mul_zero, add_zero, zero_add,
     Matrix.one_apply_eq] at e00 e11
-  have h00 := eq_one_of_mul_self_eq_one e00
-  have h11 := eq_one_of_mul_self_eq_one e11
+  have h00 := RankThree.PartTwo.Census.eq_one_of_mul_self_eq_one e00
+  have h11 := RankThree.PartTwo.Census.eq_one_of_mul_self_eq_one e11
   ext i j
   fin_cases i <;> fin_cases j <;> simp [h00, h11, h01, h10]
 
@@ -194,7 +176,7 @@ theorem card_mul_card_fixPts_le_of_lin {E : Subgroup (Equiv.Perm (Fin 2 → Fin 
   have hπapp : ∀ e, ((π e : SpecialLinearGroup (Fin 3) F) : Matrix (Fin 3) (Fin 3) F) = (cP e).2 :=
     fun _ => rfl
   have hrange : Nat.card χ.range ≤ q := by
-    refine card_le_of_isPGroup_SL2 fun g => ⟨1, ?_⟩
+    refine B610T.sl2_card_le_of_isPGroup fun g => ⟨1, ?_⟩
     obtain ⟨_, ⟨e, rfl⟩⟩ := g
     apply Subtype.ext
     show χ e ^ 2 ^ 1 = 1
@@ -250,7 +232,7 @@ theorem card_mul_card_fixPts_le_of_lin {E : Subgroup (Equiv.Perm (Fin 2 → Fin 
   have hC₁top : (∃ e : ↥E, e ∈ K ∧ (cP e).2 ≠ 1) → Nat.card C₁ ≤ q ^ 2 := by
     rintro ⟨e, heK, he1⟩
     refine card_le_sq_of_ne_top fun htop => he1 ?_
-    apply matrix_eq_of_mulVec_eq
+    apply matrix_eq_of_mulVec
     intro x
     have hx : x ∈ C₁ := by rw [htop]; trivial
     rw [(hC₁mem x).mp hx e heK, Matrix.one_mulVec]

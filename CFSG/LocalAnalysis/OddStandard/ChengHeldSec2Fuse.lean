@@ -117,7 +117,7 @@ theorem Chart4.fuse_of_commutes
         _ = d.q := by group
     have hzq' : z = d.q := by rw [← hg, h3]
     rw [hzq']
-    exact mem_sup_left (d.q_mem_Q h)
+    exact Subgroup.mem_sup_left (d.q_mem_Q h)
   obtain ⟨a, haA, ha⟩ := c.involution_conj_pi h hc hq'S hq'2 hq'1 hq'q
   refine isConj_iff.2 ⟨(a⁻¹ * g), ?_⟩
   have : cj (g * d.q * g⁻¹) a = (a⁻¹ * g) * d.q * (a⁻¹ * g)⁻¹ := by unfold cj; group

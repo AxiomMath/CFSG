@@ -3,6 +3,11 @@ module
 public import CFSG.LocalAnalysis.EvenSmallLie.UnitarySix.YamadaQNF
 public import CFSG.LocalAnalysis.EvenSmallLie.UnitarySix.YamadaQConfig
 public import CFSG.LocalAnalysis.EvenSmallLie.UnitarySix.YamadaBridgeQ
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.Algebra.Pointwise.Stabilizer
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
 
 public section
 
@@ -13,23 +18,10 @@ open scoped commutatorElement
 
 variable {G : Type*} [Group G]
 
-theorem mem_normalizer_commutator [Finite G] {A B : Subgroup G} {y : G}
-    (hA : y ∈ normalizer (A : Set G)) (hB : y ∈ normalizer (B : Set G)) :
-    y ∈ normalizer ((⁅A, B⁆ : Subgroup G) : Set G) := by
-  apply mem_normalizer_of_conj_mem
-  have hle : ⁅A, B⁆ ≤ ⁅A, B⁆.comap (MulAut.conj y).toMonoidHom := by
-    rw [commutator_le]
-    intro a ha b hb
-    change y * ⁅a, b⁆ * y⁻¹ ∈ ⁅A, B⁆
-    rw [conjugate_commutatorElement]
-    exact commutator_mem_commutator ((mem_normalizer_iff.mp hA a).mp ha)
-      ((mem_normalizer_iff.mp hB b).mp hb)
-  exact fun c hc => hle hc
-
 theorem mem_normalizer_inf_centralizer [Finite G] {Q W : Subgroup G} {y : G}
     (hQ : y ∈ normalizer (Q : Set G)) (hW : y ∈ normalizer (W : Set G)) :
     y ∈ normalizer ((Q ⊓ centralizer (W : Set G) : Subgroup G) : Set G) :=
-  Hyp.mem_normalizer_inf hQ (mem_normalizer_of_conj_mem fun _ hc => conj_mem_centralizer hW hc)
+  mem_normalizer_inf_of_mem hQ (mem_normalizer_of_forall fun _ hc => conj_mem_centralizer_of_mem_normalizer hW hc)
 
 namespace Hyp
 
@@ -73,7 +65,7 @@ theorem J_le_normalizer_D₁ : d.J ≤ normalizer (d.D₁ : Set G) := by
 
 theorem J_le_normalizer_E₁ (hQ : HypQ d) :
     d.J ≤ normalizer ((d.D₁ ⊓ centralizer ({d.e} : Set G) : Subgroup G) : Set G) := fun _ hj =>
-  mem_normalizer_inf (h.J_le_normalizer_D₁ hj)
+  mem_normalizer_inf_of_mem (h.J_le_normalizer_D₁ hj)
     (mem_normalizer_cent_of_comm (mem_centralizer_singleton_iff.mp (h.J_le_cent_e hQ hj)))
 
 omit [Finite G] in
@@ -193,14 +185,14 @@ theorem configN_nf (hB : HypB d) (hC : HypC d) (hV : ∀ v ∈ d.V₁, v * v = 1
       mul_mem (mul_mem (h.J_le_cent_e hQ hj) hcY) (inv_mem (h.J_le_cent_e hQ hj))
     have hc'Z : j * c * j⁻¹ ∈ normalizer (d.Z₂S : Set G) := by
       rw [← h.inf_H_W₁ hB hV hd₀ hθ]
-      exact mem_normalizer_inf hcW (le_normalizer hc'H)
+      exact mem_normalizer_inf_of_mem hcW (le_normalizer hc'H)
     have hc'A := hQ.NZ₂S _ hc'H (mem_centralizer_singleton_iff.mp hc'e) hc'Z
     have hjA : j ∈ normalizer (d.A₄ : Set G) := h.X₄_le_normalizer_A₄ (h.J_le_X₄ hj)
     have hcA : c ∈ normalizer (d.A₄ : Set G) := by
       have := mul_mem (mul_mem (inv_mem hjA) hc'A) hjA
       simpa [mul_assoc] using this
     rw [h.centInvSup_D₄, Data.withT]
-    exact mem_normalizer_sup hcA (mem_normalizer_zpowers hct)
+    exact conj_sup_mem hcA (mem_normalizer_zpowers hct)
 
 end Hyp
 

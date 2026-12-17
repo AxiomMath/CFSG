@@ -20,9 +20,6 @@ open CFSG.KC.O8 CFSG.KC.Loop CFSG.KLie.CT
   0, 1920, 0, 1920, 0, 1920, 0, 1920, 1920, 0, 0, 1920, 0, 1920, 1920, 0, 0, 1920, 1920, 0, 0,
   1920, 1920, 0]
 
-theorem strictN_eq_o8 (y : Nat) (k : Nat → Nat) : strictN y k = k y := by
-  cases y <;> rfl
-
 @[expose] noncomputable def wordFoldR (f : Nat → Nat → Nat) (base n : Nat) : Nat → Nat → Nat :=
   Nat.rec (motive := fun _ => Nat → Nat → Nat) (fun _ s => s)
     (fun _ ih w s => nIf(Nat.beq w (nat_lit 0), s,
@@ -61,7 +58,7 @@ theorem walkFrom_tab {e BT QMk : Nat} (f : Nat → Nat) (c : Nat) (h1 : bfTab e 
       (nat_lit 0)) c) (nat_lit 1), walkK e BT QMk f (nat_lit 5) c, nat_lit 0) := by
   subst h1 h2
   unfold walkFrom
-  rw [strictN_eq_o8, strictN_eq_o8]
+  rw [CFSG.KS.Ord.strictN_eqO, CFSG.KS.Ord.strictN_eqO]
 
 theorem orthTab_walk {e c n : Nat} {f : Nat → Nat} [h : OrthTab e]
     (hw : nIf(Nat.beq (bitN (candK e bfTabO6 e (nat_lit 0) (nat_lit 0)) c) (nat_lit 1),
@@ -75,13 +72,13 @@ theorem candK_dead_rec (b : Nat) (g : Nat → Nat) (hg : g 0 = 0) : ∀ j,
   induction j with
   | zero =>
     change strictN b (fun m => Nat.land m (g 0)) = 0
-    rw [strictN_eq_o8, hg]
+    rw [CFSG.KS.Ord.strictN_eqO, hg]
     exact Nat.and_zero b
   | succ j ih =>
     change strictN (Nat.rec (motive := fun _ => Nat) b
       (fun i ih => strictN ih fun m => Nat.land m (g i)) (j + 1))
       (fun m => Nat.land m (g (j + 1))) = 0
-    rw [ih, strictN_eq_o8]
+    rw [ih, CFSG.KS.Ord.strictN_eqO]
     exact Nat.zero_and _
 
 theorem candK_dead (e BT QMk C k : Nat) (hrow : fget BT 0 64 = 0) (hc : colAt C 0 = 0)
@@ -115,7 +112,7 @@ theorem wordFoldR_zeroes (g : Nat → Nat) (base : Nat) (h : ∀ c, g c = 0) :
     intro w
     rw [wordFoldR_succ]
     cases Nat.beq w (nat_lit 0)
-    · rw [strictN_eq_o8, h]
+    · rw [CFSG.KS.Ord.strictN_eqO, h]
       exact ih _
     · rfl
 

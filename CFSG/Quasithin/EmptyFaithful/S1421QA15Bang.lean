@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.EmptyFaithful.S1421STC3Fac
 public import CFSG.Quasithin.EmptyFaithful.S1421STf
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
 
 public section
 
@@ -66,7 +67,7 @@ theorem oTwoUpper_le_centralizer_omegaOneCenter_sOf (st : Setting1427 T M H K1)
   have hPN : P ≤ N := inf_le_left
   have hPnorm : (P.subgroupOf N).Normal := by
     refine (Subgroup.normal_subgroupOf_iff_le_normalizer hPN).mpr ?_
-    exact CFSG.RankThreeCoreUniqueness.Helpers.common_normalizer_le_normalizer_inf N N
+    exact SignalizerFunctor.Helpers.normalizer_inf_of_le N N
       (Subgroup.centralizer (Zs : Set G)) Subgroup.le_normalizer
       (hNN.trans (CFSG.RankThreeCoreUniqueness.Helpers.normalizer_le_normalizer_centralizer Zs))
   have hKcP : Kc ≤ P := le_inf le_sup_left hKcC

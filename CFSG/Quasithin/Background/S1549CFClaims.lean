@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Quasithin.Background.S1549CFDefs
+import CFSG.Mathlib.Algebra.Group.Basic
 
 public section
 
@@ -64,7 +65,7 @@ theorem claim_f_Egamma (h113 : StageLemma14113) (cx : Ctx49 G T Mc M V₁ V₂ t
     have hVHW : conjClosure (VZ T M) H ≤
         Subgroup.normalizer (conjSub k⁻¹ (F8.Uγ (VZ T M) H (g : G)) : Set G) := by
       have := conjSub_le_normalizer (g := k⁻¹) hVHN
-      rwa [F7.conjSub_eq_of_mem_normalizer (le_normalizer_conjClosure _ H hkinv)] at this
+      rwa [SzVB.OddAux.conjSub_eq_of_mem_normalizer' (le_normalizer_conjClosure _ H hkinv)] at this
     have hcommW : ⁅VZ T M, Subgroup.zpowers (k⁻¹ * e * k)⁆ ≤
         conjSub k⁻¹ (F8.Uγ (VZ T M) H (g : G)) := by
       refine Subgroup.commutator_le.mpr fun x hx y hy => ?_
@@ -85,7 +86,7 @@ theorem claim_f_Egamma (h113 : StageLemma14113) (cx : Ctx49 G T Mc M V₁ V₂ t
           intro w hw
           refine Subgroup.centralizer_le_normalizer _ ?_
           refine Subgroup.mem_centralizer_iff.mpr fun c hc => ?_
-          exact isElemAbelian_comm hWab (hcommW hc) (hy hw)
+          exact StandardType.a8nr_comm_of_mem hWab (hcommW hc) (hy hw)
         have := hr y⁻¹ hnorm
         rwa [← conjSub_inv_eq_conjSubgroup, inv_inv] at this
       have hWC : conjSub k⁻¹ (F8.Uγ (VZ T M) H (g : G)) ≤ Subgroup.centralizer (VZ T M : Set G) := by
@@ -168,15 +169,15 @@ theorem claim_f_EH (h113 : StageLemma14113) (cx : Ctx49 G T Mc M V₁ V₂ t) {H
     rw [stab_γ₁ hyp.le₂] at this
     simpa using this
   have eVg : conjSub (y : G) (F8.Uγ (VZ T M) H (g : G)) = conjClosure (VZ T M) H := by
-    rw [F8.Uγ, ← conjSub_mul, F7.conjSub_eq_of_mem_normalizer
+    rw [F8.Uγ, ← conjSub_mul, SzVB.OddAux.conjSub_eq_of_mem_normalizer'
       (le_normalizer_conjClosure _ H hyg)]
   have eVk : conjSub (y : G) (conjClosure (VZ T M) H) = F8.Uγ (VZ T M) H (k : G) := by
     have e : (y : G) = (k : G) * ((k : G)⁻¹ * (y : G)) := by group
-    rw [F8.Uγ, e, conjSub_mul, F7.conjSub_eq_of_mem_normalizer
+    rw [F8.Uγ, e, conjSub_mul, SzVB.OddAux.conjSub_eq_of_mem_normalizer'
       (le_normalizer_conjClosure _ H hky)]
   have eA : conjSub (y : G) (F8.A₁ (quasithinOmegaOneCenter T) (g : G)) =
       quasithinOmegaOneCenter T := by
-    rw [F8.A₁, ← conjSub_mul, F7.conjSub_eq_of_mem_normalizer (h98.H_normalizes_V₁ hyg)]
+    rw [F8.A₁, ← conjSub_mul, SzVB.OddAux.conjSub_eq_of_mem_normalizer' (h98.H_normalizes_V₁ hyg)]
   have hEH : conjSub (y : G)
       (F9.EH (VZ T M) (ZS153 T M V₁) (quasithinOmegaOneCenter T) H (g : G)) =
       F9.Eγ (VZ T M) (ZS153 T M V₁) (quasithinOmegaOneCenter T) H (k : G) := by
@@ -235,7 +236,7 @@ theorem claim_h_chain (h113 : StageLemma14113) (cx : Ctx49 G T Mc M V₁ V₂ t)
   have hVγH := h98.Vγ_le_H s
   have hUV := h98.Uγ_le_Vγ (g := g)
   have hVp : IsPGroup 2 (F8.Uγ (VZ T M) H (g : G)) :=
-    isPGroup_of_isElemAbelian (h98.isElemAbelian_Vγ (g := g))
+    LocalAnalysis.GLTheoremB.isPGroup_of_isElemAbelian' (h98.isElemAbelian_Vγ (g := g))
   have hDU := DH_le_centralizerMod_of_EH h98 hUV hf1
   have hDV := DH_le_centralizerMod_of_EH h98 (le_refl _) hf1
   have h3 : mIdx (UH T M V₁ H) (F8.DH (ZS153 T M V₁) (quasithinOmegaOneCenter T) H (g : G)) ≤

@@ -8,6 +8,8 @@ import CFSG.FeitThompson.Foundations.ProductSubgroupsCardinality
 import CFSG.FeitThompson.Local.MaximalInvariantSubgroupTransport
 import CFSG.FeitThompson.Local.OvergroupJoinsInvariantPrimeSubgroups
 import CFSG.FeitThompson.Foundations.SylowContainmentConjugacy
+import CFSG.Mathlib.GroupTheory.Coset.Card
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -37,7 +39,7 @@ theorem not_dvd_index_subgroupOf_of_natCard_eq [Finite M] (hr : r.Prime)
   intro hdvd
   set n := (Nat.card K).factorization r with hn
   have hprod : Nat.card S * (S.subgroupOf K).index = Nat.card K := by
-    rw [← natCard_subgroupOf_of_le hSK]; exact Subgroup.card_mul_index _
+    rw [← LocalAnalysis.UniquenessCase.PartTwo.card_subgroupOf_of_le hSK]; exact Subgroup.card_mul_index _
   have hpow : r ^ (n + 1) ∣ Nat.card K := by
     rw [← hprod, hS, pow_succ]
     exact Nat.mul_dvd_mul_left _ hdvd
@@ -51,7 +53,7 @@ theorem natCard_eq_pow_factorization_of_isPGroup_of_not_dvd_index [Finite M] (hr
   have := Fact.mk hr
   obtain ⟨m, hm⟩ := hS.exists_card_eq
   have hprod : Nat.card S * (S.subgroupOf K).index = Nat.card K := by
-    rw [← natCard_subgroupOf_of_le hSK]; exact Subgroup.card_mul_index _
+    rw [← LocalAnalysis.UniquenessCase.PartTwo.card_subgroupOf_of_le hSK]; exact Subgroup.card_mul_index _
   have hfac : (Nat.card K).factorization r = m := by
     rw [← hprod, Nat.factorization_mul Nat.card_pos.ne' Subgroup.index_ne_zero_of_finite]
     simp [hm, Nat.Prime.factorization_pow hr, Nat.factorization_eq_zero_of_not_dvd hidx]
@@ -91,11 +93,11 @@ theorem factorization_natCard_eq_of_sup_eq [Finite M] {D V K : Subgroup M} [D.No
     rw [← Subgroup.normal_mul D V, hDV]
     simp
   have hkey : Nat.card K * Nat.card (D ⊓ V : Subgroup M) = Nat.card D * Nat.card V := by
-    rw [← hset]; exact natCard_mul_mul_natCard_inf D V
+    rw [← hset]; exact card_setMul_mul_card_inf D V
   have hDinf : ¬ r ∣ Nat.card (D ⊓ V : Subgroup M) := fun h =>
     hr (h.trans (Subgroup.card_dvd_of_le inf_le_left))
   have h2 := congrArg (fun n : ℕ => n.factorization r) hkey
-  simp only [Nat.factorization_mul Nat.card_pos.ne' Nat.card_pos.ne', Finsupp.add_apply,
+  simp only [Nat.factorization_mul Nat.card_pos.ne' Nat.card_pos.ne', add_apply,
     Nat.factorization_eq_zero_of_not_dvd hDinf, Nat.factorization_eq_zero_of_not_dvd hr] at h2
   omega
 

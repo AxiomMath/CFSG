@@ -3,6 +3,7 @@ module
 public import CFSG.FeitThompson.Representations.RationalAlgebraicIntegerIsInteger
 public import CFSG.FeitThompson.Representations.CharacterValuesAlgebraicIntegers
 public import CFSG.FeitThompson.Representations.ClassFunctionInnerProductNorms
+import CFSG.Shared.FeitThompson.Representations.CharacterValuesAlgebraicIntegers
 
 public section
 
@@ -44,16 +45,6 @@ theorem exists_sum_subgroup_eq_intCast_mul_card_of_mem_span_Irr (H : Subgroup G)
       obtain ⟨m, hm⟩ := ihx
       exact ⟨a * m, by
         simp only [Pi.smul_apply, zsmul_eq_mul, ← Finset.mul_sum, hm]; push_cast; ring⟩
-
-theorem isIntegral_int_of_mem_span_Irr [Finite G] {f : G → ℂ}
-    (hf : f ∈ Submodule.span ℤ (Irr G)) (g : G) : IsIntegral ℤ (f g) := by
-  induction hf using Submodule.span_induction with
-  | mem χ hχ =>
-      obtain ⟨V, -, rfl⟩ := mem_Irr.1 hχ
-      exact FDRep.isIntegral_character V g
-  | zero => simpa using isIntegral_zero
-  | add x y hx hy ihx ihy => exact ihx.add ihy
-  | smul a x hx ihx => simpa using ihx.zsmul a
 
 theorem sum_subgroup_eq_sum_add_of_eq_of_notMem {B K : Subgroup G} [Fintype B] [Fintype K]
     (hBK : B ≤ K) {f : G → ℂ} {c : ℂ} (hc : ∀ x ∈ K, x ∉ B → f x = c) :
@@ -107,7 +98,7 @@ theorem exists_int_eq_of_mem_span_Irr_of_eq_of_notMem [Finite G] {B K : Subgroup
     linear_combination -hsplit
   · obtain ⟨k, hkK, hkB⟩ := Set.exists_of_ssubset hBK
     rw [← hc k hkK hkB]
-    exact isIntegral_int_of_mem_span_Irr hPsi k
+    exact isIntegral_of_mem_span_Irr hPsi k
 
 theorem mem_range_intCast_of_mem_span_Irr_of_eq_of_notMem [Finite G] {B K : Subgroup G}
     (hBK : B < K) {Psi : G → ℂ} (hPsi : Psi ∈ Submodule.span ℤ (Irr G)) {c : ℂ}

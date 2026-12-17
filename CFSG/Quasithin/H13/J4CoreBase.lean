@@ -10,6 +10,7 @@ public import CFSG.Quasithin.H13.J4WordsInputs
 public import CFSG.Quasithin.H13.J4Defs
 public import CFSG.Quasithin.H13.J4ChainSpec
 public import Certificates.Data.CFSGNative.H13.J4Elems
+import CFSG.Mathlib.Data.ZMod.Basic
 
 @[expose] public noncomputable section
 
@@ -24,24 +25,6 @@ attribute [-instance] instCommGroupOfIsSimpleGroupOfIsNilpotent
 section NF
 
 variable {G : Type*} [Group G] {n : ℕ} {z : G} {q : Fin n → G} {c : Fin n → Fin n → ZMod 2}
-
-theorem bil_sub_left (c : Fin n → Fin n → ZMod 2) (v w u : Fin n → ZMod 2) :
-    bil c (v - w) u = bil c v u - bil c w u := by
-  unfold bil
-  rw [← Finset.sum_sub_distrib]
-  refine Finset.sum_congr rfl fun i _ => ?_
-  rw [← Finset.sum_sub_distrib]
-  refine Finset.sum_congr rfl fun j _ => ?_
-  simp only [Pi.sub_apply]
-  ring
-
-theorem zpow_val_inj (hz : z ≠ 1) {a b : ZMod 2}
-    (h : z ^ a.val = z ^ b.val) : a = b := by
-  rcases zmod_two_cases a with rfl | rfl <;> rcases zmod_two_cases b with rfl | rfl
-  · rfl
-  · exact absurd (by simpa [val_one_two] using h.symm) hz
-  · exact absurd (by simpa [val_one_two] using h) hz
-  · rfl
 
 theorem injective_nf (h : Rel z q c) (hz : z ≠ 1) (hnd : Nondegenerate c) :
     Function.Injective (Function.uncurry (nf z q)) := by
@@ -59,7 +42,7 @@ theorem injective_nf (h : Rel z q c) (hz : z ≠ 1) (hnd : Nondegenerate c) :
   have hvw : v = w := by
     by_contra hne
     obtain ⟨u, hu⟩ := hnd (v - w) (sub_ne_zero.2 hne)
-    rw [bil_sub_left, hbil u, sub_self] at hu
+    rw [ComponentClassification.RankTwoAltFive.IIbM12.bil_sub_left, hbil u, sub_self] at hu
     exact hu rfl
   subst hvw
   have hs : z ^ s.val = z ^ s'.val := mul_right_cancel hst

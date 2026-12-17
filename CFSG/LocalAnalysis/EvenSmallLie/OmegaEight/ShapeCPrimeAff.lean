@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.EvenSmallLie.OmegaEight.ShapeCPrimeAffine
+import CFSG.Mathlib.GroupTheory.GroupAction.Basic
 
 public section
 
@@ -15,12 +16,6 @@ variable {G : Type*} [Group G]
 
 abbrev Kgrp (t : G) (Q : Subgroup G) : Subgroup G :=
   normalizer ((Q ⊔ zpowers t : Subgroup G) : Set G) ⊓ normalizer (Q : Set G)
-
-theorem add_self_V6 (x : V6) : x + x = 0 := by
-  ext i
-  simp only [Pi.add_apply, Pi.zero_apply]
-  generalize x i = y
-  fin_cases y <;> rfl
 
 namespace Setting
 
@@ -92,9 +87,9 @@ theorem aff_one (v : V6) : aff t ψ 1 v = v := by
 theorem E_le_Kgrp : Q ⊔ zpowers t ≤ Kgrp t Q := by
   intro x hx
   refine ⟨le_normalizer hx, mem_normalizer_iff.2 fun n => ⟨fun hn => ?_, fun hn => ?_⟩⟩
-  · rw [hS.E_comm hx (mem_sup_left hn), mul_inv_cancel_right]
+  · rw [hS.E_comm hx (Subgroup.mem_sup_left hn), mul_inv_cancel_right]
     exact hn
-  · have h := hS.E_comm hx (mem_sup_left hn)
+  · have h := hS.E_comm hx (Subgroup.mem_sup_left hn)
     have : n = x * n * x⁻¹ := by
       have h2 : x * n * x⁻¹ * x = x * (x * n * x⁻¹) := h.symm
       calc n = x⁻¹ * (x * n * x⁻¹ * x) := by group
@@ -126,7 +121,7 @@ theorem affHom_eq_one_iff (g : Kgrp t Q) : hS.affHom g = 1 ↔ (g : G) ∈ Q ⊔
   · intro h
     refine Equiv.ext fun v => ?_
     change aff t ψ g v = v
-    rw [aff, hS.E_comm h (mul_mem t_mem_E (hS.ψ_mem_E v)), mul_inv_cancel_right,
+    rw [aff, hS.E_comm h (mul_mem t_mem_sup (hS.ψ_mem_E v)), mul_inv_cancel_right,
       ← mul_assoc, hS.shape.mul_self, one_mul, hS.rad.coord_ψ]
 
 theorem card_range_mul [Finite G] :

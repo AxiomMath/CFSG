@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.StandardType.GGF4QGeFourKGPos
 public import CFSG.LocalAnalysis.StandardType.GGSecFiveWeylEltOfAutomizer
 public import CFSG.LocalAnalysis.StandardType.GGCoxeterForkProofBCDExt
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.HeisSpinMinus
+import CFSG.Mathlib.GroupTheory.Coxeter.Matrix
 
 public section
 
@@ -11,46 +12,6 @@ namespace CFSG.StandardType
 
 open CFSG.Open CFSG.Assembly CFSG.LieType.Universal CFSG.LieType.RootSystem
 open CFSG.LieType.CurtisTits (rankOne)
-
-private lemma rootGroup_map_conj_weylLift' {K G : Type} [Group K] [Group G]
-    (D : UniversalRootDatum K) (ν : GGWeyl D →* K)
-    (hν : GGWeylLift D ν) (ψ : K →* G) (u : GGWeyl D) (γ : Fin D.rank → ℤ)
-    (hγ : γ ∈ D.roots) :
-    (D.rootGroup (weylAction D.isFiniteType u γ)).map ψ =
-      (D.rootGroup γ).map ((MulAut.conj (ψ (ν u))).toMonoidHom.comp ψ) := by
-  apply le_antisymm
-  · rintro x ⟨y, hy, rfl⟩
-    refine ⟨(ν u)⁻¹ * y * ν u, ?_, ?_⟩
-    · have h := hν.conj_mem (u⁻¹) (weylAction D.isFiniteType u γ)
-        (weylAction_mem_roots D.isFiniteType u hγ) y hy
-      rw [map_inv ν u, inv_inv, weylAction_inv_apply_apply] at h
-      exact h
-    · simp only [MonoidHom.comp_apply, MulEquiv.coe_toMonoidHom, MulAut.conj_apply, map_mul,
-        map_inv]
-      group
-  · rintro x ⟨z, hz, rfl⟩
-    refine ⟨ν u * z * (ν u)⁻¹, hν.conj_mem u γ hγ z hz, ?_⟩
-    simp only [MonoidHom.comp_apply, MulEquiv.coe_toMonoidHom, MulAut.conj_apply, map_mul, map_inv]
-
-theorem ggRootLevi_map_conj_weylLift' {K G : Type} [Group K] [Group G]
-    (D : UniversalRootDatum K) (ν : GGWeyl D →* K)
-    (hν : GGWeylLift D ν) (ψ : K →* G) (u : GGWeyl D) (i : Fin D.rank) :
-    (ggRootLevi D (weylAction D.isFiniteType u (Pi.single i 1))).map ψ =
-      ((ggRootLevi D (Pi.single i 1 : Fin D.rank → ℤ)).map ψ).map
-        (MulAut.conj (ψ (ν u))).toMonoidHom := by
-  have hsingle : (Pi.single i 1 : Fin D.rank → ℤ) ∈ D.roots :=
-    (isCTRootSystem D.isFiniteType D.divisible).single_mem i
-  have h1 := rootGroup_map_conj_weylLift' D ν hν ψ u (Pi.single i 1) hsingle
-  have hsingle' : -(Pi.single i 1 : Fin D.rank → ℤ) ∈ D.roots :=
-    CFSG.LieType.Steinberg.OfCartan.neg_mem_roots D.isFiniteType hsingle
-  have h2 := rootGroup_map_conj_weylLift' D ν hν ψ u (-(Pi.single i 1)) hsingle'
-  change (D.rootGroup (weylAction D.isFiniteType u (Pi.single i 1)) ⊔
-      D.rootGroup (-(weylAction D.isFiniteType u (Pi.single i 1)))).map ψ =
-    ((D.rootGroup (Pi.single i 1) ⊔ D.rootGroup (-(Pi.single i 1))).map ψ).map
-      (MulAut.conj (ψ (ν u))).toMonoidHom
-  rw [← map_neg (weylAction D.isFiniteType u) (Pi.single i 1)]
-  rw [Subgroup.map_sup, Subgroup.map_sup, Subgroup.map_sup, Subgroup.map_map, Subgroup.map_map,
-    h1, h2]
 
 private theorem exists_sl2_of_tableBPos_node
     {G : Type} [Group G] {Bs X : Subgroup G} {t : StatedLieTag} {n f : ℕ}
@@ -77,7 +38,7 @@ private theorem exists_sl2_of_tableBPos_node
   refine ⟨F, hF, hFfin, (MulAut.conj (ψ (ν w))).toMonoidHom.comp (ψ.comp φ), hchar, ?_, ?_, hP⟩
   · exact (MulAut.conj (ψ (ν w))).injective.comp
       (PsiDiag.injective_comp_of_ker_le_center φ hφinj ψ hker)
-  · rw [hlev w k, ggRootLevi_map_conj_weylLift' _ ν hν ψ w k, MonoidHom.range_comp,
+  · rw [hlev w k, ggRootLevi_map_conj_weylLift _ ν hν ψ w k, MonoidHom.range_comp,
       MonoidHom.range_comp, hφrange]
     rfl
 
@@ -123,18 +84,10 @@ private theorem exists_sl2_of_tableBPos
   obtain ⟨k, w, rfl⟩ := exists_node_of_tableBPos hp hp2 hEl hNT hW hG2 hεrefl hrA hr
   exact exists_sl2_of_tableBPos_node (P := fun _ => P) hlift hnode hker hεlevi w k
 
-theorem cartanC_eq_cartanMatrixB (n : ℕ) : Symplectic.cartanC n = CartanMatrix.B n := by
-  ext i j
-  simp only [Symplectic.cartanC, CartanMatrix.B, Matrix.of_apply]
-  split_ifs <;> omega
-
-private theorem ggIsWeylMatrix_B {n : ℕ} (hn : 2 ≤ n) : GGIsWeylMatrix (CoxeterMatrix.B n) :=
-  Or.inl ⟨n, Equiv.refl _, by omega, Or.inr (Or.inl ⟨hn, (ggCoxeterMatrix_reindex_refl _).symm⟩)⟩
-
 private theorem ggIsWeylMatrix_cartanC {n : ℕ} (hn : 2 ≤ n) :
     GGIsWeylMatrix (coxeterMatrix (Symplectic.isFiniteType_cartanC n)) := by
   have hC : GGIntCartan (CoxeterMatrix.B n) (Symplectic.cartanC n) := by
-    rw [cartanC_eq_cartanMatrixB]
+    rw [cartanC_eq_cartanMatrixB']
     exact ggIntCartan_B n
   rw [coxeterMatrix_eq_of_ggIntCartan _ hC]
   exact ggIsWeylMatrix_B hn
@@ -190,13 +143,13 @@ private theorem nodes_spinMinus {F : Type} [Field F] [Finite F] [CharP F 2] {n :
     have : CharP (Spin.Twisted.ShortField b c) 2 :=
       charP_of_injective_algebraMap (algebraMap F (Spin.Twisted.ShortField b c)).injective 2
     have h4 : 4 ≤ Nat.card (Spin.Twisted.ShortField b c) := by
-      rw [CFSG.LieType.Steinberg.CentralExt.SpinMinusClosed.card_shortField]
+      rw [HardMathSupport.Cooperstein.Coordinator.LieInput.card_shortField]
       have h2 : 2 ≤ Nat.card F := Finite.one_lt_card
       calc 4 = 2 ^ 2 := by norm_num
         _ ≤ Nat.card F ^ 2 := Nat.pow_le_pow_left h2 2
     obtain ⟨φ, hx, hy⟩ :=
       CFSG.AGLEmbeddingD2.HeisSpinMinus.exists_hom_of_rankOneRels' (Spin.Twisted.shortRels n hirr k)
-    have hS := CFSG.AGLEmbedding.ParabPrime.sl2_isSimpleGroup (k := Spin.Twisted.ShortField b c) h4
+    have hS := Quasithin.H.Om4.sl2_isSimple (K := Spin.Twisted.ShortField b c) h4
     have hx0 : (Spin.Twisted.shortRels n hirr k).x 0 = 1 :=
       CFSG.LieType.Steinberg.RankOneRels.x_zero _
     have hinj : Function.Injective φ := by
@@ -235,7 +188,7 @@ private theorem nodes_spinMinus {F : Type} [Field F] [Finite F] [CharP F 2] {n :
     exact ⟨Spin.Twisted.ShortField b c, inferInstance, inferInstance, φ, inferInstance, hinj,
       hr.symm, by
         rw [ite_eq_right hk]
-        exact CFSG.LieType.Steinberg.CentralExt.SpinMinusClosed.card_shortField⟩
+        exact HardMathSupport.Cooperstein.Coordinator.LieInput.card_shortField⟩
 
 private theorem nodes_POmegaMinus
     {f : ℕ} (hf : 1 ≤ f) (k : Fin (ggU .POmegaMinus 4 f).D.rank) :
@@ -315,7 +268,7 @@ private theorem ggIsWeylMatrix_PSU
   show GGIsWeylMatrix (coxeterMatrix (Unitary.isFiniteType_cartan 6))
   have hC : GGIntCartan (CoxeterMatrix.B (6 / 2)) (Unitary.cartan 6) := by
     rw [show Unitary.cartan 6 = Symplectic.cartanC (6 / 2) from ite_eq_left (by decide),
-      cartanC_eq_cartanMatrixB]
+      cartanC_eq_cartanMatrixB']
     exact ggIntCartan_B _
   rw [coxeterMatrix_eq_of_ggIntCartan _ hC]
   exact ggIsWeylMatrix_B (by norm_num)

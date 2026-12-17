@@ -33,7 +33,7 @@ theorem exists_ctxA (h1332 : Stmt13_3_2) (h1334 : A6.Stmt13_3_4) (h1222 : Stmt12
     ∃ e : D.V ≃ₗ[ZMod 2] (Fin 8 → ZMod 2), CtxA G T L V V₂ g D e b := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   have B := exists_base h1332 h1334 h1222 h12213 h12811 h12812 h37 h38 h39 h hext hV₂ hgP hgH
-  have himgH := img8_eq_of_iso hiso
+  have himgH := L1442E8.img8_eq_of_iso hiso
   have hT := B.card_imgT e₀ himgH (m := if b then 4 else 3) (k := 45)
     (by rw [card_gA5]; cases b <;> rfl) (by decide)
   have hP2 : IsPGroup 2 ↥(PA5 b) := IsPGroup.of_card (n := if b then 4 else 3)

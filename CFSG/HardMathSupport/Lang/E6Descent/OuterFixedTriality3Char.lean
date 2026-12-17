@@ -3,6 +3,7 @@ module
 public import CFSG.HardMathSupport.Lang.Coordinator.OuterFixedOrderTrialityThreeChars
 public import CFSG.HardMathSupport.Dickson.DefCharOuter.TrialityChar3.Bruhat
 public import CFSG.HardMathSupport.Dickson.DefCharOuter.TrialityChar3.G2Stage
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
 
 public section
 
@@ -79,7 +80,7 @@ theorem outerFixedOrderTrialityThreeChar_three : OuterFixedOrderTrialityThreeCha
         Nat.prime_three hk hK3
     have hβ3 : MulAut.congr e α ^ 3 = 1 := by rw [← map_pow, hα3, map_one]
     have hβout : MulAut.congr e α ∉ inner (graphFixedRootGroup TwistTag.D4 K' σ.toRingHom) :=
-      fun hin => hαin ((congr_mem_inner_iff e α).mp hin)
+      fun hin => hαin ((Dickson.Sec6.I923.congr_mem_inner_iff_of_equiv e α).mp hin)
     rw [← card_fixedSubgroup_congr e α]
     exact card_fixedSubgroup_dvd_G2_of_charP_three hadm.2.1 hcard' σ hσ hβ3 hβout
   · exact absurd ht (by decide)

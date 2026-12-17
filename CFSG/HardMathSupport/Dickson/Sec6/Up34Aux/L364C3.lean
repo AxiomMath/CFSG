@@ -2,6 +2,7 @@ module
 
 public import Mathlib
 public import CFSG.Open.StatedDefs
+import CFSG.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
 
 public section
 
@@ -63,19 +64,12 @@ end Group
 
 section Proj
 
-theorem scalar_comm (u : Fˣ) (g : GL (Fin 3) F) :
-    Matrix.GeneralLinearGroup.scalar (Fin 3) u * g = g * Matrix.GeneralLinearGroup.scalar (Fin 3) u := by
-  have hz : Matrix.GeneralLinearGroup.scalar (Fin 3) u ∈ Subgroup.center (GL (Fin 3) F) := by
-    rw [Matrix.GeneralLinearGroup.center_eq_range_scalar]
-    exact ⟨u, rfl⟩
-  exact (Subgroup.mem_center_iff.1 hz g).symm
-
 theorem mk_eq_of_scalar {a b : ↥(StatedSL 3 F)} {u : Fˣ}
     (h : (b : GL (Fin 3) F) = Matrix.GeneralLinearGroup.scalar (Fin 3) u * a) :
     (QuotientGroup.mk a : StatedProj (StatedSL 3 F)) = QuotientGroup.mk b := by
   rw [QuotientGroup.eq, Subgroup.mem_subgroupOf]
   show ((a⁻¹ * b : ↥(StatedSL 3 F)) : GL (Fin 3) F) ∈ StatedScalars (Fin 3) F
-  rw [Subgroup.coe_mul, Subgroup.coe_inv, h, scalar_comm, ← mul_assoc, inv_mul_cancel, one_mul]
+  rw [Subgroup.coe_mul, Subgroup.coe_inv, h, km4_scalar_comm, ← mul_assoc, inv_mul_cancel, one_mul]
   exact ⟨u, rfl⟩
 
 theorem scalar_of_mk_eq {a b : ↥(StatedSL 3 F)}
@@ -86,7 +80,7 @@ theorem scalar_of_mk_eq {a b : ↥(StatedSL 3 F)}
   refine ⟨u, ?_⟩
   have h1 : (b : GL (Fin 3) F) = a * ((a⁻¹ * b : ↥(StatedSL 3 F)) : GL (Fin 3) F) := by
     rw [Subgroup.coe_mul, Subgroup.coe_inv]; group
-  rw [h1, ← hu, scalar_comm]
+  rw [h1, ← hu, km4_scalar_comm]
 
 end Proj
 

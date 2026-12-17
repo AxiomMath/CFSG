@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentInitial.SteinbergCCElementaryCoset
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Defs
 
 public section
 
@@ -80,7 +82,7 @@ theorem elementary_quotient_involution_coset_conjugacy [Finite G] {V E : Subgrou
     intro v hv d hd
     have h : t⁻¹ * (v⁻¹ * (t * d) * v) = t⁻¹ * v⁻¹ * t * d * v := by group
     rw [h]
-    exact V.mul_mem (V.mul_mem (inv_mul_mul_mem_of_mem_normalizer htV (V.inv_mem hv)) (hEV hd)) hv
+    exact V.mul_mem (V.mul_mem (Quasithin.Asc94.conj_mem_of_normalizer htV (V.inv_mem hv)) (hEV hd)) hv
   have hconjmem : ∀ v ∈ V, ∀ d ∈ E, ∃ w ∈ V, v⁻¹ * (t * d) * v = t * w := fun v hv d hd =>
     ⟨_, hmemV v hv d hd, by group⟩
   have horder_conj : ∀ v x : G, orderOf (v⁻¹ * x * v) = orderOf x := by

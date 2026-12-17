@@ -18,7 +18,7 @@ theorem no_m22_section_of_isL2 {G : Type} [Group G] [Finite G]
     (B : Subgroup G) (hB : B ≤ L) (g : B →* NativeSporadic.Carrier .M22)
     (hg : Function.Surjective g) : False := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have := isSimpleGroup_M22
+  have := KGC31.KG443.isSimpleGroup_m22
   obtain ⟨C, g₁, hg₁⟩ := exists_section_subgroupOf hB g hg
   have hZ : IsPGroup 2 (CFSG.Open.pCore 2 ↥L) := CFSG.LieType.BorelTits.pCore_isPGroup 2
   have : (CFSG.Open.pCore 2 ↥L).Normal := CFSG.LieType.BorelTits.pCore_normal 2
@@ -43,9 +43,9 @@ theorem tail15215KcIii_proof : Tail15215KcIii := by
   let f : A →* NativeSporadic.Carrier .M22 := (e : (↥A ⧸ N) →* _).comp (QuotientGroup.mk' N)
   have hf : Function.Surjective f := e.surjective.comp (QuotientGroup.mk'_surjective N)
   have hAL : A ≤ L ⊔ conjSub t L := hKc ▸ hAX
-  have := S152V.isSimpleGroup_M22
+  have := KGC31.KG443.isSimpleGroup_m22
   rcases S152V.sec_of_sup S152V.not_isPGroup_M22 L (conjSub t L) ⁅L, conjSub t L⁆
-      (S152V.le_normalizer_commutator_left _ _) (S152V.le_normalizer_commutator_right _ _)
+      (Subgroup.normalizer_commutator_ge_left _ _) (Subgroup.normalizer_commutator_ge_right _ _)
       ((pCoreOf_isPGroup 2 Mc).to_le hcomm) le_rfl A hAL f hf with
     ⟨B, g, hB, hg⟩ | ⟨B, g, hB, hg⟩
   · exact S152V.no_m22_section_of_isL2 L hL B hB g hg

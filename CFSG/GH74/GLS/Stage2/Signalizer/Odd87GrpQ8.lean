@@ -14,11 +14,7 @@ section Q8Basic
 
 variable {A : Type} [Group A] {p : ℕ} {W X : Subgroup A} {z : A}
 
-private lemma q8_mem_Z_iff {u : A} :
-    u ∈ W ⊓ centralizer (W : Set A) ↔ u ∈ W ∧ ∀ w ∈ W, w * u = u * w := by
-  simp [Subgroup.mem_inf, Subgroup.mem_centralizer_iff]
-
-private lemma q8_X_conj_Z (hC : Core412 W X z) {x u : A} (hx : x ∈ X)
+public lemma q8_X_conj_Z (hC : Core412 W X z) {x u : A} (hx : x ∈ X)
     (hu : u ∈ W ⊓ centralizer (W : Set A)) : x * u * x⁻¹ = u := by
   have h1 : u * x = x * u := mem_centralizer_iff.mp (hC.X_cent_Z hx) u hu
   calc x * u * x⁻¹ = (u * x) * x⁻¹ := by rw [h1]
@@ -160,7 +156,7 @@ private lemma nci_two_dvd (hC : Core412 W X z) {s : A} (hs : s ≠ 1)
     (hsZ : s ∈ W ⊓ centralizer (W : Set A)) : 2 ∣ Nat.card ↥(nci W) := by
   classical
   have hss : s * s = 1 := hC.Z_exp2 s hsZ
-  have hsc : ∀ a ∈ W, a * s = s * a := fun a ha => (q8_mem_Z_iff.mp hsZ).2 a ha
+  have hsc : ∀ a ∈ W, a * s = s * a := fun a ha => (mem_Z_iff.mp hsZ).2 a ha
   have hρ : ∀ w ∈ nci W, w * s ∈ nci W := by
     rintro w ⟨hwW, hwZ, hw2⟩
     refine ⟨W.mul_mem hwW hsZ.1, fun hc => hwZ ?_, ?_⟩
@@ -263,7 +259,7 @@ private lemma q8_exists_y (h : Setup412 p W X z) (hC : Core412 W X z) {s : A}
     (hsq : ∀ w ∈ W, w ∉ W ⊓ centralizer (W : Set A) → w * w = s) :
     ∃ y ∈ W, y * y = s ∧ z * y * z⁻¹ = y⁻¹ := by
   have hss : s * s = 1 := hC.Z_exp2 s hsZ
-  have hsc : ∀ a ∈ W, a * s = s * a := fun a ha => (q8_mem_Z_iff.mp hsZ).2 a ha
+  have hsc : ∀ a ∈ W, a * s = s * a := fun a ha => (mem_Z_iff.mp hsZ).2 a ha
   have hzz : z⁻¹ * z⁻¹ = 1 := by rw [← mul_inv_rev, h.z2, inv_one]
   have hτ2 : ∀ a : A, z * (z * a * z⁻¹) * z⁻¹ = a := fun a => by
     calc z * (z * a * z⁻¹) * z⁻¹ = (z * z) * a * (z⁻¹ * z⁻¹) := by group
@@ -289,7 +285,7 @@ private lemma q8_exists_y (h : Setup412 p W X z) (hC : Core412 W X z) {s : A}
     have haZ : a ∈ W ⊓ centralizer (W : Set A) := by
       by_contra hna
       exact hcon ⟨a, ha, hna⟩
-    exact ((q8_mem_Z_iff.mp haZ).2 b hb).symm
+    exact ((mem_Z_iff.mp haZ).2 b hb).symm
   have hws : w * w = s := hsq w hw hwZ
   by_cases hcase : z * w * z⁻¹ = w * s
   · exact ⟨w, hw, hws, by rw [hcase]; exact hinv w hws⟩

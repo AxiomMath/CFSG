@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.AGLEmbedding.OneLieMSideDefsAux
 public import CFSG.LocalAnalysis.AGLEmbedding.OneLieZZK0ShapeFacts
 public import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.ONanCenterOverLin
 public import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.ONanCenterOverUnitary
+import CFSG.Mathlib.GroupTheory.Sylow
 
 public section
 
@@ -28,7 +29,7 @@ theorem centerOver_unitary {K L : Type} [Group K] [Finite K] [IsSimpleGroup K] [
   obtain ⟨-, hf, hq, K', _, _, J, hJ, hK', hfix, ⟨e⟩⟩ :=
     UnitaryModel.exists_equiv_psu (UnitaryModel.statedClassicalModel hd hL)
   obtain ⟨S, hS⟩ := UnitaryModel.exists_sylow_eq_rootGroup J hJ hK' hfix hf
-  obtain ⟨e', he'⟩ := UnitaryModel.exists_equiv_map_eq e T₁ S
+  obtain ⟨e', he'⟩ := exists_equiv_map_eq e T₁ S
   exact CenterOver.eq_top_or_card_eq_psu J hJ hK' hfix hp2 hf hq hKnc e' T₁ (he'.trans hS) T Y φ
     hφ hcop hZY
 

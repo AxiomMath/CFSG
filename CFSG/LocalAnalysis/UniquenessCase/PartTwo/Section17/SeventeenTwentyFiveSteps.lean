@@ -94,10 +94,10 @@ theorem inFSq_two_alternating_five_perm
   have hTsyl : CFSG.Quasithin.IsSylowIn 2 T K :=
     CFSG.Quasithin.E1.isSylowIn_two_iff.mpr hTsyl2
   have hpcore : CFSG.pCore 2 ↥K = ⊥ :=
-    CFSG.Quasithin.SteinbergBK.pCore_two_alternatingGroup_five_eq_bot
+    InS3.UC49.pCore_alt5_eq_bot
   let ebar : Bar2 K ≃* alternatingGroup (Fin 5) :=
     (QuotientGroup.quotientMulEquivOfEq hpcore).trans QuotientGroup.quotientBot
-  have hL2 : IsL2 (Bar2 K) 2 := CFSG.Quasithin.H13.A5.lieModel_of_alternating_five ebar
+  have hL2 : IsL2 (Bar2 K) 2 := OddStandard.Seitz77.lieModel_of_alt ebar
   have hKn : (K.subgroupOf K).Normal := by
     rw [Subgroup.subgroupOf_self]
     infer_instance
@@ -124,10 +124,10 @@ theorem inFSq_two_top_perm_five
   have hTsyl2 : CFSG.QuasithinUnique.IsSylowTwoOf T ⊤ :=
     CFSG.Quasithin.E1.isSylowIn_two_iff.mp hTsyl
   have hpcore : CFSG.pCore 2 ↥K = ⊥ :=
-    CFSG.Quasithin.SteinbergBK.pCore_two_alternatingGroup_five_eq_bot
+    InS3.UC49.pCore_alt5_eq_bot
   let ebar : Bar2 K ≃* alternatingGroup (Fin 5) :=
     (QuotientGroup.quotientMulEquivOfEq hpcore).trans QuotientGroup.quotientBot
-  have hL2 : IsL2 (Bar2 K) 2 := CFSG.Quasithin.H13.A5.lieModel_of_alternating_five ebar
+  have hL2 : IsL2 (Bar2 K) 2 := OddStandard.Seitz77.lieModel_of_alt ebar
   have hKnormal : K.Normal := by
     dsimp [K]
     infer_instance
@@ -153,7 +153,7 @@ theorem inFSq_two_of_bar2_alt_five
   let ebar : Bar2 (alternatingGroup (Fin 5) : Subgroup (Equiv.Perm (Fin 5))) ≃*
       alternatingGroup (Fin 5) :=
     (QuotientGroup.quotientMulEquivOfEq
-      CFSG.Quasithin.SteinbergBK.pCore_two_alternatingGroup_five_eq_bot).trans
+      InS3.UC49.pCore_alt5_eq_bot).trans
       QuotientGroup.quotientBot
   exact (CFSG.LocalAnalysis.WeakClosure81.inFSq_iff_bar2_inF_mulEquiv
     (e.trans ebar.symm) 2).mpr hA5
@@ -189,7 +189,7 @@ theorem gap17_25_H2_of {D : Data G} {V₀ V L : Subgroup G} {hV : IsElemAbelian 
     le_stabTil h.pairFacts.le_normalizer h.pairFacts.le_normalizer₀
   have hTstab : D.T ≤ stabTil V₀ V := D.sylowM.le.trans hMstab
   have hCstab : centSection D.M L (pCoreOf 2 L) ≤ stabTil V₀ V := hCY.trans hMstab
-  have hsup := s16c7_barSub_sup V₀ V h.isElemAbelian hTstab hCstab
+  have hsup := s16h_uelem_barSub_sup V₀ V h.isElemAbelian hTstab hCstab
   calc barSub V₀ V h.isElemAbelian H₂
       ≤ barSub V₀ V h.isElemAbelian (D.T ⊔ centSection D.M L (pCoreOf 2 L)) :=
         barSub_mono V₀ V h.isElemAbelian hH₂Y

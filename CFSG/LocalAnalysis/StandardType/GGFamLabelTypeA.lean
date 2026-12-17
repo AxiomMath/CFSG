@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.StandardType.GGFamTypeAField
 public import CFSG.LocalAnalysis.StandardType.GGFamLabelDefs
 public import CFSG.LocalAnalysis.StandardType.GGFamLabelKind
 public import CFSG.LocalAnalysis.StandardType.GGTablePThreeE6RatLabelA
+import CFSG.Shared.LieType.Steinberg.Adjoint.Pairs
 
 public section
 
@@ -186,7 +187,7 @@ theorem langFamRatLabel_typeA
     fun γ hγ => rho_mem_kernelRoots_famChar S a hT hγ
   have hslt : SimplyLacedTag τ := by rcases hτ with rfl | rfl | rfl <;> simp [SimplyLacedTag]
   have hsl : ∀ γ ∈ componentRoots (famCharHom a) i, iform γ γ = 2 := fun γ hγ =>
-    CFSG.HardMathSupport.Timmesfeld.LangTorus.iform_self_eq_two hslt
+    HardMathSupport.Timmesfeld.LangTorus.outer_iform_self_of_simplyLaced hslt
       ((isRootComponent_componentRoots (χ := famCharHom a) i).isRoot γ hγ)
   rcases fam_typeA_frame_cases hτ S hp hT hap h1 i hA with
       ⟨hr1, hn⟩ | ⟨ν, ψ, σ, π, hν, hψ, hΨ, hπ⟩ | ⟨ν, ψ, σ, π, hν, hψ, hΨ, hπ⟩

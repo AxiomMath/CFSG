@@ -53,6 +53,8 @@ import CFSG.HardMathSupport.Dickson.Sec6.I1431Fam.LiftShell
 import CFSG.HardMathSupport.Dickson.Sec6.I1431Fam.LiftShellGl
 import CFSG.HardMathSupport.Dickson.Sec6.I1431Fam.PslBadCover
 import CFSG.LocalAnalysis.GLTheoremA.CatA.S2019UniBlocks
+import CFSG.Mathlib.Algebra.Ring.Parity
+import CFSG.Shared.Mathlib.Tactic.Group_2
 
 public section
 
@@ -66,34 +68,6 @@ open scoped commutatorElement
 open CFSG.StandardType.ExcFramesHalf (IsToralSubgroup)
 open CFSG.StandardType.RCKBand (CaseEightV StepZeroRankFloor)
 
-private theorem rckExc_exists_ne_one_centralizer {X : Type} [Group X] [Finite X] {p : ℕ}
-    [Fact p.Prime] {U D : Subgroup X} (hUp : IsPGroup p U) (hUne : U ≠ ⊥) (hDp : IsPGroup p D)
-    (hDU : D ≤ Subgroup.normalizer (U : Set X)) :
-    ∃ y ∈ U, y ≠ 1 ∧ y ∈ Subgroup.centralizer (D : Set X) := by
-  have hB : IsPGroup p (↥(U ⊔ D)) := hUp.to_sup_of_normal_left' hDp hDU
-  have hBN : U ⊔ D ≤ Subgroup.normalizer (U : Set X) := sup_le Subgroup.le_normalizer hDU
-  have : (U.subgroupOf (U ⊔ D)).Normal :=
-    (Subgroup.normal_subgroupOf_iff_le_normalizer le_sup_left).2 hBN
-  have : Group.IsNilpotent ↥(U ⊔ D) := hB.isNilpotent
-  have hne : U.subgroupOf (U ⊔ D) ≠ ⊥ := by
-    obtain ⟨u, hu1⟩ := Subgroup.ne_bot_iff_exists_ne_one.mp hUne
-    intro hbot
-    apply hu1
-    have hmem : (⟨u, Subgroup.mem_sup_left u.2⟩ : ↥(U ⊔ D)) ∈ U.subgroupOf (U ⊔ D) := u.2
-    rw [hbot, Subgroup.mem_bot] at hmem
-    have h2 : ((⟨u, Subgroup.mem_sup_left u.2⟩ : ↥(U ⊔ D)) : X) = ((1 : ↥(U ⊔ D)) : X) :=
-      congrArg Subtype.val hmem
-    exact Subtype.ext h2
-  have hW := Group.IsNilpotent.inf_center_ne_bot_of_normal hne
-  obtain ⟨a, ha1⟩ := Subgroup.ne_bot_iff_exists_ne_one.mp hW
-  refine ⟨(((a : ↥(U.subgroupOf (U ⊔ D) ⊓ Subgroup.center ↥(U ⊔ D))) : ↥(U ⊔ D)) : X), a.2.1,
-    ?_, ?_⟩
-  · intro h1
-    apply ha1
-    exact Subtype.ext (Subtype.ext h1)
-  · refine Subgroup.mem_centralizer_iff.2 fun w hw => ?_
-    exact congrArg Subtype.val (Subgroup.mem_center_iff.1 a.2.2 ⟨w, Subgroup.mem_sup_right hw⟩)
-
 @[expose] def RCKExcFloors
     : Prop :=
   ∀ (X : Type) [Group X] [Finite X] (t : StatedLieTag) (n f : ℕ) (ψ : (ggU t n f).K →* X)
@@ -101,19 +75,6 @@ private theorem rckExc_exists_ne_one_centralizer {X : Type} [Group X] [Finite X]
     RCKRPConfig t n f ψ p G₀ A B₁ D J L R Rm K e →
     ∀ (θ : ↥G₀ →* ModGL (langTag t) GGL) (A' : Subgroup (ModGL (langTag t) GGL)),
       RCKBridgeFrame t f p G₀ A θ A' → StepZeroRankFloor t f p A'
-
-private theorem rckExc_mem_center_of_commutators {A : Type} [Group A]
-    (hperf : commutator A = ⊤) {N : Subgroup A} (hN : N ≤ Subgroup.center A) {x : A}
-    (hx : ∀ z, ⁅x, z⁆ ∈ N) : x ∈ Subgroup.center A := by
-  have : Group.IsPerfect A := ⟨hperf⟩
-  have hstep : x ∈ Subgroup.upperCentralSeriesStep (Subgroup.center A) := fun z => hN (hx z)
-  have h2 : Subgroup.upperCentralSeries A 2 = Subgroup.center A :=
-    Group.IsPerfect.upperCentralSeries_eq_center A (by norm_num)
-  refine h2 ▸ ?_
-  rw [Subgroup.mem_upperCentralSeries_succ_iff]
-  intro z
-  rw [Subgroup.upperCentralSeries_one]
-  exact hstep z
 
 theorem rckExc_center_bot_twE6_core
     {X : Type} [Group X] [Finite X] {n f : ℕ} {ψ : (ggU .twistedE6 n f).K →* X} {p : ℕ}
@@ -425,7 +386,7 @@ theorem rckExcCaseV_selfCent_core
     exact Subgroup.mem_map.mpr
       ⟨⟨n, n.2⟩, Subgroup.mem_subgroupOf.mpr hnA, rfl⟩
   · have hinj : Function.Injective (MulAut.conj : ↥G₀ →* MulAut ↥G₀) := by
-      rw [← MonoidHom.ker_eq_bot_iff, CFSG.GroupTheory.ker_conj_eq_center, hZ]
+      rw [← MonoidHom.ker_eq_bot_iff, LocalAnalysis.UniquenessCase.PartOne.Section8.ker_conj, hZ]
     rw [Subgroup.card_map_of_injective hinj,
       Nat.card_congr (Subgroup.subgroupOfEquivOfLe hAG).toEquiv, hcardA]
 
@@ -450,7 +411,7 @@ theorem rckExcCaseV_not_toral_core
   have hinjθ : Function.Injective θ := by
     rw [← MonoidHom.ker_eq_bot_iff, hFrame.1, hZ]
   have hinjConj : Function.Injective (MulAut.conj : ↥G₀ →* MulAut ↥G₀) := by
-    rw [← MonoidHom.ker_eq_bot_iff, CFSG.GroupTheory.ker_conj_eq_center, hZ]
+    rw [← MonoidHom.ker_eq_bot_iff, LocalAnalysis.UniquenessCase.PartOne.Section8.ker_conj, hZ]
   let θE : ↥G₀ →* ModGL Tag.E6 GGL := θ
   let A'E : Subgroup (ModGL Tag.E6 GGL) := A'
   have hEqE : A'E = (A.subgroupOf G₀).map θE := by
@@ -578,7 +539,7 @@ private theorem rckExcCaseV_original_action {X : Type} [Group X]
     exact hxW.1)
   have ha0E : a₀ ∈ E := Subgroup.mem_map.mpr ⟨x₀, hx0A0, rfl⟩
   have hinjConj : Function.Injective (MulAut.conj : ↥G₀ →* MulAut ↥G₀) := by
-    rw [← MonoidHom.ker_eq_bot_iff, CFSG.GroupTheory.ker_conj_eq_center, hZ]
+    rw [← MonoidHom.ker_eq_bot_iff, LocalAnalysis.UniquenessCase.PartOne.Section8.ker_conj, hZ]
   have hx0ne : x₀ ≠ 1 := by
     intro h1
     exact hx1 (congrArg Subtype.val h1)
@@ -814,7 +775,7 @@ theorem baseChangeGL_mem_twistedE6InndiagGL
     change baseChangeGL ε
       (rootDiagUnit TwistTag.E6.tag (compatDiag TwistTag.E6 σ.toRingHom u)) ∈
       twistedE6DiagGL L δ
-    rw [baseChangeGL_rootDiagUnit]
+    rw [SeitzReduction.F4Pilot.baseChangeGL_rootDiagUnit_eq_map]
     let b : Fin Tag.E6.rank → Lˣ := fun i =>
       Units.map ε.toMonoidHom (compatDiag TwistTag.E6 σ.toRingHom u i)
     have hb : ∀ i, b (TwistTag.E6.perm i) = Units.map δ.toMonoidHom (b i) := by
@@ -868,7 +829,7 @@ theorem sigmaBar_eq_pow {F : Type} [Field F] [Finite F] {σ : F ≃+* F} {f : �
 noncomputable def conjQuotientEquivRange (L : Type*) [Group L] :
     L ⧸ Subgroup.center L ≃* (MulAut.conj : L →* MulAut L).range :=
   (QuotientGroup.quotientMulEquivOfEq
-      (CFSG.GroupTheory.ker_conj_eq_center (G := L)).symm).trans
+      (LocalAnalysis.UniquenessCase.PartOne.Section8.ker_conj (X := L)).symm).trans
     (QuotientGroup.quotientKerEquivRange (MulAut.conj : L →* MulAut L))
 
 theorem conjQuotientEquivRange_mk {L : Type*} [Group L] (l : L) :
@@ -1006,7 +967,7 @@ theorem rckExcCaseV_model_data_core
     rw [hZ, Subgroup.map_bot] at hmap
     exact hmap.symm
   have hinjConjC : Function.Injective (MulAut.conj : (twistedE6RootGroup F σ) →* MulAut (twistedE6RootGroup F σ)) := by
-    rw [← MonoidHom.ker_eq_bot_iff, CFSG.GroupTheory.ker_conj_eq_center, hZC]
+    rw [← MonoidHom.ker_eq_bot_iff, LocalAnalysis.UniquenessCase.PartOne.Section8.ker_conj, hZC]
   have hx03 : x₀ ^ 3 = 1 := Subtype.ext (by simpa using hx3)
   have hx3F : xF ^ 3 = 1 := by
     have h : eF (x₀ ^ 3) = 1 := by rw [hx03, map_one]
@@ -1053,7 +1014,7 @@ theorem rckExcCaseV_model_data_core
     simp [twistedE6InndiagConj_apply, MulAut.conj_apply]
   have hfixcent : ggFix (MulAut.conj xF : MulAut (twistedE6RootGroup F σ)) =
       Subgroup.centralizer ({xF} : Set (twistedE6RootGroup F σ)) :=
-    CFSG.StandardType.E6ThreeEnd.ggFix_conj xF
+    ggFix_conj_eq_centralizer_aux xF
   have hconjEF : MulAut.congr eF a₀ = MulAut.conj xF := by
     refine MulEquiv.ext fun z => ?_
     apply Subtype.ext
@@ -1063,7 +1024,7 @@ theorem rckExcCaseV_model_data_core
   have hLf : CFSG.Open.IsComponentOf LF (Subgroup.centralizer ({xF} : Set (twistedE6RootGroup F σ))) := by
     have hL0open : CFSG.Open.IsComponentOf L₀ (ggFix a₀) :=
       CFSG.Assembly.isComponentOf_iff_open.mp hL0comp
-    have hmapcomp := CFSG.isComponentOf_map_mulEquiv eF hL0open
+    have hmapcomp := LocalAnalysis.WeakClosure81.fourFive_isComponentOf_map eF hL0open
     rw [hfixmap0, hconjEF, hfixcent] at hmapcomp
     exact hmapcomp
   have hggFix_zp : ggFix (MulAut.conj xF : MulAut (twistedE6RootGroup F σ)) =
@@ -2856,7 +2817,7 @@ private theorem rckExcCaseV_exists_original_pair
     CFSG.HardMathSupport.Dickson.Sec6.I1431.u6r_exists_nontrivial_cubic_scalar_commutator
       (h := hU) g₁ g₂ hcomm12 hgnc
   have hfOdd : Odd f :=
-    CFSG.HardMathSupport.Dickson.Sec6.I1431.odd_of_three_dvd_two_pow_add_one h3dvd
+    odd_of_three_dvd_two_pow_add_one h3dvd
   exact ⟨a₁, a₂, g₁, g₂, κ, hact₁, hact₂, hgnc, hκ3, hκ1, hκ12, hcomm12, h1B, h2B,
     hN₁, hN₂, hfOdd⟩
 
@@ -3344,7 +3305,7 @@ private theorem rckExcCaseV_original_J_eq_of_natural_block
   have hFbarcard : Nat.card ↥Fbar = (2 ^ f) ^ 2 := by
     rw [hU.card, mul_comm 2 f, pow_mul]
   have hJL0perfect : ⁅J0.subgroupOf L0, J0.subgroupOf L0⁆ = J0.subgroupOf L0 :=
-    CFSG.SeitzReduction.commutator_subgroupOf_eq_self hJ0leL0
+    commutator_subgroupOf_self hJ0leL0
       (Subgroup.isPerfect_iff.mp ⟨hJ0q.1⟩)
   have hΨ3 : (Φ.comp jS).range = J0.subgroupOf L0 :=
     CFSG.StandardType.SCFourCover.naturalSU3_cover_range_eq_of_projective_eq
@@ -4158,7 +4119,7 @@ theorem rckExcCaseV_original_strong_pair
     rw [hιT_cubic]
     exact hxT
   obtain ⟨k, -, hak⟩ :=
-    CFSG.HardMathSupport.Solomon.Coordinator.ChevQ.E6Three.e6Line_exists_pow_eq_of_pow_three_eq_one
+    e6Line_exists_pow_eq_of_pow_three_eq_one
       hζΩcube (by
         intro h
         rw [h, orderOf_one] at hζΩord

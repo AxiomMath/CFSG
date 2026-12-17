@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.EvenSporadicStandard.TwoB.K54Basic
 public import CFSG.LocalAnalysis.EvenSporadicStandard.TwoB.Lemma54Layer
 public import CFSG.LocalAnalysis.EvenSporadicStandard.TwoB.Layer54Abstract
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 

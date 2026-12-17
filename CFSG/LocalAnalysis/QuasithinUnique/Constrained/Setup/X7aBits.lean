@@ -125,30 +125,24 @@ theorem eq_ones_of_mBits {a : Fin f → Bool} (h : mBits a = 2 ^ f - 1) : a = on
   rw [mBits_ones, h] at hlt
   exact lt_irrefl _ hlt
 
-theorem torus_weight_eq {F : Type*} [Field F] [Fintype F] {n : ℕ} (hF : Fintype.card F = 2 ^ n)
-    {a b : ℕ} (ha : a < 2 ^ n) (hb : b < 2 ^ n) (h : ∀ z : Fˣ, z ^ a = z ^ b) :
-    a = b ∨ (a = 0 ∧ b = 2 ^ n - 1) ∨ (b = 0 ∧ a = 2 ^ n - 1) := by
-  classical
-  obtain ⟨g, hg⟩ := IsCyclic.exists_generator (α := Fˣ)
-  have hord : orderOf g = 2 ^ n - 1 := by
-    rw [orderOf_eq_card_of_forall_mem_zpowers hg, Nat.card_units, Nat.card_eq_fintype_card, hF]
-  have hmod : a ≡ b [MOD 2 ^ n - 1] := by
-    rw [← hord]; exact pow_eq_pow_iff_modEq.mp (h g)
-  unfold Nat.ModEq at hmod
-  have key : ∀ x : ℕ, x < 2 ^ n → (x < 2 ^ n - 1 ∧ x % (2 ^ n - 1) = x) ∨
-      (x = 2 ^ n - 1 ∧ x % (2 ^ n - 1) = 0) := by
-    intro x hx
-    by_cases hxN : x < 2 ^ n - 1
-    · exact Or.inl ⟨hxN, Nat.mod_eq_of_lt hxN⟩
-    · right
-      have : x = 2 ^ n - 1 := by omega
-      exact ⟨this, by rw [this, Nat.mod_self]⟩
-  rcases key a ha with ⟨ha1, ha2⟩ | ⟨ha1, ha2⟩ <;> rcases key b hb with ⟨hb1, hb2⟩ | ⟨hb1, hb2⟩
-  · left; rw [← ha2, ← hb2]; exact hmod
-  · right; left; exact ⟨by rw [← ha2, hmod, hb2], hb1⟩
-  · right; right; exact ⟨by rw [← hb2, ← hmod, ha2], ha1⟩
-  · left; omega
-
 end Bits
+
+end CFSG.QuasithinUnique.Setup.X7a
+
+end
+
+namespace CFSG.QuasithinUnique.Setup.X7a
+open scoped MatrixGroups Matrix
+variable {F : Type*} [Field F] [CharP F 2] [Fintype F] (k : Type*) [Field k] [Algebra F k] [CharP k 2] {f : ℕ}
+
+omit [CharP F 2] [Fintype F] [Algebra F k] [CharP k 2] in
+public theorem bitsEq_of_weights {a a' : Fin f → Bool}
+    (h : mBits a = mBits a' ∨ (mBits a = 0 ∧ mBits a' = 2 ^ f - 1) ∨
+      (mBits a' = 0 ∧ mBits a = 2 ^ f - 1)) :
+    a = a' ∨ (a = zeros f ∧ a' = ones f) ∨ (a = ones f ∧ a' = zeros f) := by
+  rcases h with h | ⟨h1, h2⟩ | ⟨h1, h2⟩
+  · exact Or.inl (mBits_injective h)
+  · exact Or.inr (Or.inl ⟨mBits_eq_zero h1, eq_ones_of_mBits h2⟩)
+  · exact Or.inr (Or.inr ⟨eq_ones_of_mBits h2, mBits_eq_zero h1⟩)
 
 end CFSG.QuasithinUnique.Setup.X7a

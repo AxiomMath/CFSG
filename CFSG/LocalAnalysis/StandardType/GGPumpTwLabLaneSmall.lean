@@ -12,6 +12,7 @@ import CFSG.LocalAnalysis.StandardType.GGKGSmall
 import CFSG.Timmesfeld.Orders.Distinct
 import CFSG.Timmesfeld.Orders.Bang
 import CFSG.GF2Type.Smith1979.W4InspOrdA
+import CFSG.Mathlib.GroupTheory.IsSubnormal
 
 public section
 
@@ -38,13 +39,6 @@ private theorem l04fHL6_ordTrialityD4_eq (q : ℕ) :
     CFSG.Open.ordTrialityD4 q = q ^ 12 * (q ^ 8 + q ^ 4 + 1) * ((q ^ 6 - 1) * (q ^ 2 - 1)) := by
   unfold CFSG.Open.ordTrialityD4
   ring
-private theorem l04fHL6_le_of_two_pow_dvd_profile {m N a : ℕ} {Z : ℕ → Prop}
-    (h : CFSG.Timmesfeld.Orders.Profile m N Z) (ha : 2 ^ a ∣ m) : a ≤ N := by
-  obtain ⟨r, hr, hm⟩ := h.two
-  rw [hm] at ha
-  have hcop : Nat.Coprime (2 ^ a) r := (Nat.coprime_two_left.mpr hr).pow_left a
-  have h2 : 2 ^ a ∣ 2 ^ N := hcop.dvd_of_dvd_mul_right ha
-  exact (Nat.pow_dvd_pow_iff_le_right (by norm_num : 1 < 2)).mp h2
 private theorem l04fHL6_eight_mul_not_dvd {n f k : ℕ} (hn : 1 ≤ n) (hf : 1 ≤ f)
     (hdiv : n ∣ f) (hk : k ≤ 12) (h8 : ¬ 8 ∣ k) : ¬ 8 * f ∣ n * k := by
   intro h
@@ -69,7 +63,7 @@ private theorem l04fHL6_p_dvd_twD4 {f p : ℕ} (hf : 1 ≤ f)
     (hp : CFSG.Timmesfeld.IsPrimitivePrimeDivisor p (8 * f)) : p ∣ CFSG.Open.ordTwistedD 4 (2 ^ f) := by
   have hp_add : p ∣ (2 ^ f) ^ 4 + 1 := by
     have h := hp.dvd
-    rw [show 8 * f = 2 * (4 * f) by ring, CFSG.Timmesfeld.IsPrimitivePrimeDivisor.two_pow_two_mul_sub_one] at h
+    rw [show 8 * f = 2 * (4 * f) by ring, two_pow_double_sub_one] at h
     rcases hp.prime.dvd_mul.mp h with h | h
     · exfalso
       have hle := Nat.le_of_dvd (by positivity : 0 < 4 * f)
@@ -168,7 +162,7 @@ private theorem l04fHL6_two_part_contra {cY cR a N : ℕ} {Z : ℕ → Prop}
     (hY : 2 ^ a ∣ cY) (hdvd : cY ∣ cR) (hprof : CFSG.Timmesfeld.Orders.Profile cR N Z)
     (hgt : N < a) : False := by
   have hR : 2 ^ a ∣ cR := hY.trans hdvd
-  have := l04fHL6_le_of_two_pow_dvd_profile hprof hR
+  have := RankThree.GF2n.Smith81.Insp.le_of_two_pow_dvd_of_profile hprof hR
   omega
 private theorem l04fHL6_card_dvd {L' R : Type} [Group L'] [Finite L'] [Group R]
     (ψ : L' →* R) (_hψ : Function.Surjective ψ) (hker : ψ.ker ≤ Subgroup.center L')
@@ -191,36 +185,6 @@ private theorem l04fHL6_card_dvd {L' R : Type} [Group L'] [Finite L'] [Group R]
     rw [← hfker]
     exact Nat.card_congr (QuotientGroup.quotientKerEquivRange f).toEquiv
   exact hdvd1.trans (hiso ▸ Subgroup.card_subgroup_dvd_card f.range)
-private theorem l04fHL6_markedModel_twisted {lab : LargeEvenLabel}
-    (hlab : LargeEvenInLambda2 lab) (h : lab.tag = .twA ∨ lab.tag = .twD) :
-    LargeEvenLabelAll lab fun R _ _ _ => MarkedModel lab R := by
-  intro Q hQ
-  obtain ⟨t, l, n⟩ := lab
-  obtain ⟨hn, hl⟩ := hlab
-  dsimp only at h hn hl
-  rcases h with rfl | rfl
-  · obtain ⟨hl1, hl2⟩ := hl
-    dsimp only [LargeEvenRawDatum, MarkedModel, markTag, markRank, markChar, markDeg] at hQ ⊢
-    refine recipeUnitary_imp (fun K _ _ hK I F hq => ⟨hq, ?_⟩) hQ
-    refine Or.inl ⟨by decide, statedClassicalModel_unitary (l + 1) n hK
-      ⟨Nat.prime_two, hn, by omega, fun h => ?_⟩⟩
-    simp only [Prod.mk.injEq] at h
-    have := four_le_two_pow (hl2 (by omega))
-    omega
-  · dsimp only [LargeEvenRawDatum, MarkedModel, markTag, markRank, markChar, markDeg] at hQ ⊢
-    split_ifs at hQ ⊢ with h2 h3
-    · refine recipeLinear_imp (fun K _ _ hK I F hq => ⟨hq, ?_⟩) hQ
-      have hK' : Nat.card K = 2 ^ (2 * n) := by rw [hK, ← pow_mul, mul_comm]
-      have h4 := four_le_two_pow (n := 2 * n) (by omega)
-      exact Or.inl ⟨by decide, statedClassicalModel_linear 2 (2 * n) hK'
-        ⟨Nat.prime_two, by omega, le_rfl, fun h => by simp only [Prod.mk.injEq] at h; omega,
-          fun h => by simp only [Prod.mk.injEq] at h; omega⟩⟩
-    · refine recipeUnitary_imp (fun K _ _ hK I F hq => ⟨hq, ?_⟩) hQ
-      exact Or.inl ⟨by decide, statedClassicalModel_unitary 4 n hK
-        ⟨Nat.prime_two, hn, by omega, by simp⟩⟩
-    · refine recipeOmegaMinus_imp (fun K _ _ hK b c hbc I F hq => ⟨hq, ?_⟩) hQ
-      exact Or.inl ⟨by decide, statedClassicalModel_omegaMinus l n hK b c hbc
-        ⟨Nat.prime_two, hn, by omega⟩⟩
 private theorem l04fHL6_markedModel_A {f : ℕ} (hf : 1 ≤ f) {Y : Type} [Group Y]
     (h : GGHasLabel ⟨.A, 5, f⟩ Y) : MarkedModel ⟨.A, 5, f⟩ Y := by
   obtain ⟨R, _, I, F, ⟨e⟩, hM⟩ := largeEvenRawDatum_exists
@@ -230,67 +194,15 @@ private theorem l04fHL6_markedModel_A {f : ℕ} (hf : 1 ≤ f) {Y : Type} [Group
 private theorem l04fHL6_markedModel_twA {f : ℕ} (hf : 1 ≤ f) {Y : Type} [Group Y]
     (h : GGHasLabel ⟨.twA, 5, f⟩ Y) : MarkedModel ⟨.twA, 5, f⟩ Y := by
   obtain ⟨R, _, I, F, ⟨e⟩, hM⟩ := largeEvenRawDatum_exists
-    ((l04fHL6_markedModel_twisted (lab := ⟨.twA, 5, f⟩) (by simp [LargeEvenInLambda2, hf])
+    ((gctt_markedModel_twisted (lab := ⟨.twA, 5, f⟩) (by simp [LargeEvenInLambda2, hf])
       (Or.inl rfl)) (fun R' _ _ _ => Nonempty (Y ≃* R')) h)
   exact MarkedModel.of_mulEquiv e.symm hM
 private theorem l04fHL6_markedModel_twD {f : ℕ} (hf : 1 ≤ f) {Y : Type} [Group Y]
     (h : GGHasLabel ⟨.twD, 4, f⟩ Y) : MarkedModel ⟨.twD, 4, f⟩ Y := by
   obtain ⟨R, _, I, F, ⟨e⟩, hM⟩ := largeEvenRawDatum_exists
-    ((l04fHL6_markedModel_twisted (lab := ⟨.twD, 4, f⟩) (by simp [LargeEvenInLambda2, hf])
+    ((gctt_markedModel_twisted (lab := ⟨.twD, 4, f⟩) (by simp [LargeEvenInLambda2, hf])
       (Or.inr rfl)) (fun R' _ _ _ => Nonempty (Y ≃* R')) h)
   exact MarkedModel.of_mulEquiv e.symm hM
-private theorem l04fHL6_centerQuot_nonabelian {H : Type*} [Group H] [IsSimpleGroup H]
-    (hna : ∃ a b : H, a * b ≠ b * a) : ∃ a b : H ⧸ Subgroup.center H, a * b ≠ b * a :=
-  nonabelian_of_mulEquiv
-    ((QuotientGroup.quotientMulEquivOfEq (center_eq_bot_of_simple_nonabelian hna)).trans
-      QuotientGroup.quotientBot).symm hna
-private theorem l04fHL6_sz_nonabelian {a : ℕ} (ha : 1 ≤ a)
-    (K : Type) [Field K] [Finite K] (hK : Nat.card K = 2 ^ (2 * a + 1)) :
-    ∃ x y : LargeEvenCenterQuot (LargeEvenSzGroup a K), x * y ≠ y * x := by
-  have hsimple := CFSG.LieType.Ree.suzuki_simple (a := a) (K := K) ha hK
-  have hperfect := CFSG.LieType.Ree.suzuki_perfect (a := a) (K := K) ha hK
-  have hna : ∃ g h : CFSG.Blueprint.suzukiGroup a K, g * h ≠ h * g := by
-    by_contra h
-    push Not at h
-    have : Nontrivial (CFSG.Blueprint.suzukiGroup a K) := hsimple.2.1
-    have : Group.IsPerfect (CFSG.Blueprint.suzukiGroup a K) := hperfect.2
-    have : IsMulCommutative (CFSG.Blueprint.suzukiGroup a K) := ⟨Std.Commutative.mk h⟩
-    exact not_subsingleton (CFSG.Blueprint.suzukiGroup a K) Group.IsPerfect.subsingleton_of_isMulCommutative
-  have : IsSimpleGroup (CFSG.Blueprint.suzukiGroup a K) := hsimple.2.2
-  have hq : ∃ x y : LargeEvenCenterQuot (CFSG.Blueprint.suzukiGroup a K), x * y ≠ y * x :=
-    l04fHL6_centerQuot_nonabelian hna
-  obtain ⟨e⟩ := nonempty_centerQuot_congr (largeEvenSzGroup_eq a K)
-  exact nonabelian_of_mulEquiv e.symm hq
-private theorem l04fHL6_g2der_nonabelian
-    (K : Type) [Field K] [Finite K] (hK : Nat.card K = 2) :
-    ∃ x y : LargeEvenCenterQuot (LargeEvenChevH LargeEvenCartanG2 K true), x * y ≠ y * x := by
-  obtain ⟨e₁⟩ := centerQuot_commutator_chevGroup_equiv K .G2
-  have hna : ∃ a b : CFSG.Blueprint.DerivedCentralQuotient (CFSG.Blueprint.Chevalley.adjointGroup .G2 K), a * b ≠ b * a := by
-    have hL := CFSG.Quasithin.EmptyFaithfulMultiple.g2TwoDerivedUnitaryTransport_holds K hK
-    have hC : CFSG.Open.StatedClassicalModel ↥⁅CFSG.Blueprint.Chevalley.adjointGroup .G2 K, CFSG.Blueprint.Chevalley.adjointGroup .G2 K⁆ .PSU 3 3 1 := by
-      rcases hL with ⟨-, h⟩ | ⟨-, ht, -⟩ | ⟨-, ht, -⟩ | ⟨-, ht, -⟩
-      · exact h
-      · simp [CFSG.Blueprint.chevalleyExceptionalTags] at ht
-      · simp [CFSG.Blueprint.reeTitsTags] at ht
-      · cases ht
-    have hsimple : IsSimpleGroup ↥⁅CFSG.Blueprint.Chevalley.adjointGroup .G2 K, CFSG.Blueprint.Chevalley.adjointGroup .G2 K⁆ :=
-      (CFSG.ClassicalGroups.Unitary.fam_PSU_simplicity _ 3 3 1 hC).2
-    have hcard : Nat.card ↥⁅CFSG.Blueprint.Chevalley.adjointGroup .G2 K, CFSG.Blueprint.Chevalley.adjointGroup .G2 K⁆ = 6048 :=
-      CFSG.Blueprint.LieModel.card_psu_three_three hL
-    have hneq : ∃ a b : ↥⁅CFSG.Blueprint.Chevalley.adjointGroup .G2 K, CFSG.Blueprint.Chevalley.adjointGroup .G2 K⁆, a * b ≠ b * a := by
-      by_contra hnab
-      have hcomm : ∀ a b : ↥⁅CFSG.Blueprint.Chevalley.adjointGroup .G2 K, CFSG.Blueprint.Chevalley.adjointGroup .G2 K⁆, a * b = b * a := by
-        intro a b
-        by_contra h
-        exact hnab ⟨a, b, h⟩
-      have : IsMulCommutative ↥⁅CFSG.Blueprint.Chevalley.adjointGroup .G2 K, CFSG.Blueprint.Chevalley.adjointGroup .G2 K⁆ :=
-        IsMulCommutative.of_comm hcomm
-      have hp : (Nat.card ↥⁅CFSG.Blueprint.Chevalley.adjointGroup .G2 K, CFSG.Blueprint.Chevalley.adjointGroup .G2 K⁆).Prime :=
-        Group.is_simple_iff_prime_card.mp hsimple
-      rw [hcard] at hp
-      norm_num at hp
-    exact l04fHL6_centerQuot_nonabelian hneq
-  exact nonabelian_of_mulEquiv e₁.symm hna
 private theorem l04fHL6_markedModel_small
     {lab : LargeEvenLabel} (hlab : LargeEvenInLambda2 lab)
     (hsmall : lab.tag = .triD4 ∨ lab.tag = .G2 ∨ lab.tag = .G2der ∨ lab.tag = .twB2 ∨
@@ -312,7 +224,7 @@ private theorem l04fHL6_markedModel_small
       have := four_le_two_pow hn2; omega⟩, untwistedChevalleyModel_largeEven .G2 hK⟩)
   · dsimp only [LargeEvenRawDatum, MarkedModel, markTag, markRank, markChar, markDeg] at hQ ⊢
     refine recipeChevalley_imp (fun K _ _ hK I F hq => ⟨hq, ?_⟩) hQ
-    exact lieModel_g2der K hK (l04fHL6_g2der_nonabelian K hK)
+    exact lieModel_g2der K hK (labelRigid_g2der_nonabelian K hK)
   · obtain ⟨-, ⟨k, hk⟩, hn3⟩ := hl
     have hn' : n = 2 * ((n - 1) / 2) + 1 := by
       subst hk
@@ -323,7 +235,7 @@ private theorem l04fHL6_markedModel_small
     have ha : 1 ≤ (n - 1) / 2 := by
       rw [Nat.le_div_iff_mul_le (by norm_num : 0 < 2)]; omega
     have hSz := suzukiModel_largeEvenSz (a := (n - 1) / 2) ha K hK
-      (l04fHL6_sz_nonabelian (a := (n - 1) / 2) ha K hK)
+      (labelRigid_sz_nonabelian (a := (n - 1) / 2) ha K hK)
     rwa [← hn'] at hSz
   · obtain ⟨-, ⟨k, hk⟩, hn3⟩ := hl
     have hn' : n = 2 * ((n - 1) / 2) + 1 := by
@@ -431,7 +343,7 @@ theorem ggPumpTwLab_laneSmall
         (Nat.mul_lt_mul_of_pos_left (by norm_num : 6 < 12) (by omega))))
   · have hM' : MarkedModel ⟨.G2der, 0, 1⟩ R := by
       simpa only [MarkedModel, markTag, markRank, markChar, markDeg, ht] using hM
-    have hcR : Nat.card R = 6048 := CFSG.LocalAnalysis.GLTheoremA.card_of_G2der hM'
+    have hcR : Nat.card R = 6048 := TableCRes.tcDict_card_G2der hM'
     have hR : 2 ^ (f * 12) ∣ Nat.card R := h12.trans hcd
     rw [hcR] at hR
     exact absurd ((pow_dvd_pow 2 (by omega : 12 ≤ f * 12)).trans hR) (by norm_num)
@@ -485,7 +397,7 @@ theorem ggPumpTwLab_laneSmall
     exact absurd ((pow_dvd_pow 2 (by omega : 12 ≤ f * 12)).trans hR) (by norm_num)
   · have hM' : MarkedModel ⟨.B2der, 0, 1⟩ R := by
       simpa only [MarkedModel, markTag, markRank, markChar, markDeg, ht] using hM
-    have hcR : Nat.card R = 360 := CFSG.LocalAnalysis.GLTheoremA.card_of_B2der hM'
+    have hcR : Nat.card R = 360 := TableCRes.tcDict_card_B2der hM'
     have hR : 2 ^ (f * 12) ∣ Nat.card R := h12.trans hcd
     rw [hcR] at hR
     exact absurd ((pow_dvd_pow 2 (by omega : 12 ≤ f * 12)).trans hR) (by norm_num)

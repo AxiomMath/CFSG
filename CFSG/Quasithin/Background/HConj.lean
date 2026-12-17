@@ -2,6 +2,8 @@ module
 
 public import CFSG.Quasithin.Background.HStandard
 public import CFSG.LocalAnalysis.ComponentClassification.OuterAutomorphisms
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Shared.Mathlib.GroupTheory.GroupAction.Defs
 
 public section
 
@@ -112,7 +114,7 @@ theorem toAddMap_fieldMap_conj (σ : K ≃+* K) (A : GL ι K) (v : ι → K) :
   rw [toAddMap_mul, toAddMap_mul, toAddMap_matAut, toAddMap_fieldMap, toAddMap_fieldMap_inv]
   ext i
   have := RingHom.map_mulVec (σ : K →+* K) (A : Matrix ι ι K) (fun j => σ.symm (v j)) i
-  simp only [RingEquiv.coe_toRingHom] at this
+  simp only [RingHom.coe_coe] at this
   rw [this]
   congr 1
   ext j
@@ -178,18 +180,6 @@ theorem le_rkIdx_of_card_le {V : Type*} [Group V] [Finite V] {m j : ℕ}
   rw [h2, Nat.padicValNat_def, Nat.multiplicity_prime_pow]
   omega
 
-theorem zpow_apply_eq_of_apply_eq {V : Type*} [Group V] {y : MulAut V} {v : V} (hv : y v = v)
-    (k : ℤ) : (y ^ k) v = v := by
-  induction k using Int.induction_on with
-  | zero => rfl
-  | succ k ih => rw [_root_.zpow_add_one, MulAut.mul_apply, hv, ih]
-  | pred k ih =>
-    rw [_root_.zpow_sub_one, MulAut.mul_apply]
-    have : y⁻¹ v = v := by
-      conv_lhs => rw [← hv]
-      simp
-    rw [this, ih]
-
 theorem card_modEq_fix {V : Type*} [Group V] [Finite V] {p : ℕ} [Fact p.Prime] {y : MulAut V}
     (hy : orderOf y = p) :
     Nat.card V ≡ Nat.card {v : V // y v = v} [MOD p] := by
@@ -205,7 +195,7 @@ theorem card_modEq_fix {V : Type*} [Group V] [Finite V] {p : ℕ} [Fact p.Prime]
     · intro hv g
       obtain ⟨g, hg⟩ := g
       obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.mp hg
-      exact zpow_apply_eq_of_apply_eq hv k
+      exact zpow_apply_eq_self hv k
   rw [h2] at h
   exact h
 

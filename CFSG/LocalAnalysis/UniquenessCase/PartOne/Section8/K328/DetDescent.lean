@@ -7,6 +7,7 @@ import CFSG.CGT.PushingUpLit.CGT6.SixFourPrinted
 import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Sixteen67SmallK
 import CFSG.CGT.T75P.SylowSplit
 import CFSG.LocalAnalysis.UniquenessCase.UC6K332K33Inj
+import CFSG.Shared.Open.Defs
 
 public section
 
@@ -18,30 +19,6 @@ open CFSG.LocalAnalysis.UniquenessCase.UCK (ThreeCover K33)
 open CFSG.LocalAnalysis.UniquenessCase.UCK.K332Route (K33Models K34Models)
 open CFSG.LocalAnalysis.UniquenessCase.PartOne.Theorem82 (K34odd)
 open scoped commutatorElement
-
-private theorem k328dds_isQuasisimple_of_open {Q : Type} [Group Q]
-    (h : CFSG.Open.IsQuasisimple Q) : CFSG.IsQuasisimple Q := by
-  refine ⟨⟨h.1⟩, h.2, ?_⟩
-  by_contra hcon
-  push Not at hcon
-  have hsimple := h.2
-  have hle : commutator Q ≤ Subgroup.center Q := by
-    rw [commutator, Subgroup.commutator_le]
-    intro x _ y _
-    rw [← QuotientGroup.eq_one_iff, ← QuotientGroup.mk'_apply, map_commutatorElement,
-      commutatorElement_eq_one_iff_mul_comm]
-    exact hcon _ _
-  have htop : (⊤ : Subgroup Q) ≤ Subgroup.center Q := h.1 ▸ hle
-  obtain ⟨a, ha⟩ := (nontrivial_iff_exists_ne (1 : Q ⧸ Subgroup.center Q)).mp
-    hsimple.toNontrivial
-  obtain ⟨x, rfl⟩ := QuotientGroup.mk_surjective a
-  exact ha ((QuotientGroup.eq_one_iff x).mpr (htop (Subgroup.mem_top x)))
-
-private theorem k328dds_mul_center_mul_inv {K : Type} [Group K] {c : K}
-    (hc : c ∈ Subgroup.center K) (g : K) : g * c * g⁻¹ = c := by
-  rw [Subgroup.mem_center_iff] at hc
-  rw [hc g]
-  group
 
 private theorem k328dds_commutator_quotient_center {K : Type} [Group K]
     (h : commutator K = ⊤) : commutator (K ⧸ Subgroup.center K) = ⊤ := by
@@ -81,7 +58,7 @@ private theorem k328dds_Z_eq_center {K : Type} [Group K] [Finite K] {Z X : Subgr
     intro y
     exact Subtype.ext (Subgroup.mem_centralizer_iff.1 (hXC y.2) (z : K) hz).symm
   have hcard_sub : Nat.card (Z.subgroupOf X) = 3 := by
-    rw [card_subgroupOf_of_le hZX, hZ]
+    rw [PartTwo.s16c4v1_shp_card_subgroupOf hZX, hZ]
   have heq : Z.subgroupOf X = Subgroup.center ↥X :=
     Subgroup.eq_of_le_of_card_ge hsub_le (by rw [hcen, hcard_sub])
   rw [← heq, Subgroup.map_subgroupOf_eq_of_le hZX]
@@ -108,8 +85,8 @@ private theorem k328dds_Z_inf_center {K : Type} [Group K] [Finite K] {Z X : Subg
     Subgroup.centralizer_eq_top_iff_subset.mpr (by simpa using hZle)
   have hXsub : X.IsSubnormal :=
     Subgroup.IsSubnormal.trans hXC hsub (hCtop ▸ Subgroup.IsSubnormal.top)
-  have hQ : CFSG.IsQuasisimple K := k328dds_isQuasisimple_of_open hq
-  rcases CFSG.CGT.PushingUpLit.CGT6.isSubnormal_le_center_or_eq_top_of_quasisimple hQ hXsub with
+  have hQ : CFSG.IsQuasisimple K := Quasithin.E2.isQuasisimple_of_open hq
+  rcases OddStandard.SmallF3.Omega.subnormal_le_center_or_eq_top_of_isQuasisimple' hQ hXsub with
     hXle | hXtop
   · exfalso
     have hcomm_le : commutator ↥X ≤ ⊥ := by
@@ -167,7 +144,7 @@ private theorem k328dds_pos_map {K : Type} [Group K] [Finite K] {Z X : Subgroup 
   set π := QuotientGroup.mk' (Subgroup.center K) with hπ
   obtain ⟨eX, -⟩ := exists_mulEquiv_map π hinjX
   obtain ⟨eZ, -⟩ := exists_mulEquiv_map π (X := Z) fun z hz => hinjX z (hZX hz)
-  refine ⟨?_, Subgroup.map_mono hZX, ?_, hsubbar, isQuasisimple_of_mulEquiv' eX hqs, ?_, ?_⟩
+  refine ⟨?_, Subgroup.map_mono hZX, ?_, hsubbar, GLTheoremB.MovingAround.Lemma1314.openQuasi_of_equiv eX hqs, ?_, ?_⟩
   · rw [← hZ]
     exact (Nat.card_congr eZ.toEquiv).symm
   · rintro _ ⟨x, hxX, rfl⟩
@@ -203,20 +180,6 @@ private theorem k328dds_isSubnormal_subgroupOf_mono {G : Type} [Group G] {X C H 
     · intro hz
       exact ⟨⟨(z : G), hXC hz⟩, hz, Subtype.ext rfl⟩
   rwa [heq] at h
-
-private theorem k328dds_exists_zpow_eq {K : Type} [Group K] [Finite K] {Z : Subgroup K}
-    (hZ : Nat.card Z = 3) : ∃ z : K, Subgroup.zpowers z = Z := by
-  have hp3 : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
-  obtain ⟨z, hz⟩ := exists_prime_orderOf_dvd_card' (G := ↥Z) 3 (by rw [hZ])
-  refine ⟨(z : K), ?_⟩
-  have hcard : Nat.card (Subgroup.zpowers z) = 3 := by rw [Nat.card_zpowers, hz]
-  have htop : Subgroup.zpowers z = ⊤ :=
-    Subgroup.eq_of_le_of_card_ge (le_top : Subgroup.zpowers z ≤ (⊤ : Subgroup ↥Z)) (by
-      rw [Nat.card_congr (Subgroup.topEquiv (G := ↥Z)).toEquiv, hZ, hcard])
-  have hrange : (⊤ : Subgroup ↥Z).map Z.subtype = Z := by
-    rw [← MonoidHom.range_eq_map, Subgroup.range_subtype]
-  have hmap := congrArg (Subgroup.map Z.subtype) htop
-  rwa [MonoidHom.map_zpowers, hrange] at hmap
 
 private theorem k328dds_subnormal_map {K : Type} [Group K] [Finite K] {Z X : Subgroup K}
     (hp : Pos K Z X) :
@@ -257,7 +220,7 @@ private theorem k328dds_subnormal_map {K : Type} [Group K] [Finite K] {Z X : Sub
         have hb := hcentral b
         show ⁅((a * b : ↥H) : K), z⁆ = ⁅(a : K), z⁆ * ⁅(b : K), z⁆
         rw [show ((a * b : ↥H) : K) = (a : K) * (b : K) from rfl]
-        rw [commutatorElement_mul_left_eq_conj_mul, k328dds_mul_center_mul_inv hb]
+        rw [commutatorElement_mul_left_eq_conj_mul, conj_of_central hb]
         exact (Subgroup.mem_center_iff.1 hb ⁅(a : K), z⁆).symm }
   have hker : f.ker = C.subgroupOf H := by
     ext h
@@ -328,24 +291,6 @@ private theorem k328dds_map_ne_top {K : Type} [Group K] [Finite K] {X : Subgroup
   rw [hcardS, h1] at hcard
   omega
 
-private theorem k328dcc_isQuasisimple_of_open {Q : Type} [Group Q]
-    (h : CFSG.Open.IsQuasisimple Q) : CFSG.IsQuasisimple Q := by
-  refine ⟨⟨h.1⟩, h.2, ?_⟩
-  by_contra hcon
-  push Not at hcon
-  have hsimple := h.2
-  have hle : commutator Q ≤ Subgroup.center Q := by
-    rw [commutator, Subgroup.commutator_le]
-    intro x _ y _
-    rw [← QuotientGroup.eq_one_iff, ← QuotientGroup.mk'_apply, map_commutatorElement,
-      commutatorElement_eq_one_iff_mul_comm]
-    exact hcon _ _
-  have htop : (⊤ : Subgroup Q) ≤ Subgroup.center Q := h.1 ▸ hle
-  obtain ⟨a, ha⟩ := (nontrivial_iff_exists_ne (1 : Q ⧸ Subgroup.center Q)).mp
-    hsimple.toNontrivial
-  obtain ⟨x, rfl⟩ := QuotientGroup.mk_surjective a
-  exact ha ((QuotientGroup.eq_one_iff x).mpr (htop (Subgroup.mem_top x)))
-
 private theorem k328dcc_three_dvd_card_center {K : Type} [Group K] [Finite K]
     (hc : IsPGroup 3 (Subgroup.center K)) (hne : Subgroup.center K ≠ ⊥) :
     3 ∣ Nat.card (Subgroup.center K) := by
@@ -364,7 +309,7 @@ private theorem k328dcc_exists_order_three_center {K : Type} [Group K] [Finite K
     rw [← orderOf_dvd_iff_pow_eq_one, Subgroup.orderOf_coe, hz]
   exact ⟨Subgroup.zpowers (z : K), Subgroup.zpowers_le.mpr z.2,
     by rw [Nat.card_zpowers, Subgroup.orderOf_coe, hz],
-    CFSG.Open.isElemAbelian_zpowers hzpow⟩
+    Quasithin.isElemAbelian_zpowers_of_pow_eq_one hzpow⟩
 
 private theorem k328dcc_exists_elemAbelian_sq {K : Type} [Group K] [Finite K]
     {X : Subgroup K} (hqsX : CFSG.Open.IsQuasisimple ↥X)
@@ -417,8 +362,8 @@ private theorem k328dcc_inf_center_eq_bot {K : Type} [Group K] [Finite K]
       rwa [hCtop] at h
     have hXsub : X.IsSubnormal :=
       Subgroup.IsSubnormal.trans le_top hsub' Subgroup.IsSubnormal.top
-    rcases CFSG.CGT.PushingUpLit.CGT6.isSubnormal_le_center_or_eq_top_of_quasisimple
-        (k328dcc_isQuasisimple_of_open hq) hXsub with hXc | hXtop
+    rcases OddStandard.SmallF3.Omega.subnormal_le_center_or_eq_top_of_isQuasisimple'
+        (Quasithin.E2.isQuasisimple_of_open hq) hXsub with hXc | hXtop
     · have : Group.IsPerfect ↥X := ⟨hqsX.1⟩
       have : IsMulCommutative ↥X := IsMulCommutative.of_comm (fun a b => Subtype.ext (by
         simpa using (Subgroup.mem_center_iff.mp (hXc a.2) (b : K)).symm))
@@ -500,7 +445,7 @@ theorem k328det_centerCases :
   by_cases hZ : Subgroup.center K = ⊥
   · exact Or.inl hZ
   · right
-    have hq' : CFSG.IsQuasisimple K := k328dcc_isQuasisimple_of_open hq
+    have hq' : CFSG.IsQuasisimple K := Quasithin.E2.isQuasisimple_of_open hq
     have hcat : CFSG.Open.IsCatalogGroup (K ⧸ Subgroup.center K) :=
       CFSG.LocalAnalysis.UniquenessCase.PartTwo.Small.isCatalogGroup_of_isKGroup_of_simple
         hK hq.2 hq'.2.2
@@ -515,23 +460,6 @@ theorem k328det_centerCases :
     · exact absurd (k328dcc_three_dvd_card_center hc hZ) hnot3
 
 open CFSG.LocalAnalysis.UniquenessCase.UCK.K332Route
-
-private theorem k328dsl_nonab_of_openQuasi {Q : Type} [Group Q]
-    (h : CFSG.Open.IsQuasisimple Q) :
-    ∃ a b : Q ⧸ Subgroup.center Q, a * b ≠ b * a := by
-  by_contra hcon
-  push Not at hcon
-  have hle : commutator Q ≤ Subgroup.center Q := by
-    rw [commutator, Subgroup.commutator_le]
-    intro x _ y _
-    rw [← QuotientGroup.eq_one_iff, ← QuotientGroup.mk'_apply, map_commutatorElement,
-      commutatorElement_eq_one_iff_mul_comm]
-    exact hcon _ _
-  have htop : (⊤ : Subgroup Q) ≤ Subgroup.center Q := h.1 ▸ hle
-  obtain ⟨a, ha⟩ := (nontrivial_iff_exists_ne (1 : Q ⧸ Subgroup.center Q)).mp
-    h.2.toNontrivial
-  obtain ⟨x, rfl⟩ := QuotientGroup.mk_surjective a
-  exact ha ((QuotientGroup.eq_one_iff x).mpr (htop (Subgroup.mem_top x)))
 
 private theorem k328dsl_two_le_pRank_of_pos {K : Type} [Group K] [Finite K]
     {Z X : Subgroup K} (hp : Pos K Z X) :
@@ -576,7 +504,7 @@ private theorem k328dsl_k33Models_of_pRank_two {K : Type} [Group K] [Finite K]
     (hr2 : CFSG.Open.pRank 3 (⊤ : Subgroup K) = 2) : K33Models K := by
   have : IsSimpleGroup (K ⧸ Subgroup.center K) := hq.2
   have hnonab : ∃ a b : K ⧸ Subgroup.center K, a * b ≠ b * a :=
-    k328dsl_nonab_of_openQuasi hq
+    HardMathSupport.Solomon.Coordinator.ChevQ.SeitzBridgeAux.exists_noncomm_quot hq
   have hcat : CFSG.Open.IsCatalogGroup (K ⧸ Subgroup.center K) :=
     hK.isCatalogGroup_of_surjective ⊤ hnonab
       (Subgroup.topEquiv (G := K ⧸ Subgroup.center K)).toMonoidHom
@@ -598,7 +526,7 @@ private theorem k328dsl_k34Models_of_pRank_three {K : Type} [Group K] [Finite K]
     K34Models (K ⧸ Subgroup.center K) := by
   have : IsSimpleGroup (K ⧸ Subgroup.center K) := hq.2
   have hnonab : ∃ a b : K ⧸ Subgroup.center K, a * b ≠ b * a :=
-    k328dsl_nonab_of_openQuasi hq
+    HardMathSupport.Solomon.Coordinator.ChevQ.SeitzBridgeAux.exists_noncomm_quot hq
   have hcat : CFSG.Open.IsCatalogGroup (K ⧸ Subgroup.center K) :=
     hK.isCatalogGroup_of_surjective ⊤ hnonab
       (Subgroup.topEquiv (G := K ⧸ Subgroup.center K)).toMonoidHom

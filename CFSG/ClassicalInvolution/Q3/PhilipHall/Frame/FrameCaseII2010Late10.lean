@@ -5,6 +5,9 @@ public import CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.FrameCaseII2010Late
 public import CFSG.ClassicalInvolution.Asc77.AscT3CLate10AEng
 public import CFSG.ClassicalInvolution.Asc77.AscT3CLate10BEng
 public import CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.FrameAEmptyPf3D8A
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Pointwise
 
 public section
 
@@ -209,7 +212,7 @@ theorem Std20Frame.late_W_exp_four (d : Std20Frame K K' J S R R' W V z t) (h8 : 
         have hgW : g ∈ W := Subgroup.zpowers_le.mpr hh.hd'.u_memW hg
         exact d.late_hWc h hhW g hgW)
   rw [hWeq] at hw
-  obtain ⟨a, ha, b, hb, rfl⟩ := Sec6Gen.exists_mul_of_mem_sup_of_le_normalizer hN hw
+  obtain ⟨a, ha, b, hb, rfl⟩ := Quasithin.SBd8.mem_sup_of_le_normalizer hN hw
   obtain ⟨i, rfl⟩ := Subgroup.mem_zpowers_iff.mp ha
   obtain ⟨j, rfl⟩ := Subgroup.mem_zpowers_iff.mp hb
   have hcomm : u ^ i * v ^ j = v ^ j * u ^ i := by

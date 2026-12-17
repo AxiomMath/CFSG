@@ -76,7 +76,7 @@ theorem rank_two_torsion_mul_closed_aux (hp : p.Prime) (hp3 : 3 < p) (hP : IsPGr
     rw [Nat.card_zpowers]
     exact Nat.le_of_dvd hp.pos (orderOf_dvd_of_pow_eq_one hyp)
   have hQle : Q ≤ D ⊔ zpowers y := hQeq ▸ (closure_le _).2
-    (Set.insert_subset (mem_sup_left hxD) (Set.singleton_subset_iff.2 (mem_sup_right
+    (Set.insert_subset (Subgroup.mem_sup_left hxD) (Set.singleton_subset_iff.2 (Subgroup.mem_sup_right
       (mem_zpowers y))))
   have hcardQ : Nat.card Q ≤ p ^ 4 := by
     have h1 := Set.natCard_mul_le (s := (D : Set P)) (t := (zpowers y : Set P))

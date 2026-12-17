@@ -1,6 +1,10 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentClassification.HSFLitA7NS1
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Walter.J1Props.NormQuot
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
 
 public section
 
@@ -22,14 +26,6 @@ theorem comm_mem_closure_right {G : Type*} [Group G] {s : Set G} {W : Subgroup G
   | inv b hb ihb =>
     have e : g * b⁻¹ * g⁻¹ * b⁻¹⁻¹ = b⁻¹ * (g * b * g⁻¹ * b⁻¹)⁻¹ * b⁻¹⁻¹ := by group
     rw [e]; exact (mem_normalizer_iff.mp (inv_mem (hW b hb)) _).mp (inv_mem ihb)
-
-theorem mem_centralizer_zpowers_iff {G : Type*} [Group G] {g x : G} :
-    x ∈ centralizer (zpowers g : Set G) ↔ x * g = g * x := by
-  rw [mem_centralizer_iff]
-  constructor
-  · intro h; exact (h g (mem_zpowers g)).symm
-  · rintro h _ ⟨n, rfl⟩
-    exact ((Commute.zpow_left h.symm n)).eq
 
 theorem gC_comm_d : ∀ ε a b c : Fin 2, comp (gC ε a b c) dCols = comp dCols (gC ε a b c) →
     a = 0 ∧ b = 0 := by decide
@@ -145,7 +141,7 @@ theorem C_eq : D.Q₁ ⊓ centralizer (zpowers D.d : Set X) = closure {S.t, I.ki
   apply le_antisymm
   · intro x hx
     obtain ⟨hxQ, hxd⟩ := mem_inf.mp hx
-    rw [mem_centralizer_zpowers_iff] at hxd
+    rw [Walter.J1Props.mem_centralizer_zpowers_iff] at hxd
     obtain ⟨a, b, c, hxM⟩ := D.Q₁_mat hxQ
     have hcd : comp (gC D.ε a b c) dCols = comp dCols (gC D.ε a b c) := by
       have h1 := hxM.mul D.d_mat
@@ -180,7 +176,7 @@ theorem C_eq : D.Q₁ ⊓ centralizer (zpowers D.d : Set X) = closure {S.t, I.ki
   · rw [closure_le]
     intro g hg
     simp only [Set.mem_insert_iff, Set.mem_singleton_iff] at hg
-    rw [SetLike.mem_coe, mem_inf, mem_centralizer_zpowers_iff]
+    rw [SetLike.mem_coe, mem_inf, Walter.J1Props.mem_centralizer_zpowers_iff]
     rcases hg with rfl | rfl | rfl
     · exact ⟨D.E_le_Q₁ I.t_mem_E, D.t_comm_d⟩
     · exact ⟨D.E_le_Q₁ I.ki_mem_E, D.ki_comm_d⟩
@@ -192,9 +188,9 @@ theorem closure_t_ki_v : closure {S.t, I.ki, D.v} = closure {S.t, I.ki} ⊔ zpow
     intro g hg
     simp only [Set.mem_insert_iff, Set.mem_singleton_iff] at hg
     rcases hg with rfl | rfl | rfl
-    · exact mem_sup_left (subset_closure (by simp))
-    · exact mem_sup_left (subset_closure (by simp))
-    · exact mem_sup_right (mem_zpowers _)
+    · exact Subgroup.mem_sup_left (subset_closure (by simp))
+    · exact Subgroup.mem_sup_left (subset_closure (by simp))
+    · exact Subgroup.mem_sup_right (mem_zpowers _)
   · refine sup_le (Subgroup.closure_mono ?_) (zpowers_le.mpr (subset_closure (by simp)))
     intro g hg
     simp only [Set.mem_insert_iff, Set.mem_singleton_iff] at hg ⊢
@@ -203,7 +199,7 @@ theorem closure_t_ki_v : closure {S.t, I.ki, D.v} = closure {S.t, I.ki} ⊔ zpow
 theorem card_C : Nat.card (D.Q₁ ⊓ centralizer (zpowers D.d : Set X) : Subgroup X) = 8 := by
   rw [D.C_eq, D.closure_t_ki_v]
   have hvN : D.v ∈ normalizer (closure {S.t, I.ki} : Set X) :=
-    mem_normalizer_of_conj_mem fun x hx => conj_mem_closure (fun g hg => by
+    mem_normalizer_of_forall fun x hx => RankThree.PartTwo.Sec21.Hering233i.conj_mem_of_mem_closure (fun g hg => by
       simp only [Set.mem_insert_iff, Set.mem_singleton_iff] at hg
       rcases hg with rfl | rfl
       · rw [D.v_conj_t]
@@ -243,12 +239,12 @@ theorem C₁_sup : D.C₁ ⊔ zpowers S.t = D.Q₁ ⊓ centralizer (zpowers D.d 
     intro g hg
     simp only [Set.mem_insert_iff, Set.mem_singleton_iff] at hg
     rcases hg with rfl | rfl | rfl
-    · exact mem_sup_right (mem_zpowers _)
-    · exact mem_sup_left (subset_closure (by simp))
+    · exact Subgroup.mem_sup_right (mem_zpowers _)
+    · exact Subgroup.mem_sup_left (subset_closure (by simp))
     · have e : D.v = (S.t ^ (D.α : ℕ))⁻¹ * D.c₁ := by rw [c₁]; group
       rw [e]
-      exact mul_mem (inv_mem (pow_mem (mem_sup_right (mem_zpowers _)) _))
-        (mem_sup_left (subset_closure (by simp)))
+      exact mul_mem (inv_mem (pow_mem (Subgroup.mem_sup_right (mem_zpowers _)) _))
+        (Subgroup.mem_sup_left (subset_closure (by simp)))
 
 theorem c₁_sq_mem : D.c₁ ^ 2 ∈ zpowers I.ki := by
   obtain ⟨j, hj⟩ := D.v_sq
@@ -278,8 +274,8 @@ theorem card_C₁ : Nat.card D.C₁ = 4 := by
       intro g hg
       simp only [Set.mem_insert_iff, Set.mem_singleton_iff] at hg
       rcases hg with rfl | rfl
-      · exact mem_sup_left (mem_zpowers _)
-      · exact mem_sup_right (mem_zpowers _)
+      · exact Subgroup.mem_sup_left (mem_zpowers _)
+      · exact Subgroup.mem_sup_right (mem_zpowers _)
     · exact sup_le (zpowers_le.mpr (subset_closure (by simp)))
         (zpowers_le.mpr (subset_closure (by simp)))
   have hkc : D.c₁ * I.ki = I.ki * D.c₁ := by
@@ -288,7 +284,7 @@ theorem card_C₁ : Nat.card D.C₁ = 4 := by
     calc D.c₁ * I.ki = D.c₁ * I.ki * D.c₁⁻¹ * D.c₁ := by group
       _ = I.ki * D.c₁ := by rw [h]
   have hN : D.c₁ ∈ normalizer (zpowers I.ki : Set X) := by
-    refine mem_normalizer_of_conj_mem fun x hx => ?_
+    refine mem_normalizer_of_forall fun x hx => ?_
     obtain ⟨n, rfl⟩ := hx
     simp only
     rw [show D.c₁ * I.ki ^ n * D.c₁⁻¹ = I.ki ^ n by
@@ -405,7 +401,7 @@ theorem w₁_comm_C : ∀ c ∈ D.Q₁ ⊓ centralizer (zpowers D.d : Set X),
       · exact I.comm I.ki_mem_E (I.wV_mem _)
       · exact commute_of_fix D.v_mat (vC_E0_fix 1 0 D.ε)
     exact mem_centralizer_singleton_iff.mp (hle hy)
-  refine comm_mem_closure_right (fun y hy => mem_normalizer_of_conj_mem fun x hx => ?_) ?_
+  refine comm_mem_closure_right (fun y hy => mem_normalizer_of_forall fun x hx => ?_) ?_
   · rw [← zpowers_eq_closure] at hx ⊢
     obtain ⟨n, rfl⟩ := hx
     refine ⟨n, ?_⟩

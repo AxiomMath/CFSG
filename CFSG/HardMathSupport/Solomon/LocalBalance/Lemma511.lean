@@ -4,6 +4,9 @@ public import CFSG.HardMathSupport.Solomon.LocalBalance.Sec5Statements2
 public import CFSG.HardMathSupport.Solomon.LocalBalance.GlueTools
 public import CFSG.HardMathSupport.Solomon.UniquenessMaximal.Sec7Layer
 public import CFSG.HardMathSupport.Solomon.LocalBalance.Sec5Statements
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
 
 public section
 
@@ -228,7 +231,7 @@ theorem l2_sylow (N : Subgroup H) [N.Normal] (hN : Nat.Coprime 3 (Nat.card N))
     refine ⟨⟨⟨fun a b => Subtype.ext ?_⟩⟩, fun x hx => ?_⟩
     · have ha := hSP a a.2
       have hb := hSP b b.2
-      have hc := elemAbelian_comm hFel ha hb
+      have hc := StandardType.a8nr_comm_of_mem hFel ha hb
       have hmem1 : (a : H) * b ∈ S := S.mul_mem a.2 b.2
       have hmem2 : (b : H) * a ∈ S := S.mul_mem b.2 a.2
       exact hSinj hmem1 hmem2 (by
@@ -291,7 +294,7 @@ theorem l2_sylow (N : Subgroup H) [N.Normal] (hN : Nat.Coprime 3 (Nat.card N))
     have hgP : ((g : H) : H ⧸ N) ∈ Fb := g.2
     have hw : (n : H ⧸ N) * (u : H ⧸ N) * (n : H ⧸ N)⁻¹ ∈ Fb :=
       (Subgroup.mem_normalizer_iff.1 hnb (u : H ⧸ N)).1 (hSP u hu)
-    have hc := elemAbelian_comm hFel hgP hw
+    have hc := StandardType.a8nr_comm_of_mem hFel hgP hw
     have e : ((g : H) * n * u * ((g : H) * n)⁻¹ : H) = (g : H) * (n * u * n⁻¹) * (g : H)⁻¹ := by
       group
     rw [e]
@@ -349,7 +352,7 @@ theorem exists_mem_inf_ne_one_of_isSCp {B J : Subgroup G}
     rw [this, orderOf_one] at hy
     norm_num at hy
   have hel : IsElemAbelian 3 (B ⊔ Subgroup.zpowers (y : G)) := by
-    refine isElemAbelian_sup_of_commute hBel ⟨inferInstance, ?_⟩ ?_
+    refine AGLEmbedding.d1_isElemAbelian_sup_of_le_centralizer hBel ⟨inferInstance, ?_⟩ ?_
     · intro u hu
       obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.1 hu
       rw [← zpow_natCast, ← zpow_mul, mul_comm, zpow_mul, zpow_natCast, hy3, one_zpow]
@@ -447,7 +450,7 @@ theorem exists_lift_of_quotient (J : Subgroup G) (y : G) (hyJ : y ∈ J) (hy3 : 
   · refine ⟨⟨⟨fun a b => Subtype.ext ?_⟩⟩, fun x hx => ?_⟩
     · obtain ⟨u, hu, hua⟩ := (hmemF _).1 a.2
       obtain ⟨v, hv, hvb⟩ := (hmemF _).1 b.2
-      have hc := elemAbelian_comm hSel hu hv
+      have hc := StandardType.a8nr_comm_of_mem hSel hu hv
       have := congrArg Subtype.val hc
       simp only [Subgroup.coe_mul] at this
       show (a : G) * b = b * a
@@ -501,24 +504,9 @@ theorem exists_lift_of_quotient (J : Subgroup G) (y : G) (hyJ : y ∈ J) (hy3 : 
     have : ((m * u₀ * m⁻¹ : ↥J) : G) = (m : G) * (u₀ : G) * (m : G)⁻¹ := rfl
     rw [← this, hmu]
 
-theorem map_center_mulEquiv {Y Y' : Type*} [Group Y] [Group Y'] (e : Y ≃* Y') :
-    (Subgroup.center Y).map e.toMonoidHom = Subgroup.center Y' := by
-  ext y'
-  simp only [Subgroup.mem_map, Subgroup.mem_center_iff]
-  constructor
-  · rintro ⟨y, hy, rfl⟩ z'
-    obtain ⟨z, rfl⟩ := e.surjective z'
-    simp only [MulEquiv.coe_toMonoidHom]
-    rw [← map_mul, ← map_mul, hy z]
-  · intro h
-    refine ⟨e.symm y', fun g => ?_, by simp⟩
-    apply e.injective
-    simp only [map_mul, MulEquiv.apply_symm_apply]
-    exact h (e g)
-
 theorem isFieldAutThree_of_mulEquiv {Y Y' : Type*} [Group Y] [Group Y'] (e : Y ≃* Y')
     {α : MulAut Y} (h : IsFieldAutThree α) : IsFieldAutThree (e.symm.trans (α.trans e)) := by
-  have hc := map_center_mulEquiv e
+  have hc := center_map_mulEquiv e
   let ē : Y ⧸ Subgroup.center Y ≃* Y' ⧸ Subgroup.center Y' :=
     QuotientGroup.congr _ _ e hc
   have hē : ∀ y, ē (QuotientGroup.mk y) = QuotientGroup.mk (e y) := fun y =>
@@ -598,15 +586,6 @@ theorem l3_gLBConj_iSup₂ (g : G) (P : G → Prop) (f : G → Subgroup G) :
   unfold GLBConj
   rw [Subgroup.map_iSup]
   simp_rw [Subgroup.map_iSup]
-
-theorem l3_glaPLayer_gLBConj (p : ℕ) (g : G) (X : Subgroup G) :
-    GLAPLayer p (GLBConj g X) = GLBConj g (GLAPLayer p X) := by
-  refine gLBConj_eq_of_forall_ge (F := GLAPLayer p) (fun g X => ?_) g X
-  unfold GLBConj
-  rw [Subgroup.map_le_iff_le_comap]
-  refine sSup_le fun L hL => ?_
-  rw [← Subgroup.map_le_iff_le_comap]
-  exact le_sSup (CFSG.LocalAnalysis.GLTheoremB.glaPComponent_gLBConj hL g)
 
 theorem pumpUp_conj {L : Subgroup G} {g : G} (hg : g ∈ Subgroup.normalizer (L : Set G)) (x : G) :
     pumpUp L (g⁻¹ * x * g) = GLBConj g (pumpUp L x) := by
@@ -723,15 +702,15 @@ theorem exists_isEkIn_two_of_mem {B A : Subgroup G} {b : G} (hB : IsElemAbelian 
     have hbl : b ^ 3 = 1 := hB.2 b hb
     have hbz : b ∉ Subgroup.zpowers (a : G) := fun h =>
       hbA ((Subgroup.zpowers_le.2 haA) h)
-    have hcard := card_sup_zpowers_of_pow_three_eq_one (H := Subgroup.zpowers (a : G)) hbl hbz
+    have hcard := card_sup_zpowers_three (H := Subgroup.zpowers (a : G)) hbl hbz
       (fun h hh => by
         obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.1 hh
-        exact (Commute.zpow_left (elemAbelian_comm hB (hAB haA) hb : (a : G) * b = b * a) k).eq)
+        exact (Commute.zpow_left (StandardType.a8nr_comm_of_mem hB (hAB haA) hb : (a : G) * b = b * a) k).eq)
     have hz : Nat.card (Subgroup.zpowers (a : G)) = 3 := by
       rw [Nat.card_zpowers, orderOf_eq_prime ha3 ha1']
     have hAB' : Subgroup.zpowers (a : G) ⊔ Subgroup.zpowers b ≤ B :=
       sup_le (Subgroup.zpowers_le.2 (hAB haA)) (Subgroup.zpowers_le.2 hb)
-    refine ⟨Subgroup.zpowers (a : G) ⊔ Subgroup.zpowers b, ⟨hAB', isElemAbelian_mono hB hAB', ?_⟩,
+    refine ⟨Subgroup.zpowers (a : G) ⊔ Subgroup.zpowers b, ⟨hAB', LocalAnalysis.RankFourTheoremC.crossRank_isElemAbelian_of_le hB hAB', ?_⟩,
       (le_sup_right : Subgroup.zpowers b ≤ _) (Subgroup.mem_zpowers b), sup_le ?_ le_sup_left⟩
     · rw [hcard, hz]; norm_num
     · exact (Subgroup.zpowers_le.2 haA).trans le_sup_right
@@ -757,7 +736,7 @@ theorem inducesFieldAut_of_mem_sup {L A : Subgroup G} {b : G}
     intro c hc a haA
     obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.1 hc
     exact (Commute.zpow_right (show Commute a b from hbA a haA) k).eq
-  obtain ⟨c, hc, a, haA, rfl⟩ := exists_mul_of_mem_sup hzA hx
+  obtain ⟨c, hc, a, haA, rfl⟩ := exists_mul_of_mem_sup_of_le_centralizer' hzA hx
   obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.1 hc
   obtain ⟨hn, hfa⟩ := ha a haA
   have hcl : L ≤ Subgroup.centralizer ({b ^ k} : Set G) := by
@@ -787,51 +766,37 @@ theorem inducesFieldAut_of_mem_sup {L A : Subgroup G} {b : G}
   rw [this, map_mul, barAut_eq_one_of_centralizes hcl hcN, one_mul]
   exact hfa
 
-theorem card_sup_of_commute_disjoint {H K : Subgroup G} (hc : ∀ h ∈ H, ∀ k ∈ K, h * k = k * h)
-    (hd : H ⊓ K = ⊥) : Nat.card ↥(H ⊔ K) = Nat.card H * Nat.card K := by
-  let f : H →* G := H.subtype
-  let g' : K →* G := K.subtype
-  have hcomm : ∀ (m : H) (n : K), Commute (f m) (g' n) := fun m n => hc m m.2 n n.2
-  have hinj : Function.Injective (MonoidHom.noncommCoprod f g' hcomm) := by
-    rw [MonoidHom.noncommCoprod_injective]
-    refine ⟨H.subtype_injective, K.subtype_injective, ?_⟩
-    simpa [f, g', disjoint_iff] using hd
-  have hrange : (MonoidHom.noncommCoprod f g' hcomm).range = H ⊔ K := by
-    rw [MonoidHom.noncommCoprod_range]
-    simp [f, g']
-  rw [← hrange, ← Nat.card_congr (MonoidHom.ofInjective hinj).toEquiv, Nat.card_prod]
-
 theorem card_facts_sup {B F A : Subgroup G} {y : G} (hB : IsElemAbelian 3 B) (hAB : A ≤ B)
     (hyB : y ∈ B) (hy1 : y ≠ 1) (hyF : y ∈ F) (hF : IsElemAbelian 3 F) (hFc : Nat.card F = 9)
     (hA : IsElemAbelian 3 A) (hAc : Nat.card A = 9) (hFA : F ≤ Subgroup.centralizer (A : Set G))
     (hFA0 : F ⊓ A = ⊥) :
     IsElemAbelian 3 (F ⊔ A) ∧ Nat.card ↥(F ⊔ A) = 3 ^ 4 ∧ 4 ≤ CFSG.Open.pRank 3 (F ⊔ A) ∧
       3 ≤ CFSG.Open.pRank 3 (B ⊓ (F ⊔ A)) := by
-  have hel : IsElemAbelian 3 (F ⊔ A) := isElemAbelian_sup_of_commute hF hA hFA
+  have hel : IsElemAbelian 3 (F ⊔ A) := AGLEmbedding.d1_isElemAbelian_sup_of_le_centralizer hF hA hFA
   have hcomm : ∀ h ∈ F, ∀ k ∈ A, h * k = k * h := fun h hh k hk =>
     (Subgroup.mem_centralizer_iff.1 (hFA hh) k hk).symm
   have hcard : Nat.card ↥(F ⊔ A) = 3 ^ 4 := by
-    rw [card_sup_of_commute_disjoint hcomm hFA0, hFc, hAc]; norm_num
+    rw [reduce_card_sup hcomm hFA0, hFc, hAc]; norm_num
   refine ⟨hel, hcard, CFSG.SectionRank.le_pRank Nat.prime_three.one_lt le_rfl hel hcard, ?_⟩
   have hy3 : y ^ 3 = 1 := hB.2 y hyB
   have hyA : y ∉ A := fun h => hy1 (by
     have : y ∈ F ⊓ A := ⟨hyF, h⟩
     rw [hFA0] at this; exact this)
-  have hcommyA : ∀ h ∈ A, h * y = y * h := fun h hh => elemAbelian_comm hB (hAB hh) hyB
+  have hcommyA : ∀ h ∈ A, h * y = y * h := fun h hh => StandardType.a8nr_comm_of_mem hB (hAB hh) hyB
   have hEcard : Nat.card ↥(A ⊔ Subgroup.zpowers y) = 3 ^ 3 := by
-    rw [card_sup_zpowers_of_pow_three_eq_one hy3 hyA hcommyA, hAc]; norm_num
+    rw [card_sup_zpowers_three hy3 hyA hcommyA, hAc]; norm_num
   have hEle : A ⊔ Subgroup.zpowers y ≤ B ⊓ (F ⊔ A) :=
     sup_le (le_inf hAB le_sup_right)
       (Subgroup.zpowers_le.2 ⟨hyB, (le_sup_left : F ≤ F ⊔ A) hyF⟩)
   have hEel : IsElemAbelian 3 (A ⊔ Subgroup.zpowers y) :=
-    isElemAbelian_mono hB (hEle.trans inf_le_left)
+    LocalAnalysis.RankFourTheoremC.crossRank_isElemAbelian_of_le hB (hEle.trans inf_le_left)
   exact CFSG.SectionRank.le_pRank Nat.prime_three.one_lt hEle hEel hEcard
 
 theorem sup_inf_eq_of_le {F A L : Subgroup G} (hFL : F ≤ L) (hFA : F ≤ Subgroup.centralizer (A : Set G))
     (hAL : A ⊓ L = ⊥) : (F ⊔ A) ⊓ L = F := by
   refine le_antisymm ?_ (le_inf le_sup_left hFL)
   rintro z ⟨hz, hzL⟩
-  obtain ⟨f, hf, a, ha, rfl⟩ := exists_mul_of_mem_sup hFA hz
+  obtain ⟨f, hf, a, ha, rfl⟩ := exists_mul_of_mem_sup_of_le_centralizer' hFA hz
   have haL : a ∈ L := by
     have := L.mul_mem (L.inv_mem (hFL hf)) hzL
     simpa using this
@@ -847,7 +812,7 @@ theorem exists_conj_into {F A B J : Subgroup G} {y : G} (hAB : A ≤ B) (hyB : y
       ∃ g ∈ J ⊓ Subgroup.normalizer (F : Set G), g * u * g⁻¹ = v) :
     ∀ x ∈ F ⊔ A, ∃ g ∈ J ⊓ Subgroup.normalizer (F : Set G), g * x * g⁻¹ ∈ B ⊓ (F ⊔ A) := by
   intro x hx
-  obtain ⟨f, hf, a, ha, rfl⟩ := exists_mul_of_mem_sup (hFJ.trans hJA) hx
+  obtain ⟨f, hf, a, ha, rfl⟩ := exists_mul_of_mem_sup_of_le_centralizer' (hFJ.trans hJA) hx
   by_cases hf1 : f = 1
   · subst hf1
     refine ⟨1, ⟨J.one_mem, Subgroup.one_mem _⟩, ?_⟩
@@ -869,30 +834,6 @@ end Elem
 section Elem2
 
 variable {G : Type} [Group G] [Finite G]
-
-theorem barAut_eq_conj {L : Subgroup G} {z : G} (hn : z ∈ Subgroup.normalizer (L : Set G))
-    (hz : z ∈ L) :
-    barAut 3 L ⟨z, hn⟩ = MulAut.conj (QuotientGroup.mk (⟨z, hz⟩ : ↥L) : barOf 3 L) := by
-  ext w
-  induction w using QuotientGroup.induction_on with
-  | H x =>
-    rw [barAut_mk]
-    show (QuotientGroup.mk (L.normalizerMonoidHom ⟨z, hn⟩ x) : barOf 3 L) = _
-    rw [MulAut.conj_apply, ← QuotientGroup.mk_inv, ← QuotientGroup.mk_mul, ← QuotientGroup.mk_mul]
-    rfl
-
-theorem eq_one_of_mem_core {L : Subgroup G} {z : G} (hz : z ∈ L) (hz3 : z ^ 3 = 1)
-    (hcore : (⟨z, hz⟩ : ↥L) ∈ GLAPPrimeCore 3 ↥L) : z = 1 := by
-  let w : ↥(GLAPPrimeCore 3 ↥L) := ⟨⟨z, hz⟩, hcore⟩
-  have hw3 : w ^ 3 = 1 := Subtype.ext (Subtype.ext hz3)
-  have hd1 : orderOf w ∣ Nat.card (GLAPPrimeCore 3 ↥L) := orderOf_dvd_natCard w
-  have hd2 : orderOf w ∣ 3 := orderOf_dvd_of_pow_eq_one hw3
-  have hcop := coprime_card_gLAPPrimeCore_aux 3 ↥L
-  have h3 : orderOf w = 1 := Nat.Coprime.eq_one_of_dvd (Nat.Coprime.coprime_dvd_left hd2 hcop) hd1
-  have h4 : w = 1 := orderOf_eq_one_iff.1 h3
-  have h6 : z = (((w : ↥(GLAPPrimeCore 3 ↥L)) : ↥L) : G) := rfl
-  rw [h6, h4]
-  rfl
 
 theorem inf_eq_bot_of_field (iC : InputL3Center) (iF : InputL3FieldInner) {A L : Subgroup G}
     (hty : IsExtremalType (barOf 3 L)) (hA : IsElemAbelian 3 A)
@@ -958,7 +899,7 @@ theorem not_isStronglyLocallyOneBalanced_of_input (i2027 : Input20_27_2) (iC : I
     intro hbot
     have hfN : f ∈ Subgroup.normalizer (L : Set G) := hN hf.1
     have hmem : barAut 3 L ⟨f, hfN⟩ ∈ Bt := ⟨⟨f, hfN⟩, hf.1, rfl⟩
-    rw [hbot, Subgroup.mem_bot, barAut_eq_conj hfN hf.2] at hmem
+    rw [hbot, Subgroup.mem_bot, Lemma511L34Ns.barAut_eq_conj' hfN hf.2] at hmem
     have hc : (QuotientGroup.mk (⟨f, hf.2⟩ : ↥L) : barOf 3 L) ∈ Subgroup.center (barOf 3 L) := by
       rw [Subgroup.mem_center_iff]
       intro w
@@ -970,7 +911,7 @@ theorem not_isStronglyLocallyOneBalanced_of_input (i2027 : Input20_27_2) (iC : I
           _ = w * c := by rw [this]
       exact h2.symm
     rw [hcenter] at hc
-    exact hf1 (eq_one_of_mem_core hf.2 (hB'.2 f hf.1)
+    exact hf1 (Lemma511L34Ns.eq_one_of_mem_core' hf.2 (hB'.2 f hf.1)
       ((QuotientGroup.eq_one_iff _).1 (Subgroup.mem_bot.1 hc)))
   have hperfL : ⁅L, L⁆ = L := glaPComponent_perfect hL
   have hperfY : commutator (barOf 3 L) = ⊤ := by
@@ -1024,7 +965,7 @@ theorem not_isStronglyLocallyOneBalanced_of_input (i2027 : Input20_27_2) (iC : I
       Nat.Coprime.eq_one_of_dvd (Nat.Coprime.coprime_dvd_left hd2 hSbg) hd1
     have hu1 : u = 1 := orderOf_eq_one_iff.1 h3
     have hmk : (QuotientGroup.mk (⟨t, hl⟩ : ↥L) : barOf 3 L) = 1 := congrArg Subtype.val hu1
-    exact ht1 (eq_one_of_mem_core hl ht3 ((QuotientGroup.eq_one_iff _).1 hmk))
+    exact ht1 (Lemma511L34Ns.eq_one_of_mem_core' hl ht3 ((QuotientGroup.eq_one_iff _).1 hmk))
   have hSle : S ≤ Subgroup.normalizer (L : Set G) ⊓ Subgroup.centralizer ({b} : Set G) :=
     fun h hh => ⟨Subgroup.le_normalizer (hSL hh), hL.1 (hSL hh)⟩
   have hSfwd : ∀ g (hg : g ∈ B') h, h ∈ S → g * h * g⁻¹ ∈ S := by

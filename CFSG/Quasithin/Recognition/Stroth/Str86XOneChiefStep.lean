@@ -4,6 +4,7 @@ public import CFSG.Quasithin.Recognition.Stroth.Str86XOneChief
 public import CFSG.Quasithin.Recognition.Stroth.Str86XOneNat2
 public import CFSG.Quasithin.Recognition.Stroth.Str86XOneNat
 public import CFSG.Quasithin.Recognition.Stroth.Str86XOneUpper2
+import CFSG.Mathlib.GroupTheory.Index
 
 public section
 
@@ -128,7 +129,7 @@ theorem str86_exists_chiefStep_X1_z1
   have hsupX : N ⊔ Z1 L1 L2 S ≤ u3X1 L1 L2 S := sup_le hNXle hZX
   have hrelMon : (Z1 L1 L2 S).relIndex (N ⊔ Z1 L1 L2 S) ≤
       (Z1 L1 L2 S).relIndex (u3X1 L1 L2 S) :=
-    Subgroup.relIndex_le_of_le_right hsupX (D15Proof.relIndex_ne_zero _ _)
+    Subgroup.relIndex_le_of_le_right hsupX (relIndex_ne_zero_of_finite' _ _)
   have hub := str86_X1_upper_bound hF hSB hk hFc hU3 hB2 h2 hZI hZQ hL2 hZ2 hZ1 hY hX1'
     hX1Q1
   have hq6 : Nat.card (u3M L1 L2 S) = (2 ^ k) ^ 6 := by
@@ -136,7 +137,7 @@ theorem str86_exists_chiefStep_X1_z1
       calc (2 ^ k) ^ 6 ≤ Nat.card (Ch3z.chiefMod L N) := hgeChief
         _ = L.relIndex N := hcardChief
         _ ≤ (N ⊓ Z1 L1 L2 S).relIndex N :=
-            Nat.le_of_dvd (Nat.pos_of_ne_zero (D15Proof.relIndex_ne_zero _ _))
+            Nat.le_of_dvd (Nat.pos_of_ne_zero (relIndex_ne_zero_of_finite' _ _))
               (Subgroup.relIndex_dvd_of_le_left N hZL')
         _ = (Z1 L1 L2 S).relIndex (N ⊔ Z1 L1 L2 S) := hrelNZ
         _ ≤ (Z1 L1 L2 S).relIndex (u3X1 L1 L2 S) := hrelMon
@@ -146,7 +147,7 @@ theorem str86_exists_chiefStep_X1_z1
     have hle : Nat.card (Ch3z.chiefMod L N) ≤ (2 ^ k) ^ 6 := by
       calc Nat.card (Ch3z.chiefMod L N) = L.relIndex N := hcardChief
         _ ≤ (N ⊓ Z1 L1 L2 S).relIndex N :=
-            Nat.le_of_dvd (Nat.pos_of_ne_zero (D15Proof.relIndex_ne_zero _ _))
+            Nat.le_of_dvd (Nat.pos_of_ne_zero (relIndex_ne_zero_of_finite' _ _))
               (Subgroup.relIndex_dvd_of_le_left N hZL')
         _ = (Z1 L1 L2 S).relIndex (N ⊔ Z1 L1 L2 S) := hrelNZ
         _ ≤ (Z1 L1 L2 S).relIndex (u3X1 L1 L2 S) := hrelMon
@@ -160,7 +161,7 @@ theorem str86_exists_chiefStep_X1_z1
     rw [show (Z1 L1 L2 S).relIndex (u3X1 L1 L2 S) = Nat.card (u3M L1 L2 S) from rfl, hq6]
   have hEq13 : L.relIndex N = (N ⊓ Z1 L1 L2 S).relIndex N := by
     have hle : L.relIndex N ≤ (N ⊓ Z1 L1 L2 S).relIndex N :=
-      Nat.le_of_dvd (Nat.pos_of_ne_zero (D15Proof.relIndex_ne_zero _ _))
+      Nat.le_of_dvd (Nat.pos_of_ne_zero (relIndex_ne_zero_of_finite' _ _))
         (Subgroup.relIndex_dvd_of_le_left N hZL')
     refine le_antisymm hle ?_
     calc (N ⊓ Z1 L1 L2 S).relIndex N = (Z1 L1 L2 S).relIndex (N ⊔ Z1 L1 L2 S) := hrelNZ
@@ -170,7 +171,7 @@ theorem str86_exists_chiefStep_X1_z1
   have hLeq : N ⊓ Z1 L1 L2 S = L := by
     have h := Subgroup.relIndex_mul_relIndex (N ⊓ Z1 L1 L2 S) L N hZL' hLN
     rw [← hEq13] at h
-    have hpos : 0 < L.relIndex N := Nat.pos_of_ne_zero (D15Proof.relIndex_ne_zero _ _)
+    have hpos : 0 < L.relIndex N := Nat.pos_of_ne_zero (relIndex_ne_zero_of_finite' _ _)
     have hone : (N ⊓ Z1 L1 L2 S).relIndex L = 1 := by
       refine Nat.eq_of_mul_eq_mul_right hpos ?_
       rw [one_mul]
@@ -184,7 +185,7 @@ theorem str86_exists_chiefStep_X1_z1
       (u3X1 L1 L2 S) le_sup_right hsupX
     rw [h34] at h
     have hpos : 0 < (Z1 L1 L2 S).relIndex (u3X1 L1 L2 S) :=
-      Nat.pos_of_ne_zero (D15Proof.relIndex_ne_zero _ _)
+      Nat.pos_of_ne_zero (relIndex_ne_zero_of_finite' _ _)
     have hone : (N ⊔ Z1 L1 L2 S).relIndex (u3X1 L1 L2 S) = 1 := by
       refine Nat.eq_of_mul_eq_mul_left hpos ?_
       rw [mul_one]

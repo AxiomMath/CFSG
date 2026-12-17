@@ -88,7 +88,7 @@ theorem exists_isCoherentWith_of_bridges (hc : IsSubcoherent S tau R)
     by_cases hij : i = j
     · rw [ite_eq_left hij, hij]
     · rw [ite_eq_right hij]
-      exact cfInner_eq_zero_of_ne hc (hXS (hXcoe i)) (hXS (hXcoe j))
+      exact IsSubcoherent.cfInner_eq_zero_of_ne hc (hXS (hXcoe i)) (hXS (hXcoe j))
         fun hcc => hij (Subtype.ext hcc)
   have hgne : ∀ i, g i ≠ 0 := fun i hgi =>
     hc.ne_zero _ (hXS (hXcoe i)) (cfInner_self_eq_zero.1 hgi)
@@ -99,7 +99,7 @@ theorem exists_isCoherentWith_of_bridges (hc : IsSubcoherent S tau R)
   have hXYne : ∀ i, (u i) ≠ η := fun i hcc =>
     (Finset.disjoint_left.1 hXY (hXcoe i)) (by rw [show u i = η from hcc]; exact hη)
   have hcross : ∀ i, cfInner (u i) η = 0 := fun i =>
-    cfInner_eq_zero_of_ne hc (hXS (hXcoe i)) hηS (hXYne i)
+    IsSubcoherent.cfInner_eq_zero_of_ne hc (hXS (hXcoe i)) hηS (hXYne i)
   have hcross' : ∀ i, cfInner η (u i) = 0 := fun i => by
     rw [← conj_cfInner, hcross i, map_zero]
   have hvorth : ∀ i, cfInner (v i) hv = 0 := fun i => hVorth _ (hXcoe i)

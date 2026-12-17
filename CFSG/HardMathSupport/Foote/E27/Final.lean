@@ -4,6 +4,7 @@ public import CFSG.HardMathSupport.Foote.E27.Alt
 public import CFSG.HardMathSupport.Foote.E27.Lie
 public import CFSG.HardMathSupport.Foote.Proving.E27SporAtTh
 public import CFSG.HardMathSupport.Foote.E27.SporCo1
+import CFSG.Shared.Sporadic.Bridge.BBound
 
 public section
 

@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Quasithin.Vol2.Ch8Sec2L828TCtx
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -20,7 +21,7 @@ variable {G : Type} [Group G] [Finite G]
 omit [Finite G] in
 theorem s828NAct_apply {U K : Subgroup G} (hKN : K ≤ Subgroup.normalizer (U : Set G)) (k : ↥K)
     (u : ↥U) : ((s828NAct U K hKN k u : ↥U) : G) = (k : G) * (u : G) * (k : G)⁻¹ :=
-  CFSG.QuasithinUnique.Setup.coe_conjAct_apply (Subgroup.inclusion hKN k) u
+  F95gens_conjAct_apply (Subgroup.inclusion hKN k) u
 
 omit [Finite G] in
 theorem s828NAct_eq_one_iff {U K : Subgroup G} (hKN : K ≤ Subgroup.normalizer (U : Set G))
@@ -55,7 +56,7 @@ theorem s828N_card_ker {U K : Subgroup G} (hKN : K ≤ Subgroup.normalizer (U : 
 theorem s828N_card_mulAut_sixteen {W : Type*} [Group W] [Finite W] (hW : Nat.card W = 16)
     (hcomm : ∀ a b : W, a * b = b * a) (hsq : ∀ a : W, a ^ 2 = 1) :
     Nat.card (MulAut W) = 20160 := by
-  obtain ⟨e⟩ := CFSG.SectionRank.Ccomm.nonempty_mulEquiv_of_elementary (p := 2) hcomm hsq
+  obtain ⟨e⟩ := nonempty_mulEquiv_of_elementary (p := 2) hcomm hsq
     (n := 4) (by rw [hW]; norm_num)
   rw [CFSG.SectionRank.Ccomm.card_mulAut_eq_card_GL e,
     CFSG.SectionRank.Ccomm.card_GL_zmod (p := 2)]
@@ -132,7 +133,7 @@ theorem s828N_dvd_range {T L I H : Subgroup G} {h : G} {k : ℕ} [IsMulCommutati
     have hbLU : (b : G) ∈ ch82LU L (ch82U (fsuV T I) h) := Subgroup.mem_subgroupOf.mp hb
     refine ⟨⟨(b : G), hbLU⟩, ?_⟩
     ext w
-    rw [hψ, resHom_apply, ← hgb, CFSG.QuasithinUnique.Setup.coe_conjAct_apply]
+    rw [hψ, resHom_apply, ← hgb, F95gens_conjAct_apply]
   have h360 : 360 ∣ Nat.card ↥ψ.range := by
     have h1 := Subgroup.card_dvd_of_le hXY
     rwa [s828N_card_alt6 hX6] at h1

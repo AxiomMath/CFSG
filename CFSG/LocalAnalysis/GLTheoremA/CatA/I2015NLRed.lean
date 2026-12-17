@@ -198,21 +198,6 @@ theorem I2015NLFamilies.atLabel (h : I2015NLFamilies) {lab : LargeEvenLabel}
   · exact h.derived _ hlab (Or.inr (Or.inl rfl))
   · exact h.derived _ hlab (Or.inr (Or.inr rfl))
 
-theorem largeEvenMarking_and_all {X : Type*} [Group X] {P : LargeEvenMarkProp X}
-    {P' : LargeEvenLabel → LargeEvenRawCont}
-    (hall : ∀ lab, LargeEvenInLambda2 lab → CAll lab (LargeEvenSimpleGuard (P' lab)))
-    (h : CFSG.Assembly.LargeEvenMarking X P) :
-    CFSG.Assembly.LargeEvenMarking X fun lab R _ I F θ => P lab R I F θ ∧ P' lab R I F := by
-  obtain ⟨hX, lab, hlab, hraw⟩ := h
-  have hraw' := hall lab hlab _ hraw
-  refine ⟨hX, lab, hlab, Canonical.largeEvenRawDatum_mono ?_ hraw'⟩
-  rintro R _ I F ⟨⟨hs, hna, θ, hθ⟩, hP'⟩
-  exact ⟨hs, hna, θ, hθ, hP' hs hna⟩
-
-theorem cAll_of_forall {lab : LargeEvenLabel} {P : LargeEvenRawCont}
-    (h : ∀ (R : Type) [Group R] (I F : Set (MulAut R)), P R I F) : CAll lab P := fun _ hQ =>
-  Canonical.largeEvenRawDatum_mono (fun R _ I F hq => ⟨hq, h R I F⟩) hQ
-
 private theorem mem_inner_of_central_surjective {Q Q' : Type*} [Group Q] [Group Q']
     [Group.IsPerfect Q] (Ψ : Q →* Q') (hΨ : Function.Surjective Ψ) (hker : Ψ.ker ≤ Subgroup.center Q)
     {θ : MulAut Q} {θ' : MulAut Q'} (hθ : ∀ q, Ψ (θ q) = θ' (Ψ q))

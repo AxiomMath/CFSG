@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.SteinbergSFSingleCommModel3Conj
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -50,16 +51,6 @@ theorem model3Plumb_conj_map {G : Type*} [Group G] {Y : Subgroup G} (S : Subgrou
       (S.map Y.subtype).map (MulAut.conj (τ : G)⁻¹).toMonoidHom := by
   rw [Subgroup.map_map, Subgroup.map_map]
   congr 1
-
-theorem model3Plumb_map_top {G : Type*} [Group G] {Y : Subgroup G} :
-    (⊤ : Subgroup ↥Y).map Y.subtype = Y := by
-  ext x
-  constructor
-  · intro hx
-    obtain ⟨z, _, rfl⟩ := Subgroup.mem_map.mp hx
-    exact z.2
-  · intro hx
-    exact Subgroup.mem_map.mpr ⟨⟨x, hx⟩, Subgroup.mem_top _, rfl⟩
 
 theorem Model3Concl.map_mulEquiv {Y Y' : Type*} [Group Y] [Group Y'] (e : Y ≃* Y')
     {V : Subgroup Y} {q : ℕ} (h : Model3Concl Y V q) :

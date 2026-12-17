@@ -8,6 +8,9 @@ public import Certificates.Certificate8007
 public import Certificates.Certificate8008
 public import Certificates.Kernel.J4Count.Cent11Base
 public import Certificates.Kernel.J4Count.Fix11
+import CFSG.Mathlib.Algebra.BigOperators.Group.Finset.Defs
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -19,92 +22,21 @@ open CFSG.Sporadic.McL
 
 local notation "M21" => Matrix (Fin 21) (Fin 21) (ZMod 3)
 
-theorem getD_map_range {α : Type} (f : ℕ → α) (n : ℕ) (d : α) {i : ℕ} (hi : i < n) :
-    ((List.range n).map f).getD i d = f i := by
-  rw [List.getD_eq_getElem _ _ (by simpa using hi), List.getElem_map, List.getElem_range]
-
 theorem entR_mulR (a b : List (List ℕ)) {i j : ℕ} (hi : i < 21) (hj : j < 21) :
     entR (mulR a b) i j = ((List.range 21).map fun k => entR a i k * entR b k j).sum % 3 := by
-  rw [entR, mulR, getD_map_range _ _ _ hi, getD_map_range _ _ _ hj]
-
-theorem list_sum_range {M : Type*} [AddCommMonoid M] (f : ℕ → M) (n : ℕ) :
-    ((List.range n).map f).sum = ∑ i ∈ Finset.range n, f i := by
-  induction n with
-  | zero => simp
-  | succ n ih =>
-    rw [List.range_succ, List.map_append, List.sum_append, Finset.sum_range_succ, ih]
-    simp
+  rw [entR, mulR, G23.getD_map_range _ _ _ hi, G23.getD_map_range _ _ _ hj]
 
 theorem decR_mulR (a b : List (List ℕ)) : decR (mulR a b) = decR a * decR b := by
   ext i j
   rw [Matrix.mul_apply]
   simp only [decR, Matrix.of_apply]
   rw [entR_mulR a b i.2 j.2, ZMod.natCast_mod, Nat.cast_list_sum, List.map_map,
-    list_sum_range, ← Fin.sum_univ_eq_sum_range]
+    sum_map_range, ← Fin.sum_univ_eq_sum_range]
   refine Finset.sum_congr rfl fun k _ => ?_
   simp only [Function.comp_apply, Nat.cast_mul]
 
-theorem comm_of_le_centralizer {G : Type} [Group G] {E : Subgroup G} {x : G}
-    (h : E ≤ Subgroup.centralizer {x}) : ∀ a ∈ E, a * x = x * a :=
-  fun _ ha => Subgroup.mem_centralizer_singleton_iff.mp (h ha)
-
-theorem comm_zpowers_of_le_centralizer {G : Type} [Group G] {E : Subgroup G} {x : G}
-    (h : E ≤ Subgroup.centralizer {x}) : ∀ a ∈ E, ∀ b ∈ Subgroup.zpowers x, a * b = b * a := by
-  intro a ha b hb
-  obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.mp hb
-  exact (Commute.zpow_right (comm_of_le_centralizer h a ha) k).eq
-
-theorem isPGroup_zpowers_of_pow_four {G : Type} [Group G] {g : G} (hg : g ^ 4 = 1) :
-    IsPGroup 2 (Subgroup.zpowers g) := by
-  have hd : orderOf g ∣ 2 ^ 2 := by
-    rw [show (2 : ℕ) ^ 2 = 4 by norm_num]
-    exact orderOf_dvd_of_pow_eq_one hg
-  obtain ⟨m, -, hm⟩ := (Nat.dvd_prime_pow Nat.prime_two).mp hd
-  exact IsPGroup.of_card (by rw [Nat.card_zpowers, hm])
-
 section Checks
 
-
-theorem decR_oneR : decR oneR = 1 :=
-  Certificates.certificate8175.1
-
-theorem decode_seedA : Blueprint.NativeSporadic.decode 3 21 1 Native.seedA = decR aR :=
-  Certificates.certificate8175.2.1
-
-theorem decode_seedB : Blueprint.NativeSporadic.decode 3 21 1 Native.seedB = decR bR :=
-  Certificates.certificate8175.2.2.1
-
-theorem codes_targets : (codes ()).getD 77 oneR = xLit ∧ (codes ()).getD 85 oneR = yLit ∧
-    (codes ()).getD 103 oneR = zLit ∧ (codes ()).getD 108 oneR = wLit ∧
-    (codes ()).getD 87 oneR = iLit ∧ (codes ()).getD 90 oneR = jLit :=
-  Certificates.certificate8175.2.2.2.1
-
-theorem cubes : mulR (mulR xLit xLit) xLit = oneR ∧ mulR (mulR yLit yLit) yLit = oneR ∧
-    mulR (mulR zLit zLit) zLit = oneR ∧ mulR (mulR wLit wLit) wLit = oneR :=
-  Certificates.certificate8175.2.2.2.2.1
-
-theorem comms : mulR yLit xLit = mulR xLit yLit ∧ mulR zLit xLit = mulR xLit zLit ∧
-    mulR zLit yLit = mulR yLit zLit ∧ mulR wLit xLit = mulR xLit wLit ∧
-    mulR wLit yLit = mulR yLit wLit ∧ mulR wLit zLit = mulR zLit wLit :=
-  Certificates.certificate8175.2.2.2.2.2.1
-
-theorem q8_rels : mulR (mulR (mulR iLit iLit) iLit) iLit = oneR ∧
-    mulR (mulR (mulR jLit jLit) jLit) jLit = oneR ∧
-    mulR jLit iLit = mulR (mulR (mulR iLit iLit) iLit) jLit :=
-  Certificates.certificate8175.2.2.2.2.2.2.1
-
-theorem x_rels : mulR xLit iLit = mulR jLit xLit ∧
-    mulR xLit jLit = mulR (mulR (mulR (mulR iLit iLit) iLit) jLit) xLit :=
-  Certificates.certificate8175.2.2.2.2.2.2.2.1
-
-theorem y_rels : mulR yLit iLit = mulR iLit yLit ∧ mulR yLit jLit = mulR jLit yLit :=
-  Certificates.certificate8175.2.2.2.2.2.2.2.2.1
-
-theorem xi_entries : entR (mulR xLit iLit) 0 0 = 2 ∧ entR (mulR iLit xLit) 0 0 = 1 :=
-  Certificates.certificate8175.2.2.2.2.2.2.2.2.2.1
-
-theorem x_entry : entR xLit 0 0 = 2 :=
-  Certificates.certificate8175.2.2.2.2.2.2.2.2.2.2.1
 
 theorem fixes : mulR xLit (colR v1L) = colR v1L ∧ mulR xLit (colR v2L) = colR v2L ∧
     mulR yLit (colR v2L) = colR v2L ∧ mulR xLit (colR v3L) = colR v3L ∧
@@ -119,11 +51,11 @@ theorem moves :
 
 theorem mA_eq : mA = decR aR := by
   rw [show mA = Blueprint.NativeSporadic.decode 3 21 1 Native.seedA by rw [seedA_eq]]
-  exact decode_seedA
+  exact CertificateChecks.Batch8175.decode_seedA_1
 
 theorem mB_eq : mB = decR bR := by
   rw [show mB = Blueprint.NativeSporadic.decode 3 21 1 Native.seedB by rw [seedB_eq]]
-  exact decode_seedB
+  exact CertificateChecks.Batch8175.decode_seedB_2
 
 end Checks
 
@@ -262,7 +194,7 @@ theorem mat_elemsOf : ∀ (l : List (ℕ × ℕ)) (acc : List J) (accC : List (L
       rcases Nat.eq_zero_or_pos (k - acc.length) with h0 | h0
       · rw [h0, List.getD_cons_zero, List.getD_cons_zero, mat_mul, h, h, decR_mulR]
       · obtain ⟨m, hm⟩ : ∃ m, k - acc.length = m + 1 := ⟨k - acc.length - 1, by omega⟩
-        simp only [hm, List.getD_cons_succ, List.getD_nil, mat_one, decR_oneR]
+        simp only [hm, List.getD_cons_succ, List.getD_nil, mat_one, CertificateChecks.Batch8175.decR_oneR_0]
 
 theorem mat_elems (k : ℕ) : mat (elems.getD k 1) = decR ((codes ()).getD k oneR) := by
   unfold elems codes
@@ -271,27 +203,27 @@ theorem mat_elems (k : ℕ) : mat (elems.getD k 1) = decR ((codes ()).getD k one
   | 0 => exact a_val.trans mA_eq
   | 1 => exact b_val.trans mB_eq
   | k + 2 =>
-    simp only [List.getD_cons_succ, List.getD_nil, mat_one, decR_oneR]
+    simp only [List.getD_cons_succ, List.getD_nil, mat_one, CertificateChecks.Batch8175.decR_oneR_0]
 
-theorem mat_x : mat xM = decR xLit := by unfold xM; rw [mat_elems, codes_targets.1]
+theorem mat_x : mat xM = decR xLit := by unfold xM; rw [mat_elems, CertificateChecks.Batch8175.codes_targets_3.1]
 
-theorem mat_y : mat yM = decR yLit := by unfold yM; rw [mat_elems, codes_targets.2.1]
+theorem mat_y : mat yM = decR yLit := by unfold yM; rw [mat_elems, CertificateChecks.Batch8175.codes_targets_3.2.1]
 
-theorem mat_z : mat zM = decR zLit := by unfold zM; rw [mat_elems, codes_targets.2.2.1]
+theorem mat_z : mat zM = decR zLit := by unfold zM; rw [mat_elems, CertificateChecks.Batch8175.codes_targets_3.2.2.1]
 
-theorem mat_w : mat wM = decR wLit := by unfold wM; rw [mat_elems, codes_targets.2.2.2.1]
+theorem mat_w : mat wM = decR wLit := by unfold wM; rw [mat_elems, CertificateChecks.Batch8175.codes_targets_3.2.2.2.1]
 
-theorem mat_i : mat qi = decR iLit := by unfold qi; rw [mat_elems, codes_targets.2.2.2.2.1]
+theorem mat_i : mat qi = decR iLit := by unfold qi; rw [mat_elems, CertificateChecks.Batch8175.codes_targets_3.2.2.2.2.1]
 
-theorem mat_j : mat qj = decR jLit := by unfold qj; rw [mat_elems, codes_targets.2.2.2.2.2]
+theorem mat_j : mat qj = decR jLit := by unfold qj; rw [mat_elems, CertificateChecks.Batch8175.codes_targets_3.2.2.2.2.2]
 
 theorem pow_three_of_rows {g : J} {c : List (List ℕ)} (hg : mat g = decR c)
     (e : mulR (mulR c c) c = oneR) : g ^ 3 = 1 :=
-  mat_injective (by rw [mat_pow_three_rows hg, e, decR_oneR, mat_one])
+  mat_injective (by rw [mat_pow_three_rows hg, e, CertificateChecks.Batch8175.decR_oneR_0, mat_one])
 
 theorem pow_four_of_rows {g : J} {c : List (List ℕ)} (hg : mat g = decR c)
     (e : mulR (mulR (mulR c c) c) c = oneR) : g ^ 4 = 1 :=
-  mat_injective (by rw [pow_succ, mat_mul_rows (mat_pow_three_rows hg) hg, e, decR_oneR, mat_one])
+  mat_injective (by rw [pow_succ, mat_mul_rows (mat_pow_three_rows hg) hg, e, CertificateChecks.Batch8175.decR_oneR_0, mat_one])
 
 theorem y_not_mem : yM ∉ Subgroup.zpowers xM := fun h =>
   not_mem_fixM mat_y 1 (by norm_num) moves.1.1 moves.1.2 (by decide)
@@ -309,47 +241,47 @@ theorem w_not_mem : wM ∉ e27 := fun h =>
       (Subgroup.zpowers_le.mpr (mem_fixM mat_z fixes.2.2.2.2.2)) h)
 
 theorem orderOf_x : orderOf xM = 3 :=
-  orderOf_eq_prime (pow_three_of_rows mat_x cubes.1)
-    (ne_one_of_entry mat_x 0 0 (by norm_num) (by norm_num) x_entry (by decide))
+  orderOf_eq_prime (pow_three_of_rows mat_x CertificateChecks.Batch8175.cubes_4.1)
+    (ne_one_of_entry mat_x 0 0 (by norm_num) (by norm_num) CertificateChecks.Batch8175.x_entry_10 (by decide))
 
 theorem orderOf_y : orderOf yM = 3 :=
-  orderOf_eq_prime (pow_three_of_rows mat_y cubes.2.1) fun h =>
+  orderOf_eq_prime (pow_three_of_rows mat_y CertificateChecks.Batch8175.cubes_4.2.1) fun h =>
     y_not_mem (h ▸ Subgroup.one_mem _)
 
 theorem orderOf_z : orderOf zM = 3 :=
-  orderOf_eq_prime (pow_three_of_rows mat_z cubes.2.2.1) fun h =>
+  orderOf_eq_prime (pow_three_of_rows mat_z CertificateChecks.Batch8175.cubes_4.2.2.1) fun h =>
     z_not_mem (h ▸ Subgroup.one_mem _)
 
 theorem orderOf_w : orderOf wM = 3 :=
-  orderOf_eq_prime (pow_three_of_rows mat_w cubes.2.2.2) fun h =>
+  orderOf_eq_prime (pow_three_of_rows mat_w CertificateChecks.Batch8175.cubes_4.2.2.2) fun h =>
     w_not_mem (h ▸ Subgroup.one_mem _)
 
 theorem zpowers_x_le : Subgroup.zpowers xM ≤ Subgroup.centralizer {yM} :=
   Subgroup.zpowers_le.mpr (Subgroup.mem_centralizer_singleton_iff.mpr
-    (mul_eq_mul_of_rows mat_x mat_y mat_y mat_x comms.1.symm))
+    (mul_eq_mul_of_rows mat_x mat_y mat_y mat_x CertificateChecks.Batch8175.comms_5.1.symm))
 
 theorem e9_le : e9 ≤ Subgroup.centralizer {zM} :=
   sup_le (Subgroup.zpowers_le.mpr (Subgroup.mem_centralizer_singleton_iff.mpr
-      (mul_eq_mul_of_rows mat_x mat_z mat_z mat_x comms.2.1.symm)))
+      (mul_eq_mul_of_rows mat_x mat_z mat_z mat_x CertificateChecks.Batch8175.comms_5.2.1.symm)))
     (Subgroup.zpowers_le.mpr (Subgroup.mem_centralizer_singleton_iff.mpr
-      (mul_eq_mul_of_rows mat_y mat_z mat_z mat_y comms.2.2.1.symm)))
+      (mul_eq_mul_of_rows mat_y mat_z mat_z mat_y CertificateChecks.Batch8175.comms_5.2.2.1.symm)))
 
 theorem e27_le : e27 ≤ Subgroup.centralizer {wM} :=
   sup_le (sup_le (Subgroup.zpowers_le.mpr (Subgroup.mem_centralizer_singleton_iff.mpr
-      (mul_eq_mul_of_rows mat_x mat_w mat_w mat_x comms.2.2.2.1.symm)))
+      (mul_eq_mul_of_rows mat_x mat_w mat_w mat_x CertificateChecks.Batch8175.comms_5.2.2.2.1.symm)))
     (Subgroup.zpowers_le.mpr (Subgroup.mem_centralizer_singleton_iff.mpr
-      (mul_eq_mul_of_rows mat_y mat_w mat_w mat_y comms.2.2.2.2.1.symm))))
+      (mul_eq_mul_of_rows mat_y mat_w mat_w mat_y CertificateChecks.Batch8175.comms_5.2.2.2.2.1.symm))))
     (Subgroup.zpowers_le.mpr (Subgroup.mem_centralizer_singleton_iff.mpr
-      (mul_eq_mul_of_rows mat_z mat_w mat_w mat_z comms.2.2.2.2.2.symm)))
+      (mul_eq_mul_of_rows mat_z mat_w mat_w mat_z CertificateChecks.Batch8175.comms_5.2.2.2.2.2.symm)))
 
 theorem card_e9 : Nat.card e9 = 9 := by
   rw [e9, card_sup_zpowers_eq_three_mul orderOf_y y_not_mem
-      (comm_zpowers_of_le_centralizer zpowers_x_le), Nat.card_zpowers, orderOf_x]
+      (G23.comm_zpowers_of_le_centralizer zpowers_x_le), Nat.card_zpowers, orderOf_x]
 
 theorem card_e81 : Nat.card e81 = 3 ^ 4 := by
   rw [e81, card_sup_zpowers_eq_three_mul orderOf_w w_not_mem
-      (comm_zpowers_of_le_centralizer e27_le), e27,
-    card_sup_zpowers_eq_three_mul orderOf_z z_not_mem (comm_zpowers_of_le_centralizer e9_le),
+      (G23.comm_zpowers_of_le_centralizer e27_le), e27,
+    card_sup_zpowers_eq_three_mul orderOf_z z_not_mem (G23.comm_zpowers_of_le_centralizer e9_le),
     card_e9]
   norm_num
 
@@ -364,25 +296,25 @@ theorem isElemAbelian_e81 : CFSG.Assembly.IsElemAbelian 3 e81 := by
     · intro x hx
       rw [Set.mem_singleton_iff] at hx
       rw [hx]
-      exact pow_three_of_rows mat_x cubes.1
+      exact pow_three_of_rows mat_x CertificateChecks.Batch8175.cubes_4.1
   have h2 : CFSG.Assembly.IsElemAbelian 3 e9 :=
-    isElemAbelian_sup_zpowers_cube h1 (pow_three_of_rows mat_y cubes.2.1)
-      (comm_of_le_centralizer zpowers_x_le)
+    isElemAbelian_sup_zpowers h1 (pow_three_of_rows mat_y CertificateChecks.Batch8175.cubes_4.2.1)
+      (comm_of_le_centralizer_singleton zpowers_x_le)
   have h3 : CFSG.Assembly.IsElemAbelian 3 e27 :=
-    isElemAbelian_sup_zpowers_cube h2 (pow_three_of_rows mat_z cubes.2.2.1)
-      (comm_of_le_centralizer e9_le)
-  exact isElemAbelian_sup_zpowers_cube h3 (pow_three_of_rows mat_w cubes.2.2.2)
-    (comm_of_le_centralizer e27_le)
+    isElemAbelian_sup_zpowers h2 (pow_three_of_rows mat_z CertificateChecks.Batch8175.cubes_4.2.2.1)
+      (comm_of_le_centralizer_singleton e9_le)
+  exact isElemAbelian_sup_zpowers h3 (pow_three_of_rows mat_w CertificateChecks.Batch8175.cubes_4.2.2.2)
+    (comm_of_le_centralizer_singleton e27_le)
 
 theorem qj_qi : qj * qi = qi ^ 3 * qj :=
   mat_injective (by rw [mat_mul_rows mat_j mat_i, mat_mul_rows (mat_pow_three_rows mat_i) mat_j,
-    q8_rels.2.2])
+    CertificateChecks.Batch8175.q8_rels_6.2.2])
 
 theorem x_qi : xM * qi = qj * xM :=
-  mul_eq_mul_of_rows mat_x mat_i mat_j mat_x x_rels.1
+  mul_eq_mul_of_rows mat_x mat_i mat_j mat_x CertificateChecks.Batch8175.x_rels_7.1
 
 theorem x_qj : xM * qj = qi ^ 3 * qj * xM :=
-  mul_eq_mul_of_rows mat_x mat_j (mat_mul_rows (mat_pow_three_rows mat_i) mat_j) mat_x x_rels.2
+  mul_eq_mul_of_rows mat_x mat_j (mat_mul_rows (mat_pow_three_rows mat_i) mat_j) mat_x CertificateChecks.Batch8175.x_rels_7.2
 
 theorem x_qi_ne : xM * qi ≠ qi * xM := by
   intro h
@@ -390,13 +322,13 @@ theorem x_qi_ne : xM * qi ≠ qi * xM := by
   rw [mat_mul_rows mat_x mat_i, mat_mul_rows mat_i mat_x] at h1
   have h2 := congrFun (congrFun h1 0) 0
   simp only [decR, Matrix.of_apply] at h2
-  rw [show ((0 : Fin 21) : ℕ) = 0 from rfl, xi_entries.1, xi_entries.2] at h2
+  rw [show ((0 : Fin 21) : ℕ) = 0 from rfl, CertificateChecks.Batch8175.xi_entries_9.1, CertificateChecks.Batch8175.xi_entries_9.2] at h2
   exact absurd h2 (by decide)
 
 theorem isPGroup_q8 : IsPGroup 2 q8 := by
-  refine IsPGroup.to_sup_of_normal_right' (isPGroup_zpowers_of_pow_four
-    (pow_four_of_rows mat_j q8_rels.2.1)) (isPGroup_zpowers_of_pow_four
-    (pow_four_of_rows mat_i q8_rels.1)) (Subgroup.zpowers_le.mpr ?_)
+  refine IsPGroup.to_sup_of_normal_right' (burnsideA315y_isPGroup_zpowers
+    (pow_four_of_rows mat_j CertificateChecks.Batch8175.q8_rels_6.2.1)) (burnsideA315y_isPGroup_zpowers
+    (pow_four_of_rows mat_i CertificateChecks.Batch8175.q8_rels_6.1)) (Subgroup.zpowers_le.mpr ?_)
   refine Subgroup.mem_normalizer_fintype fun n hn => ?_
   obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.mp hn
   have h : qj * qi * qj⁻¹ = qi ^ 3 := by rw [qj_qi, mul_inv_cancel_right]
@@ -417,9 +349,9 @@ theorem x_mem_normalizer : xM ∈ Subgroup.normalizer (q8 : Set J) := by
 theorem y_mem_normalizer : yM ∈ Subgroup.normalizer (q8 : Set J) := by
   have hle : q8 ≤ Subgroup.centralizer {yM} :=
     sup_le (Subgroup.zpowers_le.mpr (Subgroup.mem_centralizer_singleton_iff.mpr
-        (mul_eq_mul_of_rows mat_y mat_j mat_j mat_y y_rels.2).symm))
+        (mul_eq_mul_of_rows mat_y mat_j mat_j mat_y CertificateChecks.Batch8175.y_rels_8.2).symm))
       (Subgroup.zpowers_le.mpr (Subgroup.mem_centralizer_singleton_iff.mpr
-        (mul_eq_mul_of_rows mat_y mat_i mat_i mat_y y_rels.1).symm))
+        (mul_eq_mul_of_rows mat_y mat_i mat_i mat_y CertificateChecks.Batch8175.y_rels_8.1).symm))
   refine Subgroup.mem_normalizer_fintype fun n hn => ?_
   have h : n * yM = yM * n := (Subgroup.mem_centralizer_singleton_iff (G := J)).mp (hle hn)
   rw [← h, mul_inv_cancel_right]

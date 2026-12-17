@@ -2,6 +2,8 @@ module
 
 public import CFSG.RankThree.PartOne.S9.StatementsTwoAction
 public import CFSG.RankThree.PartOne.S9.MinTwoAction.FixedRankBridge
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
 
 public section
 
@@ -101,10 +103,10 @@ theorem extraspecialThirtyTwoFixedRankTwoAction : ExtraspecialThirtyTwoFixedRank
   · rcases hshape with ⟨hel, hcard⟩ | ⟨hcard5, hcomm, hcenter, hfrat⟩
     · exact Or.inl ⟨hel, hcard⟩
     · refine Or.inr ⟨hDexp, hcard5, ?_, ?_, ?_⟩
-      · rw [← map_commutator_subtype, Subgroup.card_map_of_injective D.subtype_injective]
+      · rw [← Subgroup.map_subtype_commutator, Subgroup.card_map_of_injective D.subtype_injective]
         exact hcomm
-      · rw [← map_center_subtype, hcenter, map_commutator_subtype]
+      · rw [← center_map_subtype_eq_inf_centralizer, hcenter, Subgroup.map_subtype_commutator]
       · show (frattini ↥D).map D.subtype = ⁅D, D⁆
-        rw [hfrat, map_commutator_subtype]
+        rw [hfrat, Subgroup.map_subtype_commutator]
 
 end CFSG.RankThree.PartOne

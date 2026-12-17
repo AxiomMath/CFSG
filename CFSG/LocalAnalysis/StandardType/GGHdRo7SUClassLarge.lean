@@ -8,6 +8,10 @@ public import CFSG.LocalAnalysis.StandardType.GGWAutDefs
 import CFSG.LocalAnalysis.StandardType.GGCoxeterLabelCLLWeyl
 import CFSG.LocalAnalysis.StandardType.ZS.MarkedWeyl
 import CFSG.LinearAlgebra.F3ConnectedPairingScalar
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.GroupTheory.Coxeter.Basic
+import CFSG.Mathlib.GroupTheory.Coxeter.Matrix
+import CFSG.Shared.Mathlib.GroupTheory.Nilpotent
 
 public section
 
@@ -16,10 +20,6 @@ namespace CFSG.StandardType.HdRo7SU
 open CFSG.StandardType.HdRo7C
 
 attribute [-instance] instAddCommGroupOfIsSimpleAddGroupOfIsNilpotent
-
-private theorem hdRo7SUClsAux_isRefl_iff_linRefl {p : ℕ} [Fact p.Prime] {W : Type}
-    [AddCommGroup W] [Module (ZMod p) W] (r : W ≃ₗ[ZMod p] W) :
-    ZS.IsRefl p r ↔ GGLinRefl r := Iff.rfl
 
 private theorem hdRo7SUClsAux_conj_linRefl {p : ℕ} [Fact p.Prime] {W : Type}
     [AddCommGroup W] [Module (ZMod p) W] {r : W ≃ₗ[ZMod p] W}
@@ -38,15 +38,6 @@ private theorem hdRo7SUClsAux_conj_linRefl {p : ℕ} [Fact p.Prime] {W : Type}
     rw [hmap]
     have e := Submodule.equivMapOfInjective g.toLinearMap g.injective (ggLinMove r)
     rw [← LinearEquiv.finrank_eq e, hr.2]
-
-private lemma hdRo7SUClsAux_reindex_refl {ι : Type} (M : CoxeterMatrix ι) :
-    M.reindex (Equiv.refl ι) = M :=
-  CoxeterMatrix.ext (Matrix.ext fun _ _ => rfl)
-
-private theorem hdRo7SUClsAux_groupEquiv_of_eq {B : Type} {M M' : CoxeterMatrix B} (h : M = M') :
-    ∃ φ : M.Group ≃* M'.Group, ∀ i, φ (M.simple i) = M'.simple i := by
-  subst h
-  exact ⟨MulEquiv.refl _, fun _ => rfl⟩
 
 private lemma hdRo7SUClsAux_symm_swap_isRefl {p : ℕ} [Fact p.Prime] {W : Type}
     [AddCommGroup W] [Module (ZMod p) W]
@@ -110,8 +101,8 @@ private theorem hdRo7SUClsAux_linWeyl_of_perm {p : ℕ} [Fact p.Prime] {W : Type
   have hn : 1 ≤ (n + 1) - 1 := by omega
   refine ⟨Fin ((n + 1) - 1), CoxeterMatrix.A ((n + 1) - 1), ?_, ?_⟩
   · refine Or.inl ⟨(n + 1) - 1, Equiv.refl _, hn, Or.inl ?_⟩
-    exact (hdRo7SUClsAux_reindex_refl _).symm
-  · obtain ⟨φ, hφ⟩ := hdRo7SUClsAux_groupEquiv_of_eq (coxeterMatrix_isFiniteType_A_eq n).symm
+    exact (pws_reindex_refl _).symm
+  · obtain ⟨φ, hφ⟩ := ggOrthA_exists_groupEquiv_of_eq (coxeterMatrix_isFiniteType_A_eq n).symm
     let ee : (CoxeterMatrix.A n).Group ≃* Equiv.Perm (Fin (n + 1)) :=
       φ.trans (typeAWeylEquiv n).symm
     have hee : ∀ k : Fin n,
@@ -130,7 +121,7 @@ private theorem hdRo7SUClsAux_linWeyl_of_perm {p : ℕ} [Fact p.Prime] {W : Type
     change ZS.IsRefl p
       (((ee.trans e.symm) ((CoxeterMatrix.A n).simple k) : ↥R) : W ≃ₗ[ZMod p] W)
     rw [hf]
-    exact (hdRo7SUClsAux_isRefl_iff_linRefl _).mpr
+    exact (ZS.isRefl_iff_ggLinRefl _).mpr
       (hdRo7SUClsAux_symm_swap_isRefl R hN e hrefl hgen k.castSucc k.succ
         (ne_of_lt (Fin.castSucc_lt_succ (i := k))))
 
@@ -253,7 +244,7 @@ private theorem hdRo7SUClsAux_linWeyl_of_E7 {V : Type} [AddCommGroup V] [Module 
   hdRo7SUClsAux_linWeyl_of_cartanModel_E (n := 7) (C := CartanMatrix.E 7)
     (M := CoxeterMatrix.E₇) ggIntCartan_E₇
     (Or.inr (Or.inl ⟨Equiv.refl (Fin 7),
-      (hdRo7SUClsAux_reindex_refl CoxeterMatrix.E₇).symm⟩)) hW
+      (pws_reindex_refl CoxeterMatrix.E₇).symm⟩)) hW
 
 private theorem hdRo7SUClsAux_linWeyl_of_E8 {V : Type} [AddCommGroup V] [Module (ZMod 3) V]
     {A : Subgroup (V ≃ₗ[ZMod 3] V)} (hW : GGWeylModel3 (CartanMatrix.E 8) A) :
@@ -261,7 +252,7 @@ private theorem hdRo7SUClsAux_linWeyl_of_E8 {V : Type} [AddCommGroup V] [Module 
   hdRo7SUClsAux_linWeyl_of_cartanModel_E (n := 8) (C := CartanMatrix.E 8)
     (M := CoxeterMatrix.E₈) ggIntCartan_E₈
     (Or.inr (Or.inr ⟨Equiv.refl (Fin 8),
-      (hdRo7SUClsAux_reindex_refl CoxeterMatrix.E₈).symm⟩)) hW
+      (pws_reindex_refl CoxeterMatrix.E₈).symm⟩)) hW
 
 theorem su_linWeyl_of_card_lt_small (hKG : GGReflClassOmegaSmall) {d : ℕ} (h5 : 5 ≤ d)
     (h8 : d ≤ 8) {W : Type} [AddCommGroup W] [Module (ZMod 3) W]
@@ -278,7 +269,7 @@ theorem su_linWeyl_of_card_lt_small (hKG : GGReflClassOmegaSmall) {d : ℕ} (h5 
       intro a ha
       obtain ⟨σ, c, hcne, hbc⟩ := hmon0 a ha
       exact ⟨σ, c, fun i =>
-        CFSG.LinearAlgebra.zmod_three_eq_one_or_neg_one (c i) (hcne i), hbc⟩
+        omm_sign_eq (c i) (hcne i), hbc⟩
     exact ggRC_linWeyl_of_monomial_pm1 (p := 3) (by norm_num : (3 : ℕ) ≠ 2)
       (by omega : 4 ≤ d) b R hirr hgen hmon
   · exact absurd hcard (not_le.mpr hsmall)

@@ -411,7 +411,7 @@ private def fivePerpSubmodule (k : ℕ) (ε : Bool) (c : Fin (k + 1) → ZMod 5)
   add_mem' := by
     intro x y hx hy
     show fiveForm k ε (x + y) c = 0
-    exact (fiveForm_add_left k ε x y c).trans (by rw [hx, hy, add_zero])
+    exact (fiveForm_add_left' k ε x y c).trans (by rw [hx, hy, add_zero])
   smul_mem' := by
     intro a x hx
     show fiveForm k ε (a • x) c = 0
@@ -424,8 +424,8 @@ private def fiveW0 (k : ℕ) (ε : Bool) (c d : Fin (k + 1) → ZMod 5) :
   add_mem' := by
     intro x y hx hy
     refine ⟨?_, ?_⟩
-    · exact (fiveForm_add_left k ε x y c).trans (by rw [hx.1, hy.1, add_zero])
-    · exact (fiveForm_add_left k ε x y d).trans (by rw [hx.2, hy.2, add_zero])
+    · exact (fiveForm_add_left' k ε x y c).trans (by rw [hx.1, hy.1, add_zero])
+    · exact (fiveForm_add_left' k ε x y d).trans (by rw [hx.2, hy.2, add_zero])
   smul_mem' := by
     intro a x hx
     refine ⟨?_, ?_⟩
@@ -541,7 +541,7 @@ theorem fiveSignPerp_span_orthogonal (hk : 4 ≤ k) (ε π : Bool) {c v : Fin (k
       rw [heQ]; exact isSquare_fiveSignRep_iff π
     have heW : e ∈ W := ⟨hec, hed⟩
     have hwc : fiveForm k ε (e + c) c = 0 := by
-      rw [fiveForm_add_left k ε e c c, hec, hQc, add_zero]
+      rw [fiveForm_add_left' k ε e c c, hec, hQc, add_zero]
     have hwQ : fiveForm k ε (e + c) (e + c) ≠ 0 := by
       rw [fiveForm_self_add k ε e c, hQc, hec]
       ring_nf
@@ -555,7 +555,7 @@ theorem fiveSignPerp_span_orthogonal (hk : 4 ≤ k) (ε π : Bool) {c v : Fin (k
       have hve : fiveForm k ε v e = 0 := by
         rw [show v = u + fiveForm k ε v d • c + fiveForm k ε v c • d by
               rw [show u = v - fiveForm k ε v d • c - fiveForm k ε v c • d from rfl]; abel,
-          fiveForm_add_left, fiveForm_add_left, fiveForm_smul_left, fiveForm_smul_left,
+          fiveForm_add_left', fiveForm_add_left', fiveForm_smul_left, fiveForm_smul_left,
           hu0, FiveWalk.fiveForm_zero_left k ε e, zero_add, fiveForm_comm k ε c e,
           fiveForm_comm k ε d e, hec, hed, mul_zero, mul_zero, add_zero]
       have hexp : fiveForm k ε v (e + c) = fiveForm k ε v c := by

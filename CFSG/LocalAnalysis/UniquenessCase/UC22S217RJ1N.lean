@@ -26,7 +26,7 @@ theorem uc22s217rj_normalizer_le (D : Data G) (h920 : PartOne.Section9.R920J1 D)
   by_contra hHM
   have hYL : L ⊓ centralizer (Z : Set G) ≤ L := inf_le_left
   have hsup : L = (L ⊓ centralizer (Z : Set G)) ⊔ pCoreOf 2 L :=
-    (CFSG.GroupTheory.inf_centralizer_sup_pCoreOf_eq_of_commutator_le hr hr2 hZr hZL).symm
+    (GroupTheory.inf_centralizer_sup_pCoreOf_eq_aux hr hr2 hZr hZL).symm
   have hHt : normalizer (Z : Set G) ≠ ⊤ := by
     intro htop
     have : IsSimpleGroup G := D.standing.simple

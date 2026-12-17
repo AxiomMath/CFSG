@@ -3,6 +3,10 @@ module
 public import CFSG.LargeExtraspecial.GLRLinInv
 public import CFSG.LargeExtraspecial.S12Main
 public import CFSG.LargeExtraspecial.A2ModCfgSL
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.FieldTheory.Finite.Basic
+import CFSG.Mathlib.GroupTheory.Index
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -16,10 +20,6 @@ open Subgroup Module QuadraticMap CFSG.LargeExtraspecial CFSG.LargeExtraspecial.
 variable {G : Type} [Group G] [Finite G] {S : Setting G}
 
 namespace Dual
-
-theorem apply_mul (x y : S.O) (v : S.Qt) :
-    ((x * y : S.O) : S.Qt ≃ₗ[ZMod 2] S.Qt) v =
-      (x : S.Qt ≃ₗ[ZMod 2] S.Qt) ((y : S.Qt ≃ₗ[ZMod 2] S.Qt) v) := rfl
 
 abbrev img (σ : S.O) (W : Submodule (ZMod 2) S.Qt) : Submodule (ZMod 2) S.Qt :=
   W.map ((σ : S.Qt ≃ₗ[ZMod 2] S.Qt) : S.Qt →ₗ[ZMod 2] S.Qt)
@@ -57,9 +57,9 @@ theorem mem_img_or_mem {g : G} {W : Submodule (ZMod 2) S.Qt}
   · exact Or.inl ⟨hW m hmX, fun v hv => apply_mem_img hW hσ hmX hv⟩
   right
   have hσ' : σ⁻¹ ∉ S.Xbar12 g := fun h => hσX (by simpa using (S.Xbar12 g).inv_mem h)
-  have hmσ : m * σ ∈ S.Xbar12 g := s12_mul_mem_of_relIndex_two hind hm hσ hmX hσX
+  have hmσ : m * σ ∈ S.Xbar12 g := mul_mem_of_relIndex_two hind hm hσ hmX hσX
   have hmσ' : m * σ⁻¹ ∈ S.Xbar12 g :=
-    s12_mul_mem_of_relIndex_two hind hm (S.Mbar.inv_mem hσ) hmX hσ'
+    mul_mem_of_relIndex_two hind hm (S.Mbar.inv_mem hσ) hmX hσ'
   refine ⟨fun v hv => ?_, fun v hv => ?_⟩
   · have e : ((m * σ⁻¹ : S.O) : S.Qt ≃ₗ[ZMod 2] S.Qt) ((σ : S.Qt ≃ₗ[ZMod 2] S.Qt) v) =
         (m : S.Qt ≃ₗ[ZMod 2] S.Qt) v := by
@@ -120,7 +120,7 @@ theorem eq_one_of_fix {g : G} {W : Submodule (ZMod 2) S.Qt} {σ : S.O} (hσ : σ
         (σ : S.Qt ≃ₗ[ZMod 2] S.Qt) (((σ⁻¹ * x * σ : S.O) : S.Qt ≃ₗ[ZMod 2] S.Qt) w) := by
       rw [← apply_mul, ← apply_mul, show σ * (σ⁻¹ * x * σ) = x * σ by group]
     rw [e, h3]
-  rw [map_add, hfix x hx a ha, LinearEquiv.coe_coe, h2]
+  rw [map_add, hfix x hx a ha, LinearEquiv.coe_toLinearMap, h2]
   rfl
 
 theorem faithful {g : G} [IsSimpleGroup (S.Xbar12 g)] {W : Submodule (ZMod 2) S.Qt}
@@ -171,14 +171,14 @@ theorem polar_eq_q_of_induces {X : Subgroup S.O} {W : Submodule (ZMod 2) S.Qt}
   have hnot : w ∉ Submodule.span (ZMod 2) ({u} : Set S.Qt) := by
     intro hm
     obtain ⟨t, ht⟩ := Submodule.mem_span_singleton.mp hm
-    rcases zmod2_eq_zero_or_one t with rfl | rfl
+    rcases zmod2_cases t with rfl | rfl
     · rw [zero_smul] at ht
       exact hw0 ht.symm
     · rw [one_smul] at ht
       exact hwu ht.symm
   obtain ⟨f, hfw, hfu⟩ := Submodule.exists_le_ker_of_notMem hnot
   have hfu0 : f u = 0 := hfu (Submodule.mem_span_singleton_self u)
-  have hfw1 : f w = 1 := zmod2_eq_one_of_ne_zero hfw
+  have hfw1 : f w = 1 := zmod_two_eq_one hfw
   let T : W →ₗ[ZMod 2] W := LinearMap.id + LinearMap.smulRight (f ∘ₗ W.subtype) ⟨u, hu⟩
   have hT : ∀ a : W, ((T a : W) : S.Qt) = a + f a • u := fun _ => rfl
   have hinv : Function.Involutive T := by
@@ -284,7 +284,7 @@ theorem exists_pair_of_residual_w4 (hSL : S12SL4ModuleInput) {g : G} {t : S.O}
     rw [hsup, hinf, finrank_top, finrank_bot, hBdim, hdim] at h
     omega
   have hcard : Nat.card (S.Xbar12 g) = Nat.card (GL (Fin S.width) (ZMod 2)) := by
-    rw [Nat.card_congr φ.toEquiv, card_SL_eq_card_GL]
+    rw [Nat.card_congr φ.toEquiv, card_SL_zmod_two]
   have hbij := resW_bijective hW (faithful hW hσ hsup) (hWdim.trans hw.symm) hcard
   have hq : ∀ v ∈ W, S.q v = 0 := q_eq_zero_of_induces hWdim fun f => by
     obtain ⟨x, hx⟩ := hbij.2 f
@@ -295,10 +295,10 @@ theorem exists_pair_of_residual_w4 (hSL : S12SL4ModuleInput) {g : G} {t : S.O}
     hBdim.trans (hWdim.trans hw.symm), hW, fun x hx v hv => apply_mem_img hW hσ hx hv, hcard⟩,
     fun σ' hσ' hσ'X => ?_⟩
   · rintro _ ⟨u, hu, rfl⟩
-    rw [LinearEquiv.coe_coe, TauCeti.QuadraticMap.map_app_of_mem_orthogonalGroup σ.2]
+    rw [LinearEquiv.coe_toLinearMap, TauCeti.QuadraticMap.map_app_of_mem_orthogonalGroup σ.2]
     exact hq u hu
   · have hx : σ' * σ⁻¹ ∈ S.Xbar12 g :=
-      s12_mul_mem_of_relIndex_two hind hσ' (S.Mbar.inv_mem hσ) hσ'X
+      mul_mem_of_relIndex_two hind hσ' (S.Mbar.inv_mem hσ) hσ'X
         (fun h => hσX (by simpa using (S.Xbar12 g).inv_mem h))
     have e : σ' = (σ' * σ⁻¹) * σ := by group
     rw [e, Subgroup.coe_mul, LinearEquiv.mul_eq_trans, LinearEquiv.coe_trans, Submodule.map_comp]

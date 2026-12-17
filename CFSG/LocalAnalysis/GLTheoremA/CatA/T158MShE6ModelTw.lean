@@ -69,11 +69,11 @@ theorem twE6Marking_of_innerDiagMarking_of_isTE6n
           cases tag <;> simp [CFSG.StandardType.markChar] at h2
           all_goals first
             | exact ⟨.PSL, 2, 3, 2, Nat.prime_three, by norm_num,
-                CFSG.SeitzReduction.F4Pilot.statedLieAdmissible_of_lieModel
+                LieModel.admissible
                   (show LieModel (↥L ⧸ Subgroup.center ↥L) .PSL 2 3 2 from hMZ),
                 (show LieModel (↥L ⧸ Subgroup.center ↥L) .PSL 2 3 2 from hMZ)⟩
             | exact ⟨.PSU, 3, 3, 1, Nat.prime_three, by norm_num,
-                CFSG.SeitzReduction.F4Pilot.statedLieAdmissible_of_lieModel
+                LieModel.admissible
                   (show LieModel (↥L ⧸ Subgroup.center ↥L) .PSU 3 3 1 from hMZ),
                 (show LieModel (↥L ⧸ Subgroup.center ↥L) .PSU 3 3 1 from hMZ)⟩
         exact CFSG.SeitzReduction.CrossChar.not_oddLieType_of_lieModel_two_of_ne_Tits hLieZ
@@ -166,7 +166,7 @@ theorem t158E6ModelData_tw_of_marking
     have hmem : d ∈ A ⊓ Subgroup.centralizer (L : Set G) := ⟨hP.d_mem, hcent⟩
     rw [hP.faithful] at hmem
     exact hP.d_ne (Subgroup.mem_bot.mp hmem)
-  have hdb : d * b = b * d := isElemAbelian_commute hP.elem hP.d_mem hP.b_mem
+  have hdb : d * b = b * d := RankThreeUC.S15.tiPair_comm hP.elem hP.d_mem hP.b_mem
   have hhh' : h * h' = h' * h := by
     have e1 := T171Sh.largeEvenInduces_mul hdN hbN hdb hβind hφind
     have e2 := T171Sh.largeEvenInduces_mul hbN hdN hdb.symm hφind hβind

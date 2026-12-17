@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Quasithin.Background.HTransport
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
 
 public section
 
@@ -16,14 +17,10 @@ theorem inf_centSub_map_congrHom (e : V ≃* W) (H : Subgroup (MulAut V)) (z : V
   rw [Subgroup.map_inf _ _ _ (congrHom_injective e), centSub_map_congrHom, MonoidHom.map_zpowers]
   rfl
 
-omit [CommGroup W] in
-theorem finite_mulAut_z [Finite V] : Finite (MulAut V) :=
-  Finite.of_injective (fun f : MulAut V => (f : V → V)) DFunLike.coe_injective
-
 theorem perfectCore_map_congrHom [Finite V] [Finite W] (e : V ≃* W) (X : Subgroup (MulAut V)) :
     perfectCore (X.map (congrHom e)) = (perfectCore X).map (congrHom e) := by
-  have : Finite (MulAut V) := finite_mulAut_z (V := V)
-  have : Finite (MulAut W) := finite_mulAut_z (V := W)
+  have : Finite (MulAut V) := finite_mulAut_z (W := V)
+  have : Finite (MulAut W) := finite_mulAut_z (W := W)
   exact (map_perfectCore _ _).symm
 
 theorem pCoreOf_map_congrHom (e : V ≃* W) (X : Subgroup (MulAut V)) :
@@ -37,23 +34,6 @@ theorem commV_map_congrHom (e : V ≃* W) (X : Subgroup (MulAut V)) :
 theorem stabSub_map_congrHom (e : V ≃* W) (U : Subgroup V) :
     stabSub (U.map e.toMonoidHom) = (stabSub U).map (congrHom e) :=
   CFSG.Quasithin.StabLat.stabSub_map_equiv e U
-
-theorem pCoreOf_map_of_injective {G G' : Type*} [Group G] [Group G'] (p : ℕ) (f : G →* G')
-    (hf : Function.Injective f) (X : Subgroup G) :
-    pCoreOf p (X.map f) = (pCoreOf p X).map f := by
-  let e : G ≃* f.range := MonoidHom.ofInjective hf
-  have h1 : X.map f = (X.map e.toMonoidHom).map f.range.subtype := by
-    rw [Subgroup.map_map]
-    rfl
-  have h2 : ∀ Y : Subgroup f.range, pCoreOf p (Y.map f.range.subtype) =
-      (pCoreOf p Y).map f.range.subtype := by
-    intro Y
-    unfold pCoreOf
-    let φ : Y ≃* Y.map f.range.subtype := Y.equivMapOfInjective _ f.range.subtype_injective
-    rw [← CFSG.LieType.BorelTits.map_pCore_mulEquiv p φ, Subgroup.map_map, Subgroup.map_map]
-    rfl
-  rw [h1, h2, CFSG.LieType.BorelTits.pCoreOf_map_mulEquiv p e X, Subgroup.map_map]
-  rfl
 
 theorem commV_closure_le (s : Set (MulAut V)) (U : Subgroup V)
     (h : ∀ g ∈ s, ∀ v, g v * v⁻¹ ∈ U) : commV (Subgroup.closure s) ≤ U := by
@@ -80,10 +60,6 @@ theorem commV_closure_le (s : Set (MulAut V)) (U : Subgroup V)
   rintro _ ⟨x, hx, v, rfl⟩
   exact key x hx v
 
-theorem mem_commV {X : Subgroup (MulAut V)} {g : MulAut V} (hg : g ∈ X) (v : V) :
-    g v * v⁻¹ ∈ commV X :=
-  Subgroup.subset_closure ⟨g, hg, v, rfl⟩
-
 @[expose] def moveSub (U : Subgroup V) : Subgroup (MulAut V) where
   carrier := {g | ∀ v, g v * v⁻¹ ∈ U}
   mul_mem' := by
@@ -105,7 +81,7 @@ theorem mem_commV {X : Subgroup (MulAut V)} {g : MulAut V} (hg : g ∈ X) (v : V
 theorem commV_le_iff {X : Subgroup (MulAut V)} {U : Subgroup V} : commV X ≤ U ↔ X ≤ moveSub U := by
   constructor
   · intro h g hg v
-    exact h (mem_commV hg v)
+    exact h (AGLEmbeddingD2.GN.mem_commV_gen' hg v)
   · intro h
     rw [commV, Subgroup.closure_le]
     rintro _ ⟨x, hx, v, rfl⟩

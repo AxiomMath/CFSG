@@ -15,14 +15,10 @@ public import CFSG.CGT.Timmesfeld75.Statements
 public import CFSG.Holt.Centralizer
 public import CFSG.LocalAnalysis.AGLEmbedding.AThreePLiftAux
 public import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.ONanParabThree
-public import CFSG.LocalAnalysis.AGLEmbedding.MSideAtFusion
-public import CFSG.LocalAnalysis.AGLEmbedding.MSideAtInner
 public import CFSG.LocalAnalysis.AGLEmbedding.OneLieCompetitor
 public import CFSG.LocalAnalysis.AGLEmbedding.OneLieNormalClosure
 public import CFSG.LocalAnalysis.AGLEmbedding.OneSmallGEVCoreL34
 public import CFSG.LocalAnalysis.AGLEmbedding.OneSmallGEVCoreStar
-public import CFSG.LocalAnalysis.AGLEmbedding.OneSmallGEVIbL34Cover
-public import CFSG.LocalAnalysis.AGLEmbedding.OneSmallGEVIbL34Esc
 public import CFSG.LocalAnalysis.AGLEmbedding.OneSmallGEVIbThreeMain
 public import CFSG.LocalAnalysis.AGLEmbedding.OneSmallGEVIbThreePerf
 public import CFSG.LocalAnalysis.AGLEmbedding.OneSmallGEVL34Ph6
@@ -76,6 +72,9 @@ public import CFSG.RankThree.PartTwo.Sec19.Item194Used
 public import CFSG.RankThree.PartTwo.Sec4.T444.Basic
 public import CFSG.RankThree.PartTwo.Sec4.T444.Statement
 public import CFSG.StronglyEmbedded.BenderNormalSeries
+import CFSG.Shared.LocalAnalysis.SectionRank.PRank
+import CFSG.Shared.LocalAnalysis.SectionRank.SQT_2
+import CFSG.Shared.Open.Defs
 
 public section
 
@@ -168,19 +167,13 @@ theorem kStar_le_d1KBar {p : ℕ} [Fact p.Prime] {M H : Subgroup G}
   rw [← this]
   exact hx'
 
-theorem isComponent_of_isComponentOf_top'' {X : Type*} [Group X] {L : Subgroup X}
-    (hL : IsComponentOf L ⊤) : CFSG.IsComponent L :=
-  ⟨⟨⟨hL.2.2.1⟩, hL.2.2.2,
-      CFSG.ComponentClassification.Helpers.quasisimple_central_quotient_nonabelian _ hL.2.2⟩,
-    (CFSG.Adapters.isSubnormal_top_iff L).mp hL.2.1⟩
-
 theorem d1KBar_le_kStar {p : ℕ} {M H : Subgroup G} (hJ : ¬ AGL81C.pLayerIn p H ≤ M) :
     d1KBar p M H ≤ AGL81C.kStar p M H := by
   set π := QuotientGroup.mk' (primeComplementCore (G := H) p) with hπ
   refine iSup₂_le fun L hL => ?_
   obtain ⟨hLc, hLX⟩ := hL
   obtain ⟨Y', hY', hYL⟩ := CFSG.LocalAnalysis.ComponentInitial.exists_isPComponent_of_isComponent
-    p (isComponent_of_isComponentOf_top'' hLc)
+    p (fstar_isComponent_of_open hLc)
   have hYL' : Y'.map π = L := hYL
   set Y : Subgroup G := Y'.map H.subtype with hY
   have hYY : Y.subgroupOf H = Y' :=

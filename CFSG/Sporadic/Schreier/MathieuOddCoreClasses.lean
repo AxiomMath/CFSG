@@ -223,3 +223,55 @@ theorem exists_conj_of_repsOK (hn : n < 2 ^ 32) (Q : RawSchreierDatum n) (hQ : V
       (conjClass_finite H r)
 
 end CFSG.Sporadic.Schreier
+
+end
+
+namespace CFSG.GH74.Generic.S45.LSporB
+open CFSG.Certificates
+open CFSG.Sporadic.Th
+open CFSG.Sporadic.Th.Native
+open CFSG.Sporadic.Schreier
+open CFSG.Sporadic.Schreier.Native
+
+public theorem _root_.CFSG.GH74.Generic.S45.LAlt.card_centralizerIn_of_reps {n : ℕ} (hn : n < 2 ^ 32) (Q : RawSchreierDatum n)
+    (hQ : ValidSchreier Q) {gens gensInv : Array Table} {gg : ℕ → Equiv.Perm (Fin n)}
+    (hg : ∀ l < gens.size,
+      Rep n gens[l]! (gg l) ∧ Rep n gensInv[l]! (gg l)⁻¹ ∧ gg l ∈ Q.originalSubgroup)
+    (g₀ : Equiv.Perm (Fin n))
+    (hg₀ : ∀ h ∈ Q.originalSubgroup, g₀⁻¹ * h * g₀ ∈ Q.originalSubgroup)
+    (data : List (Equiv.Perm (Fin n) × Subgroup (Equiv.Perm (Fin n))))
+    (hreps : ∀ d ∈ data, g₀⁻¹ * d.1 ∈ Q.originalSubgroup ∧ orderOf d.1 = 2) (cap : ℕ)
+    (hok : repsOK n gens gensInv (cosetOrderTables Q g₀ 2) (data.map fun d => toTable d.1) cap =
+      true)
+    (hK : ∀ d ∈ data, d.2 ≤ centralizerIn Q.originalSubgroup d.1 ∧
+      (conjClosure n gens gensInv (toTable d.1) cap).1.size * Nat.card d.2 =
+        Nat.card Q.originalSubgroup) :
+    ∀ u, g₀⁻¹ * u ∈ Q.originalSubgroup → orderOf u = 2 →
+      ∃ d ∈ data, Nat.card (centralizerIn Q.originalSubgroup u) = Nat.card d.2 := by
+  have hok' : repsOK n gens gensInv (cosetOrderTables Q g₀ 2) ((data.map Prod.fst).map toTable)
+      cap = true := by
+    rw [List.map_map]
+    exact hok
+  obtain ⟨hcov, hsize⟩ := exists_conj_of_repsOK hn Q hQ hg g₀ hg₀ (by norm_num)
+    (data.map Prod.fst) (fun r hr => by
+      obtain ⟨d, hd, rfl⟩ := List.mem_map.1 hr
+      exact hreps d hd) cap hok'
+  intro u hu ho
+  obtain ⟨r, hr, c, hc, rfl⟩ := hcov u hu ho
+  obtain ⟨d, hd, rfl⟩ := List.mem_map.1 hr
+  obtain ⟨hKle, hKcard⟩ := hK d hd
+  have hcent := centralizerIn_eq_of_le Q.originalSubgroup d.1 hKle (hsize _ hr) hKcard
+  refine ⟨d, hd, ?_⟩
+  rw [centralizerIn_conj _ hc, hcent, Subgroup.card_map_of_injective (MulAut.conj c).injective]
+
+end CFSG.GH74.Generic.S45.LSporB
+
+namespace CFSG.Quasithin.AppendixH.H14
+open CFSG.Sporadic.Schreier
+variable {X : Type*} [Group X]
+
+public theorem card_centralizerIn_conj (H : Subgroup X) {c : X} (hc : c ∈ H) (u : X) :
+    Nat.card (centralizerIn H (c * u * c⁻¹)) = Nat.card (centralizerIn H u) := by
+  rw [centralizerIn_conj H hc u, Subgroup.card_map_of_injective (MulAut.conj c).injective]
+
+end CFSG.Quasithin.AppendixH.H14

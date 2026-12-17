@@ -54,7 +54,7 @@ theorem suzuki_two_normal_five_complement_core_trivial
   obtain ⟨P⟩ : Nonempty (Sylow 5 (suzukiGroup 0 k)) := inferInstance
   have hPcard : Nat.card (P : Subgroup (suzukiGroup 0 k)) = 5 := by
     rw [Sylow.card_eq_multiplicity, hH, show (20 : ℕ) = 5 * 4 by norm_num,
-      Nat.factorization_mul (by norm_num) (by norm_num), Finsupp.add_apply,
+      Nat.factorization_mul (by norm_num) (by norm_num), add_apply,
       Nat.Prime.factorization_self (by norm_num),
       Nat.factorization_eq_zero_of_not_dvd (by norm_num), add_zero, pow_one]
   have hindex : (P : Subgroup (suzukiGroup 0 k)).index = 4 := by

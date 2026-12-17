@@ -12,54 +12,10 @@ open CFSG.TwoRankLowerBound.Helpers CFSG.BlockSectionOrthogonality.Helpers
 
 variable {G : Type} [Group G] [Fintype G]
 
-theorem bip_add_left (f f' g : G → ℂ) :
-    BlocksInnerProduct (f + f') g = BlocksInnerProduct f g + BlocksInnerProduct f' g := by
-  unfold BlocksInnerProduct
-  simp only [Pi.add_apply, add_mul, Finset.sum_add_distrib, mul_add]
-
-theorem bip_smul_left (c : ℂ) (f g : G → ℂ) :
-    BlocksInnerProduct (c • f) g = c * BlocksInnerProduct f g := by
-  unfold BlocksInnerProduct
-  simp only [Pi.smul_apply, smul_eq_mul, mul_assoc, ← Finset.mul_sum]
-  ring
-
 theorem bip_neg_left (f g : G → ℂ) :
     BlocksInnerProduct (-f) g = -BlocksInnerProduct f g := by
-  have := bip_smul_left (-1) f g
+  have := Semidihedral.Principal.blocksInnerProduct_left_smul (-1) f g
   simpa using this
-
-theorem bip_sub_left (f f' g : G → ℂ) :
-    BlocksInnerProduct (f - f') g = BlocksInnerProduct f g - BlocksInnerProduct f' g := by
-  rw [sub_eq_add_neg, bip_add_left, bip_neg_left, ← sub_eq_add_neg]
-
-theorem bip_conj_symm (f g : G → ℂ) :
-    BlocksInnerProduct g f = starRingEnd ℂ (BlocksInnerProduct f g) := by
-  unfold BlocksInnerProduct
-  simp only [map_mul, map_sum, map_inv₀, map_natCast, Complex.conj_conj]
-  congr 1
-  exact Finset.sum_congr rfl (fun x _ => mul_comm _ _)
-
-theorem bip_add_right (f g g' : G → ℂ) :
-    BlocksInnerProduct f (g + g') = BlocksInnerProduct f g + BlocksInnerProduct f g' := by
-  rw [bip_conj_symm, bip_add_left, map_add, ← bip_conj_symm, ← bip_conj_symm]
-
-theorem bip_smul_right (c : ℂ) (f g : G → ℂ) :
-    BlocksInnerProduct f (c • g) = starRingEnd ℂ c * BlocksInnerProduct f g := by
-  rw [bip_conj_symm, bip_smul_left, map_mul, ← bip_conj_symm]
-
-theorem bip_sub_right (f g g' : G → ℂ) :
-    BlocksInnerProduct f (g - g') = BlocksInnerProduct f g - BlocksInnerProduct f g' := by
-  rw [bip_conj_symm, bip_sub_left, map_sub, ← bip_conj_symm, ← bip_conj_symm]
-
-omit [Fintype G] in
-theorem exists_degree_of_mem_blocksIrr {χ : G → ℂ} (hχ : χ ∈ BlocksIrr G) :
-    ∃ n : ℕ, 1 ≤ n ∧ χ 1 = n := by
-  have hre : 0 < (χ 1).re := blocksIrr_identity_re_pos ⟨χ, hχ⟩
-  obtain ⟨V, _, _, _, ρ, -, hρ⟩ := hχ
-  refine ⟨Module.finrank ℂ V, ?_, by rw [← hρ, Representation.char_one]⟩
-  have : (0 : ℝ) < Module.finrank ℂ V := by
-    simpa [← hρ, Representation.char_one] using hre
-  exact_mod_cast this
 
 theorem sum_degree_sq_irr :
     ∑ χ ∈ (irreducibles_finite G).toFinset, χ 1 ^ 2 = (Nat.card G : ℂ) :=
@@ -68,10 +24,10 @@ theorem sum_degree_sq_irr :
 theorem eq_empty_of_sum_degree_sq {s : Finset (G → ℂ)} (hs : ∀ χ ∈ s, χ ∈ BlocksIrr G)
     (hsum : ∑ χ ∈ s, χ 1 ^ 2 = 0) : s = ∅ := by
   by_contra hne
-  obtain ⟨χ₀, hχ₀⟩ := Finset.nonempty_iff_ne_empty.mpr hne
+  obtain ⟨χ₀, hχ₀⟩ := Finset.ne_empty_iff_nonempty.mp hne
   have hre : ∀ χ ∈ s, (χ 1 ^ 2).re = ((χ 1).re) ^ 2 := by
     intro χ hχ
-    obtain ⟨n, -, hn⟩ := exists_degree_of_mem_blocksIrr (hs χ hχ)
+    obtain ⟨n, -, hn⟩ := GH74.GLS.Stage4.Q9.decomp_irr_degree (hs χ hχ)
     rw [hn]
     norm_cast
   have hpos : 0 < ∑ χ ∈ s, (χ 1 ^ 2).re := by
@@ -96,10 +52,10 @@ theorem norm_two_split {X : Finset (G → ℂ)} (hX : ∀ χ ∈ X, χ ∈ Block
     blocksVChar_norm_two_signed_irreducibles hΦ hΦΦ
   have hne' : χ ≠ ψ := fun h => hne (Subtype.ext h)
   replace hΦeq : Φ = (ε : ℂ) • χ + (η : ℂ) • ψ := hΦeq
-  have hχχ := CFSG.DirectProduct.blocksInnerProduct_of_mem hχ hχ
-  have hψψ := CFSG.DirectProduct.blocksInnerProduct_of_mem hψ hψ
-  have hχψ := CFSG.DirectProduct.blocksInnerProduct_of_mem hχ hψ
-  have hψχ := CFSG.DirectProduct.blocksInnerProduct_of_mem hψ hχ
+  have hχχ := SmallDefect.blocksInnerProduct_irr hχ hχ
+  have hψψ := SmallDefect.blocksInnerProduct_irr hψ hψ
+  have hχψ := SmallDefect.blocksInnerProduct_irr hχ hψ
+  have hψχ := SmallDefect.blocksInnerProduct_irr hψ hχ
   rw [ite_eq_left rfl] at hχχ hψψ
   rw [ite_eq_right hne'] at hχψ
   rw [ite_eq_right (Ne.symm hne')] at hψχ
@@ -108,17 +64,17 @@ theorem norm_two_split {X : Finset (G → ℂ)} (hX : ∀ χ ∈ X, χ ∈ Block
   have hχX : χ ∉ X := by
     intro h
     have := hΦX χ h
-    rw [hΦeq, bip_add_left, bip_smul_left, bip_smul_left, hχχ, hψχ] at this
+    rw [hΦeq, Semidihedral.Principal.GL2OddKernel.ip_add_left, Semidihedral.Principal.blocksInnerProduct_left_smul, Semidihedral.Principal.blocksInnerProduct_left_smul, hχχ, hψχ] at this
     simp only [mul_one, mul_zero, add_zero] at this
     exact hεne this
   have hψX : ψ ∉ X := by
     intro h
     have := hΦX ψ h
-    rw [hΦeq, bip_add_left, bip_smul_left, bip_smul_left, hχψ, hψψ] at this
+    rw [hΦeq, Semidihedral.Principal.GL2OddKernel.ip_add_left, Semidihedral.Principal.blocksInnerProduct_left_smul, Semidihedral.Principal.blocksInnerProduct_left_smul, hχψ, hψψ] at this
     simp only [mul_one, mul_zero, zero_add] at this
     exact hηne this
-  obtain ⟨a, ha1, ha⟩ := exists_degree_of_mem_blocksIrr hχ
-  obtain ⟨b, hb1, hb⟩ := exists_degree_of_mem_blocksIrr hψ
+  obtain ⟨a, ha1, ha⟩ := GH74.GLS.Stage4.Q9.decomp_irr_degree hχ
+  obtain ⟨b, hb1, hb⟩ := GH74.GLS.Stage4.Q9.decomp_irr_degree hψ
   have hdeg : (ε : ℂ) * a + η * b = d := by
     have := congrFun hΦeq 1
     rw [Pi.add_apply, Pi.smul_apply, Pi.smul_apply, smul_eq_mul, smul_eq_mul, ha, hb] at this
@@ -153,7 +109,7 @@ theorem norm_two_split {X : Finset (G → ℂ)} (hX : ∀ χ ∈ X, χ ∈ Block
       have hθirr : θ ∈ BlocksIrr G := by
         have := (Finset.mem_sdiff.mp hθ).1
         rwa [Set.Finite.mem_toFinset] at this
-      obtain ⟨n, -, hn⟩ := exists_degree_of_mem_blocksIrr hθirr
+      obtain ⟨n, -, hn⟩ := GH74.GLS.Stage4.Q9.decomp_irr_degree hθirr
       rw [hn]
       norm_cast
       positivity
@@ -246,20 +202,20 @@ theorem norm_two_difference {X : Finset (G → ℂ)} {χ ψ : G → ℂ} (hχ : 
   obtain ⟨m, hm⟩ := blocksInnerProduct_virtual_integer hΨ (AddSubgroup.subset_closure hχ)
   obtain ⟨n, hn⟩ := blocksInnerProduct_virtual_integer hΨ (AddSubgroup.subset_closure hψ)
   rw [hm, hn] at hexp
-  have hχχ := CFSG.DirectProduct.blocksInnerProduct_of_mem hχ hχ
-  have hψψ := CFSG.DirectProduct.blocksInnerProduct_of_mem hψ hψ
-  have hχψ := CFSG.DirectProduct.blocksInnerProduct_of_mem hχ hψ
-  have hψχ := CFSG.DirectProduct.blocksInnerProduct_of_mem hψ hχ
+  have hχχ := SmallDefect.blocksInnerProduct_irr hχ hχ
+  have hψψ := SmallDefect.blocksInnerProduct_irr hψ hψ
+  have hχψ := SmallDefect.blocksInnerProduct_irr hχ hψ
+  have hψχ := SmallDefect.blocksInnerProduct_irr hψ hχ
   rw [ite_eq_left rfl] at hχχ hψψ
   rw [ite_eq_right hne] at hχψ
   rw [ite_eq_right (Ne.symm hne)] at hψχ
   have hsum : (m : ℂ) + n = 0 := by
-    rw [bip_add_right, hm, hn] at hΨΦ
+    rw [Wreathed.SquareRootSmallCharacterRigidity.innerProduct_add_right, hm, hn] at hΨΦ
     exact hΨΦ
   have hsq : (m : ℂ) * m + n * n = 2 := by
     have h := hΨΨ
     nth_rewrite 2 [hexp] at h
-    rw [bip_add_right, bip_smul_right, bip_smul_right, hm, hn] at h
+    rw [Wreathed.SquareRootSmallCharacterRigidity.innerProduct_add_right, SmallDefect.blocksInnerProduct_smul_right, SmallDefect.blocksInnerProduct_smul_right, hm, hn] at h
     simp only [map_intCast] at h
     linear_combination h
   have hmn : m + n = 0 := by exact_mod_cast hsum

@@ -30,57 +30,57 @@ theorem eq_one_of_commute_of_pow_seven {α : Type*} [Fintype α] [DecidableEq α
       rw [pow_one, Perm.subtypePerm_pow]
       ext ⟨i, hi⟩
       simp [hx]
-    have hmod := Perm.card_compl_support_modEq hxF7
+    have hmod := Perm.card_compl_supportFinset_modEq hxF7
     have hcardF : Fintype.card {i // i ∈ F} = F.card := Fintype.card_coe F
-    have hle : xF.supportᶜ.card ≤ Fintype.card {i // i ∈ F} := Finset.card_le_univ _
-    have heq : xF.supportᶜ.card = Fintype.card {i // i ∈ F} := by
+    have hle : xF.supportFinsetᶜ.card ≤ Fintype.card {i // i ∈ F} := Finset.card_le_univ _
+    have heq : xF.supportFinsetᶜ.card = Fintype.card {i // i ∈ F} := by
       unfold Nat.ModEq at hmod
       rw [Nat.mod_eq_of_lt (lt_of_le_of_lt hle (hcardF ▸ hF)),
         Nat.mod_eq_of_lt (hcardF ▸ hF)] at hmod
       exact hmod
-    have hsupp : xF.support = ∅ := by
-      have h1 : xF.supportᶜ = Finset.univ := Finset.eq_univ_of_card _ heq
+    have hsupp : xF.supportFinset = ∅ := by
+      have h1 : xF.supportFinsetᶜ = Finset.univ := Finset.eq_univ_of_card _ heq
       rw [← Finset.compl_univ, ← h1, compl_compl]
-    have h1 : xF = 1 := Perm.support_eq_empty_iff.mp hsupp
+    have h1 : xF = 1 := Perm.supportFinset_eq_empty_iff.mp hsupp
     intro i hi
     have := congrArg (fun σ : Perm {i // i ∈ F} => (σ ⟨i, hi⟩ : α)) h1
     simpa [xF] using this
-  have hyS : ∀ i, y i ∈ x.support ↔ i ∈ x.support := by
+  have hyS : ∀ i, y i ∈ x.supportFinset ↔ i ∈ x.supportFinset := by
     intro i
-    rw [Perm.mem_support, Perm.mem_support, hcomm i]
+    rw [Perm.mem_supportFinset_iff, Perm.mem_supportFinset_iff, hcomm i]
     exact y.injective.ne_iff
-  let yS : Perm {i // i ∈ x.support} := y.subtypePerm hyS
+  let yS : Perm {i // i ∈ x.supportFinset} := y.subtypePerm hyS
   have hyS3 : yS ^ 3 ^ 1 = 1 := by
     rw [pow_one, Perm.subtypePerm_pow]
     ext ⟨i, hi⟩
     simp [hy]
-  have hmod3 := Perm.card_compl_support_modEq hyS3
-  have hySc : yS.supportᶜ = ∅ := by
+  have hmod3 := Perm.card_compl_supportFinset_modEq hyS3
+  have hySc : yS.supportFinsetᶜ = ∅ := by
     ext ⟨i, hi⟩
-    simp only [Finset.mem_compl, Perm.mem_support, not_not, Finset.notMem_empty, iff_false]
+    simp only [Finset.mem_compl, Perm.mem_supportFinset_iff, not_not, Finset.notMem_empty, iff_false]
     intro h
     have hyi : y i = i := congrArg Subtype.val h
-    exact (Perm.mem_support.mp hi) (hfixF i ((hmemF i).mpr hyi))
+    exact (Perm.mem_supportFinset_iff.mp hi) (hfixF i ((hmemF i).mpr hyi))
   rw [hySc, Finset.card_empty, Fintype.card_coe] at hmod3
-  have h3 : 3 ∣ x.support.card := (Nat.modEq_zero_iff_dvd.mp hmod3.symm)
+  have h3 : 3 ∣ x.supportFinset.card := (Nat.modEq_zero_iff_dvd.mp hmod3.symm)
   have hx7 : x ^ 7 ^ 1 = 1 := by rw [pow_one]; exact hx
-  have hmod7 := Perm.card_compl_support_modEq hx7
-  have h7 : 7 ∣ x.support.card := by
-    have hc := Finset.card_compl x.support
+  have hmod7 := Perm.card_compl_supportFinset_modEq hx7
+  have h7 : 7 ∣ x.supportFinset.card := by
+    have hc := Finset.card_compl x.supportFinset
     unfold Nat.ModEq at hmod7
-    have hle : x.support.card ≤ Fintype.card α := Finset.card_le_univ _
+    have hle : x.supportFinset.card ≤ Fintype.card α := Finset.card_le_univ _
     omega
-  have hsub : x.support ⊆ Fᶜ := by
+  have hsub : x.supportFinset ⊆ Fᶜ := by
     intro i hi
     rw [Finset.mem_compl]
     intro hiF
-    exact (Perm.mem_support.mp hi) (hfixF i hiF)
-  have hcardS : x.support.card < 21 := by
+    exact (Perm.mem_supportFinset_iff.mp hi) (hfixF i hiF)
+  have hcardS : x.supportFinset.card < 21 := by
     have := Finset.card_le_card hsub
     rw [Finset.card_compl] at this
     omega
-  have h0 : x.support.card = 0 := by omega
-  exact Perm.support_eq_empty_iff.mp (Finset.card_eq_zero.mp h0)
+  have h0 : x.supportFinset.card = 0 := by omega
+  exact Perm.supportFinset_eq_empty_iff.mp (Finset.card_eq_zero.mp h0)
 
 theorem card_fixedPoints_eq_permCode (σ : Perm (Fin 24)) :
     (Finset.univ.filter fun i => σ i = i).card =

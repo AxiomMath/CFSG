@@ -3,6 +3,11 @@ module
 public import CFSG.LocalAnalysis.ComponentInitial.OrthogonalSplitStabilizer
 public import CFSG.LocalAnalysis.ComponentInitial.OrthogonalSplitSubspaceCount
 public import CFSG.LocalAnalysis.ComponentInitial.OrthogonalFamilyLemmasThree
+import CFSG.Mathlib.LinearAlgebra.Matrix.Determinant.Bird.Defs
+public import CFSG.Mathlib.Algebra.Module.Submodule.Invariant
+import CFSG.Mathlib.Data.ZMod.IntUnitsPower
+import CFSG.Mathlib.GroupTheory.Perm.Sign
+import CFSG.Mathlib.Order.Hom.PowersetCard
 
 public section
 
@@ -29,20 +34,6 @@ theorem subgroupOf_le_ker {O H : Subgroup G} (χ : O →* A) (h : H ≤ χ.ker.m
   intro g hg
   obtain ⟨g', hg', hgg'⟩ := h (Subgroup.mem_subgroupOf.1 hg)
   rwa [show g = g' from Subtype.ext hgg'.symm]
-
-theorem int_units_eq_one_of_pow {u : ℤˣ} {n : ℕ} (hn : Odd n) (hu : u ^ n = 1) : u = 1 := by
-  rcases Int.units_eq_one_or u with h | h
-  · exact h
-  · rw [h, hn.neg_one_pow] at hu
-    exact absurd hu (by decide)
-
-theorem sign_eq_neg_one_of_involution {α : Type*} [Fintype α] [DecidableEq α]
-    {σ : Equiv.Perm α} (h2 : σ ^ 2 = 1) (hfree : ∀ x, σ x ≠ x) {A : ℕ}
-    (hcard : Fintype.card α = 2 * A) (hA : Odd A) : Equiv.Perm.sign σ = -1 := by
-  have h0 : Fintype.card (Function.fixedPoints σ) = 0 :=
-    Fintype.card_eq_zero_iff.2 ⟨fun x => hfree x.1 x.2⟩
-  rw [Equiv.Perm.sign_of_pow_two_eq_one h2, h0, Nat.sub_zero, hcard,
-    Nat.mul_div_cancel_left _ two_pos, hA.neg_one_pow]
 
 end Hom
 
@@ -137,9 +128,9 @@ theorem det_swapPair (i : Fin r) :
   have h : (swapPair K i : (Fin r ⊕ Fin r → K) →ₗ[K] (Fin r ⊕ Fin r → K)) =
       Matrix.toLin' ((Equiv.swap (Sum.inl i) (Sum.inr i)).permMatrix K) := by
     refine LinearMap.ext fun v => ?_
-    rw [Matrix.toLin'_apply, Matrix.permMatrix_mulVec]
+    rw [Matrix.toLin'_apply', Matrix.mulVecLin_apply, Matrix.permMatrix_mulVec]
     rfl
-  rw [h, LinearMap.det_toLin', Matrix.det_permutation, Equiv.Perm.sign_swap Sum.inl_ne_inr]
+  rw [h, Matrix.toLin'_apply', Matrix.det_mulVecLin, Matrix.det_permutation, Equiv.Perm.sign_swap Sum.inl_ne_inr]
   simp
 
 variable (K) in
@@ -224,14 +215,6 @@ section Perm
 
 variable {K V : Type*} [Field K] [AddCommGroup V] [Module K V]
 
-theorem map_mem_singularSubspaces {Q : QuadraticForm K V} {g : V ≃ₗ[K] V}
-    (hg : g ∈ TauCeti.QuadraticMap.orthogonalGroup Q) {k : ℕ} {X : Submodule K V}
-    (hX : X ∈ singularSubspaces Q k) : X.map (g : V →ₗ[K] V) ∈ singularSubspaces Q k := by
-  refine ⟨by rw [LinearEquiv.finrank_map_eq]; exact hX.1, ?_⟩
-  rintro _ ⟨x, hx, rfl⟩
-  rw [LinearEquiv.coe_coe, map_of_mem hg]
-  exact hX.2 x hx
-
 theorem map_one_linearEquiv (X : Submodule K V) : X.map ((1 : V ≃ₗ[K] V) : V →ₗ[K] V) = X :=
   Submodule.map_id X
 
@@ -241,20 +224,20 @@ variable (Q : QuadraticForm K V) (k : ℕ)
     TauCeti.QuadraticMap.orthogonalGroup Q →* Equiv.Perm (singularSubspaces Q k) where
   toFun g :=
     { toFun := fun X =>
-        ⟨X.1.map ((g : V ≃ₗ[K] V) : V →ₗ[K] V), map_mem_singularSubspaces g.2 X.2⟩
+        ⟨X.1.map ((g : V ≃ₗ[K] V) : V →ₗ[K] V), ComponentClassification.UnbalancedCatalog.map_mem_singularSubspaces g.2 X.2⟩
       invFun := fun X =>
         ⟨X.1.map (((g⁻¹ : TauCeti.QuadraticMap.orthogonalGroup Q) : V ≃ₗ[K] V) : V →ₗ[K] V),
-          map_mem_singularSubspaces (g⁻¹).2 X.2⟩
+          ComponentClassification.UnbalancedCatalog.map_mem_singularSubspaces (g⁻¹).2 X.2⟩
       left_inv := fun X => Subtype.ext (by
         dsimp only
-        rw [← map_mul_linearEquiv, ← Subgroup.coe_mul, inv_mul_cancel, Subgroup.coe_one]
+        rw [← map_coe_mul, ← Subgroup.coe_mul, inv_mul_cancel, Subgroup.coe_one]
         exact map_one_linearEquiv _)
       right_inv := fun X => Subtype.ext (by
         dsimp only
-        rw [← map_mul_linearEquiv, ← Subgroup.coe_mul, mul_inv_cancel, Subgroup.coe_one]
+        rw [← map_coe_mul, ← Subgroup.coe_mul, mul_inv_cancel, Subgroup.coe_one]
         exact map_one_linearEquiv _) }
   map_one' := Equiv.ext fun X => Subtype.ext (map_one_linearEquiv _)
-  map_mul' g h := Equiv.ext fun X => Subtype.ext (map_mul_linearEquiv _ _ _)
+  map_mul' g h := Equiv.ext fun X => Subtype.ext (map_coe_mul _ _ _)
 
 theorem coe_singularPerm_apply (g : TauCeti.QuadraticMap.orthogonalGroup Q)
     (X : singularSubspaces Q k) :
@@ -297,13 +280,6 @@ theorem detChar_eq_one_of_mem_maxStab {g : TauCeti.QuadraticMap.orthogonalGroup 
   refine signOfSq_eq_one (Units.ext ?_)
   rw [orthogonalDet_apply, LinearEquiv.coe_det, Units.val_one, det_of_mem_maxStab hg]
 
-theorem neg_one_ne_one_of_odd [Finite K] (hq : Odd (Nat.card K)) : (-1 : K) ≠ 1 := by
-  intro h
-  have := Fintype.ofFinite K
-  have h2 := FiniteField.even_card_iff_char_two.1 (neg_one_eq_one_iff.1 h)
-  rw [Nat.card_eq_fintype_card] at hq
-  exact (Nat.not_even_iff_odd.2 hq) (Nat.even_iff.2 h2)
-
 theorem detChar_swapIso [Finite K] (hq : Odd (Nat.card K)) (i : Fin r) :
     detChar r K (swapIso K i) = -1 := by
   refine signOfSq_eq_neg_one fun h => neg_one_ne_one_of_odd hq ?_
@@ -323,17 +299,12 @@ theorem card_maximal [Finite K] (hr : 1 ≤ r) :
   have h := card_singularSubspaces_top (K := K) hr
   exact_mod_cast h
 
-theorem odd_prod_pow_add_one {q : ℕ} (hq : Even q) (n : ℕ) :
-    Odd (∏ i ∈ Finset.Icc 1 n, (q ^ i + 1)) :=
-  Finset.prod_induction _ Odd (fun _ _ ha hb => ha.mul hb) odd_one fun i hi =>
-    (hq.pow_of_ne_zero (by have := (Finset.mem_Icc.1 hi).1; omega)).add_one
-
 theorem maxSign_swapIso [Finite K] (hr : 1 ≤ r) (hq : Even (Nat.card K)) (i : Fin r) :
     maxSign r K (swapIso K i) = -1 := by
   let _ : Fintype (singularSubspaces (quadPlus r K) r) := Fintype.ofFinite _
   let _ : DecidableEq (singularSubspaces (quadPlus r K) r) := Classical.decEq _
   change Equiv.Perm.sign (singularPerm (quadPlus r K) r (swapIso K i)) = -1
-  refine sign_eq_neg_one_of_involution ?_ (fun L hL => ?_) ?_ (odd_prod_pow_add_one hq (r - 1))
+  refine OrthogonalTail.sign_eq_neg_one_of_involution ?_ (fun L hL => ?_) ?_ (odd_prod_pow_add_one hq (r - 1))
   · rw [← map_pow, swapIso_sq, map_one]
   · exact map_swapPair_ne i L.2 (congrArg Subtype.val hL)
   · rw [← Nat.card_eq_fintype_card, card_maximal hr]
@@ -358,7 +329,7 @@ theorem maxStab_le_map_ker [Finite K] (hq : Even (Nat.card K))
     have hpow : (⟨torusElt r K d, (mem_maxStab.1 (htorus d)).1⟩ :
         TauCeti.QuadraticMap.orthogonalGroup (quadPlus r K)) ^ Nat.card Kˣ = 1 :=
       Subtype.ext (by rw [Subgroup.coe_pow, ← map_pow, hd, map_one]; rfl)
-    exact ⟨_, int_units_eq_one_of_pow hodd (by rw [← map_pow, hpow, map_one]), rfl⟩
+    exact ⟨_, units_eq_one_of_pow_odd hodd (by rw [← map_pow, hpow, map_one]), rfl⟩
   · exact hE (eichler_mem_elementaryGroup _ _ _)
   · exact hE (eichler_mem_elementaryGroup _ _ _)
 

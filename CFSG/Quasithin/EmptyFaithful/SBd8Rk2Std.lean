@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Quasithin.EmptyFaithful.SBd8Rk2Abs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
 
 public section
 
@@ -14,12 +15,6 @@ section Std
 
 variable {M : Type} [Group M] [Finite M]
 
-omit [Finite M] in
-theorem normalizer_map_conj (g : M) (U₀ : Subgroup M) :
-    Subgroup.normalizer ((U₀.map (MulAut.conj g).toMonoidHom : Subgroup M) : Set M) =
-      (Subgroup.normalizer (U₀ : Set M)).map (MulAut.conj g).toMonoidHom :=
-  GoldS146R.normalizer_map_equiv (MulAut.conj g) U₀
-
 theorem rank2_false_std {A : Subgroup (MulAut M)} {U K U₀ : Subgroup M} (d : OvgData M A U K)
     (hU₀ : IsSylowTwoOf U₀ ⊤) (hshape : GoldS146R.LatShape M U₀)
     (hsolv : ∀ Ū Y : Subgroup M, IsSylowTwoOf Ū ⊤ → Ū ≤ Y → Group.IsSolvable ↥Y →
@@ -27,11 +22,11 @@ theorem rank2_false_std {A : Subgroup (MulAut M)} {U K U₀ : Subgroup M} (d : O
     (hBne : Subgroup.normalizer (U₀ : Set M) ≠ ⊤)
     (hB : 3 ∣ Nat.card ↥(Subgroup.normalizer (U₀ : Set M)) →
       9 ∣ Nat.card ↥(Subgroup.normalizer (U₀ : Set M))) : False := by
-  obtain ⟨g, hg⟩ := GoldS146R.exists_conj_of_isSylowTwoOf_top hU₀ d.U_syl
+  obtain ⟨g, hg⟩ := H13.L829NK.L32_sylow_conj hU₀ d.U_syl
   have hN : Subgroup.normalizer (U : Set M) =
       (Subgroup.normalizer (U₀ : Set M)).map (MulAut.conj g).toMonoidHom := by
     rw [hg]
-    exact normalizer_map_conj g U₀
+    exact burnsideJ410_normalizer_conj g U₀
   have hcard : Nat.card ↥(Subgroup.normalizer (U : Set M)) =
       Nat.card ↥(Subgroup.normalizer (U₀ : Set M)) := by
     rw [hN]

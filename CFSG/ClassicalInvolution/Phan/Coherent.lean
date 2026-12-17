@@ -3,6 +3,7 @@ module
 public import CFSG.ClassicalInvolution.Phan.StandardPair
 public import CFSG.ClassicalInvolution.Phan.TorusAgree
 public import CFSG.ClassicalInvolution.Phan.AutSU3
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -11,13 +12,6 @@ namespace CFSG.ClassicalInvolution.Phan
 open CFSG.LieType.Universal.Unitary CFSG.LieType.BorelTits CFSG.LieType.Steinberg
 
 section Iso
-
-theorem exists_mulEquiv_comp_eq {G H X : Type*} [Group G] [Group H] [Group X] {a₁ : G →* X}
-    {a₂ : H →* X} (h₁ : Function.Injective a₁) (h₂ : Function.Injective a₂)
-    (hr : a₁.range = a₂.range) : ∃ α : G ≃* H, ∀ g, a₂ (α g) = a₁ g := by
-  refine ⟨(MonoidHom.ofInjective h₁).trans
-    ((MulEquiv.subgroupCongr hr).trans (MonoidHom.ofInjective h₂).symm), fun g => ?_⟩
-  simp [MonoidHom.apply_ofInjective_symm, MonoidHom.ofInjective_apply]
 
 theorem map_eq_of_le_of_finite {G : Type*} [Group G] (β : G ≃* G) {H : Subgroup G} [Finite H]
     (h : H.map β.toMonoidHom ≤ H) : H.map β.toMonoidHom = H :=

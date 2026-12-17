@@ -4,6 +4,9 @@ public import CFSG.RankThree.PartTwo.KFacts.KS21LocalRankOmega
 public import CFSG.RankThree.PartTwo.Census.Spin.Consumers
 public import CFSG.RankThree.PartTwo.Census.Carrier.SpinTDBridge
 public import CFSG.ClassicalInvolution.SmallCases.UpgradeCoverClassical
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.Order.Hom.PowersetCard
+import CFSG.Shared.Mathlib.FieldTheory.Finite.Basic_2
 
 public section
 
@@ -18,36 +21,10 @@ section Four
 variable {K : Type} [Field K] [Finite K] [CharP K 2] (hK : Nat.card K = 4)
 include hK
 
-omit [CharP K 2] in
-theorem pow_four_eq_self (x : K) : x ^ 4 = x := by
-  let _ := Fintype.ofFinite K
-  have h := FiniteField.pow_card x
-  rwa [← Nat.card_eq_fintype_card, hK] at h
-
 theorem mul_mul_eq_zero (x : K) : x * (x + 1) * (x ^ 2 + x + 1) = 0 := by
   have h2 : (2 : K) = 0 := CharTwo.two_eq_zero
   have h := pow_four_eq_self hK x
   linear_combination h + (x ^ 3 + x ^ 2 + x) * h2
-
-theorem exists_root_four : ∃ ω : K, ω ^ 2 + ω + 1 = 0 := by
-  classical
-  have h2 : (2 : K) = 0 := CharTwo.two_eq_zero
-  let _ := Fintype.ofFinite K
-  obtain ⟨ω, hω⟩ : ∃ ω : K, ω ∉ ({0, 1} : Finset K) := by
-    by_contra h
-    push Not at h
-    have h1 : (Finset.univ : Finset K) ⊆ {0, 1} := fun x _ => h x
-    have h2 := Finset.card_le_card h1
-    rw [Finset.card_univ, ← Nat.card_eq_fintype_card, hK] at h2
-    have h3 : ({0, 1} : Finset K).card ≤ 2 := Finset.card_le_two
-    omega
-  simp only [Finset.mem_insert, Finset.mem_singleton, not_or] at hω
-  have h := mul_mul_eq_zero hK ω
-  rcases mul_eq_zero.mp h with h' | h'
-  · rcases mul_eq_zero.mp h' with h0 | h1
-    · exact absurd h0 hω.1
-    · exact absurd (by linear_combination h1 - h2 : ω = 1) hω.2
-  · exact ⟨ω, h'⟩
 
 theorem root_of_irreducible {b c : K} (hirr : ∀ s : K, s ^ 2 + b * s + c ≠ 0) :
     b ≠ 0 ∧ (c / b ^ 2) ^ 2 + c / b ^ 2 + 1 = 0 := by
@@ -69,7 +46,7 @@ theorem root_of_irreducible {b c : K} (hirr : ∀ s : K, s ^ 2 + b * s + c ≠ 0
     · apply hirr 0
       rw [hc, h0]
       ring
-    · obtain ⟨ω, hω⟩ := exists_root_four hK
+    · obtain ⟨ω, hω⟩ := NM_exists_root hK
       apply hirr (b * ω)
       rw [hc, show d = 1 by linear_combination h1 - h2]
       linear_combination b ^ 2 * hω
@@ -152,7 +129,7 @@ noncomputable def statedProjOmegaMinusEquiv (K : Type) [Field K] (b c : K) :
     StatedProj (StatedOmega (StatedQuadMinus 4 K b c)) ≃* projOmegaMinus 3 K b c :=
   (statedProjEquivMapMk (StatedOmega (StatedQuadMinus 4 K b c))).trans
     (MulEquiv.subgroupCongr
-      (CFSG.RankThree.PartOne.projImage_statedOmegaMinus_eq_projOmegaMinus 4 K b c))
+      (PGLModel.projImage_statedOmegaMinus 4 K b c))
 
 theorem exists_le_localRank_projOmegaMinus_four {b c : GaloisField 2 2}
     (hirr : ∀ s : GaloisField 2 2, s ^ 2 + b * s + c ≠ 0)

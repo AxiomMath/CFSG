@@ -4,6 +4,9 @@ public import CFSG.LocalAnalysis.StandardType.GGSixLayerPDivExcToral
 public import CFSG.LocalAnalysis.StandardType.GGSixLayerFactsExcDefs
 public import CFSG.LocalAnalysis.StandardType.GGSixLayerFactsExcSixEMain
 public import CFSG.LocalAnalysis.StandardType.GGSixLayerFactsExcSixETwisted
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.Shared.Mathlib.Tactic.Group_2
 
 public section
 
@@ -19,26 +22,6 @@ section Inner
 
 variable {L : Type} [Group L] {G : Type} [Group G]
 
-theorem range_inf_centralizer_eq_map {ψ : L →* G} (hinj : Function.Injective ψ) {y : G}
-    {t : L} (hyt : (y, t) ∈ LayerFacts.ggConjPairs ψ) :
-    ψ.range ⊓ Subgroup.centralizer {y} = (Subgroup.centralizer {t}).map ψ := by
-  apply le_antisymm
-  · rintro _ ⟨⟨u, rfl⟩, hu⟩
-    have hu' : ψ u * y = y * ψ u := Subgroup.mem_centralizer_singleton_iff.mp hu
-    refine ⟨u, Subgroup.mem_centralizer_singleton_iff.mpr ?_, rfl⟩
-    have h1 : t * u * t⁻¹ = u := hinj (by
-      rw [LayerFacts.mem_ggConjPairs.mp hyt u, ← hu', mul_inv_cancel_right])
-    calc u * t = t * u * t⁻¹ * t := by rw [h1]
-      _ = t * u := by group
-  · rintro _ ⟨u, hu, rfl⟩
-    have hu' : u * t = t * u := Subgroup.mem_centralizer_singleton_iff.mp hu
-    refine Subgroup.mem_inf.mpr ⟨⟨u, rfl⟩, Subgroup.mem_centralizer_singleton_iff.mpr ?_⟩
-    have h1 : t * u * t⁻¹ = u := by rw [← hu', mul_inv_cancel_right]
-    have h2 := LayerFacts.mem_ggConjPairs.mp hyt u
-    rw [h1] at h2
-    calc ψ u * y = y * ψ u * y⁻¹ * y := by rw [← h2]
-      _ = y * ψ u := by group
-
 theorem dvd_card_of_isComponentOf_inner_conj {ψ : L →* G} (hinj : Function.Injective ψ)
     (hZ : Subgroup.center L = ⊥) {p : ℕ} {y : G} (hy : y ^ p = 1) {t : L}
     (hyt : (y, t) ∈ LayerFacts.ggConjPairs ψ)
@@ -51,9 +34,9 @@ theorem dvd_card_of_isComponentOf_inner_conj {ψ : L →* G} (hinj : Function.In
     rw [Prod.pow_mk, hy] at h1
     have h2 := LayerFacts.mem_center_of_mem_ggConjPairs_one hinj h1
     rwa [hZ, Subgroup.mem_bot] at h2
-  rw [range_inf_centralizer_eq_map hinj hyt] at hK
+  rw [jcore_range_inf_centralizer hinj hyt] at hK
   have hKr : K ≤ ψ.range := hK.1.trans (Subgroup.map_le_range ψ _)
-  rw [← LayerPDiv.card_comap_of_le_range hinj hKr]
+  rw [← card_comap_eq_of_le_range hinj hKr]
   exact h htp _ (isComponentOf_comap hinj hK)
 
 end Inner
@@ -82,7 +65,7 @@ theorem LayerPDivExc.dvd_card_of_isComponentOf_of_nonToral {τ : Tag} {f : ℕ} 
   by_cases ht : GGExcToral τ (GaloisField 2 f) (Subgroup.zpowers a)
   · have hF : Nat.card (GaloisField 2 f) = 2 ^ f := GaloisField.card 2 f (by omega)
     exact LayerPDivExc.dvd_card_of_isComponentOf_centralizer_toral hq hW hp hp2
-      (by rw [hF]; exact LayerPDiv.dvd_sq_sub_one hpq) ha ht hX
+      (by rw [hF]; exact dvd_sq_sub_one_of_dvd_sub_one_or_add_one hpq) ha ht hX
   · exact h f hf p hp hp2 hpq a ha ht X hX
 
 theorem ggLayerPDivTag_F4_of_nonToral (h : GGExcPDivNonToralInput .F4) : GGLayerPDivTag .F4 := by
@@ -144,13 +127,6 @@ open scoped commutatorElement
 
 variable {L C : Type*} [Group L] [Group C] {G : Type*} [Group G]
 
-theorem mem_autFix_zpowers {α : MulAut C} {x : C} :
-    x ∈ LayerSixE.autFix (Subgroup.zpowers α) ↔ α x = x := by
-  refine ⟨fun h => h α (Subgroup.mem_zpowers α), fun h β hβ => ?_⟩
-  have hle : Subgroup.zpowers α ≤ MulAction.stabilizer (MulAut C) x :=
-    Subgroup.zpowers_le.mpr (MulAction.mem_stabilizer_iff.mpr h)
-  exact MulAction.mem_stabilizer_iff.mp (hle hβ)
-
 theorem dvd_card_of_isComponentOf_model [Finite L] {π : L →* C} (hπ : Function.Surjective π)
     (hπker : π.ker ≤ Subgroup.center L) {ψ : L →* G} (hker : ψ.ker ≤ π.ker) {p : ℕ}
     (hp : p.Prime) {y : G} (hyN : y ∈ Subgroup.normalizer (ψ.range : Set G)) {α : MulAut C}
@@ -189,7 +165,7 @@ theorem dvd_card_of_isComponentOf_model [Finite L] {π : L →* C} (hπ : Functi
             rw [mul_inv_cancel_left, mul_inv_cancel_left]
         _ = ⁅u₁, u₂⁆ := by
             rw [LayerSixE.commutatorElement_mul_central_left (hz hu₁ hu₁'),
-              LayerSixE.commutatorElement_mul_central_right (hz hu₂ hu₂')]
+              TwoLocalAt.commutatorElement_mul_center_right (hz hu₂ hu₂')]
     rw [hc] at hconj
     rw [Subgroup.mem_comap]
     refine Subgroup.mem_inf.mpr ⟨⟨_, rfl⟩, Subgroup.mem_centralizer_singleton_iff.mpr ?_⟩
@@ -209,14 +185,14 @@ theorem dvd_card_of_isComponentOf_model [Finite L] {π : L →* C} (hπ : Functi
     rwa [CFSG.RankThree.PartOne.derivedPreimage, hcomap] at h1
   have hKtψ : (⁅K.comap ψ, K.comap ψ⁆).map ψ = K := by
     rw [Subgroup.map_commutator, Subgroup.map_comap_eq_self hKr,
-      LayerFacts.ggCommutator_eq_of_isQuasisimple hKq]
+      HardMathSupport.Solomon.Coordinator.ChevQ.E6Three.shiftQs_commutator_self hKq]
   have hKtπ : ¬ ⁅K.comap ψ, K.comap ψ⁆ ≤ π.ker := by
     intro hle
-    obtain ⟨a, b, hab⟩ := LayerFacts.exists_mul_ne_of_isQuasisimple hKtq
+    obtain ⟨a, b, hab⟩ := HardMathSupport.Solomon.Coordinator.ChevQ.E6Three.shiftQs_exists_noncomm hKtq
     exact hab (Subtype.ext (Subgroup.mem_center_iff.mp (hπker (hle a.2)) b).symm)
   have hsn1 : IsSubnormal ⁅K.comap ψ, K.comap ψ⁆ (K.comap ψ) :=
     LayerCores.ggSubnormal_of_normal (Subgroup.commutator_le_self _)
-      fun u hu s hs => LayerSixE.conj_mem_commutator_self hu hs
+      fun u hu s hs => twE6Two_conj_mem_commutator hu hs
   have hsn2 : IsSubnormal (K.comap ψ) ((ψ.range ⊓ Subgroup.centralizer {y}).comap ψ) :=
     LayerCores.ggSubnormal_comap ψ hK.2.1
   have hsn3 : IsSubnormal ((ψ.range ⊓ Subgroup.centralizer {y}).comap ψ)
@@ -226,18 +202,18 @@ theorem dvd_card_of_isComponentOf_model [Finite L] {π : L →* C} (hπ : Functi
     rw [e]
     exact mul_mem (hMH (Subgroup.commutator_mem_commutator hu (hHM hs))) hs
   have hsn := LayerCores.ggSubnormal_map π
-    (LayerCores.ggSubnormal_trans hsn1 (LayerCores.ggSubnormal_trans hsn2 hsn3))
+    (IsSubnormal.trans hsn1 (IsSubnormal.trans hsn2 hsn3))
   rw [Subgroup.map_comap_eq_self_of_surjective hπ] at hsn
   have hY : IsComponentOf ((⁅K.comap ψ, K.comap ψ⁆).map π)
       (LayerSixE.autFix (Subgroup.zpowers α)) :=
-    ⟨LayerCores.ggSubnormal_le hsn, hsn,
+    ⟨IsSubnormal.le hsn, hsn,
       (CFSG.ComponentClassification.AssemblyBPredicates.isQuasisimple_iff_native _).mpr
         (CFSG.LocalCores.isQuasisimple_map hKtq π hKtπ)⟩
   have hpKt : p ∣ Nat.card ↥(⁅K.comap ψ, K.comap ψ⁆ : Subgroup L) :=
     (h _ hY).trans (Subgroup.card_map_dvd _ π)
   rw [← hKtψ]
   exact LayerPDiv.dvd_card_map_of_perfect ψ hψker
-    (LayerFacts.ggCommutator_eq_of_isQuasisimple hKtq) hp hpKt
+    (HardMathSupport.Solomon.Coordinator.ChevQ.E6Three.shiftQs_commutator_self hKtq) hp hpKt
 
 end Model
 
@@ -266,7 +242,7 @@ theorem LayerPDivExc.dvd_card_of_isComponentOf_autFix_E6 (hW : GGWeylFamQuotSolv
   · have hF : Nat.card (GaloisField 2 f) = 2 ^ f := GaloisField.card 2 f (by omega)
     refine LayerPDivExc.dvd_card_of_isComponentOf_autFix_toral
       (CFSG.LieType.Simplicity.isQuasisimple_adjointGroup_e6 _) hW hp hp2
-      (by rw [hF]; exact LayerPDiv.dvd_sq_sub_one hpq) (fun β hβ => ?_) ht hX
+      (by rw [hF]; exact dvd_sq_sub_one_of_dvd_sub_one_or_add_one hpq) (fun β hβ => ?_) ht hX
     obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.mp hβ
     rw [← zpow_natCast, ← zpow_mul, mul_comm, zpow_mul, zpow_natCast, hαp, one_zpow]
   · exact h f hf p hp hp2 hpq α hαD hαp ht X hX

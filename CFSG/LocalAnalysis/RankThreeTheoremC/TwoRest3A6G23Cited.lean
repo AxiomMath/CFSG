@@ -76,12 +76,8 @@ public import CFSG.LocalAnalysis.AGLEmbedding.CaseTwoNTwoAAux
 public import CFSG.LocalAnalysis.AGLEmbedding.CaseTwoTheoremZ
 public import CFSG.LocalAnalysis.AGLEmbedding.CaseTwoThreeA6Rest
 public import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.ONanParabThree
-public import CFSG.LocalAnalysis.AGLEmbedding.MSideAtFusion
-public import CFSG.LocalAnalysis.AGLEmbedding.MSideAtInner
 public import CFSG.LocalAnalysis.AGLEmbedding.OneSmallGEVCoreL34
 public import CFSG.LocalAnalysis.AGLEmbedding.OneSmallGEVCoreStar
-public import CFSG.LocalAnalysis.AGLEmbedding.OneSmallGEVIbL34Cover
-public import CFSG.LocalAnalysis.AGLEmbedding.OneSmallGEVIbL34Esc
 public import CFSG.LocalAnalysis.AGLEmbedding.OneSmallGEVIbThreeMain
 public import CFSG.LocalAnalysis.AGLEmbedding.OneSmallGEVIbThreePerf
 public import CFSG.LocalAnalysis.AGLEmbedding.OneSmallGEVL34Ph6
@@ -142,6 +138,8 @@ import CFSG.RankThree.PartTwo.Sec4.Item47Statement
 import CFSG.RankThree.PartTwo.Sec4.Item47Witness
 import TauCeti.GroupTheory.SpecificGroups.CFSG.TypeC.Agreement
 public import CFSG.LocalAnalysis.RankThreeTheoremC.D1CaseTwo3A6CubeN
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.GroupTheory.Sylow
 
 public section
 
@@ -163,26 +161,11 @@ theorem three_le_pRank {p : ℕ} (hp : 1 < p) {Q E : Subgroup G} (hEQ : E ≤ Q)
     exact (Nat.lt_pow_self hp).le.trans h1
   · exact ⟨E, hEQ, hE, hc⟩
 
-theorem exists_conj_le_sylow {p : ℕ} [Fact p.Prime] (P : Sylow p G) {M : Subgroup G}
-    (hPM : (P : Subgroup G) ≤ M) {Q : Subgroup G} (hQM : Q ≤ M) (hQ : IsPGroup p Q) :
-    ∃ c ∈ M, ∀ q ∈ Q, c * q * c⁻¹ ∈ (P : Subgroup G) := by
-  classical
-  have hp : IsPGroup p (Q.subgroupOf M) := hQ.of_equiv (Subgroup.subgroupOfEquivOfLe hQM).symm
-  obtain ⟨T, hT⟩ := hp.exists_le_sylow
-  obtain ⟨c, hc⟩ := MulAction.exists_smul_eq M T (P.subtype hPM)
-  refine ⟨c, c.2, fun q hq => ?_⟩
-  have hqT : (⟨q, hQM hq⟩ : M) ∈ (T : Subgroup M) := hT (Subgroup.mem_subgroupOf.mpr hq)
-  have hmem : MulAut.conj c (⟨q, hQM hq⟩ : M) ∈ ((c • T : Sylow p M) : Subgroup M) := by
-    rw [Sylow.smul_def, Sylow.pointwise_smul_def]
-    exact Subgroup.smul_mem_pointwise_smul _ _ _ hqT
-  rw [hc, Sylow.coe_subtype, Subgroup.mem_subgroupOf] at hmem
-  simpa using hmem
-
 theorem normalizer_le_of_rank {p : ℕ} [hp : Fact p.Prime] {P : Sylow p G} {M T E : Subgroup G}
     (hPM : (P : Subgroup G) ≤ M) (hcore : GLBWeakCore p (P : Subgroup G) ≤ M) (hTM : T ≤ M)
     (hT : IsPGroup p T) (hET : E ≤ T) (hE : IsElemAbelian p E) (hEc : Nat.card E = p ^ 3) :
     Subgroup.normalizer (T : Set G) ≤ M := by
-  obtain ⟨x, hxM, hx⟩ := exists_conj_le_sylow P hPM hTM hT
+  obtain ⟨x, hxM, hx⟩ := exists_conj_le_sylow_sub P hPM hTM hT
   set Q := T.map (MulAut.conj x).toMonoidHom with hQ
   have hQP : Q ≤ (P : Subgroup G) := by
     rintro _ ⟨t, ht, rfl⟩
@@ -198,7 +181,7 @@ theorem normalizer_le_of_rank {p : ℕ} [hp : Fact p.Prime] {P : Sylow p G} {M T
       (h3.trans (CFSG.PreuniquenessRankFour.Helpers.pRank_mono p hp.out le_sup_left))).trans hcore
   intro g hg
   have hxg : x * g * x⁻¹ ∈ Subgroup.normalizer (Q : Set G) := by
-    refine mem_normalizer_of_conj_mem fun q hq => ?_
+    refine mem_normalizer_of_forall fun q hq => ?_
     obtain ⟨t, ht, rfl⟩ := hq
     refine ⟨g * t * g⁻¹, (Subgroup.mem_normalizer_iff.mp hg t).mp ht, ?_⟩
     simp only [MulEquiv.coe_toMonoidHom, MulAut.conj_apply]
@@ -260,7 +243,7 @@ theorem normalizer_zpowers_le {p : ℕ} [hp : Fact p.Prime] {P : Sylow p G} {M E
   let S2 : Sylow p C := Sylow.ofCard T2 (by rw [hcard2]; exact T.card_eq_multiplicity)
   obtain ⟨c, hc⟩ := MulAction.exists_smul_eq C T S2
   have hcn : (c : G)⁻¹ * n ∈ Subgroup.normalizer (T' : Set G) := by
-    refine mem_normalizer_of_conj_mem fun t ht => ?_
+    refine mem_normalizer_of_forall fun t ht => ?_
     have h1 : n * t * n⁻¹ ∈ C := hnC t (hT'C ht)
     have h2 : (⟨n * t * n⁻¹, h1⟩ : C) ∈ ((c • T : Sylow p C) : Subgroup C) := by
       rw [hc]

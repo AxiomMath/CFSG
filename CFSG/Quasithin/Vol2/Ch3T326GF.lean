@@ -12,6 +12,7 @@ public import CFSG.Quasithin.Vol2.GoldschmidtC58Proved
 public import CFSG.Quasithin.Vol2.GoldschmidtTD317
 public import CFSG.Quasithin.Vol2.GoldschmidtTD32
 public import CFSG.Quasithin.Vol2.GoldschmidtTDTmpL6
+import CFSG.Shared.LocalAnalysis.QuasithinUnique.Ch1.A134Final_2
 
 public section
 
@@ -26,7 +27,7 @@ theorem stmt3_2_6C_of_stmt331
   have hL38 : D3L38 := d3L38_of_a38 d3A38_holds
   have h9 := SmithD321.a38B42_of Vol2.Ch10.SecA.facts10_1_holds insp5aNonShape_holds
   stmt3_2_6C_of_inputs' h331 h3222 h3228 Ch3T316W.theorem316Statement_holds
-    Vol2Native.a37ForSQTKCat_proved C129Native.a38ForSQTKCat_proved d37_holds
+    Vol2Native.a37ForSQTKCat_proved A7.a38ForSQTKCat_holds d37_holds
     SmithD39Two.d36c_holds hL38
     (d36B48q_of_narrow SmithD39Two.d36c_holds (d36B48qN_proved H13.d35_proved d36A38_holds hL38))
     (Vol2.Ch11.tmpL6_3_2_2_six_of theoremC58_proved as317Sylow_proved h331 h3228

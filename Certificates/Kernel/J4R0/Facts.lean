@@ -6,6 +6,7 @@ public import CFSG.Certificates.Kernel.J4R0Sound
 public import CFSG.Certificates.Kernel.Common.PcChain
 public import CFSG.Certificates.Kernel.J4PentSound
 public import Certificates.Kernel.J4Count.FixCEEltBase1
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
 
 public section
 
@@ -20,8 +21,6 @@ open CFSG.KC.J4R0 CFSG.KD.J4Q CFSG.KC.PcChain CFSG.KC.F2Dot
 open CertificateChecks.KernelJ4Count.FixCE (PR PR_one PR_mul PR_eq PR_gE inv_smul_PR GL32)
 open CFSG.Sporadic.SmallF2 (toVecD toVecD_injective)
 
-theorem sN' (y : Nat) (k : Nat → Nat) : CFSG.KC.Loop.strictN y k = k y := by cases y <;> rfl
-
 theorem PR_eq' {g h : J} {a b : ℕ} (hg : PR g a) (hh : PR h b) (e : a = b) : g = h := by
   rw [e] at hg
   exact PR_eq hg hh
@@ -35,7 +34,7 @@ theorem PR_wordFrom {gens : ℕ → J} {mats invs : List Nat} :
     have h1 := PR_mul h (hw l List.mem_cons_self)
     change PR _ (CFSG.KC.Loop.strictN (mulJ c rm acc (letJ one mats invs l))
       (wordFrom c rm one mats invs w))
-    rw [sN', evalW_cons, ← mul_assoc]
+    rw [CFSG.KC.F2W.strictN_eq, evalW_cons, ← mul_assoc]
     exact PR_wordFrom w (fun l' hl' => hw l' (List.mem_cons_of_mem _ hl')) _ _ h1
 
 theorem PR_wordJ {gens : ℕ → J} {mats invs : List Nat} {w : List ℤ}
@@ -503,7 +502,7 @@ theorem cover_step {g : J} {G : ℕ} (hg : PR g G) (hgN : g ∈ Subgroup.normali
     _ = _ := by rw [e, mul_assoc]
 
 theorem Bp_cover : ∀ y ∈ Bp, ∃ i < 60, ∃ r ∈ R0, y = tEl i * r := by
-  refine closure_sub_of_mul
+  refine CFSG.closure_sub_of_mul
     (S := {y : J | ∃ i < 60, ∃ r ∈ R0, y = tEl i * r})
     ⟨0, by norm_num, 1, Subgroup.one_mem _, by rw [tEl_zero', mul_one]⟩ ?_
   rintro _ ⟨i, hi, r, hr, rfl⟩ g hg

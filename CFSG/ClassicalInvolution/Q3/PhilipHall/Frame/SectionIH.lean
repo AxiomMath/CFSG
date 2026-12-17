@@ -3,6 +3,8 @@ module
 public import CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.TightFamily
 public import CFSG.ClassicalInvolution.Q3.PhilipHall.QuaternionBridge.QuotientFamily
 public import CFSG.ClassicalInvolution.Asc77.AscE184Cent
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -63,25 +65,12 @@ section Members
 
 variable {G : Type} [Group G] [Finite G] {Ω : Set (Subgroup G)} {N : Subgroup G}
 
-theorem two_elt {K : Subgroup G} (hK : IsPGroup 2 K) {k : G} (hk : k ∈ K) : ∃ a : ℕ, k ^ 2 ^ a = 1 := by
-  obtain ⟨a, ha⟩ := hK ⟨k, hk⟩
-  exact ⟨a, by simpa using congrArg Subtype.val ha⟩
-
-theorem oddCoreOf_eq_bot_of_isPGroup {K : Subgroup G} (hK : IsPGroup 2 K) : oddCoreOf K = ⊥ := by
-  have h1 : oddCoreOf K ≤ K := Subgroup.map_subtype_le _
-  have h2 := S1916.inf_oddCoreOf_eq_bot hK K
-  rw [eq_bot_iff]
-  intro x hx
-  have : x ∈ K ⊓ oddCoreOf K := ⟨h1 hx, hx⟩
-  rw [h2] at this
-  exact this
-
 theorem commutes_of_twin_pgroup (hΩ : HypOmegaGen Ω) (h2 : ∀ K ∈ Ω, IsPGroup 2 K)
     {K J : Subgroup G} (hK : K ∈ Ω) (hJ : J ∈ Ω) (hne : K ≠ J) {z : G}
     (hzK : IsUniqueInvolution K z) (hzJ : IsUniqueInvolution J z) :
     ∀ k ∈ K, ∀ j ∈ J, k * j = j * k := by
   have h := Sec6Gen.comm_le_oddCore_of_twin hΩ hK hJ hne hzK hzJ
-  rw [oddCoreOf_eq_bot_of_isPGroup (h2 K hK)] at h
+  rw [TL4.E3S3O.oddCoreOf_eq_bot_of_two (h2 K hK)] at h
   intro k hk j hj
   have h3 := h (Subgroup.commutator_mem_commutator hk hj)
   have h1 : ⁅k, j⁆ = 1 := by simpa using h3.1
@@ -138,12 +127,6 @@ theorem exists_conj_member (hΩ : ConjInvariant Ω) (hN : Odd (Nat.card N)) {J :
   have := ht.conj n
   rwa [hnz] at this
 
-theorem isPGroup_zpowers_of_pow {x : G} {a : ℕ} (h : x ^ 2 ^ a = 1) :
-    IsPGroup 2 (Subgroup.zpowers x) := by
-  have hd : orderOf x ∣ 2 ^ a := orderOf_dvd_of_pow_eq_one h
-  obtain ⟨m, -, hm⟩ := (Nat.dvd_prime_pow Nat.prime_two).mp hd
-  exact IsPGroup.of_card (n := m) (by rw [Nat.card_zpowers, hm])
-
 theorem exists_conj_commuting (hN : Odd (Nat.card N)) {z v : G} (hz : z * z = 1)
     (hv : ∃ a : ℕ, v ^ 2 ^ a = 1)
     (hc : QuotientGroup.mk' N v * QuotientGroup.mk' N z =
@@ -154,8 +137,8 @@ theorem exists_conj_commuting (hN : Odd (Nat.card N)) {z v : G} (hz : z * z = 1)
   have hzπ : (π z) ^ 2 ^ 1 = 1 := by
     rw [pow_one, pow_two, ← map_mul, hz, map_one]
   have hvπ : (π v) ^ 2 ^ a = 1 := by rw [← map_pow, ha, map_one]
-  have h2z : IsPGroup 2 (Subgroup.zpowers (π z)) := isPGroup_zpowers_of_pow hzπ
-  have h2v : IsPGroup 2 (Subgroup.zpowers (π v)) := isPGroup_zpowers_of_pow hvπ
+  have h2z : IsPGroup 2 (Subgroup.zpowers (π z)) := ksm_isPGroup_zpowers hzπ
+  have h2v : IsPGroup 2 (Subgroup.zpowers (π v)) := ksm_isPGroup_zpowers hvπ
   have hnorm : Subgroup.zpowers (π z) ≤ Subgroup.normalizer
       ((Subgroup.zpowers (π v) : Subgroup (G ⧸ N)) : Set (G ⧸ N)) := by
     refine Subgroup.zpowers_le.mpr ?_
@@ -171,7 +154,7 @@ theorem exists_conj_commuting (hN : Odd (Nat.card N)) {z v : G} (hz : z * z = 1)
     show π v ∈ Tb
     exact Subgroup.mem_sup_right (Subgroup.mem_zpowers _)
   have hzT : π z ∈ Tb := Subgroup.mem_sup_left (Subgroup.mem_zpowers _)
-  have hv2 : IsPGroup 2 (Subgroup.zpowers v) := isPGroup_zpowers_of_pow ha
+  have hv2 : IsPGroup 2 (Subgroup.zpowers v) := ksm_isPGroup_zpowers ha
   obtain ⟨P, hP, hvP⟩ := IsSylow2In.exists_ge hv2 (Subgroup.zpowers_le.mpr hvT)
   have hmap := Hall196.isSylow2In_map_hom π hP
   have hTmap : T.map π = Tb := Subgroup.map_comap_eq_self_of_surjective
@@ -253,8 +236,8 @@ theorem omega4_quot (hΩ : HypOmegaGen Ω) (h2 : ∀ K ∈ Ω, IsPGroup 2 K) (hN
     obtain ⟨⟨k, hk, rfl⟩, hbJ⟩ := Subgroup.mem_inf.mp hb
     rw [← himg] at hbJ
     obtain ⟨j, hj, hjk⟩ := hbJ
-    have hkj : k = j := eq_of_commute_of_mem hN (two_elt (h2 K hK) hk)
-      (two_elt (h2 _ hJ'Ω) hj) (hcomm k hk j hj) (inv_mul_mem_of_mk_eq hjk.symm)
+    have hkj : k = j := eq_of_commute_of_mem hN (exists_two_pow_eq_one (h2 K hK) hk)
+      (exists_two_pow_eq_one (h2 _ hJ'Ω) hj) (hcomm k hk j hj) (inv_mul_mem_of_mk_eq hjk.symm)
     have hkJ' : k ∈ conjSub n J := hkj ▸ hj
     have hcent : ∀ y ∈ K, ⁅k, y⁆ ∈ oddCoreOf K := by
       intro y hy
@@ -292,7 +275,7 @@ theorem omega5_quot (hΩ : HypOmegaGen Ω) (h2 : ∀ K ∈ Ω, IsPGroup 2 K) (hN
   have hvnc' : ¬ ∀ w ∈ J, v₀ * w = w * v₀ := fun h => hvnc (by
     rintro _ ⟨w, hw, rfl⟩
     rw [← map_mul, ← map_mul, h w hw])
-  obtain ⟨n, hn, hncomm⟩ := exists_conj_commuting hN hz.sq (two_elt (h2 J hJ) hv₀J)
+  obtain ⟨n, hn, hncomm⟩ := exists_conj_commuting hN hz.sq (exists_two_pow_eq_one (h2 J hJ) hv₀J)
     (by rw [← hzb']; exact hcomm)
   have himg := map_conjSub_of_mem hn K
   have hne' : conjSub n K ≠ J := fun h => hne (by rw [← himg, h])
@@ -331,7 +314,7 @@ theorem le_of_map_le_of_commute (hN : Odd (Nat.card N)) {K J : Subgroup G} (hK :
     (hle : K.map (QuotientGroup.mk' N) ≤ J.map (QuotientGroup.mk' N)) : K ≤ J := by
   intro k hk
   obtain ⟨j, hj, hjk⟩ := hle (Subgroup.mem_map_of_mem _ hk)
-  have hkj : k = j := eq_of_commute_of_mem hN (two_elt hK hk) (two_elt hJ hj) (hc k hk j hj)
+  have hkj : k = j := eq_of_commute_of_mem hN (exists_two_pow_eq_one hK hk) (exists_two_pow_eq_one hJ hj) (hc k hk j hj)
     (inv_mul_mem_of_mk_eq hjk.symm)
   exact hkj ▸ hj
 
@@ -454,7 +437,7 @@ theorem exists_conj_normalized (hN : Odd (Nat.card N)) {U K : Subgroup G} (hU : 
     exact Subgroup.mem_normalizer_iff.mp (hUn u hu) (π x)
   have hBn : D ⊔ U ≤ Subgroup.normalizer (D : Set G) := sup_le Subgroup.le_normalizer hUD
   obtain ⟨P, hP, hUP⟩ := IsSylow2In.exists_ge hU (le_sup_right : U ≤ D ⊔ U)
-  have hPD : IsSylow2In (P ⊓ D) D := isSylow2In_inf_of_le_normalizer hP le_sup_left hBn
+  have hPD : IsSylow2In (P ⊓ D) D := Sec7.isSylow2In_inf_of_normal hP le_sup_left hBn
   obtain ⟨V', hV', hKV'⟩ := IsSylow2In.exists_ge (hK) hKD
   have hcardV : Nat.card ↥(P ⊓ D) = Nat.card V' := hPD.natCard_eq hV'
   have hV2 : IsPGroup 2 ↥(P ⊓ D) := hPD.2.1
@@ -482,7 +465,7 @@ theorem exists_conj_normalized (hN : Odd (Nat.card N)) {U K : Subgroup G} (hU : 
     have : x = k * (k⁻¹ * x) := by group
     rw [this]
     exact Subgroup.mul_mem _ (Subgroup.mem_sup_right hk) (Subgroup.mem_sup_left hnx)
-  obtain ⟨n, hn, hnK⟩ := Q3T7M.CentQ.exists_conjSub_of_le_sup_odd hKnorm hN hKN hK hV2
+  obtain ⟨n, hn, hnK⟩ := T7FU.CentQ.exists_conjSub_of_le_sup_odd hKnorm hN hKN hK hV2
     (le_antisymm hle1 hle2) hVle
   refine ⟨n, hn, fun u hu => ?_⟩
   rw [hnK, Subgroup.mem_normalizer_iff]
@@ -552,10 +535,6 @@ section Datum
 
 variable {Y : Type} [Group Y]
 
-theorem tightCore_eq_self_of_isPGroup {R : Subgroup Y} (hR : IsPGroup 2 R) : tightCore R = R := by
-  refine le_antisymm (tightCore_le R) fun x hx => ?_
-  exact Subgroup.subset_closure ⟨hx, hR.to_le (Subgroup.zpowers_le.mpr hx)⟩
-
 theorem sylow_eq_top {R : Subgroup Y} (hR : IsPGroup 2 R) (S : Sylow 2 R) :
     (S : Subgroup R) = ⊤ := by
   have h : IsPGroup 2 (⊤ : Subgroup R) := hR.of_equiv Subgroup.topEquiv.symm
@@ -610,7 +589,7 @@ theorem aEmpty_restrictFamily {Ω : Set (Subgroup G)} (hΩ : HypOmegaGen Ω)
     (hKX : K ≤ X) (hA : AEmpty Ω K) : AEmpty (restrictFamily P X) (K.subgroupOf X) := by
   intro J' hJ'star hJ'nbr zK' zJ' hzK' hzJ'
   set J : Subgroup G := J'.map X.subtype with hJdef
-  have hJ'eq : J.subgroupOf X = J' := subgroupOf_map_subtype' J'
+  have hJ'eq : J.subgroupOf X = J' := EvenSporadicStandard.TwoFi22.DS81.Reifart.subgroupOf_map_subtype_eq J'
   have hJX : J ≤ X := Subgroup.map_subtype_le J'
   have hJP : J ∈ P := mem_restrictFamily_iff.mp hJ'star.1
   have hstarP : J ∈ omegaStarNbr P K := omegaStarNbr_of_restrict hKX hJX (by rwa [hJ'eq])
@@ -638,7 +617,7 @@ theorem aEmpty_restrictFamily {Ω : Set (Subgroup G)} (hΩ : HypOmegaGen Ω)
   obtain ⟨g, hg, hgK⟩ := hA J hstar hnbr _ _ hzK hzJ
   set Z' : Subgroup X := Subgroup.closure ({zK', zJ'} : Set X) with hZ'
   have hZ : Z'.map X.subtype = Subgroup.closure ({(zK' : G), (zJ' : G)} : Set G) :=
-    map_closure_pair_subtype zK' zJ'
+    map_closure_pair zK' zJ'
   have hZX : Subgroup.closure ({(zK' : G), (zJ' : G)} : Set G) ≤ X := by
     rw [← hZ]; exact Subgroup.map_subtype_le _
   have hgX : g ∈ X := by
@@ -654,7 +633,7 @@ theorem aEmpty_restrictFamily {Ω : Set (Subgroup G)} (hΩ : HypOmegaGen Ω)
     rw [Subgroup.mem_subgroupOf, Subgroup.mem_inf] at hx
     refine Subgroup.mem_inf.mpr ⟨Subgroup.mem_subgroupOf.mpr hx.1, ?_⟩
     have := (mem_normalizer_subgroupOf_iff hZX).mp hx.2
-    rwa [← hZ, subgroupOf_map_subtype'] at this
+    rwa [← hZ, EvenSporadicStandard.TwoFi22.DS81.Reifart.subgroupOf_map_subtype_eq] at this
   have hAX : K ⊓ Subgroup.normalizer ((Subgroup.closure ({(zK' : G), (zJ' : G)} : Set G) :
       Subgroup G) : Set G) ≤ X := inf_le_left.trans hKX
   have hBX : J ⊓ Subgroup.normalizer ((Subgroup.closure ({(zK' : G), (zJ' : G)} : Set G) :
@@ -742,7 +721,7 @@ theorem hasTwin_secImage_iff {Ω : Set (Subgroup G)} (hΩ : HypOmegaGen Ω)
       (classicalInvolutionOddCore ↥X) = CoreAssembly.conjClass (secImage X J) :=
     image_conjClass (N := classicalInvolutionOddCore ↥X) (J.subgroupOf X)
   have htc : tightCore (secImage X J) = secImage X J :=
-    tightCore_eq_self_of_isPGroup ((h2 J hJ).comap_subtype.map _)
+    TA3.tightCore_eq_of_pGroup ((h2 J hJ).comap_subtype.map _)
   have hmemJ := CoreAssembly.mem_conjClass_self (J.subgroupOf X)
   unfold HasTwin
   rw [htc]

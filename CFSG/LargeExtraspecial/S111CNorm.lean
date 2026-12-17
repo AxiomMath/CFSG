@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LargeExtraspecial.S111CKbar
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
 
 public section
 
@@ -12,18 +13,6 @@ namespace CFSG.LargeExtraspecial.S11
 open Subgroup CFSG.LargeExtraspecial.S4
 
 variable {G : Type*} [Group G] [Finite G] {S : Setting G} {g : G} {A : Subgroup G}
-
-omit [Finite G] in
-theorem map_conj_inv_eq {h : G} (hAh : A.map (MulAut.conj h).toMonoidHom = A) :
-    A.map (MulAut.conj h⁻¹).toMonoidHom = A := by
-  have e := map_conj_inv_map_conj A h
-  rwa [hAh] at e
-
-omit [Finite G] in
-theorem conj_mem_of_map_eq {h x : G} (hAh : A.map (MulAut.conj h).toMonoidHom = A)
-    (hx : x ∈ A) : h * x * h⁻¹ ∈ A := by
-  rw [← hAh, mem_map_conj_iff]
-  simpa [mul_assoc] using hx
 
 theorem ρ_apply_mem_clSub {m : S.M} (hAm : A.map (MulAut.conj (m : G)).toMonoidHom = A)
     {v : S.Qt} (hv : v ∈ S.clSub A) :
@@ -37,7 +26,7 @@ theorem mem_normalizer_ptFix_clSub {m : S.M}
     S.ρ m ∈ normalizer (ptFix S (S.clSub A) : Set S.O) := by
   refine mem_normalizer_ptFix (fun w hw => ρ_apply_mem_clSub hAm hw) fun w hw => ?_
   rw [← map_inv]
-  exact ρ_apply_mem_clSub (m := m⁻¹) (by rw [coe_inv]; exact map_conj_inv_eq hAm) hw
+  exact ρ_apply_mem_clSub (m := m⁻¹) (by rw [coe_inv]; exact pa450010_map_conj_inv hAm) hw
 
 theorem map_Kbar {m : S.M} (hAm : A.map (MulAut.conj (m : G)).toMonoidHom = A) (k : G) :
     (Kbar S A k).map (MulAut.conj (S.ρ m)).toMonoidHom = Kbar S A ((m : G) * k) := by

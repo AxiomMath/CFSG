@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.StandardType.GGTwoNodeSmallNineDepModel9mAux
 public import CFSG.LocalAnalysis.StandardType.GGTwoNodeSmallModel
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -9,7 +10,7 @@ namespace CFSG.TwoNodeSmall
 
 attribute [-instance] instAddCommGroupOfIsSimpleAddGroupOfIsNilpotent
 
-private theorem pk5_main {V : Type} [AddCommGroup V] [Module (ZMod 3) V] (h : Fin 8 → V)
+public theorem pk5_main {V : Type} [AddCommGroup V] [Module (ZMod 3) V] (h : Fin 8 → V)
     (α : Fin 8 → Module.Dual (ZMod 3) V) (x : V) (u : Fin 8 → ZMod 3)
     (C : NineDepChart 9 h α x u) (hfix : ∀ v : V, (∀ i, α i v = 0) → v ∈ Submodule.span (ZMod 3) {x})
     (ha : V) (αa : Module.Dual (ZMod 3) V) (hha : αa ha = 2)
@@ -255,16 +256,16 @@ private theorem pk5_main {V : Type} [AddCommGroup V] [Module (ZMod 3) V] (h : Fi
   have hE'h (i : Fin 8) : E' (h i) = P.vec (hvec8 i.val ++ [0]) := by
     rw [hE']
     have hi8 : E (h i) 8 = 0 := by
-      rw [C.h_eq i 8, List.getD_eq_default (hvec8 i) 0 (by simp [pk5_hvec8_length])]
+      rw [C.h_eq i 8, List.getD_eq_default (hvec8 i) 0 (by simp [pk4_hvec8_length])]
       simp
     rw [pk5_T_fix du mvT (E (h i)) hi8]
     funext j
     revert j
     refine Fin.lastCases ?_ ?_
-    · rw [hPvec_last (hvec8 i.val) (pk5_hvec8_length i.val) 0]
+    · rw [hPvec_last (hvec8 i.val) (pk4_hvec8_length i.val) 0]
       exact hi8
     · intro k
-      rw [hPvec8 (hvec8 i.val) (pk5_hvec8_length i.val) 0 k, C.h_eq i (Fin.castSucc k)]
+      rw [hPvec8 (hvec8 i.val) (pk4_hvec8_length i.val) 0 k, C.h_eq i (Fin.castSucc k)]
       rfl
   have hα_f (i : Fin 8) : ∀ j : Fin 9, α i (E'.symm (Pi.single j (1 : ZMod 3)))
       = P.vec (alpha8 i.val ++ [if i.val = 0 then 1 else 0]) j := by
@@ -308,7 +309,7 @@ private theorem pk5_main {V : Type} [AddCommGroup V] [Module (ZMod 3) V] (h : Fi
       have hlt : jj.1 < s + 6 := by omega
       have hj1lt8 : jj.1 < 8 := by omega
       have hsub : jj.1 - s = jj.2 := by omega
-      apply pk5_natCast3_inj
+      apply rc_cast_inj
       · rw [dotv]; exact Nat.mod_lt _ (by norm_num)
       · split
         · exact ho1
@@ -345,7 +346,7 @@ private theorem pk5_main {V : Type} [AddCommGroup V] [Module (ZMod 3) V] (h : Fi
       have hlt : jj.1 < s + 6 := by omega
       have hj1lt8 : jj.1 < 8 := by omega
       have hsub : jj.1 - s = jj.2 := by omega
-      apply pk5_natCast3_inj
+      apply rc_cast_inj
       · rw [dotv]; exact Nat.mod_lt _ (by norm_num)
       · split
         · exact ho2
@@ -358,16 +359,16 @@ private theorem pk5_main {V : Type} [AddCommGroup V] [Module (ZMod 3) V] (h : Fi
           intro i _
           by_cases hi : i.val < 8
           · rw [List.getD_append fa [0] 0 i.val (by simpa [fa_len] using hi),
-              List.getD_append (hvec8 jj.1) [0] 0 i.val (by simpa [pk5_hvec8_length] using hi)]
+              List.getD_append (hvec8 jj.1) [0] 0 i.val (by simpa [pk4_hvec8_length] using hi)]
           · have hi8 : i.val = 8 := by
               have h9 : i.val < 9 := i.isLt
               omega
             rw [hi8, List.getD_eq_default fa 0 (by simp [fa_len]),
-              List.getD_eq_default (hvec8 jj.1) 0 (by simp [pk5_hvec8_length]),
+              List.getD_eq_default (hvec8 jj.1) 0 (by simp [pk4_hvec8_length]),
               List.getD_append_right fa [0] 0 8 (by simp [fa_len]),
-              List.getD_append_right (hvec8 jj.1) [0] 0 8 (by simp [pk5_hvec8_length])]
+              List.getD_append_right (hvec8 jj.1) [0] 0 8 (by simp [pk4_hvec8_length])]
             simp
-        rw [pk5_dotv_cast fa (hvec8 jj.1) fa_len (pk5_hvec8_length jj.1), hsum_dot,
+        rw [pk5_dotv_cast fa (hvec8 jj.1) fa_len (pk4_hvec8_length jj.1), hsum_dot,
           ← hsub, ← hA ⟨jj.1, hj1lt8⟩ hle hlt]
         exact (pk5_dual_expand E' αa (P.vec (fa ++ [0])) hαa_f (h ⟨jj.1, hj1lt8⟩)).symm
     · intro hcontra
@@ -384,7 +385,7 @@ private theorem pk5_main {V : Type} [AddCommGroup V] [Module (ZMod 3) V] (h : Fi
       apply hx
       rw [← ZMod.natCast_zmod_val (αa x), hcontra]
       simp
-    · apply pk5_natCast3_inj
+    · apply rc_cast_inj
       · rw [dotv]; exact Nat.mod_lt _ (by norm_num)
       · norm_num
       · rw [pk5_dotv_cast fa hb fa_len hb_len]
@@ -424,19 +425,5 @@ private theorem pk5_main {V : Type} [AddCommGroup V] [Module (ZMod 3) V] (h : Fi
     · intro w
       rw [hPg8]
       exact pk5_dual_expand E' αa (P.vec (fa ++ [0])) hαa_f w
-
-theorem ninedep_model_9m {V : Type} [AddCommGroup V] [Module (ZMod 3) V] (h : Fin 8 → V)
-    (α : Fin 8 → Module.Dual (ZMod 3) V) (x : V) (u : Fin 8 → ZMod 3)
-    (C : NineDepChart 9 h α x u) (hfix : ∀ v : V, (∀ i, α i v = 0) → v ∈ Submodule.span (ZMod 3) {x})
-    (ha : V) (αa : Module.Dual (ZMod 3) V) (hha : αa ha = 2)
-    (hx : αa x ≠ 0) (hM : C.e ha 8 = 0) (s : ℕ) (hs : s ≤ 2) (o : ℕ × ℕ × ℕ) (ho : o ∈ kopts ())
-    (hH : ∀ j : Fin 8, s ≤ (j : ℕ) → (j : ℕ) < s + 6 →
-      α j ha = (((if (j : ℕ) - s = o.1 then o.2.1 else 0 : ℕ)) : ZMod 3))
-    (hA : ∀ j : Fin 8, s ≤ (j : ℕ) → (j : ℕ) < s + 6 →
-      αa (h j) = (((if (j : ℕ) - s = o.1 then o.2.2 else 0 : ℕ)) : ZMod 3)) :
-    ∃ (nF : ℕ) (gens : List Refl) (x' : Vec) (b : ℕ),
-      (⟨3, 9, nF, gens, x', b⟩ : Pt) ∈ pts9m () ∧
-      ∃ e : V ≃ₗ[ZMod 3] (Fin 9 → ZMod 3), (⟨3, 9, nF, gens, x', b⟩ : Pt).Models e h α x ha αa :=
-  pk5_main h α x u C hfix ha αa hha hx hM s hs o ho hH hA
 
 end CFSG.TwoNodeSmall

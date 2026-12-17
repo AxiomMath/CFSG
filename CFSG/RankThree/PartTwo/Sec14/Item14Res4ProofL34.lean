@@ -8,6 +8,10 @@ import CFSG.RankThree.PartTwo.Sec13.Item131Facts
 import CFSG.RankThree.PartTwo.Sec4.Item424ProofInnerBar
 import CFSG.RankThree.PartTwo.Sec4.Census.Lift46
 import CFSG.Quasithin.EmptyFaithful.S1422Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Mathlib.FieldTheory.Finite.GaloisField
+import CFSG.Shared.Mathlib.Algebra.Group.End
 
 public section
 
@@ -137,17 +141,11 @@ omit [Group Γ] in
 theorem le_normalizer_of_le_of_le_normalizer {Γ : Type*} [Group Γ] {T W : Subgroup Γ}
     (hTW : T ≤ W) (hWT : W ≤ Subgroup.normalizer (T : Set Γ)) :
     T ≤ Subgroup.normalizer (W : Set Γ) := by
-  refine Item148PtRes2.le_normalizer_of_conj_mem' fun t ht w hw => ?_
+  refine le_normalizer_of_forall_conj fun t ht w hw => ?_
   have h1 : w * t⁻¹ * w⁻¹ ∈ T := (Subgroup.mem_normalizer_iff.mp (hWT hw) _).mp (inv_mem ht)
   have e : t * w * t⁻¹ = (t * (w * t⁻¹ * w⁻¹)) * w := by group
   rw [e]
   exact W.mul_mem (hTW (T.mul_mem ht h1)) hw
-
-theorem mem_normalizer_sup {H K : Subgroup Γ} {g : Γ} (hH : g ∈ Subgroup.normalizer (H : Set Γ))
-    (hK : g ∈ Subgroup.normalizer (K : Set Γ)) :
-    g ∈ Subgroup.normalizer ((H ⊔ K : Subgroup Γ) : Set Γ) := by
-  rw [Subgroup.mem_normalizer_iff_map_conj_eq, Subgroup.map_sup,
-    Subgroup.mem_normalizer_iff_map_conj_eq.mp hH, Subgroup.mem_normalizer_iff_map_conj_eq.mp hK]
 
 end Generic
 
@@ -220,20 +218,6 @@ section Kernel
 variable {G : Type} [Group G] [Finite G]
 
 omit [Finite G] in
-theorem exists_eq_mul_zpow_of_mem_sup {B : Subgroup G} {c : G} (h : ∀ β ∈ B, β * c = c * β)
-    {a : G} (ha : a ∈ B ⊔ Subgroup.zpowers c) : ∃ β ∈ B, ∃ j : ℤ, a = β * c ^ j := by
-  have hDN : Subgroup.zpowers c ≤ Subgroup.normalizer (B : Set G) := by
-    rw [Subgroup.zpowers_le]
-    exact Subgroup.centralizer_le_normalizer _
-      (Subgroup.mem_centralizer_iff.mpr fun g hg => h g hg)
-  rw [sup_comm, ← SetLike.mem_coe,
-    Subgroup.coe_mul_of_left_le_normalizer_right (Subgroup.zpowers c) B hDN] at ha
-  obtain ⟨w, hw, u, hu, rfl⟩ := ha
-  obtain ⟨j, rfl⟩ := Subgroup.mem_zpowers_iff.mp hw
-  have hcu : Commute u c := h u hu
-  exact ⟨u, hu, j, (hcu.zpow_right j).eq.symm⟩
-
-omit [Finite G] in
 theorem commutator_mem_theta_of_mem {A L : Subgroup G} {c : G}
     (hAc : A = Subgroup.zpowers c ⊔ (A ⊓ L)) (hAab : ∀ x ∈ A, ∀ y ∈ A, x * y = y * x)
     (hcA : c ∈ A) {g : G} (hgc : g ∈ Subgroup.centralizer ({c} : Set G))
@@ -266,7 +250,7 @@ theorem mem_pPrimeCoreOf_of_mem_thetaQuotCentralizer {A L : Subgroup G} {c : G}
   set θL := inSubgroup (aschbacherSolvableCore 3) L with hθL
   set X := pPrimeCoreOf 3 (Subgroup.centralizer (A : Set G)) with hX
   have : (aschbacherSolvableCore 3 ↥L).Characteristic :=
-    Sec4.aschbacherSolvableCore_characteristic _
+    Ronan148B.PS.theta_characteristic _
   obtain ⟨-, -, hθ3, -⟩ :=
     solvable_prime_complement_core_characterization (H := ↥L) Nat.prime_three
   have hθL3 : ¬ 3 ∣ Nat.card θL := by
@@ -274,7 +258,7 @@ theorem mem_pPrimeCoreOf_of_mem_thetaQuotCentralizer {A L : Subgroup G} {c : G}
     exact hθ3
   have hθLL : θL ≤ L := Subgroup.map_subtype_le _
   have hCθ : C ≤ Subgroup.normalizer (θL : Set G) :=
-    hCN.trans (CFSG.LieType.BorelTits.normalizer_le_normalizer_map_of_characteristic _)
+    hCN.trans (Holt.General.NoRelevant.normalizer_le_normalizer_map _)
   have hLθ : L ≤ Subgroup.normalizer (θL : Set G) := hLc.trans hCθ
   have hAC : A ≤ C := fun x hx => Subgroup.mem_centralizer_singleton_iff.mpr (hAab x hx c hcA)
   set N := C ⊓ Sec4.thetaQuotCentralizer L with hN
@@ -295,7 +279,7 @@ theorem mem_pPrimeCoreOf_of_mem_thetaQuotCentralizer {A L : Subgroup G} {c : G}
     exact θL.mul_mem ht h1
   have hNθ : N ≤ Subgroup.normalizer (θL : Set G) := inf_le_left.trans hCθ
   have hCNN : C ≤ Subgroup.normalizer (N : Set G) := by
-    refine Item148PtRes2.le_normalizer_of_conj_mem' fun g hg n hn => ?_
+    refine le_normalizer_of_forall_conj fun g hg n hn => ?_
     obtain ⟨hnC, hn'⟩ := (hmemN n).mp hn
     refine (hmemN _).mpr ⟨C.mul_mem (C.mul_mem hg hnC) (C.inv_mem hg), fun l hl => ?_⟩
     have hl' : g⁻¹ * l * g⁻¹⁻¹ ∈ L :=
@@ -325,7 +309,7 @@ theorem mem_pPrimeCoreOf_of_mem_thetaQuotCentralizer {A L : Subgroup G} {c : G}
       rwa [mul_inv_cancel_left] at h1
     have hmD : m ∈ D := ⟨hmN, hmA⟩
     have hmW : m ∈ Subgroup.normalizer (W : Set G) :=
-      mem_normalizer_sup (le_normalizer_pPrimeCoreOf 3 D hmD) (hNθ hmN)
+      mem_normalizer_sup' (le_normalizer_pPrimeCoreOf 3 D hmD) (hNθ hmN)
     have ht : m⁻¹ * n ∈ θL := by
       have h1 := θL.inv_mem hm
       rwa [mul_inv_rev, inv_inv] at h1
@@ -349,7 +333,7 @@ theorem mem_pPrimeCoreOf_of_mem_thetaQuotCentralizer {A L : Subgroup G} {c : G}
   have hvD : v ∈ D := ⟨⟨hvC, hvN⟩, pPrimeCoreOf_le 3 _ hvX⟩
   have hXD : X ⊓ D ≤ pPrimeCoreOf 3 D := by
     refine le_pPrimeCoreOf inf_le_right ?_ ?_
-    · refine Item148PtRes2.le_normalizer_of_conj_mem' fun g hg y hy => ⟨?_, ?_⟩
+    · refine le_normalizer_of_forall_conj fun g hg y hy => ⟨?_, ?_⟩
       · exact (Subgroup.mem_normalizer_iff.mp
           ((le_normalizer_pPrimeCoreOf 3 (Subgroup.centralizer (A : Set G))) hg.2) y).mp hy.1
       · exact D.mul_mem (D.mul_mem hg hy.2) (D.inv_mem hg)
@@ -389,7 +373,7 @@ theorem pPrimeCoreOf_le_thetaQuotCentralizer {A L : Subgroup G} {c : G}
     exact h1.trans (Subgroup.card_dvd_of_le inf_le_left)
   have hEY : E ≤ Subgroup.normalizer (Y : Set (↥L ⧸ θ)) := by
     refine (Subgroup.map_mono ?_).trans (Subgroup.le_normalizer_map _)
-    refine Item148PtRes2.le_normalizer_of_conj_mem' fun e he y hy => ?_
+    refine le_normalizer_of_forall_conj fun e he y hy => ?_
     rw [Subgroup.mem_subgroupOf] at he hy ⊢
     refine ⟨(Subgroup.mem_normalizer_iff.mp (hCOc (hAC he.1)) _).mp hy.1, ?_⟩
     exact L.mul_mem (L.mul_mem e.2 y.2) (L.inv_mem e.2)
@@ -425,7 +409,7 @@ theorem thetaCent_props (b : Q) :
           Subgroup Q) : Set Q) := by
   set Cb := Subgroup.centralizer ({b} : Set Q)
   have : (aschbacherSolvableCore 3 ↥Cb).Characteristic :=
-    Sec4.aschbacherSolvableCore_characteristic _
+    Ronan148B.PS.theta_characteristic _
   obtain ⟨hs, -, h3, -⟩ :=
     solvable_prime_complement_core_characterization (H := ↥Cb) Nat.prime_three
   refine ⟨?_, ?_, ?_⟩
@@ -433,7 +417,7 @@ theorem thetaCent_props (b : Q) :
   · rw [inSubgroup, Subgroup.card_map_of_injective Cb.subtype_injective]
     exact h3
   · exact Subgroup.le_normalizer.trans
-      (CFSG.LieType.BorelTits.normalizer_le_normalizer_map_of_characteristic _)
+      (Holt.General.NoRelevant.normalizer_le_normalizer_map _)
 
 theorem thetaAlpha_le_of_le {Ñ Θ B : Subgroup Q} [Ñ.Normal] [Θ.Normal] (hΘN : Θ ≤ Ñ)
     (hΘs : Group.IsSolvable Θ) (hΘ3 : ¬ 3 ∣ Nat.card Θ) (hB3 : ∀ β ∈ B, β ^ 3 = 1)
@@ -445,7 +429,7 @@ theorem thetaAlpha_le_of_le {Ñ Θ B : Subgroup Q} [Ñ.Normal] [Θ.Normal] (hΘN
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
   set M := inSubgroup (aschbacherSolvableCore 3) Ñ with hM
   have : (aschbacherSolvableCore 3 ↥Ñ).Characteristic :=
-    Sec4.aschbacherSolvableCore_characteristic _
+    Ronan148B.PS.theta_characteristic _
   obtain ⟨hθNs, -, hθN3, -⟩ :=
     solvable_prime_complement_core_characterization (H := ↥Ñ) Nat.prime_three
   obtain ⟨-, -, -, hθQmax, -⟩ :=
@@ -453,7 +437,7 @@ theorem thetaAlpha_le_of_le {Ñ Θ B : Subgroup Q} [Ñ.Normal] [Θ.Normal] (hΘN
   have hMQ : M ≤ aschbacherSolvableCore 3 Q := by
     refine hθQmax M ?_ ?_ ?_
     · rw [← Subgroup.normalizer_eq_top_iff, eq_top_iff, ← Subgroup.normalizer_eq_top Ñ]
-      exact CFSG.LieType.BorelTits.normalizer_le_normalizer_map_of_characteristic _
+      exact Holt.General.NoRelevant.normalizer_le_normalizer_map _
     · exact Group.isSolvable_of_surjective (MonoidHom.subgroupMap_surjective Ñ.subtype _)
     · rw [hM, inSubgroup, Subgroup.card_map_of_injective Ñ.subtype_injective]
       exact hθN3
@@ -481,7 +465,7 @@ theorem thetaAlpha_le_of_le {Ñ Θ B : Subgroup Q} [Ñ.Normal] [Θ.Normal] (hΘN
         rw [Subgroup.mem_centralizer_singleton_iff]
         exact (Subgroup.mem_centralizer_iff.mp hmc b (Subgroup.mem_zpowers b)).symm
       have hmW : m ∈ Subgroup.normalizer (W : Set Q) :=
-        mem_normalizer_sup (hCbT hmCb) (hΘnorm ⊤ (Subgroup.mem_top m))
+        mem_normalizer_sup' (hCbT hmCb) (hΘnorm ⊤ (Subgroup.mem_top m))
       have ht : m⁻¹ * n ∈ Θ := by
         have h1 := Θ.inv_mem hm
         rwa [mul_inv_rev, inv_inv] at h1
@@ -534,23 +518,6 @@ section Lower
 
 variable {G : Type} [Group G] [Finite G]
 
-theorem inSubgroup_le_thetaQuotCentralizer (L : Subgroup G) :
-    inSubgroup (aschbacherSolvableCore 3) L ≤ Sec4.thetaQuotCentralizer L := by
-  have : (aschbacherSolvableCore 3 ↥L).Characteristic :=
-    Sec4.aschbacherSolvableCore_characteristic _
-  have hLθ : L ≤ Subgroup.normalizer ((inSubgroup (aschbacherSolvableCore 3) L : Subgroup G) :
-      Set G) :=
-    Subgroup.le_normalizer.trans
-      (CFSG.LieType.BorelTits.normalizer_le_normalizer_map_of_characteristic _)
-  intro t ht
-  have htL : t ∈ L := Subgroup.map_subtype_le _ ht
-  refine (mem_thetaQuotCentralizer_iff' (Subgroup.le_normalizer htL)).mpr fun l hl => ?_
-  have h1 : l * t⁻¹ * l⁻¹ ∈ inSubgroup (aschbacherSolvableCore 3) L :=
-    (Subgroup.mem_normalizer_iff.mp (hLθ hl) _).mp (inv_mem ht)
-  have e : t * l * t⁻¹ * l⁻¹ = t * (l * t⁻¹ * l⁻¹) := by group
-  rw [e]
-  exact mul_mem ht h1
-
 theorem exists_mem_not_mem_thetaQuotCentralizer {A L : Subgroup G} {c : G} (hcA : c ∈ A)
     (hc3 : c ^ 3 = 1) (hLc : L ≤ Subgroup.centralizer ({c} : Set G))
     (hCN : Subgroup.centralizer ({c} : Set G) ≤ Subgroup.normalizer (L : Set G))
@@ -570,7 +537,7 @@ theorem exists_mem_not_mem_thetaQuotCentralizer {A L : Subgroup G} {c : G} (hcA 
   set C := Subgroup.centralizer ({c} : Set G) with hC
   set θL := inSubgroup (aschbacherSolvableCore 3) L with hθL
   have : (aschbacherSolvableCore 3 ↥L).Characteristic :=
-    Sec4.aschbacherSolvableCore_characteristic _
+    Ronan148B.PS.theta_characteristic _
   obtain ⟨hθs, -, hθ3, -⟩ :=
     solvable_prime_complement_core_characterization (H := ↥L) Nat.prime_three
   have hθL3 : ¬ 3 ∣ Nat.card θL := by
@@ -579,7 +546,7 @@ theorem exists_mem_not_mem_thetaQuotCentralizer {A L : Subgroup G} {c : G} (hcA 
   have hθLL : θL ≤ L := Subgroup.map_subtype_le _
   have hθLC : θL ≤ C := hθLL.trans hLc
   have hCθ : C ≤ Subgroup.normalizer (θL : Set G) :=
-    hCN.trans (CFSG.LieType.BorelTits.normalizer_le_normalizer_map_of_characteristic _)
+    hCN.trans (Holt.General.NoRelevant.normalizer_le_normalizer_map _)
   have hAC : A ≤ C := fun x hx => Subgroup.mem_centralizer_singleton_iff.mpr (hAab x hx c hcA)
   have hcC : c ∈ C := hAC hcA
   have hA3 : IsPGroup 3 A := fun a => ⟨1, Subtype.ext (by simpa using hAexp a a.2)⟩
@@ -616,7 +583,7 @@ theorem exists_mem_not_mem_thetaQuotCentralizer {A L : Subgroup G} {c : G} (hcA 
   have hΘN : Θ ≤ Ñ := by
     rintro _ ⟨t, ht, rfl⟩
     rw [MonoidHom.mem_ker, hρQπ, hρC1]
-    exact inSubgroup_le_thetaQuotCentralizer L (Subgroup.mem_subgroupOf.mp ht)
+    exact RonanStep131b.s1gen_theta_le_quot L (Subgroup.mem_subgroupOf.mp ht)
   have hΘs : Group.IsSolvable Θ := by
     have : Group.IsSolvable (θL.subgroupOf C) := by
       have : Group.IsSolvable θL :=
@@ -727,7 +694,7 @@ theorem exists_mem_not_mem_thetaQuotCentralizer {A L : Subgroup G} {c : G} (hcA 
       have hfix : ρQ t e = e :=
         KFacts.L34.forall_apply_eq_of_invariant hk hE9 hR3 hER ⟨t, ht, rfl⟩ he
       rw [commutatorElement_def, map_mul, map_mul, map_mul, map_inv, map_inv, hβe,
-        KFacts.mul_mulAutConj_mul_inv, hfix, mul_inv_cancel]
+        Fischer.mul_conj_mul_inv, hfix, mul_inv_cancel]
     have hcent : T ⊓ Subgroup.centralizer (B : Set (↥C ⧸ centralLine c)) ≤ Ñ := by
       rintro y ⟨hyT, hyB⟩
       rw [MonoidHom.mem_ker]
@@ -781,7 +748,7 @@ theorem step142L34Index : Step142L34Index := by
   obtain ⟨hS, hZS⟩ := isPerfect_center_projSL 2 2 (by norm_num) (by norm_num)
   obtain ⟨hcL, h9, -, ⟨ψ₀⟩⟩ := facts_of_prod hD hS hZS φ
   have hAc := Item148PtRes2.eq_zpowers_sup_of_card hD hcL h9
-  have hk := KFacts.L34.card_galoisField_two_two
+  have hk := card_galoisField_two_two
   set ψ := ψ₀.trans (KFacts.L34.projSLEquivProjectiveSL 3 (GaloisField 2 2)) with hψ
   have h3L : 3 ∣ Nat.card L :=
     three_dvd_card_of_types148 (h.chosen136.2 c hD.zpowers_mem_omegaA L hD.mem_lA).1
@@ -801,12 +768,12 @@ theorem step142L34Index : Step142L34Index := by
   set X := pPrimeCoreOf 3 (Subgroup.centralizer (A : Set G)) with hX
   have hXA : X ≤ Subgroup.centralizer (A : Set G) := pPrimeCoreOf_le 3 _
   have hXC : X ≤ C := hXA.trans (Subgroup.centralizer_le (Set.singleton_subset_iff.mpr hcA))
-  have hCH : C ≤ H := centralizer_singleton_le_normalizer_zpowers c
+  have hCH : C ≤ H := ggCentralizer_le_normalizer_zpowers c
   have hXO : X ≤ Subgroup.normalizer (O : Set G) :=
     (hXC.trans hCH).trans (le_normalizer_pPrimeCoreOf 3 H)
   have hOC : O ⊓ C ≤ pPrimeCoreOf 3 C := by
     refine le_pPrimeCoreOf inf_le_right ?_ ?_
-    · refine Item148PtRes2.le_normalizer_of_conj_mem' fun g hg y hy => ⟨?_, ?_⟩
+    · refine le_normalizer_of_forall_conj fun g hg y hy => ⟨?_, ?_⟩
       · exact (Subgroup.mem_normalizer_iff.mp ((le_normalizer_pPrimeCoreOf 3 H) (hCH hg)) y).mp
           hy.1
       · exact C.mul_mem (C.mul_mem hg hy.2) (C.inv_mem hg)

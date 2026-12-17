@@ -3,6 +3,7 @@ module
 public import CFSG.ClassicalInvolution.Q3.Q3CHS2Tri
 public import CFSG.ClassicalInvolution.Q3.Q3AMDB01
 public import CFSG.ClassicalInvolution.Q3.Q3AMDBStmt
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
 
 public section
 
@@ -82,7 +83,7 @@ theorem PspSetting.stronglyClosed_of_le_sylow [IsSimpleGroup G] {Ω : Set (Subgr
     rw [e] at hg ⊢
     exact hconj _ hg
   intro a ha g hg
-  rcases Q3CH.mem_closure_pair hz2 ht2 hzt ha with rfl | rfl | rfl | rfl
+  rcases mem_closure_pair_of_comm hz2 ht2 hzt ha with rfl | rfl | rfl | rfl
   · rw [mul_one, inv_mul_cancel]
     exact Subgroup.one_mem _
   · exact hconj' hstd.stand.mem hstd.hz g hg

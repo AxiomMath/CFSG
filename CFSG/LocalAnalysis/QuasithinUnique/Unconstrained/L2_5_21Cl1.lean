@@ -24,11 +24,11 @@ theorem Lv2520.conjAct_mem_autOn_centralizer_t (h : Lv2520 N t zK) {x : G}
   have hK : N.K ≤ Hx := by
     intro k hk
     refine Subgroup.mem_map.mpr ⟨⟨k, Subgroup.le_normalizer hk⟩, ?_, rfl⟩
-    exact Setup.mem_autOn_iff.mpr ⟨⟨k, Subgroup.le_normalizer hk⟩, N.K_le_H hk, rfl⟩
+    exact CGT.PushingUpLit.BHS.mem_autOn_iff.mpr ⟨⟨k, Subgroup.le_normalizer hk⟩, N.K_le_H hk, rfl⟩
   have hS : N.S ≤ Hx := by
     intro s hs'
     refine Subgroup.mem_map.mpr ⟨⟨s, h.S_le_normalizer hs'⟩, ?_, rfl⟩
-    exact Setup.mem_autOn_iff.mpr ⟨⟨s, h.S_le_normalizer hs'⟩, N.S_le_H hs', rfl⟩
+    exact CGT.PushingUpLit.BHS.mem_autOn_iff.mpr ⟨⟨s, h.S_le_normalizer hs'⟩, N.S_le_H hs', rfl⟩
   have hE : Subgroup.centralizer ({t} : Set G) ⊓ Subgroup.centralizer (N.K0 : Set G) ≤ Hx := by
     intro e he
     have heK : e ∈ Subgroup.centralizer (N.K : Set G) := by
@@ -40,7 +40,7 @@ theorem Lv2520.conjAct_mem_autOn_centralizer_t (h : Lv2520 N t zK) {x : G}
       apply MulEquiv.ext
       intro v
       apply Subtype.ext
-      rw [Setup.coe_conjAct_apply]
+      rw [Quasithin.F95gens_conjAct_apply]
       show e * (v : G) * e⁻¹ = v
       have := Subgroup.mem_centralizer_iff.mp heK v v.2
       calc e * (v : G) * e⁻¹ = (v : G) * e * e⁻¹ := by rw [← this]
@@ -63,7 +63,7 @@ theorem coe_conjAct_pow_apply (K : Subgroup G) {x : G} (hx : x ∈ Subgroup.norm
     (n : ℕ) (v : ↥K) :
     ((((conjAct K ⟨x, hx⟩) ^ n) v : ↥K) : G) = x ^ n * (v : G) * (x ^ n)⁻¹ := by
   rw [← map_pow]
-  exact Setup.coe_conjAct_apply (⟨x, hx⟩ ^ n) v
+  exact Quasithin.F95gens_conjAct_apply (⟨x, hx⟩ ^ n) v
 
 theorem prime_le_seven_of_dvd {p : ℕ} (hp : p.Prime) (h : p ∣ 20160) : p ≤ 7 := by
   have h' : p ∣ 2 ^ 6 * 3 ^ 2 * 5 * 7 := by norm_num; exact h
@@ -151,7 +151,7 @@ theorem caseCClaim1 : CaseCClaim1 := by
   ·
     have hKperf : N.K = perfectResidualOf (Ki ⊓ Subgroup.centralizer ({t} : Set G)) := by
       rcases hcases with ⟨hne, -⟩ | ⟨hKp, -⟩
-      · exact absurd (BenderBranch.conjugate_eq_iff_mem_normalizer.mpr hind.1).symm hne
+      · exact absurd (OddStandard.SmallF3.Omega.conjugate_eq_normalizer_iff.mpr hind.1).symm hne
       · exact hKp
     exact h.false_of_a8 hfam φ hab hind hKperf
 

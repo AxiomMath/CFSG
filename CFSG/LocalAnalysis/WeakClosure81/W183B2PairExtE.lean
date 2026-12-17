@@ -52,11 +52,6 @@ theorem w183b2_pair_psi {H E : Subgroup G} (M : ModDataE H E) {A B : Subgroup G}
     exact ⟨(Subgroup.equivMapOfInjective ψ.range (M.img H).subtype
       (M.img H).subtype_injective).trans (MulEquiv.subgroupCongr hrange)⟩
 
-omit [Finite G] in
-theorem w183b2_subgroupOf_sup_eq_top (A B : Subgroup G) :
-    A.subgroupOf (A ⊔ B) ⊔ B.subgroupOf (A ⊔ B) = ⊤ := by
-  rw [← Subgroup.subgroupOf_sup le_sup_left le_sup_right, Subgroup.subgroupOf_self]
-
 end CFSG.LocalAnalysis.WeakClosure81
 
 end

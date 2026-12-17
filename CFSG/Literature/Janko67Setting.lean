@@ -30,10 +30,10 @@ theorem exists_setting_mulEquiv
   obtain ⟨Sx, hxSx, hxcent⟩ := hxS
   have hcardX : Nat.card X = 25920 := by
     rw [Nat.card_congr φ.toEquiv]
-    exact card_QP45
+    exact OddStandard.SmallF3.Omega.card_QP45
   have hfacX : (Nat.card X).factorization 2 = 6 := by
     rw [hcardX, show (25920 : ℕ) = 2 ^ 6 * 405 by norm_num,
-      Nat.factorization_mul (by norm_num) (by norm_num), Finsupp.add_apply,
+      Nat.factorization_mul (by norm_num) (by norm_num), add_apply,
       Nat.Prime.factorization_pow Nat.prime_two, Finsupp.single_eq_same,
       Nat.factorization_eq_zero_of_not_dvd (by norm_num)]
   have hfinX : Finite X := Nat.finite_of_card_ne_zero (by rw [hcardX]; norm_num)
@@ -77,14 +77,14 @@ theorem exists_setting_mulEquiv
   have htC_sq : tC * tC = 1 := by
     apply Subtype.ext
     apply Subtype.ext
-    exact t_sq
+    exact CertificateChecks.Parrott946.Alg.t_sq
   have hf₀ : f₀ ⟨j, Subgroup.mem_centralizer_singleton_iff.mpr rfl⟩ = tC := by
     have hmem : f₀ ⟨j, Subgroup.mem_centralizer_singleton_iff.mpr rfl⟩ ∈
         Subgroup.zpowers tC := by
       have h := Subgroup.mem_map_of_mem (f₀ : Subgroup.centralizer ({j} : Set G) →* C0)
         hzM_center
       rwa [Subgroup.map_center_eq f₀, center_C0] at h
-    rw [Setting.mem_zpowers_iff_of_mul_self htC_sq] at hmem
+    rw [SectionRank.mem_zpowers_iff_eq_or_of_sq htC_sq] at hmem
     rcases hmem with h1 | h1
     · exfalso
       have hord : orderOf (f₀ ⟨j, Subgroup.mem_centralizer_singleton_iff.mpr rfl⟩) = 2 := by
@@ -100,7 +100,7 @@ theorem exists_setting_mulEquiv
     have hmap : Q.map (f₀ : Subgroup.centralizer ({j} : Set G) →* C0) = CFSG.pCore 2 C0 := by
       dsimp only [Q]
       rw [Subgroup.map_comap_eq, MonoidHom.range_eq_top.mpr f₀.surjective, top_inf_eq]
-    exact CFSG.LargeExtraspecial.isExtraspecialPGroup_of_mulEquiv
+    exact RankThree.PartOne.FixedRank36.isExtraspecialPGroup_of_equiv
       ((f₀.subgroupMap Q).trans (MulEquiv.subgroupCongr hmap)).symm
       isExtraspecialPGroup_pCore_C0
   have hQc : Subgroup.centralizer (Q : Set (Subgroup.centralizer ({j} : Set G))) ≤ Q := by
@@ -173,7 +173,7 @@ theorem exists_sylow_eq_map_P0 {G : Type} [Group G] [Finite G] (S : Setting G) (
   have hP'p : IsPGroup 2 P' := IsPGroup.of_card (n := 6) (by rw [hcardP']; norm_num)
   have hfac576 : (576 : ℕ).factorization 2 = 6 := by
     rw [show (576 : ℕ) = 2 ^ 6 * 9 by norm_num,
-      Nat.factorization_mul (by norm_num) (by norm_num), Finsupp.add_apply,
+      Nat.factorization_mul (by norm_num) (by norm_num), add_apply,
       Nat.Prime.factorization_pow Nat.prime_two, Finsupp.single_eq_same,
       Nat.factorization_eq_zero_of_not_dvd (by norm_num)]
   have hcardM : Nat.card S.M = 576 := by
@@ -191,7 +191,7 @@ theorem exists_sylow_eq_map_P0 {G : Type} [Group G] [Finite G] (S : Setting G) (
     have h : a1C * a1C = tC := by
       apply Subtype.ext
       apply Subtype.ext
-      simp [a1C, tC, alpha1_sq]
+      simp [a1C, tC, CertificateChecks.Parrott946.Alg.alpha1_sq]
     rw [← h]
     exact P0.mul_mem ha1P0 ha1P0
   have hsymm : f.symm tC = S.zM := f.symm_apply_eq.mpr hf.symm
@@ -273,7 +273,7 @@ theorem exists_sylow_eq_map_P0 {G : Type} [Group G] [Finite G] (S : Setting G) (
     have hnil : Group.IsNilpotent (T : Subgroup G) := T.isPGroup.isNilpotent
     have hnc : NormalizerCondition (T : Subgroup G) :=
       @Group.normalizerCondition_of_isNilpotent (T : Subgroup G) _ hnil
-    obtain ⟨x, hxN, hxP⟩ := _root_.IsConcreteLE.exists_of_lt (hnc (P'.subgroupOf (T : Subgroup G)) hltT)
+    obtain ⟨x, hxN, hxP⟩ := _root_.exists_mem_notMem_of_lt (hnc (P'.subgroupOf (T : Subgroup G)) hltT)
     have hxnormT : (x : G) ∈ Subgroup.normalizer (P' : Set G) := by
       have hx' : x ∈ (Subgroup.normalizer (P' : Set G)).subgroupOf (T : Subgroup G) := by
         rw [Subgroup.subgroupOf_normalizer_eq hle]

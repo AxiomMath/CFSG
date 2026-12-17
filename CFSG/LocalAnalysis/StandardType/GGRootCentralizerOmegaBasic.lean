@@ -33,6 +33,8 @@ public import CFSG.Walter.JRFacts
 public import TauCeti.LinearAlgebra.Dimension.IsQuadraticExtension
 public import TauCeti.LinearAlgebra.QuadraticForm.OrthogonalBasis
 public import TauCeti.LinearAlgebra.QuadraticForm.OrthogonalGroup.LowRank
+import CFSG.Mathlib.LinearAlgebra.QuadraticForm.Basic
+import CFSG.Shared.Mathlib.LinearAlgebra.QuadraticForm.Basic
 
 public section
 
@@ -46,29 +48,9 @@ open CFSG.RankThree.OrthogonalInvolutions (commSpace omegaGroup mem_omegaGroup
 
 variable {K V : Type*} [Field K] [AddCommGroup V] [Module K V] {Q : QuadraticForm K V}
 
-theorem polar_self_charTwo [CharP K 2] (x : V) : polar Q x x = 0 := by
-  rw [QuadraticMap.polar_self, two_nsmul, CharTwo.add_self_eq_zero]
-
-theorem eichler_mul_self [CharP K 2] (u w : V) : eichler Q u w * eichler Q u w = 1 := by
-  by_cases hw : polar Q u w = 0
-  · rw [eichler_mul hw hw, ← two_smul K w, CharTwo.two_eq_zero, zero_smul, eichler_zero_right]
-  · rw [eichler_of_polar_ne_zero hw, one_mul]
-
 theorem mem_ggOTwoPrime_of_mul_self {G : Type*} [Group G] {Y : Subgroup G} {y : G} (hy : y ∈ Y)
     (h : y * y = 1) : y ∈ ggOTwoPrime Y :=
   Subgroup.subset_closure ⟨hy, 1, by rw [pow_one, pow_two, h]⟩
-
-theorem reflect_mul_reflect_comm {a b : V} (hab : polar Q a b = 0) :
-    reflect Q a * reflect Q b = reflect Q b * reflect Q a := by
-  by_cases ha : Q a = 0
-  · rw [reflect_of_map_eq_zero ha, one_mul, mul_one]
-  by_cases hb : Q b = 0
-  · rw [reflect_of_map_eq_zero hb, one_mul, mul_one]
-  refine LinearEquiv.ext fun x => ?_
-  rw [mul_apply_eq_comp, mul_apply_eq_comp, reflect_apply ha, reflect_apply hb,
-    reflect_apply ha, reflect_apply hb, polar_sub_right, polar_sub_right, polar_smul_right_eq,
-    polar_smul_right_eq, hab, polar_comm Q b a, hab, mul_zero, mul_zero, sub_zero, sub_zero]
-  abel
 
 theorem reflect_apply_mem {W : Submodule K V} {a c : V} (ha : a ∈ W) (hc : c ∈ W) :
     reflect Q c a ∈ W := by
@@ -300,10 +282,10 @@ theorem exists_anisotropic_perp {W : Submodule K V} (hW : PolarNondegOn Q W)
   have hy'W : y' ∈ W := W.sub_mem (W.sub_mem hyW (W.smul_mem _ ha)) (W.smul_mem _ hb)
   have hay' : polar Q a y' = 0 := by
     rw [hy', polar_sub_right, polar_sub_right, polar_smul_right_eq, polar_smul_right_eq,
-      polar_self_charTwo, mul_zero, sub_zero, div_mul_cancel₀ _ hab, sub_self]
+      onPolar_self, mul_zero, sub_zero, div_mul_cancel₀ _ hab, sub_self]
   have hby' : polar Q b y' = 0 := by
     rw [hy', polar_sub_right, polar_sub_right, polar_smul_right_eq, polar_smul_right_eq,
-      polar_self_charTwo, mul_zero, sub_zero, hba, div_mul_cancel₀ _ hab, sub_self]
+      onPolar_self, mul_zero, sub_zero, hba, div_mul_cancel₀ _ hab, sub_self]
   have hxy' : polar Q x y' = polar Q x y := by
     rw [hy', polar_sub_right, polar_sub_right, polar_smul_right_eq, polar_smul_right_eq,
       polar_comm Q x a, hax, polar_comm Q x b, hbx, mul_zero, mul_zero, sub_zero, sub_zero]
@@ -389,7 +371,7 @@ theorem rootPairSub_le_ggOTwoPrime (h₁₂ : P₁.Orth P₂) :
     intro u hu g hg
     refine mem_ggOTwoPrime_of_mul_self ⟨hu hg, rootGroup_le_elementaryGroup Q u hg⟩ ?_
     obtain ⟨w, -, rfl⟩ := mem_rootGroup.mp hg
-    exact eichler_mul_self u w
+    exact ClassicalGroups.Orthogonal.eichler_mul_self_charTwo u w
   exact sup_le
     (key _ ((CFSG.SeitzReduction.OmegaPilot.rootGroup_le_rootPairSub_left _ _).trans hC))
     (key _ ((CFSG.SeitzReduction.OmegaPilot.rootGroup_le_rootPairSub_right _ _).trans hC))
@@ -417,7 +399,7 @@ theorem reflect_mul_reflect_mem_ggOTwoPrime_of_polar {a c : V} (ha : a ∈ P₁.
   calc reflect Q a * reflect Q c * (reflect Q a * reflect Q c)
       = reflect Q a * (reflect Q c * reflect Q a) * reflect Q c := by group
     _ = 1 := by
-      rw [← reflect_mul_reflect_comm hac, ← mul_assoc, reflect_mul_self, one_mul,
+      rw [← GH74.Filter.reflect_comm hac, ← mul_assoc, reflect_mul_self, one_mul,
         reflect_mul_self]
 
 include hQ h₁₂ in
@@ -448,7 +430,7 @@ theorem evenSub_le_ggOTwoPrime [FiniteDimensional K V]
   rw [evenSub, Subgroup.closure_le]
   rintro g (⟨u, hu, w, hw, rfl⟩ | ⟨a, ha, b, hb, hQa, hQb, rfl⟩)
   · refine mem_ggOTwoPrime_of_mul_self ⟨?_, eichler_mem_elementaryGroup Q u w⟩
-      (eichler_mul_self u w)
+      (ClassicalGroups.Orthogonal.eichler_mul_self_charTwo u w)
     exact mem_centralizer_of_fix (eichler_mem_orthogonalGroup Q u w)
       (eichler_apply_of_polar_eq_zero (mem_perpTwo.mp hu).1.1 (mem_perpTwo.mp hw).1.1)
       (eichler_apply_of_polar_eq_zero (mem_perpTwo.mp hu).2.1 (mem_perpTwo.mp hw).2.1)

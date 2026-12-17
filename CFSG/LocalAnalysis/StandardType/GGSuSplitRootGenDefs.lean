@@ -103,7 +103,7 @@ theorem one_mem_traceZero (h : UnitaryFieldData 2 n K) : (1 : K) ∈ h.traceZero
 
 @[expose] noncomputable def lineWeyl (h : UnitaryFieldData 2 n K) (ε : ℕ) (m : Fin r) :
     hypSU h r ε :=
-  weylElt h (one_mem_traceZero h) one_ne_zero (swapSet_mem_hypWeyl {m})
+  weylElt h (one_mem_traceZero h) one_ne_zero (UnitarySixFieldTwo.swapSet_mem_hypWeyl {m})
 
 @[expose] noncomputable def pairWeyl (h : UnitaryFieldData 2 n K) (ε : ℕ) (i j : Fin r) :
     hypSU h r ε :=
@@ -120,3 +120,13 @@ theorem one_mem_traceZero (h : UnitaryFieldData 2 n K) : (1 : K) ∈ h.traceZero
 end CFSG.StandardType.SuSplitRootGen
 
 end
+
+namespace CFSG.StandardType.SuSplitRootGen
+open CFSG.ClassicalGroups.UnitaryFlag
+variable {r : ℕ} {ε : ℕ}
+
+public theorem mem_lineCoords_z (m : Fin r) (k : Fin ε) :
+    (.inr (.inl k) : HypIndex r ε) ∈ lineCoords m := by
+  simp [lineCoords]
+
+end CFSG.StandardType.SuSplitRootGen

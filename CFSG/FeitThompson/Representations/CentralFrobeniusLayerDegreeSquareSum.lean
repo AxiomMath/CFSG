@@ -6,6 +6,7 @@ public import CFSG.FeitThompson.Representations.KernelLayerDegreeSum
 import CFSG.FeitThompson.Representations.FreeCentralSectionInducedLayerIrreducible
 import CFSG.FeitThompson.Foundations.ProductSubgroupsCardinality
 import CFSG.FeitThompson.Foundations.OrbitStabilizerIndex
+import CFSG.Mathlib.GroupTheory.Coset.Card
 
 public section
 
@@ -107,7 +108,7 @@ theorem natCard_dvd_sub_one_of_free [Z.Normal]
 theorem index_eq_natCard_of_sup_eq_top [P.Normal] (hPE : P ⊔ E = ⊤) (hinf : P ⊓ E = ⊥) :
     P.index = Nat.card E := by
   have hprod : Nat.card ((P : Set L) * (E : Set L)) * Nat.card (P ⊓ E : Subgroup L)
-      = Nat.card P * Nat.card E := natCard_mul_mul_natCard_inf P E
+      = Nat.card P * Nat.card E := card_setMul_mul_card_inf P E
   rw [hinf, ← Subgroup.normal_mul P E, hPE] at hprod
   simp only [Subgroup.card_bot, mul_one, Subgroup.coe_top] at hprod
   rw [Nat.card_coe_set_eq, Set.ncard_univ] at hprod

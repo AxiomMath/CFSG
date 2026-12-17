@@ -177,7 +177,7 @@ theorem tw1i_class_setup
           rationalComponent S.ρ S.Γ (rootCharHom a₀) i ≤
             Subgroup.centralizer (J.map ψ' : Set (ModGL Tag.E6 (AlgebraicClosure K))) := by
       intro i hqi
-      have hS := CFSG.HardMathSupport.Dickson.Sec6.isComponentOf_rationalComponent S hdT i hqi
+      have hS := HardMathSupport.Dickson.Sec6.Up34Exc.isComponentOf_rationalComponent S hdT i hqi
       obtain ⟨Q, hQ, hQmap⟩ := ggTBJ_exists_component_lift_fix ψ' hker' y d hyd hS
         (hS.1.trans (inf_le_left.trans hrange)) (hS.1.trans inf_le_right) hCX
       have hJQ : J ≠ Q := fun h => hcon i hqi (by rw [h, hQmap])

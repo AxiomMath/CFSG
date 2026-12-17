@@ -5,6 +5,8 @@ public import CFSG.LocalAnalysis.ComponentInitial.LinearFlagElation
 import CFSG.LocalAnalysis.ComponentClassification.PSL3FourAlternatingExclusion
 import CFSG.RankThree.PartTwo.KFacts.KS44Multiplier
 import CFSG.RankThree.PartTwo.KFacts.L34Sections
+import CFSG.Mathlib.FieldTheory.Finite.GaloisField
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -71,19 +73,6 @@ theorem not_mem_scalars_of_apply {n : ℕ} {A : SpecialLinearGroup (Fin n) K} {i
   rw [hc, Matrix.scalar_apply, Matrix.diagonal_apply_ne _ hij] at h
   exact h rfl
 
-theorem orderOf_eq_six {G : Type*} [Group G] {x : G} (h6 : x ^ 6 = 1) (h2 : x ^ 2 ≠ 1)
-    (h3 : x ^ 3 ≠ 1) : orderOf x = 6 := by
-  refine orderOf_eq_of_pow_and_pow_div_prime h6 fun p hp hpd => ?_
-  have hp6 : p ≤ 6 := Nat.le_of_dvd (by norm_num) hpd
-  interval_cases p
-  · norm_num at hp
-  · norm_num at hp
-  · simpa using h3
-  · simpa using h2
-  · norm_num at hp
-  · norm_num at hpd
-  · norm_num at hp
-
 theorem exists_orderOf_six (K : Type*) [Field K] [CharP K 2] :
     ∃ g : SpecialLinearGroup (Fin 4) K, orderOf g = 6 ∧ orderOf (proj 4 K g) = 6 := by
   have h1 : (1 : K) ≠ 0 := one_ne_zero
@@ -105,7 +94,7 @@ theorem false_of_orderOf_six {X : Type} [Group X]
     ⟨Nat.prime_two, by norm_num, by norm_num, by decide, by decide⟩
   have hst : CFSG.Assembly.LowTwoRank.StatedClassicalModel X .PSL 3 2 2 :=
     ⟨hadm, GaloisField 2 2, inferInstance, inferInstance,
-      by rw [KFacts.L34.card_galoisField_two_two]; norm_num,
+      by rw [card_galoisField_two_two]; norm_num,
       ⟨eX.trans (KFacts.KS44.projSLEquivStatedProj _)⟩⟩
   obtain ⟨-, hcent, -⟩ :=
     CFSG.ComponentClassification.PSL3Four.excludes_alternating_models_stated.{0} X hst

@@ -61,28 +61,28 @@ theorem isSwap_of_fix (hn : n = 6 ∨ n = 7) {τ : Perm (Fin n)}
     (hfix : ∀ x : Fin n, (x : ℕ) < 4 → τ x = x) (h2 : τ * τ = 1) (h1 : τ ≠ 1) :
     ∃ x y : Fin n, 4 ≤ (x : ℕ) ∧ 4 ≤ (y : ℕ) ∧ x ≠ y ∧ τ = swap x y := by
   classical
-  have hsupp : τ.support ⊆ Finset.univ.filter (fun x : Fin n => 4 ≤ (x : ℕ)) := by
+  have hsupp : τ.supportFinset ⊆ Finset.univ.filter (fun x : Fin n => 4 ≤ (x : ℕ)) := by
     intro x hx
     rw [Finset.mem_filter]
     refine ⟨Finset.mem_univ _, ?_⟩
     by_contra hlt
-    exact (Perm.mem_support.mp hx) (hfix x (by omega))
-  have hle : τ.support.card ≤ 3 := by
+    exact (Perm.mem_supportFinset_iff.mp hx) (hfix x (by omega))
+  have hle : τ.supportFinset.card ≤ 3 := by
     refine (Finset.card_le_card hsupp).trans ?_
     rcases hn with rfl | rfl <;> decide
-  have hdvd := two_dvd_card_support (σ := τ) (by rw [sq]; exact h2)
-  have hne : τ.support.card ≠ 0 := by
-    rw [Ne, Finset.card_eq_zero, support_eq_empty_iff]
+  have hdvd := two_dvd_card_supportFinset (σ := τ) (by rw [sq]; exact h2)
+  have hne : τ.supportFinset.card ≠ 0 := by
+    rw [Ne, Finset.card_eq_zero, supportFinset_eq_empty_iff]
     exact h1
-  have hcard : τ.support.card = 2 := by omega
-  obtain ⟨x, y, hxy, rfl⟩ := card_support_eq_two.mp hcard
+  have hcard : τ.supportFinset.card = 2 := by omega
+  obtain ⟨x, y, hxy, rfl⟩ := card_supportFinset_eq_two.mp hcard
   refine ⟨x, y, ?_, ?_, hxy, rfl⟩
-  · have hx : x ∈ (swap x y).support := by
-      rw [Perm.mem_support, swap_apply_left]
+  · have hx : x ∈ (swap x y).supportFinset := by
+      rw [Perm.mem_supportFinset_iff, swap_apply_left]
       exact hxy.symm
     exact (Finset.mem_filter.mp (hsupp hx)).2
-  · have hy : y ∈ (swap x y).support := by
-      rw [Perm.mem_support, swap_apply_right]
+  · have hy : y ∈ (swap x y).supportFinset := by
+      rw [Perm.mem_supportFinset_iff, swap_apply_right]
       exact hxy
     exact (Finset.mem_filter.mp (hsupp hy)).2
 
@@ -191,24 +191,24 @@ theorem eq_one_of_commute_of_odd (hn : n = 6 ∨ n = 7) {σ σ' : Perm (Fin n)}
       · rw [swap_apply_of_ne_of_ne h1x h2x] at hv1
         exact absurd (σ'.injective hv1).symm hxy
   have hsupp :
-      σ'.support ⊆ ((Finset.univ.filter (fun z : Fin n => 4 ≤ (z : ℕ))).erase x).erase y := by
+      σ'.supportFinset ⊆ ((Finset.univ.filter (fun z : Fin n => 4 ≤ (z : ℕ))).erase x).erase y := by
     intro z hz
-    have hz' := Perm.mem_support.mp hz
+    have hz' := Perm.mem_supportFinset_iff.mp hz
     simp only [Finset.mem_erase, Finset.mem_filter, Finset.mem_univ, true_and]
     refine ⟨fun h => hz' (h ▸ hxy'.2), fun h => hz' (h ▸ hxy'.1), ?_⟩
     by_contra hlt
     exact hz' (hfix0 z (by omega))
-  have hcard : σ'.support.card ≤ 1 := by
+  have hcard : σ'.supportFinset.card ≤ 1 := by
     refine (Finset.card_le_card hsupp).trans ?_
     have hx : x ∈ Finset.univ.filter (fun z : Fin n => 4 ≤ (z : ℕ)) := by simp [hx4]
     have hy : y ∈ (Finset.univ.filter (fun z : Fin n => 4 ≤ (z : ℕ))).erase x := by
       simp [hy4, hxy.symm]
     rw [Finset.card_erase_of_mem hy, Finset.card_erase_of_mem hx]
     rcases hn with rfl | rfl <;> decide
-  have h0 : σ'.support.card = 0 := by
-    have := card_support_ne_one σ'
+  have h0 : σ'.supportFinset.card = 0 := by
+    have := card_supportFinset_ne_one σ'
     omega
-  rwa [Finset.card_eq_zero, support_eq_empty_iff] at h0
+  rwa [Finset.card_eq_zero, supportFinset_eq_empty_iff] at h0
 
 theorem exists_conjPerm (hn : n = 6 ∨ n = 7)
     (α : MulAut (alternatingGroup (Fin n))) (hα : ∀ u ∈ rootV n, α u = u) :

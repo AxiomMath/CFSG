@@ -4,6 +4,9 @@ public import CFSG.RankThree.PartTwo.Sec4.RonanK423Basic
 public import CFSG.RankThree.PartTwo.Sec4.RonanK423D4Aux
 public import CFSG.RankThree.PartTwo.Sec21.Item21Res7ProofCensus
 public import CFSG.RankThree.PartTwo.Sec19.SeitzTrialityFix
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.Tactic.Group
 
 public section
 
@@ -173,7 +176,7 @@ theorem pow_648_of_mem_short_two
   intro y hy
   have hy' : c * y * c⁻¹ ∈ Subgroup.centralizer ({x} : Set _) := by
     rw [← hc']
-    exact (CFSG.RankThree.PartTwo.Sec19.mem_centralizer_conj_iff c z _).2 (by
+    exact (mem_centralizer_conj_iff c z _).2 (by
       have e : c⁻¹ * (c * y * c⁻¹) * c = y := by group
       rw [e]
       exact hy)
@@ -202,7 +205,7 @@ theorem theta_eq_bot_of_exp {b : G} {D : Subgroup G} (hbD : b ∈ D)
     aschbacherSolvableCore 3 ↥(Subgroup.centralizer ({b} : Set G)) = ⊥ := by
   set C := Subgroup.centralizer ({b} : Set G) with hC
   set Θ := inSubgroup (aschbacherSolvableCore 3) C with hΘ
-  have hΘC : Θ ≤ C := inSubgroup_theta_le C
+  have hΘC : Θ ≤ C := Sec6.theta_le C
   have h3 : ¬ 3 ∣ Nat.card Θ := not_three_dvd_card_inSubgroup_theta C
   have hΘ2 : IsPGroup 2 Θ := by
     intro y
@@ -236,7 +239,7 @@ theorem theta_centralizer_conj_eq_bot (g b : G)
   let e : ↥(Subgroup.centralizer ({b} : Set G)) ≃*
       ↥(Subgroup.centralizer ({g * b * g⁻¹} : Set G)) :=
     (Subgroup.equivMapOfInjective _ (MulAut.conj g).toMonoidHom (MulAut.conj g).injective).trans
-      (MulEquiv.subgroupCongr (centralizer_conj_eq_map g b).symm)
+      (MulEquiv.subgroupCongr (Assembly.Dichotomy.centralizer_conj_eq g b).symm)
   exact CFSG.RankThree.PartTwo.Sec21.Item21Res7Proof.theta_eq_bot_of_mulEquiv e h
 
 omit [Finite G] in
@@ -255,7 +258,7 @@ theorem closure_centralizers_of_planes {D : Subgroup G}
   refine ⟨d, hdD, fun h1 => hφ1 (by rw [h1, map_one]), ?_⟩
   have hx := hfix _ hφF
   exact Subgroup.mem_centralizer_singleton_iff.mp
-    ((CFSG.RankThree.PartTwo.Sec19.fixed_conj_iff d x).1 hx)
+    ((conj_apply_eq_iff_mem_centralizer d x).1 hx)
 
 end Generic
 
@@ -303,7 +306,7 @@ theorem theta_eq_bot_of_mem_Bsub_two
     rw [eq_bot_iff]
     intro y hy
     rw [Subgroup.mem_bot]
-    have hyC : y ∈ C := inSubgroup_theta_le C hy
+    have hyC : y ∈ C := Sec6.theta_le C hy
     have hyA : y ∈ Subgroup.centralizer ((Asub σ : Subgroup (C0 σ)) : Set (C0 σ)) := by
       rw [Subgroup.mem_centralizer_iff]
       intro a ha
@@ -332,8 +335,8 @@ theorem alphaVanishes_C0_two
     (hD9 : Nat.card D = 9) : AlphaVanishes (C0 σ) D := by
   have := P.charP
   have : Finite (C0 σ) := finite_C0
-  have hσ3 : σ ^ 3 = 1 := sigma_pow_three σ 1 P.card P.frob
-  refine alphaVanishes_of_core (center_C0_eq_bot P) hDc (fun b hb hb1 => ?_) (hgen D hDc hDexp hD9)
+  have hσ3 : σ ^ 3 = 1 := Sec19.nf1_sigma_pow_three σ 1 P.card P.frob
+  refine alphaVanishes_of_core (Sec19.center_C0_eq_bot P) hDc (fun b hb hb1 => ?_) (hgen D hDc hDexp hD9)
   have hno : ∀ T : Subgroup (C0 σ), IsPGroup 2 T → T ≠ ⊥ →
       ¬ D ≤ Subgroup.normalizer (T : Set (C0 σ)) :=
     fun T hT2 hT1 hDT => RonanKChevTwo.false_of_le_normalizer_of_odd (f := 1) odd_one P.card hσ3

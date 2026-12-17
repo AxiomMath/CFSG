@@ -1,11 +1,11 @@
 module
 
 public import Certificates.Kernel.Co2Eleven.C17707K
-public import CFSG.Certificates.Kernel.Co2ElevenSound
 public import CFSG.Certificates.Kernel.Spor.SlpTextSound
 import CFSG.Certificates.Kernel.Common.Harness
 import CFSG.Certificates.Kernel.Common.StrLits
 import CFSG.Certificates.Kernel.Spor.TabWords
+import CFSG.Certificates.Kernel.Co2ElevenSnd.Main
 
 public section
 
@@ -49,7 +49,7 @@ theorem slp_ok : CFSG.Sporadic.Fi23.Native.slpOK co2ElevenData.words = true := b
   rwa [List.getD_eq_getElem?_getD, List.getElem?_eq_getElem hj, Option.getD_some] at this
 
 theorem eleven_ok : co2ElevenCheck () = true := by
-  refine elevenK_sound (A := AP 0) (B := AP 1) (WV := WV) (WVI := WVI) (R := R) (szs := SZ)
+  refine Snd.co2ElevenOK_of (A := AP 0) (B := AP 1) (WV := WV) (WVI := WVI) (R := R) (szs := SZ)
     (gen_eq (by norm_num)) (gen_eq (by norm_num)) slp_ok ?_
   rw [words_eq, List.toList_toArray]
   have hc : co2ElevenData.chain.toList = chainW := rfl

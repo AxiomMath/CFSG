@@ -25,7 +25,7 @@ theorem hss36Inputs : Hss36Inputs H M S :=
 
 theorem factH6 : FactH6 G := fun hQ hQX hXQ => commutator_oTwoRes_oTwoRes hQ hQX hXQ
 
-theorem factH7 : FactH7 := fun Y hY => nat_irred_alt Y hY
+theorem factH7 : FactH7 := fun Y hY => CFSG.Quasithin.F53Mod.nat_alt_irred Y hY
 
 theorem hss36NatAt_of_finite (hA : F53Amalgam H M S) (h26 : Hss26AAt H M) (h34 : Hss34At H M)
     (hH11 : FactH11) (hH12 : FactH12) : Hss36NatAt H M :=

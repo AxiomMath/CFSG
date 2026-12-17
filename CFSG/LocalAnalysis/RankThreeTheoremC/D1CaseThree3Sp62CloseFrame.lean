@@ -68,7 +68,7 @@ theorem sp62Close_frame (hSchur : KFactChevTwoSurvivorSchur)
       hrbar ▸ Subgroup.map_mono (Subgroup.comap_mono hJ'R)
     have hJ'bel : IsElemAbelian 3 ((J'.subgroupOf H).map π) :=
       CFSG.PreuniquenessRankFour.Helpers.elementary_abelian_map 3
-        (isElemAbelian_subgroupOf hJ'el H) π
+        (RankFourTheoremC.crossRank_isElemAbelian_subgroupOf hJ'el H) π
     have hJ'bcard : Nat.card ((J'.subgroupOf H).map π) = 3 ^ 3 := by
       have h1 : Nat.card ((J'.subgroupOf H).map π) = Nat.card (J'.subgroupOf H) :=
         card_map_mk_of_isPGroup Nat.prime_three O hOcop (hR3.to_le hJ'R).comap_subtype

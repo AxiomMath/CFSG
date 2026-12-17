@@ -4,6 +4,7 @@ public import CFSG.CharacterTheory.Wreathed.OriginalAllPrimeModelSignalizersCent
 public import CFSG.CharacterTheory.Wreathed.OriginalAllPrimeModelSignalizersLayer
 public import CFSG.CharacterTheory.Wreathed.OriginalAllPrimeModelSignalizersOddSplit
 public import CFSG.CharacterTheory.Wreathed.OriginalAllPrimeModelSignalizersOddNonsplit
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
 
 public section
 
@@ -21,7 +22,7 @@ theorem bot_mem_modelSignalizers (p : ℕ) :
       signalizers (modelLayer b m hm heven Sigma hSigma) (modelC b m hm heven Sigma hSigma) p := by
   refine ⟨bot_le, IsPGroup.of_card (n := 0) (by rw [Subgroup.card_bot, pow_zero]), ?_,
     bot_inf_eq _⟩
-  apply le_normalizer_of_forall_conj_mem
+  apply le_normalizer_of_forall_conj
   intro c _ r hr
   rw [Subgroup.mem_bot] at hr ⊢
   rw [hr, mul_one, mul_inv_cancel]

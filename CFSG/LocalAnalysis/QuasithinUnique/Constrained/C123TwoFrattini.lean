@@ -16,11 +16,11 @@ theorem exists_mul_baum_of_thompsonJ_le {H T V : Subgroup G} (hV : IsElemAbelian
     ∀ x ∈ H, ∃ n ∈ H ⊓ Subgroup.normalizer (baum T : Set G),
       ∃ c ∈ H ⊓ Subgroup.centralizer (V : Set G), x = n * c := by
   have hHC : H ≤ Subgroup.normalizer (Subgroup.centralizer (V : Set G) : Set G) :=
-    B2F.le_normalizer_centralizer hHN
+    B6.le_normalizer_centralizer hHN
   have hTH : T ≤ H := hT.1
   have hCN : H ≤
       Subgroup.normalizer ((H ⊓ Subgroup.centralizer (V : Set G) : Subgroup G) : Set G) :=
-    B2F.le_normalizer_inf Subgroup.le_normalizer hHC
+    LocalAnalysis.SteinbergBV.ConstantRank.le_normalizer_inf Subgroup.le_normalizer hHC
   have hRC : T ⊓ Subgroup.centralizer (V : Set G) ≤ H ⊓ Subgroup.centralizer (V : Set G) :=
     inf_le_inf_right _ hTH
   have hR2 : IsPGroup 2 (T ⊓ Subgroup.centralizer (V : Set G) : Subgroup G) :=

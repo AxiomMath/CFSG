@@ -47,6 +47,7 @@ public import Mathlib.Tactic.NormNum.RealSqrt
 public import Mathlib.Tactic.Polynomial.Basic
 public import Mathlib.Tactic.ReduceModChar
 public import Mathlib.Topology.Sheaves.Init
+import CFSG.Mathlib.Data.Matrix.Mul
 
 public section
 
@@ -56,14 +57,6 @@ open Matrix Module
 open scoped commutatorElement
 
 variable {K : Type*} [Field K]
-
-theorem pow_three_eq_zero {N : Matrix (Fin 3) (Fin 3) K} (hN : IsNilpotent N) : N ^ 3 = 0 := by
-  have h1 : N.charpoly = Polynomial.X ^ 3 := by
-    have := Matrix.isNilpotent_charpoly_sub_pow_of_isNilpotent hN
-    rw [Fintype.card_fin] at this
-    exact sub_eq_zero.mp this.eq_zero
-  have h2 := Matrix.aeval_self_charpoly N
-  rwa [h1, Polynomial.aeval_X_pow] at h2
 
 theorem mulVec_pow_comm {A N : Matrix (Fin 3) (Fin 3) K} (h : A * N = N * A) (k : ℕ)
     (v : Fin 3 → K) : A *ᵥ (N ^ k *ᵥ v) = N ^ k *ᵥ (A *ᵥ v) := by
@@ -96,14 +89,14 @@ theorem exists_flag_basis {N : Matrix (Fin 3) (Fin 3) K} (hN0 : N ≠ 0) (hN3 : 
     rw [finrank_fin_fun] at hrk
     have hle : LinearMap.range f ≤ LinearMap.ker f := by
       rintro _ ⟨x, rfl⟩
-      rw [LinearMap.mem_ker, hf, Matrix.toLin'_apply, Matrix.toLin'_apply, hNN]
+      rw [LinearMap.mem_ker, hf, Matrix.toLin'_apply', Matrix.mulVecLin_apply, Matrix.mulVecLin_apply, hNN]
     have hr1 : finrank K (LinearMap.range f) = 1 := by
       have h1 := Submodule.finrank_mono hle
       have h2 : 1 ≤ finrank K (LinearMap.range f) := by
         rw [Nat.one_le_iff_ne_zero, Ne, Submodule.finrank_eq_zero]
         intro h0
         apply hw
-        have : N *ᵥ w ∈ LinearMap.range f := ⟨w, by rw [hf, Matrix.toLin'_apply]⟩
+        have : N *ᵥ w ∈ LinearMap.range f := ⟨w, by rw [hf, Matrix.toLin'_apply', Matrix.mulVecLin_apply]⟩
         rw [h0] at this
         exact this
       omega
@@ -112,7 +105,7 @@ theorem exists_flag_basis {N : Matrix (Fin 3) (Fin 3) K} (hN0 : N ≠ 0) (hN3 : 
       symm
       apply Submodule.eq_of_le_of_finrank_eq
       · rw [Submodule.span_singleton_le_iff_mem]
-        exact ⟨w, by rw [hf, Matrix.toLin'_apply]⟩
+        exact ⟨w, by rw [hf, Matrix.toLin'_apply', Matrix.mulVecLin_apply]⟩
       · rw [finrank_span_singleton hw, hr1]
     obtain ⟨u, huk, hu⟩ : ∃ u ∈ LinearMap.ker f, u ∉ K ∙ (N *ᵥ w) := by
       by_contra hall
@@ -122,7 +115,7 @@ theorem exists_flag_basis {N : Matrix (Fin 3) (Fin 3) K} (hN0 : N ≠ 0) (hN3 : 
       rw [finrank_span_singleton hw, hk2] at this
       omega
     have huN : N *ᵥ u = 0 := by
-      rw [LinearMap.mem_ker, hf, Matrix.toLin'_apply] at huk
+      rw [LinearMap.mem_ker, hf, Matrix.toLin'_apply', Matrix.mulVecLin_apply] at huk
       exact huk
     have hli2 : LinearIndependent K ![N *ᵥ w, u] := by
       rw [LinearIndependent.pair_iff]
@@ -145,7 +138,7 @@ theorem exists_flag_basis {N : Matrix (Fin 3) (Fin 3) K} (hN0 : N ≠ 0) (hN3 : 
       · rw [Submodule.span_le]
         intro x hx
         rcases hx with rfl | rfl
-        · rw [SetLike.mem_coe, LinearMap.mem_ker, hf, Matrix.toLin'_apply, hNN]
+        · rw [SetLike.mem_coe, LinearMap.mem_ker, hf, Matrix.toLin'_apply', Matrix.mulVecLin_apply, hNN]
         · exact huk
       · rw [hk2, show ({N *ᵥ w, u} : Set (Fin 3 → K)) = Set.range ![N *ᵥ w, u] by
           rw [Matrix.range_cons, Matrix.range_cons, Matrix.range_empty, Set.union_empty,
@@ -174,13 +167,13 @@ theorem exists_flag_basis {N : Matrix (Fin 3) (Fin 3) K} (hN0 : N ≠ 0) (hN3 : 
       have hmem : A *ᵥ (N *ᵥ w) ∈ LinearMap.range f := by
         rw [show A *ᵥ (N *ᵥ w) = N *ᵥ (A *ᵥ w) by
           rw [mulVec_mulVec, mulVec_mulVec, hA]]
-        exact ⟨A *ᵥ w, by rw [hf, Matrix.toLin'_apply]⟩
+        exact ⟨A *ᵥ w, by rw [hf, Matrix.toLin'_apply', Matrix.mulVecLin_apply]⟩
       rw [hrange, Submodule.mem_span_singleton] at hmem
       obtain ⟨a, ha⟩ := hmem
       exact ⟨a, by simpa using ha.symm⟩
     ·
       have hmem : A *ᵥ u ∈ LinearMap.ker f := by
-        rw [LinearMap.mem_ker, hf, Matrix.toLin'_apply, mulVec_mulVec, ← hA, ← mulVec_mulVec,
+        rw [LinearMap.mem_ker, hf, Matrix.toLin'_apply', Matrix.mulVecLin_apply, mulVec_mulVec, ← hA, ← mulVec_mulVec,
           huN, mulVec_zero]
       rw [hkspan, Submodule.mem_span_pair] at hmem
       obtain ⟨a, b, hab⟩ := hmem
@@ -292,7 +285,7 @@ theorem pow_four_eq_one_of_mem_commutator [CharP K 2] {c : GL (Fin 3) K} (hc : c
   have hNnil : IsNilpotent N := ⟨2 ^ k, by
     rw [hNdef, sub_pow_char_pow_of_commute 2 k (Commute.one_right _), one_pow,
       ← Units.val_pow_eq_pow_val, hck, Units.val_one, sub_self]⟩
-  obtain ⟨v, hli, hflag⟩ := exists_flag_basis hN0 (pow_three_eq_zero hNnil)
+  obtain ⟨v, hli, hflag⟩ := exists_flag_basis hN0 (pow_three_eq_zero_of_isNilpotent hNnil)
   set b := basisOfLinearIndependentOfCardEqFinrank hli (by simp) with hb
   have hcomm : ∀ g : GL (Fin 3) K, g * c = c * g →
       (g : Matrix (Fin 3) (Fin 3) K) * N = N * g := by

@@ -3,26 +3,14 @@ module
 public import CFSG.LocalAnalysis.StandardType.TableC.HypDefs
 public import CFSG.LocalAnalysis.StandardType.GGSixCtxKnownSupply
 public import CFSG.LocalAnalysis.StandardType.GGOneFiveNormalizer
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
 namespace CFSG.StandardType.TableCRes
 
 open CFSG.Assembly CFSG.Blueprint CFSG.Assembly.LowTwoRank CFSG.StandardType
-
-private theorem mem_normalizer_inf_of_mem_normalizer {G : Type} [Group G] {A K : Subgroup G}
-    {g : G} (hA : g ∈ Subgroup.normalizer (A : Set G))
-    (hK : g ∈ Subgroup.normalizer (K : Set G)) :
-    g ∈ Subgroup.normalizer ((A ⊓ K : Subgroup G) : Set G) := by
-  rw [Subgroup.mem_normalizer_iff]
-  intro h
-  rw [Subgroup.mem_inf, Subgroup.mem_inf]
-  exact and_congr (Subgroup.mem_normalizer_iff.mp hA h) (Subgroup.mem_normalizer_iff.mp hK h)
-
-private theorem mem_normalizer_centralizer_of_mem_centralizer {G : Type} [Group G]
-    {D : Subgroup G} {g : G} (hg : g ∈ Subgroup.centralizer (D : Set G)) :
-    g ∈ Subgroup.normalizer (Subgroup.centralizer (D : Set G) : Set G) :=
-  Subgroup.le_normalizer hg
 
 theorem GGTCCtx.j_norm
     {t : StatedLieTag} {G : Type} [Group G] [Finite G] {p : ℕ} {B Bs : Subgroup G} {x : G}
@@ -40,8 +28,8 @@ theorem GGTCCtx.j_norm
     exact (hB_comm b hb d (hD_le_B hd)).symm
   have hBH : B ≤ Subgroup.normalizer
       ((L ⊓ Subgroup.centralizer (D : Set G) : Subgroup G) : Set G) := fun b hb =>
-    mem_normalizer_inf_of_mem_normalizer (hBL hb)
-      (mem_normalizer_centralizer_of_mem_centralizer (hBC hb))
+    LocalAnalysis.WeakClosure81.seven_twelve_root_mem_normalizer_inf (hBL hb)
+      (p34_mem_normalizer_centralizer_of_le (hBC hb))
   intro b hb
   have hbH : b ∈ Subgroup.normalizer
       ((L ⊓ Subgroup.centralizer (D : Set G) : Subgroup G) : Set G) := hBH hb

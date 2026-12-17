@@ -6,6 +6,7 @@ import CFSG.GroupTheory.CommutingProductFixedSubgroup
 import CFSG.Foundations.SteinbergCADefinitionNodes
 import CFSG.RankThree.PartTwo.Sec13.Item13Basic
 public import CFSG.RankThree.PartTwo.Sec15.HypR
+import CFSG.Shared.Mathlib.Tactic.Group
 
 public section
 

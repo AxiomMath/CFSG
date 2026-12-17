@@ -1,6 +1,7 @@
 module
 
 public import CFSG.ClassicalGroups.Orthogonal.Hyperbolic
+import CFSG.Shared.Mathlib.LinearAlgebra.QuadraticForm.Basic
 
 public section
 
@@ -40,10 +41,10 @@ variable [CharP K 2] [FiniteDimensional K N]
 
 omit [FiniteDimensional K N] in
 private theorem polar_self_char_two (x : N) : polar Q x x = 0 := by
-  rw [polar_self_eq_two_mul, CharTwo.two_eq_zero, zero_mul]
+  rw [HardMathSupport.Solomon.Coordinator.LBID4.polar_self_eq, CharTwo.two_eq_zero, zero_mul]
 
 omit [CharP K 2] [FiniteDimensional K N] in
-private theorem linearIndependent_of_dual {ι : Type*} [Fintype ι] [DecidableEq ι] {t g : ι → N}
+public theorem linearIndependent_of_dual {ι : Type*} [Fintype ι] [DecidableEq ι] {t g : ι → N}
     (h : ∀ i j, polar Q (t i) (g j) = if i = j then 1 else 0) : LinearIndependent K t := by
   rw [Fintype.linearIndependent_iff]
   intro c hc j

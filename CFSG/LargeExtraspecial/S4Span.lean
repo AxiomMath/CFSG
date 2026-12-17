@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LargeExtraspecial.S4Basic
+import CFSG.Mathlib.RingTheory.ZMod.LocalRing
 
 public section
 
@@ -11,33 +12,11 @@ namespace CFSG.LargeExtraspecial.S4
 
 open Subgroup Module QuadraticMap
 
-theorem mem_span_cl_iff {V : Type*} [AddCommGroup V] [Module (ZMod 2) V] {w v : V} :
-    v ∈ (ZMod 2) ∙ w ↔ v = 0 ∨ v = w := by
-  rw [Submodule.mem_span_singleton]
-  constructor
-  · rintro ⟨c, rfl⟩
-    rcases CFSG.RankThree.Literature.FSmith.zmod2_cases c with rfl | rfl
-    · exact Or.inl (zero_smul _ _)
-    · exact Or.inr (one_smul _ _)
-  · rintro (rfl | rfl)
-    · exact ⟨0, zero_smul _ _⟩
-    · exact ⟨1, one_smul _ _⟩
-
 variable {G : Type*} [Group G] [Finite G] {S : Setting G} {g : G}
 
 theorem coe_mul_apply (x y : S.O) (v : S.Qt) :
     ((x * y : S.O) : S.Qt ≃ₗ[ZMod 2] S.Qt) v =
       (x : S.Qt ≃ₗ[ZMod 2] S.Qt) ((y : S.Qt ≃ₗ[ZMod 2] S.Qt) v) :=
-  rfl
-
-theorem apply_inv_apply_O (x : S.O) (v : S.Qt) :
-    (x : S.Qt ≃ₗ[ZMod 2] S.Qt) (((x⁻¹ : S.O) : S.Qt ≃ₗ[ZMod 2] S.Qt) v) = v := by
-  rw [← coe_mul_apply, mul_inv_cancel]
-  rfl
-
-theorem inv_apply_apply_O (x : S.O) (v : S.Qt) :
-    ((x⁻¹ : S.O) : S.Qt ≃ₗ[ZMod 2] S.Qt) ((x : S.Qt ≃ₗ[ZMod 2] S.Qt) v) = v := by
-  rw [← coe_mul_apply, inv_mul_cancel]
   rfl
 
 theorem mem_fixSub_Lbar_mul_iff (h : S.M) {v : S.Qt} :
@@ -61,7 +40,7 @@ include H
 theorem fixSub_Lbar_mul (h : S.M) :
     fixSub S (S.Lbar ((h : G) * g)) = (ZMod 2) ∙ S.cl ((h : G) * g * S.z * ((h : G) * g)⁻¹) := by
   ext v
-  rw [mem_fixSub_Lbar_mul_iff, H.fixSub_eq, mem_span_cl_iff, mem_span_cl_iff,
+  rw [mem_fixSub_Lbar_mul_iff, H.fixSub_eq, mem_span_singleton_iff, mem_span_singleton_iff,
     ← ρ_cl_conj_z S h H.conj_mem]
   constructor
   · rintro (h0 | h1)
@@ -82,11 +61,11 @@ theorem cl_mem_fixSub (h : S.M) :
 
 theorem eq_cl_of_mem_fixSub (h : S.M) {v : S.Qt} (hv : v ∈ fixSub S (S.Lbar ((h : G) * g)))
     (hv0 : v ≠ 0) : v = S.cl ((h : G) * g * S.z * ((h : G) * g)⁻¹) := by
-  rw [fixSub_Lbar_mul H, mem_span_cl_iff] at hv
+  rw [fixSub_Lbar_mul H, mem_span_singleton_iff] at hv
   exact hv.resolve_left hv0
 
 theorem cl_conj_ne_zero (h : S.M) : S.cl ((h : G) * g * S.z * ((h : G) * g)⁻¹) ≠ 0 :=
-  cl_conj_z_ne_zero S (conj_mem_QG' S h.2 H.conj_mem) (conj_ne_z' S h.2 H.conj_ne)
+  Setting.cl_conj_z_ne_zero S (conj_mem_QG' S h.2 H.conj_mem) (conj_ne_z' S h.2 H.conj_ne)
 
 theorem cl_eq_of_Lbar_eq {h k : S.M} (e : S.Lbar ((h : G) * g) = S.Lbar ((k : G) * g)) :
     S.cl ((h : G) * g * S.z * ((h : G) * g)⁻¹) = S.cl ((k : G) * g * S.z * ((k : G) * g)⁻¹) := by
@@ -143,7 +122,7 @@ theorem Vt_eq_span_orbit {t : S.O} (ht : t ∈ S.Lbar g) :
     have : S.cl (g * S.z * g⁻¹) ∈ Submodule.span (ZMod 2) (orbit S g t) :=
       Submodule.subset_span cl_a_mem_orbit
     rw [h0, Submodule.mem_bot] at this
-    exact cl_conj_z_ne_zero S H.conj_mem H.conj_ne this
+    exact Setting.cl_conj_z_ne_zero S H.conj_mem H.conj_ne this
   · induction hu using Submodule.span_induction with
     | mem v hv => exact Submodule.subset_span (apply_mem_orbit hx hv)
     | zero => simp
@@ -154,7 +133,7 @@ theorem Vt_ne_bot {t : S.O} (ht : t ∈ S.Lbar g) : Vt S g t ≠ ⊥ := by
   intro h0
   have := cl_a_mem_Vt (S := S) ht
   rw [h0, Submodule.mem_bot] at this
-  exact cl_conj_z_ne_zero S H.conj_mem H.conj_ne this
+  exact Setting.cl_conj_z_ne_zero S H.conj_mem H.conj_ne this
 
 theorem fix_of_mem_normalizer {x : S.O} (hx : x ∈ normalizer (S.Lbar g : Set S.O)) :
     (x : S.Qt ≃ₗ[ZMod 2] S.Qt) (S.cl (g * S.z * g⁻¹)) = S.cl (g * S.z * g⁻¹) := by
@@ -170,9 +149,9 @@ theorem fix_of_mem_normalizer {x : S.O} (hx : x ∈ normalizer (S.Lbar g : Set S
     simp only [coe_mul_apply] at h1
     have h2 := congrArg (x : S.Qt ≃ₗ[ZMod 2] S.Qt) h1
     rwa [apply_inv_apply_O] at h2
-  rw [H.fixSub_eq, mem_span_cl_iff] at hmem
+  rw [H.fixSub_eq, mem_span_singleton_iff] at hmem
   rcases hmem with h0 | h1
-  · exact absurd ((LinearEquiv.map_eq_zero_iff _).mp h0) (cl_conj_z_ne_zero S H.conj_mem H.conj_ne)
+  · exact absurd ((LinearEquiv.map_eq_zero_iff _).mp h0) (Setting.cl_conj_z_ne_zero S H.conj_mem H.conj_ne)
   · exact h1
 
 theorem fix_of_mem_normalizer_mul (h : S.M) {x : S.O}
@@ -197,7 +176,7 @@ omit H in
 theorem Lbar_apply_sub_mem_span (haQ : g * S.z * g⁻¹ ∈ S.QG) {x : G}
     (hx : x ∈ S.QG ⊓ S.Qa g) {s : S.O} (hs : s ∈ S.Lbar g) :
     (s : S.Qt ≃ₗ[ZMod 2] S.Qt) (S.cl x) - S.cl x ∈ (ZMod 2) ∙ S.cl (g * S.z * g⁻¹) := by
-  obtain ⟨y, hy, rfl⟩ := (mem_Lbar S).mp hs
+  obtain ⟨y, hy, rfl⟩ := (Setting.mem_Lbar_iff S).mp hs
   rw [S.ρ_cl y hx.1]
   rcases (S.conjBy g).mul_comm_or hy.1 hx.2 with h1 | h1
   · rw [h1, mul_inv_cancel_right, sub_self]
@@ -210,3 +189,40 @@ theorem Lbar_apply_sub_mem_span (haQ : g * S.z * g⁻¹ ∈ S.QG) {x : G}
     exact Submodule.mem_span_singleton_self _
 
 end CFSG.LargeExtraspecial.S4
+
+end
+
+namespace CFSG.LargeExtraspecial.S7
+open Subgroup
+open Module
+open CFSG.RankThree.OrthogonalInvolutions
+open CFSG.LargeExtraspecial.S4
+universe u
+variable {G : Type u} [Group G] [Finite G] {S : Setting G}
+
+public theorem apply_mem_commSpace_of_comm {t x : S.O} (hxt : x * t = t * x) {v : S.Qt}
+    (hv : v ∈ commSpace (t : S.Qt ≃ₗ[ZMod 2] S.Qt)) :
+    (x : S.Qt ≃ₗ[ZMod 2] S.Qt) v ∈ commSpace (t : S.Qt ≃ₗ[ZMod 2] S.Qt) := by
+  obtain ⟨w, rfl⟩ := mem_commSpace.mp hv
+  refine mem_commSpace.mpr ⟨(x : S.Qt ≃ₗ[ZMod 2] S.Qt) w, ?_⟩
+  rw [map_sub, ← coe_mul_apply, ← coe_mul_apply, hxt]
+
+end CFSG.LargeExtraspecial.S7
+
+namespace CFSG.LargeExtraspecial.S5
+open Subgroup
+open Module
+open CFSG.LargeExtraspecial.S4
+variable {G : Type*} [Group G] [Finite G] {S : Setting G} {g : G}
+
+public theorem mem_Nbar_self (H : Hyp4 S g) {t : S.O} (ht : t ∈ S.Lbar g) : t ∈ Nbar S g t := by
+  refine ⟨Lbar_le_Rbar ht ht, fun v hv => ?_⟩
+  induction hv using Submodule.span_induction with
+  | mem v hv =>
+    obtain ⟨h, hth, rfl⟩ := hv
+    exact fix_of_mem_normalizer_mul H h (Subgroup.le_normalizer hth)
+  | zero => exact map_zero _
+  | add u w _ _ hu hw => rw [map_add, hu, hw]
+  | smul c u _ hu => rw [map_smul, hu]
+
+end CFSG.LargeExtraspecial.S5

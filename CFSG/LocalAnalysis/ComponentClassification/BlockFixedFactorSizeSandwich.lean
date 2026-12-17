@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.ComponentClassification.OddBlockSylowAbelian
 public import CFSG.LocalAnalysis.ComponentClassification.BlockCommonSylowNontrivial
 public import CFSG.LocalAnalysis.ComponentClassification.BlockPairOrderBounds
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -101,7 +102,7 @@ theorem lower {G : Type*} [Group G] [Finite G]
     rw [← himages]
     exact Subgroup.commutator_mono (hfirstBound.trans inf_le_left) (hsecondBound.trans inf_le_left)
   obtain ⟨first, hfirst, hnormalizes⟩ := OddBlockSylowAbelian.fixed_factor component heven huniversal hquasisimple hodd
-    (firstTwo ⊔ secondTwo) (BlockTwoProductAction.two_join firstTwo secondTwo hfirstTwo hsecondTwo hcommutes)
+    (firstTwo ⊔ secondTwo) (two_join firstTwo secondTwo hfirstTwo hsecondTwo hcommutes)
       (sup_le (hfirstBound.trans inf_le_right) (hsecondBound.trans inf_le_right))
   refine ⟨first, hfirst, ?_⟩
   intro prescribed

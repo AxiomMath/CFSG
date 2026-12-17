@@ -1,16 +1,14 @@
 module
 
 public import CFSG.GF2Type.Smith1979.GammaU.StepASpec
+import CFSG.Mathlib.Data.Nat.Init
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod
 
 public section
 
 namespace CFSG.GF2Type.Smith1979.GammaU.StepA
 
 open CFSG.GF2Type.Smith1979.GammaU
-
-theorem ite_inj {b b' : Bool} (h : (if b then (1 : ZMod 2) else 0) = if b' then 1 else 0) :
-    b = b' := by
-  cases b <;> cases b' <;> first | rfl | exact absurd h (by decide)
 
 theorem f0_add_left (x y z : V12) : f0 (x + y) z = f0 x z + f0 y z := by
   simp only [f0, Pi.add_apply, ← Finset.sum_add_distrib]
@@ -44,7 +42,7 @@ theorem Y_zero : Y g 0 = 0 := by
   exact codeOf_vecOf (n := 0) (by norm_num)
 
 theorem Y_xor {m n : ℕ} : Y g (m ^^^ n) = Y g m ^^^ Y g n :=
-  vecOf_inj (Y_lt _) (xor_lt (Y_lt _) (Y_lt _)) (by rw [vecOf_xor, vecOf_Y, vecOf_Y, vecOf_Y,
+  vecOf_inj (Y_lt _) (xor_lt_4096 (Y_lt _) (Y_lt _)) (by rw [vecOf_xor, vecOf_Y, vecOf_Y, vecOf_Y,
     vecOf_xor, map_add])
 
 theorem q0b_Y (hg : g ∈ gammaU) (n : ℕ) : q0b (Y g n) = q0b n :=
@@ -106,7 +104,7 @@ theorem xorSel_lt {c : ℕ} {l : List ℕ} (hl : ∀ x ∈ l, x < 4096) : xorSel
     simp only [List.foldl_cons]
     refine ih _ ?_
     split_ifs
-    · refine xor_lt hacc ?_
+    · refine xor_lt_4096 hacc ?_
       by_cases hk : k < l.length
       · rw [getElem!_pos l k hk]
         exact hl _ (List.getElem_mem hk)
@@ -143,7 +141,7 @@ omit hg ha hDD in
 theorem contains_Y_xor {n : ℕ} (hn : n < 4096) (hf : f0b n a0 = false) :
     (spanList D).contains (Y g n ^^^ n) = true := by
   have h0 : f0 (vecOf n) (vecOf a0) = 0 := by rw [f0_vecOf, hf]; rfl
-  refine vec_sub_mem_span hD (xor_lt (Y_lt _) hn) (hperp _ h0) ?_
+  refine vec_sub_mem_span hD (xor_lt_4096 (Y_lt _) hn) (hperp _ h0) ?_
   rw [vecOf_xor, vecOf_Y, ← vec_sub_eq_add]
 
 omit hg ha hDD in
@@ -192,7 +190,7 @@ theorem cand_mem {e : ℕ} (he : e = 1 ∨ e = 2)
       rw [Nat.xor_comm (Y g 16) 16, ← Nat.xor_assoc, Nat.xor_self, Nat.zero_xor]⟩
     have hYa : Y g 3072 = 3072 := Y_a0 ha
     rw [hYa] at h1
-    simp only [perp5, List.mem_filter, List.mem_range, xor_lt (Y_lt _) (show 16 < 4096 by norm_num),
+    simp only [perp5, List.mem_filter, List.mem_range, xor_lt_4096 (Y_lt _) (show 16 < 4096 by norm_num),
       true_and, Bool.and_eq_true, Bool.not_eq_true', beq_iff_eq, f0b_xor_left]
     refine ⟨?_, ?_⟩
     · have key : f0b (Y g 16) 3072 = f0b 16 3072 := by rw [← hf 16 3072, hYa]
@@ -263,9 +261,9 @@ theorem mem_tdList : ∃ r ∈ tdList D, (∀ x ∈ r, x < 4096) ∧ ∀ x, g x 
         rw [vecOf_xor, vecOf_Y, vec_sub_eq_add]
       rcases hDD (vecOf d) (mem_spanOf_of_mem hd) with h0 | h0
       · left
-        exact vecOf_inj (xor_lt (Y_lt _) hd4) (by norm_num) (by rw [hv, h0, vecOf_zero])
+        exact vecOf_inj (xor_lt_4096 (Y_lt _) hd4) (by norm_num) (by rw [hv, h0, vecOf_zero])
       · right
-        exact vecOf_inj (xor_lt (Y_lt _) hd4) (by norm_num [a0]) (by rw [hv, h0])
+        exact vecOf_inj (xor_lt_4096 (Y_lt _) hd4) (by norm_num [a0]) (by rw [hv, h0])
     · rw [happ u0 (by norm_num [u0])]
       exact contains_Y_xor hD hperp (by norm_num [u0]) (by decide)
   refine ⟨r, ?_, hr_lt, hlin⟩

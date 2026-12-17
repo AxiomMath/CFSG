@@ -5,6 +5,9 @@ public import CFSG.LocalAnalysis.StandardType.GGSecFiveJRootCoreE6Char
 import CFSG.LocalAnalysis.StandardType.GGWeylFamQuotSolvAll
 import CFSG.ClassicalInvolution.ModelFacts.ClassicalIsFundamentalIsogeny
 import CFSG.ClassicalInvolution.ModelFacts.ClassicalIsFundamentalAdjoint
+import CFSG.LocalAnalysis.StandardType.GGSixAutKFinerTagsOmega
+import CFSG.Mathlib.FieldTheory.Finite.GaloisField
+import CFSG.Shared.Mathlib.Tactic.Group_2
 
 public section
 
@@ -31,7 +34,7 @@ private theorem exists_eq_map_derivedPreimage_of_model {L C G : Type*} [Group L]
     rintro _ ⟨⟨u, rfl⟩, hu⟩
     refine ⟨u, ?_, rfl⟩
     change π u ∈ autFix (Subgroup.zpowers α)
-    rw [TagsExc.mem_autFix_zpowers]
+    rw [LayerPDivExc.mem_autFix_zpowers]
     refine (hα u u ?_).symm
     rw [← Subgroup.mem_centralizer_singleton_iff.mp hu]
     group
@@ -42,7 +45,7 @@ private theorem exists_eq_map_derivedPreimage_of_model {L C G : Type*} [Group L]
     have hz : ∀ {u u' : L}, u ∈ M → ψ u' = y * ψ u * y⁻¹ → u⁻¹ * u' ∈ Subgroup.center L := by
       intro u u' hu hu'
       refine hπker ?_
-      have hfix : α (π u) = π u := TagsExc.mem_autFix_zpowers.mp hu
+      have hfix : α (π u) = π u := LayerPDivExc.mem_autFix_zpowers.mp hu
       rw [MonoidHom.mem_ker, map_mul, map_inv, hα u u' hu', hfix, inv_mul_cancel]
     obtain ⟨y₁', hy₁'⟩ := exists_conj_eq hyN y₁
     obtain ⟨y₂', hy₂'⟩ := exists_conj_eq hyN y₂
@@ -54,8 +57,8 @@ private theorem exists_eq_map_derivedPreimage_of_model {L C G : Type*} [Group L]
       calc ⁅y₁', y₂'⁆ = ⁅y₁ * (y₁⁻¹ * y₁'), y₂ * (y₂⁻¹ * y₂')⁆ := by
             rw [mul_inv_cancel_left, mul_inv_cancel_left]
         _ = ⁅y₁, y₂⁆ := by
-            rw [commutatorElement_mul_central_left (hz hy₁ hy₁'),
-              commutatorElement_mul_central_right (hz hy₂ hy₂')]
+            rw [CFSG.StandardType.LayerSixE.commutatorElement_mul_central_left (hz hy₁ hy₁'),
+              TwoLocalAt.commutatorElement_mul_center_right (hz hy₂ hy₂')]
     rw [hc] at hconj
     calc ψ ⁅y₁, y₂⁆ * y = y * ψ ⁅y₁, y₂⁆ * y⁻¹ * y := by rw [← hconj]
       _ = y * ψ ⁅y₁, y₂⁆ := by group
@@ -68,7 +71,7 @@ private theorem exists_eq_map_derivedPreimage_of_model {L C G : Type*} [Group L]
     rw [Subgroup.normal_subgroupOf_iff hC₀H]
     rintro _ k ⟨s, hs, rfl⟩ hk
     obtain ⟨u, hu, rfl⟩ := hHM hk
-    exact ⟨u * s * u⁻¹, LayerSixE.conj_mem_commutator_self hu hs, by rw [map_mul, map_mul, map_inv]⟩
+    exact ⟨u * s * u⁻¹, twE6Two_conj_mem_commutator hu hs, by rw [map_mul, map_mul, map_inv]⟩
   have hcommH : ⁅H, H⁆ ≤ (⁅M, M⁆).map ψ := by
     rw [Subgroup.map_commutator]
     exact Subgroup.commutator_mono hHM hHM
@@ -78,7 +81,7 @@ private theorem autFix_zpowers_rootDiagAutHom
     {τ : Tag} {K : Type} [Field K] (l : Fin τ.rank → Kˣ) :
     autFix (Subgroup.zpowers (rootDiagAutHom τ K l)) = famCentralizer {l} := by
   ext g
-  rw [TagsExc.mem_autFix_zpowers, mem_famCentralizer]
+  rw [LayerPDivExc.mem_autFix_zpowers, mem_famCentralizer]
   refine ⟨fun h a ha => ?_, fun h => Subtype.ext (h l (Set.mem_singleton l))⟩
   rw [Set.mem_singleton_iff.mp ha]
   exact congrArg Subtype.val h
@@ -91,7 +94,7 @@ private theorem isSubCoreFamily_autFix_rootDiag
         (adjointGroup τ K).subtype) := by
   obtain ⟨t, ht⟩ := TagsExc.exists_unit_sq_ne_one hK4
   rw [autFix_zpowers_rootDiagAutHom]
-  exact TagsExc.isSubCoreFamily_famCentralizer {l} ht
+  exact LayerPDivExc.isSubCoreFamily_famCentralizer {l} ht
     (exists_ggDer_famStabilizerSubgroup_le_reflection hp {l} fun b hb =>
       ⟨1, by rw [pow_one, Set.mem_singleton_iff.mp hb]; exact hl⟩)
 
@@ -154,7 +157,7 @@ theorem ggJRootCoreAt_E6 :
   obtain ⟨a, hap, hα⟩ := JCoreE6.exists_induces_rootDiag_E6 (k := GaloisField 2 f) ψ hker hyN
     (hEA.2 y hy) (hstd y hy)
   have hS := JCoreE6.isSubCoreFamily_autFix_rootDiag
-    (TagsExc.four_le_card_galoisField hf2) hp hap
+    (ggSecFiveBFour_le_card_galois hf2) hp hap
   obtain ⟨i, rfl⟩ := JCoreE6.exists_eq_map_derivedPreimage_of_model
     (CFSG.LieType.Steinberg.Isogeny.e6Isogeny_surjective _)
     (CFSG.ClassicalInvolution.ModelFacts.ChevAut.e6Isogeny_ker_le_center _) hodd

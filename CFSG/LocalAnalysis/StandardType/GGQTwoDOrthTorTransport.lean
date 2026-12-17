@@ -26,40 +26,11 @@ private noncomputable def plh_imgEquiv (Φ : OrthFrameCore p Bs X)
   (Subgroup.subgroupOfEquivOfLe hS).symm.trans
     (Subgroup.equivMapOfInjective (S.subgroupOf (orthDerived Φ.Q)) Φ.ψ Φ.hinj)
 
-private theorem plh_isQuasisimple_of_mulEquiv {A B : Type*} [Group A] [Group B]
-    (e : A ≃* B) (h : CFSG.Assembly.IsQuasisimple A) : CFSG.Assembly.IsQuasisimple B := by
-  refine ⟨?_, ?_⟩
-  · have : Group.IsPerfect A := ⟨h.1⟩
-    have : Group.IsPerfect B :=
-      Group.IsPerfect.ofSurjective (f := (e : A →* B)) e.surjective
-    exact (inferInstance : Group.IsPerfect B).commutator_eq_top
-  · have : IsSimpleGroup (A ⧸ Subgroup.center A) := h.2
-    have e' : A ⧸ Subgroup.center A ≃* B ⧸ Subgroup.center B :=
-      QuotientGroup.congr (Subgroup.center A) (Subgroup.center B) e (Subgroup.map_center_eq e)
-    exact e'.symm.isSimpleGroup
-
-private theorem plh_assembly_isQuasisimple_of_isQuasisimple {Q : Type*} [Group Q]
-    (h : CFSG.IsQuasisimple Q) : CFSG.Assembly.IsQuasisimple Q :=
-  ⟨h.1.commutator_eq_top, h.2.1⟩
-
-private theorem plh_not_isSolvable_of_isQuasisimple {Q : Type*} [Group Q]
-    (h : CFSG.Assembly.IsQuasisimple Q) : ¬ Group.IsSolvable Q := by
-  have : Group.IsPerfect Q := ⟨h.1⟩
-  have : IsSimpleGroup (Q ⧸ Subgroup.center Q) := h.2
-  have : Nontrivial Q := (QuotientGroup.mk'_surjective (Subgroup.center Q)).nontrivial
-  exact Group.IsPerfect.not_isSolvable Q
-
 private theorem plh_not_isSolvable_of_mulEquiv {A B : Type*} [Group A] [Group B]
     (e : A ≃* B) (h : ¬ Group.IsSolvable B) : ¬ Group.IsSolvable A := fun hA => by
   have : Group.IsSolvable A := hA
   exact h (Group.isSolvable_of_isSolvable_injective
     (f := e.symm.toMonoidHom) e.symm.injective)
-
-private theorem plh_ggHasLabel_quotCenter_of_mulEquiv {A B : Type} [Group A] [Group B]
-    (e : A ≃* B) {lab : LargeEvenLabel} (h : GGHasLabel lab (A ⧸ Subgroup.center A)) :
-    GGHasLabel lab (B ⧸ Subgroup.center B) :=
-  ggHasLabel_of_mulEquiv
-    (QuotientGroup.congr (Subgroup.center A) (Subgroup.center B) e (Subgroup.map_center_eq e)) h
 
 private noncomputable def plh_pullback (Φ : OrthFrameCore p Bs X) (K : Subgroup G) :
     Subgroup (Φ.V ≃ₗ[Φ.F] Φ.V) :=
@@ -229,23 +200,23 @@ theorem OrthFrameCore.torStruct_component (Φ : OrthFrameCore p Bs X)
       exact Or.inl (Group.isSolvable_of_isSolvable_injective
         (f := (plh_imgEquiv Φ P₀ hP₀Ω).symm.toMonoidHom)
         (plh_imgEquiv Φ P₀ hP₀Ω).symm.injective)
-    · exact Or.inr (plh_isQuasisimple_of_mulEquiv (plh_imgEquiv Φ P₀ hP₀Ω)
-        (plh_assembly_isQuasisimple_of_isQuasisimple hq.1))
+    · exact Or.inr (ggIsQuasisimple_of_mulEquiv (plh_imgEquiv Φ P₀ hP₀Ω)
+        (ggKGEd_isQuasisimple_assembly hq.1))
   have hs₁ : Group.IsSolvable ↥(Φ.img P₁) ∨ CFSG.Assembly.IsQuasisimple ↥(Φ.img P₁) := by
     rcases htf₁ with hsol | hq
     · have : Group.IsSolvable ↥P₁ := hsol
       exact Or.inl (Group.isSolvable_of_isSolvable_injective
         (f := (plh_imgEquiv Φ P₁ hP₁Ω).symm.toMonoidHom)
         (plh_imgEquiv Φ P₁ hP₁Ω).symm.injective)
-    · exact Or.inr (plh_isQuasisimple_of_mulEquiv (plh_imgEquiv Φ P₁ hP₁Ω)
-        (plh_assembly_isQuasisimple_of_isQuasisimple hq.1))
+    · exact Or.inr (ggIsQuasisimple_of_mulEquiv (plh_imgEquiv Φ P₁ hP₁Ω)
+        (ggKGEd_isQuasisimple_assembly hq.1))
   have hJq : CFSG.Assembly.IsQuasisimple ↥J := hJ.2.2
   have hcase := CFSG.StandardType.QTwo.torComp_eq_of_isComponentOf hQ₀H hQ₁H hn₀' hn₁'
     hcomm' hperf' hs₀ hs₁ hJ
   rcases hcase with hJ₀ | hJ₁
   · have hQ₀qs : CFSG.Assembly.IsQuasisimple ↥(Φ.img P₀) := hJ₀ ▸ hJq
     have hns : ¬ Group.IsSolvable ↥P₀ := plh_not_isSolvable_of_mulEquiv
-      (plh_imgEquiv Φ P₀ hP₀Ω) (plh_not_isSolvable_of_isQuasisimple hQ₀qs)
+      (plh_imgEquiv Φ P₀ hP₀Ω) (Line63.H5.isQuasisimple_not_isSolvable hQ₀qs)
     obtain ⟨hqs, hrest⟩ := htf₀.resolve_left hns
     obtain ⟨hLabel, hPair⟩ := hrest
     obtain ⟨lab, hΛ2, hlab, hn, htag, htwD⟩ := hLabel
@@ -253,14 +224,14 @@ theorem OrthFrameCore.torStruct_component (Φ : OrthFrameCore p Bs X)
     refine ⟨⟨lab, hΛ2, ?_, hn, htag, htwD⟩, ⟨x, y, hne, ?_⟩⟩
     · have htrans : GGHasLabel lab (↥(Φ.img P₀) ⧸
           Subgroup.center ↥(Φ.img P₀)) :=
-        plh_ggHasLabel_quotCenter_of_mulEquiv (plh_imgEquiv Φ P₀ hP₀Ω) hlab
+        ggHasLabel_quotCenter_of_mulEquiv (plh_imgEquiv Φ P₀ hP₀Ω) hlab
       rw [hJ₀]
       exact htrans
     · rw [hJ₀]
       exact plh_img_mono Φ hle
   · have hQ₁qs : CFSG.Assembly.IsQuasisimple ↥(Φ.img P₁) := hJ₁ ▸ hJq
     have hns : ¬ Group.IsSolvable ↥P₁ := plh_not_isSolvable_of_mulEquiv
-      (plh_imgEquiv Φ P₁ hP₁Ω) (plh_not_isSolvable_of_isQuasisimple hQ₁qs)
+      (plh_imgEquiv Φ P₁ hP₁Ω) (Line63.H5.isQuasisimple_not_isSolvable hQ₁qs)
     obtain ⟨hqs, hrest⟩ := htf₁.resolve_left hns
     obtain ⟨hLabel, hPair⟩ := hrest
     obtain ⟨lab, hΛ2, hlab, hn, htag, htwD⟩ := hLabel
@@ -268,7 +239,7 @@ theorem OrthFrameCore.torStruct_component (Φ : OrthFrameCore p Bs X)
     refine ⟨⟨lab, hΛ2, ?_, hn, htag, htwD⟩, ⟨x, y, hne, ?_⟩⟩
     · have htrans : GGHasLabel lab (↥(Φ.img P₁) ⧸
           Subgroup.center ↥(Φ.img P₁)) :=
-        plh_ggHasLabel_quotCenter_of_mulEquiv (plh_imgEquiv Φ P₁ hP₁Ω) hlab
+        ggHasLabel_quotCenter_of_mulEquiv (plh_imgEquiv Φ P₁ hP₁Ω) hlab
       rw [hJ₁]
       exact htrans
     · rw [hJ₁]

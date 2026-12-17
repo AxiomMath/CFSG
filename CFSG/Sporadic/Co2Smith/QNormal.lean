@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Sporadic.Co2Smith.Generators
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -45,7 +46,7 @@ theorem mon_val (v : ℕ) :
 
 theorem pow_val_z0 (σ : ZMod 2) :
     (z0 ^ σ.val).val.val = if σ.val = 1 then rowsMatrix 22 co2RowsA else 1 := by
-  rcases zmod_two_cases σ with rfl | rfl
+  rcases LargeExtraspecial.A2Mod.zmodTwo_eq_zero_or_one σ with rfl | rfl
   · simp only [ZMod.val_zero, pow_zero, zero_ne_one, ite_false]
     rfl
   · simp only [ZMod.val_one, pow_one, ite_true, z0_val]
@@ -53,7 +54,7 @@ theorem pow_val_z0 (σ : ZMod 2) :
 theorem nf_val (σ : ZMod 2) (v : ℕ) :
     (nf z0 hE σ (bitVec v)).val.val = rowsMatrix 22 (Native.nfRows seedRowsArr hR σ.val v) := by
   rw [nf, val_val_mul, mon_val, pow_val_z0, Native.nfRows]
-  rcases zmod_two_cases σ with rfl | rfl
+  rcases LargeExtraspecial.A2Mod.zmodTwo_eq_zero_or_one σ with rfl | rfl
   · simp only [ZMod.val_zero, zero_ne_one, ite_false, one_mul]
     rfl
   · simp only [ZMod.val_one, beq_self_eq_true, ite_true, rowsMatrix_mulRows]
@@ -118,7 +119,7 @@ theorem nf_eq_one
   · subst hu
     refine ⟨?_, rfl⟩
     rw [nf_zero_vec] at h
-    rcases zmod_two_cases σ with rfl | rfl
+    rcases LargeExtraspecial.A2Mod.zmodTwo_eq_zero_or_one σ with rfl | rfl
     · rfl
     · exact absurd (by simpa only [ZMod.val_one, pow_one] using h) z0_ne_one
   · exact absurd (by rw [h, val_val_one, Matrix.one_mulVec]) (nf_moves σ hu)

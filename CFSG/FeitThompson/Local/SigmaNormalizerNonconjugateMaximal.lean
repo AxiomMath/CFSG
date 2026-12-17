@@ -12,6 +12,9 @@ import CFSG.FeitThompson.Representations.NoInducedIrreducibleFixedOrbitOrder
 import CFSG.FeitThompson.Definitions.PowerOperationOnClassFunctions
 import CFSG.FeitThompson.Representations.TensorAndDualCharacters
 import Mathlib.Basic.Complex.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Basic_2
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Pointwise_2
 
 namespace CFSG.FeitThompson
 
@@ -36,7 +39,7 @@ theorem eq_of_conj_smul_eq_of_normalizer_le [IsSimpleGroup G]
     (mem_localOvergroups_iff.2 ⟨⟨g, hg⟩, hXNle⟩)
   have hcN : c ∈ N := hXN (Subgroup.centralizer_le_normalizer _ hc)
   have hfix : MulAut.conj c • N = N := by
-    rw [conj_smul_eq_map_conj]; exact map_conj_eq_self hcN
+    rw [conj_smul_eq_map_conj]; exact map_conj_eq_self_of_mem_k hcN
   exact smul_left_cancel (MulAut.conj c) (hcMN.trans hfix.symm)
 
 theorem not_exists_conj_smul_eq_of_normalizer_le [IsSimpleGroup G]

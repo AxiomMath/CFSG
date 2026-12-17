@@ -85,3 +85,25 @@ theorem Prop614Extremal.normalizer_le_of_pCoreOf_lt {M B H S : Subgroup G}
   omega
 
 end CFSG.LocalAnalysis.RankThreeTheoremC
+
+end
+
+namespace CFSG.LocalAnalysis.RankFourTheoremC.PEmpty
+open CFSG.Open
+open Subgroup
+open CFSG.LocalAnalysis.RankThreeTheoremC (IsTwoInvariantIn IsMaxTwoInvariantIn Prop614Pair Prop614Better Prop614Extremal SmallRankPlane exists_isMaxTwoInvariantIn_of_le exists_prop614Extremal pCoreOf_le_of_isMaxTwoInvariantIn)
+variable {G : Type} [Group G] [Finite G] {M : Subgroup G}
+
+public theorem false_of_card_lt {M B H S H₁ R : Subgroup G} (h : Prop614Extremal M B H S)
+    (hH₁ : IsTwoLocal H₁) (hBH₁ : B ≤ H₁) (hH₁M : ¬ H₁ ≤ M)
+    (hR : IsTwoInvariantIn B (H₁ ⊓ M) R) (hcard : Nat.card S < Nat.card R) : False := by
+  obtain ⟨S₁, hRS₁, hS₁⟩ := exists_isMaxTwoInvariantIn_of_le hR
+  have hlt : Nat.card S < Nat.card S₁ := hcard.trans_le (Subgroup.card_le_of_le hRS₁)
+  have hS₁1 : S₁ ≠ ⊥ := by
+    rintro rfl
+    rw [Subgroup.card_bot] at hlt
+    have : 0 < Nat.card S := Nat.card_pos
+    omega
+  exact h.max H₁ S₁ ⟨hH₁, hBH₁, hH₁M, hS₁, hS₁1⟩ (Or.inl hlt)
+
+end CFSG.LocalAnalysis.RankFourTheoremC.PEmpty

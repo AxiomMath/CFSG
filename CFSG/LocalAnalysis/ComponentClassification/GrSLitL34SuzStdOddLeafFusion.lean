@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.ComponentClassification.AS81Step18Classes
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Solomon78.LocBSSuzD
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Solomon78.LocBSSuzOuter
 public import CFSG.GroupTheory.QuasiDihedralFusion.InvolutionCentralizer
+import Certificates.Kernel.Sporadic.OddCore.Suz26680F
 
 public section
 
@@ -21,7 +22,7 @@ private theorem card_inf_centralizer_conj {G : Type*} [Group G] {M : Subgroup G}
   have hcent : Subgroup.centralizer ({a} : Set G) =
       (Subgroup.centralizer ({b} : Set G)).map (MulAut.conj c).toMonoidHom := by
     rw [hab]
-    exact (map_conj_centralizer_singleton c b).symm
+    exact (map_conj_cen c b).symm
   calc Nat.card ↥(M ⊓ Subgroup.centralizer ({a} : Set G))
       = Nat.card ↥(M ⊓ (Subgroup.centralizer ({b} : Set G)).map
           (MulAut.conj c).toMonoidHom) := by rw [hcent]
@@ -100,7 +101,7 @@ theorem card_suzM_inf_centralizer_of_mem
     rw [hx_eq_one, orderOf_one] at hx2
     exact (by norm_num : (1 : ℕ) ≠ 2) hx2
   have hZ_img_ne : rho0 ⟨Z, hZE⟩ ≠ 1 := hZρ
-  obtain ⟨c, hcD, hc⟩ := suzD_involutions_conj suz_classCheck
+  obtain ⟨c, hcD, hc⟩ := suzD_involutions_conj CertificateChecks.KernelSpor.S26680.clsC
     (rho0 ⟨x, hxE⟩) hxmap_mem (rho0 ⟨Z, hZE⟩) hZmap_mem
     hx_img_sq hZ_img_sq hx_img_ne hZ_img_ne
   obtain ⟨k, hkK, hkρ⟩ := show c ∈ (K.subgroupOf (invE 0)).map rho0 from by

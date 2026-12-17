@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.RankThreeTheoremC.KFactProofs.BlockFieldIndexLeviGeneric
 public import CFSG.LocalAnalysis.RankThreeTheoremC.KFactProofs.BlockFieldIndexAbstract
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -21,7 +22,7 @@ theorem eqOn_of_perfect_central {A B : Type*} [Group A] [Group B] (f₁ f₂ : A
       rw [this]; group
     show f₁ ⁅x, y⁆ = f₂ ⁅x, y⁆
     rw [map_commutatorElement, map_commutatorElement, hσ x hx, hσ y hy]
-    exact commutatorElement_mul_central (h x hx) (h y hy)
+    exact commutatorElement_mul_center (h x hx) (h y hy)
   intro x hx
   have hx' : x ∈ ⁅V, V⁆ := by rw [hV]; exact hx
   exact hle hx'
@@ -69,7 +70,7 @@ theorem map_le_pCoreOf {A Y : Type*} [Group A] [Group Y] (θ : A →* Y) {VA M :
     rfl
   have hN2 : IsPGroup 2 (N.subgroupOf V) := (h2.map θ).comap_subtype
   have h1 : N.subgroupOf V ≤ CFSG.pCore 2 ↥V :=
-    CFSG.BaerSuzuki.Helpers.le_pCore_of_normal_isPGroup hNn hN2
+    Quasithin.SteinbergCC.le_pCore_of_normal_of_isPGroup hNn hN2
   calc N = (N.subgroupOf V).map V.subtype := (Subgroup.map_subgroupOf_eq_of_le hNV).symm
     _ ≤ (CFSG.pCore 2 ↥V).map V.subtype := Subgroup.map_mono h1
 

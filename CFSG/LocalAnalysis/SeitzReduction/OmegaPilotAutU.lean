@@ -4,6 +4,10 @@ public import CFSG.LocalAnalysis.SeitzReduction.OmegaPilotAutUBridge
 public import CFSG.RankThree.PartOne.KC.OrthogonalAutSemilinearTags
 import CFSG.LocalAnalysis.ComponentClassification.RankTwoHypIIOrthogonal
 public import CFSG.LocalAnalysis.SeitzReduction.OmegaPilotAutUBasic
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.GroupTheory.Sylow
+import CFSG.Shared.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -89,16 +93,6 @@ theorem projHom_mem_rootSylowBar {u u' : Fin d → K} {E : orthDerived Q}
     projHom Q E ∈ rootSylowBar (Q := Q) u u' :=
   ⟨E, hE, rfl⟩
 
-theorem exists_conj_mem_sylow {X : Type*} [Group X] [Finite X] {p : ℕ} [Fact p.Prime]
-    {P : Subgroup X} (hP : IsPGroup p P) (U : Sylow p X) :
-    ∃ x : X, ∀ y ∈ P, x * y * x⁻¹ ∈ (U : Subgroup X) := by
-  obtain ⟨U', hU'⟩ := hP.exists_le_sylow
-  obtain ⟨x, rfl⟩ := MulAction.exists_smul_eq X U' U
-  refine ⟨x, fun y hy => ?_⟩
-  rw [Sylow.coe_subgroup_smul, Subgroup.mem_pointwise_smul_iff_inv_smul_mem, ← map_inv,
-    MulAut.smul_def, MulAut.conj_apply, inv_inv]
-  simpa [mul_assoc] using hU' hy
-
 @[expose] noncomputable def rootGroupBar (u : Fin d → K) : Subgroup (matrixProjectiveDerived Q) :=
   ((rootGroup Q u).subgroupOf (orthDerived Q)).map (projHom Q)
 
@@ -148,7 +142,7 @@ theorem mem_range_conj_of_fix_sylow_of_mem_image [Finite K] [CharP K 2]
     (hβ : ∀ u ∈ (U : Subgroup (matrixProjectiveDerived Q)), β u = u) :
     β ∈ (MulAut.conj : matrixProjectiveDerived Q →* MulAut (matrixProjectiveDerived Q)).range := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  obtain ⟨x, hx⟩ := exists_conj_mem_sylow (isPGroup_rootGroupBar (Q := Q) P₁.e) U
+  obtain ⟨x, hx⟩ := exists_conj_mem_sylow_of_isPGroup (isPGroup_rootGroupBar (Q := Q) P₁.e) U
   set β' := (MulAut.conj x)⁻¹ * β * MulAut.conj x with hβ'
   have hβ'E : β' ∈ matrixProjectiveImage Q := by
     have hc : MulAut.conj x ∈ matrixProjectiveImage Q :=
@@ -177,11 +171,6 @@ theorem exists_sylow_map_mulEquiv [Finite Y] {p : ℕ} [Fact p.Prime] (e : X ≃
   change x ∈ (U : Subgroup X) ↔ e x ∈ (U : Subgroup X).map e.toMonoidHom
   rw [Subgroup.mem_map_equiv, MulEquiv.symm_apply_apply]
 
-theorem mulAut_congr_conj' (e : X ≃* Y) (x : X) :
-    MulAut.congr e (MulAut.conj x) = MulAut.conj (e x) := by
-  ext y
-  simp [MulAut.congr_apply, MulAut.conj_apply]
-
 theorem autU_of_mulEquiv [Finite Y] (e : X ≃* Y)
     (hY : ∀ (U : Sylow 2 Y) (β : MulAut Y), (∀ u ∈ (U : Subgroup Y), β u = u) →
       β ∈ (MulAut.conj : Y →* MulAut Y).range)
@@ -195,7 +184,7 @@ theorem autU_of_mulEquiv [Finite Y] (e : X ≃* Y)
     rw [hβ x ((hU' x).2 hu)]
   refine ⟨e.symm y, ?_⟩
   apply (MulAut.congr e).injective
-  rw [mulAut_congr_conj', MulEquiv.apply_symm_apply, ← hy]
+  rw [congr_conj_eq, MulEquiv.apply_symm_apply, ← hy]
 
 end Transport
 
@@ -255,13 +244,6 @@ theorem autU2_minus_of_mulEquiv {X : Type*} [Group X] {n : ℕ} (hn : 4 ≤ n) {
       β ∈ (MulAut.conj : X →* MulAut X).range :=
   fun U β _ hβ => mem_range_conj_of_fix_sylow_minus_of_mulEquiv hn hirr e U β hβ
 
-theorem isPGroup_zpowers_of_pow_eq_one {X : Type*} [Group X] {x : X} {m : ℕ}
-    (hx : x ^ 2 ^ m = 1) : IsPGroup 2 (Subgroup.zpowers x) := by
-  rintro ⟨_, k, rfl⟩
-  refine ⟨m, Subtype.ext ?_⟩
-  change (x ^ k) ^ 2 ^ m = 1
-  rw [← zpow_natCast, ← zpow_mul, mul_comm, zpow_mul, zpow_natCast, hx, one_zpow]
-
 theorem mem_range_conj_of_fix_sylow_plus_four_of_pow
     (U : Sylow 2 (matrixProjectiveDerived (coordinateQuadPlus 4 K)))
     (β : MulAut (matrixProjectiveDerived (coordinateQuadPlus 4 K))) {m : ℕ} (hβm : β ^ 2 ^ m = 1)
@@ -276,7 +258,7 @@ theorem mem_range_conj_of_fix_sylow_plus_four_of_pow
   obtain ⟨f, -, hf⟩ := FiniteField.card K 2
   have hK : Nat.card K = 2 ^ (f : ℕ) := by rw [Nat.card_eq_fintype_card, hf]
   obtain ⟨ψ, hψ⟩ := CFSG.ComponentClassification.RankTwoHypIIOrthogonal.exists_conj_le_image_plus_four
-    f.pos hK (Subgroup.zpowers β) (isPGroup_zpowers_of_pow_eq_one hβm)
+    f.pos hK (Subgroup.zpowers β) (GH74.GLS.Stage1.Thm3.Sec6.G2Syl.IASL2.isPGroup_zpowers_two hβm)
   set β' := ψ⁻¹ * β * ψ with hβ'
   have hβ'E : β' ∈ matrixProjectiveImage (coordinateQuadPlus 4 K) := by
     apply hψ
@@ -333,7 +315,7 @@ theorem autU2_plus_of_mulEquiv {X : Type*} [Group X] {n : ℕ}
       rw [hβ x ((hU' x).2 hu)]
   refine ⟨e.symm y, ?_⟩
   apply (MulAut.congr e).injective
-  rw [mulAut_congr_conj', MulEquiv.apply_symm_apply, ← hy]
+  rw [congr_conj_eq, MulEquiv.apply_symm_apply, ← hy]
 
 end Coordinates
 

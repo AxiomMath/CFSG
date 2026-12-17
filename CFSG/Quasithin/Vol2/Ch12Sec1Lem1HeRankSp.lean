@@ -185,7 +185,7 @@ theorem twoRankLtSix_hsP :
   intro E hE
   by_contra hge
   push Not at hge
-  obtain ⟨k, hk⟩ := (CFSG.GH74.SmallRanks.isPGroup_two_of_isElemAbelian hE).exists_card_eq
+  obtain ⟨k, hk⟩ := (G92.isPGroup_two_of_elem hE).exists_card_eq
   have hk6 : 6 ≤ k := by
     rw [hk] at hge
     exact (Nat.pow_le_pow_iff_right (by norm_num)).mp hge

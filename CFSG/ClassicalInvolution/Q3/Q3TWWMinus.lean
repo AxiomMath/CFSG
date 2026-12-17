@@ -4,7 +4,6 @@ public import CFSG.ClassicalInvolution.RouteD.TypeTwistedDWeak
 public import CFSG.ClassicalInvolution.Q3.Q3TWWFrameD
 public import CFSG.ClassicalInvolution.WeakCT.SpinMinus6Generated
 public import CFSG.ClassicalInvolution.WeakCT.Standard
-public import CFSG.ClassicalInvolution.Models.TwistedPairs
 
 public section
 
@@ -85,7 +84,7 @@ theorem weakCT_spinMinus_of_frame {n p f : ℕ} (hadm : StatedLieAdmissible .POm
     refine ⟨k₁, ⟨rLong n b c hk₁ (tv 0 1 1), rLong_upper hirr hk₁ 1⟩, ?_⟩
     rw [(ndL k₁ hk₁).ψp_eq 1]
     intro h
-    exact tv_zero_one_one_ne_one (hρLinj k₁ hk₁ (h.trans (map_one _).symm))
+    exact WeakCT.tv01_ne_one (hρLinj k₁ hk₁ (h.trans (map_one _).symm))
   have hloc : ∀ i j : Fin (minusDatum n hirr).rank, i ≤ j →
       ∃ (E : LeviEmbedding (minusDatum n hirr) i j) (φ : E.L →* X), ∀ k, (k = i ∨ k = j) →
       (∀ g : (minusDatum n hirr).rootGroup (Pi.single k 1), φ (E.preimage g) = (nd k).ψp g) ∧

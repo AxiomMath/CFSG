@@ -2,6 +2,7 @@ module
 
 import CFSG.RankThree.PartTwo.Sec18.Tools
 public import CFSG.RankThree.PartTwo.Sec20.OneTools
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -24,19 +25,19 @@ theorem exists_mul_centralizer_of_comm_mem {Y O : Subgroup G} {c y : G} (hcY : c
   set C3 := Subgroup.zpowers c with hC3
   have hc3 : c ^ 3 = 1 := by rw [← hc]; exact pow_orderOf_eq_one c
   have hYN₀ : Y ≤ Subgroup.normalizer (N₀ : Set G) := fun g hg =>
-    Sec20.mem_normalizer_inf_of_mem (hYO hg) (Subgroup.le_normalizer hg)
+    LocalAnalysis.WeakClosure81.seven_twelve_root_mem_normalizer_inf (hYO hg) (Subgroup.le_normalizer hg)
   have hC3Y : C3 ≤ Y := Subgroup.zpowers_le.mpr hcY
   have hN₀Y : N₀ ≤ Y := inf_le_right
   have hN₀3 : ¬ 3 ∣ Nat.card N₀ := fun h =>
     (Nat.Prime.coprime_iff_not_dvd Nat.prime_three).mp hO
       (h.trans (Subgroup.card_dvd_of_le inf_le_left))
   have hsyl : CFSG.ABGLocalTools.IsSylowOf 3 C3 (C3 ⊔ N₀) :=
-    Sec20.isSylowOf_sup_of_coprime (Sec20.isPGroup_zpowers_of_pow_three hc3) hN₀3
+    Sec20.isSylowOf_sup_of_coprime (isPGroup_three_zpowers hc3) hN₀3
       (hC3Y.trans hYN₀)
   have hycN : y * c * y⁻¹ * c⁻¹ ∈ N₀ :=
     ⟨hyc, Y.mul_mem (Y.mul_mem (Y.mul_mem hy hcY) (Y.inv_mem hy)) (Y.inv_mem hcY)⟩
   have hyN : y ∈ Subgroup.normalizer ((C3 ⊔ N₀ : Subgroup G) : Set G) := by
-    apply Sec20.mem_normalizer_of_map_conj_le
+    apply Sec21.Item2113Proof.mem_normalizer_of_map_le
     rw [Subgroup.map_sup]
     refine sup_le ?_ ?_
     · rw [Subgroup.map_le_iff_le_comap, Subgroup.zpowers_le, Subgroup.mem_comap]

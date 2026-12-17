@@ -48,8 +48,6 @@ theorem omega_mul_omega_ne_one : ω * ω ≠ 1 := by
 theorem one_add_eq_zero_iff (c : K) : 1 + c = 0 ↔ c = 1 := by
   rw [add_eq_zero_iff_eq_neg, neg_K, eq_comm]
 
-theorem vadd_self {N : ℕ} (x : Fin N → K) : x + x = 0 := funext fun i => add_self_K (x i)
-
 theorem eq_of_smul_eq_smul {N : ℕ} {x : Fin N → K} (hx : x ≠ 0) {c c' : K}
     (h : c • x = c' • x) : c = c' :=
   smul_left_injective K hx h

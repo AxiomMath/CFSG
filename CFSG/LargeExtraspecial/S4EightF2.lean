@@ -52,7 +52,7 @@ theorem card_span_orbitF :
   have hne0 : ∀ f : S.O, (f : S.Qt ≃ₗ[ZMod 2] S.Qt) (S.cl (g * S.z * g⁻¹)) ≠ 0 := fun f h0 => by
     have := congrArg ((f⁻¹ : S.O) : S.Qt ≃ₗ[ZMod 2] S.Qt) h0
     rw [inv_apply_apply_O, map_zero] at this
-    exact cl_conj_z_ne_zero S H.conj_mem H.conj_ne this
+    exact Setting.cl_conj_z_ne_zero S H.conj_mem H.conj_ne this
   have hbij : Function.Bijective Φ := by
     constructor
     · rintro (_ | f₁) (_ | f₂) h

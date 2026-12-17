@@ -35,18 +35,18 @@ theorem K1_comm_kerMD (C : FamCtx K1 L2 S Zs (Fin 5))
   have hVA' : Zs ⊔ conjSub g Zs ≤ conjSub g (vBeta K1 L2 S Zs) ⊓ pCoreOf 2 (L2 ⊔ S) := by
     refine le_inf ?_ h.V_le_Q
     calc Zs ⊔ conjSub g Zs = conjSub g (Zs ⊔ conjSub g Zs) :=
-          (F7.conjSub_eq_of_mem_normalizer (h.hVN h.hg)).symm
+          (SzVB.OddAux.conjSub_eq_of_mem_normalizer' (h.hVN h.hg)).symm
       _ ≤ conjSub g (vBeta K1 L2 S Zs) := conjSub_mono g h.V_le_W
   obtain ⟨a1, ha1, a2, ha2, hgen⟩ := exists_two_gen hVA' h4 (h.card_A' hW32)
   have hK1 : ⁅K1, K1⁆ = K1 := perfect_of_mem_cComp C.h.cComp_mem
   have hK1D : K1 ≤ Subgroup.normalizer
       ((C.kerM ⊓ S ⊓ Subgroup.centralizer (vBeta K1 L2 S Zs : Set G) : Subgroup G) : Set G) := by
     rw [hMeq]
-    refine F7.le_normalizer_inf (le_sup_left.trans C.sup_le_normalizer_kerM) (fun k hk => ?_)
+    refine LocalAnalysis.SteinbergBV.ConstantRank.le_normalizer_inf (le_sup_left.trans C.sup_le_normalizer_kerM) (fun k hk => ?_)
     have hWc : conjSub k (vBeta K1 L2 S Zs) = vBeta K1 L2 S Zs :=
-      F7.conjSub_eq_of_mem_normalizer
+      SzVB.OddAux.conjSub_eq_of_mem_normalizer'
         (le_normalizer_conjClosure (conjClosure Zs L2) (K1 ⊔ S) (Subgroup.mem_sup_left hk))
-    apply Vert.mem_normalizer_of_conjSub_eq
+    apply SBc13.mem_normalizer_of_conjSub_eq_self
     rw [← conjSub_centralizer, hWc]
   have hK1Z : ∀ k ∈ K1, ∀ s ∈ Zs, k * s = s * k := fun k hk s hs =>
     (Subgroup.mem_centralizer_iff.mp (C.h.K1_cent_Z hk) s hs).symm
@@ -72,7 +72,7 @@ theorem kerMD_abelian (C : FamCtx K1 L2 S Zs (Fin 5)) (hpt : C.D.pt = 4)
   have hVle : Zs ⊔ conjSub g Zs ≤ conjClosure Zs L2 := by
     refine sup_le (le_conjClosure Zs L2) ?_
     calc conjSub g Zs ≤ conjSub g (conjClosure Zs L2) := conjSub_mono g (le_conjClosure Zs L2)
-      _ = conjClosure Zs L2 := F7.conjSub_eq_of_mem_normalizer (hyp.normalizes h.hg)
+      _ = conjClosure Zs L2 := SzVB.OddAux.conjSub_eq_of_mem_normalizer' (hyp.normalizes h.hg)
   have hVeq : Zs ⊔ conjSub g Zs = conjClosure Zs L2 :=
     Subgroup.eq_of_le_of_card_ge hVle (by rw [h4, C.h.V_card])
   obtain ⟨t, ht3, htact⟩ := exists_t3 C hker h3
@@ -108,10 +108,10 @@ theorem kerMD_abelian (C : FamCtx K1 L2 S Zs (Fin 5)) (hpt : C.D.pt = 4)
   have hQN : L2 ⊔ S ≤ Subgroup.normalizer (pCoreOf 2 (L2 ⊔ S) : Set G) :=
     le_normalizer_pCoreOf 2 (L2 ⊔ S)
   have hSM : S ≤ Subgroup.normalizer ((C.kerM ⊓ S : Subgroup G) : Set G) :=
-    F7.le_normalizer_inf (le_sup_right.trans C.sup_le_normalizer_kerM) Subgroup.le_normalizer
+    LocalAnalysis.SteinbergBV.ConstantRank.le_normalizer_inf (le_sup_right.trans C.sup_le_normalizer_kerM) Subgroup.le_normalizer
   have hDM : D ⊓ conjSub x⁻¹ (C.kerM ⊓ S) ≤ Zs := by
     have := h.D_inf_conjSub_M_le_Z
-    rw [hgls, conjSub_mul, F7.conjSub_eq_of_mem_normalizer (hSM hs), hlx] at this
+    rw [hgls, conjSub_mul, SzVB.OddAux.conjSub_eq_of_mem_normalizer' (hSM hs), hlx] at this
     exact this
   have hcL : T * x * T⁻¹ * x⁻¹ ∈ L2 :=
     L2.mul_mem ((Subgroup.mem_normalizer_iff.mp htL2 x).mp hxL) (L2.inv_mem hxL)
@@ -226,7 +226,7 @@ theorem kerMD_abelian (C : FamCtx K1 L2 S Zs (Fin 5)) (hpt : C.D.pt = 4)
     rw [Subgroup.index_ker] at h1
     exact h1.symm
   have hcardD : Nat.card ↥D ≤ 4 := by
-    have h1 : Nat.card ↥(conjSub x D) = Nat.card ↥D := CosetGeom.card_conjSub x D
+    have h1 : Nat.card ↥(conjSub x D) = Nat.card ↥D := Loc442Q.card_conjSub_eq x D
     rw [← h1, hcardE]
     exact (Nat.mul_le_mul hrange hkerle).trans (by norm_num)
   exact abelian_of_card_le_four D (h.hS2.to_le hDS) hcardD

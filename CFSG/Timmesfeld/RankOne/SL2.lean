@@ -13,6 +13,9 @@ public import Mathlib.Tactic.ENatToNat
 public import Mathlib.Tactic.Polynomial.Basic
 public import Mathlib.Tactic.ReduceModChar
 public import Std.Tactic.BVDecide.Normalize.Prop
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
+import CFSG.Shared.Mathlib.RingTheory.RegularLocalRing.Defs_10
+import CFSG.Shared.ThirdParty.QiuzhenCFSG.BenderSuzuki.External.Huppert.II.theorem_6_14
 
 public section
 
@@ -120,29 +123,9 @@ theorem upperUnipotent_ne_lowerUnipotent : upperUnipotent K ≠ lowerUnipotent K
     (fun g : Matrix.SpecialLinearGroup (Fin 2) K => (g : Matrix (Fin 2) (Fin 2) K) 1 0) ht
   simp [lowerElt, upperElt] at this
 
-theorem center_SL2_eq_bot [CharP K 2] :
-    Subgroup.center (Matrix.SpecialLinearGroup (Fin 2) K) = ⊥ := by
-  refine (Subgroup.eq_bot_iff_forall _).2 fun A hA => ?_
-  obtain ⟨r, hr, hrA⟩ := Matrix.SpecialLinearGroup.mem_center_iff.1 hA
-  have hr1 : r = 1 := by
-    rw [Fintype.card_fin, pow_two] at hr
-    rcases mul_self_eq_one_iff.1 hr with h | h
-    · exact h
-    · rw [h, CharTwo.neg_eq]
-  ext i j
-  rw [← hrA, hr1]
-  simp [Matrix.one_apply]
-
 noncomputable def psl2EquivSL2 [CharP K 2] :
     Matrix.ProjectiveSpecialLinearGroup (Fin 2) K ≃* Matrix.SpecialLinearGroup (Fin 2) K :=
-  (QuotientGroup.quotientMulEquivOfEq (center_SL2_eq_bot K)).trans QuotientGroup.quotientBot
-
-theorem card_psl2_four :
-    Nat.card (Matrix.ProjectiveSpecialLinearGroup (Fin 2) (GaloisField 2 2)) = 60 := by
-  let _ : Fintype (GaloisField 2 2) := Fintype.ofFinite _
-  rw [Nat.card_congr (psl2EquivSL2 (GaloisField 2 2)).toEquiv, Matrix.card_SL_field,
-    Fintype.card_eq_nat_card, GaloisField.card 2 2 (by norm_num)]
-  simp [Fin.prod_univ_two]
+  (QuotientGroup.quotientMulEquivOfEq (center_sl_eq_bot K)).trans QuotientGroup.quotientBot
 
 theorem isCyclic_sylow_psl2 {n : ℕ} (hn : 2 ≤ n) (r : ℕ) [hr : Fact r.Prime] (hr2 : r ≠ 2)
     (R : Sylow r (Matrix.ProjectiveSpecialLinearGroup (Fin 2) (GaloisField 2 n))) :
@@ -156,7 +139,7 @@ theorem isCyclic_sylow_psl2 {n : ℕ} (hn : 2 ≤ n) (r : ℕ) [hr : Fact r.Prim
     obtain rfl : n = 2 := by omega
     obtain ⟨k, hk⟩ := IsPGroup.iff_card.1 R.isPGroup
     have hdvd : r ^ k ∣ 60 := by
-      rw [← hk, ← card_psl2_four]
+      rw [← hk, ← QuasithinUnique.K1.Alt.card_psl_two_four]
       exact Subgroup.card_subgroup_dvd_card _
     rcases k with _ | _ | k
     · rw [pow_zero] at hk
@@ -178,3 +161,71 @@ theorem isCyclic_sylow_psl2 {n : ℕ} (hn : 2 ≤ n) (r : ℕ) [hr : Fact r.Prim
       r hr2 hcop R
 
 end CFSG.Timmesfeld.RankOne
+
+end
+
+namespace CFSG.Timmesfeld.Transvection
+open CFSG.Timmesfeld.RankOne
+open scoped commutatorElement
+
+public theorem SL2.eq_upperElt_mul_lowerElt_mul_upperElt {K : Type*} [Field K]
+    (g : Matrix.SpecialLinearGroup (Fin 2) K) (hc : g 1 0 ≠ 0) :
+    g = upperElt K ((g 0 0 - 1) / g 1 0) * lowerElt K (g 1 0) *
+      upperElt K ((g 1 1 - 1) / g 1 0) := by
+  have hdet : g 0 0 * g 1 1 - g 0 1 * g 1 0 = 1 := by
+    have := g.2
+    rwa [Matrix.det_fin_two] at this
+  apply Subtype.ext
+  rw [Matrix.SpecialLinearGroup.coe_mul, Matrix.SpecialLinearGroup.coe_mul]
+  simp only [upperElt, lowerElt]
+  ext i j
+  fin_cases i <;> fin_cases j <;>
+    simp [Matrix.mul_apply, Fin.sum_univ_two] <;> field_simp <;>
+    first | ring1 | linear_combination hdet | linear_combination (-1 : K) * hdet
+
+end CFSG.Timmesfeld.Transvection
+
+namespace CFSG.Timmesfeld.ARS.CaseH
+open CFSG.Timmesfeld
+open CFSG.Timmesfeld.RankOne
+open Matrix
+variable {E : Type*} [Field E]
+
+public theorem val_lowerElt (b : E) : (lowerElt E b).1 = !![1, 0; b, 1] := rfl
+
+end CFSG.Timmesfeld.ARS.CaseH
+
+namespace CFSG.Timmesfeld.ARS.CaseH
+open CFSG.Timmesfeld
+open CFSG.Timmesfeld.RankOne
+open Matrix
+variable {E : Type*} [Field E]
+
+public theorem val_upperElt (b : E) : (upperElt E b).1 = !![1, b; 0, 1] := rfl
+
+end CFSG.Timmesfeld.ARS.CaseH
+
+namespace CFSG.Timmesfeld.Bridge.Higman
+open Matrix
+open CFSG.Timmesfeld.RankOne
+open scoped MatrixGroups
+variable {K : Type*} [Field K]
+
+public theorem lowerElt_mulVec (t : K) (v : Fin 2 → K) :
+    (lowerElt K t : Matrix (Fin 2) (Fin 2) K) *ᵥ v = ![v 0, t * v 0 + v 1] := by
+  ext i
+  fin_cases i <;> simp [lowerElt, Matrix.mulVec, dotProduct, Fin.sum_univ_two]
+
+end CFSG.Timmesfeld.Bridge.Higman
+
+namespace CFSG.Timmesfeld.ARS.NaturalModule
+open Matrix
+open CFSG.Timmesfeld.RankOne
+variable {K : Type*} [Field K]
+
+public theorem upperElt_mulVec (t : K) (v : Fin 2 → K) :
+    (upperElt K t : Matrix (Fin 2) (Fin 2) K) *ᵥ v = ![v 0 + t * v 1, v 1] := by
+  ext i
+  fin_cases i <;> simp [CFSG.Timmesfeld.ARS.CaseH.val_upperElt, mulVec, dotProduct, Fin.sum_univ_two]
+
+end CFSG.Timmesfeld.ARS.NaturalModule

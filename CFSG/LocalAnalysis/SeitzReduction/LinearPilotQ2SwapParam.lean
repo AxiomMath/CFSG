@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.SeitzReduction.LinearPilotQ2HR8Kinds
 public import CFSG.LocalAnalysis.SeitzReduction.LinearPilotQ2RowNeighbour
 public import CFSG.LocalAnalysis.SeitzReduction.E8PilotQ2SwapParam
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
 
 public section
 
@@ -184,7 +186,7 @@ theorem exists_swapParam_linear_two
       ((oddCoreLift Kc).map (MulAut.conj
         (⟨t, htX⟩ : centralizer (modelToG e X₀ : Set G))).toMonoidHom).map
           (centralizer (modelToG e X₀ : Set G)).subtype :=
-    (F4Pilot.map_subtype_map_conj (oddCoreLift Kc) ⟨t, htX⟩).symm
+    (map_subtype_conj (oddCoreLift Kc) ⟨t, htX⟩).symm
   have hc1 : ((oddCoreLift Kc).map (centralizer (modelToG e X₀ : Set G)).subtype).map
         (MulAut.conj t).toMonoidHom ≤
       centralizer (((oddCoreLift Kc).map (centralizer (modelToG e X₀ : Set G)).subtype :

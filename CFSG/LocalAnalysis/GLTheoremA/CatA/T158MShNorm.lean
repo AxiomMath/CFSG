@@ -29,7 +29,7 @@ theorem t158Norm_of_tables (T : Tables112) (TL : TableL2) (TT : Tables112Types)
     Nat.card_congr (Subgroup.subgroupOfEquivOfLe le_top).toEquiv
   have hk' : Nat.card ↥B' = p ^ k := by rw [hBcard, hk]
   have hB' : IsElemAbelian p B' :=
-    CFSG.LocalAnalysis.GLTheoremB.isElemAbelian_subgroupOf hBel ⊤
+    IsElemAbelian.subgroupOf hBel ⊤
   have hk_le : k ≤ CFSG.Open.pRank p B' :=
     CFSG.SectionRank.le_pRank hp.one_lt le_rfl hB' hk'
   have hr : GLATwoLocalRank p (↥(⊤ : Subgroup X)) ≤ CFSG.Open.pRank p B' := by
@@ -55,12 +55,12 @@ theorem t158Norm_of_tables (T : Tables112) (TL : TableL2) (TT : Tables112Types)
     rcases htypes with h | h | h | h | h | h
     · exact Or.inl (i112f_isLTwoOddPow_of_mulEquiv eP h)
     · exact Or.inr (Or.inl (i112f_isHatSix_of_mulEquiv eP h))
-    · exact Or.inr (Or.inr (Or.inl (i112f_isHatSeven_of_mulEquiv eP h)))
+    · exact Or.inr (Or.inr (Or.inl (IsHatSeven.of_mulEquiv eP h)))
     · exact Or.inr (Or.inr (Or.inr (Or.inl (i112f_isHatMTwentyTwo_of_mulEquiv eP h))))
     · exact Or.inr (Or.inr (Or.inr (Or.inr (Or.inl
-        (i112f_isSLThreeExc_of_mulEquiv eP h)))))
+        (HardMathSupport.Solomon.Coordinator.isSLThreeExc_of_mulEquiv eP h)))))
     · exact Or.inr (Or.inr (Or.inr (Or.inr (Or.inr
-        (i112f_isSUThreeExc_of_mulEquiv eP h)))))
+        (HardMathSupport.Solomon.Coordinator.isSUThreeExc_of_mulEquiv eP h)))))
   have hq : CFSG.Open.IsQuasisimple (PQuot 3 K) :=
     isQuasisimple_pQuot_of_glaPComponent Nat.prime_three hKcomp
   exact hL X K B x₁ x₂ L₁ L₂ hH hInn (hC (PQuot 3 K) hq htypes' hcat)

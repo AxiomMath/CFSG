@@ -2,6 +2,7 @@ module
 
 public import CFSG.ClassicalInvolution.Q3.TL3T19
 public import CFSG.ClassicalInvolution.Q3.TL4Conn278Pair
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -31,10 +32,6 @@ open CFSG.ClassicalInvolution.Q3.TC.Graph
 
 variable {G : Type} [Group G]
 
-theorem USet_mono {P Ω : Set (Subgroup G)} (h : P ⊆ Ω) : USet P ⊆ USet Ω := by
-  rintro U ⟨R, ⟨J, hJ, S, rfl⟩, hUR, hcyc, hidx⟩
-  exact ⟨_, ⟨J, h hJ, S, rfl⟩, hUR, hcyc, hidx⟩
-
 variable [Finite G]
 
 theorem aEmpty_restrictFamily {Ω : Set (Subgroup G)} (hΩ : HypOmegaGen Ω)
@@ -42,13 +39,13 @@ theorem aEmpty_restrictFamily {Ω : Set (Subgroup G)} (hΩ : HypOmegaGen Ω)
     (hKX : K ≤ X) (hA : AEmpty Ω K) : AEmpty (restrictFamily P X) (K.subgroupOf X) := by
   intro J' hJ'star hJ'nbr zK' zJ' hzK' hzJ'
   set J : Subgroup G := J'.map X.subtype with hJdef
-  have hJ'eq : J.subgroupOf X = J' := subgroupOf_map_subtype' J'
+  have hJ'eq : J.subgroupOf X = J' := EvenSporadicStandard.TwoFi22.DS81.Reifart.subgroupOf_map_subtype_eq J'
   have hJX : J ≤ X := Subgroup.map_subtype_le J'
   have hJP : J ∈ P := mem_restrictFamily_iff.mp hJ'star.1
   have hstarP : J ∈ omegaStarNbr P K := omegaStarNbr_of_restrict hKX hJX (by rwa [hJ'eq])
   have hstar : J ∈ omegaStarNbr Ω K := by
     obtain ⟨-, hne, U, hU, hUJ, hUN⟩ := hstarP
-    exact ⟨hPΩ hJP, hne, U, USet_mono hPΩ hU, hUJ, hUN⟩
+    exact ⟨hPΩ hJP, hne, U, S1916.USet_mono hPΩ hU, hUJ, hUN⟩
   have hnbr : J ∉ omegaNbr Ω K := by
     intro h
     apply hJ'nbr
@@ -65,7 +62,7 @@ theorem aEmpty_restrictFamily {Ω : Set (Subgroup G)} (hΩ : HypOmegaGen Ω)
   obtain ⟨g, hg, hgK⟩ := hA J hstar hnbr _ _ hzK hzJ
   set Z' : Subgroup X := Subgroup.closure ({zK', zJ'} : Set X) with hZ'
   have hZ : Z'.map X.subtype = Subgroup.closure ({(zK' : G), (zJ' : G)} : Set G) :=
-    map_closure_pair_subtype zK' zJ'
+    map_closure_pair zK' zJ'
   have hZX : Subgroup.closure ({(zK' : G), (zJ' : G)} : Set G) ≤ X := by
     rw [← hZ]; exact Subgroup.map_subtype_le _
   have hgX : g ∈ X := by
@@ -81,7 +78,7 @@ theorem aEmpty_restrictFamily {Ω : Set (Subgroup G)} (hΩ : HypOmegaGen Ω)
     rw [Subgroup.mem_subgroupOf, Subgroup.mem_inf] at hx
     refine Subgroup.mem_inf.mpr ⟨Subgroup.mem_subgroupOf.mpr hx.1, ?_⟩
     have := (mem_normalizer_subgroupOf_iff hZX).mp hx.2
-    rwa [← hZ, subgroupOf_map_subtype'] at this
+    rwa [← hZ, EvenSporadicStandard.TwoFi22.DS81.Reifart.subgroupOf_map_subtype_eq] at this
   have hAX : K ⊓ Subgroup.normalizer ((Subgroup.closure ({(zK' : G), (zJ' : G)} : Set G) :
       Subgroup G) : Set G) ≤ X := inf_le_left.trans hKX
   have hBX : J ⊓ Subgroup.normalizer ((Subgroup.closure ({(zK' : G), (zJ' : G)} : Set G) :

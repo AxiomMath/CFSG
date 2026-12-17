@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.StandardType.GGRootGenAvoidInduced
 public import CFSG.GroupTheory.ConjKerCenter
 public import CFSG.LocalAnalysis.StandardType.GGCorFiveTwentyReflInner
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Shared.Mathlib.Tactic.Group_2
 
 public section
 
@@ -24,19 +26,6 @@ private lemma tau_sub {k p : ℕ} {G : Type} [Group G] {τ : (Fin k → ZMod p) 
     refine mul_left_cancel (a := τ z) ?_
     rw [← hτ z (-z), add_neg_cancel, h0, mul_inv_cancel]
   rw [sub_eq_add_neg, hτ, hneg]
-
-private lemma conjAut_mul_conjAut_inv {M : Type*} [Group M] (a : MulAut M) (n : M) :
-    MulAut.conj n * a * (MulAut.conj n)⁻¹ = MulAut.conj (n * (a n)⁻¹) * a := by
-  ext x
-  have h1 : a (n⁻¹ * x * n) = (a n)⁻¹ * a x * a n := by
-    rw [map_mul, map_mul, map_inv]
-  have h2 : (MulAut.conj n * a * (MulAut.conj n)⁻¹) x = n * a (n⁻¹ * x * n) * n⁻¹ := by
-    rw [MulAut.mul_apply, MulAut.mul_apply, MulAut.conj_inv_apply, MulAut.conj_apply]
-  have h3 : (MulAut.conj (n * (a n)⁻¹) * a) x =
-      (n * (a n)⁻¹) * a x * (n * (a n)⁻¹)⁻¹ := by
-    rw [MulAut.mul_apply, MulAut.conj_apply]
-  rw [h2, h3, h1, mul_inv_rev, inv_inv]
-  group
 
 private lemma psi_mul_inv_eq_tau {p k : ℕ} {L' R G : Type} [Group L'] [Group R] [Group G]
     {ψ : L' →* R} {ι₀ : R →* G} {A : Subgroup (MulAut L')}
@@ -80,7 +69,7 @@ private lemma psi_eq_of_tau_eq {p k : ℕ} {L' R G : Type} [Group L'] [Group R] 
     have h2 : ψ x * ψ l * (ψ x)⁻¹ = ψ (x * l * x⁻¹) := by simp only [map_mul, map_inv]
     rw [h1, h2, key l]
   have hcenter : ψ y * (ψ x)⁻¹ ∈ Subgroup.center R := by
-    rw [← CFSG.GroupTheory.ker_conj_eq_center, MonoidHom.mem_ker]
+    rw [← LocalAnalysis.UniquenessCase.PartOne.Section8.ker_conj, MonoidHom.mem_ker]
     rw [map_mul, map_inv, hconj_eq, mul_inv_cancel]
   rw [hZ] at hcenter
   have h3 : ψ y * (ψ x)⁻¹ = 1 := by simpa using hcenter
@@ -196,7 +185,7 @@ private lemma exists_lift_data {p k : ℕ} {L' R G : Type} [Group L'] [Group R] 
       psi_eq_of_tau_eq hψ hZ hι₀ hconj hcx hytau
     refine ⟨b, ?_, hΦb, mem_T_of_psi_eq hkerT hxT hψy,
       pow_eq_one_of_psi_eq hker hkerp hxp hψy⟩
-    rw [conjAut_mul_conjAut_inv, (ReflInner.conj_eq_conj_of_map_eq hker hψy).trans hcx,
+    rw [conj_mul_mul_conj_inv, (ReflInner.conj_eq_conj_of_map_eq hker hψy).trans hcx,
       Subgroup.coe_mul]
   choose b hb hΦb hyT hyp using hdata
   exact ⟨b, hb, hΦb, hyT, hyp⟩
@@ -296,7 +285,7 @@ private lemma normalizer_weyl_of_sigma {p : ℕ} {L' : Type} [Group L']
   apply Subtype.ext
   exact (ggConjAut_apply A (hnN i) a).trans (hσ i a).symm
 
-private lemma isReflection_of_sigma {p k : ℕ} {L' : Type} [Group L']
+public lemma isReflection_of_sigma {p k : ℕ} {L' : Type} [Group L']
     {A : Subgroup (MulAut L')} {Φ : A →* Multiplicative (Fin k → ZMod p)}
     (hΦ : Function.Injective Φ) {ι : Type}
     {s : ι → (Fin k → ZMod p) → Fin k → ZMod p} {n : ι → L'} {σ : ι → A → A}
@@ -359,13 +348,13 @@ private lemma isComponentOf_of_lift_data {p k : ℕ} {L' R G : Type} [Group L'] 
     commutator_comap_le_ggHypCent hι₀ hconj hker (hS i) (hiff i)
   refine ⟨hJle, ?_, ?_⟩
   · have hJsub : IsSubnormal ⁅(S i).comap ψ, (S i).comap ψ⁆ ((S i).comap ψ) :=
-      IsSubnormal.step (CFSG.RankThree.PartOne.KCUnitary.commutator_self_le _)
-        ⟨fun x hx g => CFSG.RankThree.PartOne.KCUnitary.conj_mem_commutator_self g.2 hx⟩
+      IsSubnormal.step (Subgroup.commutator_le_self _)
+        ⟨fun x hx g => twE6Two_conj_mem_commutator g.2 hx⟩
         (IsSubnormal.refl _)
-    exact LayerCC.isSubnormal_of_le (hJsub.trans ((hS i).2.1.comap ψ)) hJle hHle
-  · exact (TableBSymp.isQuasisimple_iff ↥⁅(S i).comap ψ, (S i).comap ψ⁆).mpr
+    exact ggIsSubnormal_of_le_of_le (hJsub.trans ((hS i).2.1.comap ψ)) hJle hHle
+  · exact (ComponentClassification.AssemblyBPredicates.isQuasisimple_iff_native ↥⁅(S i).comap ψ, (S i).comap ψ⁆).mpr
       (CFSG.RankThree.PartOne.S15K.isQuasisimple_commutator_comap hψ hker
-        ((TableBSymp.isQuasisimple_iff ↥(S i)).mp (hS i).2.2))
+        ((ComponentClassification.AssemblyBPredicates.isQuasisimple_iff_native ↥(S i)).mp (hS i).2.2))
 
 private lemma card_dvd_of_lift_data {p : ℕ} {L' R : Type} [Group L'] [Group R]
     {ψ : L' →* R} {ι : Type} {S : ι → Subgroup R} {J : ι → Subgroup L'}
@@ -472,7 +461,7 @@ theorem exists_lift_of_coverTorus {p k : ℕ} {L' R G : Type} [Group L'] [Finite
       (∀ i, IsComponentOf (J i) (ggHypCent A (n i))) ∧ (∀ i, p ∣ Nat.card (J i)) := by
   classical
   have hSperf : ∀ i, ⁅S i, S i⁆ = S i := fun i =>
-    Subgroup.isPerfect_iff.1 ((TableBSymp.isQuasisimple_iff ↥(S i)).mp (hS i).2.2).1
+    Subgroup.isPerfect_iff.1 ((ComponentClassification.AssemblyBPredicates.isQuasisimple_iff_native ↥(S i)).mp (hS i).2.2).1
   let J : ι → Subgroup L' := fun i => ⁅(S i).comap ψ, (S i).comap ψ⁆
   have hJmap : ∀ i, (J i).map ψ = S i := fun i =>
     CFSG.RankThree.PartOne.S15K.map_commutator_comap hψ (hSperf i)

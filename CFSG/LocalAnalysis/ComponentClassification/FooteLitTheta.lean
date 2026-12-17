@@ -4,6 +4,10 @@ public import CFSG.LocalAnalysis.ComponentClassification.FooteLitLemma22
 public import CFSG.LocalAnalysis.ComponentClassification.FooteLitIsoTransport
 public import CFSG.LocalAnalysis.ComponentClassification.GSLitReach
 public import CFSG.SignalizerFunctorTheorem.Solvable.SmallPrimes
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -77,48 +81,9 @@ theorem le_of_forall_hyperplane_inf_centralizer_le {E Y X : Subgroup G} (hEc : I
   exact hle (hgen.symm ▸ Subgroup.mem_top (⟨x, hx⟩ : Y))
 
 omit [Finite G] in
-theorem map_conj_eq_self_of_mem {H : Subgroup G} {x : G} (hx : x ∈ H) :
-    H.map (MulAut.conj x).toMonoidHom = H := by
-  ext y
-  rw [mem_map_equiv, MulAut.conj_symm_apply]
-  exact ⟨fun h => by simpa [mul_assoc] using H.mul_mem (H.mul_mem hx h) (H.inv_mem hx),
-    fun h => H.mul_mem (H.mul_mem (H.inv_mem hx) h) hx⟩
-
-omit [Finite G] in
-theorem map_conj_eq_self_of_mem_centralizer {V : Subgroup G} {x : G}
-    (hx : x ∈ centralizer (V : Set G)) : V.map (MulAut.conj x).toMonoidHom = V := by
-  have h1 : ∀ v ∈ V, x⁻¹ * v * x = v := fun v hv => by
-    have := (mem_centralizer_iff.mp hx) v hv
-    rw [mul_assoc, this]
-    group
-  ext y
-  rw [mem_map_equiv, MulAut.conj_symm_apply]
-  refine ⟨fun h => ?_, fun h => by rw [h1 y h]; exact h⟩
-  have h2 := h1 _ h
-  have h3 : y = x⁻¹ * y * x := by
-    calc y = x * (x⁻¹ * y * x) * x⁻¹ := by group
-      _ = x * (x⁻¹ * (x⁻¹ * y * x) * x) * x⁻¹ := by rw [h2]
-      _ = x⁻¹ * y * x := by group
-  rw [h3]
-  exact h
-
-omit [Finite G] in
-theorem mem_normalizer_of_map_conj_eq {H : Subgroup G} {x : G}
-    (h : H.map (MulAut.conj x).toMonoidHom = H) : x ∈ normalizer (H : Set G) := by
-  rw [mem_normalizer_iff]
-  intro y
-  constructor
-  · intro hy
-    rw [← h]
-    exact mem_map_of_mem _ hy
-  · intro hy
-    rw [← h, mem_map_equiv, MulAut.conj_symm_apply] at hy
-    simpa [mul_assoc] using hy
-
-omit [Finite G] in
 theorem footeTheta_le {V : Subgroup G} {a : G} (hV : V ≤ centralizer ({a} : Set G)) :
     footeTheta V a ≤ oddCoreOfCentralizer a :=
-  sup_le (commutator_le_self_of_le_normalizer fun _ hv =>
+  sup_le (comm_le_of_le_normalizer fun _ hv =>
     mem_normalizer_oddCoreOfCentralizer (hV hv)) inf_le_left
 
 theorem odd_card_footeTheta {V : Subgroup G} {a : G} (hV : V ≤ centralizer ({a} : Set G)) :
@@ -139,14 +104,14 @@ theorem map_conj_footeTheta {V : Subgroup G} {a x : G} (hxa : x * a = a * x)
   have h1 : (oddCoreOfCentralizer a).map (MulAut.conj x).toMonoidHom = oddCoreOfCentralizer a := by
     rw [map_oddCoreOfCentralizer_mulEquiv, ha]
   have hC : (centralizer (V : Set G)).map (MulAut.conj x).toMonoidHom = centralizer (V : Set G) :=
-    map_conj_eq_self_of_mem hxV
+    ggRCS_map_conj_eq_of_mem hxV
   have h3 : (oddCoreIn (centralizer (V : Set G))).map (MulAut.conj x).toMonoidHom =
       oddCoreIn (centralizer (V : Set G)) := by
     unfold oddCoreIn
     rw [GSLit.map_map_pPrimeCore (MulAut.conj x) (centralizer (V : Set G)), hC]
   unfold footeTheta
   rw [Subgroup.map_sup, Subgroup.map_commutator, map_inf_eq _ _ _ (MulAut.conj x).injective, h1,
-    map_conj_eq_self_of_mem_centralizer hxV, h3]
+    map_conj_eq_of_mem_centralizer hxV, h3]
 
 omit [Finite G] in
 theorem footeTheta_le_iSup {E V : Subgroup G} {b : G} (hb : b ∈ E) (hb1 : b ≠ 1) :
@@ -182,7 +147,7 @@ theorem le_normalizer_footeTheta_completion {E V : Subgroup G} (hEc : IsMulCommu
     (hVE : ∀ e ∈ E, e ∈ centralizer (V : Set G)) :
     E ≤ normalizer ((⨆ a ∈ E, ⨆ (_ : a ≠ 1), footeTheta V a : Subgroup G) : Set G) := by
   intro x hx
-  apply mem_normalizer_of_map_conj_eq
+  apply mem_normalizer_of_map_conj_eq_self
   simp only [Subgroup.map_iSup]
   refine iSup_congr fun a => iSup_congr fun ha => iSup_congr fun _ =>
     map_conj_footeTheta ?_ (hVE x hx)

@@ -2,6 +2,10 @@ module
 
 public import CFSG.RankThree.PartTwo.Sec11.Item1119SymStruct
 public import CFSG.RankThree.PartTwo.Sec11.Item1119SymToolGrOmega
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -26,7 +30,7 @@ theorem sym1119_P_eq_closure (h : Sec11Data G A c L a R Y d x s r g) :
   tauto
 
 theorem sym1119_A_le_P (h : Sec11Data G A c L a R Y d x s r g) : A ≤ sec11P R g :=
-  (Item1115Proof.A_le_R h.toHyp91).trans (Item1119Proof.R_le_P R g)
+  (le_R_of_hyp91 h.toHyp91).trans (Item1119Proof.R_le_P R g)
 
 theorem sym1119_W0_le_P (_h45 : Sec4.Item4_5) (h : Sec11Data G A c L a R Y d x s r g) :
     sym1119W0 A x ≤ sec11P R g := by
@@ -57,26 +61,6 @@ theorem sym1119_r_not_mem_W0 (h45 : Sec4.Item4_5) (h : Sec11Data G A c L a R Y d
       _ = (x ^ 3) ^ i * (u * x ^ 3) := by rw [h2]
       _ = ((x ^ 3) ^ i * u) * x ^ 3 := by rw [mul_assoc]
   rw [hy]; group
-omit [Finite G] in
-theorem sym1119_conj_comm_of_comm {g a y : G} (hga : g * a = a * g) (hya : y * a = a * y) :
-    (g * y * g⁻¹) * a = a * (g * y * g⁻¹) := by
-  have h1 : g⁻¹ * a = a * g⁻¹ := by
-    calc g⁻¹ * a = g⁻¹ * (a * g) * g⁻¹ := by group
-      _ = g⁻¹ * (g * a) * g⁻¹ := by rw [hga]
-      _ = a * g⁻¹ := by group
-  calc (g * y * g⁻¹) * a = g * y * (g⁻¹ * a) := by group
-    _ = g * y * (a * g⁻¹) := by rw [h1]
-    _ = g * (y * a) * g⁻¹ := by group
-    _ = g * (a * y) * g⁻¹ := by rw [hya]
-    _ = (g * a) * y * g⁻¹ := by group
-    _ = (a * g) * y * g⁻¹ := by rw [hga]
-    _ = a * (g * y * g⁻¹) := by group
-
-omit [Finite G] in
-theorem sym1119_comm_symm {W : Subgroup G} {u v : G} (h : u * v * u⁻¹ * v⁻¹ ∈ W) :
-    v * u * v⁻¹ * u⁻¹ ∈ W := by
-  have e : v * u * v⁻¹ * u⁻¹ = (u * v * u⁻¹ * v⁻¹)⁻¹ := by group
-  rw [e]; exact W.inv_mem h
 
 omit [Finite G] in
 theorem sym1119_comm_self (W : Subgroup G) (u : G) : u * u * u⁻¹ * u⁻¹ ∈ W := by
@@ -96,8 +80,8 @@ theorem sym1119_g_conj_f (_h113 : Item113) (_h117 : Item117)
   have hac : a * c = c * a := Item1117Proof.commute_of_mem_A h h.a_mem h.mem_A
   have had : a * d = d * a := Item1117Proof.commute_of_mem_A h h.a_mem (Item1117Proof.d_mem_A h)
   have hcd : c * d = d * c := Item1117Proof.commute_of_mem_A h h.mem_A (Item1117Proof.d_mem_A h)
-  have hga : g * a = a * g := sym1119_g_comm_a h
-  obtain ⟨i, j, rfl⟩ := Sec12.exists_zpow_mul_zpow_of_mem_closure_pair hac hf
+  have hga : g * a = a * g := Item1117Proof.commute_g_a h
+  obtain ⟨i, j, rfl⟩ := exists_zpow_mul_zpow_of_mem_closure_pair hac hf
   refine ⟨κ * j, ?_⟩
   have e1 : g * a ^ i * g⁻¹ = a ^ i := by
     rw [mul_inv_eq_iff_eq_mul]
@@ -123,7 +107,7 @@ theorem sym1119_VW (h45 : Sec4.Item4_5) (h : Sec11Data G A c L a R Y d x s r g)
   have hd1 : d ≠ 1 := sym1119_d_ne_one h
   have had : a * d = d * a := Item1117Proof.commute_of_mem_A h h.a_mem hdA
   have hca : c * a = a * c := Item1117Proof.commute_of_mem_A h h.mem_A h.a_mem
-  have haR : a ∈ R := Item1115Proof.A_le_R h.toHyp91 h.a_mem
+  have haR : a ∈ R := le_R_of_hyp91 h.toHyp91 h.a_mem
   have hux : a * x * a⁻¹ ∈ Subgroup.zpowers x :=
     (Subgroup.mem_normalizer_iff.mp (Item1115Proof.mem_normalizer_zpowers_x h45 h haR) x).mp
       (Subgroup.mem_zpowers x)
@@ -181,7 +165,7 @@ theorem sym1119_g_norm_W0 (h45 : Sec4.Item4_5) (h : Sec11Data G A c L a R Y d x 
     (hgV : g ∈ Subgroup.normalizer ((Subgroup.closure ({s, x, a} : Set G) : Subgroup G) : Set G)) :
     g ∈ Subgroup.normalizer ((sym1119W0 A x : Subgroup G) : Set G) := by
   have hAy := sym1119_A_comm_y h45 h
-  have hga : g * a = a * g := sym1119_g_comm_a h
+  have hga : g * a = a * g := Item1117Proof.commute_g_a h
   refine Subgroup.mem_normalizer_fintype fun w hw => ?_
   refine Item1119Sym.conj_mem_closure_of_gens ((A : Set G) ∪ {x ^ 3}) (sym1119W0 A x) g ?_ hw
   rintro u (hu | hu)
@@ -193,7 +177,7 @@ theorem sym1119_g_norm_W0 (h45 : Sec4.Item4_5) (h : Sec11Data G A c L a R Y d x 
       (Subgroup.mem_normalizer_iff.mp hgV x).mp hxV
     have h2 : g * x ^ 3 * g⁻¹ ∈ Subgroup.closure ({s, x, a} : Set G) := by
       rw [← conj_pow]; exact Subgroup.pow_mem _ h1 3
-    exact sym1119_VW h45 h hs h2 (sym1119_conj_comm_of_comm hga (hAy a h.a_mem).symm)
+    exact sym1119_VW h45 h hs h2 (thg_conj_centralizer hga (hAy a h.a_mem).symm)
 theorem sym1119_conj_mem_M (h45 : Sec4.Item4_5) (h113 : Item113) (h117 : Item117)
     (h : Sec11Data G A c L a R Y d x s r g) (hra : r * a = a * r) (hg3 : g ^ 3 = 1)
     (hs : Subgroup.zpowers s = Subgroup.zpowers c) {n w : G}
@@ -245,7 +229,7 @@ theorem sym1119_comm_rg_mem_W0 (h45 : Sec4.Item4_5) (h113 : Item113) (h117 : Ite
     hd1 hy3 hr3 hfd hyr t hgf hgr
   have hW : g * r * g⁻¹ * r⁻¹ ∈ sym1119W0 A x :=
     (sym1119_mem_W0_iff h45 h).mpr ⟨i, u, hu, e⟩
-  exact sym1119_comm_symm hW
+  exact comm_mem_swap hW
 
 theorem sym1119_comm_xg_mem_W0 (h45 : Sec4.Item4_5) (h113 : Item113) (h117 : Item117)
     (h : Sec11Data G A c L a R Y d x s r g)
@@ -259,7 +243,7 @@ theorem sym1119_comm_xg_mem_W0 (h45 : Sec4.Item4_5) (h113 : Item113) (h117 : Ite
   have hac : a * c = c * a := Item1117Proof.commute_of_mem_A h h.a_mem h.mem_A
   have had : a * d = d * a := Item1117Proof.commute_of_mem_A h h.a_mem hdA
   have hcd : c * d = d * c := Item1117Proof.commute_of_mem_A h h.mem_A hdA
-  have hga : g * a = a * g := sym1119_g_comm_a h
+  have hga : g * a = a * g := Item1117Proof.commute_g_a h
   have hgd : g * d = d * g :=
     Item1119Proof.commute_of_mem_zpowers_d h113 h117 h (Subgroup.mem_zpowers d)
       (Item1119Proof.g_mem_P R g)
@@ -301,7 +285,7 @@ theorem sym1119_PP_le_W0 (h45 : Sec4.Item4_5) (h113 : Item113) (h117 : Item117)
   have hrg := sym1119_comm_rg_mem_W0 h45 h113 h117 h hra hg3 hs hord hf hfc hr3 (hPA hgP)
   have hxg := sym1119_comm_xg_mem_W0 h45 h113 h117 h hs (hV hgP)
   rw [sym1119_P_eq_closure h]
-  refine commutator_closure_le (T := ({r, x, s, g} : Set G)) (V := sym1119W0 A x) ?_ ?_
+  refine commutator_le_of_gens (T := ({r, x, s, g} : Set G)) (V := sym1119W0 A x) ?_ ?_
   · refine (Subgroup.closure_le _).mpr ?_
     intro t ht
     simp only [Set.mem_insert_iff, Set.mem_singleton_iff] at ht
@@ -318,17 +302,17 @@ theorem sym1119_PP_le_W0 (h45 : Sec4.Item4_5) (h113 : Item113) (h117 : Item117)
     · exact hrx'
     · exact hrs
     · exact hrg
-    · exact sym1119_comm_symm hrx'
+    · exact comm_mem_swap hrx'
     · exact sym1119_comm_self _ _
     · exact hxs
     · exact hxg
-    · exact sym1119_comm_symm hrs
-    · exact sym1119_comm_symm hxs
+    · exact comm_mem_swap hrs
+    · exact comm_mem_swap hxs
     · exact sym1119_comm_self _ _
     · exact hsg
-    · exact sym1119_comm_symm hrg
-    · exact sym1119_comm_symm hxg
-    · exact sym1119_comm_symm hsg
+    · exact comm_mem_swap hrg
+    · exact comm_mem_swap hxg
+    · exact comm_mem_swap hsg
     · exact sym1119_comm_self _ _
 
 

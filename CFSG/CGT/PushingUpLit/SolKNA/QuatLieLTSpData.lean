@@ -26,10 +26,6 @@ theorem mem_center_of_mat_eq_neg_one {n : ℕ} {x : StatedSp n K} (h : mat n K x
   apply mat_injective
   rw [map_mul, map_mul, h, Matrix.mul_neg, Matrix.neg_mul, Matrix.mul_one, Matrix.one_mul]
 
-theorem coords_zero_compl : (coords (0 : Fin 2))ᶜ = coords (1 : Fin 2) := by
-  ext a
-  rcases a with a | a <;> fin_cases a <;> simp [coords]
-
 theorem mat_longInv_one_mul_zero : mat 2 K (longInv K 2 1 * longInv K 2 0) = -1 := by
   rw [map_mul, mat_longInv, mat_longInv, Matrix.diagonal_mul_diagonal, ← Matrix.diagonal_one,
     Matrix.diagonal_neg]
@@ -84,7 +80,7 @@ theorem two_data :
     exact mat_longInv_one_mul_zero
   · intro a ha b hb
     have hga : g * a * g⁻¹ ∈ suppGroup (coords (0 : Fin 2))ᶜ := by
-      rw [coords_zero_compl, ← longRootSp2_eq_suppGroup, hg']
+      rw [OddStandard.GH71.S55.C5.coords_compl, ← longRootSp2_eq_suppGroup, hg']
       exact ⟨a, ha, rfl⟩
     have hb' : b ∈ suppGroup (coords (0 : Fin 2)) := by
       rw [← longRootSp2_eq_suppGroup]

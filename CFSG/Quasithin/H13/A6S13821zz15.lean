@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Quasithin.H13.A6S13821zz14
+import CFSG.Mathlib.GroupTheory.Index
 
 public section
 
@@ -184,12 +185,12 @@ theorem relIndex_le_sq_of_qOf {T V L V₁ Vp H K I : Subgroup G} (hF : HypF918 T
   have hcardC : Nat.card ↥(C.subgroupOf I) = Nat.card ↥C :=
     Nat.card_congr (Subgroup.subgroupOfEquivOfLe hCI).toEquiv
   have hSec : Nat.card (Sec (⊤ : Subgroup ↥U) C') * Nat.card ↥C = Nat.card ↥I := by
-    have h := B1More.card_map_mul_card_inf_ker (⊤ : Subgroup ↥I) f
+    have h := S143.card_map_mul_card_inf_ker_of_hom (⊤ : Subgroup ↥I) f
     rw [Subgroup.map_top_of_surjective f hfsurj, top_inf_eq, hker, hcardC, Subgroup.card_top,
       Subgroup.card_top] at h
     exact h
   have hCBc : Nat.card ↥((CB.subgroupOf I).map f) * Nat.card ↥C = Nat.card ↥CB := by
-    have h := B1More.card_map_mul_card_inf_ker (CB.subgroupOf I) f
+    have h := S143.card_map_mul_card_inf_ker_of_hom (CB.subgroupOf I) f
     have hinf : CB.subgroupOf I ⊓ f.ker = C.subgroupOf I := by
       rw [hker]
       exact inf_eq_right.mpr fun x hx =>
@@ -215,7 +216,7 @@ theorem relIndex_le_sq_of_qOf {T V L V₁ Vp H K I : Subgroup G} (hF : HypF918 T
     exact Nat.eq_of_mul_eq_mul_right hpos h2
   have hAel : IsElemAbelian2 A := isElemAbelian2_autSub U hmemQ.1.1.2.2
   have hAbarel : IsElemAbelian2 Abar := isElemAbelian2_autSec ⊤ C' hAel
-  have hβ1 : 0 < (B ⊓ pCoreOf 2 H).relIndex B := Nat.pos_of_ne_zero (relIndex_ne_zero' _ _)
+  have hβ1 : 0 < (B ⊓ pCoreOf 2 H).relIndex B := Nat.pos_of_ne_zero (Stroth.s1_relIndex_ne_zero _ _)
   have hAbar1 : Abar ≠ ⊥ := by
     intro h
     have hB1 : ¬ B ≤ pCoreOf 2 H := hB.2.1.2.2.1
@@ -240,7 +241,7 @@ theorem relIndex_le_sq_of_qOf {T V L V₁ Vp H K I : Subgroup G} (hF : HypF918 T
   have hmono : (fixV Abar).index ≤ ((CB.subgroupOf I).map f).index :=
     Nat.le_of_dvd (Nat.pos_of_ne_zero Subgroup.index_ne_zero_of_finite)
       (Subgroup.index_dvd_of_le hfix)
-  rw [← hAbarc, B45Mat.card_eq_two_pow_rk hAbarel, ← hidx]
+  rw [← hAbarc, B1.card_elemAbelian hAbarel, ← hidx]
   calc 2 ^ rk ↥Abar ≤ 2 ^ (2 * rkIdx (fixV Abar)) := Nat.pow_le_pow_right (by norm_num) hrk2
     _ = (2 ^ rkIdx (fixV Abar)) ^ 2 := by rw [mul_comm, pow_mul]
     _ ≤ ((CB.subgroupOf I).map f).index ^ 2 := Nat.pow_le_pow_left (hpow.trans hmono) 2
@@ -269,7 +270,7 @@ theorem exists_ff_quot_sl3 {T V L V₁ Vp H K I : Subgroup G} (hSQ : SQTKGroup �
   have hcV₁ : c ∈ Subgroup.normalizer (V₁ : Set G) := hHV₁ hcH
   have hirr := isIrrPlusTilde_of_module hF hV₁I hIU hirrT
   have hIc : conjSub c I ≤ conjClosure Vp H := by
-    rw [← conjSub_eq_of_mem_normalizer hcU]
+    rw [← SzVB.OddAux.conjSub_eq_of_mem_normalizer' hcU]
     exact conjSub_mono c hIU
   have hJU : I ⊔ conjSub c I ≤ conjClosure Vp H := sup_le hIU hIc
   have hV₁J : V₁ ≤ I ⊔ conjSub c I := hV₁I.trans le_sup_left
@@ -294,11 +295,11 @@ theorem exists_ff_quot_sl3 {T V L V₁ Vp H K I : Subgroup G} (hSQ : SQTKGroup �
   have hV₁C : V₁ ≤ centralizerMod V₁ I (conjClosure K T) :=
     le_centralizerMod hHV₁ hF.K₀_le_H hV₁I
   have hIC : I ≤ Subgroup.normalizer (centralizerMod V₁ I (conjClosure K T) : Set G) :=
-    HypF91.le_normalizer_of_isElemAbelian_le (isElemAbelian_mono hUab hIU)
+    HypF91.le_normalizer_of_isElemAbelian_le (RankThree.PartTwo.Sec5.isElemAbelian_of_le hUab hIU)
       (centralizerMod_le_left _ _ _)
   have hI'C' : conjSub c I ≤
       Subgroup.normalizer (centralizerMod V₁ (conjSub c I) (conjClosure K T) : Set G) :=
-    HypF91.le_normalizer_of_isElemAbelian_le (isElemAbelian_mono hUab hIc)
+    HypF91.le_normalizer_of_isElemAbelian_le (RankThree.PartTwo.Sec5.isElemAbelian_of_le hUab hIc)
       (centralizerMod_le_left _ _ _)
   have hII' : I ⊓ conjSub c I ≤ centralizerMod V₁ (conjSub c I) (conjClosure K T) := by
     intro x hx
@@ -310,11 +311,11 @@ theorem exists_ff_quot_sl3 {T V L V₁ Vp H K I : Subgroup G} (hSQ : SQTKGroup �
     (hBT.trans hTI) hBI' hV₁C hIC hI'C' hII'
   have hCc : conjSub c (centralizerMod V₁ I (conjClosure K T)) =
       centralizerMod V₁ (conjSub c I) (conjClosure K T) := by
-    rw [conjSub_centralizerMod, conjSub_eq_of_mem_normalizer hcV₁,
-      conjSub_eq_of_mem_normalizer (hF.K₀_normal hcH)]
+    rw [conjSub_centralizerMod, SzVB.OddAux.conjSub_eq_of_mem_normalizer' hcV₁,
+      SzVB.OddAux.conjSub_eq_of_mem_normalizer' (hF.K₀_normal hcH)]
   have hV₁c : V₁ ≤ conjSub c I := by
     have h3 := conjSub_mono c hV₁I
-    rwa [conjSub_eq_of_mem_normalizer hcV₁] at h3
+    rwa [SzVB.OddAux.conjSub_eq_of_mem_normalizer' hcV₁] at h3
   have hQc : ∀ q ∈ pCoreOf 2 H, ∀ u ∈ conjSub c I, q * u * q⁻¹ * u⁻¹ ∈ V₁ := by
     intro q hq u hu
     rw [h1.pCoreOf_eq_centralizerMod] at hq
@@ -340,7 +341,7 @@ theorem exists_ff_quot_sl3 {T V L V₁ Vp H K I : Subgroup G} (hSQ : SQTKGroup �
     hBT.trans (le_sup_right.trans hJN)
   have hmul := (relIndex_mul_le_relIndex hV₁J hJU hUJ hBJ (B := B)).trans hB.2.1.2.2.2.2
   refine ⟨B, hB, ?_⟩
-  have hβ : 0 < (B ⊓ pCoreOf 2 H).relIndex B := Nat.pos_of_ne_zero (relIndex_ne_zero' _ _)
+  have hβ : 0 < (B ⊓ pCoreOf 2 H).relIndex B := Nat.pos_of_ne_zero (Stroth.s1_relIndex_ne_zero _ _)
   have hβa : (B ⊓ pCoreOf 2 H).relIndex B ≤
       (centralizerMod V₁ (I ⊔ conjSub c I) B).relIndex (I ⊔ conjSub c I) :=
     hx.trans (by rw [sq]; exact hcount)
@@ -384,7 +385,7 @@ theorem fixProp_layer2_sl3 (hA21 : AsA21SQTKSection) (hB51 : AsB51)
   have hUN : conjClosure Vp H ≤ Subgroup.normalizer (V₁ : Set G) :=
     hF.conjClosure_le_normalizer_V₁ (le_conjClosure Vp H)
   have hIc : conjSub c I ≤ conjClosure Vp H := by
-    rw [← conjSub_eq_of_mem_normalizer (hHU hcH)]
+    rw [← SzVB.OddAux.conjSub_eq_of_mem_normalizer' (hHU hcH)]
     exact conjSub_mono c hIU
   have hJU : I ⊔ conjSub c I ≤ conjClosure Vp H := sup_le hIU hIc
   have hV₁J : V₁ ≤ I ⊔ conjSub c I := hV₁I.trans le_sup_left

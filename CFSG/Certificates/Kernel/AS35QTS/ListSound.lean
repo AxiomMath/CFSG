@@ -3,6 +3,9 @@ module
 public import CFSG.Certificates.Kernel.AS35QTS.CenterSound
 import Mathlib.Tactic.IntervalCases
 import Mathlib.Tactic.NormNum
+import CFSG.Init.Prelude
+import CFSG.Init.Data.Bool
+import CFSG.Init.Data.Nat.Bitwise.Basic
 
 public section
 
@@ -21,14 +24,14 @@ theorem lenR_eq : ∀ L : List Nat, lenR L = L.length
 
 theorem eqP_laneT (t c : Nat) (X Y : PL Nat) :
     (eqP (natOps t) X Y).testBit c = eqP (bOpsT (t.testBit c)) (laneOf c X) (laneOf c Y) := by
-  simp only [eqP, eqV, isEq, bnot, laneOf, mapP, natOps, bOpsT, tb_land, tb_xor]
+  simp only [eqP, eqV, isEq, bnot, laneOf, mapP, natOps, bOpsT, tb_land, testBit_nxor]
 
 theorem eqP_beq (x y : Cd) : eqP bOps (ofCd x) (ofCd y) = (x == y) := by
   rw [Bool.eq_iff_iff, eqP_e, beq_iff_eq]
 
 theorem isI3_lane {t c : Nat} (ht : t.testBit c = true) (X : PL Nat) :
     (isI3 (natOps t) X).testBit c = isI3 bOps (laneOf c X) := by
-  simp only [isI3, isOne, isZero, bnot, laneOf, mapP, natOps, bOps, tb_land, tb_xor, ht]
+  simp only [isI3, isOne, isZero, bnot, laneOf, mapP, natOps, bOps, tb_land, testBit_nxor, ht]
 
 theorem isI3_beq (x : Cd) : isI3 bOps (ofCd x) = (x.m == I3) := by
   rw [Bool.eq_iff_iff, isI3_e, beq_iff_eq]
@@ -37,7 +40,7 @@ theorem invM_lane {t c : Nat} (ht : t.testBit c = true) (X XX : PL Nat) :
     (invM t X XX).testBit c = (eqP bOps (laneOf c XX) (laneOf c (cst t ixE)) &&
       !(eqP bOps (laneOf c X) (laneOf c (cst t ixE)))) := by
   unfold invM
-  rw [tb_land, bnot_natOps, tb_xor, eqP_lane ht, eqP_lane ht, ht, Bool.xor_true]
+  rw [tb_land, bnot_natOps, testBit_nxor, eqP_lane ht, eqP_lane ht, ht, Bool.xor_true]
 
 theorem mulbit_tb (p s t c : Nat) :
     (Nat.mul (bitN p s) t).testBit c = (p.testBit s && t.testBit c) := by
@@ -87,7 +90,7 @@ theorem tb_zero {P : Nat} (h : Nat.beq P 0 = true) (c : Nat) : P.testBit c = fal
 theorem isInv_eq (c : Cd) : isInv c = (mulC c c == e0 && !(c == e0)) := rfl
 
 theorem bor_tb (t p q c : Nat) : (bor (natOps t) p q).testBit c = (p.testBit c || q.testBit c) := by
-  simp only [bor, natOps, tb_xor, tb_land]
+  simp only [bor, natOps, testBit_nxor, tb_land]
   cases p.testBit c <;> cases q.testBit c <;> rfl
 
 theorem anyEq_tb {t c : Nat} (X Q : PL Nat) : ∀ S : List Nat,
@@ -186,7 +189,7 @@ theorem invM_dc {c : Nat} (hc : c < 82944) :
 
 theorem il_eq {IL : List Nat} (h : ilOK G IL = true) : il = IL.map (dcG G) := by
   unfold ilOK at h
-  rw [and'_eq, Bool.and_eq_true, frc_eqL, lanesK_eq, mulK_frc] at h
+  rw [and'_eq, Bool.and_eq_true, F4M3B.frc_eq, lanesK_eq, mulK_frc] at h
   obtain ⟨hinc, h2⟩ := h
   have he := Nat.eq_of_beq_eq_true h2
   refine codes_filter hg hG _ hinc fun c hc => ?_
@@ -211,7 +214,7 @@ theorem anyEq_dc {S : List Nat} (hS : ∀ s ∈ S, s < 82944) {d : Nat} (hd : d 
 
 theorem sl_eq {S : List Nat} (h : slOK G S = true) : sl = S.map (dcG G) := by
   unfold slOK at h
-  rw [and'_eq, Bool.and_eq_true, frc_eqL, lanesK_eq] at h
+  rw [and'_eq, Bool.and_eq_true, F4M3B.frc_eq, lanesK_eq] at h
   obtain ⟨hinc, h2⟩ := h
   simp only [mulK_frc, Bool.and_eq_true] at h2
   obtain ⟨ha, hh, hc⟩ := h2
@@ -221,8 +224,8 @@ theorem sl_eq {S : List Nat} (h : slOK G S = true) : sl = S.map (dcG G) := by
     have hc := hSb c hcS
     have ht := allT_testBit hc
     have hb := tb_zero ha c
-    rw [tb_land, ind_testBit, decide_eq_true hcS, Bool.true_and, bnot_natOps, tb_xor, ht,
-      tb_land, invM_dc hg hG hc, bnot_natOps, tb_xor, ht, isI3_lane ht, lane_dc hg hG hc,
+    rw [tb_land, ind_testBit, decide_eq_true hcS, Bool.true_and, bnot_natOps, testBit_nxor, ht,
+      tb_land, invM_dc hg hG hc, bnot_natOps, testBit_nxor, ht, isI3_lane ht, lane_dc hg hG hc,
       isI3_beq] at hb
     cases h1 : isInv (dcG G c) <;> cases h2 : ((dcG G c).m == I3) <;> rw [h1, h2] at hb <;>
       first
@@ -250,8 +253,8 @@ theorem sl_eq {S : List Nat} (h : slOK G S = true) : sl = S.map (dcG G) := by
     have hQ := lane_mulP allT d hX hX
     have hQQ := lane_mulP allT d hQ hQ
     have hb := tb_zero hc d
-    rw [tb_land, tb_land, invM_lane ht, bnot_natOps, tb_xor, ht, isI3_lane ht, bnot_natOps,
-      tb_xor, ht, anyEq_dc hg hG hSb hd hQ, hQ, hQQ, lane_cst ht, decN_ixE, eqP_beq, eqP_beq,
+    rw [tb_land, tb_land, invM_lane ht, bnot_natOps, testBit_nxor, ht, isI3_lane ht, bnot_natOps,
+      testBit_nxor, ht, anyEq_dc hg hG hSb hd hQ, hQ, hQQ, lane_cst ht, decN_ixE, eqP_beq, eqP_beq,
       isI3_beq, ← isInv_eq, hi, beq_eq_false_iff_ne.2 hm] at hb
     by_contra hne
     rw [decide_eq_false hne] at hb

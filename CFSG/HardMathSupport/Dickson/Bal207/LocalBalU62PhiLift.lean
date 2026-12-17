@@ -59,7 +59,7 @@ theorem u62lb_phi_lift_comm (s : gramSU h (idGram K 6)) (μ : Fin 6 → Kˣ) (h�
       exact h3
     exact mul_left_cancel this
   have h5 : z ^ 3 = 1 := by
-    rw [hzdef, ← map_pow, u62lb_units_pow_three h, map_one]
+    rw [hzdef, ← map_pow, Foote.E27.Uni.unit_cube h, map_one]
   have h6 : z = 1 := by
     have := (pow_gcd_eq_one (a := z) (m := 3) (n := k)).2 ⟨h5, h4⟩
     rw [hk, pow_one] at this

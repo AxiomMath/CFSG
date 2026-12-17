@@ -2,22 +2,14 @@ module
 
 public import CFSG.LocalAnalysis.EvenSmallLie.OddTranspAlt.Local
 public import CFSG.LocalAnalysis.EvenSmallLie.OddTranspAlt.PermComb
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Shared.Mathlib.Tactic.Group_2
 
 public section
 
 namespace CFSG.EvenSmallLie.OddTranspAlt
 
 open Equiv Equiv.Perm CFSG.Open
-
-private theorem conj_comm_iff {M : Type*} [Group M] (h x y : M) :
-    h * x * h⁻¹ * (h * y * h⁻¹) = h * y * h⁻¹ * (h * x * h⁻¹) ↔ x * y = y * x := by
-  have e : ∀ u v : M, h * u * h⁻¹ * (h * v * h⁻¹) = h * (u * v) * h⁻¹ := fun u v => by group
-  rw [e, e, mul_left_inj, mul_right_inj]
-
-private theorem conj_inv_comm_iff {M : Type*} [Group M] (h x y : M) :
-    h⁻¹ * x * h * (h⁻¹ * y * h) = h⁻¹ * y * h * (h⁻¹ * x * h) ↔ x * y = y * x := by
-  have e : ∀ u v : M, h⁻¹ * u * h * (h⁻¹ * v * h) = h⁻¹ * (u * v) * h := fun u v => by group
-  rw [e, e, mul_left_inj, mul_right_inj]
 
 private theorem not_disjoint_self {n : ℕ} {σ : Perm (Fin n)} (hσ : σ.IsSwap) : ¬ σ.Disjoint σ :=
   fun hd => hσ.isCycle.ne_one (disjoint_refl_iff.1 hd)
@@ -55,9 +47,9 @@ theorem exists_attach : ∃ a ∈ cls c.t, c.t * a ≠ a * c.t ∧ ∃ b ∈ c.D
     · exact hfne e.symm
     · exact hfnd hd.symm
   refine ⟨h * a'' * h⁻¹, conj_mem_cls ha''.1 h, ?_, g, hg, ?_⟩
-  · rwa [ne_eq, ← conj_inv_comm_iff h, show h⁻¹ * (h * a'' * h⁻¹) * h = a'' by group]
+  · rwa [ne_eq, ← inv_conj_comm_iff h, show h⁻¹ * (h * a'' * h⁻¹) * h = a'' by group]
   · rw [hgh]
-    exact (conj_comm_iff h c.t a'').2 ha''.2.2
+    exact (HardMathSupport.Solomon.Coordinator.Fi24PumpProof.conj_comm_iff h c.t a'').2 ha''.2.2
 
 private def Nb (a b : G) : Set G := {x | x ∈ c.Dt ∧ x ∈ c.Dloc b ∧ x * a ≠ a * x}
 
@@ -77,7 +69,7 @@ theorem exists_star_pt {a : G} (ha : a ∈ cls c.t) (hta : c.t * a ≠ a * c.t) 
   have ha'' : h⁻¹ * a * h ∈ c.Dt :=
     (T1 a).1 ⟨ha, fun e => hta (by rw [e]; exact hb.2.2), hba⟩
   have hnc'' : h⁻¹ * c.t * h * (h⁻¹ * a * h) ≠ h⁻¹ * a * h * (h⁻¹ * c.t * h) := by
-    rwa [ne_eq, conj_inv_comm_iff]
+    rwa [ne_eq, inv_conj_comm_iff]
   have hs₁ := c.φ_isSwap ht''
   have hs₂ := c.φ_isSwap ha''
   have hne₁₂ : c.φ (h⁻¹ * c.t * h) ≠ c.φ (h⁻¹ * a * h) := fun e =>
@@ -90,7 +82,7 @@ theorem exists_star_pt {a : G} (ha : a ∈ cls c.t) (hta : c.t * a ≠ a * c.t) 
     rintro x ⟨hxD, hxb, hxa⟩
     have hy := (T1 x).1 hxb
     refine ⟨hy, c.φ_isSwap hy, (c.mem_Dloc_iff_disjoint hy ht'').1 ((T2 x).1 hxD), ?_⟩
-    rwa [ne_eq, ← c.comm_iff_Dt hy ha'', conj_inv_comm_iff]
+    rwa [ne_eq, ← c.comm_iff_Dt hy ha'', inv_conj_comm_iff]
   obtain ⟨S₃, hS₃, hS₃card⟩ : ∃ S : Finset (Perm (Fin n)), (∀ f, f ∈ S ↔ f.IsSwap ∧
       f.Disjoint (c.φ (h⁻¹ * c.t * h)) ∧ f * c.φ (h⁻¹ * a * h) ≠ c.φ (h⁻¹ * a * h) * f) ∧
       S.card = n - 3 :=
@@ -109,7 +101,7 @@ theorem exists_star_pt {a : G} (ha : a ∈ cls c.t) (hta : c.t * a ≠ a * c.t) 
       refine ⟨h * y * h⁻¹, ⟨(T2 _).2 ?_, (T1 _).2 ?_, ?_⟩, congrArg c.φ hyx⟩
       · rw [hyx]; exact (c.mem_Dloc_iff_disjoint hy ht'').2 hfd
       · rw [hyx]; exact hy
-      · rwa [ne_eq, ← conj_inv_comm_iff h, hyx, c.comm_iff_Dt hy ha'']
+      · rwa [ne_eq, ← inv_conj_comm_iff h, hyx, c.comm_iff_Dt hy ha'']
   have hinj : Set.InjOn c.φ (c.Nb a b) := c.φ_injOn.mono fun x hx => hx.1
   have hFcard : (c.φ '' c.Nb a b).ncard = n - 3 := by rw [hinj.ncard_image, hNb]
   have hFint : ∀ f ∈ c.φ '' c.Nb a b, ∀ g ∈ c.φ '' c.Nb a b, f ≠ g → ¬ f.Disjoint g := by
@@ -120,7 +112,7 @@ theorem exists_star_pt {a : G} (ha : a ∈ cls c.t) (hta : c.t * a ≠ a * c.t) 
       have := c.φ_injOn (memF₃ x hx).1 (memF₃ y hy).1 e
       rw [(mul_right_inj h⁻¹).1 ((mul_left_inj h).1 this)]
     apply noncomm_pairwise hs₁ hs₂ hne₁₂ hnd₁₂ (memF₃ x hx).2 (memF₃ y hy).2 hne'
-    rw [← c.comm_iff_Dt (memF₃ x hx).1 (memF₃ y hy).1, conj_inv_comm_iff]
+    rw [← c.comm_iff_Dt (memF₃ x hx).1 (memF₃ y hy).1, inv_conj_comm_iff]
     exact c.comm_of_disjoint hx.1 hy.1 hd
   have hFfin : (c.φ '' c.Nb a b).Finite := Set.toFinite _
   obtain ⟨ρ, hρ⟩ := exists_common_point_of_pairwise_inter hFfin.toFinset

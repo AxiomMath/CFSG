@@ -34,6 +34,7 @@ public import Mathlib.Tactic.NormNum.Parity
 public import Mathlib.Tactic.NormNum.Prime
 public import Mathlib.Tactic.NormNum.RealSqrt
 public import Mathlib.Topology.Sheaves.Init
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -45,12 +46,6 @@ variable {V : Type*} [AddCommGroup V] [Module (ZMod 2) V]
 
 abbrev Inv (f : V →ₗ[ZMod 2] V) (W : Submodule (ZMod 2) V) : Prop :=
   ∀ w ∈ W, f w ∈ W
-
-omit [Module (ZMod 2) V] in
-theorem odd_cast_zmod_two {ℓ : ℕ} (hℓ : Odd ℓ) : ((ℓ : ℕ) : ZMod 2) = 1 := by
-  obtain ⟨k, rfl⟩ := hℓ
-  rw [Nat.cast_add, Nat.cast_mul, show ((2 : ℕ) : ZMod 2) = 0 from by decide, zero_mul, zero_add,
-    Nat.cast_one]
 
 theorem ker_inf_range_eq_bot (f : V →ₗ[ZMod 2] V) {ℓ : ℕ} (hℓ : Odd ℓ) (hf : f ^ ℓ = 1) :
     LinearMap.ker (f - 1) ⊓ LinearMap.range (f - 1) = ⊥ := by

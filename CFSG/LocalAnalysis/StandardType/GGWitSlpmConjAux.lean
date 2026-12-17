@@ -1,18 +1,11 @@
 module
 
 public import CFSG.LocalAnalysis.StandardType.GGSecFiveZSInputs
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
 namespace CFSG.StandardType.ZS
-
-theorem wSlpmC_two_ne_zero {p : ℕ} [Fact p.Prime] (hp2 : p ≠ 2) : (2 : ZMod p) ≠ 0 := by
-  intro h
-  have hp : Nat.Prime p := Fact.out
-  have hdvd : p ∣ 2 := (CharP.cast_eq_zero_iff (ZMod p) p 2).mp h
-  rcases (Nat.dvd_prime Nat.prime_two).mp hdvd with h1 | h2
-  · exact hp.ne_one h1
-  · exact hp2 h2
 
 theorem wSlpmC_ne_zero {p : ℕ} [Fact p.Prime] {U : Type} [AddCommGroup U]
     [Module (ZMod p) U] {a : U} {α : U →ₗ[ZMod p] ZMod p} (hα : α a = 2)
@@ -285,7 +278,7 @@ theorem wSlpmC_isRefl_conj {p : ℕ} [Fact p.Prime] (hp2 : p ≠ 2) {U : Type}
     (hd : 3 ≤ Module.finrank (ZMod p) U) (t₁ t₂ : U ≃ₗ[ZMod p] U)
     (ht₁ : IsRefl p t₁) (ht₂ : IsRefl p t₂) :
     ∃ g : U ≃ₗ[ZMod p] U, LinearEquiv.det g = 1 ∧ g * t₁ * g⁻¹ = t₂ := by
-  have h2 : (2 : ZMod p) ≠ 0 := wSlpmC_two_ne_zero hp2
+  have h2 : (2 : ZMod p) ≠ 0 := two_ne_zero_of_ne_two hp2
   obtain ⟨a, α, hα, hr⟩ := wSlpmC_isRefl_form h2 t₁ ht₁
   obtain ⟨b, β, hβ, hs⟩ := wSlpmC_isRefl_form h2 t₂ ht₂
   have hker : Module.finrank (ZMod p) ↥(LinearMap.ker α) =

@@ -5,6 +5,8 @@ public import CFSG.LocalAnalysis.RankFourTheoremC.PPointFrobenius.LemmaQ
 public import CFSG.LocalAnalysis.RankFourTheoremC.Equivalence
 import CFSG.SignalizerFunctorTheorem.Inheritance.TransportA.Fitting
 import CFSG.GroupTheory.HyperplaneGeneration
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.RankThree.PartTwo.Sec21.Item23Tools
 
 public section
 
@@ -17,46 +19,6 @@ variable {G : Type} [Group G] [Finite G] {p : ℕ} {P : Sylow p G} {M : Subgroup
 
 theorem fr_P_le_M (hl : FrobLocal p P M x) : (P : Subgroup G) ≤ M :=
   CFSG.LocalAnalysis.RankFourTheoremC.sylow_le_of_core hl.loc
-
-omit [Finite G] in
-theorem fr_layer_normal_in_centralizer (x : G) :
-    centralizer ({x} : Set G) ≤ normalizer ((layerOf x : Subgroup G) : Set G) := by
-  rw [layerOf_eq]
-  have hmap : ∀ (e : G ≃* G) (H : Subgroup G),
-      (CFSG.Open.GLBLayer H).map e.toMonoidHom ≤ CFSG.Open.GLBLayer (H.map e.toMonoidHom) := by
-    intro e H
-    rw [Subgroup.map_le_iff_le_comap]
-    refine sSup_le fun L hL => ?_
-    rw [← Subgroup.map_le_iff_le_comap]
-    exact le_sSup (CFSG.SignalizerFunctorTheorem.TransportA.isComponentOf_map e hL)
-  set C : Subgroup G := centralizer ({x} : Set G)
-  have key : ∀ g ∈ normalizer (C : Set G), ∀ y ∈ CFSG.Open.GLBLayer C,
-      g * y * g⁻¹ ∈ CFSG.Open.GLBLayer C := by
-    intro g hg y hy
-    have hH : C.map (MulAut.conj g).toMonoidHom = C :=
-      Subgroup.mem_normalizer_iff_map_conj_eq.mp hg
-    have h := hmap (MulAut.conj g) C ⟨y, hy, rfl⟩
-    rwa [hH] at h
-  intro g hg
-  have hg' : g ∈ normalizer (C : Set G) := le_normalizer hg
-  rw [Subgroup.mem_normalizer_iff]
-  exact fun y => ⟨key g hg' y, fun hy => by simpa [mul_assoc] using key g⁻¹ (inv_mem hg') _ hy⟩
-
-omit [Finite G] in
-theorem ms_isElemAbelian_mono {E F : Subgroup G} (hFE : F ≤ E)
-    (hE : CFSG.Open.IsElemAbelian p E) : CFSG.Open.IsElemAbelian p F := by
-  refine ⟨⟨⟨fun a b => Subtype.ext ?_⟩⟩, fun x hx => hE.2 x (hFE hx)⟩
-  have h := hE.1.is_comm.comm (⟨(a : G), hFE a.2⟩ : E) ⟨(b : G), hFE b.2⟩
-  have h2 := congrArg Subtype.val h
-  exact h2
-
-omit [Finite G] in
-theorem ms_elemAbelian_class {E : Subgroup G} (hE : CFSG.Open.IsElemAbelian p E) :
-    CFSG.IsElementaryAbelian p E :=
-  { toIsMulCommutative := hE.1
-    exponent_dvd_p := Monoid.exponent_dvd_iff_forall_pow_eq_one.mpr fun g => by
-      apply Subtype.ext
-      simpa using hE.2 g.1 g.2 }
 
 theorem ms_le_pRank [Fact p.Prime] {E H : Subgroup G} (hEH : E ≤ H)
     (hE : CFSG.Open.IsElemAbelian p E) {k : ℕ} (hk : Nat.card E = p ^ k) :
@@ -101,7 +63,7 @@ theorem fr_coprime_le [Fact p.Prime] (hG : FrobGlobal G) (hl : FrobLocal p P M x
     {X : Subgroup G} (hX : Nat.Coprime p (Nat.card X))
     (hUX : frU P x ≤ normalizer (X : Set G)) : X ≤ M := by
   obtain ⟨n, hn3, -, -, hUel, hUcard⟩ := fr_layer_rank hG hl
-  let : CFSG.IsElementaryAbelian p (frU P x) := ms_elemAbelian_class hUel
+  let : CFSG.IsElementaryAbelian p (frU P x) := StandardType.ggIsElementaryAbelian hUel
   let inst : MulDistribMulAction (frU P x) X :=
     Subgroup.conjMulDistribMulActionOfLeNormalizer (frU P x) X hUX
   have hA2 : p ^ 2 ≤ Nat.card (frU P x) := by
@@ -123,7 +85,7 @@ theorem fr_coprime_le [Fact p.Prime] (hG : FrobGlobal G) (hl : FrobLocal p P M x
     have hNM : normalizer ((zpowers (a : G) : Subgroup G) : Set G) ≤ M :=
       fr_normalizer_le hG hl hzle hzne
     have hgC : (g : G) ∈ centralizer ((zpowers (a : G) : Subgroup G) : Set G) := by
-      rw [centralizer_zpowers_eq, mem_centralizer_singleton_iff]
+      rw [centralizer_zpowers', mem_centralizer_singleton_iff]
       exact hcomm.symm
     have hgN : (g : G) ∈ normalizer ((zpowers (a : G) : Subgroup G) : Set G) :=
       Subgroup.centralizer_le_normalizer _ hgC
@@ -175,7 +137,7 @@ theorem fr_centralizer_layer_odd [Fact p.Prime] (hG : FrobGlobal G) (hl : FrobLo
     IsPGroup.of_card (show Nat.card (zpowers s) = 2 ^ 1 by rw [Nat.card_zpowers, hs2, pow_one])
   have hLS : layerOf x ≤ centralizer ((zpowers s : Subgroup G) : Set G) := by
     intro y hy
-    rw [centralizer_zpowers_eq, mem_centralizer_singleton_iff]
+    rw [centralizer_zpowers', mem_centralizer_singleton_iff]
     exact Subgroup.mem_centralizer_iff.mp hs1 y hy
   have hUN : frU P x ≤ normalizer ((zpowers s : Subgroup G) : Set G) :=
     inf_le_right.trans (hLS.trans (Subgroup.centralizer_le_normalizer _))

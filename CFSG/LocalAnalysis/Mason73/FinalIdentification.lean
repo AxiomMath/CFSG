@@ -24,7 +24,7 @@ theorem not_isSporadic_M11_of_l4Sylow
   have hG : Nat.card G = 7920 := by
     rw [Nat.card_congr e.toEquiv]
     simpa only [CFSG.Blueprint.NativeSporadic.Carrier] using
-      (CFSG.Sporadic.Schreier.m11_card : Nat.card CFSG.Blueprint.NativeSporadic.M11 = 7920)
+      (CFSG.Sporadic.Mathieu.card_M11 : Nat.card CFSG.Blueprint.NativeSporadic.M11 = 7920)
   have h10 : 2 ^ 10 ∣ Nat.card ↥(P : Subgroup G) := by
     rw [hcardP]
     exact pow_dvd_pow 2 (by omega)

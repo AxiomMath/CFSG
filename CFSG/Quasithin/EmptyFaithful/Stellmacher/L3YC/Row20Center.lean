@@ -4,6 +4,7 @@ public import CFSG.Quasithin.EmptyFaithful.GoldschmidtE68SporRu
 public import CFSG.Quasithin.EmptyFaithful.Stellmacher.L3YC.Row18Common
 import all CFSG.LocalAnalysis.QuasithinUnique.Ch1.SporLatRu
 public import Certificates.Certificate4215
+import Certificates.Kernel.RuDc.Facts
 
 public section
 
@@ -25,7 +26,7 @@ theorem ru_centralizer_z0 :
   obtain ⟨z₀, hz2, hZ, hzT⟩ := ruCtx_centre
   refine ⟨z₀, hz2, hZ, ?_⟩
   have : FaithfulSMul (J ruData) (Fin ruData.n) :=
-    faithfulSMul_of_base (base_lt ru_facts) (base_property ru_facts)
+    faithfulSMul_of_base (base_lt CFSG.Sporadic.Ru.ruFacts) (base_property CFSG.Sporadic.Ru.ruFacts)
   have hsT : ruCtx.D.sTabs = ruSTabsL := ru_D_sTabs
   obtain ⟨-, hr, hnc⟩ := Certificates.certificate4215
   have hnc2 : ncChk ruData.n ruCtx.ta ruSLPL[154]! = true := hnc
@@ -83,7 +84,7 @@ theorem ru_center_trivial_J
         ((Subgroup.zpowers_le).mpr (Subgroup.centralizer_le_normalizer _ hzc))
     have hKne : K ≠ ⊤ := fun h => by
       have := Subgroup.card_le_of_le (h ▸ hKB : (⊤ : Subgroup (J ruData)) ≤ B)
-      rw [Subgroup.card_top, ru_card, hB] at this
+      rw [Subgroup.card_top, RuK.ru_card, hB] at this
       omega
     obtain ⟨j, hj5, hKj⟩ := ru_complete K le_sup_left
     have hj : j < 5 := by
@@ -124,21 +125,6 @@ theorem ru_center_trivial_J
     rw [hB, hC] at this
     omega
 
-theorem exists_iso_sylow_eq {X Γ : Type} [Group X] [Group Γ] [Finite Γ] (e : X ≃* Γ)
-    {T : Subgroup X} {S : Subgroup Γ} (hT : IsSylowTwoOf T ⊤) (hS : IsSylowTwoOf S ⊤) :
-    ∃ ψ : X ≃* Γ, T.map ψ.toMonoidHom = S := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have hT' := isSylowTwoOf_map e hT
-  obtain ⟨hp, hi⟩ := K1.isSylowTwoOf_top_iff.mp hT'
-  obtain ⟨hp₀, hi₀⟩ := K1.isSylowTwoOf_top_iff.mp hS
-  obtain ⟨g, hg⟩ := MulAction.exists_smul_eq Γ (hp.toSylow hi) (hp₀.toSylow hi₀)
-  have hST : S = (T.map e.toMonoidHom).map (MulAut.conj g).toMonoidHom := by
-    have := congrArg (fun T : Sylow 2 Γ => (T : Subgroup Γ)) hg
-    exact this.symm
-  refine ⟨e.trans (MulAut.conj g), ?_⟩
-  rw [hST, Subgroup.map_map]
-  rfl
-
 theorem center_trivial_of_sylow_lattice {X Γ : Type} [Group X] [Group Γ] [Finite Γ]
     {S : Subgroup Γ} (hS : IsSylowTwoOf S ⊤) {N : ℕ}
     (hJ : ∀ B : Subgroup Γ, S ≤ B → Nat.card B = N → ∀ z ∈ B, (∀ b ∈ B, z * b = b * z) → z = 1)
@@ -161,13 +147,13 @@ theorem center_trivial_of_sylow_lattice {X Γ : Type} [Group X] [Group Γ] [Fini
 theorem nonempty_equiv_J_ru {X : Type} [Group X]
     (hX : Nonempty (X ≃* NativeSporadic.Carrier .Ru)) : Nonempty (X ≃* J ruData) := by
   obtain ⟨e⟩ := hX
-  exact ⟨e.trans (seedEquiv ru_facts.toBaseFacts)⟩
+  exact ⟨e.trans (seedEquiv CFSG.Sporadic.Ru.ruFacts.toBaseFacts)⟩
 
 theorem card_of_equiv_Ru {X : Type} [Group X]
     (hX : Nonempty (X ≃* NativeSporadic.Carrier .Ru)) : Nat.card X = 2 ^ 14 * 8906625 := by
   obtain ⟨e⟩ := nonempty_equiv_J_ru hX
   rw [Nat.card_congr e.toEquiv]
-  exact ru_card
+  exact RuK.ru_card
 
 theorem ru_center_trivial
     {X : Type} [Group X] [Finite X] (hX : Nonempty (X ≃* NativeSporadic.Carrier .Ru))

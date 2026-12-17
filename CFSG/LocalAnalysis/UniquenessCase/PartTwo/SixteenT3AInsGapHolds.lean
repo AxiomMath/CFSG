@@ -20,7 +20,7 @@ theorem s16GapA168FourThree_holds (D : Data G) (hx : DataExt D) (h61 : UC6.R6_1 
   have h125 : Hyp125 D ⊥ V := hc.setting.hyp16.hyp125
   have h4' : ∀ i, Nat.card ↥(Y i) = 4 := by
     intro i
-    rw [card_eq_two_pow (s15_Infra_vtil_sq_eq_one ⊥ V hV) (Y i), hrk i, s16c1610_dParam_three]
+    rw [card_eq_two_pow (s15_LP_vtil_sq_eq_one ⊥ V hV) (Y i), hrk i, s16n9b_dParam_three]
     norm_num
   have hH : S16tW3Hyp Y (Mbar D.M ⊥ V hV) := ⟨hcard, hinj, hsup, h4', hperm, hsurj, hrank, h27⟩
   obtain ⟨E₀, hE₀, hE₀c, -⟩ := exists_rank_data (uc22p22q_r115_of D hx h61)

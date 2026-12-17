@@ -2,6 +2,7 @@ module
 
 public import CFSG.Timmesfeld.Bridge.RootStructWTIFaithful
 public import CFSG.Timmesfeld.Bridge.RootStructWTICard
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
 
 public section
 
@@ -135,7 +136,7 @@ theorem lineRadical_le_normalizer {L : Subgroup G} (hL' : L ∈ rootLines D a) :
     lineRadical D a L ≤ Subgroup.normalizer (L : Set G) := by
   refine sup_le (iSup_le fun p x hx => ?_) fun x hx => ?_
   · rw [← RankOne.map_conj_eq_self_iff]
-    exact map_conj_eq_of_forall_commute fun t ht =>
+    exact map_conj_eq_self_of_commute fun t ht =>
       ((Subgroup.mem_centralizer_iff.1 (Subgroup.mem_inf.1 hx).2) t ht).symm
   · rw [← RankOne.map_conj_eq_self_iff]
     exact hL.map_conj_eq_of_mem_closure ha (nCore_le_closure_commute D a hx) hL'

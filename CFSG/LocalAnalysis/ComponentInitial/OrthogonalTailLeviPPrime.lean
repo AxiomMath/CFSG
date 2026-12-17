@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.ComponentInitial.OrthogonalTailCharTwoSign
 public import CFSG.LocalAnalysis.ComponentInitial.OrthogonalTailWittFlags
+import CFSG.Shared.Mathlib.LinearAlgebra.QuadraticForm.Basic
 
 public section
 
@@ -38,13 +39,13 @@ theorem eq_one_of_sub_one_sq_eq_zero (hani : qA.Anisotropic) (h2 : (2 : K) ≠ 0
   refine LinearEquiv.ext fun x => ?_
   set v := ((h : Module.End K A) - 1) x with hv
   have hhx : h x = x + v := by
-    rw [hv, LinearMap.sub_apply, one_apply_eq_self, LinearEquiv.coe_coe]
+    rw [hv, LinearMap.sub_apply, one_apply_eq_self, LinearEquiv.coe_toLinearMap]
     abel
   have hNv : ((h : Module.End K A) - 1) v = 0 := by
     rw [hv, ← mul_apply_eq_comp, ← pow_two, hN, LinearMap.zero_apply]
   have hhv : h v = v := by
     have := hNv
-    rw [LinearMap.sub_apply, one_apply_eq_self, LinearEquiv.coe_coe, sub_eq_zero] at this
+    rw [LinearMap.sub_apply, one_apply_eq_self, LinearEquiv.coe_toLinearMap, sub_eq_zero] at this
     exact this
   have hhhx : h (h x) = x + (2 : K) • v := by
     rw [hhx, map_add, hhx, hhv, two_smul]
@@ -105,7 +106,7 @@ theorem orthogonal_geometry_tail_small_anisotropic_Levi_p_prime {K : Type*} [Fie
   set N : Module.End K A := (h : Module.End K A) - 1 with hNdef
   have hNp : N ^ p = 0 := by
     have hφ : (h : Module.End K A) ^ p = 1 := LinearMap.ext fun a => by
-      rw [FunLike.coe_pow_eq_iterate, one_apply_eq_self, LinearEquiv.coe_coe, ← FunLike.coe_pow_eq_iterate,
+      rw [FunLike.coe_pow_eq_iterate, one_apply_eq_self, LinearEquiv.coe_toLinearMap, ← FunLike.coe_pow_eq_iterate,
         hhp, FunLike.coe_one_eq_id, id_eq]
     rw [hNdef, sub_pow_char_of_commute p (Commute.one_right _), hφ, one_pow, sub_self]
   have hN2 : N ^ 2 = 0 := by
@@ -123,12 +124,12 @@ theorem orthogonal_geometry_tail_small_anisotropic_Levi_p_prime {K : Type*} [Fie
         apply ha
         refine eq_zero_of_polar_eq_zero hreg fun b => ?_
         obtain ⟨c, rfl⟩ := hspan b
-        rw [polar_smul_right_eq, polar_self_eq_two_mul,
+        rw [polar_smul_right_eq, HardMathSupport.Solomon.Coordinator.LBID4.polar_self_eq,
           show (2 : K) = 0 from CharTwo.two_eq_zero, zero_mul, mul_zero]
       · exact h2
     have hN0 : N ≠ 0 := fun h0 => hh1 (LinearEquiv.ext fun a => by
       have := LinearMap.congr_fun h0 a
-      rw [hNdef, LinearMap.sub_apply, one_apply_eq_self, LinearEquiv.coe_coe,
+      rw [hNdef, LinearMap.sub_apply, one_apply_eq_self, LinearEquiv.coe_toLinearMap,
         LinearMap.zero_apply, sub_eq_zero] at this
       exact this)
     obtain ⟨x, hx⟩ : ∃ x, N x ≠ 0 := by
@@ -140,7 +141,7 @@ theorem orthogonal_geometry_tail_small_anisotropic_Levi_p_prime {K : Type*} [Fie
       rw [hvdef, ← mul_apply_eq_comp, ← pow_two, hN2, LinearMap.zero_apply]
     have hhv : h v = v := by
       have := hNv
-      rw [hNdef, LinearMap.sub_apply, one_apply_eq_self, LinearEquiv.coe_coe,
+      rw [hNdef, LinearMap.sub_apply, one_apply_eq_self, LinearEquiv.coe_toLinearMap,
         sub_eq_zero] at this
       exact this
     have hqv : qA v ≠ 0 := fun h0 => hx (hani v h0)

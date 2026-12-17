@@ -2,6 +2,7 @@ module
 
 public import CFSG.RankThree.PartTwo.Sec15.Sylow155R3Defs
 import CFSG.RankThree.PartTwo.KFacts.AutKinds
+import CFSG.Mathlib.Algebra.Group.End
 
 public section
 
@@ -68,7 +69,7 @@ theorem of_mulEquiv_congr {J' : Type} [Group J'] (e : J ≃* J') (h : Res3Datum 
     intro hc x' hx' hx3
     have hc0 : c ∉ (MulAut.conj : J →* MulAut J).range := by
       rintro ⟨y, rfl⟩
-      exact hc ⟨e y, (KFacts.congr_mulAutConj e y).symm⟩
+      exact hc ⟨e y, (congr_mulAutConj e y).symm⟩
     rw [mem_center_equiv e]
     refine h.outer_threes hc0 _ ((congr_fix_iff e x').mp hx') ?_
     rw [← map_pow, hx3, map_one]
@@ -76,7 +77,7 @@ theorem of_mulEquiv_congr {J' : Type} [Group J'] (e : J ≃* J') (h : Res3Datum 
     intro j' hj'
     have hj : MulAut.conj (e.symm j') = c := by
       apply (MulAut.congr e).injective
-      rw [KFacts.congr_mulAutConj, MulEquiv.apply_symm_apply]
+      rw [congr_mulAutConj, MulEquiv.apply_symm_apply]
       exact hj'
     obtain ⟨h3, hrest⟩ := h.inner_threes _ hj
     refine ⟨?_, ?_⟩

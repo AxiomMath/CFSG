@@ -6,6 +6,12 @@ public import Mathlib.RingTheory.PiTensorProduct
 public import Mathlib.Tactic.Monotonicity.Lemmas
 public import Mathlib.Topology.Sheaves.Presheaf
 public import Std.Tactic.BVDecide.Normalize.Prop
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.Data.Finset.Card
+import CFSG.Mathlib.RingTheory.Polynomial.Dickson
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.Logic.Equiv.Basic
+import CFSG.Shared.Mathlib.Tactic.Positivity.Finset
 
 public section
 
@@ -17,14 +23,6 @@ namespace CFSG.HardMathSupport.Cooperstein.StructureLie
 open CFSG.ComponentClassification.OutcomeLocal Module Equiv
 
 namespace BotCaseKeySym
-
-theorem exists_pair_of_mem {α : Type*} [DecidableEq α] {s : Finset α} (hs : s.card = 2) {a : α}
-    (ha : a ∈ s) : ∃ b, b ≠ a ∧ s = {a, b} := by
-  obtain ⟨x, y, hxy, rfl⟩ := Finset.card_eq_two.mp hs
-  simp only [Finset.mem_insert, Finset.mem_singleton] at ha
-  rcases ha with rfl | rfl
-  · exact ⟨y, hxy.symm, rfl⟩
-  · exact ⟨x, hxy, Finset.pair_comm _ _⟩
 
 theorem exists_common_point {α : Type*} [DecidableEq α] (T : Finset (Finset α))
     (h2 : ∀ s ∈ T, s.card = 2) (hmeet : ∀ s ∈ T, ∀ t ∈ T, (s ∩ t).Nonempty)
@@ -167,35 +165,6 @@ theorem whitney_core {m : ℕ} (hm : 5 ≤ m) (ψ : Fin m → Fin m → Finset (
     rcases hz with rfl | rfl <;> assumption
   · rw [Finset.card_pair hne, hcard i j hij]
 
-theorem swap_eq_swap_iff' {α : Type*} [DecidableEq α] {a b c d : α} (hab : a ≠ b) (hcd : c ≠ d) :
-    swap a b = swap c d ↔ (a = c ∧ b = d) ∨ (a = d ∧ b = c) := by
-  constructor
-  · intro h
-    have h1 := congrArg (fun e : Perm α => e a) h
-    simp only [swap_apply_left] at h1
-    by_cases hac : a = c
-    · subst hac
-      rw [swap_apply_left] at h1
-      exact Or.inl ⟨rfl, h1⟩
-    by_cases had : a = d
-    · subst had
-      rw [swap_apply_right] at h1
-      exact Or.inr ⟨rfl, h1⟩
-    rw [swap_apply_of_ne_of_ne hac had] at h1
-    exact absurd h1.symm hab
-  · rintro (⟨rfl, rfl⟩ | ⟨rfl, rfl⟩)
-    · rfl
-    · exact swap_comm _ _
-
-theorem not_commute_swap_swap {α : Type*} [DecidableEq α] {a b c : α} (hab : a ≠ b) (hac : a ≠ c)
-    (hbc : b ≠ c) : ¬ Commute (swap a b) (swap a c) := by
-  intro h
-  have h1 := congrArg (fun e : Perm α => e a) h.eq
-  simp only [Perm.mul_apply, swap_apply_left] at h1
-  rw [swap_apply_of_ne_of_ne (Ne.symm hac) (Ne.symm hbc)] at h1
-  rw [swap_apply_of_ne_of_ne (Ne.symm hab) hbc] at h1
-  exact hbc h1.symm
-
 theorem commute_swap_swap_of_disjoint {α : Type*} [DecidableEq α] {a b c d : α}
     (h : ¬ ∃ v, (v = a ∨ v = b) ∧ (v = c ∨ v = d)) : Commute (swap a b) (swap c d) := by
   refine Perm.Disjoint.commute fun x => ?_
@@ -220,21 +189,21 @@ theorem meet_iff_swap {α : Type*} [DecidableEq α] {a b c d : α} (hab : a ≠ 
     rcases hv1 with h1 | h1 <;> rcases hv2 with h2 | h2
     · have hac : a = c := h1.symm.trans h2
       subst hac
-      exact not_commute_swap_swap hab hcd (fun h => heq ((swap_eq_swap_iff' hab hcd).mpr (Or.inl ⟨rfl, h⟩))) hcomm
+      exact RichardWeiss.ExceptionalClosure.AutSym.not_commute_swap hab hcd (fun h => heq ((swap_eq_swap_iff' hab hcd).mpr (Or.inl ⟨rfl, h⟩))) hcomm
     · have had : a = d := h1.symm.trans h2
       subst had
       rw [swap_comm c a] at hcomm
-      exact not_commute_swap_swap hab hcd.symm
+      exact RichardWeiss.ExceptionalClosure.AutSym.not_commute_swap hab hcd.symm
         (fun h => heq ((swap_eq_swap_iff' hab hcd).mpr (Or.inr ⟨rfl, h⟩))) hcomm
     · have hbc : b = c := h1.symm.trans h2
       subst hbc
       rw [swap_comm a b] at hcomm
-      exact not_commute_swap_swap hab.symm hcd
+      exact RichardWeiss.ExceptionalClosure.AutSym.not_commute_swap hab.symm hcd
         (fun h => heq ((swap_eq_swap_iff' hab hcd).mpr (Or.inr ⟨h, rfl⟩))) hcomm
     · have hbd : b = d := h1.symm.trans h2
       subst hbd
       rw [swap_comm a b, swap_comm c b] at hcomm
-      exact not_commute_swap_swap hab.symm hcd.symm
+      exact RichardWeiss.ExceptionalClosure.AutSym.not_commute_swap hab.symm hcd.symm
         (fun h => heq ((swap_eq_swap_iff' hab hcd).mpr (Or.inl ⟨h, rfl⟩))) hcomm
   · intro h
     by_contra hn
@@ -290,27 +259,22 @@ theorem dvec_ne_of_moved {π : Perm (Fin m)} {i l : Fin m} (hl : π l ≠ l) (hl
   rw [dvec_self_of_moved hl, dvec_apply] at h1
   simp [hli, hlπ] at h1
 
-theorem exists_notMem_card_lt (s : Finset (Fin m)) (hs : s.card < m) : ∃ l, l ∉ s := by
-  obtain ⟨l, -, hl⟩ := Finset.exists_mem_notMem_of_card_lt_card (s := s) (t := Finset.univ)
-    (by rwa [Finset.card_univ, Fintype.card_fin])
-  exact ⟨l, hl⟩
-
 theorem exists_three_dvec (hm : 5 ≤ m) (π : Perm (Fin m)) (h1 : π ≠ 1) (h2 : ¬ π.IsSwap) :
     ∃ i j k, dvec π i ≠ dvec π j ∧ dvec π i ≠ dvec π k ∧ dvec π j ≠ dvec π k := by
   by_cases hfix : ∃ k, π k = k
   · obtain ⟨k, hk⟩ := hfix
-    have hsup : 3 ≤ π.support.card := by
-      have a1 := Equiv.Perm.card_support_ne_one π
-      have a2 : π.support.card ≠ 2 := fun h => h2 (Equiv.Perm.card_support_eq_two.mp h)
-      have a3 : π.support.card ≠ 0 := fun h => h1 (Equiv.Perm.support_eq_empty_iff.mp
+    have hsup : 3 ≤ π.supportFinset.card := by
+      have a1 := Equiv.Perm.card_supportFinset_ne_one π
+      have a2 : π.supportFinset.card ≠ 2 := fun h => h2 (Equiv.Perm.card_supportFinset_eq_two.mp h)
+      have a3 : π.supportFinset.card ≠ 0 := fun h => h1 (Equiv.Perm.supportFinset_eq_empty_iff.mp
         (Finset.card_eq_zero.mp h))
       omega
-    obtain ⟨i, hi⟩ : π.support.Nonempty := Finset.card_pos.mp (by omega)
-    rw [Equiv.Perm.mem_support] at hi
+    obtain ⟨i, hi⟩ : π.supportFinset.Nonempty := Finset.card_pos.mp (by omega)
+    rw [Equiv.Perm.mem_supportFinset_iff] at hi
     obtain ⟨j, hj, hjn⟩ := Finset.exists_mem_notMem_of_card_lt_card
-      (s := ({i, π i} : Finset (Fin m))) (t := π.support)
+      (s := ({i, π i} : Finset (Fin m))) (t := π.supportFinset)
       (lt_of_le_of_lt Finset.card_le_two (by omega))
-    rw [Equiv.Perm.mem_support] at hj
+    rw [Equiv.Perm.mem_supportFinset_iff] at hj
     simp only [Finset.mem_insert, Finset.mem_singleton, not_or] at hjn
     refine ⟨i, j, k, (dvec_ne_of_moved hj hjn.1 hjn.2).symm, ?_, ?_⟩
     · rw [dvec_fixed hk]
@@ -325,9 +289,9 @@ theorem exists_three_dvec (hm : 5 ≤ m) (π : Perm (Fin m)) (h1 : π ≠ 1) (h2
       exact one_ne_zero this
   · push Not at hfix
     obtain ⟨i⟩ : Nonempty (Fin m) := ⟨⟨0, by omega⟩⟩
-    obtain ⟨j, hj⟩ := exists_notMem_card_lt ({i, π i} : Finset (Fin m))
+    obtain ⟨j, hj⟩ := exists_notMem_of_card_lt ({i, π i} : Finset (Fin m))
       (lt_of_le_of_lt Finset.card_le_two (by omega))
-    obtain ⟨k, hk⟩ := exists_notMem_card_lt ({i, π i, j, π j} : Finset (Fin m))
+    obtain ⟨k, hk⟩ := exists_notMem_of_card_lt ({i, π i, j, π j} : Finset (Fin m))
       (lt_of_le_of_lt Finset.card_le_four (by omega))
     simp only [Finset.mem_insert, Finset.mem_singleton, not_or] at hj hk
     exact ⟨i, j, k, (dvec_ne_of_moved (hfix j) hj.1 hj.2).symm,
@@ -337,7 +301,7 @@ theorem exists_three_dvec (hm : 5 ≤ m) (π : Perm (Fin m)) (h1 : π ≠ 1) (h2
 theorem dvec_eq_of_const (hm : 5 ≤ m) (π : Perm (Fin m)) (x y : Fin m)
     (h : ∃ c : ZMod 2, dvec π x + dvec π y = fun _ => c) : dvec π x = dvec π y := by
   obtain ⟨c, hc⟩ := h
-  obtain ⟨l, hl⟩ := exists_notMem_card_lt ({x, π x, y, π y} : Finset (Fin m))
+  obtain ⟨l, hl⟩ := exists_notMem_of_card_lt ({x, π x, y, π y} : Finset (Fin m))
     (lt_of_le_of_lt Finset.card_le_four (by omega))
   simp only [Finset.mem_insert, Finset.mem_singleton, not_or] at hl
   have h0 : c = 0 := by
@@ -365,8 +329,6 @@ structure SymHeartData (m : ℕ) (V : Type*) [AddCommGroup V] [Module (ZMod 2) V
 namespace SymHeartData
 
 variable {m : ℕ} {V : Type*} [AddCommGroup V] [Module (ZMod 2) V] (D : SymHeartData m V)
-
-theorem zmod2_cases (c : ZMod 2) : c = 0 ∨ c = 1 := by revert c; decide
 
 theorem zmod2_aux1 : ∀ a b c d : ZMod 2, c + d - (a + b) = a + c + (b + d) := by decide
 
@@ -460,26 +422,10 @@ theorem isSwap_of_tv (hm : 5 ≤ m) (π : Perm (Fin m)) (h1 : π ≠ 1)
   have ha0 : a = 0 := by rw [this] at e3; exact e3.symm
   exact n1 (e1.trans ha0)
 
-theorem pairVec_self (i : Fin m) : pairVec i i = 0 := by
-  apply Subtype.ext
-  funext l
-  rw [coe_pairVec, Pi.add_apply]
-  exact add_self_zmod2 _
-
 theorem sum_pairVec_apply (i₀ : Fin m) (x : sumZero m) :
     D.q x = ∑ i, (x : Fin m → ZMod 2) i • D.q (pairVec i i₀) := by
   conv_lhs => rw [mem_sum_pairVec i₀ x, map_sum]
   simp only [map_smul]
-
-theorem gl_inv_apply (g : LinearMap.GeneralLinearGroup (ZMod 2) V) (x : V) :
-    ((g⁻¹ : LinearMap.GeneralLinearGroup (ZMod 2) V) : V →ₗ[ZMod 2] V) ((g : V →ₗ[ZMod 2] V) x) = x := by
-  have := congrArg (fun u : V →ₗ[ZMod 2] V => u x) (Units.inv_mul g)
-  exact this
-
-theorem gl_apply_inv (g : LinearMap.GeneralLinearGroup (ZMod 2) V) (x : V) :
-    (g : V →ₗ[ZMod 2] V) (((g⁻¹ : LinearMap.GeneralLinearGroup (ZMod 2) V) : V →ₗ[ZMod 2] V) x) = x := by
-  have := congrArg (fun u : V →ₗ[ZMod 2] V => u x) (Units.mul_inv g)
-  exact this
 
 theorem gl_apply_injective (g : LinearMap.GeneralLinearGroup (ZMod 2) V) {x y : V}
     (h : (g : V →ₗ[ZMod 2] V) x = (g : V →ₗ[ZMod 2] V) y) : x = y := by
@@ -494,7 +440,7 @@ theorem conj_swap_tv (g : LinearMap.GeneralLinearGroup (ZMod 2) V) (i j : Fin m)
   rw [hy] at h1
   change (g : V →ₗ[ZMod 2] V) ((D.ρ (swap i j) : V →ₗ[ZMod 2] V)
     (((g⁻¹ : LinearMap.GeneralLinearGroup (ZMod 2) V) : V →ₗ[ZMod 2] V) x)) = _
-  rw [h1, map_add, map_smul, gl_apply_inv]
+  rw [h1, map_add, map_smul, gl_apply_inv_apply]
 
 theorem not_commute_iff_ne_one_aux {G : Type*} [Group G] {g a b : G} :
     g * a * g⁻¹ * (g * b * g⁻¹) = g * b * g⁻¹ * (g * a * g⁻¹) ↔ a * b = b * a := by

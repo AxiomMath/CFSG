@@ -3,6 +3,12 @@ module
 public import CFSG.Quasithin.MS93.S38EAMap
 public import CFSG.Quasithin.MS93.Sec2Three
 public import CFSG.Quasithin.MS93.SkHyp
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Cyclic.Subgroup
 
 public section
 
@@ -12,15 +18,6 @@ open CFSG.Quasithin CFSG.Quasithin.MS93.S38E
 open scoped commutatorElement
 
 variable {U₀ : Type} [Group U₀]
-
-theorem le_normalizer_of_conj {S H : Subgroup U₀} (h : ∀ g ∈ S, ∀ x ∈ H, g * x * g⁻¹ ∈ H) :
-    S ≤ Subgroup.normalizer (H : Set U₀) := by
-  intro g hg
-  rw [Subgroup.mem_normalizer_iff]
-  intro x
-  refine ⟨h g hg x, fun hx => ?_⟩
-  have := h g⁻¹ (S.inv_mem hg) _ hx
-  simpa [mul_assoc] using this
 
 variable {V G₀ Lt Tb Qa E : Subgroup U₀} {e : ℕ} (hS : EndSetup V G₀ Lt Tb Qa E e)
   (lam : ↥⁅V, V⁆ →* ℂˣ)
@@ -121,7 +118,7 @@ theorem le_v0_sup : V ≤ ⁅V, Lt⁆ ⊔ Vb := by
   · rw [sup_comm]
     refine le_normalizer_sup_of_commutator_le (hS.lt_le.trans (le_normalizer_v0 hS)) ?_
     exact (Subgroup.commutator_mono hVb le_rfl).trans le_sup_right
-  · exact le_normalizer_sup (hS.tb_le.trans (le_normalizer_v0 hS)) hTbVb
+  · exact A1a.le_normalizer_sup (hS.tb_le.trans (le_normalizer_v0 hS)) hTbVb
 
 include hS in
 theorem commutator_qa_le
@@ -138,10 +135,10 @@ theorem commutator_qa_le
   have hVQ_le : ⁅V, Qa⁆ ≤ V :=
     Subgroup.le_normalizer_iff_commutator_le_left.mp (hQaG.trans hS.nV)
   have hnVQ : G₀ ≤ Subgroup.normalizer ((⁅V, Qa⁆ : Subgroup U₀) : Set U₀) :=
-    le_normalizer_comm_of hS.nV hS.nQa
-  have hnC : G₀ ≤ Subgroup.normalizer (C : Set U₀) := le_normalizer_centralizer hS.nV
+    LocalAnalysis.GLTheoremB.Prop95Iv.I2810.BlocksAux.le_normalizer_commutator hS.nV hS.nQa
+  have hnC : G₀ ≤ Subgroup.normalizer (C : Set U₀) := le_normalizer_centralizer_of_le_normalizer hS.nV
   have hnZ : G₀ ≤ Subgroup.normalizer ((V ⊓ C : Subgroup U₀) : Set U₀) :=
-    le_normalizer_inf hS.nV hnC
+    le_normalizer_inf' hS.nV hnC
   have hnB : G₀ ≤ Subgroup.normalizer (B : Set U₀) := le_normalizer_bSub hS
   have hZB : V ⊓ C ≤ B := by
     rintro z ⟨hzV, hzC⟩
@@ -165,7 +162,7 @@ theorem commutator_qa_le
     have hnY' : G₀ ≤ Subgroup.normalizer (Y' : Set U₀) := by
       rw [hS.sup]
       refine sup_le ?_ ?_
-      · refine le_normalizer_of_conj fun l hl y hy => ?_
+      · refine CFSG.le_normalizer_of_conj fun l hl y hy => ?_
         have hc : ⁅l, y⁆ ∈ V ⊓ C := by
           rw [← commutatorElement_inv]
           exact (V ⊓ C).inv_mem (hBZ y (hY'B hy) l hl)
@@ -174,7 +171,7 @@ theorem commutator_qa_le
           group
         rw [e]
         exact Y'.mul_mem (Subgroup.mem_sup_right hc) hy
-      · exact le_normalizer_sup (le_normalizer_comm_of hTbVb (hS.tb_le.trans hS.nQa))
+      · exact A1a.le_normalizer_sup (LocalAnalysis.GLTheoremB.Prop95Iv.I2810.BlocksAux.le_normalizer_commutator hTbVb (hS.tb_le.trans hS.nQa))
           (hS.tb_le.trans hnZ)
     let K' : Subgroup U₀ :=
       { carrier := {v | v ∈ V ∧ ∀ q ∈ Qa, ⁅v, q⁆ ∈ Y'}
@@ -200,7 +197,7 @@ theorem commutator_qa_le
           exact (Subgroup.mem_normalizer_iff.mp (hnY' (hS.v_le (V.inv_mem ha))) _).mp
             (Y'.inv_mem (ha' q hq)) }
     have hK'n : G₀ ≤ Subgroup.normalizer (K' : Set U₀) := by
-      refine le_normalizer_of_conj fun g hg v hv => ?_
+      refine CFSG.le_normalizer_of_conj fun g hg v hv => ?_
       refine ⟨conj_mem_of_le_normalizer hS.nV hg hv.1, fun q hq => ?_⟩
       have hq' : g⁻¹ * q * g ∈ Qa := by
         have := (Subgroup.mem_normalizer_iff.mp (hS.nQa (G₀.inv_mem hg)) q).mp hq
@@ -222,7 +219,7 @@ theorem commutator_qa_le
       · exact (Subgroup.le_normalizer_iff_commutator_le_left.mp (hQaTb.trans hTbVb)).trans hVbc
       · exact inf_le_right.trans (Subgroup.centralizer_le hVb)
     have hV : V ≤ Subgroup.centralizer ((⁅V, Qa⁆ : Subgroup U₀) : Set U₀) := by
-      refine hgen _ (le_normalizer_centralizer hnVQ) ?_
+      refine hgen _ (le_normalizer_centralizer_of_le_normalizer hnVQ) ?_
       rw [Subgroup.le_centralizer_iff]
       exact hVQY.trans hY'c
     rwa [Subgroup.le_centralizer_iff] at hV
@@ -230,7 +227,7 @@ theorem commutator_qa_le
     exfalso
     set X := ⁅V, Qa⁆ ⊔ B with hX
     have hXV : X ≤ V := sup_le hVQ_le bSub_le
-    have hnX : G₀ ≤ Subgroup.normalizer (X : Set U₀) := le_normalizer_sup hnVQ hnB
+    have hnX : G₀ ≤ Subgroup.normalizer (X : Set U₀) := A1a.le_normalizer_sup hnVQ hnB
     set J : Subgroup (hS.SM lam hlam1) := (X.subgroupOf V₀).map (sMap hS lam hlam1) with hJdef
     have hJ : ∀ g : ↥G₀, ∀ s ∈ J, hS.secRho lam hlam1 g s ∈ J := by
       rintro g _ ⟨x, hx, rfl⟩
@@ -271,7 +268,7 @@ theorem commutator_qa_le
         rw [e]
         exact X.mul_mem hx (Subgroup.mem_sup_right h2)
       set Z' := ⁅V, Qa⁆ ⊔ (V ⊓ C) with hZ'
-      have hnZ' : G₀ ≤ Subgroup.normalizer (Z' : Set U₀) := le_normalizer_sup hnVQ hnZ
+      have hnZ' : G₀ ≤ Subgroup.normalizer (Z' : Set U₀) := A1a.le_normalizer_sup hnVQ hnZ
       let T' : Subgroup U₀ :=
         { carrier := {x | x ∈ V ∧ ∀ l ∈ Lt, ⁅x, l⁆ ∈ Z'}
           one_mem' := ⟨V.one_mem, fun l _ => by
@@ -320,7 +317,7 @@ theorem commutator_qa_le
       have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
       have hnil : Group.IsNilpotent ↥Qa := hS.qa2.isNilpotent
       have hnX' : Qa ≤ Subgroup.normalizer (X' : Set U₀) :=
-        le_normalizer_sup (hQaG.trans hnZ) (hQaTb.trans hTbVb)
+        A1a.le_normalizer_sup (hQaG.trans hnZ) (hQaTb.trans hTbVb)
       have hVeq : V = X' :=
         eq_of_le_sup_commutator hnil (hX'V.trans hVQa) hVQa le_rfl hnX' hX'V hVX'
       apply hnab

@@ -2,6 +2,7 @@ module
 
 public import CFSG.CGT.Stroth77.Extension22FourC4
 public import CFSG.CGT.Stroth76.TModel
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
 
 public section
 
@@ -16,16 +17,6 @@ theorem fuv_fixed_two_torsion : ∀ v : Co, v + v = 0 → fuv v = v →
 theorem ft_fixed_two_torsion : ∀ v : Co, v + v = 0 → ft v = v →
     v = (0, 0, 0) ∨ v = (0, 2, 0) ∨ v = (0, 0, 2) ∨ v = (0, 2, 2) := by
   decide +kernel
-
-theorem mem_normalizer_of_mul_self {X : Type*} [Group X] {H : Subgroup X} {z : X}
-    (hz : z * z = 1) (h : ∀ n ∈ H, z * n * z⁻¹ ∈ H) : z ∈ Subgroup.normalizer (H : Set X) := by
-  have hinv : z⁻¹ = z := inv_eq_of_mul_eq_one_right hz
-  rw [Subgroup.mem_normalizer_iff]
-  intro n
-  refine ⟨h n, fun hn => ?_⟩
-  have := h _ hn
-  rwa [show z * (z * n * z⁻¹) * z⁻¹ = n by
-    rw [hinv, ← mul_assoc, ← mul_assoc, hz, one_mul, mul_assoc, hz, mul_one]] at this
 
 section Config
 
@@ -115,7 +106,7 @@ theorem mem_normalizer_E_of_conj_mem {B : Subgroup X} (hAB : K.A ≤ B)
     (huv : z⁻¹ * (K.uv⁻¹ * z * K.uv) ∈ B) (ht : z⁻¹ * (K.t⁻¹ * z * K.t) ∈ B) :
     z ∈ Subgroup.normalizer
       ((Subgroup.closure {K.x ^ 2, K.y ^ 2, K.uv, K.t} : Subgroup X) : Set X) := by
-  refine mem_normalizer_of_mul_self hz fun n hn => ?_
+  refine mem_normalizer_of_involution hz fun n hn => ?_
   have hle : Subgroup.closure {K.x ^ 2, K.y ^ 2, K.uv, K.t} ≤
       (Subgroup.closure {K.x ^ 2, K.y ^ 2, K.uv, K.t}).comap (MulAut.conj z).toMonoidHom := by
     rw [Subgroup.closure_le]

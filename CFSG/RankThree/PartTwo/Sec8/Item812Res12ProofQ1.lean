@@ -10,6 +10,15 @@ import CFSG.RankThree.PartTwo.Sec10.Item105
 import CFSG.RankThree.PartTwo.Sec21.Item211ProofHeis
 import CFSG.RankThree.PartTwo.Late.Transitivity
 import CFSG.RankThree.PartOne.K1214.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.Algebra.Quandle
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
+import CFSG.RankThree.PartTwo.Sec11.RFacts
+import CFSG.RankThree.PartTwo.Sec4.Item413Setup
+import CFSG.Shared.Mathlib.GroupTheory.Index_3
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
+import CFSG.Shared.Models.PGLOrders
 
 public section
 
@@ -62,21 +71,8 @@ theorem commute_of_inf_eq_bot {H K : Subgroup G} (hH : ∀ k ∈ K, ∀ x ∈ H,
   calc x * y = x * y * x⁻¹ * y⁻¹ * (y * x) := by group
     _ = y * x := by rw [h3, one_mul]
 
-set_option maxRecDepth 100000 in
-theorem exists_cube_root_zmod9sq : ∀ z : Multiplicative (ZMod 9 × ZMod 9), z ^ 3 = 1 →
-    ∃ w : Multiplicative (ZMod 9 × ZMod 9), w ^ 3 = z := by
-  decide
-
 theorem exists_not_cube_one_zmod9sq : ∃ z : Multiplicative (ZMod 9 × ZMod 9), z ^ 3 ≠ 1 :=
   ⟨Multiplicative.ofAdd (1, 0), by decide⟩
-
-theorem mem_normalizer_of_conj {Q H : Subgroup G} (hQ : ∀ q ∈ Q, ∀ x ∈ H, q * x * q⁻¹ ∈ H)
-    {q : G} (hq : q ∈ Q) : q ∈ Subgroup.normalizer (H : Set G) := by
-  rw [Subgroup.mem_normalizer_iff]
-  intro x
-  refine ⟨hQ q hq x, fun hx => ?_⟩
-  have h1 := hQ q⁻¹ (Q.inv_mem hq) _ hx
-  rwa [show q⁻¹ * (q * x * q⁻¹) * q⁻¹⁻¹ = x by group] at h1
 
 end Generic
 
@@ -174,7 +170,7 @@ theorem fin812Q1Cyclic_of (h45 : Sec4.Item4_5) (h84 : Pair84A) :
   have hAB : A ≤ Subgroup.centralizer (B : Set G) := fun x hx =>
     Subgroup.mem_centralizer_iff.mpr fun y hy => hAc y (Item812Res4.b_le_a hy) x hx
   have hQA := hQ.2.2 _ (Item812Res4.isPGroup_sup hQp
-    (Item812Res4.isPGroup_of_isElemAbelian hAab) (hAPa.trans hPaQ)) le_sup_left
+    (LocalAnalysis.GLTheoremA.H1017.isPGroup_of_elemAbelian3' hAab) (hAPa.trans hPaQ)) le_sup_left
     (sup_le hQ.1 hAB)
   have hAQ : A ≤ Q := hQA ▸ le_sup_right
   have haQ : a ∈ Q := hAQ haA
@@ -191,7 +187,7 @@ theorem fin812Q1Cyclic_of (h45 : Sec4.Item4_5) (h84 : Pair84A) :
     · exact KFacts.InducesStdKind.inducesOuterTheta X hk (by decide)
     · exact KFacts.InducesStdKind.inducesOuterTheta X hk (by decide)
   have hQR3 : Nat.card Q ≤ 3 * Nat.card R := card_le_three_mul_sec8R h hQp hQN
-  obtain ⟨e2⟩ := fin812Q2Iso_of_card (fin812Q2Card_of h45) G A c L a b X Y n h Pa Q hPa hAPa
+  obtain ⟨e2⟩ := CFSG.RankThree.PartTwo.Sec8.fin812Q2Iso_of (fin812Q2Card_of h45) G A c L a b X Y n h Pa Q hPa hAPa
     hpaeq hBeq hQ hPaQ
   have hQ2card : Nat.card Q₂ = 81 := by
     rw [Nat.card_congr e2.toEquiv]
@@ -203,7 +199,7 @@ theorem fin812Q1Cyclic_of (h45 : Sec4.Item4_5) (h84 : Pair84A) :
     exact congrArg Subtype.val this
   have hQ2exp : ∀ v ∈ Q₂, v ^ 9 = 1 := by
     intro v hv
-    have := e2.injective (by rw [map_pow, Item812Res10.pow_nine_zmod9sq, map_one] :
+    have := e2.injective (by rw [map_pow, pow_nine_zmod9sq, map_one] :
       e2 (⟨v, hv⟩ ^ 9) = e2 1)
     simpa using congrArg Subtype.val this
   have hZ := Item812Res10.center_eq_bot h
@@ -236,8 +232,8 @@ theorem fin812Q1Cyclic_of (h45 : Sec4.Item4_5) (h84 : Pair84A) :
   have hY : Item812Res4.IsYQuot Y := h.item89_Y
   have hBY : B ≤ Y := by rw [hBeq]; exact inf_le_right
   have hBab : CFSG.Assembly.IsElemAbelian 3 B :=
-    Item812Res4.isElemAbelian_of_le hAab Item812Res4.b_le_a
-  have hBp : IsPGroup 3 B := Item812Res4.isPGroup_of_isElemAbelian hBab
+    HardMathSupport.Solomon.LocalBalance.Lemma27Ns.bf_isElemAbelian_of_le hAab Item812Res4.b_le_a
+  have hBp : IsPGroup 3 B := LocalAnalysis.GLTheoremA.H1017.isPGroup_of_elemAbelian3' hBab
   have hB27 : Nat.card B = 27 := Item812Res8.card_sec8B h
   have hAeq : Subgroup.zpowers a ⊔ B = A := by rw [hBeq]; exact Item812Res6.zpowers_sup_inf_eq h
   have hPaYlt : B < Pa ⊓ Y := by
@@ -256,7 +252,7 @@ theorem fin812Q1Cyclic_of (h45 : Sec4.Item4_5) (h84 : Pair84A) :
       rw [← hBS, hB27] at h1
       norm_num at h1
     obtain ⟨y, hySY, hyB, hyN⟩ :=
-      Sec10.exists_mem_normalizer_not_mem_of_lt_of_isPGroup hSY'p hBlt
+      LocalAnalysis.UniquenessCase.PartTwo.exists_mem_normalizer_of_lt_pGroup hSY'p hBlt
     have hyY : y ∈ Y := Subgroup.map_subtype_le _ hySY
     have hya : y ∈ Subgroup.centralizer ({a} : Set G) := hYa hyY
     have hPaA : Pa = A := by
@@ -265,13 +261,13 @@ theorem fin812Q1Cyclic_of (h45 : Sec4.Item4_5) (h84 : Pair84A) :
     have hyNA : y ∈ Subgroup.normalizer (A : Set G) := by
       rw [← hAeq]
       refine Subgroup.inf_normalizer_le_normalizer_sup _ _ ⟨?_, hyN⟩
-      exact Item812Res3.mem_normalizer_of_forall_commute fun z hz => by
+      exact mem_normalizer_of_commutes fun z hz => by
         obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.mp hz
         exact (Commute.zpow_right (show Commute y a from
           Subgroup.mem_centralizer_singleton_iff.mp hya) k).eq
     have hy3 : IsPGroup 3 (Subgroup.zpowers y) := hSY'p.to_le (Subgroup.zpowers_le.mpr hySY)
     have hT : IsPGroup 3 (A ⊔ Subgroup.zpowers y : Subgroup G) :=
-      IsPGroup.to_sup_of_normal_left' (Item812Res4.isPGroup_of_isElemAbelian hAab) hy3
+      IsPGroup.to_sup_of_normal_left' (LocalAnalysis.GLTheoremA.H1017.isPGroup_of_elemAbelian3' hAab) hy3
         (Subgroup.zpowers_le.mpr hyNA)
     have hTC : A ⊔ Subgroup.zpowers y ≤ Subgroup.centralizer ({a} : Set G) :=
       sup_le (hAPa.trans hPa.1) (Subgroup.zpowers_le.mpr hya)
@@ -282,7 +278,7 @@ theorem fin812Q1Cyclic_of (h45 : Sec4.Item4_5) (h84 : Pair84A) :
       exact Subgroup.mem_sup_right (Subgroup.mem_zpowers y)
     rw [hBeq]
     exact ⟨hyA, hyY⟩
-  obtain ⟨t, htPaY, htB⟩ := IsConcreteLE.exists_of_lt hPaYlt
+  obtain ⟨t, htPaY, htB⟩ := exists_mem_notMem_of_lt hPaYlt
   have htQ : t ∈ Subgroup.normalizer (Q : Set G) := hPaQ htPaY.1
   have hta : t * a = a * t :=
     Subgroup.mem_centralizer_singleton_iff.mp (hPa.1 htPaY.1)
@@ -300,7 +296,7 @@ theorem fin812Q1Cyclic_of (h45 : Sec4.Item4_5) (h84 : Pair84A) :
   have hSJ : S ≤ sec8J X a :=
     Item812Res11.map_le_perfectResidual hAab haA haout h.item89_X hS₀A
   have hJY : sec8J X a ≤ Y := le_sup_right.trans h.le_Y
-  have hJp : Group.IsPerfect (sec8J X a) := Sec6.isPerfect_inSubgroup_perfectResidual _
+  have hJp : Group.IsPerfect (sec8J X a) := PartOne.EmbeddingFixedResidual.isPerfect_inSubgroup_perfectResidual _
   have hJb : sec8J X a ≤ Subgroup.centralizer ({b} : Set G) :=
     (Subgroup.map_subtype_le _).trans
       (inf_le_left.trans (le_centralizer_of_mem_thetaComponentsAt_three hXb))
@@ -339,7 +335,7 @@ theorem fin812Q1Cyclic_of (h45 : Sec4.Item4_5) (h84 : Pair84A) :
       have e1 : v = u⁻¹ * x := by rw [← huv]; group
       rw [e1]
       exact Subgroup.mul_mem _ (Subgroup.inv_mem _ (Subgroup.zpowers_le.mpr hbC hu)) hx.2
-    have hv1 : v = 1 := Item812Res10.eq_one_of_mem_theta hQp (hAQ (hSA hv))
+    have hv1 : v = 1 := Sec11.eq_one_of_mem_R_of_mem_theta hQp (hAQ (hSA hv))
       (Item812Res10.mem_theta_of_mem_thetaQuotCentralizer hZ (hSX hv) hvC)
     rw [← huv, hv1, mul_one]
     exact hu
@@ -419,7 +415,7 @@ theorem fin812Q1Cyclic_of (h45 : Sec4.Item4_5) (h84 : Pair84A) :
   obtain ⟨hc1t, hset1t⟩ := CFSG.GroupTheory.card_sup_mul_card_inf_of_commute Q₁ Q₁t hcomm1t
   have hsupN : ∀ q ∈ Q, ∀ x ∈ Q₁ ⊔ Q₁t, q * x * q⁻¹ ∈ Q₁ ⊔ Q₁t := fun q hq x hx =>
     (Subgroup.mem_normalizer_iff.mp (Subgroup.inf_normalizer_le_normalizer_sup Q₁ Q₁t
-      ⟨mem_normalizer_of_conj hQ1N hq, mem_normalizer_of_conj h1N hq⟩) x).mp hx
+      ⟨GH74.GLS.C3.Layer1.U1a.mem_normalizer_of_norm hQ1N hq, GH74.GLS.C3.Layer1.U1a.mem_normalizer_of_norm h1N hq⟩) x).mp hx
   have hsupQ : Q₁ ⊔ Q₁t ≤ Q := sup_le inf_le_left h1Q
   have hi4 : (Q₁ ⊔ Q₁t) ⊓ Q₁tt = ⊥ := by
     by_contra hne
@@ -544,7 +540,7 @@ theorem fin812Q1Cyclic_of (h45 : Sec4.Item4_5) (h84 : Pair84A) :
       rw [injective_iff_map_eq_one]
       intro y hy
       rw [hφ, MonoidHom.comp_apply, QuotientGroup.mk'_apply, QuotientGroup.eq_one_iff] at hy
-      exact Subtype.ext (Item812Res10.eq_one_of_mem_theta hQp y.2.1.1 ⟨_, hy, rfl⟩)
+      exact Subtype.ext (Sec11.eq_one_of_mem_R_of_mem_theta hQp y.2.1.1 ⟨_, hy, rfl⟩)
     have hrange : φ.range ≤ Sec8.barCentralizer (Subgroup.zpowers a) X := by
       rintro _ ⟨y, rfl⟩
       rw [KFacts.mem_barCentralizer_zpowers_iff haout.1, hφ, MonoidHom.comp_apply,
@@ -556,7 +552,7 @@ theorem fin812Q1Cyclic_of (h45 : Sec4.Item4_5) (h84 : Pair84A) :
     obtain ⟨-, ⟨ι⟩⟩ := KFacts.barCentralizer_mulEquiv_projSp (n := 1) one_ne_zero ha3 haout
       h.item89_X
     have h720 : Nat.card (Sec8.barCentralizer (Subgroup.zpowers a) X) = 720 := by
-      rw [Nat.card_congr ι.toEquiv, Item812Res2.card_projSp_two_one]
+      rw [Nat.card_congr ι.toEquiv, PGLModel.card_projSp_two_two]
     have hdvd : Nat.card φ.range ∣ 720 := h720 ▸ Subgroup.card_dvd_of_le hrange
     have hp : IsPGroup 3 φ.range :=
       (hQp.to_le (inf_le_left.trans inf_le_left : C₂ ≤ Q)).of_surjective φ.rangeRestrict
@@ -627,12 +623,12 @@ theorem fin812Q1Cyclic_of (h45 : Sec4.Item4_5) (h84 : Pair84A) :
       _ = t * (y * x) * t⁻¹ := by rw [hRab x hx y hy]
       _ = t * y * t⁻¹ * (t * x * t⁻¹) := by group
   have hRN : Q ≤ Subgroup.normalizer (R : Set G) :=
-    Late.le_normalizer_inf Subgroup.le_normalizer fun q hq =>
+    LocalAnalysis.SteinbergBV.ConstantRank.le_normalizer_inf Subgroup.le_normalizer fun q hq =>
       Subgroup.inf_normalizer_le_normalizer_sup X (Sec4.thetaQuotCentralizer X)
         ⟨hQN hq, Sec6.normalizer_le_normalizer_thetaQuotCentralizer X (hQN hq)⟩
   have hRR : Rt = R := by
     by_contra hne
-    have h1 := CFSG.RankThree.PartOne.K1214.card_sup_mul_card_inf_of_le_normalizer
+    have h1 := GH74.GLS.Stage1.Thm3.Sec4.M.card_sup_mul_card_inf
       (A := R) (B := Rt) (hRtQ.trans hRN)
     rw [hRtcard] at h1
     have hRsupQ : R ⊔ Rt ≤ Q := sup_le inf_le_left hRtQ
@@ -679,7 +675,7 @@ theorem fin812Q1Cyclic_of (h45 : Sec4.Item4_5) (h84 : Pair84A) :
         (by rw [h3, Nat.card_zpowers, orderOf_eq_prime hb3 hb1])).symm
     have hΩ : ∀ w ∈ Q₂, w ^ 3 = 1 → w ∈ S := by
       have hT9 : Nat.card {z : Q₂ // z ^ 3 = 1} = 9 :=
-        (Item812Res10.card_cube_congr e2).trans Item812Res10.card_cube_zmod9sq
+        (Item812Res10.card_cube_congr e2).trans card_cube_zmod9sq
       let f : S → {z : Q₂ // z ^ 3 = 1} := fun s =>
         ⟨⟨s, hSQ2 s.2⟩, Subtype.ext (by simpa using hAab.2 _ (hSA s.2))⟩
       have hf : Function.Injective f := fun s s' hss => Subtype.ext (by

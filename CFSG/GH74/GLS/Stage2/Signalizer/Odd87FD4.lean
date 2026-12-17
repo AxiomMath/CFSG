@@ -6,6 +6,7 @@ public import CFSG.GH74.GLS.Stage2.Signalizer.Odd87Arith
 public import CFSG.GH74.GLS.Stage2.Signalizer.Odd87Open
 public import CFSG.ClassicalInvolution.SmallCases.UpgradeCover
 public import CFSG.GH74.GLS.IVK.Proofs2.GHInvExcShape
+import CFSG.Mathlib.Algebra.Group.Defs
 
 public section
 
@@ -18,7 +19,7 @@ open scoped MatrixGroups
 
 theorem fd4_iso {Y Y' : Type} [Group Y] [Group Y'] (e : Y ≃* Y') (h : FD4 Y) : FD4 Y' := by
   obtain ⟨p, f, hp, hf, hp2, hm⟩ := h
-  exact ⟨p, f, hp, hf, hp2, CFSG.LieType.CurtisTits.lieModel_of_mulEquiv e hm⟩
+  exact ⟨p, f, hp, hf, hp2, LieModel.of_mulEquiv e hm⟩
 
 theorem involved_qdSL_of_sl2_subgroup {T : Type} [Group T] (I : Subgroup T) {F : Type} [Field F] {p : ℕ}
     [Fact p.Prime] [CharP F p] (e : ↥I ≃* SL(2, F)) :

@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.UniquenessCase.UCKPAutQuot
 public import CFSG.LocalAnalysis.UniquenessCase.UCKP3Defs
 public import CFSG.GroupTheory.ElemAbelianClosure
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -13,12 +15,6 @@ open CFSG.Open Subgroup
 section Generic
 
 variable {G : Type*} [Group G]
-
-theorem pow_three_eq_one_of_mem_center (hZ : Nat.card (center G) ∣ 3) {z : G} (hz : z ∈ center G) :
-    z ^ 3 = 1 := by
-  have h1 : orderOf (⟨z, hz⟩ : center G) ∣ Nat.card (center G) := orderOf_dvd_natCard _
-  have h2 : (⟨z, hz⟩ : center G) ^ 3 = 1 := orderOf_dvd_iff_pow_eq_one.1 (h1.trans hZ)
-  simpa using congrArg Subtype.val h2
 
 theorem mul_comm_of_conj_modulo_center (hZ3 : ∀ z ∈ center G, z ^ 3 = 1) {x y h : G}
     (hc : x * y * x⁻¹ * y⁻¹ ∈ center G) (hx : h * x * h⁻¹ * x⁻¹ ∈ center G)
@@ -63,7 +59,7 @@ theorem mul_comm_of_lift {e f g : G ⧸ center G} (hZ : Nat.card (center G) ∣ 
     (hx : (QuotientGroup.mk x : G ⧸ center G) = e) (hy : (QuotientGroup.mk y : G ⧸ center G) = f)
     (hh : (QuotientGroup.mk h : G ⧸ center G) = g) : x * y = y * x := by
   refine mul_comm_of_conj_modulo_center
-    (fun z hz => pow_three_eq_one_of_mem_center hZ hz) (h := h) ?_ ?_ ?_
+    (fun z hz => ggL45E67_center_pow_three hZ hz) (h := h) ?_ ?_ ?_
   · refine (QuotientGroup.eq_one_iff _).1 ?_
     simp only [QuotientGroup.mk_mul, QuotientGroup.mk_inv, hx, hy]
     rw [hef]; group
@@ -93,29 +89,6 @@ theorem mul_comm_of_mem_closure_pair {e f : G ⧸ center G} {x y w : G}
         (QuotientGroup.mk' (center G)) := hD ha
     rwa [comap_map_eq_self hker] at h3
   exact mem_centralizer_singleton_iff.1 h2
-
-theorem card_sup_eq_mul_of_commute_of_inf_eq_bot {H K : Subgroup G}
-    (hc : ∀ x ∈ H, ∀ y ∈ K, x * y = y * x) (hd : H ⊓ K = ⊥) :
-    Nat.card ↥(H ⊔ K) = Nat.card H * Nat.card K := by
-  have hcomm : ∀ (a : ↥H) (b : ↥K), Commute (H.subtype a) (K.subtype b) :=
-    fun a b => hc a a.2 b b.2
-  have hinj : Function.Injective (MonoidHom.noncommCoprod H.subtype K.subtype hcomm) := by
-    refine (MonoidHom.noncommCoprod_injective H.subtype K.subtype hcomm).2 ?_
-    refine ⟨H.subtype_injective, K.subtype_injective, ?_⟩
-    rw [Subgroup.range_subtype, Subgroup.range_subtype, disjoint_iff]
-    exact hd
-  have hrange : (MonoidHom.noncommCoprod H.subtype K.subtype hcomm).range = H ⊔ K := by
-    rw [MonoidHom.noncommCoprod_range, Subgroup.range_subtype, Subgroup.range_subtype]
-  calc Nat.card ↥(H ⊔ K) = Nat.card (MonoidHom.noncommCoprod H.subtype K.subtype hcomm).range := by
-        rw [hrange]
-    _ = Nat.card (↥H × ↥K) := (Nat.card_congr (Equiv.ofInjective _ hinj)).symm
-    _ = Nat.card H * Nat.card K := Nat.card_prod _ _
-
-theorem exists_mulEquiv_of_center_eq_bot (h : center G = ⊥) :
-    ∃ φ : G ≃* G ⧸ center G, ∀ x, φ x = QuotientGroup.mk x := by
-  have hinj : Function.Injective (QuotientGroup.mk' (center G)) := by
-    rw [← MonoidHom.ker_eq_bot_iff, QuotientGroup.ker_mk', h]
-  exact ⟨MulEquiv.ofBijective _ ⟨hinj, QuotientGroup.mk'_surjective _⟩, fun x => rfl⟩
 
 theorem closure_pair_isElemAbelian_card [Finite G] {a b : G} (ha : orderOf a = 3)
     (hb : orderOf b = 3) (hab : a * b = b * a) (hn : b ∉ zpowers a) :
@@ -150,7 +123,7 @@ theorem closure_pair_isElemAbelian_card [Finite G] {a b : G} (ha : orderOf a = 3
       exact (Commute.zpow_zpow (show Commute a b from hab) i j).eq
     have hcl : closure ({a, b} : Set G) = zpowers a ⊔ zpowers b := by
       rw [Set.insert_eq, Subgroup.closure_union, ← zpowers_eq_closure, ← zpowers_eq_closure]
-    rw [hcl, card_sup_eq_mul_of_commute_of_inf_eq_bot hcomm hdisj, Nat.card_zpowers,
+    rw [hcl, card_sup_of_comm hcomm hdisj, Nat.card_zpowers,
       Nat.card_zpowers, ha, hb]
     norm_num
 
@@ -338,7 +311,7 @@ theorem u3E9Fix_of_Y (hP : commutator X = ⊤) (hZ : Nat.card (center X) ∣ 3)
   have hx7' : x ^ 7 = 1 := hx7 ▸ pow_orderOf_eq_one x
   have hxc : (QuotientGroup.mk x : X ⧸ center X) ≠ 1 := by
     intro h1
-    have h3 := pow_three_eq_one_of_mem_center hZ ((QuotientGroup.eq_one_iff _).1 h1)
+    have h3 := ggL45E67_center_pow_three hZ ((QuotientGroup.eq_one_iff _).1 h1)
     have hd : orderOf x ∣ 3 := orderOf_dvd_of_pow_eq_one h3
     rw [hx7] at hd
     omega

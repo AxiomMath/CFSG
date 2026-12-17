@@ -1,6 +1,7 @@
 module
 
 public import CFSG.ClassicalInvolution.Q3.Q3WATwinDRow
+import CFSG.Mathlib.Topology.EMetricSpace.PairReduction
 
 public section
 
@@ -23,7 +24,7 @@ theorem exists_psi_E7_3 (hadm : StatedLieAdmissible .E7 0 3 1) {X : Type} [Group
       ∀ k, (rankOne (Steinberg.Minuscule.e7Datum (GaloisField 3 1)).rootGroup k).map Ψ = U k := by
   obtain ⟨Ψ', hsurj, hker, -, -, -, hrk⟩ := weakCT3_e7 hadm (F := GaloisField 3 1) card_gf3
     (X := ↥(⨆ k, U k)) (fun k => (U k).subgroupOf (⨆ k, U k))
-    (CFSG.ClassicalInvolution.Generic.iSup_subgroupOf_self U)
+    (iSup_subgroupOf_self U)
     (fun i j hij h1 h2 => chain_commutes_subgroupOf U i j (hcomm i j hij h1 h2))
     (fun i j h => chain_subgroupOf U i j (hpair i j h))
   have key : ∃ Ψ : ↥(Steinberg.Minuscule.e7Data_valid.minGroup (GaloisField 3 1)) →* X,
@@ -49,7 +50,7 @@ theorem exists_psi_E8_3 (hadm : StatedLieAdmissible .E8 0 3 1) {X : Type} [Group
       ∀ k, (rankOne (Steinberg.Adjoint.e8Datum (GaloisField 3 1)).rootGroup k).map Ψ = U k := by
   obtain ⟨Ψ', hsurj, hker, -, -, -, hrk⟩ := weakCT3_e8 hadm (F := GaloisField 3 1) card_gf3
     (X := ↥(⨆ k, U k)) (fun k => (U k).subgroupOf (⨆ k, U k))
-    (CFSG.ClassicalInvolution.Generic.iSup_subgroupOf_self U)
+    (iSup_subgroupOf_self U)
     (fun i j hij h1 h2 => chain_commutes_subgroupOf U i j (hcomm i j hij h1 h2))
     (fun i j h => chain_subgroupOf U i j (hpair i j h))
   have key : ∃ Ψ : ↥(CFSG.Blueprint.Chevalley.adjointGroup .E8 (GaloisField 3 1)) →* X,

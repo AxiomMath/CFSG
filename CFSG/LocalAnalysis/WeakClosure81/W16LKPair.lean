@@ -23,7 +23,7 @@ theorem IsU3Shape.isL2Pair_sylowCenter_sup (hX : IsU3Shape X n) {R R' : Sylow 2 
     IsL2Pair ↥(sylowCenter R ⊔ sylowCenter R')
       ((sylowCenter R).subgroupOf (sylowCenter R ⊔ sylowCenter R')) (2 ^ n) := by
   classical
-  have hn2 : 2 ≤ n := CFSG.LocalAnalysis.EvenBN.GMSK.two_le_of_lieModel_PSU3 hX.2.1
+  have hn2 : 2 ≤ n := UniquenessCase.UC22.InS3.two_le_of_lieModel_psu3 hX.2.1
   have hn0 : n ≠ 0 := by omega
   have hoddZ : Odd (Nat.card (Subgroup.center X)) :=
     Odd.of_dvd_nat ⟨1, by norm_num⟩ hX.2.2

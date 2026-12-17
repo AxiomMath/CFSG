@@ -50,7 +50,7 @@ noncomputable def on25_KEquiv (n : GM) :
 
 theorem on25_K_quasisimple (n : GM) :
     CFSG.Open.IsQuasisimple ↥(K0G.map (MulAut.conj n).toMonoidHom) :=
-  CFSG.SignalizerFunctorTheorem.TransportA.isQuasisimple_of_mulEquiv (on25_KEquiv n)
+  RankThreeCoreUniqueness.Helpers.quasisimple_of_mulEquiv (on25_KEquiv n)
     on25_K0_quasisimple
 
 theorem on25_card_center_K (n : GM) :

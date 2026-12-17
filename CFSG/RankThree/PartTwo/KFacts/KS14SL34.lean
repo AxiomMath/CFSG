@@ -10,15 +10,6 @@ namespace CFSG.RankThree.PartTwo.KFacts.KS14
 open CFSG
 open scoped commutatorElement
 
-theorem card_SL_three_four :
-    Nat.card (Matrix.SpecialLinearGroup (Fin 3) (GaloisField 2 2)) = 60480 := by
-  have hK : Nat.card (GaloisField 2 2) = 4 := by
-    rw [GaloisField.card 2 2 (by norm_num)]
-    norm_num
-  rw [CFSG.LocalAnalysis.ComponentInitial.LinearFlag.card_SL_eq (n := 3) (by norm_num), hK,
-    show Finset.Icc 2 3 = ({2, 3} : Finset ℕ) by decide, Finset.prod_pair (by norm_num)]
-  norm_num
-
 theorem eq_one_of_isPerfect_of_comm {G M : Type*} [Group G] [Group M] [Group.IsPerfect G]
     (f : G →* M) (hM : ∀ a b : M, a * b = b * a) (g : G) : f g = 1 := by
   have hle : commutator G ≤ f.ker := by
@@ -78,7 +69,7 @@ theorem ks18SL34 : KS18SL34 := by
     rw [Subgroup.card_eq_card_quotient_mul_card_subgroup φ.ker,
       Nat.card_congr (QuotientGroup.quotientKerEquivRange φ).toEquiv]
   have hdvdR : Nat.card φ.range ∣ 60480 :=
-    card_SL_three_four ▸ Subgroup.card_subgroup_dvd_card _
+    Sec4.RonanK429F.card_SL3_gf4 ▸ Subgroup.card_subgroup_dvd_card _
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   obtain ⟨m, hm⟩ := hN2.exists_card_eq
   obtain ⟨j, hj⟩ := Subgroup.card_dvd_of_le hker
@@ -101,10 +92,10 @@ theorem ks18SL34 : KS18SL34 := by
     omega
   have hidx : φ.range.index = 3 := by
     have h := φ.range.card_mul_index
-    rw [hr, hi0, pow_zero, mul_one, card_SL_three_four] at h
+    rw [hr, hi0, pow_zero, mul_one, Sec4.RonanK429F.card_SL3_gf4] at h
     omega
   have : Group.IsPerfect (Matrix.SpecialLinearGroup (Fin 3) (GaloisField 2 2)) :=
-    CFSG.LinearGroups.special_linear_dimension_at_least_three_perfect le_rfl
+    ClassicalModels.specialLinear_isPerfect_of_three_le le_rfl
   exact index_ne_three_of_isPerfect _ hidx
 
 end CFSG.RankThree.PartTwo.KFacts.KS14

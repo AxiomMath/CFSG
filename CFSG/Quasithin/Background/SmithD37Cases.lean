@@ -3,6 +3,7 @@ module
 public import CFSG.Quasithin.Background.SmithD37Orth
 public import CFSG.Quasithin.Background.SmithD37Inv
 public import CFSG.Quasithin.Background.SmithD37Qhat
+import CFSG.Mathlib.Algebra.Module.Submodule.Invariant
 
 public section
 
@@ -10,13 +11,6 @@ namespace CFSG.Quasithin.SmithD37
 
 variable {U : Type} [CommGroup U] [Finite U] {X L₁ L₂ : Subgroup (MulAut U)} {s : MulAut U}
   {F : Type} [Field F] [Fintype F] [CharP F 2] {d : ℕ}
-
-omit [Finite U] [Fintype F] [CharP F 2] in
-theorem top_ne_bot_of_pos (hd : 0 < d) : (⊤ : Submodule F (Fin d → F)) ≠ ⊥ := by
-  intro h
-  have h1 := congrArg (fun S : Submodule F (Fin d → F) => Module.finrank F S) h
-  simp only [finrank_top, finrank_bot, Module.finrank_fin_fun] at h1
-  omega
 
 theorem cls2F_line (hC : Core X L₁ L₂ s) (Mm : MatModel L₁ L₂ F d) (hd : 2 ≤ d)
     {y : Fin d → F} (hy : y ≠ 0) {P : Subgroup (MulAut U)} (hE : IsElemAbelian2 P)

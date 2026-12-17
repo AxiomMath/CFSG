@@ -2,6 +2,7 @@ module
 
 public import CFSG.LinearAlgebra.LinearGroups.Generation
 public import CFSG.LieType.Steinberg.CentralExt.SUTwo
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -46,11 +47,6 @@ theorem not_dvd_two_pow_mul_three_pow {q : ℕ} (hq2 : 2 ∣ q) (hq4 : 4 ≤ q) 
   have h1 := hthree (q - 1) (by rw [hsq]; exact Dvd.intro _ rfl) (by omega) (by omega)
   have h2 := hthree (q + 1) (by rw [hsq]; exact Dvd.intro_left _ rfl) (by omega) (by omega)
   omega
-
-theorem two_dvd_natCard [Finite K] [CharP K 2] : 2 ∣ Nat.card K := by
-  let := Fintype.ofFinite K
-  rw [Nat.card_eq_fintype_card]
-  exact (CharP.cast_eq_zero_iff K 2 _).1 (FiniteField.cast_card_eq_zero K)
 
 theorem not_range_le_of_card_eq [Finite K] [CharP K 2] (hq : 4 ≤ Nat.card K) {G : Type*}
     [Group G] {φ : SpecialLinearGroup (Fin 2) K →* G} (hφ : Function.Injective φ)

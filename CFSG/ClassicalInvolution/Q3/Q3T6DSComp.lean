@@ -30,31 +30,6 @@ theorem isSolvable_member3 (hΩ : HypOmegaModU (.sl2 3 1) Ω) {M : Subgroup G} (
     (QuotientGroup.mk' (classicalInvolutionOddCore ↥M))
     (by rw [QuotientGroup.ker_mk', Subgroup.range_subtype])
 
-theorem isSolvable_modOdd3 {M : Subgroup G} {z : G} (hMC : M ≤ Subgroup.centralizer ({z} : Set G))
-    (hM : Group.IsSolvable ↥M) : Group.IsSolvable ↥(modOdd z M) := by
-  let ψ : ↥M →* OddQuot z :=
-    (oddQuotMk z).comp (Subgroup.inclusion hMC)
-  have hrange : ψ.range = modOdd z M := by
-    ext x
-    rw [MonoidHom.mem_range, mem_modOdd_iff]
-    constructor
-    · rintro ⟨m, rfl⟩
-      exact ⟨⟨m, hMC m.2⟩, m.2, rfl⟩
-    · rintro ⟨k, hk, rfl⟩
-      exact ⟨⟨k, hk⟩, rfl⟩
-  have : Group.IsSolvable ↥ψ.range := Group.isSolvable_of_surjective ψ.rangeRestrict_surjective
-  rwa [hrange] at this
-
-theorem isSubnormal_modOdd3 {M : Subgroup G} {z : G}
-    (hsub : IsSubnormal M (Subgroup.centralizer ({z} : Set G))) : (modOdd z M).IsSubnormal := by
-  have h := isSubnormal_subgroupOf hsub (Subgroup.centralizer ({z} : Set G))
-  rw [Subgroup.subgroupOf_self] at h
-  have hsurj : Function.Surjective (oddQuotMk z) := QuotientGroup.mk'_surjective _
-  have h2 := CFSG.ComponentClassification.Components.chain_map (oddQuotMk z) h
-  rw [Subgroup.map_top_of_surjective _ hsurj] at h2
-  exact (CFSG.ComponentClassification.AssemblyBPredicates.isSubnormal_top_iff_mathlib _).mp
-    ((CFSG.ComponentClassification.AssemblyBPredicates.isSubnormal_iff_open _ _).mpr h2)
-
 
 
 namespace Std20Three
@@ -66,10 +41,10 @@ theorem commutator_component_modOdd3 (d : Std20Three K K' J S R R' W V z t)
     {L : Subgroup (OddQuot z)} (hL : CFSG.IsComponent L) : ⁅L, modOdd z M⁆ = ⊥ := by
   have hsubC : IsSubnormal M (Subgroup.centralizer ({z} : Set G)) :=
     Q3CL.ClassicalClause.isSubnormal_of_uniqueInvolution d.late_cls hM hzM
-  have hMC : M ≤ Subgroup.centralizer ({z} : Set G) := isSubnormal_le hsubC
+  have hMC : M ≤ Subgroup.centralizer ({z} : Set G) := IsSubnormal.le hsubC
   have hsolv : Group.IsSolvable ↥(modOdd z M) :=
-    isSolvable_modOdd3 hMC (isSolvable_member3 d.hyp hM)
-  rcases CFSG.LocalCores.component_subnormal_subgroup hL (isSubnormal_modOdd3 hsubC) with h | h
+    Q3T7P24.isSolvable_modOdd_of_solvable hMC (isSolvable_member3 d.hyp hM)
+  rcases CFSG.LocalCores.component_subnormal_subgroup hL (Q3T7P24.isSubnormal_modOdd_of_subnormal hsubC) with h | h
   · exfalso
     have : Group.IsSolvable ↥L :=
       Group.isSolvable_of_isSolvable_injective (Subgroup.inclusion_injective h)

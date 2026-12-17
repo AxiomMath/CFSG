@@ -4,6 +4,10 @@ public import CFSG.Quasithin.Vol2.Ch5Sec1L34Lem516
 public import CFSG.GH74.QTGen4.DCopy.Quasithin.Vol2.Ch5Sec1L34Inputs
 public import CFSG.GH74.QTGen4.DCopy.Quasithin.Vol2.Ch5StatementsB
 public import CFSG.GH74.QTGen4.DCopy.Quasithin.Vol2.Ch5Sec1Lem515
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.GroupTheory.GroupAction.Iwasawa
+import CFSG.Adapters.LieModelSmallOrders
+import CFSG.Shared.LocalAnalysis.QuasithinUnique.Defs
 
 public section
 
@@ -30,7 +34,7 @@ theorem isMaxTwoLocal_F4 (h5114 : Stmt5_1_14_first_F4) :
 
 theorem pCoreOf_Mp_ne_bot_F4 (h5114 : Stmt5_1_14_first_F4) :
     pCoreOf 2 (Subgroup.normalizer (oTwoUpper H : Set G)) ≠ ⊥ :=
-  pCoreOf_ne_bot_of_isTwoLocal (h.isMaxTwoLocal_F4 h5114).1
+  NQCore.pCoreOf_ne_bot_of_isTwoLocal (h.isMaxTwoLocal_F4 h5114).1
 
 theorem charTwo_Mp_F4 (h5114 : Stmt5_1_14_first_F4) :
     CharTwo (Subgroup.normalizer (oTwoUpper H : Set G)) := by
@@ -41,7 +45,7 @@ theorem charTwo_Mp_F4 (h5114 : Stmt5_1_14_first_F4) :
 
 theorem pRank_Mp_le_two_F4 (h5114 : Stmt5_1_14_first_F4) {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) :
     CFSG.Open.pRank p (Subgroup.normalizer (oTwoUpper H : Set G)) ≤ 2 :=
-  pRank_le_two_of_isTwoLocal h.hyp.qtke hp hp2 (h.isMaxTwoLocal_F4 h5114).1
+  Ch4.pRank_le_two_of_isTwoLocal h.hyp.qtke hp hp2 (h.isMaxTwoLocal_F4 h5114).1
 
 theorem not_three_dvd_F4
     (h5114 : Stmt5_1_14_first_F4) (hE9 : L34ElemNineFact) :
@@ -135,7 +139,7 @@ theorem cComp_unique_F4
   obtain ⟨b, hb⟩ := exists_prime_orderOf_dvd_card' 5 hA5'.1
 
   have hK5 : 5 ∣ Nat.card (O2Q K) := by
-    rw [card_of_lieModel_L34 h.l34]; norm_num
+    rw [LieModel.card_psl_three_four h.l34]; norm_num
   obtain ⟨y, hy⟩ := exists_prime_orderOf_dvd_card' 5 hK5
   obtain ⟨k₀, rfl⟩ := QuotientGroup.mk_surjective y
   have hKMp : K ≤ Mp := Subgroup.le_normalizer
@@ -382,7 +386,7 @@ theorem not_le_M_F4
   set Y := Kp ⊔ Q with hYdef
   have hLY : L ≤ Subgroup.normalizer (Y : Set G) := by
     intro l hl
-    apply mem_normalizer_of_forall_conj_mem'
+    apply mem_normalizer_of_forall_conj_mem
     intro y hy
     have hle : Y ≤ Y.comap (MulAut.conj l).toMonoidHom := by
       refine sup_le (fun k hk => ?_) (fun q hq => ?_)
@@ -436,7 +440,7 @@ theorem not_D_le_F4
   have hnotM := h.not_le_M_F4 h5114 h331 hE9 h36 h37 h39 hSz hL2 hKp
   have hTMp : IsSylowTwoOf T Mp := hh.isSylowTwoOf h.T_le_Mp
   have hTKp : IsSylowTwoOf (T ⊓ Kp) Kp :=
-    A312.isSylowTwoOf_inf_of_subnormal (subnormal_of_mem_cComp hKpMp) hTMp
+    L246C127.isSylowTwoOf_inf_of_isSubnormal' (subnormal_of_mem_cComp hKpMp) hTMp
   have hTL : IsSylowTwoOf (T ⊓ L) L :=
     A4.isSylowTwoOf_inf_normal (hh.isSylowTwoOf le_sup_right) le_sup_left hh.sup_le_normalizer
   have hTNKp : T ≤ Subgroup.normalizer (Kp : Set G) := hNKp ▸ h.T_le_Mp
@@ -457,7 +461,7 @@ theorem not_D_le_F4
     exact sup_le hD (inf_le_left.trans h.T_le_Mp)
   obtain ⟨S, hS⟩ := exists_sylow_coe_eq hh.sylow
   have hEven := hh.qtke.2.1
-  have hMO : pCoreOf 2 M ≠ ⊥ := pCoreOf_ne_bot_of_isTwoLocal hh.maxTwoLocal.1
+  have hMO : pCoreOf 2 M ≠ ⊥ := NQCore.pCoreOf_ne_bot_of_isTwoLocal hh.maxTwoLocal.1
   have hc1 : CharTwo (L ⊔ T ⊔ borelOf Kp T) := by
     have hle : L ⊔ T ⊔ borelOf Kp T ≤ M := sup_le (hh.sup_le_M) (hBp.trans hNT)
     have hTS : (S : Subgroup G) ≤ L ⊔ T ⊔ borelOf Kp T := by
@@ -471,7 +475,7 @@ theorem not_D_le_F4
       rw [hS]; exact le_sup_right.trans le_sup_left
     have hSM : (S : Subgroup G) ≤ Mp := by rw [hS]; exact h.T_le_Mp
     exact charTwo_of_le hEven S hTS hle ⟨hSM, h.pCoreOf_Mp_ne_bot_F4 h5114⟩
-  obtain ⟨a, ha, ⟨eSz⟩⟩ := exists_mulEquiv_sz_of_suzukiModel hk
+  obtain ⟨a, ha, ⟨eSz⟩⟩ := q_exists_mulEquiv_sz hk
   have eKp : O2Q Kp ≃* oTwoQuot ↥Kp :=
     QuotientGroup.quotientMulEquivOfEq (CFSG.pCore_eq_open ↥Kp 2)
   have eL : O2Q L ≃* oTwoQuot ↥L := QuotientGroup.quotientMulEquivOfEq (CFSG.pCore_eq_open ↥L 2)
@@ -482,7 +486,7 @@ theorem not_D_le_F4
     by_contra hne
     have hloc : IsTwoLocal (Subgroup.normalizer (pCoreOf 2 (Kp ⊔ L ⊔ T) : Set G)) :=
       ⟨_, hne, pCoreOf_isPGroup 2 _, rfl⟩
-    obtain ⟨M', hM', hle⟩ := exists_maxTwoLocal_ge hloc
+    obtain ⟨M', hM', hle⟩ := NQBlock.exists_maxTwoLocal_ge_of_isTwoLocal hloc
     have hsup : Kp ⊔ L ⊔ T ≤ M' := (le_normalizer_pCoreOf 2 _).trans hle
     have hM'eq : M' = M := (hh.isUniqueM_F4 h331).2 M'
       ⟨hM', sup_le (le_sup_right.trans (le_sup_left.trans hsup)) (le_sup_right.trans hsup)⟩
@@ -493,7 +497,7 @@ theorem not_D_le_F4
   have hqt : IsQuasithinSub (Kp ⊔ L ⊔ T) := by
     intro p hp hp2 R _ hR hR2
     exact (CFSG.SectionRank.pRank_mono hp.one_lt inf_le_right).trans
-      (pRank_le_two_of_isTwoLocal hh.qtke hp hp2 ⟨R, hR, hR2, rfl⟩)
+      (Ch4.pRank_le_two_of_isTwoLocal hh.qtke hp hp2 ⟨R, hR, hR2, rfl⟩)
   have hnorm : (T.subgroupOf (T ⊔ borelOf Kp T)).Normal :=
     (Subgroup.normal_subgroupOf_iff_le_normalizer le_sup_left).mpr
       (sup_le Subgroup.le_normalizer hBp)
@@ -528,7 +532,7 @@ theorem not_D_le_F4
     rw [← this]
     exact hz
   have hcard : (CFSG.pCore 2 ↥K).index = 20160 := by
-    rw [Subgroup.index, ← card_of_lieModel_L34 h.l34]
+    rw [Subgroup.index, ← LieModel.card_psl_three_four h.l34]
   rw [hcard] at hdvd
   exact hTK.2.2 ((show (2 : ℕ) ∣ 20160 by norm_num).trans hdvd)
 

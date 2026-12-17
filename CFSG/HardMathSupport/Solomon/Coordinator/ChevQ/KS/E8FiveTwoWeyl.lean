@@ -101,7 +101,7 @@ theorem nW_conj_z {ζ : L} (hζ : IsPrimitiveRoot ζ 5) :
     rw [wordProd_smul_eq_wordMat_mulVec]
     exact rootChar_powVec_mulVec _ (griessU_prim hζ) (fun k => 4 * czVec k) czVec _
       wordE8Ten_row_data v
-  rw [griessZ, SeitzExcOpenRest4Griess.rootDiagUnit_pow]
+  rw [griessZ, Dickson.LocalTwoBalance.Cross.W2.E8TorusAux.diagHom_pow]
   rw [← h]
   congr 1
   funext k

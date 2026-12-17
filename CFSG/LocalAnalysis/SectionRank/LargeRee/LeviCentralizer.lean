@@ -98,21 +98,12 @@ theorem eq_one_of_mem_Uminus_of_forall_commute_inversions
     exact eq_one_of_mem_Uminus_of_forall_commute_inversions hA hchar ω hω
       (fun β hβ hneg => hS β hβ (height_mul_smul_neg hlen hβ hneg)) z hz fun h hh => (hfix h hh).1
 
-omit [Finite K] in
-theorem weylElement_eq_xElement_mul
-    (i : Fin τ.rank) :
-    weylElement τ K i = xElement i 1 * yElement i (-1) * xElement i 1 := by
-  apply Subtype.ext
-  change weylElt τ K i 1 = xUnit τ K i 1 * yUnit τ K i (-1) * xUnit τ K i 1
-  rw [weylElt_eq_xUnit_mul]
-  simp
-
 theorem commute_weylElement_of_simpleChar_eq_one
     {h : adjointGroup τ K}
     (hh : h ∈ (nativeData τ K).H) {i : Fin τ.rank} (h1 : simpleChar h i = 1) :
     Commute h (weylElement τ K i) := by
   have e : h * weylElement τ K i * h⁻¹ = weylElement τ K i := by
-    rw [weylElement_eq_xElement_mul]
+    rw [weylElement_eq_mul]
     have e' : ∀ x y z : adjointGroup τ K,
         h * (x * y * z) * h⁻¹ = (h * x * h⁻¹) * (h * y * h⁻¹) * (h * z * h⁻¹) := fun _ _ _ => by
       group

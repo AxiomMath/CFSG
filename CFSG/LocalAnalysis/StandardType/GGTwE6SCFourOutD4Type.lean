@@ -66,8 +66,8 @@ import CFSG.Quasithin.Vol2.Ch11SecAFacts12b
 import CFSG.Quasithin.Vol2.Ch11SecQ9bKGC
 import CFSG.Quasithin.Vol2.Ch9KGFFQR
 import CFSG.Quasithin.Vol2.Ch9KGFFQRCase
-import CFSG.Walter.J1Props
 import Certificates.Kernel.J4Count.Prim
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
 
 public section
 
@@ -89,10 +89,6 @@ private theorem d4Type_card_centerQuot {X : Type} [Group X] {n : ℕ}
     simpa only [MarkedModel, markTag, markRank, markChar, markDeg, h43, ite_false] using hM
   rw [Nat.card_congr θ.toEquiv]
   exact CFSG.SeitzReduction.F4Pilot.card_eq_evenLieOrder_of_mem_classicalTags (by decide) hM'
-
-private theorem d4Type_card_congr {X Y : Type*} [Group X] [Group Y] (e : X ≃* Y) :
-    Nat.card (X ⧸ Subgroup.center X) = Nat.card (Y ⧸ Subgroup.center Y) :=
-  Nat.card_congr (QuotientGroup.congr _ _ e (Subgroup.map_center_eq e)).toEquiv
 
 private theorem d4Type_false {X : Type*} {n m N : ℕ} {Z : ℕ → Prop} (hn : 1 ≤ n)
     (hP : CFSG.Timmesfeld.Orders.Profile m N Z) (hN : N ≠ n * 12)
@@ -138,7 +134,7 @@ theorem twE6MatFixDim_eq_30_of_d4 (hS : E6LeviThreeToralBar)
     rw [hchar] at h1
     exact (Nat.pow_right_injective (le_refl 2) h1).symm
   obtain ⟨i, -, hJi⟩ := D.exists_rationalComponent hJ
-  have hJR := d4Type_card_congr
+  have hJR := card_quotient_center_congr
     ((J.equivMapOfInjective D.ι D.hinj).trans (MulEquiv.subgroupCongr hJi))
   have hmem := twE6MatFixDim_mem_of_pow_three hK3 hh3 hh1
   simp only [Set.mem_insert_iff, Set.mem_singleton_iff] at hmem
@@ -241,7 +237,7 @@ theorem twistInner_of_d4 {n : ℕ} (h3 : 3 ∣ 2 ^ n + 1) {K : Type} [Field K] [
     rw [D.hqe]
     exact D.hℓ.two_le.trans (Nat.le_self_pow (Nat.pos_iff_ne_zero.1 D.he) _)
   have hJc := d4Type_card_centerQuot hmark
-  rw [d4Type_card_congr ((J.equivMapOfInjective D.ι D.hinj).trans (MulEquiv.subgroupCongr hJi)),
+  rw [card_quotient_center_congr ((J.equivMapOfInjective D.ι D.hinj).trans (MulEquiv.subgroupCongr hJi)),
     hR] at hJc
   exact (CFSG.ClassicalInvolution.RouteD.TWR.ordD_four_lt _ hq2).ne' hJc
 

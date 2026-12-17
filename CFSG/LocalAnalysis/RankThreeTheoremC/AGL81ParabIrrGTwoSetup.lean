@@ -96,7 +96,7 @@ theorem exists_g2_cover (hGA : CFSG.Open.GriessAllModelsStatement) {G : Type} [G
       ∃ i : Fin (Tag.rank .G2),
         negIndices (g2Datum (GaloisField 2 f)) ((P.subgroupOf Y).comap π) = {i} := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have hodd := Lin.odd_card_center_of_pCore_eq_bot (pCore_eq_bot_of_pCoreOf h2)
+  have hodd := GroupTheory.odd_card_center_of_pCore (Quasithin.S153G93D.pCore_eq_bot_of_pCoreOf h2)
   obtain ⟨f, hf, ⟨e⟩⟩ := exists_mulEquiv_g2_of_isLieOf hGA hY hodd hF
   obtain ⟨π, hQ, hBA, i, hI⟩ := exists_node_of_parabolic e hpar hne hna
   refine ⟨f, hf, π, ⟨?_, hQ.surj⟩, hBA, i, hI⟩

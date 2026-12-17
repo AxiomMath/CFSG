@@ -1,6 +1,7 @@
 module
 
 public import CFSG.ClassicalInvolution.Asc77.AscE184Sub
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -49,21 +50,11 @@ section Apply
 variable {G : Type} [Group G] {Ω : Set (Subgroup G)}
 
 omit [Fact p.Prime] in
-theorem map_mem_twinSet_restrict {Y K : Subgroup G} (hKY : K ≤ Y) {K'' : Subgroup Y}
-    (h : K'' ∈ twinSet (restrictFamily Ω Y) (K.subgroupOf Y)) :
-    K''.map Y.subtype ∈ twinSet Ω K := by
-  obtain ⟨hK'', z₀, hz₀, hz₀'⟩ := h
-  have hK₂ : K''.map Y.subtype ∈ Ω := mem_restrictFamily_iff.mp hK''
-  refine ⟨hK₂, (z₀ : G), isUniqueInvolution_of_subgroupOf hz₀ hKY, ?_⟩
-  exact isUniqueInvolution_of_subgroupOf (K := K''.map Y.subtype)
-    (by rwa [subgroupOf_map_subtype']) (Subgroup.map_subtype_le K'')
-
-omit [Fact p.Prime] in
 theorem map_ne_of_ne_subgroupOf {Y K : Subgroup G} {K'' : Subgroup Y}
     (h : K'' ≠ K.subgroupOf Y) : K''.map Y.subtype ≠ K := by
   intro h'
   apply h
-  rw [← subgroupOf_map_subtype' K'', h']
+  rw [← EvenSporadicStandard.TwoFi22.DS81.Reifart.subgroupOf_map_subtype_eq K'', h']
 
 variable [Finite G]
 
@@ -127,7 +118,7 @@ theorem e189_sect_apply (hsect : E189Sect p f) (hp : p ≠ 2) (hq : 5 ≤ p ^ f)
     have hRK : R₁.map Y.subtype ≤ K := by
       have := Subgroup.map_mono (f := Y.subtype) hR₁.1
       rwa [Subgroup.map_subgroupOf_eq_of_le hKY] at this
-    refine ⟨K''.map Y.subtype, map_mem_twinSet_restrict hKY hK''tw,
+    refine ⟨K''.map Y.subtype, twinSet_map hKY hK''tw,
       map_ne_of_ne_subgroupOf hK''ne, R₁.map Y.subtype, R₂.map Y.subtype,
       map_mem_RSet_restrict (mem_RSet_of_isSylow2In hKΛ hR₁), hRK,
       map_mem_RSet_restrict (mem_RSet_of_isSylow2In hK''tw.1 hR₂), Subgroup.map_mono hR₂.1, ?_,
@@ -145,7 +136,7 @@ theorem e189_sect_apply (hsect : E189Sect p f) (hp : p ≠ 2) (hq : 5 ≤ p ^ f)
       subgroupOf_mem_restrictFamily (hΩ.conjInvariant (x : G) K hK) hMY
     rw [conjSub_subgroupOf] at hM'tw hM'ne hR₁
     have hM₂Y : M'.map Y.subtype ≤ Y := Subgroup.map_subtype_le M'
-    refine ⟨(x : G), hYH x.2, M'.map Y.subtype, map_mem_twinSet_restrict hMY hM'tw,
+    refine ⟨(x : G), hYH x.2, M'.map Y.subtype, twinSet_map hMY hM'tw,
       map_ne_of_ne_subgroupOf hM'ne, R₁.map Y.subtype, R₂.map Y.subtype,
       map_mem_RSet_restrict (mem_RSet_of_isSylow2In hxK hR₁), ?_,
       map_mem_RSet_restrict (mem_RSet_of_isSylow2In hM'tw.1 hR₂), Subgroup.map_mono hR₂.1, ?_,

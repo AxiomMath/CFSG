@@ -3,6 +3,7 @@ module
 public import CFSG.Quasithin.Vol2.GoldschmidtF431D4qOutFixCard
 public import CFSG.LieType.Chevalley.EvenTrialityCanonicalFieldCentralizer
 public import CFSG.LieType.Chevalley.TrialityExactFiniteOrder
+import CFSG.Mathlib.Algebra.Ring.Parity
 
 public section
 
@@ -17,26 +18,6 @@ set_option linter.unusedSectionVars false
 section Generic
 
 variable {G : Type*} [Group G] [Finite G]
-
-theorem isSylowTwoOf_of_card {S H : Subgroup G} (hSH : S ≤ H) (hp : IsPGroup 2 S) {m : ℕ}
-    (hm : ¬ 2 ∣ m) (hc : Nat.card H = Nat.card S * m) : IsSylowTwoOf S H := by
-  refine ⟨hSH, hp, ?_⟩
-  have h := Subgroup.relIndex_mul_card S H
-  rw [inf_of_le_left hSH, hc] at h
-  have hpos : 0 < Nat.card S := Nat.card_pos
-  have h1 : S.relIndex H = m := Nat.eq_of_mul_eq_mul_right hpos (by rw [h, mul_comm])
-  show ¬ 2 ∣ S.relIndex H
-  rw [h1]
-  exact hm
-
-theorem isSylowTwoOf_of_le_of_le {P C A : Subgroup G} (hP : IsSylowTwoOf P A) (hPC : P ≤ C)
-    (hCA : C ≤ A) : IsSylowTwoOf P C := by
-  refine ⟨hPC, hP.2.1, fun hdvd => hP.2.2 ?_⟩
-  have h1 := Subgroup.relIndex_mul_relIndex P C A hPC hCA
-  have h2 : 2 ∣ P.relIndex A := by
-    rw [← h1]
-    exact Dvd.dvd.mul_right hdvd _
-  exact h2
 
 end Generic
 
@@ -66,7 +47,7 @@ theorem card_Jfix : Nat.card (Jfix σ δ) = (2 ^ e) ^ 12 * ((2 ^ e) ^ 2 - 1) * (
     rw [hk0, ← pow_mul, mul_comm]
   have hσ0' : ∀ c, (fixSubfieldRestrict σ δ).toRingHom c = c ^ ((2 ^ e) ^ 2) := fun c => by
     refine Subtype.ext ?_
-    rw [RingEquiv.toRingHom_eq_coe, RingEquiv.coe_toRingHom, hσ0, SubmonoidClass.coe_pow]
+    rw [RingEquiv.toRingHom_eq_coe, RingHom.coe_coe, hσ0, SubmonoidClass.coe_pow]
     calc σ (c : K) = (c : K) ^ 2 ^ (2 * e) := hσ (c : K)
       _ = (c : K) ^ ((2 ^ e) ^ 2) := by rw [← pow_mul, mul_comm]
   obtain ⟨hcard, -⟩ := triality_both_orientations_exact_finite_order 2 e Nat.prime_two he
@@ -77,13 +58,6 @@ theorem card_Jfix : Nat.card (Jfix σ δ) = (2 ^ e) ^ 12 * ((2 ^ e) ^ 2 - 1) * (
   rw [← hJcard, ← hJ, Subgroup.card_map_of_injective (Subgroup.subtype_injective _)]
   rfl
 
-theorem odd_two_pow_sub_one {n : ℕ} (hn : 1 ≤ n) : Odd (2 ^ n - 1) := by
-  have h1 : 1 ≤ 2 ^ n := Nat.one_le_two_pow
-  have h2 : Even (2 ^ n) := (Nat.even_pow.2 ⟨even_two, by omega⟩)
-  rw [Nat.odd_iff]
-  rw [Nat.even_iff] at h2
-  omega
-
 include he hK hσ hδ in
 theorem isSylowTwoOf_Ug_Jfix : IsSylowTwoOf (Ug σ δ) (Jfix σ δ) := by
   have hug := card_Ug σ δ he hK hσ hδ
@@ -92,16 +66,16 @@ theorem isSylowTwoOf_Ug_Jfix : IsSylowTwoOf (Ug σ δ) (Jfix σ δ) := by
     ring_nf
   have hodd1 : Odd ((2 ^ e) ^ 2 - 1) := by
     rw [← pow_mul]
-    exact odd_two_pow_sub_one (by omega)
+    exact odd_two_pow_sub_one' (by omega)
   have hodd2 : Odd ((2 ^ e) ^ 6 - 1) := by
     rw [← pow_mul]
-    exact odd_two_pow_sub_one (by omega)
+    exact odd_two_pow_sub_one' (by omega)
   have hodd3 : Odd ((2 ^ e) ^ 8 + (2 ^ e) ^ 4 + 1) := by
     have h2 : Even (2 ^ e) := Nat.even_pow.2 ⟨even_two, by omega⟩
     exact ((h2.pow_of_ne_zero (by norm_num)).add (h2.pow_of_ne_zero (by norm_num))).add_one
   have hm : Odd (((2 ^ e) ^ 2 - 1) * ((2 ^ e) ^ 6 - 1) * ((2 ^ e) ^ 8 + (2 ^ e) ^ 4 + 1)) :=
     (hodd1.mul hodd2).mul hodd3
-  refine isSylowTwoOf_of_card (Ug_le_Jfix σ δ) (IsPGroup.of_card (n := 12 * e) ?_)
+  refine StdLoc.syl_of_card_mul (Ug_le_Jfix σ δ) (IsPGroup.of_card (n := 12 * e) ?_)
     (m := ((2 ^ e) ^ 2 - 1) * ((2 ^ e) ^ 6 - 1) * ((2 ^ e) ^ 8 + (2 ^ e) ^ 4 + 1))
     hm.not_two_dvd_nat ?_
   · rw [hug, hpow, ← pow_mul]

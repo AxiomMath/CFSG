@@ -6,6 +6,7 @@ import CFSG.LocalAnalysis.RankThreeTheoremC.GenericCaseSetup
 import CFSG.LocalAnalysis.RankThreeTheoremC.GenericLayerRank
 import CFSG.LocalAnalysis.RankThreeTheoremC.InvariantTwoConstrained
 public import CFSG.LocalAnalysis.RankThreeTheoremC.GL83Generic4_1P3R1P34c
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
 
 public section
 
@@ -14,33 +15,6 @@ namespace CFSG.LocalAnalysis.RankThreeTheoremC
 open CFSG.Open CFSG.RankThreeCoreUniqueness.Helpers CFSG.ABGLocalTools Subgroup
 
 variable {G : Type} [Group G] [Finite G]
-
-private theorem m11_mem_of_normalizer_sylow {Y : Type*} [Group Y] [Finite Y] {p : ℕ}
-    [Fact p.Prime] {S K : Subgroup Y} (hS : IsSylowOf p S K) {n : Y} (hnK : n ∈ K)
-    (hnS : n ∈ normalizer (S : Set Y)) {k : ℕ} (hnk : n ^ p ^ k = 1) : n ∈ S := by
-  set N : Subgroup Y := K ⊓ normalizer (S : Set Y) with hN
-  have hSN : S ≤ N := le_inf hS.le Subgroup.le_normalizer
-  have hNK : N ≤ K := inf_le_left
-  have hnN : n ∈ N := ⟨hnK, hnS⟩
-  have hSN' : IsSylowOf p S N := hS.of_le hSN hNK
-  have hnorm : (S.subgroupOf N).Normal :=
-    (Subgroup.normal_subgroupOf_iff_le_normalizer hSN).mpr inf_le_right
-  have hidx : ¬ p ∣ S.relIndex N := (isSylowOf_iff.mp hSN').2.2
-  have hcop : Nat.Coprime (p ^ k) (S.relIndex N) :=
-    Nat.Coprime.pow_left k ((Nat.Prime.coprime_iff_not_dvd Fact.out).mpr hidx)
-  set q : ↥N →* ↥N ⧸ S.subgroupOf N := QuotientGroup.mk' (S.subgroupOf N) with hq
-  have h1 : orderOf (q ⟨n, hnN⟩) ∣ p ^ k := by
-    apply orderOf_dvd_of_pow_eq_one
-    rw [← map_pow]
-    have : (⟨n, hnN⟩ : ↥N) ^ p ^ k = 1 :=
-      Subtype.ext (by rw [SubgroupClass.coe_pow, OneMemClass.coe_one]; exact hnk)
-    rw [this, map_one]
-  have h2 : orderOf (q ⟨n, hnN⟩) ∣ S.relIndex N := by
-    have := orderOf_dvd_natCard (q ⟨n, hnN⟩)
-    rwa [← Subgroup.index_eq_card] at this
-  have h3 : orderOf (q ⟨n, hnN⟩) = 1 := Nat.eq_one_of_dvd_coprimes hcop h1 h2
-  have h4 : q ⟨n, hnN⟩ = 1 := orderOf_eq_one_iff.mp h3
-  exact Subgroup.mem_subgroupOf.mp ((QuotientGroup.eq_one_iff (⟨n, hnN⟩ : ↥N)).mp h4)
 
 private theorem m11_commutator_mem {Y : Type*} [Group Y] {L : Subgroup Y} [L.Normal]
     (hdec : ∀ y : Y, ∃ ℓ ∈ L, ∃ d ∈ centralizer (L : Set Y), y = ℓ * d)
@@ -289,7 +263,7 @@ theorem m11_point_strongClosed (hS : Setting G) (hU0 : FullCoreLocal G)
   have hLn : L.Normal := hY.normal
   have hcommL : ∀ y₁ y₂ : C ⧸ O, y₁ * y₂ * y₁⁻¹ * y₂⁻¹ ∈ L :=
     m11_commutator_mem (hY.decomp hKM) fun u hu v hv =>
-      p34_comm_of_isMulCommutative hY.commutative hu hv
+      szb_comm_of_isMulComm hY.commutative hu hv
   let Z0 : ↥J →* ↥C :=
     { toFun := fun j => ⟨n⁻¹ * (j : G) * n, hnC _ (hJC j.2)⟩
       map_one' := Subtype.ext (by simp)

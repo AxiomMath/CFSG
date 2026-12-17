@@ -12,6 +12,8 @@ public import CFSG.LocalAnalysis.StandardType.ClassicalPosition.StepA2
 public import CFSG.LocalAnalysis.StandardType.GGSixLayerCXNonsplitKGClMark
 public import CFSG.LocalAnalysis.StandardType.ClassicalPosition.Defs
 public import CFSG.LocalAnalysis.StandardType.ClassicalPosition.CompPSp
+import CFSG.Mathlib.Algebra.CharP.Invertible
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -59,89 +61,6 @@ theorem ggSixTCKnown_PSp_of_dstar
       (hpos.nbr d hd hdx K hK hJK (hKJ hdx)).2
 
 
-private lemma g_odd_orderOf_of_pow_prime {G : Type} [Group G] {p : ℕ} (hp : p.Prime)
-    (hp2 : p ≠ 2) {s : G} (hs : s ^ p = 1) : Odd (orderOf s) := by
-  have hdvd : orderOf s ∣ p := orderOf_dvd_iff_pow_eq_one.mpr hs
-  rcases Nat.Prime.eq_one_or_self_of_dvd hp (orderOf s) hdvd with h1 | hp'
-  · rw [h1]
-    exact odd_one
-  · rw [hp']
-    exact hp.odd_of_ne_two hp2
-
-private lemma g_prime_ne_zero {F : Type} [Field F] [CharP F 2] {p : ℕ} (hp : p.Prime)
-    (hp2 : p ≠ 2) : (p : F) ≠ 0 := by
-  intro hzero
-  have h2dvd : 2 ∣ p := (CharP.cast_eq_zero_iff F 2 p).mp hzero
-  exact hp2 ((hp.dvd_iff_eq (by norm_num : 2 ≠ 1)).mp h2dvd)
-
-private lemma g_adjoin_comm {ι F : Type} [Fintype ι] [DecidableEq ι] [Field F]
-    {S : Set (GL ι F)} (hS : ∀ s ∈ S, ∀ s' ∈ S, Commute s s') :
-    ∀ {a b : Matrix ι ι F}, a ∈ Algebra.adjoin F (Units.val '' S) →
-      b ∈ Algebra.adjoin F (Units.val '' S) → a * b = b * a := by
-  have hcommS : (Units.val '' S : Set (Matrix ι ι F)).Pairwise Commute := by
-    rintro a ⟨s, hs, rfl⟩ b ⟨s', hs', rfl⟩ _
-    show (s : Matrix ι ι F) * (s' : Matrix ι ι F) = (s' : Matrix ι ι F) * (s : Matrix ι ι F)
-    rw [← Units.val_mul, ← Units.val_mul]
-    exact congrArg Units.val (hS s hs s' hs').eq
-  have : IsMulCommutative (Algebra.adjoin F (Units.val '' S)) :=
-    Algebra.isMulCommutative_adjoin F hcommS
-  intro a b ha hb
-  have h := mul_comm' (⟨a, ha⟩ : Algebra.adjoin F (Units.val '' S))
-    (⟨b, hb⟩ : Algebra.adjoin F (Units.val '' S))
-  simpa only [Subalgebra.coe_mul] using congrArg Subtype.val h
-
-private lemma g_fixIdem_mem_adjoin {ι F : Type} [Fintype ι] [DecidableEq ι] [Field F]
-    {S : Set (GL ι F)} {s : GL ι F} (hs : s ∈ S) {p : ℕ} :
-    fixIdem p s ∈ Algebra.adjoin F (Units.val '' S) := by
-  unfold fixIdem
-  refine Subalgebra.smul_mem _ ?_ _
-  refine Subalgebra.sum_mem _ ?_
-  intro i _
-  have hsA : (s : Matrix ι ι F) ∈ Algebra.adjoin F (Units.val '' S) :=
-    Algebra.subset_adjoin (show (s : Matrix ι ι F) ∈ Units.val '' S from ⟨s, hs, rfl⟩)
-  exact Subalgebra.pow_mem _ hsA i
-
-private lemma g_centralizer_comap_eq {U X : Type} [Group U] [Group X]
-    {ι : Type} [Fintype ι] [DecidableEq ι] {F : Type} [Field F]
-    (j : U →* GL ι F) (hj : Function.Injective j)
-    (ψ : U →* X) (hψ : Function.Injective ψ)
-    (s : U) (b : X) (hL : IsGLLift j ψ (j s) b) :
-    Subgroup.comap ψ (Subgroup.centralizer ({b} : Set X)) =
-      Subgroup.centralizer ({s} : Set U) := by
-  ext u
-  rw [Subgroup.mem_comap, Subgroup.mem_centralizer_singleton_iff,
-    Subgroup.mem_centralizer_singleton_iff]
-  constructor
-  · intro h
-    obtain ⟨u', hu'j, hu'psi⟩ := hL u
-    have hconj : b⁻¹ * ψ u * b = ψ u := by
-      calc b⁻¹ * ψ u * b = b⁻¹ * (ψ u * b) := by group
-        _ = b⁻¹ * (b * ψ u) := by rw [h]
-        _ = ψ u := by group
-    have hpsi : ψ u' = ψ u := by rw [← hu'psi, hconj]
-    have hu' : u' = u := hψ hpsi
-    have hju : j s * j u * (j s)⁻¹ = j u := by rw [← hu'j, hu']
-    have h2 : j s * j u = j u * j s := by
-      calc j s * j u = j s * j u * (j s)⁻¹ * j s := by group
-        _ = j u * j s := by rw [hju]
-    apply hj
-    simp only [map_mul]
-    exact h2.symm
-  · intro h
-    obtain ⟨u', hu'j, hu'psi⟩ := hL u
-    have hju : j u' = j u := by
-      rw [hu'j]
-      have h' : j u * j s = j s * j u := by simpa only [map_mul] using congrArg j h
-      rw [← h', mul_assoc, mul_inv_cancel, mul_one]
-    have hu' : u' = u := hj hju
-    have hconj : b⁻¹ * ψ u * b = ψ u := by simpa [hu'] using hu'psi
-    calc ψ u * b = b * (b⁻¹ * ψ u * b) := by group
-      _ = b * ψ u := by rw [hconj]
-
-private lemma g_assembly_quasisimple_of_cfsg {Q : Type} [Group Q]
-    (h : CFSG.IsQuasisimple Q) : CFSG.Assembly.IsQuasisimple Q :=
-  ⟨h.1.commutator_eq_top, h.2.1⟩
-
 theorem ggSixTCDstarPSp_of_leaves
     (hL1 : GGSixTCLiftPSp) (hL2 : GGSixTCBlockDegPSp) :
     GGSixTCDstarPSp := by
@@ -177,7 +96,7 @@ theorem ggSixTCDstarPSp_of_leaves
     exact hℓp d
   have hSodd : ∀ s ∈ S, Odd (orderOf s) := by
     intro s hs
-    exact g_odd_orderOf_of_pow_prime hpos.prime hpos.ne_two (hSp s hs)
+    exact o5a_odd_orderOf_of_pow_prime hpos.prime hpos.ne_two (hSp s hs)
   obtain ⟨ε, hε, hJε⟩ := exists_isComponentOf_glBlockCentralizer_PSp n (GaloisField 2 f) S hScomm
     (J' := J') hJ'
   obtain ⟨e, he, heε, hcase⟩ :=
@@ -241,7 +160,7 @@ theorem ggSixTCDstarPSp_of_leaves
     have hrk' : 2 * c ≤ Matrix.rank e := by
       simpa [hbd] using hrk
     have hε₀e : fixIdem p (ℓ d : GL (Fin n ⊕ Fin n) (GaloisField 2 f)) * e = e := by
-      have hc : (p : GaloisField 2 f) ≠ 0 := g_prime_ne_zero hpos.prime hpos.ne_two
+      have hc : (p : GaloisField 2 f) ≠ 0 := natCast_ne_zero_of_odd hpos.prime hpos.ne_two
       have hpow : ∀ i : ℕ,
           (((ℓ d : GL (Fin n ⊕ Fin n) (GaloisField 2 f))) :
             Matrix (Fin n ⊕ Fin n) (Fin n ⊕ Fin n) (GaloisField 2 f)) ^ i * e = e := by
@@ -339,7 +258,7 @@ theorem ggSixTCDstarPSp_of_leaves
                 (Matrix.fromBlocks (0 : Matrix (Fin n) (Fin n) (GaloisField 2 f))
                   (1 : Matrix (Fin n) (Fin n) (GaloisField 2 f))
                   (-1 : Matrix (Fin n) (Fin n) (GaloisField 2 f)) 0) e) :=
-            g_adjoin_comm hScomm
+            o5b_adjoin_comm hScomm
               (Algebra.subset_adjoin (show ((ℓ d : GL (Fin n ⊕ Fin n) (GaloisField 2 f)) :
                   Matrix (Fin n ⊕ Fin n) (Fin n ⊕ Fin n) (GaloisField 2 f)) ∈
                   Units.val '' S from ⟨_, hs_mem, rfl⟩))
@@ -380,7 +299,7 @@ theorem ggSixTCDstarPSp_of_leaves
           exact hcomm.eq.trans h2
         rw [heStar]
     have hε₀ε : fixIdem p (ℓ d : GL (Fin n ⊕ Fin n) (GaloisField 2 f)) * ε = ε := by
-      have hc : (p : GaloisField 2 f) ≠ 0 := g_prime_ne_zero hpos.prime hpos.ne_two
+      have hc : (p : GaloisField 2 f) ≠ 0 := natCast_ne_zero_of_odd hpos.prime hpos.ne_two
       have hpow : ∀ i : ℕ,
           (((ℓ d : GL (Fin n ⊕ Fin n) (GaloisField 2 f))) :
             Matrix (Fin n ⊕ Fin n) (Fin n ⊕ Fin n) (GaloisField 2 f)) ^ i * ε = ε := by
@@ -399,7 +318,7 @@ theorem ggSixTCDstarPSp_of_leaves
       unfold fixIdem
       rw [Matrix.smul_mul, hsum, smul_smul, inv_mul_cancel₀ hc, one_smul]
     have hεε₀ : ε * fixIdem p (ℓ d : GL (Fin n ⊕ Fin n) (GaloisField 2 f)) = ε := by
-      rw [g_adjoin_comm hScomm hε.1 (g_fixIdem_mem_adjoin (p := p) hs_mem)]
+      rw [o5b_adjoin_comm hScomm hε.1 (g_fixIdem_mem_adjoin (p := p) hs_mem)]
       exact hε₀ε
     have h1mε0 : (1 - ε) * (1 - fixIdem p (ℓ d : GL (Fin n ⊕ Fin n) (GaloisField 2 f))) =
         1 - fixIdem p (ℓ d : GL (Fin n ⊕ Fin n) (GaloisField 2 f)) := by
@@ -560,7 +479,7 @@ theorem ggSixTCDstarPSp_of_leaves
       exact Subgroup.map_mono hJ'le
     have hJq : CFSG.Assembly.IsQuasisimple ↥J := hpos.J_comp.2.2
     rw [hcentN] at hKcomp
-    exact CFSG.LocalAnalysis.ComponentInitial.eq_of_isComponentOf_of_le hJq hKcomp
+    exact LieKnownR2.ExcPos.strictNbr_component_eq hJq hKcomp
       hpos.L_comp hJK hpos.J_le_L
   · intro _ hKJ
     exact not_fieldExtCase_of_mulEquiv_statedSp hcF (by omega) hmf

@@ -12,54 +12,6 @@ open CFSG.Quasithin.G11
 
 variable {V : Type} [AddCommGroup V] [Module (ZMod 2) V]
 
-private theorem commSpace_commSpace_of_perfect {A : Subgroup (GLV V)} (hperf : ⁅A, A⁆ = A)
-    {X : Submodule (ZMod 2) V} (hX : Invariant A X) :
-    commSpace A (commSpace A X) = commSpace A X := by
-  have hconj : ∀ k' ∈ A, ∀ k ∈ A, k' * k * k'⁻¹ ∈ A := fun k' hk' k hk =>
-    A.mul_mem (A.mul_mem hk' hk) (A.inv_mem hk')
-  refine le_antisymm (commSpace_le_of_invariant (invariant_commSpace hconj hX)) ?_
-  set M : Submodule (ZMod 2) V := commSpace A (commSpace A X) with hM
-  let K : Subgroup (GLV V) :=
-    { carrier := {k | k ∈ A ∧ ∀ v ∈ X, k v - v ∈ M}
-      mul_mem' := fun {a b} ha hb => by
-        refine ⟨A.mul_mem ha.1 hb.1, fun v hv => ?_⟩
-        have h := M.add_mem (ha.2 (b v) (hX b hb.1 v hv)) (hb.2 v hv)
-        rwa [sub_add_sub_cancel] at h
-      one_mem' := ⟨A.one_mem, fun v _ => by simp⟩
-      inv_mem' := fun {a} ha => by
-        refine ⟨A.inv_mem ha.1, fun v hv => ?_⟩
-        have h := M.neg_mem (ha.2 (a⁻¹ v) (hX a⁻¹ (A.inv_mem ha.1) v hv))
-        simpa using h }
-  have hcomm : ⁅A, A⁆ ≤ K := by
-    rw [Subgroup.commutator_le]
-    intro g hg h hh
-    refine ⟨A.mul_mem (A.mul_mem (A.mul_mem hg hh) (A.inv_mem hg)) (A.inv_mem hh),
-      fun v hv => ?_⟩
-    have key : ∀ u ∈ X, (g * h * g⁻¹ * h⁻¹) (h (g u)) - h (g u) ∈ M := by
-      intro u hu
-      have e1 : (g * h * g⁻¹ * h⁻¹) (h (g u)) = g (h u) := by simp
-      have e2 : g (h u) - h (g u) = (g (h u - u) - (h u - u)) - (h (g u - u) - (g u - u)) := by
-        simp only [map_sub]
-        abel
-      rw [e1, e2]
-      exact M.sub_mem (sub_mem_commSpace hg (sub_mem_commSpace hh hu))
-        (sub_mem_commSpace hh (sub_mem_commSpace hg hu))
-    have hu : g⁻¹ (h⁻¹ v) ∈ X := hX g⁻¹ (A.inv_mem hg) _ (hX h⁻¹ (A.inv_mem hh) v hv)
-    have e : h (g (g⁻¹ (h⁻¹ v))) = v := by simp
-    have := key _ hu
-    rw [e] at this
-    exact this
-  rw [hperf] at hcomm
-  exact commSpace_le_iff.2 fun l hl v hv => (hcomm hl).2 v hv
-
-theorem trivial_of_commSpace_le_fixedSpace_of_perfect {A : Subgroup (GLV V)} (hperf : ⁅A, A⁆ = A)
-    {X : Submodule (ZMod 2) V} (hX : Invariant A X) (h : commSpace A X ≤ fixedSpace A) :
-    ∀ a ∈ A, ∀ x ∈ X, a x = x := by
-  have h0 : commSpace A (commSpace A X) = ⊥ :=
-    commSpace_eq_bot_iff.2 fun l hl w hw => h hw l hl
-  rw [commSpace_commSpace_of_perfect hperf hX] at h0
-  exact commSpace_eq_bot_iff.1 h0
-
 private theorem le_of_forall_conj_mem {B A K : Subgroup (GLV V)} (hBA : B ≤ normalClosure B A)
     (h : ∀ b ∈ B, ∀ a ∈ A, b * a * b⁻¹ ∈ K) : B ≤ K := by
   refine hBA.trans ?_
@@ -103,7 +55,7 @@ theorem eq_bot_or_eq_top_of_le_normalClosure {G₀ B A : Subgroup (GLV V)} (hirr
         rw [← hJ]
         exact Submodule.mem_sup_left hmem
       exact this.1
-    have hfix := trivial_of_commSpace_le_fixedSpace_of_perfect hperf hUA hcomm
+    have hfix := trivial_of_commSpace_le_fixedSpace hperf hUA hcomm
     have hB : B ≤ centralizerOn B U := le_of_forall_conj_mem hBA fun b hb a ha => by
       refine ⟨B.mul_mem (B.mul_mem hb (hAB ha)) (B.inv_mem hb), fun u hu => ?_⟩
       have h1 : (b⁻¹ : GLV V) u ∈ U := hU b⁻¹ (B.inv_mem hb) u hu

@@ -12,6 +12,7 @@ public import CFSG.LocalAnalysis.RankTwoShapes.UnitaryFour.Bridge
 public import CFSG.LocalAnalysis.SectionRank.Exceptional
 public import CFSG.RankThree.Chevalley.SteinbergBTCanonicalFieldCommon
 public import CFSG.RankThree.PartTwo.Sec4.Census.Item44TwoCoverModels
+import CFSG.Shared.LieType.Steinberg.G2.Perfect
 
 public section
 
@@ -26,7 +27,7 @@ theorem isSimpleGroup_adjoint_odd {K : Type} [Field K] [Finite K] {τ : Tag}
     (hτ : τ = .G2 ∨ τ = .F4 ∨ τ = .E6 ∨ τ = .E7 ∨ τ = .E8)
     (hK : 3 ≤ Nat.card K) : IsSimpleGroup (adjointGroup τ K) := by
   rcases hτ with rfl | hE
-  · exact CFSG.QuasithinUnique.Id2519.isSimpleGroup_adjointGroup_g2 hK
+  · exact Quasithin.H13.isSimpleGroup_adjointGroup_G2 hK
   · have hq : CFSG.IsQuasisimple (adjointGroup τ K) := by
       rcases hE with rfl | rfl | rfl | rfl
       · exact CFSG.LieType.Steinberg.Adjoint.isQuasisimple_f4 K

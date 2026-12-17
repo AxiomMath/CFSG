@@ -4,6 +4,10 @@ public import CFSG.Goldschmidt.Steps.G3bPSL2
 public import CFSG.Walter.Bender1970.S2.Basic
 public import CFSG.StronglyEmbedded.Catalog
 public import CFSG.Walter.PSL2Facts.OddMaximal
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Mathlib.GroupTheory.SpecificGroups.KleinFour
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
 
 public section
 
@@ -37,7 +41,7 @@ theorem sylow_isKleinFour_of_mulEquiv (e : L ≃* PSL(2, GaloisField p f)) (hp :
     Sylow.coe_mapSurjective _ _
   have hK := psl2_odd_sylow_two_isKleinFour hp hf h8 S'
   rw [hS'] at hK
-  exact isKleinFour_of_mulEquiv' (e.subgroupMap (S : Subgroup L)).symm hK
+  exact isKleinFour_of_mulEquiv (e.subgroupMap (S : Subgroup L)).symm hK
 
 theorem centralizer_sylow_of_mulEquiv
     (e : L ≃* PSL(2, GaloisField p f)) (hp : Odd p)
@@ -45,10 +49,10 @@ theorem centralizer_sylow_of_mulEquiv
     Subgroup.centralizer ((S : Subgroup L) : Set L) = S := by
   have hK := sylow_isKleinFour_of_mulEquiv e hp hf h8 S
   have hKm : IsKleinFour ((S : Subgroup L).map e.toMonoidHom) :=
-    isKleinFour_of_mulEquiv' (e.subgroupMap (S : Subgroup L)) hK
+    isKleinFour_of_mulEquiv (e.subgroupMap (S : Subgroup L)) hK
   have h := psl2_centralizer_kleinFour (GaloisField p f)
     (isOddPrimePower_of_card (GaloisField.card p f hf.ne') hp hf) _ hKm
-  rw [Subgroup.coe_map, MulEquiv.coe_toMonoidHom, ← map_centralizer_mulEquiv] at h
+  rw [Subgroup.coe_map, MulEquiv.coe_toMonoidHom, ← map_centralizer_set] at h
   exact Subgroup.map_injective e.injective h
 
 omit [Finite L] in
@@ -94,10 +98,6 @@ theorem centralizer_isCoatom_of_mulEquiv
   rw [← map_centralizer_singleton_mulEquiv e a, ← MulEquiv.coe_mapSubgroup] at h
   exact (OrderIso.isCoatom_iff _ _).mp h
 
-theorem card_alternatingGroup_four' : Nat.card (alternatingGroup (Fin 4)) = 12 := by
-  rw [Nat.card_eq_fintype_card]
-  rfl
-
 theorem five_facts_of_mulEquiv
     [IsSimpleGroup L] (e : L ≃* PSL(2, GaloisField p f))
     (hp : Odd p) (hf : 0 < f) (hq : p ^ f = 5) (S : Sylow 2 L) {a : L}
@@ -130,7 +130,7 @@ theorem five_facts_of_mulEquiv
   have hSN : Sg ≤ N := Subgroup.le_normalizer
   obtain ⟨eN⟩ := normalizer_sylow_mulEquiv_of_mulEquiv e hp hf h8 S
   have hN12 : Nat.card N = 12 := by
-    rw [Nat.card_congr eN.toEquiv, card_alternatingGroup_four']
+    rw [Nat.card_congr eN.toEquiv, card_alternatingGroup_four]
   have hNtop : N ≠ ⊤ := by
     intro h
     have := congrArg (fun H : Subgroup L => Nat.card H) h
@@ -220,7 +220,7 @@ theorem five_facts_of_mulEquiv
     ·
       let eMA : M ≃* alternatingGroup (Fin 4) := (e.subgroupMap M).trans eA4
       have hM12 : Nat.card M = 12 := by
-        rw [Nat.card_congr eMA.toEquiv, card_alternatingGroup_four']
+        rw [Nat.card_congr eMA.toEquiv, card_alternatingGroup_four]
       have hSMp : IsPGroup 2 (Sg.subgroupOf M) := by
         refine IsPGroup.of_card (n := 2) ?_
         rw [Nat.card_congr (Subgroup.subgroupOfEquivOfLe hCM).toEquiv, hS4]

@@ -104,24 +104,6 @@ theorem sqrtIn_mulEquiv {X : Type*} [Group X] (α : X ≃* X) (y : X) : sqrtIn (
   refine (Nat.card_congr (α.toEquiv.subtypeEquiv fun u => ?_)).symm
   simp only [MulEquiv.toEquiv_eq_coe, EquivLike.coe_coe, ← map_mul, α.injective.eq_iff]
 
-theorem mem_map_conj_inv {D : Subgroup G} {g y : G} :
-    y ∈ D.map (MulAut.conj g⁻¹).toMonoidHom ↔ g * y * g⁻¹ ∈ D := by
-  rw [Subgroup.mem_map]
-  constructor
-  · rintro ⟨d, hd, rfl⟩
-    simpa [MulAut.conj_apply, mul_assoc] using hd
-  · intro hy
-    exact ⟨g * y * g⁻¹, hy, by simp [mul_assoc]⟩
-
-theorem mem_map_conj {D : Subgroup G} {g y : G} :
-    y ∈ D.map (MulAut.conj g).toMonoidHom ↔ g⁻¹ * y * g ∈ D := by
-  rw [Subgroup.mem_map]
-  constructor
-  · rintro ⟨d, hd, rfl⟩
-    simpa [MulAut.conj_apply, mul_assoc] using hd
-  · intro hy
-    exact ⟨g⁻¹ * y * g, hy, by simp [MulAut.conj_apply, mul_assoc]⟩
-
 theorem false_of_D0_disj [Finite G] {X : Subgroup G} {g : G}
     (hκX : ∀ x ∈ X, g⁻¹ * x * g ∈ X) (hκX' : ∀ x ∈ X, g * x * g⁻¹ ∈ X)
     (D : Subgroup G) (hDX : D ≤ X) (hDab : ∀ a ∈ D, ∀ b ∈ D, a * b = b * a)
@@ -228,7 +210,7 @@ theorem false_of_D0_meet {γ g : G} (hg1 : g⁻¹ * z * g = γ) (hg2 : g * z * g
   have hc1 : ∀ y : G, g * (g⁻¹ * y * g) * g⁻¹ = y := fun y => by group
   have hc2 : ∀ y : G, g⁻¹ * (g * y * g⁻¹) * g = y := fun y => by group
   obtain ⟨N, hmemN⟩ : ∃ N : Subgroup G, ∀ y, y ∈ N ↔ g⁻¹ * y * g ∈ D ⊓ D₀ :=
-    ⟨(D ⊓ D₀).map (MulAut.conj g).toMonoidHom, fun y => mem_map_conj⟩
+    ⟨(D ⊓ D₀).map (MulAut.conj g).toMonoidHom, fun y => CGT.Foote81L6.TStruct.mem_map_conj⟩
   have hND : N ≤ D := by
     intro y hy
     have := (hmemD₀ _).mp (Subgroup.mem_inf.mp ((hmemN y).mp hy)).2
@@ -286,7 +268,7 @@ theorem false_of_D0 [Finite G] {γ g : G} (hg1 : g⁻¹ * z * g = γ) (hg2 : g *
     simpa using conj_mem_cent2 h1 h2 hx
   have hc2 : ∀ y : G, g⁻¹ * (g * y * g⁻¹) * g = y := fun y => by group
   obtain ⟨D₀, hmemD₀⟩ : ∃ D₀ : Subgroup G, ∀ y, y ∈ D₀ ↔ g * y * g⁻¹ ∈ D :=
-    ⟨D.map (MulAut.conj g⁻¹).toMonoidHom, fun y => mem_map_conj_inv⟩
+    ⟨D.map (MulAut.conj g⁻¹).toMonoidHom, fun y => mem_conjMap⟩
   have hD₀X : ∀ y ∈ D₀, y ∈ cent2 z γ := by
     intro y hy
     have := hκX _ (hDX ((hmemD₀ y).mp hy))

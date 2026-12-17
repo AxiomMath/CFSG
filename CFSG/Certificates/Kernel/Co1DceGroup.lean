@@ -4,6 +4,7 @@ public import CFSG.Certificates.Kernel.Co1DceLemmas
 public import Mathlib.GroupTheory.FreeGroup.Reduce
 public import Mathlib.GroupTheory.Index
 import Mathlib.Tactic.Group
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
 
 public section
 

@@ -6,6 +6,9 @@ public import CFSG.ClassicalInvolution.Q3.TL4MF163L33
 public import CFSG.ClassicalInvolution.Q3.TL4MF163L3Z
 public import CFSG.ClassicalInvolution.Q3.TL4MF163U3Q3
 public import CFSG.ClassicalInvolution.Q3.TL4MF163U3Q5
+import CFSG.Timmesfeld.Orders.ClassicalUnitaryThree
+import CFSG.Shared.LocalAnalysis.ComponentClassification.GeneralizedFitting
+import CFSG.Shared.Timmesfeld.Orders.ClassicalLinear
 
 public section
 
@@ -43,15 +46,15 @@ theorem concl163Syl_of_exit_psl3
     (hl : LieModel (FStarQuot X) .PSL 3 p f) : Concl163Syl R S z := by
   obtain ⟨hp, hf, K, _, _, hK, ⟨e₀⟩⟩ := CFSG.GH74.Generic.lieModel_psl_data hl
   have := (LieType.Simplicity.fam_PSL_simplicity _ 3 p f
-    (CFSG.GH74.Generic.stated_of_lieModel_PSL hl)).1
+    (GH74.Generic.BProg.B2.T4.T4OutCore.stated_PSL hl)).1
   have hnab := fstar_nonabelian_of_nontrivial (X := X)
-  obtain ⟨eF⟩ := MFMuZ2.nonempty_fstar_equiv (MFMuZ2.center_fstar_eq_bot hnab)
+  obtain ⟨eF⟩ := MFMuZ2.nonempty_fstar_equiv (PhilipHall.Frame.TwinPerp.Small.SP1.center_genFittingFStar_eq_bot hnab)
   by_cases hq3 : p ^ f = 3
   · exfalso
     obtain ⟨rfl, rfl⟩ := TA3.eq_three_of_pow_eq_three hq3
     rcases hout with h3 | he
     · obtain ⟨eQ⟩ := GH74.KGroups.L33.equiv_of_lieModel hl
-      have : (genFittingFStar X).Normal := genFittingFStar_normal X
+      have : (genFittingFStar X).Normal := Quasithin.G11.SzG11S.B5b.fstar_normal X
       exact h3 (tightActs3_of_l33 (centralizer_genFittingFStar_eq_bot hnab) (eF.trans eQ)
         hm.datum hm.cls)
     · have h1 := MFMuZ2.card_psl3_mul K
@@ -78,18 +81,18 @@ theorem concl163Syl_of_exit_psu3
     (hL : LieModel (FStarQuot X) .PSU 3 p f) : Concl163Syl R S z := by
   obtain ⟨hp, hf, K, _, _, hK, ⟨e₀⟩⟩ := CFSG.GH74.Generic.lieModel_psu_data hL
   have := (ClassicalGroups.Unitary.fam_PSU_simplicity _ 3 p f
-    (CFSG.GH74.Generic.stated_of_lieModel_PSU hL)).1
+    (GH74.Generic.BProg.B2.T4.T4OutCore.stated_PSU hL)).1
   have hnab := fstar_nonabelian_of_nontrivial (X := X)
   have hC := centralizer_genFittingFStar_eq_bot hnab
-  have : (genFittingFStar X).Normal := genFittingFStar_normal X
-  obtain ⟨eF⟩ := MFMuZ2.nonempty_fstar_equiv (MFMuZ2.center_fstar_eq_bot hnab)
+  have : (genFittingFStar X).Normal := Quasithin.G11.SzG11S.B5b.fstar_normal X
+  obtain ⟨eF⟩ := MFMuZ2.nonempty_fstar_equiv (PhilipHall.Frame.TwinPerp.Small.SP1.center_genFittingFStar_eq_bot hnab)
   by_cases h3q : p ^ f = 3
   · obtain ⟨rfl, rfl⟩ := TA3.eq_three_of_pow_eq_three h3q
     rcases hout with h3 | he
     · exact U3.concl163Syl_u3_three hm.datum hm.cls.1 hm.cls.2.1 h3 hC
         (MFMuZ2.lieModel_of_mulEquiv_classical eF (Or.inr rfl) hL)
     · exfalso
-      have h1 := MFMuZ2.card_psu3_mul hp hf hK
+      have h1 := Timmesfeld.ClassicalOrders.card_psu_three_mul_gcd hp hf hK
       rw [← Nat.card_congr e₀.toEquiv] at h1
       have h2 := card_fstarQuot_dvd_m12 hnab he
       norm_num at h1

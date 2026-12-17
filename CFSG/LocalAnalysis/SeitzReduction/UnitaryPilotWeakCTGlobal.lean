@@ -4,6 +4,9 @@ public import CFSG.LocalAnalysis.SeitzReduction.UnitaryPilotWeakCT
 public import CFSG.LocalAnalysis.SeitzReduction.UnitaryPilotGenTwoWindows
 import CFSG.LocalAnalysis.ComponentInitial.LinearCoverModel
 import CFSG.LocalAnalysis.EvenSmallLie.SympSix.Child3SelL39Out
+import CFSG.Mathlib.Topology.EMetricSpace.PairReduction
+import CFSG.Mathlib.Data.Finset.Card
+import CFSG.Shared.LocalAnalysis.ComponentInitial.LinearCoverModel_2
 
 public section
 
@@ -17,13 +20,6 @@ open CFSG.SeitzReduction.LinearPilot (blockSpecialLinear blockSpecialLinear_mono
 open scoped MatrixGroups
 
 section Consecutive
-
-theorem subgroupOf_iSup_of_le {M : Type*} [Group M] {ι : Sort*} {A : ι → Subgroup M}
-    {B : Subgroup M} (hA : ∀ j, A j ≤ B) :
-    (⨆ j, A j).subgroupOf B = ⨆ j, (A j).subgroupOf B := by
-  apply map_injective B.subtype_injective
-  rw [subgroupOf_map_subtype, Subgroup.map_iSup, inf_eq_left.2 (iSup_le hA)]
-  exact iSup_congr fun j => by rw [subgroupOf_map_subtype, inf_eq_left.2 (hA j)]
 
 theorem blockSpecialLinear_consecutiveBlock_eq_iSup {F : Type} [Field F] {M i r : ℕ}
     (hir : i + (r + 1) ≤ M) :
@@ -64,7 +60,7 @@ theorem GraphFieldNeighbourParam.pieceCore_consecutiveBlock_eq_iSup [Finite G]
   have hcard2 : ∀ j : Fin r, (consecutiveBlock (m + 1) (i + j) 2).card = 2 := fun j => by
     have hj := j.isLt
     rw [consecutiveBlock_two_eq_nodePair (by omega : i + (j : ℕ) < m)]
-    exact LinearPilot.card_nodePair _
+    exact card_nodePair _
   have hpair : ∀ j : Fin r, pieceCore e (consecutiveBlock (m + 1) (i + j) 2) =
       ((blockSpecialLinear (K := K) (consecutiveBlock (m + 1) (i + j) 2)).subgroupOf
         (blockSpecialLinear N)).map P.Φ := fun j =>
@@ -77,7 +73,7 @@ theorem GraphFieldNeighbourParam.pieceCore_consecutiveBlock_eq_iSup [Finite G]
     exact Finset.card_le_card hsub
   rw [P.pieceCore_eq_map_of_compl hC hC2 hNc hX,
     blockSpecialLinear_consecutiveBlock_eq_iSup (by omega),
-    subgroupOf_iSup_of_le (fun j => blockSpecialLinear_mono ((consecutiveBlock_two_subset j).trans
+    subgroupOf_iSup_of_le_minus (fun j => blockSpecialLinear_mono ((consecutiveBlock_two_subset j).trans
       hC)), Subgroup.map_iSup]
   exact iSup_congr fun j => (hpair j).symm
 
@@ -157,8 +153,8 @@ theorem exists_globalField_of_graphFieldNeighbourCover (hm : 3 ≤ m)
   obtain ⟨ψ, hsurj, hker, himg, hqs, hmodel⟩ :=
     exists_weakCT_of_graphFieldNeighbourCover hm (hcov.mono (by norm_num))
       (fun i j hij => pieceCore_le_centralizer_of_graphFieldNeighbourCover hcov
-        (LinearPilot.disjoint_nodePair_of_lt i j hij) (LinearPilot.card_nodePair i).ge
-        (LinearPilot.card_nodePair j).ge (LinearPilot.card_union_nodePair_le i j)) hG₀
+        (LinearPilot.disjoint_nodePair_of_lt i j hij) (card_nodePair i).ge
+        (card_nodePair j).ge (LinearPilot.card_union_nodePair_le i j)) hG₀
   refine ⟨hG₀ ▸ le_iSup_pieceCore_pair_of_graphFieldNeighbourCover hm hcov,
     hG₀ ▸ mem_normalizer_iSup_pieceCore_pair e htC, hqs, hmodel,
     nonempty_mulEquiv_projectiveSL_of_lieModel h hmodel, ψ, hsurj, hker, himg⟩

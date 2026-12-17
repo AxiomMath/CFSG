@@ -10,6 +10,7 @@ public import CFSG.Adapters.LinearFieldTransport
 public import CFSG.Assembly.OddCoreElimination.CentralizerContainmentKernel
 public import CFSG.LocalAnalysis.ComponentInitial.LinearFlagOrder
 public import CFSG.LocalAnalysis.UniquenessCase.UC22Defs
+import CFSG.Shared.LieType.Universal.SpecialLinear
 
 public section
 

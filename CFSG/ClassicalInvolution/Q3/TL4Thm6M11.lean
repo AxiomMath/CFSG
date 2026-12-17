@@ -2,6 +2,8 @@ module
 
 public import CFSG.ClassicalInvolution.Q3.TL4Thm6Defs
 public import CFSG.ClassicalInvolution.Q3.ONanTA3SmallM11
+import Certificates.Kernel.Misc.KGroups.M11Valid
+import CFSG.Shared.LocalAnalysis.ComponentClassification.GeneralizedFitting
 
 public section
 
@@ -16,10 +18,10 @@ theorem smallSimpleLeaf6_m11 :
     SmallSimpleLeaf6 TA3.SmallM11 := by
   intro Y _ _ _ _ hnab _ hP R S t hd hc _
   left
-  have := genFittingFStar_normal Y
+  have := Quasithin.G11.SzG11S.B5b.fstar_normal Y
   obtain ⟨M, hMP, hMA⟩ := M11.autModel hP
   have hinj := TA3.realize_injective (genFittingFStar Y) (MulEquiv.refl _) M
-    (Nobq.centralizer_genFittingFStar_eq_bot hnab)
+    (centralizer_genFittingFStar_eq_bot hnab)
   have hXQ : (TA3.realize (genFittingFStar Y) (MulEquiv.refl _) M).range = Q.originalSubgroup :=
     le_antisymm (hMA ▸ TA3.realize_range_le _ _ M)
       (hMP ▸ TA3.le_realize_range _ _ M (by rw [hMP, hMA]))
@@ -28,9 +30,9 @@ theorem smallSimpleLeaf6_m11 :
   refine TA3.GoodThreeElement.of_map_equiv (MonoidHom.ofInjective hinj) ?_
   refine TA3.good_of_goodCheck
     (ι := (TA3.realize (genFittingFStar Y) (MulEquiv.refl _) M).range.subtype)
-    Subtype.val_injective (fun m => ?_) TA3.m11_goodCheck
+    Subtype.val_injective (fun m => ?_) Certificates.certificate9740
     (TA3.TightDatum.map_equiv (MonoidHom.ofInjective hinj) hd ⟨eS⟩ hS₀) ⟨eS.symm.trans eQ⟩
-  rw [mem_elemsT Q Q_ok m, ← hXQ]
+  rw [mem_elemsT Q CertificateChecks.KernelMisc.M11C.valid m, ← hXQ]
   exact ⟨fun hm => ⟨⟨m, hm⟩, rfl⟩, fun ⟨y, hy⟩ => hy ▸ y.2⟩
 
 end Cit3

@@ -2,6 +2,7 @@ module
 
 public import Mathlib.Algebra.Group.Subgroup.Pointwise
 public import Mathlib.Tactic.Group
+import CFSG.Mathlib.Algebra.Group.Defs
 
 public section
 
@@ -37,7 +38,7 @@ private lemma sq_a2 (h : Y6ARel a₁ b₁ a₂ b₂ z) : a₂ * a₂ = z := by
 private lemma sq_b2 (h : Y6ARel a₁ b₁ a₂ b₂ z) : b₂ * b₂ = z := by
   simpa [pow_two] using h.b2_sq
 
-private lemma sq_z (h : Y6ARel a₁ b₁ a₂ b₂ z) : z * z = 1 := by
+public lemma sq_z (h : Y6ARel a₁ b₁ a₂ b₂ z) : z * z = 1 := by
   simpa [pow_two] using h.z_sq
 
 private lemma commute_self_sq {g z : G} (hg : g ^ 2 = z) : g * z = z * g := by
@@ -76,10 +77,6 @@ private lemma b2a2_eq (h : Y6ARel a₁ b₁ a₂ b₂ z) : b₂ * a₂ = z * (a�
 private def Q8List (p q z : G) (u : G) : Prop :=
   u = 1 ∨ u = z ∨ u = p ∨ u = p * z ∨ u = q ∨ u = q * z ∨ u = p * q ∨ u = p * q * z
 
-private lemma q8_z_mul_mul {p q z : G} (hzp : z * p = p * z) (hzq : z * q = q * z) :
-    z * (p * q) = (p * q) * z := by
-  rw [← mul_assoc, hzp, mul_assoc, hzq, mul_assoc]
-
 private lemma q8_pq_p {p q z : G} (hpp : p * p = z) (hzp : z * p = p * z)
     (hzz : z * z = 1) (hqp : q * p = z * (p * q)) : (p * q) * p = q := by
   rw [mul_assoc, hqp, ← mul_assoc, ← hzp,
@@ -92,7 +89,7 @@ private lemma Q8List_of_closure {p q z : G} (hpp : p * p = z) (hqq : q * q = z)
   have h_pz_p : (p * z) * p = 1 := by
     rw [mul_assoc, hzp, ← mul_assoc, hpp, hzz]
   have h_q_p : q * p = p * q * z := by
-    rw [hqp, q8_z_mul_mul hzp hzq]
+    rw [hqp, comm_Q_of hzp hzq]
   have h_qz_p : (q * z) * p = p * q := by
     rw [mul_assoc, hzp, ← mul_assoc, h_q_p, mul_assoc, hzz, mul_one]
   have h_pq_p : (p * q) * p = q := q8_pq_p hpp hzp hzz hqp
@@ -167,7 +164,7 @@ private lemma Q8List_sq {p q z : G} (hpp : p * p = z) (hqq : q * q = z) (hzz : z
     (hzp : z * p = p * z) (hzq : z * q = q * z) (h_pq_p : (p * q) * p = q) :
     ∀ u, Q8List p q z u → (u = 1 ∨ u = z → u ^ 2 = 1) ∧ (u ≠ 1 → u ≠ z → u ^ 2 = z) := by
   have hsq : (p * q) * (p * q) = z := by rw [← mul_assoc, h_pq_p, hqq]
-  have hzpq : z * (p * q) = (p * q) * z := q8_z_mul_mul hzp hzq
+  have hzpq : z * (p * q) = (p * q) * z := comm_Q_of hzp hzq
   intro u hu
   rcases hu with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl
   · exact ⟨sq_eq_one_of_z hzz, fun h1 _ => absurd rfl h1⟩

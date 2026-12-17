@@ -6,6 +6,9 @@ public import CFSG.LocalAnalysis.ComponentInitial.LinearHigherAutomorphismGenera
 public import CFSG.LocalAnalysis.ComponentInitial.LinearHigherFieldInvolution
 public import CFSG.LinearAlgebra.LinearGroups.ProjectiveSimple
 public import CFSG.LocalAnalysis.ComponentInitial.LinearCoverModel
+import CFSG.Mathlib.Algebra.Star.Rat
+import CFSG.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
+import CFSG.Shared.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
 
 public section
 
@@ -43,21 +46,16 @@ theorem coe_theta_one (A : GL (Fin 3) K) (σ : K ≃+* K) (g : SL(3, K)) :
   rw [theta, pow_one, MulAut.mul_apply]
   exact CatalogueBHigherLinearAction.slConjugation_matrix 3 K A _
 
-theorem trace_conj_gl (A : GL (Fin 3) K) (M : Matrix (Fin 3) (Fin 3) K) :
-    ((A : Matrix (Fin 3) (Fin 3) K) * M * ((A⁻¹ : GL (Fin 3) K) : Matrix (Fin 3) (Fin 3) K)).trace =
-      M.trace := by
-  rw [Matrix.trace_mul_cycle, ← Units.val_mul, inv_mul_cancel, Units.val_one, Matrix.one_mul]
-
 theorem trace_theta_zero (A : GL (Fin 3) K) (σ : K ≃+* K) (g : SL(3, K)) :
     ((theta A σ 0 g : SL(3, K)) : Matrix (Fin 3) (Fin 3) K).trace =
       σ ((g : Matrix (Fin 3) (Fin 3) K).trace) := by
-  rw [coe_theta_zero, trace_conj_gl]
+  rw [coe_theta_zero, trace_conj_GL]
   exact (AddMonoidHom.map_trace (σ : K →+* K).toAddMonoidHom _).symm
 
 theorem trace_theta_one (A : GL (Fin 3) K) (σ : K ≃+* K) (g : SL(3, K)) :
     ((theta A σ 1 g : SL(3, K)) : Matrix (Fin 3) (Fin 3) K).trace =
       σ (((g⁻¹ : SL(3, K)) : Matrix (Fin 3) (Fin 3) K).trace) := by
-  rw [coe_theta_one, trace_conj_gl, ← Matrix.trace_transpose]
+  rw [coe_theta_one, trace_conj_GL, ← Matrix.trace_transpose]
   exact (AddMonoidHom.map_trace (σ : K →+* K).toAddMonoidHom _).symm
 
 end Theta
@@ -89,23 +87,10 @@ section Core
 
 variable {K : Type} [Field K]
 
-theorem scalars_pow_three {s : SL(3, K)} (hs : s ∈ scalars 3 K) : s ^ 3 = 1 := by
-  obtain ⟨c, hc, hsc⟩ := mem_scalars.1 hs
-  apply Subtype.ext
-  rw [Matrix.SpecialLinearGroup.coe_pow, hsc, Matrix.SpecialLinearGroup.coe_one, ← map_pow,
-    ← Units.val_pow_eq_pow_val, hc, Units.val_one, map_one]
-
 theorem eq_of_proj_eq {a b : SL(3, K)} {j : ℕ} (ha : a ^ 2 ^ j = 1) (hb : b ^ 2 ^ j = 1)
     (hab : proj 3 K a = proj 3 K b) : a = b :=
   eq_of_pow_eq_one_of_central (proj 3 K) (scalars 3 K) (scalars_le_center 3 K)
-    (fun _ hs => scalars_pow_three hs) (fun _ _ h => proj_eq_proj_iff.1 h) ha hb hab
-
-theorem trace_conj_sl (x g : SL(3, K)) :
-    (((x⁻¹ * g * x : SL(3, K))) : Matrix (Fin 3) (Fin 3) K).trace =
-      (g : Matrix (Fin 3) (Fin 3) K).trace := by
-  rw [Matrix.SpecialLinearGroup.coe_mul, Matrix.SpecialLinearGroup.coe_mul, Matrix.trace_mul_cycle,
-    ← Matrix.SpecialLinearGroup.coe_mul, mul_inv_cancel, Matrix.SpecialLinearGroup.coe_one,
-    Matrix.one_mul]
+    (fun _ hs => GLS.IVK.Proofs2.Ivk41R.scalars_pow_three hs) (fun _ _ h => proj_eq_proj_iff.1 h) ha hb hab
 
 theorem trace_cond [Finite K] {S : Subgroup (projectiveSL 3 K)} (hS : IsPGroup 2 S)
     (hmax : ∀ T : Subgroup (projectiveSL 3 K), IsPGroup 2 T → S ≤ T → T ≤ S)
@@ -132,16 +117,16 @@ theorem trace_cond [Finite K] {S : Subgroup (projectiveSL 3 K)} (hS : IsPGroup 2
   have hinv : ((g'⁻¹ : SL(3, K)) : Matrix (Fin 3) (Fin 3) K).trace =
       ((g⁻¹ : SL(3, K)) : Matrix (Fin 3) (Fin 3) K).trace := by
     have : g'⁻¹ = x'⁻¹ * g⁻¹ * x' := by rw [hg']; group
-    rw [this, trace_conj_sl]
+    rw [this, FieldFourCover.trace_conj]
   refine ⟨fun h0 => ?_, fun h1 => ?_⟩
   · subst h0
     have := congrArg (fun h : SL(3, K) => (h : Matrix (Fin 3) (Fin 3) K).trace) heq
-    simp only [trace_theta_zero, hg', trace_conj_sl] at this
+    simp only [trace_theta_zero, hg', FieldFourCover.trace_conj] at this
     exact this
   · subst h1
     have := congrArg (fun h : SL(3, K) => (h : Matrix (Fin 3) (Fin 3) K).trace) heq
     simp only [trace_theta_one] at this
-    rw [hinv, hg', trace_conj_sl] at this
+    rw [hinv, hg', FieldFourCover.trace_conj] at this
     exact this
 
 end Core
@@ -150,22 +135,12 @@ section FieldPart
 
 variable {K : Type} [Field K]
 
-theorem conj_field_pow (A : GL (Fin 3) K) (σ : K ≃+* K) (m : ℕ) :
-    ∃ B : GL (Fin 3) K,
-      (conjAut 3 K A * fieldAut 3 K σ) ^ m = conjAut 3 K B * fieldAut 3 K (σ ^ m) := by
-  induction m with
-  | zero => exact ⟨1, by simp⟩
-  | succ m ih =>
-    obtain ⟨B, hB⟩ := ih
-    refine ⟨B * GeneralLinearGroup.map ((σ ^ m : K ≃+* K) : K →+* K) A, ?_⟩
-    rw [pow_succ, hB, conjAut_mul_fieldAut_mul B A (σ ^ m) σ, ← pow_succ]
-
 theorem sq_eq_conj_field (A : GL (Fin 3) K) (σ : K ≃+* K) {ε : ℕ} (hε : ε ≤ 1) :
     ∃ B : GL (Fin 3) K,
       (conjAut 3 K A * fieldAut 3 K σ * dualAut 3 K ^ ε) ^ 2 =
         conjAut 3 K B * fieldAut 3 K (σ ^ 2) := by
   interval_cases ε
-  · obtain ⟨B, hB⟩ := conj_field_pow A σ 2
+  · obtain ⟨B, hB⟩ := CGT.PushingUpLit.SolKNA.R4.TwinSocF4.L3.pow_conj_field A σ 2
     exact ⟨B, by rw [pow_zero, mul_one]; exact hB⟩
   · obtain ⟨-, -, -, hδδ, hδc, hδf, -⟩ := standard_automorphism_transport (K := K) (n := 3)
     refine ⟨A * GeneralLinearGroup.map (σ : K →+* K) (GeneralLinearGroup.inverseTranspose A), ?_⟩
@@ -199,7 +174,7 @@ theorem sigma_two_pow [Finite K] (A : GL (Fin 3) K) (σ : K ≃+* K) {ε : ℕ} 
       ((conjAut 3 K B * fieldAut 3 K (σ ^ 2)) ^ 2 ^ k) := by
     rw [pow_succ', pow_mul, hB]
   rw [h3] at h2
-  obtain ⟨B', hB'⟩ := conj_field_pow B (σ ^ 2) (2 ^ k)
+  obtain ⟨B', hB'⟩ := CGT.PushingUpLit.SolKNA.R4.TwinSocF4.L3.pow_conj_field B (σ ^ 2) (2 ^ k)
   rw [hB'] at h2
   have := (eq_one_of_conjAut_mul_fieldAut_eq_one (n := 3) (by norm_num) B' _ h2).1
   rw [← pow_mul, ← pow_succ'] at this
@@ -313,3 +288,17 @@ theorem lin_key (hK2 : ringChar K ≠ 2) {S : Subgroup (projectiveSL 3 K)} (hS :
 end MainLin
 
 end CFSG.GH74.KGroups.L3Eps
+
+end
+
+namespace CFSG.Quasithin.SBd18
+open CFSG.LocalAnalysis.ComponentInitial
+open CFSG.LocalAnalysis.ComponentInitial.LinearFlag
+
+public theorem _root_.CFSG.GH74.Generic.BProg.B3.LocBalL3Lin.simple_proj {F : Type} [Field F] :
+    IsSimpleGroup (projectiveSL 3 F) := by
+  have := (CFSG.LinearGroups.linear_projective_simple (K := F) (n := 3) (by norm_num)
+    (Or.inl le_rfl)).2.1
+  exact (LinearCover.projectiveSpecialLinearEquivProjectiveSL 3 F).symm.isSimpleGroup
+
+end CFSG.Quasithin.SBd18

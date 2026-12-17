@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.ZStar
 public import CFSG.ClassicalInvolution.LBalance.Glauberman.SylowTools
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -12,50 +13,6 @@ open CFSG.ABGLocalTools
 section ZStarForm
 
 variable {Ω : Type*} [Group Ω]
-
-theorem isPGroup_two_closure_pair {a b : Ω} (ha : a * a = 1) (hb : b * b = 1)
-    (hab : a * b = b * a) : IsPGroup 2 (Subgroup.closure ({a, b} : Set Ω)) := by
-  set s : Set Ω := {a, b} with hs
-  have h1 : ∀ x ∈ Subgroup.closure s, ∀ z ∈ s, z * x = x * z := by
-    intro x hx z hz
-    have hle : Subgroup.closure s ≤ Subgroup.centralizer s := by
-      rw [Subgroup.closure_le]
-      intro u hu
-      rw [SetLike.mem_coe, Subgroup.mem_centralizer_iff]
-      intro v hv
-      rcases hu with rfl | rfl <;> rcases hv with rfl | rfl <;>
-        first | rfl | exact hab | exact hab.symm
-    exact Subgroup.mem_centralizer_iff.1 (hle hx) z hz
-  have hcomm : ∀ x ∈ Subgroup.closure s, ∀ y ∈ Subgroup.closure s, x * y = y * x := by
-    intro x hx y hy
-    have hle : Subgroup.closure s ≤ Subgroup.centralizer ({x} : Set Ω) := by
-      rw [Subgroup.closure_le]
-      intro u hu
-      rw [SetLike.mem_coe, Subgroup.mem_centralizer_iff]
-      intro v hv
-      rw [Set.mem_singleton_iff] at hv
-      subst hv
-      exact (h1 v hx u hu).symm
-    exact Subgroup.mem_centralizer_iff.1 (hle hy) x rfl
-  have hsq : ∀ x ∈ Subgroup.closure s, x * x = 1 := by
-    intro x hx
-    induction hx using Subgroup.closure_induction with
-    | mem x hx =>
-      rcases hx with rfl | rfl
-      · exact ha
-      · exact hb
-    | one => simp
-    | mul x y hx hy ihx ihy =>
-      calc x * y * (x * y) = x * (y * x) * y := by group
-        _ = x * (x * y) * y := by rw [hcomm y hy x hx]
-        _ = (x * x) * (y * y) := by group
-        _ = 1 := by rw [ihx, ihy, one_mul]
-    | inv x hx ihx =>
-      rw [← mul_inv_rev, ihx, inv_one]
-  intro g
-  refine ⟨1, ?_⟩
-  rw [pow_one, show (2 : ℕ) = 1 + 1 from rfl, pow_succ, pow_one]
-  exact Subtype.ext (hsq g g.2)
 
 end ZStarForm
 

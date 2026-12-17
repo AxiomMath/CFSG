@@ -25,7 +25,7 @@ private lemma y52_V_ncard {s : Setting3 G L} {e : Setting3.Ext s} (hH : F33Hyp s
   norm_num at h
   exact h
 
-private lemma y52_V_sq {s : Setting3 G L} {e : Setting3.Ext s} (hH : F33Hyp s e) :
+public lemma y52_V_sq {s : Setting3 G L} {e : Setting3.Ext s} (hH : F33Hyp s e) :
     ∀ x ∈ cen s.fr.B, x ^ 2 = 1 := by
   intro x hx
   have h := (f3_V_isE2 hH).1.2 (⟨x, hx⟩ : ↥(cen s.fr.B)) (Subgroup.mem_top _)

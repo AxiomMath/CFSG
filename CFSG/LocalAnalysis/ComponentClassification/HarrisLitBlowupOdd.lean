@@ -2,6 +2,9 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.HarrisLitBlowup
 public import CFSG.LocalAnalysis.ComponentClassification.HarrisLitLit39b
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.GroupTheory.IsSubnormal
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
 
 public noncomputable section
 
@@ -16,23 +19,6 @@ variable {Y : Type} [Group Y]
 theorem innAut_normal' : (innAut Y).Normal :=
   ⟨fun _ hψ φ => mul_mul_inv_mem_innAut φ hψ⟩
 
-theorem conj_apply_eq_mul_mul_inv (φ : MulAut Y) (y : Y) :
-    MulAut.conj (φ y) = φ * MulAut.conj y * φ⁻¹ := by
-  ext x
-  simp [MulAut.conj_apply, MulAut.mul_apply, MulAut.inv_apply]
-
-theorem conj_injective_of_center_eq_bot (hZ : center Y = ⊥) :
-    Function.Injective (MulAut.conj : Y →* MulAut Y) := by
-  rw [← MonoidHom.ker_eq_bot_iff, eq_bot_iff]
-  intro y hy
-  rw [MonoidHom.mem_ker] at hy
-  rw [← hZ, mem_center_iff]
-  intro g
-  have := congrArg (fun φ : MulAut Y => φ g) hy
-  simp only [MulAut.conj_apply, MulAut.one_apply] at this
-  calc g * y = y * g * y⁻¹ * y := by rw [this]
-    _ = y * g := by group
-
 theorem centralizer_innAut_eq_bot (hZ : center Y = ⊥) :
     centralizer (innAut Y : Set (MulAut Y)) = ⊥ := by
   rw [eq_bot_iff]
@@ -43,8 +29,8 @@ theorem centralizer_innAut_eq_bot (hZ : center Y = ⊥) :
   have h1 : φ * MulAut.conj y = MulAut.conj y * φ :=
     (mem_centralizer_iff.mp hφ (MulAut.conj y) ⟨y, rfl⟩).symm
   have h2 : MulAut.conj (φ y) = MulAut.conj y := by
-    rw [conj_apply_eq_mul_mul_inv, h1, mul_inv_cancel_right]
-  exact conj_injective_of_center_eq_bot hZ h2
+    rw [StandardType.conj_apply_mulAut, h1, mul_inv_cancel_right]
+  exact conj_inj_of_center_bot hZ h2
 
 end Aut
 
@@ -61,7 +47,7 @@ theorem pPrimeCore_eq_bot_of_harris34 (h34 : Harris81Lemma34Input) (hE : IsQuasi
     pPrimeCore 2 ↥K = ⊥ := by
   have : IsSimpleGroup (↥E ⧸ center ↥E) := hE.2.1
   have hZY : center (↥E ⧸ center ↥E) = ⊥ := (LocalCores.isQuasisimple_of_isSimpleGroup hE.2.2).2
-  have hinj := conj_injective_of_center_eq_bot hZY
+  have hinj := conj_inj_of_center_bot hZY
   let eI : (↥E ⧸ center ↥E) ≃* ↥(innAut (↥E ⧸ center ↥E)) := MonoidHom.ofInjective hinj
   have : (innAut (↥E ⧸ center ↥E)).Normal := innAut_normal'
   have : IsSimpleGroup ↥(innAut (↥E ⧸ center ↥E)) := eI.symm.isSimpleGroup
@@ -74,7 +60,7 @@ theorem pPrimeCore_eq_bot_of_harris34 (h34 : Harris81Lemma34Input) (hE : IsQuasi
       MulAut.conj (y : ↥E ⧸ center ↥E) ∈ centralizer ({quotCenterConj E τ} : Set _) := by
     intro y
     rw [mem_centralizer_singleton_iff]
-    have h := conj_apply_eq_mul_mul_inv (quotCenterConj E τ) (y : ↥E ⧸ center ↥E)
+    have h := StandardType.conj_apply_mulAut (quotCenterConj E τ) (y : ↥E ⧸ center ↥E)
     rw [show quotCenterConj E τ (y : ↥E ⧸ center ↥E) = y from y.2] at h
     calc MulAut.conj (y : ↥E ⧸ center ↥E) * quotCenterConj E τ =
           quotCenterConj E τ * MulAut.conj (y : ↥E ⧸ center ↥E) * (quotCenterConj E τ)⁻¹ *
@@ -100,7 +86,7 @@ theorem pPrimeCore_eq_bot_of_harris34 (h34 : Harris81Lemma34Input) (hE : IsQuasi
         _ = (c : MulAut (↥E ⧸ center ↥E)) (y : ↥E ⧸ center ↥E) := by rw [show
             quotCenterConj E τ (y : ↥E ⧸ center ↥E) = y from y.2]
     refine ⟨⟨_, hcy⟩, Subtype.ext ?_⟩
-    exact conj_apply_eq_mul_mul_inv _ _
+    exact StandardType.conj_apply_mulAut _ _
   have hχinj : Function.Injective (ι.comp (toFixedQuot hK.1)) :=
     hιinj.comp (toFixedQuot_injective hZ hK.1 hKZ)
   set J := (ι.comp (toFixedQuot hK.1)).range.map
@@ -116,12 +102,12 @@ theorem pPrimeCore_eq_bot_of_harris34 (h34 : Harris81Lemma34Input) (hE : IsQuasi
   have hJsub : (J.subgroupOf
       (centralizer ({quotCenterConj E τ} : Set (MulAut (↥E ⧸ center ↥E))))).IsSubnormal := by
     rw [hsub]
-    exact isSubnormal_map_of_range_normal ι hιn (isSubnormal_range_toFixedQuot hK)
+    exact isSubnormal_map_of_normal_range ι hιn (isSubnormal_range_toFixedQuot hK)
   have hJ2 : IsTwoComponentIn J (centralizer {quotCenterConj E τ}) :=
     ⟨hJC, hJsub, isTwoQuasisimple_of_mulEquiv eKJ hK.2.2⟩
   have hJm : ∃ p' f' : ℕ, Blueprint.LieModel (↥J ⧸ pPrimeCore 2 ↥J) .PSL 2 p' f' := by
     obtain ⟨p', f', hm⟩ := hKm
-    exact ⟨p', f', GSThmB.OddQuot.lieModel_of_equiv
+    exact ⟨p', f', Blueprint.LieModel.of_mulEquiv
       (QuotientGroup.congr _ _ eKJ (pPrimeCore_map_iso 2 eKJ)) hm⟩
   have hOJ := h34 (MulAut (↥E ⧸ center ↥E)) p hp hp2 (by rw [hFstar]; infer_instance)
     (by rw [hFstar]; exact harrisF_of_mulEquiv eI hF) J

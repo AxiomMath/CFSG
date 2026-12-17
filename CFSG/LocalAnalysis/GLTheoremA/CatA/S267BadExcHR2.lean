@@ -4,6 +4,7 @@ import CFSG.LieType.Chevalley.ParabolicRadicalLevi
 public import CFSG.LieType.Chevalley.ToralCentralizerQuotient
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.S267ModelGenA
 public import CFSG.LocalAnalysis.SeitzReduction.EPilotRoots
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
 
 public section
 
@@ -121,7 +122,7 @@ theorem toralCentralizer_inf_le_normalizer (a b : Fin τ.rank → Kˣ) :
     (torusGroup_le_normalizer_rootSpan fun _ hα => hα.1.1) Subgroup.le_normalizer) ?_)
   refine (Subgroup.closure_le _).2 ?_
   rintro _ ⟨w, ⟨hwa, hwb⟩, rfl⟩
-  refine mem_normalizer_of_map_eq ?_
+  refine mem_normalizer_of_map_conj_eq' ?_
   have himg : (fun α => w • α) '' (rootCharKernel a ∩ rootCharKernel b) =
       rootCharKernel a ∩ rootCharKernel b := by
     rw [Set.image_inter (MulAction.injective w), image_rootCharKernel hwa, image_rootCharKernel hwb]

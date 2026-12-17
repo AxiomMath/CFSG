@@ -2,6 +2,8 @@ module
 
 public import CFSG.CharacterTheory.BrauerLinearThree.TenColumnCount
 public import CFSG.CharacterTheory.Semidihedral.Principal.CyclicInversionColumns
+import CFSG.Mathlib.Data.Int.Init
+import CFSG.Shared.CharacterTheory.TwoRankLowerBound.CharacterConjugateInverse
 
 public section
 
@@ -301,7 +303,7 @@ theorem norm_three_single {X : Type*} [Fintype X] [DecidableEq X] (o : X) (d : X
       rw [← hunorm]
       exact Finset.single_le_sum (f := fun y => u y * u y) (fun y _ => mul_self_nonneg (u y))
         (Finset.mem_univ x)
-    exact CFSG.Semidihedral.Principal.NormThreeGram.int_cases_of_mul_self_le_two hle
+    exact int_cases_of_mul_self_le_two hle
   have hcard := CFSG.Semidihedral.Principal.NormThreeGram.support_card_of_norm_two u hu1 hunorm
   obtain ⟨a, b, hab, hS⟩ := Finset.card_eq_two.mp hcard
   have hmem : ∀ x, u x ≠ 0 ↔ x = a ∨ x = b := by

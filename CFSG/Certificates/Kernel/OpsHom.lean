@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Sporadic.GLQ.RegisterProgram
+import CFSG.Init.Data.Array.Basic
 
 public section
 
@@ -21,18 +22,6 @@ structure Hom (O : Ops M V) (O' : Ops M' V') where
   vmul {v : V'} {a : M'} : Q v → P a → O.vmul (W v) (U a) = W (O'.vmul v a) ∧ Q (O'.vmul v a)
   unit (k : Nat) : O.unit k = W (O'.unit k) ∧ Q (O'.unit k)
   vne {u v : V'} : Q u → Q v → O.vne (W u) (W v) = O'.vne u v
-
-theorem all_map_congr {α β : Type} (xs : List α) (f : α → β) (p : β → Bool) (q : α → Bool)
-    (h : ∀ x ∈ xs, p (f x) = q x) : (xs.map f).all p = xs.all q := by
-  induction xs with
-  | nil => rfl
-  | cons x xs ih =>
-    rw [List.map_cons, List.all_cons, List.all_cons, h x List.mem_cons_self,
-      ih fun y hy => h y (List.mem_cons_of_mem x hy)]
-
-theorem get_map {α β : Type} [Inhabited α] [Inhabited β] (R : Array α) (f : α → β) {i : Nat}
-    (hi : i < R.size) : (R.map f)[i]! = f R[i]! := by
-  rw [getElem!_pos (R.map f) i (by simpa using hi), getElem!_pos R i hi, Array.getElem_map]
 
 namespace Hom
 
@@ -177,7 +166,7 @@ theorem runN_U [Inhabited M] [Inhabited M'] {R : Array (M' × M')}
     obtain ⟨pj1, pj2⟩ := hR j hj
     refine ⟨?_, by simp [Instr.runN], setP k _ ⟨(H.mul pi1 pj1).2, (H.mul pj2 pi2).2⟩⟩
     simp only [Instr.runN, Array.map_setIfInBounds]
-    rw [get_map R H.UU hi, get_map R H.UU hj]
+    rw [getElem!_map_lt R H.UU hi, getElem!_map_lt R H.UU hj]
     simp only [UU, (H.mul pi1 pj1).1, (H.mul pj2 pi2).1]
   | iv i k =>
     simp only [Instr.lt, Bool.and_eq_true, decide_eq_true_eq] at hins
@@ -185,7 +174,7 @@ theorem runN_U [Inhabited M] [Inhabited M'] {R : Array (M' × M')}
     obtain ⟨pi1, pi2⟩ := hR i hi
     refine ⟨?_, by simp [Instr.runN], setP k _ ⟨pi2, pi1⟩⟩
     simp only [Instr.runN, Array.map_setIfInBounds]
-    rw [get_map R H.UU hi]
+    rw [getElem!_map_lt R H.UU hi]
     rfl
   | pwr e i k =>
     simp only [Instr.lt, Bool.and_eq_true, decide_eq_true_eq] at hins
@@ -193,7 +182,7 @@ theorem runN_U [Inhabited M] [Inhabited M'] {R : Array (M' × M')}
     obtain ⟨pi1, pi2⟩ := hR i hi
     refine ⟨?_, by simp [Instr.runN], setP k _ ⟨(H.pow_U e pi1).2, (H.pow_U e pi2).2⟩⟩
     simp only [Instr.runN, Array.map_setIfInBounds]
-    rw [get_map R H.UU hi]
+    rw [getElem!_map_lt R H.UU hi]
     simp only [UU, (H.pow_U e pi1).1, (H.pow_U e pi2).1]
 
 theorem runProgN_U [Inhabited M] [Inhabited M'] (n : Nat) :

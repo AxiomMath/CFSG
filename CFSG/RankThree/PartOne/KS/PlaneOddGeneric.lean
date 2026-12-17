@@ -3,6 +3,9 @@ module
 public import CFSG.RankThree.PartOne.S11.PlaneData
 public import CFSG.RankThree.PartOne.KS.Lines
 public import CFSG.LocalAnalysis.SignalizerFunctor.InvariantSylowAmbient
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Shared.Mathlib.Algebra.Group.End
 
 public section
 
@@ -11,28 +14,6 @@ namespace CFSG.RankThree.PartOne
 open Subgroup CFSG CFSG.RankThree.LocalRank
 open scoped commutatorElement
 
-theorem mem_normalizer_of_map_conj_eq {M : Type*} [Group M] {W : Subgroup M} {a : M}
-    (h : W.map (MulAut.conj a).toMonoidHom = W) : a ∈ Subgroup.normalizer (W : Set M) := by
-  rw [Subgroup.mem_normalizer_iff]
-  intro x
-  constructor
-  · intro hx
-    rw [← h]
-    exact Subgroup.mem_map.mpr ⟨x, hx, rfl⟩
-  · intro hx
-    rw [← h] at hx
-    obtain ⟨y, hy, hyx⟩ := Subgroup.mem_map.mp hx
-    have : y = x := by
-      have h1 : a * y * a⁻¹ = a * x * a⁻¹ := hyx
-      simpa using h1
-    rw [← this]
-    exact hy
-
-theorem conj_aut_apply_eq {T : Type*} [Group T] (e : MulAut T) (u : T) :
-    (MulAut.conj (e u) : MulAut T) = e * MulAut.conj u * e⁻¹ := by
-  ext y
-  simp [MulAut.conj_apply]
-
 section General
 
 variable {M : Type*} [Group M] [Finite M] {p : ℕ} {B A : Subgroup M}
@@ -40,29 +21,29 @@ variable {M : Type*} [Group M] [Finite M] {p : ℕ} {B A : Subgroup M}
 theorem le_normalizer_autPlaneProduct (hp : p.Prime) (hAB : A ≤ B) (hcomm : IsMulCommutative A)
     {t : M} (htA : t ∈ A) : A ≤ Subgroup.normalizer (autPlaneProduct p B A t : Set M) := by
   intro a ha
-  have hBmap : B.map (MulAut.conj a).toMonoidHom = B := map_conj_eq_self_of_mem (hAB ha)
-  have hAmap : A.map (MulAut.conj a).toMonoidHom = A := map_conj_eq_self_of_mem ha
+  have hBmap : B.map (MulAut.conj a).toMonoidHom = B := map_conj_self_of_mem (hAB ha)
+  have hAmap : A.map (MulAut.conj a).toMonoidHom = A := map_conj_self_of_mem ha
   have hcomm_t : (MulAut.conj a : MulAut M) t = t := by
     have hc : a * t = t * a := congrArg Subtype.val
       (IsMulCommutative.is_comm.comm (⟨a, ha⟩ : A) ⟨t, htA⟩)
     show a * t * a⁻¹ = t
     rw [hc]
     group
-  refine mem_normalizer_of_map_conj_eq ?_
+  refine mem_normalizer_of_map_conj_eq' ?_
   rw [map_autPlaneProduct_mulEquiv hp (MulAut.conj a), hBmap, hAmap, hcomm_t]
 
 theorem le_normalizer_theta_centralizer (hp : p.Prime) (hAB : A ≤ B) (hcomm : IsMulCommutative A)
     {t : M} (htA : t ∈ A) : A ≤ Subgroup.normalizer ((inSubgroup (aschbacherSolvableCore p)
       (B ⊓ centralizer ({t} : Set M))) : Set M) := by
   intro a ha
-  have hBmap : B.map (MulAut.conj a).toMonoidHom = B := map_conj_eq_self_of_mem (hAB ha)
+  have hBmap : B.map (MulAut.conj a).toMonoidHom = B := map_conj_self_of_mem (hAB ha)
   have hcomm_t : (MulAut.conj a : MulAut M) t = t := by
     have hc : a * t = t * a := congrArg Subtype.val
       (IsMulCommutative.is_comm.comm (⟨a, ha⟩ : A) ⟨t, htA⟩)
     show a * t * a⁻¹ = t
     rw [hc]
     group
-  refine mem_normalizer_of_map_conj_eq ?_
+  refine mem_normalizer_of_map_conj_eq' ?_
   rw [map_inSubgroup_theta_centralizer_mulEquiv hp (MulAut.conj a), hBmap, hcomm_t]
 
 theorem autPlaneProduct_le_theta (hp : p.Prime) (hAB : A ≤ B) (hcomm : IsMulCommutative A)
@@ -244,7 +225,7 @@ theorem planeLocalCoreOdd_of_planes_trivial {T : Type} [Group T] [Finite T] {p :
         intro e he u hu
         have hu' : (MulAut.conj u : MulAut T) ∈ S' := hu
         show (MulAut.conj (e u) : MulAut T) ∈ S'
-        rw [conj_aut_apply_eq]
+        rw [conj_apply_eq]
         exact (Subgroup.mem_normalizer_iff.mp (hSnorm he) _).mp hu' }
   have hUbot : U = ⊥ := h A U hplane
   obtain ⟨⟨s, hs⟩, hs1'⟩ := Subgroup.ne_bot_iff_exists_ne_one.mp hSne

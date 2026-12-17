@@ -6,6 +6,9 @@ public import CFSG.LocalAnalysis.ComponentClassification.CatalogueSchreierAltern
 public import CFSG.LieType.Steinberg.CentralExt.MultiplierCongr
 public import CFSG.Alternating.Multipliers.Main
 public import CFSG.LocalAnalysis.EvenSporadicStandard.M24Std.CResArith
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Shared.Mathlib.SetTheory.Cardinal.Finite
 
 public section
 
@@ -18,15 +21,6 @@ theorem mul_self_eq_one_multiplicative (n : ℕ) (a : Multiplicative (Fin n → 
   apply Multiplicative.toAdd.injective
   funext i
   exact CharTwo.add_self_eq_zero _
-
-theorem card_multiplicative_fin_zmod_two (n : ℕ) :
-    Nat.card (Multiplicative (Fin n → ZMod 2)) = 2 ^ n := by
-  rw [Nat.card_congr Multiplicative.toAdd, Nat.card_fun, Nat.card_zmod, Nat.card_eq_fintype_card,
-    Fintype.card_fin]
-
-theorem card_alternatingGroup_eight : Nat.card (alternatingGroup (Fin 8)) = 20160 := by
-  rw [Nat.card_eq_fintype_card, card_alternatingGroup]
-  simp [Nat.factorial]
 
 theorem card_hopfMultiplier_of_alternating_eight {E : Type} [Group E]
     (e : E ≃* alternatingGroup (Fin 8)) : Nat.card (griessHopfMultiplier E) = 2 := by
@@ -41,7 +35,7 @@ theorem eData_A8 {E : Type} [Group E] (h : Nonempty (E ≃* alternatingGroup (Fi
     alternatingGroup.isSimpleGroup (by simp)
   have : IsSimpleGroup E := MulEquiv.isSimpleGroup e
   have hcard : Nat.card E = 20160 := by
-    rw [Nat.card_congr e.toEquiv, card_alternatingGroup_eight]
+    rw [Nat.card_congr e.toEquiv, card_alt8]
   refine eData_of_parts hcard (by norm_num) (by norm_num) (by norm_num) ?_
     (by rw [card_hopfMultiplier_of_alternating_eight e])
     (CatalogueSchreierAlternating.alternating_schreier_of_nonempty_equiv 8 (by norm_num) ⟨e⟩)
@@ -52,8 +46,8 @@ theorem eData_A8 {E : Type} [Group E] (h : Nonempty (E ≃* alternatingGroup (Fi
   obtain ⟨hab8, h28, hS8⟩ := range_elemAb_of_injective (e.symm.toMonoidHom.comp ψ3)
     (e.symm.injective.comp hψ3) (mul_self_eq_one_multiplicative 3)
   refine ⟨4, ⟨_, hab0, h20, ?_⟩, Or.inr ⟨⟨_, hab8, h28, ?_, ?_⟩, ?_⟩⟩
-  · rw [hS0, card_multiplicative_fin_zmod_two]
-  · rw [hS8, card_multiplicative_fin_zmod_two]
+  · rw [hS0, card_vec]
+  · rw [hS8, card_vec]
     norm_num
   · rintro _ ⟨x, rfl⟩ _ ⟨y, rfl⟩ hx hy
     have hx1 : x ≠ 1 := fun h1 => hx (by rw [h1, map_one])

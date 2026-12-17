@@ -3,6 +3,10 @@ module
 public import CFSG.Quasithin.Vol2.Ch11SecEFacts3
 public import CFSG.Quasithin.Vol2.Ch11SecB23Two
 public import CFSG.Quasithin.Vol2.Ch11SecD556B
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.Quasithin.Vol2.Ch11SecAVi
 
 public section
 
@@ -19,21 +23,21 @@ theorem inf_centralizer_le_pCoreOf (h1102 : Stmt11_0_2) (h : Hyp11 G T L I n) :
   have hT2 : IsPGroup 2 T := h.fsu.sylow.1
   have hCV : Subgroup.normalizer (fsuV T I : Set G) ≤
       Subgroup.normalizer (Subgroup.centralizer (fsuV T I : Set G) : Set G) :=
-    fun t ht => SecA.mem_normalizer_centralizer ht
+    fun t ht => mem_normalizer_centralizer_of_mem_normalizer ht
   have hXV : L ⊔ T ≤ Subgroup.normalizer (fsuV T I : Set G) :=
     sup_le (SecA.L_le_normalizer_fsuV h) (SecA.T_le_normalizer_fsuV T I)
   set N := (L ⊔ T) ⊓ Subgroup.centralizer (fsuV T I : Set G) with hN
-  have hN2 : IsPGroup 2 N := isPGroup_two_of_forall fun x hx => by
-    obtain ⟨j, hj⟩ := E1.exists_pow_mem_of_mem_sup hT2 h.normal hx.1
+  have hN2 : IsPGroup 2 N := RankThree.PartTwo.Sec19.SolEven.isPGroup_two_of_forall fun x hx => by
+    obtain ⟨j, hj⟩ := RankThree.PartTwo.Sec3.Sims321.exists_pow_mem_of_sup hT2 h.normal hx.1
     have hjC : x ^ 2 ^ j ∈ L ⊓ Subgroup.centralizer (fsuV T I : Set G) :=
       ⟨hj, Subgroup.pow_mem _ hx.2 _⟩
     rw [SecA.centralizer_eq_pCoreOf h1102 h] at hjC
-    obtain ⟨k, hk⟩ := exists_pow_two_pow_eq_one_of_mem
+    obtain ⟨k, hk⟩ := exists_pow_two_pow_eq_one
       (CFSG.LieType.BorelTits.pCoreOf_isPGroup 2 L) hjC
     exact ⟨j + k, by rw [pow_add, pow_mul, hk]⟩
   exact CFSG.LieType.BorelTits.le_pCoreOf 2 inf_le_left
     ((Subgroup.normal_subgroupOf_iff_le_normalizer inf_le_left).2
-      fun x hx => SecD.mem_normalizer_inf (Subgroup.le_normalizer hx) (hCV (hXV hx))) hN2
+      fun x hx => LocalAnalysis.WeakClosure81.seven_twelve_root_mem_normalizer_inf (Subgroup.le_normalizer hx) (hCV (hXV hx))) hN2
 
 theorem rOf_le_TL (hP : ParInFacts) (h1102 : Stmt11_0_2) (h : Hyp11 G T L I n)
     (hcV : fsuV T I ⊓ Subgroup.centralizer (L : Set G) = ⊥) {V₁ : Subgroup G}
@@ -66,7 +70,7 @@ theorem rOf_le_TL (hP : ParInFacts) (h1102 : Stmt11_0_2) (h : Hyp11 G T L I n)
   have hA : L ⊓ Subgroup.normalizer (V₁ : Set G) ≤ Subgroup.normalizer (fsuV T I : Set G) :=
     inf_le_left.trans (SecA.L_le_normalizer_fsuV h)
   unfold ParInConcl at hpar
-  rw [SecB.autOn_inf_stabW hle, ← SecB.autOn_perfectCore hA] at hpar
+  rw [SecB.autOn_inf_stabW hle, ← SecA.autOn_perfectCore hA] at hpar
   have hRT : ROf T L V₁ ≤ T := SecD.ROf_le_T h V₁
   intro r hr
   have hrV : r ∈ Subgroup.normalizer (fsuV T I : Set G) := SecA.T_le_normalizer_fsuV T I (hRT hr)
@@ -77,7 +81,7 @@ theorem rOf_le_TL (hP : ParInFacts) (h1102 : Stmt11_0_2) (h : Hyp11 G T L I n)
       (SecA.conjV_mem_autOn (SecB.commutator_rOf_mem h hV₁ hr hl) _)
   obtain ⟨l, hl, hlV, hlr⟩ := SecA.mem_autOn_iff.mp h1
   have hC : l⁻¹ * r ∈ Subgroup.centralizer (fsuV T I : Set G) := by
-    refine SecD.mem_centralizer_of_conjV_eq_one (Subgroup.mul_mem _ (Subgroup.inv_mem _ hlV) hrV)
+    refine SecF.O3CX.mem_centralizer_of_conjV_eq_one (Subgroup.mul_mem _ (Subgroup.inv_mem _ hlV) hrV)
       ?_
     rw [SecA.conjV_mul _ (Subgroup.inv_mem _ hlV) hrV, SecA.conjV_inv _ hlV, hlr, inv_mul_cancel]
   have hlrLT : l⁻¹ * r ∈ L ⊔ T :=
@@ -111,7 +115,7 @@ theorem cartan_le_normalizer_rOf (hF : SecA.NatFacts) (hP : ParInFacts) (h1102 :
     SecD.cartan_le_normalizer_V₁ hF h1102 h hV₁ hX hx
   have hxL₁ : x ∈ Subgroup.normalizer (LOf L V₁ : Set G) :=
     SecD.mem_normalizer_lOf (Subgroup.le_normalizer hxL) hxV
-  exact SecD.mem_normalizer_inf hxTL (SecD.mem_normalizer_sectionCentralizer hxL₁
+  exact LocalAnalysis.WeakClosure81.seven_twelve_root_mem_normalizer_inf hxTL (SecD.mem_normalizer_sectionCentralizer hxL₁
     (CFSG.LieType.BorelTits.normalizer_le_normalizer_pCoreOf 2 _ hxL₁))
 
 end CFSG.Quasithin.Vol2.Ch11.SecE

@@ -10,6 +10,7 @@ import CFSG.FeitThompson.Local.MixedFittingCentralizerConstrained
 import CFSG.FeitThompson.Local.FrattiniArgumentNormalSylow
 import CFSG.FeitThompson.Local.PComplementControlSylowNormalizer
 import CFSG.FeitThompson.Foundations.NormalCommuteModIntersection
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Pointwise_2
 
 namespace CFSG.FeitThompson.Proofs
 

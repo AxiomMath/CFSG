@@ -6,6 +6,7 @@ import CFSG.HardMathSupport.Dickson.Bal207.UniFrame
 import CFSG.LocalAnalysis.StandardType.GGL45TGSU
 import CFSG.LocalAnalysis.StandardType.GGPGLToralityMatrix
 import CFSG.GroupTheory.TwoWeightData
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
 
 public section
 

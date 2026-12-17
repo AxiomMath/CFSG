@@ -7,6 +7,9 @@ public import CFSG.LocalAnalysis.GLTheoremA.PartI.KD2028
 public import CFSG.LocalAnalysis.GLTheoremA.PartI.KDSU3
 public import CFSG.LocalAnalysis.GLTheoremA.PartI.I1131
 public import CFSG.LocalAnalysis.GLTheoremA.PartIInputs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Shared.HardMathSupport.Solomon.LocalBalance.PartIInputs2
+import CFSG.Shared.Milestones.OO_odd_order_solvable
 
 public section
 
@@ -40,7 +43,7 @@ theorem i113UsedAt_of_kd (T : Tables112) (TL : TableL2) (TT : Tables112Types)
       (K.subgroupOf X) (glaPComponent_top_subgroupOf hp hK)
       (fun h => hnK ((le_normalizer_subgroupOf_iff hKX hBX).1 h))
       ((relIndex_normalizer_subgroupOf hKX hBX).trans hrel)
-      (isL2TwoPowOdd_of_mulEquiv (pQuotSubgroupOfEquiv 3 hKX).symm
+      (HardMathSupport.Timmesfeld.ComponentBalance.i113g_isL2_of_equiv (pQuotSubgroupOfEquiv 3 hKX).symm
         (isL2TwoPowOdd_of_isLTwoOddPow hL2))
   have hty : IsHatSix (barOf 3 K) ∨ IsHatSeven (barOf 3 K) ∨ IsHatMTwentyTwo (barOf 3 K) ∨
       IsSLThreeExc (barOf 3 K) ∨ IsSUThreeExc (barOf 3 K) := by
@@ -51,10 +54,10 @@ theorem i113UsedAt_of_kd (T : Tables112) (TL : TableL2) (TT : Tables112Types)
     · exact Or.inr (Or.inr (Or.inl h))
     · exact Or.inr (Or.inr (Or.inr (Or.inl h)))
     · exact Or.inr (Or.inr (Or.inr (Or.inr h)))
-    · exact Or.inr (Or.inr (Or.inr (Or.inr (isSUThreeExc_of_isSUThreeTwoPow h))))
+    · exact Or.inr (Or.inr (Or.inr (Or.inr (IsSUThreeTwoPow.isSUThreeExc h))))
   have hKK : CFSG.Open.IsKGroup ↥K :=
     isKGroup_of_isKProper hKP (ne_top_of_le_ne_top hXne hKX)
-  have hKg : CFSG.Open.IsKGroup (barOf 3 K) := isKGroup_quotient' hKK (GLAPPrimeCore 3 ↥K)
+  have hKg : CFSG.Open.IsKGroup (barOf 3 K) := Open.IsKGroup.quotient hKK (GLAPPrimeCore 3 ↥K)
   set e : barOf 3 K ≃* ↥(barX 3 X K) := quotEquivBarX hp3 hK.1 hK.2.1 with he
   obtain ⟨c, hcB, hcK⟩ : ∃ c ∈ B, c ∉ Subgroup.normalizer (K : Set G) := by
     by_contra hcon
@@ -110,7 +113,7 @@ theorem i113UsedAt_of_kd (T : Tables112) (TL : TableL2) (TT : Tables112Types)
       exact hE.le_K
     · rw [barX_B0_eq hBX hB.1 hK]
       exact hE.inf_bot
-    · rw [barX_B0_eq hBX hB.1 hK, ← i113g_card_barX hp3 (isPGroup_of_isElemAbelian hB.1) hBX]
+    · rw [barX_B0_eq hBX hB.1 hK, ← HardMathSupport.Solomon.Coordinator.i224_card_barX hp3 (RankThreeTheoremC.isPGroup_of_openIsElemAbelian hB.1) hBX]
       exact hE.card_le
     · rw [barX_B0_eq hBX hB.1 hK]
       exact h2
@@ -146,7 +149,7 @@ theorem i113UsedAt_of_kd (T : Tables112) (TL : TableL2) (TT : Tables112Types)
         exact (dvd_pow_self 2 hk0).trans hd
       · have h1 : B.subgroupOf X ≤
             Subgroup.normalizer ((U.subgroupOf X : Subgroup ↥X) : Set ↥X) := by
-          rw [normalizer_subgroupOf_eq hUX]
+          rw [normalizer_subgroupOf hUX]
           intro b hb
           exact hBU hb
         exact (Subgroup.map_mono h1).trans (Subgroup.le_normalizer_map _)

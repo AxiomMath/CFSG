@@ -3,6 +3,11 @@ module
 public import CFSG.LocalAnalysis.SeitzReduction.LinearPilotEndFieldBasic
 public import CFSG.LocalAnalysis.SeitzReduction.LinearPilotUnique
 public import CFSG.LocalAnalysis.SeitzReduction.F4PilotTransferCyclic
+import CFSG.Mathlib.GroupTheory.Nilpotent.LowerCentralSeries
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.LocalAnalysis.ComponentInitial.LinearCoverModel
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -108,7 +113,7 @@ theorem ker_normalizerQuotientAut_inf_centralizer_eq_bot
     calc l * y = y * l * (y : G)⁻¹ * y := by rw [h5]
       _ = y * l := by group
   have hyz : (y : G) ∈ zpowers t := hKt ▸ mem_inf.2 ⟨hyL, hyt⟩
-  rcases F4Pilot.eq_one_or_eq_of_mem_zpowers ht hyz with h | h
+  rcases ProperTwoGeneratedCore.involution_zpowers_elements ht hyz with h | h
   · exact h
   · exfalso
     apply htρ
@@ -288,7 +293,7 @@ theorem false_of_simple_globalField [IsSimpleGroup G] (hnonab : ∃ a b : G, a *
       fieldAut n F σ (ψ (x : G₀ ⧸ center G₀)))
     (huniq : ∀ g : G, g⁻¹ * t * g ∈ normalizer (G₀ : Set G) → g ∈ normalizer (G₀ : Set G)) :
     False :=
-  CFSG.SeitzReduction.RankOne.Endings.not_exists_normal_index_two hnonab
+  not_exists_normal_index_two hnonab
     (exists_normal_index_two_of_globalField hL hZL hn hσ1 hσσ ht hKt hLG₀ htG₀ ψ hψt huniq)
 
 end Endgame
@@ -312,7 +317,7 @@ theorem false_of_globalField (hset : CFSG.EvenSmallLie.StandardSetting G L)
     False := by
   have := hset.simple
   have hZL : center L = ⊥ := by
-    rw [← map_center_eq e.symm, CFSG.RankThree.RegularUnipotent.center_projectiveSL_eq_bot
+    rw [← map_center_eq e.symm, center_projectiveSL_eq_bot'
       (by omega), Subgroup.map_bot]
   exact false_of_simple_globalField hset.nonab hset.standard hZL (by omega) hσ1 hσσ ht hKt hLG₀
     htG₀ ψ hψt (unique_of_fieldCoreTypeDet hset hOut hm ι hσ1 hσσ hfix e ht hKt hTD hG₀ hq ψ)

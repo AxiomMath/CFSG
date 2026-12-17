@@ -1,6 +1,7 @@
 module
 
 public import CFSG.ThirdParty.QiuzhenCFSG.FeitThompson.BGsection12.lemma_12_8_c
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 namespace CFSG
 end CFSG
@@ -11,39 +12,6 @@ open scoped Pointwise
 section Section12
 
 variable {G : Type*} [Group G] [Finite G] [IsMinCE G]
-
-omit [Finite G] [IsMinCE G] in
-public theorem CFSG.section12_normalizer_le_normalizer_centralizer_pre
-    (A : Subgroup G) :
-    Subgroup.normalizer (A : Set G) ≤
-      Subgroup.normalizer (Subgroup.centralizer (A : Set G) : Set G) := by
-  intro n hn
-  rw [Subgroup.mem_normalizer_iff]
-  intro c
-  constructor
-  · intro hc
-    rw [Subgroup.mem_centralizer_iff] at hc ⊢
-    intro a ha
-    have ha' : n⁻¹ * a * n ∈ A :=
-      (Subgroup.mem_normalizer_iff''.mp hn a).1 ha
-    have hcomm : (n⁻¹ * a * n) * c = c * (n⁻¹ * a * n) := hc (n⁻¹ * a * n) ha'
-    calc
-      a * (n * c * n⁻¹) = n * ((n⁻¹ * a * n) * c) * n⁻¹ := by group
-      _ = n * (c * (n⁻¹ * a * n)) * n⁻¹ := by rw [hcomm]
-      _ = (n * c * n⁻¹) * a := by group
-  · intro hc
-    rw [Subgroup.mem_centralizer_iff] at hc ⊢
-    intro a ha
-    have ha' : n * a * n⁻¹ ∈ A :=
-      (Subgroup.mem_normalizer_iff.mp hn a).1 ha
-    have hcomm :
-        (n * a * n⁻¹) * (n * c * n⁻¹) =
-          (n * c * n⁻¹) * (n * a * n⁻¹) :=
-      hc (n * a * n⁻¹) ha'
-    calc
-      a * c = n⁻¹ * ((n * a * n⁻¹) * (n * c * n⁻¹)) * n := by group
-      _ = n⁻¹ * ((n * c * n⁻¹) * (n * a * n⁻¹)) * n := by rw [hcomm]
-      _ = c * a := by group
 
 omit [IsMinCE G] in
 public theorem CFSG.section12_pSubgroup_le_piCoreIn_of_mem_of_nilpotent_pre
@@ -97,7 +65,7 @@ public theorem CFSG.section12_fitting_eq_fitting_centralizer_of_normal_pSubgroup
     have hFH_norm_C : (FH.subgroupOf C).Normal :=
       (Subgroup.normal_subgroupOf_iff_le_normalizer hFH_le_C).2 hC_norm_FH
     simpa [FH, FC, C, section8FittingSubgroup] using
-      section12_le_fittingSubgroupOf_of_normalIn_nilpotent
+      SignalizerFunctorTheorem.McBride.FrameItems.le_fittingSubgroupOf_of_normal_subgroupOf
         (G := G) (H := C) (N := FH) hFH_le_C hFH_norm_C
         (section8FittingSubgroup_isNilpotent H)
   have hFC_le_FH : FC ≤ FH := by
@@ -105,7 +73,7 @@ public theorem CFSG.section12_fitting_eq_fitting_centralizer_of_normal_pSubgroup
       (Subgroup.normal_subgroupOf_iff_le_normalizer hAnorm.1).1 hAnorm.2
     have hH_norm_C : H ≤ Subgroup.normalizer (C : Set G) :=
       hH_le_norm_A.trans (by simpa [C] using
-        section12_normalizer_le_normalizer_centralizer_pre (G := G) A)
+        CFSG.normalizer_le_centralizer_normalizer (G := G) A)
     have hNormC_FC :
         Subgroup.normalizer (C : Set G) ≤ Subgroup.normalizer (FC : Set G) := by
       have hnorm :=
@@ -119,7 +87,7 @@ public theorem CFSG.section12_fitting_eq_fitting_centralizer_of_normal_pSubgroup
     have hFC_norm_H : (FC.subgroupOf H).Normal :=
       (Subgroup.normal_subgroupOf_iff_le_normalizer hFC_le_H).2 hH_norm_FC
     simpa [FH, FC] using
-      section12_le_fittingSubgroupOf_of_normalIn_nilpotent
+      SignalizerFunctorTheorem.McBride.FrameItems.le_fittingSubgroupOf_of_normal_subgroupOf
         (G := G) (H := H) (N := FC) hFC_le_H hFC_norm_H
         (section8FittingSubgroup_isNilpotent C)
   exact le_antisymm hFH_le_FC hFC_le_FH
@@ -170,7 +138,7 @@ public theorem CFSG.lemma_12_8_d
   have hE2comm : IsMulCommutative E₂ := h8a.1
   have hE2normE : section10NormalIn E₂ E := h8a.2
   have h8c :=
-    lemma_12_8_c (G := G) (M := M) (E := E) (E₁₂ := E₁₂)
+    CFSG.section12_lemma_12_8_c_core_pre (G := G) (M := M) (E := E) (E₁₂ := E₁₂)
       (E₁ := E₁) (E₂ := E₂) (E₃ := E₃) (A := A) (p := p) (S := S)
       hM hE hp hA hAS hScomm
   have hS_le_F : (S : Subgroup G) ≤ F := by
@@ -253,7 +221,7 @@ public theorem CFSG.lemma_12_8_d
     have hDerNorm : section10NormalIn (ambientDerivedSubgroup E) E :=
       section12_normalIn_ambientDerivedSubgroup (G := G) (E := E)
     simpa [F, section8FittingSubgroup] using
-      section12_le_fittingSubgroupOf_of_normalIn_nilpotent
+      SignalizerFunctorTheorem.McBride.FrameItems.le_fittingSubgroupOf_of_normal_subgroupOf
         (G := G) (H := E) (N := ambientDerivedSubgroup E)
         hDerNorm.1 hDerNorm.2
         (lemma_12_1_a (G := G) (M := M) (E := E) (E₁₂ := E₁₂)
@@ -315,9 +283,9 @@ public theorem CFSG.lemma_12_8_d
     refine isHallSubgroup_of (G := K) π₂ (E₂.subgroupOf K) ?_ ?_
     · intro q hqcard
       have hcardK : Nat.card (E₂.subgroupOf K) = Nat.card E₂ :=
-        natCard_subgroupOf_eq _ _ hE2_le_K
+        CFSG.rankThree_card_subgroupOf_eq _ _ hE2_le_K
       have hcardE : Nat.card (E₂.subgroupOf E) = Nat.card E₂ :=
-        natCard_subgroupOf_eq _ _ hE2E
+        CFSG.rankThree_card_subgroupOf_eq _ _ hE2E
       exact hHallE2E.p_in_pi_of_p_dvd_card q
         (by simpa [hcardK, hcardE] using hqcard)
     · intro q hqπ hqidx
@@ -362,7 +330,7 @@ public theorem CFSG.lemma_12_8_d
     have hE2_le_Core : E₂ ≤ CoreK := by
       have : (E₂.subgroupOf K).Normal := hE2normK
       have hE2Subπ : IsPiSubgroup (G := K) π₂ (E₂.subgroupOf K) :=
-        section12_isPiSubgroup_of_hall hE2HallK
+        IsHallSubgroup.isPiSubgroup hE2HallK
       have hE2Sub_le_coreLocal : E₂.subgroupOf K ≤ piCore π₂ K :=
         le_piCore_of_normal_isPiSubgroup (G := K) π₂ (E₂.subgroupOf K) hE2Subπ
       intro x hx
@@ -379,7 +347,7 @@ public theorem CFSG.lemma_12_8_d
     have hnorm :
         Subgroup.normalizer (K : Set G) ≤
           Subgroup.normalizer (piCoreIn π₂ K : Set G) :=
-      section8_le_normalizer_piCoreIn_of_le_normalizer
+      CFSG.le_normalizer_piCoreIn_of_le_normalizer
         (G := G) (π := π₂) (H := K) (P := Subgroup.normalizer (K : Set G))
         (by intro x hx; exact hx)
     simpa [hE2_eq_coreK] using hnorm
@@ -393,9 +361,9 @@ public theorem CFSG.lemma_12_8_d
     refine isHallSubgroup_of (G := F) π₂₃ (K.subgroupOf F) ?_ ?_
     · intro q hqcard
       have hcardF : Nat.card (K.subgroupOf F) = Nat.card K :=
-        natCard_subgroupOf_eq _ _ hK_le_F
+        CFSG.rankThree_card_subgroupOf_eq _ _ hK_le_F
       have hcardE : Nat.card (K.subgroupOf E) = Nat.card K :=
-        natCard_subgroupOf_eq _ _ hK_le_E
+        CFSG.rankThree_card_subgroupOf_eq _ _ hK_le_E
       exact hHallKE.p_in_pi_of_p_dvd_card q
         (by simpa [hcardF, hcardE] using hqcard)
     · intro q hqπ hqidx
@@ -440,7 +408,7 @@ public theorem CFSG.lemma_12_8_d
     have hK_le_Core : K ≤ CoreF := by
       have : (K.subgroupOf F).Normal := hKnormF
       have hKSubπ : IsPiSubgroup (G := F) π₂₃ (K.subgroupOf F) :=
-        section12_isPiSubgroup_of_hall hKHallF
+        IsHallSubgroup.isPiSubgroup hKHallF
       have hKSub_le_coreLocal : K.subgroupOf F ≤ piCore π₂₃ F :=
         le_piCore_of_normal_isPiSubgroup (G := F) π₂₃ (K.subgroupOf F) hKSubπ
       intro x hx
@@ -457,7 +425,7 @@ public theorem CFSG.lemma_12_8_d
     have hnorm :
         Subgroup.normalizer (F : Set G) ≤
           Subgroup.normalizer (piCoreIn π₂₃ F : Set G) :=
-      section8_le_normalizer_piCoreIn_of_le_normalizer
+      CFSG.le_normalizer_piCoreIn_of_le_normalizer
         (G := G) (π := π₂₃) (H := F) (P := Subgroup.normalizer (F : Set G))
         (by intro x hx; exact hx)
     simpa [hK_eq_coreF] using hnorm

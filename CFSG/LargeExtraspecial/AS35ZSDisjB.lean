@@ -158,9 +158,6 @@ theorem herm_v₀_u₀_ne_zero : herm frob (v₀ m) (u₀ m) ≠ 0 := by
   rw [herm_v₀_u₀]
   exact one_ne_zero
 
-theorem ι_ne_zero' {z : Fin m → K} (hz : z ≠ 0) : ι m z ≠ 0 := fun h0 =>
-  hz (ι_injective (by rw [h0, map_zero]))
-
 namespace ZSHyp
 
 variable (h : ZSHyp (m + 2) q ρ)

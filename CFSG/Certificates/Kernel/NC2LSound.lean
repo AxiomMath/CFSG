@@ -3,6 +3,9 @@ module
 public import CFSG.Certificates.Kernel.NC2LiveSound
 public import CFSG.Certificates.Kernel.NC2LMergeSound
 import CFSG.Certificates.Kernel.OpsLayKSndP
+import CFSG.Init.Core
+import CFSG.Init.Data.Nat.Basic
+import CFSG.Shared.Certificates.Kernel.Spor.OrdSound
 
 public section
 
@@ -191,12 +194,6 @@ structure NC2Mat {p d : ℕ} (D : NC2LData) (M : ℕ → Matrix (Fin d) (Fin d) 
 
 open scoped Matrix
 
-private theorem nc2m_beq {a b : ℕ} : Nat.beq a b = true ↔ a = b :=
-  ⟨Nat.eq_of_beq_eq_true, fun h => h ▸ Nat.beq_refl a⟩
-
-private theorem nc2m_blt {a b : ℕ} : Nat.blt a b = true ↔ a < b := by
-  rw [Nat.blt_eq]
-
 private theorem nc2m_mapV (c : Lay) (M : ℕ) : ∀ (us : List ℕ) (k : List ℕ → Bool),
     mapV c M us k = k (us.map fun u => c.vec u M)
   | [], _ => rfl
@@ -340,7 +337,7 @@ private theorem nc2m_prime {q : ℕ} (h : primeB q = true) : q.Prime := by
   have h3 := h2 m (List.mem_range.2 hmq)
   rw [Bool.or_eq_true] at h3
   rcases h3 with h3 | h3
-  · exact absurd (nc2m_blt.1 h3) (by omega)
+  · exact absurd (blt_eq_true.1 h3) (by omega)
   · have h4 : Nat.beq (Nat.mod q m) 0 = false := by
       cases hb : Nat.beq (Nat.mod q m) 0
       · rfl
@@ -390,26 +387,26 @@ theorem nc2L_mat {c : Lay} (hc : c.ok = true) {O : List ℕ} {D : NC2LData}
   simp only [Bool.and_eq_true] at h
   obtain ⟨⟨⟨⟨⟨⟨⟨⟨⟨⟨⟨⟨⟨⟨⟨h1, h2⟩, h3⟩, h4⟩, h5⟩, h6⟩, h7⟩, h8⟩, h9⟩, h10⟩, h11⟩, h12⟩, h13⟩,
     h14⟩, h15⟩, h16⟩ := h
-  have ht : ∀ k ∈ D.tests, k < c.d := fun k hk => nc2m_blt.1 (List.all_eq_true.1 h2 k hk)
+  have ht : ∀ k ∈ D.tests, k < c.d := fun k hk => blt_eq_true.1 (List.all_eq_true.1 h2 k hk)
   have hlen : G.length = D.a := by
-    rw [hG, List.length_drop, nc2m_beq.1 h1]
+    rw [hG, List.length_drop, beq_eq_true.1 h1]
     omega
   unfold pcL at h14
   simp only [Bool.and_eq_true] at h14
   obtain ⟨-, hpc⟩ := h14
   have hrow : ∀ i < D.a, _ := fun i hi => List.all_eq_true.1 hpc i (List.mem_range.2 hi)
-  obtain ⟨hs1, hs2⟩ := SecS.andT h16
+  obtain ⟨hs1, hs2⟩ := KS.Mat3.andB_true3 h16
   have hpostC : ∀ (us : List ℕ) (k : ℕ → Bool),
       (fun (us : List ℕ) (k : ℕ → Bool) => keyOf (Nat.shiftLeft 1 c.S) (us.map fun u => c.vec u (getR c O 2)) k) us k =
         k (nc2m_key (Nat.shiftLeft 1 c.S) (us.map fun u => c.vec u (getR c O 2))) :=
     fun us k => nc2m_keyOf _ _ k
   simp only [nc2m_vecsTree c (F := nc2m_key (Nat.shiftLeft 1 c.S))
     (fun us k => nc2m_keyOf _ us k), nc2m_mapV, nc2m_vecsTree c hpostC] at hs2
-  obtain ⟨hsort, hmerge⟩ := SecS.andT hs2
+  obtain ⟨hsort, hmerge⟩ := KS.Mat3.andB_true3 hs2
   have hU : ∀ u ∈ D.sig.map c.unit, SecS.VCanon c.p c.d c.w u := by
     intro u hu
     obtain ⟨k, hk, rfl⟩ := List.mem_map.1 hu
-    exact SecS.unit_canon c hc (nc2m_blt.1 (List.all_eq_true.1 hs1 k hk))
+    exact SecS.unit_canon c hc (blt_eq_true.1 (List.all_eq_true.1 hs1 k hk))
   have hN : ∀ {n : ℕ}, n < 2 ^ D.a → n < Nat.pow 2 D.a := fun hn => by
     rw [Nat.pow_eq]
     exact hn
@@ -421,13 +418,13 @@ theorem nc2L_mat {c : Lay} (hc : c.ok = true) {O : List ℕ} {D : NC2LData}
   · exact hcomm (hR 3) (hR 0) h6
   · exact hone (hR 1) (hR 2) h7
   · exact Nat.eq_of_beq_eq_true h8
-  · exact hpow (hR 3) (nc2m_blt.1 h9) h10
+  · exact hpow (hR 3) (blt_eq_true.1 h9) h10
   · exact nc2m_moves hc ht (hR 3) h11
   · intro i hi
     have e := List.all_eq_true.1 h12 i (List.mem_range.2 hi)
     simp only [Bool.and_eq_true] at e
     obtain ⟨⟨⟨⟨e1, e2⟩, e3⟩, e4⟩, e5⟩ := e
-    exact ⟨nc2m_prime e1, hcomm (hR _) (hR 0) e3, hpow (hR _) (nc2m_blt.1 e2) e4,
+    exact ⟨nc2m_prime e1, hcomm (hR _) (hR 0) e3, hpow (hR _) (blt_eq_true.1 e2) e4,
       nc2m_moves hc ht (hR _) e5⟩
   · intro g hg
     obtain ⟨x, hx, rfl⟩ := List.mem_map.1 hg
@@ -438,7 +435,7 @@ theorem nc2L_mat {c : Lay} (hc : c.ok = true) {O : List ℕ} {D : NC2LData}
     obtain ⟨⟨⟨⟨e1, e2⟩, e3⟩, -⟩, -⟩ := e
     have hiG : i < G.length := by omega
     refine ⟨D.sq.getD i 0, ?_, ?_, ?_⟩
-    · have := nc2m_blt.1 e1
+    · have := blt_eq_true.1 e1
       rwa [Nat.pow_eq] at this
     · apply Nat.dvd_of_mod_eq_zero
       have := Nat.eq_of_beq_eq_true e2
@@ -451,13 +448,13 @@ theorem nc2L_mat {c : Lay} (hc : c.ok = true) {O : List ℕ} {D : NC2LData}
     simp only [Bool.and_eq_true] at e
     obtain ⟨⟨-, e4⟩, e5⟩ := e
     have hlt : t < (D.cj.getD i []).length := by
-      rw [nc2m_beq.1 e4]
+      rw [beq_eq_true.1 e4]
       omega
     have f := List.all_eq_true.1 e5 t (List.mem_range.2 hlt)
     simp only [Bool.and_eq_true] at f
     obtain ⟨⟨f1, f2⟩, f3⟩ := f
     refine ⟨(D.cj.getD i []).getD t 0, ?_, ?_, ?_⟩
-    · have := nc2m_blt.1 f1
+    · have := blt_eq_true.1 f1
       rwa [Nat.pow_eq] at this
     · apply Nat.dvd_of_mod_eq_zero
       have := Nat.eq_of_beq_eq_true f2

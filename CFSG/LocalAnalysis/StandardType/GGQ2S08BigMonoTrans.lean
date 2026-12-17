@@ -13,10 +13,10 @@ private lemma ggQ2s08mt_eq_of_smul_basis_eq {V : Type} [AddCommGroup V] [Module 
     (h : ε • b k = ε' • b k') : k = k' := by
   by_contra hne
   have h1 : b.repr (ε • b k) k = ε := by
-    rw [map_smul, Module.Basis.repr_self, Finsupp.smul_apply, Finsupp.single_eq_same,
+    rw [map_smul, Module.Basis.repr_self, smul_apply, Finsupp.single_eq_same,
       smul_eq_mul, mul_one]
   have h2 : b.repr (ε' • b k') k = 0 := by
-    rw [map_smul, Module.Basis.repr_self, Finsupp.smul_apply,
+    rw [map_smul, Module.Basis.repr_self, smul_apply,
       Finsupp.single_eq_of_ne hne, smul_zero]
   have hcongr := congrArg (fun x => b.repr x k) h
   rw [h1, h2] at hcongr

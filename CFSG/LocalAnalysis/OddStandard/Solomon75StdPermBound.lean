@@ -98,15 +98,6 @@ theorem normal_le_center_or_eq_top_of_doubleCover (hD : IsDoubleCoverOfAlt D f) 
     rw [hperf.commutator_eq_top] at hderived
     exact top_unique hderived
 
-theorem card_doubleCover (hf : 2 ≤ f) (hD : IsDoubleCoverOfAlt D f) :
-    Nat.card D = f.factorial := by
-  obtain ⟨-, hc, ⟨e⟩⟩ := hD
-  have h1 := Subgroup.card_eq_card_quotient_mul_card_subgroup (center D)
-  rw [Nat.card_congr e.toEquiv, hc] at h1
-  have h2 := card_alternatingGroup_mul_two (β := Fin f) (by simpa using hf)
-  rw [Nat.card_eq_fintype_card (α := Fin f), Fintype.card_fin] at h2
-  rw [h1, h2]
-
 end DoubleCover
 
 section Bounds
@@ -121,10 +112,10 @@ theorem exists_pow_two_apply_ne (hπ2 : π ^ 2 ≠ 1) : ∃ x, (π ^ 2) x ≠ x 
 theorem four_mul_le_card_support_sq_of_doubleCover {f : ℕ} (hf : 5 ≤ f) {D : Type} [Group D]
     (hD : IsDoubleCoverOfAlt D f) (hπ : π ^ 4 = 1) (ι : D →* Perm N)
     (hι : ∀ d, ι d * π = π * ι d) {z : D} (hιz : ι z = π ^ 2) (hπ2 : π ^ 2 ≠ 1) :
-    4 * f ≤ (π ^ 2).support.card := by
+    4 * f ≤ (π ^ 2).supportFinset.card := by
   classical
   obtain ⟨x₀, hx₀⟩ := exists_pow_two_apply_ne hπ2
-  have hcard : Nat.card D = f.factorial := card_doubleCover (by omega) hD
+  have hcard : Nat.card D = f.factorial := cn_card_of_dc (by omega) hD
   have hfin : Finite D := Nat.finite_of_card_ne_zero (by
     rw [hcard]
     exact (Nat.factorial_pos f).ne')
@@ -163,7 +154,7 @@ theorem four_mul_le_card_support_sq_of_doubleCover {f : ℕ} (hf : 5 ≤ f) {D :
 theorem twelve_le_card_support_sq {D : Type*} [Group D]
     (hgen : Subgroup.closure {x : D | Odd (orderOf x)} = ⊤) (hπ : π ^ 4 = 1) (ι : D →* Perm N)
     (hι : ∀ d, ι d * π = π * ι d) {z : D} (hιz : ι z = π ^ 2) (hπ2 : π ^ 2 ≠ 1) :
-    12 ≤ (π ^ 2).support.card := by
+    12 ≤ (π ^ 2).supportFinset.card := by
   classical
   obtain ⟨x₀, hx₀⟩ := exists_pow_two_apply_ne hπ2
   by_contra hlt
@@ -213,7 +204,7 @@ theorem card_le_max_of_surjective_alternating {β : Type*} [Fintype β] [Decidab
     (hβ : 5 ≤ Nat.card β) {H : Type*} [Group H] (θ : H →* alternatingGroup β)
     (hθ : Function.Surjective θ) (hπ : π ^ 4 = 1) (ι : H →* Perm N)
     (hι : ∀ h, ι h * π = π * ι h) (hker : Group.IsSolvable ι.ker) :
-    Nat.card β ≤ max ((π ^ 2).support.card / 4) (Fintype.card N - (π ^ 2).support.card) := by
+    Nat.card β ≤ max ((π ^ 2).supportFinset.card / 4) (Fintype.card N - (π ^ 2).supportFinset.card) := by
   classical
   have hsimple : IsSimpleGroup (alternatingGroup β) := alternatingGroup.isSimpleGroup hβ
   have hperf : commutator (alternatingGroup β) = ⊤ := commutator_alternatingGroup_eq_top hβ

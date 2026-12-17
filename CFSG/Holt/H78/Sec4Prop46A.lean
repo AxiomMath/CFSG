@@ -2,6 +2,8 @@ module
 
 public import CFSG.Holt.H78.Sec4Toolkit
 import CFSG.Holt.H78.Prelim
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -105,17 +107,6 @@ section CentralLift
 
 variable {Y Q : Type*} [Group Y] [Group Q]
 
-theorem commutatorElement_mul_mem_center {c d : Y} (hc : c ∈ Subgroup.center Y)
-    (hd : d ∈ Subgroup.center Y) (a b : Y) : ⁅c * a, d * b⁆ = ⁅a, b⁆ := by
-  have hc' := Subgroup.mem_center_iff.mp hc
-  have hd' := Subgroup.mem_center_iff.mp hd
-  have e1 : ⁅c * a, d * b⁆ = c * (a * (d * b) * a⁻¹) * c⁻¹ * (d * b)⁻¹ := by
-    rw [commutatorElement_def]; group
-  rw [e1, ← hc' (a * (d * b) * a⁻¹), mul_inv_cancel_right]
-  have e2 : a * (d * b) * a⁻¹ * (d * b)⁻¹ = d * (a * b * a⁻¹ * b⁻¹) * d⁻¹ := by
-    rw [← mul_assoc a d b, hd' a]; group
-  rw [e2, ← hd' (a * b * a⁻¹ * b⁻¹), mul_inv_cancel_right, commutatorElement_def]
-
 theorem commute_of_map_mem_commutator (π : Y →* Q) (hker : π.ker ≤ Subgroup.center Y) {a : Y}
     {P : Subgroup Q} (hP : P ≤ π.range) (hPa : ∀ q ∈ P, Commute (π a) q) {y : Y}
     (hy : π y ∈ ⁅P, P⁆) : Commute a y := by
@@ -130,7 +121,7 @@ theorem commute_of_map_mem_commutator (π : Y →* Q) (hker : π.ker ≤ Subgrou
     rw [Subgroup.mem_centralizer_singleton_iff]
     have h1 : a * ⁅z₁, z₂⁆ * a⁻¹ = ⁅a * z₁ * a⁻¹, a * z₂ * a⁻¹⁆ := by
       simp only [commutatorElement_def]; group
-    rw [hconj z₁ hz₁, hconj z₂ hz₂, commutatorElement_mul_mem_center (hcent z₁ hz₁)
+    rw [hconj z₁ hz₁, hconj z₂ hz₂, commutatorElement_mul_central' (hcent z₁ hz₁)
       (hcent z₂ hz₂)] at h1
     calc ⁅z₁, z₂⁆ * a = a * ⁅z₁, z₂⁆ * a⁻¹ * a := by rw [h1]
       _ = a * ⁅z₁, z₂⁆ := by group
@@ -242,24 +233,6 @@ section SylowTools
 
 variable {X : Type*} [Group X] [Finite X]
 
-theorem fusionIsSylowIn_inf_of_normal_subgroupOf {S H N : Subgroup X}
-    (hS : fusionIsSylowIn 2 S H) (hNH : N ≤ H) (hN : (N.subgroupOf H).Normal) :
-    fusionIsSylowIn 2 (S ⊓ N) N := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  refine ⟨inf_le_right, hS.2.1.to_le inf_le_left, fun P hPN hP hle => ?_⟩
-  obtain ⟨R, hPR, hR⟩ := exists_fusionIsSylowIn_ge hP (hPN.trans hNH)
-  obtain ⟨k, hk, hkR⟩ := exists_mem_conj_of_fusionIsSylowIn hS hR
-  have hconj : ∀ x ∈ P, k⁻¹ * x * k ∈ S ⊓ N := fun x hx => ⟨(hkR x).mp (hPR hx), by
-    have := hN.conj_mem ⟨x, hNH (hPN hx)⟩ (Subgroup.mem_subgroupOf.mpr (hPN hx))
-      ⟨k⁻¹, inv_mem hk⟩
-    simpa [Subgroup.mem_subgroupOf] using this⟩
-  have hcard : Nat.card P ≤ Nat.card ↥(S ⊓ N) := Nat.card_le_card_of_injective
-    (fun x : P => (⟨k⁻¹ * x * k, hconj x x.2⟩ : ↥(S ⊓ N))) (fun x y h => by
-      have := congrArg Subtype.val h
-      simp only [mul_left_inj, mul_right_inj] at this
-      exact Subtype.ext this)
-  exact (Subgroup.eq_of_le_of_card_ge hle hcard).symm
-
 theorem exists_fusionIsSylowIn_ge_mem_normalizer {V F : Subgroup X} (hV : IsPGroup 2 V)
     (hVF : V ≤ F) {s : X} (hs : IsPGroup 2 (Subgroup.zpowers s))
     (hsF : s ∈ Subgroup.normalizer (F : Set X)) (hsV : s ∈ Subgroup.normalizer (V : Set X)) :
@@ -274,7 +247,7 @@ theorem exists_fusionIsSylowIn_ge_mem_normalizer {V F : Subgroup X} (hV : IsPGro
   have hN : (F.subgroupOf (F ⊔ Subgroup.zpowers s)).Normal :=
     Subgroup.normal_subgroupOf_iff_le_normalizer le_sup_left |>.mpr hFn
   refine ⟨Q ⊓ F, le_inf (le_sup_left.trans hBQ) hVF,
-    fusionIsSylowIn_inf_of_normal_subgroupOf hQ le_sup_left hN, ?_⟩
+    fusionIsSylowIn_inf_of_normal_aux hQ le_sup_left hN, ?_⟩
   have hsQ : s ∈ Q := hBQ (Subgroup.mem_sup_right (Subgroup.mem_zpowers s))
   exact Subgroup.inf_normalizer_le_normalizer_inf ⟨Subgroup.le_normalizer hsQ, hsF⟩
 

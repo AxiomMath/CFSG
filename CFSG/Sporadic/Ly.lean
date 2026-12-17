@@ -16,7 +16,4 @@ theorem fam_ly_simplicity :
   have h : IsSimpleGroup NativeSporadic.Ly := isSimpleGroup_Ly
   exact ⟨Nat.finite_of_card_ne_zero (by rw [card_Ly']; norm_num), h.toNontrivial, h⟩
 
-theorem card_Ly :
-    Nat.card NativeSporadic.Ly = 51765179004000000 := card_Ly'
-
 end CFSG.Sporadic.Ly

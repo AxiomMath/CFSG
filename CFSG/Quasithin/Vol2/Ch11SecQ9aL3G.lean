@@ -1,6 +1,8 @@
 module
 
 public import CFSG.Quasithin.Vol2.Ch11SecQ9aL3F
+import CFSG.Mathlib.RingTheory.Polynomial.DegreeLT
+import CFSG.Shared.LocalAnalysis.QuasithinUnique.Setting
 
 public section
 
@@ -44,15 +46,6 @@ theorem classify_pgl [CharP F 2] (hF : Nat.card F = 4) {P : Subgroup (PGL3 F)} (
     rw [← hPm, h, ← MonoidHom.range_eq_map, range_thetaP_eq hF]
 
 omit [Finite F] in
-theorem diag_ne_zero {g : GL (Fin 3) F} (hg : (g : Matrix (Fin 3) (Fin 3) F).IsUpperTriangular)
-    (i : Fin 3) : (g : Matrix (Fin 3) (Fin 3) F) i i ≠ 0 := by
-  have hdet : (g : Matrix (Fin 3) (Fin 3) F).det ≠ 0 := by
-    rw [← GeneralLinearGroup.val_det_apply]
-    exact Units.ne_zero _
-  rw [Matrix.det_of_isUpperTriangular hg] at hdet
-  exact Finset.prod_ne_zero_iff.mp hdet i (Finset.mem_univ i)
-
-omit [Finite F] in
 theorem mk_mem_S0P {g : GL (Fin 3) F} (hg : (g : Matrix (Fin 3) (Fin 3) F).IsUpperTriangular)
     (h01 : (g : Matrix (Fin 3) (Fin 3) F) 0 0 = (g : Matrix (Fin 3) (Fin 3) F) 1 1)
     (h12 : (g : Matrix (Fin 3) (Fin 3) F) 1 1 = (g : Matrix (Fin 3) (Fin 3) F) 2 2) :
@@ -60,7 +53,7 @@ theorem mk_mem_S0P {g : GL (Fin 3) F} (hg : (g : Matrix (Fin 3) (Fin 3) F).IsUpp
   obtain ⟨a, e0⟩ : ∃ a, (g : Matrix (Fin 3) (Fin 3) F) 0 0 = a := ⟨_, rfl⟩
   have e1 : (g : Matrix (Fin 3) (Fin 3) F) 1 1 = a := h01.symm.trans e0
   have e2 : (g : Matrix (Fin 3) (Fin 3) F) 2 2 = a := h12.symm.trans e1
-  have ha0 : a ≠ 0 := e0 ▸ diag_ne_zero hg 0
+  have ha0 : a ≠ 0 := e0 ▸ apply_self_ne_zero hg 0
   have hdet : (a⁻¹ • (g : Matrix (Fin 3) (Fin 3) F)).det = 1 := by
     rw [Matrix.det_smul, Matrix.det_of_isUpperTriangular hg, Fin.prod_univ_three,
       Fintype.card_fin, e0, e1, e2]
@@ -156,7 +149,7 @@ theorem eq_of_mem_sc_zero [CharP F 2] (hF : Nat.card F = 4) {g : GL (Fin 3) F}
   have e00 := congrFun (congrFun e 0) 0
   have e12 := congrFun (congrFun e 1) 2
   simp [Matrix.mul_apply, Fin.sum_univ_three, uMat, r00, r10, r11, r12, g10, g20] at e00 e12
-  have hg0 := diag_ne_zero hg 0
+  have hg0 := apply_self_ne_zero hg 0
   have hc1 : (c : F) = 1 := by
     have : ((c : F) - 1) * (g : Matrix (Fin 3) (Fin 3) F) 0 0 = 0 := by linear_combination e00
     exact sub_eq_zero.mp ((mul_eq_zero.mp this).resolve_right hg0)
@@ -187,7 +180,7 @@ theorem eq_of_mem_sc_one [CharP F 2] (hF : Nat.card F = 4) {g : GL (Fin 3) F}
   have e00 := congrFun (congrFun e 0) 0
   have e01 := congrFun (congrFun e 0) 1
   simp [Matrix.mul_apply, Fin.sum_univ_three, uMat, r00, r01, g10, g20, g21] at e00 e01
-  have hg0 := diag_ne_zero hg 0
+  have hg0 := apply_self_ne_zero hg 0
   have hc1 : (c : F) = 1 := by
     have : ((c : F) - 1) * (g : Matrix (Fin 3) (Fin 3) F) 0 0 = 0 := by linear_combination e00
     exact sub_eq_zero.mp ((mul_eq_zero.mp this).resolve_right hg0)

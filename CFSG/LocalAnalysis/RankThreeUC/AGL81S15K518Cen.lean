@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.RankThreeUC.AGL81S15K518C
 public import CFSG.LocalAnalysis.RankThreeUC.AGL81S15K518Par
 import CFSG.LieType.SeitzGeneration.ExcPlanePair
 public import CFSG.LocalAnalysis.RankThreeUC.AGL81S15SecRank
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -45,7 +46,7 @@ theorem orderOf_ne_of_classical (hG : KFactChevGenCentre) {T T₁ T₂ L : Subgr
   have hzp : ψ c ^ p = 1 := by rw [← hzo]; exact pow_orderOf_eq_one _
   have hyp : ψ l ^ p = 1 := by rw [← hlo]; exact pow_orderOf_eq_one _
   have hE := CFSG.LieType.SeitzGeneration.isElemAbelian_closure_pair (p := p) hcomm hzp hyp
-  have hcard := CFSG.LieType.SeitzGeneration.card_closure_pair_sq hp hcomm hzo hlo hind
+  have hcard := card_closure_pair_sq hp hcomm hzo hlo hind
   have hEA : Subgroup.closure ({ψ c, ψ l} : Set (X ⧸ CFSG.pCore 2 X)) ≤
       (Subgroup.normalizer (T₁ : Set X)).map ψ := by
     rw [Subgroup.closure_le]

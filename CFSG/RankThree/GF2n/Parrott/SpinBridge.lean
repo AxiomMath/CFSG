@@ -64,17 +64,6 @@ section Certified
 
 variable [hN : ((J z).subgroupOf (H z)).Normal] (D : QuotientData (z := z) hN)
 
-omit hN in
-theorem qVZMod_seven_eq (h : Tim79a.ParrottHyp z) (a b c : QuotientV.V z) :
-    qVZMod h (a * b * c) + qVZMod h (a * b) + qVZMod h (a * c) + qVZMod h (b * c) +
-      qVZMod h a + qVZMod h b + qVZMod h c = 0 := by
-  rw [qVZMod_mul_add h (a * b) c, polarVZMod_add h a b c, qVZMod_mul_add h a c,
-    qVZMod_mul_add h b c]
-  have key : ∀ x1 x2 x3 x4 x5 x6 : ZMod 2,
-      (x1 + x2 + (x3 + x4)) + x1 + (x5 + x2 + x3) + (x6 + x2 + x4) + x5 + x6 + x2 = 0 := by
-    decide
-  exact key _ _ _ _ _ _
-
 
 theorem conjV_spinVecToV (h : Tim79a.ParrottHyp z) (P : GL8)
     (hP : ∀ a : A45, actionQA45 (z := z) h D a = P * rhoA a * P⁻¹) (y : ↥(H z)) (w : V) :
@@ -93,7 +82,7 @@ theorem qVZMod_spinVecToV_eq_q (h : Tim79a.ParrottHyp z) (P : GL8)
       (fun w : V => qVZMod h (spinVecToV h P w)) = q := by
     refine spinInvariantQuadratic_unique _ ?_ ?_
     · intro u u' w
-      have h1 := qVZMod_seven_eq h (spinVecToV h P u) (spinVecToV h P u') (spinVecToV h P w)
+      have h1 := qVZMod_seven h (spinVecToV h P u) (spinVecToV h P u') (spinVecToV h P w)
       rwa [← spinVecToV_add, ← spinVecToV_add, ← spinVecToV_add, ← spinVecToV_add] at h1
     · intro a w
       obtain ⟨y, rfl⟩ := qH_surjective D a

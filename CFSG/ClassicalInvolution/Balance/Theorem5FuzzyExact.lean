@@ -2,6 +2,8 @@ module
 
 public import CFSG.ClassicalInvolution.Balance.Theorem5Fuzzy
 import CFSG.ClassicalInvolution.Balance.BootstrapLayersFuzzyRigid
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.GroupTheory.IsSubnormal
 
 public section
 
@@ -165,7 +167,7 @@ theorem commutes_of_fuzzyFrame_of_exact [IsSimpleGroup G]
       rw [hbot, Subgroup.mem_bot] at h3
       exact h3
     have hnn : n * n = 1 := by rwa [hkk1, one_mul] at hkk
-    have hn1 : n = 1 := eq_one_of_mem_of_odd_of_sq (odd_card_oddCoreIn _) hn hnn
+    have hn1 : n = 1 := QuasithinUnique.Setup.X5.eq_one_of_involution_mem_odd (odd_card_oddCoreIn _) hn hnn
     have hkzj : (k : G) = z j := by rw [← hzn, hn1, mul_one]
     have hzjJ : z j ∈ J i := hkzj ▸ hkJ
     exact hne i j hij

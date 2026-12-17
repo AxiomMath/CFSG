@@ -3,6 +3,8 @@ module
 public import CFSG.Quasithin.Recognition.M12AmalAutInst
 public import CFSG.Quasithin.Recognition.M12AmalAutJCheck
 public import CFSG.Quasithin.Recognition.M12AmalAutIso
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
 
 public section
 
@@ -30,8 +32,6 @@ theorem telG_inv {i : ℕ} (hi : i < 128) : (telG i)⁻¹ = telG (telInv i) := b
 theorem telG_inj_idx {i j : ℕ} (hi : i < 128) (hj : j < 128) (h : telG i = telG j) : i = j :=
   tl_inj_chk i hi j hj (repL_unique (reprG_tel i hi) (h ▸ reprG_tel j hj))
 
-theorem telG_zero_idx : telG 0 = 1 := tel_zero
-
 theorem telG_mem_T {i : ℕ} (hi : i < 128) : telG i ∈ autData.T :=
   autData.Tel_mem_T (⟨i, hi⟩ : Fin 128)
 
@@ -42,7 +42,7 @@ theorem exists_idx_of_mem_T {g : AutG} (hg : g ∈ autData.T) : ∃ i : ℕ, i <
 @[expose] def idxSubgroup (L : List ℕ) (h0 : 0 ∈ L) (hlt : ∀ i ∈ L, i < 128)
     (hmul : ∀ i ∈ L, ∀ j ∈ L, telMul i j ∈ L) (hinv : ∀ i ∈ L, telInv i ∈ L) : Subgroup AutG where
   carrier := {g | ∃ i ∈ L, g = telG i}
-  one_mem' := ⟨0, h0, telG_zero_idx.symm⟩
+  one_mem' := ⟨0, h0, CFSG.Quasithin.M12AmalAut.tel_zero.symm⟩
   mul_mem' := by
     rintro _ _ ⟨i, hi, rfl⟩ ⟨j, hj, rfl⟩
     exact ⟨telMul i j, hmul i hi j hj, telG_mul (hlt i hi) (hlt j hj)⟩
@@ -91,11 +91,6 @@ theorem Rsub_le_T : Rsub ≤ autData.T := by
   rintro _ ⟨i, hi, rfl⟩
   exact telG_mem_T (rIdx_chk.2.2.1 i hi)
 
-theorem card_mem_list (X : List ℕ) (hX : X.Nodup) : Nat.card {i // i ∈ X} = X.length := by
-  have e : Fin X.attach.length ≃ {i // i ∈ X} :=
-    List.Nodup.getEquivOfForallMemList X.attach (hX.attach) (fun x => List.mem_attach X x)
-  rw [← Nat.card_congr e, Nat.card_eq_fintype_card, Fintype.card_fin, List.length_attach]
-
 theorem card_of_idx {B : Subgroup AutG} {X : List ℕ} (hX : X.Nodup) (hlt : ∀ i ∈ X, i < 128)
     (hB : ∀ g, g ∈ B ↔ ∃ i ∈ X, g = telG i) : Nat.card B = X.length := by
   have hinj : Function.Injective (fun i : {i // i ∈ X} => telG i.1) := fun i j h =>
@@ -133,7 +128,7 @@ theorem Esub_elem : IsElemAbelian 2 Esub := by
   · rintro _ ⟨i, hi, rfl⟩
     have hi' := eIdx_chk.2.2.1 i hi
     rw [pow_two, telG_mul hi' hi', (eIdx_chk.2.2.2.2 i hi i hi).2.2]
-    exact telG_zero_idx
+    exact CFSG.Quasithin.M12AmalAut.tel_zero
 
 theorem sorted_ext_mem (X : List ℕ) (u i : ℕ) :
     i ∈ extList X u ↔ i ∈ X ∨ ∃ j ∈ X, telMul j u = i := by
@@ -154,11 +149,11 @@ theorem elemAbelian_mem_fam : ∀ (n : ℕ) (B : Subgroup AutG), B ≤ autData.T
     rw [hB, Subgroup.mem_bot]
     constructor
     · rintro rfl
-      exact ⟨0, by simp, telG_zero_idx.symm⟩
+      exact ⟨0, by simp, CFSG.Quasithin.M12AmalAut.tel_zero.symm⟩
     · rintro ⟨i, hi, rfl⟩
       simp only [List.mem_singleton] at hi
       subst hi
-      exact telG_zero_idx
+      exact CFSG.Quasithin.M12AmalAut.tel_zero
   ·
     have hp : IsPGroup 2 ↥B := fun x => ⟨1, Subtype.ext (by simpa using hel.2 x x.2)⟩
     obtain ⟨m, hm⟩ := hp.exists_card_eq
@@ -182,7 +177,7 @@ theorem elemAbelian_mem_fam : ∀ (n : ℕ) (B : Subgroup AutG), B ≤ autData.T
     have hB''lt : Nat.card B'' < n := by
       have := Nat.card_pos (α := ↥B'')
       omega
-    obtain ⟨X', hX'fam, hX'⟩ := ih _ hB''lt B'' (hB''le.trans hBT) (isElemAbelian_mono hB''le hel) rfl
+    obtain ⟨X', hX'fam, hX'⟩ := ih _ hB''lt B'' (hB''le.trans hBT) (MS93.S512G.isElemAbelian_two_of_le hB''le hel) rfl
     obtain ⟨b, hbB, hbB''⟩ : ∃ b ∈ B, b ∉ B'' := by
       by_contra hcon
       push Not at hcon
@@ -193,12 +188,12 @@ theorem elemAbelian_mem_fam : ∀ (n : ℕ) (B : Subgroup AutG), B ≤ autData.T
     have hX'lt : ∀ i ∈ X', i < 128 := by
       have := famTab_bound_chk X' hX'fam
       exact this.2.2.2.1
-    have hb1 : u ≠ 0 := fun h => hbB'' (by rw [h, telG_zero_idx]; exact B''.one_mem)
+    have hb1 : u ≠ 0 := fun h => hbB'' (by rw [h, CFSG.Quasithin.M12AmalAut.tel_zero]; exact B''.one_mem)
     have hb2 : telMul u u = 0 := by
       have hsq : telG u * telG u = 1 := by
         rw [← pow_two]
         exact hel.2 _ hbB
-      rw [telG_mul hu128 hu128, ← telG_zero_idx] at hsq
+      rw [telG_mul hu128 hu128, ← CFSG.Quasithin.M12AmalAut.tel_zero] at hsq
       exact telG_inj_idx (telMul_chk u hu128 u hu128).1 (by norm_num) hsq
     have huinv : u ∈ invIdx := (invIdx_chk u hu128).1 ⟨hb1, hb2⟩
     have hunot : u ∉ X' := fun hu => hbB'' ((hX' _).2 ⟨u, hu, rfl⟩)
@@ -262,23 +257,12 @@ theorem thompsonJ_T : thompsonJ autData.T = Esub := by
     exact ⟨i, hXe ▸ hi, rfl⟩
   · exact le_iSup₂_of_le Esub hEmax le_rfl
 
-theorem closure_le_normalizer_of_conj' {G : Type*} [Group G] (S : Set G) (K : Subgroup G)
-    (h : ∀ s ∈ S, ∀ k ∈ K, s * k * s⁻¹ ∈ K ∧ s⁻¹ * k * s ∈ K) :
-    Subgroup.closure S ≤ Subgroup.normalizer (K : Set G) := by
-  refine (Subgroup.closure_le _).2 fun s hs => ?_
-  rw [SetLike.mem_coe, Subgroup.mem_normalizer_iff]
-  intro k
-  refine ⟨fun hk => (h s hs k hk).1, fun hk => ?_⟩
-  have := (h s hs _ hk).2
-  have e : s⁻¹ * (s * k * s⁻¹) * s = k := by group
-  rwa [e] at this
-
 theorem B_le_normalizer_idx {L : List ℕ} {h0 : 0 ∈ L} {hlt : ∀ i ∈ L, i < 128}
     {hmul : ∀ i ∈ L, ∀ j ∈ L, telMul i j ∈ L} {hinv : ∀ i ∈ L, telInv i ∈ L} (hN : NormOK L) :
     autData.B ≤ Subgroup.normalizer
       (idxSubgroup L h0 hlt hmul hinv : Set AutG) := by
   show Subgroup.closure ({genG 0, genG 1, genG 2, genG 4} : Set AutG) ≤ _
-  refine closure_le_normalizer_of_conj' _ _ ?_
+  refine closure_le_normalizer_of_conj _ _ ?_
   intro s hs k hk
   obtain ⟨j, hj, rfl⟩ := hk
   have hj128 := hlt j hj
@@ -401,7 +385,7 @@ theorem autConcl_model : AutConcl autData.A autData.B := by
     have hi128 := rIdx_chk.2.2.1 i hi
     have hsq : telMul i i = 0 := by
       have : telG i * telG i = 1 := by rw [← pow_two]; exact hr2
-      rw [telG_mul hi128 hi128, ← telG_zero_idx] at this
+      rw [telG_mul hi128 hi128, ← CFSG.Quasithin.M12AmalAut.tel_zero] at this
       exact telG_inj_idx (telMul_chk i hi128 i hi128).1 (by norm_num) this
     rcases rInv_chk i hi hsq with rfl | hinv
     · refine ⟨telG 0, ?_, Relation.ReflTransGen.refl⟩

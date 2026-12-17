@@ -21,7 +21,7 @@ omit [Finite X] in
 theorem uc22ine229_exists_torus_of_isL2 {n : ℕ} (h : IsL2 X n) :
     ∃ H : Subgroup X, (∀ x ∈ H, ∀ y ∈ H, x * y = y * x) ∧ Nat.card H = 2 ^ n - 1 := by
   obtain ⟨-, K, hKf, hKfin, hK, ⟨e₁⟩⟩ := LieModel.statedClassicalModel h (by decide)
-  have : CharP K 2 := uc22pwlie_charP_two hK
+  have : CharP K 2 := HardMathSupport.Solomon.Coordinator.YS08.LieQ.charP_two_of_card_two_pow' hK
   let e₀ : X ≃* SL(2, K) := e₁.trans
     ((CFSG.Assembly.LowTwoRank.projectiveSpecialLinearGroupEquivStatedProj 2 K).symm.trans
       (CFSG.Timmesfeld.RankOne.psl2EquivSL2 K))

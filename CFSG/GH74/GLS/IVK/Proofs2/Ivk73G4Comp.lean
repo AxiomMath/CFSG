@@ -1,6 +1,8 @@
 module
 
 public import CFSG.GH74.GLS.IVK.Proofs2.Ivk73G4Fixed
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.GH74.GLS.Basic
 
 public section
 
@@ -10,17 +12,6 @@ open Subgroup CFSG CFSG.ABGLocalTools Blueprint
 open CFSG.ComponentClassification.OuterAutomorphisms (inner Outer)
 
 variable {N : Type} [Group N] [Finite N] {L K Q : Subgroup N}
-
-omit [Finite N] in
-theorem subgroupOf_centralizer_inf_eq (u : N) (hu : u ∈ L) :
-    (centralizer ({u} : Set N) ⊓ L).subgroupOf L = centralizer ({(⟨u, hu⟩ : ↥L)} : Set ↥L) := by
-  ext x
-  simp only [Subgroup.mem_subgroupOf, Subgroup.mem_inf, Subgroup.mem_centralizer_singleton_iff]
-  constructor
-  · rintro ⟨h1, -⟩
-    exact Subtype.ext h1
-  · intro h1
-    exact ⟨congrArg Subtype.val h1, x.2⟩
 
 theorem Ivk73Cfg.false_of_comp_mem
     (h : Ivk73Cfg N L K Q)
@@ -42,7 +33,7 @@ theorem Ivk73Cfg.false_of_comp_mem
   have hterm := h.terminal u hu2 huC
   have hKM : K ≤ centralizer ({u} : Set N) ⊓ L := le_inf hterm.1 h.K_le
   have hM : IsCompIn (centralizer ({u} : Set N) ⊓ L) K :=
-    LU.Local.isCompIn_mono' hterm hKM inf_le_left
+    E2.isCompIn_mono hterm hKM inf_le_left
   have hB : IsCompIn (centralizer ({y} : Set ↥L)) (K.subgroupOf L) := by
     rw [← subgroupOf_centralizer_inf_eq u huL]
     exact ⟨Subgroup.subgroupOf_mono L hKM,

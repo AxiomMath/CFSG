@@ -3,6 +3,7 @@ module
 public import CFSG.Quasithin.EmptyFaithful.Stellmacher.CriticalDistanceGeometry.S3Vertex
 public import CFSG.Quasithin.EmptyFaithful.Stellmacher.CriticalDistanceGeometry.CritPairs
 public import CFSG.Quasithin.EmptyFaithful.Stellmacher.CriticalDistanceGeometry.Statements
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -30,14 +31,6 @@ theorem le_normalizer_sup_of_conj {X A B : Subgroup G}
   refine Subgroup.mem_normalizer_iff.mpr fun w => ⟨key x hx w, fun hw => ?_⟩
   have := key x⁻¹ (X.inv_mem hx) _ hw
   simpa [mul_assoc] using this
-
-omit [Finite G] in
-theorem le_normalizer_sup_of_le_normalizer {X A B : Subgroup G}
-    (hA : X ≤ Subgroup.normalizer (A : Set G)) (hB : X ≤ Subgroup.normalizer (B : Set G)) :
-    X ≤ Subgroup.normalizer ((A ⊔ B : Subgroup G) : Set G) :=
-  le_normalizer_sup_of_conj
-    (fun _ hx a ha => Subgroup.mem_sup_left ((Subgroup.mem_normalizer_iff.mp (hA hx) a).mp ha))
-    (fun _ hx b hb => Subgroup.mem_sup_right ((Subgroup.mem_normalizer_iff.mp (hB hx) b).mp hb))
 
 omit [Finite G] in
 theorem mem_normalizer_sup_of_decomp {A B Q : Subgroup G} {z : G}
@@ -128,7 +121,7 @@ theorem hss31At_of_hss27S3 (hA : F53Amalgam H M S) (h27 : Hss27S3At H M) : Hss31
     mem_normalizer_sup_of_decomp (stab_le_normalizer_Zv hA α (hZα'G hz))
       (Zv_le_centerOf_Qv hA α' hz).2 hdec
   have hN2 : stab α ⊓ stab μ ≤ Subgroup.normalizer ((Zv α ⊔ Zv μ : Subgroup G) : Set G) :=
-    le_normalizer_sup_of_le_normalizer
+    H13.Ch4.CentK.le_normalizer_sup_centKU5
       (inf_le_left.trans (stab_le_normalizer_Zv hA α))
       (inf_le_right.trans (stab_le_normalizer_Zv hA μ))
   have hstab : Zv α' ⊔ (stab α ⊓ stab μ) = stab α :=

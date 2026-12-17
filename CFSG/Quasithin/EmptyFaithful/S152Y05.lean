@@ -1,6 +1,7 @@
 module
 
 public import CFSG.GroupTheory.OddInversion
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
 
 public section
 
@@ -10,17 +11,6 @@ open CFSG.OddInversion
 open scoped commutatorElement Pointwise
 
 variable {A : Type*} [Group A]
-
-theorem eq_one_of_sq_eq_one_of_odd_card {H : Type*} [Group H] [Finite H] (hH : Odd (Nat.card H))
-    {g : H} (hg : g ^ 2 = 1) : g = 1 := by
-  have h1 : orderOf g ∣ 2 := orderOf_dvd_of_pow_eq_one hg
-  have h2 : Odd (orderOf g) := Odd.of_dvd_nat hH (orderOf_dvd_natCard g)
-  have : orderOf g = 1 := by
-    rcases (Nat.dvd_prime Nat.prime_two).mp h1 with h | h
-    · exact h
-    · rw [h] at h2
-      exact absurd h2 (by decide)
-  exact orderOf_eq_one_iff.mp this
 
 theorem eq_of_inverted_of_quot_mem {Y K : Subgroup A} (hY : Odd (Nat.card Y)) {r j₁ j₂ : A}
     (hj₁ : j₁ ∈ Y) (hj₂ : j₂ ∈ Y) (h₁ : r * j₁ * r⁻¹ = j₁⁻¹) (h₂ : r * j₂ * r⁻¹ = j₂⁻¹)
@@ -101,7 +91,7 @@ theorem commutator_le_closure_inverted (π : A →* B) {X R Y : Subgroup A} {r :
       simpa [sq] using h1
     have : Finite ↥(Y.map π) :=
       Nat.finite_of_card_ne_zero (fun h => by rw [h] at hπodd; exact Nat.not_odd_zero hπodd)
-    have := eq_one_of_sq_eq_one_of_odd_card hπodd h2
+    have := square_one_eq_one_of_odd_card hπodd h2
     exact congrArg Subtype.val this
   have hjρ : ρ * j * ρ⁻¹ ∈ J := by
     refine ⟨(Subgroup.mem_normalizer_iff.mp (hRY hρ) j).mp hjY, ?_⟩

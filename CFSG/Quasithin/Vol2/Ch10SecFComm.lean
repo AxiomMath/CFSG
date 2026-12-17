@@ -2,6 +2,10 @@ module
 
 public import CFSG.Quasithin.Vol2.Ch10SecFX
 public import CFSG.Quasithin.Vol2.Ch10SecEE3V
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Shared.Mathlib.FieldTheory.Normal.Defs_2
 
 public section
 
@@ -9,10 +13,6 @@ namespace CFSG.Quasithin.Vol2.Ch10.SecF
 
 open CFSG.Open CFSG.Quasithin CFSG.Quasithin.H13 CFSG.QuasithinUnique
 open scoped IsMulCommutative
-
-theorem alternatingGroup_five_center : ∀ g : alternatingGroup (Fin 5),
-    (∀ h : alternatingGroup (Fin 5), g * h = h * g) → g = 1 := by
-  decide +kernel
 
 theorem card_evenWeight_five : Nat.card (evenWeight 5) = 16 := by
   classical
@@ -69,16 +69,6 @@ theorem card_center_le_two (h113 : ASInputs.AS_C_1_13) (hyp : Hyp10 G T L I)
     norm_num
   · omega
 
-omit [Finite G] in
-theorem le_normalizer_inf_of_le {A B C : Subgroup G} (hA : C ≤ Subgroup.normalizer (A : Set G))
-    (hB : C ≤ Subgroup.normalizer (B : Set G)) :
-    C ≤ Subgroup.normalizer ((A ⊓ B : Subgroup G) : Set G) := by
-  intro g hg
-  rw [Subgroup.mem_normalizer_iff]
-  intro x
-  rw [Subgroup.mem_inf, Subgroup.mem_inf, Subgroup.mem_normalizer_iff.mp (hA hg) x,
-    Subgroup.mem_normalizer_iff.mp (hB hg) x]
-
 theorem le_normalizer_conjugate (hyp : Hyp10 G T L I) {t : G} (ht : t ∈ T) :
     L ≤ Subgroup.normalizer (CFSG.conjugate L t : Set G) :=
   (SecA.le_fsuL0 T L).trans (SecA.fsuL0_le_normalizer_conjugate hyp.fsu.maximal.1
@@ -93,9 +83,9 @@ theorem fsuUL_inf_conjugate_L_eq_bot (h113 : ASInputs.AS_C_1_13) (hyp : Hyp10 G 
     rw [blockZ, hU]
     exact fsuUL_inf_centralizer_eq_bot h2
   have hLU : L ≤ Subgroup.normalizer (fsuUL T L I : Set G) :=
-    SecA.le_normalizer_commutator ((SecA.le_fsuL0 T L).trans
+    A5.le_normalizer_commutator ((SecA.le_fsuL0 T L).trans
       (SecA.fsuL0_le_normalizer_fsuVM T L I)) Subgroup.le_normalizer
-  have hLW := le_normalizer_inf_of_le hLU (le_normalizer_conjugate hyp ht)
+  have hLW := le_normalizer_inf_of hLU (le_normalizer_conjugate hyp ht)
   rcases hb.1.2.2.2.2.2 _ (hZ ▸ bot_le) (hU ▸ inf_le_left) hLW with h | h
   · rwa [hZ] at h
   · exfalso
@@ -106,14 +96,14 @@ theorem fsuUL_inf_conjugate_L_eq_bot (h113 : ASInputs.AS_C_1_13) (hyp : Hyp10 G 
     have hmapC : ∀ v ∈ fsuUL T L I, ∀ l ∈ L, l * (t * v * t⁻¹) = t * v * t⁻¹ * l := by
       intro v hv l hl
       have hl' : t⁻¹ * l * t ∈ CFSG.conjugate L t := by
-        rw [mem_conjugate_iff']
+        rw [ASVolI.ChIJK.burnsideI2BN_mem_conjugate]
         simpa [mul_assoc] using hl
       have hc := Subgroup.mem_centralizer_iff.mp (hVC hv) _ hl'
       calc l * (t * v * t⁻¹) = t * ((t⁻¹ * l * t) * v) * t⁻¹ := by group
         _ = t * (v * (t⁻¹ * l * t)) * t⁻¹ := by rw [hc]
         _ = t * v * t⁻¹ * l := by group
     let f : ↥(fsuUL T L I) → ↥(Subgroup.center ↥L) := fun v =>
-      ⟨⟨t * v * t⁻¹, mem_conjugate_iff'.mp (hVL v.2)⟩,
+      ⟨⟨t * v * t⁻¹, ASVolI.ChIJK.burnsideI2BN_mem_conjugate.mp (hVL v.2)⟩,
         Subgroup.mem_center_iff.mpr fun g => Subtype.ext (hmapC v v.2 g g.2)⟩
     have hf : Function.Injective f := by
       intro a b hab
@@ -135,7 +125,7 @@ theorem commutator_conjugate_eq_bot (h113 : ASInputs.AS_C_1_13) (h37 : Vol2Nativ
     ⁅L, CFSG.conjugate L t⁆ = ⊥ := by
   set D := pCoreOf 2 L ⊓ pCoreOf 2 (CFSG.conjugate L t) with hD
   have hLD : L ≤ Subgroup.normalizer (D : Set G) :=
-    le_normalizer_inf_of_le (CFSG.LieType.BorelTits.le_normalizer_pCoreOf 2 L)
+    le_normalizer_inf_of (CFSG.LieType.BorelTits.le_normalizer_pCoreOf 2 L)
       ((le_normalizer_conjugate hyp ht).trans
         (CFSG.LieType.BorelTits.normalizer_le_normalizer_pCoreOf 2 _))
   have hU := (SecE.blockU_eq_fsuUL h113 hyp h2 hb).1

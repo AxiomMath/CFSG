@@ -34,7 +34,7 @@ theorem sec84CommUpper_of (h34 : Stroth34Statement) (h51 : Stroth51Statement)
   have hQn : ∀ g ∈ M, ∀ y ∈ Q, g * y * g⁻¹ ∈ Q := fun g hg y hy =>
     (Subgroup.mem_normalizer_iff.mp (hc.hyp.Q_normal.2 hg) y).mp hy
   have hQLB : Q ≤ LB M Q B := sec39_Q_le_LB
-  have hQCN : Q ≤ hc.CN t := sec8_Q_le_CN hc ht
+  have hQCN : Q ≤ hc.CN t := endgO_Q_le_CN hc ht
   have hZ0CN : Z0 ≤ hc.CN t := sec8_Z0_le_CN hc hs hZ0
   obtain ⟨r, hr⟩ := hA G M Q Z B hc n t hs
   obtain ⟨K, fK, finK, φ, u, u', hpts⟩ := sec8_exists_pts hPts hc hs hsp4 hr
@@ -199,7 +199,7 @@ theorem sec84CommUpper_of (h34 : Stroth34Statement) (h51 : Stroth51Statement)
     exact Subtype.ext (Subtype.ext h)
   have hcardY' : Nat.card ↥ρ.ker * Nat.card ↥ρ.range = Nat.card ↥Y' :=
     Subgroup.card_ker_mul_card_range ρ
-  have hcardconj : Nat.card ↥Y' = Nat.card ↥Y := CFSG.RankThree.GF2n.card_conjSubgroup ν⁻¹ Y
+  have hcardconj : Nat.card ↥Y' = Nat.card ↥Y := natCard_conjSubgroup ν⁻¹ Y
   calc Nat.card ↥Y = Nat.card ↥Y' := hcardconj.symm
     _ = Nat.card ↥ρ.ker * Nat.card ↥ρ.range := hcardY'.symm
     _ ≤ Nat.card Q * Nat.card K ^ (4 - 1) := Nat.mul_le_mul hker hcardρ

@@ -3,6 +3,7 @@ module
 public import CFSG.Milestones.ASVolI.C31.J4NP.M4TypeK
 public import CFSG.Milestones.ASVolI.C31.J4NP.VerdictCol
 public import Certificates.Certificate7953
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -62,7 +63,7 @@ theorem burnsideJ4NP_verdictW_m4_of_Y0
     (hhY : h ∈ Subgroup.centralizer (Y₀ : Set J))
     (hhW : h ∉ Subgroup.centralizer (W₀ : Set J)) : burnsideJ4NP_VerdictW W₀ := by
   have hC2 : IsPGroup 2 ↥(Subgroup.centralizer (Y₀ : Set J)) := by
-    rw [hY, burnsideJ4NP_centralizer_map_conj, burnsideJ4NP_m4_centralizer_W539 h539]
+    rw [hY, centralizer_map_conj_eq_map_centralizer, burnsideJ4NP_m4_centralizer_W539 h539]
     exact burnsideJ4NP_m4_isPGroup_K.map _
   exact burnsideJ4NP_verdictW_of_core hNY hC2 hhY hhW
 

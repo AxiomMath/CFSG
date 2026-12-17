@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.GLTheoremA.CatC.D3FAlg
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
 
 public section
 
@@ -8,11 +9,6 @@ namespace CFSG.LocalAnalysis.GLTheoremA
 
 open CFSG.Open
 open scoped Pointwise
-
-theorem d3z_map_eq_of_forall_mem {G : Type*} [Group G] [Finite G] (S : Subgroup G) (α : MulAut G)
-    (h : ∀ y ∈ S, α y ∈ S) : S.map α.toMonoidHom = S :=
-  Subgroup.eq_of_le_of_card_ge (by rintro _ ⟨y, hy, rfl⟩; exact h y hy)
-    (by rw [Subgroup.card_map_of_injective α.injective])
 
 theorem exists_stable_sylow_in {G : Type*} [Group G] [Finite G] (α : MulAut G) (hα : α ^ 3 = 1)
     (P : Subgroup G) (hPα : ∀ x ∈ P, α x ∈ P) (S₀ : Sylow 3 G) (hS₀ : (S₀ : Subgroup G) ≤ P) :

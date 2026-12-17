@@ -3,6 +3,8 @@ module
 public import CFSG.RankThree.PartTwo.Sec19.SeitzTrialityNFDefs
 public import CFSG.RankThree.PartTwo.Sec8.Item8KFacts2ProofEvenDesc
 public import CFSG.RankThree.PartTwo.Sec19.SeitzTrialityPairUnitary
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Shared.Mathlib.Algebra.Group.End
 
 public section
 
@@ -62,7 +64,7 @@ theorem outer_X_case_of_pair (hτ3 : tauAut σ ^ 3 = 1) (n : ℕ) (hn : 1 ≤ n)
   have hβx : β x = x := by
     have h1 : β * MulAut.conj x * β⁻¹ = MulAut.conj x := by
       rw [← hcomm.eq]; group
-    rw [aut_conj_conj] at h1
+    rw [Fischer.mul_conj_mul_inv] at h1
     exact conj_injective_C0 σ n hn hX hσ h1
   obtain ⟨g', hγ⟩ : ∃ g' : C0 σ,
       MulAut.conj g' * tauAut σ = β ∨ MulAut.conj g' * tauAut σ = β⁻¹ := by
@@ -71,7 +73,7 @@ theorem outer_X_case_of_pair (hτ3 : tauAut σ ^ 3 = 1) (n : ℕ) (hn : 1 ≤ n)
     · refine ⟨tauAut σ g⁻¹, Or.inr ?_⟩
       have h2 : (tauAut σ ^ 2)⁻¹ = tauAut σ :=
         inv_eq_of_mul_eq_one_right (by rw [← pow_succ]; exact hτ3)
-      rw [hβ, mul_inv_rev, h2, ← aut_conj_conj (tauAut σ) g⁻¹, map_inv]
+      rw [hβ, mul_inv_rev, h2, ← Fischer.mul_conj_mul_inv (tauAut σ) g⁻¹, map_inv]
       group
   have hγ3 : (MulAut.conj g' * tauAut σ) ^ 3 = 1 := by
     rcases hγ with h | h <;> rw [h]

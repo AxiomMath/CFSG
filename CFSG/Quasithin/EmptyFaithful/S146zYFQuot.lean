@@ -2,6 +2,9 @@ module
 
 public import CFSG.Quasithin.EmptyFaithful.S146zYCfg
 public import CFSG.Quasithin.H13.NQCoreP134Normal
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
+import CFSG.Mathlib.Topology.EMetricSpace.PairReduction
 
 public section
 
@@ -17,37 +20,6 @@ theorem injOn_mk_of_disjoint {A : Type*} [Group A] {Z K : Subgroup A} [Z.Normal]
   have h1 : x⁻¹ * y ∈ Z := QuotientGroup.eq.mp hxy
   have h2 : x⁻¹ * y ∈ K := K.mul_mem (K.inv_mem hx) hy
   exact inv_mul_eq_one.mp (Subgroup.disjoint_def.mp hd h2 h1)
-
-theorem card_map_mk_of_disjoint {A : Type*} [Group A] {Z K : Subgroup A} [Z.Normal]
-    (hd : Disjoint K Z) : Nat.card (K.map (QuotientGroup.mk' Z)) = Nat.card K := by
-  have h := Nat.card_image_of_injOn (injOn_mk_of_disjoint hd)
-  rw [← Subgroup.coe_map] at h
-  exact h
-
-theorem map_mem_normalizer {A B : Type*} [Group A] [Group B] (f : A →* B) {P : Subgroup A}
-    {t : A} (ht : t ∈ Subgroup.normalizer (P : Set A)) :
-    f t ∈ Subgroup.normalizer ((P.map f : Subgroup B) : Set B) := by
-  rw [Subgroup.mem_normalizer_iff]
-  intro y
-  constructor
-  · intro hy
-    obtain ⟨x, hx, rfl⟩ := Subgroup.mem_map.mp hy
-    exact Subgroup.mem_map.mpr
-      ⟨t * x * t⁻¹, (Subgroup.mem_normalizer_iff.mp ht x).mp hx, by simp⟩
-  · intro hy
-    obtain ⟨x, hx, hxy⟩ := Subgroup.mem_map.mp hy
-    refine Subgroup.mem_map.mpr ⟨t⁻¹ * x * t, ?_, ?_⟩
-    · simpa using (Subgroup.mem_normalizer_iff.mp (Subgroup.inv_mem _ ht) x).mp hx
-    · rw [map_mul, map_mul, map_inv, hxy]
-      group
-
-theorem mem_normalizer_comap {A B : Type*} [Group A] [Group B] (f : A →* B) {U : Subgroup B}
-    {t : A} (ht : f t ∈ Subgroup.normalizer (U : Set B)) :
-    t ∈ Subgroup.normalizer ((U.comap f : Subgroup A) : Set A) := by
-  rw [Subgroup.mem_normalizer_iff]
-  intro a
-  rw [Subgroup.mem_comap, Subgroup.mem_comap, map_mul, map_mul, map_inv]
-  exact Subgroup.mem_normalizer_iff.mp ht (f a)
 
 theorem isSylowTwoOf_map_mk {A : Type*} [Group A] {T : Subgroup A} (Z : Subgroup A) [Z.Normal]
     (hT : IsSylowTwoOf T ⊤) : IsSylowTwoOf (T.map (QuotientGroup.mk' Z)) ⊤ := by
@@ -124,7 +96,7 @@ theorem E25Config.map_mk_of_disjoint {A : Type} [Group A] {L P T : Subgroup A}
       (T.map (QuotientGroup.mk' Z)) where
   normal := h.normal.map _ (QuotientGroup.mk'_surjective Z)
   le := Subgroup.map_mono h.le
-  card := by rw [E25Quot.card_map_mk_of_disjoint hPZ, h.card]
+  card := by rw [card_map_mk_of_disjoint hPZ, h.card]
   exp := by
     intro y hy
     obtain ⟨x, hx, rfl⟩ := Subgroup.mem_map.mp hy
@@ -144,9 +116,9 @@ theorem E25Config.map_mk_of_disjoint {A : Type} [Group A] {L P T : Subgroup A}
       intro t ht
       have hπt : QuotientGroup.mk' Z t ∈ T.map (QuotientGroup.mk' Z) ⊓
           Subgroup.normalizer ((P.map (QuotientGroup.mk' Z) : Subgroup (A ⧸ Z)) : Set (A ⧸ Z)) :=
-        ⟨Subgroup.mem_map_of_mem _ ht.1, E25Quot.map_mem_normalizer _ ht.2⟩
+        ⟨Subgroup.mem_map_of_mem _ ht.1, map_mem_normalizer _ ht.2⟩
       exact Subgroup.inf_normalizer_le_normalizer_inf
-        ⟨ht.2, E25Quot.mem_normalizer_comap _ (hN hπt)⟩
+        ⟨ht.2, mem_normalizer_comap _ (hN hπt)⟩
     have hU : U = (P ⊓ U.comap (QuotientGroup.mk' Z)).map (QuotientGroup.mk' Z) := by
       apply le_antisymm
       · intro u hu
@@ -171,7 +143,7 @@ theorem E25Config.quotient_center {A : Type} [Group A] [Finite A] {L P T : Subgr
   obtain ⟨Z, hZdef⟩ : ∃ Z : Subgroup A, Z = L ⊓ Subgroup.centralizer (L : Set A) := ⟨_, rfl⟩
   have hZn : Z.Normal := by rw [hZdef]; infer_instance
   have hZcard : Nat.card Z = 1 ∨ Nat.card Z = 3 := by
-    rw [hZdef, card_inf_centralizer]
+    rw [hZdef, LocalAnalysis.UniquenessCase.PartOne.Section8.r873shp_card_inf_centralizer]
     exact hZ
   have hZ3 : ∀ z ∈ Z, z ^ 3 = 1 := E25Quot.pow_three_eq_one hZcard
   have hPZ : Disjoint P Z := by
@@ -203,7 +175,7 @@ theorem E25Config.quotient_center {A : Type} [Group A] [Finite A] {L P T : Subgr
     rwa [show c⁻¹ * (c * x * c⁻¹) * c⁻¹⁻¹ = x by group] at this
   refine ⟨c, ⟨hcT, hcN⟩, fun s hs => ?_⟩
   obtain ⟨k, hk⟩ := hcyc (QuotientGroup.mk' Z s)
-    ⟨Subgroup.mem_map_of_mem _ hs.1, E25Quot.map_mem_normalizer _ hs.2⟩
+    ⟨Subgroup.mem_map_of_mem _ hs.1, map_mem_normalizer _ hs.2⟩
   refine ⟨k, fun x hx => ?_⟩
   have hcks : c ^ k ∈ Subgroup.normalizer (P : Set A) := Subgroup.pow_mem _ hcN k
   refine hinj ?_ ?_ ?_

@@ -17,6 +17,9 @@ public import CFSG.Certificates.Kernel.SporSch.RuZWitSound
 public import CFSG.Quasithin.Vol2.KGFactC31RuBaseBase
 import CFSG.Certificates.Kernel.Spor.PackFld
 import CFSG.Certificates.Kernel.SporSch.MathieuBTSplit
+import CFSG.Mathlib.Data.Bool.Basic
+import Certificates.Kernel.SporSch.Ru.I2250F
+import CFSG.Shared.Init.Data.Nat.Package
 
 public section
 
@@ -29,27 +32,11 @@ open CFSG.KC.Enum CFSG.KS CFSG.KS.Raw CFSG.KS.Ru2250 CFSG.KS.Ru2255 CFSG.Sporadi
   CFSG.Sporadic.Schreier CertificateChecks.KernelSporSch CertificateChecks.KernelSporSch.RuG
   Finset
 
-theorem beq_nat (x y : Nat) : (x == y) = Nat.beq x y := by
-  cases e : Nat.beq x y
-  · simp only [beq_eq_false_iff_ne]
-    exact fun h => absurd (Nat.beq_eq.mpr h) (by simp [e])
-  · exact beq_iff_eq.mpr (Nat.eq_of_beq_eq_true e)
-
-theorem prep_of {a : Array Nat} {P : Nat} {g : Equiv.Perm (Fin 4060)} (ha : a = unpack 4060 12 P)
-    (h : Rep 4060 a g) : Orb.PRep 4060 12 P g := fun x => by
-  rw [← Orb.unpack_get x.2, ← ha]
-  exact h x
-
-theorem hPL : ∀ j, 1 ≤ j → j < 593775 →
-    ruTreePar[j]! = RuTree.plK j / 16 ∧ ruTreeLab[j]! = RuTree.plK j % 16 := fun j h1 h2 => by
-  rw [treePar_get h1 h2, treeLab_get h1 h2]
-  exact RuTree.pl_spec h1 h2
-
 theorem jOf_lt {k : Nat} (hk : k < 19) : jOf k < 593775 := by
   interval_cases k <;> decide
 
 theorem g_prep {k : Nat} (hk : k < 19) : Orb.PRep 4060 12 (gT (jOf k)) (ruTElt 64 (jOf k)) :=
-  pw_prep hPL (prep_of a0_eq rep_ruA0) (prep_of a1_eq rep_ruA1) 64 _ (jOf_lt hk)
+  pw_prep RuI.hPL (RuI.prep_of a0_eq rep_ruA0) (RuI.prep_of a1_eq rep_ruA1) 64 _ (jOf_lt hk)
 
 theorem rep_parts {k : Nat} (hk : k < 19) :
     conjK 4060 12 (mask 12) (gT (jOf k)) (TK k) Z = true ∧
@@ -60,11 +47,11 @@ theorem rep_parts {k : Nat} (hk : k < 19) :
   exact (bAnd_iff _ _).1 h
 
 theorem tk_prep {k : Nat} (hk : k < 19) : Orb.PRep 4060 12 (TK k) (ruTZ (jOf k)) :=
-  conjK_sound (g_prep hk) (prep_of z_eq rep_ruZ) (rep_parts hk).1
+  conjK_sound (g_prep hk) (RuI.prep_of z_eq rep_ruZ) (rep_parts hk).1
 
 theorem ag_prep {k : Nat} (hk : k < 19) : Orb.PRep 4060 12 (AG k)
     ((ruTElt 64 (jOf k))⁻¹ * ruA0 * ruTElt 64 (jOf k)) :=
-  conjRK_sound (g_prep hk) (prep_of a0_eq rep_ruA0) (rep_parts hk).2
+  conjRK_sound (g_prep hk) (RuI.prep_of a0_eq rep_ruA0) (rep_parts hk).2
 
 theorem tk_get {k : Nat} (hk : k < 19) {x : Nat} (hx : x < 4060) :
     (ruRepZA k)[x]! = pg 12 (mask 12) (TK k) x := by
@@ -87,8 +74,8 @@ theorem comm_eq' {T0 T1 X : Nat} {t : Array Nat} (h0 : ∀ x < 4060, pg 12 (mask
     ruCommTest (compA 4060 (unpack 4060 12 T0) (unpack 4060 12 T1)) t =
       cmK 4060 12 (mask 12) T0 T1 X := by
   unfold ruCommTest cmK
-  refine allLt_eq_allN fun x hx => ?_
-  rw [ht x hx, comp_get h1 (hX x hx), comp_get h1 hx, ht _ (tv_lt h0 h1 hx), beq_nat]
+  refine KernelU6.Sec3.allLt_congrN fun x hx => ?_
+  rw [ht x hx, comp_get h1 (hX x hx), comp_get h1 hx, ht _ (tv_lt h0 h1 hx), CFSG.KC.NatBuckets.beqN]
 
 theorem centAll : ∀ k < 19, centOK k = true := by
   intro k hk
@@ -141,12 +128,12 @@ theorem ord_eq {k : Nat} (hk : k < 19) :
     ruOrd14 (compA 4060 ruA0A (ruRepZA k)) = ord14Exp.getD k false := by
   have hf : ∀ x : Fin 4060, atK k x = (ruA0 * ruTZ (jOf k)) x := fun x => by
     unfold atK
-    rw [tk_prep hk x, prep_of a0_eq rep_ruA0, Equiv.Perm.mul_apply]
+    rw [tk_prep hk x, RuI.prep_of a0_eq rep_ruA0, Equiv.Perm.mul_apply]
   have hr : Rep 4060 (ruRepZA k) (ruTZ (jOf k)) := rep_ruTZ _
   have e : ruOrd14 (compA 4060 ruA0A (ruRepZA k)) = ordK (atK k) := by
     apply Bool.eq_iff_iff.mpr
     rw [ord14_iff (rep_compA rep_ruA0 hr),
-      ordK_iff (by norm_num) baseP hf (ruP.mul_mem ruA0_mem (ruTZ_memP _))]
+      ordK_iff (by norm_num) baseP hf (ruP.mul_mem CFSG.EvenSporadicStandard.Induction.TMemRu.tmA0_mem (ruTZ_memP _))]
   have h := allN_spec ord k hk
   unfold ordOK at h
   rw [e]
@@ -161,10 +148,6 @@ theorem ords : (List.range 19).map (fun k => ruOrd14 (compA 4060 ruA0A (ruRepZA 
   simp only [List.length_map, List.length_range] at h1
   rw [List.getElem_map, List.getElem_range, ord_eq h1]
   interval_cases i <;> rfl
-
-theorem cC0' : rcnt (RuCS.LR 0) = 1920 := Nat.eq_of_beq_eq_true RuCNF.cC0
-theorem cC1' : rcnt (RuCS.LR 1) = 64 := Nat.eq_of_beq_eq_true RuCNF.cC1
-theorem cC2' : rcnt (RuCS.LR 2) = 2 := Nat.eq_of_beq_eq_true RuCNF.cC2
 
 theorem blkAll : ∀ f < 4, ∀ q < 30, blkC (Nat.add (Nat.mul 30 f) q) = true := by
   intro f hf q hq
@@ -185,7 +168,7 @@ theorem countC_of {f : Nat} (hf : f < 4) {p : Array Nat → Bool}
     count3 4060 ruLevC p = totC f := by
   have e : (1920 : Nat) = 64 * 30 := rfl
   rw [show ruLevC = rawLevels 4060 (ruField4060 1) (ruBaseArr 4060 ruCBase) from rfl,
-    count3_eq RuCNF.bindsC RuCS.head RuCS.hl (le_refl 3) (P := pC f) hP, cC0', cC1', cC2', e,
+    count3_eq RuCNF.bindsC RuCS.head RuCS.hl (le_refl 3) (P := pC f) hP, KernelMisc.RuBigZ.c0R, KernelMisc.RuBigZ.c1R, KernelMisc.RuBigZ.c2R, e,
     cnt3K_blocks, tot_eq]
   refine sum_congr rfl fun q hq => ?_
   have hq' := mem_range.mp hq
@@ -325,7 +308,7 @@ theorem fibC {f : Nat} (hf1 : 1 ≤ f) (hf : f < 4) {a b c : Nat} (ha : a < rcnt
     apply Bool.eq_iff_iff.mpr
     rw [fibTest_iff (rep_ruTElt 64 _) (rep_ruTEltInv 64 _) hR, fib_iff,
       fibK_iff (by norm_num) baseP (ag_prep hk) hR'
-        (ruP.mul_mem (ruP.mul_mem (ruP.inv_mem (ruTElt_mem 64 _)) ruA0_mem) (ruTElt_mem 64 _)) hRm]
+        (ruP.mul_mem (ruP.mul_mem (ruP.inv_mem (ruTElt_mem 64 _)) CFSG.EvenSporadicStandard.Induction.TMemRu.tmA0_mem) (ruTElt_mem 64 _)) hRm]
     rfl
 
 theorem fib_count {f : Nat} (hf1 : 1 ≤ f) (hf : f < 4) : ruFibCount (fRep f) = totC f := by

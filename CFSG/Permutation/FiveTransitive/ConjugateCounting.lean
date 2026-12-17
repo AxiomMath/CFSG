@@ -78,18 +78,18 @@ theorem card_remainder {X : Type*} [Finite X] {α β : X} (hαβ : α ≠ β) :
 
 theorem card_moved_remainder {X : Type*} [Fintype X] [DecidableEq X]
     (u : Perm X) {α β : X} (huα : u α = α) (huβ : u β ≠ β) :
-    Nat.card {a : Remainder α β // u a.val ≠ a.val} = u.support.card - 1 := by
+    Nat.card {a : Remainder α β // u a.val ≠ a.val} = u.supportFinset.card - 1 := by
   classical
-  have hα : α ∉ u.support := by simpa using huα
-  have hβ : β ∈ u.support := Perm.mem_support.mpr huβ
-  let E : {a : Remainder α β // u a.val ≠ a.val} ≃ ↥(u.support.erase β) :=
+  have hα : α ∉ u.supportFinset := by simpa using huα
+  have hβ : β ∈ u.supportFinset := Perm.mem_supportFinset_iff.mpr huβ
+  let E : {a : Remainder α β // u a.val ≠ a.val} ≃ ↥(u.supportFinset.erase β) :=
     { toFun := fun a => ⟨a.val.val, Finset.mem_erase.mpr
-        ⟨remainder_ne_right a.val, Perm.mem_support.mpr a.property⟩⟩
+        ⟨remainder_ne_right a.val, Perm.mem_supportFinset_iff.mpr a.property⟩⟩
       invFun := fun a => ⟨⟨a.val, by
         have ha := Finset.mem_erase.mp a.property
         simp only [Set.mem_compl_iff, Set.mem_insert_iff, Set.mem_singleton_iff, not_or]
         exact ⟨fun he => hα (he ▸ ha.2), ha.1⟩⟩,
-        Perm.mem_support.mp (Finset.mem_erase.mp a.property).2⟩
+        Perm.mem_supportFinset_iff.mp (Finset.mem_erase.mp a.property).2⟩
       left_inv := fun _ => rfl
       right_inv := fun _ => rfl }
   rw [Nat.card_congr E, Nat.card_eq_fintype_card, Fintype.card_coe,
@@ -98,10 +98,10 @@ theorem card_moved_remainder {X : Type*} [Fintype X] [DecidableEq X]
 private theorem card_fixed_remainder {X : Type*} [Fintype X] [DecidableEq X]
     (u : Perm X) {α β : X} (huα : u α = α) (huβ : u β ≠ β) :
     Nat.card {a : Remainder α β // u a.val = a.val} =
-      Fintype.card X - u.support.card - 1 := by
+      Fintype.card X - u.supportFinset.card - 1 := by
   classical
-  have hα : α ∈ u.supportᶜ := by simpa using huα
-  let E : {a : Remainder α β // u a.val = a.val} ≃ ↥(u.supportᶜ.erase α) :=
+  have hα : α ∈ u.supportFinsetᶜ := by simpa using huα
+  let E : {a : Remainder α β // u a.val = a.val} ≃ ↥(u.supportFinsetᶜ.erase α) :=
     { toFun := fun a => ⟨a.val.val, Finset.mem_erase.mpr
         ⟨remainder_ne_left a.val, by simpa using a.property⟩⟩
       invFun := fun a => ⟨⟨a.val, by
@@ -143,7 +143,7 @@ theorem card_fixed_moved_pairs {X : Type*} [Fintype X] [DecidableEq X]
     (u : Perm X) {α β : X} (huα : u α = α) (huβ : u β ≠ β) :
     Nat.card {e : Fin 2 ↪ Remainder α β //
       u (e 0).val = (e 0).val ∧ u (e 1).val ≠ (e 1).val} =
-      (Fintype.card X - u.support.card - 1) * (u.support.card - 1) := by
+      (Fintype.card X - u.supportFinset.card - 1) * (u.supportFinset.card - 1) := by
   rw [card_embedding_pair_pred (fun a : Remainder α β => u a.val = a.val)
     (fun a : Remainder α β => u a.val ≠ a.val) (fun a ha hb => hb ha),
     card_fixed_remainder u huα huβ, card_moved_remainder u huα huβ]
@@ -151,19 +151,19 @@ theorem card_fixed_moved_pairs {X : Type*} [Fintype X] [DecidableEq X]
 theorem card_directed_pairs {X : Type*} [Fintype X] [DecidableEq X]
     (u : Perm X) {α β : X} (huα : u α = α) (huβ : u β ≠ β) :
     Nat.card {e : Fin 2 ↪ Remainder α β // u (e 0).val = (e 1).val} =
-      u.support.card - 2 := by
+      u.supportFinset.card - 2 := by
   classical
-  have hα : α ∉ u.support := by simpa using huα
-  have hβ : β ∈ u.support := Perm.mem_support.mpr huβ
-  have hpreβ : u.symm β ∈ u.support := by
-    rw [Perm.mem_support]
+  have hα : α ∉ u.supportFinset := by simpa using huα
+  have hβ : β ∈ u.supportFinset := Perm.mem_supportFinset_iff.mpr huβ
+  have hpreβ : u.symm β ∈ u.supportFinset := by
+    rw [Perm.mem_supportFinset_iff]
     intro he
     have he' : β = u.symm β := (u.apply_symm_apply β).symm.trans he
     exact huβ ((congrArg u he').trans (u.apply_symm_apply β))
   have hpre_ne : u.symm β ≠ β := by
     intro he
     exact huβ ((congrArg u he).symm.trans (u.apply_symm_apply β))
-  let S := (u.support.erase β).erase (u.symm β)
+  let S := (u.supportFinset.erase β).erase (u.symm β)
   let f : {e : Fin 2 ↪ Remainder α β // u (e 0).val = (e 1).val} → S := fun e =>
     ⟨(e.val 0).val, by
       have hne : u (e.val 0).val ≠ (e.val 0).val := by
@@ -172,7 +172,7 @@ theorem card_directed_pairs {X : Type*} [Fintype X] [DecidableEq X]
         have : (0 : Fin 2) = 1 := e.val.injective he01
         exact Fin.zero_ne_one this
       apply Finset.mem_erase.mpr
-      refine ⟨?_, Finset.mem_erase.mpr ⟨remainder_ne_right (e.val 0), Perm.mem_support.mpr hne⟩⟩
+      refine ⟨?_, Finset.mem_erase.mpr ⟨remainder_ne_right (e.val 0), Perm.mem_supportFinset_iff.mpr hne⟩⟩
       intro he
       have hu0 : u (e.val 0).val = β := by rw [he]; exact u.apply_symm_apply β
       exact remainder_ne_right (e.val 1) (e.property.symm.trans hu0)⟩
@@ -199,7 +199,7 @@ theorem card_directed_pairs {X : Type*} [Fintype X] [DecidableEq X]
       let a₁ : Remainder α β := ⟨u a.val, by simp [huaα, huaβ]⟩
       have hne : a₀ ≠ a₁ := by
         intro he
-        exact (Perm.mem_support.mp has.2) (congrArg Subtype.val he).symm
+        exact (Perm.mem_supportFinset_iff.mp has.2) (congrArg Subtype.val he).symm
       let e : Fin 2 ↪ Remainder α β := ⟨![a₀, a₁], by
         intro i j hij
         fin_cases i <;> fin_cases j

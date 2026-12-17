@@ -40,9 +40,9 @@ theorem exists_cubic_of_conj_elt_on (α : Root τ) (M : (Module.End K (RootModul
       s * σ t * F.D K α 1 (Finsupp.single b 1) a := by
     ring
   rw [e', ← e, RootOperatorFamily.elt, Finset.mul_sum, Finset.sum_mul, LinearMap.sum_apply,
-    Finsupp.finsetSum_apply]
+    sum_apply]
   simp only [Finset.sum_range_succ, Finset.sum_range_zero, mul_smul_comm, smul_mul_assoc,
-    LinearMap.smul_apply, Finsupp.smul_apply, smul_eq_mul]
+    LinearMap.smul_apply, smul_apply, smul_eq_mul]
   have h0 := hM0
   simp only [hMk] at h0
   rw [h0]
@@ -87,8 +87,8 @@ theorem exists_pow_mul_pow_of_conj_pair (α β : Root τ) (hαβ : β.1 ≠ α.1
       s₁ * σ t * F.D K α 1 (Finsupp.single b 1) a := by ring
   rw [e', ← e]
   simp only [RootOperatorFamily.elt, Finset.sum_mul, Finset.mul_sum, LinearMap.sum_apply,
-    Finsupp.finsetSum_apply, smul_mul_assoc, mul_smul_comm, LinearMap.smul_apply,
-    Finsupp.smul_apply, smul_eq_mul, hE]
+    sum_apply, smul_mul_assoc, mul_smul_comm, LinearMap.smul_apply,
+    smul_apply, smul_eq_mul, hE]
   rw [Finset.sum_comm]
   refine Finset.sum_congr rfl fun k _ => Finset.sum_congr rfl fun l _ => ?_
   rw [mul_pow, mul_pow]

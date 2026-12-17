@@ -20,7 +20,6 @@ import CFSG.CharacterTheory.Semidihedral.Principal.LargePrimeTorusSylowCentraliz
 import CFSG.CharacterTheory.Semidihedral.Principal.PrimeTorusBlockAlignment
 import CFSG.CharacterTheory.Wreathed.FourPointInvolutionHexagon
 import CFSG.CharacterTheory.Wreathed.OrderThirtyTwoWreathFusion
-import CFSG.ClassicalGroups
 import CFSG.Combinatorics.AperiodicCentralInvolution
 import CFSG.Combinatorics.AperiodicFiveOfSix
 import CFSG.Combinatorics.AperiodicOppositeComponents
@@ -37,11 +36,8 @@ import CFSG.LocalAnalysis.QuasithinUnique.Constrained.DoubleA3.Basic
 import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.SL2ModulesBorel
 import CFSG.LocalAnalysis.RankThreeUC.AGL81CNineTenCF
 import CFSG.Open.SplitBNPair
-import CFSG.Permutation.UnitaryThreeRecognition.Model
 import CFSG.Quasithin.Background.C124B51Hyp
 import CFSG.Quasithin.Background.C1GNC124
-import CFSG.Quasithin.Background.D2
-import CFSG.Quasithin.Background.E3
 import CFSG.Quasithin.Background.E3OffenderB
 import CFSG.Quasithin.Background.E3Uniq
 import CFSG.Quasithin.Background.E4Solv
@@ -79,7 +75,6 @@ import CFSG.Quasithin.Vol2.Ch10StatementsInputsAS2
 import CFSG.Quasithin.Vol2.Ch10StatementsInputsAS3
 import CFSG.Quasithin.Vol2.Ch11SecAFacts
 import CFSG.Quasithin.Vol2.Ch11SecAVi2
-import CFSG.Quasithin.Vol2.Ch11SecD552
 import CFSG.Quasithin.Vol2.Ch11SecD556C
 import CFSG.Quasithin.Vol2.Ch11StatementsF
 import CFSG.Quasithin.Vol2.Ch11StatementsInputsAS
@@ -90,11 +85,10 @@ import CFSG.Quasithin.Vol2.Ch3Sec3StatementsB
 import CFSG.Quasithin.Vol2.Ch4Sec2Lem424N
 import CFSG.Sporadic.Schreier.J4SProfileNode
 import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.PSL2NormalizedRootSylowCount
-import CFSG.Timmesfeld.RankOne
 import CFSG.Timmesfeld.Transvection.Statement
 import Certificates.Kernel.J4Count.FixCE
-import Certificates.Kernel.J4Count.FixCPairBase1
-import Certificates.Kernel.J4Count.KFactsBase
+import CFSG.ClassicalGroups.SpecialLinear.InvolutionTransvectionClass
+import CFSG.ClassicalGroups.SpecialLinear.TransvectionConjugacy
 
 public section
 
@@ -105,11 +99,6 @@ open CFSG.RankThreeCoreUniqueness.Helpers
 
 variable {G : Type} [Group G] [Finite G] {M : Subgroup G} {p : ℕ} {Q H : Subgroup G} {d : ℕ}
   {L₁ L₂ L₃ : Subgroup G} {n₁ n₂ n₃ : ℕ}
-
-omit [Finite G] in
-private theorem starImg_sup {A B : Subgroup G} (hA : A ≤ H) (hB : B ≤ H) :
-    starImg p H (A ⊔ B) = starImg p H A ⊔ starImg p H B := by
-  rw [starImg, starImg, starImg, Subgroup.subgroupOf_sup hA hB, Subgroup.map_sup]
 
 omit [Finite G] in
 private theorem starImg_eq_starImg_inf (p : ℕ) (H M : Subgroup G) :
@@ -310,7 +299,7 @@ private theorem mem_of_isPComponentIn_of_eq_sup {H a b c K : Subgroup G} (hp : p
   have hcH : c ≤ H := hc.1
   have hsupstar : starImg p H (pLayerIn p H) =
       starImg p H a ⊔ starImg p H b ⊔ starImg p H c := by
-    rw [hsup, starImg_sup (sup_le haH hbH) hcH, starImg_sup haH hbH]
+    rw [hsup, starImg_sup' (sup_le haH hbH) hcH, starImg_sup' haH hbH]
   have hKcomp : CFSG.IsComponent (starImg p H K) := isComponent_starImg hK
   have hcommX : ∀ X : Subgroup G, X ∈ ({a, b, c} : Set (Subgroup G)) →
       ⁅starImg p H X, starImg p H K⁆ = ⊥ := by

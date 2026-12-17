@@ -4,6 +4,10 @@ public import CFSG.RankThree.PartTwo.Sec8.Item84PairProofSU3
 import CFSG.RankThree.PartTwo.KFacts.K72SLPiAut
 import CFSG.LocalAnalysis.StandardType.GGSixSeventeenWitSU
 import CFSG.RankThree.PartTwo.Sec6.Item65Tools
+import CFSG.Mathlib.GroupTheory.IsSubnormal
+import CFSG.Mathlib.Algebra.Ring.Parity
+import CFSG.Shared.ClassicalGroups.UnitaryFlag.GroupData
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -46,41 +50,6 @@ section ModTheta
 
 variable {G : Type} [Group G] [Finite G]
 
-theorem eq_sup_of_imageModTheta_eq_top {X K : Subgroup G} (hKX : K ≤ X)
-    (h : imageModTheta X K = ⊤) : X = K ⊔ inSubgroup (aschbacherSolvableCore 3) X := by
-  refine le_antisymm (fun x hx => ?_) (sup_le hKX (Subgroup.map_subtype_le _))
-  have hmem : QuotientGroup.mk' (aschbacherSolvableCore 3 X) ⟨x, hx⟩ ∈ imageModTheta X K := by
-    rw [h]
-    exact Subgroup.mem_top _
-  obtain ⟨k, hk, hkx⟩ := hmem
-  rw [SetLike.mem_coe, Subgroup.mem_subgroupOf] at hk
-  rw [QuotientGroup.mk'_apply, QuotientGroup.mk'_apply, QuotientGroup.eq] at hkx
-  have hx' : x = (k : G) * ((k⁻¹ * ⟨x, hx⟩ : X) : G) := by simp
-  rw [hx']
-  exact Subgroup.mul_mem _ (Subgroup.mem_sup_left hk)
-    (Subgroup.mem_sup_right ⟨_, hkx, rfl⟩)
-
-theorem card_quot_dvd_card_imageModTheta {X K : Subgroup G} (hKX : K ≤ X) :
-    Nat.card (K ⧸ aschbacherSolvableCore 3 K) ∣ Nat.card (imageModTheta X K) := by
-  obtain ⟨-, -, -, hθmax, -⟩ :=
-    solvable_prime_complement_core_characterization (H := K) Nat.prime_three
-  set ρ := Item87Proof.modThetaOnto hKX with hρ
-  have hρs : Function.Surjective ρ := Item87Proof.modThetaOnto_surjective hKX
-  have hkθ : ρ.ker ≤ aschbacherSolvableCore 3 K :=
-    hθmax _ (MonoidHom.normal_ker ρ) (Item87Proof.isSolvable_ker_modThetaOnto hKX)
-      (Item87Proof.not_three_dvd_card_ker_modThetaOnto hKX)
-  have h1 := Subgroup.card_eq_card_quotient_mul_card_subgroup ρ.ker
-  have h2 := Subgroup.card_eq_card_quotient_mul_card_subgroup (aschbacherSolvableCore 3 K)
-  rw [Nat.card_congr (QuotientGroup.quotientKerEquivOfSurjective ρ hρs).toEquiv] at h1
-  obtain ⟨t, ht⟩ := (Subgroup.card_dvd_of_le hkθ)
-  have hpos : 0 < Nat.card ρ.ker := Nat.card_pos
-  refine ⟨t, ?_⟩
-  have h3 : Nat.card (imageModTheta X K) * Nat.card ρ.ker =
-      Nat.card (K ⧸ aschbacherSolvableCore 3 K) * t * Nat.card ρ.ker := by
-    rw [← h1, h2, ht]
-    ring
-  exact Nat.eq_of_mul_eq_mul_right hpos h3
-
 end ModTheta
 
 theorem nine_dvd_two_pow_sq_sub_one (n : ℕ) : 9 ∣ (2 ^ (3 * n)) ^ 2 - 1 := by
@@ -91,14 +60,6 @@ theorem nine_dvd_two_pow_sq_sub_one (n : ℕ) : 9 ∣ (2 ^ (3 * n)) ^ 2 - 1 := b
     norm_num
   rw [e]
   exact (show (9 : ℕ) ∣ 64 - 1 by norm_num).trans h
-
-theorem center_eq_bot_of_isSimpleGroup {Q : Type*} [Group Q] [IsSimpleGroup Q]
-    (h : ∃ a b : Q, a * b ≠ b * a) : Subgroup.center Q = ⊥ := by
-  rcases (Subgroup.center Q).normal_of_characteristic.eq_bot_or_eq_top with h1 | h1
-  · exact h1
-  · exfalso
-    obtain ⟨a, b, hab⟩ := h
-    exact hab (Subgroup.mem_center_iff.mp (h1 ▸ Subgroup.mem_top a) b).symm
 
 section Fix
 
@@ -221,7 +182,7 @@ theorem pair84GammaU_of (h45 : Sec4.Item4_5) (h418 : Item418Theta) (hF : KF84Fie
     (PartOne.mem_thetaComponentsAt_iff.mp h.mem_thetaComponentsAt).1
   obtain ⟨hKmem, -, hK1⟩ := Item87Proof.residual_of_isGammaIndex h.mem_thetaComponentsAt hbΓ
   set K := inSubgroup perfectResidual (L ⊓ Subgroup.centralizer ({b} : Set G)) with hKdef
-  have hKL : K ≤ L := (Item87Proof.residual_le _).trans inf_le_left
+  have hKL : K ≤ L := (PartOne.FieldFix.inSubgroup_perfectResidual_le_self _).trans inf_le_left
   have hKX : K ≤ X := hrel.2.2.2.1
   have hKc : K ≤ Subgroup.centralizer ({c} : Set G) := hKL.trans hLc
   have hA3 : IsPGroup 3 A := fun u => ⟨1, Subtype.ext (by simpa using h3 u u.2)⟩
@@ -233,7 +194,7 @@ theorem pair84GammaU_of (h45 : Sec4.Item4_5) (h418 : Item418Theta) (hF : KF84Fie
   have hc3 : c ^ 3 = 1 := h3 c h.mem_A
   have hc3' : ∃ j : ℕ, c ^ 3 ^ j = 1 := ⟨1, by rw [pow_one]; exact hc3⟩
   set M := inSubgroup perfectResidual (X ⊓ Subgroup.centralizer ({c} : Set G)) with hMdef
-  have hMX : M ≤ X := (Item87Proof.residual_le _).trans inf_le_left
+  have hMX : M ≤ X := (PartOne.FieldFix.inSubgroup_perfectResidual_le_self _).trans inf_le_left
   have hKM : K ≤ M := KFacts.le_inSubgroup_perfectResidual (Item87Proof.isPerfect_residual _)
     (le_inf hKX hKc)
   have hKeqM : IsQuasisimple (imageModTheta X M) → K = M := by
@@ -256,7 +217,7 @@ theorem pair84GammaU_of (h45 : Sec4.Item4_5) (h418 : Item418Theta) (hF : KF84Fie
     rcases hcases with ⟨-, F, _, _, hFc, ⟨φ⟩⟩ | ⟨-, ⟨φ⟩⟩
     · have hU : UnitaryFieldData 2 (3 * n) F := ⟨Nat.prime_two, by omega, by
         rw [hFc, ← pow_mul, mul_comm]⟩
-      rw [Nat.card_congr φ.toEquiv, KFacts.card_unitarySU_three hU]
+      rw [Nat.card_congr φ.toEquiv, GH74.GLS.Stage2.Signalizer.Odd87.card_unitarySU_three hU]
       exact Dvd.dvd.mul_right (Dvd.dvd.mul_left (nine_dvd_two_pow_sq_sub_one n) _) _
     · rw [Nat.card_congr φ.toEquiv, Sec21.card_projSL_two _ (by omega)]
       exact Dvd.dvd.mul_left (nine_dvd_two_pow_sq_sub_one n) _
@@ -296,7 +257,7 @@ theorem pair84GammaU_of (h45 : Sec4.Item4_5) (h418 : Item418Theta) (hF : KF84Fie
     have hKM' := hKeqM hq
     apply hrel.2.2.2.2
     rw [← hKM'] at himg
-    exact eq_sup_of_imageModTheta_eq_top hKX himg
+    exact Item812Res7.eq_sup_of_imageModTheta_eq_top hKX himg
   have hNTL : NoThetaNormal (imageModTheta L K) := by
     rcases hcases with ⟨-, F, _, _, hFc, ⟨φ⟩⟩ | ⟨-, ⟨φ⟩⟩
     · exact Item87Proof.NoThetaNormal.of_mulEquiv φ
@@ -308,14 +269,14 @@ theorem pair84GammaU_of (h45 : Sec4.Item4_5) (h418 : Item418Theta) (hF : KF84Fie
     have hle : imageModTheta X K ≤ barCentralizer (Subgroup.zpowers c) X := by
       have h1 : imageModTheta X K ≤ imageModTheta X M := Subgroup.map_mono (fun z hz => hKM hz)
       rw [KFacts.imageModTheta_perfectResidual_centralizer_eq hcN hc3'] at h1
-      exact h1.trans (Item87Proof.residual_le _)
+      exact h1.trans (PartOne.FieldFix.inSubgroup_perfectResidual_le_self _)
     refine Dvd.dvd.trans ?_ (Subgroup.card_dvd_of_le hle)
     refine Dvd.dvd.trans ?_ (card_quot_dvd_card_imageModTheta hKX)
     rw [Nat.card_congr eKL.toEquiv]
     rcases hcases with ⟨-, F, _, _, hFc, ⟨φ⟩⟩ | ⟨-, ⟨φ⟩⟩
     · have hU : UnitaryFieldData 2 (3 * n) F := ⟨Nat.prime_two, by omega, by
         rw [hFc, ← pow_mul, mul_comm]⟩
-      rw [Nat.card_congr φ.toEquiv, KFacts.card_unitarySU_three hU]
+      rw [Nat.card_congr φ.toEquiv, GH74.GLS.Stage2.Signalizer.Odd87.card_unitarySU_three hU]
       exact Dvd.dvd.mul_right (Dvd.dvd.mul_right
         (dvd_pow (dvd_pow_self 2 (by omega)) (by norm_num)) _) _
     · rw [Nat.card_congr φ.toEquiv, Sec21.card_projSL_two _ (by omega)]
@@ -340,7 +301,7 @@ theorem pair84GammaU_of (h45 : Sec4.Item4_5) (h418 : Item418Theta) (hF : KF84Fie
           projSL 2 (GaloisField 2 m) := (φ.symm.trans eKL.symm).trans (eKX.trans eM') with hι
       have : IsSimpleGroup (projSL 2 (GaloisField 2 m)) := Sec21.isSimpleGroup_projSL_two hm2
       have hcen : Subgroup.center (projSL 2 (GaloisField 2 m)) = ⊥ := by
-        apply center_eq_bot_of_isSimpleGroup
+        apply GorensteinWalter.Helpers.center_eq_bot_of_noncommutative
         obtain ⟨-, -, u, v, huv⟩ := Item87Proof.isQuasisimple_projSL_two hm2
         obtain ⟨u', rfl⟩ := QuotientGroup.mk_surjective u
         obtain ⟨v', rfl⟩ := QuotientGroup.mk_surjective v
@@ -356,7 +317,7 @@ theorem pair84GammaU_of (h45 : Sec4.Item4_5) (h418 : Item418Theta) (hF : KF84Fie
       obtain ⟨r, hr, hcr⟩ := card_projSL_two_eq (g := m) (by omega)
       obtain ⟨s, hs, hcs⟩ := card_projSL_two_eq (g := 3 * n) (by omega)
       rw [hcr, hcs] at hc
-      exact CFSG.Timmesfeld.Orders.eq_of_two_pow_mul_odd hr hs hc
+      exact eq_of_pow_mul_odd hr hs hc
   subst hm3
   refine ⟨h.mem_A, h.ne_one, hn1, Or.inr ⟨?_, ⟨eM⟩⟩⟩
   rcases hm with hm1 | hm1

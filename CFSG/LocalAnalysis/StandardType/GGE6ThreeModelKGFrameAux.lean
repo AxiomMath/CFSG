@@ -76,33 +76,4 @@ theorem kgFrame_range_eq_hyp {L' : Type} [Group L'] {A : Subgroup (MulAut L')}
     norm_num at h36
   · exact h
 
-theorem kgFrame_conj_mem_normalizer {L' : Type} [Group L'] {A : Subgroup (MulAut L')} [Finite A]
-    (m : L') (h : ∀ a : A, ∃ b : A,
-      MulAut.conj m * (a : MulAut L') * (MulAut.conj m)⁻¹ = (b : MulAut L')) :
-    MulAut.conj m ∈ Subgroup.normalizer (A : Set (MulAut L')) := by
-  let c : MulAut L' := MulAut.conj m
-  rw [Subgroup.mem_set_normalizer_iff]
-  intro v
-  constructor
-  · intro hv
-    obtain ⟨b, hb⟩ := h ⟨v, hv⟩
-    rw [hb]
-    exact b.2
-  · intro hv
-    have hmaple : A.map (MulAut.conj c).toMonoidHom ≤ A := by
-      rintro _ ⟨w, hw, rfl⟩
-      obtain ⟨b, hb⟩ := h ⟨w, hw⟩
-      rw [show (MulAut.conj c).toMonoidHom w = c * w * c⁻¹ from MulAut.conj_apply c w, hb]
-      exact b.2
-    have hcard : Nat.card (A.map (MulAut.conj c).toMonoidHom) = Nat.card A :=
-      Subgroup.card_map_of_injective (MulAut.conj c).injective
-    have hEq : A.map (MulAut.conj c).toMonoidHom = A :=
-      Subgroup.eq_of_le_of_card_ge hmaple (le_of_eq hcard.symm)
-    have hmem : (MulAut.conj c).toMonoidHom v ∈ A.map (MulAut.conj c).toMonoidHom := by
-      rw [hEq]
-      exact hv
-    obtain ⟨u, hu, huv⟩ := Subgroup.mem_map.1 hmem
-    have huv' : u = v := (MulAut.conj c).injective huv
-    rwa [← huv']
-
 end CFSG.StandardType.E6ThreeModel

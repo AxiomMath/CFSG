@@ -56,3 +56,16 @@ instance normal_zpowers_subgroupOf_centralizer (ρ : G) :
     exact hn
 
 end CFSG.EvenSporadicStandard.TwoB
+
+end
+
+namespace CFSG.EvenSporadicStandard.TwoB
+open Subgroup
+variable {G : Type} [Group G]
+
+public theorem centPair_le_centralizer_t (z t : G) : centPair z t ≤ centralizer ({t} : Set G) := by
+  intro g hg
+  rw [mem_centralizer_iff] at hg
+  exact mem_centralizer_singleton_iff.2 (hg t (Subgroup.mem_sup_right (mem_zpowers t))).symm
+
+end CFSG.EvenSporadicStandard.TwoB

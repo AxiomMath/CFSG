@@ -153,7 +153,7 @@ theorem s168e3_strongly_seven_of_threeNat_alt_six
     (hAlt6 : UC22.IsAlt ↥(lBar V₀ V hV L) 6) :
     CFSG.RankThree.PartOne.IsStronglyPEmbedded 7 D.M := by
   have hsimple : IsSimpleGroup ↥(lBar V₀ V hV L) :=
-    s16c167_cfg2_simple_alt (by norm_num) hAlt6
+    UCK.K332Route.isSimpleGroup_of_isAlt (by norm_num) hAlt6
   have hcard : Nat.card ↥(lBar V₀ V hV L) = 360 := by
     rw [s15k_six_alt_card hAlt6 (by norm_num)]
     norm_num

@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenSeven3FourteenFst
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenSeven3FourteenZSeven
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Fourteen1
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenDefs2
+import CFSG.Shared.LocalAnalysis.UniquenessCase.UC22Defs_4
 
 public section
 
@@ -19,7 +20,7 @@ theorem s16c1614_not_five_dvd_case168_9 (D : Data G) {V₀ V L : Subgroup G}
   classical
   obtain ⟨⟨e⟩, hL3, -⟩ := h
   have : Finite (MulAut (Vtil V₀ V hV)) := MulEquiv.finite_left
-  have : IsSimpleGroup ↥(lBar V₀ V hV L) := isSimpleGroup_of_isL3 hL3
+  have : IsSimpleGroup ↥(lBar V₀ V hV L) := s168e3_isSimpleGroup_of_isL3 hL3
   have hdvd : Nat.card ↥(Mbar D.M V₀ V hV) ∣
       Nat.card ↥(fstarBar D.M V₀ V hV) * Nat.card (MulAut ↥(fstarBar D.M V₀ V hV)) :=
     s16c1614_card_dvd_fstar_subgroup _

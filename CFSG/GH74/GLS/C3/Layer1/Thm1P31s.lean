@@ -41,7 +41,7 @@ theorem exists_isElementaryAbelian_card_pRank {H : Type} [Group H] [Finite H] :
     ∃ A : Subgroup H, IsElementaryAbelian 2 ↥A ∧ Nat.card ↥A = 2 ^ pRank 2 H := by
   have hne : Set.Nonempty {r : ℕ | ∃ A : Subgroup H, IsElementaryAbelian 2 ↥A ∧
       Nat.card ↥A = 2 ^ r} :=
-    ⟨0, ⊥, Back.isElementaryAbelian_of_forall
+    ⟨0, ⊥, Stage2.Signalizer.Odd87.isElementaryAbelian_two_of_forall
       (fun u hu v hv => by rw [Subgroup.mem_bot.1 hu, Subgroup.mem_bot.1 hv])
       (fun u hu => by rw [Subgroup.mem_bot.1 hu, one_mul]), by simp⟩
   have hbdd : BddAbove {r : ℕ | ∃ A : Subgroup H, IsElementaryAbelian 2 ↥A ∧
@@ -52,18 +52,6 @@ theorem exists_isElementaryAbelian_card_pRank {H : Type} [Group H] [Finite H] :
       _ = Nat.card B := hB.symm
       _ ≤ Nat.card H := Subgroup.card_le_card_group B
   exact Nat.sSup_mem hne hbdd
-
-theorem exists_conj_le_of_isSylowOf {G : Type} [Group G] [Finite G] {P K X : Subgroup G}
-    (hP : IsSylowOf 2 P K) (hXK : X ≤ K) (hX : IsPGroup 2 ↥X) :
-    ∃ k ∈ K, ∀ y ∈ X, k⁻¹ * y * k ∈ P := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  obtain ⟨Q, rfl⟩ := hP
-  obtain ⟨Q', hQ'⟩ := (hX.comap_subtype (K := K)).exists_le_sylow
-  obtain ⟨c, rfl⟩ := MulAction.exists_smul_eq K Q Q'
-  refine ⟨c, c.2, fun y hy => ?_⟩
-  have hy' : (⟨y, hXK hy⟩ : K) ∈ ((c • Q : Sylow 2 K) : Subgroup K) := hQ' hy
-  rw [Sylow.coe_subgroup_smul, Subgroup.mem_pointwise_smul_iff_inv_smul_mem] at hy'
-  exact ⟨_, hy', by simp [MulAut.inv_apply]⟩
 
 theorem exists_E₁ {G : Type} [Group G] [Finite G] {C T : Subgroup G} (hT : IsSylowOf 2 T C)
     (hrank : pRank 2 ↥C = 4) :
@@ -78,7 +66,7 @@ theorem exists_E₁ {G : Type} [Group G] [Finite G] {C T : Subgroup G} (hT : IsS
     rw [Subgroup.card_map_of_injective C.subtype_injective, hcard]
     norm_num
   have hE₀p : IsPGroup 2 ↥(A.map C.subtype) := IsElementaryAbelian.isPGroup 2 _
-  obtain ⟨c, -, hc⟩ := exists_conj_le_of_isSylowOf hT (Subgroup.map_subtype_le A) hE₀p
+  obtain ⟨c, -, hc⟩ := U1a.exists_mem_conj_le hT (Subgroup.map_subtype_le A) hE₀p
   refine ⟨(A.map C.subtype).map (MulAut.conj c⁻¹).toMonoidHom, ?_, ?_, ?_⟩
   · rintro _ ⟨y, hy, rfl⟩
     have := hc y hy
@@ -109,7 +97,7 @@ theorem card_le_two_of_noV2 {G : Type} [Group G] [Finite G] (hV : NoV2 G) {x y :
     rw [Nat.card_congr (Subgroup.subgroupOfEquivOfLe hAC').toEquiv]
     exact hr
   have h2 : 2 ≤ pRank 2 ↥(CxK x K) :=
-    hr2.trans (LieType.SteinbergBR.le_pRank_of_card one_lt_two _ hA' hcard)
+    hr2.trans (RankThree.PartOne.le_pRank_of_elementaryAbelian one_lt_two _ hA' hcard)
   exact hV ⟨x, y, K, h𝒰.1, h𝒰.2.1, Or.inl h2, fun _ => h𝒰⟩
 
 theorem not_hasL2Model_nine_of_noV2 {G : Type} [Group G] (hV : NoV2 G) {x y : G}

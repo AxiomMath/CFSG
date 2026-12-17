@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.StandardType.FF81.PropOne.B2Module
 public import CFSG.LocalAnalysis.StandardType.FF81.PropOne.QSylow
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Simple_2
 
 @[expose] public section
 
@@ -9,42 +11,6 @@ namespace CFSG.StandardType.FF81.PropOne
 
 open scoped Pointwise
 open CFSG.RankThree.PartTwo.Sec4.Item434Kit (vecElt)
-
-private theorem mem_sup_iff_of_le_normalizer' {G : Type*} [Group G] {H K : Subgroup G}
-    (hK : K ≤ Subgroup.normalizer (H : Set G)) {g : G} :
-    g ∈ H ⊔ K ↔ ∃ x ∈ H, ∃ y ∈ K, g = x * y := by
-  rw [← SetLike.mem_coe, Subgroup.coe_mul_of_right_le_normalizer_left H K hK, Set.mem_mul]
-  exact ⟨fun ⟨x, hx, y, hy, hxy⟩ => ⟨x, hx, y, hy, hxy.symm⟩,
-    fun ⟨x, hx, y, hy, hxy⟩ => ⟨x, hx, y, hy, hxy.symm⟩⟩
-
-private theorem card_sup_of_le_normalizer' {G : Type*} [Group G] [Finite G] {H K : Subgroup G}
-    (hK : K ≤ Subgroup.normalizer (H : Set G)) (hi : H ⊓ K = ⊥) :
-    Nat.card ↥(H ⊔ K) = Nat.card H * Nat.card K := by
-  let f : ↥H × ↥K → ↥(H ⊔ K) := fun p =>
-    ⟨(p.1 : G) * p.2, mul_mem (Subgroup.mem_sup_left p.1.2) (Subgroup.mem_sup_right p.2.2)⟩
-  have hf : Function.Bijective f := by
-    constructor
-    · rintro ⟨x, y⟩ ⟨x', y'⟩ hxy
-      have h1 : ((x : G) * y) = x' * y' := congrArg Subtype.val hxy
-      have h2 : (x' : G)⁻¹ * x = y' * (y : G)⁻¹ := by
-        calc (x' : G)⁻¹ * x = (x' : G)⁻¹ * (x * y) * (y : G)⁻¹ := by group
-          _ = (x' : G)⁻¹ * (x' * y') * (y : G)⁻¹ := by rw [h1]
-          _ = y' * (y : G)⁻¹ := by group
-      have hmem : (x' : G)⁻¹ * x ∈ H ⊓ K :=
-        Subgroup.mem_inf.2 ⟨mul_mem (inv_mem x'.2) x.2,
-          h2 ▸ mul_mem y'.2 (inv_mem y.2)⟩
-      rw [hi, Subgroup.mem_bot] at hmem
-      have hx : (x : G) = x' := by
-        rw [← mul_inv_cancel_left (x' : G) x, hmem, mul_one]
-      have hy : (y : G) = y' := by
-        rw [hx] at h1
-        exact mul_left_cancel h1
-      simp only [Prod.mk.injEq]
-      exact ⟨Subtype.ext hx, Subtype.ext hy⟩
-    · rintro ⟨g, hg⟩
-      obtain ⟨x, hx, y, hy, rfl⟩ := (mem_sup_iff_of_le_normalizer' hK).1 hg
-      exact ⟨(⟨x, hx⟩, ⟨y, hy⟩), rfl⟩
-  rw [← Nat.card_prod, Nat.card_congr (Equiv.ofBijective f hf)]
 
 private theorem three_mul_card_le_of_lt {G : Type*} [Group G] [Finite G] {H K : Subgroup G}
     (hHK : H ≤ K) (hH : IsPGroup 3 H) (hK : IsPGroup 3 K) (hne : H ≠ K) :
@@ -357,7 +323,7 @@ theorem aStar_max_of_R {G : Type} [Group G] [Finite G] {n : ℕ} {b : G} {L : Su
     norm_num at hcard
   have hScard : Nat.card S = Nat.card A * 9 := by
     dsimp only [S]
-    rw [card_sup_of_le_normalizer' hQnormA hAQ, hQcard]
+    rw [LocalAnalysis.WeakClosure81.w16g_card_sup_of_inf_eq_bot hQnormA hAQ, hQcard]
   have hAbinf : A ⊓ Subgroup.zpowers b = ⊥ := by
     rw [eq_bot_iff]
     intro x hx
@@ -367,7 +333,7 @@ theorem aStar_max_of_R {G : Type} [Group G] [Finite G] {n : ℕ} {b : G} {L : Su
     exact hxAQ
   have hAbcard : Nat.card Ab = Nat.card A * 3 := by
     dsimp only [Ab]
-    rw [card_sup_of_le_normalizer' hbNormA hAbinf, Nat.card_zpowers, h.hypA.ord]
+    rw [LocalAnalysis.WeakClosure81.w16g_card_sup_of_inf_eq_bot hbNormA hAbinf, Nat.card_zpowers, h.hypA.ord]
   have hS_eq_three_Ab : Nat.card S = 3 * Nat.card Ab := by
     rw [hScard, hAbcard]; ring
   have hSylowCard : ∀ T : Sylow 3 G, Nat.card T = Nat.card S := by

@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.SeitzReduction.SymplecticPilotRows
 public import CFSG.LocalAnalysis.SeitzReduction.F4PilotMismatchTables
+import CFSG.Mathlib.Algebra.Homology.HasNoLoop
 
 public section
 
@@ -84,17 +85,11 @@ theorem SpRow.rootKind_two_ne (ρ : SpRow) :
   | .omegaPlus, q => (ordSL 2 q, ordSL 2 q ^ 2)
   | .omegaMinus, q => (ordSL 2 q, ordSL 2 (q ^ 2))
 
-private theorem cast_add_two_pow_sub_one' (p j : ℕ) :
-    (((p + 2) ^ j - 1 : ℕ) : ℤ) = ((p : ℤ) + 2) ^ j - 1 := by
-  rw [Nat.cast_sub (Nat.one_le_pow _ _ (by omega))]
-  push_cast
-  ring
-
 theorem ordSL_two_sq_lt_ordSL_two_sq {q : ℕ} (hq : 2 ≤ q) : ordSL 2 q ^ 2 < ordSL 2 (q ^ 2) := by
   rw [ordSL_two, ordSL_two, ← pow_mul]
   obtain ⟨p, rfl⟩ : ∃ p, q = p + 2 := ⟨q - 2, by omega⟩
   zify
-  simp only [cast_add_two_pow_sub_one']
+  simp only [cast_add_two_pow_sub_one]
   rw [← sub_pos]
   ring_nf
   positivity

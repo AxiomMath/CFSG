@@ -43,10 +43,10 @@ theorem card_fixed_emod_four (hS : Sec4Setting G Ω) {w : G} (hw : w ∈ longInv
     rw [← map_pow, show xH ^ 2 = 1 from Subtype.ext (by rw [sq]; exact C.vHat_mul_vHat),
       map_one]
   rw [Equiv.Perm.sign_of_pow_two_eq_one hsq, neg_one_pow_eq_one_iff_even (by decide)] at hsign
-  have h2 := Equiv.Perm.two_dvd_card_support hsq
+  have h2 := Equiv.Perm.two_dvd_card_supportFinset hsq
   have hfix := Equiv.Perm.card_fixedPoints (D'.ρ j xH)
   rw [Equiv.Perm.sum_cycleType] at hfix
-  have hle : (D'.ρ j xH).support.card ≤ Fintype.card (D'.Ψc j) := Finset.card_le_univ _
+  have hle : (D'.ρ j xH).supportFinset.card ≤ Fintype.card (D'.Ψc j) := Finset.card_le_univ _
   have hcard : (Finset.univ.filter fun ψ => D'.ρ j xH ψ = ψ).card =
       Fintype.card (Function.fixedPoints (D'.ρ j xH)) := by
     rw [← Fintype.card_subtype]

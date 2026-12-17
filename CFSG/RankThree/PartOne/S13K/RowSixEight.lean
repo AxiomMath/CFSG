@@ -24,12 +24,6 @@ theorem ordA_three_eq {q : ℕ} (hq : Odd (q - 1)) :
     Finset.prod_insert (by decide), Finset.prod_singleton]
   ring
 
-theorem ordA_two_eq (q : ℕ) :
-    ordA 2 q = q ^ 3 * ((q ^ 2 - 1) * (q ^ 3 - 1)) / Nat.gcd 3 (q - 1) := by
-  unfold ordA
-  rw [show 2 + 1 = 3 from rfl, show 2 * 3 / 2 = 3 from rfl,
-    show Finset.Icc 2 3 = {2, 3} from by decide, Finset.prod_pair (by decide)]
-
 theorem ordA_three_eq_ordA_two {f g : ℕ} (hf : 1 ≤ f) (hg : 1 ≤ g)
     (h : ordA 3 (2 ^ f) = ordA 2 (2 ^ g)) : f = 1 := by
   have hX := profile_ordA (n := 3) (by norm_num) hf
@@ -48,7 +42,7 @@ theorem ordA_three_eq_ordA_two {f g : ℕ} (hf : 1 ≤ f) (hg : 1 ≤ g)
     have : Even Q := by rw [hQ]; exact (Nat.even_pow.mpr ⟨even_two, by omega⟩)
     obtain ⟨k, hk⟩ := this
     exact ⟨k - 1, by omega⟩
-  rw [ordA_three_eq hodd, hQg, ordA_two_eq] at h
+  rw [ordA_three_eq hodd, hQg, Quasithin.Vol2.Ch11.SecB.ordA_two_eq_formula] at h
   have hd : Nat.gcd 3 (Q ^ 2 - 1) = 1 ∨ Nat.gcd 3 (Q ^ 2 - 1) = 3 := by
     have hdvd : Nat.gcd 3 (Q ^ 2 - 1) ∣ 3 := Nat.gcd_dvd_left _ _
     rcases (Nat.dvd_prime Nat.prime_three).1 hdvd with h1 | h1 <;> simp [h1]

@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.GLTheoremA.Lemma45
 public import CFSG.LocalAnalysis.GLTheoremA.PartIInputs
+import CFSG.Mathlib.Topology.EMetricSpace.PairReduction
 
 public section
 
@@ -34,7 +35,7 @@ theorem lemma46 {p : ℕ} (hp : p.Prime) {Exc Club : Subgroup G → Prop}
   have hBCx : B ≤ Cx := isElemAbelian_le_centralizer hB.1 hx.1
   obtain ⟨A, hA, hBA, hAnorm, hdecA, hAnc⟩ := h113 B x K₁ hB hx hK₁ hBK₁
   have hxK₁ : x ∈ centModSubgroup p K₁ := by
-    refine centMod_iff.1 (centMod_of_mem_centralizer ?_)
+    refine centMod_iff.1 (Yardstones.Md0ec50421ce4.centMod_of_mem_centralizer ?_)
     rw [Subgroup.mem_centralizer_iff]
     intro k hk
     exact Subgroup.mem_centralizer_singleton_iff.1 (hK₁.1 hk)
@@ -81,7 +82,7 @@ theorem lemma46 {p : ℕ} (hp : p.Prime) {Exc Club : Subgroup G → Prop}
         Nat.card (PQuot p (K₁ ⊔ MxB p Club B x)) := by
       refine card_pQuot_lt_of_le_normalizer hp le_sup_right
         (sup_le (fun k hk => ?_) Subgroup.le_normalizer) fun hle => ?_
-      · refine mem_normalizer_sSup fun L'' hL'' => ?_
+      · refine sk_mem_normalizer_sSup fun L'' hL'' => ?_
         have hne : L'' ≠ K₁ := fun h => hBK₁ (h ▸ hL''.2.1)
         exact CFSG.HardMathSupport.Solomon.LocalBalance.mem_normalizer_of_ne hp hL''.1 hK₁ hne hk
       · have hK₁M : K₁ ≤ sSup {K | IsGoodComp p Club B x K} ⊔

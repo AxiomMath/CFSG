@@ -5,6 +5,7 @@ public import CFSG.RankThree.PartTwo.Sec4.Census.Item44TwoCoverModels
 public import CFSG.RankThree.PartTwo.KFacts.L34CenterProof
 public import CFSG.RankThree.PartTwo.KFacts.L34Sections
 public import CFSG.LocalAnalysis.ComponentInitial.LinearCoverFourRoots
+import CFSG.Mathlib.FieldTheory.Finite.GaloisField
 
 public section
 
@@ -396,7 +397,7 @@ theorem psl34_center :
       CFSG.pRank 2 J = 3 → IsCyclic (Subgroup.center J) ∧ Nat.card (Subgroup.center J) = 4 := by
   intro J _ _ ⟨hq, hZ2, hZnt, ⟨e⟩⟩ hr
   have hK : Nat.card (GaloisField 2 2) = 4 :=
-    CFSG.RankThree.PartTwo.KFacts.L34.card_galoisField_two_two
+    card_galoisField_two_two
   let φ : J →* projSL 3 (GaloisField 2 2) :=
     e.toMonoidHom.comp (QuotientGroup.mk' (Subgroup.center J))
   have hφ : Function.Surjective φ := e.surjective.comp (QuotientGroup.mk'_surjective _)

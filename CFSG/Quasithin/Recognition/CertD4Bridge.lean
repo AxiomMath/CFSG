@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.Recognition.CertD4BridgeGen
 public import CFSG.LieType.Steinberg.TwistedD4.Quasisimple
+import CFSG.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
 
 public section
 
@@ -223,29 +224,6 @@ end Equiv
 
 section Transport
 
-private theorem d4b_map_rootElt {K L : Type*} [CommRing K] [CommRing L] (f : K →+* L)
-    (pos : List (Fin 8 × Fin 8)) (t : K) :
-    (quasithinRootElt pos t).map f = quasithinRootElt pos (f t) := by
-  ext r c
-  simp only [quasithinRootElt, Matrix.map_apply, Matrix.of_apply]
-  split_ifs <;> simp
-
-private theorem d4b_map_rootProd {K L : Type*} [CommRing K] [CommRing L] (f : K →+* L) (a : K)
-    (s : Bool) :
-    (quasithinRootElt (quasithinD4Root 0 s) a * quasithinRootElt (quasithinD4Root 2 s) (a ^ 2) *
-      quasithinRootElt (quasithinD4Root 3 s) (a ^ 4)).map f =
-    quasithinRootElt (quasithinD4Root 0 s) (f a) *
-      quasithinRootElt (quasithinD4Root 2 s) (f a ^ 2) *
-      quasithinRootElt (quasithinD4Root 3 s) (f a ^ 4) := by
-  rw [Matrix.map_mul, Matrix.map_mul, d4b_map_rootElt, d4b_map_rootElt, d4b_map_rootElt,
-    map_pow, map_pow]
-
-private theorem d4b_coe_map_gl {K L : Type*} [CommRing K] [CommRing L] (f : K →+* L)
-    (A : GL (Fin 8) K) :
-    ((Matrix.GeneralLinearGroup.map f A : GL (Fin 8) L) : Matrix (Fin 8) (Fin 8) L) =
-      (A : Matrix (Fin 8) (Fin 8) K).map f := by
-  simp [Matrix.GeneralLinearGroup.map]
-
 theorem d4bG8_equiv_quasithin (k : Type) [Field k] [Finite k] (hk : Nat.card k = 8) :
     Nonempty (d4bG8 k ≃* quasithinTrialityD4Two) := by
   have : Fintype k := Fintype.ofFinite k
@@ -271,28 +249,28 @@ theorem d4bG8_equiv_quasithin (k : Type) [Field k] [Finite k] (hk : Nat.card k =
       · refine Or.inl ⟨e a, s, ?_⟩
         show ((Matrix.GeneralLinearGroup.map e.toRingHom A : GL (Fin 8) (GaloisField 2 3)) :
           Matrix (Fin 8) (Fin 8) (GaloisField 2 3)) = _
-        rw [d4b_coe_map_gl, hs, d4b_map_rootProd]
+        rw [coe_map_gl, hs, map_rootProd]
         rfl
       · refine Or.inr ⟨s, ?_⟩
         show ((Matrix.GeneralLinearGroup.map e.toRingHom A : GL (Fin 8) (GaloisField 2 3)) :
           Matrix (Fin 8) (Fin 8) (GaloisField 2 3)) = _
-        rw [d4b_coe_map_gl, hs, d4b_map_rootElt, map_one]
+        rw [coe_map_gl, hs, d4b_map_rootElt, map_one]
     · intro hB
       let A : GL (Fin 8) k := Matrix.GeneralLinearGroup.map e.symm.toRingHom B
       have hA : (A : Matrix (Fin 8) (Fin 8) k) =
-          (B : Matrix (Fin 8) (Fin 8) (GaloisField 2 3)).map e.symm := d4b_coe_map_gl _ B
+          (B : Matrix (Fin 8) (Fin 8) (GaloisField 2 3)).map e.symm := coe_map_gl _ B
       have hψA : ψ A = B := by
         apply Units.ext
         show ((Matrix.GeneralLinearGroup.map e.toRingHom A : GL (Fin 8) (GaloisField 2 3)) :
           Matrix (Fin 8) (Fin 8) (GaloisField 2 3)) = _
-        rw [d4b_coe_map_gl, hA, Matrix.map_map]
+        rw [coe_map_gl, hA, Matrix.map_map]
         ext i j
         simp
       refine ⟨A, ?_, hψA⟩
       rcases hB with ⟨a, s, hs⟩ | ⟨s, hs⟩
       · refine Or.inl ⟨e.symm a, s, ?_⟩
         rw [hA, hs]
-        exact d4b_map_rootProd e.symm.toRingHom a s
+        exact map_rootProd e.symm.toRingHom a s
       · refine Or.inr ⟨s, ?_⟩
         rw [hA, hs]
         show (quasithinRootElt (quasithinD4Root 1 s) (1 : GaloisField 2 3)).map e.symm.toRingHom = _

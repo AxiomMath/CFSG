@@ -15,12 +15,9 @@ namespace CFSG.KD.TwoHS
 open CFSG.KC.Enum CFSG.KS CFSG.KS.Prim CFSG.EvenSporadicStandard.TwoHS
   CFSG.Sporadic.Recognition.HSMultiplier
 
-theorem strictB_eqR (y : Nat) (k : Nat → Bool) : strictB y k = k y := by
-  cases y <;> rfl
-
 theorem bind2_eqR (f : Fin 2 → Nat) (k : (Fin 2 → Nat) → Bool) : bind2 f k = k f := by
   unfold bind2
-  simp only [strictB_eqR]
+  simp only [CFSG.KS.PF.strictB_eqP]
   congr 1
   funext j
   match j with
@@ -29,7 +26,7 @@ theorem bind2_eqR (f : Fin 2 → Nat) (k : (Fin 2 → Nat) → Bool) : bind2 f k
 
 theorem bind6_eqR (f : Fin 6 → Nat) (k : (Fin 6 → Nat) → Bool) : bind6 f k = k f := by
   unfold bind6
-  simp only [strictB_eqR]
+  simp only [CFSG.KS.PF.strictB_eqP]
   congr 1
   funext j
   match j with
@@ -95,8 +92,8 @@ theorem xb2 : ck3Body ⟨2, by decide⟩ (sel6 XR0 XR1 XR2 XR3 XR4 XR5) (fxR ⟨
 theorem xb3 : ck3Body ⟨3, by decide⟩ (sel6 XR0 XR1 XR2 XR3 XR4 XR5) (fxR ⟨3, by decide⟩) = true := by quickRfl
 
 theorem xall : (List.finRange 4).all (fun i => strictB (fxR i) fun R => ck3Body i (sel6 XR0 XR1 XR2 XR3 XR4 XR5) R) = true :=
-  finRange4_allR _ (by rw [strictB_eqR]; exact xb0) (by rw [strictB_eqR]; exact xb1)
-    (by rw [strictB_eqR]; exact xb2) (by rw [strictB_eqR]; exact xb3)
+  finRange4_allR _ (by rw [CFSG.KS.PF.strictB_eqP]; exact xb0) (by rw [CFSG.KS.PF.strictB_eqP]; exact xb1)
+    (by rw [CFSG.KS.PF.strictB_eqP]; exact xb2) (by rw [CFSG.KS.PF.strictB_eqP]; exact xb3)
 
 theorem xbody : bAnd((List.finRange 6).all (fun j => inv3 (sel6 XR0 XR1 XR2 XR3 XR4 XR5 j) (sel6 XR0 XR1 XR2 XR3 XR4 XR5 j)),
     (List.finRange 4).all fun i => strictB (fxR i) fun R => ck3Body i (sel6 XR0 XR1 XR2 XR3 XR4 XR5) R) = true := by

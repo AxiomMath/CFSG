@@ -17,15 +17,6 @@ set_option linter.unusedSectionVars false
 
 variable {G : Type} [Group G] [Finite G] {L1 L2 S D X : Subgroup G}
 
-omit [Finite G] in
-private theorem comm_of_elem {V : Subgroup G} (hV : IsElemAbelian 2 V) {a b : G} (ha : a ∈ V)
-    (hb : b ∈ V) : a * b = b * a := CFSG.Open.IsElemAbelian.comm hV ha hb
-
-private theorem vtype_of_mem_nbrs {H M : Subgroup G} {u v : Geo H M} (h : v ∈ nbrs u) :
-    vtype v = !vtype u := by
-  have := vtype_ne_of_adj (show (graph _ _ _).Adj u v from h)
-  cases h1 : vtype u <;> cases h2 : vtype v <;> simp_all
-
 section CaseII
 
 variable (F : Frame L1 L2 S D X) (hT1 : ConfigT1 L1 L2 S)
@@ -69,7 +60,7 @@ theorem Vball_inf_Qv_le {γ ε : Geo (P1 L1 L2 S) (P2 L1 L2 S)} (hγ : γ ∈ nb
   intro r hr
   obtain ⟨hrZ, hrV⟩ := Subgroup.mem_inf.mp hr
   have hrU : r ∈ Vball 3 β := (Vn_le_Vball_one β).trans (Vball_mono (by norm_num) β) hrV
-  have hcomm : y * r = r * y := comm_of_elem hU2 hyU hrU
+  have hcomm : y * r = r * y := ClassicalInvolution.Generic.DeltaClosure.comm_of_mem_elemAbelian hU2 hyU hrU
   have hr' : r ∈ Zv (yy • α') := by
     rw [Zv_smul, mem_conjSub]
     have e : y⁻¹ * r * y = r := by

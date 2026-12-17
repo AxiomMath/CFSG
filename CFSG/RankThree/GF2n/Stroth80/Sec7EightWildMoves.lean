@@ -24,7 +24,7 @@ theorem sec7_pair_card_meet8 [(Q.subgroupOf M).Normal] (hc : Ctx M Q Z B) {n : �
       (Module.finrank K ↥(hc.VtSub hS.model t ⊓ LinearMap.range ψs) = 8 →
         conjSubgroup g (Vt M (LB M Q B) B Z t) = Vt M (LB M Q B) B Z t) := by
   classical
-  have hZV : Z ≤ Vt M (LB M Q B) B Z t := sec39_Z_le_Vt
+  have hZV : Z ≤ Vt M (LB M Q B) B Z t := aux_Z_le_Vt
   have hVQ : Vt M (LB M Q B) B Z t ≤ Q := hc.Vt_le_Q t
   have hZVg : Z ≤ conjSubgroup g (Vt M (LB M Q B) B Z t) := by
     intro z hz
@@ -74,7 +74,7 @@ theorem sec7_pair_card_meet8 [(Q.subgroupOf M).Normal] (hc : Ctx M Q Z B) {n : �
         (hc.mem_VtSub hS.model t).mpr (M₀.pi_mem_img hx hxQ)
       have hU' : M₀.π x ∈ hc.VtSub hS.model t ⊓ LinearMap.range ψs := by rw [hUR]; exact hU
       exact (Tim79.QuadModel.mem_img_iff M₀ hZVg hxQ).mp ((hrs _).mp hU'.2)
-    exact (Subgroup.eq_of_le_of_card_ge hle (by rw [card_conjSubgroup])).symm
+    exact (Subgroup.eq_of_le_of_card_ge hle (by rw [natCard_conjSubgroup])).symm
 
 theorem sec7_LB_N_moves_conj8 (h34 : Stroth34Statement) (h71 : Stroth71Statement)
     (h310chi : Stroth310ChiStatement) (hZc : Sec7CentreMpStatement)
@@ -98,7 +98,7 @@ theorem sec7_LB_N_moves_conj8 (h34 : Stroth34Statement) (h71 : Stroth71Statement
     rw [h1]
     exact M.mul_mem (hc.hyp.Q_normal.1 hs1) hguM
   have hVQ : Vt M (LB M Q B) B Z t ≤ Q := hc.Vt_le_Q t
-  have hZV' : Z ≤ Vt M (LB M Q B) B Z t := sec39_Z_le_Vt
+  have hZV' : Z ≤ Vt M (LB M Q B) B Z t := aux_Z_le_Vt
   obtain ⟨K, fK, finK, γ, M₀, ρ, b, hS, ψ, hψ, hrange, hW, hinj, hA5, hA6⟩ :=
     sec7_A0 h34 h310chi hZc hZV hZcard hc hs hZ0
   have : CharP K 2 := by
@@ -162,16 +162,16 @@ theorem sec7_LB_N_moves_conj8 (h34 : Stroth34Statement) (h71 : Stroth71Statement
     obtain ⟨r, hr, hdec⟩ := hSplit G M Q Z B hc n t hs Pg hVP hPW hPR
     obtain ⟨-, hA₁P, -, hA₂P, -, hinf, -, -, hA₁mem, -⟩ := hdec
     have hconjV : conjSubgroup r (Vt M (LB M Q B) B Z t) = Vt M (LB M Q B) B Z t :=
-      conjSubgroup_eq_self_iff.mpr (hc.Rt_normalizes_Vt ht hr.mem)
+      LargeExtraspecial.S9.TIX.conjSubgroup_eq_self_iff.mpr (hc.Rt_normalizes_Vt ht hr.mem)
     have hconjW : conjSubgroup r (Wt Q (Vt M (LB M Q B) B Z t)) =
         Wt Q (Vt M (LB M Q B) B Z t) :=
-      conjSubgroup_eq_self_iff.mpr (Subgroup.mem_normalizer_fintype fun x hx =>
+      LargeExtraspecial.S9.TIX.conjSubgroup_eq_self_iff.mpr (Subgroup.mem_normalizer_fintype fun x hx =>
         sec7WVOrd_conj_mem hc ht hr.mem hx)
     have hconj : conjSubgroup r (Pg ⊓ ((QB B ⊓ Wt Q (Vt M (LB M Q B) B Z t)) ⊔
           Vt M (LB M Q B) B Z t)) =
         Pg ⊓ ((QB (conjSubgroup r B) ⊓ Wt Q (Vt M (LB M Q B) B Z t)) ⊔
           Vt M (LB M Q B) B Z t) := by
-      rw [conjSubgroup_inf, conjSubgroup_sup', conjSubgroup_inf, QB_conj, hconjW, hconjV,
+      rw [conjSubgroup_inf, Tim77.conjSubgroup_sup_t77, conjSubgroup_inf, QB_conj, hconjW, hconjV,
         hPR r hr.mem]
     have hA₁eq : Pg ⊓ ((QB B ⊓ Wt Q (Vt M (LB M Q B) B Z t)) ⊔ Vt M (LB M Q B) B Z t) = Pg :=
       le_antisymm hA₁P fun x hx => (hA₁mem x hx).mpr fun l hl => hcon l hl x hx
@@ -182,7 +182,7 @@ theorem sec7_LB_N_moves_conj8 (h34 : Stroth34Statement) (h71 : Stroth71Statement
       rwa [inf_eq_right.mpr hA₂P] at h1
     have hcard : Nat.card Pg = Nat.card (Vt M (LB M Q B) B Z t) := by
       calc Nat.card Pg = Nat.card (conjSubgroup r (Pg ⊓ ((QB B ⊓ Wt Q (Vt M (LB M Q B) B Z t)) ⊔
-            Vt M (LB M Q B) B Z t))) := by rw [hA₁eq, card_conjSubgroup]
+            Vt M (LB M Q B) B Z t))) := by rw [hA₁eq, natCard_conjSubgroup]
         _ = Nat.card (Vt M (LB M Q B) B Z t) := by rw [hconj, hA₂V]
     exact hPnotV (Subgroup.eq_of_le_of_card_ge hVP (le_of_eq hcard)).symm.le
   obtain ⟨l, hlL, p, hpP, hlp⟩ := hmove
@@ -194,7 +194,7 @@ theorem sec7_LB_N_moves_conj8 (h34 : Stroth34Statement) (h71 : Stroth71Statement
   have hSl : ∀ x ∈ Q, M₀.π (l * x * l⁻¹) = Sl (M₀.π x) := fun x hx => hS.conj ⟨l, hlM⟩ x hx
   have hlR : l ∈ Rt M (LB M Q B) t := le_Rt (M := M) (LB M Q B) ht hlL
   have hpQ : p ∈ Q := hpP.1
-  have hlpQ : ⁅l, p⁆ ∈ Q := sec7_comm_mem_Q hc hlM hpQ
+  have hlpQ : ⁅l, p⁆ ∈ Q := Ctx.comm_mem_Q_left hc hlM hpQ
   have hepi : Sl (M₀.π p) - M₀.π p = M₀.π ⁅l, p⁆ := sec7_act_sub_comm hc M₀ ρ b hS hlM hpQ
   have he₁Y : M₀.π ⁅l, p⁆ ∈ Y := by
     rw [← hepi]
@@ -287,12 +287,12 @@ theorem sec7_LB_N_moves_conj8 (h34 : Stroth34Statement) (h71 : Stroth71Statement
   have hl'bar : (QuotientGroup.mk (⟨l', hl'M⟩ : ↥M) : Mbar M Q) ∈ bar M Q (H0 M Z) :=
     Subgroup.mem_map.mpr ⟨⟨l', hl'M⟩, Subgroup.mem_subgroupOf.mpr (hc.LB_le_H0 hl'D.1), rfl⟩
   have hxQ : x ∈ Q := hxL.1
-  have hl'xQ : ⁅l', x⁆ ∈ Q := sec7_comm_mem_Q hc hl'M hxQ
+  have hl'xQ : ⁅l', x⁆ ∈ Q := Ctx.comm_mem_Q_left hc hl'M hxQ
   have hfixV : ∀ v ∈ Vt M (LB M Q B) B Z t,
       (ρ (QuotientGroup.mk (⟨l', hl'M⟩ : ↥M))).toAdd (M₀.π v) = M₀.π v := by
     intro v hv
     have h1 := sec7_act_sub_comm hc M₀ ρ b hS hl'M (hVQ hv)
-    have h2 : M₀.π ⁅l', v⁆ = 0 := (M₀.π_ker _ (sec7_comm_mem_Q hc hl'M (hVQ hv))).mpr
+    have h2 : M₀.π ⁅l', v⁆ = 0 := (M₀.π_ker _ (Ctx.comm_mem_Q_left hc hl'M (hVQ hv))).mpr
       ((Ctx.mem_CN.mp hl'D.2).2 v hv)
     rw [h2] at h1
     exact sub_eq_zero.mp h1
@@ -305,7 +305,7 @@ theorem sec7_LB_N_moves_conj8 (h34 : Stroth34Statement) (h71 : Stroth71Statement
       (ρ (QuotientGroup.mk (⟨l', hl'M⟩ : ↥M))).toAdd (M₀.π v) = M₀.π v := by
     intro v hv
     have h1 := sec7_act_sub_comm hc M₀ ρ b hS hl'M (hVgQ v hv)
-    have h2 : M₀.π ⁅l', v⁆ = 0 := (M₀.π_ker _ (sec7_comm_mem_Q hc hl'M (hVgQ v hv))).mpr
+    have h2 : M₀.π ⁅l', v⁆ = 0 := (M₀.π_ker _ (Ctx.comm_mem_Q_left hc hl'M (hVgQ v hv))).mpr
       (hcon2 l' hl'D v hv)
     rw [h2] at h1
     exact sub_eq_zero.mp h1

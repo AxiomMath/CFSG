@@ -5,6 +5,8 @@ public import CFSG.GH74.Generic.S45.LDiagPerm
 public import CFSG.GH74.Generic.S45.LDiagStruct
 public import CFSG.GH74.GLS.TwoThin.PumpData
 public import CFSG.GH74.Generic.S45.PumpC2
+import CFSG.Mathlib.GroupTheory.IsPerfect
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -15,61 +17,6 @@ open CFSG CFSG.GH74 CFSG.GH74.Generic CFSG.GH74.L5U5 CFSG.ABGLocalTools CFSG.Blu
 open scoped commutatorElement
 
 section Small
-
-theorem diag_isPerfect {F : Type} [Group F] (hs : IsSimpleGroup F) (hnab : ∃ a b : F, a * b ≠ b * a) :
-    Group.IsPerfect F := by
-  refine ⟨?_⟩
-  rcases hs.eq_bot_or_eq_top_of_normal (commutator F) with h | h
-  · exfalso
-    obtain ⟨a, b, hab⟩ := hnab
-    exact hab (((commutator_eq_bot_iff F).1 h).is_comm.comm a b)
-  · exact h
-
-theorem diag_isQuasisimple {F : Type} [Group F] (hs : IsSimpleGroup F) (hnab : ∃ a b : F, a * b ≠ b * a) :
-    CFSG.IsQuasisimple F := by
-  have hperf : Group.IsPerfect F := diag_isPerfect hs hnab
-  have hcenter : Subgroup.center F = ⊥ := by
-    rcases hs.eq_bot_or_eq_top_of_normal (Subgroup.center F) with h | h
-    · exact h
-    · exfalso
-      obtain ⟨a, b, hab⟩ := hnab
-      exact hab ((Subgroup.mem_center_iff.mp (h ▸ Subgroup.mem_top b)) a)
-  let e : F ⧸ Subgroup.center F ≃* F :=
-    (QuotientGroup.quotientMulEquivOfEq hcenter).trans QuotientGroup.quotientBot
-  refine ⟨hperf, MulEquiv.isSimpleGroup e, ?_⟩
-  obtain ⟨a, b, hab⟩ := hnab
-  refine ⟨e.symm a, e.symm b, fun h => hab ?_⟩
-  have := congrArg e h
-  rwa [map_mul, map_mul, MulEquiv.apply_symm_apply, MulEquiv.apply_symm_apply] at this
-
-theorem comm_of_ne_components {Z : Type} [Group Z] [Finite Z] {M₁ M₂ : Subgroup Z} (h₁ : IsComponent M₁)
-    (h₂ : IsComponent M₂) (hne : M₁ ≠ M₂) : ∀ a ∈ M₁, ∀ b ∈ M₂, a * b = b * a := by
-  intro a ha b hb
-  rcases CFSG.LocalCores.distinct_components_commute h₁ h₂ with h | h
-  · exact absurd h hne
-  · have := Subgroup.commutator_mem_commutator ha hb
-    rw [h, Subgroup.mem_bot, commutatorElement_eq_one_iff_mul_comm] at this
-    exact this
-
-theorem comm_sup_sup {Z : Type} [Group Z] {B B' L L' : Subgroup Z}
-    (h₁ : ∀ b ∈ B, ∀ l ∈ L, b * l = l * b) (h₂ : ∀ b ∈ B, ∀ l ∈ L', b * l = l * b)
-    (h₃ : ∀ b ∈ B', ∀ l ∈ L, b * l = l * b) (h₄ : ∀ b ∈ B', ∀ l ∈ L', b * l = l * b) :
-    ∀ y ∈ B ⊔ B', ∀ z ∈ L ⊔ L', y * z = z * y := by
-  intro y hy z hz
-  have hLy : ∀ l ∈ L, l ∈ centralizer ({y} : Set Z) := by
-    intro l hl
-    have : B ⊔ B' ≤ centralizer ({l} : Set Z) :=
-      sup_le (fun b hb => mem_centralizer_singleton_iff.2 (h₁ b hb l hl))
-        (fun b hb => mem_centralizer_singleton_iff.2 (h₃ b hb l hl))
-    exact mem_centralizer_singleton_iff.2 (mem_centralizer_singleton_iff.1 (this hy)).symm
-  have hL'y : ∀ l ∈ L', l ∈ centralizer ({y} : Set Z) := by
-    intro l hl
-    have : B ⊔ B' ≤ centralizer ({l} : Set Z) :=
-      sup_le (fun b hb => mem_centralizer_singleton_iff.2 (h₂ b hb l hl))
-        (fun b hb => mem_centralizer_singleton_iff.2 (h₄ b hb l hl))
-    exact mem_centralizer_singleton_iff.2 (mem_centralizer_singleton_iff.1 (this hy)).symm
-  have : L ⊔ L' ≤ centralizer ({y} : Set Z) := sup_le hLy hL'y
-  exact (mem_centralizer_singleton_iff.1 (this hz)).symm
 
 end Small
 
@@ -113,8 +60,8 @@ theorem false_of_diagonal_pumpup {x v : G} (hxord : orderOf x = 2) (hvord : orde
   have hBtLt : conjSub t⁻¹ B ≠ conjSub t⁻¹ L := fun h => hBL (by
     have := congrArg (conjSub t⁻¹) h
     rwa [hinvol, hinvol] at this)
-  have hcomm2 := comm_sup_sup (comm_of_ne_components hB hL hBL) (comm_of_ne_components hB hLt hBLt)
-    (comm_of_ne_components hBt hL hBtL) (comm_of_ne_components hBt hLt hBtLt)
+  have hcomm2 := comm_sup_sup (RankThree.GF2n.Stroth80.comm_of_ne_component hB hL hBL) (RankThree.GF2n.Stroth80.comm_of_ne_component hB hLt hBLt)
+    (RankThree.GF2n.Stroth80.comm_of_ne_component hBt hL hBtL) (RankThree.GF2n.Stroth80.comm_of_ne_component hBt hLt hBtLt)
   have hBq : CFSG.Assembly.IsQuasisimple ↥B := assembly_isQuasisimple_of_isComponent hB
   have hΔq := isQuasisimple_range_swapDiag hAB' hBq
   have hΔperf : ⁅(swapDiag hAB').range, (swapDiag hAB').range⁆ = (swapDiag hAB').range :=
@@ -153,20 +100,20 @@ theorem false_of_diagonal_pumpup {x v : G} (hxord : orderOf x = 2) (hvord : orde
     have := congrArg eW h
     rwa [map_mul, map_mul, MulEquiv.apply_symm_apply, MulEquiv.apply_symm_apply] at this
   have hWperf : ⁅W.subgroupOf X₀, W.subgroupOf X₀⁆ = W.subgroupOf X₀ :=
-    Subgroup.isPerfect_iff.1 (diag_isPerfect hWsU hWnabU)
+    Subgroup.isPerfect_iff.1 (isPerfect_of_simple_nonab hWsU hWnabU)
   let eU : ↥X₀ := ⟨e, hWY heW⟩
   have heU : eU ∈ W.subgroupOf X₀ := heW
   have heU2 : eU * eU = 1 := Subtype.ext he2
   have heU1 : eU ≠ 1 := fun h => he1 (congrArg Subtype.val h)
   have hfe : f₁ eU ≠ 1 := fun h =>
-    he1 (eq_one_of_proj_eq_one_of_sq (v := x) (hWY heW).1 h he2)
+    he1 (BProg.B3.Thm9S45Fusion.eq_one_of_proj_one_sq (x := x) (hWY heW).1 h he2)
   have ht1ord : orderOf (proj x ⟨v, hvx⟩) = 2 := by
     refine orderOf_eq_prime ?_ ?_
     · rw [sq, ← map_mul]
       have : (⟨v, hvx⟩ * ⟨v, hvx⟩ : ↥(centralizer ({x} : Set G))) = 1 := Subtype.ext hv2
       rw [this, map_one]
     · intro h1
-      exact hv1 (eq_one_of_proj_eq_one_of_sq (v := x) hvx h1 hv2)
+      exact hv1 (BProg.B3.Thm9S45Fusion.eq_one_of_proj_one_sq (x := x) hvx h1 hv2)
   have hfc : ∀ u : ↥X₀, f₁ u * proj x ⟨v, hvx⟩ = proj x ⟨v, hvx⟩ * f₁ u := by
     intro u
     rw [hf₁, ← map_mul, ← map_mul]
@@ -214,18 +161,6 @@ section Final
 
 variable {G : Type} [Group G] [Finite G]
 
-theorem diag_isPCompIn {V B : Subgroup G} (hBV : B ≤ V) (hsub : (B.subgroupOf V).IsSubnormal)
-    (hq : IsQuasisimple ↥B) : IsPCompIn 2 V B := by
-  have hcomp : IsComponent (B.subgroupOf V) :=
-    ⟨CFSG.LocalCores.isQuasisimple_of_mulEquiv (subgroupOfEquivOfLe hBV).symm hq, hsub⟩
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have hCO : Group.IsSolvable (pPrimeCore 2 ↥V) := by
-    apply CFSG.FeitThompson.isSolvable_of_odd_natCard _
-    have := pPrimeCore_coprime_card (p := 2) (G := ↥V)
-    exact (Nat.coprime_two_left.1 this)
-  exact ⟨hBV, isPComponent_of_isComponent_of_not_le 2 hcomp
-    (not_le_of_isComponent_of_isSolvable hcomp hCO)⟩
-
 end Final
 
 theorem b_S45_vertical_of_III8
@@ -272,7 +207,7 @@ theorem b_S45_vertical_of_III8
   have hvK' : proj x ⟨v, hvx⟩ ∈ K := by
     have := hvK.2
     rwa [piC_of_mem x hvx] at this
-  have hWq : IsQuasisimple ↥W := diag_isQuasisimple hWs hWnab
+  have hWq : IsQuasisimple ↥W := OddStandard.SmallF3.Omega.ff_isQuasisimple_of_simple hWs hWnab
   have hPC : IsPCompIn 2 (centralizer ({x} : Set G) ⊓ centralizer ({v} : Set G)) W :=
     diag_isPCompIn hWY hWn.isSubnormal hWq
   have hs' : orderOf (⟨x, hxv⟩ : ↥(centralizer ({v} : Set G))) = 2 :=

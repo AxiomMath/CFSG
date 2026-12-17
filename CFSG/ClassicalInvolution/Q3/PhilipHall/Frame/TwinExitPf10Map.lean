@@ -2,6 +2,7 @@ module
 
 public import CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.LiftTransfer
 public import CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.FStarBasic
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -18,18 +19,6 @@ open CFSG.ClassicalInvolution.Q3.PhilipHall.Frame
 section Map
 
 variable {X X' : Type} [Group X] [Group X']
-
-theorem isUniqueInvolution_map (σ : X ≃* X') {K : Subgroup X} {z : X} (h : IsUniqueInvolution K z) :
-    IsUniqueInvolution (K.map σ.toMonoidHom) (σ z) where
-  mem := ⟨z, h.mem, rfl⟩
-  ne_one := fun h1 => h.ne_one (σ.injective (by simpa using h1))
-  sq := by rw [← map_mul, h.sq, map_one]
-  unique := by
-    rintro _ ⟨y, hy, rfl⟩ hy2
-    have : y * y = 1 := σ.injective (by simpa [map_mul] using hy2)
-    rcases h.unique y hy this with h1 | h1
-    · left; simp [h1]
-    · right; simp [h1]
 
 omit [Group X'] in
 theorem oddCoreIn_map_equiv [Finite X] {X' : Type} [Group X'] (σ : X ≃* X') (A : Subgroup X) :
@@ -54,11 +43,11 @@ variable {X X' : Type} [Group X] [Group X'] [Finite X]
 theorem satU_map (σ : X ≃* X') (L : Subgroup X) (u : X) :
     satU (.sl2 3 1) (L.map σ.toMonoidHom) (σ u) = (satU (.sl2 3 1) L u).map σ.toMonoidHom := by
   rw [satU_of_isSolvableType solvableType_three, satU_of_isSolvableType solvableType_three,
-    Subgroup.map_sup, ← map_centralizer_singleton_mulEquiv₃ σ u, oddCoreIn_map_equiv]
+    Subgroup.map_sup, ← lmap_centralizer σ u, oddCoreIn_map_equiv]
 
 theorem isLiftOf_map (σ : X ≃* X') {J L : Subgroup X} {u : X} (h : IsLiftOf J L u) :
     IsLiftOf (J.map σ.toMonoidHom) (L.map σ.toMonoidHom) (σ u) :=
-  ⟨isUniqueInvolution_map σ h.inv, Subgroup.map_mono h.le, h.member.map_mulEquiv σ⟩
+  ⟨Q8P.Asc77.P25R.EndL.isUniqueInvolution_map_equiv σ h.inv, Subgroup.map_mono h.le, h.member.map_mulEquiv σ⟩
 
 theorem liftFam_map {Φ : Set (Subgroup X)} (σ : X ≃* X)
     (hσ : ∀ K ∈ Φ, K.map σ.toMonoidHom ∈ Φ) {M : Subgroup X} (hM : M ∈ liftFam Φ) :

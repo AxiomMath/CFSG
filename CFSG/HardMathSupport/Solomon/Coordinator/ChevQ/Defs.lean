@@ -56,3 +56,16 @@ open CFSG.Open CFSG.LocalAnalysis.GLTheoremB CFSG.HardMathSupport.Solomon.LocalB
       ¬ A ≤ (MulAut.conj : Y →* MulAut Y).range → Nat.card A ≤ 3 ^ 3
 
 end CFSG.HardMathSupport.Solomon.Coordinator.ChevQ
+
+end
+
+namespace CFSG.HardMathSupport.Dickson.Bal207.Glue
+open CFSG.HardMathSupport.Solomon.Coordinator.ChevQ
+
+public theorem isLieQuot_congr {Y Y' : Type*} [Group Y] [Group Y'] (e : Y ≃* Y')
+    {P : TauCeti.LieTypeIndex → Prop} (h : IsLieQuot Y P) : IsLieQuot Y' P := by
+  obtain ⟨d, hd, ⟨f⟩⟩ := h
+  exact ⟨d, hd, ⟨(QuotientGroup.congr (Subgroup.center Y) (Subgroup.center Y') e
+    (Subgroup.map_center_eq e)).symm.trans f⟩⟩
+
+end CFSG.HardMathSupport.Dickson.Bal207.Glue

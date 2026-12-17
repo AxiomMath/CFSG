@@ -26,8 +26,6 @@ open CFSG.GH74.KGroups CFSG.GH74.KGroups.Sz8 CFSG.GH74.KGroups.Sz8D CFSG.Certifi
 @[expose] def qv : List (Fin 3 → ZMod 2) :=
   [![0, 0, 0], ![1, 1, 0], ![1, 0, 0], ![0, 1, 1], ![0, 0, 1], ![0, 1, 0], ![1, 1, 1], ![1, 0, 1]]
 
-theorem kQS : schP QS = true ∧ orderV QS = 64 := by constructor <;> decide +kernel
-
 theorem kSift : (List.finRange 3).all (fun i => siftC QS (xsC i) 0) = true ∧
     (List.finRange 3).all (fun j => siftC QS (ysC j) 0) = true := by
   constructor <;> decide +kernel

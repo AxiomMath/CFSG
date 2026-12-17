@@ -29,7 +29,7 @@ theorem Obstr52.range_actOn_eq_top {B : Subgroup G} {b : G} {J : Subgroup G} (h 
   have hBN : B ≤ normalizer (J : Set G) := hBC.trans hCN
   obtain ⟨F, t, hF, ht, hdis, hrange⟩ := h.exists_image_B hG4 hB e (le_refl B) hBN
   have htR : t ∈ (actOn e hCN).range := by
-    have htmem : t ∈ F ⊔ zpowers t := mem_sup_right (mem_zpowers t)
+    have htmem : t ∈ F ⊔ zpowers t := Subgroup.mem_sup_right (mem_zpowers t)
     rw [← hrange] at htmem
     obtain ⟨⟨g, hg⟩, hgt⟩ := htmem
     exact ⟨⟨g, hBC hg⟩, hgt⟩
@@ -87,7 +87,7 @@ theorem Obstr52.twoPartCard_centralizer {B : Subgroup G} {b : G} {J : Subgroup G
   have hpos : Nat.card ↥(CxK b J) ≠ 0 := Nat.card_pos.ne'
   have h5040 : (Nat.factorization 5040) 2 = 4 := by decide +kernel
   unfold twoPartCard
-  rw [hcard, Nat.factorization_mul hpos (by norm_num), Finsupp.add_apply, h5040, pow_add]
+  rw [hcard, Nat.factorization_mul hpos (by norm_num), add_apply, h5040, pow_add]
   ring
 
 theorem Obstr52.exists_sylow {B : Subgroup G} {b : G} {J : Subgroup G} (h : Obstr52 B b J)
@@ -103,24 +103,6 @@ theorem Obstr52.exists_sylow {B : Subgroup G} {b : G} {J : Subgroup G} (h : Obst
   rw [← h.twoPartCard_centralizer hG4 hB e]
   exact hsyl.card_eq
 
-
-theorem isMaximalClass_of_elementary_four {Q : Subgroup G} (hel : CFSG.IsElementaryAbelian 2 ↥Q)
-    (h4 : Nat.card ↥Q = 4) : C3.Layer1.P34.IsMaximalClassTwoGroup ↥Q := by
-  have hp : IsPGroup 2 ↥Q := IsPGroup.of_card (n := 2) (by rw [h4]; norm_num)
-  have hab : IsMulCommutative ↥Q := hel.toIsMulCommutative
-  have hnil : Group.IsNilpotent ↥Q := inferInstance
-  have hnt : Nontrivial ↥Q := by
-    have : 1 < Nat.card ↥Q := by rw [h4]; norm_num
-    exact Finite.one_lt_card_iff_nontrivial.1 this
-  refine ⟨hp, hnil, ?_⟩
-  have hle : Group.nilpotencyClass ↥Q ≤ 1 := (Group.IsNilpotent.nilpotencyClass_le_one_iff).2 hab
-  have hne : Group.nilpotencyClass ↥Q ≠ 0 := by
-    intro h0
-    have := (Group.nilpotencyClass_zero_iff_subsingleton).1 h0
-    exact (not_subsingleton ↥Q) this
-  have : Group.nilpotencyClass ↥Q = 1 := le_antisymm hle (Nat.one_le_iff_ne_zero.2 hne)
-  rw [this, h4]
-  norm_num
 
 theorem isCyclic_or_isMaximalClass_of_card_le_four {Q : Subgroup G} (hQ : IsPGroup 2 ↥Q)
     (h4 : Nat.card ↥Q ≤ 4) : IsCyclic ↥Q ∨ C3.Layer1.P34.IsMaximalClassTwoGroup ↥Q := by
@@ -143,7 +125,7 @@ theorem isCyclic_or_isMaximalClass_of_card_le_four {Q : Subgroup G} (hQ : IsPGro
   · have h4' : Nat.card ↥Q = 4 := by simpa using hn
     by_cases hsq : ∀ q ∈ Q, q * q = 1
     · right
-      exact isMaximalClass_of_elementary_four (Th2.Bal.isElementaryAbelian_two_of_sq Q hsq) h4'
+      exact C3.Layer1.Bk.isMaximalClassTwoGroup_of_four (Th2.Bal.isElementaryAbelian_two_of_sq Q hsq) h4'
     · left
       push Not at hsq
       obtain ⟨q, hq, hq1⟩ := hsq

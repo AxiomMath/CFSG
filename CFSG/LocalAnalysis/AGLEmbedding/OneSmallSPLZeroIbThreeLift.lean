@@ -2,6 +2,8 @@ module
 
 public import CFSG.Quasithin.Background.A3ComponentsBasic
 import CFSG.GroupTheory.ElementaryAbelianTransport
+import CFSG.Mathlib.GroupTheory.Sylow
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
 
 public section
 
@@ -40,26 +42,6 @@ theorem mem_perfectCore_of_pow_eq_one {W L : Type*} [Group W] [Finite W] [Group 
   rw [orderOf_eq_one_iff] at h3
   exact (QuotientGroup.eq_one_iff w).mp h3
 
-theorem exists_mul_mem_normalizer_sylow_of_mem_normalizer {p : ℕ} [Fact p.Prime]
-    {U : Subgroup Y} (P : Sylow p U) {g : Y} (hg : g ∈ Subgroup.normalizer (U : Set Y)) :
-    ∃ u ∈ U, u * g ∈
-      Subgroup.normalizer ((((P : Subgroup U).map U.subtype : Subgroup Y)) : Set Y) := by
-  set σ : MulAut U := U.normalizerMonoidHom ⟨g, hg⟩ with hσ
-  obtain ⟨u, hu⟩ := MulAction.exists_smul_eq U (σ • P) P
-  refine ⟨u, u.2, Subgroup.mem_normalizer_fintype fun x hx => ?_⟩
-  obtain ⟨y, hyP, rfl⟩ := hx
-  have hσy : (σ y : Y) = g * y * g⁻¹ := rfl
-  have h1 : σ y ∈ ((σ • P : Sylow p U) : Subgroup U) := by
-    rw [Sylow.pointwise_smul_def]
-    exact ⟨y, hyP, rfl⟩
-  have h2 : u * σ y * u⁻¹ ∈ ((u • (σ • P) : Sylow p U) : Subgroup U) := by
-    rw [Sylow.coe_subgroup_smul, Subgroup.pointwise_smul_def]
-    exact ⟨σ y, h1, rfl⟩
-  rw [hu] at h2
-  refine ⟨u * σ y * u⁻¹, h2, ?_⟩
-  simp only [Subgroup.coe_subtype, Subgroup.coe_mul, Subgroup.coe_inv, hσy, mul_inv_rev]
-  group
-
 omit [Finite Y] in
 theorem eq_one_of_mk_eq_one_of_coprime {p : ℕ} (N : Subgroup Y) [N.Normal]
     (hN : p.Coprime (Nat.card N)) {a : Y} {k : ℕ} (hak : a ^ p ^ k = 1)
@@ -72,27 +54,6 @@ theorem eq_one_of_mk_eq_one_of_coprime {p : ℕ} (N : Subgroup Y) [N.Normal]
   exact orderOf_eq_one_iff.mp h3
 
 end General
-
-theorem conj_pow_mul_eq {Y : Type*} [Group Y] {U : Subgroup Y}
-    (hU : ∀ a ∈ U, ∀ b ∈ U, a * b = b * a) {g v : Y}
-    (hg : g ∈ Subgroup.normalizer (U : Set Y)) (hv : v ∈ U) (k : ℕ) :
-    ∀ y ∈ U, (v * g) ^ k * y * ((v * g) ^ k)⁻¹ = g ^ k * y * (g ^ k)⁻¹ := by
-  induction k with
-  | zero => intro y _; simp
-  | succ k ih =>
-    intro y hy
-    have h1 : g ^ k * y * (g ^ k)⁻¹ ∈ U :=
-      (Subgroup.mem_normalizer_iff.mp (Subgroup.pow_mem _ hg k) y).mp hy
-    have h2 : g * (g ^ k * y * (g ^ k)⁻¹) * g⁻¹ ∈ U :=
-      (Subgroup.mem_normalizer_iff.mp hg _).mp h1
-    calc (v * g) ^ (k + 1) * y * ((v * g) ^ (k + 1))⁻¹
-        = v * (g * ((v * g) ^ k * y * ((v * g) ^ k)⁻¹) * g⁻¹) * v⁻¹ := by
-          rw [pow_succ', mul_inv_rev, mul_inv_rev]; simp only [mul_assoc]
-      _ = v * (g * (g ^ k * y * (g ^ k)⁻¹) * g⁻¹) * v⁻¹ := by rw [ih y hy]
-      _ = g * (g ^ k * y * (g ^ k)⁻¹) * g⁻¹ := by
-          rw [hU v hv _ h2, mul_assoc, mul_inv_cancel, mul_one]
-      _ = g ^ (k + 1) * y * (g ^ (k + 1))⁻¹ := by
-          rw [pow_succ', mul_inv_rev]; simp only [mul_assoc]
 
 section Transport
 
@@ -196,10 +157,6 @@ theorem isElemAbelian_of_map_injOn (θ : Y₁ →* Y₂) {A₁ : Subgroup Y₁} 
     rw [map_pow, map_one]
     exact hA.2 _ (Subgroup.mem_map_of_mem θ hx)
 
-omit [Finite Y₁] [Finite Y₂] in
-theorem isElemAbelian_map_of_isElemAbelian (θ : Y₁ →* Y₂) {A₁ : Subgroup Y₁} {p : ℕ}
-    (hA : IsElemAbelian p A₁) : IsElemAbelian p (A₁.map θ) := CFSG.Open.IsElemAbelian.map hA _
-
 end Transport
 
 theorem exists_lift_scalar {C : Type*} [Group C] [Finite C] {p : ℕ} [Fact p.Prime]
@@ -227,7 +184,7 @@ theorem exists_lift_scalar {C : Type*} [Group C] [Finite C] {p : ℕ} [Fact p.Pr
     exact Subgroup.mem_normalizer_iff.mp hcU (ρ y)
   have hZp' : IsPGroup p (Z.subgroupOf Uh) := hZp.comap_subtype
   obtain ⟨A₀, hA₀⟩ := hZp'.exists_le_sylow
-  obtain ⟨u, huUh, hucN⟩ := exists_mul_mem_normalizer_sylow_of_mem_normalizer A₀ hcN
+  obtain ⟨u, huUh, hucN⟩ := exists_mul_mem_normalizer_of_sylow A₀ hcN
   set A : Subgroup C := (A₀ : Subgroup Uh).map Uh.subtype with hA
   have hAUh : A ≤ Uh := Subgroup.map_subtype_le _
   have hAp : IsPGroup p A := A₀.isPGroup.map _

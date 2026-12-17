@@ -1,6 +1,8 @@
 module
 
 public import CFSG.Quasithin.Background.F9Eighteen
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Shared.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -157,7 +159,7 @@ theorem not_hasNoFaithfulFFModulesMod_of_isFFInt {X C F E : Subgroup G}
           secMk_mem_secImg (A := Subgroup.normalizer (F : Set G)) (B := F) (X := E)
             (x := ⟨e, hEF he⟩) he⟩ : ↥S) : SecQuot (Subgroup.normalizer (F : Set G)) F) =
         f x * secMk (Subgroup.normalizer (F : Set G)) F ⟨e, hEF he⟩ * (f x)⁻¹ := fun x e he =>
-    conjAct_apply_coe' S ⟨f x, hf x⟩ _
+    AutOn.coe_conjAct_apply S ⟨f x, hf x⟩ _
   have hker' : ∀ x : ↥X, ρ x = 1 ↔ (x : G) ∈ C := by
     intro x
     constructor
@@ -186,13 +188,13 @@ theorem not_hasNoFaithfulFFModulesMod_of_isFFInt {X C F E : Subgroup G}
           secMk (Subgroup.normalizer (F : Set G)) F e := hew.symm
       have h1 : ((ρ x w : ↥S) : SecQuot (Subgroup.normalizer (F : Set G)) F) =
           f x * (w : SecQuot (Subgroup.normalizer (F : Set G)) F) * (f x)⁻¹ :=
-        conjAct_apply_coe' S ⟨f x, hf x⟩ w
+        AutOn.coe_conjAct_apply S ⟨f x, hf x⟩ w
       rw [h1, hw]
       change secMk _ F ⟨x, hFN x.2⟩ * secMk _ F e * (secMk _ F ⟨x, hFN x.2⟩)⁻¹ = secMk _ F e
       rw [hcomm]; group
   have hrange : ρ.range = autOn (secImg (Subgroup.normalizer (F : Set G)) F X) S := by
     ext a
-    rw [mem_autOn_iff]
+    rw [AutOn.mem_autOn_iff]
     constructor
     · rintro ⟨x, rfl⟩
       have hfx : f x = secMk (Subgroup.normalizer (F : Set G)) F ⟨x, hFN x.2⟩ := rfl
@@ -246,7 +248,7 @@ theorem ker_le_pCoreOf (h : HypF918 T V L V₁ Vp H K) (hH : H = conjClosure K T
     rw [Subgroup.commutator_comm]
     exact Subgroup.le_normalizer_iff_commutator_le_right.mp (le_sup_left.trans hNxn)
   have hDn : conjClosure K T ⊔ T ≤ Subgroup.normalizer ((⁅Nx, conjClosure K T⁆ : Subgroup G) : Set G) :=
-    F9.le_normalizer_commutator_of_le hNxn hK₀n
+    LocalAnalysis.GLTheoremB.Prop95Iv.I2810.BlocksAux.le_normalizer_commutator hNxn hK₀n
   have hDQ : ⁅Nx, conjClosure K T⁆ ≤ pCoreOf 2 H := by
     rcases exists_le_or_commutator_le_pCoreOf h.K_cComp h.T_le_H h.K_quasisimple hDK₀
         (le_sup_left.trans hDn) (le_sup_right.trans hDn) with hle | hcomm

@@ -203,3 +203,22 @@ theorem psp4_autVac [Finite F] (h2 : (2 : F) ≠ 0) (h4 : 4 ≤ Nat.card F)
   group
 
 end CFSG.ClassicalInvolution.ModelFacts.Orth15.OuterSp4
+
+end
+
+namespace CFSG.ClassicalInvolution.Q3.TL4.E1521
+open Matrix
+open CFSG.LocalAnalysis.ComponentInitial
+open CFSG.Assembly.LowTwoRank
+open CFSG.ClassicalInvolution.Models.SymplecticPairs
+open CFSG.ClassicalInvolution.WeakCT
+open CFSG.ClassicalInvolution.ModelFacts.Orth15.OuterL4
+open CFSG.LieType.Universal.Symplectic.SpExtras (mat mat_apply mat_injective)
+open scoped MatrixGroups
+set_option autoImplicit false
+variable {F : Type} [Field F]
+
+public theorem spScalars_le_center : SymplecticHigher.spScalars 2 F ≤ Subgroup.center (StatedSp 2 F) := by
+  rw [CFSG.LieType.Universal.Symplectic.center_eq]
+
+end CFSG.ClassicalInvolution.Q3.TL4.E1521

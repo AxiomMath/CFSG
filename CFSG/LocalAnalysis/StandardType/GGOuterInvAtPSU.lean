@@ -78,7 +78,7 @@ theorem ggOuterInvModelDataAt_PSU_of
     change 2 ≤ n / 2 at hrank
     omega
   have h : UnitaryFieldData 2 f (GaloisField 2 (2 * f)) :=
-    RootDetectSU.unitaryFieldData_two (card_galoisField_two_mul 2 f hf) hf
+    SeitzReduction.SymplecticPilot.ctua_unitaryFieldData (card_galoisField_two_mul 2 f hf) hf
   refine ⟨AutPSU.PJ h n, inferInstance, AutPSU.projU h, AutPSU.inndiag h,
     (QuotientGroup.mk'_surjective _).comp (AutPSU.suEquiv h).surjective,
     ggOuterInv_ker_projU_eq_center h hn, AutPSU.inn_le_inndiag h, AutPSU.odd_relIndex_inn_inndiag h, ?_, ?_⟩

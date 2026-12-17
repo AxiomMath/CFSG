@@ -3,6 +3,7 @@ module
 public import CFSG.HardMathSupport.Foote.FamilyReduction.Abstract
 public import CFSG.LocalAnalysis.OddStandard.AltStdSecLookupFix
 public import CFSG.LocalAnalysis.ComponentClassification.HarrisLit82T1SporLie
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -30,7 +31,7 @@ theorem compIn5_of_isComponent_sl2_five {Q : Type} [Group Q] [IsSimpleGroup Q]
   have hconj1 : (MulAut.conj t : MulAut Q) ≠ 1 := by
     intro h
     have ht1 : t = 1 :=
-      CFSG.ComponentClassification.CatLeaf.mulAut_conj_injective_of_simple hna
+      conj_injective_of_simple hna
         (h.trans (map_one (MulAut.conj : Q →* MulAut Q)).symm)
     rw [ht1, orderOf_one] at ht
     exact (by norm_num : (1 : ℕ) ≠ 2) ht

@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.UniquenessCase.PartOne.Section9.R920OddPair
 import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Bar13
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
 
 public section
 
@@ -12,9 +13,6 @@ open CFSG.RankThree.PartOne (IsStronglyPEmbedded)
 open CFSG.LocalAnalysis.RankThreeUC (uniqueSet)
 
 variable {G : Type} [Group G] [Finite G]
-
-private theorem finite_mulAut (X : Type) [Group X] [Finite X] : Finite (MulAut X) :=
-  Finite.of_injective (fun f : MulAut X => (f : X → X)) DFunLike.coe_injective
 
 namespace SliceCore
 
@@ -33,10 +31,10 @@ theorem isCyclic_of_isPGroup_mulAut_bar2 (S : SliceCore D L D₃ Y H)
     {R : Subgroup (MulAut (Bar2 L))} (hR : IsPGroup 3 ↥R) : IsCyclic ↥R := by
   classical
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
-  have := finite_mulAut (Bar2 L)
+  have := quotFiniteMulAut (Bar2 L)
   have hZ : Subgroup.center (Bar2 L) = ⊥ :=
     haveI := S.facts_L.simple
-    uc22p21k_center_eq_bot S.L_mem.2.2
+    GLTheoremA.HSubT.gu4_center_eq_bot_of_simple S.L_mem.2.2
   let e : Bar2 L →* MulAut (Bar2 L) := MulAut.conj
   have hinj : Function.Injective e := by
     intro a b hab
@@ -122,7 +120,7 @@ theorem exists_cyclic_hom_of_isPGroup (h82 : F08.R82 D) (S : SliceCore D L D₃ 
       _ = (QuotientGroup.mk (⟨x, hxL⟩ : ↥L) : Bar2 L) * g := by group
   have hZ : Subgroup.center (Bar2 L) = ⊥ :=
     haveI := S.facts_L.simple
-    uc22p21k_center_eq_bot S.L_mem.2.2
+    GLTheoremA.HSubT.gu4_center_eq_bot_of_simple S.L_mem.2.2
   rw [hZ, Subgroup.mem_bot] at hcen
   have h2 : (⟨x, hxL⟩ : ↥L) ∈ CFSG.pCore 2 ↥L := (QuotientGroup.eq_one_iff _).1 hcen
   obtain ⟨a, ha⟩ := (CFSG.pCore_isPGroup (p := 2) (G := ↥L)) ⟨⟨x, hxL⟩, h2⟩

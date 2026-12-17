@@ -4,6 +4,11 @@ public import CFSG.GH74.GLS.Stage2.Local.P34Comp
 public import CFSG.GH74.GLS.Stage2.Local.P34Kind
 public import CFSG.GH74.GLS.Stage2.Local.P34Stmt
 public import CFSG.GH74.Uniqueness.SU.SU0GH
+public import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Foundations.Basic
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Lattice_2
+import CFSG.Shared.Mathlib.GroupTheory.IsPerfect
 
 public section
 
@@ -45,18 +50,6 @@ theorem isComponent_conj (g : Y) {K : Subgroup Y} (hK : IsComponent K) :
     IsComponent (K.map (MulAut.conj g).toMonoidHom) :=
   CFSG.LocalCores.isComponent_map_mulEquiv (MulAut.conj g) hK
 
-theorem map_conj_mul (g h : Y) (K : Subgroup Y) :
-    (K.map (MulAut.conj h).toMonoidHom).map (MulAut.conj g).toMonoidHom =
-      K.map (MulAut.conj (g * h)).toMonoidHom := by
-  rw [Subgroup.map_map]
-  congr 1
-  ext x
-  simp [mul_assoc]
-
-theorem map_conj_one (K : Subgroup Y) : K.map (MulAut.conj (1 : Y)).toMonoidHom = K := by
-  ext x
-  simp [Subgroup.mem_map]
-
 @[expose] noncomputable def compPerm (Y : Type) [Group Y] :
     Y →* Equiv.Perm {K : Subgroup Y // IsComponent K} where
   toFun g :=
@@ -64,12 +57,12 @@ theorem map_conj_one (K : Subgroup Y) : K.map (MulAut.conj (1 : Y)).toMonoidHom 
       invFun := fun K => ⟨K.1.map (MulAut.conj g⁻¹).toMonoidHom, isComponent_conj g⁻¹ K.2⟩
       left_inv := fun K => Subtype.ext (by
         change (K.1.map (MulAut.conj g).toMonoidHom).map (MulAut.conj g⁻¹).toMonoidHom = K.1
-        rw [map_conj_mul, inv_mul_cancel, map_conj_one])
+        rw [a6vi_map_conj_mul, inv_mul_cancel, conj_map_one])
       right_inv := fun K => Subtype.ext (by
         change (K.1.map (MulAut.conj g⁻¹).toMonoidHom).map (MulAut.conj g).toMonoidHom = K.1
-        rw [map_conj_mul, mul_inv_cancel, map_conj_one]) }
-  map_one' := Equiv.ext fun K => Subtype.ext (map_conj_one K.1)
-  map_mul' := fun g h => Equiv.ext fun K => Subtype.ext (map_conj_mul g h K.1).symm
+        rw [a6vi_map_conj_mul, mul_inv_cancel, conj_map_one]) }
+  map_one' := Equiv.ext fun K => Subtype.ext (conj_map_one K.1)
+  map_mul' := fun g h => Equiv.ext fun K => Subtype.ext (a6vi_map_conj_mul g h K.1).symm
 
 theorem perfect_normalizes_component [Finite Y]
     (hcard : Nat.card {K : Subgroup Y // IsComponent K} ≤ 4) {P : Subgroup Y} (hP : ⁅P, P⁆ = P)
@@ -78,7 +71,7 @@ theorem perfect_normalizes_component [Finite Y]
   have hsolv : Group.IsSolvable (Equiv.Perm {K : Subgroup Y // IsComponent K}) :=
     Equiv.Perm.isSolvable hcard
   have : Group.IsPerfect ↥P := Subgroup.isPerfect_iff.2 hP
-  have h1 := CFSG.ComponentClassification.SolvableKernelContainment.hom_eq_one
+  have h1 := hom_eq_one
     ((compPerm Y).comp P.subtype)
   intro p hp x hx
   have h2 : compPerm Y p = 1 := by
@@ -187,7 +180,7 @@ theorem perfect_le_sup_of_two (hF : fittingSubgroup Y = ⊥) {A B : Subgroup Y} 
   have hcen : b⁻¹ * a⁻¹ * p ∈ Subgroup.centralizer ((A ⊔ B : Subgroup Y) : Set Y) := by
     rw [Subgroup.mem_centralizer_iff]
     intro g hg
-    obtain ⟨x, hx, y, hy, rfl⟩ := exists_mul_of_mem_sup_of_commute' hcomm hg
+    obtain ⟨x, hx, y, hy, rfl⟩ := HardMathSupport.Solomon.Coordinator.i224_mem_sup_of_comm hcomm hg
     have e1 := hcx x hx
     have e2 := hcy y hy
     have : (b⁻¹ * a⁻¹ * p) * (x * y) * (b⁻¹ * a⁻¹ * p)⁻¹ = x * y := by

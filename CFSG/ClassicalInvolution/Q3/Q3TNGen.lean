@@ -2,6 +2,7 @@ module
 
 public import CFSG.ClassicalInvolution.Q3.Q3MApp
 public import CFSG.ClassicalInvolution.Q3.Q3MOdd
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
 
 public section
 
@@ -79,7 +80,7 @@ theorem sl2_closure_three_eq_top :
     rw [conj_pow, show a ^ 3 = 1 from ha, mul_one, mul_inv_cancel]
   have hle : Subgroup.normalClosure s ≤ Subgroup.closure s :=
     Subgroup.closure_mono hconj
-  obtain ⟨g₀, hg₀3, hg₀1⟩ := M.sl2_exists_three
+  obtain ⟨g₀, hg₀3, hg₀1⟩ := sl_fin_exists_order_three
   have hg₀s : g₀ ∈ Subgroup.normalClosure s := Subgroup.subset_normalClosure hg₀3
   have hg₀2 : g₀ ^ 2 ≠ 1 := by
     intro h
@@ -114,10 +115,6 @@ theorem sl2_closure_three_eq_top :
   have htop : Subgroup.normalClosure s = ⊤ :=
     Subgroup.eq_top_of_card_eq _ (by rw [hcard, natCard_sl2Three])
   exact top_le_iff.mp (htop ▸ hle)
-
-theorem sl2_involution_unique : ∀ a b : SL(2, ZMod 3), a ^ 2 = 1 → a ≠ 1 → b ^ 2 = 1 → b ≠ 1 →
-    a = b := by
-  decide +kernel
 
 theorem oddCore_eq_bot_of_mulEquiv_sl2 {H : Type*} [Group H] [Finite H]
     (e : H ≃* SL(2, ZMod 3)) : classicalInvolutionOddCore H = ⊥ := by

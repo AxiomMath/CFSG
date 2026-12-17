@@ -2,6 +2,9 @@ module
 
 public import CFSG.GH74.Uniqueness.Section173Basic
 public import CFSG.GH74.Uniqueness.Bender.LinearOdd
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -16,11 +19,6 @@ section PureGroup
 
 variable {K : Type} [Group K] [Finite K]
 
-theorem zpowers_eq_of_mem_cyclic {T : Subgroup K} (hT : IsCyclic T) {x x' : K} (hx : x ∈ T)
-    (hx' : x' ∈ T) (hord : orderOf x = orderOf x') : zpowers x = zpowers x' := by
-  refine Bender.eq_of_card_eq_of_cyclic hT (zpowers_le.mpr hx) (zpowers_le.mpr hx') ?_
-  rw [Nat.card_zpowers, Nat.card_zpowers, hord]
-
 omit [Finite K] in
 theorem mem_commutator_of_inverted {F : Subgroup K} {s y : K} (hy : y ∈ F)
     (hsy : s * y * s⁻¹ = y⁻¹) (hodd : Odd (orderOf y)) : y ∈ ⁅F, zpowers s⁆ := by
@@ -33,22 +31,7 @@ theorem mem_commutator_of_inverted {F : Subgroup K} {s y : K} (hy : y ∈ F)
       _ = y * y := by rw [h1]
   have hmem : ⁅y, s⁆ ∈ ⁅F, zpowers s⁆ := commutator_mem_commutator hy (mem_zpowers s)
   rw [hcomm] at hmem
-  exact Bender.mem_of_mul_self_mem_of_odd hodd hmem
-
-omit [Finite K] in
-theorem conj_pow_of_inverted {s y : K} (hsy : s * y * s⁻¹ = y⁻¹) (n : ℕ) :
-    s * y ^ n * s⁻¹ = (y ^ n)⁻¹ := by
-  have h := map_pow (MulAut.conj s) y n
-  simp only [MulAut.conj_apply] at h
-  rw [h, hsy, inv_pow]
-
-omit [Finite K] in
-theorem conj_zpow_of_inverted {s y : K} (hsy : s * y * s⁻¹ = y⁻¹) (n : ℤ) :
-    s * y ^ n * s⁻¹ = (y ^ n)⁻¹ := by
-  have h := map_zpow (MulAut.conj s) y n
-  simp only [MulAut.conj_apply] at h
-  rw [h, hsy, inv_zpow']
-  simp
+  exact mem_of_mul_self_mem hodd hmem
 
 theorem zpowers_eq_of_linear
     {n : ℕ} (h : Bender.BenderType K n 1 1) {A : Subgroup K}
@@ -56,7 +39,7 @@ theorem zpowers_eq_of_linear
     (hord : orderOf x = orderOf x') : zpowers x = zpowers x' := by
   have hA1 : A ≠ ⊥ := fun hb => hx1 (by simpa [hb] using hx)
   obtain ⟨T, -, hAT, hTc, -⟩ := h.linear_odd_subgroup hA hA1
-  exact zpowers_eq_of_mem_cyclic hTc (hAT hx) (hAT hx') hord
+  exact zpowers_eq_of_cyclic hTc (hAT hx) (hAT hx') hord
 
 theorem zpowers_eq_of_suzuki
     {n e : ℕ} (h : Bender.BenderType K n 2 e) {A : Subgroup K}
@@ -64,7 +47,7 @@ theorem zpowers_eq_of_suzuki
     (hord : orderOf x = orderOf x') : zpowers x = zpowers x' := by
   have hA1 : A ≠ ⊥ := fun hb => hx1 (by simpa [hb] using hx)
   obtain ⟨T, hAT, hTc, -⟩ := h.suzuki_odd_subgroup hA hA1
-  exact zpowers_eq_of_mem_cyclic hTc (hAT hx) (hAT hx') hord
+  exact zpowers_eq_of_cyclic hTc (hAT hx) (hAT hx') hord
 
 theorem unitary_cube_mem
     (h311 : Lemma311BenderStmt) {n e : ℕ} (h : Bender.BenderType K n 3 e)
@@ -83,7 +66,7 @@ theorem unitary_cube_mem
       have e2 := orderOf_injective (MulAut.conj q').toMonoidHom (MulAut.conj q').injective x'
       simp only [MulEquiv.coe_toMonoidHom, MulAut.conj_apply] at e1 e2
       rw [e1, e2, hord]
-    have heq := zpowers_eq_of_mem_cyclic hc.isCyclic hxc hx'c hord'
+    have heq := zpowers_eq_of_cyclic hc.isCyclic hxc hx'c hord'
     have hmem : q' * x' * q'⁻¹ ∈ zpowers (q' * x * q'⁻¹) := heq ▸ mem_zpowers _
     obtain ⟨j, hj⟩ := mem_zpowers_iff.mp hmem
     have hj' : x' = x ^ j := by
@@ -95,8 +78,8 @@ theorem unitary_cube_mem
     rw [hj', ← zpow_natCast, ← zpow_natCast, ← zpow_mul, ← zpow_mul, mul_comm]
   · push Not at hB
     obtain ⟨F, F₀, hF, hle⟩ := h311 h A hA s hs2 hs1 hsA hB
-    have hxF₀ : x ∈ F₀ := hle (mem_sup_left hx)
-    have hx'F₀ : x' ∈ F₀ := hle (mem_sup_left hx')
+    have hxF₀ : x ∈ F₀ := hle (Subgroup.mem_sup_left hx)
+    have hx'F₀ : x' ∈ F₀ := hle (Subgroup.mem_sup_left hx')
     obtain ⟨π, -, hπk⟩ := hF.perm
     have hodd_of : ∀ y ∈ A, Odd (orderOf y) := fun y hy => by
       have := orderOf_dvd_natCard (⟨y, hy⟩ : A)
@@ -120,15 +103,15 @@ theorem unitary_cube_mem
       simpa using h6
     have hx3 : x ^ 3 ∈ F := hcube x hxF₀ (hodd_of x hx)
     have hx'3 : x' ^ 3 ∈ F := hcube x' hx'F₀ (hodd_of x' hx')
-    have hs3 : s * x ^ 3 * s⁻¹ = (x ^ 3)⁻¹ := conj_pow_of_inverted hsx 3
-    have hs3' : s * x' ^ 3 * s⁻¹ = (x' ^ 3)⁻¹ := conj_pow_of_inverted hsx' 3
+    have hs3 : s * x ^ 3 * s⁻¹ = (x ^ 3)⁻¹ := conj_pow_eq_inv hsx 3
+    have hs3' : s * x' ^ 3 * s⁻¹ = (x' ^ 3)⁻¹ := conj_pow_eq_inv hsx' 3
     have hodd3 : Odd (orderOf (x ^ 3)) := Odd.of_dvd_nat (hodd_of x hx) (orderOf_pow_dvd 3)
     have hodd3' : Odd (orderOf (x' ^ 3)) := Odd.of_dvd_nat (hodd_of x' hx') (orderOf_pow_dvd 3)
     have hc1 := mem_commutator_of_inverted hx3 hs3 hodd3
     have hc2 := mem_commutator_of_inverted hx'3 hs3' hodd3'
     have hord3 : orderOf (x ^ 3) = orderOf (x' ^ 3) := by
       rw [orderOf_pow' _ (by norm_num), orderOf_pow' _ (by norm_num), hord]
-    have heq := zpowers_eq_of_mem_cyclic hF.cyc hc1 hc2 hord3
+    have heq := zpowers_eq_of_cyclic hF.cyc hc1 hc2 hord3
     rw [heq]
     exact mem_zpowers _
 
@@ -194,7 +177,7 @@ theorem BenderSub.cube_mem_of_pair
     have h3 : z * z = 1 := by
       calc z * z = z * z⁻¹ := by rw [← h2]
         _ = 1 := mul_inv_cancel z
-    exact Sec172.eq_one_of_sq h3 (hZo z hz)
+    exact eq_one_of_mul_self_of_odd_orderOf h3 (hZo z hz)
   have horder : ∀ y : ↥F, s₁ * y * s₁⁻¹ = y⁻¹ → orderOf (φ y) = orderOf y := by
     intro y hsy
     apply Nat.dvd_antisymm (orderOf_map_dvd φ y)
@@ -202,7 +185,7 @@ theorem BenderSub.cube_mem_of_pair
     have h1 : φ (y ^ orderOf (φ y)) = 1 := by rw [map_pow, pow_orderOf_eq_one]
     have h2 : y ^ orderOf (φ y) ∈ center ↥F := by
       rwa [hφ, QuotientGroup.mk'_apply, QuotientGroup.eq_one_iff] at h1
-    exact hcent _ h2 (conj_pow_of_inverted hsy _)
+    exact hcent _ h2 (conj_pow_eq_inv hsy _)
   have hA₁card : Nat.card A₁ = Nat.card A :=
     Nat.card_congr (Subgroup.subgroupOfEquivOfLe hAF).toEquiv
   have hAbarodd : Odd (Nat.card ↥(A₁.map φ)) :=
@@ -242,8 +225,8 @@ theorem BenderSub.cube_mem_of_pair
   have hz : a⁻¹ * b ∈ center ↥F := by
     rw [← QuotientGroup.ker_mk' (center ↥F), MonoidHom.mem_ker, map_mul, map_inv, hφab,
       inv_mul_cancel]
-  have hsa : s₁ * a * s₁⁻¹ = a⁻¹ := by rw [ha]; exact conj_zpow_of_inverted hsx₁ _
-  have hsb : s₁ * b * s₁⁻¹ = b⁻¹ := by rw [hb]; exact conj_pow_of_inverted hsx₁' _
+  have hsa : s₁ * a * s₁⁻¹ = a⁻¹ := by rw [ha]; exact conj_zpow_eq_inv hsx₁ _
+  have hsb : s₁ * b * s₁⁻¹ = b⁻¹ := by rw [hb]; exact conj_pow_eq_inv hsx₁' _
   have hz1 : a⁻¹ * b = 1 := by
     apply hcent _ hz
     set z₀ : ↥F := a⁻¹ * b with hz₀

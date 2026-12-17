@@ -5,6 +5,7 @@ public import CFSG.LocalAnalysis.UniquenessCase.UC6L34C626
 public import CFSG.LocalAnalysis.UniquenessCase.UC6G.AutEbar
 public import CFSG.LocalAnalysis.UniquenessCase.UC6G.C626Defs
 public import CFSG.LocalAnalysis.UniquenessCase.UC6G.C636a
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -16,7 +17,6 @@ open CFSG.LocalAnalysis.ComponentInitial CFSG.LocalAnalysis.ComponentInitial.Lin
 open CFSG.Blueprint (LieModel)
 open CFSG.LocalAnalysis.UniquenessCase.UC6
 open CFSG.LocalAnalysis.UniquenessCase.UC22 (Data)
-open CFSG.LocalAnalysis.UniquenessCase.UC6.Mz614 (centralizer_singleton_le_normalizer_zpowers)
 
 namespace Mz614
 
@@ -62,7 +62,7 @@ theorem c626gen_of_l34
     have h1 : y = 1 := Subgroup.zpowers_eq_bot.1 h
     rw [h1, orderOf_one] at hyo
     exact hpp.one_lt.ne hyo
-  have hpr : 1 ≤ CFSG.Open.pRank p Q := one_le_pRank_of_ne_bot hpp hQp hQne
+  have hpr : 1 ≤ CFSG.Open.pRank p Q := RankThreeTheoremC.SmallRankE3.n4_one_le_pRank_of_ne_bot hpp hQp hQne
   have hWle : m.L ⊓ normalizer (Q : Set G) ≤ gammaL m.L p P := fun x hx =>
     Subgroup.mem_iSup_of_mem Q (Subgroup.mem_iSup_of_mem hQP (Subgroup.mem_iSup_of_mem hpr hx))
   set J : Subgroup G := gammaL m.L p P ⊔ gammaL m.L m.r m.E with hJ
@@ -76,7 +76,7 @@ theorem c626gen_of_l34
       have := Nat.one_lt_pow (two_ne_zero) m.hr.one_lt (n := 2)
       omega
     have hpr' : 1 ≤ CFSG.Open.pRank m.r m.E :=
-      one_le_pRank_of_ne_bot m.hr (IsElemAbelian.isPGroup m.d.E_el) hEne
+      RankThreeTheoremC.SmallRankE3.n4_one_le_pRank_of_ne_bot m.hr (IsElemAbelian.isPGroup m.d.E_el) hEne
     exact Subgroup.mem_sup_right (Subgroup.mem_iSup_of_mem m.E (Subgroup.mem_iSup_of_mem le_rfl
       (Subgroup.mem_iSup_of_mem hpr' hx)))
   set π : ↥m.L →* m.Lbar := QuotientGroup.mk' (CFSG.pPrimeCore m.r ↥m.L) with hπ
@@ -94,7 +94,7 @@ theorem c626gen_of_l34
     have hfix' := (m.actLbar_fix_iff ⟨y, hyNL⟩ l₀).1 hfix
     obtain ⟨l, hlC, hll⟩ := m.exists_mem_centralizer_L_mod_OL hpO hyNL hQp l₀ hfix'
     have hlJ : (l : G) ∈ J :=
-      Subgroup.mem_sup_left (hWle ⟨l.2, centralizer_singleton_le_normalizer_zpowers y hlC⟩)
+      Subgroup.mem_sup_left (hWle ⟨l.2, ggCentralizer_le_normalizer_zpowers y hlC⟩)
     have h1 := hJbar_mem l hlJ
     have heq : π l = π l₀ := (m.mk_eq_iff l l₀).2 hll
     rwa [heq] at h1

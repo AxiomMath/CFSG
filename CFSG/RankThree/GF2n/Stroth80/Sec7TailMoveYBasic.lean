@@ -15,20 +15,6 @@ variable {K E X : Type*} [Field K] [AddCommGroup E] [Module K E] [FiniteDimensio
   {B : LinearMap.BilinForm K E} {φ : X →* (E ≃ₗ[K] E)} {V L Nb Rb : Subgroup X}
   {Tt : X → Submodule K E} {q : ℕ}
 
-theorem natCard_conjSubgroup_eq {G : Type*} [Group G] (g : G) (T : Subgroup G) :
-    Nat.card (conjSubgroup g T) = Nat.card T :=
-  Subgroup.card_map_of_injective (MulAut.conj g).injective
-
-theorem isPGroup_two_zpowers_of_sq {k : X} (hk : k * k = 1) : IsPGroup 2 (zpowers k) := by
-  have hk2 : k ^ 2 = 1 := by
-    rw [pow_two]
-    exact hk
-  have hord : orderOf k ∣ 2 := orderOf_dvd_of_pow_eq_one hk2
-  rw [IsPGroup.iff_card]
-  rcases (Nat.dvd_prime Nat.prime_two).mp hord with h1 | h1
-  · exact ⟨0, by simp [Nat.card_zpowers, h1]⟩
-  · exact ⟨1, by simp [Nat.card_zpowers, h1]⟩
-
 omit [Finite X] in
 theorem MoveFrame.not_mem_normalizer_of_not_forall (F : MoveFrame B φ V L Nb Rb Tt q) (h : X)
     (hN : ¬ ∀ a ∈ V, h * a * h⁻¹ ∈ Nb) : h ∉ normalizer (V : Set X) := by
@@ -66,7 +52,7 @@ theorem MoveFrame.Y_comm_V (F : MoveFrame B φ V L Nb Rb Tt q) (h : X)
     exact hYK y hy
   have hsl := F.semilinear (conjSubgroup h V) hle hsq hcomm
   have hY4 : 4 ≤ Nat.card ↥(conjSubgroup h V) := by
-    rw [natCard_conjSubgroup_eq, F.V_card]
+    rw [natCard_conjSubgroup, F.V_card]
     exact F.q_ge
   have hVY : V ⊓ conjSubgroup h V = ⊥ := by
     rw [Subgroup.eq_bot_iff_forall]

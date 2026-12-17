@@ -27,7 +27,7 @@ theorem hasTorusSL2_spinMinus_short (hirr : ∀ s : F, s ^ 2 + b * s + c ≠ 0)
     (h4 : 4 ≤ Nat.card (ShortField b c)) {k : Fin (n - 1)} (hk : ¬ k.val + 1 < n - 1) :
     HasTorusSL2 (minusDatum n hirr) (minusTorus n hirr) k (ShortField b c) := by
   obtain ⟨φ, hx, hy⟩ := CFSG.Timmesfeld.RankTwo.exists_hom_of_rankOneRels (shortRels n hirr k)
-  have hS := sl2_isSimpleGroup (k := ShortField b c) h4
+  have hS := Quasithin.H.Om4.sl2_isSimple (K := ShortField b c) h4
   have hx0 : (shortRels n hirr k).x 0 = 1 := RankOneRels.x_zero _
   have hinj : Function.Injective φ := by
     rw [← MonoidHom.ker_eq_bot_iff]
@@ -53,7 +53,7 @@ theorem hasTorusSL2_spinMinus_short (hirr : ∀ s : F, s ^ 2 + b * s + c ≠ 0)
     intro hc
     have := congrArg (fun A : Matrix.SpecialLinearGroup (Fin 2) (ShortField b c) =>
       (A : Matrix (Fin 2) (Fin 2) (ShortField b c)) 0 1) hc
-    simp [Matrix.SpecialLinearGroup.coe_mul, coe_sl2Rels_h hω0, coe_sl2Upper, Matrix.mul_apply,
+    simp [Matrix.SpecialLinearGroup.coe_mul, coe_sl2Rels_h hω0, CFSG.HardMathSupport.Dickson.Sec6.I923.TriD4A2.sl2U_coe, Matrix.mul_apply,
       Fin.sum_univ_two] at this
     apply hω2
     field_simp at this
@@ -114,7 +114,7 @@ theorem CoverCtxOne.false_spinMinus_five (hirr : ∀ s : F, s ^ 2 + b * s + c �
     have := Finite.one_lt_card (α := F)
     omega
   have h4 : 4 ≤ Nat.card (ShortField b c) := by
-    rw [SpinMinusClosed.card_shortField]
+    rw [HardMathSupport.Cooperstein.Coordinator.LieInput.card_shortField]
     calc 4 = 2 ^ 2 := by norm_num
       _ ≤ Nat.card F ^ 2 := Nat.pow_le_pow_left hF2 2
   let s : Fin (n - 1) := ⟨n - 2, by omega⟩

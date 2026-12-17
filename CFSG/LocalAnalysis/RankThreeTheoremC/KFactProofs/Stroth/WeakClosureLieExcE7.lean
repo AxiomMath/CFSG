@@ -6,6 +6,8 @@ public import CFSG.LocalAnalysis.RankThreeTheoremC.KFactProofs.Stroth.WeakClosur
 public import CFSG.LocalAnalysis.RankThreeTheoremC.KFactProofs.Stroth.WeakClosureLieExcModel
 public import CFSG.HardMathSupport.Timmesfeld.CrossChar.ExcInnerSylow
 public import CFSG.LocalAnalysis.RankThreeTheoremC.KFactProofs.Stroth.WeakClosureLieExcDC
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.Data.Nat.Prime.Defs
 
 public section
 
@@ -34,21 +36,6 @@ theorem wordMat_e7One : wordMat Tag.E7 e7OneWord = 1 := wordMat_nil Tag.E7
 theorem wp_e7TwoWord_smul (u : Fin Tag.E7.rank → ℤ) : wp Tag.E7 e7TwoWord • u = -u := by
   rw [wp, wordProd_smul_eq_wordMat_mulVec, wordMat_e7TwoWord]
   simp [Matrix.neg_mulVec, Matrix.one_mulVec]
-
-theorem five_seven_or_eleven_le (hp : p.Prime) (hp5 : 5 ≤ p) : p = 5 ∨ p = 7 ∨ 11 ≤ p := by
-  rcases (by omega : p = 5 ∨ p = 6 ∨ p = 7 ∨ p = 8 ∨ p = 9 ∨ p = 10 ∨ 11 ≤ p) with
-    h | h | h | h | h | h | h
-  · exact Or.inl h
-  · subst h
-    norm_num at hp
-  · exact Or.inr (Or.inl h)
-  · subst h
-    norm_num at hp
-  · subst h
-    norm_num at hp
-  · subst h
-    norm_num at hp
-  · exact Or.inr (Or.inr h)
 
 theorem wcOn_pair [Fact p.Prime] (hp11 : 11 ≤ p) (hpq : ¬ p ∣ Nat.card F) {e : ℕ}
     (he : orderOf ((Nat.card F : ℕ) : ZMod p) = e) (he12 : e = 1 ∨ e = 2) :
@@ -153,7 +140,7 @@ theorem wcOn_small [Fact p.Prime] (hp : p = 3 ∨ p = 5 ∨ p = 7) (hpq : ¬ p �
         (by decide +kernel)
     · exact wcOn_small_one (X := [0, 3, 5]) (Y := [2, 4, 6]) (S := [0]) hpq hd 0
         (by decide +kernel) (by decide +kernel)
-  · have hd := dvd_add_one_of_orderOf_eq_two' hp' he
+  · have hd := dvd_add_one_of_orderOf_eq_two hp' he
     rcases hp with rfl | rfl | rfl
     · exact wcOn_small_two (X := [0]) (Y := [2]) (S := [0]) hpq hd 3 (by decide +kernel)
         (by decide +kernel)
@@ -174,7 +161,7 @@ theorem wcOn_adjoint [Fact p.Prime] (hp2 : p ≠ 2) (hpq : ¬ p ∣ Nat.card F) 
     have he30 : e ≤ 30 := le_thirty_of_degCount_pos (τ := Tag.E7) (by simp) (by omega)
     have hecases : e = 1 ∨ e = 2 ∨ e = 3 ∨ e = 4 ∨ e = 6 := by
       interval_cases e <;> first | omega | exact absurd hcnt (by decide)
-    rcases eq_three_or_five_le' hp hp2 with hp3 | hp5
+    rcases StandardType.tw3f_prime_three_or_five_le hp hp2 with hp3 | hp5
     · refine wcOn_small (Or.inl hp3) hpq ?_
       rw [he]
       omega

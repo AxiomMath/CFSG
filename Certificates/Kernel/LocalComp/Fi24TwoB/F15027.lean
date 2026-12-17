@@ -20,12 +20,6 @@ open CFSG.ComponentClassification.RankTwoSporadic.Cert (regIndex inRegs inRegs_r
 open CFSG.Sporadic.FischerOddCore (fi24T fi24KStrong treeConjN)
 open CFSG.RankThree.Native (enumOK enumBfs keyA validA)
 
-theorem eqA_refl (n : Nat) (a : Array Nat) : eqA n a a = true := by
-  unfold eqA
-  rw [allLt_iff]
-  intro i _
-  exact beq_self_eq_true _
-
 theorem idA_eq : idA 504 = unpack 504 9 (pidn 504 9) := (idK_sound kIdK).symm
 
 theorem cnId : Cn 504 9 (pidn 504 9) := kIdC
@@ -69,14 +63,12 @@ theorem cnG {k : Nat} (hk : k < 12) : Cn 504 9 (Fi24BN.G k) := by
   simp only [Bool.and_eq_true] at h
   exact allN_spec h.1.1.1.2 k hk
 
-theorem key_lt : ∀ p ∈ fi24NKey, p < 504 := fi24NKey_lt
-
 theorem pts_eq : fi24NCert.pts = Array.ofFn (n := 4096) fun i => unpack 504 9 (Fi24BN.T i.val) :=
-  enumBfs_pts_base fi24NGens_size (fun k hk => gens_get hk) Fi24BN.ok key_lt Fi24BN.keys
+  enumBfs_pts_base fi24NGens_size (fun k hk => gens_get hk) Fi24BN.ok CFSG.ComponentClassification.RankTwoSporadic.Fi24Prime.fi24NKey_lt Fi24BN.keys
     (by decide)
 
 theorem enum_ok : enumOK 504 fi24NGens fi24NKey fi24NCert = true :=
-  enumOK_of_bfsK_base fi24NGens_size (fun k hk => gens_get hk) gens_perm Fi24BN.ok key_lt
+  enumOK_of_bfsK_base fi24NGens_size (fun k hk => gens_get hk) gens_perm Fi24BN.ok CFSG.ComponentClassification.RankTwoSporadic.Fi24Prime.fi24NKey_lt
     Fi24BN.keys (by decide)
 
 theorem pts_size : fi24NCert.pts.size = 4096 := by rw [pts_eq]; simp
@@ -90,7 +82,7 @@ theorem ptKeys : ∀ a < fi24NCert.pts.size, ∀ b < fi24NCert.pts.size,
     keyA 504 fi24NKey fi24NCert.pts[a]! = keyA 504 fi24NKey fi24NCert.pts[b]! → a = b := by
   intro a ha b hb e
   rw [pts_size] at ha hb
-  rw [pt_get ha, pt_get hb, keyA_unpack key_lt, keyA_unpack key_lt] at e
+  rw [pt_get ha, pt_get hb, keyA_unpack CFSG.ComponentClassification.RankTwoSporadic.Fi24Prime.fi24NKey_lt, keyA_unpack CFSG.ComponentClassification.RankTwoSporadic.Fi24Prime.fi24NKey_lt] at e
   exact keysSK_spec Fi24BN.keys a ha b hb e
 
 theorem strongD {k : Nat} (hk : k < 16) : fi24KdStrong[k]! = unpack 504 9 (Fi24BKd.S k) := by
@@ -143,7 +135,7 @@ theorem list_eq {tree rep : Array Nat} {N NS TF : Nat} {X : Nat → Nat}
   have htv : ∀ i < tree.size, tree[i]! / 5 < i + 1 := by
     intro i hi
     have hi' : i < N := by rw [htree] at hi; simpa [unpack] using hi
-    rw [htree, Fi24C.unpack_get' hi']
+    rw [htree, SporSch.unpack_getT hi']
     exact (hst i hi').1
   have hc := conjs_eq (n := 504) (r := 5) (gens := fi24KdStrong) (rep := rep) (tree := tree)
     (by norm_num) (fun k hk => ⟨_, repD (by omega)⟩) ⟨_, by rw [h0]; exact hrep0⟩

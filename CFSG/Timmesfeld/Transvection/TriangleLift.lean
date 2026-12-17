@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Timmesfeld.Transvection.TriangleQuot
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -214,7 +215,7 @@ theorem commute_of_mem_corrN' [Finite G] (hq : 4 ≤ Nat.card A) {n n' : G}
     have h2 := Subgroup.mem_center_iff.1 ((QuotientGroup.eq_one_iff s).1 h1)
     apply S.tri.ne
     rw [← S.conjSub_partnerElt he₀ he₀1]
-    refine (Aux.conjSub_eq_of_commute fun a ha => ?_).symm
+    refine (ARS.conjSub_of_forall_commute fun a ha => ?_).symm
     have hAY : A ≤ A ⊔ E ⊔ B := le_sup_left.trans le_sup_left
     have := congrArg Subtype.val (h2 ⟨a, hAY ha⟩)
     exact this.symm
@@ -257,7 +258,7 @@ theorem commute_of_mem_corrN' [Finite G] (hq : 4 ≤ Nat.card A) {n n' : G}
       norm_num at hq
     have hcardT : T.ncard = Nat.card A := by
       rw [hT, hinj.ncard_image, ← S.card_graph,
-        ← card_subgroupOf_of_le (S.graph_le_sup)]
+        ← natCard_subgroupOf_eq_natCard_of_le (S.graph_le_sup)]
       rfl
     have hcardR : (Set.range fun c : GaloisField 2 k => θ ![0, c]).ncard = Nat.card A := by
       rw [Set.ncard_range_of_injective, GaloisField.card 2 k hk0, hk]

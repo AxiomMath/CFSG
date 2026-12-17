@@ -8,6 +8,8 @@ public import CFSG.LocalAnalysis.StandardType.GGQTwoSymplecticComponentBounds
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.T173OSpThreeFixed2
 public import CFSG.LocalAnalysis.GLTheoremA.CatB.H1431cLieEightSpGood
 public import CFSG.LieType.CurtisTits.Recognition
+import CFSG.Mathlib.Algebra.Polynomial.Basic
+import CFSG.Shared.Mathlib.RingTheory.RegularLocalRing.Defs_15
 
 private theorem sympA6_su_not_a6 {m q : ℕ} {E : Type} [Field E] [Fintype E]
     (hcard : Fintype.card E = q ^ 2) (hm : 3 ≤ m)
@@ -54,7 +56,7 @@ private theorem sympA6_unitary_not_a6
   have : Fact (Irreducible (fac : K[X])) := ⟨irreducible_of_mem_primaryFactors fac.2⟩
   have hdn : (fac : K[X]) ≠ X - 1 := by
     rw [hfac]
-    exact CFSG.HardMathSupport.Dickson.Bal207.X_sq_add_X_add_one_ne
+    exact phi_ne
   have hself' : reciprocalPolynomial (fac : K[X]) = fac := by
     rw [hfac]; exact hself
   obtain ⟨d, hdeg, hpd, σ, -, -, -, -, -, hE, -, Hf, hHf, hHfl, -, ⟨e, he⟩, φ, hφ⟩ :=
@@ -96,7 +98,7 @@ private theorem sympA6_unitary_not_a6
     e1.trans (MulEquiv.subgroupCongr hSUeq.symm)
   let A : Subgroup (StatedSp r K) := spSupported x {X ^ 2 + X + 1}
   obtain ⟨ψ, hψi, hψrange⟩ :=
-    CFSG.LocalAnalysis.GLTheoremA.H1431c.lieSEightSp_exists_range_of_special_equiv
+    LieComp.exists_range_of_special_equiv
       (G := StatedSp r K) hE hHf hHfl hm1 φ hSUdata.perfect eSU
   let XU : Type := ↥(StatedSU (primaryMultiplicity (spEnd x) (X ^ 2 + X + 1)) (2 ^ g)
     (AdjoinRoot (fac : K[X])))
@@ -163,7 +165,7 @@ private theorem sympA6_fixed_dim_four
       Nat.prime_two (by norm_num) blocks hlist h42
   have hF'eq : (⁅spFixedFactor x, spFixedFactor x⁆ : Subgroup (StatedSp r K)) =
       spFixedFactor x := by
-    rcases CFSG.LieType.CurtisTits.le_center_or_eq_top_of_isQuasisimple hFq
+    rcases ChevQ.E6Three.shiftQs_normal_dichotomy hFq
       ((⁅spFixedFactor x, spFixedFactor x⁆).subgroupOf (spFixedFactor x)) with hle | htop
     · exfalso
       have hcomm : ∀ a b : ↥⁅spFixedFactor x, spFixedFactor x⁆, a * b = b * a := by
@@ -248,7 +250,7 @@ theorem sp_a6_component_position
       exact CFSG.RankThree.PartOne.KCSpIsotypic.reciprocalPolynomial_X_sub_one
     · have hq : h = X ^ 2 + X + 1 := eq_quad_of_mem_primaryFactors hK hx3 hh h1
       subst hq
-      exact CFSG.AGLEmbedding.reciprocalPolynomial_X_sq_add_X_add_one
+      exact HardMathSupport.Dickson.Sec6.I1431.OrthL2.reciprocalPolynomial_cyclotomic_three
   have hset : ({h, reciprocalPolynomial h} : Set K[X]) = ({h} : Set K[X]) := by
     rw [hrecip, Set.pair_eq_singleton]
   have hQO' : CFSG.IsQuasisimple ↥⁅spSupported x ({h} : Set K[X]),

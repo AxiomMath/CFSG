@@ -3,6 +3,7 @@ module
 public import CFSG.Quasithin.Background.F8Basic
 public import CFSG.Quasithin.Background.B2FactorizationBridge
 public import CFSG.Quasithin.Background.A1cTransfer
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
 
 public section
 
@@ -146,18 +147,6 @@ end PData
 
 section TwoGroup
 
-theorem exists_pow_mul {Y U : Subgroup G} (hUY : U ≤ Subgroup.normalizer (Y : Set G)) {y u : G}
-    (hy : y ∈ Y) (hu : u ∈ U) (n : ℕ) : ∃ yn ∈ Y, (y * u) ^ n = yn * u ^ n := by
-  induction n with
-  | zero => exact ⟨1, Y.one_mem, by simp⟩
-  | succ n ih =>
-    obtain ⟨yn, hyn, hn⟩ := ih
-    have hun : u ^ n ∈ U := Subgroup.pow_mem _ hu n
-    have h1 : u ^ n * y * (u ^ n)⁻¹ ∈ Y := (Subgroup.mem_normalizer_iff.mp (hUY hun) y).mp hy
-    refine ⟨yn * (u ^ n * y * (u ^ n)⁻¹), Y.mul_mem hyn h1, ?_⟩
-    rw [pow_succ, hn, pow_succ u n]
-    group
-
 theorem isPGroup_inf_centralizer {Y U V : Subgroup G} (hUY : U ≤ Subgroup.normalizer (Y : Set G))
     (hU : IsPGroup 2 U) (hYC : IsPGroup 2 ↥(Y ⊓ Subgroup.centralizer (V : Set G))) :
     IsPGroup 2 ↥((Y ⊔ U) ⊓ Subgroup.centralizer (V : Set G)) := by
@@ -169,7 +158,7 @@ theorem isPGroup_inf_centralizer {Y U V : Subgroup G} (hUY : U ≤ Subgroup.norm
   obtain ⟨m, hm⟩ := hU ⟨u, hu⟩
   have hum : u ^ (2 ^ m) = 1 := by
     simpa using congrArg Subtype.val hm
-  obtain ⟨yn, hyn, hn⟩ := exists_pow_mul hUY hy hu (2 ^ m)
+  obtain ⟨yn, hyn, hn⟩ := pow_mul_mem_mul_pow hUY hy hu (2 ^ m)
   rw [hum, mul_one] at hn
   have hmem : (y * u) ^ (2 ^ m) ∈ Y ⊓ Subgroup.centralizer (V : Set G) := by
     refine ⟨?_, Subgroup.pow_mem _ hkC _⟩
@@ -189,7 +178,7 @@ theorem inf_centralizer_le_pCoreOf {Y U V : Subgroup G} (hUY : U ≤ Subgroup.no
     (hIV : Y ⊔ U ≤ Subgroup.normalizer (V : Set G)) :
     (Y ⊔ U) ⊓ Subgroup.centralizer (V : Set G) ≤ pCoreOf 2 (Y ⊔ U) := by
   refine le_pCoreOf_of_le_normalizer 2 inf_le_left ?_ (isPGroup_inf_centralizer hUY hU hYC)
-  exact B2F.le_normalizer_inf Subgroup.le_normalizer (B2F.le_normalizer_centralizer hIV)
+  exact LocalAnalysis.SteinbergBV.ConstantRank.le_normalizer_inf Subgroup.le_normalizer (B6.le_normalizer_centralizer hIV)
 
 end TwoGroup
 

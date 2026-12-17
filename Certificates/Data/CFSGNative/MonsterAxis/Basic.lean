@@ -200,3 +200,27 @@ structure Ctx where
       S[m &&& m']! == (S[m]! &&& S[m']!) && (m == m' || S[m]! != S[m']!)
 
 end CFSG.Monster.AxisCount.Native
+
+end
+
+namespace CertificateChecks.KernelKDense
+open CFSG.Monster.AxisCount.Native
+
+public theorem mkCtx_pos : (mkCtx ()).pos = mkPos (mkCtx ()).keys := by
+  simp only [mkCtx, mkCtxOf]
+
+end CertificateChecks.KernelKDense
+
+namespace CFSG.KC.KStep
+open CFSG.Monster.AxisCount
+
+public theorem mkCtx_th : (Native.mkCtx ()).th = Native.thetaTab () := rfl
+
+end CFSG.KC.KStep
+
+namespace CertificateChecks.KernelKDense
+open CFSG.Monster.AxisCount.Native
+
+public theorem _root_.CFSG.KC.KStep.kn_mkCtx_keys : (mkCtx ()).keys = (Array.range 98280).map (keyAt (thetaTab ())) := rfl
+
+end CertificateChecks.KernelKDense

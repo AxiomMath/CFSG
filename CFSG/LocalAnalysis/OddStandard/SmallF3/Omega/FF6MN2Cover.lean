@@ -5,6 +5,7 @@ public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.FFModelK4IVAux6
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.FF6MN2CoverAux1
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.FF6MTwist
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.FF6MShapes
+import CFSG.Shared.Adapters.StatedClassicalUnitaryOrders_2
 
 public section
 
@@ -126,7 +127,7 @@ theorem ff6m_N2_cover_of_p (hQ : Q.Nondegenerate) (hdim : Module.finrank (ZMod 3
     show simAct Q (orthToSim Q p) (d₁ * d₂) = d₁ * d₂
     rw [map_mul, hd₁_fix, hd₂_fix]
   have ht_C : t ∈ Subgroup.centralizer ({p} : Set (OGroup Q)) := by
-    rw [← fixSub_simAct_orthToSim p]
+    rw [← ff_fixSub_orthToSim p]
     exact mem_fixSub_iff.mpr ht_fix
   let C : Subgroup (OGroup Q) := Subgroup.centralizer ({p} : Set (OGroup Q))
   let G1 : Subgroup (OGroup Q) := ⁅C, C⁆
@@ -230,14 +231,14 @@ theorem ff6m_N2_cover_of_p (hQ : Q.Nondegenerate) (hdim : Module.finrank (ZMod 3
     · exact ht_ne_pi htpi
   obtain ⟨hGfin, hGsimple⟩ := ff_fin_simple_psu3 hLie
   have := hGfin
-  obtain ⟨-, hnc⟩ := ff_simple_of_lieModel_psu3 hLie
+  obtain ⟨-, hnc⟩ := ClassicalInvolution.Q3.PhilipHall.Frame.u33_isSimpleGroup hLie
   have hfC : ∀ g : ↥G1, omegaToProj hQ (Subgroup.inclusion hG1le g) ∈
       ffFix hQ h2dim (QuotientGroup.mk (orthToSim Q p) : ProjSim Q) := by
     intro g
     refine (ff6m_mem_ffFix_sim_iff hQ hdim hsgn (orthToSim Q p) _).mpr
       ⟨(g : OGroup Q), hG1le g.2, Or.inl ?_, rfl⟩
     have hmem : (g : OGroup Q) ∈ fixSub (simAct Q (orthToSim Q p)) := by
-      rw [fixSub_simAct_orthToSim p]
+      rw [ff_fixSub_orthToSim p]
       exact hG1le_C g.2
     exact mem_fixSub_iff.mp hmem
   let φ : ↥G1 →* ↥(ffFix hQ h2dim (QuotientGroup.mk (orthToSim Q p) : ProjSim Q)) :=

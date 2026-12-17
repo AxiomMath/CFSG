@@ -1,6 +1,8 @@
 module
 
 public import CFSG.GH74.GLS.Stage2.Signalizer.Ivk8P4S55L2Tr2
+import CFSG.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
+import CFSG.Mathlib.LinearAlgebra.Matrix.Kronecker
 
 public section
 
@@ -61,15 +63,6 @@ theorem psl_pow_five_of_trace [CharP F 5] {M : Matrix.SpecialLinearGroup (Fin 2)
     fin_cases i <;> fin_cases j <;> simp [Matrix.scalar_apply]
   rw [← QuotientGroup.mk_pow, QuotientGroup.eq_one_iff]
   exact hc
-
-theorem trace_conj_SL (G M : Matrix.SpecialLinearGroup (Fin 2) F) :
-    ((G * M * G⁻¹ : Matrix.SpecialLinearGroup (Fin 2) F) : Matrix (Fin 2) (Fin 2) F).trace =
-      (M : Matrix (Fin 2) (Fin 2) F).trace := by
-  have h1 : ((G⁻¹ : Matrix.SpecialLinearGroup (Fin 2) F) : Matrix (Fin 2) (Fin 2) F) *
-      (G : Matrix (Fin 2) (Fin 2) F) = 1 := by
-    rw [← Matrix.SpecialLinearGroup.coe_mul, inv_mul_cancel, Matrix.SpecialLinearGroup.coe_one]
-  simp only [Matrix.SpecialLinearGroup.coe_mul]
-  rw [Matrix.trace_mul_comm, ← Matrix.mul_assoc, h1, Matrix.one_mul]
 
 theorem ne_one_of_conj_trace {M G : Matrix.SpecialLinearGroup (Fin 2) F}
     (hα : (M : Matrix (Fin 2) (Fin 2) F).trace ^ 2 = 1)

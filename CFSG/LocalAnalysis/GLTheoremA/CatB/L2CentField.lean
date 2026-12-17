@@ -60,7 +60,6 @@ public import CFSG.RankThree.PartTwo.Sec6.Statements
 public import CFSG.RankThree.S4Free.SuzukiEight
 public import CFSG.Sporadic.HeldB.Common
 public import Certificates.Certificate14953
-public import Certificates.Certificate7233Base
 public import Certificates.Certificate8166
 
 public section
@@ -84,19 +83,13 @@ theorem l2c_pow_two_of_cube {c n : ℕ} (h : c ^ 3 = 2 ^ n) : ∃ k, c = 2 ^ k �
   have := Nat.pow_right_injective (le_refl 2) h2
   omega
 
-theorem l2c_two_pow_ne_nine {n : ℕ} (hn : 1 ≤ n) : 2 ^ n ≠ 9 := by
-  intro h
-  have h2d : 2 ∣ 2 ^ n := dvd_pow_self 2 (by omega)
-  rw [h] at h2d
-  norm_num at h2d
-
 theorem l2c_solvable_two {F₀ : Type} [Field F₀] [Finite F₀] (hF : Nat.card F₀ = 2 ^ 1) :
     Group.IsSolvable (StatedProj (StatedSL 2 F₀)) := by
   have hcard1 : Nat.card (GaloisField 2 1) = 2 ^ 1 := GaloisField.card 2 1 (by norm_num)
   have hc : Nat.card (Matrix.SpecialLinearGroup (Fin 2) (GaloisField 2 1)) = 2 ^ 1 * 3 ^ 1 := by
     rw [CFSG.SL2MinimalFaithful.card_specialLinearGroup_fin_two, hcard1]
     norm_num
-  have hsl := CFSG.GH74.GLS.IVK.Lifted.isSolvable_of_card_two_three hc
+  have hsl := OddStandard.SmallF3.Omega.cl_isSolvable_of_natCard hc
   have := hsl
   have hpsl : Group.IsSolvable (Matrix.ProjectiveSpecialLinearGroup (Fin 2) (GaloisField 2 1)) :=
     Group.isSolvable_of_surjective (f := QuotientGroup.mk' (Subgroup.center _)) (QuotientGroup.mk'_surjective _)
@@ -123,16 +116,6 @@ theorem l2c_nontrivial_pQuot {G : Type} [Group G] [Finite G] {X : Subgroup G}
     (hq : CFSG.Open.IsQuasisimple (PQuot 3 X)) : Nontrivial (PQuot 3 X) :=
   CFSG.LocalCores.isQuasisimple_nontrivial (CFSG.Quasithin.A3.isQuasisimple_iff_open.mpr hq)
 
-theorem l2c_ne_bot_of_comp {G : Type} [Group G] [Finite G] {X S : Subgroup G}
-    (hS : GLAPComponent 3 X S) : S ≠ ⊥ := by
-  intro h
-  subst h
-  have := l2c_nontrivial_pQuot (isQuasisimple_pQuot_of_glaPComponent Nat.prime_three hS)
-  have : Subsingleton (PQuot 3 (⊥ : Subgroup G)) := by
-    unfold PQuot
-    exact Quotient.instSubsingletonQuotient _
-  exact not_subsingleton _ this
-
 theorem l2c_core_ne_top {G : Type} [Group G] [Finite G] {X : Subgroup G}
     (hq : CFSG.Open.IsQuasisimple (PQuot 3 X)) (h : GLAPPrimeCore 3 ↥X = ⊤) : False := by
   have := l2c_nontrivial_pQuot hq
@@ -154,7 +137,7 @@ theorem l2c_field_case (h0 : L2CentreThree) (h1 : L2Aut3Classification) (h2 : L2
   have hF9 : Nat.card F ≠ 9 := by rw [hF]; exact l2c_two_pow_ne_nine hn
   have hZ : Subgroup.center Q = ⊥ := by
     by_contra hne
-    exact hF9 (h0 Q hQ (isPGroup_center_of_core_eq_bot hO) hne F ⟨e⟩)
+    exact hF9 (h0 Q hQ (SFM5.isPGroup_center_of_glaPPrimeCore_eq_bot hO) hne F ⟨e⟩)
   let eZ : (Q ⧸ Subgroup.center Q) ≃* Q := (QuotientGroup.quotientMulEquivOfEq hZ).trans QuotientGroup.quotientBot
   let θ : Q ≃* StatedProj (StatedSL 2 F) := eZ.symm.trans e
   let β : MulAut (StatedProj (StatedSL 2 F)) := MulAut.congr θ a
@@ -216,7 +199,7 @@ theorem l2c_field_case (h0 : L2CentreThree) (h1 : L2Aut3Classification) (h2 : L2
       (Matrix.ProjectiveSpecialLinearGroup.rank_two_simple hT4)
   have hSimpFix : IsSimpleGroup ↥(fixS a) := (MulEquiv.isSimpleGroup_congr τ).2 hTs
   rcases eq_bot_or_eq_of_isSubnormal_of_simple hSimpFix hS.2.1 with hb | hSeq
-  · exact (l2c_ne_bot_of_comp hS hb).elim
+  · exact (HardMathSupport.Solomon.LocalBalance.Lemma514CoverNs.p7a_ne_bot_of_comp hS hb).elim
   subst hSeq
   have hq := isQuasisimple_pQuot_of_glaPComponent hp hS
   rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal (GLAPPrimeCore 3 ↥(fixS a)) with hO' | hO'

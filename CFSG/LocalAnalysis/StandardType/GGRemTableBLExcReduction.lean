@@ -85,14 +85,4 @@ theorem ggRemTableBLExc2Label_of_exc (p : ℕ) (lab : LargeEvenLabel)
   · exact (h2 (by unfold GGE6TwoThreeLabel; exact ⟨ht, hn1, hp3⟩)).elim
   · exact Or.inr (Or.inr ⟨ht, hn1, hp3⟩)
 
-theorem ggTableBModuleInputOn_mono_exc {S S' : ℕ → LargeEvenLabel → Prop}
-    (hSS' : ∀ p lab, S p lab → S' p lab) (h : GGTableBModuleInputOn S') :
-    GGTableBModuleInputOn S :=
-  fun G _ _ p B Bs x L D J hC hL => h G p B Bs x L D J hC (hL.mono hSS')
-
-theorem ggTableBActionInputOn_mono_exc {S S' : ℕ → LargeEvenLabel → Prop}
-    (hSS' : ∀ p lab, S p lab → S' p lab) (h : GGTableBActionInputOn S') :
-    GGTableBActionInputOn S :=
-  fun G _ _ p B Bs x L D J B₂ hC hL hM => h G p B Bs x L D J B₂ hC (hL.mono hSS') hM
-
 end CFSG.Yardstones.M3f9567aba59d

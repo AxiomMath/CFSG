@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.EmptyFaithful.S151U6
 public import CFSG.LocalAnalysis.ComponentClassification.ClassicalModelStatedBridge
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
 
 public section
 
@@ -44,7 +45,7 @@ theorem s151u_rank2Block_pt
     exact hstar P h1 h2 h3
   have hSHL : SH ⊓ L = s1516 T Z₁ ⊓ L := by
     rw [hSHdef]
-    exact s151u_inf_normalizer_inf _ _
+    exact inf_normalizer_inf _ _
   have hshort : IsShort2 L := by
     rcases htype with h | h | h
     · exact h.1
@@ -67,9 +68,9 @@ theorem s151u_rank2Block_pt
     exact hK.ne (hMLpar.2.2 K hKpar hKne hK.le).symm
   obtain ⟨P, hP⟩ := hother _ hMLmax hBML
   have hSHML : SH ≤ Subgroup.normalizer ((mZ1516 Mc Z₁ ⊓ L : Subgroup G) : Set G) :=
-    fun s hs => zb_mem_normalizer_inf (Subgroup.le_normalizer (hSMZ (hSHS hs))) (hSHN hs)
+    fun s hs => LocalAnalysis.WeakClosure81.seven_twelve_root_mem_normalizer_inf (Subgroup.le_normalizer (hSMZ (hSHS hs))) (hSHN hs)
   have hSHB : SH ≤ Subgroup.normalizer ((s1516 T Z₁ ⊓ L : Subgroup G) : Set G) :=
-    fun s hs => zb_mem_normalizer_inf (Subgroup.le_normalizer (hSHS hs)) (hSHN hs)
+    fun s hs => LocalAnalysis.WeakClosure81.seven_twelve_root_mem_normalizer_inf (Subgroup.le_normalizer (hSHS hs)) (hSHN hs)
   have hSHP : SH ≤ Subgroup.normalizer (P : Set G) := by
     intro s hs
     have hmax' := zb_isMax_conj (hSHN hs) hP.max
@@ -131,10 +132,10 @@ theorem s151u_rank2Block_pt
     have hpc : pCoreOf 2 (g1_1516 Z₁) ≠ ⊥ := hSet.pCore_g1_ne_bot hq hMf
     have hZ₁T : Z₁ ≤ T := hSet.z1_le_T hq hMf
     have hZS : quasithinOmegaOneCenter T ≤ s1516 T Z₁ := fun z hz =>
-      ⟨(zb_omega_le_center T hz).1, Subgroup.mem_centralizer_iff.mpr fun y hy =>
-        Subgroup.mem_centralizer_iff.mp (zb_omega_le_center T hz).2 y (hZ₁T hy)⟩
+      ⟨(SzF53B2.B2Base.zb_le_S T hz).1, Subgroup.mem_centralizer_iff.mpr fun y hy =>
+        Subgroup.mem_centralizer_iff.mp (SzF53B2.B2Base.zb_le_S T hz).2 y (hZ₁T hy)⟩
     have hZc : ∀ z ∈ quasithinOmegaOneCenter T, ∀ c ∈ s1516 T Z₁, z * c = c * z := fun z hz c hc' =>
-      (Subgroup.mem_centralizer_iff.mp (zb_omega_le_center T hz).2 c (s1516_le T Z₁ hc')).symm
+      (Subgroup.mem_centralizer_iff.mp (SzF53B2.B2Base.zb_le_S T hz).2 c (s1516_le T Z₁ hc')).symm
     have hZN : quasithinOmegaOneCenter T ≤ Subgroup.normalizer (L : Set G) := by
       intro z hz
       refine s151u_mem_normalizer_of_comm hq.qtke hq.simple hq.nonabelian h37 hpc hc.hL.comp hsyl

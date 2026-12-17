@@ -133,17 +133,6 @@ private theorem isKleinFour_kleinFour {z t : C} (hz2 : z ^ 2 = 1) (ht2 : t ^ 2 =
       rw [Commute.mul_pow hzt, hz2, ht2, one_mul]
   exact orderOf_eq_prime hg2 hg
 
-private theorem odd_card_oddCore_two (D : Type*) [Group D] [Finite D] :
-    Odd (Nat.card (CFSG.oddCore D)) := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have h : CFSG.oddCore D = CFSG.pPrimeCore 2 D := by
-    unfold CFSG.oddCore CFSG.pPrimeCore
-    congr 1
-    ext N
-    simp [Nat.coprime_two_left]
-  rw [h]
-  exact Nat.coprime_two_left.mp CFSG.pPrimeCore_coprime_card
-
 private theorem factorization_two_eq_two {n : ℕ} (h4 : 2 ^ 2 ∣ n ∧ ¬ 2 ^ 3 ∣ n) :
     n.factorization 2 = 2 := by
   have hne : n ≠ 0 := by
@@ -306,7 +295,7 @@ theorem not_hasNormalPComplement_quotient_oddCore {C : Type*} [Group C] [Finite 
     exact Nat.eq_of_mul_eq_mul_right hpos this
   have hXodd : Odd (Nat.card X) := by
     rw [hXcard]
-    exact Odd.mul (Nat.coprime_two_left.mp hcop) (odd_card_oddCore_two C)
+    exact Odd.mul (Nat.coprime_two_left.mp hcop) (ClassicalInvolution.QuaternionStructure.odd_natCard_oddCore C)
   obtain ⟨j, hj⟩ := IsPGroup.iff_card.mp hq
   show ∃ (N : Subgroup C) (_ : N.Normal), Nat.Coprime 2 (Nat.card N) ∧ IsPGroup 2 (C ⧸ N)
   exact ⟨X, hXn, Nat.coprime_two_left.mpr hXodd, IsPGroup.of_card (n := j) (by
@@ -319,7 +308,7 @@ theorem hasDihedralSylowTwo_quotient_oddCore {C : Type*} [Group C] [Finite C] {z
       (2 ^ 2 ∣ Nat.card (C ⧸ CFSG.oddCore C) ∧ ¬ 2 ^ 3 ∣ Nat.card (C ⧸ CFSG.oddCore C)) := by
   classical
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have hOodd := odd_card_oddCore_two C
+  have hOodd := ClassicalInvolution.QuaternionStructure.odd_natCard_oddCore C
   have hcard := Subgroup.card_eq_card_quotient_mul_card_subgroup (CFSG.oddCore C)
   refine ⟨?_, ?_, ?_⟩
   · let π : C →* C ⧸ CFSG.oddCore C := QuotientGroup.mk' (CFSG.oddCore C)

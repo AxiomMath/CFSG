@@ -3,6 +3,8 @@ module
 public import CFSG.Quasithin.H13.GoldschmidtC137U33Ent
 public import CFSG.Quasithin.EmptyFaithful.S1422Center
 public import CFSG.Quasithin.EmptyFaithful.SBd5Perf
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Shared.GroupTheory.ElementaryAbelianTransport_2
 
 set_option linter.unusedSectionVars false
 set_option linter.style.haveILetI false
@@ -53,13 +55,13 @@ theorem centralizer_U_le {X L V : Subgroup G} (hV : IsElemAbelian 2 V)
     X ⊓ centralizer ((⁅V, L⁆ : Subgroup G) : Set G) ≤ centralizer (V : Set G) := by
   have hLN : L ≤ normalizer (V : Set G) := hLX.trans hXN
   have hUV : ⁅V, L⁆ ≤ V := Subgroup.le_normalizer_iff_commutator_le_left.mp hLN
-  have hUe : IsElemAbelian 2 ⁅V, L⁆ := B2F.isElemAbelian_mono hUV hV
+  have hUe : IsElemAbelian 2 ⁅V, L⁆ := Fan86.Sigma3.elem_mono hUV hV
   have hXU : X ≤ normalizer ((⁅V, L⁆ : Subgroup G) : Set G) := fun g hg =>
-    SBd5.mem_normalizer_commutator_of (hXN hg) (hn hg)
+    mem_normalizer_commutator_of_mem (hXN hg) (hn hg)
   have hLU : L ≤ normalizer ((⁅V, L⁆ : Subgroup G) : Set G) := hLX.trans hXU
   have hUU : ⁅⁅V, L⁆, L⁆ = ⁅V, L⁆ :=
     SBd5.commutator_commutator_eq_self hperf hLN
-      (fun x hx y hy => B2F.isElemAbelian_comm hV hx hy)
+      (fun x hx y hy => LocalAnalysis.RankThreeTheoremC.parity_comm hV hx hy)
   have hUL : ⁅(⁅V, L⁆ : Subgroup G), L⁆ ≠ ⊥ := by rw [hUU]; exact hVL
   have hCU : pCoreOf 2 L = L ⊓ centralizer ((⁅V, L⁆ : Subgroup G) : Set G) := by
     refine pCoreOf_eq_inf_u33 hUe hLU (isSimple_u33 hlie) ?_ hUL
@@ -145,19 +147,19 @@ theorem u33_reduce {X T V L : Subgroup G} (hred : IsTwoReducedIn X V) (hT : IsSy
   have hLN : L ≤ normalizer (V : Set G) := hLX.trans hXN
   have hperf : ⁅L, L⁆ = L := perfect_of_mem_cComp hcomp
   have hUV : ⁅V, L⁆ ≤ V := Subgroup.le_normalizer_iff_commutator_le_left.mp hLN
-  have hUe : IsElemAbelian 2 ⁅V, L⁆ := B2F.isElemAbelian_mono hUV hV
+  have hUe : IsElemAbelian 2 ⁅V, L⁆ := Fan86.Sigma3.elem_mono hUV hV
   have hXU : X ≤ normalizer ((⁅V, L⁆ : Subgroup G) : Set G) := fun g hg =>
-    SBd5.mem_normalizer_commutator_of (hXN hg) (hn hg)
+    mem_normalizer_commutator_of_mem (hXN hg) (hn hg)
   have hUU : ⁅⁅V, L⁆, L⁆ = ⁅V, L⁆ :=
     SBd5.commutator_commutator_eq_self hperf hLN
-      (fun x hx y hy => B2F.isElemAbelian_comm hV hx hy)
+      (fun x hx y hy => LocalAnalysis.RankThreeTheoremC.parity_comm hV hx hy)
   have hLq : CFSG.IsQuasisimple (↥L ⧸ CFSG.pCore 2 ↥L) := isQuasisimple_u33 hlie
   have hQT : pCoreOf 2 X ≤ T := pCoreOf_two_le_of_sylowIn hT.1 hT.2.1 hT.2.2
   obtain ⟨-, -, hfs, -⟩ := C124.B2_10_2 hV hred hQT le_rfl hT hLX hn hprod hVL (Or.inl hLq)
   have hOL : pCoreOf 2 L ≤ centralizer (V : Set G) :=
     (le_pCoreOf_of_le_normalizer 2 ((pCoreOf_le 2 L).trans hLX)
       (hn.trans (normalizer_le_normalizer_pCoreOf 2 L)) (pCoreOf_isPGroup 2 L)).trans
-      (C124.pCoreOf_le_centralizer hred)
+      (pCoreOf_le_centralizer_of_reduced hred)
   have hkerL := pCoreOf_eq_inf_u33 hV hLN (isSimple_u33 hlie) hOL hVL
   have hle := centralizer_U_le hV hXN hLX hn hVL hperf hlie hfs hkerL
   have hCeq : X ⊓ centralizer ((⁅V, L⁆ : Subgroup G) : Set G) = X ⊓ centralizer (V : Set G) :=
@@ -212,7 +214,7 @@ theorem concl4_of_U {X L V P : Subgroup G} (hred : IsTwoReducedIn X V)
     · intro a ha
       rw [Subgroup.mem_centralizer_iff]
       intro d hd
-      exact (B2F.isElemAbelian_comm hV (hUV (hlU ha)) hd.1).symm
+      exact (LocalAnalysis.RankThreeTheoremC.parity_comm hV (hUV (hlU ha)) hd.1).symm
     · refine le_antisymm (fun x hx => ⟨hlU hx.1, hx.2.2⟩) ?_
       intro x hx
       exact ⟨hZl hx, ⟨hUV hx.1, hx.2⟩⟩

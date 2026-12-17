@@ -1,8 +1,10 @@
 module
 
 public import CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.TwinPerpV3A6Wt
-public import CFSG.Quasithin.H13.J4Order
-public import CFSG.Quasithin.H13.J4OrderBase
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+public import Certificates.Certificate7014
+public import Certificates.Data.CFSGNative.H13.J4Data
 
 public section
 
@@ -47,11 +49,6 @@ theorem map_conjSub_hom {A : Type} [Group A] (f : A →* Y) (a : A) (B : Subgrou
     refine ⟨a * y * a⁻¹, conj_mem_conjSub hy, ?_⟩
     rw [map_mul, map_mul, map_inv, hyx]
     group
-
-theorem mem_normalizer_of_conjSub_le [Finite Y] {J : Subgroup Y} {c : Y} (h : conjSub c J ≤ J) :
-    c ∈ Subgroup.normalizer (J : Set Y) :=
-  mem_normalizer_iff_conjSub_eq.mpr
-    (Subgroup.eq_of_le_of_card_ge h (by rw [natCard_conjSub]))
 
 theorem mem_centralizer_of_pow {J : Subgroup Y} {c : Y} {m : ℕ} (hm : Nat.Coprime 3 m)
     (h3 : c ^ 3 ∈ Subgroup.centralizer (J : Set Y))
@@ -122,7 +119,7 @@ theorem conjSub_ae6P {Ω : Set (Subgroup Y)} (hinv : ConjInvariant Ω) (g s : Y)
     unfold ae6P
     rw [conjSub_iSup₂ g (fun J => J) (ae6Vc Ω s)]
     exact iSup₂_le fun J hJ => le_iSup₂_of_le (conjSub g J)
-      ⟨hinv g J hJ.1, A6jB.isUniqueInvolution_conjSub hJ.2 g⟩ le_rfl
+      ⟨hinv g J hJ.1, IsUniqueInvolution.conj hJ.2 g⟩ le_rfl
   refine le_antisymm (key g s) ?_
   have h := key g⁻¹ (g * s * g⁻¹)
   rw [show g⁻¹ * (g * s * g⁻¹) * g⁻¹⁻¹ = s by group] at h
@@ -150,10 +147,6 @@ end PGrp
 section Count
 
 variable {Y : Type} [Group Y] [Finite Y]
-
-theorem natCard_subgroup_eq_ncard {G : Type*} [Group G] (H : Subgroup G) :
-    Nat.card H = (H : Set G).ncard := by
-  rw [← SetLike.coe_sort_coe, Nat.card_coe_set_eq]
 
 theorem card_W_aux {W : Subgroup Y} {t τ : Y} {M : Fin 4 → Subgroup Y} {a r : Fin 4 → Y}
     (hW2 : IsPGroup 2 W) (hWc : ∀ x ∈ W, ∀ y ∈ W, x * y = y * x) (htW : t ∈ W) (ht1 : t ≠ 1)
@@ -304,7 +297,7 @@ theorem card_W_aux {W : Subgroup Y} {t τ : Y} {M : Fin 4 → Subgroup Y} {a r :
       · rintro (rfl | rfl)
         · exact map_one d
         · exact hdt
-    rw [natCard_subgroup_eq_ncard, hset]
+    rw [card_subgroup_eq_ncard, hset]
     refine Set.ncard_pair fun h => ht1 ?_
     exact (congrArg Subtype.val h).symm
   have hg₁inj : Function.Injective g₁ := by
@@ -326,7 +319,7 @@ theorem card_W_aux {W : Subgroup Y} {t τ : Y} {M : Fin 4 → Subgroup Y} {a r :
   have hT : (Set.range g₁).ncard = 16 := by rw [Set.ncard_range_of_injective hg₁inj, hcard16]
   have hT₂ : (Set.range g₂).ncard = 16 := by rw [Set.ncard_range_of_injective hg₂inj, hcard16]
   have hup : Nat.card d.range ≤ 32 := by
-    rw [natCard_subgroup_eq_ncard]
+    rw [card_subgroup_eq_ncard]
     calc (d.range : Set (Fin 4 → Y)).ncard ≤ (Set.range g₁ ∪ Set.range g₂).ncard :=
           Set.ncard_le_ncard hrange
       _ ≤ (Set.range g₁).ncard + (Set.range g₂).ncard := Set.ncard_union_le _ _
@@ -363,7 +356,7 @@ theorem card_W_aux {W : Subgroup Y} {t τ : Y} {M : Fin 4 → Subgroup Y} {a r :
     · rw [htt] at h0; exact ht1 h0.symm
     · rw [one_mul] at h0; exact ht1 h0.symm
   have hlow : 17 ≤ Nat.card d.range := by
-    rw [natCard_subgroup_eq_ncard]
+    rw [card_subgroup_eq_ncard]
     have hsub : insert (d ⟨v, hvW⟩) (Set.range g₁) ⊆ (d.range : Set (Fin 4 → Y)) :=
       Set.insert_subset ⟨_, rfl⟩ hTd
     calc 17 = (insert (d ⟨v, hvW⟩) (Set.range g₁)).ncard := by
@@ -385,25 +378,6 @@ theorem card_W_aux {W : Subgroup Y} {t τ : Y} {M : Fin 4 → Subgroup Y} {a r :
   rw [hk, hk6]
   norm_num
 
-theorem E4_mul {G : Type*} [Group G] {t τ x x' : G} (htt : t * t = 1) (hττ : τ * τ = 1)
-    (hc : τ * t = t * τ) (hx : x = 1 ∨ x = t ∨ x = τ ∨ x = t * τ)
-    (hx' : x' = 1 ∨ x' = t ∨ x' = τ ∨ x' = t * τ) :
-    x * x' = 1 ∨ x * x' = t ∨ x * x' = τ ∨ x * x' = t * τ := by
-  have h1 : ∀ z : G, t * (t * z) = z := fun z => by rw [← mul_assoc, htt, one_mul]
-  have h2 : ∀ z : G, τ * (τ * z) = z := fun z => by rw [← mul_assoc, hττ, one_mul]
-  have h3 : ∀ z : G, τ * (t * z) = t * (τ * z) := fun z => by rw [← mul_assoc, hc, mul_assoc]
-  rcases hx with rfl | rfl | rfl | rfl <;> rcases hx' with rfl | rfl | rfl | rfl <;>
-    simp only [mul_assoc, htt, hττ, hc, h1, h3, mul_one, one_mul, true_or, or_true]
-
-theorem E4_sq {G : Type*} [Group G] {t τ x : G} (htt : t * t = 1) (hττ : τ * τ = 1)
-    (hc : τ * t = t * τ) (hx : x = 1 ∨ x = t ∨ x = τ ∨ x = t * τ) : x * x = 1 := by
-  rcases hx with rfl | rfl | rfl | rfl
-  · exact mul_one 1
-  · exact htt
-  · exact hττ
-  · calc t * τ * (t * τ) = t * (τ * t) * τ := by group
-      _ = 1 := by rw [hc, ← mul_assoc, htt, one_mul, hττ]
-
 end Count
 
 section Transport
@@ -419,11 +393,6 @@ theorem mem_centralizer_iff_conj {J : Subgroup Y} {c : Y} :
   · intro h p hp
     calc p * c = (c * p * c⁻¹) * c := by rw [h p hp]
       _ = c * p := by group
-
-theorem conjSub_iSup {ι : Sort*} (g : Y) (B : ι → Subgroup Y) :
-    conjSub g (⨆ i, B i) = ⨆ i, conjSub g (B i) := by
-  unfold conjSub
-  exact Subgroup.map_iSup _ _
 
 @[expose] noncomputable def ae6Emb (e : ↥Hε ≃* AE6Om) : AE6Om →* Y :=
   Hε.subtype.comp e.symm.toMonoidHom
@@ -544,9 +513,9 @@ theorem step1 (hC1 : AE6ModelC1') (hC2 : AE6ModelC2) {Ω : Set (Subgroup Y)} (hi
     rw [Subgroup.mem_centralizer_singleton_iff]
     exact hxP _ hs
   have hxN : x ∈ Subgroup.normalizer (Hε : Set Y) := by
-    rw [mem_normalizer_iff_conjSub_eq, ← hHε, conjSub_iSup]
+    rw [mem_normalizer_iff_conjSub_eq, ← hHε, Asc77.conjSub_iSup]
     refine iSup_congr fun h₀ => ?_
-    rw [conjSub_iSup]
+    rw [Asc77.conjSub_iSup]
     exact iSup_congr fun hh₀ => hnorm h₀ hh₀
   let ψ : MulAut AE6Om := MulAut.congr e (Hε.normalizerMonoidHom ⟨x, hxN⟩)
   have hψ : ∀ a, ae6Emb e (ψ a) = x * ae6Emb e a * x⁻¹ := by
@@ -663,12 +632,6 @@ theorem twinSet_eq_ae6Vc (H : AE6Hyp n R S t K K' K₃ u₁ u₂ u₃ K₄ W) :
   · rintro ⟨hJ, hJt⟩
     exact ⟨hJ, t, hz, hJt⟩
 
-theorem t_mem_W (H : AE6Hyp n R S t K K' K₃ u₁ u₂ u₃ K₄ W) : t ∈ W :=
-  H.ex.1.datum.sq₁ ▸ W.mul_mem H.hu₁ H.hu₁
-
-theorem W_comm (H : AE6Hyp n R S t K K' K₃ u₁ u₂ u₃ K₄ W) : ∀ x ∈ W, ∀ y ∈ W, x * y = y * x :=
-  Q3.Q3T6.abelian_of_mem_WSet3 (CoreData.of_S H.ex.1.perp.core).hyp H.hW
-
 theorem W_le_cent (H : AE6Hyp n R S t K K' K₃ u₁ u₂ u₃ K₄ W) :
     W ≤ Subgroup.centralizer ({t} : Set Y) := fun w hw => by
   rw [Subgroup.mem_centralizer_singleton_iff]
@@ -726,7 +689,7 @@ theorem exists_conj_t (H : AE6Hyp n R S t K K' K₃ u₁ u₂ u₃ K₄ W) {J : 
   have hJK : conjSub (g₁ * g₂⁻¹) K = J := by
     rw [← hg₂', ← conjSub_mul, inv_mul_cancel_right, hg₁']
   refine ⟨g₁ * g₂⁻¹, ?_, hJK⟩
-  have h1 := A6jB.isUniqueInvolution_conjSub H.ex.1.datum.hz (g₁ * g₂⁻¹)
+  have h1 := IsUniqueInvolution.conj H.ex.1.datum.hz (g₁ * g₂⁻¹)
   rw [hJK] at h1
   exact h1.eq hz
 
@@ -812,7 +775,7 @@ theorem exists_sq_tau (H : AE6Hyp n R S t K K' K₃ u₁ u₂ u₃ K₄ W)
     (S₀.isPGroup.to_le hWS₀) hWC (hWab htW) (g := y) (hWab hτW)
   have hJΩ : conjSub m K ∈ Ω[R] := hΩ.conjInvariant m K hd.mem
   have hJz : IsUniqueInvolution (conjSub m K) (y * t * y⁻¹) := by
-    have := A6jB.isUniqueInvolution_conjSub hd.hz m
+    have := IsUniqueInvolution.conj hd.hz m
     rwa [hm] at this
   have hJD : conjSub m K ∈ DSet Ω[R] W := by
     have := hQ8.conjSub_mem_DSet H.hK m
@@ -916,9 +879,9 @@ theorem exists_W_of_dstarAdj (H : AE6Hyp n R S t K K' K₃ u₁ u₂ u₃ K₄ W
 theorem member_le (_H : AE6Hyp n R S t K K' K₃ u₁ u₂ u₃ K₄ W) {Hε : Subgroup Y}
     (hPH : ae6P Ω[R] t ≤ Hε) {J : Subgroup Y} (hJ : J ∈ Ω[R]) {g : Y} (hg : g ∈ Hε)
     (hz : IsUniqueInvolution J (g⁻¹ * t * g)) : J ≤ Hε := by
-  have hinv := conjInvariant_conjClass (tightCore R)
+  have hinv := Asc77.conjInvariant_conjClass (tightCore R)
   have h1 : IsUniqueInvolution (conjSub g J) t := by
-    have := A6jB.isUniqueInvolution_conjSub hz g
+    have := IsUniqueInvolution.conj hz g
     rwa [show g * (g⁻¹ * t * g) * g⁻¹ = t by group] at this
   have h2 : conjSub g J ≤ Hε := (le_ae6P (hinv g J hJ) h1).trans hPH
   calc J = conjSub g⁻¹ (conjSub g J) := (conjSub_inv_conjSub g J).symm
@@ -988,8 +951,8 @@ theorem exists_M_conj_t (H : AE6Hyp n R S t K K' K₃ u₁ u₂ u₃ K₄ W) {s 
     rwa [mem_normalizer_iff_conjSub_eq.mp hm₀N] at this
   obtain ⟨m, hm, hmK⟩ := exists_M_conj_of_D H hJΩ hJD
   refine ⟨m, hm, ?_⟩
-  have h1 := A6jB.isUniqueInvolution_conjSub hd.hz m
-  have h2 := A6jB.isUniqueInvolution_conjSub hd.hz m₀
+  have h1 := IsUniqueInvolution.conj hd.hz m
+  have h2 := IsUniqueInvolution.conj hd.hz m₀
   rw [hmK] at h1
   rw [hm₀] at h2
   exact h1.eq h2
@@ -1021,7 +984,7 @@ theorem exists_transpP (hQ8 : AE6ModelQ8) (hSmall : AE6ModelSmall)
     (H : AE6Hyp n R S t K K' K₃ u₁ u₂ u₃ K₄ W) {Hε : Subgroup Y} (hPH : ae6P Ω[R] t ≤ Hε)
     (e₀ : ↥Hε ≃* AE6Om) : ∃ e : ↥Hε ≃* AE6Om, AE6TranspP e t (twinSet Ω[R] K) (ae6P Ω[R] t) := by
   have hd := H.ex.1.datum
-  have hinv := conjInvariant_conjClass (tightCore R)
+  have hinv := Asc77.conjInvariant_conjClass (tightCore R)
   have hVt : ∀ J ∈ twinSet Ω[R] K, IsUniqueInvolution J t := fun J hJ =>
     isUniqueInvolution_of_mem_twinSet hd.hz hJ
   have hVH : ∀ J ∈ twinSet Ω[R] K, J ≤ Hε := fun J hJ => (le_ae6P hJ.1 (hVt J hJ)).trans hPH
@@ -1071,7 +1034,7 @@ theorem exists_transpP (hQ8 : AE6ModelQ8) (hSmall : AE6ModelSmall)
         rw [Subgroup.mem_centralizer_singleton_iff] at hcc
         rw [hcc, mul_inv_cancel_right]
       refine ⟨hinv _ K hd.mem, t, hd.hz, ?_⟩
-      have h1 := A6jB.isUniqueInvolution_conjSub hd.hz (ae6Emb e₁ (c * c₁⁻¹))
+      have h1 := IsUniqueInvolution.conj hd.hz (ae6Emb e₁ (c * c₁⁻¹))
       rwa [hgt] at h1
   have hPeq : ae6ModelP.map (ae6Emb e₁) = ae6P Ω[R] t := by
     unfold ae6ModelP ae6P
@@ -1144,7 +1107,7 @@ theorem stepF (hF : AE6ModelF) (hW1 : V3AE6NoWt1 n) (H : AE6Hyp n R S t K K' K�
         (h * w' * h⁻¹) * p * (h * w' * h⁻¹)⁻¹ := by
   classical
   have hd := H.ex.1.datum
-  have hinv := conjInvariant_conjClass (tightCore R)
+  have hinv := Asc77.conjInvariant_conjClass (tightCore R)
   have hfi : Function.Injective (ae6Emb e) := ae6Emb_injective e
   have hN : Subgroup.centralizer ({t} : Set Y) ≤ Subgroup.normalizer (ae6P Ω[R] t : Set Y) :=
     fun c hc => mem_normalizer_ae6P hinv hc
@@ -1170,7 +1133,7 @@ theorem stepF (hF : AE6ModelF) (hW1 : V3AE6NoWt1 n) (H : AE6Hyp n R S t K K' K�
       rw [Subgroup.mem_centralizer_singleton_iff] at hc
       rw [hc, mul_inv_cancel_right]
     refine ⟨hinv c J hJ.1, t, hd.hz, ?_⟩
-    have h1 := A6jB.isUniqueInvolution_conjSub (isUniqueInvolution_of_mem_twinSet hd.hz hJ) c
+    have h1 := IsUniqueInvolution.conj (isUniqueInvolution_of_mem_twinSet hd.hz hJ) c
     rwa [hct] at h1
   have hJP : ∀ J₀ ∈ ae6ModelTwins, J₀ ≤ ae6ModelP := fun J₀ hJ₀ => le_sSup hJ₀
   have hX1 : ae6ConjAut (Subgroup.centralizer ({ae6ModelZ} : Set AE6Om)) ⊆ (ρ.range : Set _) := by
@@ -1210,7 +1173,7 @@ theorem stepF (hF : AE6ModelF) (hW1 : V3AE6NoWt1 n) (H : AE6Hyp n R S t K K' K�
       exact Subgroup.mem_map_of_mem _ ((hnormJ J₀ hJ₀ ⟨p, hpP⟩).mp hp)
     have hcN : ∀ J ∈ twinSet Ω[R] K, (c : Y) ∈ Subgroup.normalizer (J : Set Y) := by
       intro J hJ
-      refine mem_normalizer_of_conjSub_le fun q hq => ?_
+      refine Thompson.mem_normalizer_of_conjSub_le fun q hq => ?_
       rw [mem_conjSub_iff] at hq
       have h1 := hcV J hJ _ hq
       rwa [show (c : Y) * ((c : Y)⁻¹ * q * c) * (c : Y)⁻¹ = q by group] at h1
@@ -1318,7 +1281,7 @@ theorem step2 (hSmall : AE6ModelSmall) (hC3 : AE6ModelC3) (H : AE6Hyp n R S t K 
   classical
   have hd := H.ex.1.datum
   have hΩ : HypOmegaGen Ω[R] := (CoreData.of_S H.ex.1.perp.core).hyp
-  have hinv := conjInvariant_conjClass (tightCore R)
+  have hinv := Asc77.conjInvariant_conjClass (tightCore R)
   have hQ8 := A6Gen.q8Omega_of_hyp H
   have hfi := ae6Emb_injective e
   have hZ : ∀ z ∈ Hε, (∀ g ∈ Hε, z * g = g * z) → z = 1 := fun z hz hc =>
@@ -1471,7 +1434,7 @@ theorem step2 (hSmall : AE6ModelSmall) (hC3 : AE6ModelC3) (H : AE6Hyp n R S t K 
     have hsq : ae6Emb e w₀ * ae6Emb e w₀ = (ae6Emb e h₀)⁻¹ * t * ae6Emb e h₀ := by
       rw [← map_mul, ← sq, hh₀, map_mul, map_mul, map_inv, hT.z_eq]
     have hJ'z : IsUniqueInvolution (conjSub d J₁) ((ae6Emb e h₀)⁻¹ * t * ae6Emb e h₀) := by
-      have h1 := A6jB.isUniqueInvolution_conjSub hz₁ d
+      have h1 := IsUniqueInvolution.conj hz₁ d
       rwa [← hu'2, hww, hsq] at h1
     have hJ'H := member_le H hPH (hinv d J₁ hJ₁) (ae6Emb_mem e h₀) hJ'z
     have hu'H : d * g * d⁻¹ ∈ Hε := hJ'H (conj_mem_conjSub (hUJ₁ g.2))
@@ -1489,7 +1452,7 @@ theorem conj_W_eq (hSmall : AE6ModelSmall) (hF : AE6ModelF) (hC1 : AE6ModelC1') 
     (hT : AE6TranspP e t (twinSet Ω[R] K) (ae6P Ω[R] t)) (hTW : ae6ModelW.map (ae6Emb e) = W)
     (hPH : ae6P Ω[R] t ≤ Hε) (hWH : W ≤ Hε) {c : Y} (hc : c ∈ Subgroup.centralizer ({t} : Set Y)) :
     ∃ h ∈ Hε, conjSub c W = conjSub h W := by
-  have hinv := conjInvariant_conjClass (tightCore R)
+  have hinv := Asc77.conjInvariant_conjClass (tightCore R)
   have hCW : ∀ w ∈ W, (∀ p ∈ ae6P Ω[R] t, w * p = p * w) → w = 1 ∨ w = t := fun w hw hcw =>
     cent_P_transp hSmall hC2 hT (hWH hw) hcw
   obtain ⟨h, hhH, hhC, hF'⟩ := stepF hF hW1 H fr hT hTW hc

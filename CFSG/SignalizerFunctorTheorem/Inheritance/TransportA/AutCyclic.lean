@@ -39,11 +39,4 @@ public section
 
 namespace CFSG.SignalizerFunctorTheorem.TransportA
 
-theorem isCyclic_of_isPGroup_congr {X Y : Type*} [Group X] [Group Y] (e : X ≃* Y) {p : ℕ}
-    (h : ∀ P : Subgroup (MulAut X), IsPGroup p P → IsCyclic P) :
-    ∀ P : Subgroup (MulAut Y), IsPGroup p P → IsCyclic P := by
-  intro P hP
-  let ι := (MulAut.congr e.symm).subgroupMap P
-  exact ι.isCyclic.mpr (h _ (hP.of_surjective ι ι.surjective))
-
 end CFSG.SignalizerFunctorTheorem.TransportA

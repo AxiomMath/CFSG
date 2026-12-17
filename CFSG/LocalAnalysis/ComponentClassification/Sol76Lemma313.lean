@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentClassification.Sol76Lemma313Cases
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -11,34 +13,6 @@ open CFSG Subgroup CFSG.ComponentClassification.FooteLit
 
 variable {G : Type} [Group G]
 variable {𝒜 : Thm13Ambient}
-
-theorem commutator_mul_mul_eq {a b z z' : G} (h1 : z * b = b * z) (h2 : z * z' = z' * z)
-    (h3 : z' * a⁻¹ = a⁻¹ * z') :
-    a * z * (b * z') * (a * z)⁻¹ * (b * z')⁻¹ = a * b * a⁻¹ * b⁻¹ :=
-  calc a * z * (b * z') * (a * z)⁻¹ * (b * z')⁻¹
-      = a * (z * b) * z' * z⁻¹ * a⁻¹ * z'⁻¹ * b⁻¹ := by group
-    _ = a * (b * z) * z' * z⁻¹ * a⁻¹ * z'⁻¹ * b⁻¹ := by rw [h1]
-    _ = a * b * (z * z') * z⁻¹ * a⁻¹ * z'⁻¹ * b⁻¹ := by group
-    _ = a * b * (z' * z) * z⁻¹ * a⁻¹ * z'⁻¹ * b⁻¹ := by rw [h2]
-    _ = a * b * (z' * a⁻¹) * z'⁻¹ * b⁻¹ := by group
-    _ = a * b * (a⁻¹ * z') * z'⁻¹ * b⁻¹ := by rw [h3]
-    _ = a * b * a⁻¹ * b⁻¹ := by group
-
-theorem map_conj_centralizer_singleton (h t : G) :
-    (centralizer ({t} : Set G)).map (MulAut.conj h).toMonoidHom =
-      centralizer ({h * t * h⁻¹} : Set G) := by
-  ext x
-  simp only [mem_map, MulEquiv.coe_toMonoidHom, MulAut.conj_apply, mem_centralizer_singleton_iff]
-  constructor
-  · rintro ⟨y, hy, rfl⟩
-    calc h * y * h⁻¹ * (h * t * h⁻¹) = h * (y * t) * h⁻¹ := by group
-      _ = h * (t * y) * h⁻¹ := by rw [hy]
-      _ = h * t * h⁻¹ * (h * y * h⁻¹) := by group
-  · intro hx
-    refine ⟨h⁻¹ * x * h, ?_, by group⟩
-    calc h⁻¹ * x * h * t = h⁻¹ * (x * (h * t * h⁻¹)) * h := by group
-      _ = h⁻¹ * (h * t * h⁻¹ * x) * h := by rw [hx]
-      _ = t * (h⁻¹ * x * h) := by group
 
 variable [Finite G]
 
@@ -54,7 +28,7 @@ theorem le_centralizer_of_mem_quotient (h315a : Lemma315aInputFor 𝒜) (hG : �
     ⟨(t⁻¹ * a⁻¹ * t * a)⁻¹, inv_mem (htK a ha), by group⟩
   have hcomm : ∀ z ∈ oddCoreIn D, ∀ d ∈ D, z * d = d * z := fun z hz d hd =>
     ((mem_centralizer_iff.mp (hOc hz)) d hd).symm
-  have hperf : ⁅K, K⁆ = K := UnbalancedCorr.commutator_eq_of_isPComponent hK.1.1 hK.1.2
+  have hperf : ⁅K, K⁆ = K := GH74.GLS.Stage2.Final.Thm6.L2011.perfect_of_pCompIn hK.1.1 hK.1.2
   rw [← hperf, commutator_le]
   intro a ha b hb
   obtain ⟨z, hzO, hza⟩ := hz a ha
@@ -64,7 +38,7 @@ theorem le_centralizer_of_mem_quotient (h315a : Lemma315aInputFor 𝒜) (hG : �
     calc t⁻¹ * (a * b * a⁻¹ * b⁻¹) * t
         = (t⁻¹ * a * t) * (t⁻¹ * b * t) * (t⁻¹ * a * t)⁻¹ * (t⁻¹ * b * t)⁻¹ := by group
       _ = a * z * (b * z') * (a * z)⁻¹ * (b * z')⁻¹ := by rw [hza, hz'b]
-      _ = a * b * a⁻¹ * b⁻¹ := commutator_mul_mul_eq (hcomm z hzO b (hKD hb))
+      _ = a * b * a⁻¹ * b⁻¹ := mul_commutator_mul_eq (hcomm z hzO b (hKD hb))
           (hcomm z hzO z' (hOD hz'O)) (hcomm z' hz'O a⁻¹ (inv_mem (hKD ha)))
   calc a * b * a⁻¹ * b⁻¹ * t = t * (t⁻¹ * (a * b * a⁻¹ * b⁻¹) * t) := by group
     _ = t * (a * b * a⁻¹ * b⁻¹) := by rw [hkey]
@@ -78,7 +52,7 @@ theorem le_of_covers (h315a : Lemma315aInputFor 𝒜) (hG : 𝒜 G) {N : Subgrou
   have hKD : K ≤ D := le_iSup₂_of_le K hK le_rfl
   have hcomm : ∀ z ∈ oddCoreIn D, ∀ d ∈ D, z * d = d * z := fun z hz d hd =>
     ((mem_centralizer_iff.mp (hOc hz)) d hd).symm
-  have hperf : ⁅K, K⁆ = K := UnbalancedCorr.commutator_eq_of_isPComponent hK.1.1 hK.1.2
+  have hperf : ⁅K, K⁆ = K := GH74.GLS.Stage2.Final.Thm6.L2011.perfect_of_pCompIn hK.1.1 hK.1.2
   rw [← hperf, commutator_le]
   intro a ha b hb
   obtain ⟨x, hxX, o, ho, rfl⟩ := hcov a ha
@@ -91,7 +65,7 @@ theorem le_of_covers (h315a : Lemma315aInputFor 𝒜) (hG : 𝒜 G) {N : Subgrou
     have h1 : y = y * o' * o'⁻¹ := by group
     rw [h1]
     exact mul_mem (hKD hb) (inv_mem (hOD ho'))
-  rw [commutatorElement_def, commutator_mul_mul_eq (hcomm o ho y hyD) (hcomm o ho o' (hOD ho'))
+  rw [commutatorElement_def, mul_commutator_mul_eq (hcomm o ho y hyD) (hcomm o ho o' (hOD ho'))
     (hcomm o' ho' x⁻¹ (inv_mem hxD))]
   exact mul_mem (mul_mem (mul_mem hxX hyX) (inv_mem hxX)) (inv_mem hyX)
 
@@ -129,7 +103,7 @@ theorem lemma313InputFor_of_inputs (h33 : Lemma33CentralInputFor 𝒜)
       hk ht1 htc
     have hLg : twoLayerIn (centralizer ({g⁻¹ * t * g} : Set G)) ≤
         conjugate (normalizer (D : Set G)) g := by
-      have e1 := map_conj_centralizer_singleton g⁻¹ t
+      have e1 := map_centralizer_conj g⁻¹ t
       rw [inv_inv] at e1
       rw [← e1, ← map_twoLayerIn]
       exact map_mono hL
@@ -146,7 +120,7 @@ theorem lemma313InputFor_of_inputs (h33 : Lemma33CentralInputFor 𝒜)
         _ = 1 := by rw [h]; group)
     have hK'c := le_centralizer_of_mem_quotient h315a hG hN hK' htgK'
     have hK'L : K' ≤ twoLayerIn (centralizer ({g⁻¹ * t * g} : Set G)) :=
-      (le_solomonKStarOf_centralizer hK'.1 hK'.2 (isPGroup_zpowers_of_pow hpow) htg1
+      (le_solomonKStarOf_centralizer hK'.1 hK'.2 (HSFLit.Sec8.isPGroup_zpowers_of_pow hpow) htg1
         hK'c).trans (solomonKStarOf_le_twoLayerIn _)
     exact mem_normalizer_of_le_conjugate h33 hres h32 h315a h315c hbal hprod hG hN hK'
       (hK'L.trans hLg)

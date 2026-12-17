@@ -18,8 +18,6 @@ public import CFSG.GH74.GLS.IVK.L2.Lemma13fc
 public import CFSG.GH74.GLS.IVK.L2.Lemma14f
 public import CFSG.GH74.GLS.IVK.L2.Lemma19b
 public import CFSG.GH74.GLS.IVK.Prod.Lemma31
-public import CFSG.GH74.GLS.IVK.Proofs
-public import CFSG.GH74.GLS.IVK.Statements
 public import CFSG.GH74.GLS.LU.Ident
 public import CFSG.GH74.GLS.Stage1.Thm3.Sec4.Equiv
 public import CFSG.GH74.GLS.Stage1.Thm3.Sec5.Closed
@@ -58,6 +56,9 @@ public import CFSG.Sporadic.Th.Simple
 public import CFSG.Sporadic.ThSchreier.AutCore
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.ConjugatedInvertedSubgroup
 public import CFSG.Walter.W67.Section5.Lemma57
+import CFSG.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
+public import CFSG.GH74.GLS.IVK.Statements.Sec11
+public import CFSG.GH74.GLS.IVK.Statements.Sec9
 
 public section
 
@@ -258,9 +259,9 @@ theorem classDa_three : ∀ (B X i : Matrix (Fin 4) (Fin 4) K3), Bᵀ = B → B.
   obtain ⟨P, hBP, hiP, hXP⟩ :=
     GenLocL4ThreeDa.da_frame_three B X i hBt hBd hXX hX1 hXm1 hii hXi hXB hiB
   have hPP : (P : Matrix (Fin 4) (Fin 4) K3) *
-      ((P⁻¹ : GL (Fin 4) K3) : Matrix (Fin 4) (Fin 4) K3) = 1 := GenLocL4Out.PiP' P
+      ((P⁻¹ : GL (Fin 4) K3) : Matrix (Fin 4) (Fin 4) K3) = 1 := coe_mul_inv P
   have hPiP : ((P⁻¹ : GL (Fin 4) K3) : Matrix (Fin 4) (Fin 4) K3) *
-      (P : Matrix (Fin 4) (Fin 4) K3) = 1 := GenLocL4Out.PPi P
+      (P : Matrix (Fin 4) (Fin 4) K3) = 1 := coe_inv_mul P
   set Pm : Matrix (Fin 4) (Fin 4) K3 := (P : Matrix (Fin 4) (Fin 4) K3)
   set Pi : Matrix (Fin 4) (Fin 4) K3 := ((P⁻¹ : GL (Fin 4) K3) : Matrix (Fin 4) (Fin 4) K3)
   have hPt : Piᵀ * Pmᵀ = 1 := by rw [← Matrix.transpose_mul, hPP, Matrix.transpose_one]

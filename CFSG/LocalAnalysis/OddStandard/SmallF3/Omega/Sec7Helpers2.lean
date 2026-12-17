@@ -6,6 +6,9 @@ public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec6Facts3
 public import CFSG.LocalAnalysis.ZStar
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec6Facts
 public import CFSG.Walter.AStar.Basic
+import CFSG.Mathlib.Algebra.Group.Conj
+import CFSG.Shared.FeitThompson.OddOrderTheorem
+import CFSG.Shared.LieType.Simplicity.Classical_2
 
 public section
 
@@ -18,19 +21,10 @@ open Subgroup CFSG.Blueprint
 open scoped Pointwise
 
 variable {G : Type} [Group G]
-theorem isConj_iff_inv_mul {a b : G} : IsConj a b ↔ ∃ g : G, g⁻¹ * a * g = b := by
-  rw [isConj_iff]
-  constructor <;> rintro ⟨c, hc⟩ <;> exact ⟨c⁻¹, by rwa [inv_inv]⟩
 theorem isConj_of_mem_conjClassIn {H : Subgroup G} {x y : G} (h : y ∈ conjClassIn H x) :
     IsConj x y := by
   obtain ⟨k, _, rfl⟩ := h
   exact isConj_iff_inv_mul.mpr ⟨k⁻¹, by rw [inv_inv]⟩
-theorem conjugate_conjugate_inv (L : Subgroup G) (g : G) :
-    CFSG.conjugate (CFSG.conjugate L g) g⁻¹ = L := by
-  have h : (MulAut.conj g).toMonoidHom.comp (MulAut.conj g⁻¹).toMonoidHom = MonoidHom.id G := by
-    ext x
-    simp [MulAut.conj_apply, mul_assoc]
-  simp only [CFSG.conjugate, inv_inv, Subgroup.map_map, h, Subgroup.map_id]
 theorem mem_centralizer_conjugate {L : Subgroup G} {c : G} (hc : c ∈ centralizer (L : Set G))
     (g : G) : g⁻¹ * c * g ∈ centralizer ((CFSG.conjugate L g : Subgroup G) : Set G) := by
   refine Subgroup.mem_centralizer_iff.mpr fun x hx => ?_
@@ -40,40 +34,13 @@ theorem mem_centralizer_conjugate {L : Subgroup G} {c : G} (hc : c ∈ centraliz
   calc x * (g⁻¹ * c * g) = g⁻¹ * ((g * x * g⁻¹) * c) * g := by group
     _ = g⁻¹ * (c * (g * x * g⁻¹)) * g := by rw [h]
     _ = (g⁻¹ * c * g) * x := by group
-theorem inf_centralizer_eq_of_mul_centralizer {L : Subgroup G} {s c : G}
-    (hc : c ∈ centralizer (L : Set G)) :
-    L ⊓ centralizer ({s * c} : Set G) = L ⊓ centralizer ({s} : Set G) := by
-  ext x
-  simp only [Subgroup.mem_inf, Subgroup.mem_centralizer_singleton_iff]
-  constructor
-  · rintro ⟨hxL, hx⟩
-    refine ⟨hxL, ?_⟩
-    have hc' : x * c = c * x := Subgroup.mem_centralizer_iff.mp hc x hxL
-    exact mul_right_cancel (show (x * s) * c = (s * x) * c from by
-      calc (x * s) * c = x * (s * c) := by group
-        _ = (s * c) * x := hx
-        _ = s * (c * x) := by group
-        _ = s * (x * c) := by rw [← hc']
-        _ = (s * x) * c := by group)
-  · rintro ⟨hxL, hx⟩
-    refine ⟨hxL, ?_⟩
-    have hc' : x * c = c * x := Subgroup.mem_centralizer_iff.mp hc x hxL
-    calc x * (s * c) = (x * s) * c := by group
-      _ = (s * x) * c := by rw [hx]
-      _ = s * (x * c) := by group
-      _ = s * (c * x) := by rw [hc']
-      _ = (s * c) * x := by group
 theorem mem_twoPrimeRes_of_orderOf_two {H : Subgroup G} {u : G} (hu : u ∈ H) (hu2 : orderOf u = 2) :
     u ∈ twoPrimeRes H := by
   rw [twoPrimeRes]
   exact Subgroup.subset_closure ⟨hu, 1, by simpa using hu2⟩
-private theorem twoRes_le (H : Subgroup G) : twoRes H ≤ H := by
-  rw [twoRes]; exact (Subgroup.closure_le H).mpr fun _ hx => hx.1
-private theorem twoPrimeRes_le (H : Subgroup G) : twoPrimeRes H ≤ H := by
-  rw [twoPrimeRes]; exact (Subgroup.closure_le H).mpr fun _ hx => hx.1
 theorem xout_le (L : Subgroup G) (s : G) : XOut L s ≤ L ⊓ centralizer ({s} : Set G) := by
   rw [XOut]
-  exact (twoPrimeRes_le _).trans (twoRes_le _)
+  exact (fg_twoPrimeRes_le _).trans (s888_twoRes_le _)
 theorem exists_conj_le_of_isSylow2Of [Finite G] {S H K : Subgroup G} (hS : IsSylow2Of S H)
     (hK : IsPGroup 2 K) (hKH : K ≤ H) : ∃ c ∈ H, ∀ k ∈ K, c * k * c⁻¹ ∈ S := by
   classical
@@ -104,12 +71,6 @@ theorem exists_conj_le_of_isSylow2Of [Finite G] {S H K : Subgroup G} (hS : IsSyl
     exact Subgroup.mem_map_of_mem H.subtype hsP
   rw [inv_inv, ← hs_eq]
   exact hmemS
-private theorem simple_oddCore_of_lieModel_aux [Finite G] {X : Subgroup G}
-    {tag : CFSG.Open.StatedLieTag} {n f : ℕ} (hn : n ≠ 0)
-    (hm : LieModel (X ⧸ CFSG.oddCore X) tag n 3 f) :
-    IsSimpleGroup (X ⧸ CFSG.oddCore X) :=
-  (CFSG.LieType.Simplicity.fam_classical_converse (X ⧸ CFSG.oddCore X)
-    ⟨tag, n, 3, f, hm.statedClassicalModel_of_ne_zero hn⟩).2.2
 theorem ne_bot_of_shape [Finite G] {X : Subgroup G}
     (h : IsOmega5 X ∨ IsL29 X ∨ IsU33 X ∨ IsL3Eps3 X) : X ≠ ⊥ := by
   intro hbot
@@ -121,20 +82,14 @@ theorem ne_bot_of_shape [Finite G] {X : Subgroup G}
     exact Subgroup.one_mem _
   have hsimple : IsSimpleGroup (X ⧸ oddCore X) := by
     rcases h with h | h | h | (h | h) <;>
-      exact simple_oddCore_of_lieModel_aux (by norm_num) h
+      exact simple_oddCore_of_lieModel (by norm_num) h
   have : Nontrivial (X ⧸ oddCore X) := hsimple.toNontrivial
   obtain ⟨a, b, hab⟩ := (inferInstance : Nontrivial (X ⧸ oddCore X)).exists_pair_ne
   exact hab (Subsingleton.elim a b)
-private theorem two_dvd_card_of_isQuasisimple_aux {X : Type*} [Group X] [Finite X]
-    (hX : CFSG.IsQuasisimple X) : 2 ∣ Nat.card X := by
-  have : IsSimpleGroup (X ⧸ Subgroup.center X) := hX.2.1
-  have heven : Even (Nat.card (X ⧸ Subgroup.center X)) :=
-    CFSG.Walter.even_card_of_isSimpleGroup hX.2.2
-  exact (even_iff_two_dvd.mp heven).trans (Subgroup.card_quotient_dvd_card (Subgroup.center X))
 theorem exists_involution_of_isComponentIn [Finite G] {X H : Subgroup G} (h : IsComponentIn X H) :
     ∃ u ∈ X, orderOf u = 2 := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have h2 : 2 ∣ Nat.card ↥X := two_dvd_card_of_isQuasisimple_aux h.isQuasisimple
+  have h2 : 2 ∣ Nat.card ↥X := SectionRank.QTK.CentreFact.two_dvd_card_of_quasisimple_layer h.isQuasisimple
   obtain ⟨u, hu⟩ := exists_prime_orderOf_dvd_card' (G := ↥X) 2 h2
   exact ⟨(u : G), u.2, by rw [Subgroup.orderOf_coe, hu]⟩
 theorem sec7_involution_types [Finite G] (hP : Asc82Tab6P) {L : Subgroup G} (hL : IsOm6P L)
@@ -204,39 +159,6 @@ theorem Sec7Ctx.nonabelian [Finite G] {t : G} {L S : Subgroup G} {z : G}
   obtain ⟨a, b, hab⟩ :=
     (inferInstance : Nontrivial (↥L ⧸ Subgroup.center ↥L)).exists_pair_ne
   exact hab (Subsingleton.elim a b)
-private theorem exists_conj_commute_ne_aux [Finite G] [IsSimpleGroup G]
-    (hnab : ∃ a b : G, a * b ≠ b * a) {z : G} (hz : orderOf z = 2) :
-    ∃ g : G, g * z * g⁻¹ * z = z * (g * z * g⁻¹) ∧ g * z * g⁻¹ ≠ z := by
-  have : Fintype G := Fintype.ofFinite G
-  have hz1 : z ≠ 1 := fun h => by simp [h] at hz
-  have hzz : z * z = 1 := by rw [← pow_two, ← hz, pow_orderOf_eq_one]
-  by_contra hcon
-  push Not at hcon
-  obtain ⟨K, hKn, hKodd, hK⟩ := CFSG.ZStar.glauberman_zStar G z hz1 hzz hcon
-  rcases Subgroup.Normal.eq_bot_or_eq_top K with hbot | htop
-  · have hcent : z ∈ center G := mem_center_iff.mpr fun g => by
-      have h := hK g
-      rw [hbot, mem_bot, mul_inv_eq_one] at h
-      calc g * z = g * z * g⁻¹ * g := by group
-        _ = z * g := by rw [h]
-    have hc : center G = ⊥ := by
-      rcases Subgroup.Normal.eq_bot_or_eq_top (center G) with h | h
-      · exact h
-      · obtain ⟨a, b, hab⟩ := hnab
-        exact absurd (mem_center_iff.mp (h ▸ mem_top a) b).symm hab
-    rw [hc, mem_bot] at hcent
-    exact hz1 hcent
-  · rw [htop, card_top] at hKodd
-    have h2 : 2 ∣ Nat.card G := hz ▸ _root_.orderOf_dvd_natCard z
-    exact (Nat.not_even_iff_odd.mpr hKodd) (even_iff_two_dvd.mpr h2)
-theorem sec7_zstar [Finite G] (hs : IsSimpleGroup G) (hnab : ∃ a b : G, a * b ≠ b * a) {t : G}
-    (ht : orderOf t = 2) :
-    ∃ g : G, g⁻¹ * t * g ∈ centralizer ({t} : Set G) ∧ g⁻¹ * t * g ≠ t := by
-  have := hs
-  obtain ⟨g, hg1, hg2⟩ := exists_conj_commute_ne_aux hnab ht
-  refine ⟨g⁻¹, ?_, ?_⟩
-  · rw [inv_inv]; exact Subgroup.mem_centralizer_singleton_iff.mpr hg1
-  · rw [inv_inv]; exact hg2
 theorem sec7_not_central [Finite G] (h36 : Asc82Lemma36) (h72 : Asc82Lemma72) {t : G}
     {L S : Subgroup G} {z : G} (hc : Sec7Ctx G t L S z) {s : G} (hs2 : orderOf s = 2)
     (hsC : s ∈ centralizer ({t} : Set G)) (hst : s ≠ t) :

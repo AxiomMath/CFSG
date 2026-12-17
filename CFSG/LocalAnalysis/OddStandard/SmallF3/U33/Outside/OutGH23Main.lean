@@ -3,10 +3,10 @@ module
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.U33.Outside.OutGH23Tags
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.U33.Outside.OutGH23Embed
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.U33.Outside.OutGH23Prime
-public import Certificates.Certificate442261
 public import Certificates.Certificate442262
 public import Certificates.Certificate442263
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.U33.Outside.OutGH23Ind
+import Certificates.Kernel.Misc.Perm.GH23LatFacts
 
 public section
 
@@ -78,7 +78,7 @@ theorem ghii23List_of_checks
 
 theorem ghii23List_holds :
     GHII23List :=
-  ghii23List_of_checks Certificates.certificate442261 Certificates.certificate442262
+  ghii23List_of_checks CertificateChecks.KernelMisc.GH23Lat.gh23Lat_join_closed Certificates.certificate442262
     Certificates.certificate442263
 
 end CFSG.OddStandard.SmallF3.HarrisU33.Outside

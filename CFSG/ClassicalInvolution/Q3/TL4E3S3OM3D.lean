@@ -1,6 +1,8 @@
 module
 
 public import CFSG.ClassicalInvolution.Q3.TL4E3S3OM3C
+import CFSG.Mathlib.Order.Hom.PowersetCard
+import CFSG.Shared.Mathlib.LinearAlgebra.QuadraticForm.Basic
 
 public section
 
@@ -17,7 +19,7 @@ theorem mu_eq_one_of_swap [Finite K] (hK : Nat.card K = 3) (F : Frame Q) {g : V 
     (hw₀ : w₀ * w₀ = -1)
     (hconj : ∀ b ∈ commutator SL(2, K), g * F.swap.La b * g⁻¹ = F.swap.La (w₀ * b * w₀⁻¹))
     {μ c : K} (hμ : ∀ v, Q (g v) = μ * Q v) (hc : ∀ v, g (g v) = c • v) : μ = 1 ∧ c = -1 := by
-  have h2 : (2 : K) ≠ 0 := OrthQ8.two_ne_zero' hK
+  have h2 : (2 : K) ≠ 0 := CFSG.two_ne_zero_of_card_three hK
   have hT : ∀ a ∈ commutator SL(2, K),
       (F.swap.La w₀)⁻¹ * g * F.La a = F.La a * ((F.swap.La w₀)⁻¹ * g) := by
     intro a ha
@@ -78,7 +80,7 @@ theorem mu_eq_one_of_swap [Finite K] (hK : Nat.card K = 3) (F : Frame Q) {g : V 
     have h0 : g u = 0 := by rw [hgu, zero_smul]
     have hu' : u = 0 := g.injective (by simp [h0])
     exact hu0 hu'
-  have hll : l * l = 1 := OrthQ8.mul_self_eq_one hK hl0
+  have hll : l * l = 1 := mul_self_eq_one hK hl0
   refine ⟨hμl.trans hll, ?_⟩
   rw [hc2, hll]
 

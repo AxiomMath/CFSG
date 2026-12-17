@@ -3,6 +3,8 @@ module
 public import CFSG.RankThree.PartTwo.Sec20.OneBasics
 public import CFSG.RankThree.PartTwo.Sec20.Item208OneProof
 public import CFSG.RankThree.PartTwo.Sec20.OneFrontierCleanStatements
+import CFSG.Shared.LieType.BorelTits.Basic_2
+import CFSG.Shared.Mathlib.GroupTheory.Nilpotent
 
 public section
 
@@ -53,7 +55,7 @@ theorem sTwenty_le_pCoreOf_core {A M L N : Subgroup G} {c : G} {T : Subgroup G}
   have hTsyl : CFSG.ABGLocalTools.IsSylowOf 2 T ((kTwenty M c ⊔ T) ⊓ N) :=
     hT.sylow.of_le (le_inf le_sup_right hTN) (inf_le_left.trans (sup_le hKM hT.sylow.le))
   refine CFSG.LieType.BorelTits.le_pCoreOf_of_le_normalizer 2
-    ((pCoreOf_le_of_isSylowOf hTsyl).trans le_sup_right)
+    ((CGT.PushingUpLit.A78Sp4.pCoreOf_le_of_isSylowOf hTsyl).trans le_sup_right)
     (hXle.trans (CFSG.LieType.BorelTits.le_normalizer_pCoreOf 2 _))
     (CFSG.LieType.BorelTits.pCoreOf_isPGroup 2 _)
 
@@ -71,7 +73,7 @@ theorem mem_normalizer_normalClosureIn_sup_core {A M L N : Subgroup G} {c : G}
       exact Subgroup.inv_mem _ (Subgroup.mem_zpowers c)
     have := hc.2 y hy
     rwa [inv_inv] at this
-  apply mem_normalizer_of_map_conj_le
+  apply Sec21.Item2113Proof.mem_normalizer_of_map_le
   rw [Subgroup.map_sup]
   refine sup_le ?_ ?_
   · rw [normalClosureIn, MonoidHom.map_closure, Subgroup.closure_le]
@@ -128,7 +130,7 @@ theorem exists_two_element_core {A M L N : Subgroup G} {c : G} {T : Subgroup G}
       inf_le_left
     rw [h280] at h2
     exact h2 (by norm_num)
-  obtain ⟨R, hR, hTR⟩ := exists_isSylowOf_le hT2 (le_sup_left : T ≤ T ⊔ L)
+  obtain ⟨R, hR, hTR⟩ := LocalAnalysis.RankThreeTheoremC.GL83P3A6Off.exists_isSylowOf_of_le hT2 (le_sup_left : T ≤ T ⊔ L)
   have hlt : T < R := lt_of_le_of_ne hTR fun h => hnot (h ▸ hR)
   obtain ⟨y, hyR, hyT, hyN⟩ := exists_mem_normalizer_not_mem_of_lt hR.isPGroup hlt
   have hyTL : y ∈ T ⊔ L := hR.le hyR

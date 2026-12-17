@@ -5,6 +5,7 @@ public import CFSG.LocalAnalysis.RankThreeTheoremC.KFactProofs.Stroth.I294CrossT
 public import CFSG.RankThree.PartTwo.KFacts.KP7Suzuki
 public import CFSG.HardMathSupport.Cooperstein.Coordinator.FFExclusionsTwo
 public import CFSG.HardMathSupport.Timmesfeld.CrossChar.TitsP3NoElemAbelian
+import CFSG.Mathlib.GroupTheory.GroupAction.ConjAct
 
 public section
 
@@ -17,10 +18,6 @@ section Generic
 
 variable {X : Type} [Group X] [Finite X]
 
-theorem pRank_top_subgroup_le (L : Subgroup X) :
-    CFSG.Open.pRank 3 (⊤ : Subgroup ↥L) ≤ CFSG.Open.pRank 3 (⊤ : Subgroup X) :=
-  CFSG.SectionRank.pRank_top_le_of_injective (by norm_num) L.subtype L.subtype_injective
-
 theorem exists_elemAbelian_27 (h3 : CFSG.Open.pRank 3 (⊤ : Subgroup X) = 3) :
     ∃ E : Subgroup X, IsElemAbelian 3 E ∧ Nat.card E = 27 := by
   obtain ⟨E, -, hE, hcard⟩ := CFSG.SectionRank.exists_pRank (p := 3) (by norm_num) (⊤ : Subgroup X)
@@ -32,7 +29,7 @@ theorem centRankAt_of_four_le {d : ValidLieTypeIndex}
   intro X _ _ L _ _ _ ⟨e⟩ _ hX x _
   exfalso
   have h1 := h4 ↥L e
-  have h2 := pRank_top_subgroup_le L
+  have h2 := RankThree.PartTwo.Sec4.Ronan431.pRank_top_le_of_subgroup L
   omega
 
 theorem centRankAt_of_aut {d : ValidLieTypeIndex}

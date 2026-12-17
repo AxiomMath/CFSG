@@ -4,6 +4,9 @@ public import CFSG.RankThree.PartTwo.Census.Classical.EvenBlocks
 public import CFSG.RankThree.PartOne.KF.ClsSULift
 public import CFSG.Fischer.Classification.Recognition.PSU6
 public import CFSG.LocalAnalysis.ComponentClassification.ClassicalModelStatedBridge
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Cyclic.Subgroup
+import CFSG.Shared.Mathlib.RingTheory.SimpleRing.Principal
 
 public section
 
@@ -244,7 +247,7 @@ theorem two_le_localRank_PSL_four [Finite K] {p : ℕ} (hp : p.Prime)
       rfl
     simp [yMat₂, Matrix.scalar_apply, Matrix.one_apply] at h2
   have hEP : ψ.range ≤ Subgroup.normalizer ((uHom₂ K).range : Set (SpecialLinearGroup I4 K)) := by
-    refine le_normalizer_of_conj_mem ?_
+    refine le_normalizer_of_conj ?_
     rintro _ ⟨⟨a, b⟩, rfl⟩ _ ⟨X, rfl⟩
     have hB' : (((b : SL(2, K))⁻¹ : SL(2, K)) : Matrix (Fin 2) (Fin 2) K) *
         ((b : SL(2, K)) : Matrix (Fin 2) (Fin 2) K) = 1 := by

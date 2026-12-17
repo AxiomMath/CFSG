@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.StandardType.GGCoxeterLabelAut
+import CFSG.Mathlib.Data.Multiset.Fintype
 
 public section
 
@@ -15,10 +16,6 @@ theorem card_linearEquiv_zmod_three {V : Type*} [AddCommGroup V] [Module (ZMod 3
     (Matrix.GeneralLinearGroup.toLin' b).trans
       (LinearMap.GeneralLinearGroup.generalLinearEquiv (ZMod 3) V)
   rw [← Nat.card_congr e.toEquiv, Matrix.card_GL_field, ZMod.card]
-
-theorem not_seven_dvd_prod_of_le_five {n : ℕ} (hn : n ≤ 5) :
-    ¬ 7 ∣ ∏ i : Fin n, (3 ^ n - 3 ^ (i : ℕ)) := by
-  interval_cases n <;> first | decide
 
 theorem three_pow_six_le_card_of_seven_dvd {G : Type} [Group G] [Finite G] {Bs : Subgroup G}
     (hBs : CFSG.Open.IsElemAbelian 3 Bs) {A : Subgroup (MulAut ↥Bs)} (h7 : 7 ∣ Nat.card A) :

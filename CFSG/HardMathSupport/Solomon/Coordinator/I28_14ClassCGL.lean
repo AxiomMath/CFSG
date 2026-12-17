@@ -2,6 +2,7 @@ module
 
 public import CFSG.HardMathSupport.Solomon.Coordinator.I28_14ClassCConj
 public import CFSG.HardMathSupport.Solomon.Coordinator.I28_14ClassCBasic
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -30,13 +31,13 @@ theorem tvC_top {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2)
   have hdspan : d ∉ Submodule.span (ZMod 2) {c} := by
     intro hmem
     obtain ⟨a, ha⟩ := Submodule.mem_span_singleton.mp hmem
-    rcases zmod2_eq_zero_or_one a with rfl | rfl
+    rcases zmod2_cases a with rfl | rfl
     · exact hd0 (by rw [← ha, zero_smul])
     · exact hcd (by rw [← ha, one_smul])
   obtain ⟨φ₀, hφ₀d, hφ₀c⟩ : ∃ φ₀ : Dual (ZMod 2) U, φ₀ d = 1 ∧ φ₀ c = 0 := by
     obtain ⟨f, hf, hmap⟩ := Submodule.exists_dual_map_eq_bot_of_notMem hdspan inferInstance
     refine ⟨f, ?_, ?_⟩
-    · rcases zmod2_eq_zero_or_one (f d) with h | h
+    · rcases zmod2_cases (f d) with h | h
       · exact absurd h hf
       · exact h
     · have : f c ∈ Submodule.map f (Submodule.span (ZMod 2) {c}) :=

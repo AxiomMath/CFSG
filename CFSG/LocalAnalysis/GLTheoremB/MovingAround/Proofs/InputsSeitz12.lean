@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.GLTheoremB.MovingAround.Proofs.InputsSeitz10b
 public import CFSG.LocalAnalysis.ComponentClassification.GoldschmidtTDGriess
 public import CFSG.LieType.SeitzGeneration.ExcHighThree.TwE6IsoPlaneLarge
+import CFSG.Shared.Open.Defs
 
 public section
 
@@ -113,7 +114,7 @@ theorem card_center_eq_three_of_twistedE6
     ⟨.twistedE6 q, hv⟩ ⟨rfl, rfl⟩ ⟨q.prime_p, q.exponent_pos, rfl⟩
   have hdvd : Nat.card (Subgroup.center K) ∣ 12 :=
     (CFSG.RankThree.PartTwo.Sec4.Census.card_center_dvd_tableOrder hGA
-      (CFSG.AGLEmbedding.KFactProofs.CoverFive.isQuasisimple_of_open hK) e hm).trans
+      (Quasithin.E2.isQuasisimple_of_open hK) e hm).trans
       (tableOrder_twistedE6_dvd _ _)
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
   obtain ⟨a, ha⟩ := IsPGroup.iff_card.1 hZp
@@ -150,7 +151,7 @@ theorem six_le_pRank_of_twistedE6Cover {K : Type} [Group K] [Finite K] {q : TauC
   have : CharP F q.p := charP_of_card_eq_prime_pow (f := q.exponent * 2)
     (by rw [← Nat.card_eq_fintype_card, hF, ← pow_mul])
   have hσ'' : ∀ x, σ.toRingHom x = x ^ (q.p ^ q.exponent) := fun x => by
-    rw [RingEquiv.toRingHom_eq_coe, RingEquiv.coe_toRingHom]
+    rw [RingEquiv.toRingHom_eq_coe, RingHom.coe_coe]
     exact hσ x
   have h3 : 3 ∣ q.p ^ q.exponent + 1 := by
     rw [← TauCeti.PrimePower.card_def]
@@ -267,7 +268,7 @@ theorem input23_19CoverCase_of_griess
     GL83.PiGen.card_eq_pow_pRank hB
   have hSC : ∀ y ∈ Subgroup.centralizer (B : Set X), y ^ 3 = 1 → y ∈ B := by
     intro y hy hy3
-    have hyel : IsElemAbelian 3 (Subgroup.zpowers y) := isElemAbelian_zpowers hy3
+    have hyel : IsElemAbelian 3 (Subgroup.zpowers y) := Quasithin.isElemAbelian_zpowers_of_pow_eq_one hy3
     have hBy : B ≤ Subgroup.centralizer ((Subgroup.zpowers y : Subgroup X) : Set X) :=
       Subgroup.le_centralizer_iff.mp (Subgroup.zpowers_le.mpr hy)
     have hA := CFSG.PreuniquenessRankFour.Helpers.elementary_abelian_sup_of_commuting 3 hB hyel hBy

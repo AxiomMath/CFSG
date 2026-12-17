@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.WeakClosure81.SevenTwelveConfMap
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
 
 public section
 
@@ -21,73 +22,6 @@ private lemma sevenTwelveRoot_conj_commutator_mem {H : Subgroup G} {g a b : G}
     conjugate_commutatorElement (g₁ := a) (g₂ := b) (g₃ := g)
   rw [heq]
   exact hmem
-
-private lemma sevenTwelveRoot_commutator_normal (H : Subgroup G) :
-    H ≤ Subgroup.normalizer ((⁅H, H⁆ : Subgroup G) : Set G) := by
-  have key : ∀ l ∈ H, ∀ x ∈ ⁅H, H⁆, l * x * l⁻¹ ∈ ⁅H, H⁆ := by
-    intro l hl x hx
-    rw [Subgroup.commutator_def] at hx
-    refine Subgroup.closure_induction (p := fun y _ => l * y * l⁻¹ ∈ ⁅H, H⁆) ?_ ?_ ?_ ?_ hx
-    · rintro y ⟨a, ha, b, hb, rfl⟩
-      have hmem := Subgroup.commutator_mem_commutator (H₁ := H) (H₂ := H)
-        (H.mul_mem (H.mul_mem hl ha) (H.inv_mem hl))
-        (H.mul_mem (H.mul_mem hl hb) (H.inv_mem hl))
-      have heq : l * ⁅a, b⁆ * l⁻¹ = ⁅l * a * l⁻¹, l * b * l⁻¹⁆ := by
-        rw [commutatorElement_def, commutatorElement_def]
-        group
-      rwa [heq]
-    · simp
-    · intro y z hy hz hypy hypz
-      have heq : l * (y * z) * l⁻¹ = (l * y * l⁻¹) * (l * z * l⁻¹) := by group
-      rw [heq]
-      exact mul_mem hypy hypz
-    · intro y hy hypy
-      have heq : l * y⁻¹ * l⁻¹ = (l * y * l⁻¹)⁻¹ := by group
-      rw [heq]
-      exact inv_mem hypy
-  intro l hl
-  rw [Subgroup.mem_normalizer_iff]
-  intro x
-  constructor
-  · intro hx
-    exact key l hl x hx
-  · intro hx
-    have hmem : l⁻¹ * (l * x * l⁻¹) * (l⁻¹)⁻¹ ∈ ⁅H, H⁆ :=
-      key l⁻¹ (H.inv_mem hl) (l * x * l⁻¹) hx
-    convert hmem using 1
-    group
-
-private lemma sevenTwelveRoot_zpowers_eq_of_sq_eq_one {t x : G} (ht : t * t = 1)
-    (hx : x ∈ Subgroup.zpowers t) : x = 1 ∨ x = t := by
-  obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.mp hx
-  have ht2 : t ^ (2 : ℤ) = 1 := by
-    rw [show (2 : ℤ) = ((2 : ℕ) : ℤ) by norm_num, zpow_natCast, pow_two, ht]
-  obtain ⟨m, hm | hm⟩ := Int.even_or_odd' k
-  · left
-    rw [hm, zpow_mul, ht2, one_zpow]
-  · right
-    rw [hm, zpow_add, zpow_mul, ht2, one_zpow]
-    simp
-
-private lemma sevenTwelveRoot_mem_normalizer_zpowers_of_commute {q t : G} (h : Commute q t) :
-    q ∈ Subgroup.normalizer (Subgroup.zpowers t : Set G) := by
-  rw [Subgroup.mem_normalizer_iff]
-  intro s
-  constructor
-  · intro hs
-    obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.mp hs
-    have hk : q * t ^ k * q⁻¹ = t ^ k := (h.zpow_right k).mul_inv_cancel
-    rw [hk]
-    exact Subgroup.mem_zpowers_iff.mpr ⟨k, rfl⟩
-  · intro hs
-    obtain ⟨k, hk⟩ := Subgroup.mem_zpowers_iff.mp hs
-    have hk' : q⁻¹ * t ^ k * q = t ^ k := (h.zpow_right k).inv_mul_cancel
-    have hs_eq : s = t ^ k := by
-      calc s = q⁻¹ * (q * s * q⁻¹) * q := by group
-        _ = q⁻¹ * t ^ k * q := by rw [← hk]
-        _ = t ^ k := hk'
-    rw [hs_eq]
-    exact Subgroup.mem_zpowers_iff.mpr ⟨k, rfl⟩
 
 theorem sevenTwelveRoot_mem {t y n u : G} {m : ℕ} {L : Subgroup G}
     (hL : L = sevenTwelveGen (Subgroup.zpowers t) y⁻¹ (y ^ m * u)⁻¹)
@@ -177,7 +111,7 @@ theorem sevenTwelveRoot_ne {t y n u : G} {m : ℕ} (ht : t * t = 1)
     have hmem : y * t * y⁻¹ ∈ Subgroup.zpowers t := by
       rw [← heq, hconj₂]
       exact Subgroup.mem_zpowers (y * t * y⁻¹)
-    rcases sevenTwelveRoot_zpowers_eq_of_sq_eq_one ht hmem with h1 | h1
+    rcases eq_one_or_eq_of_mem_zpowers_of_mul_self ht hmem with h1 | h1
     · exact hyt (by rw [h1, hyt_eq_one h1])
     · exact hyt h1
   · intro hbot
@@ -198,7 +132,7 @@ theorem sevenTwelveRoot_ne {t y n u : G} {m : ℕ} (ht : t * t = 1)
   · intro hy
     have hmem : y * t * y⁻¹ ∈ Subgroup.zpowers t :=
       (Subgroup.mem_normalizer_iff.mp hy t).mp (Subgroup.mem_zpowers t)
-    rcases sevenTwelveRoot_zpowers_eq_of_sq_eq_one ht hmem with h1 | h1
+    rcases eq_one_or_eq_of_mem_zpowers_of_mul_self ht hmem with h1 | h1
     · exact hyt (by rw [h1, hyt_eq_one h1])
     · exact hyt h1
 
@@ -224,7 +158,7 @@ theorem sevenTwelveConfig_of_root {t y n u : G} {m j : ℕ} {Q : Subgroup G} (ht
   · exact inf_le_left
   · exact hQ
   · intro q hq
-    exact sevenTwelveRoot_mem_normalizer_zpowers_of_commute (hQt q hq)
+    exact keyRR_mem_normalizer_zpowers (hQt q hq)
   · exact hgenQ (sevenTwelveGen (Subgroup.zpowers t) y⁻¹ (y ^ m * u)⁻¹ ⊔ Q)
       (Subgroup.mem_sup_left hnL) le_sup_right
   · exact hyL

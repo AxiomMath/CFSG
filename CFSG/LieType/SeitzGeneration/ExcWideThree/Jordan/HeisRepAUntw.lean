@@ -19,13 +19,6 @@ set_option linter.unusedSectionVars false
 
 namespace HeisA
 
-theorem commute_conj {G : Type*} [Group G] (g : G) {x z : G} (h : Commute x z) :
-    Commute (g * x * g⁻¹) (g * z * g⁻¹) := by
-  show g * x * g⁻¹ * (g * z * g⁻¹) = g * z * g⁻¹ * (g * x * g⁻¹)
-  calc g * x * g⁻¹ * (g * z * g⁻¹) = g * (x * z) * g⁻¹ := by group
-    _ = g * (z * x) * g⁻¹ := by rw [h.eq]
-    _ = g * z * g⁻¹ * (g * x * g⁻¹) := by group
-
 theorem fixed_elt_of_norm {G : Type*} [Group G] {ℓ : ℕ} {Fr : G →* G}
     {g0 n x y d B₁ B₂ : G} (hg0 : Fr g0 = g0 * n) (hxn : n * Fr x * n⁻¹ = x)
     (hx1 : x ≠ 1) (hxℓ : x ^ ℓ = 1) (hxy : y * x * y⁻¹ = x) (hxd : d * x * d⁻¹ = x)
@@ -84,7 +77,7 @@ theorem e6HeisFrameFixedEltA_holds : E6HeisFrameFixedEltA := by
     rw [F.hFr, ← map_pow, Nat.card_eq_fintype_card, FiniteField.pow_card]
   have hFix : ∀ g : ModGL Tag.E6 K,
       Units.map (entrywiseHom F.Fr) (baseChangeGL ι g) = baseChangeGL ι g := fun g => by
-    rw [CFSG.LieType.Chevalley.units_map_entrywiseHom_eq_baseChangeGL,
+    rw [HardMathSupport.Curtis.NaturalModuleCensus.ExcCross.entrywise_eq_baseChangeGL,
       CFSG.LieType.Chevalley.baseChangeGL_baseChangeGL, hcomp]
   have hpq : Nat.Coprime 3 (ℓ ^ (f : ℕ)) :=
     (Nat.Prime.coprime_iff_not_dvd Nat.prime_three).2

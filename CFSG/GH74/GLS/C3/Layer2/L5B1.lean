@@ -3,6 +3,7 @@ module
 public import CFSG.GH74.GLS.C3.Layer2.L5B0
 public import CFSG.GH74.GLS.C3.Layer2.L5A3
 public import CFSG.GH74.GLS.C3.Layer2.L5T33
+import CFSG.Mathlib.GroupTheory.Index
 
 public section
 
@@ -282,7 +283,7 @@ theorem card_R_cent_le
       exact mem_centralizer_singleton_iff.1 hgc
   rw [heq, Coord5.card_lift (inf_le_left.trans Rm_le_Fgrp)]
   have hnd : (Rml.filter (fun s => decide (s * c.co ⟨t, htC⟩ = c.co ⟨t, htC⟩ * s))).Nodup :=
-    Rml_nodup.filter _
+    CertificateChecks.Batch5045.Rml_nodup_9.filter _
   have hlen := natCard_eq_length (Rm ⊓ centralizer ({c.co ⟨t, htC⟩} : Set (Amb 5)))
     (Rml.filter (fun s => decide (s * c.co ⟨t, htC⟩ = c.co ⟨t, htC⟩ * s))) hnd (fun p => by
       simp only [Subgroup.mem_inf, List.mem_filter, mem_Rm, decide_eq_true_eq,
@@ -406,7 +407,7 @@ theorem E_eq_R
       have hrR : r ∉ c.lift Rm := fun hh => hr' ⟨hr, hh⟩
       have hsR : s ∉ c.lift Rm := fun hh => hs' ⟨hs, hh⟩
       exact ⟨E.mul_mem (E.inv_mem hr) hs,
-        inv_mul_mem_of_relIndex_two hRT (hET hr) (hET hs) hrR hsR⟩
+        inv_mul_mem_of_relIndex_eq_two hRT (hET hr) (hET hs) hrR hsR⟩
     have hle : E ⊓ c.lift Rm ≤ c.lift Rm ⊓ centralizer ({e} : Set G) := fun g hg =>
       ⟨hg.2, mem_centralizer_singleton_iff.2 (hEc g hg.1 e heE)⟩
     have h1 := Subgroup.card_le_of_le hle
@@ -449,7 +450,7 @@ theorem E_eq_R
       have hrR : r ∉ c.lift Rm := fun hh => hr' ⟨hr.1, hh⟩
       have hsR : s ∉ c.lift Rm := fun hh => hs' ⟨hs.1, hh⟩
       exact ⟨E.mul_mem (E.inv_mem hr.1) hs.1,
-        inv_mul_mem_of_relIndex_two hRT hr.2 hs.2 hrR hsR⟩
+        inv_mul_mem_of_relIndex_eq_two hRT hr.2 hs.2 hrR hsR⟩
     have hle2 : E ⊓ c.lift Rm ≤ c.lift Rm ⊓ centralizer ({e} : Set G) := fun g hg =>
       ⟨hg.2, mem_centralizer_singleton_iff.2 (hEc g hg.1 e heE)⟩
     have hcent4 := card_R_cent_le c heT heR
@@ -500,7 +501,7 @@ theorem S_eq_Mh
       have : (⟨g, hg⟩ : ↥S) ∈ (Mh h).subgroupOf S := by rw [htop]; trivial
       exact this
     · exact hle
-  obtain ⟨s, hsn, hsH⟩ := IsConcreteLE.exists_of_lt
+  obtain ⟨s, hsn, hsH⟩ := exists_mem_notMem_of_lt
     ((Group.normalizerCondition_of_isNilpotent (G := ↥S)) _ hH)
   have hsM : (s : G) ∈ normalizer ((Mh h : Subgroup G) : Set G) := by
     refine mem_normalizer_iff.2 (fun g => ?_)
@@ -525,6 +526,6 @@ theorem S_eq_Mh
   apply hsH
   show (s : G) ∈ Mh h
   rw [← hUM]
-  exact mem_sup_right (mem_zpowers _)
+  exact Subgroup.mem_sup_right (mem_zpowers _)
 
 end CFSG.GH74.GLS.C3.Layer2.L5

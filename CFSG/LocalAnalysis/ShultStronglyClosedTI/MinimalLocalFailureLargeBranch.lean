@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.ShultStronglyClosedTI.MinimalLocalFailureLargeBranchComplement
 public import CFSG.LocalAnalysis.ShultStronglyClosedTI.MinimalLocalFailureFinalChainCountBasic
 public import CFSG.LocalAnalysis.ShultStronglyClosedTI.MinimalLocalFailurePointIndexTwo
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
 
 public noncomputable section
 
@@ -111,7 +112,7 @@ theorem large_branch_excluded_of_conclusions
   have hgu : (g : G) * u = u * g := Subgroup.mem_centralizer_iff.mp huJ g (hXK g.2)
   have hXn : ∀ b ∈ pairPointStabilizer H beta,
       b * (g : G) * b⁻¹ ∈ rightInvolutionCommutatorSubgroup t (pairOddCore H beta) :=
-    fun b hb => LargeBranch.conj_mem_of_normal hXB
+    fun b hb => conj_mem_of_normal hXB
       (TwoCoreGrowth.original_pair_commutator_normal h hbeta ht).2 hb g.2
   have hMR : ¬ TwoCoreGrowth.pointTwoCoreImage H ≤
       A ⊔ Subgroup.centralizer (minimalLocalFailureProperPairHull H z beta t : Set G) := by

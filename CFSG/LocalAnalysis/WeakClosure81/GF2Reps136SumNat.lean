@@ -5,6 +5,8 @@ public import CFSG.LocalAnalysis.WeakClosure81.GF2Reps136RealTwist
 public import CFSG.LocalAnalysis.WeakClosure81.GF2Reps136TransIrr
 import CFSG.Quasithin.Vol2.Ch4Sec2Thm4213J4KXQS
 import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Section23.Bar2TransferSL3
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Foundations.Basic
 
 public section
 
@@ -16,10 +18,6 @@ open CFSG.Blueprint (LieModel)
 open scoped commutatorElement Pointwise Matrix
 
 variable {W : Type} [CommGroup W] [Finite W]
-
-private theorem w1369_mem_stabSub_of_invariant {U : Subgroup W} {g : MulAut W}
-    (h : ∀ u ∈ U, g u ∈ U) : g ∈ stabSub U :=
-  mem_stabSub_of_invariant h (inv_mem_of_forall_mem g h)
 
 omit [Finite W] in
 private theorem w1369_mul_inv_mem_iSup {g : MulAut W} {C : Subgroup W} {ι : Type*}
@@ -47,27 +45,6 @@ private theorem w1369_mul_inv_mem_iSup {g : MulAut W} {C : Subgroup W} {ι : Typ
   intro w hw
   exact hS hw
 
-omit [Finite W] in
-private theorem w1369_mul_inv_mem_sup {g : MulAut W} {A B C : Subgroup W}
-    (hA : ∀ a ∈ A, g a * a⁻¹ ∈ C) (hB : ∀ b ∈ B, g b * b⁻¹ ∈ C) :
-    ∀ w ∈ A ⊔ B, g w * w⁻¹ ∈ C := by
-  let f : Bool → Subgroup W := fun b => if b then A else B
-  have hf : ∀ b, ∀ a ∈ f b, g a * a⁻¹ ∈ C := by
-    intro b
-    cases b
-    · simpa [f] using hB
-    · simpa [f] using hA
-  have h := w1369_mul_inv_mem_iSup (C := C) (A := f) hf
-  have hsup : ⨆ b, f b = A ⊔ B := by
-    rw [iSup_bool_eq]
-    simp [f]
-  rwa [hsup] at h
-
-omit [Finite W] in
-private theorem w1369_perfect_of_component {Y : Subgroup (MulAut W)} {t : MulAut W}
-    {L : Subgroup (MulAut W)} (c : Ctx136 Y t L) : ⁅L, L⁆ = L :=
-  Subgroup.isPerfect_iff.mp (Group.isPerfect_def.mpr c.comp.2.2.1)
-
 private theorem w1369_trans_of_fixdec (hw2 : ∀ w : W, w ^ 2 = 1)
     {Y : Subgroup (MulAut W)} {t : MulAut W} {L : Subgroup (MulAut W)} (c : Ctx136 Y t L)
     (hfix : ∀ I ∈ irrSet L, I.map t.toMonoidHom = I) (hT : Tcl Y L)
@@ -75,7 +52,7 @@ private theorem w1369_trans_of_fixdec (hw2 : ∀ w : W, w ^ 2 = 1)
     ∀ i : Fin r, ∃ g ∈ Y ⊓ Subgroup.normalizer (L : Set (MulAut W)),
       J i = (J m).map g.toMonoidHom := by
   intro i
-  have hLp : ⁅L, L⁆ = L := w1369_perfect_of_component c
+  have hLp : ⁅L, L⁆ = L := w1369_perfect c
   have hIi : commSub (J i) L ∈ irrSet L :=
     (sect_to_irr hw2 hLp (hD.2.2.1 i).1 (hD.2.2.1 i).2.1 (hD.2.2.1 i).2.2.1).1
   have hIm : commSub (J m) L ∈ irrSet L :=
@@ -102,9 +79,9 @@ private theorem w1369_faithful_on_cost_one (hw2 : ∀ w : W, w ^ 2 = 1)
   classical
   have hIrr := (hD.2.2.1 m).2.2.1
   have hLJm : L ≤ stabSub (J m) := fun l hl =>
-    w1369_mem_stabSub_of_invariant fun u hu => hIrr.2.1 l hl u hu
+    Quasithin.suz_field_stab fun u hu => hIrr.2.1 l hl u hu
   have hLC : L ≤ stabSub (Cd L) := fun l hl =>
-    w1369_mem_stabSub_of_invariant fun u hu => hIrr.2.2.1 l hl u hu
+    Quasithin.suz_field_stab fun u hu => hIrr.2.2.1 l hl u hu
   let ρ : ↥L →* MulAut (Sect (J m) (Cd L)) := B5.secHom L hLJm hLC
   let K : Subgroup ↥L := ρ.ker
   have hq : CFSG.IsQuasisimple ↥L := CFSG.Quasithin.A3.isQuasisimple_iff_open.mpr c.comp.2.2
@@ -120,7 +97,7 @@ private theorem w1369_faithful_on_cost_one (hw2 : ∀ w : W, w ^ 2 = 1)
       rw [← (hD.2.2.1 m).2.2.2.1, sup_eq_right.mpr hcomm]
     exact hIrr.1.ne hCd_eq
   have hKcenter : K ≤ Subgroup.center ↥L := by
-    rcases CFSG.Quasithin.H13.Ch4.J4KX.normal_le_center_or_top hq K with h | h
+    rcases UniquenessCase.PartOne.Section8.k89kf_normal_dichotomy hq K with h | h
     · exact h
     · exact absurd h hKtop_ne
   intro a ha haTriv
@@ -204,11 +181,6 @@ private theorem w1369_sumOfNat_realizes (hw2 : ∀ w : W, w ^ 2 = 1)
   have h := realizes_twist D (Subgroup.mem_inf.mp hg).2 hreal
   rwa [hCdmap] at h
 
-private theorem w1369_isSpn_of_mulEquiv {X Y : Type} [Group X] [Group Y] (e : X ≃* Y)
-    {n a : ℕ} (h : IsSpn X n a) : IsSpn Y n a := by
-  obtain ⟨hn, K, hKf, hKfin, hcard, ⟨e'⟩⟩ := h
-  exact ⟨hn, K, hKf, hKfin, hcard, ⟨e.symm.trans e'⟩⟩
-
 private theorem w1369_isAlt_of_mulEquiv {X Y : Type} [Group X] [Group Y] (e : X ≃* Y)
     {n : ℕ} (h : IsAlt n X) : IsAlt n Y := by
   obtain ⟨f⟩ := h
@@ -268,7 +240,7 @@ theorem sum_of_nat (hw2 : ∀ w : W, w ^ 2 = 1)
     obtain ⟨K, hKf, hKfin, hKcard, hreal_sub⟩ := hNat
     have hreal := (realizes_secSub_iff _ hstab (hD.2.2.1 m).1 hfaith).mp hreal_sub
     refine ⟨r, hD.2.1, n, Or.inl ⟨?_, ?_⟩⟩
-    · exact CFSG.LocalAnalysis.UniquenessCase.PartTwo.IsSLn.of_mulEquiv eL.symm hSLn
+    · exact KAdjE.isSLn_of_mulEquiv_A01 eL.symm hSLn
     · obtain ⟨I, hZI, hind, hspan, hreal'⟩ :=
         w1369_sumOfNat_realizes hw2 c hfix hT hD m hreal
       exact ⟨I, hZI, hind, hspan, fun i => ⟨K, hKf, hKfin, hKcard, hreal' i⟩⟩
@@ -276,7 +248,7 @@ theorem sum_of_nat (hw2 : ∀ w : W, w ^ 2 = 1)
     obtain ⟨hEven, K, hKf, hKfin, hKcard, hreal_sub⟩ := hNat
     have hreal := (realizes_secSub_iff _ hstab (hD.2.2.1 m).1 hfaith).mp hreal_sub
     refine ⟨r, hD.2.1, n, Or.inr (Or.inl ⟨?_, ?_⟩)⟩
-    · exact w1369_isSpn_of_mulEquiv eL.symm hSpn
+    · exact UniquenessCase.UC22.isSpn_of_mulEquiv eL.symm hSpn
     · obtain ⟨I, hZI, hind, hspan, hreal'⟩ :=
         w1369_sumOfNat_realizes hw2 c hfix hT hD m hreal
       exact ⟨I, hZI, hind, hspan, fun i => ⟨hEven, K, hKf, hKfin, hKcard, hreal' i⟩⟩
@@ -284,7 +256,7 @@ theorem sum_of_nat (hw2 : ∀ w : W, w ^ 2 = 1)
     obtain ⟨hEven, K, hKf, hKfin, hKcard, hreal_sub⟩ := hNat
     have hreal := (realizes_secSub_iff _ hstab (hD.2.2.1 m).1 hfaith).mp hreal_sub
     refine ⟨r, hD.2.1, n, Or.inr (Or.inr (Or.inl ⟨?_, ?_⟩))⟩
-    · exact CFSG.LocalAnalysis.UniquenessCase.PartTwo.IsOmegaPlus.of_mulEquiv eL.symm hOmegaP
+    · exact UniquenessCase.PartTwo.s15_Three_isOmegaPlus_of_mulEquiv eL.symm hOmegaP
     · obtain ⟨I, hZI, hind, hspan, hreal'⟩ :=
         w1369_sumOfNat_realizes hw2 c hfix hT hD m hreal
       exact ⟨I, hZI, hind, hspan, fun i => ⟨hEven, K, hKf, hKfin, hKcard, hreal' i⟩⟩
@@ -292,7 +264,7 @@ theorem sum_of_nat (hw2 : ∀ w : W, w ^ 2 = 1)
     obtain ⟨hEven, K, hKf, hKfin, b, c₀, hKcard, hquad, hreal_sub⟩ := hNat
     have hreal := (realizes_secSub_iff _ hstab (hD.2.2.1 m).1 hfaith).mp hreal_sub
     refine ⟨r, hD.2.1, n, Or.inr (Or.inr (Or.inr (Or.inl ⟨?_, ?_⟩)))⟩
-    · exact CFSG.LocalAnalysis.UniquenessCase.PartTwo.IsOmegaMinus.of_mulEquiv eL.symm hOmegaM
+    · exact UniquenessCase.PartTwo.s15_Three_isOmegaMinus_of_mulEquiv eL.symm hOmegaM
     · obtain ⟨I, hZI, hind, hspan, hreal'⟩ :=
         w1369_sumOfNat_realizes hw2 c hfix hT hD m hreal
       exact ⟨I, hZI, hind, hspan, fun i => ⟨hEven, K, hKf, hKfin, b, c₀, hKcard, hquad, hreal' i⟩⟩

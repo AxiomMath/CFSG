@@ -32,7 +32,6 @@ public import CFSG.LocalAnalysis.QuasithinUnique.K1.EvenClassicalFamily
 public import CFSG.LocalAnalysis.QuasithinUnique.K1.EvenClassicalLinearStrong
 public import CFSG.LocalAnalysis.QuasithinUnique.SQTK.TypeB2
 public import CFSG.LocalAnalysis.QuasithinUnique.SQTK.Unitary
-public import CFSG.Permutation.AlternatingAutomorphism
 public import CFSG.Quasithin.Background.B15P4LayerDict
 public import CFSG.Quasithin.Background.FFC4Pair
 public import CFSG.Quasithin.Background.FFC4Tr2
@@ -41,6 +40,10 @@ public import CFSG.Quasithin.Background.SmithB42L2Nat
 public import CFSG.Quasithin.Background.SmithB51LnRealB
 public import CFSG.RankThree.PartTwo.Census.Carrier.SpinDBridge
 public import TauCeti.GroupTheory.SpecificGroups.CFSG.TypeC.Agreement
+public import CFSG.Permutation.AlternatingAutomorphism.JohnsonGraphAction
+public import CFSG.Permutation.AlternatingAutomorphism.JohnsonGraphIso
+public import CFSG.Permutation.AlternatingAutomorphism.ThreeCycle
+public import CFSG.Permutation.AlternatingAutomorphism.ThreeCyclesPreserved
 
 public section
 
@@ -49,8 +52,7 @@ namespace CFSG.StandardType
 open CFSG.Open CFSG.Assembly CFSG.Blueprint CFSG.LocalAnalysis.GLTheoremA
 open CFSG.AGLEmbeddingD2.McLaughlin.WeakBlockModuleData (IsChevTwo IsChevIndexTwo)
 open CFSG.ComponentClassification.OuterAutomorphisms
-open CFSG.HardMathSupport.Meierfrankenfeld.AGL81.FF531
-  (isChevIndexTwo_of_characteristic isChevTwo_of_mulEquiv)
+open CFSG.HardMathSupport.Meierfrankenfeld.AGL81.FF531 (isChevIndexTwo_of_characteristic)
 open CFSG.Adapters.RankTwoModelTransports (glCongr glCongr_statedScalars statedProjCongr glCongr_statedSU)
 
 theorem isChevTwo_of_statedClassicalModel_psl_two_seven {S : Type} [Group S]
@@ -204,7 +206,7 @@ theorem isChevTwo_of_largeEvenMarking_of_center_eq_bot {L : Type} [Group L]
   have hq := isChevTwo_of_largeEvenMarking h
   let e : L ≃* L ⧸ Subgroup.center L :=
     ((QuotientGroup.quotientMulEquivOfEq hcenter).trans QuotientGroup.quotientBot).symm
-  exact isChevTwo_of_mulEquiv e.symm hq
+  exact AGLEmbeddingD2.Tits.GN516.GOrbReduce.isChevTwo_congr e.symm hq
 
 end Marking
 

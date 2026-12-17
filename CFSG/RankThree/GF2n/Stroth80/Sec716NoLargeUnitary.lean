@@ -41,7 +41,7 @@ theorem exists_lift_order_comm [(Q.subgroupOf M).Normal] (hc : Ctx M Q Z B) {t :
       rw [Subgroup.orderOf_coe, horder]
       exact hr.odd_of_ne_two hr2)
   have hyH : (rEl : G) ∈ H0 M Z :=
-    (mk_mem_bar_iff_sec4 hc.Q_le_H0 rEl).mp ((Subgroup.zpowers_le.mpr ybar.2) hrz)
+    (mk_mem_bar_iff hc.Q_le_H0 rEl).mp ((Subgroup.zpowers_le.mpr ybar.2) hrz)
   refine ⟨(rEl : G), ?_, hyH, ?_⟩
   · calc orderOf ((rEl : G)) = orderOf rEl := Subgroup.orderOf_coe rEl
       _ = orderOf (ybar : Mbar M Q) := hro
@@ -50,7 +50,7 @@ theorem exists_lift_order_comm [(Q.subgroupOf M).Normal] (hc : Ctx M Q Z B) {t :
   · intro z hzZ0
     let zM : ↥M := ⟨z, (hZ0H0.trans inf_le_left) hzZ0⟩
     have hmemZ0 : QuotientGroup.mk' (Q.subgroupOf M) zM ∈ bar M Q Z0 :=
-      (mk_mem_bar_iff_sec4 (hc.Q_le_centre ht hZ0) zM).mpr hzZ0
+      (mk_mem_bar_iff (hc.Q_le_centre ht hZ0) zM).mpr hzZ0
     have hmemH0' : QuotientGroup.mk' (Q.subgroupOf M) zM ∈ bar M Q (H0 M Z) :=
       (Subgroup.map_mono (f := QuotientGroup.mk' (Q.subgroupOf M))
         fun w hw => hZ0H0 hw) hmemZ0
@@ -63,7 +63,7 @@ theorem exists_lift_order_comm [(Q.subgroupOf M).Normal] (hc : Ctx M Q Z B) {t :
       rw [← hk]
       exact hcommH.zpow_left k
     simpa [commutatorElement_def] using
-      (mk_commute_iff (M := M) (Q := Q) rEl zM).mp hcommM
+      (caseA2_commute_iff (M := M) (Q := Q) rEl zM).mp hcommM
 
 theorem ppd_card_data {q qQ qZ0 n v : ℕ} {f l m r : ℕ} (hf : 2 ≤ f)
     (hq : q = 2 ^ f) (hm : 6 ≤ m) (hlm : l + 3 < m)
@@ -146,7 +146,7 @@ theorem not_unitaryRootAt_of_card [(Q.subgroupOf M).Normal] (hc : Ctx M Q Z B)
     exists_lift_order_comm hc ht hZ0 hr hr2 horder hcomm
   have hQZ0 : Q ≤ Z0 := hc.Q_le_centre ht hZ0
   have hZ0ne : ∃ s ∈ Z0, s ∉ Q := by
-    refine _root_.IsConcreteLE.exists_of_lt (lt_of_le_of_ne hQZ0 fun h => ?_)
+    refine _root_.exists_mem_notMem_of_lt (lt_of_le_of_ne hQZ0 fun h => ?_)
     have hcard : Nat.card Q = Nat.card Q * Nat.card Z := by
       rw [← hZ0card]
       exact congrArg (fun S : Subgroup G => Nat.card ↥S) h

@@ -12,6 +12,7 @@ import CFSG.LocalAnalysis.WeakClosure81.W18ASNineOrthPlus
 import CFSG.Adapters.CatalogueFieldBridges.Linear
 import CFSG.LocalAnalysis.GLTheoremA.CatA.S172CBridge
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.S172BCentLayer
+import CFSG.Shared.RankThree.PartOne.K159.Klein
 
 public section
 
@@ -25,12 +26,6 @@ open Polynomial Module QuadraticMap CFSG.RankThree.Classical2 CFSG.RankThree.Par
   CFSG.LocalAnalysis.GLTheoremA CFSG.LocalAnalysis.GLTheoremA.S172X
 
 section Field
-
-theorem exists_natCard_eq_two_pow (F : Type) [Field F] [Finite F] [CharP F 2] :
-    ∃ f : ℕ, 1 ≤ f ∧ Nat.card F = 2 ^ f := by
-  have := Fintype.ofFinite F
-  obtain ⟨n, -, hn⟩ := FiniteField.card F 2
-  exact ⟨n, n.pos, by rw [Nat.card_eq_fintype_card, hn]⟩
 
 end Field
 
@@ -190,7 +185,7 @@ private theorem catalogIs_orthDerived_plus_aux1
     (hR : (QuadraticMap.polarBilin R).Nondegenerate) {m : ℕ} (hm : 4 ≤ m)
     (hdim : Module.finrank F W = 2 * m) (hplus : IsPlusType R) :
     catalogIs ↥(orthDerived R) (isOmPA m (Nat.card F)) := by
-  obtain ⟨f, hf1, hf⟩ := exists_natCard_eq_two_pow F
+  obtain ⟨f, hf1, hf⟩ := spHomTriv_card F
   let q : TauCeti.PrimePower := ⟨2, f, Nat.prime_two, hf1⟩
   have hv : (TauCeti.LieTypeIndex.D m q).Valid := by
     rw [TauCeti.LieTypeIndex.valid_iff, TauCeti.LieTypeIndex.inStandardRange_iff,
@@ -207,7 +202,7 @@ private theorem catalogIs_orthDerived_plus_aux1
       (CFSG.RankThree.PartOne.statedProjOrthEquiv
         (CFSG.LieType.Universal.Spin.coe_quadPlus (n := m) (K := F))).symm
   have : Finite ↥(TauCeti.ValidLieTypeIndex.fixedField ⟨TauCeti.LieTypeIndex.D m q, hv⟩) :=
-    CFSG.QuasithinUnique.SQTK.finite_validIndex_fixedField _
+    TauCeti.ValidLieTypeIndex.instFiniteSubtypeClosureMemSubfieldFixedField _
   have hFO : Nat.card F =
       TauCeti.ValidLieTypeIndex.fieldOrder ⟨TauCeti.LieTypeIndex.D m q, hv⟩ := by
     have hc : TauCeti.ValidLieTypeIndex.characteristic ⟨TauCeti.LieTypeIndex.D m q, hv⟩ = q.p :=
@@ -234,7 +229,7 @@ private theorem catalogIs_orthDerived_plus_aux1
 
 private theorem catalogIs_orthDerived_plus_aux3 :
     catalogIs (StatedSL 4 F) (isLnA 4 (Nat.card F)) := by
-  obtain ⟨f, hf1, hf⟩ := exists_natCard_eq_two_pow F
+  obtain ⟨f, hf1, hf⟩ := spHomTriv_card F
   rcases (show f = 1 ∨ 2 ≤ f by omega) with hf1' | hf2
   · have hcard2 : Nat.card F = 2 := by rw [hf, hf1']; norm_num
     obtain ⟨eA8⟩ :=
@@ -303,7 +298,7 @@ theorem catalogIs_orthDerived_plus (hR : (QuadraticMap.polarBilin R).Nondegenera
 private theorem catalogIs_orthDerived_minus_aux1 {K : Type} [Field K] [Finite K] [CharP K 2]
     {m : ℕ} (hm : 4 ≤ m) {b c : K} (hirr : ∀ s : K, s ^ 2 + b * s + c ≠ 0) :
     catalogIs (StatedProj (StatedOmega (StatedQuadMinus m K b c))) (isOmMA m (Nat.card K)) := by
-  obtain ⟨f, hf1, hcard⟩ := exists_natCard_eq_two_pow K
+  obtain ⟨f, hf1, hcard⟩ := spHomTriv_card K
   let q : TauCeti.PrimePower := ⟨2, f, Nat.prime_two, hf1⟩
   have hp : q.p = 2 := rfl
   have hv : (TauCeti.LieTypeIndex.twistedD m q).Valid := by
@@ -313,7 +308,7 @@ private theorem catalogIs_orthDerived_minus_aux1 {K : Type} [Field K] [Finite K]
   obtain ⟨b₀, c₀, hirr₀, ⟨eT⟩⟩ :=
     CFSG.RankThree.PartTwo.Census.Carrier.SpinD.exists_typeTwistedDGroupEquivStatedProj m q hv hp
   have : Finite ↥(TauCeti.ValidLieTypeIndex.fixedField ⟨TauCeti.LieTypeIndex.twistedD m q, hv⟩) :=
-    CFSG.QuasithinUnique.SQTK.finite_validIndex_fixedField _
+    TauCeti.ValidLieTypeIndex.instFiniteSubtypeClosureMemSubfieldFixedField _
   obtain ⟨φ⟩ := CFSG.ClassicalModels.nonempty_ringEquiv_validIndex_fixedField
     ⟨TauCeti.LieTypeIndex.twistedD m q, hv⟩ K (by
       change Nat.card K = (TauCeti.LieTypeIndex.twistedD m q).fieldOrder
@@ -378,7 +373,7 @@ theorem catalogIs_pSimple_supportedFixedDerived {x : ↥(orthDerived Q)}
       ((supportedFixedDerivedEquiv hx).trans Subgroup.topEquiv.symm)
   exact (S172B.Cent.catalogIs_pSimple_congr_mulEquiv e p Q₁).2 h
 
-private theorem catalogIs_pSimple_specialBlock_aux1 {F : Type} [Field F] [Finite F] [CharP F 2]
+public theorem catalogIs_pSimple_specialBlock_aux1 {F : Type} [Field F] [Finite F] [CharP F 2]
     {h : F[X]} (hdeg : h.natDegree = 2) [Fact (Irreducible h)] {d ℓ f : ℕ}
     (hU : CFSG.LocalAnalysis.ComponentInitial.UnitaryFieldData ℓ (f * d) (AdjoinRoot h))
     (hcard : Nat.card F = ℓ ^ f) : d = 1 := by
@@ -465,10 +460,6 @@ section Top
 variable {F : Type} [Field F] [Finite F] [CharP F 2] {V : Type} [AddCommGroup V] [Module F V]
   [FiniteDimensional F V] {Q : QuadraticForm F V}
 
-private theorem card_pSimple_glaLayer_top_orthDerived_aux1 {G : Type} [Group G]
-    (h : CFSG.IsQuasisimple G) : CFSG.Open.IsQuasisimple G :=
-  ⟨h.1.commutator_eq_top, h.2.1⟩
-
 theorem card_pSimple_glaLayer_top_orthDerived (hQ : (QuadraticMap.polarBilin Q).Nondegenerate) {n : ℕ}
     (hdim : Module.finrank F V = 2 * n) (hn : 4 ≤ n) {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2)
     (hpq : p ∣ Nat.card F + 1) :
@@ -479,7 +470,7 @@ theorem card_pSimple_glaLayer_top_orthDerived (hQ : (QuadraticMap.polarBilin Q).
     · exact exists_threeSingular hQ hdim (Or.inr ⟨hplus, by omega⟩)
   have hq : CFSG.IsQuasisimple ↥(orthDerived Q) := isQuasisimple_orthDerived hQ hT
   have hqOpen : CFSG.Open.IsQuasisimple ↥(orthDerived Q) :=
-    card_pSimple_glaLayer_top_orthDerived_aux1 hq
+    LieType.SeitzGeneration.ExcHigh.E8Layer.openQuasi_of_cfs hq
   have hcomp : IsComponentOf (⊤ : Subgroup ↥(orthDerived Q)) ⊤ :=
     ⟨le_rfl, CFSG.Open.IsSubnormal.refl _,
       CFSG.Open.IsQuasisimple.of_mulEquiv (Subgroup.topEquiv) hqOpen⟩

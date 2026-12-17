@@ -1,9 +1,10 @@
 module
 
-public import Certificates.Certificate22600
 public import CFSG.Fischer.Classification.Recognition.PSU6
 public import CFSG.LocalAnalysis.ComponentClassification.ClassicalModelStatedBridge
 public import CFSG.LocalAnalysis.RankTwoShapes.UnitaryFour.Bridge
+import Certificates.Kernel.Census.Small.C22600
+public import CFSG.LocalAnalysis.ComponentClassification.GHarrisSCertInputs
 
 public section
 
@@ -13,13 +14,9 @@ open CFSG Subgroup SCert
 
 namespace SCert.SE
 
-theorem exists_conj_invRep (s : SE) (hs : s * s = 1)
-    (hs1 : s ≠ 1) : ∃ i : Fin 9, ∃ g : SE, g⁻¹ * s * g = invRep i :=
-  Certificates.certificate22600.1 s hs hs1
-
 theorem mem_center_iff (s : SE) :
     (∀ g : SE, g * s = s * g) ↔ s = 1 ∨ s = gen 0 := by
-  refine ⟨Certificates.certificate22600.2.2 s, ?_⟩
+  refine ⟨CertificateChecks.KernelCensus.check22600.2.2 s, ?_⟩
   rintro (rfl | rfl)
   · intro g
     simp

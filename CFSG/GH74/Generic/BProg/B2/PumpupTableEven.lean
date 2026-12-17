@@ -31,8 +31,6 @@ theorem smallOrder_of_dvd_M1 {m : ℕ}
   · have := hpr 19 (by norm_num) h1; subst this; revert h; decide
   · have := hpr 23 (by norm_num) h1; subst this; revert h; decide
 
-theorem notJ1Order_of_not_dvd {m : ℕ} (h : ¬ 19 ∣ m) : NotJ1Order m := fun h' => h h'.2
-
 section Certified
 
 
@@ -64,7 +62,7 @@ theorem pumpup_l34 : PumpupEmpty (fun X _ => LieModel X .PSL 3 2 2) := by
 theorem pumpup_u34 : PumpupEmpty (fun X _ => LieModel X .PSU 3 2 2) := by
   intro N _ _ H t L hs hS
   have hc := CFSG.GH74.Generic.S1.kl5_card_mul_gcd_psu_three
-    (CFSG.GH74.statedClassicalModel_of_lieModel (by norm_num) hS)
+    (LieModel.statedClassicalModel_of_ne_zero (by norm_num) hS)
   exact false_of_card_small hs (m := 62400) (by norm_num at hc; exact hc)
     (smallOrder_of_dvd_M1 (m := 62400) (by decide)) (notJ1Order_of_not_dvd (m := 62400) (by decide))
 

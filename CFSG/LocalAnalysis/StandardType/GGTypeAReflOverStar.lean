@@ -7,6 +7,7 @@ public import CFSG.LocalAnalysis.StandardType.GGTypeAReflOverLin
 public import CFSG.LocalAnalysis.StandardType.GGTypeAReflOverPair
 public import CFSG.LocalAnalysis.StandardType.GGCorFiveTwentyHypG0
 public import CFSG.LocalAnalysis.StandardType.GGForkJrPumpConj
+import CFSG.Shared.LocalAnalysis.StandardType.GGTypeABstarFarProofGlueCtx
 
 public section
 
@@ -15,52 +16,6 @@ namespace CFSG.StandardType
 open CFSG.Assembly CFSG.SeitzReduction.LinearPilot
 open CFSG.StandardType.TypeAReflOver
 open Matrix
-
-private theorem ggStar_dvd_card_J {G : Type} [Group G] [Finite G] {p : ℕ}
-    {B Bs : Subgroup G} {x : G} {L D J : Subgroup G} {n f : ℕ} {y : G} {K : Subgroup G}
-    (h : GGTypeANbrCfg p B Bs x L D J n f y K)
-    {φ₁ φ₂ : Matrix.SpecialLinearGroup (Fin (n + 1)) (GaloisField 2 f) →* G}
-    (hC : GGFarCtx p Bs φ₁ φ₂ x y)
-    (hJ : (φ₁.comp (slLowerBlockHom n (GaloisField 2 f))).range = J) :
-    p ∣ Nat.card J := by
-  have hp : p.Prime := hC.prime
-  have : Fact p.Prime := ⟨hp⟩
-  have hn : 3 ≤ n := hC.three_le
-  obtain ⟨N, rfl⟩ : ∃ N, n = N + 1 := ⟨n - 1, by omega⟩
-  have hN3 : 3 ≤ N + 1 := hC.three_le
-  have hFp : p ∣ Nat.card (GaloisField 2 f)ˣ := h.dvd_natCard_units
-  obtain ⟨g, hg, hg1, hgp⟩ :=
-    exists_orderP_mem_lowerLower (F := GaloisField 2 f) (X := G) (p := p) hFp (m := N)
-      (by omega) hC.lifts.ker₁
-  have hgJ : g ∈ J := by
-    obtain ⟨s, hs⟩ := hg
-    rw [← hs, ← hJ]
-    exact ⟨slLowerBlockHom N (GaloisField 2 f) s, rfl⟩
-  have h1 : orderOf (⟨g, hgJ⟩ : J) = p := by
-    rw [Subgroup.orderOf_mk]
-    exact orderOf_eq_prime hgp hg1
-  rw [← h1]
-  exact orderOf_dvd_natCard _
-
-private theorem ggStar_mem_ggInduced_J {G : Type} [Group G] {p : ℕ}
-    {Bs J : Subgroup G} {n f : ℕ} {x y : G}
-    {φ₁ φ₂ : Matrix.SpecialLinearGroup (Fin (n + 1)) (GaloisField 2 f) →* G}
-    (hC : GGFarCtx p Bs φ₁ φ₂ x y)
-    (hJ : (φ₁.comp (slLowerBlockHom n (GaloisField 2 f))).range = J)
-    (j : Fin n) (hj : j.val + 1 = n) :
-    hC.permAut₁ (Equiv.swap j.castSucc j.succ) ∈ ggInduced J Bs := by
-  have hn : 3 ≤ n := hC.three_le
-  let j' : Fin n := ⟨n - 2, by omega⟩
-  have hjs : j'.succ = j.castSucc := by
-    apply Fin.ext
-    change (j' : Fin n).val + 1 = j.val
-    have h1 : (j' : Fin n).val = n - 2 := rfl
-    omega
-  have hmem : φ₁ (slPerm hC.two (Equiv.swap j.castSucc j.succ)) ∈ J := by
-    rw [← hJ]
-    refine ⟨slPerm hC.two (Equiv.swap j' j), ?_⟩
-    rw [MonoidHom.comp_apply, slLowerBlockHom_slPerm_swap hC.two j' j, hjs]
-  exact ggConjAut_mem_ggInduced (H := J) hmem (hC.perm_mem_normalizer₁ _)
 
 theorem GGFarCtx.star_dichotomy {G : Type} [Group G] [Finite G] (hLB : GGLBalanceInput)
     {p : ℕ} {B Bs : Subgroup G} {x : G} {L D J : Subgroup G} {n f : ℕ} {y : G}
@@ -147,7 +102,7 @@ theorem GGFarCtx.star_dichotomy {G : Type} [Group G] [Finite G] (hLB : GGLBalanc
     rw [show w = hC.permAut₂ (Equiv.swap j'.castSucc j.succ) from rfl, ← map_mul,
       Equiv.swap_mul_self, map_one]
   have hw_inv : w⁻¹ = w := inv_eq_of_mul_eq_one_right hw2
-  have htJ : t ∈ ggInduced J Bs := ggStar_mem_ggInduced_J hC hJ j hj
+  have htJ : t ∈ ggInduced J Bs := ggGlue_mem_ggInduced_J hC hJ j hj
   have ht_top : t ∈ ggInduced ⊤ Bs := by
     obtain ⟨g, hgJ, hgN, hgv⟩ := htJ
     exact ⟨g, Subgroup.mem_top g, hgN, hgv⟩
@@ -156,7 +111,7 @@ theorem GGFarCtx.star_dichotomy {G : Type} [Group G] [Finite G] (hLB : GGLBalanc
       (g := φ₂ (slPerm hC.two (Equiv.swap j'.castSucc j.succ))) (Subgroup.mem_top _)
       (hC.perm_mem_normalizer₂ _)
   have hc_ind : c ∈ ggInduced ⊤ Bs := hEind (Equiv.swap A C)
-  have hpJ : p ∣ Nat.card J := ggStar_dvd_card_J h hC hJ
+  have hpJ : p ∣ Nat.card J := ggGlue_dvd_card_J h hC hJ
   have hperm_ct : Equiv.swap A C * Equiv.swap B C * Equiv.swap A C = Equiv.swap A B := by
     have h := Equiv.swap_mul_swap_mul_swap (x := B) (y := C) (z := A) hBC hBA
     rwa [Equiv.swap_comm C A] at h

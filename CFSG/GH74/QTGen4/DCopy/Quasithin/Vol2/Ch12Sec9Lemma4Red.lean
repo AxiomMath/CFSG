@@ -8,6 +8,9 @@ public import CFSG.GH74.QTGen4.DCopy.Quasithin.Vol2.Ch12Sec8OneModel
 public import CFSG.GH74.QTGen4.DCopy.Quasithin.Vol2.Ch12Sec8OneSixStmt
 public import CFSG.GH74.QTGen4.DCopy.Quasithin.Vol2.Ch12Sec9List
 public import CFSG.GH74.QTGen4.DCopy.Quasithin.Vol2.Ch12Sec9Statements
+import CFSG.GroupTheory.PCore.Transport
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -125,7 +128,7 @@ theorem lemma12_9_4_of_F4 (h1222 : Stmt12_2_2_F4) (h12213 : Stmt12_2_13_F4) (h5 
     intro k hk
     have hk' : (k : G) ∈ pCoreOf 2 K₁ := by
       refine ⟨k, ?_, rfl⟩
-      rw [SetLike.mem_coe, open_pCore_eq]
+      rw [SetLike.mem_coe, Open.pCore_eq_pCore]
       exact hk
     have hK₁n' : Subgroup.normalizer (V₁ : Set G) ≤ Subgroup.normalizer (K₁ : Set G) := hK₁n
     have hO₂ : pCoreOf 2 K₁ ≤ pCoreOf 2 (Subgroup.normalizer (V₁ : Set G)) :=
@@ -250,10 +253,10 @@ theorem lemma12_9_4_of_F4 (h1222 : Stmt12_2_2_F4) (h12213 : Stmt12_2_13_F4) (h5 
         have hyO : (y : G) ∈ pCoreOf 2 L := by
           rw [← inf_centralizer_eq_pCoreOf_F4 h1222 h]
           exact ⟨(oTwoUpper_le _).trans inf_le_left y.2, hyC⟩
-        have h1 := eq_one_of_odd_orderOf_of_mem (LieType.BorelTits.pCoreOf_isPGroup 2 L) hyO
+        have h1 := eq_one_of_odd_of_mem (LieType.BorelTits.pCoreOf_isPGroup 2 L) hyO
           hodd'
         exact Subtype.ext h1
-      exact isPGroup_two_of_odd_orderOf_eq_one hodd
+      exact isPGroup_two_of_forall_odd hodd
     obtain ⟨e⟩ := exists_pCore_quotient_mulEquiv f hfs hk
     obtain ⟨e'⟩ := lOne_quotient_mulEquiv_F4 h1222 h hn hV₁
     rw [img_eq_range D hL₁U]

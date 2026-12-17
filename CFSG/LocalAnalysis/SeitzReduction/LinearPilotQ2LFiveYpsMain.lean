@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.SeitzReduction.LinearPilotQ2LFiveYpsAut
 public import CFSG.LocalAnalysis.SeitzReduction.LinearPilotQ2LFiveYpsChain
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
 
 public section
 
@@ -111,8 +112,8 @@ theorem lFiveGraphSylowChainInput_of_model
     exact hσ (RingEquiv.ext hh)
   set S : Subgroup G := S₀ ⊔ zpowers d ⊔ zpowers t with hSdef
   have hS₀S : S₀ ≤ S := le_sup_left.trans le_sup_left
-  have hdS : d ∈ S := mem_sup_left (mem_sup_right (mem_zpowers d))
-  have htS : t ∈ S := mem_sup_right (mem_zpowers t)
+  have hdS : d ∈ S := Subgroup.mem_sup_left (Subgroup.mem_sup_right (mem_zpowers d))
+  have htS : t ∈ S := Subgroup.mem_sup_right (mem_zpowers t)
   have hSN : S ≤ normalizer (S₀ : Set G) :=
     sup_le (sup_le le_normalizer (zpowers_le.2 hdS₀)) (zpowers_le.2 htS₀)
   have : (S₀.subgroupOf S).Normal := (normal_subgroupOf_iff_le_normalizer hS₀S).2 hSN
@@ -129,7 +130,7 @@ theorem lFiveGraphSylowChainInput_of_model
     rcases map_uFiveRow_eq_or hF δ with h1 | h1
     · exfalso
       apply hdW
-      refine mem_normalizer_of_conj_into_self fun w hw => ?_
+      refine mem_normalizer_of_conj_le_finite fun w hw => ?_
       have hx : d * w * d⁻¹ ∈ S₀ := (mem_normalizer_iff.1 hdS₀ w).1 (hW₁S₀ hw)
       have h2 : δ (Θ ⟨w, hW₁S₀ hw⟩) ∈ uFiveRow := by
         rw [← h1]

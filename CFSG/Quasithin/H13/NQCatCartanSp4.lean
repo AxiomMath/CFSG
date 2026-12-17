@@ -2,6 +2,8 @@ module
 
 public import CFSG.Quasithin.H13.NQCatCartanBasic
 public import CFSG.Quasithin.Vol2.F134LieSp4
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.Tactic.NormNum.BigOperators
 
 public section
 
@@ -24,22 +26,6 @@ theorem fieldSp_torusHom (σ : K ≃+* K) (t : Fin 2 → Kˣ) :
   funext x
   rcases x with x | x <;> simp
 
-theorem tauSp_torusHom [CharP K 2] (t : Fin 2 → Kˣ) :
-    tauSp (SymplecticTorusWeyl.torusHom t) =
-      SymplecticTorusWeyl.torusHom ![t 0 * t 1, t 0 * (t 1)⁻¹] := by
-  apply SymplecticTorusWeyl.statedSp_ext
-  rw [coe_tauSp, SymplecticTorusWeyl.coe_torusHom, SymplecticTorusWeyl.coe_torusHom]
-  ext r c
-  rw [tauMat_apply]
-  rcases r with r | r <;> rcases c with c | c <;> fin_cases r <;> fin_cases c <;>
-    simp [tauPair, mul_comm]
-
-theorem diagHom_torusHom (t : Fin 2 → Kˣ) :
-    diagHom 2 K ⟨SymplecticTorusWeyl.torusHom t, torus_le_borelSubgroup ⟨t, rfl⟩⟩ = t := by
-  funext i
-  apply Units.ext
-  simp [diagHom, diagEntry, SymplecticTorusWeyl.coe_torusHom]
-
 theorem eq_of_mem_unipotent {b : StatedSp 2 K} (hb : b ∈ borelSubgroup 2 K) {s t : Fin 2 → Kˣ}
     (h : b * SymplecticTorusWeyl.torusHom s * b⁻¹ * (SymplecticTorusWeyl.torusHom t)⁻¹ ∈
       unipotent 2 K) : s = t := by
@@ -48,8 +34,8 @@ theorem eq_of_mem_unipotent {b : StatedSp 2 K} (hb : b ∈ borelSubgroup 2 K) {s
       (diagHom 2 K).ker := by
     rw [ker_diagHom, Subgroup.mem_subgroupOf]
     exact h
-  rw [MonoidHom.mem_ker, map_mul, map_mul, map_mul, map_inv, map_inv, diagHom_torusHom,
-    diagHom_torusHom, mul_comm (diagHom 2 K ⟨b, hb⟩) s, mul_assoc s, mul_inv_cancel, mul_one,
+  rw [MonoidHom.mem_ker, map_mul, map_mul, map_mul, map_inv, map_inv, LocalAnalysis.UniquenessCase.UC22.uc22pwI2_sp4_diagHom_torusHom,
+    LocalAnalysis.UniquenessCase.UC22.uc22pwI2_sp4_diagHom_torusHom, mul_comm (diagHom 2 K ⟨b, hb⟩) s, mul_assoc s, mul_inv_cancel, mul_one,
     mul_inv_eq_one] at hw
   exact hw
 
@@ -72,7 +58,7 @@ theorem cartanConcl_projSp (hK4 : ∃ s : Finset K, s.card = 4) :
   have hxU : (projUnipotent 2 K).map (MulAut.conj x).toMonoidHom = projUnipotent 2 K := by
     rw [map_mul_toMonoidHom, map_pow_eq map_projUnipotent_tauAut m] at hαU
     exact hαU
-  have hxN := mem_normalizer_of_map_conj hxU
+  have hxN := mem_normalizer_of_map_conj_eq' hxU
   rw [normalizer_projUnipotent 2 (by norm_num)] at hxN
   obtain ⟨b, hb, rfl⟩ := hxN
   have htest : ∀ s t : Fin 2 → Kˣ, (tauAut ^ m : MulAut (StatedProj (StatedSp 2 K)))
@@ -107,7 +93,7 @@ theorem cartanConcl_projSp (hK4 : ∃ s : Finset K, s.card = 4) :
     obtain ⟨s, hs⟩ := exists_unit_ne_one hK4
     have h1 := htest (fun j => Units.map (frobAut K ^ i).toRingHom.toMonoidHom
       (![(1 : Kˣ) * s, 1 * s⁻¹] j)) ![1, s] (by
-        rw [hτ, MulAut.mul_apply, tauAut_proj, tauSp_torusHom, fieldAut_proj, fieldSp_torusHom]
+        rw [hτ, MulAut.mul_apply, tauAut_proj, LocalAnalysis.UniquenessCase.PartTwo.Inputs1719.Sp4TorusRed.tauSp_torusHom, fieldAut_proj, fieldSp_torusHom]
         rfl)
     have h2 := congrArg (fun f : Fin 2 → Kˣ => ((f 0 : Kˣ) : K)) h1
     simp only [Matrix.cons_val_zero, one_mul, Units.coe_map, Units.val_one] at h2

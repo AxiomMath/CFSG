@@ -5,6 +5,7 @@ public import Certificates.Kernel.SporSch.Ru.LFacts
 public import Certificates.Kernel.SporSch.Ru.Wit
 public import CFSG.Certificates.Kernel.SporSch.RuPowSound
 import CFSG.Certificates.Kernel.Common.Harness
+import Certificates.Kernel.SporSch.Ru.PresBound
 
 public section
 
@@ -66,9 +67,6 @@ open CFSG.KC.Enum CFSG.KS CFSG.KS.Raw CFSG.KS.Prim CFSG.KS.SporSch CFSG.KC.Misc.
   CertificateChecks.KernelSporSch CertificateChecks.KernelSporSch.RuG
   CertificateChecks.KernelSporSch.RuW CertificateChecks.KernelSporSch.RuLD
 
-theorem strictB_eq' (y : Nat) (k : Nat → Bool) : strictB y k = k y := by
-  cases y <;> rfl
-
 theorem pLG : allN 3 (fun j => permOK 4060 12 (mask 12) (4060 * 12) (LG j) (LGI j)) = true := by
   quickRfl
 
@@ -90,8 +88,6 @@ theorem y_eq {i : Nat} (hi : i < 3) : ruYpA (prK i) = unpack 4060 12 (YT i) :=
 theorem eqA_self (P : Nat) : eqA 4060 (unpack 4060 12 P) (unpack 4060 12 P) = true :=
   eqK_sound (Nat.beq_refl P)
 
-theorem idA_eq : idA 4060 = unpack 4060 12 (pidn 4060 12) := (idK_sound idOK).symm
-
 theorem x3_eq {i : Nat} (hi : i < 3) :
     compA 4060 (ruYpA (prK i)) (compA 4060 (compA 4060 ruLGensA[2]! (ruYpA (prK i)))
       (ruInv ruLGensA[2]!)) = unpack 4060 12 (X3T i) := by
@@ -105,7 +101,7 @@ theorem v_eq {i : Nat} (hi : i < 3) : ruVpA (prK i) = unpack 4060 12 (QT (14 * i
     intro q hq
     have h := QC.all (13 * i + q) (by change 13 * i + q < 39; omega)
     unfold qok at h
-    rw [strictB_eq', strictB_eq'] at h
+    rw [CFSG.KS.PF.strictB_eqP, CFSG.KS.PF.strictB_eqP] at h
     have e1 : Nat.div (13 * i + q) 13 = i := by
       change (13 * i + q) / 13 = i
       omega
@@ -115,7 +111,7 @@ theorem v_eq {i : Nat} (hi : i < 3) : ruVpA (prK i) = unpack 4060 12 (QT (14 * i
     rw [e1, e2] at h
     exact h
   have h0 : unpack 4060 12 (QT (14 * i + 0)) = idA 4060 := by
-    rw [idA_eq, ← Nat.eq_of_beq_eq_true ((bAnd_iff _ _).1 (EC.all i hi)).1]
+    rw [RuPres.hidA, ← Nat.eq_of_beq_eq_true ((bAnd_iff _ _).1 (EC.all i hi)).1]
     rfl
   have := pow_chain (Q := fun q => QT (14 * i + q)) h0 hq 13 (Nat.le_refl 13)
   rw [ruVpA, x3_eq hi]
@@ -131,7 +127,7 @@ theorem facts : ruChainOK 4060 (ruField4060 5) 3 6 ruLChainBase ruLChainDerivati
       eqA 4060 (powA 4060 (ruVpA p) 256) (idA 4060) = true) := by
   refine ⟨RuL.chain, RuL.orbits, fun i hi => ?_, fun i hi => ?_, fun p hp => ?_, fun p hp => ?_⟩
   · obtain ⟨h1, _⟩ := (bAnd_iff _ _).1 (LC.all i hi)
-    rw [RuL.field_get (j := i) (by omega), RuLines.row4060 (L := 39 + i) (by omega), lg_eq hi]
+    rw [RuEnd.field_get5 (j := i) (by omega), RuLines.row4060 (L := 39 + i) (by omega), lg_eq hi]
     exact eqK_sound h1
   · obtain ⟨_, h2⟩ := (bAnd_iff _ _).1 (LC.all i hi)
     rw [lg_eq hi, a0_eq]
@@ -140,7 +136,7 @@ theorem facts : ruChainOK 4060 (ruField4060 5) 3 6 ruLChainBase ruLChainDerivati
     obtain ⟨h1, h2⟩ := (bAnd_iff _ _).1 (YO.all i hi)
     rw [y_eq hi]
     refine ⟨?_, neIdK_sound h2⟩
-    rw [powEqRK_sound h1, idA_eq]
+    rw [powEqRK_sound h1, RuPres.hidA]
     exact eqA_self _
   · obtain ⟨i, hi, rfl⟩ := prime_cases hp
     obtain ⟨_, h2⟩ := (bAnd_iff _ _).1 (EC.all i hi)
@@ -153,7 +149,7 @@ theorem facts : ruChainOK 4060 (ruField4060 5) 3 6 ruLChainBase ruLChainDerivati
       intro q hq
       have h := WC.all (8 * i + q) (by change 8 * i + q < 24; omega)
       unfold wok at h
-      rw [strictB_eq', strictB_eq'] at h
+      rw [CFSG.KS.PF.strictB_eqP, CFSG.KS.PF.strictB_eqP] at h
       have e1 : Nat.div (8 * i + q) 8 = i := by
         change (8 * i + q) / 8 = i
         omega
@@ -163,10 +159,10 @@ theorem facts : ruChainOK 4060 (ruField4060 5) 3 6 ruLChainBase ruLChainDerivati
       rw [e1, e2] at h
       exact h
     have h0 : unpack 4060 12 (WT (9 * i + 0)) = idA 4060 := by
-      rw [idA_eq, ← Nat.eq_of_beq_eq_true h3]
+      rw [RuPres.hidA, ← Nat.eq_of_beq_eq_true h3]
       rfl
     have := pow_chain (Q := fun q => WT (9 * i + q)) h0 hw 8 (Nat.le_refl 8)
-    rw [show (256 : Nat) = 32 * 8 from rfl, this, idA_eq, ← Nat.eq_of_beq_eq_true h5]
+    rw [show (256 : Nat) = 32 * 8 from rfl, this, RuPres.hidA, ← Nat.eq_of_beq_eq_true h5]
     exact eqA_self _
 
 end CertificateChecks.KernelSporSch.RuLW

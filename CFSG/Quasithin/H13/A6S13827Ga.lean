@@ -14,24 +14,13 @@ namespace A6G2
 
 variable {V : Type} [CommGroup V] [Finite V] {G L : Subgroup (MulAut V)}
 
-omit [Finite V] in
-theorem short_generation
-    (hLG : L ≤ G) (hGN : G ≤ Subgroup.normalizer (L : Set (MulAut V)))
-    (hCL : G ⊓ Subgroup.centralizer (L : Set (MulAut V)) ≤ L) (hP : B42TypeU33 ↥L)
-    {A : Subgroup (MulAut V)} (hAG : A ≤ G) (hA1 : A ≠ ⊥) (hAe : IsElemAbelian2 A) :
-    ∃ r m : ℕ, Nat.card A = 2 ^ r ∧ 1 ≤ r ∧ r ≤ 3 ∧ m * r ≤ 6 ∧
-      ∃ l : Fin m → MulAut V, (∀ i, l i ∈ L) ∧
-        L ≤ Subgroup.closure (⋃ i, ((A.map (MulAut.conj (l i)).toMonoidHom :
-          Subgroup (MulAut V)) : Set (MulAut V))) :=
-  CFSG.Quasithin.H13.L32A.M753.short_generation_of_le hLG hGN hCL hP hAG hA1 hAe
-
 theorem offender_eq
     (hV : ∀ v : V, v ^ 2 = 1) (hLG : L ≤ G) (hGN : G ≤ Subgroup.normalizer (L : Set (MulAut V)))
     (hCL : G ⊓ Subgroup.centralizer (L : Set (MulAut V)) ≤ L) (hP : B42TypeU33 ↥L)
     (hfix : fixV L = ⊥) {A : Subgroup (MulAut V)} (hAG : A ≤ G) (hA1 : A ≠ ⊥)
     (hAe : IsElemAbelian2 A) (hff : (fixV A).index ≤ Nat.card A) :
     Nat.card A = 8 ∧ Nat.card (fixV A) = 8 ∧ Nat.card V = 2 ^ 6 := by
-  obtain ⟨r, m, hr, -, -, hmr, l, -, hle⟩ := short_generation hLG hGN hCL hP hAG hA1 hAe
+  obtain ⟨r, m, hr, -, -, hmr, l, -, hle⟩ := L32A.M753.short_generation_of_le hLG hGN hCL hP hAG hA1 hAe
   have h1 := card_le_pow_of_le_closure hfix l hle
   have hup : Nat.card V ≤ 2 ^ 6 := by
     refine h1.trans ((Nat.pow_le_pow_left hff m).trans ?_)

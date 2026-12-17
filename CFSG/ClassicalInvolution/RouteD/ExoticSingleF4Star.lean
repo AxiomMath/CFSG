@@ -108,14 +108,14 @@ theorem modelStar_of_f4Nodes {t : StatedLieTag} {F : Type} [Field F]
   have e3 : conjSub (nW i3) Rc = Rc := conjSub_eq_of_commutes_mem (hct.n_mem i3) h30
   have p1 : ∃ W, LinearBlockStandardPair F W L₂ Rc := by
     obtain ⟨W, hW⟩ := hW
-    have := ModelFacts.linearBlockStandardPair_map_conj hW (nW i2)
+    have := StandardType.ggLinearBlockPair_map_conj hW (nW i2)
     change LinearBlockStandardPair F _ (conjSub (nW i2) R₁) (conjSub (nW i2) Rc) at this
     rw [e2] at this
     exact ⟨_, this⟩
   have e32 : conjSub (nW i3 * nW i2) Rc = Rc := by rw [conjSub_mul, e2, e3]
   have p2 : ∃ W, LinearBlockStandardPair F W L₃ Rc := by
     obtain ⟨W, hW⟩ := hW
-    have := ModelFacts.linearBlockStandardPair_map_conj hW (nW i3 * nW i2)
+    have := StandardType.ggLinearBlockPair_map_conj hW (nW i3 * nW i2)
     change LinearBlockStandardPair F _ (conjSub (nW i3 * nW i2) R₁)
       (conjSub (nW i3 * nW i2) Rc) at this
     rw [e32] at this

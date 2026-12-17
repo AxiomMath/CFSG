@@ -17,26 +17,12 @@ section Lift
 
 variable {K : Type} [Field K] [Finite K] [CharP K 2]
 
-private theorem sq_add_add_one_ne_zero_orthPlus {n : ℕ} (hK : Nat.card K = 2 ^ n)
-    (h3 : 3 ∣ 2 ^ n + 1) (s : K) : s ^ 2 + 1 * s + 1 ≠ 0 := by
-  intro hs
-  have h2 : (2 : K) = 0 := CharTwo.two_eq_zero
-  have hs2 : s ^ 2 = s + 1 := by linear_combination hs - (s + 1) * h2
-  have hs3 : s ^ 3 = 1 := by linear_combination (s + 1) * hs2 + s * h2
-  obtain ⟨k, hk⟩ : ∃ k, 2 ^ n = 3 * k + 2 := ⟨(2 ^ n + 1) / 3 - 1, by omega⟩
-  have := Fintype.ofFinite K
-  have hF : s ^ (3 * k + 2) = s := by
-    have h := FiniteField.pow_card s
-    rwa [Fintype.card_eq_nat_card, hK, hk] at h
-  rw [pow_add, pow_mul, hs3, one_pow, one_mul] at hF
-  exact one_ne_zero (by linear_combination hF - hs2 : (1 : K) = 0)
-
 private theorem ggTorusLift_orthPlus_three
     {n m : ℕ}
     (hK : Nat.card K = 2 ^ n) (h3 : 3 ∣ 2 ^ n + 1) (hm : 4 ≤ m) :
     GGTorusLift 3 (m - 1) (OrthRest.RPlus K m) := by
   obtain ⟨M, σ, hM, hσ, -, -⟩ := OrthRestTail.exists_rot hK
-    (sq_add_add_one_ne_zero_orthPlus hK h3) Nat.prime_three (by norm_num) h3
+    (sq_add_add_one_ne_zero_omP hK h3) Nat.prime_three (by norm_num) h3
   have hP := OrthRestTail.torusConcl_of_frame (OrthRestTail.plusFrame K m) Nat.prime_three
     (by norm_num) hM hσ (by omega) (P := ⊥) (SP := ∅) bot_le (Set.empty_disjoint _)
     OrthRestTail.isElemAbelian_bot' bot_le (e := 0) (by rw [Subgroup.card_bot, pow_zero])

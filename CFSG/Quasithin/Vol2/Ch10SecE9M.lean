@@ -54,12 +54,12 @@ theorem conj_mem_pCoreOf_of_normalizes (h : MaxCtx T L I t Ψ c) (hD : ParData A
   have ht₁T : t₁ ∈ T := (Subgroup.mem_subgroupOf.mp ht₁).1
   have ht₂T : t₂ ∈ T := (Subgroup.mem_subgroupOf.mp ht₂).1
   have ht₁T₁ : t₁ ∈ T1 T L := SecA.T0_le_T1 h.hyp.fsu.maximal.1 (Subgroup.mem_subgroupOf.mp ht₁)
-  have hX₁ : X.map (MulAut.conj t₁).toMonoidHom = X := A38.map_conj_eq_iff.mpr (hTX ht₁T)
-  have hX₂ : X.map (MulAut.conj t₂).toMonoidHom = X := A38.map_conj_eq_iff.mpr (hTX ht₂T)
-  have hXy : X.map (MulAut.conj y).toMonoidHom = X := A38.map_conj_eq_iff.mpr hyX
+  have hX₁ : X.map (MulAut.conj t₁).toMonoidHom = X := LocalAnalysis.WeakClosure81.NGM.map_conj_eq_self_iff.mpr (hTX ht₁T)
+  have hX₂ : X.map (MulAut.conj t₂).toMonoidHom = X := LocalAnalysis.WeakClosure81.NGM.map_conj_eq_self_iff.mpr (hTX ht₂T)
+  have hXy : X.map (MulAut.conj y).toMonoidHom = X := LocalAnalysis.WeakClosure81.NGM.map_conj_eq_self_iff.mpr hyX
   have hτT₁ : y * t₁ * y⁻¹ ∈ T1 T L := (Subgroup.mem_normalizer_iff.mp hyT t₁).mp ht₁T₁
   have hXτ : X.map (MulAut.conj (y * t₁ * y⁻¹)).toMonoidHom = X :=
-    A38.map_conj_eq_iff.mpr (Subgroup.mul_mem _ (Subgroup.mul_mem _ hyX (hTX ht₁T))
+    LocalAnalysis.WeakClosure81.NGM.map_conj_eq_self_iff.mpr (Subgroup.mul_mem _ (Subgroup.mul_mem _ hyX (hTX ht₁T))
       (Subgroup.inv_mem _ hyX))
   have hmem : ∀ {g : G}, X.map (MulAut.conj g).toMonoidHom = X → ∀ x ∈ X, g * x * g⁻¹ ∈ X :=
     fun {g} hg x hx => by

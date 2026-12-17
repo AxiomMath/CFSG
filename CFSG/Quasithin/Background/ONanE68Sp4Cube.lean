@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Quasithin.Background.ONanE68Sp4Torus
+import CFSG.Mathlib.Algebra.CharP.Invertible
 
 public section
 
@@ -85,11 +86,6 @@ theorem card_Fx_of_ne_one {l : K} (h : l ≠ 1) : Nat.card (Fx l) = 1 := by
     have hx : (l - 1) * x.1 = 0 := by linear_combination x.2
     exact (mul_eq_zero.1 hx).resolve_left (sub_ne_zero.2 h)
   exact Nat.card_unique
-
-theorem eq_one_of_sq_eq_one {x : K} (h : x ^ 2 = 1) : x = 1 := by
-  have h2 : (2 : K) = 0 := CharTwo.two_eq_zero
-  have : (x - 1) ^ 2 = 0 := by linear_combination h + (1 - x) * h2
-  exact sub_eq_zero.1 (pow_eq_zero_iff (by norm_num) |>.1 this)
 
 theorem at_most_one_trivial {α β : Kˣ} (h : ¬ (α = 1 ∧ β = 1)) :
     ((α : K) * (β : K)⁻¹ = 1 → (α : K) * β = 1 → False) ∧

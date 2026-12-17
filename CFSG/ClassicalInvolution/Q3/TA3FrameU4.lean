@@ -120,7 +120,7 @@ omit h in
 theorem layerExcludesQ8_u4 {X : Type} [Group X] (hp : p.Prime) (hp2 : p ≠ 2)
     (h8 : p ^ f % 8 ≠ 7) (h5 : 5 ≤ p ^ f) (hm : LieModel X .PSU 4 p f) (x : X)
     (hx : orderOf x = 2) : LayerExcludesQ8 X x := by
-  obtain ⟨-, K, _, _, hK, ⟨e₀⟩⟩ := Q5L5U5.statedClassicalModel_of_lieModel_psu hm
+  obtain ⟨-, K, _, _, hK, ⟨e₀⟩⟩ := GH74.Generic.BProg.B2.T4.T4OutCore.stated_PSU hm
   have hf : 1 ≤ f := Nat.pos_of_ne_zero fun h0 => by rw [h0, pow_zero] at h5; omega
   have h : UnitaryFieldData p f K := ⟨hp, hf, by rw [hK, ← pow_mul, mul_comm]⟩
   refine LayerExcludesQ8.of_mulEquiv e₀ ?_

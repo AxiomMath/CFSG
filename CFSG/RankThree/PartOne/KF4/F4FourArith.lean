@@ -2,6 +2,8 @@ module
 
 public import CFSG.RankThree.PartOne.KE.CTCasesE6Arith
 public import CFSG.Timmesfeld.Orders.ExceptionalUntwisted
+import CFSG.Mathlib.Data.Nat.Factorization.Defs
+import CFSG.Mathlib.Data.ZMod.Defs
 
 public section
 
@@ -11,8 +13,8 @@ open CFSG.Blueprint.Chevalley CFSG.RankThree.PartOne.KE.CTE6
 
 theorem f4Four_zmod_facts {p : ℕ} (hp : p.Prime) (hp3 : 3 < p) (y : ZMod p) (hΦ : y ^ 2 + 1 = 0) :
     y ≠ 0 ∧ y ^ 2 - 1 ≠ 0 ∧ y ^ 4 + 1 ≠ 0 ∧ y ^ 6 - 1 ≠ 0 ∧ y ^ 8 + y ^ 4 + 1 ≠ 0 := by
-  have h2 : ((2 : ℕ) : ZMod p) ≠ 0 := natCast_ne_zero_of_lt (by norm_num) (by omega)
-  have h3 : ((3 : ℕ) : ZMod p) ≠ 0 := natCast_ne_zero_of_lt (by norm_num) hp3
+  have h2 : ((2 : ℕ) : ZMod p) ≠ 0 := natCast_zmod_ne_zero (by norm_num) (by omega)
+  have h3 : ((3 : ℕ) : ZMod p) ≠ 0 := natCast_zmod_ne_zero (by norm_num) hp3
   have h2' : (2 : ZMod p) ≠ 0 := by simpa using h2
   have h3' : (3 : ZMod p) ≠ 0 := by simpa using h3
   have hy2 : y ^ 2 = -1 := eq_neg_of_add_eq_zero_left hΦ
@@ -116,7 +118,7 @@ theorem f4Four_ordProj
   rw [hcard, Nat.ordProj_mul p (mul_ne_zero (mul_ne_zero (mul_ne_zero h24 h12) h8) h6) h2,
     Nat.ordProj_mul p (mul_ne_zero (mul_ne_zero h24 h12) h8) h6,
     Nat.ordProj_mul p (mul_ne_zero h24 h12) h8, Nat.ordProj_mul p h24 h12,
-    ordProj_eq_one_of_not_dvd hpq, ordProj_eq_one_of_not_dvd hp2, ordProj_eq_one_of_not_dvd hp6,
+    ordProj_eq_one hpq, ordProj_eq_one hp2, ordProj_eq_one hp6,
     e8, e12, sq, Nat.ordProj_mul p hn₀ne hn₀ne]
   ring
 

@@ -72,12 +72,12 @@ theorem lin_two_oddFull_stdFamily (hb : CatDistinct.OrderBridge)
       · rw [← hcomeq]
         exact hh2 w
     calc stdLayer e ≤ Subgroup.centralizer ({e} : Set (V ≃ₗ[ZMod 2] V)) :=
-          CFSG.LocalAnalysis.GLTheoremA.I142N.GLALayer_le _
+          HardMathSupport.Solomon.Coordinator.i25_layer_le _
       _ ≤ linTwoOddBlock e := by
           intro h hh
           have hcomm : h * e = e * h := Subgroup.mem_centralizer_singleton_iff.1 hh
           change (∀ v ∈ fixSp e, h v = v) ∧ (∀ w, w ∈ comSp e ↔ h w ∈ comSp e)
-          refine ⟨fun v hv => S172A.GL.fix_of_finrank_one hefix
+          refine ⟨fun v hv => fix_of_finrank_one hefix
             (fun u hu => S172A.GL.cent_fix hcomm hu) v hv, fun w => ?_⟩
           constructor
           · intro hw

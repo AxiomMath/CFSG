@@ -20,17 +20,6 @@ attribute [-instance] instAddCommGroupOfIsSimpleAddGroupOfIsNilpotent
 variable {K : Type} [Field K] [Finite K] [CharP K 2] {n : ℕ} {L : Type} [Field L] [Algebra K L]
   {ζ : L} {E : Subgroup (StatedSp n K)} (F : ChoiceTwo.SpFrame K n ζ E)
 
-omit [Finite K] [CharP K 2] in
-theorem tor_smul (hζ : ζ ^ 3 = 1) (k : ZMod 3) (f : Fin F.s → ZMod 3) :
-    F.tor (k • f) = F.tor f ^ k.val := by
-  have h : ∀ m : ℕ, F.tor ((m : ZMod 3) • f) = F.tor f ^ m := by
-    intro m
-    induction m with
-    | zero => rw [Nat.cast_zero, zero_smul, F.tor_zero, pow_zero]
-    | succ m ih => rw [Nat.cast_succ, add_smul, one_smul, F.tor_add hζ, ih, pow_succ]
-  calc F.tor (k • f) = F.tor ((k.val : ZMod 3) • f) := by rw [ZMod.natCast_zmod_val]
-    _ = F.tor f ^ k.val := h k.val
-
 noncomputable def torHom (hζ : ζ ^ 3 = 1) :
     Multiplicative (Fin F.s → ZMod 3) →* StatedSp n K where
   toFun f := F.tor (Multiplicative.toAdd f)
@@ -280,7 +269,7 @@ theorem false_of_le_spSupported_phi3 [NeZero n] [Module.Finite K L] (hK : Nat.ca
   classical
   have hQq : CFSG.IsQuasisimple ↥Q :=
     (CFSG.ComponentClassification.AssemblyBPredicates.isQuasisimple_iff_native Q).1 hQ.2.2
-  have hperf : ⁅Q, Q⁆ = Q := LayerFacts.ggCommutator_eq_of_isQuasisimple hQq
+  have hperf : ⁅Q, Q⁆ = Q := HardMathSupport.Solomon.Coordinator.ChevQ.E6Three.shiftQs_commutator_self hQq
   by_cases hsmall : (F.suppSet f).card ≤ 3
   · have hQle : Q ≤ spFixedFactor (F.tor f) :=
       F.le_spFixedFactor hK hζo hL hsmall hperf hQ.1

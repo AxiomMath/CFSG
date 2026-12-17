@@ -13,7 +13,6 @@ public import CFSG.Certificates.Kernel.HeGlueKGlue
 public import CFSG.Certificates.Kernel.Common.ForallChunks
 import CFSG.Certificates.Kernel.Common.Harness
 import CFSG.Certificates.Kernel.KGC31PPow
-public import CFSG.Certificates.Kernel.BfsPinSound
 public import CFSG.Certificates.Kernel.HeModelKSound
 public import CFSG.Certificates.Kernel.HexaKSound
 public import CFSG.Certificates.Kernel.SporSch.ChainKOdd
@@ -78,10 +77,10 @@ theorem tab_of_img {g : Equiv.Perm (Fin 120)} {X : Nat}
     (CFSG.KS.Tbl.invT_rep hn (rep_toTable hn g))).symm
 
 theorem pGP {j : Nat} (hj : j < 8) : permOK 120 7 (mask 7) (120 * 7) (GPf j) (GPf j) = true :=
-  (and_of_bAnd (allN_spec kGPp j hj)).1
+  (SporSch.CodesImg.bAnd_true (allN_spec kGPp j hj)).1
 
 theorem cGP {j : Nat} (hj : j < 8) : canonK 120 7 (mask 7) (120 * 7) (GPf j) = true :=
-  (and_of_bAnd (allN_spec kGPp j hj)).2
+  (SporSch.CodesImg.bAnd_true (allN_spec kGPp j hj)).2
 
 theorem genArr_eq {j : Nat} (hj : j < 8) : genArr j = unpack 120 7 (GPf j) := by
   have e := CertificateChecks.KernelO8.genAP.2 j (by omega)
@@ -133,21 +132,14 @@ theorem prep_gen {j : Nat} (hj : j < 8) :
   unfold permOfInv
   rw [dite_eq_left hinv]
   change _ = (genArr j)[x.val]!
-  rw [genArr_eq hj, Orb.unpack_get x.isLt]
+  rw [genArr_eq hj, SporSch.unpack_getT x.isLt]
 
 theorem imgG : ∀ j < (gens1c ()).length,
     imageList ((gens1c ()).getD j 1) = (unpack 120 7 (GPf j)).toList := fun _ hj =>
-  CFSG.KC.KGC31P.imageList_of_prep (prep_gen (gens1c_length ▸ hj))
+  SporSch.MOC.imageList_of_prep (prep_gen (gens1c_length ▸ hj))
 
 theorem pG : ∀ j < (gens1c ()).length, permOK 120 7 (mask 7) (120 * 7) (GPf j) (GPf j) = true :=
   fun _ hj => pGP (gens1c_length ▸ hj)
-
-theorem perm_head {n w kS kO nb BP : Nat} {PS PSI : Nat → Nat} {D : List (List Int)}
-    (h : headK n w (mask w) (n * w) (pidn n w) PS PSI kS kO D nb BP = true) :
-    allN kS (fun j => permOK n w (mask w) (n * w) (PS j) (PSI j)) = true := by
-  unfold headK at h
-  simp only [bAnd_iff] at h
-  exact h.2.2.2.2.1
 
 theorem sylGens_eq : sylGens () = sylWords.map (evalCodes (gens1c ())) := by
   simp only [sylGens, tab_eq]
@@ -167,7 +159,7 @@ theorem hl4 : (sylWords.map (evalCodes (gens1c ()))).length = 4 := rfl
 
 theorem pS : ∀ j < (sylWords.map (evalCodes (gens1c ()))).length,
     permOK 120 7 (mask 7) (120 * 7) (ST.S j) (ST.SI j) = true :=
-  fun j hj => allN_spec (perm_head ST.head) j (Nat.lt_of_lt_of_le (hl4 ▸ hj) (by decide))
+  fun j hj => allN_spec (KC.O8.perm_head ST.head) j (Nat.lt_of_lt_of_le (hl4 ▸ hj) (by decide))
 
 theorem cS {j : Nat} (hj : j < 4) : canonK 120 7 (mask 7) (120 * 7) (ST.S j) = true ∧
     canonK 120 7 (mask 7) (120 * 7) (ST.SI j) = true := by
@@ -282,11 +274,11 @@ theorem rec_conj : ∀ j < RS.N, ∃ x : Equiv.Perm (Fin 120),
   · obtain ⟨hP, hL, hc⟩ := htree hk
     obtain ⟨x, hx, r, hr, s, hs, rfl⟩ := ih (lget RS.OFF (RS.CI j) + RS.P j) (by omega) (by omega)
     have hG := imgS (RS.L j) (by rw [hl4]; exact hL)
-    have hGi := invK_rep hG (pS _ (by rw [hl4]; exact hL))
+    have hGi := SporSch.MOC.invK_rep' hG (pS _ (by rw [hl4]; exact hL))
     set G := (sylWords.map (evalCodes (gens1c ()))).getD (RS.L j) 1
     refine ⟨G * (s * r * s⁻¹) * G⁻¹, ?_, r, hr, G * s,
       Subgroup.mul_mem _ (sylGen_mem hL) hs, by group⟩
-    rw [mulK_rep kSz (mulK_rep kSz hG hx) hGi, ← hc]
+    rw [SporSch.MOC.mulK_rep' kSz (SporSch.MOC.mulK_rep' kSz hG hx) hGi, ← hc]
     rfl
 
 theorem o8Reps_ord : ∀ r ∈ fourReps (), orderOf r = 4 := by
@@ -405,7 +397,7 @@ theorem sg_of_prep {P : Nat} {g : Equiv.Perm (Fin 120)} (hP : PP 120 7 P)
     (hR : CFSG.KS.Raw.Orb.PRep 120 7 P g) : sg 120 7 P = g := by
   refine Equiv.ext fun x => Fin.ext ?_
   have e := rep_sg hP x
-  rw [CFSG.KS.Raw.Orb.unpack_get x.isLt, hR x] at e
+  rw [SporSch.unpack_getT x.isLt, hR x] at e
   exact e.symm
 
 theorem rec_pairs {j : Nat} (hj : j < RS.N) (hP : PP 120 7 (RS.E j))
@@ -506,7 +498,7 @@ theorem o8Rep_facts {R : Nat} (hR : R ∈ repsK) : PP 120 7 R ∧
   obtain ⟨i, hi, rfl⟩ := List.mem_map.1 hR
   have hi' := List.mem_range.1 hi
   have himg := imgR i hi'
-  have hPP := (tab_of_img himg (and_of_bAnd (allN_spec kO i hi')).1).1
+  have hPP := (tab_of_img himg (SporSch.CodesImg.bAnd_true (allN_spec kO i hi')).1).1
   have hm : (fourWords.map (evalCodes (sylWords.map (evalCodes (gens1c ()))))).getD i 1 ∈
       fourReps () := by
     rw [fourReps_eq, List.getD_eq_getElem _ _ (by simpa using hi')]
@@ -626,7 +618,7 @@ theorem cover : ∀ T ∈ cosetOrderTables (sylQ ()) 1 4,
   have hc := (repLK_facts (kRL j hj)).2.2.1
   have hP := prep_of_imageList himg
   have hPP := PP_of_prep hP (PF.canon_facts hc).2.2.1
-  exact ⟨RS.E j, hPP, eq_tabP_of_rep (by norm_num) hs hTh (CFSG.KC.KGC31P.imageList_of_prep hP),
+  exact ⟨RS.E j, hPP, eq_tabP_of_rep (by norm_num) hs hTh (SporSch.MOC.imageList_of_prep hP),
     List.all_eq_true.2 (prep_all _ j hj rfl)⟩
 where
   exists_of_forall₂ {α β : Type} {R : α → β → Prop} :
@@ -691,7 +683,7 @@ theorem pairs : o8TwinPairs () = true := by
     intro r hr
     obtain ⟨i, hi, rfl⟩ := List.mem_map.1 hr
     have hi' := List.mem_range.1 hi
-    exact (tab_of_img (imgR i hi') (and_of_bAnd (allN_spec kO i hi')).1).1
+    exact (tab_of_img (imgR i hi') (SporSch.CodesImg.bAnd_true (allN_spec kO i hi')).1).1
   have hsp0 : ∀ a ∈ sp0K, PP 120 7 a := by
     intro a ha
     simp only [sp0K, CFSG.KC.S7TwinK.pspan, List.mem_cons, List.not_mem_nil, or_false] at ha

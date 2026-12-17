@@ -167,11 +167,11 @@ theorem commutator_mem_X (a b : G) : a * b * a⁻¹ * b⁻¹ ∈ rankTwoX A := b
   have hXn : (rankTwoX A).Normal := normalClosure_normal
   have hdec : ∀ w : G, ∃ y ∈ rankTwoX A, ∃ s ∈ R, w = y * s := fun w => by
     have hw : w ∈ rankTwoX A ⊔ R := by rw [h.sup_top]; exact mem_top w
-    exact AS76b.exists_mul_of_mem_sup_of_le_normalizer
+    exact ABGTheoremB.exists_mul_of_mem_sup
       (by rw [normalizer_eq_top_iff.mpr hXn]; exact le_top) hw
   obtain ⟨x, hx, s, hs, rfl⟩ := hdec a
   obtain ⟨y, hy, t, ht, rfl⟩ := hdec b
-  have hst : s * t = t * s := h.comm (mem_sup_left hs) (mem_sup_left ht)
+  have hst : s * t = t * s := h.comm (Subgroup.mem_sup_left hs) (Subgroup.mem_sup_left ht)
   have e : x * s * (y * t) * (x * s)⁻¹ * (y * t)⁻¹ =
       x * (s * y * s⁻¹) * (s * t * s⁻¹) * x⁻¹ * t⁻¹ * y⁻¹ := by group
   have hst' : s * t * s⁻¹ = t := by rw [hst]; group

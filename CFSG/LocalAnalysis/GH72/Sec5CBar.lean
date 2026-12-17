@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LocalAnalysis.GH72.Sec5CTools
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
 
 public section
 
@@ -9,15 +11,6 @@ namespace CFSG.GH72
 open Subgroup CFSG.ABGLocalTools
 
 variable {G : Type} [Group G] {H : Subgroup G}
-
-theorem mk_eq_one_iff (x : H) : (QuotientGroup.mk x : Bar H) = 1 ↔ (x : G) ∈ O H := by
-  rw [QuotientGroup.eq_one_iff]
-  constructor
-  · intro h
-    exact ⟨x, h, rfl⟩
-  · rintro ⟨y, hy, hyx⟩
-    have : y = x := Subtype.ext hyx
-    rwa [← this]
 
 theorem bar_eq_bot_iff {L : Subgroup G} : bar H L = ⊥ ↔ L ⊓ H ≤ O H := by
   rw [bar, Subgroup.map_eq_bot_iff, QuotientGroup.ker_mk']
@@ -54,7 +47,7 @@ theorem bar_mulEquiv {L : Subgroup G} (hL : L ≤ H) (hLO : L ⊓ O H = ⊥) :
     rw [← MonoidHom.ker_eq_bot_iff, eq_bot_iff]
     rintro ⟨x, hxL⟩ hx
     have hx' : (QuotientGroup.mk x : Bar H) = 1 := hx
-    rw [mk_eq_one_iff] at hx'
+    rw [mk_eq_one_iff_mem_O] at hx'
     have : (x : G) ∈ L ⊓ O H := ⟨hxL, hx'⟩
     rw [hLO, mem_bot] at this
     exact (mem_bot).mpr (Subtype.ext (Subtype.ext this))
@@ -63,11 +56,6 @@ theorem bar_mulEquiv {L : Subgroup G} (hL : L ≤ H) (hLO : L ⊓ O H = ⊥) :
     rfl
   exact ⟨(MulEquiv.subgroupCongr hrange.symm).trans
     ((MonoidHom.ofInjective hinj).symm.trans (subgroupOfEquivOfLe hL))⟩
-
-theorem card_bar_of_inf_eq_bot {L : Subgroup G} (hL : L ≤ H) (hLO : L ⊓ O H = ⊥) :
-    Nat.card (bar H L) = Nat.card L := by
-  obtain ⟨e⟩ := bar_mulEquiv hL hLO
-  exact Nat.card_congr e.toEquiv
 
 theorem nonempty_bar_mulEquiv {L : Type*} [Group L] {N₀ ON : Subgroup G} (f : N₀ →* L)
     (hf : Function.Surjective f) (hker : f.ker = ON.subgroupOf N₀) (hcov : Covers H N₀ ON)
@@ -93,7 +81,7 @@ theorem nonempty_bar_mulEquiv {L : Type*} [Group L] {N₀ ON : Subgroup G} (f : 
   have hker' : h.ker = g.ker := by
     ext ⟨b, hbH, hbN⟩
     rw [MonoidHom.mem_ker, MonoidHom.mem_ker]
-    have h1 : h ⟨b, hbH, hbN⟩ = 1 ↔ b ∈ O H := mk_eq_one_iff ⟨b, hbH⟩
+    have h1 : h ⟨b, hbH, hbN⟩ = 1 ↔ b ∈ O H := mk_eq_one_iff_mem_O ⟨b, hbH⟩
     have h2 : g ⟨b, hbH, hbN⟩ = 1 ↔ b ∈ ON := by
       change f ⟨b, hbN⟩ = 1 ↔ b ∈ ON
       rw [← MonoidHom.mem_ker, hker]
@@ -140,7 +128,7 @@ theorem nonempty_bar_mulEquiv_of_covers {L : Type*} [Group L] {K W N₀ ON : Sub
     change f ⟨w, hWN₀ hw⟩ = 1 ↔ w ∈ ON
     rw [← MonoidHom.mem_ker, hker]
     rfl
-  refine nonempty_bar_mulEquiv g hgs hgker (fun w hw => mem_sup_left ⟨hWK hw, hw⟩)
+  refine nonempty_bar_mulEquiv g hgs hgker (fun w hw => Subgroup.mem_sup_left ⟨hWK hw, hw⟩)
     (hWN₀.trans hONn) ?_
   rw [hWO, inf_eq_right.mpr hWK]
 
@@ -197,10 +185,10 @@ theorem isMaxInvIn_bar {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) {A P : Subgroup 
       rw [hyx']
       exact hx2)
     have hπy : π y = 1 := by
-      have hRbodd : Odd (Nat.card Rb) := odd_card_of_isPGroup hp hp2 hRb
-      exact eq_one_of_mul_self_of_odd hRbodd hy (by rw [← map_mul, hy2, map_one])
-    have hyO : (y : G) ∈ O H := (mk_eq_one_iff y).mp hπy
-    have hy1 : (y : G) = 1 := eq_one_of_mul_self_of_odd (card_O_odd H) hyO
+      have hRbodd : Odd (Nat.card Rb) := ABGTheoremB.odd_card_of_isPGroup_of_ne_two hp hp2 hRb
+      exact QuasithinUnique.Setup.X5.eq_one_of_involution_mem_odd hRbodd hy (by rw [← map_mul, hy2, map_one])
+    have hyO : (y : G) ∈ O H := (mk_eq_one_iff_mem_O y).mp hπy
+    have hy1 : (y : G) = 1 := QuasithinUnique.Setup.X5.eq_one_of_involution_mem_odd (card_O_odd H) hyO
       (congrArg Subtype.val hy2)
     have : x = 1 := Subtype.ext (by rw [← hyx]; exact hy1)
     rw [this, orderOf_one] at hx

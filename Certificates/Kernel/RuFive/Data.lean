@@ -8,12 +8,12 @@ public import CFSG.RankThree.PartOne.KS.RuFiveCheckInputs
 public meta import CFSG.RankThree.PartOne.KS.RuFiveCheckInputs
 public meta import CFSG.Monster.B.Mathieu.SylowCore
 public meta import Std.Data.HashMap
-public meta import CFSG.RankThree.Native.HSMcLFiveCheck
-public import CFSG.RankThree.Native.HSMcLFiveCheck
 public import CFSG.Sporadic.Schreier.RuDefs
 public meta import CFSG.Sporadic.Schreier.RuDefs
 public meta import CFSG.Sporadic.Schreier.RuEnum
 public import CFSG.Sporadic.Schreier.RuEnum
+public import Certificates.Certificate8128
+public meta import Certificates.Certificate8128
 
 public section
 

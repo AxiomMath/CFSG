@@ -13,14 +13,9 @@ open CFSG CFSG.Assembly
 
 theorem cartanA_three_reindex_swap :
     (CartanMatrix.A 3).reindex (Equiv.swap (0 : Fin 3) 1) (Equiv.swap (0 : Fin 3) 1) =
-      CartanMatrix.D 3 := by
-  have hswap : (c[0, 1] : Equiv.Perm (Fin 3)) = Equiv.swap 0 1 := by decide +kernel
-  have h := CartanMatrix.D_three'
-  rw [hswap] at h
-  have h' := congrArg (Matrix.reindex (Equiv.swap (0 : Fin 3) 1)
-    (Equiv.swap (0 : Fin 3) 1)).symm h.symm
-  rw [Equiv.symm_apply_apply] at h'
-  simpa only [Matrix.reindex_symm, Equiv.symm_swap] using h'
+      (CartanMatrix.D 3).submatrix Fin.rev Fin.rev := by
+  ext i j
+  fin_cases i <;> fin_cases j <;> rfl
 
 theorem coxeterA_three_reindex_swap :
     (CoxeterMatrix.A 3).reindex (Equiv.swap (0 : Fin 3) 1) = ggCoxeterMatrixD 3 := by
@@ -32,14 +27,15 @@ theorem coxeterA_three_reindex_swap :
 theorem GGTorusTorData.d_three_of_a_three {m : ℕ} {L : Type} [Group L]
     {A : Subgroup (MulAut L)}
     (h : GGTorusTorData m 3 (CartanMatrix.A 3) (CoxeterMatrix.A 3) L A) :
-    GGTorusTorData m 3 (CartanMatrix.D 3) (ggCoxeterMatrixD 3) L A := by
+    GGTorusTorData m 3 ((CartanMatrix.D 3).submatrix Fin.rev Fin.rev) (ggCoxeterMatrixD 3) L A := by
   simpa only [cartanA_three_reindex_swap, coxeterA_three_reindex_swap] using
     h.reindex (Equiv.swap (0 : Fin 3) 1)
 
 theorem GGTorusTorW.d_three_of_a_three {p r m : ℕ} {R : Type} [Group R]
     {I : Set (MulAut R)}
     (h : GGTorusTorW p r m 3 (CartanMatrix.A 3) (CoxeterMatrix.A 3) R I) :
-    GGTorusTorW p r m 3 (CartanMatrix.D 3) (ggCoxeterMatrixD 3) R I := by
+    GGTorusTorW p r m 3 ((CartanMatrix.D 3).submatrix Fin.rev Fin.rev) (ggCoxeterMatrixD 3)
+      R I := by
   intro L' _ _ ψ A hTB
   exact (h L' ψ A hTB).d_three_of_a_three
 
@@ -53,7 +49,7 @@ theorem ggTBTorD_three {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2)
         (lab.tag = .twD ∧ p ∣ 2 ^ lab.n + 1 ∧ Odd lab.rank)) :
     LargeEvenLabelAll lab fun R _ I _ =>
       GGTorusTorW p (lab.rank - ggTorEnn p lab) (ggTorMpm p lab) lab.rank
-        (CartanMatrix.D lab.rank) (ggCoxeterMatrixD lab.rank) R I := by
+        ((CartanMatrix.D lab.rank).submatrix Fin.rev Fin.rev) (ggCoxeterMatrixD lab.rank) R I := by
   obtain ⟨tag, rank, n⟩ := lab
   dsimp only at hrank
   subst rank

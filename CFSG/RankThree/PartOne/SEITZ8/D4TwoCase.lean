@@ -2,6 +2,8 @@ module
 
 public import CFSG.RankThree.PartOne.SEITZ2.OmegaF2Ring
 public import CFSG.RankThree.PartOne.SEITZ8.D4TwoSeven
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.FieldTheory.PrimeField
 
 public section
 
@@ -58,7 +60,7 @@ theorem Wt_xAB (hσ : ∀ c, σ (σ (σ c)) = c) (c : K) :
     Wt * xAB σ c * Wt⁻¹ = xAAB σ (σ (σ c)) := by
   obtain ⟨a1, a2, a3, a4, b1, b2, b3, b4, c1, c2, c3, c4⟩ := reflect_W_xAB_check
   unfold xAB xAAB
-  rw [conj_mul_eq, conj_mul_eq, Wt_conj_gen (by norm_num) (by norm_num) (by norm_num)
+  rw [aux_conj_mul, aux_conj_mul, Wt_conj_gen (by norm_num) (by norm_num) (by norm_num)
       (by norm_num) a1 a2 a3 a4, Wt_conj_gen (by norm_num) (by norm_num) (by norm_num)
       (by norm_num) b1 b2 b3 b4, Wt_conj_gen (by norm_num) (by norm_num) (by norm_num)
       (by norm_num) c1 c2 c3 c4]
@@ -155,11 +157,11 @@ theorem comap_le_of_gens (hkσ : ∀ a ∈ k, σ a ∈ k) (hH : RatH σ k H) {c 
       rw [hconj, Wt_xBneg]
       exact hy
     · show (ordT σ c * Wt) * (xH 1 * xB (c 0)) * (ordT σ c * Wt)⁻¹ ∈ H
-      rw [conj_mul_eq, hconj, hconj, Wt_xH', Wt_xB', hcomm, conj_xN σ c, mul_assoc, mul_one,
+      rw [aux_conj_mul, hconj, hconj, Wt_xH', Wt_xB', hcomm, conj_xN σ c, mul_assoc, mul_one,
         xH_mul_self, mul_one]
       exact hH.xN_one_mem
   · show (ordT σ c * Wt) * (xAB σ κ * xB (tf σ (c 4) (σ (σ κ)))) * (ordT σ c * Wt)⁻¹ ∈ H
-    rw [conj_mul_eq, hconj, hconj, Wt_xAB hσ, Wt_xB', hcomm, conj_xAAB c hc1, mul_assoc]
+    rw [aux_conj_mul, hconj, hconj, Wt_xAB hσ, Wt_xB', hcomm, conj_xAAB c hc1, mul_assoc]
     simp only [tf]
     rw [xH_mul_self, mul_one]
     exact hH.xAAB_mem hσ hkσ (hkσ _ (hkσ _ hκ))
@@ -332,7 +334,7 @@ theorem n1_conj_ordT (hσ : ∀ c, σ (σ (σ c)) = c) (c : ℕ → K) (hc1 : c 
     rw [hc1]
     simp only [map_zero, xd_zero, mul_one]
   rw [hL]
-  simp only [conj_mul_eq,
+  simp only [aux_conj_mul,
     N1_conj_gen (p := 2) (by norm_num) (by norm_num) (by norm_num) a1 a2 a3,
     N1_conj_gen (p := 5) (by norm_num) (by norm_num) (by norm_num) b1 b2 b3,
     N1_conj_gen (p := 7) (by norm_num) (by norm_num) (by norm_num) c1' c2 c3,
@@ -496,7 +498,7 @@ omit [CharP K 2] [Finite K] hσ in
 theorem eq_zero_or_one_of_mem {k₂ : Subfield (fixedField σ)} (hk₂ : Nat.card k₂ = 2)
     (hk₂mem : ∀ c : fixedField σ, c ∈ k₂ ↔ (c : K) ∈ k) {c : K} (hcσ : σ c = c) (hck : c ∈ k) :
     c = 0 ∨ c = 1 := by
-  rcases eq_zero_or_one_of_card_two hk₂ ((hk₂mem ⟨c, hcσ⟩).2 hck) with h | h
+  rcases zero_or_one_of_mem_card_two hk₂ ((hk₂mem ⟨c, hcσ⟩).2 hck) with h | h
   · exact Or.inl (congrArg Subtype.val h)
   · exact Or.inr (congrArg Subtype.val h)
 

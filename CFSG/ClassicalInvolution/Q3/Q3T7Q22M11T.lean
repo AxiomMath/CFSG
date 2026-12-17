@@ -15,18 +15,14 @@ open CFSG.Open CFSG.ClassicalInvolution CFSG.ClassicalInvolution.Generic CFSG.Bl
   CFSG.ClassicalInvolution.Q3
 open scoped MatrixGroups
 
-theorem isSubnormal_le' {G : Type} [Group G] {H K : Subgroup G} (h : IsSubnormal H K) :
-    H ≤ K :=
-  h.le
-
 theorem m11_classical_eq {J J' : Subgroup ↥NativeSporadic.M11} {w : ↥NativeSporadic.M11}
     (hJ : IsClassicalMember3 J w) (hJ' : IsClassicalMember3 J' w) : J = J' := by
   classical
   have hc : Nat.card J = 24 := hJ.card_eq_of_mulEquiv_m11 (MulEquiv.refl _)
   have hc' : Nat.card J' = 24 := hJ'.card_eq_of_mulEquiv_m11 (MulEquiv.refl _)
   set C := Subgroup.centralizer ({w} : Set ↥NativeSporadic.M11) with hC
-  have hJC : J ≤ C := isSubnormal_le' hJ.subnormal
-  have hJ'C : J' ≤ C := isSubnormal_le' hJ'.subnormal
+  have hJC : J ≤ C := LocalAnalysis.UniquenessCase.UC22.uc22p22a_le_of_isSubnormal hJ.subnormal
+  have hJ'C : J' ≤ C := LocalAnalysis.UniquenessCase.UC22.uc22p22a_le_of_isSubnormal hJ'.subnormal
   have hCle : Nat.card C ≤ 48 := card_centralizer_le_of_orderOf_eq_two hJ.orderOf_eq_two
   have hdvd : Nat.card J ∣ Nat.card C := Subgroup.card_dvd_of_le hJC
   have hpos : 0 < Nat.card C := Nat.card_pos

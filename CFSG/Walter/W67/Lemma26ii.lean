@@ -3,6 +3,7 @@ module
 import CFSG.Walter.W67.W2Lemma26B
 import CFSG.Walter.W67.W2Lemma26C
 public import CFSG.Walter.W67.Interface
+import CFSG.Mathlib.GroupTheory.Index
 
 public section
 

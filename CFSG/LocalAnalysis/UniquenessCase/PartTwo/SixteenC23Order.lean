@@ -7,6 +7,7 @@ public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Fourteen1
 public import CFSG.Dihedral.PerfectDihedralFourgroupAction
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenDefsB
 public import CFSG.Monster.B.TwoA.Base.ElemAut
+import CFSG.Mathlib.GroupTheory.SpecificGroups.KleinFour
 
 public section
 
@@ -45,7 +46,7 @@ theorem c23_card_mbar_v1Sub_eq (D : Data G) (h1217 : R1217 D) {V₀ V L : Subgro
   have hM : D.M ≤ normalizer (V : Set G) := h.hyp125.pairFacts.le_normalizer
   have hM₀ : D.M ≤ normalizer (V₀ : Set G) := h.hyp125.pairFacts.le_normalizer₀
   have hM₁ : D.M ≤ normalizer (v1Sub D.M V₀ V hV L : Set G) :=
-    s15_Infra_le_normalizer_v1Sub h.hyp125 hV
+    s15_LP_le_normalizer_v1Sub h.hyp125 hV
   have h0 := s16c7_card_mul_card_preBarSub (V₀ := V₀) (V := V) (E := D.M) hV
     (le_stabTil hM hM₀) (Q := ⊥) bot_le
   have h1 := s16c7_card_mul_card_preBarSub (V₀ := v1Sub D.M V₀ V hV L) (V := V) (E := D.M)
@@ -83,7 +84,7 @@ theorem c23_gamma15_le_rk_wTil (D : Data G) {V₀ V L : Subgroup G} (h : Hyp125 
     rw [hW]
     exact mSub_wSub D h hV
   have hleV : v1Sub D.M V₀ V hV L ⊓ W ≤ V :=
-    le_trans inf_le_left (s15_Infra_v1Sub_le h hV)
+    le_trans inf_le_left (s15_LP_v1Sub_le h hV)
   have hmono : mSub V₀ ≤ mSub (v1Sub D.M V₀ V hV L ⊓ W) :=
     c23_mSub_mono (le_inf (s15_Infra_le_v1Sub D.M V₀ V hV L) hV₀W)
       ((hV.isPGroup).to_le hleV)
@@ -110,9 +111,9 @@ theorem c23_card_dvd_of_two_summands_four {U : Type} [CommGroup U] [Finite U]
         hAB
     · exact h
   let f₁ : S →* stabSub A := ((X.subtype).comp S.subtype).codRestrict (stabSub A)
-    fun φ => s15_Six_mem_stabSub_of_map (hSA φ)
+    fun φ => s16e_twoO_mem_stabSub (hSA φ)
   let f₂ : S →* stabSub B := ((X.subtype).comp S.subtype).codRestrict (stabSub B)
-    fun φ => s15_Six_mem_stabSub_of_map (hSB φ)
+    fun φ => s16e_twoO_mem_stabSub (hSB φ)
   let ι : S →* MulAut A × MulAut B := ((resHom A).comp f₁).prod ((resHom B).comp f₂)
   have hinj : Function.Injective ι := by
     rw [injective_iff_map_eq_one]
@@ -135,8 +136,8 @@ theorem c23_card_dvd_of_two_summands_four {U : Type} [CommGroup U] [Finite U]
     have : IsKleinFour ↥A := c23_isKleinFour_of_card_four hA (hsqC A)
     have : IsKleinFour ↥B := c23_isKleinFour_of_card_four hB (hsqC B)
     have h := Subgroup.card_dvd_of_injective ι hinj
-    rwa [Nat.card_prod, CFSG.GorensteinWalter.kleinFourAut_card ↥A,
-      CFSG.GorensteinWalter.kleinFourAut_card ↥B, ← pow_two] at h
+    rwa [Nat.card_prod, kleinFourAut_card ↥A,
+      kleinFourAut_card ↥B, ← pow_two] at h
   have hidx : S.index ≤ 2 := by
     rw [hS, MulAction.index_stabilizer]
     have hsub : MulAction.orbit X A ⊆ {A, B} := by
@@ -168,7 +169,7 @@ theorem c23_card_mbar_dvd_of_gamma_two (D : Data G) (h1217 : R1217 D) {V₀ V L 
   rw [sSup_pair] at hsup
   have hsq : ∀ a : vStar D.M V₀ V hV L, a * a = 1 := fun a => by
     rw [← pow_two]
-    exact s15_Infra_vtil_sq_eq_one _ V hV a
+    exact s15_LP_vtil_sq_eq_one _ V hV a
   have hpg : ∀ Z : Subgroup (vStar D.M V₀ V hV L), IsPGroup 2 Z := fun Z =>
     isPGroup_two_of_sq_eq_one fun a => Subtype.ext (by simpa [pow_two] using hsq a.1)
   have hcard : ∀ Z ∈ wStarConj D.M V₀ V hV L, Nat.card Z = 4 := fun Z hZ => by

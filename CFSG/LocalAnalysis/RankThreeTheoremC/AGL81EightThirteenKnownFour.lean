@@ -41,7 +41,6 @@ public import CFSG.RankThree.PartOne.S10.ThetaContract
 public import CFSG.RankThree.PartOne.S12.InputsBase
 public import CFSG.RankThree.PartTwo.Sec20.Contra
 public import CFSG.StronglyEmbedded
-public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.External.Huppert.IV.theorem_5_4
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.SE.Proposition82Orbit
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.SE.Section11Lemma115Torus
 public import Certificates.Certificate43
@@ -49,11 +48,8 @@ import CFSG.LocalAnalysis.SectionRank.EvenCover.Catalog
 import CFSG.LocalAnalysis.SectionRank.LargeRee.SuzukiData
 import CFSG.LocalAnalysis.SectionRank.OddCover.CatalogOdd
 import CFSG.LocalAnalysis.SectionRank.SectionAssemblyBase
-import CFSG.LocalAnalysis.SectionRank.Sporadic.J4LocalBase
 import CFSG.LocalAnalysis.SectionRank.Sporadic.MathieuLocalBase
 import CFSG.LocalAnalysis.SectionRank.TitsCover
-import CFSG.Permutation.AlternatingAutomorphism
-import CFSG.Quasithin.Background.A3Components
 import CFSG.Quasithin.Background.A3ComponentsAmbient
 import CFSG.RankThree.PartOne.KC.UnitaryCrossPrimeOrbits
 import CFSG.RankThree.PartOne.KF.ClsBasic
@@ -66,23 +62,20 @@ import CFSG.RankThree.PartOne.Q1327C.P5Glue
 import CFSG.RankThree.PartOne.S12.InputsKF2
 import CFSG.RankThree.PerfectCover.HopfCentralCoversFinite
 import CFSG.Walter.Defs
+import CFSG.Permutation.AlternatingAutomorphism.JohnsonGraphAction
+import CFSG.Permutation.AlternatingAutomorphism.JohnsonGraphIso
+import CFSG.Permutation.AlternatingAutomorphism.ThreeCycle
+import CFSG.Permutation.AlternatingAutomorphism.ThreeCyclesPreserved
+import Certificates.Data.CFSGNative.SectionRank.J4Local
+meta import Certificates.Data.CFSGNative.SectionRank.J4Local
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Shared.Mathlib.Data.Fintype.Card
 
 public section
 
 namespace CFSG.LocalAnalysis.RankThreeTheoremC
 
 open Matrix
-
-private theorem mem_normalizer_of_conj_mem {G : Type*} [Group G] {X : Subgroup G} [Finite X]
-    {g : G} (h : ∀ x ∈ X, g * x * g⁻¹ ∈ X) : g ∈ Subgroup.normalizer (X : Set G) := by
-  have hinj : Function.Injective (fun x : X => (⟨g * x * g⁻¹, h x x.2⟩ : X)) := fun a b hab =>
-    Subtype.ext (by simpa using congrArg Subtype.val hab)
-  rw [Subgroup.mem_normalizer_iff]
-  intro x
-  refine ⟨h x, fun hx => ?_⟩
-  obtain ⟨y, hy⟩ := Finite.injective_iff_surjective.mp hinj ⟨_, hx⟩
-  have hyx : (y : G) = x := by simpa using congrArg Subtype.val hy
-  exact hyx ▸ y.2
 
 section L44
 
@@ -142,7 +135,7 @@ private theorem swapSL_mul_eq_mul_swapSL {A B : Matrix (Fin 4) (Fin 4) F4}
 private theorem swapSL_mem_normalizer : swapSL ∈ Subgroup.normalizer (slPlane 0 1 : Set _) := by
   have : Finite (slPlane 0 1) :=
     Nat.finite_of_card_ne_zero (by rw [card_slPlane (by decide)]; norm_num)
-  refine mem_normalizer_of_conj_mem ?_
+  refine StandardType.GGL48TW.Cent.mem_normalizer_of_conj_mem ?_
   rintro _ ⟨s, hs, rfl⟩
   obtain ⟨s', hs'⟩ : ∃ s' : torus, ∀ k, (s' : Fin 4 → F4ˣ) k = (s : Fin 4 → F4ˣ) (σ₂₃ k) :=
     ⟨⟨fun k => (s : Fin 4 → F4ˣ) (σ₂₃ k), mem_torus.2
@@ -315,7 +308,7 @@ private theorem rho01_mem_normalizer_B (h01 : (0 : Fin 3) ≠ 1) :
     rho (k := GaloisField 2 2) 0 1 h01 sl2W ∈
       Subgroup.normalizer (spPlaneB : Set (StatedSp 3 (GaloisField 2 2))) := by
   have : Finite spPlaneB := Nat.finite_of_card_ne_zero (by rw [card_spPlaneB]; norm_num)
-  refine mem_normalizer_of_conj_mem ?_
+  refine StandardType.GGL48TW.Cent.mem_normalizer_of_conj_mem ?_
   rintro _ ⟨t, ht, rfl⟩
   rw [CFSG.RankThree.PartOne.Q1327C.conj_rho01_torus h01]
   refine ⟨![t 1, t 0, t 2], ?_, rfl⟩
@@ -350,7 +343,7 @@ private theorem rho12_mem_normalizer_A (h12 : (1 : Fin 3) ≠ 2) :
     rho (k := GaloisField 2 2) 1 2 h12 sl2W ∈
       Subgroup.normalizer (spPlaneA : Set (StatedSp 3 (GaloisField 2 2))) := by
   have : Finite spPlaneA := Nat.finite_of_card_ne_zero (by rw [card_spPlaneA]; norm_num)
-  refine mem_normalizer_of_conj_mem ?_
+  refine StandardType.GGL48TW.Cent.mem_normalizer_of_conj_mem ?_
   rintro _ ⟨t, ht, rfl⟩
   rw [conj_rho12_torus h12]
   exact ⟨![t 0, t 2, t 1], ht, rfl⟩

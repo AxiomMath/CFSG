@@ -1,6 +1,11 @@
 module
 
 public import CFSG.RankThree.OrthogonalInvolutions.Basic
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.FieldTheory.PrimeField
+import CFSG.Mathlib.Algebra.Ring.Defs
+import CFSG.Shared.Mathlib.Algebra.Group.Basic
+import CFSG.Shared.Mathlib.Algebra.Group.Basic_3
 
 public section
 
@@ -55,12 +60,6 @@ theorem tri_sum (h2 : (2 : R) = 0) (hB : B ^ 3 = 1) :
     tri A + tri B + tri (A * B) + tri (A * B ^ 2) = 1 + tri A * tri B := by
   unfold tri
   linear_combination (A ^ 2 * B) * hB + h2
-
-theorem pow_three_ab (hA : A ^ 3 = 1) (hB : B ^ 3 = 1) : (A * B) ^ 3 = 1 := by
-  rw [mul_pow, hA, hB, one_mul]
-
-theorem pow_three_ab2 (hA : A ^ 3 = 1) (hB : B ^ 3 = 1) : (A * B ^ 2) ^ 3 = 1 := by
-  rw [mul_pow, hA, ← pow_mul, show 2 * 3 = 3 * 2 from rfl, pow_mul, hB, one_pow, one_mul]
 
 theorem orth_of (h2 : (2 : R) = 0) {P s tx ty : R} (hP : P * P = P) (hs : s * s = s)
     (hxs : tx * s = s) (hys : ty * s = s) (hxy : tx * ty = s) :
@@ -132,8 +131,8 @@ theorem bw2 (φ : R →+* Module.End (ZMod 2) V) (h2 : (2 : R) = 0) {A B P : R}
     rk (φ (P * tri A)) + rk (φ (P * tri B)) + rk (φ (P * tri (A * B))) +
         rk (φ (P * tri (A * B ^ 2))) = rk (φ P) + 3 * rk (φ (P * (tri A * tri B))) := by
   set s := tri A * tri B with hs_def
-  have hAB := pow_three_ab hA hB
-  have hAB2 := pow_three_ab2 hA hB
+  have hAB := HardMathSupport.Timmesfeld.DFour.cube_mul hA hB
+  have hAB2 := HardMathSupport.Timmesfeld.DFour.cube_mul_sq hA hB
   have iA := tri_mul_self h2 hA
   have iB := tri_mul_self h2 hB
   have iAB := tri_mul_self h2 hAB
@@ -193,10 +192,6 @@ variable {V : Type*} [AddCommGroup V] [Module (ZMod 2) V] [FiniteDimensional (ZM
 @[expose] noncomputable def rc (g : V ≃ₗ[ZMod 2] V) : ℕ := finrank (ZMod 2) (commSpace g)
 
 omit [FiniteDimensional (ZMod 2) V] in
-theorem add_self_vec' (v : V) : v + v = 0 := by
-  rw [← two_smul (ZMod 2) v, show (2 : ZMod 2) = 0 from rfl, zero_smul]
-
-omit [FiniteDimensional (ZMod 2) V] in
 theorem range_tri {f : Module.End (ZMod 2) V} (hf : f ^ 3 = 1) :
     LinearMap.range (1 + f + f ^ 2) = LinearMap.ker (f - 1) := by
   apply le_antisymm
@@ -208,7 +203,7 @@ theorem range_tri {f : Module.End (ZMod 2) V} (hf : f ^ 3 = 1) :
     rw [LinearMap.mem_ker, LinearMap.sub_apply, one_apply_eq_self, sub_eq_zero] at hv
     refine ⟨v, ?_⟩
     rw [LinearMap.add_apply, LinearMap.add_apply, one_apply_eq_self, pow_two,
-      mul_apply_eq_comp, hv, hv, add_self_vec', zero_add]
+      mul_apply_eq_comp, hv, hv, f2_add_self, zero_add]
 
 theorem rk_tri_add_rc {g : V ≃ₗ[ZMod 2] V} (hg : (g : Module.End (ZMod 2) V) ^ 3 = 1) :
     rk (1 + (g : Module.End (ZMod 2) V) + (g : Module.End (ZMod 2) V) ^ 2) + rc g =
@@ -228,11 +223,6 @@ omit [FiniteDimensional (ZMod 2) V] in
 theorem coe_mul_end (x y : V ≃ₗ[ZMod 2] V) :
     ((x * y : V ≃ₗ[ZMod 2] V) : Module.End (ZMod 2) V) = (x : Module.End (ZMod 2) V) * y :=
   rfl
-
-omit [FiniteDimensional (ZMod 2) V] in
-theorem coe_pow_end (x : V ≃ₗ[ZMod 2] V) (k : ℕ) :
-    ((x ^ k : V ≃ₗ[ZMod 2] V) : Module.End (ZMod 2) V) = (x : Module.End (ZMod 2) V) ^ k :=
-  map_pow LinearEquiv.automorphismGroup.toLinearMapMonoidHom x k
 
 theorem rk_tri_map {R : Type*} [CommRing R] (φ : R →+* Module.End (ZMod 2) V) {X : R}
     {g : V ≃ₗ[ZMod 2] V} (hX : φ X = g) (h3 : X ^ 3 = 1) :
@@ -290,29 +280,29 @@ theorem bw_line_of_ring {R : Type*} [CommRing R] (φ : R →+* Module.End (ZMod 
   have i2 := rk_tri_map φ (X := C * A) (g := c * a) (by rw [map_mul, hφC, hφA, coe_mul_end])
     (pow_three_mul hC hA)
   have i3 := rk_tri_map φ (X := C * A ^ 2) (g := c * a ^ 2)
-    (by rw [map_mul, map_pow, hφC, hφA, coe_mul_end, coe_pow_end])
+    (by rw [map_mul, map_pow, hφC, hφA, coe_mul_end, nu_coe_pow])
     (pow_three_mul hC (pow_three_pow hA 2))
   have i4 := rk_tri_map φ (X := C * B) (g := c * b) (by rw [map_mul, hφC, hφB, coe_mul_end])
     (pow_three_mul hC hB)
   have i5 := rk_tri_map φ (X := C * B ^ 2) (g := c * b ^ 2)
-    (by rw [map_mul, map_pow, hφC, hφB, coe_mul_end, coe_pow_end])
+    (by rw [map_mul, map_pow, hφC, hφB, coe_mul_end, nu_coe_pow])
     (pow_three_mul hC (pow_three_pow hB 2))
   have i6 := rk_tri_map φ (X := C * (A * B)) (g := c * (a * b))
     (by rw [map_mul, map_mul, hφC, hφA, hφB, coe_mul_end, coe_mul_end]) (pow_three_mul hC hAB)
   have i7 := rk_tri_map φ (X := C * (A * B) ^ 2) (g := c * (a * b) ^ 2)
-    (by rw [map_mul, map_pow, map_mul, hφC, hφA, hφB, coe_mul_end, coe_pow_end, coe_mul_end])
+    (by rw [map_mul, map_pow, map_mul, hφC, hφA, hφB, coe_mul_end, nu_coe_pow, coe_mul_end])
     (pow_three_mul hC (pow_three_pow hAB 2))
   have i8 := rk_tri_map φ (X := C * (A * B ^ 2)) (g := c * (a * b ^ 2))
-    (by rw [map_mul, map_mul, map_pow, hφC, hφA, hφB, coe_mul_end, coe_mul_end, coe_pow_end])
+    (by rw [map_mul, map_mul, map_pow, hφC, hφA, hφB, coe_mul_end, coe_mul_end, nu_coe_pow])
     (pow_three_mul hC hAB2)
   have i9 := rk_tri_map φ (X := C * (A * B ^ 2) ^ 2) (g := c * (a * b ^ 2) ^ 2)
-    (by rw [map_mul, map_pow, map_mul, map_pow, hφC, hφA, hφB, coe_mul_end, coe_pow_end,
-      coe_mul_end, coe_pow_end]) (pow_three_mul hC (pow_three_pow hAB2 2))
+    (by rw [map_mul, map_pow, map_mul, map_pow, hφC, hφA, hφB, coe_mul_end, nu_coe_pow,
+      coe_mul_end, nu_coe_pow]) (pow_three_mul hC (pow_three_pow hAB2 2))
   have i10 := rk_tri_map φ hφA hA
   have i11 := rk_tri_map φ hφB hB
   have i12 := rk_tri_map φ (X := A * B) (g := a * b) (by rw [map_mul, hφA, hφB, coe_mul_end]) hAB
   have i13 := rk_tri_map φ (X := A * B ^ 2) (g := a * b ^ 2)
-    (by rw [map_mul, map_pow, hφA, hφB, coe_mul_end, coe_pow_end]) hAB2
+    (by rw [map_mul, map_pow, hφA, hφB, coe_mul_end, nu_coe_pow]) hAB2
   have b1 := bw2_one φ h2 hA hB
   have b2 := bw2_one φ h2 hC hA
   have b3 := bw2_one φ h2 hC hB
@@ -354,7 +344,7 @@ theorem bw_line (a b c : V ≃ₗ[ZMod 2] V) (hab : a * b = b * a) (hac : a * c 
     apply hinj
     rw [map_ofNat, map_zero, show (2 : Module.End (ZMod 2) V) = 1 + 1 from one_add_one_eq_two.symm]
     ext v
-    rw [LinearMap.add_apply, one_apply_eq_self, add_self_vec']
+    rw [LinearMap.add_apply, one_apply_eq_self, f2_add_self]
     rfl
   let A : Algebra.adjoin (ZMod 2) S := ⟨a, Algebra.subset_adjoin (by simp [S])⟩
   let B : Algebra.adjoin (ZMod 2) S := ⟨b, Algebra.subset_adjoin (by simp [S])⟩
@@ -362,17 +352,17 @@ theorem bw_line (a b c : V ≃ₗ[ZMod 2] V) (hab : a * b = b * a) (hac : a * c 
   have hA : A ^ 3 = 1 := hinj (by
     rw [map_pow, map_one]
     change (a : Module.End (ZMod 2) V) ^ 3 = 1
-    rw [← coe_pow_end, ha]
+    rw [← nu_coe_pow, ha]
     rfl)
   have hB : B ^ 3 = 1 := hinj (by
     rw [map_pow, map_one]
     change (b : Module.End (ZMod 2) V) ^ 3 = 1
-    rw [← coe_pow_end, hb]
+    rw [← nu_coe_pow, hb]
     rfl)
   have hC : C ^ 3 = 1 := hinj (by
     rw [map_pow, map_one]
     change (c : Module.End (ZMod 2) V) ^ 3 = 1
-    rw [← coe_pow_end, hc]
+    rw [← nu_coe_pow, hc]
     rfl)
   exact bw_line_of_ring φ h2 hA hB hC rfl rfl rfl
 
@@ -383,42 +373,12 @@ section RC
 
 variable {V : Type*} [AddCommGroup V] [Module (ZMod 2) V] [FiniteDimensional (ZMod 2) V]
 
-omit [FiniteDimensional (ZMod 2) V] in
-theorem fixSpace_inv (g : V ≃ₗ[ZMod 2] V) : fixSpace g⁻¹ = fixSpace g := by
-  ext v
-  rw [mem_fixSpace, mem_fixSpace]
-  constructor
-  · intro h
-    calc g v = g (g⁻¹ v) := by rw [h]
-      _ = v := by rw [← mul_apply_eq_comp, mul_inv_cancel, FunLike.coe_one_eq_id, id]
-  · intro h
-    calc g⁻¹ v = g⁻¹ (g v) := by rw [h]
-      _ = v := by rw [← mul_apply_eq_comp, inv_mul_cancel, FunLike.coe_one_eq_id, id]
-
 theorem rc_inv (g : V ≃ₗ[ZMod 2] V) : rc g⁻¹ = rc g := by
   have h1 := finrank_commSpace_add_finrank_fixSpace g
   have h2 := finrank_commSpace_add_finrank_fixSpace g⁻¹
   rw [fixSpace_inv] at h2
   rw [rc, rc]
   omega
-
-omit [FiniteDimensional (ZMod 2) V] in
-theorem commSpace_conj (x g : V ≃ₗ[ZMod 2] V) :
-    commSpace (x * g * x⁻¹) = (commSpace g).map (x : V →ₗ[ZMod 2] V) := by
-  have hx : ∀ v, x (x⁻¹ v) = v := fun v => by
-    rw [← mul_apply_eq_comp, mul_inv_cancel, FunLike.coe_one_eq_id, id]
-  have hx' : ∀ v, x⁻¹ (x v) = v := fun v => by
-    rw [← mul_apply_eq_comp, inv_mul_cancel, FunLike.coe_one_eq_id, id]
-  ext w
-  rw [mem_commSpace, Submodule.mem_map]
-  constructor
-  · rintro ⟨v, rfl⟩
-    refine ⟨g (x⁻¹ v) - x⁻¹ v, sub_mem_commSpace g _, ?_⟩
-    rw [LinearEquiv.coe_coe, map_sub, hx, mul_apply_eq_comp, mul_apply_eq_comp]
-  · rintro ⟨u, hu, rfl⟩
-    obtain ⟨v, rfl⟩ := mem_commSpace.mp hu
-    refine ⟨x v, ?_⟩
-    rw [mul_apply_eq_comp, mul_apply_eq_comp, hx', LinearEquiv.coe_coe, map_sub]
 
 omit [FiniteDimensional (ZMod 2) V] in
 theorem rc_conj (x g : V ≃ₗ[ZMod 2] V) : rc (x * g * x⁻¹) = rc g := by

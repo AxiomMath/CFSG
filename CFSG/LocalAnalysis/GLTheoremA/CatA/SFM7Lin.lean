@@ -89,12 +89,12 @@ theorem card_perm_modEq {X : Type} [Finite X] (σ : Equiv.Perm X) {p : ℕ} [Fac
     (hσ : σ ^ p = 1) : Nat.card X ≡ Nat.card {x // σ x = x} [MOD p] := by
   classical
   have := Fintype.ofFinite X
-  have h := Equiv.Perm.card_compl_support_modEq (p := p) (n := 1) (σ := σ) (by simpa using hσ)
-  have h2 : Nat.card {x // σ x = x} = σ.supportᶜ.card := by
+  have h := Equiv.Perm.card_compl_supportFinset_modEq (p := p) (n := 1) (σ := σ) (by simpa using hσ)
+  have h2 : Nat.card {x // σ x = x} = σ.supportFinsetᶜ.card := by
     rw [Nat.card_eq_fintype_card, Fintype.card_subtype]
     congr 1
     ext x
-    simp [Equiv.Perm.mem_support]
+    simp [Equiv.Perm.mem_supportFinset_iff]
   rw [h2, Nat.card_eq_fintype_card]
   exact h.symm
 
@@ -121,7 +121,7 @@ theorem eq_one_of_actV (g : GL (Fin 4) K) (h : ∀ v, actV g v = v) : g = 1 := b
   apply Matrix.toLin'.injective
   apply LinearMap.ext
   intro v
-  rw [Matrix.toLin'_apply, Matrix.toLin'_apply, Units.val_one, Matrix.one_mulVec]
+  rw [Matrix.toLin'_apply', Matrix.toLin'_apply', Matrix.mulVecLin_apply, Matrix.mulVecLin_apply, Units.val_one, Matrix.one_mulVec]
   exact h v
 
 theorem arith_three : ∀ d < 4, ∀ e ≤ d, 8 ^ d % 5 = 8 ^ e % 5 → e = d := by decide

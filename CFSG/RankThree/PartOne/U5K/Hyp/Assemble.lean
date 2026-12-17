@@ -4,6 +4,7 @@ public import CFSG.RankThree.PartOne.U5K.Hyp.Parabolic
 public import CFSG.RankThree.PartOne.U5K.Hyp.Cyc
 public import CFSG.RankThree.PartOne.U5K.Hyp.Faith
 public import CFSG.RankThree.PartOne.U5K.Hyp.Facts
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
 
 public noncomputable section
 
@@ -71,18 +72,6 @@ end Irr
 
 section Conj
 
-theorem map_conj_eq_of_normal {G : Type*} [Group G] (N : Subgroup G) [N.Normal] (k : G) :
-    N.map (MulAut.conj k).toMonoidHom = N := by
-  ext x
-  rw [Subgroup.mem_map_equiv, MulAut.conj_symm_apply]
-  constructor
-  · intro h
-    have := (inferInstance : N.Normal).conj_mem _ h k
-    simpa [mul_assoc] using this
-  · intro h
-    have := (inferInstance : N.Normal).conj_mem _ h k⁻¹
-    simpa [mul_assoc] using this
-
 variable (hZ : Subgroup.center (hypPSU hK 2 1) = ⊥)
 include hZ
 
@@ -129,7 +118,7 @@ theorem modelFacts_sylow {p : ℕ} (hp : p.Prime) (hp5 : 5 ≤ p) (hpf : p ∣ 2
     exact map_zOf θ.toMonoidHom (hinj _)
   have hD := modelFacts_hyp (hK := hK) hZ hp hp5 hpf
   refine ModelFacts.of_map hp θ ?_
-  rw [hSh, hVh, hθ, map_conj_eq_of_normal (Pi hK) k, map_conj_eq_of_normal (Dlin hK) k]
+  rw [hSh, hVh, hθ, QuasiDihedralFusion.map_conj_eq_of_normal (Pi hK) k, QuasiDihedralFusion.map_conj_eq_of_normal (Dlin hK) k]
   exact hD
 
 end Conj

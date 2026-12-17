@@ -5,7 +5,6 @@ public import Certificates.Kernel.LocalComp.J2Std.Enum
 public import CFSG.Certificates.Kernel.BfsPinBaseSound
 public import CFSG.LocalAnalysis.ComponentClassification.RankTwoClassicalSp44J2Tests
 import CFSG.Certificates.Kernel.Common.Harness
-public import CFSG.Certificates.Kernel.BfsPinSound
 
 public section
 
@@ -91,15 +90,8 @@ theorem conjA_unpack {g y : Nat} (hg : PermP g) (cg : Can g) (cy : Can y) (cgi :
 theorem cj_can {g y : Nat} (cg : Can g) (cy : Can y) (cgi : Can (iv g)) : Can (cj g y) :=
   can_cm cg (can_cm cy cgi)
 
-theorem commutatorA_unpack {p q : Nat} (hp : PermP p) (hq : PermP q) (cp : Can p) (cq : Can q)
-    (cpi : Can (iv p)) (cqi : Can (iv q)) :
-    commutatorA 315 (unpack 315 9 p) (unpack 315 9 q) = unpack 315 9 (cmt p q) :=
-  cmt_eq hp hq cp cq cpi cqi
-
 theorem cmt_can {p q : Nat} (cp : Can p) (cq : Can q) (cpi : Can (iv p)) (cqi : Can (iv q)) :
     Can (cmt p q) := can_cm (can_cm cp cq) (can_cm cpi cqi)
-
-theorem keyPts_lt : ∀ p ∈ keyPts, p < 315 := by decide
 
 theorem setOf {gs : Array (Array Nat)} {ng N fuel : Nat} {G T E S : Nat → Nat}
     (hs : gs.size = ng) (hg : ∀ k < ng, gs[k]! = unpack 315 9 (G k))
@@ -109,14 +101,14 @@ theorem setOf {gs : Array (Array Nat)} {ng N fuel : Nat} {G T E S : Nat → Nat}
     enumOK 315 gs keyPts (enumBfs 315 gs keyPts fuel) = true ∧
       (∀ x, x ∈ (enumBfs 315 gs keyPts fuel).pts ↔ ∃ i < N, unpack 315 9 (T i) = x) ∧
       (enumBfs 315 gs keyPts fuel).pts.size = N :=
-  enumBfs_of_bfsK_set hs hg (fun k hk => allN_spec hp k hk) kId kPid hk keyPts_lt hkey hf
+  enumBfs_of_bfsK_set hs hg (fun k hk => allN_spec hp k hk) kId kPid hk CFSG.ComponentClassification.RankTwoClassical.J2Std.keyPts_lt hkey hf
 
 theorem ptsOf {gs : Array (Array Nat)} {ng N fuel : Nat} {G T E S : Nat → Nat}
     (hs : gs.size = ng) (hg : ∀ k < ng, gs[k]! = unpack 315 9 (G k))
     (hk : bfsK 315 9 ng G N T E S = true) (hkey : keysK 315 9 keyPts N T = true) (hf : N ≤ fuel) :
     (enumBfs 315 gs keyPts fuel).pts = Array.ofFn (n := N) fun i => unpack 315 9 (T i.val) :=
   enumBfs_pts_of_inj hs hg hk (fun a ha b hb e => keysK_spec hkey a ha b hb (by
-    rwa [keyA_unpack keyPts_lt, keyA_unpack keyPts_lt] at e)) hf
+    rwa [keyA_unpack CFSG.ComponentClassification.RankTwoClassical.J2Std.keyPts_lt, keyA_unpack CFSG.ComponentClassification.RankTwoClassical.J2Std.keyPts_lt] at e)) hf
 
 theorem inCert_unpack {c : CFSG.Monster.B.Fischer.ArrCert} {N P : Nat} {T : Nat → Nat}
     (hmem : ∀ x, x ∈ c.pts ↔ ∃ i < N, unpack 315 9 (T i) = x) (hP : Can P)

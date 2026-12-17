@@ -9,6 +9,8 @@ import CFSG.LocalAnalysis.RankThreeTheoremC.GaschutzTransfer
 import CFSG.LocalAnalysis.GL83PartI.I_24_3.InnerPGroup
 import CFSG.RankThree.OddKernel.CentralCoverComponentModels
 import CFSG.LocalAnalysis.EvenBN.Common.Diagonal
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating.KleinFour
+import CFSG.Shared.LocalAnalysis.SectionRank.PRank_3
 
 public section
 
@@ -25,14 +27,14 @@ theorem two_le_pRank_of_perfect_of_commute {X : Type*} [Group X] [Finite X] {p :
   have ha1 : a ≠ 1 := fun h => hp.one_lt.ne' (hao ▸ h ▸ orderOf_one)
   by_cases haI : a ∈ I
   · have : Group.IsPerfect I :=
-      (CFSG.LocalAnalysis.EvenBN.Common.isPerfect_subgroup_iff_commutator_eq I).mpr hI
+      (isPerfect_iff_commutator_eq I).mpr hI
     obtain ⟨S⟩ := (inferInstance : Nonempty (Sylow p I))
     have hz : (⟨a, haI⟩ : I) ∈ center I :=
       mem_center_iff.mpr fun g => Subtype.ext (hac g g.2).symm
     have hnc := CFSG.LocalAnalysis.RankThreeTheoremC.not_isCyclic_sylow_of_isPerfect
       inferInstance S hz (fun h => ha1 (congrArg Subtype.val h)) (Subtype.ext hap)
     obtain ⟨D, -, hD, hDc⟩ :=
-      GL83.I243.Inner.exists_isElemAbelian_card_sq_of_not_isCyclic hp2 S.isPGroup hnc
+      Quasithin.A1c.exists_isElemAbelian_card_sq hp2 S.isPGroup hnc
     refine CFSG.SectionRank.le_pRank hp.one_lt (E := D.map I.subtype)
       ((Subgroup.map_subtype_le D).trans hIH)
       (CFSG.PreuniquenessRankFour.Helpers.elementary_abelian_map p hD _) ?_
@@ -81,10 +83,6 @@ private theorem eq_top_or_le_center' {Q : Type*} [Group Q] (hQ : CFSG.Open.IsQua
         _ = n * (y * n⁻¹ * y⁻¹) := by group
     rw [e]
     exact N.mul_mem hn (hN.conj_mem _ (N.inv_mem hn) y)
-
-private theorem le_pCore' {X : Type*} [Group X] {q : ℕ} {K : Subgroup X} (hK : K.Normal)
-    (hq : IsPGroup q K) : K ≤ CFSG.pCore q X :=
-  le_sSup (show K ∈ {K : Subgroup X | K.Normal ∧ IsPGroup q K} from ⟨hK, hq⟩)
 
 theorem joinIrreducible_map {A B : Type*} [Group A] [Group B] (f : A →* B)
     (hf : Function.Surjective f)
@@ -157,13 +155,13 @@ theorem nonempty_quotient_pCore_equiv_alt5 {A Q : Type}
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   have : IsSimpleGroup (alternatingGroup (Fin 5)) := alternatingGroup.isSimpleGroup (by simp)
   set O := CFSG.pCore 2 A with hO
-  have hψO : ψ.ker ≤ O := le_pCore' ψ.normal_ker hk2
+  have hψO : ψ.ker ≤ O := Quasithin.SteinbergCC.le_pCore_of_normal_of_isPGroup ψ.normal_ker hk2
   have hle : O ≤ f.ker := by
     have : (O.map f).Normal := CFSG.pCore_normal.map f hf
     rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal (O.map f) with h | h
     · exact (Subgroup.map_eq_bot_iff _).mp h
     · exfalso
-      apply CFSG.LocalAnalysis.GLTheoremB.Prop95Iv.I2810.A5Pure.not_isPGroup_alt5
+      apply not_isPGroup_alt5
       intro y
       obtain ⟨k, hk⟩ := (CFSG.pCore_isPGroup.map f) ⟨y, h ▸ Subgroup.mem_top y⟩
       exact ⟨k, by simpa using congrArg Subtype.val hk⟩
@@ -196,7 +194,7 @@ theorem nonempty_quotient_pCore_equiv_alt5 {A Q : Type}
     apply hψO
     rw [MonoidHom.mem_ker, map_mul, map_inv, map_mul, map_mul, hzc (ψ y), inv_mul_cancel]
   have hO2 : CFSG.pCore 2 (A ⧸ O) = ⊥ :=
-    CFSG.HardMathSupport.Cooperstein.Coordinator.StarAux.pCore_quotient_pCore_eq_bot
+    RankThree.PartTwo.Sec15.SimsBaumann.sbl2cyc_pCore_quotient
   have hodd : Odd (Nat.card f'.ker) := by
     rw [Nat.odd_iff, ← Nat.two_dvd_ne_zero]
     intro h2
@@ -209,7 +207,7 @@ theorem nonempty_quotient_pCore_equiv_alt5 {A Q : Type}
       exact zpow_mem (mem_zpowers _) k⟩
     have hzp : IsPGroup 2 (zpowers (z : A ⧸ O)) :=
       IsPGroup.of_card (n := 1) (by rw [Nat.card_zpowers, Subgroup.orderOf_coe, hz, pow_one])
-    have hz1 : (z : A ⧸ O) ∈ CFSG.pCore 2 (A ⧸ O) := le_pCore' hzn hzp (mem_zpowers _)
+    have hz1 : (z : A ⧸ O) ∈ CFSG.pCore 2 (A ⧸ O) := Quasithin.SteinbergCC.le_pCore_of_normal_of_isPGroup hzn hzp (mem_zpowers _)
     rw [hO2, Subgroup.mem_bot] at hz1
     have : orderOf z = 1 := by rw [← Subgroup.orderOf_coe, hz1, orderOf_one]
     omega

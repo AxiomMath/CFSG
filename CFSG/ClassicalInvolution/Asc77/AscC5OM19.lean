@@ -1,6 +1,7 @@
 module
 
 public import CFSG.ClassicalInvolution.Asc77.AscC5OM12
+import CFSG.Mathlib.Algebra.CharP.Invertible
 
 public section
 
@@ -75,7 +76,7 @@ theorem exists_unit_mul_self_mul [Finite F] (h2 : (2 : F) ≠ 0) {μ₁ μ₂ : 
     ∃ c : Fˣ, (c : F) * c * μ₂ = μ₁ := by
   classical
   let : Fintype F := Fintype.ofFinite F
-  have hF := C25W.Sp.ringChar_ne_two_of_two_ne_zero h2
+  have hF := LocalAnalysis.UniquenessCase.PartOne.Theorem82.SignedFacts.ringChar_ne_two h2
   have hq : IsSquare (μ₁ / μ₂) := by
     rw [FiniteField.isSquare_iff hF (div_ne_zero h₁ h₂), div_pow, pow_half_eq_neg_one hF h₁ hns₁,
       pow_half_eq_neg_one hF h₂ hns₂, div_self (by norm_num)]

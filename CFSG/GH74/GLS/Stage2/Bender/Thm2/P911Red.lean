@@ -4,6 +4,7 @@ public import CFSG.GH74.GLS.Stage2.Bender.Thm2.P911Lift
 public import CFSG.GH74.GLS.Stage2.Bender.Thm2.P911H2
 public import CFSG.GH74.GLS.Stage2.Bender.Thm2.L915Gen
 public import CFSG.GH74.GLS.Stage2.Bender.Thm2.P911Stmt
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
 
 public section
 
@@ -60,16 +61,6 @@ theorem map_J_eq_range_conj (J : Subgroup N) :
     refine ⟨⟨(a : N), Subgroup.le_normalizer a.2⟩, Subgroup.mem_subgroupOf.mpr a.2, ?_⟩
     exact actCenterQuot_of_mem a.2
 
-theorem zpowers_subgroupOf {K : Subgroup N} {z : N} (hz : z ∈ K) :
-    (Subgroup.zpowers z).subgroupOf K = Subgroup.zpowers (⟨z, hz⟩ : ↥K) := by
-  ext y
-  rw [Subgroup.mem_subgroupOf, Subgroup.mem_zpowers_iff, Subgroup.mem_zpowers_iff]
-  constructor
-  · rintro ⟨k, hk⟩
-    exact ⟨k, Subtype.ext (by simpa using hk)⟩
-  · rintro ⟨k, hk⟩
-    exact ⟨k, by simpa using congrArg Subtype.val hk⟩
-
 theorem hbar_eq {J V : Subgroup N} {z : N} (hVn : V ≤ normalizer (J : Set N))
     (hzn : z ∈ normalizer (J : Set N)) :
     hbar (↥J ⧸ Subgroup.center ↥J) ((V.subgroupOf (normalizer (J : Set N))).map (actCenterQuot J))
@@ -78,7 +69,7 @@ theorem hbar_eq {J V : Subgroup N} {z : N} (hVn : V ≤ normalizer (J : Set N))
   have hJn : J ≤ normalizer (J : Set N) := fun x hx => Subgroup.le_normalizer hx
   have hzp : Subgroup.zpowers z ≤ normalizer (J : Set N) := (Subgroup.zpowers_le).mpr hzn
   rw [Subgroup.subgroupOf_sup (sup_le hJn hVn) hzp, Subgroup.subgroupOf_sup hJn hVn,
-    zpowers_subgroupOf hzn, Subgroup.map_sup, Subgroup.map_sup, map_J_eq_range_conj,
+    main_subgroupOf_zpowers hzn, Subgroup.map_sup, Subgroup.map_sup, map_J_eq_range_conj,
     MonoidHom.map_zpowers]
   rfl
 

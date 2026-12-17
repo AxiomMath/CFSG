@@ -10,21 +10,6 @@ namespace CFSG.Quasithin.H11
 
 variable {F : Type} [Field F] [Finite F] [CharP F 2] {a : ℕ}
 
-theorem isCyclic_ringEquiv : IsCyclic (F ≃+* F) := by
-  have : Fintype F := Fintype.ofFinite F
-  let : Algebra (ZMod 2) F := ZMod.algebra F 2
-  let e : (F ≃+* F) ≃* (F ≃ₐ[ZMod 2] F) :=
-    { toFun := fun sigma => AlgEquiv.ofRingEquiv (f := sigma) (by
-        intro x
-        have h : (sigma.toRingHom.comp (algebraMap (ZMod 2) F) : ZMod 2 →+* F) =
-            algebraMap (ZMod 2) F := RingHom.ext_zmod _ _
-        exact DFunLike.congr_fun h x)
-      invFun := fun sigma => sigma.toRingEquiv
-      left_inv := by intro sigma; ext x; rfl
-      right_inv := by intro sigma; ext x; rfl
-      map_mul' := by intro sigma tau; ext x; rfl }
-  exact e.isCyclic.mpr inferInstance
-
 theorem eq_one_or_eq_sgEquiv (ha : 0 < a) (h : Nat.card F = 2 ^ (2 * a)) (ψ : F ≃+* F)
     (hψ : ψ * ψ = 1) : ψ = 1 ∨ ψ = sgEquiv a h := by
   classical

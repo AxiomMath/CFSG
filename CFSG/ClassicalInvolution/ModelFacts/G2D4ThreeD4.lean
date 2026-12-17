@@ -3,6 +3,7 @@ module
 public import CFSG.ClassicalInvolution.ModelFacts.G2D4Max
 public import CFSG.ClassicalInvolution.ModelFacts.G2D4G2NC
 public import CFSG.ClassicalInvolution.Balance.Q27D4Parts
+import CFSG.Mathlib.GroupTheory.IsPerfect
 
 public section
 
@@ -49,7 +50,7 @@ theorem exists_short_fund_trialityD4 (hp2 : p ≠ 2) {e : ℕ}
   · refine le_antisymm (Subgroup.commutator_le.mpr fun x hx y hy => ?_) ?_
     · exact Subgroup.mul_mem _ (Subgroup.mul_mem _ (Subgroup.mul_mem _ hx hy)
         (Subgroup.inv_mem _ hx)) (Subgroup.inv_mem _ hy)
-    · have h1 := ModelFacts.fundPerfect_range_le_commutator
+    · have h1 := range_le_commutator
         (CFSG.ClassicalInvolution.sl2_isPerfect h4S)
         (slShort (iterateFrobenius (GaloisField p (3 * e)) p e) hσ)
       exact h1

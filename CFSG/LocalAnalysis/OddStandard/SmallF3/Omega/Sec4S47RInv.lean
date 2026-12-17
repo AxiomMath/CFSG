@@ -67,7 +67,7 @@ theorem sec4S47R_exists_involution (h : Sec4FSetup t L S z A B φ) {y : G}
   have h₃ := sec4S47R_inv_cycle h hyN hρ hv (a := some 5) (b := some 6) (c := none)
     (by decide) (by decide) (by decide) (by decide) (by decide) (by decide) (by decide)
     (by decide) (by decide)
-  obtain ⟨e, ε, hvε⟩ := sec4S47R_comb v hτ h₁ h₂ h₃
+  obtain ⟨e, ε, hvε⟩ := sec4S47R_comb_aux v hτ h₁ h₂ h₃
   have hcoorde : sec4S47RCoord t φ v = sec4S47RCoord t φ (fun r => e * sec4S47RInd r) := by
     rw [sec4S47RCoord_eq_iff h]
     refine ⟨ε, fun r => ?_⟩

@@ -5,6 +5,9 @@ public import Certificates.Data.TitsAschbacherE32
 meta import Certificates.Data.TitsAschbacherE32
 import CFSG.Certificates.Kernel.Common.Harness
 public import Certificates.Certificate7050Base
+import CFSG.Init.Data.List.Basic
+import CFSG.Mathlib.Data.List.Basic
+import CFSG.Shared.Init.Data.List.Lemmas
 
 public section
 
@@ -31,42 +34,19 @@ open CertificateChecks.KernelSpor.Tits2268 CertificateChecks.KernelSporSch
 open Certificates.TitsAschbacherParrott Certificates.TitsAschbacherSecFour
 open Certificates.TitsAschbacherE32
 
-theorem strictB_app (y : Nat) (k : Nat → Bool) : strictB y k = k y := by
-  cases y <;> rfl
-
-theorem all_congr_mem {α : Type} {L : List α} {f g : α → Bool} (h : ∀ x ∈ L, f x = g x) :
-    L.all f = L.all g := by
-  induction L with
-  | nil => rfl
-  | cons a L ih =>
-    simp only [List.all_cons]
-    rw [h a (List.mem_cons_self ..), ih fun x hx => h x (List.mem_cons_of_mem _ hx)]
-
-theorem any_congr_mem {α : Type} {L : List α} {f g : α → Bool} (h : ∀ x ∈ L, f x = g x) :
-    L.any f = L.any g := by
-  induction L with
-  | nil => rfl
-  | cons a L ih =>
-    simp only [List.any_cons]
-    rw [h a (List.mem_cons_self ..), ih fun x hx => h x (List.mem_cons_of_mem _ hx)]
-
 theorem all_mapU {L : List Nat} (hL : ∀ x ∈ L, C x) {f : Array Nat → Bool} {g : Nat → Bool}
     (h : ∀ x, C x → f (unpack 1755 11 x) = g x) : (L.map (unpack 1755 11)).all f = L.all g := by
   rw [List.all_map]
-  exact all_congr_mem fun x hx => h x (hL x hx)
+  exact CFSG.all_eq_of fun x hx => h x (hL x hx)
 
 theorem any_mapU {L : List Nat} (hL : ∀ x ∈ L, C x) {f : Array Nat → Bool} {g : Nat → Bool}
     (h : ∀ x, C x → f (unpack 1755 11 x) = g x) : (L.map (unpack 1755 11)).any f = L.any g := by
   rw [List.any_map]
-  exact any_congr_mem fun x hx => h x (hL x hx)
+  exact CFSG.KTabPack.any_congr_mem fun x hx => h x (hL x hx)
 
 theorem getD_mapU {L : List Nat} {i : Nat} (h : i < L.length) :
     (L.map (unpack 1755 11)).getD i #[] = unpack 1755 11 (L.getD i 0) := by
   simp [List.getD_eq_getElem?_getD, List.getElem?_eq_getElem h]
-
-theorem getD_mem {L : List Nat} {i : Nat} (h : i < L.length) : L.getD i 0 ∈ L := by
-  rw [List.getD_eq_getElem?_getD, List.getElem?_eq_getElem h]
-  exact List.getElem_mem h
 
 theorem hW {w : List Nat} (hw : hLetters w = true) :
     hArr w = unpack 1755 11 (wP TitsH.S w) ∧ C (wP TitsH.S w) := by

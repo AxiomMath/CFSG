@@ -16,6 +16,7 @@ public import CFSG.LieType.SteinbergBRMulEquivCores
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenGlueB
 public import CFSG.Quasithin.Vol2.Ch10SecKGA318
 public import CFSG.RankThree.PartTwo.Sec3.TwoThreeStructure
+import CFSG.Shared.Open.Defs
 
 public section
 
@@ -54,7 +55,7 @@ theorem k_eq_one_of_pRank_gt_two (D : Data G) (V₀ V : Subgroup G) (h82 : F08.R
     {L : Subgroup G} (c : Ctx17_17 D V₀ V L) (h3L : 2 < CFSG.Open.pRank 3 L) :
     D.k = 1 :=
   Data.k_eq_one_of_isStronglyPEmbedded D
-    (h82 L ⟨c.mem_calC.1, c.mem_calC.2.1, h3L, Or.inl (s15_Three_qs_of_open c.mem_calC.2.2)⟩)
+    (h82 L ⟨c.mem_calC.1, c.mem_calC.2.1, h3L, Or.inl (E2.isQuasisimple_of_open c.mem_calC.2.2)⟩)
 
 theorem exists_inP11_of_three_rank_gt_two (D : Data G) (V₀ V : Subgroup G)
     (hKS1 : Inputs1719.K_SporadicThreePermutingLe (CFSG.Open.pRank 3 D.M))

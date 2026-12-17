@@ -2,6 +2,8 @@ module
 
 public import CFSG.GH74.Uniqueness.Lemma311
 public import CFSG.GH74.Uniqueness.Section5Basic
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement_3
 
 public section
 
@@ -69,7 +71,7 @@ theorem IsZStarIn.isZStar_subtype {X : Type} [Group X] [Finite X] {A : Subgroup 
   {β | ∃ ρ ∈ R, conjugate M ρ = β}
 
 theorem self_mem_omegaOrbit {X : Type} [Group X] (M R : Subgroup X) : M ∈ omegaOrbit M R :=
-  ⟨1, R.one_mem, conjugate_one M⟩
+  ⟨1, R.one_mem, ComponentClassification.LiteratureLocal.conjugate_one' M⟩
 
 theorem omegaOrbit_subset_omega {X : Type} [Group X] (M R : Subgroup X) :
     omegaOrbit M R ⊆ omega M :=
@@ -78,12 +80,12 @@ theorem omegaOrbit_subset_omega {X : Type} [Group X] (M R : Subgroup X) :
 theorem conjugate_mem_omegaOrbit {X : Type} [Group X] {M R : Subgroup X} {β : Subgroup X}
     (hβ : β ∈ omegaOrbit M R) {σ : X} (hσ : σ ∈ R) : conjugate β σ ∈ omegaOrbit M R := by
   obtain ⟨ρ, hρ, rfl⟩ := hβ
-  exact ⟨ρ * σ, R.mul_mem hρ hσ, (conjugate_conjugate M ρ σ).symm⟩
+  exact ⟨ρ * σ, R.mul_mem hρ hσ, (Quasithin.H13.A7.conjugate_conjugate_eq_conjugate_mul M ρ σ).symm⟩
 
 theorem exists_conjugate_eq_of_mem_omegaOrbit {X : Type} [Group X] {M R : Subgroup X}
     {β : Subgroup X} (hβ : β ∈ omegaOrbit M R) : ∃ σ ∈ R, conjugate β σ = M := by
   obtain ⟨ρ, hρ, rfl⟩ := hβ
-  exact ⟨ρ⁻¹, R.inv_mem hρ, by rw [conjugate_conjugate, mul_inv_cancel, conjugate_one]⟩
+  exact ⟨ρ⁻¹, R.inv_mem hρ, by rw [Quasithin.H13.A7.conjugate_conjugate_eq_conjugate_mul, mul_inv_cancel, ComponentClassification.LiteratureLocal.conjugate_one']⟩
 
 theorem lemma311_omega_of_map {X : Type} [Group X] [Finite X] {Z : Set X} {M : Subgroup X}
     (h : IsProductDisconnected Z M) {Hs : Subgroup X} {z : X}
@@ -99,7 +101,7 @@ theorem lemma311_omega_of_map {X : Type} [Group X] [Finite X] {Z : Set X} {M : S
       (∀ β ∈ omegaOrbit M R, ∀ γ ∈ omegaOrbit M R, β ≠ γ → ∀ x ∈ Hs, x ∈ β → x ∈ γ →
         ∀ δ ∈ omegaOrbit M R, x ∈ δ) ∧
       (∀ β ∈ omegaOrbit M R, β ≠ M → ∃ σ ∈ R, conjugate M (σ⁻¹ * z * σ) = β) := by
-  have hzz : z * z = 1 := mul_self_of_orderOf_eq_two hz2
+  have hzz : z * z = 1 := mul_self_eq_one_of_orderOf_eq_two hz2
   have hzi : z⁻¹ = z := inv_eq_of_mul_eq_one_right hzz
   have hzH2 : orderOf (⟨z, hzH⟩ : ↥Hs) = 2 := by
     rw [← hz2]
@@ -178,11 +180,11 @@ theorem lemma311_omega_of_map {X : Type} [Group X] [Finite X] {Z : Set X} {M : S
       exact hβM ha
     obtain ⟨τ, hτ, hτ2, hτa, -⟩ := hswap a (MulAction.mem_orbit_self a) ψ hψ (Ne.symm hψa)
     obtain ⟨σ, hσ, hστ⟩ := exists_conj_of_involution_mem_sup (G := ↥Hs) (R := R)
-      (z := (⟨z, hzH⟩ : ↥Hs)) (t := τ) (mul_self_of_orderOf_eq_two hzH2) hzR hRodd hinvR hτ hτ2
+      (z := (⟨z, hzH⟩ : ↥Hs)) (t := τ) (mul_self_eq_one_of_orderOf_eq_two hzH2) hzR hRodd hinvR hτ hτ2
     refine ⟨(σ : X), ⟨σ, hσ, rfl⟩, ?_⟩
     have e1 : (σ : X)⁻¹ * z * σ = (τ : X) := congrArg Subtype.val hστ
     have hτinv : (τ : X)⁻¹ = (τ : X) :=
-      congrArg Subtype.val (inv_eq_of_mul_eq_one_right (mul_self_of_orderOf_eq_two hτ2))
+      congrArg Subtype.val (inv_eq_of_mul_eq_one_right (mul_self_eq_one_of_orderOf_eq_two hτ2))
     have := hΦsmul τ a
     rw [ha, hτa, hτinv] at this
     rw [e1, this]

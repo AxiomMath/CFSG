@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.SeitzReduction.OmegaPilotEightCommField
 public import CFSG.LinearAlgebra.UnitaryInvolutionIndex.CentralExtension
+import CFSG.Shared.Mathlib.LinearAlgebra.Projectivization.PSL.PSL2
 
 public section
 
@@ -119,7 +120,7 @@ theorem fork_simple_and_torus
   have h2eq : U₂ = C₀.lift (forkBlock F 2 ∅) := minusNode_of_eq C₀ (j := 2) rfl
   obtain ⟨ψ⟩ := nonempty_mulEquiv_lift_forkBlock C₀ (by omega) hF9 (by omega : 1 ≤ 2) ∅
   rw [← h2eq] at ψ
-  have := LinearPilot.isSimpleGroup_specialLinearGroup_two (K := F) hF4
+  have := LocalAnalysis.EvenBN.Common.sl2_isSimpleGroup_of_charTwo (k := F) hF4
   have hU2simple : IsSimpleGroup U₂ := ψ.symm.isSimpleGroup
   have hU2perf : Group.IsPerfect U₂ := Subgroup.isPerfect_iff.mpr (commutator_minusNode C₀ 2)
   have hU2s : ∀ N : Subgroup U₂, N.Normal → N = ⊥ ∨ N = ⊤ := fun N hN => by

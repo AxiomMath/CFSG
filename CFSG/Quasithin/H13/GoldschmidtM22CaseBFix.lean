@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Quasithin.H13.GoldschmidtM22CaseBSetup
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
 
 public section
 
@@ -15,12 +16,12 @@ theorem exists_comm_of_card_le {V : Subgroup G} (hV : IsElemAbelian 2 V) {u : G}
     (hcard : Nat.card ↥(V ⊓ Subgroup.centralizer ({u} : Set G)) ^ 2 ≤ Nat.card V) :
     ∀ x ∈ V ⊓ Subgroup.centralizer ({u} : Set G), ∃ v ∈ V, x = v * u * v⁻¹ * u⁻¹ := by
   have hcomm : ∀ x ∈ V, ∀ y ∈ V, x * y = y * x := fun x hx y hy =>
-    B2F.isElemAbelian_comm hV hx hy
+    LocalAnalysis.RankThreeTheoremC.parity_comm hV hx hy
   have hinv : ∀ x ∈ V, x⁻¹ = x := fun x hx =>
     inv_eq_of_mul_eq_one_right (by rw [← pow_two]; exact hV.2 x hx)
   have hmem : ∀ v ∈ V, v * u * v⁻¹ * u⁻¹ ∈ V := by
     intro v hv
-    have : u * v⁻¹ * u⁻¹ ∈ V := conj_mem hu (V.inv_mem hv)
+    have : u * v⁻¹ * u⁻¹ ∈ V := conj_mem_of_mem_normalizer' hu (V.inv_mem hv)
     simpa [mul_assoc] using V.mul_mem hv this
   let f : ↥V →* ↥V := MonoidHom.mk' (fun v => ⟨v * u * v⁻¹ * u⁻¹, hmem v v.2⟩) (by
     intro v w
@@ -56,7 +57,7 @@ theorem exists_comm_of_card_le {V : Subgroup G} (hV : IsElemAbelian 2 V) {u : G}
     rintro _ ⟨v, rfl⟩
     rw [Subgroup.mem_subgroupOf, Subgroup.mem_inf, Subgroup.mem_centralizer_singleton_iff]
     refine ⟨(f v).2, ?_⟩
-    have hp : u * (v : G) * u⁻¹ ∈ V := conj_mem hu v.2
+    have hp : u * (v : G) * u⁻¹ ∈ V := conj_mem_of_mem_normalizer' hu v.2
     have hu1 : u⁻¹ * u⁻¹ = 1 := by rw [← mul_inv_rev, hu2, inv_one]
     have hz : u * ((v : G) * u * (v : G)⁻¹ * u⁻¹) * u⁻¹ = (v : G) * u * (v : G)⁻¹ * u⁻¹ := by
       have e1 : u * ((v : G) * u * (v : G)⁻¹ * u⁻¹) * u⁻¹ = (u * (v : G) * u⁻¹) * (v : G)⁻¹ := by
@@ -116,7 +117,7 @@ theorem card_inf_centralizer_le_four {u : G} (hu : u ∈ Subgroup.normalizer (V 
   have hne : autI hV (Subgroup.zpowers u) ≠ ⊥ :=
     fun h => hu1 ((autI_eq_bot_iff hV hAN).mp h (Subgroup.mem_zpowers u))
   have hp : IsPGroup 2 (autI hV (Subgroup.zpowers u)) :=
-    isPGroup_of_isElemAbelian2 (isElemAbelian2_autI hV hA hAN)
+    IsElemAbelian2.isPGroup (isElemAbelian2_autI hV hA hAN)
   have h1 := mParam_le_rkIdx_fixV hle hp hne
   have h2 : mParam (autI hV M) = 2 := ((c.hl.h6110 G T M L V 2 c.h.toHyp611Nat).2.1 hV).2
   rw [h2] at h1

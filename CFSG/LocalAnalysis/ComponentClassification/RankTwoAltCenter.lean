@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.ComponentClassification.RankTwoAltStructure
 public import CFSG.Alternating.Multipliers.Main
 public import CFSG.Permutation.Embedding
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -15,17 +16,6 @@ open Equiv Equiv.Perm Subgroup CFSG.Open CFSG.ABGLocalTools
   CFSG.ProperTwoGeneratedCore.LocalCriterionClassFreeAffineHull
   CFSG.RankThree.PerfectCover CFSG.Alternating.Multipliers
 open scoped commutatorElement
-
-theorem commutatorElement_mul_central {Y : Type*} [Group Y] {a b z w : Y} (hz : z ∈ center Y)
-    (hw : w ∈ center Y) : ⁅a * z, b * w⁆ = ⁅a, b⁆ := by
-  have hz' : ∀ x : Y, z * x * z⁻¹ = x := fun x => by
-    rw [← mem_center_iff.1 hz x, mul_inv_cancel_right]
-  have hw' : ∀ x : Y, w * x * w⁻¹ = x := fun x => by
-    rw [← mem_center_iff.1 hw x, mul_inv_cancel_right]
-  calc ⁅a * z, b * w⁆ = a * (z * (b * w) * z⁻¹) * a⁻¹ * w⁻¹ * b⁻¹ := by
-        simp only [commutatorElement_def]; group
-    _ = a * b * (w * a⁻¹ * w⁻¹) * b⁻¹ := by rw [hz']; group
-    _ = ⁅a, b⁆ := by rw [hw', commutatorElement_def]
 
 export CFSG.Permutation (viaEmbeddingHom_swap)
 
@@ -49,7 +39,7 @@ theorem spin_commutator_ne_one {m : ℕ} {a b c d : Fin (m + 2)} (hab : a ≠ b)
   have h1 : ⁅(x : Spin.H (m + 2)), (y : Spin.H (m + 2))⁆ = ⁅d₁, d₂⁆ := by
     rw [show (x : Spin.H (m + 2)) = d₁ * (d₁⁻¹ * x) by group,
       show (y : Spin.H (m + 2)) = d₂ * (d₂⁻¹ * y) by group,
-      commutatorElement_mul_central (hz _ _ hx') (hz _ _ hy')]
+      commutatorElement_mul_center (hz _ _ hx') (hz _ _ hy')]
   have h2 : ((⁅d₁, d₂⁆ : Spin.H (m + 2)) : Spin.monomial (m + 2)) = Spin.negOne := by
     have := Spin.commutator_dd hab hac had hbc hbd hcd
     simpa [commutatorElement_def, d₁, d₂] using this
@@ -120,7 +110,7 @@ theorem mul_ne_mul_of_card_ker_eq_two {P : Type} [Group P] [Group.IsPerfect P] {
     rw [MonoidHom.mem_ker, map_mul, map_inv, hu, inv_mul_cancel]
   have h1 : ⁅uP xU, uP yU⁆ = 1 := by
     rw [show uP xU = x * (x⁻¹ * uP xU) by group, show uP yU = y * (y⁻¹ * uP yU) by group,
-      commutatorElement_mul_central (hcen xU x (by rw [hcP, hxU]))
+      commutatorElement_mul_center (hcen xU x (by rw [hcP, hxU]))
         (hcen yU y (by rw [hcP, hyU])), commutatorElement_def, hxy]
     group
   have h3 : f ⟨⁅xU, yU⁆, hmem⟩ = f 1 := by

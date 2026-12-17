@@ -5,6 +5,7 @@ import CFSG.LocalAnalysis.RankThreeTheoremC.GL83Generic4_9End2
 import CFSG.LocalAnalysis.RankThreeTheoremC.ObstructionElements
 import CFSG.LocalAnalysis.RankThreeUC.TheoremDClauseCCore
 import CFSG.LocalAnalysis.SignalizerFunctor.NormalizedSylowContainment
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -39,7 +40,7 @@ theorem gen49e_inf_le {p : ℕ} [Fact p.Prime] (hp : p ≠ 2) {M T R : Subgroup 
     refine le_normalizer_iff.mpr fun r hr w hw => ⟨le_normalizer_iff.mp hRT r hr w hw.1, ?_⟩
     exact H.mul_mem (H.mul_mem (hRY hr) hw.2) (H.inv_mem (hRY hr))
   have hYD : Y ≤ D := gen49e_le_primeCore le_normalizer le_rfl
-    (gen49e_coprime_card_two Fact.out hp hY2)
+    (coprime_card_of_isPGroup_two Fact.out hp hY2)
   have hxH : x ∈ H := hRY hxR
   have hcomm : ∀ w ∈ W, ∀ k ∈ X, k * w * k⁻¹ * w⁻¹ ∈ D :=
     gen49e_commutator_mem hHD hXn hxH hXc hWH
@@ -48,7 +49,7 @@ theorem gen49e_inf_le {p : ℕ} [Fact p.Prime] (hp : p ≠ 2) {M T R : Subgroup 
   have hXN : X ≤ normalizer (N : Set G) := gen49e_le_normalizer_sup hHD hXH hcomm
   have hNcop : Nat.Coprime p (Nat.card N) :=
     CFSG.LocalAnalysis.RankThreeUC.coprime_card_sup_of_le_normalizer hWD hDcop
-      (gen49e_coprime_card_two Fact.out hp hW2)
+      (coprime_card_of_isPGroup_two Fact.out hp hW2)
   have hRN : R ≤ normalizer (N : Set G) :=
     (le_inf (hRY.trans hHD) hRW).trans (inf_normalizer_le_normalizer_sup D W)
   have hNM : N ≤ M := sup_le hDM hWM

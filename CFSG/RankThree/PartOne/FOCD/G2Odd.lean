@@ -9,6 +9,8 @@ import CFSG.RankThree.PartOne.K128.G2Syl
 import CFSG.RankThree.PartOne.S11c.OddG2Plane
 import CFSG.LocalAnalysis.QuasithinUnique.Unconstrained.L2_5_19IdentLieG2
 public import CFSG.RankThree.PartOne.FOCD.PRank
+import CFSG.Mathlib.GroupTheory.IsSubnormal
+import CFSG.Shared.LieType.Steinberg.G2.Perfect
 
 public section
 
@@ -18,7 +20,6 @@ open Subgroup CFSG CFSG.Blueprint CFSG.Blueprint.Chevalley CFSG.LieType.Chevalle
 open CFSG.RankThree.PartOne CFSG.RankThree.PartOne.FOC
 open CFSG.RankThree.PartOne.Sec66T (innerAut)
 
-open CFSG.QuasithinUnique.Id2519 (isSimpleGroup_adjointGroup_g2)
 
 open CFSG.Assembly.LowTwoRank (StatedLieAdmissible)
 
@@ -53,7 +54,7 @@ theorem pRankLeTwo_G2_odd (hK : Odd (Nat.card K)) (hp : p.Prime) (hp5 : 5 ≤ p)
 
 theorem innerCompN_G2_odd (hK : Odd (Nat.card K)) (hp : p.Prime) (hp5 : 5 ≤ p)
     (hq : 3 ≤ Nat.card K) (hpq : ¬ p ∣ Nat.card K) : InnerCompN p (adjointGroup .G2 K) := by
-  have := isSimpleGroup_adjointGroup_g2 hq
+  have := Quasithin.H13.isSimpleGroup_adjointGroup_G2 hq
   exact innerCompN_of_rank' hp (pRankLeTwo_G2_odd hK hp hp5 (by omega) hpq)
     fun b hb1 hbp E hE => compGoodZAt_G2_odd hK hp hp5 (by omega) hpq b hb1 hbp E hE
 
@@ -116,7 +117,7 @@ theorem fieldInnerIdx_G2_odd (q : PrimePower) (hq2 : q.p ≠ 2) (hq1 : q.exponen
   ·
     subst hpq
     have hLie : LieModel T .G2 0 q.p q.exponent := Or.inr (Or.inl ⟨rfl, by decide, hmod⟩)
-    exact fieldInnerT_of_comp (center_eq_bot_of_nonab hs hnab)
+    exact fieldInnerT_of_comp (center_eq_bot_of_simple' hs hnab)
       (defInnerComponent_of_certs T .G2 0 q.exponent q.p hp hp5 hadm hs hLie)
       (defOuterComponent_of_certs T .G2 0 q.exponent q.p hp hp5 hadm hs hLie)
   · rw [hq1] at hmod

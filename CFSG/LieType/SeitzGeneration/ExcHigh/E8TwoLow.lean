@@ -6,6 +6,9 @@ public import CFSG.LieType.SeitzGeneration.ExcHigh.SpinSingular
 public import CFSG.LieType.SeitzGeneration.ExcHigh.E8SylowSeven
 public import CFSG.LieType.SeitzGeneration.ExcHigh.NativeCond
 public import CFSG.ClassicalInvolution.RouteD.GapsFrMain
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.Topology.EMetricSpace.PairReduction
 
 public noncomputable section
 
@@ -159,7 +162,7 @@ theorem weakCT_param_top {t : StatedLieTag} {n p f : ℕ}
     · exact Subgroup.subset_closure (Set.mem_iUnion.2 ⟨k, Or.inl ⟨c, rfl⟩⟩)
     · exact Subgroup.subset_closure (Set.mem_iUnion.2 ⟨k, Or.inr ⟨c, rfl⟩⟩)
   have hnt : ∃ k c, ρ k (tv 0 1 c) ≠ 1 := ⟨k₀, 1, fun h =>
-    tv_zero_one_one_ne_one ((hρ k₀).1 (h.trans (map_one _).symm))⟩
+    ClassicalInvolution.WeakCT.tv01_ne_one ((hρ k₀).1 (h.trans (map_one _).symm))⟩
   obtain ⟨Ψ, hΨu, hΨv, hsurj, hker, -, -, -⟩ :=
     exists_surjective_of_simplyLacedFrame hCT hL hD hfr hgen' hnt
   refine ⟨Ψ, hsurj, hker, hΨu, hΨv, fun k => ?_⟩
@@ -210,7 +213,7 @@ theorem weakCT_param {t : StatedLieTag} {n p f : ℕ}
       exact ⟨A, Subtype.ext hA⟩
   obtain ⟨Ψ', hsurj, hker, hu, hv, hblk⟩ := weakCT_param_top hCT hL hD k₀ (X := Gs)
     (U := fun k => (U k).subgroupOf Gs)
-    (ClassicalInvolution.Models.SymplecticPairs.iSup_subgroupOf_eq_top U)
+    (iSup_subgroupOf_self U)
     (fun i j hne hij hji u hu v hv => Subtype.ext (hcomm i j hne hij hji u.1 hu v.1 hv))
     (ρ := fun k => (ρ k).codRestrict Gs fun A => hρle k ⟨A, rfl⟩) hρ'
     (fun i j hij => by
@@ -465,7 +468,7 @@ theorem map_longSL2_le_of_word
         Subgroup.map_mono hle
     _ = ((CurtisTits.rankOne (Spin.plusDatum 8 K hn3).rootGroup k₀).map Ψ).map
           (MulAut.conj (Ψ ((ω.map (Spin.weylD K hn3)).prod))).toMonoidHom :=
-        map_conj_map Ψ _ _
+        k330c_map_conj_map Ψ _ _
     _ = (rootPairE8 K c).map (MulAut.conj (weylWordElt .E8 K (ω.map e8D8Node))).toMonoidHom := by
         rw [hrank k₀, hchain, hΨz]
     _ = rootPairE8 K β := by
@@ -611,15 +614,6 @@ theorem not_dvd_card_of_dvd_add_one {p : ℕ} (hp : p.Prime) (hpq : p ∣ Nat.ca
   intro hd
   have h1 : p ∣ 1 := (Nat.dvd_add_right hd).mp hpq
   exact hp.one_lt.ne' (Nat.dvd_one.mp h1)
-
-theorem not_dvd_pred_of_dvd_add_one {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2)
-    (hpq : p ∣ Nat.card K + 1) : ¬ p ∣ Nat.card K - 1 := by
-  intro hd
-  have hq1 : 1 ≤ Nat.card K := Nat.card_pos
-  have h3 : p ∣ (Nat.card K + 1) - (Nat.card K - 1) := Nat.dvd_sub hpq hd
-  have e : (Nat.card K + 1) - (Nat.card K - 1) = 2 := by omega
-  rw [e] at h3
-  exact hp2 ((Nat.prime_dvd_prime_iff_eq hp Nat.prime_two).1 h3)
 
 theorem odd_card_of_seven_dvd_add_one (hpq : 7 ∣ Nat.card K + 1) : Odd (Nat.card K) := by
   by_contra hodd
@@ -778,7 +772,7 @@ theorem e8_conj_into_frame_seven (hpq : 7 ∣ Nat.card K + 1)
   have hodd := odd_card_of_seven_dvd_add_one hpq
   have hord := orderOf_eq_two_of_dvd_add_one hp7 (by norm_num) hpq
   have hpK : ¬ 7 ∣ Nat.card K := not_dvd_card_of_dvd_add_one hp7 hpq
-  have hpq1 := not_dvd_pred_of_dvd_add_one hp7 (by norm_num) hpq
+  have hpq1 := not_dvd_card_sub_one hp7 (by norm_num) hpq
   have : Fintype K := Fintype.ofFinite K
   obtain ⟨m, hℓ, hm⟩ := FiniteField.card K (ringChar K)
   have hK : Nat.card K = ringChar K ^ (m : ℕ) := by rw [Nat.card_eq_fintype_card]; exact hm
@@ -822,7 +816,7 @@ theorem e8_conj_into_frame_seven (hpq : 7 ∣ Nat.card K + 1)
     rw [← hEc]
     exact Nat.card_congr (Subgroup.subgroupOfEquivOfLe hE_le).toEquiv
   have hcardE' : Nat.card E' = 7 ^ 2 := by
-    rw [← card_map_eq_of_disjoint_ker Ψ' hdisE', hmapE', hcardE1]
+    rw [← card_map_of_disjoint_ker Ψ' hdisE', hmapE', hcardE1]
   have hlift : ∀ ε ∈ E, ∃ e ∈ E', Ψ e = ε := by
     intro ε hε
     have : (⟨ε, hE_le hε⟩ : Ψ.range) ∈ E1 := hε
@@ -859,7 +853,7 @@ theorem e8_conj_into_frame_seven (hpq : 7 ∣ Nat.card K + 1)
     refine normalizesRGroup_of_map_conj g ⟨U.map Ψ, hV0, hUp.map Ψ, ?_⟩
     rintro ε hε
     obtain ⟨e, he, rfl⟩ := hlift ε hε
-    rw [← map_conj_map Ψ e U, hUn e he]
+    rw [← k330c_map_conj_map Ψ e U, hUn e he]
   obtain ⟨x, hx⟩ := exists_spin_conj_frameGroup hodd hn3 (k := 4) (by norm_num) ιstd hp7
     (by norm_num) hpl hord E' hE'ea.2 hcardE' hNS
   refine ⟨Ψ x * g, ?_⟩

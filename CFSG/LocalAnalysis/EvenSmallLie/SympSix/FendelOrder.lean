@@ -3,6 +3,9 @@ module
 public import CFSG.LocalAnalysis.EvenSmallLie.SympSix.FendelCo3
 import CFSG.Quasithin.Recognition.F4Fusion
 import CFSG.Sporadic.Co3
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
+import CFSG.Shared.Sporadic.Co3
 
 public noncomputable section
 
@@ -44,10 +47,6 @@ theorem fendelTheta0_t :
   apply Subtype.ext
   rw [fendelTheta0_coe, co3TtM_coe]
   rfl
-
-theorem co3P_isSimpleGroup
-    : IsSimpleGroup co3P :=
-  @MulEquiv.isSimpleGroup _ _ _ _ CFSG.Sporadic.Co3.isSimpleGroup_Co3 co3PermEquiv.symm
 
 theorem fendel_co3_fusion
     (x : co3M) (hx : orderOf x = 2) :
@@ -94,21 +93,6 @@ theorem co3Kappa1G_z
   rw [← h1]
   apply Subtype.ext
   rw [co3Kappa1G_coe, fendelK1G_coe, fendelZM1]
-
-theorem fendel_eq_of_card_two {Q : Type*} [Group Q] (hQ : Nat.card Q = 2) {x y : Q} (hx : x ≠ 1)
-    (hy : y ≠ 1) : x = y := by
-  have : Finite Q := Nat.finite_of_card_ne_zero (by rw [hQ]; norm_num)
-  by_contra hxy
-  have h3 : 3 ≤ Nat.card Q := by
-    classical
-    have : Fintype Q := Fintype.ofFinite Q
-    rw [Nat.card_eq_fintype_card]
-    have hs : ({1, x, y} : Finset Q).card = 3 := by
-      rw [Finset.card_insert_of_notMem (by simp [Ne.symm hx, Ne.symm hy]),
-        Finset.card_pair hxy]
-    rw [← hs]
-    exact Finset.card_le_univ _
-  omega
 
 section Iso
 
@@ -199,7 +183,7 @@ theorem fendel_H_iso
       exact co3Tt_not_mem_L (mem_subgroupOf.1 h)
     have he2 : e2 (QuotientGroup.mk' B (fendelT1 θ co3TtM)) =
         QuotientGroup.mk' co3L1 co3TtM1 :=
-      fendel_eq_of_card_two hcardL2 (by rwa [Ne, MulEquiv.map_eq_one_iff]) hnL
+      eq_of_ne_one_of_card_two hcardL2 (by rwa [Ne, MulEquiv.map_eq_one_iff]) hnL
     rw [MulEquiv.ofBijective_apply, MulEquiv.ofBijective_apply, hpH, hpM, MonoidHom.prod_apply,
       MonoidHom.prod_apply]
     refine Prod.ext ?_ ?_

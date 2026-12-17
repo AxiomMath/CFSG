@@ -53,7 +53,7 @@ theorem conj_eq_or_of_mem_omegaOne
   have ht2 : t * t = 1 := by rw [← pow_two, ← hto, pow_orderOf_eq_one]
   obtain ⟨z, hz, -, hΩ, -, -⟩ := h59 G L t S T hset
   have hzΩ : z ∈ omegaOne (S ⊓ coreActionKernel L) := by
-    rw [hΩ]; exact mem_sup_right (mem_zpowers z)
+    rw [hΩ]; exact Subgroup.mem_sup_right (mem_zpowers z)
   have hzS : z ∈ S := (mem_inf.mp (omegaOne_le _ hzΩ)).1
   have hz2 : z * z = 1 := by rw [← pow_two, ← hz, pow_orderOf_eq_one]
   have htz : t * z = z * t := (hZS z hzS).symm

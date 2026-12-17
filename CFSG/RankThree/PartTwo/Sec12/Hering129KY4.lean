@@ -5,6 +5,7 @@ public import CFSG.RankThree.PartTwo.Sec12.Hering129KYa
 public import CFSG.RankThree.PartTwo.Sec12.Hering129KYb
 public import CFSG.HardMathSupport.Timmesfeld.CrossChar.LinearPlane
 public import CFSG.RankThree.PartTwo.Sec12.Hering129HEnd
+import CFSG.TauCeti.GroupTheory.SpecificGroups.CFSG.Index
 
 public section
 
@@ -105,10 +106,6 @@ theorem primePower_eq_cube {r q : TauCeti.PrimePower} (h : r.card = q.card ^ 3) 
   simp only [TauCeti.PrimePower.card_def]
   rw [← pow_mul, mul_comm]
 
-theorem two_le_card_primePower (r : TauCeti.PrimePower) : 2 ≤ r.card := by
-  rw [TauCeti.PrimePower.card_def]
-  exact r.prime_p.two_le.trans (Nat.le_self_pow r.exponent_pos.ne' _)
-
 end PrimePowers
 
 section Table
@@ -133,8 +130,8 @@ theorem typ129_of_lie_table {K Y : Subgroup G} {q r : TauCeti.PrimePower} {δ δ
     (hs : q.card ^ δ = r.card ^ δ' ∨ (q.card ^ δ = 4 ∧ r.card ^ δ' = 5) ∨
       (q.card ^ δ = 5 ∧ r.card ^ δ' = 4)) :
     Typ129I K Y ∨ Typ129II K Y ∨ Typ129IV q Y := by
-  have hq2 := two_le_card_primePower q
-  have hr2 := two_le_card_primePower r
+  have hq2 := card_ge_two q
+  have hr2 := card_ge_two r
   have hq8 : 2 ^ 3 ≤ q.card ^ 3 := Nat.pow_le_pow_left hq2 3
   have hr8 : 2 ^ 3 ≤ r.card ^ 3 := Nat.pow_le_pow_left hr2 3
   rcases hGK with ⟨hδ, hK2⟩ | ⟨hδ, hK3, ⟨eK⟩⟩ <;>

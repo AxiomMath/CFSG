@@ -7,11 +7,11 @@ public import CFSG.Sporadic.J2
 public import CFSG.RankThree.Coprime.SmallPrimeTorsionQuotient
 public import CFSG.LocalAnalysis.RankThreeUC.ProofSupport.ClauseBFaithfulData
 public import CFSG.GroupTheory.SteinbergBKOddMetacyclicTorsion
-public import Certificates.Certificate3139
 public import Certificates.Certificate8020
 public import CFSG.LocalAnalysis.RankThreeUC.ModuleRanks
 public import CFSG.LocalAnalysis.RankThreeUC.Notation
 public import CFSG.RankThree.OrthogonalInvolutions.SuzukiTypes
+import CFSG.Shared.Certificates.Kernel.LocalQT.SR.J2Local
 
 public section
 
@@ -63,7 +63,7 @@ theorem sylowCenterLeOmegaComm_J2 :
     SylowCenterLeOmegaComm CFSG.Blueprint.NativeSporadic.J2 := by
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
   obtain ⟨x, y, -, hx3, hy3, -, -, -, hcardP, -, -, -⟩ :=
-    CFSG.SectionRank.J2_sylow3_cubic_witness
+    CertificateChecks.KernelLocalQT.j2_sylow3
   let P : Subgroup CFSG.Blueprint.NativeSporadic.J2 :=
     Subgroup.closure ({x, y} : Set CFSG.Blueprint.NativeSporadic.J2)
   have hPcard : Nat.card P = 3 ^ 3 := hcardP

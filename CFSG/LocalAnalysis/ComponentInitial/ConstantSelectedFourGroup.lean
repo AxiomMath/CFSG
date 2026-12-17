@@ -2,6 +2,9 @@ module
 
 public import CFSG.LocalAnalysis.ComponentInitial.RefinedOddCoreSelection
 public import CFSG.LocalAnalysis.ComponentInitial.SplitCentralSecondDiagonal
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.GroupTheory.ElementaryAbelianTransport
+import CFSG.Shared.LocalAnalysis.SectionRank.SQT
 
 public section
 
@@ -18,19 +21,14 @@ theorem pRank_coe_le_of_pRank_le [Finite G] {J : Subgroup G} {r : ℕ}
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   refine pRank_le_of_forall_card_le one_lt_two fun E hE => ?_
   have hE' : IsElemAbelian 2 (E.map J.subtype) :=
-    isElemAbelian_map (isElemAbelian_iff_isElementaryAbelian.mpr hE) _
+    isElemAbelian_map (Open.isElemAbelian_iff_isElementaryAbelian.mpr hE) _
   rw [← card_map_of_injective J.subtype_injective]
   exact (card_le_pow_pRank_of_le (map_subtype_le E) hE').trans (Nat.pow_le_pow_right two_pos hr)
-
-theorem coe_mem_centralizer_of_mem_center {J : Subgroup G} {z : J} (hz : z ∈ center J) :
-    (z : G) ∈ centralizer (J : Set G) :=
-  Subgroup.mem_centralizer_iff.2 fun y hy =>
-    congrArg Subtype.val (Subgroup.mem_center_iff.1 hz ⟨y, hy⟩)
 
 theorem card_le_two_of_lt_four [Finite G] {E : Subgroup G} (hE : IsElemAbelian 2 E)
     (h4 : Nat.card E < 4) : Nat.card E ≤ 2 := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  obtain ⟨k, hk⟩ := (isPGroup_of_isElemAbelian hE).exists_card_eq
+  obtain ⟨k, hk⟩ := (Open.IsElemAbelian.isPGroup hE).exists_card_eq
   rw [hk] at h4 ⊢
   rcases k with _ | _ | k
   · norm_num
@@ -64,7 +62,7 @@ theorem rank_one_selected_quaternion {C : CFSG.Assembly.GroupProp}
   obtain ⟨-, ⟨z, hz, hzuniq⟩, hzcent, hquat⟩ := quasisimple_rank_one_unique_central_involution
     ((AssemblyBPredicates.isQuasisimple_iff_native J).1 hJ.2.2) (pRank_coe_le_of_pRank_le hr)
   have hz' : orderOf (z : G) = 2 := by rw [Subgroup.orderOf_coe]; exact hz
-  have hzC : (z : G) ∈ centralizer (J : Set G) := coe_mem_centralizer_of_mem_center (hzcent z hz)
+  have hzC : (z : G) ∈ centralizer (J : Set G) := Goldschmidt.coe_mem_centralizer_of_mem_center (hzcent z hz)
   have hzA : (z : G) ∈ A := hcent z z.2 hzC hz'
   have hz1 : (z : G) ≠ 1 := fun h => by rw [h, orderOf_one] at hz'; exact absurd hz' (by norm_num)
   obtain ⟨L, hL, -, hLJ | ⟨hLa, -, hiso, -, ⟨δ, hδ, -, hodd⟩, -, hL1⟩⟩ := hcases z hzA hz1
@@ -77,7 +75,7 @@ theorem rank_one_selected_quaternion {C : CFSG.Assembly.GroupProp}
       ((AssemblyBPredicates.isQuasisimple_iff_native L).1 hL.2.2)
       (pRank_coe_le_of_pRank_le hL1.le)
     have hc' : orderOf (c : G) = 2 := by rw [Subgroup.orderOf_coe]; exact hc
-    have hcC : (c : G) ∈ centralizer (L : Set G) := coe_mem_centralizer_of_mem_center (hccent c hc)
+    have hcC : (c : G) ∈ centralizer (L : Set G) := Goldschmidt.coe_mem_centralizer_of_mem_center (hccent c hc)
     have hc2 : c ^ 2 = 1 := hc ▸ pow_orderOf_eq_one c
     have hδc : orderOf (δ c) = 2 := by
       refine orderOf_eq_prime (by rw [← map_pow, hc2, map_one]) fun h1 => ?_

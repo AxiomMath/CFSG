@@ -111,27 +111,6 @@ theorem eq_one_of_central {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) (ψ : ↥J �
 
 end Surj
 
-theorem perm_central_eq_one {n : ℕ} (hn : 3 ≤ n) (z : Equiv.Perm (Fin n))
-    (hz : ∀ w : Equiv.Perm (Fin n), w * z = z * w) : z = 1 := by
-  refine Equiv.ext fun i => ?_
-  by_contra hne
-  have hzi : z i ≠ i := fun h => hne (by simpa using h)
-  obtain ⟨k, hki, hkz⟩ : ∃ k : Fin n, k ≠ i ∧ k ≠ z i := by
-    by_contra hall
-    push Not at hall
-    have : Finset.univ ⊆ ({i, z i} : Finset (Fin n)) := fun k _ => by
-      by_cases hk : k = i
-      · simp [hk]
-      · simp [hall k hk]
-    have h2 := Finset.card_le_card this
-    rw [Finset.card_univ, Fintype.card_fin] at h2
-    have := Finset.card_le_two (a := i) (b := z i)
-    omega
-  have h1 := congrArg (fun f : Equiv.Perm (Fin n) => f i) (hz (Equiv.swap i k))
-  simp only [Equiv.Perm.mul_apply] at h1
-  rw [Equiv.swap_apply_left, Equiv.swap_apply_of_ne_of_ne hzi hkz.symm] at h1
-  exact hki (z.injective h1).symm
-
 theorem perm_mem_alternatingGroup_of_odd {n p k : ℕ} (hp : p.Prime) (hp2 : p ≠ 2)
     (σ : Equiv.Perm (Fin n)) (hσ : σ ^ p ^ k = 1) : σ ∈ alternatingGroup (Fin n) := by
   rw [Equiv.Perm.mem_alternatingGroup]

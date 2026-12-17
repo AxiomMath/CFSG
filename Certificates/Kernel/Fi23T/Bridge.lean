@@ -4,6 +4,7 @@ public import Certificates.Kernel.Fi23T.Spec
 public import Certificates.Kernel.Fi23T.Lists
 public import Certificates.Kernel.Fi23C.Group
 public import Certificates.Kernel.Fi23T.Graph
+import CFSG.Mathlib.Algebra.Group.End
 
 public section
 
@@ -37,13 +38,13 @@ theorem smul_eq_of_maps {g : Equiv.Perm (Fin 31671)} {T : Finset (Fin 31671)}
 theorem card_filter_maps (g : Equiv.Perm (Fin 31671)) (T : Finset (Fin 31671)) :
     (T.filter fun x => g x ∈ T).card = (g • T ∩ T).card := by
   refine Finset.card_nbij' (fun x => g x) (fun y => g⁻¹ y) (fun x hx => ?_) (fun y hy => ?_)
-    (fun x _ => perm_inv_apply g x) (fun y _ => perm_apply_inv g y)
+    (fun x _ => CFSG.pinv_apply_self g x) (fun y _ => CFSG.perm_apply_inv_self g y)
   · rw [Finset.mem_coe, Finset.mem_filter] at hx
     rw [Finset.mem_coe, Finset.mem_inter]
     exact ⟨Finset.smul_mem_smul_finset hx.1, hx.2⟩
   · rw [Finset.mem_coe, Finset.mem_inter] at hy
     beta_reduce
-    rw [Finset.mem_coe, Finset.mem_filter, perm_apply_inv]
+    rw [Finset.mem_coe, Finset.mem_filter, CFSG.perm_apply_inv_self]
     exact ⟨Finset.inv_smul_mem_iff.2 hy.1, hy.2⟩
 
 theorem filter_range_len (f : ℕ → Bool) :

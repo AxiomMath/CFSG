@@ -81,7 +81,7 @@ theorem exists_mem_rootSpan_mul_centralizer_of_smul_eq
       canonicalRep_mem_centralizer_rootSpan_pair_of_smul_eq (τ := τ) (L := L) hγ huγ
     refine ⟨canonicalRep (coxeterSystem τ) L r, hh,
       canonicalRep (coxeterSystem τ) L u, hc, ?_⟩
-    rw [hdecomp, CFSG.QuasithinUnique.Setup.X6.canonicalRep_mul_charTwo]
+    rw [hdecomp, KG87B.canonicalRep_mul_two]
 
 theorem canonicalRep_mem_sup_centralizer_rootSpan_pair_of_smul_eq
     {γ : Fin τ.rank → ℤ} (hγ : IsRoot τ γ) {w : WeylGroup τ}

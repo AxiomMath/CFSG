@@ -37,14 +37,6 @@ theorem pPrimeCore_le_of_sup {K A : Subgroup H} [K.Normal] (hsup : K ⊔ A = ⊤
   rw [orderOf_eq_one_iff, QuotientGroup.mk'_apply, QuotientGroup.eq_one_iff] at h3
   exact K.mul_mem hk h3
 
-omit [Finite H] in
-theorem map_pCore_le_pCore (K : Subgroup H) [K.Normal] :
-    (CFSG.pCore 2 ↥K).map K.subtype ≤ CFSG.pCore 2 H := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have hn : ((CFSG.pCore 2 ↥K).map K.subtype).Normal :=
-    ConjAct.normal_of_characteristic_of_normal
-  exact le_sSup ⟨hn, CFSG.pCore_isPGroup.map K.subtype⟩
-
 theorem pPrimeCore_three_eq {K A : Subgroup H} [K.Normal] (hsup : K ⊔ A = ⊤)
     (hA : IsPGroup 3 A) (hQ : CFSG.IsQuasisimple (↥K ⧸ CFSG.pCore 2 ↥K))
     (hZ : Nat.card (Subgroup.center (↥K ⧸ CFSG.pCore 2 ↥K)) ∣ 3)
@@ -69,7 +61,7 @@ theorem pPrimeCore_three_eq {K A : Subgroup H} [K.Normal] (hsup : K ⊔ A = ⊤)
     intro ht
     rw [ht, Subgroup.card_top] at hMc
     exact absurd (Nat.Coprime.eq_one_of_dvd hMc h3) (by norm_num)
-  have hMZ := le_center_of_normal_ne_top hQ hMt
+  have hMZ := RankThree.PartTwo.Sec14.Proof1413Res2.le_center_of_isQuasisimple' hQ hMt
   have hMb : M = ⊥ := by
     have h1 : Nat.card M ∣ 3 := (Subgroup.card_dvd_of_le hMZ).trans hZ
     exact Subgroup.card_eq_one.mp (Nat.Coprime.eq_one_of_dvd hMc.symm h1)
@@ -85,7 +77,7 @@ theorem pPrimeCore_three_eq {K A : Subgroup H} [K.Normal] (hsup : K ⊔ A = ⊤)
     refine le_sSup ⟨inferInstance, ?_⟩
     rw [hk]
     exact Nat.Coprime.pow_right k (by norm_num)
-  have hPK := map_pCore_le_pCore K
+  have hPK := OddStandard.ThmC.O2.Gor.gn_pCore_normal_le K
   exact ⟨le_antisymm hOle (hPK.trans hP2), le_antisymm (hP2.trans hOle) hPK⟩
 
 omit [Finite H] in

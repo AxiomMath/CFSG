@@ -204,7 +204,7 @@ theorem sylow_comm_of_mulEquiv (e : X ≃* Y)
 theorem card_le_of_mulEquiv (e : X ≃* Y)
     (h : ∀ E : Subgroup Y, CFSG.Assembly.IsElemAbelian 3 E → Nat.card E ≤ 9)
     (E : Subgroup X) (hE : CFSG.Assembly.IsElemAbelian 3 E) : Nat.card E ≤ 9 := by
-  have := h (E.map e.toMonoidHom) (isElemAbelian_map e.toMonoidHom hE)
+  have := h (E.map e.toMonoidHom) (StandardType.ExcFrames.isElemAbelian_map_frame e.toMonoidHom hE)
   rwa [Subgroup.card_map_of_injective e.injective] at this
 
 end Transport
@@ -281,7 +281,7 @@ theorem e9Move_projSU4 (hp3 : 3 < p) (hp1 : p % 3 = 1) :
           Subtype.ext (by simpa using hE'.2 g g.2) }
     have hP : IsPGroup 3 E' := fun x => ⟨1, Subtype.ext (by simpa using hE'.2 x x.2)⟩
     obtain ⟨k, hk⟩ := hP.exists_card_eq
-    have hkr := CFSG.RankThree.PartOne.le_pRank_of_card' (by norm_num) E' inferInstance hk
+    have hkr := PartOne.le_pRank_of_elementaryAbelian (by norm_num) E' inferInstance hk
     rw [hk]
     calc 3 ^ k ≤ 3 ^ 2 := Nat.pow_le_pow_right (by norm_num) (hkr.trans hrank)
       _ = 9 := by norm_num
@@ -290,7 +290,7 @@ theorem e9Move_projSU4 (hp3 : 3 < p) (hp1 : p % 3 = 1) :
   have : Finite (CFSG.PGLModel.projImage (SU σ 4)) := inferInstance
   have h3p : 3 ∣ p - 1 := by omega
   obtain ⟨ω, hω⟩ := CFSG.RankThree.Chevalley.exists_units_orderOf_eq_of_dvd_card_sub_one
-    (k := KU p) Nat.prime_three (by
+    (K := KU p) Nat.prime_three (by
       rw [card_KU, pow_one, show p ^ 2 - 1 = (p - 1) * (p + 1) by
         zify [(by omega : 1 ≤ p), Nat.one_le_pow 2 p (by omega)]
         ring]

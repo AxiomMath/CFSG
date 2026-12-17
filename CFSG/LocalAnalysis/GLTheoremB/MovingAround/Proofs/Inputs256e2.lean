@@ -5,6 +5,13 @@ public import CFSG.LieType.SeitzGeneration.OutdiagParabolic
 public import CFSG.LocalAnalysis.GLTheoremB.MovingAround.Proofs.BalanceLp
 public import CFSG.GH74.GLS.IVK.Proofs2.Ivk93M12L28
 public import CFSG.GH74.GLS.LU.Local.FiveCbarF
+import CFSG.Mathlib.Data.Nat.Prime.Defs
+import CFSG.Mathlib.Algebra.Group.Defs
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
+import CFSG.Mathlib.RingTheory.RootsOfUnity.PrimitiveRoots
+import CFSG.Shared.Mathlib.RingTheory.RootsOfUnity.PrimitiveRoots
+import CFSG.Shared.ThirdParty.QiuzhenCFSG.Theory.AutAlternating_2
 
 public section
 
@@ -38,12 +45,12 @@ theorem heis_nilpotent_eq_zero {X B N : Matrix (Fin 3) (Fin 3) F} (hX : IsUnit X
     set f : (Fin 3 → F) →ₗ[F] (Fin 3 → F) := Matrix.toLin' N with hf
     have hker : ∀ u ∈ LinearMap.ker f, X *ᵥ u ∈ LinearMap.ker f := by
       intro u hu
-      rw [LinearMap.mem_ker, hf, Matrix.toLin'_apply] at hu ⊢
+      rw [LinearMap.mem_ker, hf, Matrix.toLin'_apply', Matrix.mulVecLin_apply] at hu ⊢
       rw [Matrix.mulVec_mulVec, hNX, ← Matrix.mulVec_mulVec, hu, Matrix.mulVec_zero]
     have hrange : ∀ u ∈ LinearMap.range f, X *ᵥ u ∈ LinearMap.range f := by
       rintro _ ⟨w, rfl⟩
       refine ⟨X *ᵥ w, ?_⟩
-      rw [hf, Matrix.toLin'_apply, Matrix.toLin'_apply, Matrix.mulVec_mulVec, hNX, ← Matrix.mulVec_mulVec]
+      rw [hf, Matrix.toLin'_apply', Matrix.mulVecLin_apply, Matrix.mulVecLin_apply, Matrix.mulVec_mulVec, hNX, ← Matrix.mulVec_mulVec]
     have hsum := LinearMap.finrank_range_add_finrank_ker f
     rw [Module.finrank_fin_fun] at hsum
     have hr : Module.finrank F (LinearMap.range f) ≠ 0 := by
@@ -58,7 +65,7 @@ theorem heis_nilpotent_eq_zero {X B N : Matrix (Fin 3) (Fin 3) F} (hX : IsUnit X
       have hdet : N.det ≠ 0 := by
         intro hd
         obtain ⟨w, hw0, hw⟩ := Matrix.exists_mulVec_eq_zero_iff.2 hd
-        have : w ∈ LinearMap.ker f := by rw [LinearMap.mem_ker, hf, Matrix.toLin'_apply]; exact hw
+        have : w ∈ LinearMap.ker f := by rw [LinearMap.mem_ker, hf, Matrix.toLin'_apply', Matrix.mulVecLin_apply]; exact hw
         rw [hbot] at this
         exact hw0 ((Submodule.mem_bot F).1 this)
       have h1 : (N ^ k).det ≠ 0 := by rw [Matrix.det_pow]; exact pow_ne_zero _ hdet
@@ -117,7 +124,7 @@ theorem heis_nilpotent_eq_zero {X B N : Matrix (Fin 3) (Fin 3) F} (hX : IsUnit X
               (by simpa [mul_assoc] using hij)))
   have hli : LinearIndependent F ws :=
     Module.End.eigenvectors_linearIndependent' (Matrix.toLin' X) μs hinj ws fun i =>
-      ⟨by rw [Module.End.mem_eigenspace_iff, Matrix.toLin'_apply]; exact hXws i, hws0 i⟩
+      ⟨by rw [Module.End.mem_eigenspace_iff, Matrix.toLin'_apply', Matrix.mulVecLin_apply]; exact hXws i, hws0 i⟩
   have hspan : Submodule.span F (Set.range ws) = ⊤ :=
     hli.span_eq_top_of_card_eq_finrank (by simp)
   have hNws : ∀ i, N *ᵥ ws i = 0 := by
@@ -154,7 +161,7 @@ theorem heis_nilpotent_eq_zero {X B N : Matrix (Fin 3) (Fin 3) F} (hX : IsUnit X
   apply hN0
   have hlin : Matrix.toLin' N = 0 := by
     refine LinearMap.ext_on_range hspan fun i => ?_
-    rw [Matrix.toLin'_apply, hNws i, LinearMap.zero_apply]
+    rw [Matrix.toLin'_apply', Matrix.mulVecLin_apply, hNws i, LinearMap.zero_apply]
   exact Matrix.toLin'.injective (by rw [hlin, map_zero])
 
 end Heis
@@ -253,7 +260,7 @@ theorem uniPlaneGen_of_liftStable (hn : 3 ≤ n) {p : ℕ} (hp : p.Prime) (hpF :
     (hlin : E ≤ linearAutGroup n F) {W : Submodule F (Fin n → F)} (hW0 : W ≠ ⊥) (hWt : W ≠ ⊤)
     (hWE : LiftStable E W) : Inputs2311c.UniPlaneGen (ringChar F) E := by
   obtain ⟨W', hcompl, hW'H⟩ :=
-    CFSG.LieType.SeitzGeneration.exists_invariant_compl_gl (H := E.comap (conjAut n F))
+    exists_invariant_compl_gl (G := E.comap (conjAut n F))
       (card_comap_conjAut_ne_zero hn hp hpF hE1) (W := W)
       (fun x hx w hw => hWE x (Subgroup.mem_comap.1 hx) w hw)
   have hW'E : LiftStable E W' := fun A hA w hw => hW'H A (Subgroup.mem_comap.2 hA) w hw
@@ -325,7 +332,7 @@ theorem lift_dichotomy [Finite F] (hn : 3 ≤ n) {p : ℕ} (hp : p.Prime) (hp2 :
   have hz₀pM : (z₀ : Matrix (Fin n) (Fin n) F) ^ p = 1 := by
     rw [← Units.val_pow_eq_pow_val, hz₀p, Units.val_one]
   obtain ⟨ξ, v, -, hv0, hzv⟩ := exists_eigenvector_of_pow_eq_one hp.pos
-    (exists_primitiveRoot_of_dvd_card_sub_one hp hpq) hn0 hz₀pM
+    (RankThree.PartOne.S15K.exists_isPrimitiveRoot_of_dvd hp hpq) hn0 hz₀pM
   have hz₀ns : ∀ a : F, (z₀ : Matrix (Fin n) (Fin n) F) ≠ a • 1 := by
     intro a ha
     obtain ⟨u, hu⟩ := exists_scalarGL_of_gl_coe_eq_smul hn0 ha
@@ -337,7 +344,7 @@ theorem lift_dichotomy [Finite F] (hn : 3 ≤ n) {p : ℕ} (hp : p.Prime) (hp2 :
     let W : Submodule F (Fin n → F) :=
       LinearMap.ker (Matrix.toLin' ((z₀ : Matrix (Fin n) (Fin n) F) - ξ • 1))
     have hW : ∀ w, w ∈ W ↔ (z₀ : Matrix (Fin n) (Fin n) F) *ᵥ w = ξ • w := fun w => by
-      simp [W, LinearMap.mem_ker, Matrix.toLin'_apply, sub_eq_zero]
+      simp [W, LinearMap.mem_ker, Matrix.toLin'_apply', sub_eq_zero]
     have hWs : LiftStable E W := by
       intro A hA w hw
       rw [hW] at hw ⊢
@@ -392,7 +399,7 @@ theorem lift_dichotomy [Finite F] (hn : 3 ≤ n) {p : ℕ} (hp : p.Prime) (hp2 :
         Matrix (Fin n) (Fin n) F) * (z₀ : Matrix (Fin n) (Fin n) F)) := by
       have h3 := congrArg (fun g : GL (Fin n) F => (g : Matrix (Fin n) (Fin n) F)) h1
       simp only [Units.val_mul] at h3
-      rw [← map_pow, scalarGL_coe_eq_smul, Matrix.smul_mul, Matrix.one_mul] at h3
+      rw [← map_pow, GLTheoremA.T173A.coe_scalar_eq_smul_one, Matrix.smul_mul, Matrix.one_mul] at h3
       exact h3
     rw [Matrix.mulVec_mulVec, h2, Matrix.smul_mulVec, ← Matrix.mulVec_mulVec, hzv,
       Matrix.mulVec_smul, smul_smul]
@@ -427,15 +434,15 @@ theorem lift_dichotomy [Finite F] (hn : 3 ≤ n) {p : ℕ} (hp : p.Prime) (hp2 :
       by_cases hk : (k : ℕ) + 1 < p
       · exact Submodule.subset_span ⟨⟨(k : ℕ) + 1, hk⟩, rfl⟩
       · have hkp : (k : ℕ) + 1 = p := by omega
-        rw [hkp, hc', scalarGL_coe_eq_smul, Matrix.smul_mulVec, Matrix.one_mulVec]
+        rw [hkp, hc', GLTheoremA.T173A.coe_scalar_eq_smul_one, Matrix.smul_mulVec, Matrix.one_mulVec]
         exact W.smul_mem _ hvW
     exact fun w hw => hle hw
   have hKs : ∀ c : Fˣ, GeneralLinearGroup.scalar (Fin n) c ∈ stabSubGL' W := by
     intro c
     refine ⟨fun w hw => ?_, fun w hw => ?_⟩
-    · rw [scalarGL_coe_eq_smul, Matrix.smul_mulVec, Matrix.one_mulVec]
+    · rw [GLTheoremA.T173A.coe_scalar_eq_smul_one, Matrix.smul_mulVec, Matrix.one_mulVec]
       exact W.smul_mem _ hw
-    · rw [← map_inv, scalarGL_coe_eq_smul, Matrix.smul_mulVec, Matrix.one_mulVec]
+    · rw [← map_inv, GLTheoremA.T173A.coe_scalar_eq_smul_one, Matrix.smul_mulVec, Matrix.one_mulVec]
       exact W.smul_mem _ hw
   have hz₀S : z₀ ∈ stabSubGL' W :=
     ⟨hz₀W, inv_mulVec_mem_of_pow_scalar hp.pos (c := 1) (by rw [hz₀p, map_one]) hz₀W⟩
@@ -506,7 +513,7 @@ theorem heis_fixed_five_eq_one (h5 : ringChar F = 5) {E : Subgroup (MulAut (proj
     have h := qcomm_pow_eq_one (A := X) (B := B) (mul_scalarGL_comm c) (mul_scalarGL_comm cX) hcBX hcX
     rw [← map_pow] at h
     have h1 := congrArg (fun g : GL (Fin 3) F => (g : Matrix (Fin 3) (Fin 3) F) 0 0) h
-    simp only [scalarGL_coe_eq_smul, Matrix.smul_apply, Matrix.one_apply_eq, smul_eq_mul, mul_one,
+    simp only [GLTheoremA.T173A.coe_scalar_eq_smul_one, Matrix.smul_apply, Matrix.one_apply_eq, smul_eq_mul, mul_one,
       Units.val_one] at h1
     exact Units.ext h1
   obtain ⟨hker, hcop⟩ := proj_ker_facts Nat.prime_five h5 3
@@ -545,7 +552,7 @@ theorem heis_fixed_five_eq_one (h5 : ringChar F = 5) {E : Subgroup (MulAut (proj
   have hBXm : (B : Matrix (Fin 3) (Fin 3) F) * X = (c : F) • ((X : Matrix (Fin 3) (Fin 3) F) * B) := by
     have h1 := congrArg (fun g : GL (Fin 3) F => (g : Matrix (Fin 3) (Fin 3) F)) hcBX
     simp only [Units.val_mul] at h1
-    rw [h1, scalarGL_coe_eq_smul, Matrix.smul_mul, Matrix.one_mul]
+    rw [h1, GLTheoremA.T173A.coe_scalar_eq_smul_one, Matrix.smul_mul, Matrix.one_mul]
   have hcF1 : (c : F) ≠ 1 := fun h => hc1 (Units.ext h)
   have hcF3 : (c : F) ^ 3 = 1 := by rw [← Units.val_pow_eq_pow_val, hc3, Units.val_one]
   have hN0 := heis_nilpotent_eq_zero X.isUnit B.isUnit hBXm hcF1 hcF3 hN5 hNX
@@ -746,25 +753,6 @@ theorem lifts_commute_of_commute {n : ℕ} (hn : 3 ≤ n) {E : Subgroup (MulAut 
   have : IsMulCommutative (Subgroup.closure S) :=
     Subgroup.isMulCommutative_closure fun x hx y hy _ => hSc x hx y hy
   exact setLike_mul_comm (s := Subgroup.closure S) h1 h2
-
-theorem qcomm_pow_left' {G : Type*} [Group G] {A B w : G} (hw : ∀ g : G, g * w = w * g)
-    (hBA : B * A = w * (A * B)) (k : ℕ) : B ^ k * A = w ^ k * (A * B ^ k) := by
-  have hwk : ∀ (m : ℕ) (g : G), g * w ^ m = w ^ m * g := by
-    intro m g
-    induction m with
-    | zero => simp
-    | succ j ihj => rw [pow_succ, ← mul_assoc, ihj, mul_assoc, hw, ← mul_assoc]
-  induction k with
-  | zero => simp
-  | succ k ih =>
-    calc B ^ (k + 1) * A = B * (B ^ k * A) := by rw [pow_succ', mul_assoc]
-      _ = B * (w ^ k * (A * B ^ k)) := by rw [ih]
-      _ = w ^ k * (B * A * B ^ k) := by
-        rw [← mul_assoc, hwk k B, mul_assoc, mul_assoc]
-      _ = w ^ k * (w * (A * B) * B ^ k) := by rw [hBA]
-      _ = w ^ (k + 1) * (A * B ^ (k + 1)) := by
-        rw [pow_succ w k, pow_succ' B k]
-        simp only [mul_assoc]
 
 end General
 
@@ -1014,7 +1002,7 @@ theorem thm4Rest_linear {p q : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) (hq : q.Prime
         GeneralLinearGroup.scalar (Fin (m + 1)) d → c = d := by
       intro c d h
       have h1 := congrArg (fun g : GL (Fin (m + 1)) F => (g : Matrix (Fin (m + 1)) (Fin (m + 1)) F) 0 0) h
-      simp only [scalarGL_coe_eq_smul, Matrix.smul_apply, Matrix.one_apply_eq, smul_eq_mul, mul_one] at h1
+      simp only [GLTheoremA.T173A.coe_scalar_eq_smul_one, Matrix.smul_apply, Matrix.one_apply_eq, smul_eq_mul, mul_one] at h1
       exact Units.ext h1
     have hup : u ^ p = 1 := by
       have h := qcomm_pow_eq_one (A := X) (B := Y) (mul_scalarGL_comm u) (mul_scalarGL_comm cX) hu hcX
@@ -1038,7 +1026,7 @@ theorem thm4Rest_linear {p q : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) (hq : q.Prime
     have hvt : v = u ^ t := Units.ext (by rw [Units.val_pow_eq_pow_val, hut])
     set i := p - t with hi
     set W : GL (Fin (m + 1)) F := Y ^ i * Z with hW
-    have hYiX := qcomm_pow_left' (mul_scalarGL_comm u) hu i
+    have hYiX := pow_comm_of_central (mul_scalarGL_comm u) hu i
     have hWX : W * X = X * W := by
       have hc1 : ∀ (c : Fˣ) (g : GL (Fin (m + 1)) F),
           g * GeneralLinearGroup.scalar (Fin (m + 1)) c = GeneralLinearGroup.scalar (Fin (m + 1)) c * g :=
@@ -1161,24 +1149,6 @@ theorem sq_dvd_card_mulAut {p : ℕ} (hp : p.Prime) {a : G} {K A0 : Subgroup G} 
         CFSG.GH74.GLS.oPrimeResidualOf 3 (barX p (Cg a) K ⊓ Subgroup.centralizer
           ({QuotientGroup.mk' (GLAPPrimeCore p ↥(Cg a)) z} : Set (↥(Cg a) ⧸ GLAPPrimeCore p ↥(Cg a))))
 
-theorem not_sq_dvd_120 {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) : ¬ p ^ 2 ∣ 120 := by
-  intro h
-  have hle : p ≤ 10 := by have := Nat.le_of_dvd (by norm_num) h; nlinarith
-  have key : ∀ r : ℕ, r ≤ 10 → r.Prime → r ≠ 2 → ¬ r ^ 2 ∣ 120 := by decide
-  exact key p hle hp hp2 h
-
-theorem not_sq_dvd_1440 {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) (hp3 : p ≠ 3) : ¬ p ^ 2 ∣ 1440 := by
-  intro h
-  have hle : p ≤ 38 := by have := Nat.le_of_dvd (by norm_num) h; nlinarith
-  have key : ∀ r : ℕ, r ≤ 38 → r.Prime → r ≠ 2 → r ≠ 3 → ¬ r ^ 2 ∣ 1440 := by decide
-  exact key p hle hp hp2 hp3 h
-
-theorem not_sq_dvd_1512 {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) (hp3 : p ≠ 3) : ¬ p ^ 2 ∣ 1512 := by
-  intro h
-  have hle : p ≤ 38 := by have := Nat.le_of_dvd (by norm_num) h; nlinarith
-  have key : ∀ r : ℕ, r ≤ 38 → r.Prime → r ≠ 2 → r ≠ 3 → ¬ r ^ 2 ∣ 1512 := by decide
-  exact key p hle hp hp2 hp3 h
-
 theorem thm4RestAmbig_of_u42 (hU42 : Thm4RestU42) : Thm4RestAmbig := by
   intro G _ _ p q hp hp2 hq hq2 hqp a K E A hK hamb hA0C hA0el hA0r hN hF hIii
   obtain ⟨i, hi, ⟨e⟩⟩ := hamb
@@ -1191,12 +1161,12 @@ theorem thm4RestAmbig_of_u42 (hU42 : Thm4RestU42) : Thm4RestAmbig := by
     · exfalso
       subst h
       have h := sq_dvd_card_mulAut hp hK e hA0el hA0r hN hF
-      rw [CFSG.GH74.GLS.LU.Local.Five.nat_card_mulAut_alternatingGroup_five] at h
+      rw [RankThree.PartTwo.Sec15.Proof15Res8Diag.card_mulAut_five] at h
       exact not_sq_dvd_120 hp hp2 h
     · exact absurd h hq2
     · exfalso
       subst h
-      have h := (sq_dvd_card_mulAut hp hK e hA0el hA0r hN hF).trans InputsSeitz.card_mulAut_alt6_dvd
+      have h := (sq_dvd_card_mulAut hp hK e hA0el hA0r hN hF).trans RankThreeUC.AGL81C.NineSixKFact.card_mulAut_alt_six_dvd
       exact not_sq_dvd_1440 hp hp2 (Ne.symm hqp) h
     · exact absurd h hq2
   | lie d =>
@@ -1373,7 +1343,7 @@ theorem exists_orderOf_five_of_alt5 {K : Type} [Group K] [Finite K] {L : Subgrou
   obtain ⟨e⟩ := hL5
   have : Fact (Nat.Prime 5) := ⟨Nat.prime_five⟩
   obtain ⟨g, hg⟩ := exists_prime_orderOf_dvd_card' (G := alternatingGroup (Fin 5)) 5
-    (by rw [Inputs256b.card_alt5]; norm_num)
+    (by rw [card_alternatingGroup_fin_five]; norm_num)
   obtain ⟨l₀, hl₀⟩ := QuotientGroup.mk_surjective (e.symm g)
   have ht : orderOf (e.symm g) = 5 := by rw [MulEquiv.orderOf_eq, hg]
   have hdvd : 5 ∣ orderOf l₀ := by
@@ -1440,13 +1410,6 @@ open CFSG.LieType.SeitzGeneration (Cat)
 open CFSG.HardMathSupport.Solomon.LocalBalance (barOf barAut)
 open CFSG.HardMathSupport.Solomon.Coordinator (fixSubgroup mem_fixSubgroup)
 open CFSG.Yardstones.Md0ec50421ce4 (IsChevSimple)
-
-theorem le_glaPPrimeCoreOf_of_isSubnormal' {X : Type} [Group X] [Finite X] {p : ℕ} (hp : p.Prime)
-    {L C : Subgroup X} (h : IsSubnormal L C) (hcop : Nat.Coprime p (Nat.card L)) :
-    L ≤ GLAPPrimeCoreOf p C :=
-  (CFSG.HardMathSupport.Timmesfeld.Proving.le_GLAPPrimeCoreOf_of_normal le_rfl
-    (fun _g hg _x hx => L.mul_mem (L.mul_mem hg hx) (L.inv_mem hg)) hcop).trans
-    (CFSG.LocalAnalysis.GLTheoremB.glaPPrimeCoreOf_le_of_isSubnormal hp h)
 
 variable {G : Type} [Group G] [Finite G]
 
@@ -1521,7 +1484,7 @@ theorem oPrimeResidualOf_le_of_qGen {p q : ℕ} (hp : p.Prime) (hq : q.Prime) (h
     exact Subgroup.map_mono (le_iSup₂_of_le (f := fun (L : Subgroup (barOf p K))
       (_ : IsSubnormal L (fixSubgroup α) ∧ CFSG.Open.IsQuasisimple L ∧
         IsChevSimple q (L ⧸ Subgroup.center L)) => L) L
-      ⟨hLsn, hLq, CFSG.HardMathSupport.Solomon.Coordinator.LieComp.isChevSimple_congr e.symm hJchev⟩ le_rfl)
+      ⟨hLsn, hLq, GLTheoremA.I141F.isChevSimple_congr' e.symm hJchev⟩ le_rfl)
   have hLR : ∀ L : Subgroup (barOf p K), IsSubnormal L (fixSubgroup α) ∧ CFSG.Open.IsQuasisimple L ∧
       IsChevSimple q (L ⧸ Subgroup.center L) → L.map F ≤ R := by
     rintro L ⟨hLsn, hLq, hLchev⟩
@@ -1536,9 +1499,9 @@ theorem oPrimeResidualOf_le_of_qGen {p q : ℕ} (hp : p.Prime) (hq : q.Prime) (h
         (L.map F) ⟨?_, ?_⟩ le_rfl)
       · exact CFSG.LocalAnalysis.GLTheoremA.S10.glaPComponent_of_quasisimple hp hsn hq' hpL
       · obtain ⟨e'⟩ := nonempty_pSimple_equiv hp hq' hpL
-        exact CFSG.HardMathSupport.Solomon.Coordinator.LieComp.isChevSimple_congr (e₂.trans e') hLchev
+        exact GLTheoremA.I141F.isChevSimple_congr' (e₂.trans e') hLchev
     · exact le_sup_of_le_left
-        (le_glaPPrimeCoreOf_of_isSubnormal' hp hsn (coprime_card_of_perfect hq'.1 hp hpL))
+        (Prop95Parts.Input18.le_glaPPrimeCoreOf_of_coprime hp hsn (coprime_card_of_perfect hq'.1 hp hpL))
   have hMR : M.map F ≤ R := by
     rw [hM, Subgroup.map_iSup]
     refine iSup_le fun L => ?_
@@ -1628,7 +1591,7 @@ theorem input14_2StructAt_five_le (hQ : QGenOn fun _ => True) : Input14_2StructA
       rcases hi with ⟨rfl, h | h⟩ | ⟨rfl, h | h⟩ | ⟨-, h⟩
       · omega
       · have h120 := sq_dvd_card_mulAut hp hK e hA0el hA0r hN hF
-        rw [CFSG.GH74.GLS.LU.Local.Five.nat_card_mulAut_alternatingGroup_five] at h120
+        rw [RankThree.PartTwo.Sec15.Proof15Res8Diag.card_mulAut_five] at h120
         exact not_sq_dvd_120 hp hp2 h120
       · omega
       · omega

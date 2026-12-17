@@ -4,6 +4,7 @@ public import CFSG.RankThree.PartOne.S9.StatementsAlpha
 import CFSG.RankThree.PartOne.S9.Planes.Basic
 import CFSG.RankThree.PartOne.S9.Planes.PlaneFamily
 public import CFSG.RankThree.GroupTheory.SteinbergBYAlphaTransport
+import CFSG.Shared.GroupTheory.ElementaryAbelianTransport
 
 public section
 
@@ -63,12 +64,12 @@ theorem alphaGlobalPlaneRelations_of (hARTLC : AlphaRankThreeLocalCompletion) :
     hEF (Subgroup.eq_of_le_of_card_ge h (by rw [hEc, hFc]))
   have hFE' : ¬ F ≤ E := fun h =>
     hEF (Subgroup.eq_of_le_of_card_ge h (by rw [hEc, hFc])).symm
-  obtain ⟨e, heE, heF⟩ := IsConcreteLE.not_le_iff_exists.1 hEF'
-  obtain ⟨f, hfF, hfE⟩ := IsConcreteLE.not_le_iff_exists.1 hFE'
+  obtain ⟨e, heE, heF⟩ := not_le_iff_exists_mem_notMem.1 hEF'
+  obtain ⟨f, hfF, hfE⟩ := not_le_iff_exists_mem_notMem.1 hFE'
   have hEF'' : ∀ x ∈ E, ∀ y ∈ F, x * y = y * x := fun x hx y hy =>
     (mem_centralizer_iff.1 ((Subgroup.commutator_eq_bot_iff_le_centralizer.1 hcomm) hx) y hy).symm
-  have hepow : e ^ p = 1 := ((Planes.isElementaryAbelian_iff p E).1 hE).2 e heE
-  have hfpow : f ^ p = 1 := ((Planes.isElementaryAbelian_iff p F).1 hF).2 f hfF
+  have hepow : e ^ p = 1 := ((PartTwo.Sec21.FF79.isElementaryAbelian_iff p E).1 hE).2 e heE
+  have hfpow : f ^ p = 1 := ((PartTwo.Sec21.FF79.isElementaryAbelian_iff p F).1 hF).2 f hfF
   have he1 : e ≠ 1 := fun h => heF (h ▸ F.one_mem)
   have hef : e * f = f * e := hEF'' e heE f hfF
   have hfze : f ∉ zpowers e := fun h => hfE (zpowers_le.2 heE h)
@@ -104,7 +105,7 @@ theorem alphaProductCoreLocalNormalizer_of (hAGPR : AlphaGlobalPlaneRelations) :
     (L := E ⊔ V) (by rw [hEc]; exact pow_dvd_pow p (by norm_num))
     (Planes.pow_dvd_card_of_le_card hp hEVe h3) le_sup_left
   have h2grp : IsPGroup 2 (twoCoreAlpha E) :=
-    hpgrp E hE hEc ⟨A, hEA, Planes.isElementaryAbelian_of_le hAW hEVe, hAc⟩
+    hpgrp E hE hEc ⟨A, hEA, Quasithin.BlueprintB2.isElementaryAbelian_of_le hAW hEVe, hAc⟩
   refine ⟨h2grp, ?_, fun hne => ⟨twoCoreAlpha E, hne, h2grp, rfl⟩⟩
   exact planeFamilyProductCoreNormalizer G p hp hp2 P hP twoCoreAlpha
     (fun F F' _ _ hF hFc hF' hF'c hcomm => hcommEq F F' hF hFc hF' hF'c hcomm)

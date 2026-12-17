@@ -2,6 +2,7 @@ module
 
 public import CFSG.HardMathSupport.Curtis.NaturalModuleCensus.AltIb.OmegaMinusDefs
 public import CFSG.LieType.BorelTits.OrthogonalForm
+import CFSG.Shared.Mathlib.Algebra.CharP.Two
 
 public section
 
@@ -51,14 +52,10 @@ section Main
 
 variable {F : Type} [Field F] [CharP F 2]
 
-private theorem two_eq_zero' : (2 : F) = 0 := by
-  have := CharP.cast_eq_zero F 2
-  simpa using this
-
 private theorem polar_qm0 (b c : F) (u w : Idx 0 → F) :
     Qm 0 F b c (u + w) - Qm 0 F b c u - Qm 0 F b c w = b * (u i0 * w i1 + u i1 * w i0) := by
   simp only [qm0_apply, Pi.add_apply]
-  linear_combination (u i0 * w i0 + c * u i1 * w i1) * (two_eq_zero' (F := F))
+  linear_combination (u i0 * w i0 + c * u i1 * w i1) * (RankThree.GF2n.Smith81.seg_two (K := F))
 
 private theorem exists_smul_of_fix {b c : F} (hb : b ≠ 0) {M : Matrix (Idx 0) (Idx 0) F}
     (hQ : ∀ v, Qm 0 F b c (M *ᵥ v) = Qm 0 F b c v) {v : Idx 0 → F} (hv : v ≠ 0)
@@ -70,7 +67,7 @@ private theorem exists_smul_of_fix {b c : F} (hb : b ≠ 0) {M : Matrix (Idx 0) 
   have h := hP v u
   rw [hMv, polar_qm0, polar_qm0] at h
   have h' := mul_left_cancel₀ hb h
-  have h2 := two_eq_zero' (F := F)
+  have h2 := RankThree.GF2n.Smith81.seg_two (K := F)
   by_cases h0 : v i0 = 0
   · have h1 : v i1 ≠ 0 := by
       intro h1
@@ -130,7 +127,7 @@ private theorem natCast_eq_one_of_odd {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) :
   obtain ⟨k, hk⟩ := hp.eq_two_or_odd'.resolve_left hp2
   rw [hk]
   push_cast
-  linear_combination (k : F) * (two_eq_zero' (F := F))
+  linear_combination (k : F) * (RankThree.GF2n.Smith81.seg_two (K := F))
 
 theorem eq_one_of_pow_of_orth_two {F : Type} [Field F] [Finite F] [CharP F 2] {b c : F}
     (hirr : ∀ s : F, s ^ 2 + b * s + c ≠ 0) {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2)
@@ -141,7 +138,7 @@ theorem eq_one_of_pow_of_orth_two {F : Type} [Field F] [Finite F] [CharP F 2] {b
   have hM : M ^ p = 1 := by
     have := congrArg (fun x : GL (Idx 0) F => (x : Matrix (Idx 0) (Idx 0) F)) hgp
     simpa [hMdef] using this
-  have h2 := two_eq_zero' (F := F)
+  have h2 := RankThree.GF2n.Smith81.seg_two (K := F)
   have hb : b ≠ 0 := by
     intro hb0
     obtain ⟨s, hs⟩ := FiniteField.isSquare_of_char_two (F := F) (ringChar.eq F 2) c

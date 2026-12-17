@@ -3,6 +3,8 @@ module
 public import CFSG.GH74.GLS.IVK.Proofs2.A7Main
 public import CFSG.GH74.GLS.IVK.Proofs2.Ivk6Big
 public import CFSG.GH74.GLS.IVK.Proofs2.Ivk6Types
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -109,7 +111,7 @@ theorem b_ivk_6_small_A7 (W : Subgroup (MulAut K))
   have hEsq : ∀ a ∈ E, a ^ 2 = 1 := fun a ha => hEab.2 a ha
   have hE4' : Nat.card ↥E = 4 := by rw [hE4]; norm_num
   obtain ⟨a₀, ha₀, b₀, hb₀, ha₀1, hb₀1, hab₀⟩ :=
-    CFSG.QuasithinUnique.Unc25Small.exists_two_nonid hE4'
+    exists_two_nonid hE4'
   have hcomm₀ : a₀ * b₀ = b₀ * a₀ :=
     congrArg Subtype.val (hEab.1.is_comm.comm (⟨a₀, ha₀⟩ : ↥E) ⟨b₀, hb₀⟩)
   set Θ := a7Aut ε with hΘ
@@ -138,7 +140,7 @@ theorem b_ivk_6_small_A7 (W : Subgroup (MulAut K))
     have := (hmain1 t hw).2
     rw [← map_pow, this, map_one]
   have hcomm' : ∀ x ∈ W, ∀ y ∈ W, x * y = y * x := fun x hx y hy =>
-    comm_of_sq_eq_one (hsq x hx) (hsq y hy) (hsq _ (W.mul_mem hx hy))
+    EvenSporadicStandard.HNRecog.Section3.comm_of_sq_mul (hsq x hx) (hsq y hy) (hsq _ (W.mul_mem hx hy))
   have hel : CFSG.IsElementaryAbelian 2 ↥W :=
     (CFSG.SectionRank.isElementaryAbelian_iff_isElemAbelian 2 W).2
       ⟨⟨⟨fun x y => Subtype.ext (hcomm' x x.2 y y.2)⟩⟩, hsq⟩

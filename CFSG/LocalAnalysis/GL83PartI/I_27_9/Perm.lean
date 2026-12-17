@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.GL83PartI.I_23_1
 public import CFSG.LocalAnalysis.GL83PartI.I_22_5.Basic
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
 
 public section
 
@@ -65,16 +66,11 @@ theorem swap_mul_swap_comm {a b d e : Ω} (hda : d ≠ a) (hdb : d ≠ b) (hea :
     (heb : e ≠ b) : swap a b * swap d e = swap d e * swap a b := by
   rw [Equiv.mul_swap_eq_swap_mul, swap_apply_of_ne_of_ne hda hdb, swap_apply_of_ne_of_ne hea heb]
 
-theorem sign_swap_mul_swap {a b d e : Ω} (hab : a ≠ b) (hde : d ≠ e) :
-    swap a b * swap d e ∈ alternatingGroup Ω := by
-  rw [mem_alternatingGroup, Perm.sign_mul, Perm.sign_swap hab, Perm.sign_swap hde]
-  rfl
-
 theorem swap_mul_swap_mem_Y2 {p : ℕ} {R E : Subgroup (Perm Ω)} (hER : E ≤ R)
     (hEi : Nat.card R ≤ p * Nat.card E) {a b d e : Ω} (ha : a ∈ fixSet E) (hb : b ∈ fixSet E)
     (hd : d ∈ fixSet E) (he : e ∈ fixSet E) (hab : a ≠ b) (hde : d ≠ e) (hda : d ≠ a)
     (hdb : d ≠ b) (hea : e ≠ a) (heb : e ≠ b) : swap a b * swap d e ∈ Y2 p R := by
-  refine ⟨sign_swap_mul_swap hab hde, ⟨1, ?_⟩, E, hER, hEi, fun g hg => ?_⟩
+  refine ⟨CFSG.swap_mul_swap_mem_alternatingGroup hab hde, ⟨1, ?_⟩, E, hER, hEi, fun g hg => ?_⟩
   · have hc := swap_mul_swap_comm hda hdb hea heb
     calc (swap a b * swap d e) ^ (2 ^ 1) = swap a b * swap d e * (swap a b * swap d e) := by
           rw [pow_one, sq]
@@ -161,7 +157,7 @@ theorem eq_one_of_mem_altOn_of_apply {a b c : Ω} (hab : a ≠ b) (hac : a ≠ c
 
 theorem tri_mem_altOn {a b c : Ω} (hab : a ≠ b) (hac : a ≠ c) :
     tri a b c ∈ altOn ({a, b, c} : Set Ω) := by
-  refine mem_altOn.2 ⟨sign_swap_mul_swap hac hab, fun x hx => ?_⟩
+  refine mem_altOn.2 ⟨CFSG.swap_mul_swap_mem_alternatingGroup hac hab, fun x hx => ?_⟩
   simp only [Set.mem_insert_iff, Set.mem_singleton_iff, not_or] at hx
   rw [tri, Perm.mul_apply, swap_apply_of_ne_of_ne hx.1 hx.2.1, swap_apply_of_ne_of_ne hx.1 hx.2.2]
 

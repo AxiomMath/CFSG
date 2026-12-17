@@ -1,6 +1,7 @@
 module
 
 public import CFSG.GroupTheory.LocalCores.Layer
+import CFSG.Mathlib.GroupTheory.Sylow
 
 public section
 
@@ -8,18 +9,6 @@ namespace CFSG.HardMathSupport.Dickson.I271.PCentralLayer
 
 open Subgroup
 open scoped Pointwise
-
-theorem exists_conj_mem_sylow_of_orderOf {H : Type*} [Group H] [Finite H] {p : ℕ}
-    [Fact p.Prime] (P : Sylow p H) {y : H} (hy : orderOf y = p) :
-    ∃ c : H, c * y * c⁻¹ ∈ (P : Subgroup H) := by
-  have hcard : Nat.card (zpowers y) = p ^ 1 := by rw [Nat.card_zpowers, hy, pow_one]
-  obtain ⟨Q, hQ⟩ := (IsPGroup.of_card hcard).exists_le_sylow
-  obtain ⟨c, hc⟩ := MulAction.exists_smul_eq H Q P
-  refine ⟨c, ?_⟩
-  have hmem : y ∈ (Q : Subgroup H) := hQ (mem_zpowers y)
-  have h1 : MulAut.conj c • y ∈ MulAut.conj c • (Q : Subgroup H) :=
-    Subgroup.smul_mem_pointwise_smul _ _ _ hmem
-  rwa [← Sylow.coe_subgroup_smul, hc, MulAut.smul_def, MulAut.conj_apply] at h1
 
 variable {X : Type*} [Group X] [Finite X]
 

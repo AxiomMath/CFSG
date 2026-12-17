@@ -10,6 +10,11 @@ public import CFSG.LocalAnalysis.RankThreeEvenClassification.SubnormalCore
 public import CFSG.CGT.PushingUpLit.SolK.Basics
 public import CFSG.CGT.PushingUpLit.BHS.Offender
 public import CFSG.CGT.PushingUpLit.SolK.ModData
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.ClassicalInvolution.Q3.PhilipHall.Frame.TwinDiscPf5Hyp
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -141,7 +146,7 @@ theorem centralizes_twins_of_odd {Ω : Set (Subgroup Y)} (hΩ : HypOmegaGen Ω)
   rw [hinf] at hmeet
   have hu1fix : x * u₁ * x⁻¹ = u₁ := by
     refine conj_eq_of_odd_of_inv hxodd ?_
-    rcases mem_zpowers_sq_eq_one hd.hz.sq hmeet with h | h
+    rcases mem_zpowers_involution hd.hz.sq hmeet with h | h
     · left
       calc x * u₁ * x⁻¹ = u₁ * (u₁⁻¹ * (x * u₁ * x⁻¹)) := by group
         _ = u₁ := by rw [h]; group
@@ -195,7 +200,7 @@ theorem card_member_eq_eight (h : PerpHypS n Y R S t)
     ∀ J ∈ CoreAssembly.conjClass (tightCore R), Nat.card ↥J = 8 := by
   intro J hJ
   have hKS : IsSylow2In J J := ⟨le_rfl, h2g J hJ, fun V' hV'K _ hKV' => le_antisymm hV'K hKV'⟩
-  obtain ⟨e⟩ := members_sylow_q8 h J hJ J hKS
+  obtain ⟨e⟩ := TwinPerp23.members_sylow_q8 h J hJ J hKS
   rw [Nat.card_congr e.toEquiv, Nat.card_eq_fintype_card, QuaternionGroup.card]
 
 theorem members_le_centralizer (hStd : V3Std n Y R S t K K' K₃ u₁ u₂ u₃)
@@ -240,7 +245,7 @@ theorem oddCoreOf_rLayer_eq_bot (hStd : V3Std n Y R S t K K' K₃ u₁ u₂ u₃
   have hYnorm : ∀ g ∈ C, conjSub g Yu = Yu := fun g hg => TwinMu.Pf3.conjSub_rLayer hΩ hg
   have hNnormYu : ∀ y ∈ Yu, ∀ x ∈ N, y * x * y⁻¹ ∈ N :=
     fun y hy x hx => Balance.conj_mem_oddCoreIn hy hx
-  have hNC : N ≤ oddCoreOf C := TwinDisc.oddCoreOf_le_of_normalizes hYuC hYnorm
+  have hNC : N ≤ oddCoreOf C := T8.oddCoreOf_le_oddCoreOf_of_normalized hYuC hYnorm
   have hNnormC : ∀ g ∈ C, conjSub g N = N := by
     intro g hg
     rw [hN, ← AscE184Sect.oddCoreOf_conjSub, hYnorm g hg]
@@ -275,7 +280,7 @@ theorem oddCoreOf_rLayer_eq_bot (hStd : V3Std n Y R S t K K' K₃ u₁ u₂ u₃
       (fun j hj n hn => hNnormYu j (hK₄Y hj) n hn)
   have hcent : ∀ x ∈ N, ∀ J ∈ twinSet Ω K, ∀ j ∈ J, x * j = j * x := fun x hx =>
     centralizes_twins_of_odd hΩ hd hF.2.1 hF.2.2.1 hV hF.1 h2g hq8 (hxCt x hx) (hxC x hx)
-      (odd_orderOf_of_mem hNodd hx) (hx3 x hx) (hx4 x hx)
+      (ABGTheoremB.odd_orderOf_of_mem hNodd hx) (hx3 x hx) (hx4 x hx)
   set P : Subgroup Y := TwinSecXg.twinJoin Ω K with hP
   set C₁ : Subgroup Y := Ct ⊓ Subgroup.centralizer (P : Set Y) with hC₁
   have hKt : K ∈ twinSet Ω K := mem_twinSet_self hd.mem hd.hz
@@ -317,7 +322,7 @@ theorem oddCoreOf_rLayer_eq_bot (hStd : V3Std n Y R S t K K' K₃ u₁ u₂ u₃
     Asc77.mem_normalizer_iff_conjSub_eq.mpr (hNnormC g (hC₁C hg))
   have hNO : N ≤ oddCoreOf C₁ := Balance.le_oddCoreIn_of_normalizes hNC₁ hNn hNodd
   have hOle : oddCoreOf C₁ ≤ oddCoreOf Ct :=
-    TwinDisc.oddCoreOf_le_of_normalizes inf_le_left hC₁norm
+    T8.oddCoreOf_le_oddCoreOf_of_normalized inf_le_left hC₁norm
   have hOCt : oddCoreOf Ct = ⊥ := by
     show (classicalInvolutionOddCore ↥Ct).map Ct.subtype = ⊥
     rw [hodd]

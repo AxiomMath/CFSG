@@ -57,11 +57,6 @@ theorem eq_one_of_commutes_odd (E : List ℤ → Equiv.Perm (Fin n)) {z : Equiv.
     simpa using this
   rw [Equiv.Perm.one_apply, ← hw, this, hb]
 
-theorem ap_eq_of_rep {T : Table} {g : Equiv.Perm (Fin n)} (hT : Rep n T g) (y : Fin n) :
-    ap T y.val = (g y).val := by
-  rw [hT y.val y.isLt, idx_of_lt _ y.isLt]
-  rfl
-
 theorem eq_one_of_ccOK (hn : n < 2 ^ 32) {gT : List Table} {gs : List (Equiv.Perm (Fin n))}
     (hgT : List.Forall₂ (Rep n) gT gs) {orbs : List Orb} {cov : List (ℕ × List ℤ)}
     (h : ccOK n gT orbs cov = true) {z : Equiv.Perm (Fin n)} (hz : ∀ g ∈ gs, z * g = g * z)

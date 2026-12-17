@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Quasithin.Background.B4Models
+import CFSG.Mathlib.Data.Fin.Basic
 
 public section
 
@@ -18,22 +19,12 @@ variable {K : Type} [Field K] {n : ℕ}
       ⟨Matrix.transvection i j c, Matrix.det_transvection_of_ne i j h c⟩,
     Subgroup.subset_closure (Matrix.det_transvection_of_ne i j h c)⟩
 
-theorem transvection_mulVec (i j : Fin n) (c : K) (v : Fin n → K) :
-    (Matrix.transvection i j c).mulVec v = v + Pi.single i (c * v j) := by
-  rw [Matrix.transvection, Matrix.add_mulVec, Matrix.one_mulVec, Matrix.single_mulVec]
-  rfl
-
 theorem natAct_tv (i j : Fin n) (h : i ≠ j) (c : K) (x : Multiplicative (Fin n → K)) :
     natAct (StatedSL n K) (tv i j h c) x =
       x * Multiplicative.ofAdd (Pi.single i (c * Multiplicative.toAdd x j)) := by
   show Multiplicative.ofAdd ((Matrix.transvection i j c).mulVec (Multiplicative.toAdd x)) = _
-  rw [transvection_mulVec]
+  rw [H.transvection_mulVec]
   rfl
-
-theorem exists_ne (hn : 2 ≤ n) (j : Fin n) : ∃ i : Fin n, i ≠ j := by
-  by_cases hj : (j : ℕ) = 0
-  · exact ⟨⟨1, by omega⟩, fun h => by simp [Fin.ext_iff] at h; omega⟩
-  · exact ⟨⟨0, by omega⟩, fun h => by simp [Fin.ext_iff] at h; omega⟩
 
 theorem nat_fix_aux (hn : 2 ≤ n) (m : Multiplicative (Fin n → K))
     (hm : ∀ γ : ↥(StatedSL n K), natAct (StatedSL n K) γ m * m⁻¹ ∈
@@ -42,7 +33,7 @@ theorem nat_fix_aux (hn : 2 ≤ n) (m : Multiplicative (Fin n → K))
   rw [Subgroup.mem_bot]
   apply Multiplicative.toAdd.injective
   funext j
-  obtain ⟨i, hij⟩ := exists_ne hn j
+  obtain ⟨i, hij⟩ := exists_ne_of_two_le hn j
   have h1 := hm (tv i j hij 1)
   rw [natAct_tv, Subgroup.mem_bot, mul_comm, ← mul_assoc, inv_mul_cancel, one_mul] at h1
   have h2 := congrFun (congrArg Multiplicative.toAdd h1) i
@@ -63,7 +54,7 @@ theorem nat_gen_aux (hn : 2 ≤ n) (x : Multiplicative (Fin n → K)) :
         ∃ y ∈ (⊤ : Subgroup (Multiplicative (Fin n → K))),
           natAct (StatedSL n K) γ y * y⁻¹ = x} := by
     intro i c
-    obtain ⟨j, hij⟩ := exists_ne hn i
+    obtain ⟨j, hij⟩ := exists_ne_of_two_le hn i
     refine Subgroup.subset_closure ⟨tv i j hij.symm c,
       Multiplicative.ofAdd (Pi.single j 1), Subgroup.mem_top _, ?_⟩
     rw [natAct_tv, mul_comm, ← mul_assoc, inv_mul_cancel, one_mul]
@@ -98,35 +89,7 @@ theorem fix5_check : ∀ m : G6.PermMod 5, G6.permAct 5 (cyc 0 1 2) m = m →
     G6.permAct 5 (cyc 2 3 4) m = m → m ∈ G6.coreMod 5 → m = 1 := by
   decide +kernel
 
-theorem allOnes_not_mem : G6.allOnes 5 ∉ G6.coreMod 5 := by decide +kernel
-
 theorem allOnes_sq : G6.allOnes 5 * G6.allOnes 5 = 1 := by decide +kernel
-
-theorem mem_zpowers_allOnes {x : G6.PermMod 5} (hx : x ∈ Subgroup.zpowers (G6.allOnes 5)) :
-    x = 1 ∨ x = G6.allOnes 5 := by
-  rw [Subgroup.zpowers_eq_closure] at hx
-  induction hx using Subgroup.closure_induction with
-  | mem x hx =>
-    rw [Set.mem_singleton_iff] at hx
-    exact Or.inr hx
-  | one => exact Or.inl rfl
-  | mul x y _ _ hx hy =>
-    rcases hx with rfl | rfl <;> rcases hy with rfl | rfl
-    · exact Or.inl (one_mul 1)
-    · exact Or.inr (one_mul _)
-    · exact Or.inr (mul_one _)
-    · exact Or.inl allOnes_sq
-  | inv x _ hx =>
-    rcases hx with rfl | rfl
-    · exact Or.inl inv_one
-    · exact Or.inr (inv_eq_of_mul_eq_one_right allOnes_sq)
-
-theorem ker5_eq_bot : (FFModel.altDn 5).ker = ⊥ := by
-  rw [eq_bot_iff]
-  rintro x ⟨hx, hxc⟩
-  rcases mem_zpowers_allOnes hx with rfl | rfl
-  · exact Subgroup.one_mem _
-  · exact absurd hxc allOnes_not_mem
 
 theorem alt5_fix :
     ∀ m ∈ (FFModel.altDn 5).sec,
@@ -134,7 +97,7 @@ theorem alt5_fix :
         (FFModel.altDn 5).act γ m * m⁻¹ ∈ (FFModel.altDn 5).ker) →
       m ∈ (FFModel.altDn 5).ker := by
   intro m hm hfix
-  rw [ker5_eq_bot] at hfix ⊢
+  rw [altDn5_ker_828] at hfix ⊢
   have h1 := hfix ⟨cyc 0 1 2, cyc_mem 0 1 2 (by decide) (by decide)⟩
   have h2 := hfix ⟨cyc 2 3 4, cyc_mem 2 3 4 (by decide) (by decide)⟩
   rw [Subgroup.mem_bot, mul_inv_eq_one] at h1 h2

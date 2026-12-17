@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.ProperTwoGeneratedCore.AschbacherAssembly
 public import CFSG.LocalAnalysis.ProperTwoGeneratedCore.EscapingCentralizerStructure
 import CFSG.GroupTheory.ElementaryAbelianTransport
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.LocalAnalysis.RankThreeCoreUniqueness.CoprimeQuotientRank
 
 public section
 
@@ -85,15 +87,6 @@ theorem exists_conj_mem_of_card_le {p : ℕ} [Fact p.Prime] {M T P : Subgroup G}
   exact this
 
 omit [Finite G] in
-theorem isPGroup_of_isElemAbelian {p : ℕ} {E : Subgroup G} (hE : IsElemAbelian p E) :
-    IsPGroup p E := CFSG.Open.IsElemAbelian.isPGroup hE
-
-omit [Finite G] in
-theorem isPGroup_zpowers_of_orderOf_eq_two {x : G} (hx : orderOf x = 2) :
-    IsPGroup 2 (Subgroup.zpowers x) :=
-  IsPGroup.of_card (n := 1) (by rw [Nat.card_zpowers, hx, pow_one])
-
-omit [Finite G] in
 theorem zpowers_le_centralizer_zpowers {a b : G} (h : Commute a b) :
     Subgroup.zpowers a ≤ Subgroup.centralizer (Subgroup.zpowers b : Set G) := by
   rw [Subgroup.zpowers_le, Subgroup.mem_centralizer_iff]
@@ -169,7 +162,7 @@ theorem three_le_pRank_of_commuting_involutions {K : Subgroup G} {a b t : G}
     commuting_elementary_sup (Subgroup.zpowers t) F (involution_zpowers_elementary t ht) hFelem
       (Subgroup.zpowers_le.mpr htcent)
   have hEK : E ≤ K := sup_le (Subgroup.zpowers_le.mpr htK) hFK
-  obtain ⟨k, hk⟩ := (isPGroup_of_isElemAbelian hE).exists_card_eq
+  obtain ⟨k, hk⟩ := (LocalAnalysis.RankThreeTheoremC.isPGroup_of_openIsElemAbelian hE).exists_card_eq
   have hFE : F ≤ E := le_sup_right
   have hlt : Nat.card F < Nat.card E := by
     refine lt_of_le_of_ne (Subgroup.card_le_of_le hFE) fun heq => htF ?_
@@ -318,7 +311,7 @@ theorem not_mem_localHull_of_rank_le_two (S : Sylow 2 G) (H : Subgroup G) (z : G
       rw [← hu]
       simpa only [MulAut.conj_apply] using (MulAut.conj g).orderOf_eq u
     obtain ⟨c, hcM, hc⟩ := hconj _ (Subgroup.zpowers_le.mpr hxM)
-      (isPGroup_zpowers_of_orderOf_eq_two hx)
+      (isPGroup_zpowers_of_two hx)
     have hyT := hc _ (Subgroup.mem_zpowers _)
     have hy : orderOf (c⁻¹ * (g * u * g⁻¹) * c) = 2 := by
       rw [← hx]
@@ -354,7 +347,7 @@ theorem not_mem_localHull_of_rank_le_two (S : Sylow 2 G) (H : Subgroup G) (z : G
       rw [← hz.2.1]
       simpa only [MulAut.conj_apply, inv_inv] using (MulAut.conj e⁻¹).orderOf_eq z
     obtain ⟨c, hcM, hc⟩ := hconj _ (Subgroup.zpowers_le.mpr heM)
-      (isPGroup_zpowers_of_orderOf_eq_two he)
+      (isPGroup_zpowers_of_two he)
     have h1 : (e * c)⁻¹ * z * (e * c) = z := hclassT (e * c) (by
       convert hc _ (Subgroup.mem_zpowers _) using 1
       group)
@@ -381,7 +374,7 @@ theorem not_mem_localHull_of_rank_le_two (S : Sylow 2 G) (H : Subgroup G) (z : G
         simpa only [MulAut.conj_apply] using (MulAut.conj (m : G)).orderOf_eq z
       have hP : IsPGroup 2
           (Subgroup.zpowers ((m : G) * z * (m : G)⁻¹) ⊔ Subgroup.zpowers z : Subgroup G) :=
-        isPGroup_of_isElemAbelian (commuting_elementary_sup _ _
+        LocalAnalysis.RankThreeTheoremC.isPGroup_of_openIsElemAbelian (commuting_elementary_sup _ _
           (involution_zpowers_elementary _ ha) (involution_zpowers_elementary z hz.2.1)
           (zpowers_le_centralizer_zpowers hm'))
       obtain ⟨c, hcM, hc⟩ := hconj _
@@ -437,7 +430,7 @@ theorem escapingCentralizerStep_of_sylow_placed (h : ∀ (G : Type) [Group G] [F
   set M := Subgroup.centralizer ({u} : Set G)
   have huM : u ∈ M := Subgroup.mem_centralizer_singleton_iff.mpr rfl
   have hU : IsPGroup 2 (Subgroup.zpowers (⟨u, huM⟩ : M)) :=
-    isPGroup_zpowers_of_orderOf_eq_two (by rw [Subgroup.orderOf_mk, hu])
+    isPGroup_zpowers_of_two (by rw [Subgroup.orderOf_mk, hu])
   obtain ⟨Q, hUQ⟩ := hU.exists_le_sylow
   set QG := (Q : Subgroup M).map M.subtype
   have huQG : u ∈ QG := Subgroup.mem_map.mpr ⟨⟨u, huM⟩, hUQ (Subgroup.mem_zpowers _), rfl⟩
@@ -519,7 +512,7 @@ theorem three_le_pRank_of_sylow_placed {S : Sylow 2 G} {H : Subgroup G}
   have hG : 3 ≤ CFSG.Open.twoRank G := by
     rw [← sylow_two_rank_eq S]
     exact hset.rank
-  rw [← hQT, sylow_image_two_rank_eq M Q,
+  rw [← hQT, ComponentClassification.InvolutionGeneratedSubgroup.sylow_rank_eq M Q,
     CFSG.RankThreeCoreUniqueness.Helpers.pRank_subgroup_eq_internal_top 2 (by decide) M]
   exact perfect_involution_centralizer_rank_three hG u hu
 

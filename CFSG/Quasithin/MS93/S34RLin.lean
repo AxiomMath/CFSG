@@ -50,7 +50,7 @@ theorem le_normalizer_sup_of_normal (h : PUHyp M T L)
     M ≤ Subgroup.normalizer ((L ⊔ T₁ : Subgroup G) : Set G) := by
   rw [h.eq_sup]
   exact sup_le (le_sup_left.trans Subgroup.le_normalizer)
-    (le_normalizer_sup (h.le.trans h.le_normalizer) hn)
+    (A1a.le_normalizer_sup (h.le.trans h.le_normalizer) hn)
 
 theorem puHyp_sup_of_normal (h : PUHyp M T L) (hT₁ : T₁ ≤ T)
     (hn : T ≤ Subgroup.normalizer (T₁ : Set G)) (hQ : pCoreOf 2 M ≤ T₁)
@@ -60,7 +60,7 @@ theorem puHyp_sup_of_normal (h : PUHyp M T L) (hT₁ : T₁ ≤ T)
   isPGroup := h.isPGroup.to_le hT₁
   ne_bot := h.ne_bot_of_inf_le (inf_le_right.trans hQ)
   noChar := hP
-  pCore_le := (le_inf (pCoreOf_le' _) (pCoreOf_le_pCoreOf_of_le_normalizer (h.reduce_le hT₁)
+  pCore_le := (le_inf (LocalAnalysis.UniquenessCase.UC22.uc22p20b_pCoreOf_le _) (pCoreOf_le_pCoreOf_of_le_normalizer (h.reduce_le hT₁)
     (le_normalizer_sup_of_normal h hn))).trans (inf_le_right.trans hQ)
   charTwo := CharTwo.of_normal h.charTwo (h.reduce_le hT₁)
     ((Subgroup.normal_subgroupOf_iff_le_normalizer (h.reduce_le hT₁)).2
@@ -71,7 +71,7 @@ theorem puHyp_sup_of_normal (h : PUHyp M T L) (hT₁ : T₁ ≤ T)
   perfect := h.perfect
   quasisimple := h.quasisimple
   rankTwo := h.rankTwo
-  sqtk := B5.sqtk_of_le h.sqtk (h.reduce_le hT₁)
+  sqtk := InternalSec.sqtkGroup_mono h.sqtk (h.reduce_le hT₁)
 
 end Reduce
 
@@ -89,7 +89,7 @@ theorem pCoreOf_le_linPart (h : PUHyp M T L) {ι : Type} [Fintype ι] [Decidable
   intro q hq
   refine ⟨h.pCore_le hq, 1, fun u v huv => ?_⟩
   have hu : (u : G) ∈ Subgroup.centralizer (pCoreOf 2 M : Set G) :=
-    A4.centerOf_le_centralizer _ (A4.omegaOneCenterOf_le_centerOf _ (h.Uq_le_Xq u.2))
+    A4.centerOf_le_centralizer _ (RankThree.PartTwo.Sec15.SimsBaumann.sbred_omegaOneCenterOf_le _ (h.Uq_le_Xq u.2))
   have hvu : v = u := by
     apply Subtype.ext
     rw [huv, Subgroup.mem_centralizer_iff.1 hu q hq]

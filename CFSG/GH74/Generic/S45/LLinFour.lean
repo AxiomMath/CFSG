@@ -2,6 +2,8 @@ module
 
 public import CFSG.GH74.Generic.S45.LLinSel
 public import CFSG.GH74.Generic.S45.LPsl2Field
+import CFSG.Mathlib.Algebra.Ring.Parity
+import CFSG.Mathlib.GroupTheory.IsSubnormal
 
 public section
 
@@ -22,7 +24,7 @@ theorem psl_four_symm_or_false {S : Type} [Group S] [Finite S] (hS : IsSimpleGro
       (B : GL (Fin 4) F), (B : Matrix (Fin 4) (Fin 4) F)ᵀ = B ∧
         ∀ s, ψ (ya s) = (conjAut 4 F B * dualAut 4 F) (ψ s) := by
   classical
-  have hZ : Subgroup.center S = ⊥ := center_eq_bot_of_simple_nonab hS hnab
+  have hZ : Subgroup.center S = ⊥ := center_eq_bot_of_simple' hS hnab
   obtain ⟨L', hL', ⟨eLb⟩⟩ := exists_component_conj hZ ya hQ.le hQ.sub hQ.simple hQ.nonab
   have hι : Function.Injective (MulAut.conj : S →* MulAut S) := by
     intro g g' h
@@ -56,7 +58,7 @@ theorem psl_four_symm_or_false {S : Type} [Group S] [Finite S] (hS : IsSimpleGro
   have hLW : L' ≤ CFSG.ComponentClassification.OuterAutomorphisms.inner S :=
     hL'.1.trans inf_le_left
   have hL : CFSG.Assembly.IsComponentOf L' (Subgroup.centralizer ({ya} : Set (MulAut S))) :=
-    isComponentOf_of_normal_inf' (inner_normal S) hL'
+    LocalAnalysis.ComponentInitial.isComponentOf_of_normal_inf (inner_normal S) hL'
   obtain ⟨p, f', hp, hp2, -, hmod8, hsrc, hZL⟩ := hQ.psl_source L' eLb
   have hodd : Odd (Nat.card (center L')) := by rw [hZL]; simp
   obtain ⟨⟨hr, hf, -, -, -⟩, F, _, _, hF, ⟨e₀⟩⟩ := hmodel

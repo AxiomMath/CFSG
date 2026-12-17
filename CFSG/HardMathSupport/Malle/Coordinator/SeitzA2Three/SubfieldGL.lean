@@ -92,7 +92,7 @@ theorem exists_liftGL_of_commute {σ : F ≃+* F} (hσ : orderOf σ = 3) {a : Mu
   have hc' : conjAut 3 F (mapσ σ A₀) = conjAut 3 F A₀ := mul_right_cancel hc
   have hk : conjAut 3 F (mapσ σ A₀ * A₀⁻¹) = 1 := by
     rw [map_mul, hc', map_inv, mul_inv_cancel]
-  obtain ⟨u, hu⟩ := (CFSG.LocalAnalysis.ComponentInitial.ProjectivePlane.conjAut_eq_one_iff (by norm_num) _).1 hk
+  obtain ⟨u, hu⟩ := (GH74.GLS.Stage2.OddAut.conjAut_eq_one_iff_of_three_le (by norm_num) _).1 hk
   have hmat : mapσ σ A₀ = Matrix.GeneralLinearGroup.scalar (Fin 3) u * A₀ := by
     rw [← hu, inv_mul_cancel_right]
   have hN : (u : F) * σ u * σ (σ u) = 1 := by

@@ -2,6 +2,10 @@ module
 
 public import CFSG.GH74.GLS.Stage4.T2P71L72AbCyc
 public import CFSG.GH74.GLS.Stage4.T2P71L72Env
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Mathlib.Algebra.Order.Star.Basic
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Pointwise
+import CFSG.Shared.Mathlib.RingTheory.RegularLocalRing.Defs_11
 
 public section
 
@@ -103,7 +107,7 @@ theorem F_isCyclic (hL : SDWreathedLayer) (hL3 : LU.Local.L3Cover) (hIVK : CFSG.
       calc φ₂ M * (f : G) = ((f : G) * φ₂ M * (f : G)⁻¹) * (f : G) := by rw [this]
         _ = (f : G) * φ₂ M := by group
     exact Subtype.ext (f_eq_one_of_trivial hSec f.2 (hFS f f.2) hfodd hc₁ hc₂)
-  have : IsCyclic (F₁ ≃+* F₁) := CFSG.GH74.GLS.IVK.ringAut_isCyclic F₁
+  have : IsCyclic (F₁ ≃+* F₁) := isCyclic_ringEquiv F₁
   exact isCyclic_of_injective θ hθ
 
 theorem abCyc_of_cent (h : P71Env Gs n N u) (hcyc : IsCyclic ↥N.F) (P : Subgroup G)
@@ -123,7 +127,7 @@ theorem abCyc_of_cent (h : P71Env Gs n N u) (hcyc : IsCyclic ↥N.F) (P : Subgro
   have hCn : ∀ c ∈ C, ∀ x ∈ C₁, c * x * c⁻¹ ∈ C₁ := by
     intro c hc x hx
     have hcm : c ∈ C₁ ⊔ N.F := by rw [← hCeq]; exact hc
-    obtain ⟨c₁, hc₁, f, hf, rfl⟩ := t2P53_split hFn hcm
+    obtain ⟨c₁, hc₁, f, hf, rfl⟩ := Quasithin.SBd8.mem_sup_of_le_normalizer hFn hcm
     have h1 : f * x * f⁻¹ ∈ C₁ := (Subgroup.mem_normalizer_iff.1 (hFn hf) x).1 hx
     have : c₁ * f * x * (c₁ * f)⁻¹ = c₁ * (f * x * f⁻¹) * c₁⁻¹ := by group
     rw [this]
@@ -142,7 +146,7 @@ theorem abCyc_of_cent (h : P71Env Gs n N u) (hcyc : IsCyclic ↥N.F) (P : Subgro
     induction q using QuotientGroup.induction_on with
     | H c =>
       have hcm : (c : G) ∈ C₁ ⊔ N.F := by rw [← hCeq]; exact c.2
-      obtain ⟨c₁, hc₁, f, hf, hcf⟩ := t2P53_split hFn hcm
+      obtain ⟨c₁, hc₁, f, hf, hcf⟩ := Quasithin.SBd8.mem_sup_of_le_normalizer hFn hcm
       refine ⟨⟨f, hf⟩, ?_⟩
       show (QuotientGroup.mk (⟨f, hFC hf⟩ : ↥C) : ↥C ⧸ C₁') = QuotientGroup.mk c
       rw [QuotientGroup.eq]

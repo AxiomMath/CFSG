@@ -5,6 +5,7 @@ import CFSG.LocalAnalysis.GLTheoremA.CatA.I112Types
 public import CFSG.HardMathSupport.Solomon.Coordinator.T112TCAll
 public import CFSG.HardMathSupport.Timmesfeld.Coordinator.ScopeBInputs
 public import CFSG.LocalAnalysis.GLTheoremA.PartI.I1131
+import CFSG.Shared.LocalAnalysis.GLTheoremA.S6.InputsAlt72
 
 public section
 
@@ -33,7 +34,7 @@ theorem t1428TypeFact_holds
     have hcent : Subgroup.center (PQuot 3 L) = ⊥ := IsL2TwoPowOdd.center_eq_bot hL2'
     have eQ : PSimple 3 L ≃* PQuot 3 L :=
       (QuotientGroup.quotientMulEquivOfEq hcent).trans QuotientGroup.quotientBot
-    exact (catalogIs_congr eQ).2 (catalogIs_weakExcIndex_of_isL2TwoPowOdd hL2')
+    exact (catalogIs_congr eQ).2 (D4XN.weakExc_of_isL2TwoPowOdd hL2')
   all_goals
     obtain ⟨i, hi, he⟩ := (isExcShape_of_types hq (by tauto)).2
     exact ⟨i, Or.inl hi, he⟩

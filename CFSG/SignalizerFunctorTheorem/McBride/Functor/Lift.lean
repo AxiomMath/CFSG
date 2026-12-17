@@ -3,6 +3,7 @@ module
 public import CFSG.SignalizerFunctorTheorem.McBride.Functor.Transfer
 public import CFSG.SignalizerFunctorTheorem.McBride.Functor.Sections
 public import CFSG.SignalizerFunctorTheorem.McBride.Functor.Class
+import CFSG.Mathlib.GroupTheory.QuotientGroup.Defs
 
 public section
 

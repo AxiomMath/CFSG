@@ -2,6 +2,8 @@ module
 
 public import CFSG.Quasithin.Recognition.SzR1Perm
 public import CFSG.Quasithin.Background.F7Basic
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.Mathlib.GroupTheory.Index_4
 
 public section
 
@@ -14,20 +16,6 @@ namespace Vert
 
 variable {G : Type*} [Group G]
 
-theorem conjSub_eq_of_mem_normalizer {k : G} {V : Subgroup G}
-    (hk : k ∈ Subgroup.normalizer (V : Set G)) : conjSub k V = V := by
-  ext y
-  rw [mem_conjSub]
-  have := Subgroup.mem_normalizer_iff.mp (inv_mem hk) y
-  simpa using this.symm
-
-theorem mem_normalizer_of_conjSub_eq {k : G} {V : Subgroup G} (h : conjSub k V = V) :
-    k ∈ Subgroup.normalizer (V : Set G) := by
-  refine F7.mem_normalizer_of_conj_le h.le ?_
-  calc conjSub k⁻¹ V = conjSub k⁻¹ (conjSub k V) := by rw [h]
-    _ = V := conjSub_conjSub_inv k V
-    _ ≤ V := le_rfl
-
 theorem conjSub_le_of_mem {X P : Subgroup G} (hXP : X ≤ P) {x : G} (hx : x ∈ P) :
     conjSub x X ≤ P := by
   intro z hz
@@ -35,9 +23,6 @@ theorem conjSub_le_of_mem {X P : Subgroup G} (hXP : X ≤ P) {x : G} (hx : x ∈
   have e : z = x * (x⁻¹ * z * x) * x⁻¹ := by group
   rw [e]
   exact P.mul_mem (P.mul_mem hx hz') (P.inv_mem hx)
-
-theorem card_conjSub (g : G) (H : Subgroup G) : Nat.card (conjSub g H) = Nat.card H :=
-  Subgroup.card_map_of_injective (MulEquiv.injective (MulAut.conj g))
 
 theorem inf_eq_bot_of_card_two [Finite G] {A B : Subgroup G} (hA : Nat.card A = 2)
     (hB : Nat.card B = 2) (hne : B ≠ A) : A ⊓ B = ⊥ := by
@@ -51,19 +36,9 @@ theorem inf_eq_bot_of_card_two [Finite G] {A B : Subgroup G} (hA : Nat.card A = 
   have hr : A ⊓ B = B := Subgroup.eq_of_le_of_card_ge inf_le_right (by omega)
   exact hr.symm.trans hl
 
-theorem eq_or_eq_of_relIndex_prime {p : ℕ} (hp : p.Prime) {A B H : Subgroup G}
-    (hAB : A.relIndex B = p) (hAH : A ≤ H) (hHB : H ≤ B) : H = A ∨ H = B := by
-  have h := Subgroup.relIndex_mul_relIndex A H B hAH hHB
-  rw [hAB] at h
-  rcases (Nat.dvd_prime hp).mp (Dvd.intro _ h) with h1 | h1
-  · exact Or.inl (le_antisymm (Subgroup.relIndex_eq_one.mp h1) hAH)
-  · refine Or.inr (le_antisymm hHB (Subgroup.relIndex_eq_one.mp ?_))
-    rw [h1] at h
-    exact Nat.eq_of_mul_eq_mul_left hp.pos (h.trans (mul_one p).symm)
-
 theorem sup_eq_of_relIndex_two {Q S W : Subgroup G} (hQS : Q ≤ S) (hWS : W ≤ S)
     (hQ2 : Q.relIndex S = 2) (hWQ : ¬ W ≤ Q) : Q ⊔ W = S := by
-  rcases eq_or_eq_of_relIndex_prime Nat.prime_two hQ2 le_sup_left (sup_le hQS hWS) with h | h
+  rcases MNU.Norm.eq_or_eq_of_relIndex_prime Nat.prime_two hQ2 le_sup_left (sup_le hQS hWS) with h | h
   · exact absurd (le_sup_right.trans h.le) hWQ
   · exact h
 
@@ -72,35 +47,10 @@ theorem not_mem_normalizer_of_not_mem {P S Z : Subgroup G} {x : G} (hSP : S ≤ 
     (hZP : ¬ P ≤ Subgroup.normalizer (Z : Set G)) (hxP : x ∈ P) (hxS : x ∉ S) :
     x ∉ Subgroup.normalizer (Z : Set G) := by
   intro hx
-  rcases eq_or_eq_of_relIndex_prime Nat.prime_three hS3
+  rcases MNU.Norm.eq_or_eq_of_relIndex_prime Nat.prime_three hS3
     (H := Subgroup.normalizer (Z : Set G) ⊓ P) (le_inf hSZ hSP) inf_le_right with h | h
   · exact hxS (h.le (Subgroup.mem_inf.mpr ⟨hx, hxP⟩))
   · exact hZP (h.ge.trans inf_le_left)
-
-theorem commutator_le_of_le {A B Q : Subgroup G} (hA : A ≤ Q) (hB : B ≤ Q) : ⁅A, B⁆ ≤ Q := by
-  rw [Subgroup.commutator_le]
-  intro a ha b hb
-  rw [commutatorElement_def]
-  exact Q.mul_mem (Q.mul_mem (Q.mul_mem (hA ha) (hB hb)) (Q.inv_mem (hA ha))) (Q.inv_mem (hB hb))
-
-theorem exists_central_of_normalizes [Finite G] {S K : Subgroup G} (hS : IsPGroup 2 S)
-    (hKS : K ≤ S) (hK1 : K ≠ ⊥) (hSN : S ≤ Subgroup.normalizer (K : Set G)) :
-    ∃ k ∈ K, k ≠ 1 ∧ ∀ s ∈ S, k * s = s * k := by
-  have hnorm : (K.subgroupOf S).Normal :=
-    ⟨fun x hx g => (Subgroup.mem_normalizer_iff.1 (hSN g.2) x).1 hx⟩
-  have hne : K.subgroupOf S ≠ ⊥ := by
-    intro h
-    apply hK1
-    rw [eq_bot_iff]
-    intro x hx
-    have : (⟨x, hKS hx⟩ : S) ∈ K.subgroupOf S := hx
-    rw [h, Subgroup.mem_bot] at this
-    exact (Subgroup.mem_bot).2 (congrArg Subtype.val this)
-  have : Group.IsNilpotent S := hS.isNilpotent
-  obtain ⟨⟨u, huK, huZ⟩, hu1⟩ := Subgroup.ne_bot_iff_exists_ne_one.1
-    (Group.IsNilpotent.inf_center_ne_bot_of_normal hne)
-  exact ⟨u, huK, fun h => hu1 (Subtype.ext (Subtype.ext h)), fun s hs =>
-    (congrArg Subtype.val (Subgroup.mem_center_iff.1 huZ ⟨s, hs⟩)).symm⟩
 
 theorem exists_involution_central [Finite G] {R D : Subgroup G} (hR : IsPGroup 2 R)
     (hDR : D ≤ R) (hD1 : D ≠ ⊥) (hRN : R ≤ Subgroup.normalizer (D : Set G)) :
@@ -277,8 +227,8 @@ variable {P S Q W Z M : Subgroup G}
 
 theorem Q_le_normalizer (h : Hyp P S Q W Z M) {g : G} (hg : g ∈ P) :
     Q ≤ Subgroup.normalizer ((W ⊓ conjSub g M : Subgroup G) : Set G) := by
-  refine F7.le_normalizer_inf (h.qs.trans h.sw) ?_
-  calc Q = conjSub g Q := (conjSub_eq_of_mem_normalizer (h.qn hg)).symm
+  refine LocalAnalysis.SteinbergBV.ConstantRank.le_normalizer_inf (h.qs.trans h.sw) ?_
+  calc Q = conjSub g Q := (SzVB.OddAux.conjSub_eq_of_mem_normalizer' (h.qn hg)).symm
     _ ≤ conjSub g S := conjSub_mono g h.qs
     _ ≤ Subgroup.normalizer (conjSub g M : Set G) := conjSub_le_normalizer h.sm
 
@@ -319,11 +269,11 @@ theorem le_normalizer_T (h : Hyp P S Q W Z M) {g y : G} (hg : g ∈ P) (hyg : y 
     rw [hS]
     exact sup_le (h.Q_le_normalizer hg) (h.W_le_normalizer hg)
   have hgS : conjSub g S = Q ⊔ conjSub g W := by
-    rw [hS, conjSub_sup, conjSub_eq_of_mem_normalizer (h.qn hg)]
+    rw [hS, conjSub_sup, SzVB.OddAux.conjSub_eq_of_mem_normalizer' (h.qn hg)]
   have hgSN : conjSub g S ≤ Subgroup.normalizer ((W ⊓ conjSub g M : Subgroup G) : Set G) := by
     rw [hgS]
     exact sup_le (h.Q_le_normalizer hg) (h.conjSub_W_le_normalizer hg)
-  rcases eq_or_eq_of_relIndex_prime Nat.prime_three h.s3 (H := S ⊔ conjSub g S)
+  rcases MNU.Norm.eq_or_eq_of_relIndex_prime Nat.prime_three h.s3 (H := S ⊔ conjSub g S)
       le_sup_left (sup_le h.sp (conjSub_le_of_mem h.sp hg)) with hh | hh
   · exact absurd (hh.le (Subgroup.mem_sup_right hyg)) hyS
   · rw [← hh]
@@ -334,7 +284,7 @@ theorem T_le_conjSub (h : Hyp P S Q W Z M) {g x : G} (hxg : x * g ∈ S)
     W ⊓ conjSub g M ≤ conjSub x W := by
   calc W ⊓ conjSub g M = conjSub x (W ⊓ conjSub g M) := hT.symm
     _ = conjSub x W ⊓ M := by
-      rw [conjSub_inf, ← conjSub_mul, conjSub_eq_of_mem_normalizer (h.sm hxg)]
+      rw [conjSub_inf, ← conjSub_mul, SzVB.OddAux.conjSub_eq_of_mem_normalizer' (h.sm hxg)]
     _ ≤ conjSub x W := inf_le_left
 
 theorem commutator_T_eq_bot (h : Hyp P S Q W Z M) {g : G}
@@ -361,8 +311,8 @@ theorem not_commutator_le (h : Hyp P S Q W Z M) {g : G} (hg : g ∈ P) (hgg : g 
   have hWQ : W ⊓ Q ≤ W ⊓ conjSub g M := by
     refine le_inf inf_le_left ?_
     have h2 : conjSub g (conjSub g W ⊓ Q) = W ⊓ Q := by
-      rw [conjSub_inf, ← conjSub_mul, conjSub_eq_of_mem_normalizer (h.sw hgg),
-        conjSub_eq_of_mem_normalizer (h.qn hg)]
+      rw [conjSub_inf, ← conjSub_mul, SzVB.OddAux.conjSub_eq_of_mem_normalizer' (h.sw hgg),
+        SzVB.OddAux.conjSub_eq_of_mem_normalizer' (h.qn hg)]
     calc W ⊓ Q = conjSub g (conjSub g W ⊓ Q) := h2.symm
       _ ≤ conjSub g M := conjSub_mono g hWl
   apply h.nonab
@@ -371,20 +321,20 @@ theorem not_commutator_le (h : Hyp P S Q W Z M) {g : G} (hg : g ∈ P) (hgg : g 
 theorem conjSub_D (h : Hyp P S Q W Z M) {g s : G} (hs : s ∈ P)
     (hcase : (s ∈ S ∧ g⁻¹ * s * g ∈ S) ∨ (g⁻¹ * s ∈ S ∧ s * g ∈ S)) :
     conjSub s ⁅W ⊓ Q, conjSub g W ⊓ Q⁆ = ⁅W ⊓ Q, conjSub g W ⊓ Q⁆ := by
-  rw [← conjSub_commutator, conjSub_inf, conjSub_inf, conjSub_eq_of_mem_normalizer (h.qn hs)]
+  rw [← conjSub_commutator, conjSub_inf, conjSub_inf, SzVB.OddAux.conjSub_eq_of_mem_normalizer' (h.qn hs)]
   rcases hcase with ⟨h1, h2⟩ | ⟨h1, h2⟩
-  · have e1 : conjSub s W = W := conjSub_eq_of_mem_normalizer (h.sw h1)
+  · have e1 : conjSub s W = W := SzVB.OddAux.conjSub_eq_of_mem_normalizer' (h.sw h1)
     have e2 : conjSub s (conjSub g W) = conjSub g W := by
       rw [← conjSub_mul]
       have : s * g = g * (g⁻¹ * s * g) := by group
-      rw [this, conjSub_mul, conjSub_eq_of_mem_normalizer (h.sw h2)]
+      rw [this, conjSub_mul, SzVB.OddAux.conjSub_eq_of_mem_normalizer' (h.sw h2)]
     rw [e1, e2]
   · have e1 : conjSub s W = conjSub g W := by
       have : s = g * (g⁻¹ * s) := by group
-      rw [this, conjSub_mul, conjSub_eq_of_mem_normalizer (h.sw h1)]
+      rw [this, conjSub_mul, SzVB.OddAux.conjSub_eq_of_mem_normalizer' (h.sw h1)]
     have e2 : conjSub s (conjSub g W) = W := by
       rw [← conjSub_mul]
-      exact conjSub_eq_of_mem_normalizer (h.sw h2)
+      exact SzVB.OddAux.conjSub_eq_of_mem_normalizer' (h.sw h2)
     rw [e1, e2, Subgroup.commutator_comm]
 
 theorem D_le_T (h : Hyp P S Q W Z M) {g : G} (hg : g ∈ P) :
@@ -395,7 +345,7 @@ theorem D_le_T (h : Hyp P S Q W Z M) {g : G} (hg : g ∈ P) :
   obtain ⟨hcW, hcQ⟩ := Subgroup.mem_inf.mp hc
   have hcN : c ∈ Subgroup.normalizer (W : Set G) := h.sw (h.qs hcQ)
   have hQN : Q ≤ Subgroup.normalizer (conjSub g W : Set G) :=
-    calc Q = conjSub g Q := (conjSub_eq_of_mem_normalizer (h.qn hg)).symm
+    calc Q = conjSub g Q := (SzVB.OddAux.conjSub_eq_of_mem_normalizer' (h.qn hg)).symm
       _ ≤ conjSub g S := conjSub_mono g h.qs
       _ ≤ Subgroup.normalizer (conjSub g W : Set G) := conjSub_le_normalizer h.sw
   have haN : a ∈ Subgroup.normalizer (conjSub g W : Set G) := hQN haQ

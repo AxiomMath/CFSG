@@ -3,6 +3,7 @@ module
 import CFSG.ClassicalInvolution.Asc77.AscT8T12Eng
 public import CFSG.ClassicalInvolution.Asc77.AscT3SConfEng
 public import CFSG.ClassicalInvolution.Asc77.AscT8T9
+import CFSG.Shared.ClassicalInvolution.Asc77.AscT8T12Eng
 
 public section
 
@@ -21,31 +22,6 @@ section Triangle
 
 variable {p f : ℕ} [Fact p.Prime] {G : Type} [Group G] [Finite G] {Ω : Set (Subgroup G)}
 
-
-omit [Finite G] in
-theorem le_centralizer_of_uniqueInvolution {K : Subgroup G} {z : G} (h : IsUniqueInvolution K z) :
-    K ≤ Subgroup.centralizer ({z} : Set G) := by
-  intro g hg
-  rw [Subgroup.mem_centralizer_singleton_iff]
-  have hmem : g * z * g⁻¹ ∈ K := K.mul_mem (K.mul_mem hg h.mem) (K.inv_mem hg)
-  have hsq : (g * z * g⁻¹) * (g * z * g⁻¹) = 1 := by
-    have : (g * z * g⁻¹) * (g * z * g⁻¹) = g * (z * z) * g⁻¹ := by group
-    rw [this, h.sq]
-    group
-  rcases h.unique _ hmem hsq with h1 | h1
-  · exfalso
-    apply h.ne_one
-    have : z = g⁻¹ * (g * z * g⁻¹) * g := by group
-    rw [this, h1]
-    group
-  · calc g * z = (g * z * g⁻¹) * g := by group
-      _ = z * g := by rw [h1]
-
-theorem exists_sylow_cent_pair {M : Subgroup G} {a b : G} (ha : a * a = 1) (hb : b * b = 1)
-    (hab : a * b = b * a) (haM : a ∈ trivialOnQuot M) (hbM : b ∈ trivialOnQuot M) :
-    ∃ T : Subgroup G, IsSylow2In T M ∧ T ≤ Subgroup.centralizer ({a} : Set G) ∧
-      T ≤ Subgroup.centralizer ({b} : Set G) :=
-  exists_sylow_cent_pair_gen ha hb hab haM hbM
 
 theorem exists_triFrame_of_nbrs (hp : p ≠ 2) (hq : 5 ≤ p ^ f) (hΩ : HypOmegaMod p f Ω)
     {K J₁ J₂ : Subgroup G} {z t₁ t₂ : G} (hK : K ∈ Ω) (hz : IsUniqueInvolution K z)
@@ -67,11 +43,6 @@ variable {p f : ℕ} [Fact p.Prime] {G : Type} [Group G] [Finite G] [IsSimpleGro
   {Ω : Set (Subgroup G)} {K : Subgroup G}
 
 
-omit [IsSimpleGroup G] in
-theorem closure_pair_eq_of_mul {z t₁ t₂ : G} (hz : z * z = 1) (h : t₂ = z * t₁) :
-    Subgroup.closure ({t₂, z} : Set G) = Subgroup.closure ({t₁, z} : Set G) := by
-  exact closure_pair_eq_of_mulE hz h
-
 theorem alphaOf_eq_of_nbrs (hst : AscStand p f Ω K) (hnt : ∀ M ∈ Ω, ∀ M' ∈ twinSet Ω M, M' = M)
     {J₁ J₂ : Subgroup G} {z t₁ t₂ : G} (hz : IsUniqueInvolution K z)
     (h1 : IsUniqueInvolution J₁ t₁) (h2 : IsUniqueInvolution J₂ t₂) (hJ₁ : J₁ ∈ omegaNbr Ω K)
@@ -84,7 +55,7 @@ theorem alphaOf_eq_of_nbrs (hst : AscStand p f Ω K) (hnt : ∀ M ∈ Ω, ∀ M'
   have hΩ : HypOmegaMod p f Ω := hst.hyp
   by_cases hmem : t₂ ∈ Subgroup.closure ({z, t₁} : Set G)
   · have hzt : z * t₁ = t₁ * z := T8.mul_comm_of_mem_omegaNbr hp hΩ hz hJ₁ h1
-    rcases T3CII.closure_pair_cases hz.sq h1.sq hzt hmem with h | h | h | h
+    rcases TypeCSetup.mem_closure_pair hz.sq h1.sq hzt hmem with h | h | h | h
     · exact absurd h h2.ne_one
     · exact absurd (hnt K hst.mem J₂ ⟨hJ₂.1, z, hz, h ▸ h2⟩) hJ₂.2.1
     · exact absurd (hnt J₁ hJ₁.1 J₂ ⟨hJ₂.1, t₁, h1, h ▸ h2⟩) h12.2.1

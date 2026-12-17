@@ -136,7 +136,7 @@ public theorem lemma114_inf_centralizer_le_of_prime_complement
     calc
       Nat.card (V ⧸ AV) = AV.index := by rw [Subgroup.index_eq_card]
       _ = Nat.card PV := hcomp.index_eq_card
-      _ = Nat.card P := natCard_subgroupOf_eq P V hPV
+      _ = Nat.card P := rankThree_card_subgroupOf_eq P V hPV
       _ = p := hPcard
   let : Fact p.Prime := ⟨hp⟩
   let q : V →* (V ⧸ AV) := QuotientGroup.mk' AV
@@ -192,7 +192,7 @@ public theorem lemma114_inf_centralizer_le_of_prime_complement
   let T : Sylow p CV := default
   have hpCV : p ∣ Nat.card CV := by
     have hcardCV : Nat.card CV = Nat.card C := by
-      simpa [CV] using natCard_subgroupOf_eq C V inf_le_left
+      simpa [CV] using rankThree_card_subgroupOf_eq C V inf_le_left
     rw [hcardCV]
     simpa [C] using hpC
   have hTne : (T : Subgroup CV) ≠ ⊥ := T.ne_bot_of_dvd_card hpCV
@@ -404,7 +404,7 @@ public theorem lemma114_A1_inf_residual_le_center
   intro y
   apply Subtype.ext
   exact (Subgroup.mem_centralizer_iff.mp
-    (centralizerTwoPrimeResidual_le_ambientCentralizer A y.property)
+    (centralizerTwoPrimeResidual_le_centralizer A y.property)
     x hx.1).symm
 
 /-- If the fixed-point part of `V` in `F₀` lies in `A`, then it is central in
@@ -419,7 +419,7 @@ public theorem lemma114_V_inf_residual_le_center
         (centralizerTwoPrimeResidual A).subtype := by
   intro x hx
   have hxA : x ∈ A := hCVA ⟨hx.1,
-    centralizerTwoPrimeResidual_le_ambientCentralizer A hx.2⟩
+    centralizerTwoPrimeResidual_le_centralizer A hx.2⟩
   exact lemma114_A1_inf_residual_le_center A ⟨hxA, hx.2⟩
 
 /-- The preceding centrality statement restricts to the fixed points of `t`

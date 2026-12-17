@@ -34,7 +34,7 @@ theorem not_centralizer_pCore_le_of_quasisimple {X : Type*} [Group X] [Finite X]
   have hnt : Nontrivial X := CFSG.LocalCores.isQuasisimple_nontrivial hq
   have hn : (CFSG.pCore 2 X).Normal := CFSG.pCore_normal
   have hperf : commutator X = ⊤ := Group.isPerfect_def.mp hq.1
-  rcases CFSG.LieType.CurtisTits.le_center_or_eq_top_of_isQuasisimple hq (CFSG.pCore 2 X) with
+  rcases HardMathSupport.Solomon.Coordinator.ChevQ.E6Three.shiftQs_normal_dichotomy hq (CFSG.pCore 2 X) with
     h | h
   ·
     have hcomm : ∀ x y : X, x * y = y * x := by
@@ -69,24 +69,10 @@ theorem not_charTwo_of_isComponentOf {X L : Subgroup G} (hc : CharTwo L)
     (centralizer_pCore_le_iff_pCoreOf 2 L).2 hc
   exact not_centralizer_pCore_le_of_quasisimple hq (by exact h')
 
-private theorem pCore_two_eq_bot_of_simple {X : Type} [Group X] [Finite X]
-    (hperf : commutator X = ⊤) (hs : IsSimpleGroup X) : CFSG.pCore 2 X = ⊥ := by
-  have : Nontrivial X := hs.toNontrivial
-  rcases hs.eq_bot_or_eq_top_of_normal (CFSG.pCore 2 X) with h | h
-  · exact h
-  · exfalso
-    have hnil : Group.IsNilpotent ↥(CFSG.pCore 2 X) := CFSG.pCore_isNilpotent
-    rw [h] at hnil
-    have hX : Group.IsNilpotent X := Group.nilpotent_of_mulEquiv (Subgroup.topEquiv (G := X))
-    have hsolv : Group.IsSolvable X := inferInstance
-    have hlt := Group.IsSolvable.commutator_lt_top_of_nontrivial X
-    rw [hperf] at hlt
-    exact lt_irrefl _ hlt
-
 private noncomputable def quotEquivOfSimple {X : Type} [Group X] [Finite X]
     (hperf : commutator X = ⊤) (hs : IsSimpleGroup X) : X ≃* X ⧸ CFSG.pCore 2 X :=
   (QuotientGroup.quotientBot (G := X)).symm.trans
-    (QuotientGroup.quotientMulEquivOfEq (pCore_two_eq_bot_of_simple hperf hs).symm)
+    (QuotientGroup.quotientMulEquivOfEq (lred_pCore_two_eq_bot hperf hs).symm)
 
 private theorem bender_quot_of_perfect {L : Type} [Group L] [Finite L] (hperf : commutator L = ⊤)
     (h : IsBender1516 L) : IsBender1516 (L ⧸ CFSG.pCore 2 L) := by
@@ -96,7 +82,7 @@ private theorem bender_quot_of_perfect {L : Type} [Group L] [Finite L] (hperf : 
   · have hs := (CFSG.LieType.Simplicity.fam_2b2_simplicity L 2 e h).2
     exact Or.inr (Or.inl ⟨e, isSz_congr (quotEquivOfSimple hperf hs) h⟩)
   · have hs := (CFSG.ClassicalGroups.Unitary.fam_PSU_simplicity L 3 2 n h).2
-    exact Or.inr (Or.inr ⟨n, hn, isPSU_congr (quotEquivOfSimple hperf hs) h⟩)
+    exact Or.inr (Or.inr ⟨n, hn, IsPSU.of_mulEquiv (quotEquivOfSimple hperf hs) h⟩)
 
 theorem noBorel_of_h21 {Mc Z₁ L : Subgroup G} (hL : IsL1519 Mc Z₁ L)
     (h21 : Lemma15121Concl Mc Z₁ L) (hcomp : IsComponentOf L (g1_1516 Z₁)) :
@@ -118,7 +104,7 @@ theorem noBorel_of_h21 {Mc Z₁ L : Subgroup G} (hL : IsL1519 Mc Z₁ L)
       exact Or.inr (Or.inl ⟨n, isPSL_congr (quotEquivOfSimple hperf hs) h⟩)
     · have hs :=
         CFSG.ClassicalGroups.Symplectic.isSimpleGroup_of_statedClassicalModel_PSp ↥L 2 2 n h
-      exact Or.inr (Or.inr ⟨n, isPSp4_congr (quotEquivOfSimple hperf hs) h⟩)
+      exact Or.inr (Or.inr ⟨n, IsPSp4.of_mulEquiv (quotEquivOfSimple hperf hs) h⟩)
     · exact Or.inr (Or.inl ⟨2, h⟩)
 
 end CFSG.Quasithin.E9

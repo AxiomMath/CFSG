@@ -4,6 +4,8 @@ public import CFSG.Timmesfeld.RootInductionStruct
 public import CFSG.Timmesfeld.Bridge.LocalA
 public import CFSG.Timmesfeld.Bridge.RootSetsCases
 public import CFSG.Timmesfeld.Bridge.RootSetsKernel
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
 
 public section
 
@@ -67,7 +69,7 @@ theorem isPGroup_sup_rootGroup (hD : IsRootInvolutionSet D) {d d' : G} (hd : d �
       rw [rootGroup, Subgroup.closure_le]
       intro t' ht'
       have ht'2 := hD.mul_self_eq_one ht'.1
-      refine RootSubgroup.mem_normalizer_closure_of_involution ht'2 ?_
+      refine mem_normalizer_closure_of_involution ht'2 ?_
       rintro x (hx | hx)
       · have hx2 := hD.mul_self_eq_one hx.1
         have : t' * x * t'⁻¹ = x * (x * t') ^ 2 := by
@@ -104,7 +106,7 @@ theorem commute_or_special_conj {x u : G} (hx : x * x = 1) (hu : u * u = 1)
   · left
     have h2 : orderOf (x * (u * x * u⁻¹)) = 2 := by rw [hsq, hx2, h]
     have hpow : (x * (u * x * u⁻¹)) ^ 2 = 1 := by rw [← h2]; exact pow_orderOf_eq_one _
-    exact (commute_iff_mul_sq_eq_one hx hy).2 hpow
+    exact (commute_iff_sq_eq_one hx hy).2 hpow
   · right
     rw [hsq, hx2, h]
 
@@ -134,7 +136,7 @@ theorem rootPairBound_of_rootFixThird (hclass : ∃ d₀ : G, D = {g | IsConj d�
   have hnorm : Subgroup.zpowers u ≤
       Subgroup.normalizer ((rootGroup D x ⊔ rootGroup D (u * x * u⁻¹) : Subgroup G) : Set G) := by
     rw [Subgroup.zpowers_le]
-    exact RootSubgroup.mem_normalizer_of_map_eq hmap
+    exact mem_normalizer_of_map_conj_eq' hmap
   have hzp : IsPGroup 2 (Subgroup.zpowers u) := by
     rw [Subgroup.zpowers_eq_closure]
     exact isPGroup_closure_of_pairwise (Set.pairwise_singleton _ Commute)

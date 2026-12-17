@@ -2,6 +2,9 @@ module
 
 public import CFSG.RankThree.PartTwo.Sec19.SimsSolEvenEightP
 import CFSG.RankThree.PartTwo.Sec19.SimsTheoremCTypes
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
 
 public section
 
@@ -260,7 +263,7 @@ theorem exists_comm_len_four (hR : Nat.card ↥(Rc X) ≤ 2) {a b : Fin 8} (hab 
   refine ⟨q₁ * q₂, hlen _ A₃ hA₃c hq₃, hcomm_iff _ ?_⟩
   have hne1 : (⟨_, hr₁⟩ : ↥(Rc X)) ≠ 1 := fun h => h1 (congrArg Subtype.val h)
   have hne2 : (⟨_, hr₂⟩ : ↥(Rc X)) ≠ 1 := fun h => h2 (congrArg Subtype.val h)
-  have heq := congrArg Subtype.val (eq_of_card_le_two hR hne1 hne2)
+  have heq := congrArg Subtype.val (eq_of_ne_one_of_card_le_two hR hne1 hne2)
   simp only at heq
   have e := comm_mul_comm C hR t.2 q₁.2 q₂.2
   rw [Subgroup.coe_mul, e, ← heq]
@@ -283,7 +286,7 @@ theorem barAct_swap_sub {n : ℕ} {a b : Fin n} (hab : a ≠ b) (v : permBar n) 
       have : ∀ s t : ZMod 2, s - t = t - s := by decide
       exact this _ _
     · rw [swap_apply_of_ne_of_ne hka hkb, sub_self, ite_eq_right (by tauto)]
-  rcases zmod_two_cases' (z b - z a) with h | h
+  rcases zmod2_cases (z b - z a) with h | h
   · left
     have : vecPerm (swap a b) z - z = 0 := funext fun k => by
       rw [hval k, h]
@@ -326,7 +329,7 @@ theorem centralizer_le_M_of_len_two (hR : Nat.card ↥(Rc X) ≤ 2)
     have h' : P ≤ H := le_sup_left
     rw [← h] at h'
     exact h')
-  obtain ⟨t, htH, htQ, htN⟩ := exists_mem_normalizer_of_lt hH2 le_sup_right hQH
+  obtain ⟨t, htH, htQ, htN⟩ := sec11_exists_normalizing_of_lt hH2 le_sup_right hQH
   have htM : t ∈ M := by rw [← C.S.normalizer_Q_eq]; exact htN
   have htT : t ∈ T := hUT ⟨htH, htM⟩
   have hKQ : ∀ s (hs : s ∈ M), C.θ ⟨s, hs⟩ = 1 → s ∈ Q := by
@@ -377,7 +380,7 @@ theorem centralizer_le_M_of_len_two (hR : Nat.card ↥(Rc X) ≤ 2)
       exact H.mul_mem htH ((le_sup_right : Q ≤ H) h)
   have hHT : H = T := by
     by_contra hne
-    obtain ⟨h, hhH, hhT, hhN⟩ := exists_mem_normalizer_of_lt hH2 hTH (Ne.symm hne)
+    obtain ⟨h, hhH, hhT, hhN⟩ := sec11_exists_normalizing_of_lt hH2 hTH (Ne.symm hne)
     exact hhT (hUT ⟨hhH, hNT hhN⟩)
   have hPT : P ≤ T := hHT ▸ le_sup_left
   have hPM : P ≤ M := hPT.trans (TOf_le_M M x)

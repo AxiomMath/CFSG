@@ -184,3 +184,18 @@ theorem card_SU_two (hF : Nat.card F = (p ^ f) ^ 2) :
     card_fixedSubfield hF]
 
 end CFSG.LieType.Steinberg
+
+end
+
+namespace CFSG.OddTranspositions.PartFour
+open CFSG.Open
+variable {F : Type} [Field F] [Finite F] [CharP F 2] {f : ℕ}
+
+public theorem nonempty_mulEquiv_statedSU_two (hF : Nat.card F = (2 ^ f) ^ 2) :
+    Nonempty (Matrix.SpecialLinearGroup (Fin 2) (CFSG.LieType.Steinberg.fixedSubfield F 2 f) ≃*
+      StatedSU 2 (2 ^ f) F) := by
+  obtain ⟨ζ, hζ0, hζ⟩ := CFSG.LieType.BorelTits.exists_unitaryInvolution_eq_neg hF
+  exact ⟨(CFSG.LieType.Steinberg.hypEquiv hζ0 hζ).trans
+    (CFSG.LieType.Universal.Unitary.equivStatedSU hF 2)⟩
+
+end CFSG.OddTranspositions.PartFour

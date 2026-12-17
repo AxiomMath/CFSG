@@ -5,6 +5,7 @@ import CFSG.LocalAnalysis.AGLEmbedding.SporadicBeta
 import CFSG.RankThree.PartTwo.Census.Criteria
 public import CFSG.LocalAnalysis.AGLEmbedding.KFactsFamilies
 public import CFSG.LocalAnalysis.SectionRank.PRank
+import CFSG.Mathlib.GroupTheory.IsSubnormal
 
 public section
 
@@ -39,7 +40,7 @@ theorem pRank_top_mulAut_le_two_of_cover {K : Type} [Group K] [Finite K]
   have : Finite X := Finite.of_equiv _ e.toEquiv
   obtain ⟨a, b, hab⟩ :=
     ComponentClassification.Helpers.quasisimple_central_quotient_nonabelian K hK
-  have hZ : Subgroup.center X = ⊥ := center_eq_bot_of_isSimpleGroup_of_nonabelian
+  have hZ : Subgroup.center X = ⊥ := center_eq_bot_of_simple'
     e.symm.isSimpleGroup ⟨e a, e b, fun h => hab (e.injective (by rw [map_mul, map_mul, h]))⟩
   have hOutp : ¬ p ∣ Nat.card (Outer X) := fun hd => by
     have := Nat.le_of_dvd Nat.card_pos hd

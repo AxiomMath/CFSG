@@ -19,7 +19,7 @@ theorem ThmU.layerBalanceAt_of_layerBalanceKAt {H : Type} [Group H] [Finite H]
     (hO : CFSG.oddCore H = ⊥) : ThmU.LayerBalanceAt H := by
   intro S t hS ht2 htS hcomm K hK
   have h := hLB hkp hO S t hS ht2 htS hcomm K hK
-  rwa [centralizer_zpowers_eq] at h
+  rwa [centralizer_zpowers'] at h
 
 theorem fs79Thm13UseAt_of_lemma15At
     {H : Type} [Group H] [Finite H] (h15 : FS79Lemma15At H) : FS79Thm13UseAt H := by

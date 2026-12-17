@@ -18,9 +18,6 @@ open CFSG.ASVolI.ChH CFSG.Quasithin CFSG.Quasithin.H.Mathieu CFSG.Quasithin.H.Ma
 @[expose] def wtO (c : Fin 24 → ZMod 2) : ℕ :=
   (Finset.univ.filter fun i : Fin 24 => (i : ℕ) < 8 ∧ c i ≠ 0).card
 
-private theorem mem_octad0_iff' {i : Fin 24} : i ∈ octad0 ↔ (i : ℕ) < 8 := by
-  simp [octad0]
-
 private theorem zmod2_add_one_ne_zero_iff : ∀ a : ZMod 2, a + 1 ≠ 0 ↔ ¬ (a ≠ 0) := by decide
 
 private theorem card_filter_not {α : Type*} [DecidableEq α] (A : Finset α) (p : α → Prop)
@@ -66,8 +63,8 @@ theorem lt_eight_iff_of_mem_octStab {γ : S24} (hγ : γ ∈ octStab octad0) (i 
   have h : γ i ∈ γ • octad0 ↔ i ∈ octad0 := by
     rw [smul_finset_eq_map, Finset.mem_map_equiv]
     simp
-  rw [← mem_octad0_iff' (i := γ i), ← hfix, h]
-  exact mem_octad0_iff'
+  rw [← AppH.mem_octad0_iff (i := γ i), ← hfix, h]
+  exact AppH.mem_octad0_iff
 
 theorem wtO_permAct {γ : S24} (hγ : ∀ i : Fin 24, ((γ i : Fin 24) : ℕ) < 8 ↔ (i : ℕ) < 8)
     (x : G6.PermMod 24) :
@@ -144,8 +141,8 @@ theorem octQ_rhoC11 (γ : ↥AutPerm) (hγ : (γ : S24) ∈ octStab octad0) (x :
   have hcC : c ∈ C := by rw [hc]; exact liftC_mem _
   have hc₂C : c₂ ∈ C := by
     rw [hc₂]
-    have hmem : Multiplicative.ofAdd c ∈ golayC := (mem_golayC_iff _).2 (by simpa using hcC)
-    exact (mem_golayC_iff _).1 ((preserves_code γ.2).1 _ hmem)
+    have hmem : Multiplicative.ofAdd c ∈ golayC := (H158N.mem_golay_iff' _).2 (by simpa using hcC)
+    exact (H158N.mem_golay_iff' _).1 ((preserves_code γ.2).1 _ hmem)
   have hc'C : c' ∈ C := by rw [hc']; exact liftC_mem _
   have hsub : c' - c₂ ∈ C := C.sub_mem hc'C hc₂C
   have hker : κC (c' - c₂) = 0 := by

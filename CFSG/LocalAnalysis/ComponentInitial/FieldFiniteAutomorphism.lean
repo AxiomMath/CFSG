@@ -30,7 +30,7 @@ theorem finite_field_automorphism_fixed_field_cardinality {F : Type*} [Field F] 
       (algebraMap (ZMod p) F)) x
   let e : Gal(F/ZMod p) ≃* (F ≃+* F) :=
     { toFun := AlgEquiv.toRingEquiv
-      invFun := fun σ => AlgEquiv.ofRingEquiv (hfix σ)
+      invFun := fun σ => AlgEquiv.ofCommutes _ (hfix σ)
       left_inv := fun _ => AlgEquiv.ext fun _ => rfl
       right_inv := fun _ => RingEquiv.ext fun _ => rfl
       map_mul' := fun _ _ => rfl }
@@ -62,3 +62,59 @@ theorem finite_field_automorphism_fixed_field_cardinality {F : Type*} [Field F] 
   rw [hk, Nat.div_eq_of_eq_mul_left hApos hnk]
 
 end CFSG.LocalAnalysis.ComponentInitial
+
+end
+
+namespace CFSG.Quasithin.H13.F431.L3.P3
+open CFSG.LocalAnalysis.ComponentInitial
+variable {F : Type} [Field F] [CharP F 2]
+
+omit [CharP F 2] in
+public theorem autField_pow_eq_one {f : ℕ} (hf : 1 ≤ f) (hF : Nat.card F = 2 ^ f) (σ : F ≃+* F) :
+    σ ^ f = 1 := by
+  obtain ⟨-, -, -, -, hcard, -⟩ :=
+    CFSG.LocalAnalysis.ComponentInitial.finite_field_automorphism_fixed_field_cardinality
+      Nat.prime_two hf hF
+  rw [← hcard]
+  exact pow_card_eq_one'
+
+end CFSG.Quasithin.H13.F431.L3.P3
+
+namespace CFSG.StandardType.D4Inner
+
+public theorem semilin_exists_lt_frobenius_pow {K : Type} [Field K] {n : ℕ} (hn : 1 ≤ n)
+    (hK : Nat.card K = 2 ^ n) (σ : K ≃+* K) : ∃ j < n, ∀ x : K, σ x = x ^ 2 ^ j := by
+  obtain ⟨τ, hτ, hord, hz, -, -⟩ :=
+    CFSG.LocalAnalysis.ComponentInitial.finite_field_automorphism_fixed_field_cardinality
+      Nat.prime_two hn hK
+  have hfin : IsOfFinOrder τ := orderOf_pos_iff.1 (by rw [hord]; omega)
+  obtain ⟨k, hk⟩ := (Submonoid.mem_powers_iff _ _).1
+    (hfin.mem_powers_iff_mem_zpowers.2 (by rw [hz]; exact Subgroup.mem_top σ))
+  have hσ : σ = τ ^ (k % n) := by rw [← hk, ← hord, pow_mod_orderOf]
+  have hpow : ∀ (m : ℕ) (x : K), (τ ^ m) x = x ^ 2 ^ m := by
+    intro m
+    induction m with
+    | zero => intro x; simp
+    | succ m ih =>
+      intro x
+      rw [pow_succ]
+      show (τ ^ m) (τ x) = _
+      rw [ih, hτ, ← pow_mul, ← pow_succ']
+  exact ⟨k % n, Nat.mod_lt _ (by omega), fun x => by rw [hσ, hpow]⟩
+
+end CFSG.StandardType.D4Inner
+
+namespace CFSG.RankThree.PartOne.Sec66T
+
+public theorem isCyclic_ringAut {K : Type} [Field K] {f : ℕ} (hf : 1 ≤ f) (hK : Nat.card K = 2 ^ f) :
+    IsCyclic (K ≃+* K) := by
+  obtain ⟨σ, -, -, hgen, -⟩ :=
+    CFSG.LocalAnalysis.ComponentInitial.finite_field_automorphism_fixed_field_cardinality
+      Nat.prime_two hf hK
+  refine ⟨σ, fun x => ?_⟩
+  have h : x ∈ Subgroup.zpowers σ := by
+    rw [hgen]
+    exact Subgroup.mem_top x
+  exact h
+
+end CFSG.RankThree.PartOne.Sec66T

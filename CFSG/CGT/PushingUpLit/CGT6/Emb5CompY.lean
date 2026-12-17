@@ -1,6 +1,9 @@
 module
 
 public import CFSG.CGT.PushingUpLit.CGT6.Emb5CompBasic
+import CFSG.Mathlib.Algebra.Group.Int.Units
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Shared.FeitThompson.OddOrderTheorem
 
 public section
 
@@ -10,39 +13,6 @@ section CompY
 
 variable {Γ : Type*} [Group Γ]
 
-theorem mem_map_conj_iff {L : Subgroup Γ} {g z : Γ} :
-    z ∈ L.map (MulAut.conj g).toMonoidHom ↔ g⁻¹ * z * g ∈ L := by
-  constructor
-  · rintro ⟨l, hl, rfl⟩
-    simp only [MulEquiv.coe_toMonoidHom, MulAut.conj_apply]
-    have e : g⁻¹ * (g * l * g⁻¹) * g = l := by group
-    rw [e]
-    exact hl
-  · intro h
-    refine ⟨_, h, ?_⟩
-    simp only [MulEquiv.coe_toMonoidHom, MulAut.conj_apply]
-    group
-
-theorem map_conj_eq_map_conj_iff {L : Subgroup Γ} {g h : Γ} :
-    L.map (MulAut.conj g).toMonoidHom = L.map (MulAut.conj h).toMonoidHom ↔
-      g⁻¹ * h ∈ Subgroup.normalizer (L : Set Γ) := by
-  rw [Subgroup.mem_normalizer_iff]
-  constructor
-  · intro heq x
-    have hz := SetLike.ext_iff.mp heq (h * x * h⁻¹)
-    rw [mem_map_conj_iff, mem_map_conj_iff] at hz
-    have e1 : g⁻¹ * (h * x * h⁻¹) * g = g⁻¹ * h * x * (g⁻¹ * h)⁻¹ := by group
-    have e2 : h⁻¹ * (h * x * h⁻¹) * h = x := by group
-    rw [e1, e2] at hz
-    exact hz.symm
-  · intro hn
-    ext z
-    rw [mem_map_conj_iff, mem_map_conj_iff]
-    have := hn (h⁻¹ * z * h)
-    have e1 : g⁻¹ * h * (h⁻¹ * z * h) * (g⁻¹ * h)⁻¹ = g⁻¹ * z * g := by group
-    rw [e1] at this
-    exact this.symm
-
 structure TwistData (y t : Γ) (R : Subgroup Γ) : Prop where
   y3 : y ^ 3 = 1
   t2 : t ^ 2 = 1
@@ -51,25 +21,11 @@ structure TwistData (y t : Γ) (R : Subgroup Γ) : Prop where
   R3 : IsPGroup 3 ↥R
   Rn : ∀ x : Γ, x * t = t * x → ∀ r ∈ R, x * r * x⁻¹ ∈ R
 
-theorem map_conj_one_eq (L : Subgroup Γ) : L.map (MulAut.conj (1 : Γ)).toMonoidHom = L := by
-  ext z
-  rw [mem_map_conj_iff]
-  simp
-
 theorem eq_map_conj_iff {L : Subgroup Γ} {g : Γ} :
     L = L.map (MulAut.conj g).toMonoidHom ↔ g ∈ Subgroup.normalizer (L : Set Γ) := by
-  have := @map_conj_eq_map_conj_iff Γ _ L 1 g
-  rw [map_conj_one_eq, inv_one, one_mul] at this
+  have := @ASVolI.burnsideJ4NP_map_conj_eq_map_conj_iff Γ _ L 1 g
+  rw [map_conj_one', inv_one, one_mul] at this
   exact this
-
-theorem eq_one_of_pow_two_pow_three {a : Γ} {k m : ℕ} (h2 : a ^ 2 ^ k = 1) (h3 : a ^ 3 ^ m = 1) :
-    a = 1 := by
-  have hd2 : orderOf a ∣ 2 ^ k := orderOf_dvd_of_pow_eq_one h2
-  have hd3 : orderOf a ∣ 3 ^ m := orderOf_dvd_of_pow_eq_one h3
-  have hcop : Nat.Coprime (2 ^ k) (3 ^ m) := Nat.Coprime.pow _ _ (by norm_num)
-  have h : orderOf a ∣ Nat.gcd (2 ^ k) (3 ^ m) := Nat.dvd_gcd hd2 hd3
-  rw [hcop.gcd_eq_one] at h
-  exact orderOf_eq_one_iff.mp (Nat.dvd_one.mp h)
 
 namespace TwistData
 
@@ -107,15 +63,15 @@ theorem distinct {L : Subgroup Γ} (hy : y ∉ Subgroup.normalizer (L : Set Γ))
   · intro heq
     exact key (t * y) hty3 (eq_map_conj_iff.mp heq)
   · intro heq
-    rw [map_conj_eq_map_conj_iff] at heq
+    rw [ASVolI.burnsideJ4NP_map_conj_eq_map_conj_iff] at heq
     exact key (y⁻¹ * t) hyt3 heq
   · intro heq
-    rw [map_conj_eq_map_conj_iff] at heq
+    rw [ASVolI.burnsideJ4NP_map_conj_eq_map_conj_iff] at heq
     have e : y⁻¹ * (t * y) = t := by rw [h.comm]; group
     rw [e] at heq
     exact ht heq
   · intro heq
-    rw [map_conj_eq_map_conj_iff] at heq
+    rw [ASVolI.burnsideJ4NP_map_conj_eq_map_conj_iff] at heq
     have e : t⁻¹ * (t * y) = y := by group
     rw [e] at heq
     exact hy heq
@@ -136,12 +92,12 @@ theorem TwistData.central_of_moved {L : Subgroup Γ} (hL : CFSG.IsComponent L)
   have cM₂ : CFSG.IsComponent (L.map (MulAut.conj (t * y)).toMonoidHom) :=
     isComponent_map_conj hL (t * y)
   have memc : ∀ g : Γ, g * l * g⁻¹ ∈ L.map (MulAut.conj g).toMonoidHom := fun g =>
-    mem_map_conj_iff.mpr (by
+    mem_map_conj_iff'.mpr (by
       have e : g⁻¹ * (g * l * g⁻¹) * g = l := by group
       rw [e]
       exact hl)
   have memx : ∀ g : Γ, g * x * g⁻¹ ∈ L.map (MulAut.conj g).toMonoidHom := fun g =>
-    mem_map_conj_iff.mpr (by
+    mem_map_conj_iff'.mpr (by
       have e : g⁻¹ * (g * x * g⁻¹) * g = x := by group
       rw [e]
       exact hx)
@@ -202,7 +158,7 @@ theorem TwistData.central_of_moved {L : Subgroup Γ} (hL : CFSG.IsComponent L)
     (c02.mul_left c12.inv_left).mul_right (c03.mul_left c13.inv_left).inv_right
   have hb2 : ((l * l₁⁻¹) * (m * m₂⁻¹)) ^ 2 ^ k = 1 := by rw [hcomm.mul_pow, ha, ha']; simp
   have hbone : (l * l₁⁻¹) * (m * m₂⁻¹) = 1 :=
-    eq_one_of_pow_two_pow_three hb2 (by rw [← hbeq]; exact hn)
+    Quasithin.He9.WrH.eq_one_of_pow_two_three hb2 (by rw [← hbeq]; exact hn)
   have haeq : l * l₁⁻¹ = (m * m₂⁻¹)⁻¹ := eq_inv_of_mul_eq_one_left hbone
   have cxa' : Commute x (m * m₂⁻¹) := cx2.mul_right cx3.inv_right
   have cxa : Commute x (l * l₁⁻¹) := by rw [haeq]; exact cxa'.inv_right
@@ -254,7 +210,7 @@ theorem exists_involution_fixed {L : Subgroup Γ} (hL : CFSG.IsComponent L) {t :
     · intro h
       exact Subtype.ext h
   rw [hcard, ← Nat.card_eq_fintype_card] at hmod
-  have hev : Even (Nat.card ↥L) := even_card_of_isComponent hL
+  have hev : Even (Nat.card ↥L) := ComponentClassification.Asc75T4.even_card_of_isComponent hL
   have hDmod : Nat.card D % 2 = 0 := by
     have h1 : Nat.card ↥L % 2 = Nat.card D % 2 := hmod
     rw [← h1]
@@ -285,7 +241,7 @@ theorem TwistData.central_of_fixed {L : Subgroup Γ} (hL : CFSG.IsComponent L)
   have cL₁ : CFSG.IsComponent (L.map (MulAut.conj y).toMonoidHom) := isComponent_map_conj hL y
   have n1 : L ≠ L.map (MulAut.conj y).toMonoidHom := fun heq => hy (eq_map_conj_iff.mp heq)
   have memc : y * l * y⁻¹ ∈ L.map (MulAut.conj y).toMonoidHom :=
-    mem_map_conj_iff.mpr (by
+    mem_map_conj_iff'.mpr (by
       have e : y⁻¹ * (y * l * y⁻¹) * y = l := by group
       rw [e]
       exact hl)
@@ -297,7 +253,7 @@ theorem TwistData.central_of_fixed {L : Subgroup Γ} (hL : CFSG.IsComponent L)
   have hb2 : (l * (y * l * y⁻¹)⁻¹) ^ 2 ^ k = 1 := by
     rw [c01.inv_right.mul_pow, hk, inv_pow, hl₁k]; simp
   have hone : l * (y * l * y⁻¹)⁻¹ = 1 :=
-    eq_one_of_pow_two_pow_three hb2 (by rw [← hbeq]; exact hn)
+    Quasithin.He9.WrH.eq_one_of_pow_two_three hb2 (by rw [← hbeq]; exact hn)
   have heq : l = y * l * y⁻¹ := mul_inv_eq_one.mp hone
   have cxl : Commute x (y * l * y⁻¹) := isComponent_commute_of_ne hL cL₁ n1 hx memc
   rw [← heq] at cxl
@@ -325,20 +281,6 @@ end CaseA
 section QuasiHelpers
 
 variable {Q : Type*} [Group Q]
-
-theorem isQuasisimple_toGW (h : CFSG.IsQuasisimple Q) : CFSG.GorensteinWalter.IsQuasisimple Q :=
-  ⟨nontrivial_of_isQuasisimple h, Group.isPerfect_def.mp h.1, h.2.1⟩
-
-theorem normal_le_center_or_eq_top (hQ : CFSG.IsQuasisimple Q) (N : Subgroup Q) [N.Normal] :
-    N ≤ Subgroup.center Q ∨ N = ⊤ :=
-  CFSG.GorensteinWalter.normal_subgroup_le_center_or_eq_top (isQuasisimple_toGW hQ) N ‹_›
-
-theorem exists_not_comm_of_isQuasisimple (hQ : CFSG.IsQuasisimple Q) :
-    ∃ a b : Q, a * b ≠ b * a := by
-  obtain ⟨-, -, a, b, hab⟩ := hQ
-  obtain ⟨a', rfl⟩ := QuotientGroup.mk_surjective a
-  obtain ⟨b', rfl⟩ := QuotientGroup.mk_surjective b
-  exact ⟨a', b', fun h => hab (by rw [← QuotientGroup.mk_mul, ← QuotientGroup.mk_mul, h])⟩
 
 theorem hom_apply_eq_of_central (hperf : Group.IsPerfect Q) (α : Q →* Q)
     (h : ∀ q, q * (α q)⁻¹ ∈ Subgroup.center Q) (q : Q) : α q = q := by
@@ -383,7 +325,7 @@ theorem TwistData.normalizes_t {L : Subgroup Γ} (hL : CFSG.IsComponent L)
   have cM : CFSG.IsComponent (L.map (MulAut.conj t).toMonoidHom) := isComponent_map_conj hL t
   have nLM : L ≠ L.map (MulAut.conj t).toMonoidHom := fun heq => ht (eq_map_conj_iff.mp heq)
   have memM : ∀ b ∈ L, t * b * t⁻¹ ∈ L.map (MulAut.conj t).toMonoidHom := fun b hb =>
-    mem_map_conj_iff.mpr (by
+    mem_map_conj_iff'.mpr (by
       have e : t⁻¹ * (t * b * t⁻¹) * t = b := by group
       rw [e]
       exact hb)
@@ -443,7 +385,7 @@ theorem TwistData.normalizes_t {L : Subgroup Γ} (hL : CFSG.IsComponent L)
     have e : φ l * (y * φ l * y⁻¹)⁻¹ = φ l * y * (φ l)⁻¹ * y⁻¹ := by group
     rw [e]
     exact hm
-  rcases normal_le_center_or_eq_top hL.1 E with hc | htop
+  rcases HardMathSupport.Solomon.Coordinator.ChevQ.E6Three.shiftQs_normal_dichotomy hL.1 E with hc | htop
   · have hperf : Group.IsPerfect ↥L := hL.1.1
     have hid := hom_apply_eq_of_central hperf α (fun q => hc (hEα q))
     obtain ⟨l, hl, hly⟩ := hnc
@@ -475,7 +417,7 @@ theorem TwistData.normalizes_t {L : Subgroup Γ} (hL : CFSG.IsComponent L)
         Commute.inv_right (hLM x x.2 l l.2)
       rw [← hl] at hc
       exact hc.eq
-    obtain ⟨a, b, hab⟩ := exists_not_comm_of_isQuasisimple hL.1
+    obtain ⟨a, b, hab⟩ := HardMathSupport.Solomon.Coordinator.ChevQ.E6Three.shiftQs_exists_noncomm hL.1
     exact hab (Subtype.ext (hcomm a b))
 
 end CaseT

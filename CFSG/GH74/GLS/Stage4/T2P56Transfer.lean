@@ -1,6 +1,9 @@
 module
 
 public import CFSG.GH74.GLS.Stage4.T2P56LayerDefs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.GroupTheory.Sylow
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -30,12 +33,6 @@ noncomputable def sdwEquivMapOfInjOn {A B : Type*} [Group A] [Group B] (f : A �
   (MonoidHom.ofInjective (f := f.domRestrict W) (fun x y hxy => Subtype.ext (h x.2 y.2 hxy))).trans
     (MulEquiv.subgroupCongr (by rw [MonoidHom.domRestrict_range]))
 
-theorem sylow_two_nonempty_mulEquiv {Y : Type} [Group Y] [Finite Y] (S₁ S₂ : Sylow 2 Y) :
-    Nonempty (↥(S₁ : Subgroup Y) ≃* ↥(S₂ : Subgroup Y)) := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  obtain ⟨g, hg⟩ := MulAction.exists_smul_eq Y S₁ S₂
-  exact ⟨(S₁.equivSMul g).trans (MulEquiv.subgroupCongr (congrArg Sylow.toSubgroup hg))⟩
-
 theorem hasSylowIso_quotient_iff {X : Type} [Group X] [Finite X] (N : Subgroup X) [N.Normal]
     (hN : Odd (Nat.card N)) (T : Type) [Group T] :
     (∃ S : Sylow 2 X, Nonempty (↥(S : Subgroup X) ≃* T)) ↔
@@ -60,7 +57,7 @@ theorem hasSylowIso_quotient_iff {X : Type} [Group X] [Finite X] (N : Subgroup X
   · rintro ⟨S', ⟨e⟩⟩
     obtain ⟨S⟩ : Nonempty (Sylow 2 X) := inferInstance
     obtain ⟨e₁⟩ := key S
-    obtain ⟨e₂⟩ := sylow_two_nonempty_mulEquiv (S.mapSurjective hsurj) S'
+    obtain ⟨e₂⟩ := sylow_equiv (S.mapSurjective hsurj) S'
     exact ⟨S, ⟨e₁.trans (e₂.trans e)⟩⟩
 
 theorem hasSDOrWreathedSylow_quotient_iff {X : Type} [Group X] [Finite X] (N : Subgroup X) [N.Normal]
@@ -125,76 +122,6 @@ theorem exists_mem_centralizer_of_comm_mod {X : Type} [Group X] (N : Subgroup X)
     _ = n₀⁻¹ * (m * z) * c := by rw [hw]
     _ = n₀⁻¹ * (n₀ * z * n₀⁻¹) * c := by rw [hconj]
     _ = z * (n₀⁻¹ * c) := by group
-
-theorem pPrimeCore_quotient_eq_bot' {X : Type} [Group X] [Finite X] :
-    pPrimeCore 2 (X ⧸ pPrimeCore 2 X) = ⊥ := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  set N : Subgroup X := pPrimeCore 2 X with hN
-  have hNn : N.Normal := pPrimeCore_normal
-  have hNodd : Odd (Nat.card N) := by
-    have hcop := pPrimeCore_coprime_card (p := 2) (G := X)
-    rwa [Nat.coprime_two_left] at hcop
-  rw [pPrimeCore_eq_bot_iff]
-  intro K hKn hKc
-  have hKodd : Odd (Nat.card K) := by rwa [Nat.coprime_two_left] at hKc
-  set M : Subgroup X := K.comap (QuotientGroup.mk' N) with hM
-  have hMn : M.Normal := hKn.comap _
-  have hModd : Nat.Coprime 2 (Nat.card M) := by
-    by_contra hnc
-    have h2 : 2 ∣ Nat.card M := by
-      by_contra h2
-      exact hnc ((Nat.Prime.coprime_iff_not_dvd Nat.prime_two).2 h2)
-    obtain ⟨x, hx⟩ := exists_prime_orderOf_dvd_card' (G := M) 2 h2
-    have hxx : (x : X) ^ 2 = 1 := by
-      have := pow_orderOf_eq_one x
-      rw [hx] at this
-      exact congrArg Subtype.val this
-    have hx1 : (x : X) ≠ 1 := by
-      intro h1
-      have : x = 1 := Subtype.ext h1
-      rw [this, orderOf_one] at hx
-      omega
-    have hπ : (QuotientGroup.mk' N) (x : X) ∈ K := x.2
-    have hπ2 : ((QuotientGroup.mk' N) (x : X)) ^ 2 = 1 := by rw [← map_pow, hxx, map_one]
-    have hπ1 : (QuotientGroup.mk' N) (x : X) = 1 := by
-      have hK2 : orderOf (⟨(QuotientGroup.mk' N) (x : X), hπ⟩ : K) ∣ 2 :=
-        orderOf_dvd_of_pow_eq_one (Subtype.ext hπ2)
-      have hK3 : orderOf (⟨(QuotientGroup.mk' N) (x : X), hπ⟩ : K) ∣ Nat.card K :=
-        orderOf_dvd_natCard _
-      have hK4 : orderOf (⟨(QuotientGroup.mk' N) (x : X), hπ⟩ : K) = 1 := by
-        rcases (Nat.dvd_prime Nat.prime_two).1 hK2 with h | h
-        · exact h
-        · exfalso
-          rw [h] at hK3
-          exact (Nat.not_even_iff_odd.2 hKodd) (even_iff_two_dvd.2 hK3)
-      have := orderOf_eq_one_iff.1 hK4
-      exact congrArg Subtype.val this
-    have hxN : (x : X) ∈ N := by
-      rw [← QuotientGroup.ker_mk' N, MonoidHom.mem_ker]; exact hπ1
-    have h1 := Subgroup.orderOf_dvd_natCard N hxN
-    have h2' : orderOf (x : X) = 2 := by rw [Subgroup.orderOf_coe]; exact hx
-    rw [h2'] at h1
-    exact (Nat.not_even_iff_odd.2 hNodd) (even_iff_two_dvd.2 h1)
-  have hMle : M ≤ N := by
-    rw [hN]
-    exact le_sSup ⟨hMn, hModd⟩
-  rw [Subgroup.eq_bot_iff_forall]
-  intro k hk
-  obtain ⟨x, hx⟩ := QuotientGroup.mk'_surjective N k
-  have hxM : x ∈ M := by rw [hM, Subgroup.mem_comap, hx]; exact hk
-  have := hMle hxM
-  rw [← hx, ← QuotientGroup.ker_mk' N] at *
-  simpa [MonoidHom.mem_ker] using this
-
-theorem eq_one_of_sq_eq_one_of_odd {X : Type} [Group X] {N : Subgroup X} (hN : Odd (Nat.card N))
-    {x : X} (hxN : x ∈ N) (hx : x * x = 1) : x = 1 := by
-  have h1 : orderOf x ∣ Nat.card N := Subgroup.orderOf_dvd_natCard N hxN
-  have h2 : orderOf x ∣ 2 := orderOf_dvd_of_pow_eq_one (by rw [pow_two]; exact hx)
-  rcases (Nat.dvd_prime Nat.prime_two).1 h2 with h | h
-  · exact orderOf_eq_one_iff.1 h
-  · exfalso
-    rw [h] at h1
-    exact (Nat.not_even_iff_odd.2 hN) (even_iff_two_dvd.2 h1)
 
 end Generic
 
@@ -266,7 +193,7 @@ theorem layer_of_quotient (hL : SDWreathedLayer) {X : Type} [Group X] [Finite X]
   have hpodd : Odd (p ^ n) := (hp.odd_of_ne_two hp2).pow
   have hP : ∀ q, q = p ^ n → Odd q ∧ 3 ≤ q := fun q hq' => by rw [hq']; exact ⟨hpodd, hq⟩
   have hX' : IsKGroupNative (X ⧸ N) := SectionRank.IsKGroupCat.quotient hX N
-  have hbot : pPrimeCore 2 (X ⧸ N) = ⊥ := pPrimeCore_quotient_eq_bot'
+  have hbot : pPrimeCore 2 (X ⧸ N) = ⊥ := Stage2.Signalizer.Odd87.SubAbs.pPrimeCore_quotient_eq_bot
   have hS' : HasSDOrWreathedSylow (X ⧸ N) := (hasSDOrWreathedSylow_quotient_iff N hNodd).1 hS
   have hzz : z * z = 1 := by
     rw [← pow_two]
@@ -274,7 +201,7 @@ theorem layer_of_quotient (hL : SDWreathedLayer) {X : Type} [Group X] [Finite X]
     exact pow_orderOf_eq_one z
   have hzN : z ∉ N := by
     intro hzN
-    have := eq_one_of_sq_eq_one_of_odd hNodd hzN hzz
+    have := eq_one_of_mul_self_of_odd hNodd hzN hzz
     rw [this, orderOf_one] at hz
     omega
   have hπz : QuotientGroup.mk' N z ≠ 1 := by
@@ -333,7 +260,7 @@ theorem layer_of_quotient (hL : SDWreathedLayer) {X : Type} [Group X] [Finite X]
           _ = 1 := by
               have : a * z * a⁻¹ * (a * z * a⁻¹) = a * (z * z) * a⁻¹ := by group
               rw [this, hzz]; group
-      have h4 := eq_one_of_sq_eq_one_of_odd hNodd h2 h3
+      have h4 := eq_one_of_mul_self_of_odd hNodd h2 h3
       calc a * z * a⁻¹ = ((a * z * a⁻¹) * z) * z⁻¹ := by group
         _ = z⁻¹ := by rw [h4, one_mul]
         _ = z := hz'

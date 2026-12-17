@@ -4,6 +4,7 @@ public import Mathlib.LinearAlgebra.FiniteDimensional.Lemmas
 public import Mathlib.Data.SetLike.Fintype
 import Mathlib.Tactic.Group
 import Mathlib.Data.ZMod.QuotientGroup
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -24,10 +25,6 @@ open Classical in
 open Classical in
 theorem mem_filter_iff (S : Subgroup K) (s : K) : s ∈ Finset.univ.filter (· ∈ S) ↔ s ∈ S := by
   simp
-
-open Classical in
-theorem card_filter_eq (S : Subgroup K) : (Finset.univ.filter (· ∈ S)).card = Nat.card S := by
-  rw [Nat.card_eq_fintype_card, Fintype.card_subtype]
 
 theorem mul_sumOver (ρ : K →* Module.End F V) {S : Subgroup K} {s : K} (hs : s ∈ S) :
     ρ s * sumOver ρ S = sumOver ρ S := by

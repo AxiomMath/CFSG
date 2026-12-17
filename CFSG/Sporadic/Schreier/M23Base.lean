@@ -28,10 +28,6 @@ theorem fam_m23_order :
   · rw [hsub, m23_eq_closure]
   · rw [m23_eq_closure, hcard]
 
-theorem m23_card : Nat.card NativeSporadic.M23 = 10200960 := by
-  obtain ⟨-, -, -, -, -, -, -, -, -, h⟩ := fam_m23_order
-  exact h
-
 theorem m23Certificate_originalSubgroup :
     m23Certificate.originalSubgroup = NativeSporadic.M23 := by
   rw [m23Certificate, certificate_originalSubgroup, m23_eq_closure]

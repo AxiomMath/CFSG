@@ -17,7 +17,6 @@ public import CFSG.RankThree.Chevalley.SteinbergBUF4CyclotomicFourTools
 public import CFSG.RankThree.Chevalley.SteinbergCFOddE7E8NoninnerComponent
 public import CFSG.RankThree.Classical2.TwistedE6Phi3A2A2Case
 public import CFSG.RankThree.Lattice.SteinbergBIOrbitQuotFull
-public import CFSG.RankThree.PartOne.KD4T.Certs
 public import CFSG.RankThree.PartOne.KE.Basic
 public import CFSG.RankThree.PartOne.KE.E6FourData
 public import CFSG.RankThree.PartOne.KE.E8FiveData
@@ -43,10 +42,10 @@ public import CFSG.RankThree.PartOne.KLCE.TypeSL
 public import CFSG.RankThree.PartOne.S8.Statements
 public import CFSG.RankThree.PartOne.SLB4A.ClassExcRest
 public import CFSG.RankThree.PartOne.TCX.F4.LayerClaims
-public import CFSG.Walter.J1Props
-public import CFSG.Walter.J1Recog
-public import CFSG.Walter.PSL2Facts
 public import CFSG.Walter.W67.Statements
+import CFSG.Mathlib.Algebra.Field.Opposite
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
 
 public noncomputable section
 
@@ -95,13 +94,6 @@ theorem torusElt_mem_twE6Block {Fr : Ω →+* Ω} {n : ℕ} (hFr : ∀ c, Fr c =
   exact ⟨torusElt_mem_adjointGroup i t, theta_torusElt_eq hFr ht i⟩
 
 omit [CharP Ω 2] in
-theorem pow_two_pow_add_one_eq_one {ω : Ωˣ} {n : ℕ} (hω3 : ω ^ 3 = 1) (hn : Odd n) :
-    ω ^ (2 ^ n + 1) = 1 := by
-  obtain ⟨k, hk⟩ := Odd.nat_add_dvd_pow_add_pow 2 1 hn
-  rw [one_pow] at hk
-  rw [hk, pow_mul, hω3, one_pow]
-
-omit [CharP Ω 2] in
 theorem torusElt_four_mem_twE6C {Fr : Ω →+* Ω} {ω : Ωˣ} {n : ℕ} {K : Type} [Field K]
     [Algebra K Ω] [IsAlgClosure K Ω] (hFr : ∀ c, Fr c = c ^ (2 ^ n))
     (hK : Nat.card K = (2 ^ n) ^ 2) (hn : 3 ≤ n) (hod : Odd n) (hω3 : ω ^ 3 = 1) :
@@ -109,24 +101,6 @@ theorem torusElt_four_mem_twE6C {Fr : Ω →+* Ω} {ω : Ωˣ} {n : ℕ} {K : Ty
   twE6Block_le_C (Ω := Ω) hFr hK hn hod
     (torusElt_mem_twE6Block hFr (pow_two_pow_add_one_eq_one hω3 hod)
       (by rw [mem_support56]; left; rfl))
-
-private theorem conj_mem_commutator {G : Type*} [Group G] {S : Subgroup G} {n : G} (hn : n ∈ S)
-    {x : G} (hx : x ∈ ⁅S, S⁆) : n * x * n⁻¹ ∈ ⁅S, S⁆ := by
-  have hmem : ∀ z ∈ S, (MulAut.conj n) z ∈ S := fun z hz => by
-    simpa only [MulAut.conj_apply] using mul_mem (mul_mem hn hz) (inv_mem hn)
-  have hmapS : Subgroup.map (MulAut.conj n).toMonoidHom S = S := by
-    refine le_antisymm (Subgroup.map_le_iff_le_comap.2 hmem) ?_
-    intro y hy
-    exact ⟨n⁻¹ * y * n, mul_mem (mul_mem (inv_mem hn) hy) hn, by
-      simp only [MulEquiv.coe_toMonoidHom, MulAut.conj_apply]; group⟩
-  have hmap : Subgroup.map (MulAut.conj n).toMonoidHom ⁅S, S⁆ = ⁅S, S⁆ := by
-    calc Subgroup.map (MulAut.conj n).toMonoidHom ⁅S, S⁆
-        = ⁅Subgroup.map (MulAut.conj n).toMonoidHom S,
-            Subgroup.map (MulAut.conj n).toMonoidHom S⁆ := Subgroup.map_commutator S S _
-      _ = ⁅S, S⁆ := by rw [hmapS]
-  have h := Subgroup.mem_map_of_mem (MulAut.conj n).toMonoidHom hx
-  rw [hmap] at h
-  simpa only [MulEquiv.coe_toMonoidHom, MulAut.conj_apply] using h
 
 omit [CharP Ω 2] in
 private theorem torusElt_conj_step (t : Ωˣ) (i j : Fin Tag.E6.rank) :
@@ -225,7 +199,7 @@ theorem fBar_mem_C {Fr : Ω →+* Ω} {ω : Ωˣ} {n : ℕ} {K : Type} [Field K]
       weylElt Tag.E6 Ω 3 1) * torusElt Tag.E6 Ω 4 ω *
       (weylElt Tag.E6 Ω 3 1 * weylElt Tag.E6 Ω 2 1 * weylElt Tag.E6 Ω 4 1 *
         weylElt Tag.E6 Ω 3 1)⁻¹ ∈ twE6C Fr :=
-    mem_twE6C.2 (conj_mem_commutator hnmem
+    mem_twE6C.2 (twE6Two_conj_mem_commutator hnmem
       (mem_twE6C.1 (torusElt_four_mem_twE6C (Ω := Ω) hFr hK hn hod hω3)))
   rw [fBar_eq_torusElt hω3, ← weylElt_four_conj_torusElt (Ω := Ω) ω]
   exact hconj
@@ -308,77 +282,18 @@ theorem disjoint_zpowers_eBar_fBar {ω : Ωˣ} (hω3 : ω ^ 3 = 1) (hω : orderO
     (orderOf_dvd_iff_zpow_eq_one (x := fBar (Ω := Ω) ω) (i := m)).1 h3m'
   rw [Subgroup.mem_bot, ← hm, hpow]
 
-private theorem card_sup_of_disjoint {G : Type*} [Group G] {A B : Subgroup G}
-    (hdisj : A ⊓ B = ⊥) (hc : ∀ x ∈ A, ∀ y ∈ B, x * y = y * x) :
-    Nat.card ↥(A ⊔ B) = Nat.card A * Nat.card B := by
-  have hc' : ∀ m : A, ∀ n : B, Commute (m : G) (n : G) := fun m n => hc m.1 m.2 n.1 n.2
-  set f : A × B →* G := MonoidHom.noncommCoprod A.subtype B.subtype hc' with hf
-  have hfval : ∀ x : A × B, f x = (x.1 : G) * (x.2 : G) := fun _ => rfl
-  have hker : ∀ x : A × B, f x = 1 → x = 1 := by
-    intro x hx
-    have hmul : (x.1 : G) * (x.2 : G) = 1 := by rw [← hfval]; exact hx
-    have h1 : (x.1 : G) = (x.2 : G)⁻¹ := by
-      calc (x.1 : G) = (x.1 : G) * (x.2 : G) * (x.2 : G)⁻¹ := by group
-        _ = 1 * (x.2 : G)⁻¹ := by rw [hmul]
-        _ = (x.2 : G)⁻¹ := by rw [one_mul]
-    have hB : (x.2 : G)⁻¹ ∈ B := inv_mem x.2.2
-    have hxA : (x.1 : G) ∈ A ⊓ B := ⟨x.1.2, by rw [h1]; exact hB⟩
-    rw [hdisj] at hxA
-    have hx1 : (x.1 : G) = 1 := by simpa using hxA
-    have hx2 : (x.2 : G) = 1 := by
-      have h2 : (x.2 : G)⁻¹ = 1 := by rw [← h1, hx1]
-      calc (x.2 : G) = ((x.2 : G)⁻¹)⁻¹ := (inv_inv _).symm
-        _ = 1 := by rw [h2, inv_one]
-    exact Prod.ext (Subtype.ext hx1) (Subtype.ext hx2)
-  have hinj : Function.Injective f := by
-    intro x y hxy
-    have h1 : f (x * y⁻¹) = 1 := by rw [map_mul, map_inv, hxy, mul_inv_cancel]
-    have h2 := hker (x * y⁻¹) h1
-    rwa [mul_inv_eq_one] at h2
-  have hrange : f.range = A ⊔ B := by
-    refine le_antisymm ?_ (sup_le ?_ ?_)
-    · rintro _ ⟨x, rfl⟩
-      rw [hfval]
-      exact mul_mem (Subgroup.mem_sup_left x.1.2) (Subgroup.mem_sup_right x.2.2)
-    · intro x hx
-      exact ⟨(⟨x, hx⟩, 1), by rw [hfval]; simp⟩
-    · intro y hy
-      exact ⟨(1, ⟨y, hy⟩), by rw [hfval]; simp⟩
-  let F : A × B → ↥(A ⊔ B) := fun x =>
-    ⟨f x, by rw [← hrange]; exact MonoidHom.mem_range.2 ⟨x, rfl⟩⟩
-  have hF : Function.Bijective F := by
-    refine ⟨fun x y h => hinj (congrArg Subtype.val h), ?_⟩
-    intro z
-    have hz : (z : G) ∈ f.range := by rw [hrange]; exact z.2
-    obtain ⟨x, hx⟩ := hz
-    exact ⟨x, Subtype.ext hx⟩
-  rw [← Nat.card_congr (Equiv.ofBijective F hF), Nat.card_prod]
-
-private theorem closure_pair_eq_sup {G : Type*} [Group G] (a b : G) :
-    Subgroup.closure ({a, b} : Set G) = Subgroup.zpowers a ⊔ Subgroup.zpowers b := by
-  rw [Subgroup.sup_eq_closure]
-  refine le_antisymm ?_ ?_
-  · refine Subgroup.closure_mono ?_
-    rw [Set.insert_subset_iff, Set.singleton_subset_iff]
-    exact ⟨Set.mem_union_left _ (Subgroup.mem_zpowers_iff.2 ⟨1, zpow_one a⟩),
-      Set.mem_union_right _ (Subgroup.mem_zpowers_iff.2 ⟨1, zpow_one b⟩)⟩
-  · refine (Subgroup.closure_le _).2 ?_
-    rw [Set.union_subset_iff]
-    exact ⟨Subgroup.zpowers_le.2 (Subgroup.subset_closure (Set.mem_insert _ _)),
-      Subgroup.zpowers_le.2 (Subgroup.subset_closure (Set.mem_insert_of_mem _ rfl))⟩
-
 omit [CharP Ω 2] in
 theorem card_closure_eBar_fBar {ω : Ωˣ} (hω3 : ω ^ 3 = 1) (hω : orderOf ω = 3) :
     Nat.card (Subgroup.closure
       ({eBar (Ω := Ω) ω, fBar (Ω := Ω) ω} : Set (ModGL Tag.E6 Ω))) = 9 := by
-  have hpair := closure_pair_eq_sup (eBar (Ω := Ω) ω) (fBar (Ω := Ω) ω)
+  have hpair := closure_pair_eq (eBar (Ω := Ω) ω) (fBar (Ω := Ω) ω)
   have hcomm : ∀ x ∈ Subgroup.zpowers (eBar (Ω := Ω) ω),
       ∀ y ∈ Subgroup.zpowers (fBar (Ω := Ω) ω), x * y = y * x := by
     intro x hx y hy
     obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.1 hx
     obtain ⟨m, rfl⟩ := Subgroup.mem_zpowers_iff.1 hy
     exact (commute_eBar_fBar (Ω := Ω) (ω := ω)).zpow_zpow k m
-  rw [hpair, card_sup_of_disjoint (disjoint_zpowers_eBar_fBar hω3 hω) hcomm,
+  rw [hpair, kd291_card_sup_of_commute (disjoint_zpowers_eBar_fBar hω3 hω) hcomm,
     Nat.card_zpowers, Nat.card_zpowers, orderOf_eBar hω3 hω, orderOf_fBar hω3 hω]
 
 

@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.StandardType.ClassicalPosition.NbrPOmegaMinusLeafGen
+import CFSG.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
 
 public section
 
@@ -190,9 +191,9 @@ theorem nbrpmmx_ne_two {X : Type} [Group X] (n f : ℕ) (ψ : UK n f →* X)
   have hK'blockS : IsComponentOf K' ⁅BlkC n f S ε, BlkC n f S ε⁆ :=
     hG_eq.symm ▸ hK'block
   have : Finite (UK n f) :=
-    Finite.of_injective (ρm n f) (nbrpom_spinMatrix_injective n f)
+    Finite.of_injective (ρm n f) (bmstm_hinj n f)
   have hJK'' : J' = K' :=
-    CFSG.LocalAnalysis.ComponentInitial.eq_of_isComponentOf_le hJ'ε hK'blockS hJK'
+    QTwo.plh_eq_of_isComponentOf_of_le hJ'ε hK'blockS hJK'
   have hKJ : K = J :=
     ((hJ'map.symm.trans (congrArg (Subgroup.map ψ) hJK'')).trans hK'map).symm
   exact hKne hKJ

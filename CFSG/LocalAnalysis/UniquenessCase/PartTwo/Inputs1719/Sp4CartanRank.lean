@@ -5,6 +5,7 @@ public import CFSG.LocalAnalysis.RankFourTheoremC.InvariantTwo.KFacts.I294K29Exc
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Inputs1719.LieBorelTorus
 public import CFSG.Quasithin.Vol2.Ch9KGFFSpConj
 public import CFSG.Quasithin.Vol2.Ch10SecKHK3D
+import CFSG.Shared.LocalAnalysis.ComponentInitial.SymplecticFlagOrder
 
 public section
 
@@ -58,7 +59,7 @@ theorem k_Sp4CartanRank_holds : K_Sp4CartanRank := by
   let eYSp : Y ≃* StatedSp 2 K :=
     eP.trans (CFSG.Quasithin.Vol2.Ch10.SecC.C10KH.projEquivSp (F := K)).symm
   have hU : IsSylowTwoOf (unipotent 2 K) ⊤ :=
-    CFSG.Quasithin.H13.Ch9.KGFF.isSylowTwoOf_unipotent
+    Quasithin.F134.Sp4.isSylowTwoOf_unipotent
   obtain ⟨eN⟩ := normalizerQuotient_equiv_of_isSylowTwoOf (S := S)
     (S' := unipotent 2 K) eYSp hS hU
   let e : normalizerQuotient S ≃* (Fin 2 → Kˣ) :=
@@ -120,21 +121,21 @@ theorem k_Sp4CartanRank_holds : K_Sp4CartanRank := by
       Nat.factorization_eq_zero_of_not_dvd hr_not_dvd_q4
     have h2 : ((q ^ 2 - 1) * (q ^ 4 - 1)).factorization r =
         (q ^ 2 - 1).factorization r + (q ^ 4 - 1).factorization r := by
-      rw [Nat.factorization_mul hq1ne hq4ne, Finsupp.add_apply]
+      rw [Nat.factorization_mul hq1ne hq4ne, add_apply]
     have h3 : (q ^ 4 - 1).factorization r =
         (q ^ 2 - 1).factorization r + (q ^ 2 + 1).factorization r := by
-      rw [hq4eq, Nat.factorization_mul hq1ne (by positivity), Finsupp.add_apply]
+      rw [hq4eq, Nat.factorization_mul hq1ne (by positivity), add_apply]
     have h4 : (q ^ 2 + 1).factorization r = 0 :=
       Nat.factorization_eq_zero_of_not_dvd hr_not_dvd_q2p1
     have h5 : (q ^ 2 - 1).factorization r =
         (q - 1).factorization r + (q + 1).factorization r := by
-      rw [hq2eq, Nat.factorization_mul (by omega) (by omega), Finsupp.add_apply]
+      rw [hq2eq, Nat.factorization_mul (by omega) (by omega), add_apply]
     have h6 : (q + 1).factorization r = 0 :=
       Nat.factorization_eq_zero_of_not_dvd hr_not_dvd_q1
     have h7 : (q ^ 4 * ((q ^ 2 - 1) * (q ^ 4 - 1))).factorization r =
         (q ^ 4).factorization r + ((q ^ 2 - 1) * (q ^ 4 - 1)).factorization r := by
-      rw [Nat.factorization_mul (by positivity) (mul_ne_zero hq1ne hq4ne), Finsupp.add_apply]
-    rw [h7, h1, h2, h3, h4, h5, h6, Nat.factorization_pow, Finsupp.smul_apply,
+      rw [Nat.factorization_mul (by positivity) (mul_ne_zero hq1ne hq4ne), add_apply]
+    rw [h7, h1, h2, h3, h4, h5, h6, Nat.factorization_pow, smul_apply,
       smul_eq_mul]
     ring
   refine ⟨?_, fun r hr hr2 hdvd => ?_⟩

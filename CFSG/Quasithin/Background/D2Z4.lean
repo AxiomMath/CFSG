@@ -38,20 +38,20 @@ theorem Nt_inv_P (hcomm : ∀ x ∈ pCoreOf 3 X, ∀ y ∈ pCoreOf 3 X, x * y = 
     {g : MulAut V} (hg : g ∈ pCoreOf 3 X) :
     ∀ w ∈ commV (centR X t), g w ∈ commV (centR X t) := by
   intro w hw
-  refine commV_smul_mem (fun p hp => ?_) hw
+  refine commV_apply_mem_of_normalizes (fun p hp => ?_) hw
   have := hcomm g hg p (centR_le_pCoreOf X t hp)
   rw [this, mul_inv_cancel_right]
   exact hp
 
 theorem Nt_inv_A (h : D214Hyp X A r) {t g : MulAut V} (ht : t ∈ A) (hg : g ∈ A) :
     ∀ w ∈ commV (centR X t), g w ∈ commV (centR X t) := fun _ hw =>
-  commV_smul_mem (fun _ hp => h.centR_conj ht hg hp) hw
+  commV_apply_mem_of_normalizes (fun _ hp => h.centR_conj ht hg hp) hw
 
 omit [Finite V] in
 theorem fixV_inv_comm {g t : MulAut V} (hc : g * t = t * g) :
     ∀ w ∈ fixV (Subgroup.zpowers t), g w ∈ fixV (Subgroup.zpowers t) := by
   intro w hw
-  rw [mem_fixV_zpowers_iff] at hw ⊢
+  rw [mem_fixV_zpowers_iff_apply] at hw ⊢
   have h1 : t (g w) = g (t w) := by
     calc t (g w) = (t * g) w := rfl
       _ = (g * t) w := by rw [hc]
@@ -64,8 +64,8 @@ theorem fixV_klein {A : Subgroup (MulAut V)} {a b : MulAut V} (k : KleinData A a
   apply le_antisymm
   · exact le_inf (fixV_anti (Subgroup.zpowers_le.mpr k.ha)) (fixV_anti (Subgroup.zpowers_le.mpr k.hb))
   · intro w hw g hg
-    have hwa : a w = w := mem_fixV_zpowers_iff.mp hw.1
-    have hwb : b w = w := mem_fixV_zpowers_iff.mp hw.2
+    have hwa : a w = w := mem_fixV_zpowers_iff_apply.mp hw.1
+    have hwb : b w = w := mem_fixV_zpowers_iff_apply.mp hw.2
     rcases k.mem g hg with rfl | rfl | rfl | rfl
     · rfl
     · exact hwa
@@ -88,7 +88,7 @@ theorem E_le_of_invariant (hV : ∀ v : V, v ^ 2 = 1) (h : D214Hyp X A r) {t t' 
     obtain ⟨w, hw, hw1, htw⟩ := exists_fixed_of_invariant hV k.ha2
       (fun w hw => hWt t (Subgroup.mem_zpowers t) w hw) hW0
     intro hbot
-    have : w ∈ C := ⟨hw, mem_fixV_zpowers_iff.mpr htw⟩
+    have : w ∈ C := ⟨hw, mem_fixV_zpowers_iff_apply.mpr htw⟩
     rw [hbot, Subgroup.mem_bot] at this
     exact hw1 this
   have hCinv : ∀ w ∈ C, y w ∈ C := by
@@ -100,7 +100,7 @@ theorem E_le_of_invariant (hV : ∀ v : V, v ^ 2 = 1) (h : D214Hyp X A r) {t t' 
     intro w hw hyw
     have hwF : w ∈ fixV (centR X t) := by
       rw [← hyz]
-      exact mem_fixV_zpowers_iff.mpr hyw
+      exact mem_fixV_zpowers_iff_apply.mpr hyw
     have : w ∈ commV (centR X t) ⊓ fixV (centR X t) := ⟨hWle hw.1, hwF⟩
     rw [hdisj, Subgroup.mem_bot] at this
     exact this

@@ -1,6 +1,7 @@
 module
 
 public import CFSG.CGT.Stroth77.Extension23
+import CFSG.Shared.Mathlib.GroupTheory.Index
 
 public section
 
@@ -82,7 +83,7 @@ private theorem exists_square_root_c_of_section {τ : StrothTypeIndex} {B C S' :
   let : CommGroup C :=
     { (inferInstance : Group C) with mul_comm := comm_of_le_centralizer_of_type D hBC hC hrel }
   have hlt : B < C := lt_of_relIndex hBC hrel
-  obtain ⟨d, hdC, hdB⟩ := _root_.IsConcreteLE.exists_of_lt hlt
+  obtain ⟨d, hdC, hdB⟩ := _root_.exists_mem_notMem_of_lt hlt
   have hindex : (B.subgroupOf C).index = 2 := index_two_of_relIndex hBC hrel
   let dC : C := ⟨d, hdC⟩
   have hd2B : d * d ∈ B := by

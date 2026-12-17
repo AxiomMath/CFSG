@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.RankThreeTheoremC.D2L34Msd3R27Basic
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.Tits.MsidePrelim.BetaBase
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.Tits.MsidePrelim.TwoOfThree
+import CFSG.Mathlib.Data.Nat.Factorization.Defs
+import CFSG.Shared.LocalAnalysis.QuasithinUnique.Defs
 
 public section
 
@@ -46,7 +48,7 @@ theorem D2NonExtremalL34At.exists_weakConf [D2Amb3 G] {T : Subgroup G}
     rw [hK'c] at hmul
     have hidx0 : K'.index ≠ 0 := Subgroup.index_ne_zero_of_finite
     have h2 : (K'.index * 20160).factorization 3 = 2 := by rw [hmul, hfac]
-    rw [Nat.factorization_mul hidx0 (by norm_num), Finsupp.add_apply,
+    rw [Nat.factorization_mul hidx0 (by norm_num), add_apply,
       factorization_20160_three] at h2
     have h1 := (Nat.prime_three.dvd_iff_one_le_factorization hidx0).mp h3
     omega
@@ -150,7 +152,7 @@ private theorem D2L34WeakConf3.exists_permuting_elemAbelian_conj
   have hTHM : T ≤ H ⊓ M := hT.1
   have hTQ : T ≤ Subgroup.normalizer (Q : Set G) := hTHM.trans hHMQ
   have hTU : T ≤ Subgroup.normalizer (U : Set G) :=
-    CFSG.Quasithin.B2F.le_normalizer_inf Subgroup.le_normalizer hTQ
+    SteinbergBV.ConstantRank.le_normalizer_inf Subgroup.le_normalizer hTQ
   have hUsyl : IsSylowTwoOf U Q :=
     ⟨inf_le_right, hT.2.1.to_le inf_le_left,
       CFSG.AGLEmbeddingD2.Tits.OrdinaryProofs.not_two_dvd_relIndex_inf_of_normalizes
@@ -167,8 +169,8 @@ private theorem D2L34WeakConf3.exists_permuting_elemAbelian_conj
     rintro _ ⟨a, ha, rfl⟩
     apply mem_normalizer_of_map_conj_eq_self
     have e : (MulAut.conj q).toMonoidHom a = q * a * q⁻¹ := rfl
-    rw [hUV, ← map_conj_mul', e, show q * a * q⁻¹ * q = q * a by group, map_conj_mul',
-      map_conj_eq_self_of_mem_normalizer (hAV ha)]
+    rw [hUV, ← swap_map_conj_mul, e, show q * a * q⁻¹ * q = q * a by group, swap_map_conj_mul,
+      map_conj_eq_self (hAV ha)]
   have hA'c : Nat.card A' = 9 := by
     rw [hA'def, Subgroup.card_map_of_injective (MulAut.conj q).injective, hw.esc.card_A]
     norm_num
@@ -246,14 +248,14 @@ private theorem D2L34WeakConf3.exists_permuting_elemAbelian_conj
     Nat.Coprime.coprime_dvd_right (Subgroup.card_dvd_of_le inf_le_left) hQ3
   have hA'N₁ : A' ≤ Subgroup.normalizer ((Q ⊓ Subgroup.normalizer (U : Set G) : Subgroup G) :
       Set G) :=
-    CFSG.Quasithin.B2F.le_normalizer_inf hA'Q (hA'U.trans Subgroup.le_normalizer)
+    SteinbergBV.ConstantRank.le_normalizer_inf hA'Q (hA'U.trans Subgroup.le_normalizer)
   have hTN₁ : T ≤ Subgroup.normalizer ((Q ⊓ Subgroup.normalizer (U : Set G) : Subgroup G) :
       Set G) :=
-    CFSG.Quasithin.B2F.le_normalizer_inf hTQ (hTU.trans Subgroup.le_normalizer)
+    SteinbergBV.ConstantRank.le_normalizer_inf hTQ (hTU.trans Subgroup.le_normalizer)
   obtain ⟨m, hm, hTm⟩ := exists_conj_le_normalizer_sup (N₁ := Q ⊓ Subgroup.normalizer (U : Set G))
     (V := U) inf_le_right hodd hN₁3 hA'c hA'N₁ hT.2.1 hTU hTN₁ hTA'
   refine ⟨A'.map (MulAut.conj m).toMonoidHom,
-    ⟨m * q, (H ⊓ M).mul_mem (hQHM hm.1) hqHM, by rw [map_conj_mul']⟩, ?_, ?_, ?_, ?_, hTm⟩
+    ⟨m * q, (H ⊓ M).mul_mem (hQHM hm.1) hqHM, by rw [swap_map_conj_mul]⟩, ?_, ?_, ?_, ?_, hTm⟩
   · rintro _ ⟨x, hx, rfl⟩
     have hmHM : m ∈ H ⊓ M := hQHM hm.1
     exact (H ⊓ M).mul_mem ((H ⊓ M).mul_mem hmHM (hA'HM hx)) ((H ⊓ M).inv_mem hmHM)
@@ -431,13 +433,13 @@ private theorem D2L34WeakConf3.exists_quaternion_le_autIn_of_map_eq
         ⟨u, huH⟩ * (⟨t, htH⟩ * ⟨b, hBH b.2⟩ * (⟨t, htH⟩ : H)⁻¹) * (⟨u, huH⟩ : H)⁻¹ := by
       apply Subtype.ext
       simp only [Subgroup.coe_mul, Subgroup.coe_inv,
-        CFSG.RankThree.PartTwo.Sec4.normalizerMonoidHom_apply_coe]
+        StandardType.GGRootNorm.coe_normalizerMonoidHom]
       group
     rw [e, map_mul, map_mul, map_inv, map_mul, map_mul, map_inv]
   rw [hL1, hcomm u hu.2 _ hy1, mul_inv_cancel_right]
   show _ = ((Abar.normalizerMonoidHom ⟨π ⟨t, htH⟩ * a, hkN⟩ (φ b) : Abar) :
     H ⧸ primeComplementCore (G := H) 3)
-  rw [CFSG.RankThree.PartTwo.Sec4.normalizerMonoidHom_apply_coe, hφ]
+  rw [StandardType.GGRootNorm.coe_normalizerMonoidHom, hφ]
   have hbA : π ⟨b, hBH b.2⟩ ∈ Abar := (φ b).2
   rw [mul_inv_rev, show π ⟨t, htH⟩ * a * π ⟨b, hBH b.2⟩ * (a⁻¹ * (π ⟨t, htH⟩)⁻¹) =
     π ⟨t, htH⟩ * (a * π ⟨b, hBH b.2⟩ * a⁻¹) * (π ⟨t, htH⟩)⁻¹ by group,
@@ -479,9 +481,9 @@ theorem D2L34WeakConf3.two_of_three_normalized_of_map_eq [D2Amb3 G]
       le_inf (CFSG.LieType.BorelTits.pCoreOf_le 2 H) (hO2W.trans hw.esc.primeCore_le)
     have hle := CFSG.LieType.BorelTits.le_pCoreOf_of_le_normalizer 2 hO2HM
       (inf_le_left.trans (CFSG.LieType.BorelTits.le_normalizer_pCoreOf 2 H)) hO2p
-    exact hle.trans (CFSG.Quasithin.B6.pCoreOf_two_le_of_isSylowTwoOf hT)
+    exact hle.trans (Quasithin.pCoreOf_le_of_isSylowTwoOf hT)
   have hchar : CharTwo (T ⊔ B) :=
-    charTwo_of_le_of_pCoreOf_le (sup_le hTH hBH) hHc (hO2.trans le_sup_left)
+    H13.charTwo_of_le_ch615 (sup_le hTH hBH) hHc (hO2.trans le_sup_left)
   exact CFSG.AGLEmbeddingD2.Tits.MsidePrelim.two_of_three_normalized hT.2.1 hBel hB9 inf_le_left
     hBU hTBU hchar
     (hw.exists_quaternion_le_autIn_of_map_eq hT hBH hBA hB9 hBU hTBU)

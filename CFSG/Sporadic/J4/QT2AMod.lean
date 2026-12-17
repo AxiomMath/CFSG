@@ -3,6 +3,7 @@ module
 public import CFSG.Sporadic.J4.QTProof
 public import CFSG.Sporadic.J4.QTOutLinGen
 public import CFSG.Sporadic.J4.QT2ACheck
+import Certificates.Kernel.J4Q.C4000
 
 public section
 
@@ -26,11 +27,6 @@ theorem wordProd_map {G H : Type*} [Group G] [Group H] (f : G →* H) (gs : ℕ 
     congr 1
     split_ifs <;> simp
 
-theorem wordProd_append {G : Type*} [Group G] (gs : ℕ → G) (w w' : List ℤ) :
-    wordProd gs (w ++ w') = wordProd gs w * wordProd gs w' := by
-  unfold wordProd
-  rw [List.map_append, List.prod_append]
-
 theorem wordProd_invWord {G : Type*} [Group G] (gs : ℕ → G) :
     ∀ w : List ℤ, (∀ l ∈ w, l ≠ 0) → wordProd gs (invWord w) = (wordProd gs w)⁻¹
   | [], _ => by simp [invWord, wordProd]
@@ -39,7 +35,7 @@ theorem wordProd_invWord {G : Type*} [Group G] (gs : ℕ → G) :
     have ih := wordProd_invWord gs w (fun l' hl' => h l' (List.mem_cons_of_mem _ hl'))
     have e : invWord (l :: w) = invWord w ++ [-l] := by
       simp [invWord, List.map_append]
-    rw [e, wordProd_append, ih]
+    rw [e, KC.J4TreeN.wordProd_append, ih]
     have h1 : wordProd gs [-l] = (wordProd gs [l])⁻¹ := by
       unfold wordProd
       simp only [List.map_cons, List.map_nil, List.prod_cons, List.prod_nil, mul_one]
@@ -50,7 +46,7 @@ theorem wordProd_invWord {G : Type*} [Group G] (gs : ℕ → G) :
       · have h2 : 0 < l := h1
         have h3 : ¬ 0 < -l := by omega
         rw [ite_eq_right h3, ite_eq_left h2, neg_neg]
-    rw [h1, show l :: w = [l] ++ w from rfl, wordProd_append, _root_.mul_inv_rev]
+    rw [h1, show l :: w = [l] ++ w from rfl, KC.J4TreeN.wordProd_append, _root_.mul_inv_rev]
 
 section Mat
 
@@ -145,7 +141,7 @@ theorem mem_Kz {v : V112} : v ∈ Kz ↔ v ᵥ* phiM = 0 := by
   simp [Kz, LinearMap.mem_ker]
 
 theorem mem_Wz {x : V112} : x ∈ Wz ↔ ∃ u : V112, u ᵥ* phiM = x := by
-  simp [Wz, LinearMap.mem_range]
+  simp [Wz]
 
 theorem mem_Cz {g : J} : g ∈ Cz ↔ zJ * g = g * zJ := by
   rw [Subgroup.mem_centralizer_iff]
@@ -204,14 +200,10 @@ theorem Qz_conj {c : J} (hc : c ∈ Cz) {q : J} (hq : q ∈ Qz) : c * q * c⁻¹
   rw [e]
   exact vecMul_mem_Wz (Subgroup.inv_mem _ hc) (hq.2 _ (vecMul_mem_Kz hc hv))
 
-theorem getD_ofFn {n : ℕ} (f : Fin n → V2) (i : Fin n) :
-    (Array.ofFn f)[i.val]?.getD V2.zero = f i := by
-  simp only [Array.getElem?_ofFn, i.isLt, ↓reduceDIte, Option.getD_some]
-
 theorem rowsMatrix_addRows (X Y : Array V2) :
     rowsMatrix (addRows X Y) = rowsMatrix X + rowsMatrix Y := by
   ext i j
-  rw [rowsMatrix_apply, addRows, getD_ofFn, Matrix.add_apply, rowsMatrix_apply, rowsMatrix_apply,
+  rw [rowsMatrix_apply, addRows, getElem?_ofFn_getD, Matrix.add_apply, rowsMatrix_apply, rowsMatrix_apply,
     V2.toVec_xor]
   rfl
 
@@ -298,7 +290,7 @@ theorem idRows_toVec (k : ℕ) (hk : k < 112) (j : Fin 112) :
 
 theorem patRows_apply (i j : Fin 112) :
     rowsMatrix patRows i j = if 62 ≤ i.val ∧ j.val = i.val - 62 then 1 else 0 := by
-  rw [rowsMatrix_apply, patRows, getD_ofFn]
+  rw [rowsMatrix_apply, patRows, getElem?_ofFn_getD]
   by_cases h : 62 ≤ i.val
   · have hk : i.val - 62 < 112 := by have := i.isLt; omega
     rw [ite_eq_left h, idRows_toVec _ hk]
@@ -319,7 +311,7 @@ theorem phiR_size : (phiR ()).size = 112 := by
   simp [phiR, addRows]
 
 theorem kIdx_facts : kIdx.size = 50 ∧ ∀ i < 50, kIdx[i]! < 112 := by
-  have h := chkMod_true
+  have h := CertificateChecks.KernelJ4Q.mod_ok
   unfold chkMod at h
   simp only [Bool.and_eq_true] at h
   obtain ⟨⟨⟨⟨⟨⟨hs, -⟩, hall⟩, -⟩, -⟩, -⟩, -⟩ := h
@@ -330,7 +322,7 @@ theorem kIdx_facts : kIdx.size = 50 ∧ ∀ i < 50, kIdx[i]! < 112 := by
   exact of_decide_eq_true this
 
 theorem compV_size : compV.size = 12 := by
-  have h := chkMod_true
+  have h := CertificateChecks.KernelJ4Q.mod_ok
   unfold chkMod at h
   simp only [Bool.and_eq_true] at h
   obtain ⟨⟨⟨⟨⟨⟨-, hs⟩, -⟩, -⟩, -⟩, -⟩, -⟩ := h
@@ -338,7 +330,7 @@ theorem compV_size : compV.size = 12 := by
 
 theorem Bm_row_mid {i : Fin 112} (h1 : 50 ≤ i.val) (h2 : i.val < 62) (j : Fin 112) :
     rowsMatrix (bRows ()) i j = (compV[i.val - 50]!).toVec j := by
-  rw [rowsMatrix_apply, bRows, getD_ofFn, ite_eq_right (by omega), ite_eq_left h2]
+  rw [rowsMatrix_apply, bRows, getElem?_ofFn_getD, ite_eq_right (by omega), ite_eq_left h2]
 
 theorem row_mem_Wz (k : Fin 112) : phiM k ∈ Wz := by
   refine mem_Wz.2 ⟨Pi.single k 1, ?_⟩
@@ -383,7 +375,7 @@ theorem mod_matrix_facts :
     rowsMatrix (invRows (bRows ())) * rowsMatrix (bRows ()) = 1 ∧
     rowsMatrix (bRows ()) * (phiM * rowsMatrix pRows) = rowsMatrix patRows ∧
     rowsMatrix pRows * rowsMatrix (invRows pRows) = 1 := by
-  have h := chkMod_true
+  have h := CertificateChecks.KernelJ4Q.mod_ok
   unfold chkMod at h
   simp only [Bool.and_eq_true] at h
   obtain ⟨⟨⟨⟨⟨⟨-, -⟩, -⟩, h1⟩, h2⟩, h3⟩, -⟩ := h
@@ -399,7 +391,7 @@ theorem Bm_row_lt50 {i : Fin 112} (hi : i.val < 50) :
     ∃ k : Fin 112, ∀ j, rowsMatrix (bRows ()) i j = phiM k j := by
   have hk := (kIdx_facts.2 i.val hi)
   refine ⟨⟨kIdx[i.val]!, hk⟩, fun j => ?_⟩
-  rw [rowsMatrix_apply, bRows, getD_ofFn, ite_eq_left hi]
+  rw [rowsMatrix_apply, bRows, getElem?_ofFn_getD, ite_eq_left hi]
   have := getBang_toVec (phiR ()) phiR_size ⟨kIdx[i.val]!, hk⟩ j
   rw [this, phiR_matrix hM]
 
@@ -533,3 +525,50 @@ theorem not_mem_Qz_of_notQz {g : J} {R : Array V2} (hR : Mx g = rowsMatrix R)
 end Cert2
 
 end CFSG.Sporadic.J4.QT2A
+
+end
+
+namespace CFSG.QuasithinUnique.A5.Dec2
+open CFSG.Sporadic.J4
+open CFSG.Sporadic.J4.QT2A
+open Matrix
+
+public theorem el5_nil : QT2A.el5 [] = 1 := by simp [QT2A.el5, wordProd]
+
+end CFSG.QuasithinUnique.A5.Dec2
+
+namespace CFSG.Quasithin.J4M2
+open scoped commutatorElement
+open CFSG.Sporadic.J4
+open CFSG.Sporadic.J4.QT2A
+
+public theorem el5_append (w w' : List ℤ) : el5 (w ++ w') = el5 w * el5 w' := KC.J4TreeN.wordProd_append gen5 w w'
+
+end CFSG.Quasithin.J4M2
+
+namespace CFSG.Quasithin.J4M2
+open scoped commutatorElement
+open CFSG.Sporadic.J4
+open CFSG.Sporadic.J4.QT2A
+
+public theorem gen5_eq_xJ {k : ℕ} (hk : k < 3) : gen5 k = xJ k := by
+  simp [gen5, hk]
+
+end CFSG.Quasithin.J4M2
+
+namespace CFSG.QuasithinUnique.A5.Dec2
+open CFSG.QuasithinUnique.A5
+open CFSG.Sporadic.J4
+open CFSG.Sporadic.J4.QT2A
+open Matrix
+
+public theorem el5_flatMap_mem {Q : Subgroup J} (l : List ℕ) (f : ℕ → List ℤ)
+    (h : ∀ i ∈ l, QT2A.el5 (f i) ∈ Q) : QT2A.el5 (l.flatMap f) ∈ Q := by
+  induction l with
+  | nil => simp [el5_nil]
+  | cons i l ih =>
+    rw [List.flatMap_cons, Quasithin.J4M2.el5_append]
+    exact Q.mul_mem (h i (List.mem_cons_self ..))
+      (ih fun j hj => h j (List.mem_cons_of_mem _ hj))
+
+end CFSG.QuasithinUnique.A5.Dec2

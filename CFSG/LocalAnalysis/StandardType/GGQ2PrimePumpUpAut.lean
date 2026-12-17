@@ -7,6 +7,9 @@ public import CFSG.Holt.Fixed
 public import CFSG.LocalAnalysis.GLTheoremA.S10.Lemma106107
 public import CFSG.LocalAnalysis.GLTheoremA.S3.Lemma35
 public import CFSG.LocalAnalysis.GLTheoremA.Sec5Setup
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
 
 public section
 
@@ -295,9 +298,9 @@ theorem pumpUpConfig_aut {Y : Type} [Group Y] [Finite Y] {K X Xk T B : Subgroup 
   have hdec : ∀ b ∈ B, ∃ e ∈ B ⊓ X, ∃ c ∈ closure {z, d}, e * c = b := by
     intro b hb
     rw [hc.B_eq] at hb
-    exact exists_mul_of_mem_sup
-      (le_normalizer_of_commute fun e he c hc' =>
-        elemAbelian_comm hc.B_elem (mem_inf.1 he).1 (hcl hc')) hb
+    exact gmh_exists_mul_of_mem_sup
+      (shift_le_normalizer_of_comm fun e he c hc' =>
+        LocalAnalysis.RankThreeUC.S15.tiPair_comm hc.B_elem (mem_inf.1 he).1 (hcl hc')) hb
   refine ⟨X.subgroupOf K, Xk.subgroupOf K, ζ, normConj K ⟨zk, hzkN⟩,
     (T.subgroupOf N).map (normConj K), (B.subgroupOf N).map (normConj K),
     { quasi := hc.K_comp.2.2
@@ -342,7 +345,7 @@ theorem pumpUpConfig_aut {Y : Type} [Group Y] [Finite Y] {K X Xk T B : Subgroup 
   · rw [autFix_normConj hzN rfl]
     exact ⟨fun w hw => mem_subgroupOf.2 (hc.X_comp.1 (mem_subgroupOf.1 hw)),
       CFSG.Open.IsSubnormal.comap K.subtype hc.X_comp.2.1,
-      CFSG.LocalAnalysis.GLTheoremA.I142N.isQuasisimple_of_mulEquiv' (subgroupOfEquivOfLe hXK)
+      Open.IsQuasisimple.of_mulEquiv (subgroupOfEquivOfLe hXK)
         hc.X_comp.2.2⟩
   · intro h
     rw [subgroupOf_eq_top] at h
@@ -426,7 +429,7 @@ theorem pumpUpConfig_aut {Y : Type} [Group Y] [Finite Y] {K X Xk T B : Subgroup 
       calc Nat.card F ≤ 3 ^ 5 * 3 := by norm_num at this ⊢; omega
         _ ≤ _ := Nat.mul_le_mul_left _ h3'
     · have hlt : F' < F' ⊔ zpowers d :=
-        lt_of_le_of_ne le_sup_left fun h => hdF (h ▸ mem_sup_right (mem_zpowers d))
+        lt_of_le_of_ne le_sup_left fun h => hdF (h ▸ Subgroup.mem_sup_right (mem_zpowers d))
       have hpd : IsPGroup 3 (zpowers d) := IsPGroup.of_card (n := 1) (by
         rw [Nat.card_zpowers, hdo, pow_one])
       have : (zpowers d).Normal := ⟨fun n hn g => by

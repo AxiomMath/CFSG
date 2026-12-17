@@ -6,6 +6,7 @@ public import CFSG.Fischer.F4
 import all CFSG.Fischer.F4
 public import Mathlib.Data.LawfulXor.Basic
 public import Std.Tactic.BVDecide.Normalize.BitVec
+import CFSG.Mathlib.Data.Bool.Basic
 
 public section
 
@@ -41,10 +42,6 @@ theorem ofBits_injective {a b c d : Bool} (h : ofBits a b = ofBits c d) : a = c 
 theorem vecOf_vadd (u v : Native.Vec) : vecOf (Native.vadd u v) = vecOf u + vecOf v := by
   funext k
   simp only [vecOf, Native.vadd, Nat.testBit_xor, Pi.add_apply, ofBits_add]
-
-private theorem testBit_ite (c : Bool) (m k : ℕ) :
-    (if c then m else 0).testBit k = (c && m.testBit k) := by
-  cases c <;> simp
 
 theorem vecOf_vsmul (c0 c1 : Bool) (v : Native.Vec) :
     vecOf (Native.vsmul c0 c1 v) = ofBits c0 c1 • vecOf v := by

@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.ComponentClassification.GMS78Sec5RuAsmNorm
 public import CFSG.LocalAnalysis.ComponentClassification.GMS78Sec5RuAsmWords
 public import Certificates.Certificate15105
+import CFSG.Mathlib.Data.Nat.Init
 
 public section
 
@@ -68,9 +69,6 @@ theorem ruA0Elt_mem (e : ℕ) : ruA0Elt e ∈ ruA0 := by
     | exact ruA0Words_getD_mem (by norm_num)
     | (rw [pi7Word_nil]; exact one_mem _)
 
-theorem xor_lt_eight {e e' : ℕ} (he : e < 8) (he' : e' < 8) : e ^^^ e' < 8 :=
-  Nat.xor_lt_two_pow (n := 3) he he'
-
 theorem ruAlignTransWords_letters : ∀ k < 7, ∀ p ∈ ruAlignTransWords.getD k [],
     p.1 ∈ ([0, 1, 2, 3, 4, 6] : List (Fin 7)) := by
   decide
@@ -111,7 +109,7 @@ theorem mem_ruA0_iff {a : Pi7} : a ∈ ruA0 ↔ ∃ e < 8, a = ruA0Elt e := by
     | mul x y _ _ hx hy =>
       obtain ⟨e, he, rfl⟩ := hx
       obtain ⟨e', he', rfl⟩ := hy
-      exact ⟨e ^^^ e', xor_lt_eight he he', ruA0Elt_mul he he'⟩
+      exact ⟨e ^^^ e', xor_lt8 he he', ruA0Elt_mul he he'⟩
     | inv x _ hx =>
       obtain ⟨e, he, rfl⟩ := hx
       refine ⟨e, he, inv_eq_of_mul_eq_one_right ?_⟩
@@ -182,3 +180,18 @@ theorem ruAlignFacts : RuAlignFacts where
   trans_A0 := fun _ ha ha1 => ruM2_trans_A0 ha ha1
 
 end CFSG.ComponentClassification.GMS78.RuAsm
+
+end
+
+namespace CFSG.ComponentClassification.GMS78.RuCz
+open Subgroup
+open CFSG.ComponentClassification.GMS78.RuPi7
+open CFSG.ComponentClassification.GMS78.RuAsm
+
+public theorem czm_ruA0_le_ruM2 : ruA0 ≤ ruM2 := by
+  have h : ∀ w ∈ ruA0Words, ∀ p ∈ w, p.1 ∈ ([0, 1, 2, 3, 4, 6] : List (Fin 7)) := by decide
+  refine (closure_le _).2 ?_
+  rintro _ ⟨w, hw, rfl⟩
+  exact pi7Word_mem_letterSub (h w hw)
+
+end CFSG.ComponentClassification.GMS78.RuCz

@@ -4,6 +4,10 @@ public import CFSG.Quasithin.H13.A7NatSix
 public import CFSG.Quasithin.H13.A7SharedCubicSylow
 public import CFSG.Quasithin.SteinbergBMCoreQuotientCenterOdd
 public import CFSG.Quasithin.Background.B6Sections
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.GroupTheory.Sylow
+import CFSG.GroupTheory.BaerSuzuki.Helpers
 
 public section
 
@@ -14,18 +18,6 @@ namespace CFSG.Quasithin.H13.A7
 
 open Equiv Equiv.Perm Subgroup CFSG.Open CFSG.Quasithin CFSG.Quasithin.SteinbergCB
 open scoped commutatorElement
-
-theorem exists_odd_order_preimage {A B : Type*} [Group A] [Group B] [Finite A] (f : A →* B)
-    (x : A) (hz : Odd (orderOf (f x))) : ∃ y : A, Odd (orderOf y) ∧ f y = f x := by
-  obtain ⟨a, b, hb, hab⟩ := Nat.exists_eq_two_pow_mul_odd (orderOf_pos x).ne'
-  have hcop : (2 ^ a).Coprime (orderOf (f x)) :=
-    Nat.Coprime.pow_left _ ((Nat.coprime_two_left).2 hz)
-  obtain ⟨m, hm⟩ := exists_pow_eq_self_of_coprime hcop
-  refine ⟨(x ^ 2 ^ a) ^ m, ?_, by rw [map_pow, map_pow, hm]⟩
-  have h1 : ((x ^ 2 ^ a) ^ m) ^ b = 1 := by
-    rw [← pow_mul, ← pow_mul, show 2 ^ a * (m * b) = orderOf x * m by rw [hab]; ring, pow_mul,
-      pow_orderOf_eq_one, one_pow]
-  exact hb.of_dvd_nat (orderOf_dvd_of_pow_eq_one h1)
 
 theorem oTwoUpper_eq_self_of_simple {Y : Type*} [Group Y] {S : Subgroup Y}
     (hS : IsSimpleGroup S) {s : Y} (hsS : s ∈ S) (hs1 : s ≠ 1) (hso : Odd (orderOf s)) :
@@ -41,13 +33,6 @@ theorem oTwoUpper_eq_self_of_simple {Y : Type*} [Group Y] {S : Subgroup Y}
   · intro x hx
     have h1 : (⟨x, hx⟩ : S) ∈ (oTwoUpper S).subgroupOf S := h ▸ mem_top _
     exact h1
-
-theorem oTwoUpper_subgroupOf {G : Type*} [Group G] [Finite G] {X L : Subgroup G} (hXL : X ≤ L) :
-    (oTwoUpper X).subgroupOf L = oTwoUpper (X.subgroupOf L) := by
-  have h1 := oTwoUpper_map L.subtype (X.subgroupOf L)
-  rw [Subgroup.map_subgroupOf_eq_of_le hXL] at h1
-  rw [h1]
-  exact Subgroup.comap_map_eq_self_of_injective L.subtype_injective _
 
 theorem oTwoUpper_eq_top_of_isPGroup_quotient {G : Type*} [Group G] (X : Subgroup G)
     (N : Subgroup ↥(oTwoUpper X)) [N.Normal] (hN : IsPGroup 2 (↥(oTwoUpper X) ⧸ N)) :
@@ -104,11 +89,6 @@ theorem oTwoUpper_stabA7_vecSix : oTwoUpper (stabA7 vecSix) = stabA7 vecSix := b
       exact orderOf_eq_prime (by decide) (by decide)
     rw [h3]
     decide
-
-theorem le_cfsgPCore_of_normal {X : Type*} [Group X] {p : ℕ} {N : Subgroup X} (hN : N.Normal)
-    (hNp : IsPGroup p N) : N ≤ CFSG.pCore p X := by
-  unfold CFSG.pCore
-  exact le_sSup ⟨hN, hNp⟩
 
 section Le
 
@@ -192,7 +172,7 @@ theorem quasisimple_Le_six (hLV : L ≤ normalizer (V : Set G))
       have h2 : IsPGroup 2 ((CFSG.pCore 2 ↥L).map lam) := CFSG.pCore_isPGroup.map lam
       rw [h] at h2
       obtain ⟨k, hk⟩ := IsPGroup.iff_card.1 h2
-      rw [Subgroup.card_top, coord_card_alternating_seven] at hk
+      rw [Subgroup.card_top, card_alt7] at hk
       have h3 : 3 ∣ 2 ^ k := by rw [← hk]; norm_num
       exact absurd (Nat.Prime.dvd_of_dvd_pow Nat.prime_three h3) (by norm_num)
   set lam' : (↥L ⧸ CFSG.pCore 2 ↥L) →* alternatingGroup (Fin 7) :=
@@ -210,7 +190,7 @@ theorem quasisimple_Le_six (hLV : L ≤ normalizer (V : Set G))
         exact (MonoidHom.mem_ker).1 (h ▸ mem_top x)
       have h2 : Nat.card (alternatingGroup (Fin 7)) = 1 :=
         Nat.card_eq_one_iff_unique.2 ⟨⟨fun a b => (h1 a).trans (h1 b).symm⟩, inferInstance⟩
-      rw [coord_card_alternating_seven] at h2
+      rw [card_alt7] at h2
       norm_num at h2
     · exact h
   obtain ⟨hQperf, -, hodd⟩ := SteinbergBM.five_core_quotient_center_odd hLq
@@ -275,7 +255,7 @@ theorem quasisimple_Le_six (hLV : L ≤ normalizer (V : Set G))
         have hcardQ : Nat.card (↥L ⧸ CFSG.pCore 2 ↥L) = 3 ^ 3 * 280 := by
           rw [Subgroup.card_eq_card_quotient_mul_card_subgroup lam'.ker,
             Nat.card_congr (QuotientGroup.quotientKerEquivOfSurjective lam' hlam's).toEquiv,
-            coord_card_alternating_seven, hK3]
+            card_alt7, hK3]
           norm_num
         have hkerR : Nat.card fR.ker = 3 := by
           rw [← hK3]
@@ -287,7 +267,7 @@ theorem quasisimple_Le_six (hLV : L ≤ normalizer (V : Set G))
             nat_card_stabA7_vecSix, hkerR]
           norm_num
         obtain ⟨P₀⟩ := (inferInstance : Nonempty (Sylow 3 R))
-        have hP₀ : Nat.card P₀ = 3 ^ 3 := card_sylow_eq_of_card P₀ hcardR (by norm_num)
+        have hP₀ : Nat.card P₀ = 3 ^ 3 := card_sylow_eq P₀ hcardR (by norm_num)
         set P₁ : Subgroup (↥L ⧸ CFSG.pCore 2 ↥L) := (P₀ : Subgroup R).map R.subtype with hP₁
         have hP₁card : Nat.card P₁ = 3 ^ 3 := by
           rw [hP₁, Subgroup.card_map_of_injective R.subtype_injective, hP₀]
@@ -353,7 +333,7 @@ theorem quasisimple_Le_six (hLV : L ≤ normalizer (V : Set G))
         exact Subtype.ext h
     apply le_antisymm
     · rw [hker1]
-      apply le_cfsgPCore_of_normal θ.normal_ker
+      apply SteinbergCC.le_pCore_of_normal_of_isPGroup θ.normal_ker
       have h1 : θ.ker = (CFSG.pCore 2 ↥L).comap (Subgroup.inclusion hLeL) := by
         rw [hθ, ← MonoidHom.comap_ker, hπ, QuotientGroup.ker_mk']
       rw [h1]

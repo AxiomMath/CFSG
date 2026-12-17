@@ -40,10 +40,6 @@ theorem mul_self_eq_one_of_mulVec_eq [CharP K 2] (A : Matrix (Fin 2) (Fin 2) K) 
   have e11 : A 1 0 * A 0 1 + A 1 1 * A 1 1 = 1 := by linear_combination A 1 1 * htr - hdet - h2
   rw [e, Matrix.one_fin_two, e00, e01, e10, e11]
 
-theorem det_of_mem_statedSL {n : ℕ} (γ : ↥(StatedSL n K)) :
-    ((γ : GL (Fin n) K) : Matrix (Fin n) (Fin n) K).det = 1 :=
-  CFSG.Open.StatedAPI.det_of_mem_statedSL γ.2
-
 variable {V : Type} [CommGroup V]
 
 theorem mul_self_eq_one_of_binaryNaturalSL {H : Subgroup (MulAut V)} {U Z : Subgroup V} {a : ℕ}
@@ -338,29 +334,5 @@ theorem eq_of_card_le [Finite V] {X : Subgroup (MulAut V)} (hX : Group.IsPerfect
     _ ≤ P := commOf_sup_le hPinv hCX
 
 end Perfect
-
-theorem isQuasisimple_of_simple {X : Type*} [Group X] [IsSimpleGroup X]
-    (hna : ∃ a b : X, a * b ≠ b * a) : CFSG.IsQuasisimple X := by
-  have hZ : center X = ⊥ := by
-    rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal (center X) with h | h
-    · exact h
-    · exfalso
-      obtain ⟨a, b, hab⟩ := hna
-      exact hab (mem_center_iff.1 (h ▸ mem_top b) a)
-  have hperf : Group.IsPerfect X := by
-    rw [Group.isPerfect_def]
-    rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal (commutator X) with h | h
-    · exfalso
-      obtain ⟨a, b, hab⟩ := hna
-      apply hab
-      have h1 : ⁅a, b⁆ ∈ commutator X := Subgroup.commutator_mem_commutator (mem_top a) (mem_top b)
-      rw [h, mem_bot, commutatorElement_eq_one_iff_mul_comm] at h1
-      exact h1
-    · exact h
-  let e : X ⧸ center X ≃* X :=
-    (QuotientGroup.quotientMulEquivOfEq hZ).trans QuotientGroup.quotientBot
-  refine ⟨hperf, e.isSimpleGroup, ?_⟩
-  obtain ⟨a, b, hab⟩ := hna
-  exact ⟨e.symm a, e.symm b, fun h => hab (by simpa using congrArg e h)⟩
 
 end CFSG.Quasithin.H13.A7

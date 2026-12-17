@@ -4,6 +4,7 @@ public import CFSG.Quasithin.Background.F7Geometry
 public import CFSG.Quasithin.Background.B2Thompson
 public import CFSG.ThirdParty.QiuzhenCFSG.FeitThompson.Frattini.Core
 import CFSG.GroupTheory.ElementaryAbelianTransport
+import CFSG.Shared.Open.LocalVocabulary_6
 
 public section
 
@@ -15,9 +16,6 @@ open scoped Pointwise
 variable {G : Type*} [Group G]
 
 namespace F7
-
-theorem isPGroup_of_isElemAbelian {X : Subgroup G} (h : IsElemAbelian 2 X) : IsPGroup 2 X :=
-  CFSG.Open.IsElemAbelian.isPGroup h
 
 theorem normalizer_le_normalizer_centralizer (S : Subgroup G) :
     Subgroup.normalizer (S : Set G) ≤ Subgroup.normalizer (Subgroup.centralizer (S : Set G) : Set G) := by
@@ -39,54 +37,12 @@ theorem normalizer_le_normalizer_centralizer (S : Subgroup G) :
   refine ⟨fun hc => key g hg c hc, fun hc => ?_⟩
   simpa [mul_assoc] using key g⁻¹ (inv_mem hg) _ hc
 
-theorem conjSub_eq_of_mem {x : G} {H : Subgroup G} (hx : x ∈ H) : conjSub x H = H := by
-  ext y
-  rw [mem_conjSub]
-  constructor
-  · intro h
-    have := H.mul_mem (H.mul_mem hx h) (H.inv_mem hx)
-    simpa [mul_assoc] using this
-  · intro h
-    exact H.mul_mem (H.mul_mem (H.inv_mem hx) h) hx
-
-theorem isElemAbelian_closure (S : Set G) (hc : ∀ x ∈ S, ∀ y ∈ S, x * y = y * x)
-    (h2 : ∀ x ∈ S, x ^ 2 = 1) : IsElemAbelian 2 (Subgroup.closure S) := by
-  have h1 : Subgroup.closure S ≤ Subgroup.centralizer S :=
-    (Subgroup.closure_le _).mpr fun x hx => by
-      rw [SetLike.mem_coe, Subgroup.mem_centralizer_iff]
-      exact fun y hy => hc y hy x hx
-  have hcomm : ∀ x ∈ Subgroup.closure S, ∀ y ∈ Subgroup.closure S, x * y = y * x := by
-    intro x hx y hy
-    have hx' := (Subgroup.mem_centralizer_iff.mp (h1 hx))
-    have : Subgroup.closure S ≤ Subgroup.centralizer {x} :=
-      (Subgroup.closure_le _).mpr fun s hs => by
-        rw [SetLike.mem_coe, Subgroup.mem_centralizer_iff]
-        intro z hz
-        rw [Set.mem_singleton_iff] at hz
-        subst hz
-        exact (hx' s hs).symm
-    exact (Subgroup.mem_centralizer_iff.mp (this hy)) x rfl
-  refine isElemAbelian_iff.mpr ⟨hcomm, fun x hx => ?_⟩
-  induction hx using Subgroup.closure_induction with
-  | mem x hx => exact h2 x hx
-  | one => simp
-  | mul x y hx hy ihx ihy =>
-    rw [Commute.mul_pow (hcomm x hx y hy), ihx, ihy, mul_one]
-  | inv x hx ih => rw [inv_pow, ih, inv_one]
-
 theorem commutator_self_eq_bot {X : Subgroup G} (h : IsElemAbelian 2 X) : ⁅X, X⁆ = ⊥ := by
   rw [eq_bot_iff, Subgroup.commutator_le]
   intro x hx y hy
   rw [Subgroup.mem_bot, commutatorElement_def]
-  have := isElemAbelian_comm h hx hy
+  have := StandardType.a8nr_comm_of_mem h hx hy
   rw [this]; group
-
-theorem conjSub_eq_of_mem_normalizer {k : G} {V : Subgroup G}
-    (hk : k ∈ Subgroup.normalizer (V : Set G)) : conjSub k V = V := by
-  ext y
-  rw [mem_conjSub]
-  have := Subgroup.mem_normalizer_iff.mp (inv_mem hk) y
-  simpa using this.symm
 
 end F7
 
@@ -121,7 +77,7 @@ theorem Vv0_mk (hN : G₁ ≤ Subgroup.normalizer (V : Set G)) (g : G₀) :
   rw [Subgroup.mem_subgroupOf] at h1
   have h2 : (g : G)⁻¹ * g' ∈ G₁ := by simpa [mul_assoc] using G₁.inv_mem h1
   have e : (g' : G) = g * ((g : G)⁻¹ * g') := by group
-  rw [e, conjSub_mul, F7.conjSub_eq_of_mem_normalizer (hN h2)]
+  rw [e, conjSub_mul, SzVB.OddAux.conjSub_eq_of_mem_normalizer' (hN h2)]
 
 theorem Vv0_smul (hN : G₁ ≤ Subgroup.normalizer (V : Set G)) (g : G₀)
     (x : G₀ ⧸ G₁.subgroupOf G₀) : Vv0 V (g • x) = conjSub (g : G) (Vv0 V x) := by
@@ -160,7 +116,7 @@ theorem stab_le_normalizer_Vv (hN : G₁ ≤ Subgroup.normalizer (V : Set G))
     (γ : CosetGeom G₀ G₁ G₂) : stab γ ≤ Subgroup.normalizer (Vv V γ : Set G) := by
   intro x hx
   obtain ⟨h, hxγ⟩ := mem_stab.mp hx
-  apply mem_normalizer_of_conjSub_eq
+  apply SBc13.mem_normalizer_of_conjSub_eq_self
   have := Vv_smul hN (⟨x, h⟩ : ↥G₀) γ
   rw [hxγ] at this
   exact this.symm
@@ -210,7 +166,7 @@ theorem pCoreOf_stab_inf_ballStab_le {β γ : CosetGeom G₀ G₁ G₂} (h : γ 
   refine ⟨fun x hx => ⟨pCoreOf_inf_le (inf_le_left : stab β ⊓ stab γ ≤ stab β)
     ⟨hx.1, hβ hx.2, hγ hx.2⟩, hx.2⟩, ?_⟩
   refine le_pCoreOf_of_le_normalizer 2 inf_le_right ?_ ((pCoreOf_isPGroup 2 _).to_le inf_le_left)
-  refine le_normalizer_inf ?_ Subgroup.le_normalizer
+  refine LocalAnalysis.SteinbergBV.ConstantRank.le_normalizer_inf ?_ Subgroup.le_normalizer
   exact (le_inf hβ hγ).trans (le_normalizer_pCoreOf 2 _)
 
 theorem pCoreOf_ballStab_le (hG : G₀ = G₁ ⊔ G₂) {n : ℕ} (hn : 0 < n)
@@ -268,7 +224,7 @@ theorem _root_.CFSG.Quasithin.AmalgamHypV.elemAbelian (h : AmalgamHypV G₀ G₁
 
 omit [Finite G] in
 theorem _root_.CFSG.Quasithin.AmalgamHypV.isPGroup (h : AmalgamHypV G₀ G₁ G₂ T V) :
-    IsPGroup 2 V := isPGroup_of_isElemAbelian h.elemAbelian
+    IsPGroup 2 V := G92.isPGroup_two_of_elem h.elemAbelian
 
 omit [Finite G] in
 theorem exists_isSylowTwoOf_stab_inf (hyp : AmalgamHyp G₀ G₁ G₂ T) {α β : CosetGeom G₀ G₁ G₂}
@@ -312,7 +268,7 @@ theorem pCoreOf_stab_le_ballStab_one (hyp : AmalgamHyp G₀ G₁ G₂ T) (α : C
 omit [Finite G] in
 theorem le_normalizer_inf_centralizer (hyp : AmalgamHypV G₀ G₁ G₂ T V) :
     G₁ ≤ Subgroup.normalizer ((G₁ ⊓ Subgroup.centralizer (V : Set G) : Subgroup G) : Set G) :=
-  le_normalizer_inf Subgroup.le_normalizer
+  LocalAnalysis.SteinbergBV.ConstantRank.le_normalizer_inf Subgroup.le_normalizer
     (hyp.normalizes.trans (normalizer_le_normalizer_centralizer V))
 
 theorem pCoreOf_eq_inf_centralizer (hyp : AmalgamHypV G₀ G₁ G₂ T V) :
@@ -630,7 +586,7 @@ omit [Finite G] in
 theorem isElemAbelian_iSup {ι : Sort*} (W : ι → Subgroup G) (hW : ∀ i, IsElemAbelian 2 (W i))
     (hc : ∀ i j, ∀ x ∈ W i, ∀ y ∈ W j, x * y = y * x) : IsElemAbelian 2 (⨆ i, W i) := by
   rw [Subgroup.iSup_eq_closure]
-  refine isElemAbelian_closure _ ?_ ?_
+  refine ComponentClassification.Sol76.Sig.GSYard02.elemAbelian_closure _ ?_ ?_
   · intro x hx y hy
     simp only [Set.mem_iUnion, SetLike.mem_coe] at hx hy
     obtain ⟨i, hi⟩ := hx
@@ -667,17 +623,12 @@ theorem isElemAbelian_Vv_γ₁ (hyp : AmalgamHypV G₀ G₁ G₂ T V) (hV : V �
     have := Subgroup.commutator_eq_bot_iff_le_centralizer.mp hcomm hx
     exact ((Subgroup.mem_centralizer_iff.mp this) y hy).symm
 
-omit [Finite G] in
-theorem isElementaryAbelian_of_isElemAbelian {X : Subgroup G} (h : IsElemAbelian 2 X) :
-    CFSG.IsElementaryAbelian 2 X :=
-  CFSG.Open.IsElemAbelian.isElementaryAbelian h
-
 theorem frattini_Vv_γ₁ (hyp : AmalgamHypV G₀ G₁ G₂ T V) (hV : V ≠ ⊥)
     (hb : 2 < critDist G₀ G₁ G₂ V) : frattini (Vv V (γ₁ G₀ G₁ G₂)) = ⊥ := by
   have h := isElemAbelian_Vv_γ₁ hyp hV hb
-  have : Fact (IsPGroup 2 (Vv V (γ₁ G₀ G₁ G₂))) := ⟨isPGroup_of_isElemAbelian h⟩
+  have : Fact (IsPGroup 2 (Vv V (γ₁ G₀ G₁ G₂))) := ⟨G92.isPGroup_two_of_elem h⟩
   exact (CFSG.frattini_eq_bot_iff_isElementaryAbelian (p := 2)).mpr
-    (isElementaryAbelian_of_isElemAbelian h)
+    (LargeExtraspecial.S12Insp5.isElementaryAbelian_of_isElemAbelian h)
 
 omit [Finite G] in
 theorem mem_nbrs_symm {γ δ : CosetGeom G₀ G₁ G₂} (h : δ ∈ nbrs γ) : γ ∈ nbrs δ :=
@@ -818,10 +769,6 @@ theorem commutator_V_Vv_of_even (hyp : AmalgamHypV G₀ G₁ G₂ T V) (hV : V �
     rw [commutator_self_eq_bot hWabel]
 
 omit [Finite G] in
-theorem card_conjSub (g : G) (X : Subgroup G) : Nat.card (conjSub g X) = Nat.card X :=
-  Subgroup.card_map_of_injective (MulEquiv.injective (MulAut.conj g))
-
-omit [Finite G] in
 theorem isFFModule_of_card_le {X W : Subgroup G} (hV : IsElemAbelian 2 V) (hWX : W ≤ X)
     (hXN : X ≤ Subgroup.normalizer (V : Set G)) (hW : IsElemAbelian 2 W) (hnt : ⁅V, W⁆ ≠ ⊥)
     (hcard : Nat.card V = Nat.card W)
@@ -834,9 +781,9 @@ theorem isFFModule_of_card_le {X W : Subgroup G} (hV : IsElemAbelian 2 V) (hWX :
     apply hnt
     rw [Subgroup.commutator_comm]
     exact Subgroup.commutator_eq_bot_iff_le_centralizer.mpr h
-  refine ⟨autOn W V, autOn_le_autOn V hWX, autOn_ne_bot_of_not_le_centralizer hWN hnc,
+  refine ⟨autOn W V, autOn_le_autOn V hWX, AutOn.autOn_ne_bot_of_not_le_centralizer hWN hnc,
     isElemAbelian2_autOn hV hW hWN, ?_⟩
-  rw [card_autOn_eq_relIndex hWN, card_fixV_autOn_eq hV hWN, hcard]
+  rw [AutOn.card_autOn_eq_relIndex hWN, card_fixV_autOn_eq hV hWN, hcard]
   have h1 := Subgroup.relIndex_mul_card (H := W ⊓ Subgroup.centralizer (V : Set G)) (K := W)
   rw [inf_assoc, inf_comm (Subgroup.centralizer (V : Set G)) W, ← inf_assoc, inf_idem] at h1
   rw [← h1]
@@ -861,7 +808,7 @@ theorem odd_critDist_of_not_isFFModule (hyp : AmalgamHypV G₀ G₁ G₂ T V) (h
   by_cases hle : Nat.card (conjSub (g : G) V ⊓ Subgroup.centralizer (V : Set G) : Subgroup G) ≤
       Nat.card (V ⊓ Subgroup.centralizer (conjSub (g : G) V : Set G) : Subgroup G)
   · exact isFFModule_of_card_le hyp.elemAbelian hG1 hN (isElemAbelian_conjSub hyp.elemAbelian)
-      hnt (card_conjSub _ _).symm hle
+      hnt (Loc442Q.card_conjSub_eq _ _).symm hle
   · push Not at hle
     have hW'G : conjSub (g : G)⁻¹ V ≤ G₁ := by
       rw [conjSub_le_iff, inv_inv]; exact hVstab
@@ -873,13 +820,13 @@ theorem odd_critDist_of_not_isFFModule (hyp : AmalgamHypV G₀ G₁ G₂ T V) (h
       rwa [Subgroup.commutator_comm]
     have e1 : Nat.card (conjSub (g : G)⁻¹ V ⊓ Subgroup.centralizer (V : Set G) : Subgroup G) =
         Nat.card (V ⊓ Subgroup.centralizer (conjSub (g : G) V : Set G) : Subgroup G) := by
-      rw [← card_conjSub (g : G), conjSub_inf, conjSub_inv_conjSub, conjSub_centralizer]
+      rw [← Loc442Q.card_conjSub_eq (g : G), conjSub_inf, conjSub_inv_conjSub, conjSub_centralizer]
     have e2 : Nat.card (V ⊓ Subgroup.centralizer (conjSub (g : G)⁻¹ V : Set G) : Subgroup G) =
         Nat.card (conjSub (g : G) V ⊓ Subgroup.centralizer (V : Set G) : Subgroup G) := by
-      rw [← card_conjSub (g : G)⁻¹ (conjSub (g : G) V ⊓ Subgroup.centralizer (V : Set G)),
+      rw [← Loc442Q.card_conjSub_eq (g : G)⁻¹ (conjSub (g : G) V ⊓ Subgroup.centralizer (V : Set G)),
         conjSub_inf, conjSub_conjSub_inv, ← conjSub_centralizer]
     exact isFFModule_of_card_le hyp.elemAbelian hW'G hN (isElemAbelian_conjSub hyp.elemAbelian)
-      hnt' (card_conjSub _ _).symm (by rw [e1, e2]; exact hle.le)
+      hnt' (Loc442Q.card_conjSub_eq _ _).symm (by rw [e1, e2]; exact hle.le)
 
 theorem two_le_critDist_of_le_pCoreOf (hyp : AmalgamHypV G₀ G₁ G₂ T V) (hV : V ≠ ⊥)
     (hVG₂ : V ≤ pCoreOf 2 G₂) : 2 ≤ critDist G₀ G₁ G₂ V := by
@@ -895,7 +842,7 @@ theorem two_le_critDist_of_le_pCoreOf (hyp : AmalgamHypV G₀ G₁ G₂ T V) (hV
     apply hVα
     rw [← hxγ, ballStab_smul, le_conjSub_iff]
     have hxG₁ : (x : G) ∈ G₁ := by rwa [stab_γ₀ hyp.le₁] at hx
-    have hV' : conjSub (x : G)⁻¹ V = V := F7.conjSub_eq_of_mem_normalizer (inv_mem (hN hxG₁))
+    have hV' : conjSub (x : G)⁻¹ V = V := SzVB.OddAux.conjSub_eq_of_mem_normalizer' (inv_mem (hN hxG₁))
     rw [hV']
     refine hVG₂.trans ?_
     have := pCoreOf_stab_le_ballStab_one hyp.toAmalgamHyp (γ₁ G₀ G₁ G₂)
@@ -942,7 +889,7 @@ theorem critDist_eq_two_of_nonabelian (hyp : AmalgamHypV G₀ G₁ G₂ T V) (hV
   have hb2 := two_le_critDist_of_le_pCoreOf hyp hV hVG₂
   by_contra hne
   have hb3 : 2 < critDist G₀ G₁ G₂ V := by omega
-  exact hna fun x hx y hy => isElemAbelian_comm (isElemAbelian_Vv_γ₁ hyp hV hb3) hx hy
+  exact hna fun x hx y hy => StandardType.a8nr_comm_of_mem (isElemAbelian_Vv_γ₁ hyp hV hb3) hx hy
 
 structure IsCriticalVertex (G₀ G₁ G₂ V : Subgroup G) (γ : CosetGeom G₀ G₁ G₂) : Prop where
   dist_eq : dist (γ₀ G₀ G₁ G₂) γ = critDist G₀ G₁ G₂ V
@@ -967,8 +914,8 @@ theorem exists_isCriticalVertex (hyp : AmalgamHypV G₀ G₁ G₂ T V) (hV : V �
     apply hVα
     rw [ballStab_smul, le_conjSub_iff] at hle
     have hV' : conjSub (x : G)⁻¹⁻¹ V = V := by
-      rw [inv_inv]; exact F7.conjSub_eq_of_mem_normalizer (hyp.normalizes hxG₁)
-    simpa [inv_inv, F7.conjSub_eq_of_mem_normalizer (hyp.normalizes hxG₁)] using hle
+      rw [inv_inv]; exact SzVB.OddAux.conjSub_eq_of_mem_normalizer' (hyp.normalizes hxG₁)
+    simpa [inv_inv, SzVB.OddAux.conjSub_eq_of_mem_normalizer' (hyp.normalizes hxG₁)] using hle
   · have := dist_smul x (γ₁ G₀ G₁ G₂) (x⁻¹ • α)
     rw [smul_inv_smul, hxγ] at this
     rw [← this, dist_comm]
@@ -979,3 +926,17 @@ end Fin
 end CosetGeom
 
 end CFSG.Quasithin
+
+end
+
+namespace CFSG.Quasithin.H13.Hyp6116
+open scoped IsMulCommutative commutatorElement
+variable {G : Type} [Group G] [Finite G] {V : Subgroup G} {H : Subgroup G}
+
+omit [Finite G] in
+public theorem _root_.CFSG.Quasithin.Vol2.Ch11.SecG.conjSub_le_conjClosure {x : G} (hx : x ∈ H) : conjSub x V ≤ conjClosure V H := by
+  intro y hy
+  have := mem_conjClosure hx (mem_conjSub.mp hy)
+  simpa [mul_assoc] using this
+
+end CFSG.Quasithin.H13.Hyp6116

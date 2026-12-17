@@ -46,10 +46,6 @@ theorem conjSub_commutator (s : G) (A B : Subgroup G) :
     conjSub s ⁅A, B⁆ = ⁅conjSub s A, conjSub s B⁆ :=
   Subgroup.map_commutator _ _ _
 
-theorem conjSub_inf (s : G) (A B : Subgroup G) :
-    conjSub s (A ⊓ B) = conjSub s A ⊓ conjSub s B :=
-  Subgroup.map_inf_eq _ _ _ (MulAut.conj s⁻¹).injective
-
 theorem conjSub_sup (s : G) (A B : Subgroup G) :
     conjSub s (A ⊔ B) = conjSub s A ⊔ conjSub s B :=
   Subgroup.map_sup _ _ _
@@ -58,7 +54,7 @@ theorem conjSub_oddCoreOf (s : G) (H : Subgroup G) :
     conjSub s (oddCoreOf H) = oddCoreOf (conjSub s H) := by
   set φ : H ≃* (conjSub s H : Subgroup G) := H.equivMapOfInjective _ (MulAut.conj s⁻¹).injective
   have h1 : (goldschmidtOddCore H).map φ.toMonoidHom = goldschmidtOddCore (conjSub s H) := by
-    rw [goldschmidtOddCore_eq_pPrimeCore, goldschmidtOddCore_eq_pPrimeCore]
+    rw [EvenSporadicStandard.HNRecog.Harada.goldschmidtOddCore_eq_pPrimeCore_local, EvenSporadicStandard.HNRecog.Harada.goldschmidtOddCore_eq_pPrimeCore_local]
     exact CFSG.pPrimeCore_map_iso 2 φ
   unfold oddCoreOf
   rw [← h1, Subgroup.map_map]

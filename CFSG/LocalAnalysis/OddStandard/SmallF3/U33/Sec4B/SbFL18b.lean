@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.U33.Sec4B.SbFL18a
+import CFSG.Mathlib.GroupTheory.Index
 
 public section
 
@@ -9,20 +10,6 @@ namespace CFSG.OddStandard.SmallF3.HarrisU33.S4B
 open Subgroup
 
 variable {G : Type} [Group G] [Finite G]
-
-private theorem card_range_eq_index {H X : Type*} [Group H] (f : H → X) (K : Subgroup H)
-    (hK : ∀ a b, f a = f b ↔ a⁻¹ * b ∈ K) : Nat.card (Set.range f) = K.index := by
-  rw [Subgroup.index]
-  refine Nat.card_congr (Equiv.ofBijective (fun q : H ⧸ K => (⟨Quotient.liftOn' q f
-    (fun a b hab => (hK a b).mpr (QuotientGroup.leftRel_apply.mp hab)), by
-      induction q using QuotientGroup.induction_on with | H a => exact ⟨a, rfl⟩⟩ :
-      Set.range f)) ⟨fun q q' hqq => ?_, fun y => ?_⟩).symm
-  · induction q using QuotientGroup.induction_on with | H a => ?_
-    induction q' using QuotientGroup.induction_on with | H b => ?_
-    have e : f a = f b := congrArg Subtype.val hqq
-    exact QuotientGroup.eq.mpr ((hK a b).mp e)
-  · obtain ⟨_, a, rfl⟩ := y
-    exact ⟨QuotientGroup.mk a, rfl⟩
 
 theorem fl_cls2 {Ξ Y D : Subgroup G} {g : G} (hg2 : g * g = 1)
     (hgΞ : ∀ x ∈ Ξ, g * x * g⁻¹ ∈ Ξ) (hgY : ∀ y ∈ Y, g * y * g⁻¹ ∈ Y) (hYΞ : Y ≤ Ξ)

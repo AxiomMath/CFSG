@@ -12,6 +12,7 @@ public import CFSG.Dihedral.DisconnectedInvolutionGraph.InvolutionRootSupport
 public import CFSG.GH74.GLS.C3.Layer1.Back91Core
 public import CFSG.GH74.GLS.C3.Layer1.Th2Struct
 public import CFSG.LocalAnalysis.ComponentClassification.UnbalancedCorrTwoLocalTools
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -105,7 +106,7 @@ theorem gammaK_conjugate_closure_ne_top_of_le_rigid_center_sylow
     apply le_antisymm
     · exact iInf_le_of_le w (iInf_le_of_le ⟨Subgroup.mem_zpowers w, hw1⟩ le_rfl)
     · refine le_iInf fun b => le_iInf fun hb => ?_
-      have hbw := (CFSG.GH74.GLS.mem_zpowers_two hw2 hb.1).resolve_left hb.2
+      have hbw := (eq_one_or_eq_of_mem_zpowers_two hw2 hb.1).resolve_left hb.2
       subst b
       exact le_rfl
   have cyclic_transport : ∀ {w : G}, orderOf w = 2 →
@@ -131,7 +132,7 @@ theorem gammaK_conjugate_closure_ne_top_of_le_rigid_center_sylow
     intro w hwZ hw2
     have hD : IsE 1 A (Subgroup.zpowers w) :=
       ⟨Subgroup.zpowers_le.mpr (hZA hwZ),
-        Th2.isElementaryAbelian_zpowers_of_orderOf_two hw2,
+        isElementaryAbelian_zpowers_of_orderOf_two hw2,
         by rw [Th2.pRank_zpowers_of_orderOf_two hw2]⟩
     have h := Th2Sig10.commutator_AG_le_thetaHalf_self hD
     rw [cyclic_AG w hw2] at h
@@ -145,7 +146,7 @@ theorem gammaK_conjugate_closure_ne_top_of_le_rigid_center_sylow
     have hZC : Z ≤ Subgroup.centralizer ({w} : Set G) := by
       intro q hq
       rw [Subgroup.mem_centralizer_singleton_iff]
-      exact Th2Sig8.mul_comm_of_isElementaryAbelian hZel hq hw
+      exact LocalAnalysis.RankThreeUC.S15.GN15.FFO.elem_mul_comm hZel hq hw
     have hnorm : Z ≤
         Subgroup.normalizer
           (CFSG.GH74.GLS.pPrimeCoreOf 2 (Subgroup.centralizer ({w} : Set G)) : Set G) := by
@@ -154,7 +155,7 @@ theorem gammaK_conjugate_closure_ne_top_of_le_rigid_center_sylow
     exact CFSG.SignalizerFunctor.Helpers.coprime_normalized_commutator_factorization
       2 Nat.prime_two Z (CFSG.GH74.GLS.pPrimeCoreOf 2 (Subgroup.centralizer ({w} : Set G)))
       hZ2 hnorm
-      (TwoThin.card_pPrimeCoreOf_odd (Subgroup.centralizer ({w} : Set G))).coprime_two_left
+      (Stage2.Signalizer.L52Two.odd_card_O (Subgroup.centralizer ({w} : Set G))).coprime_two_left
   have centralizer_from_factors : ∀ (N : Subgroup G) {w : G},
       (Subgroup.centralizer ({w} : Set G) : Set G) =
         (CFSG.GH74.GLS.pPrimeCoreOf 2 (Subgroup.centralizer ({w} : Set G)) : Set G) *
@@ -180,7 +181,7 @@ theorem gammaK_conjugate_closure_ne_top_of_le_rigid_center_sylow
           (Subgroup.centralizer_le_normalizer (Z : Set G)))
         le_rfl
     have hNZtop : NZ ≠ ⊤ :=
-      CFSG.ComponentClassification.UnbalancedCorr.normalizer_ne_top_of_isSimpleGroup
+      normalizer_ne_top_of_simple
         hnonab hZne hZ2
     exact hfinish NZ le_rfl hC hNZtop
   · push Not at hcommZ

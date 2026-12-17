@@ -1,6 +1,9 @@
 module
 
 public import CFSG.Quasithin.EmptyFaithful.Stellmacher.S43Even20BF
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Cyclic.Subgroup
 
 public section
 
@@ -63,7 +66,7 @@ theorem stab_le_normalizer_Estar (hA : F53Amalgam H M S) {α : Geo H M} (hs : Si
     (hb : 3 ≤ bMin H M) : stab α ≤ Subgroup.normalizer (Estar α : Set G) := by
   have hWZ : Wn α ≤ Subgroup.normalizer (Zv α : Set G) :=
     ((hs.Wn_le_Qv hA hb).trans (pCoreOf_le 2 _)).trans (stab_le_normalizer_Zv hA α)
-  refine Sit43.le_normalizer_of_conj_mem fun x hx e he => ?_
+  refine CFSG.le_normalizer_of_conj fun x hx e he => ?_
   obtain ⟨heW, heZ⟩ := (mem_fixSecIn_iff hWZ).mp he
   refine (mem_fixSecIn_iff hWZ).mpr ⟨conj_mem_of_normalizes (stab_le_normalizer_Wn α) hx heW,
     fun a ha => ?_⟩
@@ -109,14 +112,14 @@ theorem relIndex_W_le_two (hA : F53Amalgam H M S) (h26 : Hss26AAt H M) {α : Geo
     intro k hk hkQ
     rw [← hιψ]
     refine map_S5That_le hι hD8 ?_
-    rw [← D.mem_centralizer_Y_iff, ← hs.Yv_eq_comm_comm hA h26 hβv (nbrs_symm hβ)]
+    rw [← D.mem_centralizer_Y_iff, ← hs.Yv_eq_comm_comm hA h26 hβv (S42B1.nbrs_symm hβ)]
     exact ⟨⟨hk, pCoreOf_le 2 _ hkQ.1⟩, hkQ.2⟩
   obtain ⟨c, hcT, hspan⟩ := exists_gen
   obtain ⟨w₀, hw₀⟩ := QuotientGroup.mk_surjective (β₂ c)
   have hw₀F : (w₀ : G) ∈ fixSecIn (Qst β) (Zv α) (Wcomm α) := by
     rw [mem_fixSecIn_iff hWZ]
     refine ⟨w₀.2, fun k hk => ?_⟩
-    have hkα : k ∈ stab α := Qv_le_stab_of_mem_nbrs hA (nbrs_symm hβ) hk.1
+    have hkα : k ∈ stab α := Qv_le_stab_of_mem_nbrs hA (S42B1.nbrs_symm hβ) hk.1
     obtain ⟨hkx, h1⟩ := hsd₂.equiv ⟨k, hkα⟩ c w₀ hw₀.symm
     rw [hcT _ ((mem_S5That_iff _).mp (hQst k hkα hk)), ← hw₀, QuotientGroup.eq,
       Subgroup.mem_subgroupOf] at h1
@@ -149,7 +152,7 @@ theorem relIndex_W_le_two (hA : F53Amalgam H M S) (h26 : Hss26AAt H M) {α : Geo
       rw [hve]
       have hz : (m : G) * e * (m : G)⁻¹ * e⁻¹ ∈ Zv α := ((mem_fixSecIn_iff hWnZ).mp he).2 m m.2
       have hmv : (m : G) * v * (m : G)⁻¹ ∈ Subgroup.centralizer (Cst β : Set G) :=
-        conj_mem_centralizer ((le_sup_left : Mab α β ≤ Xgrp α β).trans h20.C_normal hmM)
+        HardMathSupport.Solomon.Coordinator.I28_8.Th1J1.conj_mem_centralizer_of_normalizer ((le_sup_left : Mab α β ≤ Xgrp α β).trans h20.C_normal hmM)
           (hVC hv)
       have e1 : (m : G) * (v * e) * (m : G)⁻¹ * (v * e)⁻¹ =
           ((m : G) * v * (m : G)⁻¹) * ((m : G) * e * (m : G)⁻¹ * e⁻¹) * v⁻¹ := by group

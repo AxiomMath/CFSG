@@ -5,6 +5,10 @@ public import CFSG.Quasithin.Background.GoldschmidtTDE68Six
 public import CFSG.LocalAnalysis.QuasithinUnique.Unconstrained.L2_5_2BorelA6
 public import CFSG.Quasithin.Background.E6TwentyA
 public import CFSG.Quasithin.Background.ONanE68Small
+import CFSG.Mathlib.GroupTheory.GroupAction.Basic
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -20,34 +24,7 @@ section A6Lattice
 
 variable {G : Type} [Group G]
 
-theorem isPGroup_two_ker_of_injective {A B : Type*} [Group A] [Group B] (π : A →* B)
-    (h : Function.Injective π) : IsPGroup 2 π.ker := by
-  intro x
-  refine ⟨0, ?_⟩
-  have hx : (x : A) = 1 := h (by rw [map_one]; exact MonoidHom.mem_ker.mp x.2)
-  apply Subtype.ext
-  simpa using hx
-
-theorem center_eq_bot_of_alt_six {X : Type*} [Group X] (e : X ≃* alternatingGroup (Fin 6)) :
-    Subgroup.center X = ⊥ := by
-  refine (Subgroup.eq_bot_iff_forall _).2 fun g hg => ?_
-  have hc := Subgroup.mem_center_iff.1 hg
-  apply e.injective
-  rw [map_one]
-  refine Borel252.A6.center_trivial_M6 (e g) fun y => ?_
-  obtain ⟨x, rfl⟩ := e.surjective y
-  rw [← map_mul, ← map_mul, hc x]
-
 variable {L P : Subgroup G}
-
-theorem isSylowTwoOf_of_le_of_le_left {X : Subgroup G} (hS : IsSylowTwoOf P L) (hPX : P ≤ X)
-    (hXL : X ≤ L) : IsSylowTwoOf P X := by
-  refine ⟨hPX, hS.2.1, fun hd => hS.2.2 ?_⟩
-  have h1 := Subgroup.relIndex_mul_relIndex P X L hPX hXL
-  have h2 : 2 ∣ P.relIndex L := by
-    rw [← h1]
-    exact Dvd.dvd.mul_right hd _
-  exact h2
 
 variable [Finite G]
 
@@ -58,7 +35,7 @@ theorem a6_borel (hq : CFSG.IsQuasisimple ↥L) (hS : IsSylowTwoOf P L)
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   have : Nontrivial ↥L := CFSG.LocalCores.isQuasisimple_nontrivial hq
   have : Nontrivial Borel252.A6.M6 := e.injective.nontrivial
-  have hker : IsPGroup 2 e.toMonoidHom.ker := isPGroup_two_ker_of_injective _ e.injective
+  have hker : IsPGroup 2 e.toMonoidHom.ker := isPGroup_ker_of_injective _ e.injective
   obtain ⟨π, hπ⟩ := Borel252.reduceB hq Borel252.A6.center_trivial_M6 Borel252.A6.sylow_U6
     e.toMonoidHom e.surjective hker hS
   have hB : L ⊓ Subgroup.normalizer (P : Set G) = P := by
@@ -90,7 +67,7 @@ theorem twoPrimeResidual_eq_self_of_ne (hS : IsSylowTwoOf P L)
     (hN : L ⊓ Subgroup.normalizer (P : Set G) = P)
     (hmax : ∀ X : Subgroup G, P < X → X < L → IsMaxSubgroupIn L X) {X : Subgroup G}
     (hPX : P ≤ X) (hXL : X < L) (hXP : X ≠ P) : twoPrimeResidual X = X := by
-  have hSX := isSylowTwoOf_of_le_of_le_left hS hPX hXL.le
+  have hSX := C1GN.isSylowTwoOf_of_le hS hPX hXL.le
   have hcl := conjClosure_eq_twoPrimeResidual hSX
   have hPY : P ≤ twoPrimeResidual X := hcl ▸ le_conjClosure P X
   have hXN : X ≤ Subgroup.normalizer (twoPrimeResidual X : Set G) :=
@@ -124,7 +101,7 @@ theorem e68A6Case : E68A6Case := by
   have hPX : (T ⊓ Subgroup.centralizer (V : Set G)) ⊓ L ≤ L ⊓ M :=
     le_inf inf_le_right (inf_le_left.trans (inf_le_right.trans h.centralizer_le))
   have hXL : L ⊓ M < L := lt_of_le_of_ne inf_le_left fun hh => hLM (hh ▸ inf_le_right)
-  have hZ0 : Subgroup.center ↥L = ⊥ := center_eq_bot_of_alt_six e
+  have hZ0 : Subgroup.center ↥L = ⊥ := center_eq_bot_six e
   obtain ⟨ψ, -⟩ := CFSG.QuasithinUnique.DoubleA3.exists_psl_equiv
   let φ : CFSG.Quasithin.E6.Bar.Qbar L ≃* alternatingGroup (Fin 6) :=
     (QuotientGroup.quotientMulEquivOfEq hZ0).trans (QuotientGroup.quotientBot.trans e)
@@ -163,7 +140,7 @@ theorem e68A6Case : E68A6Case := by
         mQuot_sup_zpowers_add h.isElemAbelian (inf_le_left : C ≤ V) haV haC'
       have hle : L ⊓ Subgroup.centralizer ({a} : Set G) ≤
           L ⊓ Subgroup.centralizer ((C ⊔ Subgroup.zpowers a : Subgroup G) : Set G) := by
-        rw [centralizer_sup_eq, centralizer_zpowers_eq]
+        rw [LocalAnalysis.UniquenessCase.UC22.InS3.UC49.centralizer_sup_eq_inf, centralizer_zpowers']
         exact le_inf inf_le_left (le_inf (inf_le_left.trans hLC) inf_le_right)
       have hCA : C < C ⊔ Subgroup.zpowers a := lt_of_le_of_ne le_sup_left fun hh =>
         haC' (by rw [hh]; exact Subgroup.mem_sup_right (Subgroup.mem_zpowers a))

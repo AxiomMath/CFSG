@@ -50,7 +50,7 @@ theorem centralizer_ne_top_of_perfect {G : Type} [Group G] [IsSimpleGroup G] {c 
 theorem isKGroupCat_centralQuotient {G : Type} [Group G] [Finite G]
     (hK : CFSG.Assembly.KProper Catalog G) {c : G} (hP : centralizer ({c} : Set G) ≠ ⊤) :
     IsKGroupCat (centralizer ({c} : Set G) ⧸ center (centralizer ({c} : Set G))) :=
-  (CFSG.QuasithinUnique.isKGroupCat_of_kProper hK hP).quotient _
+  (HSStd.Zassenhaus.isKGroupCat_of_kProper_aux hK hP).quotient _
 
 @[expose] def Yoshida74Co3K : Prop :=
   ∀ (G : Type) [Group G] [Finite G], CFSG.Assembly.KProper Catalog G → IsSimpleGroup G →

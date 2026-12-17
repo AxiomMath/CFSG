@@ -3,6 +3,7 @@ module
 public import CFSG.ClassicalInvolution.RouteD.LocalTwinPartner
 public import CFSG.ClassicalInvolution.RouteD.GapsEnd4Aux
 public import CFSG.ClassicalInvolution.RouteD.GapsR2
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -16,19 +17,6 @@ open scoped commutatorElement MatrixGroups
 section Perfect
 
 variable {KY : Type} [Group KY]
-
-theorem commutator_mul_central (a b c d : KY) (hc : c ∈ Subgroup.center KY)
-    (hd : d ∈ Subgroup.center KY) : ⁅a * c, b * d⁆ = ⁅a, b⁆ := by
-  have hc' := Subgroup.mem_center_iff.mp hc
-  have hd' := Subgroup.mem_center_iff.mp hd
-  simp only [commutatorElement_def, mul_inv_rev]
-  calc a * c * (b * d) * (c⁻¹ * a⁻¹) * (d⁻¹ * b⁻¹)
-      = a * (c * (b * d)) * (c⁻¹ * a⁻¹) * (d⁻¹ * b⁻¹) := by simp only [mul_assoc]
-    _ = a * ((b * d) * c) * (c⁻¹ * a⁻¹) * (d⁻¹ * b⁻¹) := by rw [← hc' (b * d)]
-    _ = a * b * d * (c * c⁻¹) * a⁻¹ * (d⁻¹ * b⁻¹) := by simp only [mul_assoc]
-    _ = a * b * (d * a⁻¹ * d⁻¹) * b⁻¹ := by simp only [mul_inv_cancel, mul_one, mul_assoc]
-    _ = a * b * (a⁻¹ * (d * d⁻¹)) * b⁻¹ := by rw [← hd' a⁻¹]; simp only [mul_assoc]
-    _ = a * b * a⁻¹ * b⁻¹ := by simp [mul_assoc]
 
 theorem conj_mem_of_perfect {R : Subgroup KY} (hR : R ≤ ⁅R, R⁆) (r : KY)
     (h : ∀ x ∈ R, ∃ y ∈ R, ∃ c ∈ Subgroup.center KY, r * x * r⁻¹ = y * c) :
@@ -44,7 +32,7 @@ theorem conj_mem_of_perfect {R : Subgroup KY} (hR : R ≤ ⁅R, R⁆) (r : KY)
     obtain ⟨y₂, hy₂, c₂, hc₂, e₂⟩ := h b hb
     have : r * ⁅a, b⁆ * r⁻¹ = ⁅r * a * r⁻¹, r * b * r⁻¹⁆ := by
       simp only [commutatorElement_def]; group
-    rw [this, e₁, e₂, commutator_mul_central _ _ _ _ hc₁ hc₂]
+    rw [this, e₁, e₂, l3ao_comm_mul_central _ _ _ _ hc₁ hc₂]
     simp only [commutatorElement_def]
     exact R.mul_mem (R.mul_mem (R.mul_mem hy₁ hy₂) (R.inv_mem hy₁)) (R.inv_mem hy₂)
   | one => simp
@@ -109,14 +97,6 @@ theorem conjSub_eq_of_standardPair (h2 : (2 : F) ≠ 0) {X : Type} [Group X] {W 
     exact key x hx
 
 end StdNormalize
-
-theorem commute_of_conjSub_eq' {p f : ℕ} [Fact p.Prime] {G : Type} [Group G] {L : Subgroup G}
-    {w t : G} (h2 : (2 : GaloisField p f) ≠ 0) (hex : classicalInvolutionOddCore L = ⊥)
-    (hL : IsClassicalMember p f L w) (ht : conjSub t L = L) : Commute t w := by
-  have hcl : IsClassicalMember p f (conjSub t L) (t * w * t⁻¹) := hL.conj t
-  rw [ht] at hcl
-  have := unique_involution_of_isClassicalMember h2 hex hL hcl
-  exact (mul_inv_eq_iff_eq_mul.mp this.symm : t * w = w * t)
 
 section Model
 
@@ -315,7 +295,7 @@ theorem star_config (cx : TCtx p f tY nY Ω N x)
     IsLayerMember.of_not_commutes cx hc (hl 0) (hadj 0).1 (hadj 0).2.1
   have hlL : ∀ i, IsLayerMember cx (l i) := fun i =>
     IsLayerMember.of_not_commutes cx (hl i) hc (hadj i).1.symm
-      (fun h => (hadj i).2.1 (commutes_symm h))
+      (fun h => (hadj i).2.1 (Commutes.symm h))
   obtain ⟨Rc, hRc, hcR⟩ := hcL.exists_fund
   have hex : ∀ i, ∃ R ∈ fundamentalSubgroups tY (modelUniv tY nY p f Fact.out).D,
       locImg Ω x (l i) = R.map cx.d.ψ := fun i => (hlL i).exists_fund
@@ -374,7 +354,7 @@ theorem sign_config (cx : TCtx p f tY nY Ω N x)
   have hbL : IsLayerMember cx b :=
     IsLayerMember.of_not_commutes cx hb hd hbd hnbd
   have hdL : IsLayerMember cx d := IsLayerMember.of_not_commutes cx hd hb hbd.symm
-    (fun h => hnbd (commutes_symm h))
+    (fun h => hnbd (Commutes.symm h))
   obtain ⟨Ra, hRa, haR⟩ := haL.exists_fund
   obtain ⟨Rb, hRb, hbR⟩ := hbL.exists_fund
   obtain ⟨Rd, hRd, hdR⟩ := hdL.exists_fund
@@ -382,7 +362,7 @@ theorem sign_config (cx : TCtx p f tY nY Ω N x)
     modelAdj_of_adj cx ha hb hRa hRb haR hbR hwa hwb hab hnab hcab hna
   have hadjdb : ModelAdj (Subgroup.center (modelUniv tY nY p f Fact.out).K) Rd Rb :=
     modelAdj_of_adj cx hd hb hRd hRb hdR hbR hwd hwb hbd.symm
-      (fun h => hnbd (commutes_symm h)) hcdb hnd
+      (fun h => hnbd (Commutes.symm h)) hcdb hnd
   have hcom : Commutes Ra Rd := (cx.commutes_iff_fund ha hd hRa haR hdR).mp had
   obtain ⟨W', hW'⟩ := linearBlockStandardPair_locImg_of_members cx.hP1 ha hb hW
   rw [haR, hbR] at hW'

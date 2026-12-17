@@ -13,6 +13,8 @@ import Mathlib.Tactic.IntervalCases
 public import CFSG.Sporadic.SmallOddCore.ClassSimple
 public import Certificates.Kernel.Sporadic.OddCore.PEnumGlue
 public import CFSG.Certificates.Kernel.Spor.TPathSound
+import CFSG.Mathlib.Data.Array
+import CFSG.Shared.Mathlib.Algebra.Order.Ring.Nat
 
 public section
 
@@ -131,18 +133,6 @@ theorem levels_eq : ∀ i ≤ 6, levelIdx certStrongArrs certBaseNat.toArray i =
     (fun j hj => fixes_eq (List.mem_range.1 hj) hi)]
   interval_cases i <;> decide
 
-theorem tbfsSl_spec {n cnt r lo len : Nat} {L : Nat → Nat → Nat} {LV : Nat → Nat}
-    {PTS POS PAR LAB TI : Nat → Nat} (h : tbfsSlK n cnt r L LV PTS POS PAR LAB TI lo len = true) :
-    ∀ k, lo ≤ k → k < lo + len → k < cnt → tbfsPtK n cnt r L LV PTS POS PAR LAB TI k = true := by
-  intro k h1 h2 h3
-  have h' := allN_spec h (k - lo) (by omega)
-  rw [strictB_app'] at h'
-  have e : Nat.add lo (k - lo) = k := by
-    change lo + (k - lo) = k
-    omega
-  rw [e, Eq.mpr Nat.blt_eq h3] at h'
-  exact h'
-
 theorem lt_get {l x : Nat} (hl : l < 20) (hx : x < 22880) : ap certLetters[l]! x = certLt l x := by
   have hl2 : l / 2 < 10 := by omega
   have hsz : l < certLetters.size := by simp [certLetters]; omega
@@ -155,14 +145,14 @@ theorem lt_get {l x : Nat} (hl : l < 20) (hx : x < 22880) : ap certLetters[l]! x
   by_cases he : l % 2 = 0
   · simp only [he, ↓reduceIte]
     have hs : x < (certStrongArrs[l / 2]!).size := by rw [strong_rows hl2]; simp [rowArr]; omega
-    rw [CFSG.Sporadic.SmallOddCore.getElem!_map_eq _ _ hs, UInt32.toNat_ofNat', strong_rows hl2,
+    rw [CFSG.getElem!_map_of_lt _ _ hs, UInt32.toNat_ofNat', strong_rows hl2,
       rowArr_get hx, Nat.mod_eq_of_lt (by have := rangeF hl2 x hx; omega)]
     rfl
   · have ho : l % 2 = 1 := by omega
     simp only [ho, Nat.one_ne_zero, ↓reduceIte]
     have hs : x < (certStrongInvs[l / 2]!).size := by
       rw [strongInv_rows hl2]; simp [rowArr]; omega
-    rw [CFSG.Sporadic.SmallOddCore.getElem!_map_eq _ _ hs, UInt32.toNat_ofNat', strongInv_rows hl2,
+    rw [CFSG.getElem!_map_of_lt _ _ hs, UInt32.toNat_ofNat', strongInv_rows hl2,
       rowArr_get hx, Nat.mod_eq_of_lt (by have := rangeG hl2 x hx; omega)]
     rfl
 

@@ -34,3 +34,18 @@ open CFSG.Open CFSG.Assembly.LowTwoRank
       CFSG.Blueprint.NativeSporadic.IsSporadic G .M24
 
 end CFSG.CGT.Timmesfeld75
+
+end
+
+namespace CFSG.RankThree.GF2n.Tim78
+open CFSG
+open CFSG.CGT.Timmesfeld75
+open scoped commutatorElement MatrixGroups
+variable {G : Type} [Group G]
+
+public theorem mul_mul_inv_mem_conjSubgroup {U : Subgroup G} {x : G} (g : G) (hx : x ∈ U) :
+    g * x * g⁻¹ ∈ conjSubgroup g U := by
+  rw [mem_conjSubgroup]
+  simpa [mul_assoc] using hx
+
+end CFSG.RankThree.GF2n.Tim78

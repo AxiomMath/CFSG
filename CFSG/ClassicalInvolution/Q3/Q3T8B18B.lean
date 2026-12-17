@@ -4,6 +4,8 @@ public import CFSG.ClassicalInvolution.Q3.Q3T8B18A
 public import CFSG.ClassicalInvolution.Q3.Q3T8B14L
 public import CFSG.ClassicalInvolution.Q3.Q3T8B13
 public import CFSG.ClassicalInvolution.Q3.Q3T8AF02
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -38,9 +40,9 @@ theorem eq_partner_of_mem_omegaNbr_tq (hΩ : HypOmegaMod Ω)
     Subgroup.commutator_le.mpr fun x hx y hy =>
       (mem_trivialOnQuot_iff.mp (Subgroup.zpowers_le.mpr hbM hx)).2 y hy
   obtain ⟨P, hP, hPc⟩ := AscE184Sect.exists_isSylow2In_centralizer
-    (Q3KB.isPGroup_zpowers_of_sq hb.sq) hcomm
+    (isPGroup_two_zpowers_of_sq hb.sq) hcomm
   have hPc' : P ≤ Subgroup.centralizer ({b} : Set G) := by
-    rwa [centralizer_zpowers_eq_singleton'] at hPc
+    rwa [centralizer_zpowers'] at hPc
   have hPset : P ∈ RSet Ω := mem_RSet_of_isSylow2In hM.1 hP
   have hBM : B ∈ omegaNbr Ω M :=
     mem_omegaNbr_of_centralizes hΩ hM.1 hBA.1 (fun h => hMB h.symm) hb hPset hP.1

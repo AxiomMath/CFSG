@@ -43,7 +43,7 @@ theorem rcGraph_adj_iff {u v : Quotient (QuotientGroup.rightRel L)} :
 theorem rcGraph_adj_mk_iff (hx : x * x = 1) (hxL : x ∉ L) (g : G)
     (v : Quotient (QuotientGroup.rightRel L)) :
     (rcGraph L x).Adj (Quotient.mk'' g) v ↔ ∃ k ∈ L, v = Quotient.mk'' (x * k * g) := by
-  induction v using Quotient.inductionOn' with | _ h => ?_
+  induction v using Quotient.inductionOn with | _ h => ?_
   rw [rcGraph_adj_iff]
   constructor
   · rintro ⟨-, ⟨a, ha, hb⟩ | ⟨a, ha, hb⟩⟩
@@ -84,8 +84,8 @@ theorem rc_mk_mul_right_iff (c g h : G) :
     rw [QuotientGroup.rightRel_apply] at h ⊢
     simpa [mul_assoc] using h
   map_rel' {a b} h := by
-    induction a using Quotient.inductionOn' with | _ g => ?_
-    induction b using Quotient.inductionOn' with | _ g' => ?_
+    induction a using Quotient.inductionOn with | _ g => ?_
+    induction b using Quotient.inductionOn with | _ g' => ?_
     rw [rcGraph_adj_iff] at h
     obtain ⟨hne, ⟨a, ha, hb⟩ | ⟨a, ha, hb⟩⟩ := h
     · refine rcGraph_adj_iff.2 ⟨fun e => hne ((rc_mk_mul_right_iff c g g').1 e),
@@ -182,7 +182,7 @@ variable {L : Subgroup E} {x y : E}
     rcGraph L x →g rcGraph (L.map f) (f x) where
   toFun := rcMap f L
   map_rel' {a b} h := by
-    induction a using Quotient.inductionOn' with | _ g => ?_
+    induction a using Quotient.inductionOn with | _ g => ?_
     have hxL' : x ∉ L := fun h => hxL (Subgroup.mem_map_of_mem f h)
     obtain ⟨k, hk, rfl⟩ := (rcGraph_adj_mk_iff hx hxL' g b).1 h
     refine (rcGraph_adj_mk_iff (by rw [← map_mul, hx, map_one]) hxL (f g) _).2
@@ -195,7 +195,7 @@ variable {L : Subgroup E} {x y : E}
 theorem rcMap_surjective (hf : Function.Surjective f) (L : Subgroup E) :
     Function.Surjective (rcMap f L) := by
   intro q
-  induction q using Quotient.inductionOn' with | _ g => ?_
+  induction q using Quotient.inductionOn with | _ g => ?_
   obtain ⟨a, rfl⟩ := hf g
   exact ⟨Quotient.mk'' a, rfl⟩
 
@@ -212,8 +212,8 @@ theorem rcMap_injective_iff (hinj : Set.InjOn f L) :
   refine ⟨fun h => injective_of_mk_one_eq f hinj fun a ha => h ?_, fun h => ?_⟩
   · rw [rcMap_mk, rcMap_mk, ha, map_one]
   · intro p q hpq
-    induction p using Quotient.inductionOn' with | _ a => ?_
-    induction q using Quotient.inductionOn' with | _ b => ?_
+    induction p using Quotient.inductionOn with | _ a => ?_
+    induction q using Quotient.inductionOn with | _ b => ?_
     rw [rcMap_mk, rcMap_mk, rc_mk_eq_mk_iff] at hpq
     obtain ⟨c, hc, hcf⟩ := Subgroup.mem_map.1 hpq
     have : c = b * a⁻¹ := h (by rw [hcf, map_mul, map_inv])
@@ -225,7 +225,7 @@ theorem rcHom_isCovering (hx : x * x = 1) (hxL : f x ∉ L.map f) (hinj : Set.In
   have hx' : f x * f x = 1 := by rw [← map_mul, hx, map_one]
   have hxL' : x ∉ L := fun h => hxL (Subgroup.mem_map_of_mem f h)
   refine IsCovering.of_existsUnique fun a y hay => ?_
-  induction a using Quotient.inductionOn' with | _ m => ?_
+  induction a using Quotient.inductionOn with | _ m => ?_
   rw [rcHom_mk] at hay
   obtain ⟨k', hk', rfl⟩ := (rcGraph_adj_mk_iff hx' hxL (f m) y).1 hay
   obtain ⟨k, hk, rfl⟩ := Subgroup.mem_map.1 hk'
@@ -250,7 +250,7 @@ theorem exists_lift_yTri (hx : x * x = 1) (hy : y ∈ L) (hxy : (x * y) ^ 3 = 1)
       rcHom f L x hx hxL b = v ∧ rcHom f L x hx hxL c = w := by
   have hxL' : x ∉ L := fun h => hxL (Subgroup.mem_map_of_mem f h)
   have I1 := mul_inv_mul_eq_of_pow_three_eq_one hx hxy
-  induction a using Quotient.inductionOn' with | _ m => ?_
+  induction a using Quotient.inductionOn with | _ m => ?_
   obtain ⟨g, hu, rfl, rfl, -, -, -⟩ := h
   rw [rcHom_mk, rc_mk_eq_mk_iff] at hu
   obtain ⟨k, hk, hkg⟩ := Subgroup.mem_map.1 hu

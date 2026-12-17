@@ -149,16 +149,6 @@ theorem dvd_card_specialFactor_of_dvd_units {A : GL (Fin n) K}
   rw [← Nat.card_congr e.toEquiv, ← hg]
   exact orderOf_dvd_natCard g
 
-omit [Finite K] in
-theorem glA_scalar_apply (c : Kˣ) (v : 𝒱) :
-    ((glA (Matrix.GeneralLinearGroup.scalar (Fin n) c) : LinearMap.GeneralLinearGroup K 𝒱) :
-      Module.End K 𝒱) v = (c : K) • v := by
-  show Matrix.toLin' (((Matrix.GeneralLinearGroup.scalar (Fin n) c : GL (Fin n) K)) :
-    Matrix (Fin n) (Fin n) K) v = _
-  ext i
-  simp [Matrix.toLin'_apply, Matrix.GeneralLinearGroup.scalar, Matrix.scalar_apply,
-    Matrix.mulVec_diagonal]
-
 variable {A : GL (Fin n) K}
 
 local notation "𝒲[" h "]" => primaryComponent (glA A : Module.End K 𝒱) h
@@ -194,7 +184,7 @@ theorem dvd_card_specialFactor_of_noncentral {B : GL (Fin n) K}
     rw [h1, blockApply_glCentralizerEquivPi]
     change ((((glA B) ^ p : LinearMap.GeneralLinearGroup K 𝒱)) : Module.End K 𝒱) (w : 𝒱) = _
     rw [← map_pow Matrix.GeneralLinearGroup.toLin B p, hBp]
-    exact glA_scalar_apply c₁ _
+    exact HardMathSupport.Dickson.Sec6.I1431.glA_scalar_apply c₁ _
   have hnsγ : ¬ ∃ c : AdjoinRoot h, ∀ w : 𝒲[h],
       (γ : Module.End (AdjoinRoot h) 𝒲[h]) w = c • w :=
     fun ⟨c, hc⟩ => hns ⟨c, fun v => congrArg Subtype.val (hc v)⟩

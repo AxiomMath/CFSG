@@ -47,10 +47,6 @@ theorem Ub_le_A8 : Ub ≤ A8s := by
   exact sup_le (v4_le_A8 (by decide) (by decide) (by decide) (by decide))
     (v4_le_A8 (by decide) (by decide) (by decide) (by decide))
 
-theorem Ua_isPGroup : IsPGroup 2 Ua := IsPGroup.of_card (n := 4) (by rw [Ua_card]; norm_num)
-
-theorem Ub_isPGroup : IsPGroup 2 Ub := IsPGroup.of_card (n := 4) (by rw [Ub_card]; norm_num)
-
 theorem Pm_le_nor_Ua : Pm ≤ Subgroup.normalizer (Ua : Set P8) := by
   rw [← Eo_eq_Pm]
   exact Eo_le_nor Ua_nor_cc Ua_nor_dd
@@ -60,7 +56,7 @@ theorem Pm_le_nor_Ub : Pm ≤ Subgroup.normalizer (Ub : Set P8) := by
   exact Eo_le_nor Ub_nor_cc Ub_nor_dd
 
 theorem Ua_mem_pistar : Ua ∈ PiStar A8s Pm 2 := by
-  refine ⟨Ua_le_A8, Ua_isPGroup, Pm_le_nor_Ua, fun V hUV hVA hV2 hVn => ?_⟩
+  refine ⟨Ua_le_A8, Ua_pgroup, Pm_le_nor_Ua, fun V hUV hVA hV2 hVn => ?_⟩
   rcases core_Y V hVA hV2 (by rw [Eo_eq_Pm]; exact hVn) with h | h
   · exfalso
     have hUa0 : Ua = ⊥ := (inf_eq_left.2 (hUV.trans h)).symm.trans Ua_inf_Ub
@@ -70,7 +66,7 @@ theorem Ua_mem_pistar : Ua ∈ PiStar A8s Pm 2 := by
   · exact le_antisymm h hUV
 
 theorem Ub_mem_pistar : Ub ∈ PiStar A8s Pm 2 := by
-  refine ⟨Ub_le_A8, Ub_isPGroup, Pm_le_nor_Ub, fun V hUV hVA hV2 hVn => ?_⟩
+  refine ⟨Ub_le_A8, Ub_pgroup, Pm_le_nor_Ub, fun V hUV hVA hV2 hVn => ?_⟩
   rcases core_Y V hVA hV2 (by rw [Eo_eq_Pm]; exact hVn) with h | h
   · exact le_antisymm h hUV
   · exfalso
@@ -86,8 +82,8 @@ theorem A_PiStar_holds : A_PiStar_stmt := by
   constructor
   · rintro ⟨hUA, hU2, hUn, hmax⟩
     rcases core_Y U hUA hU2 (by rw [Eo_eq_Pm]; exact hUn) with h | h
-    · exact Or.inr (hmax Ub h Ub_le_A8 Ub_isPGroup Pm_le_nor_Ub).symm
-    · exact Or.inl (hmax Ua h Ua_le_A8 Ua_isPGroup Pm_le_nor_Ua).symm
+    · exact Or.inr (hmax Ub h Ub_le_A8 Ub_pgroup Pm_le_nor_Ub).symm
+    · exact Or.inl (hmax Ua h Ua_le_A8 Ua_pgroup Pm_le_nor_Ua).symm
   · rintro (rfl | rfl)
     · exact Ua_mem_pistar
     · exact Ub_mem_pistar

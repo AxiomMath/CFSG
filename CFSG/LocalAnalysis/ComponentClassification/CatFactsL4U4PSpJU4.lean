@@ -28,10 +28,6 @@ theorem stdG_mul_stdG {R : Type*} [CommRing R] :
   ext i j
   fin_cases i <;> fin_cases j <;> simp [Matrix.mul_apply, Fin.sum_univ_four]
 
-theorem stdG_transpose : (stdG : Matrix (Fin 4) (Fin 4) K)ᵀ = stdG := by
-  ext i j
-  fin_cases i <;> fin_cases j <;> simp [stdG]
-
 theorem blk_mul_stdG (b f' : K) : blk 0 b f' 0 * (stdG : Matrix (Fin 4) (Fin 4) K) = bJ b f' := by
   ext i j
   fin_cases i <;> fin_cases j <;> simp [blk, stdG, bJ, Matrix.mul_apply, Fin.sum_univ_four]
@@ -131,10 +127,6 @@ theorem trace_uL (P : GL (Fin 4) K)
     ((uL h P hP c : GL (Fin 4) K) : Matrix (Fin 4) (Fin 4) K).trace = 4 := by
   rw [uL, val_hypSU, trace_conj, trace_U21]
 
-theorem trace_conj' (A : GL (Fin 4) K) (M : Matrix (Fin 4) (Fin 4) K) :
-    ((A : Matrix (Fin 4) (Fin 4) K) * M * (↑A⁻¹ : Matrix (Fin 4) (Fin 4) K)).trace = M.trace :=
-  trace_conj A M
-
 theorem trace_map_bar (M : Matrix (Fin 4) (Fin 4) K) : (M.map h.bar).trace = h.bar M.trace := by
   simp only [Matrix.trace, Matrix.diag, Matrix.map_apply]
   rw [map_sum]
@@ -154,7 +146,7 @@ theorem inner_or_psp_J (hp2 : p ≠ 2) (hq : p ^ f % 4 = 1) (P : GL (Fin 4) K)
         Blueprint.LieModel ↥M .PSp 2 p f := by
   classical
   have : Finite K := h.finite
-  have h2K : (2 : K) ≠ 0 := two_ne_zero_of_odd h hp2
+  have h2K : (2 : K) ≠ 0 := GH74.Generic.BProg.B3.S45EvenN5D8.two_ne_zero_of_prime_ne_two h hp2
   have h4 : (4 : K) ≠ 0 := by
     have : (4 : K) = 2 * 2 := by norm_num
     rw [this]
@@ -185,7 +177,7 @@ theorem inner_or_psp_J (hp2 : p ≠ 2) (hq : p ^ f % 4 = 1) (P : GL (Fin 4) K)
   ·
     have htrψ : ∀ g, ((ψ g : GL (Fin 4) K) : Matrix (Fin 4) (Fin 4) K).trace =
         ((g : GL (Fin 4) K) : Matrix (Fin 4) (Fin 4) K).trace := fun g => by
-      rw [hψv, trace_conj']
+      rw [hψv, trace_conj]
     have e : ∀ g : unitarySU p f K 4, ψ g = g →
         (A : Matrix (Fin 4) (Fin 4) K) * ((g : GL (Fin 4) K) : Matrix (Fin 4) (Fin 4) K) *
           (↑A⁻¹ : Matrix (Fin 4) (Fin 4) K) = ((g : GL (Fin 4) K) : Matrix (Fin 4) (Fin 4) K) :=
@@ -276,7 +268,7 @@ theorem inner_or_psp_J (hp2 : p ≠ 2) (hq : p ^ f % 4 = 1) (P : GL (Fin 4) K)
     right; right
     have htrψ : ∀ g, ((ψ g : GL (Fin 4) K) : Matrix (Fin 4) (Fin 4) K).trace =
         h.bar ((g : GL (Fin 4) K) : Matrix (Fin 4) (Fin 4) K).trace := fun g => by
-      rw [hψv, trace_conj', trace_map_bar]
+      rw [hψv, trace_conj, trace_map_bar]
     have h4' : h.bar 4 = 4 := map_ofNat h.bar 4
     have e : ∀ g : unitarySU p f K 4, ψ g = g →
         (A : Matrix (Fin 4) (Fin 4) K) *

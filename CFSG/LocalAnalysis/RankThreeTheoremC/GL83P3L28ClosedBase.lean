@@ -64,7 +64,7 @@ theorem comm_mem_Z {P : Subgroup Y} (h : L28Shape 3 P) {f t : Y} (hf : f ∈ P) 
       refine hKmax _ (lt_of_le_of_ne le_sup_right fun h' => htK ?_)
         (sup_le (zpowers_le.mpr ht) hKP)
       rw [h']
-      exact mem_sup_left (mem_zpowers t)
+      exact Subgroup.mem_sup_left (mem_zpowers t)
     have hzn : zpowers t ≤ normalizer (K : Set Y) := zpowers_le.mpr (hPK ht)
     have hset := Subgroup.coe_mul_of_left_le_normalizer_right (zpowers t) K hzn
     have hmem : f ∈ (zpowers t : Set Y) * (K : Set Y) := by
@@ -129,11 +129,6 @@ theorem exists_t (hs : CompSetting P) {K : Subgroup Y} (hK : IsComponentOf K ⊤
     hs.core S hK
   rw [hS] at ht
   exact ⟨t, ht, hto, htC⟩
-
-theorem comp_le_centralizer {K L : Subgroup Y} (hK : IsComponentOf K ⊤) (hL : IsComponentOf L ⊤)
-    (hne : K ≠ L) : K ≤ centralizer (L : Set Y) :=
-  commutator_eq_bot_iff_le_centralizer.mp
-    (CFSG.ComponentClassification.LocalComponents.commute_of_ne K L hK hL hne)
 
 theorem normalizes (hs : CompSetting P) {K : Subgroup Y} (hK : IsComponentOf K ⊤) :
     P ≤ normalizer (K : Set Y) := by

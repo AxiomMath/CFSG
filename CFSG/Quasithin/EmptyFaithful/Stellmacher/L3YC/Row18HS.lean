@@ -7,6 +7,7 @@ import all CFSG.Blueprint.NativeSporadic
 public import CFSG.Quasithin.EmptyFaithful.Stellmacher.L3YC.Row18Lin
 public import CFSG.Quasithin.Background.B6Defs
 public import CFSG.Quasithin.Background.A4Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -90,20 +91,6 @@ theorem hs_J_overgroup_le
     · rw [hPe, ← h₁e]; exact h₁B
     · rw [hPe, ← h₂e]; exact h₂B
 
-theorem exists_equiv_sylow {Γ X : Type} [Group Γ] [Finite Γ] [Group X] [Finite X] {S : Subgroup Γ}
-    (hS : IsSylowTwoOf S ⊤) (e : X ≃* Γ) {T : Subgroup X} (hT : IsSylowTwoOf T ⊤) :
-    ∃ ψ : X ≃* Γ, T.map ψ.toMonoidHom = S := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have hT' := isSylowTwoOf_map e hT
-  obtain ⟨hp, hi⟩ := K1.isSylowTwoOf_top_iff.mp hT'
-  obtain ⟨hp₀, hi₀⟩ := K1.isSylowTwoOf_top_iff.mp hS
-  obtain ⟨g, hg⟩ := MulAction.exists_smul_eq Γ (hp.toSylow hi) (hp₀.toSylow hi₀)
-  have hST : S = (T.map e.toMonoidHom).map (MulAut.conj g).toMonoidHom :=
-    (congrArg (fun T : Sylow 2 Γ => (T : Subgroup Γ)) hg).symm
-  refine ⟨e.trans (MulAut.conj g), ?_⟩
-  rw [hST, Subgroup.map_map]
-  rfl
-
 theorem hs_overgroup_le
     {X : Type} [Group X] [Finite X]
     (hX : Nonempty (X ≃* Carrier .HS)) {T B P Z₁ Z₂ : Subgroup X} (hT : IsSylowTwoOf T ⊤)
@@ -111,7 +98,7 @@ theorem hs_overgroup_le
     (h₁c : Nat.card Z₁ = 1536) (h₂ : T ≤ Z₂) (h₂B : Z₂ ≤ B) (h₂c : Nat.card Z₂ = 1536)
     (hne : Z₁ ≠ Z₂) (hP : T ≤ P) (hP5 : ¬ 5 ∣ Nat.card P) : P ≤ B := by
   obtain ⟨e⟩ := hX
-  obtain ⟨ψ, hψ⟩ := exists_equiv_sylow (hs_S_sylow hsLat_of_cert) (e.trans (seedEquiv hs_facts.toBaseFacts)) hT
+  obtain ⟨ψ, hψ⟩ := S151S9U.exists_equiv_map_eq_sylow (hs_S_sylow hsLat_of_cert) (e.trans (seedEquiv CFSG.Sporadic.HS.hsFacts.toBaseFacts)) hT
   have key : ∀ A : Subgroup X, T ≤ A → (hsCtx hsLat_of_cert).S ≤ A.map ψ.toMonoidHom := fun A hA =>
     hψ ▸ Subgroup.map_mono hA
   have hcard : ∀ A : Subgroup X, Nat.card (A.map ψ.toMonoidHom) = Nat.card A := fun A =>
@@ -126,11 +113,6 @@ theorem hs_overgroup_le
 section Ambient
 
 variable {K : Type} [Group K] [Finite K]
-
-omit [Finite K] in
-theorem card_subgroupOf_of_le {N A : Subgroup K} (h : A ≤ N) :
-    Nat.card (A.subgroupOf N) = Nat.card A :=
-  Nat.card_congr (Subgroup.subgroupOfEquivOfLe h).toEquiv
 
 omit [Finite K] in
 theorem le_of_subgroupOf_le {N A A' : Subgroup K} (h : A ≤ N)
@@ -150,12 +132,12 @@ theorem hs_overgroup_le_sub
     fun h x hx => h hx
   have := hs_overgroup_le hN hT' (B := B.subgroupOf N) (P := P.subgroupOf N)
     (Z₁ := Z₁.subgroupOf N) (Z₂ := Z₂.subgroupOf N) (hmono hB)
-    (by rw [card_subgroupOf_of_le hBN]; exact hBc) (hmono h₁) (hmono h₁B)
-    (by rw [card_subgroupOf_of_le (h₁B.trans hBN)]; exact h₁c) (hmono h₂) (hmono h₂B)
-    (by rw [card_subgroupOf_of_le (h₂B.trans hBN)]; exact h₂c)
+    (by rw [toAConfig_aux_card hBN]; exact hBc) (hmono h₁) (hmono h₁B)
+    (by rw [toAConfig_aux_card (h₁B.trans hBN)]; exact h₁c) (hmono h₂) (hmono h₂B)
+    (by rw [toAConfig_aux_card (h₂B.trans hBN)]; exact h₂c)
     (fun h => hne (le_antisymm (le_of_subgroupOf_le (h₁B.trans hBN) h.le)
       (le_of_subgroupOf_le (h₂B.trans hBN) h.ge)))
-    (hmono hP) (by rw [card_subgroupOf_of_le hPN]; exact hP5)
+    (hmono hP) (by rw [toAConfig_aux_card hPN]; exact hP5)
   exact le_of_subgroupOf_le hPN this
 
 theorem hs_overgroup_le_of_psl32

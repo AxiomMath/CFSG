@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentClassification.SolMaxSigDich
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -17,7 +18,7 @@ theorem exact_of_le_of_alt [Finite X] {J M : Subgroup X} (hJM : J ≤ M) (hMperf
       Nonempty (M ⧸ pPrimeCore 2 M ≃* alternatingGroup (Fin n)) := by
   classical
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have hZJ := fusionZStar_eq_of_alt (by omega) eJ
+  have hZJ := EvenPump.fusionZStar_eq_of_alt (by omega) eJ
   let eJZ : J ⧸ Open.fusionZStar J ≃* alternatingGroup (Fin n) :=
     (QuotientGroup.quotientMulEquivOfEq hZJ).trans eJ
   have hsup := FooteLit.sup_oddCoreIn_eq_of_fusionZStar_equiv hJM hMperf (eJZ.trans eM.symm)
@@ -27,7 +28,7 @@ theorem exact_of_le_of_alt [Finite X] {J M : Subgroup X} (hJM : J ≤ M) (hMperf
       rw [hsup]
       exact subgroupOf_self M
     rwa [FooteLit.oddCoreIn, subgroupOf_sup hJM (map_subtype_le _),
-      subgroupOf_map_subtype_self] at h1
+      EvenSporadicStandard.TwoFi22.DS81.Reifart.subgroupOf_map_subtype_eq] at h1
   set f : ↥J →* ↥M ⧸ pPrimeCore 2 ↥M :=
     (QuotientGroup.mk' (pPrimeCore 2 ↥M)).comp (inclusion hJM) with hfdef
   have hf : Function.Surjective f := by
@@ -97,7 +98,7 @@ theorem subgroupOf_le_centralizer_mk {Y : Subgroup X} (htY : t ∈ Y) :
 theorem isPComponent_subgroupOf_centralizer_mk {Y : Subgroup X}
     (hCY : centralizer ({t} : Set X) ≤ Y) (htY : t ∈ Y) :
     IsPComponent 2 ((J.subgroupOf Y).subgroupOf (centralizer ({(⟨t, htY⟩ : ↥Y)} : Set ↥Y))) := by
-  rw [centralizer_mk_eq htY, inf_of_le_left hCY,
+  rw [FooteLit.centralizer_mk_eq htY, inf_of_le_left hCY,
     UnbalancedCorr.isPComponent_subgroupOf_subgroupOf_iff' hCY 2 Nat.prime_two]
   exact S.pair.1.2.2.1
 
@@ -120,15 +121,15 @@ theorem exists_pumped_component (h33 : Sol78.BalanceLemmaInput) (h35 : Signalize
   have ht' : orderOf (⟨t, htH⟩ : ↥H) = 2 := by rw [Subgroup.orderOf_mk]; exact S.pair.1.1
   let eJ' : ↥(J.subgroupOf H) ⧸ pPrimeCore 2 ↥(J.subgroupOf H) ≃* alternatingGroup (Fin n) :=
     (Sol78.coreQuotCongr (subgroupOfEquivOfLe hJH)).trans e
-  have hZJ' := fusionZStar_eq_of_alt (by have := S.nine_le; omega) eJ'
-  have hK : SectionRank.IsKGroupCat ↥H := UnbalancedCorr.isKGroupCat_of_ne_top S.kProper hHne
+  have hZJ' := EvenPump.fusionZStar_eq_of_alt (by have := S.nine_le; omega) eJ'
+  have hK : SectionRank.IsKGroupCat ↥H := EvenSporadicStandard.HSStd.Zassenhaus.isKGroupCat_of_kProper_aux S.kProper hHne
   have hTM : J.subgroupOf H ≤ M.subgroupOf H := fun x hx => hJM hx
   have hZ : (Open.fusionZStar ↥(J.subgroupOf H)).map (J.subgroupOf H).subtype ≤
       (pPrimeCore 2 ↥(J.subgroupOf H)).map (J.subgroupOf H).subtype ⊔
         (Open.fusionZStar ↥(M.subgroupOf H)).map (M.subgroupOf H).subtype := by
     rw [hZJ']
     exact le_sup_left
-  rcases hPump ↥H hK (M.subgroupOf H) hMpc ⟨t, htH⟩ ht' (mem_normalizer_subgroupOf_of_mem htH htM)
+  rcases hPump ↥H hK (M.subgroupOf H) hMpc ⟨t, htH⟩ ht' (mem_normalizer_subgroupOf' htH htM)
       (J.subgroupOf H) hTM (S.subgroupOf_le_centralizer_mk htH)
       (S.isPComponent_subgroupOf_centralizer_mk hCH htH) hZ n S.pair.2.1
       (by have := S.nine_le; omega) ⟨(QuotientGroup.quotientMulEquivOfEq hZJ').trans eJ'⟩ with

@@ -52,7 +52,7 @@ theorem le_lineStab_of_forall_eq_commutatorElement [Finite G] (hΔ : IsTransvect
     rwa [hKA y hy] at h
   have ht' : y * t * y⁻¹ ∈ A ⊔ conjSub E y := by
     have h := conj_mem_conjSub y ht
-    rwa [conjSub_sup_eq_sup, hKA y hy] at h
+    rwa [RankThree.PartOne.D4RC.rcc_conjSub_sup, hKA y hy] at h
   have htA' : conjSub A (y * t * y⁻¹) = A := by
     calc conjSub A (y * t * y⁻¹) = conjSub (conjSub A y⁻¹) (y * t) := by rw [conjSub_mul]
       _ = conjSub A (y * t) := by rw [hKA']

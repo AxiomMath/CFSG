@@ -6,6 +6,7 @@ public import CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.TwinPerpV3A6cFrame
 public import CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.TwinPerpV3A6bOdd
 public import CFSG.Sporadic.Th.Chain
 public import CFSG.Sporadic.ThSchreier.AutCore
+import CFSG.Mathlib.Algebra.Group.Basic
 
 public section
 
@@ -90,10 +91,6 @@ section Algebra
 
 variable {Y : Type} [Group Y]
 
-theorem comm_of_conj_eq {k x : Y} (hh : k * x * k⁻¹ = x) : k * x = x * k := by
-  calc k * x = k * x * k⁻¹ * k := by group
-    _ = x * k := by rw [hh]
-
 theorem inverting_inv {t j : Y} (htt : t * t = 1) (hjj : j * j = t) : j⁻¹ = j * t :=
   inv_eq_of_mul_eq_one_right (by rw [← mul_assoc, hjj, htt])
 
@@ -171,10 +168,10 @@ theorem v3AE6cPair_of (F : AE6Fin) (hE : V3AE6E n) : V3AE6cPair n := by
   have hjj : j * j = t := inverting_sq hqK fr.h₁.1 hjK hja
   have hj'j' : j' * j' = t := inverting_sq hqK' fr.h₂.1 hj'K' hj'a
   have hcjj' : j' * j = j * j' := (cKK' j hjK j' hj'K').symm
-  have hj2 : j * a₂ * j⁻¹ = a₂ := conj_eq_of_comm (cKK' j hjK a₂ fr.h₂.1)
-  have hjt : j * t * j⁻¹ = t := conj_eq_of_comm (hqK.z_central j hjK).symm
-  have hj'1 : j' * a₁ * j'⁻¹ = a₁ := conj_eq_of_comm (cKK' a₁ fr.h₁.1 j' hj'K').symm
-  have hj't : j' * t * j'⁻¹ = t := conj_eq_of_comm (hqK'.z_central j' hj'K').symm
+  have hj2 : j * a₂ * j⁻¹ = a₂ := conj_of_comm (cKK' j hjK a₂ fr.h₂.1)
+  have hjt : j * t * j⁻¹ = t := conj_of_comm (hqK.z_central j hjK).symm
+  have hj'1 : j' * a₁ * j'⁻¹ = a₁ := conj_of_comm (cKK' a₁ fr.h₁.1 j' hj'K').symm
+  have hj't : j' * t * j'⁻¹ = t := conj_of_comm (hqK'.z_central j' hj'K').symm
   have hdc : j * j' * (u₁ * u₂) * (j * j')⁻¹ = u₁ * u₂ := by
     rw [← fr.hu]
     calc j * j' * (a₁ * a₂) * (j * j')⁻¹
@@ -214,7 +211,7 @@ theorem v3AE6cPair_of (F : AE6Fin) (hE : V3AE6E n) : V3AE6cPair n := by
       a_t := hFr.t₁.symm
       a_K₃ := fun k hk => cK3 a₁ fr.h₁.1 k hk
       a_K₄ := fun k hk => cK4 a₁ fr.h₁.1 k hk
-      d_C := Subgroup.mem_centralizer_singleton_iff.mpr (comm_of_conj_eq hdc)
+      d_C := Subgroup.mem_centralizer_singleton_iff.mpr (comm_of_conj' hdc)
       d_sq := by
         calc j * j' * (j * j') = j * (j' * j) * j' := by group
           _ = j * (j * j') * j' := by rw [hcjj']

@@ -5,6 +5,8 @@ public import Certificates.Kernel.EvenBN.K27585R
 public import Certificates.Kernel.MaxD2.TitsD.TransGlue
 import CFSG.Certificates.Kernel.Common.Harness
 public import Certificates.Certificate7050Base
+import CFSG.Init.Prelude
+import CFSG.Shared.Certificates.Kernel.Spor.RawSiftK
 
 public section
 
@@ -31,7 +33,7 @@ theorem conj_comm {a u b : Nat} (ha : CFSG.KS.MaxD2.Cn 1755 11 a) (hu : CFSG.KS.
     (CFSG.KS.MaxD2.cc ha hu) (CFSG.KS.MaxD2.tab_ext (CFSG.KS.MaxD2.size_u _)
       (CFSG.KS.MaxD2.size_u _) fun x hx => ?_)
   have hax := CFSG.KS.MaxD2.canon_lt ha hx
-  rw [CFSG.KS.MaxD2.get_u hx, CFSG.KS.MaxD2.get_u hx, CFSG.KS.MaxD2.pg_pc hn hx,
+  rw [SporSch.unpack_getT hx, SporSch.unpack_getT hx, CFSG.KS.MaxD2.pg_pc hn hx,
     CFSG.KS.MaxD2.pg_pc hn hax, ((CFSG.KS.MaxD2.perm_spec hp).1 x hx).2]
 
 theorem trans_ok : transCheck () = true := by
@@ -42,19 +44,19 @@ theorem trans_ok : transCheck () = true := by
   rw [(CFSG.KS.MaxD2.rEnum_eq H).1, (CFSG.KS.MaxD2.nEnum_eq H.toM).1,
     CFSG.KS.MaxD2.wT_u H.toM KernelMaxD2.TitsD.k_rg0]
   dsimp only [KernelMaxD2.TitsD.KD]
-  refine CFSG.KS.MaxD2.allBelow_iff'.2 fun k hk => ?_
-  rw [CFSG.KS.MaxD2.rec_size] at hk
+  refine BfsReplay.allBelow_iff.2 fun k hk => ?_
+  rw [CFSG.KD.LQT.TL.penumRec_size] at hk
   have hc := (PK.allN_iff.1 KernelMaxD2.TitsD.k_cj) k hk
   have hr : C (KernelMaxD2.TitsD.RE.T k) := CFSG.KS.MaxD2.rt_canon H hk
   have hu : C (KernelMaxD2.TitsD.RE.G 0) := (H.hRG 0 (by decide)).2
-  rw [CFSG.KS.MaxD2.rec_get hk, Bool.or_eq_true]
+  rw [CFSG.KD.LQT.TL.penumRec_get hk, Bool.or_eq_true]
   by_cases e : Nat.beq (KernelMaxD2.TitsD.RE.T k) (pidn 1755 11) = true
   · left
     change (unpack 1755 11 (KernelMaxD2.TitsD.RE.T k) == idTab 1755) = true
-    rw [Nat.eq_of_beq_eq_true e, CFSG.KS.MaxD2.id_u hn]
+    rw [Nat.eq_of_beq_eq_true e, PEnum.idTab_unpack hn]
     exact beq_self_eq_true _
   · right
-    have h2 := CFSG.KS.MaxD2.bif_f (Bool.eq_false_iff.2 e) hc
+    have h2 := CFSG.bif_f (Bool.eq_false_iff.2 e) hc
     obtain ⟨hj, he⟩ := CFSG.KS.MaxD2.band_e h2
     have hj' := Nat.blt_eq.mp hj
     have hiv := KernelMaxD2.TitsD.inv_all hj'
@@ -63,8 +65,8 @@ theorem trans_ok : transCheck () = true := by
     have hb : C (KernelMaxD2.TitsD.NE.T (r32 KernelMaxD2.TitsD.INV (r32 KernelMaxD2.TitsD.CJ k))) :=
       CFSG.KS.MaxD2.nt_canon H.toM hiv.1
     rw [CFSG.KS.MaxD2.anyBelow_iff]
-    refine ⟨r32 KernelMaxD2.TitsD.CJ k, by rw [CFSG.KS.MaxD2.rec_size]; exact hj', ?_⟩
-    rw [CFSG.KS.MaxD2.rec_get hj', cmpU ha hu, cmpU hr ha, eqU (cmpC ha hu) (cmpC hr ha),
+    refine ⟨r32 KernelMaxD2.TitsD.CJ k, by rw [CFSG.KD.LQT.TL.penumRec_size]; exact hj', ?_⟩
+    rw [CFSG.KD.LQT.TL.penumRec_get hj', cmpU ha hu, cmpU hr ha, eqU (cmpC ha hu) (cmpC hr ha),
       Nat.eq_of_beq_eq_true he, conj_comm ha hu hb hiv.2]
     exact Nat.beq_refl _
 
@@ -103,7 +105,5 @@ end CertificateChecks.Batch27585
 namespace Certificates
 
 open CertificateChecks
-
-theorem certificate27585 : Certificates.TitsAschbacherFive.fiveCheck () = true := CertificateChecks.Batch27585.five_ok
 
 end Certificates

@@ -3,6 +3,8 @@ module
 public import CFSG.SignalizerFunctorTheorem.McBride.Near.Sec5.Thm53AuxA5
 public import CFSG.SignalizerFunctorTheorem.McBride.Near.Sec5.Thm53AuxA10
 public import CFSG.SignalizerFunctorTheorem.McBride.Near.Sec5.Thm53AuxA6
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -36,7 +38,7 @@ theorem mem_sol_of_mem_sol_of_mul_eq {W Z L : Subgroup G} (hZW : Z ≤ W) (hZL :
     have hR₁sol : Group.IsSolvable ↥(sol L ⊔ (Z ⊓ sol W)) :=
       AssocSup.isSolvable_sup (inf_le_left.trans hZsolL) hR₀sol (isSolvable_sol L)
     have hzN : Z ≤ Subgroup.normalizer ((sol L ⊔ (Z ⊓ sol W) : Subgroup G) : Set G) :=
-      le_normalizer_sup hZsolL (le_normalizer_inf Subgroup.le_normalizer hZsolW)
+      le_normalizer_sup' hZsolL (le_normalizer_inf_of_le Subgroup.le_normalizer hZsolW)
     have hn : kOf L ≤ Subgroup.normalizer ((sol L ⊔ (Z ⊓ sol W) : Subgroup G) : Set G) := by
       intro x hx
       have hx' : x ∈ (Z : Set G) * (sol L : Set G) := by rw [hZsol]; exact hx
@@ -108,7 +110,7 @@ theorem false_of_forall_thetaMG_mem
       Group.isSolvable_of_isSolvable_injective
         (Subgroup.inclusion_injective ((hperf.trans hK).trans (le_refl S)))
     have h1 : perfRes (perfRes W) = ⊥ := (perfRes_eq_bot_iff _).mpr hPs
-    rw [perfRes_eq_self_of_isPerfect (isPerfect_perfRes W)] at h1
+    rw [perfRes_eq_self_of_isPerfect (Sec6S33.isPerfect_perfRes W)] at h1
     exact hW.not_isSolvable ((perfRes_eq_bot_iff W).mp h1)
   have hZne : WB W B ≠ ⊥ := fun hb => hZns (by rw [hb]; infer_instance)
   obtain ⟨L, hL, -, hLmax⟩ := h.isLocallyComplete (WB W B) hZm.1 hZne
@@ -126,8 +128,8 @@ theorem false_of_forall_thetaMG_mem
   have hYd : Y ∈ dset p A θ := ⟨(perfRes L ⊔ C, C), hpair, rfl⟩
   have hpairY : (perfRes L ⊔ C, C) ∈ pairsY p A θ Y := ⟨hpair, inf_comm _ _⟩
   have hCL : C ≤ L := (inf_le_left : C ≤ perfRes L ⊔ dsub A θ).trans
-    (sup_le (perfRes_le L) hDL)
-  have hX₁L : perfRes L ⊔ C ≤ L := sup_le (perfRes_le L) hCL
+    (sup_le (Sec6S33.perfRes_le L) hDL)
+  have hX₁L : perfRes L ⊔ C ≤ L := sup_le (Sec6S33.perfRes_le L) hCL
   have hLc : L ∈ cset p A θ Y := ⟨hLt, (perfRes L ⊔ C, C), hpairY, hX₁L⟩
   have hX₁V : perfRes L ⊔ C ≤ thetaMG p A θ Y :=
     (le_iSup₂ (f := fun P (_ : P ∈ pairsYX p A θ Y L) => P.1) (perfRes L ⊔ C, C)
@@ -151,7 +153,7 @@ theorem false_of_forall_thetaMG_mem
   have hQD : (sol W ⊔ Y) ⊓ dsub A θ = Y := by
     refine le_antisymm (fun x hx => ?_) (le_inf le_sup_right hYD)
     obtain ⟨hxQ, hxD⟩ := Subgroup.mem_inf.mp hx
-    obtain ⟨s, hs, y, hy, rfl⟩ := (mem_sup_iff_mul (hYW.trans hWsol)).mp hxQ
+    obtain ⟨s, hs, y, hy, rfl⟩ := (mem_sup_iff_mul_of_le_normalizer' (hYW.trans hWsol)).mp hxQ
     have hsD : s ∈ dsub A θ := by
       have := mul_mem hxD (inv_mem (hYD hy))
       simpa using this

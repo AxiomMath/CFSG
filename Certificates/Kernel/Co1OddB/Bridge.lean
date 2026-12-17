@@ -10,7 +10,6 @@ public import CFSG.Certificates.Kernel.Co1OddBSound
 public import CFSG.Certificates.Kernel.Co1M.FixListSound
 public import CFSG.Sporadic.Schreier.Co1OddBCheckInputs
 public meta import CFSG.Sporadic.Schreier.Co1OddData
-public meta import CFSG.Sporadic.Schreier.Co1OddACCheck
 public meta import CFSG.Sporadic.Co1.Module.TwoBData
 public meta import CFSG.Sporadic.Co1.Module.InvData
 public meta import CFSG.Sporadic.Co1.Module.Forms
@@ -42,9 +41,6 @@ theorem reg {i : Nat} (hi : i < 25) : oddReg oddBRegs i = unpackR 24 (RB.getD i 
   have hl : i < RB.length := by rw [len.1]; exact hi
   rw [oddReg, regs_eq]
   simp [List.getD_eq_getElem?_getD, List.getElem?_eq_getElem hl]
-
-theorem sB : CFSG.Sporadic.Co1.Module.rowsSB = unpackR 24 CFSG.KD.Co1B.SBK :=
-  CertificateChecks.KernelCo1B.rowsSB_eq
 
 theorem map_get {α β γ : Type} [Inhabited α] {f : α → γ} {g : β → γ} {ws : List α} {Vs : List β}
     (d : β) (h : ws.map f = Vs.map g) {i : Nat} (hi : i < ws.length) :
@@ -86,22 +82,11 @@ theorem bti_eq : inv oddBT = unpackR 24 BTI := by
   rw [bt_eq]
   exact inv_unpackR (Nat.eq_of_beq_eq_true hb.1.2)
 
-theorem valid_unpack (M : Nat) : validRows (unpackR 24 M) = true := by
-  unfold validRows
-  rw [Bool.and_eq_true, beq_iff_eq, Array.all_eq_true]
-  refine ⟨by simp [unpackR], fun i hi => ?_⟩
-  simp only [unpackR, Array.getElem_ofFn, decide_eq_true_eq]
-  exact Nat.mod_lt _ (Nat.two_pow_pos 24)
-
 theorem fixT (M c : Nat) : isFixedN (transposeRows 24 (unpackR 24 M)) c = (vmF 24 (trK 24 M) c == c) := by
   rw [transposeRows_unpackR, isFixed_unpackR]
 
 theorem powE (M e : Nat) : (powRows 24 (unpackR 24 M) e == idRows 24) = eqK (powWK M e) oneK := by
-  rw [powRows_eq _ idRows_eq, idRows_eq, beq_unpack]
-
-theorem eq_of_eqK {A B : Nat} (h : eqK A B = true) : unpackR 24 A = unpackR 24 B := by
-  rw [← beq_unpack] at h
-  exact eq_of_beq h
+  rw [powRows_eq _ CFSG.KC.Co1BSpin.idRows_eq', CFSG.KC.Co1BSpin.idRows_eq', beq_unpack]
 
 theorem perfX : oddPerfOK #[unpackR 24 (RB.getD 9 0), unpackR 24 (RB.getD 14 0)] Data.oddPerfX
     (unpackR 24 (RB.getD 9 0)) = true := by
@@ -109,15 +94,15 @@ theorem perfX : oddPerfOK #[unpackR 24 (RB.getD 9 0), unpackR 24 (RB.getD 14 0)]
   have hp := perf
   simp only [Bool.and_eq_true, List.all_cons, List.all_nil, Bool.and_true] at hp
   unfold oddPerfOK oddProdRows
-  rw [idRows_eq, prod_eq _ _ _ hm, beq_unpack]
+  rw [CFSG.KC.Co1BSpin.idRows_eq', prod_eq _ _ _ hm, beq_unpack]
   simp only [List.all_cons, List.all_nil, Bool.and_true, Bool.and_eq_true, beq_iff_eq]
   have hl := len.2.2.2.2.2.1
   rw [map_get 0 hm (by omega), map_get 0 hm (by omega), map_get 0 hm (by omega),
     map_get 0 hm (by omega), map_get 0 hm (by omega), map_get 0 hm (by omega),
     map_get 0 hm (by omega), map_get 0 hm (by omega)]
   rw [mulRows_unpackW, mulRows_unpackW, mulRows_unpackW, mulRows_unpackW]
-  exact ⟨⟨hl, hp.1.1⟩, eq_of_eqK hp.2.1.1, eq_of_eqK hp.2.2.1.1, eq_of_eqK hp.2.2.2.1.1,
-    eq_of_eqK hp.2.2.2.2.1⟩
+  exact ⟨⟨hl, hp.1.1⟩, CFSG.KC.Co1BSpin.beq_of_eqK hp.2.1.1, CFSG.KC.Co1BSpin.beq_of_eqK hp.2.2.1.1, CFSG.KC.Co1BSpin.beq_of_eqK hp.2.2.2.1.1,
+    CFSG.KC.Co1BSpin.beq_of_eqK hp.2.2.2.2.1⟩
 
 theorem perfY : oddPerfOK #[unpackR 24 (RB.getD 9 0), unpackR 24 (RB.getD 14 0)] Data.oddPerfY
     (unpackR 24 (RB.getD 14 0)) = true := by
@@ -125,15 +110,15 @@ theorem perfY : oddPerfOK #[unpackR 24 (RB.getD 9 0), unpackR 24 (RB.getD 14 0)]
   have hp := perf
   simp only [Bool.and_eq_true, List.all_cons, List.all_nil, Bool.and_true] at hp
   unfold oddPerfOK oddProdRows
-  rw [idRows_eq, prod_eq _ _ _ hm, beq_unpack]
+  rw [CFSG.KC.Co1BSpin.idRows_eq', prod_eq _ _ _ hm, beq_unpack]
   simp only [List.all_cons, List.all_nil, Bool.and_true, Bool.and_eq_true, beq_iff_eq]
   have hl := len.2.2.2.2.2.2
   rw [map_get 0 hm (by omega), map_get 0 hm (by omega), map_get 0 hm (by omega),
     map_get 0 hm (by omega), map_get 0 hm (by omega), map_get 0 hm (by omega),
     map_get 0 hm (by omega), map_get 0 hm (by omega)]
   rw [mulRows_unpackW, mulRows_unpackW, mulRows_unpackW, mulRows_unpackW]
-  exact ⟨⟨hl, hp.1.2⟩, eq_of_eqK hp.2.1.2, eq_of_eqK hp.2.2.1.2, eq_of_eqK hp.2.2.2.1.2,
-    eq_of_eqK hp.2.2.2.2.2⟩
+  exact ⟨⟨hl, hp.1.2⟩, CFSG.KC.Co1BSpin.beq_of_eqK hp.2.1.2, CFSG.KC.Co1BSpin.beq_of_eqK hp.2.2.1.2, CFSG.KC.Co1BSpin.beq_of_eqK hp.2.2.2.1.2,
+    CFSG.KC.Co1BSpin.beq_of_eqK hp.2.2.2.2.2⟩
 
 theorem check : oddBCheckOf oddBRegs CFSG.Sporadic.Co1.Module.rowsSB = true := by
   have hc := comm_fix
@@ -143,9 +128,9 @@ theorem check : oddBCheckOf oddBRegs CFSG.Sporadic.Co1.Module.rowsSB = true := b
   have hcode : CFSG.Sporadic.Co1.Module.code4 = 10075731 := rfl
   unfold oddBCheckOf
   simp only [List.all_cons, List.all_nil, Bool.and_true]
-  rw [sB, reg (i := 9) (by decide), reg (i := 14) (by decide), reg (i := 19) (by decide),
+  rw [CertificateChecks.KernelCo1B.rowsSB_eq, reg (i := 9) (by decide), reg (i := 14) (by decide), reg (i := 19) (by decide),
     reg (i := 24) (by decide), hcode]
-  simp only [Bool.and_eq_true, valid_unpack, mulRows_unpackW, beq_unpack, fixT, powE, bne,
+  simp only [Bool.and_eq_true, CertificateChecks.KernelCo1M.c73_validRows, mulRows_unpackW, beq_unpack, fixT, powE, bne,
     Bool.not_eq_true', beq_iff_eq, true_and]
   exact ⟨⟨⟨⟨⟨⟨⟨⟨hc, ho.1.1.1.1.1⟩, ho.1.1.1.1.2⟩, ho.1.1.1.2⟩, ho.1.1.2⟩, ho.1.2⟩, ho.2⟩,
     perfX⟩, perfY⟩
@@ -157,7 +142,7 @@ theorem basisF : (isFixedN (transposeRows 24 oddY) (Data.oddSeeds.getD 0 0) &&
   simp only [Bool.and_eq_true] at hb
   have hs0 : Data.oddSeeds.getD 0 0 = 6217977 := rfl
   have hs1 : Data.oddSeeds.getD 1 0 = 14517350 := rfl
-  rw [oddY, reg (by decide), hs0, hs1, fixT, fixT, bti_eq, bt_eq, mulRows_unpackW, idRows_eq,
+  rw [oddY, reg (by decide), hs0, hs1, fixT, fixT, bti_eq, bt_eq, mulRows_unpackW, CFSG.KC.Co1BSpin.idRows_eq',
     beq_unpack]
   simp only [Bool.and_eq_true]
   exact ⟨⟨hb.1.1.1.1, hb.1.1.1.2⟩, hb.2⟩
@@ -201,7 +186,7 @@ theorem cand : oddCandCheckOf oddX oddY CFSG.Sporadic.Co1.Module.rowsSB oddHsB o
   have hW : fixList [transposeRows 24 oddY] = W := by
     rw [oddY, reg (by decide), transposeRows_unpackR, Nat.eq_of_beq_eq_true fixed.1, fixList_one]
     exact fixList_eq_of fixed.2.1 fixed.2.2.1
-  rw [hW, oddX, oddY, reg (by decide), reg (by decide), sB, hs_eq, bti_eq, bt_eq]
+  rw [hW, oddX, oddY, reg (by decide), reg (by decide), CertificateChecks.KernelCo1B.rowsSB_eq, hs_eq, bti_eq, bt_eq]
   unfold oddCandCheckOf
   simp only [cand_eq len.2.1, candK_eq_candM]
   refine all_of_blocks W _ 32 (by rw [fixed.2.2.2]) fun k hk => ?_

@@ -15,6 +15,7 @@ public import CFSG.HardMathSupport.Solomon.Coordinator.ChevQ.E6ThreeCompInner
 public import CFSG.LocalAnalysis.StandardType.GGBstarLIDUnit63Holds
 public import CFSG.LocalAnalysis.StandardType.GGRemTableBLExc3
 public import CFSG.LocalAnalysis.StandardType.GGRemTableBLExcReduction
+import CFSG.Mathlib.Order.Hom.PowersetCard
 
 public section
 
@@ -25,7 +26,7 @@ open CFSG CFSG.Assembly CFSG.Blueprint CFSG.Blueprint.Chevalley CFSG.LieType.Che
   CFSG.StandardType.NoOffRest CFSG.HardMathSupport.Timmesfeld.CrossChar
   CFSG.LocalAnalysis.ComponentInitial.FourGroupChevalley CFSG.StandardType.KGL
 open CFSG.HardMathSupport.Solomon.Coordinator.ChevQ.E6Three (e6LineChar e6LineFactor
-  e6LineFactor_injective e6Line_exists_cube_root_unit)
+  e6LineFactor_injective)
 
 attribute [-instance] instAddCommGroupOfIsSimpleAddGroupOfIsNilpotent
 
@@ -36,7 +37,7 @@ private theorem noSingleComp_of_map {G H : Type*} [Group G] [Group H] (f : G →
     (hf : Function.Injective f) {C : Subgroup G} (h : NoSingleComp (C.map f)) :
     NoSingleComp C := by
   intro J hJ
-  obtain ⟨M, hM, hne⟩ := h _ (isComponentOf_map_of_injective f hf hJ)
+  obtain ⟨M, hM, hne⟩ := h _ (E6ThreeModel.isComponentOf_map_of_injective f hf hJ)
   obtain ⟨hM', hmap⟩ := isComponentOf_comap_of_injective f hf hM
   refine ⟨M.comap f, hM', fun heq => hne ?_⟩
   rw [← hmap, heq]
@@ -46,7 +47,7 @@ private theorem noSingleComp_of_cover {L' R : Type} [Group L'] [Group R] {ψ : L
     {φ : MulAut R} (hφ : ∀ l, φ (ψ l) = ψ (a l)) (h : NoSingleComp (ggFix φ)) :
     NoSingleComp (ggFix a) := by
   intro J hJ
-  have hJJ := SCFourCover.commutator_eq_self_of_isComponentOf hJ
+  have hJJ := ggComponent_perfect hJ
   obtain ⟨M, hM, hne⟩ := h _ ((SCFourCover.isComponentOf_map_iff hψ hker hφ hJJ).1 hJ)
   obtain ⟨J', hJ', hmap⟩ := SCFourCover.exists_isComponentOf_map_eq hψ hker hφ hM
   refine ⟨J', hJ', fun heq => hne ?_⟩
@@ -105,7 +106,7 @@ theorem ggE6DepNonIsoProp_E6
     GGE6DepNonIsoProp (TableBExc.RecipeGroup Tag.E6 K) (TableBExc.RecipeID Tag.E6 K) := by
   intro L' _ _ ψ A hTB hA Φ T w hM a ha
   have hK3 : 3 ∣ Nat.card K - 1 := by rw [hK]; exact h3
-  obtain ⟨ζ, hζ, hζ1⟩ := e6Line_exists_cube_root_unit hK3
+  obtain ⟨ζ, hζ, hζ1⟩ := exists_prim_three hK3
   have hζo : orderOf ζ = 3 := by
     have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
     exact orderOf_eq_prime hζ hζ1

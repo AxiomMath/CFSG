@@ -5,6 +5,9 @@ public import CFSG.Quasithin.H13.A5RawNat
 public import CFSG.Quasithin.H13.A6HatPlusB
 public import CFSG.Quasithin.H13.NQS1345A
 public import CFSG.Quasithin.H13.NQS134Defs
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.Quasithin.H13.StatementsFSU_2
+import CFSG.Shared.Quasithin.H13.StatementsFSU_3
 
 public section
 
@@ -15,15 +18,6 @@ open CFSG.LieType.BorelTits
 open scoped IsMulCommutative
 
 variable {G : Type} [Group G] [Finite G] {T L V : Subgroup G}
-
-theorem exists_mem_cComp {H : Subgroup G} (hH : ¬ Group.IsSolvable ↥H) :
-    ∃ K : Subgroup G, K ∈ cComp H := by
-  have hne : perfectCore H ≠ ⊥ := fun h => hH ((isSolvable_iff_perfectCore_eq_bot H).mpr h)
-  obtain ⟨K, hK⟩ := (Set.toFinite
-    {K : Subgroup G | K ≠ ⊥ ∧ perfectCore K = K ∧ IsSubnormal K H}).exists_minimal
-    ⟨perfectCore H, hne, perfectCore_eq_self_of_perfect (perfectCore_perfect H),
-      A3.subnormal_perfectCore (IsSubnormal.refl H)⟩
-  exact ⟨K, mem_cComp_iff_minimal.mpr hK⟩
 
 omit [Finite G] in
 theorem cube_mem_pCoreOf_of_o2Z {K : Subgroup G}
@@ -83,10 +77,10 @@ theorem vk_facts (h1332 : Stmt13_3_2) (h1334 : A6.Stmt13_3_4) (S : A6.Setting134
       (sup_le (le_normalizer_pCoreOf 2 K) (hTK.trans (normalizer_le_normalizer_pCoreOf 2 K)))
       (pCoreOf_isPGroup 2 K)
   have hO : pCoreOf 2 K ≤ centralizer (VK : Set G) :=
-    (hOKT.trans (pCoreOf_le_centralizer_R2 (K ⊔ T))).trans
+    (hOKT.trans (pCoreOf_le_centralizer_reducedAggregate (K ⊔ T))).trans
       (centralizer_le (SetLike.coe_subset_coe.mpr hV.1))
   have hnt : Nontrivial ↥(autOn K VK) :=
-    (nontrivial_iff_ne_bot _).mpr (autOn_ne_bot_of_not_le_centralizer hKV hne)
+    (nontrivial_iff_ne_bot _).mpr (AutOn.autOn_ne_bot_of_not_le_centralizer hKV hne)
   have hcen : center (↥K ⧸ CFSG.pCore 2 ↥K) = ⊥ ∨ center ↥(autOn K VK) = ⊥ := by
     rcases hmod4 with ⟨⟨π, hπ⟩, -⟩ | ⟨⟨π, hπ⟩, -⟩ | ⟨-, -, ⟨π, hπ⟩⟩ | ⟨hd, -, -⟩
     · exact Or.inr (center_eq_bot_of_alt (n := 5) (by norm_num) π hπ.1)
@@ -104,8 +98,8 @@ theorem vk_facts (h1332 : Stmt13_3_2) (h1334 : A6.Stmt13_3_4) (S : A6.Setting134
       · exfalso
         rw [hC] at h
         obtain ⟨v, hv1⟩ := ne_bot_iff_exists_ne_one.mp
-          (inf_centralizer_ne_bot_of_two S.h13.sylow.1 hVT hTV hV1)
-        have hv2 : (v : G) ^ 2 = 1 := (twoReduced_R2 (K ⊔ T)).2.2.1.2 _ (hVR (mem_inf.1 v.2).1)
+          (inf_centralizer_ne_bot_of_le S.h13.sylow.1 hVT hTV hV1)
+        have hv2 : (v : G) ^ 2 = 1 := (NQBlock.isTwoReducedIn_reducedAggregate (K ⊔ T)).2.2.1.2 _ (hVR (mem_inf.1 v.2).1)
         have hvZ : (v : G) ∈ quasithinOmegaOneCenter T ⊓ VK :=
           ⟨mem_quasithinOmegaOneCenter_iff.2 ⟨hVT (mem_inf.1 v.2).1, (mem_inf.1 v.2).2, hv2⟩,
             (mem_inf.1 v.2).1⟩
@@ -121,7 +115,7 @@ theorem vk_facts (h1332 : Stmt13_3_2) (h1334 : A6.Stmt13_3_4) (S : A6.Setting134
 theorem stmt13_4_5_of (h1332 : Stmt13_3_2) (h13316 : Stmt13_3_16) (h1334 : A6.Stmt13_3_4)
     (h1338 : A6.Stmt13_3_8) : Stmt13_4_5 := by
   intro G _ _ T L V S H hH hHM hnsolv
-  refine ⟨exists_mem_cComp hnsolv, fun K hK => ?_⟩
+  refine ⟨L32A.exists_mem_cComp_726 hnsolv, fun K hK => ?_⟩
   obtain ⟨⟨hKmax, hKf⟩, hHK, hlist, hKM, hLK, hKZ⟩ := one_two h1332 h13316 h1338 S hH hHM hK
   have hnU := not_lieModel_PSU h1332 h13316 S hKf
   obtain ⟨-, -, ⟨hex, -⟩, -⟩ := h1332 G T L S.h13 K hKf

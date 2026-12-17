@@ -4,6 +4,9 @@ public import CFSG.HardMathSupport.Solomon.Coordinator.L2FldReduce
 public import CFSG.HardMathSupport.Solomon.Coordinator.L514VExpOut
 public import CFSG.HardMathSupport.Solomon.Coordinator.PSL2CentDefs
 import CFSG.Quasithin.Background.GoldschmidtListedSolv
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.GroupTheory.Solvable
+import CFSG.Shared.Mathlib.Algebra.Group.End
 
 public section
 
@@ -32,12 +35,6 @@ theorem l514vexp_centSolvable (hC : PSL2CentSolvable) {F : Type} [Field F] [Fini
       rw [← map_mul, ← map_mul, this])
   exact Group.isSolvable_of_isSolvable_injective (f := f) (fun x y h =>
     Subtype.ext (φ.symm.injective (congrArg Subtype.val h)))
-
-theorem l514vexp_pow_apply_of_fix {Q : Type} [Group Q] {a : MulAut Q} {x : Q} (hx : a x = x) (n : ℕ) :
-    (a ^ n) x = x := by
-  induction n with
-  | zero => rfl
-  | succ n ih => rw [pow_succ, MulAut.mul_apply, hx, ih]
 
 theorem l514vexp_inner_of_descend {Q M : Type} [Group Q] [Group M] [Group.IsPerfect Q]
     (e : (Q ⧸ Subgroup.center Q) ≃* M) {τ : MulAut Q} {c : M}
@@ -75,7 +72,7 @@ theorem l2exp_core (hU : L2OrderUnique) (h1 : L2Aut3Classification) (h2 : L2Fiel
       rw [map_mul, map_mul, map_pow, map_pow, hc]
     obtain ⟨q, hq⟩ := l514vexp_inner_of_descend e hb''.symm.symm
     have hfix : ∀ x : Q, a x = x → (b * a ^ j) x = b x := fun x hx => by
-      rw [MulAut.mul_apply, l514vexp_pow_apply_of_fix hx]
+      rw [MulAut.mul_apply, Dickson.Sec6.I923.mulAut_pow_apply_of_fixed hx]
     by_cases hq1 : MulAut.conj q = 1
     · have hba : fixSub a ⊓ fixSub b = fixSub a := by
         apply le_antisymm inf_le_left
@@ -101,7 +98,7 @@ theorem l2exp_core (hU : L2OrderUnique) (h1 : L2Aut3Classification) (h2 : L2Fiel
           e (q : Q ⧸ Subgroup.center Q) * e (QuotientGroup.mk (x : Q)) := fun x => by
         have hx : (x : Q) ∈ fixSub a ⊓ fixSub b := hS.1 x.2
         have h3 : (MulAut.conj q) (x : Q) = x := by
-          rw [hq, MulAut.mul_apply, l514vexp_pow_apply_of_fix hx.1]
+          rw [hq, MulAut.mul_apply, Dickson.Sec6.I923.mulAut_pow_apply_of_fixed hx.1]
           exact hx.2
         rw [MulAut.conj_apply, mul_inv_eq_iff_eq_mul] at h3
         rw [← map_mul, ← map_mul, ← QuotientGroup.mk_mul, ← QuotientGroup.mk_mul, h3]
@@ -112,7 +109,7 @@ theorem l2exp_core (hU : L2OrderUnique) (h1 : L2Aut3Classification) (h2 : L2Fiel
           map_one' := Subtype.ext (by simp)
           map_mul' := fun x y => Subtype.ext (by simp) }
       have := hsol
-      refine hSsolv (CFSG.Quasithin.isSolvable_of_ker_le_center f ?_)
+      refine hSsolv (isSolvable_of_ker_le_center f ?_)
       intro y hy
       have h1' : e (QuotientGroup.mk (y : Q)) = 1 := congrArg Subtype.val hy
       have h2' : (QuotientGroup.mk (y : Q) : Q ⧸ Subgroup.center Q) = 1 := e.map_eq_one_iff.1 h1'

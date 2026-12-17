@@ -4,6 +4,7 @@ public import Certificates.Data.Kernel.Misc.G22W
 public import CFSG.Certificates.Kernel.Mat8PSound
 public import CFSG.Certificates.Kernel.G2Three.Tables
 public import CFSG.Quasithin.H13.L32NKGCertInputs
+import CFSG.Batteries.Data.List.Basic
 
 public section
 

@@ -4,6 +4,9 @@ public import CFSG.LargeExtraspecial.S14SMHDefs
 public import CFSG.LargeExtraspecial.S14SMHLevi
 public import CFSG.LargeExtraspecial.S14SMFMain
 public import CFSG.LargeExtraspecial.S14SMEFour
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -24,8 +27,8 @@ theorem exists_commute_of_levi (h34a : SmithE34a) [Finite G] [IsSimpleGroup G] (
     (hwc : IsConj S.z w) (hxM : x ∈ S.M) (hxQ : x ∉ S.QG) (hwN : w ∈ N) (hwQ : w ∉ S.QG)
     (hxw3 : (x * w) ^ 3 = 1) : ∃ x' ∈ N, IsConj S.z x' ∧ Commute x x' := by
   have hwM : w ∈ S.M := hNM hwN
-  have hxx : x * x = 1 := SmithQ.mul_self_eq_one_of_isConj S hx
-  have hww : w * w = 1 := SmithQ.mul_self_eq_one_of_isConj S hwc
+  have hxx : x * x = 1 := Setting.mul_self_of_isConj S hx
+  have hww : w * w = 1 := Setting.mul_self_of_isConj S hwc
   obtain ⟨hNQ, hrange⟩ := levi_of_le_M S hw hU hNM hN fun h => hwQ (h hwN)
   have hx0 : toMbarM S ⟨x, hxM⟩ ∈ (toMbar S hNM).range := by
     rw [hrange]
@@ -72,25 +75,25 @@ theorem smithE421Three_of (h34a : SmithE34a) (h261 : SmithE261) : SmithE421Three
   have hxM : x ∈ S.M := mem_centralizer_singleton_iff.mpr hxz.eq
   have hwM : w ∈ S.M := mem_centralizer_singleton_iff.mpr hzw.symm.eq
   have hxQ : x ∉ S.QG :=
-    not_mem_QG_of_orderOf_eq_three S (SmithQ.mul_self_eq_one_of_isConj S hwc) hwM h3xw
+    not_mem_QG_of_orderOf_eq_three S (Setting.mul_self_of_isConj S hwc) hwM h3xw
   have hwQ : w ∉ S.QG := by
-    refine not_mem_QG_of_orderOf_eq_three S (SmithQ.mul_self_eq_one_of_isConj S hx) hxM ?_
-    rw [show w * x = x⁻¹ * (x * w) * x by group, orderOf_conj_inv]
+    refine not_mem_QG_of_orderOf_eq_three S (Setting.mul_self_of_isConj S hx) hxM ?_
+    rw [show w * x = x⁻¹ * (x * w) * x by group, orderOf_kconj]
     exact h3xw
   obtain ⟨k, hk⟩ := isConj_iff.mp hwc
   have hz1M : k⁻¹ * S.z * k ∈ S.M := (mem_M_conj_iff S k S.z).mpr (by rw [hk]; exact hzw)
   have hy1M : k⁻¹ * y * k ∈ S.M := (mem_M_conj_iff S k y).mpr (by rw [hk]; exact hwy.symm)
-  have hz1 : IsConj S.z (k⁻¹ * S.z * k) := SmithGraph.isConj_conj (IsConj.refl _) k
-  have hy1 : IsConj S.z (k⁻¹ * y * k) := SmithGraph.isConj_conj hy k
+  have hz1 : IsConj S.z (k⁻¹ * S.z * k) := starHom_isConj_conj (IsConj.refl _) k
+  have hy1 : IsConj S.z (k⁻¹ * y * k) := starHom_isConj_conj hy k
   have h3 : orderOf (k⁻¹ * S.z * k * (k⁻¹ * y * k)) = 3 := by
-    rw [show k⁻¹ * S.z * k * (k⁻¹ * y * k) = k⁻¹ * (S.z * y) * k by group, orderOf_conj_inv]
+    rw [show k⁻¹ * S.z * k * (k⁻¹ * y * k) = k⁻¹ * (S.z * y) * k by group, orderOf_kconj]
     exact h3zy
   have hz1Q : k⁻¹ * S.z * k ∉ S.QG :=
-    not_mem_QG_of_orderOf_eq_three S (SmithQ.mul_self_eq_one_of_isConj S hy1) hy1M h3
+    not_mem_QG_of_orderOf_eq_three S (Setting.mul_self_of_isConj S hy1) hy1M h3
   have hy1Q : k⁻¹ * y * k ∉ S.QG := by
-    refine not_mem_QG_of_orderOf_eq_three S (SmithQ.mul_self_eq_one_of_isConj S hz1) hz1M ?_
+    refine not_mem_QG_of_orderOf_eq_three S (Setting.mul_self_of_isConj S hz1) hz1M ?_
     rw [show k⁻¹ * y * k * (k⁻¹ * S.z * k) = (k⁻¹ * S.z * k)⁻¹ *
-      (k⁻¹ * S.z * k * (k⁻¹ * y * k)) * (k⁻¹ * S.z * k) by group, orderOf_conj_inv]
+      (k⁻¹ * S.z * k * (k⁻¹ * y * k)) * (k⁻¹ * S.z * k) by group, orderOf_kconj]
     exact h3
   obtain ⟨N₁, hzN₁, hN₁C, ⟨e₁⟩⟩ := h261 G S hw hU _ _ hz1 hy1 hz1M hy1M hz1Q hy1Q h3
   have hmemN : ∀ g, g ∈ N₁.map (MulAut.conj k).toMonoidHom ↔ k⁻¹ * g * k ∈ N₁ := fun g => by
@@ -100,7 +103,7 @@ theorem smithE421Three_of (h34a : SmithE34a) (h261 : SmithE261) : SmithE421Three
     rw [SmithGraph.commute_conj_iff] at h
     exact S.mem_M_iff.mpr h.eq
   have hwN : w ∈ N₁.map (MulAut.conj k).toMonoidHom :=
-    (hmemN w).mpr (by rw [← hk, conj_conj_inv]; exact hzN₁)
+    (hmemN w).mpr (by rw [← hk, conj_cancel_left]; exact hzN₁)
   obtain ⟨v, hvN, hv, hxv⟩ := exists_commute_of_levi h34a S hw hU hNM
     ⟨((MulAut.conj k).subgroupMap N₁).symm.trans e₁⟩ hx hwc hxM hxQ hwN hwQ
     (by rw [← h3xw]; exact pow_orderOf_eq_one _)

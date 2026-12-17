@@ -2,6 +2,8 @@ module
 
 public import CFSG.CGT.PushingUpLit.CGT6E.Emb55Cfg
 public import CFSG.CGT.PushingUpLit.CGT6E.Emb55Faith
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.Algebra.Group.End
 
 public section
 
@@ -11,10 +13,6 @@ open CFSG.Quasithin CFSG.CGT.PushingUpLit.CGT6
 open scoped commutatorElement
 
 variable {V : Type} [CommGroup V] {G T Y H Q D : Subgroup (MulAut V)} {y a : MulAut V}
-
-theorem inv_apply_of_apply_eq {g : MulAut V} {u : V} (h : g u = u) : g⁻¹ u = u := by
-  have := MulAut.inv_apply_self V g u
-  rwa [h] at this
 
 theorem comm_comm_eq (a y : MulAut V) : ⁅a, ⁅a, y⁆⁆ =
     ((a * a) * y * (a * a)⁻¹) * (a * y * a⁻¹)⁻¹ * y * (a * y * a⁻¹)⁻¹ := by
@@ -97,7 +95,7 @@ theorem U_le_W : commV Y ≤ commV (Subgroup.zpowers ⁅a, ⁅a, y⁆⁆) := by
     exact eq_one_of_mem_commV_of_fixed k.data.sec.elem hy3 hu hyu
   obtain ⟨u, hu, rfl⟩ := exists_apply_mul_inv_eq (fun u hu => commV_invariant k.hy hu) hfpf hw
   have : ⁅a, ⁅a, y⁆⁆ u * u⁻¹ ∈ commV (Subgroup.zpowers ⁅a, ⁅a, y⁆⁆) :=
-    G6.mem_commV_of_mem (Subgroup.mem_zpowers _) u
+    AGLEmbeddingD2.GN.mem_commV_gen' (Subgroup.mem_zpowers _) u
   rwa [k.d0_apply u hu] at this
 
 theorem card_W_le : Nat.card (commV (Subgroup.zpowers ⁅a, ⁅a, y⁆⁆)) ≤ 64 := by
@@ -130,8 +128,8 @@ theorem card_W_le : Nat.card (commV (Subgroup.zpowers ⁅a, ⁅a, y⁆⁆)) ≤ 
       (Subgroup.inv_mem _ m1)
   have h1 : commV (Subgroup.zpowers ⁅a, ⁅a, y⁆⁆) ≤ commV (Subgroup.zpowers y) ⊔
       commV (Subgroup.zpowers (a * y * a⁻¹)) ⊔ commV (Subgroup.zpowers ((a * a) * y * (a * a)⁻¹)) :=
-    (G6.commV_mono (Subgroup.zpowers_le.mpr hd0J)).trans
-      ((commV_sup_le _ _).trans (sup_le_sup_right (commV_sup_le _ _) _))
+    (H13.Mat.commV_mono_mat (Subgroup.zpowers_le.mpr hd0J)).trans
+      ((Quasithin.commV_sup_le151c _ _).trans (sup_le_sup_right (Quasithin.commV_sup_le151c _ _) _))
   have c0 : Nat.card (commV (Subgroup.zpowers y)) = 4 := by rw [hz0]; exact k.data.sec.ucard
   have c1 : Nat.card (commV (Subgroup.zpowers (a * y * a⁻¹))) = 4 := by
     rw [hz1, card_commV_conjSub]; exact k.data.sec.ucard
@@ -141,16 +139,16 @@ theorem card_W_le : Nat.card (commV (Subgroup.zpowers ⁅a, ⁅a, y⁆⁆)) ≤ 
       ≤ Nat.card ↥(commV (Subgroup.zpowers y) ⊔ commV (Subgroup.zpowers (a * y * a⁻¹)) ⊔
         commV (Subgroup.zpowers ((a * a) * y * (a * a)⁻¹))) := Subgroup.card_le_of_le h1
     _ ≤ Nat.card ↥(commV (Subgroup.zpowers y) ⊔ commV (Subgroup.zpowers (a * y * a⁻¹))) *
-        Nat.card (commV (Subgroup.zpowers ((a * a) * y * (a * a)⁻¹))) := card_sup_le_mul _ _
+        Nat.card (commV (Subgroup.zpowers ((a * a) * y * (a * a)⁻¹))) := card_sup_le_mul627 _ _
     _ ≤ (Nat.card (commV (Subgroup.zpowers y)) *
           Nat.card (commV (Subgroup.zpowers (a * y * a⁻¹)))) *
         Nat.card (commV (Subgroup.zpowers ((a * a) * y * (a * a)⁻¹))) :=
-      Nat.mul_le_mul (card_sup_le_mul _ _) le_rfl
+      Nat.mul_le_mul (card_sup_le_mul627 _ _) le_rfl
     _ = 64 := by rw [c0, c1, c2]
 
 theorem y_fixes {x : V} (hx : ⁅a, ⁅a, y⁆⁆ x = x) : y x = x := by
   set d0 : MulAut V := ⁅a, ⁅a, y⁆⁆ with hd0
-  have h1 : y x * x⁻¹ ∈ commV Y := G6.mem_commV_of_mem k.hy x
+  have h1 : y x * x⁻¹ ∈ commV Y := AGLEmbeddingD2.GN.mem_commV_gen' k.hy x
   have h2 : y x * x⁻¹ ∈ commV (Subgroup.zpowers d0) := k.U_le_W h1
   have hyd : y * d0 = d0 * y := k.d0H y (k.data.yH k.hy)
   have h3 : d0 (y x * x⁻¹) = y x * x⁻¹ := by

@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.SolMaxMain
 public import CFSG.LocalAnalysis.ComponentClassification.SolMaxSigDich
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Mathlib.GroupTheory.GroupAction.Basic
 
 public section
 
@@ -27,8 +29,8 @@ theorem factorization_two_le_of_normalizer [Finite X] {Y K L : Subgroup X} (hKY 
       rw [normalizer_eq_top_iff.mpr inferInstance]
       exact mem_top _
     exact (mem_normalizer_iff_map_conj_eq.mp
-      (mem_normalizer_map_subtype' hk'))
-  have hcard := Sol78.card_sup_mul_card_inf' hKO
+      (Quasithin.H13.Ch4.E443.coe_mem_normalizer_map hk'))
+  have hcard := EvenSmallLie.UnitarySix.YamadaEnd.card_sup_mul_card_inf hKO
   have hpos : ∀ A : Subgroup X, Nat.card A ≠ 0 := fun A => Nat.card_pos.ne'
   have hinfodd : (Nat.card ↥(K ⊓ O)).factorization 2 = 0 := by
     apply Nat.factorization_eq_zero_of_not_dvd
@@ -42,7 +44,7 @@ theorem factorization_two_le_of_normalizer [Finite X] {Y K L : Subgroup X} (hKY 
   have h1 : (Nat.card ↥(K ⊔ O) * Nat.card ↥(K ⊓ O)).factorization 2 =
       (Nat.card K * Nat.card O).factorization 2 := by rw [hcard]
   rw [Nat.factorization_mul (hpos _) (hpos _), Nat.factorization_mul (hpos _) (hpos _)] at h1
-  simp only [Finsupp.add_apply] at h1
+  simp only [add_apply] at h1
   rw [hinfodd, hOz, add_zero, add_zero] at h1
   have h2 : (Nat.card L).factorization 2 ≤ (Nat.card ↥(K ⊔ O)).factorization 2 :=
     (Nat.factorization_le_iff_dvd (hpos _) (hpos _)).mpr
@@ -84,7 +86,7 @@ theorem fixedLayer_facts {u : X} (hu2 : IsPGroup 2 (zpowers u))
   have hpc := GSLit.fixedLayer_isPComponent hJC hJsub hEC hE hu2 hJq
   have hcen : centralizer ((zpowers t ⊔ zpowers u : Subgroup X) : Set X) =
       C ⊓ centralizer ((zpowers u : Subgroup X) : Set X) := by
-    rw [centralizer_sup_zpowers, centralizer_zpowers_eq', UnbalancedLayer.centralizer_zpowers_eq]
+    rw [centralizer_sup_zpowers, centralizer_zpowers', UnbalancedLayer.centralizer_zpowers_eq]
   refine ⟨hJuJ, hJuu, ⟨?_, ?_⟩, ?_⟩
   · rw [hcen]
     exact hle.trans (inf_le_inf_right _ hJC)
@@ -95,7 +97,7 @@ theorem fixedLayer_facts {u : X} (hu2 : IsPGroup 2 (zpowers u))
       have h2 : (Ju ⊔ (pPrimeCore 2 ↥J).map J.subtype).subgroupOf J = ⊤ := by
         rw [hsup]
         exact subgroupOf_self J
-      rwa [subgroupOf_sup hJuJ (map_subtype_le _), subgroupOf_map_subtype_self] at h2
+      rwa [subgroupOf_sup hJuJ (map_subtype_le _), EvenSporadicStandard.TwoFi22.DS81.Reifart.subgroupOf_map_subtype_eq] at h2
     rw [← MonoidHom.range_eq_top, MonoidHom.range_comp, range_subtype]
     have h2 := congrArg (Subgroup.map (QuotientGroup.mk' (pPrimeCore 2 ↥J))) h1
     rwa [Subgroup.map_sup, QuotientGroup.map_mk'_self, sup_bot_eq,

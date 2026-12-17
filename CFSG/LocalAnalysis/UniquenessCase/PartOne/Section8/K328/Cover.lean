@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LocalAnalysis.UniquenessCase.PartOne.Section8.K328.Leaves
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
 
 public section
 
@@ -9,23 +11,6 @@ namespace CFSG.LocalAnalysis.UniquenessCase.PartOne.Section8.K328
 open CFSG.Blueprint (LieModel)
 open CFSG.Open
 open scoped commutatorElement
-
-theorem eq_one_of_mem_center_of_pow_three {K : Type} [Group K] [Finite K]
-    (h3 : ¬ 3 ∣ Nat.card (Subgroup.center K)) {c : K} (hc : c ∈ Subgroup.center K)
-    (h : c ^ 3 = 1) : c = 1 := by
-  have h1 : orderOf (⟨c, hc⟩ : Subgroup.center K) ∣ Nat.card (Subgroup.center K) :=
-    orderOf_dvd_natCard _
-  have h2 : orderOf (⟨c, hc⟩ : Subgroup.center K) ∣ 3 := by
-    apply orderOf_dvd_of_pow_eq_one
-    apply Subtype.ext
-    simpa using h
-  have hcop : Nat.Coprime 3 (Nat.card (Subgroup.center K)) :=
-    (Nat.Prime.coprime_iff_not_dvd Nat.prime_three).2 h3
-  have h4 : orderOf (⟨c, hc⟩ : Subgroup.center K) ∣ Nat.gcd 3 (Nat.card (Subgroup.center K)) :=
-    Nat.dvd_gcd h2 h1
-  rw [Nat.Coprime.gcd_eq_one hcop] at h4
-  have h5 : (⟨c, hc⟩ : Subgroup.center K) = 1 := orderOf_eq_one_iff.1 (Nat.dvd_one.1 h4)
-  simpa using congrArg Subtype.val h5
 
 theorem commute_of_commute_mk_center {K : Type} [Group K] [Finite K]
     (h3 : ¬ 3 ∣ Nat.card (Subgroup.center K)) {x f : K} (hf : f ^ 3 = 1)
@@ -124,7 +109,7 @@ theorem pos_map_central_quotient {K : Type} [Group K] [Finite K]
       exact ⟨c, hcX, this⟩
     · rintro ⟨x, hxX, rfl⟩
       exact ⟨⟨x, hXC hxX⟩, hxX, rfl⟩
-  refine ⟨?_, Subgroup.map_mono hZX, ?_, ?_, isQuasisimple_of_mulEquiv' eX hqs, ?_, ?_⟩
+  refine ⟨?_, Subgroup.map_mono hZX, ?_, ?_, GLTheoremB.MovingAround.Lemma1314.openQuasi_of_equiv eX hqs, ?_, ?_⟩
   · rw [← hZ]
     exact (Nat.card_congr eZ.toEquiv).symm
   · rintro _ ⟨x, hxX, rfl⟩
@@ -139,11 +124,6 @@ theorem pos_map_central_quotient {K : Type} [Group K] [Finite K]
     · exact Or.inl (LieModel.of_mulEquiv f hl)
     · exact Or.inr (LieModel.of_mulEquiv f hl)
 
-theorem center_mul_mul_inv {K : Type} [Group K] {z : K} (hz : z ∈ Subgroup.center K) (g : K) :
-    z * g * z⁻¹ = g := by
-  rw [mul_inv_eq_iff_eq_mul]
-  exact (Subgroup.mem_center_iff.1 hz g).symm
-
 theorem eq_top_of_perfect_of_sup_center {K : Type} [Group K] (hK : commutator K = ⊤)
     {M : Subgroup K}
     (h : ∀ k : K, ∃ m ∈ M, ∃ z ∈ Subgroup.center K, k = m * z) : M = ⊤ := by
@@ -155,10 +135,10 @@ theorem eq_top_of_perfect_of_sup_center {K : Type} [Group K] (hK : commutator K 
     calc ⁅m₁ * z₁, m₂ * z₂⁆
         = m₁ * (z₁ * (m₂ * z₂) * z₁⁻¹) * m₁⁻¹ * (m₂ * z₂)⁻¹ := by
           simp only [commutatorElement_def]; group
-      _ = m₁ * (m₂ * z₂) * m₁⁻¹ * (m₂ * z₂)⁻¹ := by rw [center_mul_mul_inv hz₁]
+      _ = m₁ * (m₂ * z₂) * m₁⁻¹ * (m₂ * z₂)⁻¹ := by rw [central_conj_eq hz₁]
       _ = m₁ * m₂ * (z₂ * m₁⁻¹ * z₂⁻¹) * m₂⁻¹ := by group
       _ = ⁅m₁, m₂⁆ := by
-          rw [center_mul_mul_inv hz₂]
+          rw [central_conj_eq hz₂]
           simp only [commutatorElement_def]
   rw [key, commutatorElement_def]
   exact M.mul_mem (M.mul_mem (M.mul_mem hm₁ hm₂) (M.inv_mem hm₁)) (M.inv_mem hm₂)

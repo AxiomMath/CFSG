@@ -33,13 +33,6 @@ theorem card_rootsOfUnity_of_dvd_card_sub_one {F : Type*} [Field F] [Finite F] {
   obtain ⟨ζ, hζ⟩ := HasEnoughRootsOfUnity.prim (M := F) (n := n)
   exact hζ.card_rootsOfUnity
 
-theorem ringChar_ne_two_of_odd_natCard {F : Type*} [Field F] [Finite F]
-    (hF : Odd (Nat.card F)) : ringChar F ≠ 2 := fun h => by
-  have : Fintype F := Fintype.ofFinite F
-  have := FiniteField.even_card_iff_char_two.1 h
-  rw [← Nat.card_eq_fintype_card] at this
-  exact (Nat.not_even_iff_odd.2 hF) (Nat.even_iff.2 this)
-
 variable {K K₂ : Type} [Field K] [Finite K] [Field K₂] [Algebra K K₂]
 
 omit [Finite K] in
@@ -189,7 +182,7 @@ theorem conj_rootDiagUnit_of_smul_eq_neg {z : ModGL τ L} (hz : z ∈ monomialSu
   have hn : canonicalRep (coxeterSystem τ) L w * rootDiagUnit τ b *
       (canonicalRep (coxeterSystem τ) L w)⁻¹ = rootDiagUnit τ b⁻¹ :=
     ((rootDiagUnit_eq_conj_canonicalRep_iff b⁻¹ b w).2 fun v => by
-      rw [hw', rootChar_neg_eq_inv, rootChar_inv_tuple, inv_inv]).symm
+      rw [hw', ClassicalInvolution.ModelFacts.twistedE6_rootChar_neg, rootChar_inv_tuple, inv_inv]).symm
   calc h * canonicalRep (coxeterSystem τ) L w * rootDiagUnit τ b *
         (h * canonicalRep (coxeterSystem τ) L w)⁻¹ =
       h * (canonicalRep (coxeterSystem τ) L w * rootDiagUnit τ b *
@@ -363,11 +356,6 @@ theorem rootDiagUnit_mem_torusTorsion_iff (n : ℕ) (c : Fin Tag.G2.rank → Lˣ
     · change rootDiagUnit .G2 (g2PairTuple Lˣ (c g2ia, c g2ir)) = rootDiagUnit .G2 c
       rw [g2PairTuple_eq]
 
-theorem rootDiagUnit_mem_torusGroup_G2 (c : Fin Tag.G2.rank → Lˣ) :
-    rootDiagUnit .G2 c ∈ torusGroup .G2 L := by
-  obtain ⟨⟨B, hB, -⟩, hdiag⟩ := G2_F4_root_character_diagonals_inner .G2 (Or.inl rfl) L
-  exact (hdiag B hB c).2.1
-
 theorem torusTorsion_le_torusGroup (n : ℕ) : torusTorsion L n ≤ torusGroup .G2 L := by
   rintro _ ⟨st, -, rfl⟩
   exact rootDiagUnit_mem_torusGroup_G2 _
@@ -434,7 +422,7 @@ theorem torusGroup_inf_eq_torusTorsion {z : ModGL .G2 L} (hz : z ∈ monomialSub
     have hc := (rootDiagUnit_mem_torusTorsion_iff (q + 1) (g2PairTuple Lˣ st)).1 ⟨st, hst, rfl⟩
     refine ⟨rootDiagUnit_mem_torusGroup_G2 _, ?_⟩
     rw [hΓ]
-    exact ⟨torusGroup_le_adjointGroup_G2 (rootDiagUnit_mem_torusGroup_G2 _), (key _).2 hc⟩
+    exact ⟨AGLEmbedding.KFactProofs.G2Q.torusGroup_le_adjoint (rootDiagUnit_mem_torusGroup_G2 _), (key _).2 hc⟩
 
 end Torus
 
@@ -469,18 +457,6 @@ theorem not_dvd_of_sq_mul_eq_ordG2 {q I p : ℕ} (hq : 1 ≤ q) (hp : p.Prime) (
   have := Nat.le_of_dvd (by norm_num) hp12
   interval_cases p <;> first | (norm_num at hp; done) | norm_num at hp12
 
-theorem exists_sylow_le_of_not_dvd_index {G : Type*} [Group G] [Finite G] {p : ℕ}
-    [Fact p.Prime] {T : Subgroup G} (hT : ¬ p ∣ T.index) :
-    ∃ S : Sylow p G, (S : Subgroup G) ≤ T := by
-  obtain ⟨S₀⟩ : Nonempty (Sylow p T) := inferInstance
-  have hS : IsPGroup p ((S₀ : Subgroup T).map T.subtype) := S₀.isPGroup.map T.subtype
-  have hSi : ¬ p ∣ ((S₀ : Subgroup T).map T.subtype).index := by
-    rw [Subgroup.index_map_subtype]
-    exact fun h => ((Fact.out : p.Prime).dvd_mul.1 h).elim S₀.not_dvd_index hT
-  exact ⟨hS.toSylow hSi, by
-    rw [IsPGroup.toSylow_coe]
-    exact Subgroup.map_subtype_le _⟩
-
 theorem natCard_conjEntrywiseImage {τ : Tag} {L : Type} [Field L] (k : Type) [Field k]
     [Algebra k L] (g : ModGL τ L) :
     Nat.card (conjEntrywiseImage k g) = Nat.card (adjointGroup τ k) :=
@@ -489,3 +465,91 @@ theorem natCard_conjEntrywiseImage {τ : Tag} {L : Type} [Field L] (k : Type) [F
       (baseChangeGL_injective (τ := τ) (algebraMap k L)))
 
 end CFSG.RankThree.Chevalley
+
+end
+
+namespace CFSG.StandardType.G2KAuxField
+open CFSG.Blueprint
+open CFSG.Blueprint.Chevalley
+open CFSG.LieType.Chevalley
+open CFSG.LocalAnalysis.ComponentInitial.FourGroupChevalley
+open CFSG.RankThree.Chevalley (torusTorsion torusTorsion_le_torusGroup rootDiagUnit_mem_torusTorsion_iff)
+
+public lemma torusTorsion_three_diag
+    {K : Type} [Field K]
+    {z : ModGL Tag.G2 K} (hz : z ∈ torusTorsion K 3) :
+    ∃ c : Fin Tag.G2.rank → Kˣ, z = rootDiagUnit Tag.G2 c ∧ c ^ 3 = 1 := by
+  have hH : z ∈ torusGroup Tag.G2 K := torusTorsion_le_torusGroup 3 hz
+  obtain ⟨c, hc⟩ := exists_rootDiagUnit_eq_of_mem_torusGroup hH
+  refine ⟨c, hc, ?_⟩
+  rw [hc] at hz
+  exact (rootDiagUnit_mem_torusTorsion_iff 3 c).1 hz
+
+end CFSG.StandardType.G2KAuxField
+
+namespace CFSG.RankThree.PartOne.KEXC
+open CFSG.LieType.Chevalley
+
+public theorem _root_.CFSG.StandardType.GGFinModel.G5.g5_eq_one_of_commute_uSL_vSL {L : Type*} [Field L] [CharP L 2] {Y : SL2 L}
+    (hu : uSL 1 * Y = Y * uSL 1) (hv : vSL 1 * Y = Y * vSL 1) : Y = 1 := by
+  have hum := congrArg (fun g : SL2 L => (g : Matrix (Fin 2) (Fin 2) L)) hu
+  have hvm := congrArg (fun g : SL2 L => (g : Matrix (Fin 2) (Fin 2) L)) hv
+  simp only [Matrix.SpecialLinearGroup.coe_mul] at hum hvm
+  rw [coe_uSL] at hum
+  rw [coe_vSL] at hvm
+  have hscal := CFSG.RankThree.QuadraticSL2.eq_scalar_of_commute (Y : Matrix (Fin 2) (Fin 2) L)
+    hum.symm hvm.symm
+  have hdet : (Y : Matrix (Fin 2) (Fin 2) L).det = 1 := Y.2
+  have h1 : (Y : Matrix (Fin 2) (Fin 2) L) 0 0 = 1 := by
+    rw [hscal] at hdet
+    simp [Matrix.scalar_apply] at hdet
+    rcases hdet with h | h
+    · exact h
+    · rw [h]
+      exact CharTwo.neg_eq 1
+  refine Subtype.ext ?_
+  rw [hscal, h1]
+  simp
+
+end CFSG.RankThree.PartOne.KEXC
+
+namespace CFSG.StandardType
+open CFSG.Blueprint
+open CFSG.Blueprint.Chevalley
+open CFSG.LieType.Chevalley
+
+public theorem ggPA5_baseChange_normalForm
+    {τ : Tag} {K L : Type} [Field K] [Field L] [Algebra K L] [ExpChar L 2]
+    {e : ℕ} {σ : K ≃+* K} (hσ : ∀ c, σ c = c ^ 2 ^ e)
+    {g : adjointGroup τ K} {α : MulAut (adjointGroup τ K)}
+    (hαeq : α = MulAut.conj g * entrywiseAdjointAut τ σ) :
+    ∀ c : adjointGroup τ K,
+      baseChangeGL (algebraMap K L) ((α c : adjointGroup τ K) : ModGL τ K) =
+        baseChangeGL (algebraMap K L) (g : ModGL τ K) *
+        Units.map (entrywiseHom (iterateFrobenius L 2 e))
+          (baseChangeGL (algebraMap K L) (c : ModGL τ K)) *
+        (baseChangeGL (algebraMap K L) (g : ModGL τ K))⁻¹ := by
+  intro c
+  have hcomp : (algebraMap K L).comp σ.toRingHom =
+      (iterateFrobenius L 2 e).comp (algebraMap K L) := by
+    refine RingHom.ext fun x => ?_
+    rw [RingHom.comp_apply, RingHom.comp_apply]
+    change (algebraMap K L) (σ x) = (iterateFrobenius L 2 e) ((algebraMap K L) x)
+    rw [hσ, map_pow, iterateFrobenius_def]
+  have key : baseChangeGL (algebraMap K L)
+        (Units.map (entrywiseHom σ.toRingHom) (c : ModGL τ K)) =
+      Units.map (entrywiseHom (iterateFrobenius L 2 e))
+        (baseChangeGL (algebraMap K L) (c : ModGL τ K)) := by
+    rw [HardMathSupport.Curtis.NaturalModuleCensus.ExcCross.entrywise_eq_baseChangeGL,
+      HardMathSupport.Curtis.NaturalModuleCensus.ExcCross.entrywise_eq_baseChangeGL,
+      CFSG.LieType.Chevalley.baseChangeGL_baseChangeGL,
+      CFSG.LieType.Chevalley.baseChangeGL_baseChangeGL, hcomp]
+  have h1 : ((α c : adjointGroup τ K) : ModGL τ K) =
+      (g : ModGL τ K) * Units.map (entrywiseHom σ.toRingHom) (c : ModGL τ K) *
+        (g : ModGL τ K)⁻¹ := by
+    rw [hαeq]
+    simp only [MulAut.mul_apply, MulAut.conj_apply, coe_entrywiseAdjointAut, Subgroup.coe_mul,
+      Subgroup.coe_inv]
+  rw [h1, map_mul, map_mul, map_inv, key]
+
+end CFSG.StandardType

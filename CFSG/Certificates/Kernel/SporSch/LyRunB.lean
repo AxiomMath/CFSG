@@ -3,6 +3,7 @@ module
 public import CFSG.Certificates.Kernel.SporSch.LyMatLemmas
 public import CFSG.Sporadic.Schreier.LyCheckSylow
 import CFSG.Certificates.Kernel.SporSch.LyLoop
+import CFSG.Init.Prelude
 
 public section
 
@@ -75,9 +76,7 @@ theorem stepB_eq (p w S d T L H CM RM : Nat) (UG E W : Nat → Nat) (c h k cur :
         else failC)
       else cur := by
   unfold stepB
-  simp only [strictN_eqP, nIf_eqP, bAnd_eqP, Bool.and_eq_true, Nat.blt_eq, Nat.beq_eq]
-
-theorem failC_val : failC = 1099511627776 := rfl
+  simp only [strictN_eqP, nIf_eq, KC.C690.gcBA, Bool.and_eq_true, Nat.blt_eq, Nat.beq_eq]
 
 theorem fld511 (x o : Nat) : fld(x, o, nat_lit 511) ≤ 511 := Nat.and_le_right
 
@@ -89,10 +88,10 @@ theorem stepB_absorb {p w S d T L H CM RM : Nat} {UG E W : Nat → Nat} {c : Nat
   have hj := fld511 (W h) (Nat.mul 9 k)
   refine ⟨fun cur hcur => ?_, ?_⟩
   · rw [stepB_eq]
-    rw [failC_val] at hcur ⊢
+    rw [ClP.failC_eq] at hcur ⊢
     split_ifs <;> omega
   · rw [stepB_eq]
-    rw [failC_val]
+    rw [ClP.failC_eq]
     split_ifs <;> omega
 
 theorem stH_absorb {p w S d T L H CM RM : Nat} {UG E W : Nat → Nat} {kg c : Nat} (hc : c ≤ 512)
@@ -166,10 +165,10 @@ theorem runB_soundL {w S T L H CM RM ONE LV HV kg c cap nS Hh : Nat} {UG E W SO 
       exact e.symm
   have hG : stG cap = c := by
     rw [← hcap, ← hCq nS le_rfl, hCn]
-  have hF : c < failC := by rw [failC_val]; omega
+  have hF : c < failC := by rw [ClP.failC_eq]; omega
   have habs := fun l s hs => fold_absorb (fun h s => sH h s) failC
     (fun h => (stH_absorb hc512 h).1) (fun h => (stH_absorb hc512 h).2) l s hs
-  have h1F : (1 : Nat) ≤ failC := by rw [failC_val]; omega
+  have h1F : (1 : Nat) ≤ failC := by rw [ClP.failC_eq]; omega
   have hGt : ∀ t ≤ cap, stG t ≤ c ∧ stG t ≠ failC := by
     intro t ht
     have e := range_split (fun h s => sH h s) 1 ht

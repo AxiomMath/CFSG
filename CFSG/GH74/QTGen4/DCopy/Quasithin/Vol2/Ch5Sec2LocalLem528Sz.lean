@@ -84,7 +84,7 @@ theorem stmt5_2_8_Sz_of_F4
         rw [Subgroup.mem_bot, h3]
         rfl
 
-      have hOT : pCoreOf 2 (Kh ⊔ T) ≤ T := pCoreOf_two_le_of_isSylowTwoOf hS
+      have hOT : pCoreOf 2 (Kh ⊔ T) ≤ T := F53Push.pCoreOf_le_of_sylow hS
       have hKN : K ≤ Subgroup.normalizer (pCoreOf 2 (Kh ⊔ T) : Set G) :=
         hBH.trans (CFSG.LieType.BorelTits.le_normalizer_pCoreOf 2 (Kh ⊔ T))
       have hcomm : ∀ x ∈ pCoreOf 2 (Kh ⊔ T), ∀ k ∈ K, x * k = k * x := by

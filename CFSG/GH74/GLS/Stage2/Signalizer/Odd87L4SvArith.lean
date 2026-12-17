@@ -2,6 +2,7 @@ module
 
 public import CFSG.GH74.GLS.Stage2.Signalizer.Odd87L4SvEngLift
 public import CFSG.GH74.GLS.Stage2.Signalizer.Odd87CrossArith
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
 
 public section
 

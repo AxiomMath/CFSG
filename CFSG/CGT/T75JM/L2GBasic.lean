@@ -1,6 +1,7 @@
 module
 
 public import CFSG.CGT.Timmesfeld75.Config
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
 
 public section
 
@@ -38,39 +39,6 @@ theorem inter_unique {T : Subgroup G} (hT : IsWC T) {a b x : G} (hxa : x ∈ con
   rw [conjSubgroup_conjSubgroup] at h2
   simpa using h2.symm
 
-theorem mem_normalizer_conj {T : Subgroup G} {s x : G} :
-    x ∈ Subgroup.normalizer ((conjSubgroup s T : Subgroup G) : Set G) ↔
-      s⁻¹ * x * s ∈ Subgroup.normalizer (T : Set G) := by
-  rw [mem_normalizer_iff_conjSubgroup_eq, mem_normalizer_iff_conjSubgroup_eq,
-    conjSubgroup_conjSubgroup]
-  constructor
-  · intro h
-    have h2 : conjSubgroup s⁻¹ (conjSubgroup (x * s) T) = conjSubgroup s⁻¹ (conjSubgroup s T) := by
-      rw [h]
-    rw [conjSubgroup_conjSubgroup, conjSubgroup_conjSubgroup] at h2
-    simpa [mul_assoc, conjSubgroup_one] using h2
-  · intro h
-    have h2 : conjSubgroup s (conjSubgroup (s⁻¹ * x * s) T) = conjSubgroup s T := by rw [h]
-    rw [conjSubgroup_conjSubgroup] at h2
-    simpa [mul_assoc] using h2
-
-theorem mem_normalizer_inf' {K L : Subgroup G} {n : G}
-    (hK : n ∈ Subgroup.normalizer (K : Set G)) (hL : n ∈ Subgroup.normalizer (L : Set G)) :
-    n ∈ Subgroup.normalizer ((K ⊓ L : Subgroup G) : Set G) := by
-  rw [Subgroup.mem_normalizer_iff] at hK hL ⊢
-  intro x
-  simp only [Subgroup.mem_inf]
-  rw [hK x, hL x]
-
-theorem exists_ne_one_of_one_lt_card {K : Subgroup G} (h : 1 < Nat.card K) :
-    ∃ x ∈ K, x ≠ 1 := by
-  have hK : K ≠ ⊥ := by
-    rintro rfl
-    rw [Subgroup.card_bot] at h
-    omega
-  obtain ⟨⟨x, hx⟩, hx1⟩ := (Subgroup.ne_bot_iff_exists_ne_one).1 hK
-  exact ⟨x, hx, fun h' => hx1 (Subtype.ext h')⟩
-
 namespace TCtx
 
 variable {T T₁ : Subgroup G} (h : TCtx T T₁)
@@ -98,7 +66,7 @@ theorem mem_normalizer_B_iff {n : G} (hn : n ∈ Subgroup.normalizer (T : Set G)
       n ∈ Subgroup.normalizer (T₁ : Set G) := by
   constructor
   · intro hnB
-    obtain ⟨b, hb, hb1⟩ := exists_ne_one_of_one_lt_card (K := normIn T₁ T)
+    obtain ⟨b, hb, hb1⟩ := exists_ne_one_of_one_lt_card (E := normIn T₁ T)
       (by rw [h.norm2]; norm_num)
     have hb' : n * b * n⁻¹ ∈ normIn T₁ T := (Subgroup.mem_normalizer_iff.1 hnB b).1 hb
     have hbT₁ : b ∈ T₁ := (mem_normIn.1 hb).1
@@ -119,7 +87,7 @@ theorem mem_normalizer_B_iff {n : G} (hn : n ∈ Subgroup.normalizer (T : Set G)
     rw [mem_normalizer_iff_conjSubgroup_eq]
     exact heq.symm
   · intro hn1
-    exact mem_normalizer_inf' hn1 (Subgroup.le_normalizer hn)
+    exact mem_normalizer_inf_of_mem hn1 (Subgroup.le_normalizer hn)
 
 theorem mem_normalizer_A_iff {n : G} (hn : n ∈ Subgroup.normalizer (T₁ : Set G)) :
     n ∈ Subgroup.normalizer ((normIn T T₁ : Subgroup G) : Set G) ↔

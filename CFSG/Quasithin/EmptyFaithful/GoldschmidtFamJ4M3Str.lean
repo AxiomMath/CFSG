@@ -2,6 +2,8 @@ module
 
 public import CFSG.Quasithin.EmptyFaithful.GoldschmidtJ4RadM2Fam
 public import CFSG.Quasithin.EmptyFaithful.GoldschmidtFamJ4Red
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Defs
 
 public section
 
@@ -40,7 +42,7 @@ theorem X5_subset : X5 ⊆ insert basePt BV := by
       intro h
       exact hnH (mk_eq_basePt_iff.mp h)
     · intro x hx
-      have h1 := inv_conj_mem_of_mem_normalizer hn hx
+      have h1 := Asc94.conj_mem_of_normalizer hn hx
       exact V0_le_Eg' hM h1
 
 theorem exists_mem_normalizer_not_mem_Hj (hF : J4Facts) : ∃ n ∈ M3, n ∉ Hj := by
@@ -133,7 +135,7 @@ theorem card_M3 (hF : J4Facts) : Nat.card ↥M3 = 660602880 := by
   have hNV : M3 ⊓ Hj = NV := inf_comm _ _
   rw [hNV] at h
   have h2 := card_mul_relIndex Hj NV NV_le_Hj
-  rw [(idx_eq hM).1, card_Hj hF] at h2
+  rw [(idx_eq hM).1, J4Facts.cardHj hF] at h2
   rw [h]
   generalize Nat.card ↥NV = c at h2 ⊢
   omega

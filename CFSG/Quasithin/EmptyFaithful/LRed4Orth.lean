@@ -3,6 +3,7 @@ module
 public import CFSG.Quasithin.Background.P4InspOrthA8
 public import CFSG.Quasithin.Background.B4ModelsAction
 public import CFSG.Quasithin.EmptyFaithful.Vocabulary
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -164,8 +165,6 @@ end Psi
 section Orth
 
 variable {V : Type} [CommGroup V]
-
-private theorem zmod_key1 : ∀ A B F : ZMod 2, A + B + F + A + B = F := by decide
 
 private theorem zmod_key2 : ∀ A F : ZMod 2, A = A + A + F → F = 0 → A = 0 := by decide
 

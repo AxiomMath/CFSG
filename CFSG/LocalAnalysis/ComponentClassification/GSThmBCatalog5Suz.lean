@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.ComponentClassification.CatFactsL4U4OuterAct
 public import CFSG.LocalAnalysis.ComponentClassification.CatFactsL4U4InputsOuter
 public import CFSG.LocalAnalysis.ComponentClassification.GSThmBCatalog71Cover
+import CFSG.Mathlib.GroupTheory.IsPerfect
 
 public section
 
@@ -27,33 +28,6 @@ open scoped commutatorElement
 
 namespace Suz24
 
-theorem mem_center_of_commutator_mem_center {E : Type*} [Group E] [Group.IsPerfect E] {x : E}
-    (hx : ∀ e : E, ⁅x, e⁆ ∈ center E) : x ∈ center E := by
-  let ψ : E →* ↥(center E) :=
-    { toFun := fun e => ⟨⁅x, e⁆, hx e⟩
-      map_one' := by
-        apply Subtype.ext
-        simp
-      map_mul' := fun e f => by
-        apply Subtype.ext
-        have hf := Subgroup.mem_center_iff.mp (hx f) e
-        simp only [commutatorElement_def, Subgroup.coe_mul] at hf ⊢
-        calc x * (e * f) * x⁻¹ * (e * f)⁻¹ =
-            x * e * x⁻¹ * e⁻¹ * (e * (x * f * x⁻¹ * f⁻¹) * e⁻¹) := by group
-          _ = x * e * x⁻¹ * e⁻¹ * (x * f * x⁻¹ * f⁻¹) := by rw [hf]; group }
-  have hker : commutator E ≤ ψ.ker := by
-    rw [commutator_eq_closure, closure_le]
-    rintro _ ⟨u, v, rfl⟩
-    rw [SetLike.mem_coe, MonoidHom.mem_ker, map_commutatorElement,
-      commutatorElement_eq_one_iff_mul_comm]
-    exact Subtype.ext (Subgroup.mem_center_iff.mp (ψ u).2 (ψ v : E)).symm
-  rw [Subgroup.mem_center_iff]
-  intro e
-  have he : e ∈ ψ.ker := hker (by rw [Group.IsPerfect.commutator_eq_top]; exact mem_top e)
-  have h1 : ⁅x, e⁆ = 1 := congrArg Subtype.val he
-  rw [commutatorElement_eq_one_iff_mul_comm] at h1
-  exact h1.symm
-
 theorem isQuasisimple_of_surjective {E Q : Type*} [Group E] [Group Q] [Group.IsPerfect E]
     (g : E →* Q) (hg : Function.Surjective g) (hQ : IsQuasisimple Q)
     (hker : g.ker ≤ center E) : IsQuasisimple E := by
@@ -65,7 +39,7 @@ theorem isQuasisimple_of_surjective {E Q : Type*} [Group E] [Group Q] [Group.IsP
     · intro x hx
       rw [MonoidHom.mem_ker, hφ, MonoidHom.comp_apply, QuotientGroup.mk'_apply,
         QuotientGroup.eq_one_iff] at hx
-      apply mem_center_of_commutator_mem_center
+      apply mem_center_of_forall_commutator_mem_center
       intro e
       apply hker
       rw [MonoidHom.mem_ker, map_commutatorElement, commutatorElement_eq_one_iff_mul_comm]
@@ -148,7 +122,7 @@ theorem imJB_isComponent : IsComponent ((CatFactsL4U4.imJB h).subgroupOf
   have hJtF : Jt ≤ F := imJB_le_fixSub h hKa
   have hmap : Jt.map (CatFactsL4U4.kbar hKa) = JBb := CatFactsL4U4.map_kbar_imJB hKa
   have : Group.IsPerfect ↥Jt :=
-    UnbalancedGS.isPerfect_of_commutator_eq (CatFactsL4U4.imJB_commutator_eq h hKa)
+    isPerfect_of_comm_eq (CatFactsL4U4.imJB_commutator_eq h hKa)
   have hJBbq : IsQuasisimple ↥JBb :=
     (LocalAnalysis.ComponentInitial.isQuasisimple_congr (subgroupOfEquivOfLe hJBbC)).mp hcomp.1
   set g : ↥Jt →* ↥JBb := ((CatFactsL4U4.kbar hKa).comp Jt.subtype).codRestrict JBb fun x => by
@@ -214,7 +188,7 @@ theorem mem_center_iff (j : ↥(GSLit.fixedLayer h.J h.B)) :
   set g := toJhat h hKa with hg
   have hq := isQuasisimple_imJB h hKa
   have : Group.IsPerfect ↥Jt :=
-    UnbalancedGS.isPerfect_of_commutator_eq (CatFactsL4U4.imJB_commutator_eq h hKa)
+    isPerfect_of_comm_eq (CatFactsL4U4.imJB_commutator_eq h hKa)
   rw [OddQuot.mem_fusionZStar_iff]
   constructor
   · intro hc m
@@ -228,7 +202,7 @@ theorem mem_center_iff (j : ↥(GSLit.fixedLayer h.J h.B)) :
     set N : Subgroup ↥Jt := (pPrimeCore 2 ↥(GSLit.fixedLayer h.J h.B)).map g with hN
     have : N.Normal := Subgroup.Normal.map inferInstance g (toJhat_surjective h hKa)
     have hNc : N ≤ center ↥Jt := by
-      rcases LieType.CurtisTits.le_center_or_eq_top_of_isQuasisimple hq N with hc | ht
+      rcases HardMathSupport.Solomon.Coordinator.ChevQ.E6Three.shiftQs_normal_dichotomy hq N with hc | ht
       · exact hc
       · exfalso
         have hodd : Odd (Nat.card ↥Jt) := by
@@ -237,8 +211,8 @@ theorem mem_center_iff (j : ↥(GSLit.fixedLayer h.J h.B)) :
           rw [ht, Subgroup.card_top] at h1
           exact Nat.Coprime.coprime_dvd_right h1 (CFSG.pPrimeCore_coprime_card (p := 2))
             |> Nat.coprime_two_left.mp
-        exact CatFactsL4U4.OutInv.false_of_isSolvable hq (CFSG.FeitThompson.isSolvable_of_odd_natCard _ hodd)
-    apply mem_center_of_commutator_mem_center
+        exact Quasithin.H13.A5.false_of_isQuasisimple_isSolvable hq (CFSG.FeitThompson.isSolvable_of_odd_natCard _ hodd)
+    apply mem_center_of_forall_commutator_mem_center
     intro x
     obtain ⟨m, rfl⟩ := toJhat_surjective h hKa x
     rw [← map_commutatorElement]
@@ -270,7 +244,7 @@ theorem lieModel_imJB (hJ : Blueprint.LieModel (ZStarBar h.J) .PSL 3 2 2) :
     Blueprint.LieModel (↥(CatFactsL4U4.imJB h) ⧸ center ↥(CatFactsL4U4.imJB h)) .PSL 3 2 2 := by
   obtain ⟨e₁⟩ := nonempty_imJB_center_equiv h hKa
   obtain ⟨e₂⟩ := nonempty_fixedLayer_zStar_equiv h
-  exact LieType.CurtisTits.lieModel_of_mulEquiv (e₂.symm.trans e₁) hJ
+  exact Blueprint.LieModel.of_mulEquiv (e₂.symm.trans e₁) hJ
 
 end Hyp
 
@@ -283,7 +257,7 @@ theorem cfProp24c_of_center (hLe : CF24cCenterLe) (hGe : CF24cCenterGe) : CFProp
   set JB := GSLit.fixedLayer h.J h.B with hJB
   have hJBK : JB ≤ h.K := CatFactsL4U4.fixedLayer_le_K h hKa
   have hK2 : IsPGroup 2 (center (OddBar h.K)) :=
-    CatFactsL4U4.isPGroup_two_center_of_pPrimeCore_eq_bot
+    Sol78.center_isPGroup_two
       (CFSG.pPrimeCore_quotient_pPrimeCore_eq_bot 2)
   have hKs : Nonempty (OddBar h.K ⧸ center (OddBar h.K) ≃* Blueprint.NativeSporadic.Suz) :=
     hSuz.map fun e => (oddBarCenterEquiv ↥h.K).trans e

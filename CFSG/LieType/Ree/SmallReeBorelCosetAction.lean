@@ -2,6 +2,7 @@ module
 
 public import CFSG.LieType.Ree.SmallReeCenterTrivial
 public import CFSG.LieType.Ree.SmallReeCoordinateProduct
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
 
 public noncomputable section
 
@@ -38,11 +39,6 @@ theorem G2_eq_one_or_eq_longest
   change 3 ≤ Nat.card G2.relWeylRee at hle
   omega
 
-theorem subgroupOf_inf_eq {G : Type*} [Group G] (A B C : Subgroup G) :
-    (A ⊓ B).subgroupOf C = A.subgroupOf C ⊓ B.subgroupOf C := by
-  ext x
-  simp [Subgroup.mem_subgroupOf]
-
 section Coset
 
 variable
@@ -76,7 +72,7 @@ theorem canonicalRep_longest_not_mem_reeFixedBorel :
     canonicalRep (coxeterSystem G2.tag) K w₀ ∉ G2.reeFixedBorel K a := by
   intro hnB
   have hinf := reeFixedBorel_inf_map_conj (K := K) (a := a) hw₀
-  rw [map_conj_eq_of_mem_normalizer (Subgroup.le_normalizer hnB), inf_idem] at hinf
+  rw [LocalAnalysis.RankThreeTheoremC.TenThirteen.SolvNone.map_conj_eq_of_mem_normalizer_l28 (Subgroup.le_normalizer hnB), inf_idem] at hinf
   have hu : (smallReeCoord a K 1 0 0 : ModGL G2.tag K) ∈ G2.reeFixedPosUnipotent K a := by
     obtain ⟨h1, h2⟩ := Subgroup.mem_inf.1 ((bijOn_smallReeCoord (a := a) hK).1
       (Set.mem_univ ((1 : K), (0 : K), (0 : K))))
@@ -330,6 +326,25 @@ theorem small_Ree_Borel_coset_Sylow_action
     have hNV : Subgroup.normalizer ((U'.map (MulAut.conj n').toMonoidHom : Subgroup Γ) :
         Set Γ) = B'.map (MulAut.conj n').toMonoidHom := by
       rw [← Subgroup.map_normalizer_eq_of_bijective _ (MulAut.conj n').bijective, hNU']
-    rw [hNV, hNU', hB', map_conj_subgroupOf hBΓ, ← ReeTag.subgroupOf_inf_eq, hBinf]
+    rw [hNV, hNU', hB', Timmesfeld.Bridge.map_conj_subgroupOf_eq hBΓ, ← inf_subgroupOf, hBinf]
 
 end CFSG.LieType.Ree
+
+end
+
+namespace CFSG.SignalizerFunctorTheorem.CatalogBridge
+open CFSG.Blueprint
+open CFSG.Blueprint.Chevalley
+open CFSG.LieType.Chevalley
+open CFSG.LieType.Ree
+
+public theorem card_reeGamma_G2
+    {a : ℕ} {K : Type} [Field K] [Finite K] [CharP K ReeTag.G2.prime]
+    (hK : Nat.card K = 3 ^ (2 * a + 1)) :
+    Nat.card (ReeTag.G2.reeGamma K a) =
+      (3 ^ (2 * a + 1)) ^ 3 * ((3 ^ (2 * a + 1)) ^ 3 + 1) * (3 ^ (2 * a + 1) - 1) := by
+  obtain ⟨w₀, hw₀, -⟩ := weyl_longest_element ReeTag.G2.tag
+  obtain ⟨-, -, -, -, -, -, -, -, -, h, -⟩ := small_Ree_Borel_coset_Sylow_action a K hK w₀ hw₀
+  rw [h, mul_right_comm]
+
+end CFSG.SignalizerFunctorTheorem.CatalogBridge

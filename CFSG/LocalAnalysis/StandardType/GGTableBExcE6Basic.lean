@@ -2,6 +2,9 @@ module
 
 public import CFSG.LocalAnalysis.StandardType.GGTableBExcSylowCyclic
 public import CFSG.LieType.Chevalley.LangAdjointDiagonalLift
+import CFSG.Mathlib.Data.ZMod.Defs
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Mathlib.GroupTheory.Perm.Cycle.Type_2
 
 public section
 
@@ -46,7 +49,7 @@ theorem fullp_E6 {p : ℕ} (hp1 : 1 < p) (hp3 : Nat.Coprime 3 p) (a : Fin Tag.E6
     (hfullp : ∀ a : Fin τ.rank → Kˣ, (∀ i, a i ^ p = 1) → rootDiagUnit τ a ∈ torusGroup τ K)
     {ζ : Kˣ} (hζ : ζ ^ p = 1) (x : Fin τ.rank → ZMod p) : adjointGroup τ K :=
   ⟨rootDiagUnit τ fun i => ζ ^ (x i).val,
-    torusGroup_le_adjointGroup (hfullp _ fun i => by
+    LocalAnalysis.RankFourTheoremC.crossExc_torusGroup_le_adjointGroup (hfullp _ fun i => by
       rw [← pow_mul, mul_comm, pow_mul, hζ, one_pow])⟩
 
 theorem coe_torusPowEltP {p : ℕ}
@@ -71,7 +74,7 @@ theorem bijective_torusPowEltP {p : ℕ} [NeZero p]
   · funext i
     have h := congrArg (fun g : adjointGroup τ K => (g : ModGL τ K)) hxy
     simp only [coe_torusPowEltP] at h
-    exact CFSG.RankThree.Chevalley.eq_of_pow_val_eq_pow_val hζo
+    exact eq_of_pow_val_eq hζo
       (congrFun (rootDiagUnit_injective h) i)
   · obtain ⟨a, ha⟩ := exists_rootDiagUnit_eq_of_mem_torusGroup hg.1
     have hap' : rootDiagUnit τ (a ^ p) = rootDiagUnit τ 1 := by
@@ -216,3 +219,23 @@ end Five
 end TableBExc
 
 end CFSG.StandardType
+
+end
+
+namespace CFSG.StandardType.ExcToralSylow
+open CFSG.Blueprint.Chevalley
+open CFSG.LieType.Chevalley
+open CFSG.LocalAnalysis.ComponentInitial.FourGroupChevalley
+open scoped Pointwise
+variable {K : Type} [Field K]
+
+public theorem rootDiagAutHom_pow_three_mem_range_conj (a : Fin Tag.E6.rank → Kˣ) :
+    rootDiagAutHom .E6 K a ^ 3 ∈
+      (MulAut.conj : ↥(adjointGroup .E6 K) →* MulAut ↥(adjointGroup .E6 K)).range := by
+  rw [← map_pow]
+  have hmem : rootDiagUnit .E6 (a ^ 3) ∈ torusGroup .E6 K :=
+    TableBExc.rootDiagUnit_cube_mem_torusGroup_E6 a
+  exact ⟨⟨rootDiagUnit .E6 (a ^ 3), LocalAnalysis.RankFourTheoremC.crossExc_torusGroup_le_adjointGroup hmem⟩,
+    MulEquiv.ext fun g => Subtype.ext rfl⟩
+
+end CFSG.StandardType.ExcToralSylow

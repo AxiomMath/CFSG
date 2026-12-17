@@ -53,6 +53,7 @@ theorem kvMat_one {v : L2} (β : Module.Basis (Fin 22) (ZMod 2) (Wv v)) : kvMat 
   ext i j
   rw [kvMat_apply, wAct_one_eq, one_apply_eq_self, Module.Basis.repr_self, Matrix.one_apply,
     Finsupp.single_apply]
+  exact if_congr eq_comm rfl rfl
 
 theorem kvMat_mul
     {v : L2} (β : Module.Basis (Fin 22) (ZMod 2) (Wv v)) (k k' : Kstab v) :
@@ -60,7 +61,7 @@ theorem kvMat_mul
   ext i j
   rw [kvMat_apply, wAct_mul_rev, mul_apply_eq_comp, Matrix.mul_apply]
   conv_lhs => rw [← β.sum_repr (wAct v k (β i))]
-  simp only [map_sum, map_smul, Finsupp.coe_finsetSum, Finset.sum_apply, Finsupp.coe_smul,
+  simp only [map_sum, map_smul, FunLike.coe_sum, Finset.sum_apply, FunLike.coe_smul,
     Pi.smul_apply, smul_eq_mul, kvMat_apply]
 
 noncomputable def kvGL
@@ -123,7 +124,7 @@ theorem kvMat_of_conj (e : Fin 22 → Cbar) (he : ∀ i, e i ∈ Ebar)
 
 theorem natCard_Kstab_rStar :
     Nat.card (Kstab (phi0 (coordOf rStar))) = 42305421312000 :=
-  natCard_Kstab_of_short (phi0_mem_shortSet' isShortCoord_rStar)
+  natCard_Kstab_of_short (CFSG.Monster.B.Short.phi0_mem_shortSet isShortCoord_rStar)
 
 theorem finite_Kstab_rStar :
     Finite (Kstab (phi0 (coordOf rStar))) :=

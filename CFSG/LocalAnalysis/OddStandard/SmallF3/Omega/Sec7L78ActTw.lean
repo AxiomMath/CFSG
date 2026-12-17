@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec7L78Act
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec6FactDefs
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -14,31 +16,18 @@ open Subgroup
 
 variable {G : Type} [Group G]
 
-theorem sec7l78_twoRes_le (N : Subgroup G) : twoRes N ≤ N :=
-  (Subgroup.closure_le _).mpr fun _ hg => hg.1
-
-theorem sec7l78_twoRes_mono {H K : Subgroup G} (h : H ≤ K) : twoRes H ≤ twoRes K :=
-  Subgroup.closure_mono fun _ hg => ⟨h hg.1, hg.2⟩
-
 theorem sec7l78_odd_mem_twoRes {N : Subgroup G} {x : G} (hx : x ∈ N) (ho : Odd (orderOf x)) :
     x ∈ twoRes N :=
   Subgroup.subset_closure ⟨hx, ho⟩
 
 theorem sec7l78_twoRes_eq_of_le {N H : Subgroup G} (h₁ : twoRes N ≤ H) (h₂ : H ≤ N) :
     twoRes H = twoRes N := by
-  refine le_antisymm (sec7l78_twoRes_mono h₂) ((Subgroup.closure_le _).mpr fun g hg => ?_)
+  refine le_antisymm (twoRes_mono h₂) ((Subgroup.closure_le _).mpr fun g hg => ?_)
   exact sec7l78_odd_mem_twoRes (h₁ (sec7l78_odd_mem_twoRes hg.1 hg.2)) hg.2
-
-private theorem sec7l78_odd_of_pow_three {x : G} (hx : x ^ 3 = 1) : Odd (orderOf x) :=
-  Odd.of_dvd_nat (by decide : Odd 3) (orderOf_dvd_of_pow_eq_one hx)
 
 private theorem sec7l78_mem_twoRes_of_pow_three {N : Subgroup G} {x : G} (hxN : x ∈ N)
     (hx : x ^ 3 = 1) : x ∈ twoRes N :=
-  sec7l78_odd_mem_twoRes hxN (sec7l78_odd_of_pow_three hx)
-
-private theorem sec7l78_pair_even :
-    ∀ a b : Fin 5, ∑ i, (Pi.single a 1 + Pi.single b 1 : Fin 5 → ZMod 2) i = 0 := by
-  decide +kernel
+  sec7l78_odd_mem_twoRes hxN (ff_odd_orderOf_of_pow_three hx)
 
 private theorem sec7l78_add_self : ∀ v p : Fin 5 → ZMod 2, v + p + p = v := by
   decide +kernel
@@ -51,7 +40,7 @@ theorem Sec7E16Act.B_le_twoRes (h : Sec7E16Act N B φ) : B ≤ twoRes N := by
     intro a b hab
     obtain ⟨τ, hτ, w, hw, hwτ⟩ := sec7l78_gen_pair a b hab
     obtain ⟨ν, hνN, hν3, hνact⟩ := h.exists_lift3 hτ
-    have hwτ' : IsEvenVec (permVec τ w) := sec7l77_even_permVec τ hw
+    have hwτ' : IsEvenVec (permVec τ w) := permVec_even τ hw
     have hc : φ w ∈ B := h.phi_mem hw
     have hcN : φ w ∈ N := h.le hc
     have hinv : (φ w)⁻¹ = φ w :=
@@ -152,7 +141,7 @@ theorem Sec7E16Act.cent_twoRes (h : Sec7E16Act N B φ) {b : G} (hb : b ∈ B)
       (∀ w, IsEvenVec w → ν * φ w * ν⁻¹ = φ (permVec τ w)) → permVec τ v = v := by
     intro ν τ hν hact
     have h1 : ν * φ v * ν⁻¹ = φ v := by rw [hc ν hν]; group
-    exact h.inj (sec7l77_even_permVec τ hv) hv ((hact v hv).symm.trans h1)
+    exact h.inj (permVec_even τ hv) hv ((hact v hv).symm.trans h1)
   have hv0 : v = 0 :=
     hfix v hv (hfix1 ν₁ τ₁ (sec7l78_mem_twoRes_of_pow_three hν₁ hν₁3) hν₁act)
       (hfix1 ν₂ τ₂ (sec7l78_mem_twoRes_of_pow_three hν₂ hν₂3) hν₂act)
@@ -179,14 +168,14 @@ theorem Sec7E16Act.stab_lifts [Finite G] (h : Sec7E16Act N B φ) {P : Subgroup G
         show permVec σ⁻¹ v₀ = v₀
         calc permVec σ⁻¹ v₀ = permVec σ⁻¹ (permVec σ v₀) := by rw [hσ']
           _ = permVec (σ⁻¹ * σ) v₀ := sec7l77_permVec_mul _ _ _
-          _ = v₀ := by rw [inv_mul_cancel, sec7l77_permVec_one] }
+          _ = v₀ := by rw [inv_mul_cancel, permVec_one] }
   let ψ : ↥P →* Equiv.Perm (Fin 5) := h.rho.comp (Subgroup.inclusion hP.1)
   have hrange : ψ.range ≤ St := by
     rintro _ ⟨x, rfl⟩
     show permVec (h.rho (Subgroup.inclusion hP.1 x)) v₀ = v₀
     have h1 := h.rho_spec (Subgroup.inclusion hP.1 x) hv₀
     have h2 : (x : G) * φ v₀ * (x : G)⁻¹ = φ v₀ := by rw [hPb x.1 x.2]; group
-    exact h.inj (sec7l77_even_permVec _ hv₀) hv₀ (h1.symm.trans h2)
+    exact h.inj (permVec_even _ hv₀) hv₀ (h1.symm.trans h2)
   have hker : Nat.card ψ.ker ∣ 16 := by
     have hle : ψ.ker.map P.subtype ≤ B := by
       rintro _ ⟨x, hx, rfl⟩
@@ -232,7 +221,7 @@ theorem Sec7E16Act.stab_lifts [Finite G] (h : Sec7E16Act N B φ) {P : Subgroup G
       permVec τ w = w := by
     intro ν τ hact hcm
     have h1 : ν * φ w * ν⁻¹ = φ w := by rw [hcm]; group
-    exact h.inj (sec7l77_even_permVec τ hw) hw ((hact w hw).symm.trans h1)
+    exact h.inj (permVec_even τ hw) hw ((hact w hw).symm.trans h1)
   rcases hcomm w hw (hf ν₁ τ₁ hν₁act hb1) (hf ν₂ τ₂ hν₂act hb2) with h0 | h0
   · left
     rw [h0, h.phi_zero]

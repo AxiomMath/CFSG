@@ -60,7 +60,7 @@ theorem fst_conj_eq (hS : SzR2 T₁ R₂ t d) (h : SzRCoords2 T₁ R₂ t a u v 
   have hmem : x * z * x⁻¹ ∈ T₁ ⊔ R₂ := by
     have e : x * z * x⁻¹ = z * (z⁻¹ * (x * z * x⁻¹)) := by group
     rw [e]
-    exact mul_mem hz (mem_sup_right h1)
+    exact mul_mem hz (Subgroup.mem_sup_right h1)
   exact ⟨hmem, ((h.layerOne_heq hS hc ha hK z hz _ hmem).mpr h1).symm⟩
 
 theorem comm_mem_R₂_of_mem_sup (hS : SzR2 T₁ R₂ t d) (hU : SzU T₁ R₂ t d q U U₁) {x y : G}
@@ -114,7 +114,7 @@ theorem mem_sup_of_szLam_eq_zero (hS : SzR2 T₁ R₂ t d) (h : SzRCoords2 T₁ 
     apply hU.conj_t_not_mem hinv x hxU hxR
     have e : x * t * x⁻¹ = (x * t * x⁻¹ * t⁻¹) * t := by group
     rw [e]
-    exact mul_mem (mem_sup_left h1) (mem_sup_right (mem_zpowers t))
+    exact mul_mem (Subgroup.mem_sup_left h1) (Subgroup.mem_sup_right (mem_zpowers t))
   rw [← hU.inf_eq]
   exact mem_inf.mpr ⟨hx, hxR⟩
 
@@ -198,7 +198,7 @@ theorem exists_mem_T₁_conj_not_mem (hS : SzR2 T₁ R₂ t d) (h : SzRCoords2 T
       simp [h0]
     have e : w * t * w⁻¹ = (w * t * w⁻¹ * t⁻¹) * t := by group
     rw [e]
-    exact mul_mem (mem_sup_left hzR₂) (mem_sup_right (mem_zpowers t))
+    exact mul_mem (Subgroup.mem_sup_left hzR₂) (Subgroup.mem_sup_right (mem_zpowers t))
   obtain ⟨l, hl⟩ := SzStartField.exists_pow_theta_add_ne_zero ha hK
   set s₀ := (φ (w * t * w⁻¹)).1 with hs₀
   obtain ⟨t₂, ht₂, ht₂u, -⟩ := hc.surj (l * s₀) 0
@@ -212,7 +212,7 @@ theorem exists_mem_T₁_conj_not_mem (hS : SzR2 T₁ R₂ t d) (h : SzRCoords2 T
     rw [e]
     exact mul_ne_zero (pow_ne_zero _ hx1) hl
   refine ⟨t₂, ht₂, ?_, fun hDA => ?_⟩
-  · have h1 := hU.conj_sup _ (inv_mem hwU) _ (mem_sup_left ht₂)
+  · have h1 := hU.conj_sup _ (inv_mem hwU) _ (Subgroup.mem_sup_left ht₂)
     rwa [inv_inv] at h1
   · have hconj : w⁻¹ * t₂ * w ∈ T₁ := by
       have e : w⁻¹ * t₂ * w = t₂ * (t₂⁻¹ * (w⁻¹ * t₂ * w)) := by group

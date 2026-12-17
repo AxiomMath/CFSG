@@ -149,3 +149,29 @@ open CFSG.KC.Enum CFSG.KS
 end CFSG.KS.ON
 
 end
+
+namespace CFSG.KS.ONLane
+open CFSG.KS.ON
+
+public theorem addM_zero (a m : Nat) : addM a m 0 0 = m := by
+  change (m ^^^ (m &&& (0 ||| 0))) ||| (0 ^^^ (0 &&& (a ||| m))) ||| (a &&& 0) = m
+  simp
+
+end CFSG.KS.ONLane
+
+namespace CFSG.KS.ONLane
+open CFSG.KS.ON
+
+public theorem addP_zero (a m : Nat) : addP a m 0 0 = a := by
+  change (a ^^^ (a &&& (0 ||| 0))) ||| (0 ^^^ (0 &&& (a ||| m))) ||| (m &&& 0) = a
+  simp
+
+end CFSG.KS.ONLane
+
+namespace CFSG.KS.ONLane
+open CFSG.KS.ON
+
+public theorem vP_lt (c : Nat) : vP c < 2 ^ 256 :=
+  Nat.and_lt_two_pow c (by decide : mask (nat_lit 256) < 2 ^ 256)
+
+end CFSG.KS.ONLane

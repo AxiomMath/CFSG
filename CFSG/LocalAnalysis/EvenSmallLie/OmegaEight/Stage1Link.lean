@@ -480,7 +480,7 @@ theorem centralizer_le (h : AutCent L Q) (hQL : Q ≤ L) {t : G}
   rw [hCL] at hc
   have : g = q₀ * (q₀⁻¹ * g) := by group
   rw [this]
-  exact mul_mem (mem_sup_left hq₀) (mem_sup_right hc)
+  exact mul_mem (Subgroup.mem_sup_left hq₀) (Subgroup.mem_sup_right hc)
 
 end AutCent
 

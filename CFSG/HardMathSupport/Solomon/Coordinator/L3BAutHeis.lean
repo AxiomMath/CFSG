@@ -1,29 +1,18 @@
 module
 
 public import Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.Mathlib.GroupTheory.PGroup
 
 public section
 
 namespace CFSG.HardMathSupport.Solomon.Coordinator
 
-theorem isPGroup_zpowers_of_pow_three {G : Type*} [Group G] {g : G} (h : g ^ 3 = 1) :
-    IsPGroup 3 (Subgroup.zpowers g) := by
-  have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
-  rw [IsPGroup.iff_orderOf]
-  rintro ⟨x, hx⟩
-  have hx3 : x ^ 3 = 1 := by
-    obtain ⟨n, rfl⟩ := Subgroup.mem_zpowers_iff.1 hx
-    rw [← zpow_natCast, ← zpow_mul, mul_comm, zpow_mul, zpow_natCast, h, one_zpow]
-  have hd : orderOf x ∣ 3 := orderOf_dvd_of_pow_eq_one hx3
-  rcases (Nat.dvd_prime Nat.prime_three).1 hd with h1 | h1
-  · exact ⟨0, by rw [Subgroup.orderOf_mk, h1]; rfl⟩
-  · exact ⟨1, by rw [Subgroup.orderOf_mk, h1]; rfl⟩
-
 theorem isPGroup_closure_heis {G : Type*} [Group G] {X P w : G} (hw : ∀ g : G, w * g = g * w)
     (hw3 : w ^ 3 = 1) (hX3 : X ^ 3 = 1) (hP3 : P ^ 3 = 1) (hXP : X * P = w * (P * X)) :
     IsPGroup 3 (Subgroup.closure {X, P} : Subgroup G) := by
   set A : Subgroup (G) := Subgroup.zpowers w with hAdef
-  have hA : IsPGroup 3 A := isPGroup_zpowers_of_pow_three hw3
+  have hA : IsPGroup 3 A := LocalAnalysis.GLTheoremA.H301B.Co2Syl.isPGroup_zpowers_three hw3
   have hAc : ∀ (g : G), ∀ y ∈ A, g * y * g⁻¹ = y := by
     intro g y hy
     obtain ⟨n, rfl⟩ := Subgroup.mem_zpowers_iff.1 hy
@@ -45,8 +34,8 @@ theorem isPGroup_closure_heis {G : Type*} [Group G] {X P w : G} (hw : ∀ g : G,
       rw [h2] at h1
       rw [h1]
       exact hy
-  have hX3 : IsPGroup 3 (Subgroup.zpowers X) := isPGroup_zpowers_of_pow_three hX3
-  have hP3 : IsPGroup 3 (Subgroup.zpowers P) := isPGroup_zpowers_of_pow_three hP3
+  have hX3 : IsPGroup 3 (Subgroup.zpowers X) := LocalAnalysis.GLTheoremA.H301B.Co2Syl.isPGroup_zpowers_three hX3
+  have hP3 : IsPGroup 3 (Subgroup.zpowers P) := LocalAnalysis.GLTheoremA.H301B.Co2Syl.isPGroup_zpowers_three hP3
   have hB : IsPGroup 3 (A ⊔ Subgroup.zpowers X : Subgroup (G)) :=
     hA.to_sup_of_normal_left' hX3 (fun g _ => hAn g)
   have hconj1 : P⁻¹ * X * P = w * X := by

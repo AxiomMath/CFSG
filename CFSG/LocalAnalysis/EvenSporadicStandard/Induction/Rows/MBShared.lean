@@ -4,6 +4,8 @@ public import CFSG.LocalAnalysis.EvenSporadicStandard.Induction.Rows.LieOrders
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Solomon78.LocMFacts
 public import CFSG.Fischer.Classification.Recognition.PSU6
 public import CFSG.LocalAnalysis.ComponentClassification.ClassicalModelStatedBridge
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -66,16 +68,16 @@ theorem MonsterInvolutions.of_mulEquiv {Y X : Type} [Group Y] [Group X] (φ : Y 
   refine ⟨fun u v hu hv hgu hgv => ?_, fun t ht => ?_⟩
   · have hu' : orderOf (φ u) = 2 := by rw [MulEquiv.orderOf_eq]; exact hu
     have hv' : orderOf (φ v) = 2 := by rw [MulEquiv.orderOf_eq]; exact hv
-    have hc := h.conj (φ u) (φ v) hu' hv' (by rw [card_centralizer_map]; exact hgu)
-      (by rw [card_centralizer_map]; exact hgv)
+    have hc := h.conj (φ u) (φ v) hu' hv' (by rw [OddTranspositions.PartThree.card_centralizer_mulEquiv]; exact hgu)
+      (by rw [OddTranspositions.PartThree.card_centralizer_mulEquiv]; exact hgv)
     obtain ⟨c, hc⟩ := isConj_iff.1 hc
     refine isConj_iff.2 ⟨φ.symm c, φ.injective ?_⟩
     simpa using hc
   · have ht' : orderOf (φ t) = 2 := by rw [MulEquiv.orderOf_eq]; exact ht
     rcases h.small (φ t) ht' with h1 | h1
     · left
-      rwa [card_centralizer_map] at h1
+      rwa [OddTranspositions.PartThree.card_centralizer_mulEquiv] at h1
     · right
-      rwa [card_centralizer_map] at h1
+      rwa [OddTranspositions.PartThree.card_centralizer_mulEquiv] at h1
 
 end CFSG.EvenSporadicStandard.Induction.Hyp

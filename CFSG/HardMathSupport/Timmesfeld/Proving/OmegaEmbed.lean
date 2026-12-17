@@ -1,6 +1,8 @@
 module
 
 public import CFSG.ClassicalGroups.Orthogonal.Eichler
+import CFSG.Mathlib.LinearAlgebra.QuadraticForm.Basic
+import CFSG.Mathlib.LinearAlgebra.DFinsupp
 
 public section
 
@@ -22,20 +24,13 @@ theorem isoConjHom_apply (e : V ≃ₗ[K] V') (g : V ≃ₗ[K] V) (x : V') :
 
 variable {Q : QuadraticForm K V} {Q' : QuadraticForm K V'}
 
-theorem linearEquiv_one_apply' (x : V) : (1 : V ≃ₗ[K] V) x = x :=
-  rfl
-
 theorem isoConjHom_injective (e : V ≃ₗ[K] V') : Function.Injective (isoConjHom e) := by
   rw [injective_iff_map_eq_one]
   intro g hg
   refine LinearEquiv.ext fun x => ?_
   have h := congrArg (fun f : V' ≃ₗ[K] V' => f (e x)) hg
-  simp only [isoConjHom_apply, LinearEquiv.symm_apply_apply, linearEquiv_one_apply'] at h
+  simp only [isoConjHom_apply, LinearEquiv.symm_apply_apply, CFSG.linearEquiv_one_apply'] at h
   exact e.injective h
-
-theorem polar_iso (e : V ≃ₗ[K] V') (he : ∀ x, Q' (e x) = Q x) (x y : V) :
-    polar Q' (e x) (e y) = polar Q x y := by
-  simp only [polar, ← map_add, he]
 
 theorem isoConjHom_eichler (e : V ≃ₗ[K] V') (he : ∀ x, Q' (e x) = Q x) (u w : V) :
     isoConjHom e (eichler Q u w) = eichler Q' (e u) (e w) := by

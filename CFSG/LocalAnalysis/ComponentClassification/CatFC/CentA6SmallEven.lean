@@ -4,6 +4,8 @@ public import CFSG.LocalAnalysis.ComponentClassification.CatFC.CentA6SmallBasic
 public import CFSG.SignalizerFunctorTheorem.NonLocal.SpTwoTwo
 public import CFSG.LocalAnalysis.ComponentClassification.CatFC.CentA6SqEvenClassical
 public import CFSG.LocalAnalysis.ComponentClassification.CatFC.CentA6SqEvenExc
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Alternating_2
 
 public section
 
@@ -56,7 +58,7 @@ theorem a6small_even_false (hO : LieOrderFormulasInput) {S : Type} [Group S] [Fi
   have hC' := a6small_derived_iso D hDn hD hC1440
   have hD360 : Nat.card ↥D = 360 := by
     obtain ⟨e⟩ := hD
-    rw [Nat.card_congr e.toEquiv, a6sq_card]
+    rw [Nat.card_congr e.toEquiv, CatalogueSchreierAlternating.DegreeSix.card_alternating_six]
   have hfin : ∀ (k : Type) [Field k] [Finite k], Nat.card k = 2 →
       Nonempty (↥(fixedSubgroup σ) ≃* CFSG.Open.StatedSp 2 k) → False := by
     intro k _ _ hk ⟨Φ⟩
@@ -77,9 +79,9 @@ theorem a6small_even_false (hO : LieOrderFormulasInput) {S : Type} [Group S] [Fi
   · exact a6sq_even_E7_E8 hO (Or.inr rfl) hadm hm hσ hout hCa hC'
   · exact a6sq_even_twistedE6 hO hadm hm hσ hout hCa hC'
   · exact a6sq_even_trialityD4 hO hadm hm hσ hout hCa hC'
-  · exact a6sq_even_twistedB2 hadm hm hσ hout
+  · exact EvenSporadicStandard.M24Std.KForm.Mod.z2s6_even_twistedB2 hadm hm hσ hout
   · exact absurd hadm.2.2.2.1 (by norm_num)
-  · exact a6sq_even_twistedF4 hadm hm hσ hout
-  · exact a6sq_even_Tits hadm hm hσ hout
+  · exact EvenSporadicStandard.M24Std.KForm.Mod.z2s6_even_twistedF4 hadm hm hσ hout
+  · exact EvenSporadicStandard.M24Std.KForm.Mod.z2s6_even_Tits hadm hm hσ hout
 
 end CFSG.ComponentClassification.CatFC

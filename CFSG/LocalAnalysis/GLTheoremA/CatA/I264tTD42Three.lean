@@ -47,6 +47,14 @@ public import CFSG.RankThree.PartTwo.Sec4.Item4Res6ProofL364
 public import CFSG.RankThree.PartTwo.Sec4.Item4Res6ProofSeitzOther
 public import CFSG.RankThree.PartTwo.Sec4.Item4Res6ProofSeitzRest
 public import CFSG.RankThree.PartTwo.Sec4.T444.Item434RowsProofSeitzSz
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.GroupTheory.GroupAction.ConjAct
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.GroupTheory.Index_3
+import CFSG.Shared.Mathlib.GroupTheory.NoncommCoprod
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
 
 public section
 
@@ -77,7 +85,7 @@ theorem td42_three_false (hR : TD42OuterFix) {Y : Type} [Group Y] [Finite Y] {K 
   have hMAK : Nat.card (MulAut ↥K) = 3 * Nat.card ↥K := by
     rw [hKcard]
     exact ((Nat.card_congr (MulAut.congr eSK).toEquiv).symm.trans hMAS)
-  have hinj : Function.Injective (MulAut.conj : ↥K →* MulAut ↥K) := CFSG.LocalAnalysis.GLTheoremA.TD42.conj_injective hZ
+  have hinj : Function.Injective (MulAut.conj : ↥K →* MulAut ↥K) := conj_injective_of_center_bot hZ
   have hInnCard : Nat.card (CFSG.ComponentClassification.OuterAutomorphisms.inner ↥K) = Nat.card ↥K :=
     (Nat.card_congr (MonoidHom.ofInjective hinj).toEquiv).symm
   have hK3 : ∀ E W : Subgroup ↥K, IsElemAbelian 3 E → Nat.card E = 9 → ¬ 3 ∣ Nat.card W →
@@ -87,7 +95,7 @@ theorem td42_three_false (hR : TD42OuterFix) {Y : Type} [Group Y] [Finite Y] {K 
     exact CFSG.RankThree.PartTwo.Sec4.Item434D42.d4_k3_of_equiv φ hKcard hE hE9 hW hEW
   let π : Y →* MulAut ↥K := MulAut.conjNormal
   have hπker : ∀ y : Y, π y = 1 ↔ y ∈ Subgroup.centralizer (K : Set Y) := fun y =>
-    CFSG.LocalAnalysis.GLTheoremA.conjNormal_eq_one_iff y
+    conjNormal_eq_one_iff y
   have hπK : ∀ k : Y, ∀ hk : k ∈ K, π k = MulAut.conj (⟨k, hk⟩ : ↥K) := by
     intro k hk
     apply MulEquiv.ext
@@ -97,7 +105,7 @@ theorem td42_three_false (hR : TD42OuterFix) {Y : Type} [Group Y] [Finite Y] {K 
   have hπinn : ∀ k : Y, k ∈ K → π k ∈ CFSG.ComponentClassification.OuterAutomorphisms.inner ↥K :=
     fun k hk => ⟨⟨k, hk⟩, (hπK k hk).symm⟩
   have hKM : K ⊓ Subgroup.centralizer (K : Set Y) = ⊥ :=
-    CFSG.LocalAnalysis.GLTheoremA.inf_centralizer_eq_bot hZ
+    CFSG.inf_centralizer_eq_bot_of_center hZ
   have hBea : IsElemAbelian 3 B := hK.elem
   have : IsMulCommutative B := hBea.1
   have hBcomm : ∀ b1 ∈ B, ∀ b2 ∈ B, b1 * b2 = b2 * b1 := fun b1 h1 b2 h2 =>
@@ -110,7 +118,7 @@ theorem td42_three_false (hR : TD42OuterFix) {Y : Type} [Group Y] [Finite Y] {K 
     exact h
   have hMnorm : ∀ m ∈ Subgroup.centralizer (K : Set Y), m ∈ Subgroup.normalizer (T : Set Y) := by
     intro m hm
-    apply mem_normalizer_of_comm
+    apply mem_normalizer_of_commutes
     intro h hh
     exact ((Subgroup.mem_centralizer_iff.1 hm) h (hTK hh)).symm
   let f : ↥B →* MulAut ↥K := π.comp B.subtype
@@ -190,7 +198,7 @@ theorem td42_three_false (hR : TD42OuterFix) {Y : Type} [Group Y] [Finite Y] {K 
   have hE0le3 : Nat.card ↥E0 ≤ 3 := by
     by_contra hgt
     push Not at hgt
-    obtain ⟨n, hn⟩ := IsPGroup.iff_card.1 (isPGroup_of_isElemAbelian hE0ea)
+    obtain ⟨n, hn⟩ := IsPGroup.iff_card.1 (RankThreeTheoremC.isPGroup_of_openIsElemAbelian hE0ea)
     have hn2 : 2 ≤ n := by
       by_contra h2
       push Not at h2
@@ -259,7 +267,7 @@ theorem td42_three_false (hR : TD42OuterFix) {Y : Type} [Group Y] [Finite Y] {K 
     have hle : A ≤ Subgroup.normalizer (I : Set (MulAut ↥K)) := by
       rw [Subgroup.normalizer_eq_top_iff.2 (inferInstance : I.Normal)]
       exact le_top
-    have hmul := card_sup_mul_card_inf_of_le_normalizer hle
+    have hmul := GH74.GLS.Stage1.Thm3.Sec4.M.card_sup_mul_card_inf hle
     rw [hInnCard] at hmul
     have hsup : Nat.card ↥(I ⊔ A) ≤ 3 * Nat.card ↥K := by
       have h := Subgroup.card_le_card_group (H := I ⊔ A)
@@ -281,7 +289,7 @@ theorem td42_three_false (hR : TD42OuterFix) {Y : Type} [Group Y] [Finite Y] {K 
     have h2 : Nat.card ↥B = Nat.card ↥C * Nat.card ↥A := hBC
     omega
   have hAea : IsElemAbelian 3 A := ⟨isMulCommutative_of_forall A hAcomm, hAexp⟩
-  obtain ⟨n, hn⟩ := IsPGroup.iff_card.1 (isPGroup_of_isElemAbelian hAea)
+  obtain ⟨n, hn⟩ := IsPGroup.iff_card.1 (RankThreeTheoremC.isPGroup_of_openIsElemAbelian hAea)
   have hA9 : Nat.card ↥A = 9 := by
     have hn2 : n ≤ 2 := by
       by_contra h
@@ -384,7 +392,7 @@ theorem td42_three_false (hR : TD42OuterFix) {Y : Type} [Group Y] [Finite Y] {K 
   have hCcomm : ∀ c1 ∈ C, ∀ c2 ∈ C, c1 * c2 = c2 * c1 := fun c1 h1 c2 h2 =>
     hBcomm c1 ((hC_mem c1).1 h1).1 c2 ((hC_mem c2).1 h2).1
   have hCexp : ∀ c ∈ C, c ^ 3 = 1 := fun c hc => hBexp c ((hC_mem c).1 hc).1
-  have hP1comm := comm_sup_forall hFYcomm hCcomm hFYC
+  have hP1comm := comm_sup_of_comm hFYcomm hCcomm hFYC
   have hP1exp := pow3_sup_forall hFYexp hCexp hFYC
   have htFY : ∀ f ∈ FY, t * f = f * t := by
     intro f hf
@@ -393,7 +401,7 @@ theorem td42_three_false (hR : TD42OuterFix) {Y : Type} [Group Y] [Finite Y] {K 
   have htC : ∀ c ∈ C, t * c = c * t := fun c hc => hBcomm t htB c ((hC_mem c).1 hc).1
   have htP1 : ∀ p ∈ FY ⊔ C, t * p = p * t := by
     intro p hp
-    obtain ⟨f, hf, c, hc, rfl⟩ := mem_sup_exists_of_commute hFYC hp
+    obtain ⟨f, hf, c, hc, rfl⟩ := mem_sup_of_comm hFYC hp
     rw [← mul_assoc, htFY f hf, mul_assoc, htC c hc, ← mul_assoc]
   have hZcomm : ∀ z1 ∈ Subgroup.zpowers t, ∀ z2 ∈ Subgroup.zpowers t, z1 * z2 = z2 * z1 := by
     intro z1 h1 z2 h2
@@ -411,7 +419,7 @@ theorem td42_three_false (hR : TD42OuterFix) {Y : Type} [Group Y] [Finite Y] {K 
     exact (hc'.zpow_right a).eq
   let P1 : Subgroup Y := FY ⊔ C
   let P2 : Subgroup Y := P1 ⊔ Subgroup.zpowers t
-  have hP2comm : ∀ x ∈ P2, ∀ y ∈ P2, x * y = y * x := comm_sup_forall hP1comm hZcomm hPZcomm
+  have hP2comm : ∀ x ∈ P2, ∀ y ∈ P2, x * y = y * x := comm_sup_of_comm hP1comm hZcomm hPZcomm
   have hP2exp : ∀ x ∈ P2, x ^ 3 = 1 := pow3_sup_forall hP1exp hZexp hPZcomm
   have hP2ea : IsElemAbelian 3 P2 := ⟨isMulCommutative_of_forall P2 hP2comm, hP2exp⟩
   have hFYbot : FY ⊓ C = ⊥ := by
@@ -426,11 +434,11 @@ theorem td42_three_false (hR : TD42OuterFix) {Y : Type} [Group Y] [Finite Y] {K 
     rw [Subgroup.card_map_of_injective Subtype.val_injective, hFcard]
   have hCnorm : C ≤ Subgroup.normalizer (FY : Set Y) := by
     intro c hc
-    apply mem_normalizer_of_comm
+    apply mem_normalizer_of_commutes
     intro f hf
     exact (hFYC f hf c hc).symm
   have hP1card : Nat.card ↥P1 = 9 * Nat.card ↥C := by
-    have h := card_sup_mul_card_inf_of_le_normalizer hCnorm
+    have h := GH74.GLS.Stage1.Thm3.Sec4.M.card_sup_mul_card_inf hCnorm
     rw [hFYbot, Subgroup.card_bot, mul_one, hFYcard] at h
     exact h
   have hZcard : Nat.card ↥(Subgroup.zpowers t) = 3 := by
@@ -438,14 +446,14 @@ theorem td42_three_false (hR : TD42OuterFix) {Y : Type} [Group Y] [Finite Y] {K 
     exact orderOf_eq_prime ht3 htne
   have hZnorm : Subgroup.zpowers t ≤ Subgroup.normalizer (P1 : Set Y) := by
     intro z hz
-    apply mem_normalizer_of_comm
+    apply mem_normalizer_of_commutes
     intro p hp
     exact (hPZcomm p hp z hz).symm
   have hP1Z : P1 ⊓ Subgroup.zpowers t = ⊥ := by
     rw [eq_bot_iff]
     intro x hx
     obtain ⟨hxP1, hxZ⟩ := Subgroup.mem_inf.1 hx
-    obtain ⟨f, hf, c, hc, hfc⟩ := mem_sup_exists_of_commute hFYC hxP1
+    obtain ⟨f, hf, c, hc, hfc⟩ := mem_sup_of_comm hFYC hxP1
     obtain ⟨j, hj⟩ := Subgroup.mem_zpowers_iff.1 hxZ
     have hπx : π x = α ^ j := by rw [← hj, map_zpow, htπ]
     have hπx' : π x = π f := by
@@ -484,7 +492,7 @@ theorem td42_three_false (hR : TD42OuterFix) {Y : Type} [Group Y] [Finite Y] {K 
       rw [← hj, hq, zpow_mul, ht3', one_zpow]
     exact Subgroup.mem_bot.2 hxone
   have hP2card : Nat.card ↥P2 = 27 * Nat.card ↥C := by
-    have h := card_sup_mul_card_inf_of_le_normalizer hZnorm
+    have h := GH74.GLS.Stage1.Thm3.Sec4.M.card_sup_mul_card_inf hZnorm
     rw [hP1Z, Subgroup.card_bot, mul_one, hP1card, hZcard] at h
     rw [h]
     ring

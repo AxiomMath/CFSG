@@ -4,6 +4,7 @@ public import CFSG.Timmesfeld.Transvection.Sp4Radical
 public import CFSG.Timmesfeld.Transvection.Sp4Frame
 public import CFSG.Timmesfeld.Transvection.TriangleCoordsG
 public import CFSG.Timmesfeld.Transvection.CommMap
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -131,9 +132,9 @@ theorem conjSub_corrN_swap (F : Sp4Frame Δ A E D E' B) [Finite G] (hpts : Point
   have hqD : 4 ≤ Nat.card D := by rwa [S.cls.root.card_eq F.memD F.memA]
   have hcomm : ∀ x ∈ D ⊔ E', Commute h x := fun x hx => F.comm h hh x hx
   have hD : conjSub D h = D :=
-    Aux.conjSub_eq_of_commute fun d hd => hcomm d (Subgroup.mem_sup_left hd)
+    ARS.conjSub_of_forall_commute fun d hd => hcomm d (Subgroup.mem_sup_left hd)
   have hE' : conjSub E' h = E' :=
-    Aux.conjSub_eq_of_commute fun e he => hcomm e (Subgroup.mem_sup_right he)
+    ARS.conjSub_of_forall_commute fun e he => hcomm e (Subgroup.mem_sup_right he)
   have S'' := S'.conj h
   rw [hD, hE'] at S''
   have htY'' := TriangleSetting.conj_mem_sup htY' h
@@ -146,13 +147,13 @@ theorem conjSub_corrN_swap (F : Sp4Frame Δ A E D E' B) [Finite G] (hpts : Point
   have hBh : conjSub B h ≤ D ⊔ E' ⊔ B :=
     ((Subgroup.map_mono S.le_corrL_right).trans hLh.le).trans hLY
   have hYle : conjSub (D ⊔ E' ⊔ B) h ≤ D ⊔ E' ⊔ B := by
-    rw [conjSub_sup_eq_sup, conjSub_sup_eq_sup, hD, hE']
+    rw [RankThree.PartOne.D4RC.rcc_conjSub_sup, RankThree.PartOne.D4RC.rcc_conjSub_sup, hD, hE']
     exact sup_le le_sup_left hBh
   have hYeq := Subgroup.eq_of_le_of_card_ge hYle
     (Subgroup.card_map_of_injective (MulAut.conj h).injective).ge
   have hY : D ⊔ E' ⊔ B = D ⊔ E' ⊔ conjSub B h := by
     conv_lhs => rw [← hYeq]
-    rw [conjSub_sup_eq_sup, conjSub_sup_eq_sup, hD, hE']
+    rw [RankThree.PartOne.D4RC.rcc_conjSub_sup, RankThree.PartOne.D4RC.rcc_conjSub_sup, hD, hE']
   rw [← corrN_conjSub, hD, hE']
   exact (TriangleSetting.corrN_eq_of_sup_eq S' htY' S'' htY'' hqD rfl hY).symm
 
@@ -270,7 +271,7 @@ theorem commSub_spec (F : Sp4Frame Δ A E D E' B) [Finite G] (hpts : PointsDeter
     · exact fun hmZ => hZh hmZ
   have hcardX : Nat.card (commSub C h) = Nat.card A := by
     have h1 := card_range_commMap_mul hCab hCh
-    rw [hker, card_subgroupOf_of_le hZC, hcardZ, hcardC] at h1
+    rw [hker, natCard_subgroupOf_eq_natCard_of_le hZC, hcardZ, hcardC] at h1
     rw [card_commSub hCab hCh]
     exact Nat.eq_of_mul_eq_mul_right (by omega) h1
   have hXC := commSub_le hCab hCh
@@ -411,7 +412,7 @@ theorem sup_inf_corrN_eq_corrL (F : Sp4Frame Δ A E D E' B) [Finite G]
   refine Subgroup.eq_of_le_of_card_ge (sup_le (sup_le Transvection.le_corrL hDL) hXL) ?_
   have hc : Commuting (A ⊔ D) (corrN A E t ⊓ corrN D E' t') :=
     fun x hx y hy => S.commute_of_mem_corrL' htY hq (sup_le Transvection.le_corrL hDL hx) (hXL hy)
-  have h1 := card_mul_card_le_card_sup (H := A ⊔ D) (K := corrN A E t ⊓ corrN D E' t')
+  have h1 := card_mul_card_le_card_sup (A := A ⊔ D) (B := corrN A E t ⊓ corrN D E' t')
     (by rw [inf_comm]; exact F.inf_corrN_inf_sup_eq_bot hpts S htY S' htY' hq)
   have h2 : Nat.card A * Nat.card A ≤ Nat.card ↥(A ⊔ D) := by
     have := card_mul_card_le_card_sup (S.cls.inf_eq_bot S.iso F.memA F.memD F.ne_AD)

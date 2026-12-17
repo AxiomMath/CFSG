@@ -132,7 +132,7 @@ private theorem memW_lab {E : List (List ℕ)} (hE : ∀ w ∈ E, ∀ l ∈ w, l
       _ = act n (evalElt P.els s) (act n (P.wordEltList E u) p) := by rw [hwu.1]
       _ = act n (evalElt P.els s * P.wordEltList E u) p :=
           (act_mul _ _ (hΔ.2 p hp)).symm
-  rw [hu', lab_mul hlaw hΔ]
+  rw [hu', lab_mul QuasithinUnique.Ch1.SporLat.ptLab_lawful hΔ]
   exact hpt.trans hr.symm
 
 theorem memW_sound {E : List (List ℕ)} (hE : ∀ w ∈ E, ∀ l ∈ w, l < 2 + P.C.ns)

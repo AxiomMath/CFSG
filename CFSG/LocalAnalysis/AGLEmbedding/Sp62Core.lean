@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.AGLEmbedding.G28MSide
 public import CFSG.LocalAnalysis.AGLEmbedding.ReeF4DataAux
 public import CFSG.LocalAnalysis.AGLEmbedding.Sp62Key
+import CFSG.Mathlib.GroupTheory.Index
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -15,13 +17,6 @@ open scoped commutatorElement
 section Generic
 
 variable {G : Type} [Group G] [Finite G]
-
-theorem eq_bot_of_perfect_of_isPGroup {Y : Type*} [Group Y] [Finite Y] {p : ℕ} [Fact p.Prime]
-    {B : Subgroup Y} (hB : IsPGroup p B) (hBB : ⁅B, B⁆ = B) : B = ⊥ := by
-  rcases Subgroup.bot_or_nontrivial B with hbot | hnt
-  · exact hbot
-  · have : Group.IsPerfect B := Subgroup.isPerfect_iff.mpr hBB
-    exact absurd hB.isNilpotent (Group.IsPerfect.not_isNilpotent B)
 
 omit [Finite G] in
 theorem le_pCoreOf_of_barM_eq_bot {M V : Subgroup G} (hVM : V ≤ M) (hbot : barM M V = ⊥) :
@@ -88,7 +83,7 @@ theorem D1Sp62Data.pCore_eq_bot (h : D1Sp62Data P M H R V) (h84 : Asc81bEightFou
     subst this
     exact hm
   have hbot : barM M V = ⊥ :=
-    eq_bot_of_perfect_of_isPGroup (CFSG.pCore_isPGroup.to_le hVO) (barM_perfect hVM hVV)
+    ne_bot_of_commutator_eq_self (CFSG.pCore_isPGroup.to_le hVO) (AGLEmbeddingD2.McLaughlin.WeakBlockModuleData.barM_perfect hVM hVV)
   exact hVN ((le_pCoreOf_of_barM_eq_bot hVM hbot).trans h3.twoCore_M_le_glbPrimeCore)
 
 theorem D1Sp62Data.R_le_Pi (h : D1Sp62Data P M H R V) (hB3 : StmtBlockThree) {L : Subgroup G}
@@ -109,7 +104,7 @@ theorem D1Sp62Data.card_sylow (h : D1Sp62Data P M H R V) (h84 : Asc81bEightFour)
   have hXH : Subgroup.normalizer (pCoreOf 2 H : Set G) ⊓ L ≤ H := fun x hx =>
     (hKeq ▸ ⟨hL.le hx.2, hx.1⟩ : x ∈ H ⊓ M).1
   have hPLH : Nat.card PL ∣ Nat.card H :=
-    (card_barM_dvd hXM).trans (Subgroup.card_dvd_of_le hXH)
+    (LocalAnalysis.RankThreeTheoremC.card_barM_dvd hXM).trans (Subgroup.card_dvd_of_le hXH)
   have hRPL : barM M R ≤ PL := h.barM_le h84 h86 hD2 hB3 hb hL (h.R_le_Pi hB3 hL)
   have hcR : Nat.card (barM M R) = 3 ^ 4 := by
     rw [card_barM_of_isPGroup Nat.prime_three (by norm_num) h3.le_M h3.isPGroup_R, h.card_R]
@@ -164,7 +159,7 @@ theorem D1Sp62Data.relIndex_le (h : D1Sp62Data P M H R V) (h84 : Asc81bEightFour
   have hPiM : Pi ≤ M := hPiK.trans inf_le_right
   rw [barM_sup_eq hVPi hPiH hPiM, h.blockParabolic_eq h84 h86 hD2 hB3 hb hL]
   have hd : (barM M (Pi ⊓ (V ⊔ N))).relIndex (barM M Pi) ∣ (V ⊔ N).relIndex Pi := by
-    have h1 := relIndex_map_dvd (QuotientGroup.mk' (CFSG.pCore 2 ↥M))
+    have h1 := relIndex_map_dvd_of_le (QuotientGroup.mk' (CFSG.pCore 2 ↥M))
       (Subgroup.comap_mono (inf_le_left : Pi ⊓ (V ⊔ N) ≤ Pi) :
         (Pi ⊓ (V ⊔ N)).subgroupOf M ≤ Pi.subgroupOf M)
     have h2 : ((Pi ⊓ (V ⊔ N)).subgroupOf M).relIndex (Pi.subgroupOf M) =

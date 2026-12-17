@@ -3,16 +3,12 @@ module
 public import CFSG.Timmesfeld.Orders.Bang
 public import Mathlib.Algebra.Order.Star.Int
 public import Std.Tactic.BVDecide.Normalize.Prop
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.Shared.Mathlib.Analysis.Normed.Ring.Lemmas
 
 public section
 
 namespace CFSG.LocalAnalysis.GLTheoremA.K155X
-
-theorem l154_dvd_sq_sub_one (Q : ℕ) (hQ : 1 ≤ Q) : Q + 1 ∣ Q ^ 2 - 1 := by
-  have h : 1 ≤ Q ^ 2 := Nat.one_le_pow _ _ hQ
-  rw [← Int.natCast_dvd_natCast]
-  push_cast [Nat.cast_sub h]
-  exact ⟨(Q : ℤ) - 1, by ring⟩
 
 theorem l154_dvd_pow4_sub_one (Q : ℕ) (hQ : 1 ≤ Q) : Q ^ 2 + 1 ∣ Q ^ 4 - 1 := by
   have h : 1 ≤ Q ^ 4 := Nat.one_le_pow _ _ hQ
@@ -71,14 +67,6 @@ theorem l154_ree_arith_core {n m r : ℕ} (hr : r.Prime) (hr2 : r ≠ 2)
   · exact Or.inr (Or.inr (Or.inr (Or.inr (l154_dvd_pow_sub_one_gcd hrn
       (by rw [hpow]; exact hF.trans (l154_dvd_pow12_sub_one _ hQ))))))
 
-theorem l154_ne_two_of_dvd_pow_sub_one {r N : ℕ} (hN : 1 ≤ N) (hr : r ∣ 2 ^ N - 1) : r ≠ 2 := by
-  rintro rfl
-  have h1 : 1 ≤ 2 ^ N := Nat.one_le_two_pow
-  have h2 : 2 ∣ 2 ^ N - 1 + 1 := by
-    rw [Nat.sub_add_cancel h1]
-    exact dvd_pow_self 2 (by omega)
-  omega
-
 theorem l154_coprime_small {p k : ℕ} (hp : p.Prime) (hp5 : 5 ≤ p)
     (hk : k = 1 ∨ k = 2 ∨ k = 4 ∨ k = 6 ∨ k = 12) : Nat.gcd p k = 1 := by
   refine (Nat.Prime.coprime_iff_not_dvd hp).2 fun h => ?_
@@ -100,7 +88,7 @@ theorem l154_ree_arith {p m : ℕ} (hp : p.Prime) (hp5 : 5 ≤ p) (hm : 1 ≤ m)
     exact absurd hp (by norm_num)
   obtain ⟨r, hr, hrn, hprim⟩ :=
     CFSG.Timmesfeld.exists_primitive_prime_dvd_two_pow_sub_one (p * m) (by omega) h6
-  have hr2 : r ≠ 2 := l154_ne_two_of_dvd_pow_sub_one (by omega) hrn
+  have hr2 : r ≠ 2 := ne_two_of_dvd_two_pow_sub_one (by omega) hrn
   have key : ∀ k : ℕ, (k = 1 ∨ k = 2 ∨ k = 4 ∨ k = 6 ∨ k = 12) →
       r ∣ 2 ^ (Nat.gcd p k * m) - 1 → False := fun k hk h => by
     rw [l154_coprime_small hp hp5 hk, one_mul] at h

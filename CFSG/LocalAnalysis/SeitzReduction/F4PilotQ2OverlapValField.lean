@@ -168,30 +168,6 @@ section Count
 
 variable {G H : Type*} [Group G] [Group H]
 
-theorem card_centralizer_mulEquiv (ψ : G ≃* H) (x : G) :
-    Nat.card (Subgroup.centralizer ({ψ x} : Set H)) =
-      Nat.card (Subgroup.centralizer ({x} : Set G)) := by
-  have e : (Subgroup.centralizer ({x} : Set G)).map ψ.toMonoidHom =
-      Subgroup.centralizer ({ψ x} : Set H) := by
-    ext y
-    obtain ⟨y, rfl⟩ := ψ.surjective y
-    constructor
-    · rintro ⟨y', hy', hyy'⟩
-      rw [← hyy']
-      refine Subgroup.mem_centralizer_singleton_iff.2 ?_
-      change ψ y' * ψ x = ψ x * ψ y'
-      rw [← map_mul, ← map_mul, Subgroup.mem_centralizer_singleton_iff.1 hy']
-    · intro hy
-      refine ⟨y, Subgroup.mem_centralizer_singleton_iff.2 (ψ.injective ?_), rfl⟩
-      rw [map_mul, map_mul]
-      exact Subgroup.mem_centralizer_singleton_iff.1 hy
-  rw [← e, Subgroup.card_map_of_injective ψ.injective]
-
-theorem card_eq_card_ker_mul_card_range (ρ : G →* H) :
-    Nat.card G = Nat.card ρ.ker * Nat.card ρ.range := by
-  rw [Subgroup.card_eq_card_quotient_mul_card_subgroup ρ.ker,
-    Nat.card_congr (QuotientGroup.quotientKerEquivRange ρ).toEquiv, mul_comm]
-
 theorem natCard_eq_of_bijective_finset {α P : Type*} [Fintype P] [DecidableEq P]
     (S : Finset P) (f : S → α) (hf : Function.Bijective f) : Nat.card α = S.card := by
   rw [← Nat.card_congr (Equiv.ofBijective f hf), Nat.card_eq_fintype_card, Fintype.card_coe]

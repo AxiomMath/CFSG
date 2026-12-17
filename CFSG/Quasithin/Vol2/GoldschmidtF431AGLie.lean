@@ -4,6 +4,7 @@ public import CFSG.Quasithin.Vol2.GoldschmidtF431AGThm
 public import CFSG.Quasithin.Vol2.GoldschmidtF431AGTrans
 public import CFSG.Quasithin.Vol2.GoldschmidtF431Datum
 public import CFSG.Quasithin.Recognition.CertTwoLocal
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -31,25 +32,6 @@ instance normal_range_innK (hinn : (MulAut.conj : D →* MulAut D).range ≤ A.K
   ⟨fun x hx φ => by
     obtain ⟨d, rfl⟩ := hx
     exact ⟨(φ : MulAut D) d, (mul_innK_mul_inv A hinn φ d).symm⟩⟩
-
-theorem mem_autStab_iff_map_eq (φ : MulAut D) (P : Subgroup D) :
-    φ ∈ autStab P ↔ P.map φ.toMonoidHom = P := by
-  constructor
-  · intro h
-    ext x
-    constructor
-    · rintro ⟨y, hy, rfl⟩
-      exact (h y).mp hy
-    · intro hx
-      refine ⟨φ⁻¹ x, (h (φ⁻¹ x)).mpr (by simpa using hx), by simp⟩
-  · intro h x
-    conv_rhs => rw [← h]
-    constructor
-    · intro hx
-      exact ⟨x, hx, rfl⟩
-    · rintro ⟨y, hy, hyx⟩
-      have : y = x := φ.injective hyx
-      exact this ▸ hy
 
 theorem isSylowTwoOf_map_range [Finite D] {K : Type*} [Group K] (ι : D →* K)
     (hι : Function.Injective ι) {T : Subgroup D} (h : IsSylowTwoOf T ⊤) :
@@ -124,7 +106,7 @@ theorem ag_of_borelTits [Finite D] (hinj : Function.Injective (MulAut.conj : D �
     intro B hBX hNB hBne
     have hBeq : (B.comap (innK A hinn)).map (innK A hinn) = B := Subgroup.map_comap_eq_self hBX
     have hN : Subgroup.normalizer (A.TD : Set D) ≤ B.comap (innK A hinn) := fun d hd =>
-      hNB (Subgroup.mem_inf.mpr ⟨⟨d, rfl⟩, (mem_normalizer_map_iff _ hι A.TD d).mpr hd⟩)
+      hNB (Subgroup.mem_inf.mpr ⟨⟨d, rfl⟩, (map_mem_normalizer_iff _ hι A.TD d).mpr hd⟩)
     have hne : B.comap (innK A hinn) ≠ ⊤ := fun h =>
       hBne (by rw [← hBeq, h, ← MonoidHom.range_eq_map])
     rcases habove _ hN hne with h | h

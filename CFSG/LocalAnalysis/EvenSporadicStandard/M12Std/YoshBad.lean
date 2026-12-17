@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.EvenSporadicStandard.M12Std.YoshCentral
 public import CFSG.LocalAnalysis.EvenSporadicStandard.M12Std.YoshT
 public import CFSG.LocalAnalysis.EvenSporadicStandard.M12Std.YoshSylow
+import CFSG.Mathlib.Algebra.Group.Monoid
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
 
 public section
 
@@ -11,9 +13,6 @@ namespace CFSG.EvenSporadicStandard.M12Std.Yosh
 open Subgroup CFSG.Blueprint CFSG.Blueprint.NativeSporadic CFSG.GH74.M12 CFSG.GH74.M12.Hyp
 open CFSG.ComponentClassification.M12Cover CFSG.Sporadic.Schreier
 open CFSG.EvenSporadicStandard.Fin76b.AutETable
-
-theorem pow_four_eq {M : Type*} [Monoid M] (a : M) : a ^ 4 = a * a * (a * a) := by
-  rw [show (4 : ℕ) = 2 + 2 from rfl, pow_add, pow_two]
 
 @[expose] def pA : Equiv.Perm (Fin 12) :=
   List.formPerm [0, 3] * List.formPerm [2, 9] * List.formPerm [4, 10] * List.formPerm [5, 11]
@@ -24,8 +23,6 @@ theorem pow_four_eq {M : Type*} [Monoid M] (a : M) : a ^ 4 = a * a * (a * a) := 
 
 theorem pA_mem_M12 : pA ∈ NativeSporadic.M12 := Subgroup.subset_closure (by simp [pA])
 
-theorem pB_mem_M12 : pB ∈ NativeSporadic.M12 := Subgroup.subset_closure (by simp [pB])
-
 set_option maxRecDepth 100000 in
 theorem mP_eq_word :
     mP = pB⁻¹ * pA * pB * pA * pB⁻¹ * pA * pB⁻¹ * pA * pB * pA * pB⁻¹ * pA := by decide
@@ -33,7 +30,7 @@ theorem mP_eq_word :
 theorem mP_mem_M12 : mP ∈ NativeSporadic.M12 := by
   rw [mP_eq_word]
   have hA := pA_mem_M12
-  have hB := pB_mem_M12
+  have hB := CFSG.EvenSporadicStandard.M12Std.Yosh.pB_mem
   have hBi := inv_mem hB
   exact mul_mem (mul_mem (mul_mem (mul_mem (mul_mem (mul_mem (mul_mem (mul_mem (mul_mem
     (mul_mem (mul_mem hBi hA) hB) hA) hBi) hA) hBi) hA) hB) hA) hBi) hA
@@ -43,30 +40,6 @@ theorem mP_conj : mP⁻¹ * bfJ * mP⁻¹⁻¹ = u1P := by decide
 
 set_option maxRecDepth 100000 in
 theorem u1P_comm_bfJ : u1P * bfJ = bfJ * u1P := by decide
-
-theorem card_centralizer_conj {G : Type*} [Group G] (f e : G) :
-    Nat.card (centralizer ({f * e * f⁻¹} : Set G)) = Nat.card (centralizer ({e} : Set G)) := by
-  refine Nat.card_congr
-    { toFun := fun y => ⟨f⁻¹ * y * f, ?_⟩
-      invFun := fun z => ⟨f * z * f⁻¹, ?_⟩
-      left_inv := fun y => Subtype.ext (by group)
-      right_inv := fun z => Subtype.ext (by group) }
-  · have hy := mem_centralizer_iff.1 y.2 (f * e * f⁻¹) (Set.mem_singleton _)
-    rw [mem_centralizer_iff]
-    intro h hh
-    rw [Set.mem_singleton_iff] at hh
-    rw [hh]
-    calc e * (f⁻¹ * (y : G) * f) = f⁻¹ * ((f * e * f⁻¹) * (y : G)) * f := by group
-      _ = f⁻¹ * ((y : G) * (f * e * f⁻¹)) * f := by rw [hy]
-      _ = f⁻¹ * (y : G) * f * e := by group
-  · have hz := mem_centralizer_iff.1 z.2 e (Set.mem_singleton _)
-    rw [mem_centralizer_iff]
-    intro h hh
-    rw [Set.mem_singleton_iff] at hh
-    rw [hh]
-    calc f * e * f⁻¹ * (f * (z : G) * f⁻¹) = f * (e * (z : G)) * f⁻¹ := by group
-      _ = f * ((z : G) * e) * f⁻¹ := by rw [hz]
-      _ = f * (z : G) * f⁻¹ * (f * e * f⁻¹) := by group
 
 section M12Facts
 
@@ -240,7 +213,7 @@ theorem T1_pow4 {d : G} (hd : IsSwap e₀ d) (hdd : d * d = 1)
     rw [← map_pow, h2, map_one]
   · have h1 := (comm_xG_mul_iff e₀ hd).1 hx
     have h2 := hS.2.2 z (mem_tK_iff.1 hz) h1
-    rw [pow_four_eq, sq_θG_mul e₀ hd hdd, ← map_mul, ← pow_two, h2, map_one]
+    rw [kl_pow_four, sq_θG_mul e₀ hd hdd, ← map_mul, ← pow_two, h2, map_one]
 
 theorem card_T1 [Finite G] {d : G} (hd : IsSwap e₀ d) (hdd : d * d = 1)
     (hn : ∀ y ∈ TG e₀, d * y * d⁻¹ ∈ TG e₀) (hS : Spec.SwapType (swapAut hd) (uY e₀)) :
@@ -309,7 +282,7 @@ theorem no_bad_swap [Finite G] (he2 : orderOf e = 2) {d : G} (hd : IsSwap e₀ d
     exact ⟨swapAut hd z, swap_preserves_tK (swapAut hd) (swapAut_e e₀ he2 hd) (swapAut_c e₀ hd)
       (swapAut_s e₀ hd hds) (swapAut_inv e₀ hd hdd) hz, rfl⟩
   have hCcard : Nat.card (centralizer ({xG e₀} : Set G)) = 2 ^ 7 * 1485 := by
-    rw [← hf, card_centralizer_conj, card_cent_e e₀]
+    rw [← hf, natCard_centralizer_conj, card_cent_e e₀]
   have hT1le : T1 e₀ hdd hn ≤ centralizer ({xG e₀} : Set G) := inf_le_right
   have hQle := QG_le_centralizer e₀ hf
   obtain ⟨t₀, ht₀, h8⟩ := exists_order_eight

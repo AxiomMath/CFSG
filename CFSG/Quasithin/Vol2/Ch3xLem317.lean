@@ -8,6 +8,9 @@ public import CFSG.Quasithin.Background.C1GNNotation
 public import CFSG.Quasithin.Background.C1PackSolvBasic
 public import CFSG.Quasithin.EmptyFaithful.S151Statements
 public import CFSG.Quasithin.Background.A4Reduced
+import CFSG.Shared.LocalAnalysis.QuasithinUnique.Defs
+import CFSG.Shared.LocalAnalysis.QuasithinUnique.QTKECore
+import CFSG.Shared.Quasithin.Background.A4Defs
 
 public section
 
@@ -36,11 +39,6 @@ theorem isSylowTwoOf_sup_of_le {K S R H : Subgroup G}
   have hd' : 2 ∣ (R ⊓ K).relIndex K := by rw [h2]; exact hd
   exact hd'.trans h1
 
-omit [Finite G] in
-private theorem ch3x_omegaOneCenter_le_center (T : Subgroup G) :
-    quasithinOmegaOneCenter T ≤ T ⊓ Subgroup.centralizer (T : Set G) :=
-  (Subgroup.closure_le _).mpr fun _ hz => hz.1
-
 theorem as317Sylow_of_isSolvable (hK : quasithinIsQTKECat G) (hT : quasithinIsSylowTwo T)
     (h : Hyp315 T M M₀ H V) (hJ : thompsonJ T ≤ pCoreOf 2 M₀)
     (hJn : ¬ H ≤ Subgroup.normalizer (thompsonJ T : Set G))
@@ -60,7 +58,7 @@ theorem as317Sylow_of_isSolvable (hK : quasithinIsQTKECat G) (hT : quasithinIsSy
     intro hHC
     apply hZ
     intro z hz
-    have hz' := ch3x_omegaOneCenter_le_center T hz
+    have hz' := SzF53B2.B2Base.zb_le_S T hz
     refine ⟨hTH hz'.1, Subgroup.mem_centralizer_iff.mpr fun x hx => ?_⟩
     exact ((Subgroup.mem_centralizer_iff.mp (hHC hx) z (le_conjClosure _ _ hz))).symm
   have hcent : T ⊓ Subgroup.centralizer (VZ T H : Set G) = pCoreOf 2 H :=
@@ -70,12 +68,12 @@ theorem as317Sylow_of_isSolvable (hK : quasithinIsQTKECat G) (hT : quasithinIsSy
     have h1 : thompsonJ T ≤ pCoreOf 2 H :=
       hcent ▸ le_inf (B6.thompsonJ_le T) hle
     have h2 : thompsonJ (pCoreOf 2 H) = thompsonJ T :=
-      B6.thompsonJ_eq_of_le h1 (B6.pCoreOf_two_le_of_isSylowTwoOf hsyl)
+      GammaExtra.thompsonJ_eq_of_le h1 (pCoreOf_le_of_isSylowTwoOf hsyl)
     apply hJn
     rw [← h2]
     exact (le_normalizer_pCoreOf 2 H).trans (normalizer_le_normalizer_thompsonJ _)
   have hSQT : ∀ p : ℕ, p.Prime → p ≠ 2 → CFSG.Open.pRank p H ≤ 2 := fun p hp hp2 =>
-    EmptyFaithfulMultiple.pRank_le_two_of_pCoreOf_ne_bot_cat hK hinH.2 hp hp2
+    pRank_le_two_of_pCoreOf_ne_bot hK hinH.2 hp hp2
   obtain ⟨-, -, hS, -⟩ := E2_3_two_of_isSolvable hU.2.2.1 hmin hsolv hSQT hU hJU
   have hRT : pCoreOf 2 M₀ ≤ T := h.pCoreOf_le_T
   have hVT : V ≤ T := (A4.le_pCoreOf_of_isTwoReducedIn h.reduced).trans hRT
@@ -85,7 +83,7 @@ theorem as317Sylow_of_isSolvable (hK : quasithinIsQTKECat G) (hT : quasithinIsSy
     exact C1GN.baum_le _
   have hfin := isSylowTwoOf_sup_of_le (K := twoResidual H) (S := baum T) (R := pCoreOf 2 M₀)
     (H := H) (le_normalizer_twoResidual H) hSR (hRT.trans hTH) (pCoreOf_isPGroup 2 M₀) hS
-  rwa [F6.twoResidual_eq_oTwoUpper] at hfin
+  rwa [H13.twoResidual_eq_oTwoUpper_bridge] at hfin
 
 theorem isSolvable_of_not_le_centerOf {N : Subgroup G} (hT : quasithinIsSylowTwo T)
     (hinH : InH T H) (hchar : CharTwo H) (hmin : MinParabolic H T N)
@@ -99,7 +97,7 @@ theorem isSolvable_of_not_le_centerOf {N : Subgroup G} (hT : quasithinIsSylowTwo
     intro hHC
     apply hZ
     intro z hz
-    have hz' := ch3x_omegaOneCenter_le_center T hz
+    have hz' := SzF53B2.B2Base.zb_le_S T hz
     refine ⟨hTH hz'.1, Subgroup.mem_centralizer_iff.mpr fun x hx => ?_⟩
     exact ((Subgroup.mem_centralizer_iff.mp (hHC hx) z (le_conjClosure _ _ hz))).symm
   exact C1Pack.isSolvable_of_perfectCore_le hmin hU hHU (h1413 _ hU)

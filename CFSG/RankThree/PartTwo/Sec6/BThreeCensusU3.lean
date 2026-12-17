@@ -3,6 +3,9 @@ module
 public import CFSG.RankThree.PartTwo.Sec6.BThreeCensusSL3
 public import CFSG.RankThree.PartTwo.KFacts.K72L3Unitary
 import CFSG.RankThree.PartTwo.KFacts.K71IdentSU3
+import CFSG.Mathlib.Algebra.CharP.Invertible
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Shared.ClassicalGroups.UnitaryFlag.GroupData
 
 public section
 
@@ -13,12 +16,6 @@ open CFSG.LocalAnalysis.ComponentInitial Matrix
 open CFSG.LocalAnalysis.ComponentInitial.UnitaryHigher (glAut coe_glAut)
 
 variable {p f : ℕ} {K : Type} [Field K]
-
-theorem pow_three_eq_one_of_mem_unitaryScalars {h : UnitaryFieldData p f K}
-    {z : unitarySU p f K 3} (hz : z ∈ unitaryScalars h 3) : z ^ 3 = 1 := by
-  obtain ⟨c, -, hc3, hzc⟩ := hz
-  apply Subtype.ext
-  rw [Subgroup.coe_pow, hzc, ← map_pow, hc3, map_one, Subgroup.coe_one]
 
 theorem coprime_card_unitaryScalars [Finite K] (h : UnitaryFieldData p f K) {m : ℕ}
     (hm : ¬ 3 ∣ m) : Nat.Coprime (Nat.card (unitaryScalars h 3)) m := by
@@ -85,7 +82,7 @@ theorem eq_bot_of_le_of_isSubnormal_su3 [Finite K] (h : UnitaryFieldData p f K)
       rw [hb] at this
       exact this
     rw [← MonoidHom.mem_ker, ker_unitaryProj] at hv1
-    exact eq_one_of_pow_three_of_not_three_dvd h3 hv (pow_three_eq_one_of_mem_unitaryScalars hv1)
+    exact eq_one_of_pow_three_eq_one_of_mem h3 hv (pow_three_eq_one_of_mem_unitaryScalars hv1)
   · exfalso
     have hc : unitaryProj h 3 (cycThreeSU h) ∈ V₁.map (unitaryProj h 3) := ht ▸ Subgroup.mem_top _
     obtain ⟨v₁, hv₁, hv₁t⟩ := hc
@@ -102,7 +99,7 @@ theorem eq_bot_of_le_of_isSubnormal_su3 [Finite K] (h : UnitaryFieldData p f K)
     have hv3 : v ^ 3 = 1 := by
       rw [hvz, hcomm.mul_pow, cycThreeSU_pow_three, pow_three_eq_one_of_mem_unitaryScalars hzs,
         one_mul]
-    have hv1 := eq_one_of_pow_three_of_not_three_dvd h3 hv hv3
+    have hv1 := eq_one_of_pow_three_eq_one_of_mem h3 hv hv3
     apply cycThreeSU_not_mem_unitaryScalars h
     have : cycThreeSU h = z⁻¹ := by
       rw [eq_inv_iff_mul_eq_one, ← hvz, hv1]
@@ -114,7 +111,7 @@ theorem eq_bot_of_isPerfect_su3_two [Finite K] (h : UnitaryFieldData p f K) (hq 
     V = ⊥ := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   have hcard : Nat.card (unitarySU p f K 3) = 216 := by
-    rw [card_unitarySU_three h, hq]
+    rw [GH74.GLS.Stage2.Signalizer.Odd87.card_unitarySU_three h, hq]
     norm_num
   have hdvd : Nat.card V ∣ 2 ^ 3 := by
     have h1 : Nat.card V ∣ 2 ^ 3 * 3 ^ 3 := by
@@ -126,7 +123,7 @@ theorem eq_bot_of_isPerfect_su3_two [Finite K] (h : UnitaryFieldData p f K) (hq 
   have : Finite V := Subtype.finite
   have : Group.IsNilpotent V := hp.isNilpotent
   have : Group.IsSolvable V := inferInstance
-  exact eq_bot_of_isPerfect_of_isSolvable hVp this
+  exact Sec11.KS11Lie4Proof.eq_bot_of_isPerfect_of_isSolvable hVp this
 
 theorem unitaryProj_apply (h : UnitaryFieldData p f K) (g : unitarySU p f K 3) :
     unitaryProj h 3 g = (g : unitaryPSU h 3) := rfl
@@ -582,7 +579,7 @@ theorem threePrimeB3_projSU_three_galoisField
         (le_trans (Fact.out : p.Prime).two_le (Nat.le_self_pow (by omega) p))
     have hcard : Nat.card (projSU 3 p e) ∣ 216 := by
       have h216 : Nat.card (unitarySU p e (GaloisField p (2 * e)) 3) = 216 := by
-        rw [card_unitarySU_three h, hq]
+        rw [GH74.GLS.Stage2.Signalizer.Odd87.card_unitarySU_three h, hq]
         norm_num
       rw [← Nat.card_congr φ.toEquiv, ← h216]
       exact Subgroup.card_quotient_dvd_card _
@@ -607,7 +604,7 @@ theorem threePrimeB3_statedSU_three_all
         (le_trans (Fact.out : p.Prime).two_le (Nat.le_self_pow (by omega) p))
     have hcard : Nat.card (CFSG.Assembly.LowTwoRank.StatedSU 3 (p ^ n) K) = 216 := by
       rw [show CFSG.Assembly.LowTwoRank.StatedSU 3 (p ^ n) K = unitarySU p n K 3 from rfl,
-        card_unitarySU_three h, hq]
+        GH74.GLS.Stage2.Signalizer.Odd87.card_unitarySU_three h, hq]
       norm_num
     have : Finite (CFSG.Assembly.LowTwoRank.StatedSU 3 (p ^ n) K) :=
       Nat.finite_of_card_ne_zero (by rw [hcard]; norm_num)

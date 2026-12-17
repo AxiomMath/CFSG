@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Quasithin.Background.C41PfKG
+import CFSG.Mathlib.GroupTheory.Solvable
 
 public section
 
@@ -64,7 +65,7 @@ theorem exists_commutator_eq {L : Subgroup Q} (hL : ⁅L, L⁆ = L) (hL1 : L ≠
   have hLsol : Group.IsSolvable ↥L :=
     Group.isSolvable_of_isSolvable_injective (f := Subgroup.inclusion hLR)
       (Subgroup.inclusion_injective hLR)
-  exact hL1 (C41Pf.eq_bot_of_perfect_of_isSolvable hL hLsol)
+  exact hL1 (AGLEmbedding.eq_bot_of_commutator_eq_of_isSolvable hL hLsol)
 
 omit [Finite Q] in
 theorem le_generalizedFitting_of_isComponent {K : Subgroup Q} (hK : CFSG.IsComponent K) :

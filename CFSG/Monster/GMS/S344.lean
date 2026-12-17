@@ -5,6 +5,9 @@ public import CFSG.Monster.GMS.Facts.LeechCosets
 public import CFSG.Monster.GMS.S31Three
 public import CFSG.Monster.GMS.S33
 import CFSG.Monster.GMS.NotConj
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.Algebra.Ring.Parity
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -20,10 +23,10 @@ private theorem isConj_mul_of_not_mem_leechQ
     (hw : IsConj z₀ w) (hx : x ∈ Subgroup.centralizer ({w} : Set G)) (hxA : IsConj a x)
     (hxQ : x ∉ leechQ w) : IsConj z₀ (x * w) := by
   have hxw : x * w = w * x := Subgroup.mem_centralizer_singleton_iff.mp hx
-  have hx2 : orderOf x = 2 := (orderOf_eq_of_isConj hxA).symm.trans hG.1.1
-  have hw2 : orderOf w = 2 := (orderOf_eq_of_isConj hw).symm.trans hG.2.1
-  have hxx : x * x = 1 := mul_self_eq_one_of_orderOf hx2
-  have hww : w * w = 1 := mul_self_eq_one_of_orderOf hw2
+  have hx2 : orderOf x = 2 := (EvenSporadicStandard.HNRecog.Section3.orderOf_eq_of_isConj_five hxA).symm.trans hG.1.1
+  have hw2 : orderOf w = 2 := (EvenSporadicStandard.HNRecog.Section3.orderOf_eq_of_isConj_five hw).symm.trans hG.2.1
+  have hxx : x * x = 1 := mul_self_of_orderOf_eq_two hx2
+  have hww : w * w = 1 := mul_self_of_orderOf_eq_two hw2
   have hprod : (x * w) * (x * w) = 1 := by
     calc (x * w) * (x * w) = x * (w * x) * w := by group
       _ = x * (x * w) * w := by rw [hxw]
@@ -40,7 +43,7 @@ private theorem isConj_mul_of_not_mem_leechQ
     calc x * w * x = x * (w * x) := by rw [mul_assoc]
       _ = x * (x * w) := by rw [hxw]
   rcases isConj_or_isConj_of_mem_centralizer hSLS hTV hL hG hxA hC
-      (orderOf_eq_two_of_mul_self hprod hne) with h | h
+      (orderOf_eq_two' hprod hne) with h | h
   · exact absurd (mem_leechQ_of_isConj_mul hSLS hTV hL hG hxA hw hxw h) hxQ
   · exact h
 
@@ -120,7 +123,7 @@ theorem s344_exists
   obtain ⟨e, heE, he1, heA⟩ := s33 hSLS hTV hL hG hT4 E hE8 hE2
   have heQ : e ∈ leechQ w := hXQ (hEX heE)
   have hew : e ≠ w := fun h => hwE (h ▸ heE)
-  have he2 : orderOf e = 2 := orderOf_eq_two_of_mul_self (hE2 e heE) he1
+  have he2 : orderOf e = 2 := orderOf_eq_two' (hE2 e heE) he1
   have heB : IsConj z₀ e := by
     rcases orderOf_eq_two_mem_leechQ hSLS hTV hL hG hw heQ he2 with h | h | h
     · exact absurd h hew
@@ -151,7 +154,7 @@ theorem s345
     rw [this]
     exact Subgroup.mul_mem _ hy (Subgroup.inv_mem _ hxy)
   obtain ⟨g, hg, hgx⟩ := isConj_of_not_mem_leechQ hSLS hTV hL hG hw hx hyC hxQ hyQ hxA hyA
-  have hx2 : orderOf x = 2 := (orderOf_eq_of_isConj hxA).symm.trans hG.1.1
+  have hx2 : orderOf x = 2 := (EvenSporadicStandard.HNRecog.Section3.orderOf_eq_of_isConj_five hxA).symm.trans hG.1.1
   have h35 : Nat.card ↥(Subgroup.centralizer ({w} : Set G) ⊓
       Subgroup.centralizer ({x} : Set G)) = 2 ^ 38 * 3 ^ 5 * 5 ^ 2 * 7 := by
     rw [card_centralizer_inf_of_not_mem_leechQ hSLS hTV hL hG hw hx hxQ hxA]
@@ -175,11 +178,6 @@ private theorem eq_one_of_odd_orderOf {w t : G} (ht : t ∈ leechQ w) (hodd : Od
     have : Even (orderOf t) := ⟨2 ^ k, by rw [hk, pow_succ]; ring⟩
     exact (Nat.not_even_iff_odd.mpr hodd) this
 
-private theorem pow_eq_self_of_mul_self_eq_one {y : G} (hy : y * y = 1) {m : ℕ} (hm : Odd m) :
-    y ^ m = y := by
-  obtain ⟨k, rfl⟩ := hm
-  rw [pow_succ, pow_mul, pow_two, hy, one_pow, one_mul]
-
 theorem s346
     [Finite G] (hSLS : SLSStatement d₀) (hTV : TableVIn G) (hL : LeechStatement)
     (hLC : LeechCosetStatement) {a z₀ : G} (hG : GMSF1Type d₀ a z₀) {w x y x' y' : G}
@@ -195,19 +193,19 @@ theorem s346
   have hMn : ∀ g ∈ C, ∀ q ∈ leechQ w, g * q * g⁻¹ ∈ leechQ w := fun g hg q hq =>
     conj_mem_leechQ hg hq
   have hMw : ∀ g ∈ C, g * w = w * g := fun g hg => Subgroup.mem_centralizer_singleton_iff.mp hg
-  have hx2 : x * x = 1 := mul_self_eq_one_of_orderOf ((orderOf_eq_of_isConj hxA).symm.trans hG.1.1)
-  have hy2 : y * y = 1 := mul_self_eq_one_of_orderOf ((orderOf_eq_of_isConj hyA).symm.trans hG.1.1)
+  have hx2 : x * x = 1 := mul_self_of_orderOf_eq_two ((EvenSporadicStandard.HNRecog.Section3.orderOf_eq_of_isConj_five hxA).symm.trans hG.1.1)
+  have hy2 : y * y = 1 := mul_self_of_orderOf_eq_two ((EvenSporadicStandard.HNRecog.Section3.orderOf_eq_of_isConj_five hyA).symm.trans hG.1.1)
   have hx'2 : x' * x' = 1 :=
-    mul_self_eq_one_of_orderOf ((orderOf_eq_of_isConj hx'A).symm.trans hG.1.1)
+    mul_self_of_orderOf_eq_two ((EvenSporadicStandard.HNRecog.Section3.orderOf_eq_of_isConj_five hx'A).symm.trans hG.1.1)
   have hy'2 : y' * y' = 1 :=
-    mul_self_eq_one_of_orderOf ((orderOf_eq_of_isConj hy'A).symm.trans hG.1.1)
+    mul_self_of_orderOf_eq_two ((EvenSporadicStandard.HNRecog.Section3.orderOf_eq_of_isConj_five hy'A).symm.trans hG.1.1)
   have hxQ : x ∉ leechQ w := by
     intro hxQ
     have hgh : y⁻¹ * (x * y) ∈ leechQ w := by
       have := hMn y⁻¹ (C.inv_mem hy) x hxQ
       simpa [mul_assoc] using this
     have h1 := inv_pow_mul_pow_mem_of_conj_mem hMn hy hgh (orderOf (x * y))
-    rw [pow_orderOf_eq_one, mul_one, pow_eq_self_of_mul_self_eq_one hy2 hodd] at h1
+    rw [pow_orderOf_eq_one, mul_one, pow_odd_of_mul_self hy2 hodd] at h1
     have hyQ : y ∈ leechQ w := by simpa using Subgroup.inv_mem _ h1
     have hxy1 := eq_one_of_odd_orderOf (Subgroup.mul_mem _ hxQ hyQ) hodd
     exact hxy (inv_eq_of_mul_eq_one_right hxy1 ▸ (inv_eq_of_mul_eq_one_right hx2).symm)
@@ -237,7 +235,7 @@ theorem s346
     rw [hy₂, ← hq₁x]
     group
   have hm : Odd (orderOf (x' * y₂)) := by
-    rw [hd, orderOf_conj_eq]
+    rw [hd, orderOf_conj_aux]
     exact hodd
   have hdC : x' * y₂ ∈ C := C.mul_mem hx' hy₂C
   have huC : x' * y' ∈ C := C.mul_mem hx' hy'
@@ -292,7 +290,7 @@ theorem s346_frattini
   obtain ⟨q, hq, hqx, hqy⟩ := s346 hSLS hTV hL hLC hG hw hx hy (hconj x hx) (hconj y hy) hxA hyA
     (hxA.trans (isConj_iff.mpr ⟨g, rfl⟩)) (hyA.trans (isConj_iff.mpr ⟨g, rfl⟩)) hxy hgx hgy hodd
     (by
-      rw [show g * x * g⁻¹ * (g * y * g⁻¹) = g * (x * y) * g⁻¹ by group, orderOf_conj_eq]
+      rw [show g * x * g⁻¹ * (g * y * g⁻¹) = g * (x * y) * g⁻¹ by group, orderOf_conj_aux]
       exact hodd)
   have hcent : ∀ t : G, q * t * q⁻¹ = g * t * g⁻¹ →
       q⁻¹ * g ∈ Subgroup.centralizer ({t} : Set G) := by

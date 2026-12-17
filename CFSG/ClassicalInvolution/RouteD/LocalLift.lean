@@ -139,20 +139,6 @@ theorem commutator_B23_eq [Finite F] (h4 : 4 ≤ Nat.card F) : ⁅B23 F, B23 F�
     (k := 2) (i := 1) (by omega))
   exact Subgroup.isPerfect_iff.mp (CFSG.ClassicalInvolution.isPerfect_of_equiv_sl2 h4 e.symm)
 
-theorem linearBlockStandardPair_le_sup' {X : Type} [Group X] {W U V : Subgroup X}
-    (h : LinearBlockStandardPair F W U V) : W ≤ U ⊔ V := by
-  obtain ⟨θ, c, hrange, -, hcases⟩ := h
-  have hB : (B12 F).map (MulAut.conj c⁻¹).toMonoidHom ⊔ (B23 F).map (MulAut.conj c⁻¹).toMonoidHom =
-      ⊤ := by
-    rw [← Subgroup.map_sup, CFSG.ClassicalInvolution.Models.B12_sup_B23]
-    exact Subgroup.map_top_of_surjective _ (MulEquiv.surjective _)
-  have hW : W = ((B12 F).map (MulAut.conj c⁻¹).toMonoidHom).map θ ⊔
-      ((B23 F).map (MulAut.conj c⁻¹).toMonoidHom).map θ := by
-    rw [← hrange, MonoidHom.range_eq_map, ← hB, Subgroup.map_sup]
-  rcases hcases with ⟨h1, h2⟩ | ⟨h1, h2⟩
-  · rw [hW, h1, h2]
-  · rw [hW, h1, h2, sup_comm]
-
 theorem linearBlockStandardPair_lift [Finite F] (h4 : 4 ≤ Nat.card F) (hF : OddCoverSL3 F)
     {Y : Type} [Group Y] [Finite Y] {O : Subgroup Y} [O.Normal] (hOc : O ≤ Subgroup.center Y)
     (hOodd : Odd (Nat.card O)) {A B : Subgroup Y} (hA : A ≤ ⁅A, A⁆) (hB : B ≤ ⁅B, B⁆)

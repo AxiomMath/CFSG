@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.ProperTwoGeneratedCore.Lemma37.TwoANine.InductionSylow
 public import CFSG.LocalAnalysis.ProperTwoGeneratedCore.Lemma37.TwoANine.Isolated
 public import CFSG.LocalAnalysis.ProperTwoGeneratedCore.Lemma37.TwoANine.IsolatedSubgroup
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -21,13 +23,6 @@ structure MinimalCounterexample (X : Type) [Group X] [Finite X] (S : Sylow 2 X) 
   exists_conj : ∃ g : X, g⁻¹ * t * g ∈ (S : Subgroup X) ∧ g⁻¹ * t * g ≠ t
   oddCore_eq_bot : CFSG.pPrimeCore 2 X = ⊥
   isolatedFor : ∀ H : Subgroup X, H ≠ ⊤ → IsolatedFor H
-
-theorem oddCore_eq_pPrimeCore_two (G : Type*) [Group G] :
-    CFSG.oddCore G = CFSG.pPrimeCore 2 G := by
-  unfold CFSG.oddCore CFSG.pPrimeCore
-  congr 1
-  ext K
-  simp only [Set.mem_ofPred_eq, Nat.coprime_two_left]
 
 namespace MinimalCounterexample
 
@@ -80,7 +75,7 @@ theorem zStar :
   obtain ⟨h1, h2⟩ := CFSG.Adapters.glauberman_zStar (S.subtype hSH) ⟨t', ht'.1⟩
     (Subgroup.mem_center_iff.mpr fun s => Subtype.ext (ht'.2.2 s s.2))
     (by rw [Subgroup.orderOf_mk, ht'.2.1]) (hX.isolated_subtype hSH hcov hH)
-  rw [oddCore_eq_pPrimeCore_two] at h1
+  rw [ComponentClassification.BMCase.gmat_oddCore_eq_pPrimeCore_two] at h1
   refine ⟨fun g => ?_, fun g => ?_⟩
   · obtain ⟨c, hc, k, hk, rfl⟩ := h1 g
     exact ⟨c, hc, by rwa [inv_mul_cancel_left]⟩
@@ -89,7 +84,7 @@ theorem zStar :
       rw [QuotientGroup.mk_mul, QuotientGroup.mk_mul, QuotientGroup.mk_mul, QuotientGroup.mk_inv,
         QuotientGroup.mk_inv, h3]
       group
-    rw [← oddCore_eq_pPrimeCore_two]
+    rw [← ComponentClassification.BMCase.gmat_oddCore_eq_pPrimeCore_two]
     exact (QuotientGroup.eq_one_iff _).mp h4
 
 theorem commutator_mem_oddCoreOf {h : X} (hh : h ∈ H) : h * t * h⁻¹ * t⁻¹ ∈ oddCoreOf H :=
@@ -125,8 +120,8 @@ theorem oddCoreOf_inf_centralizer_le :
       exact h.symm
     rw [show QuotientGroup.mk' _ m = escapingMk t m from rfl, hmn]
     refine Subgroup.le_normalizer_map (escapingMk t)
-      (Subgroup.mem_map_of_mem _ (mem_normalizer_subgroupOf_of_mem ?_))
-    exact inf_mem_normalizer (le_normalizer_oddCoreOf H hnH) (Subgroup.le_normalizer hnt)
+      (Subgroup.mem_map_of_mem _ (aor_mem_normalizer_subgroupOf_of_mem ?_))
+    exact mem_normalizer_inf_of_mem (le_normalizer_oddCoreOf H hnH) (Subgroup.le_normalizer hnt)
   have himage : escapingImage D t = ⊥ :=
     hX.twoANine.eq_bot_of_odd_of_sylow_le_normalizer default
       (hD.of_dvd_nat ((Subgroup.card_map_dvd _ _).trans

@@ -1,6 +1,8 @@
 module
 
 public import Mathlib.FieldTheory.Finite.Basic
+import CFSG.Shared.Mathlib.FieldTheory.Finite.Basic_2
+import CFSG.Shared.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
 
 public section
 
@@ -8,18 +10,7 @@ namespace CFSG.RankThree.PartTwo.Sec11.Item1118Res3Proof
 
 open Matrix Polynomial
 
-theorem fin_two_eq_of {α : Type*} {a b c d a' b' c' d' : α} (h₁ : a = a') (h₂ : b = b')
-    (h₃ : c = c') (h₄ : d = d') : !![a, b; c, d] = !![a', b'; c', d'] := by
-  rw [h₁, h₂, h₃, h₄]
-
 variable {F : Type*} [Field F]
-
-theorem exists_entries (B : SpecialLinearGroup (Fin 2) F) :
-    ∃ a b c d : F, (B : Matrix (Fin 2) (Fin 2) F) = !![a, b; c, d] ∧ a * d - b * c = 1 := by
-  refine ⟨(B : Matrix (Fin 2) (Fin 2) F) 0 0, (B : Matrix (Fin 2) (Fin 2) F) 0 1,
-    (B : Matrix (Fin 2) (Fin 2) F) 1 0, (B : Matrix (Fin 2) (Fin 2) F) 1 1, eta_fin_two _, ?_⟩
-  have h := B.2
-  rwa [det_fin_two] at h
 
 theorem trace_eq_neg_one_of_pow_three {a b c d : F} (hdet : a * d - b * c = 1)
     (h3 : !![a, b; c, d] * !![a, b; c, d] * !![a, b; c, d] = 1)
@@ -89,25 +80,6 @@ theorem exists_frame_of_trace {a b c d : F} (h3 : (3 : F) ≠ 0) (hdet : a * d -
       refine fin_two_eq_of (by ring) ?_ (by ring) ?_
       · linear_combination b * htr
       · linear_combination d * htr - hdet
-
-theorem exists_normForm_eq [Finite F] (h3 : (3 : F) ≠ 0) (u : F) :
-    ∃ x y : F, x ^ 2 - x * y + y ^ 2 = u := by
-  classical
-  have : Fintype F := Fintype.ofFinite F
-  by_cases h2 : ringChar F = 2
-  · obtain ⟨x, hx⟩ := FiniteField.isSquare_of_char_two h2 u
-    exact ⟨x, 0, by rw [hx]; ring⟩
-  · have h2' : (2 : F) ≠ 0 := Ring.two_ne_zero h2
-    have hf : degree (X ^ 2 : F[X]) = 2 := by rw [degree_X_pow]; norm_num
-    have hg : degree (C 3 * X ^ 2 - C (4 * u) : F[X]) = 2 := by
-      rw [degree_sub_C (by rw [degree_C_mul_X_pow 2 h3]; norm_num), degree_C_mul_X_pow 2 h3]
-      norm_num
-    obtain ⟨a, b, hab⟩ :=
-      FiniteField.exists_root_sum_quadratic hf hg (FiniteField.odd_card_of_char_ne_two h2)
-    simp only [eval_pow, eval_X, eval_sub, eval_mul, eval_C] at hab
-    obtain ⟨h, hh⟩ : ∃ h : F, 2 * h = 1 := ⟨2⁻¹, mul_inv_cancel₀ h2'⟩
-    refine ⟨(a + b) * h, b, ?_⟩
-    linear_combination h ^ 2 * hab + (h * a * b - b ^ 2 * (h + 1) + u * (2 * h + 1)) * hh
 
 theorem det_smul_one_add_smul {a b c d : F} (hdet : a * d - b * c = 1) (htr : a + d = -1)
     (x y : F) :

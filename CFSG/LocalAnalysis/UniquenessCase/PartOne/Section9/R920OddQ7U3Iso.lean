@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.McLaughlin.OddIndex.U3OddBad
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.McLaughlin.OddIndex.U3OddCountSU
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.Tits.OrdinaryProofs.IsolatedInvolution
+import CFSG.Mathlib.GroupTheory.Index
+import CFSG.Mathlib.Order.Hom.PowersetCard
 
 public section
 
@@ -69,7 +71,7 @@ theorem isSolvable_of_centralizer_le {ω : Fˣ} (hω : orderOf ω = 3) (hq3 : p 
   have hzW : zSU hF ∈ W := hNW (hTN hzT)
   obtain ⟨ν, hνo, -, hνq⟩ := exists_unit_orderOf_card_add_one hF hp2
   have hodd := odd_prime_pow (p := p) (f := f) hp2
-  have hq2 := two_le_prime_pow_of_card hF
+  have hq2 := RankThreeTheoremC.WeakClosureHeis.psu_two_le hF
   have hν6 : ν ^ 6 ≠ 1 := by
     intro h
     have h1 := Nat.le_of_dvd (by norm_num) (hνo ▸ orderOf_dvd_of_pow_eq_one h)
@@ -108,7 +110,7 @@ theorem isSolvable_of_centralizer_le {ω : Fˣ} (hω : orderOf ω = 3) (hq3 : p 
         rw [map_mul]
         group
       rw [e]
-      exact mul_self_mem_of_relIndex_eq_two (relIndex_range_normA0 hF hω hq3) hp₁N
+      exact mul_self_mem_S (relIndex_range_normA0 hF hω hq3) hp₁N
     have hT : ∀ t ∈ (tSU hF).range, g * t * g⁻¹ ∈ normA0 hF ω := by
       intro t ht
       have htW : g * t * g⁻¹ ∈ W := W.mul_mem (W.mul_mem hg (hNW (hTN ht))) (W.inv_mem hg)
@@ -126,7 +128,7 @@ theorem isSolvable_of_centralizer_le {ω : Fˣ} (hω : orderOf ω = 3) (hq3 : p 
         conv_lhs => rw [← hιz]
         group
       rw [e]
-      exact mul_self_mem_of_relIndex_eq_two (relIndex_range_normA0 hF hω hq3) (hT _ ⟨ι', rfl⟩)
+      exact mul_self_mem_S (relIndex_range_normA0 hF hω hq3) (hT _ ⟨ι', rfl⟩)
     have hyy : (g * zSU hF * g⁻¹) * (g * zSU hF * g⁻¹) = 1 := by
       calc (g * zSU hF * g⁻¹) * (g * zSU hF * g⁻¹) = g * (zSU hF * zSU hF) * g⁻¹ := by group
         _ = 1 := by rw [zSU_mul_self hF]; group

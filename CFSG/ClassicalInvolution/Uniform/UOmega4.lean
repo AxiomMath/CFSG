@@ -2,6 +2,7 @@ module
 
 public import CFSG.ClassicalInvolution.Uniform.UTwin
 public import CFSG.ClassicalInvolution.Asc77.AscHypOmegaTwin
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -158,7 +159,7 @@ theorem centralizer_le_normalizer_of_memU (hc : t.Cert) (h₀ : IsClassicalMembe
     Subgroup.centralizer ({k} : Set G) ≤ Subgroup.normalizer (K : Set G) := by
   intro c hc'
   rw [Subgroup.mem_centralizer_singleton_iff] at hc'
-  apply AscHypOmega.mem_normalizer_of_conjSub_eq
+  apply Asc77.ih8_mem_normalizer_of_conjSub_eq
   have hcK : conjSub c K ∈ conjClass K₀ := by
     obtain ⟨a, rfl⟩ := single_class K₀ K hK
     exact ⟨c * a, conjSub_mul c a K₀⟩

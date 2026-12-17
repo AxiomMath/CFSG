@@ -2,6 +2,9 @@ module
 
 public import CFSG.LocalAnalysis.RankThreeTheoremC.AGL81ElevenElevenRankOneDefs
 public import CFSG.LocalAnalysis.RankThreeTheoremC.AGL81ElevenElevenParabolicOf
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+public import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Cyclic
 
 public section
 
@@ -29,17 +32,12 @@ variable {G : Type} [Group G] [Finite G]
 namespace ParabolicComm
 
 omit [Finite G] in
-theorem commutatorElement_mem {M : Subgroup G} {a b : G} (ha : a ∈ M) (hb : b ∈ M) :
-    ⁅a, b⁆ ∈ M :=
-  M.commutator_le_self (Subgroup.commutator_mem_commutator ha hb)
-
-omit [Finite G] in
 theorem mk_commutator_mem {M B : Subgroup G} (hBM : B ≤ M) {b₁ b₂ : G} (h₁ : b₁ ∈ B)
     (h₂ : b₂ ∈ B) :
-    QuotientGroup.mk' (CFSG.pCore 2 ↥M) ⟨⁅b₁, b₂⁆, commutatorElement_mem (hBM h₁) (hBM h₂)⟩ ∈
+    QuotientGroup.mk' (CFSG.pCore 2 ↥M) ⟨⁅b₁, b₂⁆, comm_mem_T (hBM h₁) (hBM h₂)⟩ ∈
       ⁅barM M B, barM M B⁆ := by
   have e : QuotientGroup.mk' (CFSG.pCore 2 ↥M)
-      ⟨⁅b₁, b₂⁆, commutatorElement_mem (hBM h₁) (hBM h₂)⟩ =
+      ⟨⁅b₁, b₂⁆, comm_mem_T (hBM h₁) (hBM h₂)⟩ =
       ⁅QuotientGroup.mk' (CFSG.pCore 2 ↥M) ⟨b₁, hBM h₁⟩,
         QuotientGroup.mk' (CFSG.pCore 2 ↥M) ⟨b₂, hBM h₂⟩⁆ := by
     rw [← map_commutatorElement]
@@ -58,7 +56,7 @@ theorem forall_mem_commutator {M B L : Subgroup G} (hBM : B ≤ M)
   have hle : ⁅B, B⁆ ≤ C' := by
     rw [Subgroup.commutator_le]
     intro b₁ h₁ b₂ h₂
-    refine ⟨⟨⁅b₁, b₂⁆, commutatorElement_mem (hBM h₁) (hBM h₂)⟩, ?_, rfl⟩
+    refine ⟨⟨⁅b₁, b₂⁆, comm_mem_T (hBM h₁) (hBM h₂)⟩, ?_, rfl⟩
     simp only [SetLike.mem_coe, Subgroup.mem_comap, Subgroup.mem_centralizer_iff]
     intro y hy
     exact (hc _ (mk_commutator_mem hBM h₁ h₂) y hy).symm
@@ -92,7 +90,7 @@ theorem commutator_comm_le_of_cases_na (hK : KFactParabolicCommNA) {p : ℕ} (hp
       h ⟨b, hb, h'⟩
   obtain ⟨hcl, hpar⟩ := (hcases b₀ hb₀).resolve_left hb₀'
   have hact := fun b (hb : b ∈ B) =>
-    bar_action hLM hLn (hBHM hb) (odd_orderOf_of_isPGroup hp hp2 hB hb) (hBJ b hb)
+    bar_action hLM hLn (hBHM hb) (CFSG.odd_orderOf_of_isPGroup hp hp2 hB hb) (hBJ b hb)
   have hBp : IsPGroup p ↥(barM M B) := hB.of_surjective _ (barHom_surjective M B hBM)
   have hnab : ∃ x ∈ barM M (H ⊓ L), ∃ y ∈ barM M (H ⊓ L),
       x * y * x⁻¹ * y⁻¹ ∉ pCoreOf 2 (barM M (H ⊓ L)) := by
@@ -130,6 +128,6 @@ theorem agl81ElevenElevenParabolicComm_of (hC : AGL81TenThreeThreeCasesCfg G)
   exact commutator_comm_le_of_cases_na hK hp hp2 hL hLn (pRank_le_three_of_escape hS hd) hBHM hB
     (h10C hS p P M H Q K hd L hL (h91 hS p P M H Q K hd L hL)) hBJ
     fun b hb => hC hS p P M H Q K hd L hL hLn b (hBHM hb)
-      (odd_orderOf_of_isPGroup hp hp2 hB hb) (hBJ b hb)
+      (CFSG.odd_orderOf_of_isPGroup hp hp2 hB hb) (hBJ b hb)
 
 end CFSG.LocalAnalysis.RankThreeTheoremC

@@ -1,6 +1,7 @@
 module
 
 public import CFSG.ClassicalInvolution.ModelFacts.Orth15OuterU4Mat
+import CFSG.Mathlib.LinearAlgebra.Matrix.Determinant.Basic
 
 public section
 
@@ -44,7 +45,7 @@ theorem core4_one (σ φ : K ≃+* K) {u v : K} (huv : u * v = 1) (hne : v ≠ u
     ext i j
     fin_cases i <;> fin_cases j <;> simp [g02, g03, g12, g13, g20, g21, g30, g31]
   have hdet' : (G 0 0 * G 1 1 - G 0 1 * G 1 0) * (G 2 2 * G 3 3 - G 2 3 * G 3 2) ≠ 0 := by
-    rw [← det_blockDiag4, ← hG]
+    rw [← det_bdiag, ← hG]
     exact hdet
   have hdet1 : G 0 0 * G 1 1 - G 0 1 * G 1 0 ≠ 0 := left_ne_zero_of_mul hdet'
   rcases hφ with hφ | hφ

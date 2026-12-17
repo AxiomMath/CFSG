@@ -62,7 +62,7 @@ theorem isElemAbelian_conjSub (t : S) {A : Subgroup S} (hA : IsElemAbelian 2 A) 
   · apply Subtype.ext
     have hx : t⁻¹ * x.1 * t ∈ A := x.2
     have hy : t⁻¹ * y.1 * t ∈ A := y.2
-    have h := IsElemAbelian.comm_of_mem hA hx hy
+    have h := ClassicalInvolution.Generic.DeltaClosure.comm_of_mem_elemAbelian hA hx hy
     show x.1 * y.1 = y.1 * x.1
     have h2 : t⁻¹ * (x.1 * y.1) * t = t⁻¹ * (y.1 * x.1) * t := by
       calc t⁻¹ * (x.1 * y.1) * t = (t⁻¹ * x.1 * t) * (t⁻¹ * y.1 * t) := by group
@@ -70,7 +70,7 @@ theorem isElemAbelian_conjSub (t : S) {A : Subgroup S} (hA : IsElemAbelian 2 A) 
         _ = t⁻¹ * (y.1 * x.1) * t := by group
     simpa using h2
   · have hx' : t⁻¹ * x * t ∈ A := hx
-    have h := IsElemAbelian.sq_eq_one hA hx'
+    have h := ClassicalInvolution.Q3.PhilipHall.Frame.FrameAEmptyPf.elem_sq hA hx'
     have h2 : t⁻¹ * (x * x) * t = 1 := by
       calc t⁻¹ * (x * x) * t = (t⁻¹ * x * t) * (t⁻¹ * x * t) := by group
         _ = 1 := h

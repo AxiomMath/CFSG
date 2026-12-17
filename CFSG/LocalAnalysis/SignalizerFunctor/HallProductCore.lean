@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.SignalizerFunctor.OnePrimeCompleteness
 public import CFSG.LocalAnalysis.SignalizerFunctor.InvariantSylowAmbient
 public import CFSG.LocalAnalysis.SignalizerFunctor.SubgroupProductCardinality
+import CFSG.Mathlib.GroupTheory.Sylow
 
 public section
 
@@ -151,7 +152,7 @@ theorem hall_product_normalized_complement_le_core
         refine ⟨sylow, ?_⟩
         intro element member
         exact embedded_le (Subgroup.mem_map_of_mem target.subtype member)
-    have internal_top := eq_top_of_sylow_containment (complement.subgroupOf target) contains_sylows
+    have internal_top := eq_top_of_forall_prime_sylow_le (complement.subgroupOf target) contains_sylows
     intro element member
     have internal_member : (⟨element, member⟩ : target) ∈ complement.subgroupOf target := by
       rw [internal_top]

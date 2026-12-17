@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec64TwoA
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec6Outside
 import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec10Sylow
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -15,16 +16,6 @@ open Subgroup CFSG.Blueprint
 
 variable {G : Type} [Group G]
 
-private lemma mem_centralizer_of_conj_eq {y s : G} (h : s * y * s⁻¹ = y) :
-    s ∈ centralizer ({y} : Set G) := by
-  intro z hz
-  have hzy : z = y := by simpa using hz
-  rw [hzy]
-  have h' : s * y = y * s := by
-    have h'' := congrArg (fun w => w * s) h
-    simpa [mul_assoc] using h''
-  exact h'.symm
-
 private lemma centralizer_of_normalizer_of_cyclic_two [Finite G] {U : Subgroup G} {y s : G}
     (hU : IsCyclic ↥U) (hy2 : orderOf y = 2) (hyU : y ∈ U)
     (hsN : s ∈ Subgroup.normalizer (U : Set G)) : s ∈ centralizer ({y} : Set G) := by
@@ -33,7 +24,7 @@ private lemma centralizer_of_normalizer_of_cyclic_two [Finite G] {U : Subgroup G
     have h := MulEquiv.orderOf_eq (MulAut.conj s) y
     simpa [MulAut.conj_apply, hy2] using h
   have heq : s * y * s⁻¹ = y := sec64_unique_inv hU hyU' hyU hord hy2
-  exact mem_centralizer_of_conj_eq heq
+  exact CGT.HaradaParrott80.mem_centralizer_of_conj_eq heq
 
 private lemma mem_zpowers_involution_of_cyclic_two [Finite G] {U : Subgroup G} {y a : G}
     (hU2 : IsPGroup 2 U) (hU : IsCyclic ↥U) (hy2 : orderOf y = 2) (hyU : y ∈ U)
@@ -119,7 +110,7 @@ theorem sec64_ti_conj [Finite G] (hout : Asc82Outside) {T H : Subgroup G} {x y :
     by_contra ha1
     have haU : a ∈ U := (Subgroup.mem_inf.mp ha).1
     have haV : a ∈ CFSG.conjugate U s' := (Subgroup.mem_inf.mp ha).2
-    have hconjU : s' * a * s'⁻¹ ∈ U := mem_conjugate_iff'.mp haV
+    have hconjU : s' * a * s'⁻¹ ∈ U := ASVolI.ChIJK.burnsideI2BN_mem_conjugate.mp haV
     have hconj_ne : s' * a * s'⁻¹ ≠ 1 := by
       intro h
       apply ha1
@@ -139,7 +130,7 @@ theorem sec64_ti_conj [Finite G] (hout : Asc82Outside) {T H : Subgroup G} {x y :
     have hconj_eq_self : s' * y * s'⁻¹ = y :=
       sec64_unique_inv (Subgroup.isCyclic_zpowers (s' * a * s'⁻¹)) hconjy_mem hy_c
         hconjy2 hy2
-    have hcent : s' ∈ centralizer ({y} : Set G) := mem_centralizer_of_conj_eq hconj_eq_self
+    have hcent : s' ∈ centralizer ({y} : Set G) := CGT.HaradaParrott80.mem_centralizer_of_conj_eq hconj_eq_self
     have hs'R : s' ∈ T ⊓ centralizer ({y} : Set G) := ⟨hs'T, hcent⟩
     refine hs'N (Subgroup.mem_normalizer_iff.mpr fun u => ⟨?_, ?_⟩)
     · intro hu
@@ -150,7 +141,7 @@ theorem sec64_ti_conj [Finite G] (hout : Asc82Outside) {T H : Subgroup G} {x y :
   have hh := hout.lemma11 G T U c.isPGroup hUT hne hTI s hsT hsN
   refine ⟨hh.1, ?_, hh.2⟩
   intro b hb
-  have hbU : s * b * s⁻¹ ∈ U := mem_conjugate_iff'.mp hb
+  have hbU : s * b * s⁻¹ ∈ U := ASVolI.ChIJK.burnsideI2BN_mem_conjugate.mp hb
   refine ⟨?_, ?_⟩
   · have h : s⁻¹ * (s * b * s⁻¹) * s ∈ T :=
       T.mul_mem (T.mul_mem (T.inv_mem hsT) (hUT hbU)) hsT
@@ -167,7 +158,7 @@ theorem sec64_ti_index [Finite G] (hout : Asc82Outside) {T H : Subgroup G} {x y 
   classical
   let R : Subgroup G := T ⊓ centralizer ({y} : Set G)
   let U : Subgroup G := R ⊓ H
-  obtain ⟨s, hsT, hsy⟩ := IsConcreteLE.not_le_iff_exists.mp hTR
+  obtain ⟨s, hsT, hsy⟩ := not_le_iff_exists_mem_notMem.mp hTR
   have hti := sec64_ti_conj hout c hcard hsT hsy
   let V : Subgroup G := CFSG.conjugate U s
   have hUV : U ⊓ V = ⊥ := hti.1
@@ -224,7 +215,7 @@ theorem sec64_ti_not_e4 [Finite G] (hout : Asc82Outside) {T H : Subgroup G} {x y
   classical
   let R : Subgroup G := T ⊓ centralizer ({y} : Set G)
   let U : Subgroup G := R ⊓ H
-  obtain ⟨s, hsT, hsy⟩ := IsConcreteLE.not_le_iff_exists.mp hTR
+  obtain ⟨s, hsT, hsy⟩ := not_le_iff_exists_mem_notMem.mp hTR
   have hti := sec64_ti_conj hout c hcard hsT hsy
   let V : Subgroup G := CFSG.conjugate U s
   have hUV : U ⊓ V = ⊥ := hti.1
@@ -247,7 +238,7 @@ theorem sec64_ti_not_e4 [Finite G] (hout : Asc82Outside) {T H : Subgroup G} {x y
   let b : G := s⁻¹ * g * s
   have hbV : b ∈ V := by
     change b ∈ CFSG.conjugate U s
-    rw [mem_conjugate_iff']
+    rw [ASVolI.ChIJK.burnsideI2BN_mem_conjugate]
     show s * b * s⁻¹ ∈ U
     have hsb : s * b * s⁻¹ = g := by
       change s * (s⁻¹ * g * s) * s⁻¹ = g

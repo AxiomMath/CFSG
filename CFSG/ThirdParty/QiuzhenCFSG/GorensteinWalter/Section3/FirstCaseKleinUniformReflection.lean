@@ -40,7 +40,7 @@ public theorem firstCase_klein_uniform_reflection_inverted
     rw [← h26.2.1]
     exact inf_le_left
   have hVcard : Nat.card (twoCoreOf c.Hhat) = 4 := by
-    simpa using (firstCase_klein_V_klein c hklein).card_four
+    simpa using (twoCoreOf_isKleinFour_of_centralizerStructure c hklein).card_four
   have hVsubcard :
       Nat.card ((twoCoreOf c.Hhat).subgroupOf (c.S : Subgroup G)) =
         Nat.card (twoCoreOf c.Hhat) := by

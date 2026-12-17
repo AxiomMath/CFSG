@@ -32,7 +32,7 @@ theorem isTIWithNormalizer_of_stabilizer_eq (hne : D.Nonempty) (h1 : (1 : G) ∉
   disjoint_conj_image g hg := by
     have hg' : g⁻¹ ∉ L := fun hc => hg (by simpa using inv_mem hc)
     have key : (fun x => (g⁻¹)⁻¹ * x * g⁻¹) '' D = MulAut.conj g '' D :=
-      Set.image_congr' fun x => by simp
+      Set.image_congr' rfl fun x => by simp
     rw [Set.disjoint_iff_inter_eq_empty, ← key]
     exact hdisj g⁻¹ hg'
 

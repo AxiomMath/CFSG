@@ -3,6 +3,7 @@ module
 public import CFSG.ClassicalInvolution.RouteD.TwinYP1Main
 public import CFSG.ClassicalInvolution.RouteD.TwinYR2Lift
 public import CFSG.ClassicalInvolution.RouteD.TwinYR2Rows
+import CFSG.Mathlib.GroupTheory.IsSubnormal
 
 public section
 
@@ -144,7 +145,7 @@ theorem twinYP1On_of_visible {P : StatedLieTag → ℕ → Prop} (hΩall : HypOm
     (hAall : AEmptyAll p f) (hP4 : Ih8G2D4 p f) (hH : TwinFrameHyp51 p f)
     (hGenT : TwinYGenTOn p f P) (hVis : TwinYVisibleOn p f P) : TwinYP1On p f P := by
   intro G _ _ _ hnab K z S tY nY hrow hP hshape T hT clsT e
-  have hcen : Subgroup.center G = ⊥ := CoreAssembly.center_eq_bot hnab
+  have hcen : Subgroup.center G = ⊥ := center_eq_bot_of_nonabelian hnab
   have hΩ : HypOmegaMod p f (𝒞 K) := hΩall G hnab S.odd S.five K z S.cls S.below
   have hA : ∀ M ∈ 𝒞 K, AEmpty (𝒞 K) M := hAall G hnab S.odd S.five K z S.cls S.below
   have h7 : Thm7TypedBelow p f (Nat.card G) := thm7TypedBelow_of hP4 S.below

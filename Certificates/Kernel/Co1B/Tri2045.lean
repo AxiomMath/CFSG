@@ -144,10 +144,10 @@ theorem twoB_tri_check :
     rw [bray_rows] at hr'
     obtain ⟨j, hj, rfl⟩ := List.mem_map.1 hr'
     exact (okB (List.mem_range.1 hj)).1
-  · rw [hX, strong_facts.2 0 (by norm_num), beq_of_true kS0]
-    exact eqA_refl _ _
-  · rw [hY, strong_facts.2 1 (by norm_num), beq_of_true kS1]
-    exact eqA_refl _ _
+  · rw [hX, strong_facts.2 0 (by norm_num), Nat.eq_of_beq_eq_true kS0]
+    exact CFSG.KC.B0SuzK.eqA_self _ _
+  · rw [hY, strong_facts.2 1 (by norm_num), Nat.eq_of_beq_eq_true kS1]
+    exact CFSG.KC.B0SuzK.eqA_self _ _
   · rw [hX]
     exact isPrime_of rep_xE kOX kNX
   · rw [hY]

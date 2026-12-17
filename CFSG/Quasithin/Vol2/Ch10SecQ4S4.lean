@@ -15,7 +15,7 @@ open CFSG.Open CFSG.Quasithin CFSG.QuasithinUnique
 variable {G : Type} [Group G]
 
 theorem blockQ_eq_oTwoIn (K : Subgroup G) : blockQ K = CGT.PushingUpLit.oTwoIn K := by
-  rw [blockQ, pCoreOf, CGT.PushingUpLit.oTwoIn_eq_map]
+  rw [blockQ, pCoreOf, CGT.PushingUpLit.ThreeFromEight.oTwoIn_eq_map]
 
 theorem blockU_eq_lit (K : Subgroup G) : blockU K = CGT.PushingUpLit.blockU K := by
   rw [QuasithinUnique.blockU, CGT.PushingUpLit.blockU, blockQ_eq_oTwoIn]
@@ -30,7 +30,7 @@ theorem isShortGroup_of_isShort2 {K : Subgroup G} (hK : IsShort2 K) :
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   obtain ⟨hres, hchar, ⟨hUQ, -⟩, htype, hlt, hirr⟩ := hK
   have hQ : blockQ K = (CFSG.pCore 2 ↥K).map K.subtype := by
-    rw [blockQ_eq_oTwoIn, CGT.PushingUpLit.oTwoIn_eq_map]
+    rw [blockQ_eq_oTwoIn, CGT.PushingUpLit.ThreeFromEight.oTwoIn_eq_map]
   have hU : (RankThree.PartOne.shortU ↥K).map K.subtype = blockU K := by
     rw [blockU_eq_lit, CGT.PushingUpLit.map_shortU_subtype]
   have hC : (RankThree.PartOne.shortC ↥K).map K.subtype = blockZ K := by
@@ -99,7 +99,7 @@ theorem commutator_eq_bot_of_mem_cComp {H K₁ K₂ : Subgroup G} (h₁ : K₁ �
   have hblock : ∀ {K : Subgroup G}, K ∈ cComp H → IsShort2 K →
       CGT.PushingUpLit.IsBlockOf (K.subgroupOf H) := by
     intro K hK hs
-    refine ⟨A3.subnormal_top_iff.mp ((isSubnormal_subgroupOf_top_iff (le_of_mem_cComp hK)).mpr
+    refine ⟨IsSubnormal.top_iff.mp ((isSubnormal_subgroupOf_top_iff (le_of_mem_cComp hK)).mpr
       (subnormal_of_mem_cComp hK)), ?_⟩
     exact CGT.PushingUpLit.isShortGroup_of_mulEquiv
       (Subgroup.subgroupOfEquivOfLe (le_of_mem_cComp hK)).symm (isShortGroup_of_isShort2 hs)

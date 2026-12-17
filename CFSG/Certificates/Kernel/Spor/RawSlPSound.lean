@@ -10,24 +10,6 @@ namespace CFSG.KS.Raw
 
 open CFSG.KC.Enum CFSG.KS
 
-theorem szOK_facts' {n w : Nat} (h : szOK n w = true) : n < 16777216 ∧ n + 1 < 2 ^ w := by
-  unfold szOK at h
-  obtain ⟨h1, h2⟩ := (bAnd_iff _ _).1 h
-  have h3 := Nat.blt_eq.mp h2
-  have e : Nat.shiftLeft (nat_lit 1) w = 2 ^ w := by
-    change 1 <<< w = 2 ^ w
-    rw [Nat.shiftLeft_eq, Nat.one_mul]
-  rw [e] at h3
-  exact ⟨Nat.blt_eq.mp h1, h3⟩
-
-theorem pg_zero_of_ge {n w q v : Nat} (hq : q >>> (n * w) = 0) (hv : n ≤ v) :
-    pg w (mask w) q v = 0 := by
-  have e : w * v = n * w + (w * v - n * w) := by
-    have : n * w ≤ w * v := by rw [Nat.mul_comm n w]; exact Nat.mul_le_mul_left w hv
-    omega
-  change (q >>> (w * v)) &&& mask w = 0
-  rw [e, Nat.shiftRight_add, hq, Nat.zero_shiftRight, Nat.zero_and]
-
 theorem eq2_of_pcomp {n w r p q : Nat} (hn : n < 2 ^ 32)
     (h : Nat.beq r (pcomp n w (mask w) p q) = true) : eq2 n w (mask w) r p q = true := by
   have e := Nat.eq_of_beq_eq_true h
@@ -59,7 +41,7 @@ theorem permOK_of_invP {n w p q : Nat} (hn : n < 16777216) (hw : n + 1 < 2 ^ w)
     rcases Nat.lt_or_ge (pg w (mask w) p i) n with hl | hge
     · exact hl
     · have := inv i hi
-      rw [pg_zero_of_ge hq0 hge] at this
+      rw [SporSch.pg_hi hq0 hge] at this
       omega
 
 theorem lvKK_of_P {n w kS T R c r o k : Nat} {S SI TR TRI : Nat → Nat} (hn : n < 16777216)
@@ -94,7 +76,7 @@ theorem lvPtK_of_P {n w kS T R c r o k : Nat} {S SI TR TRI : Nat → Nat} (hn : 
 theorem lvSlK_of_P (n w : Nat) (S SI TR TRI : Nat → Nat) (kS T R lo len : Nat)
     (hsz : szOK n w = true) (h : lvSlKP n w (mask w) (n * w) S SI TR TRI kS T R lo len = true) :
     lvSlK n w (mask w) (n * w) S SI TR TRI kS T R lo len = true := by
-  obtain ⟨hn, hw⟩ := szOK_facts' hsz
+  obtain ⟨hn, hw⟩ := schP_sz hsz
   unfold lvSlKP at h
   unfold lvSlK
   exact allN_of_forall fun d hd => lvPtK_of_P hn hw (allN_spec h d hd)

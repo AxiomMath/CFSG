@@ -13,10 +13,6 @@ public import CFSG.Sporadic.Presentation.McLExact
 public import CFSG.Sporadic.Bridge.SuzSurj
 public import CFSG.Sporadic.Bridge.Fi22Surj
 public import CFSG.Sporadic.Bridge.Fi24Surj
-public import CFSG.LocalAnalysis.SectionRank.Sporadic.McL
-public import CFSG.LocalAnalysis.SectionRank.Sporadic.ON
-public import CFSG.LocalAnalysis.SectionRank.Sporadic.Suz
-public import CFSG.LocalAnalysis.SectionRank.Sporadic.Fi22
 public import CFSG.LocalAnalysis.SectionRank.Sporadic.Fi24prime
 public import CFSG.Certificates.WordSubgroupRel
 public import CFSG.CharacterTheory.Semidihedral.DihedralQuaternion
@@ -25,20 +21,29 @@ public import CFSG.GH74.Generic.Certificates
 public import CFSG.GH74.Statements
 public import CFSG.GroupTheory.HallHigmanPiCore
 public import CFSG.LieType.CurtisTits.Conclusion
-public import CFSG.LieType.Universal.Spin.Roots
-public import CFSG.LieType.Universal.SpinOmega
 public import CFSG.LocalAnalysis.ComponentClassification.CatalogueBHermitianIsometry
 public import CFSG.LocalAnalysis.ComponentInitial.LinearInvolutionFixedField
 public import CFSG.LocalAnalysis.GL83PartI.I_22_5.Setup
 public import CFSG.LocalAnalysis.GLTheoremB.Lemma911Defs
 public import CFSG.Quasithin.Background.A3ComponentsAmbient
 public import CFSG.RankThree.PartTwo.Sec4.Census.Interface
-public import CFSG.Sporadic.Presentation.McLExactData
 public import CFSG.Sporadic.Presentation.McLExactInputs
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Defs
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.FiniteFieldFixedSubfieldCard
 public import TauCeti.GroupTheory.SpecificGroups.CFSG.TypeC.Agreement
 public import TauCeti.LinearAlgebra.CliffordAlgebra.Monomials
+import Certificates.Kernel.LocalQT.SR.Fi22
+import Certificates.Kernel.LocalQT.SR.McL
+import Certificates.Kernel.LocalQT.SR.ON
+import Certificates.Kernel.LocalQT.SR.Suz
+public import Certificates.Data.CFSGNative.SectionRank.Fi22
+public meta import Certificates.Data.CFSGNative.SectionRank.Fi22
+public import Certificates.Data.CFSGNative.SectionRank.McL
+public meta import Certificates.Data.CFSGNative.SectionRank.McL
+public import Certificates.Data.CFSGNative.SectionRank.ON
+public meta import Certificates.Data.CFSGNative.SectionRank.ON
+public import Certificates.Data.CFSGNative.SectionRank.Suz
+public meta import Certificates.Data.CFSGNative.SectionRank.Suz
 
 public section
 
@@ -74,24 +79,18 @@ theorem sporadicThreeRankGe_of_carrier (s : TauCeti.SporadicName) (k : ℕ)
   obtain ⟨E, hE, hc⟩ := hE
   exact le_pRank_of_mulEquiv (by norm_num) (b.trans e.symm) hE hc
 
-theorem card_nativeM22 : Nat.card NativeSporadic.M22 = 443520 := by
-  obtain ⟨hfin, hle⟩ := CFSG.Sporadic.Bridge.M22.finite_card_le
-  exact le_antisymm ((Nat.card_le_card_of_surjective _
-    CFSG.Sporadic.Bridge.M22.toNative_surjective).trans hle)
-    CFSG.Sporadic.Bridge.M22.le_card_native
-
 theorem sporadicThreeRankLe_M22 : SporadicThreeRankLe .M22 2 :=
   sporadicThreeRankLe_of_carrier .M22 2 CFSG.Sporadic.Bridge.M22.nonempty_mulEquiv
-    (SporadicRank.pRank_le_of_not_dvd Nat.prime_three (by
+    (LocalAnalysis.RankThreeTheoremC.TwelveRanksNotLe.pRank_top_le_of_not_dvd_card Nat.prime_three (by
       show ¬ 3 ^ 3 ∣ Nat.card NativeSporadic.M22
-      rw [card_nativeM22]; norm_num))
+      rw [RankThree.PartTwo.KFacts.KS14.card_nativeM22]; norm_num))
 
 theorem sporadicThreeRankLe_ONan :
     SporadicThreeRankLe .ONan 4 :=
   sporadicThreeRankLe_of_carrier .ONan 4 CFSG.Sporadic.Bridge.ON.nonempty_mulEquiv
-    (SporadicRank.pRank_le_of_not_dvd Nat.prime_three (by
+    (LocalAnalysis.RankThreeTheoremC.TwelveRanksNotLe.pRank_top_le_of_not_dvd_card Nat.prime_three (by
       show ¬ 3 ^ 5 ∣ Nat.card NativeSporadic.ON
-      rw [CFSG.Sporadic.ON.card_ON]; norm_num))
+      rw [CFSG.Sporadic.ON.card_ON_eq]; norm_num))
 
 theorem sporadicThreeRankLe_J3 :
     SporadicThreeRankLe .J3 4 :=
@@ -136,22 +135,22 @@ theorem j3CoverRank_holds :
 theorem sporadicThreeRankGe_McL :
     SporadicThreeRankGe .McL 4 :=
   sporadicThreeRankGe_of_carrier .McL 4 CFSG.Sporadic.Bridge.McL.nonempty_mulEquiv
-    CFSG.SectionRank.McL_elementary_three_rank_four
+    CertificateChecks.KernelLocalQT.mcl_elem
 
 theorem sporadicThreeRankGe_ONan :
     SporadicThreeRankGe .ONan 4 :=
   sporadicThreeRankGe_of_carrier .ONan 4 CFSG.Sporadic.Bridge.ON.nonempty_mulEquiv
-    CFSG.SectionRank.ON_elementary_three_rank_four
+    CertificateChecks.KernelLocalQT.on_elem
 
 theorem sporadicThreeRankGe_Suz :
     SporadicThreeRankGe .Suz 4 :=
   sporadicThreeRankGe_of_carrier .Suz 4 CFSG.Sporadic.Bridge.Suz.nonempty_mulEquiv
-    CFSG.SectionRank.Suz_elementary_three_rank_four
+    CertificateChecks.KernelLocalQT.suz_elem
 
 theorem sporadicThreeRankGe_Fi22 :
     SporadicThreeRankGe .Fi22 4 :=
   sporadicThreeRankGe_of_carrier .Fi22 4 CFSG.Sporadic.Bridge.Fi22.nonempty_mulEquiv
-    CFSG.SectionRank.Fi22_elementary_three_rank_four
+    CertificateChecks.KernelLocalQT.fi22_elem
 
 theorem sporadicThreeRankGe_Fi24Prime :
     SporadicThreeRankGe .Fi24Prime 4 :=

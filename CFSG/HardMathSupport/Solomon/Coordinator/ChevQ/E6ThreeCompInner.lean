@@ -3,6 +3,7 @@ module
 public import CFSG.HardMathSupport.Solomon.Coordinator.ChevQ.E6ThreeTorusGen
 public import CFSG.HardMathSupport.Timmesfeld.CrossChar.E6ThreeDiag
 public import CFSG.Fischer.Aut.Complete
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
 
 public noncomputable section
 
@@ -53,14 +54,14 @@ theorem canonicalRep_e6LineWeyl_pow_three_mem [Finite K] (h3 : 3 ∣ Nat.card K 
   have h3map : (e6LineFactor K 0).map
       (MulAut.conj (canonicalRep (coxeterSystem .E6) K e6LineWeyl ^ 3)).toMonoidHom =
         e6LineFactor K 0 := by
-    rw [pow_three, map_conj_mul_aux, map_conj_mul_aux, e6LineFactor_conj, e6LineFactor_conj,
+    rw [pow_three, map_conj_mul_eq, map_conj_mul_eq, e6LineFactor_conj, e6LineFactor_conj,
       e6LineFactor_conj]
     rfl
   have hmk : (e6LineFactor K 0).map
       (MulAut.conj (canonicalRep (coxeterSystem .E6) K e6LineWeyl ^ 3)).toMonoidHom =
         e6LineFactor K (0 + k) := by
-    rw [he, map_conj_mul_aux, hk,
-      map_conj_eq_of_mem_normalizer_aux (e6LineFactor_normalizer hw3 hw1 _ hm)]
+    rw [he, map_conj_mul_eq, hk,
+      map_conj_eq_of_mem_normalizer' (e6LineFactor_normalizer hw3 hw1 _ hm)]
   have hk' : k = 0 := by
     have h := e6LineFactor_injective h3 (h3map.symm.trans hmk)
     rw [zero_add] at h

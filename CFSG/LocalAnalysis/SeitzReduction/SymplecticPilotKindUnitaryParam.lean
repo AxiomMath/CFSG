@@ -5,6 +5,10 @@ public import CFSG.LocalAnalysis.SeitzReduction.SymplecticPilotGraphUnitaryNorma
 public import CFSG.LocalAnalysis.SeitzReduction.F4PilotMainGraphUnitaryCover
 public import CFSG.LocalAnalysis.SeitzReduction.SymplecticPilotHR14ModelUnitaryEmbed
 public import CFSG.LocalAnalysis.SeitzReduction.SymplecticPilotLeviFact
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
+import CFSG.Shared.ClassicalGroups.Symplectic.Model
 
 public section
 
@@ -25,7 +29,7 @@ theorem nonempty_gramSU_mulEquiv_statedSU {C : GL (Fin (2 * m)) K'} (hC : IsPrim
     Nonempty (gramSU h (C : Matrix (Fin (2 * m)) (Fin (2 * m)) K') ≃*
       StatedSU (2 * m + 0) (2 ^ f) K') := by
   obtain ⟨W, hW⟩ := exists_isGramHypTransport (r := m) (ε := 0) h
-    (C : Matrix (Fin (2 * m)) (Fin (2 * m)) K') (hC.barTranspose h) (primeFormGram_det_ne_zero C)
+    (C : Matrix (Fin (2 * m)) (Fin (2 * m)) K') (hC.barTranspose h) (det_ne_zero_of_gl C)
   obtain ⟨R, hR⟩ := exists_isHypTransport (r := m) (ε := 0) h
   exact ⟨(gramHypEquiv h _ hW).trans (hypTransport h hR)⟩
 
@@ -138,7 +142,7 @@ theorem exists_param_of_proj {m f r : ℕ} [Finite K₀] [CharP K₀ 2] (e : L �
   have hK4 : 4 ≤ Nat.card K₀ := hKc ▸ four_le_two_pow hf
   have : Finite K' := h.finite
   have := CFSG.ComponentClassification.UnbalancedCatalog.UnitaryFieldTransfer.fixedField_finite h
-  have := CFSG.ComponentClassification.UnbalancedCatalog.UnitaryFieldTransfer.fixedField_charP h
+  have := Quasithin.H13.U4Par.charP_fixedField h
   set π := QuotientGroup.mk' (normOneScalars h (gramSU h (C₀ : Matrix (Fin r) (Fin r) K')) r)
     with hπdef
   set ε := complSpToNeighbourCore e hK4 (by omega : 1 ≤ m) k with hεdef
@@ -153,7 +157,7 @@ theorem exists_param_of_proj {m f r : ℕ} [Finite K₀] [CharP K₀ 2] (e : L �
       apply hεinj
       rw [map_mul, map_mul]
       exact mem_center_iff.mp hc (ε y)
-    rw [center_statedSp_eq_bot m] at hxc
+    rw [LocalAnalysis.RankThreeTheoremC.KFactProofs.Stroth.AlmostSimple.center_statedSp_eq_bot m] at hxc
     exact hxc
   have hfix : ∀ x, primeFormFieldHom h hC (UnitaryPilot.barRingEquiv h) ((ρ'.comp ε) x) =
       (ρ'.comp ε) x := by
@@ -201,7 +205,7 @@ theorem exists_param_of_proj {m f r : ℕ} [Finite K₀] [CharP K₀ 2] (e : L �
     rw [hg₀, map_one, eq_comm, hπdef, QuotientGroup.mk'_apply, QuotientGroup.eq_one_iff] at h1
     exact normOneScalars_le_center h _ _ h1
   · intro x
-    have : Group.IsPerfect (StatedSp m K₀) := isPerfect_statedSp_of_four_le hK4 m
+    have : Group.IsPerfect (StatedSp m K₀) := SymplecticSixCover.isPerfect_statedSp_of_four_le hK4 m
     have heq := LinearPilot.eq_of_comp_eq_of_ker_le_center (S := StatedSp m K₀) hρ₁ker
       (φ := Φ₀.comp (μ.comp (statedSpMap (ι : K₀ →+* h.fixedField) m)))
       (ψ := ε) (fun x => by
@@ -239,7 +243,7 @@ theorem nonempty_unitaryNeighbourParam {m f : ℕ} (hset : SeitzSetting G L)
       (C₀ : GL (Fin (2 * m)) K') (hC : IsPrimeFormGram C₀)
       (hC₀ : (C₀ : Matrix (Fin (2 * m)) (Fin (2 * m)) K') = blockSwapJ (2 * m) m)
       (ι : K₀ ≃+* h.fixedField), Nonempty (UnitaryNeighbourParam h e t k hC hC₀ ι) := by
-  have : Finite K₀ := LinearPilot.finite_of_card_eq_two_pow hKc
+  have : Finite K₀ := finite_of_card_eq_two_pow hKc
   have : CharP K₀ 2 := LinearPilot.charP_two_of_card_eq_two_pow hKc
   have hN : t ∈ normalizer (centralizerPerfectCore (modelToG e (rootTorusSp K₀ k)) : Set G) :=
     le_normalizer_neighbourCore e htC k
@@ -255,7 +259,7 @@ theorem nonempty_unitaryNeighbourParam {m f : ℕ} (hset : SeitzSetting G L)
     (hφ x).trans (UnitaryPilot.barRingEquiv_apply h' x).symm
   subst hφb
   have hk2 : CharP h'.fixedField 2 :=
-    CFSG.ComponentClassification.UnbalancedCatalog.UnitaryFieldTransfer.fixedField_charP h'
+    Quasithin.H13.U4Par.charP_fixedField h'
   have hq : ¬(2 * m = 3 ∧ 2 ^ f = 2) := fun h3 => by omega
   obtain ⟨ι, Φ, hrange, hker, hN1, hN3⟩ := exists_param_of_proj e hKc hf hm htC k h' hC
     (gramSU_exists_section_of_central h' hC (by omega) hf) (isPerfect_gramSU h' hC (by omega))

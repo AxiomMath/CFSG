@@ -3,6 +3,8 @@ module
 public import Mathlib.FieldTheory.Finite.Basic
 public import Mathlib.Data.Rat.Floor
 public import Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.Algebra.CharP.Invertible
+import CFSG.Shared.Mathlib.Algebra.CharP.Defs
 
 public section
 
@@ -72,22 +74,14 @@ section CharThree
 
 variable [CharP F 3]
 
-theorem three_eq_zero : (3 : F) = 0 := by exact_mod_cast CharP.cast_eq_zero F 3
-
-theorem two_ne_zero' : (2 : F) ≠ 0 := by
-  intro h
-  have h1 : ((2 : ℕ) : F) = 0 := by exact_mod_cast h
-  rw [CharP.cast_eq_zero_iff F 3] at h1
-  omega
-
 theorem eq_zero_of_eq_neg' {x : F} (h : x = -x) : x = 0 := by
   have h2 : (2 : F) * x = 0 := by linear_combination h
   rcases mul_eq_zero.1 h2 with h3 | h3
-  · exact absurd h3 two_ne_zero'
+  · exact absurd h3 two_ne_zero_of_charThree
   · exact h3
 
 theorem tMat_mul_tMat : tMat F * tMat F = rMat F := by
-  have h3 := (three_eq_zero : (3 : F) = 0)
+  have h3 := (Walter.Ree.Hopkins.three_eq_zero : (3 : F) = 0)
   ext i j
   fin_cases i <;> fin_cases j <;>
     simp [tMat, rMat, Matrix.mul_apply, Fin.sum_univ_three] <;>
@@ -96,7 +90,7 @@ theorem tMat_mul_tMat : tMat F * tMat F = rMat F := by
     | linear_combination -h3
 
 theorem det_tMat : (tMat F).det = 1 := by
-  have h3 := (three_eq_zero : (3 : F) = 0)
+  have h3 := (Walter.Ree.Hopkins.three_eq_zero : (3 : F) = 0)
   rw [Matrix.det_fin_three]
   simp [tMat]
   linear_combination -h3

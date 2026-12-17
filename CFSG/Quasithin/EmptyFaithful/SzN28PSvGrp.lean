@@ -1,6 +1,9 @@
 module
 
 public import CFSG.Quasithin.EmptyFaithful.SzN28PRank
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -79,28 +82,12 @@ theorem s7_C3b_comm : ∀ x ∈ s7_C3b, ∀ y ∈ s7_C3b, x * y = y * x := fun x
   congrArg Subtype.val ((Subgroup.zpowers_isMulCommutative (Equiv.swap 0 1 * Equiv.swap 1 2 :
     Perm (Fin 3))).is_comm.comm ⟨x, hx⟩ ⟨y, hy⟩)
 
-theorem s7_card_perm4 : Nat.card (Perm (Fin 4)) = 24 := by
-  rw [Nat.card_perm]
-  simp [Nat.factorial]
-
-theorem s7_card_perm3 : Nat.card (Perm (Fin 3)) = 6 := by
-  rw [Nat.card_perm]
-  simp [Nat.factorial]
-
-theorem s7_card_perm7 : Nat.card (Perm (Fin 7)) = 5040 := by
-  rw [Nat.card_perm]
-  simp [Nat.factorial]
-
 def s7_phi : Perm (Fin 4) × Perm (Fin 3) →* Perm (Fin 7) :=
   ((Equiv.permCongrHom (finSumFinEquiv : Fin 4 ⊕ Fin 3 ≃ Fin 7)).toMonoidHom).comp
     (Perm.sumCongrHom (Fin 4) (Fin 3))
 
 theorem s7_phi_injective : Function.Injective s7_phi :=
   (Equiv.permCongrHom _).injective.comp Perm.sumCongrHom_injective
-
-theorem s7_card_prod {G N : Type*} [Group G] [Group N] (K : Subgroup G) (L : Subgroup N) :
-    Nat.card (K.prod L) = Nat.card K * Nat.card L := by
-  rw [Nat.card_congr (Subgroup.prodEquiv K L).toEquiv, Nat.card_prod]
 
 @[expose] def s7_Conf {Γ : Type*} [Group Γ] (T A B E : Subgroup Γ) : Prop :=
   T ≤ A ∧ T ≤ B ∧ T.relIndex A = 3 ∧ T.relIndex B = 3 ∧ Nat.card E = 9 ∧
@@ -132,22 +119,16 @@ theorem s7_relIndex_eq_three {Γ : Type*} [Group Γ] {T A : Subgroup Γ} (hTA : 
   rw [inf_eq_left.mpr hTA, hT, hA] at h
   omega
 
-theorem s7_pow_three_of_card {Γ : Type*} [Group Γ] {C : Subgroup Γ} (hC : Nat.card C = 3) {u : Γ}
-    (hu : u ∈ C) : u ^ 3 = 1 := by
-  have := Subgroup.orderOf_dvd_natCard C hu
-  rw [hC] at this
-  exact orderOf_dvd_iff_pow_eq_one.mp this
-
 theorem s7_conf0 : ∃ T A B E : Subgroup (Perm (Fin 7)), IsPGroup 2 T ∧ Nat.card T = 16 ∧
     s7_Conf T A B E := by
   have hcT : Nat.card ((s7_D8.prod s7_C2).map s7_phi) = 16 := by
-    rw [Subgroup.card_map_of_injective s7_phi_injective, s7_card_prod, s7_D8_card, s7_C2_card]
+    rw [Subgroup.card_map_of_injective s7_phi_injective, card_subgroup_prod, s7_D8_card, s7_C2_card]
   have hcA : Nat.card (((⊤ : Subgroup (Perm (Fin 4))).prod s7_C2).map s7_phi) = 48 := by
-    rw [Subgroup.card_map_of_injective s7_phi_injective, s7_card_prod, Subgroup.card_top,
-      s7_card_perm4, s7_C2_card]
+    rw [Subgroup.card_map_of_injective s7_phi_injective, card_subgroup_prod, Subgroup.card_top,
+      card_perm_four, s7_C2_card]
   have hcB : Nat.card ((s7_D8.prod (⊤ : Subgroup (Perm (Fin 3)))).map s7_phi) = 48 := by
-    rw [Subgroup.card_map_of_injective s7_phi_injective, s7_card_prod, Subgroup.card_top,
-      s7_card_perm3, s7_D8_card]
+    rw [Subgroup.card_map_of_injective s7_phi_injective, card_subgroup_prod, Subgroup.card_top,
+      card_perm_three, s7_D8_card]
   have hTA : (s7_D8.prod s7_C2).map s7_phi ≤
       ((⊤ : Subgroup (Perm (Fin 4))).prod s7_C2).map s7_phi :=
     Subgroup.map_mono (Subgroup.prod_mono le_top le_rfl)
@@ -157,11 +138,11 @@ theorem s7_conf0 : ∃ T A B E : Subgroup (Perm (Fin 7)), IsPGroup 2 T ∧ Nat.c
   refine ⟨_, _, _, (s7_C3a.prod s7_C3b).map s7_phi,
     IsPGroup.of_card (n := 4) (by rw [hcT]; norm_num), hcT, hTA, hTB,
     s7_relIndex_eq_three hTA hcT hcA, s7_relIndex_eq_three hTB hcT hcB, ?_, ?_, ?_, ?_⟩
-  · rw [Subgroup.card_map_of_injective s7_phi_injective, s7_card_prod, s7_C3a_card,
+  · rw [Subgroup.card_map_of_injective s7_phi_injective, card_subgroup_prod, s7_C3a_card,
       s7_C3b_card]
   · rintro _ ⟨⟨u, v⟩, ⟨hu, hv⟩, rfl⟩
-    rw [← map_pow, Prod.pow_mk, s7_pow_three_of_card s7_C3a_card hu,
-      s7_pow_three_of_card s7_C3b_card hv]
+    rw [← map_pow, Prod.pow_mk, EmptyFaithfulMultiple.L1547.pow_three_of_card_three s7_C3a_card hu,
+      EmptyFaithfulMultiple.L1547.pow_three_of_card_three s7_C3b_card hv]
     exact map_one s7_phi
   · rintro _ ⟨⟨u, v⟩, ⟨hu, hv⟩, rfl⟩ _ ⟨⟨u', v'⟩, ⟨hu', hv'⟩, rfl⟩
     rw [← map_mul, ← map_mul]
@@ -189,7 +170,7 @@ theorem s7_exists_conf_perm {Q : Subgroup (Perm (Fin 7))} (hQ : IsPGroup 2 Q)
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   have hTi : ¬ 2 ∣ T.index := by
     have h := Subgroup.card_mul_index T
-    rw [hTc, s7_card_perm7] at h
+    rw [hTc, card_perm_seven] at h
     have : T.index = 315 := by omega
     rw [this]
     norm_num
@@ -221,7 +202,7 @@ theorem s7_card_le_eight {Γ : Type*} [Group Γ] (e : Γ ≃* Perm (Fin 7)) {X :
     (hX2 : ∀ x ∈ X, x * x = 1) (hXc : ∀ x ∈ X, ∀ y ∈ X, x * y = y * x) : Nat.card X ≤ 8 := by
   have : Finite Γ := Finite.of_equiv _ e.symm.toEquiv
   have hcard : Nat.card Γ = 5040 := by
-    rw [Nat.card_congr e.toEquiv, s7_card_perm7]
+    rw [Nat.card_congr e.toEquiv, card_perm_seven]
   have hm : (Nat.card Γ).factorization 2 = 3 + 1 := by
     rw [hcard, s7_factorization_two]
   let f : Perm (Fin 4) →* Γ := e.symm.toMonoidHom.comp (s7_phi.comp (MonoidHom.inl _ _))

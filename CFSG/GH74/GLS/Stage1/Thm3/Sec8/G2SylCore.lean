@@ -23,16 +23,6 @@ theorem conjSL_diagUnitOne_HSL (l : Kˣ) : conjSL (diagUnitOne l) (HSL l : SL2 K
   rw [coe_conjSL, coe_diagUnitOne, coe_diagUnitOne_inv]
   fin_cases i <;> fin_cases j <;> simp [coe_HSL, Matrix.mul_apply, Fin.sum_univ_two]
 
-theorem conjSL_diagUnitOne_WSL (l : Kˣ) : conjSL (diagUnitOne l) (WSL : SL2 K) = HSL l * WSL := by
-  ext i j
-  rw [coe_conjSL, coe_diagUnitOne, coe_diagUnitOne_inv]
-  fin_cases i <;> fin_cases j <;>
-    simp [coe_HSL, coe_WSL, Matrix.SpecialLinearGroup.coe_mul, Matrix.mul_apply, Fin.sum_univ_two]
-
-theorem HSL_inv' (l : Kˣ) : (HSL l : SL2 K)⁻¹ = HSL l⁻¹ := by
-  apply inv_eq_of_mul_eq_one_right
-  rw [HSL_mul', mul_inv_cancel, HSL_one']
-
 end Conj
 
 section Assembly
@@ -56,12 +46,12 @@ theorem exists_shapeConds_adjointG2 (K : Type) [Field K] [Finite K] (hodd : Nat.
       omega
     subst hnn
     set T := g2TwistedPair ζ hζns with hT
-    have hc : (HSL ζ : SL2 K) ^ (2 ^ n') = 1 := by rw [HSL_pow, hζ1, HSL_one']
-    have hc2 : (HSL ζ : SL2 K) ^ (2 ^ (n' - 1)) = -1 := by rw [HSL_pow, hζ2, HSL_neg_one_eq]
+    have hc : (HSL ζ : SL2 K) ^ (2 ^ n') = 1 := by rw [RankThree.PartTwo.Sec11.KS11Lie6Proof.HSL_pow_units, hζ1, LieType.Chevalley.HSL_one]
+    have hc2 : (HSL ζ : SL2 K) ^ (2 ^ (n' - 1)) = -1 := by rw [RankThree.PartTwo.Sec11.KS11Lie6Proof.HSL_pow_units, hζ2, ClassicalInvolution.ModelFacts.Levi.HSL_neg_one_eq_neg_one_A2]
     have hwc : (WSL : SL2 K) * HSL ζ * WSL⁻¹ = (HSL ζ)⁻¹ := by
-      rw [WSL_conj_HSL, HSL_inv']
-    have hQ := T.qpData_caseI h2 hn2 hc hc2 WSL_mul_WSL' hwc rfl (conjSL_diagUnitOne_HSL ζ)
-      (conjSL_diagUnitOne_WSL ζ)
+      rw [WSL_conj_HSL, StandardType.splitDiagHSL_inv]
+    have hQ := T.qpData_caseI h2 hn2 hc hc2 Walter.Ree.Model.WSL_mul_self hwc rfl (conjSL_diagUnitOne_HSL ζ)
+      (StandardType.TwE6NormThree.conjSL_diagUnitOne_WSL_eq ζ)
     exact ⟨_, _, _, _, _, shapeConds_of_qpData hQ⟩
   · obtain ⟨n', s, c, w, hn', hn2, hs, hc, hc2, hw, hwc, hcδ, hwδ⟩ := exists_nonsplit_quaternion K hK
     have hnn : n' = n := by

@@ -5,6 +5,9 @@ public import CFSG.Assembly.LowTwoRankDefs
 import CFSG.Walter.PSL2Facts.Even
 import CFSG.RankThree.PartTwo.Sec4.ProjSLEquiv
 import CFSG.CGT.Timmesfeld75.ListWCSzU3
+import CFSG.Mathlib.Algebra.Group.Nat.Even
+import CFSG.Mathlib.GroupTheory.Sylow
+import CFSG.Shared.ThirdParty.QiuzhenCFSG.BenderSuzuki.External.Huppert.II.theorem_6_14
 
 public section
 
@@ -50,22 +53,6 @@ theorem exists_of_autIn_mulEquiv_dihedral {Y : Type} [Group Y] {B : Subgroup Y}
     change g * (b : Y) * g⁻¹ = b
     rw [hall b b.2, mul_inv_cancel_right]
 
-theorem exists_invariant_sylow_of_not_dvd {A G : Type*} [Group A] [Group G] [Finite G]
-    {p q : ℕ} [Fact p.Prime] [Fact q.Prime] (hA : IsPGroup p A)
-    (hnd : ¬ p ∣ Nat.card (Sylow q G)) (φ : A →* MulAut G) :
-    ∃ P : Sylow q G, ∀ a : A, (P : Subgroup G).map (φ a).toMonoidHom = P := by
-  let := MulDistribMulAction.compHom G φ
-  obtain ⟨P, hP⟩ := hA.nonempty_fixed_point_of_prime_not_dvd_card (Sylow q G) hnd
-  refine ⟨P, fun a => ?_⟩
-  have h := congrArg (fun Q : Sylow q G => (Q : Subgroup G)) (MulAction.mem_fixedPoints.mp hP a)
-  rw [Sylow.pointwise_smul_def] at h
-  exact h
-
-theorem two_pow_mod_three_of_even {m : ℕ} (hm : Even m) : 2 ^ m % 3 = 1 := by
-  obtain ⟨k, rfl⟩ := hm
-  rw [← two_mul, pow_mul, Nat.pow_mod]
-  norm_num
-
 theorem not_three_dvd_card_sylow_and_two_dvd {Y : Type} [Group Y] [Finite Y]
     {N Kb : Subgroup Y} {m : ℕ} (hKN : Kb ≤ N)
     (hKb : Nonempty (Kb ≃* projSL 2 (GaloisField 2 m))) (hm0 : 0 < m) (hme : Even m)
@@ -73,7 +60,7 @@ theorem not_three_dvd_card_sylow_and_two_dvd {Y : Type} [Group Y] [Finite Y]
     ¬ 3 ∣ Nat.card (Sylow 2 N) ∧ 2 ∣ Nat.card N := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   obtain ⟨e⟩ := hKb
-  have h2m := two_pow_mod_three_of_even hme
+  have h2m := two_pow_mod_three_even hme
   refine ⟨?_, ?_⟩
   · rcases hor with rfl | hU
     · rw [CFSG.LargeExtraspecial.Bender.card_sylow_congr (e.trans (Sec4.projSLEquivPSL _)) 2,
@@ -83,7 +70,7 @@ theorem not_three_dvd_card_sylow_and_two_dvd {Y : Type} [Group Y] [Finite Y]
       norm_num
   · have hK : Nat.card Kb = 2 ^ m * ((2 ^ m) ^ 2 - 1) := by
       rw [Nat.card_congr (e.trans (Sec4.projSLEquivPSL _)).toEquiv,
-        CFSG.Walter.psl2_even_card (by omega)]
+        EvenSporadicStandard.J1Std.WalterArith.card_psl2_two_pow (by omega)]
     have h1 : 2 ∣ Nat.card Kb := by
       rw [hK]
       exact dvd_mul_of_dvd_left (dvd_pow_self 2 (by omega)) _
@@ -109,7 +96,7 @@ theorem exists_two_subgroup_normalized {Y : Type} [Group Y] [Finite Y] {B : Subg
   obtain ⟨hsyl, h2N⟩ := not_three_dvd_card_sylow_and_two_dvd hKN hKb hm0 hme hor
   set φ : B →* MulAut N := N.normalizerMonoidHom.comp (Subgroup.inclusion hBN) with hφ
   have hBp : IsPGroup 3 B := fun b => ⟨1, Subtype.ext (by simpa using hB.2 b b.2)⟩
-  obtain ⟨P, hP⟩ := exists_invariant_sylow_of_not_dvd hBp hsyl φ
+  obtain ⟨P, hP⟩ := exists_invariant_sylow_of_not_dvd' hBp hsyl φ
   refine ⟨(P : Subgroup N).map N.subtype, P.isPGroup.map _, ?_, ?_⟩
   · rw [Ne, Subgroup.map_eq_bot_iff_of_injective _ N.subtype_injective]
     exact P.ne_bot_of_dvd_card h2N

@@ -11,6 +11,7 @@ import CFSG.Open.StatedAPI
 import CFSG.GroupTheory.ElemAbelianRank
 import CFSG.LieType.SteinbergBRSemidirectSLEven
 import CFSG.LieType.SteinbergBRSemidirectSL2
+import CFSG.Shared.Open.LocalVocabulary
 
 public section
 
@@ -145,7 +146,7 @@ theorem pCoreOf_le_range_of_rootInv {m : ℕ} {K : Type} [Field K] [Finite K] [C
       Subgroup.centralizer {ψ (rootInvPSL m K (by omega))}) ≤ ψ.range := by
   intro a ha
   have haM : a ∈ Subgroup.normalizer (ψ.range : Set G) ⊓
-      Subgroup.centralizer {ψ (rootInvPSL m K (by omega))} := GGRootNorm.pCoreOf_le _ ha
+      Subgroup.centralizer {ψ (rootInvPSL m K (by omega))} := RCKC1.rckGL1_pCoreOf_le _ ha
   have ha_norm : a ∈ Subgroup.normalizer (ψ.range : Set G) := haM.1
   set e : projectiveSL (m + 1) K ≃* ψ.range := MonoidHom.ofInjective hψ with he
   set α : MulAut (projectiveSL (m + 1) K) :=
@@ -188,7 +189,7 @@ theorem pCoreOf_le_range_of_rootInv {m : ℕ} {K : Type} [Field K] [Finite K] [C
     rw [hαi, hc1, mul_one]
     exact ⟨A, rfl⟩
   have hP2 : IsPGroup 2 (pCoreOf 2 (Subgroup.normalizer (ψ.range : Set G) ⊓
-      Subgroup.centralizer {ψ (rootInvPSL m K (by omega))})) := GGRootNorm.isPGroup_pCoreOf _
+      Subgroup.centralizer {ψ (rootInvPSL m K (by omega))})) := ASVolI.burnsideI23x_pCoreOf_isPGroup _
   obtain ⟨k, hk⟩ := hP2 ⟨a, ha⟩
   have hak : a ^ 2 ^ k = 1 := by
     have h := congrArg Subtype.val hk

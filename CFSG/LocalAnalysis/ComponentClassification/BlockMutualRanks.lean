@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.BlockFactorContainment
 public import CFSG.LocalAnalysis.ComponentClassification.TwoRankTransport
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Shared.LocalAnalysis.SectionRank.PRank
 
 public section
 
@@ -97,7 +99,7 @@ theorem right {G : Type*} [Group G] [Finite G]
         exact (hle hmember).2
       have hfixed := hcontrol original horiginalFusion actor hactor himageNormalizer first hfirst
       rw [heq'] at hfixed
-      exact (CommutingComponentFamily.normalizer_iff_conjugate_eq first member).mpr hfixed
+      exact (mem_normalizer_iff_map_eq first member).mpr hfixed
 
 theorem image_involution_normalizes {G : Type*} [Group G] [Finite G]
     (component : Subgroup G) (heven : Even (Nat.card component))
@@ -123,6 +125,6 @@ theorem image_involution_normalizes {G : Type*} [Group G] [Finite G]
     exact hmember.2
   have hfixed := hcontrol original horiginalFusion actor hactor himageNormalizer first hfirst
   rw [heq'] at hfixed
-  exact (CommutingComponentFamily.normalizer_iff_conjugate_eq first member).mpr hfixed
+  exact (mem_normalizer_iff_map_eq first member).mpr hfixed
 
 end CFSG.ComponentClassification.BlockMutualRanks

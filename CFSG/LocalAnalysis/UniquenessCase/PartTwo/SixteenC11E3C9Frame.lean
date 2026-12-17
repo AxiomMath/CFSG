@@ -3,34 +3,15 @@ module
 public import CFSG.GroupTheory.ProductAutFactors
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenSeven10PerfL3
 public import CFSG.Monster.B.TwoA.Base.ElemAut
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.GroupTheory.GroupAction.ConjAct
+import CFSG.Shared.LocalAnalysis.UniquenessCase.UC22Defs_4
 
 public section
 
 namespace CFSG.LocalAnalysis.UniquenessCase.PartTwo
 
 open CFSG.Quasithin CFSG.Open Subgroup CFSG.LocalAnalysis.UniquenessCase.UC22
-
-private theorem s1611e3_c9_ker_conjNormal_eq_centralizer {E : Type*} [Group E]
-    (Y : Subgroup E) [Y.Normal] :
-    (MulAut.conjNormal : E →* MulAut Y).ker = Subgroup.centralizer (Y : Set E) := by
-  ext e
-  rw [MonoidHom.mem_ker, Subgroup.mem_centralizer_iff]
-  constructor
-  · intro h y hy
-    have := congrArg (fun σ : MulAut Y => ((σ ⟨y, hy⟩ : Y) : E)) h
-    simp only [MulAut.conjNormal_apply, MulAut.one_apply] at this
-    calc y * e = (e * y * e⁻¹) * e := by rw [this]
-      _ = e * y := by group
-  · intro h
-    ext y
-    simp only [MulAut.conjNormal_apply, MulAut.one_apply]
-    rw [← h y y.2]
-    group
-
-private theorem s1611e3_c9_card_prod {G H : Type*} [Group G] [Group H]
-    (A : Subgroup G) (B : Subgroup H) :
-    Nat.card ↥(A.prod B) = Nat.card ↥A * Nat.card ↥B := by
-  rw [Nat.card_congr (Subgroup.prodEquiv A B).toEquiv, Nat.card_prod]
 
 private theorem s1611e3_c9_center_zmod_prod {S : Type} [Group S] [Finite S] (hS : IsL3 S 1) :
     Subgroup.center (Multiplicative (ZMod 7) × S × S) =
@@ -41,7 +22,7 @@ private theorem s1611e3_c9_center_zmod_prod {S : Type} [Group S] [Finite S] (hS 
 private theorem s1611e3_c9_card_center_zmod_prod {S : Type} [Group S] [Finite S]
     (hS : IsL3 S 1) :
     Nat.card ↥(Subgroup.center (Multiplicative (ZMod 7) × S × S)) = 7 := by
-  rw [s1611e3_c9_center_zmod_prod hS, s1611e3_c9_card_prod, s1611e3_c9_card_prod,
+  rw [s1611e3_c9_center_zmod_prod hS, card_subgroup_prod, card_subgroup_prod,
     Subgroup.card_top, Subgroup.card_bot]
   simp
 
@@ -147,7 +128,7 @@ theorem s1611e3_c9_card_mulAut_dvd {S : Type} [Group S] [Finite S] (hS : IsL3 S 
   classical
   have hcS : Subgroup.center S = ⊥ := center_eq_bot_of_isL3 hS
   have hpS : _root_.commutator S = ⊤ := s16c1610_commutator_of_isL3 hS
-  have : IsSimpleGroup S := isSimpleGroup_of_isL3 hS
+  have : IsSimpleGroup S := s168e3_isSimpleGroup_of_isL3 hS
   have hcT : Subgroup.center (S × S) = ⊥ := by
     rw [Subgroup.center_prod, hcS, Subgroup.bot_prod_bot]
   have hpT : _root_.commutator (S × S) = ⊤ := by
@@ -193,7 +174,7 @@ theorem s1611e3_c9_seven_count {A : Type} [Group A] [Finite A] {F : Subgroup A} 
     exact s1611e3_c9_card_center_zmod_prod hS
   let φ : A →* MulAut ↥F := MulAut.conjNormal
   have hker : φ.ker = Subgroup.centralizer (F : Set A) :=
-    s1611e3_c9_ker_conjNormal_eq_centralizer F
+    ker_conjNormal F
   have : Nonempty A := ⟨1⟩
   have : Nonempty ↥F := ⟨1⟩
   have : Nonempty ↥φ.range := ⟨1⟩

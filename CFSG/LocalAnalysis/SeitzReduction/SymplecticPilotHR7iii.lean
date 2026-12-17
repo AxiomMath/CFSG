@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.SeitzReduction.SymplecticPilotPositionBSp4B1
 public import CFSG.LocalAnalysis.SeitzReduction.SymplecticPilotNeighbourStandard
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Mathlib.FieldTheory.Finite.Basic_2
 
 public section
 
@@ -47,7 +49,7 @@ theorem not_normal_neighbour_rootTorusSp_zero_of_spLongRootF5 (hset : SeitzSetti
     (hD : D = ((complSp K (0 : Fin (n + 3))).map e.symm.toMonoidHom).map L.subtype) :
     ¬ ((D.subgroupOf (centralizer (X : Set G))).map
         (QuotientGroup.mk' (oddCore (centralizer (X : Set G))))).Normal := by
-  obtain ⟨f, -, hKc⟩ := exists_card_eq_two_pow (K := K)
+  obtain ⟨f, -, hKc⟩ := spFlag_card_eq_two_pow (K := K)
   have hKt := inf_centralizer_eq_zpowers_of_mulEquiv hset hKc (by omega) e htC ht
   obtain ⟨-, htX, -, -, hXodd, -, hDXt, hDq, -, hZD, hOutD⟩ :=
     neighbour_data_rootTorusSp (n := n + 2) hK (by omega) e 0 htC hX hD
@@ -128,7 +130,7 @@ theorem neighbour_rootTorusSp_of_three_le {m : ℕ} (hset : SeitzSetting G L)
         ¬ ((D.subgroupOf (centralizer (X : Set G))).map
           (QuotientGroup.mk' (oddCore (centralizer (X : Set G))))).Normal := by
   obtain ⟨n, rfl⟩ : ∃ n, m = n + 1 := ⟨m - 1, by omega⟩
-  obtain ⟨f, -, hKc⟩ := exists_card_eq_two_pow (K := K)
+  obtain ⟨f, -, hKc⟩ := spFlag_card_eq_two_pow (K := K)
   have hKt := inf_centralizer_eq_zpowers_of_mulEquiv hset hKc (by omega) e htC ht
   obtain ⟨-, htX, -⟩ := neighbour_data_rootTorusSp hK (by omega) e k htC hX hD
   obtain ⟨h1, h2, h3⟩ := neighbour_standard_rootTorusSp hset.standardSetting.standard htC ht hKt

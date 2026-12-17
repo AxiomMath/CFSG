@@ -5,6 +5,7 @@ public import CFSG.Quasithin.H13.L32AC38j
 public import CFSG.Quasithin.Background.C124YZActOdd
 public import CFSG.Quasithin.H13.L32AC37d
 public import CFSG.Quasithin.H13.L32AC38f
+import CFSG.Mathlib.Algebra.Group.End
 
 public section
 
@@ -66,11 +67,11 @@ theorem false_of_perm_seven (h1222 : Stmt12_2_2) (h1332 : Stmt13_3_2) (h1334 : A
     {π₀ : Equiv.Perm (Fin 7) →* ↥K₁}
     (hπ : (FFModel.symDn 7).RealizesVia K₁ ⊤ ⊥ π₀) : False := by
   have hMod := stmtL32NModule_of_inputs h1332 h1334
-  obtain ⟨V₂, hV2⟩ := Hyp147.exists_V2 C.S.hyp (stmt13_3_2_two_of h1332) hMod h1222
+  obtain ⟨V₂, hV2⟩ := Hyp147.exists_V2 C.S.hyp (CFSG.Quasithin.H13.stmt13_3_2_two_of_stmt13_3_2 h1332) hMod h1222
   have hπ₀i : Function.Injective π₀ :=
     FFModel.RealizesVia.injective_of_faithful (G64.symDn_faithful (by norm_num)) hπ
   obtain ⟨φ, hφs, hφk, hφψ⟩ := C.exists_perm_hom hW hrK hπ₀i hπ.1
-  obtain ⟨E, hE⟩ := G64.RealizesVia.exists_secEquiv (C124.YZ.natKer_odd (by decide)) hπ
+  obtain ⟨E, hE⟩ := G64.RealizesVia.exists_secEquiv (Ch3z.zpowers_allOnes_inf_core_eq_bot (by decide)) hπ
   let β : ↥(conjClosure V H) →* ↥(G6.coreMod 7) := E.toMonoidHom.comp (C.tildeHom hW)
   refine not_isS7NaturalSection h1222 h1332 h1334 h2 h4 C.S hV2
     ⟨le_normalizer_conjClosure V H, φ, β, hφs, ?_, ?_, ?_, ?_⟩
@@ -95,7 +96,7 @@ theorem false_of_perm_eight (h1222 : Stmt12_2_2) (h1332 : Stmt13_3_2) (h1334 : A
     False := by
   have hMod := stmtL32NModule_of_inputs h1332 h1334
   have : IsMulCommutative ↥V := (hMod G T L V C.S.hyp.hyp C.S.hyp.fsu).1.1
-  obtain ⟨V₂, hV2⟩ := Hyp147.exists_V2 C.S.hyp (stmt13_3_2_two_of h1332) hMod h1222
+  obtain ⟨V₂, hV2⟩ := Hyp147.exists_V2 C.S.hyp (CFSG.Quasithin.H13.stmt13_3_2_two_of_stmt13_3_2 h1332) hMod h1222
   have S14 := Hyp147.set14 C.S.hyp h1222 h1332 h1334 hV2
   obtain ⟨-, a, -, -, -, ha, haV, -, -⟩ := S14.exists_basis
   obtain ⟨e, he⟩ := G64.RealizesVia.exists_modEquiv hπ
@@ -126,8 +127,8 @@ theorem false_of_perm_eight (h1222 : Stmt12_2_2) (h1332 : Stmt13_3_2) (h1334 : A
     rw [map_pow, Subgroup.coe_pow]
   refine C.false_of_e9_fix h1222 h1332 h1334 h4 hV2 hW (hmemR γ₁) (hmemR γ₂) ?_ ?_ ?_ ?_
     ha haV hf₁ hf₂
-  · rw [hpow, S153EB6.cyc3_pow hpq hpr hqr, map_one, Subgroup.coe_one]
-  · rw [hpow, S153EB6.cyc3_pow hdf hdg hfg, map_one, Subgroup.coe_one]
+  · rw [hpow, swap_mul_swap_cube hpq hpr hqr, map_one, Subgroup.coe_one]
+  · rw [hpow, swap_mul_swap_cube hdf hdg hfg, map_one, Subgroup.coe_one]
   · have := (cyc3_commute hd hf hg).eq
     show _ * _ = _ * _
     rw [← Subgroup.coe_mul, ← Subgroup.coe_mul, ← map_mul, ← map_mul, this]

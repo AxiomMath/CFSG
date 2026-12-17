@@ -12,18 +12,6 @@ namespace CFSG.Quasithin.H13.NFa2
 open scoped MatrixGroups
 open CFSG.Open CFSG.Assembly.LowTwoRank
 
-theorem nonempty_mulEquiv_psl_zmod {Kb : Type} [Group Kb] {q : ℕ} (hq : q.Prime)
-    (h : StatedClassicalModel Kb .PSL 2 q 1) : Nonempty (Kb ≃* PSL(2, ZMod q)) := by
-  obtain ⟨-, K, _, _, hK, ⟨e⟩⟩ := h
-  have : Fact q.Prime := ⟨hq⟩
-  have : NeZero q := ⟨hq.ne_zero⟩
-  have : Fintype K := Fintype.ofFinite K
-  have hcard : Fintype.card K = Fintype.card (ZMod q) := by
-    rw [ZMod.card, ← Nat.card_eq_fintype_card, hK, pow_one]
-  let φ : K ≃+* ZMod q := FiniteField.ringEquivOfCardEq hcard
-  exact ⟨e.trans ((projectiveSpecialLinearGroupEquivStatedProj 2 K).symm.trans
-    (CFSG.ClassicalModels.projectiveSpecialLinearFieldEquiv φ (Fin 2)))⟩
-
 theorem isSimpleGroup_of_psl_two_model {Kb : Type} [Group Kb] {q : ℕ} (hq5 : 5 ≤ q)
     (h : StatedClassicalModel Kb .PSL 2 q 1) : IsSimpleGroup Kb := by
   obtain ⟨-, K, _, _, hK, ⟨e⟩⟩ := h
@@ -148,7 +136,7 @@ theorem exists_involution_triple (hA : PslConjStmt) (hB : PslGenStmt) {q : ℕ} 
 theorem leaf_G2_of (hA : PslConjStmt) (hB : PslGenStmt) : Leaf_G2 := by
   intro q hq hq11 Kb _ hKb X _ _ _ ρ hfix i hi
   have hq5 : 5 ≤ q := by omega
-  obtain ⟨e⟩ := nonempty_mulEquiv_psl_zmod hq hKb
+  obtain ⟨e⟩ := Vol2.Ch10.SecB.psl_two_of_model hq hKb
   obtain ⟨j₁, j₂, j₃, -, -, -, hc₁, hc₂, hc₃, hgen⟩ :=
     exists_involution_triple hA hB hq hq5 e i hi
   classical
@@ -171,7 +159,7 @@ theorem leaf_G3_of (hA : PslConjStmt) (hB : PslGenStmt) : Leaf_G3 := by
   intro q hq hq11 Kb _ hKb X _ _ _ ρ hfix i hi
   have hq5 : 5 ≤ q := by omega
   have hsimple : IsSimpleGroup Kb := isSimpleGroup_of_psl_two_model hq5 hKb
-  obtain ⟨e⟩ := nonempty_mulEquiv_psl_zmod hq hKb
+  obtain ⟨e⟩ := Vol2.Ch10.SecB.psl_two_of_model hq hKb
   have hne2 : Nat.card Kb ≠ 2 := by
     rw [Nat.card_congr e.toEquiv]
     exact card_psl_two_zmod_ne_two hq (by omega)

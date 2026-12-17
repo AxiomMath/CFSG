@@ -3,6 +3,8 @@ module
 public import CFSG.GH74.GLS.Stage2.Final.ModelLUFam
 public import CFSG.GH74.GLS.Stage2.Final.ModelLUTorus
 public import CFSG.GH74.GLS.Stage2.Final.ModelCard
+import CFSG.Mathlib.Algebra.Field.Basic
+import CFSG.Mathlib.Order.Hom.PowersetCard
 
 public section
 
@@ -95,10 +97,6 @@ theorem card_torusT_lin (F : Type) [Field F] [Finite F] :
     Nat.card ↥(torusT (ModelData.lin F)) = Nat.card F - 1 := by
   rw [torusT_lin, Subgroup.card_top, Nat.card_units]
 
-theorem pow_card_sub_one_lin {F : Type} [Field F] [Finite F] (x : Fˣ) : x ^ (Nat.card F - 1) = 1 := by
-  have h := pow_card_eq_one' (G := Fˣ) (x := x)
-  rwa [Nat.card_units] at h
-
 theorem luModelData_lin_zs [Finite F] (h2 : (2 : F) ≠ 0) (h5 : 5 ≤ Nat.card F)
     (hq4 : Nat.card F % 4 = 3) :
     ∃ (S : Sylow 2 (PG (ModelData.lin F))) (t u : PG (ModelData.lin F)),
@@ -113,7 +111,7 @@ theorem luModelData_lin_zs [Finite F] (h2 : (2 : F) ≠ 0) (h5 : 5 ≤ Nat.card 
   obtain ⟨k, hk⟩ : ∃ k, Nat.card F = 4 * k + 3 := ⟨Nat.card F / 4, by omega⟩
   have hN : ∀ l m : Fˣ, diagGL (sc2 l) (sc2 m) ∈ (ModelData.lin F).K4 →
       l ^ (Nat.card F - 1) = 1 ∧ m ^ (Nat.card F - 1) = 1 :=
-    fun l m _ => ⟨pow_card_sub_one_lin l, pow_card_sub_one_lin m⟩
+    fun l m _ => ⟨GroupTheory.WeirSylow.units_pow_card_sub_one l, GroupTheory.WeirSylow.units_pow_card_sub_one m⟩
   obtain ⟨S, -, hsyl, -⟩ := exists_luSylow hG hF hd dRefl_pow_four (hdet_zs h2 hZ) hd
     (Subgroup.mem_sup_left (Subgroup.mem_zpowers _)) (o := 2 * k + 1) ⟨k, rfl⟩
     (by rw [hidx]; omega) (hcs_gen _ (N := Nat.card F - 1) (by omega) (fun l m hlm => (hN l m hlm).1))
@@ -305,25 +303,6 @@ theorem pow_four_of_sc4_mem {M : ModelData F} {s : Fˣ} (hs : sc4 s ∈ M.K4) : 
   apply Units.ext
   simpa using h
 
-theorem units_cases_pow_four {i c : Fˣ} (hii : i * i = -1) (hc : c ^ 4 = 1) :
-    c = 1 ∨ c = -1 ∨ c = i ∨ c = -i := by
-  have hcc : (c * c) * (c * c) = 1 := by
-    rw [← hc, show (4 : ℕ) = 2 * 2 from rfl, pow_mul, sq, sq]
-  rcases units_sq_eq_one hcc with h | h
-  · rcases units_sq_eq_one h with rfl | rfl
-    · exact Or.inl rfl
-    · exact Or.inr (Or.inl rfl)
-  · have hi1 : (c * i⁻¹) * (c * i⁻¹) = 1 := by
-      calc (c * i⁻¹) * (c * i⁻¹) = (c * c) * (i⁻¹ * i⁻¹) := mul_mul_mul_comm _ _ _ _
-        _ = (c * c) * (i * i)⁻¹ := by rw [mul_inv]
-        _ = 1 := by rw [h, hii]; simp
-    rcases units_sq_eq_one hi1 with h1 | h1
-    · right; right; left
-      exact (mul_inv_eq_one.1 h1)
-    · right; right; right
-      have : c = -1 * i := by rw [mul_inv_eq_iff_eq_mul] at h1; exact h1
-      rw [this]; simp
-
 theorem card_Zs_four {M : ModelData F} (h2 : (2 : F) ≠ 0) {i : Fˣ} (hii : i * i = -1)
     (hi : sc4 i ∈ M.K4) : Nat.card ↥(Zs M) = 4 := by
   have hneg : (-1 : Fˣ) ≠ 1 := by
@@ -367,7 +346,7 @@ theorem card_Zs_four {M : ModelData F} (h2 : (2 : F) ≠ 0) {i : Fˣ} (hii : i *
         rw [this]; exact s.2
       have hc4 := pow_four_of_sc4_mem hsc
       have hs' : s = ⟨sc4 c, hsc⟩ := Subtype.ext hc.symm
-      rcases units_cases_pow_four hii hc4 with rfl | rfl | rfl | rfl
+      rcases eq_of_pow_four hii hc4 with rfl | rfl | rfl | rfl
       · rw [hs']
         have : (⟨sc4 1, hsc⟩ : ↥M.K4) = 1 := Subtype.ext (by simp)
         rw [this]; exact Subgroup.one_mem _
@@ -471,7 +450,7 @@ theorem luModelData_lin_mu4 [Finite F] (h2 : (2 : F) ≠ 0) (h5 : 5 ≤ Nat.card
   obtain ⟨k, hk⟩ : ∃ k, Nat.card F = 8 * k + 5 := ⟨Nat.card F / 8, by omega⟩
   have hN : ∀ l m : Fˣ, diagGL (sc2 l) (sc2 m) ∈ (ModelData.lin F).K4 →
       l ^ (Nat.card F - 1) = 1 ∧ m ^ (Nat.card F - 1) = 1 :=
-    fun l m _ => ⟨pow_card_sub_one_lin l, pow_card_sub_one_lin m⟩
+    fun l m _ => ⟨GroupTheory.WeirSylow.units_pow_card_sub_one l, GroupTheory.WeirSylow.units_pow_card_sub_one m⟩
   obtain ⟨S, -, hsyl, -⟩ := exists_luSylow hG hF ha₀ (dgen_pow_four hi4 (by simp)) (det_dgen_ne_sq h2 hii) hd
     (by
       rw [dP_dRefl_eq_sq hii ha₀ hd]
@@ -545,5 +524,33 @@ theorem luModelData_uni_mu4 [Finite F] {p f : ℕ} [Fact p.Prime] [CharP F p]
     unfold Int.ModEq at h
     omega) (hasSL2Model_H2_uni hF) hd hsyl (N := p ^ f + 1) (by push_cast; ring) hN
     (card_torusT_uni hF)⟩
+
+end CFSG.GH74.GLS.Stage2.Final.ModelBlock
+
+end
+
+namespace CFSG.GH74.GLS.Stage2.Final.ModelBlock
+open Matrix
+open CFSG.GH74.GLS
+variable {F : Type} [Field F]
+
+public theorem dgen_one_one : (dgen (1 : Fˣ) 1 : GL (Fin 2) F) = 1 := by
+  apply Units.ext
+  rw [coe_dgen]
+  ext i j
+  fin_cases i <;> fin_cases j <;> simp
+
+end CFSG.GH74.GLS.Stage2.Final.ModelBlock
+
+namespace CFSG.GH74.GLS.Stage2.Final.ModelBlock
+open Matrix
+open CFSG.GH74.GLS
+variable {F : Type} [Field F]
+
+public theorem sc2_eq_dgen (c : Fˣ) : (sc2 c : GL (Fin 2) F) = dgen c c := by
+  apply Units.ext
+  ext a b
+  fin_cases a <;> fin_cases b <;>
+    simp [sc2, coe_dgen, Matrix.GeneralLinearGroup.coe_scalar, Matrix.scalar_apply, Matrix.diagonal]
 
 end CFSG.GH74.GLS.Stage2.Final.ModelBlock

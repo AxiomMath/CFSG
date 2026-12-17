@@ -18,7 +18,7 @@ variable {n : ℕ} {F : Type} [Field F]
 
 theorem matrix_ext_of_mulVec {ι : Type*} [Fintype ι] [DecidableEq ι] {M N : Matrix ι ι F}
     (h : ∀ x, M *ᵥ x = N *ᵥ x) : M = N :=
-  Matrix.toLin'.injective (LinearMap.ext fun x => by simpa [Matrix.toLin'_apply] using h x)
+  Matrix.toLin'.injective (LinearMap.ext fun x => by simpa [Matrix.toLin'_apply', Matrix.mulVecLin_apply] using h x)
 
 @[expose] noncomputable def tv (v : Fin n ⊕ Fin n → F) (c : F) : StatedSp n F :=
   Classical.choose (exists_mat_eq_spTrans v c)

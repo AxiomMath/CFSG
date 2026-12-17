@@ -3,6 +3,9 @@ module
 import CFSG.LocalAnalysis.AGLEmbedding.OneLieNormalClosure
 import CFSG.GroupTheory.LocalCores.Layer
 public import CFSG.LocalAnalysis.AGLEmbedding.CaseTwoReducedBAux
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -14,32 +17,15 @@ section General
 
 variable {Y : Type*} [Group Y]
 
-theorem mul_comm_of_inf_eq_bot_of_le_normalizer {A B : Subgroup Y}
-    (hAB : A ≤ Subgroup.normalizer (B : Set Y)) (hBA : B ≤ Subgroup.normalizer (A : Set Y))
-    (hbot : A ⊓ B = ⊥) {a b : Y} (ha : a ∈ A) (hb : b ∈ B) : a * b = b * a := by
-  have h2 : a * b * a⁻¹ * b⁻¹ ∈ A := by
-    have h3 := A.mul_mem ha ((Subgroup.mem_normalizer_iff.mp (hBA hb) a⁻¹).mp (A.inv_mem ha))
-    simpa only [mul_assoc] using h3
-  have h1 : a * b * a⁻¹ * b⁻¹ ∈ A ⊓ B := Subgroup.mem_inf.mpr
-    ⟨h2, B.mul_mem ((Subgroup.mem_normalizer_iff.mp (hAB ha) b).mp hb) (B.inv_mem hb)⟩
-  rw [hbot, Subgroup.mem_bot] at h1
-  calc a * b = a * b * a⁻¹ * b⁻¹ * (b * a) := by group
-    _ = b * a := by rw [h1, one_mul]
-
 theorem le_of_not_le_centralizer {K N : Subgroup Y} [IsSimpleGroup K]
     (hKN : K ≤ Subgroup.normalizer (N : Set Y)) (hNK : N ≤ Subgroup.normalizer (K : Set Y))
     (hC : ¬ N ≤ Subgroup.centralizer (K : Set Y)) : K ≤ N := by
   by_cases hbot : N ⊓ K = ⊥
   · refine absurd (fun n hn => Subgroup.mem_centralizer_iff.mpr fun k hk => ?_) hC
-    exact (mul_comm_of_inf_eq_bot_of_le_normalizer hNK hKN hbot hn hk).symm
+    exact (mul_comm_of_inf_eq_bot hNK hKN hbot hn hk).symm
   · have h := eq_of_le_normalizer_of_isSimpleGroup inf_le_right
       ((le_inf hKN Subgroup.le_normalizer).trans Subgroup.inf_normalizer_le_normalizer_inf) hbot
     exact h.symm.le.trans inf_le_left
-
-theorem isSimpleGroup_of_center_eq_bot {L : Subgroup Y} (hL : IsComponentOf L ⊤)
-    (hZ : Subgroup.center L = ⊥) : IsSimpleGroup L := by
-  have : IsSimpleGroup (L ⧸ Subgroup.center L) := hL.2.2.2
-  exact ((QuotientGroup.quotientMulEquivOfEq hZ).trans QuotientGroup.quotientBot).symm.isSimpleGroup
 
 end General
 
@@ -100,7 +86,7 @@ theorem ReducedNongeneration.top_le_sup_layer (h : ReducedNongeneration p Y Rb Y
         (ht.trans ht₂p.symm) ht₂ ⟨hg, heq ▸ hgt⟩)
   have hNQ := h.normalizer_sup_zpowers_le_of_ne hcyc h₁ h₂ hne ht₁ ht₁p ht₂ ht₂p
   have hN : Subgroup.normalizer (((Rb : Subgroup Y) ⊓ CFSG.layer Y : Subgroup Y) : Set Y) ≤ Y₀ :=
-    fun g hg => hNQ (mem_normalizer_sup_zpowers
+    fun g hg => hNQ (RankThree.PartTwo.Sec13.Item131bProof.mem_normalizer_sup
       (hmem L₁ h₁ t₁ ht₁.2 ht₁p g ((Subgroup.mem_normalizer_iff.mp hg t₁).mp
         ⟨ht₁.1, le_layer_of_isComponentOf h₁ ht₁.2⟩).1)
       (hmem L₂ h₂ t₂ ht₂.2 ht₂p g ((Subgroup.mem_normalizer_iff.mp hg t₂).mp
@@ -160,7 +146,7 @@ theorem commutator_eq_self_of_le_layer
         inf_le_left)
     have hc : x K ∈ Subgroup.center K.1 := Subgroup.mem_center_iff.mpr fun k => Subtype.ext
       ((CFSG.LocalCores.commute_layerMul_iff x K k.2).mp
-        (mul_comm_of_inf_eq_bot_of_le_normalizer hKN hNK (inf_comm N K.1 ▸ hbot) k.2 hn)).eq
+        (mul_comm_of_inf_eq_bot hKN hNK (inf_comm N K.1 ▸ hbot) k.2 hn)).eq
     rw [hZ K.1 hK, Subgroup.mem_bot] at hc
     rw [hc]
     exact Subgroup.one_mem _
@@ -215,7 +201,7 @@ theorem ReducedNongeneration.le_nclIn_of_normal (h : ReducedNongeneration p Y Rb
   have hconj : ∀ S : Subgroup Y, (∀ g ∈ S, ∀ a ∈ A, g * a * g⁻¹ ∈ A) →
       S ≤ Subgroup.normalizer (nclIn N A : Set Y) := by
     intro S hS
-    refine le_normalizer_of_forall_mul_mul_inv_mem fun g hg w hw => ?_
+    refine le_normalizer_of_forall_conj fun g hg w hw => ?_
     have hle : nclIn N A ≤ (nclIn N A).comap (MulAut.conj g).toMonoidHom := by
       refine nclIn_le_of_forall_conj_mem fun c hc a ha => ?_
       have hgc : g * c * g⁻¹ ∈ N := hN.conj_mem c hc g

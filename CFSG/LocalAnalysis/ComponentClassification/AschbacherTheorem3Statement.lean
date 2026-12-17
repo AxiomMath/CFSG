@@ -132,3 +132,28 @@ structure Hyp3 (Q T P S : Subgroup X) : Prop where
       a ∉ centerOf A
 
 end CFSG.ComponentClassification.AschbacherTheorem3
+
+end
+
+namespace CFSG.EvenSporadicStandard.Finkelstein77.Lemma25HProof
+open Subgroup
+open CFSG.ComponentClassification.AschbacherTheorem3
+variable {G : Type} [Group G]
+
+public theorem isDihedral_of_mulEquiv {A B : Subgroup G} (e : A ≃* B) (h : IsDihedralTwoGroup B) :
+    IsDihedralTwoGroup A := by
+  obtain ⟨n, hn, ⟨f⟩⟩ := h
+  exact ⟨n, hn, ⟨e.trans f⟩⟩
+
+end CFSG.EvenSporadicStandard.Finkelstein77.Lemma25HProof
+
+namespace CFSG.ComponentClassification.AschbacherTheorem5.SectionSix.BarTools
+variable {X : Type} [Group X] [Finite X]
+
+omit [Finite X] in
+public theorem isDihedral_of_equiv {Y : Type} [Group Y] {P : Subgroup X} {Q : Subgroup Y} (e : P ≃* Q)
+    (hP : AschbacherTheorem3.IsDihedralTwoGroup P) : AschbacherTheorem3.IsDihedralTwoGroup Q := by
+  obtain ⟨n, hn, ⟨f⟩⟩ := hP
+  exact ⟨n, hn, ⟨e.symm.trans f⟩⟩
+
+end CFSG.ComponentClassification.AschbacherTheorem5.SectionSix.BarTools

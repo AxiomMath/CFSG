@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.GLTheoremB.MovingAround.Proofs.Claims1110n2
 public import CFSG.LocalAnalysis.GLTheoremA.CatC.KD264LieCompIdxExc
 public import CFSG.LocalAnalysis.StandardType.GGExcRootAsGen
+import CFSG.Mathlib.FieldTheory.IsAlgClosed.AlgebraicClosure
 
 public section
 
@@ -59,7 +60,7 @@ theorem noD4CompAt_of_mulEquiv {S S' : Type} [Group S] [Group S'] (e : S ≃* S'
     rw [← hconj, h1, map_one]
   set K : Subgroup S := K'.map (e.symm : S' →* S) with hK
   have hfix : (fixSubgroup b).map (e.symm : S' →* S) = fixSubgroup α := by
-    rw [← hconj, CFSG.HardMathSupport.Solomon.Coordinator.LieComp.fixSubgroup_congr e α,
+    rw [← hconj, Inputs256k.fixSubgroup_congr_k e α,
       Subgroup.map_map]
     simp
   have hKcomp : IsComponentOf K (fixSubgroup α) := by
@@ -122,13 +123,13 @@ theorem exists_langSetup_component_E8Two {K : Type} [Field K] [Finite K] (hK : N
   have h5L : ((5 : ℕ) : AlgebraicClosure K) ≠ 0 :=
     CFSG.HardMathSupport.Timmesfeld.Torality.natCast_ne_zero_of_ringChar_ne Nat.prime_five
       (by rw [ringChar_algebraicClosure K]; exact h5ℓ.symm)
-  have hTame := langSetup_hTame_of_prime S Nat.prime_five h5L
+  have hTame := LieSemisimple.langSetup_tame_of_prime S Nat.prime_five h5L
     (fun hτ => absurd hτ (by decide)) hT hap h1
   obtain ⟨i, hqs, hJR⟩ :=
     components_of_langSetup S Nat.prime_five ι hinj hrange β hconj hT hap h1 hTame hJ
   have hfix : (fixSubgroup β).map ι =
       S.Γ ⊓ Subgroup.centralizer {rootDiagUnit Tag.E8 a} := by
-    rw [map_fixSubgroup_eq_of_conj ι hinj β (rootDiagUnit Tag.E8 a) hconj, hrange]
+    rw [GLTheoremA.S267.Gen.map_fixSubgroup_eq_of_embedding ι hinj β (rootDiagUnit Tag.E8 a) hconj, hrange]
   exact ⟨p₀, S, a, ι, ⟨Fr, fun c => by rw [hSq]; exact hFr1 c, hFr2⟩,
     by rw [hSq, hK], hT, hap, h1, hinj, hrange, hfix, i, hqs, hJR⟩
 

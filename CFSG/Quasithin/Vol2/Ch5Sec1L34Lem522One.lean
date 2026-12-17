@@ -4,6 +4,8 @@ public import CFSG.Quasithin.Vol2.Ch5Sec1L34Inputs522One
 public import CFSG.Quasithin.Vol2.Ch5Sec1L34V2
 public import CFSG.Quasithin.Vol2.Ch5ModulesFFOrd
 public import CFSG.Quasithin.Vol2.Ch5Sec1L34Inputs522
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.Algebra.Ring.Parity
 
 public section
 
@@ -108,7 +110,7 @@ theorem card_inf_eq (hyp : Hyp5_1_8 G T M L H n) (hN : IsNotation5_1_9 T M L H B
   rw [inf_eq_left.mpr hTMH, hm] at e2
   have hodd2 : Odd (T.relIndex (M ⊓ H)) :=
     Nat.odd_iff.mpr (Nat.two_dvd_ne_zero.mp hSylMH.2.2)
-  obtain ⟨hkm, -⟩ := two_pow_mul_odd_inj (a := k) (b := m) hBodd hodd2
+  obtain ⟨hkm, -⟩ := two_pow_mul_odd_eq (a := k) (b := m) hBodd hodd2
     (by rw [e1, ← e2, mul_comm])
   rw [← e1, hkm, hm]
 
@@ -185,7 +187,7 @@ theorem B_le_centralizer (h5114 : Stmt5_1_14_first) (hF : L2TorusFact) :
     have heq' : D₃' = D₃ := by
       rw [← Subgroup.map_subgroupOf_eq_of_le hD₃'D, ← Subgroup.map_subgroupOf_eq_of_le s.le_D,
         heq]
-    apply mem_normalizer_of_forall_conj_mem'
+    apply mem_normalizer_of_forall_conj_mem
     intro d hd
     rw [← heq']
     exact ⟨d, hd, rfl⟩
@@ -226,7 +228,7 @@ theorem stmt5_1_22_one_of_inputs (h5114 : Stmt5_1_14_first) (hF : L2TorusFact)
   have hTV₂ := s.T_le_normalizer_V₂ hF
   have hTC : T ≤ Subgroup.normalizer (C : Set G) := by
     intro t ht
-    apply mem_normalizer_of_forall_conj_mem'
+    apply mem_normalizer_of_forall_conj_mem
     intro c hc
     rw [Subgroup.mem_centralizer_iff] at hc ⊢
     intro v hv

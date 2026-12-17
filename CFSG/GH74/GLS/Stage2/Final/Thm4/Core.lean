@@ -5,6 +5,7 @@ public import CFSG.LocalAnalysis.ComponentInitial.CyclicIndexTwoRank
 public import CFSG.LinearAlgebra.SL2MinimalFaithfulMatrix
 public import CFSG.GH74.GLS.Stage2.Final.Thm4.Cover
 public import CFSG.GH74.GLS.Stage2.Local.Closed
+import CFSG.Shared.GH74.GLS.Stage2.Local.Basic
 
 public section
 
@@ -37,19 +38,6 @@ theorem pRank_two_le_of_isDihedral {Y : Type} [Group Y] [Finite Y] (h : IsDihedr
 section Ctx
 
 variable {G : Type} [Group G] [Finite G] {z : G} {k : Kind} {S M : Subgroup G}
-
-theorem three_le_pRank_S (h : Stage2Ctx G z k S) : 3 ≤ CFSG.pRank 2 ↥S := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have hS := h.sylow_top
-  rw [CFSG.ABGLocalTools.isSylowOf_iff] at hS
-  obtain ⟨-, hP, hdvd⟩ := hS
-  rw [Subgroup.relIndex_top_right] at hdvd
-  let P : Sylow 2 G := hP.toSylow hdvd
-  have hPS : (P : Subgroup G) = S := rfl
-  have := (CFSG.SectionRank.pRank_sylow P).2
-  rw [hPS] at this
-  rw [this]
-  exact h.std.rank.1
 
 theorem not_isDihedral_S (h : Stage2Ctx G z k S) : ¬ IsDihedral ↥S := fun hd =>
   absurd (pRank_two_le_of_isDihedral hd) (by have := three_le_pRank_S h; omega)

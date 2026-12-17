@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Lin2.InS2G1
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Lin2.InS2F6
+import CFSG.Mathlib.GroupTheory.Index
 
 public section
 
@@ -44,7 +45,7 @@ theorem X_gamma2 (hT : M₀ = T) :
   have hB := O.base
   have hcard : Nat.card T = 2 * Nat.card S := by
     rw [← hT]
-    exact GammaExtra.card_eq_two_mul_of_relIndex_eq_two hB.hSM hB.h2
+    exact card_of_relIndex_two hB.hSM hB.h2
   have h1 := hB.cs.gamma0.isGamma2_of_card_eq_two_mul hB.cs.setting hB.cs.sylow_inf hcard
   have hS₁ : Nat.card S ≤ twoPart (conjR L t ⊔ s2S₁ M₀ S L) := by
     rw [← hB.card_S₁ O.hT₁ O.hT₂ O.hD O.hC O.hDx]

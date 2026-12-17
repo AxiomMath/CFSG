@@ -2,6 +2,7 @@ module
 
 public import CFSG.Open.LocalVocabulary
 import CFSG.LocalAnalysis.ComponentClassification.AschbacherKnownGroupLemma37Basic
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
 
 public section
 
@@ -12,16 +13,6 @@ open Subgroup
 open scoped IsMulCommutative
 
 variable {G : Type} [Group G] [Finite G]
-
-private theorem m6e8_three_le_card_of_pairwise {α : Type} [Finite α] {a b c : α}
-    (hab : a ≠ b) (hac : a ≠ c) (hbc : b ≠ c) : 3 ≤ Nat.card α := by
-  classical
-  have : Fintype α := Fintype.ofFinite α
-  have hcard : ({a, b, c} : Finset α).card = 3 :=
-    Finset.card_eq_three.2 ⟨a, b, c, hab, hac, hbc, rfl⟩
-  calc 3 = ({a, b, c} : Finset α).card := hcard.symm
-    _ ≤ (Finset.univ : Finset α).card := Finset.card_le_card (Finset.subset_univ _)
-    _ = Nat.card α := by rw [Finset.card_univ, Nat.card_eq_fintype_card]
 
 private theorem m6e8_commHom_range_card_le_two {R : Subgroup G} {s : G}
     (hcomm : ∀ x ∈ R, ∀ z ∈ R, x * z = z * x) (hexp : ∀ x ∈ R, x ^ 2 = 1)

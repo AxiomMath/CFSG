@@ -115,7 +115,7 @@ theorem isStronglyPEmbedded_of_component_action_centralization
       Subgroup.commutator_le.mpr fun x hx y hy => by
         simpa [commutatorElement_def] using hcommMem x hx y hy
     have hsup : X ⊔ pCoreOf 2 Y = Y :=
-      CFSG.GroupTheory.inf_centralizer_sup_pCoreOf_eq_of_commutator_le hp hp2 hPp hcomm
+      GroupTheory.inf_centralizer_sup_pCoreOf_eq_aux hp hp2 hPp hcomm
     have hN : calNOf X = {D.M} :=
       h869 Y (Or.inl hYcalC) X inf_le_left hsup hYnotThin
     have hXle : X ≤ Subgroup.normalizer (P : Set G) :=
@@ -125,7 +125,7 @@ theorem isStronglyPEmbedded_of_component_action_centralization
         D.standing.nonab hPne hPp
     exact UC22.P2251j.le_of_calNOf hN hXle hNproper
   have hM : D.M ≠ ⊤ :=
-    CFSG.RankThreeCoreUniqueness.Helpers.twoLocal_ne_top
+    RankThreeEvenClassification.Helpers.twoLocal_ne_top
       D.standing.nonab D.M D.maxLocal.1
   exact CFSG.LocalAnalysis.RankThreeUC.isStronglyPEmbedded_of_normalizer_le hM hpM
     hnormalizer_le

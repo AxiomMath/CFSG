@@ -4,6 +4,7 @@ public import CFSG.Quasithin.Vol2.Ch11SecE42S1f
 public import CFSG.Quasithin.Vol2.Ch11SecE42S1c
 public import CFSG.Quasithin.Vol2.Ch11SecE42Obl
 public import CFSG.Quasithin.Vol2.Ch11SecE42S2
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -27,7 +28,7 @@ theorem obl11_4_2S1_of (hF : Facts42) (hS : Facts42S1) (hF43 : Facts43) (hP : Se
   have hcV := (h1141 G T L I n V₁ X h hc.vi hX).1.1
   have hzV₁ := mem_V₁_of_mem_centralizer hF43 h1102 h hcV hc.vi hc.mem.1 hc.mem.2
   obtain ⟨hK, hNK, -⟩ := kz_spec hF43 h1102 h1110 h1111 h hcV hc.vi hc.mem hc.ne_one
-  have hTz := le_centralizer_of_mem hc.mem.2
+  have hTz := le_centralizer_of_mem_centralizer hc.mem.2
   have hTK : T ≤ Subgroup.normalizer (kz L V₁ z : Set G) := hTz.trans hNK
   have hLK : LOf L V₁ ≤ kz L V₁ z := le_conjClosure _ _
   have hKz : kz L V₁ z ≤ Subgroup.centralizer ({z} : Set G) := le_of_mem_cComp hK

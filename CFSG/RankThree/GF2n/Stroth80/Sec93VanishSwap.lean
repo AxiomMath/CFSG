@@ -6,6 +6,9 @@ public import CFSG.RankThree.GF2n.Stroth80.HeringSec93One
 public import CFSG.RankThree.GF2n.Stroth80.HeringSec91CentreX
 public import CFSG.RankThree.GF2n.Stroth80.Sec7VanishIsom
 public import CFSG.RankThree.GF2n.Stroth80.Sec7NormalizerOmega
+import CFSG.Mathlib.Data.Matrix.Mul
+import CFSG.Mathlib.Order.Hom.PowersetCard
+import CFSG.Shared.Mathlib.RingTheory.RegularLocalRing.Defs
 
 public section
 
@@ -187,7 +190,7 @@ theorem false_of_normalizes_R0 (h34 : Stroth34Statement)
   have ht : t ∈ LB M Q B := hs.mem
   have hq4 : 4 ≤ Nat.card Z := hc.hyp.q4
   have hK4 : 4 ≤ Nat.card K := P.card ▸ hq4
-  obtain ⟨c0, hc0, hc1⟩ := exists_ne_zero_ne_one_of_nat_card_ge_four hK4
+  obtain ⟨c0, hc0, hc1⟩ := LocalAnalysis.RankThreeUC.S15.sp4e0_exists_ne_zero_one hK4
   have : Nonempty (Fin 2 ⊕ Fin 2) := ⟨Sum.inl 0⟩
   have hX := addCommutantScalar_statedOmegaPlus_two ⟨c0, hc0, hc1⟩
   obtain ⟨Fx, hFx⟩ := exists_fx_sec9 hc ht P.card hX φ P.range ψ P.act hxM hxH hxV
@@ -310,7 +313,7 @@ theorem false_of_normalizes_R0 (h34 : Stroth34Statement)
     obtain ⟨r, hr, rfl⟩ := Subgroup.mem_map.mp ha
     refine Subgroup.mem_map.mpr ⟨ρ * r * ρ⁻¹, ?_, by simp⟩
     rw [Subgroup.mem_subgroupOf] at hr ⊢
-    have h := conj_mem' (ρ : G) hr
+    have h := Tim78.mul_mul_inv_mem_conjSubgroup (ρ : G) hr
     rw [hR₀norm ρ ρ.2] at h
     simpa using h
   have hkerN : ∀ r : ↥(Rt M (LB M Q B) t), φ r = 1 → (r : G) ∈ hc.CN t := by
@@ -319,14 +322,14 @@ theorem false_of_normalizes_R0 (h34 : Stroth34Statement)
     rw [P.ker] at this
     exact Subgroup.mem_subgroupOf.mp this
   have hA0 : A ≠ ⊥ := by
-    obtain ⟨r, hr, hrN⟩ := _root_.IsConcreteLE.exists_of_lt (lt_of_le_of_ne hNR₀ (Ne.symm hR₀N))
+    obtain ⟨r, hr, hrN⟩ := _root_.exists_mem_notMem_of_lt (lt_of_le_of_ne hNR₀ (Ne.symm hR₀N))
     intro h
     have hmem : φ ⟨r, hR₀R hr⟩ ∈ A :=
       Subgroup.mem_map.mpr ⟨⟨r, hR₀R hr⟩, Subgroup.mem_subgroupOf.mpr hr, rfl⟩
     rw [h, Subgroup.mem_bot] at hmem
     exact hrN (hkerN _ hmem)
   have hAΩ' : A ≠ StatedOmega (StatedQuadPlus 2 K) := by
-    obtain ⟨ρ, hρR, hρ₀⟩ := _root_.IsConcreteLE.exists_of_lt (lt_of_le_of_ne hR₀R hR₀R')
+    obtain ⟨ρ, hρR, hρ₀⟩ := _root_.exists_mem_notMem_of_lt (lt_of_le_of_ne hR₀R hR₀R')
     intro h
     have hmem : φ ⟨ρ, hρR⟩ ∈ A := by
       rw [h, ← P.range]
@@ -346,7 +349,7 @@ theorem false_of_normalizes_R0 (h34 : Stroth34Statement)
   have hxr : x * (r : G) * x⁻¹ ∈ Rt M (LB M Q B) t := hxR r r.2
   have heq : Xg * φ r * Xg⁻¹ = φ ⟨x * (r : G) * x⁻¹, hxr⟩ := by
     apply Units.ext
-    apply vanishGeom_matrix_eq_of_mulVec
+    apply gl_ext
     intro w
     rw [hXinv, Units.val_mul, Units.val_mul, ← Matrix.mulVec_mulVec, ← Matrix.mulVec_mulVec]
     show MF *ᵥ ((φ r : Matrix (Fin 2 ⊕ Fin 2) (Fin 2 ⊕ Fin 2) K) *ᵥ (MF *ᵥ w)) = _
@@ -389,10 +392,10 @@ theorem step93VanishSwap_of_claims (h34 : Stroth34Statement) (h1 : Step93OneStat
   have hxR' := HS93.conj_Rt_of_one h1 hs hr hZ0 hsc hxM hxV'
   have hxV : ∀ v ∈ Vt M (LB M Q B) B Z t, z * s * z⁻¹ * v * (z * s * z⁻¹)⁻¹ ∈
       Vt M (LB M Q B) B Z t := fun v hv =>
-    (Subgroup.mem_normalizer_iff.mp (conjSubgroup_eq_self_iff.mp hxV') v).mp hv
+    (Subgroup.mem_normalizer_iff.mp (LargeExtraspecial.S9.TIX.conjSubgroup_eq_self_iff.mp hxV') v).mp hv
   have hxR : ∀ y ∈ Rt M (LB M Q B) t, z * s * z⁻¹ * y * (z * s * z⁻¹)⁻¹ ∈
       Rt M (LB M Q B) t := fun y hy =>
-    (Subgroup.mem_normalizer_iff.mp (conjSubgroup_eq_self_iff.mp hxR') y).mp hy
+    (Subgroup.mem_normalizer_iff.mp (LargeExtraspecial.S9.TIX.conjSubgroup_eq_self_iff.mp hxR') y).mp hy
   have hxH : z * s * z⁻¹ ∈ H0 M Z := hc.conj_mem_H0 hT.z_mem (hc.Rt_le_H0 t hsR)
   have hsL : s ∈ LB M Q B := (((hCentre G M Q Z B hc n t hs Z0 hZ0).1) hT.s_mem).1
   have hx2 : (z * s * z⁻¹) ^ 2 ∈ Q := by
@@ -410,7 +413,7 @@ theorem step93VanishSwap_of_claims (h34 : Stroth34Statement) (h1 : Step93OneStat
       ⟨hkV, HS93.comm_mem_conj_Vt hCentre hs hZ0 hT hk⟩ hsk
   exact HS93.false_of_normalizes_R0 h34 hs hxM hxH hx2 hxV hxR hsing hne R₀ hNR₀ hR₀R hR₀norm hR₀N
     hR₀R' (fun a ha => by
-      have h := HS93.conj_mem' (z * s * z⁻¹) ha
+      have h := Tim78.mul_mul_inv_mem_conjSubgroup (z * s * z⁻¹) ha
       rwa [hxR₀eq] at h)
 
 theorem step93VanishSwap_of (h34 : Stroth34Statement) (h311a : Stroth311aStatement)

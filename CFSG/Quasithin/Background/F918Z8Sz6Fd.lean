@@ -14,11 +14,6 @@ section Assembly
 variable {Y : Type} [CommGroup Y] [Finite Y] {Γ Λ : Subgroup (MulAut Y)} {V : Subgroup Y}
 
 omit [Finite Y] in
-theorem fixV_zpowers_iff_apply {g : MulAut Y} {v : Y} :
-    v ∈ fixV (Subgroup.zpowers g) ↔ g v = v :=
-  CFSG.Quasithin.mem_fixV_zpowers_iff_apply
-
-omit [Finite Y] in
 theorem map_inf_fixV {P : Subgroup (MulAut Y)} {z : MulAut Y} (hzP : ∀ y, y ∈ P ↔ z⁻¹ * y * z ∈ P)
     (A : Subgroup Y) : A.map z.toMonoidHom ⊓ fixV P = (A ⊓ fixV P).map z.toMonoidHom := by
   ext y
@@ -109,7 +104,7 @@ theorem fixGood_map (C : SzCoord Λ V a K) (hK : Nat.card K = 2 ^ (2 * a + 1)) {
       have : z⁻¹ ((t ^ k) (z v)) = v := by rw [h1]; simp
       simpa [MulAut.mul_apply] using this
     have hv : v ∈ V ⊓ fixV C.P ⊓ fixV (Subgroup.zpowers ((z⁻¹ * t * z) ^ k)) :=
-      ⟨⟨hvV, hvP⟩, fixV_zpowers_iff_apply.2 h2⟩
+      ⟨⟨hvV, hvP⟩, Vol2.Ch10.SecB.KL7.mem_fixV_zp.2 h2⟩
     rw [C.fix_zpowers_eq_bot hK (hzΛ t htΛ) hsN hords hk, Subgroup.mem_bot] at hv
     rw [hv]
     simp

@@ -22,7 +22,7 @@ theorem ivk73_ly :
   have hperf : Group.IsPerfect ↥LyProof.KJ := Group.isPerfect_def.2 hq.1
   refine ivk73_empty_of_comp_top (P := fun X _ => NativeSporadic.IsSporadic X .Ly) ?_ ?_
   · intro L _ _ hL
-    exact Nat.le_of_dvd two_pos (RankThree.PartOne.SPOR.outer_order_divides_two' hL).1
+    exact Nat.le_of_dvd two_pos (Sporadic.LySchreier.outer_order_divides_two hL).1
   · intro L _ _ hL y hy2 hy1
     obtain ⟨e⟩ := hL
     let e' : L ≃* ↥(J lySeed) := e.trans (lyEquivJ lySeed)

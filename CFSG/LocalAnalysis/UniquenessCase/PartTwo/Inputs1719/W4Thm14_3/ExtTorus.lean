@@ -3,6 +3,7 @@ module
 public import CFSG.Mathlib.FrobeniusMonomials
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.SL2ModulesTensor
 public import CFSG.Quasithin.Background.JonesParshallBasic
+import CFSG.Mathlib.Data.Fin.Basic
 
 public section
 
@@ -16,11 +17,6 @@ open scoped MatrixGroups
 section Torus
 variable {F : Type} [Field F] [Fintype F] [CharP F 2] {E : Type} [Field E] [Algebra F E]
   [CharP E 2]
-
-omit [Fintype F] [CharP F 2] in
-private theorem torus_diag_one : dElt (1 : Fˣ) = 1 := by
-  ext i j
-  fin_cases i <;> fin_cases j <;> simp [dElt]
 
 omit [Fintype F] [CharP F 2] in
 private theorem torus_diag_mul (z w : Fˣ) : dElt z * dElt w = dElt (z * w) := by
@@ -54,7 +50,7 @@ private theorem tmatE_dElt_apply (J : Finset ℕ) (z : Fˣ) (y x : J → Fin 2) 
         (((algebraMap F E (z : F)) ^ (2 ^ (i : ℕ)))⁻¹) ^ (x i : ℕ) := by
     intro i
     rw [twistMat_dElt]
-    rcases fin2_cases (x i) with h | h <;>
+    rcases fin_two_cases (x i) with h | h <;>
       simp [h, Units.val_inv_eq_inv_val, map_inv₀, inv_pow]
   by_cases h : y = x
   · rw [ite_eq_left h, h]
@@ -97,7 +93,7 @@ private theorem tmatE_dElt_apply (J : Finset ℕ) (z : Fˣ) (y x : J → Fin 2) 
         exact hcon ⟨i, hne⟩)
     refine Finset.prod_eq_zero (Finset.mem_univ i) ?_
     rw [twistMat_dElt]
-    rcases fin2_cases (y i) with hy | hy <;> rcases fin2_cases (x i) with hx | hx <;>
+    rcases fin_two_cases (y i) with hy | hy <;> rcases fin_two_cases (x i) with hx | hx <;>
       simp_all
 
 omit [Fintype F] [CharP F 2] in

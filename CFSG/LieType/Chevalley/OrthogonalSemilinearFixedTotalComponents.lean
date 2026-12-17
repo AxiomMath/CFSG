@@ -3,6 +3,7 @@ module
 public import CFSG.LieType.Chevalley.OrthogonalSemilinearFixedRootQuasisimple
 public import CFSG.LieType.Chevalley.OddToralInvolutionFixedComponents
 public import CFSG.GroupTheory.FixedCentralProductDescent
+import CFSG.Mathlib.Topology.EMetricSpace.PairReduction
 
 public noncomputable section
 
@@ -15,15 +16,6 @@ open scoped commutatorElement Pointwise
 section Descent
 
 variable {G : Type*} [Group G] {ι : Type*}
-
-theorem iSup_subgroupOf_iSup_eq_top (H : ι → Subgroup G) :
-    ⨆ i, (H i).subgroupOf (⨆ j, H j) = ⊤ := by
-  refine eq_top_iff.2 ?_
-  rintro ⟨x, hx⟩ -
-  induction hx using Subgroup.iSup_induction' with
-  | hp i y hy => exact Subgroup.mem_iSup_of_mem i (Subgroup.mem_subgroupOf.2 hy)
-  | h1 => exact one_mem _
-  | hmul y z hy hz ihy ihz => exact mul_mem ihy ihz
 
 theorem commutatorElement_mem_iSup_fixed [Finite ι] (F : MulAut G) (H : ι → Subgroup G)
     (hcomm : Pairwise fun i j => ∀ x y : G, x ∈ H i → y ∈ H j → Commute x y)
@@ -51,7 +43,7 @@ theorem commutatorElement_mem_iSup_fixed [Finite ι] (F : MulAut G) (H : ι → 
   let H' : ι → Subgroup T := fun i => (H i).subgroupOf T
   have hcomm' : Pairwise fun i j => ∀ x y : T, x ∈ H' i → y ∈ H' j → Commute x y :=
     fun i j hij x y hx hy => Subtype.ext (hcomm hij x y hx hy).eq
-  have hgen' : ⨆ i, H' i = ⊤ := iSup_subgroupOf_iSup_eq_top H
+  have hgen' : ⨆ i, H' i = ⊤ := iSup_subgroupOf_self H
   have hF' : ∀ i, (H' i).map FT.toMonoidHom = H' ((1 : Equiv.Perm ι) i) := by
     intro i
     ext x
@@ -406,7 +398,7 @@ theorem orthogonal_semilinear_total_fixed_p_components
           (D.conj_mem_fixedGroup_withOrbit (hUR g.2) (Subgroup.mem_subgroupOf.1 hn))⟩
       exact hN.isSubnormal
     · rw [e.iSup_comp (g := fun J' => (D.withOrbit J').fixedGroup.subgroupOf D.orbitFixedJoin)]
-      exact iSup_subgroupOf_iSup_eq_top _
+      exact iSup_subgroupOf_self _
     · exact OddToralFixed.pComponent_quasisimple_of_mulEquiv
         (Subgroup.subgroupOfEquivOfLe (D.fixedGroup_withOrbit_le_orbitFixedJoin (e j)))
         ((orthogonal_semilinear_fixed_root_quasisimplicity (D.withOrbit (e j))).2.2.2.2.2 ℓ hℓ)
@@ -424,3 +416,32 @@ theorem orthogonal_semilinear_total_fixed_p_components
     (OddToralFixed.pComponent_quasisimple_of_mulEquiv (Subgroup.subgroupOfEquivOfLe hRX) hqR)
 
 end CFSG.LieType.Chevalley
+
+end
+
+namespace CFSG.ClassicalInvolution.ModelFacts
+open CFSG.Blueprint.Chevalley
+open CFSG.LieType.Chevalley
+open scoped commutatorElement
+variable {τ : Tag} {p₀ : ℕ} [Fact p₀.Prime] {k : Type} [Field k] [CharP k p₀] [IsAlgClosed k] (D : OrthogonalSemilinearFixedRootDatum τ p₀ k)
+
+public theorem isSubnormal_orbitGroupC_totalFixedGroup (J' : Set.range D.classOrbit) :
+    CFSG.Open.IsSubnormal (D.withOrbit J').orbitGroupC D.totalFixedGroup := by
+  have h1 : (D.withOrbit J').orbitGroupC ≤ (D.withOrbit J').fixedGroup :=
+    (D.withOrbit J').orbitGroupC_le_fixedGroup
+  have h2 : (D.withOrbit J').fixedGroup ≤ D.orbitFixedJoin :=
+    D.fixedGroup_withOrbit_le_orbitFixedJoin J'
+  have h3 : D.orbitFixedJoin ≤ D.kernelFixedGroup := D.orbitFixedJoin_le_kernelFixedGroup
+  have h4 : D.kernelFixedGroup ≤ D.totalFixedGroup := D.kernelFixedGroup_le_totalFixedGroup
+  refine CFSG.Open.IsSubnormal.step h1 (D.withOrbit J').orbitGroupC_normal
+    (CFSG.Open.IsSubnormal.step h2 ?_
+      (CFSG.Open.IsSubnormal.step h3 ?_ (CFSG.Open.IsSubnormal.step h4 ?_
+        (CFSG.Open.IsSubnormal.refl _))))
+  · exact ⟨fun n hn g => Subgroup.mem_subgroupOf.2
+      (D.conj_mem_fixedGroup_withOrbit (h3 g.2) (Subgroup.mem_subgroupOf.1 hn))⟩
+  · exact ⟨fun n hn g => Subgroup.mem_subgroupOf.2
+      (D.conj_mem_orbitFixedJoin g.2 (Subgroup.mem_subgroupOf.1 hn))⟩
+  · exact ⟨fun n hn g => Subgroup.mem_subgroupOf.2
+      (D.conj_mem_kernelFixedGroup g.2 (Subgroup.mem_subgroupOf.1 hn))⟩
+
+end CFSG.ClassicalInvolution.ModelFacts

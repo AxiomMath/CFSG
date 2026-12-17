@@ -200,7 +200,7 @@ theorem exists_fixedWeyl_eqOn
         hβΨ (D.thetaOrbit_subset_roots h (D.mem_thetaOrbit_symm hβK hδO))
       obtain ⟨j, hj, hγj⟩ := mem_unionRoots_iff.1 hγ
       have hδc : δ ∈ componentRoots D.χ ⟦⟨δ, hδK⟩⟧ := ⟨hδK, rfl⟩
-      refine iform_eq_zero_of_mem_componentRoots (fun h => hδΨ ⟨hδK, ?_⟩) hδc hγj
+      refine iform_eq_zero_of_ne_class (fun h => hδΨ ⟨hδK, ?_⟩) hδc hγj
       rw [h]
       exact hj
   | one => exact ⟨1, one_mem _, fun _ _ => rfl⟩

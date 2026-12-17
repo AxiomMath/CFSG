@@ -5,6 +5,8 @@ public import Certificates.Kernel.L52Insp443.TabChk
 public import CFSG.Certificates.Kernel.L52Insp443.InvSound
 public import CFSG.Literature.GL52Counts
 public import CFSG.Certificates.Kernel.L52Insp443.Norm
+import CFSG.Certificates.Kernel.LocalQTPermSound
+import Certificates.Kernel.Misc.GL52.Valid
 
 public section
 
@@ -58,7 +60,7 @@ theorem cands_facts {i : ℕ} (h : ch725108t i = true) :
       O.cs.getD i [] =
         ((O.cs.getD i []).map (List.map gD)).map (List.map fun g : G => mcode (g : Mat)) := by
   unfold ch725108t letL at h
-  obtain ⟨h1, h2⟩ := and2 h
+  obtain ⟨h1, h2⟩ := CFSG.KS.Mat3.andB_true3 h
   obtain ⟨hc, hu⟩ := f2_cands (Nat.eq_of_beq_eq_true h1)
     (fun j hj => (allK_iff _ _).mp h2 j (List.mem_range.mpr hj))
   exact ⟨hc, codes_eq hu⟩
@@ -71,24 +73,24 @@ theorem x_facts {i : ℕ} (h : ch725108x i = true) (hP : 0 < (ch725108pt.getD i 
       ∀ j < (ch725108pt.getD i (0, #[])).1, (O.px.getD i []).getD j 0 = mcode ((x ^ j : G) : Mat) ∧
         (O.qx.getD i []).getD j 0 = mcode ((x⁻¹ ^ j : G) : Mat) := by
   unfold ch725108x at h
-  simp only [letL, letB_l52] at h
+  simp only [letL, CFSG.KC.Misc.E6Std.letB_eq'] at h
   generalize (ch725108pt.getD i (0, #[])).1 = p at h hP ⊢
   generalize (ch725108pt.getD i (0, #[])).2 = T at h ⊢
   generalize O.px.getD i [] = ps at h ⊢
   generalize O.qx.getD i [] = qs at h ⊢
-  obtain ⟨h0, r⟩ := and2 h
-  obtain ⟨hst, r⟩ := and2 r
-  obtain ⟨hpl, r⟩ := and2 r
-  obtain ⟨hql, r⟩ := and2 r
-  obtain ⟨hinv, r⟩ := and2 r
-  obtain ⟨hord, r⟩ := and2 r
-  obtain ⟨hu, htab⟩ := and2 r
+  obtain ⟨h0, r⟩ := CFSG.KS.Mat3.andB_true3 h
+  obtain ⟨hst, r⟩ := CFSG.KS.Mat3.andB_true3 r
+  obtain ⟨hpl, r⟩ := CFSG.KS.Mat3.andB_true3 r
+  obtain ⟨hql, r⟩ := CFSG.KS.Mat3.andB_true3 r
+  obtain ⟨hinv, r⟩ := CFSG.KS.Mat3.andB_true3 r
+  obtain ⟨hord, r⟩ := CFSG.KS.Mat3.andB_true3 r
+  obtain ⟨hu, htab⟩ := CFSG.KS.Mat3.andB_true3 r
   have hx : mcode ((gD (ps.getD 1 0) : G) : Mat) = ps.getD 1 0 := mcode_gD hu
   have hpc := pow_codes (m := p - 1) (x := gD (ps.getD 1 0)) (Nat.eq_of_beq_eq_true h0)
     (fun j hj => Nat.eq_of_beq_eq_true ((allK_iff _ _).mp hst j (List.mem_range.mpr hj))) hx
     (fun j hj => Nat.eq_of_beq_eq_true
-      (and2 ((allK_iff _ _).mp hinv j (List.mem_range.mpr (by omega)))).1)
-    (fun j hj => (and2 ((allK_iff _ _).mp hinv j (List.mem_range.mpr (by omega)))).2)
+      (CFSG.KS.Mat3.andB_true3 ((allK_iff _ _).mp hinv j (List.mem_range.mpr (by omega)))).1)
+    (fun j hj => (CFSG.KS.Mat3.andB_true3 ((allK_iff _ _).mp hinv j (List.mem_range.mpr (by omega)))).2)
   refine ⟨gD (ps.getD 1 0), ?_, ?_, Nat.eq_of_beq_eq_true hpl, Nat.eq_of_beq_eq_true hql,
     fun j hj => hpc j (by omega)⟩
   · rw [← hx] at htab
@@ -112,7 +114,7 @@ theorem inv_nodup : O.inv.flatten.Nodup := by
   refine nodup_flatten_of_blocks O.inv (fun k hk => ?_) (fun k hk => inv_ne k (inv_len ▸ hk))
   have h := inv_blocks k (inv_len ▸ hk)
   unfold ch725108i at h
-  exact (and2 h).1
+  exact (CFSG.KS.Mat3.andB_true3 h).1
 
 theorem one_of_mem {c : ℕ} (hc : c ∈ O.inv.flatten) : ch725108one c = true := by
   obtain ⟨l, hl, hcl⟩ := List.mem_flatten.mp hc
@@ -120,7 +122,7 @@ theorem one_of_mem {c : ℕ} (hc : c ∈ O.inv.flatten) : ch725108one c = true :
   have h := inv_blocks k (inv_len ▸ hk)
   unfold ch725108i at h
   rw [← List.getD_eq_getElem _ [] hk] at hcl
-  exact (allK_iff _ _).mp (and2 h).2 c hcl
+  exact (allK_iff _ _).mp (CFSG.KS.Mat3.andB_true3 h).2 c hcl
 
 theorem foldr_len : ∀ Ls : List (List ℕ),
     List.foldr (fun L acc => Nat.add (List.length L) acc) (nat_lit 0) Ls = Ls.flatten.length
@@ -136,14 +138,14 @@ theorem inv_count : O.inv.flatten.length = 6975 := by
 theorem mem_inv {g : G} (hg : orderOf g = 2) :
     mcode (g : Mat) ∈ O.inv.flatten :=
   mem_of_card (fun g : G => mcode (g : Mat)) kG_inj (fun g : G => orderOf g = 2) inv_nodup
-    (fun c hc => invo_exists (and2 (one_of_mem hc)).1) (by rw [card_order_two, inv_count]) hg
+    (fun c hc => invo_exists (CFSG.KS.Mat3.andB_true3 (one_of_mem hc)).1) (by rw [card_order_two, inv_count]) hg
 
 theorem inv_tab {t : Table} (ht : t ∈ orderTables glCert 2) :
     ∃ h : G, Rep 31 t (glPerm h) ∧ orderOf h = 2 := by
   obtain ⟨π, hπ, hr⟩ := exists_rep_of_mem (forall₂_orderTables (by norm_num) glCert
     (by norm_num)) ht
   rw [List.mem_reverse, List.mem_filter, decide_eq_true_iff] at hπ
-  obtain ⟨g, rfl⟩ := (mem_glCert_iff _).1 ((mem_enumeration_iff glCert glCert_valid _).1 hπ.1)
+  obtain ⟨g, rfl⟩ := (mem_glCert_iff _).1 ((mem_enumeration_iff glCert KernelMisc.GL52C.valid _).1 hπ.1)
   exact ⟨g, hr, by rw [← orderOf_injective glPerm glPerm_injective g]; exact hπ.2⟩
 
 theorem orb_of {i : ℕ}
@@ -209,9 +211,9 @@ theorem memL_rep : ∀ T ∈ memL, ∃ g : G, Rep 31 T (glPerm g) := by
   · exact rep_x 1 ch725108x1 (by decide)
   · exact rep_x 2 ch725108x2 (by decide)
   · exact rep_of_mem_getD (n := 7) rfl (fun k hk => ⟨_, t_all k hk⟩) hT
-  · exact rep_of_mem_getD (n := 2) rfl (fun k hk => ⟨_, (and2 (u_all k hk)).1⟩) hT
-  · exact rep_of_mem_getD (n := 2) rfl (fun k hk => ⟨_, (and2 (u_all k hk)).2⟩) hT
-  · obtain ⟨u0, u1⟩ := and2 (u_all w hw)
+  · exact rep_of_mem_getD (n := 2) rfl (fun k hk => ⟨_, (CFSG.KS.Mat3.andB_true3 (u_all k hk)).1⟩) hT
+  · exact rep_of_mem_getD (n := 2) rfl (fun k hk => ⟨_, (CFSG.KS.Mat3.andB_true3 (u_all k hk)).2⟩) hT
+  · obtain ⟨u0, u1⟩ := CFSG.KS.Mat3.andB_true3 (u_all w hw)
     have h0 := forall₂_of_tabsK u0
     have h1 := forall₂_of_tabsK u1
     rw [diagT.eq_1] at hT
@@ -275,7 +277,7 @@ theorem card_memL : Nat.card {g : G // ∃ u ∈ memL, Rep 31 u (glPerm g)} = me
     constructor
     · rintro ⟨u, hu, hr⟩
       exact ⟨u, hu, glPerm_injective
-        ((tblEq_iff_eq (hf u hu) hr).mp ((rep_eq_iff (hf u hu)).mpr (hf u hu)))⟩
+        ((CFSG.KS.Tbl.tblEq_iff_eq (hf u hu) hr).mp ((rep_eq_iff (hf u hu)).mpr (hf u hu)))⟩
     · rintro ⟨u, hu, rfl⟩
       exact ⟨u, hu, hf u hu⟩
   rw [Nat.card_congr (Equiv.subtypeEquivRight e), Nat.card_eq_fintype_card, Fintype.card_coe,
@@ -285,7 +287,7 @@ theorem tabOK_of_rep {T : Table} {π : Equiv.Perm (Fin 31)} (hT : Rep 31 T π) :
     tabOK 31 T (invT 31 T) = true := by
   have hR := rep_invT_of_rep hn31 hT
   unfold tabOK
-  refine allIn_eq_true.mpr fun i _ hi => ?_
+  refine CFSG.KS.PK.mth_allIn_iff.mpr fun i _ hi => ?_
   rw [Bool.and_eq_true, decide_eq_true_eq, beq_iff_eq, hT i hi]
   refine ⟨idx_lt _ hi, ?_⟩
   rw [hR _ (idx_lt _ hi), idx_inv_idx]
@@ -323,9 +325,9 @@ theorem one_parts {c : ℕ} (hc : c ∈ O.inv.flatten) :
       orbOneK (O.px.getD 2 []) (O.qx.getD 2 []) (O.cs.getD 2 []) c = true := by
   have h := one_of_mem hc
   unfold ch725108one at h
-  obtain ⟨-, r⟩ := and2 h
-  obtain ⟨h0, r⟩ := and2 r
-  obtain ⟨h1, h2⟩ := and2 r
+  obtain ⟨-, r⟩ := CFSG.KS.Mat3.andB_true3 h
+  obtain ⟨h0, r⟩ := CFSG.KS.Mat3.andB_true3 r
+  obtain ⟨h1, h2⟩ := CFSG.KS.Mat3.andB_true3 r
   exact ⟨h0, h1, h2⟩
 
 theorem cs2 : O.cs.getD 2 [] = [] := by decide +kernel

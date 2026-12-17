@@ -64,7 +64,7 @@ theorem le_or_le_of_isTwoComponent_centralizer [Finite G] (hXY : ⁅X, Y⁆ = �
   have hAn : (A.subgroupOf D).Normal := normal_subgroupOf_of_le_normalizer hnormA
   have hBn : (B.subgroupOf D).Normal := normal_subgroupOf_of_le_normalizer hnormB
   have hsubn : ∀ N : Subgroup ↥D, N.Normal → CFSG.Open.IsSubnormal N ⊤ := fun N hN =>
-    Components.chain_of_mathlib_subnormal
+    Open.IsSubnormal.of_mathlib
       (Subgroup.IsSubnormal.step N ⊤ le_top Subgroup.IsSubnormal.top inferInstance)
   have hle : ∀ N : Subgroup G, P.subgroupOf D ≤ N.subgroupOf D → P ≤ N := fun N h j hj =>
     Subgroup.mem_subgroupOf.1
@@ -142,7 +142,7 @@ theorem exists_mem_le_sup_conjSub_of_isTwoComponent (ht : orderOf t = 2) {P : Su
   have hPne : P ≠ ⊥ := ne_bot_of_isTwoComponent hP
   have hJne : ∀ S : Finset (Subgroup H), P ≤ sSup (S : Set (Subgroup H)) → S.Nonempty := by
     intro S hS
-    rw [Finset.nonempty_iff_ne_empty]
+    rw [← Finset.ne_empty_iff_nonempty]
     rintro rfl
     rw [Finset.coe_empty, sSup_empty, le_bot_iff] at hS
     exact hPne hS

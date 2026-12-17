@@ -3,6 +3,8 @@ module
 public import CFSG.Quasithin.H13.NQRigidFitting2
 public import CFSG.GroupTheory.ABGLocalTools.OddOrderLocal
 public import CFSG.Quasithin.H13.NQRigidConjugate
+import CFSG.Mathlib.GroupTheory.Frattini
+import CFSG.Shared.Mathlib.GroupTheory.Sylow_4
 
 public section
 
@@ -135,7 +137,7 @@ theorem Sylow_containing_normalizer_lifts_quotient_Fitting_control
   have heP : ∀ y : (P₀ : Subgroup X), ((eP y : Pbar) : H ⧸ C) = ψ y := fun _ => rfl
   have hPbarp : IsPGroup p Pbar := hPp.map π
   have hPrk : CFSG.pRank p Pbar = 2 := by
-    rw [pRank_congr hp.one_lt (eP.symm.trans e₀), hrkX]
+    rw [RankThree.PartOne.Quotient36.pRank_congr_mulEquiv hp.one_lt (eP.symm.trans e₀), hrkX]
   have hPexp : ∀ x ∈ Pbar, x ^ p = 1 := pow_eq_one_of_mulEquiv (eP.symm.trans e₀) hpow
   have hPnt : Nontrivial Pbar := (eP.symm.trans e₀).toEquiv.nontrivial
   have hΦlt : (frattini Pbar).map Pbar.subtype < Pbar := by
@@ -154,8 +156,8 @@ theorem Sylow_containing_normalizer_lifts_quotient_Fitting_control
   have hθker : θ.ker = frattini Pbar := by
     rw [hθ, ker_comp_symm]
     have h1 := ker_comp_symm (QuotientGroup.mk' (frattini (X ⧸ CFSG.pCore 2 X))) e₀.symm
-    rw [MulEquiv.symm_symm, QuotientGroup.ker_mk', map_frattini_mulEquiv] at h1
-    rw [h1, map_frattini_mulEquiv]
+    rw [MulEquiv.symm_symm, QuotientGroup.ker_mk', CFSG.map_frattini_mulEquiv] at h1
+    rw [h1, CFSG.map_frattini_mulEquiv]
   have hθψ : ∀ y : (P₀ : Subgroup X), θ (eP y) =
       ((((y : X) : X ⧸ CFSG.pCore 2 X)) :
         (X ⧸ CFSG.pCore 2 X) ⧸ frattini (X ⧸ CFSG.pCore 2 X)) := by
@@ -169,7 +171,7 @@ theorem Sylow_containing_normalizer_lifts_quotient_Fitting_control
     intro Y hY
     apply hirr Y
     intro h hhA w hw
-    obtain ⟨x, hxX, hx⟩ := exists_conj_eq_of_isSylowOf hPsyl (isSylowOf_map_conj hPsyl h.2)
+    obtain ⟨x, hxX, hx⟩ := exists_conj_eq_of_isSylowOf hPsyl (ABGTheoremB.isSylowOf_map_conj' hPsyl h.2)
     set n : H := x⁻¹ * h with hn
     have hnA : n ∈ A := A.mul_mem (A.inv_mem (hXA hxX)) hhA
     have hnPeq : P.map (MulAut.conj n).toMonoidHom = P := by

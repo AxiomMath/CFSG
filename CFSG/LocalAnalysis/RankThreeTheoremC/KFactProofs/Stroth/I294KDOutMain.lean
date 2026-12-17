@@ -13,6 +13,7 @@ public import CFSG.LocalAnalysis.AGLEmbedding.SporadicOuter
 public import CFSG.Sporadic.Bridge.Catalogue
 public import CFSG.RankThree.PartOne.S11d.PlaneCases
 public import CFSG.RankThree.PartOne.TCB.Final
+import CFSG.Shared.Sporadic.Bridge.BBound
 
 public section
 
@@ -51,7 +52,7 @@ theorem pGoodOut_three_or_of_catalog (hD4 : D4ThreeRankFour) (hE6 : E6ThreeRankF
     exact CFSG.AGLEmbedding.not_dvd_card_outer_alternatingGroup n hn5 3 Nat.prime_three
       (by norm_num)
   · exact pGoodOut_three_or_of_lieModel hD4 hE6 hT hadm hmodel
-  · have hbr := CFSG.Sporadic.Bridge.nonempty_carrier_mulEquiv_group
+  · have hbr := TCB.nonempty_carrier_mulEquiv_group
     obtain ⟨e'⟩ := hbr s
     have hnd := CFSG.AGLEmbedding.not_dvd_card_outer_sporadic hbr s 3 Nat.prime_three
       (by norm_num)

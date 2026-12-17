@@ -3,6 +3,7 @@ module
 public import CFSG.Quasithin.Vol2.Ch12Sec7L5v
 public import CFSG.Quasithin.Vol2.Ch12Sec7ModP
 public import CFSG.Quasithin.Vol2.Ch12Sec7L5s
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -25,42 +26,8 @@ structure Set714 (G : Type) [Group G] [Finite G] (T L V : Subgroup G) (t z : G) 
 abbrev H714 (T L V : Subgroup G) (z : G) : Subgroup G := K714 V z ⊔ (L1 T L V ⊔ T)
 
 omit [Finite G] in
-theorem le_normalizer_conjClosure_of {Z H X : Subgroup G}
-    (hZ : X ≤ Subgroup.normalizer (Z : Set G)) (hH : X ≤ Subgroup.normalizer (H : Set G)) :
-    X ≤ Subgroup.normalizer (conjClosure Z H : Set G) := by
-  refine le_normalizer_of_conj_mem fun x hx w hw => ?_
-  induction hw using Subgroup.closure_induction with
-  | mem y hy =>
-    obtain ⟨h, hh, v, hv, rfl⟩ := hy
-    have e : x * (h * v * h⁻¹) * x⁻¹ = (x * h * x⁻¹) * (x * v * x⁻¹) * (x * h * x⁻¹)⁻¹ := by
-      group
-    rw [e]
-    exact mem_conjClosure ((Subgroup.mem_normalizer_iff.mp (hH hx) h).mp hh)
-      ((Subgroup.mem_normalizer_iff.mp (hZ hx) v).mp hv)
-  | one => simp
-  | mul a b _ _ ha hb =>
-    have e : x * (a * b) * x⁻¹ = (x * a * x⁻¹) * (x * b * x⁻¹) := by group
-    rw [e]
-    exact (conjClosure Z H).mul_mem ha hb
-  | inv a _ ha =>
-    have e : x * a⁻¹ * x⁻¹ = (x * a * x⁻¹)⁻¹ := by group
-    rw [e]
-    exact (conjClosure Z H).inv_mem ha
-
-omit [Finite G] in
 theorem V_le_H714 (T L V : Subgroup G) (z : G) : V ≤ H714 T L V z :=
   (le_conjClosure V _).trans le_sup_left
-
-omit [Finite G] in
-theorem centralizer_le_normalizer_zpowers (z : G) :
-    Subgroup.centralizer ({z} : Set G) ≤ Subgroup.normalizer (Subgroup.zpowers z : Set G) := by
-  refine le_normalizer_of_conj_mem fun g hg w hw => ?_
-  obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.mp hw
-  have hgz : g * z = z * g := Subgroup.mem_centralizer_singleton_iff.mp hg
-  have e : g * z ^ k * g⁻¹ = z ^ k := by
-    rw [← conj_zpow, hgz, mul_inv_cancel_right]
-  rw [e]
-  exact Subgroup.zpow_mem_zpowers z k
 
 theorem T_le_normalizer_L1 {T L V : Subgroup G} (hTL : T ≤ Subgroup.normalizer (L : Set G))
     (hTV1 : T ≤ Subgroup.normalizer (V1 T L V : Set G)) :
@@ -89,7 +56,7 @@ theorem T_le_normalizer_L1 {T L V : Subgroup G} (hTL : T ≤ Subgroup.normalizer
         a * (b * u * b⁻¹ * u⁻¹) * a⁻¹ * (a * u * a⁻¹ * u⁻¹) := by group
     rw [e]
     exact Subgroup.mul_mem _ ((Subgroup.mem_normalizer_iff.mp
-      (centralizer_le_normalizer_zpowers z (hHz ha)) _).mp (hbu u hu)) (hau u hu)
+      (ggCentralizer_le_normalizer_zpowers z (hHz ha)) _).mp (hbu u hu)) (hau u hu)
   inv_mem' := by
     rintro a ⟨ha, hau⟩
     refine ⟨H.inv_mem ha, fun u hu => ?_⟩
@@ -118,7 +85,7 @@ theorem le_normalizer_cTil {H U : Subgroup G} {z : G}
   have e : g * c * g⁻¹ * u * (g * c * g⁻¹)⁻¹ * u⁻¹ =
       g * (c * (g⁻¹ * u * g) * c⁻¹ * (g⁻¹ * u * g)⁻¹) * g⁻¹ := by group
   rw [e]
-  exact (Subgroup.mem_normalizer_iff.mp (centralizer_le_normalizer_zpowers z (hHz hg)) _).mp
+  exact (Subgroup.mem_normalizer_iff.mp (ggCentralizer_le_normalizer_zpowers z (hHz hg)) _).mp
     (hcu _ hu')
 
 omit [Finite G] in
@@ -175,7 +142,7 @@ theorem L1T_le_normalizer_V1 (h1222 : Stmt12_2_2) :
 theorem H_le_normalizer_U (h1222 : Stmt12_2_2) :
     H714 T L V z ≤ Subgroup.normalizer (U714 T L V z : Set G) :=
   sup_le (le_normalizer_conjClosure _ _)
-    (le_normalizer_conjClosure_of (s.L1T_le_normalizer_V1 h1222)
+    (le_normalizer_conjClosure_of_le15129 (s.L1T_le_normalizer_V1 h1222)
       ((sup_le s.L1_le_Gz s.le_cent).trans Gz_le_normalizer_K))
 
 theorem conjClosure_eq (h1222 : Stmt12_2_2) :
@@ -193,7 +160,7 @@ theorem zpowers_le_pCoreOf (h1222 : Stmt12_2_2) :
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   refine CFSG.LieType.BorelTits.le_pCoreOf_of_le_normalizer 2
     (Subgroup.zpowers_le_of_mem (V_le_H714 T L V z s.z_mem_V))
-    ((s.H_le_Gz h1222).trans (centralizer_le_normalizer_zpowers z)) ?_
+    ((s.H_le_Gz h1222).trans (ggCentralizer_le_normalizer_zpowers z)) ?_
   exact IsPGroup.of_card (n := 1) (by rw [Nat.card_zpowers, s.orderOf_z, pow_one])
 
 theorem almostSpecialHyp
@@ -215,7 +182,7 @@ theorem almostSpecialHyp
   have hL1N : L1 T L V ≤ Subgroup.normalizer (V1 T L V : Set G) :=
     le_sup_left.trans (s.L1T_le_normalizer_V1 h1222)
   have hL1z : L1 T L V ≤ Subgroup.normalizer (Subgroup.zpowers z : Set G) :=
-    s.L1_le_Gz.trans (centralizer_le_normalizer_zpowers z)
+    s.L1_le_Gz.trans (ggCentralizer_le_normalizer_zpowers z)
   exact
     { elemAbelian := ⟨⟨⟨fun a b => Subtype.ext (show (a : G) * b = b * a from congrArg Subtype.val
           (hcomm.is_comm.comm ⟨a, hV1V a.2⟩ ⟨b, hV1V b.2⟩))⟩⟩,
@@ -225,15 +192,15 @@ theorem almostSpecialHyp
         rw [hb, Subgroup.card_bot] at hz2
         norm_num at hz2
       le_V := hzV1
-      oTwo_eq := (S127.Mod.oTwoUpper_idem _).symm
+      oTwo_eq := (S15221.oTwoUpper_idem_eq _).symm
       V_le_T := hV1V.trans hVT
-      T_le_normV₁ := s.le_cent.trans (centralizer_le_normalizer_zpowers z)
+      T_le_normV₁ := s.le_cent.trans (ggCentralizer_le_normalizer_zpowers z)
       T_le_normV := hTV1
       T_le_normL := T_le_normalizer_L1 hy.normalizes hTV1
-      sylow_LT := S127.L713.isSylowTwoOf_of_le hy.sylow le_sup_right
-      H_le := (s.H_le_Gz h1222).trans (centralizer_le_normalizer_zpowers z)
+      sylow_LT := isSylowTwoOf_of_isSylowTwo hy.sylow le_sup_right
+      H_le := (s.H_le_Gz h1222).trans (ggCentralizer_le_normalizer_zpowers z)
       lOne_sup_le := sup_le (hlL.trans (le_sup_left.trans le_sup_right)) hTH
-      sylow_H := S127.L713.isSylowTwoOf_of_le hy.sylow hTH
+      sylow_H := isSylowTwoOf_of_isSylowTwo hy.sylow hTH
       charTwo := charTwo_of_inH hy.qtke.2.1 (hy.sylow.1.toSylow hy.sylow.2)
         ⟨hTH, fun hb => s.ne_one (by
           have := s.zpowers_le_pCoreOf h1222 (Subgroup.mem_zpowers z)
@@ -241,7 +208,7 @@ theorem almostSpecialHyp
           exact this)⟩
       irred := by
         refine ⟨lt_of_le_of_ne hzV1 fun he => ?_, sup_le (hlL.trans hL1N) hTV1,
-          sup_le (hlL.trans hL1z) (s.le_cent.trans (centralizer_le_normalizer_zpowers z)),
+          sup_le (hlL.trans hL1z) (s.le_cent.trans (ggCentralizer_le_normalizer_zpowers z)),
           fun W h1 h2 _ => ?_⟩
         · rw [he, hV14] at hz2
           norm_num at hz2
@@ -275,7 +242,7 @@ theorem not_le_pCoreOf_H (h1222 : Stmt12_2_2) : ¬ V ≤ pCoreOf 2 (H714 T L V z
   intro hle
   apply s.not_le
   have hK : V ≤ pCoreOf 2 (K714 V z) :=
-    (le_inf hle (le_conjClosure V _)).trans (C58.pCoreOf_inf_le le_sup_left)
+    (le_inf hle (le_conjClosure V _)).trans (L32A.C.pCoreOf_inf_le_of_le le_sup_left)
   refine hK.trans ?_
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   exact CFSG.LieType.BorelTits.le_pCoreOf_of_le_normalizer 2
@@ -292,7 +259,7 @@ theorem not_le_cTil
   have hCN : C ≤ Subgroup.normalizer (V1 T L V : Set G) :=
     cTil_le_normalizer _ _ s.mem (le_conjClosure _ _)
   have h713 := (lemma12_7_13_of h1222 G T L V t s.setting).2
-  have hVC : V ≤ pCoreOf 2 C := (le_inf h713 hV).trans (C58.pCoreOf_inf_le hCN)
+  have hVC : V ≤ pCoreOf 2 C := (le_inf h713 hV).trans (L32A.C.pCoreOf_inf_le_of_le hCN)
   refine hVC.trans ?_
   exact CFSG.LieType.BorelTits.le_pCoreOf_of_le_normalizer 2
     ((CFSG.LieType.BorelTits.pCoreOf_le 2 C).trans fun c hc => hc.1)

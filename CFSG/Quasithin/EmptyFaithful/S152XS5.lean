@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.EmptyFaithful.S152XA5
 public import CFSG.Quasithin.Background.A4Four
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -162,28 +163,6 @@ theorem mem_pCoreOf_iff_pi (H : Subgroup G) (φ : OTwoQuot H ≃* Equiv.Perm (Fi
   · intro h
     exact ⟨⟨y, hy⟩, h, rfl⟩
 
-theorem inf_normalizer_subgroupOf' {X L : Subgroup G} (hXL : X ≤ L) :
-    (L ⊓ Subgroup.normalizer (X : Set G)).subgroupOf L =
-      Subgroup.normalizer ((X.subgroupOf L : Subgroup L) : Set L) := by
-  ext y
-  rw [Subgroup.mem_subgroupOf, Subgroup.mem_normalizer_iff]
-  constructor
-  · rintro ⟨-, hy⟩ z
-    rw [Subgroup.mem_subgroupOf, Subgroup.mem_subgroupOf]
-    exact Subgroup.mem_normalizer_iff.1 hy z
-  · intro hy
-    refine ⟨y.2, Subgroup.mem_normalizer_iff.2 fun z => ?_⟩
-    constructor
-    · intro hz
-      exact (hy ⟨z, hXL hz⟩).1 hz
-    · intro hz
-      have hzL : z ∈ L := by
-        have h1 : y.1 * z * y.1⁻¹ ∈ L := hXL hz
-        have h2 : y.1⁻¹ * (y.1 * z * y.1⁻¹) * y.1 ∈ L :=
-          L.mul_mem (L.mul_mem (L.inv_mem y.2) h1) y.2
-        simpa [mul_assoc] using h2
-      exact (hy ⟨z, hzL⟩).2 hz
-
 section Sylow
 
 variable [Finite G]
@@ -283,7 +262,7 @@ theorem relIndex_borel_kS5 {T : Subgroup G} {H : Subgroup G} (φ : OTwoQuot H �
     exact CFSG.LieType.BorelTits.pCore_isPGroup 2
   have h3 := relIndex_normalizer_of_surj (psiS5 H φ) (psiS5_surj H φ) hker
     (A4.isPGroup_subgroupOf_of_le hS.1 hS.2.1) hS.2.2
-  rw [← inf_normalizer_subgroupOf' hS.1] at h3
+  rw [← inf_normalizer_subgroupOf hS.1] at h3
   rw [← h3]
   exact (Subgroup.relIndex_subgroupOf (inf_le_left :
     kS5 H φ ⊓ Subgroup.normalizer ((T ⊓ kS5 H φ : Subgroup G) : Set G) ≤ kS5 H φ)).symm

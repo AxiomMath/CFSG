@@ -3,6 +3,7 @@ module
 public import CFSG.ClassicalInvolution.Q3.Q3T6MainEnd
 public import CFSG.ClassicalInvolution.Q3.Q3T6MainSylow
 public import CFSG.ClassicalInvolution.Q3.Q3T6FaVoc
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 

@@ -16,8 +16,7 @@ open Subgroup CFSG.Blueprint CFSG.Blueprint.Chevalley CFSG.LieType.Chevalley
 open Matrix
 open CFSG.LieType.Steinberg.TwistedE6 (fixedGroup twistedRootGroup)
 open CFSG.LocalAnalysis.ComponentInitial (UnitaryFieldData)
-open CFSG.ComponentClassification.UnbalancedCatalog.UnitaryFieldTransfer
-  (fixedField_charP fixedField_finite)
+open CFSG.ComponentClassification.UnbalancedCatalog.UnitaryFieldTransfer (fixedField_finite)
 open CFSG.Quasithin (perfectCore perfectCore_le)
 open CFSG.LieType.Ree (ReeTag)
 
@@ -179,9 +178,9 @@ theorem range_sl3TwFix : (sl3TwFix h).range = twLevi F h.barEquiv.toRingHom {0, 
       CFSG.LieType.CurtisTits.rankOne_le_levi _ (a2RelNode_mem i)
     cases s
     · obtain ⟨c, rfl⟩ := (CFSG.LieType.Universal.SpecialLinear.mem_rootSubgroup _ g).1 hg
-      exact hrank (mem_sup_right (sl3TwFix_mem_twistedRootGroup_neg h i c))
+      exact hrank (Subgroup.mem_sup_right (sl3TwFix_mem_twistedRootGroup_neg h i c))
     · obtain ⟨c, rfl⟩ := (CFSG.LieType.Universal.SpecialLinear.mem_rootSubgroup _ g).1 hg
-      exact hrank (mem_sup_left (sl3TwFix_mem_twistedRootGroup_pos h i c))
+      exact hrank (Subgroup.mem_sup_left (sl3TwFix_mem_twistedRootGroup_pos h i c))
   · refine iSup₂_le fun j hj => sup_le ?_ ?_
     · obtain ⟨i, rfl⟩ := exists_a2RelNode_eq j hj
       intro g hg
@@ -245,9 +244,9 @@ theorem twLevi_singleton_hom_ext {H : Type*} [Group H] {j : Fin (Tag.rank .F4)}
     f₁ = f₂ := by
   have hle : twLevi k θ {j} ≤ (MonoidHom.eqLocus f₁ f₂).map (twLevi k θ {j}).subtype := by
     refine (twLevi_singleton_eq (k := k) (θ := θ) j).le.trans (sup_le (fun y hy => ?_) (fun y hy => ?_))
-    · have hyS : y ∈ twLevi k θ {j} := (twLevi_singleton_eq (k := k) (θ := θ) j).symm ▸ mem_sup_left hy
+    · have hyS : y ∈ twLevi k θ {j} := (twLevi_singleton_eq (k := k) (θ := θ) j).symm ▸ Subgroup.mem_sup_left hy
       exact ⟨⟨y, hyS⟩, hf _ (Or.inl rfl) y hy hyS, rfl⟩
-    · have hyS : y ∈ twLevi k θ {j} := (twLevi_singleton_eq (k := k) (θ := θ) j).symm ▸ mem_sup_right hy
+    · have hyS : y ∈ twLevi k θ {j} := (twLevi_singleton_eq (k := k) (θ := θ) j).symm ▸ Subgroup.mem_sup_right hy
       exact ⟨⟨y, hyS⟩, hf _ (Or.inr rfl) y hy hyS, rfl⟩
   refine MonoidHom.ext fun y => ?_
   obtain ⟨y', hy', hyy'⟩ := hle y.2
@@ -263,9 +262,9 @@ theorem twLevi_singleton_map_mem {H : Type*} [Group H] {j : Fin (Tag.rank .F4)}
     (x : twLevi k θ {j}) : f₁ x ∈ M := by
   have hle : twLevi k θ {j} ≤ (M.comap f₁).map (twLevi k θ {j}).subtype := by
     refine (twLevi_singleton_eq (k := k) (θ := θ) j).le.trans (sup_le (fun y hy => ?_) (fun y hy => ?_))
-    · have hyS : y ∈ twLevi k θ {j} := (twLevi_singleton_eq (k := k) (θ := θ) j).symm ▸ mem_sup_left hy
+    · have hyS : y ∈ twLevi k θ {j} := (twLevi_singleton_eq (k := k) (θ := θ) j).symm ▸ Subgroup.mem_sup_left hy
       exact ⟨⟨y, hyS⟩, hf _ (Or.inl rfl) y hy hyS, rfl⟩
-    · have hyS : y ∈ twLevi k θ {j} := (twLevi_singleton_eq (k := k) (θ := θ) j).symm ▸ mem_sup_right hy
+    · have hyS : y ∈ twLevi k θ {j} := (twLevi_singleton_eq (k := k) (θ := θ) j).symm ▸ Subgroup.mem_sup_right hy
       exact ⟨⟨y, hyS⟩, hf _ (Or.inr rfl) y hy hyS, rfl⟩
   obtain ⟨y', hy', hyy'⟩ := hle x.2
   have : y' = x := Subtype.ext hyy'
@@ -378,12 +377,12 @@ theorem twTwoParamL_zero_mem (a : twLevi F h.barEquiv.toRingHom {0}) :
   · obtain ⟨c, hc, -⟩ := exists_sl3TwEquiv_eq_of_mem_pos h hF₀ 0 hg hx01
     rw [← hc, twTwoParamL_sl3TwEquiv_transvection]
     have h1 := sl3ToF4Long_zero_one (k := K) (ε c)
-    refine ⟨_, ⟨_, mem_sup_left (Adjoint.xPar_mem (isRoot_single _ 0) (ε c)), rfl⟩, ?_⟩
+    refine ⟨_, ⟨_, Subgroup.mem_sup_left (Adjoint.xPar_mem (isRoot_single _ 0) (ε c)), rfl⟩, ?_⟩
     exact congrArg (fun y => ((e.symm y : L) : G)) h1.symm
   · obtain ⟨c, hc, -⟩ := exists_sl3TwEquiv_eq_of_mem_neg h hF₀ 0 hg hx01
     rw [← hc, twTwoParamL_sl3TwEquiv_transvection]
     have h1 := sl3ToF4Long_one_zero (k := K) (ε c)
-    refine ⟨_, ⟨_, mem_sup_right (Adjoint.xPar_mem (isRoot_neg_single _ 0) (ε c)), rfl⟩, ?_⟩
+    refine ⟨_, ⟨_, Subgroup.mem_sup_right (Adjoint.xPar_mem (isRoot_neg_single _ 0) (ε c)), rfl⟩, ?_⟩
     exact congrArg (fun y => ((e.symm y : L) : G)) h1.symm
 
 theorem le_sup_range_twTwoParamL :

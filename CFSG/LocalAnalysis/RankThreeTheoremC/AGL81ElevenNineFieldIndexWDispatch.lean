@@ -29,7 +29,6 @@ public import CFSG.LocalAnalysis.AGLEmbedding.OneSmallGEVIbThreeMSide
 public import CFSG.LocalAnalysis.ComponentInitial.LinearInvolutionFixedField
 public import CFSG.LocalAnalysis.RankThreeTheoremC.AGL81CZeroLeaves
 public import CFSG.LocalAnalysis.RankThreeTheoremC.AGL81TenThreeThreeAlt
-public import CFSG.LocalAnalysis.RankThreeTheoremC.AGL81TenThreeThreeAtProof
 public import CFSG.LocalAnalysis.RankThreeTheoremC.AGLHyp111ElevenThreeAt
 public import CFSG.LocalAnalysis.RankThreeTheoremC.D1CaseOne3ACentralBaseXQ
 public import CFSG.LocalAnalysis.RankThreeTheoremC.D1CaseThree3LinTwo
@@ -87,12 +86,6 @@ theorem oddInnW_of_isSimpleGroup {X : Type} [Group X] [IsSimpleGroup X]
 
 variable {Y : Type} [Group Y] [Finite Y]
 
-theorem pCore_eq_bot_of_mulEquiv_quotient {J : Subgroup Y} {X : Type} [Group X]
-    (e : ↥J ⧸ CFSG.pCore 2 ↥J ≃* X) : CFSG.pCore 2 X = ⊥ := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  rw [← CFSG.pCore_map_iso 2 e, CFSG.RankThree.PartTwo.Sec18.pCore_quotient_pCore_eq_bot,
-    Subgroup.map_bot]
-
 theorem pRank_wSup_le_pRank_wPre (J : Subgroup Y) {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) :
     Open.pRank p (wSup (↥J ⧸ CFSG.pCore 2 ↥J)) ≤ Open.pRank p (wPre J) := by
   set mk := QuotientGroup.mk' (CFSG.pCore 2 ↥J)
@@ -100,7 +93,7 @@ theorem pRank_wSup_le_pRank_wPre (J : Subgroup Y) {p : ℕ} (hp : p.Prime) (hp2 
   have h1 : Open.pRank p (C.map mk) ≤ Open.pRank p C :=
     TenElevenOneLie.pRank_map_le hp mk (by
       rw [QuotientGroup.ker_mk']
-      exact not_dvd_card_of_isPGroup_two CFSG.pCore_isPGroup hp hp2) C
+      exact LieType.CentralExt.not_dvd_card_of_isPGroup_two CFSG.pCore_isPGroup hp hp2) C
   rw [map_comap_eq_self_of_surjective (QuotientGroup.mk'_surjective _)] at h1
   have h2 : Open.pRank p C ≤ Open.pRank p (C.map J.subtype) :=
     CFSG.RankThree.OddKernel.pRank_le_map_of_not_dvd hp _ C (by
@@ -185,7 +178,7 @@ theorem nineThreeTwo_of_not_inner_wPre {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2)
     subst hp3
     exact hinn (MulEquiv.refl _) (oddInnW_of_card_dvd_seventyTwo
       ((Subgroup.card_quotient_dvd_card _).trans h72)
-      (pCore_eq_bot_of_mulEquiv_quotient (MulEquiv.refl _))
+      (TenThreeThree.pCore_two_eq_bot_of_mulEquiv (MulEquiv.refl _))
       ((pRank_wSup_le_pRank_wPre J hp hp2).trans hrk))
   rcases h93 with h1 | h2 | h3' | h4 | h5 | h6 | h7 | h8
   · exact absurd h1 hX
@@ -195,7 +188,7 @@ theorem nineThreeTwo_of_not_inner_wPre {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2)
         CFSG.HardMathSupport.Curtis.UnitaryLevi.citedBlockTransvectionPLType_holds
         G M S L hK hA hL hX hS h3' with ⟨k, d, hk, hd, ⟨e⟩⟩ | ⟨n, -, ⟨e⟩⟩
     · exact hinn e (oddInnW_sp_two hk hd)
-    · exact hinn e (oddInnW_perm (pCore_eq_bot_of_mulEquiv_quotient e))
+    · exact hinn e (oddInnW_perm (TenThreeThree.pCore_two_eq_bot_of_mulEquiv e))
   · exfalso
     obtain ⟨-, hZ3, -, -, ⟨e⟩⟩ := h4
     set Z := Subgroup.center ↥(barM M L)
@@ -230,10 +223,10 @@ theorem nineThreeTwo_of_not_inner_wPre {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2)
     exact hsolv h72
   · exfalso
     obtain ⟨-, n, -, ⟨e⟩⟩ := h6
-    exact hinn e (oddInnW_perm (pCore_eq_bot_of_mulEquiv_quotient e))
+    exact hinn e (oddInnW_perm (TenThreeThree.pCore_two_eq_bot_of_mulEquiv e))
   · exfalso
     obtain ⟨-, n, -, ⟨e⟩⟩ := h7
-    exact hinn e (oddInnW_perm (pCore_eq_bot_of_mulEquiv_quotient e))
+    exact hinn e (oddInnW_perm (TenThreeThree.pCore_two_eq_bot_of_mulEquiv e))
   · exfalso
     obtain ⟨-, N, r, hN, h2r, h0, h2, h4', ⟨ψ⟩, φ, -⟩ := h8
     have hm6 : 6 ≤ N - 2 * r := by
@@ -244,13 +237,13 @@ theorem nineThreeTwo_of_not_inner_wPre {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2)
       have h1 := div_three_le_pRank_of_alt ψ
       have h2' := hrank 3 Nat.prime_three (by norm_num)
       omega
-    have hO := pCore_eq_bot_of_mulEquiv_quotient φ
+    have hO := TenThreeThree.pCore_two_eq_bot_of_mulEquiv φ
     rcases Nat.lt_or_ge r 2 with hr | hr
     · have : Subsingleton (Fin r) := Fintype.card_le_one_iff_subsingleton.mp (by simpa using hr)
       let e2 : (Perm (Fin r) × Perm (Fin (N - 2 * r))) ≃* Perm (Fin (N - 2 * r)) :=
         MulEquiv.ofBijective (MonoidHom.snd _ _)
           ⟨fun x y h => Prod.ext (Subsingleton.elim _ _) h, fun y => ⟨(1, y), rfl⟩⟩
-      exact hinn (φ.trans e2) (oddInnW_perm (pCore_eq_bot_of_mulEquiv_quotient (φ.trans e2)))
+      exact hinn (φ.trans e2) (oddInnW_perm (TenThreeThree.pCore_two_eq_bot_of_mulEquiv (φ.trans e2)))
     · obtain rfl : r = 2 := by omega
       exact pCore_two_perm_two_prod_ne_bot _ hO
 

@@ -56,7 +56,7 @@ theorem e5_setup_rel (hFE1 : Smith24E5UniformStatement) (hFE2 : E5RootEltStateme
   have htH : t ∈ H0 M Z := by
     have e : t = ((s : G) * t⁻¹)⁻¹ * (s : G) := by group
     rw [e]
-    exact mul_mem (inv_mem (Q_le_H0 Hs hsQ)) (hL s.2)
+    exact mul_mem (inv_mem (Insp.Q_le_H0_of_strothHyp Hs hsQ)) (hL s.2)
   exact ⟨htH, hact.isRootElt hrel htH ⟨s, hsQ, hs⟩⟩
 
 end Setup

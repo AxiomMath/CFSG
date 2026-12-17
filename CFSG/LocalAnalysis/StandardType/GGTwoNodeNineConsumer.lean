@@ -23,55 +23,6 @@ open CFSG CFSG.Assembly
 
 attribute [-instance] instAddCommGroupOfIsSimpleAddGroupOfIsNilpotent
 
-private lemma nt9_span_gen_le_image {p : ℕ} [Fact p.Prime] {G : Type} [Group G] {Bs X : Subgroup G}
-    {V : Type} [AddCommGroup V] [Module (ZMod p) V] (ι : Additive ↥Bs ≃+ V) :
-    Submodule.span (ZMod p) (Set.range (fun q : ↥(ggAutomizer X Bs) × V =>
-        ggLin (p := p) ι (q.1 : MulAut ↥Bs) q.2 - q.2)) ≤
-      (ι '' (Additive.ofMul '' (ggBstarComm X Bs : Set ↥Bs)) : Set V) := by
-  let H : Submodule (ZMod p) V :=
-    { carrier := ι '' (Additive.ofMul '' (ggBstarComm X Bs : Set ↥Bs))
-      zero_mem' := ⟨0, ⟨1, Subgroup.one_mem _, rfl⟩, by simp⟩
-      add_mem' := by
-        rintro u v ⟨du, hdu, rfl⟩ ⟨dv, hdv, rfl⟩
-        obtain ⟨cu, hcu, rfl⟩ := hdu
-        obtain ⟨cv, hcv, rfl⟩ := hdv
-        exact ⟨Additive.ofMul (cu * cv), ⟨cu * cv, Subgroup.mul_mem _ hcu hcv, rfl⟩, by
-          show ι (Additive.ofMul (cu * cv)) = ι (Additive.ofMul cu) + ι (Additive.ofMul cv)
-          rw [← map_add, ← ofMul_mul]⟩
-      smul_mem' := by
-        rintro a u ⟨d, hd, rfl⟩
-        obtain ⟨c, hc, rfl⟩ := hd
-        refine ⟨Additive.ofMul (c ^ a.val), ⟨c ^ a.val, Subgroup.pow_mem _ hc a.val, rfl⟩, ?_⟩
-        show ι (Additive.ofMul (c ^ a.val)) = a • ι (Additive.ofMul c)
-        have h1 : a • ι (Additive.ofMul c) = (a.val : ℕ) • ι (Additive.ofMul c) := by
-          rw [← Nat.cast_smul_eq_nsmul (ZMod p), ZMod.natCast_zmod_val]
-        rw [h1, ← map_nsmul, ofMul_pow] }
-  intro v hv
-  have hle : Submodule.span (ZMod p) (Set.range (fun q : ↥(ggAutomizer X Bs) × V =>
-      ggLin (p := p) ι (q.1 : MulAut ↥Bs) q.2 - q.2)) ≤ H := by
-    rw [Submodule.span_le]
-    rintro v ⟨q, rfl⟩
-    change ggLin (p := p) ι (q.1 : MulAut ↥Bs) q.2 - q.2 ∈ (H : Set V)
-    obtain ⟨b, hb⟩ := ι.surjective q.2
-    have hb' : q.2 = ι (Additive.ofMul (Additive.toMul b)) := by
-      rw [← hb]
-      exact congrArg ι (ofMul_toMul b).symm
-    rw [hb']
-    refine ⟨Additive.ofMul ((Additive.toMul b)⁻¹ * (q.1 : MulAut ↥Bs) (Additive.toMul b)),
-      ⟨(Additive.toMul b)⁻¹ * (q.1 : MulAut ↥Bs) (Additive.toMul b), ?_, rfl⟩, ?_⟩
-    · exact Subgroup.subset_closure ⟨Additive.toMul b, q.1, q.1.2, rfl⟩
-    · show ι (Additive.ofMul ((Additive.toMul b)⁻¹ * (q.1 : MulAut ↥Bs) (Additive.toMul b))) =
-        ggLin (p := p) ι (q.1 : MulAut ↥Bs) (ι (Additive.ofMul (Additive.toMul b))) -
-          ι (Additive.ofMul (Additive.toMul b))
-      rw [ggLin_apply_ofMul]
-      have hkeyV : ι (Additive.ofMul ((Additive.toMul b)⁻¹ * (q.1 : MulAut ↥Bs) (Additive.toMul b))) =
-          ι (Additive.ofMul ((q.1 : MulAut ↥Bs) (Additive.toMul b))) -
-            ι (Additive.ofMul (Additive.toMul b)) := by
-        rw [ofMul_mul, ofMul_inv, map_add, map_neg]
-        abel
-      exact hkeyV
-  exact hle hv
-
 theorem ggNine_A1_false {G : Type} [Group G] [Finite G] {p : ℕ} [Fact p.Prime] {Bs : Subgroup G}
     {V : Type} [AddCommGroup V] [Module (ZMod p) V] (ι : Additive ↥Bs ≃+ V)
     {AA AK : Subgroup (MulAut ↥Bs)} (hKA : AK ≤ AA) {Λ : Type} [Fintype Λ] [DecidableEq Λ]
@@ -161,7 +112,7 @@ theorem ggTwoNodeNineDepL_two (hAll : LR6NineAll) (hOrb : GGResCentBoundInput) (
         ggLin (p := 3) ι q.1 q.2 - q.2)) := by
       rw [← hspan]
       exact hxmem
-    have hxH := nt9_span_gen_le_image (p := 3) (X := L) (Bs := Bs) ι hxgen
+    have hxH := nkF_span_gen_le_image (p := 3) (X := L) (Bs := Bs) ι hxgen
     obtain ⟨d, hd, hdv⟩ := hxH
     obtain ⟨c, hc, rfl⟩ := hd
     apply hnc

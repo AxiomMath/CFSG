@@ -5,6 +5,7 @@ public import CFSG.Fischer.Classification.Recognition.PSU6
 public import CFSG.LocalAnalysis.RankThreeTheoremC.KFactProofs.Stroth.WeakClosureLieExcAssembly
 public import CFSG.LocalAnalysis.RankThreeTheoremC.KFactProofs.Stroth.WeakClosureLieExcFpf
 public import CFSG.LocalAnalysis.RankThreeTheoremC.KFactProofs.Stroth.WeakClosureLieExcFrame
+import CFSG.Mathlib.Data.Nat.Prime.Defs
 
 public section
 
@@ -137,15 +138,9 @@ theorem sylowFrame_untw_blocks {τ : Tag} (hτ : τ = .E6 ∨ τ = .E7 ∨ τ = 
   · exact sylowFrame_untw 1 (Or.inr (Or.inr ⟨rfl, rfl⟩)) K hp hp3 (wp _ word) hw hn0 hpow hev
       hordN hperf
 
-theorem not_dvd_of_dvd_12 {p x : ℕ} (hp : p.Prime) (hp5 : 5 ≤ p) (hx : x ∣ 12) : ¬ p ∣ x := by
-  intro h
-  have h12 : p ∣ 12 := h.trans hx
-  have hle : p ≤ 12 := Nat.le_of_dvd (by norm_num) h12
-  interval_cases p <;> first | omega | (norm_num at hp)
-
 theorem not_dvd_div_of_12 {p e : ℕ} (hp : p.Prime) (hp5 : 5 ≤ p) {D : List ℕ}
     (h : ∀ d ∈ D, e ∣ d → d / e ∣ 12) : ∀ d ∈ D, e ∣ d → ¬ p ∣ d / e :=
-  fun d hd hed => not_dvd_of_dvd_12 hp hp5 (h d hd hed)
+  fun d hd hed => not_dvd_of_dvd_twelve hp hp5 (h d hd hed)
 
 theorem not_dvd_of_blocks_small {p e : ℕ} (hp5 : 5 ≤ p) {ds : List ℕ}
     (h : ∀ d ∈ ds, d ≠ e → d ≤ 4 ∧ d ≠ 0) : ∀ d ∈ ds, d ≠ e → ¬ p ∣ d := fun d hd hde hpd => by

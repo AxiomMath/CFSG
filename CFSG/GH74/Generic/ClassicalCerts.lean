@@ -3,6 +3,7 @@ module
 public import CFSG.GH74.Generic.Certificates
 public import CFSG.GH74.Filter.ClassicalOdd.Symplectic
 public import CFSG.GH74.L5U5.Models
+import CFSG.Mathlib.Algebra.Field.Basic
 
 public section
 
@@ -373,17 +374,6 @@ section Cover
 
 variable {F : Type} [Field F] {S : Subgroup (GL (Fin 4) F)} {K : Type*} [Group K]
 
-theorem units_sq_eq_one_iff (c : Fˣ) : c ^ 2 = 1 ↔ c = 1 ∨ c = -1 := by
-  constructor
-  · intro h
-    have h' : (c : F) * c = 1 := by
-      have := congrArg (fun u : Fˣ => (u : F)) h
-      simpa [sq] using this
-    rcases mul_self_eq_one_iff.1 h' with h2 | h2
-    · exact Or.inl (Units.ext h2)
-    · exact Or.inr (Units.ext (by simpa using h2))
-  · rintro (rfl | rfl) <;> simp
-
 theorem cover_exists_scalar_ne_one (π : S →* K) (hπ : Function.Surjective π)
     (hcen : ∀ g : S, π g ∈ Subgroup.center K ↔
       ∃ c : Fˣ, Matrix.GeneralLinearGroup.scalar (Fin 4) c = (g : GL (Fin 4) F))
@@ -416,7 +406,7 @@ theorem cover_ker_pm (π : S →* K) (hπ : Function.Surjective π)
   have hnot : ¬ c ^ 2 ^ 1 = 1 := by
     intro h
     rw [pow_one] at h
-    rcases (units_sq_eq_one_iff c).1 h with h | h
+    rcases (unit_sq_eq_one_iff c).1 h with h | h
     · exact hc1 h
     · exact hc2 h
   have hord : orderOf c = 4 := by
@@ -461,13 +451,6 @@ theorem cover_injective (π : S →* K) (hπ : Function.Surjective π)
 
 end Cover
 
-theorem pow_four_eq_one_of_scalar_mem_statedSL {F : Type} [Field F] (c : Fˣ)
-    (h : Matrix.GeneralLinearGroup.scalar (Fin 4) c ∈ StatedSL 4 F) : c ^ 4 = 1 := by
-  rw [statedSL_eq_detOne, mem_detOne] at h
-  have hdet : (c : F) ^ 4 = 1 := by
-    simpa [Matrix.GeneralLinearGroup.coe_scalar, Matrix.scalar_apply, Matrix.det_diagonal] using h
-  exact Units.ext (by simpa using hdet)
-
 theorem cover_branch_SL4 {K : Type} [Group K] [Finite K] {F : Type} [Field F] [Finite F]
     (hF2 : ringChar F ≠ 2) (e : K ⧸ Subgroup.center K ≃* StatedProj (StatedSL 4 F))
     (π : StatedSL 4 F →* K) (hπ : Function.Surjective π)
@@ -477,7 +460,7 @@ theorem cover_branch_SL4 {K : Type} [Group K] [Finite K] {F : Type} [Field F] [F
       (Nat.card F % 4 = 1 ∧ RankCertified K 4) := by
   have hcen := cover_central_iff e π hcompat
   have hsc : ∀ c : Fˣ, Matrix.GeneralLinearGroup.scalar (Fin 4) c ∈ StatedSL 4 F → c ^ 4 = 1 :=
-    fun c h => pow_four_eq_one_of_scalar_mem_statedSL c h
+    fun c h => LocalAnalysis.RankThreeTheoremC.KFactProofs.Stroth.Bal3.LinThree.scalar_pow_four_eq_one c h
   have hodd := card_mod_two_of_ringChar_ne_two hF2
   have hmod : Nat.card F % 4 = 3 ∨ Nat.card F % 4 = 1 := by omega
   rcases hmod with h3 | h1

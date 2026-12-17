@@ -23,7 +23,7 @@ theorem simple_of_isDiagonal_block [Finite G] {K D : Subgroup G} (hK : IsSemisim
     IsSimpleGroup ↥D ∧ ∃ x ∈ D, ∃ y ∈ D, x * y ≠ y * x := by
   have hKdp : IsDirectProduct (lcal K) K := hK.isDirectProduct_lcal
   have hTsub : T ⊆ lcal K := hU ▸ Set.subset_sUnion_of_mem hT
-  obtain ⟨J, hJT⟩ : T.Nonempty := Set.nonempty_iff_ne_empty.mpr fun h => hP0 (h ▸ hT)
+  obtain ⟨J, hJT⟩ : T.Nonempty := Set.ne_empty_iff_nonempty.mp fun h => hP0 (h ▸ hT)
   have hJc : J ∈ CFSG.SignalizerFunctorTheorem.Nonsolvable.simpleComponents K := by
     rw [← hK.lcal_eq]
     exact hTsub hJT

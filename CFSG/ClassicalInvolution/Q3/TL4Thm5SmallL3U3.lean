@@ -4,6 +4,7 @@ public import CFSG.ClassicalInvolution.Q3.TL4Thm5Small
 public import CFSG.ClassicalInvolution.Q3.TL4MF165A
 public import CFSG.ClassicalInvolution.Q3.TL4E3S3GenL3
 public import CFSG.ClassicalInvolution.Q3.TL4E3S3GenU3
+import CFSG.Shared.LocalAnalysis.ComponentClassification.GeneralizedFitting
 
 public section
 
@@ -28,7 +29,7 @@ theorem alphaOf_eq_bot_of_autAlphaPairs (hs : IsSimpleGroup ↥(genFittingFStar 
     (hzt : z * t = t * z) (hc : ∃ c ∈ genFittingFStar X, c * z * c⁻¹ = t) :
     alphaOf (Subgroup.closure ({z, t} : Set X)) = ⊥ := by
   set F := genFittingFStar X with hF
-  have : F.Normal := genFittingFStar_normal X
+  have : F.Normal := Quasithin.G11.SzG11S.B5b.fstar_normal X
   set φ : X →* MulAut ↥F := MulAut.conjNormal with hφ
   have hφinj : Function.Injective φ := by
     rw [← MonoidHom.ker_eq_bot_iff, eq_bot_iff]
@@ -69,14 +70,14 @@ theorem leaf_u3Ne3 : Thm5SmallLeaf TA3.SmallU3Ne3 := by
   obtain ⟨htz, hzt⟩ := Outer.ne_and_commute_of_mem_omegaNbr hΦ hK hz hJ ht
   obtain ⟨S⟩ := (inferInstance : Nonempty (Sylow 2 ↥K))
   obtain ⟨hd, -, -, -⟩ := tightCls_of_gen hΦ hO htr hgen hK hz S
-  have := genFittingFStar_normal X
+  have := Quasithin.G11.SzG11S.B5b.fstar_normal X
   obtain ⟨p, f, hp, hp2, hf, -, hm⟩ := hPF
   have hg : Odd (Nat.gcd 3 (p ^ f + 1)) :=
     (by decide : Odd 3).of_dvd_nat (Nat.gcd_dvd_left 3 _)
   obtain ⟨hzF, -⟩ := TA3.TightDatum.exists_cyclic4_of_outTwoCyclic hd
-    (Nobq.centralizer_genFittingFStar_eq_bot hnab) (TA3.outTwoCyclic_PSU hm hg)
+    (centralizer_genFittingFStar_eq_bot hnab) (TA3.outTwoCyclic_PSU hm hg)
   obtain ⟨g, hg'⟩ := Outer.exists_conj_of_trans htr hK hz hJ.1 ht
-  have htF : t ∈ genFittingFStar X := hg' ▸ (genFittingFStar_normal X).conj_mem z hzF g
+  have htF : t ∈ genFittingFStar X := hg' ▸ (Quasithin.G11.SzG11S.B5b.fstar_normal X).conj_mem z hzF g
   have hAP : AutAlphaPairs ↥(genFittingFStar X) :=
     autAlphaPairs_of_lieModel _ p f hp hp2 (Or.inr (Or.inl ⟨by decide, hm⟩))
   obtain ⟨⟨hℓ, hm1, -, -⟩, Kf, _, _, hK', ⟨e⟩⟩ := hm
@@ -96,9 +97,9 @@ theorem mem_fstar_of_psl3 {X : Type} [Group X] [Finite X] {R : Subgroup X} {S : 
     {z : X} (hD : TightDatum R S z) (hnab : ∃ a b : ↥(genFittingFStar X), a * b ≠ b * a)
     [IsSimpleGroup ↥(genFittingFStar X)] {Kf : Type} [Field Kf] [Finite Kf]
     (e : ↥(genFittingFStar X) ≃* projectiveSL 3 Kf) : z ∈ genFittingFStar X := by
-  have : (genFittingFStar X).Normal := genFittingFStar_normal X
+  have : (genFittingFStar X).Normal := Quasithin.G11.SzG11S.B5b.fstar_normal X
   have hC : Subgroup.centralizer ((genFittingFStar X : Subgroup X) : Set X) = ⊥ :=
-    Nobq.centralizer_genFittingFStar_eq_bot hnab
+    centralizer_genFittingFStar_eq_bot hnab
   set N := genFittingFStar X with hN
   let ι : X →* MulAut (projectiveSL 3 Kf) :=
     (MulAut.congr e).toMonoidHom.comp (MulAut.conjNormal : X →* MulAut ↥N)
@@ -144,7 +145,7 @@ theorem leaf_l3Ne3 : Thm5SmallLeaf TA3.SmallL3Ne3 := by
   obtain ⟨htz, hzt⟩ := Outer.ne_and_commute_of_mem_omegaNbr hΦ hK hz hJ ht
   obtain ⟨S⟩ := (inferInstance : Nonempty (Sylow 2 ↥K))
   obtain ⟨hd, -, -, -⟩ := tightCls_of_gen hΦ hO htr hgen hK hz S
-  have := genFittingFStar_normal X
+  have := Quasithin.G11.SzG11S.B5b.fstar_normal X
   obtain ⟨p, f, hp, hp2, hf, -, hm⟩ := hPF
   have hAP : AutAlphaPairs ↥(genFittingFStar X) :=
     autAlphaPairs_of_lieModel _ p f hp hp2 (Or.inl (Or.inl ⟨by decide, hm⟩))
@@ -154,7 +155,7 @@ theorem leaf_l3Ne3 : Thm5SmallLeaf TA3.SmallL3Ne3 := by
       (LinearCover.projectiveSpecialLinearEquivProjectiveSL 3 Kf)
   have hzF := mem_fstar_of_psl3 hd hnab e
   obtain ⟨g, hg'⟩ := Outer.exists_conj_of_trans htr hK hz hJ.1 ht
-  have htF : t ∈ genFittingFStar X := hg' ▸ (genFittingFStar_normal X).conj_mem z hzF g
+  have htF : t ∈ genFittingFStar X := hg' ▸ (Quasithin.G11.SzG11S.B5b.fstar_normal X).conj_mem z hzF g
   have hodd : Odd (Nat.card Kf) := hK' ▸ (hp.odd_of_ne_two hp2).pow
   have ho : ∀ (y : X) (hy : y ∈ genFittingFStar X), y * y = 1 → y ≠ 1 →
       orderOf (e ⟨y, hy⟩) = 2 := fun y hy hy2 hy1 => by

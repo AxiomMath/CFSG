@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.RankFourTheoremC.PPointBorel
 import CFSG.CharacterTheory.PSL2Table.Tori
 import CFSG.LocalAnalysis.AGLEmbedding.LinTwoFacts
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
 
 public section
 
@@ -10,18 +12,6 @@ namespace CFSG.LocalAnalysis.RankFourTheoremC.PPointP
 
 open Subgroup CFSG.SectionRank.OddCover CFSG.LocalAnalysis.RankFourTheoremC
 open scoped MatrixGroups
-
-theorem charP_of_card_eq_pow {F : Type} [Field F] [Finite F] {p n : ℕ} (hp : p.Prime)
-    (hF : Nat.card F = p ^ n) : CharP F p := by
-  have := Fintype.ofFinite F
-  obtain ⟨q, hq, m, hpp, hm⟩ := FiniteField.card' F
-  rw [Nat.card_eq_fintype_card] at hF
-  have hdvd : q ∣ p ^ n := by
-    rw [← hF, hm]
-    exact dvd_pow_self q m.ne_zero
-  have hqp : q = p := (Nat.prime_dvd_prime_iff_eq hpp hp).mp (hpp.dvd_of_dvd_pow hdvd)
-  subst hqp
-  exact hq
 
 theorem exists_borelTorusData_p {p : ℕ} [hp : Fact p.Prime] (hp2 : p ≠ 2) {K : Type} [Group K]
     [Finite K] {F : Type} [Field F] [Finite F] {n : ℕ} (hF : Nat.card F = p ^ n)
@@ -122,7 +112,7 @@ theorem exists_borelTorusData_p {p : ℕ} [hp : Fact p.Prime] (hp2 : p ≠ 2) {K
 
   ·
     intro τ hτ
-    have hFp : CharP F p := charP_of_card_eq_pow hp.out hF
+    have hFp : CharP F p := UniquenessCase.PartOne.Theorem82.ModelUnpack.charP_of_card_eq_pow hp.out hF
     have hcharF : ringChar F ≠ 2 := by
       rw [ringChar.eq F p]
       exact hp2
@@ -150,7 +140,7 @@ theorem exists_borelTorusData_p {p : ℕ} [hp : Fact p.Prime] (hp2 : p ≠ 2) {K
     obtain ⟨B, hB, hBβ⟩ := hβU
     have hB10 : (B : Matrix (Fin 2) (Fin 2) F) 1 0 = 0 := CFSG.PSL2Table.mem_borelSL_iff B |>.mp hB
     have hBa : (B : Matrix (Fin 2) (Fin 2) F) 0 0 ≠ 0 := by
-      have hdet := CFSG.PSL2Table.det_entries B
+      have hdet := det_two B
       rw [hB10, mul_zero, sub_zero] at hdet
       exact left_ne_zero_of_mul_eq_one hdet
     refine ⟨Units.mk0 _ hBa, fun t => ?_⟩

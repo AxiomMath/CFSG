@@ -3,6 +3,8 @@ module
 public import CFSG.Quasithin.Vol2.Ch10SecQ3CK7E
 public import CFSG.Quasithin.Vol2.Ch10SecKIK2b
 public import CFSG.Quasithin.Background.G64ProofBasic
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.LocalAnalysis.QuasithinUnique.Defs
 
 public section
 
@@ -90,14 +92,6 @@ theorem b51Hyp_A7 {S Y J W : Subgroup G} [IsMulCommutative ↥W] (hS : IsSylowTw
       exact ⟨e, Subgroup.mem_sup_left he⟩
   exact ⟨(InternalSec.b51Hyp_ffJ_autOn hred.2.1 hJY hYJ h2 hO2 hq hSQa hA hLA).1, hc⟩
 
-theorem sqtkGroup_of_le {X J : Subgroup G} (hS : SQTKGroup ↥X) (hJX : J ≤ X) :
-    SQTKGroup ↥J := by
-  set e := Subgroup.subgroupOfEquivOfLe hJX
-  refine InternalSec.sqtkGroup_of_surjective e.toMonoidHom e.surjective ?_
-    (InternalSec.sqtkGroup_subgroup hS (J.subgroupOf X))
-  rw [(MonoidHom.ker_eq_bot_iff _).2 e.injective]
-  exact IsPGroup.of_bot
-
 section Setting
 
 variable {X T J : Subgroup G}
@@ -142,7 +136,7 @@ theorem b51Hyp_setting (hX : CFSG.SectionRank.IsSQTKCat ↥X) (hC : CharTwo X)
       ((CFSG.Quasithin.pCoreOf_le_of_isSylowTwoOf hT).trans le_sup_right)
   obtain ⟨-, hWe, hred⟩ := conjClosure_isTwoReducedIn_of_charTwo hTY hCY (le_refl Z)
   have hY2 : ∀ y ∈ Y, ∃ e : ℕ, y ^ 2 ^ e ∈ J := InternalSec.two_of_sup hT.2.1 hTN
-  have hSQ : SQTKGroup ↥J := sqtkGroup_of_le (G64.sqtkGroup_of_isSQTKCat hX) hJX
+  have hSQ : SQTKGroup ↥J := InternalSec.sqtkGroup_mono (G64.sqtkGroup_of_isSQTKCat hX) hJX
   have hA7 : IsAlt 7 (↥J ⧸ CFSG.pCore 2 ↥J) ∨
       IsHat (↥J ⧸ CFSG.pCore 2 ↥J) ↥(alternatingGroup (Fin 7)) := by
     obtain ⟨e⟩ := modO2_mulEquiv hJ
@@ -160,7 +154,7 @@ theorem b51Hyp_setting (hX : CFSG.SectionRank.IsSQTKCat ↥X) (hC : CharTwo X)
       rw [Subgroup.mem_centralizer_iff]
       intro j hj
       exact (Subgroup.mem_centralizer_iff.mp (hle hj) z (le_conjClosure Z Y hz)).symm
-    rw [hb, Subgroup.coe_bot, Subgroup.centralizer_singleton_one]
+    rw [hb, Subgroup.coe_bot, centralizer_one_eq_top]
     exact le_top
   have hTW : ¬ thompsonJ T ≤ Subgroup.centralizer (W : Set G) :=
     fun hle => hTJ (hle.trans (Subgroup.centralizer_le hZJ))

@@ -9,7 +9,6 @@ import CFSG.RankThree.PartTwo.Sec13.Item13Models
 public import CFSG.LieType.BorelTits.CompleteFlag
 import CFSG.Assembly.OrderReductions.InvertedSubgroup
 import CFSG.Assembly.OrderReductions.OddInversion
-import CFSG.Foundations
 import CFSG.GroupTheory.HallHigmanPiCore
 import CFSG.GroupTheory.LocalCores.Fitting
 import CFSG.LieType.Chevalley.LangRootArithmetic

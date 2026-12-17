@@ -11,6 +11,7 @@ public import Mathlib.Tactic.NormNum.DivMod
 public import Mathlib.Tactic.NormNum.OfScientific
 public import Mathlib.Tactic.Positivity.Finset
 public import Mathlib.Tactic.Ring.RingNF
+import CFSG.Mathlib.Algebra.Ring.Parity
 
 public section
 
@@ -88,36 +89,12 @@ theorem orth_pow_lt {f m : ℕ} (hm : 4 ≤ m) (hfm : 3 * f = m * (m - 1)) :
     (Z := (2 ^ f) ^ 2) hX hY hZ
   simpa [hYeq] using hmain
 
-theorem odd_two_pow_sub_one' {k : ℕ} (hk : 1 ≤ k) : Odd (2 ^ k - 1) := by
-  obtain ⟨j, hj⟩ : 2 ∣ 2 ^ k := dvd_pow_self 2 (by omega)
-  have : 0 < 2 ^ k := by positivity
-  exact ⟨j - 1, by omega⟩
-
-theorem odd_two_pow_add_one' {k : ℕ} (hk : 1 ≤ k) : Odd (2 ^ k + 1) := by
-  obtain ⟨j, hj⟩ : 2 ∣ 2 ^ k := dvd_pow_self 2 (by omega)
-  exact ⟨j, by omega⟩
-
 theorem prod_four_pow_sub_one_odd (m : ℕ) : Odd (∏ i ∈ Finset.Icc 1 (m - 1), (4 ^ i - 1)) := by
   refine Finset.prod_induction _ Odd (fun a b ha hb => ha.mul hb) odd_one fun i hi => ?_
   have hi1 : 1 ≤ i := (Finset.mem_Icc.1 hi).1
   obtain ⟨k, hk⟩ : 4 ∣ 4 ^ i := dvd_pow_self 4 (by omega)
   have : 0 < 4 ^ i := by positivity
   exact ⟨2 * k - 1, by omega⟩
-
-theorem factorization_two_pow_mul_odd {e c : ℕ} (hc : Odd c) :
-    (2 ^ e * c).factorization 2 = e := by
-  rw [Nat.factorization_mul (by positivity) hc.pos.ne', Finsupp.add_apply, Nat.factorization_pow,
-    Finsupp.smul_apply, Nat.prime_two.factorization_self,
-    Nat.factorization_eq_zero_of_not_dvd hc.not_two_dvd_nat]
-  simp
-
-theorem two_pow_mul_odd_inj {s t a b : ℕ} (ha : Odd a) (hb : Odd b)
-    (h : 2 ^ s * a = 2 ^ t * b) : s = t ∧ a = b := by
-  have hst : s = t := by
-    have := congrArg (fun n => n.factorization 2) h
-    simpa only [factorization_two_pow_mul_odd ha, factorization_two_pow_mul_odd hb] using this
-  subst hst
-  exact ⟨rfl, Nat.eq_of_mul_eq_mul_left (by positivity) h⟩
 
 theorem orth_odd_part_lt {m c : ℕ} (hm : 4 ≤ m) (hc : c ≤ 2 ^ m + 1) :
     c * ∏ i ∈ Finset.Icc 1 (m - 1), (4 ^ i - 1) < 2 ^ (2 * (m * (m - 1))) := by
@@ -144,13 +121,13 @@ theorem orth_order_ne {f m c d : ℕ} (hf : 1 ≤ f) (hm : 4 ≤ m)
   intro h
   have hc1 : Odd c := by
     rcases hc with rfl | rfl
-    exacts [odd_two_pow_sub_one' (by omega), odd_two_pow_add_one' (by omega)]
+    exacts [odd_two_pow_sub_one' (by omega), odd_two_pow_add_one_of_pos (by omega)]
   have h8 : (2 ^ f) ^ 3 = 2 ^ (3 * f) := by rw [← pow_mul, mul_comm]
   have h4 : (2 ^ f) ^ 2 = 2 ^ (2 * f) := by rw [← pow_mul, mul_comm]
   have hd1 : Odd d := by
     rw [h8] at hd
     rcases hd with rfl | rfl
-    exacts [odd_two_pow_sub_one' (by omega), odd_two_pow_add_one' (by omega)]
+    exacts [odd_two_pow_sub_one' (by omega), odd_two_pow_add_one_of_pos (by omega)]
   have he1 : Odd ((2 ^ f) ^ 2 - 1) := by
     rw [h4]
     exact odd_two_pow_sub_one' (by omega)
@@ -158,7 +135,7 @@ theorem orth_order_ne {f m c d : ℕ} (hf : 1 ≤ f) (hm : 4 ≤ m)
   have h' : 2 ^ (3 * f) * (((2 ^ f) ^ 2 - 1) * d) =
       2 ^ (m * (m - 1)) * (c * ∏ i ∈ Finset.Icc 1 (m - 1), (4 ^ i - 1)) := by
     rw [← h8, h, mul_assoc]
-  obtain ⟨h1, h2⟩ := two_pow_mul_odd_inj (he1.mul hd1) (hc1.mul hP) h'
+  obtain ⟨h1, h2⟩ := two_pow_mul_odd_eq (he1.mul hd1) (hc1.mul hP) h'
   have hlt := orth_pow_lt hm h1
   have hPlt := prod_four_pow_sub_one_lt (m := m) (by omega)
   have hcle : c ≤ 2 ^ m + 1 := by

@@ -155,18 +155,15 @@ import Certificates.Certificate7008
 import Certificates.Certificate7009
 import Certificates.Certificate7010
 import Certificates.Certificate7011
-import Certificates.Certificate8026Base
+import CFSG.Mathlib.GroupTheory.Coset.Defs
+import CFSG.Mathlib.GroupTheory.GroupAction.Quotient
+import CFSG.Mathlib.GroupTheory.Solvable
 
 public section
 
 namespace CFSG.StandardType.FF81
 
 open CFSG.Open CFSG.Assembly
-
-private lemma commutator_eq_top_of_mulEquiv {G H : Type*} [Group G] [Group H]
-    (e : G ≃* H) (h : commutator H = ⊤) : commutator G = ⊤ := by
-  have : Group.IsPerfect H := Group.isPerfect_def.mpr h
-  exact (Group.IsPerfect.ofSurjective (f := e.symm.toMonoidHom) e.symm.surjective).commutator_eq_top
 
 private lemma ylab_commutator_top
     {G : Type} [Group G] [Finite G] {n : ℕ} {Y : Subgroup G}
@@ -181,9 +178,9 @@ private lemma ylab_commutator_top
       CFSG.RankThree.PartOne.KCLinearSubfield.isSimpleGroup_projectiveSL (K := K) hm
     have hcomm :
         commutator (CFSG.LocalAnalysis.ComponentInitial.LinearFlag.projectiveSL (n + 3) K) = ⊤ :=
-      CFSG.Assembly.Dichotomy.commutator_eq_top_of_isSimpleGroup
+      commutator_eq_top_of_nonabelian
         (CFSG.GH74.GLS.Stage2.Bender.Thm1.Ln.exists_noncomm_projectiveSL (K := K) hm)
-    exact commutator_eq_top_of_mulEquiv
+    exact commutator_eq_top_of_mulEquiv'
       (e.trans (CFSG.ComponentClassification.RankTwoClassical.statedProjEquiv (n + 3) K)) hcomm
   ·
     unfold GGHasLabel at hE6
@@ -195,7 +192,7 @@ private lemma ylab_commutator_top
       (CFSG.LieType.Simplicity.isQuasisimple_adjointGroup_e6 K).1
     have hcommQ : commutator (CFSG.Blueprint.AdjointQuotient .E6 K) = ⊤ :=
       Group.IsPerfect.commutator_eq_top
-    exact commutator_eq_top_of_mulEquiv
+    exact commutator_eq_top_of_mulEquiv'
       (e.trans (Classical.choice (CFSG.StandardType.centerQuot_chevGroup_equiv K .E6))) hcommQ
 
 private lemma ylab_card_gt_2520
@@ -264,7 +261,7 @@ theorem holtEnd_holds :
     exact absurd ht2 (by norm_num)
   have : Nontrivial ↥Y := ⟨⟨⟨t, htY⟩, 1, ht1⟩⟩
   have hYnsolv : ¬ Group.IsSolvable ↥Y :=
-    CFSG.StandardType.FrameRoute.FS81.fs81Hl_not_solvable_of_commutator_top
+    not_isSolvable_of_perfect
       (ylab_commutator_top hY hn)
   have hnonab : ∃ a b : G, a * b ≠ b * a := by
     have hnonabY : ∃ a b : ↥Y, a * b ≠ b * a := by
@@ -279,8 +276,8 @@ theorem holtEnd_holds :
     intro q
     induction q using QuotientGroup.induction_on with
     | H g =>
-      rw [CFSG.RankThree.PartTwo.Sec21.smul_mk_eq_iff,
-        CFSG.RankThree.PartTwo.Sec21.mk_eq_mk_one_iff]
+      rw [smul_mk_eq_iff,
+        mk_eq_base_iff]
       constructor
       · intro hg
         have hg' : g⁻¹ ∈ Y := hconj g⁻¹ (by simpa using hg)

@@ -1,6 +1,11 @@
 module
 
 public import Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Pointwise
+import CFSG.Shared.Mathlib.FieldTheory.Normal.Defs_5
 
 public section
 
@@ -9,43 +14,6 @@ namespace CFSG.OddStandard.AltStdSmall4.WF9
 open Subgroup
 
 variable {G : Type} [Group G]
-
-theorem two_mul_card_le_of_mem [Finite G] {H K : Subgroup G} (hHK : H ≤ K) {x : G} (hxK : x ∈ K)
-    (hxH : x ∉ H) : 2 * Nat.card H ≤ Nat.card K := by
-  have h1 := relIndex_mul_card (H := H) (K := K)
-  rw [inf_of_le_left hHK] at h1
-  have h2 : H.relIndex K ≠ 1 := fun h => hxH (relIndex_eq_one.1 h hxK)
-  have h3 : H.relIndex K ≠ 0 := Subgroup.index_ne_zero_of_finite
-  calc 2 * Nat.card H ≤ H.relIndex K * Nat.card H := Nat.mul_le_mul_right _ (by omega)
-    _ = Nat.card K := h1
-
-theorem mem_sup_iff_of_le_normalizer {N H : Subgroup G} (hle : H ≤ normalizer (N : Set G))
-    {x : G} : x ∈ N ⊔ H ↔ ∃ n ∈ N, ∃ h ∈ H, n * h = x := by
-  rw [← SetLike.mem_coe, coe_mul_of_right_le_normalizer_left N H hle, Set.mem_mul]
-  simp only [SetLike.mem_coe]
-
-theorem eq_of_mul_eq_of_inf_eq_bot {N H : Subgroup G} (hNH : N ⊓ H = ⊥) {n n' h h' : G}
-    (hn : n ∈ N) (hn' : n' ∈ N) (hh : h ∈ H) (hh' : h' ∈ H) (heq : n * h = n' * h') :
-    n = n' ∧ h = h' := by
-  have hmem : n'⁻¹ * n ∈ N ⊓ H := by
-    refine mem_inf.2 ⟨N.mul_mem (N.inv_mem hn') hn, ?_⟩
-    have : n'⁻¹ * n = h' * h⁻¹ := by
-      calc n'⁻¹ * n = n'⁻¹ * (n * h) * h⁻¹ := by group
-        _ = h' * h⁻¹ := by rw [heq]; group
-    rw [this]
-    exact H.mul_mem hh' (H.inv_mem hh)
-  rw [hNH, mem_bot, inv_mul_eq_one] at hmem
-  subst hmem
-  exact ⟨rfl, mul_left_cancel heq⟩
-
-theorem eq_one_or_eq_of_mem_zpowers_of_mul_self {d x : G} (hdd : d * d = 1)
-    (hx : x ∈ zpowers d) : x = 1 ∨ x = d := by
-  obtain ⟨k, rfl⟩ := mem_zpowers_iff.1 hx
-  have h2 : d ^ (2 : ℤ) = 1 := by rw [zpow_two]; exact hdd
-  rw [zpow_eq_zpow_emod k h2]
-  rcases Int.emod_two_eq_zero_or_one k with hk | hk <;> rw [hk]
-  · exact Or.inl (zpow_zero d)
-  · exact Or.inr (zpow_one d)
 
 private theorem mul_eq_mul_swap {x u v y : G} (huv : u * v = v * u) (hv : v * v = 1)
     (hu : u * u = 1) (h : x * v = y * u) : x * u = y * v :=
@@ -87,7 +55,7 @@ theorem not_mem_of_ne_one {d : G} (hd : d ∈ D) (hd1 : d ≠ 1) : d ∉ E := fu
   exact hd1 h
 
 theorem mem_sup_iff {x : G} : x ∈ E ⊔ D ↔ ∃ e ∈ E, ∃ d ∈ D, e * d = x :=
-  mem_sup_iff_of_le_normalizer hA.norm
+  mem_sup_of_le_normalizer_he_kz hA.norm
 
 theorem eq_of_mul_eq {e e' d d' : G} (he : e ∈ E) (he' : e' ∈ E) (hd : d ∈ D) (hd' : d' ∈ D)
     (heq : e * d = e' * d') : e = e' ∧ d = d' :=
@@ -95,7 +63,7 @@ theorem eq_of_mul_eq {e e' d d' : G} (he : e ∈ E) (he' : e' ∈ E) (hd : d ∈
 
 theorem card_sup_ge [Finite G] : 64 ≤ Nat.card (E ⊔ D : Subgroup G) := by
   let f : E × D → (E ⊔ D : Subgroup G) := fun p =>
-    ⟨(p.1 : G) * p.2, mul_mem (mem_sup_left p.1.2) (mem_sup_right p.2.2)⟩
+    ⟨(p.1 : G) * p.2, mul_mem (Subgroup.mem_sup_left p.1.2) (Subgroup.mem_sup_right p.2.2)⟩
   have hf : Function.Injective f := by
     rintro ⟨e, d⟩ ⟨e', d'⟩ h
     obtain ⟨h1, h2⟩ := hA.eq_of_mul_eq e.2 e'.2 d.2 d'.2 (congrArg Subtype.val h)
@@ -149,9 +117,9 @@ theorem card_ge_of_mem [Finite G] {e : G} (he : e ∈ E) :
     refine sup_le (le_inf le_sup_left fun f hf => mem_centralizer_singleton_iff.2 (hA.comm hf he))
       ?_
     rw [zpowers_le]
-    exact ⟨mem_sup_right hcD, mem_centralizer_singleton_iff.2 hce⟩
-  have h2 := two_mul_card_le_of_mem (le_sup_left : E ≤ E ⊔ zpowers c)
-    (mem_sup_right (mem_zpowers c)) (hA.not_mem_of_ne_one hcD hc1)
+    exact ⟨Subgroup.mem_sup_right hcD, mem_centralizer_singleton_iff.2 hce⟩
+  have h2 := card_ge_two_mul_of_lt (le_sup_left : E ≤ E ⊔ zpowers c)
+    (Subgroup.mem_sup_right (mem_zpowers c)) (hA.not_mem_of_ne_one hcD hc1)
   rw [hA.cardE] at h2
   exact h2.trans (card_le_of_le hle)
 
@@ -203,7 +171,7 @@ theorem exists_comm_not_mem_zpowers [Finite G] {d : G} (hd : d ∈ D) (hdd : d *
   have hz₀1' : (z₀ : G) ≠ 1 := fun h => hz₀1 (Subtype.ext (Subtype.ext h))
   by_cases hz₀d : (z₀ : G) ∈ zpowers d
   · have hz₀eq : (z₀ : G) = d :=
-      (eq_one_or_eq_of_mem_zpowers_of_mul_self hdd hz₀d).resolve_left hz₀1'
+      (CFSG.eq_one_or_eq_of_mem_zpowers_of_mul_self hdd hz₀d).resolve_left hz₀1'
     have hnle : ¬ D ≤ zpowers d := by
       intro hle
       have h1 := card_le_of_le hle
@@ -240,7 +208,7 @@ private theorem card_cent_eq_four [Finite G] {d : G} (hd : d ∈ D) (hd1 : d ≠
       push Not at hne
       exact hd1 (hA.faith d hd hne)
     rw [← hA.cardE]
-    exact two_mul_card_le_of_mem inf_le_left hf fun hfC =>
+    exact card_ge_two_mul_of_lt inf_le_left hf fun hfC =>
       hfd (mem_centralizer_singleton_iff.1 hfC.2).symm
   have hIle := card_le_of_le hIC
   have hC4 : Nat.card (E ⊓ centralizer ({d} : Set G) : Subgroup G) = 4 := by
@@ -304,37 +272,37 @@ theorem card_ge_of_ne [Finite G] {e d : G} (he : e ∈ E) (hd : d ∈ D) (hd1 : 
       _ = e * (d * f * d⁻¹) * (d * c) := by rw [hkey, hcd]
       _ = e * d * (f * c) := by group
   have hdC : d ∉ E ⊓ centralizer ({d} : Set G) := fun h => hA.not_mem_of_ne_one hd hd1 h.1
-  have h8 := two_mul_card_le_of_mem
+  have h8 := card_ge_two_mul_of_lt
     (le_sup_left : E ⊓ centralizer ({d} : Set G) ≤ E ⊓ centralizer ({d} : Set G) ⊔ zpowers d)
-    (mem_sup_right (mem_zpowers d)) hdC
+    (Subgroup.mem_sup_right (mem_zpowers d)) hdC
   have hW₀le : E ⊓ centralizer ({d} : Set G) ⊔ zpowers d ≤ E ⊔ zpowers d :=
     sup_le (inf_le_left.trans le_sup_left) le_sup_right
   have hfcW : (f : G) * c ∉ E ⊓ centralizer ({d} : Set G) ⊔ zpowers d := by
     intro hmem
     obtain ⟨g, hg, w, hw, hgw⟩ :=
-      (mem_sup_iff_of_le_normalizer (zpowers_le.2 (hA.norm hd))).1 (hW₀le hmem)
+      (mem_sup_of_le_normalizer_he_kz (zpowers_le.2 (hA.norm hd))).1 (hW₀le hmem)
     have hwc := (hA.eq_of_mul_eq hg f.2 ((zpowers_le.2 hd) hw) hcD hgw).2
     exact hcz (hwc ▸ hw)
-  have h16 := two_mul_card_le_of_mem
+  have h16 := card_ge_two_mul_of_lt
     (le_sup_left : E ⊓ centralizer ({d} : Set G) ⊔ zpowers d ≤
       E ⊓ centralizer ({d} : Set G) ⊔ zpowers d ⊔ zpowers ((f : G) * c))
-    (mem_sup_right (mem_zpowers _)) hfcW
+    (Subgroup.mem_sup_right (mem_zpowers _)) hfcW
   have hW₁le : E ⊓ centralizer ({d} : Set G) ⊔ zpowers d ⊔ zpowers ((f : G) * c) ≤
       (E ⊔ D) ⊓ centralizer ({e * d} : Set G) := by
     refine sup_le (sup_le ?_ ?_) ?_
     · intro x hx
-      refine ⟨mem_sup_left hx.1, mem_centralizer_singleton_iff.2 ?_⟩
+      refine ⟨Subgroup.mem_sup_left hx.1, mem_centralizer_singleton_iff.2 ?_⟩
       have hxe : x * e = e * x := hA.comm hx.1 he
       have hxd : x * d = d * x := mem_centralizer_singleton_iff.1 hx.2
       calc x * (e * d) = x * e * d := by group
         _ = e * (x * d) := by rw [hxe]; group
         _ = e * d * x := by rw [hxd]; group
     · rw [zpowers_le]
-      refine ⟨mem_sup_right hd, mem_centralizer_singleton_iff.2 ?_⟩
+      refine ⟨Subgroup.mem_sup_right hd, mem_centralizer_singleton_iff.2 ?_⟩
       calc d * (e * d) = d * e * d := by group
         _ = e * d * d := by rw [hde]
     · rw [zpowers_le]
-      exact ⟨mul_mem (mem_sup_left f.2) (mem_sup_right hcD), hfc⟩
+      exact ⟨mul_mem (Subgroup.mem_sup_left f.2) (Subgroup.mem_sup_right hcD), hfc⟩
   rw [hC4] at h8
   calc 16 ≤ Nat.card (E ⊓ centralizer ({d} : Set G) ⊔ zpowers d ⊔ zpowers ((f : G) * c) :
       Subgroup G) := by omega

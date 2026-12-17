@@ -9,6 +9,8 @@ public import CFSG.LocalAnalysis.StandardType.GGTableBTypeATorus
 public import CFSG.LocalAnalysis.StandardType.GGNbrLangNorm
 public import CFSG.LieType.Steinberg.CentralExt.G2FourMultiplier
 public import CFSG.RankThree.Chevalley.G2SplitPrimeToralCentralizers
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Shared.Mathlib.GroupTheory.Perm.Cycle.Type_2
 
 public section
 
@@ -101,7 +103,7 @@ theorem ggWeylIrred_adjoint_G2_of_five_le [Finite K] [CharP K 2] {p : ℕ} (hp :
     group
   have hnN : ∀ i, n i ∈ Subgroup.normalizer (E : Set (adjointGroup .G2 K)) := by
     intro i
-    refine NbrLang.mem_normalizer_of_conj_mem fun b hb => ?_
+    refine mem_normalizer_of_forall fun b hb => ?_
     rw [← heE] at hb ⊢
     obtain ⟨y, rfl⟩ := hb
     refine ⟨.ofAdd (Multiplicative.toAdd y - cartanFunctional .G2 p i (Multiplicative.toAdd y) •

@@ -1,11 +1,18 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentClassification.AS81Sec4Step47Img
-public import CFSG.LocalAnalysis.ComponentClassification.AS81Sec4Q47Cert
 public import CFSG.LocalAnalysis.ComponentClassification.AS81GoldschmidtQ
 public import CFSG.LocalAnalysis.ComponentClassification.AS81Sec4Q47Tab
 public import CFSG.LocalAnalysis.ComponentClassification.AS81Sec4Step46
 public import CFSG.LocalAnalysis.ComponentClassification.Asc76S5Chain
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import Certificates.Kernel.LocalComp.HeAutCheck
+import Certificates.Kernel.LocalComp.Q47Check
+import CFSG.Shared.LocalAnalysis.ComponentClassification.AS81Sec4Cz
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -33,17 +40,17 @@ theorem q47Check_parts (h : q47Check = true) :
 theorem modelFacts16 :
     ModelFacts 16 heSyl16 heSylQ16 heSylE16 heSylF16 heSylZ16 q47Rep16 heSyl16 q47D16 q47Eb16
       q47Fb16 q47KE16 q47KF16 q47C16 := by
-  have h := q47_check
+  have h := CertificateChecks.KernelLC.Q47.q47Check_true
   simp only [q47Check, Bool.and_eq_true] at h
-  obtain ⟨hX, hQ, hE, hF, -, hvz, -⟩ := sylCheck16_parts (sylCheck16_of he_sylowCheck)
+  obtain ⟨hX, hQ, hE, hF, -, hvz, -⟩ := sylCheck16_parts (sylCheck16_of Certificates.certificate15041)
   exact modelFacts_of h.1.1.1.1.1 h.1.1.1.2 hX hQ hE hF hvz h.1.2
 
 theorem modelFacts32 :
     ModelFacts 32 GrSLit.HeldFix.hfT0Tabs32.toList heAutQ32 heAutE32 heAutF32 heAutZ32 q47Rep32
       q47NE32 q47D32 q47Eb32 q47Fb32 q47KE32 q47KF32 q47C32 := by
-  have h := q47_check
+  have h := CertificateChecks.KernelLC.Q47.q47Check_true
   simp only [q47Check, Bool.and_eq_true] at h
-  obtain ⟨hX, hQ, hE, hF, -, hvz, -⟩ := heAutSylowCheck_parts he_autSylowCheck
+  obtain ⟨hX, hQ, hE, hF, -, hvz, -⟩ := heAutSylowCheck_parts CertificateChecks.KernelLC.HeAutCheck.heAutSylowCheck_true
   exact modelFacts_of h.1.1.1.1.1 h.1.1.1.2 hX hQ hE hF hvz h.2
 
 theorem trans_wOne (hq : refCheck = true) : ∀ a ∈ wOne, a ≠ 0 → ∀ b ∈ wOne, b ≠ 0 →
@@ -196,7 +203,7 @@ theorem preim_facts {Q Y : Subgroup G} {z : G} {c : VCode Q z}
         obtain ⟨m, hmY, hme⟩ := hmem
         have hmW : (m : G) * x * (m : G)⁻¹ ∈ W :=
           (mem_normalizer_iff.mp (hYW (mem_subgroupOf.mp hmY)) x).mp hxW
-        refine VCode.mem_of_code_eq (c := c) hs hzW hyV.1 hmW (VCode.conj_mem_Q m.2 hxV.1) ?_
+        refine VCode.mem_of_code_eq (c := c) hs hzW hyV.1 hmW (conj_mem_of_normalizer m.2 hxV.1) ?_
         rw [VCode.code_conj hs m.2 hxV.1, ← VCode.rho_apply (hs := hs), hme, ← hax, ← hby]
         simp only [MulEquiv.coe_toMonoidHom, MulAut.conj_apply, Equiv.Perm.mul_apply,
           perm_inv_apply_self, hσab]
@@ -230,7 +237,7 @@ theorem ystar_le_range_le_nstar (hT : transCheckO = true) (hq : refCheck = true)
     have hc := card_eq_card_ker_mul α.rangeRestrict α.rangeRestrict_surjective
     rw [MonoidHom.ker_rangeRestrict] at hc
     have hQk : Q.subgroupOf (normalizer (Q : Set G)) ≤ α.ker := fun x hx => by
-      have h1 : c.rho hs x = 1 := VCode.rho_eq_one_of_mem hs x (mem_sup_left hx)
+      have h1 : c.rho hs x = 1 := VCode.rho_eq_one_of_mem hs x (Subgroup.mem_sup_left hx)
       rw [MonoidHom.mem_ker, hα, MonoidHom.comp_apply, h1, map_one]
     have h128 : 128 ∣ Nat.card α.ker := by
       have := Subgroup.card_dvd_of_le hQk
@@ -352,7 +359,7 @@ theorem le_normalizer_of_uniq (hQ : Sec4Q G A R g E F S₁ Q z)
     rintro _ ⟨q, hq, rfl⟩
     simp only [MulEquiv.coe_toMonoidHom, MulAut.conj_apply]
     rw [conj_pow]
-    exact conj_mem_zpowers hsC (sq_mem_zpowers_of_sec4Q hQ hq)) (by
+    exact conj_mem_zpowers hsC (Sec4Q.sq_mem hQ hq)) (by
     rintro _ ⟨q, hq, rfl⟩ _ ⟨v, hv, rfl⟩
     simp only [MulEquiv.coe_toMonoidHom, MulAut.conj_apply]
     have h := conj_mem_zpowers hsC (hQ.commutator_mem hq hv)
@@ -367,7 +374,7 @@ theorem centralizer_le_sup (hQ : Sec4Q G A R g E F S₁ Q z) (hS₁N : S₁ ≤ 
   have hCN : centralizer (Q : Set G) ≤ normalizer (Q : Set G) := centralizer_le_normalizer _
   have hNC : normalizer (Q : Set G) ≤ normalizer (centralizer (Q : Set G) : Set G) := by
     intro n hn
-    refine mem_normalizer_of_map_conj_le ?_
+    refine mem_normalizer_of_map_le ?_
     rintro _ ⟨x, hx, rfl⟩
     simp only [MulEquiv.coe_toMonoidHom, MulAut.conj_apply]
     rw [mem_centralizer_iff]
@@ -396,7 +403,7 @@ theorem centralizer_le_sup (hQ : Sec4Q G A R g E F S₁ Q z) (hS₁N : S₁ ≤ 
   have heq := eq_sup_oddCoreIn_of_central hSC.isPGroup hzC hzcC hodd
   have hOC : AS76b.oddCoreIn (centralizer (Q : Set G)) ≤
       AS76b.oddCoreIn (normalizer (Q : Set G)) :=
-    Asc76.Sec5.le_oddCoreIn ((AS76b.oddCoreIn_le _).trans hCN)
+    Sec3SHat.le_oddCoreIn_of_odd ((Asc76X.oddCoreIn_le _).trans hCN)
       (fun n hn => AS76b.normalizer_le_normalizer_oddCoreIn _ (hNC hn))
       (AS76b.odd_card_oddCoreIn _)
   rw [heq]
@@ -511,7 +518,7 @@ theorem trS_le_normalizer {H : Type} [Group H] {X : Subgroup H} {f : ↥X →* G
     trS f K ≤ normalizer (trS f L : Set G) := by
   intro y hy
   obtain ⟨x, hx, rfl⟩ := mem_trS.mp hy
-  refine mem_normalizer_of_map_conj_le ?_
+  refine mem_normalizer_of_map_le ?_
   rintro _ ⟨w, hw, rfl⟩
   obtain ⟨u, hu, rfl⟩ := mem_trS.mp hw
   simp only [MulEquiv.coe_toMonoidHom, MulAut.conj_apply]
@@ -549,7 +556,7 @@ theorem transport_QZ {n : ℕ} {Xg Qg Eg Fg : List (Array ℕ)} {zg : Array ℕ}
         zpowers (((normalizer (Q : Set G)).subtype.comp fN) ⟨permOfArr n zg, hm.z_mem⟩) := by
       rw [← hmf.center_X, hQ.center_S₁]
       exact mem_zpowers z
-    rcases eq_one_or_eq_of_mem_zpowers hmf.order_z hz with h | h
+    rcases ProperTwoGeneratedCore.involution_zpowers_elements hmf.order_z hz with h | h
     · exact absurd h hQ.z_ne_one
     · exact h
   · have hEF := sup_le_of_isSylowOf_normalizer hset hQ.sylowN
@@ -673,7 +680,7 @@ theorem step47_img_Y
     ∃ (c : VCode Q z) (c₀ : Equiv.Perm (Fin 64)), c₀ ∈ oV ∧
       c.img (std_of_sec4Q hQ) (iX z E ⊔ iX z F) = ystar.map (MulAut.conj c₀).toMonoidHom ∧
       centralizer (Q : Set G) ≤ Q ⊔ AS76b.oddCoreIn (normalizer (Q : Set G)) := by
-  obtain ⟨-, hnd, -, -⟩ := q47Check_parts q47_check
+  obtain ⟨-, hnd, -, -⟩ := q47Check_parts CertificateChecks.KernelLC.Q47.q47Check_true
   obtain ⟨-, -, hcS, huniq⟩ := sec4Q_qe h44 hQ
   have h46 : ∀ X : Subgroup G, X = E ∨ X = F → X ≤ iX z X ∧ Nat.card (iX z X) = 3072 ∧
       iX z X ≤ normalizer (Q : Set G) ∧
@@ -715,7 +722,7 @@ theorem step47_rho_nstar
     ∃ (c : VCode Q z) (hs : VCode.Std Q z), ∃ c₀ ∈ oV,
       (∀ n : ↥(normalizer (Q : Set G)), c₀⁻¹ * c.rho hs n * c₀ ∈ nstar) ∧
       centralizer (Q : Set G) ≤ Q ⊔ AS76b.oddCoreIn (normalizer (Q : Set G)) := by
-  obtain ⟨hT, -, hq, -⟩ := q47Check_parts q47_check
+  obtain ⟨hT, -, hq, -⟩ := q47Check_parts CertificateChecks.KernelLC.Q47.q47Check_true
   obtain ⟨c, c₀, hc₀, hY, hcent⟩ := step47_img_Y h44 hNX hQ
   have hN := (ystar_le_range_le_nstar hT hq c (std_of_sec4Q hQ) hc₀ hY
     (not_dvd_card_normalizer hQ)).2
@@ -726,7 +733,7 @@ theorem step47_rho_nstar
 theorem step47_of
     (h44 : Step44ii) (hNX : Sec4NXModel) : Step47 := by
   intro G _ _ A R g E F S₁ Q z hQ
-  obtain ⟨hT, hnd, hq, hb⟩ := q47Check_parts q47_check
+  obtain ⟨hT, hnd, hq, hb⟩ := q47Check_parts CertificateChecks.KernelLC.Q47.q47Check_true
   obtain ⟨c, c₀, hc₀, hY, hcent⟩ := step47_img_Y h44 hNX hQ
   have hQY : Q ≤ iX z E ⊔ iX z F :=
     (le_oUpper_of_card (le_inf hQ.Q_le_centralizer hQ.normE) hQ.card).trans le_sup_left

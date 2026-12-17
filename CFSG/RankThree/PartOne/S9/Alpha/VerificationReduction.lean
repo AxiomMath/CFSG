@@ -5,6 +5,9 @@ public import CFSG.RankThree.PartOne.S9.Alpha.Transport
 public import CFSG.RankThree.PartOne.S9.Alpha.Centralizer
 public import CFSG.RankThree.PartOne.S9.Sylow.ResidualBridge
 public import CFSG.RankThree.GroupTheory.SteinbergBYAlphaSolvableCriterion
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Defs
 
 public section
 
@@ -15,10 +18,6 @@ open CFSG CFSG.RankThree.GroupTheory CFSG.RankThree.LocalRank Subgroup
 namespace AlphaTheory
 
 variable {G : Type} [Group G] [Finite G]
-
-omit [Finite G] in
-theorem isElementaryAbelian_of_le_alpha {p : ℕ} {A B : Subgroup G} (hA : IsElementaryAbelian p A)
-    (hBA : B ≤ A) : IsElementaryAbelian p B := CFSG.IsElementaryAbelian.of_le hA hBA
 
 omit [Finite G] in
 theorem isElementaryAbelian_subgroupOf {p : ℕ} {E N : Subgroup G} (hEN : E ≤ N)
@@ -32,17 +31,6 @@ theorem isElementaryAbelian_subgroupOf {p : ℕ} {E N : Subgroup G} (hEN : E ≤
       rw [map_pow, map_one]
       exact Monoid.exponent_dvd_iff_forall_pow_eq_one.mp hE.exponent_dvd_p _ }
 
-omit [Finite G] in
-theorem exists_ne_one_of_card_eq_sq {p : ℕ} (hp : p.Prime) {E : Subgroup G}
-    (hE : Nat.card E = p ^ 2) : ∃ t ∈ E, t ≠ 1 := by
-  by_contra h
-  push Not at h
-  have : E = ⊥ := (Subgroup.eq_bot_iff_forall E).mpr h
-  rw [this, Subgroup.card_bot] at hE
-  have := hp.one_lt
-  have h2 : 1 < p ^ 2 := Nat.one_lt_pow (by norm_num) this
-  omega
-
 theorem localAlphaBound_of_section_nine {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) {A : Subgroup G}
     (hA : IsElementaryAbelian p A) (hAcard : Nat.card A = p ^ 3)
     (H1 : ∀ c ∈ A, c ≠ 1 → ∀ D : Subgroup G, D ≤ A → Nat.card D = p ^ 2 → c ∈ D →
@@ -55,7 +43,7 @@ theorem localAlphaBound_of_section_nine {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2)
   intro E hEA hEcard c hcA hc1
   have := hA
   have hcomm : ∀ x ∈ A, ∀ y ∈ A, x * y = y * x := fun x hx y hy =>
-    SteinbergBY.mul_comm_of_isMulCommutative hx hy
+    suzPlane_mul_comm_of_mem hx hy
   have hcord : orderOf c = p := SteinbergBY.orderOf_eq_of_isElementaryAbelian hp hcA hc1
   set N := normalizer (zpowers c : Set G) with hN
   set C := centralizer ({c} : Set G) with hC
@@ -65,7 +53,7 @@ theorem localAlphaBound_of_section_nine {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2)
     mem_centralizer_singleton_iff.mpr (hcomm x (hEA hx) c hcA)
   have hEN : E ≤ N := hEC.trans hCN
   have hEel : IsElementaryAbelian p E := isElementaryAbelian_of_le_alpha hA hEA
-  obtain ⟨t, htE, ht1⟩ := exists_ne_one_of_card_eq_sq hp hEcard
+  obtain ⟨t, htE, ht1⟩ := ggExists_ne_one_of_card hp hEcard
   have hEN' : Nat.card (E.subgroupOf N) = p ^ 2 := by
     rw [← hEcard]
     exact Nat.card_congr (Subgroup.subgroupOfEquivOfLe hEN).toEquiv

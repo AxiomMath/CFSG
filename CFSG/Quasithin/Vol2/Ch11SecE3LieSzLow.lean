@@ -4,6 +4,7 @@ public import CFSG.Quasithin.Vol2.Ch11SecE3LieLow
 public import CFSG.Quasithin.Vol2.Ch11SecE3LieSzGen
 public import CFSG.Quasithin.Vol2.Ch11SecE3Sz
 public import CFSG.ThirdParty.QiuzhenCFSG.Glauberman.Theorem5_1
+import CFSG.Mathlib.GroupTheory.Sylow
 
 public section
 
@@ -45,7 +46,7 @@ theorem le_nParam_of_suzuki {L T : Subgroup G} {a : ℕ} {K : Type} [Field K] [F
     obtain ⟨g, hg⟩ := MulAction.exists_smul_eq (suzukiGroup a K) P0 (hP2.toSylow hPidx)
     refine ⟨g, ?_⟩
     ext x
-    have h1 := CFSG.RankThree.mem_smul_sylow_iff P0 g x
+    have h1 := mem_sylow_smul_iff_inv_mul_mul_mem P0 g x
     rw [hg] at h1
     rw [A1b.mem_conjSub_iff]
     exact h1.symm
@@ -53,10 +54,10 @@ theorem le_nParam_of_suzuki {L T : Subgroup G} {a : ℕ} {K : Type} [Field K] [F
   have hAU : A ≤ U := by
     rw [← hUP, ← hg]
     exact Subgroup.map_mono (A1b.conjSub_mono g suzukiZ0_le_suzukiU)
-  have hA : IsElemAbelian 2 A := isElemAbelian_map' ψ (isElemAbelian_map' _
-    (isElemAbelian_suzukiZ0 hK))
+  have hA : IsElemAbelian 2 A := SignalizerFunctorTheorem.Quadratic.lift_elem_map ψ (SignalizerFunctorTheorem.Quadratic.lift_elem_map _
+    (ShultStronglyClosedTI.SuzukiModel.isElemAbelian_suzukiZ0 hK))
   have hAcard : Nat.card A = 2 ^ (2 * a + 1) := by
-    rw [hAdef, Subgroup.card_map_of_injective hψi, card_conjSub, card_suzukiZ0 hK, hK]
+    rw [hAdef, Subgroup.card_map_of_injective hψi, CGT.PushingUpLit.BHS7.OMS.card_conjSub_eq, card_suzukiZ0 hK, hK]
   have hA1 : A ≠ ⊥ := by
     intro h0
     have h1 : Nat.card A = 1 := by rw [h0, Subgroup.card_bot]
@@ -79,7 +80,7 @@ theorem le_nParam_of_suzuki {L T : Subgroup G} {a : ℕ} {K : Type} [Field K] [F
     have hxU : A1b.conjSub x A ≤ U := le_inf hx hxL
     have hle : A1b.conjSub x A ≤ A := by
       intro z hz
-      have hz2 : z ^ 2 = 1 := (isElemAbelian_map' _ hA).2 z hz
+      have hz2 : z ^ 2 = 1 := (SignalizerFunctorTheorem.Quadratic.lift_elem_map _ hA).2 z hz
       have hzU : z ∈ U := hxU hz
       rw [← hUP, ← hg] at hzU
       obtain ⟨w, hw, rfl⟩ := hzU
@@ -100,7 +101,7 @@ theorem le_nParam_of_suzuki {L T : Subgroup G} {a : ℕ} {K : Type} [Field K] [F
         rw [SetLike.mem_coe, A1b.mem_conjSub_iff, hv]
         exact (mem_suzukiZ0_iff hK).2 ⟨v, rfl⟩
     refine Subgroup.eq_of_le_of_card_ge hle ?_
-    rw [card_conjSub]
+    rw [CGT.PushingUpLit.BHS7.OMS.card_conjSub_eq]
   have hNA : Subgroup.normalizer (U : Set G) ≤ Subgroup.normalizer (A : Set G) := by
     intro x hx
     rw [← A1b.conjSub_eq_iff_mem_normalizer]
@@ -121,10 +122,10 @@ theorem le_nParam_of_suzuki {L T : Subgroup G} {a : ℕ} {K : Type} [Field K] [F
     have hM' : A1b.conjSub (g⁻¹ * M * g) (suzukiU a K) ≠ suzukiU a K := fun hc =>
       hMP (by rw [e1, hc, hg])
     have hPtop : P ⊔ A1b.conjSub M P = ⊤ := by
-      rw [e1, ← hg, ← conjSub_sup, suzukiU_sup_conj_eq_top hK hM', conjSub_top]
+      rw [e1, ← hg, ← Lie3.conjSub_sup', suzukiU_sup_conj_eq_top hK hM', Lie3.conjSub_top']
     rw [hcU, ← hUP, ← Subgroup.map_sup, hPtop, ← MonoidHom.range_eq_map, hψr]
   exact le_nParam_of_almostSimple h ⟨le_top, hT.1, by rw [Subgroup.relIndex_top_right]; exact hT.2⟩
-    hLT inf_le_left hAU inf_le_right hA hA1 hAcard (by omega) hUA huniq le_normalizer_inf hNA hgen
+    hLT inf_le_left hAU inf_le_right hA hA1 hAcard (by omega) hUA huniq LocalAnalysis.RankThreeTheoremC.TenThirteen.self_le_normalizer_inf_normal hNA hgen
 
 theorem le_nParam_of_isSz {T : Subgroup G} {n : ℕ} (hSz : IsSz n ↥(CFSG.generalizedFitting G))
     (hs : IsSimpleGroup ↥(CFSG.generalizedFitting G)) (hT : quasithinIsSylowTwo T)

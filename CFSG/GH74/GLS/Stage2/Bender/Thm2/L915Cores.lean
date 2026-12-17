@@ -46,9 +46,9 @@ end L915
 
 theorem lemma9_15_of_cores (h95 : Prop9_5Core) (h911 : Prop9_11Core) : Lemma9_15 :=
   lemma9_15_of
-    (L915.lemma9_16_of ig_5_12_thm
-      (L915.prop9_5_of_core ig_5_12_thm CFSG.GH74.GLS.Stage2.Signalizer.L199.ig_19_9 ig_11_8_thm h95))
-    (L915.prop9_11_of_core ig_5_12_thm CFSG.GH74.GLS.Stage2.Signalizer.L199.ig_19_9 ig_11_8_thm
+    (L915.lemma9_16_of CFSG.GH74.GLS.Stage2.Bender.Thm2.IG512Proof.ig_5_12_thm
+      (L915.prop9_5_of_core CFSG.GH74.GLS.Stage2.Bender.Thm2.IG512Proof.ig_5_12_thm CFSG.GH74.GLS.Stage2.Signalizer.L199.ig_19_9 ig_11_8_thm h95))
+    (L915.prop9_11_of_core CFSG.GH74.GLS.Stage2.Bender.Thm2.IG512Proof.ig_5_12_thm CFSG.GH74.GLS.Stage2.Signalizer.L199.ig_19_9 ig_11_8_thm
       ig_11_23_thm h911)
 
 end CFSG.GH74.GLS.Stage2.Bender.Thm2

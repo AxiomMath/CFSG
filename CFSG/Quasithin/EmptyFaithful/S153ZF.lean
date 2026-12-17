@@ -4,6 +4,7 @@ public import CFSG.Quasithin.Background.D2Basic
 public import Mathlib.RingTheory.WittVector.IsPoly
 public import Mathlib.Tactic.Polynomial.Basic
 public import Mathlib.Tactic.ReduceModChar
+import Mathlib.Data.FunLike.Fintype
 
 public section
 

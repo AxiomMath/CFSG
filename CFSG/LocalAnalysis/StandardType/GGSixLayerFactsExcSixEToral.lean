@@ -47,7 +47,7 @@ theorem torus_sup_rootSpan_le_map_famCentralizer (F : Set (Fin τ.rank → Kˣ))
       (famCentralizer F).map (adjointGroup τ K).subtype := by
   intro x hx
   have hxL : x ∈ adjointGroup τ K :=
-    (sup_le CFSG.RankThree.PartOne.KE.torusGroup_le_adjointGroup'
+    (sup_le LocalAnalysis.RankFourTheoremC.crossExc_torusGroup_le_adjointGroup
       (rootSpan_le_adjointGroup K _)) hx
   refine ⟨⟨x, hxL⟩, fun l hlF => ?_, rfl⟩
   have hle : torusGroup τ K ⊔ rootSpan τ K (famKernel F) ≤
@@ -228,3 +228,48 @@ end ToralCore
 end LayerSixE
 
 end CFSG.StandardType
+
+end
+
+namespace CFSG.StandardType.LayerPDivExc
+open CFSG.Blueprint.Chevalley
+open CFSG.LieType.Chevalley
+open CFSG.LocalAnalysis.ComponentInitial
+open CFSG.LocalAnalysis.ComponentInitial.FourGroupChevalley
+open CFSG.RankThree.PartOne.KE8F
+open LayerExc
+open LayerSixE
+variable {τ : Tag} {K : Type} [Field K]
+
+public theorem isSubCoreFamily_famCentralizer [Finite K] [CharP K 2] (F : Set (Fin τ.rank → Kˣ))
+    {t : Kˣ} (ht : (t : K) ^ 2 ≠ 1)
+    (hW : ∃ k, LayerFacts.ggDer (famStabilizerSubgroup F) k ≤ famReflectionGroup F) :
+    LayerCores.IsSubCoreFamily (famCentralizer F)
+      (fun i => (componentRootSpan K (famChar F) i).comap (adjointGroup τ K).subtype) := by
+  classical
+  obtain ⟨k, hk⟩ := hW
+  have hHQM := torus_sup_rootSpan_le_map_famCentralizer (K := K) F
+  have hYN := map_famWeylReps_le_normalizer (K := K) F
+  have hMle := map_famCentralizer_le_sup (K := K) F
+  have hMN : (famCentralizer F).map (adjointGroup τ K).subtype ≤ Subgroup.normalizer
+      ((torusGroup τ K ⊔ rootSpan τ K (famKernel F) : Subgroup (ModGL τ K)) :
+        Set (ModGL τ K)) :=
+    hMle.trans (sup_le Subgroup.le_normalizer hYN)
+  have hder : LayerFacts.ggDer ((famCentralizer F).map (adjointGroup τ K).subtype) (k + 1) ≤
+      rootSpan τ K (famKernel F) := by
+    rw [LayerFacts.ggDer_succ]
+    have h1 := (LayerFacts.ggDer_mono hMle k).trans ((ggDer_sup_le_of_le_normalizer hYN k).trans
+      (sup_le le_rfl (ggDer_map_famWeylReps_le hk)))
+    exact (Subgroup.commutator_mono h1 h1).trans
+      (commutator_torus_sup_rootSpan_le fun α hα => hα.1)
+  have hsup : ⨆ i, componentRootSpan K (famChar F) i = rootSpan τ K (famKernel F) := by
+    rw [iSup_componentRootSpan, kernelRoots_famChar]
+  have hfam := isSubCoreFamily_of_le_of_normal (isSubCoreFamily_torus_sup_rootSpan F ht) hHQM
+    (fun u hu s hs => (Subgroup.mem_normalizer_iff.1 (hMN hu) s).1 hs)
+    ⟨k + 1, by rw [hsup]; exact hder⟩
+  have h := hfam.comap (adjointGroup τ K).subtype (adjointGroup τ K).subtype_injective (by
+    rintro _ ⟨g, -, rfl⟩
+    exact ⟨g, rfl⟩)
+  rwa [Subgroup.comap_map_eq_self_of_injective (adjointGroup τ K).subtype_injective] at h
+
+end CFSG.StandardType.LayerPDivExc

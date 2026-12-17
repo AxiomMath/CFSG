@@ -41,6 +41,8 @@ public import Mathlib.Tactic.Polynomial.Basic
 public import Mathlib.Tactic.ReduceModChar
 public import Mathlib.Topology.Sheaves.Init
 public import Std.Tactic.BVDecide.Normalize.Prop
+import CFSG.Mathlib.Algebra.CharP.Invertible
+import CFSG.Shared.Mathlib.Algebra.CharP.Two
 
 public section
 
@@ -114,19 +116,14 @@ theorem ut3_mul_ut3 (a b c a' b' c' : K) :
 
 variable [CharP K 2]
 
-theorem two_eq_zero_of : (2 : K) = 0 := by exact_mod_cast CharP.cast_eq_zero K 2
-
-theorem add_self_eq_zero_of (a : K) : a + a = 0 := by
-  rw [← two_mul, two_eq_zero_of, zero_mul]
-
 theorem ut3_mul_self (a b c : K) : ut3 a b c * ut3 a b c = ut3 0 0 (a * b) := by
-  rw [ut3_mul_ut3, add_self_eq_zero_of a, add_self_eq_zero_of b, add_self_eq_zero_of c, zero_add]
+  rw [ut3_mul_ut3, add_self_K a, add_self_K b, add_self_K c, zero_add]
 
 theorem conj_sym3 (a b c x1 x2 x3 x4 x5 x6 : K) :
     ut3 a b c * sym3 x1 x2 x3 x4 x5 x6 * (ut3 a b c)ᵀ = sym3 (x1 + (a^2*x4 + c^2*x6))
       (x2 + (a*x4 + c*x5 + b*x3 + a*b*x5 + b*c*x6)) (x3 + (a*x5 + c*x6)) (x4 + b^2*x6)
       (x5 + b*x6) x6 := by
-  have h2 : (2 : K) = 0 := two_eq_zero_of
+  have h2 : (2 : K) = 0 := GF2n.Smith81.seg_two
   ext i j
   fin_cases i <;> fin_cases j <;> simp [ut3, sym3, Matrix.mul_apply, Fin.sum_univ_three] <;>
     ring_nf <;> simp [h2]

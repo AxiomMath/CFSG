@@ -11,7 +11,6 @@ import CFSG.LocalAnalysis.ComponentInitial.CommutingBlock
 import CFSG.LocalAnalysis.QuasithinUnique.Ch1.Lemma115Reduce
 import CFSG.Quasithin.Background.A3Structure312Facts
 import CFSG.Quasithin.Background.A3Structure36A
-import CFSG.Quasithin.Background.A3Structure36BBase
 import CFSG.Quasithin.Background.A3Structure36BPrimeDataBase
 import CFSG.Quasithin.Background.B1More13A
 import CFSG.Quasithin.Background.B1More13Defs
@@ -19,7 +18,6 @@ import CFSG.Quasithin.Background.B1MoreEleven
 import CFSG.Quasithin.Background.B5CompA
 import CFSG.Quasithin.Background.B5CompB
 import CFSG.Quasithin.Background.B5FinOut
-import CFSG.Quasithin.Background.B6
 import CFSG.Quasithin.Background.B6Example
 import CFSG.Quasithin.Background.E2Hyp
 import CFSG.Quasithin.Background.E2SolvTwo
@@ -37,7 +35,6 @@ import CFSG.Quasithin.Vol2.Ch11StatementsC
 import CFSG.Quasithin.Vol2.Ch12Sec2Statements
 import CFSG.Quasithin.Vol2.Ch1Faithful
 import CFSG.Quasithin.Vol2.Ch3Sec3StatementsB
-import Certificates.Certificate8026Base
 
 public section
 
@@ -57,44 +54,6 @@ section Defs
 end Defs
 
 section Lemmas
-
-theorem s2jn_exists_weylAction_of_mem_roots
-    {U : Type*} [Group U] (D : UniversalRootDatum U)
-    (hdiv : D.divisible = ∅) {γ : Fin D.rank → ℤ} (hγ : γ ∈ D.roots) :
-    ∃ (w : (coxeterMatrix D.isFiniteType).Group) (i : Fin D.rank),
-      γ = weylAction D.isFiniteType w (Pi.single i 1) := by
-  change γ ∈ roots D.isFiniteType D.divisible at hγ
-  rw [roots, Set.mem_union, Set.mem_ofPred_eq, Set.mem_ofPred_eq] at hγ
-  rcases hγ with ⟨w, i, rfl⟩ | ⟨w, i, hi, rfl⟩
-  · exact ⟨w, i, rfl⟩
-  · rw [hdiv] at hi
-    simp at hi
-
-theorem s2jn_ggU_divisible_eq_empty
-    {t : StatedLieTag} {n f : ℕ}
-    (ht : t = .PSL ∨ t = .POmegaPlus ∨ t = .E6 ∨ t = .E7 ∨ t = .E8) :
-    (ggU t n f).D.divisible = ∅ := by
-  rcases ht with rfl | rfl | rfl | rfl | rfl
-  · cases n with
-    | zero => simp only [ggU, lieUniversal]; rfl
-    | succ m => simp only [ggU, lieUniversal]; rfl
-  · by_cases hn : 3 ≤ n
-    · have e : ggU .POmegaPlus n f =
-          ⟨↥(spinGroup (Spin.quadPlus n (GaloisField 2 f))),
-            Spin.plusDatum n (GaloisField 2 f) hn⟩ := by
-        simp only [ggU, lieUniversal, hn, ↓reduceDIte]
-      rw [e]
-      rfl
-    · have e : ggU .POmegaPlus n f = trivialUniversal := by
-        simp only [ggU, lieUniversal, hn, ↓reduceDIte]
-      rw [e]
-      rfl
-  · simp only [ggU, lieUniversal]
-    rfl
-  · simp only [ggU, lieUniversal]
-    rfl
-  · simp only [ggU, lieUniversal]
-    rfl
 
 end Lemmas
 
@@ -188,8 +147,8 @@ theorem s2jn_ggSecFiveJReflInput'_of_core
   have hyBs : y ∈ Bs := hBBs (hDB hyD)
   obtain ⟨γ, hγ, hγJ⟩ := hcore G p Bs L J t n f ψ y hloc' hstd hyBs hJcomp
   obtain ⟨ε, hεrefl, hεlevi, -⟩ := hTB
-  have hdiv : (ggU t n f).D.divisible = ∅ := s2jn_ggU_divisible_eq_empty ht
-  obtain ⟨w, i, rfl⟩ := s2jn_exists_weylAction_of_mem_roots (ggU t n f).D hdiv hγ
+  have hdiv : (ggU t n f).D.divisible = ∅ := ggU_divisible_eq_empty ht
+  obtain ⟨w, i, rfl⟩ := exists_weylAction_of_mem_roots (ggU t n f).D hdiv hγ
   set r : MulAut ↥Bs := ((ε (w * (coxeterMatrix (ggU t n f).D.isFiniteType).simple i * w⁻¹) : ↥(ggAutomizer L Bs)) : MulAut ↥Bs) with hr
   have hrA : r ∈ ggAutomizer L Bs := (ε (w * (coxeterMatrix (ggU t n f).D.isFiniteType).simple i * w⁻¹)).2
   have hr' : r = ((ε w : ↥(ggAutomizer L Bs)) : MulAut ↥Bs) *

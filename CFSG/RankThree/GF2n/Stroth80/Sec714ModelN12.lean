@@ -67,8 +67,8 @@ theorem eq_Z0_of_isCentrePre_CN (I : MInputs) (h711 : Stroth711StrongStatement)
   have hZnR : ∀ s ∈ Rt M (LB M Q B) t, ∀ y ∈ Zn, s * y * s⁻¹ ∈ Zn := by
     intro s hsR y hy
     obtain ⟨hyN, hyc⟩ := (hZn y).mp hy
-    refine (hZn _).mpr ⟨conj_mem_CN hc ht hsR hyN, fun x hx => ?_⟩
-    have hx' : s⁻¹ * x * s⁻¹⁻¹ ∈ hc.CN t := conj_mem_CN hc ht ((Rt M (LB M Q B) t).inv_mem hsR) hx
+    refine (hZn _).mpr ⟨Ctx.CN_conj_mem hc ht hsR hyN, fun x hx => ?_⟩
+    have hx' : s⁻¹ * x * s⁻¹⁻¹ ∈ hc.CN t := Ctx.CN_conj_mem hc ht ((Rt M (LB M Q B) t).inv_mem hsR) hx
     rw [inv_inv] at hx'
     have e : ⁅s * y * s⁻¹, x⁆ = s * ⁅y, s⁻¹ * x * s⁆ * s⁻¹ := by
       simp only [commutatorElement_def]
@@ -93,7 +93,7 @@ theorem bilinPhi_nondeg (I : MInputs) (h711 : Stroth711StrongStatement)
     (hγ : Tim79.GammaReg (bar M Q (hc.CN t)) (bar M Q Z0) (gammaFun ρ x₀ y₀))
     (e : ↥(phiSub I hS hs hr)) (he : ∀ f, bilinPhi I hS hs hr x₀ y₀ e f = 0) : e = 0 := by
   have ht : t ∈ LB M Q B := hs.toSec5.mem
-  obtain ⟨Zn, hZn⟩ := exists_isCentrePre (sec8_Q_le_CN hc ht)
+  obtain ⟨Zn, hZn⟩ := exists_isCentrePre (endgO_Q_le_CN hc ht)
   have hZnZ0 := eq_Z0_of_isCentrePre_CN I h711 h79 hs hp4 hZ0 hZn
   have hxN : (pre I hS hs hr e : G) ∈ hc.CN t := pre_mem I hS hs hr e
   have hg := mk_pre_mem I hS hs hr e
@@ -107,7 +107,7 @@ theorem bilinPhi_nondeg (I : MInputs) (h711 : Stroth711StrongStatement)
         piPhi_pre, ← bilinPhi_apply]
       exact he _
     have h2 := hγ.inj _ (comm_mem_bar_Z0 I hs hr hZ0 hg hh) h1
-    exact (mk_commute_iff _ ym).mp (commutatorElement_eq_one_iff_mul_comm.mp h2)
+    exact (caseA2_commute_iff _ ym).mp (commutatorElement_eq_one_iff_mul_comm.mp h2)
   rw [hZnZ0] at hxZn
   have hxR : (QuotientGroup.mk (pre I hS hs hr e) : Mbar M Q) ∈ bar M Q (Rt M (LB M Q B) t) :=
     mk_mem_bar _ (Ctx.mem_CN.mp hxN).1
@@ -185,7 +185,7 @@ theorem mem_CN_of_psiPhi_eq_one (I : MInputs) (hA : Sec7AExistsStatement)
       rw [← hy]
       simp only [commutatorElement_def, QuotientGroup.mk_mul, QuotientGroup.mk_inv]
     rw [e6] at hcZ
-    exact (mk_mem_bar_iff_sec4 (M := M) hQZ0 ⁅y, xm⁆).mp hcZ
+    exact (mk_mem_bar_iff (M := M) hQZ0 ⁅y, xm⁆).mp hcZ
   have hJR : ∀ s ∈ Rt M (LB M Q B) t, ∀ z ∈ Z0, s * z * s⁻¹ ∈ Z0 := fun s hsR z hz =>
     (Subgroup.mem_normalizer_iff.mp (hZ0.mem_normalizer hnormQ hsR) z).mp hz
   have hyN : (y : G) ∈ hc.CN t :=

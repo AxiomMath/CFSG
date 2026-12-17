@@ -4380,3 +4380,9 @@ set_option maxRecDepth 100000 in
 end CFSG.Blueprint.NativeSporadic
 
 end
+
+namespace CFSG.Quasithin.ModA7
+
+public theorem _root_.CFSG.StandardType.FrameRoute.glue5aAux_exists_third : ∀ i j : Fin 7, ∃ k : Fin 7, k ≠ i ∧ k ≠ j := by decide
+
+end CFSG.Quasithin.ModA7

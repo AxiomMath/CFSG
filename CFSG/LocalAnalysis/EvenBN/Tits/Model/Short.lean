@@ -3,6 +3,9 @@ module
 public import CFSG.LocalAnalysis.EvenBN.Tits.Sec4Basic
 public import Certificates.Certificate27015
 public import Certificates.Certificate27016
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -14,40 +17,6 @@ open scoped commutatorElement
 section FourGroup
 
 variable {M : Type*} [Group M]
-
-theorem mem_closure_pair_iff {a b x : M} (ha : a * a = 1) (hb : b * b = 1)
-    (hab : a * b = b * a) :
-    x ∈ closure ({a, b} : Set M) ↔ x = 1 ∨ x = a ∨ x = b ∨ x = a * b := by
-  constructor
-  · intro hx
-    have e1 : a * (a * b) = b := by rw [← mul_assoc, ha, one_mul]
-    have e2 : b * a = a * b := hab.symm
-    have e3 : b * (a * b) = a := by rw [← mul_assoc, e2, mul_assoc, hb, mul_one]
-    have e4 : a * b * a = b := by rw [mul_assoc, e2, ← mul_assoc, ha, one_mul]
-    have e5 : a * b * b = a := by rw [mul_assoc, hb, mul_one]
-    have e6 : a * b * (a * b) = 1 := by rw [mul_assoc, e3, ha]
-    have ia : a⁻¹ = a := inv_eq_of_mul_eq_one_right ha
-    have ib : b⁻¹ = b := inv_eq_of_mul_eq_one_right hb
-    have iab : (a * b)⁻¹ = a * b := inv_eq_of_mul_eq_one_right e6
-    let K : Subgroup M :=
-      { carrier := {x | x = 1 ∨ x = a ∨ x = b ∨ x = a * b}
-        mul_mem' := by
-          rintro x y (rfl | rfl | rfl | rfl) (rfl | rfl | rfl | rfl) <;>
-            simp [ha, hb, e1, e2, e3, e4, e5, e6]
-        one_mem' := Or.inl rfl
-        inv_mem' := by
-          rintro x (rfl | rfl | rfl | rfl) <;> simp [ia, ib, iab] }
-    have hle : closure ({a, b} : Set M) ≤ K := by
-      rw [closure_le]
-      rintro y (rfl | rfl)
-      · exact Or.inr (Or.inl rfl)
-      · exact Or.inr (Or.inr (Or.inl rfl))
-    exact hle hx
-  · rintro (rfl | rfl | rfl | rfl)
-    · exact one_mem _
-    · exact subset_closure (by simp)
-    · exact subset_closure (by simp)
-    · exact mul_mem (subset_closure (by simp)) (subset_closure (by simp))
 
 theorem false_of_conj_cycle {u₁ u₂ x : M} (h2 : u₂ * u₂ = 1) (h12 : u₁ * u₂ = u₂ * u₁)
     (hne : u₁ ≠ u₂) {n : ℕ} (hx : x ^ 2 ^ n = 1) (hx1 : x * u₁ * x⁻¹ = u₂)
@@ -90,7 +59,7 @@ theorem commute_of_isPGroup_of_conj {u₁ u₂ y : M} (h1 : u₁ * u₁ = 1) (h2
   have vals : ∀ q a : M, a ≠ 1 → q * a * q⁻¹ ∈ closure ({u₁, u₂} : Set M) →
       q * a * q⁻¹ = u₁ ∨ q * a * q⁻¹ = u₂ ∨ q * a * q⁻¹ = u₁ * u₂ := by
     intro q a ha hmem
-    rcases (mem_closure_pair_iff h1 h2 h12).1 hmem with h | h | h | h
+    rcases (mem_closure_pair_of_invol h1 h2 h12).1 hmem with h | h | h | h
     · exact absurd (by
         calc a = q⁻¹ * (q * a * q⁻¹) * q := by group
           _ = 1 := by rw [h]; group) ha
@@ -152,49 +121,15 @@ variable {M : Type*} [Group M]
 @[expose] def zOTwoComm (Q : Subgroup M) : Subgroup M :=
   ⁅CFSG.Open.pCoreOf 2 Q ⊓ centralizer (CFSG.Open.pCoreOf 2 Q : Set M), Q⁆
 
-theorem map_conj_eq_of_mem_normalizer {X : Subgroup M} {k : M}
-    (hk : k ∈ normalizer (X : Set M)) : X.map (MulAut.conj k).toMonoidHom = X := by
-  ext x
-  constructor
-  · rintro ⟨y, hy, rfl⟩
-    exact (mem_normalizer_iff.1 hk y).1 hy
-  · intro hx
-    refine ⟨k⁻¹ * x * k, (mem_normalizer_iff.1 hk _).2 ?_, ?_⟩
-    · have e : k * (k⁻¹ * x * k) * k⁻¹ = x := by group
-      rwa [e]
-    · change k * (k⁻¹ * x * k) * k⁻¹ = x
-      group
-
-theorem mem_normalizer_centralizer {X : Subgroup M} {k : M}
-    (hk : k ∈ normalizer (X : Set M)) : k ∈ normalizer (centralizer (X : Set M)) := by
-  have key : ∀ k ∈ normalizer (X : Set M), ∀ c ∈ centralizer (X : Set M),
-      k * c * k⁻¹ ∈ centralizer (X : Set M) := by
-    intro k hk c hc
-    rw [mem_centralizer_iff] at hc ⊢
-    intro x hx
-    have hx' : k⁻¹ * x * k ∈ X := (mem_normalizer_iff.1 hk _).2 (by
-      have e : k * (k⁻¹ * x * k) * k⁻¹ = x := by group
-      rwa [e])
-    have h := hc _ hx'
-    calc x * (k * c * k⁻¹) = k * ((k⁻¹ * x * k) * c) * k⁻¹ := by group
-      _ = k * (c * (k⁻¹ * x * k)) * k⁻¹ := by rw [h]
-      _ = k * c * k⁻¹ * x := by group
-  rw [mem_normalizer_iff]
-  intro c
-  refine ⟨key k hk c, fun hc => ?_⟩
-  have h := key k⁻¹ (inv_mem hk) _ hc
-  have e : k⁻¹ * (k * c * k⁻¹) * k⁻¹⁻¹ = c := by group
-  rwa [e] at h
-
 theorem conj_mem_zOTwoComm {Q : Subgroup M} {k : M} (hk : k ∈ normalizer (Q : Set M)) {w : M}
     (hw : w ∈ zOTwoComm Q) : k * w * k⁻¹ ∈ zOTwoComm Q := by
   have hO : k ∈ normalizer (CFSG.Open.pCoreOf 2 Q : Set M) :=
     CFSG.LieType.BorelTits.normalizer_le_normalizer_pCoreOf 2 Q hk
   have e : (zOTwoComm Q).map (MulAut.conj k).toMonoidHom = zOTwoComm Q := by
     rw [zOTwoComm, map_commutator, map_inf_eq _ _ _ (MulAut.conj k).injective,
-      map_conj_eq_of_mem_normalizer hO,
-      map_conj_eq_of_mem_normalizer (mem_normalizer_centralizer hO),
-      map_conj_eq_of_mem_normalizer hk]
+      map_conj_eq_of_mem_normalizer' hO,
+      map_conj_eq_of_mem_normalizer' (mem_normalizer_centralizer_of_mem hO),
+      map_conj_eq_of_mem_normalizer' hk]
   rw [← e]
   exact ⟨w, hw, rfl⟩
 
@@ -351,12 +286,6 @@ theorem rep_nElt
     Rep 1755 (nArr w) (nElt w) ∧ nElt w ∈ titsD :=
   ⟨rep_nArr hw, titsN_le_titsD (nArr_mem hw)⟩
 
-theorem structCheck_eq_true : structCheck = true :=
-  Certificates.certificate27015
-
-theorem enumCheck_eq_true : enumCheck = true :=
-  Certificates.certificate27016
-
 theorem struct_facts
     : hatU₁ * hatU₁ = 1 ∧ hatU₂ * hatU₂ = 1 ∧ hatU₁ * hatU₂ = hatU₂ * hatU₁ ∧ hatU₁ ≠ 1 ∧
       hatU₂ ≠ 1 ∧ hatU₁ ≠ hatU₂ ∧ hatU₁ * titsTInv = titsTInv * hatU₁ ∧
@@ -367,7 +296,7 @@ theorem struct_facts
         ∃ f ∈ titsD, f * titsTInv * f⁻¹ = u * titsTInv) ∧
       ∀ w ∈ qWords, nElt w * titsTInv = titsTInv * nElt w ∧ nElt w * hatU₁ = hatU₁ * nElt w ∧
         nElt w * hatU₂ = hatU₂ * nElt w := by
-  have h := structCheck_eq_true
+  have h := CertificateChecks.Batch27015.tits_sec_four_check_0
   simp only [structCheck, Bool.and_eq_true, Bool.not_eq_true', and_assoc] at h
   obtain ⟨-, -, -, -, -, -, a7, a8, a9, a10, a11, a12, a13, a14, a15, a16, a17, a18, a19, a20,
     a21, a22⟩ := h
@@ -485,7 +414,7 @@ theorem exists_cOK
     {c : Equiv.Perm (Fin 1755)} (hc : c ∈ titsA) (hct : c * titsTInv = titsTInv * c) :
     ∃ r, Rep 1755 r c ∧ cOK r = true := by
   obtain ⟨r, hr, hrep⟩ := exists_rep_of_comm_titsTInv hc hct
-  have h := enumCheck_eq_true
+  have h := CertificateChecks.Batch27016.tits_sec_four_check_1
   rw [enumCheck, List.all_eq_true] at h
   obtain ⟨h1, h2⟩ := Bool.and_eq_true _ _ ▸ h r hr
   rcases hrep with h' | h'

@@ -1,6 +1,7 @@
 module
 
 public import CFSG.SignalizerFunctorTheorem.McBride.Prelim.DirectProduct
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
 
 public section
 
@@ -34,29 +35,14 @@ theorem le_left (hΩ : IsRegFam A H Ω N) : N ≤ A := by
   rw [← hΩ.stabilizer L hL]
   exact inf_le_left
 
-private theorem map_conj_one (L : Subgroup G) : L.map (MulAut.conj (1 : G)).toMonoidHom = L := by
-  ext x
-  simp
-
-private theorem map_conj_map_conj (L : Subgroup G) (a b : G) :
-    (L.map (MulAut.conj a).toMonoidHom).map (MulAut.conj b).toMonoidHom =
-      L.map (MulAut.conj (b * a)).toMonoidHom := by
-  ext x
-  simp only [Subgroup.mem_map]
-  constructor
-  · rintro ⟨_, ⟨j, hj, rfl⟩, rfl⟩
-    exact ⟨j, hj, by simp [mul_assoc]⟩
-  · rintro ⟨j, hj, rfl⟩
-    exact ⟨_, ⟨j, hj, rfl⟩, by simp [mul_assoc]⟩
-
 theorem card_mul_card [Finite G] (hΩ : IsRegFam A H Ω N) :
     Nat.card Ω * Nat.card N = Nat.card A := by
   obtain ⟨L₀, hL₀⟩ := hΩ.nonempty
   let _ : MulAction A Ω :=
     { smul := fun a L => ⟨L.1.map (MulAut.conj (a : G)).toMonoidHom,
         hΩ.map_conj_mem a a.2 L.1 L.2⟩
-      one_smul := fun L => Subtype.ext (map_conj_one L.1)
-      mul_smul := fun a b L => Subtype.ext (map_conj_map_conj L.1 (b : G) (a : G)).symm }
+      one_smul := fun L => Subtype.ext (map_conj_one' L.1)
+      mul_smul := fun a b L => Subtype.ext (Subgroup.map_conj_map_conj L.1 (b : G) (a : G)).symm }
   let x : Ω := ⟨L₀, hL₀⟩
   have h1 := Nat.card_congr (MulAction.orbitProdStabilizerEquivGroup A x)
   rw [Nat.card_prod] at h1

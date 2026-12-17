@@ -3,6 +3,7 @@ module
 public import CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.TwinThmEWPf182
 public import CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.TwinThmEWPf2Base
 public import CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.TwinThmEWPf3OddStand
+import CFSG.Mathlib.GroupTheory.Coset.Card
 
 public section
 
@@ -33,7 +34,7 @@ theorem MinCexQ8.le_H (c : MinCexQ8 Ω K S R W H) : K ≤ H := by
 theorem MinCexQ8.mem_of_conjSub_le (c : MinCexQ8 Ω K S R W H) (hA : EtaAbelian Ω)
     (hM : EtaMeet Ω) {g : G} (hg : conjSub g R ≤ H) : g ∈ H := by
   obtain ⟨u, huR, hu4⟩ :=
-    exists_orderOf_eq_four_of_mem_RSet_gen c.stand.hyp c.stand.hR.1
+    TwinThmE.exists_orderOf_eq_four_of_mem_RSet_gen c.stand.hyp c.stand.hR.1
   exact c.mem_of_conj_mem hA hM (c.stand.hR.2.1 huR) hu4 (hg (conj_mem_conjSub huR))
 
 theorem MinCexQ8.normalizer_le_of_le (c : MinCexQ8 Ω K S R W H) (hA : EtaAbelian Ω)
@@ -89,7 +90,7 @@ theorem MinCexQ8.oddCoreOf_le (c : MinCexQ8 Ω K S R W H) (hA : EtaAbelian Ω) (
   have : IsMulCommutative ↥U := ⟨⟨fun a b => Subtype.ext (hcomm _ a.2 _ b.2)⟩⟩
   exact CFSG.Goldschmidt.LemmaX.le_of_forall_inf_centralizer_le (E := U) (N := oddCoreOf Y)
     (J := H) this (fun x hx => by rw [pow_two]; exact hsq x hx) hU4
-    (fun u hu => mem_normalizer_oddCoreOf (hUY hu)) (odd_natCard_oddCoreOf Y)
+    (fun u hu => mem_normalizer_oddCoreOf (hUY hu)) (Asc77.oddCoreOf_odd_natCard Y)
     (fun e he he1 => inf_le_right.trans (hC e he he1))
 
 include hOdd in
@@ -99,7 +100,7 @@ theorem MinCexQ8.eq_bot_of_odd (c : MinCexQ8 Ω K S R W H) {N : Subgroup G} [N.N
   have hΩ : HypOmegaGen Ω := c.stand.hyp
   obtain ⟨Sb, Rb, Wb, hst, hCb⟩ := c.odd_quot_stand hOdd hN hNH
   have hΩ' : HypOmegaGen (quotFamily Ω N) := TwinEdge.hypOmegaGen_quotFamily_odd hΩ hN
-  have h1 := c.minimal (G ⧸ N) (AscE186.natCard_quotient_lt hne) (quotFamily Ω N)
+  have h1 := c.minimal (G ⧸ N) (card_quotient_lt hne) (quotFamily Ω N)
     (K.map (QuotientGroup.mk' N)) Sb Rb Wb (H.map (QuotientGroup.mk' N)) hst
     ⟨c.odd_quot_trans hN, hCb⟩
   exact c.proper (AscE186.eq_top_of_map_eq_top hNH h1)
@@ -107,7 +108,7 @@ theorem MinCexQ8.eq_bot_of_odd (c : MinCexQ8 Ω K S R W H) {N : Subgroup G} [N.N
 theorem MinCexQ8.oddCore_le_H (c : MinCexQ8 Ω K S R W H) :
     classicalInvolutionOddCore G ≤ H := by
   obtain ⟨K', hK'tw, hK'ne, R', hR', hR'K', hR'S⟩ := c.stand.twin
-  obtain ⟨U, -, -, hcomm, hsq, hU4, hC⟩ := c.exists_fourGroup (etaAbelian_of_gen c.stand.hyp)
+  obtain ⟨U, -, -, hcomm, hsq, hU4, hC⟩ := c.exists_fourGroup (TwinThmE.etaAbelian_of_gen c.stand.hyp)
     (etaMeet_of_gen c.stand.hyp) hK'tw hK'ne hR' hR'K' hR'S
   have : IsMulCommutative ↥U := ⟨⟨fun a b => Subtype.ext (hcomm _ a.2 _ b.2)⟩⟩
   exact CFSG.Goldschmidt.LemmaX.le_of_forall_inf_centralizer_le (E := U)

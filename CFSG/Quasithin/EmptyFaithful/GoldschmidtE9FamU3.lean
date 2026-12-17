@@ -71,7 +71,7 @@ theorem nc9U3 {S L : Subgroup G} {n : ℕ} (hn : 3 ≤ n)
       rw [hae]
       exact Subgroup.mul_mem _ (Subgroup.mul_mem _ (Subgroup.mem_sup_left (hRT hrR))
         (Subgroup.mem_sup_right (Subgroup.mem_zpowers b'))) (Subgroup.mem_sup_left h)
-  have hJeq : thompsonJ S₁ = thompsonJ S := B6.thompsonJ_eq_of_le hJS₁ hS₁S
+  have hJeq : thompsonJ S₁ = thompsonJ S := GammaExtra.thompsonJ_eq_of_le hJS₁ hS₁S
   have hwL : (w : G) ∈ L := w.2
   have hwR : (w : G) ∈ Subgroup.normalizer (R : Set G) := coe_mem_normalizer_inf hSyl hwN
   have hwT : ∀ x ∈ T, (w : G) * x * (w : G)⁻¹ ∈ T := fun x hx =>
@@ -163,7 +163,7 @@ theorem nrmE9_U3_big (h37 : A37ForSQTK) (h38 : A38ForSQTK)
   have hS2 : IsPGroup 2 ↥S := hStd.sylow.2.1
   rcases horb.2 with hnorm | ⟨t, htS, htN, hpair, -, -, -⟩
   · obtain ⟨H, h1, h2, h3, h4⟩ := nc9U3 hn hty hStd.sylowL hS2 hnorm
-    exact ⟨H, h1.trans le_conjJoin, h2, h3, fun H₀ hH₀ hidx =>
+    exact ⟨H, h1.trans L246Double.le_conjJoin_self, h2, h3, fun H₀ hH₀ hidx =>
       ⟨fun v hvS _ hvc hvh l hl => (h4 H₀ hH₀ hidx).1 v hvS hvc hvh l hl,
         (h4 H₀ hH₀ hidx).2⟩⟩
   · set S₀ : Subgroup G := S ⊓ Subgroup.normalizer (L : Set G) with hS₀
@@ -187,7 +187,7 @@ theorem nrmE9_U3_big (h37 : A37ForSQTK) (h38 : A38ForSQTK)
           hgL hgR hg2 ((hiff z).1 hz).1 ((hiff z).1 hz).2) hpair hcomm
     obtain ⟨H, h1, h2, h3, h4⟩ := nc9U3 hn hty hSyl₀ hS₀2 inf_le_right
     rw [hS₀L] at h1 h4
-    exact ⟨H, h1.trans le_conjJoin, by rw [hJ]; exact h2, h3, fun H₀ hH₀ hidx =>
+    exact ⟨H, h1.trans L246Double.le_conjJoin_self, by rw [hJ]; exact h2, h3, fun H₀ hH₀ hidx =>
       ⟨fun v hvS hvN hvc hvh l hl => (h4 H₀ hH₀ hidx).1 v ⟨hvS, hvN⟩ hvc hvh l hl,
         (h4 H₀ hH₀ hidx).2⟩⟩
 

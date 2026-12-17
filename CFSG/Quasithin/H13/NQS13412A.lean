@@ -2,6 +2,7 @@ module
 
 public import CFSG.Assembly.ComponentTypeDefs
 public import CFSG.Quasithin.H13.NQS13410C
+import CFSG.Mathlib.Algebra.Star.SelfAdjoint
 
 public section
 
@@ -58,7 +59,7 @@ theorem mem_of_unipotent {A B C : Subgroup G} {x : G} {m : ℕ} (hm : Odd m) (hx
     have := inv_mem hP
     rwa [one_mul, inv_inv] at this
   obtain ⟨s, hs⟩ := hA2 ⟨_, hCA hdC⟩
-  exact mem_of_pow_odd_mem (by simpa using congrArg Subtype.val hs) hm hP'
+  exact LocalAnalysis.GLTheoremB.MovingAround.Inputs141f.mem_of_two_of_odd_pow_mem (by simpa using congrArg Subtype.val hs) hm hP'
 
 theorem exists_noncentral_chief {X : Subgroup G} {x : G} {m : ℕ} (hxX : x ∈ X) (hm : Odd m)
     (hxm : x ^ m = 1) : ∀ (n : ℕ) (A B : Subgroup G), Nat.card ↥A - Nat.card ↥B ≤ n →

@@ -23,28 +23,6 @@ theorem rootChar_pow_eq_one_of_forall {p : ℕ} {a : Fin τ.rank → Lˣ} (ha : 
   refine Finset.prod_eq_one fun i _ => ?_
   rw [← zpow_natCast, ← zpow_mul, mul_comm, zpow_mul, zpow_natCast, ha i, one_zpow]
 
-theorem rootChar_mul_tuple_fam (a b : Fin τ.rank → Lˣ) (v : Fin τ.rank → ℤ) :
-    rootChar (a * b) v = rootChar a v * rootChar b v := by
-  simp only [rootChar, Pi.mul_apply, mul_zpow, Finset.prod_mul_distrib]
-
-theorem rootChar_one_tuple' (v : Fin τ.rank → ℤ) : rootChar (1 : Fin τ.rank → Lˣ) v = 1 := by
-  simp [rootChar]
-
-theorem rootChar_zsmul' (a : Fin τ.rank → Lˣ) (n : ℤ) (v : Fin τ.rank → ℤ) :
-    rootChar a (n • v) = rootChar a v ^ n := by
-  unfold rootChar
-  rw [← Finset.prod_zpow]
-  refine Finset.prod_congr rfl fun i _ => ?_
-  simp only [Pi.smul_apply, smul_eq_mul]
-  rw [mul_comm, zpow_mul]
-
-theorem rootChar_sum' (a : Fin τ.rank → Lˣ) {ι : Type*} (s : Finset ι)
-    (f : ι → Fin τ.rank → ℤ) : rootChar a (∑ i ∈ s, f i) = (∏ i ∈ s, rootChar a (f i) : Lˣ) := by
-  classical
-  induction s using Finset.induction_on with
-  | empty => simp [rootChar_zero]
-  | insert i s hi ih => rw [Finset.sum_insert hi, Finset.prod_insert hi, rootChar_add, ih]
-
 theorem card_le_mul_pow_of_torus
       {p : ℕ} [NeZero p]
     (B₁ D₁ : Subgroup (ModGL τ L)) [Finite B₁]
@@ -64,11 +42,11 @@ theorem card_le_mul_pow_of_torus
     { toFun := fun b k => rootChar (a (b : ModGL τ L)) ((bs k : Λ) : Fin τ.rank → ℤ)
       map_one' := by
         funext k
-        simp [ha1, rootChar_one_tuple']
+        simp [ha1, RankThree.PartOne.KE.CTTorus.rootChar_one]
       map_mul' := by
         intro x y
         funext k
-        simp [hamul _ x.2 _ y.2, rootChar_mul_tuple_fam] }
+        simp [hamul _ x.2 _ y.2, ClassicalInvolution.ModelFacts.Levi.rootChar_mul] }
   have : Finite D₁ := Finite.of_injective (fun x : D₁ => (⟨x, hDB x.2⟩ : B₁))
     (fun x y h => Subtype.ext (by have h' := congrArg Subtype.val h; exact h'))
   have hker : ∀ x : B₁, x ∈ E.ker → (x : ModGL τ L) ∈ D₁ := by
@@ -80,9 +58,9 @@ theorem card_le_mul_pow_of_torus
       have h2 := congrArg Subtype.val hrepr.symm
       rw [Submodule.coe_sum] at h2
       exact h2
-    rw [hv', rootChar_sum']
+    rw [hv', TwE6TwA2K.rootChar_sum_aux]
     refine Finset.prod_eq_one fun k _ => ?_
-    rw [rootChar_zsmul']
+    rw [HardMathSupport.Solomon.Coordinator.ChevQ.E6ThreeInner.fd_rootChar_zsmul]
     have h3 : rootChar (a (x : ModGL τ L)) ((bs k : Λ) : Fin τ.rank → ℤ) = 1 := congrFun hx k
     rw [h3, one_zpow]
   have h1 : Nat.card E.ker ≤ Nat.card D₁ :=
@@ -149,15 +127,6 @@ open Matrix
 
 variable {τ : Tag} {M : Type*} [CommGroup M]
 
-private theorem eqvGen_map' {α β : Type*} {R : α → α → Prop} {R' : β → β → Prop} (f : α → β)
-    (hf : ∀ x y, R x y → R' (f x) (f y)) {x y : α} (h : Relation.EqvGen R x y) :
-    Relation.EqvGen R' (f x) (f y) := by
-  induction h with
-  | rel x y h => exact Relation.EqvGen.rel _ _ (hf x y h)
-  | refl x => exact Relation.EqvGen.refl _
-  | symm x y _ ih => exact Relation.EqvGen.symm _ _ ih
-  | trans x y z _ _ ih1 ih2 => exact Relation.EqvGen.trans _ _ _ ih1 ih2
-
 theorem exists_image_component_of_stable
     {ρ : Equiv.Perm (Fin τ.rank → ℤ)}
     (χ : Multiplicative (Fin τ.rank → ℤ) →* M) (hker : ∀ γ ∈ kernelRoots χ, ρ γ ∈ kernelRoots χ)
@@ -223,14 +192,6 @@ theorem image_ne_of_two_le_componentOrbitLength {ρ : Equiv.Perm (Fin τ.rank �
   have h1 : componentOrbitLength ρ Ψ ≤ 1 :=
     Nat.sInf_le ⟨Nat.one_pos, by simpa using heq⟩
   omega
-
-theorem iform_eq_zero_of_mem_componentRoots'
-    {χ : Multiplicative (Fin τ.rank → ℤ) →* M} {i j : KernelComponent χ} (hij : i ≠ j)
-    {α β : Fin τ.rank → ℤ} (hα : α ∈ componentRoots χ i) (hβ : β ∈ componentRoots χ j) :
-    iform α β = 0 := by
-  obtain ⟨hα', rfl⟩ := hα
-  obtain ⟨hβ', rfl⟩ := hβ
-  exact iform_eq_zero_of_mk_ne hij
 
 end ImageComponent
 
@@ -317,26 +278,10 @@ theorem finrank_add_finrank_le_of_orth
     exact hle
   exact_mod_cast h3
 
-theorem rho_add'
-    (S : LangSetup τ L p₀) (x y : Fin τ.rank → ℤ) :
-    S.ρ (x + y) = S.ρ x + S.ρ y := by
-  have h : ∀ z, iform (S.ρ (x + y) - S.ρ x - S.ρ y) (S.ρ z) = 0 := by
-    intro z
-    rw [iform_sub_left, iform_sub_left, S.frob.iform_eq, S.frob.iform_eq, S.frob.iform_eq,
-      iform_add_left]
-    ring
-  have h0 := h (S.ρ.symm (S.ρ (x + y) - S.ρ x - S.ρ y))
-  rw [Equiv.apply_symm_apply] at h0
-  have h1 : S.ρ (x + y) - S.ρ x - S.ρ y = 0 := by
-    by_contra hne
-    exact (iform_self_pos hne).ne' h0
-  rw [sub_sub, sub_eq_zero] at h1
-  exact h1
-
 @[expose] noncomputable def rhoLinMap
     (S : LangSetup τ L p₀) :
     (Fin τ.rank → ℤ) →ₗ[ℤ] (Fin τ.rank → ℤ) :=
-  (AddMonoidHom.mk' (S.ρ : (Fin τ.rank → ℤ) → (Fin τ.rank → ℤ)) (rho_add' S)).toIntLinearMap
+  (AddMonoidHom.mk' (S.ρ : (Fin τ.rank → ℤ) → (Fin τ.rank → ℤ)) (LangSetup.rho_add S)).toIntLinearMap
 
 theorem two_mul_finrank_le_of_orbit
     (S : LangSetup τ L p₀) {ι : Type}
@@ -362,7 +307,7 @@ theorem two_mul_finrank_le_of_orbit
     (Λ := Submodule.span ℤ (componentRoots (famCharHom a) i))
     (Λ' := Submodule.span ℤ (componentRoots (famCharHom a) j))
     (fun u hu v hv => iform_eq_zero_of_mem_span
-      (fun x hx y hy => iform_eq_zero_of_mem_componentRoots' hij hx hy) hu hv)
+      (fun x hx y hy => LieType.Chevalley.iform_eq_zero_of_ne_class hij hx hy) hu hv)
   omega
 
 end Rank
@@ -371,19 +316,13 @@ section Assembly
 
 variable {τ : Tag} {L : Type} [Field L] {p₀ : ℕ}
 
-theorem rootDiagUnit_pow_tuple (b : Fin τ.rank → Lˣ) (n : ℕ) :
-    rootDiagUnit τ b ^ n = rootDiagUnit τ (b ^ n) := by
-  induction n with
-  | zero => rw [pow_zero, pow_zero, rootDiagUnit_one]
-  | succ n ih => rw [pow_succ, pow_succ, ih, rootDiagUnit_mul]
-
 theorem exists_param_of_torus
     {p : ℕ} {u : ModGL τ L} (hu : u ∈ torusGroup τ L) (hup : u ^ p = 1) :
     ∃ c : Fin τ.rank → Lˣ, u = rootDiagUnit τ c ∧ ∀ j, c j ^ p = 1 := by
   obtain ⟨c, hc⟩ := exists_rootDiagUnit_eq_of_mem_torusGroup hu
   refine ⟨c, hc, fun j => ?_⟩
   have h1 : rootDiagUnit τ (c ^ p) = rootDiagUnit τ 1 := by
-    rw [← rootDiagUnit_pow_tuple, ← hc, hup, rootDiagUnit_one]
+    rw [← LieType.Chevalley.rootDiagUnit_pow, ← hc, hup, rootDiagUnit_one]
   have h2 := congrFun (rootDiagUnit_injective h1) j
   simpa using h2
 
@@ -401,7 +340,7 @@ theorem card_le_of_famChar
     obtain ⟨c, hc⟩ := exists_rootDiagUnit_eq_of_mem_torusGroup (hB hb).1
     refine ⟨c, hc, fun j => ?_⟩
     have h1 : rootDiagUnit τ (c ^ p) = rootDiagUnit τ 1 := by
-      rw [← rootDiagUnit_pow_tuple, ← hc, hexp b hb, rootDiagUnit_one]
+      rw [← LieType.Chevalley.rootDiagUnit_pow, ← hc, hexp b hb, rootDiagUnit_one]
     have h2 := congrFun (rootDiagUnit_injective h1) j
     simpa using h2
   refine card_le_mul_pow_of_torus B₁ D₁ hpar _ ?_ hDB

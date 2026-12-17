@@ -24,25 +24,6 @@ private theorem isSolvable_map_of_solvable {X Y : Type*} [Group X] [Group Y] (f 
   Group.isSolvable_of_isSolvable_injective
     (f := (N.equivMapOfInjective f hf).symm.toMonoidHom) (N.equivMapOfInjective f hf).symm.injective
 
-private theorem map_solvableRadical_le {A B : Type*} [Group A] [Group B] (e : A ≃* B) :
-    (CFSG.solvableRadical A).map e.toMonoidHom ≤ CFSG.solvableRadical B := by
-  unfold CFSG.solvableRadical
-  rw [Subgroup.map_le_iff_le_comap]
-  refine sSup_le fun N hN => ?_
-  rw [← Subgroup.map_le_iff_le_comap]
-  exact le_sSup ⟨hN.1.map e.toMonoidHom e.surjective,
-    isSolvable_map_of_solvable e.toMonoidHom e.injective N hN.2⟩
-
-private theorem solvableRadical_map_mulEquiv {A B : Type*} [Group A] [Group B] (e : A ≃* B) :
-    (CFSG.solvableRadical A).map e.toMonoidHom = CFSG.solvableRadical B := by
-  refine le_antisymm (map_solvableRadical_le e) ?_
-  have h := Subgroup.map_mono (f := e.toMonoidHom) (map_solvableRadical_le e.symm)
-  rw [Subgroup.map_map] at h
-  have hid : e.toMonoidHom.comp e.symm.toMonoidHom = MonoidHom.id B := by
-    ext x
-    simp
-  rwa [hid, Subgroup.map_id] at h
-
 theorem pCoreOf_inf_le [Finite G] {K L : Subgroup G}
     (hKL : K ≤ Subgroup.normalizer (L : Set G)) :
     pCoreOf 2 (K ⊓ L) ≤ pCoreOf 2 K := by
@@ -74,7 +55,7 @@ theorem solvableRadical_inf_le [Finite G] {K L : Subgroup G}
       ((CFSG.solvableRadical ↥K).comap ψ) (S := CFSG.solvableRadical ↥K)
       (A3.solvableRadical_isSolvable (G := ↥K)) (Subgroup.map_comap_le ψ _)
   have hPle : (CFSG.solvableRadical ↥K).comap ψ ≤ CFSG.solvableRadical ↥(K ⊓ L) :=
-    A3.le_solvableRadical hPn hPs
+    Timmesfeld.Bridge.le_solvableRadical' hPn hPs
   rintro x ⟨hxR, hxL⟩
   obtain ⟨y, hy, rfl⟩ := Subgroup.mem_map.mp hxR
   have hmem : (⟨(y : G), Subgroup.mem_inf.mpr ⟨y.2, hxL⟩⟩ : ↥(K ⊓ L)) ∈
@@ -95,7 +76,7 @@ theorem map_solvableRadical_of_injective {X : Type*} [Group X] (ι : X →* G)
     ((CFSG.solvableRadical ↥H).map H.subtype).map ι =
       (CFSG.solvableRadical ↥(H.map ι)).map (H.map ι).subtype := by
   let e : ↥H ≃* ↥(H.map ι) := H.equivMapOfInjective ι hι
-  rw [← solvableRadical_map_mulEquiv e, Subgroup.map_map, Subgroup.map_map]
+  rw [← E1.solvableRadical_map_mulEquiv e, Subgroup.map_map, Subgroup.map_map]
   congr 1
 
 theorem not_isE_of_inf_solvableRadical [Finite G] {j : ℕ} {H T A K : Subgroup G} (hAK : A ≤ K)
@@ -110,8 +91,8 @@ theorem not_isE_of_inf_solvableRadical [Finite G] {j : ℕ} {H T A K : Subgroup 
       Subgroup.map_bot, inf_comm]
     exact hA
   have hO2 : CFSG.Open.pCore 2 ↥K ≤ CFSG.solvableRadical ↥K :=
-    A3.le_solvableRadical inferInstance
-      (E1.isSolvable_of_isPGroup_two (CFSG.LieType.BorelTits.pCore_isPGroup 2))
+    Timmesfeld.Bridge.le_solvableRadical' inferInstance
+      (H13.S126T2.isSolvable_of_isPGroup (CFSG.LieType.BorelTits.pCore_isPGroup 2))
   have hPB : CFSG.Open.pCore 2 ↥K ⊓ A.subgroupOf K = ⊥ :=
     eq_bot_iff.mpr ((inf_le_inf_right _ hO2).trans hRB.le)
   obtain ⟨-, -, -, hrank⟩ := hE

@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HSStd.FactsModel
 public import Certificates.Certificate25950
+import CFSG.Mathlib.Data.Multiset.Fintype
 
 public section
 
@@ -24,17 +25,9 @@ theorem fixCard_conj {n : ℕ} (g x : Equiv.Perm (Fin n)) : fixCard (g * x * g�
   simp only [Equiv.Perm.mul_apply, Equiv.Perm.inv_def, Equiv.symm_apply_apply,
     EmbeddingLike.apply_eq_iff_eq]
 
-theorem countP_range_eq_sum (n : ℕ) (p : ℕ → Bool) :
-    (List.range n).countP p = ∑ i : Fin n, if p i = true then 1 else 0 := by
-  induction n with
-  | zero => simp
-  | succ n ih =>
-    rw [List.range_succ, List.countP_append, ih, Fin.sum_univ_castSucc]
-    simp
-
 theorem fixTab_eq {n : ℕ} {T : Tab} {X : Equiv.Perm (Fin n)} (h : TabRep T X) :
     fixTab n T = fixCard X := by
-  rw [fixTab, countP_range_eq_sum]
+  rw [fixTab, countP_range_sum]
   refine Finset.sum_congr rfl fun i _ => ?_
   have h1 : (T[i.val]! == i.val) = true ↔ X i = i := by
     rw [beq_iff_eq, h.apply i]
@@ -46,7 +39,7 @@ theorem fixTab_eq {n : ℕ} {T : Tab} {X : Equiv.Perm (Fin n)} (h : TabRep T X) 
 
 theorem fixTbl_eq {n : ℕ} {T : CFSG.Sporadic.Th.Native.Table} {X : Equiv.Perm (Fin n)}
     (h : CFSG.Sporadic.Th.Rep n T X) : fixTbl n T = fixCard X := by
-  rw [fixTbl, countP_range_eq_sum]
+  rw [fixTbl, countP_range_sum]
   refine Finset.sum_congr rfl fun i _ => ?_
   have h1 : (CFSG.Sporadic.Th.Native.ap T i.val == i.val) = true ↔ X i = i := by
     rw [beq_iff_eq, h i.val i.2, CFSG.Sporadic.Th.idx_of_lt X i.2, Equiv.Perm.smul_def]
@@ -64,11 +57,6 @@ theorem ne_one_of_fixCard_lt {n k : ℕ} {g : Equiv.Perm (Fin n)} (h : fixCard g
     g ≠ 1 := fun h1 => by
   rw [h1, fixCard_one] at h
   omega
-
-theorem orderOf_eq_two_of_sq {G : Type*} [Group G] {a : G} (h : a * a = 1) (h1 : a ≠ 1) :
-    orderOf a = 2 := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  exact orderOf_eq_prime (by rwa [sq]) h1
 
 end Fix
 

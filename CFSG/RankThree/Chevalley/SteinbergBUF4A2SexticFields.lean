@@ -84,7 +84,7 @@ theorem exists_f4A2_orthogonal_coboundary (h3 : Module.finrank K K₃ = 3) (σ :
     simp only [hmem]
     split_ifs <;> simp
   have h3c : (finRotate 3).IsThreeCycle := by
-    rw [← card_support_eq_three_iff, support_finRotate]
+    rw [← card_supportFinset_eq_three_iff, supportFinset_finRotate]
     simp
   rcases hπ with rfl | rfl
   · refine hperm (finRotate 3)⁻¹ (fun a => ?_) h3c.inv

@@ -17,7 +17,7 @@ theorem smithE34a_of_smithE33Conj (h33 : SmithE33Conj) (hQ : SmithE34Q) : SmithE
   obtain ⟨g, rfl⟩ := isConj_iff.mp hx
   obtain ⟨v, hv, hvQ, hvQx⟩ := h33 G S hw hU g hxM hxQ hxz
   obtain ⟨k, rfl⟩ := isConj_iff.mp hv
-  have hvQx' : g⁻¹ * (k * S.z * k⁻¹) * g ∈ S.QG := (SME.mem_Qa_iff S g _).mp hvQx
+  have hvQx' : g⁻¹ * (k * S.z * k⁻¹) * g ∈ S.QG := (Quasithin.H13.AS91.mem_Qa_iff_conj S g _).mp hvQx
   have hvz : k * S.z * k⁻¹ ≠ S.z := by
     intro h
     apply SMF.conj_z_not_mem_QG S hxQ
@@ -25,16 +25,16 @@ theorem smithE34a_of_smithE33Conj (h33 : SmithE33Conj) (hQ : SmithE34Q) : SmithE
     exact hvQx'
   have hvx : k * S.z * k⁻¹ ≠ g * S.z * g⁻¹ := fun h => hxQ (h ▸ hvQ)
   have hzQv : k⁻¹ * S.z * k ∈ S.QG :=
-    (SME.mem_Qa_iff S k S.z).mp (S.z_mem_Qa_of_mem_QG rfl hvQ hvz)
+    (Quasithin.H13.AS91.mem_Qa_iff_conj S k S.z).mp (S.z_mem_Qa_of_mem_QG rfl hvQ hvz)
   have hxQv : k⁻¹ * (g * S.z * g⁻¹) * k ∈ S.QG := SME.mem_Qa_symm S hvQx' hvx
   have hzx : Commute S.z (g * S.z * g⁻¹) :=
     (show Commute (g * S.z * g⁻¹) S.z from mem_centralizer_singleton_iff.mp hxM).symm
   refine hQ G S hw hU k⁻¹ (k⁻¹ * (g * S.z * g⁻¹) * k) (by rw [inv_inv]; exact hzQv)
-    (SmithGraph.isConj_conj hx k) hxQv ?_ ?_ ?_
+    (starHom_isConj_conj hx k) hxQv ?_ ?_ ?_
   · rw [inv_inv]
     exact (SmithGraph.commute_conj_iff k S.z _).mpr hzx
   · intro h
-    have h' := (SME.mem_Qa_iff S k⁻¹ _).mp h
+    have h' := (Quasithin.H13.AS91.mem_Qa_iff_conj S k⁻¹ _).mp h
     rw [show k⁻¹⁻¹ * (k⁻¹ * (g * S.z * g⁻¹) * k) * k⁻¹ = g * S.z * g⁻¹ by group] at h'
     exact hxQ h'
   · have e : k⁻¹ * S.z * k⁻¹⁻¹ * (k⁻¹ * (g * S.z * g⁻¹) * k) =
@@ -43,7 +43,7 @@ theorem smithE34a_of_smithE33Conj (h33 : SmithE33Conj) (hQ : SmithE34Q) : SmithE
           k⁻¹ * (S.z * (g * S.z * g⁻¹)) * k := by group
         _ = k⁻¹ * (g * S.z * g⁻¹ * S.z) * k := by rw [hzx.eq]
     rw [e]
-    exact SmithGraph.isConj_conj hxz k
+    exact starHom_isConj_conj hxz k
 
 theorem smithE34b_of (h34a : SmithE34a) : SmithE34b := by
   intro G _ _ _ S hw hU x x' hx hx' hxM hxQ hQ
@@ -104,7 +104,7 @@ theorem smithE34b_of (h34a : SmithE34a) : SmithE34b := by
       _ = h * s := by group
   have hx2 : x ^ 2 = 1 := by
     rw [sq]
-    exact SmithQ.mul_self_eq_one_of_isConj S hx
+    exact Setting.mul_self_of_isConj S hx
   rw [S.centralizer_inf_QG_eq_clPre inf_le_left, ← hfx, ← S.commQt_eq_orthogonal hxM hx2] at hhC
   obtain ⟨y, hy, hyh⟩ := (S.mem_commQt_iff' hxM).mp hhC.2
   rcases (S.cl_eq_cl_iff (S.commutator_mem_QG' hxM hy) hhQ).mp hyh with h1 | h1

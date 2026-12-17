@@ -73,7 +73,7 @@ theorem exists_elemAbelian_eight {n : ℕ} (hn : 12 ≤ n) {K : Type} [Group K] 
     ∃ E : Subgroup K, E ≤ T ∧ Open.IsElemAbelian 2 E ∧ 8 ≤ Nat.card E ∧ b ∈ E ∧ z ∈ E := by
   obtain ⟨hSA, hS2, hmax⟩ := sylow_image_data C T
   have hσ2 := ρ_involutive C hb2
-  have h8 : 8 ∣ (C.ρ b).support.card := (C.sq_eq_one_iff (by omega) hσ2).1 hb2
+  have h8 : 8 ∣ (C.ρ b).supportFinset.card := (C.sq_eq_one_iff (by omega) hσ2).1 hb2
   obtain ⟨τ, hτS, hτ2, hστ, hτ8, h8', hne⟩ :=
     exists_partner_of_sylow hn hSA hS2 hmax (σ := C.ρ b) ⟨b, hbT, rfl⟩ hσ2 h8
   obtain ⟨y, hyT, hyτ⟩ := hτS
@@ -86,7 +86,7 @@ theorem exists_elemAbelian_eight {n : ℕ} (hn : 12 ≤ n) {K : Type} [Group K] 
     simp only [map_mul, Perm.mul_apply, hyτ]
     rw [hστ w, hτ2 (C.ρ b w)]
     exact hσ2 w
-  have hby8 : 8 ∣ (C.ρ (b * y)).support.card := by
+  have hby8 : 8 ∣ (C.ρ (b * y)).supportFinset.card := by
     rw [map_mul, hyτ]
     exact h8'
   have hby2 : (b * y) * (b * y) = 1 := (C.sq_eq_one_iff (by omega) hby2').2 hby8

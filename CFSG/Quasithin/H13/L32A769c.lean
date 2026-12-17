@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Quasithin.H13.L32A769b
+import CFSG.Mathlib.GroupTheory.Index
 
 public section
 
@@ -16,7 +17,7 @@ theorem false_of_hyperplane (h : Hyp147 G T L V) (h1222 : Stmt12_2_2) (h1332 : S
     (hH₀V : H₀ ≤ V) (hne : ¬ V ≤ H₀)
     (hidx : ∀ a ∈ V, a ∉ H₀ → ∀ b ∈ V, b ∉ H₀ → a * b ∈ H₀)
     (hN : L₁Of L (fsuV1 T V) ⊔ T ≤ Subgroup.normalizer (H₀ : Set G)) : False := by
-  have h13322 := stmt13_3_2_two_of h1332
+  have h13322 := CFSG.Quasithin.H13.stmt13_3_2_two_of_stmt13_3_2 h1332
   have hMod := stmtL32NModule_of_inputs h1332 h1334
   obtain ⟨V₂, hV2⟩ := h.exists_V2 h13322 hMod h1222
   have : IsMulCommutative ↥V := (hMod G T L V h.hyp h.fsu).1.1
@@ -118,7 +119,7 @@ theorem not_V1_le (h13314 : A6.Stmt13_3_14) : ¬ fsuV1 T V ≤ conjSub x (fsuU T
   have hV1c : ∀ v ∈ fsuV1 T V, ∀ g ∈ hz T V, v * g = g * v := fun v hv g hg =>
     (Subgroup.mem_centralizer_iff.mp hg v hv)
   have hUc : ∀ a ∈ fsuU T V, ∀ b ∈ fsuU T V, a * b = b * a := fun a ha b hb =>
-    F7.isElemAbelian_comm (isElemAbelian_fsuU_of h hMod) ha hb
+    StandardType.a8nr_comm_of_mem (isElemAbelian_fsuU_of h hMod) ha hb
   have hFeq : fsuU T V ⊓ conjSub x (fsuU T V) = V ⊔ u0 T V := by
     rw [← hF1]
     exact (sup_eq_left.mpr (le_inf hV1U hV1W)).symm
@@ -130,7 +131,7 @@ theorem not_V1_le (h13314 : A6.Stmt13_3_14) : ¬ fsuV1 T V ≤ conjSub x (fsuU T
       (C.le_R1.trans ((pCoreOf_le_of_le h le_sup_right).trans hF.T_le_H)).trans
         (le_normalizer_pCoreOf 2 _)
     have h1 : (pCoreOf 2 (hz T V)).relIndex (conjSub x (fsuU T V)) = 4 := by
-      rw [← A4.relIndex_sup_eq_of_le_normalizer' hWN, C.sup_eq, hR4]
+      rw [← relIndex_sup_of_le_normalizer_ctl hWN, C.sup_eq, hR4]
     have h2 := Subgroup.relIndex_mul_card (pCoreOf 2 (hz T V)) (conjSub x (fsuU T V))
     rw [h1, inf_comm] at h2
     have h3 := Subgroup.relIndex_mul_card (V ⊔ u0 T V) (fsuU T V)
@@ -320,7 +321,7 @@ theorem not_V1_le (h13314 : A6.Stmt13_3_14) : ¬ fsuV1 T V ≤ conjSub x (fsuU T
         _ = a * b * q := by group
   have hne : ¬ V ≤ H₀ := by
     intro hle
-    have h13322 := stmt13_3_2_two_of C.h1332
+    have h13322 := CFSG.Quasithin.H13.stmt13_3_2_two_of_stmt13_3_2 C.h1332
     obtain ⟨V₂, hV2⟩ := h.exists_V2 h13322 hMod C.h1222
     have h1 := lemma14_7_4_one h h13322 hMod h13314 hV2
     have hg1 : A6.g1 T V = hz T V := normalizer_eq_centralizer_of_card_eq_two hF.card_V₁
@@ -343,8 +344,8 @@ theorem not_V1_le (h13314 : A6.Stmt13_3_14) : ¬ fsuV1 T V ≤ conjSub x (fsuU T
       hLTV (sup_le_sup_right (L32NSet14.Setting.L1_le.trans inf_le_left) T hg)
     have hgQ : g ∈ Subgroup.normalizer (pCoreOf 2 (hz T V) : Set G) :=
       le_normalizer_pCoreOf 2 _ (hF.L₁T_le_H hg)
-    rw [← conjSub_eq_self_iff, hH₀, conjSub_inf, ← conjSub_centralizer,
-      conjSub_eq_self_iff.mpr hgV, conjSub_eq_self_iff.mpr hgQ]
+    rw [← ASVolI.burnsideF437_conjSub_eq_iff, hH₀, conjSub_inf, ← conjSub_centralizer,
+      ASVolI.burnsideF437_conjSub_eq_iff.mpr hgV, ASVolI.burnsideF437_conjSub_eq_iff.mpr hgQ]
   exact false_of_hyperplane h C.h1222 C.h1332 C.h1334 hF inf_le_left hne hidx hN
 
 end Conf69

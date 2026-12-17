@@ -105,17 +105,6 @@ theorem edge_apply (x : Kˣ) : edge σ x = ![x, 1, 1, 1, 1, Units.map σ.toMonoi
 
 variable {σ}
 
-theorem units_map_map (hσσ : ∀ c, σ (σ c) = c) (y : Kˣ) :
-    Units.map σ.toMonoidHom (Units.map σ.toMonoidHom y) = y :=
-  Units.ext (hσσ y)
-
-theorem sigma_sigma [Finite K] {q : ℕ} (hK : Nat.card K = q ^ 2) (hσ : ∀ c, σ c = c ^ q)
-    (c : K) : σ (σ c) = c := by
-  have : Fintype K := Fintype.ofFinite K
-  rw [Nat.card_eq_fintype_card] at hK
-  rw [hσ, hσ, ← pow_mul, ← sq, ← hK]
-  exact FiniteField.pow_card c
-
 theorem edge_pow_three_mem (hσσ : ∀ c, σ (σ c) = c) (y : Kˣ) : edge σ (y ^ 3) ∈ torus₀ σ := by
   refine ⟨![y ^ 4 * Units.map σ.toMonoidHom y ^ 2, y ^ 3 * Units.map σ.toMonoidHom y ^ 3,
     y ^ 5 * Units.map σ.toMonoidHom y ^ 4, y ^ 6 * Units.map σ.toMonoidHom y ^ 6,
@@ -129,7 +118,7 @@ theorem edge_pow_three_mem (hσσ : ∀ c, σ (σ c) = c) (y : Kˣ) : edge σ (y
 theorem exists_mul_edge_inv_mem [Finite K] {q : ℕ} (hq : 2 ≤ q) (hK : Nat.card K = q ^ 2)
     (hσ : ∀ c, σ c = c ^ q) {b : Fin 6 → Kˣ} (hb : b ∈ compat σ) :
     ∃ x : Kˣ, b * (edge σ x)⁻¹ ∈ torus₀ σ := by
-  have hσσ := sigma_sigma hK hσ
+  have hσσ := LieType.Steinberg.CentralExt.TwistedE6Closed.theta_theta_of_card hK hσ
   obtain ⟨h0, h1, h2, h3, -, -⟩ := rhoE6_values
   have hb0 := hb 0
   have hb1 := hb 1
@@ -177,7 +166,7 @@ theorem exists_mul_edge_inv_mem [Finite K] {q : ℕ} (hq : 2 ≤ q) (hK : Nat.ca
 theorem exists_mul_inv_pow_mem [Finite K] {q : ℕ} (hq : 2 ≤ q) (hK : Nat.card K = q ^ 2)
     (hσ : ∀ c, σ c = c ^ q) {a a' : Fin 6 → Kˣ} (ha : a ∈ compat σ) (ha' : a' ∈ compat σ)
     (hn : a' ∉ torus₀ σ) : ∃ k : ℕ, a * (a' ^ k)⁻¹ ∈ torus₀ σ := by
-  have hσσ := sigma_sigma hK hσ
+  have hσσ := LieType.Steinberg.CentralExt.TwistedE6Closed.theta_theta_of_card hK hσ
   set π := QuotientGroup.mk' (torus₀ σ)
   have hker : ∀ c, π c = 1 ↔ c ∈ torus₀ σ := fun c => QuotientGroup.eq_one_iff c
   obtain ⟨x, hx⟩ := exists_mul_edge_inv_mem hq hK hσ ha
@@ -200,3 +189,18 @@ theorem exists_mul_inv_pow_mem [Finite K] {q : ℕ} (hq : 2 ≤ q) (hK : Nat.car
 end TableB.TwE6
 
 end CFSG.StandardType
+
+end
+
+namespace CFSG.StandardType.TableB.TwE6
+
+public theorem cube_mem_torus₀ {K : Type} [Field K] [Finite K] {σ : K →+* K} {q : ℕ} (hq : 2 ≤ q)
+    (hK : Nat.card K = q ^ 2) (hσ : ∀ c, σ c = c ^ q) {b : Fin 6 → Kˣ} (hb : b ∈ compat σ) :
+    b ^ 3 ∈ torus₀ σ := by
+  obtain ⟨x, hx⟩ := exists_mul_edge_inv_mem hq hK hσ hb
+  have e : b ^ 3 = (b * (edge σ x)⁻¹) ^ 3 * edge σ (x ^ 3) := by
+    rw [map_pow, mul_pow, inv_pow, inv_mul_cancel_right]
+  rw [e]
+  exact (torus₀ σ).mul_mem ((torus₀ σ).pow_mem hx 3) (edge_pow_three_mem (LieType.Steinberg.CentralExt.TwistedE6Closed.theta_theta_of_card hK hσ) x)
+
+end CFSG.StandardType.TableB.TwE6

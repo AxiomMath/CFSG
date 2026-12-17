@@ -50,12 +50,6 @@ theorem card_modSub {X : Subgroup G} (hZX : Z ≤ X) (hXU : X ≤ U)
   rw [h1]
   exact h2
 
-theorem tildeOf_sup_eq {X X' : Subgroup G} (hX : X ≤ Subgroup.normalizer (Z : Set G))
-    (hX' : X' ≤ Subgroup.normalizer (Z : Set G)) :
-    tildeOf Z (X ⊔ X') = tildeOf Z X ⊔ tildeOf Z X' := by
-  unfold tildeOf secImg
-  rw [Subgroup.subgroupOf_sup hX hX', Subgroup.map_sup]
-
 theorem modSub_sup {X X' : Subgroup G} (hX : X ≤ U) (hX' : X' ≤ U)
     (hUN : U ≤ Subgroup.normalizer (Z : Set G)) :
     modSub Z U (X ⊔ X') = modSub Z U X ⊔ modSub Z U X' := by
@@ -380,7 +374,7 @@ theorem core_lattice (hA6 : KbarIsA6 K) {U₁ U₂ Yg : Subgroup G}
   have hA6' : KbarIsA6 K := ⟨e⟩
   have hel' := isElemAbelian_tilde_of (Z := Z) hel
   have hcomm : ∀ a b : ↥(tildeOf Z U), a * b = b * a := fun a b =>
-    Subtype.ext (isElemAbelian_comm hel' a.2 b.2)
+    Subtype.ext (StandardType.a8nr_comm_of_mem hel' a.2 b.2)
   have hsq : ∀ a : ↥(tildeOf Z U), a ^ 2 = 1 := fun a =>
     Subtype.ext (by simpa [pow_two] using isElemAbelian_pow_eq_one hel' a.2)
   have hτ := twistAut_rel e hKZ hKU hQ hUZ hsZ hsU hsK
@@ -417,7 +411,7 @@ theorem core_lattice (hA6 : KbarIsA6 K) {U₁ U₂ Yg : Subgroup G}
     apply hxfuse (k : G) k.2
     have h4 := Subgroup.mem_subgroupOf.mp h3
     simpa [conjAutOn_apply] using h4
-  have hab₁ : IsElemAbelian 2 U₁ := isElemAbelian_two_of_le hel hU₁U
+  have hab₁ : IsElemAbelian 2 U₁ := OddStandard.SmallF3.HarrisU33.S4A.pt_elem_of_le hel hU₁U
   have hinvV₁ : A6Mod.Inv (repA6 e hKZ hKU hQ hUZ) (modSub Z U U₁) :=
     inv_modSub e hKZ hKU hQ hUZ hKU₁
   have hinvY : A6Mod.Inv (repA6 e hKZ hKU hQ hUZ) (modSub Z U Yg) :=
@@ -468,9 +462,9 @@ theorem relIndex_normalizer_eq_two (T U₁ U₂ : Subgroup G) (hne : U₁ ≠ U�
     rw [Subgroup.mem_subgroupOf, MulAction.mem_stabilizer_iff, hsmul]
     constructor
     · intro h
-      exact conjSub_eq_of_mem_normalizer h.2
+      exact SzVB.OddAux.conjSub_eq_of_mem_normalizer' h.2
     · intro h
-      exact ⟨t.2, mem_normalizer_of_conjSub_eq h⟩
+      exact ⟨t.2, SBc13.mem_normalizer_of_conjSub_eq_self h⟩
   have horb : MulAction.orbit ↥T U₁ = {U₁, U₂} := by
     ext X
     constructor
@@ -513,8 +507,8 @@ theorem conjSub_hyps {Z U U₁ K : Subgroup G} {t : G} (htZ : t ∈ Subgroup.nor
     (hZU₁ : Z ≤ U₁) (hU₁U : U₁ ≤ U) (hKU₁ : K ≤ Subgroup.normalizer (U₁ : Set G)) :
     Z ≤ conjSub t U₁ ∧ conjSub t U₁ ≤ U ∧ K ≤ Subgroup.normalizer (conjSub t U₁ : Set G) ∧
       Z.relIndex (conjSub t U₁) = Z.relIndex U₁ := by
-  have hZ : conjSub t Z = Z := conjSub_eq_of_mem_normalizer htZ
-  have hU : conjSub t U = U := conjSub_eq_of_mem_normalizer htU
+  have hZ : conjSub t Z = Z := SzVB.OddAux.conjSub_eq_of_mem_normalizer' htZ
+  have hU : conjSub t U = U := SzVB.OddAux.conjSub_eq_of_mem_normalizer' htU
   refine ⟨?_, ?_, le_normalizer_conjSub htK hKU₁, ?_⟩
   · calc Z = conjSub t Z := hZ.symm
       _ ≤ conjSub t U₁ := conjSub_mono t hZU₁
@@ -531,8 +525,8 @@ theorem conjSub_commutator_sup_eq {Z U K : Subgroup G} {t : G}
     (htZ : t ∈ Subgroup.normalizer (Z : Set G)) (htU : t ∈ Subgroup.normalizer (U : Set G))
     (htK : t ∈ Subgroup.normalizer (K : Set G)) :
     conjSub t (⁅U, K⁆ ⊔ Z) = ⁅U, K⁆ ⊔ Z := by
-  rw [conjSub_sup, ← conjSub_commutator, conjSub_eq_of_mem_normalizer htU,
-    conjSub_eq_of_mem_normalizer htK, conjSub_eq_of_mem_normalizer htZ]
+  rw [conjSub_sup, ← conjSub_commutator, SzVB.OddAux.conjSub_eq_of_mem_normalizer' htU,
+    SzVB.OddAux.conjSub_eq_of_mem_normalizer' htK, SzVB.OddAux.conjSub_eq_of_mem_normalizer' htZ]
 
 end Final
 
@@ -578,7 +572,7 @@ theorem a6Index_proof : A6Index := by
       p * w * p⁻¹ * w⁻¹ ∈ quasithinOmegaOneCenter T := fun p hp w hw =>
     S.comm_mem_Z hG hw (hQK hp)
   have hKU₁ : K ≤ Subgroup.normalizer (U₁ : Set G) := S.le_normalizer_U₁_of_decomp hK hdec
-  have hab₁ : IsElemAbelian 2 U₁ := isElemAbelian_two_of_le hUab hU₁U
+  have hab₁ : IsElemAbelian 2 U₁ := OddStandard.SmallF3.HarrisU33.S4A.pt_elem_of_le hUab hU₁U
   obtain ⟨hgen, hZ16⟩ : ⁅U₁, K⁆ ⊔ quasithinOmegaOneCenter T = U₁ ∧
       ((quasithinOmegaOneCenter T).relIndex U₁ = 16 ∨
         (quasithinOmegaOneCenter T).relIndex U₁ = 32) := by

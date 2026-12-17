@@ -17,22 +17,6 @@ open CFSG CFSG.Assembly CFSG.Blueprint CFSG.Blueprint.Chevalley CFSG.LieType.Che
 
 attribute [-instance] instAddCommGroupOfIsSimpleAddGroupOfIsNilpotent
 
-private theorem tw3m_congr_conj {S T : Type} [Group S] [Group T] (e : S ≃* T) (s : S) :
-    MulAut.congr e (MulAut.conj s) = MulAut.conj (e s) := by
-  ext x
-  simp [MulAut.congr_apply, MulAut.conj_apply]
-
-private theorem tw3m_not_three_dvd_add_one {n : ℕ} (h3 : 3 ∣ 2 ^ n - 1) :
-    ¬ 3 ∣ 2 ^ n + 1 := by
-  intro h
-  have hsub : (2 ^ n + 1) - (2 ^ n - 1) = 2 := by
-    have := Nat.one_le_two_pow (n := n)
-    omega
-  have hd : 3 ∣ 2 := by
-    have := Nat.dvd_sub h h3
-    rwa [hsub] at this
-  norm_num at hd
-
 private def tw3m_ModelAt
     (n : ℕ) (R : Type) [Group R] (I : Set (MulAut R)) : Prop :=
   ∀ (L' : Type) [Group L'] [Finite L'] (ψ₀ : L' →* R) (A : Subgroup (MulAut L')),
@@ -144,7 +128,7 @@ private theorem tw3m_model_of_innerDiag
         GGTorusLift 3 4 R ∧ tw3m_ModelAt n R I) := by
     intro lab hlab hlabeq
     subst hlabeq
-    refine nbrC_labelAll_guard ?_
+    refine tm_labelAll_guard ?_
     have h1 : LargeEvenLabelAll (⟨.twE6, 0, n⟩ : LargeEvenLabel)
         (fun R _ _ _ => GGTorusLift 3 4 R) :=
       largeEvenLabelAll_torusLift_twE6Dvd Nat.prime_three (by norm_num) hlab ⟨rfl, h3⟩
@@ -273,7 +257,7 @@ private theorem tw3m_map_conj_map
       (E0.map φ.toMonoidHom).map (MulAut.conj : R2 →* MulAut R2) := by
   have hmm : (MulAut.congr φ).toMonoidHom.comp (MulAut.conj : R1 →* MulAut R1) =
       (MulAut.conj : R2 →* MulAut R2).comp φ.toMonoidHom :=
-    MonoidHom.ext fun x => tw3m_congr_conj φ x
+    MonoidHom.ext fun x => congr_conj' φ x
   rw [Subgroup.map_map, hmm, Subgroup.map_map]
 
 private theorem tw3m_congr_map_conj
@@ -316,7 +300,7 @@ private theorem tw3m_congr_assemble
     MonoidHom.ext fun _ => rfl
   rw [hcomp, hhom, ← Subgroup.map_map, h1, Subgroup.map_map, ← h2, Subgroup.map_map]
   exact congrArg (fun h => E.map h)
-    (MonoidHom.ext fun x => tw3m_congr_conj (MulAut.conj c⁻¹) x)
+    (MonoidHom.ext fun x => congr_conj' (MulAut.conj c⁻¹) x)
 
 theorem ggTwE6Split_model_K_three
     (hRig : GGLabelRigidInput) {G : Type} [Group G] [Finite G]

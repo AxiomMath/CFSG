@@ -3,6 +3,10 @@ module
 public import CFSG.LocalAnalysis.QuasithinUnique.Ch1.L239ListedInputs
 public import CFSG.LocalAnalysis.QuasithinUnique.Ch1.L239InspM23Check
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.X1M23
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating.KleinFour
+import CFSG.Shared.LocalAnalysis.QuasithinUnique.Ch1.L239InspM23Data
 
 public section
 
@@ -15,7 +19,7 @@ open MulAction CFSG.Blueprint CFSG.Sporadic.Mathieu CFSG.Sporadic.Schreier
 namespace M23Insp
 
 theorem hgens : Subgroup.closure {g | g ∈ data.gens} = ⊤ := by
-  have h := closure_pair_eq_top m23_eq_closure m23GenA.2 m23GenB.2
+  have h := closure_pair_top m23_eq_closure m23GenA.2 m23GenB.2
   have hg : data.gens = [m23GenA, m23GenB] := rfl
   have : {g | g ∈ data.gens} = ({m23GenA, m23GenB} : Set ↥NativeSporadic.M23) := by
     rw [hg]
@@ -42,16 +46,6 @@ theorem hAut
   have := congrArg Subtype.val (hs x)
   simpa using this
 
-theorem alt7_not_pgroup : ¬ IsPGroup 2 (alternatingGroup (Fin 7)) := by
-  intro h
-  obtain ⟨k, hk⟩ := (IsPGroup.iff_card).1 h
-  rw [card_alt_seven] at hk
-  have hk12 : k < 12 := by
-    by_contra hcon
-    have : 2 ^ 12 ≤ 2 ^ k := Nat.pow_le_pow_right (by norm_num) (not_lt.1 hcon)
-    omega
-  interval_cases k <;> omega
-
 end M23Insp
 
 theorem l239M23Parabolic
@@ -60,7 +54,7 @@ theorem l239M23Parabolic
   obtain ⟨φ⟩ := hL
   let e : ↥L ≃* ↥NativeSporadic.M23 := φ
   exact M23Insp.data.parabolic M23Insp.valid M23Insp.hgens M23Insp.hcard M23Insp.hAut
-    (alternatingGroup.isSimpleGroup (by simp)) M23Insp.alt7_not_pgroup (Or.inr card_alt_seven) e hRN
+    (alternatingGroup.isSimpleGroup (by simp)) alt7_not_pgroup (Or.inr card_alt7) e hRN
     hS
 
 end CFSG.QuasithinUnique.Vol2Native.L239

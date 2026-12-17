@@ -189,7 +189,7 @@ theorem twistedLine_iform_rho (hrel : ∀ δ, IsRoot Tag.E6 δ → S.ρ (S.ρ δ
   have hργ : IsRoot Tag.E6 (S.ρ γ) := (S.frob.isRoot_iff γ).2 hγ
   have h1 := S.frob.iform_eq γ (S.ρ γ)
   rw [hrel γ hγ, iform_sub_right,
-    CFSG.LieType.Chevalley.EvenOddRadical.iform_self_eq_two (Or.inr (Or.inl rfl)) hργ,
+    Dickson.Sec6.I1431.excOth_iform_self (Or.inr (Or.inl rfl)) hργ,
     iform_comm (S.ρ γ) γ] at h1
   omega
 
@@ -200,11 +200,11 @@ theorem twistedLine_hex_frame (hrel : ∀ δ, IsRoot Tag.E6 δ → S.ρ (S.ρ δ
   have hργ : IsRoot Tag.E6 (S.ρ γ) := (S.frob.isRoot_iff γ).2 hγ
   have hip := twistedLine_iform_rho S hrel hγ
   have hγγ :=
-    CFSG.LieType.Chevalley.EvenOddRadical.iform_self_eq_two (Or.inr (Or.inl rfl)) hγ
+    Dickson.Sec6.I1431.excOth_iform_self (Or.inr (Or.inl rfl)) hγ
   have hne1 : γ ≠ -S.ρ γ := by
     intro h0
     have h2 : iform γ (-S.ρ γ) = iform γ γ := by rw [← h0]
-    rw [iform_neg_right, hip, hγγ] at h2
+    rw [iform_neg_snd, hip, hγγ] at h2
     omega
   have hne2 : γ ≠ -(-S.ρ γ) := by
     rw [neg_neg]
@@ -216,7 +216,7 @@ theorem twistedLine_hex_frame (hrel : ∀ δ, IsRoot Tag.E6 δ → S.ρ (S.ρ δ
   have he2 : IsRoot Tag.E6 (Pi.single 2 1 : Fin Tag.E6.rank → ℤ) := IsRoot.basis 2
   obtain ⟨w, hw0, hw2⟩ := LangTorus.PairFrame.exists_weyl_pair_iform
     LangTorus.PairFrame.pairInjective_E6 he0 he2 hγ (IsRoot.neg hργ) (by decide) (by decide)
-    hne1 hne2 (by rw [iform_neg_right, hip]; decide)
+    hne1 hne2 (by rw [iform_neg_snd, hip]; decide)
   have hfr := (e6_base_frame (L := L)).transport w
   refine ⟨_, _, IsSLFrame.of_isA2Frame hfr, hfr.injective, ?_, ?_⟩
   · show w • _ = γ

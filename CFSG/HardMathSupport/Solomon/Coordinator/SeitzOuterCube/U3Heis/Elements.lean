@@ -2,6 +2,7 @@ module
 
 public import CFSG.HardMathSupport.Solomon.Coordinator.SeitzOuterCube.U3Heis.Cube
 public import CFSG.HardMathSupport.Solomon.Coordinator.SeitzOuterCube.U3Heis.Matrices
+import CFSG.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
 
 public section
 
@@ -104,12 +105,6 @@ theorem monomGL_one_val : ((monomGL F 1 : GL (Fin 3) F) : Matrix (Fin 3) (Fin 3)
   ext i j
   fin_cases i <;> fin_cases j <;> simp [monomGL, permP]
 
-theorem coe_scalar_mul (c : Fˣ) (g : GL (Fin 3) F) :
-    ((Matrix.GeneralLinearGroup.scalar (Fin 3) c * g : GL (Fin 3) F) : Matrix (Fin 3) (Fin 3) F) =
-      (c : F) • ((g : GL (Fin 3) F) : Matrix (Fin 3) (Fin 3) F) := by
-  rw [Units.val_mul, Matrix.GeneralLinearGroup.coe_scalar, smul_eq_diagonal_mul]
-  rfl
-
 section Members
 
 variable [Finite F] {σ : F ≃+* F} {ω : Fˣ} {D X : unitaryIsom3 h}
@@ -122,7 +117,7 @@ theorem psuField_mk_of' {g : unitarySU ℓ f F 3} {c : Fˣ} (hc3 : c ^ 3 = 1)
     psuField h σ (g : unitaryPSU h 3) = g := by
   refine psuField_mk_of hc3 hcn ?_
   apply Units.ext
-  rw [coe_glAut, coe_scalar_mul, hgσ]
+  rw [coe_glAut, coe_scalar_mul_U3Three, hgσ]
 
 theorem mem_liftU_of_fU_cX (hh : HeisHypU h σ 1 ω D X) {g : unitarySU ℓ f F 3} {c : Fˣ}
     (hc3 : c ^ 3 = 1) (hcn : h.bar (c : F) * c = 1)

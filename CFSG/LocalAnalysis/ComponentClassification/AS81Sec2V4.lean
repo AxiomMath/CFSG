@@ -3,6 +3,7 @@ module
 public import Mathlib.GroupTheory.GroupAction.MultipleTransitivity
 public import Mathlib.Algebra.GroupWithZero.Action.Pi
 public import Mathlib.Data.Rat.Floor
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
 
 public section
 
@@ -79,11 +80,6 @@ theorem exists_apply_eq {i j a b : Fin 5} (hij : i ≠ j) (hab : a ≠ b) :
   · exact congrArg (fun e : Fin 2 ↪ Fin 5 => e 0) hσ
   · exact congrArg (fun e : Fin 2 ↪ Fin 5 => e 1) hσ
 
-theorem exists_apply_eq' (i a : Fin 5) : ∃ σ ∈ alternatingGroup (Fin 5), σ i = a := by
-  obtain ⟨σ, hσ, h, -⟩ := exists_apply_eq (i := i) (j := i + 1) (a := a) (b := a + 1)
-    (by revert i; decide) (by revert a; decide)
-  exact ⟨σ, hσ, h⟩
-
 @[expose] def pair (i j : Fin 5) : Fin 5 → ZMod 2 := Pi.single i 1 + Pi.single j 1
 
 theorem act_pair (σ : Perm (Fin 5)) (i j : Fin 5) : act σ (pair i j) = pair (σ i) (σ j) := by
@@ -122,7 +118,7 @@ theorem mem_of_invariant {N : AddSubgroup (Fin 5 → ZMod 2)}
   obtain ⟨i, j, hij, hp⟩ : ∃ i j, i ≠ j ∧ pair i j ∈ N := by
     rcases even_cases v hve hv0 with ⟨i, j, hij, rfl⟩ | ⟨m, rfl⟩
     · exact ⟨i, j, hij, hv⟩
-    · obtain ⟨σ, hσ, hσm⟩ := exists_apply_eq' m (m + 1)
+    · obtain ⟨σ, hσ, hσm⟩ := exists_alt_apply m (m + 1)
       refine ⟨m, m + 1, ne_add_one m, ?_⟩
       have h := N.add_mem hv (hN σ hσ _ hv)
       rw [act_add, act_one', act_single, hσm] at h
@@ -477,10 +473,6 @@ theorem eq_q₀ {q : (Fin 5 → ZMod 2) → ZMod 2}
       simp at hab
     · exact h
   rw [hq u hu, hα, one_mul]
-
-theorem card_alternatingGroup_five : Nat.card (alternatingGroup (Fin 5)) = 60 := by
-  rw [nat_card_alternatingGroup, Nat.card_eq_fintype_card, Fintype.card_fin]
-  decide
 
 theorem card_mul_card_le_of_inf_eq_bot
     {N₁ N₂ : AddSubgroup ((Fin 5 → ZMod 2) × (Fin 5 → ZMod 2))}

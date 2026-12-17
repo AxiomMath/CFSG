@@ -110,15 +110,13 @@ theorem inv_parts {T : ℕ → ℕ} {j : ℕ} (h : hjInvOK T j = true) :
   rw [hjInvOK.eq_1, bAnd_iff] at h
   exact h
 
-theorem szOK8330 : szOK 8330 14 = true := by decide +kernel
-
 theorem good_neg {z : ℤ} {j : ℕ} (hz : good z) (hinv : hjInvOK HeJT j = true)
     (h1 : hjIdx z = Nat.mul 2 j) (h2 : hjIdx (-z) = Nat.add (Nat.mul 2 j) 1) : good (-z) := by
   obtain ⟨p1, p2⟩ := inv_parts hinv
   unfold good at hz ⊢
   rw [h1] at hz
   rw [h2, V_neg]
-  exact rep_inv_of_permOK szOK8330 hz.1 p1 p2
+  exact rep_inv_of_permOK KernelHeLoc.Seven.dihSz hz.1 p1 p2
 
 theorem good_of_sub {S : List ℤ} (hS : ∀ z ∈ S, good z) {L : List ℤ}
     (h : L.all (fun z => decide (z ∈ S)) = true) : ∀ z ∈ L, good z := fun z hz => by
@@ -130,7 +128,7 @@ theorem good_tab {j : ℕ} {r : ℕ} (hj : hjTabOK HeJT j = true) (hr : hjKeep.g
     good (r : ℤ) := by
   rw [hjTabOK.eq_1, hr] at hj
   have e := Nat.eq_of_beq_eq_true hj
-  obtain ⟨h1, h2⟩ := wzK_rep (V := V) szOK8330 (hjD r) hall
+  obtain ⟨h1, h2⟩ := wzK_rep (V := V) KernelHeLoc.Seven.dihSz (hjD r) hall
   have hp : ((hjD r).map V).prod = V r := by
     rw [hjD]
     exact slpR_prod V_neg V_zero V_reg 400 r h3
@@ -150,7 +148,7 @@ theorem good_gen0 : good 1 ∧ good (-1) := by
     have e0 : hjIdx 1 = 0 := by decide
     rw [Nat.eq_of_beq_eq_true hg.1] at p1'
     rw [e0, Nat.eq_of_beq_eq_true hg.1, ← heGen_eq (k := 0) (by norm_num), V_1]
-    exact ⟨rep_heGen (by norm_num), pp_of_permOK szOK8330 p1'⟩
+    exact ⟨rep_heGen (by norm_num), pp_of_permOK KernelHeLoc.Seven.dihSz p1'⟩
   exact ⟨g1, good_neg g1 ch22226i_0 (by decide) (by decide)⟩
 
 theorem good_gen1 : good 2 ∧ good (-2) := by
@@ -163,7 +161,7 @@ theorem good_gen1 : good 2 ∧ good (-2) := by
     have e0 : hjIdx 2 = 2 := by decide
     rw [Nat.eq_of_beq_eq_true hg.2] at p1'
     rw [e0, Nat.eq_of_beq_eq_true hg.2, ← heGen_eq (k := 1) (by norm_num), V_2]
-    exact ⟨rep_heGen (by norm_num), pp_of_permOK szOK8330 p1'⟩
+    exact ⟨rep_heGen (by norm_num), pp_of_permOK KernelHeLoc.Seven.dihSz p1'⟩
   exact ⟨g1, good_neg g1 ch22226i_1 (by decide) (by decide)⟩
 
 @[expose] def goodL : List ℤ :=
@@ -369,28 +367,28 @@ theorem label_of {l : ℕ × ℕ × ℕ × ℤ} (hc : hjLabK HeJT l = true)
   have h1 : ∀ z ∈ (hjLabW l).1, z ∈ goodL := mem_app hx (lit_mem (by decide))
   have h2 : ∀ z ∈ (hjLabW l).2, z ∈ goodL := by
     intro z hz
-    simp only [hjLabW, List.mem_cons, List.mem_append] at hz
+    simp -implicitDefEqProofs only [hjLabW, List.mem_cons, List.mem_append] at hz
     rcases hz with rfl | ((hz | hz) | hz) | hz
     · decide
     · exact cw_mem _ z hz
     · split_ifs at hz
       · exact cw_mem _ z hz
-      · simp at hz
+      · simp -implicitDefEqProofs at hz
     · split_ifs at hz
-      · simp only [List.mem_singleton] at hz
+      · simp -implicitDefEqProofs only [List.mem_singleton] at hz
         rw [hz]
         decide
-      · simp at hz
+      · simp -implicitDefEqProofs at hz
     · exact hx z hz
   have e := eqB_sound hc h1 h2
   have e1 : ((hjLabW l).1.map V).prod = V l.2.2.2 * V 1 := by
-    simp only [hjLabW, List.map_append, List.prod_append, hjX_prod, List.map_cons, List.map_nil,
+    simp -implicitDefEqProofs only [hjLabW, List.map_append, List.prod_append, hjX_prod, List.map_cons, List.map_nil,
       List.prod_cons, List.prod_nil, mul_one]
   have e2 : ((hjLabW l).2.map V).prod = V 1 * (((hjCw (tw l.1)).map V).prod *
       (if l.2.1 = 1 then Z1 else 1) * (if l.2.2.1 = 1 then V 1 else 1)) * V l.2.2.2 := by
-    simp only [hjLabW, List.map_append, List.prod_append, hjX_prod, List.map_cons,
+    simp -implicitDefEqProofs only [hjLabW, List.map_append, List.prod_append, hjX_prod, List.map_cons,
       List.prod_cons, Z1]
-    split_ifs <;> simp [mul_assoc]
+    split_ifs <;> simp -implicitDefEqProofs [mul_assoc]
   rw [e1, e2] at e
   have pR := pRep_V l.2.2.2
   unfold hjLabelOK
@@ -412,32 +410,32 @@ theorem hjFusOK_true : hjFusOK = true := by
   have hcomm := ch22226_comm
   have hz := ch22226_z
   have hne := ch22226_ne
-  simp only [Bool.and_eq_true] at hcomm hz hne
+  simp -implicitDefEqProofs only [Bool.and_eq_true] at hcomm hz hne
   have gA : (250 : ℤ) ∈ goodL := by decide
   have gB : (277 : ℤ) ∈ goodL := by decide
   have gG : (32 : ℤ) ∈ goodL := by decide
   have g1 : (1 : ℤ) ∈ goodL := by decide
   have hZ2 : ((hjCw zTwo).map V).prod = V 1 := by
-    simpa using eqB_sound hz.1 (cw_mem _) (lit_mem (by decide))
+    simpa -implicitDefEqProofs using eqB_sound hz.1 (cw_mem _) (lit_mem (by decide))
   have hZ1 : Z1 * Z1 = 1 := by
-    have := eqB_sound hz.2 (mem_app (cw_mem _) (cw_mem _)) (by simp)
-    simpa [Z1] using this
+    have := eqB_sound hz.2 (mem_app (cw_mem _) (cw_mem _)) (by simp -implicitDefEqProofs)
+    simpa -implicitDefEqProofs [Z1] using this
   have n1 : Z1 ≠ 1 := by
-    have := neAt_sound (by norm_num) hne.1.1.1 (cw_mem _) (by simp)
-    simpa [Z1] using this
+    have := neAt_sound (by norm_num) hne.1.1.1 (cw_mem _) (by simp -implicitDefEqProofs)
+    simpa -implicitDefEqProofs [Z1] using this
   have n2 : Z1 ≠ V 1 := by
     have := neAt_sound (by norm_num) hne.1.1.2 (cw_mem _) (lit_mem (by decide))
-    simpa [Z1] using this
+    simpa -implicitDefEqProofs [Z1] using this
   have n3 : V 250 * V 277 ≠ V 277 * V 250 := by
     have := neAt_sound (by norm_num) hne.1.2 (lit_mem (by decide)) (lit_mem (by decide))
-    simpa using this
+    simpa -implicitDefEqProofs using this
   have n4 : V 32 * Z1 ≠ Z1 * V 32 := by
     have := neAt_sound (by norm_num) hne.2
       (fun z hz => (List.mem_cons.1 hz).elim (fun e => e ▸ gG) (cw_mem _ z))
       (mem_app (cw_mem _) (lit_mem (by decide)))
-    simpa [Z1, List.prod_append] using this
+    simpa -implicitDefEqProofs [Z1, List.prod_append] using this
   unfold hjFusOK
-  simp only [Bool.and_eq_true, Bool.not_eq_true', List.all_eq_true]
+  simp -implicitDefEqProofs only [Bool.and_eq_true, Bool.not_eq_true', List.all_eq_true]
   refine ⟨⟨⟨⟨⟨⟨⟨⟨⟨⟨?_, ?_⟩, rels_true⟩, ?_⟩, ?_⟩, ?_⟩, ?_⟩, ?_⟩, ?_⟩, ?_⟩, fun l hl => label_true hl⟩
   · exact comm_true pRep_A.1 rep_t (pair_eq hcomm.1.1 gA g1)
   · exact comm_true pRep_B.1 rep_t (pair_eq hcomm.1.2 gB g1)

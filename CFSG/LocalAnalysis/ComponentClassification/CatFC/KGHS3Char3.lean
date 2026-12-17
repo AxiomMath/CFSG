@@ -8,12 +8,6 @@ namespace CFSG.ComponentClassification.CatFC.KGHS3
 
 open CFSG.Open CFSG.EvenSmallLie.CatalogOrders
 
-theorem lieMin_le_of_admissible {t : StatedLieTag} {n p f : ℕ}
-    (h : StatedLieAdmissible t n p f) : lieMin t ≤ n := by
-  obtain ⟨-, -, h⟩ := h
-  cases t <;> simp only [lieMin] at h ⊢ <;>
-    first | omega
-
 theorem lieOrd_lt_hs_of_char_three {t : StatedLieTag} {n f : ℕ}
     (hadm : StatedLieAdmissible t n 3 f) (hmin : lieMin t ≤ n)
     (h3 : (lieOrd t n (3 ^ f)).factorization 3 ≤ 4) (hne : lieOrd t n (3 ^ f) ≠ 0) :

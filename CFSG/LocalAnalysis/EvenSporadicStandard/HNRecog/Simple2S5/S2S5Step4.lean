@@ -3,21 +3,13 @@ module
 public import Mathlib.Data.Set.Card
 public import Mathlib.GroupTheory.Coset.Card
 public import Mathlib.GroupTheory.GroupAction.Quotient
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
 namespace CFSG.EvenSporadicStandard.HNRecog.Simple2S5
 
 open scoped Pointwise
-
-private lemma natCard_subgroupOf_inf {G : Type*} [Group G] (Y O : Subgroup G) :
-    Nat.card ↥(O.subgroupOf Y) = Nat.card ↥(Y ⊓ O) := by
-  refine Nat.card_congr ?_
-  exact
-    { toFun := fun x => ⟨x.1.1, ⟨x.1.2, x.2⟩⟩
-      invFun := fun y => ⟨⟨y.1, y.2.1⟩, y.2.2⟩
-      left_inv := fun x => Subtype.ext (Subtype.ext rfl)
-      right_inv := fun y => Subtype.ext rfl }
 
 theorem exists_mul_of_card {G : Type*} [Group G] [Finite G] {C Y O : Subgroup G} (hYC : Y ≤ C)
     (hOC : O ≤ C) (hcard : Nat.card ↥C * Nat.card ↥(Y ⊓ O) ≤ Nat.card ↥Y * Nat.card ↥O) :
@@ -37,7 +29,7 @@ theorem exists_mul_of_card {G : Type*} [Group G] [Finite G] {C Y O : Subgroup G}
     rw [← MulAction.stabilizer_subgroupOf Y (((1 : G) : G ⧸ O)), MulAction.stabilizer_quotient O]
   have hstabcard : Nat.card ↥(MulAction.stabilizer ↥Y (((1 : G) : G ⧸ O))) =
       Nat.card ↥(Y ⊓ O) := by
-    rw [hstab, natCard_subgroupOf_inf]
+    rw [hstab, card_subgroupOf_eq_inf]
   have hcardimg : Nat.card ↥(((Y : Set G).image (QuotientGroup.mk : G → G ⧸ O)) : Set (G ⧸ O)) =
       Nat.card ↥(MulAction.orbit ↥Y (((1 : G) : G ⧸ O))) := by
     rw [himg]

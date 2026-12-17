@@ -1,6 +1,12 @@
 module
 
 public import CFSG.LocalAnalysis.ABGTheoremB.V4Hall
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Pointwise
+import CFSG.Shared.Mathlib.FieldTheory.Normal.Defs_7
+import CFSG.Shared.Mathlib.GroupTheory.Index_6
 
 public section
 
@@ -19,14 +25,6 @@ theorem pCoreIn_eq_self_of_isPGroup {p : ℕ} {X : Subgroup G} (hX : IsPGroup p 
     exact hX.of_equiv Subgroup.topEquiv.symm
   rw [pCoreIn, htop, ← MonoidHom.range_eq_map, Subgroup.range_subtype]
 
-omit [Finite G] in
-theorem commutator_le_of_le_normalizer {R T : Subgroup G}
-    (hTR : T ≤ Subgroup.normalizer (R : Set G)) : ⁅R, T⁆ ≤ R := by
-  rw [Subgroup.commutator_le]
-  intro r hr t ht
-  rw [commutatorElement_def, show r * t * r⁻¹ * t⁻¹ = r * (t * r⁻¹ * t⁻¹) by group]
-  exact R.mul_mem hr ((Subgroup.mem_normalizer_iff.mp (hTR ht) r⁻¹).mp (R.inv_mem hr))
-
 theorem lemmaV45 (hσ : σ.IsValid) (hII : σ.ChapterIIFacts) (hJ : σ.IsV21Layer J)
     (h31 : LemmaV31Input σ J) (hN' : CommutatorInput σ) (h42 : LemmaII42Input σ J)
     (h46 : LemmaII46Input σ J) (h49 : LemmaII49Input σ J)
@@ -42,14 +40,14 @@ theorem lemmaV45 (hσ : σ.IsValid) (hII : σ.ChapterIIFacts) (hJ : σ.IsV21Laye
     rcases hprimes 2 Nat.prime_two h2 with h | h
     · exact hσ.p_ne_two h.symm
     · exact (Nat.not_even_iff_odd.mpr hWodd) (even_iff_two_dvd.mpr h)
-  have hD2 : IsPGroup 2 σ.D := isPGroup_D
+  have hD2 : IsPGroup 2 σ.D := DataConstruction.isPGroup_D
   obtain ⟨R, hR, hDR⟩ := exists_isSylowOf_normalized_of_odd hσ.p_prime hD2 hDX hXodd
   have hTD := σ.T_le_D hσ
   have hTX : σ.T ≤ Subgroup.normalizer (X : Set G) := hTD.trans hDX
   have hTR : σ.T ≤ Subgroup.normalizer (R : Set G) := hTD.trans hDR
   have hRodd : Odd (Nat.card R) := odd_card_of_le hR.le hXodd
   have hXWodd : Odd (Nat.card (X ⊔ W : Subgroup G)) :=
-    odd_card_sup_of_le_normalizer_of_odd hWX hXodd hWodd
+    ZStar.TransferReduction.odd_card_sup_of_le_normalizer hWX hXodd hWodd
   have hYWodd : ∀ {Y : Subgroup G}, Y ≤ X → Odd (Nat.card (Y ⊔ W : Subgroup G)) :=
     fun {Y} hYX => odd_card_of_le (sup_le (hYX.trans le_sup_left) le_sup_right) hXWodd
   have hRT : ⁅R, σ.T⁆ ≤ pCoreIn σ.p X := by
@@ -93,7 +91,7 @@ theorem lemmaV45 (hσ : σ.IsValid) (hII : σ.ChapterIIFacts) (hJ : σ.IsV21Laye
       · rw [sup_bot_eq]
         show ⁅R, σ.T⁆ ≤ pCoreIn σ.p R
         rw [pCoreIn_eq_self_of_isPGroup hR.isPGroup]
-        exact commutator_le_of_le_normalizer hTR
+        exact commutator_le_left_of_le_normalizer hTR
   have hYN : ∀ q : ℕ, q.Prime → q ≠ σ.p → ∀ Y : Subgroup G, IsSylowOf q Y X →
       σ.D ≤ Subgroup.normalizer (Y : Set G) → Y ≤ σ.N := by
     intro q hq hqp Y hY hDY
@@ -118,7 +116,7 @@ theorem lemmaV45 (hσ : σ.IsValid) (hII : σ.ChapterIIFacts) (hJ : σ.IsV21Laye
       exact ⟨Y, hY, (le_inf hY.le (hYN q hq hqp Y hY hDY)).trans le_sup_right⟩
   set Opx := pCoreIn σ.p X with hOpx
   have hXOpx : X ≤ Subgroup.normalizer (Opx : Set G) :=
-    DataConstruction.le_normalizer_pCoreIn σ.p X
+    Conjugacy.le_normalizer_pCoreIn σ.p X
   have hRC : R ≤ Opx ⊔ (X ⊓ σ.C) := by
     intro ρ hρ
     have hρ' : ρ ∈ (R : Set G) := hρ
@@ -150,7 +148,7 @@ theorem lemmaV45 (hσ : σ.IsValid) (hII : σ.ChapterIIFacts) (hJ : σ.IsV21Laye
       (le_inf hWX (hWN.trans Subgroup.le_normalizer)).trans
         Subgroup.inf_normalizer_le_normalizer_inf
     have hY₁odd : Odd (Nat.card (W ⊔ (X ⊓ σ.N) : Subgroup G)) := by
-      have := odd_card_sup_of_le_normalizer_of_odd hWXN (odd_card_of_le inf_le_left hXodd) hWodd
+      have := ZStar.TransferReduction.odd_card_sup_of_le_normalizer hWXN (odd_card_of_le inf_le_left hXodd) hWodd
       rwa [sup_comm] at this
     have hDY₁ : σ.D ≤ Subgroup.normalizer ((W ⊔ (X ⊓ σ.N) : Subgroup G) : Set G) := by
       refine (le_inf hW.2.1 ?_).trans (normalizer_inf_normalizer_le_normalizer_sup _ _)
@@ -169,14 +167,14 @@ theorem lemmaV45 (hσ : σ.IsValid) (hII : σ.ChapterIIFacts) (hJ : σ.IsV21Laye
       · exact inf_le_left.trans le_sup_right
       · exact (le_inf inf_le_right (inf_le_left.trans (pCoreIn_le σ.p σ.N))).trans le_sup_right
     · intro u hu
-      obtain ⟨w, hw, v, hv, rfl⟩ := (mem_sup_iff_of_le_normalizer hWOp).mp hu.1
+      obtain ⟨w, hw, v, hv, rfl⟩ := (mem_sup_iff_mul_of_le_normalizer hWOp).mp hu.1
       have hvWX : v ∈ W ⊔ X := by
         have : v = w⁻¹ * (w * v) := by group
         rw [this]
         exact (W ⊔ X).mul_mem (Subgroup.mem_sup_left (W.inv_mem hw))
           ((sup_le_sup_left inf_le_left W) hu.2)
-      obtain ⟨w', hw', x, hx, hwx⟩ := (mem_sup_iff_of_le_normalizer hWX).mp hvWX
-      obtain ⟨a, ha⟩ := (DataConstruction.isPGroup_pCoreIn σ.p σ.N) ⟨v, hv⟩
+      obtain ⟨w', hw', x, hx, hwx⟩ := (mem_sup_iff_mul_of_le_normalizer hWX).mp hvWX
+      obtain ⟨a, ha⟩ := (Conjugacy.isPGroup_pCoreIn σ.p σ.N) ⟨v, hv⟩
       have hva : v ^ σ.p ^ a = 1 := by simpa using congrArg Subtype.val ha
       have hx' : w' * x * w'⁻¹ ∈ X := (Subgroup.mem_normalizer_iff.mp (hWX hw') x).mp hx
       obtain ⟨m', hm', hpow⟩ := exists_pow_mul_eq (hWX hw') hx' (σ.p ^ a)
@@ -190,7 +188,7 @@ theorem lemmaV45 (hσ : σ.IsValid) (hII : σ.ChapterIIFacts) (hJ : σ.IsV21Laye
       have hvX : v ∈ X := by rw [← hwx]; exact X.mul_mem hw'X hx
       rw [sup_comm]
       exact Subgroup.mul_mem_sup hw ⟨hv, hvX⟩
-  have hP₁p : IsPGroup σ.p P₁ := (DataConstruction.isPGroup_pCoreIn σ.p σ.N).to_le inf_le_left
+  have hP₁p : IsPGroup σ.p P₁ := (Conjugacy.isPGroup_pCoreIn σ.p σ.N).to_le inf_le_left
   have hBwodd : Odd (Nat.card (P₁ ⊔ W : Subgroup G)) :=
     odd_card_of_le (sup_le (inf_le_right.trans le_sup_left) le_sup_right) hXWodd
   have hXNBw : X ⊓ σ.N ≤ Subgroup.normalizer ((P₁ ⊔ W : Subgroup G) : Set G) := by
@@ -201,15 +199,15 @@ theorem lemmaV45 (hσ : σ.IsValid) (hII : σ.ChapterIIFacts) (hJ : σ.IsV21Laye
     set Q : Subgroup G := Opx ⊔ P₁ with hQ
     have hP₁X : P₁ ≤ Subgroup.normalizer (Opx : Set G) := inf_le_right.trans hXOpx
     have hQp : IsPGroup σ.p Q :=
-      IsPGroup.to_sup_of_normal_left' (DataConstruction.isPGroup_pCoreIn σ.p X) hP₁p hP₁X
+      IsPGroup.to_sup_of_normal_left' (Conjugacy.isPGroup_pCoreIn σ.p X) hP₁p hP₁X
     have hQX : Q ≤ X := sup_le (pCoreIn_le σ.p X) inf_le_right
     have hXQ : X ≤ Subgroup.normalizer (Q : Set G) := by
       rw [hXN]
       refine sup_le ?_ ?_
       · intro a ha
-        apply DataConstruction.mem_normalizer_of_conj_mem
+        apply od_mem_normalizer_of_conj_subset
         intro g hg
-        obtain ⟨o, ho, v, hv, rfl⟩ := (mem_sup_iff_of_le_normalizer' hP₁X).mp hg
+        obtain ⟨o, ho, v, hv, rfl⟩ := (mem_sup_of_le_normalizer_he_kz hP₁X).mp hg
         have hvX : v ∈ X := hv.2
         have h1 : a * o * a⁻¹ ∈ Opx := Opx.mul_mem (Opx.mul_mem ha ho) (Opx.inv_mem ha)
         have h2 : a * v * a⁻¹ * v⁻¹ ∈ Opx := by
@@ -224,7 +222,7 @@ theorem lemmaV45 (hσ : σ.IsValid) (hII : σ.ChapterIIFacts) (hJ : σ.IsV21Laye
         exact (le_inf (inf_le_right.trans N_le_normalizer_pCore)
           (inf_le_left.trans Subgroup.le_normalizer)).trans
           Subgroup.inf_normalizer_le_normalizer_inf
-    exact le_sup_right.trans (DataConstruction.le_pCoreIn hQX hXQ hQp)
+    exact le_sup_right.trans (Conjugacy.le_pCoreIn hQX hXQ hQp)
   have hXNW : X ⊓ σ.N ≤ Opx ⊔ (X ⊓ Subgroup.normalizer (W : Set G)) := by
     intro y hy
     obtain ⟨v, hv, hvy⟩ := exists_inv_mul_mem_normalizer_of_complement hP₁p hWP₁ hWp hBwodd

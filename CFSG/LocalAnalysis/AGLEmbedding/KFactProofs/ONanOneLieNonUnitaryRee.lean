@@ -5,6 +5,7 @@ public import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.ONanOneLieNonUnitaryPL
 public import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.ReeAut
 import CFSG.LocalAnalysis.ComponentClassification.LiteratureLocalSmallReeCosetPoints
 import Certificates.Data.ExceptionalSL3
+import CFSG.Mathlib.GroupTheory.Sylow
 
 public section
 

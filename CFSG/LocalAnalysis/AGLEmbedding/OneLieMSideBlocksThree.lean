@@ -10,6 +10,7 @@ import CFSG.LocalAnalysis.AGLEmbedding.OneLieMSideBlocksThreeAux2
 import CFSG.LocalAnalysis.AGLEmbedding.PhaseThreeBlockRank
 import CFSG.LocalAnalysis.AGLEmbedding.ResidualFiveComponents
 public import CFSG.LocalAnalysis.AGLEmbedding.J3MSideDefs
+import CFSG.Shared.LocalAnalysis.AGLEmbedding.ConjPowInjective
 
 public section
 

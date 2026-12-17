@@ -201,7 +201,7 @@ private lemma card_orbitQuotient_le_five {C : Type} [Group C] [Finite C]
       ∑ _ : OrbitQuotient τ, (3 : ℕ) :=
     Finset.sum_congr rfl (fun ω _ => horb ω)
   have hconst : (∑ _ : OrbitQuotient τ, (3 : ℕ)) = Nat.card (OrbitQuotient τ) * 3 := by
-    simp [Finset.sum_const, Nat.card_eq_fintype_card, smul_eq_mul]
+    simp [Finset.sum_const, Nat.card_eq_fintype_card]
   have : Nat.card (OrbitQuotient τ) * 3 ≤ 15 := by
     calc
       Nat.card (OrbitQuotient τ) * 3 = ∑ _ : OrbitQuotient τ, (3 : ℕ) := hconst.symm

@@ -280,7 +280,7 @@ private theorem lt_irrefl_of_card {f : ℕ} (hF : Nat.card F = (2 ^ f) ^ 2) (hf 
   have hf0 : f ≠ 0 := by
     have := hf
     omega
-  have h5 : 1 < 2 ^ f := one_lt_pow' (by norm_num) hf0
+  have h5 : 1 < 2 ^ f := one_lt_pow (by norm_num) hf0
   omega
 
 private theorem eq_of_le_centralizer [CharP F 2] {Φ : SU σ N →* K} {E : Subgroup K}

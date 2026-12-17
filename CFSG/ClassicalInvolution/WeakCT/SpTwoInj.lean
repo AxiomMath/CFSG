@@ -16,7 +16,7 @@ private theorem tv01_not_commute_tv10 {F : Type} [Field F] :
   intro h
   have h00 := congrArg (fun g : SL(2, F) => ((g : Matrix (Fin 2) (Fin 2) F)) 0 0) h.eq
   simp [Matrix.SpecialLinearGroup.coe_mul, tv01_eq_sl2Upper, tv10_eq_sl2Lower,
-    coe_sl2Upper, coe_sl2Lower] at h00
+    CFSG.HardMathSupport.Solomon.Coordinator.LieComp.TriA2.coe_sl2Upper', CFSG.HardMathSupport.Solomon.Coordinator.LieComp.TriA2.coe_sl2Lower'] at h00
 
 theorem hom_injective_of_long_two {F : Type} [Field F] (hF : Nat.card F = 2) {G : Type*}
     [Group G] {φ : StatedSp 2 F →* G} (hl : Function.Injective (φ.comp (spBlock F 1))) :

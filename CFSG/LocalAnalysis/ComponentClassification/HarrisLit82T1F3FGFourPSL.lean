@@ -7,6 +7,9 @@ public import CFSG.LocalAnalysis.ComponentClassification.BurgoyneCData
 public import CFSG.LocalAnalysis.ComponentClassification.Sol78Basic
 public import CFSG.LocalAnalysis.ComponentClassification.HarrisLitN36LieInputs
 public import CFSG.LocalAnalysis.SectionRank.Ccomm.LinearTwo
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
+import CFSG.Shared.LocalAnalysis.ComponentInitial.LinearCoverModel_2
 
 public noncomputable section
 
@@ -50,46 +53,6 @@ theorem mul_self_eq_neg_one_of_conj_eq_neg {F : Type*} [Field F] (h2 : (2 : F) �
   · simp [Matrix.mul_apply, Fin.sum_univ_two]
     linear_combination H 1 1 * htr - hdet
 
-theorem commutatorElement_mul_eq_of_conj {M : Type*} [Group M] {g a b ε δ : M}
-    (hε : ε ∈ center M) (hδ : δ ∈ center M) (ha : a * g * a⁻¹ = ε * g)
-    (hb : b * g * b⁻¹ = δ * g) : ⁅a, b⁆ * g = g * ⁅a, b⁆ := by
-  have hpull : ∀ z ∈ center M, ∀ c y : M, c * (z * y) * c⁻¹ = z * (c * y * c⁻¹) := by
-    intro z hz c y
-    rw [← mul_assoc, mem_center_iff.mp hz c]
-    group
-  have hinv : ∀ x z : M, z ∈ center M → x * g * x⁻¹ = z * g → x⁻¹ * g * x = z⁻¹ * g := by
-    intro x z hz hx
-    have h1 : x⁻¹ * (z * g) * x⁻¹⁻¹ = z * (x⁻¹ * g * x⁻¹⁻¹) := hpull z hz x⁻¹ g
-    rw [← hx, inv_inv] at h1
-    have h2 : x⁻¹ * (x * g * x⁻¹) * x = g := by group
-    rw [h2] at h1
-    calc x⁻¹ * g * x = z⁻¹ * (z * (x⁻¹ * g * x)) := by group
-      _ = z⁻¹ * g := by rw [← h1]
-  have hb' := hinv b δ hδ hb
-  have ha' := hinv a ε hε ha
-  have hconj : ⁅a, b⁆ * g * ⁅a, b⁆⁻¹ = g := by
-    calc ⁅a, b⁆ * g * ⁅a, b⁆⁻¹ = a * (b * (a⁻¹ * (b⁻¹ * g * b) * a⁻¹⁻¹) * b⁻¹) * a⁻¹ := by
-          rw [commutatorElement_def]
-          group
-      _ = a * (b * (a⁻¹ * (δ⁻¹ * g) * a⁻¹⁻¹) * b⁻¹) * a⁻¹ := by rw [hb']
-      _ = a * (b * (δ⁻¹ * (a⁻¹ * g * a⁻¹⁻¹)) * b⁻¹) * a⁻¹ := by
-          rw [hpull δ⁻¹ (inv_mem hδ) a⁻¹ g]
-      _ = a * (b * (δ⁻¹ * (ε⁻¹ * g)) * b⁻¹) * a⁻¹ := by rw [inv_inv, ha']
-      _ = a * (δ⁻¹ * (b * (ε⁻¹ * g) * b⁻¹)) * a⁻¹ := by
-          rw [hpull δ⁻¹ (inv_mem hδ) b (ε⁻¹ * g)]
-      _ = a * (δ⁻¹ * (ε⁻¹ * (b * g * b⁻¹))) * a⁻¹ := by
-          rw [hpull ε⁻¹ (inv_mem hε) b g]
-      _ = a * (δ⁻¹ * (ε⁻¹ * (δ * g))) * a⁻¹ := by rw [hb]
-      _ = a * ((δ⁻¹ * ε⁻¹ * δ) * g) * a⁻¹ := by group
-      _ = (δ⁻¹ * ε⁻¹ * δ) * (a * g * a⁻¹) := by
-          rw [hpull _ (mul_mem (mul_mem (inv_mem hδ) (inv_mem hε)) hδ) a g]
-      _ = (δ⁻¹ * ε⁻¹ * δ) * (ε * g) := by rw [ha]
-      _ = δ⁻¹ * (ε⁻¹ * δ) * (ε * g) := by group
-      _ = δ⁻¹ * (δ * ε⁻¹) * (ε * g) := by rw [mem_center_iff.mp hδ ε⁻¹]
-      _ = g := by group
-  calc ⁅a, b⁆ * g = ⁅a, b⁆ * g * ⁅a, b⁆⁻¹ * ⁅a, b⁆ := by group
-    _ = g * ⁅a, b⁆ := by rw [hconj]
-
 theorem exists_abelian_of_psl2 {X : Type} [Group X] [Finite X] (hX : IsQuasisimple X)
     (hO : pPrimeCore 2 X = ⊥) {f : ℕ} (hm : Blueprint.LieModel (X ⧸ center X) .PSL 2 3 f)
     {t : X} (ht2 : orderOf t = 2) (htZ : t ∉ center X) :
@@ -97,7 +60,7 @@ theorem exists_abelian_of_psl2 {X : Type} [Group X] [Finite X] (hX : IsQuasisimp
       (∀ u ∈ centralizer {t}, ∀ v ∈ centralizer {t}, ⁅u, v⁆ ∈ S) ∧
       ∀ u ∈ centralizer {t}, u * u ≠ 1 → u ∈ S := by
   have : Group.IsPerfect X := hX.1
-  obtain ⟨-, hf, -, -, h23⟩ := N36.admissible_of_lieModel' hm
+  obtain ⟨-, hf, -, -, h23⟩ := Blueprint.LieModel.admissible hm
   obtain ⟨F, _, _, hFc, ⟨θ⟩⟩ := LinearCover.exists_mulEquiv_projectiveSL_of_lieModel hm
   have : Fintype F := Fintype.ofFinite F
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
@@ -139,7 +102,7 @@ theorem exists_abelian_of_psl2 {X : Type} [Group X] [Finite X] (hX : IsQuasisimp
   have hβZ := CFSG.LieType.CurtisTits.ker_le_center_of_isQuasisimple hG hnt
   have hpm : ∀ z ∈ β.ker, z = 1 ∨ z = -1 := fun z hz =>
     Burgoyne.C.eq_one_or_eq_neg_one hF2 z (by
-      rw [← pow_two]; exact Burgoyne.C.sq_eq_one_of_mem_center_SL (hβZ hz))
+      rw [← pow_two]; exact sq_eq_one_of_mem_center_SL (hβZ hz))
   have hαk : ∀ x : SL(2, F), α x = 1 → x = 1 ∨ x = -1 := fun x hx =>
     hpm x (by rw [MonoidHom.mem_ker, ← hαβ, hx, map_one])
   have hneg : (-1 : SL(2, F)) ∈ center SL(2, F) := by

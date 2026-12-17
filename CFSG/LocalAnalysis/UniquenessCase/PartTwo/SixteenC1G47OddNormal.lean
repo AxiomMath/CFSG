@@ -9,21 +9,10 @@ namespace CFSG.LocalAnalysis.UniquenessCase.PartTwo
 
 open Subgroup
 
-private theorem s16c1_G47_oddCore_eq_pPrimeCore_two (H : Type*) [Group H] :
-    CFSG.oddCore H = CFSG.pPrimeCore 2 H := by
-  unfold CFSG.oddCore CFSG.pPrimeCore
-  simp_rw [Nat.coprime_two_left]
-
 private instance s16c1_G47_oddCore_characteristic (H : Type*) [Group H] :
     (CFSG.oddCore H).Characteristic := by
-  rw [s16c1_G47_oddCore_eq_pPrimeCore_two]
+  rw [ComponentClassification.BMCase.gmat_oddCore_eq_pPrimeCore_two]
   infer_instance
-
-private theorem s16c1_G47_odd_card_oddCore (H : Type*) [Group H] [Finite H] :
-    Odd (Nat.card (CFSG.oddCore H)) := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  rw [s16c1_G47_oddCore_eq_pPrimeCore_two]
-  exact Nat.coprime_two_left.mp CFSG.pPrimeCore_coprime_card
 
 private theorem s16c1_G47_normalizer_zpowers_card {X : Type} [Group X] [Finite X]
     (hcard : Nat.card X = 120) {u g : X} (hu : orderOf u = 5)
@@ -372,7 +361,7 @@ theorem s16c1_G47_oddNormal {Hs : Type} [Group Hs] [Finite Hs] {Ys Xs N : Subgro
       exact Subgroup.mem_comap.mp hy'
     · exact MulAut.conjNormal_apply g y
   have hN₀odd' : Odd (Nat.card N₀) := by
-    have h : Odd (Nat.card (CFSG.oddCore ↥Ys)) := s16c1_G47_odd_card_oddCore ↥Ys
+    have h : Odd (Nat.card (CFSG.oddCore ↥Ys)) := ClassicalInvolution.QuaternionStructure.odd_natCard_oddCore ↥Ys
     show Odd (Nat.card ((CFSG.oddCore ↥Ys).map Ys.subtype))
     rw [Subgroup.card_map_of_injective Ys.subtype_injective]
     exact h

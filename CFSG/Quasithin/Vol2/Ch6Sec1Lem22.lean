@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.Vol2.Ch6Sec1Lem21
 public import CFSG.Quasithin.Vol2.Ch6Sec1Lem20Stmt
+import CFSG.Shared.GroupTheory.ElementaryAbelianTransport_2
 
 public section
 
@@ -53,7 +54,7 @@ theorem le_or_le_of_isElemAbelian_U (h432 : Stmt4_3_2) (h6110 : Stmt6_1_10)
     le_inf inf_le_left (inf_le_right.trans (Subgroup.centralizer_le
       (SetLike.coe_subset_coe.mpr (le_sup_left : V ≤ V ⊔ W))))
   have hCab : ∀ a ∈ C, ∀ b ∈ C, a * b = b * a := fun a ha b hb =>
-    B2F.isElemAbelian_comm hRab (hCR ha) (hCR hb)
+    LocalAnalysis.RankThreeTheoremC.parity_comm hRab (hCR ha) (hCR hb)
   have hcomm : ∀ c ∈ C, ∀ u ∈ U, u * c = c * u := fun c hc u hu =>
     h.comm_of_mem_inf_centralizer hU inf_le_right hCab hc hu
   have hAC : IsElemAbelian 2 (A ⊔ C) := by
@@ -66,7 +67,7 @@ theorem le_or_le_of_isElemAbelian_U (h432 : Stmt4_3_2) (h6110 : Stmt6_1_10)
           (hAC'.trans (Subgroup.centralizer_le_normalizer _))] at ha hb
         obtain ⟨a₁, ha₁, c₁, hc₁, rfl⟩ := ha
         obtain ⟨a₂, ha₂, c₂, hc₂, rfl⟩ := hb
-        have e1 := B2F.isElemAbelian_comm hA ha₁ ha₂
+        have e1 := LocalAnalysis.RankThreeTheoremC.parity_comm hA ha₁ ha₂
         have e2 := hCab c₁ hc₁ c₂ hc₂
         have e3 := hcomm c₂ hc₂ a₁ (hAU ha₁)
         have e4 := hcomm c₁ hc₁ a₂ (hAU ha₂)
@@ -89,7 +90,7 @@ theorem le_or_le_of_isElemAbelian_U (h432 : Stmt4_3_2) (h6110 : Stmt6_1_10)
       rw [← pow_two, ← pow_two, hA.2 a ha, (hRab.2 c (hCR hc)), one_mul]
   have hVW2 : (A ⊔ C) ⊓ (V ⊔ W) ≤ V ∨ (A ⊔ C) ⊓ (V ⊔ W) ≤ W := by
     have := h.le_or_le_of_isElemAbelian h432 h6110 hxi hne' ((A ⊔ C) ⊓ (V ⊔ W))
-      (by rw [heq]; exact inf_le_right) (B2F.isElemAbelian_mono inf_le_left hAC)
+      (by rw [heq]; exact inf_le_right) (Fan86.Sigma3.elem_mono inf_le_left hAC)
     rwa [heq] at this
   have hdec : A ≤ ((A ⊔ C) ⊓ (V ⊔ W)) ⊔ C := by
     intro a ha
@@ -106,9 +107,9 @@ theorem le_or_le_of_isElemAbelian_U (h432 : Stmt4_3_2) (h6110 : Stmt6_1_10)
         (Subgroup.mem_sup_right (Subgroup.inv_mem _ hc))
     exact Subgroup.mul_mem _ (Subgroup.mem_sup_left ⟨hyAC, hy⟩) (Subgroup.mem_sup_right hc)
   have hVab : ∀ a ∈ V, ∀ b ∈ V, a * b = b * a := fun a ha b hb =>
-    B2F.isElemAbelian_comm h.toHyp611.isElemAbelian ha hb
+    LocalAnalysis.RankThreeTheoremC.parity_comm h.toHyp611.isElemAbelian ha hb
   have hWab : ∀ a ∈ W, ∀ b ∈ W, a * b = b * a := fun a ha b hb =>
-    B2F.isElemAbelian_comm (F7.isElemAbelian_conjSub h.toHyp611.isElemAbelian) ha hb
+    LocalAnalysis.RankThreeTheoremC.parity_comm (F7.isElemAbelian_conjSub h.toHyp611.isElemAbelian) ha hb
   rcases hVW2 with hle | hle
   · left
     refine hdec.trans (sup_le (hle.trans ?_) hCR)
@@ -116,7 +117,7 @@ theorem le_or_le_of_isElemAbelian_U (h432 : Stmt4_3_2) (h6110 : Stmt6_1_10)
       Subgroup.mem_centralizer_iff.mpr fun w hw => hVab w hw v hv
   · right
     refine hdec.trans (sup_le (hle.trans ?_) ?_)
-    · exact le_inf (Hyp6116.conjSub_le_conjClosure hx) fun w hw =>
+    · exact le_inf (Vol2.Ch11.SecG.conjSub_le_conjClosure hx) fun w hw =>
         Subgroup.mem_centralizer_iff.mpr fun w' hw' => hWab w' hw' w hw
     · exact le_inf inf_le_left (inf_le_right.trans (Subgroup.centralizer_le
         (SetLike.coe_subset_coe.mpr (le_sup_right : W ≤ V ⊔ W))))
@@ -128,21 +129,21 @@ theorem mem_normalizer_of_odd {U R R' : Subgroup G} (hRU : R ≤ U) (hR'U : R' �
     y ∈ Subgroup.normalizer (R : Set G) := by
   have hconjU : ∀ X : Subgroup G, X ≤ U → conjSub y X ≤ U := fun X hX => by
     have := conjSub_mono y hX
-    rwa [conjSub_eq_of_mem_normalizer' hyU] at this
+    rwa [zl_conjSub_eq hyU] at this
   have hel : ∀ X : Subgroup G, IsElemAbelian 2 X → IsElemAbelian 2 (conjSub y X) :=
     fun X hX => F7.isElemAbelian_conjSub hX
   have hsq : y ^ 2 ∈ Subgroup.normalizer (R : Set G) := by
     rcases hmax _ (hconjU R hRU) (hel R hR) with h1 | h1
     · exact Subgroup.pow_mem _ (mem_normalizer_of_conjSub_le' h1) 2
     · have e1 : conjSub y R = R' :=
-        Subgroup.eq_of_le_of_card_ge h1 (by rw [card_conjSub', hcard])
+        Subgroup.eq_of_le_of_card_ge h1 (by rw [GH74.QTGen4.DSGen4.dsa6_card_conjSub, hcard])
       rcases hmax _ (hconjU R' hR'U) (hel R' hR') with h2 | h2
       · have e2 : conjSub y R' = R :=
-          Subgroup.eq_of_le_of_card_ge h2 (by rw [card_conjSub', hcard])
+          Subgroup.eq_of_le_of_card_ge h2 (by rw [GH74.QTGen4.DSGen4.dsa6_card_conjSub, hcard])
         refine mem_normalizer_of_conjSub_le' ?_
         rw [pow_two, conjSub_mul, e1, e2]
       · have e2 : conjSub y R' = R' :=
-          Subgroup.eq_of_le_of_card_ge h2 (by rw [card_conjSub'])
+          Subgroup.eq_of_le_of_card_ge h2 (by rw [GH74.QTGen4.DSGen4.dsa6_card_conjSub])
         have hRR' : R = R' := by
           have := congrArg (conjSub y⁻¹) (e1.trans e2.symm)
           rwa [conjSub_conjSub_inv, conjSub_conjSub_inv] at this
@@ -189,7 +190,7 @@ theorem stmt6_1_22 (h432 : Stmt4_3_2) (h6110 : Stmt6_1_10) (h6111 : Stmt6_1_11)
   have hRx : conjSub x (U ⊓ Subgroup.centralizer (V : Set G)) =
       U ⊓ Subgroup.centralizer (conjSub x V : Set G) := by
     rw [conjSub_inf, conjSub_centralizer',
-      conjSub_eq_of_mem_normalizer' (le_normalizer_conjClosure V _ hx)]
+      zl_conjSub_eq (le_normalizer_conjClosure V _ hx)]
   have hmax : ∀ A : Subgroup G, A ≤ U → IsElemAbelian 2 A →
       A ≤ U ⊓ Subgroup.centralizer (V : Set G) ∨
         A ≤ U ⊓ Subgroup.centralizer (conjSub x V : Set G) :=
@@ -199,7 +200,7 @@ theorem stmt6_1_22 (h432 : Stmt4_3_2) (h6110 : Stmt6_1_10) (h6111 : Stmt6_1_11)
     exact F7.isElemAbelian_conjSub hRel
   have hcard : Nat.card ↥(U ⊓ Subgroup.centralizer (conjSub x V : Set G)) =
       Nat.card ↥(U ⊓ Subgroup.centralizer (V : Set G)) := by
-    rw [← hRx, card_conjSub']
+    rw [← hRx, GH74.QTGen4.DSGen4.dsa6_card_conjSub]
   have hIU : Subgroup.centralizer (ch6ZS T L V : Set G) ≤ Subgroup.normalizer (U : Set G) :=
     le_normalizer_conjClosure V _
   have hO2 : oTwoUpper (Subgroup.centralizer (ch6ZS T L V : Set G)) ≤
@@ -222,13 +223,13 @@ theorem stmt6_1_22 (h432 : Stmt4_3_2) (h6110 : Stmt6_1_10) (h6111 : Stmt6_1_11)
     apply h.toHyp611.ne_bot
     rw [eq_bot_iff, ← h0]
     exact le_inf (le_conjClosure V _) fun v hv => Subgroup.mem_centralizer_iff.mpr fun w hw =>
-      B2F.isElemAbelian_comm h.toHyp611.isElemAbelian hw hv
+      LocalAnalysis.RankThreeTheoremC.parity_comm h.toHyp611.isElemAbelian hw hv
   have hLTN : L ⊔ T ≤
       Subgroup.normalizer ((U ⊓ Subgroup.centralizer (V : Set G) : Subgroup G) : Set G) := by
     rw [← hRC]
     exact (sup_le (le_inf h.L_le h.toHyp611.L_le_normalizer) hTMV).trans hRN
   refine hIN.trans (le_of_isUniqueM_of_le_twoLocal (h.toHyp611.isUniqueM h432) hLTN ?_)
-  exact ⟨_, hRne, B2F.isPGroup_of_isElemAbelian hRel, rfl⟩
+  exact ⟨_, hRne, G92.isPGroup_two_of_elem hRel, rfl⟩
 
 theorem stmt6_1_23 (h432 : Stmt4_3_2) (h6111 : Stmt6_1_11) (h6119 : Stmt6_1_19) :
     ∀ (G : Type) [Group G] [Finite G] (T M L V : Subgroup G) (n : ℕ), Hyp6116 G T M L V n →

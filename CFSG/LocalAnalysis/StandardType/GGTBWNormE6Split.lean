@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.StandardType.GGTBWNormE6Torus
 public import CFSG.LocalAnalysis.StandardType.GGTBE6IndSplit
 public import CFSG.LocalAnalysis.StandardType.GGOuterInvAtE6OddToral2
 public import CFSG.LocalAnalysis.StandardType.GGSecFiveNormalClosureRefl
+import CFSG.Shared.Mathlib.GroupTheory.Perm.Cycle.Type_2
 
 public noncomputable section
 
@@ -68,7 +69,7 @@ theorem card_eq_six_of_selfCent {K : Type} [Field K] [Finite K]
       apply hsc' e
       · intro x hx
         apply Subtype.ext
-        exact CFSG.LieType.Chevalley.RootTorus.torusGroup_mul_comm he.1 (hEt x hx)
+        exact RankThree.Chevalley.commute_of_mem_torusGroup he.1 (hEt x hx)
       · exact he.2
   have hcard : Nat.card E' = Nat.card E :=
     Subgroup.card_map_of_injective (MulAut.conj a).injective
@@ -123,7 +124,7 @@ theorem exists_coordinates_aligned_of_ge_five {K L : Type} [Field K] [Finite K] 
   obtain ⟨ζ, hζo⟩ := TableBSymp.exists_orderOf_eq_of_dvd (K := K) hpq
   have hζ : ζ ^ p = 1 := hζo ▸ pow_orderOf_eq_one ζ
   let τ := chevTorus .E6 ζ hζ
-  have hdet := isUnit_det_cartan_of_eq hp det_cartan_E6
+  have hdet := isUnit_det_cartan_of_eq hp CFSG.LieType.Chevalley.det_cartan_E6
     ((Nat.coprime_primes Nat.prime_three hp).mpr (by omega))
   have hτ : Function.Injective τ := chevTorus_injective hζo hζ hdet
   have hr : τ.range = torusPow .E6 K p :=
@@ -148,7 +149,7 @@ theorem exists_coordinates_aligned_of_ge_five {K L : Type} [Field K] [Finite K] 
         (CFSG.LieType.Chevalley.weylElement .E6 K i)⁻¹ := by
     intro i u
     have hh := weylElt_conj_chevTorus (τ := Tag.E6) ζ hζ i (Multiplicative.toAdd u)
-    have he := TableBExc.torusRefl_eq_torusAct (p := p) NoOffExc.cartan_symm_E6 i
+    have he := TableBExc.torusRefl_eq_torusAct (p := p) LieType.SeitzGeneration.ExcWideThree.rf_cartan_symm i
       (Multiplicative.toAdd u)
     change CFSG.LieType.Chevalley.weylElement .E6 K i * τ (Multiplicative.ofAdd (Multiplicative.toAdd u)) *
         (CFSG.LieType.Chevalley.weylElement .E6 K i)⁻¹ =

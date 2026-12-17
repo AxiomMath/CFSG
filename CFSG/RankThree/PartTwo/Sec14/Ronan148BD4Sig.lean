@@ -11,6 +11,7 @@ import CFSG.RankThree.PartTwo.Sec14.Item148MainProofD4
 import CFSG.RankThree.PartTwo.KFacts.KS14Orders
 import CFSG.RankThree.PartTwo.Sec11.Item112
 import CFSG.RankThree.PartTwo.Sec14.Ronan148NCentTools
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -105,7 +106,7 @@ theorem exists_signalizer148 {A L : Subgroup G} {c : G} (h : Sec14Std G A c L) {
   set W := ⁅X, A⁆ with hWdef
   have hAD : A ≤ Subgroup.normalizer (Subgroup.centralizer (D : Set G) : Set G) := by
     intro a ha
-    refine Ronan148N.mem_normalizer_centralizer148 ?_
+    refine mem_normalizer_centralizer_of_mem ?_
     rw [Subgroup.mem_normalizer_iff]
     intro d
     constructor
@@ -135,7 +136,7 @@ theorem exists_signalizer148 {A L : Subgroup G} {c : G} (h : Sec14Std G A c L) {
   have hXQ : X ≤ Q := inf_le_left
   have hWQ : W ≤ Q := hWX.trans hXQ
   have hAW : A ≤ Subgroup.normalizer (W : Set G) :=
-    le_normalizer_commutator hAX Subgroup.le_normalizer
+    le_normalizer_commutator_of hAX Subgroup.le_normalizer
   have hWqs : W ∈ scriptQ A (lB A) := mem_scriptQ_of_le hQ hWQ hAW
   have hXcop : Nat.Coprime (Nat.card A) (Nat.card X) :=
     Nat.Coprime.coprime_dvd_right (Subgroup.card_dvd_of_le hXQ) hQcop
@@ -185,7 +186,7 @@ theorem not_innerOn148_of_inducesOuterTheta {Γ : Type} [Group Γ] [Finite Γ] {
     ext y
     simp only [Sec4.compAction, Subgroup.normalizerMonoidHom_apply_apply_coe]
     exact hsx y y.2
-  rw [heq, Sec11.thetaQuotMulAut_compAction_of_mem S hs]
+  rw [heq, AGLEmbeddingD2.Wilson.Coordinator.KF418.thetaQuot_eq_conj S hs]
   exact ⟨_, rfl⟩
 
 end Res148BD4

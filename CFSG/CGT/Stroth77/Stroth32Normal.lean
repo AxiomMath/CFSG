@@ -13,16 +13,6 @@ namespace Stroth32Normal
 
 variable {m : ℕ}
 
-theorem φρ_cab : (StrothTypeIndex.t100 m).action.φρ (Torus.ofInt _ ![1, 1, 1]) =
-    -Torus.ofInt _ ![1, 1, 0] := by
-  rw [t100_φρ_vec, t100_neg_vec, t100_vec_eq_iff]
-  exact ⟨⟨0, by ring⟩, ⟨0, by ring⟩, ⟨0, by ring⟩⟩
-
-theorem φρ_ca : (StrothTypeIndex.t100 m).action.φρ (Torus.ofInt _ ![1, 1, 0]) =
-    Torus.ofInt _ ![1, 0, 1] := by
-  rw [t100_φρ_vec, t100_vec_eq_iff]
-  exact ⟨⟨0, by ring⟩, ⟨0, by ring⟩, ⟨0, by ring⟩⟩
-
 theorem φu_cab : (StrothTypeIndex.t100 m).action.φu (Torus.ofInt _ ![1, 1, 1]) =
     Torus.ofInt _ ![1, 1, 1] :=
   t100_φu_vec 1 1 1
@@ -93,10 +83,6 @@ theorem t100_φρ_c :
     (StrothTypeIndex.t100 m).action.φρ (Torus.c : Torus (StrothTypeIndex.t100 m).k) = Torus.c := by
   rw [t100_c_eq_ofInt, t100_φρ_vec, t100_vec_eq_iff]
   exact ⟨⟨0, by ring⟩, ⟨0, by ring⟩, ⟨0, by ring⟩⟩
-
-theorem t100_φu_c :
-    (StrothTypeIndex.t100 m).action.φu (Torus.c : Torus (StrothTypeIndex.t100 m).k) = Torus.c := by
-  rw [t100_c_eq_ofInt, t100_φu_vec]
 
 theorem t100_fix_ρ_c (x : Torus (StrothTypeIndex.t100 m).k)
     (h : (StrothTypeIndex.t100 m).action.φρ x = x) : ∃ l : ℤ, x = l • Torus.c := by
@@ -313,7 +299,7 @@ theorem exists_normal100 (h : F.IsD D dD) (hS : Local.Setting (F.S : Subgroup G)
     (hfus : ∀ g : G, g⁻¹ * dD.u * g ≠ (dD.c : G) ^ 2 ^ (m - 1) * dD.u) {g : G}
     (hg : g ∈ hS.R1 dD.uv dD.t) (hpg : hS.proj dD.ρ g * g⁻¹ ∈ D) :
     ∃ d ∈ D, ∃ y p : ℤ, Normal100 hS dD (g * d) y p := by
-  obtain ⟨d, hd, hp, hu⟩ := h.exists_normalized hS t100_fix_ρ_c t100_φu_c hm hfus hg.1 hpg
+  obtain ⟨d, hd, hp, hu⟩ := h.exists_normalized hS t100_fix_ρ_c StrothWeakTypeData.t100_φu_c hm hfus hg.1 hpg
     (h.t100_conj_u_mul_inv_mem hS hm hg hpg)
   have hmem : g * d ∈ hS.R1 dD.uv dD.t := mul_mem hg (t100_D_le_R1 hS hd)
   have heN := hS.R_le_normalizer hmem.1
@@ -361,7 +347,7 @@ theorem mul_c {e : G} {y p : ℤ} (hn : Normal100 hS dD e y p) (μ : ℤ) :
   have hud : dD.u * d = d * dD.u := by
     have h1 : dD.u⁻¹ * d * dD.u = d := by
       refine crdT_inj dD.e ((Subgroup.mem_normalizer_iff''.mp dD.u_mem _).mp hd) hd ?_
-      rw [crdT_conj dD.e dD.u_mem dD.u_conj hd, hcd, map_zsmul, ← t100_c_eq_ofInt, t100_φu_c]
+      rw [crdT_conj dD.e dD.u_mem dD.u_conj hd, hcd, map_zsmul, ← t100_c_eq_ofInt, StrothWeakTypeData.t100_φu_c]
     calc dD.u * d = dD.u * (dD.u⁻¹ * d * dD.u) := by rw [h1]
       _ = d * dD.u := by group
   have huv := dD.crdT_cocycle_mul hdN hn.mem.2.1 (dD.crdT_cocycle_of_mem_uv hd).1

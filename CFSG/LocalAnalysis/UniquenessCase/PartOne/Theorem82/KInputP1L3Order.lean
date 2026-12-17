@@ -3,6 +3,7 @@ module
 public import CFSG.Blueprint.Catalog
 public import CFSG.Timmesfeld.Orders.ClassicalLinearThree
 public import CFSG.Timmesfeld.Orders.ClassicalUnitaryThree
+import CFSG.Shared.Timmesfeld.Orders.ClassicalLinear
 
 public section
 

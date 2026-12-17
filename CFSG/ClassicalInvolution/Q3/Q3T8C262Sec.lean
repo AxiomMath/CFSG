@@ -23,12 +23,6 @@ section Exact
 
 variable {Y : Type} [Group Y] [Finite Y] {Φ : Set (Subgroup Y)}
 
-theorem exactMembers_of_card_eq (hΦ : HypOmegaModU (.sl2 3 1) Φ)
-    (hc : ∀ L ∈ Φ, Nat.card L = 24) : ExactMembers Φ := by
-  intro L hL
-  obtain ⟨z, hz⟩ := hΦ.classical L hL
-  exact hz.oddCore_eq_bot_of_natCard_eq (by norm_num : (3 : ℕ) ^ 1 = 3) (hc L hL)
-
 theorem hypOmega_of_modU_exact (h : HypOmegaModU (.sl2 3 1) Φ) (hex : ExactMembers Φ) :
     Q3T8.Asc77.HypOmega Φ where
   conjInvariant := h.conjInvariant

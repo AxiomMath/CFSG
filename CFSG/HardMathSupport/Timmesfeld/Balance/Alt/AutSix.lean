@@ -2,6 +2,7 @@ module
 
 public import Mathlib.GroupTheory.SpecificGroups.Alternating
 public import Mathlib.Data.List.GetD
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
 
 public section
 
@@ -248,12 +249,7 @@ private theorem autSixEnc_mem_pairs {x y : Perm (Fin 6)} (hx : Perm.sign x = 1)
     rw [← autSixEnc_mul] at h
     exact h6 (autSixEnc_inj (h.trans autSixEnc_one.symm))
 
-private theorem coe_mulAut_pow_eq_one_iff {P : Type*} [Group P] {H : Subgroup P} (σ : MulAut H)
-    (g : H) (n : ℕ) : ((σ g : H) : P) ^ n = 1 ↔ (g : P) ^ n = 1 := by
-  rw [← Subgroup.coe_pow, ← Subgroup.coe_pow, ← map_pow, OneMemClass.coe_eq_one,
-    OneMemClass.coe_eq_one, MulEquiv.map_eq_one_iff]
-
-private theorem closure_subtype_eq_top {P : Type*} [Group P] {H : Subgroup P} {a b : H}
+public theorem closure_subtype_eq_top {P : Type*} [Group P] {H : Subgroup P} {a b : H}
     (h : closure ({(a : P), (b : P)} : Set P) = H) : closure ({a, b} : Set H) = ⊤ := by
   apply Subgroup.map_injective H.subtype_injective
   rw [MonoidHom.map_closure, ← MonoidHom.range_eq_map, Subgroup.range_subtype, Set.image_pair]
@@ -337,7 +333,7 @@ private theorem autSix_conj_injective :
   exact Subgroup.mem_bot.2 (autSix_centralizer x (key ⟨autSixA, autSix_mem_a⟩)
     (key ⟨autSixB, autSix_mem_b⟩))
 
-private theorem autSix_dvd : 720 ∣ Nat.card (MulAut (alternatingGroup (Fin 6))) := by
+public theorem autSix_dvd : 720 ∣ Nat.card (MulAut (alternatingGroup (Fin 6))) := by
   have h := Subgroup.card_subgroup_dvd_card
     (MonoidHom.range (MulAut.conjNormal (H := alternatingGroup (Fin 6))))
   have hc : Nat.card (MonoidHom.range (MulAut.conjNormal (H := alternatingGroup (Fin 6)))) =

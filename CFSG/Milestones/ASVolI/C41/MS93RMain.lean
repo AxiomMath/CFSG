@@ -4,6 +4,8 @@ public import CFSG.Quasithin.MS93.Burnside.MS93RB
 public import CFSG.Quasithin.MS93.Burnside.MS93RS45
 public import CFSG.Quasithin.MS93.ASHyp
 public import CFSG.Quasithin.MS93.Burnside.MS93RRed
+import CFSG.Mathlib.Algebra.Quandle
+import CFSG.Mathlib.Algebra.Ring.Parity
 
 public section
 
@@ -21,7 +23,7 @@ theorem burnsideMS93R_eq_of_isModO2Surj {G : Type} [Group G] {K : Subgroup G} {n
     n = n' := by
   have hn := one_le_of_card_eq_two_pow hF
   have hn' := one_le_of_card_eq_two_pow hF'
-  have e := (card_quot_of_isModO2Surj hα).symm.trans (card_quot_of_isModO2Surj hα')
+  have e := (Vol2.Ch11.SecA.card_quot_of_modO2Surj hα).symm.trans (Vol2.Ch11.SecA.card_quot_of_modO2Surj hα')
   rw [card_statedSL3_eq hF, card_statedSL3_eq hF'] at e
   have hA : Odd (((2 ^ n) ^ 2 - 1) * ((2 ^ n) ^ 3 - 1)) :=
     (CFSG.Timmesfeld.Orders.odd_pow_sub_one (by omega) (by norm_num)).mul
@@ -32,7 +34,7 @@ theorem burnsideMS93R_eq_of_isModO2Surj {G : Type} [Group G] {K : Subgroup G} {n
   have e' : 2 ^ (n * 3) * (((2 ^ n) ^ 2 - 1) * ((2 ^ n) ^ 3 - 1)) =
       2 ^ (n' * 3) * (((2 ^ n') ^ 2 - 1) * ((2 ^ n') ^ 3 - 1)) := by
     rw [pow_mul, pow_mul, ← mul_assoc, ← mul_assoc, e]
-  have := CFSG.Timmesfeld.Orders.eq_of_two_pow_mul_odd hA hB e'
+  have := eq_of_pow_mul_odd hA hB e'
   omega
 
 section Main

@@ -43,10 +43,6 @@ theorem commK_lin {c y : Nat} (h : commK c y = true) :
   have h4 := mulC_mod16_lin (y / 16) (c / 16)
   omega
 
-theorem commT_tabC (a b : Nat) : commT (tabC a) (tabC b) = commK a b := by
-  unfold commT commK
-  rw [compT_tabC, compT_tabC, beq_tabC (mulC_lt _ _) (mulC_lt _ _)]
-
 theorem centM_spec {y1 y2 m : Nat} (h : centM y1 y2 m = true) :
     ∀ v < 16, centBody y1 y2 (v + 16 * m) = true := by
   intro v hv

@@ -62,10 +62,10 @@ theorem prep_ri {i : ℕ} (hi : i < 9) : PRep 45 6 (rI i) (ri i) :=
 theorem cos_facts {i : ℕ} (hi : i < 9) : ri i = (rr i)⁻¹ ∧ rr i * t = t * rr i := by
   have h := allN_spec c17_cos.2.1 i hi
   rw [bAnd_eq, Bool.and_eq_true] at h
-  have e := eq_of_eqP h.1 (prep_pc (prep_rr hi).1 (prep_ri hi)) prep_pid
+  have e := eq_of_eqP h.1 (prep_pc (prep_rr hi).1 (prep_ri hi)) KernelA45.prep_pid
   exact ⟨eq_inv_of_mul_eq_one_right e, comm_of_cmm (prep_rr hi).1 prep_t h.2⟩
 
-theorem rr_zero : rr 0 = 1 := eq_of_eqP c17_cos.1 (prep_rr (by norm_num)).1 prep_pid
+theorem rr_zero : rr 0 = 1 := eq_of_eqP c17_cos.1 (prep_rr (by norm_num)).1 KernelA45.prep_pid
 
 theorem cos_sep {i j : ℕ} (hi : i < 9) (hj : j < 9) (hij : i < j) : rr j * (rr i)⁻¹ ∉ T0g := by
   have h := allN_spec (allN_spec c17_cos.2.2.1 i hi) j hj

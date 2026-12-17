@@ -4,6 +4,7 @@ public import Certificates.Kernel.I242.Gens
 public import Certificates.Kernel.I242.ActChecks
 public import Certificates.Kernel.OmegaEight.Aut
 public import CFSG.Certificates.Kernel.PermToolSound
+import CFSG.Init.Data.List.Basic
 
 public section
 
@@ -40,24 +41,6 @@ theorem sigInv_facts {p : Nat} (hp : p < 3510) : pg 7 127 (sigInvK i242Sigma) p 
   rw [hb] at h2
   exact Nat.eq_of_beq_eq_true h2
 
-theorem find_range_some {f : Nat → Bool} {s : Nat} (h1 : f s = true)
-    (h2 : ∀ u < s, f u = false) : ∀ n, s < n → (List.range n).find? f = some s
-  | 0, h => absurd h (Nat.not_lt_zero s)
-  | n + 1, h => by
-    rw [List.range_succ, List.find?_append]
-    rcases Nat.lt_or_ge s n with hs | hs
-    · rw [find_range_some h1 h2 n hs]
-      rfl
-    · have e : s = n := by omega
-      subst e
-      have hn : (List.range s).find? f = none := by
-        rw [List.find?_eq_none]
-        intro x hx
-        rw [List.mem_range] at hx
-        simp [h2 x hx]
-      rw [hn]
-      simp [h1]
-
 theorem sinv_get {p : Nat} (hp : p < 3510) : i242SigmaInv[p]! = pg 7 127 (sigInvK i242Sigma) p := by
   have hs : p < i242SigmaInv.size := by simp [i242SigmaInv, hp]
   rw [getElem!_pos i242SigmaInv p hs]
@@ -67,7 +50,7 @@ theorem sinv_get {p : Nat} (hp : p < 3510) : i242SigmaInv[p]! = pg 7 127 (sigInv
   · have e := hback hl
     have hf : (List.range 120).find? (fun v => i242Sigma.getD v 0 == p) =
         some (pg 7 127 (sigInvK i242Sigma) p) := by
-      refine find_range_some ?_ (fun u hu => ?_) 120 hl
+      refine CFSG.find_range ?_ (fun u hu => ?_) 120 hl
       · rw [sig_get hl, e]
         simp
       · have hu' : u < 120 := by omega
@@ -94,7 +77,7 @@ theorem sinv_get {p : Nat} (hp : p < 3510) : i242SigmaInv[p]! = pg 7 127 (sigInv
 
 theorem y_get {r p : Nat} (hr : r < 8) (hp : p < 3510) :
     (i242YArrs[r]!)[p]! = pg 12 4095 (Y.S r) p ∧ pg 12 4095 (Y.S r) p < 3510 := by
-  rw [yArrs.2 r hr, Orb.unpack_get hp]
+  rw [yArrs.2 r hr, SporSch.unpack_getT hp]
   refine ⟨rfl, ?_⟩
   have h := range_of_permOK (allN_spec permY r (by omega))
   have h2 := allN_spec h p hp
@@ -102,7 +85,7 @@ theorem y_get {r p : Nat} (hr : r < 8) (hp : p < 3510) :
 
 theorem gen_get {r v : Nat} (hr : r < 8) (hv : v < 120) :
     (CFSG.EvenSmallLie.OmegaEight.genArrs[r]!)[v]! = pg 9 511 (CertificateChecks.KernelO8.AP.S r) v := by
-  rw [CertificateChecks.KernelO8.genAP.2 r (by omega), Orb.unpack_get (by omega)]
+  rw [CertificateChecks.KernelO8.genAP.2 r (by omega), SporSch.unpack_getT (by omega)]
   rfl
 
 theorem blt_eq_of {a b : Nat}
@@ -146,9 +129,6 @@ theorem action_k : i242ActionCheck = true := by
       obtain ⟨e1, e2⟩ := y_get hr hp
       rw [e1, sinv_get e2, sinv_get hp]
       exact blt_eq_of hp'
-
-open Certificates in
-theorem cert13507 : CFSG.HardMathSupport.Solomon.Coordinator.i242ActionCheck = true := action_k
 
 end CertificateChecks.KernelI242
 

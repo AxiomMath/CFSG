@@ -4,6 +4,8 @@ public import CFSG.LocalAnalysis.StandardType.GGSixRootFusionWitOmComp
 public import CFSG.LocalAnalysis.StandardType.GGSixRootFusionWitOmExcl
 public import CFSG.LocalAnalysis.StandardType.GGSixRootFusionWitClDefs
 public import CFSG.LocalAnalysis.StandardType.GGSixOrderPAutClassicalOmPlus
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.Shared.Mathlib.GroupTheory.Perm.Cycle.Type_2
 
 public section
 
@@ -52,13 +54,6 @@ section Frame
 
 open TableBOrth OrdPOm
 
-theorem ne_two_of_dvd_two_pow_sub_one {p f : ℕ} (hf : 1 ≤ f) (hpq : p ∣ 2 ^ f - 1) : p ≠ 2 := by
-  rintro rfl
-  have h1 : 2 ∣ 2 ^ f := dvd_pow_self 2 (by omega)
-  have h2 := Nat.dvd_sub h1 hpq
-  rw [Nat.sub_sub_self (Nat.one_le_two_pow)] at h2
-  exact absurd (Nat.le_of_dvd one_pos h2) (by norm_num)
-
 theorem exists_plusSplit_frame {G : Type} [Group G] [Finite G] {p : ℕ} {B Bs : Subgroup G}
     {x : G} {L D J : Subgroup G} {n f : ℕ} (hn : 3 ≤ n)
     {ψ : spinGroup (quadPlus n (GaloisField 2 f)) →* G}
@@ -68,14 +63,14 @@ theorem exists_plusSplit_frame {G : Type} [Group G] [Finite G] {p : ℕ} {B Bs :
       Function.Injective φ₀ ∧ φ₀.range = ggG0 p B x L D J ∧
       ∀ y ∈ Bs, ∃ z, y = φ₀ z ∧ ∃ t : Fin n → (GaloisField 2 f)ˣ,
         (z : GL (Fin n ⊕ Fin n) (GaloisField 2 f)) =
-          TauCeti.diagGL (TableBSymp.pairedUnits t) := by
+          Matrix.GeneralLinearGroup.diagonal (TableBSymp.pairedUnits t) := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   have hp : p.Prime := hctx.1.2.2.2.2.2.1.1
   have hadm := hctx.2.2.2.1.1
   have hf : 1 ≤ f := hadm.2.1
   have hBs : GGBstar p B Bs := hctx.2.1
   obtain ⟨hrange, hker⟩ := hctx.2.2.2.2.1
-  have hp2 : p ≠ 2 := ne_two_of_dvd_two_pow_sub_one hf hpq
+  have hp2 : p ≠ 2 := CFSG.ne_two_of_dvd_two_pow_sub_one hf hpq
   have : Fact p.Prime := ⟨hp⟩
   have hC : Subgroup.centralizer (ψ.range : Set G) = ⊥ := by
     rw [hrange]
@@ -183,7 +178,7 @@ theorem witnessAlt_POmegaPlus_split {G : Type} [Group G] [Finite G] {p : ℕ} {B
   have hf : 1 ≤ f := hadm.2.1
   have hn4 : 4 ≤ n := hadm.2.2
   have hBs : GGBstar p B Bs := hctx.2.1
-  have hp2 : p ≠ 2 := ne_two_of_dvd_two_pow_sub_one hf hpq
+  have hp2 : p ≠ 2 := CFSG.ne_two_of_dvd_two_pow_sub_one hf hpq
   have hcardK : Nat.card (GaloisField 2 f) = 2 ^ f := GaloisField.card 2 f (by omega)
   have hq4 : 4 ≤ 2 ^ f := by
     have h1 : 1 < 2 ^ f := Nat.one_lt_two_pow (by omega)
@@ -213,10 +208,10 @@ theorem witnessAlt_POmegaPlus_split {G : Type} [Group G] [Finite G] {p : ℕ} {B
     omega
   obtain ⟨k, rfl⟩ : ∃ k, n = 2 + k := ⟨n - 2, by omega⟩
   set δ := TableBSymp.pairedUnits fun i => TableBSymp.zmodPowHom hζp (twoPlaneExp p k i) with hδ
-  have hd₂Ω : TauCeti.diagGL δ ∈ LargeEvenOmega (LargeEvenQPlus (GaloisField 2 f) (2 + k)) :=
+  have hd₂Ω : Matrix.GeneralLinearGroup.diagonal δ ∈ LargeEvenOmega (LargeEvenQPlus (GaloisField 2 f) (2 + k)) :=
     TableBSymp.spTorusGL_mem_omegaPlus hζp (hp.odd_of_ne_two hp2) (twoPlaneExp p k)
   set d : ↥(LargeEvenOmega (LargeEvenQPlus (GaloisField 2 f) (2 + k))) :=
-    ⟨TauCeti.diagGL δ, hd₂Ω⟩ with hd
+    ⟨Matrix.GeneralLinearGroup.diagonal δ, hd₂Ω⟩ with hd
   have hδl : ∀ i, δ (.inl i) = if (i : ℕ) < 2 then ζ else 1 := fun i =>
     zmodPowHom_twoPlaneExp hζp i
   have hδr' : ∀ i, δ (.inr i) = (if (i : ℕ) < 2 then ζ else 1)⁻¹ := fun i => by
@@ -313,10 +308,10 @@ theorem witnessAlt_POmegaPlus_split {G : Type} [Group G] [Finite G] {p : ℕ} {B
       rw [hM]
       group
     rw [hvM]
-    calc h * TauCeti.diagGL δ * h⁻¹ * (h * M * h⁻¹) = h * (TauCeti.diagGL δ * M) * h⁻¹ := by
+    calc h * Matrix.GeneralLinearGroup.diagonal δ * h⁻¹ * (h * M * h⁻¹) = h * (Matrix.GeneralLinearGroup.diagonal δ * M) * h⁻¹ := by
           group
-      _ = h * (M * TauCeti.diagGL δ) * h⁻¹ := by rw [hcomm]
-      _ = h * M * h⁻¹ * (h * TauCeti.diagGL δ * h⁻¹) := by group
+      _ = h * (M * Matrix.GeneralLinearGroup.diagonal δ) * h⁻¹ := by rw [hcomm]
+      _ = h * M * h⁻¹ * (h * Matrix.GeneralLinearGroup.diagonal δ * h⁻¹) := by group
   have hMem : ∀ z, φ₀ z ∈ ggM p B x L D J := fun z =>
     Subgroup.le_normalizer (hφrange ▸ ⟨z, rfl⟩)
   have hdB : φ₀ d ∈ Bs := by
@@ -335,10 +330,10 @@ theorem witnessAlt_POmegaPlus_split {G : Type} [Group G] [Finite G] {p : ℕ} {B
   have hd1 : φ₀ d ≠ 1 := by
     intro h1
     have h2 : d = 1 := hφinj (by rw [h1, map_one])
-    have h3 : TauCeti.diagGL δ = TauCeti.diagGL 1 := by
+    have h3 : Matrix.GeneralLinearGroup.diagonal δ = Matrix.GeneralLinearGroup.diagonal 1 := by
       rw [map_one]
       exact congrArg Subtype.val h2
-    have h4 := congrFun (TauCeti.diagGL_injective h3) ((plusTwo k).symm (.inl (.inl 0)))
+    have h4 := congrFun (Matrix.GeneralLinearGroup.diagonal_injective h3) ((plusTwo k).symm (.inl (.inl 0)))
     rw [hδa, Pi.one_apply] at h4
     exact hζ1 h4
   obtain ⟨L₁, hL₁, ⟨eL⟩⟩ := exists_component_levi (plusTwo k)
@@ -369,7 +364,7 @@ theorem ggSixRootFusionWitnessOn_POmegaPlusSplit :
   obtain ⟨rfl, hpq⟩ := hP
   by_cases hn : 3 ≤ n
   · revert ψ
-    rw [ggU_POmegaPlus_eq hn]
+    rw [ggU_pOmegaPlus hn]
     intro ψ hctx s1 _ E r _ _ _ s hs hs2
     exact WitOm.witnessAlt_POmegaPlus_split hn hctx s1 hpq E r hs hs2
   · intro hctx

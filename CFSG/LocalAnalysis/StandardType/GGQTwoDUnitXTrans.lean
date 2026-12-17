@@ -30,17 +30,6 @@ private theorem qtwoDB20_coordBlockSU_le_erase {J : Finset (Fin m)}
   intro i j hij
   exact hA i j (hij.imp (fun h hiJ => h (hJ hiJ)) (fun h hjJ => h (hJ hjJ)))
 
-omit [Finite G] in
-private theorem qtwoDB20_map_conj_self {X : Subgroup G} {n : G} (hn : n ∈ X) :
-    X.map (MulAut.conj n).toMonoidHom = X := by
-  apply le_antisymm
-  · rintro y ⟨x, hx, rfl⟩
-    exact X.mul_mem (X.mul_mem hn hx) (X.inv_mem hn)
-  · intro y hy
-    refine ⟨n⁻¹ * y * n, X.mul_mem (X.mul_mem (X.inv_mem hn) hy) hn, ?_⟩
-    simp only [MulEquiv.coe_toMonoidHom, MulAut.conj_apply]
-    group
-
 private theorem qtwoDB20_suPairBlock_le_erase {u v : Fin m}
     (hu : u ∈ Finset.univ.erase c) (hv : v ∈ Finset.univ.erase c) :
     ggSuPairBlock F0 2 1 m u v ≤ coordBlockSU F0 2 1 (Finset.univ.erase c) := by
@@ -132,7 +121,7 @@ private theorem qtwoDB20_normal_form_pair (hm : 7 ≤ m) (hbase : QTwoUnitBase p
         dPerm m (Equiv.swap p₀ p₁) (βL (Additive.ofMul s)) :=
       hcoords.perm (Equiv.swap p₀ p₁) s
     rw [h1, h2]
-    simpa only [mul_apply_eq_comp, qtwoDB20_dTau_false] using hcomp
+    simpa only [mul_apply_eq_comp, plh_dTau_false] using hcomp
   · refine MulEquiv.ext fun s => ?_
     apply Additive.ofMul.injective
     apply βL.injective
@@ -146,7 +135,7 @@ private theorem qtwoDB20_normal_form_pair (hm : 7 ≤ m) (hbase : QTwoUnitBase p
         dPerm m (Equiv.swap p₁ p₂) (βL (Additive.ofMul s)) :=
       hcoords.perm (Equiv.swap p₁ p₂) s
     rw [h1, h2]
-    simpa only [mul_apply_eq_comp, qtwoDB20_dTau_false] using hcomp
+    simpa only [mul_apply_eq_comp, plh_dTau_false] using hcomp
 theorem ggQTwoDUnit_X_rankOne (hL1 : GGQTwoL1Input) (hcfg : GGQTwoDCfg p B Bs x L D J 𝒦 M e)
     (hm : 7 ≤ m) (hM : M = (ggCoxeterMatrixD m).reindex e') (hbase : QTwoUnitBase p B Bs x L ψ ε)
     (hcoords : QTwoUnitCoords Bs x L 𝒦 M e e' ψ ε βL ω) (hdel : QTwoUnitDel Bs βL a b c α g b') :
@@ -228,7 +217,7 @@ theorem ggQTwoDUnit_X_rankOne (hL1 : GGQTwoL1Input) (hcfg : GGQTwoDCfg p B Bs x 
     group
   have hmap := congrArg (Subgroup.map (MulAut.conj n⁻¹).toMonoidHom) hEq₀
   rw [ggRankOne_map_conj hnact_inv r₀, ggRankOneIn_map_conj hnact_inv r₀,
-    qtwoDB20_map_conj_self hnX_inv] at hmap
+    ggRCS_map_conj_eq_of_mem hnX_inv] at hmap
   have hr_eq : a₀⁻¹ * r₀ * a₀ = r := by
     rw [show r₀ = a₀ * r * a₀⁻¹ from rfl]
     group
@@ -324,7 +313,7 @@ theorem ggQTwoDUnit_X_rankTwo (hEA : GGQTwoEdgeAmbientInput)
     group
   have hmap := congrArg (Subgroup.map (MulAut.conj n⁻¹).toMonoidHom) hEq₀
   rw [ggRankTwo_map_conj hnact_inv e₁ e₂, ggRankTwoIn_map_conj hnact_inv e₁ e₂,
-    qtwoDB20_map_conj_self hnX_inv] at hmap
+    ggRCS_map_conj_eq_of_mem hnX_inv] at hmap
   have he₁r : a₀⁻¹ * e₁ * a₀ = r := by rw [← heq1]; group
   have he₂r : a₀⁻¹ * e₂ * a₀ = r' := by rw [← heq2]; group
   rw [inv_inv] at hmap

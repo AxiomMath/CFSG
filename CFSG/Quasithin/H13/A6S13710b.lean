@@ -3,6 +3,9 @@ module
 public import CFSG.Quasithin.H13.A6S13710a
 public import CFSG.Quasithin.Background.F9Six
 public import CFSG.Quasithin.H13.A6DihedralMod
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Cyclic.Subgroup
 
 public section
 
@@ -164,7 +167,7 @@ theorem V1g_not_le_UH
   have hVHU : conjClosure V H ≤ conjClosure S.V3 H :=
     conjClosure_le fun h hh v hv =>
       (Subgroup.mem_normalizer_iff.mp (le_normalizer_conjClosure S.V3 H hh) v).mp (hVU hv)
-  exact F7.isElemAbelian_mono hab hVHU
+  exact RankThree.PartTwo.Sec5.isElemAbelian_of_le hab hVHU
 
 
 theorem conj_y_v_mem :
@@ -218,7 +221,7 @@ theorem comm_VHg_mem_ZI {x y : G} (hx : x ∈ C.VHg)
 
 theorem v_le_normalizer_ZI :
     (C.v : G) ∈ Subgroup.normalizer (C.ZI : Set G) := by
-  refine A5.le_normalizer_of_forall_conj_mem (X := Subgroup.zpowers (C.v : G))
+  refine CFSG.le_normalizer_of_conj (T := Subgroup.zpowers (C.v : G))
     (fun x hx z hz => ?_) (Subgroup.mem_zpowers _)
   obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.mp hx
   have hvk : (C.v : G) ^ k ∈ conjClosure V H := (conjClosure V H).zpow_mem C.v_mem k
@@ -230,7 +233,7 @@ theorem v_le_normalizer_ZI :
 
 theorem w_le_normalizer_ZI :
     (C.w : G) ∈ Subgroup.normalizer (C.ZI : Set G) := by
-  refine A5.le_normalizer_of_forall_conj_mem (X := Subgroup.zpowers (C.w : G))
+  refine CFSG.le_normalizer_of_conj (T := Subgroup.zpowers (C.w : G))
     (fun x hx z hz => ?_) (Subgroup.mem_zpowers _)
   obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.mp hx
   have hwk : (C.w : G) ^ k ∈ C.VHg := C.VHg.zpow_mem C.w_mem k
@@ -257,7 +260,7 @@ theorem comm_VH_N {x n : G} (hx : x ∈ conjClosure V H)
     rw [e]
     exact (conjClosure V H).mul_mem hx h1
   · exact (Subgroup.centralizer (V : Set G)).mul_mem
-      (A5.conj_mem_centralizer_of_mem_normalizer hxN hnQ.2)
+      (EvenSporadicStandard.ThStd.normalizer_conj_mem_centralizer hxN hnQ.2)
       ((Subgroup.centralizer (V : Set G)).inv_mem hnQ.2)
 
 theorem comm_VHg_N {x n : G} (hx : x ∈ C.VHg)
@@ -272,7 +275,7 @@ theorem comm_VHg_N {x n : G} (hx : x ∈ C.VHg)
     rw [e]
     exact C.VHg.mul_mem hx h1
   · exact (Subgroup.centralizer (V : Set G)).mul_mem
-      (A5.conj_mem_centralizer_of_mem_normalizer hxN hnQ.2)
+      (EvenSporadicStandard.ThStd.normalizer_conj_mem_centralizer hxN hnQ.2)
       ((Subgroup.centralizer (V : Set G)).inv_mem hnQ.2)
 
 theorem coe_W_sup_A :
@@ -282,14 +285,14 @@ theorem coe_W_sup_A :
 
 theorem VH_le_normalizer_P :
     conjClosure V H ≤ Subgroup.normalizer ((C.W ⊔ C.A : Subgroup G) : Set G) := by
-  refine A5.le_normalizer_of_forall_conj_mem fun x hx p hp => ?_
+  refine CFSG.le_normalizer_of_conj fun x hx p hp => ?_
   have hp' : p ∈ (C.W : Set G) * (C.A : Set G) := by
     rw [← C.coe_W_sup_A hNS h13315 h1356two hH hab hhat]; exact hp
   obtain ⟨a, ha, b, hb, rfl⟩ := Set.mem_mul.mp hp'
   have hxN := S.VH_le_NV hNS h13315 h1356two hH hab hx
   have h1 : x * a * x⁻¹ ∈ C.W :=
     ⟨(Subgroup.mem_normalizer_iff.mp (Subgroup.le_normalizer hx) a).mp ha.1,
-      A5.conj_mem_centralizer_of_mem_normalizer hxN ha.2⟩
+      EvenSporadicStandard.ThStd.normalizer_conj_mem_centralizer hxN ha.2⟩
   have h2 := C.comm_VH_N hNS h13315 h1356two hH hab hhat hx (C.A_le_N hb)
   have e : x * (a * b) * x⁻¹ = (x * a * x⁻¹) * (x * b * x⁻¹ * b⁻¹) * b := by group
   rw [e]
@@ -298,14 +301,14 @@ theorem VH_le_normalizer_P :
 
 theorem VHg_le_normalizer_P :
     C.VHg ≤ Subgroup.normalizer ((C.W ⊔ C.A : Subgroup G) : Set G) := by
-  refine A5.le_normalizer_of_forall_conj_mem fun x hx p hp => ?_
+  refine CFSG.le_normalizer_of_conj fun x hx p hp => ?_
   have hp' : p ∈ (C.W : Set G) * (C.A : Set G) := by
     rw [← C.coe_W_sup_A hNS h13315 h1356two hH hab hhat]; exact hp
   obtain ⟨a, ha, b, hb, rfl⟩ := Set.mem_mul.mp hp'
   have hxN := C.VHg_le_NV hNS h13315 h1356two hH hab hx
   have h1 : x * b * x⁻¹ ∈ C.A :=
     ⟨(Subgroup.mem_normalizer_iff.mp (Subgroup.le_normalizer hx) b).mp hb.1,
-      A5.conj_mem_centralizer_of_mem_normalizer hxN hb.2⟩
+      EvenSporadicStandard.ThStd.normalizer_conj_mem_centralizer hxN hb.2⟩
   have h2 := C.comm_VHg_N hNS h13315 h1356two hH hab hhat hx (C.W_le_N ha)
   have e : x * (a * b) * x⁻¹ = (x * a * x⁻¹ * a⁻¹) * a * (x * b * x⁻¹) := by group
   rw [e]
@@ -444,9 +447,9 @@ theorem dmod :
   v2 := by rw [C.v_sq]; exact C.N.one_mem
   w2 := by rw [C.w_sq]; exact C.N.one_mem
   yA := fun a ha => ⟨C.conj_y_mem_VH hNS h13315 h1356two hH hab ha.1,
-    A5.conj_mem_centralizer_of_mem_normalizer C.y.2 ha.2⟩
+    EvenSporadicStandard.ThStd.normalizer_conj_mem_centralizer C.y.2 ha.2⟩
   yW := fun a ha => ⟨C.conj_y_mem_VHg hNS h13315 h1356two hH hab ha.1, by
-    have := A5.conj_mem_centralizer_of_mem_normalizer (C.y⁻¹).2 ha.2
+    have := EvenSporadicStandard.ThStd.normalizer_conj_mem_centralizer (C.y⁻¹).2 ha.2
     rw [Subgroup.coe_inv, inv_inv] at this
     exact this⟩
 

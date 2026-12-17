@@ -8,6 +8,7 @@ public import CFSG.GroupTheory.PerfectCentralExtensionUnique
 public import CFSG.Quasithin.Vol2.Ch3Sec3InspF618Tools
 public import CFSG.Quasithin.Vol2.Ch12Sec9Lemma4DIGroup
 public import CFSG.Quasithin.EmptyFaithful.S1422Basic
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_3
 
 public section
 
@@ -101,7 +102,7 @@ private theorem Csub_facts {H V : Subgroup G}
   have hCsub_normal : ((H ⊓ Subgroup.centralizer (V : Set G)).subgroupOf H).Normal := by
     refine (Subgroup.normal_subgroupOf_iff_le_normalizer
       (H := H ⊓ Subgroup.centralizer (V : Set G)) (K := H) inf_le_left).2 ?_
-    exact B2F.le_normalizer_inf Subgroup.le_normalizer (B2F.le_normalizer_centralizer hHN)
+    exact LocalAnalysis.SteinbergBV.ConstantRank.le_normalizer_inf Subgroup.le_normalizer (B6.le_normalizer_centralizer hHN)
   have hCsub_ne_top : ((H ⊓ Subgroup.centralizer (V : Set G)).subgroupOf H) ≠ ⊤ := by
     intro htop
     apply hHC
@@ -240,7 +241,7 @@ private theorem eq_top_subgroupOf_of_central_factor {H : Subgroup G}
       _ = (Nsub ⊔ Csub).map mkR := by rw [hfac]
       _ = Nbar ⊔ D := by rw [Subgroup.map_sup]
   have hNbar_top : Nbar = ⊤ :=
-    CFSG.GroupTheory.eq_top_of_sup_le_center_of_isPerfect hD_center htopD.symm
+    ComponentClassification.GSThmB.SpMult.eq_top_of_sup_center hD_center htopD.symm
   exact (map_mk'_eq_top_iff hRN).1 hNbar_top
 
 omit [Finite G] in
@@ -345,7 +346,7 @@ theorem center_statedSU_pow_three {n : ℕ} {F : Type} [Field F] [Finite F]
     (p := 2) (f := n) (F := F) hF (by norm_num) hnq).2
   rw [hZ] at hz
   obtain ⟨u, hu⟩ := Subgroup.mem_subgroupOf.mp hz
-  have hdet := CFSG.LieType.Universal.Unitary.det_eq_one_of_mem_statedSU z.2
+  have hdet := GF2Type.Smith1979.Case2.U43SU.det_eq_one_of_mem_stated z.2
   rw [← hu] at hdet
   have hu3 : u ^ 3 = 1 := by
     apply Units.ext

@@ -5,6 +5,7 @@ import CFSG.LocalAnalysis.AGLEmbeddingD2.Tits.GN516.CharTwoOver
 import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.LiftDelH0
 import CFSG.LocalAnalysis.AGLEmbeddingD2.Tits.OrdinaryProofs.PermutableOrderThree
 import CFSG.Quasithin.EmptyFaithful.S14620A
+import CFSG.Mathlib.GroupTheory.Index
 
 public section
 
@@ -104,7 +105,7 @@ theorem isPGroup_quotient_sup_zpowers {Rs : Subgroup Y} (hRs : IsPGroup 2 Rs) {c
       (Subgroup.zpowers c).subgroupOf (Rs ⊔ Subgroup.zpowers c)) := by
   obtain ⟨n, hn⟩ := B6.exists_relIndex_eq_two_pow_of_isPGroup hRs (Subgroup.zpowers c)
   have hidx : ((Subgroup.zpowers c).subgroupOf (Rs ⊔ Subgroup.zpowers c)).index = 2 ^ n := by
-    have := B6.relIndex_sup_eq_of_le_normalizer hnorm
+    have := relIndex_sup_of_le_normalizer_ctl hnorm
     rw [Subgroup.relIndex] at this
     rw [this]; exact hn
   exact IsPGroup.of_card (by rw [← Subgroup.index.eq_1, hidx])

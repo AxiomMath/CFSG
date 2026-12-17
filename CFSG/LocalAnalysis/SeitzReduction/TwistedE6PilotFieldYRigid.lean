@@ -3,6 +3,12 @@ module
 public import CFSG.LocalAnalysis.SeitzReduction.TwistedE6PilotFieldYRigidBasic
 public import CFSG.LocalAnalysis.SeitzReduction.TwistedE6PilotFieldImages
 public import CFSG.LocalAnalysis.SeitzReduction.TwistedE6PilotFieldY
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.LocalAnalysis.ComponentClassification.UnbalancingLocalEvenOrthogonalComponents
+import CFSG.Shared.LocalAnalysis.ComponentInitial.EmptyLayerCharTwo
+import CFSG.Shared.Mathlib.Algebra.Group.End
+import CFSG.Shared.Mathlib.FieldTheory.Finite.Basic_2
 
 public section
 
@@ -38,10 +44,10 @@ theorem right_ne_one_of_isComponent
     orderOf β = 2 ∧
       β ∉ OuterAutomorphisms.inner (matrixProjectiveDerived (coordinateQuadPlus 4 K)) ∧
         S.val.right ≠ 1 := by
-  obtain ⟨f, hf, hK⟩ := F4Pilot.exists_natCard_eq_two_pow_of_charTwo (K := K)
+  obtain ⟨f, hf, hK⟩ := spFlag_card_eq_two_pow (K := K)
   obtain ⟨hQ, hT⟩ := regular_coordinateQuadPlus 4 K (by norm_num)
   have hE := commutator_coordinateQuadPlus 4 K (by norm_num)
-  have hDp := LocalAnalysis.ComponentInitial.isPComponent_two_of_isComponent hD
+  have hDp := GH74.E2.isPComponent_two_of_component hD
   have hβ1 : β ≠ 1 := by
     rintro rfl
     obtain ⟨hs, -⟩ := matrix_simple_nonabelian (by norm_num : 0 < 2 * 4) hQ hT
@@ -61,11 +67,11 @@ theorem right_ne_one_of_isComponent
       apply hcj
       rw [map_pow, hz, pow_two, hβ, map_one]
     have hfree := CatLeaf.involutionCentralizersComponentFree_orthogonal (Or.inl rfl)
-      (E7Pilot.statedClassicalModel_coordinatePlus (n := 4) hf hK le_rfl)
+      (OmegaPilot.statedClassicalModel_coordinatePlus (n := 4) hf hK le_rfl)
     have heq : fixedSubgroup β = centralizer ({z} : Set _) := by
       rw [← hz]
-      exact E7Pilot.fixedSubgroup_mulAut_conj_eq z
-    exact hfree z hz2 _ (CatLeaf.isComponent_map_mulEquiv (MulEquiv.subgroupCongr heq) hD)
+      exact AschbacherComponentInvolution.fixed_conjugation_eq_centralizer z
+    exact hfree z hz2 _ (Quasithin.E6.Spor.isComponent_map_mulEquiv' (MulEquiv.subgroupCongr heq) hD)
   refine ⟨hβ2, hinn, ?_⟩
   rcases hright with hσ1 | ⟨hord, -, -⟩
   · exfalso
@@ -89,7 +95,7 @@ theorem right_ne_one_of_isComponent
     · obtain ⟨Φ⟩ := hΦ
       exact false_of_component_of_statedSp_omega hK hf (by norm_num : 3 ≤ 4 - 1)
         ((MulEquiv.subgroupCongr heq).trans Φ) hD (Or.inr rfl) hDm
-    · exact CatLeafProof.not_isPComponent_of_isCharacteristicP hch _
+    · exact Foote5.OddLieCore.Exc.not_isPComponent_two_of_isCharacteristicP hch _
         (LocalAnalysis.ComponentInitial.isPComponent_map_of_isPComponent 2
           (MulEquiv.subgroupCongr heq) hDp)
   · intro h
@@ -103,15 +109,6 @@ section Rigid
 variable
   {f : ℕ} {K : Type} [Field K]
 
-theorem twistedE6_mulAut_mul_conj_mul_inv {P : Type*} [Group P] (φ : MulAut P) (y : P) :
-    φ * MulAut.conj y * φ⁻¹ = MulAut.conj (φ y) := by
-  apply MulEquiv.ext
-  intro x
-  change φ (y * φ⁻¹ x * y⁻¹) = φ y * x * (φ y)⁻¹
-  rw [map_mul, map_mul, map_inv]
-  change φ y * φ (φ.symm x) * (φ y)⁻¹ = _
-  rw [MulEquiv.apply_symm_apply]
-
 theorem fixRigidComm_d4LeviTwist (hf : 1 ≤ f) (hK : Nat.card K = (2 ^ f) ^ 2) {σ : K →+* K}
     (hσ : ∀ c, σ c = c ^ 2 ^ f) :
     FixRigidComm ((omegaMinusLevi σ).subgroupOf (subsystemGroup TwistTag.E6.tag K setD)).subtype
@@ -124,7 +121,7 @@ theorem fixRigidComm_d4LeviTwist (hf : 1 ≤ f) (hK : Nat.card K = (2 ^ f) ^ 2) 
   intro α hα hαF
   obtain ⟨σE, rfl⟩ := exists_ringEquiv_toRingHom_eq σ
   have hσσ : ∀ c, σE (σE c) = c := apply_apply_eq hK hσ
-  obtain ⟨f', hf', hK'⟩ := F4Pilot.exists_natCard_eq_two_pow_of_charTwo (K := K)
+  obtain ⟨f', hf', hK'⟩ := spFlag_card_eq_two_pow (K := K)
   obtain ⟨hQ, hTs⟩ := regular_coordinateQuadPlus 4 K (by norm_num)
   have hE := commutator_coordinateQuadPlus 4 K (by norm_num)
   have hst : StatedClassicalModel (StatedProj (StatedOmega (StatedQuadPlus 4 K))) .POmegaPlus 4 2
@@ -158,9 +155,9 @@ theorem fixRigidComm_d4LeviTwist (hf : 1 ≤ f) (hK : Nat.card K = (2 ^ f) ^ 2) 
     exact (map_mul (MulAut.congr Φc) _ _).symm.trans (h0.trans (map_one (MulAut.congr Φc)))
   let eF := CatLeafProof.fixedSubgroupCongrEquiv Φc (d4LeviTwist (apply_apply_eq hK hσ))
   have hTc := CFSG.LocalCores.isComponent_map_mulEquiv eF hT
-  have hTcm := LieType.CurtisTits.lieModel_of_mulEquiv
+  have hTcm := LieModel.of_mulEquiv
     ((⊤ : Subgroup (fixedSubgroup (d4LeviTwist (apply_apply_eq hK hσ)))).equivMapOfInjective
-      eF.toMonoidHom eF.injective) (LieType.CurtisTits.lieModel_of_mulEquiv eT.symm hA)
+      eF.toMonoidHom eF.injective) (LieModel.of_mulEquiv eT.symm hA)
   obtain ⟨-, -, -, huniq, -, -, -, -, -⟩ :=
     evenOrthogonalRealization_of_regular hf' hK' (by norm_num : 1 ≤ 2 * 4) _ hQ hTs hE
   obtain ⟨S, ⟨hS, hSα⟩, -⟩ := huniq _ hαc
@@ -183,7 +180,7 @@ theorem fixRigidComm_d4LeviTwist (hf : 1 ≤ f) (hK : Nat.card K = (2 ^ f) ^ 2) 
       have hnα := mem_centralizer_singleton_iff.1 (Subgroup.mem_inf.1 (hNC hn)).2
       have hy : MulAut.congr Φc (d4LeviTwist (apply_apply_eq hK hσ)) y = y := by
         apply hcj
-        rw [← twistedE6_mulAut_mul_conj_mul_inv, ← hnα, mul_inv_cancel_right]
+        rw [← Fischer.mul_conj_mul_inv, ← hnα, mul_inv_cancel_right]
       have hyF : d4LeviTwist (apply_apply_eq hK hσ) (Φc.symm y) = Φc.symm y := by
         have h1 := congrArg Φc.symm hy
         change Φc.symm (Φc (d4LeviTwist (apply_apply_eq hK hσ) (Φc.symm y))) = Φc.symm y at h1
@@ -197,7 +194,7 @@ theorem fixRigidComm_d4LeviTwist (hf : 1 ≤ f) (hK : Nat.card K = (2 ^ f) ^ 2) 
       calc MulAut.conj y * MulAut.congr Φc α =
           MulAut.conj (MulAut.congr Φc α y) * MulAut.congr Φc α := by rw [hyβ]
         _ = MulAut.congr Φc α * MulAut.conj y := by
-          rw [← twistedE6_mulAut_mul_conj_mul_inv, inv_mul_cancel_right]
+          rw [← Fischer.mul_conj_mul_inv, inv_mul_cancel_right]
   rw [hcent, mem_zpowers_iff] at hβcmem
   obtain ⟨i, hi⟩ := hβcmem
   have hα2' : MulAut.congr Φc (d4LeviTwist (apply_apply_eq hK hσ)) ^ (2 : ℤ) = 1 := by

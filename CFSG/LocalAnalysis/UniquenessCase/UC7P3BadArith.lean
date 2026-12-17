@@ -1,7 +1,9 @@
 module
 
 public import Mathlib.Data.Nat.Notation
-import Mathlib.Data.Finset.Attr
+import Aesop.Frontend
+import Aesop.Frontend.Basic
+import Mathlib.Init
 import Mathlib.Data.Nat.Prime.Defs
 import Mathlib.Data.Rat.Cast.Order
 import Mathlib.Tactic.Linarith.Frontend

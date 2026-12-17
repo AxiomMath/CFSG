@@ -4,15 +4,8 @@ public import CFSG.LocalAnalysis.GLTheoremA.CatC.YS04D4Red
 public import CFSG.LocalAnalysis.GLTheoremA.CatC.YS04D4FSub
 public import CFSG.HardMathSupport.Lang.Proving.OrthogonalFieldDescentOdd
 public import CFSG.LieType.SeitzGeneration.OuterOrthThreeSubfield
-public import CFSG.LieType.Steinberg.Classical.SpinFrame
 public import CFSG.LieType.Steinberg.Exceptional.E6E7
 public import CFSG.LieType.Steinberg.Families
-public import CFSG.LieType.Steinberg.G2
-public import CFSG.LieType.Universal.Spin.Generation
-public import CFSG.LieType.Universal.Spin.OddCT
-public import CFSG.LieType.Universal.Spin.PlusCT
-public import CFSG.LieType.Universal.Spin.Structure
-public import CFSG.LieType.Universal.Unitary
 public import CFSG.LocalAnalysis.ComponentClassification.CatalogueBHeldSmallCorePrimeCore
 public import CFSG.LocalAnalysis.ComponentClassification.CatalogueBOrthogonalDescentEndpoint
 public import CFSG.LocalAnalysis.ComponentClassification.CatalogueBOrthogonalFiveStructure
@@ -30,6 +23,13 @@ public import CFSG.RankThree.PartOne.KC.OrthogonalFieldDescent
 public import CFSG.RankThree.SteinbergR3EOrthogonalCoprimeCyclic
 public import TauCeti.LinearAlgebra.Dimension.IsQuadraticExtension
 public import TauCeti.LinearAlgebra.QuadraticForm.OrthogonalBasis
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.LinearAlgebra.QuadraticForm.Basic
+public import CFSG.LieType.Steinberg.G2.Perfect
+public import CFSG.LieType.Universal.Spin.Structure.Entries
+public import CFSG.LieType.Universal.Spin.Structure.Levels
+public import CFSG.LieType.Universal.Spin.Structure.Spinor
+import CFSG.Shared.RankThree.PartOne.KC.OrthogonalSubfieldBY
 
 public section
 
@@ -48,31 +48,6 @@ open CFSG.GroupTheory.SteinbergBK (semilinearFixedSubfield)
 open CFSG.HardMathSupport.Timmesfeld.DFour
 
 local notation "Inn" => CFSG.ComponentClassification.OuterAutomorphisms.inner
-
-theorem d4_congr_trans_eq {T A B : Type*} [Group T] [Group A] [Group B] (φ : T ≃* A)
-    (Θ : A ≃* B) (f₁ : MulAut T) (a : MulAut A) (b : MulAut B) (ha : MulAut.congr φ f₁ = a)
-    (hΘ : ∀ x, Θ (a x) = b (Θ x)) : MulAut.congr (φ.trans Θ) f₁ = b := by
-  ext y
-  have h1 : MulAut.congr (φ.trans Θ) f₁ y = Θ (a (Θ.symm y)) := by
-    rw [← ha, MulAut.congr_apply, MulAut.congr_apply]
-    rfl
-  rw [h1, hΘ, MulEquiv.apply_symm_apply]
-
-theorem d4_congr_eq_fieldAutT {T : Type} [Group T] {K : Type} [Field K] {d : ℕ}
-    {Q Q' : QuadraticForm K (Fin d → K)} (φ : T ≃* matrixProjectiveDerived Q)
-    (Θ : matrixProjectiveDerived Q ≃* matrixProjectiveDerived Q') (f₁ : MulAut T)
-    (U : similarityPairs Q) (hU : matrixProjectiveConjugationHom Q U = MulAut.congr φ f₁)
-    (g' : similarityPairs Q') (hg'l : g'.val.left = 1) (hg'r : g'.val.right = U.val.right)
-    (hΘ : ∀ x, Θ (matrixProjectiveConjugationHom Q U x) =
-      matrixProjectiveConjugationHom Q' g' (Θ x))
-    (hQσ : ∀ v, Q' (coordinateFieldMap d U.val.right v) = U.val.right (Q' v)) :
-    MulAut.congr (φ.trans Θ) f₁ = fieldAutT Q' U.val.right hQσ := by
-  have hg'eq : g' = fieldPair Q' U.val.right hQσ := Subtype.ext (SemidirectProduct.ext hg'l hg'r)
-  refine d4_congr_trans_eq φ Θ f₁ (MulAut.congr φ f₁) (fieldAutT Q' U.val.right hQσ) rfl
-    fun x => ?_
-  have h1 := hΘ x
-  rw [hU, hg'eq] at h1
-  exact h1
 
 theorem exists_outside_linear {S : Type} [Group S] [Finite S] (K : Type) [Field K] [Finite K]
     (φ : S ≃* matrixProjectiveDerived (coordinateQuadPlus 4 K))
@@ -227,7 +202,7 @@ theorem field_core {S : Type} [Group S] [Finite S] {r f : ℕ}
     ⟨hr, Nat.div_pos (Nat.le_of_dvd hfpos hf3) (by norm_num), le_rfl⟩
   have hJ3 := three_dvd_card_subfieldDerivedImage (semilinearFixedSubfield U.val.right) hadm
     hcardk (coordinateQuadPlus_isExtension (semilinearFixedSubfield U.val.right) 4) hinj
-  have hΘy := d4_congr_eq_fieldAutT (coordinatePlusWitnessEquiv K e) Θ y U hUκ g' hg'l hg'r hΘ
+  have hΘy := SignalizerFunctorTheorem.CatalogBridge.congr_eq_fieldAutT (coordinatePlusWitnessEquiv K e) Θ y U hUκ g' hg'l hg'r hΘ
     (coordinateQuadPlus_fieldAut 4 U.val.right)
   obtain ⟨L, hL1, hL2, hL3, hL4, hL5⟩ := assemble_fixed
     ((coordinatePlusWitnessEquiv K e).trans Θ) y

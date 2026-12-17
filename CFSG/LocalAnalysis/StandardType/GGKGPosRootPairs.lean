@@ -31,17 +31,6 @@ section FormAux
 
 variable {I : Type} [Fintype I] [DecidableEq I]
 
-private theorem symmetrized_apply {A : Matrix I I ℤ} (hA : TauCeti.IsFiniteType A) (i j : I) :
-    symmetrized hA i j = symmetrizer hA i * (A i j : ℚ) := by
-  have h1 : form hA (Pi.single i 1) (Pi.single j 1) = symmetrized hA i j := by
-    rw [form_apply, single_dotProduct, one_mul, Matrix.mulVec]
-    simp
-  have h2 : form hA (Pi.single i 1) (Pi.single j 1) = symmetrizer hA i * (A i j : ℚ) := by
-    rw [CFSG.LieType.RootSystem.form_single_left]
-    congr 1
-    simp [Pi.single_apply]
-  rw [← h1, h2]
-
 omit [Fintype I] in
 private theorem cartan_symm_of_conn {A : Matrix I I ℤ} (hA : TauCeti.IsFiniteType A)
     (hconn : GGSimplyLacedConnected (coxeterMatrix hA)) : A.IsSymm := by
@@ -54,7 +43,7 @@ private theorem cartan_symm_of_conn {A : Matrix I I ℤ} (hA : TauCeti.IsFiniteT
     have hmem := hA.apply_mul_apply_mem_of_ne hij
     have hco : (coxeterMatrix hA).M i j = TauCeti.coxeterOrder (A i j * A j i) := by
       simpa only [coxeterMatrix] using
-        CFSG.LieType.RootSystem.coxeterMatrixOfCartanMatrix_apply A hA.apply_self
+        CFSG.LieType.RootSystem.coxeterMatrixOfCartanMatrix_apply A hA.isGeneralizedCartan.diag
           (fun i j hij => hA.apply_mul_apply_mem_of_ne hij) i j
     have hprod : A i j * A j i = 0 ∨ A i j * A j i = 1 := by
       rw [hco] at hm
@@ -80,7 +69,7 @@ private theorem symmetrizer_eq_of_conn {A : Matrix I I ℤ} (hA : TauCeti.IsFini
       norm_num at hab
     have hco : (coxeterMatrix hA).M a b = TauCeti.coxeterOrder (A a b * A b a) := by
       simpa only [coxeterMatrix] using
-        CFSG.LieType.RootSystem.coxeterMatrixOfCartanMatrix_apply A hA.apply_self
+        CFSG.LieType.RootSystem.coxeterMatrixOfCartanMatrix_apply A hA.isGeneralizedCartan.diag
           (fun i j hij => hA.apply_mul_apply_mem_of_ne hij) a b
     have hmem := hA.apply_mul_apply_mem_of_ne hab_ne
     have hle3 : TauCeti.coxeterOrder (A a b * A b a) ≤ 3 := by
@@ -94,12 +83,12 @@ private theorem symmetrizer_eq_of_conn {A : Matrix I I ℤ} (hA : TauCeti.IsFini
       · exact h1
     rcases Int.mul_eq_one_iff_eq_one_or_neg_one.mp hprod with ⟨h1, h2⟩ | ⟨h1, h2⟩
     · exfalso
-      have := hA.apply_le_zero_of_ne hab_ne
+      have := hA.isGeneralizedCartan.offDiag_nonpos _ _ hab_ne
       rw [h1] at this
       norm_num at this
     · have hs : symmetrized hA b a = symmetrized hA a b := by
         simpa using (posDef_symmetrized hA).isHermitian.apply a b
-      rw [symmetrized_apply hA b a, symmetrized_apply hA a b, h2, h1] at hs
+      rw [GroupTheory.GomiLeviExc.symmetrized_apply hA b a, GroupTheory.GomiLeviExc.symmetrized_apply hA a b, h2, h1] at hs
       have : symmetrizer hA b * (-1 : ℚ) = symmetrizer hA a * (-1 : ℚ) := by
         simpa using hs
       have : symmetrizer hA b = symmetrizer hA a := by linarith
@@ -156,7 +145,7 @@ private theorem ggQ_weylAction {A : Matrix I I ℤ} (hA : TauCeti.IsFiniteType A
   | one => simp
   | mul_simple_left w i ih =>
     rw [weylAction_mul_apply, weylAction_mul_apply, weylAction_simple,
-      ggQ_reflection hsymm (hA.apply_self i), ih]
+      ggQ_reflection hsymm (hA.isGeneralizedCartan.diag i), ih]
 
 private theorem ggQ_cast (A : Matrix I I ℤ) (x y : I → ℤ) :
     ((ggQ A x y : ℤ) : ℚ) = ∑ i, ∑ j, (x i : ℚ) * (A i j : ℚ) * (y j : ℚ) := by
@@ -511,10 +500,10 @@ private theorem ggQ_norm_mem_roots {K : Type*} [Group K] (D : UniversalRootDatum
   have hsymm : D.cartan.IsSymm := cartan_symm_of_conn D.isFiniteType hconn
   rcases hγ with ⟨w, i, rfl⟩ | ⟨w, i, _, rfl⟩
   · left
-    rw [ggQ_weylAction D.isFiniteType hsymm, ggQ_single_single (D.isFiniteType.apply_self i)]
+    rw [ggQ_weylAction D.isFiniteType hsymm, ggQ_single_single (D.isFiniteType.isGeneralizedCartan.diag i)]
   · right
     rw [ggQ_nsmul_left, ggQ_nsmul_right, ggQ_weylAction D.isFiniteType hsymm,
-      ggQ_single_single (D.isFiniteType.apply_self i)]
+      ggQ_single_single (D.isFiniteType.isGeneralizedCartan.diag i)]
     norm_num
 
 private theorem openCone_empty_of_orthogonal {K : Type*} [Group K] (D : UniversalRootDatum K)
@@ -580,9 +569,9 @@ theorem ggWeyl_refl_order3 {I : Type} [Fintype I] [DecidableEq I] {A : Matrix I 
   have hd : ∀ k, symmetrizer hA k = d0 := fun k => symmetrizer_eq_of_conn hA hconn k i
   have hd0 : 0 < d0 := by rw [hd0def]; exact symmetrizer_pos hA i
   have hu : ggQ A (weylAction hA w (Pi.single i 1)) (weylAction hA w (Pi.single i 1)) = 2 := by
-    rw [ggQ_weylAction hA hsymm, ggQ_single_single (hA.apply_self i)]
+    rw [ggQ_weylAction hA hsymm, ggQ_single_single (hA.isGeneralizedCartan.diag i)]
   have hu' : ggQ A (weylAction hA w' (Pi.single j 1)) (weylAction hA w' (Pi.single j 1)) = 2 := by
-    rw [ggQ_weylAction hA hsymm, ggQ_single_single (hA.apply_self j)]
+    rw [ggQ_weylAction hA hsymm, ggQ_single_single (hA.isGeneralizedCartan.diag j)]
   have h1 : weylAction hA (w * (coxeterMatrix hA).simple i * w⁻¹) =
       ggRefl (A := A) (weylAction hA w (Pi.single i 1)) :=
     weylAction_conj_eq_ggRefl hA hsymm w i
@@ -631,10 +620,10 @@ theorem ggTag_levi_comm {t : StatedLieTag} {n f : ℕ}
     weylAction (ggU t n f).D.isFiniteType w' (Pi.single j 1) with hu'_def
   have hu : ggQ (ggU t n f).D.cartan u u = 2 := by
     rw [hu_def, ggQ_weylAction (ggU t n f).D.isFiniteType hsymm,
-      ggQ_single_single ((ggU t n f).D.isFiniteType.apply_self i)]
+      ggQ_single_single ((ggU t n f).D.isFiniteType.isGeneralizedCartan.diag i)]
   have hu' : ggQ (ggU t n f).D.cartan u' u' = 2 := by
     rw [hu'_def, ggQ_weylAction (ggU t n f).D.isFiniteType hsymm,
-      ggQ_single_single ((ggU t n f).D.isFiniteType.apply_self j)]
+      ggQ_single_single ((ggU t n f).D.isFiniteType.isGeneralizedCartan.diag j)]
   set d0 : ℚ := symmetrizer (ggU t n f).D.isFiniteType i with hd0def
   have hd : ∀ k, symmetrizer (ggU t n f).D.isFiniteType k = d0 :=
     fun k => symmetrizer_eq_of_conn (ggU t n f).D.isFiniteType hconn k i

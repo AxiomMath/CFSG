@@ -2,6 +2,7 @@ module
 
 public import CFSG.RankThree.PartOne.SolD3.SzSpecial
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.External.Huppert.II.theorem_10_12
+import CFSG.Mathlib.Data.Nat.Factorization.Defs
 
 public section
 

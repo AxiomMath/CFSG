@@ -3,6 +3,7 @@ module
 public import CFSG.Quasithin.Vol2.KGFactHeInspCore
 public import CFSG.Quasithin.Vol2.KGFactAutSylowJ4
 public import CFSG.Quasithin.Vol2.KGFact3312J1
+import CFSG.Mathlib.Algebra.Group.End
 
 public section
 
@@ -80,7 +81,7 @@ theorem all_inner_of_maps_inner {G : Type} [Group G] [Finite G]
     (α : MulAut G) : ∃ g : G, α = MulAut.conj g := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   obtain ⟨P₀⟩ : Nonempty (Sylow 2 G) := inferInstance
-  have hP := KG3312.isSylowTwoOf_map_equiv α (isSylowTwoOf_top_of_sylow P₀)
+  have hP := KG3312.isSylowTwoOf_map_equiv α (L32A.C.SkPf.isSylowTwoOf_sylow P₀)
   obtain ⟨hp, hi⟩ := K1.isSylowTwoOf_top_iff.mp hP
   obtain ⟨g, hg⟩ := MulAction.exists_smul_eq G (hp.toSylow hi) P₀
   have hmap : ((P₀ : Subgroup G).map α.toMonoidHom).map (MulAut.conj g).toMonoidHom = P₀ := by
@@ -88,7 +89,7 @@ theorem all_inner_of_maps_inner {G : Type} [Group G] [Finite G]
     simp only [Sylow.coe_subgroup_smul, Subgroup.pointwise_smul_def] at this
     exact Eq.trans rfl this
   have hγ : MulAut.conj g * α ∈ inner G := by
-    refine h (P₀ : Subgroup G) (isSylowTwoOf_top_of_sylow P₀) _ fun x hx => ?_
+    refine h (P₀ : Subgroup G) (L32A.C.SkPf.isSylowTwoOf_sylow P₀) _ fun x hx => ?_
     rw [← hmap]
     exact ⟨α x, ⟨x, hx, rfl⟩, rfl⟩
   obtain ⟨k, hk⟩ := hγ
@@ -103,7 +104,7 @@ theorem j4_all_inner
   have hJ : ∀ β : MulAut J, ∃ g : J, β = MulAut.conj g := fun β =>
     @all_inner_of_maps_inner J (Subgroup.toGroup _) hfin
       (fun P hP γ hγ => KGAutSyl.j4_maps_inner P hP γ hγ) β
-  exact @KG3312.exists_conj_of_mulEquiv Q J _ (Subgroup.toGroup _) e hJ α
+  exact @exists_conj_of_equiv Q J _ (Subgroup.toGroup _) e hJ α
 
 theorem heInspJ4_of
     (h : KGJ4SylowOvergroups) : HeInspJ4 := by
@@ -115,11 +116,11 @@ theorem heInspJ4_of
   let eJ : X ≃* CFSG.Sporadic.J4.J :=
     e.trans (CFSG.Sporadic.J4.seedEquiv CFSG.Sporadic.J4.j4Facts.mat)
   have hJcard : Nat.card CFSG.Sporadic.J4.J = 86775571046077562880 :=
-    CFSG.Sporadic.J4.card_J CFSG.Sporadic.J4.j4Facts
+    Sporadic.J4.J4Facts.cardJ CFSG.Sporadic.J4.j4Facts
   have hXcard : Nat.card X = 86775571046077562880 := by rw [Nat.card_congr eJ.toEquiv, hJcard]
   have : IsSimpleGroup X :=
     @MulEquiv.isSimpleGroup X _ CFSG.Sporadic.J4.J (Subgroup.toGroup _)
-      (CFSG.Sporadic.J4.isSimpleGroup_J CFSG.Sporadic.J4.j4Facts) eJ
+      (Sporadic.J4.J4Facts.simple CFSG.Sporadic.J4.j4Facts) eJ
   have hX168 : Nat.card X ≠ 168 := by rw [hXcard]; norm_num
   obtain ⟨h3, h4⟩ := h X ⟨e⟩
   refine ⟨fun hcfg => ?_, fun hcfg => ?_⟩

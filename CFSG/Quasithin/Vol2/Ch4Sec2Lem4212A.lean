@@ -3,6 +3,9 @@ module
 public import CFSG.Quasithin.Vol2.Ch4Sec2W4213
 public import CFSG.Quasithin.Vol2.Ch4Sec4W4414Z
 public import CFSG.Quasithin.Background.C2Nine
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -82,7 +85,7 @@ theorem centralizerSection_le_normalizer (h37 : A37ForSQTK) (h39 : A39ForSQTK) :
     exact (Subgroup.mem_normalizer_iff.mp (le_normalizer_pCoreOf 2 Mp (hLqMp hx)) _).mp h1
   have hLle : L ≤ Q := calc L = ⁅L, L⁆ := h.perfect.symm
     _ ≤ Q := hLL
-  exact ne_bot_of_mem_cComp hLc (eq_bot_of_commutator_eq_self_of_isPGroup_two
+  exact ne_bot_of_mem_cComp hLc (eq_bot_of_perfect_two
     h.perfect ((pCoreOf_isPGroup 2 Mp).to_le hLle))
 
 theorem pCoreOf_sup_le_centralizerSection :
@@ -135,12 +138,12 @@ theorem conjClosure_le_inf_sup (h37 : A37ForSQTK) (h38 : A38ForSQTK) (h39 : A39F
   rw [inf_eq_right.mpr inf_le_right] at h2
   have h3 : oTwoUpper Y ≤ L := by
     refine oTwoUpper_le_of_pow_mem fun y hy => ?_
-    obtain ⟨r, hr, l, hl, rfl⟩ := (mem_sup_of_le_normalizer hRpL).mp
+    obtain ⟨r, hr, l, hl, rfl⟩ := (mem_sup_iff_mul_of_le_normalizer hRpL).mp
       (show y ∈ Rp ⊔ L by rwa [sup_comm])
     obtain ⟨k, hk⟩ := (IsPGroup.iff_orderOf.mp (pCoreOf_isPGroup 2 (L ⊔ T))) ⟨r, hr⟩
     refine ⟨k, ?_⟩
     have hlr : r * l * r⁻¹ ∈ L := (Subgroup.mem_normalizer_iff.mp (hRpL hr) l).mp hl
-    obtain ⟨x', hx', he⟩ := A4.exists_pow_mul_eq hlr (hRpL hr) (2 ^ k)
+    obtain ⟨x', hx', he⟩ := GroupTheory.CoprimeActionSupport.exists_pow_eq_mul_pow hlr (hRpL hr) (2 ^ k)
     have e : r * l = r * l * r⁻¹ * r := by group
     have hrk : r ^ 2 ^ k = 1 := by
       have := pow_orderOf_eq_one (⟨r, hr⟩ : ↥Rp)
@@ -148,7 +151,7 @@ theorem conjClosure_le_inf_sup (h37 : A37ForSQTK) (h38 : A38ForSQTK) (h39 : A39F
       exact congrArg Subtype.val this
     rw [e, he, hrk, mul_one]
     exact hx'
-  have hLp : oTwoUpper L = L := C2Nine.oTwoUpper_eq_of_perfect h.perfect
+  have hLp : oTwoUpper L = L := A5.oTwoUpper_eq_of_perfect' h.perfect
   set J := oTwoUpper (I ⊓ Y) with hJ
   have h4 : L ≤ J ⊔ Rp := calc L = oTwoUpper L := hLp.symm
     _ ≤ oTwoUpper Y := oTwoUpper_mono le_sup_left
@@ -163,7 +166,7 @@ theorem conjClosure_le_inf_sup (h37 : A37ForSQTK) (h38 : A38ForSQTK) (h39 : A39F
       ((pCoreOf_isPGroup 2 _).to_le inf_le_left)
   have hL : ∀ l ∈ L, ∃ a ∈ I ⊓ L, ∃ b ∈ pCoreOf 2 L, l = a * b := by
     intro l hl
-    obtain ⟨j, hj, r, hr, hjr⟩ := (mem_sup_of_le_normalizer hJRp).mp (h4 hl)
+    obtain ⟨j, hj, r, hr, hjr⟩ := (mem_sup_iff_mul_of_le_normalizer hJRp).mp (h4 hl)
     have hrL : r ∈ L := by
       have := L.mul_mem (L.inv_mem (hJL hj)) hl
       rw [← hjr] at this
@@ -250,20 +253,9 @@ section Conj
 variable {M Mp Mm : Subgroup G} {c : G}
 
 omit [Finite G] in
-theorem pCoreOf_map_conj (X : Subgroup G) (c : G) :
-    pCoreOf 2 (X.map (MulAut.conj c).toMonoidHom) =
-      (pCoreOf 2 X).map (MulAut.conj c).toMonoidHom :=
-  CFSG.LieType.BorelTits.pCoreOf_map_mulEquiv 2 (MulAut.conj c) X
-
-omit [Finite G] in
-theorem map_conj_le_map_conj_iff {X Y : Subgroup G} (c : G) :
-    X.map (MulAut.conj c).toMonoidHom ≤ Y.map (MulAut.conj c).toMonoidHom ↔ X ≤ Y :=
-  Subgroup.map_le_map_iff_of_injective (MulAut.conj c).injective
-
-omit [Finite G] in
 theorem le_map_conj_iff {X Y : Subgroup G} (c : G) :
     X ≤ Y.map (MulAut.conj c).toMonoidHom ↔ X.map (MulAut.conj c⁻¹).toMonoidHom ≤ Y := by
-  rw [← map_conj_le_map_conj_iff c⁻¹, map_conj_inv_map_conj]
+  rw [← StandardType.map_conj_le_map_conj_iff c⁻¹, StandardType.ggQ2s08t1c_map_conj_map_conj_inv]
 
 omit [Finite G] in
 theorem isIota_map_conj (hcMm : c ∈ Subgroup.normalizer (Mm : Set G))
@@ -274,12 +266,12 @@ theorem isIota_map_conj (hcMm : c ∈ Subgroup.normalizer (Mm : Set G))
   have hcQ : c ∈ Subgroup.normalizer (pCoreOf 2 Mp : Set G) :=
     normalizer_le_normalizer_pCoreOf 2 Mp hcMp
   refine ⟨(map_conj_mono hI.1 c).trans (map_conj_le_of_mem_normalizer hcMm), ?_, ?_, ?_⟩
-  · rw [← map_conj_eq_of_mem_normalizer hcC, ← Subgroup.map_sup, hI.2.1,
-      map_conj_eq_of_mem_normalizer hcMm]
+  · rw [← map_conj_eq_self hcC, ← Subgroup.map_sup, hI.2.1,
+      map_conj_eq_self hcMm]
   · have := map_conj_mono hI.2.2.1 c
-    rwa [Subgroup.map_sup, map_conj_eq_of_mem_normalizer hcMp,
-      map_conj_eq_of_mem_normalizer hcQ] at this
-  · rw [pCoreOf_map_conj, Ne, Subgroup.map_eq_bot_iff_of_injective _ (MulAut.conj c).injective]
+    rwa [Subgroup.map_sup, map_conj_eq_self hcMp,
+      map_conj_eq_self hcQ] at this
+  · rw [LocalAnalysis.EvenBN.TrialityD4.ProductCase.ProductDecompAux.pCoreOf_map_conj, Ne, Subgroup.map_eq_bot_iff_of_injective _ (MulAut.conj c).injective]
     exact hI.2.2.2
 
 omit [Finite G] in
@@ -291,10 +283,10 @@ theorem isGamma_map_conj (hcM : c ∈ M) (hcMm : c ∈ Subgroup.normalizer (Mm :
   obtain ⟨H, hH, hHM⟩ := hI.2
   refine ⟨isIota_map_conj hcMm hcMp hcC hI.1, H.map (MulAut.conj c).toMonoidHom,
     ⟨map_conj_mono hH.1 c, ?_⟩, fun hle => hHM ?_⟩
-  · rw [pCoreOf_map_conj, Ne, Subgroup.map_eq_bot_iff_of_injective _ (MulAut.conj c).injective]
+  · rw [LocalAnalysis.EvenBN.TrialityD4.ProductCase.ProductDecompAux.pCoreOf_map_conj, Ne, Subgroup.map_eq_bot_iff_of_injective _ (MulAut.conj c).injective]
     exact hH.2
-  · rw [← map_conj_eq_of_mem_normalizer (Subgroup.le_normalizer hcM),
-      map_conj_le_map_conj_iff] at hle
+  · rw [← map_conj_eq_self (Subgroup.le_normalizer hcM),
+      StandardType.map_conj_le_map_conj_iff] at hle
     exact hle
 
 omit [Finite G] in
@@ -310,18 +302,18 @@ theorem isGammaStar_map_conj (hcM : c ∈ M) (hcMm : c ∈ Subgroup.normalizer (
   have hI₃G : IsGamma M Mp Mm I₃ :=
     isGamma_map_conj (M.inv_mem hcM) (hinv hcMm) (hinv hcMp) (hinv hcC) hI₂
   have hMpc : Mp.map (MulAut.conj c⁻¹).toMonoidHom = Mp :=
-    map_conj_eq_of_mem_normalizer (hinv hcMp)
+    map_conj_eq_self (hinv hcMp)
   have e1 : pCoreOf 2 I = (pCoreOf 2 (I.map (MulAut.conj c).toMonoidHom)).map
       (MulAut.conj c⁻¹).toMonoidHom := by
-    rw [pCoreOf_map_conj, map_conj_inv_map_conj]
-  have e2 : pCoreOf 2 I₃ = (pCoreOf 2 I₂).map (MulAut.conj c⁻¹).toMonoidHom := pCoreOf_map_conj _ _
+    rw [LocalAnalysis.EvenBN.TrialityD4.ProductCase.ProductDecompAux.pCoreOf_map_conj, StandardType.ggQ2s08t1c_map_conj_map_conj_inv]
+  have e2 : pCoreOf 2 I₃ = (pCoreOf 2 I₂).map (MulAut.conj c⁻¹).toMonoidHom := LocalAnalysis.EvenBN.TrialityD4.ProductCase.ProductDecompAux.pCoreOf_map_conj _ _
   refine hI.2 I₃ hI₃G ⟨?_, ?_⟩ ?_
   · rw [e2, e1]
     exact map_conj_mono hle.1 c⁻¹
   · have h1 := map_conj_mono hle.2 c⁻¹
     rw [Subgroup.map_inf_eq _ _ (MulAut.conj c⁻¹).toMonoidHom (MulAut.conj c⁻¹).injective,
       Subgroup.map_inf_eq _ _ (MulAut.conj c⁻¹).toMonoidHom (MulAut.conj c⁻¹).injective,
-      map_conj_inv_map_conj, hMpc] at h1
+      StandardType.ggQ2s08t1c_map_conj_map_conj_inv, hMpc] at h1
     exact h1
   · rw [e2, e1]
     exact (Subgroup.map_lt_map_iff_of_injective (MulAut.conj c⁻¹).injective).mpr hlt
@@ -341,7 +333,7 @@ theorem conjugate_mul_eq_of_mem_normalizer {L : Subgroup G} {t g : G}
   have e : t * g = (t * g * t⁻¹) * t := by group
   rw [e, ← hcc]
   congr 1
-  exact map_conj_eq_of_mem_normalizer (Subgroup.inv_mem _ hg)
+  exact map_conj_eq_self (Subgroup.inv_mem _ hg)
 
 
 namespace Hyp4_2_1
@@ -424,7 +416,7 @@ theorem stmt4_2_13FF_of_hyp4_2_3 (h37 : A37ForSQTK) (h38 : A38ForSQTK) (h39 : A3
   have hS : IsSigma M Mp Mm := h.isSigma_4212 hIM
   obtain ⟨I₁, hI₁, -⟩ := exists_isGammaStar_ordLE (h.isGamma_4212 h37 h38 h39 hIM hLI hTI hI hU)
   have hTsyl : IsSylowTwoOf (T ⊓ C) C :=
-    isSylowTwoOf_inf_centralizerSection (isSylowTwoOf_of_le h.sylow
+    isSylowTwoOf_inf_centralizerSection (isSylowTwoOf_of_isSylowTwo h.sylow
       (le_inf h.T_le (CFSG.Quasithin.le_normalizer_conjClosure L T)))
   obtain ⟨c, hcC, hcle⟩ := exists_conj_le_of_isSylowTwoOf hTsyl
     (lemma_4_1_4_one h41 hS hI₁.1.1) (pCoreOf_isPGroup 2 I₁)
@@ -436,12 +428,12 @@ theorem stmt4_2_13FF_of_hyp4_2_3 (h37 : A37ForSQTK) (h38 : A38ForSQTK) (h39 : A3
   have hI₂ := isGammaStar_map_conj hcM hcMm hcMp hcCN hI₁
   have hcj : cjSub c (pCoreOf 2 I₁) = (pCoreOf 2 I₁).map (MulAut.conj c).toMonoidHom := by
     ext x
-    rw [mem_cjSub, mem_map_conj_iff]
+    rw [mem_cjSub, mem_conj_map]
   refine hmain G T M L Mm (I₁.map (MulAut.conj c).toMonoidHom)
     ⟨h, hS, fun t ht => ?_, fun m hm => h.exists_conjugate_eq h37 h39 hTI hIT hm, hI₂, ?_⟩
   · obtain ⟨i, hi, he⟩ := hTI t ht
     exact ⟨i, (le_sup_right : I ≤ Mp ⊔ C ⊔ I) hi, he⟩
-  · rw [pCoreOf_map_conj, ← hcj]
+  · rw [LocalAnalysis.EvenBN.TrialityD4.ProductCase.ProductDecompAux.pCoreOf_map_conj, ← hcj]
     exact hcle
 
 end CFSG.Quasithin.H13.Ch4

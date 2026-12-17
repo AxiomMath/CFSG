@@ -9,17 +9,10 @@ namespace CFSG.HardMathSupport.Timmesfeld.Tables.T1b
 open CFSG.Blueprint.Chevalley CFSG.LieType.Chevalley CFSG.LocalAnalysis.ComponentInitial
   CFSG.LocalAnalysis.ComponentInitial.FourGroupChevalley
 
-private theorem rootChar_zpow {τ : Tag} {K : Type} [Field K]
-    (a : Fin τ.rank → Kˣ) (m : ℤ) (v : Fin τ.rank → ℤ) :
-    rootChar (a ^ m) v = rootChar a v ^ m := by
-  simp only [rootChar, Pi.pow_apply]
-  rw [← Finset.prod_zpow]
-  exact Finset.prod_congr rfl fun i _ => by rw [← zpow_mul, ← zpow_mul, mul_comm]
-
 theorem weylAct_zpow {τ : Tag} {K : Type} [Field K] (w : WeylGroup τ) (a : Fin τ.rank → Kˣ)
     (m : ℤ) : weylAct w (a ^ m) = weylAct w a ^ m := by
   funext i
-  simp only [weylAct, Pi.pow_apply, rootChar_zpow]
+  simp only [weylAct, Pi.pow_apply, StandardType.RCKRP.rck_rootChar_zpow]
 
 private theorem rootChar_iterate {τ : Tag} {K : Type} [Field K]
     {u : WeylGroup τ} {c : Fin τ.rank → Kˣ} {m : ℤ}
@@ -28,7 +21,7 @@ private theorem rootChar_iterate {τ : Tag} {K : Type} [Field K]
   have hstep : ∀ v : Fin τ.rank → ℤ, rootChar c v = rootChar c (u⁻¹ • v) ^ m := fun v => by
     calc rootChar c v = rootChar (weylAct u (c ^ m)) v := by rw [hc]
       _ = rootChar (c ^ m) (u⁻¹ • v) := rootChar_weylAct u (c ^ m) v
-      _ = rootChar c (u⁻¹ • v) ^ m := rootChar_zpow c m (u⁻¹ • v)
+      _ = rootChar c (u⁻¹ • v) ^ m := StandardType.RCKRP.rck_rootChar_zpow c m (u⁻¹ • v)
   induction k generalizing v with
   | zero => simp
   | succ k ih =>

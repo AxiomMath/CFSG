@@ -29,3 +29,14 @@ namespace CFSG.EvenSporadicStandard.HNRecog.HaradaModel
 @[expose] def typeIdx (k : ℕ) : ℕ := 2 * lamC k + qmC k
 
 end CFSG.EvenSporadicStandard.HNRecog.HaradaModel
+
+end
+
+namespace CFSG.KD.HN1408.SylSG
+open CFSG.EvenSporadicStandard.HNRecog
+open CFSG.EvenSporadicStandard.HNRecog.HaradaModel
+set_option maxRecDepth 400000
+
+public theorem uWords_length : uWords.length = 6 := by decide
+
+end CFSG.KD.HN1408.SylSG

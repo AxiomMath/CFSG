@@ -103,7 +103,7 @@ theorem le_normalizer_of_blocks {J : Subgroup (MulAut V)} (hb : IsTransvectionBl
   · subst hne
     exact Subgroup.le_normalizer
   · intro g hg
-    apply mem_normalizer_of_forall_mem
+    apply r5e_mem_normalizer_of_conj
     · intro x hx
       have := hb.comm H' hH' H hH hne g hg x hx
       rw [this, mul_assoc, mul_inv_cancel, mul_one]

@@ -18,14 +18,6 @@ namespace CFSG.AGLEmbedding
 
 open CFSG.Open CFSG.Assembly.LowTwoRank CFSG.QuasithinUnique CFSG.AGLEmbedding.ParabHub
 
-theorem exists_sylow_of_isSylowTwoOf_top {Y : Type} [Group Y] [Finite Y] {T : Subgroup Y}
-    (hT : IsSylowTwoOf T ⊤) : ∃ T' : Sylow 2 Y, (T' : Subgroup Y) = T := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have hidx : ¬ 2 ∣ T.index := by
-    have h := hT.2.2
-    rwa [show (T.subgroupOf ⊤).index = T.index from Subgroup.relIndex_top_right T] at h
-  exact ⟨hT.2.1.toSylow hidx, rfl⟩
-
 section Catalog
 
 
@@ -83,7 +75,7 @@ section Main
 
 theorem kFactParabolicThree : KFactParabolicThree := by
   intro Y _ _ hY T J hT hNJ hJ
-  obtain ⟨T', rfl⟩ := exists_sylow_of_isSylowTwoOf_top hT
+  obtain ⟨T', rfl⟩ := Quasithin.wj_sylow_of_top hT
   rcases hY with ⟨d, hd, ⟨e⟩⟩ | h2 | h3
   · exact threeDvd_lieIndex d hd e T' J hNJ hJ
   · exact threeDvd_small (Or.inl h2) _ J hT hNJ hJ

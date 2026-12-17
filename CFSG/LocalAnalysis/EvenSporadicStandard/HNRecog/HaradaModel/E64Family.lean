@@ -45,7 +45,7 @@ theorem mem_family_of_isElemAbelian {G : Type*} [Group G] [Finite G] {S V : Subg
           · intro x hx
             exact hBe.2 x (hCB hx)
         have hCl : C ∈ 𝓛 := ih (Nat.card C) hClt C rfl hCS hCe hVC
-        obtain ⟨s, hsB, hsnC⟩ := _root_.IsConcreteLE.exists_of_lt hCBlt
+        obtain ⟨s, hsB, hsnC⟩ := _root_.exists_mem_notMem_of_lt hCBlt
         have hsS : s ∈ S := hBS hsB
         have hs2 : s ^ 2 = 1 := hBe.2 s hsB
         have hcomm : ∀ b ∈ C, s * b = b * s := by

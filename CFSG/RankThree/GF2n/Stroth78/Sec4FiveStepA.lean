@@ -6,6 +6,8 @@ public import CFSG.RankThree.GF2n.Stroth78.Sec2Nineteen
 import CFSG.RankThree.GF2n.Stroth78.Sec3Five
 import CFSG.RankThree.GF2n.Stroth78.Sec2Six
 import CFSG.GroupTheory.ThreeTranspositions.TransvectionSymplectic
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Shared.Mathlib.Algebra.Group.Basic
 
 public section
 
@@ -18,18 +20,11 @@ open scoped commutatorElement
 
 namespace Sec4Five
 
-theorem mul_comm_of_mul_self {V : Type*} [Group V] (h2 : ∀ u : V, u * u = 1) (a b : V) :
-    a * b = b * a := by
-  have ha : a⁻¹ = a := inv_eq_of_mul_eq_one_left (h2 a)
-  have hb : b⁻¹ = b := inv_eq_of_mul_eq_one_left (h2 b)
-  have hab : (a * b)⁻¹ = a * b := inv_eq_of_mul_eq_one_left (h2 (a * b))
-  rw [← hab, mul_inv_rev, ha, hb]
-
 theorem mulAut_commute_of_fix {V : Type*} [Group V] (h2 : ∀ u : V, u * u = 1)
     {t : MulAut V} {c : V} (hc : ∀ u, t u = u ∨ t u = u * c)
     {σ τ : MulAut V} (hσ : ∀ u, t u = u → σ u = u) (hτ : ∀ u, t u = u → τ u = u) :
     σ * τ = τ * σ := by
-  have hcomm := mul_comm_of_mul_self h2
+  have hcomm := Quasithin.SzN31.comm_of_sq_eq_one h2
   have hδ : ∀ {π : MulAut V}, (∀ u, t u = u → π u = u) → ∀ u, t (π u * u⁻¹) = π u * u⁻¹ := by
     intro π hπ u
     by_cases hu : t u = u

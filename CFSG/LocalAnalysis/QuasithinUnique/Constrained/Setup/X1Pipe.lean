@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.X1PipeCert
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.X1TwoExt
+import CFSG.Mathlib.Data.List.Basic
+import CFSG.Shared.Mathlib.Data.List.Basic_2
 
 public section
 
@@ -12,24 +14,6 @@ open CFSG.QuasithinUnique.K1.SporadicPerm
 section Counting
 
 variable {P : Type*} [Group P] [Finite P] {R : Subgroup P} {a b : P} {N : ℕ}
-
-theorem foldl_count (l : List ℕ) (p : ℕ → Bool) (c : ℕ) :
-    l.foldl (fun c i => if p i then c + 1 else c) c = c + (l.filter p).length := by
-  induction l generalizing c with
-  | nil => simp
-  | cons x l ih =>
-    simp only [List.foldl_cons, List.filter_cons]
-    by_cases h : p x = true
-    · simp only [h, ite_true, ih, List.length_cons]
-      omega
-    · simp only [h, ih]
-      simp
-
-theorem blkSize_eq (N : ℕ) (b : Array Bool) :
-    blkSize N b = ((List.range N).filter fun i => b.getD i false).length := by
-  unfold blkSize
-  rw [foldl_count]
-  simp
 
 theorem card_filter_range (N : ℕ) (q : ℕ → Bool) :
     Nat.card {i : ℕ // i < N ∧ q i = true} = ((List.range N).filter q).length := by
@@ -210,20 +194,6 @@ section Abstract
 
 variable {P : Type} [Group P] [Finite P] {R : Subgroup P} {a b : P} {N : ℕ}
 
-theorem blocksOf_getD (ROm : List (Array ℕ)) (N : ℕ) (Aa Ab par gen : Array ℕ)
-    (xs : Array (List ℕ)) {h : ℕ} (hh : h < xs.size) :
-    (blocksOf ROm N Aa Ab par gen xs).getD h #[] =
-      bfsVis N (gensOm ROm N Aa Ab par gen (xs.getD h [])) 0 := by
-  have e1 : (blocksOf ROm N Aa Ab par gen xs).getD h #[] =
-      bfsVis N (gensOm ROm N Aa Ab par gen xs[h]) 0 := by
-    unfold blocksOf
-    rw [Array.getD_eq_getD_getElem?, Array.getElem?_map, Array.getElem?_eq_getElem hh]
-    rfl
-  have e2 : xs.getD h [] = xs[h] := by
-    rw [Array.getD_eq_getD_getElem?, Array.getElem?_eq_getElem hh]
-    rfl
-  rw [e1, e2]
-
 theorem twoMaxOver_of_pipeline (C : CosetCert R a b N)
     (hgen : Subgroup.closure ({a, b} : Set P) = ⊤) {par gen Aa Ab repR : Array ℕ}
     {xs : Array (List ℕ)} (htv : treeValid N par gen) (hr : ∀ x, C.r x = treeR a b par gen x)
@@ -265,8 +235,8 @@ theorem twoMaxOver_of_pipeline (C : CosetCert R a b N)
       bfsVis N ((gens' h).map Prod.snd) 0 ∧
       ClosedOK N ((gens' h).map Prod.snd) 0 (blocksArr.getD h #[]) := by
     intro h hh
-    rw [hsnd h, hblocksArr, blocksOf_getD ROm N Aa Ab par gen xs hh]
-    exact ⟨rfl, by rw [← blocksOf_getD ROm N Aa Ab par gen xs hh]; exact hbc.2 h hh⟩
+    rw [hsnd h, hblocksArr, KC.LQT.PPC.blocksOf_getD' ROm N Aa Ab par gen xs hh]
+    exact ⟨rfl, by rw [← KC.LQT.PPC.blocksOf_getD' ROm N Aa Ab par gen xs hh]; exact hbc.2 h hh⟩
   obtain ⟨hrlt, hrmem, hrcl, hrex⟩ := hrep
   have htab : ∀ t ∈ ROm, ∀ i < N, arrImg t i < N := tabs_lt_of_actsOn C hgsR
   have hrepR : ∀ i < N, repR.getD i 0 < N ∧ Reach ROm (repR.getD i 0) i := by

@@ -3,6 +3,7 @@ module
 public import CFSG.RankThree.PartOne.KC.PlaneReduction
 public import CFSG.RankThree.Chevalley.SteinbergCFOddG2CyclotomicLocalCore
 public import CFSG.RankThree.Chevalley.EvenRealThreeCentralizingInvolution
+import CFSG.Mathlib.Algebra.Group.End
 
 public section
 
@@ -74,7 +75,7 @@ theorem plane_reduction_odd_at {G : Type*} [Group G] [Finite G] {p : ℕ} (hp : 
     with hπ
   set B := π.range with hB
   set Ebar : Subgroup B := (E.subgroupOf J).map π.rangeRestrict with hEbar_def
-  set tbar : B := π.rangeRestrict ⟨t, mem_sup_right ht⟩ with htbar_def
+  set tbar : B := π.rangeRestrict ⟨t, Subgroup.mem_sup_right ht⟩ with htbar_def
   set W := ⁅S, E⁆ ⊔ thetaT p E with hW
   have hWN : W ≤ normalizer (L : Set G) := hWJ.trans hJN
   refine ⟨hWN, ?_⟩
@@ -86,7 +87,7 @@ theorem plane_reduction_odd_at {G : Type*} [Group G] [Finite G] {p : ℕ} (hp : 
     rw [Subgroup.card_map_of_injective B.subtype_injective]; exact hEbarcard
   have htA' : (tbar : MulAut (L ⧸ center L)) ∈ Ebar.map B.subtype := by
     refine Subgroup.mem_map.mpr ⟨tbar, ?_, rfl⟩
-    exact Subgroup.mem_map.mpr ⟨⟨t, mem_sup_right ht⟩, Subgroup.mem_subgroupOf.mpr ht, rfl⟩
+    exact Subgroup.mem_map.mpr ⟨⟨t, Subgroup.mem_sup_right ht⟩, Subgroup.mem_subgroupOf.mpr ht, rfl⟩
   have ht'1 : (tbar : MulAut (L ⧸ center L)) ≠ 1 := fun h => htbar (Subtype.ext h)
   have hodd := hplane B hInn (Ebar.map B.subtype) (Subgroup.map_subtype_le _) hA' hA'card _
     htA' ht'1 hQ
@@ -218,7 +219,7 @@ theorem odd_G2_cyclotomic_three_six_inner_actor_actual_component_odd_action {G :
     have hQ : MulAut.congr e.symm (Finkelstein1977.automizer L ⟨t, hEL ht⟩) ∈
         (MulAut.conj : adjointGroup .G2 K →* MulAut (adjointGroup .G2 K)).range := by
       obtain ⟨x, hx⟩ := hinn
-      rw [← hx, mulAutCongr_conj]
+      rw [← hx, congr_conj_eq]
       exact ⟨_, rfl⟩
     obtain ⟨hset, hWN, hodd, -, -⟩ :=
       component_local_core_odd_action_of_plane_at hp hp2 hE hEcard ht ht1 hL hEL hSL hplane hQ

@@ -70,7 +70,7 @@ theorem concl_su (hK : Nat.card K = (p ^ f) ^ 2) (hp2 : p ≠ 2) {n : ℕ} (hn4 
     (h5 : 5 ≤ p ^ f) {a : Su K p f n} (ha : suMat a = -1) :
     Concl p f (Su K p f n) a := by
   have hp : p.Prime := Fact.out
-  have h2 : (2 : K) ≠ 0 := two_ne_zero_of_charP_ne_two hp2
+  have h2 : (2 : K) ≠ 0 := RankThree.PartOne.Census3.two_ne_zero_of_charP hp2
   have hf : 1 ≤ f := Nat.one_le_iff_ne_zero.mpr fun h => by rw [h, pow_zero] at h5; omega
   have hn : 2 ≤ n := by omega
   obtain ⟨hqU, hZU⟩ := su_facts hK hp2 (n := n) (by omega)
@@ -220,7 +220,7 @@ theorem rowSU :
   have hcZ := hc (n / 2) f (by omega) (by omega)
     (.inr (by rw [Nat.two_mul_div_two_of_even hn2]; exact hlie))
   have : Fact p.Prime := ⟨hp⟩
-  have : CharP K p := LieType.BorelTits.charP_of_natCard_eq (f := 2 * f)
+  have : CharP K p := SectionRank.charP_of_natCard_eq_pow (f := 2 * f)
     (by rw [hK, ← pow_mul, mul_comm])
   have h5' : 4 ≤ p ^ f := by omega
   set U := StatedSU n (p ^ f) K

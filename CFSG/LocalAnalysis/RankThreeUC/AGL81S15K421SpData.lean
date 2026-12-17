@@ -6,6 +6,7 @@ public import CFSG.LocalAnalysis.RankThreeUC.AGL81S15K421SpSyl
 public import CFSG.LocalAnalysis.RankThreeUC.AGL81S15K421SpRk
 public import CFSG.LocalAnalysis.RankThreeUC.AGL81S15K421SpSL
 import CFSG.RankThree.PartTwo.Census.Carrier.SpinBBridge
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -93,8 +94,8 @@ variable {F : Type} [Field F] [Finite F] [CharP F 2] {p : ℕ}
 theorem caseAWit (hp : p.Prime) (hpF : p ∣ Nat.card F + 1) (h4 : 4 ≤ Nat.card F) (t : Fin 3)
     (ht : t ≠ 2 ∨ ¬ 3 ∣ Nat.card F - 1) :
     RankTwoAt p ((monoSp F).av (rep t)) ∧ SimpleAt p ((monoSp F).av (rep t)) := by
-  have hpS := K421SpSLProof.sl2_dvd_card_of_dvd_succ hpF
-  have hS := K421SpSLProof.isSimpleGroup_sl2_charTwo h4
+  have hpS := GH74.GLS.IVK.GHInv.dvd_card_sl2_of_dvd_succ hpF
+  have hS := isSimpleGroup_SL_two_of_charTwo h4
   have hne := K421SpSLProof.sl2_card_ne_of_dvd_succ hp hpF h4
   have : Fintype F := Fintype.ofFinite F
   fin_cases t
@@ -134,10 +135,10 @@ theorem data421_of_equiv (hp : p.Prime) (hp5 : 5 ≤ p) (hpF : p ∣ Nat.card F 
     exact ⟨two_le_pRank_of_rankTwoAt hR', hS'.not_isPSolvable⟩
   refine ⟨?_, ?_⟩
   · intro D hD
-    obtain ⟨x, hx, rfl⟩ := exists_zpowers_of_card_three hD
+    obtain ⟨x, hx, rfl⟩ := RankFourTheoremC.PEmpty.L617P.exists_zpowers_eq hD
     have hx' : orderOf (ε x) = 3 := by rw [MulEquiv.orderOf_eq]; exact hx
     obtain ⟨t, hty⟩ := exists_type_sp hSP hconj hx'
-    rw [centralizer_zpowers_eq]
+    rw [centralizer_zpowers']
     by_cases hc : t ≠ 2 ∨ ¬ 3 ∣ Nat.card F - 1
     · left
       obtain ⟨h1, h2⟩ := hcaseA hty hc
@@ -153,7 +154,7 @@ theorem data421_of_equiv (hp : p.Prime) (hp5 : 5 ≤ p) (hpF : p ∣ Nat.card F 
       subst ht2
       refine ⟨sylowShape_of_type_two hN ε hty, ?_⟩
       obtain ⟨n, hn⟩ := hty
-      have hpS := K421SpSLProof.sl2_dvd_card_of_dvd_succ hpF
+      have hpS := GH74.GLS.IVK.GHInv.dvd_card_sl2_of_dvd_succ hpF
       have h1 : RankOneAt p x := ((K421SpProof.rankOneAt_rep2 hpS).conj hn).of_equiv ε
       have h2 := h1.one_le_pRank
       omega
@@ -169,7 +170,7 @@ theorem data421_of_equiv (hp : p.Prime) (hp5 : 5 ≤ p) (hpF : p ∣ Nat.card F 
     have hcord : orderOf c = 3 := orderOf_eq_prime hc3 hc1
     have hty' : IsType (monoSp F) (ε c) t := hty
     refine ⟨Subgroup.zpowers c, (Subgroup.zpowers_le).2 hcE, by rw [Nat.card_zpowers, hcord], ?_⟩
-    rw [centralizer_zpowers_eq]
+    rw [centralizer_zpowers']
     obtain ⟨h1, h2⟩ := hcaseA hty' (Or.inl ht2)
     exact ⟨by omega, h2⟩
 
@@ -186,7 +187,7 @@ theorem exists_equiv_of_isSpSix {c : ℕ → Prop} {S : Type} [Group S] (h : IsS
   subst hd
   have : Fact (Nat.Prime Q.p) := ⟨Q.prime_p⟩
   have hFin : Finite ↥(TauCeti.ValidLieTypeIndex.fixedField ⟨.B 3 Q, hv⟩) :=
-    CFSG.QuasithinUnique.SQTK.finite_validIndex_fixedField _
+    TauCeti.ValidLieTypeIndex.instFiniteSubtypeClosureMemSubfieldFixedField _
   have hFcard : Nat.card ↥(TauCeti.ValidLieTypeIndex.fixedField ⟨.B 3 Q, hv⟩) = Q.card := by
     rw [TauCeti.ValidLieTypeIndex.card_fixedField,
       TauCeti.ValidLieTypeIndex.fieldOrder_eq_characteristic_pow,

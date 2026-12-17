@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.RankThreeCoreUniqueness.ReducedCentralizerObstruction
 public import CFSG.LocalAnalysis.RankThreeCoreUniqueness.CanonicalCoprimePreimages
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
 
 public section
 

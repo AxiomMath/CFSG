@@ -2,6 +2,10 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.GMS78Lemma315SzR
 public import CFSG.GH74.BNPair.L15Maschke
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Cyclic.Subgroup
 
 public section
 
@@ -31,9 +35,9 @@ include hS
 theorem d_mem_gmsN₁ :
     d ∈ gmsN₁ L T := by
   refine GMS78.mem_gmsN₁.mpr ⟨hS.mem_normalizer_gmsV,
-    mem_normalizer_of_conj_mem_of_finite fun b hb => ?_,
+    mem_normalizer_of_forall_conj_mem fun b hb => ?_,
     fun v hv => hS.conj_mul_inv_mem_gmsA hv⟩
-  rw [hS.conj_eq b (mem_sup_left (mem_inf.mp hb).1)]
+  rw [hS.conj_eq b (Subgroup.mem_sup_left (mem_inf.mp hb).1)]
   exact (mem_normalizer_iff.mp hS.torus.mem_normalizer_gmsA b).mp hb
 
 theorem exists_isX
@@ -68,7 +72,7 @@ theorem rightConjugate_mul_eq {z v : G}
   obtain ⟨-, hVel, -, -, -⟩ := hS.facts.vFacts hS.sec3 hS.foundation
   have hvN : v⁻¹ ∈ normalizer ((T ⊓ centralizer (L : Set G) : Subgroup G) : Set G) :=
     Subgroup.centralizer_le_normalizer _ (mem_centralizer_iff.mpr fun t ht =>
-      congrArg Subtype.val (hVel.1.is_comm.comm ⟨t, mem_sup_right ht⟩ ⟨v⁻¹, inv_mem hv⟩))
+      congrArg Subtype.val (hVel.1.is_comm.comm ⟨t, Subgroup.mem_sup_right ht⟩ ⟨v⁻¹, inv_mem hv⟩))
   rw [mul_inv_rev, ← rightConjugate_mul, (rightConjugate_eq_self_iff _ _).mpr hvN]
 
 theorem exists_mem_isX_not_mem
@@ -84,10 +88,10 @@ theorem exists_mem_isX_not_mem
   obtain ⟨r, hr, hrQ⟩ := hS.isR.exists_conj_eq hS.facts hS.sec3 hS.trans hQ
   have hXT : X ≤ normalizer (T : Set G) := hX.le_R.trans hS.le_normalizer_T
   have hr' : r ∈ X ⊔ T := by rw [sup_comm, hX.sup_eq]; exact hr
-  obtain ⟨z, hz, t, ht, rfl⟩ := CFSG.Goldschmidt.G37.mem_sup_of_le_normalizer hXT hr'
+  obtain ⟨z, hz, t, ht, rfl⟩ := gmh_exists_mul_of_mem_sup hXT hr'
   refine ⟨z, hz, ?_⟩
   have htN : t⁻¹ ∈ normalizer ((T ⊓ centralizer (L : Set G) : Subgroup G) : Set G) :=
-    inv_mem (le_normalizer_of_conj_mem (fun _ ht' _ hp => hS.sec3.conj_mem_T₀ ht' hp) ht)
+    inv_mem (le_normalizer_of_conj (fun _ ht' _ hp => hS.sec3.conj_mem_T₀ ht' hp) ht)
   rw [mul_inv_rev, ← rightConjugate_mul, (rightConjugate_eq_self_iff _ _).mpr htN] at hrQ
   rwa [hrQ]
 
@@ -226,7 +230,7 @@ theorem conj_mul_inv_mem_gmsA_of_isX
     (hx : x ∈ X) : t * x * t⁻¹ * x⁻¹ ∈ gmsA L T := by
   obtain ⟨-, hVel, -, hVC, -⟩ := hS.facts.vFacts hS.sec3 hS.foundation
   have htT : t ∈ T := (mem_inf.mp ht).1
-  have htW : t ∈ gmsW L T := mem_sup_left ht
+  have htW : t ∈ gmsW L T := Subgroup.mem_sup_left ht
   have hxR := hX.le_R hx
   by_cases hxV : x ∈ gmsV L T
   · have htx : t * x = x * t := (mem_centralizer_iff.mp (hVC hxV) t htW)
@@ -272,7 +276,7 @@ theorem inv_conj_mul_inv_mem_gmsA
     have := inv_mem (hS.conj_mul_inv_mem_gmsA_of_isX h34 hX ht₁ (inv_mem hx))
     simpa [mul_assoc] using this
   have h2 : x⁻¹ * s * x⁻¹⁻¹ * s⁻¹ ∈ gmsA L T :=
-    conj_mul_inv_mem (hS.isR.le_gmsTrans (inv_mem (hX.le_R hx))) (mem_sup_right hs)
+    conj_mul_inv_mem (hS.isR.le_gmsTrans (inv_mem (hX.le_R hx))) (Subgroup.mem_sup_right hs)
   have hN : t₁ ∈ normalizer (gmsA L T : Set G) := hS.sec3.le_normalizer_gmsA (mem_inf.mp ht₁).1
   have e : x⁻¹ * (t₁ * s) * x * (t₁ * s)⁻¹ =
       (x⁻¹ * t₁ * x * t₁⁻¹) * (t₁ * (x⁻¹ * s * x⁻¹⁻¹ * s⁻¹) * t₁⁻¹) := by group
@@ -284,7 +288,7 @@ theorem sq_mem_gmsA_of_mem_R
     r ^ 2 ∈ gmsA L T := by
   have hr' : r ∈ X ⊔ T := by rw [sup_comm, hX.sup_eq]; exact hr
   obtain ⟨x, hx, t, ht, rfl⟩ :=
-    CFSG.Goldschmidt.G37.mem_sup_of_le_normalizer (hX.le_R.trans hS.le_normalizer_T) hr'
+    gmh_exists_mul_of_mem_sup (hX.le_R.trans hS.le_normalizer_T) hr'
   have e : (x * t) ^ 2 = x ^ 2 * (x⁻¹ * t * x * t⁻¹) * t ^ 2 := by rw [sq, sq, sq]; group
   rw [e]
   exact mul_mem (mul_mem (hS.sq_mem_gmsA_of_isX h34 hX hx)

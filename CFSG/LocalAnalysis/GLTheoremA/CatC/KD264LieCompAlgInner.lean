@@ -65,7 +65,7 @@ theorem compAlgAtWith_of_mulEquiv {S S' : Type} [Group S] [Group S']
     rw [← hconj, h1, map_one]
   set K : Subgroup S := K'.map (e.symm : S' →* S) with hK
   have hfix : (fixSubgroup b).map (e.symm : S' →* S) = fixSubgroup α := by
-    rw [← hconj, CFSG.HardMathSupport.Solomon.Coordinator.LieComp.fixSubgroup_congr e α,
+    rw [← hconj, GLTheoremB.MovingAround.Inputs256k.fixSubgroup_congr_k e α,
       Subgroup.map_map]
     simp
   have hKcomp : IsComponentOf K (fixSubgroup α) := by
@@ -124,12 +124,12 @@ theorem compAlgInnerAt_of_mulEquiv {S S' : Type} [Group S] [Group S'] (e : S ≃
     (h : CompAlgInnerAt S) : CompAlgInnerAt S' := by
   refine compAlgAtWith_of_mulEquiv e ?_ h
   intro β x hβx
-  exact ⟨(congr_mem_inner_iff e β).1 hβx.1, (congr_mem_inner_iff e x).1 hβx.2⟩
+  exact ⟨(HardMathSupport.Dickson.Sec6.I923.congr_mem_inner_iff_of_equiv e β).1 hβx.1, (HardMathSupport.Dickson.Sec6.I923.congr_mem_inner_iff_of_equiv e x).1 hβx.2⟩
 
 theorem compAlgOuterAt_of_mulEquiv {S S' : Type} [Group S] [Group S'] (e : S ≃* S')
     (h : CompAlgOuterAt S) : CompAlgOuterAt S' := by
   refine compAlgAtWith_of_mulEquiv e ?_ h
   intro β x hβx hβx'
-  exact hβx ⟨(congr_mem_inner_iff e β).2 hβx'.1, (congr_mem_inner_iff e x).2 hβx'.2⟩
+  exact hβx ⟨(HardMathSupport.Dickson.Sec6.I923.congr_mem_inner_iff_of_equiv e β).2 hβx'.1, (HardMathSupport.Dickson.Sec6.I923.congr_mem_inner_iff_of_equiv e x).2 hβx'.2⟩
 
 end CFSG.LocalAnalysis.GLTheoremA.KD264Lie

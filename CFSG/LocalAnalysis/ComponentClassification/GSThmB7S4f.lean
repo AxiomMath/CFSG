@@ -1,6 +1,11 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentClassification.GSThmB7S4e
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.SetTheory.Cardinal.Finite_4
 
 public section
 
@@ -11,22 +16,6 @@ open CFSG Subgroup CFSG.ComponentClassification.UnbalancedLayer
 namespace Seven
 
 variable {X : Type} [Group X] [Finite X]
-
-omit [Finite X] in
-theorem conj_injective_of_center_eq_bot {G : Type*} [Group G] (h : center G = ⊥) :
-    Function.Injective (MulAut.conj : G →* MulAut G) := by
-  rw [injective_iff_map_eq_one]
-  intro t ht
-  have h1 : t ∈ center G := by
-    rw [mem_center_iff]
-    intro g
-    have h2 : t * g * t⁻¹ = g := by
-      have := congrArg (fun φ : MulAut G => φ g) ht
-      simpa [MulAut.conj_apply] using this
-    calc g * t = t * g * t⁻¹ * t := by rw [h2]
-      _ = t * g := by group
-  rw [h, mem_bot] at h1
-  exact h1
 
 omit [Finite X] in
 theorem eq_one_or_of_card_two {G : Type} [Group G] {H : Subgroup G} (h2 : Nat.card H = 2)
@@ -42,7 +31,7 @@ theorem eq_one_or_of_card_two {G : Type} [Group G] {H : Subgroup G} (h2 : Nat.ca
     refine eq_of_le_of_card_ge ((zpowers_le).mpr hx) ?_
     rw [Nat.card_zpowers, hox, h2]
   rw [← hz] at hy
-  exact eq_one_or_of_mem_zpowers hox hy
+  exact eq_one_or_eq_of_mem_zpowers_two hox hy
 
 abbrev Jbar (h : Hyp52 X) : Type := ↥h.J ⧸ pPrimeCore 2 ↥h.J
 
@@ -101,16 +90,16 @@ theorem b_mem_S : c.b ∈ c.s.h.S := (mem_inf.mp c.b_mem_P).1
 theorem z_mem_S : c.z ∈ c.s.h.S := c.s.h.D_le_S c.hzD
 
 theorem mem_P'_of_mem_P {x : X} (hx : x ∈ c.s.h.P) : c.u⁻¹ * x * c.u ∈ c.P' := by
-  rw [mem_conjugate_iff, show c.u * (c.u⁻¹ * x * c.u) * c.u⁻¹ = x by group]
+  rw [SolAltLit.mem_conjugate_iff_conj, show c.u * (c.u⁻¹ * x * c.u) * c.u⁻¹ = x by group]
   exact hx
 
 theorem conj_mem_P' {x : X} (hx : x ∈ c.s.h.P) : c.u * x * c.u⁻¹ ∈ c.P' := by
-  rw [mem_conjugate_iff, show c.u * (c.u * x * c.u⁻¹) * c.u⁻¹ =
+  rw [SolAltLit.mem_conjugate_iff_conj, show c.u * (c.u * x * c.u⁻¹) * c.u⁻¹ =
     (c.u * c.u) * x * (c.u * c.u)⁻¹ by group]
   exact c.s.h.conj_mem_P c.huu hx
 
 theorem mem_P_of_mem_P' {y : X} (hy : y ∈ c.P') : c.u * y * c.u⁻¹ ∈ c.s.h.P :=
-  mem_conjugate_iff.mp hy
+  SolAltLit.mem_conjugate_iff_conj.mp hy
 
 theorem z_mem_P' : c.z ∈ c.P' := c.hua ▸ c.mem_P'_of_mem_P c.s.h.a_mem_P
 
@@ -157,7 +146,7 @@ theorem rho_eq_one_iff {x : X} (hx : x ∈ c.s.h.S) : rhoE c.s.h.J x = 1 ↔ x �
   exact ⟨fun h => mem_inf.mpr ⟨hx, h⟩, fun h => (mem_inf.mp h).2⟩
 
 theorem conj_injective : Function.Injective (MulAut.conj : Jbar c.s.h →* MulAut (Jbar c.s.h)) :=
-  conj_injective_of_center_eq_bot c.s.hZJ
+  conj_injective_of_center_bot c.s.hZJ
 
 theorem rho_mem_innOf {d : X} (hd : d ∈ c.s.h.D) : rhoE c.s.h.J d ∈ innOf (Dbar c.s.h) := by
   rw [rhoE_of_mem_J (c.s.h.D_le_J hd)]
@@ -218,7 +207,7 @@ theorem orderOf_rho_z : orderOf (rhoE c.s.h.J c.z) = 2 :=
   orderOf_eq_prime (by rw [pow_two]; exact c.rho_z_mul_rho_z) c.rho_z_ne_one
 
 theorem mem_zpowers_e {σ : MulAut (Jbar c.s.h)} (h : σ ∈ zpowers c.e) : σ = 1 ∨ σ = c.e :=
-  eq_one_or_of_mem_zpowers c.orderOf_e h
+  eq_one_or_eq_of_mem_zpowers_two c.orderOf_e h
 
 theorem comm_inn_e {x y : MulAut (Jbar c.s.h)} (hx : x ∈ innOf (Dbar c.s.h))
     (hy : y ∈ zpowers c.e) : x * y = y * x := by
@@ -243,7 +232,7 @@ noncomputable abbrev W : Subgroup (MulAut (Jbar c.s.h)) := innOf (Dbar c.s.h) �
 
 theorem mem_W {σ : MulAut (Jbar c.s.h)} (hσ : σ ∈ c.W) :
     ∃ t ∈ Dbar c.s.h, σ = MulAut.conj t ∨ σ = MulAut.conj t * c.e := by
-  obtain ⟨τ, hτ, κ, hκ, rfl⟩ := exists_mul_of_mem_sup (fun x hx y hy => c.comm_inn_e hx hy) hσ
+  obtain ⟨τ, hτ, κ, hκ, rfl⟩ := exists_mul_of_mem_sup_of_comm (fun x hx y hy => c.comm_inn_e hx hy) hσ
   obtain ⟨t, ht, rfl⟩ := hτ
   refine ⟨t, ht, ?_⟩
   rcases c.mem_zpowers_e hκ with rfl | rfl
@@ -305,13 +294,13 @@ theorem cent_le_W : rhoImg c.s.h.J c.P' ⊓
     rw [eq_bot_iff]
     intro x hx
     obtain ⟨hx1, hx2⟩ := mem_inf.mp hx
-    rcases eq_one_or_of_mem_zpowers c.orderOf_rho_z hx1 with h | h
+    rcases eq_one_or_eq_of_mem_zpowers_two c.orderOf_rho_z hx1 with h | h
     · exact h ▸ one_mem _
     · rcases c.mem_zpowers_e hx2 with h' | h'
       · exact h' ▸ one_mem _
       · exact absurd (h'.symm.trans h) c.e_ne_rho_z
   have hcardK : Nat.card K = 4 := by
-    rw [hK, card_sup_of_commute hcomm hdisj, Nat.card_zpowers, Nat.card_zpowers,
+    rw [hK, card_sup_eq_mul hcomm hdisj, Nat.card_zpowers, Nat.card_zpowers,
       c.orderOf_rho_z, c.orderOf_e]
   have h4 := c.hC4 _ (c.isPGroup_rhoImg_P'.to_le inf_le_left) inf_le_right
   have heq := eq_of_le_of_card_ge hKle (by rw [hcardK]; exact h4)

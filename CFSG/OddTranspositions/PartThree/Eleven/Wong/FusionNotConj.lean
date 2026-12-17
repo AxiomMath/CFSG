@@ -3,6 +3,8 @@ module
 public import CFSG.OddTranspositions.PartThree.Eleven.Wong.FusionRep
 public import CFSG.OddTranspositions.PartThree.Eleven.Wong.FusionGL
 import CFSG.OddTranspositions.PartThree.Eleven.Wong.OddCore
+import CFSG.Mathlib.Data.Nat.Factorization.Defs
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -13,37 +15,6 @@ open Subgroup
 namespace SwapData
 
 variable {G : Type} [Group G] (D : SwapData G)
-
-private theorem map_conj_centralizer_singleton_aux {X : Type*} [Group X] (g t : X) :
-    (Subgroup.centralizer ({t} : Set X)).map (MulAut.conj g).toMonoidHom =
-      Subgroup.centralizer ({g * t * g⁻¹} : Set X) := by
-  apply le_antisymm
-  · intro x hx
-    obtain ⟨y, hy, rfl⟩ := hx
-    change (g * y * g⁻¹) ∈ Subgroup.centralizer ({g * t * g⁻¹} : Set X)
-    have hy' : y * t = t * y := Subgroup.mem_centralizer_singleton_iff.mp hy
-    exact Subgroup.mem_centralizer_singleton_iff.mpr (by
-      calc g * y * g⁻¹ * (g * t * g⁻¹) = g * (y * t) * g⁻¹ := by group
-        _ = g * (t * y) * g⁻¹ := by rw [hy']
-        _ = (g * t * g⁻¹) * (g * y * g⁻¹) := by group)
-  · intro x hx
-    have hx' : x * (g * t * g⁻¹) = (g * t * g⁻¹) * x :=
-      Subgroup.mem_centralizer_singleton_iff.mp hx
-    refine ⟨g⁻¹ * x * g, ?_, ?_⟩
-    · change (g⁻¹ * x * g) ∈ Subgroup.centralizer ({t} : Set X)
-      exact Subgroup.mem_centralizer_singleton_iff.mpr (by
-        calc g⁻¹ * x * g * t = g⁻¹ * (x * (g * t * g⁻¹)) * g := by group
-          _ = g⁻¹ * ((g * t * g⁻¹) * x) * g := by rw [hx']
-          _ = t * (g⁻¹ * x * g) := by group)
-    · change g * (g⁻¹ * x * g) * g⁻¹ = x
-      group
-
-private theorem two_pow_factorization_14400 : 2 ^ (14400 : ℕ).factorization 2 = 64 := by
-  rw [Nat.factorization_def 14400 Nat.prime_two]
-  have h1 : (14400 : ℕ) = 2 ^ 6 * 225 := by norm_num
-  rw [h1, Nat.multiplicity_mul (by norm_num) (by norm_num), Nat.multiplicity_prime_pow,
-    multiplicity_eq_zero_of_not_dvd (by norm_num : ¬ (2 : ℕ) ∣ 225)]
-  norm_num
 
 private theorem w13d_h1_sq : D.h1 ^ 2 = D.t := by
   rw [show D.h1 = D.i1 hM from rfl, ← map_pow, hM_sq, ← D.t_eq_i1]
@@ -86,32 +57,6 @@ private theorem w13d_relIndex_T_V [Finite G] {V : Subgroup G}
   have h := Subgroup.relIndex_mul_card (centralizer {D.t} ⊓ centralizer {D.v}) V
   rw [inf_eq_left.mpr hTV, D.card_centralizer_t_inf_centralizer_v, hV] at h
   omega
-
-private theorem w13d_commute_gens {a b : G} (ha : a ∈ ({D.t, D.u, D.v, D.w} : Set G))
-    (hb : b ∈ ({D.t, D.u, D.v, D.w} : Set G)) : Commute a b := by
-  have h : Commute D.t b ∧ Commute D.u b ∧ Commute D.v b ∧ Commute D.w b := by
-    rcases hb with rfl | rfl | rfl | rfl
-    · exact ⟨Commute.refl _, D.t_commute_u.symm, D.d_commute_t hM, D.d_commute_t cM⟩
-    · exact ⟨D.t_commute_u, Commute.refl _, D.d_commute_u hM, D.d_commute_u cM⟩
-    · exact ⟨(D.d_commute_t hM).symm, (D.d_commute_u hM).symm, Commute.refl _,
-        D.commute_v_w.symm⟩
-    · exact ⟨(D.d_commute_t cM).symm, (D.d_commute_u cM).symm, D.commute_v_w, Commute.refl _⟩
-  obtain ⟨h1, h2, h3, h4⟩ := h
-  rcases ha with rfl | rfl | rfl | rfl
-  exacts [h1, h2, h3, h4]
-
-private theorem w13d_commute_of_mem_E {x y : G} (hx : x ∈ D.E) (hy : y ∈ D.E) :
-    Commute x y := by
-  have hc : D.E ≤ centralizer (D.E : Set G) := by
-    show closure {D.t, D.u, D.v, D.w} ≤ centralizer (closure {D.t, D.u, D.v, D.w} : Set G)
-    rw [centralizer_closure]
-    intro a ha
-    induction ha using Subgroup.closure_induction with
-    | mem a ha => exact mem_centralizer_iff.mpr fun b hb => (w13d_commute_gens D ha hb).eq.symm
-    | one => exact one_mem _
-    | mul a b _ _ ha hb => exact mul_mem ha hb
-    | inv a _ ha => exact inv_mem ha
-  exact mem_centralizer_iff.mp (hc hy) x hx
 
 private theorem w13d_mem_closure_t_v_of_mem_E_of_commute [Finite G] {x : G}
     (hx : x ∈ D.E) (hc : Commute x D.h1) : x ∈ closure {D.t, D.v} := by
@@ -171,7 +116,7 @@ private theorem w13d_eq_E_of_abelian [Finite G] {A : Subgroup G}
       intro x hx
       obtain ⟨hxA, hxE⟩ := Subgroup.mem_inf.mp hx
       have hxy : Commute x y := hAab x hxA y hyA
-      have hxz : Commute x (y⁻¹ * D.h1) := w13d_commute_of_mem_E D hxE hzE
+      have hxz : Commute x (y⁻¹ * D.h1) := commute_of_mem_E D hxE hzE
       have hxh1 : Commute x D.h1 := by
         have hyz : y * (y⁻¹ * D.h1) = D.h1 := by group
         rw [← hyz]
@@ -228,7 +173,7 @@ private theorem w13d_mem_normalizer_of_mem [Finite G] {V : Subgroup G}
   have hab : ∀ x ∈ D.E.map (MulAut.conj g).toMonoidHom,
       ∀ y ∈ D.E.map (MulAut.conj g).toMonoidHom, x * y = y * x := by
     rintro _ ⟨e1, he1, rfl⟩ _ ⟨e2, he2, rfl⟩
-    have h := congrArg (MulAut.conj g) (w13d_commute_of_mem_E D he1 he2).eq
+    have h := congrArg (MulAut.conj g) (commute_of_mem_E D he1 he2).eq
     simpa [map_mul] using h
   have hEeq := w13d_eq_E_of_abelian D hE'T hab hcard
   rw [Subgroup.mem_normalizer_iff_map_conj_eq]
@@ -246,7 +191,7 @@ theorem exists_card_eq_sixtyFour_of_isConj [Finite G] (h : IsConj D.t D.v) :
   have hcardCv : Nat.card (centralizer {D.v}) = 14400 := by
     have hmap : centralizer {D.v} = (centralizer {D.t}).map (MulAut.conj c) := by
       rw [← hc]
-      exact (map_conj_centralizer_singleton_aux c D.t).symm
+      exact (map_conj_cen c D.t).symm
     rw [hmap, Subgroup.card_map_of_injective (MulAut.conj c).injective,
       D.hyp.card_centralizer]
   let T : Subgroup G := centralizer {D.t} ⊓ centralizer {D.v}
@@ -355,7 +300,7 @@ theorem not_isConj_t_v [Finite G] : ¬ IsConj D.t D.v := by
   rw [D.center_S] at hcenter
   have hvzp : D.v ∈ zpowers D.t :=
     (Subgroup.mem_subgroupOf (H := zpowers D.t) (K := D.S)).mp hcenter
-  rcases (mem_zpowers_of_orderOf_eq_two D.orderOf_t).mp hvzp with hv1 | hvt
+  rcases (ComponentClassification.UnbalancedAltSeven.mem_zpowers_of_orderOf_eq_two D.orderOf_t).mp hvzp with hv1 | hvt
   · have hv := D.orderOf_v
     rw [hv1, orderOf_one] at hv
     exact absurd hv (by norm_num)

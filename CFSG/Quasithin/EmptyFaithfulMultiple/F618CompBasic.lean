@@ -5,6 +5,16 @@ public import CFSG.Quasithin.Background.F6CatTransport
 import CFSG.FeitThompson.OddOrderTheorem
 public import CFSG.Quasithin.Background.F6SQTK
 public import CFSG.Quasithin.EmptyFaithfulMultiple.FFLinearGroup
+import CFSG.Mathlib.Algebra.Ring.Parity
+import CFSG.Mathlib.GroupTheory.Solvable
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.GroupTheory.IsPerfect
+import CFSG.Mathlib.GroupTheory.IsSubnormal
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
+import CFSG.Shared.Mathlib.Algebra.Group.End
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -19,10 +29,6 @@ open CFSG.Assembly.LowTwoRank
 
 theorem NotSL2.of_mulEquiv {M M' : Type*} [Group M] [Group M'] (e : M ≃* M') (h : NotSL2 M') :
     NotSL2 M := fun K _ _ _ ⟨f⟩ => h K ⟨e.symm.trans f⟩
-
-theorem odd_four_pow_sub_one {n : ℕ} (hn : 1 ≤ n) : Odd (4 ^ n - 1) :=
-  Nat.Even.sub_odd (Nat.one_le_pow _ _ (by norm_num))
-    (Nat.even_pow.mpr ⟨by decide, by omega⟩) odd_one
 
 theorem ne_two_pow_mul {N a : ℕ} (h1 : N % 2 ^ (a + 1) = 2 ^ a) (h2 : N ≠ 2 ^ a * (4 ^ a - 1))
     {n : ℕ} (hn : 1 ≤ n) : N ≠ 2 ^ n * (4 ^ n - 1) := by
@@ -55,36 +61,6 @@ theorem notSL2_of_card {M : Type*} [Group M] (a : ℕ) (h1 : Nat.card M % 2 ^ (a
   obtain ⟨n, hn, hc⟩ := exists_card_statedSL_two K
   exact ne_two_pow_mul h1 h2 hn ((Nat.card_congr e.toEquiv).trans hc)
 
-theorem sq_eq_one_of_pow_four_eq_one {K : Type} [Field K] [CharP K 2]
-    (A : Matrix.SpecialLinearGroup (Fin 2) K) (h : A ^ 4 = 1) : A ^ 2 = 1 := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  set M : Matrix (Fin 2) (Fin 2) K := (A : Matrix (Fin 2) (Fin 2) K) with hMdef
-  have hM4 : M ^ 4 = 1 := by
-    have := congrArg (fun B : Matrix.SpecialLinearGroup (Fin 2) K =>
-      (B : Matrix (Fin 2) (Fin 2) K)) h
-    simpa [hMdef] using this
-  have hnil : IsNilpotent (M - 1) := by
-    refine ⟨4, ?_⟩
-    have := sub_pow_char_pow_of_commute (R := Matrix (Fin 2) (Fin 2) K) 2 2
-      (Commute.one_right M)
-    norm_num at this
-    rw [this, hM4, sub_self]
-  have htr : Matrix.trace (M - 1) = 0 := (Matrix.isNilpotent_trace_of_isNilpotent hnil).eq_zero
-  have h2 : (2 : K) = 0 := CharTwo.two_eq_zero
-  have ht : M 0 0 + M 1 1 = 0 := by
-    rw [Matrix.trace_sub, Matrix.trace_one, Matrix.trace_fin_two] at htr
-    simpa [h2] using htr
-  have hdet : M 0 0 * M 1 1 - M 0 1 * M 1 0 = 1 := by
-    have := A.2
-    rwa [Matrix.det_fin_two] at this
-  ext i j
-  fin_cases i <;> fin_cases j <;>
-    simp [hMdef.symm, sq, Matrix.mul_apply, Fin.sum_univ_two]
-  · linear_combination M 0 0 * ht - hdet - h2
-  · linear_combination M 0 1 * ht
-  · linear_combination M 1 0 * ht
-  · linear_combination M 1 1 * ht - hdet - h2
-
 theorem notSL2_of_pow {M : Type*} [Group M] (x : M) (h4 : x ^ 4 = 1) (h2 : x ^ 2 ≠ 1) :
     NotSL2 M := by
   intro K _ _ _ ⟨e⟩
@@ -94,33 +70,9 @@ theorem notSL2_of_pow {M : Type*} [Group M] (x : M) (h4 : x ^ 4 = 1) (h2 : x ^ 2
   rw [map_pow, map_one]
   exact sq_eq_one_of_pow_four_eq_one _ (by rw [← map_pow, h4, map_one])
 
-theorem card_alternating_six : Nat.card ↥(alternatingGroup (Fin 6)) = 360 := by
-  rw [nat_card_alternatingGroup, Nat.card_eq_fintype_card, Fintype.card_fin]
-  rfl
-
 section Socle
 
 variable {G G' : Type*} [Group G] [Group G']
-
-theorem map_centralizer_mulEquiv (e : G ≃* G') (N : Subgroup G) :
-    (Subgroup.centralizer (N : Set G)).map e.toMonoidHom =
-      Subgroup.centralizer ((N.map e.toMonoidHom : Subgroup G') : Set G') := by
-  ext x
-  constructor
-  · rintro ⟨y, hy, rfl⟩
-    rw [SetLike.mem_coe, Subgroup.mem_centralizer_iff] at hy
-    rw [Subgroup.mem_centralizer_iff]
-    rintro _ ⟨n, hn, rfl⟩
-    simp only [MulEquiv.coe_toMonoidHom]
-    rw [← map_mul, ← map_mul, hy n hn]
-  · intro hx
-    refine ⟨e.symm x, ?_, by simp⟩
-    rw [Subgroup.mem_centralizer_iff] at hx
-    rw [SetLike.mem_coe, Subgroup.mem_centralizer_iff]
-    intro n hn
-    apply e.injective
-    have := hx (e n) ⟨n, hn, rfl⟩
-    simpa only [map_mul, MulEquiv.apply_symm_apply] using this
 
 structure GoodSocle (N : Subgroup G) : Prop where
   normal : N.Normal
@@ -135,10 +87,10 @@ theorem GoodSocle.map (e : G ≃* G') {N : Subgroup G} (h : GoodSocle N) :
   refine ⟨h.normal.map e.toMonoidHom e.surjective,
     CFSG.LocalCores.isQuasisimple_of_mulEquiv eN h.quasisimple, ?_,
     h.notSL2.of_mulEquiv eN.symm, ?_⟩
-  · rw [← map_centralizer_mulEquiv, Subgroup.card_map_of_injective e.injective]
+  · rw [← map_centralizer_of_equiv, Subgroup.card_map_of_injective e.injective]
     exact h.odd_card
   · rintro ⟨f⟩
-    rw [← map_centralizer_mulEquiv, h.alt6 ⟨eN.trans f⟩, Subgroup.map_bot]
+    rw [← map_centralizer_of_equiv, h.alt6 ⟨eN.trans f⟩, Subgroup.map_bot]
 
 theorem eq_of_isComponent [Finite G] {N M : Subgroup G} (hN : CFSG.IsComponent N)
     (hC : Group.IsSolvable ↥(Subgroup.centralizer (N : Set G))) (hM : CFSG.IsComponent M) :
@@ -206,37 +158,14 @@ theorem socle_of_isQuasisimple (hq : CFSG.IsQuasisimple G)
     (hZ : Odd (Nat.card ↥(Subgroup.center G))) (hS : NotSL2 G) : Socle G :=
   Or.inr ⟨⊤, goodSocle_top hq hZ hS⟩
 
-theorem center_eq_bot_of_isSimpleGroup [IsSimpleGroup G] (hnonab : ∃ a b : G, a * b ≠ b * a) :
-    Subgroup.center G = ⊥ := by
-  rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal (Subgroup.center G) with h | h
-  · exact h
-  · obtain ⟨a, b, hab⟩ := hnonab
-    exact absurd (Subgroup.mem_center_iff.mp (h ▸ Subgroup.mem_top b) a) hab
-
-theorem isQuasisimple_of_isSimpleGroup [IsSimpleGroup G] (hnonab : ∃ a b : G, a * b ≠ b * a) :
-    CFSG.IsQuasisimple G := by
-  have hc := center_eq_bot_of_isSimpleGroup hnonab
-  let e : G ⧸ Subgroup.center G ≃* G :=
-    (QuotientGroup.quotientMulEquivOfEq hc).trans QuotientGroup.quotientBot
-  refine ⟨F6.isPerfect_of_isSimpleGroup hnonab, e.isSimpleGroup, ?_⟩
-  obtain ⟨a, b, hab⟩ := hnonab
-  exact ⟨e.symm a, e.symm b, fun h => hab (e.symm.injective (by rw [map_mul, map_mul, h]))⟩
-
 theorem socle_of_isSimpleGroup [IsSimpleGroup G] (hnonab : ∃ a b : G, a * b ≠ b * a)
     (hS : NotSL2 G) : Socle G := by
-  refine socle_of_isQuasisimple (isQuasisimple_of_isSimpleGroup hnonab) ?_ hS
-  rw [center_eq_bot_of_isSimpleGroup hnonab, Subgroup.card_bot]
+  refine socle_of_isQuasisimple (LocalAnalysis.RankThreeTheoremC.zja_isQuasisimple_of_simple hnonab) ?_ hS
+  rw [GorensteinWalter.Helpers.center_eq_bot_of_noncommutative hnonab, Subgroup.card_bot]
   exact odd_one
 
-theorem not_isComponent_of_isSolvable [Group.IsSolvable G] (M : Subgroup G) :
-    ¬ CFSG.IsComponent M := by
-  intro hM
-  have : Nontrivial ↥M := CFSG.LocalCores.isQuasisimple_nontrivial hM.1
-  have : Group.IsPerfect ↥M := hM.1.1
-  exact Group.IsPerfect.not_isSolvable ↥M inferInstance
-
 theorem socle_of_isSolvable [Group.IsSolvable G] : Socle G :=
-  Or.inl not_isComponent_of_isSolvable
+  Or.inl GH74.Uniqueness.SU.SU0.not_isComponent_of_isSolvable
 
 theorem not_isComponent_of_card_sylow [Finite G] (T : Sylow 2 G)
     (hT : Nat.card (T : Subgroup G) = 2) (M : Subgroup G) : ¬ CFSG.IsComponent M := by
@@ -255,7 +184,7 @@ theorem not_isComponent_of_card_sylow [Finite G] (T : Sylow 2 G)
 theorem isSolvable_of_caseTwo {D : Type} [Group D] [Finite D] (h : F6.IsF618CaseTwo D) :
     Group.IsSolvable D := by
   rcases h with e | ⟨φ, hφ, hN⟩
-  · have := F6.isSolvable_perm_three
+  · have := isSolvable_perm_three
     exact Group.isSolvable_of_surjective (f := e.some.symm.toMonoidHom) e.some.symm.surjective
   · have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
     have h27 : Nat.card ↥φ.ker = 3 ^ 3 := hN.2.1
@@ -268,32 +197,16 @@ section Aut
 
 variable {M : Type*} [Group M]
 
-theorem mul_conj_mul_inv (φ : MulAut M) (g : M) :
-    φ * MulAut.conj g * φ⁻¹ = MulAut.conj (φ g) := by
-  ext x
-  simp only [MulAut.mul_apply, MulAut.conj_apply, map_mul, map_inv, MulAut.apply_inv_self]
-
-theorem conj_injective_of_center_eq_bot (h : Subgroup.center M = ⊥) :
-    Function.Injective (MulAut.conj : M →* MulAut M) := by
-  rw [← MonoidHom.ker_eq_bot_iff, eq_bot_iff]
-  intro g hg
-  rw [← h, Subgroup.mem_center_iff]
-  intro x
-  have := congrArg (fun φ : MulAut M => φ x) (MonoidHom.mem_ker.mp hg)
-  simp only [MulAut.conj_apply, MulAut.one_apply] at this
-  calc x * g = g * x * g⁻¹ * g := by rw [this]
-    _ = g * x := by group
-
 theorem socle_mulAut [IsSimpleGroup M] (hnab : ∃ a b : M, a * b ≠ b * a) (hS : NotSL2 M) :
     Socle (MulAut M) := by
-  have hc := center_eq_bot_of_isSimpleGroup hnab
-  have hinj := conj_injective_of_center_eq_bot hc
+  have hc := GorensteinWalter.Helpers.center_eq_bot_of_noncommutative hnab
+  have hinj := conj_injective_of_center_bot hc
   set N := (MulAut.conj : M →* MulAut M).range
   have ψ : M ≃* ↥N := MonoidHom.ofInjective hinj
   have hN : N.Normal := by
     refine ⟨fun x hx φ => ?_⟩
     obtain ⟨g, rfl⟩ := hx
-    exact ⟨φ g, (mul_conj_mul_inv φ g).symm⟩
+    exact ⟨φ g, (Fischer.mul_conj_mul_inv φ g).symm⟩
   have hC : Subgroup.centralizer (N : Set (MulAut M)) = ⊥ := by
     rw [eq_bot_iff]
     intro φ hφ
@@ -302,10 +215,10 @@ theorem socle_mulAut [IsSimpleGroup M] (hnab : ∃ a b : M, a * b ≠ b * a) (hS
     ext g
     have h1 := hφ (MulAut.conj g) ⟨g, rfl⟩
     have h2 : MulAut.conj (φ g) = MulAut.conj g := by
-      rw [← mul_conj_mul_inv, ← h1, mul_inv_cancel_right]
+      rw [← Fischer.mul_conj_mul_inv, ← h1, mul_inv_cancel_right]
     exact hinj h2
   refine Or.inr ⟨N, hN,
-    CFSG.LocalCores.isQuasisimple_of_mulEquiv ψ (isQuasisimple_of_isSimpleGroup hnab), ?_,
+    CFSG.LocalCores.isQuasisimple_of_mulEquiv ψ (LocalAnalysis.RankThreeTheoremC.zja_isQuasisimple_of_simple hnab), ?_,
     hS.of_mulEquiv ψ.symm, fun _ => hC⟩
   rw [hC, Subgroup.card_bot]
   exact odd_one

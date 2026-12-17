@@ -16,16 +16,6 @@ open CFSG.Assembly CFSG.Blueprint CFSG.LieType.Universal CFSG.LieType.RootSystem
   CFSG.StandardType.S2MathFi1035Pos CFSG.StandardType.RCKC1 CFSG.StandardType.ClassicalPosition
 open CFSG.Open (StatedLieTag StatedLieAdmissible)
 
-private theorem irgTN_map_conj_conj {G : Type*} [Group G] (S : Subgroup G) (a w : G) :
-    (S.map (MulAut.conj w).toMonoidHom).map (MulAut.conj a).toMonoidHom =
-      S.map (MulAut.conj (a * w)).toMonoidHom := by
-  have h : (MulAut.conj a).toMonoidHom.comp (MulAut.conj w).toMonoidHom =
-      (MulAut.conj (a * w)).toMonoidHom := by
-    ext z
-    show a * (w * z * w⁻¹) * a⁻¹ = a * w * z * (a * w)⁻¹
-    group
-  rw [Subgroup.map_map, h]
-
 private theorem irgTN_map_conj_map {G H : Type*} [Group G] [Group H] (S : Subgroup G) (u : G)
     (e : G ≃* H) :
     (S.map (MulAut.conj u).toMonoidHom).map e.toMonoidHom =
@@ -48,7 +38,7 @@ private theorem irgTN_ggRootSub_transport {U V X : Type*} [Group U] [Group V] [G
     simp
   have e1 : (D'.rootGroup γ).map (MulAut.conj (e u * w)).toMonoidHom =
       ((D.rootGroup β).map (MulAut.conj u).toMonoidHom).map e.toMonoidHom := by
-    rw [← irgTN_map_conj_conj, ← h1, irgTN_map_conj_map]
+    rw [← szz_map_conj_mul, ← h1, irgTN_map_conj_map]
   unfold ggRootSub
   rw [e1, Subgroup.map_map ((D.rootGroup β).map (MulAut.conj u).toMonoidHom)
     (φ.comp e.symm.toMonoidHom) e.toMonoidHom, hcomp]

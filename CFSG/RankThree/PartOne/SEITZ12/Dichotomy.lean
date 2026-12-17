@@ -1,6 +1,7 @@
 module
 
 public import CFSG.RankThree.PartOne.SEITZ12.Classes
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -9,25 +10,6 @@ namespace CFSG.RankThree.PartOne.SEITZ12
 open CFSG.Blueprint CFSG.Blueprint.Chevalley CFSG.LieType.Chevalley CFSG.LieType.Ree
   CFSG.LieType.Ree.ReeTag CFSG.LieType.Ree.LargeReeInvolution CFSG.LieType.Ree.LargeReeCover
   CFSG.RankThree.PartOne.SEITZ7
-
-theorem phi4_mem_sup_of_le_normalizer {G : Type*} [Group G] {N H : Subgroup G}
-    (h : H ≤ Subgroup.normalizer (N : Set G)) {x : G} (hx : x ∈ N ⊔ H) :
-    ∃ v ∈ N, ∃ r ∈ H, x = v * r := by
-  let S : Subgroup G :=
-    { carrier := {x | ∃ v ∈ N, ∃ r ∈ H, x = v * r}
-      mul_mem' := by
-        rintro _ _ ⟨v, hv, r, hr, rfl⟩ ⟨v', hv', r', hr', rfl⟩
-        refine ⟨v * (r * v' * r⁻¹), N.mul_mem hv ?_, r * r', H.mul_mem hr hr', by group⟩
-        exact (Subgroup.mem_normalizer_iff.1 (h hr) v').1 hv'
-      one_mem' := ⟨1, N.one_mem, 1, H.one_mem, by simp⟩
-      inv_mem' := by
-        rintro _ ⟨v, hv, r, hr, rfl⟩
-        refine ⟨r⁻¹ * v⁻¹ * r, ?_, r⁻¹, H.inv_mem hr, by group⟩
-        have h1 := (Subgroup.mem_normalizer_iff.1 (h (H.inv_mem hr)) v⁻¹).1 (N.inv_mem hv)
-        simpa using h1 }
-  have : N ⊔ H ≤ S := sup_le (fun v hv => ⟨v, hv, 1, H.one_mem, by simp⟩)
-    (fun r hr => ⟨1, N.one_mem, r, hr, by simp⟩)
-  exact this hx
 
 set_option linter.unusedSectionVars false
 
@@ -185,6 +167,6 @@ theorem phi4_decomp_centralizer (hm : 1 ≤ m) (hK : Nat.card K = 2 ^ (2 * m + 1
   have hx' : x ∈ F4.reeGamma K m ⊓ Subgroup.centralizer {centralZ K m 1} :=
     Subgroup.mem_inf.2 ⟨hx, Subgroup.mem_centralizer_singleton_iff.2 hxz⟩
   rw [reeGamma_inf_centralizer_eq hm hK] at hx'
-  exact phi4_mem_sup_of_le_normalizer (rankOneGroupTwo_le_normalizer_complement hK) hx'
+  exact exists_mul_of_sup (rankOneGroupTwo_le_normalizer_complement hK) hx'
 
 end CFSG.RankThree.PartOne.SEITZ12

@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.WeakClosure81.GF2Reps136Defs
 import CFSG.LocalAnalysis.WeakClosure81.GF2Reps13OneBetaCA
+import CFSG.Mathlib.Data.Nat.PadicValNat
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Finite_3
 
 public section
 
@@ -13,25 +15,6 @@ open CFSG.Blueprint (LieModel)
 open scoped commutatorElement Pointwise Matrix
 
 variable {W : Type} [CommGroup W] [Finite W]
-
-omit [Finite W] in
-private theorem w1369_stableUnder_sup {X : Subgroup (MulAut W)} {A B : Subgroup W}
-    (hA : StableUnder X A) (hB : StableUnder X B) : StableUnder X (A ⊔ B) := by
-  intro x hx u hu
-  rw [Subgroup.sup_eq_closure] at hu ⊢
-  refine Subgroup.closure_induction (p := fun u _ => x u ∈ Subgroup.closure (A ∪ B : Set W))
-    ?_ ?_ ?_ ?_ hu
-  · rintro u (huA | huB)
-    · exact Subgroup.subset_closure (Or.inl (hA x hx u huA))
-    · exact Subgroup.subset_closure (Or.inr (hB x hx u huB))
-  · rw [map_one]; exact Subgroup.one_mem _
-  · intro a b _ _ ha hb; rw [map_mul]; exact Subgroup.mul_mem _ ha hb
-  · intro a _ ha; rw [map_inv]; exact Subgroup.inv_mem _ ha
-
-omit [Finite W] in
-private theorem w1369_stableUnder_inf {X : Subgroup (MulAut W)} {A B : Subgroup W}
-    (hA : StableUnder X A) (hB : StableUnder X B) : StableUnder X (A ⊓ B) :=
-  fun x hx u hu => Subgroup.mem_inf.mpr ⟨hA x hx u hu.1, hB x hx u hu.2⟩
 
 omit [Finite W] in
 private theorem w1369_stableUnder_finsetSup {X : Subgroup (MulAut W)}

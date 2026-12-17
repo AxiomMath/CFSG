@@ -11,19 +11,6 @@ open Subgroup CFSG CFSG.GH74 CFSG.GH74.GLS CFSG.GH74.GLS.IVK CFSG.GH74.GLS.IVK.P
 
 section Basic
 
-theorem center_trivial_of_simple {K : Type} [Group K] (hs : IsSimpleGroup K)
-    (hnab : ∃ a b : K, a * b ≠ b * a) : ∀ k : K, (∀ g : K, g * k = k * g) → k = 1 := by
-  intro k hk
-  by_contra hk1
-  have := hs
-  rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal (Subgroup.center K) with h | h
-  · have hmem : k ∈ Subgroup.center K := Subgroup.mem_center_iff.2 hk
-    rw [h, Subgroup.mem_bot] at hmem
-    exact hk1 hmem
-  · obtain ⟨a, b, hab⟩ := hnab
-    have ha : a ∈ Subgroup.center K := h ▸ Subgroup.mem_top a
-    exact hab (Subgroup.mem_center_iff.1 ha b).symm
-
 theorem isG2Sp4L4U4_of_concl {J : Type} [Group J] {q : ℕ} (h : Ivk93Concl J q) :
     IsG2Sp4L4U4_fixed J q := by
   rcases h with hPsp | ⟨p, f, hp, hp2, hf, hpf, h8, hm⟩ | ⟨p, f, hp, hp2, hf, hpf, h8, hm⟩ |
@@ -44,13 +31,6 @@ theorem isG2Sp4L4U4_of_concl {J : Type} [Group J] {q : ℕ} (h : Ivk93Concl J q)
     · have := CFSG.GH74.GLS.Stage2.Final.isLnEps_psu_of_lieModel hm
       rwa [hpf] at this
   · exact Or.inl ⟨p, f, hp, hpf.symm, hm⟩
-
-theorem layer_map_mulEquiv' {A B : Type*} [Group A] [Group B] (e : A ≃* B) :
-    (CFSG.layer A).map e.toMonoidHom = CFSG.layer B := by
-  have hbij := (CFSG.LocalCores.component_isomorphism e).2
-  change MulEquiv.mapSubgroup e (sSup {K : Subgroup A | CFSG.IsComponent K}) = CFSG.layer B
-  rw [OrderIso.map_sSup, ← sSup_image]
-  exact congrArg sSup hbij.image_eq
 
 end Basic
 
@@ -125,7 +105,7 @@ theorem val2_transport (x : K)
   have h1 : Nat.card ↥D = Nat.card ↥C := (Nat.card_congr e.toEquiv).symm
   have h2 : Nat.card ↥((layer ↥D).map D.subtype) = Nat.card ↥(layer ↥C) := by
     rw [Subgroup.card_map_of_injective D.subtype_injective,
-      ← layer_map_mulEquiv' e, Subgroup.card_map_of_injective e.injective]
+      ← Semidihedral.PerfectLayerNormalization.isomorphism_maps_actual_layer e, Subgroup.card_map_of_injective e.injective]
   have h3 : Nat.card ↥(Ez x) = Nat.card ↥(layer ↥C) := by
     unfold Ez
     exact Subgroup.card_map_of_injective C.subtype_injective

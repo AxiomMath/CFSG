@@ -22,7 +22,7 @@ theorem isComponent_subgroupOf_of_mem_cComp_of_isSimpleGroup {M K : Subgroup G}
     exact not_isSolvable_of_mem_cComp hK (Group.isSolvable_of_comm hcomm)
   have hq : CFSG.IsQuasisimple ↥K := (CFSG.LocalCores.isQuasisimple_of_isSimpleGroup hnonab).1
   exact ⟨CFSG.LocalCores.isQuasisimple_of_mulEquiv (Subgroup.subgroupOfEquivOfLe hKM).symm hq,
-    A3.subnormal_top_iff.mp (subnormal_of_mem_cComp (subgroupOf_mem_cComp hK))⟩
+    Open.IsSubnormal.top_iff.mp (subnormal_of_mem_cComp (subgroupOf_mem_cComp hK))⟩
 
 theorem cComp_eq_or_commutator_eq_bot_of_isSimpleGroup {M K K' : Subgroup G}
     (hK : K ∈ cComp M) (hK' : K' ∈ cComp M) (hs : IsSimpleGroup ↥K) (hs' : IsSimpleGroup ↥K') :
@@ -127,7 +127,7 @@ theorem insp5a_V_facts (hD : D31 M Mp T L V) (htT : t ∈ T)
   have hLMp : L ≤ Mp := by
     rw [hMp]
     exact le_sup_left
-  refine ⟨?_, le_stabSub_of_forall_mem hinv, ?_⟩
+  refine ⟨?_, RonanD34.leStab_of_inv hinv, ?_⟩
   · intro h
     rw [h] at hlt
     exact not_lt_bot hlt

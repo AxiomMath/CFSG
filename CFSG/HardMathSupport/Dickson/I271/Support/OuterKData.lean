@@ -3,6 +3,8 @@ module
 public import CFSG.HardMathSupport.Dickson.I271.Support.OuterTransport
 public import CFSG.HardMathSupport.Dickson.I271.Support.OuterStep
 public import CFSG.LocalAnalysis.GLTheoremA.PartI.I1412Levels
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -90,12 +92,6 @@ section Main
 
 variable {X : Type} [Group X] [Finite X]
 
-theorem coprime_ker_mulEquiv {p : ℕ} {S T : Type} [Group S] [Group T] (e : S ≃* T)
-    (A : Subgroup S) : Nat.Coprime p (Nat.card ↥(A ⊓ e.toMonoidHom.ker)) := by
-  have hk : e.toMonoidHom.ker = ⊥ := (MonoidHom.ker_eq_bot_iff e.toMonoidHom).2 e.injective
-  rw [hk, inf_bot_eq, Subgroup.card_bot]
-  exact Nat.coprime_one_right p
-
 omit [Finite X] in
 theorem map_normalizerMonoidHom_subgroupOf {K J : Subgroup X} {b : X}
     (hbK : b ∈ Subgroup.normalizer (K : Set X)) (hbJ : b ∈ Subgroup.normalizer (J : Set X))
@@ -111,7 +107,7 @@ theorem map_normalizerMonoidHom_subgroupOf {K J : Subgroup X} {b : X}
     refine ⟨K.normalizerMonoidHom ⟨b⁻¹, inv_mem hbK⟩ z, ?_, ?_⟩
     · refine Subgroup.mem_subgroupOf.2 ?_
       have := (Subgroup.mem_normalizer_iff.1 (inv_mem hbJ) z).1 hz'
-      simpa [coe_normalizerMonoidHom] using this
+      simpa [CFSG.actN_mk_coe] using this
     · apply Subtype.ext
       simp
       group
@@ -128,7 +124,7 @@ theorem normalizerMonoidHom_not_mem_inner {K : Subgroup X} {a : X}
   intro x hx
   have h1 := congrArg Subtype.val (DFunLike.congr_fun hk' ⟨x, hx⟩)
   have h2 : (k' : X) * x * (k' : X)⁻¹ = a * x * a⁻¹ := by
-    simpa [MulAut.conj_apply, coe_normalizerMonoidHom] using h1
+    simpa [MulAut.conj_apply, CFSG.actN_mk_coe] using h1
   calc x * ((k' : X)⁻¹ * a) = (k' : X)⁻¹ * ((k' : X) * x * (k' : X)⁻¹) * a := by group
     _ = (k' : X)⁻¹ * (a * x * a⁻¹) * a := by rw [h2]
     _ = ((k' : X)⁻¹ * a) * x := by group
@@ -148,9 +144,9 @@ theorem chevCentralizerStep_of_kdata
   have hsimpQ : IsSimpleGroup (↥K ⧸ Subgroup.center ↥K) := hq.2
   have hsimp : IsSimpleGroup ↥K := eQ.symm.isSimpleGroup
   have hnc : ∃ x y : ↥K, x * y ≠ y * x := by
-    obtain ⟨u, v, huv⟩ := exists_noncomm_of_isQuasisimple hq
+    obtain ⟨u, v, huv⟩ := LocalAnalysis.RankThreeUC.S15.K7145Proof.quotient_center_nonabelian hq
     exact ⟨eQ u, eQ v, fun h => huv (eQ.injective (by rw [map_mul, map_mul]; exact h))⟩
-  have hChevK : IsChevSimple p ↥K := isChevSimple_of_mulEquiv eQ hH.chev
+  have hChevK : IsChevSimple p ↥K := I141F.isChevSimple_congr' eQ hH.chev
   set α : MulAut ↥K := K.normalizerMonoidHom ⟨a, haN⟩ with hαdef
   have hα : α ^ p = 1 := by
     rw [hαdef, ← map_pow]
@@ -204,9 +200,9 @@ theorem chevCentralizerStep_of_kdata
         simp [MulAut.congr_apply]
       rw [← this, ← hg, congr_conj]
     have hI' := glaPComponent_map hp e.toMonoidHom (coprime_ker_mulEquiv e (fixSubgroup α)) hI
-    rw [← fixSubgroup_congr e α] at hI'
+    rw [← LocalAnalysis.GLTheoremA.kdc_fixSubgroup_congr e α] at hI'
     have hty := hT p hp hp2 idx hchar _ hord hα'out _ hI'
-    exact isChevSimple_of_mulEquiv
+    exact I141F.isChevSimple_congr'
       ((pSimpleEquiv p (e.subgroupMap (J.subgroupOf K)).symm).trans pS) hty
   ·
     rintro ⟨h3, hb | hc⟩

@@ -5,20 +5,13 @@ public import Certificates.Certificate1023005
 public import CFSG.Sporadic.J2.Simple
 public import CFSG.Sporadic.Bridge.J2
 public import CFSG.Sporadic.Th.F2Spec
+import Certificates.Kernel.SporCovBase.J2Glue
 
 public section
 
 namespace CFSG.StandardType.SporadicShape
 
 open CFSG.Sporadic.J2
-
-theorem sporKRest_cover_J2_3_carrier :
-    SporKRestCover 3 ↥J :=
-  Certificates.certificate1023005.1
-
-theorem sporKRest_cover_J2_5_carrier :
-    SporKRestCover 5 ↥J :=
-  Certificates.certificate1023005.2
 
 private theorem ggSporKRestJ2_leaf {p : ℕ} (h : SporKRestCover p ↥J) :
     SporKRestCover p (TauCeti.CFSGIndex.sporadic .J2).Group := by
@@ -33,10 +26,10 @@ private theorem ggSporKRestJ2_leaf {p : ℕ} (h : SporKRestCover p ↥J) :
 
 theorem sporKRest_cover_J2_3 :
     SporKRestCover 3 (TauCeti.CFSGIndex.sporadic .J2).Group :=
-  ggSporKRestJ2_leaf sporKRest_cover_J2_3_carrier
+  ggSporKRestJ2_leaf KD.SporCovBase.J2.sporKRestCover_three_J
 
 theorem sporKRest_cover_J2_5 :
     SporKRestCover 5 (TauCeti.CFSGIndex.sporadic .J2).Group :=
-  ggSporKRestJ2_leaf sporKRest_cover_J2_5_carrier
+  ggSporKRestJ2_leaf KD.SporCovBase.J2.sporKRestCover_five_J
 
 end CFSG.StandardType.SporadicShape

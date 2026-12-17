@@ -48,9 +48,9 @@ theorem toFrame_map_true_false (F₀ : HypFrame Q m) {i j : Fin m} (hij : i ≠ 
     (h : (imgPair F₀ i hg).Orth (swapPair (imgPair F₀ j hg))) :
     (F₀.toFrame hij true false).map hg =
       mkFrame (imgPair F₀ i hg) (swapPair (imgPair F₀ j hg)) h := by
-  have hP1 : imgPair F₀ i hg = ((F₀.toFrame hij true false).map hg).P := hypPair_ext rfl rfl
+  have hP1 : imgPair F₀ i hg = ((F₀.toFrame hij true false).map hg).P := NonClassical.hypPair_ext rfl rfl
   have hP2 : swapPair (imgPair F₀ j hg) = ((F₀.toFrame hij true false).map hg).P' :=
-    hypPair_ext rfl rfl
+    NonClassical.hypPair_ext rfl rfl
   unfold mkFrame
   generalize (F₀.toFrame hij true false).map hg = Fr at hP1 hP2 ⊢
   cases Fr

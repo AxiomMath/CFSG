@@ -177,7 +177,7 @@ theorem selfDual_of_hatM22 {L : Subgroup (GLV V)} (ψ : V ≃ₗ[ZMod 2] (Fin 6 
       have h := hγ (j : V)
       show ψ (j' : V) = _
       rw [← hj]; exact h
-    simp only [LinearMap.compl₁₂_apply, LinearEquiv.coe_coe]
+    simp only [LinearMap.compl₁₂_apply, LinearEquiv.coe_toLinearMap]
     rw [hki, hkj, hermTrace_invariant (hatM22Form_invariant γ γ.2)]
 
 end CFSG.Quasithin.Background.Harris.IrreducibleModulesAndBounds

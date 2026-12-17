@@ -5,6 +5,7 @@ public import CFSG.Fischer.Classification.Recognition.PSU6
 public import CFSG.LocalAnalysis.ComponentClassification.ClassicalModelStatedBridge
 public import CFSG.LocalAnalysis.RankTwoShapes.UnitaryFour.Bridge
 public import CFSG.Monster.B.TwoA.Census.PermClasses
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
 
 public section
 
@@ -15,25 +16,6 @@ open Subgroup
 section Step4
 
 variable {G : Type} [Group G] [Finite G]
-
-theorem mem_normalizer_of_forall {H : Subgroup G} {g : G} (h : ∀ y ∈ H, g * y * g⁻¹ ∈ H) :
-    g ∈ normalizer (H : Set G) := by
-  have hle : H.map (MulAut.conj g).toMonoidHom ≤ H := by
-    rintro _ ⟨y, hy, rfl⟩
-    exact h y hy
-  have hcard : Nat.card ↥H ≤ Nat.card ↥(H.map (MulAut.conj g).toMonoidHom) := by
-    rw [Subgroup.card_map_of_injective (MulAut.conj g).injective]
-  have heq : H.map (MulAut.conj g).toMonoidHom = H := Subgroup.eq_of_le_of_card_ge hle hcard
-  rw [Subgroup.mem_normalizer_iff]
-  intro y
-  refine ⟨h y, fun hy => ?_⟩
-  rw [← heq] at hy
-  obtain ⟨y', hy', hyy⟩ := hy
-  have : y' = y := by
-    have h1 : g * y' * g⁻¹ = g * y * g⁻¹ := hyy
-    exact mul_left_cancel (mul_right_cancel h1)
-  rw [← this]
-  exact hy'
 
 theorem exists_normalizing_sq {Q R : Subgroup G} (hQ : IsPGroup 2 Q) (hRQ : R ≤ Q) (hne : R ≠ Q) :
     ∃ s ∈ Q, s ∈ normalizer (R : Set G) ∧ s ∉ R ∧ s * s ∈ R := by
@@ -48,7 +30,7 @@ theorem exists_normalizing_sq {Q R : Subgroup G} (hQ : IsPGroup 2 Q) (hRQ : R �
       rw [h]
       exact mem_top _
     exact this
-  obtain ⟨s₀, hs₀N, hs₀R⟩ := IsConcreteLE.exists_of_lt (Group.normalizerCondition_of_isNilpotent _ hlt)
+  obtain ⟨s₀, hs₀N, hs₀R⟩ := exists_mem_notMem_of_lt (Group.normalizerCondition_of_isNilpotent _ hlt)
   have hs₀Q : (s₀ : G) ∈ Q := s₀.2
   have hs₀R' : (s₀ : G) ∉ R := fun h => hs₀R h
   have hs₀norm : (s₀ : G) ∈ normalizer (R : Set G) := by
@@ -257,7 +239,7 @@ theorem card_R_eq_four_of_actorInvolution {Q R R0 : Subgroup G} {x t y : G}
   have hR1R : R1 ≤ R := inf_le_left.trans hR0R
   have hRnorm : ∀ r ∈ R, r ∈ normalizer (R1 : Set G) := by
     intro r hr
-    refine mem_normalizer_of_forall fun z hz => ?_
+    refine mem_normalizer_of_forall_conj_mem fun z hz => ?_
     obtain ⟨hz0, hzs⟩ := hz
     refine ⟨hnormR0 r hr z hz0, (hmemR0s _).mpr ?_⟩
     have h1 : s⁻¹ * (r * z * r⁻¹) * s =
@@ -265,7 +247,7 @@ theorem card_R_eq_four_of_actorInvolution {Q R R0 : Subgroup G} {x t y : G}
     rw [h1]
     exact hnormR0 _ (hsinv r hr) _ ((hmemR0s z).mp hzs)
   have hsnorm : s ∈ normalizer (R1 : Set G) := by
-    refine mem_normalizer_of_forall fun z hz => ?_
+    refine mem_normalizer_of_forall_conj_mem fun z hz => ?_
     obtain ⟨hz0, hzs⟩ := hz
     refine ⟨?_, (hmemR0s _).mpr ?_⟩
     · have h1 : s * z * s⁻¹ = (s * s) * (s⁻¹ * z * s) * (s * s)⁻¹ := by group
@@ -275,7 +257,7 @@ theorem card_R_eq_four_of_actorInvolution {Q R R0 : Subgroup G} {x t y : G}
       rw [this]
       exact hz0
   have hyR0s : y ∈ normalizer (R0s : Set G) := by
-    refine mem_normalizer_of_forall fun z hz => ?_
+    refine mem_normalizer_of_forall_conj_mem fun z hz => ?_
     have hz0 : s⁻¹ * z * s ∈ R0 := (hmemR0s z).mp hz
     have hρ : y * (s⁻¹ * z * s) * y⁻¹ ∈ R0 :=
       (Subgroup.mem_normalizer_iff.mp hyR0 (s⁻¹ * z * s)).mp hz0
@@ -295,7 +277,7 @@ theorem card_R_eq_four_of_actorInvolution {Q R R0 : Subgroup G} {x t y : G}
     rw [hcalc]
     exact hnormR0 r hrR _ hρ
   have hyR1 : y ∈ normalizer (R1 : Set G) := by
-    refine mem_normalizer_of_forall fun z hz => ?_
+    refine mem_normalizer_of_forall_conj_mem fun z hz => ?_
     exact ⟨(Subgroup.mem_normalizer_iff.mp hyR0 z).mp hz.1,
       (Subgroup.mem_normalizer_iff.mp hyR0s z).mp hz.2⟩
   set T : Subgroup G := R ⊔ Subgroup.zpowers s with hT

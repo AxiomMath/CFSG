@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.UniquenessCase.UC22Defs
 import CFSG.GroupTheory.PCoreSurjective
 import CFSG.Quasithin.Recognition.GoldschmidtF112F20Orb
+import CFSG.Shared.LocalAnalysis.RankThreeCoreUniqueness.PerfectResiduals
 
 public section
 

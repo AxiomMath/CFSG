@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec8T84EDefs
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec79BA
 public import CFSG.Quasithin.Background.A1cTransfer
+import CFSG.Mathlib.Algebra.Ring.Parity
 
 public section
 
@@ -11,15 +12,6 @@ namespace CFSG.OddStandard.SmallF3.Omega
 open Subgroup CFSG.Blueprint
 
 variable {G : Type} [Group G] [Finite G] {t : G} {E Y1 Y2 : Subgroup G}
-
-omit [Finite G] in
-private theorem pow_eq_self_of_sq_eq_one_of_odd {x : G} (hx : x ^ 2 = 1) {m : ℕ}
-    (hm : Odd m) : x ^ m = x := by
-  obtain ⟨k, rfl⟩ := hm
-  calc x ^ (2 * k + 1) = x ^ (2 * k) * x := by rw [pow_succ]
-    _ = (x ^ 2) ^ k * x := by rw [pow_mul]
-    _ = 1 ^ k * x := by rw [hx]
-    _ = x := by simp
 
 private theorem inf_le_normalizer_oddCoreIn (hc : Sec8T84XCore G t E Y1 Y2) :
     E ⊓ Y1 ≤ normalizer (oddCoreIn (normalizer (E : Set G)) : Set G) := by
@@ -145,7 +137,7 @@ theorem sec8t84d5_card_sylow (hc : Sec8T84XCore G t E Y1 Y2) {S1 : Subgroup G}
     norm_num [Nat.factorial]
   have hYfac : (Nat.card ↥Y1).factorization 2 = 7 := by
     have hOodd : Odd (Nat.card ↥(oddCoreIn (normalizer (E : Set G)))) :=
-      odd_card_oddCoreIn _
+      s888GT3_odd_card_oddCoreIn _
     rw [hYcard, hcardK, hA6]
     have hrewrite : 16 * Nat.card ↥(oddCoreIn (normalizer (E : Set G))) * 360 =
         2 ^ 7 * (Nat.card ↥(oddCoreIn (normalizer (E : Set G))) * 45) := by ring
@@ -243,7 +235,7 @@ theorem sec8t84d5_split_of_complement
       have hinv : (e' : G)⁻¹ = (e' : G) :=
         inv_eq_of_mul_eq_one_right (by rw [← pow_two]; exact he2)
       rw [hh_eq, (Commute.inv_left heo).mul_pow (orderOf o), inv_pow,
-        pow_eq_self_of_sq_eq_one_of_odd he2 hodd, pow_orderOf_eq_one, mul_one, hinv]
+        qTwoPTB_odd_pow_involution he2 hodd, pow_orderOf_eq_one, mul_one, hinv]
     have he'H : (e' : G) ∈ H := by
       rw [← hpow]
       exact H.pow_mem hh'H (orderOf o)

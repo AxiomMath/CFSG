@@ -100,33 +100,6 @@ theorem card_modO2_dvd_of_le {K L : Subgroup G} (hKL : K ≤ L) :
   have h3 : Nat.card f.range ∣ Nat.card (↥L ⧸ CFSG.pCore 2 ↥L) := Subgroup.card_subgroup_dvd_card _
   exact h1.trans (h2 ▸ h3)
 
-theorem exists_isMaximalLocal_ge {T K : Subgroup G} (hK : quasithinIsLocal T K) :
-    ∃ L : Subgroup G, K ≤ L ∧ quasithinIsMaximalLocal T L := by
-  obtain ⟨L, hL⟩ := (Set.toFinite {X : Subgroup G | quasithinIsLocal T X ∧ K ≤ X}).exists_maximal
-    ⟨K, hK, le_rfl⟩
-  exact ⟨L, hL.1.2, hL.1.1, fun X hX hLX => le_antisymm (hL.2 ⟨hX, hL.1.2.trans hLX⟩ hLX) hLX⟩
-
-theorem isFaithfulLocal_of_le_of_le_normalizer (hQ : quasithinIsQTKECat G) {T K L : Subgroup G}
-    (hT : quasithinIsSylowTwo T) (hK : quasithinIsFaithfulLocal T K) (hL : quasithinIsLocal T L)
-    (hKL : K ≤ L) (hTK : T ≤ normalizer (K : Set G)) : quasithinIsFaithfulLocal T L := by
-  obtain ⟨-, hKX⟩ := isFaithfulLocal_iff_isXf.mp hK
-  set R := T ⊓ normalizer (L : Set G) with hR
-  have hRK : R ≤ normalizer (K : Set G) := inf_le_left.trans hTK
-  have hLR : T ⊓ L ≤ R := le_inf inf_le_left (inf_le_right.trans le_normalizer)
-  have hRsyl : IsSylowTwoOf R (L ⊔ R) := isSylowTwoOf_sup_of_isLocal hL inf_le_left inf_le_right hLR
-  have hO2 : pCoreOf 2 (L ⊔ R) ≤ R := EscapingLocal.pCoreOf_le_of_isSylowTwoOf hRsyl
-  have hA : A410Hyp K L R :=
-    { xclass := hKX.1
-      yclass := isXClass_of_isLocal hQ hT hL
-      xy := hKL
-      normalizes := inf_le_right
-      sylowT := hRsyl
-      o2le := le_inf hO2 (hO2.trans hRK)
-      sylowNT := by
-        rw [inf_eq_left.mpr hRK]
-        exact A4.isSylowTwoOf_mono hRsyl (le_inf le_sup_right hRK) inf_le_left }
-  exact isFaithfulLocal_iff_isXf.mpr ⟨hL, a4_10_3 hA hKX⟩
-
 theorem le_normalizer_of_pRank_eq_two (hK : LocalSQTK G)
     (h37 : Vol2Native.A37ForSQTKCat) (h38 : Vol2Native.A38ForSQTKCat) {T K : Subgroup G}
     (hKl : quasithinIsLocal T K) {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2)
@@ -148,7 +121,7 @@ theorem nonquasisimple_maximal_local_of_faithful
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   have hK : LocalSQTK G := (qtkeCore_of_cat hnab hQ).1
   have hKl := hKf.1
-  have hO2K : pCoreOf 2 K ≠ ⊥ := U3.pCoreOf_ne_bot_of_isFaithfulLocal hKf
+  have hO2K : pCoreOf 2 K ≠ ⊥ := Vol2.Ch11.SecE.pCoreOf_ne_bot_of_faithful hKf
   have hsqt : CFSG.IsStronglyQuasithin ↥K := (hK K hO2K).1
   have hKc : K ∈ cComp (K ⊔ T) := cComp_of_isLocal hKl
   have hKtop : CFSG.IsCComponent (⊤ : Subgroup ↥K) := by
@@ -165,7 +138,7 @@ theorem nonquasisimple_maximal_local_of_faithful
   have hTK : T ≤ normalizer (K : Set G) := le_normalizer_of_pRank_eq_two hK h37 h38 hKl hp hp2 hmK
   obtain ⟨L, hKL, hLmax⟩ := exists_isMaximalLocal_ge hKl
   have hLf : quasithinIsFaithfulLocal T L :=
-    isFaithfulLocal_of_le_of_le_normalizer hQ hT hKf hLmax.1 hKL hTK
+    A7.isFaithfulLocal_of_le_of_normalizes hQ hT hKf hLmax.1 hKL hTK
   have hTL : T ≤ normalizer (L : Set G) := by
     have hS : IsSylowTwoOf T (L ⊔ T) := isSylowTwoOf_of_quasithinIsSylowTwo hT le_sup_right
     have hn := Vol2Native.lemma_1_2_4_normal hK h37 h38 hLmax.1.2.2.2 hS

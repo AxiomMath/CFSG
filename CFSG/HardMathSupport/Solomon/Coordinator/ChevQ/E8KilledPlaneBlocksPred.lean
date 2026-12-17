@@ -2,6 +2,8 @@ module
 
 public import CFSG.HardMathSupport.Solomon.Coordinator.ChevQ.E8KilledPlaneBasic
 public import CFSG.HardMathSupport.Solomon.Coordinator.ChevQ.E8NonToralDefs
+import CFSG.Init.Data.List.BasicAux
+import CFSG.Mathlib.Data.List.Basic
 
 public section
 
@@ -26,7 +28,7 @@ theorem cast_dotL_digits (v : Fin Tag.E8.rank → ℤ) (n : ℕ) :
   refine Finset.sum_congr rfl fun x _ => ?_
   have h := congrFun (vec3_digits3 (τ := .E8) n) x
   simp only [vec3] at h
-  rw [Int.cast_mul, e8PlaneDigits, getD_map_natCast, Int.cast_natCast, ← h, mul_comm]
+  rw [Int.cast_mul, e8PlaneDigits, getD_map_cast, Int.cast_natCast, ← h, mul_comm]
 
 theorem e8PlaneKill_iff {n r : ℕ} (hn : n < 6561) (hr : r < 240) :
     e8PlaneKill (e8PlaneRL ()) ((e8PlaneDN ()).getD n []) r = true ↔
@@ -204,7 +206,7 @@ theorem e8PlaneFix_of_mem {n : ℕ} (hn : n < 6561) {rv : List (List ℤ)} {w : 
   have h3 : (((e8PlaneDigits n).getD j 0 : ℤ) : ZMod 3) = vec3OfIndex (τ := .E8) n ⟨j, hj8⟩ := by
     have h := congrFun (vec3_digits3 (τ := .E8) n) ⟨j, hj8⟩
     simp only [vec3] at h
-    rw [e8PlaneDigits, getD_map_natCast, Int.cast_natCast]
+    rw [e8PlaneDigits, getD_map_cast, Int.cast_natCast]
     exact h
   have h4 : (((dotL (List.ofFn (w • (Pi.single (⟨j, hj8⟩ : Fin Tag.E8.rank) 1 :
       Fin Tag.E8.rank → ℤ))) (e8PlaneDigits n) - (e8PlaneDigits n).getD j 0 : ℤ)) : ZMod 3) =
@@ -292,9 +294,6 @@ theorem e8PlaneD3_sound {P : Array ℕ} {G : Array ℤ} {σ : ℕ} {w : WeylGrou
       exact h02
     · rw [← hroot1, hw2, ← hG _ _ hd1 hd2]
       exact h12
-
-theorem getD_ofFn_eq {n : ℕ} (f : Fin n → ℤ) (j : Fin n) : (List.ofFn f).getD j 0 = f j := by
-  rw [List.getD_eq_getElem _ _ (by simp), List.getElem_ofFn]
 
 theorem e8PlaneTri_sound {P : Array ℕ} {w : WeylGroup Tag.E8} (hP : PermOf8 P w)
     (h : e8PlaneTri (e8PlaneRL ()) P = true) : E8D4Triangles w := by

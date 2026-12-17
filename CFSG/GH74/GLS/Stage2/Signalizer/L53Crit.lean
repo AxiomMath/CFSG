@@ -2,6 +2,8 @@ module
 
 public import CFSG.GH74.GLS.Stage2.Signalizer.L53Chief
 public import CFSG.LocalAnalysis.SectionRank.Ccomm.Critical
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Shared.Mathlib.FieldTheory.Normal.Defs
 
 public section
 
@@ -43,10 +45,6 @@ theorem setup_of_critical {p : ℕ} {T : Subgroup M} (hTn : T.Normal) (hTp : IsP
     rw [hcen] at h1
     exact ⟨_, (Subgroup.mem_inf.mp h1).1, rfl⟩
 
-theorem subgroupOf_map_critical (T : Subgroup M) (C : Subgroup ↥T) :
-    (C.map T.subtype).subgroupOf T = C :=
-  Subgroup.comap_map_eq_self_of_injective Subtype.val_injective C
-
 theorem exists_setup [Finite M] {p : ℕ} [Fact p.Prime] {T : Subgroup M} (hTn : T.Normal)
     (hTp : IsPGroup p ↥T) (hmax : ∀ N : Subgroup M, N.Normal → IsPGroup p ↥N → N ≤ T)
     (hcent : centralizer (T : Set M) ≤ T) :
@@ -54,7 +52,7 @@ theorem exists_setup [Finite M] {p : ℕ} [Fact p.Prime] {T : Subgroup M} (hTn :
       Setup p T A := by
   obtain ⟨C, hC⟩ := (CFSG.SectionRank.Ccomm.thompson_critical_subgroup hTp).1
   refine ⟨C.map T.subtype, map_subtype_le C, ?_, setup_of_critical hTn hTp hmax hcent hC⟩
-  rw [subgroupOf_map_critical]
+  rw [subgroupOf_subtype_map]
   exact hC
 
 end CFSG.GH74.GLS.Stage2.Signalizer.L53

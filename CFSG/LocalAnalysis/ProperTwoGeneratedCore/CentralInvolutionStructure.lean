@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.ProperTwoGeneratedCore.CharacteristicCore
 public import CFSG.LocalAnalysis.ProperTwoGeneratedCore.OddNormalQuotient
 public import CFSG.GroupTheory.Fitting.CharacteristicP
+import CFSG.Shared.LocalAnalysis.RankThreeCoreUniqueness.CoprimeQuotientRank
 
 public noncomputable section
 

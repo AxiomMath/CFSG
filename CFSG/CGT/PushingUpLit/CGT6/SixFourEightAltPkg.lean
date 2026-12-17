@@ -3,6 +3,7 @@ module
 public import CFSG.CGT.PushingUpLit.CGT6.SixFourEightBasic
 public import CFSG.CGT.PushingUpLit.CGT6.SixTwoConj
 public import CFSG.CGT.PushingUpLit.CGT6.TwoFiveAut
+import CFSG.Shared.Mathlib.GroupTheory.Index_4
 
 public section
 
@@ -125,7 +126,7 @@ theorem EightCtx.inf_centralizer_blockU_eq_inf {Y R : Subgroup G} {T : Sylow 2 G
       Subgroup.centralizer ((blockU Y) : Set G) :=
     Subgroup.centralizer_le (SetLike.coe_subset_coe.mpr h.blockU_le_V)
   apply le_antisymm
-  · have hA2 : IsPGroup 2 A := isPGroup_two_of_isElemAbelian hA.2.1
+  · have hA2 : IsPGroup 2 A := LocalAnalysis.WeakClosure81.b12_TwelveSubgroup_isPGroup_of_isElemAbelian hA.2.1
     have hP2 : IsPGroup 2 ↥(A ⊓ Subgroup.centralizer (blockU Y : Set G)) :=
       hA2.to_le inf_le_left
     have hPC : A ⊓ Subgroup.centralizer (blockU Y : Set G) ≤ centralizerModCore Y :=
@@ -163,8 +164,8 @@ theorem eight_vpart {Y R : Subgroup G} {T : Sylow 2 G} (h : EightCtx Y T R) {A :
     rwa [hbot] at h1
   set CVA : Subgroup G := omegaOneCenterIn R ⊓ Subgroup.centralizer (A : Set G) with hCVA
   have hcommUC : ∀ x ∈ blockU Y, ∀ y ∈ CVA, x * y = y * x := fun x hx y hy =>
-    isElemAbelian_comm' hV (hUV hx) hy.1
-  have hcard1 := card_sup_mul_card_inf' hcommUC
+    LocalAnalysis.RankThreeTheoremC.parity_comm hV (hUV hx) hy.1
+  have hcard1 := card_sup_mul_card_inf_of_forall_commute hcommUC
   have hUCVA : blockU Y ⊓ CVA = blockU Y ⊓ Subgroup.centralizer (A : Set G) := by
     ext x
     simp only [Subgroup.mem_inf, hCVA]
@@ -246,11 +247,11 @@ theorem exists_altPkg {Y R : Subgroup G} {T : Sylow 2 G} (h : EightCtx Y T R) {a
       obtain ⟨a₂, ha₂, rfl⟩ := mem_autOn_iff.mp hg'
       exact (conjAct_comm_eq_one_iff (blockU Y) a₁ a₂).mpr (hCUV (hOff.2.2.1 _ ha₁ _ ha₂))
     · obtain ⟨a₁, ha₁, rfl⟩ := mem_autOn_iff.mp hg
-      rw [← map_pow, conjAct_eq_one_iff]
+      rw [← map_pow, Quasithin.conjAct_eq_one_iff''']
       exact hCUV (hOff.2.2.2.1 _ ha₁)
   have hAw : Nat.card ↥(blockU Y) ≤ Nat.card ↥(autOn A (blockU Y)) *
       Nat.card ↥(@fixV ↥(blockU Y) (commGroupOfElemAbelian hU2) (autOn A (blockU Y))) := by
-    rw [card_autOn_eq_relIndex hAU, card_fixV_autOn_eq hU2 hAU]
+    rw [AutOn.card_autOn_eq_relIndex hAU, card_fixV_autOn_eq hU2 hAU]
     exact card_le_relIndex_mul_card_of_isOffG hV hOff hUV
   have hEA : ⁅(autOn Y (blockU Y)), (autOn A (blockU Y))⁆ ≠ ⊥ := by
     intro hbot
@@ -266,7 +267,7 @@ theorem exists_altPkg {Y R : Subgroup G} {T : Sylow 2 G} (h : EightCtx Y T R) {a
         mem_autOn_iff.mpr ⟨⟨x, hXU hx⟩, hx, rfl⟩
       have h3' := Subgroup.commutator_mem_commutator h2 h1
       rw [hbot, Subgroup.mem_bot, ← map_commutatorElement] at h3'
-      have h4 := (conjAct_eq_one_iff (blockU Y) _).mp h3'
+      have h4 := (Quasithin.conjAct_eq_one_iff''' (blockU Y) _).mp h3'
       have h5' : ⁅a, x⁆ = ⁅x, a⁆⁻¹ := (commutatorElement_inv x a).symm
       rw [h5']
       exact (Subgroup.centralizer ((blockU Y) : Set G)).inv_mem h4
@@ -294,7 +295,7 @@ theorem exists_altPkg {Y R : Subgroup G} {T : Sylow 2 G} (h : EightCtx Y T R) {a
     have h1 := D.psi_spec hodd h5 (Ψ g) w
     have h2 : (((Ψ g : ↥(Subgroup.normalizer ((autOn Y (blockU Y) : Subgroup (MulAut ↥(blockU Y))) :
         Set (MulAut ↥(blockU Y))))) : MulAut ↥(blockU Y)) w) = ⟨(g : G) * w * (g : G)⁻¹, hw⟩ :=
-      Subtype.ext (conjAct_apply' (blockU Y) _ w)
+      Subtype.ext (AutOn.coe_conjAct_apply (blockU Y) _ w)
     rw [h2] at h1
     exact h1
   have hAU_R : A ⊓ Subgroup.centralizer (blockU Y : Set G) = A ⊓ R :=
@@ -303,7 +304,7 @@ theorem exists_altPkg {Y R : Subgroup G} {T : Sylow 2 G} (h : EightCtx Y T R) {a
   have hUcard : Nat.card ↥(blockU Y) =
       nA * Nat.card ↥(blockU Y ⊓ Subgroup.centralizer (A : Set G)) := by
     have := hcardU
-    rw [card_autOn_eq_relIndex hAU, card_fixV_autOn_eq hU2 hAU, hAU_R] at this
+    rw [AutOn.card_autOn_eq_relIndex hAU, card_fixV_autOn_eq hU2 hAU, hAU_R] at this
     exact this
   obtain ⟨hsupV, hwtEq⟩ := eight_vpart h hOff hUcard
   refine ⟨β, Φ, hequiv, ?_, ?_, hsupV, hwtEq⟩

@@ -4,6 +4,7 @@ public import CFSG.Sporadic.Th.Recog.NormTBasic
 public import CFSG.Sporadic.Th.Recog.CentT
 public import CFSG.Sporadic.Th.Recog.DModel
 public import CFSG.LocalAnalysis.EvenBN.LinearThree.Excl27G2Facts
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -182,11 +183,11 @@ theorem exists_normT_mulEquiv {G₁ G₂ : Type} [Group G₁] [Finite G₁] [Gro
   have hn₁ : (C₁.ψ uM : G₁) ∈ normalizer (K₁ : Set G₁) := by
     rw [hK₁]
     exact mem_normalizer_commutator_centralizer ht₁
-      ((mem_normalizer_zpowers_iff ht₁).2 (Or.inr hu₁))
+      ((mem_normalizer_zpowers_iff_of_order_three ht₁).2 (Or.inr hu₁))
   have hn₂ : (C₂.ψ uM : G₂) ∈ normalizer (K₂ : Set G₂) := by
     rw [hK₂]
     exact mem_normalizer_commutator_centralizer ht₂
-      ((mem_normalizer_zpowers_iff ht₂).2 (Or.inr hu₂))
+      ((mem_normalizer_zpowers_iff_of_order_three ht₂).2 (Or.inr hu₂))
   have hZ₂ := eq_one_of_forall_commute β₂
   obtain ⟨g, hgK, hg⟩ := exists_mul_conj_eq β₂ (β₁.trans β₂.symm) hn₁ hn₂
     (C₁.u_not_inner htM huM hcount hinf₁ hsup₁ (eq_one_of_forall_commute β₁))
@@ -444,7 +445,7 @@ theorem exists_iota (hsimp : IsSimpleGroup Ghat) (hcard : Nat.card Ghat = 7371 *
   have hn : hswJ 7 ∈ normalizer ((Subgroup.closure (Set.range lJ) : Subgroup ↥J) : Set ↥J) := by
     rw [hK₀eq]
     exact mem_normalizer_commutator_centralizer ht
-      ((mem_normalizer_zpowers_iff ht).2 (Or.inr hswJ_seven_conj_six))
+      ((mem_normalizer_zpowers_iff_of_order_three ht).2 (Or.inr hswJ_seven_conj_six))
   exact exists_inv_mulEquiv ht hswJ_seven_conj_six hinf hsup hn (eq_one_of_forall_commute e₀)
 
 end JIota

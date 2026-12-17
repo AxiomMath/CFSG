@@ -26,6 +26,8 @@ import CFSG.LocalAnalysis.StandardType.MarkingClassical
 import CFSG.LocalAnalysis.GLTheoremB.MovingAround.Proofs.Lemma1315b
 import CFSG.LocalAnalysis.RankThreeTheoremC.SmallRankE3.P622K3ChevSimple
 import CFSG.LocalAnalysis.GLTheoremB.MovingAround.Proofs.Sec13g
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
 
 public section
 
@@ -103,7 +105,7 @@ theorem exists_signedPerm_of_normalizer (h : UnitaryFieldData 2 n K) (hp : p.Pri
       ∀ t t' : Fin r → ZMod p, g * τ (ofAdd t) * g⁻¹ = τ (ofAdd t') → t' j = σ * t i := by
     intro i
     obtain ⟨y, hy⟩ :=
-      ReflSp.exists_ne_zero_col ((g : hypSU h r ε) : GL (HypIndex r ε) K) (Sum.inl i)
+      ggKGOmM_exists_ne_zero_col ((g : hypSU h r ε) : GL (HypIndex r ε) K) (Sum.inl i)
     have hdiag : ∀ t t' : Fin r → ZMod p, g * τ (ofAdd t) * g⁻¹ = τ (ofAdd t') →
         splitEntries ζ t (Sum.inl i) = splitEntries ζ t' y := fun t t' htt' =>
       splitEntries_eq_of_mul_eq (hm t t' htt') hy
@@ -140,20 +142,6 @@ theorem exists_signedPerm_of_normalizer (h : UnitaryFieldData 2 n K) (hp : p.Pri
     fun t t' htt' i => hj i t t' htt'⟩
 
 end Monomial
-
-private theorem conj_injective_of_center {R : Type} [Group R] (hZ : Subgroup.center R = ⊥) :
-    Function.Injective (MulAut.conj : R →* MulAut R) := by
-  intro x y hxy
-  have hc : x⁻¹ * y ∈ Subgroup.center R := by
-    rw [Subgroup.mem_center_iff]
-    intro z
-    have h1 := congrArg (fun f : MulAut R => f z) hxy
-    simp only [MulAut.conj_apply] at h1
-    calc z * (x⁻¹ * y) = x⁻¹ * (x * z * x⁻¹) * y := by group
-      _ = x⁻¹ * (y * z * y⁻¹) * y := by rw [h1]
-      _ = x⁻¹ * y * z := by group
-  rw [hZ, Subgroup.mem_bot] at hc
-  exact inv_mul_eq_one.mp hc
 
 private theorem two_le_of_dvd {n p : ℕ} (hp : p.Prime) (hn : 1 ≤ n) (hpq : p ∣ 2 ^ n - 1) :
     2 ≤ n := by
@@ -198,7 +186,7 @@ theorem ggKGRootDatum_unitarySplit
   have hq : ¬(d = 3 ∧ 2 ^ n = 2) := fun h => by omega
   have hZ : Subgroup.center (LargeEvenProj (LargeEvenSUGroup (Fin d) K (2 ^ n))) = ⊥ :=
     TableBUE.center_proj_eq_bot hK hd hdq
-  have hcinj := conj_injective_of_center hZ
+  have hcinj := conj_inj_of_center_bot hZ
   let A : Subgroup (MulAut (LargeEvenProj (LargeEvenSUGroup (Fin d) K (2 ^ n)))) :=
     E.map MulAut.conj
   have hmemA : ∀ x, MulAut.conj x ∈ A ↔ x ∈ E := fun x =>

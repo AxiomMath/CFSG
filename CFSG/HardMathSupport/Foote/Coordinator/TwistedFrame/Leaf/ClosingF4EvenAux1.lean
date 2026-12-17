@@ -30,6 +30,10 @@ public import CFSG.RankThree.PartOne.KE.SigmaUntwisted
 public import CFSG.RankThree.PartOne.KE.StabGeneral
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.FiniteFieldFixedSubfieldCard
 public import CFSG.Walter.Defs
+import CFSG.Mathlib.Algebra.CharP.Invertible
+import CFSG.Mathlib.Algebra.CharP.Lemmas
+import CFSG.Shared.HardMathSupport.Foote.Coordinator.SplitFrame.Detect.F4.LAData
+import CFSG.Shared.Mathlib.RingTheory.SimpleRing.Principal
 
 public noncomputable section
 
@@ -46,12 +50,6 @@ abbrev V (L : Type) := (Fin Tag.F4.rank → ℤ) → L
 section Basic
 
 variable {L : Type} [Field L] [CharP L 2]
-
-theorem eps_eq_one {ε : L} (h : ε * ε = 1) : ε = 1 := by
-  rcases mul_self_eq_one_iff.1 h with h | h
-  · exact h
-  · rw [h]
-    exact CharTwo.neg_eq (1 : L)
 
 @[expose] def wF4 : WeylGroup Tag.F4 := TwClass.f4Six.w
 
@@ -73,7 +71,7 @@ theorem map_fr_pinnedX (Fr : L →+* L) (β : Fin Tag.F4.rank → ℤ) (c : L) :
 theorem nW_conj_pinnedX {β : Fin Tag.F4.rank → ℤ} (hβ : IsRoot Tag.F4 β) (c : L) :
     nW L * pinnedX Tag.F4 L β c * (nW L)⁻¹ = pinnedX Tag.F4 L (wF4 • β) c := by
   obtain ⟨ε, hε, h⟩ := exists_canonicalRep_mul_pinnedX_mul_inv L wF4 hβ
-  rw [nW, h, eps_eq_one hε, one_mul]
+  rw [nW, h, RankThree.PartTwo.Census.eq_one_of_mul_self_eq_one hε, one_mul]
 
 theorem sigHom_pinnedX (Fr : L →+* L) {β : Fin Tag.F4.rank → ℤ} (hβ : IsRoot Tag.F4 β) (c : L) :
     sigHom Fr (pinnedX Tag.F4 L β c) = pinnedX Tag.F4 L (wF4 • β) (Fr c) := by
@@ -154,7 +152,7 @@ theorem fr_Qθ (Fr : L →+* L) : ∀ q ∈ Qθ Tag.F4 L,
   intro α hα c
   rw [map_fr_pinnedX]
   rcases (CoordAux.mem_radRoots_iff α).1 hα with h | h
-  · refine ⟨pinnedX_mem_Qθ_of_mem_Deg1 h _, ?_⟩
+  · refine ⟨IrredE6Aux.pinnedX_mem_Qθ_of_Deg1 h _, ?_⟩
     rw [(heisCoord_spec Tag.F4 L).pinnedX_deg1 α h, (heisCoord_spec Tag.F4 L).pinnedX_deg1 α h]
     funext ν
     by_cases hν : ν = α <;> simp [hν]
@@ -179,7 +177,7 @@ theorem nW_Qθ : ∀ q ∈ Qθ Tag.F4 L, nW L * q * (nW L)⁻¹ ∈ Qθ Tag.F4 L
   rcases (CoordAux.mem_radRoots_iff α).1 hα with h | h
   · obtain ⟨hr, hd⟩ := w_smul_deg1 α (mem_rootFinset.2 hαr) h.2
     have hD : wF4 • α ∈ Deg1 Tag.F4 := ⟨mem_rootFinset.1 hr, hd⟩
-    refine ⟨pinnedX_mem_Qθ_of_mem_Deg1 hD _, ?_⟩
+    refine ⟨IrredE6Aux.pinnedX_mem_Qθ_of_Deg1 hD _, ?_⟩
     rw [(heisCoord_spec Tag.F4 L).pinnedX_deg1 _ hD, (heisCoord_spec Tag.F4 L).pinnedX_deg1 α h]
     funext ν
     by_cases hν : ν = wF4 • α
@@ -332,24 +330,6 @@ variable {L : Type} [Field L] [CharP L 2]
 
 theorem supp_zero {v : V L} (hv : Supp v) {X : Fin Tag.F4.rank → ℤ} (hX : X ∉ rootFinset Tag.F4) :
     v X = 0 := hv X (fun h => hX (mem_rootFinset.2 h.1))
-
-theorem cast_one_of_abs {z : ℤ} (h : |z| = 1) : (z : L) = 1 := by
-  rcases (abs_eq zero_le_one).1 h with rfl | rfl
-  · simp
-  · simp [CharTwo.neg_eq]
-
-theorem cast_zero_of_abs {z : ℤ} (h : |z| = 2) : (z : L) = 0 := by
-  rcases (abs_eq (by norm_num : (0 : ℤ) ≤ 2)).1 h with rfl | rfl
-  · simp [CharTwo.two_eq_zero]
-  · simp [CharTwo.two_eq_zero]
-
-theorem mem_deg1Roots {β : Fin Tag.F4.rank → ℤ} (h : β ∈ Deg1 Tag.F4) :
-    β ∈ DetectF4.deg1Roots := by
-  have := DetectF4.deg_one_roots β (mem_rootFinset.2 h.1) h.2
-  unfold DetectF4.deg1Roots
-  rcases this with h | h
-  · exact List.mem_append_left _ h.1
-  · exact List.mem_append_right _ h.1
 
 variable (AD : ActData L)
 

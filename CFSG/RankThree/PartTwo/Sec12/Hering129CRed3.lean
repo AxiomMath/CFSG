@@ -9,6 +9,7 @@ import CFSG.RankThree.PartTwo.Sec12.Item128BarProofHJL0
 import CFSG.RankThree.PartTwo.Sec11.Item116R1Quot
 public import CFSG.RankThree.PartTwo.Sec12.Hering129CDefs
 public import CFSG.RankThree.PartTwo.Sec13.Item13SetupAt
+import CFSG.Shared.RankThree.PartTwo.Sec13.Item13SetupAt_2
 
 public section
 
@@ -21,16 +22,6 @@ namespace Hering129C
 section Assembly
 
 variable {G : Type} [Group G] [Finite G] {A L K S : Subgroup G} {c b a : G}
-
-theorem sectionFourHyp_quot (h1 : Sec4.Item4_1LargePrime) (hG : TheoremFourHyp G) {x : G}
-    (hx1 : x ≠ 1) {Y : Subgroup G} (hY : Y ∈ thetaComponentsAt 3 x) :
-    SectionFourHyp (Y ⧸ aschbacherSolvableCore 3 Y) := by
-  obtain ⟨L', hL', rfl⟩ := hY
-  have hS4 : SectionFourHyp (Subgroup.centralizer ({x} : Set G)) :=
-    hG.sectionFourHyp (Sec6.centralizer_ne_top_of_ne_one hG hx1)
-  exact Sec4.Census.sectionFourHyp_of_mulEquiv
-    (Sec13.thetaQuotEquivSub (Subgroup.centralizer ({x} : Set G)) L')
-    (Sec4.Item41Narrow.sectionFourHyp_thetaQuotient h1 hS4 hL')
 
 theorem L_eq_sup (cfg : Cfg129 G A c L b a K S) :
     L = resI L b ⊔ inSubgroup (aschbacherSolvableCore 3) L :=

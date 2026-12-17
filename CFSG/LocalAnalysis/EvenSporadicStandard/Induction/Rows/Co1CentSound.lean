@@ -5,8 +5,11 @@ public import CFSG.LocalAnalysis.EvenSporadicStandard.Induction.Rows.AutBoundSma
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Induction.Rows.AutBoundLetters
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Induction.Rows.Co1PairK
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Solomon78.LocBCRow
-public import Certificates.Certificate27207
-public import Certificates.Certificate27208
+import CFSG.Mathlib.GroupTheory.IsPerfect
+import Certificates.Kernel.Co1B.C27207
+import Certificates.Kernel.Co1B.C27208
+public import CFSG.LocalAnalysis.EvenSporadicStandard.Induction.Rows.Co1CentData
+import CFSG.Mathlib.GroupTheory.Solvable
 
 public noncomputable section
 
@@ -66,7 +69,7 @@ theorem cent_spin {g : GL24}
     (hg : ∀ j < 6, g * ιC (sElt j) = ιC (sElt j) * g) :
     ∃ x < 2 ^ centData.wcols.length,
       (g : Matrix (Fin 24) (Fin 24) (ZMod 2)) = rowsMatrix 24 (cx x) := by
-  obtain ⟨hw, hx, hy, hspin⟩ := centOK_parts Certificates.certificate27207
+  obtain ⟨hw, hx, hy, hspin⟩ := centOK_parts CertificateChecks.KernelCo1B.Cent27207.c27207
   have hlen : centData.rs.length = 6 := by
     show sRows.length = 6
     simp [sRows, hw]
@@ -147,11 +150,6 @@ section Excl
 open CFSG.Sporadic.Co1Schreier.Native CFSG.Sporadic.SmallF2.Native
   CFSG.EvenSporadicStandard.Induction.AutBound.Spin
 
-theorem isPerfect_of_comm_eq {G : Type*} [Group G] {K : Subgroup G} (h : ⁅K, K⁆ = K) :
-    Group.IsPerfect ↥K := by
-  refine Group.isPerfect_def.2 (Subgroup.map_injective K.subtype_injective ?_)
-  rw [Subgroup.map_subtype_commutator, h, Subgroup.map_top, Subgroup.range_subtype]
-
 theorem singOK_parts {x u : ℕ} (h : singOK x u = true) :
     u ≠ 0 ∧ u < 2 ^ 24 ∧ act (cx x) u = 0 := by
   unfold singOK at h
@@ -197,7 +195,7 @@ theorem K₁_facts :
   have : IsSimpleGroup ↥twoBD := isSimpleGroup_twoBD
   have hD : ⁅twoBD, twoBD⁆ = twoBD := by
     have hc : commutator ↥twoBD = ⊤ :=
-      commutator_eq_top_of_simple (D := ↥twoBD) (hna := ⟨xD, yD, xD_yD_ne⟩)
+      commutator_eq_top_of_simple (G := ↥twoBD) (h := ⟨xD, yD, xD_yD_ne⟩)
     rw [← Subgroup.map_subtype_commutator, hc, ← MonoidHom.range_eq_map, Subgroup.range_subtype]
   obtain ⟨h1, h2⟩ := perfect_of_map_eq triHom K₁ twoBD map_K₁ hD card_K₁_le
   exact ⟨isPerfect_of_comm_eq h1, h2⟩
@@ -225,7 +223,7 @@ theorem cent_class
       rowsMatrix 24 (gdRows.getD k #[]) := by
   obtain ⟨x, hxlt, hx⟩ := cent_spin hg
   obtain ⟨hw, hlen, hbd, hval, hinv, hF1, hF2, hcnt, hF3, hcov⟩ :=
-    classOK_parts Certificates.certificate27208
+    classOK_parts CertificateChecks.KernelCo1B.Cent27207.c27208
   have hx64 : x < 64 := by
     have : x < 2 ^ 6 := by rwa [hw] at hxlt
     simpa using this
@@ -304,7 +302,7 @@ theorem gdSet_small :
     {g ∈ GdSet | g * g = 1}.Finite ∧ {g ∈ GdSet | g * g = 1}.ncard ≤ 4 := by
   classical
   obtain ⟨hw, hlen, hbd, hval, hinv, hF1, hF2, hcnt, hF3, hcov⟩ :=
-    classOK_parts Certificates.certificate27208
+    classOK_parts CertificateChecks.KernelCo1B.Cent27207.c27208
   have hlen' : gdRows.length = 12 := by rw [gdRows_length, hlen]
   have hex : ∀ g ∈ GdSet, ∃ G ∈ gdRows, MRep G g := by
     rintro g ⟨k, hk, hkg⟩

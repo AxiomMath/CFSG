@@ -5,6 +5,9 @@ public import CFSG.Quasithin.Vol2.Ch5Sec1Lem5112NotLie
 public import CFSG.LocalAnalysis.QuasithinUnique.Ch1.A312ListRank2
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.SingleA3.Local
 public import CFSG.Quasithin.Vol2.Ch11SecAFacts12b
+import CFSG.Mathlib.GroupTheory.Index
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Shared.Mathlib.GroupTheory.Index_3
 
 public section
 
@@ -81,7 +84,7 @@ theorem factOuterLeviL225_holds : FactOuterLeviL225 := by
         Vol2Native.A312L.sl2EquivStatedProj).trans eA
   have hZ : ∀ z ∈ B, (∀ y ∈ B, z * y = y * z) → z = 1 := by
     intro z hz hzy
-    have h1 : eB ⟨z, hz⟩ = 1 := a5_center _ fun y => by
+    have h1 : eB ⟨z, hz⟩ = 1 := alternatingGroup_five_center _ fun y => by
       obtain ⟨⟨w, hw⟩, rfl⟩ := eB.surjective y
       rw [← map_mul, ← map_mul]
       exact congrArg eB (Subtype.ext (hzy w hw))
@@ -108,7 +111,7 @@ theorem factOuterLeviL225_holds : FactOuterLeviL225 := by
     exact congrArg Subtype.val h
   have hidx : (B.subgroupOf R).index = 2 := by
     have h1 : B.relIndex (R ⊔ B) = B.relIndex R :=
-      CFSG.QuasithinUnique.A3Gen.relIndex_sup_eq_of_le_normalizer' hRB
+      C5.relIndex_sup_eq_of_le_normalizer hRB
     have h2 := Subgroup.relIndex_mul_card (H := B) (K := R ⊔ B)
     rw [inf_eq_left.mpr le_sup_right, hB60] at h2
     have h3 := Subgroup.relIndex_mul_card (H := B) (K := R)

@@ -5,6 +5,12 @@ public import CFSG.LocalAnalysis.ComponentClassification.UnbalancedLayerSemidihe
 import CFSG.LocalAnalysis.ComponentClassification.StandardRecognitionTypeCatalog
 import CFSG.LocalAnalysis.ComponentInitial.SolvableCoreComponents
 import CFSG.CharacterTheory.Semidihedral.ProperSubgroupRegularity
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Mathlib.GroupTheory.IsSubnormal
+import CFSG.Shared.LocalAnalysis.OddStandard.Children
+import CFSG.Shared.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Alternating_2
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -64,7 +70,7 @@ theorem pPrimeCore_eq_center_of_odd_center {L : Type*} [Group L] [Finite L]
     (heven : 2 ∣ Nat.card L) : CFSG.pPrimeCore 2 L = Subgroup.center L := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   refine le_antisymm ?_ ?_
-  · rcases LocalAnalysis.ComponentInitial.quasisimple_normal_subgroups hq
+  · rcases LocalCores.quasisimple_normal_subgroups hq
         (CFSG.pPrimeCore_normal (p := 2) (G := L)) with htop | hle
     · exfalso
       have h1 := CFSG.pPrimeCore_coprime_card (p := 2) (G := L)
@@ -89,7 +95,7 @@ theorem even_card_centralizer (h : StandardSetting G L) :
 
 theorem center_eq_bot (h : StandardSetting G L) : Subgroup.center G = ⊥ :=
   have := h.simple
-  ComponentClassification.StandardRecognition.center_eq_bot_of_isSimpleGroup h.nonab
+  GorensteinWalter.Helpers.center_eq_bot_of_noncommutative h.nonab
 
 theorem ne_top (h : StandardSetting G L) : L ≠ ⊤ := by
   intro htop
@@ -97,15 +103,6 @@ theorem ne_top (h : StandardSetting G L) : L ≠ ⊤ := by
   rw [htop, Subgroup.coe_top, Subgroup.centralizer_univ, h.center_eq_bot,
     Subgroup.card_bot] at heven
   exact Nat.not_even_one heven
-
-theorem ne_bot (h : StandardSetting G L) : L ≠ ⊥ := by
-  rintro rfl
-  have hs : IsSimpleGroup (↥(⊥ : Subgroup G) ⧸ Subgroup.center ↥(⊥ : Subgroup G)) :=
-    h.standard.1.2
-  have : Subsingleton (↥(⊥ : Subgroup G) ⧸ Subgroup.center ↥(⊥ : Subgroup G)) := by
-    rw [Subgroup.center_eq_top]
-    exact QuotientGroup.subsingleton_quotient_top
-  exact not_nontrivial _ hs.toNontrivial
 
 theorem not_normal (h : StandardSetting G L) : ¬ L.Normal := fun hN => by
   have := h.simple
@@ -134,15 +131,6 @@ theorem normalClosure_eq_top (h : StandardSetting G L) :
 
 end StandardSetting
 
-theorem sixty_le_card_alternatingGroup {n : ℕ} (hn : 5 ≤ n) :
-    60 ≤ Nat.card (alternatingGroup (Fin n)) := by
-  have : Nontrivial (Fin n) := Fin.nontrivial_iff_two_le.mpr (by omega)
-  have h2 := two_mul_nat_card_alternatingGroup (α := Fin n)
-  rw [Nat.card_perm, Nat.card_eq_fintype_card (α := Fin n), Fintype.card_fin] at h2
-  have h5 : Nat.factorial 5 ≤ Nat.factorial n := Nat.factorial_le hn
-  have h120 : Nat.factorial 5 = 120 := rfl
-  omega
-
 theorem two_dvd_card_alternatingGroup {n : ℕ} (hn : 4 ≤ n) :
     2 ∣ Nat.card (alternatingGroup (Fin n)) := by
   have : Nontrivial (Fin n) := Fin.nontrivial_iff_two_le.mpr (by omega)
@@ -156,21 +144,13 @@ theorem sixty_le_card_of_quotient_alternating {Q : Type*} [Group Q] [Finite Q] {
   have h1 : Nat.card (Q ⧸ Subgroup.center Q) ≤ Nat.card Q :=
     Nat.card_le_card_of_surjective _ (QuotientGroup.mk'_surjective _)
   rw [Nat.card_congr θ.toEquiv] at h1
-  exact (sixty_le_card_alternatingGroup hn).trans h1
+  exact (LocalAnalysis.GLTheoremB.Prop95Iv.card_alt_ge hn).trans h1
 
 theorem two_dvd_card_of_quotient_alternating {Q : Type*} [Group Q] [Finite Q] {n : ℕ}
     (hn : 4 ≤ n) (θ : Q ⧸ Subgroup.center Q ≃* alternatingGroup (Fin n)) : 2 ∣ Nat.card Q :=
   (two_dvd_card_alternatingGroup hn).trans (by
     rw [← Nat.card_congr θ.toEquiv]
     exact Subgroup.card_quotient_dvd_card _)
-
-theorem card_alternatingGroup_six : Nat.card (alternatingGroup (Fin 6)) = 360 := by
-  rw [nat_card_alternatingGroup]
-  norm_num [Nat.factorial]
-
-theorem card_alternatingGroup_seven : Nat.card (alternatingGroup (Fin 7)) = 2520 := by
-  rw [nat_card_alternatingGroup]
-  norm_num [Nat.factorial]
 
 theorem card_sylow_two_of_card_eq_eight_mul {G : Type*} [Group G] [Finite G] {m : ℕ}
     (hm : ¬ 2 ∣ m) (h : Nat.card G = 8 * m) (P : Sylow 2 G) : Nat.card (P : Subgroup G) = 8 := by
@@ -189,9 +169,9 @@ theorem exists_sylow_two_card_eight_of_alternating {n : ℕ} (hn : n = 6 ∨ n =
   refine ⟨P, ?_⟩
   rcases hn with rfl | rfl
   · exact card_sylow_two_of_card_eq_eight_mul (m := 45) (by norm_num)
-      (by rw [Nat.card_congr e.toEquiv, card_alternatingGroup_six]) P
+      (by rw [Nat.card_congr e.toEquiv, ComponentClassification.CatalogueSchreierAlternating.DegreeSix.card_alternating_six]) P
   · exact card_sylow_two_of_card_eq_eight_mul (m := 315) (by norm_num)
-      (by rw [Nat.card_congr e.toEquiv, card_alternatingGroup_seven]) P
+      (by rw [Nat.card_congr e.toEquiv, card_alt7]) P
 
 theorem two_le_open_pRank_of_commuting_involutions {X : Type*} [Group X] [Finite X] {a b : X}
     (ha : a * a = 1) (hb : b * b = 1) (ha1 : a ≠ 1) (hb1 : b ≠ 1) (hab : a ≠ b)
@@ -324,7 +304,7 @@ theorem open_pRank_alternatingGroup_seven_le_two :
   obtain ⟨P, hP⟩ := hE2.exists_le_sylow
   have hP8 : Nat.card (P : Subgroup (alternatingGroup (Fin 7))) = 8 :=
     card_sylow_two_of_card_eq_eight_mul (m := 315) (by norm_num)
-      (by rw [card_alternatingGroup_seven]) P
+      (by rw [card_alt7]) P
   have hdvd : Nat.card E ∣ 2 ^ 3 := by
     rw [show (2 : ℕ) ^ 3 = 8 by norm_num, ← hP8]
     exact Subgroup.card_dvd_of_le hP
@@ -411,7 +391,7 @@ theorem isPComponent_two_of_standard {G : Type} [Group G] [Finite G] {L : Subgro
   have e : (L.subgroupOf C) ≃* L := Subgroup.subgroupOfEquivOfLe hLT
   have hq : CFSG.IsQuasisimple (L.subgroupOf C) :=
     (ComponentClassification.AssemblyBPredicates.isQuasisimple_iff_native _).1
-      (ComponentClassification.Components.quasisimple_of_equiv e hL.1)
+      (Open.IsQuasisimple.of_mulEquiv e hL.1)
   refine LocalAnalysis.ComponentInitial.isPComponent_of_isComponent_of_not_le 2
     ⟨hq, hnorm.isSubnormal⟩ ?_
   intro hle

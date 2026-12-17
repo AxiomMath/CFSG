@@ -3,6 +3,7 @@ module
 public import CFSG.HardMathSupport.Curtis.Proving.ActsTrivially
 public import CFSG.LocalAnalysis.AGLEmbedding.WeakBlockBasic
 public import CFSG.LocalAnalysis.AGLEmbedding.BlockThreeAux
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
 
 public section
 
@@ -31,7 +32,7 @@ theorem comm_mem_blockQ {M L Q : Subgroup G} (hML : IsTwoPrimeComponent M L)
     simp [commutatorElement_def]
   rw [e] at h2
   have hL : a * l * a⁻¹ * l⁻¹ ∈ L :=
-    L.mul_mem (conj_mem_of_mem_normalizer (hQN ha) hl) (L.inv_mem hl)
+    L.mul_mem (conj_mem_of_norm (hQN ha) hl) (L.inv_mem hl)
   have hmem : a * l * a⁻¹ * l⁻¹ ∈ L ⊓ pCoreOf 2 M := Subgroup.mem_inf.2 ⟨hL, h2⟩
   rw [hML.inf_twoCore] at hmem
   exact hmem

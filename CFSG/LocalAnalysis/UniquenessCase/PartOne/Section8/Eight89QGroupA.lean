@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.UniquenessCase.PartOne.Section8.Eight89Defs
 public import CFSG.GroupTheory.CoprimeActionSupport.FiniteMinimalSubgroup
 public import CFSG.RankThree.PartTwo.Sec19.SimsTheoremCShort
 public import CFSG.GH74.BNPair.L15Maschke
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
 
 public section
 
@@ -20,39 +21,12 @@ private lemma k89qa_frattiniOf_le {G : Type*} [Group G] (D : Subgroup G) :
     k89qa_frattiniOf D ≤ D :=
   Subgroup.map_subtype_le _
 
-private lemma k89qa_normalizer_le_normalizer_map_subtype_of_characteristic
-    {G : Type*} [Group G] {M : Subgroup G} {C : Subgroup M} (hC : C.Characteristic) :
-    Subgroup.normalizer (M : Set G) ≤
-      Subgroup.normalizer ((C.map M.subtype : Subgroup G) : Set G) := by
-  intro d hd
-  rw [Subgroup.mem_normalizer_iff_map_conj_eq]
-  let α := Subgroup.normalizerMonoidHom M ⟨d, hd⟩
-  have hfix : C.map α.toMonoidHom = C := (Subgroup.characteristic_iff_map_eq.mp hC) α
-  have hcomp : M.subtype.comp α.toMonoidHom = (MulAut.conj d).toMonoidHom.comp M.subtype := by
-    ext m
-    exact Subgroup.normalizerMonoidHom_apply_apply_coe M ⟨d, hd⟩ m
-  calc (C.map M.subtype).map (MulAut.conj d).toMonoidHom
-      = C.map ((MulAut.conj d).toMonoidHom.comp M.subtype) := by rw [Subgroup.map_map]
-    _ = C.map (M.subtype.comp α.toMonoidHom) := by rw [hcomp]
-    _ = (C.map α.toMonoidHom).map M.subtype := by rw [Subgroup.map_map]
-    _ = C.map M.subtype := by rw [hfix]
-
-private lemma k89qa_le_normalizer_of_conj_mem {G : Type*} [Group G] {A N : Subgroup G}
-    (h : ∀ d ∈ A, ∀ x ∈ N, d * x * d⁻¹ ∈ N) :
-    A ≤ Subgroup.normalizer (N : Set G) := by
-  intro d hd
-  rw [Subgroup.mem_normalizer_iff]
-  intro x
-  exact ⟨fun hx => h d hd x hx, fun hx => by
-    have := h d⁻¹ (A.inv_mem hd) (d * x * d⁻¹) hx
-    simpa [mul_assoc] using this⟩
-
 theorem s889_qmin : S889QMin := by
   intro G _ _ q hq hq2 A D₀ hD0 hAq hAD0 hcomm0
   have : Fact q.Prime := ⟨hq⟩
   classical
   obtain ⟨D, hPD, hmin⟩ :=
-    CFSG.GroupTheory.CoprimeActionSupport.FiniteMinimalSubgroup.exists_minimal_subgroup
+    RankThree.S4Free.Stell.exists_minimal_subgroup
       (fun W : Subgroup G => W ≤ D₀ ∧ A ≤ Subgroup.normalizer (W : Set G) ∧ ⁅W, A⁆ ≠ ⊥)
       ⟨D₀, le_rfl, hAD0, hcomm0⟩
   obtain ⟨hD_le, hAD, hDA_ne⟩ := hPD
@@ -80,11 +54,11 @@ theorem s889_qmin : S889QMin := by
     exact hDA_ne (by rw [h]; simp)
   have hΦ_le : k89qa_frattiniOf D ≤ D := k89qa_frattiniOf_le D
   have hΦ_inv : A ≤ Subgroup.normalizer (k89qa_frattiniOf D : Set G) :=
-    hAD.trans (k89qa_normalizer_le_normalizer_map_subtype_of_characteristic
-      (M := D) (C := frattini ↥D) (inferInstance : (frattini ↥D).Characteristic))
+    hAD.trans (normalizer_le_normalizer_map_subtype_of_char
+      (Q := D) (Z₀ := frattini ↥D) (inferInstance : (frattini ↥D).Characteristic))
   have hD_le_normalizer_Φ : D ≤ Subgroup.normalizer (k89qa_frattiniOf D : Set G) :=
-    Subgroup.le_normalizer.trans (k89qa_normalizer_le_normalizer_map_subtype_of_characteristic
-      (M := D) (C := frattini ↥D) (inferInstance : (frattini ↥D).Characteristic))
+    Subgroup.le_normalizer.trans (normalizer_le_normalizer_map_subtype_of_char
+      (Q := D) (Z₀ := frattini ↥D) (inferInstance : (frattini ↥D).Characteristic))
   have hΦ_lt_D : k89qa_frattiniOf D < D := by
     refine lt_of_le_of_ne hΦ_le ?_
     intro h
@@ -167,7 +141,7 @@ theorem s889_qmin : S889QMin := by
       CFSG.GH74.BNPair.exists_invariant_complement_interval (p := q) (X := G)
         (Q := D) (Φ := k89qa_frattiniOf D) (D := A) (T := W)
         hΦ_le hcomm hpow hcopA hDQ hDΦ hΦW hWD hDW
-    have hAN : A ≤ Subgroup.normalizer (N : Set G) := k89qa_le_normalizer_of_conj_mem hN_inv
+    have hAN : A ≤ Subgroup.normalizer (N : Set G) := le_normalizer_of_forall_conj hN_inv
     have hN_ne_D : N ≠ D := by
       intro hND_eq
       have : W ⊓ N = W := by rw [hND_eq, inf_eq_left.mpr hWD]
@@ -209,8 +183,8 @@ theorem s889_qmin : S889QMin := by
       exact Subgroup.map_injective D.subtype_injective hmap_eq
     have hΩG_lt : ΩG < D := lt_of_le_of_ne hΩG_le hΩG_ne
     have hΩG_inv : A ≤ Subgroup.normalizer (ΩG : Set G) := by
-      have h := k89qa_normalizer_le_normalizer_map_subtype_of_characteristic (M := D)
-        (C := omega₁ (G := ↥D) (p := q)) (CFSG.omega₁_characteristic ↥D)
+      have h := normalizer_le_normalizer_map_subtype_of_char (Q := D)
+        (Z₀ := omega₁ (G := ↥D) (p := q)) (CFSG.omega₁_characteristic ↥D)
       rw [hΩG]
       exact hAD.trans h
     have hΩG_A : ⁅ΩG, A⁆ = ⊥ := hproper ΩG hΩG_le hΩG_inv (ne_of_lt hΩG_lt)

@@ -2,6 +2,7 @@ module
 
 public import Certificates.Data.Kernel.InvTabK
 public import CFSG.Quasithin.Background.HMathieuEnum
+import CFSG.Init.Data.List.Basic
 
 public section
 
@@ -74,15 +75,6 @@ theorem IsChainF.cons {l : List Nat} {x : Nat} (hl : IsChainF m cA l) (hx : x < 
       exact hlx a h
     · exact hl.2 a h b h'
 
-omit hT in
-theorem all_congr_memF {α : Type*} {l : List α} {p q : α → Bool} (h : ∀ x ∈ l, p x = q x) :
-    l.all p = l.all q := by
-  induction l with
-  | nil => rfl
-  | cons a l ih =>
-    simp only [List.all_cons]
-    rw [h a List.mem_cons_self, ih fun x hx => h x (List.mem_cons_of_mem a hx)]
-
 omit [DecidableEq P] in
 theorem eq_one_iff {i : Nat} (hi : i ≤ m) : X i = 1 ↔ i = m := by
   constructor
@@ -149,7 +141,7 @@ theorem subprods_mapF {l : List Nat} (hl : IsChainF m cA l) :
       have hsm : X s ∈ subprods (l.map X) := by
         rw [heq]
         exact List.mem_map.2 ⟨s, hs, rfl⟩
-      exact commute_subprods hyl _ hsm
+      exact LQT.Syl.Pf.commute_subprods hyl _ hsm
     refine ⟨fun s hs => ?_, ?_⟩
     · simp only [subprodsF, List.mem_append, List.mem_map] at hs
       rcases hs with hs | ⟨t, ht, rfl⟩
@@ -215,7 +207,7 @@ theorem greedyExt_mapF {l : List Nat} (hl : IsChainF m cA l) :
       have hsm' : X s ∈ subprods (l.map X) := by
         rw [heq]
         exact List.mem_map.2 ⟨s, hs, rfl⟩
-      exact commute_subprods hxl' _ hsm'
+      exact LQT.Syl.Pf.commute_subprods hxl' _ hsm'
     obtain ⟨hpm, hpe⟩ := hT.prod x (le_of_lt hxm) s hsm hcs
     rw [hpe, pos_X hT (le_of_lt hxm), pos_X hT hpm]
     have : decide (X s = 1) = (s == m) := by

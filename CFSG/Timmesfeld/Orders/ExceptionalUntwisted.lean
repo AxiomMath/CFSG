@@ -3,6 +3,7 @@ module
 public import CFSG.Timmesfeld.Orders.ExceptionalWeylData
 public import CFSG.Timmesfeld.Orders.ExceptionalTorus
 public import CFSG.LieType.Chevalley.AdjointCenter
+import CFSG.Mathlib.Order.Hom.PowersetCard
 
 public noncomputable section
 
@@ -87,9 +88,6 @@ section Orders
 
 variable {K : Type} [Field K] [Finite K]
 
-theorem one_le_card_field : 1 ≤ Nat.card K :=
-  Nat.card_pos
-
 theorem card_adjointGroup_G2 : Nat.card (adjointGroup .G2 K) = ordG2 (Nat.card K) := by
   classical
   rw [card_adjointGroup, finsum_eq_sum_of_fintype, sum_length_G2, card_torusGroup_G2,
@@ -169,3 +167,20 @@ theorem card_of_untwistedChevalleyModel_E8 (h : UntwistedChevalleyModel G .E8 q)
 end Models
 
 end CFSG.Timmesfeld.ExceptionalOrders
+
+end
+
+namespace CFSG.Quasithin.H13
+open CFSG.Open
+open CFSG.Blueprint
+open CFSG.Blueprint.Chevalley
+open scoped Matrix
+variable {K : Type} [Field K] [Finite K]
+
+public theorem card_adjointGroup_G2_three
+    (hK : Nat.card K = 3) :
+    Nat.card (adjointGroup .G2 K) = 4245696 := by
+  rw [CFSG.Timmesfeld.ExceptionalOrders.card_adjointGroup_G2, hK]
+  decide
+
+end CFSG.Quasithin.H13

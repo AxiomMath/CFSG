@@ -3,6 +3,9 @@ module
 public import Certificates.Data.Kernel.TitsLocK
 public import CFSG.Certificates.Kernel.TwoF4LieSound
 public import CFSG.Certificates.Kernel.Enum.ZCSound
+import CFSG.Mathlib.Data.Nat.Init
+import CFSG.Init.Core
+import CFSG.Shared.Mathlib.Algebra.Group.Nat.Defs_2
 
 public section
 
@@ -13,11 +16,6 @@ open CFSG.KC.Enum CFSG.KS CFSG.KC.TwoF4LieK CFSG.KC.TitsLocK CFSG.KC.TwoF4LieSou
 
 @[expose] def a1Cnt (w : List ℕ) : ℕ := w.countP fun c => decide (c / 2 = 2)
 
-theorem shiftRight_one (c : ℕ) : Nat.shiftRight c 1 = c / 2 := by
-  have h := Nat.shiftRight_eq_div_pow c 1
-  rw [pow_one] at h
-  exact h
-
 theorem wordDe_sound : ∀ (w : List ℕ) (e : Bool), wordDe w e = true →
     CodesOK w ∧ (e = true ↔ Even (a1Cnt w))
   | [], e, h => by
@@ -26,7 +24,7 @@ theorem wordDe_sound : ∀ (w : List ℕ) (e : Bool), wordDe w e = true →
   | c :: w, e, h => by
     change bAnd(Nat.ble 2 c, bAnd(Nat.blt c 10, wordDe w
       (bIf(Nat.beq (Nat.shiftRight c 1) 2, bIf(e, false, true), e)))) = true at h
-    simp only [bAnd_eq', Bool.and_eq_true] at h
+    simp only [Raw.Orb.bAnd_eq, Bool.and_eq_true] at h
     obtain ⟨h2, h10, hw⟩ := h
     have hc2 : 2 ≤ c := Nat.le_of_ble_eq_true h2
     have hc10 : c + 1 ≤ 10 := Nat.le_of_ble_eq_true h10
@@ -39,14 +37,14 @@ theorem wordDe_sound : ∀ (w : List ℕ) (e : Bool), wordDe w e = true →
       have ih := wordDe_sound w e hw
       have hne : ¬ c / 2 = 2 := by
         intro h'
-        rw [shiftRight_one, h'] at hb
+        rw [SlpM.chk_shr, h'] at hb
         exact absurd hb (by decide)
       have hcnt : a1Cnt (c :: w) = a1Cnt w := by simp [a1Cnt, hne]
       exact ⟨codes ih.1, by rw [hcnt]; exact ih.2⟩
     · rw [hb] at hw
       have ih := wordDe_sound w (bIf(e, false, true)) hw
       have heq : c / 2 = 2 := by
-        rw [← shiftRight_one]
+        rw [← SlpM.chk_shr]
         exact Nat.eq_of_beq_eq_true hb
       have hcnt : a1Cnt (c :: w) = a1Cnt w + 1 := by simp [a1Cnt, heq]
       refine ⟨codes ih.1, ?_⟩
@@ -124,7 +122,7 @@ theorem pairK_sound {F FI A B lp : ℕ → ℕ} {base r : List ℕ}
     wordD (r.drop 8) = true ∧ rowF F FI A B lp base (r.take 4 ++ r.drop 8) = true ∧
       rowF F FI A B lp base (r.drop 4) = true := by
   unfold pairK at h
-  simp only [bAnd_eq', Bool.and_eq_true] at h
+  simp only [Raw.Orb.bAnd_eq, Bool.and_eq_true] at h
   exact h
 
 theorem pchK_sound {F FI A B lp : ℕ → ℕ} {base : List ℕ} {z₀ z₁ e₀ e₁ : ℕ}
@@ -138,7 +136,7 @@ theorem pchK_sound {F FI A B lp : ℕ → ℕ} {base : List ℕ} {z₀ z₁ e₀
   | [], ia, ja, ib, jb, _, h => by
     change bAnd(Nat.beq ia z₀, bAnd(Nat.beq ja z₁, bAnd(Nat.beq ib e₀, Nat.beq jb e₁))) = true
       at h
-    simp only [bAnd_eq', Bool.and_eq_true, beq_iff] at h
+    simp only [Raw.Orb.bAnd_eq, Bool.and_eq_true, nat_beq_iff] at h
     obtain ⟨rfl, rfl, rfl, rfl⟩ := h
     exact Relation.ReflTransGen.refl
   | r :: L, ia, ja, ib, jb, hR, h => by
@@ -146,7 +144,7 @@ theorem pchK_sound {F FI A B lp : ℕ → ℕ} {base : List ℕ} {z₀ z₁ e₀
       bAnd(Nat.beq (r.getD 6 0) ib, bAnd(Nat.beq (r.getD 7 0) jb,
       bAnd(pairK F FI A B lp base r, pchK F FI A B lp base z₀ z₁ e₀ e₁ L (r.getD 0 0)
         (r.getD 1 0) (r.getD 4 0) (r.getD 5 0)))))) = true at h
-    simp only [bAnd_eq', Bool.and_eq_true, beq_iff] at h
+    simp only [Raw.Orb.bAnd_eq, Bool.and_eq_true, nat_beq_iff] at h
     obtain ⟨h2, h3, h6, h7, hp, hL⟩ := h
     have hstep := hR r List.mem_cons_self hp
     rw [h2, h3, h6, h7] at hstep
@@ -175,7 +173,7 @@ theorem uK_sound {F FI A B lp : ℕ → ℕ} {g : ℕ → Pm} {base u : List ℕ
       (∀ p : Fin 1755, (p : ℕ) ∈ base →
         (wordP g (u.drop 3) * z * (wordP g (u.drop 3))⁻¹) p = (a * b) p) := by
   unfold uK stabS at h
-  simp only [strictB_eq', bAnd_eq', Bool.and_eq_true, beq_iff, List.all_eq_true] at h
+  simp only [CFSG.KS.PF.strictB_eqP, Raw.Orb.bAnd_eq, Bool.and_eq_true, nat_beq_iff, List.all_eq_true] at h
   obtain ⟨h0, ⟨hs0, hs1, hs2, hs3⟩, hbase⟩ := h
   have key : ∀ x : Fin 1755, conjPt F FI Z (u.drop 3) x =
       ((wordP g (u.drop 3) * z * (wordP g (u.drop 3))⁻¹) x : ℕ) := by
@@ -201,7 +199,7 @@ theorem endK_sound {A B lp : ℕ → ℕ} {e : List ℕ} (h : endK A B lp e = tr
     gp (A (e.getD 0 0)) (gp (B (e.getD 1 0)) (e.getD 2 0)) ≠ e.getD 2 0 ∧
       onLine lp 0 (e.getD 3 0) = true ∧ onLine lp (e.getD 2 0) (e.getD 3 0) = true := by
   unfold endK at h
-  simp only [bAnd_eq', Bool.and_eq_true] at h
+  simp only [Raw.Orb.bAnd_eq, Bool.and_eq_true] at h
   obtain ⟨h1, h2, h3⟩ := h
   refine ⟨fun e' => ?_, h2, h3⟩
   rw [e', Nat.beq_refl] at h1
@@ -218,7 +216,7 @@ theorem locK_sound {F FI A B lp : ℕ → ℕ} {base : List ℕ} {Z : ℕ} {r₀
   intro k hk
   unfold locK at h
   have := (allL_iff U i₀).1 h k hk
-  simpa only [bAnd_eq', Bool.and_eq_true] using this
+  simpa only [Raw.Orb.bAnd_eq, Bool.and_eq_true] using this
 
 theorem fixK_sound {T C : ℕ} {U : List (List ℕ)} {t c : Pm} (hT : PR T t) (hC : PR C c)
     (h : fixK T C U = true) (p : Fin 1755) (hp : t p = p) :
@@ -250,14 +248,14 @@ theorem qK_sound {F FI lp : ℕ → ℕ} {g : ℕ → Pm} {Z T C : ℕ} {w : Lis
       wordP g w * wordP g w = z ∧ wordP g w * t = t * wordP g w ∧
       wordP g w * (c * (z * (c * c))) = c * (z * (c * c)) * wordP g w := by
   unfold qK at h
-  simp only [strictB_eq', bAnd_eq', Bool.and_eq_true, beq_iff] at h
+  simp only [CFSG.KS.PF.strictB_eqP, Raw.Orb.bAnd_eq, Bool.and_eq_true, nat_beq_iff] at h
   obtain ⟨hd, hs, h1, h2, h3⟩ := h
   obtain ⟨hc, he⟩ := wordD_sound hd
   have hQ := wN_prep hF hFI w hc
   have hZ₁ := prep_mul hC (prep_mul hZ (prep_mul hC hC))
-  refine ⟨hc, he, hs, prep_unique (prep_mul hQ hQ) (by rw [h1]; exact hZ),
-    prep_unique (prep_mul hQ hT) (by rw [h2]; exact prep_mul hT hQ),
-    prep_unique (prep_mul hQ hZ₁) (by rw [h3]; exact prep_mul hZ₁ hQ)⟩
+  refine ⟨hc, he, hs, Suz27216.suzPrep_eq (prep_mul hQ hQ) (by rw [h1]; exact hZ),
+    Suz27216.suzPrep_eq (prep_mul hQ hT) (by rw [h2]; exact prep_mul hT hQ),
+    Suz27216.suzPrep_eq (prep_mul hQ hZ₁) (by rw [h3]; exact prep_mul hZ₁ hQ)⟩
 
 end CFSG.KC.TitsLocSound
 

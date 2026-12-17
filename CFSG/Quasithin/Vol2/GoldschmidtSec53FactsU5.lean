@@ -5,6 +5,7 @@ public import CFSG.Quasithin.Vol2.GoldschmidtSec53FactsDiag
 public import CFSG.Quasithin.Vol2.GoldschmidtSec53FactsU5Base
 public import CFSG.Quasithin.Vol2.GoldschmidtSec53FactsU5Dmat
 public import CFSG.RankThree.PartOne.U5K.Hyp.Dlin
+import CFSG.Mathlib.Algebra.Group.End
 
 public section
 
@@ -61,7 +62,7 @@ theorem trivSub_le_normalizer_innB :
     intro e he a ⟨y, hy, hya⟩
     refine ⟨e y, (BorelBase.stab_B he.1 y).2 hy, ?_⟩
     rw [← hya]
-    exact (aut_mul_conj_mul_inv e y).symm
+    exact (mul_conj_mul_inv e y).symm
   intro e he
   rw [Subgroup.mem_normalizer_iff]
   intro a
@@ -89,7 +90,7 @@ theorem D0_solvable : Group.IsSolvable ↥(D0 hK) :=
 theorem Eext_solvable : Group.IsSolvable ↥(Eext hK) := by
   have := innB_solvable hK
   have := D0_solvable hK
-  exact CFSG.Quasithin.A3.isSolvable_sup_of_le_normalizer
+  exact B1Red.isSolvable_sup_of_isSolvable_of_le_normalizer
     (fun e he => trivSub_le_normalizer_innB hK (D0_le_trivSub hK he))
 
 theorem Eext_le_Dlin : Eext hK ≤ Dlin hK := by
@@ -121,7 +122,7 @@ theorem fieldP_conj_Eext (σ : K ≃+* K) {e : MulAut (hypPSU hK 2 1)} (he : e �
     refine sup_le ?_ ?_
     · rintro _ ⟨y, hy, rfl⟩
       change MulAut.conj (fieldP hK σ) (MulAut.conj y) ∈ Eext hK
-      rw [MulAut.conj_apply, aut_mul_conj_mul_inv]
+      rw [MulAut.conj_apply, mul_conj_mul_inv]
       exact Subgroup.mem_sup_left ⟨_, (BorelBase.stab_B (fieldP_stab_U hK σ) y).2 hy, rfl⟩
     · rintro _ ⟨δ, rfl⟩
       change MulAut.conj (fieldP hK σ) (dHom hK δ) ∈ Eext hK

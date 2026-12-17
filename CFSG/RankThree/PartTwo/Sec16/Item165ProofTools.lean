@@ -19,17 +19,6 @@ open CFSG CFSG.RankThree CFSG.RankThree.PartTwo CFSG.RankThree.PartTwo.Sec13
 variable {G : Type} [Group G] [Finite G]
 
 omit [Finite G] in
-theorem sylow_of_fusionIsSylowIn {p : ℕ} [Fact p.Prime] {T U : Subgroup G}
-    (h : CFSG.Open.fusionIsSylowIn p T U) :
-    ∃ P : Sylow p ↥U, (P : Subgroup ↥U) = T.subgroupOf U := by
-  obtain ⟨hTU, hT, hmax⟩ := h
-  refine ⟨⟨T.subgroupOf U, hT.comap_subtype, fun {Q} hQ hTQ => ?_⟩, rfl⟩
-  have h1 := hmax (Q.map U.subtype) (Subgroup.map_subtype_le Q) (hQ.map U.subtype) fun s hs =>
-    ⟨⟨s, hTU hs⟩, hTQ (show (⟨s, hTU hs⟩ : U) ∈ T.subgroupOf U from hs), rfl⟩
-  rw [← h1]
-  exact Subgroup.le_comap_map U.subtype Q
-
-omit [Finite G] in
 theorem fusionIsSylowIn_of_not_dvd_index {p : ℕ} [Fact p.Prime] {T U : Subgroup G}
     (hTU : T ≤ U) (hT : IsPGroup p T) (hidx : ¬ p ∣ (T.subgroupOf U).index) :
     CFSG.Open.fusionIsSylowIn p T U := by
@@ -100,7 +89,7 @@ theorem stellmacherSub_spec (hst : StellmacherKP) (hR : TheoremFourHyp G) {T : S
   · intro h
     exact hW1 ((Subgroup.map_eq_bot_iff_of_injective _ T.subtype_injective).mp h)
   · have := S4Free.stellmacherWSz_characteristic (S := ↥T)
-    exact CFSG.LieType.BorelTits.normalizer_le_normalizer_map_of_characteristic W
+    exact Holt.General.NoRelevant.normalizer_le_normalizer_map W
   · intro U hTU hU3 hsyl hchar
     set ι : ↥T →* ↥U := Subgroup.inclusion hTU with hι
     have hrange : ι.range = T.subgroupOf U := by
@@ -110,7 +99,7 @@ theorem stellmacherSub_spec (hst : StellmacherKP) (hR : TheoremFourHyp G) {T : S
         exact Subgroup.mem_subgroupOf.mpr s.2
       · intro hx
         exact ⟨⟨x, Subgroup.mem_subgroupOf.mp hx⟩, rfl⟩
-    obtain ⟨P, hP⟩ := sylow_of_fusionIsSylowIn hsyl
+    obtain ⟨P, hP⟩ := Proof1424Steps.sylow_of_fusionIsSylowIn hsyl
     have hC : Subgroup.centralizer (S4Free.oTwo ↥U : Set ↥U) ≤ S4Free.oTwo ↥U := by
       rw [Sec15.oTwo_eq_pCore]
       exact hchar
@@ -167,7 +156,7 @@ theorem fusionIsSylowIn_of_mem_scriptQPiStar (hA : IsE27 A) {X S : Subgroup G}
 
 theorem mem_scriptY1_of_three {X : Subgroup G} (hX : X ∈ scriptY3 A (lB A))
     (hX3 : ¬ 3 ∣ Nat.card X) : X ∈ scriptY1 A (lB A) :=
-  ⟨hX, oPrimeResidualOf_three_eq_bot_of_not_dvd hX3⟩
+  ⟨hX, Proof176Steps.oPrimeResidualOf_eq_bot hX3⟩
 
 theorem not_three_dvd_of_mem_scriptY1 {X : Subgroup G} (hX : X ∈ scriptY1 A (lB A)) :
     ¬ 3 ∣ Nat.card X :=

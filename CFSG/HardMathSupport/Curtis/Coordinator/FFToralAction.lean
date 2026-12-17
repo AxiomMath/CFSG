@@ -3,6 +3,7 @@ module
 public import CFSG.HardMathSupport.Curtis.Coordinator.FFToralSetup
 public import CFSG.HardMathSupport.Curtis.Coordinator.FFSL3Setup
 public import CFSG.HardMathSupport.Curtis.Coordinator.FFToralKey
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -48,7 +49,7 @@ theorem rho_conj_h (hL : IsWeakSBlock M S L) (hQM : Q ≤ M)
       ⟨QuotientGroup.mk' (CFSG.pCore 2 ↥M) (⟨(q : G), hQM q.2⟩ : ↥M), hx⟩ (toBar hL.le l₁) =
       toBar hL.le ⟨(q : G) * (l₁ : G) * (q : G)⁻¹, hql⟩ := by
     refine Subtype.ext ?_
-    rw [coe_normalizerMonoidHom]
+    rw [normalizerMonoidHom_val]
     simp only [coe_toBar]
     rw [← map_inv, ← map_mul, ← map_mul]
     rfl

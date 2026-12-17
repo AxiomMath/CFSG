@@ -2,6 +2,7 @@ module
 
 public import CFSG.HardMathSupport.U4FF.ClassTmodNorm
 public import CFSG.Quasithin.Background.SmithCurtisBasic
+import CFSG.Shared.Mathlib.RepresentationTheory.Irreducible
 
 public section
 
@@ -169,7 +170,7 @@ theorem Tmod_irreducible (hK : Nat.card K = (2 ^ n) ^ 2) (l : Lbl n) :
 
 theorem Tmod_isSimpleRep (hK : Nat.card K = (2 ^ n) ^ 2) (l : Lbl n) :
     CFSG.Quasithin.SmithCurtis.IsSimpleRep (Trep K l k) :=
-  (CFSG.QuasithinUnique.Setup.X7.isIrreducible_iff _).mp (Tmod_irreducible hK l)
+  (QuasithinUnique.Setup.SL2Modules.isIrreducible_iff _).mp (Tmod_irreducible hK l)
 
 end Irr
 

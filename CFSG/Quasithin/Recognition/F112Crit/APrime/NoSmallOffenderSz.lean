@@ -6,6 +6,8 @@ public import CFSG.GH74.Uniqueness.Section14Aut
 public import CFSG.LocalAnalysis.SectionRank.SuzukiCover
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.X5bRank
 public import CFSG.Quasithin.Background.SmithB45ExcHSRuDisp
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -100,7 +102,7 @@ private theorem index_fixV_zpowers_eq_of_isConj {W : Type*} [CommGroup W]
     have h1 := congrArg (fun y : ↥L => (y : MulAut W)) hc.symm
     simpa [Subgroup.coe_mul, Subgroup.coe_inv] using h1
   rw [hc']
-  exact index_fixV_conj (c : MulAut W) (s : MulAut W)
+  exact FixVLat.index_fixV_zpowers_conj (c : MulAut W) (s : MulAut W)
 
 private theorem two_pow_four_mul_le_index_fixV {V : Type} [CommGroup V] [Finite V]
     (hV : ∀ v : V, v * v = 1)
@@ -241,7 +243,7 @@ theorem two_mul_card_lt_index_fixV_sz_of
       intro x hx
       have h := hAe.2 x hx
       rwa [pow_two] at h
-    have hAp : IsPGroup 2 ↥A := isPGroup_two_of_mul_self_eq_one (A := A) hsqA
+    have hAp : IsPGroup 2 ↥A := isPGroup_of_mul_self (A := A) hsqA
     obtain ⟨k, hk⟩ := IsPGroup.iff_card.mp hAp
     have hklt : k < 2 * a + 1 := by
       by_contra hcon

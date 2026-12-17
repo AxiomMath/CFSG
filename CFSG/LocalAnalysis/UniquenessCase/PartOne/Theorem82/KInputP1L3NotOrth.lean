@@ -6,6 +6,9 @@ public import CFSG.LocalAnalysis.UniquenessCase.PartOne.Theorem82.KInputP1L3Orde
 public import CFSG.LocalAnalysis.UniquenessCase.PartOne.Theorem82.KInputP1L3OrthArith
 public import CFSG.LocalAnalysis.UniquenessCase.PartOne.Theorem82.KInputP1L3Small
 public import CFSG.LocalAnalysis.UniquenessCase.PartOne.Theorem82.KInputP1L3TwoAdic
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.TauCeti.GroupTheory.SpecificGroups.CFSG.Index
 
 public section
 
@@ -13,31 +16,10 @@ namespace CFSG.LocalAnalysis.UniquenessCase.PartOne.Theorem82
 
 open CFSG.HardMathSupport.Curtis.Coordinator.PLType
 
-theorem center_eq_bot_of_mulEquiv {X S : Type} [Group X] [Group S] (e : X ≃* S)
-    (h : Subgroup.center S = ⊥) : Subgroup.center X = ⊥ := by
-  rw [eq_bot_iff]
-  intro x hx
-  rw [Subgroup.mem_bot]
-  have hx' : e x ∈ Subgroup.center S := by
-    rw [Subgroup.mem_center_iff] at hx ⊢
-    intro y
-    obtain ⟨z, rfl⟩ := e.surjective y
-    rw [← map_mul, ← map_mul]
-    exact congrArg e (hx z)
-  have hx1 : e x = 1 := by simpa [h] using hx'
-  exact e.injective (by rw [hx1, map_one])
-
-theorem card_quotient_center_of_eq_bot {X : Type} [Group X] (h : Subgroup.center X = ⊥) :
-    Nat.card (X ⧸ Subgroup.center X) = Nat.card X := by
-  have hcard : Nat.card (Subgroup.center X) = 1 := by rw [h, Subgroup.card_bot]
-  have hc := Subgroup.card_eq_card_quotient_mul_card_subgroup (Subgroup.center X)
-  rw [hcard, mul_one] at hc
-  exact hc.symm
-
 theorem eq_card_of_quotient_center {X S : Type} [Group X] [Group S] {N : ℕ} (e : X ≃* S)
     (hZ : Subgroup.center S = ⊥) (hY : Nat.card (X ⧸ Subgroup.center X) = N) :
     N = Nat.card S := by
-  have hZX : Subgroup.center X = ⊥ := center_eq_bot_of_mulEquiv e hZ
+  have hZX : Subgroup.center X = ⊥ := center_bot_of_mulEquiv e hZ
   have hcardX : Nat.card X = N := by rw [← card_quotient_center_of_eq_bot hZX, hY]
   exact hcardX.symm.trans (Nat.card_congr e.toEquiv)
 

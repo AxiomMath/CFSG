@@ -1,6 +1,7 @@
 module
 
 public import CFSG.SignalizerFunctorTheorem.McBride.Near.Sec6.StructureAux
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
 
 public section
 
@@ -165,7 +166,7 @@ theorem dOne_le_fitting
   have hadm : Admits (cenIn (kOf (thetaOf θ B)) A ⊔ A) (dOne p A θ) := by
     rw [Sec6S31.cenIn_kOf_eq h hB]
     exact (sup_le_sup_right hdD A).trans (admits_dOne h hB)
-  have := thm210f hK (X := dOne p A θ) hdK hadm (isNilpotent_fittingSubgroupOf _)
+  have := thm210f hK (X := dOne p A θ) hdK hadm (OddStandard.HigherRank.YamadaG23.litFit_nilpotent _)
   rwa [Sec6S31.mOf_eq h hB] at this
 
 theorem dOne_le_dsub :
@@ -186,7 +187,7 @@ theorem sOne_mem_assoc :
   have hAD : A ≤ Subgroup.normalizer (dOne p A θ : Set G) :=
     le_sup_right.trans (admits_dOne h hB)
   have hadm : Admits A (sOne p A θ) := fun a ha =>
-    Lemma216.mem_normalizer_inf (hmem.1 ha) (Lemma216.mem_normalizer_centralizer (hAD ha))
+    i183_mem_normalizer_inf (hmem.1 ha) (Lemma216.mem_normalizer_centralizer (hAD ha))
   exact mem_assoc_of_le h.hyp.prime hmem inf_le_left hadm
 
 theorem dsub_le_normalizer_sOne :
@@ -198,7 +199,7 @@ theorem dsub_le_normalizer_sOne :
     admits_dOne h hB (Subgroup.mem_sup_left hd)
   have hDle : dsub A θ ≤ thetaN p A θ (dOne p A θ) :=
     le_thetaN (dsub_mem_assoc hθ) fun x hx => admits_dOne h hB (Subgroup.mem_sup_left hx)
-  exact Lemma216.mem_normalizer_inf (Subgroup.le_normalizer (hDle hd))
+  exact i183_mem_normalizer_inf (Subgroup.le_normalizer (hDle hd))
     (Lemma216.mem_normalizer_centralizer hdN)
 
 theorem le_inf_kOf_of_minimal
@@ -211,13 +212,13 @@ theorem le_inf_kOf_of_minimal
   have hSA : A ≤ Subgroup.normalizer (ssol p A θ : Set G) := h.ssol_mem_assoc.1
   have hΓM : Admits ((thetaOf θ B ⊓ ssol p A θ) ⊔ A) (ssol p A θ ⊓ kOf (thetaOf θ B)) := by
     refine sup_le (fun x hx => ?_) (fun a ha => ?_)
-    · exact Lemma216.mem_normalizer_inf (Subgroup.le_normalizer hx.2)
-        (Nonsolv.le_normalizer_kOf _ hx.1)
-    · exact Lemma216.mem_normalizer_inf (hSA ha) (Hhyp.A_le_normalizer ha)
+    · exact i183_mem_normalizer_inf (Subgroup.le_normalizer hx.2)
+        (Thm41Aux.le_normalizer_kOf _ hx.1)
+    · exact i183_mem_normalizer_inf (hSA ha) (Hhyp.A_le_normalizer ha)
   have hMΓ : ssol p A θ ⊓ kOf (thetaOf θ B) ≤ (thetaOf θ B ⊓ ssol p A θ) ⊔ A :=
     (le_inf (inf_le_right.trans (kOf_le _)) inf_le_left).trans le_sup_left
   have hNMadm : Admits ((thetaOf θ B ⊓ ssol p A θ) ⊔ A) (N ⊓ (ssol p A θ ⊓ kOf (thetaOf θ B))) :=
-    fun g hg => Lemma216.mem_normalizer_inf (hNΓ hg) (hΓM hg)
+    fun g hg => i183_mem_normalizer_inf (hNΓ hg) (hΓM hg)
   rcases hmin _ inf_le_left hNMadm with h0 | h0
   · exfalso
     have hD1M : dOne p A θ ≤ ssol p A θ ⊓ kOf (thetaOf θ B) :=

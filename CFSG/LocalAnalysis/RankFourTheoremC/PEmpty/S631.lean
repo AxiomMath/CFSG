@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.RankFourTheoremC.PEmpty.StrongMain
 public import CFSG.LocalAnalysis.RankThreeTheoremC.GL83Generic5KFacts
 import CFSG.LocalAnalysis.RankThreeTheoremC.GL83SmallRank62zGlue
+import CFSG.Shared.LocalAnalysis.RankFourTheoremC.PEmpty.Setting
 
 public section
 
@@ -13,24 +14,6 @@ open CFSG.LocalAnalysis.RankThreeTheoremC (smallRankS smallRankR smallRankD smal
   smallRankCenter KFactInnerAction Lemma628Concl Lemma629Concl Lemma630Concl Lemma631Concl
   k631_core k631_tyg_dihedral k631_le_of_sylow_centralizer sr629_F_isPGroup
   sr629_centralizer_le_normalizer_F)
-
-private theorem s631_isKGroup_centralizer {G : Type} [Group G] [Finite G] {p : ℕ}
-    {P : Sylow p G} {M : Subgroup G} (hS : Situation G p P M) {a : G} (ha : a ≠ 1) :
-    CFSG.IsKGroup ↥(centralizer ({a} : Set G)) := by
-  have : IsSimpleGroup G := hS.simple
-  refine CFSG.ComponentClassification.CatalogueKProper.proper_subgroup_isKGroup
-    (CFSG.ComponentClassification.CatalogueKProper.open_isKProper_iff.1
-      hS.toGlobal.d1Global.kProper) _ ?_
-  intro htop
-  have hc : a ∈ center G := by
-    rw [Subgroup.mem_center_iff]
-    intro g
-    have hg : g ∈ centralizer ({a} : Set G) := htop ▸ Subgroup.mem_top g
-    exact Subgroup.mem_centralizer_singleton_iff.1 hg
-  rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal (center G) with h | h
-  · exact ha (by simpa [h] using hc)
-  · obtain ⟨b, c, hbc⟩ := hS.nonab
-    exact hbc (Subgroup.mem_center_iff.1 (h ▸ Subgroup.mem_top b) c).symm
 
 theorem stepL631_of_kfacts (hSch : CFSG.AGLEmbedding.KFactCatalogSchreier)
     (hInn : KFactInnerAction) : StepL631 := by
@@ -57,7 +40,7 @@ theorem stepL631_of_kfacts (hSch : CFSG.AGLEmbedding.KFactCatalogSchreier)
   have hSch' : CatalogueRelativeB.CatalogueSchreier := fun X _ _ _ hnc hcat =>
     hSch X inferInstance hnc hcat
   exact k631_core hSch' hInn hfp hf2 hS.toGlobal.d1Global.charTwo
-    (fun a ha => s631_isKGroup_centralizer hS ha) hrank hEp hEs hEc hE4 hFE hFe hF4 ht2 hy1 htF
+    (fun a ha => isKGroup_centralizer hS ha) hrank hEp hEs hEc hE4 hFE hFe hF4 ht2 hy1 htF
     hgF hyF hgt
 
 end CFSG.LocalAnalysis.RankFourTheoremC.PEmpty

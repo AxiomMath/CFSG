@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.Vol2.Ch7Lem776c
 public import CFSG.Quasithin.Background.HSL3S77Trans
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -12,23 +13,6 @@ open CFSG.Open CFSG.Quasithin.E3 CFSG.Quasithin.H CFSG.Quasithin.H.S77
 open scoped IsMulCommutative Matrix
 
 variable {G : Type} [Group G] [Finite G] {T L I : Subgroup G}
-
-omit [Finite G] in
-theorem centralizer_conj_eq (g u : G) :
-    Subgroup.centralizer ({g * u * g⁻¹} : Set G) =
-      (Subgroup.centralizer ({u} : Set G)).map (MulAut.conj g).toMonoidHom := by
-  ext x
-  rw [Subgroup.mem_map_equiv, MulAut.conj_symm_apply, Subgroup.mem_centralizer_singleton_iff,
-    Subgroup.mem_centralizer_singleton_iff]
-  constructor
-  · intro h
-    calc g⁻¹ * x * g * u = g⁻¹ * (x * (g * u * g⁻¹)) * g := by group
-      _ = g⁻¹ * (g * u * g⁻¹ * x) * g := by rw [h]
-      _ = u * (g⁻¹ * x * g) := by group
-  · intro h
-    calc x * (g * u * g⁻¹) = g * (g⁻¹ * x * g * u) * g⁻¹ := by group
-      _ = g * (u * (g⁻¹ * x * g)) * g⁻¹ := by rw [h]
-      _ = g * u * g⁻¹ * x := by group
 
 omit [Finite G] in
 theorem charTwo_centralizer_conj (g u : G) :
@@ -145,7 +129,7 @@ theorem exists_swap (hc : S.Coord θ e) : ∃ t ∈ T, ∃ g : SL32,
       rw [h1', inv_inv] at h2
       exact h2
     have h5 : t⁻¹ * v * t ∈ CFSG.conjugate I t := by
-      rw [mem_conjugate_iff']
+      rw [ASVolI.ChIJK.burnsideI2BN_mem_conjugate]
       simpa [mul_assoc] using hv
     have h6 : t⁻¹ * v * t ∈ I ⊓ CFSG.conjugate I t := ⟨h3, h5⟩
     rw [hinf, Subgroup.mem_bot] at h6
@@ -169,7 +153,7 @@ theorem sylow_map_conj {t : G} (ht : t ∈ T) {W : Subgroup G}
     Subgroup.mem_normalizer_iff_map_conj_eq.mp (Subgroup.le_normalizer ht)
   have hMc : (fsuM T L).map (MulAut.conj t).toMonoidHom = fsuM T L :=
     Subgroup.mem_normalizer_iff_map_conj_eq.mp (Subgroup.le_normalizer (S.T_le_fsuM ht))
-  rw [CFSG.QuasithinUnique.centralizer_map_equiv]
+  rw [NQCore.L3Odd.centralizer_map_equiv]
   have hTC : T ⊓ (Subgroup.centralizer (W : Set G)).map (MulAut.conj t).toMonoidHom =
       (T ⊓ Subgroup.centralizer (W : Set G)).map (MulAut.conj t).toMonoidHom := by
     rw [Subgroup.map_inf _ _ _ (MulAut.conj t).injective, hT]
@@ -254,11 +238,11 @@ theorem exists_coord_a1 (hc : S.Coord θ e) {u : G} (hu : u ∈ I) (hu1 : u ≠ 
   have hθ₁L : l * θ * l⁻¹ ∈ L := L.mul_mem (L.mul_mem hlL' hc.mem) (L.inv_mem hlL')
   have hθ₁3 : (l * θ * l⁻¹) ^ 3 ∈ Subgroup.centralizer (fsuV T I : Set G) := by
     rw [conj_pow]
-    exact conj_mem_centralizer hlN (th_pow_three_mem hc)
+    exact EvenSporadicStandard.ThStd.normalizer_conj_mem_centralizer hlN (th_pow_three_mem hc)
   have hθ₁1 : l * θ * l⁻¹ ∉ Subgroup.centralizer (fsuV T I : Set G) := by
     intro h'
     apply th_not_mem hc
-    have h2 := conj_mem_centralizer (Subgroup.inv_mem _ hlN) h'
+    have h2 := EvenSporadicStandard.ThStd.normalizer_conj_mem_centralizer (Subgroup.inv_mem _ hlN) h'
     have e2 : l⁻¹ * (l * θ * l⁻¹) * l⁻¹⁻¹ = θ := by group
     rwa [e2] at h2
   have hu₁ : S.vec e p ∈ Subgroup.centralizer ({l * θ * l⁻¹} : Set G) := by

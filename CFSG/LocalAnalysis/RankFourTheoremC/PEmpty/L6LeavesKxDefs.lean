@@ -140,3 +140,12 @@ open CFSG.Yardstones.Md0ec50421ce4 (catalogIs onLie IsChevSimple)
       ∃ g ∈ K, g ∉ K₀ ∧ f ∣ Nat.card ↥(K₀ ⊓ GLBConj g K₀)
 
 end CFSG.LocalAnalysis.RankFourTheoremC.PEmpty
+
+end
+
+namespace CFSG.LocalAnalysis.RankFourTheoremC.PEmpty.ReeL28
+
+public theorem exists_reeG2 {d : TauCeti.LieTypeIndex} (h : IsReeIndex d) : ∃ a, d = .reeG2 a := by
+  cases d <;> first | exact ⟨_, rfl⟩ | exact False.elim h
+
+end CFSG.LocalAnalysis.RankFourTheoremC.PEmpty.ReeL28

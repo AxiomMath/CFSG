@@ -39,7 +39,7 @@ theorem notMem_sup_centralizer {Q : Subgroup G} {z u : G} (h : AltStdBal.Setting
   have hkQ : k ∈ Q := by
     rw [← AltStdBal.cent_inf_eq h d]
     exact ⟨hk, hkz⟩
-  exact mul_mem (mem_sup_left hl) (mem_sup_right hkQ)
+  exact mul_mem (Subgroup.mem_sup_left hl) (Subgroup.mem_sup_right hkQ)
 
 theorem altStdBalancedOrder2InnerSmallAt_holds
     (G : Type) [Group G] [Finite G] :

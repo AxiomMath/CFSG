@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.StandardType.GGHdRo7CDefs
 import CFSG.LocalAnalysis.StandardType.GGSecFiveOrthSPerm
+import CFSG.Mathlib.NumberTheory.LucasPrimality
 
 public section
 
@@ -13,18 +14,13 @@ private lemma hdRo7CKContraAux_coord_basis {V : Type} [AddCommGroup V] [Module (
     (b : Module.Basis (Fin (n + 1)) (ZMod 3) V) (i k : Fin (n + 1)) :
     b.coord k (b i) = (if i = k then 1 else 0) := by
   rw [Module.Basis.coord_apply, Module.Basis.repr_self, Finsupp.single_apply]
-
-private lemma hdRo7CKContraAux_coord_smul_basis {V : Type} [AddCommGroup V]
-    [Module (ZMod 3) V] {n : ℕ} (b : Module.Basis (Fin (n + 1)) (ZMod 3) V)
-    (k i : Fin (n + 1)) (c : ZMod 3) :
-    b.coord k (c • b i) = c * (if i = k then 1 else 0) := by
-  rw [map_smul, hdRo7CKContraAux_coord_basis, smul_eq_mul]
+  exact if_congr eq_comm rfl rfl
 
 private lemma hdRo7CKContraAux_coord_v_zero {n : ℕ} {V : Type} [AddCommGroup V]
     [Module (ZMod 3) V] (b : Module.Basis (Fin (n + 1)) (ZMod 3) V) (c : ZMod 3)
     (k : Fin (n + 1)) (hk0 : k ≠ 0) (hk1 : k ≠ 1) (hk2 : k ≠ 2) :
     b.coord k (c • b 0 + b 1 + b 2 : V) = 0 := by
-  rw [map_add, map_add, hdRo7CKContraAux_coord_smul_basis, hdRo7CKContraAux_coord_basis,
+  rw [map_add, map_add, hdRo7CNormAux_coord_smul_basis, hdRo7CKContraAux_coord_basis,
     hdRo7CKContraAux_coord_basis]
   rw [ite_eq_right (Ne.symm hk0), ite_eq_right (Ne.symm hk1), ite_eq_right (Ne.symm hk2)]
   ring

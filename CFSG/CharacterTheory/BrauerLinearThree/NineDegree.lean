@@ -2,6 +2,8 @@ module
 
 public import CFSG.CharacterTheory.BrauerLinearThree.NineLocal
 public import CFSG.CharacterTheory.Semidihedral.IndexTwoSL2Degree
+import CFSG.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
+import CFSG.Mathlib.Order.Hom.PowersetCard
 
 public section
 
@@ -67,11 +69,6 @@ section Quotient
 
 variable {C : Type} [Group C] (ρ : GL (Fin 2) F →* C) (hρ : Function.Surjective ρ)
   (hker : ρ.ker = Z)
-
-omit [Finite F] in
-theorem det_scalar_two (c : Fˣ) :
-    GeneralLinearGroup.det (GeneralLinearGroup.scalar (Fin 2) c : GL (Fin 2) F) = c ^ 2 := by
-  rw [GeneralLinearGroup.det_scalar, Fintype.card_fin]
 
 omit [Finite F] in
 @[expose] def squareDetImage : Subgroup C :=
@@ -156,7 +153,7 @@ theorem disjoint_specialImage_oddScalarImage (hq : Nat.card F % 4 = 3) :
       exact Units.ext (by simpa using this)
     exact hinj (h'.trans (map_one _).symm)
   have hcpow : (c ^ 2) ^ ((Nat.card F - 1) / 2) = 1 := by
-    have hodd := odd_card_F h2
+    have hodd := odd_card_of_two_ne_zero h2
     rw [← pow_mul, show 2 * ((Nat.card F - 1) / 2) = Nat.card F - 1 by
       obtain ⟨k, hk⟩ := hodd; omega, ← Nat.card_units]
     exact pow_card_eq_one'
@@ -189,7 +186,7 @@ include h2 in
 theorem pow_half_eq_one_of_mem_oddScalarImage {x : C} (hx : x ∈ oddScalarImage ρ) :
     x ^ ((Nat.card F - 1) / 2) = 1 := by
   obtain ⟨c, rfl⟩ := hx
-  have hodd := odd_card_F h2
+  have hodd := odd_card_of_two_ne_zero h2
   have hc : (c ^ ((Nat.card F - 1) / 2)) ^ 2 = 1 := by
     rw [← pow_mul, show (Nat.card F - 1) / 2 * 2 = Nat.card F - 1 by
       obtain ⟨k, hk⟩ := hodd; omega, ← Nat.card_units]
@@ -223,7 +220,7 @@ theorem not_dvd_of_four_dvd_of_mem_blocksIrr [Fintype C] (hq : Nat.card F % 4 = 
   have hpodd : Odd p := by
     rcases hp.eq_two_or_odd' with h | h
     · exfalso
-      have hqodd := odd_card_F h2
+      have hqodd := odd_card_of_two_ne_zero h2
       rw [hF, h] at hqodd
       exact (Nat.not_even_iff_odd.mpr hqodd) ((Nat.even_pow' (by omega)).mpr even_two)
     · exact h

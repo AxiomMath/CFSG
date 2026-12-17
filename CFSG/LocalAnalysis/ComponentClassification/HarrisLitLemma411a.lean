@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.HarrisLitLemma48
 public import CFSG.LocalAnalysis.ComponentClassification.HarrisLitLemma49E
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
 
 public noncomputable section
 
@@ -116,7 +117,7 @@ theorem le_normalizer_X [Finite X] (hσ : Setup42 h hS w z) {Y : Subgroup X}
   have hXY : closure {t, w ^ (orderOf w / 2), z} ≤ Y := (hσ.X_le_T.trans hσ.T_le).trans hSY
   have htX : t ∈ closure {t, w ^ (orderOf w / 2), z} := subset_closure (by simp)
   intro e he
-  refine mem_normalizer_of_conj_le fun x hx => ?_
+  refine mem_normalizer_of_forall fun x hx => ?_
   have hte : t * e * t⁻¹ ∈ E := hEn t htY e he
   have hc : t * e * t⁻¹ * e⁻¹ ∈ E ⊓ centralizer ({t} : Set X) := by
     refine Subgroup.mem_inf.mpr ⟨mul_mem hte (inv_mem he), ?_⟩
@@ -181,7 +182,7 @@ theorem le_normalizer_T [Finite X] (hKC : AutPSL2CentralizerInput) (hσ : Setup4
   intro e he
   have heY := hEY he
   have heX := hEX he
-  refine mem_normalizer_of_conj_le fun y hy => ?_
+  refine mem_normalizer_of_forall fun y hy => ?_
   rw [← hCY] at hy ⊢
   refine Subgroup.mem_inf.mpr ⟨mul_mem (mul_mem heY hy.1) (inv_mem heY),
     mem_centralizer_iff.mpr fun x hx => ?_⟩

@@ -3,6 +3,8 @@ module
 public import CFSG.LinearAlgebra.DesarguesianPlanes.RootModules
 public import CFSG.LinearAlgebra.DesarguesianPlanes.JordanDerivation
 public import CFSG.LinearAlgebra.DesarguesianPlanes.SteinbergRecognition
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.Tactic.Group_2
 
 public section
 
@@ -78,14 +80,14 @@ theorem nonempty_rootCoordData : Nonempty (RootCoordData φ Y) := by
       rw [← hR.commutes_X₁_X₂_two _ (hpair_mem c' d) _ (hm02 c), mul_inv_cancel_right]
     have hsplit : ⁅X02 (c + c'), X21 d⁆ = ⁅X02 c', X21 d⁆ * ⁅X02 c, X21 d⁆ := by
       rw [show X02 (c + c') = X02 c * X02 c' by simp only [hX02, hVu.xi₁_add, Subgroup.coe_mul],
-        commutatorElement_mul_left', hk]
+        commutatorElement_mul_left_eq_conj_mul, hk]
     rw [hP, hsplit, ← hP c' d, ← hP c d, hmulUp, add_comm]
   have hadd₂ : ∀ c d d', P c (d + d') = P c d + P c d' := by
     intro c d d'
     apply hinj
     have hsplit : ⁅X02 c, X21 (d + d')⁆ = ⁅X02 c, X21 d⁆ * ⁅X02 c, X21 d'⁆ := by
       rw [show X21 (d + d') = X21 d * X21 d' by simp only [hX21, hVl.xi₁_add, Subgroup.coe_mul]]
-      apply commutatorElement_mul_right_of_commute
+      apply Quasithin.F112R.St84.commutatorElement_mul_right_eq
       exact (hR.commutes_X₁_X₂_one _ (hpair_mem c d') _ (hm21 d)).symm
     rw [hP, hsplit, ← hP c d, ← hP c d', hmulUp]
   have hsq : ∀ a c d, a ≠ 0 → P (a * c) (a * d) = a ^ 2 * P c d := by
@@ -243,9 +245,6 @@ theorem family_zero (i j : Fin 3) : D.family i j 0 = 1 := by
 theorem family_neg (i j : Fin 3) (hij : i ≠ j) (c : F) :
     (D.family i j c)⁻¹ = D.family i j (-c) := by
   rw [eq_comm, ← mul_eq_one_iff_eq_inv, D.family_add i j hij, neg_add_cancel, D.family_zero]
-
-theorem comm_eq_one_of {a b : G} (h : a * b = b * a) : ⁅a, b⁆ = 1 :=
-  commutatorElement_eq_one_iff_commute.mpr h
 
 theorem comm_swap_eq {a b r : G} (h : ⁅a, b⁆ = r) : ⁅b, a⁆ = r⁻¹ := by
   rw [← h, commutatorElement_inv]

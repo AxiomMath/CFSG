@@ -2,7 +2,8 @@
 module
 
 
-public import Certificates.Certificate21264
+import CFSG.Mathlib.Data.Array
+public import Certificates.Kernel.SmithEK.GlueX
 
 public section
 
@@ -11,15 +12,12 @@ namespace CFSG.LargeExtraspecial.SMod20
 open CFSG.Fischer CFSG.SmithE CFSG.F4.Native CFSG.Fischer.Native CFSG.Sporadic.Th
   CFSG.Sporadic.Th.Native
 
-theorem collCheck_holds : chkColl () = true :=
-  Certificates.certificate21264
-
 theorem collFacts : CollFacts := by
-  have h := collCheck_holds
+  have h := CertificateChecks.KernelSmithEK.chkColl_eq
   unfold chkColl at h
   simp only [Bool.and_eq_true] at h
   obtain ⟨⟨⟨⟨h1, h2⟩, h3⟩, h4⟩, h5⟩ := h
-  refine ⟨h1, h2, fun k hk => (allIn_eq_true.1 h3) k (Nat.zero_le _) hk, h4, ?_⟩
+  refine ⟨h1, h2, fun k hk => (KS.PK.mth_allIn_iff.1 h3) k (Nat.zero_le _) hk, h4, ?_⟩
   unfold collI
   exact h5
 
@@ -40,7 +38,7 @@ theorem collCon_eq {s : Array ℕ} (hs : collAdm s = true)
     · exact ⟨by norm_num, i10⟩
     · exact ⟨by norm_num, i3⟩
   obtain ⟨H1, H2⟩ := foldl_collStep hs hinv collSteps collBase.toList _ collFacts.valid isz hK
-  exact array_ext_getElem! H1 hsz fun k hk =>
+  exact arr_ext H1 hsz fun k hk =>
     H2 k (List.contains_iff_mem.1 (collFacts.cover k hk))
 
 theorem collFrame_adm {s : Array ℕ} (hs : collAdm s = true)
@@ -85,9 +83,9 @@ theorem collBound_parts :
   have h := collFacts.bound
   unfold collBoundOK at h
   rw [Bool.and_eq_true] at h
-  refine ⟨fun i hi => of_decide_eq_true ((allIn_eq_true.1 h.1) i (Nat.zero_le _) hi),
+  refine ⟨fun i hi => of_decide_eq_true ((KS.PK.mth_allIn_iff.1 h.1) i (Nat.zero_le _) hi),
     fun i hi j hj hij hc => ?_⟩
-  have := (allIn_eq_true.1 ((allIn_eq_true.1 h.2) i (Nat.zero_le _) hi)) j (Nat.zero_le _) hj
+  have := (KS.PK.mth_allIn_iff.1 ((KS.PK.mth_allIn_iff.1 h.2) i (Nat.zero_le _) hi)) j (Nat.zero_le _) hj
   simp only [Bool.or_eq_true, beq_iff_eq, Bool.not_eq_true', Bool.and_eq_true,
     decide_eq_true_eq] at this
   rcases this with (h1 | h1) | h1

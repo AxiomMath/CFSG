@@ -3,6 +3,12 @@ module
 public import CFSG.LinearAlgebra.OddSolvableUnitary.CommutatorForm
 public import CFSG.LocalAnalysis.ComponentInitial.LinearIsometry
 public import CFSG.RankThree.CentralExtension.InvariantComplement
+import CFSG.Mathlib.Algebra.Group.Commutator
+import CFSG.Mathlib.GroupTheory.Abelianization.Defs
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.GroupTheory.Abelianization.Defs
+import CFSG.Shared.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Shared.Mathlib.Tactic.Group_2
 
 
 public section
@@ -19,20 +25,8 @@ section ClassTwo
 variable (hc : ∀ x y : D, ⁅x, y⁆ ∈ center D)
 include hc
 
-omit hc in
-theorem mul_eq_commutatorElement_mul (x y : D) : x * y = ⁅x, y⁆ * y * x := by
-  rw [commutatorElement_def]; group
-
 theorem commute_commutatorElement (x y g : D) : Commute ⁅x, y⁆ g :=
   (mem_center_iff.1 (hc x y) g).symm
-
-theorem commutatorElement_mul_left_class_two (x y z : D) : ⁅x * y, z⁆ = ⁅x, z⁆ * ⁅y, z⁆ := by
-  rw [commutatorElement_mul_left_eq_conj_mul, mem_center_iff.1 (hc y z) x, mul_inv_cancel_right]
-  exact (commute_commutatorElement hc y z ⁅x, z⁆).eq
-
-theorem commutatorElement_mul_right_class_two (x y z : D) : ⁅x, y * z⁆ = ⁅x, y⁆ * ⁅x, z⁆ := by
-  rw [commutatorElement_mul_right_eq_mul_conj, mul_assoc ⁅x, y⁆ y,
-    mem_center_iff.1 (hc x z) y, ← mul_assoc, mul_inv_cancel_right]
 
 end ClassTwo
 
@@ -52,8 +46,8 @@ theorem baer_assoc (h : ℕ) (x y z : D) :
       x * (y * z * ⁅y, z⁆ ^ h) * ⁅x, y * z * ⁅y, z⁆ ^ h⁆ ^ h := by
   have hk₁ : ⁅x, y⁆ ^ h ∈ center D := pow_mem (hc x y) h
   have hk₂ : ⁅y, z⁆ ^ h ∈ center D := pow_mem (hc y z) h
-  rw [commutatorElement_mul_center_left hk₁, commutatorElement_mul_center_right hk₂,
-    commutatorElement_mul_left_class_two hc, commutatorElement_mul_right_class_two hc]
+  rw [StandardType.TwoLocalAt.commutatorElement_mul_center_left hk₁, StandardType.TwoLocalAt.commutatorElement_mul_center_right hk₂,
+    cm_left hc, cm_right hc]
   have e₁ : x * y * ⁅x, y⁆ ^ h * z * (⁅x, z⁆ * ⁅y, z⁆) ^ h =
       x * y * z * (⁅x, y⁆ ^ h * (⁅x, z⁆ * ⁅y, z⁆) ^ h) := by
     rw [mul_assoc (x * y), ← mem_center_iff.1 hk₁ z]; group
@@ -120,14 +114,6 @@ abbrev baerAddCommGroup : AddCommGroup D where
 
 end Baer
 
-theorem exists_ofMul_of_eq (v : Additive (Group.Abelianization D)) :
-    ∃ x : D, Additive.ofMul (Group.Abelianization.of x) = v := by
-  obtain ⟨x, hx⟩ := QuotientGroup.mk_surjective (Additive.toMul v)
-  refine ⟨x, ?_⟩
-  change Additive.ofMul (QuotientGroup.mk x : Group.Abelianization D) = v
-  rw [hx]
-  rfl
-
 theorem abelianization_of_commutatorElement (x y : D) : Group.Abelianization.of ⁅x, y⁆ = 1 := by
   rw [← MonoidHom.mem_ker, Group.Abelianization.ker_of]
   exact commutator_mem_commutator (mem_top x) (mem_top y)
@@ -171,8 +157,8 @@ theorem centerCommForm_isAlt_nondegenerate :
   obtain ⟨B, hBa, hBn, hB⟩ := CFSG.OddSolvableUnitary.exists_commForm hZ ε
   have hEq : B = centerCommForm hZ ε := by
     refine LinearMap.BilinForm.ext fun v w => ?_
-    obtain ⟨x, rfl⟩ := exists_ofMul_of_eq v
-    obtain ⟨y, rfl⟩ := exists_ofMul_of_eq w
+    obtain ⟨x, rfl⟩ := Literature.FSmith.exists_ofMul_of v
+    obtain ⟨y, rfl⟩ := Literature.FSmith.exists_ofMul_of w
     rw [hB, centerCommForm_apply]
   exact hEq ▸ ⟨hBa, hBn⟩
 
@@ -197,11 +183,11 @@ variable (p) in
   toFun ψ := (MonoidHom.toAdditive (Group.Abelianization.map (ψ : D →* D))).toZModLinearMap p
   map_one' := by
     refine LinearMap.ext fun v => ?_
-    obtain ⟨q, rfl⟩ := exists_ofMul_of_eq v
+    obtain ⟨q, rfl⟩ := Literature.FSmith.exists_ofMul_of v
     rfl
   map_mul' ψ ψ' := by
     refine LinearMap.ext fun v => ?_
-    obtain ⟨q, rfl⟩ := exists_ofMul_of_eq v
+    obtain ⟨q, rfl⟩ := Literature.FSmith.exists_ofMul_of v
     rfl
 
 variable (p) in
@@ -224,8 +210,8 @@ theorem autAbelianizationGLZMod_mem_bilinIsometryGroup (α : centerFixingAut D) 
       CFSG.LocalAnalysis.ComponentInitial.bilinIsometryGroup (centerCommForm hZ ε) := by
   rw [CFSG.LocalAnalysis.ComponentInitial.mem_bilinIsometryGroup]
   intro v w
-  obtain ⟨x, rfl⟩ := exists_ofMul_of_eq v
-  obtain ⟨y, rfl⟩ := exists_ofMul_of_eq w
+  obtain ⟨x, rfl⟩ := Literature.FSmith.exists_ofMul_of v
+  obtain ⟨y, rfl⟩ := Literature.FSmith.exists_ofMul_of w
   rw [autAbelianizationGLZMod_apply, autAbelianizationGLZMod_apply, centerCommForm_apply,
     centerCommForm_apply]
   congr 2
@@ -300,7 +286,7 @@ theorem exists_baer_section (hp2 : p ≠ 2) (hZ : center D = commutator D)
     exact Subtype.ext hmem
   have hsurj : Function.Surjective (pr.domRestrict W) := by
     intro v
-    obtain ⟨x, rfl⟩ := exists_ofMul_of_eq v
+    obtain ⟨x, rfl⟩ := Literature.FSmith.exists_ofMul_of v
     have hx : x ∈ Zs ⊔ W := by rw [hW.sup_eq_top]; exact Submodule.mem_top
     obtain ⟨z, hz, w, hw, rfl⟩ := Submodule.mem_sup.1 hx
     refine ⟨⟨w, hw⟩, ?_⟩
@@ -399,7 +385,7 @@ theorem exists_section_centerFixingAutSp (hp2 : p ≠ 2) (hexp : ∀ x : D, x ^ 
       map_mul' := fun s t => Subtype.ext (MulEquiv.ext fun x => (hLL s t x).symm) }
   refine ⟨sec, MonoidHom.ext fun s => ?_⟩
   refine Subtype.ext (Units.ext (LinearMap.ext fun v => ?_))
-  obtain ⟨x, rfl⟩ := exists_ofMul_of_eq v
+  obtain ⟨x, rfl⟩ := Literature.FSmith.exists_ofMul_of v
   exact hvL s x
 
 theorem ker_centerFixingAutSp [Finite D] :
@@ -439,12 +425,12 @@ theorem ker_centerFixingAutSp [Finite D] :
     obtain ⟨-, hβn⟩ := centerCommForm_isAlt_nondegenerate hZ ε
     have : Finite (Additive (Group.Abelianization D)) :=
       Finite.of_surjective (fun x : D => Additive.ofMul (Group.Abelianization.of x))
-        fun v => exists_ofMul_of_eq v
+        fun v => Literature.FSmith.exists_ofMul_of v
     have : FiniteDimensional (ZMod p) (Additive (Group.Abelianization D)) := Module.Finite.of_finite
     set w := ((centerCommForm hZ ε).toDual hβn).symm ℓ with hwdef
     have hw : ∀ v, centerCommForm hZ ε w v = ℓ v := fun v => by
       rw [← LinearMap.BilinForm.toDual_def hβn, hwdef, LinearEquiv.apply_symm_apply]
-    obtain ⟨u, hu⟩ := exists_ofMul_of_eq w
+    obtain ⟨u, hu⟩ := Literature.FSmith.exists_ofMul_of w
     refine ⟨u, MulEquiv.ext fun x => ?_⟩
     have h1 := hw (Additive.ofMul (Group.Abelianization.of x))
     rw [← hu, centerCommForm_apply, hℓ] at h1
@@ -458,7 +444,7 @@ theorem ker_centerFixingAutSp [Finite D] :
       _ = α x := by rw [← mem_center_iff.1 (hf x) x, mul_inv_cancel_left]
   · rintro ⟨g, rfl⟩
     refine Subtype.ext (Units.ext (LinearMap.ext fun v => ?_))
-    obtain ⟨x, rfl⟩ := exists_ofMul_of_eq v
+    obtain ⟨x, rfl⟩ := Literature.FSmith.exists_ofMul_of v
     rw [centerFixingAutSp_apply, MulAut.conj_apply, map_mul Group.Abelianization.of,
       map_mul Group.Abelianization.of, map_inv Group.Abelianization.of, mul_inv_cancel_comm]
     rfl

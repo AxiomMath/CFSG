@@ -19,6 +19,8 @@ public import CFSG.LocalAnalysis.ComponentInitial.SteinbergBUProjectivePlaneLine
 public import CFSG.LocalAnalysis.ComponentInitial.SteinbergBUProjectivePlanePureFieldMatrix
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Section17.StatementsC
 public import CFSG.Quasithin.Background.A3Structure315Defs
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -88,7 +90,7 @@ theorem k_U5TorusRank_holds :
         rw [hkerbot] at hxπ
         simpa using hxπ
       obtain ⟨e0⟩ :=
-        CFSG.LocalAnalysis.UniquenessCase.UC22.uc22pwex_equiv_quot_of_center_eq_bot hcenter
+        nonempty_mulEquiv_quot_center hcenter
       have eK : K ≃* hypSU h 2 1 := e0.trans e₂
       obtain ⟨μ, hcardμ, hexpμ, hμ⟩ :=
         CFSG.LocalAnalysis.UniquenessCase.UC22.uc22pwliu_exists_mu (h := h) (n := 1)
@@ -136,7 +138,7 @@ theorem k_U5TorusRank_holds :
             rw [hsq]
             exact Dvd.dvd.mul_right h25 _
           obtain ⟨ζ, hζ⟩ :=
-            CFSG.LocalAnalysis.UniquenessCase.UCK.OutP.exists_orderOf_eq_of_dvd h25K
+            u5t_exists_orderOf h25K
           have hζ25 : ζ ^ 25 = 1 := by
             rw [← hζ]
             exact pow_orderOf_eq_one ζ
@@ -516,7 +518,7 @@ theorem k_U5TorusRank_holds :
               (Subgroup.zpowers (hypProj h 2 1 x) ⊔
                 Subgroup.zpowers (hypProj h 2 1 y)) hF_le_N hEA.1 hEA.2
           obtain ⟨e0⟩ :=
-            CFSG.LocalAnalysis.UniquenessCase.UC22.uc22pwex_equiv_quot_of_center_eq_bot hZ
+            nonempty_mulEquiv_quot_center hZ
           let eK : K ≃* hypPSU h 2 1 := e0.trans e
           let P₀K : Sylow 2 K := P₀.mapSurjective (f := eK.symm.toMonoidHom) eK.symm.surjective
           let FK : Subgroup K :=

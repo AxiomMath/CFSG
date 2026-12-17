@@ -6,6 +6,7 @@ public import CFSG.Certificates.Kernel.Spor.PK.BFS
 public import Certificates.Data.Kernel.Misc.T46
 import Mathlib.Algebra.Group.Nat.Defs
 import Mathlib.Data.Fintype.EquivFin
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
 
 public section
 
@@ -17,9 +18,7 @@ theorem at'_eq (w P i : Nat) : at' w P i = fd w P i := by
   unfold at' fd
   exact fld_eq P (w * i) w
 
-private theorem sl1 (k : Nat) : Nat.shiftLeft 1 k = 2 ^ k := Nat.one_shiftLeft k
-
-private theorem testBit_orPow (f : Nat → Nat) (n j : Nat) :
+public theorem testBit_orPow (f : Nat → Nat) (n j : Nat) :
     (Nat.rec (motive := fun _ => Nat) 0
       (fun i acc => Nat.lor acc (Nat.shiftLeft 1 (f i))) n).testBit j = true ↔
       ∃ i < n, f i = j := by
@@ -29,7 +28,7 @@ private theorem testBit_orPow (f : Nat → Nat) (n j : Nat) :
     show (Nat.lor (Nat.rec (motive := fun _ => Nat) 0
       (fun i acc => Nat.lor acc (Nat.shiftLeft 1 (f i))) n) (Nat.shiftLeft 1 (f n))).testBit j
         = true ↔ _
-    rw [Nat.lor_eq, Nat.testBit_or, Bool.or_eq_true, ih, sl1, Nat.testBit_two_pow,
+    rw [Nat.lor_eq, Nat.testBit_or, Bool.or_eq_true, ih, shl_one, Nat.testBit_two_pow,
       decide_eq_true_iff]
     constructor
     · rintro (⟨i, hi, h⟩ | h)
@@ -43,7 +42,7 @@ private theorem testBit_orPow (f : Nat → Nat) (n j : Nat) :
 private theorem orPow_eq_iff (f : Nat → Nat) (n : Nat) :
     Nat.rec (motive := fun _ => Nat) 0 (fun i acc => Nat.lor acc (Nat.shiftLeft 1 (f i))) n
         = Nat.sub (Nat.shiftLeft 1 n) 1 ↔ ∀ j, (∃ i < n, f i = j) ↔ j < n := by
-  have e1 : Nat.sub (Nat.shiftLeft 1 n) 1 = 2 ^ n - 1 := by rw [sl1]; rfl
+  have e1 : Nat.sub (Nat.shiftLeft 1 n) 1 = 2 ^ n - 1 := by rw [shl_one]; rfl
   rw [e1]
   constructor
   · intro h j
@@ -71,7 +70,7 @@ theorem permK_iff {n w P : Nat} :
   unfold CFSG.KC.Misc.O73.permK
   simp only [letB_eq, andB_eq, Bool.and_eq_true, allN_lqt_iff, Nat.blt_eq, Nat.beq_eq, at'_eq]
   rw [orPow_eq_iff]
-  simp only [sl1, Nat.mul_eq]
+  simp only [shl_one, Nat.mul_eq]
   constructor
   · rintro ⟨hP, h1, h2⟩
     exact ⟨hP, isPermN_of_surj h1 fun j hj => (h2 j).2 hj⟩
@@ -174,7 +173,7 @@ theorem wordXY_eq (X Y : Nat) (w : List Nat) :
 @[expose] def wordPF (w : Nat) (Ps : List Nat) (wd : List Nat) (x : Nat) : Nat :=
   wd.foldr (fun c y => if c < Ps.length then fd w (Ps.getD c 0) y else y) x
 
-private theorem wordPF_lt {n w : Nat} (Ps : List Nat)
+public theorem wordPF_lt {n w : Nat} (Ps : List Nat)
     (hPs : ∀ c < Ps.length, ∀ x < n, fd w (Ps.getD c 0) x < n) (wd : List Nat) :
     ∀ x < n, wordPF w Ps wd x < n := by
   induction wd with
@@ -225,3 +224,27 @@ theorem wordP_eq_of_maps {n w : Nat} (hw : n ≤ 2 ^ w) (Ps : List Nat)
 end CFSG.KS.PK
 
 end
+
+namespace CFSG.KD.Misc.T46
+open CFSG.KC.Misc
+open CFSG.KC.Misc.O73
+set_option maxRecDepth 200000
+
+public theorem fdComp (t u : Nat) {v : Nat} (hv : v < 693) :
+    CFSG.KS.PK.fd 10 (compP 693 10 t u) v = CFSG.KS.PK.fd 10 t (CFSG.KS.PK.fd 10 u v) := by
+  rw [CFSG.KS.PK.compP_eq, CFSG.KS.PK.fd_enc (fun i _ => CFSG.KS.PK.fd_lt _ _ _) hv]
+
+end CFSG.KD.Misc.T46
+
+namespace CFSG.KS.PK
+open CFSG.KC.Misc
+open CFSG.KC.Misc.O73
+set_option exponentiation.threshold 7000
+
+public theorem t46_fd_idP {i : Nat} (hi : i < 693) : fd 10 (idP 693 10) i = i := by
+  rw [idP_eq (by norm_num)]
+  exact fd_enc (fun j hj => by
+    have : (693 : Nat) ≤ 2 ^ 10 := by norm_num
+    omega) hi
+
+end CFSG.KS.PK

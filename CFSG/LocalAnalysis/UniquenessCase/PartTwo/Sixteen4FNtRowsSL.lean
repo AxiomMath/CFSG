@@ -17,14 +17,6 @@ open CFSG.Quasithin CFSG.Open Subgroup CFSG.LocalAnalysis.UniquenessCase.UC22
 
 variable {X : Type} [CommGroup X] [Finite X]
 
-private theorem s16nt_pRank_nt_top {L : Subgroup (MulAut X)}
-    (hnt : ∃ q : ℕ, q.Prime ∧ q ≠ 2 ∧ 2 ≤ CFSG.Open.pRank q L) :
-    ∃ q : ℕ, q.Prime ∧ q ≠ 2 ∧ 2 ≤ CFSG.Open.pRank q (⊤ : Subgroup ↥L) := by
-  obtain ⟨q, hqp, hq2, hqr⟩ := hnt
-  exact ⟨q, hqp, hq2, by
-    rw [← CFSG.SectionRank.pRank_eq_pRank_top_subgroup L]
-    exact hqr⟩
-
 theorem s16nt_sum_sl (hX2 : ∀ x : X, x ^ 2 = 1) {L : Subgroup (MulAut X)}
     (hqs : CFSG.Open.IsQuasisimple ↥L)
     (hnt : ∃ q : ℕ, q.Prime ∧ q ≠ 2 ∧ 2 ≤ CFSG.Open.pRank q L) {n k : ℕ}
@@ -49,7 +41,7 @@ theorem s16nt_sum_sl (hX2 : ∀ x : X, x ^ 2 = 1) {L : Subgroup (MulAut X)}
   let := hKf
   let := hKfin
   exact ⟨FFModel.nat (StatedSL n K), s16nt_cover_sl_of_four_le hn4 hKcard, hreal, by
-    rw [s16nt_card_natMod (StatedSL n K), hKcard, Fintype.card_fin, pow_one]⟩
+    rw [H13.card_mod_nat (StatedSL n K), hKcard, Fintype.card_fin, pow_one]⟩
 
 theorem s16nt_irr_sl (hX2 : ∀ x : X, x ^ 2 = 1) {L : Subgroup (MulAut X)}
     (hqs : CFSG.Open.IsQuasisimple ↥L)
@@ -68,7 +60,7 @@ theorem s16nt_irr_sl (hX2 : ∀ x : X, x ^ 2 = 1) {L : Subgroup (MulAut X)}
     · rw [hn3]
       exact s16nt_cover_sl_three (K := K) hm2 hKcard
   have hmod : Nat.card (FFModel.nat (StatedSL n K)).Mod = 2 ^ (m * n) := by
-    rw [s16nt_card_natMod, hKcard, Fintype.card_fin, ← pow_mul]
+    rw [H13.card_mod_nat, hKcard, Fintype.card_fin, ← pow_mul]
   have hcd : 2 * 0 ≤ m * n := by omega
   exact s16nt_goal_of_model hD hcd hmod hX2 hirr.1 inf_le_right hreal
 

@@ -2,6 +2,7 @@ module
 
 public import CFSG.GH74.KGroups.L3EpsWreathModels
 public import CFSG.LocalAnalysis.ComponentInitial.UnitaryModelOuterTwoPart
+import CFSG.Mathlib.Data.Nat.Factorization.Defs
 
 public section
 
@@ -62,7 +63,7 @@ theorem four_mul_ordProj_le {p f : ℕ} (hp : Odd p) (h5 : 5 ≤ p ^ f) (h1 : p 
     rw [Nat.factorization_def f Nat.prime_two, Nat.factorization_def _ Nat.prime_two]
     calc 4 * 2 ^ multiplicity 2 f = 2 ^ (multiplicity 2 f + 2) := by ring
       _ ≤ 2 ^ multiplicity 2 (p ^ f - 1) := Nat.pow_le_pow_right (by norm_num) h
-  · rw [ordProj_two_eq_one_of_odd hfo, mul_one]
+  · rw [ordProj_two_of_odd hfo, mul_one]
     obtain ⟨n, hn⟩ := ordProj_two_eq_four_mul hN (by omega)
     rw [hn]
     have : 1 ≤ 2 ^ n := Nat.one_le_two_pow
@@ -96,7 +97,7 @@ theorem l3eps_outer_two_le {t : StatedLieTag} (ht : t = .PSL ∨ t = .PSU) (hp2 
     have hfle : ordProj[2] f ≤ 2 ^ n := by omega
     refine (ordProj_two_le_of_dvd hne (lin_outer_dvd hX)).trans ?_
     rw [Nat.ordProj_mul 2 (by positivity) hg0, Nat.ordProj_mul 2 two_ne_zero hf0,
-      ordProj_two_eq_one_of_odd hg, Nat.Prime.factorization_self Nat.prime_two]
+      ordProj_two_of_odd hg, Nat.Prime.factorization_self Nat.prime_two]
     simp only [pow_one, mul_one]
     calc 2 * ordProj[2] f ≤ 2 * 2 ^ n := Nat.mul_le_mul_left 2 hfle
       _ = 2 ^ (n + 1) := by ring
@@ -107,7 +108,7 @@ theorem l3eps_outer_two_le {t : StatedLieTag} (ht : t = .PSL ∨ t = .PSU) (hp2 
     have hg0 : Nat.gcd 3 (p ^ f + 1) ≠ 0 := Nat.gcd_ne_zero_left (by norm_num)
     have hout := (unitary_model_outer_two_part_bound X 3 p f hX).2.2.1
     rw [hout, Nat.ordProj_mul 2 (by positivity) hg0, Nat.ordProj_mul 2 two_ne_zero hf0,
-      ordProj_two_eq_one_of_odd hg, ordProj_two_eq_one_of_odd hfo,
+      ordProj_two_of_odd hg, ordProj_two_of_odd hfo,
       Nat.Prime.factorization_self Nat.prime_two]
     calc 2 ^ 1 * 1 * 1 = 2 := by norm_num
       _ ≤ 2 ^ (n + 1) := by

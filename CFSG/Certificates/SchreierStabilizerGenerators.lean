@@ -84,18 +84,6 @@ theorem schreier_stabilizer_generators_subgroup (H : Subgroup G) (b : X)
   · rintro ⟨hg, hb⟩
     exact ⟨⟨g, hg⟩, hb, rfl⟩
 
-theorem schreier_subtype_generators_generate (S : Set G) :
-    Subgroup.closure ((Subgroup.closure S).subtype ⁻¹' S) = ⊤ := by
-  apply Subgroup.map_subtype_inj.1
-  rw [MonoidHom.map_closure, Subgroup.map_top, Subgroup.range_subtype]
-  congr 1
-  ext g
-  constructor
-  · rintro ⟨s, hs, rfl⟩
-    exact hs
-  · intro hg
-    exact ⟨⟨g, Subgroup.subset_closure hg⟩, hg, rfl⟩
-
 theorem schreier_generated_stabilizer_generators (b : X) (S : Set G)
     (t : MulAction.orbit (Subgroup.closure S) b → Subgroup.closure S)
     (ht : ∀ x, t x • b = (x : X))
@@ -104,6 +92,58 @@ theorem schreier_generated_stabilizer_generators (b : X) (S : Set G)
       schreierGeneratorSet b ((Subgroup.closure S).subtype ⁻¹' S) t) =
         Subgroup.closure S ⊓ MulAction.stabilizer G b :=
   schreier_stabilizer_generators_subgroup (Subgroup.closure S) b
-    ((Subgroup.closure S).subtype ⁻¹' S) (schreier_subtype_generators_generate S) t ht ht1
+    ((Subgroup.closure S).subtype ⁻¹' S) (Subgroup.closure_preimage_eq_top S) t ht ht1
 
 end CFSG.Certificates
+
+end
+
+namespace CFSG.RankThree.GF2n.Tim79a
+open CFSG
+open scoped commutatorElement
+variable {Mb : Type*} [Group Mb]
+
+public theorem inv_mul_comm_of_conj_eq {A A' x : Mb} (H : A * x * A⁻¹ = A' * x * A'⁻¹) :
+    A'⁻¹ * A * x = x * (A'⁻¹ * A) := by
+  calc A'⁻¹ * A * x = A'⁻¹ * (A * x * A⁻¹) * A := by group
+    _ = A'⁻¹ * (A' * x * A'⁻¹) * A := by rw [H]
+    _ = x * (A'⁻¹ * A) := by group
+
+end CFSG.RankThree.GF2n.Tim79a
+
+namespace CFSG.RankThree.PartTwo.KFacts.K426
+open Subgroup
+open scoped commutatorElement
+
+public theorem exists_conj_mem_of_card {G : Type*} [Group G] {p : ℕ} [Fact p.Prime] {P Q : Subgroup G}
+    [Finite P] (hQP : Q ≤ P) (hQ : Nat.card Q = p ^ (Nat.card P).factorization p) {x : G}
+    (hx : x ∈ P) (hxo : orderOf x = p) : ∃ g ∈ P, g⁻¹ * x * g ∈ Q := by
+  let S0 : Sylow p P := Sylow.ofCard (Q.subgroupOf P)
+    (by rw [Nat.card_congr (subgroupOfEquivOfLe hQP).toEquiv, hQ])
+  let x' : P := ⟨x, hx⟩
+  have hx'o : orderOf x' = p := by rw [Subgroup.orderOf_mk]; exact hxo
+  have hpg : IsPGroup p (zpowers x') :=
+    IsPGroup.of_card (n := 1) (by rw [Nat.card_zpowers, hx'o, pow_one])
+  obtain ⟨S, hS⟩ := hpg.exists_le_sylow
+  obtain ⟨g, hg⟩ := MulAction.exists_smul_eq P S0 S
+  have hmem : x' ∈ ((g • S0 : Sylow p P) : Subgroup P) := by
+    rw [hg]
+    exact hS (mem_zpowers x')
+  rw [Sylow.coe_subgroup_smul, Subgroup.mem_pointwise_smul_iff_inv_smul_mem, ← map_inv,
+    MulAut.smul_def, MulAut.conj_apply, inv_inv] at hmem
+  refine ⟨g, g.2, ?_⟩
+  have : ((g⁻¹ * x' * g : P) : G) ∈ Q := hmem
+  simpa using this
+
+end CFSG.RankThree.PartTwo.KFacts.K426
+
+namespace CertificateChecks.Batch8077
+
+public theorem card_fin_filter (n : Nat) (g : Nat → Bool) :
+    (Finset.univ.filter fun p : Fin n => g p.val = true).card =
+      ((List.range n).filter g).length := by
+  rw [Finset.card_filter, Fin.sum_univ_eq_sum_range (fun p => if g p = true then 1 else 0) n,
+    ← Finset.card_filter]
+  simp [Finset.card, Finset.filter_val, Finset.range_val, Multiset.range, Multiset.filter_coe]
+
+end CertificateChecks.Batch8077

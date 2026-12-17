@@ -3,6 +3,7 @@ module
 public import CFSG.Quasithin.Background.DicksonPerfectBasic
 public import CFSG.Quasithin.Vol2.GoldschmidtF134OddDickson
 public import CFSG.Quasithin.Vol2.Ch8Sec2L828USL2Card
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
 
 public section
 
@@ -78,7 +79,7 @@ theorem ob5_perfect_SL_card (H : Subgroup ob5SL)
     norm_num at h16
   · obtain ⟨-, ⟨f⟩⟩ := h6
     left
-    rw [Nat.card_congr f.toEquiv, CFSG.Quasithin.H13.NQCore.card_alternating_five']
+    rw [Nat.card_congr f.toEquiv, card_alternatingGroup_fin_five]
   · obtain ⟨m, t, P, hPn, hPab, -, hPcyc, -⟩ := h7
     have : P.Normal := hPn
     have hPs : Group.IsSolvable P := Group.isSolvable_of_comm

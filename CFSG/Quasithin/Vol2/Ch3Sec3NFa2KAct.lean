@@ -3,6 +3,11 @@ module
 public import CFSG.Quasithin.Vol2.Ch3Sec3NFa2KStruct
 public import CFSG.Quasithin.Vol2.Ch3Sec3NFa2Inv
 public import CFSG.Quasithin.Vol2.Ch3Sec3NFa2PslA
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Shared.Mathlib.FieldTheory.Normal.Defs_3
 
 public section
 
@@ -19,35 +24,6 @@ namespace KAct
 
 variable {G : Type} [Group G]
 
-theorem conj_injective_of_center_eq_bot {Q : Type} [Group Q] (hZ : Subgroup.center Q = ⊥) :
-    Function.Injective (MulAut.conj : Q →* MulAut Q) := by
-  rw [injective_iff_map_eq_one]
-  intro x hx
-  have hc : x ∈ Subgroup.center Q := by
-    rw [Subgroup.mem_center_iff]
-    intro g
-    have h1 := congrArg (fun φ : MulAut Q => φ g) hx
-    simp only [MulAut.conj_apply, MulAut.one_apply] at h1
-    exact (mul_inv_eq_iff_eq_mul.mp h1).symm
-  rw [hZ, Subgroup.mem_bot] at hc
-  exact hc
-
-theorem map_conj_map (X : Subgroup G) (a b : G) :
-    (X.map (MulAut.conj a).toMonoidHom).map (MulAut.conj b).toMonoidHom =
-      X.map (MulAut.conj (b * a)).toMonoidHom := by
-  rw [Subgroup.map_map]
-  congr 1
-  ext x
-  simp [MulAut.conj_apply, mul_assoc]
-
-theorem map_conj_one (X : Subgroup G) : X.map (MulAut.conj (1 : G)).toMonoidHom = X := by
-  ext x
-  simp [Subgroup.mem_map]
-
-theorem map_map_conj_inv (X : Subgroup G) (g : G) :
-    (X.map (MulAut.conj g).toMonoidHom).map (MulAut.conj g⁻¹).toMonoidHom = X := by
-  rw [map_conj_map, inv_mul_cancel, map_conj_one]
-
 theorem sq_mem_normalizer_of_action {T K K' : Subgroup G} {t₀ g : G}
     (hK' : K' = K.map (MulAut.conj t₀).toMonoidHom)
     (ht₀N : t₀ ∉ Subgroup.normalizer (K : Set G))
@@ -55,25 +31,25 @@ theorem sq_mem_normalizer_of_action {T K K' : Subgroup G} {t₀ g : G}
       K.map (MulAut.conj s).toMonoidHom = K')
     (ht₀T : t₀ ∈ T) (hgT : g ∈ T) : g ^ 2 ∈ Subgroup.normalizer (K : Set G) := by
   have hKK' : K ≠ K' := fun h => ht₀N
-    (CFSG.Quasithin.EmptyFaithfulMultiple.mem_normalizer_iff_map_conj.mpr (hK'.symm.trans h.symm))
+    (mem_normalizer_iff_map.mpr (hK'.symm.trans h.symm))
   have hK'g : K'.map (MulAut.conj g).toMonoidHom = K.map (MulAut.conj (g * t₀)).toMonoidHom := by
     rw [hK']
-    exact map_conj_map K t₀ g
-  rw [pow_two, CFSG.Quasithin.EmptyFaithfulMultiple.mem_normalizer_iff_map_conj]
+    exact LocalAnalysis.UniquenessCase.UC22.uc22p22d_map_conj_map_conj K t₀ g
+  rw [pow_two, mem_normalizer_iff_map]
   rcases hT g hgT with hg | hg
-  · rw [← map_conj_map, hg, hg]
+  · rw [← LocalAnalysis.UniquenessCase.UC22.uc22p22d_map_conj_map_conj, hg, hg]
   · rcases hT (g * t₀) (T.mul_mem hgT ht₀T) with hgt | hgt
-    · rw [← map_conj_map, hg, hK'g, hgt]
+    · rw [← LocalAnalysis.UniquenessCase.UC22.uc22p22d_map_conj_map_conj, hg, hK'g, hgt]
     · exfalso
       have h1 : K'.map (MulAut.conj g⁻¹).toMonoidHom = K := by
         rw [← hg]
-        exact map_map_conj_inv K g
+        exact StandardType.ggQ2s08t1c_map_conj_map_conj_inv K g
       have h2 : K'.map (MulAut.conj g⁻¹).toMonoidHom = K' := by
         have hK'g' : K'.map (MulAut.conj g).toMonoidHom = K' := hK'g.trans hgt
         calc K'.map (MulAut.conj g⁻¹).toMonoidHom
             = (K'.map (MulAut.conj g).toMonoidHom).map (MulAut.conj g⁻¹).toMonoidHom := by
               rw [hK'g']
-          _ = K' := map_map_conj_inv K' g
+          _ = K' := StandardType.ggQ2s08t1c_map_conj_map_conj_inv K' g
       exact hKK' (h1.symm.trans h2)
 
 theorem quotConj_inv_eq {L : Subgroup G} {g : G} (hg : g ∈ Subgroup.normalizer (L : Set G)) :
@@ -233,7 +209,7 @@ theorem center_quot_eq_bot [Finite G] {T M L D H K : Subgroup G} {q : ℕ}
     omega
   have : Fact q.Prime := ⟨c.q_prime⟩
   have : NeZero q := ⟨c.q_prime.ne_zero⟩
-  obtain ⟨e⟩ := nonempty_mulEquiv_psl_zmod c.q_prime c.model
+  obtain ⟨e⟩ := Vol2.Ch10.SecB.psl_two_of_model c.q_prime c.model
   have hcen : Subgroup.center (PSL(2, ZMod q)) = ⊥ :=
     L2q.center_eq_bot (Nat.card_zmod q) c.q_prime hq5
   rw [eq_bot_iff]
@@ -246,21 +222,6 @@ theorem center_quot_eq_bot [Finite G] {T M L D H K : Subgroup G} {q : ℕ}
     rw [← map_mul, ← map_mul, hx y]
   rw [hcen, Subgroup.mem_bot] at hc
   exact e.injective (by rw [hc, map_one])
-
-theorem mem_one_or_self_of_zpowers {Q : Type} [Group Q] {z w : Q} (hord : orderOf z = 2)
-    (hw : w ∈ Subgroup.zpowers z) : w = 1 ∨ w = z := by
-  obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.mp hw
-  have hmod := zpow_mod_orderOf z k
-  have h2 : ((orderOf z : ℕ) : ℤ) = 2 := by rw [hord]; norm_num
-  rw [h2] at hmod
-  have hk : k % 2 = 0 ∨ k % 2 = 1 := by omega
-  rcases hk with h | h
-  · left
-    rw [h, zpow_zero] at hmod
-    exact hmod.symm
-  · right
-    rw [h, zpow_one] at hmod
-    exact hmod.symm
 
 theorem orderOf_mk_eq_three [Finite G] {K : Subgroup G} {x : G}
     (hxK : x ∈ K) (hx3 : orderOf x = 3) :
@@ -301,7 +262,7 @@ theorem A2Cfg.exists_involution
   have hRN : pCoreOf 2 H ≤ Subgroup.normalizer (K : Set G) := c.R_le_normalizer_K h37 h38
   have hRT : pCoreOf 2 H ≤ T := EscapingLocal.pCoreOf_le_of_isSylowTwoOf c.sylow_H
   have hTH : T ≤ H := c.sylow_H.1
-  have hinj := KAct.conj_injective_of_center_eq_bot (KAct.center_quot_eq_bot c)
+  have hinj := conj_inj_of_center_bot (KAct.center_quot_eq_bot c)
   have hRp : IsPGroup 2 ↥(pCoreOf 2 H) := CFSG.LieType.BorelTits.pCoreOf_isPGroup 2 H
   have hinnerR : ∀ s : ↥(pCoreOf 2 H), ∃ w : ↥K ⧸ CFSG.pCore 2 ↥K,
       KAct.actHom K (pCoreOf 2 H) hRN s = MulAut.conj w := by
@@ -386,7 +347,7 @@ theorem A2Cfg.exists_involution
   have hdich : ∀ w ∈ A, w = 1 ∨ w = z := by
     intro w hw
     rw [← hAz] at hw
-    exact KAct.mem_one_or_self_of_zpowers hord2 hw
+    exact eq_one_or_eq_of_mem_zpowers_two hord2 hw
   obtain ⟨a', ha'⟩ := QuotientGroup.mk_surjective z
   have hnot : (a' : G) ∉ pCoreOf 2 K := by
     intro h

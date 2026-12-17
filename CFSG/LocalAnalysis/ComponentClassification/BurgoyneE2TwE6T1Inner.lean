@@ -23,7 +23,7 @@ theorem trace_entrywise_e6 {K : Type} [Field K] (δ : K ≃+* K) (y : ModGL Twis
           Module.End K (RootModule TwistTag.E6.tag K)) =
       δ (LinearMap.trace K (RootModule TwistTag.E6.tag K)
         (y : Module.End K (RootModule TwistTag.E6.tag K))) := by
-  rw [units_map_entrywiseHom_eq_baseChangeGL, trace_baseChangeGL]
+  rw [HardMathSupport.Curtis.NaturalModuleCensus.ExcCross.entrywise_eq_baseChangeGL, trace_baseChangeGL]
   rfl
 
 theorem exists_inndiag_of_odd_fix_traces {p f : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) (hf : 1 ≤ f)

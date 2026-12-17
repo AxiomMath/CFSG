@@ -6,6 +6,8 @@ public import CFSG.Quasithin.Background.HL42Aut
 import CFSG.GroupTheory.PCore.OpenTransport
 public import CFSG.Quasithin.Background.E3OffenderB
 public import CFSG.Quasithin.Vol2.Ch12Sec1Swap
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -37,10 +39,6 @@ theorem card_subI {V X : Subgroup G} (hV : IsElemAbelian 2 V) (hXV : X ≤ V) :
       left_inv := fun _ => rfl
       right_inv := fun _ => rfl }
 
-omit [Finite G] in
-theorem pCoreOf_subgroupOf_self (L : Subgroup G) :
-    (pCoreOf 2 L).subgroupOf L = CFSG.pCore 2 ↥L := CFSG.openPCoreOf_subgroupOf 2 L
-
 theorem card_autOn_L (hyp : Hyp121 G T L V V₁ V₂ n) :
     Nat.card (autOn L V) = Nat.card (↥L ⧸ CFSG.pCore 2 ↥L) := by
   obtain ⟨hc₁, hnat₁⟩ := hyp.nat₁
@@ -52,7 +50,7 @@ theorem card_autOn_L (hyp : Hyp121 G T L V V₁ V₂ n) :
         hnat₁ ⟨hx.1, Subgroup.centralizer_le (by exact_mod_cast hV₁V) hx.2⟩)
       (le_inf (CFSG.LieType.BorelTits.pCoreOf_le 2 L)
         (Sec121Q.pCoreOf_le_centralizer_of_hyp121 hyp))
-  rw [card_autOn_eq_relIndex hLV, hCL, Subgroup.relIndex, pCoreOf_subgroupOf_self]
+  rw [AutOn.card_autOn_eq_relIndex hLV, hCL, Subgroup.relIndex, subgroupOf_pCoreOf_eq]
   rfl
 
 theorem card_mulAut_le (hyp : Hyp121 G T L V V₁ V₂ n) :
@@ -92,7 +90,7 @@ theorem h9Hyp_of_hyp121 [Finite G] {T L V V₁ V₂ : Subgroup G} {n : ℕ}
   have hm₀L : convI hV ⟨m₀, hm₀V⟩ ∉ autI hV L := by
     intro h
     apply hm₀1
-    refine Sec121Swap.mem_normalizer_of_conj_mem fun a ha => ?_
+    refine mem_normalizer_of_forall_conj_mem fun a ha => ?_
     have h1 := hinv hyp.norm₁ h (IntMod.mk hV ⟨a, hV₁V ha⟩)
     rw [mem_subI, mem_subI, hconv] at h1
     exact h1.mp ha
@@ -197,7 +195,7 @@ theorem h9Hyp_of_hyp121 [Finite G] {T L V V₁ V₂ : Subgroup G} {n : ℕ}
     have hcomm : ∀ a ∈ V₁, ∀ b ∈ V₂, a * b = b * a := fun a ha b hb =>
       congrArg Subtype.val (mul_comm (⟨a, hV₁V ha⟩ : ↥V) ⟨b, hV₂V hb⟩)
     obtain ⟨a, ha, c, hc, hac⟩ :=
-      Sec121Thm.exists_mul_of_mem_sup hcomm (hyp.sup.symm ▸ w.val_mem : w.val ∈ V₁ ⊔ V₂)
+      exists_mul_of_mem_sup' hcomm (hyp.sup.symm ▸ w.val_mem : w.val ∈ V₁ ⊔ V₂)
     have e : w = IntMod.mk hV ⟨a, hV₁V ha⟩ * IntMod.mk hV ⟨c, hV₂V hc⟩ :=
       IntMod.val_injective (by rw [IntMod.val_mul]; exact hac.symm)
     rw [e]
@@ -238,7 +236,7 @@ theorem h9Hyp_of_hyp121 [Finite G] {T L V V₁ V₂ : Subgroup G} {n : ℕ}
     have htV : t ∈ Subgroup.normalizer (V : Set G) := hMV (hTL htT)
     obtain ⟨h1, h2⟩ := Sec121Swap.swap_of_hyp121 hyp (hTL htT) ht1
     refine ⟨convI hV ⟨t, htV⟩, (mem_autI hV).2 ⟨⟨t, htV⟩, htT, rfl⟩, fun h => ht1 ?_, ?_⟩
-    · refine Sec121Swap.mem_normalizer_of_conj_mem fun a ha => ?_
+    · refine mem_normalizer_of_forall_conj_mem fun a ha => ?_
       have h3 := hinv hyp.norm₁ h (IntMod.mk hV ⟨a, hV₁V ha⟩)
       rw [mem_subI, mem_subI, hconv] at h3
       exact h3.mp ha

@@ -363,12 +363,6 @@ open CFSG.Blueprint.Chevalley CFSG.LieType.Chevalley CFSG.LieType.AlgebraicGroup
 
 public section
 
-private theorem mapRange_smul_ringHom_no117 {τ : Tag} {K : Type} [Field K] (σ : K →+* K) (c : K)
-    (x : RootModule τ K) :
-    Finsupp.mapRange σ σ.map_zero (c • x) = σ c • Finsupp.mapRange σ σ.map_zero x := by
-  ext a
-  simp
-
 theorem entrywise_sum_smul_no117 {τ : Tag} {K : Type} [Field K] (σ : K →+* K) {ι : Type}
     (s : Finset ι) (c : ι → K) (A : ι → Module.End K (RootModule τ K)) :
     entrywise σ (∑ k ∈ s, c k • A k) = ∑ k ∈ s, σ (c k) • entrywise σ (A k) := by
@@ -376,35 +370,7 @@ theorem entrywise_sum_smul_no117 {τ : Tag} {K : Type} [Field K] (σ : K →+* K
   simp only [LinearMap.comp_apply, Finsupp.lsingle_apply, LinearMap.sum_apply,
     LinearMap.smul_apply, entrywise_single]
   rw [Finsupp.mapRange_finsetSum σ]
-  simp only [mapRange_smul_ringHom_no117]
-
-theorem entrywise_xCoeff_no117 {τ : Tag} {K : Type} [Field K]
-    (σ : K →+* K)
-    (i : Fin τ.rank) (k : ℕ) :
-    entrywise σ (xCoeff τ K i k) = xCoeff τ K i k := by
-  refine Finsupp.lhom_ext' fun b => LinearMap.ext_ring ?_
-  simp only [LinearMap.comp_apply, Finsupp.lsingle_apply]
-  rw [entrywise_single, mapRange_xCoeff_single]
-
-theorem entrywise_yCoeff_no117 {τ : Tag} {K : Type} [Field K]
-    (σ : K →+* K)
-    (i : Fin τ.rank) (k : ℕ) :
-    entrywise σ (yCoeff τ K i k) = yCoeff τ K i k := by
-  refine Finsupp.lhom_ext' fun b => LinearMap.ext_ring ?_
-  simp only [LinearMap.comp_apply, Finsupp.lsingle_apply]
-  rw [entrywise_single, mapRange_yCoeff_single]
-
-theorem entrywise_xOp_no117 {τ : Tag} {K : Type} [Field K]
-    (σ : K →+* K)
-    (i : Fin τ.rank) (c : K) :
-    entrywise σ (xOp τ K i c) = xOp τ K i (σ c) := by
-  simp only [xOp_eq_sum_xCoeff, entrywise_sum_smul_no117, entrywise_xCoeff_no117, map_pow]
-
-theorem entrywise_yOp_no117 {τ : Tag} {K : Type} [Field K]
-    (σ : K →+* K)
-    (i : Fin τ.rank) (c : K) :
-    entrywise σ (yOp τ K i c) = yOp τ K i (σ c) := by
-  simp only [yOp_eq_sum_yCoeff, entrywise_sum_smul_no117, entrywise_yCoeff_no117, map_pow]
+  simp only [LieType.Ree.mapRange_smul_ringHom]
 
 theorem entrywiseFrobGL_letterUnit_no117 {τ : Tag} {k : Type} [Field k] (p : ℕ)
     [Fact p.Prime] [CharP k p]
@@ -414,11 +380,11 @@ theorem entrywiseFrobGL_letterUnit_no117 {τ : Tag} {k : Type} [Field k] (p : �
   split_ifs
   · refine Units.ext ?_
     rw [Units.coe_map, coe_xUnit, coe_xUnit]
-    exact (entrywise_xOp_no117 (iterateFrobenius k p e) l.1 c).trans
+    exact (LieType.Chevalley.entrywise_xOp (iterateFrobenius k p e) l.1 c).trans
       (by rw [iterateFrobenius_def])
   · refine Units.ext ?_
     rw [Units.coe_map, coe_yUnit, coe_yUnit]
-    exact (entrywise_yOp_no117 (iterateFrobenius k p e) l.1 c).trans
+    exact (LieType.Chevalley.entrywise_yOp (iterateFrobenius k p e) l.1 c).trans
       (by rw [iterateFrobenius_def])
 
 theorem entrywiseFrobGL_xUnit_no117 {τ : Tag} {k : Type} [Field k] (p : ℕ)
@@ -471,3 +437,25 @@ theorem entrywiseFrobGL_mem_adjointGroup_no117 {τ : Tag} {k : Type} [Field k] (
 end
 
 end CFSG.StandardType.F4ExplicitPos.LangPosition
+
+end
+
+namespace CFSG.LieType.AlgebraicGroups
+open CFSG.Blueprint.Chevalley
+open CFSG.LieType.Chevalley
+open CFSG.LocalAnalysis.ComponentInitial
+open CFSG.LocalAnalysis.ComponentInitial.FourGroupChevalley
+open scoped CFSG.ConvolutionPoints
+variable {τ : Tag} {k : Type} [Field k] (p : ℕ) [Fact p.Prime] [CharP k p]
+
+public theorem entrywiseFrobGL_rootDiagUnit (e : ℕ) {a : Fin τ.rank → kˣ}
+    (ha : ∀ i, a i = 1 ∨ a i = -1) :
+    entrywiseFrobGL τ k p e (rootDiagUnit τ a) = rootDiagUnit τ a := by
+  apply Units.ext
+  change entrywise (iterateFrobenius k p e) (rootDiag a) = rootDiag a
+  rw [entrywise_rootDiag]
+  congr 1
+  funext i
+  rcases ha i with h | h <;> rw [h] <;> ext <;> simp
+
+end CFSG.LieType.AlgebraicGroups

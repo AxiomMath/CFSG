@@ -2,6 +2,11 @@ module
 
 public import CFSG.LocalAnalysis.StandardType.GGTableBNbrInnerTypeADvdModel
 public import CFSG.LocalAnalysis.StandardType.GGCorFiveTwentyUDefs
+import CFSG.Mathlib.Data.Fin.Basic
+import CFSG.Mathlib.LinearAlgebra.Matrix.Determinant.Basic
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
+import CFSG.Mathlib.Logic.Equiv.Defs
+import CFSG.Shared.Mathlib.Logic.Equiv.Basic
 
 public section
 
@@ -12,39 +17,12 @@ open CFSG.ComponentClassification CFSG.Assembly TypeA
 
 variable {d p : ℕ} {K : Type} [Field K]
 
-theorem exists_perm_forall_ne_zero {n : Type*} [Fintype n] [DecidableEq n] {R : Type*}
-    [CommRing R] {M : Matrix n n R} (h : M.det ≠ 0) : ∃ σ : Equiv.Perm n, ∀ i, M (σ i) i ≠ 0 := by
-  by_contra hcon
-  push Not at hcon
-  apply h
-  rw [det_apply]
-  refine Finset.sum_eq_zero fun σ _ => ?_
-  obtain ⟨i, hi⟩ := hcon σ
-  rw [Finset.prod_eq_zero (f := fun j => M (σ j) j) (Finset.mem_univ i) hi, smul_zero]
-
-theorem exists_ne_of_four (hd : 5 ≤ d) (a b c e : Fin d) :
-    ∃ i, i ≠ a ∧ i ≠ b ∧ i ≠ c ∧ i ≠ e := by
-  classical
-  obtain ⟨i, -, hi⟩ := Finset.exists_mem_notMem_of_card_lt_card
-    (s := ({a, b, c, e} : Finset (Fin d))) (t := Finset.univ)
-    (by rw [Finset.card_univ, Fintype.card_fin]; exact Finset.card_le_four.trans_lt (by omega))
-  simp only [Finset.mem_insert, Finset.mem_singleton, not_or] at hi
-  exact ⟨i, hi.1, hi.2.1, hi.2.2.1, hi.2.2.2⟩
-
-theorem exists_ne_of_two (hd : 3 ≤ d) (a b : Fin d) : ∃ i, i ≠ a ∧ i ≠ b := by
-  classical
-  obtain ⟨i, -, hi⟩ := Finset.exists_mem_notMem_of_card_lt_card
-    (s := ({a, b} : Finset (Fin d))) (t := Finset.univ)
-    (by rw [Finset.card_univ, Fintype.card_fin]; exact Finset.card_le_two.trans_lt (by omega))
-  simp only [Finset.mem_insert, Finset.mem_singleton, not_or] at hi
-  exact ⟨i, hi.1, hi.2⟩
-
 theorem isDiag_of_mul_diagonal_pairVec {s : Matrix (Fin d) (Fin d) K} (hs : s.det ≠ 0)
     (hd : 5 ≤ d) {ζ : K} (hζ : ζ ≠ ζ⁻¹)
     (h : ∀ k l : Fin d, k ≠ l → ∃ c : K,
       s * diagonal (ggPairVec k l ζ) = c • (diagonal (ggPairVec k l ζ) * s)) :
     s.IsDiag := by
-  obtain ⟨π, hπ⟩ := exists_perm_forall_ne_zero hs
+  obtain ⟨π, hπ⟩ := exists_perm_ne_zero hs
   intro a b hab
   by_contra hne
   obtain ⟨c, hc⟩ := h a b hab
@@ -56,7 +34,7 @@ theorem isDiag_of_mul_diagonal_pairVec {s : Matrix (Fin d) (Fin d) K} (hs : s.de
     linear_combination h1
   have hv : ∀ m, m ≠ a → m ≠ b → ggPairVec a b ζ m = 1 := fun m hma hmb => by
     rw [ggPairVec_apply, ite_eq_right hma, ite_eq_right hmb, mul_one]
-  obtain ⟨i, hia, hib, hia', hib'⟩ := exists_ne_of_four hd a b (π.symm a) (π.symm b)
+  obtain ⟨i, hia, hib, hia', hib'⟩ := exists_ne_four hd a b (π.symm a) (π.symm b)
   have hπa : π i ≠ a := fun h => hia' (by rw [← h, Equiv.symm_apply_apply])
   have hπb : π i ≠ b := fun h => hib' (by rw [← h, Equiv.symm_apply_apply])
   have hc1 : c = 1 := by
@@ -81,7 +59,7 @@ theorem exists_scalar_of_map_conj_eq [Finite K] (hφker : ∀ g, φ' g = 1 → g
   have h1 : conjAut d K (SpecialLinearGroup.toGL g) = 1 := by
     ext x
     obtain ⟨y, rfl⟩ := proj_surjective d K x
-    rw [conjAut_proj, slConjugation_toGL_eq, MulAut.one_apply, proj_eq_proj_iff]
+    rw [conjAut_proj, ClassicalInvolution.Balance.StrongBalance.Linear.slConjugation_toGL, MulAut.one_apply, proj_eq_proj_iff]
     apply hφker
     rw [map_mul, map_inv, h, inv_mul_cancel]
   exact exists_scalar_of_conjAut_eq_one h1
@@ -130,7 +108,7 @@ theorem conj_mem_of_selfCent {A : Subgroup (MulAut L')} (hsc : GGTorusSelfCent p
   refine hsc (φ' D) (fun a ha => ?_) ?_
   · obtain ⟨t, hat⟩ := hdiag a ha
     exact hat.apply_of_isDiag (by rw [hD]; exact isDiag_diagonal u)
-  · rw [← map_pow, pow_eq_one_of_diagonal hD hu, map_one]
+  · rw [← map_pow, pow_eq_one_of_pow_diagonal hD hu, map_one]
 
 variable [CharP K 2]
 

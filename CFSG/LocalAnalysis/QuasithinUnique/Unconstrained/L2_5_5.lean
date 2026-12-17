@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.QuasithinUnique.Unconstrained.Setting
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
 
 public section
 
@@ -11,30 +12,6 @@ open CFSG.Open CFSG.Quasithin
 section Normalizers
 
 variable {G : Type*} [Group G]
-
-theorem mem_conjugate_iff {A : Subgroup G} {g b : G} :
-    b ∈ CFSG.conjugate A g ↔ g * b * g⁻¹ ∈ A := by
-  constructor
-  · rintro ⟨a, ha, rfl⟩
-    simpa [MulAut.conj_apply, mul_assoc] using ha
-  · intro h
-    exact ⟨g * b * g⁻¹, h, by simp [mul_assoc]⟩
-
-theorem le_normalizer_conjJoin (S L : Subgroup G) :
-    S ≤ Subgroup.normalizer (conjJoin S L : Set G) := by
-  refine Subgroup.le_normalizer_iff.mpr fun s hs y hy => ?_
-  have key : (conjJoin S L).map (MulAut.conj s).toMonoidHom ≤ conjJoin S L := by
-    unfold conjJoin
-    rw [Subgroup.map_iSup]
-    refine iSup_le fun g => ?_
-    rw [Subgroup.map_map]
-    refine le_trans ?_ (le_iSup _ (⟨s, hs⟩ * g))
-    refine le_of_eq ?_
-    congr 1
-    ext w
-    simp [MulAut.conj_apply, mul_assoc]
-  have := key (Subgroup.mem_map_of_mem _ hy)
-  simpa [MulAut.conj_apply] using this
 
 end Normalizers
 
@@ -49,7 +26,7 @@ theorem K_le_K0 : N.K ≤ N.K0 := by
   exact ⟨y, hy, by simp⟩
 
 theorem S_le_normalizer_K0 : N.S ≤ Subgroup.normalizer (N.K0 : Set G) :=
-  le_normalizer_conjJoin N.S N.K
+  SteinbergBN.le_normalizer_conjJoin' N.S N.K
 
 theorem H_le_normalizer_of {A : Subgroup G} (hK : N.K0 ≤ Subgroup.centralizer (A : Set G))
     (hS : N.S ≤ Subgroup.normalizer (A : Set G)) : N.H ≤ Subgroup.normalizer (A : Set G) := by
@@ -75,7 +52,7 @@ theorem S_le_normalizer_SC : N.S ≤ Subgroup.normalizer (N.SC : Set G) := by
 theorem conjugate_SC_le : CFSG.conjugate N.SC N.x ≤ N.S := by
   intro b hb
   have hx : N.x ∈ Subgroup.normalizer (N.S : Set G) := N.x_mem.2
-  have hb' := mem_conjugate_iff.mp hb
+  have hb' := GH74.Uniqueness.Bender.mem_conjugate_iff_mul_inv.mp hb
   exact (Subgroup.mem_normalizer_iff.mp hx b).mpr (N.SC_le_S hb')
 
 theorem S_le_normalizer_conjugate_SC :
@@ -83,8 +60,8 @@ theorem S_le_normalizer_conjugate_SC :
   refine Subgroup.le_normalizer_iff.mpr fun s hs b hb => ?_
   have hx : N.x ∈ Subgroup.normalizer (N.S : Set G) := N.x_mem.2
   have hs' : N.x * s * N.x⁻¹ ∈ N.S := (Subgroup.mem_normalizer_iff.mp hx s).mp hs
-  have hmem := Subgroup.le_normalizer_iff.mp N.S_le_normalizer_SC _ hs' _ (mem_conjugate_iff.mp hb)
-  refine mem_conjugate_iff.mpr ?_
+  have hmem := Subgroup.le_normalizer_iff.mp N.S_le_normalizer_SC _ hs' _ (GH74.Uniqueness.Bender.mem_conjugate_iff_mul_inv.mp hb)
+  refine GH74.Uniqueness.Bender.mem_conjugate_iff_mul_inv.mpr ?_
   have : N.x * (s * b * s⁻¹) * N.x⁻¹ =
       N.x * s * N.x⁻¹ * (N.x * b * N.x⁻¹) * (N.x * s * N.x⁻¹)⁻¹ := by group
   rw [this]
@@ -108,14 +85,14 @@ theorem lemma255 : Lemma255 := by
       intro a ha
       exact (Subgroup.mem_centralizer_iff.mp (N.SC_le_centralizer ha.1) k hk).symm
     have hSN : N.S ≤ Subgroup.normalizer (S₀ : Set G) :=
-      CFSG.RankThreeCoreUniqueness.Helpers.common_normalizer_le_normalizer_inf _ _ _ hS_SC hS_SCx
+      SignalizerFunctor.Helpers.normalizer_inf_of_le _ _ _ hS_SC hS_SCx
     have hHN : N.H ≤ Subgroup.normalizer (S₀ : Set G) := N.H_le_normalizer_of hK0 hSN
     have hx2 : N.x ^ 2 ∈ N.S := N.x_sq
     have hx2' : (N.x ^ 2)⁻¹ ∈ N.S := N.S.inv_mem hx2
     have hP : ∀ c ∈ S₀, N.x * c * N.x⁻¹ ∈ S₀ := by
       rintro c ⟨hc1, hc2⟩
-      have hc2' := mem_conjugate_iff.mp hc2
-      refine ⟨hc2', mem_conjugate_iff.mpr ?_⟩
+      have hc2' := GH74.Uniqueness.Bender.mem_conjugate_iff_mul_inv.mp hc2
+      refine ⟨hc2', GH74.Uniqueness.Bender.mem_conjugate_iff_mul_inv.mpr ?_⟩
       have h := Subgroup.le_normalizer_iff.mp hS_SC _ hx2 c hc1
       have : N.x * (N.x * c * N.x⁻¹) * N.x⁻¹ = N.x ^ 2 * c * (N.x ^ 2)⁻¹ := by
         simp only [pow_two]; group
@@ -123,8 +100,8 @@ theorem lemma255 : Lemma255 := by
       exact h
     have hP' : ∀ c ∈ S₀, N.x⁻¹ * c * N.x ∈ S₀ := by
       rintro c ⟨hc1, hc2⟩
-      have hc2' := mem_conjugate_iff.mp hc2
-      refine ⟨?_, mem_conjugate_iff.mpr ?_⟩
+      have hc2' := GH74.Uniqueness.Bender.mem_conjugate_iff_mul_inv.mp hc2
+      refine ⟨?_, GH74.Uniqueness.Bender.mem_conjugate_iff_mul_inv.mpr ?_⟩
       · have h := Subgroup.le_normalizer_iff.mp hS_SC _ hx2' _ hc2'
         have : (N.x ^ 2)⁻¹ * (N.x * c * N.x⁻¹) * ((N.x ^ 2)⁻¹)⁻¹ = N.x⁻¹ * c * N.x := by
           simp only [pow_two]; group

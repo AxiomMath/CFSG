@@ -22,15 +22,6 @@ private theorem admissible_symplectic_zero_erase {t : ℕ} (ht : 4 ≤ t) (i : F
   simp only [PlaneRaw.admissible, hcard]
   omega
 
-private theorem normalizerOf_symplectic_zero_erase {t : ℕ} (ht : 4 ≤ t) (i : Fin t) :
-    PlaneRaw.normalizerOf .symplectic t (.zero (Finset.univ.erase i)) =
-      PlaneRaw.signedPermGroupOn t (Finset.univ.erase i) := by
-  have hcard : (Finset.univ.erase i : Finset (Fin t)).card = t - 1 := by
-    rw [Finset.card_erase_of_mem (Finset.mem_univ i), Finset.card_univ, Fintype.card_fin]
-  simp only [PlaneRaw.normalizerOf]
-  rw [ite_eq_right]
-  omega
-
 private theorem corner_normalizer_eq {G : Type} [Group G] {Bs L : Subgroup G} {n : ℕ}
     (R : Realization (⊤ : Subgroup ↥L) (Bs.subgroupOf L) (planeEntry .symplectic (n - 1)))
     (hn : 5 ≤ n) (k : Fin (n - 1)) :
@@ -43,7 +34,7 @@ private theorem corner_normalizer_eq {G : Type} [Group G] {Bs L : Subgroup G} {n
   rw [R.normalizer_eq (.zero (Finset.univ.erase k)) ha]
   change PlaneRaw.normalizerOf .symplectic (n - 1) (.zero (Finset.univ.erase k)) =
     PlaneRaw.signedPermGroupOn (n - 1) (Finset.univ.erase k)
-  exact normalizerOf_symplectic_zero_erase (by omega) k
+  exact GGQ2Frame.cpl_zero_normalizer_symp (by omega) k
 
 private theorem corner_sign_mem {G : Type} [Group G] {Bs L J : Subgroup G} {n : ℕ}
     {k : Fin (n - 1)}

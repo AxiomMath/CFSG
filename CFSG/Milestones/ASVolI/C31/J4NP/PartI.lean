@@ -1,6 +1,11 @@
 module
 
 public import CFSG.Milestones.ASVolI.C31.J4NP.Red
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
+import CFSG.Shared.Sporadic.J4_3
+import CFSG.Shared.Sporadic.J4_5
 
 public section
 
@@ -43,16 +48,16 @@ theorem burnsideJ4NP_not_le_Cz0_conj
   intro hle
   refine burnsideJ4NP_not_le_normalizer_conj hR burnsideJ4NP_zpowers_z0.1
     burnsideJ4NP_zpowers_z0.2 ?_ g
-    (hle.trans (Subgroup.map_mono (burnsideJ4NP_centralizer_le_normalizer_zpowers _)))
+    (hle.trans (Subgroup.map_mono (ggSix_centralizer_le_normalizer_zpowers _)))
   intro x hx
-  exact burnsideJ4NP_centralizer_le_normalizer_zpowers _
+  exact ggSix_centralizer_le_normalizer_zpowers _
     (CFSG.Quasithin.E2P.J4Two.P0_le_centralizer hx)
 
 theorem burnsideJ4NP_z0_mem_Z
     (hR : burnsideJ4NP_Hyp R) :
     CFSG.Quasithin.J4Loc.z0 ∈ omegaZ R := by
   obtain ⟨hz, hzc⟩ := burnsideJ4NP_z0_mem_cent hR
-  refine ⟨hz, fun y hy => ?_, burnsideJ4NP_z0_sq⟩
+  refine ⟨hz, fun y hy => ?_, Quasithin.H13.S126C.z0_mul_self⟩
   exact (Subgroup.mem_centralizer_iff.mp hzc y hy).symm
 
 theorem burnsideJ4NP_Z_isPGroup (hR : burnsideJ4NP_Hyp R) : IsPGroup 2 ↥(omegaZ R) :=
@@ -66,22 +71,11 @@ theorem burnsideJ4NP_Z_ne_bot
   rw [h, Subgroup.mem_bot] at hz
   exact CFSG.Quasithin.J4Loc.z0_ne_one j4Facts.mat hz
 
-theorem burnsideJ4NP_normalizer_le_normalizer_Z (R : Subgroup J) :
-    Subgroup.normalizer (R : Set J) ≤ Subgroup.normalizer (omegaZ R : Set J) := by
-  intro g hg
-  rw [Subgroup.mem_normalizer_iff]
-  intro x
-  constructor
-  · exact fun hx => CFSG.Quasithin.J4Loc.omegaZ_conj hg hx
-  · intro hx
-    have h1 := CFSG.Quasithin.J4Loc.omegaZ_conj (Subgroup.inv_mem _ hg) hx
-    simpa [mul_assoc] using h1
-
 theorem burnsideJ4NP_normalizer_Z
     (hR : burnsideJ4NP_Hyp R) :
     Subgroup.normalizer (omegaZ R : Set J) = Subgroup.normalizer (R : Set J) :=
   hR.max _ (burnsideJ4NP_Z_isPGroup hR) (burnsideJ4NP_Z_ne_bot hR)
-    (burnsideJ4NP_normalizer_le_normalizer_Z R)
+    (burnsideC31_normalizer_le_normalizer_omegaZ R)
 
 theorem burnsideJ4NP_Z_closed (hR : burnsideJ4NP_Hyp R) :
     omegaZ (P0 ⊓ Subgroup.centralizer (omegaZ R : Set J)) = omegaZ R := by
@@ -104,30 +98,6 @@ theorem burnsideJ4NP_Z_closed (hR : burnsideJ4NP_Hyp R) :
     have hyC : y ∈ Subgroup.centralizer (omegaZ R : Set J) := (Subgroup.mem_inf.mp hy).2
     have hxZ : x ∈ omegaZ R := ⟨hxR, hxc, hxs⟩
     exact Subgroup.mem_centralizer_iff.mp hyC x hxZ
-
-theorem burnsideJ4NP_normalizer_le_normalizer_centralizer {G : Type*} [Group G] (X : Subgroup G) :
-    Subgroup.normalizer (X : Set G) ≤
-      Subgroup.normalizer ((Subgroup.centralizer (X : Set G) : Subgroup G) : Set G) := by
-  intro g hg
-  rw [Subgroup.mem_normalizer_iff]
-  have key : ∀ g ∈ Subgroup.normalizer (X : Set G), ∀ c ∈ Subgroup.centralizer (X : Set G),
-      g * c * g⁻¹ ∈ Subgroup.centralizer (X : Set G) := by
-    intro g hg c hc
-    rw [Subgroup.mem_centralizer_iff] at hc ⊢
-    intro x hx
-    have hx' : g⁻¹ * x * g ∈ X := by
-      have := (Subgroup.mem_normalizer_iff.mp (Subgroup.inv_mem _ hg) x).mp hx
-      simpa using this
-    have h1 := hc _ hx'
-    calc x * (g * c * g⁻¹) = g * ((g⁻¹ * x * g) * c) * g⁻¹ := by group
-      _ = g * (c * (g⁻¹ * x * g)) * g⁻¹ := by rw [h1]
-      _ = g * c * g⁻¹ * x := by group
-  intro c
-  constructor
-  · exact key g hg c
-  · intro hc
-    have := key g⁻¹ (Subgroup.inv_mem _ hg) _ hc
-    simpa [mul_assoc] using this
 
 theorem burnsideJ4NP_conj_mem_pCoreOf {G : Type*} [Group G] {K : Subgroup G} {g : G}
     (hg : g ∈ Subgroup.normalizer (K : Set G)) {x : G} (hx : x ∈ CFSG.Open.pCoreOf 2 K) :
@@ -223,7 +193,7 @@ theorem burnsideJ4NP_R_eq_pCore_W
   · apply hR.core _ (burnsideJ4KW_isPGroup_pCoreOf _)
     refine le_trans ?_ (burnsideJ4NP_normalizer_le_normalizer_pCoreOf _)
     rw [← burnsideJ4NP_normalizer_W hR]
-    exact burnsideJ4NP_normalizer_le_normalizer_centralizer _
+    exact normalizer_le_centralizer_normalizer _
 
 theorem burnsideJ4NP_cl_le {G : Type*} [Group G] [Finite G] {H B PA PB : Subgroup G}
     (hB : omegaZ PB = B) (hPB : PB ≤ H ⊓ Subgroup.centralizer (B : Set G))
@@ -305,12 +275,12 @@ theorem burnsideJ4NP_openLeF_of_openW
   intro R hR
   obtain ⟨c, hc⟩ := h R hR
   refine ⟨c, fun r hr => ?_⟩
-  rw [burnsideJ4NP_mem_map_conj, burnsideJ4NP_F_eq, ← burnsideJ4NP_centralizer_F4]
+  rw [mem_map_conj_iff', burnsideJ4NP_F_eq, ← burnsideJ4NP_centralizer_F4]
   rw [Subgroup.mem_centralizer_iff]
   intro f hf
   have hf' : c * f * c⁻¹ ∈ burnsideJ4NP_W R := by
     apply hc
-    rw [burnsideJ4NP_mem_map_conj, burnsideJ4NP_F_eq]
+    rw [mem_map_conj_iff', burnsideJ4NP_F_eq]
     simpa [mul_assoc] using hf
   have h1 := Subgroup.mem_centralizer_iff.mp (burnsideJ4NP_R_le_centralizer_W R hr) _ hf'
   calc f * (c⁻¹ * r * c) = c⁻¹ * ((c * f * c⁻¹) * r) * c := by group

@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.HarrisLit82T1S74Coprime
 public import CFSG.Milestones.OO_odd_order_solvable
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Shared.Mathlib.GroupTheory.Index_3
 
 public noncomputable section
 
@@ -39,7 +41,7 @@ theorem card_inf_mul_card_le {H L C : Subgroup G} [Finite H] (hLH : L ≤ H)
     (hLn : ∀ h ∈ H, ∀ l ∈ L, h * l * h⁻¹ ∈ L) :
     Nat.card ↥(H ⊓ C) * Nat.card L ≤ Nat.card H * Nat.card ↥(L ⊓ C) := by
   have hB : H ⊓ C ≤ normalizer (L : Set G) := le_normalizer_of_conj_mem hLn inf_le_left
-  have h := card_sup_mul_card_inf_of_le_normalizer' hB
+  have h := GroupTheory.card_sup_mul_card_inf_of_normalizes hB
   have hinf : L ⊓ (H ⊓ C) = L ⊓ C := by
     rw [← inf_assoc, inf_of_le_left hLH]
   rw [hinf] at h
@@ -53,7 +55,7 @@ theorem card_inf_mul_card_eq {H L C : Subgroup G} (hLH : L ≤ H)
     (hLn : ∀ h ∈ H, ∀ l ∈ L, h * l * h⁻¹ ∈ L) (hcov : H ≤ L ⊔ H ⊓ C) :
     Nat.card ↥(H ⊓ C) * Nat.card L = Nat.card H * Nat.card ↥(L ⊓ C) := by
   have hB : H ⊓ C ≤ normalizer (L : Set G) := le_normalizer_of_conj_mem hLn inf_le_left
-  have h := card_sup_mul_card_inf_of_le_normalizer' hB
+  have h := GroupTheory.card_sup_mul_card_inf_of_normalizes hB
   have hinf : L ⊓ (H ⊓ C) = L ⊓ C := by
     rw [← inf_assoc, inf_of_le_left hLH]
   rw [hinf, le_antisymm (sup_le hLH inf_le_left) hcov] at h
@@ -183,7 +185,7 @@ theorem not_dvd_relIndex_of_center {S C : Subgroup G} {z : G}
   have hQ : S ⊔ zpowers g = S := by
     refine eq_of_sylow_le hSC hS hSi (sup_le hSC (zpowers_le.mpr ⟨hRGC hgR, hgz⟩))
       (hRG2.to_le (sup_le hSR (zpowers_le.mpr hgR))) le_sup_left
-  have hgS : g ∈ S := hQ ▸ mem_sup_right (mem_zpowers g)
+  have hgS : g ∈ S := hQ ▸ Subgroup.mem_sup_right (mem_zpowers g)
   have hgz' : g = z := (hZ g hgS fun y hy => hcen y (hSR hy)).resolve_left hg1
   have hRz : RG ≤ C ⊓ centralizer ({z} : Set G) := by
     intro r hr

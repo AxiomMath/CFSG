@@ -7,6 +7,10 @@ public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Sixteen67SmallE4
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Sixteen67SmallL225
 public import CFSG.GroupTheory.PCore.PrimeSetCore
 public import CFSG.GroupTheory.ThreeTranspositions.StrongSup
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -43,29 +47,14 @@ section Basic
 
 variable {Hh : Type} [Group Hh] [Finite Hh] {V₀ V H₀ : Subgroup Hh}
 
-theorem isElemAbelian_map {X Y : Type} [Group X] [Group Y] {A : Subgroup X}
-    (hA : IsElemAbelian 2 A) (f : X →* Y) : IsElemAbelian 2 (A.map f) := by
-  refine ⟨⟨⟨fun x y => ?_⟩⟩, ?_⟩
-  · obtain ⟨a, ha, hax⟩ := x.2
-    obtain ⟨b, hb, hby⟩ := y.2
-    apply Subtype.ext
-    show (x : Y) * y = y * x
-    rw [← hax, ← hby, ← map_mul, ← map_mul, comm_of_isElemAbelian hA ha hb]
-  · rintro _ ⟨a, ha, rfl⟩
-    rw [← map_pow, hA.2 a ha, map_one]
-
 theorem Loc67.card_le (hL : Loc67 Hh V₀ V H₀) : Nat.card V ≤ 64 := by
   have := hL.card_eq
   have := hL.card₀_le
   omega
 
-theorem not_three_dvd_card_pPrimeCore : ¬ 3 ∣ Nat.card (CFSG.pPrimeCore 3 Hh) := by
-  have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
-  exact (Nat.Prime.coprime_iff_not_dvd Nat.prime_three).mp CFSG.pPrimeCore_coprime_card
-
 theorem exists_socle67 (hL : Loc67 Hh V₀ V H₀) (hTI : K67ThreeIndex) :
     ∃ J : Subgroup (Hh ⧸ CFSG.pPrimeCore 3 Hh), IsSocle67 J := by
-  have hK := not_three_dvd_card_pPrimeCore (Hh := Hh)
+  have hK := UCK.UC46.not_dvd_card_pPrimeCore_three (Hh := Hh)
   have hQO := CFSG.pPrimeCore_quotient_eq_bot (G := Hh) Nat.prime_three
   have hQr : CFSG.Open.pRank 3 (⊤ : Subgroup (Hh ⧸ CFSG.pPrimeCore 3 Hh)) ≤ 1 :=
     (pRank_quotient_le (CFSG.pPrimeCore 3 Hh) hK).trans hL.rank
@@ -92,77 +81,6 @@ theorem card_le_two_or_four_le {A : Subgroup Hh} (hA : IsElemAbelian 2 A) :
   · right
     calc 4 = 2 ^ 2 := by norm_num
       _ ≤ 2 ^ (n + 2) := Nat.pow_le_pow_right (by norm_num) (by omega)
-
-theorem pCore_two_le_pPrimeCore_three : CFSG.pCore 2 Hh ≤ CFSG.pPrimeCore 3 Hh := by
-  refine le_sSup ⟨CFSG.pCore_normal, ?_⟩
-  obtain ⟨n, hn⟩ := IsPGroup.iff_card.1 (CFSG.pCore_isPGroup (p := 2) (G := Hh))
-  rw [hn]
-  exact Nat.Coprime.pow_right n (by norm_num)
-
-omit [Finite Hh] in
-theorem le_pCore_two_of_normal {W : Subgroup Hh} (hW : W.Normal) (hp : IsPGroup 2 W) :
-    W ≤ CFSG.pCore 2 Hh :=
-  le_sSup ⟨hW, hp⟩
-
-theorem mem_normalizer_map {X Y : Type} [Group X] [Group Y] (f : X →* Y) {A : Subgroup X} {h : X}
-    (hh : h ∈ normalizer (A : Set X)) : f h ∈ normalizer ((A.map f : Subgroup Y) : Set Y) := by
-  have hh1 := Subgroup.mem_normalizer_iff.1 hh
-  have hh2 := Subgroup.mem_normalizer_iff''.1 hh
-  refine Subgroup.mem_normalizer_iff.2 fun n => ?_
-  constructor
-  · intro hn
-    obtain ⟨a, ha, rfl⟩ := Subgroup.mem_map.1 hn
-    exact ⟨h * a * h⁻¹, (hh1 a).1 ha, by simp⟩
-  · intro hn
-    obtain ⟨a, ha, hfa⟩ := Subgroup.mem_map.1 hn
-    refine ⟨h⁻¹ * a * h, (hh2 a).1 ha, ?_⟩
-    rw [map_mul, map_mul, map_inv, hfa]
-    group
-
-omit [Finite Hh] in
-theorem mem_normalizer_inf {A B : Subgroup Hh} {n : Hh} (hA : n ∈ normalizer (A : Set Hh))
-    (hB : n ∈ normalizer (B : Set Hh)) : n ∈ normalizer ((A ⊓ B : Subgroup Hh) : Set Hh) := by
-  have hA1 := Subgroup.mem_normalizer_iff.1 hA
-  have hB1 := Subgroup.mem_normalizer_iff.1 hB
-  refine Subgroup.mem_normalizer_iff.2 fun x => ?_
-  simp only [Subgroup.mem_inf] at hA1 hB1 ⊢
-  exact and_congr (hA1 x) (hB1 x)
-
-omit [Finite Hh] in
-theorem mem_normalizer_centralizer_singleton {c h : Hh}
-    (hh : h ∈ normalizer ((Subgroup.zpowers c : Subgroup Hh) : Set Hh)) :
-    h ∈ normalizer ((centralizer ({c} : Set Hh) : Subgroup Hh) : Set Hh) := by
-  have h1 : h * c * h⁻¹ ∈ Subgroup.zpowers c :=
-    (Subgroup.mem_normalizer_iff.1 hh c).1 (Subgroup.mem_zpowers c)
-  have h2 : h⁻¹ * c * h ∈ Subgroup.zpowers c :=
-    (Subgroup.mem_normalizer_iff''.1 hh c).1 (Subgroup.mem_zpowers c)
-  obtain ⟨k, hk⟩ := Subgroup.mem_zpowers_iff.1 h1
-  obtain ⟨m, hm⟩ := Subgroup.mem_zpowers_iff.1 h2
-  refine Subgroup.mem_normalizer_iff.2 fun x => ?_
-  simp only [Subgroup.mem_centralizer_singleton_iff]
-  constructor
-  · intro hx
-    have hxm : x * c ^ m = c ^ m * x := (show Commute x c from hx).zpow_right m
-    have hc' : h * c ^ m * h⁻¹ = c := by rw [hm]; group
-    calc h * x * h⁻¹ * c = h * x * h⁻¹ * (h * c ^ m * h⁻¹) := by rw [hc']
-      _ = h * (x * c ^ m) * h⁻¹ := by group
-      _ = h * (c ^ m * x) * h⁻¹ := by rw [hxm]
-      _ = (h * c ^ m * h⁻¹) * (h * x * h⁻¹) := by group
-      _ = c * (h * x * h⁻¹) := by rw [hc']
-  · intro hy
-    have hym : (h * x * h⁻¹) * c ^ k = c ^ k * (h * x * h⁻¹) :=
-      (show Commute (h * x * h⁻¹) c from hy).zpow_right k
-    have hc' : h⁻¹ * c ^ k * h = c := by rw [hk]; group
-    calc x * c = h⁻¹ * ((h * x * h⁻¹) * c ^ k) * h := by rw [hk]; group
-      _ = h⁻¹ * (c ^ k * (h * x * h⁻¹)) * h := by rw [hym]
-      _ = (h⁻¹ * c ^ k * h) * x := by group
-      _ = c * x := by rw [hc']
-
-theorem comm_of_commutator_eq_one {X : Type} [Group X] {a b : X} (h : a * b * a⁻¹ * b⁻¹ = 1) :
-    b * a = a * b := by
-  have h1 : a * b * a⁻¹ = b := mul_inv_eq_one.1 h
-  have h2 : a * b = b * a := (mul_inv_eq_iff_eq_mul.1 h1)
-  exact h2.symm
 
 theorem no_small_commutator_13 (hL : Loc67 Hh V₀ V H₀)
     {J : Subgroup (Hh ⧸ CFSG.pPrimeCore 3 Hh)} (hLie : CFSG.Blueprint.LieModel ↥J .PSL 2 5 2)
@@ -239,7 +157,7 @@ theorem no_small_commutator_13 (hL : Loc67 Hh V₀ V H₀)
     exact (Subgroup.zpowers_le.2 hab_mem) hyx
   have hyR : y ∈ CFSG.pCore 2 Hh :=
     mem_of_small_commutator_13 (CFSG.pCore 2 Hh) hRp hL.charTwo
-      (fun W hW hp => le_pCore_two_of_normal hW hp) u (x * u * x⁻¹) (V ⊓ CFSG.pCore 2 Hh) Eb
+      (fun W hW hp => Quasithin.Stellmacher.PU.L3YC.le_pCore_two' hW hp) u (x * u * x⁻¹) (V ⊓ CFSG.pCore 2 Hh) Eb
       inf_le_right hEbR hEa5 hEb5 hcomm hEbc y hy hy13
   exact hyK (hRK hyR)
 
@@ -268,7 +186,7 @@ theorem coreA (hL : Loc67 Hh V₀ V H₀) (hBP : K67BPrimeOne) (hTI : K67ThreeIn
     have h1 : QuotientGroup.mk' (CFSG.pPrimeCore 3 Hh) (c * v * c⁻¹ * v⁻¹) = 1 :=
       (QuotientGroup.eq_one_iff _).2 (hcK v hv)
     rw [map_mul, map_mul, map_mul, map_inv, map_inv] at h1
-    exact comm_of_commutator_eq_one h1
+    exact k4_comm_of_comm_one h1
   have hAN : ∀ t ∈ J ⊓ centralizer ({QuotientGroup.mk' (CFSG.pPrimeCore 3 Hh) c} :
       Set (Hh ⧸ CFSG.pPrimeCore 3 Hh)),
       t ∈ normalizer ((V.map (QuotientGroup.mk' (CFSG.pPrimeCore 3 Hh)) : Subgroup _) :
@@ -283,7 +201,7 @@ theorem coreA (hL : Loc67 Hh V₀ V H₀) (hBP : K67BPrimeOne) (hTI : K67ThreeIn
         rw [Subgroup.zpowers_eq_closure, Subgroup.centralizer_closure]
       exact Subgroup.centralizer_le_normalizer _ (by rw [h0]; exact (Subgroup.mem_inf.1 ht).2)
     obtain ⟨h, hhH, -, rfl⟩ := exists_lift_normalizer_zpowers hL.strong hcH hc3 htz
-    exact mem_normalizer_map _ (hL.le_normalizer hhH)
+    exact ka_map_mem_normalizer _ (hL.le_normalizer hhH)
   rw [relIndex_eq_card_map]
   rcases card_le_two_or_four_le hAe with h2 | h4
   · exact h2
@@ -310,7 +228,7 @@ theorem coreB (hL : Loc67 Hh V₀ V H₀) (hIII : K67CaseIII) (hTI : K67ThreeInd
     orderOf_mk_pPrimeCore hc3
   have hxJ : QuotientGroup.mk' (CFSG.pPrimeCore 3 Hh) c ∈ J :=
     mem_of_pow_eq_one_of_not_dvd_index J hJ.not_dvd_index (by rw [← map_pow, hc3', map_one])
-  have hV₀e : IsElemAbelian 2 V₀ := isElemAbelian_of_le hL.elemAbelian hL.le
+  have hV₀e : IsElemAbelian 2 V₀ := RankThreeTheoremC.a7r_isElemAbelian_of_le hL.elemAbelian hL.le
   have hn : c ∈ normalizer (V₀ : Set Hh) := hL.le_normalizer₀ hcH
   obtain ⟨h4, hfix⟩ : Nat.card V₀ = 4 ∧ V₀ ⊓ centralizer ({c} : Set Hh) = ⊥ := by
     rcases centralizes_or_fixedPointFree hV₀e hL.card₀_le hc3 hn with hcen | h
@@ -358,7 +276,7 @@ theorem coreB (hL : Loc67 Hh V₀ V H₀) (hIII : K67CaseIII) (hTI : K67ThreeInd
         ⟨V₀.mul_mem ((Subgroup.mem_normalizer_iff.1 hn w).1 hw) (V₀.inv_mem hw),
           (QuotientGroup.eq_one_iff _).1 h1⟩
     rw [hV₀K', Subgroup.mem_bot] at h2
-    have h3 : c * w = w * c := comm_of_commutator_eq_one (a := c) (b := w) h2 |>.symm
+    have h3 : c * w = w * c := k4_comm_of_comm_one (a := c) (b := w) h2 |>.symm
     have h4' : w ∈ V₀ ⊓ centralizer ({c} : Set Hh) :=
       Subgroup.mem_inf.2 ⟨hw, Subgroup.mem_centralizer_singleton_iff.2 h3.symm⟩
     rw [hfix, Subgroup.mem_bot] at h4'
@@ -366,7 +284,7 @@ theorem coreB (hL : Loc67 Hh V₀ V H₀) (hIII : K67CaseIII) (hTI : K67ThreeInd
     exact Subgroup.one_mem _
   have hWe : IsElemAbelian 2 ((V ⊓ centralizer ({c} : Set Hh)).map
       (QuotientGroup.mk' (CFSG.pPrimeCore 3 Hh))) :=
-    isElemAbelian_map (isElemAbelian_of_le hL.elemAbelian inf_le_left) _
+    isElemAbelian_map (RankThreeTheoremC.a7r_isElemAbelian_of_le hL.elemAbelian inf_le_left) _
   have hWne : (V ⊓ centralizer ({c} : Set Hh)).map (QuotientGroup.mk' (CFSG.pPrimeCore 3 Hh)) ≠
       ⊥ := by
     intro h
@@ -389,15 +307,15 @@ theorem coreB (hL : Loc67 Hh V₀ V H₀) (hIII : K67CaseIII) (hTI : K67ThreeInd
     rw [Subgroup.mem_centralizer_iff]
     intro e he
     obtain ⟨w, hw, rfl⟩ := Subgroup.mem_map.1 he
-    rw [← map_mul, ← map_mul, comm_of_isElemAbelian hL.elemAbelian (hL.le hw)
+    rw [← map_mul, ← map_mul, ClassicalInvolution.Generic.DeltaClosure.comm_of_mem_elemAbelian hL.elemAbelian (hL.le hw)
       (Subgroup.mem_inf.1 hv).1]
   refine hIII _ J hJ.normal hJ.isKGroup hJ.simple hJ.nonab hJ.rank hJ.centralizer_eq
     hJ.not_dvd_index _ hxJ hx3 _ hE hEcard hEJ hEfix _ hWe hWne hWx hWE ?_
   intro n hn'
   obtain ⟨h, hhH, hhN, rfl⟩ := exists_lift_normalizer_zpowers hL.strong hcH hc3 hn'
-  exact ⟨mem_normalizer_map _ (hL.le_normalizer₀ hhH),
-    mem_normalizer_map _ (mem_normalizer_inf (hL.le_normalizer hhH)
-      (mem_normalizer_centralizer_singleton hhN))⟩
+  exact ⟨ka_map_mem_normalizer _ (hL.le_normalizer₀ hhH),
+    ka_map_mem_normalizer _ (WeakClosure81.seven_twelve_root_mem_normalizer_inf (hL.le_normalizer hhH)
+      (mem_normalizer_centralizer_of_mem_normalizer_zpowers hhN))⟩
 
 theorem coreBot (hL : Loc67 Hh V₀ V H₀) (h0 : V₀ = ⊥) (hBP : K67BPrimeOne)
     (hTI : K67ThreeIndex) : (CFSG.pPrimeCore 3 Hh).relIndex V ≤ 2 := by

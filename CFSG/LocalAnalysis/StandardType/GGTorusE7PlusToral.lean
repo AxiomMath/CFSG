@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.StandardType.GGTorusE7Lang
 public import CFSG.LocalAnalysis.StandardType.GGLieCoreToralInd
 public import CFSG.LocalAnalysis.StandardType.GGExcElemToralLangStep
 public import CFSG.HardMathSupport.Timmesfeld.CrossChar.ExcInnerTwE7Model
+import CFSG.Mathlib.FieldTheory.Finite.GaloisField
 
 public noncomputable section
 
@@ -47,7 +48,7 @@ theorem exists_langTorus_E7_plus {K : Type} [Field K] [Finite K] [CharP K 2] {p 
     rintro ⟨y, ⟨x, hx, rfl⟩⟩
     exact ⟨⟨x, hx⟩, rfl⟩
   let : Finite A := Finite.of_surjective _ hsur
-  have halg := isAlgebraic_zmod_algebraicClosure_of_finite K 2
+  have halg := OddE6AllInvolution.isAlgebraic_zmod_algebraicClosure K 2
   obtain ⟨g, hg, hgt⟩ := LieCore.isToralSubgroup_of_nonTorsion hp hp2 (fun _ => hp3)
     (by intro h; cases h) (Ne.symm hp2) halg hA (inferInstance : Finite A) hAe
   have htor : ∀ x : E, g⁻¹ * φ (x : adjointGroup .E7 K) * g ∈ torusGroup .E7 L :=
@@ -89,7 +90,7 @@ theorem exists_langTorus_E7_plus {K : Type} [Field K] [Finite K] [CharP K 2] {p 
       change iterateFrobenius L 2 f (ι t) = ι t
       rw [iterateFrobenius_def, ← map_pow, ← hKf]
       exact congrArg ι (FiniteField.pow_card t)
-    rw [entrywiseFrobGL, CFSG.LieType.Chevalley.units_map_entrywiseHom_eq_baseChangeGL,
+    rw [entrywiseFrobGL, HardMathSupport.Curtis.NaturalModuleCensus.ExcCross.entrywise_eq_baseChangeGL,
       CFSG.LieType.Chevalley.baseChangeGL_baseChangeGL, hcomp]
   have hgx : ∀ x : E, g * rootDiagUnit .E7 (a x) * g⁻¹ = φ (x : adjointGroup .E7 K) := by
     intro x

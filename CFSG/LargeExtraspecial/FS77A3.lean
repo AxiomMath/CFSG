@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LargeExtraspecial.FS77A1
+import CFSG.Mathlib.Algebra.Group.Basic
 
 public section
 
@@ -86,12 +87,6 @@ theorem IsCycle.conj_az {w : G} (hw : D.IsCycle w) : w * (D.a * S.z) * w⁻¹ = 
   have : w * (D.a * S.z) * w⁻¹ = (w * D.a * w⁻¹) * (w * S.z * w⁻¹) := by group
   rw [this, hw.1, hw.2, ← mul_assoc, ← S.z_comm (D.a_mem_M), D.a_mul_z_mul_z]
 
-omit [Finite G] in
-theorem conj_pow_succ (w x : G) (n : ℕ) :
-    w ^ (n + 1) * x * (w ^ (n + 1))⁻¹ = w * (w ^ n * x * (w ^ n)⁻¹) * w⁻¹ := by
-  rw [pow_succ']
-  group
-
 theorem IsCycle.pow {w : G} (hw : D.IsCycle w) (n : ℕ) :
     (n % 3 = 0 → w ^ n * S.z * (w ^ n)⁻¹ = S.z ∧ w ^ n * D.a * (w ^ n)⁻¹ = D.a) ∧
     (n % 3 = 1 → w ^ n * S.z * (w ^ n)⁻¹ = D.a * S.z ∧ w ^ n * D.a * (w ^ n)⁻¹ = S.z) ∧
@@ -99,7 +94,7 @@ theorem IsCycle.pow {w : G} (hw : D.IsCycle w) (n : ℕ) :
   induction n with
   | zero => simp
   | succ n ih =>
-    rw [conj_pow_succ, conj_pow_succ]
+    rw [conj_pow_succ', conj_pow_succ']
     rcases (show n % 3 = 0 ∨ n % 3 = 1 ∨ n % 3 = 2 by omega) with h | h | h
     · obtain ⟨h1, h2⟩ := ih.1 h
       have h' : (n + 1) % 3 = 1 := by omega

@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Lin2.InS2C3
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Cyclic.Subgroup
 
 public section
 
@@ -10,26 +12,6 @@ open CFSG.Open CFSG.Quasithin CFSG.QuasithinUnique
 
 variable {G : Type} [Group G] [Finite G] {T M H S L D : Subgroup G} {n : ℕ} {t : G}
   {M₀ : Subgroup G} {x₀ : G} {q : ℕ} {W : Subgroup G}
-
-omit [Finite G] in
-theorem commute_sup_of_comm {A B : Subgroup G} (hA : ∀ a ∈ A, ∀ a' ∈ A, a * a' = a' * a)
-    (hB : ∀ b ∈ B, ∀ b' ∈ B, b * b' = b' * b) (hAB : ∀ a ∈ A, ∀ b ∈ B, a * b = b * a) :
-    ∀ x ∈ A ⊔ B, ∀ y ∈ A ⊔ B, x * y = y * x := by
-  have hN : B ≤ Subgroup.normalizer (A : Set G) := le_normalizer_of_commute hAB
-  intro x hx y hy
-  obtain ⟨a, ha, b, hb, rfl⟩ := (mem_sup_iff_of_le_normalizer hN).1 hx
-  obtain ⟨a', ha', b', hb', rfl⟩ := (mem_sup_iff_of_le_normalizer hN).1 hy
-  have e1 : a * a' = a' * a := hA a ha a' ha'
-  have e2 : b * b' = b' * b := hB b hb b' hb'
-  have e3 : a * b' = b' * a := hAB a ha b' hb'
-  have e4 : a' * b = b * a' := hAB a' ha' b hb
-  calc a * b * (a' * b') = a * (b * a') * b' := by group
-    _ = a * (a' * b) * b' := by rw [e4]
-    _ = (a * a') * (b * b') := by group
-    _ = (a' * a) * (b' * b) := by rw [e1, e2]
-    _ = a' * (a * b') * b := by group
-    _ = a' * (b' * a) * b := by rw [e3]
-    _ = a' * b' * (a * b) := by group
 
 omit [Finite G] in
 theorem conjR_inj_right {X Y : Subgroup G} {b : G} (h : conjR X b = conjR Y b) : X = Y := by
@@ -121,8 +103,8 @@ theorem D_inf_L_eq {D₁ D₂ : Subgroup G} (h₁ : D₁ ≤ L) (h₂ : D₂ ≤
   · rintro d ⟨hd, hdL⟩
     rw [hD] at hd
     have hN : D₂ ≤ Subgroup.normalizer (D₁ : Set G) :=
-      le_normalizer_of_commute fun a ha b hb => B.comm_elem a (h₁ ha) b (h₂ hb)
-    obtain ⟨d₁, hd₁, d₂, hd₂, rfl⟩ := (mem_sup_iff_of_le_normalizer hN).1 hd
+      le_normalizer_of_elementwise_commute fun a ha b hb => B.comm_elem a (h₁ ha) b (h₂ hb)
+    obtain ⟨d₁, hd₁, d₂, hd₂, rfl⟩ := (SignalizerFunctorTheorem.McBride.Near.mem_sup_iff_mul_of_le_normalizer' hN).1 hd
     have hd₂L : d₂ ∈ L := by
       have := L.mul_mem (L.inv_mem (h₁ hd₁)) hdL
       simpa using this
@@ -138,8 +120,8 @@ theorem D_inf_L₂_eq {D₁ D₂ : Subgroup G} (h₁ : D₁ ≤ L) (h₂ : D₂ 
   · rintro d ⟨hd, hdL⟩
     rw [hD] at hd
     have hN : D₁ ≤ Subgroup.normalizer (D₂ : Set G) :=
-      le_normalizer_of_commute fun a ha b hb => (B.comm_elem b (h₁ hb) a (h₂ ha)).symm
-    obtain ⟨d₂, hd₂, d₁, hd₁, rfl⟩ := (mem_sup_iff_of_le_normalizer hN).1 (sup_comm D₁ D₂ ▸ hd)
+      le_normalizer_of_elementwise_commute fun a ha b hb => (B.comm_elem b (h₁ hb) a (h₂ ha)).symm
+    obtain ⟨d₂, hd₂, d₁, hd₁, rfl⟩ := (SignalizerFunctorTheorem.McBride.Near.mem_sup_iff_mul_of_le_normalizer' hN).1 (sup_comm D₁ D₂ ▸ hd)
     have hd₁L : d₁ ∈ conjR L t := by
       have := (conjR L t).mul_mem ((conjR L t).inv_mem (h₂ hd₂)) hdL
       simpa using this

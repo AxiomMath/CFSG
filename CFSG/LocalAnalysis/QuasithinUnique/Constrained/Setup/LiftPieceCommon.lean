@@ -4,6 +4,10 @@ public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.CampbellNatCo
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.WreathShortMap
 public import CFSG.Adapters.ProjectiveSpecialLinear
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.LiftDefs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Ker
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Shared.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -17,33 +21,7 @@ section Transport
 
 variable {H G : Type*} [Group H] [Group G] (f : H →* G) (hf : Function.Injective f)
 
-omit [Group G] in
-theorem ker_comp_symm' {A B T : Type*} [Group A] [Group B] [Group T] (ε : A ≃* B) (g : A →* T) :
-    (g.comp ε.symm.toMonoidHom).ker = g.ker.map ε.toMonoidHom := by
-  ext y
-  constructor
-  · intro hy
-    exact ⟨ε.symm y, hy, ε.apply_symm_apply y⟩
-  · rintro ⟨x, hx, rfl⟩
-    change g (ε.symm (ε x)) = 1
-    rw [ε.symm_apply_apply]
-    exact hx
-
 include hf
-
-theorem map_subgroupOf_of_coe' {X : Subgroup H} {X' : Subgroup G} (e : X ≃* X')
-    (he : ∀ x : X, (e x : G) = f x) (L : Subgroup H) :
-    (L.subgroupOf X).map e.toMonoidHom = (L.map f).subgroupOf X' := by
-  ext y
-  rw [Subgroup.mem_map, Subgroup.mem_subgroupOf, Subgroup.mem_map]
-  constructor
-  · rintro ⟨x, hx, rfl⟩
-    exact ⟨x, Subgroup.mem_subgroupOf.mp hx, (he x).symm⟩
-  · rintro ⟨g, hg, hgy⟩
-    refine ⟨e.symm y, Subgroup.mem_subgroupOf.mpr ?_, e.apply_symm_apply y⟩
-    have h1 : f (e.symm y : H) = (y : G) := by rw [← he, e.apply_symm_apply]
-    rw [hf (h1.trans hgy.symm)]
-    exact hg
 
 theorem exists_blockU_mulEquiv' (L : Subgroup H) :
     ∃ e : blockU L ≃* blockU (L.map f), ∀ u : blockU L, (e u : G) = f u :=
@@ -66,8 +44,8 @@ theorem exists_typeWitness_map' {L : Subgroup H} {T M : Type*} [Group T] [Group 
   set ε := L.equivMapOfInjective f hf
   refine ⟨α.comp ε.symm.toMonoidHom, hαs.comp ε.symm.surjective, ?_,
     β.comp e.symm.toMonoidHom, hβs.comp e.symm.surjective, ?_, fun ℓ u v huv => ?_⟩
-  · rw [ker_comp_symm', hαk, CFSG.pCore_map_iso]
-  · rw [ker_comp_symm', hβk, map_subgroupOf_of_coe' f hf e he, blockZ_map_injective f hf]
+  · rw [ker_comp_symm, hαk, CFSG.pCore_map_iso]
+  · rw [ker_comp_symm, hβk, map_subgroupOf_of_coe_of_injective f hf e he, blockZ_map_injective f hf]
   · have hv : f (e.symm v : H) = v := by rw [← he, e.apply_symm_apply]
     have hu : f (e.symm u : H) = u := by rw [← he, e.apply_symm_apply]
     have hl : f (ε.symm ℓ : H) = ℓ := by
@@ -116,32 +94,27 @@ theorem modComm_autOn {B V : Subgroup G} (hB : B ≤ Subgroup.normalizer (V : Se
   ext g
   constructor
   · rintro ⟨a, ha, v, rfl⟩
-    obtain ⟨g', hg'B, rfl⟩ := mem_autOn_iff.1 ha
+    obtain ⟨g', hg'B, rfl⟩ := CGT.PushingUpLit.BHS.mem_autOn_iff.1 ha
     refine ⟨g', hg'B, v, v.2, ?_⟩
-    rw [coe_conjAct_apply]
+    rw [Quasithin.F95gens_conjAct_apply]
     simp only [commutatorElement_def]
   · rintro ⟨g₁, hg₁, g₂, hg₂, rfl⟩
-    refine ⟨conjAct V ⟨g₁, hB hg₁⟩, mem_autOn_iff.2 ⟨⟨g₁, hB hg₁⟩, hg₁, rfl⟩, ⟨g₂, hg₂⟩, ?_⟩
-    rw [coe_conjAct_apply]
+    refine ⟨conjAct V ⟨g₁, hB hg₁⟩, CGT.PushingUpLit.BHS.mem_autOn_iff.2 ⟨⟨g₁, hB hg₁⟩, hg₁, rfl⟩, ⟨g₂, hg₂⟩, ?_⟩
+    rw [Quasithin.F95gens_conjAct_apply]
     simp only [commutatorElement_def]
-
-theorem commutator_le_of_normalizes {B V : Subgroup G} (hB : B ≤ Subgroup.normalizer (V : Set G)) :
-    ⁅B, V⁆ ≤ V := by
-  rw [Subgroup.commutator_comm]
-  exact Campbell.commutator_le_left_of_normalizes hB
 
 theorem commutator_commutator_eq {B V : Subgroup G} (hB : B ≤ Subgroup.normalizer (V : Set G))
     (hV : ∀ a ∈ V, ∀ b ∈ V, a * b = b * a) (hperf : ⁅autOn B V, autOn B V⁆ = autOn B V) :
     ⁅B, ⁅B, V⁆⁆ = ⁅B, V⁆ := by
   set N : Subgroup G := ⁅B, ⁅B, V⁆⁆ with hN
-  have hBV : ⁅B, V⁆ ≤ V := commutator_le_of_normalizes hB
+  have hBV : ⁅B, V⁆ ≤ V := commutator_le_right_of_le_normalizer hB
   have hnormBV : B ≤ Subgroup.normalizer ((⁅B, V⁆ : Subgroup G) : Set G) :=
-    le_normalizer_commutator_left B V
+    Subgroup.normalizer_commutator_ge_left B V
   have hNle : N ≤ ⁅B, V⁆ := by
     rw [hN, Subgroup.commutator_comm]
-    exact Campbell.commutator_le_left_of_normalizes hnormBV
+    exact comm_le_of_le_normalizer hnormBV
   have hNB : ∀ b ∈ B, ∀ n ∈ N, b * n * b⁻¹ ∈ N := fun b hb n hn =>
-    (Subgroup.mem_normalizer_iff.mp (le_normalizer_commutator_left B (⁅B, V⁆ : Subgroup G) hb) n).mp hn
+    (Subgroup.mem_normalizer_iff.mp (Subgroup.normalizer_commutator_ge_left B (⁅B, V⁆ : Subgroup G) hb) n).mp hn
   have hNV : ∀ v ∈ V, ∀ n ∈ N, v * n * v⁻¹ = n := by
     intro v hv n hn
     rw [hV v hv n (hBV (hNle hn)), mul_inv_cancel_right]
@@ -246,7 +219,7 @@ theorem natural_chi0_block_ext (h : IsNatQuotSetting R M V ρ φ)
   have hmem := h.rho_mem_baumannOvergroup hJ
   have hLG : L ≤ Gb := le_sup_left
   have hVG : V ≤ Gb := by rw [hGb]; exact le_top
-  have hQmap : blockQ Gb = (CFSG.pCore 2 ↥Gb).map Gb.subtype := blockQ_eq_map Gb
+  have hQmap : blockQ Gb = (CFSG.pCore 2 ↥Gb).map Gb.subtype := HardMathSupport.Curtis.Proving.blockQ_eq_map Gb
   have hKodd' : (Kodd ↥Gb).map Gb.subtype = L := hKodd
   have hUmap : (⁅blockQ Gb, L⁆ : Subgroup H) = (⁅CFSG.pCore 2 ↥Gb, Kodd ↥Gb⁆).map Gb.subtype := by
     rw [hQmap, ← hKodd', Subgroup.map_commutator]

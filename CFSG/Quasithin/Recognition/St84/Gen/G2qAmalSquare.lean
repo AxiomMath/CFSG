@@ -23,11 +23,6 @@ private theorem G2q.squareMap_radMat_twist [CharP F 2] (A : SL(2, F)) (β : Fin 
   ext i; fin_cases i <;>
     simp [Matrix.mulVec, dotProduct, Fin.sum_univ_two, CharTwo.add_sq, mul_pow]
 
-private theorem G2q.squareMap_radMat_axis (A : SL(2, F)) (x : F) :
-    (sp4RadMat A).mulVec ![x, 0, 0] = ![x, 0, 0] := by
-  rw [sp4RadMat_mulVec]
-  simp
-
 end Matrices
 
 section Equivariance

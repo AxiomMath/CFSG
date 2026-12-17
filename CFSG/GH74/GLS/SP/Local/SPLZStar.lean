@@ -6,29 +6,6 @@ public section
 
 namespace CFSG.GH74.GLS.SP.Local
 
-theorem zstar_odd_card_oddCore {C : Type*} [Group C] [Finite C] :
-    Odd (Nat.card (CFSG.oddCore C)) := by
-  have hle : CFSG.oddCore C ≤ CFSG.pPrimeCore 2 C :=
-    sSup_le fun N hN => le_sSup ⟨hN.1, Nat.coprime_two_left.mpr hN.2⟩
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  exact Nat.coprime_two_left.mp
-    (Nat.Coprime.of_dvd_right (Subgroup.card_dvd_of_le hle)
-      (CFSG.pPrimeCore_coprime_card (p := 2) (G := C)))
-
-theorem zstar_odd_card_sup {C : Type*} [Group C] (K L : Subgroup C) [K.Normal]
-    (hK : Odd (Nat.card K)) (hL : Odd (Nat.card L)) :
-    Odd (Nat.card (K ⊔ L : Subgroup C)) := by
-  have hindexOdd : Odd (K.relIndex (K ⊔ L)) := by
-    rw [Subgroup.relIndex_sup_left]
-    exact hL.of_dvd_nat (K.relIndex_dvd_card L)
-  have hwithin : Nat.card (K.subgroupOf (K ⊔ L)) = Nat.card K :=
-    Nat.card_congr (Subgroup.subgroupOfEquivOfLe (le_sup_left : K ≤ K ⊔ L)).toEquiv
-  have hproduct := (K.subgroupOf (K ⊔ L)).index_mul_card
-  have hindex : (K.subgroupOf (K ⊔ L)).index = K.relIndex (K ⊔ L) := rfl
-  rw [hindex, hwithin] at hproduct
-  rw [← hproduct]
-  exact hindexOdd.mul hK
-
 theorem zstar_decomposition {C : Type} [Group C] [Finite C] (T N : Subgroup C) (t : C)
     (hT2 : IsPGroup 2 ↥T)
     (hmax : ∀ S : Subgroup C, IsPGroup 2 ↥S → T ≤ S → S = T)
@@ -114,7 +91,7 @@ theorem sylow2_of_isolated {G : Type} [Group G] [Finite G] (C₀ T₀ : Subgroup
     refine le_antisymm (fun x hx => ?_) hTS
     have hx' : (⟨x, hx⟩ : S) ∈ T₀.subgroupOf S := by rw [h]; exact Subgroup.mem_top _
     exact hx'
-  obtain ⟨n, hn, hnH⟩ := IsConcreteLE.exists_of_lt
+  obtain ⟨n, hn, hnH⟩ := exists_mem_notMem_of_lt
     (Group.normalizerCondition_of_isNilpotent (T₀.subgroupOf S) hlt)
   have htS : (⟨t, hTS htT⟩ : S) ∈ T₀.subgroupOf S := htT
   have hs : (n : G) * t * (n : G)⁻¹ ∈ T₀ := (Subgroup.mem_normalizer_iff.mp hn _).mp htS

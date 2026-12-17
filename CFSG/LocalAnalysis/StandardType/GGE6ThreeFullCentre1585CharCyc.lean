@@ -15,11 +15,6 @@ open CFSG.LieType.AlgebraicGroups
 open CFSG.LocalAnalysis.ComponentInitial
 open CFSG.LocalAnalysis.ComponentInitial.FourGroupChevalley
 
-private theorem ltrv4a_rootChar_neg {K : Type} [Field K] {τ : Tag}
-    (a : Fin τ.rank → Kˣ) (v : Fin τ.rank → ℤ) :
-    rootChar a (-v) = (rootChar a v)⁻¹ := by
-  rw [eq_inv_iff_mul_eq_one, ← rootChar_add, neg_add_cancel, rootChar_zero]
-
 private theorem ltrv4a_rootChar_nsmul {K : Type} [Field K] {τ : Tag}
     (a : Fin τ.rank → Kˣ) (n : ℕ) (v : Fin τ.rank → ℤ) :
     rootChar a (n • v) = rootChar a v ^ n := by
@@ -37,17 +32,7 @@ private theorem ltrv4a_rootChar_zsmul {K : Type} [Field K] {τ : Tag}
       have hcast : (↑n + 1 : ℤ) = (↑(n + 1) : ℤ) := by push_cast; ring
       have hz : (Int.negSucc n) • v = -((n + 1 : ℕ) • v) := by
         rw [Int.negSucc_eq, neg_zsmul, hcast, natCast_zsmul]
-      rw [hz, ltrv4a_rootChar_neg, ltrv4a_rootChar_nsmul, zpow_negSucc]
-
-private theorem ltrv4a_rootChar_mul {K : Type} [Field K] {τ : Tag}
-    (a b : Fin τ.rank → Kˣ) (v : Fin τ.rank → ℤ) :
-    rootChar (a * b) v = rootChar a v * rootChar b v := by
-  simp only [rootChar, Pi.mul_apply, mul_zpow, Finset.prod_mul_distrib]
-
-private theorem ltrv4a_rootChar_inv {K : Type} [Field K] {τ : Tag}
-    (a : Fin τ.rank → Kˣ) (v : Fin τ.rank → ℤ) :
-    rootChar a⁻¹ v = (rootChar a v)⁻¹ := by
-  simp only [rootChar, Pi.inv_apply, inv_zpow', zpow_neg, Finset.prod_inv_distrib]
+      rw [hz, ClassicalInvolution.ModelFacts.twistedE6_rootChar_neg, ltrv4a_rootChar_nsmul, zpow_negSucc]
 
 private theorem ltrv4a_eq_one_of_rootChar_eval_eq_one {τ : Tag} {Omega : Type} [Field Omega]
     (N : Submodule ℤ (Fin τ.rank → ℤ))
@@ -109,14 +94,14 @@ theorem isCyclic_charKilled_of_isAddCyclic {τ : Tag} {Omega : Type} [Field Omeg
       map_mul' := by
         intro a b
         apply Subtype.ext
-        simpa using ltrv4a_rootChar_mul a.1 b.1 v₀ }
+        simpa using LieType.SeitzGeneration.ExcHigh.rootChar_mul_apply a.1 b.1 v₀ }
   refine isCyclic_of_injective ψ ?_
   intro a b hab
   have hab' : rootChar a.1 v₀ = rootChar b.1 v₀ :=
     congrArg (fun x : rootsOfUnity m Omega => (x : Omegaˣ)) hab
   have hroot : rootChar (a * b⁻¹).1 v₀ = 1 := by
     have hcoe : (a * b⁻¹).1 = a.1 * b.1⁻¹ := rfl
-    rw [hcoe, ltrv4a_rootChar_mul, ltrv4a_rootChar_inv, hab', mul_inv_cancel]
+    rw [hcoe, LieType.SeitzGeneration.ExcHigh.rootChar_mul_apply, RankThree.Chevalley.rootChar_inv_tuple, hab', mul_inv_cancel]
   have hc : a * b⁻¹ = 1 :=
     ltrv4a_eq_one_of_rootChar_eval_eq_one N v₀ g hg hv₀ (a * b⁻¹) hroot
   exact mul_inv_eq_one.mp hc

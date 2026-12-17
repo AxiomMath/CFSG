@@ -87,7 +87,7 @@ theorem chain_octad22 {τ : S24} (hτ : τ ∈ AutPerm) {Γ : Subgroup S24}
     exact ⟨⟨τ⁻¹ * (γ : S24) * τ, hγ γ⟩, rfl⟩
   obtain ⟨g, l, hind, hl4, hoff, hch⟩ := chain_shape22 e hAR hA2 hA1 hF
   have hcard : Nat.card ↥A = 16 := by
-    rw [card_of_chainSub hch (chainAut22_injective e g) hind, hl4]
+    rw [chain_card hch (chainAut22_injective e g) hind, hl4]
     norm_num
   have hgM : (g : S24) ∈ M24g := g.2.1
   have hτg : τ * (g : S24)⁻¹ ∈ M24g := M24g.mul_mem hτ (M24g.inv_mem hgM)

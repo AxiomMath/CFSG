@@ -131,7 +131,7 @@ theorem pow_two_mem_uRad [CharP K 2] {W : Submodule K (Fin 3 → K)} (hW0 : W �
     rw [pow_one, one_pow] at h
     rw [SpecialLinearGroup.coe_pow, ← h, sq]
   set f : Module.End K (Fin 3 → K) := Matrix.toLin' N with hf
-  have hfv : ∀ v, f v = N *ᵥ v := fun v => Matrix.toLin'_apply N v
+  have hfv : ∀ v, f v = N *ᵥ v := fun v => Matrix.mulVecLin_apply N v
   have hfW : ∀ w ∈ W, f w ∈ W := by
     intro w hw
     rw [hfv, hN, sub_mulVec, one_mulVec]
@@ -239,7 +239,7 @@ theorem fixedSub_ne_bot [Finite K] [CharP K 2] {S : Subgroup (SpecialLinearGroup
   have hsmul : ∀ (s : S) (v : Fin 3 → K), s • v = (s : Matrix (Fin 3) (Fin 3) K) *ᵥ v := by
     intro s v
     change SpecialLinearGroup.toLin' (s : SpecialLinearGroup (Fin 3) K) v = _
-    rw [SpecialLinearGroup.toLin'_apply, Matrix.toLin'_apply]
+    rw [SpecialLinearGroup.toLin'_apply]
   have hmod := hS.card_modEq_card_fixedPoints (Fin 3 → K)
   have hK2 : 2 ∣ Nat.card K := by
     have := Fintype.ofFinite K
@@ -369,5 +369,41 @@ theorem liftInv_eq_bot_or_eq_top [Finite K] [CharP K 2] {H : Subgroup (projectiv
   by_contra h
   push Not at h
   exact false_of_liftInv hH h.1 h.2 hW
+
+end CFSG.RankThree.PartTwo.Sec15.Ronan155DiamondL3
+
+end
+
+namespace CFSG.RankThree.PartTwo.Sec15.Ronan155DiamondL3
+
+public theorem HasOrderFourMod.map_equiv {G G' : Type*} [Group G] [Group G'] {H : Subgroup G}
+    (hH : HasOrderFourMod H) (e : G ≃* G') : HasOrderFourMod (H.map e.toMonoidHom) := by
+  obtain ⟨N, hNH, hDN, y, hyH, ⟨k, hyk⟩, hy2⟩ := hH
+  refine ⟨N.map e.toMonoidHom, Subgroup.map_mono hNH, fun D hDH hHD hD2 => ?_,
+    e y, Subgroup.mem_map_of_mem _ hyH, ⟨k, by rw [← map_pow]; simp [hyk]⟩, ?_⟩
+  · have hDc : D.comap e.toMonoidHom ≤ H := by
+      intro x hx
+      have := hDH hx
+      rw [Subgroup.mem_map_equiv] at this
+      simpa using this
+    have hHDc : H ≤ Subgroup.normalizer ((D.comap e.toMonoidHom : Subgroup G) : Set G) := by
+      intro x hx
+      have hx' := hHD (Subgroup.mem_map_of_mem e.toMonoidHom hx)
+      rw [Subgroup.mem_normalizer_iff] at hx' ⊢
+      intro d
+      rw [Subgroup.mem_comap, Subgroup.mem_comap, hx' (e.toMonoidHom d), map_mul, map_mul, map_inv]
+    have hD2c : IsPGroup 2 (D.comap e.toMonoidHom) :=
+      hD2.comap_of_injective e.toMonoidHom e.injective
+    have hle := hDN _ hDc hHDc hD2c
+    intro x hx
+    refine ⟨e.symm x, hle ?_, by simp⟩
+    rw [Subgroup.mem_comap]
+    simpa using hx
+  · intro hmem
+    apply hy2
+    rw [← map_pow] at hmem
+    obtain ⟨z, hz, hze⟩ := hmem
+    have : z = y ^ 2 := e.injective hze
+    rwa [← this]
 
 end CFSG.RankThree.PartTwo.Sec15.Ronan155DiamondL3

@@ -3,6 +3,7 @@ module
 public import CFSG.CGT.PushingUpLit.CGT6.EmbAltStab
 public import CFSG.Adapters.ProjectiveSpecialLinear
 public import CFSG.CGT.PushingUpLit.Transport
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
 
 public section
 
@@ -142,23 +143,11 @@ private theorem exists_rho {a b c : Fin n} (hab : a ≠ b) (hac : a ≠ c) (hbc 
     simp only [Subgroup.coe_mul]
     rw [← mul_assoc, e1, mul_assoc, e2, ← mul_assoc]
 
-private theorem exists_threeCycle_alt {m : ℕ} (hm : 3 ≤ m) :
-    ∃ τ : alternatingGroup (Fin m), (τ : Equiv.Perm (Fin m)).IsThreeCycle := by
-  have h3 : (Equiv.swap (⟨0, by omega⟩ : Fin m) ⟨1, by omega⟩ *
-      Equiv.swap (⟨0, by omega⟩ : Fin m) ⟨2, by omega⟩).IsThreeCycle :=
-    Equiv.Perm.isThreeCycle_swap_mul_swap_same (Fin.ne_of_val_ne (by simp))
-      (Fin.ne_of_val_ne (by simp)) (Fin.ne_of_val_ne (by simp))
-  exact ⟨⟨_, h3.mem_alternatingGroup⟩, h3⟩
-
 end Perm
 
 section Transport
 
 variable {n : ℕ}
-
-private theorem incl_equiv (F : Finset (Fin n)) (σ : altStabilizer n F) :
-    altStabIncl F (altStabilizerEquiv F σ) = (σ : alternatingGroup (Fin n)) :=
-  MonoidHom.apply_ofInjective_symm (altStabIncl_injective F) _
 
 private theorem incl_apply_compl {F : Finset (Fin n)} (τ : alternatingGroup (Fin (n - F.card)))
     (j : Fin (n - F.card)) :
@@ -274,7 +263,7 @@ private theorem setup_aux {n m : ℕ} (hn : 6 ≤ n) {L K : Subgroup (MulAut V)}
       ∀ y : K, altStabIncl F (θK y) = θ ⟨(y : MulAut V), hKL y.2⟩ :=
     ⟨stabEquiv θ hKL hK, incl_stabEquiv θ hKL hK⟩
   obtain ⟨xL, hxL⟩ := θ.surjective ρ
-  obtain ⟨τ0, hτ0⟩ := exists_threeCycle_alt (m := n - F.card) (by omega)
+  obtain ⟨τ0, hτ0⟩ := exists_isThreeCycle (m := n - F.card) (by omega)
   obtain ⟨y0, hy0⟩ := θK.surjective τ0
   have hy0L : (y0 : MulAut V) ∈ L := hKL y0.2
   have hθy0 : θ ⟨(y0 : MulAut V), hy0L⟩ = altStabIncl F τ0 := by

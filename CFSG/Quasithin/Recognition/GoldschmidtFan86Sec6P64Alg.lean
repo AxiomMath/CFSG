@@ -143,11 +143,11 @@ theorem index_ker_shiftHom [Finite A] (hσ : σ ^ 5 = 1) (hsq : ∀ a : A, a * a
   have hσD5 : σD ^ 5 = 1 := Equiv.ext fun v => Subtype.ext (by rw [hσD, hσ]; rfl)
   have : Fact (Nat.Prime 5) := ⟨Nat.prime_five⟩
   have : Fintype T.range := Fintype.ofFinite _
-  have hmod := Equiv.Perm.card_compl_support_modEq (p := 5) (n := 1) (σ := σD)
+  have hmod := Equiv.Perm.card_compl_supportFinset_modEq (p := 5) (n := 1) (σ := σD)
     (by rw [pow_one]; exact hσD5)
-  have hsupp : σD.supportᶜ = {1} := by
+  have hsupp : σD.supportFinsetᶜ = {1} := by
     ext v
-    simp only [Finset.mem_compl, Equiv.Perm.mem_support, not_not, Finset.mem_singleton]
+    simp only [Finset.mem_compl, Equiv.Perm.mem_supportFinset_iff, not_not, Finset.mem_singleton]
     constructor
     · intro h
       exact Subtype.ext (shiftHom_fix σ hσ hsq v.2 (congrArg Subtype.val h))

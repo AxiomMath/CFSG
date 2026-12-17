@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.OddStandard.GH71.CoversTransfer
 public import CFSG.GH74.GLS.Stage2.Bender.Thm2.L121Alt
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -16,9 +17,9 @@ theorem exists_mem_normalizer_of_conj_le {H R : Subgroup G} (hR : IsPGroup 2 ↥
     {h : G} (hle : R.map (MulAut.conj h).toMonoidHom ≤ pPrimeCoreOf 2 H ⊔ R) :
     ∃ n ∈ pPrimeCoreOf 2 H, n⁻¹ * h ∈ normalizer (R : Set G) := by
   set N := pPrimeCoreOf 2 H
-  have hHN : H ≤ normalizer (N : Set G) := le_normalizer_pPrimeCoreOf' H
+  have hHN : H ≤ normalizer (N : Set G) := Generic.BProg.B2.SD.TwoA7Geo.le_normalizer_pPrimeCoreOf' H
   have hRN : R ≤ normalizer (N : Set G) := hRH.trans hHN
-  have hNodd : Odd (Nat.card N) := odd_card_pPrimeCoreOf' H
+  have hNodd : Odd (Nat.card N) := Stage2.Signalizer.L52Two.odd_card_O H
   have hR'card : Nat.card (R.map (MulAut.conj h).toMonoidHom) = Nat.card R :=
     card_map_of_injective (MulAut.conj h).injective
   have hsylR : Open.fusionIsSylowIn 2 R (N ⊔ R) :=
@@ -57,54 +58,6 @@ theorem exists_mem_normalizer_of_conj_le {H R : Subgroup G} (hR : IsPGroup 2 ↥
       exact (mul_left_cancel (mul_right_cancel e1)).symm
     rw [e]; exact hw
 
-omit [Finite G] in
-theorem normalizer_zpowers_eq_centralizer {z : G} (hz : orderOf z = 2) :
-    normalizer ((zpowers z : Subgroup G) : Set G) = centralizer ({z} : Set G) := by
-  ext g
-  rw [mem_normalizer_iff, mem_centralizer_singleton_iff]
-  constructor
-  · intro hg
-    have hz' : g * z * g⁻¹ ∈ zpowers z := (hg z).mp (mem_zpowers z)
-    have hzz : z * z = 1 := by rw [← pow_two, ← hz, pow_orderOf_eq_one]
-    obtain ⟨k, hk⟩ := mem_zpowers_iff.mp hz'
-    have hk2 : z ^ k = 1 ∨ z ^ k = z := by
-      have hzinv : z⁻¹ = z := inv_eq_of_mul_eq_one_right hzz
-      rcases Int.emod_two_eq_zero_or_one k with h0 | h1
-      · left
-        obtain ⟨m, hm⟩ := Int.dvd_of_emod_eq_zero h0
-        rw [hm, zpow_mul, show z ^ (2 : ℤ) = 1 by rw [zpow_two, hzz], one_zpow]
-      · right
-        have : k = 2 * (k / 2) + 1 := by omega
-        rw [this, zpow_add, zpow_mul, show z ^ (2 : ℤ) = 1 by rw [zpow_two, hzz], one_zpow,
-          one_mul, zpow_one]
-    rcases hk2 with h1 | h1
-    · exfalso
-      rw [h1] at hk
-      have : z = 1 := by
-        have := congrArg (fun x => g⁻¹ * x * g) hk
-        rw [show g⁻¹ * (g * z * g⁻¹) * g = z by group] at this
-        rw [← this]; group
-      rw [this, orderOf_one] at hz
-      omega
-    · rw [h1] at hk
-      calc g * z = g * z * g⁻¹ * g := by group
-        _ = z * g := by rw [← hk]
-  · intro hg x
-    have hc : ∀ w : G, w ∈ zpowers z → g * w * g⁻¹ = w := by
-      intro w hw
-      obtain ⟨k, rfl⟩ := mem_zpowers_iff.mp hw
-      have hcomm : Commute g (z ^ k) := (Commute.zpow_right hg k)
-      rw [hcomm.eq]; group
-    constructor
-    · intro hx; rw [hc x hx]; exact hx
-    · intro hx
-      have hx' := hc _ hx
-      have e : x = g * x * g⁻¹ := by
-        have h1 : g * (g * x * g⁻¹) * g⁻¹ = g * x * g⁻¹ := hx'
-        have h2 := mul_left_cancel (mul_right_cancel h1)
-        exact h2.symm
-      rw [e]; exact hx
-
 theorem centralizer_bar_le {H : Subgroup G} {z : G} (hzH : z ∈ H) (hz : orderOf z = 2) :
     centralizer ({QuotientGroup.mk' (pPrimeCore 2 ↥H) ⟨z, hzH⟩} : Set (HBar H)) ≤
       barIn H (centralizer ({z} : Set G)) := by
@@ -126,10 +79,10 @@ theorem centralizer_bar_le {H : Subgroup G} {z : G} (hzH : z ∈ H) (hz : orderO
     have hO : h * z * h⁻¹ * z⁻¹ ∈ pPrimeCoreOf 2 H := ⟨_, hmem, rfl⟩
     have e : h * z * h⁻¹ = (h * z * h⁻¹ * z⁻¹) * z := by group
     rw [e]
-    exact mul_mem (mem_sup_left hO) (mem_sup_right (mem_zpowers z))
+    exact mul_mem (Subgroup.mem_sup_left hO) (Subgroup.mem_sup_right (mem_zpowers z))
   obtain ⟨n, hn, hnc⟩ := exists_mem_normalizer_of_conj_le hz2 hzR hle
-  rw [normalizer_zpowers_eq_centralizer hz] at hnc
-  have hnH : n ∈ H := pPrimeCoreOf_le' H hn
+  rw [normalizer_zpowers_eq hz] at hnc
+  have hnH : n ∈ H := L128.pPrimeCoreOf_le H hn
   refine ⟨⟨n⁻¹ * h, H.mul_mem (H.inv_mem hnH) hh⟩, hnc, ?_⟩
   obtain ⟨n', hn', rfl⟩ := hn
   show π (n'⁻¹ * ⟨h, hh⟩) = π ⟨h, hh⟩

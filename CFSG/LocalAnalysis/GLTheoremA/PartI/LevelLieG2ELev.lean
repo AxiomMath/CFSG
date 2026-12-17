@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.GLTheoremA.PartI.LevelLieG2EOrd
 public import CFSG.LocalAnalysis.GLTheoremA.CatC.LieCompHolds
+import CFSG.Shared.HardMathSupport.Solomon.Coordinator.LieComp.Exc.TriA2Minus
 
 public section
 
@@ -105,11 +106,6 @@ theorem level_of_chev2 {T : Type} [Group T] [Finite T] (hT : IsChevSimple 2 T)
 open CFSG.HardMathSupport.Solomon.LocalBalance (barOf)
 open CFSG.LocalAnalysis.GLTheoremB
 
-theorem fixSubgroup_one {K : Type*} [Group K] : fixSubgroup (1 : MulAut K) = ⊤ := by
-  ext x
-  rw [mem_fixSubgroup]
-  simp
-
 theorem downLe_of_chev2 {S : Type} [Group S] [Finite S] [IsSimpleGroup S]
     (hna : ∃ a b : S, a * b ≠ b * a) (idx : TauCeti.ValidLieTypeIndex)
     (e : S ≃* (TauCeti.CFSGIndex.lie idx).Group) (hchar : idx.1.characteristic = 2)
@@ -120,8 +116,8 @@ theorem downLe_of_chev2 {S : Type} [Group S] [Finite S] [IsSimpleGroup S]
   intro β hβ I hI
   by_cases h1 : β = 1
   · subst h1
-    rw [fixSubgroup_one] at hI
-    obtain ⟨f⟩ := chevQ_pSimple_top_equiv Nat.prime_three hna hI
+    rw [rtd_fixSubgroup_one] at hI
+    obtain ⟨f⟩ := rtd_nonempty_pSimple_equiv_top Nat.prime_three hna hI
     rw [kLevel_congr 3 f]
     exact hS
   · have hlc := lieComp_holds S ‹_› hna idx ⟨e⟩ β hβ I hI

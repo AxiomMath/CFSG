@@ -2,6 +2,7 @@ module
 
 public import CFSG.Certificates.Kernel.FF81FormsSound
 public import Certificates.Kernel.FF81Forms.Checks
+import CFSG.Init.Core
 
 public section
 

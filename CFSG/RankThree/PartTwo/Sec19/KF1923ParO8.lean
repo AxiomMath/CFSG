@@ -65,10 +65,10 @@ theorem kfO8_model (b c : 𝔽₂) (hbc : ∀ s : 𝔽₂, s ^ 2 + b * s + c ≠
   let e2 := statedProjEquivSelf (StatedOmega (StatedQuadMinus 4 𝔽₂ 1 1))
   let e3 : ↥(StatedOmega (StatedQuadMinus 4 𝔽₂ 1 1)) ≃* ↥kfO8G0 :=
     tailOmegaEquiv (minusTailIsometry 4 𝔽₂ 1 1) (coe_quadMinus 4 𝔽₂ 1 1)
-      (commutator_orthogonalGroup_quadMinus (by norm_num) kfO8_hirr)
+      (commutator_orthogonalGroup_quadMinus (by norm_num) Sec4.Ronan148R.gf2_hbc)
   refine ⟨⟨(e1.trans e2).trans e3⟩, ?_⟩
   have := isSimpleGroup_statedProj_statedOmega_quadMinus (n := 4) (b := (1 : 𝔽₂)) (c := 1)
-    (by norm_num) kfO8_hirr
+    (by norm_num) Sec4.Ronan148R.gf2_hbc
   exact MulEquiv.isSimpleGroup e1
 
 private theorem kfParO8_notFive_oTwoP (H : Type) [Group H] [Finite H] :
@@ -98,12 +98,6 @@ private theorem kfParO8_notFive_oTwoP (H : Type) [Group H] [Finite H] :
   rw [Subgroup.orderOf_coe, hy] at hdvd
   have := Nat.Prime.dvd_of_dvd_pow Nat.prime_five hdvd
   omega
-
-private theorem kfParO8_sylow_top {X : Type} [Group X] [Finite X] (T : Sylow 2 X) :
-    IsSylowOf 2 (T : Subgroup X) ⊤ := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  rw [CFSG.ABGLocalTools.isSylowOf_iff]
-  exact ⟨le_top, T.isPGroup, by rw [Subgroup.relIndex_top_right]; exact T.not_dvd_index⟩
 
 private theorem kfParO8_conj_eq_one {X : Type} [Group X] [Finite X] [IsSimpleGroup X]
     (h2 : 2 ^ 12 ∣ Nat.card X) (x : X) (hx : MulAut.conj x = 1) : x = 1 := by
@@ -206,7 +200,7 @@ theorem kfParO8_of_data {X : Type} [Group X] [Finite X] (hd : KFParO8Data X)
     apply hψ
     have := hinv (ψ e) he
     simpa [map_mul, map_inv, map_pow] using this
-  exact kfParO8_core hd ⟨T, kfParO8_sylow_top T, hTN⟩ hYP hYn hY5 hEY hE3 hE9 hyP htN' hinv'
+  exact kfParO8_core hd ⟨T, CGT.Higman76.isSylowOf_coe_sylow T, hTN⟩ hYP hYn hY5 hEY hE3 hE9 hyP htN' hinv'
 
 theorem kfPar_O8m {X : Type} [Group X] [Finite X]
     (hX : ∃ b c : GaloisField 2 1, (∀ s : GaloisField 2 1, s ^ 2 + b * s + c ≠ 0) ∧

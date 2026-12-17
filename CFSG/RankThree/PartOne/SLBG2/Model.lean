@@ -4,6 +4,7 @@ import CFSG.LieType.Chevalley.E6ToralGraphInvolution
 import CFSG.LieType.Chevalley.OddRootPairSL2
 public import CFSG.RankThree.PartOne.SRC.CentralizerKer
 public import CFSG.RankThree.PartTwo.Census.Carrier.G2Prime
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
 
 public section
 
@@ -152,7 +153,7 @@ theorem g2Nine_model {K : Type} [Field K] [Finite K] [CharP K 3] (_hK : Nat.card
       apply hι₂
       rw [map_mul, map_mul, hmul']
       exact ((show Commute (ι₂ g) (ι₁ a) from (hcomm a g).symm).inv_right).eq
-    exact Prod.ext (sq_eq_one_of_mem_center_SL2 ha) (sq_eq_one_of_mem_center_SL2 hb)
+    exact Prod.ext (sq_eq_one_of_mem_center_SL ha) (sq_eq_one_of_mem_center_SL hb)
   have hc0 : ∀ x, ι0 x * t = t * ι0 x := by
     rintro ⟨a, b⟩
     show ι₁ a * ι₂ b * t = t * (ι₁ a * ι₂ b)

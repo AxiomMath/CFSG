@@ -16,7 +16,7 @@ section Basic
 
 omit [Finite G] in
 theorem zU_le_u128 {V V₁ : Subgroup G} : zU128 V V₁ ≤ u128 V V₁ := fun _x hx =>
-  (mem_centerOf_iff'.1 hx).1
+  (AGLEmbedding.mem_centerOf_iff_commute.1 hx).1
 
 theorem Dg_le_i128 (h1289 : Lemma12_8_9W) {T L V V₁ V₂ : Subgroup G}
     (hs : Setting1282One G T L V 4 V₁ V₂) {g : G} (hgP : g ∈ p128 T L V)
@@ -25,7 +25,7 @@ theorem Dg_le_i128 (h1289 : Lemma12_8_9W) {T L V V₁ V₂ : Subgroup G}
   have h := (h1289 G T L V 4 V₁ V₂ hs g hgP hgN).1
   intro d hd
   rw [h]
-  exact Subgroup.mem_sup_right (conj_mono' zU_le_u128 g hd)
+  exact Subgroup.mem_sup_right (GH74.GLS.C3.Layer1.Back.conjugate_le_conjugate' zU_le_u128 g hd)
 
 theorem wc_centralizes_Dg (h1289 : Lemma12_8_9W) (h12813 : Lemma12_8_13) {T L V V₁ V₂ : Subgroup G}
     (hs : Setting1282One G T L V 4 V₁ V₂) {g : G} (hgP : g ∈ p128 T L V)
@@ -42,7 +42,7 @@ theorem wc_centralizes_Dg (h1289 : Lemma12_8_9W) (h12813 : Lemma12_8_13) {T L V 
       intro h hh
       rw [Set.mem_singleton_iff] at hh
       subst hh
-      exact (mem_centerOf_iff'.1 hc).2 h hdI
+      exact (AGLEmbedding.mem_centerOf_iff_commute.1 hc).2 h hdI
     · intro v hv
       rw [Subgroup.mem_centralizer_iff]
       intro h hh
@@ -64,7 +64,7 @@ theorem wc_normalized {T L V V₁ _V₂ : Subgroup G} {y : G}
   induction hx using Subgroup.closure_induction with
   | mem z hz =>
     rcases hz with hz | hz
-    · exact Subgroup.mem_sup_left (conj_centerOf_mem hy1 hz)
+    · exact Subgroup.mem_sup_left (F112R.St84.conj_mem_centerOf_of_mem_normalizer hy1 hz)
     · exact Subgroup.mem_sup_right ((Subgroup.mem_normalizer_iff.1 hy2 z).1 hz)
   | one => simp
   | mul a b _ _ ha hb =>
@@ -88,12 +88,6 @@ theorem relIndex_wc_zU (h1222 : Stmt12_2_2) (h12213 : Stmt12_2_13) (h1289 : Lemm
   have h1 := Subgroup.relIndex_mul_card (H := wcSub T L V V₁) (K := zU128 V V₁)
   rw [hwZ] at h1
   exact Nat.eq_of_mul_eq_mul_right Nat.card_pos (h1.trans h)
-
-theorem natCard_submodule_two {M : Type} [AddCommGroup M] [Module (ZMod 2) M] [Finite M]
-    (P : Submodule (ZMod 2) M) : Nat.card ↥P = 2 ^ Module.finrank (ZMod 2) P := by
-  classical
-  have : Fintype M := Fintype.ofFinite M
-  rw [Nat.card_eq_fintype_card, Module.card_eq_pow_finrank (K := ZMod 2) (V := ↥P), ZMod.card]
 
 omit [Finite G] in
 theorem natCard_inf_eq_submodule {I W : Subgroup G} [IsMulCommutative ↥I]

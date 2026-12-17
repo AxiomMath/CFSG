@@ -44,14 +44,14 @@ public import Mathlib.Tactic.ReduceModChar
 public import Mathlib.Topology.Sheaves.Init
 public import Std.Tactic.BVDecide.Normalize.BitVec
 public import Std.Tactic.BVDecide.Normalize.Prop
+import CFSG.Mathlib.Data.Nat.Init
+import CFSG.Init.Data.Nat.Bitwise.Basic
 
 public section
 
 namespace CFSG.KC.B433Alt
 
 open CFSG.KC.B4A CFSG.KC.Y333 CFSG.KC.Benes
-
-theorem omS_sN (v : ℕ) (k : ℕ → ℕ) : sN v k = k v := by cases v <;> rfl
 
 @[expose] def omS_bsum (s : ℕ) (b : ℕ → Bool) : ℕ → ℕ
   | 0 => 0
@@ -185,12 +185,17 @@ theorem omS_colGet_eq (B o : ℕ) :
   rw [hv, nmul, e]
   exact omS_gather (i := 1216) hlo' hS
 
+set_option shiftLeft.threshold 90000 in
+set_option maxRecDepth 100000 in
 theorem omS_testBit_untag (B p : ℕ) :
     (untag B).testBit p = (decide (p < 81920) && B.testBit p) := by
-  have h : ∀ n, (B &&& (1 <<< n - 1)).testBit p = (decide (p < n) && B.testBit p) := by
+  have h : ∀ n, (B.land ((Nat.shiftLeft 1 n).sub 1)).testBit p =
+      (decide (p < n) && B.testBit p) := by
     intro n
+    show (B &&& (1 <<< n - 1)).testBit p = _
     rw [Nat.one_shiftLeft, Nat.testBit_and, Nat.testBit_two_pow_sub_one, Bool.and_comm]
-  exact h 81920
+  unfold untag
+  exact h _
 
 theorem omS_testBit_catTree (f : ℕ → ℕ) : ∀ k b p, (catTree f k b).testBit p =
     (decide (p < 81920 * 2 ^ k) && (f (b + p / 81920)).testBit (p % 81920))
@@ -261,7 +266,7 @@ theorem omS_testBit_rep2_mul {P c : ℕ} (hP : 0 < P) (hc : c < 2 ^ P) (m q : �
 theorem omS_unStepM_eq (m x j : ℕ) :
     unStepM m x j = (x ^^^ (x &&& omS_Mj m j)) ||| ((x &&& omS_Mj m j) >>> (1216 * 2 ^ j)) := by
   unfold unStepM omS_Mj
-  simp only [nlor, nxor, nland, nshr, nmul, nshl, nsub, Nat.shiftLeft_eq, Nat.one_mul]
+  simp only [nlor, CFSG.raw_xor, nland, nshr, nmul, nshl, nsub, Nat.shiftLeft_eq, Nat.one_mul]
 
 theorem omS_testBit_Mj (m j t : ℕ) : (omS_Mj m j).testBit t =
     (decide (t < 2 * (1280 * 2 ^ j) * 2 ^ (m - 1 - j)) &&
@@ -281,12 +286,6 @@ theorem omS_testBit_Mj (m j t : ℕ) : (omS_Mj m j).testBit t =
 @[expose] def omS_UInv (m j : ℕ) (T : ℕ → Bool) (x : ℕ) : Prop :=
   ∀ q, x.testBit q = (decide (q % (1280 * 2 ^ j) < 64 * 2 ^ j ∧ q / (1280 * 2 ^ j) < 2 ^ (m - j)) &&
     T (64 * 2 ^ j * (q / (1280 * 2 ^ j)) + q % (1280 * 2 ^ j)))
-
-theorem omS_dm {M a r : ℕ} (hr : r < M) : (M * a + r) / M = a ∧ (M * a + r) % M = r := by
-  have hM : 0 < M := by omega
-  constructor
-  · rw [Nat.add_comm, Nat.add_mul_div_left _ _ hM, Nat.div_eq_of_lt hr, Nat.zero_add]
-  · rw [Nat.add_comm, Nat.add_mul_mod_self_left, Nat.mod_eq_of_lt hr]
 
 theorem omS_uinv_zero (m k C : ℕ) :
     omS_UInv m 0 (fun y => C.testBit (64 * k + 1280 * (y / 64) + y % 64))
@@ -340,7 +339,7 @@ theorem omS_uinv_succ {m j : ℕ} {T : ℕ → Bool} {x : ℕ} (hj : j < m) (hx 
   obtain ⟨a, β, hβ, rfl⟩ : ∃ a β, β < 2 * (20 * G) ∧ q = 2 * (20 * G) * a + β :=
     ⟨q / (2 * (20 * G)), q % (2 * (20 * G)), Nat.mod_lt _ (by omega),
       (Nat.div_add_mod q (2 * (20 * G))).symm⟩
-  obtain ⟨d0, m0⟩ := omS_dm (M := 2 * (20 * G)) (a := a) hβ
+  obtain ⟨d0, m0⟩ := KS.Ord.dm_eq (d := 2 * (20 * G)) (i := a) hβ
   rw [d0, m0]
   have hr1 : ∀ γ, γ < 2 * (20 * G) →
       (2 * (20 * G) * a + γ < 2 * (20 * G) * P ↔ a < P) := by
@@ -359,13 +358,13 @@ theorem omS_uinv_succ {m j : ℕ} {T : ℕ → Bool} {x : ℕ} (hj : j < m) (hx 
   rcases Nat.lt_or_ge β G with h1 | h1
   ·
     have e1 : 2 * (20 * G) * a + β = 20 * G * (2 * a) + β := by ring
-    obtain ⟨d1, m1⟩ := omS_dm (M := 20 * G) (a := 2 * a) (r := β) (by omega)
+    obtain ⟨d1, m1⟩ := KS.Ord.dm_eq (d := 20 * G) (i := 2 * a) (j := β) (by omega)
     have e2 : 20 * G - G + (2 * (20 * G) * a + β) = 2 * (20 * G) * a + (20 * G - G + β) := by
       omega
-    obtain ⟨d2, m2⟩ := omS_dm (M := 2 * (20 * G)) (a := a) (r := 20 * G - G + β) (by omega)
+    obtain ⟨d2, m2⟩ := KS.Ord.dm_eq (d := 2 * (20 * G)) (i := a) (j := 20 * G - G + β) (by omega)
     have e3 : 20 * G - G + (2 * (20 * G) * a + β) = 20 * G * (2 * a) + (20 * G - G + β) := by
       omega
-    obtain ⟨d3, m3⟩ := omS_dm (M := 20 * G) (a := 2 * a) (r := 20 * G - G + β) (by omega)
+    obtain ⟨d3, m3⟩ := KS.Ord.dm_eq (d := 20 * G) (i := 2 * a) (j := 20 * G - G + β) (by omega)
     rw [e1, d1, m1, ← e1, e2, m2, ← e2, e3, d3, m3, ← e3, hT,
       decide_eq_false (show ¬ (20 * G ≤ β) by omega),
       decide_eq_false (show ¬ (20 * G ≤ 20 * G - G + β) by omega)]
@@ -379,14 +378,14 @@ theorem omS_uinv_succ {m j : ℕ} {T : ℕ → Bool} {x : ℕ} (hj : j < m) (hx 
   · rcases Nat.lt_or_ge β (20 * G) with h2 | h2
     ·
       have e1 : 2 * (20 * G) * a + β = 20 * G * (2 * a) + β := by ring
-      obtain ⟨d1, m1⟩ := omS_dm (M := 20 * G) (a := 2 * a) (r := β) (by omega)
+      obtain ⟨d1, m1⟩ := KS.Ord.dm_eq (d := 20 * G) (i := 2 * a) (j := β) (by omega)
       have e2 : 20 * G - G + (2 * (20 * G) * a + β) = 2 * (20 * G) * a + (20 * G - G + β) := by
         omega
-      obtain ⟨d2, m2⟩ := omS_dm (M := 2 * (20 * G)) (a := a) (r := 20 * G - G + β) (by omega)
+      obtain ⟨d2, m2⟩ := KS.Ord.dm_eq (d := 2 * (20 * G)) (i := a) (j := 20 * G - G + β) (by omega)
       have e3 : 20 * G - G + (2 * (20 * G) * a + β) = 20 * G * (2 * a + 1) + (β - G) := by
         have : 20 * G * (2 * a + 1) = 2 * (20 * G) * a + 20 * G := by ring
         omega
-      obtain ⟨d3, m3⟩ := omS_dm (M := 20 * G) (a := 2 * a + 1) (r := β - G) (by omega)
+      obtain ⟨d3, m3⟩ := KS.Ord.dm_eq (d := 20 * G) (i := 2 * a + 1) (j := β - G) (by omega)
       have hT2 : G * (2 * a + 1) + (β - G) = 2 * G * a + β := by
         have : G * (2 * a + 1) = 2 * G * a + G := by ring
         omega
@@ -414,7 +413,7 @@ theorem omS_uinv_succ {m j : ℕ} {T : ℕ → Bool} {x : ℕ} (hj : j < m) (hx 
       have e1 : 2 * (20 * G) * a + β = 20 * G * (2 * a + 1) + (β - 20 * G) := by
         have : 20 * G * (2 * a + 1) = 2 * (20 * G) * a + 20 * G := by ring
         omega
-      obtain ⟨d1, m1⟩ := omS_dm (M := 20 * G) (a := 2 * a + 1) (r := β - 20 * G) (by omega)
+      obtain ⟨d1, m1⟩ := KS.Ord.dm_eq (d := 20 * G) (i := 2 * a + 1) (j := β - 20 * G) (by omega)
       have hfirst : ((decide ((2 * (20 * G) * a + β) % (20 * G) < G ∧
             (2 * (20 * G) * a + β) / (20 * G) < 2 * P) &&
           T (G * ((2 * (20 * G) * a + β) / (20 * G)) + (2 * (20 * G) * a + β) % (20 * G))) ^^
@@ -438,14 +437,14 @@ theorem omS_uinv_succ {m j : ℕ} {T : ℕ → Bool} {x : ℕ} (hj : j < m) (hx 
         rcases Nat.lt_or_ge β (20 * G + G) with h3 | h3
         · have e2 : 20 * G - G + (2 * (20 * G) * a + β) =
               2 * (20 * G) * a + (20 * G - G + β) := by omega
-          obtain ⟨-, m2⟩ := omS_dm (M := 2 * (20 * G)) (a := a) (r := 20 * G - G + β) (by omega)
+          obtain ⟨-, m2⟩ := KS.Ord.dm_eq (d := 2 * (20 * G)) (i := a) (j := 20 * G - G + β) (by omega)
           rw [e2, m2, decide_eq_false (show ¬ (20 * G - G + β - 20 * G < G) by omega)]
           simp
         · have e2 : 20 * G - G + (2 * (20 * G) * a + β) =
               2 * (20 * G) * (a + 1) + (β - 20 * G - G) := by
             have : 2 * (20 * G) * (a + 1) = 2 * (20 * G) * a + 2 * (20 * G) := by ring
             omega
-          obtain ⟨-, m2⟩ := omS_dm (M := 2 * (20 * G)) (a := a + 1) (r := β - 20 * G - G)
+          obtain ⟨-, m2⟩ := KS.Ord.dm_eq (d := 2 * (20 * G)) (i := a + 1) (j := β - 20 * G - G)
             (by omega)
           rw [e2, m2, decide_eq_false (show ¬ (20 * G ≤ β - 20 * G - G) by omega)]
           simp
@@ -495,7 +494,7 @@ theorem omS_sN_tag {v x R : ℕ} {T : ℕ → ℕ → Bool} (ht : T v x = true)
     (h : colGet v (colOff x) = R) :
     sN v (fun B => Bool.rec (motive := fun _ => ℕ) (nat_lit 1048576) (colGet B (colOff x))
       (T B x)) = R := by
-  rw [omS_sN]
+  rw [B4A.sN_eq]
   show Bool.rec (motive := fun _ => ℕ) (nat_lit 1048576) (colGet v (colOff x)) (T v x) = R
   rw [ht]
   exact h

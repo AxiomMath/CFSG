@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Sporadic.SuzOddCore.Perms
+import Certificates.Kernel.Sporadic.OddCore.Suz2289
 
 public noncomputable section
 
@@ -28,9 +29,9 @@ theorem CTUC_Suz_small_action_data :
     suzPhi = MonoidHom.fst (Equiv.Perm (Fin 22880)) (Equiv.Perm (Fin 1782)) ∧
     (∀ i : Fin certChain.originalCount, suzU.get i = (certChain.original.get i, suzBGen i)) ∧
     (∀ i : Fin certChain.originalCount, suzPhi (suzU.get i) = certChain.original.get i) := by
-  obtain ⟨-, -, h1, h2, h3, h4, h5, h6, -⟩ := arrays_check
-  refine ⟨h1, h2, h3, h4, h5, h6, decoders_check.1 ▸ rep_b0, decoders_check.2.1 ▸ rep_b1,
-    decoders_check.2.2.1 ▸ rep_v, rfl, rfl,
+  obtain ⟨-, -, h1, h2, h3, h4, h5, h6, -⟩ := CertificateChecks.KernelSpor.OddCore.arrays
+  refine ⟨h1, h2, h3, h4, h5, h6, CertificateChecks.KernelSpor.OddCore.decoders.1 ▸ rep_b0, CertificateChecks.KernelSpor.OddCore.decoders.2.1 ▸ rep_b1,
+    CertificateChecks.KernelSpor.OddCore.decoders.2.2.1 ▸ rep_v, rfl, rfl,
     rfl, certChain_originalSubgroup, certChain_base_toList, certChain_original_eq,
     fun j => ?_, smallChain_originalSubgroup, smallChain_base_toList, smallChain_original_eq,
     fun j => ?_, rfl, suzU_get, fun i => ?_⟩

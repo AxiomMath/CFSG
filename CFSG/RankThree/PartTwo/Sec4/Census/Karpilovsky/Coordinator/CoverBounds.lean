@@ -3,6 +3,7 @@ module
 public import CFSG.Sporadic.Recognition.CoverRecipeSq
 public import CFSG.GH74.Generic.GKFCover
 public import CFSG.RankThree.PerfectCover.HopfCentralCoversFinite
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -47,7 +48,7 @@ theorem card_ker_mul_le_card_of_forall (hgen : Subgroup.closure (Set.range g) = 
     simp only [hee]
     rw [← MonoidHom.comp_apply, hcomp, hqa, hwg]
   have hfix : ∀ i, FreeGroup.lift ee (FreeGroup.mk (cw i)) = ee i := fun i =>
-    eq_of_mem_commutator_of_central q hker (FreeGroup.lift ee) (FreeGroup.lift a)
+    L34Upper.eq_of_mem_commutator q hker (FreeGroup.lift ee) (FreeGroup.lift a)
       (by rw [hcomp, hcomp, hqa, hqee]) (hw i)
   have hrel0 := hws ee (fun i => congrFun hqee i) hfix
   have hrel : ∀ r ∈ wordSet ws, FreeGroup.lift ee r = 1 := fun r hr => by
@@ -70,7 +71,7 @@ theorem card_ker_mul_le_card_of_forall (hgen : Subgroup.closure (Set.range g) = 
       intro x _ y _
       obtain ⟨x1, hx1, z1, hz1, rfl⟩ := hsplit x
       obtain ⟨y1, hy1, z2, hz2, rfl⟩ := hsplit y
-      rw [commutator_mul_center hz1 hz2, commutatorElement_def]
+      rw [commutatorElement_mul_center hz1 hz2, commutatorElement_def]
       exact mul_mem (mul_mem (mul_mem hx1 hy1) (inv_mem hx1)) (inv_mem hy1)
     exact eq_top_iff.2 ((Group.isPerfect_def.1 hQ) ▸ hcom)
   let ψ : PG m ws →* Q := PresentedGroup.toGroup (f := ee) hrel
@@ -219,7 +220,7 @@ theorem iota_eq_one_of_twist {H Q : Type*} [Group H] [Group Q] (hH : Group.IsPer
     intro h
     have hh : h ∈ commutator H := by
       rw [hH.commutator_eq_top]; trivial
-    have := eq_of_mem_commutator_of_central q hker β (ι.comp α) hq hh
+    have := L34Upper.eq_of_mem_commutator q hker β (ι.comp α) hq hh
     simpa [hb] using this
   have hz : ι ζ ∈ center Q := by
     refine hker ?_

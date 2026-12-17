@@ -4,6 +4,9 @@ public import Certificates.Data.Kernel.Sxt
 public import CFSG.Certificates.Kernel.CompatSound
 public import CFSG.LocalAnalysis.EvenSporadicStandard.M24Std.TransDataWords
 import CFSG.Certificates.Kernel.LocalQTSmallSound
+import CFSG.Certificates.Kernel.LocalQTSylProved
+import CFSG.Init.Core
+import CFSG.Init.Data.Nat.Basic
 
 public section
 
@@ -25,7 +28,7 @@ theorem pow_cd (x : S24) (k : ℕ) : pow 24 (cd x) k = cd (x ^ k) := by
   exact h
 
 theorem beq_cd {x y : S24} : Nat.beq (cd x) (cd y) = true ↔ x = y :=
-  ⟨fun h => cd_inj (LQT.P.beq_iff.1 h), fun h => h ▸ Nat.beq_refl _⟩
+  ⟨fun h => cd_inj (beq_eq_true.1 h), fun h => h ▸ Nat.beq_refl _⟩
 
 theorem getK_map {α : Type} (f : α → ℕ) (d : ℕ) :
     ∀ (L : List α) (j : ℕ) (hj : j < L.length), getK (L.map f) j d = f L[j]
@@ -37,21 +40,21 @@ theorem step_map (gs l : List S24) (p i : ℕ) :
     (sxtReachStep gs l (p, i)).map cd =
       stepK (gs.map cd) (gs.map fun g => cd g⁻¹) (l.map cd) p i := by
   unfold stepK
-  rw [lenK_len, lenK_len, List.length_map, List.length_map]
+  rw [LQT.Cov.Eqns.lenK_eq, LQT.Cov.Eqns.lenK_eq, List.length_map, List.length_map]
   by_cases hp : p < l.length
   · by_cases hi : i < gs.length
     · have e : CFSG.KC.Ord.andB (Nat.blt p l.length) (Nat.blt i gs.length) = true := by
-        rw [LQT.P.andB_iff, LQT.P.blt_iff, LQT.P.blt_iff]
+        rw [LQT.P.andB_iff, blt_eq_true, blt_eq_true]
         exact ⟨hp, hi⟩
       rw [e]
       dsimp only
-      rw [strictA_eq, getK_map _ _ gs i hi, getK_map _ _ l p hp, getK_map _ _ gs i hi, cjK_cd]
+      rw [SmithL6D.strictA_eq, getK_map _ _ gs i hi, getK_map _ _ l p hp, getK_map _ _ gs i hi, cjK_cd]
       simp only [sxtReachStep, List.getElem?_eq_getElem hp, List.getElem?_eq_getElem hi]
       rw [List.map_append, List.map_cons, List.map_nil, normH_eq]
     · have e : CFSG.KC.Ord.andB (Nat.blt p l.length) (Nat.blt i gs.length) = false := by
         cases h : CFSG.KC.Ord.andB (Nat.blt p l.length) (Nat.blt i gs.length)
         · rfl
-        · rw [LQT.P.andB_iff, LQT.P.blt_iff, LQT.P.blt_iff] at h
+        · rw [LQT.P.andB_iff, blt_eq_true, blt_eq_true] at h
           exact absurd h.2 hi
       rw [e]
       dsimp only
@@ -61,7 +64,7 @@ theorem step_map (gs l : List S24) (p i : ℕ) :
   · have e : CFSG.KC.Ord.andB (Nat.blt p l.length) (Nat.blt i gs.length) = false := by
       cases h : CFSG.KC.Ord.andB (Nat.blt p l.length) (Nat.blt i gs.length)
       · rfl
-      · rw [LQT.P.andB_iff, LQT.P.blt_iff, LQT.P.blt_iff] at h
+      · rw [LQT.P.andB_iff, blt_eq_true, blt_eq_true] at h
         exact absurd h.1 hp
     rw [e]
     dsimp only
@@ -75,7 +78,7 @@ theorem reach_map (gs : List S24) :
   | (p, i) :: w, l => by
     change _ = forceA (stepK (gs.map cd) (gs.map fun g => cd g⁻¹) (l.map cd) p i)
       (reachK (gs.map cd) (gs.map fun g => cd g⁻¹) w)
-    rw [forceA_eq, ← step_map, List.foldl_cons]
+    rw [SmithL6D.forceA_eq, ← step_map, List.foldl_cons]
     exact reach_map gs w _
 
 theorem nrm_sound (g : S24) (h : nrmK (m24E1l.map cd) (cd g) (cd g⁻¹) = true) :
@@ -105,12 +108,12 @@ theorem fxo_sound (h : fxoK (m24E1l.map cd) = true) : SxtFixOrbData := by
       impB (Nat.beq (img c x) x) (Nat.beq (img c q) q) = true := by
     intro c hc
     obtain ⟨k, hk', rfl⟩ := List.mem_map.1 hc
-    rw [LQT.P.impB_iff, img_cd, img_cd, LQT.P.beq_iff, LQT.P.beq_iff]
+    rw [LQT.P.impB_iff, img_cd, img_cd, beq_eq_true, beq_eq_true]
     intro e
     exact congrArg Fin.val (hk k hk' (Fin.ext e))
   obtain ⟨c, hc, hcq⟩ := h2 hall
   obtain ⟨f, hf, rfl⟩ := List.mem_map.1 hc
-  rw [img_cd, LQT.P.beq_iff] at hcq
+  rw [img_cd, beq_eq_true] at hcq
   exact ⟨f, hf, Fin.ext hcq⟩
 
 theorem orb_sound (a : S24) (w : List (ℕ × ℕ))
@@ -120,14 +123,14 @@ theorem orb_sound (a : S24) (w : List (ℕ × ℕ))
       (sxtReachSteps sxtGens a w).map cd := (reach_map sxtGens w [a]).symm
   unfold orbK at h
   rw [LQT.P.andB_iff, LQT.P.andB_iff, memI_iff _ len_E, LQT.P.notB_iff, cd_one, beq_cd,
-    forceA_eq, hr, LQT.P.allL_iff] at h
+    SmithL6D.forceA_eq, hr, LQT.P.allL_iff] at h
   obtain ⟨h1, h2, h3⟩ := h
   refine ⟨h1, h2, fun s hs => ?_⟩
   unfold sxtFixClass at hs
   rw [List.mem_filter, decide_eq_true_iff] at hs
   obtain ⟨hsE, hs1, hsf⟩ := hs
   have := h3 _ (List.mem_map_of_mem hsE)
-  rw [LQT.P.impB_iff, LQT.P.andB_iff, LQT.P.notB_iff, beq_cd, LQT.P.beq_iff, fix_cd, fix_cd,
+  rw [LQT.P.impB_iff, LQT.P.andB_iff, LQT.P.notB_iff, beq_cd, beq_eq_true, fix_cd, fix_cd,
     memL_iff] at this
   obtain ⟨y, hy, e⟩ := List.mem_map.1 (this ⟨hs1, hsf⟩)
   rw [← cd_inj e]
@@ -137,7 +140,7 @@ theorem cls_eq (a : S24) : clsN (m24E1l.map cd) (fix 24 (cd a)) = (sxtFixClass a
   unfold clsN sxtFixClass
   rw [cntK_map, cd_one]
   refine congrArg List.length (List.filter_congr fun s _ => ?_)
-  rw [Bool.eq_iff_iff, LQT.P.andB_iff, LQT.P.notB_iff, beq_cd, LQT.P.beq_iff, fix_cd, fix_cd,
+  rw [Bool.eq_iff_iff, LQT.P.andB_iff, LQT.P.notB_iff, beq_cd, beq_eq_true, fix_cd, fix_cd,
     decide_eq_true_iff]
 
 theorem len_Q : sxtQ.length = 16 := by
@@ -159,7 +162,7 @@ theorem five_sound
     exact f2
   · rw [pow_cd, cd_one, beq_cd] at f3
     exact f3
-  · rw [LQT.P.beq_iff, cntK_map] at f4
+  · rw [beq_eq_true, cntK_map] at f4
     rw [← f4]
     refine congrArg List.length (List.filter_congr fun x _ => ?_)
     rw [cjK_cd, Bool.eq_iff_iff, beq_cd, decide_eq_true_iff]
@@ -177,7 +180,7 @@ theorem five_sound
   · intro q hq
     rw [LQT.P.allL_iff] at f8
     have := f8 _ (List.mem_map_of_mem hq)
-    rw [strictA_eq, cd_inv, LQT.P.andB_iff, cjK_cd, memI_iff _ len_R4] at this
+    rw [SmithL6D.strictA_eq, cd_inv, LQT.P.andB_iff, cjK_cd, memI_iff _ len_R4] at this
     exact ⟨nrm_sound q this.1, this.2⟩
 
 theorem sxtB_sound
@@ -193,19 +196,19 @@ theorem sxtB_sound
   · intro g hg
     rw [LQT.P.allL_iff] at b2
     have := b2 _ (List.mem_map_of_mem hg)
-    rw [strictA_eq, cd_inv] at this
+    rw [SmithL6D.strictA_eq, cd_inv] at this
     exact nrm_sound g this
-  · rw [LQT.P.beq_iff, cls_eq] at b5
+  · rw [beq_eq_true, cls_eq] at b5
     exact b5
-  · rw [LQT.P.beq_iff, cls_eq] at b6
+  · rw [beq_eq_true, cls_eq] at b6
     exact b6
-  · rw [LQT.P.notB_iff, LQT.P.beq_iff, fix_cd, fix_cd] at b7
+  · rw [LQT.P.notB_iff, beq_eq_true, fix_cd, fix_cd] at b7
     exact b7
   · intro s hs hs1
     rw [LQT.P.allL_iff] at b8
     have := b8 _ (List.mem_map_of_mem hs)
-    rw [LQT.P.impB_iff, LQT.P.notB_iff, cd_one, beq_cd, LQT.P.orB_iff, LQT.P.beq_iff,
-      LQT.P.beq_iff, fix_cd, fix_cd, fix_cd] at this
+    rw [LQT.P.impB_iff, LQT.P.notB_iff, cd_one, beq_cd, LQT.P.orB_iff, beq_eq_true,
+      beq_eq_true, fix_cd, fix_cd, fix_cd] at this
     exact this hs1
 
 theorem sxtK_unfold {G : List ℕ} {rgw bw gw : List (List ℤ)} {rwd : List ℤ}
@@ -217,8 +220,8 @@ theorem sxtK_unfold {G : List ℕ} {rgw bw gw : List (List ℤ)} {rwd : List ℤ
     (hQ : rlGK 24 G qgw qws = Q) (hR4 : [r, pow 24 r 2, pow 24 r 3, pow 24 r 4] = R4) :
     sxtK G rgw bw gw rwd qgw qws w1 w2 = sxtB E GS GIS a1 a2 f1 f2 r ri w1 w2 Q R4 := by
   unfold sxtK
-  rw [forceA_eq, hE, forceA_eq, hGS, forceA_eq, hGIS, strictA_eq, ha1, strictA_eq, ha2,
-    strictA_eq, hf1, strictA_eq, hf2, strictA_eq, hr, strictA_eq, hri, forceA_eq, hQ, forceA_eq,
+  rw [SmithL6D.forceA_eq, hE, SmithL6D.forceA_eq, hGS, SmithL6D.forceA_eq, hGIS, SmithL6D.strictA_eq, ha1, SmithL6D.strictA_eq, ha2,
+    SmithL6D.strictA_eq, hf1, SmithL6D.strictA_eq, hf2, SmithL6D.strictA_eq, hr, SmithL6D.strictA_eq, hri, SmithL6D.forceA_eq, hQ, SmithL6D.forceA_eq,
     hR4]
 
 theorem gens_eq : sxtGens = [wordSxtN1, wordSxtN2].map (evalN NativeSporadic.M24 [m24a, m24b]) :=

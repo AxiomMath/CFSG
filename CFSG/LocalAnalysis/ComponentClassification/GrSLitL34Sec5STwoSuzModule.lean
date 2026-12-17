@@ -5,6 +5,11 @@ public import CFSG.LocalAnalysis.ComponentClassification.GrSLitL34Steps
 import CFSG.LocalAnalysis.ComponentClassification.GSThmB82A10TLayer
 import CFSG.RankThree.PartTwo.Sec13.Item13Res7ProofLinAlg
 public import CFSG.LocalAnalysis.ComponentClassification.FooteLitInputs
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Open.FusionDefs
 
 public section
 
@@ -26,14 +31,11 @@ theorem rho_commutator_eq_one_iff {X M : Type*} [Group X] [Monoid M] (ρ : X →
   · intro hρ
     exact congrArg Units.val (h.mpr (Units.ext hρ))
 
-private theorem two_ne_zero_zmod {p : ℕ} [Fact p.Prime] (hp : p ≠ 2) : (2 : ZMod p) ≠ 0 :=
-  Ring.two_ne_zero (by rw [ZMod.ringChar_zmod_n]; exact hp)
-
 theorem rho_eq_one_or_neg_one {p : ℕ} [Fact p.Prime] (hp : p ≠ 2) {X V : Type*} [Group X]
     [AddCommGroup V] [Module (ZMod p) V] [Finite V] (ρ : Representation (ZMod p) X V)
     (hirr : ρ.IsIrreducible) {z : X} (hz : z * z = 1) (hc : ∀ g, ρ z * ρ g = ρ g * ρ z) :
     ρ z = 1 ∨ ∀ v, ρ z v = -v := by
-  have h2ne := two_ne_zero_zmod hp
+  have h2ne := two_ne_zero_of_ne_two hp
   have hzz : ∀ v, ρ z (ρ z v) = v := fun v => by
     rw [← mul_apply_eq_comp, ← map_mul, hz, map_one, one_apply_eq_self]
   have hcg : ∀ g v, ρ z (ρ g v) = ρ g (ρ z v) := fun g v => by
@@ -124,7 +126,7 @@ theorem eq_one_of_klein_fixed {p : ℕ} [Fact p.Prime] (hp : p ≠ 2) {V : Type*
     (hab : a * b = b * a) (h1 : ∀ v, a v = v → b v = v) (h2 : ∀ v, b v = v → a v = v)
     (h3 : ∀ v, (a * b) v = v → a v = v) : a = 1 ∧ b = 1 := by
   have ha1 : a = 1 := CFSG.RankThree.PartTwo.Sec13.Res7Proof.eq_one_of_fix_three
-    (two_ne_zero_zmod hp) ha hb hab a (fun _ h => h) h2 h3
+    (two_ne_zero_of_ne_two hp) ha hb hab a (fun _ h => h) h2 h3
   exact ⟨ha1, LinearMap.ext fun v => h1 v (by rw [ha1, one_apply_eq_self])⟩
 
 theorem exists_chiefModule {G : Type} [Group G] [Finite G] {C P : Subgroup G}
@@ -152,7 +154,7 @@ theorem exists_chiefModule {G : Type} [Group G] [Finite G] {C P : Subgroup G}
       (U := pPrimeCore 2 ↥P) (Y := ⊤) hUodd hYperf hne
   have hker : ∀ g : ↥P, (∀ v, ρ g v = v) → g ∈ Open.fusionZStar ↥P := by
     intro g hg
-    rw [Sol78.fusionZStar_eq_comap]
+    rw [GrS4.fusionZStar_eq_comap_pPrimeCore]
     have hQ := GSThmB.A10T.isQuasisimple_of_isPComponent hP.1 hP.2
     have hKm : ((MonoidHom.ker ρ).map (QuotientGroup.mk' (pPrimeCore 2 ↥P))).Normal :=
       Subgroup.Normal.map inferInstance _ (QuotientGroup.mk'_surjective _)
@@ -198,28 +200,6 @@ section
 open CFSG Subgroup
 open scoped commutatorElement
 
-private theorem zpow_eq_one_or_self {X : Type*} [Group X] {z : X} (hz : z * z = 1) (k : ℤ) :
-    z ^ k = 1 ∨ z ^ k = z := by
-  have h2 : z ^ (2 : ℤ) = 1 := by rw [zpow_two]; exact hz
-  have hk : z ^ k = z ^ (k % 2) :=
-    calc z ^ k = z ^ (k % 2 + 2 * (k / 2)) := by rw [Int.emod_add_mul_ediv]
-      _ = z ^ (k % 2) := by rw [zpow_add, zpow_mul, h2, one_zpow, mul_one]
-  rcases Int.emod_two_eq_zero_or_one k with h | h
-  · left
-    rw [hk, h, zpow_zero]
-  · right
-    rw [hk, h, zpow_one]
-
-private theorem exists_mem_notMem_finset {X : Type} [Group X] [Finite X] (A : Subgroup X)
-    (s : Finset X) (hs : s.card < Nat.card A) : ∃ a ∈ A, a ∉ s := by
-  by_contra h
-  have hsub : (A : Set X) ⊆ (s : Set X) := fun a ha => by
-    by_contra hn
-    exact h ⟨a, ha, hn⟩
-  have h1 : Nat.card (A : Set X) ≤ Nat.card (s : Set X) := Nat.card_mono s.finite_toSet hsub
-  have h2 : Nat.card (s : Set X) = s.card := Nat.card_eq_finsetCard s
-  exact absurd (lt_of_lt_of_le hs (h2 ▸ h1)) (lt_irrefl _)
-
 private theorem rho_eq_pow_of_mul_mem {X : Type} [Group X] (U : Subgroup X)
     (hUo : Odd (Nat.card U)) {p : ℕ} {V : Type} [AddCommGroup V] [Module (ZMod p) V]
     (ρ : Representation (ZMod p) X V) (hUc : ∀ u ∈ U, ∀ g, ρ u * ρ g = ρ g * ρ u)
@@ -248,7 +228,7 @@ private theorem exists_fixing_elt {X : Type} [Group X] (U Z : Subgroup X) [U.Nor
   have hy' : y ∈ U ⊔ zpowers z := by rw [← hZ]; exact hy
   obtain ⟨w, hw, t, ht, rfl⟩ := Subgroup.mem_sup_of_normal_left.mp hy'
   obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.mp ht
-  rcases zpow_eq_one_or_self hz k with hk | hk
+  rcases HarrisLit.Hin.zpow_eq_one_or_eq hz k with hk | hk
   · refine ⟨h * (w * z ^ k), ha, Or.inl rfl, h ^ Nat.card U, H.pow_mem hh _, ?_⟩
     refine rho_eq_pow_of_mul_mem U hUo ρ hUc (hA.2 _ ha) hw ?_
     rw [hk, mul_one]
@@ -345,7 +325,7 @@ theorem false_of_twoSuz_parity {X : Type} [Group X] [Finite X] (hX : Group.IsPer
         rw [two_smul]
         calc w + w = w + -w := by rw [← h3]
           _ = 0 := add_neg_cancel w
-      exact (smul_eq_zero.mp h4).resolve_left (two_ne_zero_zmod hp)
+      exact (smul_eq_zero.mp h4).resolve_left (two_ne_zero_of_ne_two hp)
     have hvneg : ∀ w, ρ v w = -w := by
       intro w
       have hv2 : ρ v (ρ v w) = w := by

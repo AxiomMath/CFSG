@@ -4,6 +4,9 @@ public import CFSG.LocalAnalysis.SteinbergSFSingleCommRootStandardClosure
 public import CFSG.LocalAnalysis.SteinbergSFSingleCommTorusLayerAut
 public import CFSG.LocalAnalysis.QuasithinUnique.QTKECore
 public import CFSG.LocalAnalysis.QuasithinUnique.Setting
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -20,39 +23,6 @@ namespace TorusLayer
 section General
 
 variable {G : Type*} [Group G] {H : Subgroup G}
-
-theorem centralizer_subgroupOf {X : Subgroup G} (hX : X ≤ H) :
-    centralizer ((X.subgroupOf H : Subgroup ↥H) : Set ↥H) =
-      (centralizer (X : Set G)).subgroupOf H := by
-  ext x
-  rw [mem_subgroupOf, mem_centralizer_iff, mem_centralizer_iff]
-  constructor
-  · intro hx y hy
-    exact congrArg Subtype.val (hx ⟨y, hX hy⟩ (mem_subgroupOf.mpr hy))
-  · intro hx y hy
-    exact Subtype.ext (hx y (mem_subgroupOf.mp hy))
-
-theorem centralizer_singleton_subgroupOf {t : G} (ht : t ∈ H) :
-    centralizer ({(⟨t, ht⟩ : ↥H)} : Set ↥H) = (centralizer ({t} : Set G)).subgroupOf H := by
-  ext x
-  rw [mem_subgroupOf, mem_centralizer_singleton_iff, mem_centralizer_singleton_iff]
-  exact ⟨fun hx => congrArg Subtype.val hx, fun hx => Subtype.ext hx⟩
-
-theorem zpowers_subgroupOf {t : G} (ht : t ∈ H) :
-    zpowers (⟨t, ht⟩ : ↥H) = (zpowers t).subgroupOf H := by
-  ext x
-  rw [mem_subgroupOf, mem_zpowers_iff, mem_zpowers_iff]
-  constructor
-  · rintro ⟨m, rfl⟩
-    exact ⟨m, by rw [SubgroupClass.coe_zpow]⟩
-  · rintro ⟨m, hm⟩
-    exact ⟨m, Subtype.ext (by rw [SubgroupClass.coe_zpow, hm])⟩
-
-theorem sup_subgroupOf {A B : Subgroup G} (hA : A ≤ H) (hB : B ≤ H) :
-    (A ⊔ B).subgroupOf H = A.subgroupOf H ⊔ B.subgroupOf H := by
-  apply map_injective H.subtype_injective
-  rw [Subgroup.map_sup, subgroupOf_map_subtype, subgroupOf_map_subtype, subgroupOf_map_subtype,
-    inf_of_le_left hA, inf_of_le_left hB, inf_of_le_left (sup_le hA hB)]
 
 end General
 
@@ -204,9 +174,9 @@ theorem layerHyp [IsSimpleGroup G] (h : FCHyp L K n φ t) (i : Axis)
         𝐇𝐭[k].subtype 𝐇𝐭[k].subtype_injective
       V_le := ?_
       V_card := ?_
-      kgroup := CFSG.QuasithinUnique.isKGroupCat_of_kProper hKP
+      kgroup := EvenSporadicStandard.HSStd.Zassenhaus.isKGroupCat_of_kProper_aux hKP
         (Ht_ne_top hnab (by omega) k) }
-  · rw [centralizer_singleton_subgroupOf htH]
+  · rw [StandardType.SporadicShape.l937z_df_centralizer_singleton_subgroupOf htH]
     exact fun x hx => mem_subgroupOf.mpr (hS.L_le (S_le_L φ k (mem_subgroupOf.mp hx)))
   · refine ⟨fun x hx g => ?_⟩
     rw [mem_subgroupOf, mem_subgroupOf] at hx ⊢
@@ -217,7 +187,7 @@ theorem layerHyp [IsSimpleGroup G] (h : FCHyp L K n φ t) (i : Axis)
     simpa using this
   · rw [Nat.card_congr (subgroupOfEquivOfLe (J_le_Ht k)).toEquiv]
     exact Nat.not_even_iff_odd.mp fun he => not_two_dvd_card_J h k (even_iff_two_dvd.mp he)
-  · rw [centralizer_subgroupOf hSH, centralizer_singleton_subgroupOf htH, zpowers_subgroupOf htH,
+  · rw [subgroupOf_centralizer_eq hSH, StandardType.SporadicShape.l937z_df_centralizer_singleton_subgroupOf htH, zpowers_mk_eq htH,
       ← sup_subgroupOf (J_le_Ht k) (zpowers_le.mpr htH),
       ← centralizer_J_inf_centralizer_S_inf_C φ hS k]
     ext x

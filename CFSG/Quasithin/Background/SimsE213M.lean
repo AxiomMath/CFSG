@@ -32,7 +32,6 @@ public import CFSG.Open.SplitBNPair
 public import CFSG.Quasithin.Background.A3Structure318Red
 public import CFSG.Quasithin.Background.A3Structure36A
 public import CFSG.Quasithin.Background.A3Structure36BAction
-public import CFSG.Quasithin.Background.A3Structure36BBase
 public import CFSG.Quasithin.Background.A3Structure36BCase3Base
 public import CFSG.Quasithin.Background.A3Structure36BCasesBase
 public import CFSG.Quasithin.Background.A3Structure36BCommonBase
@@ -47,12 +46,10 @@ public import CFSG.Quasithin.Background.B1MoreElevenE
 public import CFSG.Quasithin.Background.B1MoreNineG
 public import CFSG.Quasithin.Background.B4ModelsAction
 public import CFSG.Quasithin.Background.B4ModelsIso
-public import CFSG.Quasithin.Background.B6
 public import CFSG.Quasithin.Background.B6Example
 public import CFSG.Quasithin.Background.B6Offenders
 public import CFSG.Quasithin.Background.C2Basic
 public import CFSG.Quasithin.Background.C2Inputs
-public import CFSG.Quasithin.Background.E1
 public import CFSG.Quasithin.Background.E1Sec4
 public import CFSG.Quasithin.Background.E1Sec5
 public import CFSG.Quasithin.Background.E1Sec8
@@ -82,8 +79,6 @@ public import CFSG.Quasithin.Vol2.Ch6Defs
 public import CFSG.Quasithin.Vol2.E2SevenStatement
 public import Certificates.Data.CFSGNative.MonsterB.Rep4371Model
 public import Certificates.Kernel.J4Count.FixCE
-public import Certificates.Kernel.J4Count.FixCPairBase1
-public import Certificates.Kernel.J4Count.KFactsBase
 
 public section
 
@@ -106,13 +101,6 @@ theorem noRoot_of_isInIHTV {H T M V I : Subgroup Γ} (h : IsInIHTV H T M V I) :
     · exact Or.inr (Or.inl hc)
     · exact Or.inr (Or.inr ⟨a, b, c, d, e⟩)
 
-theorem exists_relIndex_eq_two_pow [Finite Γ] {X : Subgroup Γ} (hX : IsPGroup 2 X)
-    (U : Subgroup Γ) : ∃ a : ℕ, U.relIndex X = 2 ^ a := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  obtain ⟨v, hv⟩ := IsPGroup.iff_card.mp hX
-  obtain ⟨a, -, ha⟩ := (Nat.dvd_prime_pow Nat.prime_two).1 (hv ▸ Subgroup.relIndex_dvd_card U X)
-  exact ⟨a, ha⟩
-
 variable [Finite Γ]
 
 theorem ne_and_rank {H T M V I : Subgroup Γ} {g : Γ}
@@ -124,7 +112,7 @@ theorem ne_and_rank {H T M V I : Subgroup Γ} {g : Γ}
   have := E2P.finite_starQuot (M ⊓ I) I
   have hpI : I = V → IsPGroup 2 (E2.StarQuot (M ⊓ I) I) := by
     intro hIV
-    have hV2 : IsPGroup 2 ↥V := B6.isPGroup_of_isElemAbelian h.elem
+    have hV2 : IsPGroup 2 ↥V := G92.isPGroup_two_of_elem h.elem
     rw [← hIV] at hV2
     exact hV2.to_quotient _
   obtain ⟨-, -, hsyl, -, k, -, hc⟩ := hI
@@ -181,9 +169,9 @@ theorem parts {H T M V I : Subgroup Γ} {g : Γ}
   refine ⟨⟨hA.trans h4, hcub, fun hb => hnc (Subgroup.le_centralizer_iff.1
     (Subgroup.commutator_eq_bot_iff_le_centralizer.1 hb)), hCA, ?_⟩, ?_, ?_⟩
   ·
-    obtain ⟨a, ha⟩ := exists_relIndex_eq_two_pow (B6.isPGroup_of_isElemAbelian h.elem)
+    obtain ⟨a, ha⟩ := exists_relIndex_eq_two_pow (G92.isPGroup_two_of_elem h.elem)
       (V ⊓ Subgroup.centralizer (A : Set Γ))
-    obtain ⟨b, hb⟩ := exists_relIndex_eq_two_pow (B6.isPGroup_of_isElemAbelian hAel)
+    obtain ⟨b, hb⟩ := exists_relIndex_eq_two_pow (G92.isPGroup_two_of_elem hAel)
       (A ⊓ Subgroup.centralizer (V : Set Γ))
     rw [ha, hb, ← pow_mul] at hcount
     unfold E3.mQuot

@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.StandardType.GGSixTCWP4ULang
 public import CFSG.Mathlib.Decide.Bounded
+import CFSG.Mathlib.Logic.Relation
 
 @[expose] public section
 
@@ -152,7 +153,7 @@ theorem kernelRoots_lamDiag_mul_eq_inter {Ω : Type} [Field Ω] {J : Set (Fin Ta
   simp only [Set.mem_ofPred_eq, Set.mem_inter_iff, parabolicRoots]
   constructor
   · rintro ⟨hroot, hchar⟩
-    rw [rootChar_mul_tuple_fam] at hchar
+    rw [ClassicalInvolution.ModelFacts.Levi.rootChar_mul] at hchar
     have hzpow : ∀ i, (lamDiag (K := Ω) J lam i) ^ ℓ = 1 := by
       intro i
       by_cases hi : i ∈ J <;> simp [lamDiag, hi, hlam.pow_eq_one]
@@ -175,7 +176,7 @@ theorem kernelRoots_lamDiag_mul_eq_inter {Ω : Type} [Field Ω] {J : Set (Fin Ta
     exact ⟨⟨hroot, hmemz.2⟩, hroot, hy1⟩
   · rintro ⟨⟨hroot, hoff⟩, -, hd1⟩
     refine ⟨hroot, ?_⟩
-    rw [rootChar_mul_tuple_fam]
+    rw [ClassicalInvolution.ModelFacts.Levi.rootChar_mul]
     have hz : rootChar (lamDiag (K := Ω) J lam) α = 1 := by
       have hmemz : α ∈ kernelRoots (rootCharHom (lamDiag (K := Ω) J lam)) := by
         rw [hkerz]
@@ -234,13 +235,6 @@ theorem kerRel_symm {τ : Tag} {M :
     rw [dotProduct_mulVec_eq_iform] at h hc
     exact h (by rwa [iform_comm] at hc)⟩
 
-theorem reflTransGen_map {α β : Type*} {r : α → α → Prop} {s : β → β → Prop}
-    (f : α → β) (hf : ∀ a b, r a b → s (f a) (f b)) {a b : α}
-    (h : Relation.ReflTransGen r a b) : Relation.ReflTransGen s (f a) (f b) := by
-  induction h with
-  | refl => exact Relation.ReflTransGen.refl
-  | tail hprev hstep ih => exact ih.tail (hf _ _ hstep)
-
 theorem eqvGen_of_reflTransGen {α : Type*} {r : α → α → Prop} {a b : α}
     (h : Relation.ReflTransGen r a b) : Relation.EqvGen r a b := by
   induction h with
@@ -262,7 +256,7 @@ theorem reflTransGen_kerAdjV_of_reflTransGen {τ : Tag} {M : Type*} [CommGroup M
     (h : Relation.ReflTransGen (fun u v : kernelRoots χ =>
       (u : Fin τ.rank → ℤ) ⬝ᵥ (τ.symmetrizedCartan *ᵥ (v : Fin τ.rank → ℤ)) ≠ 0) a b) :
     Relation.ReflTransGen (KerAdjV χ) (a : Fin τ.rank → ℤ) (b : Fin τ.rank → ℤ) :=
-  reflTransGen_map Subtype.val
+  rtg_map_of Subtype.val
     (fun u v huv => ⟨u.2, v.2, by rw [← dotProduct_mulVec_eq_iform]; exact huv⟩) h
 
 end CFSG.StandardType.F4ExplicitPos.JointIsolator

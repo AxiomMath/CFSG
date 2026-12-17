@@ -53,12 +53,6 @@ theorem isCharConj_conjChar (χ : Multiplicative (Fin τ.rank → ℤ) →* M) (
     IsCharConj χ (conjChar χ t) t := fun _ => rfl
 
 
-theorem iform_neg_fst (x y : Fin τ.rank → ℤ) : iform (-x) y = -iform x y := by
-  rw [← neg_one_smul ℤ x, iform_smul_left, neg_one_mul]
-
-theorem iform_neg_snd (x y : Fin τ.rank → ℤ) : iform x (-y) = -iform x y := by
-  rw [← neg_one_smul ℤ y, iform_smul_right, neg_one_mul]
-
 theorem eq_one_of_mem_kernelWeylGroup_of_smul_eq {χ : Multiplicative (Fin τ.rank → ℤ) →* M}
     {w : WeylGroup τ} (hw : w ∈ kernelWeylGroup χ) {h : Fin τ.rank → ℤ} (hwh : w • h = h)
     (hreg : ∀ α ∈ kernelRoots χ, iform α h ≠ 0) : w = 1 := by

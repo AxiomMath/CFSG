@@ -6,6 +6,10 @@ public import CFSG.LocalAnalysis.SeitzReduction.LinearPilotAlignImages
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.QuasisimpleOfCentralExtension
 public import CFSG.LocalAnalysis.ComponentClassification.OutcomeLocalCTILinearSocleField
 public import CFSG.LocalAnalysis.SeitzReduction.PerfectCentralizer
+import CFSG.Mathlib.Order.Hom.PowersetCard
+import CFSG.Mathlib.Data.Finset.Card
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Shared.Mathlib.Data.Fintype.Card
 
 public section
 
@@ -184,7 +188,7 @@ theorem swapNeighbourCover_levTorus (hn : 4 ≤ n)
       Nonempty (SwapNeighbourParam e t (modelToG e (levTorus (K := K) a)) ({a}ᶜ)))
     {s : ℕ} (hs : s + 1 ≤ n) : SwapNeighbourCover e t s := by
   intro S hS
-  obtain ⟨a, ha⟩ := exists_index_notMem_of_card_lt (S := S) (by omega)
+  obtain ⟨a, ha⟩ := exists_not_mem (s := S) (by omega)
   refine ⟨modelToG e (levTorus (K := K) a), {a}ᶜ, fun x hx => ?_, ⟨a, by simp⟩, ?_,
     modelToG_levTorus_le e ha, hparam a⟩
   · simp only [Finset.mem_compl, Finset.mem_singleton]
@@ -230,7 +234,7 @@ theorem SwapNeighbourParam.commutator_fst {n : ℕ} {e : L ≃* LinearFlag.proje
     (hperf : ⁅blockSpecialLinear (K := K) I, blockSpecialLinear (K := K) I⁆ =
       blockSpecialLinear I) :
     ⁅P.fst I, P.fst I⁆ = P.fst I :=
-  commutator_map_eq_of_commutator_eq _ (commutator_subgroupOf_eq_self
+  commutator_map_eq_of_commutator_eq _ (commutator_subgroupOf_self
     (blockSpecialLinear_mono hIN) hperf)
 
 theorem SwapNeighbourParam.commutator_snd {n : ℕ} {e : L ≃* LinearFlag.projectiveSL n K} {t : G}
@@ -239,15 +243,8 @@ theorem SwapNeighbourParam.commutator_snd {n : ℕ} {e : L ≃* LinearFlag.proje
     (hperf : ⁅blockSpecialLinear (K := K) I, blockSpecialLinear (K := K) I⁆ =
       blockSpecialLinear I) :
     ⁅P.snd I, P.snd I⁆ = P.snd I :=
-  commutator_map_eq_of_commutator_eq _ (commutator_subgroupOf_eq_self
+  commutator_map_eq_of_commutator_eq _ (commutator_subgroupOf_self
     (blockSpecialLinear_mono hIN) hperf)
-
-theorem exists_units_ne_one_of_three_le_card [Finite K] (hK : 3 ≤ Nat.card K) :
-    ∃ κ : Kˣ, κ ≠ 1 := by
-  have h2 : Nat.card Kˣ = Nat.card K - 1 := Nat.card_units K
-  have h3 : 1 < Nat.card Kˣ := by omega
-  have := Finite.one_lt_card_iff_nontrivial.mp h3
-  exact exists_ne 1
 
 theorem iSup_modelToG_blockSL_pair_eq {m : ℕ} (e : L ≃* LinearFlag.projectiveSL (m + 1) K) :
     ⨆ i : Fin m, modelToG e (blockSL (K := K) ({i.castSucc, i.succ} : Finset (Fin (m + 1)))) =

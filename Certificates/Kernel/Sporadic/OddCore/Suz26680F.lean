@@ -14,6 +14,7 @@ import CFSG.Certificates.Kernel.Common.Harness
 import Certificates.Kernel.Sporadic.ON.Gen
 import CFSG.Certificates.Kernel.HeAutKSound
 import CFSG.LocalAnalysis.ComponentClassification.PSL3FourInvolutions
+import CFSG.Shared.Certificates.Kernel.Spor.RawSiftK
 
 public section
 
@@ -33,7 +34,7 @@ open CFSG.KLie.CT (andB orB notB)
 theorem letters : lettersK 3 suzWordL = true ∧ lettersK 2 suzWordZ = true ∧
     lettersK 4 suzWordG0 = true ∧ lettersK 4 suzWordG1 = true := by
   have h := kLet
-  simp only [andB_iff] at h
+  simp only [CFSG.KC.SortTree.andB_true_iff] at h
   exact h
 
 theorem parts :
@@ -42,11 +43,11 @@ theorem parts :
     (Cn PBl ∧ Cn (pinv PBl) ∧ permOK 1782 11 (mask 11) (1782 * 11) PBl (pinv PBl) = true) ∧
     Cn PZ ∧ Cn B0 ∧ Cn B1 := by
   have h := kInv
-  obtain ⟨h1, h⟩ := andB_iff.1 h
-  obtain ⟨h2, h⟩ := andB_iff.1 h
-  obtain ⟨h3, h⟩ := andB_iff.1 h
-  obtain ⟨h4, h⟩ := andB_iff.1 h
-  obtain ⟨h5, h6⟩ := andB_iff.1 h
+  obtain ⟨h1, h⟩ := CFSG.KC.SortTree.andB_true_iff.1 h
+  obtain ⟨h2, h⟩ := CFSG.KC.SortTree.andB_true_iff.1 h
+  obtain ⟨h3, h⟩ := CFSG.KC.SortTree.andB_true_iff.1 h
+  obtain ⟨h4, h⟩ := CFSG.KC.SortTree.andB_true_iff.1 h
+  obtain ⟨h5, h6⟩ := CFSG.KC.SortTree.andB_true_iff.1 h
   exact ⟨ok_spec h1, ok_spec h2, ok_spec h3, h4, h5, h6⟩
 
 theorem cA : Cn PA := inv_parts.1.1
@@ -133,14 +134,14 @@ theorem rel_parts : Nat.beq (ppow 1782 11 (mask 11) e PA 3) e = true ∧
     Nat.beq (pc (pc PL (SuzTP 0)) (pinv PL)) (pc (SuzTP 0) PZ) = true ∧
     W4 suzWordG0 = B0 ∧ W4 suzWordG1 = B1 ∧ Nat.beq (pc PZ PZ) e = true := by
   have h := kRel
-  obtain ⟨h1, h⟩ := andB_iff.1 h
-  obtain ⟨h2, h⟩ := andB_iff.1 h
-  obtain ⟨h3, h⟩ := andB_iff.1 h
-  obtain ⟨h4, h⟩ := andB_iff.1 h
-  obtain ⟨h5, h⟩ := andB_iff.1 h
-  obtain ⟨h6, h⟩ := andB_iff.1 h
-  obtain ⟨h7, h⟩ := andB_iff.1 h
-  obtain ⟨h8, h9⟩ := andB_iff.1 h
+  obtain ⟨h1, h⟩ := CFSG.KC.SortTree.andB_true_iff.1 h
+  obtain ⟨h2, h⟩ := CFSG.KC.SortTree.andB_true_iff.1 h
+  obtain ⟨h3, h⟩ := CFSG.KC.SortTree.andB_true_iff.1 h
+  obtain ⟨h4, h⟩ := CFSG.KC.SortTree.andB_true_iff.1 h
+  obtain ⟨h5, h⟩ := CFSG.KC.SortTree.andB_true_iff.1 h
+  obtain ⟨h6, h⟩ := CFSG.KC.SortTree.andB_true_iff.1 h
+  obtain ⟨h7, h⟩ := CFSG.KC.SortTree.andB_true_iff.1 h
+  obtain ⟨h8, h9⟩ := CFSG.KC.SortTree.andB_true_iff.1 h
   exact ⟨h1, h2, Nat.eq_of_beq_eq_true h3, h4, h5, h6, Nat.eq_of_beq_eq_true h7,
     Nat.eq_of_beq_eq_true h8, h9⟩
 
@@ -196,7 +197,7 @@ theorem fix_z : fixedCountN 1782 suzArrZ = fixN PZ := by
   unfold fixedCountN CFSG.Sporadic.SuzOddCore.fixedList fixN
   rw [pz_eq]
   refine congrArg List.length (List.filter_congr fun p hp => ?_)
-  rw [CFSG.KC.BfsPin.unpack_get' (List.mem_range.1 hp)]
+  rw [SporSch.unpack_getT (List.mem_range.1 hp)]
   cases h : Nat.beq (pg 11 (mask 11) PZ p) p
   · exact beq_false_of_ne (Nat.ne_of_beq_eq_false h)
   · rw [Nat.eq_of_beq_eq_true h]
@@ -224,9 +225,9 @@ theorem res_parts : canonK 42 6 (mask 6) (42 * 6) (res PA) = true ∧
     canonK 42 6 (mask 6) (42 * 6) (res PB) = true ∧
     canonK 42 6 (mask 6) (42 * 6) (res PZ) = true ∧ Nat.beq (res PZ) (pidn 42 6) = false := by
   have h := kRes
-  obtain ⟨h1, h⟩ := andB_iff.1 h
-  obtain ⟨h2, h⟩ := andB_iff.1 h
-  obtain ⟨h3, h4⟩ := andB_iff.1 h
+  obtain ⟨h1, h⟩ := CFSG.KC.SortTree.andB_true_iff.1 h
+  obtain ⟨h2, h⟩ := CFSG.KC.SortTree.andB_true_iff.1 h
+  obtain ⟨h3, h4⟩ := CFSG.KC.SortTree.andB_true_iff.1 h
   refine ⟨h1, h2, h3, ?_⟩
   cases hb : Nat.beq (res PZ) (pidn 42 6)
   · rfl
@@ -247,17 +248,17 @@ theorem tabZ : suzTabZ = unpack 42 6 (res PZ) := by
 
 theorem zC : suzZCheck = true := by
   unfold suzZCheck
-  rw [tabZ, idTab_unpack' CFSG.KC.L34Scan.hsz42, bne,
+  rw [tabZ, PEnum.idTab_unpack CFSG.KC.L34Scan.hsz42, bne,
     CFSG.KC.L34KSnd.beq_unpack res_parts.2.2.1 (canon_pidn CFSG.KC.L34Scan.hsz42), res_parts.2.2.2]
   rfl
 
 theorem hd_parts : PK.cnt = 20160 ∧ PK.k = 2 ∧ penumHdK (pidn 42 6) PK.cnt 20160 PK.T PK.PL = true ∧
     PK.G 0 = res PA ∧ PK.G 1 = res PB := by
   have h := kHd
-  obtain ⟨h1, h⟩ := andB_iff.1 h
-  obtain ⟨h2, h⟩ := andB_iff.1 h
-  obtain ⟨h3, h⟩ := andB_iff.1 h
-  obtain ⟨h4, h5⟩ := andB_iff.1 h
+  obtain ⟨h1, h⟩ := CFSG.KC.SortTree.andB_true_iff.1 h
+  obtain ⟨h2, h⟩ := CFSG.KC.SortTree.andB_true_iff.1 h
+  obtain ⟨h3, h⟩ := CFSG.KC.SortTree.andB_true_iff.1 h
+  obtain ⟨h4, h5⟩ := CFSG.KC.SortTree.andB_true_iff.1 h
   exact ⟨Nat.eq_of_beq_eq_true h1, Nat.eq_of_beq_eq_true h2, h3, Nat.eq_of_beq_eq_true h4,
     Nat.eq_of_beq_eq_true h5⟩
 
@@ -291,9 +292,9 @@ theorem clsC : suzClassCheck = true := by
   have hl' := List.mem_range.1 hl
   have h := allN_spec kCls l hl'
   have c := SuzCT.root_canon hl'
-  rw [SuzCT.rep_eq hl', comp_unpack' c c, idTab_unpack' CFSG.KC.L34Scan.hsz42, bne,
+  rw [SuzCT.rep_eq hl', CFSG.KD.LQT.HO.comp_unp c c, PEnum.idTab_unpack CFSG.KC.L34Scan.hsz42, bne,
     CFSG.KC.L34KSnd.beq_unpack (CFSG.KC.BfsPin.canonK_pcomp c c) (canon_pidn CFSG.KC.L34Scan.hsz42)]
-  simp only [orB_iff, notB_iff] at h
+  simp only [CFSG.Sporadic.Co1.Module.Odd.orB73, CFSG.KC.U45.notB45] at h
   rcases h with h | h | h
   · rw [Nat.eq_of_beq_eq_true h]
     rfl
@@ -301,11 +302,6 @@ theorem clsC : suzClassCheck = true := by
     rfl
   · simp only [Bool.or_eq_true, beq_iff_eq, Bool.not_eq_true']
     exact Or.inr (by simpa using h)
-
-theorem check26680 : suzRowCheck = true := by
-  unfold suzRowCheck
-  rw [lettersC, invC, relC, fixC, genC, clsC, zC]
-  rfl
 
 end CertificateChecks.KernelSpor.S26680
 

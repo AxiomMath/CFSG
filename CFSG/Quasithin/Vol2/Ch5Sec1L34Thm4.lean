@@ -3,6 +3,9 @@ module
 public import CFSG.Quasithin.Vol2.Ch5Sec1L34V2
 public import CFSG.Quasithin.Vol2.Ch5Sec1L34Z1
 public import CFSG.Quasithin.Background.F9Sixteen
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Shared.LocalAnalysis.QuasithinUnique.Defs
 
 public section
 
@@ -46,7 +49,7 @@ theorem le_normalizer_inf {X A B : Subgroup G} (hA : X ≤ Subgroup.normalizer (
     (hB : X ≤ Subgroup.normalizer (B : Set G)) :
     X ≤ Subgroup.normalizer ((A ⊓ B : Subgroup G) : Set G) := by
   intro g hg
-  apply mem_normalizer_of_forall_conj_mem'
+  apply mem_normalizer_of_forall_conj_mem
   intro x hx
   exact ⟨(Subgroup.mem_normalizer_iff.mp (hA hg) x).mp hx.1,
     (Subgroup.mem_normalizer_iff.mp (hB hg) x).mp hx.2⟩
@@ -55,7 +58,7 @@ theorem le_normalizer_inf_of_le_normalizer {H X : Subgroup G}
     (hX : H ≤ Subgroup.normalizer (X : Set G)) :
     H ≤ Subgroup.normalizer ((H ⊓ X : Subgroup G) : Set G) := by
   intro g hg
-  apply mem_normalizer_of_forall_conj_mem'
+  apply mem_normalizer_of_forall_conj_mem
   intro x hx
   exact ⟨H.mul_mem (H.mul_mem hg hx.1) (H.inv_mem hg),
     (Subgroup.mem_normalizer_iff.mp (hX hg) x).mp hx.2⟩
@@ -64,7 +67,7 @@ theorem le_normalizer_inf_centralizer_pCoreOf (H : Subgroup G) :
     H ≤ Subgroup.normalizer
       ((H ⊓ Subgroup.centralizer (pCoreOf 2 H : Set G) : Subgroup G) : Set G) := by
   intro g hg
-  apply mem_normalizer_of_forall_conj_mem'
+  apply mem_normalizer_of_forall_conj_mem
   intro c hc
   obtain ⟨hcH, hcC⟩ := Subgroup.mem_inf.mp hc
   refine Subgroup.mem_inf.mpr ⟨H.mul_mem (H.mul_mem hg hcH) (H.inv_mem hg), ?_⟩
@@ -108,7 +111,7 @@ theorem inf_centralizerModO2_le
   obtain ⟨k, hk, t, ht, rfl⟩ := Set.mem_mul.mp hx'
   obtain ⟨j, hj⟩ := h.hyp.sylow.1 ⟨t, ht⟩
   have htj : t ^ 2 ^ j = 1 := by simpa using congrArg Subtype.val hj
-  obtain ⟨k', hk', he⟩ := pow_mul_mem_of_mem_normalizer hk (h.hyp.hStar.1.1.trans hKN ht) (2 ^ j)
+  obtain ⟨k', hk', he⟩ := exists_pow_eq_mul hk (h.hyp.hStar.1.1.trans hKN ht) (2 ^ j)
   rw [htj, mul_one] at he
   have hmem : (k * t) ^ 2 ^ j ∈ pCoreOf 2 (oTwoUpper H) := by
     rw [he]
@@ -255,7 +258,7 @@ theorem hypF81
     Subgroup.mul_mem _ (Subgroup.mul_mem _ (hTV₂ ht) (hD₃V₂ hg)) (Subgroup.inv_mem _ (hTV₂ ht))
   have hLTV₂ : L₂ ⊔ T ≤ Subgroup.normalizer (V₂ : Set G) := sup_le hL₂V₂ hTV₂
   have hV₂L₂ := s.V₂_le_L₂ h5114 hF
-  have hV₂p : IsPGroup 2 V₂ := isPGroup_of_isElemAbelian s.isElemAbelian_V₂
+  have hV₂p : IsPGroup 2 V₂ := LocalAnalysis.GLTheoremB.isPGroup_of_isElemAbelian' s.isElemAbelian_V₂
   have hV₂O : V₂ ≤ pCoreOf 2 L₂ := le_pCoreOf_of_le_normalizer 2 hV₂L₂ hL₂V₂ hV₂p
   have hV₂O' : V₂ ≤ pCoreOf 2 (L₂ ⊔ T) :=
     le_pCoreOf_of_le_normalizer 2 (hV₂L₂.trans le_sup_left) hLTV₂ hV₂p

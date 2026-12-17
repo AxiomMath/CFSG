@@ -84,20 +84,6 @@ theorem isSolvable_normalizer_of_card {T : Subgroup G} {a b : ℕ} (hT : Nat.car
 
 end Solvable
 
-theorem exists_equiv_map_eq {L G : Type*} [Group L] [Finite L] [Group G] {p : ℕ} [Fact p.Prime]
-    (e : L ≃* G) (U : Sylow p L) (P : Sylow p G) :
-    ∃ e' : L ≃* G, (U : Subgroup L).map e'.toMonoidHom = P := by
-  have : Finite G := Finite.of_equiv L e.toEquiv
-  set U' := U.mapSurjective (f := (e : L →* G)) e.surjective with hU'
-  obtain ⟨g, hg⟩ := MulAction.exists_smul_eq G U' P
-  refine ⟨e.trans (MulAut.conj g), ?_⟩
-  have h2 : ((g • U' : Sylow p G) : Subgroup G) =
-      (U' : Subgroup G).map (MulAut.conj g).toMonoidHom := by
-    rw [Sylow.smul_def, Sylow.pointwise_smul_def, Subgroup.pointwise_smul_def]
-    rfl
-  rw [hg, hU', Sylow.coe_mapSurjective, Subgroup.map_map] at h2
-  exact h2.symm
-
 structure SmallGammaData (G : Type*) [Group G] (T : Subgroup G) : Prop where
   normalizer_le : ∀ Q : Subgroup G, Q ≤ T → Q ≠ ⊥ →
     Subgroup.normalizer (Q : Set G) ≤ Subgroup.normalizer (T : Set G)

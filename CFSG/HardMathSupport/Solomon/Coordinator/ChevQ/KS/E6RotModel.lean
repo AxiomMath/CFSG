@@ -54,19 +54,6 @@ theorem diagGL_eq_scalar {F : Type} [Field F] {x : Fin 3 → Fˣ} {c : Fˣ}
     simpa [Matrix.scalar_apply] using hk
   exact ⟨Units.ext (key 0), Units.ext (key 1), Units.ext (key 2)⟩
 
-theorem exists_orderOf_nine {F : Type} [Field F] (h : UnitaryFieldData 2 3 F) :
-    ∃ ζ : Fˣ, orderOf ζ = 9 := by
-  have := h.finite
-  have hcard : Nat.card Fˣ = 63 := by
-    rw [Nat.card_units, h.card]
-    norm_num
-  obtain ⟨g, hg⟩ := IsCyclic.exists_ofOrder_eq_natCard (α := Fˣ)
-  have h7 : (7 : ℕ) ∣ orderOf g := by
-    rw [hg, hcard]
-    norm_num
-  refine ⟨g ^ 7, ?_⟩
-  rw [orderOf_pow_of_dvd (by norm_num) h7, hg, hcard]
-
 theorem pow_nine_eq_one {F : Type} [Field F] {ζ : Fˣ} (hζ : orderOf ζ = 9) : ζ ^ 9 = 1 := by
   rw [← hζ]
   exact pow_orderOf_eq_one ζ
@@ -275,15 +262,15 @@ theorem rotDataOf_field {F : Type} [Field F] (h : UnitaryFieldData 2 3 F) (ζ : 
 
 @[expose] noncomputable def rotDataSU {F : Type} [Field F] (h : UnitaryFieldData 2 3 F) :
     RotData (unitarySU 2 3 F 3) :=
-  rotDataOf h (Classical.choose (exists_orderOf_nine h))
-    (Classical.choose_spec (exists_orderOf_nine h))
+  rotDataOf h (Classical.choose (RankThree.PartTwo.KFacts.exists_orderOf_eq_nine h))
+    (Classical.choose_spec (RankThree.PartTwo.KFacts.exists_orderOf_eq_nine h))
 
 theorem rotDataSU_field {F : Type} [Field F] (h : UnitaryFieldData 2 3 F) (σ : F ≃+* F) :
     ∃ k : ℤ, suField h σ (rotDataSU h).g₁ = (rotDataSU h).g₁ ^ k ∧
       suField h σ (rotDataSU h).g₂ = (rotDataSU h).g₂ ^ k ∧
       suField h σ (rotDataSU h).t = (rotDataSU h).t :=
-  rotDataOf_field h (Classical.choose (exists_orderOf_nine h))
-    (Classical.choose_spec (exists_orderOf_nine h)) σ
+  rotDataOf_field h (Classical.choose (RankThree.PartTwo.KFacts.exists_orderOf_eq_nine h))
+    (Classical.choose_spec (RankThree.PartTwo.KFacts.exists_orderOf_eq_nine h)) σ
 
 end KSFourU
 

@@ -69,3 +69,14 @@ theorem exceptional_Lang_finite_subfield_congruence_enlargement {p : ℕ} [hp : 
     simpa using (Nat.ModEq.pow_totient hcop).pow (∏ x ∈ E, n x)
 
 end CFSG.LieType.Chevalley
+
+end
+
+namespace CFSG.ClassicalInvolution.ModelFacts
+variable {p : ℕ} {e : ℕ} [Fact p.Prime] [NeZero e]
+
+public theorem odd_natCard_galoisField_of_ne_two (hp2 : p ≠ 2) : Odd (Nat.card (GaloisField p e)) := by
+  rw [GaloisField.card p e (NeZero.ne e)]
+  exact (Fact.out : p.Prime).odd_of_ne_two hp2 |>.pow
+
+end CFSG.ClassicalInvolution.ModelFacts

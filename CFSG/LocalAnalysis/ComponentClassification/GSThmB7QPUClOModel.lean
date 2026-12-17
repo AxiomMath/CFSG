@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.ComponentClassification.GSThmB7QPUClOData
 public import CFSG.LocalAnalysis.ComponentClassification.BurgoyneOFormEven
 public import CFSG.LocalAnalysis.ComponentClassification.BurgoyneOForm
+import CFSG.Mathlib.Algebra.Group.End
 
 public section
 
@@ -24,29 +25,6 @@ open scoped Pointwise
       (L : Subgroup (StatedProj (matrixDerived (oQ R)))) (t : StatedProj (matrixDerived (oQ R)))
       (J J₀ : Subgroup (StatedProj (matrixDerived (oQ R)))),
       BarData E L t J J₀ p f → (∀ e ∈ E, ∃ g : similarityPairs (oQ R), e = oκ _ g) → False
-
-theorem congr_trans_apply {A B C : Type*} [Group A] [Group B] [Group C] (φ : A ≃* B) (ψ : B ≃* C)
-    (α : MulAut A) : MulAut.congr (φ.trans ψ) α = MulAut.congr ψ (MulAut.congr φ α) := by
-  ext x
-  rfl
-
-theorem exists_conj_mem_familyAut_plus_four {K : Type} [Field K] [Finite K]
-    {E : Subgroup (MulAut (matrixProjectiveDerived (coordinateQuadPlus 4 K)))} (hE : IsPGroup 2 E) :
-    ∃ β : MulAut (matrixProjectiveDerived (coordinateQuadPlus 4 K)),
-      ∀ e ∈ E, β⁻¹ * e * β ∈ projectivePointFamilyAut (coordinateQuadPlus 4 K) := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  set A := MulAut (matrixProjectiveDerived (coordinateQuadPlus 4 K)) with hA
-  set F := projectivePointFamily (coordinateQuadPlus 4 K) with hF
-  have hcard := (plus_four_conjugacy (K := K)).2
-  have hodd : ¬ 2 ∣ Nat.card (MulAction.orbit A F) := by
-    rcases hcard with h | h <;> rw [h] <;> decide
-  obtain ⟨⟨x, β, rfl⟩, hx⟩ := hE.nonempty_fixed_point_of_prime_not_dvd_card _ hodd
-  refine ⟨β, fun e he => ?_⟩
-  have h1 := congrArg Subtype.val (hx ⟨e, he⟩)
-  change e • β • F = β • F at h1
-  rw [mem_projectivePointFamilyAut_iff]
-  change (β⁻¹ * e * β) • F = F
-  rw [mul_smul, mul_smul, h1, inv_smul_smul]
 
 theorem false_of_barConfig_pomegaOdd_of_core (hcore : OCore) {P : Type} [Group P] [Finite P]
     {n p f f₀ : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) (hf : 1 ≤ f) (h5 : 5 ≤ p ^ f)

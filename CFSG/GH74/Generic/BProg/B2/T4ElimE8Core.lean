@@ -3,6 +3,11 @@ module
 public import Mathlib.LinearAlgebra.Eigenspace.Pi
 public import Mathlib.LinearAlgebra.Eigenspace.Semisimple
 public import Mathlib.NumberTheory.LegendreSymbol.QuadraticChar.Basic
+import CFSG.Mathlib.Algebra.Field.Basic
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.Tactic.NormNum.BigOperators
+import CFSG.Mathlib.Order.Filter.AtTopBot.Field
+import CFSG.Shared.Mathlib.RingTheory.SimpleRing.Principal
 
 public section
 
@@ -214,39 +219,6 @@ theorem card_modEq_fix [DecidableEq R] {τ : MulAut R} (hτ7 : τ ^ 7 = 1) (S : 
 variable (hR8 : Nat.card R = 8)
 include hR8
 
-theorem fix_eq_one {τ : MulAut R} (hτ : orderOf τ = 7) {r : R} (hr : τ r = r) : r = 1 := by
-  classical
-  have : Fintype R := Fintype.ofFinite R
-  have hτ7 : τ ^ 7 = 1 := by rw [← hτ]; exact pow_orderOf_eq_one τ
-  have h := card_modEq_fix (R := R) hτ7 Finset.univ (fun s _ => Finset.mem_univ _)
-  have hcard : (Finset.univ : Finset R).card = 8 := by
-    rw [Finset.card_univ, ← Nat.card_eq_fintype_card, hR8]
-  rw [hcard] at h
-  set F := (Finset.univ : Finset R).filter fun s => τ s = s with hF
-  have hle : F.card ≤ 8 := by
-    calc F.card ≤ (Finset.univ : Finset R).card := Finset.card_le_univ _
-      _ = 8 := hcard
-  have hpos : 0 < F.card := Finset.card_pos.2 ⟨1, by simp [hF]⟩
-  have h8 : F.card = 1 ∨ F.card = 8 := by
-    unfold Nat.ModEq at h
-    omega
-  rcases h8 with h1 | h8
-  · obtain ⟨a, ha⟩ := Finset.card_eq_one.1 h1
-    have h1m : (1 : R) ∈ F := by simp [hF]
-    have hrm : r ∈ F := by simp [hF, hr]
-    rw [ha, Finset.mem_singleton] at h1m hrm
-    rw [hrm, h1m]
-  · exfalso
-    have hall : ∀ s : R, τ s = s := by
-      intro s
-      have hFc : F.card = Fintype.card R := by rw [h8, ← Nat.card_eq_fintype_card, hR8]
-      have : F = Finset.univ := Finset.eq_univ_of_card F hFc
-      have hs : s ∈ F := by rw [this]; exact Finset.mem_univ s
-      simpa [hF] using hs
-    have : τ = 1 := MulEquiv.ext hall
-    rw [this, orderOf_one] at hτ
-    omega
-
 theorem inv_subgroup_card {τ : MulAut R} (hτ : orderOf τ = 7) (W : Subgroup R)
     (hW : ∀ w ∈ W, τ w ∈ W) : Nat.card W = 1 ∨ Nat.card W = 8 := by
   classical
@@ -373,13 +345,6 @@ omit [NeZero n] in
 theorem sc_mul_left_comm (c : Kˣ) (M N : GL (Fin n) K) : M * (sc c * N) = sc c * (M * N) := by
   rw [← mul_assoc, ← sc_comm, mul_assoc]
 
-theorem neg_one_ne_one (h2 : (2 : K) ≠ 0) : (-1 : Kˣ) ≠ 1 := by
-  intro h
-  apply h2
-  have h' : ((-1 : Kˣ) : K) = 1 := by rw [h]; rfl
-  have : (-1 : K) = 1 := by simpa using h'
-  linear_combination -this
-
 theorem ProjData.sign (h : ProjData σ A G) (hR2 : ∀ r : R, r * r = 1)
     (hRc : ∀ r s : R, r * s = s * r) (r s : R) :
     A r * A s = A s * A r ∨ A r * A s = sc (-1) * (A s * A r) := by
@@ -435,7 +400,7 @@ theorem esgn_eq_one_iff (h2 : (2 : K) ≠ 0) (r s : R) :
   · have : esgn A r s = -1 := by unfold esgn; simp [hcm]
     rw [this]
     simp only [hcm, iff_false]
-    exact neg_one_ne_one h2
+    exact neg_one_ne_one_units h2
 
 theorem esgn_mul (h : ProjData σ A G) (hR2 : ∀ r : R, r * r = 1) (hRc : ∀ r s : R, r * s = s * r)
     (r s t : R) : esgn A r (s * t) = esgn A r s * esgn A r t := by
@@ -482,7 +447,7 @@ theorem cm_mul (h : ProjData σ A G) (h2 : (2 : K) ≠ 0) (hR2 : ∀ r : R, r * 
   rw [← h1 r (s * t), ← h1 r s, ← h1 r t, hm]
   rcases esgn_cases (A := A) r s with e1 | e1 <;>
     rcases esgn_cases (A := A) r t with e2 | e2 <;>
-    simp [e1, e2, neg_one_ne_one h2]
+    simp [e1, e2, neg_one_ne_one_units h2]
 
 omit [NeZero n] [Group R] in
 theorem cm_symm {r s : R} : Cm A r s ↔ Cm A s r := by
@@ -652,15 +617,6 @@ theorem comm_all [Finite R] (hb : ProjData' σ A G) (hR8 : Nat.card R = 8) (hσ 
     have hr : r ∈ radSub hb := by rw [this]; trivial
     exact hr s
 
-theorem isSquare_mul_of_not [Finite K] {a b : K} (ha : a ≠ 0) (hb : b ≠ 0) (hna : ¬ IsSquare a)
-    (hnb : ¬ IsSquare b) : IsSquare (a * b) := by
-  classical
-  have : Fintype K := Fintype.ofFinite K
-  have h1 : quadraticChar K a = -1 := quadraticChar_neg_one_iff_not_isSquare.2 hna
-  have h2 : quadraticChar K b = -1 := quadraticChar_neg_one_iff_not_isSquare.2 hnb
-  have h3 : quadraticChar K (a * b) = 1 := by rw [map_mul, h1, h2]; norm_num
-  exact (quadraticChar_one_iff_isSquare (mul_ne_zero ha hb)).1 h3
-
 noncomputable def lam (hb : ProjData' σ A G) (r : R) : Kˣ := (hb.proj.sq_scalar hb.sq r).choose
 
 omit [NeZero n] in
@@ -698,17 +654,6 @@ theorem lam_conj (hb : ProjData' σ A G) (r : R) : ∃ d : Kˣ, lam hb r = d * d
         rw [mul_assoc, sc_mul_left_comm d (A (σ r)) (A (σ r))]
     _ = sc (d * d * lam hb (σ r)) := by
         rw [lam_spec hb (σ r), ← mul_assoc, ← map_mul, ← map_mul]
-
-theorem isSquare_units_iff {u : Kˣ} : IsSquare u ↔ IsSquare (u : K) := by
-  constructor
-  · rintro ⟨v, rfl⟩
-    exact ⟨v, by simp⟩
-  · rintro ⟨y, hy⟩
-    have hy0 : y ≠ 0 := by
-      intro h0
-      apply u.ne_zero
-      rw [hy, h0, mul_zero]
-    exact ⟨Units.mk0 y hy0, Units.ext (by simpa using hy)⟩
 
 theorem exists_involution_lift [Finite K] [Finite R] (hb : ProjData' σ A G) (hR8 : Nat.card R = 8)
     (hσ : orderOf σ = 7) :
@@ -937,7 +882,7 @@ theorem no_E8_seven_core [Finite K] [Finite R] (hb : ProjData' σ A G) (hR8 : Na
   have hmat : ∀ (M N : GL (Fin n) K), Matrix.toLin' ((M * N : GL (Fin n) K) : Matrix (Fin n) (Fin n) K)
       = Matrix.toLin' (M : Matrix (Fin n) (Fin n) K) * Matrix.toLin' (N : Matrix (Fin n) (Fin n) K) := by
     intro M N
-    rw [Units.val_mul, Matrix.toLin'_mul]
+    rw [Units.val_mul, Matrix.toLin'_apply', Matrix.mulVecLin_mul]
     rfl
   have hT2 : ∀ i, T i * T i = 1 := by
     intro i
@@ -953,7 +898,7 @@ theorem no_E8_seven_core [Finite K] [Finite R] (hb : ProjData' σ A G) (hR8 : Na
   have hGinj : Function.Injective Gm := by
     intro v w hvw
     have h1 : (H : Matrix (Fin n) (Fin n) K).mulVec v = (H : Matrix (Fin n) (Fin n) K).mulVec w := by
-      simpa [Gm, Matrix.toLin'_apply] using hvw
+      simpa [Gm, Matrix.toLin'_apply', Matrix.mulVecLin_apply] using hvw
     have h2 := congrArg (fun u => ((H⁻¹ : GL (Fin n) K) : Matrix (Fin n) (Fin n) K).mulVec u) h1
     simpa [Matrix.mulVec_mulVec] using h2
   have hG : ∀ i, Gm * T i = T (i + 1) * Gm := by

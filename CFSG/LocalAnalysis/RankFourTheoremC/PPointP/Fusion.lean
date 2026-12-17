@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.RankFourTheoremC.PPointP.Lines
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -12,7 +13,7 @@ open Subgroup CFSG.Open
   ∃ g : G, zpowers y = (zpowers x).map (MulAut.conj g).toMonoidHom
 
 theorem conjLine_self {G : Type} [Group G] (x : G) : ConjLine x x :=
-  ⟨1, by rw [map_conj_zpowers']; simp⟩
+  ⟨1, by rw [a10yK_map_conj_zpowers]; simp⟩
 
 theorem ConjLine.conj {G : Type} [Group G] {x y : G} (hy : ConjLine x y) (m : G) :
     ConjLine x (m * y * m⁻¹) := by
@@ -20,7 +21,7 @@ theorem ConjLine.conj {G : Type} [Group G] {x y : G} (hy : ConjLine x y) (m : G)
   refine ⟨m * g, ?_⟩
   have hcomp : (MulAut.conj m).toMonoidHom.comp (MulAut.conj g).toMonoidHom =
       (MulAut.conj (m * g)).toMonoidHom := MonoidHom.ext fun z => by simp [mul_assoc]
-  rw [← map_conj_zpowers', hg, Subgroup.map_map, hcomp]
+  rw [← a10yK_map_conj_zpowers, hg, Subgroup.map_map, hcomp]
 
 theorem natCast_inj_of_lt {F : Type*} [Field F] {p : ℕ} [CharP F p] {a b : ℕ} (ha : a < p)
     (hb : b < p) (hab : (a : F) = b) : a = b :=

@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.StandardType.GGSporKLieZRows
 public import CFSG.LocalAnalysis.StandardType.GGSporKOrd7Rows42
+import CFSG.Shared.Certificates.Kernel.B433Alt.Bound
 
 public section
 
@@ -61,25 +62,6 @@ private theorem l937z_zb_lieSearchBound :
     CFSG.EvenSmallLie.CatalogOrders.lieSearch [2] 4154781481226426191177580544000000
       (fun t n q _ => l937z_zb_C t n q) = true := by
   decide +kernel
-
-private theorem l937z_zb_markRank_zero_or_classical (lab : LargeEvenLabel) :
-    markRank lab = 0 ∨ markTag lab = .PSL ∨ markTag lab = .PSU ∨ markTag lab = .PSp ∨
-      markTag lab = .POmegaOdd ∨ markTag lab = .POmegaPlus ∨ markTag lab = .POmegaMinus := by
-  obtain ⟨t, l, n⟩ := lab
-  cases t <;> simp only [markTag, markRank]
-  all_goals first | (split_ifs <;> simp) | simp
-
-private theorem l937z_zb_rank_le_markRank {lab : LargeEvenLabel} (hlab : LargeEvenInLambda2 lab) :
-    lab.rank ≤ markRank lab := by
-  obtain ⟨t, r, n⟩ := lab
-  cases t <;> simp only [LargeEvenInLambda2] at hlab <;> simp only [markRank]
-  all_goals first | (split_ifs <;> omega) | omega
-
-private theorem l937z_zb_n_le_markDeg {lab : LargeEvenLabel} (hlab : LargeEvenInLambda2 lab) :
-    lab.n ≤ markDeg lab := by
-  obtain ⟨t, r, n⟩ := lab
-  cases t <;> simp only [LargeEvenInLambda2] at hlab <;> simp only [markDeg]
-  all_goals first | (split_ifs <;> omega) | omega
 
 private def l937z_zb_lam2 (lab : LargeEvenLabel) : Bool :=
   decide (1 ≤ lab.n) &&
@@ -167,15 +149,15 @@ theorem sevenSq_of_rows42 : ∀ lab ∈ rows42, 7 ^ 2 ∣ labOrd lab → lab ∈
   have hdeg : markDeg (⟨t, r, n⟩ : LargeEvenLabel) ≤ 41 :=
     (Nat.pow_le_pow_iff_right (by norm_num : 1 < (2 : ℕ))).mp hq
   have hrank : markRank (⟨t, r, n⟩ : LargeEvenLabel) ≤ 12 := by
-    rcases l937z_zb_markRank_zero_or_classical (⟨t, r, n⟩) with h0 | h | h | h | h | h | h
+    rcases gkL_markRank_zero_or_classical (⟨t, r, n⟩) with h0 | h | h | h | h | h | h
     · omega
     all_goals exact of_decide_eq_true (l937z_zb_C_n hC (by rw [h]; rfl))
   have hr : r < 13 := by
-    have h := l937z_zb_rank_le_markRank hlam2
+    have h := lr2o42_rank_le_markRank hlam2
     change r ≤ markRank (⟨t, r, n⟩ : LargeEvenLabel) at h
     omega
   have hn : n < 42 := by
-    have h := l937z_zb_n_le_markDeg hlam2
+    have h := ggRk1SplitMember_n_le_markDeg hlam2
     change n ≤ markDeg (⟨t, r, n⟩ : LargeEvenLabel) at h
     omega
   have hlam2' : l937z_zb_lam2 (⟨t, r, n⟩ : LargeEvenLabel) = true :=

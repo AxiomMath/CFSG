@@ -7,6 +7,7 @@ public import CFSG.Certificates.Kernel.J2Enum.Group
 import all CFSG.Certificates.Kernel.J2Enum.Count
 import CFSG.Certificates.Kernel.J2CoverSnd.Chain
 import CFSG.Certificates.Kernel.SporSch.ChainKZTot
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
 
 public section
 
@@ -194,7 +195,7 @@ private theorem sum_blocks (CS : List ℕ) : ∀ f : ℕ → ℕ, ((List.range C
       simp only [Nat.zero_add]
     · congr 1
       refine List.map_congr_left fun i _ => ?_
-      simp only [Function.comp_apply, lget_eq, List.getD_cons_succ, List.take_succ_cons,
+      simp only [Function.comp_apply, E3.lget_eq3, List.getD_cons_succ, List.take_succ_cons,
         List.sum_cons, Nat.add_assoc]
 
 theorem classes_sound' {n w kS kO BP NS CH g N cap mx r s my : ℕ} {PS PSI LR TR TRI : ℕ → ℕ}
@@ -303,7 +304,7 @@ theorem classes_sound' {n w kS kO BP NS CH g N cap mx r s my : ℕ} {PS PSI LR T
       ε = fun j => Classical.epsilon (Raw.Orb.PRep n w (E j)) := ⟨_, rfl⟩
   have hε : ∀ j γ, Raw.Orb.PRep n w (E j) γ → ε j = γ := fun j γ hγ => by
     rw [hεd]
-    exact prep_unique (Classical.epsilon_spec (p := Raw.Orb.PRep n w (E j)) ⟨γ, hγ⟩) hγ
+    exact Suz27216.suzPrep_eq (Classical.epsilon_spec (p := Raw.Orb.PRep n w (E j)) ⟨γ, hγ⟩) hγ
   have hρ : ∀ i < CS.length, Raw.Orb.PRep n w (E (lget OFF i)) (ε (lget OFF i)) ∧
       ε (lget OFF i) ∈ G ∧ ordS (ε (lget OFF i)) mx = true := by
     intro i hi
@@ -371,7 +372,7 @@ theorem classes_sound' {n w kS kO BP NS CH g N cap mx r s my : ℕ} {PS PSI LR T
         fun k => ε (lget OFF i + k)) : Set (Equiv.Perm (Fin n))) := by
     intro i hi c hc
     rw [← hK] at hc
-    refine CFSG.KS.SporSch.ClsSpec.conj_closed ?_ c hc
+    refine conj_closed ?_ c hc
     rintro _ ⟨l, hl, rfl⟩ z hz
     rw [hg.1] at hl
     simp only [Finset.coe_image, Finset.coe_range, Set.mem_image, Set.mem_Iio] at hz ⊢

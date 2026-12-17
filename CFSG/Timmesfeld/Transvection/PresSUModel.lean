@@ -8,6 +8,7 @@ public import CFSG.LieType.Universal.Unitary.Extras.Unipotent
 import all CFSG.LieType.Universal.Unitary.Roots
 import Mathlib.Tactic.NoncommRing
 public import CFSG.LieType.Steinberg.Isogeny.Lift
+import CFSG.LieType.Universal.Unitary.Extras.RankOneLast
 
 public section
 
@@ -156,13 +157,6 @@ section Range
 
 variable {F : Type*} [Field F] {σ : F ≃+* F} (hσ : ∀ c, σ (σ c) = c)
 
-theorem rev_ne_self_of_even (he : Even m) (k : Fin m) : Fin.rev k ≠ k := by
-  intro h
-  have := congrArg Fin.val h
-  simp only [Fin.val_rev] at this
-  obtain ⟨r, hr⟩ := he
-  omega
-
 theorem exists_weight_eq_wt (he : Even m) (i : Fin m) : ∃ e, crd e = i ∧ weight m i = wt e := by
   obtain ⟨e, rfl⟩ := exists_crd_eq he i
   exact ⟨e, rfl, weight_crd e⟩
@@ -206,7 +200,7 @@ theorem mem_rootGroup_iff_suElt (he : Even m) {a b : Fin (m / 2) ⊕ Fin (m / 2)
     norm_num at h1
   · refine iSup_le fun i => iSup_le fun k => iSup_le fun hi => iSup_le fun hik =>
       iSup_le fun hk => iSup_le fun hw => ?_
-    exact absurd hk (rev_ne_self_of_even he k)
+    exact absurd hk (SUExtras.rev_ne_self_of_even he k)
 
 theorem mem_rootGroup_iff_suLong (he : Even m) (a : Fin (m / 2) ⊕ Fin (m / 2))
     {γ : Fin (m / 2) → ℤ} (hγ : toStd m γ = rt a a) (g : SU σ m) :
@@ -244,7 +238,7 @@ theorem mem_rootGroup_iff_suLong (he : Even m) (a : Fin (m / 2) ⊕ Fin (m / 2))
     exact le_rfl
   · refine iSup_le fun i => iSup_le fun k => iSup_le fun hi => iSup_le fun hik =>
       iSup_le fun hk => iSup_le fun hw => ?_
-    exact absurd hk (rev_ne_self_of_even he k)
+    exact absurd hk (SUExtras.rev_ne_self_of_even he k)
 
 end Range
 
@@ -470,3 +464,19 @@ theorem suElt_comm_shortGen {a b c d : Fin (m / 2) ⊕ Fin (m / 2)} (hab : idx a
 end Commutators
 
 end CFSG.Timmesfeld.Transvection.Pres
+
+end
+
+namespace CFSG.StandardType.LieKnownR2.Geo
+open CFSG.LieType
+open CFSG.LieType.Universal
+open CFSG.LieType.Universal.Unitary
+open CFSG.Timmesfeld.Transvection.Pres
+
+public theorem exists_crd {n : ℕ} {i : Fin n} (hi : i ≠ Fin.rev i) :
+    ∃ b : Fin (n / 2) ⊕ Fin (n / 2), crd b = i := by
+  obtain ⟨a, rfl | rfl⟩ := exists_lowIdx hi
+  · exact ⟨Sum.inl a, rfl⟩
+  · exact ⟨Sum.inr a, rfl⟩
+
+end CFSG.StandardType.LieKnownR2.Geo

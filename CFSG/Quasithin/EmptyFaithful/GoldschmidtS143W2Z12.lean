@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Quasithin.EmptyFaithful.S143UE
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
 
 public section
 
@@ -12,15 +13,10 @@ namespace S143
 
 namespace InspW2
 
-theorem sl23_order_three : ∃ t : SL(2, ZMod 3), orderOf t = 3 := by
-  have h : ∃ t : SL(2, ZMod 3), t ^ 3 = 1 ∧ t ≠ 1 := by decide +kernel
-  obtain ⟨t, h3, h1⟩ := h
-  exact ⟨t, orderOf_eq_prime h3 h1⟩
-
 theorem exists_orderOf_twelve_of_z4StarSL23 {P : Type*} [Group P] (hP : IsZ4StarSL23 P) :
     ∃ g : P, orderOf g = 12 := by
   obtain ⟨-, A, B, ⟨hAB, -⟩, hA4, hAcyc, ⟨eB⟩⟩ := hP
-  obtain ⟨t, ht⟩ := sl23_order_three
+  obtain ⟨t, ht⟩ := sl2Three_exists_orderOf_three
   obtain ⟨c, hc⟩ := hAcyc.exists_generator
   have hcord : orderOf c = 4 := by rw [orderOf_eq_card_of_forall_mem_zpowers hc, hA4]
   have hcP : orderOf (c : P) = 4 := by rw [Subgroup.orderOf_coe, hcord]

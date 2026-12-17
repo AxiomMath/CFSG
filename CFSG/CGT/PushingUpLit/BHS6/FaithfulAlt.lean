@@ -2,6 +2,8 @@ module
 
 public import CFSG.CGT.PushingUpLit.BHS.SymNatMaxSwap
 public import CFSG.CGT.PushingUpLit.BHS6.BlockFixed
+import CFSG.Mathlib.GroupTheory.Perm.Support
+import CFSG.Shared.Mathlib.GroupTheory.Perm.Support
 
 public section
 
@@ -38,7 +40,7 @@ theorem pairVec_swap_mem_fixV {T : Set (Equiv.Perm (Fin n))} (hT : ∀ t ∈ T, 
   have htt : t (t x) = x := isSwap_apply_apply (hT t ht) x
   by_cases hst : s = t
   · subst hst
-    have e1 := eq_swap_of_isSwap_apply_ne (hT s hs) hx
+    have e1 := HardMathSupport.RichardWeiss.ExceptionalClosure.AutSym.eq_swap_of_isSwap (hT s hs) hx
     by_cases hix : i = x
     · subst hix
       rw [vcoord_pairVec, vcoord_pairVec]
@@ -103,7 +105,7 @@ theorem exists_third_fixed (hn : Odd n) {T : Set (Equiv.Perm (Fin n))}
 
 theorem mem_closure_of_good {T : Set (Equiv.Perm (Fin n))} (hT : ∀ t ∈ T, t.IsSwap)
     (hc : ∀ t ∈ T, ∀ t' ∈ T, t * t' = t' * t) :
-    ∀ k : ℕ, ∀ σ : Equiv.Perm (Fin n), σ.support.card = k →
+    ∀ k : ℕ, ∀ σ : Equiv.Perm (Fin n), σ.supportFinset.card = k →
       (∀ x, σ x ≠ x → ∃ t ∈ T, t x ≠ x ∧ σ x = t x) → σ ∈ Subgroup.closure T := by
   classical
   intro k
@@ -117,7 +119,7 @@ theorem mem_closure_of_good {T : Set (Equiv.Perm (Fin n))} (hT : ∀ t ∈ T, t.
       by_contra h
       exact hσ (Equiv.ext fun x => by_contra fun hx => h ⟨x, hx⟩)
     obtain ⟨t, htT, htx, hσx⟩ := hgood x hx
-    have hts : t = Equiv.swap x (t x) := eq_swap_of_isSwap_apply_ne (hT t htT) htx
+    have hts : t = Equiv.swap x (t x) := HardMathSupport.RichardWeiss.ExceptionalClosure.AutSym.eq_swap_of_isSwap (hT t htT) htx
     have htt : ∀ y, t (t y) = y := isSwap_apply_apply (hT t htT)
     have hσtx : σ (t x) = x := by
       have hne : σ (t x) ≠ t x := by
@@ -162,14 +164,14 @@ theorem mem_closure_of_good {T : Set (Equiv.Perm (Fin n))} (hT : ∀ t ∈ T, t.
           rw [isSwap_apply_apply (hT s hsT)] at this
           exact hs this.symm
         rw [Equiv.Perm.mul_apply, hσs, hts']
-    have hsub : (t * σ).support ⊂ σ.support := by
+    have hsub : (t * σ).supportFinset ⊂ σ.supportFinset := by
       rw [Finset.ssubset_iff_of_subset]
-      · refine ⟨x, Equiv.Perm.mem_support.mpr hx, ?_⟩
-        rw [Equiv.Perm.mem_support, not_not, Equiv.Perm.mul_apply, hσx, htt]
+      · refine ⟨x, Equiv.Perm.mem_supportFinset_iff.mpr hx, ?_⟩
+        rw [Equiv.Perm.mem_supportFinset_iff, not_not, Equiv.Perm.mul_apply, hσx, htt]
       · intro y hy
-        rw [Equiv.Perm.mem_support] at hy ⊢
+        rw [Equiv.Perm.mem_supportFinset_iff] at hy ⊢
         exact fun h => hy (hfixed y h)
-    have hlt : (t * σ).support.card < k := hk ▸ Finset.card_lt_card hsub
+    have hlt : (t * σ).supportFinset.card < k := hk ▸ Finset.card_lt_card hsub
     have hmem := ih _ hlt (t * σ) rfl hgood'
     have : σ = t⁻¹ * (t * σ) := by group
     rw [this]
@@ -235,8 +237,8 @@ theorem commute_of_isSwap_of_pow_two_pow_eq_one {s t : Equiv.Perm (Fin n)} (hs :
     rw [not_or] at hx
     exact hcon ⟨x, hx.1, hx.2⟩
   obtain ⟨x, hsx, htx⟩ := hex
-  have e1 := eq_swap_of_isSwap_apply_ne hs hsx
-  have e2 := eq_swap_of_isSwap_apply_ne ht htx
+  have e1 := HardMathSupport.RichardWeiss.ExceptionalClosure.AutSym.eq_swap_of_isSwap hs hsx
+  have e2 := HardMathSupport.RichardWeiss.ExceptionalClosure.AutSym.eq_swap_of_isSwap ht htx
   have hyz : s x ≠ t x := fun h' => hst (e1.trans ((congrArg (Equiv.swap x) h').trans e2.symm))
   have h3 : (s * t).IsThreeCycle := by
     have e3 : s * t = Equiv.swap x (s x) * Equiv.swap x (t x) := by rw [← e1, ← e2]

@@ -53,9 +53,9 @@ theorem sz_core (h38 : D38Top) (hW : ∀ w : W, w ^ 2 = 1) {X A K T : Subgroup (
   have hIU' : I ∈ IrrPlusOn Y U T := by rw [hUdef, orbSup_eq_biSup_smul]; exact hI'
   have hIU : I ≤ U := le_orbSup T I
   have hIY : ∀ y ∈ Y, ∀ w ∈ I, y w ∈ I := fun y hy w hw => hIU'.1.2.1 ⟨y, hy⟩ w hw
-  have hYs : Y ≤ stabSub U := le_stabSub_orbSup hTY hIY
+  have hYs : Y ≤ stabSub U := D36.le_stabSub_orbSup_Mp hTY hIY
   have hTs : T ≤ stabSub U :=
-    le_stabSub_of_forall_mem fun t ht w hw => mem_orbSup_of_mem_map ht hw
+    RonanD34.leStab_of_inv fun t ht w hw => mem_orbSup_of_mem_map ht hw
   have hKs : K ≤ stabSub U := hKY.trans hYs
   have hKnot : ¬ K ≤ centSub U := by
     intro hKU
@@ -114,7 +114,7 @@ theorem sz_core (h38 : D38Top) (hW : ∀ w : W, w ^ 2 = 1) {X A K T : Subgroup (
         exact h1
       have hker := CFSG.LieType.CurtisTits.ker_le_center_of_isQuasisimple hKq hψ1
       have e := CFSG.LieType.CurtisTits.centralQuotientEquivOfIsQuasisimple hKq hψs hker
-      exact ⟨n, suzukiModel_of_mulEquiv e.symm hn⟩
+      exact ⟨n, suzukiModel_congr e.symm hn⟩
     have htop : orbSup (autSub T U) (I.subgroupOf U) = ⊤ :=
       orbSup_autSub_subgroupOf_eq_top hIU hTs le_rfl
     have h2 := h38 _ _ _ _ _ _ hstd htop hSz'

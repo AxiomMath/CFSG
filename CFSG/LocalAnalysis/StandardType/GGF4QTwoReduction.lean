@@ -92,8 +92,8 @@ theorem ggSecFiveData_of_ff81b_typeA
     have hle := card_automizer_le_384_of_slTwo hPSL hBs.2.1 hcard hBs.2.2.2
       (A := ggAutomizer L Bs ⊔ ggAutomizer K Bs) (fun φ hφ => exists_conj_of_mem_join hφ)
     have h1152 : Nat.card ↥(ggAutomizer L Bs ⊔ ggAutomizer K Bs) = 1152 := by
-      rw [← Nat.card_congr f.toEquiv, FrameRoute.coxeterF4_eq]
-      exact CFSG.RankThree.PartOne.K133H.card_weylGroup_F4
+      rw [← Nat.card_congr f.toEquiv, pnx_hmat_F4]
+      exact Monster.B.Geometry.card_f4WeylGroup
     omega
   · subst hn5
     obtain ⟨e⟩ := nonempty_mulEquiv_ggU_E6_one_of_label hna hlab
@@ -107,18 +107,6 @@ theorem ggSecFiveData_of_ff81b_typeA
       exact bot_le
     exact Or.inr (Or.inr ⟨.E6, 0, 1,
       ggSecFivePres_of_psi_of_admissible hadm (by decide) e.symm.toMonoidHom hker hrange⟩)
-
-theorem not_isCyclic_of_isElemAbelian_three_pow {G : Type} [Group G] {E : Subgroup G}
-    {k : ℕ}
-    (hE : IsElemAbelian 3 E) (hcard : Nat.card E = 3 ^ k) (hk : 2 ≤ k) : ¬ IsCyclic E := by
-  intro hcyc
-  obtain ⟨g, hg⟩ := IsCyclic.exists_ofOrder_eq_natCard (α := E)
-  have hg3 : g ^ 3 = 1 := Subtype.ext (by simpa using hE.2 (g : G) g.2)
-  have hle : Nat.card E ≤ 3 := by
-    rw [← hg]
-    exact Nat.le_of_dvd (by norm_num) (orderOf_dvd_iff_pow_eq_one.mpr hg3)
-  have : 3 ^ 2 ≤ 3 ^ k := Nat.pow_le_pow_right (by norm_num) hk
-  omega
 
 theorem ggSecFiveData_of_ff81b_nbr
         (hFF : FF81bThmAAtFiveSixLab) (hG0 : FF81bG0Input) (hTBF : GGTBFixInput)
@@ -155,7 +143,7 @@ theorem ggSecFiveData_of_ff81b_nbr
     ⟨hKy, hPC.2.1, isQuasisimple_of_largeEvenMarking hmarkK⟩
   have hN := le_normalizer_of_isComponentOf_cyclic hcomp (fun S _ hSK hS3 => hcycK S hSK hS3)
     ⟨E, hEK, (haveI : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩; IsPGroup.of_card hEcard),
-      not_isCyclic_of_isElemAbelian_three_pow hE hEcard (by norm_num)⟩
+      FrameRoute.fsEnds_not_isCyclic_of_card hE hEcard (by norm_num)⟩
   have hM := statedClassicalModel_of_markingA hmarkK hZ
   have hA2 : ∀ P : Sylow 3 ↥(Subgroup.centralizer (K : Set G)), IsCyclic P := fun P =>
     isCyclic_sylow_of_le_centralizer_of_forall hcycK le_rfl P
@@ -184,8 +172,8 @@ theorem ggSecFiveData_of_ff81b_nbr
     have hle := card_automizer_le_384_of_slTwo hPSL hBs.2.1 hcardBs hBs.2.2.2
       (A := ggAutomizer L Bs ⊔ ggAutomizer K Bs) (fun φ hφ => exists_conj_of_mem_join hφ)
     have h1152 : Nat.card ↥(ggAutomizer L Bs ⊔ ggAutomizer K Bs) = 1152 := by
-      rw [← Nat.card_congr f.toEquiv, FrameRoute.coxeterF4_eq]
-      exact CFSG.RankThree.PartOne.K133H.card_weylGroup_F4
+      rw [← Nat.card_congr f.toEquiv, pnx_hmat_F4]
+      exact Monster.B.Geometry.card_f4WeylGroup
     omega
   · obtain ⟨e⟩ := nonempty_mulEquiv_ggU_E6_one_of_label hna hlab
     have hadm : StatedLieAdmissible .E6 0 2 1 := ⟨Nat.prime_two, le_refl 1, rfl⟩

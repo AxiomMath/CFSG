@@ -14,8 +14,8 @@ public section
 namespace CFSG.Quasithin.R3c2
 
 open CFSG.Open CFSG.Quasithin
-open CFSG.Quasithin.Vol2.Ch11.SecA (le_center_of_normal_ne_top quotPCore_subgroupOf_equiv
-  pRank_subgroupOf_eq map_oPrimeResidualOf_top)
+open CFSG.Quasithin.Vol2.Ch11.SecA (quotPCore_subgroupOf_equiv pRank_subgroupOf_eq
+  map_oPrimeResidualOf_top)
 
 variable {G : Type} [Group G]
 
@@ -88,7 +88,7 @@ theorem le_thetaOf_of_surjection [Finite G] {H L : Subgroup G} (hLH : L ≤ H) (
     omega
   have : (ψ.ker.map (QuotientGroup.mk' (CFSG.pCore 2 ↥L))).Normal :=
     Subgroup.Normal.map inferInstance _ (QuotientGroup.mk'_surjective _)
-  have hKcen := le_center_of_normal_ne_top hQ hnotall
+  have hKcen := RankThree.PartTwo.Sec14.Proof1413Res2.le_center_of_isQuasisimple' hQ hnotall
   set g : ↥ψ.ker →* (↥L ⧸ CFSG.pCore 2 ↥L) :=
     (QuotientGroup.mk' (CFSG.pCore 2 ↥L)).comp ψ.ker.subtype with hg
   have hgr : ∀ a b : g.range, a * b = b * a := by
@@ -154,7 +154,7 @@ theorem eq_thetaOf_of_a318_of_group [Finite G] (hF : A318Facts) (h36 : A36ForSQT
   have hLmap : (L.subgroupOf H).map H.subtype = L := Subgroup.map_subgroupOf_eq_of_le hLH
   rcases hconc with h1 | ⟨-, h2⟩ | ⟨-, h3g, h3⟩
   · have h1' : L = oPrimeResidualOf 3 H := by rw [← map_oPrimeResidualOf_top, ← h1, hLmap]
-    exact le_antisymm hθ (h1' ▸ thetaOf_le_oPrimeResidualOf_three H)
+    exact le_antisymm hθ (h1' ▸ lred_theta_le_oPrime H)
   · exact absurd h2 hn2
   · rcases h3 with h | h
     · rw [← hLmap, h, map_thetaOf_top]

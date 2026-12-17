@@ -11,6 +11,7 @@ public import Mathlib.RingTheory.LocalRing.Basic
 public import Mathlib.Tactic.ContinuousFunctionalCalculus
 public import Mathlib.Tactic.NormNum.GCD
 public import Mathlib.Tactic.Positivity.Finset
+import CFSG.Shared.Mathlib.Algebra.CharP.Defs
 
 public section
 
@@ -45,8 +46,6 @@ theorem card [Finite K] : Nat.card (ThompsonN K σ) = Nat.card K ^ 3 * (Nat.card
     Nat.card_units]
   ring
 
-theorem three_eq_zero [CharP K 3] : (3 : K) = 0 := by exact_mod_cast CharP.cast_eq_zero K 3
-
 variable [CharP K 3] (σ : K ≃+* K)
 
 instance instGroup : Group (ThompsonN K σ) where
@@ -59,7 +58,7 @@ instance instGroup : Group (ThompsonN K σ) where
     · simp only [thompsonMul, Units.val_mul, map_add, map_mul]; ring
     · simp only [thompsonMul, Units.val_mul, map_add, map_mul]
       linear_combination (-(y.α * z.κ * (x.α * y.κ * z.κ * σ z.α + σ x.α * σ y.κ * z.α * σ z.κ)))
-        * three_eq_zero (K := K)
+        * HardMathSupport.Foote.SPLScalar.three_eq_zero (K := K)
   one := ⟨1, 0, 0, 0⟩
   one_mul x := by
     change thompsonMul σ ⟨1, 0, 0, 0⟩ x = x
@@ -81,7 +80,7 @@ instance instGroup : Group (ThompsonN K σ) where
       ring
     · simp only [thompsonMul, Units.val_inv_eq_inv_val, map_inv₀, map_neg, map_mul]
       field_simp
-      linear_combination (-(x.α ^ 2 * σ x.α)) * three_eq_zero (K := K)
+      linear_combination (-(x.α ^ 2 * σ x.α)) * HardMathSupport.Foote.SPLScalar.three_eq_zero (K := K)
 
 variable {σ}
 
@@ -347,7 +346,7 @@ theorem J_conj (α β γ : K) :
 theorem mem_centralizer_J {x : ThompsonN K σ} (hx : x ∈ P σ) :
     x ∈ Subgroup.centralizer {J σ} ↔ x.α = 0 ∧ x.γ = 0 := by
   have h2 : (2 : K) ≠ 0 := by
-    intro h; have h3 := three_eq_zero (K := K)
+    intro h; have h3 := HardMathSupport.Foote.SPLScalar.three_eq_zero (K := K)
     exact one_ne_zero (by linear_combination h3 - h)
   rw [Subgroup.mem_centralizer_singleton_iff]
   have hx' := eq_of_mem_P hx
@@ -372,3 +371,10 @@ theorem mem_centralizer_J {x : ThompsonN K σ} (hx : x ∈ P σ) :
 end ThompsonN
 
 end CFSG.Walter.Ree
+
+end
+
+namespace CFSG.Walter.Ree.T2.Alg
+variable {k : Type} [Field k] [CharP k 3]
+
+end CFSG.Walter.Ree.T2.Alg

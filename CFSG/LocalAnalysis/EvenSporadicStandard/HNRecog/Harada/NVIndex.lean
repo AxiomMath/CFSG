@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HNRecog.Harada.NVBasic
 public import Mathlib.GroupTheory.Index
+import CFSG.Mathlib.Algebra.Group.Basic
 
 public section
 
@@ -10,15 +11,6 @@ namespace CFSG.EvenSporadicStandard.HNRecog.Harada
 open Subgroup
 
 variable {G : Type} [Group G] {t z : G}
-
-private lemma conj_eq_self_iff_comm {g y : G} : g * y * g⁻¹ = y ↔ g * y = y * g := by
-  constructor
-  · intro h
-    calc g * y = (g * y * g⁻¹) * g := by group
-      _ = y * g := by rw [h]
-  · intro h
-    rw [h]
-    group
 
 theorem card_le_two_mul_card_inf_centralizer_t [Finite G] (ht : t ^ 2 = 1) (hz : z ^ 2 = 1)
     (hc : t * z = z * t) (hzt : ¬ IsConj t z) (htz : IsConj t (t * z)) {P : Subgroup G}
@@ -41,7 +33,7 @@ theorem card_le_two_mul_card_inf_centralizer_t [Finite G] (ht : t ^ 2 = 1) (hz :
       simpa using h.eq
     have hconj : (q : G) * t * (q : G)⁻¹ = (p : G) * t * (p : G)⁻¹ := by
       have hc' : ((p : G)⁻¹ * (q : G)) * t * ((p : G)⁻¹ * (q : G))⁻¹ = t :=
-        conj_eq_self_iff_comm.mpr hcomm
+        conj_eq_iff_mul_eq.mpr hcomm
       calc (q : G) * t * (q : G)⁻¹
           = ((p : G) * ((p : G)⁻¹ * (q : G))) * t * ((p : G) * ((p : G)⁻¹ * (q : G)))⁻¹ := by
             group
@@ -53,7 +45,7 @@ theorem card_le_two_mul_card_inf_centralizer_t [Finite G] (ht : t ^ 2 = 1) (hz :
   let φ : P ⧸ H → Bool := Quotient.lift F hFcompat
   have hφinj : Function.Injective φ := by
     intro x y
-    refine Quotient.inductionOn₂' x y ?_
+    refine Quotient.inductionOn₂ x y ?_
     intro p q hxy
     have hFeq : F p = F q := by simpa [φ] using hxy
     have hAB : (p : G) * t * (p : G)⁻¹ = (q : G) * t * (q : G)⁻¹ := by
@@ -74,7 +66,7 @@ theorem card_le_two_mul_card_inf_centralizer_t [Finite G] (ht : t ^ 2 = 1) (hz :
         _ = (p : G)⁻¹ * ((p : G) * t * (p : G)⁻¹) * (p : G) := by rw [← hAB]
         _ = t := by group
     have hcomm : ((p : G)⁻¹ * (q : G)) * t = t * ((p : G)⁻¹ * (q : G)) :=
-      conj_eq_self_iff_comm.mp hconj
+      conj_eq_iff_mul_eq.mp hconj
     have hmemH : p⁻¹ * q ∈ H := by
       change p⁻¹ * q ∈ (P ⊓ centralizer ({t} : Set G)).subgroupOf P
       rw [Subgroup.mem_subgroupOf]

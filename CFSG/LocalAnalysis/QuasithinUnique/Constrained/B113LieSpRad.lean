@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LieType.BorelTits.OrthogonalSingular
+import CFSG.Mathlib.Algebra.Module.Equiv.Basic
 
 public section
 
@@ -56,12 +57,12 @@ theorem rad_conj_mem (hρ : IsIsometric F ρ) {W : Submodule K V} {hW : F.IsTota
   obtain ⟨hg1, hg2⟩ := hg
   refine ⟨fun w hw => ?_, fun v hv => ?_⟩
   · rw [map_mul, map_mul, mul_apply_eq_comp, mul_apply_eq_comp, hg1 _ (hq' w hw),
-      rep_apply_inv_apply]
+      rep_apply_rep_inv]
   · have hv' : ρ q⁻¹ v ∈ F.perp W :=
       hρ.apply_mem_perp_of_forall (fun w hw => by simpa using hq w hw) hv
     have : ρ (q * g * q⁻¹) v - v = ρ q (ρ g (ρ q⁻¹ v) - ρ q⁻¹ v) := by
       rw [map_sub, map_mul, map_mul, mul_apply_eq_comp, mul_apply_eq_comp,
-        rep_apply_inv_apply]
+        rep_apply_rep_inv]
     rw [this]
     exact hq _ (hg2 _ hv')
 
@@ -115,18 +116,12 @@ theorem rep_conj_apply (hρ : IsIsometric F ρ) {h : H} {x a y b : V}
     (hh : ∀ v, ρ h v = v + F.β x v • a + F.β y v • b) (g : H) (v : V) :
     ρ (g * h * g⁻¹) v = v + F.β (ρ g x) v • ρ g a + F.β (ρ g y) v • ρ g b := by
   have hβ : ∀ z, F.β z (ρ g⁻¹ v) = F.β (ρ g z) v := fun z => by
-    rw [← hρ g z (ρ g⁻¹ v), rep_apply_inv_apply]
+    rw [← hρ g z (ρ g⁻¹ v), rep_apply_rep_inv]
   rw [map_mul, map_mul, mul_apply_eq_comp, mul_apply_eq_comp, hh, map_add, map_add,
-    map_smul, map_smul, rep_apply_inv_apply, hβ, hβ]
+    map_smul, map_smul, rep_apply_rep_inv, hβ, hβ]
 
 theorem eq_of_commute {h g : H} (hgh : g * h = h * g) : g * h * g⁻¹ = h := by
   rw [hgh, mul_inv_cancel_right]
-
-theorem exists_β_eq_one {u : V} (hu : u ≠ 0) : ∃ v, F.β u v = 1 := by
-  by_contra! h
-  refine hu (F.nondeg u fun v => ?_)
-  by_contra hv
-  exact h ((F.β u v)⁻¹ • v) (by rw [F.smul_right, inv_mul_cancel₀ hv])
 
 theorem eq_one_of_mul_self_eq_one [CharP K 2] {l : K} (h : l * l = 1) : l = 1 := by
   have h2 : (2 : K) = 0 := by exact_mod_cast CharP.cast_eq_zero K 2

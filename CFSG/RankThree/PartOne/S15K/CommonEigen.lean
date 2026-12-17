@@ -2,6 +2,7 @@ module
 
 public import Mathlib.LinearAlgebra.Eigenspace.Minpoly
 public import Mathlib.RingTheory.Polynomial.Cyclotomic.Basic
+import CFSG.Mathlib.Algebra.Module.Equiv.Basic
 
 public section
 
@@ -15,15 +16,6 @@ theorem splits_X_pow_sub_one {p : ℕ} (hp : 0 < p) {ζ : E} (hζ : IsPrimitiveR
     (X ^ p - 1 : E[X]).Splits := by
   rw [Polynomial.X_pow_sub_one_eq_prod hp hζ]
   exact Polynomial.Splits.prod fun ζ _ => Polynomial.Splits.X_sub_C ζ
-
-theorem exists_isPrimitiveRoot_of_dvd {K : Type*} [Field K] [Finite K] {p : ℕ} (hp : p.Prime)
-    (hpq : p ∣ Nat.card K - 1) : ∃ ζ : K, IsPrimitiveRoot ζ p := by
-  have : Fact p.Prime := ⟨hp⟩
-  have hdvd : p ∣ Nat.card Kˣ := by rwa [Nat.card_units]
-  obtain ⟨ζ₀, hζ₀⟩ := exists_prime_orderOf_dvd_card' p hdvd
-  refine ⟨(ζ₀ : K), ?_⟩
-  rw [IsPrimitiveRoot.coe_units_iff, ← hζ₀]
-  exact IsPrimitiveRoot.orderOf ζ₀
 
 theorem exists_eigen_on_stable [FiniteDimensional E W] {p : ℕ} (hp : 0 < p) {ζ : E}
     (hζ : IsPrimitiveRoot ζ p) {T : Module.End E W} (hT : T ^ p = 1) {N : Submodule E W}
@@ -52,12 +44,6 @@ theorem exists_eigen_on_stable [FiniteDimensional E W] {p : ℕ} (hp : 0 < p) {�
   obtain ⟨w, hw⟩ := hev.exists_hasEigenvector
   refine ⟨μ, w, w.2, fun h => hw.2 (Subtype.ext h), ?_⟩
   exact congrArg Subtype.val hw.apply_eq_smul
-
-theorem pow_apply_of_eigen {T : Module.End E W} {c : E} {v : W} (hv : T v = c • v) (n : ℕ) :
-    (T ^ n) v = c ^ n • v := by
-  induction n with
-  | zero => simp
-  | succ n ih => rw [pow_succ, mul_apply_eq_comp, hv, map_smul, ih, smul_smul, pow_succ']
 
 theorem eigenvalue_pow_eq_one {p : ℕ} {T : Module.End E W} (hT : T ^ p = 1) {c : E} {v : W}
     (hv0 : v ≠ 0) (hv : T v = c • v) : c ^ p = 1 := by

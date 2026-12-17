@@ -2,6 +2,7 @@ module
 
 public import CFSG.GH74.E2.Coprime
 public import CFSG.GH74.E2.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
 
 public section
 
@@ -37,7 +38,7 @@ theorem exists_centralizer_index_pow {G : Type*} [Group G] [Finite G] {B X : Sub
     ∃ r : ℕ, Nat.card B = p ^ r * Nat.card ↥(B ⊓ centralizer (X : Set G)) ∧
       orderOf (2 : ZMod p) * r ≤ Group.rank X := by
   have : Fact p.Prime := ⟨hp⟩
-  have hnormX := le_normalizer_of_normalizes hnorm
+  have hnormX := le_normalizer_of_forall_conj hnorm
   let φ : B →* MulAut X := conjAction B X hnormX
   let K : Subgroup B := φ.ker
   have hQcomm : ∀ a b : B ⧸ K, a * b = b * a := by

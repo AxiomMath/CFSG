@@ -2,6 +2,11 @@ module
 
 public import CFSG.LocalAnalysis.EvenBN.TwoF4.RootQc
 public import CFSG.LocalAnalysis.EvenBN.TwoF4.IndexTwoTransfer
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Shared.Mathlib.GroupTheory.Index_3
 
 public noncomputable section
 
@@ -51,7 +56,7 @@ theorem t_mem_normalizer_liftG {M : Subgroup d.Xb} (ht : d.tb ∈ normalizer (M 
       rw [map_mul, map_mul, map_inv]
       exact (mem_normalizer_iff.1 hs _).1 hxM
     exact this
-  refine mem_normalizer_of_conj_mem (key (s := d.tN) ht) fun x hx => ?_
+  refine mem_normalizer_of_both (key (s := d.tN) ht) fun x hx => ?_
   have := key (s := d.tN⁻¹) (by rw [map_inv]; exact inv_mem ht) x hx
   simpa using this
 
@@ -108,7 +113,7 @@ theorem freeSeries_Q {W : Subgroup d.Xb} (hB : BenderSylow W d.tb (d.bar (h.V .i
         exact this
       intro q hq
       obtain ⟨hqN, hqW⟩ := d.mem_liftG.1 hq
-      refine mem_normalizer_of_conj_mem (key (s := ⟨q, hqN⟩) hqW) fun x hx => ?_
+      refine mem_normalizer_of_both (key (s := ⟨q, hqN⟩) hqW) fun x hx => ?_
       have := key (s := (⟨q, hqN⟩ : d.NA)⁻¹) (by rw [map_inv]; exact inv_mem hqW) x hx
       simpa using this
   · intro i
@@ -176,11 +181,11 @@ theorem false_of_gms (hGMS : GMSK.GMSSuzukiSharpKRankOneStatement)
   have htQ : h.t ∈ normalizer (Q : Set G) := d.t_mem_normalizer_liftG hB.mem_normalizer
   have htnQ : h.t ∉ Q := fun ht => hB.not_mem_W ((d.mem_liftG_iff_of_mem d.tN).1 ht)
   have hidx : Q.relIndex (Q ⊔ zpowers h.t) = 2 := by
-    have hcard := card_sup_mul_card_inf_of_le_normalizer' (zpowers_le.2 htQ)
+    have hcard := GH74.GLS.Stage1.Thm3.Sec4.M.card_sup_mul_card_inf (zpowers_le.2 htQ)
     have hinf : Q ⊓ zpowers h.t = ⊥ := by
       rw [eq_bot_iff]
       intro x hx
-      rcases eq_one_or_eq_of_mem_zpowers h.t_mul_t (mem_inf.1 hx).2 with h1 | h1
+      rcases mem_zpowers_involution h.t_mul_t (mem_inf.1 hx).2 with h1 | h1
       · rw [h1]; exact one_mem _
       · exact absurd (h1 ▸ (mem_inf.1 hx).1) htnQ
     rw [hinf, Subgroup.card_bot, mul_one, h.card_zpowers_t] at hcard
@@ -205,7 +210,7 @@ theorem false_of_gms (hGMS : GMSK.GMSSuzukiSharpKRankOneStatement)
           d.liftG W] : Fin 6 → Subgroup G) (Fin.last 5), x = h.t * y) ∧ orderOf x = 2} := hmem
       rw [h13] at hmem'
       obtain ⟨y, hy, hgy⟩ := hmem'
-      exact ⟨y, mem_sup_left hy, hgy⟩
+      exact ⟨y, Subgroup.mem_sup_left hy, hgy⟩
   have hV1Q : h.V .i1 ≤ Q := fun v hv => by
     have hvN : v ∈ d.NA := ((h.V_le_N .i1).trans d.N1_le_NA) hv
     exact (d.mem_liftG_iff_of_mem ⟨v, hvN⟩).2 (hB.le ⟨⟨v, hvN⟩, mem_subgroupOf.2 hv, rfl⟩)
@@ -222,7 +227,7 @@ theorem false_of_gms (hGMS : GMSK.GMSSuzukiSharpKRankOneStatement)
     rw [Subgroup.inf_relIndex_right] at e
     intro h2
     exact hodd (e ▸ dvd_mul_of_dvd_right h2 _)
-  exact false_of_index_two_coset_conj h.nonab h.ht hidx (mem_sup_right (mem_zpowers _)) htnQ
+  exact false_of_index_two_coset_conj h.nonab h.ht hidx (Subgroup.mem_sup_right (mem_zpowers _)) htnQ
     hfus hsyl
 
 end LevelOneData

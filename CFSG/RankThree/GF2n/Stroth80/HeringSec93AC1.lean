@@ -2,6 +2,8 @@ module
 
 public import CFSG.RankThree.GF2n.Stroth80.HeringSec93TF
 public import CFSG.RankThree.GF2n.Stroth80.HeringSec97F2
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Cyclic.Subgroup
 
 public section
 
@@ -21,15 +23,6 @@ theorem Q_le_conj_LB (hc : Ctx M Q Z B) {h : G} (hh : h ∈ M) :
   calc Q = conjSubgroup h Q := (hc.conj_Q_eq hh).symm
     _ ≤ conjSubgroup h (LB M Q B) := Subgroup.map_mono sec39_Q_le_LB
 
-omit [Finite G] in
-theorem le_normalizer_of_forall {T D : Subgroup G} (h : ∀ l ∈ T, ∀ k ∈ D, l * k * l⁻¹ ∈ D) :
-    T ≤ Subgroup.normalizer (D : Set G) := fun l hl => by
-  rw [Subgroup.mem_normalizer_iff]
-  intro k
-  refine ⟨h l hl k, fun hk => ?_⟩
-  have := h l⁻¹ (T.inv_mem hl) _ hk
-  rwa [show l⁻¹ * (l * k * l⁻¹) * l⁻¹⁻¹ = k by group] at this
-
 theorem Xhat_le_normalizer_inf (hc : Ctx M Q Z B) {h : G} (hh : h ∈ M) :
     Xhat M Q B h ≤
       Subgroup.normalizer ((LB M Q B ⊓ conjSubgroup h (LB M Q B) : Subgroup G) : Set G) := by
@@ -40,8 +33,8 @@ theorem Xhat_le_normalizer_inf (hc : Ctx M Q Z B) {h : G} (hh : h ∈ M) :
   have hcommL' : ⁅conjSubgroup h (LB M Q B), conjSubgroup h (LB M Q B)⁆ ≤ Q := by
     have := hc'.commutator_LB_le_Q
     rwa [hLconj] at this
-  refine sup_le (le_normalizer_of_forall fun l hl k hk => ?_)
-    (le_normalizer_of_forall fun l hl k hk => ?_)
+  refine sup_le (le_normalizer_of_conj fun l hl k hk => ?_)
+    (le_normalizer_of_conj fun l hl k hk => ?_)
   · have e : l * k * l⁻¹ = ⁅l, k⁆ * k := by
       simp only [commutatorElement_def]
       group
@@ -64,7 +57,7 @@ theorem conjSubgroup_inf_eq_of_mem_Xhat (hc : Ctx M Q Z B) {h : G} (hh : h ∈ M
     (hg : g ∈ Xhat M Q B h) :
     conjSubgroup g (LB M Q B ⊓ conjSubgroup h (LB M Q B)) =
       LB M Q B ⊓ conjSubgroup h (LB M Q B) :=
-  conjSubgroup_eq_self_iff.mpr (Xhat_le_normalizer_inf hc hh hg)
+  LargeExtraspecial.S9.TIX.conjSubgroup_eq_self_iff.mpr (Xhat_le_normalizer_inf hc hh hg)
 
 theorem not_conj_le_normalizer (h34 : Stroth34Statement) {hc : Ctx M Q Z B} {n : ℕ} {t : G}
     (hs : Sec5Hyp hc n t) {h : G} (hh : h ∈ M)
@@ -78,9 +71,9 @@ theorem exists_swap_of_line (h34 : Stroth34Statement) {hc : Ctx M Q Z B} {n : �
     (hs : Sec5Hyp hc n t) {h : G} (hh : h ∈ M)
     (hne : LB M Q B ≠ conjSubgroup h (LB M Q B)) (hline : LineGeom M Q Z B h) :
     ∃ w ∈ Xhat M Q B h, conjSubgroup w (LB M Q B) = conjSubgroup h (LB M Q B) := by
-  obtain ⟨g, hgL', hgN⟩ := IsConcreteLE.not_le_iff_exists.mp (not_conj_le_normalizer h34 hs hh hne)
+  obtain ⟨g, hgL', hgN⟩ := not_le_iff_exists_mem_notMem.mp (not_conj_le_normalizer h34 hs hh hne)
   have hgL : conjSubgroup g (LB M Q B) ≠ LB M Q B := fun e =>
-    hgN (conjSubgroup_eq_self_iff.mp e)
+    hgN (LargeExtraspecial.S9.TIX.conjSubgroup_eq_self_iff.mp e)
   have hLconj : LB M Q (conjSubgroup h B) = conjSubgroup h (LB M Q B) := hc.LB_conj hh
   have hgX : g ∈ LB M Q B ⊔ LB M Q (conjSubgroup h B) := by
     rw [hLconj]
@@ -101,7 +94,7 @@ theorem inf_conj_LB_eq_H (hc : Ctx M Q Z B) {h : G} (hh : h ∈ M) {ε : G}
     LB M Q B ⊓ conjSubgroup ε (conjSubgroup h (LB M Q B)) =
       LB M Q B ⊓ conjSubgroup h (LB M Q B) := by
   have hεX : ε ∈ Xhat M Q B h := (le_sup_left : LB M Q B ≤ Xhat M Q B h) hε
-  have hLε : conjSubgroup ε (LB M Q B) = LB M Q B := conjSubgroup_eq_self_iff.mpr
+  have hLε : conjSubgroup ε (LB M Q B) = LB M Q B := LargeExtraspecial.S9.TIX.conjSubgroup_eq_self_iff.mpr
     (Subgroup.le_normalizer hε)
   calc LB M Q B ⊓ conjSubgroup ε (conjSubgroup h (LB M Q B))
       = conjSubgroup ε (LB M Q B) ⊓ conjSubgroup ε (conjSubgroup h (LB M Q B)) := by rw [hLε]

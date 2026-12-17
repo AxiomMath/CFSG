@@ -2,6 +2,8 @@ module
 
 public import CFSG.RankThree.PartOne.K133.KillSporadic
 public import CFSG.FeitThompson.OddOrderTheorem
+import CFSG.Mathlib.GroupTheory.IsSubnormal
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -81,7 +83,7 @@ theorem false_of_simple_nonabelian_hom_sl2 {K : Type*} [Field K] (h2 : (2 : K) �
     apply hφ
     rw [map_mul, map_mul]
     exact Subgroup.mem_center_iff.1 hc (φ s)
-  have hZ := center_eq_bot_of_simple_nonabelian hne
+  have hZ := GorensteinWalter.Helpers.center_eq_bot_of_noncommutative hne
   rw [hZ, Subgroup.mem_bot] at htc
   rw [htc, orderOf_one] at ht
   omega

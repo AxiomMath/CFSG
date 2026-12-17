@@ -38,7 +38,7 @@ theorem exists_conj_torusGroup_three_of_model {τ : Tag} {K : Type} [Field K] [F
   have hEcard : Nat.card E = Nat.card A :=
     Nat.card_congr (Subgroup.subgroupOfEquivOfLe hA).toEquiv
   obtain ⟨k, hk⟩ := TableBF4.exists_conj_le_of_not_dvd_index Nat.prime_three hidx
-    (TableB.isPGroup_of_isElemAbelian hE)
+    (LocalAnalysis.GLTheoremB.isPGroup_of_isElemAbelian' hE)
   set E' := E.map (MulAut.conj k).toMonoidHom with hE'def
   have hE' : IsElemAbelian 3 E' := TableB.isElemAbelian_map hE _
   have hcard' : Nat.card E' = Nat.card A := by

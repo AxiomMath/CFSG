@@ -4,6 +4,7 @@ public import CFSG.LieType.Chevalley.RootWeightOptimalParabolic
 public import CFSG.LieType.Chevalley.ParabolicRadicalLevi
 public import CFSG.GroupTheory.HyperplaneGeneration
 public import CFSG.GroupTheory.QuasiDihedralFusion.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public noncomputable section
 
@@ -24,12 +25,6 @@ theorem mem_normalizer_map_conj_inv {H : Subgroup G} {n m : G}
     MulAut.conj_symm_apply, inv_inv, h (n * x * n⁻¹)]
   have e : n * m * n⁻¹ * (n * x * n⁻¹) * (n * m * n⁻¹)⁻¹ = n * (m * x * m⁻¹) * n⁻¹ := by group
   rw [e]
-
-theorem mem_normalizer_sup_of_mem {H K : Subgroup G} {g : G}
-    (hH : g ∈ Subgroup.normalizer (H : Set G)) (hK : g ∈ Subgroup.normalizer (K : Set G)) :
-    g ∈ Subgroup.normalizer ((H ⊔ K : Subgroup G) : Set G) :=
-  mem_normalizer_of_map_eq (by
-    rw [Subgroup.map_sup, map_conj_eq_of_mem_normalizer hH, map_conj_eq_of_mem_normalizer hK])
 
 theorem le_iSup_inf_centralizer_of_map_conj {C A : Subgroup G} {x : G} (hx : x ∈ C)
     (h : C ≤ ⨆ b ∈ A.map (MulAut.conj x).toMonoidHom, ⨆ (_ : b ≠ 1),
@@ -84,28 +79,6 @@ theorem le_iSup_inf_centralizer_of_coprime {p : ℕ} [Fact p.Prime] {A H C : Sub
     rw [hgen]
     exact Subgroup.mem_top _
   exact hle hmem
-
-theorem exists_conj_le_of_not_dvd_index [Finite G] {p : ℕ} [Fact p.Prime] {P M A : Subgroup G}
-    (hAP : A ≤ P) (hA : IsPGroup p A) (hindex : ¬ p ∣ (M.subgroupOf P).index) :
-    ∃ y ∈ P, A.map (MulAut.conj y).toMonoidHom ≤ M := by
-  obtain ⟨S₀⟩ := (inferInstance : Nonempty (Sylow p (M.subgroupOf P)))
-  have hS₁p : IsPGroup p ((S₀ : Subgroup (M.subgroupOf P)).map (M.subgroupOf P).subtype) :=
-    S₀.isPGroup.map _
-  have hS₁i : ¬ p ∣ ((S₀ : Subgroup (M.subgroupOf P)).map (M.subgroupOf P).subtype).index := by
-    rw [Subgroup.index_map_subtype]
-    exact fun h => ((Nat.Prime.dvd_mul Fact.out).1 h).elim (Sylow.not_dvd_index S₀) hindex
-  have hSM : (hS₁p.toSylow hS₁i : Subgroup P) ≤ M.subgroupOf P := by
-    rw [IsPGroup.toSylow_coe]
-    exact Subgroup.map_subtype_le _
-  obtain ⟨c, -, hc⟩ := CFSG.QuasiDihedralFusion.exists_conj_le_sylow ⊤ (hS₁p.toSylow hS₁i)
-    le_top (A.subgroupOf P) le_top (hA.of_equiv (Subgroup.subgroupOfEquivOfLe hAP).symm)
-  refine ⟨c, c.2, ?_⟩
-  rintro _ ⟨a, ha, rfl⟩
-  have h1 : (MulAut.conj c).toMonoidHom (⟨a, hAP ha⟩ : P) ∈
-      (A.subgroupOf P).map (MulAut.conj c).toMonoidHom :=
-    Subgroup.mem_map_of_mem _ (Subgroup.mem_subgroupOf.2 ha)
-  have h2 := Subgroup.mem_subgroupOf.1 (hSM (hc h1))
-  exact h2
 
 end General
 
@@ -273,7 +246,7 @@ theorem le_iSup_centralizer_of_le_parabolicLevi
   have hCX : C ≤ Q ⊔ Q' := by
     have hN : C ≤ Subgroup.normalizer ((Q ⊔ Q' : Subgroup (ModGL τ k)) : Set (ModGL τ k)) :=
       hgen.trans (sup_le Subgroup.le_normalizer fun m hm =>
-        mem_normalizer_sup_of_mem (hMQ hm) (hMQ' hm))
+        mem_normalizer_sup' (hMQ hm) (hMQ' hm))
     have : ((Q ⊔ Q').subgroupOf C).Normal :=
       (Subgroup.normal_subgroupOf_iff_le_normalizer hXC).2 hN
     rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal ((Q ⊔ Q').subgroupOf C) with h | h
@@ -327,7 +300,7 @@ theorem ordinary_root_invariant_prime_subgroup_centralizer_generation
     exact not_dvd_card_of_isPGroup hrp (hfin r).2.1
   have hA1p : IsPGroup p (A.map (MulAut.conj g'⁻¹).toMonoidHom) :=
     (IsElementaryAbelian.isPGroup p A).map _
-  obtain ⟨y, hy, hyA⟩ := exists_conj_le_of_not_dvd_index hA1 hA1p hindex
+  obtain ⟨y, hy, hyA⟩ := EvenSmallLie.OmegaEight.Stage2.exists_conj_le_of_not_dvd hA1 hA1p hindex
   have hyC : y ∈ adjointGroup τ k := parabolicSubgroup_le_adjointGroup τ k J hy
   have hxC : y * g'⁻¹ ∈ adjointGroup τ k := mul_mem hyC (inv_mem hgC)
   have hmap : A.map (MulAut.conj (y * g'⁻¹)).toMonoidHom =

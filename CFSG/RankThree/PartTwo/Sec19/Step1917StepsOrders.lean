@@ -4,6 +4,9 @@ public import CFSG.RankThree.PartTwo.Sec19.Item194Inputs
 import CFSG.RankThree.PartTwo.Sec19.Step1911Proof
 import CFSG.RankThree.PartTwo.KFacts.KS14Orders
 import CFSG.RankThree.PartTwo.KFacts.K72SLPiIdent
+import CFSG.Mathlib.Algebra.Ring.Parity
+import CFSG.Shared.Mathlib.Tactic.NormNum.Pow_2
+import CFSG.Shared.RankThree.PartTwo.Sec21.Item229Orders
 
 public section
 
@@ -170,13 +173,6 @@ theorem two_pow_le_of_dvd_sl3Order {Q N : ℕ} (hQ : Odd Q) (hQ3 : 3 ≤ Q) (hN 
     · exact hmono.trans (h1.trans (by omega))
     · exact h1
 
-theorem odd_of_two_pow_mod_three {e : ℕ} (h : 2 ^ e % 3 = 2) : Odd e := by
-  rcases Nat.even_or_odd e with ⟨k, rfl⟩ | ho
-  · exfalso
-    rw [show k + k = 2 * k by ring, pow_mul, Nat.pow_mod] at h
-    norm_num at h
-  · exact ho
-
 theorem su3Order_two_pow_ne {e m a : ℕ} (he : Odd e) {r : ℕ} (hr : Odd r)
     (ha : a = 4 ∨ a = 6) :
     (2 ^ e) ^ 3 * ((2 ^ e) ^ 2 - 1) * ((2 ^ e) ^ 3 + 1) ≠ 2 ^ (m * a) * r := by
@@ -188,7 +184,7 @@ theorem su3Order_two_pow_ne {e m a : ℕ} (he : Odd e) {r : ℕ} (hr : Odd r)
   have h' : 2 ^ (e * 3) * (((2 ^ e) ^ 2 - 1) * ((2 ^ e) ^ 3 + 1)) = 2 ^ (m * a) * r := by
     rw [pow_mul, ← mul_assoc]
     exact h
-  have := Timmesfeld.Orders.eq_of_two_pow_mul_odd hodd hr h'
+  have := eq_of_pow_mul_odd hodd hr h'
   obtain ⟨j, rfl⟩ := he
   rcases ha with rfl | rfl <;> omega
 

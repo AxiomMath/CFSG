@@ -4,6 +4,7 @@ public import CFSG.Quasithin.Background.Harris.KFact2d.F5FiveKey
 public import CFSG.Quasithin.Background.Harris.KFact2d.F5FiveModel
 public import CFSG.Quasithin.Vol2.Ch3E213MOLA10
 public import CFSG.Quasithin.EmptyFaithful.S1422Basic
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
 
 public section
 
@@ -13,12 +14,6 @@ open CFSG.Open CFSG.QuasithinUnique CFSG.Quasithin Subgroup
 open scoped MatrixGroups
 
 variable {X : Type} [Group X] [Finite X]
-
-omit [Finite X] in
-theorem exists_sylow_of_isSylowTwoOf'' {K S : Subgroup X} (h : IsSylowTwoOf S K) :
-    ∃ P : Sylow 2 ↥K, (P : Subgroup ↥K) = S.subgroupOf K := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  exact ⟨IsPGroup.toSylow (h.2.1.comap_subtype) h.2.2, rfl⟩
 
 omit [Finite X] in
 theorem zOf_eq_zpowers_of {K S : Subgroup X} (hSK : S ≤ K) {z : ↥K}

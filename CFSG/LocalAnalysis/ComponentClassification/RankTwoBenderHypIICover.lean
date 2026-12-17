@@ -19,6 +19,8 @@ public import CFSG.LocalAnalysis.ComponentClassification.SylowTwoImageLifting
 public import CFSG.LocalAnalysis.ComponentClassification.TwoActionFixedInvolution
 public import CFSG.LocalAnalysis.ComponentClassification.TwoActionProperEmbedding
 public import CFSG.StronglyEmbedded
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 
@@ -30,33 +32,6 @@ open CFSG.ComponentClassification.AS76b CFSG.ABGLocalTools
 section Basic
 
 variable {G : Type*} [Group G]
-
-theorem tightlyEmbedded_subgroupOf_top_iff (Q : Subgroup G) :
-    TightlyEmbedded (Q.subgroupOf ⊤) ↔ TightlyEmbedded Q :=
-  StandardSubgroupAPI.tightlyEmbedded_subgroupOf_top_iff Q
-
-theorem commutator_eq_top_of_mulEquiv {X Y : Type*} [Group X] [Group Y] (e : X ≃* Y)
-    (hY : commutator Y = ⊤) : commutator X = ⊤ := by
-  have : Group.IsPerfect Y := (Group.isPerfect_def).2 hY
-  exact (Group.isPerfect_def).1 (Group.IsPerfect.ofSurjective (f := e.symm.toMonoidHom)
-    e.symm.surjective)
-
-theorem map_center_mulEquiv {X Y : Type*} [Group X] [Group Y] (e : X ≃* Y) :
-    (center X).map e.toMonoidHom = center Y := by
-  ext y
-  constructor
-  · rintro ⟨x, hx, rfl⟩
-    rw [mem_center_iff]
-    intro z
-    obtain ⟨w, rfl⟩ := e.surjective z
-    change e w * e x = e x * e w
-    rw [← map_mul, ← map_mul, (mem_center_iff.mp hx w)]
-  · intro hy
-    refine ⟨e.symm y, ?_, by simp⟩
-    rw [SetLike.mem_coe, mem_center_iff]
-    intro z
-    apply e.injective
-    rw [map_mul, map_mul, e.apply_symm_apply, (mem_center_iff.mp hy (e z))]
 
 end Basic
 
@@ -114,7 +89,7 @@ theorem hypII_of_sup_eq_top {A : Type*} [Group A]
         · rw [relIndex_subgroupOf hXP]
           exact hk,
       by
-        rw [hsup, tightlyEmbedded_subgroupOf_top_iff]
+        rw [hsup, StandardSubgroupAPI.tightlyEmbedded_subgroupOf_top_iff]
         exact htight⟩
   intro t ht
   have hmem := hres (mem_subgroupOf.mpr ht : (⟨t, hTP ht⟩ : P) ∈ T₁)
@@ -186,7 +161,7 @@ theorem hypII_of_odd_center {A : Type} [Group A] [Finite A] (hA : commutator A =
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   obtain ⟨hTe, hT4, hTN, hTC⟩ := hTF
   obtain ⟨X, hXP, hTsyl, hX2, htight⟩ := hTX
-  have hBp : commutator B = ⊤ := commutator_eq_top_of_mulEquiv eB hA
+  have hBp : commutator B = ⊤ := commutator_eq_top_of_mulEquiv' eB hA
   have hNB : normalizer (B : Set H) = ⊤ := by
     rw [eq_top_iff, ← hTB]
     exact sup_le hTN le_normalizer
@@ -196,7 +171,7 @@ theorem hypII_of_odd_center {A : Type} [Group A] [Finite A] (hA : commutator A =
   set π := QuotientGroup.mk' Z with hπ
   have hπs : Function.Surjective π := QuotientGroup.mk'_surjective Z
   have hcB : Nat.card (center B) = Nat.card (center A) := by
-    rw [← map_center_mulEquiv eB, card_map_of_injective eB.injective]
+    rw [← center_map_mulEquiv eB, card_map_of_injective eB.injective]
   have hk : Odd (Nat.card π.ker) := by
     rw [hπ, QuotientGroup.ker_mk', hZdef, centerIn, card_map_of_injective B.subtype_injective, hcB]
     exact hodd
@@ -217,14 +192,14 @@ theorem hypII_of_odd_center {A : Type} [Group A] [Finite A] (hA : commutator A =
     (QuotientGroup.quotientMulEquivOfEq hψk.symm).trans
       (QuotientGroup.quotientKerEquivRange ψ)
   let e₂ : B ⧸ center B ≃* A ⧸ center A :=
-    QuotientGroup.congr (center B) (center A) eB (map_center_mulEquiv eB)
+    QuotientGroup.congr (center B) (center A) eB (center_map_mulEquiv eB)
   let eB' : (B.map π : Subgroup (H ⧸ Z)) ≃* A ⧸ center A :=
     ((MulEquiv.subgroupCongr hψr).symm.trans e₁.symm).trans e₂
   have hBn' : (B.map π).Normal := hBn.map π hπs
   have hX : TightlyEmbedded X := by
-    rwa [hTB, tightlyEmbedded_subgroupOf_top_iff] at htight
+    rwa [hTB, StandardSubgroupAPI.tightlyEmbedded_subgroupOf_top_iff] at htight
   have hres := h (H ⧸ Z) (B.map π) (T.map π) ⟨eB'⟩
-    ⟨isElemAbelian_map π hTe, by rwa [card_map_of_isPGroup π hk hTp],
+    ⟨KC.FixBoundK.isElemAbelian_map π hTe, by rwa [card_map_of_isPGroup π hk hTp],
       fun _ _ => by
         rw [normalizer_eq_top_iff.mpr hBn']
         exact mem_top _,
@@ -241,7 +216,7 @@ theorem hypII_of_odd_center {A : Type} [Group A] [Finite A] (hA : commutator A =
         have := isTwoNilpotent_range hX2 (π.comp X.subtype)
         rwa [MonoidHom.range_comp, range_subtype] at this,
       by
-        rw [← Subgroup.map_sup, hTB, map_top_of_surjective π hπs, tightlyEmbedded_subgroupOf_top_iff]
+        rw [← Subgroup.map_sup, hTB, map_top_of_surjective π hπs, StandardSubgroupAPI.tightlyEmbedded_subgroupOf_top_iff]
         exact tightlyEmbedded_map_of_odd_ker π hπs hk hX⟩
   intro t ht
   have hmem : π t ∈ ((B.map π ⊔ centralizer ((B.map π : Subgroup (H ⧸ Z)) : Set (H ⧸ Z)) :
@@ -265,7 +240,7 @@ theorem hypII_of_suzuki_cover (hSz : SuzukiInvolutoryInner) {A : Type}
   intro H _ _ B T ⟨eB⟩ hTF _
   classical
   obtain ⟨hTe, -, hTN, -⟩ := hTF
-  have hBp : commutator B = ⊤ := commutator_eq_top_of_mulEquiv eB hA
+  have hBp : commutator B = ⊤ := commutator_eq_top_of_mulEquiv' eB hA
   intro t ht
   set α : MulAut B := B.normalizerMonoidHom ⟨t, hTN ht⟩ with hα
   have hα2 : α * α = 1 := by
@@ -273,14 +248,14 @@ theorem hypII_of_suzuki_cover (hSz : SuzukiInvolutoryInner) {A : Type}
       Subtype.ext (by simpa [sq] using hTe.2 t ht)
     rw [hα, ← map_mul, h1, map_one]
   let ᾱ : MulAut (B ⧸ center B) := QuotientGroup.congr (center B) (center B) α
-    (map_center_mulEquiv α)
+    (center_map_mulEquiv α)
   have hᾱ : ∀ x : B, ᾱ (x : B ⧸ center B) = ((α x : B) : B ⧸ center B) := fun _ => rfl
   have hᾱ2 : ᾱ * ᾱ = 1 := by
     ext q
     obtain ⟨x, rfl⟩ := QuotientGroup.mk_surjective q
     rw [MulAut.mul_apply, hᾱ, hᾱ, ← MulAut.mul_apply, hα2, MulAut.one_apply, MulAut.one_apply]
   let eQ : B ⧸ center B ≃* Sz a :=
-    (QuotientGroup.congr (center B) (center A) eB (map_center_mulEquiv eB)).trans e
+    (QuotientGroup.congr (center B) (center A) eB (center_map_mulEquiv eB)).trans e
   obtain ⟨yb, hyb⟩ :=
     hSz a ha _ eQ ᾱ hᾱ2
   obtain ⟨y, rfl⟩ := QuotientGroup.mk_surjective yb

@@ -2,6 +2,9 @@ module
 
 public import CFSG.Quasithin.Background.C126NatDSL2
 public import CFSG.Quasithin.Background.C126NatSL2
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
+import CFSG.Shared.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -13,26 +16,6 @@ open scoped MatrixGroups commutatorElement
 section Field
 
 variable {F : Type} [Field F] [Finite F]
-
-omit [Finite F] in
-theorem center_sl2_eq_bot [CharP F 2] : Subgroup.center SL(2, F) = ⊥ := by
-  rw [eq_bot_iff]
-  intro A hA
-  obtain ⟨r, hr, hA'⟩ := Matrix.SpecialLinearGroup.mem_center_iff.1 hA
-  have hr2 : r ^ 2 = 1 := by simpa using hr
-  have h2 : (2 : F) = 0 := CharP.cast_eq_zero F 2
-  have h0 : (r - 1) ^ 2 = 0 := by linear_combination hr2 + (1 - r) * h2
-  have hr1 : r = 1 := sub_eq_zero.1 ((pow_eq_zero_iff two_ne_zero).1 h0)
-  rw [hr1] at hA'
-  have : (A : Matrix (Fin 2) (Fin 2) F) = 1 := by rw [← hA']; simp
-  exact (Subgroup.mem_bot).2 (Subtype.ext (by simpa using this))
-
-theorem isSimpleGroup_sl2 [CharP F 2] (h : 4 ≤ Nat.card F) : IsSimpleGroup SL(2, F) := by
-  have hq := (isQuasisimple_sl2 h).2.1
-  have e : SL(2, F) ≃* (SL(2, F) ⧸ Subgroup.center SL(2, F)) :=
-    ((QuotientGroup.quotientMulEquivOfEq (center_sl2_eq_bot (F := F))).trans
-      QuotientGroup.quotientBot).symm
-  exact e.isSimpleGroup
 
 end Field
 
@@ -61,22 +44,6 @@ theorem conj_mem_commutator_of_mem_left {S A : Subgroup Γ} {s : Γ} (hs : s ∈
     rw [this]
     exact inv_mem hy
 
-theorem le_normalizer_commutator_left (S A : Subgroup Γ) :
-    S ≤ Subgroup.normalizer ((⁅S, A⁆ : Subgroup Γ) : Set Γ) := fun s hs =>
-  Subgroup.mem_normalizer_iff.2 fun y => ⟨fun hy => conj_mem_commutator_of_mem_left hs hy,
-    fun hy => by
-      have := conj_mem_commutator_of_mem_left (inv_mem hs) hy
-      simpa [mul_assoc] using this⟩
-
-theorem commutator_le_left_of_le_normalizer {S A : Subgroup Γ}
-    (hA : A ≤ Subgroup.normalizer (S : Set Γ)) : ⁅S, A⁆ ≤ S :=
-  Subgroup.commutator_le.2 fun g hg a ha => by
-    rw [commutatorElement_def]
-    have h1 : a * g⁻¹ * a⁻¹ ∈ S := (Subgroup.mem_normalizer_iff.1 (hA ha) g⁻¹).1 (S.inv_mem hg)
-    have h2 : g * (a * g⁻¹ * a⁻¹) ∈ S := S.mul_mem hg h1
-    have h3 : g * (a * g⁻¹ * a⁻¹) = g * a * g⁻¹ * a⁻¹ := by group
-    rwa [h3] at h2
-
 end Commutator
 
 section Perfectness
@@ -85,10 +52,10 @@ variable {F : Type} [Field F] [Finite F]
 
 theorem commutator_eq_of_ne_bot [CharP F 2] (h : 4 ≤ Nat.card F) {Γ : Type*} [Group Γ]
     {L A : Subgroup Γ} (e : ↥L ≃* SL(2, F)) (hAL : A ≤ L) (hA : A ≠ ⊥) : ⁅L, A⁆ = L := by
-  have hsimple := isSimpleGroup_sl2 (F := F) h
-  have hML : ⁅L, A⁆ ≤ L := commutator_le_left_of_le_normalizer (hAL.trans Subgroup.le_normalizer)
+  have hsimple := isSimpleGroup_SL_two_of_charTwo (K := F) h
+  have hML : ⁅L, A⁆ ≤ L := comm_le_of_le_normalizer (hAL.trans Subgroup.le_normalizer)
   have hnorm : (⁅L, A⁆.subgroupOf L).Normal :=
-    (Subgroup.normal_subgroupOf_iff_le_normalizer hML).2 (le_normalizer_commutator_left L A)
+    (Subgroup.normal_subgroupOf_iff_le_normalizer hML).2 (Subgroup.normalizer_commutator_ge_left L A)
   have hN' : ((⁅L, A⁆.subgroupOf L).map e.toMonoidHom).Normal := hnorm.map _ e.surjective
   have := hN'
   rcases hsimple.eq_bot_or_eq_top_of_normal ((⁅L, A⁆.subgroupOf L).map e.toMonoidHom) with h0 | h1
@@ -108,7 +75,7 @@ theorem commutator_eq_of_ne_bot [CharP F 2] (h : 4 ≤ Nat.card F) {Γ : Type*} 
       obtain ⟨l, rfl⟩ := e.surjective g
       rw [← map_mul, ← map_mul]
       exact congrArg e (Subtype.ext (hcomm l))
-    rw [center_sl2_eq_bot, Subgroup.mem_bot] at hz
+    rw [center_SL2_eq_bot', Subgroup.mem_bot] at hz
     have : (⟨a, hAL ha⟩ : ↥L) = 1 := e.injective (hz.trans (map_one e).symm)
     exact congrArg Subtype.val this
   · refine le_antisymm hML fun l hl => ?_

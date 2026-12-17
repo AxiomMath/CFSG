@@ -3,6 +3,7 @@ module
 public import Certificates.Certificate21201
 public import CFSG.GH74.KGroups.U33
 public import CFSG.Assembly.ComponentTypeDefs
+import Certificates.Kernel.Misc.KGroups.U33Valid
 
 public section
 
@@ -21,7 +22,7 @@ theorem u33ElemCheck_sound
   have h1 : (d * d == 1) = true := beq_iff_eq.mpr hdd
   have h2 : (d == 1) = false := beq_eq_false_iff_ne.mpr hd1
   rw [h1, h2, Bool.not_true, Bool.false_or, Bool.false_or] at h
-  have h3 := forall_of_all QA QA_ok h e he
+  have h3 := forall_of_all QA CertificateChecks.KernelMisc.U33AC.valid h e he
   have h4 : (e * e == 1) = true := beq_iff_eq.mpr hee
   have h5 : (e == 1) = false := beq_eq_false_iff_ne.mpr he1
   have h6 : (e == d) = false := beq_eq_false_iff_ne.mpr hed
@@ -31,14 +32,6 @@ theorem u33ElemCheck_sound
   obtain ⟨c, hcm, hcc⟩ := List.any_eq_true.mp h3
   rw [Bool.and_eq_true, beq_iff_eq, Bool.not_eq_true', beq_eq_false_iff_ne] at hcc
   exact ⟨c, (mem_elemsT QP QP_ok c).mp hcm, hcc.1, hcc.2⟩
-
-theorem QP_le_QA : QP.originalSubgroup ≤ QA.originalSubgroup := by
-  have hA : QA.originalSubgroup = closure {g | g ∈ [pa, pb, sg0]} := by
-    rw [QA, certificate_originalSubgroup]
-  rw [QP_closure, closure_le, hA]
-  rintro x (rfl | rfl)
-  · exact subset_closure (by simp)
-  · exact subset_closure (by simp)
 
 theorem eq_one_of_commute_QP {σ : Equiv.Perm (Fin 28)}
     (hσ : σ ∈ QA.originalSubgroup) (hc : ∀ x ∈ QP.originalSubgroup, σ * x = x * σ) : σ = 1 := by
@@ -54,7 +47,7 @@ theorem Φ_conj_eq {K : Type*} [Group K]
     (M.Φ (MulAut.conj k) : Equiv.Perm (Fin 28)) = M.e k := by
   set φ : Equiv.Perm (Fin 28) := ↑(M.Φ (MulAut.conj k)) with hφ
   set ε : Equiv.Perm (Fin 28) := ↑(M.e k) with hε
-  have hεA : ε ∈ QA.originalSubgroup := QP_le_QA ((Subgroup.ext_iff.mp hP _).mp (M.e k).2)
+  have hεA : ε ∈ QA.originalSubgroup := GH74.AS16.E2.u33_le ((Subgroup.ext_iff.mp hP _).mp (M.e k).2)
   have hφA : φ ∈ QA.originalSubgroup := (Subgroup.ext_iff.mp hA _).mp (M.Φ (MulAut.conj k)).2
   have hσA : ε⁻¹ * φ ∈ QA.originalSubgroup :=
     QA.originalSubgroup.mul_mem (QA.originalSubgroup.inv_mem hεA) hφA

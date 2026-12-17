@@ -90,7 +90,7 @@ theorem ggSix_false_of_plusSixTwo {G : Type} [Group G] [Finite G] {p : ℕ}
     (s1 : GGSixStepOne p B Bs x L D J) (hp : p = 5) : False := by
   have hp' : p.Prime := hctx.1.2.2.2.2.2.1.1
   revert ψ
-  rw [ggU_POmegaPlus_eq (n := 6) (f := 1) (by norm_num)]
+  rw [ggU_pOmegaPlus (n := 6) (f := 1) (by norm_num)]
   intro ψ hctx
   obtain ⟨hrange, hker⟩ := hctx.2.2.2.2.1
   have hψinj : Function.Injective ψ := by

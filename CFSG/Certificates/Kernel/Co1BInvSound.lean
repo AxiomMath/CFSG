@@ -2,6 +2,8 @@ module
 
 public import CFSG.Certificates.Kernel.Co1BTrSound
 import Mathlib.Data.Fintype.EquivFin
+import CFSG.Init.Control.Id
+import CFSG.Init.Data.Array.Set
 
 public section
 
@@ -23,11 +25,6 @@ open CFSG.KC.Loop CFSG.KLie.CT CFSG.KC.M1F2 CFSG.KC.Co1F2 CFSG.Sporadic.SmallF2.
 
 @[expose] def startOf (X : Array Nat) : Array Nat :=
   Array.ofFn (n := 24) fun i => ((X[i.val]?.getD 0) % 2 ^ 24) ||| (1 <<< (24 + i.val))
-
-theorem ite_pure_yield {β : Type} (c : Prop) [Decidable c] (a b : β) :
-    (if c then pure (ForInStep.yield a) else pure (ForInStep.yield b) : Id (ForInStep β)) =
-      pure (ForInStep.yield (if c then a else b)) := by
-  split <;> rfl
 
 theorem inv_eq_model (X : Array Nat) : CFSG.Sporadic.Co1Schreier.Native.inv X =
     ((List.range' 0 24).foldl stepCol (startOf X)).map (· >>> 24) := by
@@ -105,19 +102,16 @@ theorem vm_lt {X : Array Nat} (hX : ∀ k, rw' X k < 2 ^ 24) (v : Nat) : vecMulN
     rw [Nat.testBit_lt_two_pow (Nat.lt_of_lt_of_le (hX k) (Nat.pow_le_pow_right (by omega) hj)),
       Bool.and_false]
 
-theorem xor_and (a b c : Bool) : ((a ^^ b) && c) = ((a && c) ^^ (b && c)) := by
-  cases a <;> cases b <;> cases c <;> rfl
-
 theorem vm_xor (X : Array Nat) (a b : Nat) :
     vecMulN 24 X (a ^^^ b) = vecMulN 24 X a ^^^ vecMulN 24 X b := by
   apply Nat.eq_of_testBit_eq
   intro j
   rw [Nat.testBit_xor, testBit_vm, testBit_vm, testBit_vm, ← xs_xor]
-  exact xs_congr 24 fun k _ => by rw [Nat.testBit_xor, xor_and]
+  exact xs_congr 24 fun k _ => by rw [Nat.testBit_xor, Bool.and_xor_distrib_right]
 
 theorem dot_xor (a b v : Nat) : dot (a ^^^ b) v = (dot a v ^^ dot b v) := by
   rw [dot, dot, dot, ← xs_xor]
-  exact xs_congr 24 fun k _ => by rw [Nat.testBit_xor, xor_and]
+  exact xs_congr 24 fun k _ => by rw [Nat.testBit_xor, Bool.and_xor_distrib_right]
 
 theorem vm_one {X : Array Nat} {r : Nat} (hr : r < 24) : vecMulN 24 X (1 <<< r) = rw' X r := by
   apply Nat.eq_of_testBit_eq
@@ -207,9 +201,6 @@ theorem get_set {M : Array Nat} (hM : M.size = 24) {i j : Nat} (hj : j < 24) (v 
   rw [Array.set!_eq_setIfInBounds, getElem!_pos (M.setIfInBounds i v) j (by simp [hj']),
     Array.getElem_setIfInBounds hj', getElem!_pos M j hj']
 
-theorem size_set (M : Array Nat) (i v : Nat) : (M.set! i v).size = M.size := by
-  rw [Array.set!_eq_setIfInBounds, Array.size_setIfInBounds]
-
 theorem lo_xor (a b : Nat) : (a ^^^ b) % 2 ^ 24 = a % 2 ^ 24 ^^^ b % 2 ^ 24 :=
   Nat.eq_of_testBit_eq fun j => by
     rw [Nat.testBit_mod_two_pow, Nat.testBit_xor, Nat.testBit_xor, Nat.testBit_mod_two_pow,
@@ -228,7 +219,7 @@ theorem hi_xor (a b : Nat) : (a ^^^ b) >>> 24 = (a >>> 24) ^^^ (b >>> 24) :=
 theorem good_xor {X M : Array Nat} (hG : Good X M) {r c : Nat} (hr : r < 24) (hc : c < 24) (hrc : r ≠ c) :
     Good X (M.set! r (M[r]! ^^^ M[c]!)) := by
   obtain ⟨hs, hrow, hinj⟩ := hG
-  refine ⟨by rw [size_set, hs], fun s hs' => ?_, fun v hv h => hinj v hv fun s hs' => ?_⟩
+  refine ⟨by rw [size_set!', hs], fun s hs' => ?_, fun v hv h => hinj v hv fun s hs' => ?_⟩
   · rw [get_set hs hs']
     split
     · obtain ⟨b1, l1⟩ := hrow r hr
@@ -248,11 +239,11 @@ theorem good_xor {X M : Array Nat} (hG : Good X M) {r c : Nat} (hr : r < 24) (hc
 theorem good_swap {X M : Array Nat} (hG : Good X M) {p c : Nat} (hp : p < 24) (hc : c < 24) :
     Good X ((M.set! p M[c]!).set! c M[p]!) := by
   obtain ⟨hs, hrow, hinj⟩ := hG
-  have hs1 : (M.set! p M[c]!).size = 24 := by rw [size_set, hs]
+  have hs1 : (M.set! p M[c]!).size = 24 := by rw [size_set!', hs]
   have hget : ∀ s < 24, ((M.set! p M[c]!).set! c M[p]!)[s]! =
       if c = s then M[p]! else if p = s then M[c]! else M[s]! := fun s hs' => by
     rw [get_set hs1 hs', get_set hs hs']
-  refine ⟨by rw [size_set, hs1], fun s hs' => ?_, fun v hv h => hinj v hv fun t ht => ?_⟩
+  refine ⟨by rw [size_set!', hs1], fun s hs' => ?_, fun v hv h => hinj v hv fun t ht => ?_⟩
   · rw [hget s hs']
     split
     · exact hrow p hp
@@ -463,7 +454,7 @@ theorem step_spec {X : Array Nat} (hXinj : ∀ u < 2 ^ 24, colv X u = 0 → u = 
     obtain ⟨hcp, hbit⟩ := hp1 hp
     generalize pivotOf M c = p at hp hcp hbit
     have hs := hG.1
-    have hs1 : (M.set! p M[c]!).size = 24 := by rw [size_set, hs]
+    have hs1 : (M.set! p M[c]!).size = 24 := by rw [size_set!', hs]
     have hget : ∀ s < 24, ((M.set! p M[c]!).set! c M[p]!)[s]! =
         if c = s then M[p]! else if p = s then M[c]! else M[s]! := fun s hs' => by
       rw [get_set hs1 hs', get_set hs hs']

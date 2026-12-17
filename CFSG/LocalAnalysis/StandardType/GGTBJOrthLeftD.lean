@@ -5,6 +5,7 @@ public import CFSG.LocalAnalysis.StandardType.GGTBJOmModelNs
 public import CFSG.LocalAnalysis.StandardType.GGTBJOmPlusPlusRaw
 public import CFSG.LocalAnalysis.StandardType.GGTBJR1OmPlusRow
 public import CFSG.LocalAnalysis.StandardType.GGTBJOrthLeftGlue
+import CFSG.Shared.Mathlib.SetTheory.Cardinal.Finite
 
 public section
 
@@ -27,7 +28,7 @@ theorem ggTBJOrthLeft_rowOmPlusMinus
   have hSC : ∀ g ∈ Subgroup.centralizer (Bs : Set G), g ^ p = 1 → g ∈ Bs := hcfg.2.1.2.2.2
   obtain ⟨hXc, lab, hlab, hraw⟩ := largeEvenMarking_and_labelAll_simple
     (S := fun lab => 1 ≤ lab.n ∧ lab.tag = .D ∧ 4 ≤ lab.rank ∧ p ∣ 2 ^ lab.n - 1)
-    (fun lab _ hs => nbrC_labelAll_guard
+    (fun lab _ hs => tm_labelAll_guard
       (ggOmPlusRow_labelAll_adjoint (ggLabQFour_of_dvd_pow_sub_one hp hs.1 hs.2.2.2) hs.2))
     (fun _ _ _ _ _ _ hP => hP.1) hL
   obtain ⟨R, _, I, F, -, -, θ, ⟨-, hBsN, h3I⟩, rt, m, n, K, _, _, e, hlift, hK, hn, hm, hpn,
@@ -80,7 +81,7 @@ theorem ggTBJOrthLeft_rowOmPlusPlusEven
   obtain ⟨hXc, lab, hlab, hraw⟩ := largeEvenMarking_and_labelAll_simple
     (S := fun lab => 1 ≤ lab.n ∧ lab.tag = .D ∧ 4 ≤ lab.rank ∧ Even lab.rank ∧
       p ∣ 2 ^ lab.n + 1)
-    (fun lab _ hs => nbrC_labelAll_guard (ggOmPlusPlusRowEven_labelAll_adjoint hs.1 hs.2))
+    (fun lab _ hs => tm_labelAll_guard (ggOmPlusPlusRowEven_labelAll_adjoint hs.1 hs.2))
     (fun _ _ _ _ _ _ hP => hP.1) hL
   obtain ⟨R, _, I, F, -, -, θ, ⟨-, hBsN, h3I⟩, rt, m, n, K, _, _, e, hlift, hK, hn, hm, hmo, hpn,
     hI⟩ := largeEvenRawDatum_exists hraw
@@ -133,7 +134,7 @@ theorem ggTBJOrthLeft_rowOmPlusPlusOdd
   obtain ⟨hXc, lab, hlab, hraw⟩ := largeEvenMarking_and_labelAll_simple
     (S := fun lab => 1 ≤ lab.n ∧ lab.tag = .D ∧ 4 ≤ lab.rank ∧ Odd lab.rank ∧
       p ∣ 2 ^ lab.n + 1)
-    (fun lab _ hs => nbrC_labelAll_guard (ggOmPlusPlusRowOdd_labelAll_adjoint hs.1 hs.2))
+    (fun lab _ hs => tm_labelAll_guard (ggOmPlusPlusRowOdd_labelAll_adjoint hs.1 hs.2))
     (fun _ _ _ _ _ _ hP => hP.1) hL
   obtain ⟨R, _, I, F, -, -, θ, ⟨-, hBsN, h3I⟩, rt, m, n, K, _, _, e, hlift, hK, hn, hm, hme, hpn,
     hI⟩ := largeEvenRawDatum_exists hraw

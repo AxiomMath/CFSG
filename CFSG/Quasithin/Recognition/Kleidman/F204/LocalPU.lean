@@ -59,7 +59,7 @@ theorem Q1_eq_sup_of_not_normal (F : Frame L1 L2 S D X)
     (Q1 L1 L2 S ⊓ Q2 L1 L2 S) ⊔ conjSub q (Q1 L1 L2 S ⊓ Q2 L1 L2 S) = Q1 L1 L2 S := by
   set K := Q1 L1 L2 S ⊓ Q2 L1 L2 S with hK
   have hN1 := P1_le_normalizer_Q1 L1 L2 S
-  have hqQ1 : conjSub q (Q1 L1 L2 S) = Q1 L1 L2 S := conjSub_eq_of_mem_normalizer (hN1 hq)
+  have hqQ1 : conjSub q (Q1 L1 L2 S) = Q1 L1 L2 S := SzVB.OddAux.conjSub_eq_of_mem_normalizer' (hN1 hq)
   have hKq : conjSub q K ≤ Q1 L1 L2 S := by
     rw [hK, conjSub_inf, hqQ1]; exact inf_le_left
   set M := K ⊔ conjSub q K with hM
@@ -69,11 +69,11 @@ theorem Q1_eq_sup_of_not_normal (F : Frame L1 L2 S D X)
     have hdB : d ∈ bigB L1 L2 S := F.D_le_B hd
     have hdP1 : d ∈ P1 L1 L2 S := (le_sup_right : bigB L1 L2 S ≤ P1 L1 L2 S) hdB
     have hdP2 : d ∈ P2 L1 L2 S := (le_sup_right : bigB L1 L2 S ≤ P2 L1 L2 S) hdB
-    have h1 : conjSub d (Q1 L1 L2 S) = Q1 L1 L2 S := conjSub_eq_of_mem_normalizer (hN1 hdP1)
+    have h1 : conjSub d (Q1 L1 L2 S) = Q1 L1 L2 S := SzVB.OddAux.conjSub_eq_of_mem_normalizer' (hN1 hdP1)
     have h2 : conjSub d (Q2 L1 L2 S) = Q2 L1 L2 S :=
-      conjSub_eq_of_mem_normalizer (P2_le_normalizer_Q2 L1 L2 S hdP2)
+      SzVB.OddAux.conjSub_eq_of_mem_normalizer' (P2_le_normalizer_Q2 L1 L2 S hdP2)
     have h3 : conjSub d (conjSub q (Q2 L1 L2 S)) = conjSub q (Q2 L1 L2 S) :=
-      conjSub_eq_of_mem_normalizer (D_normalizes_conj_Q2 F hd hq)
+      SzVB.OddAux.conjSub_eq_of_mem_normalizer' (D_normalizes_conj_Q2 F hd hq)
     have h4 : conjSub d K = K := by rw [hK, conjSub_inf, h1, h2]
     have h5 : conjSub d (conjSub q K) = conjSub q K := by
       rw [hK, conjSub_inf, hqQ1, conjSub_inf, h1, h3]
@@ -88,30 +88,30 @@ theorem Q1_eq_sup_of_not_normal (F : Frame L1 L2 S D X)
     intro d hd n hn
     have hdP2 : d ∈ P2 L1 L2 S := (le_sup_right : bigB L1 L2 S ≤ P2 L1 L2 S) (F.D_le_B hd)
     have h2 : conjSub d (Q2 L1 L2 S) = Q2 L1 L2 S :=
-      conjSub_eq_of_mem_normalizer (P2_le_normalizer_Q2 L1 L2 S hdP2)
+      SzVB.OddAux.conjSub_eq_of_mem_normalizer' (P2_le_normalizer_Q2 L1 L2 S hdP2)
     have : conjSub d N = N := by rw [hNdef, conjSub_sup, h2, hDM d hd]
     rw [← this]
-    exact mem_conjSub_of_mem' hn
+    exact F53.Stellmacher.S29.S29Step7.mul_mul_inv_mem_conjSub hn
   rcases eq_or_eq_of_D_invariant F hQN hNS hDN with hN | hN
   ·
     exfalso
     have hMK : M ≤ K := le_inf hMQ1 (le_sup_right.trans hN.le)
     have hle : conjSub q K ≤ K := le_sup_right.trans hMK
     have heq : conjSub q K = K :=
-      Subgroup.eq_of_le_of_card_ge hle (card_conjSub q K).ge
+      Subgroup.eq_of_le_of_card_ge hle (Loc442Q.card_conjSub_eq q K).ge
     have hqN : q ∈ Subgroup.normalizer ((K : Subgroup G) : Set G) := by
       rw [Subgroup.mem_normalizer_iff]
       intro y
       constructor
       · intro hy
-        have : q * y * q⁻¹ ∈ conjSub q K := mem_conjSub_of_mem' hy
+        have : q * y * q⁻¹ ∈ conjSub q K := F53.Stellmacher.S29.S29Step7.mul_mul_inv_mem_conjSub hy
         rwa [heq] at this
       · intro hy
         rw [← heq] at hy
         have := mem_conjSub.mp hy
         simpa [mul_assoc] using this
     have hBK : bigB L1 L2 S ≤ Subgroup.normalizer ((K : Subgroup G) : Set G) :=
-      le_normalizer_inf ((le_sup_right : bigB L1 L2 S ≤ P1 L1 L2 S).trans hN1)
+      LocalAnalysis.SteinbergBV.ConstantRank.le_normalizer_inf ((le_sup_right : bigB L1 L2 S ≤ P1 L1 L2 S).trans hN1)
         ((le_sup_right : bigB L1 L2 S ≤ P2 L1 L2 S).trans (P2_le_normalizer_Q2 L1 L2 S))
     rcases eq_or_eq_B_P1 F (H := Subgroup.normalizer ((K : Subgroup G) : Set G) ⊓ P1 L1 L2 S)
         (le_inf hBK le_sup_right) inf_le_right with h | h

@@ -4,6 +4,9 @@ public import CFSG.RankThree.PartTwo.Sec4.Ronan148HNAE9
 public import CFSG.RankThree.PartTwo.Sec4.Ronan148LT1Ree
 public import CFSG.LieType.Steinberg.CentralExt.GriessReeF4
 public import CFSG.RankThree.PartTwo.Sec4.Ronan148LT2Tor
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Shared.HardMathSupport.Solomon.Coordinator.LayerCentralFix_2
+import CFSG.Shared.Mathlib.Tactic.Group_3
 
 public section
 
@@ -31,19 +34,6 @@ open CFSG.RankThree.PartOne.KFU (torusSU torusVec diagU diagUHom diagU_injective
 
 variable {F : Type} [Field F]
 
-theorem three_dvd_two_pow_odd_add_one (a : ℕ) : 3 ∣ 2 ^ (2 * a + 1) + 1 := by
-  have h4 : 4 ^ a % 3 = 1 := by
-    rw [Nat.pow_mod]
-    norm_num
-  have h2 : 2 ^ (2 * a + 1) = 2 * 4 ^ a := by
-    rw [pow_succ, pow_mul, mul_comm]
-    norm_num
-  rw [h2, Nat.dvd_iff_mod_eq_zero, Nat.add_mod, Nat.mul_mod, h4]
-
-theorem zpow_eq_zpow_emod_three {M : Type*} [Group M] {u : M} (hu : u ^ 3 = 1) (m : ℤ) :
-    u ^ m = u ^ (m % 3) := by
-  exact zpow_eq_zpow_emod' m hu
-
 theorem rot_not_mem_zpowers {d : Fin 3 → Fˣ} (hd3 : ∀ i, d i ^ 3 = 1)
     (hnc : ¬ ∀ i j, d i = d j) (m : ℤ) : d ∘ (finRotate 3).symm ≠ d ^ m := by
   intro h
@@ -54,9 +44,9 @@ theorem rot_not_mem_zpowers {d : Fin 3 → Fˣ} (hd3 : ∀ i, d i ^ 3 = 1)
   have e0 : (finRotate 3).symm 0 = 2 := by decide
   have e1 : (finRotate 3).symm 1 = 0 := by decide
   have e2 : (finRotate 3).symm 2 = 1 := by decide
-  rw [e0, zpow_eq_zpow_emod_three (hd3 0)] at h0
-  rw [e1, zpow_eq_zpow_emod_three (hd3 1)] at h1
-  rw [e2, zpow_eq_zpow_emod_three (hd3 2)] at h2
+  rw [e0, GH74.GLS.Stage4.Rest.F1Loc.zpow_mod_three (hd3 0)] at h0
+  rw [e1, GH74.GLS.Stage4.Rest.F1Loc.zpow_mod_three (hd3 1)] at h1
+  rw [e2, GH74.GLS.Stage4.Rest.F1Loc.zpow_mod_three (hd3 2)] at h2
   apply hnc
   have hall : d 0 = d 1 ∧ d 1 = d 2 := by
     rcases (show m % 3 = 0 ∨ m % 3 = 1 ∨ m % 3 = 2 by omega) with hm | hm | hm <;>
@@ -88,7 +78,7 @@ theorem rot_not_mem_zpowers {d : Fin 3 → Fˣ} (hd3 : ∀ i, d i ^ 3 = 1)
 
 theorem isElemAbelian_torusSU_three (F : Type) [Field F] :
     CFSG.Assembly.IsElemAbelian 3 (torusSU 3 3 F) := by
-  refine isElemAbelian_map diagUHom ⟨⟨⟨fun a b => Subtype.ext (mul_comm _ _)⟩⟩, fun d hd => ?_⟩
+  refine LocalAnalysis.RankThreeTheoremC.r1s_isElemAbelian_map diagUHom ⟨⟨⟨fun a b => Subtype.ext (mul_comm _ _)⟩⟩, fun d hd => ?_⟩
   funext i
   rw [Pi.pow_apply, hd.1 i, Pi.one_apply]
 
@@ -317,7 +307,7 @@ theorem exists_e9_reeGamma (hK : Nat.card K = 2 ^ (2 * a + 1)) :
     ⟨Nat.prime_two, by omega, GaloisField.card 2 _ (by omega)⟩
   obtain ⟨E, hE, hE9⟩ := exists_e9_unitarySU hU (three_dvd_two_pow_odd_add_one a)
   refine ⟨(E.map eU.symm.toMonoidHom).map (Subgroup.centralizer ({y} : Set _)).subtype,
-    isElemAbelian_map _ (isElemAbelian_map _ hE), ?_⟩
+    LocalAnalysis.RankThreeTheoremC.r1s_isElemAbelian_map _ (LocalAnalysis.RankThreeTheoremC.r1s_isElemAbelian_map _ hE), ?_⟩
   rw [Subgroup.card_map_of_injective (Subgroup.subtype_injective _),
     Subgroup.card_map_of_injective eU.symm.injective, hE9]
 
@@ -374,7 +364,7 @@ theorem fix_reeGamma (ha : 1 ≤ a) (hK : Nat.card K = 2 ^ (2 * a + 1))
       (RonanK429Lie.autFixConjEquiv (MulAut.conj g) δ)).trans
         (MulEquiv.subgroupCongr hfix)).trans eC
   obtain ⟨E, hE, hE9⟩ := exists_e9_reeGamma b (CFSG.LieType.Chevalley.fixSubfield β) hkcard
-  refine ⟨⟨E.map eA.symm.toMonoidHom, isElemAbelian_map _ hE, by
+  refine ⟨⟨E.map eA.symm.toMonoidHom, LocalAnalysis.RankThreeTheoremC.r1s_isElemAbelian_map _ hE, by
     rw [Subgroup.card_map_of_injective eA.symm.injective, hE9]⟩, ?_⟩
   exact (e9Move_reeGamma b (CFSG.LieType.Chevalley.fixSubfield β) hkcard).of_mulEquiv eA
 

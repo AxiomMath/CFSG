@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Quasithin.Background.P3OrthoOm4
+import CFSG.Shared.Mathlib.Algebra.CharP.Invertible
 
 public section
 
@@ -48,7 +49,7 @@ theorem exists_omega_equiv (f : QuadraticForm K E) (hnd : f.polarBilin.Nondegene
       (E ≃ₗ[K] E) :=
     (orthogonalGroup f).subtype.comp (e.symm.toMonoidHom.comp specialRho)
   have hinj : Function.Injective ρ :=
-    Subtype.val_injective.comp (e.symm.injective.comp specialRho_injective)
+    Subtype.val_injective.comp (e.symm.injective.comp PartOne.specialRho_injective)
   have hC : ∀ g : E ≃ₗ[K] E, g ∈ orthogonalGroup f ↔
       conjEquiv psi g ∈ orthogonalGroup (determinantForm K) := by
     intro g

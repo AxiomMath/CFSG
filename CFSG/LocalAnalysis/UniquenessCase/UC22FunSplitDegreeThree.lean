@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.UniquenessCase.UC22FunSplitQuaternionWeights
 public import CFSG.LocalAnalysis.UniquenessCase.UC22FunSplitProjectiveLift
 public import CFSG.ClassicalInvolution.AschTight.Sec7L98H
 public import CFSG.GroupTheory.CoprimeActionSupport.NormalSubgroupSylowJoin
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -129,7 +130,7 @@ theorem false_of_odd_abelian_q8_in_projective_sl3
       have h' : q⁻¹ * (q * x * q⁻¹) * (q⁻¹)⁻¹ = x := by group
       rwa [h'] at h
   have hEinf : E ⊓ Q = ⊥ :=
-    CFSG.ClassicalInvolution.Disconnected.AschTight.Sec7.inf_eq_bot_of_odd_of_isPGroup
+    uc22p2214_inf_eq_bot_of_odd
       hEodd hQ2
   have hcardY : Nat.card Y = Nat.card Q * Nat.card E := by
     have h := CFSG.GroupTheory.CoprimeActionSupport.NormalSubgroupSylowJoin.card_sup_mul_card_inf

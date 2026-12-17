@@ -59,7 +59,7 @@ theorem isAltType_of_symCore {V K : Subgroup G} (hV : IsElemAbelian 2 V) {N : �
     obtain ⟨x, hx, hθx⟩ := hcov g hg
     exact ⟨x, hx, hθx⟩
   have hcommL : ∀ u : ↥(blockU K), iotaU hV hUV u ∈ commV L := fun u =>
-    commV_le_of_le hKL (iotaU_mem_commV hV hKN hshort hUV u)
+    GroupTheory.commV_mono_g7m hKL (iotaU_mem_commV hV hKN hshort hUV u)
   let ι : ↥(blockU K) →* ↥(commV L) := (iotaU hV hUV).codRestrict (commV L) hcommL
   have hU : (iotaU hV hUV).range ≤ commV L := by
     rintro _ ⟨u, rfl⟩

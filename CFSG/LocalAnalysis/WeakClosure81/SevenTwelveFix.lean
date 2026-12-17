@@ -59,7 +59,7 @@ theorem inf_ne_bot_of_inf_ne_bot_of_inf_conjSubgroup_eq_bot [Finite G]
     P ⊓ C ≠ ⊥ := by
   by_contra hPC
   have hAC : ∀ a ∈ A₁, ∀ c ∈ C, a * c = c * a := fun a ha c hc =>
-    hM a (mem_sup_left ha) c (mem_sup_right hc)
+    hM a (Subgroup.mem_sup_left ha) c (Subgroup.mem_sup_right hc)
   have hnorm : A₁ ≤ Subgroup.normalizer (C : Set G) := fun a ha =>
     centralizer_le_normalizer (C : Set G)
       (mem_centralizer_iff.2 fun c hc => (hAC a ha c hc).symm)
@@ -89,10 +89,10 @@ theorem inf_ne_bot_of_inf_ne_bot_of_inf_conjSubgroup_eq_bot [Finite G]
   have hyq : y * (x * c) * y⁻¹ = x' * c := by
     calc y * (x * c) * y⁻¹ = (y * x * y⁻¹) * (y * c * y⁻¹) := by group
       _ = x' * c := by rw [hx'def, hcy]; group
-  have hx'M : x' ∈ A₁ ⊔ C := (mem_normalizer_iff.1 hyM x).1 (mem_sup_left hx)
-  have hx'invM : x⁻¹ ∈ A₁ ⊔ C := mem_sup_left (A₁.inv_mem hx)
+  have hx'M : x' ∈ A₁ ⊔ C := (mem_normalizer_iff.1 hyM x).1 (Subgroup.mem_sup_left hx)
+  have hx'invM : x⁻¹ ∈ A₁ ⊔ C := Subgroup.mem_sup_left (A₁.inv_mem hx)
   have hcomm : (x⁻¹ * x') * c = c * (x⁻¹ * x') :=
-    hM (x⁻¹ * x') ((A₁ ⊔ C).mul_mem hx'invM hx'M) c (mem_sup_right hc)
+    hM (x⁻¹ * x') ((A₁ ⊔ C).mul_mem hx'invM hx'M) c (Subgroup.mem_sup_right hc)
   have hax' : a = x⁻¹ * x' := by
     have h1 : a = c⁻¹ * x⁻¹ * (x' * c) := by
       rw [haq, ← hxcq, hyq, mul_inv_rev]

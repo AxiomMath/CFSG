@@ -127,7 +127,7 @@ theorem minimalLocalFailurePairConfinement
     exact hgammaNe hh.symm
   have hlocal : InvolutionPointLocalEmbedding J s := by
     rw [← hn]
-    exact local_point_datum_right_conjugate h.local_datum (n : G)
+    exact ProperTwoGeneratedCore.LocalCriterionTripleSylow.local_embedding_right_conjugate h.local_datum (n : G)
   have hscentral : InvolutionPointCentralSylow s := by
     rw [← hn]
     exact minimalLocalFailure_central_sylow_right_conjugate h.central_sylow (n : G)
@@ -141,7 +141,7 @@ theorem minimalLocalFailurePairConfinement
       rw [right_conjugate_point_class_card H z (n : G)]
       rw [hn]
       exact hVmotion)
-  obtain ⟨t, ht⟩ := original_pair_flip_exists hlocal beta hbeta
+  obtain ⟨t, ht⟩ := localPointHull_pair_flip_nonempty hlocal beta hbeta
   have htclass : t ∈ involutionPointClass z := (pointClass_eq_of_mem hsclass) ▸ ht.1
   have hbaseImage : rebaseRightCoset H (n : G) (rightCosetMk J 1) = gamma := by
     rw [rebaseRightCoset_mk, mul_one]

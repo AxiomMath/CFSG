@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.StandardType.FS81.Defs
 public import CFSG.LocalAnalysis.StandardType.FS81.SpMatAlg
 public import CFSG.LocalAnalysis.StandardType.FS81.RootLineRigidAux
+import CFSG.Mathlib.GroupTheory.SpecificGroups.ZGroup
+import CFSG.Shared.Mathlib.GroupTheory.Nilpotent
 
 public section
 
@@ -193,7 +195,7 @@ theorem exists_spMat_of_wt_two {n : ℕ} (hn : 5 ≤ n)
         exact (hσ j).1 h0
     have hσ_bij : Function.Bijective σ := Finite.injective_iff_bijective.mp hσ_inj
     let σe : Equiv.Perm (Fin n) := Equiv.ofBijective σ hσ_bij
-    have hsign : IsSign s := fun j => eq_one_or_eq_neg_one_of_ne_zero (s j) (hσ j).1
+    have hsign : IsSign s := fun j => omm_sign_eq (s j) (hσ j).1
     have hM : M = spMat σe s := by
       ext i j
       have hcol : f j i = if i = σ j then s j else 0 := by

@@ -5,6 +5,7 @@ public import Mathlib.Algebra.Module.ZMod
 public import CFSG.CharacterTheory.SteinbergBYFieldFour
 public import Mathlib.Algebra.Field.ZMod
 public import Mathlib.FieldTheory.IsAlgClosed.AlgebraicClosure
+import CFSG.Mathlib.RepresentationTheory.Irreducible
 
 public section
 
@@ -223,3 +224,18 @@ theorem exists_binary_equiv {ι : Type} {d : ι → ℕ}
 end Descent
 
 end CFSG.Quasithin.B45Mat
+
+end
+
+namespace CFSG.Quasithin.B45Mat.M12
+open Matrix
+open Module
+
+public theorem mulAutMat_mulVec (n : ℕ) (f : MulAut (Multiplicative (Fin n → ZMod 2)))
+    (x : Fin n → ZMod 2) :
+    mulAutMat n f *ᵥ x = Multiplicative.toAdd (f (Multiplicative.ofAdd x)) := by
+  simp only [mulAutMat, MonoidHom.coe_mk, OneHom.coe_mk]
+  rw [LinearMap.toMatrix'_mulVec]
+  rfl
+
+end CFSG.Quasithin.B45Mat.M12

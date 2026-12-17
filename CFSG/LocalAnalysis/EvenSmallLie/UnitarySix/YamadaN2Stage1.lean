@@ -4,6 +4,8 @@ public import CFSG.LocalAnalysis.EvenSmallLie.UnitarySix.YamadaN2FlagCheck
 public import CFSG.LocalAnalysis.EvenSmallLie.UnitarySix.YamadaN2Blk
 public import CFSG.Adapters.ProjectiveSpecialLinear
 public import CFSG.LocalAnalysis.EvenSmallLie.UnitarySix.YamadaParD
+import CFSG.Mathlib.FieldTheory.Finite.Basic
+import Certificates.Kernel.UnitarySix.FlagW
 
 public section
 
@@ -58,36 +60,10 @@ theorem ext5M_add (C C' : Fin 5 → Mat8) : ext5M (C + C') = ext5M C + ext5M C' 
 theorem ext5M_smul (a : ZMod 2) (C : Fin 5 → Mat8) : ext5M (a • C) = a • ext5M C := by
   ext1 s; simp only [ext5M, Pi.smul_apply]; split_ifs <;> simp
 
-theorem toMat_transpose_mulVec8 (n m : ℕ) (A : Array ℕ) (e : Fin n → ZMod 2) :
-    (toMat n m A)ᵀ *ᵥ e = ∑ c : Fin n, e c • toVec m (A.getD c 0) := by
-  ext i
-  simp only [mulVec, dotProduct, transpose_apply, toMat_apply, Finset.sum_apply, Pi.smul_apply,
-    toVec, smul_eq_mul, mul_comm]
-
-theorem blocksOf_packBlks8 (k : ℕ) (f : ℕ → Array ℕ) :
-    blocksOf k (toVec (k * 64) (packBlks k f)) = fun s : Fin k => toMat 8 8 (f s) := by
-  rw [toVec_packBlks, blocksOf_vecOf]
-
-theorem blocksOf_add8 (k : ℕ) (y y' : Fin (k * 64) → ZMod 2) :
-    blocksOf k (y + y') = blocksOf k y + blocksOf k y' :=
-  (blocksEquiv k).map_add y y'
-
-theorem blocksOf_sum8 {ι : Type} (s : Finset ι) (k : ℕ) (y : ι → Fin (k * 64) → ZMod 2) :
-    blocksOf k (∑ c ∈ s, y c) = ∑ c ∈ s, blocksOf k (y c) :=
-  map_sum (blocksEquiv k) y s
-
-theorem blocksOf_smul8 (k : ℕ) (a : ZMod 2) (y : Fin (k * 64) → ZMod 2) :
-    blocksOf k (a • y) = a • blocksOf k y :=
-  (blocksEquiv k).map_smul a y
-
-theorem toMat_zero8' : toMat 8 8 zero8 = 0 := by
-  ext i j
-  fin_cases i <;> fin_cases j <;> rfl
-
 theorem toMat_msum2 (k mask : ℕ) (f : ℕ → Array ℕ) :
     toMat 8 8 (msum2 k mask f) = msum8 k mask fun m => toMat 8 8 (f m) := by
   induction k with
-  | zero => simp [msum2, msum8, toMat_zero8']
+  | zero => simp [msum2, msum8, CFSG.EvenSmallLie.UnitarySix.YamadaPar.toMat_zero8]
   | succ k ih =>
     rw [msum2, List.range_succ, List.foldl_append, List.foldl_cons, List.foldl_nil, msum8,
       Finset.sum_range_succ]
@@ -158,7 +134,7 @@ theorem dBlockM2_smul (a : ZMod 2) (C : ℕ → Mat8) (k : ℕ) :
 
 theorem toVec_dFb2 (v : ℕ) : toVec (20 * 64) (dFb2 v) = dF2 (toVec (5 * 64) v) := by
   rw [dFb2, toVec_packBlks]
-  simp only [dF2, LinearMap.comp_apply, LinearEquiv.coe_coe, blocksEquiv_symm_apply,
+  simp only [dF2, LinearMap.comp_apply, LinearEquiv.coe_toLinearMap, blocksEquiv_symm_apply,
     blocksEquiv_apply]
   congr 1
   ext1 k
@@ -169,13 +145,13 @@ theorem toVec_dFb2 (v : ℕ) : toVec (20 * 64) (dFb2 v) = dF2 (toVec (5 * 64) v)
 theorem dCheck2_cert :
     certCheckWith (5 * 64) 18 (20 * 64) (linBits (5 * 64) (20 * 64) dFb2) dCols2 dEcols2
       dQcols2 = true := by
-  have h := dCheck2W_eq_true
+  have h := CertificateChecks.KernelU6.dCheck2W_true
   rw [dCheck2W, Bool.and_eq_true] at h
   exact h.1
 
 theorem dCheck2_cand {z : ℕ} (hz : z < 4) :
     dFb2 (packBlks 5 fun s => candBlock z s) = dTarget2 := by
-  have h := dCheck2W_eq_true
+  have h := CertificateChecks.KernelU6.dCheck2W_true
   rw [dCheck2W, Bool.and_eq_true, List.all_eq_true] at h
   exact beq_iff_eq.mp (h.2 z (List.mem_range.mpr hz))
 
@@ -186,7 +162,7 @@ theorem dTarget2_vec : toVec (20 * 64) dTarget2 =
   ext1 k
   split_ifs
   · rfl
-  · exact toMat_zero8'
+  · exact CFSG.EvenSmallLie.UnitarySix.YamadaPar.toMat_zero8
 
 theorem exists_dCols2 {C : Fin 5 → Mat8}
     (hC : ∀ k : Fin 20, dLin2 C k = if (k : ℕ) < 4 then aM2 k else 0) :
@@ -194,14 +170,14 @@ theorem exists_dCols2 {C : Fin 5 → Mat8}
       ∑ c : Fin 18, e c • blocksOf 5 (toVec (5 * 64) (dCols2.getD c 0)) := by
   have h1 : dF2 (vecOf 5 C) = toVec (20 * 64) dTarget2 := by
     rw [dTarget2_vec]
-    simp only [dF2, LinearMap.comp_apply, LinearEquiv.coe_coe, blocksEquiv_apply, blocksOf_vecOf,
+    simp only [dF2, LinearMap.comp_apply, LinearEquiv.coe_toLinearMap, blocksEquiv_apply, blocksOf_vecOf,
       blocksEquiv_symm_apply]
     congr 1
     ext1 k
     exact hC k
   have h2 : dF2 (toVec (5 * 64) dY0b) = toVec (20 * 64) dTarget2 := by
     rw [← toVec_dFb2]
-    have := y0Check2_eq_true
+    have := CertificateChecks.Batch3701.y0Check2_eq_true_0
     rw [y0Check2, beq_iff_eq] at this
     rw [this]
   have h3 : toMat (20 * 64) (5 * 64) (linBits (5 * 64) (20 * 64) dFb2) *ᵥ
@@ -211,10 +187,10 @@ theorem exists_dCols2 {C : Fin 5 → Mat8}
     exact sub_self _
   obtain ⟨e, he⟩ := exists_eq_mulVec_of_certCheckWith dCheck2_cert h3
   refine ⟨e, ?_⟩
-  rw [sub_eq_iff_eq_add, toMat_transpose_mulVec8] at he
+  rw [sub_eq_iff_eq_add, CFSG.EvenSmallLie.UnitarySix.YamadaPar.toMat_transpose_mulVec] at he
   have := congrArg (blocksOf 5) he
-  rw [blocksOf_vecOf, blocksOf_add8, blocksOf_sum8] at this
-  simp only [blocksOf_smul8] at this
+  rw [blocksOf_vecOf, CFSG.EvenSmallLie.UnitarySix.YamadaPar.blocksOf_add, CFSG.EvenSmallLie.UnitarySix.YamadaPar.blocksOf_sum] at this
+  simp only [CFSG.EvenSmallLie.UnitarySix.YamadaPar.blocksOf_smul] at this
   rw [this, add_comm]
 
 @[expose] def aSpan2 : Submodule (ZMod 2) Mat8 :=
@@ -229,25 +205,25 @@ theorem dCols2_getD (c : Fin 18) :
 
 theorem block_dY0b (i : Fin 5) :
     blocksOf 5 (toVec (5 * 64) dY0b) i = toMat 8 8 (dY0Blocks2.getD i zero8) := by
-  rw [dY0b, ofBlocks2, blocksOf_packBlks8]
+  rw [dY0b, ofBlocks2, CFSG.EvenSmallLie.UnitarySix.YamadaPar.blocksOf_packBlks]
 
 theorem block_dDir2 (q : ℕ) (i : Fin 5) :
     blocksOf 5 (toVec (5 * 64) (dDir2 q)) i = toMat 8 8 ((dDirBlocks2 q).getD i zero8) := by
-  rw [dDir2, ofBlocks2, blocksOf_packBlks8]
+  rw [dDir2, ofBlocks2, CFSG.EvenSmallLie.UnitarySix.YamadaPar.blocksOf_packBlks]
 
 theorem block_dAmb2 (i' m : ℕ) (i : Fin 5) (hi : (i : ℕ) < 4) :
     blocksOf 5 (toVec (5 * 64) (dAmb2 i' m)) i = if (i : ℕ) = i' then aM2 m else 0 := by
-  rw [dAmb2, blocksOf_packBlks8]
+  rw [dAmb2, CFSG.EvenSmallLie.UnitarySix.YamadaPar.blocksOf_packBlks]
   simp only [hi, ite_true]
   split_ifs
   · rfl
-  · exact toMat_zero8'
+  · exact CFSG.EvenSmallLie.UnitarySix.YamadaPar.toMat_zero8
 
 theorem candM_eq (z i : ℕ) : candM z i = toMat 8 8 (dY0Blocks2.getD i zero8) +
     (if z.testBit 0 then toMat 8 8 ((dDirBlocks2 0).getD i zero8) else 0) +
     (if z.testBit 1 then toMat 8 8 ((dDirBlocks2 1).getD i zero8) else 0) := by
   rw [candM, candBlock, toMat_bxor, toMat_bxor]
-  congr 1 <;> [congr 1; skip] <;> split_ifs <;> first | rfl | exact toMat_zero8'
+  congr 1 <;> [congr 1; skip] <;> split_ifs <;> first | rfl | exact CFSG.EvenSmallLie.UnitarySix.YamadaPar.toMat_zero8
 
 theorem exists_candidate2 (φ : Fin 4 → Mat8)
     (lam : Fin 4 → Fin 4 → Fin 4 → ZMod 2)
@@ -330,7 +306,7 @@ theorem exists_candidate2 (φ : Fin 4 → Mat8)
     have hr : ∀ a b c e' : Mat8, a + (b + c) + e' + (a + b + c) =
         e' + ((a + a) + (b + b) + (c + c)) := by intros; abel
     rw [hr]
-    simp only [matN_add_self, add_zero]
+    simp only [mat_add_self, add_zero]
     exact hamb i
   rcases hcases (e 0) with h0 | h0 <;> rcases hcases (e 1) with h1 | h1
   · exact key 0 (by norm_num)

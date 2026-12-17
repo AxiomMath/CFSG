@@ -1,6 +1,7 @@
 module
 
 public import CFSG.RankThree.PartTwo.Sec8.HeringU38MSU
+import CFSG.Mathlib.Algebra.Group.End
 
 public section
 
@@ -76,10 +77,10 @@ theorem psu_syl {α β : MulAut (unitaryPSU h 3)} (hyps : U38Hyps (unitaryPSU h 
     (by obtain ⟨u, hu, h4, h2⟩ := hu4; exact ⟨u, mem_u38Fix.mp hu, h4, h2⟩) hβ1 h7
   set ψ : MulAut (unitaryPSU h 3) := psuConj h G with hψ
   have e1 : MulAut.congr (ψ⁻¹ : MulAut (unitaryPSU h 3)) α = psuField h σ := by
-    rw [congr_eq_mul, hα]
+    rw [mulAut_congr_eq, hα]
     group
   have e2 : MulAut.congr (ψ⁻¹ : MulAut (unitaryPSU h 3)) β = psuConj h D := by
-    rw [congr_eq_mul, hβ]
+    rw [mulAut_congr_eq, hβ]
     group
   apply syl_conclusion_congr (ψ⁻¹ : MulAut (unitaryPSU h 3))
   rw [e1, e2]
@@ -225,14 +226,14 @@ theorem psu_p3 {α β : MulAut (unitaryPSU h 3)} (hyps : U38Hyps (unitaryPSU h 3
     (by obtain ⟨u, hu, h4, h2⟩ := hu4; exact ⟨u, mem_u38Fix.mp hu, h4, h2⟩) hβ1 h7
   set ψ : MulAut (unitaryPSU h 3) := psuConj h G with hψ
   have e1 : MulAut.congr (ψ⁻¹ : MulAut (unitaryPSU h 3)) α = psuField h σ := by
-    rw [congr_eq_mul, hα]
+    rw [mulAut_congr_eq, hα]
     group
   have e2 : MulAut.congr (ψ⁻¹ : MulAut (unitaryPSU h 3)) β = psuConj h D := by
-    rw [congr_eq_mul, hβ]
+    rw [mulAut_congr_eq, hβ]
     group
   have hαx' : psuField h σ ((ψ⁻¹ : MulAut (unitaryPSU h 3)) x) =
       (ψ⁻¹ : MulAut (unitaryPSU h 3)) x := by
-    have h1 := congr_apply_e (ψ⁻¹ : MulAut (unitaryPSU h 3)) α x
+    have h1 := mulAut_congr_apply_apply (ψ⁻¹ : MulAut (unitaryPSU h 3)) α x
     rw [e1, hαx] at h1
     exact h1
   have hxK' := (mem_perfectResidual_congr (ψ⁻¹ : MulAut (unitaryPSU h 3)) β x).mpr hxK

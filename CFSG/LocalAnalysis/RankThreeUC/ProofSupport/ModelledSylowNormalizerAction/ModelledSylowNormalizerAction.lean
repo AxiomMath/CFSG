@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.RankThreeUC.Section6.IsFrobeniusKernelComplemen
 import all CFSG.LocalAnalysis.RankThreeUC.Section6.IsFrobeniusKernelComplement
 public import CFSG.LinearAlgebra.ProjectiveRootSpaces.SylowNormalizerIrreducible
 public import CFSG.GroupTheory.ABGLocalTools.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -15,38 +16,6 @@ theorem isIrreducibleUnder_mono {G : Type} [Group G] [Finite G] {L L' X : Subgro
     (h : CFSG.LocalAnalysis.RankThreeUC.Section6.IsIrreducibleUnder L X) (hL : L ≤ L') :
     CFSG.LocalAnalysis.RankThreeUC.Section6.IsIrreducibleUnder L' X :=
   ⟨h.1, fun W hW hN => h.2 W hW (hL.trans hN)⟩
-
-theorem mem_normalizer_map_iff {H K : Type} [Group H] [Group K] (e : H ≃* K) (Y : Subgroup H)
-    (y : K) :
-    y ∈ Subgroup.normalizer ((Y.map e.toMonoidHom : Subgroup K) : Set K) ↔
-      e.symm y ∈ Subgroup.normalizer (Y : Set H) := by
-  rw [Subgroup.mem_normalizer_iff, Subgroup.mem_normalizer_iff]
-  constructor
-  · intro h g
-    have := h (e g)
-    simpa only [Subgroup.mem_map_equiv, map_mul, map_inv, MulEquiv.symm_apply_apply] using this
-  · intro h k
-    have := h (e.symm k)
-    simpa only [Subgroup.mem_map_equiv, map_mul, map_inv] using this
-
-theorem mem_normalizer_subgroupOf_iff {G : Type} [Group G] {H X : Subgroup G} (hXH : X ≤ H)
-    (x : H) :
-    x ∈ Subgroup.normalizer ((X.subgroupOf H : Subgroup H) : Set H) ↔
-      (x : G) ∈ Subgroup.normalizer (X : Set G) := by
-  rw [Subgroup.mem_normalizer_iff, Subgroup.mem_normalizer_iff]
-  constructor
-  · intro h g
-    constructor
-    · intro hg
-      exact (h ⟨g, hXH hg⟩).mp hg
-    · intro hg
-      have hgH : g ∈ H := by
-        have : (x : G)⁻¹ * ((x : G) * g * (x : G)⁻¹) * (x : G) ∈ H :=
-          H.mul_mem (H.mul_mem (H.inv_mem x.2) (hXH hg)) x.2
-        simpa [mul_assoc] using this
-      exact (h ⟨g, hgH⟩).mpr hg
-  · intro h g
-    exact h g
 
 theorem isIrreducibleUnder_inf_normalizer_of_equiv {G K : Type} [Group G] [Finite G] [Group K]
     [Finite K]
@@ -76,9 +45,9 @@ theorem isIrreducibleUnder_inf_normalizer_of_equiv {G K : Type} [Group G] [Finit
     have hN' : Subgroup.normalizer (((X.subgroupOf H).map e.toMonoidHom : Subgroup K) : Set K) ≤
         Subgroup.normalizer (((W.subgroupOf H).map e.toMonoidHom : Subgroup K) : Set K) := by
       intro y hy
-      rw [mem_normalizer_map_iff] at hy ⊢
-      rw [mem_normalizer_subgroupOf_iff hXH] at hy
-      rw [mem_normalizer_subgroupOf_iff hWH]
+      rw [mem_normalizer_map_mulEquiv_cs5] at hy ⊢
+      rw [kg7One_mem_normalizer_iff hXH] at hy
+      rw [kg7One_mem_normalizer_iff hWH]
       exact hN ⟨(e.symm y).2, hy⟩
     rcases hirr _ (Subgroup.map_mono hle) hN' with h0 | h0
     · left

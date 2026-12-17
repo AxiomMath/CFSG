@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentClassification.GSThmB83S2Conj
+import CFSG.Mathlib.GroupTheory.Index
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -113,7 +115,7 @@ theorem not_two_dvd_ker_piL : ¬ 2 ∣ Nat.card d.piL.ker := by
   rw [QuotientGroup.ker_mk']
   exact (Nat.Prime.coprime_iff_not_dvd Nat.prime_two).mp pPrimeCore_coprime_card
 
-theorem sigL_isPGroup : IsPGroup 2 (zpowers d.sigL) := isPGroup_zpowers_of_mul_self d.sigL_mul_self
+theorem sigL_isPGroup : IsPGroup 2 (zpowers d.sigL) := isPGroup_two_zpowers_of_mul_self d.sigL_mul_self
 
 theorem fix_sigL : Eight.fixSubgroup d.sigL = d.CLa.subgroupOf d.L := by
   ext l
@@ -206,7 +208,7 @@ theorem Rb_pow (hCF1 : CFSec8Simple) (hCF2 : CFSec8InnerCentralizer) :
 theorem relIndex_Rb_le :
     d.Rb.relIndex (layerIn (Eight.fixSubgroup d.alphaL)) ≤ Nat.card d.psiT := by
   rw [d.E_eq]
-  refine (Eight.relIndex_map_le d.piL (d.RX.subgroupOf d.L) (d.TX.subgroupOf d.L)).trans
+  refine (relIndex_map_le d.piL (d.RX.subgroupOf d.L) (d.TX.subgroupOf d.L)).trans
     (le_of_eq ?_)
   rw [relIndex_subgroupOf d.TX_le_L, S2Data.RX, inf_comm, inf_relIndex_right,
     ← relIndex_subgroupOf d.TX_le_Ca, ← H.ker_sigmaA, relIndex_ker]

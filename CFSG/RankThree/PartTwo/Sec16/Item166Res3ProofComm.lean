@@ -11,6 +11,7 @@ public import CFSG.LocalAnalysis.RankTwoShapes.UnitaryFour.Bridge
 public import CFSG.Monster.B.TwoA.Census.PermClasses
 public import CFSG.RankThree.PartTwo.KFacts.AutPSU
 public import CFSG.RankThree.PartTwo.Sec4.Statements
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
 
 public section
 
@@ -92,7 +93,7 @@ theorem ks167OutComm :
     rw [← hy, MulAut.conj_apply] at h1
     calc d * y = y * d * y⁻¹ * y := by rw [h1]
       _ = y * d := by group
-  have h3 := kS169HessCent X n (by omega) hiso (ProofKSL3Two.not_two_pow_mod_nine hn3) D hD hD9
+  have h3 := kS169HessCent X n (by omega) hiso (not_two_pow_mod_nine hn3) D hD hD9
   obtain ⟨a, ha⟩ := h3 ⟨y, hyC⟩
   have hya : y ^ 3 ^ a = 1 := by
     have := congrArg Subtype.val ha

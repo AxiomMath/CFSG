@@ -27,13 +27,7 @@ theorem sixK_k4b_exists_max {Q : Type} [Group Q] [Finite Q] (P : Subgroup Q → 
 
 omit [Finite G] [IsSimpleGroup G] [Finite K] in
 theorem sixK_k4b_aux_U_le_A : U φ i ≤ A φ i.swap :=
-  pull_mono φ (le_trans (FullCenter.rootU_le_center i) (FullCenter.center_le_rootA i.swap))
-
-omit [Finite G] [IsSimpleGroup G] [Finite K] in
-theorem sixK_k4b_aux_U_le_Mhat (hH : SixHConclusion φ t i) : U φ i ≤ Mhat φ t i i := by
-  rw [← hH.center_Mhat_i]
-  rintro _ ⟨c, -, rfl⟩
-  exact c.2
+  pull_mono φ (le_trans (OneAxisRadical.rootU_le_center i) (FullCenter.center_le_rootA i.swap))
 
 omit [Finite G] [IsSimpleGroup G] [Finite K] in
 theorem sixK_k4b_aux_U_le_Kc : U φ i ≤ Kc φ t i.swap :=
@@ -86,7 +80,7 @@ theorem sixK_k4b (hH : SixHConclusion φ t i) : K4bConcl φ t i := by
     have h1 := QuotientGroup.eq.mp hzq
     have h3 : (z : G)⁻¹ * x ∈ U φ i := by simpa using Subgroup.mem_subgroupOf.mp h1
     have hz' : (z : G) ∈ Mhat φ t i i := Subgroup.mem_subgroupOf.mp hz
-    have hmul := mul_mem hz' (sixK_k4b_aux_U_le_Mhat hH h3)
+    have hmul := mul_mem hz' (sixK_k2_aux_U_le_Mhat hH h3)
     left
     rwa [mul_inv_cancel_left] at hmul
   · rw [hMY] at hqmem

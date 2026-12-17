@@ -2,6 +2,7 @@ module
 
 public import CFSG.ClassicalInvolution.Balance.FrameIndex.RootFamily
 public import CFSG.ClassicalInvolution.Generic.Frame
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -45,10 +46,6 @@ theorem axisChar_cases (E K : Subgroup G) (e : G) : axisChar E K e = 0 ∨ axisC
   by_cases h : e ∈ axisSub E K
   · exact Or.inl (axisChar_of_mem h)
   · exact Or.inr (axisChar_of_not_mem h)
-
-private theorem zmod2_cases (x : ZMod 2) : x = 0 ∨ x = 1 := by
-  revert x
-  decide
 
 theorem pairingAdj_iff {E K L : Subgroup G} {z : G} (hz : IsUniqueInvolution L z) :
     PairingAdj E K L ↔ z ∉ axisSub E K := by

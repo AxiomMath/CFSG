@@ -152,7 +152,7 @@ variable {X : Type} [Group X] [Finite X]
 theorem layerExcludesQ8_l5 (hF : TwoSubgroupsFourGenerated X) {p f : ℕ} (hp : p.Prime)
     (hp2 : p ≠ 2) (h5 : 5 ≤ p ^ f) (hm : LieModel X .PSL 5 p f) (t : X) (ht : orderOf t = 2) :
     LayerExcludesQ8 X t := by
-  obtain ⟨-, K, _, _, hK, ⟨e⟩⟩ := Q5L5U5.statedClassicalModel_of_lieModel_psl hm
+  obtain ⟨-, K, _, _, hK, ⟨e⟩⟩ := GH74.Generic.BProg.B2.T4.T4OutCore.stated_PSL hm
   have hodd : Odd (Nat.card K) := by rw [hK]; exact (hp.odd_of_ne_two hp2).pow
   let θ : SL(5, K) →* X := e.symm.toMonoidHom.comp
     ((projectiveSpecialLinearGroupEquivStatedProj 5 K).toMonoidHom.comp

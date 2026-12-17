@@ -206,7 +206,7 @@ theorem exceptional_Lang_connected_twisted_orbit_surjectivity [IsAlgClosed k]
     ∃ h : WithConv (A →ₐ[k] k), x = h⁻¹ * pointMap σ h := by
   classical
   have hopen : ∀ x : WithConv (A →ₐ[k] k), ∃ U : Set (PrimeSpectrum A), IsOpen U ∧
-      ∀ y : A →ₐ[k] k, (⟨RingHom.ker y, RingHom.ker_isPrime y⟩ : PrimeSpectrum A) ∈ U ↔
+      ∀ y : A →ₐ[k] k, (⟨RingHom.ker y.toRingHom, RingHom.ker_isPrime _⟩ : PrimeSpectrum A) ∈ U ↔
         ∃ h : WithConv (A →ₐ[k] k), toConv y = h * x * (pointMap σ h)⁻¹ := by
     intro x
     obtain ⟨-, -, U, hU, hUeq⟩ := (exceptional_Lang_smooth_tangent_isomorphism_open
@@ -219,7 +219,8 @@ theorem exceptional_Lang_connected_twisted_orbit_surjectivity [IsAlgClosed k]
   choose U hUo hU using hopen
   set Q : WithConv (A →ₐ[k] k) → Prop := fun y => ∃ h, y = h⁻¹ * pointMap σ h with hQ
   have hU1 : ∀ y : A →ₐ[k] k,
-      (⟨RingHom.ker y, RingHom.ker_isPrime y⟩ : PrimeSpectrum A) ∈ U 1 ↔ Q (toConv y) := by
+      (⟨RingHom.ker y.toRingHom, RingHom.ker_isPrime _⟩ : PrimeSpectrum A) ∈ U 1 ↔
+        Q (toConv y) := by
     intro y
     rw [hU]
     constructor
@@ -230,7 +231,8 @@ theorem exceptional_Lang_connected_twisted_orbit_surjectivity [IsAlgClosed k]
       refine ⟨h⁻¹, ?_⟩
       rw [hh, map_inv, inv_inv, mul_one]
   have hsep : ∀ (x' : WithConv (A →ₐ[k] k)) (y : A →ₐ[k] k), ¬ Q x' →
-      (⟨RingHom.ker y, RingHom.ker_isPrime y⟩ : PrimeSpectrum A) ∈ U x' → ¬ Q (toConv y) := by
+      (⟨RingHom.ker y.toRingHom, RingHom.ker_isPrime _⟩ : PrimeSpectrum A) ∈ U x' →
+        ¬ Q (toConv y) := by
     intro x' y hx' hy hQy
     obtain ⟨h, hh⟩ := (hU x' y).1 hy
     obtain ⟨g, hg⟩ := hQy
@@ -240,19 +242,20 @@ theorem exceptional_Lang_connected_twisted_orbit_surjectivity [IsAlgClosed k]
     calc x' = h⁻¹ * (h * x' * (pointMap σ h)⁻¹) * pointMap σ h := by group
       _ = (g * h)⁻¹ * (pointMap σ g * pointMap σ h) := by rw [← hh, hg]; group
   have hself : ∀ y : A →ₐ[k] k,
-      (⟨RingHom.ker y, RingHom.ker_isPrime y⟩ : PrimeSpectrum A) ∈ U (toConv y) :=
+      (⟨RingHom.ker y.toRingHom, RingHom.ker_isPrime _⟩ : PrimeSpectrum A) ∈ U (toConv y) :=
     fun y => (hU (toConv y) y).2 ⟨1, by rw [map_one, inv_one, one_mul, mul_one]⟩
   set W : Set (PrimeSpectrum A) := ⋃ (x' : WithConv (A →ₐ[k] k)) (_ : ¬ Q x'), U x' with hW
   have hWo : IsOpen W := isOpen_iUnion fun x' => isOpen_iUnion fun _ => hUo x'
   have hmemW : ∀ y : A →ₐ[k] k,
-      (⟨RingHom.ker y, RingHom.ker_isPrime y⟩ : PrimeSpectrum A) ∈ W → ¬ Q (toConv y) := by
+      (⟨RingHom.ker y.toRingHom, RingHom.ker_isPrime _⟩ : PrimeSpectrum A) ∈ W →
+        ¬ Q (toConv y) := by
     intro y hy
     obtain ⟨x', hx', hyx'⟩ := Set.mem_iUnion₂.1 hy
     exact hsep x' y hx' hyx'
   have hdisj : U 1 ∩ W = ∅ := by
     by_contra hne
     obtain ⟨y, hy⟩ := exists_algHom_mem_of_isLocallyClosed k A ((hUo 1).inter hWo).isLocallyClosed
-      (Set.nonempty_iff_ne_empty.2 hne)
+      (Set.ne_empty_iff_nonempty.1 hne)
     exact hmemW y hy.2 ((hU1 y).1 hy.1)
   have hcover : U 1 ∪ W = Set.univ := by
     by_contra hne
@@ -276,14 +279,15 @@ theorem exceptional_Lang_connected_twisted_orbit_surjectivity [IsAlgClosed k]
       exact hpW
   have hclopen : IsClopen (U 1) := ⟨by rw [← isOpen_compl_iff, hcompl]; exact hWo, hUo 1⟩
   by_contra hx
-  have hxW : (⟨RingHom.ker x.ofConv, RingHom.ker_isPrime _⟩ : PrimeSpectrum A) ∈ W :=
+  have hxW : (⟨RingHom.ker x.ofConv.toRingHom, RingHom.ker_isPrime _⟩ : PrimeSpectrum A) ∈ W :=
     Set.mem_iUnion₂.2 ⟨x, hx, by simpa only [toConv_ofConv] using hself x.ofConv⟩
   rcases isClopen_iff.1 hclopen with h | h
-  · have h1 : (⟨RingHom.ker (1 : WithConv (A →ₐ[k] k)).ofConv, RingHom.ker_isPrime _⟩ :
-        PrimeSpectrum A) ∈ U 1 := (hU1 _).2 ⟨1, by rw [toConv_ofConv, map_one, inv_one, one_mul]⟩
+  · have h1 : (⟨RingHom.ker (1 : WithConv (A →ₐ[k] k)).ofConv.toRingHom,
+        RingHom.ker_isPrime _⟩ : PrimeSpectrum A) ∈ U 1 := (hU1 _).2 ⟨1, by rw [toConv_ofConv, map_one, inv_one, one_mul]⟩
     rw [h] at h1
     exact h1
-  · have hx1 : (⟨RingHom.ker x.ofConv, RingHom.ker_isPrime _⟩ : PrimeSpectrum A) ∈ U 1 ∩ W :=
+  · have hx1 :
+        (⟨RingHom.ker x.ofConv.toRingHom, RingHom.ker_isPrime _⟩ : PrimeSpectrum A) ∈ U 1 ∩ W :=
       ⟨h ▸ Set.mem_univ _, hxW⟩
     rw [hdisj] at hx1
     exact hx1

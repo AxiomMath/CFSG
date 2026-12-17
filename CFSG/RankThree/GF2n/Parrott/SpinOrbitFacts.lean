@@ -93,10 +93,6 @@ theorem sixteen_le_ncard_rangeRho_utA : 16 ≤ (rangeRho (uA * tA)).ncard := by
   exact this
 
 
-private theorem mem_conjOrbit' {N : List P45} {g x : P45} :
-    x ∈ conjOrbit N g ↔ ∃ c ∈ N, c * g * c⁻¹ = x := by
-  simp [conjOrbit, tab_eq, List.mem_dedup, List.mem_map]
-
 private theorem sOrbitCheck_length {N : List P45} (h : sOrbitCheck N = true) :
     (conjOrbit N t).length = 5 := by
   simp only [sOrbitCheck, Bool.and_eq_true, decide_eq_true_eq, List.all_eq_true,
@@ -110,7 +106,7 @@ theorem ncard_normalizer_orbit_tA :
   have hot : ∀ x : A45, (x : P45) ∈ conjOrbit (NSlist ()) t ↔
       ∃ c ∈ Subgroup.normalizer (sQA45 : Set A45), c * tA * c⁻¹ = x := by
     intro x
-    rw [mem_conjOrbit']
+    rw [mem_conjOrbit]
     constructor
     · rintro ⟨c, hc, hcx⟩
       have hcA : c ∈ QA45.originalSubgroup :=
@@ -121,7 +117,7 @@ theorem ncard_normalizer_orbit_tA :
       exact ⟨c, (mem_NSlist_iff c).2 hc, by simp⟩
   have hotA : ∀ b ∈ conjOrbit (NSlist ()) t, b ∈ QA45.originalSubgroup := by
     intro b hb
-    obtain ⟨c, hc, rfl⟩ := mem_conjOrbit'.1 hb
+    obtain ⟨c, hc, rfl⟩ := mem_conjOrbit.1 hb
     have hcA : c ∈ QA45.originalSubgroup :=
       (mem_elemsT QA45 QA45_ok c).1 (List.mem_filter.1 hc).1
     exact QA45.originalSubgroup.mul_mem (QA45.originalSubgroup.mul_mem hcA t_mem_A)

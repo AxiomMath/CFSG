@@ -1,6 +1,11 @@
 module
 
 public import CFSG.Quasithin.H13.NQS13410N
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Pointwise
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Cyclic.Subgroup
 
 public section
 
@@ -18,7 +23,7 @@ theorem card_le_two_mul_of {H X : Subgroup G}
   by_cases hX : X ≤ H
   · have := Subgroup.card_le_of_le hX
     omega
-  obtain ⟨a₀, ha₀X, ha₀H⟩ := IsConcreteLE.not_le_iff_exists.1 hX
+  obtain ⟨a₀, ha₀X, ha₀H⟩ := not_le_iff_exists_mem_notMem.1 hX
   let f : ↥X → ↥H × Bool := fun x =>
     if hx : (x : G) ∈ H then (⟨x, hx⟩, false) else (⟨a₀⁻¹ * x, h x x.2 a₀ ha₀X hx ha₀H⟩, true)
   have hf : Function.Injective f := by
@@ -33,13 +38,13 @@ theorem card_le_two_mul_of {H X : Subgroup G}
 
 theorem card_sup_eq_mul {N B : Subgroup G} (hinf : N ⊓ B = ⊥) (hBN : B ≤ normalizer (N : Set G)) :
     Nat.card ↥(N ⊔ B) = Nat.card ↥N * Nat.card ↥B := by
-  refine le_antisymm ?_ (card_mul_le_card_sup hinf)
+  refine le_antisymm ?_ (sa_card_mul_le_sup hinf)
   rw [← Nat.card_prod]
   refine Nat.card_le_card_of_surjective
-    (fun ab : ↥N × ↥B => (⟨ab.1 * ab.2, mul_mem (mem_sup_left ab.1.2)
-      (mem_sup_right ab.2.2)⟩ : ↥(N ⊔ B))) ?_
+    (fun ab : ↥N × ↥B => (⟨ab.1 * ab.2, mul_mem (Subgroup.mem_sup_left ab.1.2)
+      (Subgroup.mem_sup_right ab.2.2)⟩ : ↥(N ⊔ B))) ?_
   rintro ⟨x, hx⟩
-  obtain ⟨a, ha, b, hb, rfl⟩ := Vol2.Ch11.SecC.mem_sup_of_le_normalizer hBN hx
+  obtain ⟨a, ha, b, hb, rfl⟩ := SBd8.mem_sup_of_le_normalizer hBN hx
   exact ⟨(⟨a, ha⟩, ⟨b, hb⟩), rfl⟩
 
 theorem exists_compl_copy {K U W I₀ I₁ : Subgroup G} (C : L3Coords K U) [IsMulCommutative ↥W]
@@ -56,7 +61,7 @@ theorem exists_compl_copy {K U W I₀ I₁ : Subgroup G} (C : L3Coords K U) [IsM
   have hcomm : ∀ a ∈ W, ∀ b ∈ W, a * b = b * a := fun a ha b hb =>
     congrArg Subtype.val (mul_comm (⟨a, ha⟩ : ↥W) ⟨b, hb⟩)
   have hnorm : ∀ {A B : Subgroup G}, A ≤ W → B ≤ W → B ≤ normalizer (A : Set G) :=
-    fun {A B} hA hB => A5.le_normalizer_of_forall_conj_mem fun b hb a ha => by
+    fun {A B} hA hB => CFSG.le_normalizer_of_conj fun b hb a ha => by
       rw [hcomm b (hB hb) a (hA ha), mul_inv_cancel_right]
       exact ha
   have hI18 : Nat.card ↥I₁ = 8 := by rw [← Nat.card_congr φ₀.toEquiv, hI8]
@@ -77,7 +82,7 @@ theorem exists_compl_copy {K U W I₀ I₁ : Subgroup G} (C : L3Coords K U) [IsM
         rw [card_sup_eq_mul h₀ (hnorm hUW hI₀W), hU8, hI8, hW64]
       have hdec : ∀ u : ↥U, ∃ a : ↥I₀, ∃ b : ↥I₁, (u : G) = a * b := by
         intro u
-        obtain ⟨a, ha, b, hb, hab⟩ := Vol2.Ch11.SecC.mem_sup_of_le_normalizer
+        obtain ⟨a, ha, b, hb, hab⟩ := SBd8.mem_sup_of_le_normalizer
           (hnorm hI₀W hI₁W) (hsup.symm ▸ hUW u.2 : (u : G) ∈ I₀ ⊔ I₁)
         exact ⟨⟨a, ha⟩, ⟨b, hb⟩, hab⟩
       choose π₀ π₁ hπ using hdec
@@ -175,8 +180,8 @@ theorem relIndex_mul_card_le_thirtytwo (C : L3Coords K U) (hUI : U ⊓ I = ⊥)
   classical
   set W := U ⊔ I with hWdef
   have hIU : I ≤ normalizer (U : Set G) :=
-    A5.le_normalizer_of_forall_conj_mem fun i hi u hu => by
-      rw [hcomm i (mem_sup_right hi) u (mem_sup_left hu), mul_inv_cancel_right]
+    CFSG.le_normalizer_of_conj fun i hi u hu => by
+      rw [hcomm i (Subgroup.mem_sup_right hi) u (Subgroup.mem_sup_left hu), mul_inv_cancel_right]
       exact hu
   have hUW : U ≤ W := le_sup_left
   have hCWU : centralizer (W : Set G) ≤ centralizer (U : Set G) := centralizer_le hUW
@@ -217,7 +222,7 @@ theorem relIndex_mul_card_le_thirtytwo (C : L3Coords K U) (hUI : U ⊓ I = ⊥)
     (A ⊓ centralizer (U : Set G)) A (inf_le_inf_left _ hCWU) inf_le_left
   have hdec : ∀ w ∈ W, ∃ x ∈ U, ∃ y : ↥U, w = x * φ y := by
     intro w hw
-    obtain ⟨x, hx, i, hi, rfl⟩ := Vol2.Ch11.SecC.mem_sup_of_le_normalizer hIU hw
+    obtain ⟨x, hx, i, hi, rfl⟩ := SBd8.mem_sup_of_le_normalizer hIU hw
     exact ⟨x, hx, φ.symm ⟨i, hi⟩, by rw [MulEquiv.apply_symm_apply]⟩
   have huniq : ∀ {x x' : G} {y y' : ↥U}, x ∈ U → x' ∈ U → x * (φ y : G) = x' * φ y' →
       x = x' ∧ y = y' := by
@@ -268,8 +273,8 @@ theorem relIndex_mul_card_le_thirtytwo (C : L3Coords K U) (hUI : U ⊓ I = ⊥)
         have h2 : a * (y : G) * a⁻¹ = y := congrArg Subtype.val hy'
         calc a * (y : G) = a * y * a⁻¹ * a := by group
           _ = y * a := by rw [h2]
-      exact mul_mem (mem_sup_left hx)
-        (mem_sup_right ⟨y, mem_subgroupOf.2 (mem_inf.2 ⟨y.2, hyA⟩), rfl⟩)
+      exact mul_mem (Subgroup.mem_sup_left hx)
+        (Subgroup.mem_sup_right ⟨y, mem_subgroupOf.2 (mem_inf.2 ⟨y.2, hyA⟩), rfl⟩)
     have hIAU : IA ≤ normalizer (U : Set G) := hIAI.trans hIU
     have hcardIA : Nat.card ↥IA ≤ Nat.card ↥(U ⊓ centralizer (A : Set G)) := by
       have hinj : Function.Injective (I.subtype.comp φ.toMonoidHom) :=
@@ -305,7 +310,7 @@ theorem relIndex_mul_card_le_thirtytwo (C : L3Coords K U) (hUI : U ⊓ I = ⊥)
             Nat.card ↥(U ⊓ centralizer (A : Set G)) := by ring
       _ ≤ 8 * 4 := Nat.mul_le_mul (hb hAU') hC4
   ·
-    obtain ⟨a₀, ha₀, ha₀W⟩ := IsConcreteLE.not_le_iff_exists.1 hβ
+    obtain ⟨a₀, ha₀, ha₀W⟩ := not_le_iff_exists_mem_notMem.1 hβ
     obtain ⟨ha₀A, ha₀U⟩ := mem_inf.1 ha₀
     have htype1 : ∀ a ∈ A, a ∈ centralizer (U : Set G) → a ∉ centralizer (W : Set G) →
         ∀ u : ↥U, a * (φ u : G) * a⁻¹ = u * φ u := by
@@ -398,12 +403,12 @@ theorem sixteen_le_relIndex_centralizer (hUI : U ⊓ I = ⊥)
     16 ≤ (centralizer ({y} : Set G)).relIndex (U ⊔ I) := by
   set W := U ⊔ I with hWdef
   have hIU : I ≤ normalizer (U : Set G) :=
-    A5.le_normalizer_of_forall_conj_mem fun i hi u hu => by
-      rw [hcomm i (mem_sup_right hi) u (mem_sup_left hu), mul_inv_cancel_right]
+    CFSG.le_normalizer_of_conj fun i hi u hu => by
+      rw [hcomm i (Subgroup.mem_sup_right hi) u (Subgroup.mem_sup_left hu), mul_inv_cancel_right]
       exact hu
   have hWU : W ≤ normalizer (U : Set G) :=
-    A5.le_normalizer_of_forall_conj_mem fun w hw u hu => by
-      rw [hcomm w hw u (mem_sup_left hu), mul_inv_cancel_right]
+    CFSG.le_normalizer_of_conj fun w hw u hu => by
+      rw [hcomm w hw u (Subgroup.mem_sup_left hu), mul_inv_cancel_right]
       exact hu
   have hyN₀ : y ∈ normalizer (U : Set G) := hKU hyK
   have hyN₁ : y ∈ normalizer (I : Set G) := hKI hyK
@@ -417,8 +422,8 @@ theorem sixteen_le_relIndex_centralizer (hUI : U ⊓ I = ⊥)
     have h3 : W ≤ U ⊔ (W ⊓ centralizer ({y} : Set G)) := relIndex_eq_one.mp h2
     have hyI : ∀ b ∈ I, y * b * y⁻¹ = b := by
       intro b hb
-      obtain ⟨a, ha, c, hc, hac⟩ := Vol2.Ch11.SecC.mem_sup_of_le_normalizer
-        (inf_le_left.trans hWU) (h3 (mem_sup_right hb))
+      obtain ⟨a, ha, c, hc, hac⟩ := SBd8.mem_sup_of_le_normalizer
+        (inf_le_left.trans hWU) (h3 (Subgroup.mem_sup_right hb))
       have hcy : c * y = y * c := mem_centralizer_singleton_iff.mp (mem_inf.1 hc).2
       have hcy' : c * y⁻¹ = y⁻¹ * c := by
         calc c * y⁻¹ = y⁻¹ * (y * c) * y⁻¹ := by group

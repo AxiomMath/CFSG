@@ -4,6 +4,9 @@ public import CFSG.LocalAnalysis.EvenSporadicStandard.Induction.Rows.SOInputs
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Induction.Rows.SuzCoverRank
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Induction.Rows.OddExt
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Induction.Rows.SuzONHyp31
+import CFSG.Mathlib.GroupTheory.IsSubnormal
+import CFSG.Mathlib.GroupTheory.IsPerfect
+import CFSG.Shared.Milestones.OO_odd_order_solvable
 
 public section
 
@@ -19,11 +22,11 @@ section SuzD
 
 theorem suzD_quasisimple : CFSG.IsQuasisimple ↥suzD :=
   (CFSG.Foundations.SteinbergCA.quasisimple_iff _).2.2.1.2
-    (isQuasisimple_of_simple suzD_simple suzD_noncomm)
+    (HardMathSupport.Solomon.LocalBalance.Lemma43Rest.b1_isQuasisimple_of_simple suzD_simple suzD_noncomm)
 
 theorem suzD_center_eq_bot : center ↥suzD = ⊥ := by
   have := suzD_simple
-  exact center_eq_bot_of_isSimpleGroup_nonabelian suzD_noncomm
+  exact center_eq_bot_of_nonabelian suzD_noncomm
 
 theorem suzD_oddCore_eq_bot : CFSG.oddCore ↥suzD = ⊥ :=
   le_bot_iff.1 (suzD_center_eq_bot ▸ oddCore_le_center suzD_quasisimple)
@@ -40,7 +43,7 @@ theorem isKSuz_cq_equiv {X : Type} [Group X] (hX : IsKSuz X) :
 theorem lieModel_cq_of_isKSuz (hb : LieModel ↥suzD .PSL 3 2 2) {X : Type} [Group X]
     (hX : IsKSuz X) : LieModel (X ⧸ center X) .PSL 3 2 2 := by
   obtain ⟨e⟩ := isKSuz_cq_equiv hX
-  exact CFSG.LieType.CurtisTits.lieModel_of_mulEquiv e.symm hb
+  exact LieModel.of_mulEquiv e.symm hb
 
 theorem odd_center_of_isKSuz_quot {K₁ : Type} [Group K₁] [Finite K₁]
     (hq : CFSG.IsQuasisimple K₁) (hK : IsKSuz (K₁ ⧸ CFSG.oddCore K₁)) :
@@ -55,7 +58,7 @@ theorem odd_center_of_isKSuz_quot {K₁ : Type} [Group K₁] [Finite K₁]
   have hZ : Nat.card (center ↥suzD) = 1 := by rw [suzD_center_eq_bot]; exact Subgroup.card_bot
   rw [QuotientGroup.ker_mk'] at h1
   rw [h1, h2, hZ, mul_one]
-  exact (odd_card_oddCore' K₁).mul hπo
+  exact (ClassicalInvolution.QuaternionStructure.odd_natCard_oddCore K₁).mul hπo
 
 theorem cq_equiv_of_isKSuz_quot {K₁ : Type} [Group K₁] [Finite K₁]
     (hq : CFSG.IsQuasisimple K₁) (hK : IsKSuz (K₁ ⧸ CFSG.oddCore K₁)) :

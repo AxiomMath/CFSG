@@ -40,7 +40,7 @@ theorem sec7_comm_mem_Q_of_perp [(Q.subgroupOf M).Normal] (h34 : Stroth34Stateme
       rw [← QuotientGroup.mk_mul]
       refine (QuotientGroup.eq_one_iff _).mpr (Subgroup.mem_subgroupOf.mpr ?_)
       simpa [pow_two] using hy2
-    rw [← act_mul_apply ρ, h1, map_one]
+    rw [← toAdd_mul_apply ρ, h1, map_one]
     rfl
   have hcomm_pi : ∀ (y : G) (hyM : y ∈ M) (x : G), x ∈ Q →
       M₀.π ⁅y, x⁆ = (ρ (QuotientGroup.mk (⟨y, hyM⟩ : ↥M))).toAdd (M₀.π x) - M₀.π x := by
@@ -95,7 +95,7 @@ theorem sec7_comm_mem_Q_of_perp [(Q.subgroupOf M).Normal] (h34 : Stroth34Stateme
     rw [hT2, map_add, hA₁, hT1, map_add, hA₂, hT2]
     abel
   have hmk : ζ₁ * ζ₂ = ζ₂ * ζ₁ := hinj _ _ fun e => by
-    rw [act_mul_apply ρ, act_mul_apply ρ]
+    rw [toAdd_mul_apply ρ, toAdd_mul_apply ρ]
     exact hT12 e
   rw [hζ₁, hζ₂, ← QuotientGroup.mk_mul, ← QuotientGroup.mk_mul, QuotientGroup.eq,
     Subgroup.mem_subgroupOf] at hmk

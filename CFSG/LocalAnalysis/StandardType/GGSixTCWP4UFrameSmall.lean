@@ -42,7 +42,7 @@ theorem two_le_of_fieldExt_small
   · exfalso
     obtain ⟨_, _, _, -, hmod⟩ := hF
     refine ClNonsplit.evenLieOrder_ne_three_sixty_of_admissible
-      (CFSG.SeitzReduction.F4Pilot.statedLieAdmissible_of_lieModel hmod) ?_
+      (LieModel.admissible hmod) ?_
     rw [← CFSG.SeitzReduction.F4Pilot.card_eq_evenLieOrder hmod, Nat.card_congr e.toEquiv]
     exact hsmall
 
@@ -106,7 +106,7 @@ theorem uframe_conclude_small
       exact image_ne_of_two_le_componentOrbitLength h2 hj
     intro γ hγ δ hδ
     rw [hj] at hδ
-    refine ⟨iform_eq_zero_of_mem_componentRoots' hij hγ hδ, ?_⟩
+    refine ⟨LieType.Chevalley.iform_eq_zero_of_ne_class hij hγ hδ, ?_⟩
     obtain ⟨hγk, hγi⟩ := hγ
     obtain ⟨hδk, hδi⟩ := hδ
     have := not_isRoot_of_mk_ne (χ := famCharHom a) (α := ⟨γ, hγk⟩) (β := ⟨δ, hδk⟩)

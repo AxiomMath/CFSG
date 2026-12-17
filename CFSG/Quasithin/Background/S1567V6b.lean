@@ -2,6 +2,9 @@ module
 
 public import CFSG.Quasithin.Background.S1567V5
 public import CFSG.Quasithin.Background.S1567V6a
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
+import CFSG.Shared.Mathlib.GroupTheory.Index_4
 
 public section
 
@@ -13,22 +16,6 @@ open scoped Matrix
 namespace S1567
 
 section Count
-
-theorem card_map_mul_card_inf_ker {X Y : Type*} [Group X] [Group Y] (f : X →* Y) (S : Subgroup X) :
-    Nat.card (S.map f) * Nat.card ↥(f.ker ⊓ S) = Nat.card S := by
-  have h := Subgroup.relIndex_mul_card f.ker S
-  rwa [Subgroup.relIndex_ker] at h
-
-theorem add_self_eq_zero_of_card_two {F : Type} [Field F] [Fintype F] (hF : Fintype.card F = 2) (a : F) :
-    a + a = 0 := by
-  have h1 : ∀ b : ZMod 2, b + b = 0 := by decide
-  exact (toZMod2 hF).injective (by simpa using h1 (toZMod2 hF a))
-
-theorem mul_self_eq_one_of_card_two {F : Type} [Field F] [Fintype F] (hF : Fintype.card F = 2) {k : ℕ}
-    {ι : Type} (y : Multiplicative (Fin k → ι → F)) : y * y = 1 := by
-  apply Multiplicative.toAdd.injective
-  funext i j
-  simpa using add_self_eq_zero_of_card_two hF (Multiplicative.toAdd y i j)
 
 structure Case3Mod {G : Type} [Group G] (L Q : Subgroup G) {F : Type} [Field F] [Fintype F]
     (α : ↥L →* ↥(CFSG.Assembly.LowTwoRank.StatedSL 3 F)) : Prop where
@@ -74,13 +61,13 @@ theorem centerOf_le_of_case3 {L Q V₀ : Subgroup G}
     refine ⟨⟨⟨fun x y => Subtype.ext (hZc x x.2 y (hZQ y.2))⟩⟩, fun x hx => ?_⟩
     have h1 : (⟨x, hx⟩ : ↥(centerOf Q)) ^ 2 = 1 := by
       apply hβ₁i
-      rw [map_pow, pow_two, mul_self_eq_one_of_card_two hF, map_one]
+      rw [map_pow, pow_two, SzC4S8C.mul_self_eq_one hF, map_one]
     exact congrArg Subtype.val h1
   have hY : V₀ ⊓ centerOf Q ≠ ⊥ := by
     intro hY
     have hcomm : ∀ a ∈ V₀, ∀ b ∈ centerOf Q, a * b = b * a := fun a ha b hb =>
       (hZc b hb a (hV₀Q ha)).symm
-    have hcard := B2F.card_sup_mul_card_inf_of_commute hcomm
+    have hcard := card_sup_mul_card_inf_of_comm hcomm
     rw [hY, Subgroup.card_bot, mul_one, hZ] at hcard
     have hsupQ : V₀ ⊔ centerOf Q ≤ Q := sup_le hV₀Q hZQ
     have heq : V₀ ⊔ centerOf Q = Q :=
@@ -88,7 +75,7 @@ theorem centerOf_le_of_case3 {L Q V₀ : Subgroup G}
     have hEA := B2F.isElemAbelian_sup_of_commute hV₀ab hZab hcomm
     rw [heq] at hEA
     have hle : Q ≤ centerOf Q := fun x hx =>
-      ⟨hx, Subgroup.mem_centralizer_iff.mpr fun y hy => B2F.isElemAbelian_comm hEA hy hx⟩
+      ⟨hx, Subgroup.mem_centralizer_iff.mpr fun y hy => LocalAnalysis.RankThreeTheoremC.parity_comm hEA hy hx⟩
     have := Subgroup.card_le_of_le hle
     omega
   obtain ⟨z, hzY, hz1⟩ : ∃ z ∈ V₀ ⊓ centerOf Q, z ≠ 1 := by
@@ -155,12 +142,6 @@ theorem card_le_ncard_of_toAdd {P : Subgroup (Multiplicative (Fin 3 → F))} {S 
     _ = Set.ncard (Multiplicative.toAdd '' (P : Set (Multiplicative (Fin 3 → F)))) :=
         (Set.ncard_image_of_injective _ Multiplicative.toAdd.injective).symm
     _ ≤ Set.ncard S := Set.ncard_le_ncard (by rintro _ ⟨y, hy, rfl⟩; exact h y hy) (Set.toFinite _)
-
-omit [Field F] in
-theorem natCard_multiplicative_fin_three (hF : Fintype.card F = 2) :
-    Nat.card (Multiplicative (Fin 3 → F)) = 8 := by
-  rw [Nat.card_congr Multiplicative.toAdd, Nat.card_eq_fintype_card, Fintype.card_fun, hF]
-  simp
 
 end Index
 
@@ -243,16 +224,16 @@ theorem index_gt_of_case3 {L Q V₀ D : Subgroup G}
     show π (ψ x) = 1
     rw [hx, map_one]
   have hi := Subgroup.card_ker_mul_card_of_surjective hθs
-  rw [natCard_multiplicative_fin_three hF] at hi
+  rw [natCard_three hF] at hi
   have hψk8 : Nat.card ψ.ker = 8 := by
     rw [hψk, Nat.card_congr (Subgroup.subgroupOfEquivOfLe hZV).toEquiv, hZ]
-  have hiv := card_map_mul_card_inf_ker ψ θ.ker
+  have hiv := card_map_mul_card_ker_inf ψ θ.ker
   rw [inf_eq_left.mpr hθk, hψk8] at hiv
   set Cx := C.subgroupOf V₀ with hCx
   have hCxC : Nat.card Cx = Nat.card C := Nat.card_congr (Subgroup.subgroupOfEquivOfLe hCV).toEquiv
-  have hii := card_map_mul_card_inf_ker θ Cx
+  have hii := card_map_mul_card_ker_inf θ Cx
   set S₁ := θ.ker ⊓ Cx with hS₁
-  have hiii := card_map_mul_card_inf_ker ψ S₁
+  have hiii := card_map_mul_card_ker_inf ψ S₁
   have hcommD : ∀ x ∈ C, ∀ a : ↥L, (a : G) ∈ D → (x : G) = (a : G) * x * (a : G)⁻¹ := by
     intro x hx a haD
     have h := Subgroup.mem_centralizer_iff.mp hx.2 (a : G) haD

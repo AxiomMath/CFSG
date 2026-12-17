@@ -1,6 +1,12 @@
 module
 
 public import CFSG.LocalAnalysis.ProperTwoGeneratedCore.Lemma37.TwoANine.JankoSetupFrame
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement_3
 
 public section
 
@@ -27,7 +33,7 @@ theorem isSylowOf_V (hz : orderOf z = 2) : IsSylowOf (centralizer (fr.P₂ : Set
   refine isSylowOf_of_forall_card_le hVC (fr.isPGroup_V hz) fun Q hQ hQC => ?_
   rw [← fr.D_inf_centralizer]
   exact card_le_card_inf_of_isSylowOf (fr.isSylowOf_D hz) (centralizer_le_normalizer _)
-    (normalizer_le_normalizer_centralizer _) hQ hQC
+    (normalizer_le_normalizer_CE _) hQ hQC
 
 theorem isSylowOf_z (hz : orderOf z = 2) :
     IsSylowOf (centralizer (fr.P₃ : Set G)) 2 (zpowers z) := by
@@ -36,7 +42,7 @@ theorem isSylowOf_z (hz : orderOf z = 2) :
     exact (mem_centralizer_singleton_iff.mp (fr.E_le fr.s₃_mem_E)).symm
   refine isSylowOf_of_normalizer_le (W := centralizer ({z} : Set G)) (n := 1) hzP
     (normalizer_le_centralizer_of_involution (mem_zpowers z) hz fun x hx hx2 =>
-      (eq_one_or_eq_of_mem_zpowers hz hx).resolve_left (ne_one_of_orderOf_eq_two hx2))
+      (eq_one_or_eq_of_mem_zpowers_two hz hx).resolve_left (OddStandard.Solomon75.sca_ne_one hx2))
     (by rw [Nat.card_zpowers, hz, pow_one])
     (by rw [fr.centralizer_P₃_eq, fr.card_centralizer_s₃]; norm_num)
 
@@ -69,10 +75,10 @@ theorem normalizer_P₁_eq :
   · intro n hn
     have hs : n * fr.s₁ * n⁻¹ ∈ zpowers fr.s₁ :=
       fr.P₁_eq ▸ (mem_normalizer_iff.mp hn _).mp (fr.P₁_eq ▸ mem_zpowers _)
-    rcases eq_one_or_eq_or_eq_inv_of_mem_zpowers fr.orderOf_s₁ hs with h | h | h
+    rcases mem_zpowers_three fr.orderOf_s₁ hs with h | h | h
     · rw [mul_inv_eq_one, mul_eq_left] at h
       exact absurd fr.orderOf_s₁ (by rw [h, orderOf_one]; norm_num)
-    · refine mem_sup_left ?_
+    · refine Subgroup.mem_sup_left ?_
       rw [fr.centralizer_P₁_eq, mem_centralizer_singleton_iff]
       calc n * fr.s₁ = n * fr.s₁ * n⁻¹ * n := by group
         _ = fr.s₁ * n := by rw [h]
@@ -83,10 +89,10 @@ theorem normalizer_P₁_eq :
           _ = fr.s₁ * (n * fr.t) := by rw [h, inv_inv]
       have : n = n * fr.t * fr.t := by rw [mul_assoc, ht2, mul_one]
       rw [this]
-      exact mul_mem (mem_sup_left hnt) (mem_sup_right (mem_zpowers _))
+      exact mul_mem (Subgroup.mem_sup_left hnt) (Subgroup.mem_sup_right (mem_zpowers _))
   · refine sup_le (centralizer_le_normalizer _) ?_
     rw [zpowers_le, fr.P₁_eq]
-    refine CFSG.Walter.J1.mem_normalizer_of_conj_mem fun x hx => ?_
+    refine mem_normalizer_of_forall fun x hx => ?_
     obtain ⟨k, rfl⟩ := mem_zpowers_iff.mp hx
     rw [← conj_zpow, fr.t_mul_s₁, inv_zpow']
     exact zpow_mem (mem_zpowers _) _
@@ -108,7 +114,7 @@ theorem exists_isConj_card_eq (hset : JankoSetting G z) {u : G} (hu : orderOf u 
   have hhz : h * z * h⁻¹ = z := by rw [mem_centralizer_singleton_iff.mp hh, mul_inv_cancel_right]
   refine ⟨h * (c * x * c⁻¹) * h⁻¹, ?_, isConj_iff.mpr ⟨h * c, by group⟩, ?_⟩
   · rcases hs with hs | hs | hs <;> simp [hs]
-  · rw [← card_centralizer_inf_conj c x u, hc, ← card_centralizer_inf_conj h (c * x * c⁻¹) z,
+  · rw [← card_inf_conj c x u, hc, ← card_inf_conj h (c * x * c⁻¹) z,
       hhz]
 
 omit [Finite G] in

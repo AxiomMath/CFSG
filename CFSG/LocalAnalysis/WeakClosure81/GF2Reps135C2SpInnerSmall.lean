@@ -25,7 +25,7 @@ theorem w135c2_sp_inner_small_natural
     IsSpn ↥L (2 * n) f ∧ NatSpn L ⊤ ⊥ (2 * n) f := by
   classical
   have hZ : Subgroup.center ↥L = ⊥ := w135c2_center_eq_bot_of_lieModel_psp hctx hlie
-  have hL' : LieModel ↥L .PSp n 2 f := LieModel.of_quotient_center hZ hlie
+  have hL' : LieModel ↥L .PSp n 2 f := GH74.E2.lieModel_of_center_bot hZ hlie
   obtain ⟨F, instF, instFin, hF, ⟨e⟩⟩ := w135c2_nonempty_equiv_statedSp_of_lieModel_psp hL'
   let hField : Field F := instF
   let hFinite : Finite F := instFin

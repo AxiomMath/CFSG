@@ -577,3 +577,227 @@ public theorem CFSG.actsTrivially_subgroup_conj_of_commutator_eq_bot {G : Type*}
 end FixedPointLemmas
 
 end SubgroupOfCommutator
+
+namespace GL83
+universe u
+
+public theorem commutator_double_eq_self {G : Type u} [Group G] [Finite G]
+    (P K : Subgroup G) (hPK : P ≤ Subgroup.normalizer (K : Set G))
+    (hcop : Nat.Coprime (Nat.card P) (Nat.card (↥K))) (hsolv : Group.IsSolvable K) :
+    ⁅⁅K, P⁆, P⁆ = ⁅K, P⁆ := by
+  classical
+  let : Subgroup.Normalizes P K := ⟨hPK⟩
+  let : MulDistribMulAction (↥P) (↥K) :=
+    Subgroup.conjMulDistribMulActionOfLeNormalizer P K hPK
+  let C : Subgroup (↥K) := commutatorAction (A := ↥P) (G := ↥K)
+  have hCmap : C.map K.subtype = ⁅K, P⁆ :=
+    commutatorAction_subgroup_conj_map_eq_commutator K P hPK
+  have hC2eq : commutatorAction₂ (A := ↥P) (G := ↥K) = C :=
+    commutatorAction₂_eq_commutatorAction_of_solvable_coprime
+      (G := ↥K) (A := ↥P) hsolv hcop
+  have hXle : ⁅⁅K, P⁆, P⁆ ≤ ⁅K, P⁆ := by
+    exact (Subgroup.le_normalizer_iff_commutator_le_left).mp
+      (Subgroup.normalizer_commutator_ge_right K P)
+  have hcomm₂_le :
+      (commutatorAction₂ (A := ↥P) (G := ↥K)).map K.subtype ≤ ⁅⁅K, P⁆, P⁆ := by
+    let S : Set (↥K) := {x : ↥K | ∃ a : ↥P, ∃ k : ↥K, k ∈ C ∧ x = k⁻¹ * (a • k)}
+    calc
+      (commutatorAction₂ (A := ↥P) (G := ↥K)).map K.subtype =
+          (Subgroup.closure S).map K.subtype := by
+            rfl
+      _ = Subgroup.closure (K.subtype '' S) := by
+            simpa using (MonoidHom.map_closure (f := K.subtype) S)
+      _ ≤ ⁅⁅K, P⁆, P⁆ := by
+            refine (Subgroup.closure_le (K := ⁅⁅K, P⁆, P⁆)).2 ?_
+            rintro _ ⟨y, hy, rfl⟩
+            rcases hy with ⟨a, k, hkC, rfl⟩
+            have hkX : (k : G) ∈ ⁅K, P⁆ := by
+              rw [← hCmap]
+              exact Subgroup.mem_map.mpr ⟨k, hkC, rfl⟩
+            have hgen : ⁅((k : ↥K) : G)⁻¹, (a : G)⁆ ∈ ⁅⁅K, P⁆, P⁆ :=
+              Subgroup.commutator_mem_commutator (H₁ := ⁅K, P⁆) (H₂ := P)
+                (Subgroup.inv_mem (H := ⁅K, P⁆) hkX) a.2
+            simpa [commutatorElement_def,
+              Subgroup.conjMulDistribMulActionOfLeNormalizer_smul_coe,
+              mul_assoc] using hgen
+  apply le_antisymm hXle
+  intro x hx
+  have hx₂ : x ∈ (commutatorAction₂ (A := ↥P) (G := ↥K)).map K.subtype := by
+    rw [hC2eq, hCmap]
+    exact hx
+  exact hcomm₂_le hx₂
+
+end GL83
+
+namespace CFSG.Quasithin.F53.Stellmacher.S35.K6b
+open scoped commutatorElement
+variable {G : Type} [Group G] [Finite G]
+
+public theorem comm_comm_eq_of_coprime (A K : Subgroup G) (hAK : A ≤ Subgroup.normalizer (K : Set G))
+    (hcop : Nat.Coprime (Nat.card A) (Nat.card K)) (hsolv : Group.IsSolvable K) :
+    ⁅⁅K, A⁆, A⁆ = ⁅K, A⁆ := by
+  classical
+  let : Subgroup.Normalizes A K := ⟨hAK⟩
+  let : MulDistribMulAction (↥A) (↥K) :=
+    Subgroup.conjMulDistribMulActionOfLeNormalizer A K hAK
+  let C : Subgroup (↥K) := CFSG.commutatorAction (A := ↥A) (G := ↥K)
+  have hCmap : C.map K.subtype = ⁅K, A⁆ :=
+    CFSG.commutatorAction_subgroup_conj_map_eq_commutator K A hAK
+  have hC2eq : CFSG.commutatorAction₂ (A := ↥A) (G := ↥K) = C :=
+    CFSG.commutatorAction₂_eq_commutatorAction_of_solvable_coprime
+      (G := ↥K) (A := ↥A) hsolv hcop
+  have hXle : ⁅⁅K, A⁆, A⁆ ≤ ⁅K, A⁆ :=
+    (Subgroup.le_normalizer_iff_commutator_le_left).mp
+      (Subgroup.normalizer_commutator_ge_right K A)
+  have hcomm₂_le :
+      (CFSG.commutatorAction₂ (A := ↥A) (G := ↥K)).map K.subtype ≤ ⁅⁅K, A⁆, A⁆ := by
+    let S : Set (↥K) := {x : ↥K | ∃ a : ↥A, ∃ k : ↥K, k ∈ C ∧ x = k⁻¹ * (a • k)}
+    calc
+      (CFSG.commutatorAction₂ (A := ↥A) (G := ↥K)).map K.subtype =
+          (Subgroup.closure S).map K.subtype := by
+            rfl
+      _ = Subgroup.closure (K.subtype '' S) := by
+            simpa using (MonoidHom.map_closure (f := K.subtype) S)
+      _ ≤ ⁅⁅K, A⁆, A⁆ := by
+            refine (Subgroup.closure_le (K := ⁅⁅K, A⁆, A⁆)).2 ?_
+            rintro _ ⟨y, hy, rfl⟩
+            rcases hy with ⟨a, k, hkC, rfl⟩
+            have hkX : (k : G) ∈ ⁅K, A⁆ := by
+              rw [← hCmap]
+              exact Subgroup.mem_map.mpr ⟨k, hkC, rfl⟩
+            have hgen : ⁅((k : ↥K) : G)⁻¹, (a : G)⁆ ∈ ⁅⁅K, A⁆, A⁆ :=
+              Subgroup.commutator_mem_commutator (H₁ := ⁅K, A⁆) (H₂ := A)
+                (Subgroup.inv_mem (H := ⁅K, A⁆) hkX) a.2
+            simpa [commutatorElement_def,
+              Subgroup.conjMulDistribMulActionOfLeNormalizer_smul_coe, mul_assoc] using hgen
+  apply le_antisymm hXle
+  intro x hx
+  have hx₂ : x ∈ (CFSG.commutatorAction₂ (A := ↥A) (G := ↥K)).map K.subtype := by
+    rw [hC2eq, hCmap]
+    exact hx
+  exact hcomm₂_le hx₂
+
+end CFSG.Quasithin.F53.Stellmacher.S35.K6b
+
+namespace CFSG.CGT.PushingUpLit.CGT6
+universe u
+
+public theorem normalizes_commutator_of_commute {G : Type u} [Group G] {B P Q : Subgroup G}
+    (hBQ : Q ≤ Subgroup.normalizer (B : Set G)) (hPQ : ⁅P, Q⁆ = ⊥) :
+    Q ≤ Subgroup.normalizer ((⁅B, P⁆ : Subgroup G) : Set G) := by
+  have hQP : ⁅Q, P⁆ = ⊥ := by
+    simpa [Subgroup.commutator_comm] using hPQ
+  have hQcentP : Q ≤ Subgroup.centralizer (P : Set G) :=
+    (Subgroup.commutator_eq_bot_iff_le_centralizer).mp hQP
+  have hQnormP : Q ≤ Subgroup.normalizer (P : Set G) :=
+    hQcentP.trans (Subgroup.centralizer_le_normalizer (P : Set G))
+  apply subgroup_le_normalizer_of_conj_mem
+  intro q x hx
+  have hmapB : B.map (MulAut.conj (q : G)).toMonoidHom = B := by
+    have h := map_conj_mul_right_eq_of_mem_normalizer (H := B) (g := (1 : G))
+      ⟨q, hBQ q.property⟩
+    have hid : B.map (MulAut.conj (1 : G)).toMonoidHom = B := by
+      ext y
+      simp [MulAut.conj]
+    simpa only [one_mul] using h.trans hid
+  have hmapP : P.map (MulAut.conj (q : G)).toMonoidHom = P := by
+    have h := map_conj_mul_right_eq_of_mem_normalizer (H := P) (g := (1 : G))
+      ⟨q, hQnormP q.property⟩
+    have hid : P.map (MulAut.conj (1 : G)).toMonoidHom = P := by
+      ext y
+      simp [MulAut.conj]
+    simpa only [one_mul] using h.trans hid
+  have hmapU : (⁅B, P⁆).map (MulAut.conj (q : G)).toMonoidHom = ⁅B, P⁆ := by
+    rw [Subgroup.map_commutator, hmapB, hmapP]
+  have hxmap : (MulAut.conj (q : G)).toMonoidHom x ∈
+      (⁅B, P⁆).map (MulAut.conj (q : G)).toMonoidHom :=
+    Subgroup.mem_map.mpr ⟨x, hx, rfl⟩
+  rw [hmapU] at hxmap
+  simpa [MulAut.conj] using hxmap
+
+end CFSG.CGT.PushingUpLit.CGT6
+
+namespace CFSG.LocalAnalysis.WeakClosure81
+
+end CFSG.LocalAnalysis.WeakClosure81
+
+namespace CFSG.Quasithin.H13.S126Cop
+open scoped commutatorElement
+variable {G : Type} [Group G]
+
+public theorem _root_.CFSG.Quasithin.H13.coprime_commutator_commutator_eq [Finite G] {P X : Subgroup G}
+    (hXP : X ≤ Subgroup.normalizer (P : Set G)) (hcop : Nat.Coprime (Nat.card X) (Nat.card P)) :
+    ⁅⁅P, X⁆, X⁆ = ⁅P, X⁆ := by
+  classical
+  have : Subgroup.Normalizes X P := ⟨hXP⟩
+  have h2 : CFSG.commutatorAction₂ (A := ↥X) (G := ↥P) =
+      CFSG.commutatorAction (A := ↥X) (G := ↥P) :=
+    CFSG.commutatorAction₂_eq_commutatorAction_of_coprime (G := ↥P) (A := ↥X) hcop
+  have hmap : (CFSG.commutatorAction (A := ↥X) (G := ↥P)).map P.subtype = ⁅P, X⁆ :=
+    CFSG.commutatorAction_subgroup_conj_map_eq_commutator P X hXP
+  have hmap2 : (CFSG.commutatorAction₂ (A := ↥X) (G := ↥P)).map P.subtype ≤ ⁅⁅P, X⁆, X⁆ := by
+    let C : Subgroup ↥P := CFSG.commutatorAction (A := ↥X) (G := ↥P)
+    let S : Set ↥P := {x : ↥P | ∃ a : ↥X, ∃ h : ↥P, h ∈ C ∧ x = h⁻¹ * (a • h)}
+    calc (CFSG.commutatorAction₂ (A := ↥X) (G := ↥P)).map P.subtype =
+          (Subgroup.closure S).map P.subtype := rfl
+      _ = Subgroup.closure (P.subtype '' S) := by
+        simpa using (MonoidHom.map_closure (f := P.subtype) S)
+      _ ≤ ⁅⁅P, X⁆, X⁆ := by
+        refine (Subgroup.closure_le (K := ⁅⁅P, X⁆, X⁆)).2 ?_
+        rintro _ ⟨y, hy, rfl⟩
+        rcases hy with ⟨a, h, hhC, rfl⟩
+        have hhcomm : (h : G) ∈ ⁅P, X⁆ := by
+          rw [← hmap]
+          exact Subgroup.mem_map_of_mem P.subtype hhC
+        have hcomm : ⁅(h : G)⁻¹, (a : G)⁆ ∈ ⁅⁅P, X⁆, X⁆ :=
+          Subgroup.commutator_mem_commutator ((⁅P, X⁆ : Subgroup G).inv_mem hhcomm) a.2
+        simpa [commutatorElement_def, Subgroup.conjMulDistribMulActionOfLeNormalizer_smul_coe,
+          hXP, mul_assoc] using hcomm
+  refine le_antisymm ?_ fun x hx => ?_
+  · exact (Subgroup.le_normalizer_iff_commutator_le_left).mp
+      (Subgroup.normalizer_commutator_ge_right P X)
+  · rw [← hmap, ← h2] at hx
+    exact hmap2 hx
+
+end CFSG.Quasithin.H13.S126Cop
+
+namespace CFSG.Quasithin.H13.S126Cop
+open scoped commutatorElement
+variable {G : Type} [Group G]
+
+end CFSG.Quasithin.H13.S126Cop
+
+namespace CFSG.LocalAnalysis.RankThreeUC.Section5.CharacteristicPrimeCoreDetectingAction
+
+public theorem comm_le_comm_comm {G : Type*} [Group G] (W R : Subgroup G)
+    (hRW : R ≤ Subgroup.normalizer (W : Set G)) (hcop : Nat.Coprime (Nat.card R) (Nat.card W)) :
+    ⁅W, R⁆ ≤ ⁅⁅W, R⁆, R⁆ := by
+  classical
+  have : Subgroup.Normalizes R W := ⟨hRW⟩
+  have h2 : CFSG.commutatorAction₂ (A := R) (G := W) = CFSG.commutatorAction (A := R) (G := W) :=
+    CFSG.commutatorAction₂_eq_commutatorAction_of_coprime (G := W) (A := R) hcop
+  have hmap : (CFSG.commutatorAction (A := R) (G := W)).map W.subtype = ⁅W, R⁆ := by
+    simpa using CFSG.commutatorAction_subgroup_conj_map_eq_commutator W R hRW
+  have hmap2 : (CFSG.commutatorAction₂ (A := R) (G := W)).map W.subtype ≤ ⁅⁅W, R⁆, R⁆ := by
+    let C : Subgroup W := CFSG.commutatorAction (A := R) (G := W)
+    let S : Set W := {x : W | ∃ a : R, ∃ h : W, h ∈ C ∧ x = h⁻¹ * (a • h)}
+    calc (CFSG.commutatorAction₂ (A := R) (G := W)).map W.subtype =
+          (Subgroup.closure S).map W.subtype := rfl
+      _ = Subgroup.closure (W.subtype '' S) := by
+        simpa using (MonoidHom.map_closure (f := W.subtype) S)
+      _ ≤ ⁅⁅W, R⁆, R⁆ := by
+        refine (Subgroup.closure_le (K := ⁅⁅W, R⁆, R⁆)).2 ?_
+        rintro _ ⟨y, hy, rfl⟩
+        rcases hy with ⟨a, h, hhC, rfl⟩
+        have hhcomm : (h : G) ∈ ⁅W, R⁆ := by
+          rw [← hmap]
+          exact Subgroup.mem_map_of_mem W.subtype hhC
+        have hcomm : ⁅(h : G)⁻¹, (a : G)⁆ ∈ ⁅⁅W, R⁆, R⁆ :=
+          Subgroup.commutator_mem_commutator ((⁅W, R⁆ : Subgroup G).inv_mem hhcomm) a.2
+        simpa [commutatorElement_def, Subgroup.conjMulDistribMulActionOfLeNormalizer_smul_coe,
+          hRW, mul_assoc] using hcomm
+  intro x hx
+  rw [← hmap, ← h2] at hx
+  exact hmap2 hx
+
+end CFSG.LocalAnalysis.RankThreeUC.Section5.CharacteristicPrimeCoreDetectingAction

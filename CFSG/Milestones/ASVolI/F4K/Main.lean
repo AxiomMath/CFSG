@@ -5,6 +5,7 @@ public import CFSG.Milestones.ASVolI.F4K.Poly
 public import CFSG.Milestones.ASVolI.F4K.Grp
 public import CFSG.Milestones.ASVolI.F4K.G2d
 public import CFSG.Milestones.ASVolI.F4Native
+import CFSG.Shared.Milestones.ASVolI.F4Native
 
 public section
 
@@ -12,10 +13,6 @@ namespace CFSG.ASVolI
 
 open CFSG.Quasithin CFSG.Quasithin.RankTwoAmalgam CFSG.Quasithin.RankTwoAmalgam.Completion
 open CFSG.ASVolI.ChF
-
-theorem burnsideF4k_facts46All
-    (h46 : F_4_6) : burnsideF4b_Facts46All :=
-  burnsideF4b_Facts46All_of_F46 h46 (burnsideF4b_parabolics_of_compat ChF.nativeChartCompatibility)
 
 theorem burnside_as_F_4_12_of
     (_h45 : F_4_5) (h46 : F_4_6) : F_4_12 :=

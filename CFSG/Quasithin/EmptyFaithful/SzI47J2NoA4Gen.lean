@@ -2,6 +2,9 @@ module
 
 public import CFSG.LocalAnalysis.ShultStronglyClosedTI.InvolutionCountingOrderFormula
 public import Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.Algebra.Group.Basic
 
 public section
 
@@ -51,12 +54,12 @@ theorem isConj_of_mem_invSet {z u : K} (hz : z * z = 1)
   by_contra hzu
   obtain ⟨d, hd0, hd⟩ := exists_orderOf_mul_eq_two_mul hz hu hzu
   have hw2 : orderOf ((z * u) ^ d) = 2 := orderOf_pow_half hd hd0
-  have hww : (z * u) ^ d * (z * u) ^ d = 1 := mul_self_eq_one_of_orderOf_eq_two hw2
+  have hww : (z * u) ^ d * (z * u) ^ d = 1 := mul_self_of_orderOf_eq_two hw2
   have hmem : (z * u) ^ d ∈ Subgroup.zpowers (z * u) := Subgroup.npow_mem_zpowers _ d
   have hzc : Commute z ((z * u) ^ d) :=
-    commute_of_mem_zpowers (conj_mul_left_eq_inv hz hu) hmem hww
+    commute_of_mem_zpowers (dihedral_conj hz hu) hmem hww
   have huc : Commute u ((z * u) ^ d) :=
-    commute_of_mem_zpowers (conj_mul_right_eq_inv hz hu) hmem hww
+    commute_of_mem_zpowers (CGT.Timmesfeld75.right_invol_inverts hz hu) hmem hww
   have hw1 : (z * u) ^ d ≠ 1 := by
     intro h1
     rw [h1, orderOf_one] at hw2

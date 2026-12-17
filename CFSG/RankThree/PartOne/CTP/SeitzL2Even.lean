@@ -3,6 +3,10 @@ module
 public import CFSG.RankThree.PartOne.CTP.SeitzL2
 public import CFSG.Walter.PSL2Facts.Even
 public import CFSG.RankThree.PartOne.CTP.SeitzThree
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Shared.ThirdParty.QiuzhenCFSG.BenderSuzuki.External.Huppert.II.theorem_6_14
 
 public section
 
@@ -15,15 +19,6 @@ open CFSG.ComponentClassification.CatalogueSchreierLinearTwo
 open CFSG.ComponentClassification.CatalogueBLinearTwoDescent (fixedSubfield)
 
 section Arith
-
-theorem not_two_dvd_sq_sub_one {s : ℕ} (hs : 2 ∣ s) (hs1 : 1 ≤ s) : ¬ 2 ∣ s ^ 2 - 1 := by
-  obtain ⟨c, rfl⟩ := hs
-  have h1 : (2 * c) ^ 2 = 4 * c ^ 2 := by ring
-  have hc : 1 ≤ c := by omega
-  have h2 : 1 ≤ c ^ 2 := Nat.one_le_pow _ _ hc
-  rw [h1]
-  generalize c ^ 2 = u at *
-  omega
 
 end Arith
 
@@ -45,11 +40,11 @@ theorem isCoatom_of_mulEquiv_psl2_even {F : Type} [Field F]
   have hcop : Nat.Coprime (s ^ 2 - 1) 2 :=
     ((Nat.Prime.coprime_iff_not_dvd Nat.prime_two).2 hodd).symm
   have hcardH : Nat.card H = s * (s ^ 2 - 1) :=
-    (Nat.card_congr e.toEquiv).trans (CFSG.Walter.psl2_even_card hm0)
+    (Nat.card_congr e.toEquiv).trans (EvenSporadicStandard.J1Std.WalterArith.card_psl2_two_pow hm0)
   have hcardG : Nat.card (PSL2MatrixGroup F) = s ^ r * ((s ^ r) ^ 2 - 1) := by
     have hfe := CFSG.ClassicalModels.finiteFieldEquivGaloisField F 2 f (Nat.pos_of_ne_zero hf0) hF
     have e2 := CFSG.ClassicalModels.projectiveSpecialLinearFieldEquiv hfe (Fin 2)
-    rw [Nat.card_congr e2.toEquiv, CFSG.Walter.psl2_even_card hf0, hq]
+    rw [Nat.card_congr e2.toEquiv, EvenSporadicStandard.J1Std.WalterArith.card_psl2_two_pow hf0, hq]
   have hNge : 60 ≤ s * (s ^ 2 - 1) := calc 60 = 4 * 15 := by norm_num
     _ ≤ s * (s ^ 2 - 1) := Nat.mul_le_mul hs4 (by omega)
   have hgcd : Nat.gcd 2 (2 ^ f - 1) = 1 := by
@@ -125,17 +120,17 @@ theorem isCoatom_of_mulEquiv_psl2_even {F : Type} [Field F]
     omega
   ·
     have h12 : Nat.card K = 12 := by
-      rw [Nat.card_congr eA4.toEquiv, card_alternatingFour']
+      rw [Nat.card_congr eA4.toEquiv, card_alternatingGroup_four]
     rw [h12] at hHKc
     omega
   ·
     have h24 : Nat.card K = 24 := by
-      rw [Nat.card_congr eS4.toEquiv, card_permFour]
+      rw [Nat.card_congr eS4.toEquiv, card_perm_four]
     rw [h24] at hHKc
     omega
   ·
     have h60 : Nat.card K = 60 := by
-      rw [Nat.card_congr eA5.toEquiv, card_alternatingFive']
+      rw [Nat.card_congr eA5.toEquiv, card_alternatingGroup_fin_five]
     rw [h60] at hHKc
     omega
   ·
@@ -163,7 +158,7 @@ theorem isCoatom_of_mulEquiv_psl2_even {F : Type} [Field F]
       rintro rfl
       exact hf0 (zero_dvd_iff.mp hm'f)
     have hKc : Nat.card K = 2 ^ m' * ((2 ^ m') ^ 2 - 1) :=
-      (Nat.card_congr eP.toEquiv).trans (CFSG.Walter.psl2_even_card hm'0)
+      (Nat.card_congr eP.toEquiv).trans (EvenSporadicStandard.J1Std.WalterArith.card_psl2_two_pow hm'0)
     rw [hKc] at htd
     have h1 : s ^ 2 - 1 ∣ (2 ^ m') ^ 2 - 1 :=
       (Nat.Coprime.pow_right m' hcop).dvd_of_dvd_mul_left htd
@@ -243,7 +238,7 @@ theorem isCoatom_or_fixed_psl2FieldAut_even {p : ℕ} (hp : p.Prime)
   · right
     have hm1' : m = 1 := by omega
     have h6 : Nat.card (signalizerFixedSubgroup (psl2FieldAut F τ)) = 6 := by
-      rw [Nat.card_congr e'.toEquiv, CFSG.Walter.psl2_even_card hm1.ne', hm1']
+      rw [Nat.card_congr e'.toEquiv, EvenSporadicStandard.J1Std.WalterArith.card_psl2_two_pow hm1.ne', hm1']
       norm_num
     rw [h6]
     intro h

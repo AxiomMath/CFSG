@@ -4,6 +4,7 @@ public import CFSG.Goldschmidt.BasicG
 public import CFSG.Walter.Bender1970.S2.Transport
 import CFSG.GroupTheory.ElementaryAbelianTransport
 public import CFSG.Adapters.GeneralizedFittingTop
+import CFSG.LocalAnalysis.RankThreeCoreUniqueness.CoprimeAxB
 
 public section
 
@@ -16,23 +17,6 @@ universe u
 
 section Iso
 
-theorem omega1_map_of_injective {G G' : Type*} [Group G] [Group G'] (f : G →* G')
-    (hf : Function.Injective f) (T : Subgroup G) : (Omega1 T).map f = Omega1 (T.map f) := by
-  rw [Omega1, Omega1, MonoidHom.map_closure]
-  congr 1
-  ext y
-  constructor
-  · rintro ⟨x, ⟨hxT, hx2⟩, rfl⟩
-    exact ⟨⟨x, hxT, rfl⟩, by rw [← map_pow, hx2, map_one]⟩
-  · rintro ⟨⟨x, hxT, rfl⟩, hy2⟩
-    refine ⟨x, ⟨hxT, ?_⟩, rfl⟩
-    apply hf
-    rw [map_pow, hy2, map_one]
-
-theorem pCore_map_mulEquiv {Q Q' : Type*} [Group Q] [Group Q'] (p : ℕ) (e : Q ≃* Q') :
-    (CFSG.Open.pCore p Q).map e.toMonoidHom = CFSG.Open.pCore p Q' := by
-  exact CFSG.pCore_map_iso p e
-
 theorem goldschmidtLayer_eq_componentLayerOf (Q : Type*) [Group Q] :
     goldschmidtLayer Q = GorensteinWalter.componentLayerOf (⊤ : Subgroup Q) :=
   (CFSG.Adapters.componentLayerOf_top_eq_componentClassification Q).symm
@@ -40,12 +24,12 @@ theorem goldschmidtLayer_eq_componentLayerOf (Q : Type*) [Group Q] :
 theorem goldschmidtLayer_map_mulEquiv' {Q Q' : Type u} [Group Q] [Group Q'] (e : Q ≃* Q') :
     (goldschmidtLayer Q).map e.toMonoidHom = goldschmidtLayer Q' := by
   rw [goldschmidtLayer_eq_componentLayerOf, goldschmidtLayer_eq_componentLayerOf]
-  exact CFSG.Walter.componentLayerOf_top_map_of_mulEquiv' e
+  exact GorensteinWalter.componentLayerOf_top_map_of_mulEquiv e
 
 theorem isComponentOf_top_map_mulEquiv {Q Q' : Type u} [Group Q] [Group Q'] (e : Q ≃* Q')
     {L : Subgroup Q} (hL : IsComponentOf L ⊤) : IsComponentOf (L.map e.toMonoidHom) ⊤ := by
   rw [CFSG.Adapters.isComponentOf_top_iff] at hL ⊢
-  exact CFSG.Walter.isComponentOf_top_map_of_mulEquiv e hL
+  exact GorensteinWalter.isComponentOf_map_of_mulEquiv e hL
 
 @[expose] noncomputable def quotientCenterEquiv {L L' : Type*} [Group L] [Group L'] (e : L ≃* L') :
     L ⧸ Subgroup.center L ≃* L' ⧸ Subgroup.center L' :=
@@ -89,7 +73,7 @@ theorem sstarConditions_map {Q Q' : Type u} [Group Q] [Group Q'] [Finite Q] (e :
         Omega1 (T.map e.toMonoidHom ⊓ goldschmidtLayer Q') ∧
       ∀ L : Subgroup Q', IsComponentOf L ⊤ → IsGoldTypeI L ∨ IsGoldTypeII L := by
   obtain ⟨h1, h2, h3, h4⟩ := h
-  have hP := pCore_map_mulEquiv 2 e
+  have hP := RankThreeCoreUniqueness.Helpers.pCore_map_mulEquiv 2 e
   have hE := goldschmidtLayer_map_mulEquiv' e
   have hZ : (Subgroup.center Q).map e.toMonoidHom = Subgroup.center Q' :=
     Subgroup.map_center_eq e
@@ -120,12 +104,6 @@ section OddCore
 
 variable {P P' : Type*} [Group P] [Group P'] [Finite P] [Finite P']
 
-theorem odd_card_goldschmidtOddCore (Q : Type*) [Group Q] [Finite Q] :
-    Odd (Nat.card (goldschmidtOddCore Q)) := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  rw [goldschmidtOddCore_eq_pPrimeCore]
-  exact Nat.coprime_two_left.mp CFSG.pPrimeCore_coprime_card
-
 theorem comap_goldschmidtOddCore_eq (φ : P →* P') (hφ : Function.Surjective φ)
     (hker : Odd (Nat.card φ.ker)) :
     (goldschmidtOddCore P').comap φ = goldschmidtOddCore P := by
@@ -148,12 +126,12 @@ theorem comap_goldschmidtOddCore_eq (φ : P →* P') (hφ : Function.Surjective 
     have hodd : Odd (Nat.card ((goldschmidtOddCore P').comap φ)) := by
       rw [← hcard]
       exact (hker.of_dvd_nat hkerdvd).mul
-        ((odd_card_goldschmidtOddCore P').of_dvd_nat hrange)
+        ((CGT.Timmesfeld75.odd_card_goldschmidtOddCore P').of_dvd_nat hrange)
     exact le_sSup ⟨hn, hodd⟩
   · rw [← Subgroup.map_le_iff_le_comap]
     have hn : ((goldschmidtOddCore P).map φ).Normal := (goldschmidtOddCore_normal P).map φ hφ
     have hodd : Odd (Nat.card ((goldschmidtOddCore P).map φ)) :=
-      (odd_card_goldschmidtOddCore P).of_dvd_nat (Subgroup.card_map_dvd _ φ)
+      (CGT.Timmesfeld75.odd_card_goldschmidtOddCore P).of_dvd_nat (Subgroup.card_map_dvd _ φ)
     exact le_sSup ⟨hn, hodd⟩
 
 @[expose] noncomputable def oddCoreQuotientEquiv (φ : P →* P') (hφ : Function.Surjective φ)
@@ -187,15 +165,6 @@ section Sylow
 
 variable {G : Type*} [Group G]
 
-theorem exists_sylow_of_isSylowIn {p : ℕ} {T X : Subgroup G} (h : fusionIsSylowIn p T X) :
-    ∃ P : Sylow p X, (P : Subgroup X) = T.subgroupOf X := by
-  obtain ⟨hTX, hT, hmax⟩ := h
-  refine ⟨⟨T.subgroupOf X, hT.comap_subtype, fun {Q} hQ hTQ => ?_⟩, rfl⟩
-  have h1 := hmax (Q.map X.subtype) (Subgroup.map_subtype_le Q) (hQ.map X.subtype) fun s hs =>
-    ⟨⟨s, hTX hs⟩, hTQ (show (⟨s, hTX hs⟩ : X) ∈ T.subgroupOf X from hs), rfl⟩
-  rw [← h1]
-  exact Subgroup.le_comap_map (f := X.subtype) Q
-
 theorem isSylowIn_of_sylow {p : ℕ} {T X : Subgroup G} (hTX : T ≤ X) (P : Sylow p X)
     (hP : (P : Subgroup X) = T.subgroupOf X) : fusionIsSylowIn p T X := by
   have hT : IsPGroup p T := by
@@ -213,7 +182,7 @@ theorem isSylowIn_of_sylow {p : ℕ} {T X : Subgroup G} (hTX : T ≤ X) (P : Syl
 theorem exists_sylow_subgroupOf_of_normal [Finite G] {p : ℕ} [Fact p.Prime] {T H K : Subgroup G}
     (hT : fusionIsSylowIn p T H) (hKH : K ≤ H) (hKn : (K.subgroupOf H).Normal) :
     ∃ P : Sylow p K, (P : Subgroup K) = T.subgroupOf K := by
-  obtain ⟨PT, hPT⟩ := exists_sylow_of_isSylowIn hT
+  obtain ⟨PT, hPT⟩ := Holt.exists_sylow_eq_subgroupOf_of_fusionIsSylowIn hT
   obtain ⟨P₁, hP₁⟩ := CFSG.Walter.exists_sylow_map_eq_inf_of_isSubnormal PT hKn.isSubnormal
   let e : ↥(K.subgroupOf H) ≃* ↥K := Subgroup.subgroupOfEquivOfLe hKH
   have he : Function.Surjective e.toMonoidHom := e.surjective
@@ -261,7 +230,7 @@ theorem isSStarIn_of_surjective {H A : Subgroup G} {H' A' : Subgroup G'} (hS : I
   have hT'H' : T' ≤ H' := Subgroup.map_subtype_le _
   have hT'sub : T'.subgroupOf H' = T₀.map f :=
     Subgroup.comap_map_eq_self_of_injective H'.subtype_injective _
-  obtain ⟨PT, hPT⟩ := exists_sylow_of_isSylowIn hT
+  obtain ⟨PT, hPT⟩ := Holt.exists_sylow_eq_subgroupOf_of_fusionIsSylowIn hT
   have hmemA' : ∀ x (hx : x ∈ A'), ∃ a ∈ A₀, f a = ⟨x, hA'H' hx⟩ := by
     intro x hx
     have hx' : (⟨x, hA'H' hx⟩ : H') ∈ A'.subgroupOf H' := hx
@@ -492,7 +461,7 @@ theorem isSStarIn_quotient {H A : Subgroup G} (hS : IsSStarIn H A) (N : Subgroup
 omit [Finite G'] in
 theorem isSStarIn_barOf {H A : Subgroup G} (hS : IsSStarIn H A) :
     IsSStarIn (⊤ : Subgroup (H ⧸ goldschmidtOddCore H)) (barOf H A) :=
-  isSStarIn_quotient hS _ (odd_card_goldschmidtOddCore H)
+  isSStarIn_quotient hS _ (CGT.Timmesfeld75.odd_card_goldschmidtOddCore H)
 
 theorem isSStarIn_map_of_injective {H A : Subgroup G} (hS : IsSStarIn H A) (φ : G →* G')
     (hφ : Function.Injective φ) : IsSStarIn (H.map φ) (A.map φ) := by
@@ -535,13 +504,5 @@ theorem isSStarIn_subgroupOf {H A X : Subgroup G} (hS : IsSStarIn H A) (hHX : H 
     rfl
 
 end Main
-
-theorem isElemAbelian_map {G G' : Type*} [Group G] [Group G'] {p : ℕ} {E : Subgroup G}
-    (hE : IsElemAbelian p E) (f : G →* G') : IsElemAbelian p (E.map f) :=
-  CFSG.Open.IsElemAbelian.map hE _
-
-theorem isElemAbelian_subgroupOf {G : Type*} [Group G] {p : ℕ} {E : Subgroup G}
-    (hE : IsElemAbelian p E) (X : Subgroup G) : IsElemAbelian p (E.subgroupOf X) :=
-  CFSG.Open.IsElemAbelian.subgroupOf hE X
 
 end CFSG.Goldschmidt.SStarTransport

@@ -5,6 +5,8 @@ public import CFSG.LocalAnalysis.SeitzReduction.LinearPilotHR8Field
 public import CFSG.LocalAnalysis.SeitzReduction.LinearPilotGlobalNormalDescent
 public import CFSG.LocalAnalysis.SeitzReduction.F4PilotHR8Instances
 public import CFSG.LocalAnalysis.SeitzReduction.OmegaPilotNeighbourCore
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Mathlib.GroupTheory.IsSubnormal
 
 public section
 
@@ -87,7 +89,7 @@ theorem neighbour_overgroup_anisoTorus_four (hset : SeitzSetting G L)
   have hf2 : 2 ≤ f := (LinearPilot.four_le_card_iff_two_le hKc).1 hq
   exact LinearPilot.neighbour_overgroup_slm_center (by norm_num) (Or.inr hf2) hcat
     hset.standardSetting.kProper
-    (F4Pilot.centralizer_ne_top_of_ne_bot hset.standardSetting.simple hset.standardSetting.nonab
+    (centralizer_ne_top_of_ne_bot hset.standardSetting.simple hset.standardSetting.nonab
       hXne) htX ht (hDC.trans inf_le_left) hDq hDm hcomp hsyl hstd hnn
 
 theorem neighbour_overgroup_anisoTorus_four_field (hset : SeitzSetting G L)
@@ -154,13 +156,13 @@ theorem neighbourCore_anisoTorus_four (hset : SeitzSetting G L) {f : ℕ} {K : T
     (inf_centralizer_eq_zpowers_minus hset le_rfl hKc hirr e htC ht) le_rfl hirr e hX hDe
   obtain ⟨F, _, _, -, ⟨ε⟩⟩ :=
     CFSG.ComponentClassification.CatLeafProof.nonempty_mulEquiv_psl_of_lieModel
-      (CFSG.ComponentClassification.CatLeaf.statedClassicalModel_of_lieModel_psl hmodel).1 hmodel
+      (GH74.Generic.BProg.B2.T4.T4OutCore.stated_PSL hmodel).1 hmodel
   have hOut : Group.IsSolvable (CFSG.ComponentClassification.OuterAutomorphisms.Outer Kc) :=
     LinearPilot.isSolvable_outer_of_mulEquiv (by norm_num)
       (ε.trans (QuotientGroup.quotientMulEquivOfEq (LinearFlag.scalars_eq_center 4 F).symm))
   obtain ⟨-, -, q, hqs, hqker, hkodd, hqapp⟩ := exists_surjective_neighbourCore_of_field htC ht
     hLt htX hD hDq hXo hsyl hKcomp hDK hsN hout hOut
-  exact ⟨q, hqs, LinearPilot.ker_eq_center_of_surjective_of_center_eq_bot hqs hqker hZK, hkodd,
+  exact ⟨q, hqs, ker_eq_center_of_surjective_of_center_eq_bot hqs hqker hZK, hkodd,
     hqapp, exists_mem_normalizer_neighbourCore_comm htX hsN q hqapp,
     exists_injective_neighbourCore_restrict (hDC.trans inf_le_left) hDq hZD q hqker hqapp⟩
 

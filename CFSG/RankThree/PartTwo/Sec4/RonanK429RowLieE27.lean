@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.RankThreeTheoremC.KFactProofs.T29.Parrott.LThreeEpsRank
 public import CFSG.RankThree.PartTwo.Sec4.LThreePiProj
 public import CFSG.LocalAnalysis.RankThreeTheoremC.KFactProofs.T29.Parrott.LThreeEpsMat
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Shared.Mathlib.Algebra.Group.End
 
 public section
 
@@ -31,26 +33,6 @@ theorem card_map_eq_of_ker_eq {X Y : Type*} [Group X] [Group Y] (f₁ : G →* X
     ((QuotientGroup.quotientMulEquivOfEq hk).trans
       (QuotientGroup.quotientKerEquivRange (f₂.comp H.subtype)))).toEquiv
 
-theorem commute_of_mem_closure {X : Set G} (hX : ∀ x ∈ X, ∀ y ∈ X, x * y = y * x) {a b : G}
-    (ha : a ∈ Subgroup.closure X) (hb : b ∈ Subgroup.closure X) : a * b = b * a := by
-  have hXc : Subgroup.closure X ≤ Subgroup.centralizer X :=
-    (Subgroup.closure_le _).mpr fun x hx => Subgroup.mem_centralizer_iff.mpr fun y hy =>
-      hX y hy x hx
-  have hXa : Subgroup.closure X ≤ Subgroup.centralizer {a} := by
-    refine (Subgroup.closure_le _).mpr fun x hx => Subgroup.mem_centralizer_iff.mpr ?_
-    rintro y rfl
-    exact (Subgroup.mem_centralizer_iff.mp (hXc ha) x hx).symm
-  exact Subgroup.mem_centralizer_iff.mp (hXa hb) a rfl
-
-theorem pow_three_of_mem_closure {X : Set G} (hX : ∀ x ∈ X, ∀ y ∈ X, x * y = y * x)
-    (hX3 : ∀ x ∈ X, x ^ 3 = 1) {a : G} (ha : a ∈ Subgroup.closure X) : a ^ 3 = 1 := by
-  induction ha using Subgroup.closure_induction with
-  | mem x hx => exact hX3 x hx
-  | one => exact one_pow 3
-  | mul x y hx hy ihx ihy =>
-    rw [(Commute.mul_pow (commute_of_mem_closure hX hx hy) 3), ihx, ihy, one_mul]
-  | inv x hx ihx => rw [inv_pow, ihx, inv_one]
-
 theorem conj_injective_of_center {S : Type*} [Group S]
     (hZ : ∀ s : S, (∀ t : S, s * t = t * s) → s = 1) :
     Function.Injective (MulAut.conj : S →* MulAut S) := by
@@ -62,19 +44,6 @@ theorem conj_injective_of_center {S : Type*} [Group S]
   simp only [MulAut.conj_apply, MulAut.one_apply] at h
   calc s * t = s * t * s⁻¹ * s := by group
     _ = t * s := by rw [h]
-
-theorem center_trivial_of_isSimpleGroup {S : Type*} [Group S] (hs : IsSimpleGroup S)
-    (hna : ∃ a b : S, a * b ≠ b * a) : ∀ s : S, (∀ t : S, s * t = t * s) → s = 1 := by
-  intro s hs'
-  have := hs
-  rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal (Subgroup.center S) with h | h
-  · have hm : s ∈ Subgroup.center S := Subgroup.mem_center_iff.mpr fun t => (hs' t).symm
-    rw [h] at hm
-    exact (Subgroup.mem_bot).mp hm
-  · exfalso
-    obtain ⟨a, b, hab⟩ := hna
-    have ha : a ∈ Subgroup.center S := h ▸ Subgroup.mem_top a
-    exact hab (Subgroup.mem_center_iff.mp ha b).symm
 
 theorem false_of_fix_e9 {S : Type*} [Group S] [Finite S] (D : Subgroup (MulAut S))
     (hD : ∀ B ≤ D, (∀ b ∈ B, b ^ 3 = 1) → (∀ a ∈ B, ∀ b ∈ B, a * b = b * a) → Nat.card B ≤ 9)
@@ -90,7 +59,7 @@ theorem false_of_fix_e9 {S : Type*} [Group S] [Finite S] (D : Subgroup (MulAut S
   set X : Set (MulAut S) := insert α (I : Set (MulAut S)) with hX
   have hαI : ∀ y ∈ I, α * y = y * α := by
     rintro _ ⟨e, he, rfl⟩
-    have h := CFSG.RankThree.PartTwo.KFacts.mul_mulAutConj_mul_inv α e
+    have h := Fischer.mul_conj_mul_inv α e
     rw [hfix e (hEK he)] at h
     calc α * MulAut.conj e = α * MulAut.conj e * α⁻¹ * α := by group
       _ = MulAut.conj e * α := by rw [h]
@@ -116,8 +85,8 @@ theorem false_of_fix_e9 {S : Type*} [Group S] [Finite S] (D : Subgroup (MulAut S
     rcases hx with rfl | ⟨e, -, rfl⟩
     · exact hαD
     · exact hinn e
-  have hB9 := hD B hBD (fun b hb => pow_three_of_mem_closure hXc hX3 hb)
-    (fun a ha b hb => commute_of_mem_closure hXc ha hb)
+  have hB9 := hD B hBD (fun b hb => Sec15.Sylow155L143.closure_pow_three hXc hX3 hb)
+    (fun a ha b hb => closure_comm hXc ha hb)
   have hIB : I ≤ B := fun x hx => Subgroup.subset_closure (Set.mem_insert_of_mem _ hx)
   have hIeq : I = B := Subgroup.eq_of_le_of_card_ge hIB (by rw [hI9]; exact hB9)
   have hαB : α ∈ B := Subgroup.subset_closure (Set.mem_insert _ _)

@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.SeitzReduction.E7PilotClassUF4Perfect
 public import CFSG.LocalAnalysis.SeitzReduction.E6PilotCentralizerZCore
 public import CFSG.LocalAnalysis.SeitzReduction.EPilotWeakF3
+import CFSG.FeitThompson.Local.CriticalRegularComplementFixedPoints
 
 public section
 
@@ -52,7 +53,7 @@ theorem isPGroup_radicalU [Finite K] [CharP K 2] : IsPGroup 2 (radicalU K) := by
     (parabolicRadical_le_posUnipotent _).trans posUnipotent_le_adjointGroup
   obtain ⟨-, hQp, -⟩ :=
     (parabolic_root_radical_Levi_factors .E7 K uNodes).2.2.2.2.2.2.2.2.2.2.2.2 2
-  exact (F4Pilot.isPGroup_subgroupOf_of_le hQC hQp).map _
+  exact (FeitThompson.isPGroup_subgroupOf hQC hQp).map _
 
 variable (K) in
 @[expose] noncomputable def uLevi : Subgroup (adjointGroup .E7 K) :=

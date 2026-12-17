@@ -2,6 +2,9 @@ module
 
 public import CFSG.Quasithin.Vol2.E2SevenKG1L2
 public import CFSG.Quasithin.Background.E2SolvTwo
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
 
 public section
 
@@ -14,32 +17,6 @@ namespace E2
 
 variable {G : Type} [Group G] [Finite G]
 
-omit [Finite G] in
-private theorem isPGroup_zpowers_of_pow {a : G} {r : ℕ} (h : a ^ 2 ^ r = 1) :
-    IsPGroup 2 (Subgroup.zpowers a) := by
-  rintro ⟨g, i, rfl⟩
-  refine ⟨r, Subtype.ext ?_⟩
-  change (a ^ i) ^ 2 ^ r = 1
-  rw [← zpow_natCast, ← zpow_mul, mul_comm, zpow_mul, zpow_natCast, h, one_zpow]
-
-omit [Finite G] in
-private theorem eq_one_of_forall_commute_of_simple {K : Subgroup G} (hs : IsSimpleGroup ↥K)
-    (hnab : ∃ a b : ↥K, a * b ≠ b * a) {x : G} (hx : x ∈ K) (hc : ∀ y ∈ K, x * y = y * x) :
-    x = 1 := by
-  have hZ : Subgroup.center ↥K = ⊥ := by
-    rcases hs.eq_bot_or_eq_top_of_normal (Subgroup.center ↥K) with h | h
-    · exact h
-    · exfalso
-      obtain ⟨a, b, hab⟩ := hnab
-      have ha : a ∈ Subgroup.center ↥K := h ▸ Subgroup.mem_top a
-      exact hab ((Subgroup.mem_center_iff.mp ha b).symm)
-  have hxZ : (⟨x, hx⟩ : ↥K) ∈ Subgroup.center ↥K := by
-    rw [Subgroup.mem_center_iff]
-    intro y
-    exact Subtype.ext (hc y y.2).symm
-  rw [hZ, Subgroup.mem_bot] at hxZ
-  exact congrArg Subtype.val hxZ
-
 theorem cjSub_eq_or_eq_of_prod {K K' : Subgroup G} (hs : IsSimpleGroup ↥K)
     (hnab : ∃ a b : ↥K, a * b ≠ b * a) (hcomm : ∀ a ∈ K, ∀ b ∈ K', a * b = b * a)
     (hcard : Nat.card K = Nat.card K') {u : G}
@@ -50,7 +27,7 @@ theorem cjSub_eq_or_eq_of_prod {K K' : Subgroup G} (hs : IsSimpleGroup ↥K)
   have hcardA : Nat.card A = Nat.card K :=
     Subgroup.card_map_of_injective (MulAut.conj u).injective
   have hKN' : K' ≤ Subgroup.normalizer (K : Set G) :=
-    le_normalizer_of_commute fun a ha b hb => (hcomm b hb a ha).symm
+    shift_le_normalizer_of_comm fun a ha b hb => (hcomm b hb a ha).symm
   have hLN : K ⊔ K' ≤ Subgroup.normalizer (K : Set G) := sup_le Subgroup.le_normalizer hKN'
   have hAL : A ≤ K ⊔ K' := by
     intro x hx
@@ -98,11 +75,11 @@ theorem cjSub_eq_or_eq_of_prod {K K' : Subgroup G} (hs : IsSimpleGroup ↥K)
       intro a ha
       have haL := hAL ha
       rw [← SetLike.mem_coe, Subgroup.coe_mul_of_left_le_normalizer_right K K'
-        (le_normalizer_of_commute hcomm)] at haL
+        (shift_le_normalizer_of_comm hcomm)] at haL
       obtain ⟨k, hk, b, hb, rfl⟩ := haL
       change k * b ∈ K'
       have hk1 : k = 1 := by
-        apply eq_one_of_forall_commute_of_simple hs hnab hk
+        apply E22N.plumb_eq_one_of_central hs hnab hk
         intro y hy
         have h1 := hcent (k * b) ha y hy
         have h2 := hcomm y hy b hb
@@ -157,9 +134,9 @@ theorem kgBenderInnerTwo_of_facts {X T M K : Subgroup G} {t : G} (hP : MinParabo
     rw [hcomm, Subgroup.mem_bot, commutatorElement_eq_one_iff_mul_comm] at h1
     exact h1
   have hLNK : L ≤ Subgroup.normalizer (K : Set G) :=
-    sup_le Subgroup.le_normalizer (le_normalizer_of_commute fun a ha b hb => (hKK'c b hb a ha).symm)
+    sup_le Subgroup.le_normalizer (shift_le_normalizer_of_comm fun a ha b hb => (hKK'c b hb a ha).symm)
   have hLNK' : L ≤ Subgroup.normalizer (K' : Set G) :=
-    sup_le (le_normalizer_of_commute hKK'c) Subgroup.le_normalizer
+    sup_le (shift_le_normalizer_of_comm hKK'c) Subgroup.le_normalizer
   let eK : ↥K' ≃* ↥K :=
     (K.equivMapOfInjective (MulAut.conj t).toMonoidHom (MulAut.conj t).injective).symm
   have hcardK' : Nat.card K = Nat.card K' := (Nat.card_congr eK.toEquiv).symm
@@ -178,7 +155,7 @@ theorem kgBenderInnerTwo_of_facts {X T M K : Subgroup G} {t : G} (hP : MinParabo
     rwa [inf_assoc, inf_of_le_right (le_sup_right : K' ≤ L)] at this
   have hT2 : IsPGroup 2 T := hP.isSylow.2.1
   have hLprod : ((L : Subgroup G) : Set G) = (K : Set G) * (K' : Set G) :=
-    Subgroup.coe_mul_of_left_le_normalizer_right K K' (le_normalizer_of_commute hKK'c)
+    Subgroup.coe_mul_of_left_le_normalizer_right K K' (shift_le_normalizer_of_comm hKK'c)
   have hdec : ∀ x ∈ T ⊓ L, ∃ a ∈ T ⊓ K, ∃ b ∈ T ⊓ K', x = a * b := by
     intro x hx
     have hxL : x ∈ (K : Set G) * (K' : Set G) := by
@@ -203,7 +180,7 @@ theorem kgBenderInnerTwo_of_facts {X T M K : Subgroup G} {t : G} (hP : MinParabo
       exact and_congr ((Subgroup.mem_normalizer_iff.mp (Subgroup.le_normalizer hx.1)) z)
         ((Subgroup.mem_normalizer_iff.mp (hLNK hx.2)) z)
     have hbN : b ∈ Subgroup.normalizer ((T ⊓ K : Subgroup G) : Set G) :=
-      le_normalizer_of_commute (A := K') (B := T ⊓ K) (fun b hb a ha => (hKK'c a ha.2 b hb).symm) hb
+      shift_le_normalizer_of_comm (A := K') (B := T ⊓ K) (fun b hb a ha => (hKK'c a ha.2 b hb).symm) hb
     have haN : a ∈ Subgroup.normalizer ((T ⊓ K : Subgroup G) : Set G) := by
       have := Subgroup.mul_mem _ hxN (Subgroup.inv_mem _ hbN)
       simpa using this
@@ -213,13 +190,13 @@ theorem kgBenderInnerTwo_of_facts {X T M K : Subgroup G} {t : G} (hP : MinParabo
       exact and_congr ((Subgroup.mem_normalizer_iff.mp (Subgroup.le_normalizer hx.1)) z)
         ((Subgroup.mem_normalizer_iff.mp (hLNK' hx.2)) z)
     have haN' : a ∈ Subgroup.normalizer ((T ⊓ K' : Subgroup G) : Set G) :=
-      le_normalizer_of_commute (A := K) (B := T ⊓ K') (fun a ha b hb => hKK'c a ha b hb.2) ha
+      shift_le_normalizer_of_comm (A := K) (B := T ⊓ K') (fun a ha b hb => hKK'c a ha b hb.2) ha
     have hbN' : b ∈ Subgroup.normalizer ((T ⊓ K' : Subgroup G) : Set G) := by
       have := Subgroup.mul_mem _ (Subgroup.inv_mem _ haN') hxN'
       simpa [mul_assoc] using this
-    have haT := le_of_le_normalizer_of_isSylowTwoOf hTK (isPGroup_zpowers_of_pow ha1)
+    have haT := le_of_le_normalizer_of_isSylowTwoOf hTK (ComponentClassification.HSFLit.Sec8.isPGroup_zpowers_of_pow ha1)
       (Subgroup.zpowers_le.mpr ha) (Subgroup.zpowers_le.mpr haN) (Subgroup.mem_zpowers a)
-    have hbT := le_of_le_normalizer_of_isSylowTwoOf hTK' (isPGroup_zpowers_of_pow hb1)
+    have hbT := le_of_le_normalizer_of_isSylowTwoOf hTK' (ComponentClassification.HSFLit.Sec8.isPGroup_zpowers_of_pow hb1)
       (Subgroup.zpowers_le.mpr hb) (Subgroup.zpowers_le.mpr hbN') (Subgroup.mem_zpowers b)
     exact ⟨a, haT, b, hbT, rfl⟩
   refine ⟨?_, fun x hx hx2 => ?_⟩

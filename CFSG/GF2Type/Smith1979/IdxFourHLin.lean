@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LargeExtraspecial.S3Basic
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -10,7 +11,6 @@ attribute [-instance] instAddCommGroupOfIsSimpleAddGroupOfIsNilpotent
 namespace CFSG.GF2Type.Smith1979.IdxFour
 
 open Module QuadraticMap CFSG.LargeExtraspecial
-open CFSG.RankThree.Literature.FSmith (zmod2_cases)
 
 variable {G : Type} [Group G] [Finite G] {S : Setting G}
 

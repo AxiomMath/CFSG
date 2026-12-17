@@ -66,11 +66,11 @@ theorem kgLangS1EFixedLift_core (k : Type) [Field k] [Finite k] (L : Type) [Fiel
   · intro u
     apply baseChangeGL_injective ι
     rw [map_mul, map_mul, map_inv, hgg, hbc, hbc, hconj u]
-  · refine kgLangS1EFixedLift_mem_torus_of_baseChange ι
+  · refine RankThree.Classical2.mem_torusGroup_of_baseChangeGL_mem ι
       (mul_mem (mul_mem hc' hg') (inv_mem hc')) ?_
     rw [map_mul, map_mul, map_inv, hcc, hgg]
     exact hgT
-  · refine kgLangS1EFixedLift_mem_torus_of_baseChange ι
+  · refine RankThree.Classical2.mem_torusGroup_of_baseChangeGL_mem ι
       (mul_mem (mul_mem hc' (e6Isogeny k' (minBC e6Data_valid κ (j u₀))).2) (inv_mem hc')) ?_
     rw [map_mul, map_mul, map_inv, hcc, hbc]
     exact hu₀

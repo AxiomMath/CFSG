@@ -1,6 +1,7 @@
 module
 
 public import CFSG.OddTranspositions.PartFour.Fourteen.TableE1Five
+import CFSG.Mathlib.Algebra.Group.Basic
 
 public section
 
@@ -20,24 +21,6 @@ attribute [local instance] fact_prime_five
 private theorem five_eq_zero : (5 : ZMod 5) = 0 := by decide
 
 variable {n : ℕ} {b : LinearMap.BilinForm (ZMod 5) (Fin n → ZMod 5)}
-
-private theorem pow_three_eq_one_of_braid {H : Type*} [Group H] {a c : H} (ha : a * a = 1)
-    (hc : c * c = 1) (h : a * c * a = c * a * c) : (a * c) ^ 3 = 1 := by
-  have ha' : a⁻¹ = a := inv_eq_of_mul_eq_one_right ha
-  have hc' : c⁻¹ = c := inv_eq_of_mul_eq_one_right hc
-  calc (a * c) ^ 3 = (a * c * a) * (c * a * c) := by
-        simp only [pow_succ, pow_zero, one_mul, mul_assoc]
-    _ = (c * a * c) * (c⁻¹ * a⁻¹ * c⁻¹) := by rw [h, ha', hc']
-    _ = 1 := by group
-
-private theorem pow_five_eq_one_of_braid {H : Type*} [Group H] {a c : H} (ha : a * a = 1)
-    (hc : c * c = 1) (h : a * c * a * c * a = c * a * c * a * c) : (a * c) ^ 5 = 1 := by
-  have ha' : a⁻¹ = a := inv_eq_of_mul_eq_one_right ha
-  have hc' : c⁻¹ = c := inv_eq_of_mul_eq_one_right hc
-  calc (a * c) ^ 5 = (a * c * a * c * a) * (c * a * c * a * c) := by
-        simp only [pow_succ, pow_zero, one_mul, mul_assoc]
-    _ = (c * a * c * a * c) * (c⁻¹ * a⁻¹ * c⁻¹ * a⁻¹ * c⁻¹) := by rw [h, ha', hc']
-    _ = 1 := by group
 
 private theorem refl_mul_refl_mul_refl_eq_refl_act (hsym : ∀ x y, b x y = b y x)
     (x y : Fin n → ZMod 5) :
@@ -66,7 +49,7 @@ theorem refl_mul_refl_pow_three (hsym : ∀ x y, b x y = b y x) {p q : Fin n →
       congr 1
       rw [act_refl hp, act_refl hq, hsym q p, h]
       linear_combination (norm := module) five_eq_zero • (p + q)
-  exact pow_three_eq_one_of_braid (refl_mul_self p) (refl_mul_self q) hbraid
+  exact pow_three_of_braid (refl_mul_self p) (refl_mul_self q) hbraid
 
 theorem refl_mul_refl_pow_five (hsym : ∀ x y, b x y = b y x) {p q : Fin n → ZMod 5}
     (hp : b p p = 1) (hq : b q q = 1) (hpq : b p q = 1 ∨ b p q = -1) :
@@ -85,7 +68,7 @@ theorem refl_mul_refl_pow_five (hsym : ∀ x y, b x y = b y x) {p q : Fin n → 
       simp only [act_mul, act_refl hp, act_refl hq, LinearMap.BilinForm.add_left,
         LinearMap.BilinForm.smul_left, hp, hq, hsym q p, h]
       linear_combination (norm := module) five_eq_zero • (p + q)
-  exact pow_five_eq_one_of_braid (refl_mul_self p) (refl_mul_self q) hbraid
+  exact pow_five_of_braid (refl_mul_self p) (refl_mul_self q) hbraid
 
 private theorem norm_eq_one_of_eq_smul_pair (hsym : ∀ x y, b x y = b y x)
     {p q x : Fin n → ZMod 5} (hp : b p p = 1) (hq : b q q = 1) (hx : b x x = 1)

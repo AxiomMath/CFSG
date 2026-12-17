@@ -2,6 +2,7 @@ module
 
 public import CFSG.CGT.Harada80.Nonsingular
 public import CFSG.CGT.Harada80.Orbits
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -47,7 +48,7 @@ theorem mem_of_conj_eq_of_singular (hA : CaseA S) {u u' : ↥(blockU J)} (hu1 : 
 theorem quadQ_eq_zero_of_conj_eq (hA : CaseA S) {u u' : ↥(blockU J)} (hu1 : u ≠ 1)
     (hu : quadQ m (S.vec u) = 0) {g : G} (hg : g * (u : G) * g⁻¹ = u') :
     quadQ m (S.vec u') = 0 := by
-  rcases CFSG.RankThree.Literature.FSmith.zmod2_eq_zero_or_eq_one
+  rcases zmod2_cases
     (quadQ m (S.vec u')) with h | h
   · exact h
   · exfalso
@@ -157,9 +158,9 @@ theorem mem_of_conj_eq (hA : CaseA S) {x y : ↥(blockU J)} (hx : x ≠ 1) {g : 
     have h2 : (y : G) = 1 := congrArg Subtype.val h
     calc (x : G) = g⁻¹ * (g * (x : G) * g⁻¹) * g := by group
       _ = 1 := by rw [hg, h2]; group
-  rcases CFSG.RankThree.Literature.FSmith.zmod2_eq_zero_or_eq_one
+  rcases zmod2_cases
       (quadQ m (S.vec x)) with hqx | hqx <;>
-    rcases CFSG.RankThree.Literature.FSmith.zmod2_eq_zero_or_eq_one
+    rcases zmod2_cases
       (quadQ m (S.vec y)) with hqy | hqy
   · exact hA.mem_of_conj_eq_of_singular hx hy1 hqx hqy hg
   · exfalso

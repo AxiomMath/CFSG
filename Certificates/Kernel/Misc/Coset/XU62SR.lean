@@ -8,7 +8,4 @@ public section
 
 #kb_family_close "data/XU62SR.json" 1961 527553710478132155
 
-theorem CertificateChecks.KernelMiscCoset.XU62SR.t1 : CFSG.KBRoute.XU62SR.T1.ok = true :=
-  CFSG.KBRoute.XU62SR.t1
-
 end

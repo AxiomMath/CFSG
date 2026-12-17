@@ -9,14 +9,6 @@ namespace CFSG.LocalAnalysis.GLTheoremB
 open CFSG.Open
 open CFSG.ComponentClassification.OuterAutomorphisms (Outer)
 
-theorem isKGroup_subgroup' {G : Type*} [Group G] (hG : CFSG.Open.IsKGroup G)
-    (C : Subgroup G) : CFSG.Open.IsKGroup ↥C :=
-  hG.subgroup C
-
-theorem isKGroup_quotient' {G : Type*} [Group G] (hG : CFSG.Open.IsKGroup G) (N : Subgroup G)
-    [N.Normal] : CFSG.Open.IsKGroup (G ⧸ N) :=
-  hG.quotient N
-
 theorem outer_solvable_of_isQuasisimple (hSch : CFSG.AGLEmbedding.KFactCatalogSchreier)
     {X : Type} [Group X] [Finite X] (hX : CFSG.Open.IsKGroup X)
     (hq : CFSG.Open.IsQuasisimple X) : Group.IsSolvable (Outer X) := by
@@ -46,6 +38,6 @@ theorem outer_solvable_of_isQuasisimple (hSch : CFSG.AGLEmbedding.KFactCatalogSc
 theorem outer_solvable_of_component (hSch : CFSG.AGLEmbedding.KFactCatalogSchreier) {Q : Type}
     [Group Q] [Finite Q] (hQ : CFSG.Open.IsKGroup Q) {K : Subgroup Q} (hK : IsComponentOf K ⊤) :
     Group.IsSolvable (Outer ↥K) :=
-  outer_solvable_of_isQuasisimple hSch (isKGroup_subgroup' hQ K) hK.2.2
+  outer_solvable_of_isQuasisimple hSch (Open.IsKGroup.subgroup hQ K) hK.2.2
 
 end CFSG.LocalAnalysis.GLTheoremB

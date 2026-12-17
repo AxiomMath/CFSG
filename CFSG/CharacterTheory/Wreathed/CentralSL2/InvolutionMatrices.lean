@@ -1,6 +1,8 @@
 module
 
 public import CFSG.CharacterTheory.Wreathed.CentralSL2.ConjugacyNonsplit
+import CFSG.Mathlib.LinearAlgebra.Matrix.Determinant.Basic
+import CFSG.Mathlib.LinearAlgebra.Matrix.Kronecker
 
 public section
 
@@ -16,63 +18,11 @@ section Matrices
 
 variable {F : Type} [Field F]
 
-theorem minusIdentity_val :
-    (CFSG.Semidihedral.ProjectiveSL2Cover.minusIdentity F : Matrix (Fin 2) (Fin 2) F) = -1 := by
-  rw [CFSG.Semidihedral.ProjectiveSL2Cover.minusIdentity_matrix]
-  ext i j
-  fin_cases i <;> fin_cases j <;> simp
-
-theorem matrix_eq_one_or_neg_of_mul_self (h2 : (2 : F) ≠ 0) {X : Matrix (Fin 2) (Fin 2) F}
-    (hdet : X.det = 1) (hM : X * X = 1) : X = 1 ∨ X = -1 := by
-  have h00 := congrFun (congrFun hM 0) 0
-  have h01 := congrFun (congrFun hM 0) 1
-  have h10 := congrFun (congrFun hM 1) 0
-  have h11 := congrFun (congrFun hM 1) 1
-  simp only [Matrix.mul_apply, Fin.sum_univ_two, Matrix.one_apply_eq,
-    Matrix.one_apply_ne (show (0 : Fin 2) ≠ 1 by decide),
-    Matrix.one_apply_ne (show (1 : Fin 2) ≠ 0 by decide)] at h00 h01 h10 h11
-  rw [Matrix.det_fin_two] at hdet
-  have hsum : X 0 0 + X 1 1 ≠ 0 := by
-    intro hs
-    have hd : X 1 1 = -X 0 0 := by linear_combination hs
-    apply h2
-    rw [hd] at hdet
-    linear_combination -h00 - hdet
-  have hb0 : X 0 1 = 0 := by
-    have : X 0 1 * (X 0 0 + X 1 1) = 0 := by linear_combination h01
-    exact (mul_eq_zero.mp this).resolve_right hsum
-  have hc0 : X 1 0 = 0 := by
-    have : X 1 0 * (X 0 0 + X 1 1) = 0 := by linear_combination h10
-    exact (mul_eq_zero.mp this).resolve_right hsum
-  rw [hb0, hc0] at hdet h00
-  have ha : X 0 0 * X 0 0 = 1 := by linear_combination h00
-  have hda : X 1 1 = X 0 0 := by
-    have : X 0 0 * (X 1 1 - X 0 0) = 0 := by linear_combination hdet - ha
-    rcases mul_eq_zero.mp this with h | h
-    · rw [h, zero_mul] at ha
-      exact absurd ha zero_ne_one
-    · linear_combination h
-  rcases mul_self_eq_one_iff.mp ha with h1 | h1
-  · left
-    ext i j
-    fin_cases i <;> fin_cases j
-    · simpa using h1
-    · simpa using hb0
-    · simpa using hc0
-    · simpa using hda.trans h1
-  · right
-    ext i j
-    fin_cases i <;> fin_cases j
-    · simpa using h1
-    · simpa using hb0
-    · simpa using hc0
-    · simpa using hda.trans h1
-
 theorem SL2_eq_one_or_neg_of_mul_self (h2 : (2 : F) ≠ 0) {X : SpecialLinearGroup (Fin 2) F}
     (hX : X * X = 1) : X = 1 ∨ X = CFSG.Semidihedral.ProjectiveSL2Cover.minusIdentity F := by
   have hM : (X : Matrix (Fin 2) (Fin 2) F) * X = 1 := by
     rw [← SL_mul_val, hX, SL_one_val]
-  rcases matrix_eq_one_or_neg_of_mul_self h2 X.2 hM with h | h
+  rcases eq_one_or_neg_one_of_sq h2 X.2 hM with h | h
   · exact Or.inl (SL_eq_of_val F (h.trans (SL_one_val F).symm))
   · right
     apply SL_eq_of_val
@@ -134,7 +84,7 @@ theorem trace_eq_zero_of_mul_self_eq_neg (X : SpecialLinearGroup (Fin 2) F)
     (X : Matrix (Fin 2) (Fin 2) F).trace = 0 := by
   have hM : (X : Matrix (Fin 2) (Fin 2) F) * X = -1 := by
     rw [← SL_mul_val, hX, minusIdentity_val]
-  have hCH := cayley_hamilton_two (X : Matrix (Fin 2) (Fin 2) F)
+  have hCH := fin_two_mul_self (X : Matrix (Fin 2) (Fin 2) F)
   rw [hM, X.2, one_smul] at hCH
   have hzero : (X : Matrix (Fin 2) (Fin 2) F).trace • (X : Matrix (Fin 2) (Fin 2) F) = 0 := by
     rw [eq_sub_iff_add_eq] at hCH

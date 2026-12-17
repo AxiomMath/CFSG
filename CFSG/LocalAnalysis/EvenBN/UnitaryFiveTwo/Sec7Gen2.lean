@@ -94,7 +94,7 @@ theorem odd_card_centralizer_sup (h : d.Hyp) (hU : d.UnitaryProductData A) :
   have hzp : IsPGroup 2 (zpowers z) := by
     refine IsPGroup.of_card (n := 1) ?_
     rw [Nat.card_zpowers, hz2, pow_one]
-  obtain ⟨c, hcX, hc⟩ := Common.SwapUnique.exists_conj_le_of_isSylowOf hsyl (zpowers_le.2 hzX) hzp
+  obtain ⟨c, hcX, hc⟩ := GH72.Sec3Setting.exists_conj_le_of_isSylowOf_poly hsyl (zpowers_le.2 hzX) hzp
   have hzt : c * z * c⁻¹ ∈ zpowers d.t := hc z (mem_zpowers z)
   obtain ⟨k, hk⟩ := mem_zpowers_iff.1 hzt
   have hczord : orderOf (c * z * c⁻¹) = 2 := by

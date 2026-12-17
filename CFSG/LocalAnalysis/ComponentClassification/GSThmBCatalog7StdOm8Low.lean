@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.ComponentClassification.CatLeafProofOddOrthLow
 public import CFSG.LocalAnalysis.ComponentClassification.OddSelectorOrthogonal
 public import CFSG.LocalAnalysis.ComponentInitial.LocalBMaximalPropagation
+import CFSG.Shared.LocalAnalysis.ComponentInitial.EmptyLayerCharTwo
 
 public noncomputable section
 
@@ -17,7 +18,7 @@ theorem lieModel_of_equiv_psl_two {M : Type} [Group M] {F : Type} [Field F] [Fin
   have hadm : StatedLieAdmissible .PSL 2 p e :=
     ⟨hp, he, le_rfl, fun h => hF2 (hF.trans (Prod.mk.inj h).2),
       fun h => hF3 (hF.trans (Prod.mk.inj h).2)⟩
-  exact LieType.CurtisTits.lieModel_of_mulEquiv E.symm
+  exact Blueprint.LieModel.of_mulEquiv E.symm
     (Or.inl ⟨by decide, ⟨hadm, F, inferInstance, inferInstance, hF,
       ⟨projectiveSpecialLinearGroupEquivStatedProj 2 F⟩⟩⟩)
 
@@ -61,7 +62,7 @@ theorem pComponent_split_four {p e : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) (he : 1
   have hK2 : Nat.card K ≠ 2 := fun h => absurd (h ▸ hodd) (by decide)
   have hMc := isComponent_of_pComponent hodd hQ hM
   by_cases hK3 : Nat.card K = 3
-  · have := ((CatalogueBOrthogonalLowDimensionFrontiers.orthogonal_four_split_p_components_frontier
+  · have := ((CatalogueBOrthogonalFourSplitComponents.orthogonal_four_split_actual_p_component_verification
       hodd Q hQ hdim hS).2 hK3).1
     exact (CatLeafProof.not_isComponent_of_isSolvable hMc).elim
   obtain ⟨-, e', -, -, hsup, hq₁, hq₂, hn₁, hn₂, -, -, -⟩ :=
@@ -93,9 +94,9 @@ theorem two_pComponents_split_four (hodd : Odd (Nat.card K)) (hK3 : Nat.card K �
   set L₁ := (determinantLeftFactor K).map e'.symm.toMonoidHom
   set L₂ := (determinantRightFactor K).map e'.symm.toMonoidHom
   have hnormal := (inferInstance : (commutator (TauCeti.QuadraticMap.orthogonalGroup Q)).Normal)
-  have h₁ : IsPComponent 2 L₁ := LocalAnalysis.ComponentInitial.isPComponent_two_of_isComponent
+  have h₁ : IsPComponent 2 L₁ := GH74.E2.isPComponent_two_of_component
     ⟨hq₁, Subgroup.IsSubnormal.trans (hsup ▸ le_sup_left) hn₁.isSubnormal hnormal.isSubnormal⟩
-  have h₂ : IsPComponent 2 L₂ := LocalAnalysis.ComponentInitial.isPComponent_two_of_isComponent
+  have h₂ : IsPComponent 2 L₂ := GH74.E2.isPComponent_two_of_component
     ⟨hq₂, Subgroup.IsSubnormal.trans (hsup ▸ le_sup_right) hn₂.isSubnormal hnormal.isSubnormal⟩
   refine ⟨L₁, L₂, h₁, h₂, fun heq => ?_⟩
   obtain ⟨x, y, hxy⟩ := CatLeafProof.exists_mul_ne_of_isQuasisimple hq₁ (MulEquiv.refl L₁)

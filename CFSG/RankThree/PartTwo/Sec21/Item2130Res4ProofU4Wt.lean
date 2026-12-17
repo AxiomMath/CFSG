@@ -80,12 +80,12 @@ theorem sum_weights_eq_zero (hζ : IsPrimitiveRoot ζ 3) {n : ℕ} (b : Basis (F
   have hmat : LinearMap.toMatrix b b (ρ g) =
       Matrix.diagonal fun i => ζ ^ (w i (Additive.ofMul g)).val := by
     ext i j
-    rw [LinearMap.toMatrix_apply, hb, map_smul, Basis.repr_self, Finsupp.smul_apply,
+    rw [LinearMap.toMatrix_apply, hb, map_smul, Basis.repr_self, _root_.smul_apply,
       Finsupp.single_apply, Matrix.diagonal_apply]
     by_cases hij : i = j
     · subst hij
       simp
-    · simp [hij, Ne.symm hij]
+    · simp [hij]
   have h1 := hdet g
   rw [← LinearMap.det_toMatrix b, hmat, Matrix.det_diagonal] at h1
   have h2 : ∏ i, ζ ^ (w i (Additive.ofMul g)).val =
@@ -203,7 +203,7 @@ omit [CharP K 2] in
 theorem exists_cube_root_bar_inv (h : UnitaryFieldData 2 f K) (hf : Odd f) :
     ∃ ω : K, ω ^ 3 = 1 ∧ ω ≠ 1 ∧ h.bar ω = ω⁻¹ := by
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
-  have hK := card_sq_of_unitary h
+  have hK := HardMathSupport.Curtis.UnitaryLevi.card_unitary h
   have h3 : 3 ∣ Nat.card Kˣ := by
     rw [Nat.card_units, hK]
     have h1 : (2 ^ f) ^ 2 % 3 = 1 := by
@@ -279,8 +279,8 @@ theorem exists_orthonormal_eigen_plus (hf : Odd f) (E : Subgroup (uS h 4))
   have hdet : ∀ g : E, LinearMap.det (ρ g) = 1 := by
     intro g
     have e : ρ g = Matrix.toLin' (((g : uS h 4) : GL (Fin 4) K) : Matrix (Fin 4) (Fin 4) K) :=
-      LinearMap.ext fun v => by rw [hρ, Matrix.toLin'_apply]
-    rw [e, LinearMap.det_toLin']
+      LinearMap.ext fun v => by rw [hρ, Matrix.toLin'_apply', Matrix.mulVecLin_apply]
+    rw [e, Matrix.toLin'_apply', Matrix.det_mulVecLin]
     exact (g : uS h 4).2.2
   have hsum := sum_weights_eq_zero hζ b w hb hdet
   have hsep : ∀ g : E, (∀ i, w i (Additive.ofMul g) = 0) → g = 1 :=
@@ -309,7 +309,7 @@ theorem exists_orthonormal_eigen_plus (hf : Odd f) (E : Subgroup (uS h 4))
     congr 1
     exact (uF_symm h (b i) (b i)).symm
   choose s hs using fun i => CFSG.ClassicalGroups.Unitary.exists_norm_eq_of_fixed
-    (card_sq_of_unitary h) (hfix i) (inv_ne_zero (hnz i))
+    (HardMathSupport.Curtis.UnitaryLevi.card_unitary h) (hfix i) (inv_ne_zero (hnz i))
   have hdiag : ∀ (g : E) (i : Fin 4), (((g : uS h 4) : GL (Fin 4) K) : Matrix (Fin 4) (Fin 4) K)
       *ᵥ (s i • b i) = ω ^ (w i (Additive.ofMul g)).val • (s i • b i) := by
     intro g i

@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.McLaughlin.OddIndex.U3EvenGL
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.McLaughlin.OddIndex.Defs
+import CFSG.Shared.LocalAnalysis.AGLEmbedding.KFactProofs.JStarElimOrders
 
 public section
 
@@ -31,7 +32,7 @@ theorem exists_a4_pair {X : Type} [Group X] [Finite X] (hX : IsLThreeTwo X) {c :
   have ha3 : a₀ ^ 3 = 1 := by rw [ha₀, ← map_pow, aGL_pow, map_one]
   have ha1 : a₀ ≠ 1 := fun h => aGL_ne (e.symm.injective (by rw [← ha₀, h, map_one]))
   have haord : orderOf a₀ = 3 := orderOf_eq_prime ha3 ha1
-  have hcard := CFSG.AGLEmbeddingD2.McLaughlin.isLThreeTwo_card_eq hX
+  have hcard := RankThreeTheoremC.a6a_card_isLThreeTwo hX
   obtain ⟨g, hg⟩ := exists_conj_of_card_three hcard (Subgroup.zpowers a₀) (Subgroup.zpowers c)
     (by rw [Nat.card_zpowers, haord]) (by rw [Nat.card_zpowers, hc])
   obtain ⟨k, hk⟩ := Subgroup.mem_zpowers_iff.1 (hg a₀ (Subgroup.mem_zpowers a₀))

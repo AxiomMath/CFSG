@@ -3,6 +3,10 @@ module
 public import Certificates.Data.Kernel.O8.SBCen
 public import CFSG.LocalAnalysis.EvenSmallLie.OmegaEight.SpBranchKillC
 public import CFSG.LocalAnalysis.EvenSmallLie.OmegaEight.SpBranchExt
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.Init.Data.Nat.Basic
+import CFSG.Init.Prelude
+import CFSG.Mathlib.Algebra.GroupWithZero.Nat
 
 public section
 
@@ -10,28 +14,10 @@ namespace CFSG.KC.SBCen
 
 open CFSG.KC.Enum CFSG.EvenSmallLie.OmegaEight.SpBranch
 
-theorem cen_strictN (y : Nat) (k : Nat → Nat) : strictN y k = k y := by cases y <;> rfl
-
-theorem cen_strictB (y : Nat) (k : Nat → Bool) : strictB y k = k y := by cases y <;> rfl
-
-theorem cen_beq (a b : ℕ) : Nat.beq a b = decide (a = b) := by
-  cases h : Nat.beq a b
-  · exact (decide_eq_false (Nat.ne_of_beq_eq_false h)).symm
-  · exact (decide_eq_true (Nat.eq_of_beq_eq_true h)).symm
-
-theorem cen_blt (a b : ℕ) : Nat.blt a b = decide (a < b) :=
-  Bool.eq_iff_iff.2 (by rw [Nat.blt_eq, decide_eq_true_iff])
-
-theorem cen_shl (x k : ℕ) : Nat.shiftLeft x k = x * 2 ^ k := Nat.shiftLeft_eq x k
-
-theorem cen_nIf (b : Bool) (x y : ℕ) :
-    Bool.rec (motive := fun _ => ℕ) y x b = if b = true then x else y := by
-  cases b <;> rfl
-
 theorem extMulF_eq (N : ℕ) (mul : ℕ → ℕ → ℕ) (F : ℕ → ℕ) (z c d : ℕ) :
     extMulF N mul F z c d = extMul N mul F z c d := by
   unfold extMulF extMul
-  simp only [cen_nIf, cen_blt, decide_eq_true_eq]
+  simp only [nIf_eq, blt_eq_decide, decide_eq_true_eq]
   rfl
 
 @[expose] def packF (ps : List (ℕ → Bool)) (c : ℕ) : ℕ :=
@@ -64,7 +50,7 @@ theorem cmL_eq (mul : ℕ → ℕ → ℕ) (c : ℕ) (L : List ℕ) :
   | cons q L ih =>
     have e : cmL mul c (q :: L) = Nat.add (Bool.rec (motive := fun _ => ℕ) 0 1
         (Nat.beq (mul c q) (mul q c))) (Nat.shiftLeft (cmL mul c L) 20) := rfl
-    rw [e, List.map_cons, packF_cons, ih, cen_shl, cen_nIf, cen_beq]
+    rw [e, List.map_cons, packF_cons, ih, k7_shl, nIf_eq, cen_beq]
     simp only [beq_iff_eq, decide_eq_true_eq, Nat.add_eq]
     ring
 
@@ -76,8 +62,8 @@ theorem cmL_eq (mul : ℕ → ℕ → ℕ) (c : ℕ) (L : List ℕ) :
 theorem cen_eq (mul : ℕ → ℕ → ℕ) (Q U : List ℕ) (c : ℕ) :
     cen mul Q U Q.length c = packF (cenPreds mul Q U) c := by
   unfold cen
-  rw [cen_strictN, cenPreds, packF_cons, packF_append, packF_and, packF_and, List.length_map]
-  simp only [cen_nIf, cen_beq, decide_eq_true_eq, cmL_eq, cen_shl, Nat.add_eq, Nat.mul_eq,
+  rw [KS.QMdlK.strictN_q, cenPreds, packF_cons, packF_append, packF_and, packF_and, List.length_map]
+  simp only [nIf_eq, cen_beq, decide_eq_true_eq, cmL_eq, k7_shl, Nat.add_eq, Nat.mul_eq,
     isOrd4]
   by_cases h0 : mul c c = 0
   · by_cases hc : c = 0
@@ -171,14 +157,6 @@ theorem census_counts {mul : ℕ → ℕ → ℕ} {Q U : List ℕ} {N T : ℕ} (
         by rw [List.length_map], lane_append hL, ← List.append_nil (U.map _), lane_map hL _ _ U i hi,
       kCount_kOrd4_eq]
 
-theorem natRec_sum (F : ℕ → ℕ) : ∀ k,
-    Nat.rec (motive := fun _ => ℕ) 0 (fun l ih2 => Nat.add (F l) ih2) k = ((List.range k).map F).sum
-  | 0 => rfl
-  | k + 1 => by
-    change F k + Nat.rec (motive := fun _ => ℕ) 0 (fun l ih2 => Nat.add (F l) ih2) k = _
-    rw [natRec_sum F k, List.range_succ, List.map_append, List.sum_append]
-    simp [Nat.add_comm]
-
 theorem sumBelow_g (m : ℕ) (f : ℕ → ℕ) : ∀ hi, CFSG.KC.Loop.sumBelow m hi f =
     ((List.range (64 * hi)).map fun i => if i < m then f i else 0).sum
   | 0 => rfl
@@ -186,11 +164,11 @@ theorem sumBelow_g (m : ℕ) (f : ℕ → ℕ) : ∀ hi, CFSG.KC.Loop.sumBelow m
     have e : CFSG.KC.Loop.sumBelow m (hi + 1) f = Nat.add (Nat.rec (motive := fun _ => ℕ) 0
         (fun l ih2 => Nat.add ((fun i => Bool.rec (motive := fun _ => ℕ) 0 (f i) (Nat.blt i m))
           (Nat.add (Nat.shiftLeft hi 6) l)) ih2) 64) (CFSG.KC.Loop.sumBelow m hi f) := rfl
-    rw [e, natRec_sum, sumBelow_g m f hi, Nat.mul_succ, List.range_add, List.map_append,
+    rw [e, rec_add, sumBelow_g m f hi, Nat.mul_succ, List.range_add, List.map_append,
       List.sum_append, Nat.add_eq, Nat.add_comm, List.map_map]
     congr 2
     refine List.map_congr_left fun l _ => ?_
-    simp only [Function.comp_apply, cen_nIf, cen_blt, decide_eq_true_eq, cen_shl, Nat.add_eq]
+    simp only [Function.comp_apply, nIf_eq, blt_eq_decide, decide_eq_true_eq, k7_shl, Nat.add_eq]
     rw [show hi * 2 ^ 6 = 64 * hi by ring]
 
 theorem sumBelow_list {m hi : ℕ} (f : ℕ → ℕ) (hm : m ≤ 64 * hi) :

@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.HarrisLitN36OddChar
 public import CFSG.LocalAnalysis.ComponentClassification.CatLeafProofX10LinRecog
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
 
 public section
 
@@ -56,7 +57,7 @@ theorem three_mul_psu_lt {Q n : ℕ} (hQ : 3 ≤ Q) (hn : 3 ≤ n) :
     have hg : (if Even (m + 1) then Q ^ (m + 1) - 1 else Q ^ (m + 1) + 1) ≤ Q ^ (m + 2) := by
       split_ifs
       · exact (pow_sub_one_le _).trans (Nat.pow_le_pow_right hQ0 (by omega))
-      · exact pow_add_one_le_pow_succ (by omega) (m + 1)
+      · exact pow_add_one_le (by omega) (m + 1)
     rw [Finset.prod_Icc_succ_top (by omega), Nat.triangle_succ]
     calc 3 * (Q ^ (m * (m - 1) / 2 + m) * ((∏ i ∈ Finset.Icc 2 m,
           (if Even i then Q ^ i - 1 else Q ^ i + 1)) *
@@ -126,7 +127,7 @@ theorem three_mul_numerator_lt {t : StatedLieTag} {m p e : ℕ}
     exact three_mul_omega_lt hQ3 hcase
       ((pow_sub_one_le m).trans (Nat.pow_le_pow_right (by omega) (by omega)))
   · simp only [lieOrderNumerator, lieSylowExponent]
-    exact three_mul_omega_lt hQ3 hcase (pow_add_one_le_pow_succ (by omega) m)
+    exact three_mul_omega_lt hQ3 hcase (pow_add_one_le (by omega) m)
 
 theorem false_of_pslTwo_of_classical {X : Type} [Group X] {t : StatedLieTag} {m p e f : ℕ}
     (hp2 : p ≠ 2) (ht : CatLeafProof.X10Lin.IsClassicalTag t) (hrank : t = .PSL → 3 ≤ m)
@@ -166,7 +167,7 @@ theorem false_of_pslTwo_of_classical {X : Type} [Group X] {t : StatedLieTag} {m 
   rw [← hcube, ← hq] at hbound
   have hq3 : 3 ≤ p ^ f := by
     have := hp.two_le
-    have hf : 1 ≤ f := (N36.admissible_of_lieModel' hX).2.1
+    have hf : 1 ≤ f := (Blueprint.LieModel.admissible hX).2.1
     have h3 : p ≤ p ^ f := Nat.le_self_pow (by omega) p
     have hp3 : 3 ≤ p := by omega
     omega

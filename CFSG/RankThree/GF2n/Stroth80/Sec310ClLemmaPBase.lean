@@ -1,6 +1,8 @@
 module
 
 public import CFSG.RankThree.GF2n.Stroth80.Sec310ClScalar
+import CFSG.Mathlib.LinearAlgebra.DFinsupp
+import CFSG.Shared.Mathlib.Algebra.CharP.Two
 
 public section
 
@@ -26,12 +28,12 @@ variable {K V : Type} [Field K] [Finite K] [CharP K 2] [AddCommGroup V] [Module 
   [FiniteDimensional K V] {F : LinearMap.BilinForm K V}
 
 omit [Finite K] [FiniteDimensional K V] in
-private theorem two_smul_zero' (v : V) : (2 : K) • v = 0 := by
-  rw [two_eq_zero_K, zero_smul]
+public theorem two_smul_zero' (v : V) : (2 : K) • v = 0 := by
+  rw [Smith81.seg_two, zero_smul]
 
 omit [Finite K] [FiniteDimensional K V] in
 private theorem two_mul_smul_zero (x : K) (v : V) : (2 * x) • v = 0 := by
-  rw [two_eq_zero_K, zero_mul, zero_smul]
+  rw [Smith81.seg_two, zero_mul, zero_smul]
 
 omit [Finite K] [CharP K 2] in
 private theorem exists_ne_zero_one (hq : 4 ≤ Nat.card K) : ∃ l : K, l ≠ 0 ∧ l ≠ 1 := by
@@ -84,7 +86,7 @@ private theorem exists_transv_e (halt : F.IsAlt) {e f : V} (hef : F e f = 1) (c 
     elationEquiv_f halt hef hω, fun v => ?_⟩
   have hb : F v (c • e) + F f (c • e) * F v e = 0 := by
     simp only [map_smul, smul_eq_mul, hfe, mul_one]
-    linear_combination (c * F v e) * (two_eq_zero_K (K := K))
+    linear_combination (c * F v e) * (Smith81.seg_two (K := K))
   rw [elationEquiv_apply, hb, zero_smul, add_zero, smul_smul, mul_comm (F v e) c]
 
 omit [Finite K] [FiniteDimensional K V] in
@@ -165,7 +167,7 @@ theorem coord_unique (halt : F.IsAlt) {e f : V} (hef : F e f = 1) {J : Subgroup 
   have hTr : HasTransv F J e (a + a') :=
     ⟨g * g', J.mul_mem hgJ hgJ', fun v => by rw [hk, htv]⟩
   have h0 := hT (a + a') hTr
-  linear_combination h0 + (-a') * (two_eq_zero_K (K := K))
+  linear_combination h0 + (-a') * (Smith81.seg_two (K := K))
 
 omit [Finite K] [FiniteDimensional K V] in
 theorem exists_diag_of_perp (halt : F.IsAlt) {J : Subgroup (V ≃ₗ[K] V)}
@@ -241,8 +243,8 @@ theorem zero_of_perp_point (_hnd : F.Nondegenerate) (halt : F.IsAlt) (hq : 4 ≤
     rw [hom, mul_inv_cancel₀ hl0, one_smul]
   have hcoord : l ^ 2 * a = a := coord_unique halt hef hT hmemJ hg₀ h1 hω
   have hfac : (l + 1) ^ 2 * a = 0 := by
-    linear_combination hcoord + (l * a + a) * (two_eq_zero_K (K := K))
-  have hl1' : l + 1 ≠ 0 := fun h0 => hl1 (by linear_combination h0 - (two_eq_zero_K (K := K)))
+    linear_combination hcoord + (l * a + a) * (Smith81.seg_two (K := K))
+  have hl1' : l + 1 ≠ 0 := fun h0 => hl1 (by linear_combination h0 - (Smith81.seg_two (K := K)))
   exact (mul_eq_zero.mp hfac).resolve_left (pow_ne_zero 2 hl1')
 
 omit [Finite K] [FiniteDimensional K V] in
@@ -289,9 +291,6 @@ section Dichotomy
 variable {K V : Type} [Field K] [Finite K] [CharP K 2] [AddCommGroup V] [Module K V]
   [FiniteDimensional K V] {F : LinearMap.BilinForm K V}
 
-omit [Finite K] [CharP K 2] [FiniteDimensional K V] in
-private theorem lin_one_apply (x : V) : (1 : V ≃ₗ[K] V) x = x := rfl
-
 theorem dichotomy_b1 (hnd : F.Nondegenerate) (halt : F.IsAlt) (hdim : Module.finrank K V = 4)
     {e f : V} (hef : F e f = 1) {J : Subgroup (V ≃ₗ[K] V)} (hJ : J ≤ sympSubgroup F)
     (hff : ElationFull F ((J : Set _) ∩ pointRad F f) f)
@@ -313,7 +312,7 @@ theorem dichotomy_b1 (hnd : F.Nondegenerate) (halt : F.IsAlt) (hdim : Module.fin
     have ht1 : t = 1 := sub_eq_zero.mp hgf
     rw [ht1, one_smul] at ht
     exact pointRad_ext halt hef' hgQ (pointRadSubgroup F f).one_mem
-      (by rw [lin_one_apply]; exact ht)
+      (by rw [manyRank_one_apply]; exact ht)
   obtain ⟨w, hw0, hwe, hwf⟩ := exists_perp_ne_zero (F := F) (by omega) e f
   have hkex : ∀ s : K, ∃ k ∈ J ⊓ pointRadSubgroup F f, ∃ d : K,
       k e - e = s • w + d • f := by
@@ -369,7 +368,7 @@ theorem dichotomy_b1 (hnd : F.Nondegenerate) (halt : F.IsAlt) (hdim : Module.fin
     have hψ := hmulQ _ _ (hQ s b) (hQ s' b') (s + 0) (s' + 0) (dd s + β b) (dd s' + β b')
       (hpsi s b) (hpsi s' b')
     have hcoef : (dd s + β b) + (dd s' + β b') = 0 := by
-      linear_combination hEq + (dd s' + β b') * (two_eq_zero_K (K := K))
+      linear_combination hEq + (dd s' + β b') * (Smith81.seg_two (K := K))
     rw [hcoef] at hψ
     have hψmem : (kk s * T b) * (kk s' * T b') ∈ J ⊓ pointRadSubgroup F f :=
       (J ⊓ pointRadSubgroup F f).mul_mem (hJQ s b) (hJQ s' b')
@@ -380,9 +379,9 @@ theorem dichotomy_b1 (hnd : F.Nondegenerate) (halt : F.IsAlt) (hdim : Module.fin
       rw [hψe]
       simp [hwe]
     have hψ1 := hconj _ hψmem hF0
-    rw [hψ1, lin_one_apply, sub_self] at hψe
+    rw [hψ1, manyRank_one_apply, sub_self] at hψe
     have hs0 : s + s' = 0 := (smul_eq_zero.mp hψe.symm).resolve_right hw0
-    have hss : s = s' := by linear_combination hs0 + (-s') * (two_eq_zero_K (K := K))
+    have hss : s = s' := by linear_combination hs0 + (-s') * (Smith81.seg_two (K := K))
     subst hss
     have hβb : β b = β b' := add_left_cancel hEq
     rw [hβ, hβ] at hβb
@@ -421,7 +420,7 @@ theorem dichotomy_b2 (hnd : F.Nondegenerate) (halt : F.IsAlt) (hq : 4 ≤ Nat.ca
     simp [map_sub, map_smul, hef']
   have hWeq : g f - F (g f) e • f = 0 := by
     have h1 := ha
-    rw [ha0, zero_smul, add_zero, hg₀1, lin_one_apply, sub_self] at h1
+    rw [ha0, zero_smul, add_zero, hg₀1, manyRank_one_apply, sub_self] at h1
     exact h1.symm
   exact hcne (F (g f) e) (sub_eq_zero.mp hWeq)
 

@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentClassification.AschbacherTheorem3SixGoldOne
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
 
 public section
 
@@ -24,13 +26,13 @@ theorem oddCore_map_eq_bot {G C : Subgroup X} [C.Normal] (hGn : G.Normal) (hCG :
   set Rb : Subgroup (X ⧸ C) := (CFSG.oddCore Gb).map Gb.subtype with hRb
   have hRbodd : Odd (Nat.card Rb) := by
     rw [hRb, Subgroup.card_map_of_injective Gb.subtype_injective]
-    exact odd_card_oddCore _
+    exact ClassicalInvolution.QuaternionStructure.odd_natCard_oddCore _
   have hRbn : Rb.Normal := by
     have : (CFSG.oddCore Gb).Characteristic := OddCore.characteristic _
     have hGbn : Gb.Normal := hGn.map π (QuotientGroup.mk'_surjective C)
     rw [← Subgroup.normalizer_eq_top_iff, eq_top_iff]
     intro y _
-    exact mem_normalizer_map_of_characteristic _ (by
+    exact mem_normalizer_map_subtype_of_characteristic _ (by
       rw [Subgroup.normalizer_eq_top]; exact Subgroup.mem_top y)
   set R := Rb.comap π with hRdef
   have hRn : R.Normal := hRbn.comap π
@@ -103,7 +105,7 @@ theorem oddCore_map_eq_bot {G C : Subgroup X} [C.Normal] (hGn : G.Normal) (hCG :
       rw [h1]
       exact Odd.of_dvd_nat hKodd (Subgroup.orderOf_dvd_natCard K hk)
     intro x hx
-    exact mem_normalizer_of_conj_le (hconj x hx) (by simpa using hconj x⁻¹ (G.inv_mem hx))
+    exact keyRR_mem_normalizer_of (hconj x hx) (by simpa using hconj x⁻¹ (G.inv_mem hx))
   have hKbot : K = ⊥ := by
     have hle := le_map_oddCore (hKR.trans hRG) hKN hKodd
     rwa [hO, Subgroup.map_bot, le_bot_iff] at hle
@@ -125,7 +127,7 @@ theorem pCore_map_eq_bot {G C : Subgroup X} [C.Normal] (hC : C = pCoreOf 2 G) (h
     have hGbn : Gb.Normal := hGn.map π (QuotientGroup.mk'_surjective C)
     rw [← Subgroup.normalizer_eq_top_iff, eq_top_iff]
     intro y _
-    exact mem_normalizer_map_of_characteristic _ (by
+    exact mem_normalizer_map_subtype_of_characteristic _ (by
       rw [Subgroup.normalizer_eq_top]; exact Subgroup.mem_top y)
   set P := Pb.comap π with hPdef
   have hPn : P.Normal := hPbn.comap π
@@ -163,7 +165,7 @@ theorem center_eq_bot_of_cores {G : Subgroup X} (hO : CFSG.oddCore G = ⊥)
   have hab : IsMulCommutative Zc := inferInstance
   have hZG : Zc ≤ G := Subgroup.map_subtype_le _
   have hGZ : G ≤ Subgroup.normalizer (Zc : Set X) := fun x hx =>
-    mem_normalizer_map_of_characteristic _ (Subgroup.le_normalizer hx)
+    mem_normalizer_map_subtype_of_characteristic _ (Subgroup.le_normalizer hx)
   have hZ2 := isPGroup_of_abelian hZG hGZ hab hO
   have hle : Zc ≤ pCoreOf 2 G := CFSG.LieType.BorelTits.le_pCoreOf_of_le_normalizer 2 hZG hGZ hZ2
   rw [pCoreOf, hP, Subgroup.map_bot, le_bot_iff] at hle

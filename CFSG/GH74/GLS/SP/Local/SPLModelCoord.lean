@@ -3,6 +3,7 @@ module
 public import CFSG.GH74.GLS.SP.Model
 public import CFSG.GH74.GLS.SP.Local.SPLCoordDef
 public import CFSG.GH74.GLS.SP.Local.SPLModelCoordMat
+import CFSG.Mathlib.Order.Hom.PowersetCard
 
 public section
 
@@ -17,14 +18,6 @@ namespace ModelCoord
 section Membership
 
 variable {F : Type} [Field F]
-
-theorem two_ne_zero_of_odd_card [Finite F] (hodd : Odd (Nat.card F)) : (2 : F) ≠ 0 := by
-  intro h2
-  have hfin : Fintype F := Fintype.ofFinite F
-  have hchar : CharP F 2 := CharTwo.of_one_ne_zero_of_two_eq_zero one_ne_zero h2
-  have h := FiniteField.even_card_iff_char_two.mp (ringChar.eq F 2)
-  rw [← Nat.card_eq_fintype_card] at h
-  exact (Nat.not_even_iff_odd.mpr hodd) (Nat.even_iff.mpr h)
 
 theorem stdVec_octRoot_one : stdVec (RootSubgroupIndex.difference (0 : Fin 2) 1 (by decide)) =
     toStd 2 (octRoot 1) := by
@@ -275,7 +268,7 @@ theorem model_coords (F : Type) [Field F] [Finite F] (hF : 4 ≤ Nat.card F)
         (g : StatedProj (StatedSp 2 F)) ∈ (SP.modelSystem F hF).root 3 ↔ ∃ s, y₃ s = g) ∧
       (∀ g : ↥(SP.modelSystem F hF).U,
         (g : StatedProj (StatedSp 2 F)) ∈ (SP.modelSystem F hF).root 1 ↔ ∃ s, y₄ s = g) := by
-  have h2 := ModelCoord.two_ne_zero_of_odd_card (F := F) hodd
+  have h2 := two_ne_zero_of_odd_card' (F := F) hodd
   have key : ∀ {i : ℤ} (hi₁ : 1 ≤ i) (hi₄ : i ≤ 4) {w : F → ↥(spU F)}
       (hw : ∀ u : ↥(spU F), (u : StatedSp 2 F) ∈ octGroup F i ↔ ∃ s, w s = u)
       (g : ↥(SP.modelSystem F hF).U),

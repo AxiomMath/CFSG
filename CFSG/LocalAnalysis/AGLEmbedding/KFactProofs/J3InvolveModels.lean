@@ -3,6 +3,7 @@ module
 public import CFSG.Assembly.LowTwoRankDefs
 public import CFSG.LocalAnalysis.SectionRank.PRank
 import CFSG.ClassicalInvolution.SmallCases.UpgradeCoverClassical
+import CFSG.Mathlib.Order.Hom.PowersetCard
 
 public section
 
@@ -118,11 +119,6 @@ theorem psu42Diag_val (v : Fin 3 → Kˣ) :
 
 variable {K}
 
-theorem units_pow_three_of_card_four [Finite K] (hK : Nat.card K = 4) (u : Kˣ) : u ^ 3 = 1 := by
-  have h : Nat.card Kˣ = 3 := by rw [Nat.card_units, hK]
-  rw [← h]
-  exact pow_card_eq_one'
-
 theorem psu42Diag_mem_statedSU [Finite K] (hK : Nat.card K = 4) (v : Fin 3 → Kˣ) :
     psu42Diag K v ∈ StatedSU 4 2 K := by
   refine Subgroup.subset_closure ⟨?_, ?_⟩
@@ -133,7 +129,7 @@ theorem psu42Diag_mem_statedSU [Finite K] (hK : Nat.card K = 4) (v : Fin 3 → K
       Matrix.diagonal_mul_diagonal, ← Matrix.diagonal_one]
     congr 1
     funext i
-    have h3 := congrArg Units.val (units_pow_three_of_card_four hK (psu42ExtFour K v i))
+    have h3 := congrArg Units.val (StandardType.USixTwo.cube_unit_eq_one hK (psu42ExtFour K v i))
     rw [← pow_succ]
     simpa using h3
 
@@ -161,7 +157,7 @@ theorem psu42DiagProj_injective [Finite K] (hK : Nat.card K = 4) :
   have h3 := hdiag 3
   simp only [psu42ExtFour, MonoidHom.mk'_apply] at h0 h1 h2 h3
   simp only [Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val] at h0 h1 h2 h3
-  have hc3 := units_pow_three_of_card_four hK c
+  have hc3 := StandardType.USixTwo.cube_unit_eq_one hK c
   have e : c * c * c = 1 := by rw [← hc3, pow_three, mul_assoc]
   rw [h0, h1, h2, e, inv_one] at h3
   funext i
@@ -182,6 +178,6 @@ theorem three_le_pRank_of_psu_four_two {L : Type} [Group L] [Finite L] {K : Type
     (θ.symm.toMonoidHom.comp (psu42DiagProj hK))
     (θ.symm.injective.comp (psu42DiagProj_injective hK)) le_top
   funext i
-  simpa using units_pow_three_of_card_four hK (a i)
+  simpa using StandardType.USixTwo.cube_unit_eq_one hK (a i)
 
 end CFSG.AGLEmbedding

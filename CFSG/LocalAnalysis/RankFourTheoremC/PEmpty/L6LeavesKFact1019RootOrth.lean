@@ -5,6 +5,8 @@ public import CFSG.LocalAnalysis.RankFourTheoremC.PEmpty.L6LeavesKFact1019Reduce
 public import CFSG.RankThree.PartTwo.Census.Carrier.SpinBOdd
 public import CFSG.RankThree.PartTwo.Census.Carrier.SpinTDOdd
 public import CFSG.LocalAnalysis.RankFourTheoremC.PEmpty.L6LeavesKFact1019Hom
+import CFSG.Mathlib.Algebra.CharP.Invertible
+import CFSG.Shared.Mathlib.LinearAlgebra.QuadraticForm.Basic
 
 public section
 
@@ -127,7 +129,7 @@ theorem R_comm (i j : FIdx) : Commute (D.R i) (D.R j) := by
 
 theorem R_apply_v (i j : FIdx) : D.R i (D.v j) = sgn K i j • D.v j := by
   rcases eq_or_ne i j with rfl | h
-  · simp [R, sgn, reflect_apply_self (D.Q_ne_zero i)]
+  · simp [R, sgn, ComponentClassification.HarrisLit.Hin.reflect_self_eq (D.Q_ne_zero i)]
   · simp [R, sgn, h, reflect_apply_of_polar_eq_zero (D.polar_v i j h)]
 
 theorem R_mul_R_mem (h2 : (2 : K) ≠ 0) {i i' : FIdx} (hne : i ≠ i')
@@ -226,7 +228,7 @@ theorem polar_a0_y (i : Fin 4) : polar Q (D.v (.inl 0)) (D.y i) = 0 :=
   D.polar_v _ _ (yIdx_ne_a0 i).symm
 
 theorem polar_a0_e : polar Q (D.v (.inl 0)) D.e = 2 := by
-  rw [e, polar_add_right, polar_self_eq_two_mul, D.polar_v _ _ (by decide), D.Q_v]
+  rw [e, polar_add_right, HardMathSupport.Solomon.Coordinator.LBID4.polar_self_eq, D.polar_v _ _ (by decide), D.Q_v]
   simp [fnorm]
 
 theorem t_apply_e : D.t D.e = -D.e := by
@@ -266,7 +268,7 @@ theorem yvec_eq_zero {p : ℕ} [Fact p.Prime] [CharP K p] (h2 : (2 : K) ≠ 0)
   have h1 := D.polar_sum_y (D.y j) (fun i => ZMod.castHom (dvd_refl p) K (Multiplicative.toAdd c i))
   rw [← yvec, h, polar_zero_right,
     Finset.sum_eq_single j (fun i _ hij => by rw [D.polar_y_y hij.symm, mul_zero]) (by simp),
-    polar_self_eq_two_mul] at h1
+    HardMathSupport.Solomon.Coordinator.LBID4.polar_self_eq] at h1
   have h3 : ZMod.castHom (dvd_refl p) K (Multiplicative.toAdd c j) = 0 := by
     rcases mul_eq_zero.1 h1.symm with h' | h'
     · exact h'
@@ -365,7 +367,7 @@ theorem exists_involution_of_refData (hp2 : p ≠ 2) {Q : QuadraticForm K (ι �
     ∃ t : StatedProj (StatedOmega Q₀), orderOf t = 2 ∧
       ∃ E : Subgroup (StatedProj (StatedOmega Q₀)), E ≤ Subgroup.centralizer {t} ∧
         IsElemAbelian p E ∧ Nat.card E = p ^ 4 := by
-  have h2 : (2 : K) ≠ 0 := two_ne_zero_of_charP p hp2
+  have h2 : (2 : K) ≠ 0 := sl2c_two_ne_zero_of_ne_two p hp2
   have hΩ := statedOmega_eq_comap hQ
   let ψ : ((ι → K) ≃ₗ[K] (ι → K)) →* GL ι K := (toLinEquiv ι K).symm.toMonoidHom
   have hψ : ∀ g, toLinEquiv ι K (ψ g) = g := fun g => (toLinEquiv ι K).apply_symm_apply g
@@ -478,7 +480,7 @@ theorem involution_typeB3 : InvolutionAt FamB3 := by
     charP_of_card_eq_prime_pow (f := q.exponent)
       (by rw [← Nat.card_eq_fintype_card]; exact hcard)
   obtain ⟨t, ht, E, hEc, hE, hcard'⟩ := exists_involution_of_refData (K := F) (p := q.p) hp2
-    (coe_quadOdd r F) (commutator_orthogonalGroup_quadOdd (two_ne_zero_of_charP q.p hp2) hr)
+    (coe_quadOdd r F) (commutator_orthogonalGroup_quadOdd (sl2c_two_ne_zero_of_ne_two q.p hp2) hr)
     (oddRefData F hr)
   obtain ⟨t', ht', E', hEc', hE', hcard''⟩ := exists_involution_transport e' hEc hE hcard'
   exact ⟨t', ht'.trans ht, E', hEc', hE', hcard''⟩

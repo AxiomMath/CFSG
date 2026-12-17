@@ -5,6 +5,7 @@ public import CFSG.LocalAnalysis.StandardType.GGResJOpenLabel
 public import CFSG.LocalAnalysis.StandardType.GGTBE6
 public import CFSG.LocalAnalysis.StandardType.GGNbrLangQ1CentLin
 public import CFSG.LocalAnalysis.StandardType.GGSignedPermCount
+import CFSG.Mathlib.Algebra.CharP.Invertible
 
 public section
 
@@ -12,16 +13,6 @@ namespace CFSG.StandardType
 
 open CFSG CFSG.Assembly CFSG.LocalAnalysis.ComponentInitial
 open CFSG.LocalAnalysis.ComponentInitial.LinearFlag
-
-private theorem largeEvenRawDatumLegacy_exists_general {lab : LargeEvenLabel}
-    {Q : LargeEvenRawCont} (h : LargeEvenRawDatumLegacy lab Q) :
-    ∃ (R : Type) (_ : Group R) (I F : Set (MulAut R)), Q R I F := by
-  obtain ⟨t, l, n⟩ := lab
-  cases t <;> dsimp only [LargeEvenRawDatumLegacy] at h
-  all_goals try split_ifs at h
-  all_goals first
-    | (obtain ⟨K, _, _, _, b, c, _, hq⟩ := h; exact ⟨_, _, _, _, hq⟩)
-    | (obtain ⟨K, _, _, _, hq⟩ := h; exact ⟨_, _, _, _, hq⟩)
 
 private lemma aut_of_torus_data_general
     {G : Type} [Group G] [Finite G] {B Bs : Subgroup G} {x : G} {L D J : Subgroup G}
@@ -112,7 +103,7 @@ theorem GGResHyp.linTwo_rank_ge_five_automizerL_card
             ∀ b ∈ Bs, ∃ φ ∈ I, LargeEvenInduces θ (fun l l' : ↥L =>
               (l' : G) = b⁻¹ * (l : G) * b) φ
   obtain ⟨R0, hR0, I0, F0, hQ0⟩ :=
-    largeEvenRawDatumLegacy_exists_general (Q := Q) hraw
+    GGQ2Prime.rawDatumLegacy_exists (Q := Q) hraw
   have hlab'_eq : lab' = lab := hQ0.2.2.choose_spec.1.2
   subst lab'
   obtain ⟨t, l, n⟩ := lab

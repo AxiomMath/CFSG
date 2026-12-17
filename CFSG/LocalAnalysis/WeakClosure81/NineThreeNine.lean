@@ -11,18 +11,6 @@ open scoped Pointwise commutatorElement
 
 variable {G : Type} [Group G] [Finite G] {V T A K S X : Subgroup G} {p : ℕ} {g x : G}
 
-omit [Finite G] in
-private theorem nineThree_conj_sup (P Q : Subgroup G) (g : G) :
-    conjSubgroup (P ⊔ Q) g = conjSubgroup P g ⊔ conjSubgroup Q g := by
-  simp only [CFSG.Quasithin.conjSubgroup]
-  exact Subgroup.map_sup _ _ _
-
-omit [Finite G] in
-private theorem nineThree_conj_iSup' {ι : Sort*} (B : ι → Subgroup G) (g : G) :
-    conjSubgroup (⨆ i, B i) g = ⨆ i, conjSubgroup (B i) g := by
-  simp only [CFSG.Quasithin.conjSubgroup]
-  exact Subgroup.map_iSup _ _
-
 namespace Nine3Choice
 
 omit [Finite G] in
@@ -49,11 +37,11 @@ theorem nineW0_le_nineI0 (hc : Nine3Choice V T A K S X p g x) :
 theorem conj_inv_nineW0_le (hc : Nine3Choice V T A K S X p g x) (hI : Nine3IFacts V K S) :
     conjSubgroup (nineW0 V K S g) g⁻¹ ≤ nineI V K ⊔ V := by
   unfold nineW0
-  rw [nineThree_conj_sup, nineThree_conj_iSup']
+  rw [nineThree_conj_sup, conjSubgroup_iSup]
   refine sup_le ?_ (iSup_le fun B => ?_)
   · rw [hc.nineV1_eq_conj, E3.conjSubgroup_conj_inv]
     exact (hc.inf_pCoreOf_le_nineI hc.core.A_mem_nineOmegaIn).trans le_sup_left
-  · rw [nineThree_conj_iSup']
+  · rw [conjSubgroup_iSup]
     refine iSup_le fun hB => ?_
     by_cases hBA : B = A
     · rw [hBA]
@@ -124,12 +112,8 @@ theorem nineW0_le_center_nineI0 (hc : Nine3Choice V T A K S X p g x) (hI : Nine3
     nineW0 V K S g ≤ nineI0 V K g ⊓ centralizer (nineI0 V K g : Set G) :=
   le_inf hc.nineW0_le_nineI0 (hc.nineW0_le_centralizer_nineI0 hI)
 
-private theorem nineThree_A_mem_omegaIn (hc : Nine3Choice V T A K S X p g x) :
-    A ∈ omegaIn V K (nineE V K) :=
-  ⟨hc.core.A_mem_nineOmegaIn.1, hc.core.A_mem_nineOmegaIn.2.trans hc.core.S_le_K⟩
-
 omit [Finite G] in
-private theorem nineThree_le_normalizer_nineH {k : G} (hk : k ∈ K) :
+public theorem nineThree_le_normalizer_nineH {k : G} (hk : k ∈ K) :
     k ∈ Subgroup.normalizer (nineH V K : Set G) := by
   rw [← conjSubgroup_eq_iff_mem_normalizer]
   have hmap : ∀ j : G, conjSubgroup (nineH V K) j =
@@ -177,7 +161,7 @@ private theorem nineThree_exists_conj_le_S (hc : Nine3Choice V T A K S X p g x)
     rw [hy]
     exact CFSG.Open.IsElemAbelian.isPGroup
       (E3.isElemAbelian_conjSubgroup hc.core.hyp7.1 y)
-  obtain ⟨T, hT, hUT⟩ := A4.exists_isSylowTwoOf_ge (P := U) (H := nineH V K) hUle hU2
+  obtain ⟨T, hT, hUT⟩ := Loc442Q.exists_sylowTwo_ge (P := U) (H := nineH V K) hUle hU2
   obtain ⟨k, hkH, hk⟩ := A4.exists_conj_of_isSylowTwoOf (nineThree_sylow_nineH hc) hT
   refine ⟨k, hkH, ?_⟩
   have hUX : U ≤ conjSubgroup (S ⊓ nineH V K) k⁻¹ := by
@@ -209,7 +193,7 @@ theorem nineI_le_iSup_conj (hc : Nine3Choice V T A K S X p g x) :
   obtain ⟨h, hh, rfl⟩ := hc.nineH_transitive hU
   have hhK : h ∈ K := nineH_le_K hh
   have e : conjSubgroup A h ⊓ pCoreOf 2 K = conjSubgroup (A ⊓ pCoreOf 2 K) h := by
-    rw [E3.conjSubgroup_inf, Nine3Core.conjSubgroup_pCoreOf K hhK]
+    rw [E3.conjSubgroup_inf, UniquenessCase.PartTwo.s16c1_conjSubgroup_pCoreOf_self K hhK]
   rw [e]
   exact le_iSup₂_of_le h hh le_rfl
 
@@ -235,9 +219,9 @@ theorem nineI0_isElemAbelian (hc : Nine3Choice V T A K S X p g x) (hI : Nine3IFa
       _ = Z := hZconj h hh0
   have hIgZ : conjSubgroup (nineI V K) g ≤ Z := by
     refine (E3.conjSubgroup_mono_left g hc.nineI_le_iSup_conj).trans ?_
-    rw [nineThree_conj_iSup']
+    rw [conjSubgroup_iSup]
     refine iSup_le fun h => ?_
-    rw [nineThree_conj_iSup']
+    rw [conjSubgroup_iSup]
     refine iSup_le fun hh => ?_
     have e : conjSubgroup (conjSubgroup (A ⊓ pCoreOf 2 K) h) g =
         conjSubgroup (nineV1 V K g) (g⁻¹ * h * g) := by
@@ -281,7 +265,7 @@ theorem nine_not_exists (hc : Nine3Choice V T A K S X p g x) :
     exact pow_orderOf_eq_one x
   have hXel : IsElemAbelian p X := by
     rw [hc.x_gen]
-    exact isElemAbelian_zpowers hxp
+    exact Quasithin.isElemAbelian_zpowers_of_pow_eq_one hxp
   have hrank : 1 ≤ CFSG.Open.pRank p X :=
     CFSG.SectionRank.le_pRank hp.one_lt le_rfl hXel (by rw [pow_one]; exact hXcard)
   have hNX : normalizer (X : Set G) ≤ normalizer (V : Set G) := by

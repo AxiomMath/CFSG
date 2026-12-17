@@ -30,6 +30,9 @@ public import CFSG.HardMathSupport.Solomon.Coordinator.L3AModel
 public import CFSG.HardMathSupport.Solomon.LocalBalance.Lemma55
 public import CFSG.LieType.SeitzGeneration.OuterLinearCat
 public import CFSG.RankThree.PartTwo.Sec6.Statements
+import CFSG.Mathlib.Algebra.EuclideanDomain.Field
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Shared.LocalAnalysis.ComponentInitial.LinearCoverModel_2
 
 public section
 
@@ -100,7 +103,7 @@ private theorem false_of_commutator_mem_center {G : Type*} [Group G] [Finite G]
       · rintro ⟨-, h⟩
         exact h.symm
     rw [heq, Nat.card_congr (Subgroup.subgroupOfEquivOfLe hZC).toEquiv, hZcard]
-  have hcard := CFSG.RankThree.PartTwo.KFacts.card_eq_card_ker_mul_card_range ψ
+  have hcard := orth_card_eq_ker_mul_range ψ
   have hrange : Nat.card ↥ψ.range = 7 := by
     rw [hCcard, hker] at hcard
     omega
@@ -114,7 +117,7 @@ private theorem c25Fix_zpowers_eq_autFixed {G : Type*} [Group G] (α : MulAut G)
     CFSG.HardMathSupport.Solomon.Coordinator.c25Fix (Subgroup.zpowers α) =
       CFSG.LocalAnalysis.ComponentInitial.GL3TwoFixedModel.autFixed α := by
   ext x
-  rw [CFSG.HardMathSupport.Solomon.UniquenessMaximal.Sec6KI2320.mem_c25Fix_zpowers_iff,
+  rw [HardMathSupport.Solomon.UniquenessMaximal.GenL3.mem_c25Fix_zpowers,
     CFSG.LocalAnalysis.ComponentInitial.GL3TwoFixedModel.mem_autFixed]
 
 private theorem autFixed_conj_iso {G : Type*} [Group G] (h α : MulAut G) :
@@ -248,7 +251,7 @@ private theorem fixed_subgroup_of_outer_orderThree_projectiveSL
     rwa [hcard] at h
   have hu3 : (u : K) ^ 3 = 1 := by
     rw [← Units.val_pow_eq_pow_val, hu3u, Units.val_one]
-  have hτ1 : (u : K) ≠ 1 := CFSG.RankThree.PartTwo.KFacts.L34.val_ne_one hu
+  have hτ1 : (u : K) ≠ 1 := val_ne_one hu
   have hKpi : CFSG.RankThree.PartTwo.Sec4.PiField true 2 2 K :=
     ⟨Nat.prime_two, by norm_num, by rw [hK]; norm_num [CFSG.RankThree.PartTwo.Sec4.piCard]⟩
   have hq : CFSG.RankThree.PartTwo.Sec4.ModThree true (2 ^ 2) := by
@@ -417,8 +420,8 @@ private theorem fixed_subgroup_of_outer_orderThree_projectiveSL
       · exact absurd h3 hne
     have hcentcard : Nat.card ↥(CFSG.RankThree.PartTwo.Sec4.centMod
         (CFSG.RankThree.PartTwo.Sec4.slPi true 3 (2 ^ 2) K) y) = 63 := by
-      have h := CFSG.QuasithinUnique.Lin2.card_sup_mul_card_inf
-        (A := Subgroup.zpowers w) (B := C) hwN
+      have h := PartTwo.s16t3_card_sup_mul_card_inf_of_le_normalizer
+        (H := Subgroup.zpowers w) (K := C) hwN
       rw [sup_comm, ← hcent', hwcard, hcardC21, inf_comm, hinf, Subgroup.card_bot, mul_one] at h
       omega
     have hfixcard : Nat.card ↥(CFSG.LocalAnalysis.ComponentInitial.GL3TwoFixedModel.autFixed β) = 21 := by
@@ -548,7 +551,7 @@ theorem fixed_subgroup_of_outer_orderThree_psl_three_four {L : Type} [Group L]
       (Nat.card ↥(MonoidHom.eqLocus α.toMonoidHom (MonoidHom.id L)) = 21 ∧
         ∃ a b : ↥(MonoidHom.eqLocus α.toMonoidHom (MonoidHom.id L)), a * b ≠ b * a) := by
   obtain ⟨K, hfield, hfin, hK, ⟨φ⟩⟩ :=
-    CFSG.RankThree.PartOne.AUTSL.exists_projectiveSL_equiv_of_lieModel hL
+    ComponentInitial.LinearCover.exists_mulEquiv_projectiveSL_of_lieModel hL
   have hK4 : Nat.card K = 4 := by rw [hK]; norm_num
   let β : MulAut (projectiveSL 3 K) := MulAut.congr φ α
   have hβ : orderOf β = 3 := by

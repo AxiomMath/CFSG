@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LocalAnalysis.StandardType.GGCorFiveTwentySpCoord
+import CFSG.Mathlib.Combinatorics.Additive.FreimanHom
+import CFSG.Shared.Mathlib.SetTheory.Cardinal.Finite
 
 public section
 
@@ -9,19 +11,6 @@ namespace CFSG.StandardType
 open Multiplicative
 
 variable {p m : ℕ} {α : Type*}
-
-theorem ggTBJSpC_card_coord (p m : ℕ) :
-    Nat.card (Fin m → Multiplicative (ZMod p)) = p ^ m := by
-  rw [Nat.card_fun, Nat.card_congr Multiplicative.toAdd, Nat.card_zmod, Nat.card_fin]
-
-theorem ggTBJSpC_card_subtype_notMem (I : Finset (Fin m)) :
-    Nat.card {i : Fin m // i ∉ I} = m - I.card := by
-  rw [Nat.card_eq_fintype_card, Fintype.card_subtype]
-  have h : Finset.filter (fun i : Fin m => i ∉ I) Finset.univ = Iᶜ := by
-    ext i
-    rw [Finset.mem_filter, Finset.mem_compl]
-    exact ⟨fun h => h.2, fun h => ⟨Finset.mem_univ i, h⟩⟩
-  rw [h, Finset.card_compl, Fintype.card_fin]
 
 @[expose] noncomputable def ggTBJSpC_invSwapAut (p m : ℕ) (u w : Fin m) :
     MulAut (Fin m → Multiplicative (ZMod p)) :=
@@ -109,7 +98,7 @@ theorem ggTBJSpC_card_fix_invSwapAut (hp : p.Prime) (hp2 : p ≠ 2) {u w : Fin m
     Nat.card {f : Fin m → Multiplicative (ZMod p) // ggTBJSpC_invSwapAut p m u w f = f} * p =
       p ^ m := by
   have hcard := SpCoord.card_fix_permAut_swap (p := p) (k := m) hp hp2 huw
-  rw [ggTBJSpC_card_coord] at hcard
+  rw [FrameBs.card_zmodFrame] at hcard
   rw [← hcard]
   congr 1
   refine Nat.card_congr (Equiv.subtypeEquiv (SpCoord.sgnAut w).toEquiv ?_)
@@ -117,11 +106,6 @@ theorem ggTBJSpC_card_fix_invSwapAut (hp : p.Prime) (hp2 : p ≠ 2) {u w : Fin m
   rw [ggTBJSpC_invSwapAut_eq_self_iff huw, ggTBJSpC_permAut_swap_eq_self_iff huw]
   change f u = (f w)⁻¹ ↔ SpCoord.sgnAut w f u = SpCoord.sgnAut w f w
   rw [SpCoord.sgnAut_apply, Function.update_of_ne huw, Function.update_self]
-
-theorem ggTBJSpC_ofAdd_one_ne_one (hp : p.Prime) :
-    (Multiplicative.ofAdd (1 : ZMod p) : Multiplicative (ZMod p)) ≠ 1 := by
-  intro h
-  exact (SpCoord.coord_zero_ne_one hp).symm (by simpa using congrArg Multiplicative.toAdd h)
 
 theorem ggTBJSpC_ofAdd_one_inv_ne_one (hp : p.Prime) :
     ((Multiplicative.ofAdd (1 : ZMod p) : Multiplicative (ZMod p)))⁻¹ ≠ 1 := by
@@ -134,7 +118,7 @@ theorem ggTBJSpC_ofAdd_one_inv_ne_self (hp : p.Prime) (hp2 : p ≠ 2) :
   intro h
   have h3 : (-1 : ZMod p) = 1 := by simpa using congrArg Multiplicative.toAdd h
   have h2 : (2 : ZMod p) = 0 := by linear_combination -h3
-  exact SpCoord.coord_two_ne_zero hp hp2 h2
+  exact two_ne_zero_zmod hp hp2 h2
 
 @[expose] noncomputable def ggTBJSpC_reflAut (p m : ℕ) {α : Type*}
     (t : Fin m → α) (u w : Fin m) : MulAut (Fin m → Multiplicative (ZMod p)) := by
@@ -174,7 +158,7 @@ theorem ggTBJSpC_reflAut_card_fix (hp : p.Prime) (hp2 : p ≠ 2) {t : Fin m → 
   · rw [show ggTBJSpC_reflAut p m t u w = SpCoord.permAut (Equiv.swap u w) from by
       rw [ggTBJSpC_reflAut]; simp only [ite_eq_left h]]
     have hcard := SpCoord.card_fix_permAut_swap (p := p) (k := m) hp hp2 huw
-    rwa [ggTBJSpC_card_coord] at hcard
+    rwa [FrameBs.card_zmodFrame] at hcard
   · rw [show ggTBJSpC_reflAut p m t u w = ggTBJSpC_invSwapAut p m u w from by
       rw [ggTBJSpC_reflAut]; simp only [ite_eq_right h]]
     exact ggTBJSpC_card_fix_invSwapAut hp hp2 huw

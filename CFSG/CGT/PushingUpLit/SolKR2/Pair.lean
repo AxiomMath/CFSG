@@ -9,9 +9,8 @@ public section
 namespace CFSG.CGT.PushingUpLit.SolKR2
 
 open CFSG CFSG.CGT.Timmesfeld75 CFSG.RankThree.GF2n.Tim78
-open CFSG.RankThree.GF2n (conjSubgroup_mul conjSubgroup_eq_self_iff isTI_conjSubgroup
-  conjSubgroup_eq_of_isTI exists_mul_of_mem_sup inSubgroup_pCore_two mem_normalizer_inf
-  mem_normalizer_centralizer)
+open CFSG.RankThree.GF2n (conjSubgroup_mul isTI_conjSubgroup conjSubgroup_eq_of_isTI
+  inSubgroup_pCore_two mem_normalizer_centralizer)
 open CFSG.RankThree.PartTwo (omegaOneSub omegaOneSub_le)
 
 variable {G : Type} [Group G] [Finite G] {M B : Subgroup G}
@@ -81,11 +80,11 @@ theorem conj_B0_le_U (g : G) :
 
 omit [Finite G] in
 theorem card_conj_B0 (g : G) : Nat.card ↥(conjSubgroup g (omegaOneSub B)) = 4 := by
-  rw [card_conjSubgroup, h.card4]
+  rw [RankThree.GF2n.Stroth80.natCard_conjSubgroup, h.card4]
 
 omit [Finite G] in
 theorem card_conj_U (g : G) : Nat.card ↥(conjSubgroup g (omegaTwoSub B)) = 16 := by
-  rw [card_conjSubgroup, card_U h]
+  rw [RankThree.GF2n.Stroth80.natCard_conjSubgroup, card_U h]
 
 omit [Finite G] in
 theorem conj_B0_ne_bot (g : G) : conjSubgroup g (omegaOneSub B) ≠ ⊥ := by
@@ -247,7 +246,7 @@ theorem rootGroup_eq_of (h : R2 M B)
   have hnorm : ∀ k : G, k * t * k⁻¹ ∈ rootSet (CorB.cls t) t →
       k ∈ Subgroup.normalizer (rootGroup (CorB.cls t) t : Set G) := by
     intro k hk
-    rw [← conjSubgroup_eq_self_iff]
+    rw [← LargeExtraspecial.S9.TIX.conjSubgroup_eq_self_iff]
     have := rootGroup_conj hclass k t
     rw [rootGroup_eq_of_mem hk] at this
     exact this.symm
@@ -272,7 +271,7 @@ theorem rootGroup_eq_of (h : R2 M B)
     calc k * t * k⁻¹ * (k * t * k⁻¹) = k * (t * t) * k⁻¹ := by group
       _ = 1 := by rw [htt]; group
   have hA2 : IsPGroup 2 (rootGroup (CorB.cls t) t) :=
-    isPGroup_closure_of_pairwise (pairwise_commute_rootSet (CorB.mem_cls_self t)) hsq
+    CFSG.Timmesfeld.isPGroup_closure_of_pairwise (pairwise_commute_rootSet (CorB.mem_cls_self t)) hsq
   have hNA : Subgroup.normalizer (rootGroup (CorB.cls t) t : Set G) = M :=
     h.s3hyp.normalizer_eq_of hA1 hA2 hMA
   apply le_antisymm

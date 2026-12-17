@@ -12,24 +12,6 @@ open scoped commutatorElement
 variable {G : Type} [Group G] [Finite G]
 
 omit [Finite G] in
-private theorem l94t_mem_core_iff {p : ℕ} {X : Subgroup G} (u : ↥X) :
-    u ∈ GLAPPrimeCore p ↥X ↔ (u : G) ∈ GLAPPrimeCoreOf p X := by
-  constructor
-  · intro h
-    exact Subgroup.mem_map.2 ⟨u, h, rfl⟩
-  · intro h
-    obtain ⟨z, hz, hzu⟩ := Subgroup.mem_map.1 h
-    have hzeq : z = u := Subtype.ext hzu
-    rw [← hzeq]
-    exact hz
-
-omit [Finite G] in
-theorem l94t_mk_eq_one_iff {p : ℕ} {X : Subgroup G} {a : G} (ha : a ∈ X) :
-    QuotientGroup.mk' (GLAPPrimeCore p ↥X) (⟨a, ha⟩ : ↥X) = 1 ↔ a ∈ GLAPPrimeCoreOf p X := by
-  rw [QuotientGroup.mk'_apply, QuotientGroup.eq_one_iff]
-  exact l94t_mem_core_iff (p := p) (⟨a, ha⟩ : ↥X)
-
-omit [Finite G] in
 theorem l94t_mk_comm_iff {p : ℕ} {X : Subgroup G} {a b : G} (ha : a ∈ X) (hb : b ∈ X) :
     QuotientGroup.mk' (GLAPPrimeCore p ↥X) (⟨a, ha⟩ : ↥X) *
         QuotientGroup.mk' (GLAPPrimeCore p ↥X) (⟨b, hb⟩ : ↥X) =
@@ -43,17 +25,8 @@ theorem l94t_mk_comm_iff {p : ℕ} {X : Subgroup G} {a b : G} (ha : a ∈ X) (hb
   have key : QuotientGroup.mk' (GLAPPrimeCore p ↥X) (⁅(⟨a, ha⟩ : ↥X), ⟨b, hb⟩⁆) = 1 ↔
       ⁅a, b⁆ ∈ GLAPPrimeCoreOf p X := by
     rw [QuotientGroup.mk'_apply, QuotientGroup.eq_one_iff]
-    exact l94t_mem_core_iff (p := p) _
+    exact S8.mem_core_iff (p := p) _
   rw [← commutatorElement_eq_one_iff_mul_comm, ← hc, key]
-
-omit [Finite G] in
-theorem l94t_conj_mem_O {p : ℕ} {X : Subgroup G} {g o : G} (hg : g ∈ X)
-    (ho : o ∈ GLAPPrimeCoreOf p X) : g * o * g⁻¹ ∈ GLAPPrimeCoreOf p X := by
-  obtain ⟨z, hz, hzo⟩ := Subgroup.mem_map.1 ho
-  refine Subgroup.mem_map.2 ⟨(⟨g, hg⟩ : ↥X) * z * (⟨g, hg⟩ : ↥X)⁻¹,
-    (GLAPPrimeCore.normal p ↥X).conj_mem z hz (⟨g, hg⟩ : ↥X), ?_⟩
-  rw [← hzo]
-  simp
 
 omit [Finite G] in
 theorem l94t_card_barX {p : ℕ} {X S : Subgroup G} (hSX : S ≤ X)
@@ -80,42 +53,15 @@ theorem l94t_card_barX {p : ℕ} {X S : Subgroup G} (hSX : S ≤ X)
   rw [hmap, Subgroup.card_map_of_injective hinj, Subgroup.card_top]
   exact Nat.card_congr (Subgroup.subgroupOfEquivOfLe hSX).toEquiv
 
-theorem l94t_isElemAbelian_map {A B : Type} [Group A] [Group B] {p : ℕ} (f : A →* B)
-    {E : Subgroup A} (hE : IsElemAbelian p E) : IsElemAbelian p (E.map f) := by
-  refine ⟨⟨⟨fun a b => ?_⟩⟩, ?_⟩
-  · obtain ⟨x, hx, hxa⟩ := Subgroup.mem_map.1 a.2
-    obtain ⟨y, hy, hyb⟩ := Subgroup.mem_map.1 b.2
-    apply Subtype.ext
-    rw [Subgroup.coe_mul, Subgroup.coe_mul, ← hxa, ← hyb, ← map_mul, ← map_mul,
-      isElemAbelian_commute hE hx hy]
-  · intro z hz
-    obtain ⟨x, hx, rfl⟩ := Subgroup.mem_map.1 hz
-    rw [← map_pow, hE.2 x hx, map_one]
-
 omit [Finite G] in
 theorem l94t_isElemAbelian_barX {p : ℕ} {X S : Subgroup G} (hS : IsElemAbelian p S)
     (_hSX : S ≤ X) : IsElemAbelian p (barX p X S) := by
   have hE : IsElemAbelian p (S.subgroupOf X) := by
     refine ⟨⟨⟨fun a b => Subtype.ext (Subtype.ext ?_)⟩⟩, fun a ha => ?_⟩
-    · exact isElemAbelian_commute hS (Subgroup.mem_subgroupOf.1 a.2) (Subgroup.mem_subgroupOf.1 b.2)
+    · exact RankThreeUC.S15.tiPair_comm hS (Subgroup.mem_subgroupOf.1 a.2) (Subgroup.mem_subgroupOf.1 b.2)
     · refine Subtype.ext ?_
       simpa using hS.2 _ (Subgroup.mem_subgroupOf.1 ha)
   exact l94t_isElemAbelian_map _ hE
-
-omit [Finite G] in
-theorem l94t_mem_normalizer_barX {p : ℕ} {X S : Subgroup G} (_hSX : S ≤ X) {a : G} (ha : a ∈ X)
-    (haS : a ∈ Subgroup.normalizer (S : Set G)) :
-    QuotientGroup.mk' (GLAPPrimeCore p ↥X) (⟨a, ha⟩ : ↥X) ∈
-      Subgroup.normalizer ((barX p X S : Subgroup _) : Set _) := by
-  have h1 : (⟨a, ha⟩ : ↥X) ∈ Subgroup.normalizer ((S.subgroupOf X : Subgroup ↥X) : Set ↥X) := by
-    rw [Subgroup.mem_normalizer_iff]
-    intro v
-    rw [Subgroup.mem_subgroupOf, Subgroup.mem_subgroupOf]
-    have := Subgroup.mem_normalizer_iff.1 haS (v : G)
-    exact this
-  have h2 := Subgroup.le_normalizer_map (QuotientGroup.mk' (GLAPPrimeCore p ↥X))
-    (Subgroup.mem_map_of_mem _ h1)
-  exact h2
 
 omit [Finite G] in
 theorem l94t_barX_le_normalizer {p : ℕ} {X S A : Subgroup G} (hSX : S ≤ X)
@@ -151,19 +97,6 @@ theorem l94t_barX_ne_bot {X S : Subgroup G} (hSX : S ≤ X) (hS2 : IsPGroup 2 S)
   · exact Subgroup.card_eq_one.1 h1
   · exact absurd (even_iff_two_dvd.2 (h2.trans (Subgroup.card_dvd_of_le hSO)))
       (Nat.not_even_iff_odd.2 hodd)
-
-omit [Finite G] in
-theorem l94t_isPGroup_barX {p q : ℕ} {X S : Subgroup G} (_hSX : S ≤ X) (hS : IsPGroup q S) :
-    IsPGroup q (barX p X S) := by
-  intro g
-  obtain ⟨w, hw, hwg⟩ := Subgroup.mem_map.1 g.2
-  obtain ⟨n, hn⟩ := hS ⟨(w : G), Subgroup.mem_subgroupOf.1 hw⟩
-  refine ⟨n, Subtype.ext ?_⟩
-  have hw1 : (w : G) ^ q ^ n = 1 := by
-    have := congrArg Subtype.val hn
-    simpa using this
-  have hwq : w ^ q ^ n = (1 : ↥X) := Subtype.ext (by simpa using hw1)
-  rw [Subgroup.coe_pow, Subgroup.coe_one, ← hwg, ← map_pow, hwq, map_one]
 
 theorem l94t_transport_hy {Y Q : Type*} [Group Y] [Group Q] {K : Subgroup Q}
     (e : Y ≃* ↥K)
@@ -269,7 +202,7 @@ theorem l94t_barX_le_sup_centralizer {B L : Subgroup G} {x : G} (h : H92 3 B x L
     obtain ⟨o, ho⟩ : ∃ o : G, o = l * o₁ * l⁻¹ := ⟨_, rfl⟩
     have hoO : o ∈ GLAPPrimeCoreOf 3 (cx x) := by
       rw [ho]
-      exact l94t_conj_mem_O hlX ho₁O
+      exact chev_conj_mem_glaPPrimeCoreOf hlX ho₁O
     have hco : ((w : G) * l⁻¹)⁻¹ * y * ((w : G) * l⁻¹) = y * o := by
       calc ((w : G) * l⁻¹)⁻¹ * y * ((w : G) * l⁻¹) = l * ((w : G)⁻¹ * y * (w : G)) * l⁻¹ := by
             group
@@ -282,7 +215,7 @@ theorem l94t_barX_le_sup_centralizer {B L : Subgroup G} {x : G} (h : H92 3 B x L
       rw [commutatorElement_def, hyc]
       group
     rw [hcm]
-    exact l94t_conj_mem_O hcX (l94t_conj_mem_O (hLX hy) hoO)
+    exact chev_conj_mem_glaPPrimeCoreOf hcX (chev_conj_mem_glaPPrimeCoreOf (hLX hy) hoO)
   have hC : QuotientGroup.mk' (GLAPPrimeCore 3 ↥(cx x)) (⟨(w : G) * l⁻¹, hcX⟩ : ↥(cx x)) ∈
       Subgroup.centralizer ((barX 3 (cx x) L : Subgroup _) : Set _) := by
     rw [Subgroup.mem_centralizer_iff]
@@ -364,7 +297,7 @@ theorem l94t_commutator_facts {B T₀ : Subgroup G} (hBel : IsElemAbelian 3 B)
       B ≤ Subgroup.normalizer ((⁅T₀, B⁆ : Subgroup G) : Set G) ∧ ⁅⁅T₀, B⁆, B⁆ = ⁅T₀, B⁆ := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
-  have hB3 : IsPGroup 3 B := isPGroup_of_isElemAbelian hBel
+  have hB3 : IsPGroup 3 B := RankThreeTheoremC.isPGroup_of_openIsElemAbelian hBel
   have hTT₀ : ⁅T₀, B⁆ ≤ T₀ := by
     refine Subgroup.commutator_le.2 fun t ht b hb => ?_
     have e : ⁅t, b⁆ = t * (b * t⁻¹ * b⁻¹) := by
@@ -378,7 +311,7 @@ theorem l94t_commutator_facts {B T₀ : Subgroup G} (hBel : IsElemAbelian 3 B)
       intro b' hb'
       refine Subgroup.commutator_le.2 fun t ht c hc => ?_
       rw [Subgroup.mem_comap]
-      have hbc : b' * c = c * b' := isElemAbelian_commute hBel hb' hc
+      have hbc : b' * c = c * b' := RankThreeUC.S15.tiPair_comm hBel hb' hc
       have hct : (MulAut.conj b') c = c := by
         rw [MulAut.conj_apply, hbc]
         group

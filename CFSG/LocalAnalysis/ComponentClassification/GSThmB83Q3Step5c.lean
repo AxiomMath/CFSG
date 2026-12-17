@@ -1,6 +1,9 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentClassification.GSThmB83Q3Step5b
+import CFSG.Mathlib.GroupTheory.Index
+import CFSG.Mathlib.GroupTheory.Sylow
+import CFSG.Shared.Mathlib.GroupTheory.Index
 
 public section
 
@@ -10,12 +13,6 @@ open CFSG Subgroup CFSG.ComponentClassification.UnbalancedLayer
   CFSG.ComponentClassification.UnbalancedCorr
 
 namespace Eight
-
-theorem card_mul_relIndex_of_le {G : Type*} [Group G] {H K : Subgroup G} (hHK : H ≤ K) :
-    Nat.card H * H.relIndex K = Nat.card K := by
-  rw [Subgroup.relIndex, ← card_mul_index (H.subgroupOf K)]
-  congr 1
-  rw [← card_map_of_injective K.subtype_injective, map_subgroupOf_eq_of_le hHK]
 
 end Eight
 
@@ -346,14 +343,14 @@ theorem card_NE_ge (hq : h.IsQ3) (hF : Cat8.Q3Facts) :
     le_inf inf_le_left
       (inf_le_right.trans (centralizer_le (Set.singleton_subset_iff.mpr d.b_mem_E)))
   have hMNb : d.NME0 ≤ d.NEb := le_inf d.NME0_le_NE d.NME0_le_centralizer_b
-  have h2 := Eight.card_mul_relIndex_of_le hCNb
+  have h2 := AutL2Facts.card_mul_relIndex hCNb
   have h3 : d.CNE.relIndex d.NME0 ≤ d.CNE.relIndex d.NEb :=
     Subgroup.relIndex_le_of_le_right hMNb (by
       rw [Subgroup.relIndex]
       exact Subgroup.index_ne_zero_of_finite)
   have h4 : d.CNE.relIndex d.NME0 = d.CME0.relIndex d.NME0 := by
     rw [← Subgroup.inf_relIndex_right d.CNE d.NME0, d.CNE_inf_NME0]
-  have h5 := Eight.card_mul_relIndex_of_le d.CME0_le_NME0
+  have h5 := AutL2Facts.card_mul_relIndex d.CME0_le_NME0
   have h6 := d.card_NME0_mul hq hCF1 hCF2 hOut
   have hpos : 0 < Nat.card d.CME0 := Nat.card_pos
   have h7 : d.CME0.relIndex d.NME0 * 16 = Nat.card d.NE0hat := by

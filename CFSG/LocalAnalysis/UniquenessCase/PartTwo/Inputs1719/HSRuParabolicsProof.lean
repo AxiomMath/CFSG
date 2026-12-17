@@ -40,12 +40,10 @@ public import CFSG.GH74.GLS.IVK.L2.Lemma14f
 public import CFSG.GH74.GLS.IVK.L2.Lemma14j
 public import CFSG.GH74.GLS.IVK.L2.Lemma19b
 public import CFSG.GH74.GLS.IVK.Prod.Lemma31
-public import CFSG.GH74.GLS.IVK.Proofs
 public import CFSG.GH74.GLS.IVK.Proofs2.Lemma12hb
 public import CFSG.GH74.GLS.IVK.Proofs2.Lemma13d
 public import CFSG.GH74.GLS.IVK.Proofs2.Lemma13e
 public import CFSG.GH74.GLS.IVK.Proofs2.Lemma13g
-public import CFSG.GH74.GLS.IVK.Statements
 public import CFSG.GroupTheory.RegularModuleThree
 public import CFSG.GroupTheory.SylowNormalizedByPGroup
 public import CFSG.HardMathSupport.Dickson.I271.I202Full
@@ -165,7 +163,6 @@ public import CFSG.RankThree.PartOne.S11d.OutCentral
 public import CFSG.RankThree.PartOne.S12.Sec1511SPEFStar
 public import CFSG.RankThree.PartOne.S9.MinTwoAction.QuotientRep
 public import CFSG.RankThree.PartOne.SPOR.OuterSimple
-public import CFSG.RankThree.PartTwo.KFacts.KS116Proof
 public import CFSG.RankThree.PartTwo.KFacts.KS14SzLie
 public import CFSG.RankThree.PartTwo.Sec11.Item1115
 public import CFSG.RankThree.PartTwo.Sec11.Item116H3Main
@@ -185,21 +182,22 @@ public import CFSG.Sporadic.SuzOddCore.GraphData
 public import CFSG.Sporadic.SuzOddCore.SmallActionData
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.ConjugatedInvertedSubgroup
 public import Certificates.Certificate16041
-public import Certificates.Certificate2098
-public import Certificates.Certificate2103
-public import Certificates.Certificate2108
-public import Certificates.Certificate2109
-public import Certificates.Certificate2274
 public import Certificates.Certificate2323
 public import Certificates.Certificate8137
 public import Certificates.Certificate8138
 public import Certificates.Certificate8139
 public import Certificates.Certificate8140
 public import Certificates.Certificate8141
-public import Certificates.Certificate8145
 public import Certificates.Certificate8146
 public import Certificates.Kernel.J4Count.Cent11Base
 public import Certificates.Kernel.J4Count.Fix11
+import Certificates.Kernel.RuDc.Facts
+public import CFSG.GH74.GLS.IVK.Statements.Sec11
+public import CFSG.GH74.GLS.IVK.Statements.Sec9
+public import CFSG.Sporadic.SmallOddCore.HSWordBoundInputs
+public meta import Certificates.Certificate2097
+public import Certificates.Kernel.SporSch.HN.Pt2108
+public meta import Certificates.Kernel.SporSch.HN.Pt2108
 
 public section
 
@@ -264,7 +262,7 @@ theorem hs_Y3_unique
     · rw [hs_member_card hsLat_of_cert 2 (by norm_num)] at hZ
       norm_num at hZ
     · rfl
-    · exact absurd ((hs_Y_le_iff (by norm_num) (by norm_num)).mpr (by decide)) hZnot
+    · exact absurd ((CFSG.QuasithinUnique.Ch1.SporLat.HS.hs_incl (by norm_num) (by norm_num)).mpr (by decide)) hZnot
   · exfalso
     have hj5' : j = 5 := by omega
     subst hj5'
@@ -295,7 +293,7 @@ theorem hs_Y3_invariant
       rw [hY1symm] at h
       simpa [Subgroup.map_map] using h
     exact absurd h3le
-      (by rw [hs_Y_le_iff (by norm_num) (by norm_num)]; decide)
+      (by rw [CFSG.QuasithinUnique.Ch1.SporLat.HS.hs_incl (by norm_num) (by norm_num)]; decide)
 
 theorem hs_Y4_unique
     {Z : Subgroup (J hsData)} (hUZ : (hsCtx hsLat_of_cert).S ≤ Z)
@@ -315,7 +313,7 @@ theorem hs_Y4_unique
       norm_num at hZ
     · rw [hs_member_card hsLat_of_cert 2 (by norm_num)] at hZ
       norm_num at hZ
-    · exact absurd hZle (by rw [hs_Y_le_iff (by norm_num) (by norm_num)]; decide)
+    · exact absurd hZle (by rw [CFSG.QuasithinUnique.Ch1.SporLat.HS.hs_incl (by norm_num) (by norm_num)]; decide)
     · rfl
   · exfalso
     have hj5' : j = 5 := by omega
@@ -334,7 +332,7 @@ theorem hs_Y4_invariant
     exact Subgroup.map_mono ((hsCtx hsLat_of_cert).S_le_Y 4)
   · calc ((hsCtx hsLat_of_cert).Y 4).map (α : ↥(J hsData) →* ↥(J hsData))
         ≤ ((hsCtx hsLat_of_cert).Y 1).map (α : ↥(J hsData) →* ↥(J hsData)) :=
-          Subgroup.map_mono ((hs_Y_le_iff (by norm_num) (by norm_num)).mpr (by decide))
+          Subgroup.map_mono ((CFSG.QuasithinUnique.Ch1.SporLat.HS.hs_incl (by norm_num) (by norm_num)).mpr (by decide))
       _ = (hsCtx hsLat_of_cert).Y 1 := hY1
 
 theorem hs_Y1_not_solvable :
@@ -551,8 +549,8 @@ theorem k_HSRuParabolics_HS
       rw [Subgroup.normalizer_eq_top_iff.mpr hKN]
       trivial
   have hSKt : CFSG.QuasithinUnique.IsSylowTwoOf ((S ⊓ K).subgroupOf K) ⊤ :=
-    CFSG.GroupTheory.PermSylowTwo.isSylowTwoOf_subgroupOf_top hSK
-  obtain ⟨e', he'⟩ := CFSG.Quasithin.Stellmacher.L3YC.Row18.exists_equiv_sylow
+    Quasithin.isSylowTwoOf_subgroupOf_top'' hSK
+  obtain ⟨e', he'⟩ := S151S9U.exists_equiv_map_eq_sylow
     (hs_S_sylow hsLat_of_cert) e hSKt
   have hUcard : Nat.card ↥(hsCtx hsLat_of_cert).S = 512 := hs_card_S hsLat_of_cert
   have hSKcard : Nat.card ↥(S ⊓ K) = 512 := by
@@ -586,7 +584,7 @@ theorem k_HSRuParabolics_HS
       (hsCtx hsLat_of_cert).S.map (autK e' t : ↥(J hsData) →* ↥(J hsData)) = (hsCtx hsLat_of_cert).S := by
     intro t ht
     have h := map_autK_of_mem_normalizer' (e := e') (t := t) inf_le_right
-      (SporB.le_normalizer_inf hKN ht)
+      (WeakClosure81.Chev2Orbit.le_normalizer_inf_of_normal hKN ht)
     rw [he'] at h
     exact h
   have hα3 : ∀ t ∈ S,
@@ -656,7 +654,7 @@ theorem k_HSRuParabolics_HS
   have hN4leN1 : N4 ≤ N1 := by
     rw [hN1]
     exact pull_mono e'
-      ((hs_Y_le_iff (j := 4) (jj := 1) (by norm_num) (by norm_num)).mpr (by decide))
+      ((CFSG.QuasithinUnique.Ch1.SporLat.HS.hs_incl (j := 4) (jj := 1) (by norm_num) (by norm_num)).mpr (by decide))
   have hH2inleH1 : H2in ≤ H1 :=
     sup_le hSleH1 (hN4leN1.trans le_sup_right)
   have hH1ns : ¬ Group.IsSolvable ↥H1 := by
@@ -695,9 +693,9 @@ theorem k_HSRuParabolics_HS
         exact le_sup_right
       simp only [memberOrTop, ite_eq_left hj5] at h1 h3
       have hj1 : j ∈ hsIncl[1]! :=
-        (hs_Y_le_iff (j := 1) (jj := j) (by norm_num) hj5).mp h1
+        (CFSG.QuasithinUnique.Ch1.SporLat.HS.hs_incl (j := 1) (jj := j) (by norm_num) hj5).mp h1
       have hj3 : j ∈ hsIncl[3]! :=
-        (hs_Y_le_iff (j := 3) (jj := j) (by norm_num) hj5).mp h3
+        (CFSG.QuasithinUnique.Ch1.SporLat.HS.hs_incl (j := 3) (jj := j) (by norm_num) hj5).mp h3
       exfalso
       have hnot : ¬ (j ∈ hsIncl[1]! ∧ j ∈ hsIncl[3]!) := by
         interval_cases j <;> decide
@@ -760,7 +758,7 @@ theorem ru_Y1_unique
     have hj5' : j = 5 := by omega
     subst hj5'
     simp only [memberOrTop, ite_eq_right (by omega)] at hZ
-    rw [Subgroup.card_top, ru_card] at hZ
+    rw [Subgroup.card_top, RuK.ru_card] at hZ
     norm_num at hZ
 
 theorem ru_Y4_unique
@@ -787,7 +785,7 @@ theorem ru_Y4_unique
     have hj5' : j = 5 := by omega
     subst hj5'
     simp only [memberOrTop, ite_eq_right (by omega)] at hZ
-    rw [Subgroup.card_top, ru_card] at hZ
+    rw [Subgroup.card_top, RuK.ru_card] at hZ
     norm_num at hZ
 
 theorem ru_Y1_invariant
@@ -839,7 +837,7 @@ theorem ru_Y3_unique
     have hj5' : j = 5 := by omega
     subst hj5'
     simp only [memberOrTop, ite_eq_right (by omega)] at hZ
-    rw [Subgroup.card_top, ru_card] at hZ
+    rw [Subgroup.card_top, RuK.ru_card] at hZ
     norm_num at hZ
 
 theorem ru_Y3_invariant
@@ -923,7 +921,7 @@ theorem ru_Y1_not_solvable :
     have hj5' : j = 5 := by omega
     subst hj5'
     simp only [memberOrTop, ite_eq_right (by omega)] at hHj
-    rw [hHj, Subgroup.card_top, ru_card] at hHcard
+    rw [hHj, Subgroup.card_top, RuK.ru_card] at hHcard
     norm_num at hHcard
 
 theorem k_HSRuParabolics_Ru
@@ -952,8 +950,8 @@ theorem k_HSRuParabolics_Ru
       rw [Subgroup.normalizer_eq_top_iff.mpr hKN]
       trivial
   have hSKt : CFSG.QuasithinUnique.IsSylowTwoOf ((S ⊓ K).subgroupOf K) ⊤ :=
-    CFSG.GroupTheory.PermSylowTwo.isSylowTwoOf_subgroupOf_top hSK
-  obtain ⟨e', he'⟩ := CFSG.Quasithin.Stellmacher.L3YC.Row18.exists_equiv_sylow
+    Quasithin.isSylowTwoOf_subgroupOf_top'' hSK
+  obtain ⟨e', he'⟩ := S151S9U.exists_equiv_map_eq_sylow
     ru_S_sylow e hSKt
   have hUcard : Nat.card ↥ruCtx.S = 16384 := ru_card_S
   have hSKcard : Nat.card ↥(S ⊓ K) = 16384 := by
@@ -989,7 +987,7 @@ theorem k_HSRuParabolics_Ru
       ruCtx.S.map (autK e' t : ↥(J ruData) →* ↥(J ruData)) = ruCtx.S := by
     intro t ht
     have h := map_autK_of_mem_normalizer' (e := e') (t := t) inf_le_right
-      (SporB.le_normalizer_inf hKN ht)
+      (WeakClosure81.Chev2Orbit.le_normalizer_inf_of_normal hKN ht)
     rw [he'] at h
     exact h
   have hα3 : ∀ t ∈ S,

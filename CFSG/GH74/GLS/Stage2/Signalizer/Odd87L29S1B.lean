@@ -2,6 +2,7 @@ module
 
 public import CFSG.GH74.GLS.Stage2.Signalizer.Odd87L29S1A
 public import CFSG.GH74.GLS.Stage2.Signalizer.Odd87L29Pair
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
 
 public section
 
@@ -85,14 +86,6 @@ theorem mem_stab_iff {e : H} : e ∈ stab L₁ L₂ u ↔
   rw [Subgroup.mem_inf, Subgroup.mem_inf, Subgroup.mem_centralizer_singleton_iff, and_assoc,
     commute_iff_eq]
 
-theorem mem_normalizer_of_conj_mem {g : H} {L : Subgroup H} (h1 : ∀ x ∈ L, g * x * g⁻¹ ∈ L)
-    (h2 : ∀ x ∈ L, g⁻¹ * x * g ∈ L) : g ∈ normalizer (L : Set H) := by
-  rw [Subgroup.mem_normalizer_iff]
-  intro x
-  refine ⟨h1 x, fun hx => ?_⟩
-  have := h2 _ hx
-  simpa [mul_assoc] using this
-
 theorem SwapData.mem_normalizer₂ (h : SwapData L₁ L₂ u) {e : H} (hcu : e * u = u * e)
     (he : e ∈ normalizer (L₁ : Set H)) : e ∈ normalizer (L₂ : Set H) := by
   have key : ∀ g : H, g * u = u * g → g ∈ normalizer (L₁ : Set H) →
@@ -106,7 +99,7 @@ theorem SwapData.mem_normalizer₂ (h : SwapData L₁ L₂ u) {e : H} (hcu : e *
         _ = u * (g * b * g⁻¹) * u⁻¹ := by group
     rw [this]
     exact h.mem₂ hb'
-  refine mem_normalizer_of_conj_mem (key e hcu he) ?_
+  refine normalizer_of_both (key e hcu he) ?_
   have hu' : e⁻¹ * u = u * e⁻¹ := by
     calc e⁻¹ * u = e⁻¹ * (u * e) * e⁻¹ := by group
       _ = e⁻¹ * (e * u) * e⁻¹ := by rw [hcu]
@@ -156,7 +149,7 @@ theorem diagHom_mul_u (h : SwapData L₁ L₂ u) (a : ↥L₁) :
 
 theorem diagHom_mem_normalizer₁ (h : SwapData L₁ L₂ u) (a : ↥L₁) :
     diagHom h a ∈ normalizer (L₁ : Set H) := by
-  refine mem_normalizer_of_conj_mem (fun x hx => ?_) (fun x hx => ?_)
+  refine normalizer_of_both (fun x hx => ?_) (fun x hx => ?_)
   · rw [diagHom_conj h a hx]
     exact L₁.mul_mem (L₁.mul_mem a.2 hx) (L₁.inv_mem a.2)
   · rw [diagHom_inv_conj h a hx]

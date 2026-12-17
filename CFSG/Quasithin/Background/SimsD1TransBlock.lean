@@ -24,7 +24,7 @@ theorem blockU_map_eq (f : A →* B) (hf : Function.Injective f) (L : Subgroup A
 theorem blockZ_map_eq (f : A →* B) (hf : Function.Injective f) (L : Subgroup A) :
     blockZ (L.map f) = (blockZ L).map f := by
   unfold blockZ
-  rw [blockU_map_eq f hf, TransGrp.map_inf_centralizer_eq f hf]
+  rw [blockU_map_eq f hf, OddStandard.SmallF3.Omega.map_inf_centralizer_eq f hf]
 
 theorem noTwoQuotient_of_mulEquiv {X Y : Type*} [Group X] [Group Y] (e : X ≃* Y)
     (h : ∀ (N : Subgroup X) [N.Normal], IsPGroup 2 (X ⧸ N) → N = ⊤) :
@@ -67,7 +67,7 @@ theorem isShort2_map_iff (f : A →* B) (hf : Function.Injective f) (L : Subgrou
     QuotientGroup.congr _ _ e (CFSG.pCore_map_iso 2 e)
   unfold IsShort2
   rw [blockU_map_eq f hf, blockQ_map_eq f hf, blockZ_map_eq f hf,
-    ← TransGrp.map_inf_centralizer_eq f hf]
+    ← OddStandard.SmallF3.Omega.map_inf_centralizer_eq f hf]
   refine and_congr ⟨noTwoQuotient_of_mulEquiv e.symm, noTwoQuotient_of_mulEquiv e⟩
     (and_congr (TransGrp.charTwo_map_iff f hf L)
       (and_congr (and_congr (Subgroup.map_le_map_iff_of_injective hf)

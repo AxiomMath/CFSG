@@ -1,6 +1,8 @@
 module
 
 public import CFSG.RankThree.PartOne.KA5L.Torus
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.GroupTheory.Commutator.Basic
 
 public noncomputable section
 
@@ -10,21 +12,6 @@ open Matrix CFSG.Blueprint CFSG.Blueprint.Chevalley CFSG.LieType.Chevalley CFSG.
 open CFSG.RankThree.PartOne.KE CFSG.RankThree.Classical2
 open CFSG.LocalAnalysis.ComponentInitial CFSG.LocalAnalysis.ComponentInitial.FourGroupChevalley
 open scoped MatrixGroups commutatorElement Pointwise
-
-theorem commutatorElement_mul_mul_of_mem_center {G : Type*} [Group G] {a b : G}
-    (ha : a ∈ Subgroup.center G) (hb : b ∈ Subgroup.center G) (x y : G) :
-    ⁅a * x, b * y⁆ = ⁅x, y⁆ := by
-  have ha' : ∀ g : G, a * g * a⁻¹ = g := fun g => by
-    rw [mul_inv_eq_iff_eq_mul]
-    exact (Subgroup.mem_center_iff.1 ha g).symm
-  have hb' : ∀ g : G, b * g * b⁻¹ = g := fun g => by
-    rw [mul_inv_eq_iff_eq_mul]
-    exact (Subgroup.mem_center_iff.1 hb g).symm
-  have h1 : ⁅a, b * y⁆ = 1 :=
-    Commute.commutator_eq (Subgroup.mem_center_iff.1 ha (b * y)).symm
-  have h2 : ⁅x, b⁆ = 1 := Commute.commutator_eq (Subgroup.mem_center_iff.1 hb x)
-  rw [commutatorElement_mul_left_eq_conj_mul, commutatorElement_mul_right_eq_mul_conj, h1, h2,
-    one_mul, hb', ha', mul_one]
 
 section Core
 
@@ -52,7 +39,7 @@ theorem commutator_fixRho (Φ' : SL(6, L) ≃* SL(6, L)) (hq : CFSG.IsQuasisimpl
     intro X hX Y hY
     rw [mem_fixSubgroup, map_commutatorElement]
     calc ⁅Φ' X, Φ' Y⁆ = ⁅(Φ' X * X⁻¹) * X, (Φ' Y * Y⁻¹) * Y⁆ := by simp
-      _ = ⁅X, Y⁆ := commutatorElement_mul_mul_of_mem_center (fixRho_central hX)
+      _ = ⁅X, Y⁆ := commutatorElement_mul_central' (fixRho_central hX)
           (fixRho_central hY) X Y
   · calc fixSubgroup Φ' = ⁅fixSubgroup Φ', fixSubgroup Φ'⁆ :=
           (Subgroup.isPerfect_iff.1 hq.1).symm
@@ -188,7 +175,7 @@ theorem a5_commutant (Φ' : SL(6, L) ≃* SL(6, L)) (hq : CFSG.IsQuasisimple (fi
           ⁅M * Matrix.SpecialLinearGroup.toGL Y * M⁻¹,
             M * Matrix.SpecialLinearGroup.toGL Z * M⁻¹⁆ := by
         rw [map_commutatorElement, conjugate_commutatorElement]
-      rw [h1, hY', hZ', commutatorElement_mul_mul_of_mem_center (hcg zY hzY) (hcg zZ hzZ),
+      rw [h1, hY', hZ', commutatorElement_mul_central' (hcg zY hzY) (hcg zZ hzZ),
         map_commutatorElement]
     show Matrix.SpecialLinearGroup.toGL ⁅Y, Z⁆ ∈ Subgroup.centralizer ({M} : Set (GL (Fin 6) L))
     rw [Subgroup.mem_centralizer_iff]

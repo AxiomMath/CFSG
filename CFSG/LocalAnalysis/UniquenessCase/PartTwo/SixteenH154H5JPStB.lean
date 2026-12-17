@@ -6,6 +6,7 @@ import CFSG.LieType.SteinbergBRAltFiveGL3TwoRank
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.DefsModule
 public import CFSG.Quasithin.Background.A1cModuleDefs
 public import CFSG.Quasithin.Background.B1MoreQuot
+import CFSG.Shared.LocalAnalysis.QuasithinUnique.Constrained.Setup.FamilyLinearBinary_2
 
 public section
 
@@ -15,16 +16,6 @@ open CFSG.Quasithin CFSG.Open Subgroup CFSG.LocalAnalysis.UniquenessCase.UC22
   CFSG.ASVolI.ChH
 
 variable {W : Type} [CommGroup W]
-
-private theorem s16jp_le_stabSub_of_stable {L : Subgroup (MulAut W)} {Y : Subgroup W}
-    (hY : ∀ l ∈ L, ∀ y ∈ Y, l y ∈ Y) : L ≤ stabSub Y := by
-  intro l hl
-  rw [mem_stabSub]
-  intro y
-  exact ⟨fun hy => by
-      have h := hY l⁻¹ (L.inv_mem hl) (l y) hy
-      simpa using h,
-    fun hy => hY l hl y hy⟩
 
 private theorem s16jp_card_dvd_of_modIsoSub {G : Type*} [Group G] {A B : Type*}
     [CommGroup A] [CommGroup B] {a : G →* MulAut A} {b : G →* MulAut B} {S : Subgroup B}
@@ -49,8 +40,8 @@ theorem s16jp_st_section [Finite W] (hW2 : ∀ w : W, w ^ 2 = 1) {L : Subgroup (
   obtain ⟨hZU, hStableU, hStableZ, hIrrCond⟩ := hIrrOn
   set U : Subgroup W := commSub ⊤ L with hU
   set Z : Subgroup W := U ⊓ fixV L with hZ
-  have hLU : L ≤ stabSub U := s16jp_le_stabSub_of_stable hStableU
-  have hLZ : L ≤ stabSub Z := s16jp_le_stabSub_of_stable hStableZ
+  have hLU : L ≤ stabSub U := RonanD34.leStab_of_inv hStableU
+  have hLZ : L ≤ stabSub Z := RonanD34.leStab_of_inv hStableZ
   obtain ⟨eL⟩ := CFSG.LieType.SteinbergBR.AltFiveGL3.nonempty_equiv_GL32 hL
   let π : GL (Fin 3) (ZMod 2) →* ↥L := eL.symm.toMonoidHom
   let actL : ↥L →* MulAut (Sec U Z) := CFSG.Quasithin.B5.secHom L hLU hLZ

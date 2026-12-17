@@ -2,6 +2,7 @@ module
 
 public import Mathlib.FieldTheory.Finite.Basic
 public import Mathlib.Data.Int.Interval
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -125,30 +126,6 @@ private theorem gen_five_torsion {X : Type*} [Group X] (C : Subgroup X) (c : X)
     rw [hord]; push_cast; omega
   rw [e2, zpow_mod_orderOf, ← e1]
 
-private theorem mem_sup_pairs {X : Type*} [Group X] (A B : Subgroup X)
-    (hcomm : ∀ a ∈ A, ∀ b ∈ B, a * b = b * a) :
-    ∀ x ∈ A ⊔ B, ∃ a ∈ A, ∃ b ∈ B, x = a * b := by
-  let P : Subgroup X :=
-    { carrier := {x | ∃ a ∈ A, ∃ b ∈ B, x = a * b}
-      mul_mem' := by
-        rintro _ _ ⟨a1, ha1, b1, hb1, rfl⟩ ⟨a2, ha2, b2, hb2, rfl⟩
-        refine ⟨a1 * a2, A.mul_mem ha1 ha2, b1 * b2, B.mul_mem hb1 hb2, ?_⟩
-        calc a1 * b1 * (a2 * b2) = a1 * (b1 * a2) * b2 := by simp only [mul_assoc]
-          _ = a1 * (a2 * b1) * b2 := by rw [hcomm a2 ha2 b1 hb1]
-          _ = a1 * a2 * (b1 * b2) := by simp only [mul_assoc]
-      one_mem' := ⟨1, A.one_mem, 1, B.one_mem, (mul_one 1).symm⟩
-      inv_mem' := by
-        rintro _ ⟨a, ha, b, hb, rfl⟩
-        refine ⟨a⁻¹, A.inv_mem ha, b⁻¹, B.inv_mem hb, ?_⟩
-        rw [mul_inv_rev]
-        exact (Commute.inv_inv (show Commute a b from hcomm a ha b hb)).eq.symm }
-  have memP : ∀ x, x ∈ P ↔ ∃ a ∈ A, ∃ b ∈ B, x = a * b := fun x => Iff.rfl
-  have hle : A ⊔ B ≤ P :=
-    sup_le (fun a ha => (memP a).mpr ⟨a, ha, 1, B.one_mem, (mul_one a).symm⟩)
-      (fun b hb => (memP b).mpr ⟨1, A.one_mem, b, hb, (one_mul b).symm⟩)
-  intro x hx
-  exact (memP x).mp (hle hx)
-
 theorem fiveShape_exists_elem {X : Type*} [Group X] (Q A B : Subgroup X) (y : X)
     (hAQ : A ≤ Q) (hBQ : B ≤ Q) (hAc : IsCyclic A) (hBc : IsCyclic B)
     (hA : Nat.card A = 5 ^ 2) (hB : Nat.card B = 5 ^ 2) (hAB : A ⊓ B = ⊥)
@@ -173,7 +150,7 @@ theorem fiveShape_exists_elem {X : Type*} [Group X] (Q A B : Subgroup X) (y : X)
     (Subgroup.mem_set_normalizer_iff.mp hyB x).mp hx
   have hcycA := conj_pow_five_comm A a haA hord_a hgen_a y hy5 hyA'
   have hcycB := conj_pow_five_comm B b hbB hord_b hgen_b y hy5 hyB'
-  have hdec := mem_sup_pairs A B hcomm
+  have hdec := mem_sup_eq_mul_of_comm A B hcomm
   have hcenter : ∀ z ∈ A ⊔ B, z ^ 5 = 1 → ∀ q ∈ Q, q * z = z * q := fun z hz hz5 =>
     (hZ z (hABQ hz)).mpr ⟨hz, hz5⟩
   have hcomm_d : ∀ n ∈ A ⊔ B, ∃ u ∈ A, ∃ v ∈ B,

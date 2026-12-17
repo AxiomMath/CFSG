@@ -18,7 +18,7 @@ include h
 omit [Finite G] in
 theorem b1_conj {s : G} (hs : s ∈ Q)
     (hfix : ∀ w ∈ conjSub g W ⊓ Q, s * w * s⁻¹ * w⁻¹ ∈ conjSub g Z) : s ∈ conjSub g M := by
-  have hQg : conjSub g Q = Q := conjSub_eq_of_mem_normalizer (h.vh.qn h.hg)
+  have hQg : conjSub g Q = Q := SzVB.OddAux.conjSub_eq_of_mem_normalizer' (h.vh.qn h.hg)
   have hgi : g⁻¹ ∈ P := P.inv_mem h.hg
   have hs' : g⁻¹ * s * g ∈ Q := by
     have := (Subgroup.mem_normalizer_iff.mp (h.vh.qn hgi) s).mp hs
@@ -55,7 +55,7 @@ theorem comm_D_A' {x a : G} (hx : x ∈ D) (ha : a ∈ conjSub g W ⊓ Q) :
   have hW : x * a * x⁻¹ * a⁻¹ ∈ conjSub g W := by
     have hN : x ∈ Subgroup.normalizer ((conjSub g W : Subgroup G) : Set G) := by
       have : Q ≤ Subgroup.normalizer ((conjSub g W : Subgroup G) : Set G) :=
-        calc Q = conjSub g Q := (conjSub_eq_of_mem_normalizer (h.vh.qn h.hg)).symm
+        calc Q = conjSub g Q := (SzVB.OddAux.conjSub_eq_of_mem_normalizer' (h.vh.qn h.hg)).symm
           _ ≤ conjSub g S := conjSub_mono g h.vh.qs
           _ ≤ Subgroup.normalizer ((conjSub g W : Subgroup G) : Set G) :=
             conjSub_le_normalizer h.vh.sw

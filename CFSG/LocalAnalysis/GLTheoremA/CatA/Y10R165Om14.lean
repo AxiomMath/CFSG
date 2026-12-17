@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.Y10R165Om13
+import CFSG.Mathlib.Algebra.CharP.Invertible
 
 public noncomputable section
 
@@ -330,7 +331,7 @@ theorem concl165_of_blocks
     Concl165 ↥(orthDerived Q) p q Ã := by
   classical
   let : Fintype ↥(orthImage Ã) := Fintype.ofFinite ↥(orthImage Ã)
-  have hpF : (p : F) ≠ 0 := cast_prime_ne_zero hp hp2
+  have hpF : (p : F) ≠ 0 := natCast_ne_zero_of_odd hp hp2
   have h2 : (2 : F) = 0 := by
     have := CharP.cast_eq_zero F 2
     simpa using this

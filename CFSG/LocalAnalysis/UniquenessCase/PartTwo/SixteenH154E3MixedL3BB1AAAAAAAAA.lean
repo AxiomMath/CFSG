@@ -8,6 +8,7 @@ import CFSG.Quasithin.Background.B5Sec
 import CFSG.Quasithin.EmptyFaithful.F918C13
 import CFSG.Quasithin.Vol2.Ch8Sec2L8211A
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenDefs
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Finite_3
 
 public section
 
@@ -29,7 +30,7 @@ private theorem s16h_e3_l3_exists_not_mem {L : Subgroup (MulAut U)} [IsSimpleGro
   by_contra h
   have hγmem : γ ∈ L ⊓ centSec X Z := by
     refine Subgroup.mem_inf.mpr ⟨hγL, ?_⟩
-    refine ⟨le_stabSub_of_inv hXinv hγL, ?_⟩
+    refine ⟨RonanD34.leStab_of_inv hXinv hγL, ?_⟩
     intro x hx
     by_contra hx'
     exact h ⟨x, hx, hx'⟩
@@ -263,7 +264,7 @@ theorem s16h_L3_sum_three_seven_quotient {L : Subgroup (MulAut U)}
         exact h3
       exact absurd (hdvd.trans (h1.trans h4)) (by decide : ¬ 7 ∣ 24)
     have hstabComm : g ∈ stabSub (commSub ⊤ (Subgroup.zpowers g)) :=
-      Subgroup.zpowers_le.mp (le_stabSub_of_inv hcomm_self)
+      Subgroup.zpowers_le.mp (RonanD34.leStab_of_inv hcomm_self)
     have hgZstab : g ∈ stabSub Z := centSub_le_stabSub Z (mem_centSub.mpr hgZ')
     have hgstabB : g ∈ stabSub B := CFSG.Quasithin.H13.L8211.sup_mem_stabSub hstabComm hgZstab
     have hgnorm : g ∈ Subgroup.normalizer

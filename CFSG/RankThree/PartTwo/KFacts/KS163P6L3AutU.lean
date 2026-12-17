@@ -3,6 +3,7 @@ module
 public import CFSG.RankThree.PartTwo.Sec17.Item17Res7ProofL3AutUni
 import CFSG.Mathlib.Arithmetic.TwoPowModThree
 import CFSG.RankThree.PartTwo.Sec4.LThreePiHessian
+import CFSG.Mathlib.Algebra.Group.Nat.Even
 
 public section
 
@@ -39,7 +40,7 @@ private theorem odd_of_mod_three {p f : ℕ} (hp : p % 3 = 2) (hq : p ^ f % 3 = 
   have hpow : p ^ f % 3 = (p % 3) ^ f % 3 := Nat.pow_mod p f 3
   rw [hpow, hp] at hq
   rcases Nat.even_or_odd f with he | ho
-  · rw [CFSG.two_pow_mod_three_of_even he] at hq
+  · rw [two_pow_mod_three_even he] at hq
     omega
   · exact ho
 
@@ -50,7 +51,7 @@ private theorem even_of_three_dvd_pow_sub_one {p e : ℕ} (hp : p % 3 = 2)
   · exfalso
     have hpe : p ^ e % 3 = 2 := by
       have hpow : p ^ e % 3 = (p % 3) ^ e % 3 := Nat.pow_mod p e 3
-      rw [hpow, hp, CFSG.two_pow_mod_three_of_odd ho]
+      rw [hpow, hp, LocalAnalysis.GLTheoremA.T123C.two_pow_mod_three ho]
     have hpos : 1 ≤ p ^ e := by
       have hp0 : 0 < p := by omega
       exact Nat.one_le_pow e p hp0
@@ -60,20 +61,6 @@ private theorem even_of_three_dvd_pow_sub_one {p e : ℕ} (hp : p % 3 = 2)
         _ = ((p ^ e - 1) % 3 + 1 % 3) % 3 := by rw [Nat.add_mod]
         _ = 1 := by simp [hd]
     omega
-
-private theorem glAut_diagTau {τ : K} (hτ : τ ^ 3 = 1) {σ : K ≃+* K} (hσ : σ τ = τ) :
-    glAut σ (diagTau hτ) = diagTau hτ := by
-  apply Units.ext
-  rw [coe_glAut, coe_diagTau]
-  ext i j
-  fin_cases i <;> fin_cases j <;> simp [hσ]
-
-private theorem glAut_cycThree (σ : K ≃+* K) :
-    glAut σ (cycThree : GL (Fin 3) K) = cycThree := by
-  apply Units.ext
-  rw [coe_glAut, coe_cycThree]
-  ext i j
-  fin_cases i <;> fin_cases j <;> simp
 
 private theorem pow_eq_one_of_fix_cube_root (h : UnitaryFieldData p f K) {τ : K}
     (hτ : τ ^ 3 = 1) (hτ1 : τ ≠ 1) {σ : K ≃+* K} (hp : p % 3 = 2) (hστ : σ τ = τ) :
@@ -190,7 +177,7 @@ private theorem false_of_conj_inv_psuField (h : UnitaryFieldData p f K) {τ : K}
     fin_cases i <;> fin_cases j <;> simp [hστ, hτ4]
   have hσc : (glAut σ (cU : GL (Fin 3) K) : GL (Fin 3) K) = cycThree := by
     rw [hcU]
-    exact glAut_cycThree σ
+    exact Sec15.Liebeck159.hessGlAutC σ
   have hd' := hd
   have hc' := hc
   rw [hβ, MulAut.mul_apply, psuField_mk, psuConj_mk] at hd' hc'
@@ -218,20 +205,20 @@ private theorem exists_conj_mul_psuField (h : UnitaryFieldData p f K) (hq : 2 < 
     intro h1
     exact hτ1 (by rw [← RingEquiv.symm_apply_apply σ τ, h1, map_one])
   have hστ3 : (σ τ) ^ 3 = 1 := by rw [← map_pow, hτ, map_one]
-  rcases eq_one_or_eq_tau_or_eq_tau_sq hτ hτ1 hστ3 with h1 | hστ | hστ
+  rcases Sec4.cube_root_cases hτ hτ1 hστ3 with h1 | hστ | hστ
   · exact absurd h1 hστ1
   ·
     have hpd : psuField h σ (dU : unitaryPSU h 3) = (dU : unitaryPSU h 3) := by
       rw [psuField_mk]
       congr 1
       apply Subtype.ext
-      rw [coe_suField, hdU, glAut_diagTau hτ hστ]
+      rw [coe_suField, hdU, Sec15.Liebeck159.hessGlAutD hτ hστ]
     have hpc : psuField h σ (cU : unitaryPSU h 3) = (cU : unitaryPSU h 3) := by
       rw [psuField_mk]
       congr 1
       apply Subtype.ext
       rw [coe_suField, hcU]
-      exact glAut_cycThree σ
+      exact Sec15.Liebeck159.hessGlAutC σ
     have hd' : psuConj h A (dU : unitaryPSU h 3) = (dU : unitaryPSU h 3) := by
       have h := hd
       rw [hβ, MulAut.mul_apply, hpd] at h
@@ -303,7 +290,7 @@ private theorem pow_three_mk_mul (h : UnitaryFieldData p f K) (hq : p ^ f % 3 = 
     rw [← QuotientGroup.mk_pow]
     have h3 : cU ^ 3 = 1 := by
       apply Subtype.ext
-      rw [Subgroup.coe_pow, hcU, cycThree_pow_three, Subgroup.coe_one]
+      rw [Subgroup.coe_pow, hcU, Sec13.RonanItem137PGL.cycThree_cube, Subgroup.coe_one]
     rw [h3, QuotientGroup.mk_one]
   rw [QuotientGroup.mk_mul, QuotientGroup.mk_pow, QuotientGroup.mk_pow,
     (hcomm.pow_pow m j).mul_pow 3]
@@ -331,9 +318,9 @@ theorem eq_one_of_pow_two_unitaryPSU {p f : ℕ} {K : Type} [Field K]
   set b : unitaryPSU h 3 := ((dU ^ m * cU ^ j : unitarySU p f K 3) : unitaryPSU h 3) with hb
   have hb3 : b ^ 3 = 1 := pow_three_mk_mul h hq hτ hdU hcU m j
   have hXd : suField h σ dU = dU :=
-    Subtype.ext (by rw [coe_suField, hdU, glAut_diagTau hτ hστ])
+    Subtype.ext (by rw [coe_suField, hdU, Sec15.Liebeck159.hessGlAutD hτ hστ])
   have hXc : suField h σ cU = cU :=
-    Subtype.ext (by rw [coe_suField, hcU]; exact glAut_cycThree σ)
+    Subtype.ext (by rw [coe_suField, hcU]; exact Sec15.Liebeck159.hessGlAutC σ)
   have hX : suField h σ (dU ^ m * cU ^ j) = dU ^ m * cU ^ j := by
     rw [map_mul, map_pow, map_pow, hXd, hXc]
   have hfield : (psuField h σ) ^ f = 1 := by

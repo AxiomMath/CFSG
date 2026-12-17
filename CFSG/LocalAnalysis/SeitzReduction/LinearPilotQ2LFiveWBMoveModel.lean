@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LocalAnalysis.SeitzReduction.LinearPilotQ2LFiveWBLevi
+import CFSG.Mathlib.Order.Hom.PowersetCard
+import CFSG.Shared.Mathlib.Order.Hom.PowersetCard
 
 public section
 
@@ -17,7 +19,7 @@ theorem col_eq_of_mul_pointRadMat_comm (hK : Nat.card K = 2) {c : Fin n} {r : Fi
     ∀ i, (B : Matrix (Fin n) (Fin n) K) i c = (1 : Matrix (Fin n) (Fin n) K) i c := by
   obtain ⟨j, hj⟩ := Function.ne_iff.1 hr
   have hj1 : Function.update r c 0 j = 1 :=
-    (eq_zero_or_eq_one_of_natCard_eq_two hK _).resolve_left hj
+    (CFSG.eq_zero_or_eq_one_of_card_eq_two hK _).resolve_left hj
   have hN : vecMulVec ((B : Matrix (Fin n) (Fin n) K) *ᵥ Pi.single c 1) (Function.update r c 0) =
       vecMulVec (Pi.single c 1) (Function.update r c 0 ᵥ* (B : Matrix (Fin n) (Fin n) K)) := by
     have h := hB
@@ -37,7 +39,7 @@ theorem col_eq_of_mul_pointRadMat_comm (hK : Nat.card K = 2) {c : Fin n} {r : Fi
       (fun i => by rw [hcol i, h0, mul_zero])
     rw [B.2] at hdet
     exact one_ne_zero hdet
-  have hμ1 := (eq_zero_or_eq_one_of_natCard_eq_two hK _).resolve_left hμ
+  have hμ1 := (CFSG.eq_zero_or_eq_one_of_card_eq_two hK _).resolve_left hμ
   intro i
   rw [hcol i, hμ1, mul_one, Matrix.one_apply, Pi.single_apply]
 
@@ -61,7 +63,7 @@ theorem centralizer_le_normalizer_pointRadical (hK : Nat.card K = 2) {c : Fin n}
     obtain ⟨B, rfl⟩ := LinearFlag.proj_surjective n K g
     obtain ⟨s, -, rfl⟩ := mem_pointRadical_iff_exists_pointRadElem.1 hw
     have hcomm : B * pointRadElem c r = pointRadElem c r * B := by
-      apply proj_injective_of_natCard_eq_two hK
+      apply proj_injective_of_card_two hK
       rw [map_mul, map_mul]
       exact mem_centralizer_singleton_iff.1 hg
     have hBm : (B : Matrix (Fin n) (Fin n) K) * pointRadMat c r =

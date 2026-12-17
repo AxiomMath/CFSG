@@ -25,6 +25,8 @@ public import CFSG.LocalAnalysis.UniquenessCase.UC22S2112aR34F3Defs
 public import CFSG.LocalAnalysis.UniquenessCase.UC6S846d
 public import CFSG.LocalAnalysis.UniquenessCase.UC6S846e
 public import CFSG.LocalAnalysis.UniquenessCase.UCR638
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.Algebra.Field.TransferInstance
 
 public section
 
@@ -87,19 +89,19 @@ theorem fixes_lattice_of_forall_rootCharStabilizer_thetaDiag
   have hpair : ∀ i : Fin τ.rank, iform (w • β) (Pi.single i 1) = iform β (Pi.single i 1) := by
     intro i
     have hact : iform β (w⁻¹ • Pi.single i 1) = iform (w • β) (Pi.single i 1) := by
-      rw [← iform_smul_smul w β (w⁻¹ • Pi.single i 1), smul_inv_smul]
+      rw [← CFSG.LieType.Chevalley.iform_smul w β (w⁻¹ • Pi.single i 1), smul_inv_smul]
     by_contra hne
     have hn : iform β (Pi.single i 1) - iform (w • β) (Pi.single i 1) ≠ 0 :=
       sub_ne_zero.mpr (Ne.symm hne)
-    obtain ⟨c, hc⟩ := CFSG.HardMathSupport.Timmesfeld.LangTorus.exists_units_zpow_ne_one
-      (L := F) hn
+    obtain ⟨c, hc⟩ := exists_units_zpow_ne_one
+      (k := F) hn
     have h := hw c (w⁻¹ • Pi.single i 1)
     rw [smul_inv_smul, rootChar_thetaDiag, rootChar_thetaDiag, hact] at h
     exact hc (by rw [_root_.zpow_sub, h, mul_inv_cancel])
   have hz : w • β - β = 0 := by
     by_contra hne
     have hpos := iform_self_pos hne
-    rw [CFSG.ClassicalInvolution.ModelFacts.Levi.iform_eq_sum_single] at hpos
+    rw [HardMathSupport.Foote.Coordinator.SplitFrame.DetectF4.iform_expand_right] at hpos
     simp only [iform_sub_left, hpair, sub_self, mul_zero, Finset.sum_const_zero] at hpos
     exact lt_irrefl _ hpos
   exact sub_eq_zero.mp hz
@@ -180,8 +182,8 @@ theorem mem_torus_mul_rankOne_of_commutes_other_rootFrame
       apply hkernel γ (mem_rootFinset.mpr hγ)
       intro j hj
       by_contra hne
-      obtain ⟨c, hc⟩ := CFSG.HardMathSupport.Timmesfeld.LangTorus.exists_units_zpow_ne_one
-        (L := F) hne
+      obtain ⟨c, hc⟩ := exists_units_zpow_ne_one
+        (k := F) hne
       have heq := hγT (thetaDiag (D.root j) c) ⟨j, hj, c, rfl⟩
       rw [rootChar_thetaDiag] at heq
       exact hc heq
@@ -194,7 +196,7 @@ theorem mem_torus_mul_rankOne_of_commutes_other_rootFrame
         rw [rootChar_thetaDiag]
         rcases hγ with rfl | rfl
         · rw [D.orth j k hj]; simp
-        · rw [iform_neg_right, D.orth j k hj]; simp
+        · rw [HardMathSupport.Timmesfeld.CrossChar.iform_neg_snd, D.orth j k hj]; simp
   have hstab : CFSG.RankThree.PartOne.KE8F.famStabilizer T ⊆
       (Subgroup.closure {s | ∃ γ ∈ CFSG.RankThree.PartOne.KE8F.famKernel T,
         s = rootReflection γ} : Set (WeylGroup τ)) := by
@@ -272,7 +274,7 @@ theorem mem_rankOne_of_mem_torus_mul_of_defining_pow
     have hb : b ^ M = 1 := funext hbM
     exact (map_pow (rootDiagUnitHom τ (AlgClosGF p e)) b M).symm.trans
       (by rw [hb, map_one])
-  obtain ⟨r', hr', heq⟩ := CFSG.LieType.HighestRoot.exists_pow_mul_eq hnorm hr M
+  obtain ⟨r', hr', heq⟩ := pow_mul_mem_of_mem_normalizer hnorm hr M
   have hyM : (t * r) ^ M ∈ rootRankOneGroup τ (AlgClosGF p e) β := by
     rw [heq, htM, one_mul]
     exact hr'
@@ -567,7 +569,7 @@ private theorem full_frame_and_centralizingLayer_funSet_eq_of_e6
         (rootRankOneGroup .E6 F β).subgroupOf (adjointGroup .E6 F) := by
     intro β hβ
     ext x
-    rw [mem_stdRankOne_e6_iff' hβ]
+    rw [OddStandard.HigherRank.F3.mem_stdRankOne_e6_iff_gen hβ]
     exact exists_congr fun B => eq_comm
   have hπeq : ∀ R ∈ fundamentalSubgroups .E6 (modelUniv .E6 0 p e hp.out).D,
       Nonempty (R.map π ≃* SL2 F) := by
@@ -661,7 +663,7 @@ private theorem full_frame_and_centralizingLayer_funSet_eq_of_e7
         (rootRankOneGroup .E7 F β).subgroupOf (adjointGroup .E7 F) := by
     intro β hβ
     ext x
-    rw [mem_stdRankOne_e7_iff' hβ]
+    rw [ClassicalInvolution.ModelFacts.E7Model.mem_stdRankOne_adj_iff hβ]
     exact exists_congr fun B => eq_comm
   have hπeq : ∀ R ∈ fundamentalSubgroups .E7 (modelUniv .E7 0 p e hp.out).D,
       Nonempty (R.map π ≃* SL2 F) := by

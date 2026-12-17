@@ -77,8 +77,8 @@ theorem exists_src_J (hq : IsQuasisimple c.J) :
     · exact ⟨3, 2, by decide, Or.inl
         (statedClassicalModel_psl_two_nine_of_alternating_six _ ⟨e.trans e'⟩), hodd⟩
     · exact ⟨3, 1, by decide, Or.inr ⟨e.trans e'⟩, hodd⟩
-  · exact ⟨p, f, hp2, Or.inl (LieType.Steinberg.statedClassicalModel_of_lieModel (by decide)
-      (LieType.CurtisTits.lieModel_of_mulEquiv e.symm hL)), hodd⟩
+  · exact ⟨p, f, hp2, Or.inl (HarrisLit.T1.F3FG.lieModel_classical (by decide)
+      (LieModel.of_mulEquiv e.symm hL)), hodd⟩
 
 include c in
 theorem false_of_linear_high {m p f : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) (hm : 5 ≤ m)

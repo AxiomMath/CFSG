@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.ShultStronglyClosedTI.MinimalLocalFailureUnitaryExcludedNormalize
 public import CFSG.LocalAnalysis.ShultStronglyClosedTI.UnitaryRootAutomorphismAut
+import CFSG.Shared.Mathlib.GroupTheory.PGroup
 
 public noncomputable section
 
@@ -14,14 +15,6 @@ open CFSG.ProperTwoGeneratedCore.LocalCriterionGeometry
 open scoped Pointwise
 
 variable {G : Type} [Group G]
-
-theorem isPGroup_zpowers {P : Type*} [Group P] {y : P} {k : ℕ} (hk : y ^ 2 ^ k = 1) :
-    IsPGroup 2 (Subgroup.zpowers y) := by
-  rintro ⟨_, n, rfl⟩
-  refine ⟨k, Subtype.ext ?_⟩
-  change (y ^ n) ^ 2 ^ k = 1
-  rw [← zpow_natCast, ← _root_.zpow_mul, mul_comm, _root_.zpow_mul, zpow_natCast, hk,
-    _root_.one_zpow]
 
 theorem coe_mem_of_mem_zpowers {N S : Subgroup G} {y n : N} (hy : (y : G) ∈ S)
     (hn : n ∈ Subgroup.zpowers y) : (n : G) ∈ S := by
@@ -63,7 +56,7 @@ theorem commutator_mem_point {v : G}
   have hvk' : (⟨v, hvN⟩ : Subgroup.normalizer (d.Fu.root : Set G)) ^ 2 ^ k = 1 :=
     Subtype.ext (by rw [Subgroup.coe_pow]; exact hvk)
   set Pv : Subgroup (MulAut d.Fu.root) := (Subgroup.zpowers ⟨v, hvN⟩).map Ψ
-  have hP : IsPGroup 2 Pv := (isPGroup_zpowers hvk').map Ψ
+  have hP : IsPGroup 2 Pv := (GH74.GLS.Stage1.Thm3.Sec6.G2Syl.IASL2.isPGroup_zpowers_two hvk').map Ψ
   have hPE : ∀ ψ ∈ Pv, ∀ x ∈ rootCenter d.Fu.J φ, ψ x = x := by
     rintro _ ⟨n, hn, rfl⟩ x hx
     obtain ⟨w, rfl⟩ := φ.surjective x

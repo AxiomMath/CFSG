@@ -65,19 +65,6 @@ theorem normConcl_of_card (hp : p.Prime) {Ω A D : Subgroup M} {a : M}
     have e : t⁻¹ * (t * x * t⁻¹) * t⁻¹⁻¹ = x := by group
     rwa [e] at h1
 
-theorem not_isSolvable_of_isQuasisimple {G : Type*} [Group G] (h : CFSG.IsQuasisimple G) :
-    ¬ Group.IsSolvable G := by
-  intro hs
-  have h2 : commutator G = ⊤ := h.1.commutator_eq_top
-  obtain ⟨-, -, a, b, hab⟩ := h
-  have : Nontrivial G := by
-    obtain ⟨a', rfl⟩ := QuotientGroup.mk_surjective a
-    obtain ⟨b', rfl⟩ := QuotientGroup.mk_surjective b
-    refine ⟨⟨a', b', fun hab' => hab ?_⟩⟩
-    rw [hab']
-  have h1 := Group.IsSolvable.commutator_lt_top_of_nontrivial (G := G)
-  exact absurd h2 h1.ne
-
 end Norm
 
 end SmallOrthUn

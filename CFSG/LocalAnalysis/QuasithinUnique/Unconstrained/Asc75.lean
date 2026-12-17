@@ -66,7 +66,7 @@ theorem le_of_unique_fixed_of_isPGroup [Finite G] {p : ℕ} [Fact p.Prime] {T M 
     exact (Subgroup.mem_subgroupOf.mp this).1
   · exfalso
     have hlt : W < Subgroup.normalizer (W : Set ↥T) := hnc W (lt_top_iff_ne_top.mpr htop)
-    obtain ⟨u, hun, huW⟩ := (IsConcreteLE.lt_iff_le_and_exists.mp hlt).2
+    obtain ⟨u, hun, huW⟩ := (lt_iff_le_and_exists_mem_notMem.mp hlt).2
     have htW : (⟨t, htT⟩ : ↥T) ∈ W := Subgroup.mem_subgroupOf.mpr ⟨htM, htT⟩
     have h1 : u⁻¹ * ⟨t, htT⟩ * u ∈ W := by
       have := (Subgroup.mem_normalizer_iff.mp ((Subgroup.normalizer (W : Set ↥T)).inv_mem hun)

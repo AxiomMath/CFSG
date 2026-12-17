@@ -10,6 +10,7 @@ public import Certificates.Kernel.TwoM22.S5
 public import Certificates.Kernel.TwoM22.S6
 public import Certificates.Kernel.TwoM22.S7
 public import CFSG.Certificates.Kernel.TwoM22.Glue
+import CFSG.Mathlib.Algebra.Group.End
 
 public section
 
@@ -306,7 +307,7 @@ theorem twoM22_cent (x : TwoM22W) (hx : ∀ m ∈ twoM22M, x * m = m * x) :
       have hd0 : (wordOf twoM22Gen d).2 0 = 0 := Fin.ext (by
         rw [← w22]
         exact (hfix 0 (by norm_num)).2 rfl d hd)
-      rw [w22, ← perm_comm_apply (c2 _ (wordOf_mem twoM22Gen d)), hd0]
+      rw [w22, ← CFSG.perm_comm_apply (c2 _ (wordOf_mem twoM22Gen d)), hd0]
     have hc0 := c2 _ (hg 0)
     have hc1 := c2 _ (hg 1)
     rw [snd_gen0] at hc0
@@ -318,7 +319,7 @@ theorem twoM22_cent (x : TwoM22W) (hx : ∀ m ∈ twoM22M, x * m = m * x) :
     exact (hfix 0 (by norm_num)).2 (Or.inl rfl))
   have hx1 : (x.1 0 : Nat) = 0 ∨ (x.1 0 : Nat) = 635 := by
     refine (hfix _ (x.1 0).2).1 ?_
-    rw [w660, ← perm_comm_apply (c1 _ (wordOf_mem twoM22Gen h660)), hh0]
+    rw [w660, ← CFSG.perm_comm_apply (c1 _ (wordOf_mem twoM22Gen h660)), hh0]
   rcases hx1 with h0 | h0
   · left
     refine Prod.ext ?_ hx2
@@ -339,7 +340,7 @@ theorem twoM22_cent (x : TwoM22W) (hx : ∀ m ∈ twoM22M, x * m = m * x) :
       exact Subgroup.pow_mem _ (hg 1) 11
     have hxz : x.1 * Z.1 = Z.1 * x.1 := congrArg Prod.fst (hx Z hZM)
     have hy0 : (x.1 * Z.1) 0 = 0 := by
-      rw [Equiv.Perm.mul_apply, perm_comm_apply hxz, hx0, hZ635]
+      rw [Equiv.Perm.mul_apply, CFSG.perm_comm_apply hxz, hx0, hZ635]
     have hy : x.1 * Z.1 = 1 :=
       eq_one_of_tree (by norm_num) prA' prB' tree660 (hyc 0) (hyc 1) hy0
     have hZsq : Z.1 * Z.1 = 1 := by

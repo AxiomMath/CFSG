@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec5C3qS59Cnt
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec5C3qS59Pair
+import CFSG.Shared.LocalAnalysis.OddStandard.SmallF3.Omega.Sec5Statements
 
 public section
 

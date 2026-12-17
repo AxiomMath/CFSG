@@ -1,6 +1,9 @@
 module
 
 public import CFSG.LocalAnalysis.SeitzReduction.LinearPilotQ2LFiveWModel
+import CFSG.Mathlib.Order.Hom.PowersetCard
+import CFSG.Shared.Mathlib.Order.Hom.PowersetCard
+import Mathlib.LinearAlgebra.Matrix.SchurComplement
 
 public section
 
@@ -116,7 +119,7 @@ theorem exists_mem_blockSL_conj_proj_pointRadElem {c : Fin n} {N : Matrix (Fin n
 theorem exists_dotProduct_eq_one_and_eq_one_of_natCard_eq_two (hK : Nat.card K = 2) {c : Fin n}
     {r s : Fin n → K} (hr : r ≠ 0) (hs : s ≠ 0) (hrc : r c = 0) (hsc : s c = 0) :
     ∃ a : Fin n → K, a c = 0 ∧ r ⬝ᵥ a = 1 ∧ s ⬝ᵥ a = 1 := by
-  have h01 := eq_zero_or_eq_one_of_natCard_eq_two hK
+  have h01 := CFSG.eq_zero_or_eq_one_of_card_eq_two hK
   obtain ⟨i, hi⟩ := Function.ne_iff.1 hr
   obtain ⟨j, hj⟩ := Function.ne_iff.1 hs
   have hri : r i = 1 := (h01 (r i)).resolve_left hi
@@ -198,7 +201,7 @@ theorem exists_matrix_vecMul_of_monoidHom_pointRadical (hK : Nat.card K = 2) (c 
     intro r
     have hlift : Function.surjInv (LinearFlag.proj_surjective n K)
         (LinearFlag.proj n K (pointRadElem c r)) = pointRadElem c r :=
-      proj_injective_of_natCard_eq_two hK (Function.surjInv_eq _ _)
+      proj_injective_of_card_two hK (Function.surjInv_eq _ _)
     simp only [hcoord, hψ, hlift, coe_pointRadElem]
     funext j
     by_cases hj : j = c
@@ -233,7 +236,7 @@ theorem exists_matrix_vecMul_of_monoidHom_pointRadical (hK : Nat.card K = 2) (c 
     { toFun := φ₀
       map_add' := φ₀.map_add
       map_smul' := fun a r => by
-        rcases eq_zero_or_eq_one_of_natCard_eq_two hK a with rfl | rfl
+        rcases CFSG.eq_zero_or_eq_one_of_card_eq_two hK a with rfl | rfl
         · simp
         · simp }
   set N : Matrix (Fin n) (Fin n) K := (LinearMap.toMatrix' φ)ᵀ with hN
@@ -282,7 +285,7 @@ theorem exists_mem_blockSL_of_mulEquiv_pointRadical (hK : Nat.card K = 2) (c : F
     have h2 : (⟨_, proj_pointRadElem_mem_pointRadical c (r - s)⟩ : pointRadical (K := K) c) = 1 :=
       f.injective (Subtype.ext (by rw [map_one]; exact h1.symm))
     have h3 : pointRadElem c (r - s) = pointRadElem c 0 :=
-      proj_injective_of_natCard_eq_two hK (by
+      proj_injective_of_card_two hK (by
         rw [pointRadElem_zero, map_one]
         exact congrArg Subtype.val h2)
     have h4 := update_eq_update_of_pointRadElem_eq h3
@@ -291,7 +294,7 @@ theorem exists_mem_blockSL_of_mulEquiv_pointRadical (hK : Nat.card K = 2) (c : F
     exact sub_eq_zero.1 h4
   have hdet : N.det = 1 := by
     have hu : IsUnit N.det := (isUnit_iff_isUnit_det N).1 (vecMul_injective_iff_isUnit.1 hinj)
-    exact (eq_zero_or_eq_one_of_natCard_eq_two hK _).resolve_left hu.ne_zero
+    exact (CFSG.eq_zero_or_eq_one_of_card_eq_two hK _).resolve_left hu.ne_zero
   obtain ⟨l, hl, hlr⟩ := exists_mem_blockSL_conj_proj_pointRadElem hdet hcol hrow
   refine ⟨l, hl, fun v => ?_⟩
   rcases v with ⟨_, hv⟩
@@ -317,7 +320,7 @@ theorem eq_one_of_mem_blockSL_of_forall_conj_pointRadical (hK : Nat.card K = 2) 
   rw [← map_inv (LinearFlag.proj n K), ← map_mul, ← map_mul,
     conj_pointRadElem_of_mem_blockSpecialLinear hB] at h1
   have h2 := congrFun
-    (update_eq_update_of_pointRadElem_eq (proj_injective_of_natCard_eq_two hK h1)) j
+    (update_eq_update_of_pointRadElem_eq (proj_injective_of_card_two hK h1)) j
   have hic : (Pi.single i 1 : Fin n → K) c = 0 := Pi.single_eq_of_ne (Ne.symm hi) 1
   have hupd : Function.update (Pi.single i 1 : Fin n → K) c 0 = Pi.single i 1 :=
     Function.update_eq_self_iff.2 hic.symm

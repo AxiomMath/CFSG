@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.StandardType.GGHeartAPerm
 public import CFSG.LocalAnalysis.StandardType.GGWAutSym
 public import CFSG.LocalAnalysis.StandardType.GGRCAbsIrred
+import CFSG.Mathlib.LinearAlgebra.Matrix.Cartan.Basic
 
 public section
 
@@ -11,13 +12,6 @@ namespace CFSG.StandardType
 open CFSG CFSG.Assembly Module QTwoLin
 
 attribute [-instance] instAddCommGroupOfIsSimpleAddGroupOfIsNilpotent
-
-private lemma ggHAM_A_offdiag (r : ℕ) {i j : Fin r} (hne : i ≠ j)
-    (h : i.val + 1 = j.val ∨ j.val + 1 = i.val) : CartanMatrix.A r i j = -1 := by
-  simp only [CartanMatrix.A, Matrix.of_apply, ite_eq_right hne, ite_eq_left h]
-
-private lemma ggHAM_A_self (r : ℕ) (i : Fin r) : CartanMatrix.A r i i = 2 := by
-  simp [CartanMatrix.A]
 
 private noncomputable def ggHAM_refl {H : Type} [AddCommGroup H] [Module (ZMod 3) H] {r : ℕ}
     {h : Fin r → H} {α : Fin r → Module.Dual (ZMod 3) H} (hα2 : ∀ i, α i (h i) = 2) :
@@ -237,7 +231,7 @@ theorem ggHA_mod {H : Type} [AddCommGroup H] [Module (ZMod 3) H] {r : ℕ} (hr :
     exact Module.Finite.equiv (Submodule.topEquiv (R := ZMod 3) (M := H))
   have hα2 : ∀ i, α i (h i) = 2 := by
     intro i
-    rw [hα i i, ggHAM_A_self r i]
+    rw [hα i i, ggQ2xKDa_coeff_self r i]
     norm_num
   obtain ⟨Ψ, hΨinj, hΨswap, hΨrefl⟩ := ggHA_perm hr h α hα
   let W : Subgroup (H ≃ₗ[ZMod 3] H) := ggQ2WeylOf h α

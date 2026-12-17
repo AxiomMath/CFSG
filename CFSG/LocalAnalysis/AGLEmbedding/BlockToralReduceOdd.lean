@@ -9,13 +9,6 @@ namespace CFSG.AGLEmbedding
 
 open CFSG.Open CFSG.Quasithin CFSG.QuasithinUnique CFSG.PreuniquenessRankFour.Helpers
 
-theorem isClassicalTwoOrG2_of_iso {X X' : Type} [Group X] [Group X'] (e : X ≃* X')
-    (h : IsClassicalTwoOrG2 X) : IsClassicalTwoOrG2 X' := by
-  rcases h with ⟨d, hd, ⟨f⟩⟩ | ⟨n, hn, ⟨f⟩⟩ | ⟨d, hd, ⟨f⟩⟩
-  · exact Or.inl ⟨d, hd, ⟨e.symm.trans f⟩⟩
-  · exact Or.inr (Or.inl ⟨n, hn, ⟨e.symm.trans f⟩⟩)
-  · exact Or.inr (Or.inr ⟨d, hd, ⟨e.symm.trans f⟩⟩)
-
 namespace ToralReduce
 
 variable {Y : Type} [Group Y] {L : Subgroup Y}

@@ -5,6 +5,7 @@ public import CFSG.LieType.SeitzGeneration.ExcHighThree.TwE6HighIsoPlane
 public import CFSG.LieType.SeitzGeneration.ExcWideThree.TwistedE6Corner
 public import CFSG.LieType.SeitzGeneration.ExcParabolic
 public import CFSG.HardMathSupport.Dickson.LocalTwoBalance.Cross.W2.TwistedE6TwoDiag
+import CFSG.Mathlib.Algebra.Group.End
 
 public noncomputable section
 
@@ -180,7 +181,7 @@ theorem twIsoLift_of_abelian_preimage {K : Type} [Field K] [Finite K] (σ : K �
 theorem conj_injective_twistedE6RootGroup {K : Type} [Field K] (σ : K ≃+* K) :
     Function.Injective (MulAut.conj : ↥(twistedE6RootGroup K σ) →*
       MulAut ↥(twistedE6RootGroup K σ)) :=
-  conj_injective_of_center_eq_bot (center_graphFixedRootGroup_eq_bot σ.surjective)
+  Chevalley.mulAut_conj_injective_of_center_eq_bot (center_graphFixedRootGroup_eq_bot σ.surjective)
 
 theorem exists_isotropic_inner_plane_twE6 {q : ℕ} (K : Type) [Field K] [Finite K]
     (hK : Nat.card K = q ^ 2) (σ : K ≃+* K) (hσ : ∀ c, σ c = c ^ q) (hq : 3 ∣ q + 1)

@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.UniquenessCase.UC22S21a
 public import CFSG.Adapters.LieModelSimple
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -59,32 +60,6 @@ theorem s13_Facts13_two_pow_mod_five_ne {s : ℕ} (hs : Odd s) : (2 ^ s - 1) % 5
     rw [show (4 ^ k * 2 - 1) % 5 = 2 from h1]
     norm_num
 
-theorem s13_seven_le_of_dvd {s r : ℕ} (hs : Odd s) (hr : r.Prime) (hrd : r ∣ 2 ^ s - 1) :
-    7 ≤ r := by
-  have hs0 : s ≠ 0 := by obtain ⟨k, hk⟩ := hs; omega
-  have h2 : r ≠ 2 := by
-    rintro rfl
-    have heven : Even (2 ^ s) := (Nat.even_pow' hs0).2 even_two
-    have hodd : Odd (2 ^ s - 1) :=
-      Nat.Even.sub_odd (Nat.one_le_pow s 2 (by norm_num)) heven odd_one
-    have h1 : (2 ^ s - 1) % 2 = 1 := Nat.odd_iff.mp hodd
-    have h0 : (2 ^ s - 1) % 2 = 0 := Nat.dvd_iff_mod_eq_zero.mp hrd
-    omega
-  have h3 : r ≠ 3 := by
-    rintro rfl
-    have h1 : (2 ^ s - 1) % 3 = 1 := s13_Facts13_two_pow_sub_one_mod_three hs
-    have h0 : (2 ^ s - 1) % 3 = 0 := Nat.dvd_iff_mod_eq_zero.mp hrd
-    omega
-  have h5 : r ≠ 5 := by
-    rintro rfl
-    exact s13_Facts13_two_pow_mod_five_ne hs (Nat.dvd_iff_mod_eq_zero.mp hrd)
-  have h5le : 5 ≤ r := hr.five_le_of_ne_two_of_ne_three h2 h3
-  by_contra h
-  rw [not_le] at h
-  interval_cases r
-  · exact h5 rfl
-  · norm_num at hr
-
 theorem s13_exists_odd_divisor {n : ℕ} (hn : ¬ IsPowTwo n) :
     ∃ s : ℕ, Odd s ∧ 1 < s ∧ s ∣ n := by
   rcases Nat.eq_zero_or_pos n with rfl | hn0
@@ -121,16 +96,6 @@ theorem s13_odd_divisor_self {n : ℕ} (hn : Odd n) (hpow : ¬ IsPowTwo n) :
     exact hpow ⟨0, by rw [h1]; norm_num⟩
   omega
 
-theorem s13_two_le_of_isL2 {X : Type} [Group X] {f : ℕ} (h : IsL2 X f) : 2 ≤ f := by
-  have hadm := h.admissible
-  simp only [CFSG.Open.StatedLieAdmissible] at hadm
-  obtain ⟨-, hf, -, hne, -⟩ := hadm
-  have hne' : 2 ^ f ≠ 2 := fun hc => hne (by rw [hc])
-  have hf1 : f ≠ 1 := by
-    intro h1
-    exact hne' (by rw [h1]; norm_num)
-  omega
-
 theorem s13_two_le_of_isU3 {X : Type} [Group X] {f : ℕ} (h : IsU3 X f) : 2 ≤ f := by
   have hadm := h.admissible
   simp only [CFSG.Open.StatedLieAdmissible] at hadm
@@ -140,12 +105,6 @@ theorem s13_two_le_of_isU3 {X : Type} [Group X] {f : ℕ} (h : IsU3 X f) : 2 ≤
     intro h1
     exact hne' (by rw [h1]; norm_num)
   omega
-
-theorem s13_odd_three_le_of_isSz {X : Type} [Group X] {f : ℕ} (h : IsSz X f) :
-    Odd f ∧ 3 ≤ f := by
-  have hadm := h.admissible
-  simp only [CFSG.Open.StatedLieAdmissible] at hadm
-  tauto
 
 theorem s13_not_isSz_of_isPowTwo {X : Type} [Group X] {f : ℕ} (h : IsSz X f)
     (hf : IsPowTwo f) : False := by
@@ -178,20 +137,6 @@ theorem s13_exists_subgroup_of_dvd_card_bar {G : Type} [Group G] [Finite G] {L :
   obtain ⟨x, hx⟩ := exists_prime_orderOf_dvd_card' r hdvd
   refine ⟨Subgroup.zpowers (x : G), Subgroup.zpowers_le.2 x.2, ?_⟩
   rw [Nat.card_zpowers, Subgroup.orderOf_coe, hx]
-
-theorem s13_exists_element_of_dvd {Q : Type} [Group Q] [Finite Q] (J : Subgroup Q) {p : ℕ}
-    (hp : p.Prime) (hd : p ∣ Nat.card J) : ∃ s ∈ J, orderOf s = p := by
-  have : Fact p.Prime := ⟨hp⟩
-  obtain ⟨x, hx⟩ := exists_prime_orderOf_dvd_card' p hd
-  exact ⟨x, x.2, by rwa [Subgroup.orderOf_coe]⟩
-
-theorem s13_one_le_pRank_of_dvd {Q : Type} [Group Q] [Finite Q] (J : Subgroup Q) {r : ℕ}
-    (hr : r.Prime) (hd : r ∣ Nat.card J) : 1 ≤ CFSG.Open.pRank r J := by
-  obtain ⟨s, hsJ, hs⟩ := s13_exists_element_of_dvd J hr hd
-  refine CFSG.SectionRank.le_pRank (p := r) (H := J) (E := Subgroup.zpowers s) (k := 1)
-    hr.one_lt (Subgroup.zpowers_le.2 hsJ) ?_ ?_
-  · exact CFSG.Open.isElemAbelian_zpowers (by rw [← hs]; exact pow_orderOf_eq_one s)
-  · rw [Nat.card_zpowers, hs, pow_one]
 
 theorem s13_pRank_of_card_prime {Q : Type} [Group Q] [Finite Q] (J : Subgroup Q) {r : ℕ}
     (hr : r.Prime) (hJ : Nat.card J = r) : CFSG.Open.pRank r J = 1 := by

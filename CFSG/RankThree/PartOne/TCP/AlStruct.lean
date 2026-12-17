@@ -1,6 +1,8 @@
 module
 
 public import CFSG.RankThree.PartOne.TCP.SurvStruct
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.Algebra.CharP.Invertible
 
 public section
 
@@ -205,7 +207,7 @@ theorem sp4_component_of_idx {x : StatedSp 2 K} (hD : SpData 2 f 2 p K x)
       have : Fact (Irreducible (a : K[X])) := ⟨irreducible_of_mem_primaryFactors a.2⟩
       have : CharP (AdjoinRoot (a : K[X])) 2 :=
         charP_of_injective_algebraMap (algebraMap K (AdjoinRoot (a : K[X]))).injective 2
-      refine units_eq_one_of_pow_two_pow (k := k) ?_
+      refine unit_eq_one_of_pow_two (k := k) ?_
       rw [← map_pow]
       have h1 : (⟨spLin 2 K g, (hCM g hg).2⟩ : gl_centralizer (spLin 2 K x)) ^ 2 ^ k = 1 := by
         apply Subtype.ext
@@ -263,12 +265,6 @@ section Sp4Block
 
 variable {K : Type} [Field K] [Finite K] {f p : ℕ}
 
-theorem charP_two_of_natCard_eq {F : Type} [Field F] [Finite F] {m : ℕ}
-    (h : Nat.card F = 2 ^ m) : CharP F 2 := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have : Fintype F := Fintype.ofFinite F
-  exact charP_of_card_eq_prime_pow (f := m) (by rw [← Nat.card_eq_fintype_card]; exact h)
-
 omit [Finite K] in
 theorem sp4_fixed_block_equiv {x : StatedSp 2 K} (hD : SpData 2 f 2 p K x)
     (blocks : SpPrimaryBlocks 2 f p x (proj 2 K x))
@@ -285,7 +281,7 @@ theorem sp4_fixed_block_equiv {x : StatedSp 2 K} (hD : SpData 2 f 2 p K x)
   have hBalt : ((spForm 2 K).restrict (primaryComponent (spEnd x) (X - 1))).IsAlt :=
     fun z => spForm_isAlt z.1
   have hfr : finrank K (primaryComponent (spEnd x) (X - 1)) = 2 := by
-    have h1 := primaryMultiplicity_X_sub_C_eq (spEnd x) (1 : K)
+    have h1 := KCUnitaryScalar.primaryMultiplicity_X_sub_C (spEnd x) (1 : K)
     rw [C_1] at h1
     exact h1.symm.trans hm2
   let φ' : orbitFactor (spForm 2 K) (spLin 2 K x) (X - 1 : K[X]) ≃*
@@ -363,7 +359,7 @@ theorem sp4_selfdual_block_equiv {x : StatedSp 2 K} (hD : SpData 2 f 2 p K x)
   have hcharK : CharP K 2 := hD.charP
   have hcharF : CharP hE.fixedField 2 := by
     have h2 : Nat.card hE.fixedField = 2 ^ f := by rw [hcard, hD.card]
-    exact charP_two_of_natCard_eq h2
+    exact HardMathSupport.Solomon.Coordinator.YS08.LieQ.charP_two_of_card_two_pow' h2
   let e0 : spPull x (b : K[X]) ≃* specialBlock (spForm 2 K) (spLin 2 K x) (b : K[X]) :=
     comapSpLinEquiv _ (fun _ hg => spLin_mem_sesq_of_mem_specialBlock hg)
   exact ⟨hE.fixedField, inferInstance, hfin, hcharF, hcard, ⟨(e0.trans e₁).trans e₂⟩⟩

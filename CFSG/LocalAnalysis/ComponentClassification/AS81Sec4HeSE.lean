@@ -27,7 +27,7 @@ theorem isStronglyEmbedded_of_fusion [Finite G] (H : Subgroup G) (hH : H ≠ ⊤
     (even_iff_two_dvd.mp (Nat.not_odd_iff_even.mp hodd))
   have hxo : orderOf (x : G) = 2 := by rw [Subgroup.orderOf_coe]; exact hx
   have hxH : (x : G) ∈ H := (mem_inf.mp x.2).1
-  have hxg : g * (x : G) * g⁻¹ ∈ H := (McLRec.mem_conjugate_iff H g x).mp (mem_inf.mp x.2).2
+  have hxg : g * (x : G) * g⁻¹ ∈ H := (LiteratureLocal.mem_conjugate_iff' H g x).mp (mem_inf.mp x.2).2
   obtain ⟨c, hcH, hc⟩ := hfus x hxH hxo g hxg
   have hgc : g⁻¹ * c ∈ centralizer ({(x : G)} : Set G) := by
     rw [mem_centralizer_singleton_iff]

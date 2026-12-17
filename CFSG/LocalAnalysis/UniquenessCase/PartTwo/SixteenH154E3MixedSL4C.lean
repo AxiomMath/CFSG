@@ -43,7 +43,7 @@ theorem s16h_sl4_engine_b_false
       hthin hZ hbad hrow hZ4 hxM hxn hZ0
   exact s16h_sl4_engine_b_false_of_permuting_three D S hσ hJP h hs2 ht ht2 ht1 htr hW
     hcomp hthin hZ hbad hrow hZ4 hxM hxn hZ0 hYM hY3 hYexp hYnc hperm
-    (s16h_sl4_engine_b_cClos_no_three D S hσ hJP h hs2 ht ht2 ht1 htr hW hcomp hthin hZ
+    (s16h_sl4_cClos_no_three D S hσ hJP h hs2 ht ht2 ht1 htr hW hcomp hthin hZ
       hbad hrow hZ4 hxM hxn hZ0 hYM hY3 hYcard hYnc hperm hYL)
 
 end CFSG.LocalAnalysis.UniquenessCase.PartTwo

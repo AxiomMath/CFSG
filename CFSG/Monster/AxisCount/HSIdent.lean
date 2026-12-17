@@ -1,15 +1,15 @@
 module
 
 public import CFSG.Monster.AxisCount.HSIdentSmall
-public import CFSG.Monster.AxisCount.HSIdentRec0
-public import CFSG.Monster.AxisCount.HSIdentRec1
-public import CFSG.Monster.AxisCount.HSIdentRec2
-public import CFSG.Monster.AxisCount.HSIdentRec3
-public import CFSG.Monster.AxisCount.HSIdentRec4
-public import CFSG.Monster.AxisCount.HSIdentRec5
-public import CFSG.Monster.AxisCount.HSIdentRec6
-public import CFSG.Monster.AxisCount.HSIdentRec7
 public import Certificates.Certificate16018
+import Certificates.Kernel.KDenseP.Axis.C6010
+import Certificates.Kernel.KDenseP.Axis.C6011
+import Certificates.Kernel.KDenseP.Axis.C6012
+import Certificates.Kernel.KDenseP.Axis.C6013
+import Certificates.Kernel.KDenseP.Axis.C6014
+import Certificates.Kernel.KDenseP.Axis.C6015
+import Certificates.Kernel.KDenseP.Axis.C6016
+import Certificates.Kernel.KDenseP.Axis.C6017
 
 public section
 
@@ -25,27 +25,19 @@ theorem recShards_ok :
   intro s hs
   simp only [recShards, List.mem_append] at hs
   rcases hs with (((((((h | h) | h) | h) | h) | h) | h) | h)
-  · exact rec_ok_0 s h
-  · exact rec_ok_1 s h
-  · exact rec_ok_2 s h
-  · exact rec_ok_3 s h
-  · exact rec_ok_4 s h
-  · exact rec_ok_5 s h
-  · exact rec_ok_6 s h
-  · exact rec_ok_7 s h
-
-theorem recShards_cover : ∀ i : Fin 12, ∀ r, r < Cert.nW i →
-    ∃ s ∈ recShards, s.1 = i ∧ s.2.1 ≤ r ∧ r < s.2.2 :=
-  Certificates.certificate16018
+  · exact CertificateChecks.KernelKDenseP.Axis.c6010 s h
+  · exact CertificateChecks.KernelKDenseP.Axis.c6011 s h
+  · exact CertificateChecks.KernelKDenseP.Axis.c6012 s h
+  · exact CertificateChecks.KernelKDenseP.Axis.c6013 s h
+  · exact CertificateChecks.KernelKDenseP.Axis.c6014 s h
+  · exact CertificateChecks.KernelKDenseP.Axis.c6015 s h
+  · exact CertificateChecks.KernelKDenseP.Axis.c6016 s h
+  · exact CertificateChecks.KernelKDenseP.Axis.c6017 s h
 
 theorem hs_rec
     (i : Fin 12) (r : Nat) (hr : r < Cert.nW i) (ε : Bool) : RecSpec i r ε := by
-  obtain ⟨s, hs, rfl, h1, h2⟩ := recShards_cover i r hr
+  obtain ⟨s, hs, rfl, h1, h2⟩ := Certificates.certificate16018 i r hr
   exact recShards_ok s hs r h1 h2 ε
-
-theorem hs_stab :
-    ∀ (i : Fin 12), ∀ k, k < 2 → wordLin (uW i k) (vv i) = vv i :=
-  stabAll_ok
 
 theorem hs_trans
     (i : Fin 12) (r : Nat) (hr : r < Cert.nW i) (ε : Bool) :
@@ -60,18 +52,5 @@ theorem hs_e1L
 theorem hs_e2L
     (i : Fin 12) (r : Nat) (hr : r < Cert.nW i) (ε : Bool) :
     wordLin (hppL i r ε) aStar = aStar := (hs_rec i r hr ε).2.2
-
-theorem hs_e1U
-    (i : Fin 12) (k : Nat) (hk : k < 2) :
-    bbU i k < 10 ∧ wordLin (uW i k) (wordLin (Cert.gammaW i) aStarMinus) =
-      wordLin (hppU i k ++ Cert.gammaW i) (wordLin (babyW (bbU i k)) aStarMinus) :=
-  e1UAll_ok i k hk
-
-theorem hs_e2U
-    (i : Fin 12) (k : Nat) (hk : k < 2) : wordLin (hppU i k) aStar = aStar :=
-  e2UAll_ok i k hk
-
-theorem hs_trace_injective :
-    Function.Injective fun i : Fin 12 => trA2 (vv i) := trace_injective
 
 end CFSG.Monster.AxisCount.HS

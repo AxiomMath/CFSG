@@ -88,7 +88,7 @@ theorem orthPlusSplitA :
   intro G _ _ A D hD _ hZ _ p ℓ hℓ hp
   cases D with
   | orthPlus n m hn hm K hK e =>
-    have := charP_two_of_card hK
+    have := HardMathSupport.Solomon.Coordinator.YS08.LieQ.charP_two_of_card_two_pow' hK
     have hsplit := splitAt_of_typeA (CFSG.LieType.Universal.Spin.quadPlus n K)
       (StatedQuadPlus n K) (CFSG.LieType.Universal.Spin.coe_quadPlus n K)
       (CFSG.LieType.Universal.Spin.nondegenerate_polarBilin_quadPlus n K)
@@ -108,7 +108,7 @@ theorem orthMinusSplitA :
   intro G _ _ A D hD _ hZ _ p ℓ hℓ hp
   cases D with
   | orthMinus n m hn hm K hK b c hbc e =>
-    have := charP_two_of_card hK
+    have := HardMathSupport.Solomon.Coordinator.YS08.LieQ.charP_two_of_card_two_pow' hK
     have hsplit := splitAt_of_typeA (CFSG.LieType.Universal.Spin.quadMinus n K b c)
       (StatedQuadMinus n K b c) (CFSG.LieType.Universal.Spin.coe_quadMinus n K b c)
       (CFSG.LieType.Universal.Spin.nondegenerate_polarBilin_quadMinus_of_finite n K hbc)

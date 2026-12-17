@@ -1,6 +1,7 @@
 module
 
 public import CFSG.ClassicalInvolution.Q3.Q3EXD4FBasic
+import CFSG.Mathlib.GroupTheory.IsSubnormal
 
 public section
 
@@ -67,13 +68,6 @@ theorem gen3_of_kind {c : CompData} (hk : c = CompData.model .POmegaPlus 4) :
     ∀ R ∈ c.fund, ModelFacts.Gen3 R :=
   transport_plus_four (fun _ _ S => ∀ R ∈ S, ModelFacts.Gen3 R) D4Facts3.of_gf3.central.gen hk
 
-theorem mul_self_of_isClassicalMember3 {L : Subgroup G} {z₀ : G} (h : IsClassicalMember3 L z₀) :
-    z₀ * z₀ = 1 := by
-  have h3 : z₀ ^ 2 = 1 := by
-    rw [← h.orderOf_eq_two]
-    exact pow_orderOf_eq_one _
-  simpa [pow_two] using h3
-
 theorem exists_central_preimage3 {w : G} {D : LieSystemData3 ι (locQuot Ω w) (locFamily Ω w)}
     {i : ι} (hgen : ∀ R ∈ (D.kind i).fund, ModelFacts.Gen3 R)
     (hk3 : ∀ x ∈ (D.hom i).ker, x ^ 3 = 1 → x = 1) {T : Subgroup G} {R : Subgroup (D.kind i).G}
@@ -95,7 +89,7 @@ theorem exists_central_preimage3 {w : G} {D : LieSystemData3 ι (locQuot Ω w) (
         congr 1
         apply Subtype.ext
         exact Subgroup.mem_centralizer_singleton_iff.mp
-          (isSubnormal_le ha.subnormal (Subgroup.mem_subgroupOf.mp ht)))
+          (Open.IsSubnormal.le ha.subnormal (Subgroup.mem_subgroupOf.mp ht)))
   refine ⟨c, hcR, fun r hr => (hcent r hr).symm, hc, ?_⟩
   rintro rfl
   exact locMk_ne_one_of_involution3 ha haY (by rw [← hc, map_one])
@@ -208,8 +202,8 @@ theorem isClassicalMember_of_twin3 [IsSimpleGroup G] (hnab : ∃ x y : G, x * y 
       rw [htop]
       trivial
     exact Subgroup.mem_centralizer_singleton_iff.mp this
-  rw [center_eq_bot_of_simple hnab, Subgroup.mem_bot] at hcentral
-  have hsq : w * w = 1 := mul_self_of_isClassicalMember3 hw
+  rw [center_eq_bot_of_nonabelian hnab, Subgroup.mem_bot] at hcentral
+  have hsq : w * w = 1 := mul_self_eq_one_of_isClassicalMember3 hw
   have : w' = w := mul_left_cancel (hcentral.trans hsq.symm)
   rw [← this]
   exact hw'

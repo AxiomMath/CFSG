@@ -13,6 +13,7 @@ import CFSG.LocalAnalysis.AGL81TheoremCD.CStarGenRank
 import CFSG.LocalAnalysis.RankThreeTheoremC.TwoRest3A6CentralizingBase
 import CFSG.RankThree.PartOne.S11d.FinalLemmas
 import CFSG.LocalAnalysis.RankThreeUC.AGL81CPComp
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -107,35 +108,6 @@ theorem isPComponentIn_conj_of_mem_normalizer {p : ℕ} {K J : Subgroup G} {y : 
     rw [h1]
     exact isPComponent_map p φ hJ.2
 
-omit [Finite G] in
-private theorem le_normalizer_of_le_normalizer_subgroupOf {K A B : Subgroup G}
-    (hAK : A ≤ K) (hBK : B ≤ K)
-    (h : B.subgroupOf K ≤ Subgroup.normalizer ((A.subgroupOf K) : Set ↥K)) :
-    B ≤ Subgroup.normalizer (A : Set G) := by
-  intro b hb
-  rw [Subgroup.mem_normalizer_iff_map_conj_eq]
-  have hbK : b ∈ K := hBK hb
-  have hmap := h (show (⟨b, hbK⟩ : ↥K) ∈ B.subgroupOf K from hb)
-  rw [Subgroup.mem_normalizer_iff_map_conj_eq] at hmap
-  have hcomp : (MulAut.conj b).toMonoidHom.comp K.subtype =
-      K.subtype.comp (MulAut.conj (⟨b, hbK⟩ : ↥K)).toMonoidHom := by
-    ext x
-    rfl
-  have hmap' : (A.subgroupOf K).map
-      (MulAut.conj (⟨b, hbK⟩ : ↥K)).toMonoidHom = A.subgroupOf K := by
-    simpa only [MulEquiv.toMonoidHom_eq_coe] using hmap
-  calc A.map (MulAut.conj b).toMonoidHom
-      = (A.subgroupOf K).map ((MulAut.conj b).toMonoidHom.comp K.subtype) := by
-        conv_lhs => rw [← Subgroup.map_subgroupOf_eq_of_le hAK]
-        rw [Subgroup.map_map]
-    _ = (A.subgroupOf K).map
-          (K.subtype.comp (MulAut.conj (⟨b, hbK⟩ : ↥K)).toMonoidHom) := by
-        rw [hcomp]
-    _ = ((A.subgroupOf K).map (MulAut.conj (⟨b, hbK⟩ : ↥K)).toMonoidHom).map K.subtype := by
-        rw [Subgroup.map_map]
-    _ = A := by
-        rw [hmap', Subgroup.map_subgroupOf_eq_of_le hAK]
-
 theorem S14Choice.Q_le_normalizer_kSub {M H E Q J : Subgroup G}
     (h : S14Choice G M H E Q J) (_hU : NineNineOneAt M) :
     Q ≤ Subgroup.normalizer (kSub 3 M H : Set G) := by
@@ -159,9 +131,9 @@ theorem FiveTypes.kSub_le_normalizer_of_isKComp {M N J' : Subgroup G} (hfive : F
       CFSG.ComponentClassification.CatalogueBPrimeJoin.mutual_normalization_core_commutation
         3 (J₁.subgroupOf (kSub 3 M N)) (J₂.subgroupOf (kSub 3 M N)) hJ₁.2 hJ₂.2 hneK
     have hJ₂NG : J₂ ≤ Subgroup.normalizer (J₁ : Set G) :=
-      le_normalizer_of_le_normalizer_subgroupOf hJ₁.1 hJ₂.1 hJ₂N
+      le_normalizer_of_subgroupOf_le hJ₁.1 hJ₂.1 hJ₂N
     have hJ₁NG : J₁ ≤ Subgroup.normalizer (J₂ : Set G) :=
-      le_normalizer_of_le_normalizer_subgroupOf hJ₂.1 hJ₁.1 hJ₁N
+      le_normalizer_of_subgroupOf_le hJ₂.1 hJ₁.1 hJ₁N
     rcases honly J' hJ' with hJ | hJ
     · rw [hsup, hJ]
       exact sup_le (Subgroup.le_normalizer) hJ₂NG
@@ -443,7 +415,7 @@ theorem commutator_le_pPrimeCore_of_distinct {K J J' : Subgroup G}
   have hleK : ⁅J', J⁆ ≤ K :=
     (Subgroup.commutator_mono hJ'.1 hJ.1).trans (Subgroup.commutator_le_self K)
   have hmap := Subgroup.map_mono (f := K.subtype) hcoreJ
-  rw [CFSG.GroupTheory.commutator_subgroupOf_eq hJ'.1 hJ.1,
+  rw [qd46_commutator_subgroupOf hJ'.1 hJ.1,
     Subgroup.map_subgroupOf_eq_of_le hleK] at hmap
   have hcomp : J.subtype.comp (Subgroup.subgroupOfEquivOfLe hJ.1).toMonoidHom =
       K.subtype.comp (J.subgroupOf K).subtype := by
@@ -776,7 +748,7 @@ private theorem exists_E81_of_abelian_inf_J {Q J Q₀ M : Subgroup G} {f : G}
     exact (Commute.zpow_right (hcommE a ha) n).eq
   have hOmegaEa : IsElemAbelian 3 ((Q ⊓ J) ⊔ Subgroup.zpowers f) :=
     CFSG.Open.IsElemAbelian.sup_of_commute hEea
-      (CFSG.Open.isElemAbelian_zpowers hf3) hcommE'
+      (Quasithin.isElemAbelian_zpowers_of_pow_eq_one hf3) hcommE'
   have hzfcard : Nat.card ↥(Subgroup.zpowers f) = 3 := by
     rw [Nat.card_zpowers, hford]
   have hfN : f ∈ Subgroup.normalizer ((Q ⊓ J : Subgroup G) : Set G) :=
@@ -943,7 +915,7 @@ private theorem elemAbelian_sup_zpowers_card {p : ℕ} [Fact p.Prime] {A : Subgr
   have hcard := CFSG.GorensteinWalter.card_sup_eq_mul_of_disjoint_of_le_normalizer A
     (Subgroup.zpowers y) (Subgroup.zpowers_le.mpr hyN) hdisj
   refine ⟨CFSG.Open.IsElemAbelian.sup_of_commute hA
-    (CFSG.Open.isElemAbelian_zpowers hyp) hcomm, ?_⟩
+    (Quasithin.isElemAbelian_zpowers_of_pow_eq_one hyp) hcomm, ?_⟩
   rw [hcard, Nat.card_zpowers, hord]
 
 theorem CaseOneCtx.exists_E27

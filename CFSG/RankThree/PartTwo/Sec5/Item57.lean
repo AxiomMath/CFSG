@@ -1,6 +1,7 @@
 module
 
 public import CFSG.RankThree.PartTwo.Sec5.Item56
+import CFSG.Shared.LocalAnalysis.SectionRank.PRank
 
 public section
 
@@ -30,7 +31,7 @@ theorem rank3II_5_7 {A S U : Subgroup G} (h : SectionFiveHyp A S)
       by_contra hxU
       obtain ⟨hE, hEcard⟩ := isElemAbelian_sup_zpowers (p := 2) hU.elemAbelian hxU hx2
         (fun u hu => (Subgroup.mem_centralizer_iff.mp (hUZ hu) x hxS).symm)
-      have h3 := le_pRank_of_elemAbelian Nat.prime_two (X := S)
+      have h3 := HardMathSupport.Solomon.Proving.le_pRank_of Nat.prime_two (H := S)
         (sup_le hU.le (Subgroup.zpowers_le.mpr hxS)) hE (k := 3)
         (by simp [hEcard, hU.card_eq])
       omega

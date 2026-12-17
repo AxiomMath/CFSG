@@ -4,6 +4,7 @@ public import CFSG.GroupTheory.WeirSylow.Orthogonal
 import CFSG.LocalAnalysis.AGLEmbeddingD2.CyclicSylowGL
 import CFSG.RankThree.PartOne.Q1327T.R8Homo
 public import CFSG.Foundations.FactPrime
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
 
 public section
 
@@ -43,7 +44,7 @@ theorem isMulCommutative_of_isPGroup_five_orthogonal {K : Type} [Field K] [Finit
   have : Fact (Nat.Prime 5) := ⟨Nat.prime_five⟩
   have hp1 : Odd 5 := ⟨2, rfl⟩
   have hKc : Fintype.card K = 2 ^ f := by rw [Fintype.card_eq_nat_card, hK]
-  have hpK : ¬ 5 ∣ Fintype.card K := by rw [hKc]; exact not_five_dvd_two_pow f
+  have hpK : ¬ 5 ∣ Fintype.card K := by rw [hKc]; exact CFSG.not_five_dvd_two_pow f
   have hE : weirE 5 K = 4 := weirE_five_eq_four hf hKc
   have : Finite V := Module.finite_of_finite K
   have : Finite (V ≃ₗ[K] V) := Finite.of_injective (fun g : V ≃ₗ[K] V => (g : V → V))

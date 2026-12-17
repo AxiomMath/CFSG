@@ -15,7 +15,7 @@ namespace CertificateChecks.KernelCo2SmithS
 open CFSG.KC.Co1F2 CFSG.KC.Co2InvS CFSG.KC.Co2SmithS CFSG.Sporadic.Co2Smith.Native
   CFSG.Sporadic.SmallF2.Native
 
-private theorem frameNe_ok : frameNeOK seedRowsArr = true := by
+public theorem frameNe_ok : frameNeOK seedRowsArr = true := by
   have h := frame0_ok
   simp only [Bool.and_eq_true, List.all_eq_true, decide_eq_true_eq] at h
   have e : (fRows seedRowsArr)[0]! = mRows seedRowsArr frameWords[0]! := by
@@ -31,7 +31,7 @@ private theorem sr_ok :(List.range 8).all (fun k => (stdRows ())[k]! == unpackR 
 
 private theorem pin_bounds :pinRels.all (fun r => r.1.all (· < 8)) = true := by decide +kernel
 
-private theorem pinUnique_ok :pinUniqueOK () = true := by
+public theorem pinUnique_ok :pinUniqueOK () = true := by
   have hS := sr_ok
   have hb := pin_bounds
   simp only [List.all_eq_true, List.mem_range, beq_iff_eq, decide_eq_true_eq] at hS hb

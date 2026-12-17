@@ -44,16 +44,6 @@ theorem mem_of_sumSet {P : Vec → Prop} (hP : ∀ x y, P x → P y → P (x * y
   · exact hS x h
   · exact hP _ _ (hS _ hy) (hS _ hz)
 
-omit [Finite U] in
-theorem isElemAbelian2_zpowers_of_sq {s : MulAut U} (hs : s ^ 2 = 1) :
-    IsElemAbelian2 (Subgroup.zpowers s) :=
-  CFSG.Quasithin.StabLat.isElemAbelian2_zpowers hs
-
-omit [Finite U] in
-theorem commV_mono_of_le {X X' : Subgroup (MulAut U)} (h : X ≤ X') : commV X ≤ commV X' := by
-  rw [commV_eq_commSub, commV_eq_commSub]
-  exact commSub_mono le_rfl h
-
 theorem not_isQuadratic_of_card_four (c : U ≃* Vec) {A : Subgroup (MulAut U)}
     (hA : IsA2 (rhoV c).range A) (h4 : Nat.card A = 4) : ¬ IsQuadratic A := by
   intro hq
@@ -91,7 +81,7 @@ theorem not_isQuadratic_of_card_four (c : U ≃* Vec) {A : Subgroup (MulAut U)}
   have hrkcomm : rk (commV (Subgroup.zpowers s)) = 2 := by
     rw [← rkIdx_fixV_zpowers]
     exact hidx'
-  have hle : commV (Subgroup.zpowers s) ≤ fixV A := (commV_mono_of_le hzA).trans hq
+  have hle : commV (Subgroup.zpowers s) ≤ fixV A := (GroupTheory.commV_mono_g7m hzA).trans hq
   have := rk_mono hle
   omega
 
@@ -162,7 +152,7 @@ theorem qOf_eq_of_isOmegaFourPlus {Y : Subgroup (MulAut U)} (hY : IsOmegaFourPlu
       hβ1 (rhoV_injective c (by rw [h, map_one]))
     have hA : IsA2 (rhoV c).range (Subgroup.zpowers (rhoV c (DihedralGroup.sr 0, 1))) :=
       ⟨Subgroup.zpowers_le.mpr ⟨_, rfl⟩, fun h => hb1 (Subgroup.zpowers_eq_bot.mp h),
-        isElemAbelian2_zpowers_of_sq hb2⟩
+        ASVolI.burnsideK312_AS_zpowers_elem hb2⟩
     have h2 : Nat.card ↥(Subgroup.zpowers (rhoV c (DihedralGroup.sr 0, 1))) = 2 := by
       rw [Nat.card_zpowers]
       exact orderOf_eq_prime hb2 hb1

@@ -4,6 +4,7 @@ public import CFSG.Quasithin.Background.C116Two.NatLin2Fix
 import CFSG.GroupTheory.ElementaryAbelianTransport
 public import CFSG.Quasithin.Background.C116Two.NatLin2LinPart
 public import CFSG.Quasithin.Background.C116Two.NatLin2LinSub
+import CFSG.Mathlib.Data.Nat.Factorial.NatCast
 
 public section
 
@@ -29,14 +30,10 @@ theorem card_fix_eq {N : Type} [AddCommGroup N] (B : Subgroup (MulAut (Multiplic
     have := h b hb
     simpa [addMap] using this
 
-theorem isElemAbelian_of_le' {M : Type} [Group M] {A B : Subgroup M} (hAB : A ≤ B)
-    (hB : IsElemAbelian 2 B) : IsElemAbelian 2 A := by
-  exact CFSG.Open.IsElemAbelian.mono hB hAB
-
 theorem natCountMod_lin2 {F : Type} [Field F] [Fintype F] {n : ℕ} (hn : 2 ≤ n)
     (hcard : Fintype.card F = 2 ^ n) :
     NatCountMod (Multiplicative (Fin 2 → F)) (slAct F).range := by
-  have : CharP F 2 := charP_two_of_card (by omega) hcard
+  have : CharP F 2 := charP_two_of_card_line (by omega) hcard
   have hq4 : 4 ≤ Fintype.card F := by
     rw [hcard]
     calc 4 = 2 ^ 2 := by norm_num
@@ -89,7 +86,7 @@ theorem natCountMod_lin2 {F : Type} [Field F] [Fintype F] {n : ℕ} (hn : 2 ≤ 
           ≤ 2 * q := Nat.mul_le_mul hBle hFixle
         _ ≤ q ^ 2 := by nlinarith
   · obtain ⟨hB₁card, ℓ, hℓcard, hℓ⟩ :=
-      linear_part_card B₁ (isElemAbelian_of_le' hB₁B hB) hlin hB₁bot
+      linear_part_card B₁ (LocalAnalysis.WeakClosure81.b12_TwelveSubgroup_isElemAbelian_of_le hB₁B hB) hlin hB₁bot
     rw [← hq] at hB₁card hℓcard
     rcases hcase with hEq | ⟨φ, hφB, σ, hσ1, hσ2, hφ, hφ2⟩
     ·

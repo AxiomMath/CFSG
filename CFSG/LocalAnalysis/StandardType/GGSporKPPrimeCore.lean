@@ -35,12 +35,9 @@ public import CFSG.LocalAnalysis.LargeEvenClassification.SmallCfourProperSubgrou
 public import CFSG.Monster.GMS.Fi23Gen
 public import CFSG.Monster.GMS.Fi23GenIso
 public import CFSG.Monster.GMS.Fi23GenSix
-public import CFSG.Monster.GMS.LeechCoh
 public import CFSG.Monster.GMS.LeechCohGroup
 public import CFSG.Monster.GMS.S365Center
-public import CFSG.Monster.GMS.S37
 public import CFSG.Monster.GMS.S4Assembly
-public import CFSG.Monster.GMS.S4CohB
 public import CFSG.Monster.GMS.S5Inputs
 public import CFSG.Perm.ChainByOrder
 public import CFSG.RankThree.CentralExtension.PrimeToPKernel
@@ -49,7 +46,6 @@ public import CFSG.RankThree.Native.FiveLocalAction
 public import CFSG.RankThree.Native.FiveLocalForms
 public import CFSG.RankThree.Native.FiveLocalInterface
 public import CFSG.RankThree.PartOne.K1214.OmegaAlg
-public import CFSG.RankThree.PartOne.KD4T.Certs
 public import CFSG.RankThree.PartTwo.ExponentPrimeSmallRank
 public import CFSG.Sporadic.Co1.Module.Co2Stab
 public import CFSG.Sporadic.Fi23.StarKernel
@@ -63,7 +59,6 @@ public import Certificates.Certificate106
 public import Certificates.Certificate107
 public import Certificates.Certificate108
 public import Certificates.Certificate109
-public import Certificates.Certificate13622Base
 public import Certificates.Certificate16005
 public import Certificates.Certificate3044
 public import Certificates.Certificate3122
@@ -94,6 +89,11 @@ public import Certificates.Certificate96
 public import Certificates.Certificate97
 public import Certificates.Certificate98
 public import Certificates.Certificate99
+public import CFSG.LocalAnalysis.ComponentClassification.AschbacherShapeExclusionTools
+public import CFSG.LocalAnalysis.RankTwoShapes.CentralMovement
+public import CFSG.Monster.GMS.S46A12
+public import CFSG.Monster.GMS.S4FamilyTwoB
+import CFSG.Shared.Certificates.Kernel.B433Alt.Bound
 
 public section
 

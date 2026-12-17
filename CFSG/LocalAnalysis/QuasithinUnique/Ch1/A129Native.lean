@@ -2,6 +2,9 @@ module
 
 public import CFSG.Quasithin.Background.A3StructureFacts
 public import CFSG.RankThree.SubgroupLists.SL2Perfect
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -21,20 +24,6 @@ theorem closure_pow_eq_top_of_closure_eq {G : Type} [Group G] {p : ℕ} {P : Sub
       exact ⟨⟨x, hx⟩, Subtype.ext (by simpa using hxp), rfl⟩
   apply Subgroup.map_injective P.subtype_injective
   rw [MonoidHom.map_closure, himg, h, Subgroup.map_top, Subgroup.range_subtype]
-
-theorem eq_bot_of_perfect_of_isPGroup {G : Type*} [Group G] [Finite G] {p : ℕ} [Fact p.Prime]
-    (Q : Subgroup G) (hQ : IsPGroup p Q) (hperf : ⁅Q, Q⁆ = Q) : Q = ⊥ := by
-  by_contra hne
-  have hnt : Nontrivial Q := (Subgroup.nontrivial_iff_ne_bot Q).mpr hne
-  have hnil : Group.IsNilpotent Q := hQ.isNilpotent
-  have hsolv : Group.IsSolvable Q := inferInstance
-  have hp : Group.IsPerfect Q := Subgroup.isPerfect_iff.mpr hperf
-  exact (Group.IsSolvable.commutator_lt_top_of_nontrivial Q).ne (Group.isPerfect_def.mp hp)
-
-theorem card_sl2_five : Nat.card (Matrix.SpecialLinearGroup (Fin 2) (ZMod 5)) = 120 := by
-  have : Fact (Nat.Prime 5) := ⟨by norm_num⟩
-  rw [Matrix.card_SL_field, Fin.prod_univ_two, ZMod.card]
-  norm_num
 
 theorem mod_five_of_dvd {p : ℕ} (hp : p.Prime) (hp5 : p ≠ 5)
     (h : 5 ∣ (p ^ 2 - 1) * (p ^ 2 - p)) : p % 5 = 1 ∨ p % 5 = 4 := by
@@ -113,7 +102,7 @@ theorem a129One : A129One := by
     have hpK : IsPGroup p ρ.range := (isPGroup_ker_autQuotient_frattini hPp).to_le hK
     have hρperf : ⁅ρ.range, ρ.range⁆ = ρ.range :=
       Subgroup.isPerfect_iff.mp (Group.IsPerfect.range ρ)
-    have hbot : ρ.range = ⊥ := eq_bot_of_perfect_of_isPGroup ρ.range hpK hρperf
+    have hbot : ρ.range = ⊥ := eq_bot_of_commutator_eq_self_of_isPGroup ρ.range hpK hρperf
     apply hPH
     rw [Subgroup.commutator_eq_bot_iff_le_centralizer]
     intro x hx

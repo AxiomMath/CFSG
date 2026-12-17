@@ -1,6 +1,8 @@
 module
 
 public import CFSG.RankThree.GF2n.Smith81.OrthCountAct
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -64,7 +66,7 @@ theorem odd_reduce_Z {x w y : G} (hx : IsConj z x) (hw : IsConj z w) (hy : IsCon
       have e : x * w * (x * w) = x * (w * x * w⁻¹) * (w * w) := by group
       rw [e, hww, mul_one]
       exact Q.mul_mem hxQ h1
-    have h1 := eq_one_of_sq_mem (isPGroup_Q' H) hsq hodd
+    have h1 := eq_one_of_sq_mem (Stroth80.isPGroup_Q H) hsq hodd
     apply hxw
     have : w = x⁻¹ := (eq_inv_of_mul_eq_one_right h1)
     rw [this]
@@ -95,7 +97,7 @@ theorem odd_reduce_Z {x w y : G} (hx : IsConj z x) (hw : IsConj z w) (hy : IsCon
         have e : t * w * (t * w) = t * (w * t * w⁻¹) * (w * w) := by group
         rw [e, hww, mul_one]
         exact Q.mul_mem htQ h1
-      have h1 := eq_one_of_sq_mem (isPGroup_Q' H) hsq h
+      have h1 := eq_one_of_sq_mem (Stroth80.isPGroup_Q H) hsq h
       apply htw
       rw [eq_inv_of_mul_eq_one_right h1]
       exact (Commute.refl t).inv_right
@@ -140,7 +142,7 @@ theorem odd_reduce {x z' w y : G} (hx : IsConj z x) (hz' : IsConj z z') (hw : Is
     simpa [mul_assoc] using this
   have h5 : Odd (orderOf (c⁻¹ * x * c * (c⁻¹ * w * c))) := by
     have e : c⁻¹ * x * c * (c⁻¹ * w * c) = c⁻¹ * (x * w) * c⁻¹⁻¹ := by group
-    rw [e, CFSG.Timmesfeld.CorB.orderOf_conj]
+    rw [e, Monster.GMS.orderOf_conj_aux]
     exact hodd
   obtain ⟨v, hv, hxv, hvy⟩ := odd_reduce_Z H hz hz1 h212 h213 hCount h28 (hcc x hx) (hcc w hw)
     (hcc y hy) h1 h2 (by simpa [mul_assoc] using h3) h4 h5

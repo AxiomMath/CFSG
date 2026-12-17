@@ -4,6 +4,8 @@ public import Certificates.Data.Kernel.Misc.A7Nat
 public import CFSG.Certificates.Kernel.LocalQTPermSound
 public import CFSG.Quasithin.Vol2.Ch12Sec8OneA7Raw
 public import Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Mathlib.Algebra.BigOperators.Group.Finset.Defs
+import CFSG.Init.Core
 
 public section
 
@@ -119,7 +121,7 @@ theorem evenV_iff (u : Fin 7 → ZMod 2) : evenV (vcode u) = true ↔ ∑ i, u i
   have e : ones (vcode u) 7 = ∑ i, (u i).val := by
     rw [ones, rec_sum, ← Fin.sum_univ_eq_sum_range (fun i => img (vcode u) i)]
     exact sum_congr rfl fun i _ => img_vcode u i
-  rw [evenV, beq_iff, sum_val, natCast_two_eq_zero, ← e]
+  rw [evenV, beq_eq_true, sum_val, natCast_two_eq_zero, ← e]
   rfl
 
 theorem fix_inv_iff (σ : Perm (Fin 7)) (u : Fin 7 → ZMod 2) :
@@ -134,14 +136,14 @@ theorem fixV_iff (σ : Perm (Fin 7)) (u : Fin 7 → ZMod 2) :
     fixV (code σ) (vcode u) = true ↔ ∀ i, u (σ⁻¹ i) = u i := by
   rw [fixV, allN_fin, fix_inv_iff]
   refine forall_congr' fun i => ?_
-  rw [img_code h7, img_vcode, img_vcode, beq_iff]
+  rw [img_code h7, img_vcode, img_vcode, beq_eq_true]
   exact ZMod.val_injective _ |>.eq_iff
 
 theorem zeroOn_iff {J : Finset (Fin 7)} {j : ℕ} (hJ : ∀ i : Fin 7, i ∈ J ↔ bitJ j i = true)
     (u : Fin 7 → ZMod 2) : zeroOn j (vcode u) = true ↔ ∀ i ∈ J, u i = 0 := by
   rw [zeroOn, allN_fin]
   refine forall_congr' fun i => ?_
-  rw [impB_iff, hJ, img_vcode, beq_iff, ZMod.val_eq_zero]
+  rw [impB_iff, hJ, img_vcode, beq_eq_true, ZMod.val_eq_zero]
 
 theorem dotV_iff (w u : Fin 7 → ZMod 2) :
     Nat.beq (Nat.mod (dotV (vcode w) (vcode u)) 2) 0 = true ↔ ∑ i, w i * u i = 0 := by
@@ -153,7 +155,7 @@ theorem dotV_iff (w u : Fin 7 → ZMod 2) :
     exact sum_congr rfl fun i _ => by rw [img_vcode, img_vcode]; rfl
   have e2 : ∑ i, w i * u i = ((∑ i, (w i).val * (u i).val : ℕ) : ZMod 2) := by
     simp [Nat.cast_sum]
-  rw [beq_iff, e, e2, natCast_two_eq_zero]
+  rw [beq_eq_true, e, e2, natCast_two_eq_zero]
   rfl
 
 theorem vcomp_code (u : Fin 7 → ZMod 2) (π : Perm (Fin 7)) :
@@ -174,7 +176,7 @@ theorem sixB_iff (u : Fin 7 → ZMod 2) :
     sixB (vcode u) = true ↔ ∃ p : Fin 7, ∀ i, u i = if i = p then 0 else 1 := by
   rw [sixB, anyN_fin]
   refine exists_congr fun p => ?_
-  rw [beq_iff, ← vcode_six]
+  rw [beq_eq_true, ← vcode_six]
   exact ⟨fun h i => congrFun (vcode_inj h) i, fun h => congrArg vcode (funext h)⟩
 
 def St (u : Fin 7 → ZMod 2) : ℕ :=
@@ -239,12 +241,12 @@ theorem stab_conj (h2 : stabK 33 = 120) (h4 : stabK 33825 = 72)
         ∃ p : Fin 7, ∀ i, v i = if i = p then 0 else 1) := by
   intro v hv
   have h := (allV_iff _).1 ho v
-  rw [orbFW, impB_iff, letB_eq] at h
+  rw [orbFW, impB_iff, Misc.E6Std.letB_eq'] at h
   have h' := h ((evenV_iff v).2 hv)
   rw [andB_iff] at h'
   obtain ⟨hp, hr⟩ := h'
   obtain ⟨π, hπ⟩ := exists_of_permK hp
-  rw [← hπ, letB_eq, vcomp_code, andB_iff, memL_iff, iffB_iff, beq_iff, sixB_iff] at hr
+  rw [← hπ, Misc.E6Std.letB_eq', vcomp_code, andB_iff, memL_iff, iffB_iff, beq_eq_true, sixB_iff] at hr
   obtain ⟨hmem, hiff⟩ := hr
   rw [stabT_eq h2 h4 h6 hmem, stabK_eq, stab_comp] at hiff
   exact hiff
@@ -324,7 +326,7 @@ theorem ufacts_of {w : Fin 7 → ZMod 2} {J : Finset (Fin 7)} {j c : ℕ}
   rw [uK, andB_iff, ← s0_codes, allL_map] at h
   refine ⟨fun s hs i hi => ?_, fun u hu hz => ?_, hn⟩
   · have := h.1 s hs
-    rw [letB_eq, code_inv h7, allN_fin] at this
+    rw [Misc.E6Std.letB_eq', code_inv h7, allN_fin] at this
     have := this i
     rw [impB_iff, ← hJ, img_code h7, ← hJ] at this
     exact this hi
@@ -354,8 +356,8 @@ theorem a7Raw_of (h2 : Nat.beq (stabK 33) 120 = true)
     (ho : orbK = true) (hs : s0K = true) (hf : fixK = true) (hu1 : uK 15 33825 = true)
     (hu2 : uK 48 34603008 = true) (hu3 : uK 112 34636833 = true) (hc : cenK = true)
     (hy : yK = true) : A7Raw := by
-  rw [beq_iff] at h2 h4 h6
-  rw [s0K, s0KW, andB_iff, beq_iff] at hs
+  rw [beq_eq_true] at h2 h4 h6
+  rw [s0K, s0KW, andB_iff, beq_eq_true] at hs
   rw [yK, yKW, andB_iff, ← y_codes, allL_map] at hy
   rw [cenK, andB_iff, andB_iff, andB_iff, Nat.ble_eq, Nat.ble_eq, Nat.ble_eq, ← s0_codes,
     anyL_map] at hc
@@ -387,7 +389,7 @@ theorem a7Raw_of (h2 : Nat.beq (stabK 33) 120 = true)
     exact (comm_code h7 a b).1 (this.1 b hb)
   · intro a ha
     have := hy.2 a ha
-    rw [andB_iff, andB_iff, andB_iff, beq_iff, code_pow h7, code_one, code_eq_iff h7,
+    rw [andB_iff, andB_iff, andB_iff, beq_eq_true, code_pow h7, code_one, code_eq_iff h7,
       even_code h7, ← vcode_w1, fixV_iff] at this
     exact this.2
 

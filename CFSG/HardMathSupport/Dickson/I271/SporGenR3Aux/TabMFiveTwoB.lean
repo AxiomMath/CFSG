@@ -8,6 +8,7 @@ public import CFSG.HardMathSupport.Dickson.I271.SporGenR3Aux.TabMFiveEmb
 import all CFSG.Monster.Existence.TwoB
 import all CFSG.Monster.Existence.Co1Bridge
 import all CFSG.Monster.VisQuot.Simple
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
 
 public section
 
@@ -137,47 +138,6 @@ end Prime
 
 section Conj
 
-theorem natCard_cent_inf_conj {G : Type*} [Group G] (g x k : G) :
-    Nat.card ↥(Subgroup.centralizer ({g * x * g⁻¹} : Set G) ⊓
-        Subgroup.centralizer ({k} : Set G)) =
-      Nat.card ↥(Subgroup.centralizer ({x} : Set G) ⊓
-        Subgroup.centralizer ({g⁻¹ * k * g} : Set G)) := by
-  have fwd : ∀ y : G, y ∈ Subgroup.centralizer ({g * x * g⁻¹} : Set G) ⊓
-      Subgroup.centralizer ({k} : Set G) → g⁻¹ * y * g ∈ Subgroup.centralizer ({x} : Set G) ⊓
-      Subgroup.centralizer ({g⁻¹ * k * g} : Set G) := by
-    intro y hy
-    obtain ⟨h1, h2⟩ := Subgroup.mem_inf.1 hy
-    have h1' := Subgroup.mem_centralizer_singleton_iff.1 h1
-    have h2' := Subgroup.mem_centralizer_singleton_iff.1 h2
-    refine Subgroup.mem_inf.2 ⟨Subgroup.mem_centralizer_singleton_iff.2 ?_,
-      Subgroup.mem_centralizer_singleton_iff.2 ?_⟩
-    · calc g⁻¹ * y * g * x = g⁻¹ * (y * (g * x * g⁻¹)) * g := by group
-        _ = g⁻¹ * ((g * x * g⁻¹) * y) * g := by rw [h1']
-        _ = x * (g⁻¹ * y * g) := by group
-    · calc g⁻¹ * y * g * (g⁻¹ * k * g) = g⁻¹ * (y * k) * g := by group
-        _ = g⁻¹ * (k * y) * g := by rw [h2']
-        _ = g⁻¹ * k * g * (g⁻¹ * y * g) := by group
-  have bwd : ∀ y : G, y ∈ Subgroup.centralizer ({x} : Set G) ⊓
-      Subgroup.centralizer ({g⁻¹ * k * g} : Set G) → g * y * g⁻¹ ∈
-      Subgroup.centralizer ({g * x * g⁻¹} : Set G) ⊓ Subgroup.centralizer ({k} : Set G) := by
-    intro y hy
-    obtain ⟨h1, h2⟩ := Subgroup.mem_inf.1 hy
-    have h1' := Subgroup.mem_centralizer_singleton_iff.1 h1
-    have h2' := Subgroup.mem_centralizer_singleton_iff.1 h2
-    refine Subgroup.mem_inf.2 ⟨Subgroup.mem_centralizer_singleton_iff.2 ?_,
-      Subgroup.mem_centralizer_singleton_iff.2 ?_⟩
-    · calc g * y * g⁻¹ * (g * x * g⁻¹) = g * (y * x) * g⁻¹ := by group
-        _ = g * (x * y) * g⁻¹ := by rw [h1']
-        _ = g * x * g⁻¹ * (g * y * g⁻¹) := by group
-    · calc g * y * g⁻¹ * k = g * (y * (g⁻¹ * k * g)) * g⁻¹ := by group
-        _ = g * ((g⁻¹ * k * g) * y) * g⁻¹ := by rw [h2']
-        _ = k * (g * y * g⁻¹) := by group
-  exact Nat.card_congr
-    { toFun := fun y => ⟨g⁻¹ * y.1 * g, fwd y.1 y.2⟩
-      invFun := fun y => ⟨g * y.1 * g⁻¹, bwd y.1 y.2⟩
-      left_inv := fun y => Subtype.ext (by group)
-      right_inv := fun y => Subtype.ext (by group) }
-
 end Conj
 
 section Main
@@ -233,7 +193,7 @@ theorem card_inf_cent_xGriess_le (hS : Co1FiveBound) {k : MGriess} (hk : orderOf
     Nat.prime_five (by norm_num) cosetEquivJ24 ⟨k, hkmem⟩ hk'
   have h1 := card_centralizer_cent_xGriess_le (⟨k, hkmem⟩ : cent xGriess)
   have h2 := hS _ hj
-  have h3 := card_centralizer_subtype (C := cent xGriess) (⟨k, hkmem⟩ : cent xGriess)
+  have h3 := card_centralizer_singleton (C := cent xGriess) (⟨k, hkmem⟩ : cent xGriess)
   exact h3.symm.le.trans (h1.trans h2)
 
 theorem card_cent_of_twoA {a : MGriess} (ha : orderOf a = 2) (h : IsTwoACentralizer a)
@@ -271,7 +231,7 @@ theorem h2B_MGriess (hS : Co1FiveBound) (hE : MonsterExistenceStatement MGriess)
         Subgroup.centralizer ({k} : Set MGriess)) ≤ 18432000 := by
   intro t k ht htc hk htk
   obtain ⟨g, hg⟩ := isConj_iff.1 (isConj_xGriess_of_card hE hB ht htc)
-  rw [← hg, natCard_cent_inf_conj]
+  rw [← hg, card_cen_cen_conj]
   have ho : orderOf (g⁻¹ * k * g) = 5 := by
     have h := MulEquiv.orderOf_eq (MulAut.conj g⁻¹) k
     rw [MulAut.conj_apply, inv_inv] at h
@@ -286,3 +246,30 @@ theorem h2B_MGriess (hS : Co1FiveBound) (hE : MonsterExistenceStatement MGriess)
 end Main
 
 end CFSG.HardMathSupport.Dickson.I271.TabMFive
+
+end
+
+namespace CFSG.LocalAnalysis.GLTheoremA.H1017.H1016M3
+open CFSG.Monster.Visible
+open CFSG.Monster.Existence
+open CFSG.Monster.Griess
+open CFSG.Monster.Existence.Co1Bridge
+open CFSG.HardMathSupport.Dickson.I271.TabMFive
+open scoped Matrix
+
+public theorem card_pCore_inf_le_two (k : cent xGriess)
+    (hk : ∀ v : Fin 24 → ZMod 2, (((cosetEquivJ24 (QuotientGroup.mk k) : J24) :
+      GL (Fin 24) (ZMod 2)) : Matrix (Fin 24) (Fin 24) (ZMod 2)) *ᵥ v = v → v = 0) :
+    Nat.card ↥(CFSG.pCore 2 (cent xGriess) ⊓ Subgroup.centralizer ({k} : Set (cent xGriess))) ≤
+      2 := by
+  obtain ⟨p, hp⟩ := mem_Gvis.1 (mem_Gvis_of_mem_cent k.2)
+  have h2 := card_pCore_inf_cent_le k p hp
+  have h3 := card_fixed_conjQ_le p
+  rw [natCard_fixed_modTwoEnd _ p.1.2 (conjHom_cosetEquivJ24 k p hp)] at h3
+  have h5 : fixCount (((cosetEquivJ24 (QuotientGroup.mk k) : J24) : GL (Fin 24) (ZMod 2)) :
+      Matrix (Fin 24) (Fin 24) (ZMod 2)) ≤ 1 :=
+    Finite.card_le_one_iff_subsingleton.2
+      ⟨fun a b => Subtype.ext ((hk a.1 a.2).trans (hk b.1 b.2).symm)⟩
+  exact h2.trans (h3.trans (Nat.mul_le_mul_left 2 h5))
+
+end CFSG.LocalAnalysis.GLTheoremA.H1017.H1016M3

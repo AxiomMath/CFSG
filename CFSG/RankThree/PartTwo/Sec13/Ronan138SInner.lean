@@ -3,6 +3,7 @@ module
 public import CFSG.RankThree.PartTwo.Sec4.Notation
 import CFSG.RankThree.PartTwo.KFacts.KS14MathieuAutCore
 import CFSG.RankThree.PartTwo.Sec17.Item1730Conj
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 
@@ -32,7 +33,7 @@ theorem mem_sup_zpowers_of_inner {K P : Subgroup G} {e : G}
       rw [hw, mul_inv_cancel_left])
     have h1 : Sec4.thetaQuotMulAut K (K.normalizerMonoidHom ⟨w, hwN⟩) = 1 := hker
     rw [e1, map_mul, map_mul, h1, mul_one]
-    exact Sec17.thetaQuotMulAut_normalizerMonoidHom_of_mem ⟨k, hk⟩
+    exact ON134.thetaQuotMulAut_of_mem ⟨k, hk⟩
   set ρ : N →* MulAut (K ⧸ aschbacherSolvableCore 3 K) :=
     (Sec4.thetaQuotMulAut K).comp K.normalizerMonoidHom with hρ
   set X := P ⊔ K with hX
@@ -62,7 +63,7 @@ theorem mem_sup_zpowers_of_inner {K P : Subgroup G} {e : G}
     Sylow.coe_mapSurjective _ _
   have hconj : Function.Injective
       (MulAut.conj : (K ⧸ aschbacherSolvableCore 3 K) →* MulAut _) :=
-    KFacts.KS14.conj_injective_of_center_eq_bot hZ
+    conj_injective_of_center_bot hZ
   set Sh : Subgroup (K ⧸ aschbacherSolvableCore 3 K) :=
     ((T.subgroupOf N).map ρ).comap MulAut.conj with hShdef
   have hSh3 : IsPGroup 3 Sh :=
@@ -72,7 +73,7 @@ theorem mem_sup_zpowers_of_inner {K P : Subgroup G} {e : G}
     rintro _ ⟨q, hq, rfl⟩
     refine ⟨⟨q, Subgroup.le_normalizer q.2⟩, ?_, ?_⟩
     · exact ((hSKmem q).mp hq).1
-    · exact Sec17.thetaQuotMulAut_normalizerMonoidHom_of_mem q
+    · exact ON134.thetaQuotMulAut_of_mem q
   have hShQb : Sh = Qb := (Qb.maximal_isPGroup.eq_of_le hSh3 hQbSh).symm
   have hkSh : ((⟨k, hk⟩ : K) : K ⧸ aschbacherSolvableCore 3 K) ∈ Sh :=
     ⟨⟨x, hPN hxP⟩, hPT hxP, hxk⟩
@@ -88,7 +89,7 @@ theorem mem_sup_zpowers_of_inner {K P : Subgroup G} {e : G}
     rw [he, map_mul, map_inv]
     change (Sec4.thetaQuotMulAut K (K.normalizerMonoidHom ⟨q, hqN⟩))⁻¹ *
       Sec4.thetaQuotMulAut K (K.normalizerMonoidHom ⟨x, hPN hxP⟩) = 1
-    rw [Sec17.thetaQuotMulAut_normalizerMonoidHom_of_mem q, hxk]
+    rw [ON134.thetaQuotMulAut_of_mem q, hxk]
     have : (q : K ⧸ aschbacherSolvableCore 3 K) =
         ((⟨k, hk⟩ : K) : K ⧸ aschbacherSolvableCore 3 K) := hqk
     rw [this, inv_mul_cancel]

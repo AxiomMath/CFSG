@@ -16,11 +16,6 @@ open scoped commutatorElement
 
 namespace SsSp
 
-private theorem commutator_le_self' {X : Type*} [Group X] (K : Subgroup X) : ⁅K, K⁆ ≤ K := by
-  refine Subgroup.commutator_le.mpr fun a ha b hb => ?_
-  rw [commutatorElement_def]
-  exact K.mul_mem (K.mul_mem (K.mul_mem ha hb) (K.inv_mem ha)) (K.inv_mem hb)
-
 theorem dich_of_layerGood {X : Type} [Group X] (A : Subgroup X) (h : LayerGood ↥A) :
     (CFSG.IsQuasisimple ↥⁅A, A⁆ ∧ ¬ IsLThreeFour (↥⁅A, A⁆ ⧸ Subgroup.center ↥⁅A, A⁆)) ∨
       Group.IsSolvable ↥A := by
@@ -30,7 +25,7 @@ theorem dich_of_layerGood {X : Type} [Group X] (A : Subgroup X) (h : LayerGood �
       ((commutator ↥A).equivMapOfInjective A.subtype A.subtype_injective).trans
         (MulEquiv.subgroupCongr (Subgroup.map_subtype_commutator A))
     refine ⟨CFSG.LocalCores.isQuasisimple_of_mulEquiv e hq, fun hL => hno ?_⟩
-    exact IsLThreeFour.of_mulEquiv (QuotientGroup.congr _ _ e.symm
+    exact Solomon.Coordinator.I28_8.isLThreeFour_of_equiv (QuotientGroup.congr _ _ e.symm
       (Subgroup.map_center_eq e.symm)) hL
   · right
     exact hs
@@ -46,7 +41,7 @@ theorem not_isLThreeFour_of_layerGood {X : Type} [Group X] (A : Subgroup X) (h :
   · exact hno
   · exfalso
     have : Group.IsSolvable ↥⁅A, A⁆ := Group.isSolvable_of_isSolvable_injective
-      (f := Subgroup.inclusion (commutator_le_self' A)) (Subgroup.inclusion_injective _)
+      (f := Subgroup.inclusion (Subgroup.commutator_le_self A)) (Subgroup.inclusion_injective _)
     have : Group.IsPerfect ↥⁅A, A⁆ := hq.1
     have : Nontrivial ↥⁅A, A⁆ := CFSG.LocalCores.isQuasisimple_nontrivial hq
     exact Group.IsPerfect.not_isSolvable _ ‹_›

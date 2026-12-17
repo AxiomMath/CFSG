@@ -3,6 +3,7 @@ module
 public import CFSG.GH74.GLS.Stage2.Signalizer.Odd87P47RAut
 public import CFSG.GH74.GLS.Stage2.Signalizer.Odd87P47RCoset
 public import CFSG.GH74.GLS.Stage2.Signalizer.Odd87P47RLift
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -37,20 +38,6 @@ theorem commutator_mem_centralizer {A : Type} [Group A] {V : Subgroup A} {u x : 
     _ = u * x * (u⁻¹ * (x⁻¹ * v * x)) * x⁻¹ := by rw [h2]
     _ = u * x * u⁻¹ * x⁻¹ * v := by group
 
-theorem conj_mem_centralizer_of_normalizer {A : Type} [Group A] {V : Subgroup A} {x y : A}
-    (hx : x ∈ normalizer (V : Set A)) (hy : y ∈ centralizer (V : Set A)) :
-    x * y * x⁻¹ ∈ centralizer (V : Set A) := by
-  rw [Subgroup.mem_centralizer_iff]
-  intro v hv
-  have hw : x⁻¹ * v * x ∈ V := by
-    have hxi : x⁻¹ ∈ normalizer (V : Set A) := (normalizer (V : Set A)).inv_mem hx
-    have := (mem_normalizer_iff.mp hxi v).mp hv
-    simpa using this
-  have h1 : (x⁻¹ * v * x) * y = y * (x⁻¹ * v * x) := Subgroup.mem_centralizer_iff.mp hy _ hw
-  calc v * (x * y * x⁻¹) = x * ((x⁻¹ * v * x) * y) * x⁻¹ := by group
-    _ = x * (y * (x⁻¹ * v * x)) * x⁻¹ := by rw [h1]
-    _ = (x * y * x⁻¹) * v := by group
-
 theorem exists_q8_config {G : Type} [Group G] [Finite G] (H : Subgroup G) (N : Subgroup ↥H) [N.Normal]
     (hN : Odd (Nat.card N)) {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2)
     {V X E : Subgroup (↥H ⧸ N)} (e : ↥V ≃* QuaternionGroup 2) (hV2 : IsPGroup 2 ↥V)
@@ -73,7 +60,7 @@ theorem exists_q8_config {G : Type} [Group G] [Finite G] (H : Subgroup G) (N : S
   set X₀ : Subgroup (↥H ⧸ N) := X ⊓ centralizer (V : Set (↥H ⧸ N)) with hX₀
   have hX₀n : ∀ x ∈ X, ∀ y ∈ X₀, x * y * x⁻¹ ∈ X₀ := by
     intro x hx y hy
-    refine Subgroup.mem_inf.mpr ⟨?_, conj_mem_centralizer_of_normalizer (hXV hx)
+    refine Subgroup.mem_inf.mpr ⟨?_, EvenSporadicStandard.ThStd.normalizer_conj_mem_centralizer (hXV hx)
       (Subgroup.mem_inf.mp hy).2⟩
     have hyX : y ∈ X := (Subgroup.mem_inf.mp hy).1
     exact X.mul_mem (X.mul_mem hx hyX) (X.inv_mem hx)

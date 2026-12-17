@@ -130,7 +130,7 @@ theorem tab_ω3 : tab 24 ω3 = ω3T := by
 theorem ω3_mem : ω3 ∈ Z3 := evalEltL_mem gens3 gens3_mem ω3w
 
 theorem ω3_pow : ω3 ^ 3 = 1 := by
-  apply eq_of_tab_eq (n := 24)
+  apply KC.ConjCount.eq_of_tab (n := 24)
   rw [tab_pow_L, tab_ω3, tab_one_L]
   decide +kernel
 

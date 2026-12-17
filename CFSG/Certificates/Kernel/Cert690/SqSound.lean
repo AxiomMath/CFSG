@@ -3,6 +3,11 @@ module
 public import CFSG.GF2Type.Smith1979W3.Cert690.Tab
 public import CFSG.Certificates.Kernel.Cert690.CBaseSound
 public import Certificates.Data.Kernel.Cert690.Sq
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.Mathlib.Data.Nat.Init
+import CFSG.Init.GetElem
+import CFSG.Shared.Init.Data.Nat.Bitwise.Lemmas
+import CFSG.Shared.Mathlib.Data.Nat.Basic
 
 public section
 
@@ -116,12 +121,9 @@ theorem isoQ_spec {g : ℕ} (hq : isoQ false g = true) {v : ℕ} (hv : v < 64) :
 theorem cB_self {g : ℕ} (hq : isoQ false g = true) {v : ℕ} (hv : v < 64) : cB g v v = false := by
   rw [cB, isoQ_spec hq hv, Bool.xor_self]
 
-theorem xor_lt64 {v w : ℕ} (hv : v < 64) (hw : w < 64) : v ^^^ w < 64 :=
-  Nat.xor_lt_two_pow (n := 6) hv hw
-
 theorem cB_symm {g : ℕ} (hq : isoQ false g = true) {v w : ℕ} (hv : v < 64) (hw : w < 64) :
     cB g v w = cB g w v := by
-  have h := cB_self hq (xor_lt64 hv hw)
+  have h := cB_self hq (Certificates.Kernel.RouteCK.xor_lt64 hv hw)
   rw [cB_xor_left, cB_xor_right, cB_xor_right, cB_self hq hv, cB_self hq hw] at h
   revert h
   cases cB g v w <;> cases cB g w v <;> simp
@@ -168,12 +170,6 @@ set_option maxRecDepth 100000 in
 theorem lowIdx_xor_of_gt : ∀ x < 64, ∀ j < 6, x ≠ 0 → lowIdx x < j →
     lowIdx (x ^^^ 2 ^ j) = lowIdx x ∧ x ^^^ 2 ^ j ≠ 0 := by decide +kernel
 
-theorem two_pow_lt64 {j : ℕ} (hj : j < 6) : 2 ^ j < 64 :=
-  lt_of_lt_of_le (Nat.pow_lt_pow_right (by norm_num) hj) (by norm_num)
-
-theorem xor_xor_cancel (x y : ℕ) : x ^^^ y ^^^ y = x := by
-  rw [Nat.xor_assoc, Nat.xor_self, Nat.xor_zero]
-
 theorem fTable_xor_two_pow {g : ℕ} (hq : isoQ false g = true) (f : ℕ) :
     ∀ x < 64, ∀ j < 6, (fTable g f)[x ^^^ 2 ^ j]! =
       ((fTable g f)[x]! ^^ f.testBit j ^^ cB g x (2 ^ j)) := by
@@ -190,34 +186,34 @@ theorem fTable_xor_two_pow {g : ℕ} (hq : isoQ false g = true) (f : ℕ) :
       have hk6 := lowIdx_lt_six x
       rcases lt_trichotomy j (lowIdx x) with hjk | hjk | hjk
       · obtain ⟨hl, hne⟩ := lowIdx_xor_of_lt x hx j hj hx0 hjk
-        have h := fTable_rec g f (xor_lt64 hx (two_pow_lt64 hj)) hne
-        rw [hl, xor_xor_cancel] at h
+        have h := fTable_rec g f (Certificates.Kernel.RouteCK.xor_lt64 hx (Misc.Oq.two_pow_lt hj)) hne
+        rw [hl, Nat.xor_xor_cancel_right] at h
         exact h
       · subst hjk
         generalize hk : lowIdx x = k at hrec hx'lt hk6 ⊢
         generalize hx' : x ^^^ 2 ^ k = x' at hrec hx'lt ⊢
-        have hxx : x = x' ^^^ 2 ^ k := by rw [← hx', xor_xor_cancel]
+        have hxx : x = x' ^^^ 2 ^ k := by rw [← hx', Nat.xor_xor_cancel_right]
         have h2 : cB g x (2 ^ k) = cB g x' (2 ^ k) := by
-          rw [hxx, cB_xor_left, cB_self hq (two_pow_lt64 hk6), Bool.xor_false]
+          rw [hxx, cB_xor_left, cB_self hq (Misc.Oq.two_pow_lt hk6), Bool.xor_false]
         rw [hrec, h2]
         generalize (fTable g f)[x']! = a
         generalize f.testBit k = b
         generalize cB g x' (2 ^ k) = c
         cases a <;> cases b <;> cases c <;> rfl
       · obtain ⟨hl, hne⟩ := lowIdx_xor_of_gt x hx j hj hx0 hjk
-        have h := fTable_rec g f (xor_lt64 hx (two_pow_lt64 hj)) hne
+        have h := fTable_rec g f (Certificates.Kernel.RouteCK.xor_lt64 hx (Misc.Oq.two_pow_lt hj)) hne
         rw [hl] at h
         generalize hk : lowIdx x = k at h hrec hx'lt hk6 hjk
         have e1 : x ^^^ 2 ^ j ^^^ 2 ^ k = (x ^^^ 2 ^ k) ^^^ 2 ^ j := by
           rw [Nat.xor_assoc, Nat.xor_comm (2 ^ j), ← Nat.xor_assoc]
         rw [e1] at h
         generalize hx' : x ^^^ 2 ^ k = x' at h hrec hx'lt
-        have hxx : x = x' ^^^ 2 ^ k := by rw [← hx', xor_xor_cancel]
+        have hxx : x = x' ^^^ 2 ^ k := by rw [← hx', Nat.xor_xor_cancel_right]
         have hx'64 : x' < 64 := by omega
         have c2 : cB g x (2 ^ j) = (cB g x' (2 ^ j) ^^ cB g (2 ^ k) (2 ^ j)) := by
           rw [hxx, cB_xor_left]
         rw [h, ih x' hx'lt hx'64 j hj, hrec, cB_xor_left, c2,
-          cB_symm hq (two_pow_lt64 hj) (two_pow_lt64 hk6)]
+          cB_symm hq (Misc.Oq.two_pow_lt hj) (Misc.Oq.two_pow_lt hk6)]
         generalize (fTable g f)[x']! = a
         generalize f.testBit j = b
         generalize f.testBit k = b'
@@ -241,14 +237,14 @@ theorem fTable_xor {g : ℕ} (hq : isoQ false g = true) (f : ℕ) :
       have hk6 := lowIdx_lt_six w
       generalize lowIdx w = k at hw'lt hk6
       generalize hw' : w ^^^ 2 ^ k = w' at hw'lt
-      have hww : w = w' ^^^ 2 ^ k := by rw [← hw', xor_xor_cancel]
+      have hww : w = w' ^^^ 2 ^ k := by rw [← hw', Nat.xor_xor_cancel_right]
       have hw'64 : w' < 64 := by omega
       have e1 : v ^^^ w = (v ^^^ w') ^^^ 2 ^ k := by rw [hww, Nat.xor_assoc]
       have hFw : (fTable g f)[w]! = ((fTable g f)[w']! ^^ f.testBit k ^^ cB g w' (2 ^ k)) := by
         rw [hww]
         exact fTable_xor_two_pow hq f w' hw'64 k hk6
       have hcw : cB g v w = (cB g v w' ^^ cB g v (2 ^ k)) := by rw [hww, cB_xor_right]
-      rw [e1, fTable_xor_two_pow hq f _ (xor_lt64 hv hw'64) k hk6, ih w' hw'lt hw'64 v hv,
+      rw [e1, fTable_xor_two_pow hq f _ (Certificates.Kernel.RouteCK.xor_lt64 hv hw'64) k hk6, ih w' hw'lt hw'64 v hv,
         cB_xor_left, hFw, hcw]
       generalize (fTable g f)[v]! = a
       generalize (fTable g f)[w']! = b
@@ -266,10 +262,10 @@ theorem act_injective {g : ℕ} (hq : isoQ false g = true) {v w : ℕ} (hv : v <
   have hz : Code.act g (v ^^^ w) = 0 := by rw [act_xor, h, Nat.xor_self]
   by_contra hne
   have hz0 : v ^^^ w ≠ 0 := fun e => hne (by
-    calc v = v ^^^ w ^^^ w := (xor_xor_cancel v w).symm
+    calc v = v ^^^ w ^^^ w := (Nat.xor_xor_cancel_right v w).symm
       _ = w := by rw [e, Nat.zero_xor])
-  obtain ⟨u, hu, hb⟩ := nondeg_b0n _ (xor_lt64 hv hw) hz0
-  have hs := cB_symm hq (xor_lt64 hv hw) hu
+  obtain ⟨u, hu, hb⟩ := nondeg_b0n _ (Certificates.Kernel.RouteCK.xor_lt64 hv hw) hz0
+  have hs := cB_symm hq (Certificates.Kernel.RouteCK.xor_lt64 hv hw) hu
   rw [cB, cB, hz, b0n_zero_left, b0n_zero_right] at hs
   revert hb hs
   cases b0n (v ^^^ w) u <;> cases b0n u (v ^^^ w) <;> simp
@@ -277,9 +273,6 @@ theorem act_injective {g : ℕ} (hq : isoQ false g = true) {v w : ℕ} (hv : v <
 @[expose] def bN (b : Bool) : ℕ := if b then 1 else 0
 
 theorem bN_lt (b : Bool) : bN b < 2 := by cases b <;> decide
-
-theorem xor_lt2 {a b : ℕ} (ha : a < 2) (hb : b < 2) : a ^^^ b < 2 :=
-  Nat.xor_lt_two_pow (n := 1) ha hb
 
 theorem liftTab_entry {g f x : ℕ} (hx : x < 128) :
     (liftTab g f)[x]! = (x % 2 ^^^ bN ((fTable g f)[x / 2]!)) + 2 * Code.act g (x / 2) :=
@@ -320,7 +313,7 @@ theorem liftTab_mul {g : ℕ} (hq : isoQ false g = true) (f : ℕ) {x y : ℕ} (
   have hm : qmulN (a + 2 * v) (b + 2 * w) < 128 := by
     rw [qmulN_mk ha hb]
     have := xor_lt2 (xor_lt2 ha hb) (bN_lt (b0n v w))
-    have := xor_lt64 hv hw
+    have := Certificates.Kernel.RouteCK.xor_lt64 hv hw
     omega
   rw [liftTab_entry hm, liftTab_entry (by omega : a + 2 * v < 128),
     liftTab_entry (by omega : b + 2 * w < 128), qmulN_mk ha hb, mk_mod ha, mk_div ha, mk_mod hb,
@@ -346,8 +339,8 @@ theorem liftTab_inj {g : ℕ} (hq : isoQ false g = true) (f : ℕ) {x y : ℕ} (
   rw [hvw] at h2
   have hab : x % 2 = y % 2 := by
     calc x % 2 = x % 2 ^^^ bN ((fTable g f)[y / 2]!) ^^^ bN ((fTable g f)[y / 2]!) :=
-          (xor_xor_cancel _ _).symm
-      _ = y % 2 := by rw [h2, xor_xor_cancel]
+          (Nat.xor_xor_cancel_right _ _).symm
+      _ = y % 2 := by rw [h2, Nat.xor_xor_cancel_right]
   omega
 
 theorem isHomTab_liftTab {g : ℕ} (hq : isoQ false g = true) (f : ℕ) :

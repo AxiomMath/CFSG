@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.FritzII.FzBK2L
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.FritzII.FzBK2A
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.FritzII.FzBK1A
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Shared.Mathlib.Algebra.Group.Basic
 
 public section
 
@@ -28,15 +30,6 @@ structure FzbExact {G : Type} [Group G] {P : Subgroup G} (C : FzbCoding P) (c : 
 @[expose] def fzbBeta {G : Type} [Group G] {P : Subgroup G} (C : FzbCoding P) (q s lam : G)
     (x : ℕ) : G :=
   C.dec (x % 64) * fzbAlpha q s lam (x / 64)
-
-private theorem fzb_conj_mul {G : Type} [Group G] (a b x : G) :
-    (a * b) * x * (a * b)⁻¹ = a * (b * x * b⁻¹) * a⁻¹ := by
-  rw [mul_inv_rev a b]
-  simp only [mul_assoc]
-
-private theorem fzb_conj_mul3 {G : Type} [Group G] (a b c x : G) :
-    a * b * c * x * (a * b * c)⁻¹ = a * (b * (c * x * c⁻¹) * b⁻¹) * a⁻¹ := by
-  rw [mul_assoc a b c, fzb_conj_mul a (b * c) x, fzb_conj_mul b c x]
 
 private theorem fzb_conj_mul_cancel {G : Type} [Group G] (u v a b : G) :
     u * (a * v * a⁻¹) * (a * b) = u * a * (v * b) := by
@@ -82,7 +75,7 @@ theorem fzb_alpha_act (hE : FzbExact C c q s lam) {w u : ℕ} (_hw : w < 16) (hu
       (iterA (modl c ()).as (w / 4 % 2) (iterA (modl c ()).ay (w / 8) u)) hs_lt
   refine ⟨?_, ?_⟩
   · simp only [fzbAlpha, Mod.act]
-    rw [fzb_conj_mul3, hlam_eq, hs_eq, hq_eq]
+    rw [fzrAux_conj_split, hlam_eq, hs_eq, hq_eq]
   · simp only [Mod.act]
     exact hq_lt
 

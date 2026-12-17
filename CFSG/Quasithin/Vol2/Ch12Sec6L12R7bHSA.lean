@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.Vol2.Ch12Sec6L12R2Aut
 public import CFSG.Quasithin.Vol2.Ch12Sec6L12R3Data
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
 
 public section
 
@@ -24,14 +25,14 @@ theorem V_le_normalizer_Kv {F : Frame126 T L V} {v : G} {Kv S : Subgroup G}
   refine hC.normal ?_
   show x ∈ Subgroup.centralizer ({v} : Set G)
   rw [Subgroup.mem_centralizer_singleton_iff]
-  exact S126L1b.comm_of_mem hx hC.mem
+  exact comm_of_mem_M₁ hx hC.mem
 
 theorem autBarHom_fix_Ebar {F : Frame126 T L V} {v : G} {Kv S : Subgroup G}
     (hH : Hyp126 G T L V) (hC : Ctx1262 F v Kv S) (z : G) (hz : z ∈ V)
     (e : ↥Kv ⧸ Subgroup.center ↥Kv) (he : e ∈ Ebar L V v Kv) :
     autBarHom Kv ⟨z, V_le_normalizer_Kv hC hz⟩ e = e := by
   obtain ⟨a', ha', rfl⟩ := he
-  exact autBarHom_apply_of_comm Kv _ a'.2 (S126L1b.comm_of_mem hz (Vv_le_V hH v ha'))
+  exact autBarHom_apply_of_comm Kv _ a'.2 (comm_of_mem_M₁ hz (Vv_le_V hH v ha'))
 
 theorem autBarHom_fix_Lbar {F : Frame126 T L V} {v : G} {Kv S : Subgroup G}
     (hC : Ctx1262 F v Kv S) (z : G) (hz : z ∈ V) (hzL : z ∈ Subgroup.centralizer (L : Set G))

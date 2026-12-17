@@ -45,7 +45,6 @@ public import CFSG.LocalAnalysis.SeitzReduction.F4PilotFieldNeighbourFix
 public import CFSG.LocalAnalysis.SeitzReduction.F4PilotFieldNeighbourLift
 public import CFSG.LocalAnalysis.SeitzReduction.F4PilotInnerField
 public import CFSG.LocalAnalysis.SeitzReduction.LinearPilotQ2LFiveWSmall
-public import CFSG.LocalAnalysis.SeitzReduction.LinearPilotQ2LFiveWSylow
 public import CFSG.LocalAnalysis.SeitzReduction.LinearPilotSwapFactorNormalGraph
 public import CFSG.LocalAnalysis.SeitzReduction.LinearPilotTwistedFusion
 public import CFSG.LocalAnalysis.SeitzReduction.RankOneBranches
@@ -107,7 +106,6 @@ public import CFSG.RankThree.Classical.SteinbergBJSymplecticSquareZeroCentralize
 public import CFSG.RankThree.PartOne.Q1327T.Defs
 public import CFSG.RankThree.PartOne.Q1327T.ThetaLift
 public import CFSG.RankThree.PartOne.S10.SelectedPrimeFixCoprimeQuotientComponents
-public import CFSG.RankThree.PartTwo.KFacts.KS116Proof
 public import CFSG.RankThree.PartTwo.Sec11.Item1115
 public import CFSG.RankThree.PartTwo.Sec11.Item116H3Main
 public import CFSG.RankThree.PartTwo.Sec11.Item116R1CD
@@ -121,6 +119,7 @@ public import CFSG.RankThree.PartTwo.Sec4.Statements423
 public import CFSG.RankThree.PartTwo.Sec6.Item612
 public import CFSG.RankThree.PartTwo.Sec6.Item65Tools
 public import Certificates.Certificate9415
+import CFSG.Shared.Open.Defs
 
 public section
 
@@ -150,7 +149,7 @@ theorem pRank_three_L_le_two {D : Data G} {L : Subgroup G} (hL : L ∈ calC D.M)
     (h82 : F08.R82 D) (hk : D.k = 2) : CFSG.Open.pRank 3 L ≤ 2 := by
   by_contra hc
   have hm3 : 2 < CFSG.Open.pRank 3 L := by omega
-  have hsp := h82 L ⟨hL.1, hL.2.1, hm3, Or.inl (s15_Three_qs_of_open hL.2.2)⟩
+  have hsp := h82 L ⟨hL.1, hL.2.1, hm3, Or.inl (Quasithin.E2.isQuasisimple_of_open hL.2.2)⟩
   exact ((Data.k_eq_two_iff D).1 hk) hsp
 
 theorem Ctx17_42.X_eq_iSup_Gamma {D : Data G} {V₀ V L X : Subgroup G} {p n l : ℕ}
@@ -185,7 +184,7 @@ theorem Ctx17_42.pRank_X_eq_ncard_mul {D : Data G} {V₀ V L X : Subgroup G} {p 
     mem_calC_of_mem_conjSetOf ctx (hmemConj γ hγ)
   have hPle : ∀ γ ∈ Gamma, P γ ≤ X := fun γ hγ => (hcalC γ hγ).1.le
   have hcomp : ∀ γ ∈ s, CFSG.IsComponent (K γ) := fun γ hγ =>
-    s13_barImage_isComponent (hcalC γ ((hs γ).mp hγ))
+    UC22.uc22p22l_barImage_isComponent (hcalC γ ((hs γ).mp hγ))
   have hsup_s : X = ⨆ γ ∈ s, P γ := by
     have h := Ctx17_42.X_eq_iSup_Gamma ctx
     have hset : (s : Set G) = Gamma := by ext γ; simp [hs]
@@ -274,7 +273,7 @@ theorem Ctx17_42.ncard_add_one_le_pRank_X {D : Data G} {V₀ V L X : Subgroup G}
     mem_calC_of_mem_conjSetOf ctx (hmemConj γ hγ)
   have hPle : ∀ γ ∈ Gamma, P γ ≤ X := fun γ hγ => (hcalC γ hγ).1.le
   have hcomp : ∀ γ ∈ s, CFSG.IsComponent (K γ) := fun γ hγ =>
-    s13_barImage_isComponent (hcalC γ ((hs γ).mp hγ))
+    UC22.uc22p22l_barImage_isComponent (hcalC γ ((hs γ).mp hγ))
   have hsup_s : X = ⨆ γ ∈ s, P γ := by
     have h := Ctx17_42.X_eq_iSup_Gamma ctx
     have hset : (s : Set G) = Gamma := by ext γ; simp [hs]
@@ -387,7 +386,7 @@ theorem Ctx17_42.ncard_add_one_le_pRank_X {D : Data G} {V₀ V L X : Subgroup G}
         intro y
         exact Subtype.ext (Subgroup.mem_centralizer_iff.mp haC y y.2)
       have hAel : CFSG.Open.IsElemAbelian 3 (Subgroup.zpowers a) :=
-        CFSG.Open.isElemAbelian_zpowers hpow
+        Quasithin.isElemAbelian_zpowers_of_pow_eq_one hpow
       have hAcard : Nat.card (Subgroup.zpowers a) = 3 := by
         rw [Nat.card_zpowers, horder]
       have hArank : CFSG.Open.pRank 3 (Subgroup.zpowers a) = 1 := by
@@ -511,7 +510,7 @@ theorem seventeen_fortyfour_three_core {D : Data G} {V₀ V L X : Subgroup G} {p
       have hG0 : Gamma.ncard ≠ 0 := by
         intro h0
         have hE : Gamma = ∅ := (Set.ncard_eq_zero (Set.toFinite _)).1 h0
-        rw [hXsup, hE, iSup_emptyset, s13_Rank13_pRank_bot Nat.prime_three] at hX3'
+        rw [hXsup, hE, iSup_emptyset, RankThreeUC.ProofSupport.ClauseBLayerAction.pRank_bot_eq Nat.prime_three] at hX3'
         omega
       by_cases hn2 : n = 2
       · subst hn2

@@ -24,8 +24,8 @@ theorem nrm_eq_omega (hCen : BenderCenterInput) (hU : UnitaryTwoGenerationInput)
   obtain ⟨y, hyB, hyy, hyF⟩ := S.exists_sq_mem h0 h1 hFL
   have hFle : nrm B₀ B₁ ≤ PartTwo.omegaOneSub B₀ := fun x hx =>
     S.mem_L₀.mpr ⟨(mem_nrm.mp hx).1, h0 x hx⟩
-  obtain ⟨t, htL, htF⟩ := IsConcreteLE.exists_of_lt (lt_of_le_of_ne hFle hFL)
-  obtain ⟨z, hzL, hzF⟩ := IsConcreteLE.exists_of_lt (lt_of_le_of_ne P.Lb_le P.Lb_ne)
+  obtain ⟨t, htL, htF⟩ := exists_mem_notMem_of_lt (lt_of_le_of_ne hFle hFL)
+  obtain ⟨z, hzL, hzF⟩ := exists_mem_notMem_of_lt (lt_of_le_of_ne P.Lb_le P.Lb_ne)
   have D : QData B₀ B₁ (sqPre B₀ (nrm B₀ B₁) S.comm) (sqPre B₁ (nrm B₁ B₀) S.comm₁) :=
     { setup := S
       ne := hne
@@ -152,7 +152,7 @@ theorem mem_normalizer_omega_iff {B : Subgroup G} (hBc : ∀ x ∈ B, ∀ y ∈ 
     (hBti : IsTI B) (hL1 : PartTwo.omegaOneSub B ≠ ⊥) (x : G) :
     x ∈ Subgroup.normalizer (PartTwo.omegaOneSub B : Set G) ↔
       x ∈ Subgroup.normalizer (B : Set G) := by
-  rw [← conjSubgroup_eq_self_iff, ← conjSubgroup_eq_self_iff, ← omegaOneSub_conj hBc]
+  rw [← LargeExtraspecial.S9.TIX.conjSubgroup_eq_self_iff, ← LargeExtraspecial.S9.TIX.conjSubgroup_eq_self_iff, ← omegaOneSub_conj hBc]
   constructor
   · intro h
     refine conjSubgroup_eq_of_isTI hBti fun hbot => hL1 ?_

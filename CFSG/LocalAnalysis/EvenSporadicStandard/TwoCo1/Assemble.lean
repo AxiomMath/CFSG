@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.EvenSporadicStandard.TwoCo1.Isolation
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Common.SylowTwo
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Common.Centralizer
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Common.Fusion
+import CFSG.Mathlib.Algebra.Group.End
 
 public section
 
@@ -46,17 +47,6 @@ theorem _root_.CFSG.EvenSporadicStandard.StdHyp.false_of_co0Facts (h : StdHyp G 
   obtain ⟨g, hgz, hcomm⟩ := exists_fused_commuting_involution h.nonabelian hz2
   exact (hfac z hz2 hZz hCz).false_of_fused (hno8 z hz2 hZz) (hconj z hz2 hZz)
     (hD z hz2 hZz hCz) hz2 hCz hgz hcomm
-
-theorem forall_eq_conj_of_mulEquiv {X Y : Type*} [Group X] [Group Y] (e : X ≃* Y)
-    (h : ∀ α : MulAut X, ∃ g, α = MulAut.conj g) : ∀ α : MulAut Y, ∃ g, α = MulAut.conj g := by
-  intro α
-  obtain ⟨g, hg⟩ := h ((MulAut.congr e).symm α)
-  refine ⟨e g, ?_⟩
-  have := congrArg (MulAut.congr e) hg
-  rw [MulEquiv.apply_symm_apply] at this
-  rw [this]
-  ext y
-  simp [MulAut.congr_apply, MulAut.conj_apply]
 
 theorem hypothesisOne_of_isSporadic {Y : Type} [Group Y] {s : TauCeti.SporadicName}
     (h : IsSporadic Y s) (hI : HypothesisOne (Carrier s)) : HypothesisOne Y := by

@@ -1,6 +1,5 @@
 module
 
-public import Certificates.Certificate22601
 public import CFSG.LocalAnalysis.ComponentClassification.GHarrisSModel
 
 public noncomputable section
@@ -29,12 +28,6 @@ theorem gen0_ne_one : gen 0 ≠ 1 := by decide
 theorem invRep1_ne_one : invRep 1 ≠ 1 := by decide
 
 theorem gen0_ne_invRep1 : gen 0 ≠ invRep 1 := by decide
-
-theorem center_centralizer_invRep1 (s : SE)
-    (hs : s * invRep 1 = invRep 1 * s)
-    (hc : ∀ g : SE, g * invRep 1 = invRep 1 * g → g * s = s * g) :
-    s = 1 ∨ s = gen 0 ∨ s = invRep 1 ∨ s = invRep 1 * gen 0 :=
-  Certificates.certificate22601 s hs hc
 
 end SCert.SE
 

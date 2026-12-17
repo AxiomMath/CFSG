@@ -9,6 +9,7 @@ public import CFSG.GH74.GLS.Stage4.T2NumGtTwoPart
 public import CFSG.GH74.GLS.Stage4.T2NumGtSL2CD
 public import CFSG.GH74.GLS.Stage4.T6W.T6Rle
 public import CFSG.GH74.GLS.Stage4.T6W.T6Sec
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -46,9 +47,9 @@ theorem ch6Gt_primeEq : Ch6GtP := by
     have hpe : p = p₁ := (Nat.prime_dvd_prime_iff_eq hp hp₁).1 hpp
     exact hnp a (by rw [hq₁a, ← hpe])
   obtain ⟨F, iF, fF, φ, hcardF, hinj, hrange, hzφ, -, -, -, -⟩ := hctx.coord.coord₁
-  obtain ⟨e₁, he₁⟩ := t6_coord_equiv hinj hrange hzφ hloc.z_mem_K₁
+  obtain ⟨e₁, he₁⟩ := T6.t6_coord_equiv hinj hrange hzφ hloc.z_mem_K₁
   obtain ⟨F', iF', fF', φ', hcardF', hinj', hrange', hzφ', -, -, -, -⟩ := hctx.coord.coord₂
-  obtain ⟨e₂, he₂⟩ := t6_coord_equiv hinj' hrange' hzφ' hloc.z_mem_K₂
+  obtain ⟨e₂, he₂⟩ := T6.t6_coord_equiv hinj' hrange' hzφ' hloc.z_mem_K₂
   have hFq : Nat.card F = q₁ := hcardF.trans hq₁
   have hodd : Odd (Nat.card F) := by rw [hFq]; exact hSet.odd₁
   have hF'p : Nat.card F' = p ^ n := hcardF'.trans hn

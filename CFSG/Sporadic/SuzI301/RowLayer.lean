@@ -1,6 +1,8 @@
 module
 
 public import CFSG.Sporadic.SuzI301.RowBasic
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public noncomputable section
 
@@ -11,9 +13,6 @@ open CFSG.Monster.B.Co2 CFSG.Monster.B.Co2.Native CFSG.Sporadic.SuzOddCore
   CFSG.Yardstones.Md0ec50421ce4 CFSG.LocalAnalysis.GLTheoremA CFSG.LocalAnalysis.GLTheoremA.S8
   CFSG.LocalAnalysis.GLTheoremA.H301
 
-
-private theorem Q1_le_suzM : Q1 ≤ suzM := fun _ hg =>
-  (invE_le_centM (by norm_num) (Q_le_invE hg)).2
 
 private theorem t1_mem_Q1 : suzInv 1 ∈ Q1 := coord_qVec.t_mem
 
@@ -39,7 +38,7 @@ private theorem commute_t1_of_conj {g : Equiv.Perm (Fin 1782)} (h1 : g * suzInv 
     calc g * suzInv 1 * g⁻¹ * y = g * (suzInv 1 * (g⁻¹ * y * g)) * g⁻¹ := by group
       _ = g * (g⁻¹ * y * g * suzInv 1) * g⁻¹ := by rw [hc]
       _ = y * (g * suzInv 1 * g⁻¹) := by group
-  rcases CFSG.LocalAnalysis.GorensteinLyons.eq_one_or_eq_of_mem_zpowers_of_orderOf_eq_two
+  rcases ProperTwoGeneratedCore.involution_zpowers_elements
     coord_qVec.orderOf_t hz with h | h
   · refine absurd ?_ (suzInv_ne_one (i := 1) (by norm_num))
     calc suzInv 1 = g⁻¹ * (g * suzInv 1 * g⁻¹) * g := by group
@@ -69,21 +68,6 @@ private theorem kappa_rho1_dP (d' : ↥(invE 1)) (hd : (d' : Equiv.Perm (Fin 178
       coord_qVec.psi_eq hlt ha]
   rw [kappa_apply, h1, bitEquiv_symm_bitVec hlt]
   exact hrepD v
-
-private theorem kappa_rho1_mem_closure (c : ↥(invE 1)) :
-    kappa (rho1 c) ∈ Subgroup.closure (Set.range fun j : Fin 10 => tabP matTabs[(j : ℕ)]!) := by
-  set S₀ : Set (Equiv.Perm (Fin 1782)) := {g | g ∈ (invInnerChain 1).original.toList} with hS₀
-  have htop : Subgroup.closure (((↑) : ↥(invE 1) → Equiv.Perm (Fin 1782)) ⁻¹' S₀) = ⊤ :=
-    Subgroup.closure_closure_coe_preimage
-  have hle : rho1.range.map kappa ≤
-      Subgroup.closure (Set.range fun j : Fin 10 => tabP matTabs[(j : ℕ)]!) := by
-    rw [MonoidHom.range_eq_map, ← htop, Subgroup.map_map, MonoidHom.map_closure,
-      Subgroup.closure_le]
-    rintro _ ⟨g, hg, rfl⟩
-    obtain ⟨k, hk, hrep⟩ := gen_rep hg
-    exact Subgroup.subset_closure ⟨⟨k, hk⟩,
-      CFSG.RankThree.Native.permOfArr_eq_of_rep (tabRep_gen hk g hrep).2⟩
-  exact hle ⟨rho1 c, ⟨c, rfl⟩, rfl⟩
 
 private theorem pow_48_eq_one {h : Equiv.Perm (Fin 1782)} (hh : h ∈ invE 1)
     (hd : Commute h dP) : h ^ 48 = 1 := by
@@ -262,7 +246,7 @@ private theorem isExtraspecial_R0 (h0 : ∃ v < 64, v ≠ 0 ∧ (mat64 (sD ()))[
 theorem row_K (x : ↥suzM) (hx : (x : Equiv.Perm (Fin 1782)) = dP) :
     rowKOf Row.suz.prime x (Q1.subgroupOf suzM) = ⊥ := by
   refine glaPLayer_eq_bot_of_commute fun g hg => ⟨?_, ?_⟩
-  · have hgx := CFSG.HardMathSupport.Solomon.Coordinator.i183_glaPLayer_le Row.suz.prime
+  · have hgx := HardMathSupport.Solomon.LocalBalance.Lemma210Ns.K1a_layer_le Row.suz.prime
       (Subgroup.centralizer ({x} : Set ↥suzM)) (Subgroup.mem_inf.1 hg).1
     rw [← hx]
     exact congrArg Subtype.val (Subgroup.mem_centralizer_singleton_iff.1 hgx)
@@ -274,13 +258,13 @@ theorem row_hK (x : ↥suzM) (hx : (x : Equiv.Perm (Fin 1782)) = dP) :
 
 theorem row_hR0 (x : ↥suzM) (hx : (x : Equiv.Perm (Fin 1782)) = dP) :
     Nat.card (rowR0Of x (Q1.subgroupOf suzM)) = 2 ^ Row.suz.r0exp := by
-  rw [Nat.card_congr (r0Equiv x hx).toEquiv, card_R0, r0_card]
+  rw [Nat.card_congr (r0Equiv x hx).toEquiv, card_R0, CFSG.Sporadic.SuzI301.SpecAux.r0_card]
   rfl
 
 theorem row_hR0t (x : ↥suzM) (hx : (x : Equiv.Perm (Fin 1782)) = dP) :
     IsExtraSpec2 (rowR0Of x (Q1.subgroupOf suzM)) := by
-  obtain ⟨h2, hc, hf, hz⟩ := CFSG.Monster.Existence.IsExtraspecialPGroup.of_mulEquiv
-    (r0Equiv x hx).symm (isExtraspecial_R0 (exists_fixed r0_card))
+  obtain ⟨h2, hc, hf, hz⟩ := RankThree.PartOne.FixedRank36.isExtraspecialPGroup_of_equiv
+    (r0Equiv x hx).symm (isExtraspecial_R0 (exists_fixed CFSG.Sporadic.SuzI301.SpecAux.r0_card))
   exact ⟨h2, hc.trans hf.symm, hf, hz⟩
 
 theorem row_hK6 (x : ↥suzM) (hx : (x : Equiv.Perm (Fin 1782)) = dP) :

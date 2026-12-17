@@ -11,21 +11,6 @@ open CFSG.Open CFSG.Quasithin CFSG.QuasithinUnique CFSG.Quasithin.H13.F431
 
 variable {Y : Type} [Group Y]
 
-theorem conj_mem_autStab {P : Subgroup Y} {p : Y} (hp : p ∈ P) :
-    (MulAut.conj p : MulAut Y) ∈ autStab P := fun x => by
-  rw [MulAut.conj_apply]
-  constructor
-  · intro hx
-    exact P.mul_mem (P.mul_mem hp hx) (P.inv_mem hp)
-  · intro hx
-    have := P.mul_mem (P.mul_mem (P.inv_mem hp) hx) hp
-    simpa [mul_assoc] using this
-
-theorem map_conj_le_N1 (A : LieAmalgamExt Y) :
-    A.P1.map (MulAut.conj : Y →* MulAut Y) ≤ A.N1 := by
-  rintro _ ⟨p, hp, rfl⟩
-  exact ⟨A.inn_le ⟨p, rfl⟩, conj_mem_autStab hp⟩
-
 theorem perfectCore_map_inj {Y' : Type} [Group Y'] (Φ : Y →* Y') (hΦ : Function.Injective Φ)
     (X : Subgroup Y) : perfectCore (X.map Φ) = (perfectCore X).map Φ := by
   unfold perfectCore
@@ -124,7 +109,7 @@ theorem lieAut_of_borelAutData [Finite Y] {U H : Subgroup Y} {F : Subgroup (MulA
         group
       rw [hae, hconjσ]
       exact ⟨σ⁻¹ g, (D.F_B σ⁻¹ (F.inv_mem hσ) g).mpr hg, rfl⟩
-  have hW : Group.IsSolvable ↥(inn ⊔ F) := A3.isSolvable_sup_of_le_normalizer hFn
+  have hW : Group.IsSolvable ↥(inn ⊔ F) := B1Red.isSolvable_sup_of_isSolvable_of_le_normalizer hFn
   have hle : A.N1 ⊓ A.N2 ≤ inn ⊔ F := by
     intro β hβ
     obtain ⟨g, hg, σ, hσ, rfl⟩ := hnf β hβ
@@ -144,8 +129,8 @@ theorem lieAut_of_borelAutData [Finite Y] {U H : Subgroup Y} {F : Subgroup (MulA
     intro h hh
     have hhB : h ∈ Subgroup.normalizer (U : Set Y) := D.H_le hh
     have hc : (MulAut.conj h : MulAut Y) ∈ A.N1 ⊓ A.N2 :=
-      ⟨⟨A.inn_le ⟨h, rfl⟩, conj_mem_autStab (hBP1 hhB)⟩,
-        ⟨A.inn_le ⟨h, rfl⟩, conj_mem_autStab (hBP2 hhB)⟩⟩
+      ⟨⟨A.inn_le ⟨h, rfl⟩, D4Hex.conj_mem_autStab (hBP1 hhB)⟩,
+        ⟨A.inn_le ⟨h, rfl⟩, D4Hex.conj_mem_autStab (hBP2 hhB)⟩⟩
     have hγ : MulAut.conj h * β * (MulAut.conj h)⁻¹ * β⁻¹ ∈ pCoreOf 2 (A.N1 ⊓ A.N2) := by
       have := (Subgroup.mem_normalizer_iff.mp (hRn hc) β).mp hβR
       exact Subgroup.mul_mem _ this (Subgroup.inv_mem _ hβR)
@@ -188,6 +173,25 @@ theorem lieAut_of_borelAutData [Finite Y] {U H : Subgroup Y} {F : Subgroup (MulA
   have hmem : β ∈ (perfectCore A.P1).map (MulAut.conj : Y →* MulAut Y) :=
     ⟨g, hUP hgU, hβσ.symm⟩
   rw [← perfectCore_map_inj (MulAut.conj : Y →* MulAut Y) hinj A.P1] at hmem
-  exact perfectCore_mono (map_conj_le_N1 A) hmem
+  exact perfectCore_mono (F431.map_conj_le_N1 A) hmem
 
 end CFSG.Quasithin.H13.Sec53F.BA
+
+end
+
+namespace CFSG.Quasithin.H13.Sec53F.ReeF4
+open CFSG.Quasithin
+open CFSG.Quasithin.H13.Sec53F.BA
+set_option linter.unusedSectionVars false
+
+public theorem mem_perfectCore_subgroupOf {G : Type} [Group G] {Γ P : Subgroup G} (hP : P ≤ Γ)
+    (x : ↥Γ) : x ∈ perfectCore (P.subgroupOf Γ) ↔ (x : G) ∈ perfectCore P := by
+  have h := perfectCore_map_inj Γ.subtype Γ.subtype_injective (P.subgroupOf Γ)
+  rw [Subgroup.map_subgroupOf_eq_of_le hP] at h
+  rw [h]
+  constructor
+  · exact fun hx => ⟨x, hx, rfl⟩
+  · rintro ⟨y, hy, hyx⟩
+    rwa [Subtype.ext hyx] at hy
+
+end CFSG.Quasithin.H13.Sec53F.ReeF4

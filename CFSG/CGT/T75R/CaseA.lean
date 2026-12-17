@@ -108,7 +108,7 @@ theorem Nbr.caseA_data (hV : Nbr T L S V) (hX : XData T L Tx x) {t : G} (ht : t 
         _ = (t⁻¹ * l₀) * x := by rw [← hc]
         _ = t⁻¹ * (l₀ * x) := by group
     exact mul_left_cancel this
-  obtain ⟨t₀, ht₀T, ht₀M⟩ := IsConcreteLE.not_le_iff_exists.1 hV.sec3.not_le_cfgM
+  obtain ⟨t₀, ht₀T, ht₀M⟩ := not_le_iff_exists_mem_notMem.1 hV.sec3.not_le_cfgM
   obtain ⟨e, he, hee⟩ :=
     hV.sec3.exists_mem_normIn₁_conj_eq ht₀T ht₀M (hV.hL ▸ hl₀ : l₀ ∈ normIn T V)
   have hye : y * e ≠ e * y := by

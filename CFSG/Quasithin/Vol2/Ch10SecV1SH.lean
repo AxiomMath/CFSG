@@ -87,8 +87,8 @@ theorem exists_B {σ : K →+* K} {T : (Fin 3 → K) → (Fin 3 → K)}
     show T x = T (sv (σ.comp σ) (sv σ x))
     rw [hsv]
   have hMN : M * M.map σ * (M.map σ).map σ = N := by
-    refine Matrix.toLin'.injective (LinearMap.ext fun x => ?_)
-    rw [Matrix.toLin'_apply, Matrix.toLin'_apply, ← cube_eq hσ3, ← hT, ← hT, ← hT, hT3]
+    refine Matrix.mulVecLin_injective (LinearMap.ext fun x => ?_)
+    rw [Matrix.mulVecLin_apply, Matrix.mulVecLin_apply, ← cube_eq hσ3, ← hT, ← hT, ← hT, hT3]
   have hdet : M.det * σ M.det * σ (σ M.det) = 1 := by
     have e1 : (M.map σ).det = σ M.det := (RingHom.map_det σ M).symm
     have e2 : ((M.map σ).map σ).det = σ (σ M.det) := by

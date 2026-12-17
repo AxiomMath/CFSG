@@ -4,20 +4,15 @@ public import Certificates.Data.Kernel.SporCov.BaseFix
 public import CFSG.Certificates.Kernel.SporCov.BaseKit
 public import Mathlib.RingTheory.WittVector.IsPoly
 public import Mathlib.Tactic.ReduceModChar
+import CFSG.Init.Prelude
+import CFSG.Mathlib.Algebra.BigOperators.Group.Finset.Defs
+import CFSG.Shared.Mathlib.Algebra.BigOperators.Group.Finset.Basic
 
 public section
 
 namespace CFSG.KD.SporCov
 
 open CFSG.KC.SporCov CFSG.KC.Loop CFSG.Sporadic.Th
-
-theorem natRec_add_sumF (F : ℕ → ℕ) : ∀ k,
-    Nat.rec (motive := fun _ => ℕ) 0 (fun l ih2 => Nat.add (F l) ih2) k =
-      ∑ l ∈ Finset.range k, F l
-  | 0 => by simp
-  | k + 1 => by
-    change F k + Nat.rec (motive := fun _ => ℕ) 0 (fun l ih2 => Nat.add (F l) ih2) k = _
-    rw [natRec_add_sumF F k, Finset.sum_range_succ, Nat.add_comm]
 
 theorem sumBelow_sumF (m : ℕ) (f : ℕ → ℕ) : ∀ hi, sumBelow m hi f =
     ∑ i ∈ Finset.range (64 * hi), Bool.rec (motive := fun _ => ℕ) 0 (f i) (Nat.blt i m)
@@ -29,7 +24,7 @@ theorem sumBelow_sumF (m : ℕ) (f : ℕ → ℕ) : ∀ hi, sumBelow m hi f =
     have e2 : ∀ l, Nat.add (Nat.shiftLeft hi 6) l = 64 * hi + l := fun l => by
       change hi <<< 6 + l = _
       rw [Nat.shiftLeft_eq, Nat.mul_comm]
-    rw [e, natRec_add_sumF, sumBelow_sumF m f hi, Nat.mul_succ, Finset.sum_range_add]
+    rw [e, KC.Mols4.rec_sum, sumBelow_sumF m f hi, Nat.mul_succ, Finset.sum_range_add]
     simp only [e2]
     exact Nat.add_comm _ _
 
@@ -56,31 +51,14 @@ theorem sumBelow_specF {m hi : ℕ} (f : ℕ → ℕ) (hm : m ≤ 64 * hi) :
     exact Finset.mem_range.1 hi
   rw [hb]
 
-theorem natRec_bAnd (F : ℕ → Bool) : ∀ k,
-    Nat.rec (motive := fun _ => Bool) true
-      (fun l ih => Bool.rec (motive := fun _ => Bool) false ih (F l)) k = true →
-    ∀ l < k, F l = true
-  | 0, _, l, hl => absurd hl (Nat.not_lt_zero l)
-  | k + 1, h, l, hl => by
-    change Bool.rec (motive := fun _ => Bool) false
-      (Nat.rec (motive := fun _ => Bool) true
-        (fun l ih => Bool.rec (motive := fun _ => Bool) false ih (F l)) k) (F k) = true at h
-    cases hF : F k
-    · rw [hF] at h
-      exact absurd h Bool.false_ne_true
-    · rw [hF] at h
-      rcases Nat.lt_succ_iff_lt_or_eq.1 hl with hl | rfl
-      · exact natRec_bAnd F k h l hl
-      · exact hF
-
 theorem allBelow_specF {m hi : ℕ} {f : ℕ → Bool} (h : allBelow m hi f = true)
     (hm : m ≤ 64 * hi) : ∀ i < m, f i = true := by
   intro i him
-  have h1 := natRec_bAnd (fun h => Nat.rec (motive := fun _ => Bool) true (fun l ih2 =>
+  have h1 := recAnd (fun h => Nat.rec (motive := fun _ => Bool) true (fun l ih2 =>
       Bool.rec (motive := fun _ => Bool) false ih2
         ((fun i => Bool.rec (motive := fun _ => Bool) true (f i) (Nat.blt i m))
           (Nat.add (Nat.shiftLeft h 6) l))) 64) hi h (i / 64) (by omega)
-  have h2 := natRec_bAnd (fun l => (fun i => Bool.rec (motive := fun _ => Bool) true (f i)
+  have h2 := recAnd (fun l => (fun i => Bool.rec (motive := fun _ => Bool) true (f i)
       (Nat.blt i m)) (Nat.add (Nat.shiftLeft (i / 64) 6) l)) 64 h1 (i % 64)
     (Nat.mod_lt _ (by norm_num))
   have e : Nat.add (Nat.shiftLeft (i / 64) 6) (i % 64) = i := by

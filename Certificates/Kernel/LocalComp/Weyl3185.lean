@@ -50,13 +50,10 @@ theorem kGen1 : allN 8 (fun j => strictB (genP NSP NIP j) fun g => allN 120 fun 
     Nat.beq (pg 9 511 (Om1.S j) i) (pg 9 511 g i)) = true := by
   quickRfl
 
-theorem genArrs_eq :
-    OmegaEight.genArrs = genArrsPG OmegaEight.qNat OmegaEight.bNat OmegaEight.rootPairs := rfl
-
 theorem copy0_gen {j : Nat} (hj : j < 8) :
     OmegaEight.copy0Arr OmegaEight.genArrs[j]! = unpack 120 9 (Om1.S j) := by
   obtain ⟨hs, he⟩ := genP_sound formP kNsP rootPairs_bind
-  rw [genArrs_eq, he j (by omega)]
+  rw [CertificateChecks.KernelO8.genArrsP_eq, he j (by omega)]
   apply Array.ext
   · simp [OmegaEight.copy0Arr, unpack]
   · intro i h1 h2
@@ -64,14 +61,14 @@ theorem copy0_gen {j : Nat} (hj : j < 8) :
     simp only [OmegaEight.copy0Arr, unpack, Array.getElem_ofFn]
     rw [getElem!_pos _ i (by simp; omega), Array.getElem_ofFn]
     have hj' := allN_spec kGen1 j hj
-    rw [strictB_eq'] at hj'
+    rw [CFSG.KC.C690.gcSB] at hj'
     exact (Nat.eq_of_beq_eq_true (allN_spec hj' i hi)).symm
 
 theorem genOm1 : ((OmegaEight.genArrs.extract 0 8).map OmegaEight.copy0Arr).size = 8 ∧
     ∀ j < 8, ((OmegaEight.genArrs.extract 0 8).map OmegaEight.copy0Arr)[j]! =
       unpack 120 9 (Om1.S j) := by
   obtain ⟨hs, -⟩ := genP_sound formP kNsP rootPairs_bind
-  rw [← genArrs_eq] at hs
+  rw [← CertificateChecks.KernelO8.genArrsP_eq] at hs
   refine ⟨by simp [hs], fun j hj => ?_⟩
   rw [getElem!_pos _ j (by simp [hs]; omega), ← copy0_gen hj, getElem!_pos _ j (by omega)]
   simp

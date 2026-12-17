@@ -74,8 +74,8 @@ theorem cent_le_B₀ : ∀ x ∈ (Hbar T).map (psi hc).toMonoidHom,
   have hFg : F g = psi hc (AltStdBal.normAct T ⟨k * g, hhN⟩) := by
     rw [hkg]
     rfl
-  have hdg : GL62.dg P ∈ GL62.B₀ := mem_sup_left ⟨P, rfl⟩
-  have hz0 : GL62.z₀ ∈ GL62.B₀ := mem_sup_right (mem_zpowers _)
+  have hdg : GL62.dg P ∈ GL62.B₀ := Subgroup.mem_sup_left ⟨P, rfl⟩
+  have hz0 : GL62.z₀ ∈ GL62.B₀ := Subgroup.mem_sup_right (mem_zpowers _)
   cases ε with
   | false =>
     have h5 : psi hc (AltStdBal.normAct T ⟨k * g, hhN⟩) = GL62.dg P :=

@@ -3,6 +3,7 @@ module
 public import CFSG.ClassicalInvolution.Q3.TL3TwistStep
 public import CFSG.ClassicalInvolution.Q3.TL3EndB3
 public import CFSG.ClassicalInvolution.Q3.TL3TopRestrict
+import CFSG.Shared.LocalAnalysis.ComponentClassification.GeneralizedFitting
 
 public section
 
@@ -12,32 +13,6 @@ namespace CFSG.ClassicalInvolution.Q3
 
 open CFSG CFSG.Open CFSG.ClassicalInvolution CFSG.ClassicalInvolution.Generic
 open CFSG.ClassicalInvolution.Disconnected.AschTight
-
-theorem isSimpleGroup_of_quasisimple_of_center_eq_bot {K : Type} [Group K]
-    (hK : CFSG.Open.IsQuasisimple K) (hZ : Subgroup.center K = ⊥) :
-    IsSimpleGroup K ∧ ∃ a b : K, a * b ≠ b * a := by
-  have hs : IsSimpleGroup (K ⧸ Subgroup.center K) := hK.2
-  let e : K ⧸ Subgroup.center K ≃* K :=
-    (QuotientGroup.quotientMulEquivOfEq hZ).trans QuotientGroup.quotientBot
-  have hK' : IsSimpleGroup K := e.symm.isSimpleGroup
-  refine ⟨hK', ?_⟩
-  by_contra hab
-  push Not at hab
-  have hcomm : commutator K = ⊥ := by
-    rw [_root_.commutator_def, Subgroup.commutator_eq_bot_iff_le_centralizer]
-    intro x _
-    rw [Subgroup.mem_centralizer_iff]
-    intro y _
-    exact hab y x
-  obtain ⟨x, y, hxy⟩ := exists_pair_ne K
-  have h1 : ∀ z : K, z = 1 := by
-    intro z
-    have : z ∈ commutator K := by
-      rw [hK.1]
-      exact Subgroup.mem_top z
-    rw [hcomm, Subgroup.mem_bot] at this
-    exact this
-  exact hxy ((h1 x).trans (h1 y).symm)
 
 theorem exists_central_involution_of_center_ne_bot {Y : Type} [Group Y] [Finite Y]
     (hO : classicalInvolutionOddCore Y = ⊥) (hZ : Subgroup.center Y ≠ ⊥) :
@@ -66,7 +41,7 @@ theorem TightDatum.center_genFittingFStar_le {Y : Type} [Group Y] [Finite Y] {R 
     (Subgroup.center ↥(genFittingFStar Y)).map (genFittingFStar Y).subtype ≤
       Subgroup.center Y := by
   set F : Subgroup Y := genFittingFStar Y with hF
-  have hFn : F.Normal := genFittingFStar_normal Y
+  have hFn : F.Normal := Quasithin.G11.SzG11S.B5b.fstar_normal Y
   set Z : Subgroup Y := (Subgroup.center ↥F).map F.subtype with hZ
   have hZn : Z.Normal := by
     refine ⟨fun z hz y => ?_⟩
@@ -117,7 +92,7 @@ theorem tightStep_of_parts₄ (htw : ∀ n, TightTwistAllTwin n) (h1 : TightSmal
       rw [hZ, le_bot_iff,
         Subgroup.map_eq_bot_iff_of_injective _ (Subgroup.subtype_injective _)] at h
       exact h
-    obtain ⟨hs, hnab⟩ := isSimpleGroup_of_quasisimple_of_center_eq_bot hQ hZF
+    obtain ⟨hs, hnab⟩ := LocalAnalysis.UniquenessCase.UC22.uc22p22th_simple hQ hZF
     exact Or.inr (h3 n hA hb Y hn R S t hd hc hE2 hQ hsmall
       (h2 n hA hb Y hn hnab R S t hd hc hE2 hsmall))
   · obtain ⟨c, hcZ, hc2⟩ := exists_central_involution_of_center_ne_bot hc.2.2 hZ
@@ -148,7 +123,7 @@ theorem tightTopRestrictS :
             ∃ (z : G) (J : Subgroup G), IsClassicalMember3 J z) := by
   intro G _ _ _ hnab hlarge R S t hd hq8
   obtain ⟨hC, hO⟩ := centralizer_fstar_eq_bot_and_oddCore_eq_bot hnab
-  have : (genFittingFStar G).Normal := genFittingFStar_normal G
+  have : (genFittingFStar G).Normal := Quasithin.G11.SzG11S.B5b.fstar_normal G
   have ht2 : IsPGroup 2 (Subgroup.zpowers t) :=
     IsPGroup.of_card (n := 1) (by rw [Nat.card_zpowers, hd.order]; norm_num)
   have htK : t ∈ tightCore R := Subgroup.subset_closure ⟨hd.mem_right, ht2⟩

@@ -17,14 +17,6 @@ namespace S153E61D
 theorem sl2_transitive : ∀ u v : Fin 2 → ZMod 2, u ≠ 0 → v ≠ 0 → ∃ A : SL(2, ZMod 2), A • u = v := by
   decide +kernel
 
-theorem perm3_commuting_involutions : ∀ x y : Equiv.Perm (Fin 3), x * x = 1 → y * y = 1 →
-    x * y = y * x → x = 1 ∨ y = 1 ∨ x = y := by
-  decide
-
-theorem perm3_invert : ∀ a b : Equiv.Perm (Fin 3), a * a = 1 → a ≠ 1 → b ^ 3 = 1 → b ≠ 1 →
-    a * b * a⁻¹ * b = 1 := by
-  decide
-
 set_option synthInstance.maxSize 2048 in
 theorem finite_check_E8 : ∀ a : Matrix (Fin 3) (Fin 3) (ZMod 2), a * a = 1 → a ≠ 1 →
     ∀ b : Matrix (Fin 3) (Fin 3) (ZMod 2), b * b = 1 → b ≠ 1 → a ≠ b → a * b = b * a →

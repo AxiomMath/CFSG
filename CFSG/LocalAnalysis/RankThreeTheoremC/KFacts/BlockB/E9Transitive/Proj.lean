@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.McLaughlin.WeakBlockModuleData.E9Q
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -10,52 +11,17 @@ open CFSG.LocalAnalysis.RankThreeTheoremC CFSG.AGLEmbeddingD2.McLaughlin.WeakBlo
 
 variable {Q : Type*} [Group Q]
 
-theorem le_normalizer_centralizer (Lb : Subgroup Q) :
-    Lb ≤ Subgroup.normalizer (Subgroup.centralizer (Lb : Set Q) : Set Q) := by
-  intro l hl
-  rw [Subgroup.mem_normalizer_iff]
-  intro c
-  constructor
-  · intro hc
-    have e : l * c * l⁻¹ = c := by
-      rw [Subgroup.mem_centralizer_iff.mp hc l hl, mul_inv_cancel_right]
-    rwa [e]
-  · intro hc
-    have h1 := Subgroup.mem_centralizer_iff.mp hc l hl
-    have h2 : l * (l * c * l⁻¹) = l * c := by
-      rw [h1]
-      group
-    rwa [mul_left_cancel h2] at hc
-
 theorem exists_mul_of_mem_sup_centralizer {Lb : Subgroup Q} {x : Q}
     (hx : x ∈ Lb ⊔ Subgroup.centralizer (Lb : Set Q)) :
     ∃ l ∈ Lb, ∃ c ∈ Subgroup.centralizer (Lb : Set Q), l * c = x := by
   have hx' : x ∈ ((Lb ⊔ Subgroup.centralizer (Lb : Set Q) : Subgroup Q) : Set Q) := hx
-  rw [Subgroup.coe_mul_of_left_le_normalizer_right _ _ (le_normalizer_centralizer Lb)] at hx'
+  rw [Subgroup.coe_mul_of_left_le_normalizer_right _ _ (le_normalizer_centralizer_self Lb)] at hx'
   obtain ⟨l, hl, c, hc, h⟩ := Set.mem_mul.mp hx'
   exact ⟨l, hl, c, hc, h⟩
 
 theorem mem_center_of_mem_centralizer {Lb : Subgroup Q} (z : ↥Lb)
     (hz : (z : Q) ∈ Subgroup.centralizer (Lb : Set Q)) : z ∈ Subgroup.center ↥Lb :=
   Subgroup.mem_center_iff.mpr fun g => Subtype.ext (Subgroup.mem_centralizer_iff.mp hz g g.2)
-
-theorem mem_centralizer_of_mem_center {Lb : Subgroup Q} {z : ↥Lb}
-    (hz : z ∈ Subgroup.center ↥Lb) : (z : Q) ∈ Subgroup.centralizer (Lb : Set Q) :=
-  Subgroup.mem_centralizer_iff.mpr fun h hh =>
-    congrArg Subtype.val (Subgroup.mem_center_iff.mp hz ⟨h, hh⟩)
-
-theorem conj_mem_centralizer {Lb : Subgroup Q} {n c : Q}
-    (hn : n ∈ Subgroup.normalizer (Lb : Set Q)) (hc : c ∈ Subgroup.centralizer (Lb : Set Q)) :
-    n * c * n⁻¹ ∈ Subgroup.centralizer (Lb : Set Q) := by
-  rw [Subgroup.mem_centralizer_iff]
-  intro h hh
-  have hh' : n⁻¹ * h * n ∈ Lb := by
-    have := (Subgroup.mem_normalizer_iff.mp (Subgroup.inv_mem _ hn) h).mp hh
-    simpa using this
-  have hcomm := Subgroup.mem_centralizer_iff.mp hc _ hh'
-  calc h * (n * c * n⁻¹) = n * ((n⁻¹ * h * n) * c) * n⁻¹ := by group
-    _ = n * (c * (n⁻¹ * h * n)) * n⁻¹ := by rw [hcomm]
-    _ = n * c * n⁻¹ * h := by group
 
 theorem mk_eq_of_mul_eq {Lb : Subgroup Q} {l₁ l₂ c₁ c₂ : Q} (hl₁ : l₁ ∈ Lb) (hl₂ : l₂ ∈ Lb)
     (hc₁ : c₁ ∈ Subgroup.centralizer (Lb : Set Q))
@@ -115,7 +81,7 @@ theorem projHom_injective (hEL : E ≤ Lb ⊔ Subgroup.centralizer (Lb : Set Q))
   obtain ⟨l, hl, c, hc, h⟩ := exists_mul_of_mem_sup_centralizer (hEL e.2)
   have h1 : projHom hEL e = QuotientGroup.mk (⟨l, hl⟩ : ↥Lb) := projFun_eq hEL e hl hc h
   rw [he, eq_comm, QuotientGroup.eq_one_iff] at h1
-  have hlC : l ∈ Subgroup.centralizer (Lb : Set Q) := mem_centralizer_of_mem_center h1
+  have hlC : l ∈ Subgroup.centralizer (Lb : Set Q) := Goldschmidt.coe_mem_centralizer_of_mem_center h1
   have heC : (e : Q) ∈ Subgroup.centralizer (Lb : Set Q) := by
     rw [← h]
     exact Subgroup.mul_mem _ hlC hc
@@ -206,7 +172,7 @@ theorem not_transitive_of_separated_proj {P N : Subgroup Q} (_hPL : P ≤ Lb)
   have he₂ : (e₂ : ↥Lb ⧸ Subgroup.center ↥Lb) = ρ (conjOnNormalizer Lb n hnLb ⟨l, hl⟩) := by
     rw [← ha₂, projHom_apply]
     refine projFun_eq hEL a₂ (conjOnNormalizer Lb n hnLb ⟨l, hl⟩).2
-      (conj_mem_centralizer hnLb hc) ?_
+      (conj_mem_centralizer_of_mem_normalizer hnLb hc) ?_
     rw [← hn12, ← h]
     show n * l * n⁻¹ * (n * c * n⁻¹) = n * (l * c) * n⁻¹
     group

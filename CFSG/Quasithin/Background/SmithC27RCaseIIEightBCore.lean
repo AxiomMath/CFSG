@@ -6,6 +6,7 @@ public import CFSG.Alternating.Multipliers.OddKernel
 public import CFSG.Quasithin.Background.SmithC27Perm
 public import CFSG.Quasithin.Background.A3StructureBasic
 public import CFSG.Quasithin.Background.SmithC27RCaseIIRad
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -82,7 +83,7 @@ omit [Finite G] in
 theorem phiB8_eq_one_iff (x : ↥(K ⊔ R)) :
     C.phiB8 hXV x = 1 ↔ (x : G) ∈ Subgroup.centralizer (V : Set G) := by
   rw [phiB8_apply, map_eq_one_iff _ C.ι.injective]
-  have h := conjAct_eq_one_iff' (V := V) ⟨x, hXV x.2⟩
+  have h := a6br_conjAct_eq_one_iff (U := V) ⟨x, hXV x.2⟩
   constructor
   · intro h1
     exact h.1 (congrArg Subtype.val h1)
@@ -103,7 +104,7 @@ theorem mem_of_phiB8_mem_bar {Y : Subgroup G} (hYX : Y ≤ K ⊔ R)
   obtain ⟨g, hgY, hgx⟩ := mem_autOn_iff'.1 hx
   have hc : ((g⁻¹ * ⟨x, hXV x.2⟩ : ↥(Subgroup.normalizer (V : Set G))) : G) ∈
       Subgroup.centralizer (V : Set G) := by
-    rw [← conjAct_eq_one_iff', map_mul, map_inv, hgx]
+    rw [← a6br_conjAct_eq_one_iff, map_mul, map_inv, hgx]
     exact inv_mul_cancel _
   have hmem : (g : G)⁻¹ * x ∈ Y :=
     hC ⟨(K ⊔ R).mul_mem ((K ⊔ R).inv_mem (hYX hgY)) x.2, hc⟩
@@ -171,7 +172,7 @@ private theorem pCore_le_ker_alphaB8 (hs : StarHyp R K V) :
   apply Subtype.ext
   rw [coe_alphaB8]
   exact (C.phiB8_eq_one_iff _ _).2
-    (hs.pCore_K_le_centralizer ((mem_pCore_iff_mem_pCoreOf k).1 hk))
+    (hs.pCore_K_le_centralizer ((szN4_mem_pCore_iff k).1 hk))
 
 private theorem ker_lift_alphaB8 (hs : StarHyp R K V) :
     (QuotientGroup.lift (CFSG.pCore 2 ↥K) (C.alphaB8 hs) (C.pCore_le_ker_alphaB8 hs)).ker = ⊥ := by
@@ -331,7 +332,7 @@ theorem exists_t_B8 (hs : StarHyp R K V) (C : CaseIICtx R K V 8)
     exact autOn_R_eq_B8 C hR
   · have hg : (⟨(g : G), g.2⟩ : ↥(Subgroup.normalizer (V : Set G))) = g := rfl
     rw [hg, hgτ, Subgroup.orderOf_coe, ← MulEquiv.orderOf_eq C.ι, MulEquiv.apply_symm_apply]
-    exact orderOf_swap_B8
+    exact orderOf_swap_zero_one
 
 theorem autOn_MK_eq_B8 (h : Hyp27 H R M K) (hs : StarHyp R K V) (C : CaseIICtx R K V 8)
     (hR : C.bar R = Subgroup.zpowers (swap 0 1)) :

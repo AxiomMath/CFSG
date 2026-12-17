@@ -31,7 +31,7 @@ theorem parityModel_holds : I141F.ParityModel := by
   have hQJ : GLAPPrimeCoreOf p J ≤ J := Subgroup.map_subtype_le _
   have hQn : ((GLAPPrimeCoreOf p J).subgroupOf J).Normal := inferInstance
   have hQp : Nat.Coprime p (Nat.card ↥(GLAPPrimeCoreOf p J)) :=
-    I142.coprime_card_glaPPrimeCoreOf p J
+    S9.basic_coprime_glaPPrimeCoreOf p J
   have hcard := card_zBar (hQJ.trans hJH) hO hQp
   rw [← hcard]
   have hPperf := zBar_perfect hJH hperf

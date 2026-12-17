@@ -98,7 +98,7 @@ theorem smaller_simple_recognition_produces_proper_subgroup_odd_core_control
     · intro h1
       exact htR ((QuotientGroup.eq_one_iff t).mp h1)
   have hcore := hcentral _ hord
-  rw [CFSG.Wreathed.weakClosure_oddCore_eq_pPrimeCore] at hcore
+  rw [ComponentClassification.BMCase.gmat_oddCore_eq_pPrimeCore_two] at hcore
   have hcore' := pPrimeCore_inf_centralizer_le_center L _ hcore
   exact CFSG.Semidihedral.Local.centralizer_odd_core_action_from_odd_index_subgroup 2 R
     (fun h2 => (Nat.not_even_iff_odd.mpr hRodd) (even_iff_two_dvd.mpr h2)) L hL2 t

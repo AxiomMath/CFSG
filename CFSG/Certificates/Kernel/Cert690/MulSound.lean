@@ -2,22 +2,13 @@ module
 
 public import Certificates.Data.Kernel.Cert690.Base
 public import CFSG.LargeExtraspecial.O62Code
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
 
 public section
 
 namespace CFSG.KC.C690
 
 open CFSG.LargeExtraspecial.O62
-
-theorem eq_of_testBit_lt' {n a b : ℕ} (ha : a < 2 ^ n) (hb : b < 2 ^ n)
-    (h : ∀ k < n, a.testBit k = b.testBit k) : a = b := by
-  apply Nat.eq_of_testBit_eq
-  intro k
-  by_cases hk : k < n
-  · exact h k hk
-  · have hle : 2 ^ n ≤ 2 ^ k := Nat.pow_le_pow_right (by norm_num) (not_lt.mp hk)
-    rw [Nat.testBit_lt_two_pow (lt_of_lt_of_le ha hle),
-      Nat.testBit_lt_two_pow (lt_of_lt_of_le hb hle)]
 
 theorem oneF_eq : oneF = Code.one := by decide
 
@@ -63,7 +54,7 @@ theorem testBit_bit01_lo (z k : ℕ) {i : ℕ} (hi : i < 6) :
 theorem land_rep6 (z : ℕ) : z &&& rep6 = Code.pack (bit01 z 0) (bit01 z 6) (bit01 z 12)
     (bit01 z 18) (bit01 z 24) (bit01 z 30) := by
   have h : ∀ k, bit01 z k < 64 := bit01_lt z
-  apply eq_of_testBit_lt' (n := 36)
+  apply eq_of_testBit_lt (n := 36)
   · exact lt_of_le_of_lt Nat.and_le_right (by unfold rep6; norm_num)
   · exact Code.pack_lt (h _) (h _) (h _) (h _) (h _) (h _)
   · intro n hn
@@ -130,7 +121,7 @@ theorem testBit_col (b j k : ℕ) (hk : k < 6) : (Code.col b j).testBit k = b.te
 
 theorem mulF_eq (a b : ℕ) : mulF a b = Code.mul a b := by
   have hl : ∀ k, mtF a b k < 2 ^ 36 := mtF_lt a b
-  apply eq_of_testBit_lt' (n := 36)
+  apply eq_of_testBit_lt (n := 36)
   · unfold mulF
     exact Nat.xor_lt_two_pow (Nat.xor_lt_two_pow (Nat.xor_lt_two_pow (hl _) (hl _))
       (Nat.xor_lt_two_pow (hl _) (hl _))) (Nat.xor_lt_two_pow (hl _) (hl _))

@@ -11,6 +11,8 @@ import CFSG.LocalAnalysis.AGLEmbedding.OneLieUnitaryZRank
 import CFSG.LocalAnalysis.AGLEmbedding.PhaseThreeBlockRank
 public import CFSG.LocalAnalysis.AGLEmbedding.ComponentRank
 public import CFSG.LocalAnalysis.AGLEmbedding.OneLieMSideDefsAux
+import CFSG.Mathlib.Data.Nat.Prime.Defs
+import CFSG.Shared.Mathlib.GroupTheory.PGroup_2
 
 public section
 
@@ -23,15 +25,6 @@ section Blocks
 
 variable {G : Type} [Group G] [Finite G] {p : ℕ} [Fact p.Prime] {n : ℕ} {P : Sylow p G}
   {M H R X Z Np : Subgroup G}
-
-theorem eq_three_or_five_le_of_prime {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) : p = 3 ∨ 5 ≤ p := by
-  have := hp.two_le
-  rcases Nat.lt_or_ge p 5 with h5 | h5
-  · interval_cases p
-    · exact absurd rfl hp2
-    · exact Or.inl rfl
-    · exact absurd hp (by decide)
-  · exact Or.inr h5
 
 theorem D1OneLieU3Data.card_barM_center (h : D1OneLieU3Data p n P M H R X Z Np) :
     Nat.card (barM M Z) = p ^ n := by
@@ -58,7 +51,7 @@ theorem D1OneLieU3Data.mem_normalizer_weakSBlock (hB3 : StmtBlockThree)
   have hB3' : ∀ L' : Subgroup G, IsWeakSBlock M (pCoreOf 2 H) L' →
       BlockHasThree M (pCoreOf 2 H) L' := fun L' hL' => hB3 h.ph3 hL'
   by_contra htL
-  rcases eq_three_or_five_le_of_prime hp h.ph3.ne_two with hp3 | hp5
+  rcases StandardType.tw3f_prime_three_or_five_le hp h.ph3.ne_two with hp3 | hp5
   swap
   · have hle := h.ph3.le_pRank_three_of_not_mem_normalizer' stmtComponentRank stmtBarPRankLift
       hB3' htK htr hL htL
@@ -169,7 +162,7 @@ theorem D1OneLieU3Data.le_normalizer_weakSBlock (hB3 : StmtBlockThree)
       BlockHasThree M (pCoreOf 2 H) L' := fun L' hL' => hB3 h.ph3 hL'
   have hXK : X ≤ H ⊓ M := h.le_R.trans h.ph3.le_inf
   have hZc : Z ≤ Subgroup.centralizer (X : Set G) := h.center_eq ▸ inf_le_right
-  rcases eq_three_or_five_le_of_prime hp h.ph3.ne_two with hp3 | hp5
+  rcases StandardType.tw3f_prime_three_or_five_le hp h.ph3.ne_two with hp3 | hp5
   · have htL := h.mem_normalizer_weakSBlock hB3 hr2n hrp htK htr htZ hL
     have htZn : t ∈ Subgroup.normalizer (Z : Set G) := by
       rw [Subgroup.mem_normalizer_iff_map_conj_eq] at htX ⊢

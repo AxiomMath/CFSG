@@ -4,6 +4,9 @@ public import CFSG.GroupTheory.QuasiDihedralFusion.SemidihedralModel
 public import CFSG.CharacterTheory.Semidihedral.InvolutionFusion
 public import CFSG.CharacterTheory.Semidihedral.Local.LocalNormalizerQuotients
 public import CFSG.GroupTheory.QuasiDihedralFusion.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -57,30 +60,6 @@ theorem ambientHom_mem_map_iff (S : Subgroup H) (f : SemidihedralGroup n ≃* S)
     (P : Subgroup (SemidihedralGroup n)) (x : SemidihedralGroup n) :
     FocalFusion.ambientHom n S f x ∈ P.map (FocalFusion.ambientHom n S f) ↔ x ∈ P :=
   Subgroup.mem_map_iff_mem (FocalFusion.ambientHom_injective n S f)
-
-theorem map_conj_one (P : Subgroup H) : P.map (MulAut.conj (1 : H)).toMonoidHom = P := by
-  ext x
-  constructor
-  · rintro ⟨y, hy, rfl⟩
-    simpa using hy
-  · intro hx
-    exact ⟨x, hx, by simp⟩
-
-theorem le_normalizer_zpowers {Q : Subgroup H} {y : H}
-    (h : ∀ q ∈ Q, q * y * q⁻¹ ∈ Subgroup.zpowers y) :
-    Q ≤ Subgroup.normalizer (Subgroup.zpowers y : Set H) := by
-  have hpow : ∀ q ∈ Q, ∀ x ∈ Subgroup.zpowers y, q * x * q⁻¹ ∈ Subgroup.zpowers y := by
-    intro q hq x hx
-    obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.mp hx
-    rw [← MulAut.conj_apply, map_zpow, MulAut.conj_apply]
-    exact Subgroup.zpow_mem _ (h q hq) k
-  intro q hq
-  rw [Subgroup.mem_normalizer_iff]
-  intro x
-  refine ⟨hpow q hq x, fun hx => ?_⟩
-  have h' := hpow q⁻¹ (Q.inv_mem hq) _ hx
-  have heq : q⁻¹ * (q * x * q⁻¹) * q⁻¹⁻¹ = x := by group
-  rwa [heq] at h'
 
 theorem quaternion_conj_mem_zpowers {Q : Subgroup H} (hQ : Nonempty (Q ≃* QuaternionGroup 2))
     {y : H} (hyQ : y ∈ Q) (hy : orderOf y = 4) (q : H) (hq : q ∈ Q) :
@@ -157,16 +136,16 @@ theorem exists_mem_normalizer_qdFour (hn : 4 ≤ n) (S : Sylow 2 H)
       _ = g * ι (s n) * g⁻¹ * (g * t * g⁻¹) := by group
   have hW2 : IsPGroup 2 (T.map (MulAut.conj g).toMonoidHom) :=
     (S.isPGroup.to_le (qdFour_le _ f)).map _
-  obtain ⟨c, hcC, hcW⟩ := exists_conj_le_sylow C S hSC _ hWC hW2
-  rw [map_conj_mul] at hcW
+  obtain ⟨c, hcC, hcW⟩ := Asc75.exists_conj_le_sylow C S hSC _ hWC hW2
+  rw [szz_map_conj_mul] at hcW
   have : IsKleinFour (T.map (MulAut.conj (c * g)).toMonoidHom) :=
     Local.isKleinFour_of_mulEquiv (T.equivMapOfInjective _ (MulAut.conj (c * g)).injective)
   obtain ⟨w, hwS, hw⟩ := exists_conj_eq_qdFour hn (S : Subgroup H) f _ hcW
   have hcz : c * ι (z n) * c⁻¹ = ι (z n) := by
     have h := Subgroup.mem_centralizer_singleton_iff.mp hcC
     rw [h, mul_assoc, mul_inv_cancel, mul_one]
-  refine ⟨w⁻¹ * (c * g), mem_normalizer_of_map_conj_eq ?_, ?_⟩
-  · rw [← map_conj_mul, hw, map_conj_mul, inv_mul_cancel, map_conj_one]
+  refine ⟨w⁻¹ * (c * g), mem_normalizer_of_map_conj_eq' ?_, ?_⟩
+  · rw [← szz_map_conj_mul, hw, szz_map_conj_mul, inv_mul_cancel, map_conj_one']
   · calc w⁻¹ * (c * g) * ι (s n) * (w⁻¹ * (c * g))⁻¹ =
           w⁻¹ * (c * (g * ι (s n) * g⁻¹) * c⁻¹) * w⁻¹⁻¹ := by group
       _ = w⁻¹ * ι (z n) * w⁻¹⁻¹ := by rw [hg, hcz]
@@ -287,13 +266,13 @@ theorem exists_mem_normalizer_qdQuaternion (hn : 4 ≤ n) (S : Sylow 2 H)
   let NV := Subgroup.normalizer (Subgroup.zpowers (ι (r n ^ (2 ^ (n - 3)))) : Set H)
   have hVnormal := zpowers_sdV_normal (n := n) hn
   have hSN : (S : Subgroup H) ≤ NV := by
-    apply le_normalizer_zpowers
+    apply Quasithin.G64.le_normalizer_zpowers
     intro x hx
     rw [← hVeq]
     exact conj_mem_map_ambientHom (S : Subgroup H) f _ hVnormal x hx _
       ⟨_, Subgroup.mem_zpowers _, rfl⟩
   have hWN : Q.map (MulAut.conj g).toMonoidHom ≤ NV := by
-    apply le_normalizer_zpowers
+    apply Quasithin.G64.le_normalizer_zpowers
     rintro _ ⟨q, hq, rfl⟩
     obtain ⟨k, hk⟩ := Subgroup.mem_zpowers_iff.mp
       (quaternion_conj_mem_zpowers hQ8 hyQ hy4 q hq)
@@ -307,14 +286,14 @@ theorem exists_mem_normalizer_qdQuaternion (hn : 4 ≤ n) (S : Sylow 2 H)
       _ = g * q * g⁻¹ * (g * ι (r n * s n) * g⁻¹) * (g * q * g⁻¹)⁻¹ := by group
   have hW2 : IsPGroup 2 (Q.map (MulAut.conj g).toMonoidHom) :=
     (S.isPGroup.to_le (qdQuaternion_le _ f)).map _
-  obtain ⟨c, hcN, hcW⟩ := exists_conj_le_sylow NV S hSN _ hWN hW2
-  rw [map_conj_mul] at hcW
+  obtain ⟨c, hcN, hcW⟩ := Asc75.exists_conj_le_sylow NV S hSN _ hWN hW2
+  rw [szz_map_conj_mul] at hcW
   obtain ⟨eQ⟩ := hQ8
   have hQ' : Nonempty (Q.map (MulAut.conj (c * g)).toMonoidHom ≃* QuaternionGroup 2) :=
     ⟨(Q.equivMapOfInjective _ (MulAut.conj (c * g)).injective).symm.trans eQ⟩
   obtain ⟨w, hwS, hw⟩ := exists_conj_eq_qdQuaternion hn (S : Subgroup H) f _ hcW hQ'
-  refine ⟨w⁻¹ * (c * g), mem_normalizer_of_map_conj_eq ?_, ?_⟩
-  · rw [← map_conj_mul, hw, map_conj_mul, inv_mul_cancel, map_conj_one]
+  refine ⟨w⁻¹ * (c * g), mem_normalizer_of_map_conj_eq' ?_, ?_⟩
+  · rw [← szz_map_conj_mul, hw, szz_map_conj_mul, inv_mul_cancel, map_conj_one']
   · have hcv : c * ι (r n ^ (2 ^ (n - 3))) * c⁻¹ ∈ V := by
       rw [hVeq]
       exact (Subgroup.mem_normalizer_iff.mp hcN _).mp (Subgroup.mem_zpowers _)
@@ -455,7 +434,7 @@ theorem involution_isConj_cases (hn : 4 ≤ n) (S : Sylow 2 H) (f : Semidihedral
   obtain ⟨y, hxy⟩ := InvolutionFusion.exists_ambient_conjugate_mem_sylow S x hp
   have hy := ambientHom_symm (S : Subgroup H) f y
   have ho : orderOf (f.symm y) = 2 := by
-    rw [← orderOf_ambientHom (S : Subgroup H) f, hy, ← conjugate_orderOf_eq hxy, hx]
+    rw [← orderOf_ambientHom (S : Subgroup H) f, hy, ← EvenSporadicStandard.HNRecog.Section3.orderOf_eq_of_isConj_five hxy, hx]
   rcases sd_involution_cases hn _ ho with h | h
   · left
     rw [← h, hy]
@@ -474,7 +453,7 @@ theorem orderFour_isConj_cases (hn : 4 ≤ n) (S : Sylow 2 H) (f : SemidihedralG
   obtain ⟨y, hxy⟩ := InvolutionFusion.exists_ambient_conjugate_mem_sylow S x hp
   have hy := ambientHom_symm (S : Subgroup H) f y
   have ho : orderOf (f.symm y) = 4 := by
-    rw [← orderOf_ambientHom (S : Subgroup H) f, hy, ← conjugate_orderOf_eq hxy, hx]
+    rw [← orderOf_ambientHom (S : Subgroup H) f, hy, ← EvenSporadicStandard.HNRecog.Section3.orderOf_eq_of_isConj_five hxy, hx]
   rcases sd_orderFour_cases hn _ ho with h | h
   · left
     have h' := (FocalFusion.ambientHom n (S : Subgroup H) f).map_isConj h

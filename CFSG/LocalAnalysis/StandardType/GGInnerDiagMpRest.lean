@@ -185,7 +185,7 @@ theorem lieModel_range_centerQuot {G : Type} [Group G] {t : StatedLieTag} {n f :
       intro l'
       obtain ⟨w, rfl⟩ := ψ.rangeRestrict_surjective l'
       rw [← map_mul, ← map_mul, Subgroup.mem_center_iff.mp hv w]
-  exact lieModel_of_mulEquiv' (CFSG.LieType.CurtisTits.centerQuotientEquivOfSurjective
+  exact LieModel.of_mulEquiv (CFSG.LieType.CurtisTits.centerQuotientEquivOfSurjective
     ψ.rangeRestrict ψ.rangeRestrict_surjective (by rw [MonoidHom.ker_rangeRestrict]; exact hker)
     hZ) hmodel
 

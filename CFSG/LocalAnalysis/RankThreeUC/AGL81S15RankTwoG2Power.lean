@@ -56,7 +56,7 @@ theorem exists_pow_conj_mul_inv_mem_of_fieldBorel {G Y : Type} [Group G] [Group 
     exact Subgroup.mem_comap.mpr hx.2
   have hmem : ((α ⟨x, hx.1⟩ * (⟨x, hx.1⟩ ^ k)⁻¹ : ↥Ls) : G) ∈ S ⊓ Ls :=
     Subgroup.mem_subgroupOf.mp (hk ⟨x, hx.1⟩ hb)
-  simpa [hαdef, Subgroup.normalizerMonoidHom_apply_apply_coe] using hmem
+  simpa [hαdef, Subgroup.normalizerMonoidHom_apply_apply_coe, -SubmonoidClass.mk_pow] using hmem
 
 theorem exists_pow_conj_mul_inv_mem_of_gn_component_G2
     {X : Type} [Group X] [Finite X] {T : Subgroup X} (hX : GNSetting X T)

@@ -2,6 +2,7 @@ module
 
 public import CFSG.CGT.Stroth77.Section47Cases
 public import CFSG.CGT.Stroth77.Section47CoreXH
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -35,7 +36,7 @@ theorem StrothFrame.IsD.false_of_t200_case_x {F : StrothFrame G} {D : Subgroup G
   have hfS : f ∈ (F.S : Subgroup G) := by
     rw [hSU]; exact Subgroup.mem_sup_right (Subgroup.mem_zpowers f)
   have hoc : orderOf (dD.c : G) = 2 ^ m := by rw [Stroth42.orderOf_c_coe]; rfl
-  obtain ⟨hz2, hz1⟩ := Stroth42.pow_mul_self_eq_one (by omega : 1 ≤ m) hoc
+  obtain ⟨hz2, hz1⟩ := pow_mul_self_eq_one (by omega : 1 ≤ m) hoc
   rw [← hz] at hz2 hz1
   have hza := h.not_isConj_of_omega hnc (dD.t200_h3 (by omega))
   have h3' : ∀ y ∈ D, y * y = 1 → y ≠ 1 → IsConj y z → ∃ p ∈ P, p⁻¹ * y * p = z := by

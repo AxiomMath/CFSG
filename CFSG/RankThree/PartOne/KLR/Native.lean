@@ -5,6 +5,9 @@ public import CFSG.RankThree.PartOne.KE.Endpoint
 public import CFSG.LieType.Ree.LargeReeModelSchreier
 public import CFSG.LocalAnalysis.ComponentClassification.UnbalancedCatalogLargeReeNormalForm
 public import CFSG.RankThree.PartOne.KE.Statements
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Defs
 
 public section
 
@@ -60,7 +63,7 @@ theorem planeLocalCoreOdd_of_theta_odd {C : Type*} [Group C] [Finite C] {p : ℕ
   have hAC : A ≤ B ⊓ Subgroup.centralizer ({t} : Set (MulAut C)) := by
     intro x hx
     exact Subgroup.mem_inf.2 ⟨hAB hx, Subgroup.mem_centralizer_singleton_iff.2
-      (SteinbergBY.mul_comm_of_isMulCommutative hx htA)⟩
+      (suzPlane_mul_comm_of_mem hx htA)⟩
   have hAS : A ≤ Subgroup.normalizer (S : Set (MulAut C)) := fun x hx =>
     SteinbergBY.normalizer_le_normalizer_inSubgroup_aschbacherSolvableCore
       p _ (Subgroup.le_normalizer (hAC hx))
@@ -85,7 +88,7 @@ theorem theta_odd_of_native {C : Type*} [Group C] [Finite C] {p : ℕ} (hp : p.P
   by_cases htn : t ∈ (MulAut.conj : C →* MulAut C).range
   · obtain ⟨x, rfl⟩ := htn
     have hxp : orderOf x = p :=
-      ((orderOf_injective _ (conj_injective_of_center_eq_bot hC) x).symm).trans htp
+      ((orderOf_injective _ (conj_injective_of_center_bot hC) x).symm).trans htp
     exact odd_card_of_odd_inner_of_odd_outer hout
       (odd_card_inf_range_of_solvable (B := B) hp hC hB (hsolv x hxp))
   · rw [hcore B hB t htB htn htp, Subgroup.card_bot]

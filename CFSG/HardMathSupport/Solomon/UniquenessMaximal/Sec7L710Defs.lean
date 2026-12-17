@@ -1,6 +1,8 @@
 module
 
 public import CFSG.HardMathSupport.Solomon.UniquenessMaximal.Sec7Layer
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
 
 public section
 
@@ -48,34 +50,11 @@ theorem zOf_le_wOf (B T I : Subgroup G) : zOf B T I ≤ wOf B T I := by
   exact inf_le_right.trans (Subgroup.centralizer_le_normalizer (sOf B T I : Set G))
 
 omit [Finite G] in
-theorem normalizer_le_normalizer_centralizer (S : Subgroup G) :
-    Subgroup.normalizer (S : Set G) ≤
-      Subgroup.normalizer (Subgroup.centralizer (S : Set G) : Set G) := by
-  intro g hg
-  have key : ∀ g ∈ Subgroup.normalizer (S : Set G), ∀ y ∈ Subgroup.centralizer (S : Set G),
-      g * y * g⁻¹ ∈ Subgroup.centralizer (S : Set G) := by
-    intro g hg y hy
-    rw [Subgroup.mem_centralizer_iff]
-    intro s hs
-    have h1 : g⁻¹ * s * g ∈ S := by
-      have := (Subgroup.mem_normalizer_iff.1 (inv_mem hg) s).1 hs
-      simpa using this
-    have h2 := Subgroup.mem_centralizer_iff.1 hy _ h1
-    calc s * (g * y * g⁻¹) = g * ((g⁻¹ * s * g) * y) * g⁻¹ := by group
-      _ = g * (y * (g⁻¹ * s * g)) * g⁻¹ := by rw [h2]
-      _ = g * y * g⁻¹ * s := by group
-  rw [Subgroup.mem_normalizer_iff]
-  intro y
-  refine ⟨key g hg y, fun hy => ?_⟩
-  have := key g⁻¹ (inv_mem hg) _ hy
-  simpa [mul_assoc] using this
-
-omit [Finite G] in
 theorem wOf_le_normalizer_zOf (B T I : Subgroup G) :
     wOf B T I ≤ Subgroup.normalizer (zOf B T I : Set G) :=
-  le_normalizer_glaPPrimeCoreOf_of_le' fun _ hg =>
-    Sec7.inf_normalizer_le_normalizer_inf _ _
-      ⟨Subgroup.le_normalizer hg.2, normalizer_le_normalizer_centralizer _ hg.1⟩
+  le_normalizer_glaPPrimeCoreOf_of_le_normalizer fun _ hg =>
+    normalizer_inf_le_inf _ _
+      ⟨Subgroup.le_normalizer hg.2, normalizer_le_normalizer_CE _ hg.1⟩
 
 instance zOf_subgroupOf_normal (B T I : Subgroup G) : ((zOf B T I).subgroupOf (wOf B T I)).Normal :=
   (Subgroup.normal_subgroupOf_iff_le_normalizer (zOf_le_wOf B T I)).2 (wOf_le_normalizer_zOf B T I)

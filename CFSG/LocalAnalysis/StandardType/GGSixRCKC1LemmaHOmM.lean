@@ -13,27 +13,6 @@ open CFSG.LieType.Universal CFSG.LieType.Universal.Spin CFSG.LieType.Universal.S
   CFSG.LieType.RootSystem CFSG.LieType.Steinberg CFSG.StandardType CFSG.Open CliffordAlgebra
   QuadraticMap
 
-private theorem rckHOmM_exists_long {n : ℕ} {K : Type} [Field K] {b c : K}
-    (hirr : ∀ s : K, s ^ 2 + b * s + c ≠ 0) (hn : 3 ≤ n)
-    {γ : Fin (minusDatum n hirr).rank → ℤ} (hγ : GGLongRoot (minusDatum n hirr) γ) :
-    ∃ (i j : Fin (n - 1)) (_ : i ≠ j) (s t : Bool),
-      toStdB (n - 1) γ = Pi.single i (boolSign s) + Pi.single j (boolSign t) := by
-  obtain ⟨w, γ₀, hγ₀, hmax, rfl⟩ := hγ
-  refine CFSG.StandardType.RootCentOmega.exists_long_weylAction w ?_
-  rcases exists_toStdB_eq_of_mem_roots n hγ₀ with h | ⟨k, s, hk⟩
-  · exact h
-  · exfalso
-    set e : Fin (n - 1) → ℤ := Pi.single ⟨0, by omega⟩ 1 + Pi.single ⟨1, by omega⟩ 1 with he
-    have h01 : (⟨0, by omega⟩ : Fin (n - 1)) ≠ ⟨1, by omega⟩ := by simp [Fin.ext_iff]
-    have hδ := ofStdB_mem_rootsB (n - 1) (e := e)
-      (Or.inl ⟨⟨0, by omega⟩, ⟨1, by omega⟩, 1, 1, h01, Or.inl rfl, Or.inl rfl, rfl⟩)
-    have h1 : @CFSG.LieType.Steinberg.ht (Fin (n - 1)) _ (ofStdB (n - 1) e) ≤
-        @CFSG.LieType.Steinberg.ht (Fin (n - 1)) _ γ₀ := hmax _ hδ
-    rw [ht_of_toStdB_eq_add (n - 1) (toStdB_ofStdB (n - 1) e),
-      ht_of_toStdB_eq_single (n - 1) hk] at h1
-    have hk' := k.isLt
-    cases s <;> simp [boolSign] at h1 <;> omega
-
 private theorem rckHOmM_rank_zero {n : ℕ} {K : Type} [Field K] {b c : K}
     (hirr : ∀ s : K, s ^ 2 + b * s + c ≠ 0) (hn : n ≤ 1)
     {γ : Fin (minusDatum n hirr).rank → ℤ} (hγ : GGLongRoot (minusDatum n hirr) γ) : False := by
@@ -43,7 +22,7 @@ private theorem rckHOmM_rank_zero {n : ℕ} {K : Type} [Field K] {b c : K}
   · have := i.isLt; omega
   · have := i.isLt; omega
 
-private theorem rckHOmM_cent_long {n : ℕ} {K : Type} [Field K] {b c : K}
+public theorem rckHOmM_cent_long {n : ℕ} {K : Type} [Field K] {b c : K}
     (hirr : ∀ s : K, s ^ 2 + b * s + c ≠ 0)
     {γ : Fin (minusDatum n hirr).rank → ℤ} {i j : Fin (n - 1)} (hij : i ≠ j) (s t : Bool)
     (hcoord : toStdB (n - 1) γ = Pi.single i (boolSign s) + Pi.single j (boolSign t)) :
@@ -908,16 +887,6 @@ private theorem rckHOmM2_cent (b c : K)
 
 end RckHOmM2
 
-private theorem rckHOmM2_minusCoeffs_fst_ne_zero (g : ℕ) :
-    (minusCoeffs 2 g).1 ≠ 0 := by
-  intro hb
-  have hirr := minusCoeffs_irr 2 g
-  obtain ⟨s, hs⟩ :=
-    isSquare_of_charTwo' (R := GaloisField 2 g) (minusCoeffs 2 g).2
-  refine hirr s ?_
-  rw [hb, zero_mul, add_zero, pow_two, hs]
-  exact CharTwo.add_self_eq_zero _
-
 theorem rck_lemmaHC_POmegaMinus
     {m g : ℕ} (_hg : 1 ≤ g) {β : Fin (ggU .POmegaMinus m g).D.rank → ℤ}
     (hβ : GGLongRoot (ggU .POmegaMinus m g).D β) :
@@ -927,7 +896,7 @@ theorem rck_lemmaHC_POmegaMinus
   by_cases h2 : m = 2
   · subst h2
     exact rckHOmM2_cent (minusCoeffs 2 g).1 (minusCoeffs 2 g).2
-      (minusCoeffs_irr 2 g) (rckHOmM2_minusCoeffs_fst_ne_zero g) hβ
+      (minusCoeffs_irr 2 g) (ClassicalPosition.bmstm_minusCoeffs_fst_ne_zero g) hβ
   · have hm3 : 3 ≤ m := by omega
     obtain ⟨i, j, hij, s, t, hcoord⟩ := rckHOmM_exists_long (minusCoeffs_irr 2 g) hm3 hβ
     exact rckHOmM_cent_long (minusCoeffs_irr 2 g) hij s t hcoord

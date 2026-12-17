@@ -7,6 +7,8 @@ public import CFSG.LinearAlgebra.OrderThreeSemilinearAction
 public import CFSG.GroupTheory.PrimeOrderSubgroups
 public import CFSG.GroupTheory.ElemAbelianClosure
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenH154E3Z3F4Facts3A
+import CFSG.Shared.LinearAlgebra.FixedPointFreeOrderThreeField
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Finite_3
 
 public section
 
@@ -15,42 +17,6 @@ namespace CFSG.LocalAnalysis.UniquenessCase.PartTwo
 open CFSG.Quasithin CFSG.Open Subgroup CFSG.LinearAlgebra
 open CFSG.ComponentClassification.CatalogueBOrthogonalSemilinear
 open scoped commutatorElement
-
-private theorem s16h_e3_Z3NineAAA_cent_le_normalizer {W : Type} [CommGroup W] [Finite W]
-    {A L L₂ : Subgroup (MulAut W)} {x : MulAut W} (hB : s16h_Z3Blocks A L L₂ x)
-    (hrk : rk ↥(commSub (⊤ : Subgroup W) L) = 6) :
-    A ⊓ centSub (commSub (⊤ : Subgroup W) L₂) ≤
-      A ⊓ Subgroup.normalizer (L : Set (MulAut W)) := by
-  rintro k ⟨hkA, hkU₂⟩
-  refine ⟨hkA, ?_⟩
-  change k ∈ Subgroup.normalizer (L : Set (MulAut W))
-  rw [Subgroup.mem_normalizer_iff_map_conj_eq]
-  by_contra hne
-  have hkL₂ : L.map (MulAut.conj k).toMonoidHom = L₂ := by
-    rcases hB.perm k hkA with ⟨h1, -⟩ | ⟨h1, -⟩
-    · exact absurd h1 hne
-    · exact h1
-  set U : Subgroup W := commSub (⊤ : Subgroup W) L with hU
-  set U₂ : Subgroup W := commSub (⊤ : Subgroup W) L₂ with hU₂
-  have hkU₂_map : ∀ u ∈ U, k u ∈ U₂ := fun u hu =>
-    commSub_top_map151b (X := L) (Y := L₂) (g := k)
-      (fun l hl => by
-        have h := Subgroup.mem_map_of_mem (MulAut.conj k).toMonoidHom hl
-        rwa [hkL₂] at h) u hu
-  have hk1U₂ : k⁻¹ ∈ centSub U₂ := (centSub U₂).inv_mem hkU₂
-  have hUle : U ≤ U₂ := by
-    intro u hu
-    have h1 : k u ∈ U₂ := hkU₂_map u hu
-    have h3 : k⁻¹ (k u) = k u := mem_centSub.mp hk1U₂ (k u) h1
-    rw [MulAut.inv_apply_self] at h3
-    rwa [← h3] at h1
-  have hUbot : U = ⊥ := by
-    rw [← le_bot_iff]
-    calc U ≤ U ⊓ U₂ := le_inf le_rfl hUle
-      _ = ⊥ := by simpa only [hU, hU₂] using hB.inf
-  have hrkU : rk U = 6 := by simpa only [hU] using hrk
-  rw [hUbot, rk_bot] at hrkU
-  omega
 
 private theorem s16h_e3_Z3NineAAA_cent_inf_cent_bot {W : Type} [CommGroup W]
     {A L L₂ : Subgroup (MulAut W)} {x : MulAut W} (hB : s16h_Z3Blocks A L L₂ x) :
@@ -110,7 +76,7 @@ theorem s16h_e3_Z3NineAAA_transport
   let U₂ : Subgroup W := commSub (⊤ : Subgroup W) L₂
   let N : Subgroup (MulAut W) := A ⊓ Subgroup.normalizer (L : Set (MulAut W))
   let K₁ : Subgroup (MulAut W) := A ⊓ centSub U₂
-  have hK₁N : K₁ ≤ N := s16h_e3_Z3NineAAA_cent_le_normalizer hB (by simpa only [U] using hrk)
+  have hK₁N : K₁ ≤ N := s16h_e3_Z3NineAAAAA_cent_le_normalizer hB (by simpa only [U] using hrk)
   have hNstab : N ≤ stabSub U := by
     intro n hn
     obtain ⟨hnA, hnN⟩ := Subgroup.mem_inf.mp hn
@@ -475,7 +441,7 @@ theorem s16h_e3_Z3NineAAA_transport
       have := congrArg (fun u : OmegaFieldˣ => (u : OmegaField)) h
       simpa [homegaUnit_val] using this
     have hcard : Nat.card OmegaFieldˣ = 3 := by
-      rw [Nat.card_units, s16h_e3_z3_card_omegaField_eq_four]
+      rw [Nat.card_units, GorensteinLyons.OrderThreeHermitian.natCard_omegaField]
     have hord : orderOf omegaUnit = 3 := orderOf_eq_prime homegaUnit3 homegaUnit1
     have htop : Subgroup.zpowers omegaUnit = ⊤ :=
       Subgroup.eq_top_of_card_eq _ (by rw [Nat.card_zpowers, hord, hcard])
@@ -489,7 +455,7 @@ theorem s16h_e3_Z3NineAAA_transport
         have hw : Multiplicative.toAdd (e w) = v := by simp [w]
         rw [← hw, ← hact zaut w, he w]
       rw [hlhs, coordinateSemilinearMap_inl,
-        CFSG.ComponentClassification.CatalogueBOrthogonalFixedTransfer.matrixLinearEquiv_scalar,
+        ComponentClassification.CatalogueBOrthogonalPointData.scalarMatrixLinearEquiv,
         homegaUnit_val]
     have hFz : F ⟨z, hzN⟩ = SemidirectProduct.inl
         (Matrix.GeneralLinearGroup.scalar (Fin 3) omegaUnit) := by
@@ -593,7 +559,7 @@ theorem s16h_e3_Z3NineAAA_transport
         simp only [Subgroup.mem_inf, Subgroup.mem_subgroupOf]
       rw [hFker, h]
       exact Nat.card_congr (Subgroup.subgroupOfEquivOfLe (inf_le_left.trans _hQN)).toEquiv
-    have hprod := B1More.card_map_mul_card_inf_ker (Q.subgroupOf N) F
+    have hprod := S143.card_map_mul_card_inf_ker_of_hom (Q.subgroupOf N) F
     rw [show (Q.subgroupOf N).map F = Qmat from rfl, hcardK, hcardQ] at hprod
     have hp : 0 < Nat.card ↥(Q ⊓ centSub U) := card_subgroup_pos _
     refine Nat.le_of_mul_le_mul_right ?_ hp

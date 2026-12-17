@@ -113,13 +113,6 @@ section InnerInvolutions
 
 variable {f : ℕ} {K : Type} [Field K]
 
-theorem scalar_pow_three_matrix {h : UnitaryFieldData 2 f K} {z : unitarySU 2 f K 3}
-    (hz : z ∈ unitaryScalars h 3) : z ^ 3 = 1 := by
-  obtain ⟨c, -, hc3, hc⟩ := hz
-  apply Subtype.ext
-  rw [Subgroup.coe_pow, hc, ← map_pow, hc3, map_one]
-  rfl
-
 theorem two_pow_le_index_involution (hf : 2 ≤ f) (h : UnitaryFieldData 2 f K)
     (hN4 : ThreeInvolutionProduct) {ℓ : ℕ} (hℓ : ℓ.Prime) (hℓ2 : ℓ ≠ 2) (hℓ3 : ℓ ≠ 3)
     (hord : orderOf (2 : ZMod ℓ) = 6 * f) {W : Type} [CommGroup W] [Finite W]
@@ -147,7 +140,7 @@ theorem two_pow_le_index_involution (hf : 2 ≤ f) (h : UnitaryFieldData 2 f K)
     obtain ⟨k, hk⟩ := isConj_iff.mp (matrix_quotient_involutions_isConj h hφs hφk htL htL' hq hq1)
     have := congrArg Subtype.val hk
     rw [← this]
-    simpa using index_fixV_conj (k : MulAut W) t
+    simpa using FixVLat.index_fixV_zpowers_conj (k : MulAut W) t
   have hc : orderOf (φ (s₁ * s₂ * s₃)) = ℓ := by
     have hne : φ (s₁ * s₂ * s₃) ≠ 1 := by
       intro h0
@@ -245,7 +238,7 @@ theorem two_pow_le_index_outer (hf : 2 ≤ f) (h : UnitaryFieldData 2 f K)
       _ ≤ (fixV (Subgroup.zpowers a)).index * (fixV (Subgroup.zpowers (a * (c : MulAut W)))).index :=
         index_fixV_mul_le _ _
       _ = (fixV (Subgroup.zpowers a)).index ^ 2 := by
-        rw [← hconj, index_fixV_conj, sq]
+        rw [← hconj, FixVLat.index_fixV_zpowers_conj, sq]
   have h6 : (2 ^ (3 * f)) ^ 2 ≤ (fixV (Subgroup.zpowers a)).index ^ 2 := by
     calc (2 ^ (3 * f)) ^ 2 = 2 ^ (6 * f) := by rw [← pow_mul]; ring_nf
       _ ≤ _ := hR1.trans hidx

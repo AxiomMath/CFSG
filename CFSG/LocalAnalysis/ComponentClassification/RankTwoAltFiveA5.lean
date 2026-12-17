@@ -5,6 +5,7 @@ public import CFSG.Adapters.ProjectiveSpecialLinear
 public import CFSG.LocalAnalysis.RankTwoShapes.UnitaryFour.Bridge
 public import Certificates.Data.A5
 public import Certificates.Data.ExceptionalSL3
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
 
 public section
 
@@ -50,7 +51,7 @@ theorem card_A5 : Nat.card A5 = 60 := by
 
 theorem fact_A5 : (Nat.card A5).factorization 2 = 2 := by
   rw [card_A5, show (60 : ℕ) = 2 ^ 2 * 15 by norm_num, Nat.factorization_mul (by norm_num)
-    (by norm_num), Finsupp.add_apply, Nat.factorization_pow, Finsupp.smul_apply,
+    (by norm_num), add_apply, Nat.factorization_pow, smul_apply,
     Nat.Prime.factorization Nat.prime_two, Finsupp.single_eq_same,
     Nat.factorization_eq_zero_of_not_dvd (by norm_num)]
   rfl
@@ -96,8 +97,8 @@ theorem klein_of_map {H : Type*} [Group H] (ψ : A5 ≃* H) :
     have hw2 : w = ψ s * ψ y0 ^ (k : ℕ) := by
       rw [← map_pow, ← map_mul, ← hk, MulEquiv.apply_symm_apply]
     rw [hw2]
-    exact mul_mem (mem_sup_left ((hmem _).mpr (by simpa using hs)))
-      (mem_sup_right (pow_mem (mem_zpowers _) _))
+    exact mul_mem (Subgroup.mem_sup_left ((hmem _).mpr (by simpa using hs)))
+      (Subgroup.mem_sup_right (pow_mem (mem_zpowers _) _))
 
 theorem exists_equiv_map_P0 {H : Type*} [Group H] (e : H ≃* A5) {P : Subgroup H}
     (hP : Nat.card P = 4) : ∃ ψ : A5 ≃* H, P0.map ψ.toMonoidHom = P := by
@@ -175,12 +176,9 @@ theorem orderOf_c4 : orderOf c4 = 4 := by
   rw [show (4 : ℕ) = 2 ^ 2 by norm_num]
   exact orderOf_eq_prime_pow (by decide) (by decide)
 
-theorem card_perm5 : Nat.card (Perm (Fin 5)) = 120 := by
-  rw [Nat.card_perm, Nat.card_eq_fintype_card, Fintype.card_fin]; rfl
-
 theorem fact_perm5 : (Nat.card (Perm (Fin 5))).factorization 2 = 3 := by
-  rw [card_perm5, show (120 : ℕ) = 2 ^ 3 * 15 by norm_num, Nat.factorization_mul (by norm_num)
-    (by norm_num), Finsupp.add_apply, Nat.factorization_pow, Finsupp.smul_apply,
+  rw [card_perm_five, show (120 : ℕ) = 2 ^ 3 * 15 by norm_num, Nat.factorization_mul (by norm_num)
+    (by norm_num), add_apply, Nat.factorization_pow, smul_apply,
     Nat.Prime.factorization Nat.prime_two, Finsupp.single_eq_same,
     Nat.factorization_eq_zero_of_not_dvd (by norm_num)]
   rfl
@@ -190,7 +188,7 @@ theorem card_le_four_of_elemAbelian_perm {E : Subgroup (Perm (Fin 5))}
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   have hp : IsPGroup 2 E := fun x => ⟨1, Subtype.ext (by simpa using hE.2 x x.2)⟩
   obtain ⟨k, hk⟩ := IsPGroup.iff_card.mp hp
-  have hdvd : 2 ^ k ∣ 120 := hk ▸ card_perm5 ▸ Subgroup.card_subgroup_dvd_card E
+  have hdvd : 2 ^ k ∣ 120 := hk ▸ card_perm_five ▸ Subgroup.card_subgroup_dvd_card E
   have hk3 : k ≤ 3 := by
     by_contra h
     have : 2 ^ 4 ∣ 120 := (Nat.pow_dvd_pow 2 (by omega)).trans hdvd

@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LocalAnalysis.EvenBN.UnitaryFiveTwo.Sec4WCyc
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.GroupTheory.GroupAction.Defs
 
 public section
 
@@ -73,7 +75,7 @@ theorem z_mem_W
 theorem conj_mem_W_of_mem_normalizer_ZR
     (h : d.Hyp) (hc : d.CycW) {g : G}
     (hg : g ∈ normalizer (d.ZR : Set G)) {w : G} (hw : w ∈ d.W) : g * w * g⁻¹ ∈ d.W := by
-  have hm := h.conj_mem_withT_W hg (mem_sup_left hw : w ∈ d.withT d.W)
+  have hm := h.conj_mem_withT_W hg (Subgroup.mem_sup_left hw : w ∈ d.withT d.W)
   have htW : ∀ k ∈ d.W, d.t * k * d.t ∈ d.W := fun k hk => by
     rw [h.t_conj_W_of_cyc hc hk]
     exact inv_mem hk
@@ -105,13 +107,13 @@ theorem mem_XW_of_comm_z
   have hle : d.AWT ≤ d.AWT.comap (MulAut.conj k).toMonoidHom := by
     refine sup_le (sup_le ?_ ?_) ?_
     · intro a ha
-      exact mem_sup_left (mem_sup_left (h.conj_mem_A₁_of_comm_z hkH hkz ha))
+      exact Subgroup.mem_sup_left (Subgroup.mem_sup_left (h.conj_mem_A₁_of_comm_z hkH hkz ha))
     · intro w hw
-      exact mem_sup_left (mem_sup_right (h.conj_mem_W_of_mem_normalizer_ZR hc hkN hw))
+      exact Subgroup.mem_sup_left (Subgroup.mem_sup_right (h.conj_mem_W_of_mem_normalizer_ZR hc hkN hw))
     · rw [zpowers_le]
       change k * d.t * k⁻¹ ∈ d.AWT
       rw [mem_centralizer_singleton_iff.1 hkH, mul_inv_cancel_right]
-      exact mem_sup_right (mem_zpowers _)
+      exact Subgroup.mem_sup_right (mem_zpowers _)
   exact hle hy
 
 theorem ι_mem_XW_of_mem_CzSub
@@ -210,35 +212,35 @@ theorem exists_v
         rintro _ (rfl | rfl)
         · change v * d.ι (x₂SU 1) * v⁻¹ ∈ d.AW
           rw [hA, ← hAv, mul_inv_cancel_right]
-          exact mem_sup_left hA1
+          exact Subgroup.mem_sup_left hA1
         · change v * d.ι (x₂SU F4.ω) * v⁻¹ ∈ d.AW
           rw [hB, hvB]
-          exact mul_mem (mul_mem (mem_sup_left hv2A) (mem_sup_right (inv_mem hNW)))
-            (mem_sup_left hBA1)
+          exact mul_mem (mul_mem (Subgroup.mem_sup_left hv2A) (Subgroup.mem_sup_right (inv_mem hNW)))
+            (Subgroup.mem_sup_left hBA1)
       · rintro _ ⟨α, hα, rfl⟩
         change v * d.ι α * v⁻¹ ∈ d.AW
         rw [← h.Y_comm_A₂ hvY (d.pull_mono (le_sup_right.trans le_sup_left : X₃sub ≤ A₂sub)
           ⟨α, hα, rfl⟩), mul_inv_cancel_right]
-        exact mem_sup_left (d.pull_mono X₃sub_le_A₁sub ⟨α, hα, rfl⟩)
+        exact Subgroup.mem_sup_left (d.pull_mono X₃sub_le_A₁sub ⟨α, hα, rfl⟩)
       · rintro _ ⟨α, hα, rfl⟩
         change v * d.ι α * v⁻¹ ∈ d.AW
         rw [← h.Y_comm_A₂ hvY (d.pull_mono (le_sup_right : X₄sub ≤ A₂sub) ⟨α, hα, rfl⟩),
           mul_inv_cancel_right]
-        exact mem_sup_left (d.pull_mono X₄sub_le_A₁sub' ⟨α, hα, rfl⟩)
+        exact Subgroup.mem_sup_left (d.pull_mono X₄sub_le_A₁sub' ⟨α, hα, rfl⟩)
     exact fun a ha => hP ha
   have hvAWT : v ∈ normalizer (d.AWT : Set G) := mem_normalizer_fintype fun y hy => by
     have hle : d.AWT ≤ d.AWT.comap (MulAut.conj v).toMonoidHom := by
       refine sup_le (sup_le ?_ ?_) ?_
       · intro a ha
-        exact mem_sup_left (hA₁ a ha)
+        exact Subgroup.mem_sup_left (hA₁ a ha)
       · intro w hw
         change v * w * v⁻¹ ∈ d.AWT
         rw [hvW w hw]
-        exact mem_sup_left (mem_sup_right hw)
+        exact Subgroup.mem_sup_left (Subgroup.mem_sup_right hw)
       · rw [zpowers_le]
         change v * d.t * v⁻¹ ∈ d.AWT
         rw [hvt']
-        exact mul_mem (mem_sup_left (mem_sup_left (inv_mem hβA))) (mem_sup_right (mem_zpowers _))
+        exact mul_mem (Subgroup.mem_sup_left (Subgroup.mem_sup_left (inv_mem hβA))) (Subgroup.mem_sup_right (mem_zpowers _))
     exact hle hy
   exact ⟨v, Subgroup.mem_inf.2 ⟨hvAWT, mem_normalizer_fintype fun w hw => by
     rw [hvW w hw]
@@ -324,7 +326,7 @@ theorem conj_mem_OmW {x : G} (hx : x ∈ d.XW) {S : Set G} (hS : S ∈ d.OmW) :
     (fun g => x * g * x⁻¹) '' S ∈ d.OmW := by
   obtain ⟨y, hy, rfl⟩ := hS
   refine ⟨x * y, mul_mem hx hy, ?_⟩
-  rw [conj_image_smul_coset (Subgroup.mem_inf.1 hx).2]
+  rw [conj_image_smul (Subgroup.mem_inf.1 hx).2]
   congr 1
   group
 

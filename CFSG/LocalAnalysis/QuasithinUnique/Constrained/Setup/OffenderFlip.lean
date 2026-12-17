@@ -597,13 +597,13 @@ theorem finrank_range_flip_sub_id [Module.Finite F U] :
       have e2 : b p.1.1 ⊗ₜ[F] b p.1.2 = bb (p.1.1, p.1.2) :=
         (Basis.tensorProduct_apply b b _ _).symm
       show bb.repr (b p.1.2 ⊗ₜ[F] b p.1.1 - b p.1.1 ⊗ₜ[F] b p.1.2) _ = _
-      rw [e1, e2, map_sub, Basis.repr_self, Basis.repr_self, Finsupp.sub_apply,
+      rw [e1, e2, map_sub, Basis.repr_self, Basis.repr_self, sub_apply,
         Finsupp.single_apply, Finsupp.single_apply]
       by_cases hp : p = p₀
       · subst hp
-        have : (p.1.2, p.1.1) ≠ (p.1.1, p.1.2) := fun h => by
+        have : (p.1.1, p.1.2) ≠ (p.1.2, p.1.1) := fun h => by
           have := congrArg Prod.fst h
-          exact absurd this (ne_of_gt p.2)
+          exact absurd this (ne_of_lt p.2)
         simp [this]
       · have hne : (p.1.1, p.1.2) ≠ (p₀.1.1, p₀.1.2) := fun h =>
           hp (Subtype.ext (Prod.ext (congrArg Prod.fst h) (congrArg Prod.snd h)))
@@ -614,10 +614,10 @@ theorem finrank_range_flip_sub_id [Module.Finite F U] :
           have hp2 : p₀.1.1 < p₀.1.2 := p₀.2
           rw [← h1, ← h2] at hp2
           exact lt_asymm hp1 hp2
-        simp [hne, hne', hp]
-    simp only [map_sum, map_smul, Finsupp.coe_finsetSum, Finset.sum_apply, Finsupp.smul_apply,
+        simp [hne.symm, hne'.symm, hp]
+    simp only [map_sum, map_smul, FunLike.coe_sum, Finset.sum_apply, _root_.smul_apply,
       smul_eq_mul, hw, mul_ite, mul_neg, mul_one, mul_zero, Finset.sum_ite_eq', Finset.mem_univ,
-      ite_true, map_zero, Finsupp.coe_zero, Pi.zero_apply] at h1
+      ite_true, map_zero, FunLike.coe_zero, Pi.zero_apply] at h1
     exact neg_eq_zero.1 h1
   show Module.finrank F (LinearMap.range τ1) = _
   rw [hrange, finrank_span_eq_card hli, Fintype.card_subtype]

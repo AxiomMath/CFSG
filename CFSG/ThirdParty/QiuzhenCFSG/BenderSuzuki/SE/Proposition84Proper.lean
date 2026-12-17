@@ -94,7 +94,7 @@ public theorem proposition84Proper_sylow_regular_fields
   have hF₀MleNMY₀ : F₀ ⊓ M ≤ normalizerIn M Y₀ := by
     intro x hx
     exact ⟨hx.2, centralizer_le_normalizer Y₀
-      (centralizerTwoPrimeResidual_le_ambientCentralizer Y₀ hx.1)⟩
+      (centralizerTwoPrimeResidual_le_centralizer Y₀ hx.1)⟩
   have hS₀normalF₀M : (S₀.subgroupOf (F₀ ⊓ M)).Normal := by
     rw [Subgroup.normal_subgroupOf_iff_le_normalizer hS₀leF₀M]
     exact hF₀MleNMY₀.trans
@@ -140,18 +140,18 @@ public theorem proposition84Proper_sylow_regular_fields
   have hSleNMY : S ≤ normalizerIn M Y := by
     intro s hs
     exact ⟨hS₀M hs.1, centralizer_le_normalizer Y
-      (centralizerTwoPrimeResidual_le_ambientCentralizer Y hs.2)⟩
+      (centralizerTwoPrimeResidual_le_centralizer Y hs.2)⟩
   have hFMleNMY : F ⊓ M ≤ normalizerIn M Y := by
     intro x hx
     exact ⟨hx.2, centralizer_le_normalizer Y
-      (centralizerTwoPrimeResidual_le_ambientCentralizer Y hx.1)⟩
+      (centralizerTwoPrimeResidual_le_centralizer Y hx.1)⟩
   have hFMnormalNMY :
       ((F ⊓ M).subgroupOf (normalizerIn M Y)).Normal := by
     rw [Subgroup.normal_subgroupOf_iff hFMleNMY]
     intro f n hf hn
     refine ⟨?_, M.mul_mem (M.mul_mem hn.1 hf.2) (M.inv_mem hn.1)⟩
     have hFleNY : F ≤ Subgroup.normalizer (Y : Set X) :=
-      (centralizerTwoPrimeResidual_le_ambientCentralizer Y).trans
+      (centralizerTwoPrimeResidual_le_centralizer Y).trans
         (centralizer_le_normalizer Y)
     have hFnormalNY : (F.subgroupOf
         (Subgroup.normalizer (Y : Set X))).Normal :=
@@ -198,7 +198,7 @@ public theorem IsStronglyEmbedded.proposition84ProperStep_of_source
   have hYM : Y ≤ M := hYD.trans inf_le_left
   have hFC : F ≤ Subgroup.centralizer (Y : Set X) := by
     dsimp [F]
-    exact centralizerTwoPrimeResidual_le_ambientCentralizer Y
+    exact centralizerTwoPrimeResidual_le_centralizer Y
   have hSF : S ≤ F := by
     rw [hSmap]
     exact (Subgroup.map_subtype_le

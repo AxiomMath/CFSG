@@ -31,7 +31,7 @@ theorem setup_828 (hmod : StmtFSUModule) (h711n : Stmt7_1_1_normal) (hyp : Hyp7_
       T ≤ Subgroup.normalizer (ch82LU L (ch82U (fsuV T I) h) : Set G) := by
   obtain ⟨hV, hN⟩ := hmod G T L I hyp.fsu
   have hTL : T ≤ Subgroup.normalizer (L : Set G) := le_normalizer_of_case82 h711n hyp hrow
-  have hL0 : fsuL0 T L = L := fsuL0_eq_of_le_normalizer hTL
+  have hL0 : fsuL0 T L = L := Vol2.Ch11.SecS.fsuL0_eq_self_of_le_normalizer hTL
   have hLN : L ≤ Subgroup.normalizer (fsuV T I : Set G) :=
     (le_fsuL0 T L).trans (le_sup_left.trans hN)
   obtain ⟨-, -, -, hZ1, -, hSyl, -, -, -, -, -, -, hA7, -⟩ := hC
@@ -64,7 +64,7 @@ theorem autSub_eq_bot_828 {X V U : Subgroup G} [IsMulCommutative ↥V]
   apply Subtype.ext
   apply Subtype.ext
   show (((g : MulAut ↥V) (w : ↥V) : ↥V) : G) = ((w : ↥V) : G)
-  rw [← hgx, CFSG.QuasithinUnique.Setup.coe_conjAct_apply,
+  rw [← hgx, F95gens_conjAct_apply,
     ← Subgroup.mem_centralizer_iff.mp (hXU hxX) _ hw, mul_inv_cancel_right]
 
 theorem lu_facts_828 (hLU : HLU82) (hcard : Mathieu.StmtH13Card) (hyp : Hyp7_0_2 G T L I)
@@ -190,12 +190,12 @@ theorem eq_of_autSub_eq_top_828 {V U B K T : Subgroup G} [IsMulCommutative ↥V]
       (((φ ⟨⟨u, hUV hu⟩, Subgroup.mem_subgroupOf.mpr hu⟩ : ↥(U.subgroupOf V)) : ↥V) : G)) hgψ
     have h2 : (((resHom (U.subgroupOf V) g ⟨⟨u, hUV hu⟩, Subgroup.mem_subgroupOf.mpr hu⟩ :
         ↥(U.subgroupOf V)) : ↥V) : G) = b * u * (b : G)⁻¹ := by
-      rw [resHom_apply, ← hgb, CFSG.QuasithinUnique.Setup.coe_conjAct_apply]
+      rw [resHom_apply, ← hgb, F95gens_conjAct_apply]
     have h3 : (((ψ ⟨⟨u, hUV hu⟩, Subgroup.mem_subgroupOf.mpr hu⟩ : ↥(U.subgroupOf V)) : ↥V) :
         G) = k * u * k⁻¹ := by
       show (((conjAct U ⟨k, hKN hk⟩ (e ⟨⟨u, hUV hu⟩, Subgroup.mem_subgroupOf.mpr hu⟩)) : ↥U) :
         G) = k * u * k⁻¹
-      rw [CFSG.QuasithinUnique.Setup.coe_conjAct_apply]
+      rw [F95gens_conjAct_apply]
       rfl
     rw [h2, h3] at h1
     calc u * ((b : G)⁻¹ * k) = (b : G)⁻¹ * (b * u * (b : G)⁻¹) * k := by group

@@ -4,6 +4,8 @@ public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec5B513Prod
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec5CNAbs
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec5CNCore
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec5CNHeart
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Shared.LocalAnalysis.OddStandard.SmallF3.Omega.Sec4Struct
 
 public section
 
@@ -126,7 +128,7 @@ theorem sec5cn_QN (h36 : Asc82Lemma36) (h37 : Asc82Lemma37) (h52a : Asc82Lemma52
         _ = k * (a₁ * z) := by group
   have hc₀N : c₀ ∈ normalizer ((K₁ ⊔ K₂ : Subgroup G) : Set G) := by
     simpa using mul_mem hc₀ρN (inv_mem hρN)
-  have ht4 : t ^ 4 = 1 := sec5cn_pow4_of_mul_self c.t_mul_self
+  have ht4 : t ^ 4 = 1 := pow_four_of_mul_self_eq_one c.t_mul_self
   refine ⟨fun q hq hq4 => sec5cn_swap_N hπ (fun g hgt hgz => c.mem_normalizer_of_cent h36
       (Subgroup.mem_centralizer_singleton_iff.mpr hgt)
       (Subgroup.mem_centralizer_singleton_iff.mpr hgz)) hc₀N hc₀P hc₀t hq

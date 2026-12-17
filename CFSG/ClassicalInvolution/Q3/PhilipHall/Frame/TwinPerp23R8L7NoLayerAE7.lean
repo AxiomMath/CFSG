@@ -19,18 +19,10 @@ variable {n : ℕ}
   one_mem' := supportedOn_one s
   inv_mem' {_a} ha := SupportedOn.inv ha
 
-theorem memAt_le_aeSub (α : Finset (Fin n)) (h : α.card = 4) (b : Bool) : memAt α h b ≤ aeSub n := by
-  cases b
-  · exact memKStar_le_aeSub _
-  · exact memK_le_aeSub _
-
 theorem memBar_le_centralizer {α : Finset (Fin n)} {h : α.card = 4} {b : Bool} {a : AEQ n}
     (hc : ∀ x ∈ memBar α h b, a * x = x * a) :
     memBar α h b ≤ Subgroup.centralizer ({a} : Set (AEQ n)) := fun x hx =>
   Subgroup.mem_centralizer_singleton_iff.mpr (hc x hx).symm
-
-theorem ofPerm_supportedOn {σ : Equiv.Perm (Fin n)} {s : Set (Fin n)} (hσ : ∀ x ∉ s, σ x = x) :
-    SupportedOn (ofPerm σ) s := fun x hx => ⟨rfl, hσ x hx⟩
 
 end Support
 
@@ -57,7 +49,7 @@ theorem not_mem_Ea_of_weight_two {w : Wr 7} (hw : w ∈ aeSub 7) (hperm : w.perm
       omega
     refine Subgroup.map_mono ?_
     intro m hm
-    refine ⟨memAt_le_aeSub γ hγc b hm, ?_⟩
+    refine ⟨AE.memAt_le_aeSub γ hγc b hm, ?_⟩
     have hs := supportedOn_of_mem_memAt hm
     rw [range_emb] at hs
     intro x hx
@@ -170,7 +162,7 @@ theorem ae7LayerOrbit_proved : AE7LayerOrbit := by
       rintro b _ ⟨m, hm, rfl⟩
       have hs := supportedOn_of_mem_memAt hm
       have hcs : SupportedOn (ofPerm c) (↑({p, q, r} : Finset (Fin 7)) : Set (Fin 7)) := by
-        refine ofPerm_supportedOn fun x hx => ?_
+        refine AE.supportedOn_ofPerm fun x hx => ?_
         simp only [Finset.coe_insert, Finset.coe_singleton, Set.mem_insert_iff, Set.mem_singleton_iff,
           not_or] at hx
         rw [hc, Equiv.Perm.mul_apply, Equiv.swap_apply_of_ne_of_ne hx.2.1 hx.2.2,

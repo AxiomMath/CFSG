@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.EvenSporadicStandard.HSStd.InvCent.Cat.Harada.O
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HSStd.InvCent.Cat.Harada.FourClasses
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HSStd.HL34Action
 public import CFSG.LocalAnalysis.ComponentClassification.M12CoverAutCentralizers
+import Certificates.Kernel.LocalComp.M12Cent.Facts
 
 public section
 
@@ -37,7 +38,7 @@ theorem exists_covering_of_check {Q : RawSchreierDatum 24} (hQ : ValidSchreier Q
 
 theorem q5Q_orderOf_ne_four :
     ∀ x ∈ q5Q.originalSubgroup, orderOf x ≠ 4 := by
-  have h := checkQ5_eq
+  have h := CertificateChecks.KernelLC.M12Cent.checkQ5_eq
   simp only [checkQ5, Bool.and_eq_true, beq_iff_eq] at h
   obtain ⟨⟨⟨hc, ho⟩, hcomm⟩, hok⟩ := h
   intro x hx h4
@@ -46,7 +47,7 @@ theorem q5Q_orderOf_ne_four :
   simp at hr
 
 theorem fewFour_q4Q : FewFour 3 q4Q.originalSubgroup := by
-  have h := checkQ4_eq
+  have h := CertificateChecks.KernelLC.M12Cent.checkQ4_eq
   simp only [checkQ4, Bool.and_eq_true, beq_iff_eq] at h
   obtain ⟨⟨⟨⟨⟨hc, ho⟩, hcomm⟩, hok⟩, hsz⟩, hord⟩ := h
   refine ⟨q4Reps.toFinset, (List.toFinset_card_le _).trans (by simp [q4Reps]), ?_⟩

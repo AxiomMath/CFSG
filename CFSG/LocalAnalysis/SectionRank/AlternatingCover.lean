@@ -111,21 +111,6 @@ section SmallSylow
 
 variable {J : Type*} [Group J] [Finite J]
 
-theorem sylow_isCyclic_of_not_sq_dvd {r : ℕ} [hr : Fact r.Prime] (h : ¬ r ^ 2 ∣ Nat.card J)
-    (P : Sylow r J) : IsCyclic (P : Subgroup J) := by
-  obtain ⟨k, hk⟩ := IsPGroup.iff_card.1 P.isPGroup
-  have hdvd : r ^ k ∣ Nat.card J := hk ▸ Subgroup.card_subgroup_dvd_card _
-  have hk1 : k ≤ 1 := by
-    by_contra hk1
-    push Not at hk1
-    exact h ((pow_dvd_pow r hk1).trans hdvd)
-  interval_cases k
-  · rw [pow_zero] at hk
-    have : Subsingleton (P : Subgroup J) := (Nat.card_eq_one_iff_unique.1 hk).1
-    exact isCyclic_of_subsingleton
-  · rw [pow_one] at hk
-    exact isCyclic_of_prime_card hk
-
 theorem card_ker_eq_one_or_three {E : Type*} [Group E] [Finite E] [Group.IsPerfect E]
     (π : E →* J) (hπ : Function.Surjective π) (hC : π.ker ≤ Subgroup.center E)
     (hodd : Odd (Nat.card π.ker)) (hr : ∀ r : ℕ, r.Prime → r ≠ 2 → r ≠ 3 → ¬ r ^ 2 ∣ Nat.card J)
@@ -150,7 +135,7 @@ theorem card_ker_eq_one_or_three {E : Type*} [Group E] [Finite E] [Group.IsPerfe
   obtain ⟨C3⟩ := (inferInstance : Nonempty (Sylow 3 π.ker))
   have hC3 := Sylow.card_eq_multiplicity C3
   rw [hpow] at hC3
-  simp only [Nat.factorization_pow, Finsupp.smul_apply, Nat.Prime.factorization_self Nat.prime_three,
+  simp only [Nat.factorization_pow, smul_apply, Nat.Prime.factorization_self Nat.prime_three,
     smul_eq_mul, mul_one] at hC3
   have hle := h3 C3
   rw [hC3] at hle

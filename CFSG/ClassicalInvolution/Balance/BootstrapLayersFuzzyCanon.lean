@@ -1,6 +1,8 @@
 module
 
 public import CFSG.ClassicalInvolution.Balance.BootstrapLayersFuzzyRigid
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -17,13 +19,6 @@ section Subnormal
 
 variable {G : Type*} [Group G]
 
-theorem mem_normalizer_sup {H N : Subgroup G} {g : G} (hH : g ∈ Subgroup.normalizer (H : Set G))
-    (hN : g ∈ Subgroup.normalizer (N : Set G)) :
-    g ∈ Subgroup.normalizer ((H ⊔ N : Subgroup G) : Set G) := by
-  rw [Subgroup.mem_normalizer_iff_map_conj_eq] at hH hN ⊢
-  rw [Subgroup.map_sup]
-  exact congrArg₂ (· ⊔ ·) hH hN
-
 theorem isSubnormal_sup_of_normal {J K N : Subgroup G} (hJ : IsSubnormal J K) (hNK : N ≤ K)
     (hN : K ≤ Subgroup.normalizer (N : Set G)) : IsSubnormal (J ⊔ N) K := by
   induction hJ with
@@ -31,10 +26,10 @@ theorem isSubnormal_sup_of_normal {J K N : Subgroup G} (hJ : IsSubnormal J K) (h
     rw [sup_eq_left.mpr hNK]
     exact IsSubnormal.refl _
   | @step H M K' hHM hHnorm hMK ih =>
-    have hMKle : M ≤ K' := isSubnormal_le hMK
+    have hMKle : M ≤ K' := IsSubnormal.le hMK
     refine IsSubnormal.step (sup_le_sup_right hHM N) ?_ (ih hNK hN)
     rw [Subgroup.normal_subgroupOf_iff_le_normalizer (sup_le_sup_right hHM N)]
-    refine sup_le (fun m hm => mem_normalizer_sup ?_ (hN (hMKle hm))) fun n hn => ?_
+    refine sup_le (fun m hm => mem_normalizer_sup' ?_ (hN (hMKle hm))) fun n hn => ?_
     · exact (Subgroup.normal_subgroupOf_iff_le_normalizer hHM).mp hHnorm hm
     · have hHK : H ≤ K' := hHM.trans hMKle
       have key : ∀ n ∈ N, ∀ x ∈ H ⊔ N, n * x * n⁻¹ ∈ H ⊔ N := by
@@ -106,10 +101,10 @@ theorem isClassicalMember_canonMember {J : Subgroup G} {z : G} (hJ : IsClassical
     have hnorm : ((perfectResidualOf H).subgroupOf H).Normal :=
       (Subgroup.normal_subgroupOf_iff_le_normalizer hIH).mpr
         (Subgroup.le_normalizer.trans (perfectResidualOf_normalizer_contains H))
-    exact isSubnormal_trans (isSubnormal_of_normal_subgroupOf hIH hnorm) hsup
+    exact IsSubnormal.trans (Quasithin.A3.subnormal_of_normal hIH hnorm) hsup
   nonempty_equiv := by
     obtain ⟨e'⟩ := hJ.nonempty_equiv
-    have hJX : J ≤ Subgroup.centralizer ({z} : Set G) := isSubnormal_le hJ.subnormal
+    have hJX : J ≤ Subgroup.centralizer ({z} : Set G) := IsSubnormal.le hJ.subnormal
     have hJC : J ≤ canonMember J z := le_canonMember hJ.perfect
     have hcC : canonMember J z ≤ Subgroup.centralizer ({z} : Set G) :=
       (canonMember_le_sup J z).trans (sup_le hJX (by
@@ -131,7 +126,7 @@ theorem isClassicalMember_canonMember {J : Subgroup G} {z : G} (hJ : IsClassical
         (Subgroup.centralizer ({z} : Set G))) inf_le_left ?_
         ((odd_card_oddCoreIn _).of_dvd_nat (Subgroup.card_dvd_of_le inf_le_right)) ⟨hnc, hn⟩
       intro y hy
-      exact mem_normalizer_inf (Subgroup.le_normalizer hy)
+      exact LocalAnalysis.WeakClosure81.seven_twelve_root_mem_normalizer_inf (Subgroup.le_normalizer hy)
         (normalizer_oddCoreIn _ (hcC hy))
     obtain ⟨φ⟩ := nonempty_quotEquiv_of_surjective hJC (toOddQuot_surjective hJC hcov)
     exact ⟨φ.symm.trans e'⟩
@@ -142,9 +137,9 @@ theorem mem_trivialOnQuot_canonMember {J : Subgroup G} {z a : G} (hJ : IsClassic
   set X : Subgroup G := Subgroup.centralizer ({z} : Set G) with hX
   set N : Subgroup G := oddCoreIn X with hN
   have haX : a ∈ X := Subgroup.mem_centralizer_singleton_iff.mpr haz
-  have hJX : J ≤ X := isSubnormal_le hJ.subnormal
+  have hJX : J ≤ X := IsSubnormal.le hJ.subnormal
   have hnormJN : a ∈ Subgroup.normalizer ((J ⊔ N : Subgroup G) : Set G) :=
-    mem_normalizer_sup ha.1 (normalizer_oddCoreIn X haX)
+    mem_normalizer_sup' ha.1 (normalizer_oddCoreIn X haX)
   have hC : canonMember J z = perfectResidualOf (J ⊔ N) := by
     unfold canonMember
     rw [involutionOddCore_eq_oddCoreIn]
@@ -180,7 +175,7 @@ theorem mem_trivialOnQuot_canonMember {J : Subgroup G} {z a : G} (hJ : IsClassic
   refine le_oddCoreIn_of_normalizes (S := canonMember J z ⊓ N) inf_le_left ?_
     ((odd_card_oddCoreIn _).of_dvd_nat (Subgroup.card_dvd_of_le inf_le_right)) ⟨hmemC, hmemN⟩
   intro y hy
-  exact mem_normalizer_inf (Subgroup.le_normalizer hy) (normalizer_oddCoreIn X (hcX hy))
+  exact LocalAnalysis.WeakClosure81.seven_twelve_root_mem_normalizer_inf (Subgroup.le_normalizer hy) (normalizer_oddCoreIn X (hcX hy))
 
 theorem mem_trivialOnQuot_of_centralizes {J : Subgroup G} {a : G} (ha : ∀ j ∈ J, a * j = j * a) :
     a ∈ trivialOnQuot J := by

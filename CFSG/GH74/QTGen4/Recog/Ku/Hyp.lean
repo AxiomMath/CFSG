@@ -91,3 +91,18 @@ theorem center_T_le_zpowers (h : KuHyp G T M H P z) :
 end KuHyp
 
 end CFSG.GH74.QTGen4.Ku
+
+end
+
+namespace CFSG.GH74.QTGen4.Ku.KuHyp
+open CFSG.Open
+open scoped IsMulCommutative
+variable {G : Type} [Group G] [Finite G] {T : Subgroup G} {M : Subgroup G} {H : Subgroup G} {P : Subgroup G} {z : G}
+
+omit [Finite G] in
+public theorem card_P (h : KuHyp G T M H P z) : Nat.card ↥P = 32 := by
+  have hc := h.pExtra.2.1
+  norm_num at hc
+  exact hc
+
+end CFSG.GH74.QTGen4.Ku.KuHyp

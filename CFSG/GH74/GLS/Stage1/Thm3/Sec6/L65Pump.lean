@@ -4,6 +4,7 @@ public import CFSG.GH74.GLS.TwoThin.PumpData
 public import CFSG.GH74.GLS.C3.Layer1.BkB2G4Def
 public import CFSG.Adapters.ProjectiveSpecialLinear
 public import CFSG.GH74.SectionalRank
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Cyclic
 
 public section
 
@@ -40,7 +41,7 @@ theorem ABar_isComponent (hG : IsKProperSimple G) (hgen4 : CFSG.GH74.Gen4 G) (hB
     CFSG.IsComponent ((ABar I w).subgroupOf
       (centralizer ({sBar z w hzw} : Set (barQ ↥(centralizer ({w} : Set G)))))) := by
   set Y' := centralizer ({w} : Set G) with hY'
-  have hY'ne : Y' ≠ ⊤ := centralizer_involution_ne_top hG.1 hG.2.1 hw
+  have hY'ne : Y' ≠ ⊤ := barC_proper hG.1 hG.2.1 hw
   have hX : IsKGroupNative (barQ ↥Y') :=
     isKGroupNative_of_surjective (X := ↥Y') (isKGroupNative_of_kProper hG.2.2 hY'ne) ⊤
       ((barMk ↥Y').comp (⊤ : Subgroup ↥Y').subtype)

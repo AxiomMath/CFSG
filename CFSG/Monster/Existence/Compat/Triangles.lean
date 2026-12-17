@@ -1,6 +1,8 @@
 module
 
 public import CFSG.Monster.Existence.Defs
+import CFSG.Mathlib.Algebra.Group.Conj
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -10,27 +12,20 @@ open CFSG.Monster.Existence
 
 variable {G : Type} [Group G] {a : G}
 
-theorem orderOf_eq_of_isConj {x y : G} (h : IsConj x y) : orderOf x = orderOf y := by
-  obtain ⟨c, hc⟩ := isConj_iff.1 h
-  exact SemiconjBy.orderOf_eq c ((mul_inv_eq_iff_eq_mul.1 hc))
-
-theorem isConj_mul_comm (x y : G) : IsConj (x * y) (y * x) :=
-  isConj_iff.2 ⟨x⁻¹, by group⟩
-
 section Involution
 
 variable (ha : orderOf a = 2)
 include ha
 
 theorem mul_self_eq_one_of_isConj {x : G} (hx : IsConj a x) : x * x = 1 := by
-  rw [← pow_two, ← orderOf_dvd_iff_pow_eq_one, ← orderOf_eq_of_isConj hx, ha]
+  rw [← pow_two, ← orderOf_dvd_iff_pow_eq_one, ← EvenSporadicStandard.HNRecog.Section3.orderOf_eq_of_isConj_class hx, ha]
 
 theorem inv_eq_of_isConj {x : G} (hx : IsConj a x) : x⁻¹ = x :=
   inv_eq_of_mul_eq_one_right (mul_self_eq_one_of_isConj ha hx)
 
 theorem ne_one_of_isConj {x : G} (hx : IsConj a x) : x ≠ 1 := by
   rintro rfl
-  have := orderOf_eq_of_isConj hx
+  have := EvenSporadicStandard.HNRecog.Section3.orderOf_eq_of_isConj_class hx
   rw [orderOf_one, ha] at this
   omega
 

@@ -57,7 +57,7 @@ theorem not_flip_conj_eq_rho (hne : ∃ c : K', σ c ≠ c) {c' : Fin 3} (hc' : 
     intro l
     have h1 := congrArg (fun v => v c') (LinearMap.congr_fun hEq (l • Pi.single 1 1))
     have h0 := congrArg (fun v => v c') (LinearMap.congr_fun hEq (Pi.single 1 1))
-    simp only [LinearMap.comp_apply, LinearEquiv.coe_coe, suEnd_apply] at h1 h0
+    simp only [LinearMap.comp_apply, LinearEquiv.coe_toLinearMap, suEnd_apply] at h1 h0
     rw [E.flipAt_single_one_smul hc', smul_comm, E.flipAt_apply_self, smul_comm h] at h1
     have h0' : σ γ = (h • (Pi.single 1 1 : Fin 3 → K')) c' := by
       have := h0

@@ -5,6 +5,8 @@ public import CFSG.RankThree.PartOne.S11c.PlaneSp
 public import CFSG.RankThree.PartOne.CTP.SeitzSpIndex
 public import CFSG.RankThree.PartOne.K133.ResTransfer
 public import CFSG.RankThree.PartOne.LIT.RankMatrix
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.GroupTheory.IsSubnormal
 
 public section
 
@@ -47,13 +49,13 @@ theorem goodRes_statedProj_sp_four {K : Type} [Field K] [Finite K] {r p : ℕ} [
   classical
   have : Fact p.Prime := ⟨hp⟩
   have hr : r.Prime := Fact.out
-  have hZ : Subgroup.center (StatedProj (StatedSp 2 K)) = ⊥ := center_eq_bot_of_simple_nonabelian hne
+  have hZ : Subgroup.center (StatedProj (StatedSp 2 K)) = ⊥ := center_eq_bot_of_nonabelian hne
   have hp2 : ¬ p ∣ 2 := fun h => by
     have := Nat.le_of_dvd (by norm_num) h
     omega
   by_cases hpr : p = r
   · subst hpr
-    exact goodRes_statedProj_four_char h5 (exists_natCast_of_card_eq_prime hcard) (by simp)
+    exact goodRes_statedProj_four_char h5 (QuasithinUnique.Setup.Family.exists_natCast_of_card_prime hcard) (by simp)
       (StatedSp 2 K) hne hin
   · have hpK : (p : K) ≠ 0 := by
       intro h0

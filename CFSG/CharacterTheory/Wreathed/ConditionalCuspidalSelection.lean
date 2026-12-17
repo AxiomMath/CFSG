@@ -2,6 +2,8 @@ module
 
 public import CFSG.CharacterTheory.Wreathed.ConditionalCuspidalSelectionModel
 public import CFSG.CharacterTheory.Wreathed.ConditionalCuspidalSelectionPullback
+import CFSG.Mathlib.Data.Nat.Factorization.Defs
+import CFSG.Shared.CharacterTheory.Blocks.CharacterCriterion
 
 public noncomputable section
 
@@ -313,7 +315,7 @@ theorem conditional_actual_principal_cuspidal_selection_and_full_degree_counts_o
     exact ⟨P, hP, hPθ.symm⟩
   have hξirr : ∀ l, (fun g => chr l (Ψ g)) ∈ BlocksIrr Hh := fun l =>
     Semidihedral.Principal.comp_mem_blocksIrr Ψ.toMonoidHom Ψ.surjective
-      (CFSG.BlockBasics.basis_character_mem_irr basisH l)
+      (GL2Columns.label_mem_blocksIrr basisH l)
   have hinj : Set.InjOn (fun l => res (chr l)) ↑CH := by
     intro l₁ hl₁ l₂ hl₂ hres
     obtain ⟨hθ₁, hStab₁, -, hv₁, -, -⟩ := hCfacts l₁ hl₁

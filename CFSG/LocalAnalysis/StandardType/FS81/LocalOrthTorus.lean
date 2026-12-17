@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.StandardType.FS81.LocalGen
 public import CFSG.LocalAnalysis.StandardType.GGCorFiveTwentySpCoord
 public import CFSG.LocalAnalysis.StandardType.GGTableBNbrInnerOrth
+import CFSG.Mathlib.Data.ZMod.Basic
+import CFSG.Mathlib.Logic.Equiv.Defs
 
 public section
 
@@ -295,19 +297,6 @@ private theorem spMat_eq_perm_mul_diag {k : ℕ} (σ : Equiv.Perm (Fin k))
   ext i j
   simp [spMat]
 
-private theorem perm_tail {n : ℕ} {σ : Equiv.Perm (Fin (n + 1))} (hσ : σ 0 = 0) :
-    ∃ π : Equiv.Perm (Fin n), ∀ i, σ i.succ = (π i).succ := by
-  refine ⟨(Equiv.Perm.decomposeFin σ).2, fun i => ?_⟩
-  have hσ' : σ = Equiv.Perm.decomposeFin.symm (Equiv.Perm.decomposeFin σ) :=
-    (Equiv.symm_apply_apply Equiv.Perm.decomposeFin σ).symm
-  have hz : (Equiv.Perm.decomposeFin σ).1 = 0 := by
-    have h := Equiv.Perm.decomposeFin_symm_apply_zero (n := n)
-      (p := (Equiv.Perm.decomposeFin σ).1) (e := (Equiv.Perm.decomposeFin σ).2)
-    rw [← hσ'] at h
-    exact h.symm.trans hσ
-  rw [hσ', Equiv.Perm.decomposeFin_symm_apply_succ, hz]
-  simp
-
 private theorem conj_of_commute {x g : G} (h : Commute x g) : g * x * g⁻¹ = x := by
   rw [← h.eq, mul_assoc, mul_inv_cancel, mul_one]
 
@@ -505,10 +494,10 @@ private theorem exists_dinvTail_prod_nonempty {n : ℕ} {T : Finset (Fin n)}
     (ht : ∀ i, t i = 1 ∨ t i = -1) (heven : Even T.card) :
     ∃ l : List (Fin n × Fin n), (∀ p ∈ l, p.1 ≠ p.2) ∧
       t = (l.map fun p => dinvTail p.1 p.2).prod := by
-  obtain ⟨i, hi⟩ := Finset.nonempty_iff_ne_empty.mpr hT0
+  obtain ⟨i, hi⟩ := Finset.ne_empty_iff_nonempty.mp hT0
   obtain ⟨m, hm⟩ := heven
   obtain ⟨j, hj⟩ : (T.erase i).Nonempty := by
-    rw [Finset.nonempty_iff_ne_empty]
+    rw [← Finset.ne_empty_iff_nonempty]
     intro h
     rw [Finset.erase_eq_empty_iff] at h
     rcases h with h | h
@@ -655,12 +644,6 @@ private theorem dinvMat_mem_realized {n : ℕ} {b₀ : G} {K : Subgroup G} (φ :
       show (Fin.cons (α := fun _ => ZMod 3) (1 : ZMod 3) (dinvTail i j)) m.succ =
         dinvTail i j m from rfl,
       torusCoord_pow, dinv_mulSingle_one hij]
-
-private theorem mem_evenFix0_iff {n : ℕ}
-    {A : Matrix (Fin (n + 1)) (Fin (n + 1)) (ZMod 3)} :
-    A ∈ evenFix0 n ↔ ∃ σ s, IsSign s ∧
-      (σ 0 = 0 ∧ s 0 = 1 ∧ (∏ i : Fin n, s i.succ) = 1) ∧ A = spMat σ s :=
-  Iff.rfl
 
 theorem torusBasis_heven
     (hperm : ∀ σ : Equiv.Perm (Fin n), ∃ w : L, ∀ f, w * τ f * w⁻¹ = τ (permAut σ f))

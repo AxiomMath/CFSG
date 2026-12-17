@@ -93,17 +93,6 @@ private theorem eq_of_conj_eq_s6chn {S G : Type} [Group S] [Group G] [Group.IsPe
     (by rw [conj_pow, hDp, mul_one, mul_inv_cancel]) (hDp (T (φ b)))
     (MulEquiv.ext fun s => DFunLike.congr_fun hhom s)
 
-private theorem ker_le_center_comp_mulEquiv_s6chn {H X P : Type*} [Group H] [Group X] [Group P]
-    (e : H ≃* X) {φ : X →* P} (hφ : φ.ker ≤ Subgroup.center X) :
-    (φ.comp e.toMonoidHom).ker ≤ Subgroup.center H := by
-  intro z hz
-  have hzc : e z ∈ Subgroup.center X := hφ hz
-  rw [Subgroup.mem_center_iff] at hzc ⊢
-  intro y
-  apply e.injective
-  rw [map_mul, map_mul]
-  exact hzc (e y)
-
 theorem ggSecFiveBPermSUK_signedPerm_of_mem_automizer
     {G F : Type} [Group G] [Field F] [Finite F] [CharP F 2] {p a : ℕ}
     (hF : Nat.card F = (2 ^ a) ^ 2) (h : UnitaryFieldData 2 a F)
@@ -124,7 +113,7 @@ theorem ggSecFiveBPermSUK_signedPerm_of_mem_automizer
   let eH : hypSU h 3 0 ≃* SU (unitaryInvolution F 2 a) 6 :=
     SuSplitRootGen.hypSUEquiv h (by decide)
   have : Group.IsPerfect (hypSU h 3 0) :=
-    (isQuasisimple_of_mulEquiv eH.symm
+    (LocalCores.isQuasisimple_of_mulEquiv eH.symm
       (isQuasisimple_SU (p := 2) (f := a) (n := 6) hF (by norm_num) (by simp))).1
   have hZ : ∀ z ∈ Subgroup.center (hypSU h 3 0), z ^ p = 1 → z = 1 :=
     fun _ hz hzp => hypSU_eq_one_of_mem_center_of_pow_eq_one hF h hp hp2 hpq hz hzp

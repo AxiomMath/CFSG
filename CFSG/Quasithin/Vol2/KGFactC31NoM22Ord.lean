@@ -20,7 +20,7 @@ theorem noM22SectionLieExc_of_res
   unfold NoM22SectionLieExc
   intro S _ _ hS Y φ hφ
   have hM : Nat.card (CFSG.Blueprint.NativeSporadic.Carrier .M22) = 443520 :=
-    CFSG.Sporadic.Schreier.m22_card
+    CFSG.Sporadic.Mathieu.card_M22
   have hdvd : Nat.card (CFSG.Blueprint.NativeSporadic.Carrier .M22) ∣ Nat.card S :=
     (Subgroup.card_dvd_of_surjective hφ).trans (Subgroup.card_subgroup_dvd_card Y)
   rw [hM] at hdvd

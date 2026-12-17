@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LocalAnalysis.GLTheoremA.CatC.D3ZP3
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Shared.HardMathSupport.Timmesfeld.ComponentBalance.I_11_3_TablesA_2
 
 set_option linter.unusedSectionVars false
 
@@ -35,7 +37,7 @@ theorem rho_mem_normalizer_iff_k (hK2 : ringChar K ≠ 2) (k : Fin Tag.D4.rank) 
     have h5 := congrArg (fun Z : SL2 K => (Z : Matrix (Fin 2) (Fin 2) K) 1 1) h4
     simpa [Matrix.SpecialLinearGroup.coe_mul, coe_uSL, Matrix.mul_apply, Fin.sum_univ_two] using h5
   · intro h
-    refine mem_normalizer_of_forall_conj_mem _ fun u hu => ?_
+    refine mem_normalizer_of_forall_mem _ fun u hu => ?_
     obtain ⟨c, rfl⟩ := mem_Uk.1 hu
     have e : ρ k X * xUnit Tag.D4 K k c * (ρ k X)⁻¹ = ρ k (X * uSL c * X⁻¹) := by
       rw [map_mul, map_mul, map_inv, simpleRootSL2_uSL]
@@ -66,7 +68,7 @@ theorem normalizes_X10_k (hK2 : ringChar K ≠ 2) (b : Fin Tag.D4.rank → Kˣ) 
   have hT : h ∈ Subgroup.normalizer (Uk K k : Set (ModGL Tag.D4 K)) :=
     rootDiagUnit_mem_normalizer_Uk (K := K) b k
   have hRN : R ∈ Subgroup.normalizer (Uk K k : Set (ModGL Tag.D4 K)) := by
-    refine mem_normalizer_of_forall_conj_mem _ fun u hu => ?_
+    refine mem_normalizer_of_forall_mem _ fun u hu => ?_
     obtain ⟨c, rfl⟩ := mem_Uk.1 hu
     have e1 : R * xUnit Tag.D4 K k c * R⁻¹ = xUnit Tag.D4 K k c := by
       have := (hR (uSL c)).eq

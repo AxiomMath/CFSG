@@ -6,6 +6,8 @@ public import CFSG.ClassicalInvolution.Asc77.AscE184OddQuot
 public import CFSG.ClassicalInvolution.Asc77.AscIHThm4
 public import CFSG.ClassicalInvolution.Asc77.AscE184Basic
 public import CFSG.ClassicalInvolution.Asc77.AscE184Sec
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -55,9 +57,9 @@ theorem MinCex.layer_le_H (c : MinCex p f Ω K S R W H) (hA : EtaAbelian Ω) (hM
     intro J' hJ'
     have hJ : J'.map Y.subtype ∈ Ω := mem_restrictFamily_iff.mp hJ'
     have := AEmpty.restrict hp hΩ (Subgroup.map_subtype_le J') (hAΩ _ hJ)
-    rwa [subgroupOf_map_subtype'] at this
+    rwa [EvenSporadicStandard.TwoFi22.DS81.Reifart.subgroupOf_map_subtype_eq] at this
   have hAΛ' := aEmpty_quotFamily hp hq hΛ hΛ' hN₀odd hAΛ
-  have hltY := natCard_lt_of_ne_top hY
+  have hltY := card_lt_of_ne_top hY
   have hlt : Nat.card (↥Y ⧸ N₀) < Nat.card G := by
     have h1 : Nat.card (↥Y ⧸ N₀) ≤ Nat.card ↥Y :=
       Nat.le_of_dvd Nat.card_pos (Subgroup.index_dvd_card N₀)

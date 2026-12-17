@@ -1,6 +1,5 @@
 module
 
-public import CFSG.Monster.B.GSide.HInnerFusionI3Cert
 public import CFSG.Monster.B.GSide.HInnerFusionDefs
 public import CFSG.Monster.B.GSide.G4TwoC
 public import CFSG.Monster.B.CTIB.DistThreeProductCore
@@ -45,25 +44,18 @@ public import Certificates.Certificate113
 public import Certificates.Certificate114
 public import Certificates.Certificate117
 public import Certificates.Certificate120
-public import Certificates.Certificate3011
-public import Certificates.Certificate3012
 public import Certificates.Certificate3013
 public import Certificates.Certificate3014
-public import Certificates.Certificate3017
 public import Certificates.Certificate3019
-public import Certificates.Certificate3025
 public import Certificates.Certificate3026
 public import Certificates.Certificate3028
 public import Certificates.Certificate3041
-public import Certificates.Certificate3042
-public import Certificates.Certificate3045
 public import Certificates.Certificate3048
 public import Certificates.Certificate3049
 public import Certificates.Certificate3050
 public import Certificates.Certificate3051
 public import Certificates.Certificate3054
 public import Certificates.Certificate3055
-public import Certificates.Certificate3056
 public import Certificates.Certificate3057
 public import Certificates.Certificate3058
 public import Certificates.Certificate3059
@@ -71,7 +63,6 @@ public import Certificates.Certificate3060
 public import Certificates.Certificate3061
 public import Certificates.Certificate3062
 public import Certificates.Certificate3063
-public import Certificates.Certificate3072
 public import Certificates.Certificate3073
 public import Certificates.Certificate3074
 public import Certificates.Certificate3075
@@ -80,22 +71,13 @@ public import Certificates.Certificate3077
 public import Certificates.Certificate3078
 public import Certificates.Certificate3079
 public import Certificates.Certificate3080
-public import Certificates.Certificate3098
 public import Certificates.Certificate3099
 public import Certificates.Certificate3100
-public import Certificates.Certificate3101
-public import Certificates.Certificate3102
 public import Certificates.Certificate3103
-public import Certificates.Certificate3106
-public import Certificates.Certificate3107
-public import Certificates.Certificate3108
 public import Certificates.Certificate3109
 public import Certificates.Certificate3110
 public import Certificates.Certificate3111
-public import Certificates.Certificate3114
 public import Certificates.Certificate3115
-public import Certificates.Certificate3116
-public import Certificates.Certificate3117
 public import Certificates.Certificate3118
 public import Certificates.Certificate3121
 public import Certificates.Certificate3122
@@ -125,22 +107,22 @@ public import Certificates.Certificate16951
 public import Certificates.Certificate1953
 public import Certificates.Certificate1954
 public import Certificates.Certificate16042
-public import Certificates.Certificate3029
 public import Certificates.Certificate3030
 public import Certificates.Certificate3031
 public import Certificates.Certificate16003
 public import Certificates.Certificate16010
 public import Certificates.Certificate16023
-public import Certificates.Certificate3033
 public import Certificates.Certificate3034
 public import Certificates.Certificate3035
 public import Certificates.Certificate3036
-public import Certificates.Certificate3065
-public import Certificates.Certificate3066
-public import Certificates.Certificate3067
 public import Certificates.Certificate3032
-public import Certificates.Certificate3068
 public import Certificates.Certificate3069
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Center_3
 
 public noncomputable section
 
@@ -195,24 +177,6 @@ theorem natCard_inf_centralizer_mul_ncard {G : Type*} [Group G] [Finite G] (K : 
   rw [hcent, horb, Nat.card_congr ConjAct.toConjAct.symm.toEquiv] at h1
   exact h1
 
-theorem natCard_centralizer_conj {G : Type*} [Group G] (g u : G) :
-    Nat.card (Subgroup.centralizer ({g * u * g⁻¹} : Set G)) =
-      Nat.card (Subgroup.centralizer ({u} : Set G)) := by
-  have e : (Subgroup.centralizer ({u} : Set G)).map (MulAut.conj g).toMonoidHom =
-      Subgroup.centralizer {g * u * g⁻¹} := by
-    ext z
-    simp only [Subgroup.mem_map, Subgroup.mem_centralizer_singleton_iff,
-      MulEquiv.coe_toMonoidHom, MulAut.conj_apply]
-    constructor
-    · rintro ⟨x, hx, rfl⟩
-      exact (Commute.conj_iff g).mpr hx
-    · intro h
-      refine ⟨g⁻¹ * z * g, ?_, by group⟩
-      calc g⁻¹ * z * g * u = g⁻¹ * (z * (g * u * g⁻¹)) * g := by group
-        _ = g⁻¹ * (g * u * g⁻¹ * z) * g := by rw [h]
-        _ = u * (g⁻¹ * z * g) := by group
-  rw [← e, Subgroup.card_map_of_injective (MulAut.conj g).injective]
-
 theorem two_pow_dvd_of_mul_eq {a b m : ℕ} (h : a * b = 2 ^ 38 * m) (hb0 : 0 < b)
     (hb : b < 2 ^ 12) : 2 ^ 27 ∣ a := by
   obtain ⟨k, b', hb', rfl⟩ := Nat.exists_eq_two_pow_mul_odd hb0.ne'
@@ -261,7 +225,7 @@ theorem innerTy_eq_three
     {m : ℕ} (hm : m < 2 ^ 23) (h2 : qS m * qS m = 1)
     (hr : ((βr (qS m)) - 1).rank = 2168) : innerTy innerTab m = 3 := by
   obtain ⟨-, h1, h3⟩ := innerRank_spec hm
-  have hne : innerTyRank (innerTy innerTab m) ≠ 1 := fun e => xs_ne_one' ((h1 e).symm.trans h2)
+  have hne : innerTyRank (innerTy innerTab m) ≠ 1 := fun e => CFSG.Monster.B.CTIB.xs_ne_one ((h1 e).symm.trans h2)
   have h4 := (h3 hne).2
   rw [hr] at h4
   exact innerTyRank_eq_2168 h4.symm
@@ -403,14 +367,6 @@ theorem not_two_pow_dvd_of_rank
   rw [natCard_centralizer_xs_mul_ncard htJ] at h
   exact absurd h (by norm_num)
 
-theorem zpowers_normal_of_comm {G : Type*} [Group G] {a : G} (ha : ∀ g, g * a = a * g) :
-    (Subgroup.zpowers a).Normal := by
-  refine ⟨fun n hn g => ?_⟩
-  obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.1 hn
-  have hc : Commute g a := ha g
-  rw [(hc.zpow_right k).eq, mul_inv_cancel_right]
-  exact hn
-
 theorem not_two_dvd_index_q7 :
     ¬ 2 ∣ ((Subgroup.centralizer ({qS 7} : Set Sbp) ⊓ Subgroup.centralizer {xs}).subgroupOf
       (Subgroup.centralizer {qS 7})).index := by
@@ -430,7 +386,7 @@ theorem not_two_dvd_index_q7 :
   set q7' : K := ⟨qS 7, Subgroup.mem_centralizer_singleton_iff.2 rfl⟩ with hq7'
   have hcen : ∀ g : K, g * q7' = q7' * g := fun g =>
     Subtype.ext (Subgroup.mem_centralizer_singleton_iff.1 g.2)
-  have hnorm : (Subgroup.zpowers q7').Normal := zpowers_normal_of_comm hcen
+  have hnorm : (Subgroup.zpowers q7').Normal := zpowers_normal_of_central hcen
   have hp7 : IsPGroup 2 (Subgroup.zpowers q7') := isPGroup_zpowers_of_pow_four
     (Subtype.ext (by
       show qS 7 ^ 4 = 1
@@ -441,7 +397,7 @@ theorem not_two_dvd_index_q7 :
   obtain ⟨P, hP⟩ := (T.isPGroup.map K.subtype).exists_le_sylow
   obtain ⟨-, -, hall, -⟩ := native_sylow_two_center
   obtain ⟨-, z, -, -, hzx, hZ⟩ := hall P
-  have hzmem := CFSG.Monster.mem_map_center_iff.1 (hZ ▸ Subgroup.mem_zpowers z)
+  have hzmem := Quasithin.SteinbergBQ.mem_map_center_subtype.1 (hZ ▸ Subgroup.mem_zpowers z)
   have h7P : qS 7 ∈ (P : Subgroup Sbp) := hP ⟨q7', h7T, rfl⟩
   have hTle : (T : Subgroup K).map K.subtype ≤
       Subgroup.centralizer ({qS 7} : Set Sbp) ⊓ Subgroup.centralizer {z} := fun x hx =>
@@ -451,9 +407,9 @@ theorem not_two_dvd_index_q7 :
   rw [← natCard_inf_centralizer_conj g, hg, hT'card] at hd
   have htJ : g * qS 7 * g⁻¹ ∈ Jbar.op := by
     rw [← centralizer_xs_eq, Subgroup.mem_centralizer_singleton_iff, ← hg]
-    exact (commute_iff_eq _ _).mpr (by rw [conj_mul_conj', conj_mul_conj', hzmem.2 _ h7P])
+    exact (commute_iff_eq _ _).mpr (by rw [conj_mul_conj_inv, conj_mul_conj_inv, hzmem.2 _ h7P])
   have ht2 : g * qS 7 * g⁻¹ * (g * qS 7 * g⁻¹) = 1 := by
-    rw [conj_mul_conj', qS_seven_mul_self]
+    rw [conj_mul_conj_inv, qS_seven_mul_self]
     group
   have htr : ((βr (g * qS 7 * g⁻¹)) - 1).rank = 2168 := by
     rw [rank_conj_inv, rank_qS_seven]
@@ -491,7 +447,7 @@ theorem i3Cert_parts :
       (natBfs (fAct (gA6 ())) 15 854 30241).2.2.1 (natBfs (fAct (gA6 ())) 15 854 30241).2.2.2 =
       true ∧
     (natBfs (fAct (gA6 ())) 15 854 30241).1.size = 30240 := by
-  have h := i3CertOK_eq_true
+  have h := CertificateChecks.Batch3135.i3CertOK_eq_true
   simp only [i3CertOK, frameBOK, Bool.and_eq_true, beq_iff_eq, and_assoc] at h
   exact h
 
@@ -543,8 +499,8 @@ theorem mem_aSet_conj
   refine ⟨?_, conj_mem_jClass hkJ ht1, ?_, ?_⟩
   · have h := conj_mem_Qs (g := k⁻¹) (Jbar.op.inv_mem hkJ) htQ
     rwa [inv_inv] at h
-  · rw [← e7, conj_mul_conj', conj_mul_conj', ht7]
-  · rw [← e7, conj_mul_conj', rank_conj_inv, htr]
+  · rw [← e7, conj_mul_conj_inv, conj_mul_conj_inv, ht7]
+  · rw [← e7, conj_mul_conj_inv, rank_conj_inv, htr]
 
 theorem two_pow_dvd_caseA
     {c : Sbp} (hcQ : c ∈ Qs) (hc : IsConj c labelS)
@@ -749,8 +705,8 @@ theorem mem_bSet_conj
   refine ⟨?_, conj_mem_jClass hkJ ht7, ?_, ?_⟩
   · have h := conj_mem_Qs (g := k⁻¹) (Jbar.op.inv_mem hkJ) htQ
     rwa [inv_inv] at h
-  · rw [← e6, conj_mul_conj', conj_mul_conj', htc]
-  · rw [← e6, conj_mul_conj']
+  · rw [← e6, conj_mul_conj_inv, conj_mul_conj_inv, htc]
+  · rw [← e6, conj_mul_conj_inv]
     exact conj_mem_jClass hkJ ht4
 
 theorem qS854_mem_bSet :
@@ -930,8 +886,8 @@ theorem two_pow_dvd_caseB
     refine mem_bSet_of_rank ?_ (conj_mem_jClass hg (mem_jClass_self _)) ?_ ?_
     · have h := conj_mem_Qs (g := g⁻¹) (Jbar.op.inv_mem hg) (qS_mem 7)
       rwa [inv_inv] at h
-    · rw [← e6, conj_mul_conj', conj_mul_conj', hc7]
-    · rw [← e6, conj_mul_conj', rank_conj_inv, hr]
+    · rw [← e6, conj_mul_conj_inv, conj_mul_conj_inv, hc7]
+    · rw [← e6, conj_mul_conj_inv, rank_conj_inv, hr]
   have h := natCard_kR6_inf_centralizer hq
   have hle : kR6 ⊓ Subgroup.centralizer {g * qS 7 * g⁻¹} ≤
       Subgroup.centralizer ({rs 6} : Set Sbp) ⊓ Subgroup.centralizer {g * qS 7 * g⁻¹} :=
@@ -949,9 +905,9 @@ theorem two_pow_dvd_of_rank_pair
   rw [← natCard_inf_centralizer_conj g₁, hg₁]
   have hc₁l : IsConj (g₁ * c * g₁⁻¹) labelS := (isConj_iff.2 ⟨g₁⁻¹, by group⟩).trans hc
   have hc₁7 : g₁ * c * g₁⁻¹ * qS 7 = qS 7 * (g₁ * c * g₁⁻¹) := by
-    rw [← hg₁, conj_mul_conj', conj_mul_conj', hcy]
+    rw [← hg₁, conj_mul_conj_inv, conj_mul_conj_inv, hcy]
   have hr₁ : ((βr (g₁ * c * g₁⁻¹ * qS 7)) - 1).rank = 2168 := by
-    rw [← hg₁, conj_mul_conj', rank_conj_inv, hrcy]
+    rw [← hg₁, conj_mul_conj_inv, rank_conj_inv, hrcy]
   have hc₁2 := mul_self_of_isConj_labelS hc₁l
   have hc₁4 : (g₁ * c * g₁⁻¹) ^ 4 = 1 := by
     rw [show (4 : ℕ) = 2 + 2 from rfl, pow_add, sq, hc₁2, one_mul]
@@ -961,9 +917,9 @@ theorem two_pow_dvd_of_rank_pair
   set c₂ := h * (g₁ * c * g₁⁻¹) * h⁻¹ with hc₂
   have hc₂l : IsConj c₂ labelS := (isConj_iff.2 ⟨h⁻¹, by rw [hc₂]; group⟩).trans hc₁l
   have hc₂7 : c₂ * qS 7 = qS 7 * c₂ := by
-    rw [hc₂, ← e7, conj_mul_conj', conj_mul_conj', hc₁7]
+    rw [hc₂, ← e7, conj_mul_conj_inv, conj_mul_conj_inv, hc₁7]
   have hr₂ : ((βr (c₂ * qS 7)) - 1).rank = 2168 := by
-    rw [hc₂, ← e7, conj_mul_conj', rank_conj_inv, hr₁]
+    rw [hc₂, ← e7, conj_mul_conj_inv, rank_conj_inv, hr₁]
   by_cases hQ : c₂ ∈ Qs
   · exact two_pow_dvd_caseA hQ hc₂l hc₂7 hr₂
   · exact two_pow_dvd_caseB hJ hQ hc₂l hc₂7 hr₂
@@ -984,16 +940,12 @@ theorem not_two_dvd_index_xhatH :
 theorem finite_vStab_cv0 :
     Finite (vStab cv0) := Finite.of_injective _ Subtype.val_injective
 
-theorem isPGroup_zpowers_of_mul_self {G : Type*} [Group G] {u : G} (hu2 : u * u = 1) :
-    IsPGroup 2 (Subgroup.zpowers u) :=
-  isPGroup_zpowers_of_pow_four (by rw [show (4 : ℕ) = 2 + 2 from rfl, pow_add, sq, hu2, one_mul])
-
 theorem exists_conj_into_P1
     {u : vStab cv0} (hu2 : u * u = 1) :
     ∃ g : vStab cv0, g * u * g⁻¹ * xhatH = xhatH * (g * u * g⁻¹) := by
   have := finite_vStab_cv0
   obtain ⟨g, hg⟩ := exists_conj_mem_of_not_dvd_index _ not_two_dvd_index_xhatH
-    (isPGroup_zpowers_of_mul_self hu2)
+    (isPGroup_two_zpowers_of_mul_self hu2)
   exact ⟨g, Subgroup.mem_centralizer_singleton_iff.1 (hg u (Subgroup.mem_zpowers u))⟩
 
 theorem two_pow_dvd_of_rkH_2048
@@ -1098,7 +1050,7 @@ theorem inner_involution_centralizer_two_pow_of
   obtain ⟨g, hg⟩ := exists_conj_into_P1 hu2
   rw [← natCard_centralizer_conj g]
   refine two_pow_dvd_of_mem_P1 h2C hg ((inferInstance : (commutator (vStab cv0)).Normal).conj_mem u hu g) ?_ ?_
-  · rw [conj_mul_conj', hu2]
+  · rw [conj_mul_conj_inv, hu2]
     group
   · intro h
     apply hu1

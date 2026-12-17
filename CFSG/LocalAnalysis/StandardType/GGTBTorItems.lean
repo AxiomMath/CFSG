@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.StandardType.GGTBTorDefs
+import CFSG.Mathlib.Data.ZMod.Defs
 
 @[expose] public section
 
@@ -66,10 +67,6 @@ theorem ggZetaP_pow_mod {p m : ℕ} (hpm : p ∣ m) (n : ℕ) :
     ggZetaP p m ^ (n % p) = ggZetaP p m ^ n := by
   conv_rhs => rw [← Nat.mod_add_div n p, pow_add, pow_mul, ggZetaP_pow_self hpm, one_pow,
     mul_one]
-
-theorem ggTor_pow_m {m : ℕ} (ζ : Multiplicative (ZMod m)) : ζ ^ m = 1 := by
-  rw [← ofAdd_toAdd ζ, ← ofAdd_nsmul, nsmul_eq_mul, ZMod.natCast_self, zero_mul]
-  rfl
 
 theorem ggTor_zpow_sum {G : Type} [CommGroup G] (g : G) {ι : Type} (s : Finset ι) (e : ι → ℤ) :
     ∏ k ∈ s, g ^ e k = g ^ (∑ k ∈ s, e k) := by

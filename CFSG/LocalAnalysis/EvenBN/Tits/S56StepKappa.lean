@@ -49,7 +49,7 @@ theorem Hyp.s56_mul_mem_U10_of_not_mem (hd : d.Hyp) {e e' : G} (he : e ∈ d.E �
     have hne8 : Nat.card ↥(d.s56U10 ⊔ zpowers e) ≠ 8 := fun h8 => hne (by
       have hle : d.s56U10 ⊔ zpowers e ≤ d.s56U10 :=
         (Subgroup.eq_of_le_of_card_ge le_sup_left (by rw [h8, s56_card_U10])).ge
-      exact hle (mem_sup_right (mem_zpowers e)))
+      exact hle (Subgroup.mem_sup_right (mem_zpowers e)))
     have hpos : 0 < Nat.card ↥(d.s56U10 ⊔ zpowers e) := Nat.card_pos
     rw [hd.s56_card_E_inf_F, hk]
     rw [hk] at hne8 hpos

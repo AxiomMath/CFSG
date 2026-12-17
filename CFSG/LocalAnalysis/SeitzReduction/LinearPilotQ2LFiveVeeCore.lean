@@ -11,6 +11,7 @@ public import Mathlib.Tactic.ENatToNat
 public import Mathlib.Tactic.Polynomial.Basic
 public import Mathlib.Tactic.ReduceModChar
 public import Mathlib.Topology.Sheaves.Presheaf
+import CFSG.Mathlib.Algebra.Group.Hom.Defs
 
 public section
 
@@ -25,12 +26,12 @@ variable {X : Type*} [Group X] {E : Type*} [AddCommGroup E]
 
 theorem addMonoidEnd_apply_inv_apply (ρ : X →* AddMonoid.End E) (x : X) (e : E) :
     ρ x (ρ x⁻¹ e) = e := by
-  rw [← addMonoidEnd_mul_apply, ← map_mul, mul_inv_cancel, map_one]
+  rw [← heis_end_mul_apply, ← map_mul, mul_inv_cancel, map_one]
   rfl
 
 theorem addMonoidEnd_inv_apply_apply (ρ : X →* AddMonoid.End E) (x : X) (e : E) :
     ρ x⁻¹ (ρ x e) = e := by
-  rw [← addMonoidEnd_mul_apply, ← map_mul, inv_mul_cancel, map_one]
+  rw [← heis_end_mul_apply, ← map_mul, inv_mul_cancel, map_one]
   rfl
 
 theorem card_fixed_eq_of_mul_eq (ρ : X →* AddMonoid.End E) {P x y : X} (h : P * x = y * P) :
@@ -41,15 +42,15 @@ theorem card_fixed_eq_of_mul_eq (ρ : X →* AddMonoid.End E) {P x y : X} (h : P
       invFun := fun e => ⟨ρ P e, ?_⟩
       left_inv := fun e => Subtype.ext (addMonoidEnd_apply_inv_apply ρ P e)
       right_inv := fun e => Subtype.ext (addMonoidEnd_inv_apply_apply ρ P e) }
-  · rw [hxy, map_mul, map_mul, addMonoidEnd_mul_apply, addMonoidEnd_mul_apply,
+  · rw [hxy, map_mul, map_mul, heis_end_mul_apply, heis_end_mul_apply,
       addMonoidEnd_apply_inv_apply, e.2]
-  · rw [← addMonoidEnd_mul_apply, ← map_mul, ← h, map_mul, addMonoidEnd_mul_apply, e.2]
+  · rw [← heis_end_mul_apply, ← map_mul, ← h, map_mul, heis_end_mul_apply, e.2]
 
 theorem eq_zero_of_mul_eq (ρ : X →* AddMonoid.End E) {P x y : X} (h : P * x = y * P)
     (hx : ∀ e, ρ x e = e → e = 0) (e : E) (he : ρ y e = e) : e = 0 := by
   have h1 : ρ x (ρ P⁻¹ e) = ρ P⁻¹ e := by
     have hxy : x = P⁻¹ * y * P := by rw [mul_assoc, ← h]; group
-    rw [hxy, map_mul, map_mul, addMonoidEnd_mul_apply, addMonoidEnd_mul_apply,
+    rw [hxy, map_mul, map_mul, heis_end_mul_apply, heis_end_mul_apply,
       addMonoidEnd_apply_inv_apply, he]
   have h2 := hx _ h1
   rw [← addMonoidEnd_apply_inv_apply ρ P e, h2, map_zero]

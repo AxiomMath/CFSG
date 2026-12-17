@@ -16,25 +16,6 @@ variable {K : Type} [Field K] [Finite K] {f : ℕ} [CharP K 2] {n : ℕ} {d : Li
     (d.getD b 0 ≤ i.val ∧ i.val < d.getD (b + 1) 0) →
     ¬ (d.getD b 0 ≤ j.val ∧ j.val < d.getD (b + 1) 0) → A i j = 0 ∧ A j i = 0
 
-private theorem plr_getD_mono {d : List ℕ} (hd : IsCut n d) (i : ℕ) :
-    ∀ {j : ℕ}, i ≤ j → j ≤ d.length - 1 → d.getD i 0 ≤ d.getD j 0 := by
-  have aux : ∀ k j, j = i + k → j ≤ d.length - 1 → d.getD i 0 ≤ d.getD j 0 := by
-    intro k; induction k with
-    | zero => intro j hj _; rw [hj, Nat.add_zero]
-    | succ k ih =>
-      intro j hj hjlen
-      have hprev : d.getD (i + k) 0 ≤ d.getD j 0 := by
-        have hstep : d.getD (i + k) 0 < d.getD (i + k + 1) 0 := hd.strict (i + k) (by omega)
-        rw [show j = i + k + 1 from by omega]; exact hstep.le
-      exact le_trans (ih (i + k) rfl (by omega)) hprev
-  intro j hij hj
-  exact aux (j - i) j (by omega) hj
-
-private theorem plr_getD_le {d : List ℕ} (hd : IsCut n d) {i : ℕ} (hi : i < d.length) :
-    d.getD i 0 ≤ n := by
-  have h := plr_getD_mono hd i (show i ≤ d.length - 1 by omega) le_rfl
-  rwa [hd.last] at h
-
 @[expose] def plr_cutBlock (d : List ℕ) (j : ℕ) : ℕ :=
   Nat.findGreatest (fun b => d.getD b 0 ≤ j) (d.length - 1)
 
@@ -187,7 +168,7 @@ theorem BlockDiag.stabV {g : GL (Fin n) K} (hd : IsCut n d)
           omega
         rw [(hg (plr_cutBlock d k.val) hbl k j hkin hjout).2, zero_mul]
       · rw [hw k (le_of_not_gt hk), mul_zero]
-  · rw [LinearEquiv.finrank_map_eq, finrank_Vsub (plr_getD_le hd hi)]
+  · rw [LinearEquiv.finrank_map_eq, finrank_Vsub (q2cFPt_le_last hd hi)]
 
 end CFSG.ClassicalInvolution.Phan.PhanE.Flag
 

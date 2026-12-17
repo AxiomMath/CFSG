@@ -53,3 +53,17 @@ abbrev barMk (G : Type) [Group G] : G →* Bar G :=
   QuotientGroup.mk' (primeComplementCore (G := G) 3)
 
 end CFSG.LocalAnalysis.RankThreeTheoremC.KFactProofs.K2
+
+end
+
+namespace CFSG.LocalAnalysis.RankThreeTheoremC.KFactProofs.K2
+open CFSG.RankThreeCoreUniqueness.Helpers
+open Subgroup
+open scoped MatrixGroups
+variable {G : Type} [Group G] [Finite G]
+
+omit [Finite G] in
+public theorem pa_ker : (barMk G).ker = primeComplementCore (G := G) 3 :=
+  QuotientGroup.ker_mk' _
+
+end CFSG.LocalAnalysis.RankThreeTheoremC.KFactProofs.K2

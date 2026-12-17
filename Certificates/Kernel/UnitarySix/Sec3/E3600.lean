@@ -15,7 +15,7 @@ open CFSG.EvenSmallLie.UnitarySix.YamadaSec3 CFSG.RankThree.Native
 
 theorem wK_spec {w : List ℕ} (hw : ∀ k ∈ w, k < 18) :
     wA w = unpack 693 10 (wK w) ∧ canonK 693 10 (mask 10) (693 * 10) (wK w) = true :=
-  wA_unpack hG hc hid hidA w hw
+  wA_unpack hG hc CFSG.KC.U6Sec3.canon_pidn CFSG.KC.U6Sec3.idA_eq_pidn w hw
 
 section
 
@@ -28,7 +28,7 @@ theorem conj_canon {g gi : ℕ} (hg : PermK g gi = true) :
   canon_comp (PermK.canon hg) (canon_comp hX (PermK.canon_inv hg))
 
 theorem eq_id : eqA 693 (unpack 693 10 X) (idA 693) = Nat.beq X (pidn 693 10) := by
-  rw [hidA, eq_unpack hX hid]
+  rw [CFSG.KC.U6Sec3.idA_eq_pidn, eq_unpack hX CFSG.KC.U6Sec3.canon_pidn]
 
 theorem wconj {w : List ℕ} (hw : ∀ k ∈ w, k < 18) (hp : PermK (wK w) (wKI w) = true) :
     conjA 693 (wA w) (unpack 693 10 X) =

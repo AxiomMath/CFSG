@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.UniquenessCase.UCFront09R912A5
 public import CFSG.Quasithin.Background.C1Basic
 import CFSG.Quasithin.EmptyFaithful.SzF53A2
 import CFSG.Quasithin.EmptyFaithful.S152He9W
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
 
 public section
 
@@ -20,7 +21,7 @@ theorem card_map_eq_four {X : Type} [Group X] [Finite X] {V : Subgroup X}
     (hV : IsPGroup 2 V) (hodd : ¬ 2 ∣ V.index) : Nat.card (V.map φ) = 4 := by
   obtain ⟨a, ha⟩ := IsPGroup.iff_card.1 (hV.map φ)
   have h60 := card_mul_index (V.map φ)
-  rw [index_map_eq V hφ hker, ha, CFSG.Quasithin.SzF53A2.card_alternatingGroup] at h60
+  rw [index_map_eq V hφ hker, ha, card_alternatingGroup_fin_five] at h60
   rw [ha]
   have ha2 : a ≤ 2 := by
     by_contra h
@@ -98,7 +99,7 @@ theorem cgsIn_ne_of_isAlt {X Y S : Subgroup G} (hXY : X ≤ Y) (hYX : Y ≤ norm
     rw [h] at h4
   · rw [card_bot] at h4
     omega
-  · rw [card_top, CFSG.Quasithin.SzF53A2.card_alternatingGroup] at h4
+  · rw [card_top, card_alternatingGroup_fin_five] at h4
     omega
 
 end CFSG.LocalAnalysis.UniquenessCase.UC22.F09

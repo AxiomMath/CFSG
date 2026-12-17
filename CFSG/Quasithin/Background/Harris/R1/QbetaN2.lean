@@ -44,7 +44,7 @@ theorem pCore_le_kerM [Fintype Ω] [DecidableEq Ω] (C : FamCtx K1 L2 S Zs Ω)
       simpa [mul_assoc] using this
     have hNK : K1 ⊓ pCoreOf 2 (K1 ⊔ S) ≤ pCoreOf 2 K1 := by
       refine le_pCoreOf_of_le_normalizer 2 inf_le_left ?_ ?_
-      · exact F7.le_normalizer_inf Subgroup.le_normalizer
+      · exact LocalAnalysis.SteinbergBV.ConstantRank.le_normalizer_inf Subgroup.le_normalizer
           (le_sup_left.trans (le_normalizer_pCoreOf 2 (K1 ⊔ S)))
       · exact (pCoreOf_isPGroup 2 (K1 ⊔ S)).to_le inf_le_right
     have hcO : y * k * y⁻¹ * (k : G)⁻¹ ∈ C.kerM := pCoreK1_le_kerM C hodd (hNK ⟨hcK, hcP⟩)

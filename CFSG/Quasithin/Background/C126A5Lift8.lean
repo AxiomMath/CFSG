@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Quasithin.Background.C126A5Lift6
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
 
 set_option linter.unusedSectionVars false
 
@@ -35,15 +36,6 @@ theorem mem_of_pow_three_of_two_element {K : Subgroup G} {q k y : G}
     have : (⟨q, hq⟩ : ↥N) ^ 2 ^ m = 1 := Subtype.ext (by simpa using hqm)
     rw [this, map_one]
   exact Subgroup.mem_subgroupOf.1 ((QuotientGroup.eq_one_iff _).1 (eq_one_of_pow_three h3 h4))
-
-theorem mem_alt_of_pow_three {g : Perm (Fin 5)} (h : g ^ 3 = 1) :
-    g ∈ alternatingGroup (Fin 5) := by
-  rw [Equiv.Perm.mem_alternatingGroup]
-  have h1 : Equiv.Perm.sign g ^ 3 = 1 := by rw [← map_pow, h, map_one]
-  rcases Int.units_eq_one_or (Equiv.Perm.sign g) with h2 | h2
-  · exact h2
-  · rw [h2] at h1
-    exact absurd h1 (by decide)
 
 section CV
 
@@ -82,7 +74,7 @@ theorem mem_Khat_of_pow_three
   have hyN : y ∈ Subgroup.normalizer (V : Set G) := s.H_le_N hyH
   have hcube : (d.th (cv hV y)) ^ 3 = 1 := by
     rw [← d.th_pow hyL, ← cv_pow hV hyN, hy3, cv_one, d.th_one]
-  have hsign : d.th (cv hV y) ∈ alternatingGroup (Fin 5) := mem_alt_of_pow_three hcube
+  have hsign : d.th (cv hV y) ∈ alternatingGroup (Fin 5) := mem_alternatingGroup_of_pow_three hcube
   obtain ⟨k, hk⟩ := hx.alpha_surj ⟨d.th (cv hV y), hsign⟩
   have hk' : d.th (cv hV (k : G)) = d.th (cv hV y) := by
     have := congrArg Subtype.val hk
@@ -106,7 +98,7 @@ theorem Jt_conj_mem_Khat
     (hRad : twoResidual H ⊓ Subgroup.centralizer (V : Set G) ≤ pCoreOf 2 H) {t k : G}
     (ht : t ∈ Jt s) (hk : k ∈ Khat s d x) : t * k * t⁻¹ ∈ Khat s d x := by
   have hxK : x ∈ twoResidual H :=
-    mem_O2_of_odd (s.Y_le hx.mem) (by rw [hx.ord]; decide)
+    AGLEmbeddingD2.GN.mem_O2_of_odd (s.Y_le hx.mem) (by rw [hx.ord]; decide)
   have hx3 : x ^ 3 = 1 := by rw [← hx.ord]; exact pow_orderOf_eq_one x
   have htH : t ∈ H := ht.1
   have hxt : t * x * t⁻¹ ∈ Khat s d x := by

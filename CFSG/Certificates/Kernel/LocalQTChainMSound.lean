@@ -2,6 +2,10 @@ module
 
 public import Certificates.Data.Kernel.LocalQT.ChainInj
 public import CFSG.Certificates.Kernel.LocalQTBfsKSound
+import CFSG.Mathlib.Data.Bool.Basic
+import CFSG.Init.Core
+import CFSG.Init.Data.Nat.Basic
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
 
 public section
 
@@ -13,16 +17,9 @@ variable {n : ℕ}
 
 @[expose] def FC (n x : ℕ) : Prop := P.ofFn n (P.img x) = x ∧ ∀ i < n, P.img x i < n
 
-theorem strictN_eq (y : ℕ) (k : ℕ → ℕ) : CFSG.KC.Loop.strictN y k = k y := by
-  cases y <;> rfl
-
 theorem img_ofFn (hn : n ≤ 32) {g : ℕ → ℕ} (hg : ∀ i < n, g i < n) {i : ℕ} (hi : i < n) :
     P.img (P.ofFn n g) i = g i := by
   rw [P.img_eq, P.ofFn_eq, P.E_digit (fun j hj => by have := hg j hj; omega) hi]
-
-theorem ofFn_congr {f g : ℕ → ℕ} (h : ∀ i < n, f i = g i) : P.ofFn n f = P.ofFn n g := by
-  rw [P.ofFn_eq, P.ofFn_eq]
-  exact P.E_congr h
 
 theorem fc_ofFn (hn : n ≤ 32) {g : ℕ → ℕ} (hg : ∀ i < n, g i < n) : FC n (P.ofFn n g) :=
   ⟨ofFn_congr fun i hi => img_ofFn hn hg hi, fun i hi => by rw [img_ofFn hn hg hi]; exact hg i hi⟩
@@ -31,12 +28,6 @@ theorem fc_ext {x y : ℕ} (hx : FC n x) (hy : FC n y) (h : ∀ i < n, P.img x i
     x = y := by
   rw [← hx.1, ← hy.1, P.ofFn_eq, P.ofFn_eq]
   exact P.E_congr h
-
-theorem img_code_lt (hn : n ≤ 32) (σ : Perm (Fin n)) {i : ℕ} (hi : i < n) :
-    P.img (P.code σ) i < n := by
-  have e : P.img (P.code σ) i = ((σ ⟨i, hi⟩ : Fin n) : ℕ) := P.img_code hn σ ⟨i, hi⟩
-  rw [e]
-  exact (σ _).isLt
 
 theorem fc_code (hn : n ≤ 32) (σ : Perm (Fin n)) : FC n (P.code σ) := by
   refine ⟨?_, fun i hi => img_code_lt hn σ hi⟩
@@ -104,9 +95,9 @@ theorem idxGo_eq (F : ℕ) : ∀ (C : List Lvl) (h acc mult : ℕ),
   | [], h, acc, mult => by
     change Bool.rec (motive := fun _ => ℕ) F acc (Nat.beq h (P.one n)) = _
     by_cases e : h = P.one n
-    · rw [P.beq_iff.2 e]
+    · rw [beq_eq_true.2 e]
       simp [sift, e]
-    · rw [beq_false e]
+    · rw [nbeqF e]
       simp [sift, e]
   | lv :: C, h, acc, mult => by
     change CFSG.KC.Loop.strictN (P.img h lv.1) (fun j => CFSG.KC.Loop.strictN (getK lv.2.1 j)
@@ -114,13 +105,13 @@ theorem idxGo_eq (F : ℕ) : ∀ (C : List Lvl) (h acc mult : ℕ),
         (CFSG.KC.Loop.strictN (P.mul n (P.inv n u) h) fun h' =>
           idxGo n F C h' (Nat.add acc (Nat.mul (getK lv.2.2.1 j) mult)) (Nat.mul mult lv.2.2.2))
         F (Nat.beq u 0)) = _
-    rw [strictN_eq, strictN_eq]
+    rw [KS.Ord.strictN_eqO, KS.Ord.strictN_eqO]
     by_cases e : getK lv.2.1 (P.img h lv.1) = 0
-    · rw [P.beq_iff.2 e]
+    · rw [beq_eq_true.2 e]
       simp [sift, e]
-    · rw [beq_false e]
+    · rw [nbeqF e]
       dsimp only
-      rw [strictN_eq, idxGo_eq F C]
+      rw [KS.Ord.strictN_eqO, idxGo_eq F C]
       simp only [sift, e, ↓reduceIte]
       cases sift n C (P.mul n (P.inv n (getK lv.2.1 (P.img h lv.1))) h) with
       | none => rfl
@@ -224,7 +215,7 @@ theorem testBit_posMask (lv : Lvl) (i : ℕ) : ∀ m, (posMask lv m).testBit i =
     change (Nat.lor (posMask lv m) (Bool.rec (motive := fun _ => ℕ)
       (Nat.shiftLeft 1 (getK lv.2.2.1 m)) 0 (Nat.beq (getK lv.2.1 m) 0))).testBit i = true ↔ _
     by_cases e : getK lv.2.1 m = 0
-    · rw [P.beq_iff.2 e]
+    · rw [beq_eq_true.2 e]
       change (posMask lv m ||| 0).testBit i = true ↔ _
       rw [Nat.or_zero, testBit_posMask lv i m]
       constructor
@@ -234,9 +225,9 @@ theorem testBit_posMask (lv : Lvl) (i : ℕ) : ∀ m, (posMask lv m).testBit i =
         rcases Nat.lt_succ_iff_lt_or_eq.1 hj with hj | rfl
         · exact ⟨j, hj, h⟩
         · exact absurd e h.1
-    · rw [beq_false e]
+    · rw [nbeqF e]
       change (Nat.lor (posMask lv m) (Nat.shiftLeft 1 (getK lv.2.2.1 m))).testBit i = true ↔ _
-      rw [P.lor_eq, Nat.testBit_or, Nat.testBit_two_pow, Bool.or_eq_true, testBit_posMask lv i m,
+      rw [cctOr_eq, Nat.testBit_or, Nat.testBit_two_pow, Bool.or_eq_true, testBit_posMask lv i m,
         decide_eq_true_iff]
       constructor
       · rintro (⟨j, hj, h⟩ | h)
@@ -254,9 +245,9 @@ theorem validCnt_eq (U : List ℕ) : ∀ m,
     change validCnt m U + Bool.rec (motive := fun _ => ℕ) 1 0 (Nat.beq (getK U m) 0) = _
     rw [validCnt_eq U m, Finset.range_add_one, Finset.filter_insert]
     by_cases e : getK U m = 0
-    · rw [P.beq_iff.2 e]
+    · rw [beq_eq_true.2 e]
       simp [e]
-    · rw [beq_false e]
+    · rw [nbeqF e]
       simp only [ne_eq, e, not_false_eq_true, ↓reduceIte]
       rw [Finset.card_insert_of_notMem (by simp)]
 
@@ -269,15 +260,15 @@ theorem lvOK_of {lv : Lvl} {prev : List ℕ}
     (h2 : Nat.beq (posMask lv n) (Nat.sub (Nat.shiftLeft 1 lv.2.2.2) 1) = true)
     (h3 : CFSG.KC.Ord.andB (Nat.blt 0 lv.2.2.2) (Nat.beq (validCnt n lv.2.1) lv.2.2.2) = true) :
     LvOK n lv := by
-  rw [P.andB_iff, P.blt_iff, P.beq_iff] at h3
-  rw [P.beq_iff] at h2
+  rw [P.andB_iff, blt_eq_true, beq_eq_true] at h3
+  rw [beq_eq_true] at h2
   rw [P.allN_iff] at h1
   have hv : ∀ j < n, getK lv.2.1 j ≠ 0 → (∃ σ : Perm (Fin n), P.code σ = getK lv.2.1 j) ∧
       getK lv.2.2.1 j < lv.2.2.2 := by
     intro j hj e
     have := h1 j hj
-    rw [P.impB_iff, P.notB_iff, P.beq_iff, P.letB_eq, P.andB_iff, P.andB_iff, P.andB_iff,
-      P.blt_iff] at this
+    rw [P.impB_iff, P.notB_iff, beq_eq_true, Misc.E6Std.letB_eq', P.andB_iff, P.andB_iff, P.andB_iff,
+      blt_eq_true] at this
     obtain ⟨hp, -, -, hlt⟩ := this e
     exact ⟨P.exists_of_permK hp, hlt⟩
   have hcov : ∀ i < lv.2.2.2, ∃ j < n, getK lv.2.1 j ≠ 0 ∧ getK lv.2.2.1 j = i := by

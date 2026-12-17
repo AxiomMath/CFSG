@@ -45,11 +45,6 @@ section Pair
 
 variable {F : Type} [Field F] {X : Type} [Group X]
 
-theorem torusHom_neg_one : torusHom F (-1 : Fˣ) = -1 := by
-  refine Subtype.ext ?_
-  ext i j
-  fin_cases i <;> fin_cases j <;> simp [coe_torusHom]
-
 theorem exists_sqrt_of_standardPair [Finite X] (h2 : (2 : F) ≠ 0) {W U V : Subgroup X}
     (h : LinearBlockStandardPair F W U V) {i : Fˣ} (hi : i * i = -1) {a b : X} (ha : a ∈ U)
     (hb : b ∈ V) (ha2 : orderOf a = 2) (hb2 : orderOf b = 2) :

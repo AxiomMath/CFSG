@@ -31,7 +31,7 @@ theorem s168e3_threeNat_data_of_sum_three_alt_five_of_s15_eq_one
       MBarGT D.M V₀ V 2 := by
   obtain ⟨t, ht, ht2, ht1, htr, hconc⟩ := c.conc
   have hc : s16h_H5Cfg (Mbar D.M V₀ V hV) (lBar V₀ V hV L) t :=
-    ⟨s15_Infra_vtil_sq_eq_one V₀ V hV, ht, ht2, ht1, htr, hconc, hcomp, hthin⟩
+    ⟨s15_LP_vtil_sq_eq_one V₀ V hV, ht, ht2, ht1, htr, hconc, hcomp, hthin⟩
   have htrans : ∀ I₁ ∈ irrSet (lBar V₀ V hV L), ∀ I₂ ∈ irrSet (lBar V₀ V hV L),
       ∃ g ∈ Mbar D.M V₀ V hV ⊓ Subgroup.normalizer
         (lBar V₀ V hV L : Set (MulAut (Vtil V₀ V hV))),

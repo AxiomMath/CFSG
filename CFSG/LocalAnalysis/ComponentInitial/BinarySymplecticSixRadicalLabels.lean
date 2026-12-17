@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.ComponentInitial.BinarySymplecticSixFusionOrbits
 public import CFSG.LocalAnalysis.ComponentInitial.BinarySymmetricThreeFullCosetMiddleSubgroup
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public noncomputable section
 
@@ -112,12 +114,12 @@ theorem mem_radSub_iff {x : G} :
     obtain ⟨a, ha, s, hs, rfl⟩ := (mem_sup_of_le_centralizer
       (zpowers_le_centralizer_pullSub φ hzC _)).1 hx
     obtain ⟨B, rfl⟩ := (mem_pullSub_iff φ he).1 ha
-    rcases eq_one_or_eq_of_mem_zpowers hz hs with rfl | rfl
+    rcases GH72.eq_one_or_eq_of_mem_zpowers hz hs with rfl | rfl
     · exact ⟨Multiplicative.toAdd B, 0, by rw [ofAdd_toAdd, zPow_zero]⟩
     · exact ⟨Multiplicative.toAdd B, 1, by rw [ofAdd_toAdd, zPow_one]⟩
   · rintro ⟨B, ε, rfl⟩
-    exact mul_mem (mem_sup_left ((mem_pullSub_iff φ he).2 ⟨_, rfl⟩))
-      (mem_sup_right (zPow_mem z ε))
+    exact mul_mem (Subgroup.mem_sup_left ((mem_pullSub_iff φ he).2 ⟨_, rfl⟩))
+      (Subgroup.mem_sup_right (zPow_mem z ε))
 
 theorem range_radHom : (radHom φ he hzC hz).range = radSub φ z e := by
   ext x

@@ -1,6 +1,10 @@
 module
 
 public import CFSG.Quasithin.Vol2.Ch4Sec2Thm4213FFw
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Mathlib.Algebra.Group.End
 
 public section
 
@@ -12,18 +16,13 @@ section Klein
 
 variable {M : Type*} [Group M]
 
-theorem pow_val_add {a : M} (ha : a ^ 2 = 1) (x y : ZMod 2) :
-    a ^ (x + y).val = a ^ x.val * a ^ y.val := by
-  rw [ZMod.val_add, ← pow_add]
-  conv_rhs => rw [← Nat.mod_add_div (x.val + y.val) 2, pow_add, pow_mul, ha, one_pow, mul_one]
-
 @[expose] def klein {a b : M} (ha : a ^ 2 = 1) (hb : b ^ 2 = 1) (hab : a * b = b * a) :
     Multiplicative (Fin 2 → ZMod 2) →* M where
   toFun v := a ^ (Multiplicative.toAdd v 0).val * b ^ (Multiplicative.toAdd v 1).val
   map_one' := by simp
   map_mul' v w := by
     simp only [toAdd_mul, Pi.add_apply]
-    rw [pow_val_add ha, pow_val_add hb]
+    rw [pow_val_add_two ha, pow_val_add_two hb]
     set p := (Multiplicative.toAdd v 0).val
     set q := (Multiplicative.toAdd w 0).val
     set r := (Multiplicative.toAdd v 1).val
@@ -228,11 +227,6 @@ section Dihedral
 
 variable {U : Type*} [CommGroup U]
 
-theorem pow_apply_eq {g : MulAut U} {u : U} (h : g u = u) (n : ℕ) : (g ^ n) u = u := by
-  induction n with
-  | zero => rfl
-  | succ n ih => rw [pow_succ, MulAut.mul_apply, h, ih]
-
 theorem fixU_eq_or_commU_eq [Finite U] (hU2 : ∀ u : U, u ^ 2 = 1) (hU64 : Nat.card U = 64)
     {σ : MulAut U} (hσ3 : σ ^ 3 = 1) (hfree : ∀ u, σ u = u → u = 1) {a b : MulAut U}
     (ha2 : a ^ 2 = 1) (hb2 : b ^ 2 = 1) (ha1 : a ≠ 1) (hb1 : b ≠ 1) (hne : a ≠ b)
@@ -402,7 +396,7 @@ theorem isFFModule_of_dihedral [Finite U] (hU2 : ∀ u : U, u ^ 2 = 1) (hU64 : N
         rintro _ ⟨v, rfl⟩
         have hzu : (r ^ 2) u = u := mem_fixU.mp hu
         have hbu : b u = u := mem_fixU.mp (hfix ▸ hu)
-        rw [klein_apply, MulAut.mul_apply, pow_apply_eq hbu, pow_apply_eq hzu]
+        rw [klein_apply, MulAut.mul_apply, pow_apply_of_fix hbu, pow_apply_of_fix hzu]
       rw [hU64, h4]
       have := Subgroup.card_le_of_le hle
       omega
@@ -599,7 +593,7 @@ theorem ff_of_case5 (h5 : CFSG.Quasithin.IsHatA6Block (perfectCore (L ⊓ H))) :
       (by rw [← map_pow, hs2, map_one])
       (by rw [← map_inv, ← map_mul, ← map_mul, hsr, map_inv]) (hmemA r) (hmemA s)
   refine ⟨hV, B1Red.isFFModule_mono ?_ hFF⟩
-  exact T4213N.autOn_le_of_acts c.sup_le_normalizer_V fun a ha =>
+  exact Vol2.Ch10.SecC.autOn_le_of_acts c.sup_le_normalizer_V fun a ha =>
     ⟨a, (((perfectCore_le _).trans inf_le_left).trans le_sup_left) ha, fun _ _ => rfl⟩
 
 end Conf4212

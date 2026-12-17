@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.StandardType.GGNbrFrameOneCoord
 public import CFSG.LocalAnalysis.StandardType.GGNbrFrameOneEltDefs
 public import CFSG.LocalAnalysis.StandardType.GGNbrFrameNineTransfer
 public import CFSG.LocalAnalysis.StandardType.GGCorFiveTwentyUSigned
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 
@@ -95,7 +96,7 @@ theorem ggTorusCoordModel {p r : ℕ} {R : Type} [Group R] {I : Set (MulAut R)}
   set Θ : Multiplicative (Fin k → ZMod p) ≃* ↥A := MulEquiv.ofBijective Θ₀ hΘ₀bij with hΘ
   have hΘval : ∀ f, ((Θ f : ↥A) : MulAut L') = Λ (τ f) := fun f => rfl
   have hcop : Nat.Coprime p (Nat.card ψ.ker) := by
-    rw [TableBUR.ker_eq_center_of_surjective hψ hker hZ]
+    rw [ker_eq_center_of_surjective_of_center_eq_bot hψ hker hZ]
     exact (Nat.Prime.coprime_iff_not_dvd hp).mpr hcpL
   have hτab : IsElemAbelian p τ.range := hτE ▸ hEab
   obtain ⟨σ₀, hσ₀⟩ := OrthRest.exists_section_of_coprime hψ hker hp hcop hτab

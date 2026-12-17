@@ -5,6 +5,7 @@ public import CFSG.Quasithin.Vol2.Ch5Sec1Lem5113Cmp
 public import CFSG.Quasithin.Vol2.Ch5Sec1Lem5115
 public import CFSG.Quasithin.Vol2.Ch5Sec1Lem5113D4
 public import CFSG.Quasithin.Vol2.Ch5Sec1Lem5113
+import CFSG.Shared.Quasithin.Background.A4Defs
 
 public section
 
@@ -37,7 +38,7 @@ theorem Main513.inH_centralizer (m : Main513 G T M L V H B D K₁ X Kh₁ n)
   have hKX' : oTwoUpper H ≤ Subgroup.centralizer (Z : Set G) := m.lt.le.trans h4
   have hHX' : H ≤ Subgroup.centralizer (Z : Set G) := by
     have hTK : T ⊔ oTwoUpper H = H := by
-      rw [← F6.twoResidual_eq_oTwoUpper]
+      rw [← twoResidual_eq_oTwoUpper_bridge]
       exact sup_twoResidual_eq hTsyl
     rw [← hTK]
     exact sup_le hTX' hKX'

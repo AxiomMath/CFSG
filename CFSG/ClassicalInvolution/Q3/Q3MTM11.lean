@@ -27,7 +27,7 @@ theorem exists_conj_mem_m11SdS_of_pGroup {H : Subgroup ↥NativeSporadic.M11} (h
   have hS : IsPGroup 2 m11SdS := IsPGroup.of_card (n := 4) (by rw [card_m11SdS]; norm_num)
   have hidx : ¬ 2 ∣ m11SdS.index := by
     have h := Subgroup.card_mul_index m11SdS
-    rw [card_m11SdS, card_m11_kernel] at h
+    rw [card_m11SdS, CFSG.Sporadic.Mathieu.card_M11] at h
     have : m11SdS.index = 495 := by omega
     rw [this]
     norm_num

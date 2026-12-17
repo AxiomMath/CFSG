@@ -3,7 +3,6 @@ module
 public import CFSG.LocalAnalysis.StandardType.FS81.RootE8Defs
 public import CFSG.LocalAnalysis.StandardType.FS81.S7Model
 public import CFSG.LocalAnalysis.SeitzReduction.E8PilotMainLift
-public import Certificates.Certificate8064
 import CFSG.LocalAnalysis.StandardType.FS81.Realized
 import CFSG.LocalAnalysis.StandardType.FS81.RootD6ModelDefs
 import CFSG.LocalAnalysis.StandardType.FS81.S7AutAt
@@ -21,6 +20,7 @@ public import CFSG.LocalAnalysis.SeitzReduction.F4PilotFieldNeighbourFix
 public import CFSG.LocalAnalysis.SeitzReduction.F4PilotFieldNeighbourLift
 public import CFSG.LocalAnalysis.SeitzReduction.F4PilotInnerField
 public import CFSG.RankThree.Chevalley.SteinbergCFEvenF4PointwiseInner
+import CFSG.Mathlib.FieldTheory.Finite.GaloisField
 
 public section
 
@@ -40,7 +40,7 @@ theorem exists_rootEmbedding_twD7 {G : Type} [Group G] [Finite G] {b₀ : G} {K 
     {B : Basis3 G ((Row.twD7).n + 1)} {Y : Subgroup G} (h : RootSetting Row.twD7 b₀ K E B Y) :
     ∃ ι : adjointGroup .E8 GF₂ →* G, Function.Injective ι ∧ ι.range = Y ∧
       ι sθ = rowRootElt Row.twD7 B b₀ ∧ s79A Row.twD7 B ≤ (Dθ).map ι := by
-  have hK2 : Nat.card (GaloisField 2 1) = 2 := natCard_galoisField_two_one
+  have hK2 : Nat.card (GaloisField 2 1) = 2 := card_galoisField_two_one
   have hA : E8AutAt Row.twD7 := e8AutAt_twD7
   obtain ⟨ι, hι_inj, hι_range⟩ := exists_injective_hom_range_eq_of_isEm_eight h.isEm
   have hβE : b₀ * B.b 1 ∈ E := by

@@ -146,38 +146,7 @@ public theorem exists_involution_conjugator_of_odd_product
     exact hsv hv_eq_s.symm
   exact ⟨u, ⟨hu_ne, hu_sq⟩, hconj⟩
 
-private theorem mem_normalizer_zpowers_of_commute
-    {G : Type*} [Group G] {a g : G} (hga : Commute g a) :
-    g ∈ Subgroup.normalizer (Subgroup.zpowers a : Set G) := by
-  rw [Subgroup.mem_normalizer_iff]
-  intro x
-  constructor
-  · intro hx
-    rcases Subgroup.mem_zpowers_iff.mp hx with ⟨n, rfl⟩
-    rw [Subgroup.mem_zpowers_iff]
-    refine ⟨n, ?_⟩
-    have hcomm : g * a ^ n = a ^ n * g := (hga.zpow_right n).eq
-    exact (calc
-      g * a ^ n * g⁻¹ = a ^ n := by
-        rw [hcomm]
-        simp [mul_assoc]).symm
-  · intro hx
-    rcases Subgroup.mem_zpowers_iff.mp hx with ⟨n, hn⟩
-    rw [Subgroup.mem_zpowers_iff]
-    refine ⟨n, ?_⟩
-    have hcomm : g * a ^ n = a ^ n * g := (hga.zpow_right n).eq
-    have hx_eq : x = a ^ n := by
-      calc
-        x = g⁻¹ * (g * x * g⁻¹) * g := by group
-        _ = g⁻¹ * a ^ n * g := by rw [← hn]
-        _ = a ^ n := by
-          calc
-            g⁻¹ * a ^ n * g = g⁻¹ * (a ^ n * g) := by rw [mul_assoc]
-            _ = g⁻¹ * (g * a ^ n) := by rw [← hcomm]
-            _ = a ^ n := by simp
-    exact hx_eq.symm
-
-private theorem exists_involution_mem_zpowers_of_even_order
+public theorem exists_involution_mem_zpowers_of_even_order
     {G : Type*} [Group G] [Finite G] {r : G}
     (hr_even : Even (orderOf r)) :
     ∃ w : G, w ∈ Subgroup.zpowers r ∧ IsInvolution w := by
@@ -194,7 +163,7 @@ private theorem exists_involution_mem_zpowers_of_even_order
   have hw_pow_ne := (orderOf_eq_prime_iff (x := (wC : G)) (p := 2)).mp hw_order
   exact ⟨hw_pow_ne.2, hw_pow_ne.1⟩
 
-private theorem commute_with_zpowers_involution_of_product
+public theorem commute_with_zpowers_involution_of_product
     {G : Type*} [Group G] {s u w : G}
     (hs : IsInvolution s) (hu : IsInvolution u) (hw : IsInvolution w)
     (hw_mem : w ∈ Subgroup.zpowers (s * u)) :
@@ -319,7 +288,7 @@ public theorem proposition_2_a
     exact Q.zpow_mem hsQ n
   have hw_norm_s :
       w ∈ Subgroup.normalizer (Subgroup.zpowers s : Set G) :=
-    mem_normalizer_zpowers_of_commute hs_comm_w.symm
+    proposition_6_b_mem_normalizer_zpowers_of_commute hs_comm_w.symm
   have hwH : w ∈ H :=
     proposition_1_b H D Q t hA1 (Subgroup.zpowers s) hzp_s_ne hzp_s_le_Q hw_norm_s
   have hwQ : w ∈ Q := involution_mem_Q_of_mem_H H D Q t hA1 w hwH hw
@@ -331,9 +300,41 @@ public theorem proposition_2_a
     exact Q.zpow_mem hwQ n
   have hu_norm_w :
       u ∈ Subgroup.normalizer (Subgroup.zpowers w : Set G) :=
-    mem_normalizer_zpowers_of_commute hu_comm_w
+    proposition_6_b_mem_normalizer_zpowers_of_commute hu_comm_w
   exact hu_not_H
     (proposition_1_b H D Q t hA1 (Subgroup.zpowers w) hzp_w_ne hzp_w_le_Q hu_norm_w)
 
 end PFchapter1section1
+end CFSG.BenderSuzuki
+
+namespace CFSG.BenderSuzuki
+universe u
+open CFSG
+open PFAppendixIII
+open PFchapter1section1
+
+/-- The odd-product conjugator can be chosen inside any subgroup containing
+the two involutions. -/
+public theorem exists_involution_conjugator_mem
+    {X : Type u} [Group X] [Finite X] (F : Subgroup X) {s t : X}
+    (hsF : s ∈ F) (htF : t ∈ F)
+    (hs : IsInvolution s) (ht : IsInvolution t)
+    (hst : s ≠ t) (hodd : Odd (orderOf (s * t))) :
+    ∃ r : F, IsInvolution (r : X) ∧ rightConjugateElem s (r : X) = t := by
+  let sF : F := ⟨s, hsF⟩
+  let tF : F := ⟨t, htF⟩
+  have hsFI : IsInvolution sF := isInvolution_subtype_of_mem hsF hs
+  have htFI : IsInvolution tF := isInvolution_subtype_of_mem htF ht
+  have hstF : sF ≠ tF := by
+    intro h
+    exact hst (congrArg Subtype.val h)
+  have hoddF : Odd (orderOf (sF * tF)) := by
+    rw [← Subgroup.orderOf_coe]
+    exact hodd
+  obtain ⟨r, hr, hconj⟩ :=
+    exists_involution_conjugator_of_odd_product hsFI htFI hstF hoddF
+  refine ⟨r, ?_, ?_⟩
+  · exact ⟨fun h => hr.ne_one (Subtype.ext h), congrArg Subtype.val hr.sq_eq_one⟩
+  · exact congrArg Subtype.val hconj
+
 end CFSG.BenderSuzuki

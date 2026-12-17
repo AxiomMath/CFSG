@@ -7,6 +7,8 @@ public import CFSG.GH74.GLS.IVK.Proofs2.Ivk73G4Main
 public import CFSG.LocalAnalysis.ComponentClassification.OddSelectorGraphField
 public import CFSG.LocalAnalysis.ComponentClassification.OddSelectorRowS
 public import CFSG.LocalAnalysis.ComponentClassification.OddSelectorSymplectic
+import CFSG.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
+import CFSG.Shared.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
 
 public section
 
@@ -64,14 +66,6 @@ section Algebra
 
 variable {k : Type} [Field k] [Finite k]
 
-omit [Finite k] in
-theorem scalar_comm' {n : ℕ} (c : kˣ) (g : GL (Fin n) k) :
-    GeneralLinearGroup.scalar (Fin n) c * g = g * GeneralLinearGroup.scalar (Fin n) c := by
-  have h : GeneralLinearGroup.scalar (Fin n) c ∈ Subgroup.center (GL (Fin n) k) := by
-    rw [GeneralLinearGroup.center_eq_range_scalar]
-    exact ⟨c, rfl⟩
-  exact (Subgroup.mem_center_iff.1 h g).symm
-
 theorem exists_scalar_of_conjAut_comm {m : ℕ} (hm : 3 ≤ m) (B X : GL (Fin m) k)
     (h : conjAut m k B * conjAut m k X = conjAut m k X * conjAut m k B) :
     ∃ c : kˣ, B * X = GeneralLinearGroup.scalar (Fin m) c * X * B := by
@@ -107,8 +101,8 @@ theorem exists_scalar_of_graph_comm {m : ℕ} (hm : 3 ≤ m) (B X : GL (Fin m) k
       = X * B * GeneralLinearGroup.scalar (Fin m) c * B⁻¹ := by rw [h3]
     _ = X * (B * GeneralLinearGroup.scalar (Fin m) c * B⁻¹) := by group
     _ = X * GeneralLinearGroup.scalar (Fin m) c := by
-        rw [← scalar_comm' c B]; group
-    _ = GeneralLinearGroup.scalar (Fin m) c * X := (scalar_comm' c X).symm
+        rw [← RankThree.UnitaryDescent.scalar_mul_comm c B]; group
+    _ = GeneralLinearGroup.scalar (Fin m) c * X := (RankThree.UnitaryDescent.scalar_mul_comm c X).symm
 
 end Algebra
 
@@ -156,7 +150,7 @@ theorem l4_pair {A : Type} [Group A] [Finite A] {W K : Subgroup A} {p ℓ e f : 
   have hsc : ∀ (c : kˣ) (Y Z : GL (Fin 4) k),
       Y * (GeneralLinearGroup.scalar (Fin 4) c * Z) =
         GeneralLinearGroup.scalar (Fin 4) c * (Y * Z) := fun c Y Z => by
-    rw [← mul_assoc, ← scalar_comm' c Y, mul_assoc]
+    rw [← mul_assoc, ← RankThree.UnitaryDescent.scalar_mul_comm c Y, mul_assoc]
   rcases l4_type hℓ hℓ2 he hk hp2 hsrc hodd hinj hb hL₁b with
     ⟨Bb, μb, hρb, -, hsqb⟩ | ⟨Bb, hρb, hBs⟩
   ·
@@ -183,12 +177,12 @@ theorem l4_pair {A : Type} [Group A] [Finite A] {W K : Subgroup A} {p ℓ e f : 
       calc (C⁻¹ * Bb * C) ^ 2 = C⁻¹ * Bb ^ 2 * C := by rw [pow_two, pow_two]; group
         _ = C⁻¹ * GeneralLinearGroup.scalar (Fin 4) μb * C := by rw [hsqb]
         _ = GeneralLinearGroup.scalar (Fin 4) μb := by
-            rw [← scalar_comm' μb C⁻¹, mul_assoc, inv_mul_cancel, mul_one]
+            rw [← RankThree.UnitaryDescent.scalar_mul_comm μb C⁻¹, mul_assoc, inv_mul_cancel, mul_one]
     obtain ⟨c, hc | hc⟩ := rowS_commutant ν Ψ hν htwo (C⁻¹ * Bb * C) hlin hsq0
     · have hBb : Bb = GeneralLinearGroup.scalar (Fin 4) c := by
         calc Bb = C * (C⁻¹ * Bb * C) * C⁻¹ := by group
           _ = C * GeneralLinearGroup.scalar (Fin 4) c * C⁻¹ := by rw [hc]
-          _ = GeneralLinearGroup.scalar (Fin 4) c := by rw [← scalar_comm' c C]; group
+          _ = GeneralLinearGroup.scalar (Fin 4) c := by rw [← RankThree.UnitaryDescent.scalar_mul_comm c C]; group
       have h1 : ρ b = 1 := by rw [hρb, hBb, conjAut_scalar]
       have : b = 1 := hinj (by rw [h1, map_one])
       rw [this, orderOf_one] at hb
@@ -323,7 +317,7 @@ theorem ivk73_l4 (p f : ℕ)
     C3.Layer1.U1a.exists_commuting_involutions h.Q_rank
   have := h.normal
   obtain ⟨p', f', hp2', hsrc⟩ := h.exists_hsrc
-  obtain ⟨⟨hr, hf', -, -, -⟩, F, _, _, hF, ⟨e₀⟩⟩ := Generic.S45.LQ.stated_of_lieModel_PSL hm
+  obtain ⟨⟨hr, hf', -, -, -⟩, F, _, _, hF, ⟨e₀⟩⟩ := Generic.BProg.B2.T4.T4OutCore.stated_PSL hm
   let φ : ↥L ≃* projectiveSL 4 F :=
     e₀.trans ((projectiveSpecialLinearGroupEquivStatedProj 4 F).symm.trans
       (CFSG.LocalAnalysis.ComponentInitial.LinearCover.projectiveSpecialLinearEquivProjectiveSL 4 F))

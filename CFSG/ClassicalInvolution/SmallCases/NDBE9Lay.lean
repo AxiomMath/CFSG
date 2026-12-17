@@ -1,6 +1,8 @@
 module
 
 public import CFSG.ClassicalInvolution.Asc77.AscT7OC
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Shared.Mathlib.GroupTheory.IsPerfect
 
 public section
 
@@ -112,7 +114,7 @@ theorem img_join_perfect (e : ↥(elementaryGroup Q) →* X) (hker : KerScalar Q
   obtain ⟨𝓗, hH, hP⟩ := exists_layers_img e hker hw hS hT layS layT
   refine hP.trans (iSup₂_le fun H hH' => ?_)
   obtain ⟨hHle, hHq, -⟩ := hH H hH'
-  rw [← CFSG.ClassicalInvolution.ModelFacts.Orth15.commutator_self_of_perfect hHq.1]
+  rw [← commutator_self_eq_of_commutator_eq_top hHq.1]
   exact Subgroup.commutator_mono hHle hHle
 
 theorem layerData_of_split (h2 : (2 : F) ≠ 0) (e : ↥(elementaryGroup Q) →* X)

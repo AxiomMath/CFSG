@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Induction.Hyp.Even
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Induction.Hyp.Step
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Induction.Hyp.TypeMax
+import CFSG.LocalAnalysis.EvenSporadicStandard.Induction.SolStdInL
 
 public section
 
@@ -31,9 +32,26 @@ theorem noUp_of_hUp (junction : JunctionStmtAt H) (thm22 : Sol78Thm22At H)
       hsp (uf.fi23 s'' hs'') (evenCoverExcl_of_odd (uf.odd s'' hs'')) (uf.not_exc s'' hs'')
   have hstd : StdBare Q :=
     stdBare_of_maximal thm22 hkp hN hidx hmax (uf.rank s'' hs'' _ hQq hsp)
-  have hsol : SolStd Q := solStd_of_inL_of_stdBare hQ hstd
+  have hsol : SolStd Q := InL.solStd hQ hstd
   have hcov : OddCover s'' Q := ⟨hQq, uf.odd s'' hs'' _ hQq hsp, hsp⟩
   obtain ⟨hF23, -⟩ := hUpH N hN hidx hkp Q hsol ⟨s'', hs'', hcov⟩
   exact uf.fi23 s'' hs'' ↥Q hF23 hsp
 
 end CFSG.EvenSporadicStandard.Induction.Hyp
+
+end
+
+namespace CFSG.EvenSporadicStandard.Induction
+open Subgroup
+open CFSG.Blueprint
+open CFSG.Blueprint.NativeSporadic
+open CFSG.EvenSporadicStandard.Induction.Hyp
+set_option linter.unusedSectionVars false
+
+public theorem upFacts_nil : UpFacts [] where
+  fi23 _ h := absurd h List.not_mem_nil
+  not_exc _ h := absurd h List.not_mem_nil
+  odd _ h := absurd h List.not_mem_nil
+  rank _ h := absurd h List.not_mem_nil
+
+end CFSG.EvenSporadicStandard.Induction

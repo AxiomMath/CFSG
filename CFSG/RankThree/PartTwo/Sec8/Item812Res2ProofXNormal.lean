@@ -4,6 +4,8 @@ public import CFSG.RankThree.PartTwo.Sec8.Item812ProofFinal
 public import CFSG.RankThree.PartTwo.KFacts.K71Sp48Graph
 import CFSG.RankThree.Classical2.TwoLocalRankCoprimeQuotient
 import CFSG.RankThree.PartOne.S10.PlaneAuxiliary
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -115,7 +117,7 @@ theorem four_le_localRank_of_commuting_sp4 {K K' : Subgroup Q}
     (hz1 : z ≠ 1) : 4 ≤ localRank 3 Q := by
   classical
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
-  have hP : Subgroup.center (StatedSp 2 F) = ⊥ := KFacts.center_statedSp_eq_bot
+  have hP : Subgroup.center (StatedSp 2 F) = ⊥ := LocalAnalysis.RankThreeTheoremC.SmallRankE3.FongLevi.sp6_center_sp2
   set t := KFacts.sp4T F with ht
   set t' := KFacts.sp4T' F with ht'
   have htt' : Commute t t' := KFacts.sp4T_commute F
@@ -308,30 +310,6 @@ variable {G : Type} [Group G] [Finite G]
     X ⧸ aschbacherSolvableCore 3 X ≃* Y ⧸ aschbacherSolvableCore 3 Y :=
   QuotientGroup.congr _ _ φ (aschbacherSolvableCore_map_mulEquiv Nat.prime_three φ)
 
-omit [Finite G] in
-theorem mem_normalizer_centralizer_of_mem_normalizer_zpowers {b g : G}
-    (hg : g ∈ Subgroup.normalizer (Subgroup.zpowers b : Set G)) :
-    g ∈ Subgroup.normalizer (Subgroup.centralizer ({b} : Set G) : Set G) := by
-  have key : ∀ x ∈ Subgroup.normalizer (Subgroup.zpowers b : Set G),
-      ∀ h ∈ Subgroup.centralizer ({b} : Set G),
-        x * h * x⁻¹ ∈ Subgroup.centralizer ({b} : Set G) := by
-    intro x hx h hh
-    rw [Subgroup.mem_centralizer_singleton_iff] at hh ⊢
-    have h1 : x⁻¹ * b * x ∈ Subgroup.zpowers b := by
-      have := (Subgroup.mem_normalizer_iff.mp ((Subgroup.normalizer _).inv_mem hx) b).mp
-        (Subgroup.mem_zpowers b)
-      simpa using this
-    obtain ⟨k, hk⟩ := Subgroup.mem_zpowers_iff.mp h1
-    have hc : h * b ^ k = b ^ k * h := (Commute.zpow_right (show Commute h b from hh) k).eq
-    calc x * h * x⁻¹ * b = x * (h * (x⁻¹ * b * x)) * x⁻¹ := by group
-      _ = x * ((x⁻¹ * b * x) * h) * x⁻¹ := by rw [← hk, hc]
-      _ = b * (x * h * x⁻¹) := by group
-  rw [Subgroup.mem_normalizer_iff]
-  intro h
-  refine ⟨key g hg h, fun hgh => ?_⟩
-  have := key g⁻¹ ((Subgroup.normalizer _).inv_mem hg) _ hgh
-  simpa [mul_assoc] using this
-
 theorem normalizer_zpowers_le_normalizer_of_statedSp (h3 : localRank 3 G ≤ 3) {b : G}
     (hb3 : b ^ 3 = 1) (hb1 : b ≠ 1) {X : Subgroup G} (hX : X ∈ thetaComponentsAt 3 b)
     {F : Type} [Field F] [CharP F 2] (e : X ⧸ aschbacherSolvableCore 3 X ≃* StatedSp 2 F) :
@@ -400,25 +378,6 @@ theorem normalizer_zpowers_le_normalizer_of_statedSp (h3 : localRank 3 G ≤ 3) 
     H.subtype_injective
   omega
 
-omit [Finite G] in
-theorem mem_normalizer_zpowers_of_commute {b x : G} (hxb : x * b = b * x) :
-    x ∈ Subgroup.normalizer (Subgroup.zpowers b : Set G) := by
-  rw [Subgroup.mem_normalizer_iff]
-  intro w
-  have hcw : ∀ w' ∈ Subgroup.zpowers b, ∀ y : G, y * b = b * y → y * w' * y⁻¹ = w' := by
-    intro w' hw' y hy
-    obtain ⟨i, rfl⟩ := Subgroup.mem_zpowers_iff.mp hw'
-    rw [(Commute.zpow_right (show Commute y b from hy) i).eq, mul_inv_cancel_right]
-  constructor
-  · intro hw
-    rwa [hcw w hw x hxb]
-  · intro hw
-    have hxb' : x⁻¹ * b = b * x⁻¹ := (Commute.inv_left (show Commute x b from hxb)).eq
-    have h' := hcw _ hw x⁻¹ hxb'
-    rw [inv_inv] at h'
-    rw [show w = x⁻¹ * (x * w * x⁻¹) * x by group, h']
-    exact hw
-
 theorem normalizer_zpowers_le_normalizer_of_projSp (h3 : localRank 3 G ≤ 3) {b : G}
     (hb3 : b ^ 3 = 1) (hb1 : b ≠ 1) {X : Subgroup G} (hX : X ∈ thetaComponentsAt 3 b)
     {F : Type} [Field F] [CharP F 2]
@@ -434,7 +393,7 @@ theorem le_normalizer_of_projSp (h3 : localRank 3 G ≤ 3) {A : Subgroup G}
     A ≤ Subgroup.normalizer (X : Set G) := by
   intro x hx
   refine normalizer_zpowers_le_normalizer_of_projSp h3 (hA.2 b hbA) hb1 hX hXF ?_
-  exact mem_normalizer_zpowers_of_commute
+  exact LocalAnalysis.UniquenessCase.UC22.R847O3.mem_normalizer_zpowers_of_mul_comm
     (congrArg Subtype.val (hA.1.is_comm.comm ⟨x, hx⟩ ⟨b, hbA⟩))
 
 end Main

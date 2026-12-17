@@ -111,8 +111,8 @@ theorem stdX_le_rootSL2 : stdX K ≤ rootSL2 K root0122 := by
   rw [stdX, Subgroup.map_le_iff_le_comap, SymplecticPilot.nsTorusSp, zpowers_le, mem_comap,
     SymplecticPilot.nsElt, zThreeSL_eq_sl2Upper_mul_sl2Lower, map_mul, hu, hl, map_mul,
     c3LeviHom_x, c3LeviHom_x, hv, hv', rootSL2_eq_sup isRoot_root0122]
-  exact mul_mem (mem_sup_left (Adjoint.xPar_mem isRoot_root0122 1))
-    (mem_sup_right (Adjoint.xPar_mem (IsRoot.neg isRoot_root0122) 1))
+  exact mul_mem (Subgroup.mem_sup_left (Adjoint.xPar_mem isRoot_root0122 1))
+    (Subgroup.mem_sup_right (Adjoint.xPar_mem (IsRoot.neg isRoot_root0122) 1))
 
 theorem card_stdX : Nat.card (stdX K) = 3 := by
   rw [stdX, Subgroup.card_map_of_injective c3LeviHom_injective, SymplecticPilot.card_nsTorusSp]

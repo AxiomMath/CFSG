@@ -13,6 +13,8 @@ public import CFSG.LocalAnalysis.UniquenessCase.UC22P2214Rk
 public import CFSG.LocalAnalysis.UniquenessCase.UC22P218d
 public import CFSG.GroupTheory.NormalizerQuotientQuotient
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Inputs1719.RootLine
+import CFSG.Mathlib.Data.Int.ModEq
+import CFSG.Shared.LocalAnalysis.SectionRank.SQT_2
 
 public section
 
@@ -37,7 +39,7 @@ private theorem pRank_eq_two_of_adjointG2 {Y K : Type} [Group Y] [Finite Y]
     have hfac : (2 ^ f) ^ 2 - 1 = (2 ^ f + 1) * (2 ^ f - 1) := by
       simpa using Nat.sq_sub_sq (2 ^ f) 1
     rw [hfac]
-    exact dvd_mul_of_dvd_left (CFSG.LocalAnalysis.UniquenessCase.UC22.P2214R.dvd_of_cong hcong) _
+    exact dvd_mul_of_dvd_left (dvd_of_cong hcong) _
   have hES : CFSG.LocalAnalysis.RankThreeUC.S15.eS (2 ^ f) p = 1 :=
     (CFSG.LocalAnalysis.RankThreeUC.S15.eS_eq_one_iff hp1).2 hdvd
   have hKcard' : Fintype.card K = 2 ^ f := by
@@ -72,7 +74,7 @@ theorem pRank_eq_two_of_isSp4_or_isG2_bar2 {L : Subgroup G} {f p : ℕ}
         simpa using Nat.sq_sub_sq (2 ^ f) 1
       rw [hfac]
       exact dvd_mul_of_dvd_left
-        (CFSG.LocalAnalysis.UniquenessCase.UC22.P2214R.dvd_of_cong hcong) _
+        (dvd_of_cong hcong) _
     exact le_antisymm (CFSG.LocalAnalysis.UniquenessCase.UC22.uc22p218d_pRank_le_two_sp4 hSp hp hp2)
       (CFSG.LocalAnalysis.UniquenessCase.UC22.P2214R.two_le_pRank_sp4 hSp hp hdvd)
   · exact pRank_eq_two_of_isG2 hf2 hG2 hp hp2 hcong
@@ -171,7 +173,7 @@ theorem exists_rootLine_le_borel_mem_uniqueSet
     have : 2 ^ 3 ≤ 2 ^ f := Nat.pow_le_pow_right (by norm_num) hn
     norm_num at this
     omega
-  have hpn : p ∣ 2 ^ f + 1 := CFSG.LocalAnalysis.UniquenessCase.UC22.P2214R.dvd_of_cong hcong
+  have hpn : p ∣ 2 ^ f + 1 := dvd_of_cong hcong
   have hZ : Subgroup.center (Bar2 L) = ⊥ :=
     Inputs1719.center_eq_bot_of_rootLineShape hq hshape
   have hOut : IsCyclic (Outer (Bar2 L)) :=

@@ -4,6 +4,9 @@ public import CFSG.RankThree.PartOne.S11d.FixedFacts
 public import CFSG.RankThree.PartOne.S11c.Sec66PSU
 public import CFSG.SignalizerFunctorTheorem.NonLocal.UHeisenberg
 public import CFSG.RankThree.GroupTheory.SteinbergCDCentralQuotientFixed
+import CFSG.Mathlib.GroupTheory.IsPerfect
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.GroupTheory.IsPerfect
 
 public section
 
@@ -15,7 +18,6 @@ open Matrix CFSG CFSG.Blueprint CFSG.LocalAnalysis.ComponentInitial
   CFSG.LieType.Chevalley
 open CFSG.Assembly.LowTwoRank (StatedLieTag StatedLieAdmissible StatedClassicalModel StatedProj
   StatedSU)
-open CFSG.LieType.CurtisTits (lieModel_of_mulEquiv)
 open CFSG.SignalizerFunctorTheorem.CatalogBridge (NonLocalized)
 
 section Fixed
@@ -114,11 +116,11 @@ theorem psu_subfield_group {F f₀ n p : ℕ} {K : Type} [Field K] (h : UnitaryF
     push Not at this
     exact this
   have hperfX : Group.IsPerfect (primeFormP h₀ ((1 : GL (Fin n) (fixSubfield σ)) :
-      Matrix (Fin n) (Fin n) (fixSubfield σ))) := isPerfect_of_simple_nonabelian hnab
+      Matrix (Fin n) (Fin n) (fixSubfield σ))) := Sporadic.Fi24I301Cover.isPerfect_of_isSimpleGroup hnab
   have hNperf : Group.IsPerfect ↥N :=
     Group.IsPerfect.ofSurjective (f := eJ.toMonoidHom) eJ.surjective
   have hZ : Subgroup.center (primeFormP h₀ ((1 : GL (Fin n) (fixSubfield σ)) :
-      Matrix (Fin n) (Fin n) (fixSubfield σ))) = ⊥ := center_eq_bot_of_simple' hnab
+      Matrix (Fin n) (Fin n) (fixSubfield σ))) = ⊥ := HardMathSupport.Solomon.Coordinator.b3Lie_center_eq_bot hnab
   let eN : ↥N ⧸ Subgroup.center ↥N ≃* primeFormP h₀ ((1 : GL (Fin n) (fixSubfield σ)) :
       Matrix (Fin n) (Fin n) (fixSubfield σ)) :=
     (centerQuotientCongr eJ.symm).trans (centerQuotientEquivSelf hZ)
@@ -132,7 +134,7 @@ theorem psu_subfield_group {F f₀ n p : ℕ} {K : Type} [Field K] (h : UnitaryF
     · obtain ⟨⟨eT⟩, -⟩ := unitary_prime_form_full_semilinear_realization h₀
         (isPrimeFormGram_one (n := n)) hn3 hq₀
       exact ⟨eT.trans (unitaryPSUEquiv h₀ (by omega))⟩
-  exact ⟨hNperf, lieModel_of_mulEquiv eN.symm hXmodel,
+  exact ⟨hNperf, LieModel.of_mulEquiv eN.symm hXmodel,
     SignalizerFunctorTheorem.NonLocal.nonLocalized_unitarySubfield h h₀ hbar hn3 hq₀⟩
 
 theorem fixRes_ne_bot_of_PSU {T : Type} [Group T] {n f₀ : ℕ} {α : MulAut T}
@@ -192,7 +194,7 @@ theorem fixedFacts_PSU {T : Type} [Group T] [Finite T] {p f₀ n : ℕ} (hp : p.
     have h1 : α₀' ^ s ∈ primeFormD hU ((1 : GL (Fin n) K) : Matrix (Fin n) (Fin n) K) := by
       have := Subgroup.mul_mem _ (Subgroup.inv_mem _ hD) hw
       simpa using this
-    exact (Subgroup.zpowers_le.mpr h1) (mem_zpowers_zpow_of_pow_eq_one hp hα₀'p hs)
+    exact (Subgroup.zpowers_le.mpr h1) (mem_zpowers_zpow hp hα₀'p hs)
   have hdiag : ¬ p ∣ Nat.gcd n (2 ^ (p * f₀) + 1) := by
     intro hdvd
     have hpn : p ∣ n := hdvd.trans (Nat.gcd_dvd_left _ _)

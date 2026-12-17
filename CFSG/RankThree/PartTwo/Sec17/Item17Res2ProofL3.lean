@@ -8,6 +8,11 @@ import CFSG.RankThree.PartTwo.Sec13.Item13Models
 import CFSG.RankThree.PartTwo.Sec13.Item138NMod9
 import CFSG.RankThree.PartTwo.Sec13.Item138ProofOmega
 import CFSG.RankThree.PartTwo.Sec4.T444.Item434Kit
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Shared.Mathlib.Algebra.Group.End
+import CFSG.Shared.RankThree.PartTwo.Sec13.Item13Models
 
 public section
 
@@ -68,14 +73,6 @@ theorem pow_three_heis {a b δ : Y} (hab : Commute a b) (haδ : Commute a δ)
   rw [pow_three, mul_heis hab haδ hδb, mul_heis hab haδ hδb]
   exact hz _ _ _ ⟨i + m * j, by ring⟩ ⟨j, by ring⟩ ⟨m, by ring⟩
 
-theorem exists_pow_eq_zpow_of_pow_three {a : Y} (ha : a ^ 3 = 1) (i : ℤ) :
-    ∃ n : ℕ, a ^ i = a ^ n := by
-  refine ⟨(i % 3).toNat, ?_⟩
-  have h := Int.emod_add_mul_ediv i 3
-  conv_lhs => rw [← h]
-  rw [zpow_add, zpow_mul, show (3 : ℤ) = ((3 : ℕ) : ℤ) from rfl, zpow_natCast, ha, one_zpow,
-    mul_one, ← zpow_natCast, Int.toNat_of_nonneg (Int.emod_nonneg i (by norm_num))]
-
 theorem pow_three_eq_one_of_mem_heis [Finite Y] {a b δ : Y} (hab : a * b = b * a)
     (haδ : a * δ = δ * a) (hδb : δ * b * δ⁻¹ = a * b) (ha : a ^ 3 = 1) (hb : b ^ 3 = 1)
     (hδ : δ ^ 3 = 1) {x : Y}
@@ -84,7 +81,7 @@ theorem pow_three_eq_one_of_mem_heis [Finite Y] {a b δ : Y} (hab : a * b = b * 
   have hδb' : δ * b = a * b * δ := by rw [← hδb]; group
   have hN : δ ∈ Subgroup.normalizer
       ((Subgroup.zpowers a ⊔ Subgroup.zpowers b : Subgroup Y) : Set Y) := by
-    refine Sec13.Item138Proof.mem_normalizer_sup_zpowers ?_ ?_
+    refine Sec13.Item131bProof.mem_normalizer_sup ?_ ?_
     · rw [hδa]
       exact Subgroup.mem_sup_left (Subgroup.mem_zpowers a)
     · rw [hδb]
@@ -92,8 +89,8 @@ theorem pow_three_eq_one_of_mem_heis [Finite Y] {a b δ : Y} (hab : a * b = b * 
         (Subgroup.mem_sup_right (Subgroup.mem_zpowers b))
   obtain ⟨l, hl, m, -, rfl⟩ := CFSG.SectionRank.OddCover.exists_mul_pow_of_mem_sup_zpowers hN hx
   obtain ⟨i, j, rfl⟩ := Sec4.exists_zpow_mul_of_mem_sup hab hl
-  obtain ⟨i', hi'⟩ := exists_pow_eq_zpow_of_pow_three ha i
-  obtain ⟨j', hj'⟩ := exists_pow_eq_zpow_of_pow_three hb j
+  obtain ⟨i', hi'⟩ := zpow_eq_pow_nat ha i
+  obtain ⟨j', hj'⟩ := zpow_eq_pow_nat hb j
   rw [hi', hj']
   exact pow_three_heis hab haδ hδb' ha hb hδ i' j' m
 
@@ -117,18 +114,18 @@ theorem exists_threeSubgroup_model (hK : PiField π p f K) (hq : ModThree π (p 
   have : Finite (ProjGenLinGroup (Fin 3) K) := by
     unfold ProjGenLinGroup
     infer_instance
-  have := Sec19.Item19ResProof.finite_mulAut M
+  have := finite_mulAut_of_finite M
   have hZ := center_projImage_eq_bot hK hq
-  have hinj := Sec4.Item434Kit.conj_injective_of_center_eq_bot hZ
+  have hinj := conj_injective_of_center_bot hZ
   obtain ⟨τ, hτ, hτ1⟩ := exists_tau hK hq
   obtain ⟨dM, cM, hdM, hcM, hdc, hdo, -, -⟩ :=
     Sec19.Step1915WProof.exists_heisPair hK hq hτ hτ1
   have ht := Sec19.Item19ResProof.mk_mem_normalizer_projImage hπ (phaseGL_mem_glPi hK hq hτ)
   set δ : MulAut M := M.normalizerMonoidHom ⟨_, ht⟩ with hδ
   have hδd : δ dM = dM := Subtype.ext (by
-    rw [hδ, normalizerMonoidHom_apply_coe, hdM, mk_phase_diagTau])
+    rw [hδ, StandardType.GGRootNorm.coe_normalizerMonoidHom, hdM, mk_phase_diagTau])
   have hδc : δ cM = dM * cM := Subtype.ext (by
-    rw [hδ, normalizerMonoidHom_apply_coe, hcM, mk_phase_cycThree, Subgroup.coe_mul, hdM, hcM])
+    rw [hδ, StandardType.GGRootNorm.coe_normalizerMonoidHom, hcM, mk_phase_cycThree, Subgroup.coe_mul, hdM, hcM])
   have hδ3 : δ ^ 3 = 1 := by
     rw [hδ, ← map_pow]
     have h1 : (⟨_, ht⟩ : Subgroup.normalizer ((M : Subgroup (ProjGenLinGroup (Fin 3) K)) :
@@ -141,14 +138,14 @@ theorem exists_threeSubgroup_model (hK : PiField π p f K) (hq : ModThree π (p 
   have hab : a * b = b * a := by rw [ha, hb, ← map_mul, hdc, map_mul]
   have hd3 : dM ^ 3 = 1 := by simpa [hdo] using pow_orderOf_eq_one dM
   have hc3 : cM ^ 3 = 1 := Subtype.ext (by
-    rw [Subgroup.coe_pow, hcM, ← map_pow, cycThree_pow_three, map_one]
+    rw [Subgroup.coe_pow, hcM, ← map_pow, Sec13.RonanItem137PGL.cycThree_cube, map_one]
     rfl)
   have ha3 : a ^ 3 = 1 := by rw [ha, ← map_pow, hd3, map_one]
   have hb3 : b ^ 3 = 1 := by rw [hb, ← map_pow, hc3, map_one]
   have hδa : δ * a * δ⁻¹ = a := by
-    rw [ha, KFacts.mul_mulAutConj_mul_inv, hδd]
+    rw [ha, Fischer.mul_conj_mul_inv, hδd]
   have hδb : δ * b * δ⁻¹ = a * b := by
-    rw [hb, KFacts.mul_mulAutConj_mul_inv, hδc, map_mul]
+    rw [hb, Fischer.mul_conj_mul_inv, hδc, map_mul]
   have haδ : a * δ = δ * a := by
     calc a * δ = δ * a * δ⁻¹ * δ := by rw [hδa]
       _ = δ * a := by group
@@ -171,7 +168,7 @@ end Model
 theorem not_modNine_of_not_dvd {X : Type} [Group X] {p e : ℕ} [Fact p.Prime] (he : 1 ≤ e)
     (hiso : Sec4.IsoLThreePi X p e) (h27 : ¬ 27 ∣ Nat.card X) :
     p ^ e % 9 ≠ 1 ∧ p ^ e % 9 ≠ 8 := by
-  obtain ⟨π, K, _, hK, hq, ⟨φ⟩⟩ := Sec13.exists_projImage_model he hiso
+  obtain ⟨π, K, _, hK, hq, ⟨φ⟩⟩ := Sec13.L3Proof.exists_model_of_isoLThreePi he hiso
   have h81 : Sec4.ModNine π (p ^ e) → 27 ∣ Nat.card X := fun h9 => by
     have := (Sec13.modNine_iff_dvd_card hK hq).mp h9
     rw [← Nat.card_congr φ.toEquiv] at this
@@ -225,10 +222,10 @@ theorem pow_three_eq_one_of_ne_two {X : Type} [Group X] [Finite X] {p e : ℕ} [
       exact Group.IsPerfect.ofSurjective (f := φ.symm.toMonoidHom) φ.symm.surjective
     · obtain ⟨hP, -⟩ := Sec13.isPerfect_center_projSU p e he hq hq2'
       exact Group.IsPerfect.ofSurjective (f := φ.symm.toMonoidHom) φ.symm.surjective
-  have := Sec19.Item19ResProof.finite_mulAut X
+  have := finite_mulAut_of_finite X
   have h27 := Sec19.Item19ResProof.card_le_of_isPGroup h9
     (Sec19.Item19ResProof.not_nine_dvd_card_outer he hiso hq2 h91 h98)
-  obtain ⟨π, K, _, hK, hq, ⟨ψ⟩⟩ := Sec13.exists_projImage_model he hiso
+  obtain ⟨π, K, _, hK, hq, ⟨ψ⟩⟩ := Sec13.L3Proof.exists_model_of_isoLThreePi he hiso
   have := hK.finite
   have : Group.IsPerfect (CFSG.Assembly.RankThreeEven.projImage (Sec4.slPi π 3 (p ^ e) K)) :=
     Group.IsPerfect.ofSurjective (f := ψ.toMonoidHom) ψ.surjective

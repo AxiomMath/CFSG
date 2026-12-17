@@ -1,7 +1,6 @@
 module
 
 public import CFSG.Open.RankThreeDefs
-import CFSG.Dihedral.DisconnectedInvolutionGraph.PGroupNormalizerExtension
 import CFSG.LocalAnalysis.AGLEmbedding.NongenerationTransfer
 
 public section
@@ -75,41 +74,16 @@ theorem gen49e_le_normalizer_sup {H D X W : Subgroup G} (hD : H ≤ normalizer (
   refine le_normalizer_iff.mpr fun k hk n hn => ?_
   refine (sup_le (fun d hd => ?_) (fun w hw => ?_) :
     D ⊔ W ≤ (D ⊔ W).comap (MulAut.conj k).toMonoidHom) hn
-  · exact mem_sup_left (le_normalizer_iff.mp hD k (hXH hk) d hd)
+  · exact Subgroup.mem_sup_left (le_normalizer_iff.mp hD k (hXH hk) d hd)
   · have e : k * w * k⁻¹ = (k * w * k⁻¹ * w⁻¹) * w := by group
     change k * w * k⁻¹ ∈ D ⊔ W
     rw [e]
-    exact (D ⊔ W).mul_mem (mem_sup_left (hW w hw k hk)) (mem_sup_right hw)
-
-theorem gen49e_coprime_card_two [Finite G] {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2)
-    {Y : Subgroup G} (hY : IsPGroup 2 Y) : Nat.Coprime p (Nat.card Y) := by
-  obtain ⟨n, hn⟩ := hY.exists_card_eq
-  rw [hn]
-  exact ((Nat.coprime_primes hp Nat.prime_two).mpr hp2).pow_right n
+    exact (D ⊔ W).mul_mem (Subgroup.mem_sup_left (hW w hw k hk)) (Subgroup.mem_sup_right hw)
 
 theorem gen49e_le_primeCore {p : ℕ} {H Z : Subgroup G} (hZH : Z ≤ H)
     (hZ : H ≤ normalizer (Z : Set G)) (hcop : Nat.Coprime p (Nat.card Z)) :
     Z ≤ rankThreePrimeCore p H :=
   le_sSup ⟨hZH, (normal_subgroupOf_iff_le_normalizer hZH).mpr hZ, hcop⟩
-
-theorem gen49e_le_of_inf_le [Finite G] {T Y : Subgroup G} (hT2 : IsPGroup 2 T)
-    (hY2 : IsPGroup 2 Y) (hYT : Y ≤ normalizer (T : Set G))
-    (hW : T ⊓ normalizer (Y : Set G) ≤ Y) : T ≤ Y := by
-  by_contra hnot
-  have hJ2 : IsPGroup 2 (Y ⊔ T : Subgroup G) := hY2.to_sup_of_normal_right' hT2 hYT
-  have hlt : Y < Y ⊔ T := lt_of_le_of_ne le_sup_left fun h => hnot (h ▸ le_sup_right)
-  obtain ⟨E, hYE, -, hE⟩ :=
-    CFSG.DisconnectedInvolutionGraph.Helpers.pgroup_strict_normalizer_extension 2 Y _ hJ2 hlt
-  obtain ⟨j, hjE, hjY⟩ := IsConcreteLE.exists_of_lt hYE
-  have hjJ : j ∈ Y ⊔ T := (mem_inf.mp (hE hjE)).1
-  have hjN : j ∈ normalizer (Y : Set G) := (mem_inf.mp (hE hjE)).2
-  rw [← SetLike.mem_coe, coe_mul_of_left_le_normalizer_right Y T hYT] at hjJ
-  obtain ⟨y, hy, t, ht, rfl⟩ := hjJ
-  have htN : t ∈ normalizer (Y : Set G) := by
-    have := (normalizer (Y : Set G)).mul_mem ((normalizer (Y : Set G)).inv_mem
-      (le_normalizer hy)) hjN
-    rwa [inv_mul_cancel_left] at this
-  exact hjY (Y.mul_mem hy (hW ⟨ht, htN⟩))
 
 theorem gen49e_centralizer_le [Finite G] {T Y : Subgroup G} {x : G}
     (hxT : x ∈ normalizer (T : Set G)) (hfpf : ∀ t ∈ T, t * x = x * t → t = 1) (hTY : T ≤ Y)

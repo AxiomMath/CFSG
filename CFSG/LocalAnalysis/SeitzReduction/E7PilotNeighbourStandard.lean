@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.SeitzReduction.E7PilotNeighbourCentralizer
 public import CFSG.LocalAnalysis.SeitzReduction.E8PilotAutD
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -100,8 +102,8 @@ theorem neighbour_standard_E7 [Finite G] (hL : standardComponentIsStandard L) {t
         Nat.card U ≤ 2) ∧
       standardComponentIsStandard ((D.subgroupOf (centralizer (X : Set G))).map
         (QuotientGroup.mk' (oddCore (centralizer (X : Set G))))) := by
-  have := F4Pilot.finite_of_natCard_eq_two_pow hKc
-  have := F4Pilot.charP_two_of_natCard_eq_two_pow hKc
+  have := finite_of_card_eq_two_pow hKc
+  have := charTwo_of_natCard_eq_two_pow hKc
   have hDq : CFSG.Open.IsQuasisimple D := hDe ▸ isQuasisimple_open_map_perpLevi_E7 e
   exact F4Pilot.standard_inheritance_of_forall_fix_eq_one hL htC ht hK htX hD hDq
     (eq_one_of_fix_map_perpLevi_E7 e hDe hXc hYD hYodd)
@@ -130,8 +132,8 @@ theorem neighbour_standard_E7_of_centralizer_eq_sup [Finite G]
         Nat.card U ≤ 2) ∧
       standardComponentIsStandard ((D.subgroupOf (centralizer (X : Set G))).map
         (QuotientGroup.mk' (oddCore (centralizer (X : Set G))))) := by
-  have := F4Pilot.finite_of_natCard_eq_two_pow hKc
-  have := F4Pilot.charP_two_of_natCard_eq_two_pow hKc
+  have := finite_of_card_eq_two_pow hKc
+  have := charTwo_of_natCard_eq_two_pow hKc
   refine neighbour_standard_E7 hL htC ht hK hKc e htX hYD hYodd ?_ hDe ?_
   · rw [hX, F4Pilot.map_subgroupOf_map_symm, hA]
   · rw [hX, F4Pilot.inSubgroup_layer_inf_centralizer_map_symm e hA hYD hYc
@@ -160,15 +162,15 @@ theorem neighbour_standard_E7_nonsplit [Finite G] (hL : standardComponentIsStand
         Nat.card U ≤ 2) ∧
       standardComponentIsStandard ((D.subgroupOf (centralizer (X : Set G))).map
         (QuotientGroup.mk' (oddCore (centralizer (X : Set G))))) := by
-  have := F4Pilot.finite_of_natCard_eq_two_pow hKc
-  have := F4Pilot.charP_two_of_natCard_eq_two_pow hKc
+  have := finite_of_card_eq_two_pow hKc
+  have := charTwo_of_natCard_eq_two_pow hKc
   have hf := F4Pilot.one_le_of_natCard_eq_two_pow hKc
   obtain ⟨hcent, -, hAD⟩ := centralizer_nonsplit_E7 hq hAJ hA hcyc
   have hodd : Odd (Nat.card A) := by
     rw [hA, hKc]
     exact (Nat.even_pow.2 ⟨even_two, by omega⟩).add_one
   exact neighbour_standard_E7_of_centralizer_eq_sup hL htC ht hK hKc e hcent hAD
-    (F4Pilot.le_centralizer_self_of_isCyclic hcyc) hodd hX htX hDe
+    (le_centralizer_self_of_isCyclic hcyc) hodd hX htX hDe
 
 theorem neighbour_standard_E7_of_le_highTorusLine [Finite G]
     (hL : standardComponentIsStandard L) {t : G} (htC : t ∈ centralizer (L : Set G))
@@ -195,8 +197,8 @@ theorem neighbour_standard_E7_of_le_highTorusLine [Finite G]
         Nat.card U ≤ 2) ∧
       standardComponentIsStandard ((D.subgroupOf (centralizer (X : Set G))).map
         (QuotientGroup.mk' (oddCore (centralizer (X : Set G))))) := by
-  have := F4Pilot.finite_of_natCard_eq_two_pow hKc
-  have := F4Pilot.charP_two_of_natCard_eq_two_pow hKc
+  have := finite_of_card_eq_two_pow hKc
+  have := charTwo_of_natCard_eq_two_pow hKc
   exact neighbour_standard_E7_of_centralizer_eq_sup hL htC ht hK hKc e
     (centralizer_split_E7 hc hAT hcA) highTorusLine_le_centralizer_perpLevi_E7
     E6Pilot.highTorusLine_subgroupOf_le_centralizer_self (odd_card_highTorusLine_E7 hKc) hX htX
@@ -223,7 +225,7 @@ theorem neighbour_standard_E7_highTorusLine [Finite G] (hL : standardComponentIs
         Nat.card U ≤ 2) ∧
       standardComponentIsStandard ((D.subgroupOf (centralizer (X : Set G))).map
         (QuotientGroup.mk' (oddCore (centralizer (X : Set G))))) := by
-  have := F4Pilot.finite_of_natCard_eq_two_pow hKc
+  have := finite_of_card_eq_two_pow hKc
   obtain ⟨c, hc⟩ := F4Pilot.exists_three_le_orderOf hq
   exact neighbour_standard_E7_of_le_highTorusLine hL htC ht hK hKc e hc le_rfl
     (mem_subgroupOf.2 (rootDiagUnit_highDiag_mem_highTorusLine c)) hX htX hDe
@@ -249,8 +251,8 @@ theorem neighbour_standard_E7_highRootSL2 [Finite G] (hL : standardComponentIsSt
         Nat.card U ≤ 2) ∧
       standardComponentIsStandard ((D.subgroupOf (centralizer (X : Set G))).map
         (QuotientGroup.mk' (oddCore (centralizer (X : Set G))))) := by
-  have := F4Pilot.finite_of_natCard_eq_two_pow hKc
-  have := F4Pilot.charP_two_of_natCard_eq_two_pow hKc
+  have := finite_of_card_eq_two_pow hKc
+  have := charTwo_of_natCard_eq_two_pow hKc
   refine neighbour_standard_E7_of_centralizer_eq_sup hL htC ht hK hKc e (Y := ⊥) ?_ bot_le bot_le
     ?_ hX htX hDe
   · rw [bot_sup_eq]
@@ -281,8 +283,8 @@ theorem neighbour_standard_E7_of_highDiag_mem [Finite G] (hL : standardComponent
         Nat.card U ≤ 2) ∧
       standardComponentIsStandard ((D.subgroupOf (centralizer (X : Set G))).map
         (QuotientGroup.mk' (oddCore (centralizer (X : Set G))))) := by
-  have := F4Pilot.finite_of_natCard_eq_two_pow hKc
-  have := F4Pilot.charP_two_of_natCard_eq_two_pow hKc
+  have := finite_of_card_eq_two_pow hKc
+  have := charTwo_of_natCard_eq_two_pow hKc
   refine neighbour_standard_E7 hL htC ht hK hKc e htX highTorusLine_le_centralizer_perpLevi_E7
     (odd_card_highTorusLine_E7 hKc)
     (E6Pilot.centralizer_le_highTorusLine_sup (Or.inr (Or.inl rfl)) hc ?_) hDe hD

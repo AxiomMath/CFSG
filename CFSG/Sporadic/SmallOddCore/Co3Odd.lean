@@ -18,7 +18,7 @@ theorem oddCore_eq_bot_of_surj {K Q : Type*} [Group K] [Group Q] [Finite K] [IsS
     (φ : K →* Q) (hφ : Function.Surjective φ) (hker : Nat.card φ.ker = 2)
     (heven : Even (Nat.card Q)) : CFSG.oddCore K = ⊥ := by
   have hOodd : Odd (Nat.card (CFSG.oddCore K)) :=
-    CFSG.ComponentClassification.SmallLocal.odd_card_oddCore
+    GH74.GLS.SP.Local.zstar_odd_card_oddCore
   have hOn : (CFSG.oddCore K).Normal := CFSG.oddCore_normal K
   have := hOn.map φ hφ
   rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal ((CFSG.oddCore K).map φ) with h | h
@@ -51,7 +51,7 @@ theorem co3M1_oddCore : CFSG.oddCore co3M1 = ⊥ := by
     exact CFSG.Sporadic.Mathieu.fam_m12_simplicity.2.2
   refine oddCore_eq_bot_of_surj co3Kappa1.rangeRestrict co3Kappa1.rangeRestrict_surjective
     (by rw [MonoidHom.ker_rangeRestrict]; exact card_ker_co3Kappa1) ?_
-  rw [co3Kappa1_range, m12_card]
+  rw [co3Kappa1_range, CFSG.Sporadic.Mathieu.card_M12]
   decide
 
 theorem ctuc_co3_involution_centralizers_odd_core_trivial :

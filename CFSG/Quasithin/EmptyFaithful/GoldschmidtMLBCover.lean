@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.EmptyFaithful.GoldschmidtMLBComap
 public import CFSG.Quasithin.EmptyFaithful.GoldschmidtMLBLevel
+import CFSG.Mathlib.GroupTheory.Solvable
 
 public section
 
@@ -78,7 +79,7 @@ theorem LieLevel.comap {π : W →* Y} (hπ : Function.Surjective π) (hk : IsPG
   ·
     exact Subgroup.mem_comap.mpr (h.norm_le j ⟨Subgroup.mem_top _, (hnorm x).mp hx.2⟩)
   ·
-    have hs' : Group.IsSolvable ↥(A.map π) := isSolvable_map π hs
+    have hs' : Group.IsSolvable ↥(A.map π) := ggK1A_isSolvable_map π hs
     exact (hnorm x).mpr (h.solv (A.map π) (hUA A hSA) le_top hs' (Subgroup.mem_map_of_mem π hx))
   ·
     have hg' : π g ∈ P j := hg

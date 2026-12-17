@@ -2,6 +2,8 @@ module
 
 public import CFSG.GF2Type.Smith1979.CaseIIA7
 public import CFSG.GF2Type.Smith1979.CaseIIA8Sp
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod_2
 
 public section
 
@@ -49,10 +51,10 @@ theorem bijective_ker_resR :
   · rintro ⟨_, r, rfl⟩
     by_cases h : χ r = 1
     · exact ⟨⟨r, h⟩, rfl⟩
-    · have h1 : χ r = Multiplicative.ofAdd 1 := (mult_zmod2_cases _).resolve_left h
+    · have h1 : χ r = Multiplicative.ofAdd 1 := (zmodTwo_cases _).resolve_left h
       have h2 : r * D.tR ∈ χ.ker := by
         rw [MonoidHom.mem_ker, map_mul, h1, hχ]
-        exact mult_zmod2_mul_self _
+        exact z2_mul_self _
       refine ⟨⟨r * D.tR, h2⟩, Subtype.ext ?_⟩
       show D.resR (r * D.tR) = D.resR r
       rw [map_mul, (D.resR_eq_one_iff D.tR).mpr (Or.inr rfl), mul_one]

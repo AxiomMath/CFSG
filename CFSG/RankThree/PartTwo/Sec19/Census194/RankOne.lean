@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.ONanParabThreeSL
 public import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.ONanParabThreeSU
 public import CFSG.LargeExtraspecial.S111BA5Facts
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
 
 public section
 
@@ -89,7 +90,7 @@ theorem eq_normalizer_or_top_alt_five {X : Type} [Group X] [Finite X]
     J = Subgroup.normalizer ((T : Subgroup X) : Set X) ∨ J = ⊤ := by
   obtain ⟨φ⟩ := h
   have hX : Nat.card X = 60 := by
-    rw [Nat.card_congr φ.toEquiv, CFSG.LargeExtraspecial.S11.nat_card_alternating_five]
+    rw [Nat.card_congr φ.toEquiv, card_alternatingGroup_fin_five]
   have hfac : Nat.factorization 60 2 = 2 := by
     rw [Nat.factorization_def 60 Nat.prime_two]
     have h60 : (60 : ℕ) = 2 ^ 2 * 15 := by norm_num

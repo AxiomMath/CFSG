@@ -6,6 +6,7 @@ public import CFSG.LocalAnalysis.ComponentInitial.OrthogonalLowDimCoverageFive
 public import CFSG.LocalAnalysis.ComponentInitial.OrthogonalLowDimCoverageSix
 public import CFSG.LocalAnalysis.ComponentClassification.CatalogueBOrthogonalFiveSimilarity
 public import CFSG.LocalAnalysis.ComponentClassification.CatalogueBOrthogonalSixSimilarity
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
 
 public noncomputable section
 
@@ -18,14 +19,6 @@ theorem sq_mem_commutator_of_mulEquiv {G H : Type*} [Group G] [Group H] (e : G �
     (h : ∀ x : H, x ^ 2 ∈ commutator H) (g : G) : g ^ 2 ∈ commutator G := by
   rw [commutator_eq_map_symm e]
   exact ⟨(e g) ^ 2, h _, by simp⟩
-
-theorem normal_subgroupOf_map_mulEquiv {G H : Type*} [Group G] [Group H] (e : G ≃* H)
-    {L J : Subgroup G} (hLJ : L ≤ J) (h : (L.subgroupOf J).Normal) :
-    ((L.map e.toMonoidHom).subgroupOf (J.map e.toMonoidHom)).Normal := by
-  rw [Subgroup.normal_subgroupOf_iff hLJ] at h
-  rw [Subgroup.normal_subgroupOf_iff (Subgroup.map_mono hLJ)]
-  rintro _ _ ⟨l, hl, rfl⟩ ⟨j, hj, rfl⟩
-  exact ⟨j * l * j⁻¹, h l j hl hj, by simp⟩
 
 variable {K W : Type*} [Field K] [Finite K] [AddCommGroup W] [Module K W]
   [FiniteDimensional K W]
@@ -96,10 +89,10 @@ theorem orthogonal_split_four_derived (hK2 : Nat.card K ≠ 2) (hK3 : Nat.card K
     (determinantRightFactor_quasisimple hK2 hK3), ?_, ?_, ?_, ?_,
     sq_mem_commutator_of_mulEquiv e fun x => hc ▸ determinant_sq_mem_specialImage x⟩
   · rw [hcomm]
-    exact normal_subgroupOf_map_mulEquiv e.symm determinantLeftFactor_le
+    exact normal_subgroupOf_map e.symm determinantLeftFactor_le
       determinantLeftFactor_normal
   · rw [hcomm]
-    exact normal_subgroupOf_map_mulEquiv e.symm determinantRightFactor_le
+    exact normal_subgroupOf_map e.symm determinantRightFactor_le
       determinantRightFactor_normal
   · rintro _ ⟨x, hx, rfl⟩ _ ⟨y, hy, rfl⟩
     rw [← map_mul, ← map_mul, determinantFactors_commute hx hy]

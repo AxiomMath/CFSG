@@ -1,6 +1,8 @@
 module
 
 public import CFSG.ClassicalInvolution.Q3.Q3NMLie
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -13,24 +15,13 @@ section Klein
 
 variable {P : Type} [Group P] [Finite P]
 
-omit [Finite P] in
-theorem eq_one_of_odd_orderOf_of_sq {x : P} (hodd : Odd (orderOf x)) (hx : x * x = 1) :
-    x = 1 := by
-  have h2 : orderOf x ∣ 2 := orderOf_dvd_of_pow_eq_one (by rw [sq]; exact hx)
-  have h1 : orderOf x = 1 := by
-    rcases (Nat.dvd_prime Nat.prime_two).mp h2 with h | h
-    · exact h
-    · rw [h] at hodd
-      exact absurd hodd (by decide)
-  exact orderOf_eq_one_iff.mp h1
-
 theorem fixedOddFree_of_klein (a b : P) (ha : a * a = 1) (hb : b * b = 1) (ha1 : a ≠ 1)
     (hb1 : b ≠ 1) (hab : a ≠ b)
     (hE : ∀ x : P, x * x = 1 → x = 1 ∨ x = a ∨ x = b ∨ x = a * b)
     (hEmul : ∀ x y : P, x * x = 1 → y * y = 1 → (x * y) * (x * y) = 1)
     (hC : ∀ w y : P, w * w = 1 → w ≠ 1 → y * w = w * y → y * y = 1) : FixedOddFree P := by
   intro σ hσ
-  have hσσ : ∀ x : P, σ (σ x) = x := fun x => apply_apply_of_mul_eq_one hσ x
+  have hσσ : ∀ x : P, σ (σ x) = x := fun x => aut_apply_apply hσ x
   have hσsq : ∀ x : P, x * x = 1 → σ x * σ x = 1 := fun x hx => by rw [← map_mul, hx, map_one]
   have habc : a * b = b * a := by
     have h1 : (a * b)⁻¹ = a * b := inv_eq_of_mul_eq_one_right (hEmul a b ha hb)
@@ -78,11 +69,11 @@ theorem fixedOddFree_of_klein (a b : P) (ha : a * a = 1) (hb : b * b = 1) (ha1 :
     have := hEmul (n * w * n⁻¹) w⁻¹ hsq1 (by rw [hwinv]; exact hw)
     have hsq : (n * w * n⁻¹ * w⁻¹) * (n * w * n⁻¹ * w⁻¹) = 1 := by
       simpa [mul_assoc] using this
-    have := eq_one_of_odd_orderOf_of_sq hodd hsq
+    have := sq_eq_one_of_odd hodd hsq
     simpa [commutatorElement_def] using this
   have hnw : n * w = w * n := commutatorElement_eq_one_iff_mul_comm.mp hcomm
   have hnsq : n * n = 1 := hC w n hw hw1 hnw
-  exact eq_one_of_odd_orderOf_of_sq
+  exact sq_eq_one_of_odd
     (Odd.of_dvd_nat (odd_card_oddCoreIn _) (Subgroup.orderOf_dvd_natCard _ hn)) hnsq
 
 end Klein

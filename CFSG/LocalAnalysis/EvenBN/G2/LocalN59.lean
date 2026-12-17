@@ -4,6 +4,11 @@ public import CFSG.LocalAnalysis.EvenBN.G2.LocalNDefs
 public import CFSG.LocalAnalysis.EvenBN.G2.LocalQ55
 public import CFSG.LocalAnalysis.EvenBN.Sp4.BothTrivialSmall
 import CFSG.CGT.PushingUpLit.CGT6K1.Closed
+import CFSG.Mathlib.GroupTheory.QuotientGroup.Finite
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Shared.LocalAnalysis.EvenBN.G2.LocalQ55
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Shared.Mathlib.GroupTheory.Index_3
 
 public section
 
@@ -26,29 +31,6 @@ section Abstract
 
 variable {G : Type} [Group G]
 
-theorem normalizer_ne_top_of_isPGroup_two [Finite G] [IsSimpleGroup G]
-    (hnab : ∃ a b : G, a * b ≠ b * a) {X : Subgroup G} (hX : IsPGroup 2 X) (hX1 : X ≠ ⊥) :
-    normalizer (X : Set G) ≠ ⊤ := by
-  intro htop
-  have hN : X.Normal := normalizer_eq_top_iff.1 htop
-  rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal X with hb | ht
-  · exact hX1 hb
-  · have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-    have hG : IsPGroup 2 G := fun g => by
-      have hg : g ∈ X := ht ▸ Subgroup.mem_top g
-      obtain ⟨k, hk⟩ := hX ⟨g, hg⟩
-      exact ⟨k, congrArg Subtype.val hk⟩
-    obtain ⟨a, b, hab⟩ := hnab
-    have : Nontrivial G := ⟨⟨a, b, fun h => hab (h ▸ rfl)⟩⟩
-    have hc : center G ≠ ⊥ := by
-      intro hb
-      obtain ⟨⟨x, hx⟩, ⟨y, hy⟩, hxy⟩ := (IsPGroup.center_nontrivial hG).exists_pair_ne
-      rw [hb, Subgroup.mem_bot] at hx hy
-      exact hxy (Subtype.ext (hx.trans hy.symm))
-    rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal (center G) with hb | ht'
-    · exact hc hb
-    · exact hab (Subgroup.mem_center_iff.1 (ht' ▸ Subgroup.mem_top a : a ∈ center G) b).symm
-
 theorem isSylowOf_zpowers_sup_of_odd [Finite G] {τ : G} {H : Subgroup G} (hτ : orderOf τ = 2)
     (hcomm : ∀ h ∈ H, h * τ = τ * h) (hH : Odd (Nat.card H)) :
     IsSylowOf 2 (zpowers τ) (zpowers τ ⊔ H) := by
@@ -65,7 +47,7 @@ theorem isSylowOf_zpowers_sup_of_odd [Finite G] {τ : G} {H : Subgroup G} (hτ :
     · exact h3
     · rw [h3] at h2
       exact absurd (even_iff_two_dvd.2 h2) (Nat.not_even_iff_odd.2 hH)
-  have hcard := Common.card_sup_mul_card_inf_eq (A := H) (B := zpowers τ) hτH
+  have hcard := GH74.GLS.Stage1.Thm3.Sec4.M.card_sup_mul_card_inf (A := H) (B := zpowers τ) hτH
   rw [hinf, mul_one, hP, mul_comm] at hcard
   rw [ABGLocalTools.isSylowOf_iff]
   refine ⟨le_sup_left, ?_, ?_⟩
@@ -85,7 +67,7 @@ theorem not_subset_mul_of_card_lt [Finite G] {P X S : Subgroup G}
     have : Nat.card P = (P : Set G).ncard := Nat.card_coe_set_eq (P : Set G)
     rw [this]
     exact Set.ncard_le_ncard hsub (Set.toFinite _)
-  have h2 := ncard_mul_set_mul_card_inf X S
+  have h2 := ncard_mul_mul_card_inf X S
   have h3 : Nat.card P * Nat.card (X ⊓ S : Subgroup G) ≤
       ((X : Set G) * (S : Set G)).ncard * Nat.card (X ⊓ S : Subgroup G) :=
     Nat.mul_le_mul_right _ h1
@@ -204,8 +186,8 @@ theorem barMap_mem_zpowers_sup {X J : Subgroup G} {t : G} (ht : t ∈ normalizer
     Subtype.ext (by simp [e])
   have hδ1 : barMap X ⟨δ, hδN⟩ = 1 := barMap_eq_one_iff.2 hδ
   rw [e1, map_mul, map_mul, map_zpow, hδ1, one_mul]
-  exact mul_mem (mem_sup_right (Subgroup.mem_map.2 ⟨⟨j, hjN⟩, mem_subgroupOf.2 hj, rfl⟩))
-    (mem_sup_left (zpow_mem_zpowers _ _))
+  exact mul_mem (Subgroup.mem_sup_right (Subgroup.mem_map.2 ⟨⟨j, hjN⟩, mem_subgroupOf.2 hj, rfl⟩))
+    (Subgroup.mem_sup_left (zpow_mem_zpowers _ _))
 
 open CFSG.LocalAnalysis.SymplecticFourStandard.BothTrivialClosure in
 theorem odd_card_barSub {X J J' : Subgroup G} (hJ : J ≤ normalizer (X : Set G)) (hJJ' : J ≤ J')
@@ -437,34 +419,6 @@ private theorem yamada_5_59_N₂_normalizer_factor (hW : CFSG.Walter.WalterOrder
   · rw [h553]
     exact le_normalizer_yamadaL₂ d t (h.centralizer_inf_normalizer_Y_le d hc)
 
-omit [Finite K] [CharP K 2] in
-private theorem t_mem_normalizer_S (h : Setup G L f t) (d : G2Data L K) :
-    t ∈ normalizer (d.S : Set G) :=
-  Subgroup.centralizer_le_normalizer _
-    (mem_centralizer_iff.2 fun _s hs => mem_centralizer_singleton_iff.1 (h.S_le_centralizer d hs))
-
-private theorem yamadaP_inf_centralizer_eq (hW : CFSG.Walter.WalterOrderForm) (h : Setup G L f t)
-    (d : G2Data L K) (hK : Nat.card K = 2 ^ f) (hQ : h.QFacts d) :
-    yamadaP d t ⊓ centralizer ({t} : Set G) = d.S := by
-  have hSP : d.S ≤ yamadaP d t := by
-    obtain ⟨-, -, -, -, hS₆P, -, -⟩ := h.yamadaP_facts hW d hK hQ
-    exact (S_le_yamadaS₆ d t).trans hS₆P
-  obtain ⟨-, hPR₈, -, -, -, -, -⟩ := h.yamadaP_facts hW d hK hQ
-  obtain ⟨⟨-, -, htP⟩, -⟩ := h.yamada_5_51 hW d hK hQ
-  refine le_antisymm (fun x hx => ?_) (le_inf hSP (h.S_le_centralizer d))
-  obtain ⟨hxP, hxC⟩ := Subgroup.mem_inf.1 hx
-  have hxR : x ∈ yamadaR d t := by
-    rw [← (h.yamada_5_49_1 hW d hK hQ).2.2]
-    exact Subgroup.mem_inf.2 ⟨hPR₈ hxP, hxC⟩
-  rw [yamadaR, h.centralizer_L_inf] at hxR
-  rcases (mem_sup_zpowers_iff_of_involution h.t_mul_t (t_mem_normalizer_S h d)).1 hxR with
-      hs | ⟨s, hs, e⟩
-  · exact hs
-  · exfalso
-    apply htP
-    have := mul_mem (inv_mem (hSP hs)) hxP
-    rwa [e, inv_mul_cancel_left] at this
-
 private theorem yamadaD₇_inf_centralizer_eq (hW : CFSG.Walter.WalterOrderForm) (h : Setup G L f t)
     (d : G2Data L K) (hK : Nat.card K = 2 ^ f) (hQ : h.QFacts d) :
     yamadaD₇ d t ⊓ centralizer ({t} : Set G) = d.D := by
@@ -477,19 +431,6 @@ private theorem yamadaD₇_inf_centralizer_eq (hW : CFSG.Walter.WalterOrderForm)
     rw [← h.yamadaP_inf_centralizer_eq hW d hK hQ]
     exact Subgroup.mem_inf.2 ⟨yamadaD₇_le_yamadaP d t hxD, hxC⟩
   exact h.S_inf_yamadaCstar_le_D hW d hK hD (Subgroup.mem_inf.2 ⟨hxS, yamadaD₇_le_yamadaC₇ d t hxD⟩)
-
-private theorem yamadaM₆_inf_centralizer_eq (hW : CFSG.Walter.WalterOrderForm) (h : Setup G L f t)
-    (d : G2Data L K) (hK : Nat.card K = 2 ^ f) (hQ : h.QFacts d) :
-    yamadaM₆ d t ⊓ centralizer ({t} : Set G) = d.M := by
-  obtain ⟨-, -, -, -, -, hFD, -, hDS, hMS, hSL⟩ := d.inclusions
-  refine le_antisymm (fun x hx => ?_) (le_inf (h.M_le_yamadaM₆ hW d hK hQ)
-    ((hMS.trans hSL).trans h.L_le_centralizer))
-  obtain ⟨hxM, hxC⟩ := Subgroup.mem_inf.1 hx
-  have hxS : x ∈ d.S := by
-    rw [← h.yamadaP_inf_centralizer_eq hW d hK hQ]
-    exact Subgroup.mem_inf.2 ⟨h.yamadaM₆_le_yamadaP hW d hK hQ hxM, hxC⟩
-  rw [← h.yamadaL₆_inf_S hW d hK hQ]
-  exact Subgroup.mem_inf.2 ⟨h.yamadaM₆_le_yamadaL₆ hW d hK hQ hxM, hxS⟩
 
 omit [Finite G] in
 private theorem D_inf_leviA (d : G2Data L K) : d.D ⊓ d.leviA = ⊥ := by
@@ -524,35 +465,13 @@ private theorem act_M_leviB_iff (h : Setup G L f t) (d : G2Data L K)
   rw [himg1, himg2] at this
   exact this
 
-omit [Finite G] [Finite K] [CharP K 2] in
-private theorem yamadaK₁_le_inf (d : G2Data L K) : yamadaK₁ d ≤ L ⊓ normalizer (d.U : Set G) :=
-  commutator_le.2 fun a ha b hb => by
-    rw [commutatorElement_def]
-    exact mul_mem (mul_mem (mul_mem ha hb) (inv_mem ha)) (inv_mem hb)
-
-omit [Finite G] [Finite K] in
-private theorem yamadaK₂_le_inf (d : G2Data L K) : yamadaK₂ d ≤ L ⊓ normalizer (d.Y : Set G) :=
-  commutator_le.2 fun a ha b hb => by
-    rw [commutatorElement_def]
-    exact mul_mem (mul_mem (mul_mem ha hb) (inv_mem ha)) (inv_mem hb)
-
-private theorem yamadaK₁_le_normalizer_yamadaD₇ (hW : CFSG.Walter.WalterOrderForm)
-    (h : Setup G L f t) (d : G2Data L K) (hK : Nat.card K = 2 ^ f) (hQ : h.QFacts d) :
-    yamadaK₁ d ≤ normalizer (yamadaD₇ d t : Set G) :=
-  (yamadaK₁_le_inf d).trans (h.normalizer_L_le_yamadaD₇_M₆ hW d hK hQ).1
-
-private theorem yamadaK₂_le_normalizer_yamadaM₆ (hW : CFSG.Walter.WalterOrderForm)
-    (h : Setup G L f t) (d : G2Data L K) (hK : Nat.card K = 2 ^ f) (hQ : h.QFacts d) :
-    yamadaK₂ d ≤ normalizer (yamadaM₆ d t : Set G) :=
-  (yamadaK₂_le_inf d).trans (h.normalizer_L_le_yamadaD₇_M₆ hW d hK hQ).2
-
 private theorem normalizer_yamadaD₇_ne_top (hW : CFSG.Walter.WalterOrderForm) (h : Setup G L f t)
     (d : G2Data L K) (hK : Nat.card K = 2 ^ f) (hQ : h.QFacts d) :
     normalizer (yamadaD₇ d t : Set G) ≠ ⊤ := by
   have := h.simple
   obtain ⟨⟨hD₇R, -⟩, -⟩ := h.yamada_5_56 hW d hK hQ
-  refine normalizer_ne_top_of_isPGroup_two h.nonab
-    ((Q52.isPGroup_yamadaR₈ d t).to_le hD₇R) fun hb => ?_
+  refine SeitzReduction.RankOne.normalizer_ne_top_of_isPGroup_two h.nonab
+    ((q49_isPGroup_yamadaR₈ d t).to_le hD₇R) fun hb => ?_
   have h1 := h.card_yamadaD₇ hW d hK hQ
   rw [hb, Subgroup.card_bot] at h1
   have : 1 < Nat.card K ^ 10 := Nat.one_lt_pow (by norm_num) hQ.one_lt
@@ -563,8 +482,8 @@ private theorem normalizer_yamadaM₆_ne_top (hW : CFSG.Walter.WalterOrderForm) 
     normalizer (yamadaM₆ d t : Set G) ≠ ⊤ := by
   have := h.simple
   obtain ⟨-, ⟨hM₆R, -⟩⟩ := h.yamada_5_56 hW d hK hQ
-  refine normalizer_ne_top_of_isPGroup_two h.nonab
-    ((Q52.isPGroup_yamadaR₈ d t).to_le hM₆R) fun hb => ?_
+  refine SeitzReduction.RankOne.normalizer_ne_top_of_isPGroup_two h.nonab
+    ((q49_isPGroup_yamadaR₈ d t).to_le hM₆R) fun hb => ?_
   have h1 := Q44.card_M₆ hW h d hK hQ
   rw [hb, Subgroup.card_bot] at h1
   have : 1 < Nat.card K ^ 10 := Nat.one_lt_pow (by norm_num) hQ.one_lt
@@ -651,7 +570,7 @@ private theorem J₂_le_leviB (d : G2Data L K) : d.J₂ ≤ d.leviB := fun g hg 
   (d.yamada_3_11_G.2.2.2 g).2 (Or.inl ⟨1, one_mem _, g, hg, (one_mul g).symm⟩)
 
 omit [Finite G] in
-private theorem S_le_yamadaK₁ (d : G2Data L K) (hK4 : 4 ≤ Nat.card K) : d.S ≤ yamadaK₁ d := by
+public theorem S_le_yamadaK₁ (d : G2Data L K) (hK4 : 4 ≤ Nat.card K) : d.S ≤ yamadaK₁ d := by
   obtain ⟨-, -, -, -, -, hFD, -, -, -, -⟩ := d.inclusions
   obtain ⟨-, -, -, -, -, hM, -, -, hS⟩ := d.yamada_defs
   rw [yamadaK₁_eq d hK4, ← hS, ← hM]
@@ -788,7 +707,7 @@ theorem yamada_5_59_N₁_centralizer (hW : CFSG.Walter.WalterOrderForm) (h : Set
   have hK4 : 4 ≤ Nat.card K := hQ.four_le
   obtain ⟨-, -, hsup, htN, htD⟩ := h.yamada_5_51 hW d hK hQ
   have hT := yamadaT₁_eq d htN
-  have hKN := yamadaK₁_le_normalizer_yamadaD₇ hW h d hK hQ
+  have hKN := ProductN2CharAux.yamadaK₁_le_normalizer_D₇ hW h d hK hQ
   obtain ⟨hfac, hC₀⟩ := h.yamada_5_59_N₁_normalizer_factor hW d hK hQ
   have h553 := (h.yamada_5_55_3 hW d hK hQ).1
   have hNX : normalizer (yamadaC₇ d t : Set G) ≤ normalizer (yamadaD₇ d t : Set G) :=
@@ -810,7 +729,7 @@ theorem yamada_5_59_N₁_centralizer (hW : CFSG.Walter.WalterOrderForm) (h : Set
         (h.L_le_centralizer ((yamadaK₁_le_inf d hy).1))) fun j hj y hy => ?_
     have hjL : j ∈ L := d.image_le _ hj
     have hyK : y ∈ d.D ⊔ d.leviA := by rw [← yamadaK₁_eq d hK4]; exact hy
-    have hmemj : j ∈ (d.D ⊔ d.J₃) ⊔ centralizer (L : Set G) := mem_sup_left (mem_sup_right hj)
+    have hmemj : j ∈ (d.D ⊔ d.J₃) ⊔ centralizer (L : Set G) := Subgroup.mem_sup_left (Subgroup.mem_sup_right hj)
     have hact := (h.act_D_leviA_iff d hK (le_normalizer hjL)).2 hmemj y hyK
     have e : (y * j)⁻¹ * (j * y) = j⁻¹ * (y⁻¹ * (j * y * j⁻¹)) * j := by group
     rw [e]
@@ -834,12 +753,12 @@ theorem yamada_5_59_N₁_centralizer (hW : CFSG.Walter.WalterOrderForm) (h : Set
     refine normal_barSub_subgroupOf_barSub hKC fun c hc k hk => ?_
     have hcL : c ∈ normalizer (L : Set G) := h.centralizer_le_normalizer hc.1
     have hcA : c ∈ normalizer ((L ⊓ normalizer (d.U : Set G) : Subgroup G) : Set G) :=
-      Common.mem_normalizer_inf hcL (Subgroup.le_normalizer hc.2)
-    exact (mem_normalizer_iff.1 (mem_normalizer_commutator hcA hcA) k).1 hk
+      mem_normalizer_inf_of_mem hcL (Subgroup.le_normalizer hc.2)
+    exact (mem_normalizer_iff.1 (EvenSmallLie.UnitarySix.YamadaD.mem_normalizer_commutator hcA hcA) k).1 hk
   · rw [inf_comm, hZ]
     refine isSylowOf_zpowers_sup_of_odd (orderOf_barMap_involution htN htD h.t_mul_t)
       (fun g hg => ?_) (odd_card_barSub hJ₃N (J₃_le_J d) (odd_card_J d))
-    have hg' := (hZle (mem_sup_right hg)).1
+    have hg' := (hZle (Subgroup.mem_sup_right hg)).1
     exact mem_centralizer_singleton_iff.1 hg'
 
 theorem yamada_5_59_N₁_P (hW : CFSG.Walter.WalterOrderForm) (h : Setup G L f t)
@@ -857,8 +776,8 @@ theorem yamada_5_59_N₁_P (hW : CFSG.Walter.WalterOrderForm) (h : Setup G L f t
   obtain ⟨⟨-, htNP, -⟩, -, ⟨-, htN, -⟩⟩ := h.yamada_5_51 hW d hK hQ
   have hDP := yamadaD₇_le_yamadaP d t
   have hPN : yamadaP d t ≤ normalizer (yamadaD₇ d t : Set G) := hPR₈.trans hR₈D
-  have hP2 : IsPGroup 2 (yamadaP d t) := (Q52.isPGroup_yamadaR₈ d t).to_le hPR₈
-  have hKN := yamadaK₁_le_normalizer_yamadaD₇ hW h d hK hQ
+  have hP2 : IsPGroup 2 (yamadaP d t) := (q49_isPGroup_yamadaR₈ d t).to_le hPR₈
+  have hKN := ProductN2CharAux.yamadaK₁_le_normalizer_D₇ hW h d hK hQ
   obtain ⟨-, hF₅D₇, -, -, -, -, helem⟩ := h.yamada_5_57_2 hW d hK hQ
   have hsq : ∀ p ∈ yamadaP d t, p * p ∈ yamadaD₇ d t := fun p hp => hF₅D₇ (helem p hp p hp).1
   have hab : ∀ x ∈ yamadaP d t, ∀ y ∈ yamadaP d t, ⁅x, y⁆ ∈ yamadaD₇ d t := fun x hx y hy =>
@@ -1063,7 +982,7 @@ theorem yamada_5_59_N₂_centralizer (hW : CFSG.Walter.WalterOrderForm) (h : Set
   have hK4 : 4 ≤ Nat.card K := hQ.four_le
   obtain ⟨hsup, htN, htD⟩ := (h.yamada_5_44_1 hW d hK hQ).1
   have hT := yamadaT₂_eq d htN
-  have hKN := yamadaK₂_le_normalizer_yamadaM₆ hW h d hK hQ
+  have hKN := SeriesN2Aux.K₂_le_normalizer hW h d hK hQ
   obtain ⟨hfac, hC₀⟩ := h.yamada_5_59_N₂_normalizer_factor hW d hK hQ
   have h553 := (h.yamada_5_55_3 hW d hK hQ).2
   have hNX : normalizer (yamadaL₆ d t : Set G) ≤ normalizer (yamadaM₆ d t : Set G) :=
@@ -1085,7 +1004,7 @@ theorem yamada_5_59_N₂_centralizer (hW : CFSG.Walter.WalterOrderForm) (h : Set
         (h.L_le_centralizer ((yamadaK₂_le_inf d hy).1))) fun j hj y hy => ?_
     have hjL : j ∈ L := d.image_le _ hj
     have hyK : y ∈ d.M ⊔ d.leviB := by rw [← yamadaK₂_eq d hK4]; exact hy
-    have hmemj : j ∈ (d.M ⊔ d.J₄) ⊔ centralizer (L : Set G) := mem_sup_left (mem_sup_right hj)
+    have hmemj : j ∈ (d.M ⊔ d.J₄) ⊔ centralizer (L : Set G) := Subgroup.mem_sup_left (Subgroup.mem_sup_right hj)
     have hact := (h.act_M_leviB_iff d hK (le_normalizer hjL)).2 hmemj y hyK
     have e : (y * j)⁻¹ * (j * y) = j⁻¹ * (y⁻¹ * (j * y * j⁻¹)) * j := by group
     rw [e]
@@ -1109,12 +1028,12 @@ theorem yamada_5_59_N₂_centralizer (hW : CFSG.Walter.WalterOrderForm) (h : Set
     refine normal_barSub_subgroupOf_barSub hKC fun c hc k hk => ?_
     have hcL : c ∈ normalizer (L : Set G) := h.centralizer_le_normalizer hc.1
     have hcA : c ∈ normalizer ((L ⊓ normalizer (d.Y : Set G) : Subgroup G) : Set G) :=
-      Common.mem_normalizer_inf hcL (Subgroup.le_normalizer hc.2)
-    exact (mem_normalizer_iff.1 (mem_normalizer_commutator hcA hcA) k).1 hk
+      mem_normalizer_inf_of_mem hcL (Subgroup.le_normalizer hc.2)
+    exact (mem_normalizer_iff.1 (EvenSmallLie.UnitarySix.YamadaD.mem_normalizer_commutator hcA hcA) k).1 hk
   · rw [inf_comm, hZ]
     refine isSylowOf_zpowers_sup_of_odd (orderOf_barMap_involution htN htD h.t_mul_t)
       (fun g hg => ?_) (odd_card_barSub hJ₄N (J₄_le_J d) (odd_card_J d))
-    have hg' := (hZle (mem_sup_right hg)).1
+    have hg' := (hZle (Subgroup.mem_sup_right hg)).1
     exact mem_centralizer_singleton_iff.1 hg'
 
 theorem yamada_5_59_N₂_P (hW : CFSG.Walter.WalterOrderForm) (h : Setup G L f t)
@@ -1133,8 +1052,8 @@ theorem yamada_5_59_N₂_P (hW : CFSG.Walter.WalterOrderForm) (h : Setup G L f t
   obtain ⟨-, htN, -⟩ := (h.yamada_5_44_1 hW d hK hQ).1
   have hMP := h.yamadaM₆_le_yamadaP hW d hK hQ
   have hPN : yamadaP d t ≤ normalizer (yamadaM₆ d t : Set G) := hPR₈.trans hR₈M
-  have hP2 : IsPGroup 2 (yamadaP d t) := (Q52.isPGroup_yamadaR₈ d t).to_le hPR₈
-  have hKN := yamadaK₂_le_normalizer_yamadaM₆ hW h d hK hQ
+  have hP2 : IsPGroup 2 (yamadaP d t) := (q49_isPGroup_yamadaR₈ d t).to_le hPR₈
+  have hKN := SeriesN2Aux.K₂_le_normalizer hW h d hK hQ
   obtain ⟨hF₅M₆, -, -, -, -, -, helem⟩ := h.yamada_5_57_2 hW d hK hQ
   have hsq : ∀ p ∈ yamadaP d t, p * p ∈ yamadaM₆ d t := fun p hp => hF₅M₆ (helem p hp p hp).1
   have hab : ∀ x ∈ yamadaP d t, ∀ y ∈ yamadaP d t, ⁅x, y⁆ ∈ yamadaM₆ d t := fun x hx y hy =>

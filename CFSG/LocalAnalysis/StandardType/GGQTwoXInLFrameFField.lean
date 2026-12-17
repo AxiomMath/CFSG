@@ -166,7 +166,7 @@ private theorem exists_labJ_of_tcj
     exact hφ l (e l) hrel
   obtain ⟨labJ, hlabJ, hdvd, hhasJ⟩ :=
     hP ↥G0 ψ hψsurj hψker hperf e hepow hφe (L.subgroupOf G0) hJfix
-  exact ⟨labJ, hlabJ, hdvd, ggHasLabel_of_mulEquiv
+  exact ⟨labJ, hlabJ, hdvd, ggTP_hasLabel_of_mulEquiv
     (QuotientGroup.congr (Subgroup.center ↥(L.subgroupOf G0)) (Subgroup.center ↥L)
       (Subgroup.subgroupOfEquivOfLe hLle) (Subgroup.map_center_eq _)) hhasJ⟩
 

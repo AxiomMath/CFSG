@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Induction.Rows.KFacts
 public import CFSG.Sporadic.Co1Block.TwoBD
+import CFSG.Mathlib.GroupTheory.GroupAction.Iwasawa
 
 public section
 
@@ -27,7 +28,7 @@ theorem co1_pinned : Finite (Carrier .Co1) ∧ IsSimpleGroup (Carrier .Co1) ∧
   have h := CFSG.Sporadic.Co1.fam_co1_simplicity
   have hc : Nat.card (Carrier .Co1) = 4157776806543360000 := CFSG.Sporadic.Co1.card_Co1
   have : IsSimpleGroup (Carrier .Co1) := h.2.2
-  exact ⟨h.1, h.2.2, nonabelian_of_isSimpleGroup_of_not_prime (by rw [hc]; norm_num), hc⟩
+  exact ⟨h.1, h.2.2, exists_noncomm_of_simple_not_prime (by rw [hc]; norm_num), hc⟩
 
 theorem co1_kNeL {X Y : Type} [Group X] [Group Y] (hX : IsLS [.Co1] X)
     (hY : IsOddCentralExt ↥twoBD (Y ⧸ CFSG.oddCore Y)) :

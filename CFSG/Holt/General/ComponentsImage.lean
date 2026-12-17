@@ -147,19 +147,12 @@ section Transport
 
 variable {Ω Ω' : Type*} [MulAction G Ω] [MulAction G' Ω']
 
-private theorem fusionIsBenderGroup_congr {X Y : Type*} [Group X] [Group Y] (e : X ≃* Y)
-    (h : CFSG.Open.fusionIsBenderGroup X) : CFSG.Open.fusionIsBenderGroup Y := by
-  rcases h with ⟨f, hf, ⟨e'⟩⟩ | ⟨f, hf, ⟨e'⟩⟩ | ⟨a, ha, ⟨e'⟩⟩
-  · exact Or.inl ⟨f, hf, ⟨e.symm.trans e'⟩⟩
-  · exact Or.inr (Or.inl ⟨f, hf, ⟨e.symm.trans e'⟩⟩)
-  · exact Or.inr (Or.inr ⟨a, ha, ⟨e.symm.trans e'⟩⟩)
-
 theorem IsGoodZ.congr {α : Ω} {α' : Ω'} {B : Subgroup G} {B' : Subgroup G'}
     (ε : B ⧸ zStarIn B ≃* B' ⧸ zStarIn B')
     (hε : (stabilizerImage Ω α B).map ε.toMonoidHom = stabilizerImage Ω' α' B')
     (h : IsGoodZ G Ω α B) : IsGoodZ G' Ω' α' B' := by
   rcases h with ⟨hbend, hse⟩ | ⟨m, hm, e, he⟩
-  · refine Or.inl ⟨fusionIsBenderGroup_congr ε hbend, ?_⟩
+  · refine Or.inl ⟨QuasithinUnique.RankOneRecog.fusionIsBenderGroup_of_mulEquiv ε hbend, ?_⟩
     rw [← hε]
     exact CFSG.GH74.Uniqueness.Bender.IsStronglyEmbedded.map hse ε
   · refine Or.inr ⟨m, hm, ε.symm.trans e, ?_⟩

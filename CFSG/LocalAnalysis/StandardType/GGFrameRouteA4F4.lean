@@ -10,22 +10,6 @@ namespace CFSG.StandardType.FrameRoute
 open CFSG.Blueprint.Chevalley CFSG.LieType.Chevalley CFSG.LieType.RootSystem CFSG.Open
   CFSG.Assembly
 
-theorem ggIsReflection_mul_inv {G : Type} [Group G] {p : ℕ} {Bs : Subgroup G} {φ : MulAut ↥Bs}
-    (h : GGIsReflection p φ) (ψ : MulAut ↥Bs) : GGIsReflection p (ψ * φ * ψ⁻¹) := by
-  refine ⟨?_, ?_⟩
-  · rw [conj_pow, h.1, mul_one, mul_inv_cancel]
-  · rw [← h.2]
-    congr 1
-    exact Nat.card_congr
-      { toFun := fun b => ⟨ψ⁻¹ b.1, by
-          have hb := b.2
-          simp only [MulAut.mul_apply] at hb
-          have := congrArg (fun c => ψ⁻¹ c) hb
-          simpa using this⟩
-        invFun := fun b => ⟨ψ b.1, by simp [MulAut.mul_apply, b.2]⟩
-        left_inv := fun b => Subtype.ext (by simp)
-        right_inv := fun b => Subtype.ext (by simp) }
-
 theorem ggFrameA4Input_of_twoClasses {ι : Type} {M : CoxeterMatrix ι} (hTBF : GGTBFixInput)
     (hWI : GGNbrInnerWeylInput) (i₀ i₁ : ι)
     (hconj : ∀ i, ∃ w : M.Group, w * M.simple i₀ = M.simple i * w ∨
@@ -154,26 +138,6 @@ theorem ggFrameA4Input_of_twoClasses {ι : Type} {M : CoxeterMatrix ι} (hTBF : 
       _ = E c * E d * (E a * E b) := hcomm
       _ = E (c * d * (a * b)) := by rw [hEmul (c * d) (a * b), hEmul c d, hEmul a b]
 
-theorem ggIntCartan_transpose {Γ : Type*} {M : CoxeterMatrix Γ} {C : Matrix Γ Γ ℤ}
-    (h : GGIntCartan M C) : GGIntCartan M C.transpose := by
-  refine ⟨fun i => by simpa using h.1 i, fun i j hij => ?_⟩
-  simp only [Matrix.transpose_apply]
-  rcases h.2 i j hij with ⟨h1, h2, h3⟩ | ⟨h1, h2, h3⟩ | ⟨h1, h2, h3, h4⟩ | ⟨h1, h2, h3, h4⟩
-  · exact Or.inl ⟨h1, h3, h2⟩
-  · exact Or.inr (Or.inl ⟨h1, h3, h2⟩)
-  · exact Or.inr (Or.inr (Or.inl ⟨h1, by rw [mul_comm]; exact h2, h4, h3⟩))
-  · exact Or.inr (Or.inr (Or.inr ⟨h1, by rw [mul_comm]; exact h2, h4, h3⟩))
-
-theorem ggIntCartan_F₄_tag : GGIntCartan CoxeterMatrix.F₄ (Tag.cartan .F4) := by
-  have h : Tag.cartan .F4 = CartanMatrix.F₄.transpose := by
-    ext i j
-    fin_cases i <;> fin_cases j <;> rfl
-  rw [h]
-  exact ggIntCartan_transpose ggIntCartan_F₄
-
-theorem coxeterF4_eq : CoxeterMatrix.F₄ = coxeterMatrix (isFiniteType_cartan .F4) :=
-  (coxeterMatrix_eq_of_ggIntCartan (isFiniteType_cartan .F4) ggIntCartan_F₄_tag).symm
-
 @[expose] def iF4 (n : Fin 4) : Fin Tag.F4.rank := n
 
 def cwF4Raw : Fin 4 → List (Fin 4) := ![[], [0, 1], [3, 2], []]
@@ -243,7 +207,7 @@ theorem noncomm_F4 (j : Fin 2) : ∃ a b c d : WeylGroup .F4,
 
 theorem ggFrameA4Input_F4 (hTBF : GGTBFixInput) (hWI : GGNbrInnerWeylInput) :
     GGFrameA4Input CoxeterMatrix.F₄ := by
-  rw [coxeterF4_eq]
+  rw [pnx_hmat_F4]
   refine ggFrameA4Input_of_twoClasses hTBF hWI (iF4 0) (iF4 3) conj_simple_F4 ?_
   rintro j (rfl | rfl)
   · exact noncomm_F4 0

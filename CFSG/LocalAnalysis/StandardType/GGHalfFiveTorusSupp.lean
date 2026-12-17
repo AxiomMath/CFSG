@@ -4,6 +4,8 @@ public import CFSG.LocalAnalysis.StandardType.GGHalfFiveBlockRank
 public import CFSG.LocalAnalysis.StandardType.GGHalfFiveRes
 public import CFSG.LocalAnalysis.StandardType.GGHalfCentSupp
 public import CFSG.LocalAnalysis.StandardType.GGHalfWeylTorusCoord
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.Algebra.Group.Basic
 
 public section
 
@@ -18,51 +20,16 @@ namespace TorusSupp
 @[expose] noncomputable def gen (j : Fin 3) : Fin 3 → Multiplicative (ZMod 3) :=
   Pi.mulSingle j (Multiplicative.ofAdd (1 : ZMod 3))
 
-private theorem mul_inv_mul_mul_self {G : Type*} [Group G] {x y : G} (hx : x * x = 1) :
-    (x * y * x) * x = x * y := by
-  rw [mul_assoc (x * y) x x, hx, mul_one]
-
-private theorem omegaBlock_eq_mul' (n : ℕ) (k : Fin n) :
-    omegaBlock n k =
-      SpecialLinearGroup.transvection (show k.castSucc < k.succ from Fin.castSucc_lt_succ).ne
-          (1 : F2) *
-        SpecialLinearGroup.transvection
-          (show k.castSucc < k.succ from Fin.castSucc_lt_succ).ne.symm 1 := by
-  have hx2 : SpecialLinearGroup.transvection
-        (show k.castSucc < k.succ from Fin.castSucc_lt_succ).ne (1 : F2) *
-      SpecialLinearGroup.transvection
-        (show k.castSucc < k.succ from Fin.castSucc_lt_succ).ne 1 = 1 := by
-    have hneg : (-1 : F2) = 1 := by
-      rw [neg_eq_iff_add_eq_zero, one_add_one_eq_two, gf2_two]
-    have ht := Matrix.SpecialLinearGroup.transvection_mul_neg
-      (show k.castSucc < k.succ from Fin.castSucc_lt_succ).ne (1 : F2)
-    rwa [hneg] at ht
-  have hneg : (-1 : F2) = 1 := by
-    rw [neg_eq_iff_add_eq_zero, one_add_one_eq_two, gf2_two]
-  rw [omegaBlock, weylRep, hneg]
-  exact mul_inv_mul_mul_self hx2
-
-private theorem coe_omegaBlock_sum' (n : ℕ) (k : Fin n) :
-    ((omegaBlock n k : SpecialLinearGroup (Fin (n + 1)) F2) :
-        Matrix (Fin (n + 1)) (Fin (n + 1)) F2) =
-      1 + Matrix.single k.castSucc k.succ (1 : F2) +
-        Matrix.single k.succ k.castSucc 1 + Matrix.single k.castSucc k.castSucc 1 := by
-  rw [omegaBlock_eq_mul', Matrix.SpecialLinearGroup.coe_mul,
-    Matrix.SpecialLinearGroup.transvection_coe, Matrix.SpecialLinearGroup.transvection_coe]
-  rw [Matrix.mul_add, Matrix.mul_one, Matrix.add_mul, Matrix.one_mul]
-  rw [Matrix.single_mul_single_same, one_mul]
-  abel
-
 private theorem omegaBlock_block (j : Fin 3) :
     (((omegaBlock 5 (kOf j) : SpecialLinearGroup (Fin 6) F2)) :
         Matrix (Fin 6) (Fin 6) F2).submatrix blockEquiv blockEquiv =
       Matrix.blockDiagonal (Pi.mulSingle j omega2) := by
-  rw [coe_omegaBlock_sum']
+  rw [coe_omegaBlock_sum]
   ext p q
   obtain ⟨a, b⟩ := p
   obtain ⟨a', b'⟩ := q
   fin_cases a <;> fin_cases b <;> fin_cases a' <;> fin_cases b' <;> fin_cases j <;>
-    simp [blockEquiv, kOf, omega2, f2_one_add_one, Matrix.submatrix_apply,
+    simp [blockEquiv, kOf, omega2, one_add_one_f2, Matrix.submatrix_apply,
       Matrix.add_apply, Matrix.blockDiagonal_apply]
 
 private noncomputable def blk (v : Fin 3 → Multiplicative (ZMod 3)) :
@@ -85,16 +52,6 @@ private theorem blk_mul (v w : Fin 3 → Multiplicative (ZMod 3)) :
   funext j
   rw [Pi.mul_apply, toAdd_mul, ZMod.val_add, ← pow_add]
   exact (omega2_pow_mod _).symm
-
-theorem ofAdd_one_pow (x : Multiplicative (ZMod 3)) :
-    (Multiplicative.ofAdd (1 : ZMod 3)) ^ (Multiplicative.toAdd x).val = x := by
-  rw [show (Multiplicative.ofAdd (1 : ZMod 3)) ^ (Multiplicative.toAdd x).val =
-      Multiplicative.ofAdd (((Multiplicative.toAdd x).val : ZMod 3)) from by
-    induction (Multiplicative.toAdd x).val with
-    | zero => simp
-    | succ n ih => rw [pow_succ, ih]; simp]
-  rw [ZMod.natCast_zmod_val]
-  rfl
 
 private theorem closure_gen_eq_top : Subgroup.closure (Set.range gen) = ⊤ := by
   rw [Subgroup.eq_top_iff']

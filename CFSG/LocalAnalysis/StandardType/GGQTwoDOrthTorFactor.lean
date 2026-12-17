@@ -146,12 +146,12 @@ theorem OrthFrameCore.torFactor_P₁_std (hF : Nat.card Φ.F = 2) {a₀ : ℕ} (
       CFSG.IsQuasisimple.of_mulEquiv (MulEquiv.subgroupCongr hEq) hqW
     have hlabA : GGHasLabel lab (↥A ⧸ Subgroup.center ↥A) := by
       let eWA : ↥W ≃* ↥A := (MulEquiv.subgroupCongr hEq).symm
-      exact ggHasLabel_of_mulEquiv
+      exact ggTP_hasLabel_of_mulEquiv
         (QuotientGroup.congr (Subgroup.center ↥W) (Subgroup.center ↥A) eWA
           (Subgroup.map_center_eq eWA)) hlab
     refine ⟨?_, ⟨⟨lab, hΛ, ?_, hn, htag, htwD⟩, ?_⟩⟩
     · exact CFSG.IsQuasisimple.of_mulEquiv e1 hqA
-    · exact ggHasLabel_of_mulEquiv
+    · exact ggTP_hasLabel_of_mulEquiv
         (QuotientGroup.congr (Subgroup.center ↥(torP₁ Φ.Q (Φ.Δ.τ (torStd p Φ.r a₀))))
           (Subgroup.center ↥A) e1 (Subgroup.map_center_eq e1)).symm hlabA
     · have hr2 : 2 ≤ Φ.r := by omega
@@ -246,12 +246,12 @@ theorem OrthFrameCore.torFactor_P₀_std (hF : Nat.card Φ.F = 2) {a₀ : ℕ} (
         CFSG.IsQuasisimple.of_mulEquiv e0 hqΩ
       let eOA : ↥(orthDerived (Qn E a₀)) ≃* ↥A := e0.symm
       have hlabA : GGHasLabel lab (↥A ⧸ Subgroup.center ↥A) :=
-        ggHasLabel_of_mulEquiv
+        ggTP_hasLabel_of_mulEquiv
           (QuotientGroup.congr (Subgroup.center ↥(orthDerived (Qn E a₀)))
             (Subgroup.center ↥A) eOA (Subgroup.map_center_eq eOA)) hlabΩ
       refine ⟨?_, ⟨⟨lab, hΛ, ?_, hn, htag, htwD⟩, ?_⟩⟩
       · exact CFSG.IsQuasisimple.of_mulEquiv e1 hqA
-      · exact ggHasLabel_of_mulEquiv
+      · exact ggTP_hasLabel_of_mulEquiv
           (QuotientGroup.congr (Subgroup.center ↥(torP₀ Φ.Q (Φ.Δ.τ (torStd p Φ.r a₀))))
             (Subgroup.center ↥A) e1 (Subgroup.map_center_eq e1)).symm hlabA
       · have hr2 : 2 ≤ Φ.r := by omega

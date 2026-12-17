@@ -41,6 +41,11 @@ public import Mathlib.Tactic.NormNum.RealSqrt
 public import Mathlib.Tactic.Polynomial.Basic
 public import Mathlib.Tactic.ReduceModChar
 public import Mathlib.Topology.Sheaves.Init
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.Data.ZMod.Basic
+import CFSG.Mathlib.GroupTheory.GroupAction.ConjAct
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Finite_3
 
 public section
 
@@ -359,14 +364,6 @@ theorem zpow_eq_one_iff_dvd {a : G} {n : ℕ} (ha : orderOf a = 2 ^ (n + 1)) (k 
   rw [← orderOf_dvd_iff_zpow_eq_one, ha]
   exact_mod_cast Iff.rfl
 
-theorem mem_normalizer_of_conj_mem {A : Subgroup G} {y : G} (hf : ∀ g ∈ A, y * g * y⁻¹ ∈ A)
-    (hf' : ∀ g ∈ A, y⁻¹ * g * y ∈ A) : y ∈ Subgroup.normalizer (A : Set G) := by
-  rw [Subgroup.mem_normalizer_iff]
-  intro g
-  refine ⟨hf g, fun hg => ?_⟩
-  have := hf' _ hg
-  simpa [mul_assoc] using this
-
 theorem not_four_dvd_sq_add_one (w : ℤ) : ¬ (4 : ℤ) ∣ w ^ 2 + 1 := by
   intro h
   have h1 : (((w ^ 2 + 1 : ℤ)) : ZMod 4) = 0 := by
@@ -394,7 +391,7 @@ theorem mem_or_of_mem_normalizer (h : TwoGroupUniqueInvolution G t) [Finite G] {
     calc y⁻¹ * a * y = y⁻¹ * (y * a⁻¹ * y⁻¹) * y := by rw [h1]
       _ = a⁻¹ := by group
   have hyN : y ∈ Subgroup.normalizer (A : Set G) := by
-    apply mem_normalizer_of_conj_mem
+    apply mem_normalizer_of_conj'
     · intro g hg
       obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.mp hg
       rw [← conj_zpow, hyinv]
@@ -467,32 +464,6 @@ theorem mem_or_of_mem_normalizer (h : TwoGroupUniqueInvolution G t) [Finite G] {
   have : 2 ^ 2 ≤ 2 ^ (n + 1) := Nat.pow_le_pow_right (by norm_num) (by omega)
   omega
 
-theorem mem_normalizer_zpowers_of_conj_mem [Finite G] {a g : G}
-    (hcase : g * a * g⁻¹ ∈ Subgroup.zpowers a) :
-    g ∈ Subgroup.normalizer ((Subgroup.zpowers a : Subgroup G) : Set G) := by
-  set A := Subgroup.zpowers a with hA
-  have hmem : ∀ x ∈ A, g * x * g⁻¹ ∈ A := by
-    intro x hx
-    obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.mp hx
-    rw [← conj_zpow]
-    exact Subgroup.zpow_mem _ hcase _
-  let φ : A → A := fun x => ⟨g * x * g⁻¹, hmem x x.2⟩
-  have hinj : Function.Injective φ := by
-    intro x x' hxx'
-    have h1 := congrArg Subtype.val hxx'
-    simp only [φ] at h1
-    exact Subtype.ext (by simpa using h1)
-  have hsurj := Finite.surjective_of_injective hinj
-  rw [Subgroup.mem_normalizer_iff]
-  intro x
-  refine ⟨fun hx => hmem x hx, fun hx => ?_⟩
-  obtain ⟨⟨w, hw⟩, hww⟩ := hsurj ⟨g * x * g⁻¹, hx⟩
-  have h1 := congrArg Subtype.val hww
-  simp only [φ] at h1
-  have hwx : w = x := by simpa using h1
-  rw [← hwx]
-  exact hw
-
 theorem normalizer_eq_top (h : TwoGroupUniqueInvolution G t) [Finite G] {a y : G} {n : ℕ}
     (ha : orderOf a = 2 ^ (n + 1)) (hmax : ∀ g : G, orderOf g ≤ 2 ^ (n + 1)) (hn : 2 ≤ n)
     (hyinv : y * a * y⁻¹ = a⁻¹) (hy2 : y ^ 2 = t) :
@@ -504,7 +475,7 @@ theorem normalizer_eq_top (h : TwoGroupUniqueInvolution G t) [Finite G] {a y : G
   have hNC := Group.normalizerCondition_of_isNilpotent (G := G)
   have hlt : Subgroup.normalizer (A : Set G) < ⊤ := lt_top_iff_ne_top.mpr hne
   have h1 := hNC _ hlt
-  obtain ⟨g, hg, hgn⟩ := _root_.IsConcreteLE.exists_of_lt h1
+  obtain ⟨g, hg, hgn⟩ := _root_.exists_mem_notMem_of_lt h1
   have haN : a ∈ Subgroup.normalizer (A : Set G) := Subgroup.le_normalizer (Subgroup.mem_zpowers a)
   have hgaN : g * a * g⁻¹ ∈ Subgroup.normalizer (A : Set G) :=
     (Subgroup.mem_normalizer_iff.mp hg a).mp haN
@@ -555,13 +526,10 @@ theorem quatEquiv_pw_cast {G : Type} [Group G] {a : G} {N : ℕ} [NeZero N] (ha 
     (k : ℤ) : quatEquiv_pw a (k : ZMod N) = a ^ k :=
   quatEquiv_zpow_val ha k
 
-theorem quatEquiv_cast_val {N : ℕ} [NeZero N] (i : ZMod N) : ((i.val : ℤ) : ZMod N) = i := by
-  rw [Int.cast_natCast, ZMod.natCast_zmod_val]
-
 theorem quatEquiv_pw_add {G : Type} [Group G] {a : G} {N : ℕ} [NeZero N] (ha : orderOf a = N)
     (i j : ZMod N) : quatEquiv_pw a (i + j) = quatEquiv_pw a i * quatEquiv_pw a j := by
   have e : (((i.val : ℤ) + (j.val : ℤ) : ℤ) : ZMod N) = i + j := by
-    rw [Int.cast_add, quatEquiv_cast_val, quatEquiv_cast_val]
+    rw [Int.cast_add, intCast_val_cast, intCast_val_cast]
   rw [← e, quatEquiv_pw_cast ha]
   simp only [quatEquiv_pw]
   rw [zpow_add]
@@ -569,7 +537,7 @@ theorem quatEquiv_pw_add {G : Type} [Group G] {a : G} {N : ℕ} [NeZero N] (ha :
 theorem quatEquiv_pw_neg {G : Type} [Group G] {a : G} {N : ℕ} [NeZero N] (ha : orderOf a = N)
     (i : ZMod N) : quatEquiv_pw a (-i) = (quatEquiv_pw a i)⁻¹ := by
   have e : (((-(i.val : ℤ)) : ℤ) : ZMod N) = -i := by
-    rw [Int.cast_neg, quatEquiv_cast_val]
+    rw [Int.cast_neg, intCast_val_cast]
   rw [← e, quatEquiv_pw_cast ha]
   simp only [quatEquiv_pw]
   rw [zpow_neg]
@@ -598,20 +566,10 @@ theorem quatEquiv_pw_inj {G : Type} [Group G] {a : G} {N : ℕ} [NeZero N] (ha :
     rwa [zpow_natCast, zpow_natCast] at h'
   exact ZMod.val_injective N (pow_injOn_Iio_orderOf (Set.mem_Iio.mpr hi) (Set.mem_Iio.mpr hj) h2)
 
-theorem quatEquiv_conj_zpow {G : Type} [Group G] {a y : G} (hyinv : y * a * y⁻¹ = a⁻¹) (k : ℤ) :
-    y * a ^ k * y⁻¹ = a ^ (-k) := by
-  rw [zpow_neg, ← inv_zpow, ← hyinv, conj_zpow]
-
-theorem quatEquiv_zpow_mul_y {G : Type} [Group G] {a y : G} (hyinv : y * a * y⁻¹ = a⁻¹) (k : ℤ) :
-    a ^ k * y = y * a ^ (-k) := by
-  have h := quatEquiv_conj_zpow hyinv (-k)
-  rw [neg_neg] at h
-  rw [← h, inv_mul_cancel_right]
-
 theorem quatEquiv_pw_mul_y {G : Type} [Group G] {a y : G} (hyinv : y * a * y⁻¹ = a⁻¹) {N : ℕ}
     (i : ZMod N) : quatEquiv_pw a i * y = y * (quatEquiv_pw a i)⁻¹ := by
   simp only [quatEquiv_pw]
-  rw [quatEquiv_zpow_mul_y hyinv, zpow_neg]
+  rw [zpow_mul_eq_of_inv hyinv, zpow_neg]
 
 theorem quatEquiv_xx_aux {G : Type} [Group G] (y p q : G) (h : p * y = y * p⁻¹) :
     (y * p) * (y * q) = y ^ 2 * (p⁻¹ * q) := by
@@ -896,7 +854,7 @@ theorem classify [Finite G] (h : TwoGroupUniqueInvolution G t) (hnc : ¬ IsCycli
   have : Group.IsNilpotent G := h.two.isNilpotent
   have hlt : A < Subgroup.normalizer (A : Set G) :=
     Group.normalizerCondition_of_isNilpotent A (lt_top_iff_ne_top.mpr hAtop)
-  obtain ⟨x, hxN, hxA⟩ := IsConcreteLE.exists_of_lt hlt
+  obtain ⟨x, hxN, hxA⟩ := exists_mem_notMem_of_lt hlt
   obtain ⟨j, hj1, hj2⟩ := exists_pow_not_mem_sq_mem h A hxA
   have hyN : x ^ (2 ^ j) ∈ Subgroup.normalizer (A : Set G) := Subgroup.pow_mem _ hxN _
   have hya : x ^ (2 ^ j) * a * (x ^ (2 ^ j))⁻¹ ∈ A :=

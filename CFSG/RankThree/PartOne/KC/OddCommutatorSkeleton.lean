@@ -3,6 +3,7 @@ module
 public import CFSG.RankThree.PartOne.KC.CommutatorOdd
 public import Mathlib.Algebra.Order.Ring.Star
 public import Mathlib.Algebra.Order.Star.Int
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 
@@ -14,23 +15,6 @@ open scoped commutatorElement
 namespace KCOddCommutator
 
 variable {C : Type*} [Group C]
-
-theorem normal_center_map {N : Subgroup C} (hN : N.Normal) :
-    ((Subgroup.center N).map N.subtype).Normal := by
-  refine ⟨fun z hz c => ?_⟩
-  obtain ⟨n, hn, rfl⟩ := Subgroup.mem_map.mp hz
-  refine Subgroup.mem_map.mpr ⟨⟨c * n * c⁻¹, hN.conj_mem n n.2 c⟩, ?_, rfl⟩
-  rw [Subgroup.mem_center_iff]
-  intro m
-  apply Subtype.ext
-  have hm : c⁻¹ * (m : C) * c ∈ N := by
-    have := hN.conj_mem m m.2 c⁻¹
-    simpa [mul_assoc] using this
-  have hcomm := congrArg Subtype.val (Subgroup.mem_center_iff.mp hn ⟨c⁻¹ * (m : C) * c, hm⟩)
-  simp only [Subgroup.coe_mul] at hcomm ⊢
-  calc (m : C) * (c * n * c⁻¹) = c * ((c⁻¹ * (m : C) * c) * n) * c⁻¹ := by group
-    _ = c * (n * (c⁻¹ * (m : C) * c)) * c⁻¹ := by rw [← hcomm]
-    _ = c * n * c⁻¹ * (m : C) := by group
 
 @[expose] def oddPart (Z : Subgroup C) (hZ : ∀ a ∈ Z, ∀ b ∈ Z, a * b = b * a) : Subgroup C where
   carrier := {c | c ∈ Z ∧ Odd (orderOf c)}
@@ -146,7 +130,7 @@ theorem odd_commutator_of_central_residue [Finite C] {p : ℕ} [Fact p.Prime] (h
     · rintro ⟨hzN, hz⟩
       exact Subgroup.mem_map.mpr ⟨⟨z, hzN⟩, Subgroup.mem_center_iff.mpr fun m =>
         Subtype.ext (by simpa using (hz m m.2).symm), rfl⟩
-  have hZn : Z.Normal := normal_center_map hN
+  have hZn : Z.Normal := center_map_normal hN
   have hZcomm : ∀ a ∈ Z, ∀ b ∈ Z, a * b = b * a := fun a ha b hb =>
     ((hZmem a).mp ha).2 b ((hZmem b).mp hb).1
   have : (oddPart Z hZcomm).Normal := normal_oddPart hZn hZcomm

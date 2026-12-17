@@ -5,6 +5,8 @@ public import CFSG.RankThree.GF2n.Tim79a34TwoModel
 public import Mathlib.Tactic.Group
 public import Mathlib.SetTheory.Cardinal.Finite
 public import Mathlib.Data.ZMod.Basic
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.Data.ZMod.Defs
 
 public section
 
@@ -44,14 +46,6 @@ open _root_.Classical in
   if x * x = 1 then 0 else 1
 
 theorem zmod2_cases : ∀ c : ZMod 2, c = 0 ∨ c = 1 := by decide
-
-theorem zmod2_add_self : ∀ c : ZMod 2, c + c = 0 := by decide
-
-theorem zmod2_eq_of_add_eq_zero : ∀ c d : ZMod 2, c + d = 0 → c = d := by decide
-
-theorem one_add_one_zmod2 : (1 : ZMod 2) + 1 = 0 := by decide
-
-theorem two_eq_zero_zmod2 : (2 : ZMod 2) = 0 := by decide
 
 theorem comBit_eq_zero_iff {x y : G} : comBit x y = 0 ↔ ⁅x, y⁆ = 1 := by
   unfold comBit
@@ -153,7 +147,7 @@ theorem comBit_mul_left {P V F : Subgroup G} {a t0 t1 : G} (S : CoordSetup P V F
   unfold comBit
   rw [comm_mul_left' p q r hc]
   rcases S.hcomm p hp r hr with h1 | h1 <;> rcases S.hcomm q hq r hr with h2 | h2 <;>
-    simp [h1, h2, S.ha1, S.hVsq a S.ha, one_add_one_zmod2]
+    simp [h1, h2, S.ha1, S.hVsq a S.ha, one_add_one_zmod_two]
 
 theorem comBit_mul_right {P V F : Subgroup G} {a t0 t1 : G} (S : CoordSetup P V F a t0 t1)
     {p q r : G} (hp : p ∈ P) (hq : q ∈ P) (hr : r ∈ P) :
@@ -183,7 +177,7 @@ theorem sqBit_mul {P V F : Subgroup G} {a t0 t1 : G} (S : CoordSetup P V F a t0 
   rw [sq_mul_identity p q hc1 hc2]
   rcases S.hsq p hp with h1 | h1 <;> rcases S.hsq q hq with h2 | h2 <;>
     rcases S.hcomm q hq p hp with h3 | h3 <;>
-    simp [h1, h2, h3, S.ha1, S.hVsq a S.ha, one_add_one_zmod2]
+    simp [h1, h2, h3, S.ha1, S.hVsq a S.ha, one_add_one_zmod_two]
 
 theorem sqBit_F {P V F : Subgroup G} {a t0 t1 : G} (S : CoordSetup P V F a t0 t1)
     {f : G} (hf : f ∈ F) : sqBit f = 0 :=
@@ -286,11 +280,6 @@ theorem exists_frame {P V F : Subgroup G} {a t0 t1 : G} (S : CoordSetup P V F a 
   obtain ⟨w1, hw1P', hw1s', hw1b', hw1a', hw1c⟩ :=
     exists_fix S hw0P hw1P hw1s hw1b hw1a hw0a
   exact ⟨w0, w1, ⟨S, hw0P, hw1P', hw0s, hw1s', hw0a, hw0b, hw1b', hw1a', hw1c⟩⟩
-
-theorem bf_add_left' (x y z : Vec4) : bf (x + y) z = bf x z + bf y z := by
-  unfold bf
-  simp only [Pi.add_apply]
-  ring
 
 theorem ite_one_mem {Q : Subgroup G} {g : G} (hg : g ∈ Q) (c : ZMod 2) :
     (if c = 0 then (1 : G) else g) ∈ Q := by
@@ -495,7 +484,7 @@ theorem comBit_eq_coord {P V F : Subgroup G} {a t0 t1 w0 w1 : G}
       show comBit (p * q) y + bf (coordMap t0 t1 w0 w1 (p * q)) (coordMap t0 t1 w0 w1 y) =
         (comBit p y + bf (coordMap t0 t1 w0 w1 p) (coordMap t0 t1 w0 w1 y)) +
           (comBit q y + bf (coordMap t0 t1 w0 w1 q) (coordMap t0 t1 w0 w1 y))
-      rw [comBit_mul_left S.toCoordSetup hp hq hy, coordMap_mul S hp hq, bf_add_left']
+      rw [comBit_mul_left S.toCoordSetup hp hq hy, coordMap_mul S hp hq, CFSG.RankThree.GF2n.Tim79a.TwoModel.bf_add_left]
       ring
     · intro z hz
       show comBit z y + bf (coordMap t0 t1 w0 w1 z) (coordMap t0 t1 w0 w1 y) = 0
@@ -516,7 +505,7 @@ theorem comBit_eq_coord {P V F : Subgroup G} {a t0 t1 w0 w1 : G}
     · show comBit w1 y + bf (coordMap t0 t1 w0 w1 w1) (coordMap t0 t1 w0 w1 y) = 0
       rw [coordMap_w1 S]
       simp [bf, e3, coordMap, zmod2_add_self]
-  exact zmod2_eq_of_add_eq_zero _ _ (key x hx)
+  exact p8b_z2_eq _ _ (key x hx)
 
 theorem sqBit_eq_coord {P V F : Subgroup G} {a t0 t1 w0 w1 : G}
     (S : CoordFrame P V F a t0 t1 w0 w1) {x : G} (hx : x ∈ P) :
@@ -550,7 +539,7 @@ theorem sqBit_eq_coord {P V F : Subgroup G} {a t0 t1 w0 w1 : G}
     · show sqBit w1 + qf (coordMap t0 t1 w0 w1 w1) = 0
       rw [S.sw1, coordMap_w1 S]
       simp [qf, e3]
-  exact zmod2_eq_of_add_eq_zero _ _ (key x hx)
+  exact p8b_z2_eq _ _ (key x hx)
 
 end Helpers
 

@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentClassification.GrSLitHeZKey
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.LocalAnalysis.ComponentClassification.StandardSubgroupAPI
 
 public section
 
@@ -79,7 +81,7 @@ theorem heldZStarEndStep_of_facts
     calc a = g⁻¹ * (g * a * g⁻¹) * g := by group
       _ = 1 := by rw [h]; group)
   have ht₁N : g * a * g⁻¹ ∈ normalizer (L : Set X) :=
-    HeZ.centralizer_le_normalizer hstd haC ha (mem_centralizer_singleton_iff.mpr hga)
+    HeKN.centralizer_le_normalizer hstd haC ha (mem_centralizer_singleton_iff.mpr hga)
   have ht₁C : g * a * g⁻¹ ∉ centralizer (L : Set X) := fun h =>
     HeZ.false_of_pair hrank haC h haa ht₁t₁ ha1 ht₁1 (fun h' => hne h'.symm) hga.symm
   obtain ⟨u₁, hu₁, hcomm₁⟩ := HeZ.exists_twoA_comm hInv hBC ⟨eL⟩ ht₁N ht₁t₁ ht₁C
@@ -106,7 +108,7 @@ theorem heldZStarEndStep_of_facts
   have hyLC : y ∈ L ⊓ centralizer (L : Set X) :=
     mem_inf.mpr ⟨hKL u₁ hyK, mem_centralizer_iff.mpr fun l hl =>
       mem_centralizer_singleton_iff.mp (hyL hl)⟩
-  rw [HeZ.inf_centralizer_eq_bot (HeZ.center_eq_bot_of_held eL), mem_bot] at hyLC
+  rw [inf_centralizer_eq_bot_of_center (HeZ.center_eq_bot_of_held eL), mem_bot] at hyLC
   exact hy1 hyLC
 
 end CFSG.ComponentClassification.GrSLit

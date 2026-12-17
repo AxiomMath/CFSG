@@ -2,6 +2,7 @@ module
 
 public import CFSG.HardMathSupport.Solomon.Coordinator.ChevQ.E6ThreeF4CubeClose
 public import CFSG.HardMathSupport.Solomon.Coordinator.ChevQ.E6ThreeInnerDefs
+import CFSG.TauCeti.GroupTheory.SpecificGroups.CFSG.Index
 
 public noncomputable section
 
@@ -68,16 +69,11 @@ theorem not_p1ThreeLieList_F4 {q : PrimePower} (hv : (LieTypeIndex.F4 q).Valid)
     · rcases h with h | h | h | h <;> cases h
     · omega
 
-theorem valid_lieTypeIndex_F4 (q : PrimePower) : (LieTypeIndex.F4 q).Valid :=
-  (LieTypeIndex.valid_iff _).2 ⟨(LieTypeIndex.inStandardRange_iff _).2 trivial, by
-    rw [LieTypeIndex.isDuplicateRepresentative_iff]
-    exact id⟩
-
 theorem threeScope_F4_of_E6 {K : Type} (h : SeitzExcOpenRest4.ThreeScope LieTypeIndex.E6 K) :
     SeitzExcOpenRest4.ThreeScope LieTypeIndex.F4 K := by
   obtain ⟨q, -, hKq, hgood, -⟩ := h
   have hq := not_isTwoPow_of_seitzGoodIndex_E6 hgood
-  exact ⟨q, valid_lieTypeIndex_F4 q, hKq, seitzGoodIndex_three_F4 (fun h => hq (Or.inl h))
+  exact ⟨q, F4_valid q, hKq, seitzGoodIndex_three_F4 (fun h => hq (Or.inl h))
     (fun h => hq (Or.inr (Or.inl h))), not_p1ThreeLieList_F4 _ fun h => hq (Or.inl h)⟩
 
 theorem five_le_card_of_threeScope_E6 {K : Type} [Field K] [Finite K] (hK : Nat.card K % 3 = 2)
@@ -85,7 +81,7 @@ theorem five_le_card_of_threeScope_E6 {K : Type} [Field K] [Finite K] (hK : Nat.
   obtain ⟨q, -, hKq, hgood, -⟩ := h
   have hq := not_isTwoPow_of_seitzGoodIndex_E6 hgood
   have h2 : Nat.card K ≠ 2 := fun h2 =>
-    hq (Or.inl (E6ThreeInner.isTwoPow_of_card_eq' (by rw [← hKq, h2, pow_one])))
+    hq (Or.inl (OuterHigh.isTwoPow_of_card_eq (by rw [← hKq, h2, pow_one])))
   have h1 : 1 < Nat.card K := Finite.one_lt_card
   omega
 
@@ -94,7 +90,7 @@ theorem seven_le_of_twThreeScope {K : Type} [Field K] [Finite K] {σ : K ≃+* K
   obtain ⟨q', -, hKq, -, hgood, -⟩ := h
   have hqq : q'.card = q := Nat.pow_left_injective two_ne_zero (hKq.symm.trans hK)
   have h4 : q ≠ 4 := fun h4 => (not_isTwoPow_of_seitzGoodIndex_twE6 hgood).2
-    (E6ThreeInner.isTwoPow_of_card_eq' (by rw [hqq, h4]; norm_num))
+    (OuterHigh.isTwoPow_of_card_eq (by rw [hqq, h4]; norm_num))
   have h1 : 1 < Nat.card K := Finite.one_lt_card
   rw [hK] at h1
   have h2 : 2 ≤ q := by
@@ -108,7 +104,7 @@ theorem threeScope_F4_of_twThreeScope {k K : Type} [Field K] {σ : K ≃+* K}
   obtain ⟨q, -, hKq, -, hgood, -⟩ := h
   have hqq : q.card = Nat.card k := Nat.pow_left_injective two_ne_zero (hKq.symm.trans hK)
   have hq := not_isTwoPow_of_seitzGoodIndex_twE6 hgood
-  exact ⟨q, valid_lieTypeIndex_F4 q, hqq.symm, seitzGoodIndex_three_F4 hq.1 hq.2,
+  exact ⟨q, F4_valid q, hqq.symm, seitzGoodIndex_three_F4 hq.1 hq.2,
     not_p1ThreeLieList_F4 _ hq.1⟩
 
 end Scope

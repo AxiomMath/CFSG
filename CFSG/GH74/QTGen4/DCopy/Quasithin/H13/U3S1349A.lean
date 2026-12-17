@@ -2,6 +2,8 @@ module
 
 public import CFSG.Quasithin.H13.U3S1349A
 public import CFSG.GH74.QTGen4.DCopy.Quasithin.H13.A6S1342
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
 
 public section
 
@@ -56,8 +58,8 @@ theorem s134_normalizer_le_sup_F4 (h1222 : Stmt12_2_2_F4) (S : A6.Setting134 G T
   have hlM : l ∈ normalizer (L : Set G) := le_normalizer hlL
   have : m = l * (l⁻¹ * m) := by group
   rw [this]
-  exact mul_mem (mem_sup_left hlL)
-    (mem_sup_right (mem_inf.2 ⟨mul_mem (inv_mem hlM) hm, hc⟩))
+  exact mul_mem (Subgroup.mem_sup_left hlL)
+    (Subgroup.mem_sup_right (mem_inf.2 ⟨mul_mem (inv_mem hlM) hm, hc⟩))
 
 theorem s134_CMV_le_T_F4 (S : A6.Setting134 G T L V)
     (hp : IsPGroup 2 ↥(normalizer (L : Set G) ⊓ centralizer (V : Set G))) (h1222 : Stmt12_2_2_F4) :
@@ -68,7 +70,7 @@ theorem s134_CMV_le_T_F4 (S : A6.Setting134 G T L V)
       (normalizer (L : Set G))).Normal := by
     refine (normal_subgroupOf_iff_le_normalizer inf_le_left).2 fun m hm => ?_
     have hmV : m ∈ normalizer (V : Set G) := A6.Setting134.normalizer_L_le_F4 S h1222 hm
-    refine mem_normalizer_inf (le_normalizer hm) ?_
+    refine LocalAnalysis.WeakClosure81.seven_twelve_root_mem_normalizer_inf (le_normalizer hm) ?_
     rw [mem_normalizer_iff]
     intro c
     have key : ∀ g ∈ normalizer (V : Set G), ∀ c ∈ centralizer (V : Set G),
@@ -86,8 +88,8 @@ theorem s134_CMV_le_T_F4 (S : A6.Setting134 G T L V)
     refine ⟨fun hc => key m hmV c hc, fun hc => ?_⟩
     have := key m⁻¹ (inv_mem hmV) _ hc
     simpa [mul_assoc] using this
-  exact (CFSG.RankThreeEvenClassification.Helpers.normal_pSubgroup_le_pCoreOf 2 _ _
-    inf_le_left hn hp).trans (pCoreOf_two_le_of_isSylowTwoOf hTsyl)
+  exact (RankThreeCoreUniqueness.Helpers.normal_pGroup_le_pCoreOf 2 _ _
+    inf_le_left hn hp).trans (F53Push.pCoreOf_le_of_sylow hTsyl)
 
 theorem s134_quot_M_F4 (h1222 : Stmt12_2_2_F4) (S : A6.Setting134 G T L V)
     (hp : IsPGroup 2 ↥(normalizer (L : Set G) ⊓ centralizer (V : Set G))) :
@@ -107,12 +109,12 @@ theorem s134_quot_M_F4 (h1222 : Stmt12_2_2_F4) (S : A6.Setting134 G T L V)
     rw [h1]
     constructor
     · intro hx
-      refine CFSG.RankThreeEvenClassification.Helpers.normal_pSubgroup_le_pCoreOf 2
+      refine RankThreeCoreUniqueness.Helpers.normal_pGroup_le_pCoreOf 2
         (normalizer (L : Set G) ⊓ centralizer (V : Set G)) _ inf_le_left ?_ hp
         (mem_inf.2 ⟨x.2, hx⟩)
       refine (normal_subgroupOf_iff_le_normalizer inf_le_left).2 fun m hm => ?_
       have hmV : m ∈ normalizer (V : Set G) := hMV hm
-      refine mem_normalizer_inf (le_normalizer hm) ?_
+      refine LocalAnalysis.WeakClosure81.seven_twelve_root_mem_normalizer_inf (le_normalizer hm) ?_
       rw [mem_normalizer_iff]
       intro c
       have key : ∀ g ∈ normalizer (V : Set G), ∀ c ∈ centralizer (V : Set G),

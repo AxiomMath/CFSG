@@ -46,6 +46,8 @@ import CFSG.RankThree.Classical.SteinbergBJSymplecticSquareZeroCentralizer
 import CFSG.RankThree.PartOne.S11d.OutLinear
 import CFSG.SignalizerFunctorTheorem.NonLocal.Cross
 import CFSG.SignalizerFunctorTheorem.NonLocal.SpData
+import CFSG.Mathlib.Algebra.CharP.Invertible
+import CFSG.Shared.Mathlib.Algebra.CharP.Two
 
 public noncomputable section
 
@@ -71,15 +73,15 @@ private theorem units_map_X (ρ : K ≃+* K) (γ : Fin Tag.G2.rank → ℤ) (c :
 
 private theorem X_r_mem (c : K) : X g2r c ∈ borelGroup Tag.G2 K := by
   rw [pinnedX_r_eq_g2N]
-  exact g2N_mem_borelGroup _ _ _ _ _ _
+  exact ComponentClassification.UnbalancedCatalog.g2N_mem_borelGroup _ _ _ _ _ _
 
 private theorem X_a_mem (c : K) : X g2a c ∈ borelGroup Tag.G2 K := by
   rw [pinnedX_a_eq_g2N]
-  exact g2N_mem_borelGroup _ _ _ _ _ _
+  exact ComponentClassification.UnbalancedCatalog.g2N_mem_borelGroup _ _ _ _ _ _
 
 private theorem X_c_mem (c : K) : X g2c c ∈ borelGroup Tag.G2 K := by
   rw [pinnedX_c_eq_g2N]
-  exact g2N_mem_borelGroup _ _ _ _ _ _
+  exact ComponentClassification.UnbalancedCatalog.g2N_mem_borelGroup _ _ _ _ _ _
 
 private theorem X_r_mem_unip (c : K) : X g2r c ∈ posUnipotent Tag.G2 K := by
   rw [pinnedX_r_eq_g2N]
@@ -302,7 +304,7 @@ private theorem torus_X_a (h : Hyp ι τ) {m : K ≃+ K} (hm : ∀ c, h.tr (X g2
 private theorem tr_bc [CharP K 2] (h : Hyp ι τ) {l : K ≃+ K}
     (hl : ∀ c, h.tr (X g2r c) = X g2r (l c)) (E F : K) :
     ∃ E' F', h.tr (g2N 0 0 0 0 E F) = g2N 0 0 0 0 E' F' := by
-  have hmem := g2N_mem_borelGroup (0 : K) 0 0 0 E F
+  have hmem := ComponentClassification.UnbalancedCatalog.g2N_mem_borelGroup (0 : K) 0 0 0 E F
   obtain ⟨A', B', C', D', E', F', hN⟩ := exists_g2N_of_mem_posUnipotent
     ((h.tr_unip hmem).1 (g2N_mem_posUnipotent _ _ _ _ _ _))
   have hA : A' = 0 := by
@@ -326,17 +328,17 @@ private theorem tr_B_eq_zero [CharP K 2] (h : Hyp ι τ)
   refine (g2N_commute_bc_iff (A := A') (C := C') (D := D') (E := E') (F := F')).1
     fun e f => ?_
   obtain ⟨e', f', he⟩ := h.symm.tr_bc (h.symm_tr_X_r hl) e f
-  have hmem := g2N_mem_borelGroup (0 : K) 0 0 0 e' f'
+  have hmem := ComponentClassification.UnbalancedCatalog.g2N_mem_borelGroup (0 : K) 0 0 0 e' f'
   have hef : g2N (0 : K) 0 0 0 e f = h.tr (g2N 0 0 0 0 e' f') := by
-    rw [← he, h.tr_symm_tr (g2N_mem_borelGroup _ _ _ _ _ _)]
+    rw [← he, h.tr_symm_tr (ComponentClassification.UnbalancedCatalog.g2N_mem_borelGroup _ _ _ _ _ _)]
   rw [hef, ← hN]
-  exact h.tr_comm (g2N_mem_borelGroup _ _ _ _ _ _) hmem (g2N_commute_bc_iff.2 hB e' f')
+  exact h.tr_comm (ComponentClassification.UnbalancedCatalog.g2N_mem_borelGroup _ _ _ _ _ _) hmem (g2N_commute_bc_iff.2 hB e' f')
 
 private theorem tr_B_eq_zero_iff [CharP K 2] (h : Hyp ι τ)
     {l : K ≃+ K} (hl : ∀ c, h.tr (X g2r c) = X g2r (l c)) {A B C D E F A' B' C' D' E' F' : K}
     (hN : h.tr (g2N A B C D E F) = g2N A' B' C' D' E' F') : B = 0 ↔ B' = 0 := by
   have hN' : h.symm.tr (g2N A' B' C' D' E' F') = g2N A B C D E F := by
-    rw [← hN, h.symm_tr_tr (g2N_mem_borelGroup _ _ _ _ _ _)]
+    rw [← hN, h.symm_tr_tr (ComponentClassification.UnbalancedCatalog.g2N_mem_borelGroup _ _ _ _ _ _)]
   exact ⟨h.tr_B_eq_zero hl hN, h.symm.tr_B_eq_zero (h.symm_tr_X_r hl) hN'⟩
 
 private theorem tr_X_a_eq [CharP K 2] (h : Hyp ι τ) {l : K ≃+ K}
@@ -473,7 +475,7 @@ theorem exists_eq_conj_entrywise_of_mulAut [Finite K] [CharP K 2]
       ring
     have hsq : (ρa (u : K) ^ 3 - ρr (u : K) ^ 3) ^ 2 = 0 := by
       linear_combination e6' + (ρr (u : K) ^ 6 - ρa (u : K) ^ 3 * ρr (u : K) ^ 3) *
-        two_eq_zero_K (K := K)
+        RankThree.GF2n.Smith81.seg_two (K := K)
     exact sub_eq_zero.1 ((pow_eq_zero_iff two_ne_zero).1 hsq)
   have hκ : ρa.trans ρr.symm = 1 := by
     rcases CFSG.Quasithin.H13.A6.Aut20.sigma_eq_one_of_fix_cubes20 (n := f) (by omega) hK

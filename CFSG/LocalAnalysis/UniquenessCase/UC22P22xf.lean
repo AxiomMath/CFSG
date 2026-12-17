@@ -4,6 +4,9 @@ public import CFSG.LocalAnalysis.UniquenessCase.UC22P22xa
 public import CFSG.LocalAnalysis.UniquenessCase.UC22P22xe
 import CFSG.Quasithin.Background.BlueprintB2Bridge
 public import CFSG.LocalAnalysis.UniquenessCase.UC22P22xd
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Shared.LocalAnalysis.SectionRank.SQT
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -23,8 +26,8 @@ theorem isMax_of_mem_family {T : Subgroup G} {A : Subgroup ↥T}
     (hA : A ∈ CFSG.elemThompsonFamily ↥T 2) :
     CFSG.Quasithin.IsMaxElemAbelian T (A.map T.subtype) := by
   rw [CFSG.Quasithin.BlueprintB2.isMaxElemAbelian_iff_mem_elemThompsonFamily,
-    CFSG.Quasithin.BlueprintB2.subgroupOf_map_subtype_self]
-  exact ⟨CFSG.Quasithin.BlueprintB2.map_subtype_le_self A, hA⟩
+    map_subtype_subgroupOf_eq]
+  exact ⟨Subgroup.map_subtype_le A, hA⟩
 
 theorem le_jOf_of_isMax {T A : Subgroup G} (hA : CFSG.Quasithin.IsMaxElemAbelian T A) :
     A ≤ jOf T := by
@@ -41,7 +44,7 @@ theorem jOf_le_of_forall_isMax {T R : Subgroup G}
 theorem exists_mem_elemThompsonFamily (T : Type) [Group T] [Finite T] :
     ∃ A : Subgroup T, A ∈ CFSG.elemThompsonFamily T 2 := by
   have hne : {r : ℕ | ∃ A : Subgroup T, CFSG.IsElementaryAbelian 2 A ∧ Nat.card A = 2 ^ r}.Nonempty :=
-    ⟨0, ⊥, CFSG.Open.isElemAbelian_iff_isElementaryAbelian.mp (isElemAbelian_bot 2),
+    ⟨0, ⊥, CFSG.Open.isElemAbelian_iff_isElementaryAbelian.mp (PartOne.Section8.isElemAbelian_bot_aux 2),
       by simp⟩
   have hbdd : BddAbove {r : ℕ | ∃ A : Subgroup T, CFSG.IsElementaryAbelian 2 A ∧
       Nat.card A = 2 ^ r} := by
@@ -60,10 +63,6 @@ theorem uc22p22xf_hV (D : Data G) : D.M ≤ normalizer (D.U : Set G) := le_norma
 
 theorem uc22p22xf_hel (D : Data G) : IsElemAbelian 2 D.U :=
   (uCore_le_and_isElemAbelian D.standing.charTwo D.maxLocal.1 D.sylowM).2
-
-theorem uc22p22xf_UleT (D : Data G) : D.U ≤ D.T := by
-  obtain ⟨hU1, -⟩ := uCore_le_and_isElemAbelian D.standing.charTwo D.maxLocal.1 D.sylowM
-  exact (hU1.trans inf_le_left).trans (uc22p22e_pCoreOf_le_T D)
 
 omit [Finite G] in
 theorem mbarImage_mono (M V : Subgroup G) {X Y : Subgroup G} (h : X ≤ Y) :
@@ -173,7 +172,7 @@ theorem uc22p22xf_noStrictOffender_of (D : Data G) (Ch : Choice2011 G) (h2 : S22
   have hAb : mbarImage D.M D.U (A.map D.T.subtype) ≤ mbarImage D.M D.U (proofN D) :=
     mbarImage_mono D.M D.U hA'N
   have hAbp : IsPGroup 2 (mbarImage D.M D.U (A.map D.T.subtype)) :=
-    ((uc22p22e_isPGroup_of_elem hmax.2.1).comap_subtype (K := D.M)).map _
+    ((RankThreeTheoremC.isPGroup_of_openIsElemAbelian hmax.2.1).comap_subtype (K := D.M)).map _
   have hno := d.not_strict_offender hAb hAbp
   rw [← relIndex_mul_card_fixSub D e ρ hc hA'M,
     uc22br4_card_mbarImage D.M D.U _ (uc22p22xf_hV D) hA'M] at hno
@@ -183,7 +182,7 @@ theorem uc22p22xf_eleCU_of (D : Data G) (Ch : Choice2011 G) (h2 : S22_3_2 D Ch)
     (h3 : S22_3_3 D Ch) (h51 : S22_5_1 D Ch) : H1930 D → ∀ _ : Ctx22c D Ch, proofE D ≤ centralizer (D.U : Set G) := by
   intro hH c
   obtain ⟨A, hA⟩ := exists_mem_elemThompsonFamily ↥D.T
-  exact uc22p22xa_omegaZJ_le_centralizer_of_not_strict D.sylowM.isPGroup (uc22p22xf_UleT D)
+  exact uc22p22xa_omegaZJ_le_centralizer_of_not_strict D.sylowM.isPGroup (Data.u_le_T D)
     (uc22p22xf_hel D) A hA (uc22p22xf_noStrictOffender_of D Ch h2 h3 h51 hH c A hA)
 
 theorem uc22p22xf_imgEI_of (D : Data G) (Ch : Choice2011 G) (h2 : S22_3_2 D Ch) (h3 : S22_3_3 D Ch)
@@ -208,12 +207,12 @@ theorem uc22p22xf_imgEI_of (D : Data G) (Ch : Choice2011 G) (h2 : S22_3_2 D Ch) 
     have hAb : mbarImage D.M D.U A' ≤ mbarImage D.M D.U (proofN D) :=
       mbarImage_mono D.M D.U hA'N
     have hAbp : IsPGroup 2 (mbarImage D.M D.U A') :=
-      ((uc22p22e_isPGroup_of_elem hmax.2.1).comap_subtype (K := D.M)).map _
+      ((RankThreeTheoremC.isPGroup_of_openIsElemAbelian hmax.2.1).comap_subtype (K := D.M)).map _
     have hoff : Nat.card Umod ≤ Nat.card (mbarImage D.M D.U A') *
         Nat.card (fixSub ρ (mbarImage D.M D.U A')) := by
       rw [← relIndex_mul_card_fixSub D e ρ hc hA'M, uc22br4_card_mbarImage D.M D.U _ hV hA'M]
       exact Nat.mul_le_mul_right _
-        (uc22p22xf_relIndex_le (uc22p22xf_UleT D) (uc22p22xf_hel D) hmax)
+        (uc22p22xf_relIndex_le (Data.u_le_T D) (uc22p22xf_hel D) hmax)
     obtain ⟨heq, -⟩ := d.offender_eq hAb hAbp hoff
     have hwF : w ∈ natF ρ (mbarImage D.M D.U (proofN D)) (mbarImage D.M D.U A') :=
       ⟨hw, fun a ha => hwC a (mbarImage_mono D.M D.U hA'J ha)⟩

@@ -4,6 +4,9 @@ public import CFSG.Quasithin.H13.L32NLem14413d
 public import CFSG.Quasithin.H13.Sp62Over
 public import CFSG.Quasithin.Vol2.Ch12Sec8OneThirteenZ
 public import CFSG.Quasithin.H13.L32ARuOne
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Mathlib.Algebra.Group.Basic
 
 public section
 
@@ -13,30 +16,14 @@ open CFSG.Open CFSG.Blueprint CFSG.QuasithinUnique CFSG.Quasithin CFSG.Quasithin
 open CFSG.Quasithin.H13.L32A
 open scoped IsMulCommutative
 
-theorem zmod2_cases : ∀ c : ZMod 2, c = 0 ∨ c = 1 := by decide
-
-theorem val_one_two : (1 : ZMod 2).val = 1 := rfl
-
-theorem pow_val_add {W : Type*} [Monoid W] {w : W} (hw : w ^ 2 = 1) (c d : ZMod 2) :
-    w ^ (c + d).val = w ^ c.val * w ^ d.val := by
-  rcases zmod2_cases c with rfl | rfl <;> rcases zmod2_cases d with rfl | rfl
-  · simp
-  · simp
-  · simp
-  · rw [show (1 + 1 : ZMod 2) = 0 by decide, ZMod.val_zero, val_one_two, pow_zero, pow_one,
-      ← pow_two, hw]
-
 @[expose] def coordInv {W : Type*} [CommGroup W] (h2 : ∀ w : W, w ^ 2 = 1) (z a b : W) :
     Multiplicative (Fin 3 → ZMod 2) →* W where
   toFun x := z ^ (Multiplicative.toAdd x 0).val * a ^ (Multiplicative.toAdd x 1).val *
     b ^ (Multiplicative.toAdd x 2).val
   map_one' := by simp
   map_mul' x y := by
-    simp only [toAdd_mul, Pi.add_apply, pow_val_add (h2 _)]
+    simp only [toAdd_mul, Pi.add_apply, pow_val_add_ch611 (h2 _)]
     ac_rfl
-
-theorem inv_eq_self_of_sq {W : Type*} [Group W] {w : W} (hw : w ^ 2 = 1) : w⁻¹ = w :=
-  inv_eq_of_mul_eq_one_right (by rw [← pow_two, hw])
 
 theorem coordInv_injective {W : Type*} [CommGroup W] (h2 : ∀ w : W, w ^ 2 = 1) {z a b : W}
     (hz : z ≠ 1) (ha : a ≠ 1) (haz : a ≠ z) (hb : b ≠ 1) (hbz : b ≠ z) (hba : b ≠ a)
@@ -48,16 +35,16 @@ theorem coordInv_injective {W : Type*} [CommGroup W] (h2 : ∀ w : W, w ^ 2 = 1)
   rcases zmod2_cases (Multiplicative.toAdd x 0) with h0 | h0 <;>
     rcases zmod2_cases (Multiplicative.toAdd x 1) with h1 | h1 <;>
     rcases zmod2_cases (Multiplicative.toAdd x 2) with h3 | h3 <;>
-    simp only [h0, h1, h3, ZMod.val_zero, val_one_two, pow_zero, pow_one, one_mul,
+    simp only [h0, h1, h3, ZMod.val_zero, CFSG.val_one2, pow_zero, pow_one, one_mul,
       mul_one] at hx
   · funext i; fin_cases i <;> assumption
   · exact absurd hx hb
   · exact absurd hx ha
-  · exact absurd (by rw [eq_inv_of_mul_eq_one_right hx, inv_eq_self_of_sq (h2 a)]) hba
+  · exact absurd (by rw [eq_inv_of_mul_eq_one_right hx, inv_self_of_sq (h2 a)]) hba
   · exact absurd hx hz
-  · exact absurd (by rw [eq_inv_of_mul_eq_one_right hx, inv_eq_self_of_sq (h2 z)]) hbz
-  · exact absurd (by rw [eq_inv_of_mul_eq_one_right hx, inv_eq_self_of_sq (h2 z)]) haz
-  · exact absurd (by rw [eq_inv_of_mul_eq_one_right hx, inv_eq_self_of_sq (h2 _)]) hbza
+  · exact absurd (by rw [eq_inv_of_mul_eq_one_right hx, inv_self_of_sq (h2 z)]) hbz
+  · exact absurd (by rw [eq_inv_of_mul_eq_one_right hx, inv_self_of_sq (h2 z)]) haz
+  · exact absurd (by rw [eq_inv_of_mul_eq_one_right hx, inv_self_of_sq (h2 _)]) hbza
 
 theorem exists_coords {W : Type*} [CommGroup W] [Finite W] (h2 : ∀ w : W, w ^ 2 = 1)
     (hcard : Nat.card W = 8) {z a b : W} (hz : z ≠ 1) (ha : a ≠ 1) (haz : a ≠ z) (hb : b ≠ 1)
@@ -69,7 +56,7 @@ theorem exists_coords {W : Type*} [CommGroup W] [Finite W] (h2 : ∀ w : W, w ^ 
       (by rw [hcard, Nat.card_eq_fintype_card]; rfl)
   refine ⟨(MulEquiv.ofBijective _ hbij).symm, ?_, ?_, ?_⟩ <;>
     rw [MulEquiv.symm_apply_eq, MulEquiv.ofBijective_apply] <;>
-    simp [coordInv, val_one_two]
+    simp [coordInv, CFSG.val_one2]
 
 variable {G : Type} [Group G]
 
@@ -187,7 +174,7 @@ theorem exists_b : ∃ b ∈ ⁅V₂, X⁆, b ∉ V₂ := by
 theorem U_le_H3 : fsuU T V ≤ lOne L V₂ ⊔ X ⊔ T := C.UT.trans le_sup_right
 
 theorem oTwoUpper_p128_le : oTwoUpper (p128 T L V) ≤ lOne L V₂ := by
-  rw [← oTwoUpper_oTwoUpper (p128 T L V)]
+  rw [← S15221.oTwoUpper_idem_eq (p128 T L V)]
   exact oTwoUpper_mono (le_inf (L128P.oTwoUpper_p128_le C.s1282.hyp)
     ((oTwoUpper_le _).trans (L128P.p128_le_normalizer le_rfl C.plane.1)))
 

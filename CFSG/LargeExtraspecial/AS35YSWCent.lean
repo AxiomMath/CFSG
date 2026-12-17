@@ -6,6 +6,9 @@ public import CFSG.LargeExtraspecial.AS35QCoCent
 public import CFSG.LargeExtraspecial.AS35YFBase
 public import CFSG.LargeExtraspecial.AS35YRFrameB
 public import CFSG.LargeExtraspecial.AS35YSBasic
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.FieldTheory.Finite.Basic
+import Certificates.Kernel.Misc.KGroups.U33Valid
 
 public section
 
@@ -36,7 +39,7 @@ theorem eq_refl_of_commSpace_le {v : V} (hqv : q v = 1) {c : V ≃ₗ[ZMod 2] V}
     rw [ha, QuadraticMap.map_add (⇑q) w (a • v), QuadraticMap.map_smul,
       QuadraticMap.polar_smul_right, hw, hqv, smul_zero, add_zero, smul_eq_mul, mul_one,
       add_eq_left] at hq
-    rcases AS35YR.Frame.zmod2_cases_YR a with rfl | rfl
+    rcases zmod2_cases a with rfl | rfl
     · rw [ha, zero_smul, add_zero]
     · exact absurd hq (by decide)
   obtain ⟨w₀, hw₀⟩ : ∃ w₀, c w₀ ≠ w₀ := by
@@ -44,15 +47,15 @@ theorem eq_refl_of_commSpace_le {v : V} (hqv : q v = 1) {c : V ≃ₗ[ZMod 2] V}
     push Not at h
     exact hc1 (LinearEquiv.ext h)
   have hpw₀ : polar q w₀ v = 1 :=
-    (AS35YR.Frame.zmod2_cases_YR _).resolve_left fun h => hw₀ (hP1 w₀ h)
+    (zmod2_cases _).resolve_left fun h => hw₀ (hP1 w₀ h)
   have hcw₀ : c w₀ = w₀ + v := by
     obtain ⟨a, ha⟩ := hform w₀
-    rcases AS35YR.Frame.zmod2_cases_YR a with rfl | rfl
+    rcases zmod2_cases a with rfl | rfl
     · rw [zero_smul, add_zero] at ha
       exact absurd ha hw₀
     · rw [ha, one_smul]
   intro w
-  rcases AS35YR.Frame.zmod2_cases_YR (polar q w v) with h | h
+  rcases zmod2_cases (polar q w v) with h | h
   · rw [h, zero_smul, add_zero]
     exact hP1 w h
   · have h2 : polar q (w + w₀) v = 0 := by
@@ -125,7 +128,7 @@ theorem mbar_fix_YS (hst : S.Asc512Standing) {v : S.Qt} (hvW : v ∈ fixW_YS S)
     (hW : fixW_YS S ≤ (ZMod 2) ∙ v) (hv0 : v ≠ 0) {m : S.O} (hm : m ∈ S.Mbar) :
     (m : S.Qt ≃ₗ[ZMod 2] S.Qt) v = v := by
   obtain ⟨a, ha⟩ := Submodule.mem_span_singleton.mp (hW (fixW_YS_invariant hst hm hvW))
-  rcases AS35YR.Frame.zmod2_cases_YR a with rfl | rfl
+  rcases zmod2_cases a with rfl | rfl
   · rw [zero_smul] at ha
     exact absurd ((m : S.Qt ≃ₗ[ZMod 2] S.Qt).injective (ha.symm.trans (map_zero _).symm)) hv0
   · rw [one_smul] at ha
@@ -181,8 +184,8 @@ theorem eq_one_of_mem_cg_YS (hS : S.SixHyp) (hst : S.Asc512Standing) (h4 : S.wid
       refine hinW _ fun g hg u hu => ?_
       by_cases hu0 : u = 0
       · rw [hu0, map_zero]
-      · refine AS35QCo.Frame.eq_of_finrank_eq_one h1
-          (AS35QCo.apply_mem_commSpace (hlin g hg) hu) hu ?_ hu0
+      · refine eq_of_finrank_eq_one h1
+          (DW.apply_mem_commSpace_of_commute (hlin g hg) hu) hu ?_ hu0
         intro h
         exact hu0 ((g : S.Qt ≃ₗ[ZMod 2] S.Qt).injective (h.trans (map_zero _).symm))
     have hrefl := AS35YS.eq_refl_of_commSpace_le hqv (AS35QCo.isom S c)
@@ -248,8 +251,8 @@ theorem eq_one_of_mem_cg_YS (hS : S.SixHyp) (hst : S.Asc512Standing) (h4 : S.wid
       exact AS35QCo.fixSpace_inf_commSpace ⟨1, rfl⟩ hc3'
     have hD : ∀ a ∈ S.DbarAsc, ∀ u ∈ commSpace (c : S.Qt ≃ₗ[ZMod 2] S.Qt),
         (a : S.Qt ≃ₗ[ZMod 2] S.Qt) u = u := fun a ha u hu =>
-      AS35QCo.eq_of_isTypeA (AS35QCo.isTypeA_of_mem_dbar S hS ha) hU2 hnd
-        (fun w hw => AS35QCo.apply_mem_commSpace (hlin a (subset_closure ha)) hw) hu
+      AS35QCo.eq_of_isTypeA (typeA_of_mem_DbarAsc_ZM S hS ha) hU2 hnd
+        (fun w hw => DW.apply_mem_commSpace_of_commute (hlin a (subset_closure ha)) hw) hu
     have hcv := hinW _ fun g hg u hu => AS35QCo.fixed_of_mem_lbar S hD hg u hu
     have h1 := Submodule.finrank_mono hcv
     rw [finrank_span_singleton hv0, hU2] at h1
@@ -342,7 +345,7 @@ theorem card_mbar_le_YS (ι : S.Mbar →* Equiv.Perm (Fin 28))
     Nat.card S.Mbar ≤ 12096 := by
   have h := Nat.card_le_card_of_injective (fun m => (⟨ι m, hιA m⟩ : QA.originalSubgroup))
     fun a b hab => hι (congrArg Subtype.val hab)
-  rwa [card_group QA QA_ok, QA_valid.2] at h
+  rwa [card_group QA CertificateChecks.KernelMisc.U33AC.valid, QA_valid.2] at h
 
 end Setting
 

@@ -9,6 +9,7 @@ import CFSG.LocalAnalysis.AGLEmbeddingD2.McLaughlin.OrdinaryProofs.Alt7Klein
 import CFSG.CGT.PushingUpLit.BHS.FourFourC
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Inputs1719.GF2RepsDefs
 public import CFSG.Quasithin.Background.B1Restrict
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -250,10 +251,10 @@ private theorem altSub_fstar {W : Type} [CommGroup W] [Finite W]
     fun y hy l hl => CFSG.Quasithin.autSub_conj_mem (fun x hx y hy => hLn x hx y hy) hy hl
   have hsq : ∀ x ∈ H, x ^ 2 ∈ L := by
     have hAn : A ≤ Subgroup.normalizer (L : Set (MulAut W)) :=
-      le_normalizer_of_conj fun a ha l hl => hLn a (hAH ha) l hl
+      LocalAnalysis.EvenBN.G2.le_normalizer_of_conj_mem fun a ha l hl => hLn a (hAH ha) l hl
     intro x hx
     obtain ⟨l, hl, a, ha, rfl⟩ :=
-      CFSG.HardMathSupport.Meierfrankenfeld.AGL81.I56.exists_mul_of_sup hAn (hHA hx)
+      exists_mul_of_sup hAn (hHA hx)
     have ha1 : a * a = 1 := by simpa [pow_two] using hA2 a ha
     have hmul : (l * a) ^ 2 = l * (a * l * a⁻¹) * (a * a) := by rw [pow_two]; simp [mul_assoc]
     rw [hmul, ha1, mul_one]

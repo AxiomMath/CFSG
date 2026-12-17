@@ -12,50 +12,6 @@ open scoped commutatorElement
 
 variable {G : Type} [Group G] [Finite G]
 
-theorem comm_comm_eq_of_coprime (A K : Subgroup G) (hAK : A ≤ Subgroup.normalizer (K : Set G))
-    (hcop : Nat.Coprime (Nat.card A) (Nat.card K)) (hsolv : Group.IsSolvable K) :
-    ⁅⁅K, A⁆, A⁆ = ⁅K, A⁆ := by
-  classical
-  let : Subgroup.Normalizes A K := ⟨hAK⟩
-  let : MulDistribMulAction (↥A) (↥K) :=
-    Subgroup.conjMulDistribMulActionOfLeNormalizer A K hAK
-  let C : Subgroup (↥K) := CFSG.commutatorAction (A := ↥A) (G := ↥K)
-  have hCmap : C.map K.subtype = ⁅K, A⁆ :=
-    CFSG.commutatorAction_subgroup_conj_map_eq_commutator K A hAK
-  have hC2eq : CFSG.commutatorAction₂ (A := ↥A) (G := ↥K) = C :=
-    CFSG.commutatorAction₂_eq_commutatorAction_of_solvable_coprime
-      (G := ↥K) (A := ↥A) hsolv hcop
-  have hXle : ⁅⁅K, A⁆, A⁆ ≤ ⁅K, A⁆ :=
-    (Subgroup.le_normalizer_iff_commutator_le_left).mp
-      (Subgroup.normalizer_commutator_ge_right K A)
-  have hcomm₂_le :
-      (CFSG.commutatorAction₂ (A := ↥A) (G := ↥K)).map K.subtype ≤ ⁅⁅K, A⁆, A⁆ := by
-    let S : Set (↥K) := {x : ↥K | ∃ a : ↥A, ∃ k : ↥K, k ∈ C ∧ x = k⁻¹ * (a • k)}
-    calc
-      (CFSG.commutatorAction₂ (A := ↥A) (G := ↥K)).map K.subtype =
-          (Subgroup.closure S).map K.subtype := by
-            rfl
-      _ = Subgroup.closure (K.subtype '' S) := by
-            simpa using (MonoidHom.map_closure (f := K.subtype) S)
-      _ ≤ ⁅⁅K, A⁆, A⁆ := by
-            refine (Subgroup.closure_le (K := ⁅⁅K, A⁆, A⁆)).2 ?_
-            rintro _ ⟨y, hy, rfl⟩
-            rcases hy with ⟨a, k, hkC, rfl⟩
-            have hkX : (k : G) ∈ ⁅K, A⁆ := by
-              rw [← hCmap]
-              exact Subgroup.mem_map.mpr ⟨k, hkC, rfl⟩
-            have hgen : ⁅((k : ↥K) : G)⁻¹, (a : G)⁆ ∈ ⁅⁅K, A⁆, A⁆ :=
-              Subgroup.commutator_mem_commutator (H₁ := ⁅K, A⁆) (H₂ := A)
-                (Subgroup.inv_mem (H := ⁅K, A⁆) hkX) a.2
-            simpa [commutatorElement_def,
-              Subgroup.conjMulDistribMulActionOfLeNormalizer_smul_coe, mul_assoc] using hgen
-  apply le_antisymm hXle
-  intro x hx
-  have hx₂ : x ∈ (CFSG.commutatorAction₂ (A := ↥A) (G := ↥K)).map K.subtype := by
-    rw [hC2eq, hCmap]
-    exact hx
-  exact hcomm₂_le hx₂
-
 theorem comm_mem_of_odd {P A : Subgroup G} (hP : IsPGroup 2 P)
     (hAP : A ≤ Subgroup.normalizer (P : Set G)) {g : G} (hg : g ∈ A) {m : ℕ} (hm : Odd m)
     (hgm : g ^ m = 1) {p : G} (hp : p ∈ P) : ⁅p, g⁆ ∈ ⁅⁅P, A⁆, A⁆ := by

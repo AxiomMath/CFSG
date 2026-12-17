@@ -205,14 +205,14 @@ theorem Hyp.s56_V_center_cases (h49 : d.Thm49Statement) (hd : d.Hyp) {z₀ : G}
       have hεv : d.s56Eps v ∈ zpowers d.z := by
         rw [← hRz]; exact (hmemR _).2 ⟨v, hv, hc, rfl⟩
       rcases hd.s56_mem_zpowers_z hεv with h | h
-      · exact mem_sup_left ((hd.s56_V_eps_eq_one_iff h49 hv).1 h)
+      · exact Subgroup.mem_sup_left ((hd.s56_V_eps_eq_one_iff h49 hv).1 h)
       · have hvz : v * z₀⁻¹ ∈ d.E := by
           rw [← hd.s56_V_eps_eq_one_iff h49 (mul_mem hv (inv_mem hz.mem_V)),
             hd.s56_eps_mul_Q2' hv.2 (inv_mem hz.mem_V).2, hd.s56_eps_inv_Q2 hz.mem_Q2, hz.eps, h]
           exact hd.s56_z_sq
         have e : v = (v * z₀⁻¹) * z₀ := by group
         rw [e]
-        exact mul_mem (mem_sup_left hvz) (mem_sup_right (mem_zpowers _))
+        exact mul_mem (Subgroup.mem_sup_left hvz) (Subgroup.mem_sup_right (mem_zpowers _))
     · intro hs w hw
       exact hd.s56_S_comm_V h49 hz hs hw
   · left

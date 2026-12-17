@@ -235,13 +235,6 @@ section Class
 variable {K V : Type} [Field K] [Finite K] [AddCommGroup V] [Module K V] [FiniteDimensional K V]
   {Q : QuadraticForm K V}
 
-theorem isCompl_pos_neg (h2 : (2 : K) ≠ 0) {g : V ≃ₗ[K] V} (hg2 : g * g = 1) :
-    IsCompl (posSpace g) (negSpace g) :=
-  isCompl_eigenspace_of_mul_self h2 (T := (g : Module.End K V)) (by
-    refine LinearMap.ext fun x => ?_
-    have := LinearEquiv.congr_fun hg2 x
-    simpa using this)
-
 theorem eq_self_of_perp_plane (h2 : (2 : K) ≠ 0) {g : V ≃ₗ[K] V}
     (hgO : g ∈ TauCeti.QuadraticMap.orthogonalGroup Q) (hg2 : g * g = 1) (π : HypPair Q)
     (hneg : negSpace g = hypPlane π) {y : V} (hy : y ∈ π.perp) : g y = y := by

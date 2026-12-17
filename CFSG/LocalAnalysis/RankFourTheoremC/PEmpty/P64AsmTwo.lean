@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.RankFourTheoremC.PEmpty.P64AsmTwoZ
 public import CFSG.LocalAnalysis.RankFourTheoremC.PEmpty.P64AsmThree
 public import CFSG.LocalAnalysis.RankFourTheoremC.PEmpty.P64AsmAlt
 public import CFSG.LocalAnalysis.RankFourTheoremC.PEmpty.P64AsmRank1
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -95,7 +96,7 @@ theorem XBar.not_conj (hp : p.Prime) {X B U : Subgroup A} (hBX : B ≤ X) (hUX :
     congr 1
   obtain ⟨c, -, hc⟩ := exists_conj_of_map_eq hp (primeComplementCore (G := ↥X) p)
     (XBar.coprime p X) hK₁p hU'p hmap
-  rw [map_conj_map_conj] at hc
+  rw [RankThreeUC.ProofSupport.Y2ConjugationInvariance.map_map_conj] at hc
   apply hBU ((c * g₀ : ↥X) : A) (c * g₀).2
   ext y
   constructor
@@ -165,9 +166,9 @@ theorem XBar.weak_closed (hp : p.Prime) {X Q B : Subgroup A} (hQX : Q ≤ X) (hQ
     apply Subtype.ext
     simpa using hBel.2 (b' : A) hb'B
   have hK₁p : IsPGroup p (zpowers v) :=
-    CFSG.Open.IsElemAbelian.isPGroup (SU1.isElemAbelian_zpowers hvp)
+    CFSG.Open.IsElemAbelian.isPGroup (Quasithin.isElemAbelian_zpowers_of_pow_eq_one hvp)
   have hK₂p : IsPGroup p (zpowers b') :=
-    CFSG.Open.IsElemAbelian.isPGroup (SU1.isElemAbelian_zpowers hb'p)
+    CFSG.Open.IsElemAbelian.isPGroup (Quasithin.isElemAbelian_zpowers_of_pow_eq_one hb'p)
   have hmapz : (zpowers v).map (XBar.mk p X) = (zpowers b').map (XBar.mk p X) := by
     rw [MonoidHom.map_zpowers, MonoidHom.map_zpowers, hb'v']
   obtain ⟨c, hcmem, hc⟩ := exists_conj_of_map_eq hp (primeComplementCore (G := ↥X) p)
@@ -272,7 +273,7 @@ theorem XBar.le_of_map_eq_bot {X W : Subgroup A} (hWX : W ≤ X)
   rw [h, Subgroup.mem_bot] at hmem
   have hwO : (⟨w, hwX⟩ : ↥X) ∈ primeComplementCore (G := ↥X) p :=
     (QuotientGroup.eq_one_iff _).mp hmem
-  rw [CFSG.LocalAnalysis.RankThreeTheoremC.rankThreePrimeCore_eq_map_primeComplementCore]
+  rw [RankThreeTheoremC.stepA_primeCore_eq_map]
   exact ⟨_, hwO, rfl⟩
 
 end P64Asm
@@ -306,7 +307,7 @@ theorem kFactP65RankTwo_of_kdata (hI713 : GL83.I_7_13_1) (hChevP : KDI278ChevP)
     ((Y.subgroupOf X).map (P64Asm.XBar.mk p X)) (P64Asm.XBar.not_top_le hOY hXY)
     (fun S hS hk => P64Asm.normalizer_le_map_of_gamma hp (primeComplementCore (G := ↥X) p)
       (P64Asm.XBar.coprime p X) hU'p (k := 1)
-      (fun S' hS'U hS'1 => P64Asm.normalizer_subgroupOf_le S' (hΓU _ (by
+      (fun S' hS'U hS'1 => am_normalizer_le S' (hΓU _ (by
         rintro _ ⟨s, hs, rfl⟩
         exact hS'U hs) (by rw [pRank_map_subtype hp.one_lt]; exact hS'1))) hS hk)
     (fun S hS hk => P64Asm.XBar.gamma2 hp hQ'p hΓ2 (by rw [← hQb]; exact hS) hk)

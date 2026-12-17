@@ -1,8 +1,9 @@
 module
 
-public import CFSG.LocalAnalysis.RankThreeTheoremC.Generic41Spor.Sz32Case2Core
 public import CFSG.LocalAnalysis.RankThreeTheoremC.Generic41Spor.Sz32Case2G
 public import CFSG.LocalAnalysis.RankThreeTheoremC.Generic49U3.Case2Quot
+import CFSG.LocalAnalysis.RankThreeTheoremC.Generic41Spor.Sz32Case1Claim
+import CFSG.LocalAnalysis.RankThreeTheoremC.Generic41Spor.Sz32Case2Core1Main
 
 public section
 
@@ -23,8 +24,8 @@ theorem sz32_normal_core (hS : Setting G) (hD1 : TheoremD1 G) (hU0 : FullCoreLoc
   have hpres := hP.pres_P
   have hdat := sz32_case2_G hS hD1 hU0 hc hP hL hZ hN (hPM hpres.a_mem) (hPM hpres.c_mem)
     (hPM hpres.y_mem)
-  have hcore := sz32_case2_core hdat hI6103 hI122 hI713
-  have hnorm := sz32_case1_claim hdat hcore
+  have hcore := sz32_case2_core' hdat hI6103 hI122 hI713
+  have hnorm := szh3_case1_claim hdat hcore
   exact normalizes_of_quotient_normal hPM hnorm
 
 end CFSG.LocalAnalysis.RankThreeTheoremC.Generic41Spor

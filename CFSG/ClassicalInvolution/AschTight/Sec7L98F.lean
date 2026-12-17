@@ -1,6 +1,9 @@
 module
 
 public import CFSG.ClassicalInvolution.AschTight.Sec7L98E
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -81,11 +84,11 @@ theorem rho_conj [Finite G] {r t₀ : G} (hr : r ∈ R) (hru : r ∉ Subgroup.zp
     (r * t₀) * z * (r * t₀)⁻¹ = j ∧ (r * t₀) * j * (r * t₀)⁻¹ = z * j ∧
       (r * t₀) * (z * j) * (r * t₀)⁻¹ = z := by
   have hrz : r * z * r⁻¹ = z :=
-    comm_of_conj_eq_inv (AscL62.uniqueInvolution_comm t.hz (t.hR.1 hr)).symm
+    comm_of_conj_eq_inv (Q3.Sec13.comm_uniqueInvolution t.hz (t.hR.1 hr)).symm
   have hrj := t.he1 r hr hru
   have htz := t.he2 t₀ ht htv
   have htj : t₀ * j * t₀⁻¹ = j :=
-    comm_of_conj_eq_inv (AscL62.uniqueInvolution_comm t.hj (t.hT.1 ht)).symm
+    comm_of_conj_eq_inv (Q3.Sec13.comm_uniqueInvolution t.hj (t.hT.1 ht)).symm
   have hzz := t.hz.sq
   have hjj := t.hj.sq
   have hzj := t.zj_comm
@@ -135,7 +138,7 @@ theorem fam_le_Y_z [Finite G] {u v : G} {T : Subgroup G}
     have hQU : Q ≤ Subgroup.normalizer ((Subgroup.zpowers u : Subgroup G) : Set G) := by
       intro g hg
       rw [← hKUV]
-      exact mem_normalizer_inf (Subgroup.le_normalizer (hQM hg)) (hQN hg)
+      exact LocalAnalysis.WeakClosure81.seven_twelve_root_mem_normalizer_inf (Subgroup.le_normalizer (hQM hg)) (hQN hg)
     have h2 : IsPGroup 2 ↥(Q ⊔ Subgroup.zpowers u) :=
       IsPGroup.to_sup_of_normal_right' hQsyl.2.1 t.U_data.1 hQU
     have h3 := hQsyl.eq_of_le h2 (sup_le hQM t.hUK) le_sup_left
@@ -214,8 +217,8 @@ theorem X_le_N_L [Finite G] {u v : G} {T : Subgroup G}
       ((L98 Ω (Subgroup.zpowers u ⊔ Subgroup.zpowers v) z j : Subgroup G) : Set G) := by
   intro x hx
   exact mem_normalizer_L98 c.hΩ.conjInvariant (c.X_le_N_UV t hv hx)
-    (Tor98.comm_of_conj_eq_inv (Subgroup.mem_centralizer_iff.mp (c.hXc hx) z (by simp)))
-    (Tor98.comm_of_conj_eq_inv (Subgroup.mem_centralizer_iff.mp (c.hXc hx) j (by simp)))
+    (comm_of_conj_eq_inv (Subgroup.mem_centralizer_iff.mp (c.hXc hx) z (by simp)))
+    (comm_of_conj_eq_inv (Subgroup.mem_centralizer_iff.mp (c.hXc hx) j (by simp)))
 
 theorem C_L_le [Finite G] {u v : G} {T : Subgroup G}
     (t : Tor98 Ω K J K' z j u v (K ⊓ (S : Subgroup G)) (K' ⊓ (S : Subgroup G)) T)
@@ -237,7 +240,7 @@ theorem C_L_le [Finite G] {u v : G} {T : Subgroup G}
       Subgroup.normalizer (K' : Set G) := by
     refine sup_le (fun g hg => ?_) (inf_le_left.trans c.K_le)
     have hgz : g ∈ Subgroup.centralizer ({z} : Set G) :=
-      Sec6Gen.le_centralizer_of_le_normalizer' c.hz (Subgroup.zpowers_le.mpr hg.2)
+      T3.le_centralizer_of_le_normalizer' c.hz (Subgroup.zpowers_le.mpr hg.2)
         (Subgroup.mem_zpowers g)
     rw [mem_normalizer_iff_conjSub_eq]
     exact (c.conj_K_iff hgz).mp (mem_normalizer_iff_conjSub_eq.mp hg.2)
@@ -271,7 +274,7 @@ theorem part1 [Finite G] {u v : G} {T : Subgroup G}
     have hbN : b⁻¹ ∈ Subgroup.normalizer
         ((Subgroup.centralizer ((Subgroup.closure ({z, j} : Set G) : Subgroup G) : Set G) :
           Subgroup G) : Set G) :=
-      normalizer_le_normalizer_centralizer _ (Subgroup.inv_mem _ (t.hYZ hbY))
+      normalizer_le_normalizer_CE _ (Subgroup.inv_mem _ (t.hYZ hbY))
     have h1 : b⁻¹ * x * b⁻¹⁻¹ ∈
         Subgroup.centralizer ((Subgroup.closure ({z, j} : Set G) : Subgroup G) : Set G) :=
       (Subgroup.mem_normalizer_iff.mp hbN x).mp hxZ

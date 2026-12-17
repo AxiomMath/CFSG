@@ -1,6 +1,8 @@
 module
 
 public import CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.TwinThmQ8Frame
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -36,10 +38,6 @@ theorem mem_dstarComp_of_mem_USet_le_W [Finite G] (hΩ : HypOmegaGen Ω) {K J W 
     hΩ.le_normalizer_of_le_centralizer hK hJ (Ne.symm hJK) hz hV₁J
       (hΩ.isPGroup_of_mem_USet hV₁) (by omega) hc
   exact Relation.ReflTransGen.single ⟨hJ, Or.inl ⟨hJ, hJK, V₁, hV₁, hV₁J, hN⟩⟩
-
-private theorem orderOf_conj_mul_inv (g u : G) : orderOf (g * u * g⁻¹) = orderOf u := by
-  have := MulEquiv.orderOf_eq (MulAut.conj g) u
-  simpa [MulAut.conj_apply] using this
 
 section Eng
 
@@ -95,7 +93,7 @@ theorem mem_of_conj_mem (c : MinCexQ8Frame Ω K S R W H)
   have hΩ : HypOmegaGen Ω := c.hyp
   have hK : K ∈ Ω := c.mem
   
-  have hv4 : orderOf (g * u * g⁻¹) = 4 := by rw [orderOf_conj_mul_inv, hu4]
+  have hv4 : orderOf (g * u * g⁻¹) = 4 := by rw [Asc77.orderOf_conj_mul_inv_eq, hu4]
   have hv2 : IsPGroup 2 (Subgroup.zpowers (g * u * g⁻¹)) :=
     IsPGroup.of_card (n := 2) (by rw [Nat.card_zpowers, hv4]; norm_num)
   obtain ⟨h, hhH, hh⟩ := exists_conj_mem_of_sylow_le (c.sylow_le h181 hA) hg hv2
@@ -110,7 +108,7 @@ theorem mem_of_conj_mem (c : MinCexQ8Frame Ω K S R W H)
         conjSub (h⁻¹ * g) K ⊓ (S : Subgroup G) :=
       Subgroup.zpowers_le.mpr ⟨conj_mem_conjSub hu, hxu⟩
     have h4 := Subgroup.card_le_of_le hle
-    rw [Nat.card_zpowers, orderOf_conj_mul_inv, hu4] at h4
+    rw [Nat.card_zpowers, Asc77.orderOf_conj_mul_inv_eq, hu4] at h4
     omega
   have hmem := hM S η hη (fun V hV => (hηU V hV).2) _ hK₁ h2
   rw [← hWη] at hmem

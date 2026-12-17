@@ -18,6 +18,8 @@ import CFSG.RankThree.PartTwo.Sec11.Item1117StepsProofTools
 import CFSG.RankThree.PartTwo.Sec11.Item118
 import CFSG.RankThree.PartTwo.Sec4.Item426A6
 import CFSG.RankThree.PartTwo.Sec4.Statements423
+import CFSG.Mathlib.Algebra.Pointwise.Stabilizer
+import CFSG.Shared.Mathlib.GroupTheory.Index_3
 
 public section
 
@@ -42,12 +44,6 @@ theorem exists_big_torus_of_sp6 {J D : Subgroup Ω} (hZ : Subgroup.center (PQuot
   exact Nat.mul_le_mul ((show 27 ≤ 3 ^ 3 by norm_num).trans (Nat.pow_le_pow_right (by norm_num) hQ))
     le_rfl
 
-private theorem mem_normalizer_sup_of_forall_conj {K L : Subgroup Ω} {g : Ω}
-    (hK : ∀ x ∈ K, g * x * g⁻¹ ∈ K ⊔ L) (hL : ∀ x ∈ L, g * x * g⁻¹ ∈ K ⊔ L) :
-    g ∈ Subgroup.normalizer ((K ⊔ L : Subgroup Ω) : Set Ω) := by
-  have hle : K ⊔ L ≤ (K ⊔ L).comap (MulAut.conj g).toMonoidHom := sup_le hK hL
-  exact Subgroup.mem_normalizer_fintype fun x hx => hle hx
-
 theorem card_sup_le_rank_of_chevAut_eq_one {X J D E W : Subgroup Ω} (hJ : GLAPComponent 3 X J)
     (hDJ : D ≤ Subgroup.centralizer (J : Set Ω)) (hEJ : E ≤ J) (hED : IsElemAbelian 3 (E ⊔ D))
     (hW : W ≠ ⊥) (hW2 : IsPGroup 2 W) (hWN : W ≤ Subgroup.normalizer (J : Set Ω))
@@ -69,7 +65,7 @@ theorem card_sup_le_rank_of_chevAut_eq_one {X J D E W : Subgroup Ω} (hJ : GLAPC
     exact hW (Subgroup.card_eq_one.mp (by rw [hk, pow_zero]))
   have h3M : ¬ 3 ∣ Nat.card M := by
     intro h
-    have hc := card_sup_mul_card_inf_of_le_normalizer hWO
+    have hc := GH74.GLS.Stage1.Thm3.Sec4.M.card_sup_mul_card_inf hWO
     rw [← hM] at hc
     have h3 : 3 ∣ Nat.card ↥(GLAPPrimeCoreOf 3 J) * 2 ^ k := by
       rw [← hk, ← hc]
@@ -84,14 +80,14 @@ theorem card_sup_le_rank_of_chevAut_eq_one {X J D E W : Subgroup Ω} (hJ : GLAPC
     exact (dvd_pow_self 2 hk0).trans h
   have hDM : D ≤ Subgroup.normalizer (M : Set Ω) := fun d hd => by
     rw [hM]
-    refine mem_normalizer_sup_of_forall_conj (fun o ho => ?_) (fun w hw => ?_)
+    refine mem_normalizer_sup_of' (fun o ho => ?_) (fun w hw => ?_)
     · have hc : o * d = d * o := Subgroup.mem_centralizer_iff.mp (hDJ hd) o (hOJ ho)
       rw [← hc, mul_inv_cancel_right]
       exact Subgroup.mem_sup_left ho
     · exact Subgroup.mem_sup_right ((Subgroup.mem_normalizer_iff.mp (hDW hd) w).mp hw)
   have hEM : E ≤ Subgroup.normalizer (M : Set Ω) := fun x hx => by
     rw [hM]
-    refine mem_normalizer_sup_of_forall_conj (fun o ho => Subgroup.mem_sup_left ?_)
+    refine mem_normalizer_sup_of' (fun o ho => Subgroup.mem_sup_left ?_)
       (fun w hw => ?_)
     · exact (Subgroup.mem_normalizer_iff.mp
         (CFSG.LocalAnalysis.GLTheoremB.le_normalizer_glaPPrimeCoreOf 3 J (hEJ hx)) o).mp ho

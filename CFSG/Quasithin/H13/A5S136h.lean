@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.H13.A5S136f
 public import CFSG.Quasithin.Background.B5Statement
+import CFSG.Mathlib.Order.Hom.PowersetCard
 
 public section
 
@@ -113,14 +114,6 @@ end Setting
       ¬ Nonempty (X ≃* ↥(CFSG.Assembly.LowTwoRank.StatedSp 2 F)) ∧
       ¬ Nonempty (X ≃* ↥(CFSG.Open.quasithinG2 F))
 
-theorem two_le_of_field {F : Type} [Field F] [Finite F] {n : ℕ} (h : Nat.card F = 2 ^ n) :
-    1 ≤ n := by
-  rcases Nat.eq_zero_or_pos n with rfl | hn
-  · have h1 : 1 < Nat.card F := Finite.one_lt_card
-    rw [h, pow_zero] at h1
-    omega
-  · exact hn
-
 theorem main1367_of (hE : Exists1367) (h14 : Lemma13614) (hL : List1367) (h18 : Lemma13618)
     (h19 : Lemma13619) (h22 : Lemma13622) (h23 : Lemma13623) (hNQ : NotQS1367) : Main1367 := by
   intro G _ _ T L V S hab hF hVv hJ
@@ -133,19 +126,19 @@ theorem main1367_of (hE : Exists1367) (h14 : Lemma13614) (hL : List1367) (h18 : 
   rcases hlist with ⟨n, F, _, _, hF2, he⟩ | ⟨n, F, _, _, hF2, he⟩ | ⟨n, F, _, _, hF2, he⟩ |
     ⟨n, F, _, _, hF2, he⟩ | h6 | h7 | h6h | ⟨F, _, _, hF2, he⟩ | h4 | h5
   · exact h18 G T L V S hH K hK hT n F hF2 he
-  · have hn := two_le_of_field hF2
+  · have hn := one_le_of_card_field hF2
     rcases Nat.lt_or_ge n 2 with hn2 | hn2
     · have h1 : n = 1 := by omega
       subst h1
       exact h22'.1 F (by simpa using hF2) he
     · exact (h19 G T L V S hH K hK hT n F hn2 hF2).1 he
-  · have hn := two_le_of_field hF2
+  · have hn := one_le_of_card_field hF2
     rcases Nat.lt_or_ge n 2 with hn2 | hn2
     · have h1 : n = 1 := by omega
       subst h1
       exact (hNQ _ hqs F (by simpa using hF2)).1 he
     · exact (h19 G T L V S hH K hK hT n F hn2 hF2).2.1 he
-  · have hn := two_le_of_field hF2
+  · have hn := one_le_of_card_field hF2
     rcases Nat.lt_or_ge n 2 with hn2 | hn2
     · have h1 : n = 1 := by omega
       subst h1

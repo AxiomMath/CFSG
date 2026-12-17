@@ -3,6 +3,7 @@ module
 public import CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.TwinE4tCheck
 public import Certificates.Data.E4SplitCheck
 public import CFSG.ClassicalInvolution.Q3.TL4VtxE4Check
+import CFSG.Certificates.Kernel.Spor.RawTreeDefs
 
 public section
 
@@ -68,7 +69,7 @@ variable {n : ℕ} {LA : List (Array ℕ)} {LP : List (Equiv.Perm (Fin n))} {i j
 theorem splitWitA_eq (hL : List.Forall₂ (Rep n) LA LP) (hi : Rep n i I) (hj : Rep n j J)
     {w c : Array ℕ} {W C : Equiv.Perm (Fin n)} (hw : Rep n w W) (hc : Rep n c C) :
     splitWitA n LA i j w c = splitWit LP I J W C := by
-  rw [splitWitA, splitWit, eqA_eq (rep_compA hc hc) (rep_inv hc), normsA_eq hL hi hj hc,
+  rw [splitWitA, splitWit, GH74.KGroups.NativeChecks.eqA_eq_decide (rep_compA hc hc) (KS.Raw.rep_invCand hc), normsA_eq hL hi hj hc,
     commGensA_eq (rep_conjA hw hi) (rep_conjA hw hj) hc, commGensA_eq hi hj hc]
 
 theorem splitOKA_eq (hL : List.Forall₂ (Rep n) LA LP) (hi : Rep n i I) (hj : Rep n j J)
@@ -76,7 +77,7 @@ theorem splitOKA_eq (hL : List.Forall₂ (Rep n) LA LP) (hi : Rep n i I) (hj : R
     {csP : List (Equiv.Perm (Fin n))} (hcs : List.Forall₂ (Rep n) csA csP) {w : Array ℕ}
     {W : Equiv.Perm (Fin n)} (hw : Rep n w W) :
     splitOKA n LA r i j csA w = splitOK LP R I J csP W := by
-  rw [splitOKA, splitOK, eqA_eq (rep_conjA hw hr) hr, normsA_eq hL hi hj hw]
+  rw [splitOKA, splitOK, GH74.KGroups.NativeChecks.eqA_eq_decide (rep_conjA hw hr) hr, normsA_eq hL hi hj hw]
   congr 1
   exact any_eq_of_forall₂ hcs fun a b hab => splitWitA_eq hL hi hj hw hab
 

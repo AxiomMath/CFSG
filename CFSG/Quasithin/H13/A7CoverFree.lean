@@ -5,6 +5,10 @@ public import CFSG.Quasithin.H13.A7SharedCubicSylow
 public import CFSG.GroupTheory.ABGLocalTools.OddOrderLocal
 public import CFSG.Quasithin.H13.A7EscapeInputs
 public import CFSG.Quasithin.H13.A7SignCountK
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Shared.Mathlib.GroupTheory.Index_4
 
 public section
 
@@ -15,27 +19,11 @@ namespace CFSG.Quasithin.H13.A7
 
 open Equiv Equiv.Perm Subgroup CFSG.Open CFSG.Quasithin CFSG.Quasithin.SteinbergCB
 
-theorem card_comap_of_surjective' {X Y : Type*} [Group X] [Group Y] [Finite X] {f : X →* Y}
-    (hf : Function.Surjective f) (H : Subgroup Y) :
-    Nat.card (H.comap f) = Nat.card H * Nat.card f.ker := by
-  have : Finite Y := Finite.of_surjective f hf
-  have h1 := (H.comap f).card_mul_index
-  have h2 := H.card_mul_index
-  have h3 : Nat.card X = Nat.card Y * Nat.card f.ker := by
-    rw [card_eq_card_quotient_mul_card_subgroup f.ker,
-      Nat.card_congr (QuotientGroup.quotientKerEquivOfSurjective f hf).toEquiv]
-  rw [index_comap_of_surjective H hf] at h1
-  have hpos : 0 < H.index := Nat.pos_of_ne_zero (index_ne_zero_of_finite)
-  have h4 : Nat.card (H.comap f) * H.index = Nat.card H * Nat.card f.ker * H.index := by
-    rw [h1, h3, ← h2]
-    ring
-  exact Nat.eq_of_mul_eq_mul_right hpos h4
-
 theorem nat_card_sylow_three_of_card {X : Type*} [Group X] [Finite X] {a : ℕ}
     (hX : Nat.card X = 27 * 2 ^ a) (P : Sylow 3 X) : Nat.card P = 27 := by
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
   rw [Sylow.card_eq_multiplicity, hX, Nat.factorization_mul (by norm_num) (by positivity),
-    Finsupp.add_apply, show (27 : ℕ) = 3 ^ 3 by norm_num, Nat.Prime.factorization_pow
+    add_apply, show (27 : ℕ) = 3 ^ 3 by norm_num, Nat.Prime.factorization_pow
       Nat.prime_three, Finsupp.single_eq_same,
     Nat.factorization_eq_zero_of_not_dvd (by
       intro h
@@ -83,20 +71,6 @@ theorem eq_one_of_isPGroup_two_three {X : Type*} [Group X] {A B : Subgroup X} (h
     rw [← hcop.gcd_eq_one]
     exact Nat.dvd_gcd h1 h2
   exact orderOf_eq_one_iff.1 (Nat.dvd_one.1 h3)
-
-theorem commute_of_mem_closure_of_pairwise {X : Type*} [Group X] {S : Set X}
-    (hS : ∀ a ∈ S, ∀ b ∈ S, a * b = b * a) {x y : X} (hx : x ∈ closure S) (hy : y ∈ closure S) :
-    x * y = y * x := by
-  have h1 : closure S ≤ centralizer S := by
-    rw [closure_le]
-    intro a ha
-    rw [SetLike.mem_coe, mem_centralizer_iff]
-    intro b hb
-    exact hS b hb a ha
-  have h2 : closure S ≤ centralizer (closure S : Set X) := by
-    rw [centralizer_closure]
-    exact h1
-  exact (mem_centralizer_iff.1 (h2 hy) x hx)
 
 section Cover
 
@@ -219,14 +193,14 @@ theorem isPGroup_inf_centralizer {T L V : Subgroup G} {ψ : V ≃* Multiplicativ
   have hQcard : Nat.card (↥L ⧸ CFSG.pCore 2 ↥L) = 27 * 280 := by
     rw [card_eq_card_quotient_mul_card_subgroup π.ker,
       Nat.card_congr (QuotientGroup.quotientKerEquivOfSurjective π hπ_surj).toEquiv,
-      nat_card_alternating_seven, hcard3]
+      card_alt7, hcard3]
   obtain ⟨a, ha⟩ := IsPGroup.iff_card.1 (CFSG.pCore_isPGroup (p := 2) (G := L))
   have hkerA : Nat.card lamA.ker = 3 * 2 ^ a := by
     have hk : lamA.ker = π.ker.comap (QuotientGroup.mk' (CFSG.pCore 2 L)) := by
       ext l
       rw [MonoidHom.mem_ker, Subgroup.mem_comap, MonoidHom.mem_ker, QuotientGroup.mk'_apply,
         hπ_mk]
-    rw [hk, card_comap_of_surjective' (QuotientGroup.mk'_surjective _), QuotientGroup.ker_mk',
+    rw [hk, FeitThompson.natCard_comap_of_surjective (QuotientGroup.mk'_surjective _), QuotientGroup.ker_mk',
       hcard3, ha]
   set R : Subgroup G := L ⊓ centralizer ({(e : G)} : Set G) with hRdef
   have hmemR : ∀ l : L, (l : G) ∈ centralizer ({(e : G)} : Set G) ↔ lamA l ∈ stabVecFour := by
@@ -254,7 +228,7 @@ theorem isPGroup_inf_centralizer {T L V : Subgroup G} {ψ : V ≃* Multiplicativ
       exact ⟨fun hl => hl.2, fun hl => ⟨l.2, hl⟩⟩
     have h2 : Nat.card R = Nat.card (R.subgroupOf L) :=
       (Nat.card_congr (subgroupOfEquivOfLe inf_le_left).toEquiv).symm
-    rw [h2, h1, card_comap_of_surjective' hlamA_surj, nat_card_stabVecFour, hkerA]
+    rw [h2, h1, FeitThompson.natCard_comap_of_surjective hlamA_surj, nat_card_stabVecFour, hkerA]
     ring
   have hk1 : k ≠ 1 := fun h1 => hkO (h1 ▸ one_mem _)
   have hkR : k ∈ R := mem_inf.2 ⟨hkL, hke⟩
@@ -375,14 +349,14 @@ theorem isPGroup_inf_centralizer {T L V : Subgroup G} {ψ : V ≃* Multiplicativ
       have h4 : C' = C' ⊔ zpowers k :=
         Subgroup.eq_of_le_of_card_ge le_sup_left (by rw [h9, hC'9])
       rw [h4]
-      exact mem_sup_right (mem_zpowers k)
+      exact Subgroup.mem_sup_right (mem_zpowers k)
     rw [hC'9] at h1
     have h5 : Nat.card (C' ⊔ zpowers k : Subgroup G) ≤ 27 := Nat.le_of_dvd (by norm_num) h2
     interval_cases hn : Nat.card (C' ⊔ zpowers k : Subgroup G) <;> omega
   apply hPGnc
   intro x hx y hy
   rw [← hsup, sup_eq_closure] at hx hy
-  refine commute_of_mem_closure_of_pairwise ?_ hx hy
+  refine closure_comm ?_ hx hy
   rintro a (ha | ha) b (hb | hb)
   · exact hC'comm a ha b hb
   · obtain ⟨m, rfl⟩ := mem_zpowers_iff.1 hb

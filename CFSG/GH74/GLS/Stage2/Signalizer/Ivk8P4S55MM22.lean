@@ -23,8 +23,8 @@ theorem noN1_M22
     {Y : Type} [Group Y] (hY : NativeSporadic.IsSporadic Y .M22) {p : ℕ} {b : MulAut Y}
     {R₀ : Subgroup Y} : ¬ N1Config Y p b R₀ := by
   obtain ⟨e⟩ := hY
-  exact noN1_of_noP (e : Y ≃* ↥NativeSporadic.M22) m22_center_eq_bot' m22_mulAut_card (k := 7)
-    (by rw [m22_card]; norm_num) (by rw [m22_card]; norm_num)
+  exact noN1_of_noP (e : Y ≃* ↥NativeSporadic.M22) Quasithin.H13.J4.center_M22 m22_mulAut_card (k := 7)
+    (by rw [CFSG.Sporadic.Mathieu.card_M22]; norm_num) (by rw [CFSG.Sporadic.Mathieu.card_M22]; norm_num)
     Certificates.certificate5253.2.1
 
 end CFSG.GH74.GLS.Stage2.Signalizer.Ivk8

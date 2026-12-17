@@ -2,6 +2,8 @@ module
 
 public import CFSG.HardMathSupport.Timmesfeld.CrossChar.ExcInnerFiveE6
 public import CFSG.HardMathSupport.Timmesfeld.CrossChar.ExcInnerTwE8
+import CFSG.Mathlib.Data.Nat.Factorization.Defs
+import CFSG.Shared.Mathlib.Data.ZMod.Basic_2
 
 public section
 
@@ -63,7 +65,7 @@ theorem factorization_pow_four_sub_one_of_dvd_sq_add_one {q : ℕ} (hq : 2 ≤ q
   have hpos : q ^ 2 - 1 ≠ 0 := by
     have : 4 ≤ q ^ 2 := by nlinarith
     omega
-  rw [h4, Nat.factorization_mul (by omega) hpos, Finsupp.add_apply,
+  rw [h4, Nat.factorization_mul (by omega) hpos, add_apply,
     Nat.factorization_eq_zero_of_not_dvd hne, add_zero]
 
 noncomputable abbrev e8PhiFourWeyl :
@@ -87,7 +89,7 @@ theorem factorization_five_card_adjointGroup_E8_of_dvd_sq_add_one (K : Type) [Fi
       5 ^ (Nat.card K ^ 4 - 1).factorization 5 * 5 ^ k.factorization 5 := fun k hk =>
     ordProj_pow_sub_one_of_dvd Nat.prime_five (by norm_num) hpq hq2 he hk
   have hnd : ∀ d : ℕ, ¬ 4 ∣ d → 5 ^ (Nat.card K ^ d - 1).factorization 5 = 1 := fun d hd =>
-    ordProj_eq_one_of_not_dvd' fun h1 => hd ((dvd_pow_sub_one_iff_orderOf (by omega) he).1 h1)
+    ordProj_eq_one fun h1 => hd ((dvd_pow_sub_one_iff_orderOf (by omega) he).1 h1)
   have h5f : 5 ^ (5 : ℕ).factorization 5 = 5 := by
     rw [Nat.Prime.factorization_self Nat.prime_five, pow_one]
   have h8 : 5 ^ (Nat.card K ^ 8 - 1).factorization 5 =
@@ -107,9 +109,9 @@ theorem factorization_five_card_adjointGroup_E8_of_dvd_sq_add_one (K : Type) [Fi
     have := hlte 6 (by norm_num)
     rwa [show 4 * 6 = 24 by norm_num] at this
   rw [hnd 2 (by norm_num), h8, h12, hnd 14 (by norm_num), hnd 18 (by norm_num), h20, h24,
-    hnd 30 (by norm_num), ordProj_eq_one_of_not_dvd' (by norm_num : ¬ 5 ∣ 2),
-    ordProj_eq_one_of_not_dvd' (by norm_num : ¬ 5 ∣ 3),
-    ordProj_eq_one_of_not_dvd' (by norm_num : ¬ 5 ∣ 6), h5f] at h
+    hnd 30 (by norm_num), ordProj_eq_one (by norm_num : ¬ 5 ∣ 2),
+    ordProj_eq_one (by norm_num : ¬ 5 ∣ 3),
+    ordProj_eq_one (by norm_num : ¬ 5 ∣ 6), h5f] at h
   refine Nat.pow_right_injective (by norm_num : 2 ≤ 5) ?_
   change 5 ^ _ = 5 ^ _
   rw [h]

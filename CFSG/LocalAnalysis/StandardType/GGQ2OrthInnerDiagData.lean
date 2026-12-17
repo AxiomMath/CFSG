@@ -15,11 +15,6 @@ namespace CFSG.StandardType.GGQ2Frame.OrthPlacement
 
 open CFSG CFSG.Assembly CFSG.StandardType
 
-private theorem oid_mulAut_congr_conj {R R' : Type} [Group R] [Group R'] (e : R ≃* R') (r : R) :
-    MulAut.congr e (MulAut.conj r) = MulAut.conj (e r) := by
-  ext x
-  simp [MulAut.congr_apply, MulAut.conj_apply]
-
 private theorem oid_ggLAut_congr {G : Type} [Group G] (L : Subgroup G) {R R' : Type} [Group R]
     [Group R'] (θ : ↥L ⧸ Subgroup.center ↥L ≃* R) (θ' : ↥L ⧸ Subgroup.center ↥L ≃* R')
     (g : Subgroup.normalizer (L : Set G)) :
@@ -44,42 +39,7 @@ private noncomputable def oid_omegaEquivOfIsometry {ι ι' : Type} [Fintype ι] 
     (MulEquiv.subgroupCongr
       (ggFusionShadow_map_statedOmega_glLinConj e.toLinearEquiv (fun v => e.map_app v)))
 
-private theorem oid_charSum_top_congr {K : Type} [Field K] [CharP K 2] {V V' : Type}
-    [AddCommGroup V] [Module K V] [Fintype V] [AddCommGroup V'] [Module K V'] [Fintype V']
-    {Q : QuadraticForm K V} {Q' : QuadraticForm K V'} (e : Q.IsometryEquiv Q') :
-    OrdPNsOm.charSum Q ⊤ = OrdPNsOm.charSum Q' ⊤ := by
-  have hftV : Fintype ↥(⊤ : Submodule K V) := Fintype.ofFinite _
-  have hftV' : Fintype ↥(⊤ : Submodule K V') := Fintype.ofFinite _
-  let f : ↥(⊤ : Submodule K V) ≃ ↥(⊤ : Submodule K V') :=
-    { toFun := fun v => ⟨e v, Submodule.mem_top⟩
-      invFun := fun w => ⟨e.symm w, Submodule.mem_top⟩
-      left_inv := fun v => Subtype.ext (by simp)
-      right_inv := fun w => Subtype.ext (by simp) }
-  rw [OrdPNsOm.charSum_eq, OrdPNsOm.charSum_eq]
-  exact Fintype.sum_equiv f _ _ (fun v => congrArg OrdPNsOm.chi (e.map_app v).symm)
-
-private theorem oid_bc_eq_one {K : Type} [Field K] [Finite K] (hK : Nat.card K = 2) {b c : K}
-    (hirr : ∀ s : K, s ^ 2 + b * s + c ≠ 0) : b = 1 ∧ c = 1 := by
-  have hcharK : CharP K 2 := by
-    have hftK : Fintype K := Fintype.ofFinite K
-    apply charP_of_card_eq_prime_pow (R := K) (p := 2) (f := 1)
-    simpa [Nat.card_eq_fintype_card] using hK
-  have h2 : ∀ x : K, x = 0 ∨ x = 1 :=
-    CFSG.ClassicalGroups.Alternating.eq_zero_or_eq_one_of_card_eq_two hK
-  have hc : c = 1 := by
-    rcases h2 c with h | h
-    · exact absurd (h ▸ hirr 0) (by simp)
-    · exact h
-  refine ⟨?_, hc⟩
-  rcases h2 b with h | h
-  · exfalso
-    apply hirr 1
-    have htwo : (2 : K) = 0 := CharP.cast_eq_zero K 2
-    rw [h, hc]
-    linear_combination htwo
-  · exact h
-
-private theorem oid_orthInnerDiagData_holds_aux : OrthInnerDiagData := by
+public theorem oid_orthInnerDiagData_holds_aux : OrthInnerDiagData := by
   intro G _ _ H E t δ h h4
   obtain ⟨hperf, lab, _, hraw⟩ := h
   obtain ⟨_, _, _, _, hQ⟩ := largeEvenRawDatum_exists hraw
@@ -134,7 +94,7 @@ private theorem oid_orthInnerDiagData_holds_aux : OrthInnerDiagData := by
       rw [show θ₀.symm.trans (θ₀.trans eqv) = eqv from by
         ext x
         simp [MulEquiv.trans_apply]]
-      exact (oid_mulAut_congr_conj eqv r).symm
+      exact (congr_conj' eqv r).symm
     ·
       obtain ⟨e⟩ := hne
       have hcs : OrdPNsOm.charSum
@@ -159,7 +119,7 @@ private theorem oid_orthInnerDiagData_holds_aux : OrthInnerDiagData := by
             (CFSG.StandardType.GGQ2Frame.OrthBlocks.planeQForm K t δ) ⊤ =
           OrdPNsOm.charSum
             (CFSG.StandardType.TableBOrth.qMinusForm K (t + δ.val - 1) b c) ⊤ :=
-        (oid_charSum_top_congr e).trans (oid_charSum_top_congr hqi)
+        (OrthTorus.charSum_top_congr e).trans (OrthTorus.charSum_top_congr hqi)
       have hAB : (-2 : ℤ) ^ t * 2 ^ δ.val = -(2 : ℤ) ^ (t + δ.val) := by
         rw [← hcs, h1, hminus]
       have hneg : (-2 : ℤ) ^ t = 2 ^ t := by
@@ -184,7 +144,7 @@ private theorem oid_orthInnerDiagData_holds_aux : OrthInnerDiagData := by
     have hcharK : CharP K 2 := by
       apply charP_of_card_eq_prime_pow (R := K) (p := 2) (f := 1)
       simpa [Nat.card_eq_fintype_card] using hK2
-    obtain ⟨hb, hc⟩ := oid_bc_eq_one hK2 hirr
+    obtain ⟨hb, hc⟩ := LocalAnalysis.UniquenessCase.PartTwo.s16k_minus_bc_eq_one hK2 hirr
     subst b
     subst c
     have hdim : Module.finrank K (Fin (t + δ.val) ⊕ Fin (t + δ.val) → K) =
@@ -212,7 +172,7 @@ private theorem oid_orthInnerDiagData_holds_aux : OrthInnerDiagData := by
             (CFSG.StandardType.GGQ2Frame.OrthBlocks.planeQForm K t δ) ⊤ =
           OrdPNsOm.charSum
             (CFSG.StandardType.TableBOrth.qPlusForm K (t + δ.val)) ⊤ :=
-        oid_charSum_top_congr e
+        OrthTorus.charSum_top_congr e
       have hodd : Odd t := Nat.not_even_iff_odd.mp ht
       have hneg : (-2 : ℤ) ^ t = -(2 : ℤ) ^ t := by
         rw [show (-2 : ℤ) = (-1) * 2 by norm_num, mul_pow, hodd.neg_one_pow, neg_one_mul]
@@ -224,7 +184,7 @@ private theorem oid_orthInnerDiagData_holds_aux : OrthInnerDiagData := by
       linarith
     ·
       obtain ⟨e⟩ := hne
-      obtain ⟨hb₀, hc₀⟩ := oid_bc_eq_one hK2 hirr₀
+      obtain ⟨hb₀, hc₀⟩ := LocalAnalysis.UniquenessCase.PartTwo.s16k_minus_bc_eq_one hK2 hirr₀
       subst b₀
       subst c₀
       have hqi : (CFSG.LieType.Universal.Spin.quadMinus (t + δ.val) K 1 1).IsometryEquiv
@@ -260,8 +220,6 @@ private theorem oid_orthInnerDiagData_holds_aux : OrthInnerDiagData := by
       rw [show θ₀.symm.trans (θ₀.trans eqv) = eqv from by
         ext x
         simp [MulEquiv.trans_apply]]
-      exact (oid_mulAut_congr_conj eqv r).symm
-
-theorem orthInnerDiagData_holds : OrthInnerDiagData := oid_orthInnerDiagData_holds_aux
+      exact (congr_conj' eqv r).symm
 
 end CFSG.StandardType.GGQ2Frame.OrthPlacement

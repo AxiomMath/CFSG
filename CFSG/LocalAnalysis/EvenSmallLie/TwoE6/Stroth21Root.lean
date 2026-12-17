@@ -5,8 +5,6 @@ public import CFSG.Monster.B.TwoA.Sp8.Par1Center
 public import CFSG.Monster.B.TwoA.Unitary.Twenty
 public import CFSG.Monster.B.TwoA.Amalgam.CentralExt
 public import CFSG.Monster.B.GSide.HSylowCenter
-public import Certificates.Certificate1
-public import Certificates.Certificate2
 public import Certificates.Certificate3
 public import Certificates.Certificate4
 public import Certificates.Certificate5
@@ -82,12 +80,12 @@ public import Certificates.Certificate10032
 public import Certificates.Certificate10033
 public import Certificates.Certificate10034
 public import Certificates.Certificate10035
-public import Certificates.Certificate10069
 public import Certificates.Certificate10070
 public import Certificates.Certificate16005
 public import CFSG.LocalAnalysis.ComponentInitial.Finkelstein1977Commuting
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.External.Huppert.IV.theorem_3_3
 public import CFSG.Walter.JRFacts
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -149,15 +147,6 @@ theorem commutator_mem_of_index_le_two [Finite H] {N : Subgroup H} (hidx : N.ind
       simpa [mul_assoc] using h2
     · intro h1
       exact hN.conj_mem b h1 a
-
-theorem mem_of_odd_of_index_two {D : Subgroup H} (hD : D.index = 2) {y : H}
-    (hy : Odd (orderOf y)) : y ∈ D := by
-  obtain ⟨j, hj⟩ := hy
-  have e : y = (y * y) ^ (j + 1) := by
-    rw [← sq, ← pow_mul, show 2 * (j + 1) = (2 * j + 1) + 1 by ring, pow_succ, ← hj,
-      pow_orderOf_eq_one, one_mul]
-  rw [e]
-  exact pow_mem (mul_self_mem_of_index_two hD y) _
 
 theorem exists_odd_preimage {A B : Type*} [Group A] [Group B] [Finite A] {f : A →* B}
     (hf : Function.Surjective f) {g : B} (hg : Odd (orderOf g)) :

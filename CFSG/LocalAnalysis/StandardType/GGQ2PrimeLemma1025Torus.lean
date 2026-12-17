@@ -2,17 +2,13 @@ module
 
 public import CFSG.LocalAnalysis.StandardType.GGQ2PrimeLemma1025Basic
 public import CFSG.LocalAnalysis.StandardType.GGQ2PrimeL81Coords
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
 namespace CFSG.GGQ2Prime
 
 open Subgroup CFSG.Open CFSG.Models
-
-theorem lem1025_elemAbelian_of_le {G : Type} [Group G] {B T : Subgroup G}
-    (hB : IsElemAbelian 3 B) (hTB : T ≤ B) : IsElemAbelian 3 T :=
-  ⟨⟨⟨fun u v => Subtype.ext (elemAbelian_comm' hB (hTB u.2) (hTB v.2))⟩⟩,
-    fun a ha => hB.2 a (hTB ha)⟩
 
 private theorem lem1025_orderOf_ω3 : orderOf (ω3 : Multiplicative (ZMod 3)) = 3 := by
   unfold ω3
@@ -30,7 +26,7 @@ theorem lem1025_card_closure_pair {G : Type} [Group G] {Bs : Subgroup G}
   have hκb : κ m ⟨x * zn⁻¹, hb⟩ = ω3⁻¹ := by
     have : (⟨x * zn⁻¹, hb⟩ : Bs) = ⟨x, hx⟩ * ⟨zn, hzn⟩⁻¹ := rfl
     rw [this, map_mul, map_inv, hκa, hcn, ite_eq_left rfl, ite_eq_right (Ne.symm hnm), one_mul]
-  have hab : x * (x * zn⁻¹) = (x * zn⁻¹) * x := elemAbelian_comm' hBab hx hb
+  have hab : x * (x * zn⁻¹) = (x * zn⁻¹) * x := LocalAnalysis.GLTheoremB.Prop95Iv.g7_comm_of_mem hBab hx hb
   have hord_a : orderOf x = 3 := by
     refine orderOf_eq_prime (hBab.2 x hx) fun h1 => ?_
     have := hκa n
@@ -85,7 +81,7 @@ theorem lem1025_torus_data {G : Type} [Group G] [Finite G] {Bs X U : Subgroup G}
   · have hcard := lem1025_card_sup hcomm hdisj
     rw [← hdec, hBs, hC] at hcard
     omega
-  · obtain ⟨s, hs, c, hc, hsc⟩ := lem1025_exists_mul_of_mem_sup hcomm (hdec ▸ hb)
+  · obtain ⟨s, hs, c, hc, hsc⟩ := exists_mul_of_mem_sup_of_comm hcomm (hdec ▸ hb)
     exact ⟨s, hs, c, hc, hsc⟩
 
 theorem lem1025_not_mem_closure {G : Type} [Group G] {Bs : Subgroup G}

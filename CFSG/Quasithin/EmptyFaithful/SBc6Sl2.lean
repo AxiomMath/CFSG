@@ -5,6 +5,9 @@ import CFSG.Quasithin.Background.B6Defs
 import CFSG.Quasithin.EmptyFaithful.SBd3Transport
 import CFSG.Quasithin.H13.NQRigidWMGroups
 import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.X7aOvergroup
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Shared.LocalAnalysis.QuasithinUnique.Defs_3
 
 public section
 
@@ -30,17 +33,11 @@ private theorem center_SL2_eq_bot {F : Type} [Field F] [CharP F 2] :
   ext1
   rw [Matrix.SpecialLinearGroup.coe_one, ← hrA, map_one]
 
-private theorem charP_two_of_natCard_eq_two_pow {K : Type} [Field K] [Finite K] {n : ℕ}
-    (hK : Nat.card K = 2 ^ n) : CharP K 2 := by
-  have := Fintype.ofFinite K
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  exact charP_of_card_eq_prime_pow (f := n) (by rw [← Nat.card_eq_fintype_card, hK])
-
 theorem exists_sl2_equiv_of_psl {n : ℕ} {X : Type} [Group X] (h : IsPSL 2 2 n X) :
     ∃ (F : Type) (_ : Field F) (_ : Finite F) (_ : CharP F 2), Nat.card F = 2 ^ n ∧ 1 ≤ n ∧
       Nonempty (SL2 F ≃* X) := by
   obtain ⟨⟨-, hf, -⟩, K, hKf, hKfin, hK, ⟨e⟩⟩ := h
-  have hchar : CharP K 2 := charP_two_of_natCard_eq_two_pow hK
+  have hchar : CharP K 2 := HardMathSupport.Solomon.Coordinator.YS08.LieQ.charP_two_of_card_two_pow' hK
   exact ⟨K, hKf, hKfin, hchar, hK, hf, ⟨(((QuotientGroup.quotientMulEquivOfEq
     center_SL2_eq_bot).trans QuotientGroup.quotientBot).symm.trans
       (projectiveSpecialLinearGroupEquivStatedProj 2 K)).trans e.symm⟩⟩
@@ -59,7 +56,7 @@ theorem isSimpleGroup_of_psl {n : ℕ} (hn : 1 < n) {X : Type} [Group X] (hX : I
     calc 4 = 2 ^ 2 := by norm_num
       _ ≤ 2 ^ n := Nat.pow_le_pow_right (by norm_num) hn
   have : IsSimpleGroup ↥(CFSG.Assembly.LowTwoRank.StatedSL 2 F) :=
-    CFSG.Quasithin.H13.NQRigid.isSimpleGroup_statedSL_two_charTwo h4
+    H13.Ch4.CentK.isSimpleGroup_statedSL2_S3 h4
   exact (φ.symm.trans (specialLinearGroupEquivStatedSL 2 F)).isSimpleGroup
 
 end Model
@@ -93,7 +90,7 @@ theorem sl2_overgroup {F : Type} [Field F] {M : Subgroup (SL2 F)} (hU : Uplus F 
   by_cases hcuts : borelOvergroupCuts M = ∅
   · exact Or.inl (X7a.eq_top_of_borelOvergroupCuts_eq_empty M hU' hcuts)
   · refine Or.inr fun g hg => ?_
-    obtain ⟨i, hi1, hin, hrnot⟩ := Set.nonempty_iff_ne_empty.2 hcuts
+    obtain ⟨i, hi1, hin, hrnot⟩ := Set.ne_empty_iff_nonempty.1 hcuts
     have hi : i = 1 := by omega
     subst hi
     exact entry_one_zero_of_mem_stabilizer
@@ -109,25 +106,6 @@ private theorem exists_conj_Uplus {F : Type} [Field F] [Finite F] {m : ℕ} (hm 
     ∃ g : SL2 F, ∀ x : SL2 F, x ∈ Q ↔ g⁻¹ * x * g ∈ Uplus F := by
   obtain ⟨g, -, hg⟩ := B6.isSylowTwoOf_exists_conj (isSylowTwoOf_Uplus hm hF) hQ
   exact ⟨g, fun x => by rw [hg, B6.mem_conjSub]⟩
-
-private theorem mem_normalizer_iff_of_conj {G : Type} [Group G] {Q U : Subgroup G} {g : G}
-    (hg : ∀ x : G, x ∈ Q ↔ g⁻¹ * x * g ∈ U) (d : G) :
-    d ∈ Subgroup.normalizer (Q : Set G) ↔ g⁻¹ * d * g ∈ Subgroup.normalizer (U : Set G) := by
-  rw [Subgroup.mem_normalizer_iff, Subgroup.mem_normalizer_iff]
-  constructor
-  · intro h y
-    have h1 := h (g * y * g⁻¹)
-    simp only [hg] at h1
-    have e1 : g⁻¹ * (g * y * g⁻¹) * g = y := by group
-    have e2 : g⁻¹ * (d * (g * y * g⁻¹) * d⁻¹) * g = (g⁻¹ * d * g) * y * (g⁻¹ * d * g)⁻¹ := by
-      group
-    rwa [e1, e2] at h1
-  · intro h x
-    simp only [hg]
-    have h1 := h (g⁻¹ * x * g)
-    have e2 : g⁻¹ * (d * x * d⁻¹) * g =
-        (g⁻¹ * d * g) * (g⁻¹ * x * g) * (g⁻¹ * d * g)⁻¹ := by group
-    rwa [e2]
 
 theorem sl2_overgroup_sylow {F : Type} [Field F] [Finite F] [CharP F 2] {m : ℕ} (hm : 1 ≤ m)
     (hF : Nat.card F = 2 ^ m) {Q D : Subgroup (SL2 F)} (hQ : IsSylowTwoOf Q ⊤) (hQD : Q ≤ D) :
@@ -177,9 +155,9 @@ end Sylow
 
 section Transport
 
-private theorem isSylowTwoOf_top_comap {A B : Type} [Group A] [Group B] (φ : A ≃* B)
+public theorem isSylowTwoOf_top_comap {A B : Type} [Group A] [Group B] (φ : A ≃* B)
     {Q : Subgroup B} (hQ : IsSylowTwoOf Q ⊤) : IsSylowTwoOf (Q.comap (φ : A →* B)) ⊤ := by
-  have h := (SBd3T.isSylowTwoOf_map_iff (φ : A →* B) φ.injective (Q.comap (φ : A →* B)) ⊤).1
+  have h := (A38c5.isSylowTwoOf_map_iff (φ : A →* B) φ.injective (Q.comap (φ : A →* B)) ⊤).1
   rw [Subgroup.map_comap_eq_self_of_surjective φ.surjective,
     Subgroup.map_top_of_surjective _ φ.surjective] at h
   exact h hQ

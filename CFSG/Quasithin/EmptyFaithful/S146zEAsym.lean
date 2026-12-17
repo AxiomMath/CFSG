@@ -83,7 +83,7 @@ theorem asym_facts (S : Setting146 G T M) (c23 : Conc14623 T M)
   have hle' : mIdx (uOfL22 T M) (F8.DH (VZ T M) Zz (mcOf T) (g : G)) ≤
       mIdx (F8.Uγ (VZ T M) (mcOf T) (g : G)) (F8.Dγ (VZ T M) Zz (mcOf T) (g : G)) := hasym.le
   have hQ := (hF98.F916_2_aux hsetup hpos hle').1
-  have hUgp : IsPGroup 2 (F8.Uγ (VZ T M) (mcOf T) (g : G)) := isPGroup_of_isElemAbelian hXab
+  have hUgp : IsPGroup 2 (F8.Uγ (VZ T M) (mcOf T) (g : G)) := LocalAnalysis.GLTheoremB.isPGroup_of_isElemAbelian' hXab
   have hrel : ¬ (F8.Dγ (VZ T M) Zz (mcOf T) (g : G)).relIndex
       (F8.Uγ (VZ T M) (mcOf T) (g : G)) ∣ 2 := by
     rw [HypF98.relIndex_eq_two_pow_mIdx hUgp, hr2]; norm_num

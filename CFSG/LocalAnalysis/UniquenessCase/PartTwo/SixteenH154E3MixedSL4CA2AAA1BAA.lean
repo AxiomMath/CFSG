@@ -11,6 +11,8 @@ public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenH154LemmaMc
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenH154H5JP
 public import CFSG.Quasithin.Background.Asc81cTenFourA
 public import CFSG.Quasithin.EmptyFaithful.T1515C4Mod
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.LocalAnalysis.UniquenessCase.PartTwo.SixteenDefs_4
 
 public section
 
@@ -80,7 +82,7 @@ theorem s16h_sl4_mixed_module_facts
     intro hb
     have h1 : commSub (⊤ : Subgroup (Vtil ⊥ V hV))
         (⊥ : Subgroup (MulAut (Vtil ⊥ V hV))) = ⊥ := by
-      simp [commSub_eq_bot_iff, B1.fixV_bot]
+      simp [commSub_eq_bot_iff, S146zU.UF0.fixV_bot]
     rw [hb, h1] at hZ4
     simp at hZ4
   let ρ : MulAut (Vtil ⊥ V hV) := actTil ⊥ V hV ⟨r, hMs hrM⟩
@@ -108,7 +110,7 @@ theorem s16h_sl4_mixed_module_facts
     actTil_mem_barSub ⊥ V hV (Subgroup.mem_zpowers r) (hMs hrM)
   have hρsup : ρ ∈ lBar ⊥ V hV L ⊔ lBar ⊥ V hV (conjSubgroup L x) := hrB hρmem
   rw [hLx] at hρsup
-  obtain ⟨a, haL, b, hbL', hab⟩ := s16h_sl4_mem_sup_of_commute F.comm hρsup
+  obtain ⟨a, haL, b, hbL', hab⟩ := exists_mul_of_mem_sup' F.comm hρsup
   have hbLx : b ∈ lBar ⊥ V hV (conjSubgroup L x) := by
     rw [hLx]; exact hbL'
   have hcommab : Commute a b := F.comm a haL b hbL'
@@ -150,7 +152,7 @@ theorem s16h_sl4_mixed_module_facts
     s15_Infra_wSub_conjSubgroup ⊥ V L hV (hMs hxM)
   have hZ0' : wSub ⊥ V hV L ⊓ wSub ⊥ V hV (conjSubgroup L x) =
       preTil ⊥ V hV (commSub ⊤ (lBar ⊥ V hV L) ⊓ fixV (lBar ⊥ V hV L)) := by
-    rw [hw, hZ0, s16h_wSub_inf_centralizer_eq_preTil D h]
+    rw [hw, hZ0, s16h_sl28_pbb_wSub_inf_centralizer_eq_preTil D h]
   have hC := congrArg (imgTil ⊥ V hV) hZ0'
   simp only [wSub] at hC
   rw [s16h_imgTil_preTil_inf, imgTil_preTil] at hC

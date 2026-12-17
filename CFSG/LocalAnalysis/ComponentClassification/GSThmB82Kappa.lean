@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentClassification.GSThmB82Sec
+import CFSG.Shared.LocalAnalysis.ComponentClassification.SimpleEvenOrder
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
 
 public section
 
@@ -17,15 +19,9 @@ variable {X : Type} [Group X] [Finite X]
 theorem isSec82LType_of_mulEquiv {Y Y' : Type} [Group Y] [Group Y'] (e : Y ≃* Y') {p f : ℕ}
     (h : IsSec82LType Y p f) : IsSec82LType Y' p f := by
   rcases h with h | h | ⟨⟨e10⟩⟩
-  · exact Or.inl (LieType.CurtisTits.lieModel_of_mulEquiv e h)
-  · exact Or.inr (Or.inl (LieType.CurtisTits.lieModel_of_mulEquiv e h))
+  · exact Or.inl (Blueprint.LieModel.of_mulEquiv e h)
+  · exact Or.inr (Or.inl (Blueprint.LieModel.of_mulEquiv e h))
   · exact Or.inr (Or.inr ⟨e.symm.trans e10⟩)
-
-theorem isSec8JType_of_mulEquiv {Y Y' : Type} [Group Y] [Group Y'] (e : Y ≃* Y') {p f : ℕ}
-    (h : IsSec8JType Y p f) : IsSec8JType Y' p f := by
-  rcases h with h | ⟨hp, hf, ⟨e6⟩⟩
-  · exact Or.inl (LieType.CurtisTits.lieModel_of_mulEquiv e h)
-  · exact Or.inr ⟨hp, hf, ⟨e.symm.trans e6⟩⟩
 
 omit [Finite X] in
 theorem comm_mem_oddCoreIn_of_central {M K : Subgroup X} (hMperf : Group.IsPerfect ↥M)
@@ -36,7 +32,7 @@ theorem comm_mem_oddCoreIn_of_central {M K : Subgroup X} (hMperf : Group.IsPerfe
   have hMN : M ≤ N := le_normalizer
   have hON : ((oddCoreIn M).subgroupOf N).Normal := by
     refine (normal_subgroupOf_iff_le_normalizer ((map_subtype_le _).trans hMN)).mpr ?_
-    exact UnbalancedGS.normalizer_le_normalizer_map_of_characteristic M (pPrimeCore 2 M)
+    exact normalizer_le_normalizer_map_characteristic M (pPrimeCore 2 M)
   set O := (oddCoreIn M).subgroupOf N with hO
   set π := QuotientGroup.mk' O with hπ
   have hπ1 : ∀ n : ↥N, π n = 1 ↔ (n : X) ∈ oddCoreIn M := fun n => by
@@ -96,7 +92,7 @@ theorem center_oddBar_eq_bot_of_inner (hCov : CF82Cover) {p f : ℕ} (hp : p.Pri
   have hMN : M ≤ N := le_normalizer
   have hON : (oddCoreIn M).subgroupOf N |>.Normal := by
     refine (normal_subgroupOf_iff_le_normalizer ((map_subtype_le _).trans hMN)).mpr ?_
-    exact UnbalancedGS.normalizer_le_normalizer_map_of_characteristic M (pPrimeCore 2 M)
+    exact normalizer_le_normalizer_map_characteristic M (pPrimeCore 2 M)
   set O := (oddCoreIn M).subgroupOf N with hO
   set π := QuotientGroup.mk' O with hπ
   have hkerπ : ¬ 2 ∣ Nat.card π.ker := by
@@ -254,7 +250,7 @@ theorem kappaAt_of_cover (h81 : Lemma81StatementK) (inner : CF82Inner) (cover : 
       exact hMK _ hn _ g.2⟩
     have hNbn : (N₁.map (QuotientGroup.mk' (pPrimeCore 2 ↥M))).Normal :=
       hN₁n.map _ (QuotientGroup.mk'_surjective _)
-    rcases LocalAnalysis.ComponentInitial.quasisimple_normal_subgroups hq hNbn with htop | hZ1
+    rcases LocalCores.quasisimple_normal_subgroups hq hNbn with htop | hZ1
     ·
       exfalso
       have hOM : oddCoreIn M ≤ M := map_subtype_le _
@@ -276,7 +272,7 @@ theorem kappaAt_of_cover (h81 : Lemma81StatementK) (inner : CF82Inner) (cover : 
         rw [hw', map_mul, MonoidHom.mem_ker.mp hn', one_mul]
       have heven : Even (Nat.card ↥((M.subgroupOf (s.h.secSub s.y)).map (s.h.subQ s.y))) := by
         rw [hMθ]
-        exact even_card_of_isQuasisimple' hcomp.1
+        exact GH74.GLS.Prop27.even_card_of_quasisimple hcomp.1
       have h3 : Nat.card ↥(((oddCoreIn M).subgroupOf (s.h.secSub s.y)).map (s.h.subQ s.y)) ∣
           Nat.card (pPrimeCore 2 ↥M) := by
         have h4 := Subgroup.card_map_dvd ((oddCoreIn M).subgroupOf (s.h.secSub s.y))
@@ -302,7 +298,7 @@ theorem kappaAt_of_cover (h81 : Lemma81StatementK) (inner : CF82Inner) (cover : 
     have h1 := comm_mem_oddCoreIn_of_central (B5a.isPerfect_of_isPComponent_subgroupOf hMC hM)
       (hKH.trans hHN) hMK hcen hk (inv_mem hw)
     have hmO : m ∈ normalizer (oddCoreIn M : Set X) :=
-      UnbalancedGS.normalizer_le_normalizer_map_of_characteristic M (pPrimeCore 2 M)
+      normalizer_le_normalizer_map_characteristic M (pPrimeCore 2 M)
         (le_normalizer hm)
     have h2 := (mem_normalizer_iff.mp hmO _).mp h1
     convert h2 using 1
@@ -314,7 +310,7 @@ theorem kappaAt_of_cover (h81 : Lemma81StatementK) (inner : CF82Inner) (cover : 
       (((GSLit.fixedLayer_le_inf _ _).trans inf_le_left).trans s.h.J_le)
   have hJ0pc : IsPComponent 2 ((Seven.J0 s.h s.y).subgroupOf
       (M ⊓ centralizer ({s.h.a} : Set X))) :=
-    UnbalancedCorr.isPComponent_subgroupOf_of_le hJ0M
+    B5a.isPComponent_subgroupOf_of_le hJ0M
       (fun w hw => mem_inf.mpr ⟨(mem_inf.mp hw).2, hMC (mem_inf.mp hw).1⟩)
       (Hyp52.isPComponent_secJ0 (h := s.h) (y := s.y))
   have hJ0t : IsSec8JType (↥(Seven.J0 s.h s.y) ⧸ pPrimeCore 2 ↥(Seven.J0 s.h s.y)) p f := by

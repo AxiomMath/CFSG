@@ -11,26 +11,11 @@ namespace CFSG.GH74.GLS.C3.Layer1.PumpClass
 open Subgroup CFSG.GH74.GLS.TwoThin
 open CFSG.Open (ordA)
 
-theorem ordA_one_odd (k : ℕ) : ordA 1 (2 * k + 1) = 2 * k * (k + 1) * (2 * k + 1) := by
-  have h2 : (2 * k + 1) ^ 2 - 1 = 4 * k * (k + 1) := by
-    have : (2 * k + 1) ^ 2 = 4 * k * (k + 1) + 1 := by ring
-    omega
-  have h3 : Nat.gcd (1 + 1) (2 * k + 1 - 1) = 2 := by
-    have : 2 * k + 1 - 1 = 2 * k := by omega
-    rw [this]
-    simp
-  have h4 : (∏ i ∈ Finset.Icc 2 (1 + 1), ((2 * k + 1) ^ i - 1)) = 4 * k * (k + 1) := by
-    rw [show (1 + 1 : ℕ) = 2 from rfl, Finset.Icc_self, Finset.prod_singleton, h2]
-  have h5 : (2 * k + 1) ^ (1 * (1 + 1) / 2) = 2 * k + 1 := by norm_num
-  simp only [ordA, h3, h4, h5]
-  have : (2 * k + 1) * (4 * k * (k + 1)) = 2 * (2 * k * (k + 1) * (2 * k + 1)) := by ring
-  rw [this, Nat.mul_div_cancel_left _ (by norm_num)]
-
 theorem ordA_one_ne {q n : ℕ} (hq : Odd q)
     (hn : n ∈ ({504, 5616, 6048, 7920, 29120, 58240, 95040, 190080} : Finset ℕ)) :
     ordA 1 q ≠ n := by
   obtain ⟨k, rfl⟩ := hq
-  rw [ordA_one_odd]
+  rw [ClassicalInvolution.Q3.PhilipHall.Thm3Step.S7G23.ordA_one_odd]
   intro h
   simp only [Finset.mem_insert, Finset.mem_singleton] at hn
   have hk : k ≤ 35 := by
@@ -62,7 +47,7 @@ theorem c2_u2_fm9
     (hno : ¬ IsL34Quotient L) : HasL2Model L IsFM9 := by
   rcases c2Shape_of_inC2 hG hF hC hP with ⟨-, hsimple⟩ | ⟨-, hc2, hM⟩ | ⟨-, hc2, hS⟩
   · rcases hsimple with ⟨p, f, hp, -, hfm, hL⟩ | hL28 | hL33 | hU33 | hSz | hM11
-    · exact ⟨p, f, hp, (Generic.stated_of_lieModel_PSL hL).1.2.1, hfm, hL⟩
+    · exact ⟨p, f, hp, (Generic.BProg.B2.T4.T4OutCore.stated_PSL hL).1.2.1, hfm, hL⟩
     · refine absurd ?_ (card_ne_of_inU2 hU hno (n := 504) (by decide))
       rw [card_of_lieModel_PSL (by norm_num) hL28]
       decide
@@ -76,7 +61,7 @@ theorem c2_u2_fm9
       rw [card_of_lieModel_twistedB2 hSz]
       decide
     · refine absurd ?_ (card_ne_of_inU2 hU hno (n := 7920) (by decide))
-      exact card_eq_of_isSporadic (s := .M11) CFSG.Sporadic.Mathieu.card_M11 hM11
+      exact EvenSporadicStandard.Induction.Fi.card_of_isSporadic (s := .M11) CFSG.Sporadic.Mathieu.card_M11 hM11
   · refine absurd ?_ (card_ne_of_inU2 hU hno (n := 190080) (by decide))
     rw [Subgroup.card_eq_card_quotient_mul_card_subgroup (center L), hc2,
       card_of_isSporadic_M12 hM]

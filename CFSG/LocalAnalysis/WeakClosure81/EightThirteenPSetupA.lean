@@ -6,6 +6,8 @@ public import CFSG.LocalAnalysis.WeakClosure81.SevenEightCoreBar
 public import CFSG.LocalAnalysis.WeakClosure81.EightNineAS
 import CFSG.LocalAnalysis.WeakClosure81.EightNineteenAux
 public import CFSG.LocalAnalysis.WeakClosure81.EightThirteenPFinite
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.Open.LocalVocabulary_4
 
 public section
 
@@ -15,27 +17,6 @@ open CFSG.Quasithin CFSG.Open CFSG.QuasithinUnique Subgroup
 open CFSG.LocalAnalysis.WeakClosure81.SevenK
 
 variable {G : Type} [Group G] [Finite G]
-
-private theorem wc813psa_omegaOneCenterOf_ne_bot {T : Subgroup G} (hT : IsPGroup 2 T)
-    (hT1 : T ≠ ⊥) : omegaOneCenterOf T ≠ ⊥ := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have : Nontrivial ↥T := (Subgroup.nontrivial_iff_ne_bot T).2 hT1
-  have hZ : Nontrivial (Subgroup.center ↥T) := hT.center_nontrivial
-  obtain ⟨n, hn, hcard⟩ := ((hT.to_subgroup (Subgroup.center ↥T)).nontrivial_iff_card).1 hZ
-  obtain ⟨z, hz⟩ := exists_prime_orderOf_dvd_card' (G := Subgroup.center ↥T) 2
-    (by rw [hcard]; exact dvd_pow_self 2 hn.ne')
-  intro hbot
-  have hmem : ((z : ↥T) : G) ∈ omegaOneCenterOf T := by
-    apply Subgroup.subset_closure
-    refine ⟨⟨(z : ↥T).2, Subgroup.mem_centralizer_iff.2 fun h hh => ?_⟩, ?_⟩
-    · exact congrArg Subtype.val (Subgroup.mem_center_iff.1 z.2 ⟨h, hh⟩)
-    · have h2 : z ^ 2 = 1 := by rw [← hz]; exact pow_orderOf_eq_one z
-      have h3 := congrArg (fun w : Subgroup.center ↥T => ((w : ↥T) : G)) h2
-      simpa using h3
-  rw [hbot, Subgroup.mem_bot] at hmem
-  have hz1 : z = 1 := Subtype.ext (Subtype.ext hmem)
-  rw [hz1, orderOf_one] at hz
-  exact absurd hz (by norm_num)
 
 omit [Finite G] in
 private theorem wc813psa_isSylowIn_subgroupOf_top {p : ℕ} {T H : Subgroup G}
@@ -145,9 +126,9 @@ theorem cGrp_le_kerMV (h5_11 : Asch5_11AS) (h5_13 : Asch5_13AS) {V H T A : Subgr
     have hCsup_ne : cGrp H T ⊔ T ≠ H := by
       intro hsup
       obtain ⟨z, hz1'⟩ := Subgroup.ne_bot_iff_exists_ne_one.mp
-        (wc813psa_omegaOneCenterOf_ne_bot hTH.isPGroup hTne)
+        (omegaOneCenterOf_ne_bot' hTH.isPGroup hTne)
       have hzZ : (z : G) ∈ omegaOneCenterOf T := z.2
-      have hzT : (z : G) ∈ T := omegaOneCenterOf_le T hzZ
+      have hzT : (z : G) ∈ T := RankThree.PartTwo.Sec15.SimsBaumann.sbl2triv_omega_le T hzZ
       have hz1 : (z : G) ≠ 1 := fun hh => hz1' (Subtype.ext hh)
       have hzE : (z : G) ∈ eGrp H T := le_conjClosure _ _ hzZ
       have hzC : ∀ t ∈ T, (z : G) * t = t * (z : G) := fun t ht =>
@@ -267,7 +248,7 @@ theorem K1In.of_faithful_action {Y : Type} [Group Y] {E : Type} [Group E]
   intro α hαA β hβA hβ1
   by_cases hα1 : α = 1
   · subst hα1
-    refine CFSG.Open.IsElemAbelian.mono (CFSG.Open.isElemAbelian_bot 2) ?_
+    refine CFSG.Open.IsElemAbelian.mono (UniquenessCase.PartOne.Section8.isElemAbelian_bot_aux 2) ?_
     rw [Subgroup.closure_le]
     rintro γ ⟨x, hx, rfl⟩
     simp
@@ -501,7 +482,7 @@ theorem k1_bar {V H T A : Subgroup G} {i : ℕ} (h : Pre813 V H T i A) {Q : Type
   have hV7 := h.minCex.hyp.hyp7
   obtain ⟨hAT, g₀, hAg₀, -⟩ := h.mem
   have hAab : IsElemAbelian 2 A :=
-    CFSG.Open.IsElemAbelian.mono (isElemAbelian_conjSubgroup' hV7.1 g₀) hAg₀
+    CFSG.Open.IsElemAbelian.mono (Quasithin.conjSubgroup_isElemAbelian hV7.1 g₀) hAg₀
   have hAbar : IsElemAbelian 2 (barSub H φ A) := by
     have h := (hAab.subgroupOf H).map φ
     simpa [barSub] using h
@@ -604,10 +585,10 @@ theorem tis_G {V H T A : Subgroup G} {i : ℕ} (h : Pre813 V H T i A) :
     calc conjSubgroup V g ≤ conjSubgroup (pCoreOf 2 H) g :=
           E3.conjSubgroup_mono_left g h.calH0.2
       _ = pCoreOf 2 H := conjSubgroup_eq_iff_mem_normalizer.mpr hgN
-  have hX2 : IsPGroup 2 X := (isElemAbelian_conjSubgroup' hV g).isPGroup
+  have hX2 : IsPGroup 2 X := (Quasithin.conjSubgroup_isElemAbelian hV g).isPGroup
   have hXne : X ≠ ⊥ := by
     intro hb
-    have hcard : Nat.card X = Nat.card V := E3.card_conjSubgroup V g
+    have hcard : Nat.card X = Nat.card V := S153E.card_conjSubgroup153 V g
     rw [hb, Subgroup.card_bot] at hcard
     have h2 := hV7.2.1
     omega
@@ -615,7 +596,7 @@ theorem tis_G {V H T A : Subgroup G} {i : ℕ} (h : Pre813 V H T i A) :
     hTH.isPGroup.to_le (Subgroup.zpowers_le.mpr (hAT hbA))
   have hbpN : Subgroup.zpowers (b : G) ≤ Subgroup.normalizer (X : Set G) :=
     Subgroup.zpowers_le.mpr hbN
-  have hfixb := inf_centralizer_ne_bot_of_two_groups hbp2 hX2 hbpN hXne
+  have hfixb := inf_centralizer_ne_bot_of_two hbp2 hX2 hbpN hXne
   obtain ⟨y, hy1'⟩ := Subgroup.ne_bot_iff_exists_ne_one.mp hfixb
   have hyX : (y : G) ∈ X := (Subgroup.mem_inf.mp y.2).1
   have hyC : (y : G) ∈ Subgroup.centralizer (Subgroup.zpowers (b : G) : Set G) :=
@@ -655,7 +636,7 @@ theorem tis_G {V H T A : Subgroup G} {i : ℕ} (h : Pre813 V H T i A) :
       calc X = X ⊓ conjSubgroup X a := htop.symm
         _ ≤ conjSubgroup X a := inf_le_right
     have hXY : conjSubgroup X a = X :=
-      (Subgroup.eq_of_le_of_card_ge hle (le_of_eq (E3.card_conjSubgroup X a))).symm
+      (Subgroup.eq_of_le_of_card_ge hle (le_of_eq (S153E.card_conjSubgroup153 X a))).symm
     exact haN (conjSubgroup_eq_iff_mem_normalizer.mp hXY)
 
 theorem tis_bar (h5_11 : Asch5_11AS) (h5_13 : Asch5_13AS) {V H T A : Subgroup G} {i : ℕ}

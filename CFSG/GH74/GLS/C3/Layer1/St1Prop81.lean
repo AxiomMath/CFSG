@@ -8,6 +8,15 @@ public import CFSG.GH74.Uniqueness.SU.SU4Sylow
 public import CFSG.LocalAnalysis.ComponentClassification.AschbacherTheorem5SevenFourMainDFinal
 public import CFSG.Walter.Bender1970.S3.TransitivityTools
 public import CFSG.GH74.GLS.C3.Layer1.St1Prop51
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.GroupTheory.Solvable
+import CFSG.Mathlib.GroupTheory.Sylow
+import CFSG.LocalAnalysis.SectionRank.AmbientRank
+import CFSG.Shared.LocalAnalysis.SectionRank.SQT_2
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Cyclic.Subgroup
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
 
 public section
 
@@ -23,14 +32,10 @@ variable {G : Type} [Group G] [Finite G]
 @[expose] def IsNormalFourOf (S U : Subgroup G) : Prop :=
   IVK.IsFourSubgroup U ∧ U ≤ S ∧ ∀ s ∈ S, ∀ w ∈ U, s * w * s⁻¹ ∈ U
 
-omit [Finite G] in
-theorem isElementaryAbelian_of_le {A B : Subgroup G} (hA : CFSG.IsElementaryAbelian 2 ↥A)
-    (hBA : B ≤ A) : CFSG.IsElementaryAbelian 2 ↥B := CFSG.IsElementaryAbelian.of_le hA hBA
-
 theorem exists_normalFour {S : Subgroup G} (hS : IsPGroup 2 ↥S) (h3 : 3 ≤ pRank 2 ↥S) :
     ∃ U, IsNormalFourOf S U := by
   have h3' : 3 ≤ CFSG.Open.pRank 2 S := by
-    rwa [← Bg.pRank_subgroup_eq_open]
+    rwa [← SectionRank.pRank_coe_eq_openPRank]
   obtain ⟨U, hUS, hUn, hUe, hUc⟩ := CFSG.GH74.Uniqueness.SU.SU4.exists_isNormalEp2 hS h3'
   refine ⟨U, ⟨(CFSG.SectionRank.isElementaryAbelian_iff_isElemAbelian 2 U).mpr hUe, by simpa using hUc⟩,
     hUS, fun s hs w hw => ?_⟩
@@ -45,7 +50,7 @@ theorem exists_four_le {H : Subgroup G} (h2 : 2 ≤ pRank 2 ↥H) :
   obtain ⟨B, hB⟩ := Sylow.exists_subgroup_card_pow_prime (G := ↥A) 2 (n := 2)
     (by rw [hAcard]; exact pow_dvd_pow 2 h2)
   have hBA : B.map A.subtype ≤ A := Subgroup.map_subtype_le B
-  refine ⟨B.map A.subtype, hBA.trans hAH, isElementaryAbelian_of_le hAe hBA, ?_⟩
+  refine ⟨B.map A.subtype, hBA.trans hAH, RankThree.PartTwo.Sec21.FF84.S4.isEA_of_le hAe hBA, ?_⟩
   rw [Subgroup.card_map_of_injective A.subtype_injective, hB]
   norm_num
 
@@ -70,7 +75,7 @@ theorem exists_U {S : Subgroup G} (hSp : IsPGroup 2 ↥S) (h3 : 3 ≤ pRank 2 �
       apply hcyc
       refine CFSG.ComponentClassification.AschbacherTheorem5.SevenFour.isCyclic_of_commute_of_pRank_le_one
         hZp ?_ hZcomm
-      rw [← Bg.pRank_subgroup_eq_open]
+      rw [← SectionRank.pRank_coe_eq_openPRank]
       omega
     obtain ⟨U, hUZ, hUfour⟩ := exists_four_le hrank
     refine ⟨U, ⟨hUfour, hUZ.trans inf_le_left, fun s hs w hw => ?_⟩, fun _ => hUZ,
@@ -80,34 +85,10 @@ theorem exists_U {S : Subgroup G} (hSp : IsPGroup 2 ↥S) (h3 : 3 ≤ pRank 2 �
     simpa using hw
 
 omit [Finite G] in
-theorem le_normalizer_of_conj {S U : Subgroup G} (h : ∀ s ∈ S, ∀ w ∈ U, s * w * s⁻¹ ∈ U) :
-    S ≤ normalizer (U : Set G) := by
-  intro g hg
-  rw [Subgroup.mem_normalizer_iff]
-  intro w
-  refine ⟨fun hw => h g hg w hw, fun hw => ?_⟩
-  have := h g⁻¹ (S.inv_mem hg) _ hw
-  rwa [show g⁻¹ * (g * w * g⁻¹) * g⁻¹⁻¹ = w by group] at this
-
-omit [Finite G] in
 theorem IsNormalFourOf.isNormalEp2 {S U : Subgroup G} (h : IsNormalFourOf S U) :
     CFSG.GH74.Uniqueness.SU.SU1.IsNormalEp2 2 S U :=
   ⟨h.2.1, le_normalizer_of_conj h.2.2,
     (CFSG.SectionRank.isElementaryAbelian_iff_isElemAbelian 2 U).mp h.1.1, by simpa using h.1.2⟩
-
-omit [Finite G] in
-theorem commutator_top_of_simple (hG : IsSimpleGroup G) (hnab : ∃ a b : G, a * b ≠ b * a) :
-    ⁅(⊤ : Subgroup G), (⊤ : Subgroup G)⁆ = ⊤ := by
-  rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal (⁅(⊤ : Subgroup G), (⊤ : Subgroup G)⁆) with h | h
-  · exfalso
-    obtain ⟨a, b, hab⟩ := hnab
-    apply hab
-    have hmem : ⁅a, b⁆ ∈ ⁅(⊤ : Subgroup G), (⊤ : Subgroup G)⁆ :=
-      Subgroup.commutator_mem_commutator (Subgroup.mem_top a) (Subgroup.mem_top b)
-    rw [h, Subgroup.mem_bot, commutatorElement_def] at hmem
-    calc a * b = (a * b * a⁻¹ * b⁻¹) * (b * a) := by group
-      _ = b * a := by rw [hmem, one_mul]
-  · exact h
 
 theorem exists_extremal {S U : Subgroup G} (hG : IsSimpleGroup G) (hnab : ∃ a b : G, a * b ≠ b * a)
     (hS : IsSylowOf 2 S ⊤) (hU : IsNormalFourOf S U) {x₀ : G} (hx₀ : orderOf x₀ = 2) :
@@ -119,12 +100,12 @@ theorem exists_extremal {S U : Subgroup G} (hG : IsSimpleGroup G) (hnab : ∃ a 
   have hSdvd' : ¬ 2 ∣ S.index := by rwa [Subgroup.relIndex_top_right] at hSdvd
   have hx₀p : IsPGroup 2 (zpowers x₀) :=
     IsPGroup.of_card (n := 1) (by rw [Nat.card_zpowers, hx₀, pow_one])
-  obtain ⟨g₀, hg₀⟩ := exists_conj_mem_sylow_two hx₀p (hSp.toSylow hSdvd')
+  obtain ⟨g₀, hg₀⟩ := r_exists_conj_le_sylow hx₀p (hSp.toSylow hSdvd')
   have hSsub : ((hSp.toSylow hSdvd' : Sylow 2 G) : Subgroup G) = S := IsPGroup.toSylow_coe hSp hSdvd'
   rw [hSsub] at hg₀
   have hu₀S : g₀⁻¹ * x₀ * g₀ ∈ S := hg₀ x₀ (mem_zpowers x₀)
   have hu₀ord : orderOf (g₀⁻¹ * x₀ * g₀) = 2 := by
-    have := orderOf_conj' g₀⁻¹ x₀
+    have := ClassicalInvolution.Asc77.orderOf_conj_mul_inv_eq g₀⁻¹ x₀
     rwa [inv_inv, hx₀] at this
   have hrel : (S ⊓ centralizer (U : Set G)).relIndex S ≤ 2 := by
     have := (CFSG.GH74.Uniqueness.SU.SU1.ig10_20_ii Nat.prime_two hSp hU.isNormalEp2).2.1
@@ -137,7 +118,7 @@ theorem exists_extremal {S U : Subgroup G} (hG : IsSimpleGroup G) (hnab : ∃ a 
     (g₀⁻¹ * x₀ * g₀) hS inf_le_left hrel bot_le (fun _ _ n hn => by simp at hn; simp [hn])
     (by simp) hu₀S hu₀ord (hperf _)
   have hc : (y⁻¹ * g₀⁻¹) * x₀ * (y⁻¹ * g₀⁻¹)⁻¹ = y⁻¹ * (g₀⁻¹ * x₀ * g₀) * y := by group
-  refine ⟨y⁻¹ * g₀⁻¹, by rw [orderOf_conj']; exact hx₀, ?_, ?_, ?_⟩
+  refine ⟨y⁻¹ * g₀⁻¹, by rw [ClassicalInvolution.Asc77.orderOf_conj_mul_inv_eq]; exact hx₀, ?_, ?_, ?_⟩
   · rw [hc]; exact hyQ.1
   · intro w hw
     rw [hc]
@@ -146,23 +127,18 @@ theorem exists_extremal {S U : Subgroup G} (hG : IsSimpleGroup G) (hnab : ∃ a 
     rwa [top_inf_eq] at hySyl
 
 omit [Finite G] in
-theorem prop81_cmap_inf (c : G) (H K : Subgroup G) :
-    cmap c (H ⊓ K) = cmap c H ⊓ cmap c K :=
-  Subgroup.map_inf H K (MulAut.conj c).toMonoidHom (MulAut.conj c).injective
-
-omit [Finite G] in
 theorem prop81_cmap_centralizer (c : G) (S : Subgroup G) :
     cmap c (centralizer (S : Set G)) = centralizer (cmap c S : Set G) := by
   change (Subgroup.centralizer (S : Set G)).map (MulAut.conj c).toMonoidHom =
     Subgroup.centralizer ((S.map (MulAut.conj c).toMonoidHom : Subgroup G) : Set G)
-  rw [CFSG.Walter.map_centralizer_mulEquiv, Subgroup.coe_map]
+  rw [map_centralizer_set, Subgroup.coe_map]
   rfl
 
 omit [Finite G] in
 theorem prop81_cmap_centerIn (c : G) (S : Subgroup G) :
     cmap c (centerIn S) = centerIn (cmap c S) := by
   unfold centerIn
-  rw [prop81_cmap_inf, prop81_cmap_centralizer]
+  rw [Generic.BProg.B3.S3T2L291.cmap_inf, prop81_cmap_centralizer]
 
 omit [Finite G] in
 theorem prop81_isFourSubgroup_cmap (c : G) {U : Subgroup G} (hU : IVK.IsFourSubgroup U) :
@@ -238,12 +214,12 @@ theorem isStar2_of_mem_normalFour {S U : Subgroup G} (hS : IsSylowOf 2 S ⊤) (h
   have h1 : centralizer (U : Set G) ⊓ S ≤ centralizer ({u} : Set G) :=
     inf_le_left.trans (Subgroup.centralizer_le (Set.singleton_subset_iff.mpr hu))
   have h2 : pRank 2 ↥(centralizer (U : Set G) ⊓ S) = pRank 2 ↥S := by
-    rw [Bg.pRank_subgroup_eq_open, hrank, ← Bg.pRank_subgroup_eq_open]
+    rw [SectionRank.pRank_coe_eq_openPRank, hrank, ← SectionRank.pRank_coe_eq_openPRank]
   have h3 : pRank 2 ↥S = pRank 2 G := by
     exact (pRank_eq_of_isSylowOf hS).trans
       (Bg.pRank_mulEquiv one_lt_two (Subgroup.topEquiv (G := G)))
   rw [← h3, ← h2]
-  exact Bg.pRank_subgroup_mono one_lt_two h1
+  exact RankThree.PartOne.Quotient36.pRank_mono_subgroup one_lt_two h1
 
 omit [Finite G] in
 theorem pPrimeCoreOf_eq_bot_of_eq_bot {C : Subgroup G} (h : pPrimeCore 2 ↥C = ⊥) :
@@ -271,7 +247,7 @@ theorem exists_unbalancing_of_thm5 (T5 : St1Thm5 G) {x : G} {U : Subgroup G} (hx
     rwa [show c⁻¹ * (c * g * c⁻¹) * c⁻¹⁻¹ = g by group] at h1
   have hUe := hU.1
   have hcop : ¬ 2 ∣ Nat.card ↥V :=
-    (Nat.Prime.coprime_iff_not_dvd Nat.prime_two).mp (coprime_card_pPrimeCoreOf _)
+    (Nat.Prime.coprime_iff_not_dvd Nat.prime_two).mp (EvenCore.coprime_card_pPrimeCoreOf_two _)
   have hgen := CFSG.Walter.le_iSup_inf_centralizer (E := U) (N := V) Nat.prime_two
     hUe.toIsMulCommutative (fun w hw => CFSG.elemPow_eq_one_of_isElementaryAbelian w hw)
     (by rw [hU.2]; norm_num) hUN hcop
@@ -325,7 +301,7 @@ theorem b_st1_prop81_general
       simpa [hy_eq] using h'
     have hI : cmap c⁻¹ (S ⊓ centralizer ({c * y * c⁻¹} : Set G)) =
         S0 ⊓ centralizer ({y} : Set G) := by
-      rw [prop81_cmap_inf, hC]
+      rw [Generic.BProg.B3.S3T2L291.cmap_inf, hC]
     rwa [hI, hC] at h
   have hU0four : IVK.IsFourSubgroup U0 := prop81_isFourSubgroup_cmap c⁻¹ hU.1
   have hU0le : U0 ≤ S0 := Subgroup.map_mono hU.2.1

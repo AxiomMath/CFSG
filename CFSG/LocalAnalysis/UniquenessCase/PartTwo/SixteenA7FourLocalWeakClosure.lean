@@ -39,7 +39,7 @@ private theorem s168e3_fifteen_eight_local
       have hcomm := s168e3_fifteen_six_local c hrow hs hInv hVg hgM
       apply hB
       have hWV : wSub V₀ V hV L ⊔ v1Sub D.M V₀ V hV L ≤ V :=
-        sup_le (preTil_le V₀ V hV _) (s15_Infra_v1Sub_le h125 hV)
+        sup_le (preTil_le V₀ V hV _) (s15_LP_v1Sub_le h125 hV)
       have hBV : conjSubgroup (wSub V₀ V hV L ⊔ v1Sub D.M V₀ V hV L) g ≤
           conjSubgroup V g := E3.conjSubgroup_mono_left g hWV
       intro b hb
@@ -59,7 +59,7 @@ private theorem s168e3_fifteen_eight_local
       exact Subgroup.centralizer_le_normalizer _ (Subgroup.centralizer_le hWV' hbC)
     set B := conjSubgroup (wSub V₀ V hV L ⊔ v1Sub D.M V₀ V hV L) g with hBdef
     have hWV : wSub V₀ V hV L ⊔ v1Sub D.M V₀ V hV L ≤ V :=
-      sup_le (preTil_le V₀ V hV _) (s15_Infra_v1Sub_le h125 hV)
+      sup_le (preTil_le V₀ V hV _) (s15_LP_v1Sub_le h125 hV)
     have hBV : B ≤ conjSubgroup V g := E3.conjSubgroup_mono_left g hWV
     have hBM : B ≤ D.M := hBV.trans hgM
     have hB2 : IsPGroup 2 B := (E3.isElemAbelian_conjSubgroup hV g).isPGroup.to_le hBV

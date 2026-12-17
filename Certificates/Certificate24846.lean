@@ -5,6 +5,7 @@ public import Certificates.Certificate11003
 import CFSG.Certificates.Kernel.Sym6SqSound
 import Certificates.Kernel.LocalQT.Syl.C4137
 import CFSG.Certificates.Kernel.Common.Harness
+import CFSG.Init.Data.Nat.Basic
 
 namespace CertificateChecks.Batch24846
 
@@ -73,12 +74,12 @@ theorem qfE_getD (j : ℕ) : (m24E1l.map cd).getD j (one 24) = codeP ((m24E1l.ge
 theorem qfNorm_w (w : List ℤ) (h : normChk GC m24RGens m24E1Bw w = true) :
     QdNormChk (m24Cj w) := by
   unfold normChk at h
-  rw [forceA_eq, ← codesE hG, ← codeW hG] at h
+  rw [CFSG.KC.SmithL6D.forceA_eq, ← codesE hG, ← codeW hG] at h
   unfold CFSG.KC.Sym6Sq.normK at h
-  rw [strictA_eq, ciS, CFSG.KC.LQT.P.allL_iff] at h
+  rw [CFSG.KC.SmithL6D.strictA_eq, ciS, CFSG.KC.LQT.P.allL_iff] at h
   intro x hx
   have := h _ (List.mem_map_of_mem hx)
-  rw [CFSG.KC.LQT.P.andB_iff, CFSG.KC.LQT.P.blt_iff, CFSG.KC.LQT.P.blt_iff, cmS, cmS, cmS, cmS,
+  rw [CFSG.KC.LQT.P.andB_iff, CFSG.blt_eq_true, CFSG.blt_eq_true, cmS, cmS, cmS, cmS,
     mem_iff, mem_iff] at this
   exact this
 
@@ -190,12 +191,12 @@ theorem qfBase_of (j : ℕ) (hj : j < 64) (ws : List (List ℤ))
     (hn : ∀ w ∈ ws, QdNormChk (m24Cj w)) (h : qfBaseK j ws = true) :
     QdBase (m24E1l.getD j 1) (ws.map m24Cj) := by
   unfold qfBaseK at h
-  rw [forceA_eq, forceA_eq, ← codesE hG, qfCodes_map, qfE_getD] at h
+  rw [CFSG.KC.SmithL6D.forceA_eq, CFSG.KC.SmithL6D.forceA_eq, ← codesE hG, qfCodes_map, qfE_getD] at h
   refine qfBase_sound (qfE_mem j hj) (fun g hg => ?_) h
   obtain ⟨w, hw, rfl⟩ := List.mem_map.1 hg
   exact hn w hw
 
-theorem qdFixData_0 : QdFixData := by
+public theorem qdFixData_0 : QdFixData := by
   have hN := qfNorm_all
   refine ⟨fun g hg => ?_, fun s hs hs1 => ?_, ?_, ?_⟩
   · have hg' : g ∈ [wordQdG1, wordQdG2].map m24Cj := hg
@@ -204,7 +205,7 @@ theorem qdFixData_0 : QdFixData := by
       wordQdS23] hw)
   · have h := qfReach_ok
     unfold qfReachK at h
-    rw [forceA_eq, strictA_eq, strictA_eq, ← codesE hG, ← codeW hG, ← codeW hG] at h
+    rw [CFSG.KC.SmithL6D.forceA_eq, CFSG.KC.SmithL6D.strictA_eq, CFSG.KC.SmithL6D.strictA_eq, ← codesE hG, ← codeW hG, ← codeW hG] at h
     obtain ⟨h0, hr⟩ := qfReach_sound h
     obtain ⟨k, hk, rfl⟩ := List.getElem_of_mem hs
     have hl : m24E1l.length = 64 := by simp [m24E1l, m24Lst]
@@ -237,8 +238,5 @@ end CertificateChecks.Batch24846
 namespace Certificates
 
 open CertificateChecks
-
-public theorem certificate24846 : CFSG.EvenSporadicStandard.M24Std.QdFixData := by
-  exact CertificateChecks.Batch24846.qdFixData_0
 
 end Certificates

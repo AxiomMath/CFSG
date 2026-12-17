@@ -21,9 +21,7 @@ public import Certificates.Certificate120
 public import Certificates.Certificate121
 public import Certificates.Certificate122
 public import Certificates.Certificate2264
-public import Certificates.Certificate2267
 public import Certificates.Certificate8033
-public import Certificates.Certificate8064
 import CFSG.LocalAnalysis.StandardType.GGTableBRank
 import CFSG.LocalAnalysis.StandardType.GGSecFiveKGPosHolds
 import CFSG.LocalAnalysis.StandardType.GGStdPosLocalConj
@@ -121,7 +119,7 @@ theorem ggSecFiveRoute_bstar_eq_of_split
     rw [lieUniversal_rank_eq_bnRank t n 2 f Nat.prime_two hadm hrank]
     omega
   set γ : Fin (ggU t n f).D.rank → ℤ := Pi.single ⟨0, hr⟩ 1
-  have hγ : γ ∈ (ggU t n f).D.roots := single_mem_roots ⟨0, hr⟩
+  have hγ : γ ∈ (ggU t n f).D.roots := AGLEmbeddingD2.Tits.GN516.CardPar.cpSingleMem ⟨0, hr⟩
   set T : Subgroup G := ((ggU t n f).D.rootGroup γ).map ψ'
   have hT2 : IsPGroup 2 T := (isPGroup_of_isParametrization (p := 2) hE.param hγ).map ψ'
   have hT1 : T ≠ ⊥ := by

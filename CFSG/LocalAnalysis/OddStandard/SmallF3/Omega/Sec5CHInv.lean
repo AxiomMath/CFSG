@@ -67,7 +67,7 @@ theorem asc82Fact512H_inv_class_of (hS : Asc82SchurU43) :
     sec5c_cover_iso hS hL (sec5c_oddCoreIn_bot hL ht2 hct)
   have : Finite (OGroup Q) := sec5c_finite_ogroup
   have hΦ := sec5cdPhi_injective hinj
-  have hzL : z ∈ L := sec5c_mem_of_isI4PlusIn hz
+  have hzL : z ∈ L := IsI4PlusIn.mem hz
   obtain ⟨hztt, hzt4⟩ := sec5c_z_model hL hφ hz hzL
   let D : Om6Par Q (sec5cdPhi φ ⟨z, hzL⟩) :=
     Om6Par.mk' hQ hφ.finrank_eq hφ.quadSign_eq hztt hzt4

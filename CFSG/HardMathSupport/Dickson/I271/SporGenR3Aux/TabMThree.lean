@@ -6,6 +6,9 @@ public import CFSG.HardMathSupport.Timmesfeld.SporadicBalance.MonsterThreeBCoset
 public import CFSG.HardMathSupport.Timmesfeld.SporadicBalance.MonsterThreeBSylFact
 public import CFSG.HardMathSupport.Timmesfeld.Tables.Census.Witness
 public import CFSG.LocalAnalysis.AGLEmbedding.Norton.MON5_7.GmatGen
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -58,35 +61,13 @@ theorem tabMThree_mulEquiv_inf (e : G ≃* G') (α k : G) :
   have h : (Subgroup.centralizer ({α} : Set G) ⊓ Subgroup.centralizer ({k} : Set G)).map
       e.toMonoidHom =
       Subgroup.centralizer ({e α} : Set G') ⊓ Subgroup.centralizer ({e k} : Set G') := by
-    rw [Subgroup.map_inf _ _ _ e.injective, map_centralizer_singleton, map_centralizer_singleton]
+    rw [Subgroup.map_inf _ _ _ e.injective, lmap_centralizer, lmap_centralizer]
   exact ⟨(Subgroup.equivMapOfInjective _ e.toMonoidHom e.injective).trans
     (MulEquiv.subgroupCongr h)⟩
 
-theorem tabMThree_mulEquiv_cent (e : G ≃* G') (k : G) :
-    Nonempty (↥(Subgroup.centralizer ({k} : Set G)) ≃* ↥(Subgroup.centralizer ({e k} : Set G'))) :=
-  ⟨(Subgroup.equivMapOfInjective _ e.toMonoidHom e.injective).trans
-    (MulEquiv.subgroupCongr (map_centralizer_singleton e k))⟩
-
-theorem tabMThree_map_center {A B : Type} [Group A] [Group B] (φ : A ≃* B) :
-    (Subgroup.center A).map φ.toMonoidHom = Subgroup.center B := by
-  ext y
-  rw [Subgroup.mem_map]
-  constructor
-  · rintro ⟨x, hx, rfl⟩
-    rw [Subgroup.mem_center_iff] at hx ⊢
-    intro g
-    obtain ⟨a, rfl⟩ := φ.surjective g
-    simpa using congrArg φ (hx a)
-  · intro hy
-    refine ⟨φ.symm y, ?_, by simp⟩
-    rw [Subgroup.mem_center_iff] at hy ⊢
-    intro g
-    apply φ.injective
-    simpa using hy (φ g)
-
 noncomputable def tabMThree_quotCenterEquiv {A B : Type} [Group A] [Group B] (φ : A ≃* B) :
     A ⧸ Subgroup.center A ≃* B ⧸ Subgroup.center B :=
-  QuotientGroup.congr (Subgroup.center A) (Subgroup.center B) φ (tabMThree_map_center φ)
+  QuotientGroup.congr (Subgroup.center A) (Subgroup.center B) φ (map_center_equiv φ)
 
 theorem CentThreeA.of_equiv (e : G ≃* G') (h : CentThreeA G') : CentThreeA G := by
   intro k α hk hα2 hαc hα hH
@@ -95,9 +76,9 @@ theorem CentThreeA.of_equiv (e : G ≃* G') (h : CentThreeA G') : CentThreeA G :
   obtain ⟨φ⟩ := tabMThree_mulEquiv_cent e k
   obtain ⟨hq, ⟨f'⟩⟩ := h (e k) (e α) (by rw [MulEquiv.orderOf_eq]; exact hk)
     (by rw [MulEquiv.orderOf_eq]; exact hα2)
-    (by rw [natCard_centralizer_mulEquiv]; exact hαc)
+    (by rw [card_centralizer_equiv]; exact hαc)
     (by simpa using congrArg e hα) ⟨g.symm.trans f⟩
-  exact ⟨isQuasisimple_of_mulEquiv' φ.symm hq, ⟨(tabMThree_quotCenterEquiv φ).trans f'⟩⟩
+  exact ⟨RankThreeCoreUniqueness.Helpers.quasisimple_of_mulEquiv φ.symm hq, ⟨(tabMThree_quotCenterEquiv φ).trans f'⟩⟩
 
 theorem CentThreeC.of_equiv (e : G ≃* G') (h : CentThreeC G') : CentThreeC G := by
   intro k α hk hα2 hαc hα hH
@@ -105,9 +86,9 @@ theorem CentThreeC.of_equiv (e : G ≃* G') (h : CentThreeC G') : CentThreeC G :
   obtain ⟨g⟩ := tabMThree_mulEquiv_inf e α k
   have h1 := h (e k) (e α) (by rw [MulEquiv.orderOf_eq]; exact hk)
     (by rw [MulEquiv.orderOf_eq]; exact hα2)
-    (by rw [natCard_centralizer_mulEquiv]; exact hαc)
+    (by rw [card_centralizer_equiv]; exact hαc)
     (by simpa using congrArg e hα) ⟨g.symm.trans f⟩
-  rwa [natCard_centralizer_mulEquiv] at h1
+  rwa [card_centralizer_equiv] at h1
 
 end Transport
 

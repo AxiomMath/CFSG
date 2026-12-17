@@ -2,6 +2,7 @@ module
 
 public import CFSG.HardMathSupport.Timmesfeld.CrossChar.SmallQThreeE6FourRigid
 public import CFSG.LieType.SeitzGeneration.ExcWideThree.DiagLift
+import CFSG.Shared.HardMathSupport.Timmesfeld.CrossChar.SmallQThreeE6FourRigid
 
 public section
 
@@ -22,66 +23,6 @@ set_option linter.unusedSectionVars false
 section Sc
 
 
-theorem twl_foldl_reflectWeight_w0 (l : Fin Tag.E6.rank) :
-    e6W0FourWord.foldl (fun ν j => reflectWeight j ν) (Pi.single l 1) =
-      -(Pi.single (e6RhoFour l) 1 : Fin Tag.E6.rank → ℤ) := by
-  fin_cases l <;> decide +kernel
-
-theorem twl_foldr_e6StarS_w0 {k : Type} [Field k] (v : Fin Tag.E6.rank → kˣ) :
-    e6W0FourWord.foldr e6StarS v = fun l => (v (e6RhoFour l))⁻¹ := by
-  funext l
-  have h1 : e6WtEval (e6W0FourWord.foldr e6StarS v) (Pi.single l 1) =
-      e6W0FourWord.foldr e6StarS v l := by
-    simp [e6WtEval, Pi.single_apply]
-  rw [← h1, e6WtEval_foldr, twl_foldl_reflectWeight_w0]
-  simp [e6WtEval, Pi.single_apply, zpow_neg]
-
-theorem twl_sigma_minTorus {k : Type} [Field k] (θ : k →+* k) (u : Fin Tag.E6.rank → kˣ) :
-    TwistedE6.sigma k θ (minTorus e6Data_valid k u) =
-      minTorus e6Data_valid k (fun l => Units.map θ.toMonoidHom (u (e6RhoFour l))) := by
-  induction u using CFSG.LieType.Chevalley.ExceptionalCover.torusVec_induction with
-  | h1 =>
-    have e : (fun l => Units.map θ.toMonoidHom ((1 : Fin Tag.E6.rank → kˣ) (e6RhoFour l))) = 1 := by
-      funext l
-      simp
-    rw [map_one, map_one, e, map_one]
-  | hmul t t' ht ht' =>
-    have e : (fun l => Units.map θ.toMonoidHom ((t * t') (e6RhoFour l))) =
-        (fun l => Units.map θ.toMonoidHom (t (e6RhoFour l))) *
-          fun l => Units.map θ.toMonoidHom (t' (e6RhoFour l)) := by
-      funext l
-      simp
-    rw [map_mul, map_mul, ht, ht', e, map_mul]
-  | hsingle a s =>
-    have e : (fun l => Units.map θ.toMonoidHom
-        ((Pi.mulSingle a s : Fin Tag.E6.rank → kˣ) (e6RhoFour l))) =
-        Pi.mulSingle (e6RhoFour a) (Units.map θ.toMonoidHom s) := by
-      funext l
-      by_cases hl : l = e6RhoFour a
-      · subst hl
-        simp [e6RhoFour_apply_apply]
-      · have : e6RhoFour l ≠ a := fun h => hl (by rw [← h, e6RhoFour_apply_apply])
-        simp [Pi.mulSingle_eq_of_ne hl, Pi.mulSingle_eq_of_ne this]
-    rw [e, minTorus_mulSingle, minTorus_mulSingle, TwistedE6.sigma_hm]
-    rfl
-
-theorem twl_sigma_minBC {k k' : Type} [Field k] [Field k'] (ι : k →+* k') (θ : k →+* k)
-    (θ' : k' →+* k') (h : θ'.comp ι = ι.comp θ) (g : e6Data_valid.minGroup k) :
-    TwistedE6.sigma k' θ' (minBC e6Data_valid ι g) =
-      minBC e6Data_valid ι (TwistedE6.sigma k θ g) := by
-  have hh : (TwistedE6.sigma k' θ').comp (minBC e6Data_valid ι) =
-      (minBC e6Data_valid ι).comp (TwistedE6.sigma k θ) := by
-    refine MonoidHom.eq_of_eqOn_dense (closure_xm_simple_eq_top e6Data_valid k) ?_
-    rintro _ ⟨i, c, rfl | rfl⟩
-    · simp only [MonoidHom.comp_apply]
-      rw [minBC_xm_single, TwistedE6.sigma_xm_single, TwistedE6.sigma_xm_single, minBC_xm_single]
-      exact congrArg _ (RingHom.congr_fun h c)
-    · simp only [MonoidHom.comp_apply]
-      rw [minBC_xm_neg_single, TwistedE6.sigma_xm_neg_single, TwistedE6.sigma_xm_neg_single,
-        minBC_xm_neg_single]
-      exact congrArg _ (RingHom.congr_fun h c)
-  exact DFunLike.congr_fun hh g
-
 theorem twl_center_inv {k : Type} [Field k] {u : Fin Tag.E6.rank → kˣ}
     (hz : minTorus e6Data_valid k u ∈ Subgroup.center (e6Data_valid.minGroup k)) :
     ∀ l, u (e6RhoFour l) = (u l)⁻¹ := by
@@ -90,7 +31,7 @@ theorem twl_center_inv {k : Type} [Field k] {u : Fin Tag.E6.rank → kˣ}
       minTorus e6Data_valid k u := by
     rw [hc]
     group
-  rw [nWord_conj_minTorus, twl_foldr_e6StarS_w0] at h1
+  rw [nWord_conj_minTorus, SmallQ3.foldr_e6StarS_w0] at h1
   intro l
   have h2 := congrFun (minTorus_injective e6Data_valid k h1) (e6RhoFour l)
   simp only [e6RhoFour_apply_apply] at h2
@@ -180,18 +121,6 @@ theorem tw_fixed_lift_class_trivial {k : Type} [Field k] [Finite k] (θ : k →+
   rw [hFb, hT0, twl_sigma_minTorus, hn1, nWord_conj_minTorus] at h3
   exact minTorus_injective e6Data_valid k h3
 
-theorem twl_e6StarS_map {k k' : Type} [Field k] [Field k'] (ψ : k →+* k')
-    (j : Fin Tag.E6.rank) (v : Fin Tag.E6.rank → kˣ) :
-    e6StarS j (fun l => Units.map ψ.toMonoidHom (v l)) =
-      fun l => Units.map ψ.toMonoidHom (e6StarS j v l) := by
-  funext l
-  simp only [e6StarS, Pi.mul_apply, map_mul]
-  congr 1
-  by_cases hl : l = j
-  · subst hl
-    simp
-  · simp [Pi.mulSingle_eq_of_ne hl]
-
 theorem twl_foldr_e6StarS_map {k k' : Type} [Field k] [Field k'] (ψ : k →+* k')
     (ω : List (Fin Tag.E6.rank)) (v : Fin Tag.E6.rank → kˣ) :
     ω.foldr e6StarS (fun l => Units.map ψ.toMonoidHom (v l)) =
@@ -212,7 +141,7 @@ theorem tw_exists_sigma_fixed_lift {p f : ℕ} (hp : p.Prime) (hf : 1 ≤ f)
     have : Fintype K := Fintype.ofFinite K
     have h := FiniteField.pow_card c
     rw [← Nat.card_eq_fintype_card, hK] at h
-    simp only [RingEquiv.toRingHom_eq_coe, RingEquiv.coe_toRingHom, hσ]
+    simp only [RingEquiv.toRingHom_eq_coe, RingHom.coe_coe, hσ]
     rw [← pow_mul, ← sq]
     exact h
   have hk4 : 4 ≤ Nat.card K := by
@@ -273,7 +202,7 @@ theorem tw_class_trivial_of_mem {p f : ℕ} (hp : p.Prime) (hf : 1 ≤ f)
     simp only [RingHom.comp_apply, Subfield.coe_subtype, hφq, hFr, map_pow]
   have hφι : φ.comp ι₃ = ι₃.comp σ.toRingHom := by
     ext c
-    simp only [RingHom.comp_apply, hφq, RingEquiv.toRingHom_eq_coe, RingEquiv.coe_toRingHom, hσ,
+    simp only [RingHom.comp_apply, hφq, RingEquiv.toRingHom_eq_coe, RingHom.coe_coe, hσ,
       map_pow]
   have hbcinj : Function.Injective (baseChangeGL (τ := Tag.E6) K₃.subtype) :=
     baseChangeGL_injective K₃.subtype
@@ -296,17 +225,17 @@ theorem tw_class_trivial_of_mem {p f : ℕ} (hp : p.Prime) (hf : 1 ≤ f)
   obtain ⟨s, hsσ, hsπ⟩ := tw_exists_sigma_fixed_lift hp hf hK σ hσ hy
   set x := minBC e6Data_valid ι₃ s with hxdef
   have hxF : TwistedE6.sigma K₃ φ x = x := by
-    rw [hxdef, twl_sigma_minBC ι₃ σ.toRingHom φ hφι, hsσ]
+    rw [hxdef, SmallQ3.sigma_minBC ι₃ σ.toRingHom φ hφι, hsσ]
   have hxπ : ((e6Isogeny K₃ x : adjointGroup Tag.E6 K₃) : ModGL Tag.E6 K₃) =
       baseChangeGL ι₃ y := by
     rw [hxdef, e6Isogeny_minBC, hsπ]
   have hπ : ((e6Isogeny K₃ x : adjointGroup Tag.E6 K₃) : ModGL Tag.E6 K₃) =
       g3 * rootDiagUnit Tag.E6 (e6RootParams u₃) * g3⁻¹ := by
     apply hbcinj
-    rw [hxπ, hbcι, hyu, map_mul, map_mul, map_inv, hg3, baseChangeGL_rootDiagUnit]
+    rw [hxπ, hbcι, hyu, map_mul, map_mul, map_inv, hg3, SeitzReduction.F4Pilot.baseChangeGL_rootDiagUnit_eq_map]
     have hd : (fun i => Units.map K₃.subtype.toMonoidHom (e6RootParams u₃ i)) =
         e6RootParams u := by
-      rw [← e6RootParams_map']
+      rw [← SmallQ3.e6RootParams_map]
       congr 1
       funext l
       exact hu₃ l

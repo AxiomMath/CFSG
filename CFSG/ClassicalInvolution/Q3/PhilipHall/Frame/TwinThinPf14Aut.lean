@@ -66,17 +66,6 @@ theorem model117_at {n : ℕ} (hn5 : 5 ≤ n) (hn8 : n ≠ 8) (hA : AdjInv n)
   rw [hβe, MulAut.mul_apply, MulAut.conjNormal_apply, MulAut.conjNormal_apply]
   group
 
-theorem natCard_map_subgroupOf' {n : ℕ} (hn : 5 ≤ n) (σ : ↥(Hn n) →* ↥(Hn n))
-    (hσ : Function.Injective σ) (β : Finset (Fin n)) (hβ : β.card = 4) (c : Bool) :
-    Nat.card ↥(((memBar β hβ c).subgroupOf (Hn n)).map σ) = 8 := by
-  rw [Subgroup.card_map_of_injective hσ, ← natCard_memBar hn β hβ c]
-  exact Nat.card_congr (Subgroup.subgroupOfEquivOfLe (memBar_le_Hn β hβ c)).toEquiv
-
-theorem natCard_subgroupOf_memBar' {n : ℕ} (hn : 5 ≤ n) (β : Finset (Fin n)) (hβ : β.card = 4)
-    (c : Bool) : Nat.card ↥((memBar β hβ c).subgroupOf (Hn n)) = 8 := by
-  rw [← natCard_memBar hn β hβ c]
-  exact Nat.card_congr (Subgroup.subgroupOfEquivOfLe (memBar_le_Hn β hβ c)).toEquiv
-
 theorem aeAut_of_adjInv {n : ℕ} (hn5 : 5 ≤ n) (hn8 : n ≠ 8) (hA : AdjInv n) : AEAut n := by
   intro H hH σ hσ hperm
   subst hH
@@ -89,8 +78,8 @@ theorem aeAut_of_adjInv {n : ℕ} (hn5 : 5 ≤ n) (hn8 : n ≠ 8) (hA : AdjInv n
       rintro _ ⟨y, hy, rfl⟩
       exact Subgroup.mem_subgroupOf.mpr (hm y (Subgroup.mem_subgroupOf.mp hy))
     refine Subgroup.eq_of_le_of_card_ge hle ?_
-    have e1 := natCard_subgroupOf_memBar' hn5 β' hβ' c'
-    have e2 := natCard_map_subgroupOf' hn5 σ hσ.1 α h b
+    have e1 := natCard_subgroupOf_memBar hn5 β' hβ' c'
+    have e2 := natCard_map_subgroupOf hn5 σ hσ.1 α h b
     exact (e1.trans e2.symm).le)
   obtain ⟨w, rfl⟩ := QuotientGroup.mk'_surjective (piSub n) x
   exact ⟨w, hx⟩

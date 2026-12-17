@@ -13,6 +13,9 @@ public import CFSG.RankThree.PartTwo.Sec21.Hering233iSL2
 public import CFSG.Quasithin.SteinbergBNQTFEPlaneActorsCore
 public import CFSG.Adapters.StatedClassicalSmallOrders
 public import CFSG.CharacterTheory.Semidihedral.OddFieldSL2
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
+import CFSG.Shared.LocalAnalysis.SectionRank.SQT_2
 
 public section
 
@@ -69,10 +72,10 @@ private theorem exists_unique_involution_sl2_odd {H F : Type} [Group H] [Field F
             (e.apply_symm_apply (-1)).symm
         _ = e 1 := by rw [hz]
         _ = 1 := map_one e
-    exact CFSG.PSL2Table.neg_one_ne_one_SL h2 h1
+    exact neg_one_ne_one_sl2 h2 h1
   refine ⟨z, hz2, hz1, fun x hx => ?_⟩
   have hx' : e x * e x = 1 := by rw [← map_mul, hx, map_one]
-  rcases CFSG.RankThree.PartTwo.Sec21.Hering233i.sl2_eq_one_or_neg_one_of_mul_self
+  rcases sl2_eq_one_or_neg_one_of_mul_self
     h2 hx' with h | h
   · exact Or.inl (e.injective (by rw [h, map_one]))
   · exact Or.inr (e.injective (by rw [h, (e.apply_symm_apply (-1)).symm]))
@@ -308,7 +311,7 @@ theorem false_of_isExt_q8d8_alt_five_surjective {H S : Type} [Group H] [Finite H
   obtain ⟨eA⟩ := hValt'
   have hQcard : Nat.card (H ⧸ V) = 60 := by
     rw [Nat.card_congr eA.toEquiv,
-      CFSG.Quasithin.H13.L827X.SL2Orb.card_alternatingGroup_fin_five]
+      card_alternatingGroup_fin_five]
   have hHcard : Nat.card H = 1920 := by
     rw [Subgroup.card_eq_card_quotient_mul_card_subgroup V, hQcard, hVcard]
   have h16 : 16 ≤ 2 ^ m := by

@@ -10,6 +10,8 @@ public import CFSG.LocalAnalysis.StandardType.GGUSixTwoElemAbelianAux
 public import CFSG.LocalAnalysis.RankThreeEvenClassification.ComponentCore
 public import CFSG.RankThree.PartOne.KC.UnitaryCrossPrimeOrbits
 public import CFSG.RankThree.PartOne.KF.UnitaryModel
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
 
 public section
 
@@ -20,52 +22,10 @@ open scoped commutatorElement
 
 variable {K : Type} [Field K]
 
-theorem eq_one_of_det_eq_one_of_pow_three_eq_scalar [Finite K] (hK : Nat.card K = 4)
-    {s : Matrix (Fin 6) (Fin 6) K} (hs : s.det = 1) {c : K}
-    (h : s ^ 3 = Matrix.scalar (Fin 6) c) : c = 1 := by
-  classical
-  let e : K ≃+* CFSG.Fischer.F4 := ringEquivF4 hK
-  have hdet : (s.map (e : K →+* CFSG.Fischer.F4)).det = 1 := by
-    have h1 := RingHom.map_det (e : K →+* CFSG.Fischer.F4) s
-    rw [hs, map_one] at h1
-    exact h1.symm
-  have hpow : (s.map (e : K →+* CFSG.Fischer.F4)) ^ 3 = Matrix.scalar (Fin 6) (e c) := by
-    rw [← Matrix.map_pow (f := (e : K →+* CFSG.Fischer.F4)) (a := 3), h, Matrix.scalar_apply,
-      Matrix.scalar_apply, Matrix.diagonal_map (f := (e : K →+* CFSG.Fischer.F4)) (map_zero e)]
-    rfl
-  exact e.injective (by
-    rw [CFSG.GGQ2Prime.eq_one_of_det_eq_one_of_pow_three_eq_scalar hdet hpow, map_one])
-
 section F4Transport
 
 open CFSG.Fischer
 open CFSG.RankThree.PartOne.KFU (torusSU diagU diagU_val mem_torusSU_iff isDiag_diagU)
-
-theorem isIsom_iff_map_sq_transpose_mul {A : Matrix (Fin 6) (Fin 6) F4} :
-    IsIsom A ↔ (A.map (· ^ 2))ᵀ * A = 1 := by
-  let h4 : Nat.card F4 = 4 := by rw [Nat.card_eq_fintype_card, F4.card]
-  let h : CFSG.LocalAnalysis.ComponentInitial.UnitaryFieldData 2 1 F4 := fieldDataFour h4
-  have hbar : ⇑h.bar = fun x : F4 => x ^ 2 := funext (fieldDataFour_bar h4)
-  have hgf : ∀ x y : Fin 6 → F4,
-      CFSG.ClassicalGroups.UnitaryFlag.gramForm h (1 : Matrix (Fin 6) (Fin 6) F4) x y =
-        herm y x := by
-    intro x y
-    rw [CFSG.ClassicalGroups.UnitaryFlag.gramForm_apply, herm_eq]
-    simp only [hbar, Matrix.one_mulVec, dotProduct]
-    exact Finset.sum_congr rfl fun i _ => mul_comm _ _
-  have hiso : IsIsom A ↔ ∀ x y : Fin 6 → F4,
-      CFSG.ClassicalGroups.UnitaryFlag.gramForm h (1 : Matrix (Fin 6) (Fin 6) F4)
-        (A *ᵥ x) (A *ᵥ y) =
-      CFSG.ClassicalGroups.UnitaryFlag.gramForm h (1 : Matrix (Fin 6) (Fin 6) F4) x y := by
-    constructor
-    · intro hA x y
-      rw [hgf, hgf]
-      exact hA y x
-    · intro hA x y
-      have h' := hA y x
-      rwa [hgf, hgf] at h'
-  rw [hiso, CFSG.ClassicalGroups.UnitaryFlag.gramForm_isometry_iff, hbar]
-  simp
 
 theorem map_sq_transpose_mul_self_mul [CharP K 2] {A B : Matrix (Fin 6) (Fin 6) K}
     (hA : (A.map (· ^ 2))ᵀ * A = 1) (hB : (B.map (· ^ 2))ᵀ * B = 1) :
@@ -115,7 +75,7 @@ theorem exists_conj_le_torSU [Finite K] (hK : Nat.card K = 4)
     (hcomm : ∀ a ∈ E, ∀ b ∈ E, a * b = b * a) (h3 : ∀ a ∈ E, a ^ 3 = 1) :
     ∃ g : ↥(LargeEvenSUGroup (Fin 6) K (2 ^ 1)), E.map (MulAut.conj g).toMonoidHom ≤ torSU K := by
   classical
-  have : CharP K 2 := charP_two_of_card_four hK
+  have : CharP K 2 := charP_two_of_card_four_B42 hK
   let SUK : Subgroup (GL (Fin 6) K) := LargeEvenSUGroup (Fin 6) K (2 ^ 1)
   let e : K ≃+* F4 := ringEquivF4 hK
   let hom : ↥SUK →* GL (Fin 6) F4 :=
@@ -136,7 +96,7 @@ theorem exists_conj_le_torSU [Finite K] (hK : Nat.card K = 4)
         Matrix.GeneralLinearGroup.map_det (e : K →+* F4) ((a : ↥SUK) : GL (Fin 6) K)
       rw [h, hdetu, map_one]
     have hisom : IsIsom ((hom a : GL (Fin 6) F4) : Matrix (Fin 6) (Fin 6) F4) := by
-      refine isIsom_iff_map_sq_transpose_mul.mpr ?_
+      refine RankThree.PartOne.isIsom_iff_stated.mpr ?_
       have h := map_sq_transpose_mul_self_map (e := e) huni
       simpa [hom, Matrix.GeneralLinearGroup.val_map_apply] using h
     exact Subgroup.subset_closure ⟨hdet', hisom⟩
@@ -148,7 +108,7 @@ theorem exists_conj_le_torSU [Finite K] (hK : Nat.card K = 4)
     simpa [hom, map_pow] using congrArg hom (h3 a ha)
   obtain ⟨y, hyGU, hyconj⟩ := CFSG.GGQ2Prime.exists_conj_le_torusSU hE'SU hE'comm hE'3
   have hyu : ((y : Matrix (Fin 6) (Fin 6) F4).map (· ^ 2))ᵀ * y = 1 :=
-    isIsom_iff_map_sq_transpose_mul.mp hyGU
+    RankThree.PartOne.isIsom_iff_stated.mp hyGU
   let yK : GL (Fin 6) K := Matrix.GeneralLinearGroup.map (e.symm : F4 →+* K) y
   have hyKu : (((yK : GL (Fin 6) K) : Matrix (Fin 6) (Fin 6) K).map (· ^ 2))ᵀ *
       ((yK : GL (Fin 6) K) : Matrix (Fin 6) (Fin 6) K) = 1 := by
@@ -209,7 +169,7 @@ theorem exists_conj_le_torSU [Finite K] (hK : Nat.card K = 4)
       ((a : ↥SUK) : GL (Fin 6) K) := by
     have hhom : hom a =
         Matrix.GeneralLinearGroup.map (e : K →+* F4) ((a : ↥SUK) : GL (Fin 6) K) := rfl
-    rw [hhom, glMap_symm_glMap]
+    rw [hhom, gl_symm_map_map]
   have hYdiag : (((yK⁻¹ * ((a : ↥SUK) : GL (Fin 6) K) * yK : GL (Fin 6) K)) :
       Matrix (Fin 6) (Fin 6) K).IsDiag := by
     have heq : (yK⁻¹ * ((a : ↥SUK) : GL (Fin 6) K) * yK : GL (Fin 6) K) =
@@ -376,7 +336,7 @@ theorem exists_conj_eq_torU [Finite K] (hK : Nat.card K = 4)
       rw [Subgroup.coe_pow] at h
       simpa [Units.val_pow_eq_pow_val, Matrix.GeneralLinearGroup.coe_scalar] using h.symm
     have hc1 : (c : K) = 1 :=
-      eq_one_of_det_eq_one_of_pow_three_eq_scalar hK hxdet hpow
+      S2MathAs3_1615.ltrl6uni_cube_one hK hxdet hpow
     apply Subtype.ext
     apply Units.ext
     have hmat : (((x : H) : GL (Fin 6) K) : Matrix (Fin 6) (Fin 6) K) ^ 3 = 1 := by

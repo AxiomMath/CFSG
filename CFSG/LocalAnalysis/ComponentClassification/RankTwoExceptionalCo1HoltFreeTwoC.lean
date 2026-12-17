@@ -77,12 +77,12 @@ theorem co1TwoCControl
         rw [MulAut.conj_apply, inv_inv, hku']
         exact hu)
     have hcu : c⁻¹ * u * c = u := by
-      rw [hc u (mem_sup_right (mem_zpowers u)), hku']
+      rw [hc u (Subgroup.mem_sup_right (mem_zpowers u)), hku']
     have hcu' : c⁻¹ * u = u * c⁻¹ := by
       calc c⁻¹ * u = c⁻¹ * u * c * c⁻¹ := by group
         _ = u * c⁻¹ := by rw [hcu]
     have h1 := hEn c⁻¹ (inv_mem hcN) hcu' e he
-    rw [inv_inv, hc e (mem_sup_left (mem_zpowers e))] at h1
+    rw [inv_inv, hc e (Subgroup.mem_sup_left (mem_zpowers e))] at h1
     exact h1
   obtain ⟨T, hT⟩ := hT₀K
   have hmemT : ∀ y : K, y ∈ (T : Subgroup K) ↔ (y : X) ∈ T₀ := by

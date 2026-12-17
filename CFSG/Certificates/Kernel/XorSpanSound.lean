@@ -5,8 +5,12 @@ public import CFSG.Certificates.Kernel.Spor.Loops
 public import CFSG.Certificates.Kernel.Spor.RawOrbEval
 public import Mathlib.Order.WellFounded
 public import Mathlib.Data.List.Sort
-public import Mathlib.Data.Finset.Attr
+public import Aesop.Frontend
+public import Aesop.Frontend.Basic
+public import Mathlib.Init
 public import Mathlib.Tactic.SetLike
+import CFSG.Mathlib.Data.Bool.Basic
+import CFSG.Shared.Mathlib.Algebra.Group.Nat.Defs_2
 
 public section
 
@@ -142,15 +146,6 @@ theorem fld_lt (x o w : Nat) : Nat.land (Nat.shiftRight x o) (2 ^ w - 1) < 2 ^ w
   rw [Nat.and_two_pow_sub_one_eq_mod]
   exact Nat.mod_lt _ (Nat.two_pow_pos w)
 
-theorem bit_eq_one_iff (v p : Nat) : Nat.beq fld(v, p, nat_lit 1) (nat_lit 1) = v.testBit p := by
-  have e : Nat.land (Nat.shiftRight v p) (nat_lit 1) = (v >>> p) % 2 := Nat.and_one_is_mod _
-  rw [e, Nat.testBit, Nat.shiftRight_eq_div_pow]
-  rcases Nat.mod_two_eq_zero_or_one (v / 2 ^ p) with h | h
-  · rw [h, Nat.one_and_eq_mod_two, h]
-    rfl
-  · rw [h, Nat.one_and_eq_mod_two, h]
-    rfl
-
 theorem bit_eq_zero_iff (v p : Nat) :
     Nat.beq fld(v, p, nat_lit 1) (nat_lit 0) = !v.testBit p := by
   have e : Nat.land (Nat.shiftRight v p) (nat_lit 1) = (v >>> p) % 2 := Nat.and_one_is_mod _
@@ -193,7 +188,7 @@ theorem rref_of {d w m dw K : Nat} (h : rrefK d w m dw K = true) : Rref d w m dw
     · rw [show 8 * d = d * 2 ^ 3 by omega]
       exact e
   · have := (hk' k hk0).1
-    rwa [bit_eq_one_iff] at this
+    rwa [Fi22Snd.beq_bit] at this
   · have := ((CFSG.KS.bAnd_iff _ _).1 (hk' k hk0).2).1
     have e : row w m K k >>> (piv dw K k + 1) = 0 := Nat.eq_of_beq_eq_true this
     rw [Nat.shiftRight_eq_div_pow, Nat.div_eq_zero_iff] at e
@@ -302,10 +297,10 @@ theorem red_eq (R : Rref d w m dw K) : ∀ n ≤ d, ∀ v,
     rw [Nat.xor_zero]
   | n + 1, hn, v => by
     change strictN (xorIf w m dw K n v) (red w m dw K n) = _
-    rw [CFSG.KS.Raw.Orb.strictN_eq, red_eq R n (by omega)]
+    rw [KS.QMdlK.strictN_q, red_eq R n (by omega)]
     have hx : xorIf w m dw K n v = v ^^^ (if v.testBit (piv dw K n) then row w m K n else 0) := by
       unfold xorIf
-      rw [CFSG.KS.Raw.Orb.nIf_eq, bit_eq_one_iff]
+      rw [SlpM.chk_nIf, Fi22Snd.beq_bit]
       split
       · rfl
       · rw [Nat.xor_zero]

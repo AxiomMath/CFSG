@@ -5,6 +5,9 @@ public import CFSG.LocalAnalysis.GLTheoremA.CatA.S267BadExcHRModelB
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.S267BadExcFldNF
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.S267BadExcG2
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.S267BadExcToralRank
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.Mathlib.Algebra.Order.Star.Basic
+import CFSG.Shared.Mathlib.GroupTheory.Perm.Cycle.Type_2
 
 public section
 
@@ -35,9 +38,6 @@ theorem exists_orderOf_eq_fixSubfield {K : Type} [Field K] [Finite K] {p : ℕ} 
   refine ⟨Units.map (fixSubfield σ).subtype.toMonoidHom ζ', ?_, ?_⟩
   · rw [orderOf_injective _ (Units.map_injective fun a b h => Subtype.ext h) ζ', hζ']
   · exact (mem_fixSubfield σ).1 (ζ' : fixSubfield σ).2
-
-theorem dvd_sq_sub_one_of_dvd_sub_one {p Q : ℕ} (h : p ∣ Q - 1) : p ∣ Q ^ 2 - 1 :=
-  h.trans (Nat.sub_one_dvd_pow_sub_one Q 2)
 
 variable {Ω : Type} [Group Ω] [Finite Ω] {S B : Subgroup Ω}
 
@@ -96,7 +96,7 @@ theorem card_le_pow_rank_add_two_E78 {τ : Tag} (hτ : τ = .E7 ∨ τ = .E8) {p
     (hpK : p ∣ Nat.card K ^ 2 - 1) (eX : ↥(adjointGroup τ K) ≃* PSimple p S) :
     Nat.card B ≤ p ^ (τ.rank + 2) := by
   have : Finite ↥(adjointGroup τ K) := generated_group_finite τ K
-  have := CFSG.ComponentClassification.CatalogueSchreierLinearTwo.fieldAut_isCyclic K
+  have := fieldAut_isCyclic K
   have hdet : ¬ (p : ℤ) ∣ τ.cartan.det := by
     rcases hτ with rfl | rfl
     · rw [det_cartan_E7]
@@ -153,7 +153,7 @@ theorem concA_badExcCore_E6_of_dvd_sub_one_of_card_eq {p q : ℕ} (hp : p.Prime)
   intro σ hσ hout
   obtain ⟨ζ, hζ, hσζ⟩ := exists_orderOf_eq_fixSubfield hp hσ hpK
   exact modelBGen_hr (Or.inr (Or.inl rfl)) hK2 hp (by omega) hdet hσ hout
-    (dvd_card_fixSubfield_sq_sub_one hp hσ (dvd_sq_sub_one_of_dvd_sub_one hpK)) hζ hσζ
+    (dvd_card_fixSubfield_sq_sub_one hp hσ (dvd_sq_sub_one_of_dvd hpK)) hζ hσζ
     (fun γ hγ => abs_coeff_highNode_le_two hτ hγ) (sum_highRoot_mul_cartan hτ)
     (isQuasisimple_perpLevi_E6 hK2) (i₁ := (3 : Fin Tag.E6.rank)) (by decide)
 

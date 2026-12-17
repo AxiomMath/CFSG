@@ -3,6 +3,11 @@ module
 public import CFSG.GH74.Uniqueness.SU.SU8BCnt
 public import CFSG.GH74.Uniqueness.SU.SU8Glob
 public import CFSG.GH74.Uniqueness.SU.SU8UAbs
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Shared.Mathlib.GroupTheory.Coset.Card
+import CFSG.Shared.Mathlib.Tactic.Group
 
 public section
 
@@ -26,7 +31,7 @@ theorem pow_mul_seven_acts {g₀ : G} (h7 : ∀ a ∈ A, g₀ ^ 7 * a * (g₀ ^ 
     have e : g₀ ^ (7 * (q + 1)) = g₀ ^ 7 * g₀ ^ (7 * q) := by
       rw [Nat.mul_succ, pow_add]
       exact (Commute.pow_pow_self g₀ (7 * q) 7).eq
-    have hA : g₀ ^ (7 * q) * a * (g₀ ^ (7 * q))⁻¹ ∈ A := pow_conj_mem hN _ a ha
+    have hA : g₀ ^ (7 * q) * a * (g₀ ^ (7 * q))⁻¹ ∈ A := LocalAnalysis.WeakClosure81.OddCentral.pow_conj_mem' hN _ a ha
     rw [e]
     calc g₀ ^ 7 * g₀ ^ (7 * q) * a * (g₀ ^ 7 * g₀ ^ (7 * q))⁻¹
         = g₀ ^ 7 * (g₀ ^ (7 * q) * a * (g₀ ^ (7 * q))⁻¹) * (g₀ ^ 7)⁻¹ := by group
@@ -43,7 +48,7 @@ theorem triv_mod {g₀ : G} (hg₀N : g₀ ∈ normalizer (A : Set G))
   obtain ⟨j, hj⟩ := hj
   have hN' : ∀ a ∈ A, g₀ * a * g₀⁻¹ ∈ A := fun a ha =>
     (Subgroup.mem_normalizer_iff.mp hg₀N a).mp ha
-  have hgA : ∀ (i : ℕ), ∀ b ∈ A, g₀ ^ i * b * (g₀ ^ i)⁻¹ ∈ A := pow_conj_mem hN'
+  have hgA : ∀ (i : ℕ), ∀ b ∈ A, g₀ ^ i * b * (g₀ ^ i)⁻¹ ∈ A := LocalAnalysis.WeakClosure81.OddCentral.pow_conj_mem' hN'
   have key : ∀ r : ℕ, ∀ a ∈ A,
       m ^ r * a * (m ^ r)⁻¹ * (g₀ ^ (j * r) * a * (g₀ ^ (j * r))⁻¹)⁻¹ ∈ V₀ := by
     intro r
@@ -176,7 +181,7 @@ theorem final_false (cb : CaseB L A V₀ z)
       Nat.card_congr (Subgroup.subgroupOfEquivOfLe cb.V₀_le).toEquiv
     omega
   have hkcard : 8 ≤ Nat.card φ.ker := by
-    have h1 := UAbs.card_eq_range_mul_ker φ
+    have h1 := card_eq_range_mul_ker φ
     have h2 : Nat.card ↥A = 16 := hA16
     have hrpos : 0 < Nat.card φ.range := Nat.card_pos
     have hkpos : 0 < Nat.card φ.ker := Nat.card_pos
@@ -211,7 +216,7 @@ theorem final_false (cb : CaseB L A V₀ z)
     intro c hc
     rw [hmact c (cb.V₀_le hc), cb.act_C m hm c hc]; exact hc
   have hgk : (x⁻¹ * t * x) ^ (2 ^ k) = 1 := by
-    rw [pow_conj_eq, htk]; group
+    rw [conj_pow_inv, htk]; group
   have hgj : ∃ j : ℕ, ∀ a ∈ A, (x⁻¹ * t * x) * a * (x⁻¹ * t * x)⁻¹ *
       (g₀ ^ j * a * (g₀ ^ j)⁻¹)⁻¹ ∈ V₀ := ⟨j, fun a ha => by rw [hmact a ha]; exact hj a ha⟩
   have hgtriv := triv_mod hg₀N h7 hfpf hgV hgj k hgk hAV

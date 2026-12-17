@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.Mason73.Powers
 import Mathlib.Tactic.LinearCombination
+import CFSG.Mathlib.Data.ZMod.Defs
 
 public section
 
@@ -10,14 +11,6 @@ namespace CFSG.LocalAnalysis.Mason73
 open CFSG.CGT.Stroth77.L4Sylow CFSG.GH74.GLS.Stage1.Thm3.Sec8 Equiv Subgroup
 
 variable {n : ℕ}
-
-theorem four_ne_zero_zmod (hn : 3 ≤ n) : (4 : ZMod (2 ^ n)) ≠ 0 := by
-  rw [show (4 : ZMod (2 ^ n)) = ((4 : ℕ) : ZMod (2 ^ n)) by norm_num, Ne,
-    ZMod.natCast_eq_zero_iff]
-  intro h
-  have h1 := Nat.le_of_dvd (by norm_num) h
-  have h2 : 2 ^ 3 ≤ 2 ^ n := Nat.pow_le_pow_right (by norm_num) hn
-  omega
 
 theorem card_centralizer_le_of_mul_self_not_mem_A (hn : 3 ≤ n) {ν : L4Model n}
     (h2 : ν * ν = 1) (hA : ν ∉ A n) : Nat.card (centralizer {ν}) ≤ 2 ^ (2 * n) := by

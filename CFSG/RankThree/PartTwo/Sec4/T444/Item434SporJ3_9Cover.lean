@@ -4,6 +4,8 @@ public import CFSG.RankThree.PartTwo.Sec4.T444.Item434SporProof
 public import CFSG.RankThree.PartTwo.Sec4.T444.Item434SporJ3_9CoverLocal
 public import CFSG.RankThree.PartTwo.Sec4.Census.CoverCenterThreeRestJ3
 public import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.J3OuterInvClosed
+import CFSG.Mathlib.GroupTheory.GroupAction.Iwasawa
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 
@@ -34,9 +36,9 @@ theorem item434Spor_J3_9Cover :
     rw [← Nat.card_congr b.toEquiv]
     exact CFSG.Sporadic.J3.card_J3
   have hcen : Subgroup.center (Spor .J3) = ⊥ :=
-    Item434Spor.center_eq_bot_of_simple (by rw [hcard]; norm_num)
+    EvenSporadicStandard.HSStd.Zassenhaus.ONan.center_eq_bot_of_isSimpleGroup_of_not_prime_card (by rw [hcard]; norm_num)
   have hout3 : ¬ 3 ∣ Nat.card (Outer (Spor .J3)) :=
-    Item434Spor.not_three_dvd_card_outer_of_le_two hOut
+    not_three_dvd_card_outer_of_le_two hOut
   have hZ3 : Nat.card (Subgroup.center (layer G)) = 3 := by
     have hdvd : Nat.card (Subgroup.center (layer G)) ∣ 3 :=
       CFSG.RankThree.PartTwo.Sec4.Census.CoverCenterThreeRest.card_center_dvd_three_of_J3
@@ -51,16 +53,16 @@ theorem item434Spor_J3_9Cover :
     rw [h9'] at h1
     omega
   have h9' : Nat.card (A.map (quotConj e₀)) = 9 := by
-    rw [Item434Spor.card_map_quotConj hc e₀]
+    rw [Item434Cover.card_map_quotConj_eq hc e₀]
     exact h9
   set P := (A.map (quotConj e₀)).comap (MulAut.conj : Spor .J3 →* MulAut (Spor .J3)) with hP
   have hPmap : P.map MulAut.conj = A.map (quotConj e₀) :=
     Item434Kit.map_comap_conj_eq hc e₀ hout3
-  have hinj := Item434Kit.conj_injective_of_center_eq_bot hcen
+  have hinj := conj_injective_of_center_bot hcen
   have hP9 : Nat.card P = 9 := by
     rw [← Subgroup.card_map_of_injective hinj, hPmap, h9']
   have hPe : CFSG.Assembly.IsElemAbelian 3 P :=
-    Item434Kit.isElemAbelian_of_map_injective hinj
+    HardMathSupport.Dickson.I271.isElemAbelian_of_map_injective' hinj
       (hPmap ▸ Item434Kit.isElemAbelian_map_quotConj hc e₀)
   have hOuter : ∀ α : MulAut (Spor .J3), α ^ 2 = 1 →
       α ∉ (MulAut.conj : Spor .J3 →* MulAut (Spor .J3)).range →

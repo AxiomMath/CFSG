@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.T173AUniDefs
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.PFAppendixIII.Basic
+import CFSG.Mathlib.Data.Matrix.Mul
 
 public section
 
@@ -14,22 +15,6 @@ open scoped MatrixGroups commutatorElement
 variable {p n d : ℕ} {F : Type} [Field F] [Finite F]
 
 private def uniForm (n : ℕ) (u v : Fin d → F) : F := ∑ i, u i ^ (2 ^ n) * v i
-
-private theorem charP_two_of_uniArith (h : UniArith p n d F) : CharP F 2 := by
-  have : Fintype F := Fintype.ofFinite F
-  have hn : 1 ≤ n := h.2.2.2.2.1
-  have hcard : Nat.card F = (2 ^ n) ^ 2 := h.2.2.2.1
-  have hring : ringChar F = 2 := by
-    rw [FiniteField.even_card_iff_char_two, ← Nat.card_eq_fintype_card, hcard]
-    have h2 : (2 ^ n) ^ 2 = 2 ^ (2 * n) := by rw [← pow_mul]; ring_nf
-    rw [h2]
-    have hdvd : 2 ∣ 2 ^ (2 * n) := by
-      obtain ⟨k, hk⟩ := Nat.exists_eq_succ_of_ne_zero (show 2 * n ≠ 0 from
-        Nat.mul_ne_zero (by norm_num) (Nat.pos_iff_ne_zero.mp hn))
-      exact ⟨2 ^ k, by rw [hk, pow_succ, mul_comm]⟩
-    exact Nat.dvd_iff_mod_eq_zero.mp hdvd
-  rw [← hring]
-  exact ringChar.charP F
 
 private def unitaryPreservers (n d : ℕ) (F : Type) [Field F] : Subgroup (GL (Fin d) F) where
   carrier := {A | ∀ u v : Fin d → F,
@@ -62,12 +47,6 @@ private def unitaryPreservers (n d : ℕ) (F : Type) [Field F] : Subgroup (GL (F
         rw [Matrix.mulVec_mulVec, ← Units.val_mul, mul_inv_cancel, Units.val_one,
           Matrix.one_mulVec]] at h
     exact h.symm
-
-omit [Finite F] in
-private lemma vecMul_eq_transpose_mulVec (M : Matrix (Fin d) (Fin d) F) (y : Fin d → F) :
-    y ᵥ* M = Mᵀ *ᵥ y := by
-  conv_lhs => rw [← Matrix.transpose_transpose M]
-  rw [Matrix.vecMul_transpose]
 
 omit [Finite F] in
 private theorem uniForm_eq_dotProduct [ExpChar F 2] (u v : Fin d → F) :
@@ -324,7 +303,7 @@ theorem uni_repeated_weight {p n d : ℕ} {F : Type} [Field F] [Finite F] (h : U
       (a : Matrix (Fin d) (Fin d) F) i i = (a : Matrix (Fin d) (Fin d) F) j j := by
   by_contra hcon
   push Not at hcon
-  have : CharP F 2 := charP_two_of_uniArith h
+  have : CharP F 2 := uniArith_charP_two h
   obtain ⟨hASU, _hAb, hdiag, hframe⟩ := hfr
   obtain ⟨T, hT2, hTN, hTc⟩ := hhb
   let Tψ : Subgroup (UniPSU n d F) := T.map ψ.toMonoidHom

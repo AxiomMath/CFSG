@@ -8,6 +8,11 @@ import CFSG.LocalAnalysis.QuasithinUnique.CatalogBridge
 import CFSG.StronglyEmbedded.BenderNormalSeries
 import CFSG.Adapters.Involutions
 import CFSG.LinearAlgebra.LinearGroups.CyclicSylowIndexTwo
+import CFSG.Mathlib.GroupTheory.Coset.Defs
+import CFSG.Mathlib.GroupTheory.GroupAction.Quotient
+import CFSG.Mathlib.GroupTheory.IsSubnormal
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -37,28 +42,6 @@ open CFSG.Open
 section Simple
 
 variable {G : Type*} [Group G]
-
-theorem pPrimeCore_two_eq_bot_of_simple [Finite G] [IsSimpleGroup G] {z : G}
-    (hz : orderOf z = 2) : CFSG.pPrimeCore 2 G = ⊥ := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have : (CFSG.pPrimeCore 2 G).Normal := CFSG.pPrimeCore_normal
-  rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal (CFSG.pPrimeCore 2 G) with h | h
-  · exact h
-  · exfalso
-    have hcop := CFSG.pPrimeCore_coprime_card (p := 2) (G := G)
-    rw [h, Subgroup.card_top] at hcop
-    have h2 : 2 ∣ Nat.card G := hz ▸ orderOf_dvd_natCard z
-    rw [Nat.Coprime, Nat.gcd_eq_left h2] at hcop
-    exact absurd hcop (by norm_num)
-
-theorem center_eq_bot_of_simple [IsSimpleGroup G] (hnonab : ∃ a b : G, a * b ≠ b * a) :
-    Subgroup.center G = ⊥ := by
-  rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal (Subgroup.center G) with h | h
-  · exact h
-  · exfalso
-    obtain ⟨a, b, hab⟩ := hnonab
-    have hb : b ∈ Subgroup.center G := h ▸ Subgroup.mem_top b
-    exact hab (Subgroup.mem_center_iff.mp hb a)
 
 theorem faithfulSMul_quotient_of_simple [IsSimpleGroup G] {K : Subgroup G} (hK : K ≠ ⊤) :
     FaithfulSMul G (G ⧸ K) := by
@@ -98,12 +81,12 @@ theorem unique_fixed_of_le [Finite G] {N K : Subgroup G} (hNK : N ≤ K) {z : G}
   intro q
   induction q using QuotientGroup.induction_on with
   | H g =>
-    rw [smul_mk_eq_iff, mk_eq_mk_one_iff]
+    rw [smul_mk_eq_iff, mk_eq_base_iff]
     constructor
     · intro hx
       let x : K := ⟨g⁻¹ * z * g, hx⟩
       have hxord : orderOf x = 2 := by
-        rw [Subgroup.orderOf_mk, orderOf_inv_mul_mul, hz]
+        rw [Subgroup.orderOf_mk, orderOf_conj_inv, hz]
       have hP : IsPGroup 2 (Subgroup.zpowers x) :=
         IsPGroup.of_card (n := 1) (by rw [Nat.card_zpowers, hxord, pow_one])
       have hndvd : ¬ 2 ∣ Nat.card (K ⧸ N.subgroupOf K) :=
@@ -119,7 +102,7 @@ theorem unique_fixed_of_le [Finite G] {N K : Subgroup G} (hNK : N ≤ K) {z : G}
           have h' := Subgroup.mem_subgroupOf.mp hk
           simpa [x, mul_assoc] using h'
         have hgk := (hfix ((g * k : G) : G ⧸ N)).mp ((smul_mk_eq_iff z (g * k)).mpr hk')
-        rw [mk_eq_mk_one_iff] at hgk
+        rw [mk_eq_base_iff] at hgk
         simpa using K.mul_mem (hNK hgk) (K.inv_mem k.2)
     · intro hg
       exact K.mul_mem (K.mul_mem (K.inv_mem hg) (hNK hzN)) hg
@@ -130,18 +113,11 @@ section Catalog
 
 variable {G : Type} [Group G]
 
-theorem fusionIsBenderGroup_of_mulEquiv {X Y : Type*} [Group X] [Group Y] (e : X ≃* Y)
-    (h : fusionIsBenderGroup X) : fusionIsBenderGroup Y := by
-  rcases h with ⟨f, hf, ⟨e'⟩⟩ | ⟨f, hf, ⟨e'⟩⟩ | ⟨a, ha, ⟨e'⟩⟩
-  · exact Or.inl ⟨f, hf, ⟨e.symm.trans e'⟩⟩
-  · exact Or.inr (Or.inl ⟨f, hf, ⟨e.symm.trans e'⟩⟩)
-  · exact Or.inr (Or.inr ⟨a, ha, ⟨e.symm.trans e'⟩⟩)
-
 theorem inCatalog_of_isStronglyEmbedded [Finite G] [IsSimpleGroup G]
     (hnonab : ∃ a b : G, a * b ≠ b * a) {M : Subgroup G} (hM : CFSG.IsStronglyEmbedded M)
     {z : G} (hz : orderOf z = 2) {S : Sylow 2 G} (hzS : z ∈ (S : Subgroup G)) :
     CFSG.Assembly.InCatalog G := by
-  have hcenter := center_eq_bot_of_simple hnonab
+  have hcenter := GorensteinWalter.Helpers.center_eq_bot_of_noncommutative hnonab
   have h2 : 2 ∣ Nat.card G := hz ▸ orderOf_dvd_natCard z
   rcases bender_strongly_embedded_normal_series G M hM with hlow |
     ⟨M', N', hM', hN', hMN, -, hodd, hidx, hB⟩
@@ -194,7 +170,7 @@ theorem inCatalog_of_isStronglyEmbedded [Finite G] [IsSimpleGroup G]
       (QuotientGroup.quotientMulEquivOfEq (Subgroup.bot_subgroupOf ⊤)).trans
         (QuotientGroup.quotientBot.trans Subgroup.topEquiv)
     exact CFSG.QuasithinUnique.inCatalog_of_fusionIsBenderGroup hnonab
-      (fusionIsBenderGroup_of_mulEquiv e hB)
+      (QuasithinUnique.RankOneRecog.fusionIsBenderGroup_of_mulEquiv e hB)
 
 theorem false_of_mulEquiv_perm [Finite G] [IsSimpleGroup G] (hnonab : ∃ a b : G, a * b ≠ b * a)
     {n : ℕ} (hn : Odd n) (e : G ≃* Equiv.Perm (Fin n)) : False := by
@@ -256,3 +232,36 @@ theorem inCatalog_of_unique_fixed (hHolt : HoltUniqueFixedPointSimple) [Finite G
 end Catalog
 
 end CFSG.RankThree.PartTwo.Sec21
+
+end
+
+namespace CFSG.LocalAnalysis.UniquenessCase.PartTwo.Sixteen24
+open Subgroup
+variable {G : Type} [Group G] [Finite G]
+
+public theorem card_inf_centralizer_modEq {p : ℕ} [Fact p.Prime] {E Y : Subgroup G}
+    (hE : IsPGroup p E) (hEY : E ≤ Subgroup.normalizer (Y : Set G)) :
+    Nat.card (Y ⊓ Subgroup.centralizer (E : Set G) : Subgroup G) ≡ Nat.card Y [MOD p] := by
+  let : MulDistribMulAction E Y := Subgroup.conjMulDistribMulActionOfLeNormalizer E Y hEY
+  have hsmul : ∀ (e : E) (y : Y), ((e • y : Y) : G) = (e : G) * y * (e : G)⁻¹ := fun _ _ => rfl
+  have h := hE.card_modEq_card_fixedPoints Y
+  have heq : Nat.card (MulAction.fixedPoints E Y) =
+      Nat.card (Y ⊓ Subgroup.centralizer (E : Set G) : Subgroup G) := by
+    refine Nat.card_congr
+      { toFun := fun y => ⟨(y : Y), (y : Y).2, Subgroup.mem_centralizer_iff.mpr fun e he => ?_⟩
+        invFun := fun y => ⟨⟨y, y.2.1⟩, MulAction.mem_fixedPoints.mpr fun e => Subtype.ext ?_⟩
+        left_inv := fun y => rfl
+        right_inv := fun y => rfl }
+    · have h1 := MulAction.mem_fixedPoints.mp y.2 ⟨e, he⟩
+      have h2 := congrArg Subtype.val h1
+      rw [hsmul] at h2
+      calc e * (y : G) = (e * (y : G) * e⁻¹) * e := by group
+        _ = (y : G) * e := by rw [h2]
+    · rw [hsmul]
+      have h1 := Subgroup.mem_centralizer_iff.mp y.2.2 e e.2
+      calc (e : G) * y * (e : G)⁻¹ = (y : G) * e * (e : G)⁻¹ := by rw [h1]
+        _ = y := by group
+  rw [heq] at h
+  exact h.symm
+
+end CFSG.LocalAnalysis.UniquenessCase.PartTwo.Sixteen24

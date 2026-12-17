@@ -5,6 +5,8 @@ public import CFSG.RankThree.OddKernel.WeightModels
 public import CFSG.RankThree.OddKernel.SectionRep
 public import CFSG.RankThree.LocalRank.InvolutionCentralizerLocalRank
 public import CFSG.LocalAnalysis.SectionRank.Framework.SylowRank
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Cyclic.Subgroup
 
 public section
 
@@ -218,7 +220,7 @@ theorem two_le_pRank_inf_centralizer [Fact p.Prime] (hp2 : p ≠ 2) {Y : Type*} 
     intro hcyc
     have : IsCyclic ρ.range := isCyclic_of_surjective ρ.rangeRestrict ρ.rangeRestrict_surjective
     have hle : Nat.card ρ.range ≤ p := by
-      refine CFSG.RankThree.SubgroupLists.card_le_of_pow_eq_one_of_isCyclic fun x => ?_
+      refine Quasithin.A1c.card_le_of_isCyclic_exponent fun x => ?_
       apply Subtype.ext
       change (x : Multiplicative V) ^ p = 1
       rw [← ofAdd_toAdd (x : Multiplicative V), ← ofAdd_nsmul, ← Nat.cast_smul_eq_nsmul (ZMod p),

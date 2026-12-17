@@ -54,12 +54,12 @@ theorem exists_odd_ne_one :
       omega
     have hyq : (⟨y, hyM⟩ : ↥M) • q ∈ tilde Mp ⊤ (commV L) := by
       obtain ⟨u, hu, rfl⟩ := hq
-      exact ⟨_, B15P4.map_commV_mem (mem_normalizer_of_comm hyL) u hu, rfl⟩
+      exact ⟨_, B15P4.map_commV_mem (yc_mem_normalizer_of_comm hyL) u hu, rfl⟩
     rw [hsplit, pow_succ, mul_smul, h5j _ hyq] at hme
     exact hme
   have hy'N : y' ∈ Subgroup.normalizer ((conjAutSub t L : Subgroup (MulAut W)) : Set (MulAut W)) :=
     mem_normalizer_iff_conjAutSub.2
-      (h.hB.conj_Lt_of_mem_normalizer hy'M (mem_normalizer_of_comm hy'L))
+      (h.hB.conj_Lt_of_mem_normalizer hy'M (yc_mem_normalizer_of_comm hy'L))
   have houtt := out_two_of_cases (Or.inl (isPSL32_conjAutSub t h.hL3) :
       IsPSL 3 2 1 ↥(conjAutSub t L) ∨ Nonempty (↥(conjAutSub t L) ≃* alternatingGroup (Fin 5)))
     (G := Subgroup.normalizer ((conjAutSub t L : Subgroup (MulAut W)) : Set (MulAut W)))

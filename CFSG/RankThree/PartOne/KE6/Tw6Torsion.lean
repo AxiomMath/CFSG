@@ -36,28 +36,6 @@ theorem tw6Matrix_transpose_mulVec_eq_zero_iff {p : ℕ} (q : ℕ)
     rw [Matrix.scalar_apply, Matrix.mulVec_diagonal, Pi.smul_apply, smul_eq_mul]
   rw [this, neg_smul]
 
-theorem tw6_prime_setup [IsAlgClosed L] {q : ℕ} (hq : (q : L) = 0) {p : ℕ} (hp : p.Prime)
-    (hpq : (p : ℤ) ∣ (q : ℤ) ^ 2 - (q : ℤ) + 1) :
-    (p : L) ≠ 0 ∧ (∃ ζ : Lˣ, IsPrimitiveRoot ζ p) ∧
-      ((q : ℕ) : ZMod p) ^ 2 - (q : ZMod p) + 1 = 0 := by
-  have hpL : (p : L) ≠ 0 := fun h => by
-    obtain ⟨c, hc⟩ := hpq
-    have h1 : (((q : ℤ) ^ 2 - (q : ℤ) + 1 : ℤ) : L) = 0 := by
-      rw [hc]; push_cast; rw [h, zero_mul]
-    push_cast at h1
-    rw [hq] at h1
-    norm_num at h1
-  refine ⟨hpL, ?_, ?_⟩
-  · have : NeZero (p : L) := ⟨hpL⟩
-    have := IsSepClosed.hasEnoughRootsOfUnity L p
-    obtain ⟨ζ₀, hζ₀⟩ := HasEnoughRootsOfUnity.exists_isPrimitiveRoot L p
-    refine ⟨(hζ₀.isUnit hp.ne_zero).unit, IsPrimitiveRoot.coe_units_iff.mp ?_⟩
-    rw [IsUnit.unit_spec]
-    exact hζ₀
-  · have h := (ZMod.intCast_zmod_eq_zero_iff_dvd _ p).2 hpq
-    push_cast at h
-    exact h
-
 theorem exists_column_of_tw6Torus [IsAlgClosed L] {q p : ℕ} [NeZero p]
     (hFr : ∀ c, Fr c = c ^ q) {ζ : Lˣ} (hζ : IsPrimitiveRoot ζ p) {x : ModGL Tag.E6 L}
     (hx : x ∈ twistedTorusOf (tw6N L) (twistE6 L Fr)) (hxp : x ^ p = 1) :

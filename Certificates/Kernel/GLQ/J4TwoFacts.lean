@@ -1,6 +1,7 @@
 module
 
 public import Certificates.Kernel.GLQ.J4Two
+import CFSG.Init.Data.Array.Basic
 
 public section
 
@@ -51,7 +52,7 @@ theorem j4_gen {V' : Type} {O' : Ops Nat V'} (H : Hom (ops2 112) O') {A B : Nat}
     apply congrArg List.ofFn
     funext i
     simp only [Function.comp_apply]
-    rw [get_map _ H.UU (by rw [hsize]; exact outs_lt i)]
+    rw [CFSG.getElem!_map_lt _ H.UU (by rw [hsize]; exact outs_lt i)]
     rfl
   rw [hl, H.elem2OK_U ?_ [0]]
   · exact hk
@@ -64,9 +65,9 @@ theorem j4_of {A B : Nat}
     (hB : (ops2 112).decode CFSG.Blueprint.NativeSporadic.J4Seed2 = unpackR 112 B)
     (hk : forceB (powN (opsF2K 112) 4 B 3) (fun B3 => runK (opsF2K 112) j4Prog
       (initRegsN (opsF2K 112) 50 (A, A) (B, B3)) outsK) = true) : j4Check = true := by
-  rw [forceB_eq, powN_eq _ _ _ _ (by norm_num), runK_eq] at hk
+  rw [CFSG.KC.J3Rec.forceB_eq, powN_eq _ _ _ _ (by norm_num), runK_eq] at hk
   unfold outsK at hk
-  rw [forceL_eq] at hk
+  rw [KernelCensus.W4Ly.lyForceL_eq] at hk
   exact j4_gen (hom2 112 (by norm_num)) trivial trivial hA hB hk
 
 theorem j4_ok : j4Check = true := j4_of decA decB kJ4

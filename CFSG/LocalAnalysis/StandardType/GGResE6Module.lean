@@ -178,7 +178,7 @@ theorem GGResHyp.card_Bs_six_or_seven_of_original_L_E6_datum
     have hφi : φ (Sum.inl (e i)) ∈ ggAutomizer L Bs := by
       rw [hclosL]
       exact Subgroup.subset_closure ⟨e i, rfl⟩
-    have hfixb := ggResI_automizer_fix hH.1.tableB_facts.2.2.1
+    have hfixb := ggResII_automizer_fix hH.1.tableB_facts.2.2.1
       hH.1.tableB_facts.2.2.2.1 (φ (Sum.inl (e i))) hφi
     have hfixV : ggLin (p := 3) ι (φ (Sum.inl (e i))) xV = xV := by
       change ggLin (p := 3) ι (φ (Sum.inl (e i)))
@@ -277,7 +277,7 @@ theorem e6_dependent_fixed_axis_coordinates_of_original_L
     have hφi : φ (Sum.inl (e i)) ∈ ggAutomizer L Bs := by
       rw [hclosL]
       exact Subgroup.subset_closure ⟨e i, rfl⟩
-    have hfixb := ggResI_automizer_fix hH.1.tableB_facts.2.2.1
+    have hfixb := ggResII_automizer_fix hH.1.tableB_facts.2.2.1
       hH.1.tableB_facts.2.2.2.1 (φ (Sum.inl (e i))) hφi
     have hfixV : ggLin (p := 3) ι (φ (Sum.inl (e i))) xV = xV := by
       change ggLin (p := 3) ι (φ (Sum.inl (e i)))
@@ -405,7 +405,7 @@ theorem e6_dependent_dual_transport_of_raw
       simpa using (congrFun (hcα (ι (Additive.ofMul b))) i).symm]
     rw [map_sub, map_smul, e6DualSevenProdCoordinates_col, e6DualSeven_simple_apply, hcoord]
   have hTF : QTwoLin.TransvectionFree H := by
-    have htop := ggQ2P3P_transvectionFree (p := 3) ι7 hH.2.2.2.1
+    have htop := ggWAutP_transvectionFree (p := 3) ι7 hH.2.2.2.1
     intro g hg
     rw [Subgroup.mem_map] at hg
     obtain ⟨ψ, hψ, rfl⟩ := hg

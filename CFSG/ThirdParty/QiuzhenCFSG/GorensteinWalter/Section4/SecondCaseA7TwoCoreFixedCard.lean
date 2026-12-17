@@ -53,9 +53,9 @@ public theorem secondCase_a7_twoCore_fixed_card_eq_two
         (theorem_2_6 hmin c)
   have hVnormal : IsNormalIn V c.H := by
     rw [← hVeqH]
-    exact twoCoreOf_isNormalIn c.H
+    exact twoCoreOf_isNormalIn_local c.H
   have hyNV : y ∈ Subgroup.normalizer (V : Set G) :=
-    le_normalizer_of_isNormalIn hVnormal hyH
+    le_normalizer_of_isNormalIn_local hVnormal hyH
   have hVleD : V ≤ w.M ⊓ conjugateSubgroup w.M y := by
     exact le_sup_right.trans
       (secondCase_a7_A_sup_twoCore_le_inter_conjugate

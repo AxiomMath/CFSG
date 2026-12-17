@@ -3,6 +3,9 @@ module
 public import CFSG.Quasithin.EmptyFaithful.S146zCtx
 public import CFSG.Quasithin.EmptyFaithful.S146F22
 public import CFSG.Quasithin.Background.F9Sixteen
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.GroupTheory.Index
+import CFSG.Shared.Mathlib.FieldTheory.Normal.Defs_7
 
 public section
 
@@ -76,7 +79,7 @@ theorem A₁_le_commutator (S : Setting146 G T M) (c : FCtx T M K U₁ U₂ s u)
   have hG : IsHTM T M (mcOf T) := S.isHTM_mcOf
   have hF98 := (S.lemma_14_5_14 (S.isHz_iff.mpr hG)).2
   have hUab : IsElemAbelian 2 (uOfL22 T M) := S.lemma_14_5_15_two hG
-  have hUp : IsPGroup 2 (uOfL22 T M) := isPGroup_of_isElemAbelian hUab
+  have hUp : IsPGroup 2 (uOfL22 T M) := LocalAnalysis.GLTheoremB.isPGroup_of_isElemAbelian' hUab
   have hUgH : F8.Uγ (VZ T M) (mcOf T) (g : G) ≤ mcOf T := hF98.Uγ_le_H hsetup
   have haH : a ∈ mcOf T := hUgH haUg
   have hDHle : ⁅F8.DH (VZ T M) Zz (mcOf T) (g : G), F8.Uγ (VZ T M) (mcOf T) (g : G)⁆ ≤
@@ -154,7 +157,7 @@ theorem core_pure (S : Setting146 G T M) (h4 : Stage1463Four) (c : FCtx T M K U�
   have hUgH : F8.Uγ (VZ T M) (mcOf T) (g : G) ≤ mcOf T := hF98.Uγ_le_H hsetup
   have hUgab : IsElemAbelian 2 (F8.Uγ (VZ T M) (mcOf T) (g : G)) := hF98.isElemAbelian_Uγ
   have hUab : IsElemAbelian 2 (uOfL22 T M) := S.lemma_14_5_15_two hG
-  have hUgp : IsPGroup 2 (F8.Uγ (VZ T M) (mcOf T) (g : G)) := isPGroup_of_isElemAbelian hUgab
+  have hUgp : IsPGroup 2 (F8.Uγ (VZ T M) (mcOf T) (g : G)) := LocalAnalysis.GLTheoremB.isPGroup_of_isElemAbelian' hUgab
   have hDgeq : F8.Dγ (VZ T M) Zz (mcOf T) (g : G) =
       F8.Uγ (VZ T M) (mcOf T) (g : G) ⊓ pCoreOf 2 (mcOf T) := hF98.Dγ_eq_inf_pCoreOf hsetup
   have hrel1 : (F8.Dγ (VZ T M) Zz (mcOf T) (g : G)).relIndex
@@ -210,7 +213,7 @@ theorem core_pure (S : Setting146 G T M) (h4 : Stage1463Four) (c : FCtx T M K U�
     have hA2 : ∀ y ∈ Zz ⊔ Subgroup.zpowers u₁, y * u₂ = u₂ * y := fun y hy =>
       S.comm_of_mem_conjClosure (hAU hy) hu₂U
     have hSU : ⁅uOfL22 T M, F8.Uγ (VZ T M) (mcOf T) (g : G)⁆ ≤ uOfL22 T M :=
-      S145.commutator_le_of_le_normalizer (hUgH.trans (le_normalizer_conjClosure _ _))
+      commutator_le_left_of_le_normalizer (hUgH.trans (le_normalizer_conjClosure _ _))
     obtain ⟨z₀, hz₀, hz₀1⟩ := S.exists_ne_one_Z
     set zg := (g : G) * z₀ * (g : G)⁻¹ with hzg
     have hzgA : zg ∈ F8.A₁ Zz (g : G) := by
@@ -235,7 +238,7 @@ theorem core_pure (S : Setting146 G T M) (h4 : Stage1463Four) (c : FCtx T M K U�
         exact hpureNC zg (Or.inr hzgU₂) hzgZ g z₀ hz₀ hz₀1 rfl
       · exact h
     constructor
-    · have haN₁ : a ∈ Subgroup.normalizer (U₁ : Set G) := mem_normalizer_of_conjSub_eq hin
+    · have haN₁ : a ∈ Subgroup.normalizer (U₁ : Set G) := SBc13.mem_normalizer_of_conjSub_eq_self hin
       refine ⟨a * x₁ * a⁻¹ * x₁⁻¹, ?_, Or.inl ?_, hx₁⟩
       · have h1 : ⁅a, x₁⁆ ∈ ⁅F8.Uγ (VZ T M) (mcOf T) (g : G), uOfL22 T M⁆ :=
           Subgroup.commutator_mem_commutator haUg (c.hU₁U hx₁U)
@@ -295,7 +298,7 @@ theorem core_pure (S : Setting146 G T M) (h4 : Stage1463Four) (c : FCtx T M K U�
       centralizerMod_anti_right _ (Subgroup.zpowers_le.mpr haUg)
     have hdvd := Subgroup.relIndex_dvd_of_le_left (uOfL22 T M) hCle
     have hpos' : 0 < (centralizerMod Zz (uOfL22 T M) (F8.Uγ (VZ T M) (mcOf T) (g : G))).relIndex
-        (uOfL22 T M) := Nat.pos_of_ne_zero (relIndex_ne_zero_fin _ _)
+        (uOfL22 T M) := Nat.pos_of_ne_zero (Stroth.s1_relIndex_ne_zero _ _)
     have := Nat.le_of_dvd hpos' hdvd
     omega
 
@@ -336,7 +339,7 @@ theorem input14624FourA_of (h4 : Stage1463Four) : Input14624FourA := by
       ⁅uOfL22 T M, F8.Uγ (VZ T M) (mcOf T) (k : G)⁆ := by
     have h1 : (y : G) * w * (y : G)⁻¹ ∈
         conjSub (y : G) ⁅uOfL22 T M, F8.Uγ (VZ T M) (mcOf T) (g : G)⁆ := mul_mem_conjSub hwS
-    rw [conjSub_commutator', hUy] at h1
+    rw [H13.conjSub_commutator', hUy] at h1
     rw [hUδ, Subgroup.commutator_comm]
     exact h1
   have hw'1 : (y : G) * w * (y : G)⁻¹ ≠ 1 := fun h => hwne1 (by

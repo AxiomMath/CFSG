@@ -5,6 +5,9 @@ public import CFSG.Quasithin.H13.KG14726Lie
 public import CFSG.Quasithin.H13.KG14726C27
 public import CFSG.LargeExtraspecial.S12TriG2
 public import CFSG.RankThree.PartOne.S15K.LinAutRank
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
+import CFSG.Shared.ThirdParty.QiuzhenCFSG.Glauberman.DicksonClassification
+import CFSG.Shared.ThirdParty.QiuzhenCFSG.Theory.AutAlternating_2
 
 public section
 
@@ -13,39 +16,12 @@ namespace CFSG.Quasithin.H13.KG14726
 open Subgroup Equiv
 open CFSG.LocalAnalysis.ComponentInitial CFSG.LocalAnalysis.ComponentInitial.LinearFlag
 
-theorem card_mulAut_alternatingGroup_six_dvd :
-    Nat.card (MulAut (alternatingGroup (Fin 6))) ∣ 1440 := by
-  have hle := CFSG.LargeExtraspecial.S12Tri.card_mulAut_alternatingGroup_six_le
-  have hinj := CFSG.GroupTheory.AutAlternating.conjNormal_injective_alternatingGroup 6
-    (by norm_num)
-  have h720 : 720 ∣ Nat.card (MulAut (alternatingGroup (Fin 6))) := by
-    have h1 := card_subgroup_dvd_card (MulAut.conjNormal (H := alternatingGroup (Fin 6)) :
-      Perm (Fin 6) →* MulAut (alternatingGroup (Fin 6))).range
-    rwa [← Nat.card_congr (MonoidHom.ofInjective hinj).toEquiv, Nat.card_perm,
-      Nat.card_eq_fintype_card, Fintype.card_fin] at h1
-  obtain ⟨k, hk⟩ := h720
-  have : Finite (MulAut (alternatingGroup (Fin 6))) :=
-    Finite.of_injective _ MulEquiv.toEquiv_injective
-  have hpos : 0 < Nat.card (MulAut (alternatingGroup (Fin 6))) := Nat.card_pos
-  rw [hk] at hle hpos ⊢
-  rcases (by omega : k = 1 ∨ k = 2) with rfl | rfl <;> norm_num
-
 theorem card_mulAut_dvd_of_quotientCenter_alternatingGroup_six
     {X : Type*} [Group X] [Group.IsPerfect X] (e : X ⧸ center X ≃* alternatingGroup (Fin 6)) :
     Nat.card (MulAut X) ∣ 1440 := by
   have h := card_mulAut_dvd_of_perfect (X := X)
   rw [card_mulAut_congr e] at h
-  exact h.trans card_mulAut_alternatingGroup_six_dvd
-
-theorem card_specialLinear_two {F : Type} [Field F] [Finite F] :
-    Nat.card (Matrix.SpecialLinearGroup (Fin 2) F) = Nat.card F * (Nat.card F ^ 2 - 1) := by
-  classical
-  have := Fintype.ofFinite F
-  have hq : 1 < Fintype.card F := Fintype.one_lt_card
-  rw [Matrix.card_SL_field, Fin.prod_univ_two, Fin.val_zero, Fin.val_one, pow_zero, pow_one,
-    Nat.card_eq_fintype_card, show Fintype.card F ^ 2 - Fintype.card F =
-      Fintype.card F * (Fintype.card F - 1) by rw [Nat.mul_sub_one, sq], ← mul_assoc,
-    Nat.mul_div_cancel _ (by omega), mul_comm]
+  exact h.trans LocalAnalysis.RankThreeUC.AGL81C.NineSixKFact.card_mulAut_alt_six_dvd
 
 theorem card_mulAut_dvd_of_mulEquiv_sl2_four {X : Type} [Group X] (hqs : CFSG.IsQuasisimple X)
     {F : Type} [Field F] [Finite F] (hF : Nat.card F = 4)
@@ -74,11 +50,11 @@ theorem card_mulAut_dvd_of_mulEquiv_sl2_four {X : Type} [Group X] (hqs : CFSG.Is
       (quotientCenterEquivSelf hcX).toMonoidHom (quotientCenterEquivSelf hcX).surjective
   have : Finite X := Finite.of_equiv _ e.symm.toEquiv
   have hcard : Nat.card X = 60 := by
-    rw [Nat.card_congr e.toEquiv, card_specialLinear_two, hF]
+    rw [Nat.card_congr e.toEquiv, card_specialLinearGroup_two, hF]
     norm_num
-  obtain ⟨e₅⟩ := CFSG.LargeExtraspecial.S12Tri.nonempty_mulEquiv_alternatingGroup_five_of_card_sixty
+  obtain ⟨e₅⟩ := QuasithinUnique.K1.Alt.nonempty_mulEquiv_alternatingGroup_five_of_card_sixty
     hcard
-  rw [card_mulAut_congr e₅, card_mulAut_alternatingGroup (by norm_num) (by norm_num)]
+  rw [card_mulAut_congr e₅, LocalAnalysis.GLTheoremB.MovingAround.Input236gt.card_mulAut_alt (by norm_num) (by norm_num)]
   decide
 
 section LinearAut

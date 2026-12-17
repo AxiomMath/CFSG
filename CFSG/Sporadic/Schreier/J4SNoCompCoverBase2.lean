@@ -15,6 +15,7 @@ public meta import CFSG.Sporadic.Schreier.J4SNoCompData
 public import CFSG.Sporadic.Schreier.J4SOrbits
 public meta import CFSG.Sporadic.Schreier.J4SOrbits
 public import CFSG.Sporadic.J4.Local
+import Certificates.Kernel.SporSch.J4S.NoCPBase
 
 @[expose] public noncomputable section
 
@@ -52,7 +53,7 @@ theorem bilV_rep_three :
 theorem outside_parts
     {l a : ℕ} (hl1 : 1 ≤ l) (hl : l < 7) (ha1 : 1 ≤ a) (ha : a < 2048) :
     a ∈ dSets[l]! ∨ ∃ j : Fin 11, ncommE unMats a (conjTab[l]!)[j.val]! = true := by
-  have h := outside_check
+  have h := CertificateChecks.KernelSporSch.J4NoCP.outside_ok
   unfold outsideOK at h
   have h1 := List.all_eq_true.1 h l (List.mem_range'_1.2 ⟨hl1, by omega⟩)
   have h2 := List.all_eq_true.1 h1 a (List.mem_range'_1.2 ⟨ha1, by omega⟩)

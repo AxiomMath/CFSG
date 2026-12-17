@@ -47,8 +47,8 @@ private lemma l04fPM_notMem_of_disjoint_swap {α : Type*} [Fintype α] [Decidabl
     {x y c d : α} (hxy : x ≠ y) (hcd : c ≠ d)
     (h : Equiv.Perm.Disjoint (Equiv.swap x y) (Equiv.swap c d)) :
     c ≠ x ∧ c ≠ y ∧ d ≠ x ∧ d ≠ y := by
-  rw [Equiv.Perm.disjoint_iff_disjoint_support, Equiv.Perm.support_swap hxy,
-    Equiv.Perm.support_swap hcd, Finset.disjoint_left] at h
+  rw [Equiv.Perm.disjoint_iff_disjoint_supportFinset, Equiv.Perm.supportFinset_swap hxy,
+    Equiv.Perm.supportFinset_swap hcd, Finset.disjoint_left] at h
   refine ⟨?_, ?_, ?_, ?_⟩ <;> intro hh
   · exact (h (a := c) (by simp [hh]) (by simp [hcd]))
   · exact (h (a := c) (by simp [hh]) (by simp [hcd]))
@@ -89,8 +89,8 @@ private lemma l04fPM_disjoint_of_commute_ne {α : Type*} [Fintype α] [Decidable
         exact hcomm
       exact l04fPM_not_commute_swap_swap_same (a := b) (b := a) (d := c)
         (Ne.symm hab) hcd.symm hac' hcomm'
-  rw [Equiv.Perm.disjoint_iff_disjoint_support, Equiv.Perm.support_swap hab,
-    Equiv.Perm.support_swap hcd, Finset.disjoint_left]
+  rw [Equiv.Perm.disjoint_iff_disjoint_supportFinset, Equiv.Perm.supportFinset_swap hab,
+    Equiv.Perm.supportFinset_swap hcd, Finset.disjoint_left]
   intro x hx hx'
   simp only [Finset.mem_insert, Finset.mem_singleton] at hx hx'
   rcases hx with rfl | rfl <;> rcases hx' with h | h

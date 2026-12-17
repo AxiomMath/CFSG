@@ -26,6 +26,9 @@ import CFSG.LocalAnalysis.ComponentClassification.MinimalBCenter
 import CFSG.LocalAnalysis.ComponentClassification.OrdinaryComponentJoins
 import CFSG.LocalAnalysis.ComponentClassification.UniversalOrbitBlock
 import CFSG.RankThree.PartTwo.Sec4.StatementsCensus
+import CFSG.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
+import CFSG.GroupTheory.Fitting.LayerTopBot
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -143,24 +146,10 @@ theorem oResidual_two_normal : (CFSG.GH74.GLS.oResidual 2 T).Normal := by
     exact Subgroup.inv_mem _ iha
 
 omit [Finite T] in
-theorem oResidual_two_le_of_isPGroup_quotient {N : Subgroup T} [N.Normal]
-    (h : IsPGroup 2 (T ⧸ N)) : CFSG.GH74.GLS.oResidual 2 T ≤ N := by
-  refine (Subgroup.closure_le N).mpr fun y hy => ?_
-  have hy' : Nat.Coprime (orderOf y) 2 := hy
-  obtain ⟨k, hk⟩ := (IsPGroup.iff_orderOf).mp h (QuotientGroup.mk y)
-  have hd : orderOf (QuotientGroup.mk y : T ⧸ N) ∣ orderOf y :=
-    orderOf_map_dvd (QuotientGroup.mk' N) y
-  rw [hk] at hd
-  have h1 : 2 ^ k = 1 := Nat.Coprime.eq_one_of_dvd (Nat.Coprime.pow_left k hy'.symm) hd
-  have h2 : (QuotientGroup.mk y : T ⧸ N) = 1 := by
-    rw [← orderOf_eq_one_iff, hk, h1]
-  exact (QuotientGroup.eq_one_iff y).mp h2
-
-omit [Finite T] in
 theorem eq_one_of_mem_oResidual_of_hasNormalPComplement (hT : CFSG.HasNormalPComplement 2 T)
     {t : T} (ht : t ∈ CFSG.GH74.GLS.oResidual 2 T) {n : ℕ} (htn : t ^ 2 ^ n = 1) : t = 1 := by
   obtain ⟨N, hN, hNodd, hq⟩ := hT
-  have htN : t ∈ N := oResidual_two_le_of_isPGroup_quotient hq ht
+  have htN : t ∈ N := GH74.GLS.Stage1.Thm6.Prod.oResidual_le_of_isPGroup_quotient hq ht
   have h1 : orderOf t ∣ 2 ^ n := orderOf_dvd_of_pow_eq_one htn
   have h2 : orderOf t ∣ Nat.card N := by
     rw [← Subgroup.orderOf_mk (ha := htN)]
@@ -179,7 +168,7 @@ theorem hasNormalPComplement_two_of_le_two {r : ℕ} [Fact r.Prime]
     CFSG.HasNormalPComplement 2 J := by
   rcases Nat.lt_or_ge k 2 with hk1 | hk2
   · exact hasNormalPComplement_two_of_comm fun a b =>
-      Subtype.ext (GL_comm_of_le_one (by omega) (a : GL (Fin k) (ZMod r)) b)
+      Subtype.ext (gl_comm_of_le_one (by omega) (a : GL (Fin k) (ZMod r)) b)
   · obtain rfl : k = 2 := by omega
     exact KFacts.KP10.hasNormalPComplement_two_of_not_three_dvd J hJ
 
@@ -201,31 +190,6 @@ end Complement
 section TwoNilpotent
 
 variable {H : Type*} [Group H] [Finite H]
-
-theorem eq_one_of_mem_fittingSubgroup (h2 : CFSG.pCore 2 H = ⊥) {u : H}
-    (hu : u ∈ CFSG.fittingSubgroup H) {n : ℕ} (hun : u ^ 2 ^ n = 1) : u = 1 := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  set F := CFSG.fittingSubgroup H with hF
-  have : Group.IsNilpotent F := (CFSG.LocalCores.fitting_nilpotent (G := H)).1
-  set v : F := ⟨u, hu⟩ with hv
-  have hvn : v ^ 2 ^ n = 1 := Subtype.ext (by simpa using hun)
-  have hv2 : IsPGroup 2 (Subgroup.zpowers v) := by
-    refine IsPGroup.iff_orderOf.mpr fun g => ?_
-    obtain ⟨k, hk⟩ := Subgroup.mem_zpowers_iff.mp g.2
-    have h1 : orderOf (g : F) ∣ 2 ^ n := by
-      rw [← hk]
-      refine orderOf_dvd_of_pow_eq_one ?_
-      rw [← zpow_natCast, ← zpow_mul, mul_comm, zpow_mul, zpow_natCast, hvn, one_zpow]
-    obtain ⟨m, -, hm⟩ := (Nat.dvd_prime_pow Nat.prime_two).mp h1
-    exact ⟨m, by rw [Subgroup.orderOf_coe] at hm; exact hm⟩
-  obtain ⟨S, hS⟩ := hv2.exists_le_sylow
-  have hSn : (S : Subgroup F).Normal := inferInstance
-  have hSO : (S : Subgroup F) ≤ CFSG.pCore 2 F := le_sSup ⟨hSn, S.isPGroup⟩
-  have hvO : v ∈ CFSG.pCore 2 F := hSO (hS (Subgroup.mem_zpowers v))
-  have huO : u ∈ CFSG.pCore 2 H :=
-    Sec14.pCore_map_le_pCore F ⟨v, hvO, rfl⟩
-  rw [h2, Subgroup.mem_bot] at huO
-  exact huO
 
 theorem mem_centralizer_fittingSubgroup {u : H}
     (hu : ∀ r : ℕ, r.Prime → u ∈ centralizer (CFSG.pCore r H : Set H)) :
@@ -287,8 +251,8 @@ theorem hasNormalPComplement_two_of_rank [Group.IsSolvable H]
         exact congrArg Subtype.val h1
     have hCF : centralizer (CFSG.fittingSubgroup H : Set H) ≤ CFSG.fittingSubgroup H := by
       have h := centralizer_generalizedFitting_le H
-      rwa [CFSG.RankThree.PGroups.generalizedFitting_eq_fittingSubgroup_of_isSolvable] at h
-    exact eq_one_of_mem_fittingSubgroup h2 (hCF (mem_centralizer_fittingSubgroup hcen)) (n := 1)
+      rwa [WholeGroup.generalizedFitting_eq_fittingSubgroup_of_isSolvable] at h
+    exact CGT.PushingUpLit.ThmOne.eq_one_of_mem_fittingSubgroup_of_pow h2 (hCF (mem_centralizer_fittingSubgroup hcen)) (k := 1)
       (by rw [pow_one]; exact hu2)
   have hUodd : Nat.Coprime 2 (Nat.card U) := KFacts.KP10.coprime_two_card_of_forall hU
   have : U.Normal := oResidual_two_normal
@@ -327,7 +291,7 @@ theorem oResidual_le_fittingSubgroup (hgl : KS167GL2)
     CFSG.GH74.GLS.oResidual 2 H ≤ CFSG.fittingSubgroup H := by
   have hCF : centralizer (CFSG.fittingSubgroup H : Set H) ≤ CFSG.fittingSubgroup H := by
     have h := centralizer_generalizedFitting_le H
-    rwa [CFSG.RankThree.PGroups.generalizedFitting_eq_fittingSubgroup_of_isSolvable] at h
+    rwa [WholeGroup.generalizedFitting_eq_fittingSubgroup_of_isSolvable] at h
   have : (CFSG.GH74.GLS.oResidual 2 H).Normal := oResidual_two_normal
   refine Sec4.Census.le_fittingSubgroup_of_forall_coprime hCF fun r hr y hy hcop x hx => ?_
   have : Fact r.Prime := ⟨hr⟩
@@ -425,7 +389,7 @@ theorem oResidual_le_fittingSubgroup (hgl : KS167GL2)
         intro t _
         rw [mem_centralizer_iff]
         intro b _
-        exact GL_comm_of_le_one (by omega) b t
+        exact gl_comm_of_le_one (by omega) b t
       have : φι y ∈ T := ⟨y, rfl⟩
       rw [hT1, mem_bot] at this
       exact this

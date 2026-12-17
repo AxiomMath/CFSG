@@ -6,6 +6,14 @@ public import CFSG.LocalAnalysis.ComponentClassification.AS81Sec4Cent
 public import CFSG.LocalAnalysis.ComponentClassification.RankTwoFoundationFinal
 public import CFSG.LocalAnalysis.ComponentClassification.RankTwoL3FourE16Check
 public import CFSG.LocalAnalysis.ComponentInitial.LinearThreeFourFixedNine
+import CFSG.Mathlib.Data.Nat.Factorization.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.LocalAnalysis.ComponentClassification.StandardSubgroupAPI
+import CFSG.Shared.LocalAnalysis.ComponentClassification.AS76bInputs
+import CFSG.Shared.LocalAnalysis.ComponentClassification.AschbacherTightEmbeddingData
+import CFSG.Shared.Mathlib.GroupTheory.Index_4
+import CFSG.Shared.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -26,7 +34,7 @@ theorem card_le_two_mul_card_inf_normalizer {S₁ R : Subgroup G} {pts : Set (Su
   by_cases h : S₁ ≤ normalizer (R : Set G)
   · rw [inf_eq_left.mpr h]
     omega
-  obtain ⟨s₀, hs₀, hs₀N⟩ := IsConcreteLE.not_le_iff_exists.mp h
+  obtain ⟨s₀, hs₀, hs₀N⟩ := not_le_iff_exists_mem_notMem.mp h
   have hne : rightConjugate R s₀ ≠ R := fun he =>
     hs₀N ((rightConjugate_eq_self_iff R s₀).mp he)
   have hpair : ∀ P ∈ pts, P = R ∨ P = rightConjugate R s₀ := by
@@ -64,7 +72,7 @@ theorem mem_of_mem_centralizer_of_le {A R : Subgroup G}
     (hR : IsSylowOf 2 R (centralizer (A : Set G))) (hRA : R ≤ A) {x : G}
     (hxK : x ∈ centralizer (A : Set G)) {e : ℕ} (hx : x ^ 2 ^ e = 1) : x ∈ R := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have h2 : IsPGroup 2 (zpowers x) := AS76b.isPGroup_zpowers_of_pow_eq_one hx
+  have h2 : IsPGroup 2 (zpowers x) := GH74.GLS.Stage1.Thm3.Sec6.G2Syl.IASL2.isPGroup_zpowers_two hx
   have hxN : zpowers x ≤ normalizer (R : Set G) := by
     rw [zpowers_le]
     refine Subgroup.centralizer_le_normalizer _ ?_
@@ -74,7 +82,7 @@ theorem mem_of_mem_centralizer_of_le {A R : Subgroup G}
   have hsup : R ⊔ zpowers x = R :=
     hR.eq_of_le le_sup_left (sup_le hR.le (zpowers_le.mpr hxK))
       (hR.isPGroup.to_sup_of_normal_left' h2 hxN)
-  exact hsup ▸ mem_sup_right (mem_zpowers _)
+  exact hsup ▸ Subgroup.mem_sup_right (mem_zpowers _)
 
 omit [Finite G] in
 theorem commute_of_pow_commute {a x : G} {m k : ℕ} (hk : a ^ k = 1) (hmk : Nat.Coprime m k)
@@ -222,7 +230,7 @@ theorem card_le_of_isPGroup_projectiveSL {k : Type} [Field k] [Finite k] (hk : N
     (by rw [MonoidHom.ker_id]; exact bot_le)
     (by
       rw [MonoidHom.ker_id]
-      exact FieldFourCover.isElementaryAbelian_of_sq_eq_one fun x hx => by
+      exact LocalAnalysis.GorensteinLyons.SteinbergCH.isElementaryAbelian_of_forall_sq_eq_one fun x hx => by
         rw [mem_bot] at hx
         rw [hx, one_pow])
   rw [MonoidHom.ker_id, card_bot, mul_one, ← hS₀] at hcard
@@ -245,7 +253,7 @@ theorem step410Outer_of
   have heven := hQ.setting.even
   have hstd := hF.base.hyp.standard
   have hR := hF.sylowR
-  have hKte := AS76b.tightlyEmbedded_centralizer hstd
+  have hKte := standardComponentIsStandard.tightlyEmbedded_centralizer hstd
   have hNK := AS76b.normalizer_centralizer_eq hstd
   have hS₁C : S₁ ≤ centralizer ({z} : Set G) := hQ.le_centralizer
   have hcardC : Nat.card (centralizer ({z} : Set G)) = 2 ^ 11 * 21 := by
@@ -254,14 +262,14 @@ theorem step410Outer_of
     norm_num
   have hS₁C' : IsSylowOf 2 S₁ (centralizer ({z} : Set G)) := hQ.sylow.of_le hS₁C le_top
   have hcS₁ : Nat.card S₁ = 2 ^ 11 := by
-    rw [hS₁C'.card_eq, hcardC, factorization_two_pow_mul (by decide)]
+    rw [hS₁C'.card_eq, hcardC, factorization_two_pow_mul_odd (by decide)]
   obtain ⟨hRA, -, -, y, hyA, ⟨j, hyj⟩, -, hyR⟩ :=
-    step16 RankTwoL3Four.HypII.l34_checkE16 h11 G A R g E F hF heven
+    step16 Certificates.certificate15014 h11 G A R g E F hF heven
   have hy3 : y ^ 3 ^ j = 1 := by rw [← hyj]; exact pow_orderOf_eq_one y
   have h2pts : Nat.card (pointsIn R (E ⊓ F)) = 2 := by
-    rcases card_pointsIn_inf RankTwoL3Four.HypII.l34_checkE16 h11 hF hL with h | h
+    rcases card_pointsIn_inf Certificates.certificate15014 h11 hF hL with h | h
     · exact h
-    · exact absurd h (step16NotFourPoints RankTwoL3Four.HypII.l34_checkE16 h11 G A R g E F hF
+    · exact absurd h (step16NotFourPoints Certificates.certificate15014 h11 G A R g E F hF
         heven)
   have hR1 : R ≠ ⊥ := by
     intro h
@@ -470,7 +478,7 @@ theorem step410Outer_of
   have hcRO : c ∈ ((R ⊔ O : Subgroup G) : Set G) := by rw [← hKdec]; exact hc
   rw [Subgroup.coe_mul_of_left_le_normalizer_right R O hRO] at hcRO
   obtain ⟨r, hr, o, ho, hro⟩ := hcRO
-  have hoC : o ∈ centralizer (A : Set G) := AS76b.oddCoreIn_le _ ho
+  have hoC : o ∈ centralizer (A : Set G) := Asc76X.oddCoreIn_le _ ho
   have hm₁O : (m₁ : G) ∈ normalizer (O : Set G) := by
     refine AS76b.normalizer_le_normalizer_oddCoreIn _ ?_
     rw [hNK]
@@ -485,7 +493,7 @@ theorem step410Outer_of
         _ = (m₁ : G)⁻¹ * (m₁ * r) * (m₁ : G)⁻¹ := by rw [hm₁C r hr]
         _ = r * (m₁ : G)⁻¹ := by group
     have h2 : ((m₁ : G)⁻¹ * o * m₁) * r = r * ((m₁ : G)⁻¹ * o * m₁) :=
-      (hRC r hr _ (AS76b.oddCoreIn_le _ ho'))
+      (hRC r hr _ (Asc76X.oddCoreIn_le _ ho'))
     have hrr : r * r = 1 := by rw [← sq]; exact hF.elemR.2 r hr
     calc (m₁ : G)⁻¹ * (m₁ : G)⁻¹ * ((m₁ : G) * (r * o) * ((m₁ : G) * (r * o)))
         = ((m₁ : G)⁻¹ * r) * o * m₁ * r * o := by group
@@ -542,7 +550,7 @@ theorem step410Outer_of
   have heZ9 : Nat.card eZ = 9 := LinearThreeFourFixedNine.card_map_proj_qSub hk
   set Pe := eZ.comap φA with hPe
   have hPecard : Nat.card Pe = 9 * Nat.card (center ↥A) := by
-    rw [hPe, FieldFourCover.card_comap_of_surjective hφA, heZ9, hkerA]
+    rw [hPe, FeitThompson.natCard_comap_of_surjective hφA, heZ9, hkerA]
   set γ := RankTwoAltFive.conjActHom (le_refl (normalizer (A : Set G))) n with hγ
   have hγφ : ∀ x : ↥A, φA (γ x) = α n (φA x) := by
     intro x
@@ -627,7 +635,7 @@ theorem step410Outer_of
       have : (n : G) = h * (h⁻¹ * (n : G) * h) * h⁻¹ := by group
       rw [this]
       exact hRA ((mem_normalizer_iff.mp hhR _).mp hmem)
-    have hTsyl := AschbacherTheorem3.isSylowOf_rightConjugate hR h
+    have hTsyl := RankTwoSporadic.J2End.isSylowOf_conj hR h
     have hT1 : rightConjugate R h ≠ ⊥ := by
       intro h1
       have := rightConjugate_card R h
@@ -659,7 +667,7 @@ theorem step410Outer_of
     (by rw [pow_one, sq]; exact hnn)
   refine ⟨a * n * a⁻¹, ha, ?_, ⟨rightConjugate U a⁻¹, ?_, by rw [rightConjugate_card, hUcard]⟩,
     fun h hh => htR (a⁻¹ * h) ?_⟩
-  · rw [show a * (n : G) * a⁻¹ = a⁻¹⁻¹ * n * a⁻¹ by rw [inv_inv], orderOf_inv_mul_mul, ht2]
+  · rw [show a * (n : G) * a⁻¹ = a⁻¹⁻¹ * n * a⁻¹ by rw [inv_inv], orderOf_conj_inv, ht2]
   · intro x hx
     rw [mem_rightConjugate_iff, inv_inv] at hx
     have h1 := mem_centralizer_singleton_iff.mp (hUt hx)

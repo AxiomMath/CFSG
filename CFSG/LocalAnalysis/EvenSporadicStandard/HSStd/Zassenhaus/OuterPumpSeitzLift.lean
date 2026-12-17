@@ -10,6 +10,7 @@ public import Certificates.Kernel.ThCent.Leaves
 public import CFSG.LieType.Chevalley.RootCommutator
 public import CFSG.LocalAnalysis.ComponentInitial.SylowPointRecovery
 public import CFSG.Open.StandardDefs
+import CFSG.Shared.Mathlib.GroupTheory.Commutator.Basic_2
 
 public section
 
@@ -34,19 +35,9 @@ theorem perfect_centerless_of_simple {Y : Type*} [Group Y] [IsSimpleGroup Y]
     exact bot_ne_top this
   · exact h
 
-theorem commutator_eq_self_of_commutator_top {Y : Type*} [Group Y] {K : Subgroup Y}
-    (h : commutator ↥K = ⊤) : ⁅K, K⁆ = K := by
-  have h2 : (commutator ↥K).map K.subtype = ⁅K, K⁆ := by
-    rw [commutator_def, Subgroup.map_commutator, Subgroup.map_top, Subgroup.range_subtype]
-  rw [← h2, h, Subgroup.map_top, Subgroup.range_subtype]
-
 theorem isSimpleGroup_of_lieModel_psl_four_two {Y : Type} [Group Y] (h : LieModel Y .PSL 4 2 2) :
     IsSimpleGroup Y :=
   CFSG.Blueprint.LieModel.isSimpleGroup_of_mem_classicalTags (by decide) h
-
-theorem card_psl_four_two {Y : Type} [Group Y] (h : LieModel Y .PSL 4 2 2) :
-    Nat.card Y = 987033600 :=
-  CFSG.Open.StatedAPI.card_of_statedClassicalModel_psl_four_four (h.statedClassicalModel (by decide))
 
 theorem not_commutative_psl_four_two {Y : Type} [Group Y] (h : LieModel Y .PSL 4 2 2) :
     ∃ a b : Y, a * b ≠ b * a := by
@@ -69,7 +60,7 @@ theorem isQuasisimple_outerLift_of_simple (v : G) {K : Subgroup (OuterSection v)
     CFSG.IsQuasisimple ↥(outerLift v K) := by
   refine CFSG.LocalCores.isQuasisimple_of_mulEquiv (outerLiftEquiv v K) ?_
   refine (CFSG.Foundations.SteinbergCA.quasisimple_iff _).2.2.1.2 ?_
-  exact ⟨commutator_top_of_commutator_eq_self
+  exact ⟨Quasithin.H13.Ch4.E443.F4411.commutator_eq_top_of_perfect
     (liftCore_perfect (QuotientGroup.mk'_surjective _) (ker_mk_vSub_le_center v) hK),
     MulEquiv.isSimpleGroup (liftCore_quotientEquiv (QuotientGroup.mk'_surjective _)
       (ker_mk_vSub_le_center v) hK hKc)⟩

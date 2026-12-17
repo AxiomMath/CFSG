@@ -3,6 +3,7 @@ module
 public import CFSG.ClassicalInvolution.Q3.Q3SSylow
 public import CFSG.LocalAnalysis.ComponentClassification.ClassicalModelStatedBridge
 public import CFSG.LocalAnalysis.RankTwoShapes.UnitaryFour.Bridge
+import CFSG.Shared.Assembly.Subnormal_2
 
 public section
 
@@ -18,7 +19,7 @@ theorem isSubnormal_sup_of_normal {G : Type*} [Group G] {H K N : Subgroup G}
     rw [sup_eq_left.mpr hNK]
     exact IsSubnormal.refl _
   | @step H M K hHM hHN hMK ih =>
-    have hMK' : M ≤ K := isSubnormal_le hMK
+    have hMK' : M ≤ K := IsSubnormal.le hMK
     have hconjN : ∀ m ∈ K, ∀ n ∈ N, m * n * m⁻¹ ∈ N := fun m hm n hn =>
       (Subgroup.normal_subgroupOf_iff hNK).1 hN n m hn hm
     have hconjH : ∀ m ∈ M, ∀ x ∈ H, m * x * m⁻¹ ∈ H := fun m hm x hx =>

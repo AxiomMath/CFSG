@@ -7,7 +7,6 @@ public section
 
 attribute [-instance] instAddCommGroupOfIsSimpleAddGroupOfIsNilpotent
   instCommGroupOfIsSimpleGroupOfIsNilpotent
-attribute [-instance] CFSG.BenderSuzuki.PFAppendixIII.instFactNatPrimeTwo
 
 namespace CFSG.LargeExtraspecial.S8
 
@@ -76,7 +75,7 @@ theorem A1_eq {t : S.O} : A1 S g t = S.Lbar g ⊓ Zbar S g t := by
   rw [A1, Zbar, inf_assoc]
 
 theorem t_mem_Zbar (H : Hyp4 S g) {t : S.O} (ht : t ∈ S.Lbar g) : t ∈ Zbar S g t :=
-  mem_Zbar.mpr ⟨self_mem_Nbar H ht, fun _ hn =>
+  mem_Zbar.mpr ⟨S5.mem_Nbar_self H ht, fun _ hn =>
     commute_of_mem_Rbar H.conj_mem (Nbar_le_Rbar hn)⟩
 
 theorem t_mem_A1 (H : Hyp4 S g) {t : S.O} (ht : t ∈ S.Lbar g) : t ∈ A1 S g t := by
@@ -121,7 +120,7 @@ theorem finrank_nqSub_Zbar_pos (H : Hyp4 S g) {t : S.O} (ht : t ∈ S.Lbar g) [N
     (hZ : ¬ Zbar S g t ≤ zpowers t) : 0 < finrank (ZMod 2) (nqSub S g t (Zbar S g t)) := by
   have : FiniteDimensional (ZMod 2) (NQ S g t) := inferInstance
   have htZ := t_mem_Zbar H ht
-  obtain ⟨z, hzZ, hzt⟩ := IsConcreteLE.not_le_iff_exists.mp hZ
+  obtain ⟨z, hzZ, hzt⟩ := not_le_iff_exists_mem_notMem.mp hZ
   have hzN : z ∈ Nbar S g t := (mem_Zbar.mp hzZ).1
   refine Nat.pos_of_ne_zero fun h0 => hzt ?_
   rw [Submodule.finrank_eq_zero] at h0
@@ -191,7 +190,7 @@ theorem timmesfeld_8_5 (hNo : NoA2 S g) (hΩ : OmegaCase H C ht ht1 hVQ)
     (D : Std H C ht ht1 hVQ) (hA7 : S.Lbar g ⊓ Nbar S g t ≠ zpowers t) :
     IsExtraspecialPGroup 2 (Nbar S g t) := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have htN := self_mem_Nbar H ht
+  have htN := S5.mem_Nbar_self H ht
   have htt : t * t = 1 := mul_self_of_mem_Lbar S H.conj_mem ht
   have hZ := Zbar_le_zpowers hNo hΩ D
   have hct : ∀ n ∈ Nbar S g t, ∀ z ∈ zpowers t, n * z = z * n := by
@@ -220,7 +219,7 @@ theorem timmesfeld_8_5 (hNo : NoA2 S g) (hΩ : OmegaCase H C ht ht1 hVQ)
   ·
     have hnle : ¬ S.Lbar g ⊓ Nbar S g t ≤ zpowers t := fun h =>
       hA7 (le_antisymm h (zpowers_le.mpr ⟨ht, htN⟩))
-    obtain ⟨x, hxA, hxt⟩ := IsConcreteLE.not_le_iff_exists.mp hnle
+    obtain ⟨x, hxA, hxt⟩ := not_le_iff_exists_mem_notMem.mp hnle
     have hxc : (⟨x, hxA.2⟩ : Nbar S g t) ∉ center (Nbar S g t) := fun h =>
       hxt ((hcenter _).mp h)
     rw [mem_center_iff] at hxc

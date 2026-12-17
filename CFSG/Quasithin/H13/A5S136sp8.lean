@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.H13.A5S136sp7
 public import CFSG.Quasithin.H13.A5S136sp3
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -42,7 +43,7 @@ theorem normalizer_le_of_relIndex_two {X : Type} [Group X] [Finite X] {f : ℕ} 
     (hDP : D ≤ P) (hD2 : D.relIndex P = 2) :
     Subgroup.normalizer (D : Set X) ≤ Subgroup.normalizer ((P : Subgroup X) : Set X) := by
   obtain ⟨-, K, _, _, hK, ⟨e⟩⟩ := hX
-  have : CharP K 2 := charP_two_of_card hK
+  have : CharP K 2 := HardMathSupport.Solomon.Coordinator.YS08.LieQ.charP_two_of_card_two_pow' hK
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   obtain ⟨U, hU⟩ := exists_sylow_projUnipotent (r := 2) (K := K) 2 (by norm_num)
   obtain ⟨φ, hφ⟩ := exists_mulEquiv_sylow e P U

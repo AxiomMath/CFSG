@@ -33,15 +33,6 @@ theorem exists_mulEquiv_map_sylow {N : Type*} [Group N] [Finite N] {S T : Subgro
   rw [Subgroup.mem_smul_pointwise_iff_exists, Subgroup.mem_map]
   rfl
 
-theorem card_pCoreOf_eq_card_pCore {X : Type*} [Group X] (L : Subgroup X) :
-    Nat.card (pCoreOf 2 L) = Nat.card (Open.pCore 2 ↥L) :=
-  Subgroup.card_map_of_injective L.subtype_injective
-
-theorem card_pCoreOf_eq_of_mulEquiv {G G' : Type*} [Group G] [Group G'] {H : Subgroup G}
-    {K : Subgroup G'} (e : ↥H ≃* ↥K) : Nat.card (pCoreOf 2 H) = Nat.card (pCoreOf 2 K) := by
-  rw [card_pCoreOf_eq_card_pCore, card_pCoreOf_eq_card_pCore,
-    ← CFSG.LieType.BorelTits.map_pCore_mulEquiv 2 e, Subgroup.card_map_of_injective e.injective]
-
 theorem card_pCoreOf_titsH
     : Nat.card (pCoreOf 2 titsH) = 512 := by
   rw [pCoreOf_titsH, titsQJ_facts.2.2.2]
@@ -105,7 +96,7 @@ theorem titsAmalgamLocal
   let φ : Y ≃* titsD := e.trans quasithinTitsEquivD
   have hpair' := IsYAmalgamPair.map φ hpair
   have hSylS : IsSylowTwoOf titsSD ⊤ := by
-    have := isSylowTwoOf_top_of_sylow titsSylow
+    have := H13.L32A.C.SkPf.isSylowTwoOf_sylow titsSylow
     rwa [coe_titsSylow] at this
   obtain ⟨ρ, hρ⟩ := exists_mulEquiv_map_sylow hSylS hpair'.1
   let f : Y ≃* titsD := φ.trans ρ
@@ -138,7 +129,7 @@ theorem titsAmalgamLocal
     exfalso
     let ψ : ↥L2 ≃* ↥titsH := (iso.φ2.trans (f.subgroupMap M₂)).trans
       ((MulEquiv.subgroupCongr h2).trans (Subgroup.subgroupOfEquivOfLe titsH_le_titsD))
-    have := card_pCoreOf_eq_of_mulEquiv ψ
+    have := Fan86.card_pCoreOf_eq_of_mulEquiv ψ
     rw [hP2, card_pCoreOf_titsH] at this
     norm_num at this
   · exact absurd (h1.trans h2.symm) hne

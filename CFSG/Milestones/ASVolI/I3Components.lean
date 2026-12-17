@@ -81,16 +81,17 @@ public import CFSG.RankThree.PartOne.S10.ThetaNodesUnconditional
 public import CFSG.RankThree.PartOne.S12.Sec159Defs
 public import CFSG.RankThree.PartOne.SPOR.OuterSimple
 public import CFSG.Sporadic.Co1.Module.Involutions
-public import CFSG.Sporadic.Co1.Module.TwoBCertBase
 public import CFSG.Sporadic.Schreier.LyFixedSet
 public import CFSG.Sporadic.SuzOddCore.GraphData
 public import CFSG.Sporadic.SuzOddCore.InvCentralizerBounds
 public import CFSG.Sporadic.SuzOddCore.SmallActionData
 public import CFSG.YGroups.DCE.MaximalB
-public import CFSG.YGroups.Y443.Native.AlignB
-public import CFSG.YGroups.Y443.Native.AlignW
 public import CFSG.YGroups.Y443.Native.CosetData
 public import Certificates.Kernel.J4Count.Prim
+import CFSG.Shared.Foundations.Catalog
+import CFSG.Shared.LocalAnalysis.QuasithinUnique.Ch1.A134Final_2
+import CFSG.Shared.LocalAnalysis.SectionRank.SQT_2
+import CFSG.Shared.Sporadic.Bridge.BBound
 
 public section
 
@@ -148,16 +149,6 @@ theorem burnsideI31_conjClosure_eq {H : Type} [Group H] (L : Subgroup H) :
   unfold CFSG.ASVolI.ChIJK.conjClosure CFSG.QuasithinUnique.I32.normalClosureLayer
   rw [burnsideI31_oddCoreE_eq]
 
-theorem burnsideI31_conjugate_le {G : Type} [Group G] {L K : Subgroup G} {g : G}
-    (hLK : L ≤ K) (hg : g ∈ Subgroup.normalizer (K : Set G)) : CFSG.conjugate L g ≤ K := by
-  rintro _ ⟨y, hy, rfl⟩
-  have h := (Subgroup.mem_normalizer_iff.mp (inv_mem hg) y).mp (hLK hy)
-  simpa [MulAut.conj_apply] using h
-
-theorem burnsideI31_oddCore_eq (G : Type*) [Group G] : CFSG.oddCore G = CFSG.pPrimeCore 2 G := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  exact (CFSG.oddCore_eq_piCore G).trans (CFSG.pPrimeCore_eq_piCore G 2).symm
-
 @[expose] def burnsideI31_EltTwo : Prop :=
   ∀ (Z : Type) [Group Z] [Finite Z], CFSG.Open.lBalanceIsKGroup Z →
     CFSG.Open.lBalancePrimeCore 2 (⊤ : Subgroup Z) = ⊥ →
@@ -214,10 +205,10 @@ theorem burnsideI31_quasisimple {X : Type} [Group X] [Finite X]
     CFSG.ComponentClassification.OddKernelTwoComponents.image φ hφsurj hφker L' hL
   have hKb : CFSG.Open.lBalanceIsKGroup (X ⧸ O) :=
     CFSG.CGT.PushingUpLit.CGT6.openIsKGroup_of_isKGroup
-      ((CFSG.HardMathSupport.Solomon.LocalBalance.Lemma27Ns.s1t_isKGroup_of_open hK).quotient O)
+      ((AGLEmbeddingD2.McLaughlin.cfsgIsKGroup_of_open hK).quotient O)
   have hcoreb : CFSG.Open.lBalancePrimeCore 2 (⊤ : Subgroup (X ⧸ O)) = ⊥ := by
     rw [CFSG.ComponentClassification.LBalance.primeCore_top,
-      ← burnsideI31_oddCore_eq (X ⧸ O)]
+      ← ComponentClassification.BMCase.gmat_oddCore_eq_pPrimeCore_two (X ⧸ O)]
     exact hcore
   have hbal := CFSG.Yardstones.Md42047359a2a.centralizer_case (p := 2) hSch hElt hKb hcoreb Pb hPb
   have hLcPC : CFSG.IsPComponent 2 Lc :=
@@ -234,7 +225,7 @@ theorem burnsideI31_quasisimple {X : Type} [Group X] [Finite X]
     rw [CFSG.ComponentClassification.OddCore.subnormal_intersection Lc hLc.1,
       Subgroup.mem_subgroupOf] at hb
     have hb' : (b : ↥Cb) ∈ CFSG.pPrimeCore 2 ↥Cb := by
-      rw [← burnsideI31_oddCore_eq]
+      rw [← ComponentClassification.BMCase.gmat_oddCore_eq_pPrimeCore_two]
       exact hb
     have hb'' : ((b : ↥Cb) : X ⧸ O) ∈ CFSG.Open.lBalancePrimeCore 2 Cb := by
       rw [CFSG.ComponentClassification.LBalance.primeCore_eq_map]
@@ -371,11 +362,11 @@ theorem burnsideI31_main {H : Type} [Group H] [Finite H]
     have hLK : L ≤ CFSG.QuasithinUnique.I32.normalClosureLayer L := by
       unfold CFSG.QuasithinUnique.I32.normalClosureLayer
       exact le_iSup₂_of_le (1 : H) (Subgroup.one_mem _)
-        (CFSG.ComponentClassification.UnbalancedLayer.conjugate_one L).ge
+        (ComponentClassification.LiteratureLocal.conjugate_one' L).ge
     have hN : (Subgroup.centralizer (CFSG.oddCore H : Set H)).Normal := inferInstance
     have hKO : CFSG.QuasithinUnique.I32.normalClosureLayer L ≤
         Subgroup.centralizer (CFSG.oddCore H : Set H) := by
-      refine iSup₂_le fun g _ => burnsideI31_conjugate_le hLO ?_
+      refine iSup₂_le fun g _ => Quasithin.E6.conjugate_le_of_mem_normalizer hLO ?_
       rw [Subgroup.normalizer_eq_top_iff.mpr hN]
       trivial
     have hJO : J ≤ Subgroup.centralizer (CFSG.oddCore H : Set H) :=
@@ -400,7 +391,7 @@ theorem burnsideI31_main {H : Type} [Group H] [Finite H]
     have hJK' : J ≤ K' := by
       have h1 : J ≤ CFSG.QuasithinUnique.I32.normalClosureLayer L :=
         (CFSG.Quasithin.VolI.I31.le_orbitSubP P J).trans hJeq.ge
-      refine h1.trans (iSup₂_le fun g _ => burnsideI31_conjugate_le hLK' ?_)
+      refine h1.trans (iSup₂_le fun g _ => Quasithin.E6.conjugate_le_of_mem_normalizer hLK' ?_)
       rw [Subgroup.normalizer_eq_top_iff.mpr hK'norm]
       trivial
     have hJperf : Group.IsPerfect ↥J := ⟨CFSG.ComponentClassification.TwoComponents.perfect hJ⟩
@@ -447,7 +438,7 @@ theorem as_I_3_1
     (fun name hname => CFSG.Yardstones.Md42047359a2a.catalogueBp_two_sporadic name hname)
     hHe CFSG.HardMathSupport.Dickson.ElementCaseBp.elementCaseBp
   exact burnsideI31_main CFSG.QuasithinUnique.Vol2Native.a36CoreForSQTKCat_proved
-    CFSG.Quasithin.H13.A5.a38ForSQTKCat_holds hSch hElt
+    Quasithin.H13.A7.a38ForSQTKCat_holds hSch hElt
     (burnsideI31_isKGroup_of_cat
       (fun S _ h => CFSG.Open.QTFaithfulEmptyTauCeti.inCatalog_of_catalog S h) hK)
     P hP L hL

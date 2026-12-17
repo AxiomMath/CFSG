@@ -4,6 +4,7 @@ public import CFSG.GH74.GLS.TwoThin.KGroup
 public import CFSG.GH74.GLS.TwoThin.PumpData
 public import CFSG.GH74.GLS.TwoThin.Equivariance
 public import CFSG.GH74.GLS.TwoThin.Count
+import CFSG.Mathlib.GroupTheory.IsSubnormal
 
 public section
 
@@ -174,10 +175,6 @@ theorem twoThinCentralCover_of (h : TwoThinC2Cover) : TwoThinCentralCover := by
       exact h L L₁ K₀ δ φ hq hC hδs hδk hφs hφo hK₀)
     L L₁ K₀ δ φ trivial hq hLC hδs hδk hφs hφo hK₀
 
-theorem eq_top_or_le_center_of_subnormal {Q : Type*} [Group Q] (hQ : CFSG.IsQuasisimple Q)
-    {U : Subgroup Q} (hU : U.IsSubnormal) : U = ⊤ ∨ U ≤ center Q := by
-  exact CFSG.LocalAnalysis.ComponentInitial.quasisimple_subnormal_subgroups hQ hU
-
 theorem twoThinKGroupVerticalQ_of {Q P : GroupPred}
     (hQP : ∀ (H : Type) [Group H] [Finite H], Q H → ∀ L : Subgroup H, P ↥L)
     (h : TwoThinKGroupVertical'P P) : TwoThinKGroupVerticalQ Q := by
@@ -254,7 +251,7 @@ theorem twoThinKGroupDiagonalQ_of {Q P : GroupPred}
     CatalogueBAlternating.quasisimple_iff_native.mpr ⟨hDa.1, hDa.2⟩
   have hIsub : (I.subgroupOf (swapDiag hAB).range).IsSubnormal :=
     isSubnormal_inf_subgroupOf
-      (Components.mathlib_subnormal_of_chain hI2.1 Subgroup.IsSubnormal.top) hDC
+      (Open.IsSubnormal.mathlib hI2.1 Subgroup.IsSubnormal.top) hDC
   have hmap : (I.subgroupOf (swapDiag hAB).range).map (swapDiag hAB).range.subtype = I :=
     Subgroup.map_subgroupOf_eq_of_le hID
   have hperf' : ⁅I.subgroupOf (swapDiag hAB).range, I.subgroupOf (swapDiag hAB).range⁆ =
@@ -266,7 +263,7 @@ theorem twoThinKGroupDiagonalQ_of {Q P : GroupPred}
     rw [hb, Subgroup.map_bot] at hmap
     exact hne hmap.symm
   have htop : I.subgroupOf (swapDiag hAB).range = ⊤ := by
-    rcases eq_top_or_le_center_of_subnormal hDq hIsub with h1 | h1
+    rcases Monster.B.CTIB.subnormal_eq_top_or_le_center hDq hIsub with h1 | h1
     · exact h1
     · exfalso
       apply hne'

@@ -2,6 +2,10 @@ module
 
 public import CFSG.Quasithin.EmptyFaithful.Stellmacher.S35Std3
 public import CFSG.Quasithin.EmptyFaithful.Stellmacher.S35Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Mathlib.GroupTheory.Index
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
 
 public section
 
@@ -20,29 +24,6 @@ namespace S35.T2C
 variable {G : Type} [Group G] [Finite G] {H M S : Subgroup G}
 
 omit [Finite G] in
-theorem exists_mul_of_mem_sup_comm {U W : Subgroup G} (hc : ∀ u ∈ U, ∀ w ∈ W, u * w = w * u)
-    {x : G} (hx : x ∈ U ⊔ W) : ∃ u ∈ U, ∃ w ∈ W, x = u * w := by
-  let T : Subgroup G :=
-    { carrier := {x | ∃ u ∈ U, ∃ w ∈ W, x = u * w}
-      one_mem' := ⟨1, U.one_mem, 1, W.one_mem, by simp⟩
-      mul_mem' := by
-        rintro _ _ ⟨u₁, hu₁, w₁, hw₁, rfl⟩ ⟨u₂, hu₂, w₂, hw₂, rfl⟩
-        refine ⟨u₁ * u₂, U.mul_mem hu₁ hu₂, w₁ * w₂, W.mul_mem hw₁ hw₂, ?_⟩
-        have h := hc u₂ hu₂ w₁ hw₁
-        calc u₁ * w₁ * (u₂ * w₂) = u₁ * (w₁ * u₂) * w₂ := by group
-          _ = u₁ * (u₂ * w₁) * w₂ := by rw [← h]
-          _ = u₁ * u₂ * (w₁ * w₂) := by group
-      inv_mem' := by
-        rintro _ ⟨u, hu, w, hw, rfl⟩
-        refine ⟨u⁻¹, U.inv_mem hu, w⁻¹, W.inv_mem hw, ?_⟩
-        have h := hc u hu w hw
-        calc (u * w)⁻¹ = (w * u)⁻¹ := by rw [h]
-          _ = u⁻¹ * w⁻¹ := mul_inv_rev w u }
-  have hle : U ⊔ W ≤ T := sup_le (fun u hu => ⟨u, hu, 1, W.one_mem, by simp⟩)
-    (fun w hw => ⟨1, U.one_mem, w, hw, by simp⟩)
-  exact hle hx
-
-omit [Finite G] in
 theorem inf_sup_le_of_card_two {Zt V C : Subgroup G} (hZ : Nat.card Zt = 2)
     (hc : ∀ z ∈ Zt, ∀ v ∈ V, z * v = v * z) (hVC : V ≤ C) (hZC : ¬ Zt ≤ C) :
     Zt ⊓ C = ⊥ ∧ C ⊓ (Zt ⊔ V) ≤ V := by
@@ -56,7 +37,7 @@ theorem inf_sup_le_of_card_two {Zt V C : Subgroup G} (hZ : Nat.card Zt = 2)
     · exact absurd (fun z hz => (show (⟨z, hz⟩ : Zt) ∈ (Zt ⊓ C).subgroupOf Zt by
         rw [h]; trivial).2) hZC
   refine ⟨hbot, fun w ⟨hwC, hw⟩ => ?_⟩
-  obtain ⟨z, hz, v, hv, rfl⟩ := exists_mul_of_mem_sup_comm hc hw
+  obtain ⟨z, hz, v, hv, rfl⟩ := exists_mul_of_mem_sup_of_comm hc hw
   have hzC : z ∈ C := by
     have := C.mul_mem hwC (C.inv_mem (hVC hv))
     simpa using this
@@ -67,29 +48,7 @@ theorem inf_sup_le_of_card_two {Zt V C : Subgroup G} (hZ : Nat.card Zt = 2)
   subst hz1
   simpa using hv
 
-omit [Finite G] in
-theorem le_normalizer_of_comm {A B : Subgroup G} (h : ∀ a ∈ A, ∀ b ∈ B, a * b = b * a) :
-    A ≤ Subgroup.normalizer (B : Set G) := by
-  intro a ha
-  rw [Subgroup.mem_normalizer_iff]
-  intro b
-  constructor
-  · intro hb
-    have : a * b * a⁻¹ = b := by rw [h a ha b hb]; group
-    rwa [this]
-  · intro hb
-    have e : a * (a * b * a⁻¹) = a * b := by
-      calc a * (a * b * a⁻¹) = (a * b * a⁻¹) * a := h a ha _ hb
-        _ = a * b := by group
-    have e2 : a * b * a⁻¹ = b := mul_left_cancel e
-    rwa [e2] at hb
-
 open S35 S35.Std
-
-theorem Wl_le_Wb (hS : Sit H M S) {β l : Geo H M} (hβ : vtype β = false) (hl : l ∈ nbrs β) :
-    Wl l ≤ Wb β := by
-  rw [Wb_eq_iSup_Wl hS hβ]
-  exact le_iSup₂_of_le (f := fun (l : Geo H M) (_ : l ∈ nbrs β) => Wl l) l hl le_rfl
 
 omit [Finite G] in
 theorem Vn_le_Wl_self {β l : Geo H M} (hl : l ∈ nbrs β) : Vn β ≤ Wl l :=
@@ -97,7 +56,7 @@ theorem Vn_le_Wl_self {β l : Geo H M} (hl : l ∈ nbrs β) : Vn β ≤ Wl l :=
 
 theorem Wl_le_inf_stab (hS : Sit H M S) {β l : Geo H M} (hβ : vtype β = false)
     (hl : l ∈ nbrs β) : Wl l ≤ stab β ⊓ stab l :=
-  (Wl_le_Wb hS hβ hl).trans (le_inf ((Wb_le_Qv hS β).trans (pCoreOf_le 2 _))
+  (E10.Wl_le_Wb hS hβ hl).trans (le_inf ((Wb_le_Qv hS β).trans (pCoreOf_le 2 _))
     ((Wb_le_Ql hS hl).trans (pCoreOf_le 2 _)))
 
 theorem not_mem_normalizer_Wl (hS : Sit H M S) {β l : Geo H M} (hβ : vtype β = false)
@@ -149,28 +108,28 @@ theorem link_of_transv (hS : Sit H M S) {β l : Geo H M} (hβ : vtype β = false
   set A := Wl l with hA
   set B := conjSub x A with hB
   have hVA : Vn β ≤ A := Vn_le_Wl_self hl
-  have hAW : A ≤ Wb β := Wl_le_Wb hS hβ hl
+  have hAW : A ≤ Wb β := E10.Wl_le_Wb hS hβ hl
   have hVW : Vn β ≤ Wb β := Vn_le_Wb_self hS hβ
-  have hcardB : Nat.card B = Nat.card A := card_conjSub x A
+  have hcardB : Nat.card B = Nat.card A := Loc442Q.card_conjSub_eq x A
   have hxA : x ∉ Subgroup.normalizer (A : Set G) := not_mem_normalizer_Wl hS hβ hl hP hx hxN
   have hBA : ¬ B ≤ A := fun h =>
-    hxA (mem_normalizer_of_conjSub_eq (Subgroup.eq_of_le_of_card_ge h hcardB.ge))
+    hxA (SBc13.mem_normalizer_of_conjSub_eq_self (Subgroup.eq_of_le_of_card_ge h hcardB.ge))
   have hBsup : B ≤ A ⊔ Zt := fun b hb => conj_mem_sup_of_comm hVA hcomm hb
   have hZV' : ∀ z ∈ Zt, ∀ v ∈ Vn β, z * v = v * z := fun z hz v hv => hWab z (hZW hz) v (hVW hv)
   have hZA : ¬ Zt ≤ A := fun h => hBA (hBsup.trans (sup_le le_rfl h))
   obtain ⟨hZA0, -⟩ := inf_sup_le_of_card_two hZ hZV' hVA hZA
   have hZN : Zt ≤ Subgroup.normalizer (A : Set G) :=
-    le_normalizer_of_comm fun z hz a ha => hWab z (hZW hz) a (hAW ha)
+    CFSG.q_normalizes_of_comm fun z hz a ha => hWab z (hZW hz) a (hAW ha)
   have hBW : B ≤ Wb β := by
     intro b hb
     rw [mem_conjSub] at hb
     have h2 := ((Subgroup.mem_normalizer_iff.mp (Wb_normal β hx)) (x⁻¹ * b * x)).mp (hAW hb)
     simpa [mul_assoc] using h2
   have hAN : A ≤ Subgroup.normalizer (B : Set G) :=
-    le_normalizer_of_comm fun a ha b hb => hWab a (hAW ha) b (hBW hb)
+    CFSG.q_normalizes_of_comm fun a ha b hb => hWab a (hAW ha) b (hBW hb)
   have hpos : 0 < Nat.card A := Nat.card_pos
   have hcardZA : Nat.card (Zt ⊔ A : Subgroup G) = 2 * Nat.card A := by
-    have h1 : (Zt ⊓ A).relIndex Zt = A.relIndex (Zt ⊔ A) := relIndex_inf_eq_relIndex_sup hZN
+    have h1 : (Zt ⊓ A).relIndex Zt = A.relIndex (Zt ⊔ A) := relIndex_inf_eq_of_le_normalizer hZN
     rw [hZA0, Subgroup.relIndex_bot_left, hZ] at h1
     have h2 := Subgroup.relIndex_mul_card A (Zt ⊔ A)
     rw [inf_eq_left.mpr le_sup_right, ← h1] at h2
@@ -190,7 +149,7 @@ theorem link_of_transv (hS : Sit H M S) {β l : Geo H M} (hβ : vtype β = false
       exact hBA (hEq ▸ le_sup_right)
     · rw [hk, mul_comm]
   have hrel : (A ⊓ B).relIndex A = 2 := by
-    have h1 : (A ⊓ B).relIndex A = B.relIndex (A ⊔ B) := relIndex_inf_eq_relIndex_sup hAN
+    have h1 : (A ⊓ B).relIndex A = B.relIndex (A ⊔ B) := relIndex_inf_eq_of_le_normalizer hAN
     have h2 := Subgroup.relIndex_mul_card B (A ⊔ B)
     rw [inf_eq_left.mpr le_sup_right, hcardB, hcardAB, ← h1] at h2
     exact Nat.eq_of_mul_eq_mul_right hpos h2
@@ -203,7 +162,7 @@ theorem link_of_transv (hS : Sit H M S) {β l : Geo H M} (hβ : vtype β = false
   have hVB : Vn β ≤ B := fun v hv => mem_conjSub.mpr (hVA (hVinv v hv))
   have hZB : ¬ Zt ≤ B := by
     intro hZB
-    obtain ⟨z, hz, hzV⟩ := IsConcreteLE.not_le_iff_exists.mp hZV
+    obtain ⟨z, hz, hzV⟩ := not_le_iff_exists_mem_notMem.mp hZV
     have hzB := hZB hz
     rw [mem_conjSub] at hzB
     have hc := hcomm _ hzB

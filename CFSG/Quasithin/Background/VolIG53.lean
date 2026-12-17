@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.H13.A6Model4
 public import CFSG.Quasithin.H13.Sp62S6Over
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -11,8 +12,6 @@ namespace G53
 
 open Equiv CFSG.Quasithin.H13.A6
 
-theorem zmod_two_cases : ∀ c : ZMod 2, c = 0 ∨ c = 1 := by decide
-
 section Scalars
 
 variable {M : Type} [AddCommGroup M]
@@ -21,7 +20,7 @@ variable {M : Type} [AddCommGroup M]
 
 theorem zs_add (h2 : ∀ m : M, m + m = 0) (c d : ZMod 2) (m : M) :
     zs (c + d) m = zs c m + zs d m := by
-  rcases zmod_two_cases c with rfl | rfl <;> rcases zmod_two_cases d with rfl | rfl
+  rcases zmod2_cases c with rfl | rfl <;> rcases zmod2_cases d with rfl | rfl
   · simp [zs]
   · simp [zs]
   · simp [zs]
@@ -32,12 +31,10 @@ end Scalars
 
 @[expose] def zsM (c : ZMod 2) (w : ↥W4) : ↥W4 := if c = 0 then 1 else w
 
-theorem mul_self_P6 : ∀ y : P6, y * y = 1 := by decide +kernel
-
-theorem w4_mul_self (w : ↥W4) : w * w = 1 := Subtype.ext (mul_self_P6 w)
+theorem w4_mul_self (w : ↥W4) : w * w = 1 := Subtype.ext (H13.A6.sq_W4 w)
 
 theorem zsM_add (c d : ZMod 2) (w : ↥W4) : zsM (c + d) w = zsM c w * zsM d w := by
-  rcases zmod_two_cases c with rfl | rfl <;> rcases zmod_two_cases d with rfl | rfl
+  rcases zmod2_cases c with rfl | rfl <;> rcases zmod2_cases d with rfl | rfl
   · simp [zsM]
   · simp [zsM]
   · simp [zsM]
@@ -47,7 +44,7 @@ theorem zsM_add (c d : ZMod 2) (w : ↥W4) : zsM (c + d) w = zsM c w * zsM d w :
 theorem add_self_fun (u : ↥W4 → ZMod 2) : u + u = 0 := by
   funext w
   simp only [Pi.add_apply, Pi.zero_apply]
-  rcases zmod_two_cases (u w) with h | h <;> rw [h] <;> decide
+  rcases zmod2_cases (u w) with h | h <;> rw [h] <;> decide
 
 theorem act4_mul_apply (σ τ : Perm (Fin 6)) (w : ↥W4) :
     act4 (σ * τ) w = act4 σ (act4 τ w) := by
@@ -228,7 +225,7 @@ theorem dot_one_left (z : P6) : dot 1 z = 0 := by
 
 theorem dot_zsM (c : ZMod 2) (w : ↥W4) (z : P6) :
     dot ((zsM c w : ↥W4) : P6) z = c * dot (w : P6) z := by
-  rcases zmod_two_cases c with rfl | rfl
+  rcases zmod2_cases c with rfl | rfl
   · simp [zsM, dot_one_left]
   · simp [zsM]
 
@@ -336,7 +333,7 @@ theorem cA_mem (hN : ∀ σ : Perm (Fin 6), σ ∈ alternatingGroup (Fin 6) → 
   obtain ⟨hA, hB, hC, hT, -⟩ := gens_mem
   have hnorm : v + uact kA v + uact kB v + uact kC v ∈ N :=
     N.add_mem (N.add_mem (N.add_mem hvN (hN _ hA v hvN)) (hN _ hB v hvN)) (hN _ hC v hvN)
-  rcases zmod_two_cases (∑ w, v w * chiA w) with h0 | h1
+  rcases zmod2_cases (∑ w, v w * chiA w) with h0 | h1
   · have hb : ∑ w, v w * chiB w = 1 := by
       rw [h0] at hsum
       linear_combination hsum
@@ -390,7 +387,7 @@ theorem all_mem (hN : ∀ σ : Perm (Fin 6), σ ∈ alternatingGroup (Fin 6) →
   by_cases hd : w = d45
   · rw [hd, add_self_fun]
     exact N.zero_mem
-  rcases zmod_two_cases (dot (w : P6) (dv 4 5)) with h0 | h1
+  rcases zmod2_cases (dot (w : P6) (dv 4 5)) with h0 | h1
   · have hw1 : (w : P6) ≠ 1 := fun h' => hw (Subtype.ext h')
     have hw2 : (w : P6) ≠ dv 4 5 := fun h' => hd (Subtype.ext h')
     obtain ⟨c, hc, hwc, hcd⟩ := exists_common _ w.2 hw1 hw2 h0

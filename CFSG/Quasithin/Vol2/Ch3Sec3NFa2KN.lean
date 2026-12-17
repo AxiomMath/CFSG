@@ -3,6 +3,9 @@ module
 public import CFSG.Quasithin.Vol2.Ch3Sec3NFa2KTC
 public import CFSG.Quasithin.Vol2.Ch3Sec3NFa2Fx
 public import CFSG.Quasithin.Vol2.Ch3Sec3NFa2E6
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Cyclic.Subgroup
 
 public section
 
@@ -21,7 +24,7 @@ variable {G : Type} [Group G]
 theorem le_normalizer_centralizerMod_nfa2 {V₁ X U S : Subgroup G} (hSX : S ≤ X)
     (hSU : S ≤ Subgroup.normalizer (U : Set G)) (hSV : S ≤ Subgroup.centralizer (V₁ : Set G)) :
     S ≤ Subgroup.normalizer ((centralizerMod V₁ X U : Subgroup G) : Set G) := by
-  apply le_normalizer_of_conj_mem'
+  apply CFSG.le_normalizer_of_conj
   intro s hs c hc
   obtain ⟨hcX, hcN, hcU⟩ := mem_centralizerMod.mp hc
   have hsN : s ∈ Subgroup.normalizer (V₁ : Set G) := Subgroup.centralizer_le_normalizer _ (hSV hs)
@@ -67,14 +70,14 @@ theorem A2Cfg.le_TC_of_normal (h37 : A37ForSQTKCat) (h38 : A38ForSQTKCat)
   have hG2N₀ : a2G2 K T ≤ Subgroup.normalizer (conjClosure K T : Set G) :=
     sup_le (fun k hk => Subgroup.le_normalizer hk) (le_normalizer_conjClosure K T)
   have hNN : a2G2 K T ≤ Subgroup.normalizer ((C ⊓ conjClosure K T : Subgroup G) : Set G) := by
-    apply le_normalizer_of_conj_mem'
+    apply CFSG.le_normalizer_of_conj
     intro s hs x hx
     obtain ⟨hxC, hxK₀⟩ := Subgroup.mem_inf.mp hx
     exact Subgroup.mem_inf.mpr ⟨(Subgroup.mem_normalizer_iff.mp (hCn hs) x).mp hxC,
       (Subgroup.mem_normalizer_iff.mp (hG2N₀ hs) x).mp hxK₀⟩
   have hA : (C ⊓ conjClosure K T) ⊓ K ≤ pCoreOf 2 K := by
     have hKN_X : K ≤ Subgroup.normalizer (((C ⊓ conjClosure K T) ⊓ K : Subgroup G) : Set G) := by
-      apply le_normalizer_of_conj_mem'
+      apply CFSG.le_normalizer_of_conj
       intro k hk x hx
       obtain ⟨hxN, hxK⟩ := Subgroup.mem_inf.mp hx
       exact Subgroup.mem_inf.mpr ⟨(Subgroup.mem_normalizer_iff.mp (hNN (hKG hk)) x).mp hxN,
@@ -98,10 +101,10 @@ theorem A2Cfg.le_TC_of_normal (h37 : A37ForSQTKCat) (h38 : A38ForSQTKCat)
     have hconjN : t₀⁻¹ * x * t₀ ∈ C ⊓ conjClosure K T := by
       have h1 := (Subgroup.mem_normalizer_iff.mp (hNN ht₀G) x).mp hxN
       rwa [inv_inv] at h1
-    have hconjK : t₀⁻¹ * x * t₀ ∈ K := (mem_map_conj_iff' K t₀ x).mp hxK'
+    have hconjK : t₀⁻¹ * x * t₀ ∈ K := (gamma_le_of_le_lift_aux_mem_map_conj K t₀ x).mp hxK'
     have hconjP : t₀⁻¹ * x * t₀ ∈ pCoreOf 2 K := hA (Subgroup.mem_inf.mpr ⟨hconjN, hconjK⟩)
     rw [CFSG.LieType.BorelTits.pCoreOf_map_mulEquiv 2 (MulAut.conj t₀) K]
-    exact (mem_map_conj_iff' _ t₀ x).mpr hconjP
+    exact (gamma_le_of_le_lift_aux_mem_map_conj _ t₀ x).mpr hconjP
   have hCK : C ⊓ conjClosure K T ≤
       kerAct K ⊓ kerAct (K.map (MulAut.conj t₀).toMonoidHom) := by
     intro g hg

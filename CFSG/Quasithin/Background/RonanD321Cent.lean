@@ -60,6 +60,6 @@ theorem cent_eq_bot_of_d321Three (hB : D321Base M Mp T L V t) (h3 : D321Three Mp
     rw [hy2, orderOf_one] at hy
     exact hd.one_lt.ne hy
   have h := pCoreOf_two_cent_eq_bot hB.hD
-  rwa [F6.pCoreOf_eq_self_of_isPGroup h2] at h
+  rwa [EmptyFaithfulMultiple.L1547.pCoreOf_eq_self h2] at h
 
 end CFSG.Quasithin.RonanD321

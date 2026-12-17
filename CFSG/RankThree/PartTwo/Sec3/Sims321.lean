@@ -7,6 +7,9 @@ public import CFSG.RankThree.PartTwo.Sec3.Sims321Action
 public import CFSG.RankThree.PartTwo.Sec3.Sims321Group
 public import CFSG.Timmesfeld.Orders.Bang
 public import CFSG.RankThree.PartOne.KC.LinearSubfieldPointwise
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
+import CFSG.Shared.Mathlib.Algebra.Group.End
 
 public section
 
@@ -54,23 +57,12 @@ theorem omegaZOf_facts {G : Type*} [Group G] (Q : Subgroup G) :
     fun x hx => (key x hx).2.2⟩
   exact ((key y hy).2.2 x (key x hx).1)
 
-theorem mem_omegaOneCenter_top {S : Type*} [Group S] (z : S) :
-    z ∈ CFSG.omegaOneCenter (⊤ : Subgroup S) ↔ z ∈ Subgroup.center S ∧ z ^ 2 = 1 := by
-  constructor
-  · rintro ⟨⟨w, hw, rfl⟩, hz⟩
-    refine ⟨Subgroup.mem_center_iff.mpr fun y => ?_, hz⟩
-    exact congrArg Subtype.val (Subgroup.mem_center_iff.mp hw ⟨y, Subgroup.mem_top y⟩)
-  · rintro ⟨hz, hz2⟩
-    refine ⟨⟨⟨z, Subgroup.mem_top z⟩, Subgroup.mem_center_iff.mpr fun y => Subtype.ext ?_, rfl⟩,
-      hz2⟩
-    exact Subgroup.mem_center_iff.mp hz y
-
 instance omegaOneCenter_top_characteristic' {S : Type*} [Group S] :
     (CFSG.omegaOneCenter (⊤ : Subgroup S)).Characteristic := by
   rw [Subgroup.characteristic_iff_map_le]
   rintro φ _ ⟨z, hz, rfl⟩
-  rw [SetLike.mem_coe, mem_omegaOneCenter_top] at hz
-  rw [mem_omegaOneCenter_top]
+  rw [SetLike.mem_coe, Sec18.Item181ThreeProof.mem_omegaOneCenter_top_iff] at hz
+  rw [Sec18.Item181ThreeProof.mem_omegaOneCenter_top_iff]
   refine ⟨Subgroup.mem_center_iff.mpr fun y => ?_, by
     change φ z ^ 2 = 1
     rw [← map_pow, hz.2, map_one]⟩
@@ -81,19 +73,7 @@ instance omegaOneCenter_top_characteristic' {S : Type*} [Group S] :
 theorem le_normalizer_omegaZOf {G : Type*} [Group G] (X : Subgroup G) :
     X ≤ Subgroup.normalizer (omegaZOf (CFSG.Open.pCoreOf 2 X) : Set G) :=
   (CFSG.LieType.BorelTits.le_normalizer_pCoreOf 2 X).trans
-    (CFSG.LieType.BorelTits.normalizer_le_normalizer_map_of_characteristic _)
-
-theorem pCoreOf_le_of_sylow {G : Type*} [Group G] [Finite G] {T X : Subgroup G}
-    (hT : CFSG.ABGLocalTools.IsSylowOf 2 T X) : CFSG.Open.pCoreOf 2 X ≤ T := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  obtain ⟨S, rfl⟩ := hT
-  have : (CFSG.pCore 2 X).Normal := CFSG.pCore_normal
-  exact Subgroup.map_mono (CFSG.pCore_isPGroup.le_sylow_of_normal S)
-
-theorem mulAut_mul_conj_mul_inv {P : Type*} [Group P] (α : MulAut P) (z : P) :
-    α * MulAut.conj z * α⁻¹ = MulAut.conj (α z) := by
-  ext p
-  simp only [MulAut.mul_apply, MulAut.conj_apply, map_mul, map_inv, MulAut.apply_inv_self]
+    (Holt.General.NoRelevant.normalizer_le_normalizer_map _)
 
 theorem orderOf_two_eq_of_ppd {n r : ℕ} (hr : r.Prime) (hr3 : r ∣ 2 ^ (3 * n) - 1)
     (hrk : ∀ k : ℕ, 0 < k → k < 3 * n → ¬ r ∣ 2 ^ k - 1) (hn : 0 < n) :
@@ -267,11 +247,6 @@ theorem rhoX_outer (hL : L ∈ oTwoComponentsIn X) (hT : CFSG.ABGLocalTools.IsSy
   change (rhoX hLN φ x) ^ 2 ^ a = 1
   rw [← map_pow, hxa, map_one]
 
-omit [Finite G] in
-theorem le_of_isSylowOf' {T X : Subgroup G} (hT : CFSG.ABGLocalTools.IsSylowOf 2 T X) : T ≤ X := by
-  obtain ⟨S, rfl⟩ := hT
-  exact Subgroup.map_subtype_le _
-
 include hLN φ in
 theorem relIndex_inf_sup_le_two (hL : L ∈ oTwoComponentsIn X)
     (hT : CFSG.ABGLocalTools.IsSylowOf 2 T X) (hLT : L ⊔ T = X) (hn : Odd n) {A : Subgroup G}
@@ -357,11 +332,11 @@ theorem card_imgSL_lt (_hL : L ∈ oTwoComponentsIn X) (_hT : CFSG.ABGLocalTools
             (proj 3 (GaloisField 2 n) g)) := by
           rw [conjAut_mul_dualAut_proj]; rfl
       _ = rhoX hLN φ ⟨t, htX⟩ * theta n g * (rhoX hLN φ ⟨t, htX⟩)⁻¹ := by
-          rw [htB, theta, MonoidHom.comp_apply, mulAut_mul_conj_mul_inv]
+          rw [htB, theta, MonoidHom.comp_apply, Fischer.mul_conj_mul_inv]
       _ = theta n g := by rw [← ha, ← map_inv, ← map_mul, ← map_mul, hta]
   set S'' := (FFModules.dotOrth S).map (Matrix.mulVecLin (B : Matrix (Fin 3) (Fin 3) _))
   have hdim : Module.finrank (GaloisField 2 n) S'' + Module.finrank (GaloisField 2 n) S = 3 := by
-    rw [CFSG.RankThree.PartTwo.Sec20.Res7.finrank_map_gl, FFModules.finrank_dotOrth]
+    rw [finrank_map_mulVecLin_gl, FFModules.finrank_dotOrth]
   have hS''d : Module.finrank (GaloisField 2 n) S'' = 1 ∨
       Module.finrank (GaloisField 2 n) S'' = 2 := by omega
   have hle' : transvectionGroup S ≤ transvectionGroup S'' := fun g hg => by
@@ -378,10 +353,6 @@ theorem card_imgSL_lt (_hL : L ∈ oTwoComponentsIn X) (_hT : CFSG.ABGLocalTools
     rw [← natFix_transvectionGroup hS0, heq, natFix_transvectionGroup hS''0]
   rw [← this] at hdim
   omega
-
-theorem relIndex_ne_zero_of_finite {G : Type*} [Group G] [Finite G] (H K : Subgroup G) :
-    H.relIndex K ≠ 0 :=
-  Subgroup.index_ne_zero_of_finite
 
 theorem card_galoisField (hn : n ≠ 0) [Fintype (GaloisField 2 n)] :
     Fintype.card (GaloisField 2 n) = 2 ^ n := by
@@ -457,7 +428,7 @@ theorem caseOuter (hL : L ∈ oTwoComponentsIn X)
   have hAX : A ≤ X := hAT.trans hTX
   obtain ⟨hVc, hV2, hVQ, hQV⟩ := omegaZOf_facts (CFSG.Open.pCoreOf 2 X)
   have hXV := le_normalizer_omegaZOf X
-  have hVT := hVQ.trans (pCoreOf_le_of_sylow hT)
+  have hVT := hVQ.trans (LocalAnalysis.UniquenessCase.PartTwo.s16c7_pCoreOf_le_of_isSylowOf hT)
   have hoff := relIndex_le_of_famG hVT hVc hV2 (hTX.trans hXV) hA
   have hoff' : (A ⊓ Subgroup.centralizer (omegaZOf (CFSG.Open.pCoreOf 2 X) : Set G)).relIndex A ≤
       (A ⊓ CFSG.Open.pCoreOf 2 X).relIndex A :=
@@ -483,7 +454,7 @@ theorem caseOuter (hL : L ∈ oTwoComponentsIn X)
   set yX : X := ⟨y, hLX y.2⟩ with hyX
   have hconj : rhoX hLN φ (⟨t, htX⟩ * yX * (⟨t, htX⟩ : X)⁻¹) = rhoX hLN φ yX⁻¹ := by
     rw [map_mul, map_mul, map_inv, map_inv, rhoX_eq_conj hLN φ yX y rfl,
-      mulAut_mul_conj_mul_inv, hyg, htB, conjAut_mul_dualAut_proj, hginv, map_inv, map_inv]
+      Fischer.mul_conj_mul_inv, hyg, htB, conjAut_mul_dualAut_proj, hginv, map_inv, map_inv]
   have hsy : ∀ v ∈ omegaZOf (CFSG.Open.pCoreOf 2 X),
       (t * y * t⁻¹) * v * (t * y * t⁻¹)⁻¹ = (y : G)⁻¹ * v * y := by
     intro v hv
@@ -564,7 +535,7 @@ theorem lower_of_symm (hL : L ∈ oTwoComponentsIn X) (hT : CFSG.ABGLocalTools.I
     simpa [pow_two] using this
   have hconj : rhoX hLN φ (s * yX * s⁻¹) = rhoX hLN φ yX⁻¹ := by
     rw [map_mul, map_mul, map_inv, map_inv, rhoX_eq_conj hLN φ yX y rfl,
-      mulAut_mul_conj_mul_inv, hyg, hδ, dualAut_proj, transpose_inv_eq_of_symm hy₀s, map_inv,
+      Fischer.mul_conj_mul_inv, hyg, hδ, dualAut_proj, transpose_inv_eq_of_symm hy₀s, map_inv,
       map_inv]
   have hsy : ∀ v ∈ omegaZOf (CFSG.Open.pCoreOf 2 X),
       ((s : G) * y * (s : G)⁻¹) * v * ((s : G) * y * (s : G)⁻¹)⁻¹ = (y : G)⁻¹ * v * y := by
@@ -683,7 +654,7 @@ theorem map_imgSL_le {A : Subgroup G} (g₁ : X) (h : SL(3, GaloisField 2 n))
   rintro _ ⟨g, hg, rfl⟩
   obtain ⟨a, haA, ha⟩ := (mem_imgSL hLN φ).mp hg
   refine (mem_imgSL hLN φ).mpr ⟨g₁ * a * g₁⁻¹, ⟨a, haA, by simp [MulAut.conj_apply]⟩, ?_⟩
-  rw [map_mul, map_mul, map_inv, ha, theta, MonoidHom.comp_apply, mulAut_mul_conj_mul_inv, hg₁]
+  rw [map_mul, map_mul, map_inv, ha, theta, MonoidHom.comp_apply, Fischer.mul_conj_mul_inv, hg₁]
   have hcd : (conjAut 3 (GaloisField 2 n) A₀ * dualAut 3 (GaloisField 2 n))
       (proj 3 (GaloisField 2 n) g) = proj 3 (GaloisField 2 n)
         (CatalogueBHigherLinearAction.slConjugation 3 _ A₀
@@ -695,7 +666,7 @@ theorem map_imgSL_le {A : Subgroup G} (g₁ : X) (h : SL(3, GaloisField 2 n))
 theorem finrank_map_sl {F : Type*} [Field F] (h : SL(3, F)) (W : Submodule F (Fin 3 → F)) :
     Module.finrank F (W.map (Matrix.mulVecLin (h : Matrix (Fin 3) (Fin 3) F))) =
       Module.finrank F W :=
-  CFSG.RankThree.PartTwo.Sec20.Res7.finrank_map_gl (Matrix.SpecialLinearGroup.toGL h) W
+  finrank_map_mulVecLin_gl (Matrix.SpecialLinearGroup.toGL h) W
 
 omit [Finite G] in
 theorem imgSL_mono {H₁ H₂ : Subgroup G} (h : H₁ ≤ H₂) : imgSL hLN φ H₁ ≤ imgSL hLN φ H₂ :=
@@ -716,7 +687,7 @@ theorem caseInner (hL : L ∈ oTwoComponentsIn X)
   have hAX : A ≤ X := hAT.trans hTX
   obtain ⟨hVc, hV2, hVQ, hQV⟩ := omegaZOf_facts (CFSG.Open.pCoreOf 2 X)
   have hXV := le_normalizer_omegaZOf X
-  have hVT := hVQ.trans (pCoreOf_le_of_sylow hT)
+  have hVT := hVQ.trans (LocalAnalysis.UniquenessCase.PartTwo.s16c7_pCoreOf_le_of_isSylowOf hT)
   set V := omegaZOf (CFSG.Open.pCoreOf 2 X) with hVdef
   have hoff := relIndex_le_of_famG hVT hVc hV2 (hTX.trans hXV) hA
   have hoff' : (A ⊓ Subgroup.centralizer (V : Set G)).relIndex A ≤
@@ -775,7 +746,7 @@ theorem caseInner (hL : L ∈ oTwoComponentsIn X)
   set S'' := (FFModules.dotOrth S).map (Matrix.mulVecLin (A₀ : Matrix (Fin 3) (Fin 3) _))
     with hS''
   have hdim : Module.finrank (GaloisField 2 n) S'' + Module.finrank (GaloisField 2 n) S = 3 := by
-    rw [hS'', CFSG.RankThree.PartTwo.Sec20.Res7.finrank_map_gl, FFModules.finrank_dotOrth]
+    rw [hS'', finrank_map_mulVecLin_gl, FFModules.finrank_dotOrth]
   obtain ⟨h, hgen, hhd⟩ : ∃ h : SL(3, GaloisField 2 n),
       transvectionGroup S ⊔
         transvectionGroup (S''.map (Matrix.mulVecLin (h : Matrix (Fin 3) (Fin 3) _))) = ⊤ ∧

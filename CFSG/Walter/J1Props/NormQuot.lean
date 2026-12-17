@@ -38,6 +38,7 @@ public import Mathlib.Tactic.NormNum.RealSqrt
 public import Mathlib.Tactic.Polynomial.Basic
 public import Mathlib.Tactic.ReduceModChar
 public import Mathlib.Topology.Sheaves.Init
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
 
 public section
 
@@ -74,11 +75,6 @@ theorem isCyclic_normQuot [Finite L] {p : ℕ} [hp : Fact p.Prime] (P : Subgroup
       rw [← Subgroup.index_eq_card]
       exact Subgroup.index_dvd_card _
     exact h1.trans (Subgroup.card_subgroup_dvd_card _)
-
-theorem mem_centralizer_zpowers_iff {y g : L} :
-    g ∈ Subgroup.centralizer ((Subgroup.zpowers y : Subgroup L) : Set L) ↔ g * y = y * g := by
-  rw [Subgroup.zpowers_eq_closure, Subgroup.centralizer_closure,
-    Subgroup.mem_centralizer_singleton_iff, commute_iff_eq]
 
 set_option linter.unusedVariables false in
 theorem dvd_card_normQuot [Finite L] {y r : L}

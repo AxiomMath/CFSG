@@ -6,6 +6,7 @@ import CFSG.GroupTheory.PCoreSurjective
 import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Fourteen3a
 import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Nine24XBasic
 import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Section23.ParabolicTransfer
+import CFSG.Shared.Foundations.Basic
 
 public section
 
@@ -47,15 +48,6 @@ private lemma k89kf_conj_mod_iff {G : Type} [Group G] {L O : Subgroup G} {ω z y
       simpa [mul_assoc] using h1
     exact hA
 
-private lemma k89kf_centralizer_singleton_le_zpowers {G : Type} [Group G] (x : G) :
-    Subgroup.centralizer ({x} : Set G) ≤
-      Subgroup.centralizer ((Subgroup.zpowers x : Subgroup G) : Set G) := by
-  intro g hg
-  rw [Subgroup.mem_centralizer_iff] at hg ⊢
-  intro h hh
-  obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.mp hh
-  exact (Commute.zpow_left (show Commute x g from hg x (by simp)) k).eq
-
 private lemma k89kf_mem_pCore_iff {G : Type} [Group G] {L O : Subgroup G}
     (hO : O = pCoreOf 2 L) (w : ↥L) : w ∈ CFSG.pCore 2 ↥L ↔ (w : G) ∈ O := by
   rw [hO]
@@ -89,33 +81,6 @@ private lemma k89kf_le_of_isPGroup_quotient {G : Type} [Group G] {p q : ℕ}
     rw [hbot, Subgroup.mem_bot] at hmem
     exact hmem
   rwa [show ρ.ker = K.subgroupOf C from QuotientGroup.ker_mk' _] at hxker
-
-private lemma k89kf_normal_dichotomy {Q : Type} [Group Q] (h : CFSG.IsQuasisimple Q)
-    (M : Subgroup Q) [M.Normal] : M ≤ Subgroup.center Q ∨ M = ⊤ := by
-  obtain ⟨hperf, hsimple, -⟩ := h
-  rcases hsimple.eq_bot_or_eq_top_of_normal
-    (M.map (QuotientGroup.mk' (Subgroup.center Q))) with h0 | h1
-  · left
-    intro x hx
-    have : QuotientGroup.mk' (Subgroup.center Q) x ∈ (⊥ : Subgroup (Q ⧸ Subgroup.center Q)) :=
-      h0 ▸ ⟨x, hx, rfl⟩
-    exact (QuotientGroup.eq_one_iff x).mp (Subgroup.mem_bot.mp this)
-  · right
-    have hMZ : M ⊔ Subgroup.center Q = ⊤ := by
-      have := Subgroup.comap_map_eq (QuotientGroup.mk' (Subgroup.center Q)) M
-      rw [h1, Subgroup.comap_top, QuotientGroup.ker_mk'] at this
-      exact this.symm
-    have hle : commutator Q ≤ M := by
-      have e : commutator Q = ⁅M ⊔ Subgroup.center Q, M ⊔ Subgroup.center Q⁆ := by
-        rw [hMZ]; rfl
-      rw [e]
-      have hn : (M ⊔ Subgroup.center Q).Normal := by rw [hMZ]; infer_instance
-      rw [Subgroup.commutator_sup_right, Subgroup.commutator_center_left, sup_bot_eq,
-        Subgroup.commutator_sup_left, Subgroup.commutator_center_right, sup_bot_eq]
-      exact Subgroup.commutator_le_left M M
-    have hperf' : commutator Q = ⊤ := Group.IsPerfect.commutator_eq_top
-    rw [hperf'] at hle
-    exact top_le_iff.mp hle
 
 private lemma k89kf_Hinf_eq_self_of_isPerfect {G : Type} [Group G] [Finite G] {H : Subgroup G}
     (hperf : Group.IsPerfect ↥H) : Hinf H = H := by
@@ -183,7 +148,7 @@ theorem s889_facts {G : Type} [Group G] [Finite G] (D : Data G)
   have hZ_le_Q : Z ≤ Q := by rw [hZ]; exact inf_le_left
   have hZ_le_L : Z ≤ L := hZ_le_Q.trans inf_le_right
   obtain ⟨z, hzZ, y, hyC, hzy⟩ := hω.fac
-  have hy : ∀ l ∈ L, y * l * y⁻¹ * l⁻¹ ∈ O := (CFSG.LocalAnalysis.UniquenessCase.PartTwo.mem_centOverO2_iff.mp hyC).2
+  have hy : ∀ l ∈ L, y * l * y⁻¹ * l⁻¹ ∈ O := (PartTwo.Inputs1719.UC410.mem_centOverO2_iff_uc410.mp hyC).2
   have hzQ : z ∈ Q := hZ_le_Q hzZ
   have hzL : z ∈ L := hZ_le_L hzZ
   have hz_ne : z ≠ 1 := by
@@ -250,7 +215,7 @@ theorem s889_facts {G : Type} [Group G] [Finite G] (D : Data G)
         rw [← map_mul, ← map_mul]
         exact QuotientGroup.eq_iff_div_mem.mpr hdiv
       rw [hĈ, hmapZ]
-      exact k89kf_centralizer_singleton_le_zpowers _ hcomm
+      exact cen_le_centralizer_zpowers _ hcomm
     · intro x hx
       rw [hĈ] at hx
       obtain ⟨b, rfl⟩ := QuotientGroup.mk'_surjective (CFSG.pCore 2 ↥L) x

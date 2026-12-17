@@ -6,6 +6,8 @@ import CFSG.RankThree.PartTwo.Sec13.OmegaNonempty
 import CFSG.RankThree.PartTwo.Sec13.Naturality
 import CFSG.RankThree.PartTwo.Sec13.Item13Theta
 import CFSG.RankThree.PartTwo.Sec6.Item612
+import CFSG.Shared.RankThree.LocalRank.ThetaPlaneAlpha
+import CFSG.Shared.RankThree.PartTwo.Sec13.AlphaMonotone
 
 public section
 

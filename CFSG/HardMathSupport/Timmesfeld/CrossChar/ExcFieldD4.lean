@@ -2,6 +2,8 @@ module
 
 public import CFSG.HardMathSupport.Timmesfeld.CrossChar.ExcFieldCore
 public import CFSG.RankThree.Chevalley.SteinbergCFTrialityNoninnerDescent
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.Algebra.Ring.Aut
 
 public section
 
@@ -44,7 +46,7 @@ theorem fieldCoreAt_D4 {ℓ f : ℕ} (hℓ : ℓ.Prime) (hf : 1 ≤ f) (K : Type
   have hd1 : 1 ≤ f / p := Nat.div_pos (Nat.le_of_dvd (by omega) hpf) hp.pos
   set d := f / p with hd
   set δc := φ ^ (3 * d) with hδcdef
-  have hδc : ∀ c, δc c = c ^ ℓ ^ (3 * d) := fun c => ringAut_pow_apply_of_frobenius hφ _ c
+  have hδc : ∀ c, δc c = c ^ ℓ ^ (3 * d) := fun c => pow_apply_eq_pow_of_frobenius hφ _ c
   have hm3 : Nat.Coprime p 3 := (Nat.coprime_primes hp Nat.prime_three).2 (by omega)
   have hK' : Nat.card K = ℓ ^ (3 * d * p) := by rw [hK3, mul_assoc, hdp]
   have hσ' : ∀ c, σ c = c ^ ℓ ^ (d * p) := fun c => by rw [hdp]; exact hσ c
@@ -61,9 +63,9 @@ theorem fieldCoreAt_D4 {ℓ f : ℕ} (hℓ : ℓ.Prime) (hf : 1 ≤ f) (K : Type
     exact hp.one_lt.ne hδord
   have hz : Subgroup.zpowers η = Subgroup.zpowers δc := by
     refine le_antisymm (Subgroup.zpowers_le.2 ?_) (Subgroup.zpowers_le.2 ?_)
-    · exact mem_zpowers_of_pow_eq_one_of_isCyclic' hp.pos hδcord
+    · exact mem_zpowers_of_pow_eq_one hp.pos hδcord
         (by rw [← hηp']; exact pow_orderOf_eq_one η)
-    · exact mem_zpowers_of_pow_eq_one_of_isCyclic' hp.pos hηp' hδcp
+    · exact mem_zpowers_of_pow_eq_one hp.pos hηp' hδcp
   have hzA : Subgroup.zpowers (fieldActor (t := TwistTag.D4) σ δc) =
       Subgroup.zpowers (fieldActor (t := TwistTag.D4) σ η) := by
     have h1 := MonoidHom.map_zpowers (fieldActorHom (t := TwistTag.D4) σ) η
@@ -113,7 +115,7 @@ theorem not_coprime_card_trialityFieldImage {ℓ f p : ℕ} (hℓ : ℓ.Prime) (
       c ^ ((ℓ ^ d) ^ (p % 3)) := by
     intro c
     apply Subtype.ext
-    rw [RingEquiv.toRingHom_eq_coe, RingEquiv.coe_toRingHom, hσ0, SubmonoidClass.coe_pow,
+    rw [RingEquiv.toRingHom_eq_coe, RingHom.coe_coe, hσ0, SubmonoidClass.coe_pow,
       hσ' (c : K)]
     have h1 : (c : K) ^ ℓ ^ (3 * d) = c := SteinbergBT.pow_card_eq_self_of_mem hk0 c.2
     have h2 : ∀ m : ℕ, (c : K) ^ (ℓ ^ (3 * d)) ^ m = c := by

@@ -3,6 +3,9 @@ module
 public import CFSG.Monster.Existence.TwoB
 public import CFSG.Monster.Existence.Monolith
 public import CFSG.Monster.B.Cbar.SylowControl
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
 
 public section
 
@@ -63,7 +66,7 @@ theorem IsTwoBCentralizer.inf_centralizer_eq [Finite G] {z : G} (hz : orderOf z 
   refine le_antisymm ?_ ?_
   · rintro g ⟨-, hg⟩
     have hgQ : g ∈ twoCore z := h.2.2.1 hg
-    rw [← h.center_eq hz, B.map_center_eq_inf_centralizer]
+    rw [← h.center_eq hz, center_map_subtype_eq_inf_centralizer]
     exact ⟨hgQ, hg⟩
   · rw [zpowers_le]
     exact ⟨self_mem_cent z, self_mem_centralizer_twoCore z⟩
@@ -96,10 +99,6 @@ theorem IsTwoBCentralizer.sylow [Finite G] {z : G} (hz : orderOf z = 2)
   obtain ⟨S, hS, hZ⟩ := h1 P
   refine ⟨S, hS, ?_, hZ⟩
   rw [hS, card_map_of_injective (cent z).subtype_injective, h.card_sylow P]
-
-theorem orderOf_xGmat : orderOf xGmat = 2 := by
-  rw [← orderOf_injective Gmat.subtype Gmat.subtype_injective]
-  exact orderOf_xmat
 
 theorem generated_group_Sylow_two_reduction :
     (cent xGmat).map Gmat.subtype = Hmat ∧
@@ -189,3 +188,17 @@ theorem MGriess_finite_nonabelian_simple :
   exact hxxt (h'.symm.trans hconj)
 
 end CFSG.Monster.Existence
+
+end
+
+namespace CFSG.HardMathSupport.Timmesfeld.SporadicBalance.MonsterEleven
+open CFSG.Monster
+open CFSG.Monster.Spin
+open CFSG.Monster.Generated
+open CFSG.Monster.Existence
+open CFSG.Monster.Griess
+
+public theorem xGmat_mul_self : xGmat * xGmat = 1 := by
+  rw [← pow_two, ← orderOf_xGmat, pow_orderOf_eq_one]
+
+end CFSG.HardMathSupport.Timmesfeld.SporadicBalance.MonsterEleven

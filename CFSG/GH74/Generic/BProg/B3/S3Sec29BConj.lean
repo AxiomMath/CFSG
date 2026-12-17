@@ -1,6 +1,7 @@
 module
 
 public import CFSG.GH74.Generic.BProg.B3.S3Boot293
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
 
 public section
 
@@ -55,7 +56,7 @@ theorem obs52_map_conj [Finite G] {B : Subgroup G} {b b' g : G} {D J : Subgroup 
     rwa [e] at h
   · intro d hd
     obtain ⟨d₀, hd₀, rfl⟩ := hd
-    exact S3Boot293.mem_normalizer_map_conj (hobs.D_norm hd₀) g
+    exact conj_mem_normalizer_map (hobs.D_norm hd₀) g
   · intro d hd hne hmem
     obtain ⟨d₀, hd₀, rfl⟩ := hd
     apply hobs.D_faith d₀ hd₀ (fun h => hne (by simp [h]))

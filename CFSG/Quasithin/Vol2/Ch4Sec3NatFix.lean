@@ -28,7 +28,7 @@ theorem eq_zero_of_mulVec_eq_of_planeStab (hKG : SL3ParabolicAutFact) {F : Type}
   have hmat_e : ∀ γ : SpecialLinearGroup (Fin 3) F, mat (e γ) = γ :=
     fun γ => specialLinearGroupEquivStatedSL_coe 3 F γ
   have h2 : (2 : F) = 0 := by
-    have h := FiniteField.cast_card_eq_zero F
+    have h := Nat.cast_card_eq_zero F
     rw [hF, Nat.cast_pow] at h
     exact pow_eq_zero_iff (by omega) |>.mp h
   have hWtop : W < ⊤ := by

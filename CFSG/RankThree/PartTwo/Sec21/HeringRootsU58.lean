@@ -1,6 +1,7 @@
 module
 
 public import CFSG.RankThree.PartTwo.Sec21.HeringRootsU58Blocks
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -83,9 +84,9 @@ theorem congr_normalizer {I A : Subgroup G} (hAI : A ≤ I) (Φ : I ≃* N)
   obtain ⟨c, rfl⟩ := (thetaA hAI Φ hΦA).surjective a'
   have hxy : (⟨((A.normalizerMonoidHom n c : A) : G), hAI (A.normalizerMonoidHom n c).2⟩ : I) =
       (⟨(n : G), hn⟩ : I) * ⟨(c : G), hAI c.2⟩ * (⟨(n : G), hn⟩ : I)⁻¹ :=
-    Subtype.ext (normalizerMonoidHom_coe_apply_G n c)
+    Subtype.ext (normalizerMonoidHom_val n c)
   rw [MulAut.congr_apply, MulEquiv.trans_apply, MulEquiv.symm_apply_apply, MulEquiv.trans_apply,
-    normalizerMonoidHom_coe_apply_G, coe_thetaA hAI Φ hΦA, coe_thetaA hAI Φ hΦA, hxy, map_mul,
+    normalizerMonoidHom_val, coe_thetaA hAI Φ hΦA, coe_thetaA hAI Φ hΦA, hxy, map_mul,
     map_mul, map_inv]
 
 theorem starOf_map_TA {I A : Subgroup G} (hAI : A ≤ I) (Φ : I ≃* N)
@@ -146,7 +147,7 @@ theorem exists_Phi {I A : Subgroup G} (hAI : A ≤ I) (hAe : IsElemAbelian 3 A)
     ∃ Φ : I ≃* SUI, (A.subgroupOf I).map Φ.toMonoidHom = A0 := by
   set e' : I ≃* SUI := e.trans equivSUI with he'
   have hA'e : IsElemAbelian 3 ((A.subgroupOf I).map e'.toMonoidHom) :=
-    CFSG.RankThree.PartTwo.Sec21.isElemAbelian_map (isElemAbelian_subgroupOf hAe I) _
+    Quasithin.Vol2.Ch11.O10.isElemAbelian_map_hom (LocalAnalysis.GLTheoremB.MovingAround.l119_isElemAbelian_subgroupOf hAe I) _
   have hcardA : Nat.card ((A.subgroupOf I).map e'.toMonoidHom) = 3 ^ 4 := by
     rw [Subgroup.card_map_of_injective e'.injective,
       Nat.card_congr (Subgroup.subgroupOfEquivOfLe hAI).toEquiv, hA]
@@ -293,7 +294,7 @@ theorem terminalRootComponents : TerminalRootComponentsU58 := by
   intro G _ _ I A hAI hAe hT D hrefl hconj hcl B hBA hB3 X hX
   obtain ⟨⟨e⟩, hA⟩ := hT
   obtain ⟨Φ, hΦA⟩ := exists_Phi hAI hAe e hA
-  obtain ⟨b, -, hb1, rfl⟩ := exists_gen_of_card_three hB3
+  obtain ⟨b, -, hb1, rfl⟩ := AGLEmbeddingD2.exists_eq_zpowers_of_card_three hB3
   have hbA : b ∈ A := hBA (Subgroup.mem_zpowers b)
   have hbI : b ∈ I := hAI hbA
   have ha1 : (⟨b, hbA⟩ : A) ≠ 1 := fun h => hb1 (congrArg Subtype.val h)
@@ -313,14 +314,12 @@ theorem terminalRootComponents : TerminalRootComponentsU58 := by
   have hPB : ∀ P : Subgroup G, P ≤ Subgroup.centralizer (fixedInG A ψ : Set G) →
       P ≤ Subgroup.centralizer ((Subgroup.zpowers b : Subgroup G) : Set G) := by
     intro P hPC x hx
-    exact mem_centralizer_zpowers_iff.mpr (Subgroup.mem_centralizer_iff.mp (hPC hx) b hbC)
+    exact BrauerLinearThree.mem_centralizer_zpowers_iff.mpr (Subgroup.mem_centralizer_iff.mp (hPC hx) b hbC)
   refine ⟨ψ, hψD, fun P hPI hPC hPperf => le_map_subtype_of_subgroupOf_le (le_inf hPI (hPB P hPC))
     (subgroupOf_le_of_perfect hAI Φ hΦA hψ hij hfib hHI hΦH hmemY hPI hPC hPperf)⟩
 
 end Model
 
 end RootsU58
-
-theorem terminalRootComponentsU58 : TerminalRootComponentsU58 := RootsU58.terminalRootComponents
 
 end CFSG.RankThree.PartTwo.Sec21

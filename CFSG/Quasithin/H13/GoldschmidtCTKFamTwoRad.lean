@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.QuasithinUnique.Ch1.L239PairsLieCoprime
 public import CFSG.Adapters.ProjectiveSpecialLinear
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -12,17 +13,13 @@ open scoped commutatorElement
 
 variable {S : Type} [Group S]
 
-theorem commutatorElement_mul_right' (q k r : S) :
-    ⁅q, k * r⁆ = ⁅q, k⁆ * (k * ⁅q, r⁆ * k⁻¹) := by
-  simp only [commutatorElement_def]; group
-
 theorem commutator_le_of_decomp {Q K B Z : Subgroup S}
     (hKQ : K ≤ Subgroup.normalizer (Q : Set S))
     (hL : ∀ b ∈ B, ∃ k ∈ K, ∃ r ∈ Q, b = k * r)
     (hZ : ∀ q ∈ Q, ∀ k ∈ K, ⁅q, k⁆ ∈ Z) : ⁅Q, B⁆ ≤ Z ⊔ ⁅Q, Q⁆ := by
   refine Subgroup.commutator_le.2 fun q hq b hb => ?_
   obtain ⟨k, hk, r, hr, rfl⟩ := hL b hb
-  rw [commutatorElement_mul_right']
+  rw [cmE_mul_right]
   refine Subgroup.mul_mem _ (Subgroup.mem_sup_left (hZ q hq k hk)) (Subgroup.mem_sup_right ?_)
   have hkq : ∀ x ∈ Q, k * x * k⁻¹ ∈ Q := fun x hx =>
     (Subgroup.mem_normalizer_iff.1 (hKQ hk) x).1 hx

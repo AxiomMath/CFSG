@@ -5,6 +5,9 @@ public import CFSG.ClassicalInvolution.Q3.Q3CBasic
 public import CFSG.ClassicalInvolution.Q3.Q3CTwo
 public import CFSG.ClassicalInvolution.Q3.Q3CDatum
 public import CFSG.ClassicalInvolution.Q3.Closure
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.GroupTheory.IsSubnormal
+import CFSG.Shared.ClassicalInvolution.Q3.Closing
 
 public section
 
@@ -226,7 +229,7 @@ theorem typeC3SDatumL_of_s (h : TypeC3SDatumS) : TypeC3SDatumL := by
     ⟨hd.tri, hd.mem₁, K₂.inv_mem hd.mem₂, hd.mem₃, hd.sq₁, hsq₂, hd.sq₃⟩
   have hd₁₂ : AxisData3 (conjClass3 K) K₁ K₂ K₃ z₁ z₂ t₁⁻¹ t₂⁻¹ t₃ :=
     ⟨hd.tri, K₁.inv_mem hd.mem₁, K₂.inv_mem hd.mem₂, hd.mem₃, hsq₁, hsq₂, hd.sq₃⟩
-  rcases mem_closure_pair_commuting hz1 hz2 hd.tri.edge.comm_involutions hprod with
+  rcases mem_closure_pair_of_comm hz1 hz2 hd.tri.edge.comm_involutions hprod with
     h0 | h0 | h0 | h0
   · rw [hb, h0, one_mul]
     exact h G hnab K z hz hBelow h3 h4 hΔ hB hA2 K₁ K₂ K₃ z₁ z₂ t₁ t₂ t₃ hd
@@ -291,7 +294,7 @@ theorem typeC3GenLocal_of_at (h : TypeC3GenAt) : TypeC3GenLocal := by
   intro G _ _ _ hnab K z hz hBelow h3 h4 hΔ hB hA2 K₁ K₂ K₃ z₁ z₂ t₁ t₂ t₃ hd a ha ha1
   have hz1 : z₁ * z₁ = 1 := hd.tri.edge.cls₁.isCentralInvolution.sq
   have hz2 : z₂ * z₂ = 1 := hd.tri.edge.cls₂.isCentralInvolution.sq
-  rcases mem_closure_pair_commuting hz1 hz2 hd.tri.edge.comm_involutions ha with
+  rcases mem_closure_pair_of_comm hz1 hz2 hd.tri.edge.comm_involutions ha with
     h0 | h0 | h0 | h0
   · exact absurd h0 ha1
   · rw [h0]
@@ -319,7 +322,7 @@ theorem typeC3ClassicalBalance_of_kg1 (hKG1 : LieLocallyTwoBalanced3)
   have hnc : a ∉ Subgroup.center G := fun hbc =>
     not_subset_center_of_ne_one hnab ha1 (Set.singleton_subset_iff.mpr hbc)
   exact componentBalanceAt_of_localLieSystems3 CFSG.ClassicalInvolution.ModelFacts.modelClauseZero
-    m11Facts hKG1 hM11 hΩ hIH (fun h => hnc (h rfl))
+    MilestoneAssembly.m11Facts hKG1 hM11 hΩ hIH (fun h => hnc (h rfl))
 
 theorem typeC3Alpha_of_inputs (hBal : TypeC3ClassicalBalance) (hTri : TypeC3Triangle)
     (hS : TypeC3SDatum) (hGen : TypeC3Gen) : TypeC3Alpha := by

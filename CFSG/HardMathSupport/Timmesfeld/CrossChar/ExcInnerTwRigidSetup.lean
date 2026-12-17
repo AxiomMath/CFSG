@@ -160,7 +160,7 @@ theorem exists_twistedSL2_rigid_neg {τ : Tag} (hτ : τ = .F4 ∨ τ = .E7 ∨ 
       (Or.inr (Or.inl rfl)) K).2.2 ((e.trans δ).trans e.symm)
     refine eq_one_of_model_aut_twisted hp₀ hf hK hg0C e he P hPΓ hPH hfield hcard δ hδ
       (y := (g : ModGL Tag.E7 K) * rootDiagUnit Tag.E7 a) (σ := σ) ?_ fun h => ?_
-    · rw [map_mul, baseChangeGL_rootDiagUnit]
+    · rw [map_mul, SeitzReduction.F4Pilot.baseChangeGL_rootDiagUnit_eq_map]
       exact mul_mem (LieType.Chevalley.baseChangeGL_mem_adjointGroup _ g.2)
         (CFSG.RankThree.PartOne.K133H.torusGroup_le_adjointGroup'
           (rootDiagUnit_mem_torusGroup_E7 _))
@@ -173,7 +173,7 @@ theorem exists_twistedSL2_rigid_neg {τ : Tag} (hτ : τ = .F4 ∨ τ = .E7 ∨ 
       (Or.inr (Or.inr rfl)) K).2.2 ((e.trans δ).trans e.symm)
     refine eq_one_of_model_aut_twisted hp₀ hf hK hg0C e he P hPΓ hPH hfield hcard δ hδ
       (y := (g : ModGL Tag.E8 K) * rootDiagUnit Tag.E8 a) (σ := σ) ?_ fun h => ?_
-    · rw [map_mul, baseChangeGL_rootDiagUnit]
+    · rw [map_mul, SeitzReduction.F4Pilot.baseChangeGL_rootDiagUnit_eq_map]
       exact mul_mem (LieType.Chevalley.baseChangeGL_mem_adjointGroup _ g.2)
         (CFSG.RankThree.PartOne.K133H.torusGroup_le_adjointGroup'
           (rootDiagUnit_mem_torusGroup_E8 _))

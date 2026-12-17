@@ -1,6 +1,9 @@
 module
 
 public import CFSG.LocalAnalysis.EvenBN.G2.LocalYTwentyFive
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Shared.Mathlib.Data.Fintype.Card
+import CFSG.Shared.Mathlib.GroupTheory.Index_3
 
 public section
 
@@ -192,17 +195,17 @@ theorem yamada_5_32_1_R₄ (hW : CFSG.Walter.WalterOrderForm) (h : Setup G L f t
   have hC₃R₂ : yamadaC₄ d t ⊓ yamadaR₂ d t = yamadaC₂ d t := by
     rw [hC₂, yamadaC₄, inf_comm (yamadaR₄ d t), inf_assoc, inf_eq_right.2 hR₂R₃]
   have hNC₃ : yamadaR₄ d t ≤ normalizer (yamadaC₄ d t : Set G) := fun g hg =>
-    Common.mem_normalizer_inf (Subgroup.le_normalizer hg) (hR₃C hg)
+    mem_normalizer_inf_of_mem (Subgroup.le_normalizer hg) (hR₃C hg)
   have hNC₂ : yamadaR₄ d t ≤ normalizer (yamadaC₂ d t : Set G) := fun g hg => by
     rw [hC₂]
-    exact Common.mem_normalizer_inf (hR₃C hg) (hR₃R₂ hg)
+    exact mem_normalizer_inf_of_mem (hR₃C hg) (hR₃R₂ hg)
   have hfac : ∀ g ∈ yamadaR₄ d t, ∃ x ∈ yamadaC₄ d t, x⁻¹ * g ∈ yamadaR₂ d t := fun g hg => by
     have hg' : g ∈ yamadaR₄star d t := hR₃ ▸ hg
     obtain ⟨hgR, hgκ⟩ := (h.mem_yamadaR₄star_iff d hK hD).1 hg'
     have hW₁D₁ : yamadaX₁ d t ≤ yamadaD₁ d t :=
       sup_le ((hXF.trans hFD).trans le_sup_right) hD.spec.1
     obtain ⟨x, hx, u, hu, e⟩ := (h.yamada_5_19 d hK hD).2.1.2 _ (hW₁D₁ hgκ)
-    have hxR : x ∈ yamadaRstar d t := mem_sup_left hx
+    have hxR : x ∈ yamadaRstar d t := Subgroup.mem_sup_left hx
     have hκx : t * x * t * x⁻¹ = (t * g * t * g⁻¹) * u := by
       rw [show t * x * t * x⁻¹ = t * (x * t * x⁻¹) by group, e, ← mul_assoc, ← mul_assoc,
         h.t_mul_t, one_mul]
@@ -210,18 +213,18 @@ theorem yamada_5_32_1_R₄ (hW : CFSG.Walter.WalterOrderForm) (h : Setup G L f t
       rw [hR₃]
       refine (h.mem_yamadaR₄star_iff d hK hD).2 ⟨hxR, ?_⟩
       rw [hκx]
-      exact mul_mem hgκ (mem_sup_right hu)
+      exact mul_mem hgκ (Subgroup.mem_sup_right hu)
     refine ⟨x, Subgroup.mem_inf.2 ⟨hxR₃, hx⟩, (h.mem_yamadaR₂_iff hW d hK hD).2
       ⟨mul_mem (inv_mem hxR) hgR, ?_⟩⟩
     have hxU₁ : x ∈ normalizer (yamadaU₁ d t : Set G) := (h.normalizer_yamadaC₁_le d hK hD).2
       ((h.normalizer_yamadaC₁_le d hK hD).1 (h.yamadaRstar_le_normalizer d hxR))
     rw [h.crossed_mul' x⁻¹ g, h.crossed_inv' x, hκx, show x⁻¹ * (t * g * t * g⁻¹ * u)⁻¹ * x *
       (x⁻¹ * (t * g * t * g⁻¹) * x⁻¹⁻¹) = x⁻¹ * u⁻¹ * x⁻¹⁻¹ by group]
-    exact mem_sup_right ((mem_normalizer_iff.1 (inv_mem hxU₁) _).1 (inv_mem hu))
+    exact Subgroup.mem_sup_right ((mem_normalizer_iff.1 (inv_mem hxU₁) _).1 (inv_mem hu))
   have hR₄eq : yamadaR₄ d t = yamadaC₄ d t ⊔ yamadaR₂ d t := by
     refine le_antisymm (fun g hg => ?_) (sup_le inf_le_left hR₂R₃)
     obtain ⟨x, hx, hxg⟩ := hfac g hg
-    have := mul_mem (mem_sup_left hx) (mem_sup_right hxg :
+    have := mul_mem (Subgroup.mem_sup_left hx) (Subgroup.mem_sup_right hxg :
       x⁻¹ * g ∈ yamadaC₄ d t ⊔ yamadaR₂ d t)
     rwa [mul_inv_cancel_left] at this
   have hC₁C₂ : yamadaC₁ d t ≤ yamadaC₂ d t := by
@@ -273,7 +276,7 @@ theorem normalizer_yamadaR₂_le_normalizer_yamadaL₂ (h : Setup G L f t) (d : 
     (hK : Nat.card K = 2 ^ f) (hD : h.DoublingFacts d) :
     normalizer (yamadaR₂ d t : Set G) ≤ normalizer (yamadaL₂ d t : Set G) := by
   have := (h.yamada_5_15_6 d hK hD).1
-  have h1 := LieType.BorelTits.normalizer_le_normalizer_map_of_characteristic
+  have h1 := Holt.General.NoRelevant.normalizer_le_normalizer_map
     ((yamadaL₂ d t).subgroupOf (yamadaR₂ d t))
   rwa [subgroupOf_map_subtype, inf_of_le_left (show yamadaL₂ d t ≤ yamadaR₂ d t from le_sup_left)]
     at h1
@@ -316,10 +319,10 @@ theorem mem_yamadaL₂_of_forall_J₆ (h : Setup G L f t) (d : G2Data L K) (hK :
     sup_le Subgroup.le_normalizer (h.S_le_normalizer_yamadaL₂ d)
   have hJL₂ : d.J ≤ normalizer (yamadaL₂ d t : Set G) := fun j hj =>
     le_normalizer_yamadaL₂ d t ((h.centralizer_inf_normalizer_S_le_normalizer_yamadaR₂ d hK
-      hD).2 (mem_sup_right (hJC hj)))
+      hD).2 (Subgroup.mem_sup_right (hJC hj)))
   have hJM : d.J ≤ normalizer (d.M : Set G) := fun j hj => by
     rw [← h.yamadaL₂_inf_S d hK]
-    exact Common.mem_normalizer_inf (hJL₂ hj) (Subgroup.mem_inf.1 (hJC hj)).2
+    exact mem_normalizer_inf_of_mem (hJL₂ hj) (Subgroup.mem_inf.1 (hJC hj)).2
   obtain ⟨l, hl, s, hs, rfl⟩ :=
     Common.exists_mul_of_le_normalizer (h.S_le_normalizer_yamadaL₂ d) x hx
   have hfixs : ∀ j ∈ d.J₆, s⁻¹ * (j * s * j⁻¹) ∈ d.M := fun j hj => by
@@ -381,7 +384,7 @@ theorem yamadaL₄_facts (hW : CFSG.Walter.WalterOrderForm) (h : Setup G L f t) 
       (M := yamadaR₄ d t) (N := yamadaR₂ d t) (S := d.J₆) hR₂R₄ hR₄R₂
       (fun j hj => hJR₄ (hJ₆J hj)) (fun j hj => hJR₂ (hJ₆J hj)) inferInstance hcop hx
       fun j hj => h.inv_mul_conj_mem_yamadaR₂_of_J₆ hW d hK hD hx hj
-    exact mul_mem (mem_sup_left hc) (mem_sup_right hn)
+    exact mul_mem (Subgroup.mem_sup_left hc) (Subgroup.mem_sup_right hn)
   have hAR₂ : ∀ x ∈ yamadaR₄ d t ⊓ centralizer (d.J₆ : Set G), x ∈ yamadaR₂ d t →
       x ∈ yamadaL₂ d t := fun x hx hxR => h.mem_yamadaL₂_of_forall_J₆ d hK hD hxR fun j hj => by
     rw [mem_centralizer_iff.1 (Subgroup.mem_inf.1 hx).2 j hj, mul_inv_cancel_right,
@@ -404,7 +407,7 @@ theorem yamadaL₄_facts (hW : CFSG.Walter.WalterOrderForm) (h : Setup G L f t) 
     rw [← hL₄R]
     exact sup_le le_sup_left (sup_le (le_sup_right.trans le_sup_left) le_sup_right)
   have hL₄c : Nat.card (yamadaL₄ d t) = 2 * Nat.card K ^ 8 := by
-    have h1 := Common.card_sup_mul_card_inf_eq (A := yamadaR₂ d t) (B := yamadaL₄ d t)
+    have h1 := GH74.GLS.Stage1.Thm3.Sec4.M.card_sup_mul_card_inf (A := yamadaR₂ d t) (B := yamadaL₄ d t)
       (hL₄R₄.trans hR₄R₂)
     rw [sup_comm, hL₄R, inf_comm, hL₄R₂, hR₄c, h.card_yamadaR₂ d hK, h.card_yamadaL₂ d hK] at h1
     refine Nat.eq_of_mul_eq_mul_left (show 0 < 2 * Nat.card K ^ 8 by
@@ -425,7 +428,7 @@ theorem rootGroup_a_inf_yamadaL₂ (h : Setup G L f t) (d : G2Data L K) (hK : Na
     (d.card_image (rootSubgroup_le_adjointGroup (K := K) (τ := .G2) g2a)).trans
       (card_rootSubgroup (τ := .G2) (K := K) g2a)
   have hAF : d.F ⊓ d.rootGroup g2a = ⊥ := by
-    have h1 := Common.card_sup_mul_card_inf_eq (A := d.F) (B := d.rootGroup g2a)
+    have h1 := GH74.GLS.Stage1.Thm3.Sec4.M.card_sup_mul_card_inf (A := d.F) (B := d.rootGroup g2a)
       (hAS.trans d.S_le_normalizers.2.2.2.2.1)
     rw [sup_comm, hD, d.cards.2.2.2.2.2.1, d.cards.2.2.2.2.1, hAc] at h1
     have hq : 0 < Nat.card K ^ 5 := by
@@ -470,7 +473,7 @@ theorem yamada_5_32_1_L₄ (hW : CFSG.Walter.WalterOrderForm) (h : Setup G L f t
   have hJC := h.J_le_centralizer_inf_normalizer_S d
   have hJL₂ : d.J ≤ normalizer (yamadaL₂ d t : Set G) := fun j hj =>
     le_normalizer_yamadaL₂ d t ((h.centralizer_inf_normalizer_S_le_normalizer_yamadaR₂ d hK
-      hD).2 (mem_sup_right (hJC hj)))
+      hD).2 (Subgroup.mem_sup_right (hJC hj)))
   have hAS : d.rootGroup g2a ≤ d.S :=
     (le_sup_left.trans d.yamada_defs.2.2.2.2.1.le).trans d.inclusions.2.2.2.2.2.2.2.1
   have hAN : d.rootGroup g2a ≤ normalizer (yamadaL₂ d t : Set G) :=
@@ -512,13 +515,13 @@ theorem yamada_5_32_1_L₄ (hW : CFSG.Walter.WalterOrderForm) (h : Setup G L f t
   obtain ⟨hsq, hcomm'⟩ := mul_self_mem_of_sup (N := yamadaL₂ d t) (inf_le_left.trans hR₄R₂)
     (hR₄eq.ge.trans hR₄L₂) hsqA hsqB hcomm
   have hR₂L₄ : yamadaR₂ d t ≤ normalizer (yamadaL₄ d t : Set G) := fun r hr =>
-    mem_normalizer_of_conj_mem fun x hx => by
+    StandardType.GGL48TW.Cent.mem_normalizer_of_conj_mem fun x hx => by
       obtain ⟨a, ha, l, hl, rfl⟩ :=
         Common.exists_mul_of_le_normalizer' (inf_le_left.trans hR₄L₂) x hx
       have h1 : a⁻¹ * r * a⁻¹⁻¹ * r⁻¹ ∈ yamadaL₂ d t := hcomm _ (inv_mem ha) r hr
       rw [show r * (a * l) * r⁻¹ = a * (a⁻¹ * r * a⁻¹⁻¹ * r⁻¹) * (r * l * r⁻¹) by group]
-      exact mul_mem (mul_mem (mem_sup_left ha) (mem_sup_right h1))
-        (mem_sup_right ((mem_normalizer_iff.1 (hR₂L₂ hr) l).1 hl))
+      exact mul_mem (mul_mem (Subgroup.mem_sup_left ha) (Subgroup.mem_sup_right h1))
+        (Subgroup.mem_sup_right ((mem_normalizer_iff.1 (hR₂L₂ hr) l).1 hl))
   have hR₄L₄ : yamadaR₄ d t ≤ normalizer (yamadaL₄ d t : Set G) := by
     rw [hR₄eq]
     exact sup_le (le_sup_left.trans Subgroup.le_normalizer) hR₂L₄

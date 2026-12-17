@@ -1,6 +1,9 @@
 module
 
 public import CFSG.HardMathSupport.Seitz.TrialityOdd.Coordinator.Phi6TorusFull
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Cyclic.Subgroup
 
 set_option linter.unusedSectionVars false
 
@@ -11,50 +14,13 @@ namespace CFSG.HardMathSupport.Seitz.TrialityOdd.Coordinator
 open Subgroup CFSG.LieType.Steinberg.TwistedD4 CFSG.ClassicalInvolution.G2D4Models
 open scoped MatrixGroups
 
-theorem exists_mul_of_mem_sup {G : Type*} [Group G] {X A : Subgroup G}
-    (hXA : X ≤ Subgroup.normalizer (A : Set G)) {g : G} (hg : g ∈ X ⊔ A) :
-    ∃ x ∈ X, ∃ a ∈ A, g = x * a := by
-  let S : Subgroup G :=
-    { carrier := {g | ∃ x ∈ X, ∃ a ∈ A, g = x * a}
-      mul_mem' := by
-        rintro _ _ ⟨x, hx, a, ha, rfl⟩ ⟨x', hx', a', ha', rfl⟩
-        refine ⟨x * x', X.mul_mem hx hx', x'⁻¹ * a * x' * a', A.mul_mem ?_ ha', by group⟩
-        have := (Subgroup.mem_normalizer_iff.1 (hXA (X.inv_mem hx')) a).1 ha
-        simpa using this
-      one_mem' := ⟨1, X.one_mem, 1, A.one_mem, by simp⟩
-      inv_mem' := by
-        rintro _ ⟨x, hx, a, ha, rfl⟩
-        refine ⟨x⁻¹, X.inv_mem hx, x * a⁻¹ * x⁻¹, ?_, by group⟩
-        exact (Subgroup.mem_normalizer_iff.1 (hXA hx) a⁻¹).1 (A.inv_mem ha) }
-  have hle : X ⊔ A ≤ S := sup_le (fun x hx => ⟨x, hx, 1, A.one_mem, by simp⟩)
-    (fun a ha => ⟨1, X.one_mem, a, ha, by simp⟩)
-  exact hle hg
-
-theorem le_normalizer_of_commute {G : Type*} [Group G] {A B : Subgroup G}
-    (hcomm : ∀ a ∈ A, ∀ b ∈ B, a * b = b * a) : B ≤ Subgroup.normalizer (A : Set G) := by
-  intro y hy
-  rw [Subgroup.mem_normalizer_iff]
-  intro a
-  constructor
-  · intro ha
-    have h : y * a * y⁻¹ = a := by rw [← hcomm a ha y hy]; group
-    rw [h]
-    exact ha
-  · intro ha
-    have h := hcomm _ ha y hy
-    have h' : y * a = y * (y * a * y⁻¹) := by
-      calc y * a = y * a * y⁻¹ * y := by group
-        _ = y * (y * a * y⁻¹) := h
-    rw [mul_left_cancel h']
-    exact ha
-
 theorem sup_le_of_normalizer_of_rclosure {G : Type*} [Group G] {A B X H : Subgroup G}
     (hcomm : ∀ a ∈ A, ∀ b ∈ B, a * b = b * a) (hXN : X ≤ Subgroup.normalizer (A : Set G))
     (hXH : X ≤ H) (hBX : B ≤ X ⊔ A) {r : ℕ} (hrA : ¬ r ∣ Nat.card A) {b : G} (hbB : b ∈ B)
     (hbr : orderOf b = r)
     (hR : ∀ c ∈ H, c ^ r = 1 → c ≠ 1 → Subgroup.centralizer ({c} : Set G) ≤ H) :
     A ⊔ B ≤ H := by
-  obtain ⟨x, hx, a, ha, hbxa⟩ := exists_mul_of_mem_sup hXN (hBX hbB)
+  obtain ⟨x, hx, a, ha, hbxa⟩ := mem_sup_of_normalizer hXN (hBX hbB)
   have hxba : x = b * a⁻¹ := by rw [hbxa]; group
   have hapow : a⁻¹ ^ Nat.card A = 1 := by
     have h := congrArg Subtype.val (pow_card_eq_one' (G := ↥A) (x := ⟨a⁻¹, A.inv_mem ha⟩))
@@ -77,7 +43,7 @@ theorem sup_le_of_le_sup_of_rclosure {G : Type*} [Group G] {A B X H : Subgroup G
     (hR : ∀ c ∈ H, c ^ r = 1 → c ≠ 1 → Subgroup.centralizer ({c} : Set G) ≤ H) :
     A ⊔ B ≤ H :=
   sup_le_of_normalizer_of_rclosure hcomm
-    (hXle.trans (sup_le Subgroup.le_normalizer (le_normalizer_of_commute hcomm))) hXH hBX hrA hbB
+    (hXle.trans (sup_le Subgroup.le_normalizer (le_normalizer_of_elementwise_commute hcomm))) hXH hBX hrA hbB
     hbr hR
 
 

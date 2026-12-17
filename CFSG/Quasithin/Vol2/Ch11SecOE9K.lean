@@ -2,14 +2,14 @@ module
 
 public import CFSG.Quasithin.Vol2.Ch3E213MP6BE
 public import CFSG.LocalAnalysis.RankTwoShapes.UnitaryFour.Bridge
+import CFSG.Mathlib.Tactic.NormNum.Result
 
 public section
 
 namespace CFSG.Quasithin.Vol2.Ch11.SecE3.Lie3.Sp4
 
 open CFSG.ComponentClassification.UnbalancedCatalog.SpChain CFSG.QuasithinUnique.Setup.X7b
-open CFSG.Quasithin.SteinbergBS (conj_uElt_coords upper_diag_ne_zero minorAut_sq_pow_uElt
-  zero_pow_two_pow)
+open CFSG.Quasithin.SteinbergBS (conj_uElt_coords upper_diag_ne_zero)
 open CFSG.Quasithin.Ch3E213M (IsUpper mem_normalizer_of_isUpper)
 
 variable {K : Type} [Field K] [Finite K] {n : ℕ}
@@ -127,7 +127,7 @@ theorem exists_not_mem_radA1 (hK : Nat.card K = 2 ^ n) {h : antiSp K} (hh : IsUp
     omega
   have himg : (MulAut.conj h * (minorAut K ^ 2) ^ s) (uElt x 0 0 0) =
       h * uElt (x ^ 2 ^ s) 0 0 0 * h⁻¹ := by
-    rw [MulAut.mul_apply, minorAut_sq_pow_uElt, zero_pow_two_pow, MulAut.conj_apply]
+    rw [MulAut.mul_apply, LocalAnalysis.SymplecticFourRankThompson.minorAut_sq_pow_uElt, zero_pow_two_pow, MulAut.conj_apply]
   obtain ⟨a', b', c', d', he⟩ :=
     (Subgroup.mem_normalizer_iff.mp (mem_normalizer_of_isUpper hh) _).mp
       (uElt_mem_antiUnipotent (x ^ 2 ^ s) 0 0 0)

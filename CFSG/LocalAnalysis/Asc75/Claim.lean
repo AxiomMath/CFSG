@@ -48,7 +48,7 @@ theorem nU_le_S : nU S A₁ A₂ ≤ S := inf_le_left
 theorem conjugate_subset_uSet {s : G} (hs : s ∈ stabSet (uSet A₁ A₂)) {A : Subgroup G}
     (hA : A = A₁ ∨ A = A₂) : (conjugate A s : Set G) ⊆ uSet A₁ A₂ := by
   intro y hy
-  have hx : s * y * s⁻¹ ∈ A := mem_conjugate_iff.1 hy
+  have hx : s * y * s⁻¹ ∈ A := GH74.Uniqueness.Bender.mem_conjugate_iff_mul_inv.1 hy
   have hxU : s * y * s⁻¹ ∈ uSet A₁ A₂ := by
     rcases hA with rfl | rfl
     · exact Or.inl hx
@@ -99,14 +99,14 @@ theorem swap_dichotomy {s : G} (hs : s ∈ stabSet (uSet A₁ A₂)) :
   have c2 : Nat.card (conjugate A₂ s) = Nat.card A₂ := card_conjugate A₂ s
   rcases h1 with h1 | h1
   · left
-    exact mem_normalizer_of_conjugate_eq (Subgroup.eq_of_le_of_card_ge h1 c1.ge)
+    exact LocalAnalysis.SteinbergBV.ConstantRank.mem_normalizer_of_conjugate_eq (Subgroup.eq_of_le_of_card_ge h1 c1.ge)
   · rcases h2 with h2 | h2
     · right; right
       have k1 : Nat.card A₁ ≤ Nat.card A₂ := c1 ▸ Subgroup.card_le_of_le h1
       have k2 : Nat.card A₂ ≤ Nat.card A₁ := c2 ▸ Subgroup.card_le_of_le h2
       exact ⟨Subgroup.eq_of_le_of_card_ge h1 (by omega), Subgroup.eq_of_le_of_card_ge h2 (by omega)⟩
     · right; left
-      exact mem_normalizer_of_conjugate_eq (Subgroup.eq_of_le_of_card_ge h2 c2.ge)
+      exact LocalAnalysis.SteinbergBV.ConstantRank.mem_normalizer_of_conjugate_eq (Subgroup.eq_of_le_of_card_ge h2 c2.ge)
 
 theorem exists_good {X' : Subgroup G} (hX' : X' ≤ nU S A₁ A₂)
     (h4 : 4 ≤ Nat.card X') :
@@ -145,7 +145,7 @@ theorem exists_good {X' : Subgroup G} (hX' : X' ≤ nU S A₁ A₂)
     · refine ⟨y₁⁻¹ * y₂, X'.mul_mem (X'.inv_mem hy₁) hy₂, ?_, Or.inl ?_⟩
       · intro e
         exact hy₂y₁ (inv_mul_eq_one.1 e).symm
-      · apply mem_normalizer_of_conjugate_eq
+      · apply LocalAnalysis.SteinbergBV.ConstantRank.mem_normalizer_of_conjugate_eq
         have e1 : conjugate A₁ y₁⁻¹ = A₂ := by
           rw [← h1b, conjugate_inv_conjugate]
         rw [conjugate_mul, e1]
@@ -157,7 +157,7 @@ theorem Hyp.claim (h : Hyp S A₁ A₂ H) {X : Subgroup G} (hX : X ≤ A₁ ∨ 
     g ∈ H ∧ ∀ x ∈ X, g⁻¹ * x * g ∈ uSet A₁ A₂ := by
   have h4' : 4 ≤ Nat.card (conjugate X g) := by rw [card_conjugate]; exact h4
   obtain ⟨y, hyX, hy1, hyN⟩ := exists_good hg h4'
-  have hx₀ : g * y * g⁻¹ ∈ X := mem_conjugate_iff.1 hyX
+  have hx₀ : g * y * g⁻¹ ∈ X := GH74.Uniqueness.Bender.mem_conjugate_iff_mul_inv.1 hyX
   have hxU : g * y * g⁻¹ ∈ uSet A₁ A₂ := by
     rcases hX with hX | hX
     · exact Or.inl (hX hx₀)
@@ -189,7 +189,7 @@ theorem Hyp.claim (h : Hyp S A₁ A₂ H) {X : Subgroup G} (hX : X ≤ A₁ ∨ 
     rcases hX with hX | hX
     · exact Or.inl (hX hx)
     · exact Or.inr (hX hx)
-  have hS' : g⁻¹ * x * g ∈ S := nU_le_S (hg (conj_mem_conjugate hx g))
+  have hS' : g⁻¹ * x * g ∈ S := nU_le_S (hg (LocalAnalysis.GorensteinLyons.mem_conjugate_of_mem_wc hx g))
   exact h.closed_H x hxU' g hgH hS'
 
 theorem exists_mem_normalizer_not_mem {S N : Subgroup G} {p : ℕ} [Fact p.Prime]
@@ -205,7 +205,7 @@ theorem exists_mem_normalizer_not_mem {S N : Subgroup G} {p : ℕ} [Fact p.Prime
     have : (⟨x, hx⟩ : ↥S) ∈ W := by rw [htop]; trivial
     exact (Subgroup.mem_subgroupOf.mp this)
   have hlt : W < Subgroup.normalizer (W : Set ↥S) := hnc W (lt_top_iff_ne_top.mpr hWtop)
-  obtain ⟨u, hun, huW⟩ := (IsConcreteLE.lt_iff_le_and_exists.mp hlt).2
+  obtain ⟨u, hun, huW⟩ := (lt_iff_le_and_exists_mem_notMem.mp hlt).2
   refine ⟨(u : G), u.2, fun hmem => huW (Subgroup.mem_subgroupOf.mpr hmem), fun n hn => ?_⟩
   have hnS : n ∈ S := hNS hn
   have hnW : (⟨n, hnS⟩ : ↥S) ∈ W := Subgroup.mem_subgroupOf.mpr hn
@@ -223,10 +223,10 @@ theorem Hyp.S_le_stab (h : Hyp S A₁ A₂ H) : S ≤ stabSet (uSet A₁ A₂) :
       conjugate A g ≤ nU S A₁ A₂ ∧ conjugate A g⁻¹ ≤ nU S A₁ A₂ := by
     intro A hA
     refine ⟨fun y hy => ?_, fun y hy => ?_⟩
-    · have := hA (mem_conjugate_iff.1 hy)
+    · have := hA (GH74.Uniqueness.Bender.mem_conjugate_iff_mul_inv.1 hy)
       have := (hnorm _ this).1
       rwa [show g⁻¹ * (g * y * g⁻¹) * g = y by group] at this
-    · have := hA (mem_conjugate_iff.1 hy)
+    · have := hA (GH74.Uniqueness.Bender.mem_conjugate_iff_mul_inv.1 hy)
       have := (hnorm _ this).2
       rwa [show g * (g⁻¹ * y * g⁻¹⁻¹) * g⁻¹ = y by group] at this
   obtain ⟨hA1g, hA1gi⟩ := hconj h.A₁_le_nU

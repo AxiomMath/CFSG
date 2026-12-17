@@ -2,6 +2,8 @@ module
 
 public import CFSG.GH74.GLS.Stage2.Signalizer.Odd87L31FM11
 public import CFSG.GH74.GLS.Stage2.Signalizer.Odd87L31FLie
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Sporadic.Schreier.M11
 
 public section
 
@@ -25,25 +27,6 @@ theorem l31f_section_alt_ly {G : Type} [Group G] [Finite G] {z : G} {S : Subgrou
     obtain ⟨e⟩ := cenConj_nonempty c hc
     exact isSection_alt_of_cover hS.cover hns (isSection_bar z hns (IsSection.of_equiv e hsec))
 
-private theorem l31f_center_eq_bot_of_equiv {X Y : Type} [Group X] [Group Y] (e : X ≃* Y)
-    (h : center X = ⊥) : center Y = ⊥ := by
-  rw [eq_bot_iff]
-  intro y hy
-  obtain ⟨x, rfl⟩ := e.surjective y
-  have hx : x ∈ center X := by
-    rw [Subgroup.mem_center_iff]
-    intro g
-    apply e.injective
-    simpa using Subgroup.mem_center_iff.mp hy (e g)
-  rw [h, Subgroup.mem_bot] at hx
-  rw [hx, map_one]
-  exact one_mem _
-
-private theorem l31f_isSimpleGroup_of_center_eq_bot {Y : Type} [Group Y] (hq : IsQuasisimple Y)
-    (hZ : center Y = ⊥) : IsSimpleGroup Y := by
-  have : IsSimpleGroup (Y ⧸ center Y) := hq.2.1
-  exact ((QuotientGroup.quotientMulEquivOfEq hZ).trans QuotientGroup.quotientBot).symm.isSimpleGroup
-
 private theorem l31f_not_isSolvable_of_simple {Y : Type} [Group Y] (hq : IsQuasisimple Y)
     [IsSimpleGroup Y] : ¬ Group.IsSolvable Y := by
   have := hq.1
@@ -61,8 +44,8 @@ theorem l31_f_core (hInv : InvSec)
   ·
     obtain ⟨e⟩ := hM
     have hcard : Nat.card Y = Nat.card ↥NativeSporadic.M11 := Nat.card_congr e.toEquiv
-    have hZ : center Y = ⊥ := l31f_center_eq_bot_of_equiv e.symm l31f_center_m11_eq_bot
-    have : IsSimpleGroup Y := l31f_isSimpleGroup_of_center_eq_bot hq hZ
+    have hZ : center Y = ⊥ := kdSporC_center_eq_bot_of_equiv e.symm ComponentClassification.RankTwoSporadic.M11.m11_center_eq_bot
+    have : IsSimpleGroup Y := Quasithin.H13.Ch4.FFG2.isSimpleGroup_of_quasisimple hq hZ
     have hns : ¬ Group.IsSolvable Y := l31f_not_isSolvable_of_simple hq
     have hd : Nat.card Y ∣ Nat.factorial 11 := hcard ▸ l31f_card_m11_dvd_factorial
     have h11 : 11 ∣ Nat.card Y := hcard ▸ l31f_eleven_dvd_card_m11
@@ -80,14 +63,14 @@ theorem l31_f_core (hInv : InvSec)
   ·
     exfalso
     obtain ⟨-, hsimp⟩ := CFSG.LieType.Simplicity.fam_PSL_simplicity Y 3 p f
-      (CFSG.GH74.statedClassicalModel_of_lieModel (by norm_num) hL)
+      (LieModel.statedClassicalModel_of_ne_zero (by norm_num) hL)
     have : IsSimpleGroup Y := hsimp
     have hns : ¬ Group.IsSolvable Y := l31f_not_isSolvable_of_simple hq
     exact l31f_not_kindFactorAll_psl3 k hp hf1 hq4 hL (hInv G z k S hctx s hs Y hns hsec)
   ·
     exfalso
     obtain ⟨-, hsimp⟩ := CFSG.ClassicalGroups.Unitary.fam_PSU_simplicity Y 3 p f
-      (CFSG.GH74.statedClassicalModel_of_lieModel (by norm_num) hU)
+      (LieModel.statedClassicalModel_of_ne_zero (by norm_num) hU)
     have : IsSimpleGroup Y := hsimp
     have hns : ¬ Group.IsSolvable Y := l31f_not_isSolvable_of_simple hq
     exact l31f_not_kindFactorAll_psu3 k hp hf1 hq4 hU (hInv G z k S hctx s hs Y hns hsec)

@@ -4,6 +4,7 @@ public import CFSG.RankThree.GF2n.Tim81.Sec7.LinePairFrame
 import CFSG.Timmesfeld.Transvection.ModelSUFour
 import CFSG.RankThree.GF2n.Tim81.Cited.UnitaryPerpCount
 import CFSG.Quasithin.MS93.PUEquiv
+import CFSG.Shared.Mathlib.RingTheory.RegularLocalRing.Defs
 
 public section
 
@@ -102,11 +103,11 @@ private theorem perpRoots_eq_middle [CharP F 2] (hσ : ∀ c, σ (σ c) = c)
       rw [hUeq, hTeq, map_conjSubgroup Φ t T₁]
       exact Subgroup.conj_smul_le_of_le le_sup_left
         ⟨Φ t, Subgroup.mem_sup_right (Subgroup.mem_map_of_mem Φ htmem)⟩
-  · refine map_le_perpRoots (m := 2) hσ htr hm hΔ hT₁ (single_one_ne_zero 1)
+  · refine map_le_perpRoots (m := 2) hσ htr hm hΔ hT₁ (LocalAnalysis.ComponentInitial.ProjectiveGeometry.single_ne_zero 1)
       (uForm_single_self (by decide)) hT₀ hT₃ ?_
     rw [mem_perpPair_ends]
     exact ⟨by simp, by simp⟩
-  · refine map_le_perpRoots (m := 2) hσ htr hm hΔ hT₂ (single_one_ne_zero 2)
+  · refine map_le_perpRoots (m := 2) hσ htr hm hΔ hT₂ (LocalAnalysis.ComponentInitial.ProjectiveGeometry.single_ne_zero 2)
       (uForm_single_self (by decide)) hT₀ hT₃ ?_
     rw [mem_perpPair_ends]
     exact ⟨by simp, by simp⟩
@@ -187,9 +188,9 @@ theorem exists_linePair_four_of_frame {F : Type} [Field F] [Finite F] [CharP F 2
     have h := hAB.conj (Φ w)
     rw [← map_conjSubgroup Φ w T₀, ← map_conjSubgroup Φ w T₃, h0, h3] at h
     exact h
-  refine ⟨T₁.map Φ, map_mem hσ htr hm hΔ (single_one_ne_zero 1)
+  refine ⟨T₁.map Φ, map_mem hσ htr hm hΔ (LocalAnalysis.ComponentInitial.ProjectiveGeometry.single_ne_zero 1)
       (uForm_single_self (by decide)) hT₁, T₂.map Φ, map_mem hσ htr hm hΔ
-      (single_one_ne_zero 2) (uForm_single_self (by decide)) hT₂, hCD,
+      (LocalAnalysis.ComponentInitial.ProjectiveGeometry.single_ne_zero 2) (uForm_single_self (by decide)) hT₂, hCD,
     perpRoots_eq_middle hσ htr hm hker hΔ hT₀ hT₁ hT₂ hT₃,
     natCard_range_inf_centralizer hF hf hinj hT₀ hT₁ hT₂ hT₃, ?_⟩
   obtain ⟨w, hswap1, hswap2⟩ := exists_swap_sup_four Φ hT₀ hT₁ hT₂ hT₃

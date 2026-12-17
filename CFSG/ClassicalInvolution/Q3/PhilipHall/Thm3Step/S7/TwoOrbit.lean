@@ -3,6 +3,7 @@ module
 public import CFSG.ClassicalInvolution.Q3.PhilipHall.Thm3Step.S7.TwoBasic
 public import CFSG.ClassicalInvolution.Q3.PhilipHall.Thm3Step.S7.TwoInputs
 import CFSG.Adapters.LieModelSimple
+import CFSG.Shared.LocalAnalysis.ComponentClassification.GeneralizedFitting
 
 public section
 
@@ -18,11 +19,6 @@ open CFSG CFSG.Open CFSG.ClassicalInvolution CFSG.ClassicalInvolution.Generic
 open scoped MatrixGroups
 
 section Simple
-
-theorem isSimpleGroup_of_isQuasisimple {X : Type} [Group X] (hq : CFSG.Open.IsQuasisimple X)
-    (hZ : Subgroup.center X = ⊥) : IsSimpleGroup X := by
-  have := hq.2
-  exact ((QuotientGroup.quotientMulEquivOfEq hZ).trans QuotientGroup.quotientBot).symm.isSimpleGroup
 
 theorem isQuasisimple_of_valid {c : CompData} (hV : c.Valid) (hne : c ≠ CompData.sl23) :
     CFSG.Open.IsQuasisimple c.G := by
@@ -55,7 +51,7 @@ theorem genFittingFStar_ne_bot (hF : FStarSimple Y) : genFittingFStar Y ≠ ⊥ 
 
 theorem eq_genFittingFStar_of_isSimpleGroup (hF : FStarSimple Y) {X : Subgroup Y}
     (hLX : genFittingFStar Y ≤ X) [IsSimpleGroup ↥X] : X = genFittingFStar Y :=
-  eq_of_le_of_isSimpleGroup (genFittingFStar_normal Y) (genFittingFStar_ne_bot hF) hLX
+  eq_of_le_of_isSimpleGroup (Quasithin.G11.SzG11S.B5b.fstar_normal Y) (genFittingFStar_ne_bot hF) hLX
 
 theorem lie_case
     (hF : FStarSimple Y) (hΦ : TypeRHyp Φ) {M : Subgroup Y} (hM : M ∈ Φ) {z : Y}
@@ -69,12 +65,12 @@ theorem lie_case
   have : IsSimpleGroup ↥L := hF.1
   have hC := centralizer_eq_bot_of_fStarSimple hF
   have hMne : M ≠ ⊥ := fun h => hz.ne_one (Subgroup.mem_bot.mp (h ▸ hz.mem))
-  have hLH : L ≤ H := le_omegaGen_lOrbit (genFittingFStar_normal Y) hC hMne
+  have hLH : L ≤ H := le_omegaGen_lOrbit (Quasithin.G11.SzG11S.B5b.fstar_normal Y) hC hMne
   have hMH : M ≤ H := le_omegaGen mem_lOrbit_self
   obtain ⟨c, hV, hne, φ, hs, hk, F, hFf, hMF, h24, hcl⟩ := h
   have hq : CFSG.Open.IsQuasisimple ↥H :=
     isQuasisimple_of_centralQuotient (isQuasisimple_of_valid hV hne) φ hs hk
-  have : IsSimpleGroup ↥H := isSimpleGroup_of_isQuasisimple hq (center_eq_bot_of_le hC hLH)
+  have : IsSimpleGroup ↥H := HardMathSupport.Dickson.Sec6.isSimpleGroup_of_quasisimple_of_center_bot_lin hq (center_eq_bot_of_le hC hLH)
   have hHL : H = L := eq_genFittingFStar_of_isSimpleGroup hF hLH
   have hMΛ : M ≤ (F.map φ).map H.subtype := by
     have := Subgroup.map_mono (f := H.subtype) hMF
@@ -105,7 +101,7 @@ theorem thm6Exit_cases (hF : FStarSimple Y) {X : Subgroup Y} (hLX : genFittingFS
         CFSG.Blueprint.NativeSporadic.IsSporadic ↥(genFittingFStar Y) .M12) ∨
       (E3aShape ↥X ∧ IsE3aGroup ↥(genFittingFStar Y)) := by
   have : IsSimpleGroup ↥(genFittingFStar Y) := hF.1
-  obtain ⟨eF⟩ := nonempty_fStarQuot_equiv (genFittingFStar_normal Y) hF.2
+  obtain ⟨eF⟩ := nonempty_fStarQuot_equiv (Quasithin.G11.SzG11S.B5b.fstar_normal Y) hF.2
     (centralizer_eq_bot_of_fStarSimple hF) hLX
   rcases h with ⟨p, f, hp, hp2, ⟨hfe, hl2, hidx⟩ | ⟨hl3 | hu3, hidx⟩⟩ | ⟨⟨e⟩, -⟩
   · exact Or.inr ⟨⟨p, f, hp, hp2, Or.inl ⟨hfe, hl2, hidx⟩⟩,
@@ -160,7 +156,7 @@ theorem orbit_shape
   have hMne : M ≠ ⊥ := fun h => hz.ne_one (Subgroup.mem_bot.mp (h ▸ hz.mem))
   have : IsSimpleGroup ↥(genFittingFStar Y) := hF.1
   have hLH : genFittingFStar Y ≤ omegaGen (lOrbit (genFittingFStar Y) M) :=
-    le_omegaGen_lOrbit (genFittingFStar_normal Y) (centralizer_eq_bot_of_fStarSimple hF) hMne
+    le_omegaGen_lOrbit (Quasithin.G11.SzG11S.B5b.fstar_normal Y) (centralizer_eq_bot_of_fStarSimple hF) hMne
   rcases hI with hlie | ⟨-, -, h6, hn⟩ | ⟨-, ⟨e⟩, -⟩ | ⟨ht, -⟩
   · obtain ⟨-, h8, hd⟩ := lie_case hF hΦ hM hz hzH hlie
     exact Or.inr (Or.inl ⟨hlie, h8, hd⟩)
@@ -214,7 +210,7 @@ theorem members_q8 (hOC : SocleOddCore) (hF : FStarSimple Y) (hΦ : TypeRHyp Φ)
   obtain ⟨z, hz⟩ := (hΦ.hyp.omega1 M hM).1
   have hz2 : orderOf z = 2 := orderOf_eq_prime (by rw [pow_two]; exact hz.sq) hz.ne_one
   exact nonempty_q8_of_oddCore_centralizer_eq_bot hΦ hM hz
-    (hOC Y _ (genFittingFStar_normal Y) (centralizer_eq_bot_of_fStarSimple hF) hs z hz2)
+    (hOC Y _ (Quasithin.G11.SzG11S.B5b.fstar_normal Y) (centralizer_eq_bot_of_fStarSimple hF) hs z hz2)
 
 theorem twoOrbit_of_cases (hE3 : E3aOneClass) (hCT : CoincTwin)
     (hOC : SocleOddCore) (hTO : TwinOddCore) (hL3 : L33Q8Class) (hU3 : U33Q8Classes)
@@ -239,7 +235,7 @@ theorem twoOrbit_of_cases (hE3 : E3aOneClass) (hCT : CoincTwin)
           (J.subgroupOf (omegaGen (lOrbit (genFittingFStar Y) J))) ⟨zJ, hz⟩) →
       J ∈ lOrbit (genFittingFStar Y) K) :
     TwoOrbitModelS7 Y ∧ Φ = {T : Subgroup Y | Nonempty (↥T ≃* QuaternionGroup 2)} := by
-  have hLn : (genFittingFStar Y).Normal := genFittingFStar_normal Y
+  have hLn : (genFittingFStar Y).Normal := Quasithin.G11.SzG11S.B5b.fstar_normal Y
   have hC := centralizer_eq_bot_of_fStarSimple hF
   have hlo : ∀ {M T : Subgroup Y}, M ∈ Φ → T ∈ lOrbit (genFittingFStar Y) M → T ∈ Φ :=
     fun hM hT => lOrbit_subset hΦ.hyp.conjInvariant hM hT

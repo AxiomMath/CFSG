@@ -57,7 +57,7 @@ theorem end412_of' (hM2 : H1NaturalSL2) (hM5 : G23NoSmallFaithful) (hGen : ∀ (
     commV_map_conj g Y
   have hL1 : commV (CGT6.conjClosure Y G) ≤ commV Y ⊔ (commV Y).map g.toMonoidHom := by
     rw [← hgen]
-    have := CGT6.commV_sup_le Y (Y.map (MulAut.conj g).toMonoidHom)
+    have := Quasithin.commV_sup_le151c Y (Y.map (MulAut.conj g).toMonoidHom)
     rwa [hgU] at this
   have hSg : S ≤ Y.map (MulAut.conj g).toMonoidHom := by
     intro s hs
@@ -70,7 +70,7 @@ theorem end412_of' (hM2 : H1NaturalSL2) (hM5 : G23NoSmallFaithful) (hGen : ∀ (
     · simp only [MulEquiv.coe_toMonoidHom, MulAut.conj_apply]
       group
   have hSU : commV S ≤ commV Y ⊓ (commV Y).map g.toMonoidHom :=
-    le_inf (CGT6.commV_mono hSY) (hgU ▸ CGT6.commV_mono hSg)
+    le_inf (GroupTheory.commV_mono_g7m hSY) (hgU ▸ GroupTheory.commV_mono_g7m hSg)
   have hU8 : Nat.card ↥(commV Y) ≤ Nat.card ↥(commV S) * 2 ^ 3 :=
     card_commV_le_sylow hV (n := 3) (by norm_num) hnat hSY (by rw [hS8]; norm_num)
   have hcard1 := card_sup_mul_card_le hSU

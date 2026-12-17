@@ -19,26 +19,6 @@ theorem colsAa_eq : colsAa = unpackR 11 TAP := by
 theorem colsBa_eq : colsBa = unpackR 11 TBP := by
   rw [colsBa, Ba_eq, tr_sound trB_ok]
 
-private theorem andB_eq' (a b : Bool) : andB a b = (a && b) := by cases a <;> rfl
-
-private theorem orB_eq' (a b : Bool) : orB a b = (a || b) := by cases a <;> rfl
-
-private theorem notB_eq' (a : Bool) : notB a = !a := by cases a <;> rfl
-
-private theorem allN_iff' (n : Nat) (f : Nat → Bool) : allN n f = true ↔ ∀ i < n, f i = true := by
-  induction n with
-  | zero => exact ⟨fun _ i hi => absurd hi (Nat.not_lt_zero i), fun _ => rfl⟩
-  | succ n ih =>
-    change andB (f n) (allN n f) = true ↔ _
-    rw [andB_eq', Bool.and_eq_true, ih]
-    constructor
-    · rintro ⟨h1, h2⟩ i hi
-      rcases Nat.lt_succ_iff_lt_or_eq.1 hi with h | rfl
-      · exact h2 i h
-      · exact h1
-    · intro h
-      exact ⟨h n (Nat.lt_succ_self n), fun i hi => h i (Nat.lt_succ_of_lt hi)⟩
-
 theorem ofC : orbitOf11 eMaskC 1288 = vOrbitBFS 11 (unpackR 11 TAP) (unpackR 11 TBP) 1 1288 := by
   rw [orbitOf11, colsAa_eq, colsBa_eq]
   rfl
@@ -57,7 +37,7 @@ theorem check_xA : orbitCheck11 eMaskA 759 [eMaskC] = true := by
   obtain ⟨h1, h2, h3, h4, h5⟩ := vorbRec_bfs orbA_ok (by norm_num)
   have hx : (KA.testBit 1) = false := by
     have := xC_notA
-    rw [notB_eq', Bool.not_eq_true', CFSG.KC.F2W.bit_eq] at this
+    rw [CFSG.KC.O8.PA.ctNotB_eq, Bool.not_eq_true', CFSG.KC.F2W.bit_eq] at this
     exact this
   unfold orbitCheck11
   simp only [ofA, colsAa_eq, colsBa_eq, Bool.and_eq_true, beq_iff_eq, List.all_cons, List.all_nil,
@@ -71,8 +51,8 @@ theorem check_cover : coverCheck11 = true := by
   simp only [ofC, ofA]
   rw [List.all_eq_true]
   intro w hw
-  have h := (allN_iff' _ _).1 cover_ok w (List.mem_range.1 hw)
-  rw [orB_eq', orB_eq', CFSG.KC.F2W.bit_eq, CFSG.KC.F2W.bit_eq] at h
+  have h := (CFSG.KC.SortTree.allN_iff _ _).1 cover_ok w (List.mem_range.1 hw)
+  rw [CFSG.KC.HeAutK.oB_eq, CFSG.KC.HeAutK.oB_eq, CFSG.KC.F2W.bit_eq, CFSG.KC.F2W.bit_eq] at h
   rw [hC, hA]
   have hb : Nat.beq w 0 = (w == 0) := rfl
   rw [hb] at h

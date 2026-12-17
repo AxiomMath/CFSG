@@ -2,6 +2,9 @@ module
 
 public import CFSG.Quasithin.H13.GoldschmidtU43ECent
 public import CFSG.GroupTheory.BurnsideNormalComplement
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
+import CFSG.Shared.Mathlib.FieldTheory.Normal.Defs
 
 public section
 
@@ -141,32 +144,6 @@ theorem two_group_le {P : Subgroup G} (hP : P ≤ S.Cg) (h2 : IsPGroup 2 P) (hz 
 
 end JWSetup
 
-theorem eq_of_card_two {Q : Type} [Group Q] (h : Nat.card Q = 2) {a b : Q} (ha : a ≠ 1)
-    (hb : b ≠ 1) : a = b := by
-  obtain ⟨x, y, hxy, hs⟩ := Nat.card_eq_two_iff.mp h
-  have h1 : (1 : Q) ∈ ({x, y} : Set Q) := hs ▸ Set.mem_univ _
-  have h2 : a ∈ ({x, y} : Set Q) := hs ▸ Set.mem_univ _
-  have h3 : b ∈ ({x, y} : Set Q) := hs ▸ Set.mem_univ _
-  simp only [Set.mem_insert_iff, Set.mem_singleton_iff] at h1 h2 h3
-  rcases h1 with h1 | h1 <;> rcases h2 with h2 | h2 <;> rcases h3 with h3 | h3 <;>
-    first | exact h2.trans h3.symm | (exfalso; simp_all)
-
-theorem mem_zpowers_involution {K : Type} [Group K] {a : K} (h2 : a * a = 1) {x : K}
-    (hx : x ∈ Subgroup.zpowers a) : x = 1 ∨ x = a := by
-  obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.mp hx
-  have ha2 : a ^ (2 : ℤ) = 1 := by
-    rw [zpow_ofNat, pow_two]
-    exact h2
-  have e : a ^ k = a ^ (k % 2) := by
-    conv_lhs => rw [← Int.emod_add_mul_ediv k 2, zpow_add, zpow_mul, ha2, one_zpow, mul_one]
-  rcases (by omega : k % 2 = 0 ∨ k % 2 = 1) with h0 | h1
-  · left
-    rw [e, h0]
-    simp
-  · right
-    rw [e, h1]
-    simp
-
 namespace JWSetup
 
 variable [Finite G] {z : G} (S : JWSetup z)
@@ -205,7 +182,7 @@ theorem exists_Mg : ∃ M : Subgroup G, M ≤ S.Cg ∧ (∀ x : G, x ∈ M ↔ x
     have h1 : x * zC * x⁻¹ ∈ (P : Subgroup ↥C) := (Subgroup.mem_normalizer_iff.mp hx zC).mp hzP
     rw [hPeq] at h1
     have hcomm : x * zC = zC * x := by
-      rcases mem_zpowers_involution hz2 h1 with h | h
+      rcases CFSG.zpowers_cases hz2 h1 with h | h
       · exfalso
         apply hz1
         have : zC = x⁻¹ * (x * zC * x⁻¹) * x := by group
@@ -263,7 +240,7 @@ theorem exists_Mg : ∃ M : Subgroup G, M ≤ S.Cg ∧ (∀ x : G, x ∈ M ↔ x
         rw [Subgroup.orderOf_mk, hord] at h1
         exact absurd (Odd.of_dvd_nat hKodd' h1) (by decide)
       have e : (QuotientGroup.mk zC : ↥C ⧸ K) = QuotientGroup.mk ⟨x, hx⟩ :=
-        eq_of_card_two hQ (by rwa [Ne, QuotientGroup.eq_one_iff])
+        cxw_eq_of_ne_one hQ (by rwa [Ne, QuotientGroup.eq_one_iff])
           (by rwa [Ne, QuotientGroup.eq_one_iff])
       rw [QuotientGroup.eq] at e
       refine ⟨zC⁻¹ * ⟨x, hx⟩, e, ?_⟩

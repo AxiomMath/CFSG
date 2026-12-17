@@ -4,6 +4,7 @@ public import CFSG.GF2Type.Aschbacher1976Full.ShapeHallR3
 public import CFSG.Fischer.Classification.Recognition.PSU6
 public import CFSG.GF2Type.Aschbacher1976Full.ShapeBasic
 public import CFSG.LocalAnalysis.RankTwoShapes.UnitaryFour.Bridge
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -88,7 +89,7 @@ theorem cent_Q4_le (hsymp : CFSG.Open.GLASymplecticType (Fz z)) {D E R : Subgrou
       _ = u * (n * (u⁻¹ * x * u)) * u⁻¹ := by rw [h1]
       _ = (u * n * u⁻¹) * x := by group
   have hNp : IsPGroup 2 ↥N := by
-    refine isPGroup_two_of_forall_odd fun n hodd => ?_
+    refine isPGroup_two_of_odd fun n hodd => ?_
     have hodd' : Odd (orderOf (n : G)) := by
       rw [Subgroup.orderOf_coe]
       exact hodd

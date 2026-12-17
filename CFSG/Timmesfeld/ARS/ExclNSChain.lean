@@ -34,14 +34,14 @@ variable {x y : Fin m → ℤ} {a b : ℕ}
 theorem swap (h : Reach hA P vs fun i => x i • ev n a + y i • ev n b) {k : ℕ} (hk : k + 1 < n) :
     Reach hA P vs fun i => x i • ev n (swapN k a) + y i • ev n (swapN k b) := by
   have h1 := h.step ⟨k, by omega⟩
-  simp only [stdReflB_add, stdReflB_smul, stdReflB_ev_of_lt (k := ⟨k, by omega⟩) hk] at h1
+  simp only [Spin.Twisted.stdReflB_add', stdReflB_smul, stdReflB_ev_of_lt (k := ⟨k, by omega⟩) hk] at h1
   exact h1
 
 theorem negLast (h : Reach hA P vs fun i => x i • ev n a + y i • ev n b) (hb : b + 1 = n)
     (hab : a ≠ b) : Reach hA P vs fun i => x i • ev n a + (-y i) • ev n b := by
   have h1 := h.step ⟨b, by omega⟩
   have hnot : ¬ (⟨b, by omega⟩ : Fin n).val + 1 < n := by simp; omega
-  simp only [stdReflB_add, stdReflB_smul, stdReflB_ev_of_not_lt hnot, hab, ite_true, ite_false,
+  simp only [Spin.Twisted.stdReflB_add', stdReflB_smul, stdReflB_ev_of_not_lt hnot, hab, ite_true, ite_false,
     smul_neg, ← neg_smul] at h1
   exact h1
 

@@ -9,6 +9,8 @@ public import Certificates.Kernel.LocalComp.BlockGen
 public import CFSG.Certificates.Kernel.DecTextSound
 import CFSG.Certificates.Kernel.Common.Harness
 public import CFSG.LocalAnalysis.ComponentClassification.J2CoverAutCheckBase
+import CFSG.Certificates.Kernel.J2CoverSnd.Packed
+import CFSG.Certificates.Kernel.Spor.RawOrbHead
 
 public section
 
@@ -20,14 +22,6 @@ open CFSG.KC.Enum CFSG.KS CFSG.KS.Raw CFSG.KS.Prim CFSG.KC.Child3 CFSG.KC.J2Cove
 open CFSG.KC.Misc.ArrEnum CFSG.KC.DecText
 open CFSG.Monster.B.Co2.Native CFSG.Certificates.Native
 open CFSG.ComponentClassification.J2Cover.Models
-
-theorem getElem!_ofFn' {α : Type} [Inhabited α] {n : Nat} {f : Fin n → α} {i : Nat} (h : i < n) :
-    (Array.ofFn f)[i]! = f ⟨i, h⟩ := by
-  rw [getElem!_pos _ i (by simp [h]), Array.getElem_ofFn]
-
-theorem getElem!_unpack {n w P i : Nat} (h : i < n) : (unpack n w P)[i]! = pg w (mask w) P i := by
-  unfold unpack
-  rw [getElem!_ofFn' h]
 
 theorem natsOf_bind {a : Array Nat} {cs : List Char} {n w P : Nat}
     (ha : a = CFSG.Sporadic.Fi23.Native.natsOf (String.ofList cs)) (hd : digitsOK cs = true)
@@ -79,11 +73,11 @@ theorem wordArr_eq : ∀ w : List Nat, wordArr w = unpack 315 9 (wordP w)
 
 theorem wordP_append : ∀ (w : List Nat) (l : Nat),
     wordP (w ++ [l]) = pcomp 315 9 (mask 9) (wordP w) (letP l)
-  | [], l => (pcomp_id (letP_canon l)).1.trans (pcomp_id (letP_canon l)).2.symm
+  | [], l => (Snd.pcomp_id' (letP_canon l)).1.trans (Snd.pcomp_id' (letP_canon l)).2.symm
   | k :: w, l => by
     have e : wordP (k :: w ++ [l]) = pcomp 315 9 (mask 9) (letP k) (wordP (w ++ [l])) := rfl
     rw [e, wordP_append w l]
-    exact (pcomp_assoc (letP_canon k) (wordP_canon w) (letP_canon l)).symm
+    exact (Snd.pcomp_assoc' (letP_canon k) (wordP_canon w) (letP_canon l)).symm
 
 theorem kY : allN 3 (fun k => Nat.beq (wordP (nth [] yWords k)) (YT k)) = true := by quickRfl
 
@@ -91,7 +85,7 @@ theorem kYc : allN 3 (fun k => canonK 315 9 (mask 9) (315 * 9) (YT k)) = true :=
 
 theorem yArrs_eq (k : Nat) (hk : k < 3) : yArrs[k]! = unpack 315 9 (YT k) := by
   unfold yArrs
-  rw [getElem!_ofFn' hk, wordArr_eq, Nat.eq_of_beq_eq_true (allN_spec kY k hk)]
+  rw [ON.getElem!_ofFn' hk, wordArr_eq, Nat.eq_of_beq_eq_true (allN_spec kY k hk)]
 
 theorem nth_lt {d b : Nat} (hd : d < b) :
     ∀ (l : List Nat), allL (fun x => Nat.blt x b) l = true → ∀ k, nth d l k < b
@@ -126,7 +120,7 @@ theorem kEL : allN 128 (fun x => Nat.beq (eltPF (path x)) (ELT x)) = true := by 
 
 theorem eltArrs_eq (x : Nat) (hx : x < 128) : eltArrs[x]! = unpack 315 9 (ELT x) := by
   unfold eltArrs
-  rw [getElem!_ofFn' hx]
+  rw [ON.getElem!_ofFn' hx]
   unfold eltArr
   rw [(eltPF_eq (path x)).1, Nat.eq_of_beq_eq_true (allN_spec kEL x hx)]
 
@@ -178,13 +172,13 @@ theorem cosetWordAux_eq : ∀ (n i : Nat), i < 4725 → dpK i < n → wordP (cos
       rfl
     · obtain ⟨hp, hdp, he⟩ := h1 hz
       rw [ite_eq_right_of_eq_false _ _ (eq_false hz), cosetPar_eq, cosetLab_eq,
-        getElem!_unpack hi, getElem!_unpack hi, wordP_append]
+        SporSch.unpack_getT hi, SporSch.unpack_getT hi, wordP_append]
       change pcomp 315 9 (mask 9) (wordP (cosetWordAux n (cpK i))) (letP (clK i)) = RPT i
       rw [cosetWordAux_eq n (cpK i) hp (by omega), he]
 
 theorem repArrs_eq (i : Nat) (hi : i < 4725) : repArrs[i]! = unpack 315 9 (RPT i) := by
   unfold repArrs
-  rw [getElem!_ofFn' hi, wordArr_eq]
+  rw [ON.getElem!_ofFn' hi, wordArr_eq]
   unfold cosetWord
   rw [cosetWordAux_eq 64 i hi (rep_facts i hi).1]
 

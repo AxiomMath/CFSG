@@ -1,6 +1,7 @@
 module
 
 public import CFSG.GH74.Generic.S3.Prop21Leaves
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -206,7 +207,7 @@ theorem b_S3_sl3pair_lin_of_cover (hcov : B_L3_cover) (hcont : B_S3_J_contain) :
     inferInstance inferInstance hF J₀ J₁ J₂ h₀ h₁ h₂
   have C := hconf.conf
   have h2 : (2 : F) ≠ 0 :=
-    Ring.two_ne_zero (ringChar_ne_two_of_card_pow C.prime.1 C.prime.2.1 hF)
+    Ring.two_ne_zero (ringChar_ne_two_of_card C.prime.1 C.prime.2.1 hF)
   have hK4 : 4 ≤ Nat.card F := by
     rw [hF]
     have := C.prime.2.2

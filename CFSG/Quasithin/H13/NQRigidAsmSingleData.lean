@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Quasithin.H13.NQRigidAsmSetup
+import CFSG.Shared.ThirdParty.QiuzhenCFSG.FeitThompson.PCore.PCore_2
 
 public section
 
@@ -28,7 +29,7 @@ theorem generalizedFitting_eq_pCore_of_not_quasisimple {H : Type*} [Group H] [Fi
     · have h1 : CFSG.pCore (r : ℕ) K = CFSG.pCore 2 K := by rw [hr2]
       exact h1.le
     ·
-      have h1 := NQBlock.pCore_map_le_of_isSubnormal (p := (r : ℕ)) hK.2.2.1
+      have h1 := LyonsUnitaryFour.map_pCore_le_pCore_of_isSubnormal (p := (r : ℕ)) hK.2.2.1
       have h2 : CFSG.pCore (r : ℕ) H ≤ CFSG.pPrimeCore 2 H := by
         apply le_sSup
         refine ⟨CFSG.pCore_normal, ?_⟩
@@ -126,7 +127,7 @@ theorem mul_comm_sylow_of_core_le {H : Type*} [Group H] [Finite H] {p : ℕ} [Fa
   have hPX : P ≤ X := hP.le
   set AX := (CFSG.pCore 2 X).map X.subtype with hAX
   have hNAX : normalizer (X : Set H) ≤ normalizer (AX : Set H) :=
-    LieType.BorelTits.normalizer_le_normalizer_map_of_characteristic _
+    Holt.General.NoRelevant.normalizer_le_normalizer_map _
   have hNA : ∀ g ∈ normalizer (X : Set H), ∀ a ∈ AX, g * a * g⁻¹ ∈ AX := fun g hg a ha =>
     (mem_normalizer_iff.mp (hNAX hg) a).mp ha
   have hXPA : ∀ x ∈ X, ∃ y ∈ P, y⁻¹ * x ∈ AX := by

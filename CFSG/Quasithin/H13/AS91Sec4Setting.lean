@@ -48,25 +48,6 @@ theorem HypJ4.setting_width (h : HypJ4 G z) : h.setting.width = 6 := by
 theorem HypJ4.autTriple_Mbar (h : HypJ4 G z) : J4.IsAutTripleM22 h.setting.Mbar :=
   h.autTriple.of_mulEquiv h.quotEquivMbar
 
-theorem isQuasisimple_of_quot_M22 {X : Type} [Group X]
-    (hP : Group.IsPerfect X) (e : X ⧸ center X ≃* CFSG.Blueprint.NativeSporadic.M22) :
-    CFSG.IsQuasisimple X := by
-  obtain ⟨-, hnt, hsimp⟩ := CFSG.Sporadic.Mathieu.fam_m22_simplicity
-  have : Nontrivial CFSG.Blueprint.NativeSporadic.M22 := hnt
-  have hS : IsSimpleGroup (X ⧸ center X) := e.isSimpleGroup
-  refine ⟨hP, hS, ?_⟩
-  by_contra hc
-  push Not at hc
-  have hPQ : Group.IsPerfect (X ⧸ center X) :=
-    Group.IsPerfect.ofSurjective (QuotientGroup.mk'_surjective (center X))
-  have hcomm : commutator (X ⧸ center X) = ⊥ := by
-    rw [eq_bot_iff, commutator_def, Subgroup.commutator_le]
-    intro a _ b _
-    rw [Subgroup.mem_bot, commutatorElement_def, hc a b, mul_inv_cancel_right, mul_inv_cancel]
-  rw [hPQ.commutator_eq_top] at hcomm
-  have : Nontrivial (X ⧸ center X) := e.toEquiv.nontrivial
-  exact top_ne_bot hcomm
-
 @[expose] noncomputable def cMbar (S : Setting G) (θ : S.O) : Subgroup (S.Qt ≃ₗ[ZMod 2] S.Qt) :=
   (S.Mbar ⊓ centralizer ({θ} : Set S.O)).map S.O.subtype
 
@@ -108,9 +89,9 @@ theorem exists_gen_of_isAutTripleM22 {X : Type} [Group X]
     rw [hcen, hZ3] at h1
     exact h1.symm
   have hHat : IsHat ↥(centralizer (Z : Set X)) (CFSG.Blueprint.NativeSporadic.Carrier .M22) :=
-    ⟨isQuasisimple_of_quot_M22 hperf eC, hcard3, ⟨eC⟩⟩
+    ⟨Prop711.isQuasisimple_of_hatM22 hperf eC, hcard3, ⟨eC⟩⟩
   refine ⟨ζ, hord ▸ pow_orderOf_eq_one ζ, fun h1 => by rw [h1, orderOf_one] at hord; omega,
-    fun m => hζ ▸ hZn.conj_mem ζ hζZ m, isHat_of_mulEquiv (MulEquiv.subgroupCongr hC) hHat, ?_, ?_⟩
+    fun m => hζ ▸ hZn.conj_mem ζ hζZ m, H.Mathieu.H12Pf.isHat_of_mulEquiv (MulEquiv.subgroupCongr hC) hHat, ?_, ?_⟩
   · by_contra hall
     push Not at hall
     have htop : centralizer (Z : Set X) = ⊤ := by
@@ -153,7 +134,7 @@ theorem exists_gen_of_isAutTripleM22_sub {O : Type} [Group O]
       · rintro ⟨hm, hmc⟩
         exact ⟨⟨m, hm⟩, mem_centralizer_singleton_iff.mpr
           (Subtype.ext (mem_centralizer_singleton_iff.mp hmc)), rfl⟩
-    exact isHat_of_mulEquiv (((centralizer ({ζ} : Set ↥M)).equivMapOfInjective _
+    exact H.Mathieu.H12Pf.isHat_of_mulEquiv (((centralizer ({ζ} : Set ↥M)).equivMapOfInjective _
       M.subtype_injective).trans (MulEquiv.subgroupCongr hmap)) hζH
 
 theorem HypJ4.exists_center_gen (h : HypJ4 G z) :
@@ -165,7 +146,7 @@ theorem HypJ4.exists_center_gen (h : HypJ4 G z) :
   obtain ⟨θ, hθM, hθ3, hθ1, hθn, hθH, hτ, hcard⟩ :=
     exists_gen_of_isAutTripleM22_sub _ h.autTriple_Mbar
   exact ⟨θ, hθM, hθ3, hθ1, hθn,
-    isHat_of_mulEquiv (Subgroup.equivMapOfInjective _ _ h.setting.O.subtype_injective) hθH, hτ,
+    H.Mathieu.H12Pf.isHat_of_mulEquiv (Subgroup.equivMapOfInjective _ _ h.setting.O.subtype_injective) hθH, hτ,
     hcard⟩
 
 end CFSG.Quasithin.H13.AS91

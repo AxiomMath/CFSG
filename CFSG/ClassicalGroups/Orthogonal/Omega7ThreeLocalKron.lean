@@ -1,6 +1,7 @@
 module
 
 public import CFSG.ClassicalGroups.Orthogonal.Omega7ThreeLocalRootOrder
+import CFSG.Mathlib.Data.Matrix.Mul
 
 public section
 
@@ -24,11 +25,6 @@ theorem kronMat_one : kronMat (1 : Matrix (Fin 3) (Fin 3) K) = 1 := by
 theorem kronMat_mul (A B : Matrix (Fin 3) (Fin 3) K) :
     kronMat (A * B) = kronMat A * kronMat B := by
   simp [kronMat, Matrix.fromBlocks_multiply]
-
-theorem dotProduct_mulVec_of_transpose_mul {A : Matrix (Fin 3) (Fin 3) K} (hA : Aᵀ * A = 1)
-    (x y : Fin 3 → K) : (A *ᵥ x) ⬝ᵥ (A *ᵥ y) = x ⬝ᵥ y := by
-  rw [Matrix.dotProduct_mulVec, ← Matrix.mulVec_transpose, Matrix.mulVec_mulVec, hA,
-    Matrix.one_mulVec]
 
 theorem modelQuad_vecOf_eq_dotProduct (a : K) (xs ys : Fin 3 → K) (z : K) :
     modelQuad K a (vecOf K xs ys z) = xs ⬝ᵥ xs - xs ⬝ᵥ ys + ys ⬝ᵥ ys + a * z ^ 2 := by

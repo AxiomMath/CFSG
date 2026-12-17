@@ -2,6 +2,11 @@ module
 
 public import CFSG.LocalAnalysis.WeakClosure81.SevenEightCoreGrp
 public import CFSG.LocalAnalysis.WeakClosure81.SevenEightCoreBraid
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Shared.Mathlib.Algebra.Group.Basic
 
 public section
 
@@ -25,21 +30,6 @@ structure SevenEightFrame (Lb Ob : Subgroup Q) (Db : Set Q) (vb : Q) : Prop wher
   dichotomy : ∀ d ∈ Db, (∀ a ∈ deltaSet Ob vb, d * a = a * d) ∨
     (∀ a ∈ deltaSet Ob vb, (a * d) ^ 3 = 1)
   exists_pow_three : ∃ d ∈ Db, ∀ a ∈ deltaSet Ob vb, (a * d) ^ 3 = 1
-
-omit [Finite Q] in
-private theorem seven_eight_core_q_braid {a d : Q} (ha : a * a = 1) (hd : d * d = 1)
-    (h3 : (a * d) ^ 3 = 1) : a * d * a = d * a * d := by
-  have hcube : a * d * a * d * a * d = 1 := by
-    simpa [pow_succ, pow_two, mul_assoc] using h3
-  have key : (a * d * a * d * a * d) * (d * a * d) = a * d * a := by
-    have e1 : (a * d * a * d * a * d) * (d * a * d) = a * d * a * d * a * (d * d) * a * d := by
-      group
-    have e2 : a * d * a * d * a * a * d = a * d * a * d * (a * a) * d := by group
-    have e3 : a * d * a * d * d = a * d * a * (d * d) := by group
-    rw [e1, hd, mul_one, e2, ha, mul_one, e3, hd, mul_one]
-  calc a * d * a = (a * d * a * d * a * d) * (d * a * d) := key.symm
-    _ = 1 * (d * a * d) := by rw [hcube]
-    _ = d * a * d := one_mul _
 
 omit [Finite Q] in
 private theorem seven_eight_core_q_mem_Lb_of_mem_Db {Lb Ob : Subgroup Q} {Db : Set Q}
@@ -68,19 +58,12 @@ private theorem seven_eight_core_q_vb_inv {Lb Ob : Subgroup Q} {Db : Set Q} {vb 
   inv_eq_of_mul_eq_one_right (seven_eight_core_q_vb_mul_self hF)
 
 omit [Finite Q] in
-private theorem seven_eight_core_q_map_conj_eq_self {Xb : Subgroup Q} {g : Q}
-    (hg : g ∈ Subgroup.normalizer (Xb : Set Q)) :
-    Xb.map (MulAut.conj g).toMonoidHom = Xb := by
-  have h := (Subgroup.mem_normalizer_iff_map_conj_eq).mp hg
-  simpa [MulEquiv.coe_toMonoidHom] using h
-
-omit [Finite Q] in
 private theorem seven_eight_core_q_commutator_conj {Xb : Subgroup Q} {a g : Q}
     (hg : g ∈ Subgroup.normalizer (Xb : Set Q)) :
     ⁅Xb, Subgroup.zpowers (g * a * g⁻¹)⁆ =
       (⁅Xb, Subgroup.zpowers a⁆).map (MulAut.conj g).toMonoidHom := by
   rw [Subgroup.map_commutator, MonoidHom.map_zpowers,
-    seven_eight_core_q_map_conj_eq_self hg]
+    map_conj_eq_of_mem_normalizer' hg]
   show ⁅Xb, Subgroup.zpowers (g * a * g⁻¹)⁆ =
     ⁅Xb, Subgroup.zpowers (MulAut.conj g a)⁆
   rw [MulAut.conj_apply]
@@ -91,38 +74,6 @@ private theorem seven_eight_core_q_odd_card {Xb : Subgroup Q} {p : ℕ} (hp : p.
   obtain ⟨n, hn⟩ := IsPGroup.iff_card.mp hXp
   rw [hn]
   exact (hp.odd_of_ne_two hp2).pow
-
-omit [Finite Q] in
-private theorem seven_eight_core_q_eq_one_of_sq_eq_one {Xb : Subgroup Q} (hodd : Odd (Nat.card Xb))
-    {x : Q} (hx : x ∈ Xb) (hx2 : x ^ 2 = 1) : x = 1 := by
-  have h1 : orderOf x ∣ 2 := orderOf_dvd_of_pow_eq_one hx2
-  have h2 : orderOf x ∣ Nat.card Xb := Subgroup.orderOf_dvd_natCard Xb hx
-  rcases (Nat.dvd_prime Nat.prime_two).mp h1 with h | h
-  · exact orderOf_eq_one_iff.mp h
-  · rw [h] at h2
-    exact absurd (even_iff_two_dvd.mpr h2) (Nat.not_even_iff_odd.mpr hodd)
-
-omit [Finite Q] in
-private theorem seven_eight_core_q_commutator_self_le (Xb : Subgroup Q) : ⁅Xb, Xb⁆ ≤ Xb := by
-  rw [Subgroup.commutator_le]
-  intro g1 hg1 g2 hg2
-  rw [commutatorElement_def]
-  exact Xb.mul_mem (Xb.mul_mem (Xb.mul_mem hg1 hg2) (Xb.inv_mem hg1)) (Xb.inv_mem hg2)
-
-omit [Finite Q] in
-private theorem seven_eight_core_q_commutator_le_of_mem_normalizer {Xb : Subgroup Q} {a : Q}
-    (haX : a ∈ Subgroup.normalizer (Xb : Set Q)) : ⁅Xb, Subgroup.zpowers a⁆ ≤ Xb := by
-  rw [Subgroup.commutator_le]
-  intro g1 hg1 g2 hg2
-  obtain ⟨n, rfl⟩ := Subgroup.mem_zpowers_iff.mp hg2
-  have hnorm : a ^ n ∈ Subgroup.normalizer (Xb : Set Q) :=
-    (Subgroup.normalizer (Xb : Set Q)).zpow_mem haX n
-  have hconj : a ^ n * g1⁻¹ * (a ^ n)⁻¹ ∈ Xb :=
-    (Subgroup.mem_normalizer_iff.mp hnorm g1⁻¹).mp (Xb.inv_mem hg1)
-  have hc : ⁅g1, a ^ n⁆ = g1 * (a ^ n * g1⁻¹ * (a ^ n)⁻¹) := by
-    rw [commutatorElement_def]; group
-  rw [hc]
-  exact Xb.mul_mem hg1 hconj
 
 omit [Finite Q] in
 private theorem seven_eight_core_q_mem_normalizer_of_mem_deltaSet {Lb Ob : Subgroup Q}
@@ -213,7 +164,7 @@ theorem SevenEightFrame.exists_conj_eq_of_pow_three {Lb Ob : Subgroup Q} {Db : S
   have hv2 : vb * vb = 1 := seven_eight_core_q_vb_mul_self hF
   have hd2 : d * d = 1 := hF.mul_self d hd
   have hbraid : vb * d * vb = d * vb * d :=
-    seven_eight_core_q_braid hv2 hd2 (h3 vb (seven_eight_core_q_vb_mem_delta hF))
+    braid_of_pow_three hv2 hd2 (h3 vb (seven_eight_core_q_vb_mem_delta hF))
   have hvdinv : (vb * d)⁻¹ = d * vb := by
     rw [mul_inv_rev, seven_eight_core_q_vb_inv hF, inv_eq_of_mul_eq_one_right hd2]
   refine ⟨vb * d, Lb.mul_mem hvL hdL, ?_⟩
@@ -274,8 +225,8 @@ theorem SevenEightFrame.commute_of_mem_commutator_zpowers {Lb Ob Xb : Subgroup Q
   obtain ⟨d₀, hd₀D, hd₀⟩ := hF.exists_pow_three
   have hd₀L : d₀ ∈ Lb := seven_eight_core_q_mem_Lb_of_mem_Db hF hd₀D
   have hd₀2 : d₀ * d₀ = 1 := hF.mul_self d₀ hd₀D
-  have hbraid₀ : a * d₀ * a = d₀ * a * d₀ := seven_eight_core_q_braid ha2 hd₀2 (hd₀ a ha)
-  have hbraid' : a' * d₀ * a' = d₀ * a' * d₀ := seven_eight_core_q_braid ha'2 hd₀2 (hd₀ a' ha')
+  have hbraid₀ : a * d₀ * a = d₀ * a * d₀ := braid_of_pow_three ha2 hd₀2 (hd₀ a ha)
+  have hbraid' : a' * d₀ * a' = d₀ * a' * d₀ := braid_of_pow_three ha'2 hd₀2 (hd₀ a' ha')
   set z : Q := d₀ * a' * a * d₀ with hzdef
   have hzL : z ∈ Lb :=
     Lb.mul_mem (Lb.mul_mem (Lb.mul_mem hd₀L (hF.mul_self_and_mem_of_mem_deltaSet ha').2)
@@ -304,7 +255,7 @@ theorem SevenEightFrame.commute_of_mem_commutator_zpowers {Lb Ob Xb : Subgroup Q
   have haXn : a ∈ Subgroup.normalizer (Xb : Set Q) :=
     seven_eight_core_q_mem_normalizer_of_mem_deltaSet hF hX ha
   have hMAX : ⁅Xb, Subgroup.zpowers a⁆ ≤ Xb :=
-    seven_eight_core_q_commutator_le_of_mem_normalizer haXn
+    commutator_zpowers_le_of_mem_normalizer haXn
   have hzcent : z ∈ Subgroup.centralizer ((⁅Xb, Xb⁆ : Subgroup Q) : Set Q) := by
     have hd₀c : d₀ ∈ Subgroup.centralizer ((⁅Xb, Xb⁆ : Subgroup Q) : Set Q) := by
       obtain ⟨y, hyL, rfl⟩ := hF.exists_conj_eq_of_pow_three hd₀D hd₀
@@ -371,12 +322,12 @@ theorem SevenEightFrame.commute_of_mem_commutator_zpowers_of_ne {Lb Ob Xb : Subg
   have ha'Xn : a' ∈ Subgroup.normalizer (Xb : Set Q) :=
     seven_eight_core_q_mem_normalizer_of_mem_deltaSet hF hX ha'
   have hMAX : ⁅Xb, Subgroup.zpowers a⁆ ≤ Xb :=
-    seven_eight_core_q_commutator_le_of_mem_normalizer haXn
+    commutator_zpowers_le_of_mem_normalizer haXn
   have hMA'X : ⁅Xb, Subgroup.zpowers a'⁆ ≤ Xb :=
-    seven_eight_core_q_commutator_le_of_mem_normalizer ha'Xn
+    commutator_zpowers_le_of_mem_normalizer ha'Xn
   have hcX : ⁅m, m'⁆ ∈ ⁅Xb, Xb⁆ :=
     Subgroup.commutator_mem_commutator (hMAX hm) (hMA'X hm')
-  have hcXb : ⁅m, m'⁆ ∈ Xb := seven_eight_core_q_commutator_self_le Xb hcX
+  have hcXb : ⁅m, m'⁆ ∈ Xb := Subgroup.commutator_le_self Xb hcX
   have hacent : a ∈ Subgroup.centralizer ((⁅Xb, Xb⁆ : Subgroup Q) : Set Q) := by
     obtain ⟨x, hx, rfl⟩ := ha
     exact hX.conj_mem_centralizer_commutator hp hXp (hF.le hx)
@@ -412,7 +363,7 @@ theorem SevenEightFrame.commute_of_mem_commutator_zpowers_of_ne {Lb Ob Xb : Subg
     rw [pow_two]
     nth_rewrite 1 [hc_eq_inv]
     exact inv_mul_cancel _
-  have hc1 : ⁅m, m'⁆ = 1 := seven_eight_core_q_eq_one_of_sq_eq_one hodd hcXb hc2
+  have hc1 : ⁅m, m'⁆ = 1 := secTwo_eq_one_of_sq hodd hcXb hc2
   exact commutatorElement_eq_one_iff_mul_comm.mp hc1
 
 theorem SevenEightFrame.commutator_zpowers_le_iSup {Lb Ob Xb : Subgroup Q} {Db : Set Q} {vb : Q}
@@ -476,7 +427,7 @@ theorem SevenEightFrame.isMulCommutative_and_iSup_eq {Lb Ob Xb : Subgroup Q} {Db
       (a : Q) ∈ Subgroup.normalizer (Xb : Set Q) :=
     fun a => seven_eight_core_q_mem_normalizer_of_mem_deltaSet hF hX a.2
   have hMaX : ∀ a : ↥(deltaSet Ob vb), ⁅Xb, Subgroup.zpowers (a : Q)⁆ ≤ Xb :=
-    fun a => seven_eight_core_q_commutator_le_of_mem_normalizer (hnormMa a)
+    fun a => commutator_zpowers_le_of_mem_normalizer (hnormMa a)
   have hUX : U ≤ Xb := by
     rw [hU]
     exact iSup_le hMaX
@@ -551,7 +502,7 @@ theorem SevenEightFrame.isMulCommutative_and_iSup_eq {Lb Ob Xb : Subgroup Q} {Db
         rw [pow_two]
         nth_rewrite 1 [← hminv]
         exact inv_mul_cancel m
-      have hm1 : m = 1 := seven_eight_core_q_eq_one_of_sq_eq_one hodd (hUX hmU) hsq
+      have hm1 : m = 1 := secTwo_eq_one_of_sq hodd (hUX hmU) hsq
       rwa [Subgroup.mem_bot]
     exact hX.ne_bot hMbot
   have habel : ∀ x ∈ U, ∀ y ∈ U, x * y = y * x := by
@@ -624,9 +575,9 @@ theorem SevenEightFrame.false_of_map_conj_eq {Lb Ob Xb : Subgroup Q} {Db : Set Q
     (fun i => seven_eight_core_q_mem_normalizer_of_mem_deltaSet hF hX i.2)
     (fun i j hij => hcent (j : Q) j.2 (i : Q) i.2 (fun h => hij (Subtype.ext h.symm)))
     (fun i m hm m' hm' =>
-      hXab m (seven_eight_core_q_commutator_le_of_mem_normalizer
+      hXab m (commutator_zpowers_le_of_mem_normalizer
         (seven_eight_core_q_mem_normalizer_of_mem_deltaSet hF hX i.2) hm)
-      m' (seven_eight_core_q_commutator_le_of_mem_normalizer
+      m' (commutator_zpowers_le_of_mem_normalizer
         (seven_eight_core_q_mem_normalizer_of_mem_deltaSet hF hX i.2) hm'))
     hd (fun i => h3 (i : Q) i.2) hmap hjk hjl ?_
   obtain ⟨x, hx, hxeq⟩ := j.2

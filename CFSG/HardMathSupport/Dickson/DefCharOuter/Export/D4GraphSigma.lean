@@ -7,6 +7,9 @@ public import CFSG.HardMathSupport.Dickson.DefCharOuter.Export.ExcTrialityGe5Aux
 public import CFSG.HardMathSupport.Dickson.LocalTwoBalance.Cross.W2.D4TrialityAux.ExtendProps
 public import CFSG.HardMathSupport.Dickson.Sec6.I1431D4Aux.FieldPart.NormalForm
 public import CFSG.HardMathSupport.Dickson.LocalTwoBalance.Cross.W2.D4TrialityAux.Faithful
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.Combinatorics.SimpleGraph.AdjMatrix
+import CFSG.Shared.Mathlib.Algebra.Group.End
 
 public section
 
@@ -21,28 +24,10 @@ open CFSG.HardMathSupport.Timmesfeld.CrossChar CFSG.Blueprint CFSG.Blueprint.Che
   CFSG.HardMathSupport.Dickson.LocalTwoBalance.Cross CFSG.HardMathSupport.Dickson.Sec6.I1431.FieldPart
   CFSG.HardMathSupport.Dickson.Sec6.I923.TriD4Aux
 
-theorem ringEquiv_eq_one_of_card_prime {K : Type} [Field K] [Finite K] {p : ℕ} (hp : p.Prime)
-    (hK : Nat.card K = p) (σ : K ≃+* K) : σ = 1 := by
-  have : Fintype K := Fintype.ofFinite K
-  have hK' : Fintype.card K = p := by rw [← Nat.card_eq_fintype_card, hK]
-  let e := ZMod.ringEquivOfPrime K hp hK'
-  have h : σ.toRingHom.comp e.toRingHom = e.toRingHom := RingHom.ext_zmod _ _
-  refine RingEquiv.ext fun x => ?_
-  obtain ⟨y, rfl⟩ := e.surjective x
-  have := congrArg (fun r : ZMod p →+* K => r y) h
-  simpa using this
-
 set_option linter.unusedSectionVars false
 
 section Sigma
 
-
-theorem graphFixedInclusion_injective' (K : Type) [Field K] (σ : K ≃+* K) :
-    Function.Injective (graphFixedInclusion K σ) := by
-  intro y₁ y₂ h
-  apply Subtype.ext
-  have h' := congrArg Subtype.val h
-  exact h'
 
 theorem d4_sigma_eq_one {K : Type} [Field K] [Finite K] [CharP K 3]
     (g : adjointGroup Tag.D4 K) (a : Fin Tag.D4.rank → Kˣ)
@@ -66,7 +51,7 @@ theorem d4_sigma_eq_one {K : Type} [Field K] [Finite K] [CharP K 3]
     have h3 : Nat.card K = 3 := by
       have : 3 ≤ 3 ^ f := Nat.le_self_pow (by omega) 3
       omega
-    exact hσ1 (ringEquiv_eq_one_of_card_prime Nat.prime_three h3 σ)
+    exact hσ1 (Quasithin.H13.S126C.ringAut_eq_one Nat.prime_three h3 σ)
   have hstar : ((c : ModGL Tag.D4 K) * rootDiagUnit Tag.D4 b) *
         Units.map (entrywiseHom σ.toRingHom)
           ((g : ModGL Tag.D4 K) * rootDiagUnit Tag.D4 a * d4P K) =
@@ -157,7 +142,7 @@ theorem d4_sigma_eq_one {K : Type} [Field K] [Finite K] [CharP K 3]
       _ = ψ * (entrywiseAdjointAut Tag.D4 Fr * Ξt) * ψ⁻¹ := by rw [hNT]
       _ = ψ * entrywiseAdjointAut Tag.D4 Fr * ψ⁻¹ * (ψ * Ξt * ψ⁻¹) := by group
   have : Finite (graphFixedRootGroup TwistTag.D4 K₃ Fr.toRingHom) :=
-    finite_graphFixedRootGroup_D4 Fr
+    Bal207.Fam3D42.finite_graphFixedRootGroup Fr
   have hφdata : OuterCentData 3 φ :=
     outerCentData_three_of_classes hf hK₃ Fr hFr
       (outerCentData_three_classA hf hK₃ Fr hFr) φ hφ3 hφo
@@ -167,7 +152,7 @@ theorem d4_sigma_eq_one {K : Type} [Field K] [Finite K] [CharP K 3]
       (r := 1) (Or.inl rfl) (fun c => by rw [hFr c, pow_one])).2.2 rfl hL
   have hθinner : ψ * Ξt * ψ⁻¹ ∈ innerAut (adjointGroup Tag.D4 K₃) := by
     refine descent_inner x
-      (graphFixedInclusion K₃ Fr) (graphFixedInclusion_injective' K₃ Fr)
+      (graphFixedInclusion K₃ Fr) (LocalTwoBalance.Cross.graphFixedInclusion_injective K₃ Fr)
       (fun y => by rw [hx]; exact hx4fix y)
       (fun w hw => by rw [hx] at hw; exact hx4range w hw)
       φ (ψ * entrywiseAdjointAut Tag.D4 Fr * ψ⁻¹) (fun y => (hFrψ y).symm)
@@ -184,7 +169,7 @@ theorem d4_sigma_eq_one {K : Type} [Field K] [Finite K] [CharP K 3]
   have hΞtinner : Ξt ∈ innerAut (adjointGroup Tag.D4 K₃) := by
     obtain ⟨y', hy'⟩ := hθinner
     refine ⟨ψ⁻¹ y', ?_⟩
-    have h := descent_mulAut_mul_conj ψ⁻¹ y'
+    have h := aut_mul_conj ψ⁻¹ y'
     calc MulAut.conj (ψ⁻¹ y') = MulAut.conj (ψ⁻¹ y') * ψ⁻¹ * ψ := by group
       _ = ψ⁻¹ * MulAut.conj y' * ψ := by rw [← h]
       _ = Ξt := by rw [hy']; group
@@ -193,11 +178,11 @@ theorem d4_sigma_eq_one {K : Type} [Field K] [Finite K] [CharP K 3]
   have hfpt₀ : fieldPart Ξt₀ = σt := by
     rw [hΞt₀, map_mul, fieldPart_conj, one_mul]
     have := fieldPart_normalForm (K := K₃) (fun i => Units.map ι.toMonoidHom (b i)) σt 0
-    rwa [d4Graph_zero, mul_one] at this
+    rwa [LocalTwoBalance.Cross.d4Graph_zero_f, mul_one] at this
   have hfpΞ : fieldPart Ξ = σ := by
     rw [hΞdef, map_mul, fieldPart_conj, one_mul]
     have := fieldPart_normalForm (K := K) b σ 0
-    rwa [d4Graph_zero, mul_one] at this
+    rwa [LocalTwoBalance.Cross.d4Graph_zero_f, mul_one] at this
   have hσtm : σt ^ m = 1 := by
     rw [← hfpt₀, ← map_pow, ← hΞt]
     exact hfp1

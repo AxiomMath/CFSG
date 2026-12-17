@@ -55,7 +55,7 @@ theorem P2b.maxElemAbelian2_M (h49 : d.Thm49Statement) (hd : d.Hyp)
             _ = d.t * (e * r) := by group
         exact (mul_left_cancel h2).symm
       have hrQ2 : r ∈ d.s56Q2 := s56_mem_Q2_iff.2 ⟨hDM hrD, hrE⟩
-      have hr2 : r * r = 1 := P2b.elemAb_mul_self hDe hrD
+      have hr2 : r * r = 1 := IsElemAbelian.mul_self_eq_one hDe hrD
       by_cases hrV : r ∈ d.s56V
       · refine (hd.s56_V_eps_eq_one_iff h49 hrV).1 ?_
         have e1 : r * d.t * r⁻¹ = d.t := by rw [hrt]; group
@@ -78,7 +78,7 @@ theorem P2b.maxElemAbelian2_M (h49 : d.Thm49Statement) (hd : d.Hyp)
       rw [← hEeq]
       exact inf_le_left
     have hDQ : D ≤ d.s56Q2 := fun a ha =>
-      s56_mem_Q2_iff.2 ⟨hDM ha, fun e he => P2b.elemAb_comm hDe (hED he) ha⟩
+      s56_mem_Q2_iff.2 ⟨hDM ha, fun e he => RankThreeTheoremC.parity_comm hDe (hED he) ha⟩
     have hDmax : D ∈ maxElemAbelian2 d.s56Q2 := by
       refine ⟨hDQ, hDe, fun D' hD'Q hD'e => ?_⟩
       have hV' : d.s56V ∈ maxElemAbelian2 d.s56Q2 := by rw [hQ2]; rfl

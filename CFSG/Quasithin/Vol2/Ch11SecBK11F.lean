@@ -14,36 +14,6 @@ open CFSG.LieType.Universal.Unitary (conjTr conjTr_mul)
 
 variable {K : Type} [Field K]
 
-theorem det_conj (P t : GL (Fin 3) K) :
-    ((P⁻¹ * t * P : GL (Fin 3) K) : Matrix (Fin 3) (Fin 3) K).det =
-      (t : Matrix (Fin 3) (Fin 3) K).det := by
-  rw [Units.val_mul, Units.val_mul, Matrix.det_mul, Matrix.det_mul, mul_comm, ← mul_assoc,
-    ← Matrix.det_mul, ← Units.val_mul, mul_inv_cancel, Units.val_one, Matrix.det_one, one_mul]
-
-theorem scalars_le_center (H : Subgroup (GL (Fin 3) K)) :
-    (StatedScalars (Fin 3) K).subgroupOf H ≤ Subgroup.center ↥H := by
-  intro z hz
-  rw [Subgroup.mem_subgroupOf, StatedScalars,
-    ← Matrix.GeneralLinearGroup.center_eq_range_scalar] at hz
-  rw [Subgroup.mem_center_iff]
-  intro g
-  exact Subtype.ext (Subgroup.mem_center_iff.mp hz g)
-
-theorem scalars_pow_three {H : Subgroup (GL (Fin 3) K)}
-    (hdet : ∀ x ∈ H, (x : Matrix (Fin 3) (Fin 3) K).det = 1) :
-    ∀ z ∈ (StatedScalars (Fin 3) K).subgroupOf H, z ^ 3 = 1 := by
-  intro z hz
-  rw [Subgroup.mem_subgroupOf] at hz
-  obtain ⟨u, hu⟩ := hz
-  have hd := hdet _ z.2
-  rw [← hu, Matrix.GeneralLinearGroup.coe_scalar, Matrix.scalar_apply, Matrix.det_diagonal,
-    Fin.prod_const] at hd
-  apply Subtype.ext
-  apply Units.ext
-  rw [Subgroup.coe_pow, Units.val_pow_eq_pow_val, ← hu, Matrix.GeneralLinearGroup.coe_scalar,
-    ← map_pow, hd, map_one]
-  rfl
-
 theorem eq_one_or_neg_one_of_pow {l : K} {k : ℕ} (h6 : l ^ 6 = 1) (hk : l ^ 2 ^ k = 1) :
     l = 1 ∨ l = -1 := by
   have h2 : orderOf l ∣ 2 := by

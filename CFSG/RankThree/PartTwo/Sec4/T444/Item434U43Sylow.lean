@@ -4,6 +4,7 @@ public import CFSG.RankThree.PartTwo.Sec4.T444.Item434U43Model
 public import CFSG.RankThree.PartTwo.Sec4.T444.Item434AltPerm
 public import CFSG.Timmesfeld.Orders.ClassicalLinear
 public import CFSG.LieType.BorelTits.CompleteFlag
+import CFSG.Mathlib.Data.Nat.Factorization.Defs
 
 public section
 
@@ -27,12 +28,6 @@ theorem card_UX : Nat.card UX = 3265920 := by
   simp only [pow_one] at h
   rw [h]
   decide
-
-theorem factorization_three_card_UX : (3265920 : ℕ).factorization 3 = 6 := by
-  have h : (3265920 : ℕ) = 3 ^ 6 * 4480 := by norm_num
-  rw [h, Nat.factorization_mul (by positivity) (by norm_num), Finsupp.add_apply,
-    Nat.Prime.factorization_pow Nat.prime_three]
-  simp [Nat.factorization_eq_zero_of_not_dvd (show ¬ 3 ∣ 4480 by norm_num)]
 
 theorem piU_eq_one_iff {g : StatedSU 4 3 F9} :
     piU g = 1 ↔ ∃ c : F9ˣ, Matrix.GeneralLinearGroup.scalar (Fin 4) c = (g : GL (Fin 4) F9) := by

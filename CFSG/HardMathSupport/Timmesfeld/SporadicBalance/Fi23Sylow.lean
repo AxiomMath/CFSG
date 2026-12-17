@@ -5,6 +5,7 @@ public import CFSG.HardMathSupport.Timmesfeld.SporadicBalance.Fi23SylowBase
 
 public import CFSG.HardMathSupport.Timmesfeld.SporadicBalance.Fi23Three
 public import Certificates.Certificate13622
+import Certificates.Kernel.Fi23Q.RestateGlue
 
 public section
 
@@ -32,9 +33,6 @@ end Enumeration
 
 section Main
 
-theorem fi23ThreeTranspositionFixed : Fi23ThreeTranspositionFixed :=
-  fun s hs => Certificates.certificate13622 s hs
-
 end Main
 
 end Fi23Sylow
@@ -43,10 +41,10 @@ open Fi23Sylow
 
 theorem sporadicOPrimeHolds_Fi23_three :
     SporadicOPrimeHolds .Fi23 3 :=
-  sporadicOPrimeHolds_Fi23_three_of_fixed fi23ThreeTranspositionFixed
+  sporadicOPrimeHolds_Fi23_three_of_fixed CertificateChecks.KernelFi23Q.three_transposition_fixed
 
 theorem sporadicOnePairHolds_Fi23_three :
     SporadicOnePairHolds .Fi23 3 :=
-  sporadicOnePairHolds_Fi23_three_of_fixed fi23ThreeTranspositionFixed
+  sporadicOnePairHolds_Fi23_three_of_fixed CertificateChecks.KernelFi23Q.three_transposition_fixed
 
 end CFSG.HardMathSupport.Timmesfeld.SporadicBalance

@@ -16,6 +16,7 @@ import CFSG.LocalAnalysis.SeitzReduction.UnitaryPilotCatTypeDet
 import CFSG.Timmesfeld.Orders.Distinct
 import CFSG.LieType.SemisimpleCentralizers.OrderThree.CenterQuot
 import CFSG.LocalAnalysis.GLTheoremA.CatA.K1419ClsDefs
+import CFSG.Shared.Mathlib.Tactic.Group_2
 
 public section
 
@@ -45,40 +46,14 @@ theorem GGBstarAbelianPreimageJUniS1On.relabel {S T : ℕ → LargeEvenLabel →
   exact h G p B Bs x L D J hcfg hID hN d m hshape hpm hdm E hE θ
     (GGInnerDiagOnLab.relabel (hST p) hlab)
 
-private theorem inLambda2_D3_iff_A3' (n : ℕ) :
-    LargeEvenInLambda2 (⟨.D, 3, n⟩ : LargeEvenLabel) ↔
-      LargeEvenInLambda2 (⟨.A, 3, n⟩ : LargeEvenLabel) := by
-  simp [LargeEvenInLambda2]
-
-private theorem inLambda2_twD3_iff_twA3' (n : ℕ) :
-    LargeEvenInLambda2 (⟨.twD, 3, n⟩ : LargeEvenLabel) ↔
-      LargeEvenInLambda2 (⟨.twA, 3, n⟩ : LargeEvenLabel) := by
-  simp [LargeEvenInLambda2]
-
-private theorem inLambda2_twD2_iff_A1' (n : ℕ) :
-    LargeEvenInLambda2 (⟨.twD, 2, n⟩ : LargeEvenLabel) ↔
-      LargeEvenInLambda2 (⟨.A, 1, 2 * n⟩ : LargeEvenLabel) := by
-  simp only [LargeEvenInLambda2]
-  omega
-
 private theorem split_D3_A3 {p n : ℕ} (h : LargeEvenSplit p (⟨.D, 3, n⟩ : LargeEvenLabel)) :
     LargeEvenSplit p (⟨.A, 3, n⟩ : LargeEvenLabel) := by
   simpa [LargeEvenSplit, LargeEvenUntwisted] using h
 
-private theorem two_pow_two_mul_sub_one (n : ℕ) :
-    2 ^ (2 * n) - 1 = (2 ^ n - 1) * (2 ^ n + 1) := by
-  have h1 : 1 ≤ 2 ^ n := Nat.one_le_two_pow
-  obtain ⟨k, hk⟩ : ∃ k, 2 ^ n = k + 1 := ⟨2 ^ n - 1, by omega⟩
-  rw [pow_mul', hk]
-  have h2 : k + 1 - 1 = k := by omega
-  have h3 : (k + 1) ^ 2 = k * (k + 1 + 1) + 1 := by ring
-  rw [h2, h3]
-  omega
-
 private theorem split_twD2_A1 {p n : ℕ} (h : LargeEvenSplit p (⟨.twD, 2, n⟩ : LargeEvenLabel)) :
     LargeEvenSplit p (⟨.A, 1, 2 * n⟩ : LargeEvenLabel) := by
   simp [LargeEvenSplit, LargeEvenUntwisted] at h ⊢
-  rw [two_pow_two_mul_sub_one]
+  rw [two_pow_double_sub_one]
   rcases h with h | h | ⟨rfl, rfl⟩
   · exact Dvd.dvd.mul_left h _
   · exact Dvd.dvd.mul_right h _
@@ -100,7 +75,7 @@ theorem q2URLevel_bc : Q2URLevel (fun _ lab => lab.tag = .B ∨ lab.tag = .C) :=
   all_goals
     dsimp only [CFSG.StandardType.LargeEvenRawDatum, LargeEvenRecipeSymplectic] at hQ ⊢
     obtain ⟨K, i1, i2, hK, hq⟩ := hQ
-    have hchar : CharP K 2 := CFSG.Timmesfeld.ClassicalOrders.charP_two_of_card_eq hK
+    have hchar : CharP K 2 := HardMathSupport.Solomon.Coordinator.YS08.LieQ.charP_two_of_card_two_pow' hK
     have hl2 : 2 ≤ l := hlab.2.1
     have hne : NeZero l := ⟨by omega⟩
     refine ⟨K, i1, i2, hK, hq, ?_⟩
@@ -124,7 +99,7 @@ theorem q2URLevel_D_high : Q2URLevel (fun _ lab => lab.tag = .D ∧ 4 ≤ lab.ra
   obtain ⟨K, fieldK, finiteK, hK, hQK⟩ := hQ
   let : Field K := fieldK
   let : Finite K := finiteK
-  have hK2 : CharP K 2 := CFSG.Timmesfeld.ClassicalOrders.charP_two_of_card_eq hK
+  have hK2 : CharP K 2 := HardMathSupport.Solomon.Coordinator.YS08.LieQ.charP_two_of_card_two_pow' hK
   let : CharP K 2 := hK2
   let Φ : QuadraticForm K (Fin rank ⊕ Fin rank → K) := TableBOrth.qPlusForm K rank
   have hΦ : (QuadraticMap.polarBilin Φ).Nondegenerate := TableBOrth.nondegenerate_qPlusForm rank
@@ -139,7 +114,7 @@ theorem q2URLevel_D_high : Q2URLevel (fun _ lab => lab.tag = .D ∧ 4 ≤ lab.ra
   have hconj : Function.Injective
       (MulAut.conj : ↥(LargeEvenOmega (LargeEvenQPlus K rank)) →*
         MulAut ↥(LargeEvenOmega (LargeEvenQPlus K rank))) :=
-    (MonoidHom.ker_eq_bot_iff _).mp (CFSG.GroupTheory.ker_conj_eq_center.trans hZraw)
+    (MonoidHom.ker_eq_bot_iff _).mp (LocalAnalysis.UniquenessCase.PartOne.Section8.ker_conj.trans hZraw)
   refine ⟨K, fieldK, finiteK, hK, ?_⟩
   refine ⟨hQK, ?_⟩
   intro A hA hAI _ u hu huord J hJ hAJ E _ hE hJE M hM
@@ -162,7 +137,7 @@ theorem q2URLevel_twD_high : Q2URLevel (fun _ lab => lab.tag = .twD ∧ 4 ≤ la
   obtain ⟨K, fieldK, finiteK, hK, b, c, hbc, hQK⟩ := hQ
   let : Field K := fieldK
   let : Finite K := finiteK
-  have hK2 : CharP K 2 := CFSG.Timmesfeld.ClassicalOrders.charP_two_of_card_eq hK
+  have hK2 : CharP K 2 := HardMathSupport.Solomon.Coordinator.YS08.LieQ.charP_two_of_card_two_pow' hK
   let : CharP K 2 := hK2
   let Φ : QuadraticForm K (LargeEvenMinusIdx (rank - 1) → K) :=
     TableBOrth.qMinusForm K (rank - 1) b c
@@ -185,7 +160,7 @@ theorem q2URLevel_twD_high : Q2URLevel (fun _ lab => lab.tag = .twD ∧ 4 ≤ la
   have hconj : Function.Injective
       (MulAut.conj : ↥(LargeEvenOmega (LargeEvenQMinus (rank - 1) b c)) →*
         MulAut ↥(LargeEvenOmega (LargeEvenQMinus (rank - 1) b c))) :=
-    (MonoidHom.ker_eq_bot_iff _).mp (CFSG.GroupTheory.ker_conj_eq_center.trans hZraw)
+    (MonoidHom.ker_eq_bot_iff _).mp (LocalAnalysis.UniquenessCase.PartOne.Section8.ker_conj.trans hZraw)
   refine ⟨K, fieldK, finiteK, hK, b, c, hbc, hQK, ?_⟩
   intro A hA hAI _ u hu huord J hJ hAJ E _ hE hJE M hM
   exact q2UniOmegaQuotient_lift (LargeEvenQMinus (rank - 1) b c) Φ
@@ -245,16 +220,8 @@ private theorem cuq2d3b_centerQuot_equiv {ι : Type} [Fintype ι] [DecidableEq �
     apply Subtype.ext
     exact Subgroup.mem_center_iff.mp hcZ (d : GL ι K)
   exact
-    nonempty_quotientCenter_mulEquiv_of_surjective
+    Goldschmidt.G37.nonempty_centerQuotientEquiv
       ⟨hperf⟩ f hf hker
-
-private theorem cuq2d3b_ordA_one_two_pow (k : ℕ) (hk : 1 ≤ k) :
-    CFSG.Open.ordA 1 (2 ^ k) = 2 ^ k * ((2 ^ k) ^ 2 - 1) := by
-  rw [CFSG.Open.ordA]
-  have hg : Nat.gcd 2 ((2 ^ k) - 1) = 1 :=
-    Nat.coprime_two_left.mpr (CFSG.Timmesfeld.Orders.odd_two_pow_sub_one hk)
-  rw [hg, Nat.div_one]
-  norm_num
 
 private theorem cuq2d3b_two_pow_dvd_of_dvd {p n m dd : ℕ} (hp : p.Prime) (hp2 : p ≠ 2)
     (hpn : p ∣ 2 ^ n - 1) (hpm : p ∣ 2 ^ m + 1) (hkm : m = n * dd) : False := by
@@ -289,7 +256,7 @@ theorem q2UniTwD3_minus_false {n : ℕ} (hn : 1 ≤ n) {p : ℕ} (hp : p.Prime) 
     False := by
   classical
   have hF : CFSG.LocalAnalysis.ComponentInitial.UnitaryFieldData 2 n K :=
-    unitaryFieldData_of_card hn hK
+    SeitzReduction.TwistedE6Pilot.unitaryFieldData_twistedE6Field hn hK
   have : CharP K 2 := hF.charP
   obtain ⟨τ, hτ, hτQ⟩ := exists_unitaryInvolution hn hK
   let H : Subgroup (GL (Fin 4) K) := LargeEvenSUGroup (Fin 4) K (2 ^ n)
@@ -323,7 +290,7 @@ theorem q2UniTwD3_minus_false {n : ℕ} (hn : 1 ≤ n) {p : ℕ} (hp : p.Prime) 
     rw [Nat.card_congr (eCJ.trans θ).toEquiv]
     change Nat.card (StatedProj (StatedSU d (2 ^ m) E)) = _
     rw [CFSG.Timmesfeld.ClassicalOrders.card_statedProj_statedSU Nat.prime_two hE.one_le
-      (unitaryFieldData_card_sq hE) (by omega : 2 ≤ d), CFSG.Open.ordTwistedA,
+      (HardMathSupport.Curtis.UnitaryLevi.card_unitary hE) (by omega : 2 ≤ d), CFSG.Open.ordTwistedA,
       Nat.sub_add_cancel (by omega : 1 ≤ d), Nat.mul_comm d (d - 1)]
   obtain ⟨_, _, _, _, _, hbr⟩ :=
     CFSG.LocalAnalysis.GLTheoremA.K1419.k1419ClsUniBlockPair (n := 4) (Q := 2 ^ n)
@@ -364,7 +331,7 @@ theorem q2UniTwD3_minus_false {n : ℕ} (hn : 1 ≤ n) {p : ℕ} (hp : p.Prime) 
       have hcard2 : Nat.card (↥C ⧸ Subgroup.center ↥C) = Open.ordA 1 (2 ^ kk) := by
         have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
         have : CharP E' 2 :=
-          (unitaryFieldData_of_card (n := kk) (by omega : 1 ≤ kk) hK2).charP
+          (SeitzReduction.TwistedE6Pilot.unitaryFieldData_twistedE6Field (n := kk) (by omega : 1 ≤ kk) hK2).charP
         have hcenter : Subgroup.center (StatedSU 2 (2 ^ kk) E') = ⊥ :=
           CFSG.ComponentClassification.RankTwoClassical.center_statedSU_two_eq_bot
             (K := E') (f := kk) hK2
@@ -378,7 +345,7 @@ theorem q2UniTwD3_minus_false {n : ℕ} (hn : 1 ≤ n) {p : ℕ} (hp : p.Prime) 
           (QuotientGroup.quotientMulEquivOfEq hcenter).trans QuotientGroup.quotientBot
         rw [Nat.card_congr e2.toEquiv,
           CFSG.RankThree.SubgroupLists.card_statedSU_two (K := E') (r := 2) (f := kk) hK2]
-        exact (cuq2d3b_ordA_one_two_pow kk (by omega)).symm
+        exact (cuq2ub_ordA_one_two_pow kk (by omega)).symm
       have heq : Open.ordA 1 (2 ^ kk) = Open.ordTwistedA (d - 1) (2 ^ m) :=
         hcard2.symm.trans hcardCZ
       exact (CFSG.Timmesfeld.Orders.ordA_ne_ordTwistedA (n := 1) (f := kk) (u := d - 1) (g := m)
@@ -486,7 +453,7 @@ theorem ggBstarAbelianPreimageJUniS1On_classical :
         dsimp only [LargeEvenInLambda2] at hΛ
         omega
       subst hr3
-      exact ⟨⟨.A, 3, n⟩, Or.inr (Or.inr (Or.inl ⟨rfl, rfl⟩)), (inLambda2_D3_iff_A3' n).mp hΛ,
+      exact ⟨⟨.A, 3, n⟩, Or.inr (Or.inr (Or.inl ⟨rfl, rfl⟩)), (Q1DSmall.inLambda2_D3_iff_A3 n).mp hΛ,
         split_D3_A3 hSp, Or.inr (Or.inl rfl)⟩
   · by_cases h4 : 4 ≤ rank
     · exact ⟨⟨.twD, rank, n⟩, Or.inl rfl, hΛ, hSp, Or.inl (Or.inr ⟨rfl, h4⟩)⟩
@@ -494,7 +461,7 @@ theorem ggBstarAbelianPreimageJUniS1On_classical :
       · subst h3
         by_cases hsA : LargeEvenSplit p (⟨.twA, 3, n⟩ : LargeEvenLabel)
         · exact ⟨⟨.twA, 3, n⟩, Or.inr (Or.inr (Or.inr (Or.inr (Or.inl ⟨rfl, rfl⟩)))),
-            (inLambda2_twD3_iff_twA3' n).mp hΛ, hsA, Or.inr (Or.inr (Or.inl rfl))⟩
+            (Q1DSmall.inLambda2_twD3_iff_twA3 n).mp hΛ, hsA, Or.inr (Or.inr (Or.inl rfl))⟩
         · exact ⟨⟨.twD, 3, n⟩, Or.inl rfl, hΛ, hSp,
             Or.inr (Or.inr (Or.inr ⟨rfl, rfl, twD3_minus_of_not_split_twA hSp hsA⟩))⟩
       · have h2 : rank = 2 := by

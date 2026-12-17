@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.U33.Sec4B.SbQ13d5c
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.U33.Sec4B.SbQ13b1
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
 
 public section
 
@@ -75,14 +76,6 @@ private lemma q13e_z4pow_sq :
     ∀ x : Outside.Z4pow 3, x ^ 2 = 1 → ∃ y : Outside.Z4pow 3, y ^ 2 = x := by
   decide +kernel
 
-private lemma q13e_x_mem_M' (h : Q13Om t L S x₁ x₂ lam rho tau om) :
-    x₁ ∈ ctxM t tau x₁ x₂ ∧ x₂ ∈ ctxM t tau x₁ x₂ := by
-  have hbase : baseGrp x₁ x₂ ≤ ctxM t tau x₁ x₂ :=
-    h.c11.base_le_Q.trans
-      ((l12_Q_le_R h.c11).trans (h.c11.R_le_O.trans (p0_O_le_M t tau x₁ x₂)))
-  exact ⟨hbase (Subgroup.subset_closure (by simp)),
-    hbase (Subgroup.subset_closure (by simp))⟩
-
 theorem q13e_V_normal_L (h : Q13Om t L S x₁ x₂ lam rho tau om) (hD : Q13D t x₁ x₂ lam rho tau om) :
     ∀ g ∈ q13L t tau x₁ x₂ rho om, ∀ v ∈ fourGrp x₁ x₂, g * v * g⁻¹ ∈ fourGrp x₁ x₂ := by
   have hBnorm : q13B t tau x₁ x₂ rho om ≤
@@ -107,8 +100,8 @@ theorem q13e_V_normal_L (h : Q13Om t L S x₁ x₂ lam rho tau om) (hD : Q13D t 
     intro x hx
     simp only [Set.mem_insert_iff, Set.mem_singleton_iff] at hx
     rcases hx with rfl | rfl | rfl | rfl
-    · exact hMnorm (q13e_x_mem_M' h).1
-    · exact hMnorm (q13e_x_mem_M' h).2
+    · exact hMnorm (q13e_x_mem_M h).1
+    · exact hMnorm (q13e_x_mem_M h).2
     · exact hMnorm (q13a_mem_M h).2.2.1
     · exact hMnorm (q13a_mem_M h).2.2.2.1
   intro g hg v hv
@@ -163,7 +156,7 @@ theorem q13e_mem_AN' (h : Q13Om t L S x₁ x₂ lam rho tau om) {p : G} :
       rw [← hcomm, mul_assoc, mul_inv_cancel, mul_one]
       exact ha
     obtain ⟨a, ha, k, hk, rfl⟩ := (mem_sup_iff_of_normalizes hnorm).mp hp
-    rcases q13b_mem_zpowers_sq (q13a_tau_mul_self h) hk with hk1 | hk1
+    rcases CFSG.eq_one_or_eq_of_mem_zpowers_of_mul_self (q13a_tau_mul_self h) hk with hk1 | hk1
     · exact ⟨a, ha, Or.inl (by rw [hk1, mul_one])⟩
     · exact ⟨a, ha, Or.inr (by rw [hk1])⟩
   · rintro ⟨a, ha, rfl | rfl⟩
@@ -236,7 +229,7 @@ theorem q13e_card_AN (h : Q13Om t L S x₁ x₂ lam rho tau om) :
     apply le_antisymm _ bot_le
     intro x hx
     obtain ⟨hxA, hxτ⟩ := Subgroup.mem_inf.mp hx
-    rcases q13b_mem_zpowers_sq (q13a_tau_mul_self h) hxτ with h1 | h1
+    rcases CFSG.eq_one_or_eq_of_mem_zpowers_of_mul_self (q13a_tau_mul_self h) hxτ with h1 | h1
     · rw [h1]; exact Subgroup.mem_bot.mpr rfl
     · exact absurd (h1 ▸ hxA) (q13d_tau_not_mem_A h)
   have hcardτ : Nat.card ↥(zpowers tau) = 2 := by

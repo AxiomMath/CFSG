@@ -1,6 +1,8 @@
 module
 
 public import CFSG.Quasithin.EmptyFaithful.GoldschmidtA312M24Act
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
+import CFSG.Shared.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Card_2
 
 public section
 
@@ -14,7 +16,7 @@ theorem listHom_eq_of_tab {α : Type} [MulAction G24 α] [DecidableEq α]
     (z : ↥Z) (σ : Equiv.Perm (Fin L.length))
     (h : L.map (fun x => L.idxOf (act' (tab 24 z.1) x)) = tab L.length σ) :
     listHom Z L hnd hZ z = σ :=
-  eq_of_tab_eq (n := L.length) (by rw [tab_listHom act' hact Z L hnd hZ z]; exact h)
+  KC.ConjCount.eq_of_tab (n := L.length) (by rw [tab_listHom act' hact Z L hnd hZ z]; exact h)
 
 theorem tab_rho8 (g : SpecialLinearGroup (Fin 3) (ZMod 2)) :
     tab 7 (Seven.rho Seven.lab8 g) = (List.finRange 7).map (fun x =>
@@ -25,7 +27,7 @@ theorem tab_rho8 (g : SpecialLinearGroup (Fin 3) (ZMod 2)) :
   rw [Equiv.Perm.smul_def, Seven.rho8_apply]
 
 theorem card_rho8_range : Nat.card (Seven.rho Seven.lab8).range = 168 := by
-  rw [← Seven.card_slThree]
+  rw [← E9P2.FinL3.card_sl3]
   exact (Nat.card_congr (MonoidHom.ofInjective (Seven.rho_injective Seven.lab8)).toEquiv).symm
 
 theorem sl3_quotient_of_range {A : Type} [Group A] (f : A →* Equiv.Perm (Fin 7))

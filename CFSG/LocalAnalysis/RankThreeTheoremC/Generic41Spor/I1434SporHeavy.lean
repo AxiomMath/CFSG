@@ -16,7 +16,7 @@ open CFSG.Blueprint
 theorem i1434SporCase_holds
     : I1434SporCase := by
   have hord : I1434.SporCarrierOrders := fun s =>
-    CFSG.AGLEmbedding.card_carrier_eq_sporOrd CFSG.Open.Thm.monster_y443_derived_card s
+    CFSG.AGLEmbedding.card_carrier_eq_sporOrd CFSG.Milestones.fam_m_finiteness s
   refine I1434.i1434SporCase_of_tables hord ?_
   intro s h5
   rcases (I1434.five_pow_three_dvd_sporOrd_iff s).1 h5 with

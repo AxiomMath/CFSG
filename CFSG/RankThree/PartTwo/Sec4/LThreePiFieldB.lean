@@ -2,6 +2,11 @@ module
 
 public import CFSG.RankThree.PartTwo.Sec4.LThreePiCaseIc
 public import CFSG.RankThree.PartTwo.Sec4.LThreePiField
+import CFSG.Mathlib.Algebra.Star.Rat
+import CFSG.Mathlib.Combinatorics.SimpleGraph.AdjMatrix
+import CFSG.Mathlib.GroupTheory.GroupAction.Basic
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
 
 public section
 
@@ -16,13 +21,6 @@ section RingAut
 
 variable {K : Type} [Field K]
 
-theorem eq_or_eq_sq_of_pow {r : ℕ} {φ ψ : K ≃+* K} (hφ : ∀ c, φ c = c ^ r)
-    (hψ : (∀ c, ψ c = c ^ r) ∨ ∀ c, ψ c = c ^ (r ^ 2)) : ψ = φ ∨ ψ = φ ^ 2 := by
-  rcases hψ with h | h
-  · exact Or.inl (RingEquiv.ext fun c => by rw [h, hφ])
-  · refine Or.inr (RingEquiv.ext fun c => ?_)
-    rw [h, ringAut_sq_apply, hφ, hφ, ← pow_mul, pow_two]
-
 theorem ringAut_comp_of_ne {φ : K ≃+* K} (hφ3 : orderOf φ = 3) {ψ ψ' : K ≃+* K}
     (hψ : ψ = φ ∨ ψ = φ ^ 2) (hψ' : ψ' = φ ∨ ψ' = φ ^ 2) (hne : ψ' ≠ ψ) (c : K) :
     ψ' (ψ c) = c := by
@@ -31,13 +29,6 @@ theorem ringAut_comp_of_ne {φ : K ≃+* K} (hφ3 : orderOf φ = 3) {ψ ψ' : K 
   · rw [ringAut_sq_apply, ringAut_apply_three hφ3]
   · rw [ringAut_sq_apply, ringAut_apply_three hφ3]
   · exact absurd rfl hne
-
-theorem frobGL_comp_eq {ψ ψ' : K ≃+* K} (h : ∀ c, ψ' (ψ c) = c) (A : GL (Fin 3) K) :
-    frobGL ψ' (frobGL ψ A) = A := by
-  apply Units.ext
-  rw [coe_frobGL, coe_frobGL]
-  ext i k
-  simp only [Matrix.map_apply, h]
 
 end RingAut
 
@@ -153,7 +144,7 @@ theorem fieldB_structure (hK : PiField π p f K) (hq : ModThree π (p ^ f)) (hq2
     · exact Subgroup.mem_sup_left (hpglB a ha y ⟨hy, hys⟩)
     · have hf₀' : f₀' = f₀ := by omega
       subst hf₀'
-      have hψa' : ψa = φ ∨ ψa = φ ^ 2 := eq_or_eq_sq_of_pow hφ hψa
+      have hψa' : ψa = φ ∨ ψa = φ ^ 2 := eq_or_eq_sq_of_pow' hφ hψa
       have hσσ : σ * σ ∈ Subgroup.zpowers σ := mul_mem (Subgroup.mem_zpowers σ)
         (Subgroup.mem_zpowers σ)
       by_cases hsame : ψa = ψ
@@ -211,15 +202,6 @@ section FieldThree
 
 variable {G : Type} [Group G] [Finite G] {L : Subgroup G} [hLn : L.Normal]
   {K : Type} [Field K] {p f : ℕ} {π : Bool}
-
-theorem diagTau_mul_diagE {τ : K} (hτ : τ ^ 3 = 1) (e : Kˣ) :
-    diagTau hτ * diagE e = diagE e * diagTau hτ := by
-  apply Units.ext
-  rw [Units.val_mul, Units.val_mul, coe_diagTau_eq_diagonal, coe_diagE, diagonal_mul_diagonal,
-    diagonal_mul_diagonal]
-  congr 1
-  funext i
-  exact mul_comm _ _
 
 omit [Finite G] in
 theorem type1_of_fixed (hK : PiField π p f K) (hq : ModThree π (p ^ f)) {f₀ : ℕ}
@@ -487,7 +469,7 @@ theorem alt411_field_three (hK : PiField π p f K) (hq : ModThree π (p ^ f)) (h
     have hBcl : B = Subgroup.closure {c, u * v} := by
       rw [hBeq, ← hbuv, closure_pair_eq]
     refine Or.inr (Or.inr (Or.inr (Or.inr (Or.inr ⟨hA27, σ, hσA, hσkind, ?_⟩))))
-    rcases eq_or_eq_inv_of_mem_zpowers hc3 hcomm hne with hpos | hneg
+    rcases eq_or_eq_inv_of_mem_zpowers_of_orderOf_eq_three hc3 hcomm hne with hpos | hneg
     · exact ⟨u, v, huC, huL, v.2, hvC, hu3, hv3o, hBcl, hpos⟩
     · have hcu : c * u = u * c := (Subgroup.mem_centralizer_iff.mp huC) c hcL
       refine ⟨u⁻¹, (v : G)⁻¹, inv_mem huC, fun h => huL (by simpa using inv_mem h),

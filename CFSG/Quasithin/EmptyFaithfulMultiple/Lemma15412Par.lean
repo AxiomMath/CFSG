@@ -2,6 +2,10 @@ module
 
 public import CFSG.Quasithin.EmptyFaithfulMultiple.Lemma15412Data
 public import CFSG.Quasithin.Vol2.Ch3Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Shared.GroupTheory.ElementaryAbelianTransport_2
+import CFSG.Shared.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -71,7 +75,7 @@ theorem isSylowTwoOf_sup : IsSylowTwoOf T (Y ⊔ T) := by
   exact isSylowTwoOf_of_sylow S le_sup_right
 
 theorem minParabolic (hY : IsYFamily T Y) (hYM : Y ≤ M) : MinParabolic (Y ⊔ T) T T := by
-  have hTY := (basic hY).2.1
+  have hTY := (isYFamily_basic hY).2.1
   have hYT : ¬ Y ≤ T := not_le_of_isPGroup hY h.isPGroup
   refine minParabolic_of_isMaxSubgroupIn h.isSylowTwoOf_sup (fun hle => ?_)
     (isMaxSubgroupIn_sup hTY (h.inf_eq_pCoreOf hY hYM) hYT fun Y' h1 h2 h3 =>
@@ -88,7 +92,7 @@ theorem minParabolic (hY : IsYFamily T Y) (hYM : Y ≤ M) : MinParabolic (Y ⊔ 
 theorem sup_le_M (hYM : Y ≤ M) : Y ⊔ T ≤ M := sup_le hYM h.T_le
 
 theorem twoResidual_eq (hY : IsYFamily T Y) : twoResidual (Y ⊔ T) = Y :=
-  twoResidual_sup_eq h.isPGroup (basic hY).2.1 (basic hY).1
+  twoResidual_sup_eq h.isPGroup (isYFamily_basic hY).2.1 (isYFamily_basic hY).1
 
 theorem solv_sup (hYM : Y ≤ M) : Group.IsSolvable ↥(Y ⊔ T) := by
   have := h.solv
@@ -106,11 +110,11 @@ theorem charTwo_sup (hYM : Y ≤ M) : CharTwo (Y ⊔ T) := by
 theorem pow_mem_of_mem_centralizer (hY : IsYFamily T Y) (hYM : Y ≤ M) {x : G} (hx : x ∈ Y ⊔ T)
     (hxU : x ∈ Subgroup.centralizer ((⁅VZ T M, Y⁆ : Subgroup G) : Set G)) :
     ∃ k : ℕ, x ^ 2 ^ k ∈ Subgroup.centralizer (VZ T M : Set G) := by
-  have hTY := (basic hY).2.1
-  obtain ⟨y, hy, t, ht, rfl⟩ := (mem_sup_iff_exists_mul hTY).mp hx
+  have hTY := (isYFamily_basic hY).2.1
+  obtain ⟨y, hy, t, ht, rfl⟩ := (SignalizerFunctorTheorem.McBride.Near.mem_sup_iff_mul_of_le_normalizer' hTY).mp hx
   obtain ⟨j, hj⟩ := h.isPGroup ⟨t, ht⟩
   have hj' : t ^ 2 ^ j = 1 := congrArg Subtype.val hj
-  obtain ⟨y', hy', hpow⟩ := A4.exists_pow_mul_eq hy (hTY ht) (2 ^ j)
+  obtain ⟨y', hy', hpow⟩ := GroupTheory.CoprimeActionSupport.exists_pow_eq_mul_pow hy (hTY ht) (2 ^ j)
   rw [hj', mul_one] at hpow
   refine ⟨j, ?_⟩
   rw [hpow]
@@ -121,17 +125,17 @@ theorem pow_mem_of_mem_centralizer (hY : IsYFamily T Y) (hYM : Y ≤ M) {x : G} 
 
 theorem le_normalizer_commutator (hY : IsYFamily T Y) (hYM : Y ≤ M) :
     M ≤ Subgroup.normalizer ((⁅VZ T M, Y⁆ : Subgroup G) : Set G) := fun _ hg =>
-  A4.mem_normalizer_commutator (h.le_normalizer hg) (h.le_normalizer_of_mem hY hYM hg)
+  mem_normalizer_commutator' (h.le_normalizer hg) (h.le_normalizer_of_mem hY hYM hg)
 
 theorem isElemAbelian_commutator (hYM : Y ≤ M) : IsElemAbelian 2 (⁅VZ T M, Y⁆ : Subgroup G) :=
-  isElemAbelian_mono (E2.commutator_le_self (hYM.trans h.le_normalizer)) h.elem
+  Fan86.Sigma3.elem_mono (comm_le_of_le_normalizer (hYM.trans h.le_normalizer)) h.elem
 
 theorem commutator_le_T (hYM : Y ≤ M) : (⁅VZ T M, Y⁆ : Subgroup G) ≤ T :=
-  (E2.commutator_le_self (hYM.trans h.le_normalizer)).trans h.V_le_T
+  (comm_le_of_le_normalizer (hYM.trans h.le_normalizer)).trans h.V_le_T
 
 theorem isTwoReducedIn_commutator (hY : IsYFamily T Y) (hYM : Y ≤ M) :
     IsTwoReducedIn (Y ⊔ T) ⁅VZ T M, Y⁆ := by
-  have hTY := (basic hY).2.1
+  have hTY := (isYFamily_basic hY).2.1
   refine ⟨(h.commutator_le_T hYM).trans le_sup_right,
     (h.sup_le_M hYM).trans (h.le_normalizer_commutator hY hYM), h.isElemAbelian_commutator hYM,
     fun D hDH hHD hD => ?_⟩
@@ -175,8 +179,8 @@ theorem inf_centralizer_commutator_eq (hY : IsYFamily T Y) (hYM : Y ≤ M) :
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   apply le_antisymm
   · refine le_pCoreOf_of_le_normalizer 2 inf_le_left
-      (B2F.le_normalizer_inf Subgroup.le_normalizer
-        (B2F.le_normalizer_centralizer ((h.sup_le_M hYM).trans
+      (LocalAnalysis.SteinbergBV.ConstantRank.le_normalizer_inf Subgroup.le_normalizer
+        (B6.le_normalizer_centralizer ((h.sup_le_M hYM).trans
           (h.le_normalizer_commutator hY hYM)))) ?_
     intro x
     obtain ⟨k, hk⟩ := h.pow_mem_of_mem_centralizer hY hYM x.2.1 x.2.2
@@ -188,7 +192,7 @@ theorem inf_centralizer_commutator_eq (hY : IsYFamily T Y) (hYM : Y ≤ M) :
     rw [pow_add, pow_mul]
     exact hj'
   · exact le_inf (pCoreOf_le 2 _)
-      (MinParabolic.pCoreOf_le_centralizer (h.isTwoReducedIn_commutator hY hYM))
+      (A4.pCoreOf_le_centralizer_of_isTwoReducedIn (h.isTwoReducedIn_commutator hY hYM))
 
 omit h in
 theorem _root_.CFSG.Quasithin.EmptyFaithfulMultiple.L15412.le_omegaOneCenterOf_of_isTwoReducedIn
@@ -198,8 +202,8 @@ theorem _root_.CFSG.Quasithin.EmptyFaithfulMultiple.L15412.le_omegaOneCenterOf_o
   have hvC : v ∈ Subgroup.centralizer (pCoreOf 2 H : Set G) := by
     rw [Subgroup.mem_centralizer_iff]
     intro x hx
-    exact (Subgroup.mem_centralizer_iff.mp (MinParabolic.pCoreOf_le_centralizer hV' hx) v hv).symm
-  exact Subgroup.subset_closure ⟨⟨MinParabolic.le_pCoreOf_of_isTwoReduced hV' hv, hvC⟩,
+    exact (Subgroup.mem_centralizer_iff.mp (A4.pCoreOf_le_centralizer_of_isTwoReducedIn hV' hx) v hv).symm
+  exact Subgroup.subset_closure ⟨⟨A4.le_pCoreOf_of_isTwoReducedIn hV' hv, hvC⟩,
     hV'.2.2.1.2 v hv⟩
 
 end Setup

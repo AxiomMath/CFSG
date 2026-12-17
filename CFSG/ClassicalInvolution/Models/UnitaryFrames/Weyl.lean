@@ -18,7 +18,7 @@ theorem rho_LcU (hK : Nat.card K = (p ^ f) ^ 2) (hp : p ≠ 2) (h5 : 5 ≤ p ^ f
     (((toralFrameU hK hp h5 hn).rho ⟨LcU K p f (⟨{i, j}, Finset.card_pair hij⟩ : Pair n),
         LcU_mem_coordSetU _⟩ ⟨LcU K p f T', LcU_mem_coordSetU T'⟩ : ↥(coordSetU K p f n)) :
       Subgroup (Su K p f n)) = LcU K p f (Pair.map (Equiv.swap i j) T') := by
-  have h2 := two_ne_zero_of_charP_ne_two (K := K) hp
+  have h2 := RankThree.PartOne.Census3.two_ne_zero_of_charP (K := K) hp
   have hT := (a2Dichotomy_coordSetU hK hp h5 hn).centTrivial
   obtain ⟨g, τ, hg, h0, h1⟩ := exists_suMonomial_pair (K := K) (p := p) (f := f) (by omega) hij
   set T₀ : Pair n := ⟨{i, j}, Finset.card_pair hij⟩ with hT₀

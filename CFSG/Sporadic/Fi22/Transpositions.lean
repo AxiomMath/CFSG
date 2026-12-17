@@ -58,13 +58,13 @@ theorem orderOf_a_conjPt_one : orderOf (a * conjPt 1) = 3 := by
   obtain ⟨hc1, -, hp1, hn1, -, -⟩ := productChecks_parts
   have hw : RowsWF (mul 77 matA orb.keys[1]!) :=
     RowsWF.mul _ 77 rowsWF_matA (RowsWF.of_canonM (conjFacts.canon 1 one_lt_orb))
-  have hs : (mul 77 matA orb.keys[1]!).size = 77 := by rw [mul_size, matA_size]
+  have hs : (mul 77 matA orb.keys[1]!).size = 77 := by rw [KS.ONOut.mul_size', matA_size]
   refine orderOf_eq_prime ?_ ?_
   · apply mat_injective
     rw [mat_pow, mat_a_conjPt one_lt_orb, mat_one, ← toMat_powM hw, toMat_eq_of_eqM hp1,
       toMat_idM]
   · intro h
-    have := not_eqM_of_ne hs (idM_size 77) hn1 hc1 (canonM_idM 77)
+    have := not_eqM_of_ne hs (F3.Native.idM_size' 77) hn1 hc1 (canonM_idM 77)
     apply this
     rw [← mat_a_conjPt one_lt_orb, h, mat_one, toMat_idM]
 
@@ -72,13 +72,13 @@ theorem orderOf_a_conjPt_sub : orderOf (a * conjPt subRoot) = 2 := by
   obtain ⟨-, hc2, -, -, hp2, hn2⟩ := productChecks_parts
   have hw : RowsWF (mul 77 matA orb.keys[subRoot]!) :=
     RowsWF.mul _ 77 rowsWF_matA (RowsWF.of_canonM (conjFacts.canon _ subRoot_lt_orb))
-  have hs : (mul 77 matA orb.keys[subRoot]!).size = 77 := by rw [mul_size, matA_size]
+  have hs : (mul 77 matA orb.keys[subRoot]!).size = 77 := by rw [KS.ONOut.mul_size', matA_size]
   refine orderOf_eq_prime ?_ ?_
   · apply mat_injective
     rw [mat_pow, mat_a_conjPt subRoot_lt_orb, mat_one, ← toMat_powM hw, toMat_eq_of_eqM hp2,
       toMat_idM]
   · intro h
-    have := not_eqM_of_ne hs (idM_size 77) hn2 hc2 (canonM_idM 77)
+    have := not_eqM_of_ne hs (F3.Native.idM_size' 77) hn2 hc2 (canonM_idM 77)
     apply this
     rw [← mat_a_conjPt subRoot_lt_orb, h, mat_one, toMat_idM]
 

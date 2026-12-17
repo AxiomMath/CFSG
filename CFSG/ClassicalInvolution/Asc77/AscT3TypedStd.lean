@@ -86,13 +86,6 @@ theorem LinearBlockStandardPair.centralizer_comm (h4 : 4 ≤ Nat.card F) (h2 : (
   congr 1
   exact Subtype.ext (by simpa using hmat)
 
-omit [Finite F] in
-theorem LinearBlockStandardPair.le_group {W U V : Subgroup X}
-    (h : WeakCT.LinearBlockStandardPair F W U V) : U ≤ W ∧ V ≤ W := by
-  obtain ⟨θ, hrange, -, hU, hV⟩ := WeakCT.pair_normalize h
-  rw [← hrange, ← hU, ← hV]
-  exact ⟨Subgroup.map_le_range _ _, Subgroup.map_le_range _ _⟩
-
 end Linear
 
 section Unitary
@@ -115,7 +108,7 @@ theorem UnitaryBlockStandardPair.centralizer_comm (hK : Nat.card K = (p ^ f) ^ 2
     intro g₀ hc
     have hcomm :=
       CFSG.ClassicalInvolution.Balance.StrongBalance.commute_of_perfect_of_commutator_mem_center
-      (unitaryB12_perfect hK hq) (r := g₀) (fun s hs => by
+      (RouteD.B12_perfect_su hK hq) (r := g₀) (fun s hs => by
         apply hker
         rw [MonoidHom.mem_ker]
         have := hc (θ s) (hU ▸ Subgroup.mem_map_of_mem θ hs)

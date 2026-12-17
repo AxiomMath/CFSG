@@ -59,7 +59,7 @@ theorem no_small_faithful_action_D4 {K : Type} [Field K] [Finite K] [CharP K 2]
   obtain ⟨⟨f₁, -, hf₁⟩, ⟨f₂, -, hf₂⟩, ⟨f₃, -, hf₃⟩, ⟨f₄, -, hf₄⟩, ⟨f₅, -, hf₅⟩,
     ⟨f₆, hf₆inj, hf₆⟩, -⟩ := even_triality_positive_orbit_parametrization K σ hσ
   obtain ⟨-, hc34, hc25, -, -, hc23, hc24, hc26, hc35, hc36, hc45, hc46, hc56, hT, hnd⟩ :=
-    even_triality_trace_commutators_nc K τ hσ
+    LieType.Chevalley.even_triality_trace_commutators K τ hσ
   have hle : graphFixedPosUnipotent TwistTag.D4 K τ ≤ graphFixedRootGroup TwistTag.D4 K τ :=
     graphFixedPosUnipotent_le_graphFixedRootGroup _ _ _
   let inc : ↥(graphFixedPosUnipotent TwistTag.D4 K τ) →*

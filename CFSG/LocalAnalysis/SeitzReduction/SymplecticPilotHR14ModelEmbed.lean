@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.ComponentClassification.CatLeafProofEvenPSLGraph
 public import CFSG.LocalAnalysis.RankTwoShapes.UnitaryFour.Bridge
 public import CFSG.LocalAnalysis.SeitzReduction.EPilotPosition
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Shared.Mathlib.Algebra.Group.End
 
 public section
 
@@ -23,22 +25,12 @@ section Generic
 
 variable {P : Type*} [Group P]
 
-theorem mulAut_mul_conj_eq_conj_apply_mul (β : MulAut P) (y : P) :
-    β * MulAut.conj y = MulAut.conj (β y) * β := by
-  ext z
-  simp [MulAut.mul_apply, MulAut.conj_apply]
-
 theorem apply_eq_of_commute_mulAut_conj (hcj : Function.Injective (MulAut.conj : P →* MulAut P))
     {β : MulAut P} {y : P} (h : Commute β (MulAut.conj y)) : β y = y := by
   apply hcj
-  have h1 := mulAut_mul_conj_eq_conj_apply_mul β y
+  have h1 := aut_mul_conj β y
   rw [h.eq] at h1
   exact (mul_right_cancel h1).symm
-
-theorem commute_conj_of_apply_eq {β : MulAut P} {y : P} (h : β y = y) :
-    Commute β (MulAut.conj y) := by
-  change β * MulAut.conj y = MulAut.conj y * β
-  rw [mulAut_mul_conj_eq_conj_apply_mul, h]
 
 end Generic
 

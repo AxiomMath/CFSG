@@ -25,7 +25,7 @@ private lemma ggKacRA_n_eq_one_of_labelIso_twA {lab : LargeEvenLabel} {r : ℕ}
   · obtain ⟨-, h2⟩ := h; simp at h2
   · obtain ⟨h1, -⟩ := h; simp at h1
 
-private theorem ggKacRA_le_twoLocalRank_of_torusLift {X R : Type} [Group X] [Finite X] [Group R]
+public theorem ggKacRA_le_twoLocalRank_of_torusLift {X R : Type} [Group X] [Finite X] [Group R]
     {r : ℕ} (hT : GGTorusLift 3 r R) (e : X ⧸ Subgroup.center X ≃* R)
     (hcomm : commutator X = ⊤) : r ≤ LargeEvenTwoLocalRank 3 X := by
   let ψ : X →* R := e.toMonoidHom.comp (QuotientGroup.mk' (Subgroup.center X))
@@ -46,7 +46,7 @@ private theorem ggKacRA_le_twoLocalRank_of_torusLift {X R : Type} [Group X] [Fin
       rw [h1, map_one]
   obtain ⟨U, E, hUne, hU2, hEU, hEab, hEcard, -⟩ := hT X ψ hψs hker.le hcomm
   exact TableB.le_twoLocalRank (p := 3) (by norm_num) ⟨U, hUne, hU2, rfl⟩
-    (TableB.le_pRank_of_le (by norm_num) hEU hEab hEcard)
+    (LocalAnalysis.RankThreeTheoremC.pRank_ge_of_elemAbelian_card (by norm_num) hEU hEab hEcard)
 
 private lemma ggKacRA_split_label_n_eq_one (hrig : GGLabelRigidInput) {X : Type} [Group X]
     {J : Subgroup X} {labJ labX : LargeEvenLabel} {a : ℕ} (hΛJ : LargeEvenInLambda2 labJ)
@@ -67,7 +67,7 @@ private lemma ggKacRA_split_label_n_eq_one (hrig : GGLabelRigidInput) {X : Type}
   · rw [hX1] at hΛ'
     simp [LargeEvenInLambda2] at hΛ'
 
-private lemma ggKacRA_nonsplit_rank_bound
+public lemma ggKacRA_nonsplit_rank_bound
     {X : Type} [Group X] [Finite X]
     {A Ab : Subgroup (MulAut X)} {labX : LargeEvenLabel} {N b : ℕ}
     (hperf : commutator X = ⊤) (hAb : Ab ≤ A) (hrank : GGTPNRank 3 X Ab)

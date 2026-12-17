@@ -4,6 +4,11 @@ public import CFSG.LocalAnalysis.GLTheoremA.CatA.S267BadExcTwE6ConcCent
 public import CFSG.LocalAnalysis.GLTheoremA.CatC.KD264Co13Gen
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.H81A3UniAut
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.S267BadExcTwE6ConcSU
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Mathlib.Data.ZMod.Defs
+import CFSG.Shared.Mathlib.Algebra.Group.Conj
 
 public section
 
@@ -60,8 +65,8 @@ theorem orderOf_compSL2 {p : ℕ} (hp : p.Prime) {c : Kˣ} (hc : orderOf c = p)
   have he := eigSL2_inv_mul_compSL2 c hd
   refine orderOf_eq_prime ?_ ?_
   · have h1 : ((eigSL2 c hd)⁻¹ * compSL2 ((c : K) + ((c⁻¹ : Kˣ) : K)) * eigSL2 c hd) ^ p = 1 := by
-      rw [he, HSL_pow, ← hc, pow_orderOf_eq_one, HSL_one]
-    rw [inv_mul_mul_pow_eq] at h1
+      rw [he, RankThree.PartTwo.Sec11.KS11Lie6Proof.HSL_pow_units, ← hc, pow_orderOf_eq_one, LieType.Chevalley.HSL_one]
+    rw [Wreathed.BrauerWong.inv_conj_pow] at h1
     have h2 := congrArg (fun g => eigSL2 c hd * g * (eigSL2 c hd)⁻¹) h1
     simpa [mul_assoc] using h2
   · intro h1
@@ -358,12 +363,6 @@ theorem twE6Phi_apply {p : ℕ} [Fact p.Prime] (hp2 : p ≠ 2) {c : Kˣ} (hc : o
       twE6R0 c hct ^ (Multiplicative.toAdd (x 0)).val *
         leviSU hK hf hζ hσζ P hP (φ (fun i : Fin m => x i.succ)) := rfl
 
-theorem pow_eq_one_of_fin {p m : ℕ} (x : Fin m → Multiplicative (ZMod p)) : x ^ p = 1 := by
-  funext j
-  rw [Pi.pow_apply, Pi.one_apply]
-  apply Multiplicative.toAdd.injective
-  rw [toAdd_pow, toAdd_one, nsmul_eq_mul, ZMod.natCast_self, zero_mul]
-
 theorem leviSU_comp_injective {p : ℕ} (hcop : Nat.Coprime p (Nat.gcd 6 (ℓ ^ f + 1))) {m : ℕ}
     {φ : (Fin m → Multiplicative (ZMod p)) →* Su K ℓ f 6} (hφ : Function.Injective φ) :
     Function.Injective ((leviSU hK hf hζ hσζ P hP).comp φ) := by
@@ -512,7 +511,7 @@ theorem modelAGen_twistedE6_spec_of_inj (hℓ2 : ℓ ≠ 2) {p : ℕ} [Fact p.Pr
     · intro g hg hgc l hl
       exact hgA ⟨g, hg⟩ (Subtype.ext (hgc r₀ (Subgroup.mem_zpowers r₀))) l hl
   have hJqX : CFSG.Open.IsQuasisimple ↥((leviJ K ℓ f).subgroupOf C₀) :=
-    CFSG.LocalAnalysis.GLTheoremA.KD264Gen.Co15.isQuasisimple_of_equiv
+    RankThreeCoreUniqueness.Helpers.quasisimple_of_mulEquiv
       (Subgroup.subgroupOfEquivOfLe hJC₀).symm hJq
   have hpJX : p ∣ Nat.card ↥((leviJ K ℓ f).subgroupOf C₀) := by
     rw [Nat.card_congr (Subgroup.subgroupOfEquivOfLe hJC₀).toEquiv]
@@ -643,7 +642,7 @@ theorem glaPLayer_inf_centralizer_A12_ne_bot (_hℓ2 : ℓ ≠ 2) (hq5 : 5 ≤ �
     simp only [toAdd_one, ZMod.val_zero, pow_zero, one_mul]
     rw [powHom_apply, toAdd_ofAdd, ZMod.val_one, pow_one]
   have hA₁₂c : Nat.card (Φ.comp ψ).range = p ^ 2 := by
-    rw [card_range_of_injective' (by rw [MonoidHom.coe_comp]; exact hΦinj.comp hψinj),
+    rw [card_range_eq_of_injective (by rw [MonoidHom.coe_comp]; exact hΦinj.comp hψinj),
       Nat.card_prod, card_multiplicative_zmod, sq]
   have hr₀A₁₂ : r₀ ∈ (Φ.comp ψ).range := ⟨(Multiplicative.ofAdd 1, 1), by
     rw [MonoidHom.comp_apply, hΦψ, map_one (powHom x₁ hx₁o), map_one φ, map_one ι, mul_one,
@@ -681,7 +680,7 @@ theorem glaPLayer_inf_centralizer_A12_ne_bot (_hℓ2 : ℓ ≠ 2) (hq5 : 5 ≤ �
   have heN : ↥N0 ≃* ↥N :=
     (MonoidHom.ofInjective hN0inj).trans (MulEquiv.subgroupCongr hrange)
   have hNq : CFSG.Open.IsQuasisimple ↥N :=
-    CFSG.LocalAnalysis.GLTheoremA.KD264Gen.Co15.isQuasisimple_of_equiv heN
+    RankThreeCoreUniqueness.Helpers.quasisimple_of_mulEquiv heN
       (isQuasisimple_coordBlockSU hK hq5 (by decide))
   have hpN : p ∣ Nat.card ↥N := by
     rw [← Nat.card_congr heN.toEquiv]
@@ -709,7 +708,7 @@ theorem glaPLayer_inf_centralizer_A12_ne_bot (_hℓ2 : ℓ ≠ 2) (hq5 : 5 ≤ �
           rw [h2, mul_assoc]
   have hNn : (N.subgroupOf ((leviJ K ℓ f).subgroupOf C₀ ⊓
       Subgroup.centralizer ((Φ.comp ψ).range : Set ↥C₀))).Normal := by
-    refine CFSG.HardMathSupport.Dickson.I271.normal_subgroupOf_of_conj fun g hg l hl => ?_
+    refine normal_subgroupOf_of_conj fun g hg l hl => ?_
     obtain ⟨hgJ, hgC⟩ := Subgroup.mem_inf.1 hg
     obtain ⟨y', rfl⟩ := exists_leviSU_eq hK hf hζ hσζ P hP hgJ
     have hcomm1 : ι y' * ι (φ x₁) = ι (φ x₁) * ι y' :=

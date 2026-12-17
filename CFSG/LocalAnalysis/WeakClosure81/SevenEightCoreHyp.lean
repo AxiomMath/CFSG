@@ -225,7 +225,7 @@ theorem Hyp78.card_commutator_zpowers_eq {V H E J L : Subgroup G}
     rw [mem_conjSubgroup_iff]
     rwa [show x⁻¹ * (x * v * x⁻¹) * (x⁻¹)⁻¹ = v by group]
   obtain ⟨hUom, -⟩ := Hyp78.conjSubgroup_inv_mem_omegaSet h hxcore
-  have hMX : M ≤ Xb := commutator_zpowers_le haXb
+  have hMX : M ≤ Xb := commutator_zpowers_le_of_mem_normalizer haXb
   have hoddM : Odd (Nat.card ↥M) := by
     have : Fact p.Prime := ⟨hp⟩
     obtain ⟨n, hn⟩ := IsPGroup.iff_card.mp (hXp.to_le hMX)

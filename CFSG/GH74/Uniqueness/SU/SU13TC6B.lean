@@ -1,6 +1,8 @@
 module
 
 public import CFSG.GH74.Uniqueness.SU.SU13TC6A
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -100,7 +102,7 @@ theorem false_of_cent_top {C : Subgroup G} {z : G} (hz : orderOf z = 2) (hzC : z
     exact Odd.of_dvd_nat (odd_card_oc C) h1
   have hdc : ∀ w ∈ oc C, (d : G) * w = w * d := mem_cent_comap.mp hdD
   have hz_eq : z = (d : G) * y₀⁻¹ := by rw [hy₀def]; group
-  have hz2 : z * z = 1 := by rw [← pow_two]; exact sq_eq_one_of_orderOf_eq_two hz
+  have hz2 : z * z = 1 := by rw [← pow_two]; exact OddStandard.Solomon75.Sec6Fus.sq_eq_one_of_orderOf hz
   have hS : ∀ y ∈ (oc C : Set G), y₀⁻¹ * y * y₀ ∈ (oc C : Set G) := by
     intro y hy
     have hy₀C' : y₀ ∈ C := oc_le C hy₀
@@ -248,7 +250,7 @@ theorem card_C_twelve : Nat.card X.C = 3 ^ 7 * 12 := by
     have hord : ∀ k : ℕ, 0 < k → k ≤ 3 → ¬ 5 ∣ 3 ^ k - 1 := fun k hk hk3 => by
       interval_cases k <;> norm_num
     have hfZ : (c : G) ∈ normalizer (X.Zy : Set G) :=
-      mem_normalizer_of_forall (fun c hc n hn => X.conj_Zy hc hn) hcC
+      fzl_nrm_of_mem (fun c hc n hn => X.conj_Zy hc hn) hcC
     have hsf : zpowers X.L.e.s₂ ≤ X.Zy ⊓ centralizer ({(c : G)} : Set G) := by
       rw [zpowers_le]
       exact mem_inf.mpr ⟨X.s₂_mem_Zy, mem_centralizer_singleton_iff.mpr hs₂c.symm⟩
@@ -259,7 +261,7 @@ theorem card_C_twelve : Nat.card X.C = 3 ^ 7 * 12 := by
       le_centralizer_of_card (p := 3) (q := 5) (r := 3) (m := 3) hc5 hfZ
         (by rw [X.card_Zy]; norm_num) (by norm_num) (by norm_num) hr hord
     have hfY : (c : G) ∈ normalizer (X.Y : Set G) :=
-      mem_normalizer_of_forall (fun c hc n hn => X.conj_Y hc hn) hcC
+      fzl_nrm_of_mem (fun c hc n hn => X.conj_Y hc hn) hcC
     have hr' : 3 ^ 4 ∣ Nat.card (X.Y ⊓ centralizer ({(c : G)} : Set G) : Subgroup G) := by
       have hle : X.Zy ≤ X.Y ⊓ centralizer ({(c : G)} : Set G) := fun x hx =>
         mem_inf.mpr ⟨(mem_inf.mp hx).1, hZc hx⟩

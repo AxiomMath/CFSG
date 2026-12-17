@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Inputs1719.WeakClosureNineNLift
 public import CFSG.LocalAnalysis.WeakClosure81.NineLemmaD
 public import CFSG.Quasithin.Vol2.Ch1Sec3Basic
+import CFSG.Mathlib.GroupTheory.Frattini
 
 public section
 

@@ -3,6 +3,14 @@ module
 public import CFSG.LocalAnalysis.EvenBN.G2.LocalN60Four
 public import CFSG.LocalAnalysis.EvenBN.G2.ProductDefs
 public import CFSG.LocalAnalysis.EvenBN.TrialityD4.ProductN1Sylow
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.LocalAnalysis.EvenBN.G2.LocalQ55
+import CFSG.Shared.Mathlib.GroupTheory.Index_3
+import CFSG.Shared.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.Mathlib.LinearAlgebra.Projectivization.PSL.PSL2
 
 public section
 
@@ -41,12 +49,12 @@ theorem le_sup_map_conj_of_sup_eq {N A M P : Subgroup G} {s : G}
     A ≤ (P ⊓ A) ⊔ (P ⊓ A).map (MulAut.conj s).toMonoidHom := by
   have hAM' : A ≤ normalizer (M : Set G) := hAN.trans hNM
   have hPeq : M ⊔ (P ⊓ A) = P := sup_inf_eq_of_sup_eq hMP hPN hAM' hsup
-  have hMs : M.map (MulAut.conj s).toMonoidHom = M := Common.map_conj_eq_of_mem_normalizer hsM
+  have hMs : M.map (MulAut.conj s).toMonoidHom = M := map_conj_eq_of_mem_normalizer' hsM
   have hTA : (P ⊓ A) ⊔ (P ⊓ A).map (MulAut.conj s).toMonoidHom ≤ A := by
     refine sup_le inf_le_right ?_
     calc (P ⊓ A).map (MulAut.conj s).toMonoidHom ≤ A.map (MulAut.conj s).toMonoidHom :=
           Subgroup.map_mono inf_le_right
-      _ = A := Common.map_conj_eq_of_mem_normalizer (Subgroup.le_normalizer hsA)
+      _ = A := map_conj_eq_of_mem_normalizer' (Subgroup.le_normalizer hsA)
   have hTn : (P ⊓ A) ⊔ (P ⊓ A).map (MulAut.conj s).toMonoidHom ≤ normalizer (M : Set G) :=
     hTA.trans hAM'
   have hNle : N ≤ M ⊔ ((P ⊓ A) ⊔ (P ⊓ A).map (MulAut.conj s).toMonoidHom) := by
@@ -67,35 +75,17 @@ theorem le_sup_map_conj_of_sup_eq {N A M P : Subgroup G} {s : G}
     rwa [mul_inv_cancel_right] at this
   exact mul_mem (Subgroup.mem_sup_left ⟨hMP hm, hmA⟩) hτ
 
-omit [Finite G] in
-theorem mem_map_conj_iff' {H : Subgroup G} {g x : G} :
-    x ∈ H.map (MulAut.conj g).toMonoidHom ↔ g⁻¹ * x * g ∈ H := by
-  rw [Subgroup.mem_map_equiv]
-  simp [MulAut.conj_symm_apply]
-
-omit [Finite G] in
-theorem map_conj_conj {t : G} (ht : t * t = 1) (H : Subgroup G) :
-    (H.map (MulAut.conj t).toMonoidHom).map (MulAut.conj t).toMonoidHom = H := by
-  have hti : t⁻¹ = t := inv_eq_of_mul_eq_one_right ht
-  ext x
-  rw [mem_map_conj_iff', mem_map_conj_iff']
-  have : t⁻¹ * (t⁻¹ * x * t) * t = x := by
-    rw [hti]
-    calc t * (t * x * t) * t = (t * t) * x * (t * t) := by group
-      _ = x := by rw [ht]; group
-  rw [this]
-
 theorem isSylowOf_inf_of_sup_eq {N A M P : Subgroup G} (hP : IsSylowOf 2 P N) (hMP : M ≤ P)
     (hNM : N ≤ normalizer (M : Set G)) (hAN : A ≤ N) (hsup : A ⊔ M = N) :
     IsSylowOf 2 (P ⊓ A) A := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   have hPN : P ≤ N := hP.le
   have hAM : A ≤ normalizer (M : Set G) := hAN.trans hNM
-  have h1 := Common.card_sup_mul_card_inf_eq (A := M) (B := A) hAM
+  have h1 := GH74.GLS.Stage1.Thm3.Sec4.M.card_sup_mul_card_inf (A := M) (B := A) hAM
   rw [sup_comm, hsup, inf_comm] at h1
   have hMA : M ⊔ (P ⊓ A) = P := sup_inf_eq_of_sup_eq hMP hPN hAM hsup
   have hPAM : (P ⊓ A) ≤ normalizer (M : Set G) := inf_le_right.trans hAM
-  have h2 := Common.card_sup_mul_card_inf_eq (A := M) (B := P ⊓ A) hPAM
+  have h2 := GH74.GLS.Stage1.Thm3.Sec4.M.card_sup_mul_card_inf (A := M) (B := P ⊓ A) hPAM
   rw [hMA, ← inf_assoc, inf_of_le_left hMP, inf_comm] at h2
   have hy : 0 < Nat.card ↥(A ⊓ M) := Nat.card_pos
   have h3 : Nat.card A * Nat.card P = Nat.card ↥(P ⊓ A) * Nat.card N := by
@@ -205,7 +195,7 @@ theorem prodFst_inf_conj :
       exact Prod.ext h1 h2
     rw [c.hker, Subgroup.mem_subgroupOf] at this
     exact this
-  · rw [← Common.map_conj_eq_of_mem_normalizer c.t_mem_normalizer_Y]
+  · rw [← map_conj_eq_of_mem_normalizer' c.t_mem_normalizer_Y]
     exact Subgroup.map_mono c.Y_le_prodFst
 
 omit [Finite G] [Finite K] [CharP K 2] c in
@@ -225,9 +215,9 @@ theorem prodFst_le_sup_conj : Common.prodFst ρ ≤ (S ⊓ Common.prodFst ρ) �
     sylow_prod c.hSC c.prodFst_sup_conj c.prodFst_inf_conj c.commutator_prodFst_conj_le c.hYS
   have hsΛ : s ∈ normalizer (Λ : Set G) := Config.C_le_normalizer_prodFst c.hsC
   have hsΛt : s ∈ normalizer (Λt : Set G) := c.C_le_normalizer_conj_prodFst c.hsC
-  have hΛs : Λ.map (MulAut.conj s).toMonoidHom = Λ := Common.map_conj_eq_of_mem_normalizer hsΛ
+  have hΛs : Λ.map (MulAut.conj s).toMonoidHom = Λ := map_conj_eq_of_mem_normalizer' hsΛ
   have hΛts : Λt.map (MulAut.conj s).toMonoidHom = Λt :=
-    Common.map_conj_eq_of_mem_normalizer hsΛt
+    map_conj_eq_of_mem_normalizer' hsΛt
   have hΛC : Λ ≤ C := Common.prodFst_le ρ
   have hΛtC : Λt ≤ C := le_sup_right.trans c.prodFst_sup_conj.le
   set V := S ⊓ Λ with hV
@@ -267,8 +257,8 @@ theorem inf_prodFst_le_normalizer : S ⊓ Common.prodFst ρ ≤ normalizer ((((S
   have hsΛt : s ∈ normalizer (Λt : Set G) := c.C_le_normalizer_conj_prodFst c.hsC
   have hsY : s ∈ normalizer (Y : Set G) := c.C_le_normalizer_Y c.hsC
   have hY1 : Y.map (MulAut.conj t).toMonoidHom = Y :=
-    Common.map_conj_eq_of_mem_normalizer c.t_mem_normalizer_Y
-  have hY2 : Y.map (MulAut.conj s).toMonoidHom = Y := Common.map_conj_eq_of_mem_normalizer hsY
+    map_conj_eq_of_mem_normalizer' c.t_mem_normalizer_Y
+  have hY2 : Y.map (MulAut.conj s).toMonoidHom = Y := map_conj_eq_of_mem_normalizer' hsY
   have hYZ : Y ≤ Z := by
     calc Y = (Y.map (MulAut.conj t).toMonoidHom).map (MulAut.conj s).toMonoidHom := by
           rw [hY1, hY2]
@@ -276,7 +266,7 @@ theorem inf_prodFst_le_normalizer : S ⊓ Common.prodFst ρ ≤ normalizer ((((S
   have hZΛt : Z ≤ Λt := by
     calc Z ≤ Λt.map (MulAut.conj s).toMonoidHom :=
           Subgroup.map_mono (Subgroup.map_mono inf_le_right)
-      _ = Λt := Common.map_conj_eq_of_mem_normalizer hsΛt
+      _ = Λt := map_conj_eq_of_mem_normalizer' hsΛt
   intro v hv
   refine Subgroup.mem_normalizer_fintype fun y hy => ?_
   have hc : ⁅v, y⁆ ∈ Y :=
@@ -343,7 +333,7 @@ theorem exists_complement_of_perfect {P : Subgroup G} (hPΛ : P ≤ Common.prodF
   have hYn : ∀ g ∈ C, ∀ y ∈ Y, g * y * g⁻¹ ∈ Y := fun g hg y hy =>
     (mem_normalizer_iff.1 (c.C_le_normalizer_Y hg) y).1 hy
   have hYt : Y.map (MulAut.conj t).toMonoidHom = Y :=
-    Common.map_conj_eq_of_mem_normalizer c.t_mem_normalizer_Y
+    map_conj_eq_of_mem_normalizer' c.t_mem_normalizer_Y
   set Pt := P.map (MulAut.conj t).toMonoidHom with hPt
   have hPtΛt : Pt ≤ Λt := Subgroup.map_mono hPΛ
   have hPtC : Pt ≤ C := hPtΛt.trans hΛtC
@@ -354,7 +344,7 @@ theorem exists_complement_of_perfect {P : Subgroup G} (hPΛ : P ≤ Common.prodF
     exact this
   have hPtn : ∀ g ∈ C, ∀ x ∈ Pt, g * x * g⁻¹ ∈ Pt := by
     intro g hg x hx
-    rw [hPt, mem_map_conj_iff'] at hx ⊢
+    rw [hPt, mem_conj_map] at hx ⊢
     have := hPn (t⁻¹ * g * t) (hCt g hg) (t⁻¹ * x * t) hx
     have e : t⁻¹ * (g * x * g⁻¹) * t = (t⁻¹ * g * t) * (t⁻¹ * x * t) * (t⁻¹ * g * t)⁻¹ := by
       group
@@ -441,7 +431,7 @@ theorem exists_complement_of_perfect {P : Subgroup G} (hPΛ : P ≤ Common.prodF
     refine (Subgroup.eq_bot_iff_forall W).2 fun w hw => hcen' w hw.2 fun g hg => ?_
     exact mem_centralizer_iff.1 (hCW hg) w hw
   have hWnorm : ∀ g ∈ C, g ∈ normalizer (W : Set G) := fun g hg =>
-    Common.mem_normalizer_inf (Subgroup.mem_normalizer_fintype fun x hx => hPn g hg x hx)
+    mem_normalizer_inf_of_mem (Subgroup.mem_normalizer_fintype fun x hx => hPn g hg x hx)
       (c.C_le_normalizer_Y hg)
   have hWcard : Nat.card K ^ 2 ≤ Nat.card W := by
     have hWΛ : Λ ≤ normalizer (W : Set G) := fun g hg => hWnorm g (hΛC hg)
@@ -467,7 +457,7 @@ theorem exists_complement_of_perfect {P : Subgroup G} (hPΛ : P ≤ Common.prodF
     have hψ' : ∀ l : ↥Λ, ψ' (θ l) = ψ l := fun l =>
       MonoidHom.liftOfRightInverse_comp_apply _ _ _ _ l
     refine Common.sl2_card_sq_le_of_ne_one (MulEquiv.refl SL(2, K)) c.hK c.hm ψ'
-      ((Common.isPGroup_two_of_mul_self c.hYsq).to_le inf_le_right) ?_
+      ((isPGroup_of_mul_self c.hYsq).to_le inf_le_right) ?_
     intro h1
     apply hΛW
     intro l hl
@@ -512,7 +502,7 @@ theorem exists_complement_of_perfect {P : Subgroup G} (hPΛ : P ≤ Common.prodF
     have hWtN' : (Pt ⊓ Y) ≤ normalizer (W : Set G) := fun y hy =>
       Subgroup.centralizer_le_normalizer _
         (mem_centralizer_iff.2 fun w hw => c.hYab w hw.2 y hy.2)
-    have h1 := Common.card_sup_mul_card_inf_eq hWtN'
+    have h1 := GH74.GLS.Stage1.Thm3.Sec4.M.card_sup_mul_card_inf hWtN'
     rw [hWWt, Subgroup.card_bot, mul_one, hWtcard] at h1
     have hle : W ⊔ (Pt ⊓ Y) ≤ Y := sup_le inf_le_right inf_le_right
     have h2 : (2 ^ m) ^ 4 ≤ Nat.card ↥(W ⊔ (Pt ⊓ Y)) := by
@@ -550,7 +540,7 @@ theorem exists_complement_of_perfect {P : Subgroup G} (hPΛ : P ≤ Common.prodF
       exact c.hLC hb
     obtain ⟨x, hx, y, hy, rfl⟩ := Common.exists_mul_of_le_normalizer' hPPt_norm b hbC
     obtain ⟨y₀, hy₀, hyy₀⟩ : ∃ y₀ ∈ P, y = t * y₀ * t⁻¹ :=
-      ⟨t⁻¹ * y * t, mem_map_conj_iff'.1 hy, by group⟩
+      ⟨t⁻¹ * y * t, mem_conj_map.1 hy, by group⟩
     have hb' := c.hLt _ hb
     have e1 : t * (x * y) * t⁻¹ = (t * x * t⁻¹) * y₀ := by
       rw [hyy₀, hti]
@@ -584,7 +574,7 @@ theorem exists_complement_of_perfect {P : Subgroup G} (hPΛ : P ≤ Common.prodF
       rw [h, Subgroup.mem_bot] at this
       exact congrArg Subtype.val this
     · exfalso
-      obtain ⟨a, b, hab⟩ := CFSG.LocalAnalysis.EvenBN.GMSK.sl2_exists_mul_ne (K := K)
+      obtain ⟨a, b, hab⟩ := exists_mul_ne_SL_two (k := K)
       apply hab
       have hLY' : ∀ x : ↥L, (x : G) ∈ Y := fun x => by
         have : x ∈ (L ⊓ Y).subgroupOf L := by rw [h]; trivial
@@ -682,7 +672,7 @@ theorem exists_complement_of_perfect {P : Subgroup G} (hPΛ : P ≤ Common.prodF
     exact this.symm
   have hPeq : B₁ ⊔ W = P := by
     have hBWn : B₁ ≤ normalizer (W : Set G) := fun x hx => hWnorm x (hPC (hB₁P hx))
-    have h1 := Common.card_sup_mul_card_inf_eq (A := W) (B := B₁) hBWn
+    have h1 := GH74.GLS.Stage1.Thm3.Sec4.M.card_sup_mul_card_inf (A := W) (B := B₁) hBWn
     rw [inf_comm, hB₁W, Subgroup.card_bot, mul_one, hLcard] at h1
     have hle : W ⊔ B₁ ≤ P := sup_le inf_le_left hB₁P
     rw [sup_comm]
@@ -731,7 +721,7 @@ theorem exists_complement_of_perfect {P : Subgroup G} (hPΛ : P ≤ Common.prodF
       refine sup_le (le_sup_right.trans le_sup_left) ?_
       rw [hWt]
       exact inf_le_right.trans le_sup_right
-  · rw [Subgroup.map_sup, map_conj_conj c.ht, sup_comm]
+  · rw [Subgroup.map_sup, map_conj_conj_of_sq c.ht, sup_comm]
   · intro b hb
     obtain ⟨x, hx, hbx⟩ := hLrep b hb
     have hxB : x ∈ B₁ := (hB₁mem x).2 ⟨hx, hbx ▸ hb⟩
@@ -747,7 +737,7 @@ theorem exists_complement : ∃ A : Subgroup G, A ≤ C ∧ A ⊓ Y = ⊥ ∧ C 
   have hgΛ : g ∈ normalizer (Common.prodFst ρ : Set G) := Config.C_le_normalizer_prodFst hg
   have hR : P.map (MulAut.conj g).toMonoidHom ≤ P := by
     refine hPmax _ ?_ ?_
-    · rw [← Common.map_conj_eq_of_mem_normalizer hgΛ]
+    · rw [← map_conj_eq_of_mem_normalizer' hgΛ]
       exact Subgroup.map_mono hPΛ
     · rw [← Subgroup.map_commutator, hPperf]
   exact hR ⟨x, hx, rfl⟩
@@ -906,8 +896,8 @@ theorem exists_complement₂_four_core (hW : CFSG.Walter.WalterOrderForm) (h : S
     rw [← (d.yamada_3_9_4_four_G hK4).1]
     exact h.t_mem_centralizer_J₁ d
   have htC : t ∈ normalizer ((yamadaN₂ d t ⊓ centralizer (d.J₄ : Set G) : Subgroup G) : Set G) :=
-    Common.mem_normalizer_inf htN₂
-      (mem_normalizer_centralizer_of_mem_normalizer (Subgroup.centralizer_le_normalizer _ htJ))
+    mem_normalizer_inf_of_mem htN₂
+      (mem_normalizer_centralizer_of_mem (Subgroup.centralizer_le_normalizer _ htJ))
   have hYsq : ∀ y ∈ yamadaY₂ d t, y * y = 1 := fun y hy =>
     h.yamadaY₂_mul_self hW d hK hD hy
   have hYab : ∀ x ∈ yamadaY₂ d t, ∀ y ∈ yamadaY₂ d t, x * y = y * x := fun x hx y hy =>
@@ -918,7 +908,7 @@ theorem exists_complement₂_four_core (hW : CFSG.Walter.WalterOrderForm) (h : S
     (mem_centralizer_iff.1 (Setup.Q44.M₆_le_centralizer_Y₂ hW h d hK hQ hx) y hy).symm
   have hZN := (h.yamadaN₂_centers hW d hK hQ hsyl₂ hex₂).2.2.2.2.2
   have hUt : (yamadaU₁ d t).map (MulAut.conj t).toMonoidHom = yamadaU₁ d t :=
-    Common.map_conj_eq_of_mem_normalizer (h.t_mem_normalizer_yamadaU₁ d hK hD).1
+    map_conj_eq_of_mem_normalizer' (h.t_mem_normalizer_yamadaU₁ d hK hD).1
   have hcU : Nat.card (yamadaU₁ d t) = (2 ^ f) ^ 2 := by
     rw [hD.card_eq, hK]
   have hUP : yamadaU₁ d t ≤ centralizer (yamadaP d t : Set G) := fun x hx =>

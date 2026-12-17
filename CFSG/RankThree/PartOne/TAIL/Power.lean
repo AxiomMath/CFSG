@@ -2,6 +2,7 @@ module
 
 public import CFSG.RankThree.PartOne.TAIL.QAbel
 public import CFSG.RankThree.PartOne.TAIL.Frattini
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
 
 public section
 
@@ -70,7 +71,7 @@ theorem M₀_le_normalizer_Xs : M₀ ≤ Subgroup.normalizer (Xs A B : Set G) :=
   intro g hg
   have hgc : c * g = g * c := (Subgroup.mem_centralizer_singleton_iff.mp (h.M₀_cent hg)).symm
   have hgA : g ∈ Subgroup.normalizer (A : Set G) := h.mem_normalizer_A_of_comm hgc (h.M₀_nrm hg)
-  exact mem_normalizer_of_conj_mem (Xs A B) fun x hx => conj_mem_Xs hgA (h.M₀_nrm hg) hx
+  exact ksm_mem_normalizer_of_map_le (Xs A B) fun x hx => conj_mem_Xs hgA (h.M₀_nrm hg) hx
 
 variable {P : Subgroup G} (hP : PData A B y₀ P)
 

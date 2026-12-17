@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HNRecog.Harada.L27.LA5Cyclic
 public import Mathlib.LinearAlgebra.FiniteDimensional.Lemmas
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -12,10 +13,6 @@ open Module CFSG.EvenSporadicStandard.HNRecog.Harada.L27
 section Cover
 
 variable {V : Type*} [AddCommGroup V] [Module (ZMod 2) V]
-
-theorem five_nsmul_eq (x : V) : (5 : ℕ) • x = x := by
-  have h : ((5 : ℕ) : ZMod 2) = 1 := by decide
-  rw [← Nat.cast_smul_eq_nsmul (ZMod 2), h, one_smul]
 
 theorem End_apply_pow_succ (σ : V →ₗ[ZMod 2] V) (i : ℕ) (x : V) :
     σ ((σ ^ i) x) = (σ ^ (i + 1)) x := by
@@ -37,7 +34,7 @@ theorem End_sum_of_fixed {σ : V →ₗ[ZMod 2] V} {x : V} (hx : σ x = x) :
     | zero => rfl
     | succ i ih => rw [← End_apply_pow_succ, ih, hx]
   simp only [hpow, Finset.sum_const, Finset.card_range]
-  exact five_nsmul_eq x
+  exact five_nsmul x
 
 theorem End_pow_apply_of_fixed {σ : V →ₗ[ZMod 2] V} {x : V} (hx : σ x = x) (i : ℕ) :
     (σ ^ i) x = x := by
@@ -91,7 +88,7 @@ theorem cover_lin (β : V →ₗ[ZMod 2] V →ₗ[ZMod 2] ZMod 2)
       rw [hTapp, map_sum]
     rw [hv, map_zero] at h2
     simp only [h1, Finset.sum_const, Finset.card_range] at h2
-    rw [five_nsmul_eq] at h2
+    rw [five_nsmul] at h2
     exact h2.symm
   have hdN0 : d - T d ≠ 0 := by
     intro h0

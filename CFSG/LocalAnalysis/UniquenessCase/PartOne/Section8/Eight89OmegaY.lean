@@ -1,10 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.UniquenessCase.PartOne.Section8.Eight89Defs
-public import Certificates.Certificate2233
 public import Certificates.Certificate2234
-public import Certificates.Certificate2235
-public import Certificates.Certificate3139
 import CFSG.LocalAnalysis.UniquenessCase.PartOne.Section8.Eight89Basic
 import CFSG.LocalAnalysis.UniquenessCase.PartOne.Section8.OuterJ2
 import CFSG.LocalAnalysis.UniquenessCase.PartOne.Section8.Eight8xK85
@@ -26,7 +23,6 @@ public import CFSG.LocalAnalysis.UniquenessCase.UC22P2214a
 public import CFSG.LocalAnalysis.UniquenessCase.UCFront08Use
 public import CFSG.LocalAnalysis.UniquenessCase.UCFront78Nar
 public import CFSG.RankThree.OddKernel.CentralCoverComponentModels
-public import Certificates.Certificate2233Base
 import CFSG.CGT.PushingUp.BenderBridge
 import CFSG.CGT.PushingUp.BlockOrder
 import CFSG.CGT.PushingUpLit.BHS.SymNatOrbitsSL
@@ -70,7 +66,6 @@ import CFSG.Quasithin.Background.B1MoreEleven
 import CFSG.Quasithin.Background.B5Basic
 import CFSG.Quasithin.Background.B5CompA
 import CFSG.Quasithin.Background.B5CompB
-import CFSG.Quasithin.Background.B6
 import CFSG.Quasithin.Background.B6Example
 import CFSG.Quasithin.Background.C2Inputs
 import CFSG.Quasithin.Background.InternalSecAutOn
@@ -85,10 +80,10 @@ import CFSG.RankThree.PartOne.KC.OrthogonalBlockProduct
 import CFSG.RankThree.PartOne.KC.OrthogonalKernelSectorRigiditySelfDual
 import CFSG.RankThree.PartOne.KC.PlaneReductionGeneral
 import CFSG.RankThree.PartTwo.Sec6.Statements
-import CFSG.SignalizerFunctorTheorem.Nonsolvable.SolComponent
 import Certificates.Kernel.J4Count.FixCE
-import Certificates.Kernel.J4Count.FixCPairBase1
-import Certificates.Kernel.J4Count.KFactsBase
+public meta import CFSG.Sporadic.Schreier.PairJ2Cert
+public import CFSG.Sporadic.Schreier.PairJ2FaithfulInputs
+import CFSG.Shared.LocalAnalysis.PreuniquenessRankFour.SamePrimeAction
 
 public section
 
@@ -109,23 +104,7 @@ local notation "Inn" => CFSG.ComponentClassification.OuterAutomorphisms.inner
 private theorem k89oy_center_bar2_eq_bot {G : Type} [Group G]
     [Finite G] {L : Subgroup G} (hJ : IsSpor (Bar2 L) .J2) :
     Subgroup.center (Bar2 L) = ⊥ :=
-  r889_center_eq_bot_of_isSpor_J2 hJ
-
-private theorem k89oy_pRank_eq_of_isSylowOf {G : Type} [Group G] [Finite G] {p : ℕ}
-    (hp : p.Prime) {Y S : Subgroup G} (hS : IsSylowOf p S Y) :
-    CFSG.Open.pRank p S = CFSG.Open.pRank p Y := by
-  obtain ⟨T, hT⟩ := hS.exists_sylow_eq_subgroupOf
-  have : Fact p.Prime := ⟨hp⟩
-  have hSY : S ≤ Y := hS.le
-  have h1 : CFSG.Open.pRank p S = CFSG.Open.pRank p (S.subgroupOf Y) :=
-    (CFSG.SectionRank.pRank_eq_pRank_top_subgroup S).trans
-      ((CFSG.SectionRank.pRank_top_eq_of_mulEquiv hp.one_lt
-          (Subgroup.subgroupOfEquivOfLe hSY).symm).trans
-        (CFSG.SectionRank.pRank_eq_pRank_top_subgroup (S.subgroupOf Y)).symm)
-  have h2 : CFSG.Open.pRank p (S.subgroupOf Y) = CFSG.Open.pRank p (⊤ : Subgroup ↥Y) := by
-    rw [← hT]
-    exact (CFSG.SectionRank.pRank_sylow T).1
-  rw [h1, h2, CFSG.SectionRank.pRank_eq_pRank_top_subgroup Y]
+  r887_center_eq_bot_of_isSpor_J2 hJ
 
 private theorem k89oy_inf_le_pCoreOf {G : Type} [Group G] [Finite G] {L M : Subgroup G}
     (hZ : Subgroup.center (Bar2 L) = ⊥) :
@@ -133,7 +112,7 @@ private theorem k89oy_inf_le_pCoreOf {G : Type} [Group G] [Finite G] {L M : Subg
   intro x hx
   obtain ⟨hxL, hxR⟩ := hx
   have hxT : ∀ l ∈ L, x * l * x⁻¹ * l⁻¹ ∈ pCoreOf 2 L :=
-    (CFSG.LocalAnalysis.UniquenessCase.PartTwo.mem_centOverO2_iff.mp hxR).2
+    (PartTwo.Inputs1719.UC410.mem_centOverO2_iff_uc410.mp hxR).2
   have hcent : (QuotientGroup.mk (⟨x, hxL⟩ : ↥L) : Bar2 L) ∈ Subgroup.center (Bar2 L) := by
     rw [Subgroup.mem_center_iff]
     intro q
@@ -177,7 +156,7 @@ private theorem k89oy_P_le_sup
   let Sbar : Subgroup (Bar2 L) :=
     ρ.range.comap (MulAut.conj : Bar2 L →* MulAut (Bar2 L))
   have hSbar_pg : IsPGroup 3 Sbar :=
-    hρrange.comap_of_injective _ (CFSG.HardMathSupport.Lang.Triality.conj_injective_of_center_eq_bot hZ)
+    hρrange.comap_of_injective _ (conj_injective_of_center_bot hZ)
   have hQbar_le : imBar2 L (P ⊓ L) ≤ Sbar := by
     intro y hy
     rw [Subgroup.mem_comap]
@@ -232,7 +211,7 @@ private theorem k89oy_P_le_sup
       change rhoL L (Subgroup.inclusion hPN ⟨z, hzP⟩) = rhoL L ⟨z, hzN⟩
       rw [show Subgroup.inclusion hPN ⟨z, hzP⟩ = ⟨z, hzN⟩ from Subtype.ext rfl]] at h1
   have hzC : z ∈ CentOverO2 D.M L := by
-    rw [CFSG.LocalAnalysis.UniquenessCase.PartTwo.mem_centOverO2_iff]
+    rw [PartTwo.Inputs1719.UC410.mem_centOverO2_iff_uc410]
     refine ⟨hPM hzP, fun m hm => ?_⟩
     exact (rhoL_fix_iff L ⟨z, hzN⟩ ⟨m, hm⟩).mp (by rw [hzρ, MulAut.one_apply])
   have hp_eq : p = (l : G) * z := by simp [z]
@@ -249,7 +228,7 @@ private theorem k89oy_commute {G : Type} [Group G] [Finite G] (D : Data G) {L P 
   have hrP : r ∈ P := hr.1
   have hqL : q ∈ L := hq.2
   have hrT : r * q * r⁻¹ * q⁻¹ ∈ pCoreOf 2 L :=
-    (CFSG.LocalAnalysis.UniquenessCase.PartTwo.mem_centOverO2_iff.mp hr.2).2 q hqL
+    (PartTwo.Inputs1719.UC410.mem_centOverO2_iff_uc410.mp hr.2).2 q hqL
   have hcomm : q * r * q⁻¹ * r⁻¹ ∈ pCoreOf 2 L := by
     have := (pCoreOf 2 L).inv_mem hrT
     convert this using 1
@@ -329,7 +308,7 @@ theorem s889_y
   have hLrank : CFSG.Open.pRank 3 L = 2 := h881 L P hS
   have hQsyl : IsSylowOf 3 (P ⊓ L) L := hS.sylow.inf_of_le_normalizer hLM hMnorm
   have hQrank : CFSG.Open.pRank 3 (P ⊓ L) = 2 := by
-    rw [k89oy_pRank_eq_of_isSylowOf Nat.prime_three hQsyl, hLrank]
+    rw [RankFourTheoremC.pRank_eq_of_isSylowOf Nat.prime_three hQsyl, hLrank]
   have hPpg : IsPGroup 3 P := hS.sylow.isPGroup
   have hPrank : CFSG.Open.pRank 3 P ≤ 3 :=
     (CFSG.SectionRank.pRank_mono (by norm_num) hS.sylow.le).trans
@@ -431,7 +410,7 @@ theorem s889_y
     intro l hl y' hy'
     have hy'C : y' ∈ CentOverO2 D.M L := (Subgroup.zpowers_le.mpr hyR.2) hy'
     have hyl : y' * l * y'⁻¹ * l⁻¹ ∈ pCoreOf 2 L :=
-      (CFSG.LocalAnalysis.UniquenessCase.PartTwo.mem_centOverO2_iff.mp hy'C).2 l hl
+      (PartTwo.Inputs1719.UC410.mem_centOverO2_iff_uc410.mp hy'C).2 l hl
     have hinv := (pCoreOf 2 L).inv_mem hyl
     have hcommut : ⁅l, y'⁆ = (y' * l * y'⁻¹ * l⁻¹)⁻¹ := by
       rw [commutatorElement_def]; group

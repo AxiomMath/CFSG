@@ -64,14 +64,14 @@ private theorem inf_centralizer_le_zpowers_sup_nineJ {G : Type} [Group G] [Finit
   let Ck : Subgroup ↥K := Subgroup.centralizer ({⟨a, haK⟩} : Set ↥K)
   let Cl : Subgroup ↥(orthDerived Q5) := Subgroup.centralizer ({x} : Set ↥(orthDerived Q5))
   have hK : K ⊓ Subgroup.centralizer ({a} : Set G) = Ck.map K.subtype :=
-    (CFSG.ClassicalInvolution.Models.SymplecticPairs.map_subtype_centralizer_singleton
+    (map_subtype_centralizer
       K ⟨a, haK⟩).symm
   have hφ : Ck.map φ.toMonoidHom = Cl :=
-    CFSG.RankThree.PartTwo.map_centralizer_singleton φ ⟨a, haK⟩
+    Wreathed.TwoCommutingComponentCover.centralizer_map_equiv φ ⟨a, haK⟩
   have hL : orthDerived Q5 ⊓ Subgroup.centralizer
       ({(x : V5 ≃ₗ[ZMod 2] V5)} : Set (V5 ≃ₗ[ZMod 2] V5)) =
       Cl.map (orthDerived Q5).subtype :=
-    (CFSG.ClassicalInvolution.Models.SymplecticPairs.map_subtype_centralizer_singleton
+    (map_subtype_centralizer
       (orthDerived Q5) x).symm
   have hJ : nineJ K a = (⁅Ck, Ck⁆).map K.subtype := by
     unfold nineJ

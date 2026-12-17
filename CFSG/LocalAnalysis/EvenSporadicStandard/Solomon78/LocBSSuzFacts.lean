@@ -3,6 +3,7 @@ module
 public import CFSG.Sporadic.SuzOddCore.CTIFirst
 public import CFSG.Sporadic.SuzOddCore.ThreeLocalD
 public import Certificates.Certificate26680
+import CFSG.Shared.Certificates.Kernel.Sporadic.OddCore.Suz26680F
 
 public section
 
@@ -10,14 +11,6 @@ namespace CFSG.EvenSporadicStandard.Solomon78
 
 open Subgroup CFSG.Sporadic.SuzOddCore CFSG.Monster.B.Co2 CFSG.Monster.B.Co2.Native
   CFSG.Certificates.Native CFSG.PSL3Four.Native CFSG.ComponentClassification.PSL3Four
-
-theorem rep_two_getElem! {n : ℕ} {a b : Array ℕ} {f : ℕ → Equiv.Perm (Fin n)}
-    (ha : Rep n a (f 0)) (hb : Rep n b (f 1)) :
-    ∀ h < 2, Rep n (#[a, b] : Array (Array ℕ))[h]! (f h) := by
-  intro h hh
-  interval_cases h
-  · exact ha
-  · exact hb
 
 theorem rep_four_getElem! {n : ℕ} {a b c d : Array ℕ} {f : ℕ → Equiv.Perm (Fin n)}
     (ha : Rep n a (f 0)) (hb : Rep n b (f 1)) (hc : Rep n c (f 2)) (hd : Rep n d (f 3)) :
@@ -123,7 +116,7 @@ theorem suz_row_facts :
       suzInv 0 ∈ suzM ∧ Z ≠ 1 ∧
       (∃ hZ : Z ∈ invE 0, cRho (i := 0) (by norm_num) hm0 ⟨Z, hZ⟩ ≠ 1) ∧
       (∀ x ∈ suzM, x * suzInv 0 * x⁻¹ ≠ Z) := by
-  have h := Certificates.certificate26680
+  have h := CertificateChecks.KernelSpor.S26680.check26680
   simp only [suzRowCheck, Bool.and_eq_true] at h
   obtain ⟨⟨⟨⟨⟨⟨hlet, hinv⟩, hrel⟩, hfix⟩, hgen⟩, hcls⟩, hzc⟩ := h
   simp only [suzLettersOK, Bool.and_eq_true] at hlet
@@ -281,11 +274,6 @@ theorem suz_row_facts :
     intro h1
     rw [h1] at hρZ
     exact hzc (hρZ.tab_eq TabRep.idTab)
-
-theorem suz_classCheck : suzClassCheck = true := by
-  have h := Certificates.certificate26680
-  simp only [suzRowCheck, Bool.and_eq_true] at h
-  exact h.1.2
 
 end Facts
 

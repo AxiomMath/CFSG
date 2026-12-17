@@ -7,6 +7,7 @@ import CFSG.LocalAnalysis.UniquenessCase.PartOne.Theorem82.CaseTwoKyNormal
 import all CFSG.LocalAnalysis.UniquenessCase.PartOne.Theorem82.CaseTwoSylow
 import CFSG.LocalAnalysis.UniquenessCase.PartOne.Theorem82.CaseTwoShapeB
 import CFSG.LocalAnalysis.RankThreeUC.OddRankOneQuotient.OddRankOneQuotient
+import CFSG.Shared.LocalAnalysis.SectionRank.SQT_2
 
 public section
 
@@ -90,7 +91,7 @@ theorem pCoreOf_Dn_le_On (N : Subgroup G) :
     CFSG.Open.pCoreOf 2 (t.Dn N) ≤ t.On N := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   have hle : CFSG.pCore 2 ↥(t.Dn N) ≤ CFSG.pPrimeCore 3 ↥(t.Dn N) := by
-    refine CFSG.le_pPrimeCore_of_normal_coprime
+    refine ComponentInitial.le_pPrimeCore
       (CFSG.pCore_normal (p := 2) (G := ↥(t.Dn N))) ?_
     obtain ⟨n, hn⟩ := (CFSG.pCore_isPGroup (p := 2) (G := ↥(t.Dn N))).exists_card_eq
     rw [hn]
@@ -262,8 +263,8 @@ theorem commutator_Dn (hK32 : CFSG.LocalAnalysis.UniquenessCase.UCK.K32)
       ((t.Dn N).inv_mem hx)) ((t.Dn N).inv_mem hy)
   have hnormD : Subgroup.normalizer (t.Dn N : Set G) ≤
       Subgroup.normalizer (((⁅t.Dn N, t.Dn N⁆ : Subgroup G)) : Set G) := by
-    have h := CFSG.LieType.BorelTits.normalizer_le_normalizer_map_of_characteristic
-      (H := t.Dn N) (_root_.commutator ↥(t.Dn N))
+    have h := Holt.General.NoRelevant.normalizer_le_normalizer_map
+      (M := t.Dn N) (_root_.commutator ↥(t.Dn N))
     rwa [Subgroup.map_subtype_commutator] at h
   have hCnorm : N ≤ Subgroup.normalizer (((⁅t.Dn N, t.Dn N⁆ : Subgroup G)) : Set G) :=
     (t.le_normalizer_Dn N).trans hnormD
@@ -489,7 +490,7 @@ theorem isSimpleGroup_Dhat {N : Subgroup G} (hZN : t.Z ≤ N)
     exact top_le_iff.mp hle
   · left
     have hcop : Nat.Coprime 3 (Nat.card M) := (Nat.prime_three.coprime_iff_not_dvd).mpr h3
-    have hle : M ≤ CFSG.pPrimeCore 3 (t.Dhat N) := CFSG.le_pPrimeCore_of_normal_coprime hM hcop
+    have hle : M ≤ CFSG.pPrimeCore 3 (t.Dhat N) := ComponentInitial.le_pPrimeCore hM hcop
     have hbot : CFSG.pPrimeCore 3 (t.Dhat N) = ⊥ := CFSG.pPrimeCore_quotient_pPrimeCore_eq_bot 3
     rw [hbot] at hle
     exact le_bot_iff.mp hle
@@ -602,12 +603,12 @@ theorem pCoreOf_Dn_ne_bot {N : Subgroup G} (hN : CFSG.Open.IsTwoLocal N) (hZN : 
     · refine (Subgroup.normal_subgroupOf_iff_le_normalizer inf_le_left).mpr ?_
       refine (le_inf Subgroup.le_normalizer ?_).trans Subgroup.inf_normalizer_le_normalizer_inf
       exact (t.Dn_le N).trans
-        (CFSG.LocalAnalysis.UniquenessCase.UC6.le_normalizer_pCoreOf 2 N)
+        (LieType.BorelTits.le_normalizer_pCoreOf 2 N)
     · exact (CFSG.LieType.BorelTits.pCoreOf_isPGroup 2 N).to_le inf_le_right
   rw [hbot] at hQle
   have hinf : t.Dn N ⊓ Q = ⊥ := le_bot_iff.mp hQle
   have hDNQ : t.Dn N ≤ Subgroup.normalizer (Q : Set G) :=
-    (t.Dn_le N).trans (CFSG.LocalAnalysis.UniquenessCase.UC6.le_normalizer_pCoreOf 2 N)
+    (t.Dn_le N).trans (LieType.BorelTits.le_normalizer_pCoreOf 2 N)
   have hQN : Q ≤ Subgroup.normalizer (t.Dn N : Set G) :=
     (CFSG.LieType.BorelTits.pCoreOf_le 2 N).trans (t.le_normalizer_Dn N)
   have hcommQ : ⁅Q, t.Dn N⁆ ≤ Q :=

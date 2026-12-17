@@ -18,25 +18,9 @@ public import CFSG.Monster.B.TwoA.Par3.Main
 public import CFSG.Monster.B.TwoA.Par3.MainBase
 public import CFSG.Monster.B.TwoA.Sp8.GenActionHom
 public import CFSG.Monster.Existence.ELevelBasic
-public import CFSG.Monster.Existence.TwoPoint.Fi23ConjBase
-public import CFSG.Monster.Existence.TwoPoint.Fi23MiscBase
-public import CFSG.Monster.Existence.TwoPoint.Fi23Rels0Base
-public import CFSG.Monster.Existence.TwoPoint.Fi23Rels1Base
-public import CFSG.Monster.Existence.TwoPoint.Fi23Rels2Base
-public import CFSG.Monster.Existence.TwoPoint.Fi23Rels3Base
-public import CFSG.Monster.Existence.TwoPoint.Fi23Rels4Base
-public import CFSG.Monster.Existence.TwoPoint.Fi23Rels5Base
-public import CFSG.Monster.Existence.TwoPoint.Fi23RelsLongADBase
-public import CFSG.Monster.Existence.TwoPoint.Fi23RelsLongJBase
-public import CFSG.Monster.Existence.TwoPoint.Fi23RelsLongMBase
-public import CFSG.Monster.Existence.TwoPoint.Fi23RelsLongPBase
-public import CFSG.Monster.Existence.TwoPoint.Fi23S4CommBase
-public import CFSG.Monster.Existence.TwoPoint.Fi23S4ConjBase
-public import CFSG.Monster.Existence.TwoPoint.Fi23S4CubeBase
 public import CFSG.Monster.Existence.TwoPoint.GammaExclCheckBase
 public import CFSG.Monster.Existence.TwoPoint.ThetaTrace
 public import CFSG.Sporadic.Bridge.Fi23Surj
-public import CFSG.Sporadic.Co1Base
 public import CFSG.YGroups.Y443.Native.EdgeNoncommBase
 
 public section

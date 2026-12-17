@@ -5,6 +5,11 @@ public import CFSG.LocalAnalysis.SeitzReduction.F4PilotQ2E6CaseRoot
 public import CFSG.LocalAnalysis.SeitzReduction.F4PilotQ2E6XiExclusion
 public import CFSG.LocalAnalysis.SeitzReduction.F4PilotXiCaseLRows
 public import CFSG.LocalAnalysis.SeitzReduction.F4PilotXiCaseLProof
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -30,10 +35,6 @@ theorem zpowers_eq_of_mem_of_card_prime [Finite G] {H : Subgroup G} {p : ℕ} (h
   have h2 : orderOf y ≠ 1 := fun h => hy1 (orderOf_eq_one_iff.1 h)
   have h3 : orderOf y = p := ((Nat.dvd_prime hp).1 h1).resolve_left h2
   exact Subgroup.eq_of_le_of_card_ge hle (by rw [hH, Nat.card_zpowers, h3])
-
-theorem centralizer_zpowers_coe_eq (y : G) :
-    centralizer ((zpowers y : Subgroup G) : Set G) = centralizer ({y} : Set G) := by
-  rw [zpowers_eq_closure, centralizer_closure]
 
 theorem exists_perfect_pullback {M N : Subgroup G} (β : M ≃* N) {A : Subgroup G} (hAN : A ≤ N)
     (hA : ⁅A, A⁆ = A) (z : N) (hAz : A ≤ centralizer ({(z : G)} : Set G)) :
@@ -67,29 +68,12 @@ section Conj
 
 variable {G : Type} [Group G] {L : Subgroup G} {K : Type} [Field K]
 
-theorem subgroupToG_map_mulAut_conj (e : L ≃* adjointGroup .F4 K)
-    (H : Subgroup (adjointGroup .F4 K)) (d : adjointGroup .F4 K) :
-    subgroupToG e (H.map (MulAut.conj d).toMonoidHom) =
-      (subgroupToG e H).map (MulAut.conj ((e.symm d : L) : G)).toMonoidHom := by
-  rw [subgroupToG, subgroupToG, Subgroup.map_map, Subgroup.map_map, Subgroup.map_map,
-    Subgroup.map_map]
-  congr 1
-  ext h
-  simp only [MonoidHom.comp_apply, MulEquiv.coe_toMonoidHom, MulAut.conj_apply, map_mul, map_inv,
-    Subgroup.coe_subtype]
-
 theorem centralizerPerfectCore_subgroupToG_map_conj [Finite G] (e : L ≃* adjointGroup .F4 K)
     (H : Subgroup (adjointGroup .F4 K)) (d : adjointGroup .F4 K) :
     centralizerPerfectCore (subgroupToG e (H.map (MulAut.conj d).toMonoidHom)) =
       (centralizerPerfectCore (subgroupToG e H)).map
         (MulAut.conj ((e.symm d : L) : G)).toMonoidHom := by
-  rw [subgroupToG_map_mulAut_conj, map_centralizerPerfectCore]
-
-theorem natCard_centralizerPerfectCore_subgroupToG_map_conj [Finite G]
-    (e : L ≃* adjointGroup .F4 K) (H : Subgroup (adjointGroup .F4 K)) (d : adjointGroup .F4 K) :
-    Nat.card (centralizerPerfectCore (subgroupToG e (H.map (MulAut.conj d).toMonoidHom))) =
-      Nat.card (centralizerPerfectCore (subgroupToG e H)) := by
-  rw [centralizerPerfectCore_subgroupToG_map_conj, card_map_of_injective (MulAut.conj _).injective]
+  rw [subgroupToG_map_conj, map_centralizerPerfectCore]
 
 theorem mem_subgroupToG_iff (e : L ≃* adjointGroup .F4 K) {H : Subgroup (adjointGroup .F4 K)}
     {x : G} (hx : x ∈ L) : x ∈ subgroupToG e H ↔ e ⟨x, hx⟩ ∈ H := by
@@ -108,14 +92,6 @@ theorem natCard_subgroupToG (e : L ≃* adjointGroup .F4 K) (H : Subgroup (adjoi
   rw [subgroupToG, card_map_of_injective L.subtype_injective,
     card_map_of_injective e.symm.injective]
 
-theorem subgroupToG_trans_symm_eq_map (e : L ≃* adjointGroup .F4 K)
-    (φ : MulAut (adjointGroup .F4 K)) (H : Subgroup (adjointGroup .F4 K)) :
-    subgroupToG (e.trans φ.symm) H = subgroupToG e (H.map φ.toMonoidHom) := by
-  unfold subgroupToG
-  congr 1
-  rw [Subgroup.map_map]
-  rfl
-
 end Conj
 
 section Lambda
@@ -128,7 +104,7 @@ theorem natCard_fixSubgroup_xi_E6_two {K' : Type} [Field K'] [Finite K'] (hK' : 
     Nat.card (E6Pilot.fixSubgroup (MulAut.conj (⟨_, hx⟩ : adjointGroup TwistTag.E6.tag K') * η)) =
       Nat.card (centralizer ({yRep K' .t} : Set (adjointGroup .F4 K'))) := by
   have hK1 : Nat.card K' = 2 ^ 1 := by rw [hK', pow_one]
-  have := charP_two_of_natCard_eq_two_pow hK1
+  have := charTwo_of_natCard_eq_two_pow hK1
   have hM' : Nat.card (GaloisField 2 (2 * 1)) = (2 ^ 1) ^ 2 := by
     rw [GaloisField.card 2 (2 * 1) (by omega)]
     norm_num
@@ -173,7 +149,7 @@ theorem natCard_centralizer_yRep_dvd_of_xi {G : Type} [Group G] [Finite G] {K : 
     exact natCard_fixSubgroup_xi_E6_two hK hη hx
   rw [← map_subtype_perfectCore_subgroupOf M t, card_map_of_injective M.subtype_injective,
     ← hfixA, ← hmapΛ]
-  exact natCard_map_dvd _ _
+  exact card_map_dvd_card _ _
 
 theorem exists_yRep_of_le_of_dvd {G : Type} [Group G] [Finite G] {L : Subgroup G} {K : Type}
     [Field K] [Finite K] [CharP K ReeTag.F4.prime] (hK : Nat.card K = 2)
@@ -200,7 +176,7 @@ theorem exists_yRep_of_le_of_dvd {G : Type} [Group G] [Finite G] {L : Subgroup G
   have hwL1 : wL ≠ 1 := fun h => hw1 (congrArg Subtype.val h)
   set UL : Subgroup L := U.subgroupOf L with hULdef
   have hUL : Nat.card UL = 2 ^ (24 * 1) := by
-    rw [hULdef, card_subgroupOf_of_le (hUΛ.trans hΛL), hUcard]
+    rw [hULdef, natCard_subgroupOf_eq_natCard_of_le (hUΛ.trans hΛL), hUcard]
   have hwUL : wL ∈ centralizer (UL : Set L) := by
     rw [mem_centralizer_iff]
     intro u hu
@@ -406,7 +382,7 @@ theorem twoE6XiCaseLInput_holds : TwoE6XiCaseLInput := by
         refine ⟨(β.symm l').2, (hβt (β.symm l')).2 ?_⟩
         rw [MulEquiv.apply_symm_apply]
         exact hΛtw (mem_subgroupOf.1 hl')
-      · exact commutator_map_eq _ (commutator_map_eq _ (commutator_subgroupOf_eq hΛG₀ hΛperf))
+      · exact map_perfect _ (map_perfect _ (perfect_subgroupOf hΛG₀ hΛperf))
     exact hP ⟨β.symm l, ⟨l, mem_subgroupOf.2 hl, rfl⟩, rfl⟩
   set Λ : Subgroup G := L ⊓ centralizer ({w} : Set G) with hΛdef
   have hΛL : Λ ≤ L := inf_le_left
@@ -467,7 +443,7 @@ theorem twoE6XiCaseLInput_holds : TwoE6XiCaseLInput := by
   have hx₀C : x₀ ∈ centralizer ({yRep K κ} : Set (adjointGroup .F4 K)) := by
     obtain ⟨Q, -, hQM, -, -⟩ := hF3 κ
     rw [← hQM]
-    exact mem_sup_right (rootSL2_rootR_le_levi κ (hXJ' hx₀X))
+    exact Subgroup.mem_sup_right (rootSL2_rootR_le_levi κ (hXJ' hx₀X))
   set x₀' : centralizer ({yRep K κ} : Set (adjointGroup .F4 K)) := ⟨x₀, hx₀C⟩ with hx₀'def
   set z : Λ := ΨE.symm x₀' with hzdef
   have hz : c₁ * e ⟨z, hΛL z.2⟩ * c₁⁻¹ = x₀ := congrArg Subtype.val (ΨE.apply_symm_apply x₀')
@@ -516,7 +492,7 @@ theorem twoE6XiCaseLInput_holds : TwoE6XiCaseLInput := by
     (commutator_centralizerPerfectCore _) ⟨z, hΛG₀ z.2⟩ hAz
   rw [← hz'G] at hPz'
   have hPcard' : Nat.card P = Nat.card (centralizerPerfectCore (subgroupToG e X₀)) := by
-    rw [hPcard, natCard_centralizerPerfectCore_subgroupToG_map_conj]
+    rw [hPcard, card_centralizerPerfectCore_subgroupToG_map_conj]
   have hz'1 : (z' : G) ≠ 1 := by
     intro h
     apply hz1
@@ -556,12 +532,12 @@ theorem twoE6XiCaseLInput_holds : TwoE6XiCaseLInput := by
       zpowers_eq_of_mem_of_card_prime Nat.prime_three (by rw [natCard_subgroupToG, hcardH]) hzG
         hz'1
     refine ⟨le_centralizerPerfectCore hPperf ?_, ?_⟩
-    · rw [← hzpG, centralizer_zpowers_coe_eq]
+    · rw [← hzpG, centralizer_zpowers_om]
       exact hPz'
     · intro x hx
       have hwC : e ⟨w, hwL⟩ ∈ centralizer ((H.map (MulAut.conj (c₁⁻¹ * c)).toMonoidHom :
           Subgroup (adjointGroup .F4 K)) : Set (adjointGroup .F4 K)) := by
-        rw [← hzpF, centralizer_zpowers_coe_eq, mem_centralizer_singleton_iff]
+        rw [← hzpF, centralizer_zpowers_om, mem_centralizer_singleton_iff]
         exact hwz'
       exact (mem_centralizer_iff.1 hwC _ ⟨x, hx, rfl⟩).symm
   rcases hc with hc | hc
@@ -570,7 +546,7 @@ theorem twoE6XiCaseLInput_holds : TwoE6XiCaseLInput := by
     obtain ⟨hPE, hwX⟩ := key X₀ hX₀ hmem
     have hEcard : Nat.card (centralizerPerfectCore (subgroupToG e
         (X₀.map (MulAut.conj (c₁⁻¹ * c)).toMonoidHom))) = Nat.card P := by
-      rw [natCard_centralizerPerfectCore_subgroupToG_map_conj, hPcard']
+      rw [card_centralizerPerfectCore_subgroupToG_map_conj, hPcard']
     have hPeq := Subgroup.eq_of_le_of_card_ge hPE hEcard.le
     have hEM : (centralizerPerfectCore (subgroupToG e X₀)).map
         (MulAut.conj ((e.symm (c₁⁻¹ * c) : L) : G)).toMonoidHom ≤ M := by
@@ -584,8 +560,8 @@ theorem twoE6XiCaseLInput_holds : TwoE6XiCaseLInput := by
       rw [card_map_of_injective (f := (graphAutF4 K).toMonoidHom) (graphAutF4 K).injective, hX₀]
     obtain ⟨hPE, -⟩ := key _ hφX₀ hmem
     apply twoE6CoreNotDvdInput_holds G L K e t hw X₀ hXJ hcyc hX₀ hκ6 hκ8
-    rw [← hPcard', subgroupToG_trans_symm_eq_map,
-      ← natCard_centralizerPerfectCore_subgroupToG_map_conj e _ (c₁⁻¹ * c)]
+    rw [← hPcard', subgroupToG_trans_symm,
+      ← card_centralizerPerfectCore_subgroupToG_map_conj e _ (c₁⁻¹ * c)]
     exact Subgroup.card_dvd_of_le hPE
 
 theorem twoE6UniqueInput_holds : TwoE6UniqueInput :=

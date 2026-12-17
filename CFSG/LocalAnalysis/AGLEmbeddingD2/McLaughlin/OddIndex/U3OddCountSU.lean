@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.McLaughlin.OddIndex.U3OddLevi
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.McLaughlin.OddIndex.U3OddCount
+import CFSG.Mathlib.Order.Hom.PowersetCard
 
 public section
 
@@ -12,16 +13,6 @@ open Matrix CFSG.LieType.Universal.Unitary CFSG.LieType.BorelTits CFSG.LieType.S
 
 variable {F : Type} [Field F] [Finite F] {p f : ℕ} [Fact p.Prime] [CharP F p]
   (hF : Nat.card F = (p ^ f) ^ 2)
-
-omit [Fact p.Prime] [CharP F p] in
-include hF in
-theorem two_le_prime_pow_of_card : 2 ≤ p ^ f := by
-  have h1 : 1 < Nat.card F := Finite.one_lt_card
-  rw [hF] at h1
-  by_contra h
-  have h2 : p ^ f ≤ 1 := by omega
-  have h3 : (p ^ f) ^ 2 ≤ 1 ^ 2 := Nat.pow_le_pow_left h2 2
-  omega
 
 include hF in
 theorem card_range_embSU :
@@ -36,7 +27,7 @@ theorem comap_range_embSU_eq_rootsOfUnity [NeZero (p ^ f - 1)] :
 theorem card_inf_range_embSU_range_tSU :
     Nat.card ((embSU (unitaryInvolution F p f)).range ⊓ (tSU hF).range : Subgroup _) =
       p ^ f - 1 := by
-  have hq2 := two_le_prime_pow_of_card hF
+  have hq2 := LocalAnalysis.RankThreeTheoremC.WeakClosureHeis.psu_two_le hF
   have : NeZero (p ^ f - 1) := ⟨by omega⟩
   have hmap : Subgroup.map (tSU hF) ((embSU (unitaryInvolution F p f)).range.comap (tSU hF)) =
       (tSU hF).range ⊓ (embSU (unitaryInvolution F p f)).range := Subgroup.map_comap_eq _ _

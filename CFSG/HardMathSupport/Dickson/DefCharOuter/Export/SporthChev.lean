@@ -16,6 +16,8 @@ public import CFSG.Quasithin.Vol2.Ch10SecKGA318
 public import CFSG.RankThree.PartTwo.Census.Carrier.SpinBOdd
 public import CFSG.RankThree.PartTwo.Census.Carrier.SpinTDOdd
 public import CFSG.Yardstones.Md0ec50421ce4.Definitions
+import CFSG.Mathlib.Data.Nat.Prime.Defs
+import CFSG.Mathlib.GroupTheory.GroupAction.Iwasawa
 
 public section
 
@@ -81,20 +83,6 @@ theorem not_isLTwoTwentySeven {G : Type} [Group G] {t : StatedLieTag} {n p f : �
   rw [card_of_isLTwoTwentySeven hL] at h1
   exact not_prime_pow_four_dvd_9828 h.1.1 h1
 
-theorem exists_noncomm_of_simple_of_sq_dvd {G : Type} [Group G] [Finite G] [IsSimpleGroup G]
-    {p : ℕ} (hp : p.Prime) (h : p ^ 2 ∣ Nat.card G) : ∃ a b : G, a * b ≠ b * a := by
-  by_contra hcon
-  push Not at hcon
-  have : IsMulCommutative G := ⟨⟨fun a b => hcon a b⟩⟩
-  have hprime : (Nat.card G).Prime := Group.is_simple_iff_prime_card.mp inferInstance
-  have hpd : p ∣ Nat.card G := (dvd_pow_self p (by norm_num)).trans h
-  rcases (Nat.dvd_prime hprime).1 hpd with h1 | h1
-  · exact hp.one_lt.ne' h1
-  · rw [← h1] at h
-    have h2 := Nat.le_of_dvd hp.pos h
-    have h3 := hp.two_le
-    nlinarith
-
 theorem finite_simple_nonab_of_model {G : Type} [Group G] {t : StatedLieTag} {n p f : ℕ}
     (h : StatedClassicalModel G t n p f)
     (ht : (t = .PSp ∧ 2 ≤ n) ∨ (t = .POmegaOdd ∧ 3 ≤ n) ∨ (t = .POmegaPlus ∧ 4 ≤ n) ∨
@@ -103,7 +91,7 @@ theorem finite_simple_nonab_of_model {G : Type} [Group G] {t : StatedLieTag} {n 
   obtain ⟨hfin, -, hsimp⟩ := CFSG.LieType.Simplicity.fam_classical_converse G ⟨t, n, p, f, h⟩
   have := hfin
   have := hsimp
-  refine ⟨hfin, hsimp, exists_noncomm_of_simple_of_sq_dvd h.1.1 ?_⟩
+  refine ⟨hfin, hsimp, exists_noncomm_of_simple_sq_dvd h.1.1 ?_⟩
   exact (pow_dvd_pow p (by norm_num : 2 ≤ 4)).trans (pow_four_dvd_card h ht)
 
 end Orders
@@ -159,7 +147,7 @@ theorem isChevSimple_of_psp {G : Type} [Group G] {r p f : ℕ} (hp2 : p ≠ 2)
   let _ : Fintype K := Fintype.ofFinite K
   rcases (show r = 2 ∨ 3 ≤ r by omega) with rfl | hn3
   · by_cases h3 : p ^ f = 3
-    · obtain ⟨rfl, rfl⟩ := eq_three_one_of_pow_eq_three hp hf h3
+    · obtain ⟨rfl, rfl⟩ := eq_three_of_pow_eq_three hp hf h3
       obtain ⟨q', hv', hq'card, ⟨e⟩⟩ :=
         nonempty_equiv_twistedA_three (statedClassicalModel_PSU_four_two_of_PSp_two_three h)
       exact Or.inr ⟨.lie ⟨.twistedA 3 q', hv'⟩, ⟨hq'card, rfl⟩, ⟨e⟩⟩
@@ -170,7 +158,7 @@ theorem isChevSimple_of_psp {G : Type} [Group G] {r p f : ℕ} (hp2 : p ≠ 2)
         simp only [PrimePower.card_def, true_and, le_refl]
         exact ⟨hq2, h3⟩
       let Fd := ↥(ValidLieTypeIndex.fixedField ⟨.B 2 q, hv⟩)
-      have _ : Finite Fd := CFSG.QuasithinUnique.SQTK.finite_validIndex_fixedField _
+      have _ : Finite Fd := ValidLieTypeIndex.instFiniteSubtypeClosureMemSubfieldFixedField _
       let _ : Fintype Fd := Fintype.ofFinite Fd
       have hcard : Fintype.card K = Fintype.card Fd := by
         rw [← Nat.card_eq_fintype_card, ← Nat.card_eq_fintype_card, hK,
@@ -189,7 +177,7 @@ theorem isChevSimple_of_psp {G : Type} [Group G] {r p f : ℕ} (hp2 : p ≠ 2)
         LieTypeIndex.isDuplicateRepresentative_iff]
       exact ⟨⟨hn3, hp2⟩, not_false⟩
     let Fd := ↥(ValidLieTypeIndex.fixedField ⟨.C r q, hv⟩)
-    have _ : Finite Fd := CFSG.QuasithinUnique.SQTK.finite_validIndex_fixedField _
+    have _ : Finite Fd := ValidLieTypeIndex.instFiniteSubtypeClosureMemSubfieldFixedField _
     let _ : Fintype Fd := Fintype.ofFinite Fd
     have hcard : Fintype.card K = Fintype.card Fd := by
       rw [← Nat.card_eq_fintype_card, ← Nat.card_eq_fintype_card, hK,
@@ -257,7 +245,7 @@ theorem isChevSimple_of_pomegaMinus {G : Type} [Group G] {n p f : ℕ}
   obtain ⟨φ⟩ := nonempty_ringEquiv_validIndex_fixedField ⟨.twistedD n q, hv⟩ K (by
     simp [ValidLieTypeIndex.fieldOrder, q, hK])
   have _ : Finite ↥(ValidLieTypeIndex.fixedField ⟨.twistedD n q, hv⟩) :=
-    CFSG.QuasithinUnique.SQTK.finite_validIndex_fixedField _
+    ValidLieTypeIndex.instFiniteSubtypeClosureMemSubfieldFixedField _
   obtain ⟨e2⟩ := CFSG.Blueprint.EvenSource.nonempty_statedOmegaMinus_equiv (n := n) (by omega)
     (CFSG.ClassicalInvolution.Upgrade.irreducible_map φ hirr) hirr₀
   let e1 := statedProjCongr (glCongr φ)
@@ -283,3 +271,33 @@ theorem statedClassicalModel_of_lieModel {G : Type} [Group G] {t : StatedLieTag}
 end LieModel
 
 end CFSG.HardMathSupport.Dickson.DefCharOuter.Export.Sporth
+
+end
+
+namespace CFSG.LocalAnalysis.GLTheoremA.H196OC
+open CFSG.Open
+open CFSG.Yardstones.Md0ec50421ce4 (IsChevSimple catalogIs onLie isL2 ambiguousChev PSimple PQuot)
+open scoped Pointwise
+
+public theorem isLTwoTwentySeven_of_catalogIs {X : Type} [Group X] (h : catalogIs X (onLie (isL2 27))) :
+    CFSG.HardMathSupport.Solomon.Coordinator.IsLTwoTwentySeven X := by
+  obtain ⟨i, hi, ⟨e⟩⟩ := h
+  cases i with
+  | cyclic p hp => exact False.elim hi
+  | alternating n hn => exact False.elim hi
+  | sporadic name => exact False.elim hi
+  | lie d =>
+    obtain ⟨ℓ, hv⟩ := d
+    have hℓ : isL2 27 ℓ := hi
+    obtain ⟨q, rfl, hq⟩ := KDL227Rows.isL2_elim hℓ
+    obtain ⟨p, f, hpp, hff⟩ := q
+    have hpf : p ^ f = 27 := (TauCeti.PrimePower.card_def _).symm.trans hq
+    obtain ⟨rfl, rfl⟩ := prime_pow_27 hpp hff hpf
+    have : Fact (Nat.Prime 3) := ⟨hpp⟩
+    refine ⟨GaloisField 3 3, inferInstance, inferInstance, ?_, ⟨(e.trans
+      (CFSG.ClassicalModels.linearCatalogCandidateEquivPSL 1 ⟨3, 3, hpp, hff⟩ hv)).trans
+      (CFSG.Assembly.LowTwoRank.projectiveSpecialLinearGroupEquivStatedProj 2 (GaloisField 3 3))⟩⟩
+    rw [GaloisField.card 3 3 (by norm_num)]
+    norm_num
+
+end CFSG.LocalAnalysis.GLTheoremA.H196OC

@@ -5,8 +5,6 @@ public import CFSG.LocalAnalysis.StandardType.GGRecipeFieldExcLangPow
 public import CFSG.HardMathSupport.Lang.E6Descent.FixedE6
 import all CFSG.HardMathSupport.Lang.E6Descent.FixedE6
 public import CFSG.Assembly.QuasithinDefs
-public import CFSG.LieType.Universal.Spin.Roots
-public import CFSG.LieType.Universal.Unitary
 public import CFSG.LocalAnalysis.ComponentClassification.BlockTwoProductAction
 public import CFSG.LocalAnalysis.ComponentClassification.NormalizedProductSylow
 public import CFSG.LocalAnalysis.ComponentClassification.TwoActionFixedInvolution
@@ -87,7 +85,7 @@ theorem mem_ggFixSub_of_mem_map
   obtain ⟨y, -, hyx⟩ := Subgroup.mem_map.1 hx
   rw [mem_ggFixSub]
   apply Subtype.ext
-  rw [coe_entrywiseAdjointAut, units_map_entrywiseHom_eq_baseChangeGL, ← hyx,
+  rw [coe_entrywiseAdjointAut, HardMathSupport.Curtis.NaturalModuleCensus.ExcCross.entrywise_eq_baseChangeGL, ← hyx,
     baseChangeGL_baseChangeGL]
   rw [show σ.toRingHom.comp (fixSubfield σ).subtype = (fixSubfield σ).subtype from
     RingHom.ext fun a => a.2]

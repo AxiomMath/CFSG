@@ -22,15 +22,6 @@ namespace Sec1216
 variable {G : Type} [Group G] [Finite G] {T L V V₁ V₂ : Subgroup G} {n : ℕ}
 
 omit [Finite G] in
-theorem mem_conjugate_iff {g x : G} : x ∈ CFSG.conjugate V g ↔ g * x * g⁻¹ ∈ V := by
-  simp only [CFSG.conjugate, Subgroup.mem_map, MulEquiv.coe_toMonoidHom, MulAut.conj_apply]
-  constructor
-  · rintro ⟨y, hy, rfl⟩
-    simpa [mul_assoc] using hy
-  · intro h
-    exact ⟨g * x * g⁻¹, h, by group⟩
-
-omit [Finite G] in
 theorem conj_mem_conjClosure {m v x : G} (hm : m ∈ Subgroup.normalizer (V : Set G))
     (hx : x ∈ conjClosure V (Subgroup.centralizer ({m * v * m⁻¹} : Set G))) :
     m⁻¹ * x * m ∈ conjClosure V (Subgroup.centralizer ({v} : Set G)) := by
@@ -97,7 +88,7 @@ theorem lem1216_two_of (h1215 : Lem1215) (hyp : Hyp121 G T L V V₁ V₂ n)
   obtain ⟨⟨v, hvV₁, hvg⟩, hv1'⟩ := Subgroup.ne_bot_iff_exists_ne_one.mp hg
   have hv1 : v ≠ 1 := fun h0 => hv1' (Subtype.ext h0)
   have hV₁V : V₁ ≤ V := hyp.sup ▸ le_sup_left
-  have hgv : g * v * g⁻¹ ∈ V := mem_conjugate_iff.mp hvg
+  have hgv : g * v * g⁻¹ ∈ V := ASVolI.ChIJK.burnsideI2BN_mem_conjugate.mp hvg
   obtain ⟨m, hmM, hmv⟩ := (h1215 G T L V V₁ V₂ n hyp).2 v (hV₁V hvV₁) _ hgv hv1 g rfl
   have hmV : m ∈ Subgroup.normalizer (V : Set G) := Sec121Q.normalizer_le_of_hyp121 hyp hmM
   have hc : m⁻¹ * g ∈ Subgroup.centralizer ({v} : Set G) := by
@@ -107,7 +98,7 @@ theorem lem1216_two_of (h1215 : Lem1215) (hyp : Hyp121 G T L V V₁ V₂ n)
       _ = v * (m⁻¹ * g) := by group
   have hVg : ∀ x ∈ CFSG.conjugate V g, x ∈ conjClosure V (Subgroup.centralizer ({v} : Set G)) := by
     intro x hx
-    have h1 : g * x * g⁻¹ ∈ V := mem_conjugate_iff.mp hx
+    have h1 : g * x * g⁻¹ ∈ V := ASVolI.ChIJK.burnsideI2BN_mem_conjugate.mp hx
     have h2 : (m⁻¹ * g) * x * (m⁻¹ * g)⁻¹ ∈ V := by
       have h3 := (Subgroup.mem_normalizer_iff.mp (Subgroup.inv_mem _ hmV) _).mp h1
       have e : (m⁻¹ * g) * x * (m⁻¹ * g)⁻¹ = m⁻¹ * (g * x * g⁻¹) * m⁻¹⁻¹ := by group

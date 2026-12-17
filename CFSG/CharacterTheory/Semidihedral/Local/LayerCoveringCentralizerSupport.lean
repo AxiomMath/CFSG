@@ -1,6 +1,9 @@
 module
 
 public import CFSG.CharacterTheory.Semidihedral.Local.OddCoreQuotientSimpleSupport
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.SetTheory.Cardinal.Finite_2
 
 public section
 
@@ -40,13 +43,6 @@ theorem centralizer_le_idOrInv (P : Subgroup X) :
     Subgroup.centralizer (P : Set X) ≤ idOrInv P := fun c hc => Or.inl fun x hx => by
   rw [← Subgroup.mem_centralizer_iff.mp hc x hx, mul_inv_cancel_right]
 
-theorem mem_centralizer_of_conj_eq {P : Subgroup X} {c : X} (h : ∀ x ∈ P, c * x * c⁻¹ = x) :
-    c ∈ Subgroup.centralizer (P : Set X) := by
-  rw [Subgroup.mem_centralizer_iff]
-  intro x hx
-  calc x * c = c * x * c⁻¹ * c := by rw [h x hx]
-    _ = c * x := by group
-
 theorem conj_mem_idOrInv {P : Subgroup X} {g c : X} (hg : g ∈ Subgroup.normalizer (P : Set X))
     (hc : c ∈ idOrInv P) : g * c * g⁻¹ ∈ idOrInv P := by
   have hconj : ∀ x ∈ P, g⁻¹ * x * g ∈ P := fun x hx => by
@@ -80,7 +76,7 @@ theorem commutator_idOrInv_le (P : Subgroup X) :
   intro a ha b hb
   obtain ⟨ea, hea, ha1, ha2⟩ := exists_exponent_of_mem_idOrInv ha
   obtain ⟨eb, heb, hb1, hb2⟩ := exists_exponent_of_mem_idOrInv hb
-  apply mem_centralizer_of_conj_eq
+  apply mem_centralizer_of_forall
   intro x hx
   have heq : ⁅a, b⁆ * x * ⁅a, b⁆⁻¹ = a * (b * (a⁻¹ * (b⁻¹ * x * b) * a) * b⁻¹) * a⁻¹ := by
     rw [commutatorElement_def]
@@ -151,7 +147,7 @@ theorem kappa_ne_one_of_involution (t : G) (ht : orderOf t = 2) {s : C t} (hs : 
     have h2 : orderOf (tInC t) = 2 := by rw [tInC, Subgroup.orderOf_mk, ht]
     rw [h1, orderOf_one] at h2
     exact absurd h2 (by norm_num)
-  exact hst (eq_of_card_eq_two (card_Z t ht) hz (Subgroup.mem_zpowers _) hs1 htne)
+  exact hst (LieType.Multipliers.L34Upper.eq_of_card_two (card_Z t ht) hz (Subgroup.mem_zpowers _) hs1 htne)
 
 end Package
 

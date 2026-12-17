@@ -59,7 +59,7 @@ theorem sl2Mat_slOf (s : Matrix.SpecialLinearGroup (Fin 2) K) :
 
 theorem slOf_surjective : Function.Surjective (slOf (K := K)) := by
   intro γ
-  let s : Matrix.SpecialLinearGroup (Fin 2) K := ⟨sl2Mat γ, det_of_mem_statedSL γ⟩
+  let s : Matrix.SpecialLinearGroup (Fin 2) K := ⟨sl2Mat γ, A7.det_of_mem_statedSL γ⟩
   refine ⟨s, sl2Mat_injective ?_⟩
   rw [sl2Mat_slOf]
 

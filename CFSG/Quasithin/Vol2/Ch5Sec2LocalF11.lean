@@ -54,8 +54,8 @@ end Hyp5_1_8
 theorem isRankOneListed_oTwoQuot {G : Type} [Group G] {L : Subgroup G} {n : ℕ} (hn : 1 ≤ n)
     (h : LieModel (↥L ⧸ CFSG.pCore 2 ↥L) .PSL 2 2 n) : IsRankOneListed (oTwoQuot ↥L) := by
   have e : (↥L ⧸ CFSG.pCore 2 ↥L) ≃* oTwoQuot ↥L :=
-    QuotientGroup.quotientMulEquivOfEq (CFSG.Quasithin.BlueprintB2.pCore_eq_open_pCore 2 ↥L)
-  exact isRankOneListed_of_lieModel hn (CFSG.LieType.CurtisTits.lieModel_of_mulEquiv e h)
+    QuotientGroup.quotientMulEquivOfEq (GH74.QTGen4.Recog.G23.open_pCore_eq 2 ↥L)
+  exact isRankOneListed_of_lieModel hn (LieModel.of_mulEquiv e h)
 
 theorem stmtF11_5_2_of (h331 : Stmt3_3_1) (hR : L2RankOneSylowFact) (h432 : Stmt4_3_2)
     (h510 : Stmt5_1_10) (h521 : Stmt5_2_1) (hL2 : Stmt5_2_L2) (hLie : Stmt5_2_L2Lie) :
@@ -119,7 +119,7 @@ theorem stmtF11_5_2_of (h331 : Stmt3_3_1) (hR : L2RankOneSylowFact) (h432 : Stmt
     by_contra hne
     have hloc : IsTwoLocal (Subgroup.normalizer (pCoreOf 2 (L ⊔ L₂ ⊔ S) : Set G)) :=
       ⟨_, hne, pCoreOf_isPGroup 2 _, rfl⟩
-    obtain ⟨M', hM', hle⟩ := exists_maxTwoLocal_ge hloc
+    obtain ⟨M', hM', hle⟩ := NQBlock.exists_maxTwoLocal_ge_of_isTwoLocal hloc
     have hG0 : L ⊔ L₂ ⊔ S ≤ M' := (le_normalizer_pCoreOf 2 _).trans hle
     have hM'eq : M' = M := huniq M' hM' (le_sup_left.trans (le_sup_left.trans hG0))
     have hL2M : L₂ ≤ M := hM'eq ▸ (le_sup_right.trans le_sup_left).trans hG0

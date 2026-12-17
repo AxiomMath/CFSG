@@ -2,6 +2,8 @@ module
 
 public import CFSG.Quasithin.EmptyFaithful.S151Statements
 public import CFSG.Quasithin.Background.B2FactorizationBridge
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Cyclic.Subgroup
 
 public section
 
@@ -12,12 +14,6 @@ open CFSG.Open
 namespace X1512
 
 variable {G : Type} [Group G]
-
-theorem le_normalizer_of_forall {F X : Subgroup G} (h : ∀ f ∈ F, ∀ x ∈ X, f * x * f⁻¹ ∈ X) :
-    F ≤ Subgroup.normalizer (X : Set G) := fun g hg =>
-  Subgroup.mem_normalizer_iff.2 fun x => ⟨fun hx => h g hg x hx, fun hx => by
-    have h1 := h g⁻¹ (F.inv_mem hg) _ hx
-    rwa [inv_inv, show g⁻¹ * (g * x * g⁻¹) * g = x by group] at h1⟩
 
 theorem conj_mem_of_normal {L X : Subgroup G} [hN : (L.subgroupOf X).Normal] (hLX : L ≤ X) {x l : G}
     (hx : x ∈ X) (hl : l ∈ L) : x * l * x⁻¹ ∈ L := by
@@ -136,7 +132,7 @@ theorem F₁_le_K : F₁ ≤ K := P.FFK ▸ le_sup_left
 theorem F₂_le_K : F₂ ≤ K := P.FFK ▸ le_sup_right
 
 theorem N_abelian : ∀ a ∈ N, ∀ b ∈ N, a * b = b * a := fun _ ha _ hb =>
-  B2F.isElemAbelian_comm P.elemAbelian (P.step.1.1 ha) (P.step.1.1 hb)
+  LocalAnalysis.RankThreeTheoremC.parity_comm P.elemAbelian (P.step.1.1 ha) (P.step.1.1 hb)
 
 theorem F₂_norm₁ : ∀ f ∈ F₂, ∀ x ∈ X₁, f * x * f⁻¹ ∈ X₁ := fun f hf x hx => by
   have e : f * x * f⁻¹ = (f * x * f⁻¹ * x⁻¹) * x := by group
@@ -151,13 +147,13 @@ theorem F₁_norm₂ : ∀ f ∈ F₁, ∀ x ∈ X₂, f * x * f⁻¹ ∈ X₂ :
 theorem K_norm₁ : ∀ b ∈ K, ∀ x ∈ X₁, b * x * b⁻¹ ∈ X₁ := by
   have : K ≤ Subgroup.normalizer (X₁ : Set G) := by
     rw [← P.FFK]
-    exact sup_le (le_normalizer_of_forall P.F₁_norm) (le_normalizer_of_forall P.F₂_norm₁)
+    exact sup_le (CFSG.le_normalizer_of_conj P.F₁_norm) (CFSG.le_normalizer_of_conj P.F₂_norm₁)
   exact fun b hb x hx => (Subgroup.mem_normalizer_iff.mp (this hb) x).mp hx
 
 theorem K_norm₂ : ∀ b ∈ K, ∀ x ∈ X₂, b * x * b⁻¹ ∈ X₂ := by
   have : K ≤ Subgroup.normalizer (X₂ : Set G) := by
     rw [← P.FFK]
-    exact sup_le (le_normalizer_of_forall P.F₁_norm₂) (le_normalizer_of_forall P.F₂_norm)
+    exact sup_le (CFSG.le_normalizer_of_conj P.F₁_norm₂) (CFSG.le_normalizer_of_conj P.F₂_norm)
   exact fun b hb x hx => (Subgroup.mem_normalizer_iff.mp (this hb) x).mp hx
 
 theorem K_norm_L : ∀ b ∈ K, ∀ l ∈ L, b * l * b⁻¹ ∈ L := fun b hb l hl =>

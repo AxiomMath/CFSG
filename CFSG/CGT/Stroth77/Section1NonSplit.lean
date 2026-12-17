@@ -18,25 +18,6 @@ open CFSG.RankThree.PartTwo CFSG.HardMathSupport.Cooperstein.Coordinator
 
 attribute [local instance] trSAspCommGroup
 
-theorem pResidual_two_eq_top_stroth15 {G : Type*} [Group G] [Finite G] (hG : IsSimpleGroup G)
-    (hnab : ∃ a b : G, a * b ≠ b * a) : CFSG.Quasithin.pResidual 2 G = ⊤ := by
-  refine eq_top_iff.2 (le_iInf fun N => le_iInf fun hN => le_iInf fun hp => ?_)
-  rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal N with h | h
-  · exfalso
-    have h2 : IsPGroup 2 G := fun x => by
-      obtain ⟨k, hk⟩ := hp x
-      rw [h, mem_bot] at hk
-      exact ⟨k, hk⟩
-    have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-    have hc : Nontrivial (center G) := h2.center_nontrivial
-    rcases (inferInstance : (center G).Normal).eq_bot_or_eq_top with hz | hz
-    · rw [hz] at hc
-      obtain ⟨x, y, hxy⟩ := hc
-      exact hxy (Subsingleton.elim x y)
-    · obtain ⟨a, b, hab⟩ := hnab
-      exact hab (mem_center_iff.mp (hz ▸ mem_top a : a ∈ center G) b).symm
-  · rw [h]
-
 theorem spPhi_sixteen : spPhi 16 = spW := by decide
 
 theorem stroth15_of_stroth10
@@ -50,7 +31,7 @@ theorem stroth15_of_stroth10
     {K : Subgroup (↥N ⧸ CFSG.oddCore ↥N)} (h1 : θ.ker ⊓ K = ⊥) (h2 : θ.ker ⊔ K = ⊤) : False := by
   classical
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have hOodd : Odd (Nat.card (CFSG.oddCore ↥N)) := odd_natCard_oddCore_stroth ↥N
+  have hOodd : Odd (Nat.card (CFSG.oddCore ↥N)) := ClassicalInvolution.QuaternionStructure.odd_natCard_oddCore ↥N
   obtain ⟨e, -, he2⟩ := exists_mulEquiv_Msp_of_compl θ hθ ψ hψ h1 h2
   obtain ⟨T, hT⟩ := Tsp_isSylow
   obtain ⟨l, hl, hπl, P, hP⟩ := exists_lift_of_sylow e T
@@ -268,7 +249,7 @@ theorem stroth15_of_stroth10
     omega
   have hres := CFSG.Quasithin.thompson_transfer_lemma Q hS1S hindex hw2 hQu
   apply hres
-  rw [pResidual_two_eq_top_stroth15 hG ⟨ιe ι spUV, ιe ι spX, fun h => by
+  rw [EvenSmallLie.OmegaEight.Stage2.pResidual_eq_top_of_simple hG ⟨ιe ι spUV, ιe ι spX, fun h => by
     have := ιe_injective hι (mul_mem spUV_mem_Tsp spX_mem_Tsp) (mul_mem spX_mem_Tsp spUV_mem_Tsp)
       (by rw [ιe_mul spUV_mem_Tsp spX_mem_Tsp, ιe_mul spX_mem_Tsp spUV_mem_Tsp, h])
     exact absurd this (by decide)⟩]

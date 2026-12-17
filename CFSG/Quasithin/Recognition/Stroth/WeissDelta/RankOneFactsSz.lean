@@ -3,6 +3,7 @@ module
 public import CFSG.Quasithin.Recognition.Stroth.WeissDelta.RankOneFacts2
 public import CFSG.Quasithin.Recognition.Stroth.WeissDelta.RankOneLocalSz3
 public import CFSG.StronglyEmbedded.BenderCentre
+import CFSG.Shared.Open.Catalog
 
 public section
 
@@ -267,7 +268,7 @@ theorem rankOneNonabelian_sz {X Ω : Type} [Group X] [Finite X]
       Nat.card (R ⊓ Subgroup.centralizer (R : Set X) : Subgroup X) := by
     rw [inf_eq_left.mpr hle]
   rw [hres.1, hres.2] at hcard
-  have hq1 : 1 < 2 ^ (2 * a + 1) := one_lt_pow' (by norm_num) (by omega)
+  have hq1 : 1 < 2 ^ (2 * a + 1) := one_lt_pow (by norm_num) (by omega)
   have hlt : 2 ^ (2 * a + 1) < (2 ^ (2 * a + 1)) ^ 2 := by
     have := Nat.mul_lt_mul_of_pos_left hq1 (pow_pos (by norm_num : (0 : ℕ) < 2) (2 * a + 1))
     simp [pow_two, mul_comm]

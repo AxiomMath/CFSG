@@ -4,6 +4,8 @@ public import CFSG.Quasithin.Vol2.Ch12Sec1Lem9
 public import CFSG.Quasithin.Vol2.KGFactOut
 public import CFSG.LocalAnalysis.ComponentInitial.SteinbergBXBinaryIndexThreeParabolics
 public import CFSG.ThirdParty.QiuzhenCFSG.Glauberman.Theorem5_1
+import CFSG.Mathlib.Algebra.Pointwise.Stabilizer
+import CFSG.Mathlib.GroupTheory.QuotientGroup.Defs
 
 public section
 
@@ -20,39 +22,10 @@ section Permute
 
 variable {G : Type*} [Group G]
 
-theorem coe_sup_eq_mul {H K : Subgroup G} (h : (H : Set G) * K = K * H) :
-    ((H ⊔ K : Subgroup G) : Set G) = H * K := by
-  let T : Subgroup G :=
-    { carrier := (H : Set G) * K
-      one_mem' := ⟨1, H.one_mem, 1, K.one_mem, one_mul 1⟩
-      mul_mem' := by
-        rintro _ _ ⟨a, ha, b, hb, rfl⟩ ⟨c, hc, d, hd, rfl⟩
-        have hbc : b * c ∈ (K : Set G) * H := ⟨b, hb, c, hc, rfl⟩
-        rw [← h] at hbc
-        obtain ⟨c', hc', b', hb', hcb⟩ := hbc
-        have hcb : c' * b' = b * c := hcb
-        refine ⟨a * c', H.mul_mem ha hc', b' * d, K.mul_mem hb' hd, ?_⟩
-        calc a * c' * (b' * d) = a * (c' * b') * d := by group
-          _ = a * (b * c) * d := by rw [hcb]
-          _ = a * b * (c * d) := by group
-      inv_mem' := by
-        rintro _ ⟨a, ha, b, hb, rfl⟩
-        have hba : b⁻¹ * a⁻¹ ∈ (K : Set G) * H := ⟨b⁻¹, K.inv_mem hb, a⁻¹, H.inv_mem ha, rfl⟩
-        rw [← h] at hba
-        show (a * b)⁻¹ ∈ (H : Set G) * K
-        rw [_root_.mul_inv_rev]
-        exact hba }
-  have hT : H ⊔ K = T := le_antisymm
-    (sup_le (fun x hx => ⟨x, hx, 1, K.one_mem, mul_one x⟩)
-      (fun x hx => ⟨1, H.one_mem, x, hx, one_mul x⟩))
-    (fun x ⟨a, ha, b, hb, hab⟩ => hab ▸ Subgroup.mul_mem_sup ha hb)
-  rw [hT]
-  rfl
-
 theorem card_sup_eq_mul {H K : Subgroup G} (h : (H : Set G) * K = K * H) (hHK : H ⊓ K = ⊥) :
     Nat.card (H ⊔ K : Subgroup G) = Nat.card H * Nat.card K := by
   rw [← Nat.card_prod]
-  have hc := congrArg (fun s : Set G => Nat.card s) (coe_sup_eq_mul h)
+  have hc := congrArg (fun s : Set G => Nat.card s) (coe_sup_eq_mul_of_mul_comm h)
   change Nat.card (H ⊔ K : Subgroup G) = Nat.card ((H : Set G) * K : Set G) at hc
   rw [hc]
   symm
@@ -78,46 +51,6 @@ theorem map_permute {G' : Type*} [Group G'] (f : G →* G') {H K : Subgroup G}
     ((H.map f : Subgroup G') : Set G') * (K.map f : Subgroup G') =
       (K.map f : Subgroup G') * (H.map f : Subgroup G') := by
   rw [Subgroup.coe_map, Subgroup.coe_map, ← Set.image_mul, h, Set.image_mul]
-
-theorem subgroupOf_permute {H K N : Subgroup G} (hHN : H ≤ N) (h : (H : Set G) * K = K * H) :
-    ((H.subgroupOf N : Subgroup N) : Set N) * ((K ⊓ N).subgroupOf N : Subgroup N) =
-      ((K ⊓ N).subgroupOf N : Subgroup N) * (H.subgroupOf N : Subgroup N) := by
-  ext y
-  constructor
-  · rintro ⟨a, ha, b, hb, rfl⟩
-    rw [SetLike.mem_coe, Subgroup.mem_subgroupOf] at ha hb
-    have hab : (a : G) * b ∈ (K : Set G) * H := by
-      rw [← h]
-      exact Set.mul_mem_mul ha (Subgroup.mem_inf.1 hb).1
-    obtain ⟨k, hk, x, hx, hkx⟩ := hab
-    have hkN : k ∈ N := by
-      have e : k = a * b * x⁻¹ := by rw [← hkx]; group
-      rw [e]
-      exact N.mul_mem (N.mul_mem a.2 b.2) (N.inv_mem (hHN hx))
-    refine ⟨⟨k, hkN⟩, ?_, ⟨x, hHN hx⟩, ?_, ?_⟩
-    · rw [SetLike.mem_coe, Subgroup.mem_subgroupOf]
-      exact ⟨hk, hkN⟩
-    · rw [SetLike.mem_coe, Subgroup.mem_subgroupOf]
-      exact hx
-    · apply Subtype.ext
-      simpa using hkx
-  · rintro ⟨b, hb, a, ha, rfl⟩
-    rw [SetLike.mem_coe, Subgroup.mem_subgroupOf] at ha hb
-    have hba : (b : G) * a ∈ (H : Set G) * K := by
-      rw [h]
-      exact Set.mul_mem_mul (Subgroup.mem_inf.1 hb).1 ha
-    obtain ⟨x, hx, k, hk, hxk⟩ := hba
-    have hkN : k ∈ N := by
-      have e : k = x⁻¹ * (b * a) := by rw [← hxk]; group
-      rw [e]
-      exact N.mul_mem (N.inv_mem (hHN hx)) (N.mul_mem b.2 a.2)
-    refine ⟨⟨x, hHN hx⟩, ?_, ⟨k, hkN⟩, ?_, ?_⟩
-    · rw [SetLike.mem_coe, Subgroup.mem_subgroupOf]
-      exact hx
-    · rw [SetLike.mem_coe, Subgroup.mem_subgroupOf]
-      exact ⟨hk, hkN⟩
-    · apply Subtype.ext
-      simpa using hxk
 
 end Permute
 
@@ -158,7 +91,7 @@ theorem eq_bot_of_permute_unitriangular {n p : ℕ} (hn : 1 ≤ n) (hp : p.Prime
         rw [hg]
         exact hr
     have h3 : 3 ∣ (unitriangular n (ZMod 2)).relIndex (X ⊔ unitriangular n (ZMod 2)) := by
-      have e := Subgroup.relIndex_mul_relIndex _ _ _ (unitriangular_le_flagStabilizer _) hM
+      have e := Subgroup.relIndex_mul_relIndex _ _ _ (KG1297.unitriangular_le_flag _) hM
       rw [relIndex_parabolic hj hjn] at e
       exact Dvd.intro _ e
     rw [hidx] at h3

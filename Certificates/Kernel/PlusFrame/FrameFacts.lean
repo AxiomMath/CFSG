@@ -7,6 +7,7 @@ public import CFSG.Certificates.Kernel.BfsPinBaseSound
 public import CFSG.Certificates.Kernel.BfsPinSetSound
 import all Init.Data.Nat.Fold
 import CFSG.Certificates.Kernel.Spor.RawOrbEval
+import CFSG.Init.Prelude
 
 set_option maxRecDepth 400000
 
@@ -37,7 +38,7 @@ theorem permT : ∀ k < PT.ng,
     permOK 60 6 (mask 6) (60 * 6) (PT.G k) (pinvS 60 6 (mask 6) (PT.G k)) = true := by
   intro k hk
   rw [numsF.1] at hk
-  exact AI.1 (and_of (and_of (and_of (and_of kPermF).1).1).1).1 k hk
+  exact AI.1 (CFSG.and_of (CFSG.and_of (CFSG.and_of (CFSG.and_of kPermF).1).1).1).1 k hk
 
 theorem ppT : ∀ i < PT.N, PP 60 6 (PT.T i) := PP_pts PT.ok permT
 
@@ -137,7 +138,7 @@ theorem mapsFrame_eq (x : ℕ) : mapsFrame (unpack 60 6 x) = mapsP x := by
     obtain ⟨j, _, hj⟩ := h1
     rw [anyN_eq, List.any_eq_true]
     refine ⟨j, List.mem_range.2 j.2, ?_⟩
-    rw [fr_eq, fr_eq, unpack_get' (fr_lt _), beq_iff_eq] at hj
+    rw [fr_eq, fr_eq, SporSch.unpack_getT (fr_lt _), beq_iff_eq] at hj
     rw [Nat.beq_eq]
     exact hj
   · intro h i _
@@ -146,7 +147,7 @@ theorem mapsFrame_eq (x : ℕ) : mapsFrame (unpack 60 6 x) = mapsP x := by
     obtain ⟨j, hj, e⟩ := h1
     rw [List.any_eq_true]
     refine ⟨⟨j, List.mem_range.1 hj⟩, List.mem_finRange _, ?_⟩
-    rw [fr_eq, fr_eq, unpack_get' (fr_lt _), beq_iff_eq]
+    rw [fr_eq, fr_eq, SporSch.unpack_getT (fr_lt _), beq_iff_eq]
     rw [Nat.beq_eq] at e
     exact e
 
@@ -156,13 +157,13 @@ theorem matchesPerm_eq (x : ℕ) (σ : Fin 4 → Fin 4) :
   constructor
   · intro h i hi
     have h1 := h ⟨i, hi⟩ (List.mem_finRange _)
-    rw [fr_eq, fr_eq, unpack_get' (fr_lt _), beq_iff_eq] at h1
+    rw [fr_eq, fr_eq, SporSch.unpack_getT (fr_lt _), beq_iff_eq] at h1
     rw [Nat.beq_eq, ofNat_eq hi]
     exact h1
   · intro h i _
     have h1 := h i i.2
     rw [Nat.beq_eq, ofNat_eq i.2] at h1
-    rw [fr_eq, fr_eq, unpack_get' (fr_lt _), beq_iff_eq]
+    rw [fr_eq, fr_eq, SporSch.unpack_getT (fr_lt _), beq_iff_eq]
     exact h1
 
 theorem even_ok : evenCheck (plusEnum ()) = true := by
@@ -189,9 +190,5 @@ theorem alt_ok : alternatingCheck (plusEnum ()) = true := by
   refine ⟨unpack 60 6 (PE.T k), ?_, by rw [matchesPerm_eq]; exact hm⟩
   rw [pinE, pts_toList (fun i => unpack 60 6 (PE.T i))]
   exact List.mem_map_of_mem hk
-
-theorem frame : frameCheck () = true := by
-  simp only [frameCheck, Bool.and_eq_true]
-  exact ⟨⟨⟨⟨⟨⟨⟨⟨t0_ok, sub_ok⟩, mem_ok⟩, prod_ok⟩, card_ok⟩, even_ok⟩, alt_ok⟩, aut⟩, valid_ok⟩
 
 end CertificateChecks.KernelPlusFr

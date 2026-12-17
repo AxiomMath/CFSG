@@ -77,11 +77,4 @@ theorem vecOfMask_rowsXor (R : ℕ → ℕ) (c : ℕ) :
   by_cases h : c.testBit i <;> simp [vecOfMask, h, maskMatrix]
   rfl
 
-theorem eta_congr_testBit {G : Type*} [Group G] (u : ℕ → G) {n a b : ℕ}
-    (h : ∀ j < n, a.testBit j = b.testBit j) : eta u n a = eta u n b := by
-  induction n with
-  | zero => simp [eta]
-  | succ n ih =>
-    rw [eta_succ, eta_succ, ih (fun j hj => h j (by omega)), h n (by omega)]
-
 end CFSG.EvenSporadicStandard.J4Std.DataSplit

@@ -2,6 +2,9 @@ module
 
 public import CFSG.GH74.GLS.IVK.Proofs2.Ivk714A7
 public import CFSG.GH74.GLS.IVK.Proofs2.Ivk714Lin
+import CFSG.Mathlib.GroupTheory.IsSubnormal
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Shared.LocalAnalysis.ComponentClassification.OuterAutomorphisms_4
 
 public section
 
@@ -66,7 +69,7 @@ theorem split_four_case_alt7_false [Finite A] {ℓ e : ℕ} (hℓ : ℓ.Prime) (
     obtain ⟨hexc, -⟩ := hcov
     obtain ⟨hprime, -⟩ := hexc (Or.inr ⟨⟨hdim, hsplit⟩, Or.inr hq3⟩)
     have : Group.IsSolvable (TauCeti.QuadraticMap.orthogonalGroup Q) :=
-      isSolvable_of_prime_dvd_card_eq_or_eq hprime
+      Quasithin.SzG11G94.isSolvable_of_prime_divisors hprime
     have : Group.IsSolvable O :=
       Group.isSolvable_of_isSolvable_injective (f := eO.symm.toMonoidHom) eO.symm.injective
     have : Group.IsSolvable Xh :=
@@ -123,7 +126,7 @@ theorem split_four_case_alt7_false [Finite A] {ℓ e : ℕ} (hℓ : ℓ.Prime) (
         (CFSG.Assembly.IsSubnormal.step le_top ?_ (CFSG.Assembly.IsSubnormal.refl _)),
         (AssemblyBPredicates.isQuasisimple_iff_native M).2 hMq⟩
       exact Subgroup.Normal.subgroupOf inferInstance _
-    have := SymmetricLocal.isComponentOf_map_of_injective f hfi hM
+    have := StandardType.E6ThreeModel.isComponentOf_map_of_injective f hfi hM
     rwa [hfr] at this
   have hc₁ := hcomp _ hq₁ (hsup ▸ le_sup_left) hn₁
   have hc₂ := hcomp _ hq₂ (hsup ▸ le_sup_right) hn₂
@@ -234,12 +237,12 @@ theorem linear_selector_four_false_alt7 {A : Type} [Group A] [Finite A] {W : Sub
 theorem ivk714_psl_four {p f : ℕ} (hp2 : p ≠ 2) :
     Ivk714Empty (fun X _ => LieModel X .PSL 4 p f) := by
   intro K _ _ hs hK z hz h
-  have hmodel := CFSG.GH74.Generic.S45.LQ.stated_of_lieModel_PSL hK
-  have hZ : center K = ⊥ := center_eq_bot_of_simple_of_nonab hs h.nonabelian
+  have hmodel := Generic.BProg.B2.T4.T4OutCore.stated_PSL hK
+  have hZ : center K = ⊥ := center_eq_bot_of_simple' hs h.nonabelian
   obtain ⟨L, hLW, hL, hq, hodd⟩ := h.exists_inner_component hZ
-  have hCW := centralizer_inner_eq_bot_of_center_eq_bot hZ
+  have hCW := Generic.S45.centralizer_inner_bot hZ
   let e : K ≃* ↥(CFSG.ComponentClassification.OuterAutomorphisms.inner K) :=
-    MonoidHom.ofInjective (conj_injective_of_center_eq_bot hZ)
+    MonoidHom.ofInjective (conj_inj_of_center_bot hZ)
   obtain ⟨⟨hr, hf', -, -, -⟩, F, _, _, hF, ⟨e₀⟩⟩ := hmodel
   let φ : ↥(CFSG.ComponentClassification.OuterAutomorphisms.inner K) ≃* projectiveSL 4 F :=
     e.symm.trans (e₀.trans ((projectiveSpecialLinearGroupEquivStatedProj 4 F).symm.trans

@@ -49,21 +49,6 @@ private theorem affTrans_even (t : Fin 8) : affTrans t ∈ alternatingGroup (Fin
   rw [Equiv.Perm.mem_alternatingGroup]
   revert t; decide +kernel
 
-private theorem aff_cls (x y : Fin 8) (h : x.val / 2 = y.val / 2) : y = x ∨ y = partner x := by
-  revert x y; decide
-
-private theorem aff_partner_div (x : Fin 8) : (partner x).val / 2 = x.val / 2 := by
-  revert x; decide
-
-private theorem aff_cls_ne {g : P8} (hg : g ∈ Smu) {x y : Fin 8} (h : x.val / 2 ≠ y.val / 2) :
-    (g x).val / 2 ≠ (g y).val / 2 := by
-  intro e
-  have hg' : ∀ x, g (partner x) = partner (g x) := hg
-  rcases aff_cls _ _ e with h1 | h1
-  · exact h (by rw [g.injective h1])
-  · rw [← hg' x] at h1
-    exact h (by rw [g.injective h1, aff_partner_div])
-
 private abbrev affValid (a b c d : Fin 8) : Prop :=
   a.val / 2 ≠ b.val / 2 ∧ a.val / 2 ≠ c.val / 2 ∧ a.val / 2 ≠ d.val / 2 ∧
   b.val / 2 ≠ c.val / 2 ∧ b.val / 2 ≠ d.val / 2 ∧ c.val / 2 ≠ d.val / 2

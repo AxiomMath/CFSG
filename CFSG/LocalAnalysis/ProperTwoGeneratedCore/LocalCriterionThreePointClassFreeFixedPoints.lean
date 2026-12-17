@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.ProperTwoGeneratedCore.LocalCriterionThreePointClassFreeSelection
 public import CFSG.LocalAnalysis.ProperTwoGeneratedCore.LocalCriterionMaximalPrimeClass
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
 
 public noncomputable section
 
@@ -46,7 +47,7 @@ theorem noncentral_pair_subgroup_class_flip_has_no_fixed_point
     rw [hflip]
     exact le_inf (le_inf hMgamma (hMD.trans inf_le_left)) (hMD.trans inf_le_right)
   rw [hid] at hMtriple
-  exact hnoncentral ((commutator_zpowers_eq_bot_iff M t).mpr (hMtriple.trans inf_le_right))
+  exact hnoncentral ((zjr_commutator_zpowers_eq_bot_iff M t).mpr (hMtriple.trans inf_le_right))
 
 theorem normalized_three_point_subgroup_centralizes_class_fixed_point [Finite G]
     {H : Subgroup G} {z : G} (htriple : distinguishedTripleCentralization H z)

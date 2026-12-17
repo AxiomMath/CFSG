@@ -2,6 +2,10 @@ module
 
 public import CFSG.Quasithin.EmptyFaithfulMultiple.Lemma15420Avg
 public import CFSG.Quasithin.EmptyFaithfulMultiple.Lemma15420Comp
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Shared.LocalAnalysis.QuasithinUnique.Defs
+import CFSG.Shared.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -63,8 +67,8 @@ variable {s : Setting15419 G T} {I₀ : Subgroup G}
 
 theorem R_le_TI (hyp : MultipleCentralizerHypothesis G T) (h12 : Stmt15412 G T)
     (c : Config15420 s I₀) : pCoreOf 2 (s.X ⊔ T ⊓ I₀) ≤ T ⊓ I₀ :=
-  L15420.pCoreOf_le_of_isSylowTwoOf
-    (L15420.isSylowTwoOf_of_le_of_le c.sylow le_sup_right (sup_le (c.le_X hyp h12) inf_le_right))
+  pCoreOf_le_of_isSylowTwoOf
+    (H13.F431.D4q.Out.isSylowTwoOf_of_le_of_le c.sylow le_sup_right (sup_le (c.le_X hyp h12) inf_le_right))
 
 theorem R_ne_bot (hyp : MultipleCentralizerHypothesis G T) (c : Config15420 s I₀) :
     pCoreOf 2 (s.X ⊔ T ⊓ I₀) ≠ ⊥ := by
@@ -112,7 +116,7 @@ theorem inf_le_R (hyp : MultipleCentralizerHypothesis G T) (h12 : Stmt15412 G T)
       refine ⟨hXD x hx d, fun h => ?_⟩
       have := hXD x⁻¹ (s.X.inv_mem hx) _ h
       simpa [mul_assoc] using this
-    · exact L15420.mem_normalizer_inf (Subgroup.le_normalizer ht)
+    · exact CFSG.mem_normalizer_inf_of_mem (Subgroup.le_normalizer ht)
         (L15420.normalizer_le_normalizer_quotCent s.X (hTX ht))
   exact CFSG.LieType.BorelTits.le_pCoreOf_of_le_normalizer 2 (inf_le_left.trans le_sup_right) hND
     ((hyp.sylow.1.to_le (inf_le_left.trans inf_le_left)))
@@ -133,8 +137,8 @@ theorem hypC23 (hyp : MultipleCentralizerHypothesis G T) (h12 : Stmt15412 G T)
     refine le_antisymm (CFSG.LieType.BorelTits.le_pCoreOf_of_le_normalizer 2
       (le_inf hRI Subgroup.le_normalizer) inf_le_right hR2) ?_
     have hTIN : T ⊓ I₀ ≤ N := le_inf inf_le_right (inf_le_left.trans hTR)
-    have hsyl : IsSylowTwoOf (T ⊓ I₀) N := L15420.isSylowTwoOf_of_le_of_le c.sylow hTIN inf_le_left
-    have hQT : pCoreOf 2 N ≤ T ⊓ I₀ := L15420.pCoreOf_le_of_isSylowTwoOf hsyl
+    have hsyl : IsSylowTwoOf (T ⊓ I₀) N := H13.F431.D4q.Out.isSylowTwoOf_of_le_of_le c.sylow hTIN inf_le_left
+    have hQT : pCoreOf 2 N ≤ T ⊓ I₀ := pCoreOf_le_of_isSylowTwoOf hsyl
     have hXN : s.X ⊔ T ⊓ I₀ ≤ N :=
       le_inf hXI (sup_le Config15420.X_le_normalizer_R (inf_le_left.trans hTR))
     exact CFSG.LieType.BorelTits.le_pCoreOf_of_le_normalizer 2 (hQT.trans le_sup_right)
@@ -147,7 +151,7 @@ theorem hypC23 (hyp : MultipleCentralizerHypothesis G T) (h12 : Stmt15412 G T)
     set M := I₀ ⊓ s.M₁ with hMdef
     set N := conjClosure R M with hNdef
     have hTIM : T ⊓ I₀ ≤ M := le_inf inf_le_right (inf_le_left.trans s.inM₁.2)
-    have hsylM : IsSylowTwoOf (T ⊓ I₀) M := L15420.isSylowTwoOf_of_le_of_le c.sylow hTIM inf_le_left
+    have hsylM : IsSylowTwoOf (T ⊓ I₀) M := H13.F431.D4q.Out.isSylowTwoOf_of_le_of_le c.sylow hTIM inf_le_left
     have hRM : R ≤ M := hRTI.trans hTIM
     have hNM : N ≤ M := conjClosure_le fun h hh r hr =>
       M.mul_mem (M.mul_mem hh (hRM hr)) (M.inv_mem hh)
@@ -209,15 +213,15 @@ theorem isSylowTwoOf_sup (hyp : MultipleCentralizerHypothesis G T) (h12 : Stmt15
   set R := pCoreOf 2 (s.X ⊔ T ⊓ I₀) with hRdef
   set TK := T ⊓ I₀ ⊓ K with hTKdef
   have hTK : IsSylowTwoOf TK K :=
-    A312.isSylowTwoOf_inf_of_subnormal (subnormal_of_mem_cComp hC.mem) c.sylow
+    L246C127.isSylowTwoOf_inf_of_isSubnormal' (subnormal_of_mem_cComp hC.mem) c.sylow
   have hRTI : R ≤ T ⊓ I₀ := c.R_le_TI hyp h12
   have hR2 : IsPGroup 2 R := CFSG.LieType.BorelTits.pCoreOf_isPGroup 2 _
   have hRN : R ≤ Subgroup.normalizer (TK : Set G) := fun r hr =>
-    L15420.mem_normalizer_inf (Subgroup.le_normalizer (hRTI hr)) (hRK hr)
+    CFSG.mem_normalizer_inf_of_mem (Subgroup.le_normalizer (hRTI hr)) (hRK hr)
   have hS2 : IsPGroup 2 ↥(TK ⊔ R) := IsPGroup.to_sup_of_normal_left' hTK.2.1 hR2 hRN
   have hSN : TK ⊔ R ≤ Subgroup.normalizer (K : Set G) :=
     sup_le (hTK.1.trans Subgroup.le_normalizer) hRK
-  have hrel := L15420.relIndex_inf_eq hSN
+  have hrel := B6.relIndex_inf_eq_relIndex_sup hSN
   have hinf : (TK ⊔ R) ⊓ K = TK := inf_eq_of_isSylowTwoOf_of_le hTK hS2 le_sup_left
   have hsup : TK ⊔ R ⊔ K = K ⊔ R :=
     le_antisymm (sup_le (sup_le (hTK.1.trans le_sup_left) le_sup_right) le_sup_left)
@@ -233,17 +237,8 @@ theorem pCoreOf_le_T (hyp : MultipleCentralizerHypothesis G T) (h12 : Stmt15412 
     (c : Config15420 s I₀) (hC : Comp15420 s I₀ K y)
     (hRK : pCoreOf 2 (s.X ⊔ T ⊓ I₀) ≤ Subgroup.normalizer (K : Set G)) :
     pCoreOf 2 (K ⊔ pCoreOf 2 (s.X ⊔ T ⊓ I₀)) ≤ T :=
-  (L15420.pCoreOf_le_of_isSylowTwoOf (hC.isSylowTwoOf_sup hyp h12 c hRK)).trans
+  (pCoreOf_le_of_isSylowTwoOf (hC.isSylowTwoOf_sup hyp h12 c hRK)).trans
     (sup_le (inf_le_left.trans inf_le_left) ((c.R_le_TI hyp h12).trans inf_le_left))
-
-theorem pCoreOf_le_pCoreOf_sup {R : Subgroup G} (hRK : R ≤ Subgroup.normalizer (K : Set G)) :
-    pCoreOf 2 K ≤ pCoreOf 2 (K ⊔ R) := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  exact CFSG.LieType.BorelTits.le_pCoreOf_of_le_normalizer 2
-    ((CFSG.LieType.BorelTits.pCoreOf_le 2 K).trans le_sup_left)
-    (sup_le (CFSG.LieType.BorelTits.le_normalizer_pCoreOf 2 K)
-      (hRK.trans (CFSG.LieType.BorelTits.normalizer_le_normalizer_pCoreOf 2 K)))
-    (CFSG.LieType.BorelTits.pCoreOf_isPGroup 2 K)
 
 theorem false_of_fix (h8 : Stmt1548 G T) (hyp : MultipleCentralizerHypothesis G T)
     (c : Config15420 s I₀) (hC : Comp15420 s I₀ K y) {V : Subgroup G} (hV : IsElemAbelian 2 V)
@@ -253,19 +248,19 @@ theorem false_of_fix (h8 : Stmt1548 G T) (hyp : MultipleCentralizerHypothesis G 
       k₀ * w * k₀⁻¹ * w⁻¹ ∈ Subgroup.centralizer (K : Set G)) : False := by
   set U := ⁅V, K⁆ with hUdef
   have hTK : IsSylowTwoOf (T ⊓ I₀ ⊓ K) K :=
-    A312.isSylowTwoOf_inf_of_subnormal (subnormal_of_mem_cComp hC.mem) c.sylow
-  have hUV : U ≤ V := commutator_le_of_le_normalizer hKV
+    L246C127.isSylowTwoOf_inf_of_isSubnormal' (subnormal_of_mem_cComp hC.mem) c.sylow
+  have hUV : U ≤ V := comm_le_of_le_normalizer hKV
   have hVc : ∀ a ∈ V, ∀ b ∈ V, a * b = b * a := fun a ha b hb =>
     congrArg Subtype.val (hV.1.is_comm.comm ⟨a, ha⟩ ⟨b, hb⟩)
   have hV2 : ∀ v ∈ V, v * v = 1 := fun v hv => by rw [← sq]; exact hV.2 v hv
   have hKU : K ≤ Subgroup.normalizer (U : Set G) := fun k hk =>
-    A4.mem_normalizer_commutator (hKV hk) (Subgroup.le_normalizer hk)
+    mem_normalizer_commutator' (hKV hk) (Subgroup.le_normalizer hk)
   obtain ⟨a, m, hm, hN⟩ := Nat.exists_eq_two_pow_mul_odd (orderOf_pos k₀).ne'
   set k := k₀ ^ 2 ^ a with hkdef
   have hkK : k ∈ K := K.pow_mem hk₀K _
   have hkZ : ∀ z ∈ quasithinOmegaOneCenter T, z * k = k * z := by
     intro z hz
-    have hzT := L15420.omegaOneCenter_le_center T hz
+    have hzT := B2F.omegaOneCenter_le_inf_centralizer T hz
     have hzTK : ∀ t ∈ T ⊓ I₀ ⊓ K, t * z = z * t := fun t ht =>
       Subgroup.mem_centralizer_iff.mp hzT.2 t ht.1.1
     have hδ : ∀ k' ∈ K, k' * z * k'⁻¹ * z⁻¹ ∈ U := by

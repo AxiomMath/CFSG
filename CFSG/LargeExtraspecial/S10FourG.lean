@@ -3,6 +3,7 @@ module
 public import CFSG.LargeExtraspecial.S10FourF
 public import CFSG.LargeExtraspecial.S10FlagB
 public import CFSG.LargeExtraspecial.S10FourE
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -86,7 +87,7 @@ theorem StronglyClosedL.fix_Vt_of_conj (hSC : StronglyClosedL S g t) (hCE : Cent
     have h3 := F.qf_add' (orbV X.haQ X.ht hk₁) d
     rw [← hsum, hQ2, hQ1, hQd, zero_add] at h3
     have hβd : beta X.H X.C X.ht X.ht1 X.hVQ (orbV X.haQ X.ht hk₁) d = 1 := by
-      rcases CFSG.RankThree.Literature.FSmith.zmod2_cases
+      rcases zmod2_cases
         (beta X.H X.C X.ht X.ht1 X.hVQ (orbV X.haQ X.ht hk₁) d) with h | h
       · rw [h] at h3
         exact absurd h3 (by decide)

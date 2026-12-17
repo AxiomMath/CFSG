@@ -27,7 +27,7 @@ theorem false_of_held_pump
     (hpair : Sol78.IsSolomonPair t J 11) (θ : ↥J ⧸ pPrimeCore 2 ↥J ≃* alternatingGroup (Fin 11))
     {c e₀ : X} (he₀ : e₀ ∈ J) (hc : orderOf c = 2) (htc : t * c = c * t)
     (hcN : c ∈ normalizer (J : Set X)) (hce : c * e₀⁻¹ ∈ UnbalancedLayer.coreActionKernel J)
-    (hs4 : (coreImage θ he₀).support.card = 4) {Jc M : Subgroup X}
+    (hs4 : (coreImage θ he₀).supportFinset.card = 4) {Jc M : Subgroup X}
     (hJcJ : Jc ≤ J ⊓ centralizer ({c} : Set X))
     (hJcpc : IsPComponent 2
       (Jc.subgroupOf (centralizer ({t} : Set X) ⊓ centralizer ({c} : Set X))))
@@ -77,14 +77,14 @@ theorem false_of_held_pump
     rw [hstdef, ← map_mul]
     have h1 : (⟨t, htN⟩ : normalizer (M : Set X)) * ⟨t, htN⟩ = 1 := Subtype.ext ht2
     rw [h1, map_one]
-  have hD7 : Nat.card ((coreImage θ he₀).supportᶜ : Finset (Fin 11)) = 7 := by
+  have hD7 : Nat.card ((coreImage θ he₀).supportFinsetᶜ : Finset (Fin 11)) = 7 := by
     rw [Nat.card_eq_fintype_card, Fintype.card_coe, Finset.card_compl, Fintype.card_fin, hs4]
-  have : Nontrivial ((coreImage θ he₀).supportᶜ : Finset (Fin 11)) := by
+  have : Nontrivial ((coreImage θ he₀).supportFinsetᶜ : Finset (Fin 11)) := by
     rw [← Finite.one_lt_card_iff_nontrivial, hD7]
     norm_num
-  have : IsSimpleGroup (alternatingGroup ((coreImage θ he₀).supportᶜ : Finset (Fin 11))) :=
+  have : IsSimpleGroup (alternatingGroup ((coreImage θ he₀).supportFinsetᶜ : Finset (Fin 11))) :=
     alternatingGroup.isSimpleGroup (by rw [hD7]; norm_num)
-  have hA7 : Nat.card (alternatingGroup ((coreImage θ he₀).supportᶜ : Finset (Fin 11))) =
+  have hA7 : Nat.card (alternatingGroup ((coreImage θ he₀).supportFinsetᶜ : Finset (Fin 11))) =
       2520 := by
     rw [nat_card_alternatingGroup, hD7]
     rfl
@@ -105,7 +105,7 @@ theorem false_of_held_pump
   have hJcsub : ⁅Jc.subgroupOf M, Jc.subgroupOf M⁆ = Jc.subgroupOf M := by
     apply Subgroup.map_injective M.subtype_injective
     rw [Subgroup.map_commutator, Subgroup.map_subgroupOf_eq_of_le hJcM,
-      UnbalancedCorr.commutator_eq_of_isPComponent hJcC hJcpc]
+      GH74.GLS.Stage2.Final.Thm6.L2011.perfect_of_pCompIn hJcC hJcpc]
   have hJtp : ⁅Jt, Jt⁆ = Jt := by rw [hJtdef, ← map_commutator, hJcsub]
   have hJtdvd : Nat.card (↥Jc ⧸ pPrimeCore 2 ↥Jc) ∣ Nat.card Jt := by
     rw [hJtdef, hπdef, L32.card_map_mk_eq_index]

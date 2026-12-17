@@ -565,18 +565,6 @@ private lemma k329lu_noncomm {K : Type} [Field K] (h : UnitaryFieldData 2 3 K) {
   field_simp at e01 e20
   linear_combination ((a : K) ^ 2) * e20 - e01
 
-private lemma k329lu_centralizer_map {X Y : Type} [Group X] [Group Y] (e : X ≃* Y) (z : X) :
-    Subgroup.centralizer ({e z} : Set Y) =
-      (Subgroup.centralizer ({z} : Set X)).map e.toMonoidHom := by
-  apply le_antisymm
-  · intro y hy
-    refine Subgroup.mem_map.mpr ⟨e.symm y, ?_, e.apply_symm_apply y⟩
-    rw [Subgroup.mem_centralizer_singleton_iff] at hy ⊢
-    apply e.injective
-    rw [map_mul, map_mul, e.apply_symm_apply]
-    exact hy
-  · simpa using Subgroup.map_centralizer_le_centralizer_image ({z} : Set X) e.toMonoidHom
-
 private lemma k329lu_transport {X Y : Type} [Group X] [Group Y] (e : X ≃* Y) {y : Y}
     (h3 : orderOf y = 3) (hC : Nat.card (Subgroup.centralizer ({y} : Set Y)) = 81)
     (hnc : ∃ a ∈ Subgroup.centralizer ({y} : Set Y), ∃ b ∈ Subgroup.centralizer ({y} : Set Y),
@@ -585,7 +573,7 @@ private lemma k329lu_transport {X Y : Type} [Group X] [Group Y] (e : X ≃* Y) {
       ∃ a ∈ Subgroup.centralizer ({x} : Set X), ∃ b ∈ Subgroup.centralizer ({x} : Set X),
         a * b ≠ b * a := by
   have hy : e (e.symm y) = y := e.apply_symm_apply y
-  have hcent := k329lu_centralizer_map e (e.symm y)
+  have hcent := centralizer_map e (e.symm y)
   rw [hy] at hcent
   refine ⟨e.symm y, ?_, ?_, ?_⟩
   · rw [MulEquiv.orderOf_eq]
@@ -626,7 +614,7 @@ private lemma k329lu_finish {G : Type} [Group G] [Finite G] (hG : Nat.card G = 5
   · rw [hQ]
     exact Subgroup.mem_map_of_mem _ (Subgroup.mem_centralizer_singleton_iff.2 rfl)
   · exact (orderOf_injective (MulAut.conj g).toMonoidHom (MulAut.conj g).injective u₀).trans h3
-  · rw [k329lu_centralizer_map (MulAut.conj g) u₀, hQ]
+  · rw [centralizer_map (MulAut.conj g) u₀, hQ]
   · obtain ⟨a, ha, b, hb, hab⟩ := hnc
     refine ⟨MulAut.conj g a, ?_, MulAut.conj g b, ?_, fun hab' => hab ?_⟩
     · rw [hQ]

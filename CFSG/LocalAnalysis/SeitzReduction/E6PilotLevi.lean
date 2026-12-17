@@ -48,13 +48,9 @@ theorem mem_a5Levi_iff {g : adjointGroup .E6 K} :
     g ∈ a5Levi K ↔ (g : ModGL .E6 K) ∈ rootSpan .E6 K a5LeviRoots :=
   mem_subgroupOf
 
-theorem rootSpan_le_adjointGroup_E6 (S : Set (Fin (Tag.rank .E6) → ℤ)) :
-    rootSpan .E6 K S ≤ adjointGroup .E6 K :=
-  iSup₂_le fun α _ => rootSubgroup_le_adjointGroup α
-
 theorem map_subtype_a5Levi :
     (a5Levi K).map (adjointGroup .E6 K).subtype = rootSpan .E6 K a5LeviRoots := by
-  rw [a5Levi, subgroupOf_map_subtype, inf_of_le_left (rootSpan_le_adjointGroup_E6 _)]
+  rw [a5Levi, subgroupOf_map_subtype, inf_of_le_left (RankThree.Lattice.e6RootSpan_le_adjointGroup _)]
 
 theorem pinnedX_mem_rootSpan_a5LeviRoots {γ : Fin (Tag.rank .E6) → ℤ} (hγ : γ ∈ a5LeviRoots)
     (c : K) : pinnedX .E6 K γ c ∈ rootSpan .E6 K a5LeviRoots :=

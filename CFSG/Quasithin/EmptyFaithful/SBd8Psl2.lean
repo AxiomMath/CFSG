@@ -3,6 +3,9 @@ module
 public import CFSG.Quasithin.EmptyFaithful.SBd8Mod
 import CFSG.Quasithin.EmptyFaithful.SBc6Sl2
 import CFSG.Quasithin.EmptyFaithful.SzN2Lin
+import CFSG.Mathlib.Algebra.Ring.Parity
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Mathlib.Order.Hom.PowersetCard
 
 public section
 
@@ -14,17 +17,10 @@ namespace SBd8
 
 namespace Psl2
 
-theorem one_le_of_card_two_pow {F : Type} [Field F] [Finite F] {n : ℕ} (hF : Nat.card F = 2 ^ n) :
-    1 ≤ n := by
-  rcases Nat.eq_zero_or_pos n with rfl | hn
-  · have := Finite.one_lt_card_iff_nontrivial.2 (inferInstance : Nontrivial F)
-    simp [hF] at this
-  · exact hn
-
 theorem isPSL_of_statedSL {n : ℕ} (hn : 2 ≤ n) {F : Type} [Field F] [Finite F]
     (hF : Nat.card F = 2 ^ n) {X : Type} [Group X]
     (e : X ≃* ↥(CFSG.Assembly.LowTwoRank.StatedSL 2 F)) : IsPSL 2 2 n X := by
-  have hchar : CharP F 2 := CFSG.Quasithin.R3c.charP_two_of_natCard_eq_two_pow hF
+  have hchar : CharP F 2 := HardMathSupport.Solomon.Coordinator.YS08.LieQ.charP_two_of_card_two_pow' hF
   have h4 : 4 ≤ 2 ^ n := by
     calc 4 = 2 ^ 2 := by norm_num
       _ ≤ 2 ^ n := Nat.pow_le_pow_right (by norm_num) hn
@@ -75,8 +71,8 @@ theorem even_of_three_dvd_normalizer {F : Type} [Field F] [Finite F] {n : ℕ} (
     (h3 : 3 ∣ Nat.card ↥(Subgroup.normalizer (U : Set X))) : Even n := by
   by_contra hodd
   rw [Nat.not_even_iff_odd] at hodd
-  have hn : 1 ≤ n := one_le_of_card_two_pow hF
-  have hchar : CharP F 2 := CFSG.Quasithin.R3c.charP_two_of_natCard_eq_two_pow hF
+  have hn : 1 ≤ n := one_le_of_card_field hF
+  have hchar : CharP F 2 := HardMathSupport.Solomon.Coordinator.YS08.LieQ.charP_two_of_card_two_pow' hF
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
   obtain ⟨y, hy⟩ := exists_prime_orderOf_dvd_card' (G := ↥(Subgroup.normalizer (U : Set X))) 3 h3
   let φ : SL2 F ≃* X :=
@@ -89,7 +85,7 @@ theorem even_of_three_dvd_normalizer {F : Type} [Field F] [Finite F] {n : ℕ} (
   have hz : orderOf (φ.symm (y : X)) = 3 := by
     rw [MulEquiv.orderOf_eq, Subgroup.orderOf_coe, hy]
   have hzN : φ.symm (y : X) ∈ Subgroup.normalizer (Q : Set (SL2 F)) :=
-    (SBd3T.map_mem_normalizer_iff φ.symm.toMonoidHom φ.symm.injective U y).2 y.2
+    (map_mem_normalizer_iff φ.symm.toMonoidHom φ.symm.injective U y).2 y.2
   have hzT : g⁻¹ * φ.symm (y : X) * g ∈ Tplus F := by
     rw [← normalizer_Uplus]
     have h1 : Subgroup.normalizer (Q : Set (SL2 F)) =
@@ -103,7 +99,7 @@ theorem even_of_three_dvd_normalizer {F : Type} [Field F] [Finite F] {n : ℕ} (
     rw [MulAut.conj_apply, inv_inv] at this
     rw [this, hz]
   exact SzN2.orderOf_ne_three_of_mem_upperTriangular ⟨n, hF⟩
-    (by rw [hF]; exact SzN2.not_three_dvd_two_pow_sub_one hodd) (Tplus_le_upperTriangular hzT) hord
+    (by rw [hF]; exact not_three_dvd_two_pow_sub_one hodd) (Tplus_le_upperTriangular hzT) hord
 
 end Even
 
@@ -114,13 +110,13 @@ variable {X : Type} [Group X] [Finite X] {A : Subgroup (MulAut X)} {U K : Subgro
 theorem famSL2 (d : OvgData X A U K) {F : Type} [Field F] [Finite F] {n : ℕ}
     (hF : Nat.card F = 2 ^ n) (e : X ≃* ↥(CFSG.Assembly.LowTwoRank.StatedSL 2 F)) :
     (∃ m : ℕ, Even m ∧ IsPSL 2 2 m X) ∧ K = Subgroup.normalizer (U : Set X) := by
-  have hn1 : 1 ≤ n := Psl2.one_le_of_card_two_pow hF
+  have hn1 : 1 ≤ n := one_le_of_card_field hF
   have hn2 : 2 ≤ n := by
     by_contra h
     obtain rfl : n = 1 := by omega
     apply SBc3.false_of_card_dvd_six d.quasi
     have hX : Nat.card X = 6 := by
-      rw [Nat.card_congr e.toEquiv, R3c.card_statedSL_two_pow hF]
+      rw [Nat.card_congr e.toEquiv, SmithD321.card_statedSL_two hF]
       norm_num
     rw [hX]
   have hPSL : IsPSL 2 2 n X := Psl2.isPSL_of_statedSL hn2 hF e

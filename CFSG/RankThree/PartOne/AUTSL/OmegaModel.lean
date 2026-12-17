@@ -2,6 +2,7 @@ module
 
 public import CFSG.RankThree.PartOne.KC.OrthogonalAutSemilinearTags
 public import CFSG.RankThree.PartOne.AUTSL.Transport
+import CFSG.Mathlib.Algebra.Group.End
 
 public section
 
@@ -26,18 +27,6 @@ theorem matrixDerived_eq_statedOmega {d : ℕ} (Q : QuadraticForm K (Fin d → K
   change ⁅Subgroup.comap (toLinEquiv (Fin d) K).toMonoidHom _,
     Subgroup.comap (toLinEquiv (Fin d) K).toMonoidHom _⁆ = _
   rw [key, key, Subgroup.map_commutator]
-
-theorem exists_ne_zero_of_polar_nondegenerate {d : ℕ} (hd : 0 < d) (Q : QuadraticForm K (Fin d → K))
-    (hnd : (QuadraticMap.polarBilin Q).Nondegenerate) : ∃ v, Q v ≠ 0 := by
-  by_contra hall
-  push Not at hall
-  have h1 : ∀ v w, QuadraticMap.polar Q v w = 0 := fun v w => by
-    simp only [QuadraticMap.polar, hall, sub_self]
-  have h2 : (Pi.single ⟨0, hd⟩ 1 : Fin d → K) = 0 := by
-    refine hnd.1 _ fun w => ?_
-    rw [QuadraticMap.polarBilin_apply_apply, h1]
-  have := congrFun h2 ⟨0, hd⟩
-  simp at this
 
 variable [Finite K] [CharP K 2]
 
@@ -100,7 +89,7 @@ theorem exists_matrix_form_omega (b c : K) (hirr : ∀ s : K, s ^ 2 + b * s + c 
   have h14 : (1 : ℕ) ≤ 4 := by norm_num
   have hreg := regular_coordinateQuadMinus 4 K b c (le_refl 4) hirr
   have hQ : ∃ v, coordinateQuadMinus 4 K h14 b c v ≠ 0 :=
-    exists_ne_zero_of_polar_nondegenerate (by norm_num) _ hreg.1
+    cM1_exists_Q_ne_zero (by norm_num) _ hreg.1
   have htop := CFSG.RankThree.PartOne.KCOrthogonalAut.matrixProjectiveImage_eq_top_minus K 4
     (le_refl 4) b c hirr
   let Φ := derivedProjEquiv (coordinateQuadMinus 4 K h14 b c) hQ
@@ -110,7 +99,7 @@ theorem exists_matrix_form_omega (b c : K) (hirr : ∀ s : K, s ^ 2 + b * s + c 
   obtain ⟨g, hg⟩ := (mem_matrixProjectiveImage_iff _ _).1 hmem
   refine ⟨g.val.left, g.val.right, fun A => ?_⟩
   have h1 : Φ (α A) = Φ (matrixDerivedConjugation (coordinateQuadMinus 4 K h14 b c) g A) := by
-    have h2 : MulAut.congr Φ α (Φ A) = Φ (α A) := congr_apply_apply' Φ α A
+    have h2 : MulAut.congr Φ α (Φ A) = Φ (α A) := mulAut_congr_apply_apply Φ α A
     rw [← h2, ← hg]
     show matrixProjectiveConjugation _ g (matrixProjectiveProjection _ A) =
       matrixProjectiveProjection _ _

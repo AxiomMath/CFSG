@@ -1,10 +1,10 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentClassification.RankTwoClassical222ExcO8E
-public import CFSG.LocalAnalysis.ComponentClassification.RankTwoClassical222ExcO8ECert
 public import CFSG.LieType.Steinberg.CentralExt.GriessNativeModels
 public import CFSG.LocalAnalysis.ComponentClassification.Sol76Hq4Row
 public import CFSG.RankThree.PartTwo.Sec4.Census.Item44TwoCoverModels
+import Certificates.Kernel.LocalComp.ExcO8E.Facts
 
 public section
 
@@ -16,8 +16,8 @@ open CFSG.Sporadic.Schreier CFSG.EvenSmallLie.OmegaEight CFSG.EvenSmallLie.Omega
 open CFSG.EvenSmallLie.OmegaEight.Cover
 
 theorem censusChecks_e480 : CensusChecks :=
-  ⟨census_arr_check, census_chain_check, census_cover_check, census_fusion_check,
-    census_deriv_check⟩
+  ⟨CertificateChecks.KernelLC.ExcO8E.arr_check, CertificateChecks.KernelLC.ExcO8E.chain_check, CertificateChecks.KernelLC.ExcO8E.cover_check, CertificateChecks.KernelLC.ExcO8E.fusion_check,
+    CertificateChecks.KernelLC.ExcO8E.deriv_check⟩
 
 section Model
 
@@ -58,15 +58,6 @@ theorem pow_ten_dvd_card_inf_centralizer_e480 (hC : CensusChecks) {y : Equiv.Per
     Subgroup.card_map_of_injective (MulAut.conj g⁻¹).injective
   exact (hc ▸ hScard).trans (Subgroup.card_dvd_of_le hle)
 
-theorem exists_zElt_of_mem_ker {w : eFib} (hw : w ∈ qE.ker) : ∃ a b : Bool, w = zElt a b := by
-  obtain ⟨h1, h2⟩ := mem_ker_qE.1 hw
-  refine ⟨decide ((w : wPlus × wPlus).1 = zPlus), decide ((w : wPlus × wPlus).2 = zPlus), ?_⟩
-  have hz : zPlus ≠ 1 := zPlus_ne_one
-  apply Subtype.ext
-  refine Prod.ext ?_ ?_
-  · rcases h1 with h | h <;> simp [zElt, h, hz.symm]
-  · rcases h2 with h | h <;> simp [zElt, h, hz.symm]
-
 theorem centralFour_O82
     {Q : Type} [Group Q] [Finite Q] (hQ : IsQuasisimple Q)
     (hL : LieModel (Q ⧸ center Q) .POmegaPlus 4 2 1) {u v : Q} (hu : orderOf u = 2)
@@ -81,8 +72,8 @@ theorem centralFour_O82
   have hv1 : v ≠ 1 := by rintro rfl; rw [orderOf_one] at hv; omega
   have hC := censusChecks_e480
   have hrow : GriessAll.GriessRow (Q ⧸ center Q) .POmegaPlus 4 2 1 :=
-    GriessClassical.pomegaPlus_four_two_row (GriessNative.models_lieModel_of_classical
-      (GriessNative.classical_of_lieModel hL (by decide)))
+    GriessClassical.pomegaPlus_four_two_row (Quasithin.B69K.OddCovers.lieModel_of_stated
+      (LieModel.statedClassicalModel hL (by decide)))
   have hZ4 : Nat.card (center Q) = 4 := by
     obtain ⟨_, φ, hφ⟩ := exists_hom_range_eq_center hQ hrow
     have hdvd := Subgroup.card_range_dvd φ
@@ -127,7 +118,7 @@ theorem centralFour_O82
     · have hk : w ∈ qE.ker := by
         rw [← hθ]
         exact ⟨θ.symm w, hZ, θ.apply_symm_apply w⟩
-      obtain ⟨a, b, rfl⟩ := exists_zElt_of_mem_ker hk
+      obtain ⟨a, b, rfl⟩ := RankTwoClassical.ExcO8E.eq_zElt_of_mem_ker hk
       cases a <;> cases b
       · apply_fun orderOf at hw
         rw [show zElt false false = 1 from Subtype.ext (by simp [zElt]), map_one, orderOf_one,

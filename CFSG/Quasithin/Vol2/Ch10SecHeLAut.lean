@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.Vol2.Ch5Sec1Thm5114Aut
 public import CFSG.Quasithin.Vol2.Ch3Sec2Lem322Eight
+import CFSG.Shared.Quasithin.H13.StatementsFSU_3
 
 public section
 
@@ -65,13 +66,6 @@ theorem conjClosure_eq {K T : Subgroup G} (hTK : T ≤ Subgroup.normalizer (K : 
   le_antisymm (conjClosure_le fun _t ht z hz =>
     (Subgroup.mem_normalizer_iff.mp (hTK ht) z).mp hz) (le_conjClosure K T)
 
-theorem isSubnormal_sup {K T : Subgroup G} (hTK : T ≤ Subgroup.normalizer (K : Set G)) :
-    IsSubnormal K (K ⊔ T) :=
-  IsSubnormal.step le_sup_left
-    ((Subgroup.normal_subgroupOf_iff_le_normalizer le_sup_left).mpr
-      (sup_le Subgroup.le_normalizer hTK))
-    (IsSubnormal.refl _)
-
 theorem le_normalizer_conjClosure_K {K T W : Subgroup G}
     (hTK : T ≤ Subgroup.normalizer (K : Set G)) (hKW : K ≤ Subgroup.normalizer (W : Set G)) :
     K ≤ Subgroup.normalizer (conjClosure W T : Set G) := by
@@ -94,15 +88,6 @@ theorem le_normalizer_conjClosure_K {K T W : Subgroup G}
   rw [Subgroup.mem_normalizer_iff]
   intro y
   exact ⟨fun hy => key a ha y hy, fun hy => by simpa [mul_assoc] using key a⁻¹ (inv_mem ha) _ hy⟩
-
-theorem not_le_centralizer_of_isIrrPlusIn {X A Y I : Subgroup G} (hI : IsIrrPlusIn X A Y I) :
-    ¬ X ≤ Subgroup.centralizer (I : Set G) := by
-  intro hXC
-  apply hI.2.2.2.2.1.ne
-  refine le_antisymm inf_le_left (le_inf le_rfl fun v hv => ?_)
-  rw [Subgroup.mem_centralizer_iff]
-  intro x hx
-  exact ((Subgroup.mem_centralizer_iff.mp (hXC hx)) v hv).symm
 
 variable [Finite G]
 
@@ -136,9 +121,5 @@ theorem isFFModule_congr {W W' K K' : Subgroup G} (hW : W = W') (hK : K = K')
       IsFFModule (V := ↥W') (Subgroup.normalizer ((autOn K' W' : Set (MulAut ↥W')))) := by
   subst hW hK
   rfl
-
-theorem isFFModule_of_isFFStarOffender {V : Type*} [CommGroup V] {X A : Subgroup (MulAut V)}
-    (hA : IsFFStarOffender X A) : IsFFModule X :=
-  CFSG.Quasithin.IsFFStarOffender.isFFModule hA
 
 end CFSG.Quasithin.Vol2.Ch10.HeL

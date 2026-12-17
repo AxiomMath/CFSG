@@ -139,7 +139,7 @@ theorem commutator_le_img148_deltaZero_of_point (h142 : Concl142S14) {A L : Subg
   have hQle : ⁅W, A⁆ ≤ deltaZero A (lB A) Y := le_deltaZero hQ0 (hcommW.trans hWY)
   calc ⁅V, img148 A Y A⁆ = ⁅img148 A Y W, img148 A Y A⁆ := by rw [hWV]
     _ = img148 A Y ⁅W, A⁆ :=
-      (HJRes2.img148_commutator_eq hWM (le_sup_right : A ≤ Y ⊔ A)).symm
+      (Item148PtRes.img148_commutator hWM (le_sup_right : A ≤ Y ⊔ A)).symm
     _ ≤ img148 A Y (deltaZero A (lB A) Y) := img148_mono hQle
 
 end CFSG.RankThree.PartTwo.Sec14.Ronan148J

@@ -5,6 +5,8 @@ public import CFSG.Quasithin.EmptyFaithful.Gold14610LiftIndex
 public import CFSG.Quasithin.EmptyFaithful.Gold14610LiftMaps
 public import CFSG.Quasithin.H13.L32A53c
 public import CFSG.Quasithin.H13.L32A58a
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
 
 public section
 
@@ -15,35 +17,6 @@ open CFSG.QuasithinUnique.Setup.Family
 open scoped commutatorElement
 
 variable {G : Type} [Group G] [Finite G]
-
-omit [Finite G] in
-theorem isSubnormal_of_open_top {H : Subgroup G} (h : CFSG.Open.IsSubnormal H ⊤) :
-    H.IsSubnormal :=
-  CFSG.Open.IsSubnormal.top_iff.1 h
-
-theorem isQuasisimple_of_isSimpleGroup' {Q : Type*} [Group Q] (hs : IsSimpleGroup Q)
-    (hnc : ∃ x y : Q, x * y ≠ y * x) : CFSG.IsQuasisimple Q := by
-  have hperf : Group.IsPerfect Q := by
-    rcases hs.eq_bot_or_eq_top_of_normal (commutator Q) with h | h
-    · exfalso
-      obtain ⟨x, y, hxy⟩ := hnc
-      apply hxy
-      have : ⁅x, y⁆ ∈ commutator Q := Subgroup.commutator_mem_commutator (Subgroup.mem_top x)
-        (Subgroup.mem_top y)
-      rw [h, Subgroup.mem_bot, commutatorElement_eq_one_iff_mul_comm] at this
-      exact this
-    · exact ⟨h⟩
-  have hc : Subgroup.center Q = ⊥ := by
-    rcases hs.eq_bot_or_eq_top_of_normal (Subgroup.center Q) with h | h
-    · exact h
-    · exfalso
-      obtain ⟨x, y, hxy⟩ := hnc
-      exact hxy ((Subgroup.mem_center_iff.mp (h ▸ Subgroup.mem_top y)) x)
-  have e : Q ⧸ Subgroup.center Q ≃* Q :=
-    (QuotientGroup.quotientMulEquivOfEq hc).trans QuotientGroup.quotientBot
-  refine ⟨hperf, (MulEquiv.isSimpleGroup_congr e).mpr hs, ?_⟩
-  obtain ⟨x, y, hxy⟩ := hnc
-  exact ⟨e.symm x, e.symm y, fun h => hxy (by simpa using congrArg e h)⟩
 
 namespace T53
 
@@ -122,11 +95,11 @@ theorem structure_of_mem_cComp (h4 : Lemma14_7_4_two_three) (hQ : pCoreOf 2 (hY 
   · exfalso
     have h1 : Nat.card ↥S ≤ Nat.card (↥I ⧸ CFSG.pPrimeCore 3 ↥I) :=
       Subgroup.card_le_card_group S
-    rw [Nat.card_congr eS3.toEquiv, gold_card_perm_fin_three,
+    rw [Nat.card_congr eS3.toEquiv, card_perm_three,
       ← Nat.card_congr eK.toEquiv] at h1
     rcases hiso with h5 | h3
     · obtain ⟨e⟩ := h5
-      rw [Nat.card_congr e.toEquiv, G58.card_alt5] at h1
+      rw [Nat.card_congr e.toEquiv, card_alternatingGroup_fin_five] at h1
       norm_num at h1
     · obtain ⟨e⟩ := h3
       rw [G58.card_of_gl32 e] at h1
@@ -136,7 +109,7 @@ theorem structure_of_mem_cComp (h4 : Lemma14_7_4_two_three) (hQ : pCoreOf 2 (hY 
   obtain ⟨hO3, hm3⟩ := F6.pPrimeCore_eq_bot_and_pRank_le hX3
     (MulEquiv.refl (↥I ⧸ CFSG.pPrimeCore 3 ↥I))
   have hSc : CFSG.IsComponent S := by
-    refine ⟨isQuasisimple_of_isSimpleGroup' hsS hncS, ?_⟩
+    refine ⟨S126T2.isQuasisimple_of_simple_nc hsS hncS, ?_⟩
     exact isSubnormal_of_open_top
       (subnormal_of_mem_cComp ((Gold14610.imgMod3_bijOn I hs).mapsTo hK))
   obtain ⟨hSn, hcases, -⟩ := F6.f6_10 hA.toIsGoldschmidtTriple hSc

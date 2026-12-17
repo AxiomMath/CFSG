@@ -2,6 +2,7 @@ module
 
 import CFSG.RankThree.LocalRank.InvariantPrimeComplementOdd
 public import CFSG.RankThree.PartTwo.Setup
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -29,14 +30,8 @@ theorem four_le_pRank_of_mem_partTwoF_diff {A : Subgroup G}
     apply hAE
     have hEA' : E = A := Subgroup.eq_of_le_of_card_ge hEA (by rw [hk, hkeq, hEcard]; norm_num)
     exact hEA' ▸ hEmem
-  exact hk4.trans (le_csSup (CFSG.RankThreeEvenClassification.Helpers.pRank_bddAbove 3
+  exact hk4.trans (le_csSup (PreuniquenessRankFour.Helpers.pRank_bddAbove 3
     Nat.prime_three A) ⟨A, le_rfl, hAab, hk⟩)
-
-omit [Finite G] in
-theorem le_normalizer_map_subtype {H : Subgroup G} (K : Subgroup H) [K.Normal] :
-    H ≤ Subgroup.normalizer ((K.map H.subtype : Subgroup G) : Set G) := by
-  have h := Subgroup.le_normalizer_map (H := K) H.subtype
-  rwa [Subgroup.normalizer_eq_top, Subgroup.map_top, Subgroup.range_subtype] at h
 
 theorem rank3II_6_3_of_localRank_le (h3 : localRank 3 G ≤ 3) {A : Subgroup G}
     (hA : A ∈ partTwoF G \ partTwoE G) {a : G} (ha : a ∈ A) :
@@ -52,7 +47,7 @@ theorem rank3II_6_3_of_localRank_le (h3 : localRank 3 G ≤ 3) {A : Subgroup G}
       (congrArg Subtype.val (hAab.1.is_comm.comm ⟨x, hx⟩ ⟨a, ha⟩))
   have hAX : A ≤ Subgroup.normalizer
       (inSubgroup (CFSG.pPrimeCore 3) (Subgroup.centralizer {a}) : Set G) :=
-    hAC.trans (le_normalizer_map_subtype _)
+    hAC.trans (burnsideA315y_le_normalizer_map _)
   have hX : ¬ 3 ∣ Nat.card (inSubgroup (CFSG.pPrimeCore 3) (Subgroup.centralizer {a})) := by
     rw [inSubgroup, Subgroup.card_map_of_injective (Subgroup.subtype_injective _)]
     exact (Nat.Prime.coprime_iff_not_dvd Nat.prime_three).mp CFSG.pPrimeCore_coprime_card

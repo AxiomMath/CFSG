@@ -3,6 +3,7 @@ module
 public import CFSG.GH74.GLS.IVK.Lifted32.HypFAut
 public import CFSG.GH74.GLS.IVK.Lifted.Strong
 public import CFSG.GH74.GLS.Stage1.Thm4.Core98
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -20,13 +21,6 @@ section Aux
 
 variable {G : Type} [Group G] [Finite G] {z : G} {S K₁ K₂ : Subgroup G}
 
-theorem isSylowOf_map_hom {X Y : Type*} [Group X] [Group Y] [Finite X] {p : ℕ} [Fact p.Prime]
-    {P K : Subgroup X} (h : IsSylowOf p P K) (f : X →* Y) : IsSylowOf p (P.map f) (K.map f) := by
-  obtain ⟨Q, rfl⟩ := h
-  refine ⟨Q.mapSurjective (f.subgroupMap_surjective K), ?_⟩
-  rw [Sylow.coe_mapSurjective, Subgroup.map_map, Subgroup.map_map]
-  rfl
-
 theorem isSylowOf_bar {P D : Subgroup G} (h : IsSylowOf 2 P D) (hD : D ≤ Cz z) :
     IsSylowOf 2 (barOf z P) (barOf z D) := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
@@ -36,7 +30,7 @@ theorem isSylowOf_bar {P D : Subgroup G} (h : IsSylowOf 2 P D) (hD : D ≤ Cz z)
       (B := D.subgroupOf (Cz z))).1 ?_
     rw [Subgroup.map_subgroupOf_eq_of_le hP, Subgroup.map_subgroupOf_eq_of_le hD]
     exact h
-  exact isSylowOf_map_hom h' (toBar z)
+  exact Quasithin.H13.NQBlock.isSylowOf_map' h' (toBar z)
 
 theorem C1_normal (hstd : Std4 G z S K₁ K₂) {x c : G} (hx : x ∈ Cz z)
     (hc : c ∈ Cz z ⊓ normalizer (K₁ : Set G)) : x * c * x⁻¹ ∈ Cz z ⊓ normalizer (K₁ : Set G) := by
@@ -77,11 +71,11 @@ theorem bar_inf_normalizer {X K : Subgroup G} (hKC : K ≤ Cz z)
   ext y
   constructor
   · intro hy
-    obtain ⟨c, ⟨hcX, hcN⟩, rfl⟩ := mem_barOf.1 hy
+    obtain ⟨c, ⟨hcX, hcN⟩, rfl⟩ := Stage1.Thm4.mem_barOf_iff.1 hy
     exact ⟨toBar_mem_barOf hcX, (mem_normalizer_iff_bar hKC hK).1 hcN⟩
   · rintro ⟨hy1, hy2⟩
-    obtain ⟨c, hcX, rfl⟩ := mem_barOf.1 hy1
-    exact mem_barOf.2 ⟨c, ⟨hcX, (mem_normalizer_iff_bar hKC hK).2 hy2⟩, rfl⟩
+    obtain ⟨c, hcX, rfl⟩ := Stage1.Thm4.mem_barOf_iff.1 hy1
+    exact Stage1.Thm4.mem_barOf_iff.2 ⟨c, ⟨hcX, (mem_normalizer_iff_bar hKC hK).2 hy2⟩, rfl⟩
 
 theorem bar_C_inf_normalizer {K : Subgroup G} (hKC : K ≤ Cz z)
     (hK : IsPComponent 2 (K.subgroupOf (Cz z))) :
@@ -91,33 +85,11 @@ theorem bar_C_inf_normalizer {K : Subgroup G} (hKC : K ≤ Cz z)
   obtain ⟨c, rfl⟩ := toBar_surjective (z := z) y
   constructor
   · intro hy
-    obtain ⟨d, ⟨-, hdN⟩, hdc⟩ := mem_barOf.1 hy
+    obtain ⟨d, ⟨-, hdN⟩, hdc⟩ := Stage1.Thm4.mem_barOf_iff.1 hy
     rw [← hdc]
     exact (mem_normalizer_iff_bar hKC hK).1 hdN
   · intro hy
-    exact mem_barOf.2 ⟨c, ⟨c.2, (mem_normalizer_iff_bar hKC hK).2 hy⟩, rfl⟩
-
-theorem normalizer_le_normalizer_centralizer {X : Type*} [Group X] (H : Subgroup X) :
-    normalizer (H : Set X) ≤ normalizer ((centralizer (H : Set X) : Subgroup X) : Set X) := by
-  intro g hg
-  rw [Subgroup.mem_normalizer_iff] at hg ⊢
-  intro x
-  rw [Subgroup.mem_centralizer_iff, Subgroup.mem_centralizer_iff]
-  constructor
-  · intro hx h hh
-    have h1 : g⁻¹ * h * g ∈ H := (hg (g⁻¹ * h * g)).2 (by simpa [mul_assoc] using hh)
-    have h2 := hx _ h1
-    calc h * (g * x * g⁻¹) = g * ((g⁻¹ * h * g) * x) * g⁻¹ := by group
-      _ = g * (x * (g⁻¹ * h * g)) * g⁻¹ := by rw [h2]
-      _ = (g * x * g⁻¹) * h := by group
-  · intro hx h hh
-    have h1 : g * h * g⁻¹ ∈ H := (hg h).1 hh
-    have h2 := hx _ h1
-    have e1 : (g * h * g⁻¹) * (g * x * g⁻¹) = g * (h * x) * g⁻¹ := by group
-    have e2 : (g * x * g⁻¹) * (g * h * g⁻¹) = g * (x * h) * g⁻¹ := by group
-    rw [e1, e2] at h2
-    have := mul_right_cancel h2
-    exact mul_left_cancel this
+    exact Stage1.Thm4.mem_barOf_iff.2 ⟨c, ⟨c.2, (mem_normalizer_iff_bar hKC hK).2 hy⟩, rfl⟩
 
 theorem bar_comm' (hC : Cfg5 G z S K₁ K₂) :
     barOf z K₂ ≤ centralizer ((barOf z K₁ : Subgroup (CentralizerBar z)) : Set (CentralizerBar z)) := by
@@ -181,13 +153,13 @@ theorem sylow_P_aux (hC : Cfg5 G z S K₁ K₂) (h52 : L52 S K₁ K₂) {A B : S
   have hCN : centralizer ((barOf z B : Subgroup (CentralizerBar z)) : Set (CentralizerBar z)) ≤
       normalizer ((barOf z B : Subgroup (CentralizerBar z)) : Set (CentralizerBar z)) :=
     Subgroup.centralizer_le_normalizer _
-  have h2 := hbar.inf_of_le_normalizer hCN (normalizer_le_normalizer_centralizer _)
+  have h2 := hbar.inf_of_le_normalizer hCN (normalizer_le_centralizer_normalizer _)
   rw [inf_assoc, inf_eq_right.2 hCN] at h2
   have e2 : barOf z S ⊓ centralizer ((barOf z B : Subgroup (CentralizerBar z)) : Set (CentralizerBar z)) =
       barOf z S ⊓ barOf z A := by
     apply le_antisymm
     · rintro y ⟨hyS, hyC⟩
-      obtain ⟨c, hcS, rfl⟩ := mem_barOf.1 hyS
+      obtain ⟨c, hcS, rfl⟩ := Stage1.Thm4.mem_barOf_iff.1 hyS
       have hcs := mem_cSec_of_bar_centralizes hBC hBp hyC
       have hcQ : (c : G) ∈ Qof S B := ⟨hcS, hcs⟩
       have hcP : (c : G) ∈ Pof S A := by
@@ -224,7 +196,7 @@ theorem toBar_mem_commutator {a : G} (ha : a ∈ commBar z) (haC : a ∈ Cz z) :
     exact Subgroup.commutator_mem_commutator (Subgroup.mem_top _) (Subgroup.mem_top _)
   have h2 : Oz z ≤ M := by
     intro o ho
-    have hoC : o ∈ Cz z := TwoThin.pPrimeCoreOf_le (Cz z) ho
+    have hoC : o ∈ Cz z := Stage2.Bender.Thm2.L128.pPrimeCoreOf_le (Cz z) ho
     refine ⟨⟨o, hoC⟩, ?_, rfl⟩
     show toBar z ⟨o, hoC⟩ ∈ commutator (CentralizerBar z)
     rw [(toBar_eq_one_iff (c := ⟨o, hoC⟩)).2 ho]
@@ -283,7 +255,7 @@ theorem extr_bar (hC : Cfg5 G z S K₁ K₂) {a : G} (haC : a ∈ Cz z) (haS : a
     obtain ⟨c, rfl⟩ := toBar_surjective (z := z) y
     constructor
     · intro hy
-      obtain ⟨d, ⟨⟨hdC, hdN⟩, hdcent⟩, hdc⟩ := mem_barOf.1 hy
+      obtain ⟨d, ⟨⟨hdC, hdN⟩, hdcent⟩, hdc⟩ := Stage1.Thm4.mem_barOf_iff.1 hy
       refine ⟨?_, ?_⟩
       · rw [← hdc]
         refine Subgroup.mem_centralizer_singleton_iff.2 ?_
@@ -308,21 +280,21 @@ theorem extr_bar (hC : Cfg5 G z S K₁ K₂) {a : G} (haC : a ∈ Cz z) (haS : a
         rw [Subgroup.mem_centralizer_singleton_iff]
         have := Subgroup.mem_centralizer_singleton_iff.1 hd
         exact congrArg Subtype.val this
-      exact mem_barOf.2 ⟨d, ⟨⟨d.2, hdN⟩, hdcent⟩, hdc'⟩
+      exact Stage1.Thm4.mem_barOf_iff.2 ⟨d, ⟨⟨d.2, hdN⟩, hdcent⟩, hdc'⟩
   have eX : barOf z (Wof S a ⊓ D) =
       (barOf z S ⊓ normalizer ((barOf z K₁ : Subgroup (CentralizerBar z)) : Set (CentralizerBar z))) ⊓
         centralizer ({toBar z t} : Set (CentralizerBar z)) := by
     ext y
     constructor
     · intro hy
-      obtain ⟨c, ⟨⟨hcS, hcca⟩, ⟨⟨hcC, hcN⟩, hcca'⟩⟩, rfl⟩ := mem_barOf.1 hy
+      obtain ⟨c, ⟨⟨hcS, hcca⟩, ⟨⟨hcC, hcN⟩, hcca'⟩⟩, rfl⟩ := Stage1.Thm4.mem_barOf_iff.1 hy
       refine ⟨⟨toBar_mem_barOf hcS, (mem_normalizer_iff_bar hK1C hK1p).1 hcN⟩, ?_⟩
       refine Subgroup.mem_centralizer_singleton_iff.2 ?_
       rw [commute_iff_eq, ← map_mul, ← map_mul]
       congr 1
       exact Subtype.ext (Subgroup.mem_centralizer_singleton_iff.1 hcca).eq
     · rintro ⟨⟨hyS, hyN⟩, hyC⟩
-      obtain ⟨c, hcS, rfl⟩ := mem_barOf.1 hyS
+      obtain ⟨c, hcS, rfl⟩ := Stage1.Thm4.mem_barOf_iff.1 hyS
       have hcN : (c : G) ∈ normalizer (K₁ : Set G) := (mem_normalizer_iff_bar hK1C hK1p).2 hyN
       have hca : (c : G) * a = a * (c : G) := by
         have hcomm : toBar z c * toBar z t = toBar z t * toBar z c :=
@@ -339,7 +311,7 @@ theorem extr_bar (hC : Cfg5 G z S K₁ K₂) {a : G} (haC : a ∈ Cz z) (haS : a
         have hw : ⁅(c : G), a⁆ ∈ S ⊓ Oz z := ⟨hwS, hwO⟩
         rw [S_inf_Oz hC, Subgroup.mem_bot] at hw
         exact commutatorElement_eq_one_iff_mul_comm.1 hw
-      exact mem_barOf.2 ⟨c, ⟨⟨hcS, Subgroup.mem_centralizer_singleton_iff.2 hca⟩,
+      exact Stage1.Thm4.mem_barOf_iff.2 ⟨c, ⟨⟨hcS, Subgroup.mem_centralizer_singleton_iff.2 hca⟩,
         ⟨⟨c.2, hcN⟩, Subgroup.mem_centralizer_singleton_iff.2 hca⟩⟩, rfl⟩
   rw [eX, eY] at hbar
   refine hbar.of_le ?_ ?_

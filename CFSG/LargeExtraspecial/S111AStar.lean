@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LargeExtraspecial.S111ABasic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
 
 public section
 
@@ -114,7 +116,7 @@ theorem IncClosed.exists_adjoin (hA : IncClosed S A) {j : G} (hjQ : j * S.z * j�
     by_cases hx1 : x = 1
     · rw [hx1, one_mul, mul_one]
     obtain ⟨i, rfl⟩ := hA.conj x hx hx1
-    exact (commute_of_mem_Qa (hall i hx)).symm
+    exact (commute_of_mem_Qa' (hall i hx)).symm
   have hββ : ∀ x : G, x = x * (j * S.z * j⁻¹) * (j * S.z * j⁻¹) := fun x => by
     rw [mul_assoc x, hβ2, mul_one]
   obtain ⟨B, hAB, hβB, hB⟩ := exists_adjoin_involution A hβ2 hc
@@ -131,7 +133,7 @@ theorem IncClosed.exists_adjoin (hA : IncClosed S A) {j : G} (hjQ : j * S.z * j�
     have hiA : i * S.z * i⁻¹ ∈ A := hi ▸ h
     have hβne : j * S.z * j⁻¹ ≠ i * S.z * i⁻¹ := fun e => hjA (by rw [e]; exact hiA)
     obtain ⟨q, -, hqβ⟩ :=
-      (S.conjBy i).exists_conj_eq_mul_z (hall i hiA) (conj_z_ne_one S j) hβne
+      (S.conjBy i).exists_conj_eq_mul_z (hall i hiA) (Setting.s12_conj_z_ne_one S j) hβne
     refine ⟨q * j, ?_⟩
     calc x = x * (j * S.z * j⁻¹) * (j * S.z * j⁻¹) := hββ x
       _ = i * S.z * i⁻¹ * (j * S.z * j⁻¹) := by rw [hi]
@@ -202,7 +204,7 @@ theorem Cfg111.inter (C : Cfg111 S g A) {h : G} (hh : h ∈ S.M) :
   by_cases hex : ∃ x ∈ A ⊓ A.map (MulAut.conj h).toMonoidHom, x ≠ 1 ∧ x ≠ S.z
   · obtain ⟨x, hx, hx1, hxz⟩ := hex
     obtain ⟨hxA, hxh⟩ := Subgroup.mem_inf.mp hx
-    rw [mem_map_conj_iff] at hxh
+    rw [mem_map_conj_iff'] at hxh
     have hxe : x = h * (h⁻¹ * x * h) * h⁻¹ := by group
     have hy1 : h⁻¹ * x * h ≠ 1 := fun e => hx1 (by rw [hxe, e]; group)
     obtain ⟨k, hk⟩ := C.inc.conj _ hxh hy1
@@ -214,7 +216,7 @@ theorem Cfg111.inter (C : Cfg111 S g A) {h : G} (hh : h ∈ S.M) :
     exact hxA
   · refine Or.inr (le_antisymm (fun x hx => ?_) ?_)
     · push Not at hex
-      rw [Setting.mem_zpowers_iff_of_mul_self S.z_mul_z]
+      rw [SectionRank.mem_zpowers_iff_eq_or_of_sq S.z_mul_z]
       by_cases hx1 : x = 1
       · exact Or.inl hx1
       · exact Or.inr (hex x hx hx1)
@@ -246,8 +248,8 @@ theorem Cfg111.mem_of_Lbar_inf_ne_bot (C : Cfg111 S g A) {k j : G} (hk : k * S.z
     (hkz : k * S.z * k⁻¹ ≠ S.z) (hjQ : j * S.z * j⁻¹ ∈ S.QG) (hjz : j * S.z * j⁻¹ ≠ S.z)
     (hne : S.Lbar k ⊓ S.Lbar j ≠ ⊥) : j * S.z * j⁻¹ ∈ A := by
   obtain ⟨⟨s, hsk, hsj⟩, hs1⟩ := Subgroup.ne_bot_iff_exists_ne_one.mp hne
-  obtain ⟨y, hyL, rfl⟩ := (mem_Lbar S).mp hsk
-  obtain ⟨y', hy'L, hyy⟩ := (mem_Lbar S).mp hsj
+  obtain ⟨y, hyL, rfl⟩ := (Setting.mem_Lbar_iff S).mp hsk
+  obtain ⟨y', hy'L, hyy⟩ := (Setting.mem_Lbar_iff S).mp hsj
   have hyQ : (y : G) ∉ S.QG := fun h => hs1 (Subtype.ext ((S.ρ_eq_one_iff y).mpr h))
   have hyj : (y : G) ∈ S.La j := by
     have hq : ((y'⁻¹ * y : S.M) : G) ∈ S.QG := by

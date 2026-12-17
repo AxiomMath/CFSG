@@ -15,16 +15,6 @@ open CFSG CFSG.Assembly
 
 attribute [-instance] instAddCommGroupOfIsSimpleAddGroupOfIsNilpotent
 
-private lemma l6w4_nonempty_index {ι : Type} {M : CoxeterMatrix ι} (hM : GGIsWeylMatrix M) :
-    Nonempty ι := by
-  rcases hM with ⟨n, e, hn, _⟩ | ⟨e, _⟩ | ⟨e, _⟩ | ⟨e, _⟩ | ⟨e, _⟩ | ⟨e, _⟩
-  · exact ⟨e ⟨0, by omega⟩⟩
-  · exact ⟨e 0⟩
-  · exact ⟨e 0⟩
-  · exact ⟨e 0⟩
-  · exact ⟨e 0⟩
-  · exact ⟨e 0⟩
-
 private lemma l6w4_nonempty_fintype {ι : Type} {M : CoxeterMatrix ι} (hM : GGIsWeylMatrix M) :
     Nonempty (Fintype ι) := by
   rcases hM with ⟨n, e, hn, _⟩ | ⟨e, _⟩ | ⟨e, _⟩ | ⟨e, _⟩ | ⟨e, _⟩ | ⟨e, _⟩
@@ -155,7 +145,7 @@ theorem ggFixLine_not_linWeyl {p N : ℕ} [Fact p.Prime] {V : Type} [AddCommGrou
   have hspan : Submodule.span (ZMod p) (Set.range c) = ⊤ := by
     rcases hWcases with hbot | htop
     · exfalso
-      obtain ⟨i⟩ := l6w4_nonempty_index hM
+      obtain ⟨i⟩ := ZS.weylMatrix_nonempty hM
       have hmem : c i ∈ W := Submodule.subset_span (Set.mem_range_self i)
       rw [hbot] at hmem
       exact hc i (by simpa using hmem)
@@ -207,7 +197,7 @@ theorem ggFixLine_not_linWeyl {p N : ℕ} [Fact p.Prime] {V : Type} [AddCommGrou
     rcases hFcases with hbot | htop
     · exact hbot
     · exfalso
-      obtain ⟨i⟩ := l6w4_nonempty_index hM
+      obtain ⟨i⟩ := ZS.weylMatrix_nonempty hM
       have hgiQ : sg i ∈ ggFixLineQ S := by
         rw [hQgen]; exact Subgroup.subset_closure (Set.mem_range_self i)
       have hgi : sg i = 1 := by

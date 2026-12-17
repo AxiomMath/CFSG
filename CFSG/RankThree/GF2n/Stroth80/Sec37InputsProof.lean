@@ -3,6 +3,7 @@ module
 public import CFSG.RankThree.GF2n.Stroth80.SL2KDescent
 public import CFSG.RankThree.GF2n.Stroth80.Sec37Inputs
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.SL2ModulesBorel
+import CFSG.Shared.Mathlib.RepresentationTheory.Irreducible
 
 public section
 

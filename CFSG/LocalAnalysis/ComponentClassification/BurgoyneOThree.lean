@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.BurgoyneOThreeTools
 public import CFSG.LocalAnalysis.ComponentClassification.BurgoyneOSplitCore
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.LinearAlgebra.Isomorphisms
 
 public noncomputable section
 
@@ -46,24 +48,13 @@ theorem sign_mem_inf (h2 : (2 : K) ≠ 0) {w : Fin d → K} (hw : ∀ i, w i ≠
     exact hB ⟨_, rfl⟩
   · rw [commute_iff_eq, ← map_mul, ← map_mul, sgnPair_comm]
 
-theorem eq_one_of_odd_of_pow_eight {G : Type*} [Group G] {y : G} (hodd : Odd (orderOf y))
-    (hy : y ^ 8 = 1) : y = 1 := by
-  have hdvd : orderOf y ∣ 2 ^ 3 := orderOf_dvd_of_pow_eq_one hy
-  obtain ⟨k, -, hk⟩ := (Nat.dvd_prime_pow Nat.prime_two).1 hdvd
-  have hk0 : k = 0 := by
-    by_contra hk0
-    rw [hk] at hodd
-    exact (Nat.not_even_iff_odd.2 hodd) (Nat.even_pow.2 ⟨even_two, hk0⟩)
-  rw [hk0, pow_zero] at hk
-  exact orderOf_eq_one_iff.1 hk
-
 theorem eq_one_of_blocks_three [Finite K] (h3 : Nat.card K = 3) (h2 : (2 : K) ≠ 0)
     {w : Fin d → K} (hw : ∀ i, w i ≠ 0) {g : similarityPairs (oQ (diagGL hw))}
     (hodd : Odd (orderOf (oκ _ g)))
     (hT : ∀ x, ∃ T : Finset (Fin d), x ∈ T ∧ (T.card = 1 ∨ T.card = 2) ∧
       ∀ y z, (y ∈ T ↔ z ∉ T) → (g.val.left : Matrix (Fin d) (Fin d) K) y z = 0) :
     oκ _ g = 1 := by
-  have hτ : g.val.right = 1 := ringEquiv_eq_one_of_card_three h3 _
+  have hτ : g.val.right = 1 := ringEquiv_eq_one h3 _
   obtain ⟨μ, hμ⟩ := (mem_similarityPairs_oQ h2 _ (diagGL_transpose hw) g.val).1 g.2
   rw [hτ, coe_diagGL] at hμ
   rw [show (diagonal w).map ⇑(1 : K ≃+* K) = diagonal w from by ext; rfl] at hμ
@@ -81,7 +72,7 @@ theorem eq_one_of_blocks_three [Finite K] (h3 : Nat.card K = 3) (h2 : (2 : K) �
   have hD8' : D ^ 8 = 1 := by
     rw [← transpose_transpose (D ^ 8), transpose_pow, hD8, transpose_one]
   obtain ⟨hl, hr⟩ := pow_left_of_right_eq_one hτ 8
-  refine eq_one_of_odd_of_pow_eight hodd ?_
+  refine eq_one_of_pow_eight hodd ?_
   rw [← map_pow]
   have e : g ^ 8 = 1 := by
     apply Subtype.ext

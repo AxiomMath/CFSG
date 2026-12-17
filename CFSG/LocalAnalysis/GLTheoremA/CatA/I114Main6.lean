@@ -1,6 +1,10 @@
 module
 
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.I114Main5
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.Algebra.Group.Subgroup.Ker
+import CFSG.Shared.Mathlib.GroupTheory.Index_3
 
 public section
 
@@ -9,10 +13,6 @@ namespace CFSG.LocalAnalysis.GLTheoremA.I114
 open CFSG.Open
 
 variable {Y : Type} [Group Y]
-
-theorem mem_range_of_hom {G H : Type} [Group G] [Group H] (f : G →* H) (m : G) :
-    f m ∈ f.range :=
-  MonoidHom.mem_range.2 ⟨m, rfl⟩
 
 theorem contra_final [Finite Y] {B K P₀ : Subgroup Y} {x : Y}
     (hB : IsElemAbelian 3 B) (hxB : x ∈ B)
@@ -119,7 +119,7 @@ theorem contra_final [Finite Y] {B K P₀ : Subgroup Y} {x : Y}
     rw [h1, map_one, map_one]
   have hm03 : (m₀ : Y) ^ 3 = 1 := hB.2 _ hm0B
   have hm0ord : orderOf (m₀ : Y) = 3 := orderOf_eq_prime hm03 hm0ne
-  have hm0x : (m₀ : Y) * x = x * (m₀ : Y) := isElemAbelian_commute hB hm0B hxB
+  have hm0x : (m₀ : Y) * x = x * (m₀ : Y) := RankThreeUC.S15.tiPair_comm hB hm0B hxB
   have hm0y : (m₀ : Y) * (y : Y) = (y : Y) * (m₀ : Y) := by
     calc (m₀ : Y) * (y : Y) = ((m₀ : Y) * (y : Y) * (m₀ : Y)⁻¹) * (m₀ : Y) := by group
       _ = (y : Y) * (m₀ : Y) := by rw [hfix0]
@@ -139,12 +139,12 @@ theorem contra_final [Finite Y] {B K P₀ : Subgroup Y} {x : Y}
   have hcE : ElemCommute (Subgroup.zpowers (m₀ : Y)) (Eset x (y : Y)) :=
     commutes_sup_right (zpowers_elemCommute_of hm0y)
       (commutes_sup_right (zpowers_elemCommute_of hm0y1) (zpowers_elemCommute_of hm0y2))
-  have hB₀B : IsElemAbelian 3 (CBK K B) := isElemAbelian_mono hB (le_B_CBK K B)
+  have hB₀B : IsElemAbelian 3 (CBK K B) := GLTheoremB.MovingAround.l1110_isElemAbelian_of_le hB (le_B_CBK K B)
   have hm0el : IsElemAbelian 3 (Subgroup.zpowers (m₀ : Y)) := isElemAbelian_zpowers 3 hm03
   have hB₀m0 : ElemCommute (CBK K B) (Subgroup.zpowers (m₀ : Y)) := by
     intro β hβ c hc
     obtain ⟨j, rfl⟩ := Subgroup.mem_zpowers_iff.1 hc
-    exact isElemAbelian_commute hB (le_B_CBK K B hβ) (B.zpow_mem hm0B j)
+    exact RankThreeUC.S15.tiPair_comm hB (le_B_CBK K B hβ) (B.zpow_mem hm0B j)
   have hAele : IsElemAbelian 3 (CBK K B ⊔ Subgroup.zpowers (m₀ : Y)) :=
     isElemAbelian_sup hB₀B hm0el hB₀m0
   have hAE : ElemCommute (CBK K B ⊔ Subgroup.zpowers (m₀ : Y)) (Eset x (y : Y)) :=
@@ -168,13 +168,13 @@ theorem contra_final [Finite Y] {B K P₀ : Subgroup Y} {x : Y}
       rw [← hm₀, ← map_zpow, hψ, map_one]
     have h3 := three_dvd_of_pow_eq_conj hα3' hαout' hαj
     have hj1 : (m₀ : Y) ^ j = 1 := by
-      rw [zpow_eq_zpow_mod3 hm03 j]
+      rw [zpow_emod_three hm03 j]
       have hmod : j % 3 = 0 := by omega
       rw [hmod, zpow_zero]
     rw [Subgroup.mem_bot, ← hj]
     exact hj1
   have hAcard : Nat.card ↥(CBK K B ⊔ Subgroup.zpowers (m₀ : Y)) = 3 * Nat.card (CBK K B) := by
-    have h := card_sup_mul_card_inf_of_le_normalizer (A := CBK K B)
+    have h := GH74.GLS.Stage1.Thm3.Sec4.M.card_sup_mul_card_inf (A := CBK K B)
       (B := Subgroup.zpowers (m₀ : Y)) (commutes_normalizer hB₀m0)
     rw [hA_inter, Subgroup.card_bot, mul_one, Nat.card_zpowers, hm0ord] at h
     rw [h, mul_comm]
@@ -212,7 +212,7 @@ theorem contra_final [Finite Y] {B K P₀ : Subgroup Y} {x : Y}
       exact outer_key hβK hm0jN hmK k.2 hgn hgam
     have h3 := three_dvd_of_pow_eq_conj hα3' hαout' hαj
     have hj1 : (m₀ : Y) ^ j = 1 := by
-      rw [zpow_eq_zpow_mod3 hm03 j]
+      rw [zpow_emod_three hm03 j]
       have hmod : j % 3 = 0 := by omega
       rw [hmod, zpow_zero]
     have hgβ : g = β := by
@@ -225,7 +225,7 @@ theorem contra_final [Finite Y] {B K P₀ : Subgroup Y} {x : Y}
     exact E_eq_one hyK hKK₂ hKK₃ hy3Y hyncY hy₁3 hnc₁ hy₂3 hnc₂ hgE hgK hgK₂ hgK₃
   have hFcard : Nat.card ↥(CBK K B ⊔ Subgroup.zpowers (m₀ : Y) ⊔ Eset x (y : Y)) =
       Nat.card ↥(CBK K B ⊔ Subgroup.zpowers (m₀ : Y)) * 27 := by
-    have h := card_sup_mul_card_inf_of_le_normalizer (A := CBK K B ⊔ Subgroup.zpowers (m₀ : Y))
+    have h := GH74.GLS.Stage1.Thm3.Sec4.M.card_sup_mul_card_inf (A := CBK K B ⊔ Subgroup.zpowers (m₀ : Y))
       (B := Eset x (y : Y)) (commutes_normalizer hAE)
     rw [hAE_inter, Subgroup.card_bot, mul_one, hEcard] at h
     exact h

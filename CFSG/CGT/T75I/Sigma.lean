@@ -72,7 +72,7 @@ theorem involution_mem_classD [Finite G] (h1 : Sec4NoA) (h63 : Sec63)
       omega
   have hinv : x₂⁻¹ = x₂ := inv_eq_of_mul_eq_one_right hx₂2
   have hyx : x₂ * y * x₂ = y := by
-    have ht0 : (x₂⁻¹ * y) * (x₂⁻¹ * y) = 1 := elemAbelian_mul_self hTab hty
+    have ht0 : (x₂⁻¹ * y) * (x₂⁻¹ * y) = 1 := Sporadic.Co2Heavy.mul_self_of_isElemAbelian hTab hty
     rw [hinv] at ht0
     have h4 : (x₂ * y * x₂) * y = 1 := by
       calc (x₂ * y * x₂) * y = (x₂ * y) * (x₂ * y) := by group
@@ -110,7 +110,7 @@ theorem false_of_involution_outside [Finite G] (h1 : Sec4NoA) (h63 : Sec63)
   let T' : Subgroup ↥(Subgroup.normalizer (T : Set G)) :=
     T.subgroupOf (Subgroup.normalizer (T : Set G))
   have hT'2 : IsPGroup 2 T' :=
-    (isPGroup_two_of_isElemAbelian hTab).comap_subtype
+    (Quasithin.G92.isPGroup_two_of_elem hTab).comap_subtype
   let x' : ↥(Subgroup.normalizer (T : Set G)) := ⟨x, hxN⟩
   have hx'2 : x' * x' = 1 := Subtype.ext hx2
   have hx'1 : x' ≠ 1 := fun h => hx1 (congrArg Subtype.val h)

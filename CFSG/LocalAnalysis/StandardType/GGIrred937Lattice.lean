@@ -14,20 +14,6 @@ namespace Irred937
 
 open CFSG.Blueprint.Chevalley CFSG.LieType.Chevalley
 
-private theorem torusAct_simple' (τ : Tag) {p : ℕ} [NeZero p] (i : Fin τ.rank)
-    (x : Fin τ.rank → ZMod p) :
-    TableBExc.torusAct τ p (simple τ i) x =
-      x - (∑ j, ((τ.cartan i j : ℤ) : ZMod p) * x j) • Pi.single i 1 := by
-  funext k
-  simp only [TableBExc.torusAct, simple_smul, reflect, TableBExc.redMod, TableBExc.liftMod,
-    Pi.sub_apply, Pi.smul_apply, smul_eq_mul]
-  push_cast
-  simp only [ZMod.natCast_zmod_val]
-  congr 2
-  by_cases h : k = i
-  · subst h; simp
-  · simp [h]
-
 private theorem latticeIrred_of_refl {τ : Tag} {p : ℕ} [NeZero p]
     (hp : p.Prime) (hdet : IsUnit ((τ.cartan.det : ℤ) : ZMod p))
     (hconn : ∀ S : Finset (Fin τ.rank), S.Nonempty →
@@ -52,7 +38,7 @@ private theorem latticeIrred_of_refl {τ : Tag} {p : ℕ} [NeZero p]
     rw [Multiplicative.mem_toSubgroup] at hv ⊢
     have h2 : v - CFSG.RankThree.CentralCover.cartanFunctional τ p i v • Pi.single i 1 =
         TableBExc.torusAct τ p (simple τ i) v := by
-      rw [hfun i v, torusAct_simple' τ i v]
+      rw [hfun i v, ExcFrames.torusAct_simple τ i v]
     rw [h2]
     exact hU i v hv
   rcases NbrInnerRest.eq_bot_or_eq_top_of_refl τ hp hdet hconn hent U.toSubgroup hinv with
@@ -177,7 +163,7 @@ theorem latticeIrred_F4 (U : AddSubgroup (Fin Tag.F4.rank → ZMod 3))
     refine ⟨v - (∑ j, ((Tag.F4.cartan i j : ℤ) : ZMod 3) * v j) • Pi.single i 1, ?_, ?_⟩
     · rw [show v - (∑ j, ((Tag.F4.cartan i j : ℤ) : ZMod 3) * v j) • Pi.single i 1 =
           TableBExc.torusAct Tag.F4 3 (simple Tag.F4 i) v from
-        (torusAct_simple' Tag.F4 i v).symm]
+        (ExcFrames.torusAct_simple Tag.F4 i v).symm]
       exact hU i v hv
     · simpa only [AddEquiv.coe_toAddMonoidHom] using f4Twist_reflect i v
   have hinv : ∀ (i : Fin Tag.F4.rank) (v : Fin Tag.F4.rank → ZMod 3),
@@ -242,7 +228,7 @@ theorem ggWeylIrred_range_of_torusAct {τ : Tag} {p : ℕ} [NeZero p] {R : Type}
       have h2 : TableBExc.torusAct τ p (simple τ i)
             (TableBExc.torusAct τ p (simple τ i) (Multiplicative.toAdd s)) =
           Multiplicative.toAdd s := by
-        rw [← TableBExc.torusAct_mul, simple_mul_simple_self, TableBExc.torusAct_one]
+        rw [← TableBExc.torusAct_mul, GGK0LC.KacPt.lk0xlcrefl_simple_mul_self, TableBExc.torusAct_one]
       have h3 := hm i (TableBExc.torusAct τ p (simple τ i) (Multiplicative.toAdd s))
       rw [h2, ofAdd_toAdd s] at h3
       have h4 : m i * ι (Multiplicative.ofAdd

@@ -35,7 +35,7 @@ theorem sg3ThCheck : seedCertCheck (ops2 248) NativeSporadic.ThSeed1 NativeSpora
 theorem sg3J2Check : seedCertCheck (opsP 5 14) NativeSporadic.J2Seed1 NativeSporadic.J2Seed2
     j2Cert = true := by
   have h := sg3J2_K
-  rw [forceB_eq, forceB_eq] at h
+  rw [CFSG.KC.J3Rec.forceB_eq, CFSG.KC.J3Rec.forceB_eq] at h
   simp only [Bool.and_eq_true] at h
   obtain ⟨⟨hA, hB⟩, h⟩ := h
   refine seedCert_of_B (homP j2Consts (by norm_num)) ?_ ?_ hA hB h
@@ -47,7 +47,7 @@ theorem sg3J2Check : seedCertCheck (opsP 5 14) NativeSporadic.J2Seed1 NativeSpor
 theorem sg3HeCheck : seedCertCheck (opsP 7 50) NativeSporadic.HeSeed1 NativeSporadic.HeSeed2
     heCert = true := by
   have h := sg3He_K
-  rw [forceB_eq, forceB_eq] at h
+  rw [CFSG.KC.J3Rec.forceB_eq, CFSG.KC.J3Rec.forceB_eq] at h
   simp only [Bool.and_eq_true] at h
   obtain ⟨⟨hA, hB⟩, h⟩ := h
   refine seedCert_of_B (homP heConsts (by norm_num)) ?_ ?_ hA hB h

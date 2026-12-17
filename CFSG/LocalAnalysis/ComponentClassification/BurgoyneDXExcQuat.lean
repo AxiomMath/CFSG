@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.BurgoyneDXExcInv
 public import CFSG.LocalAnalysis.ComponentClassification.BurgoyneDXSchur
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
 
 public noncomputable section
 
@@ -64,7 +65,7 @@ theorem exists_quaternion (α : G →* L) (hα : Function.Surjective α) (hker :
     rw [Subgroup.card_map_of_injective hαQinj] at h1
     exact Nat.Coprime.coprime_dvd_right h1 pPrimeCore_coprime_card
   obtain ⟨a₀, b₀, hab⟩ := exists_sq_add_sq_eq_neg_one hk
-  have hE := isPGroup_two_closure_quaternion (neg_one_mem_center_sl (k := k))
+  have hE := isPGroup_two_closure_quaternion (neg_one_mem_center (k := k))
     (by rw [neg_one_mul, neg_neg]) qI_mul_self (qJ_mul_self hab) (qJ_mul_qI hab)
   obtain ⟨T, hTE, hTinj⟩ := exists_lift_of_odd_kernel π₀ hπ₀ hodd hE
   have hiT : qI ∈ T.map π₀ := by rw [hTE]; exact subset_closure (Set.mem_insert _ _)

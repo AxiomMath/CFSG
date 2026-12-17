@@ -38,6 +38,7 @@ public import Mathlib.Tactic.NormNum.RealSqrt
 public import Mathlib.Tactic.Polynomial.Basic
 public import Mathlib.Tactic.ReduceModChar
 public import Mathlib.Topology.Sheaves.Init
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -93,27 +94,6 @@ theorem NormalDichotomy.of_perfect_simple_quotient {Γ : Type*} [Group Γ] (hper
       group
     rw [e]
     exact N.mul_mem (N.mul_mem (N.mul_mem hn₁ hn₂) (N.inv_mem hn₁)) (N.inv_mem hn₂)
-
-theorem normal_of_commuting_sup {A : Type*} [Group A] {A₁ A₂ : Subgroup A}
-    (hsup : A₁ ⊔ A₂ = ⊤) (hcomm : ∀ a ∈ A₁, ∀ b ∈ A₂, a * b = b * a) : A₁.Normal := by
-  have hN₂ : A₂ ≤ Subgroup.normalizer (A₁ : Set A) := fun b hb => by
-    rw [Subgroup.mem_normalizer_iff]
-    intro a
-    refine ⟨fun ha => ?_, fun ha => ?_⟩
-    · have : b * a * b⁻¹ = a := by
-        rw [mul_inv_eq_iff_eq_mul]
-        exact (hcomm a ha b hb).symm
-      rw [this]
-      exact ha
-    · have h1 := hcomm _ ha b⁻¹ (A₂.inv_mem hb)
-      have h2 : a = b * a * b⁻¹ :=
-        calc a = b⁻¹ * (b * a * b⁻¹) * b := by group
-          _ = b * a * b⁻¹ * b⁻¹ * b := by rw [← h1]
-          _ = b * a * b⁻¹ := by group
-      rw [h2]
-      exact ha
-  rw [← Subgroup.normalizer_eq_top_iff, eq_top_iff, ← hsup]
-  exact sup_le Subgroup.le_normalizer hN₂
 
 theorem false_of_commuting_pair {Γ A : Type*} [Group Γ] [Group A] (π : Γ →* A)
     (hπ : Function.Surjective π) (hQ : NormalDichotomy Γ) {A₁ A₂ : Subgroup A}

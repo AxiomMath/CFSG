@@ -236,10 +236,10 @@ theorem levTwoS2b_entry (n : ℕ) (hn : 1 ≤ n) (i j : Fin n) :
   rcases eq_or_ne i j with rfl | hij
   · by_cases hi : i.val + 1 < n
     · rw [ite_eq_left rfl, ite_eq_left hi, levTwoS2b_symmetrizer_eq_kappa n hn hi,
-        (isFiniteType_cartanB n).apply_self i]
+        (isFiniteType_cartanB n).isGeneralizedCartan.diag i]
       norm_num
     · rw [ite_eq_left rfl, ite_eq_right hi, levTwoS2b_eq_last_of_not_lt n hn hi,
-        levTwoS2b_symmetrizer_eq_half n hn, (isFiniteType_cartanB n).apply_self]
+        levTwoS2b_symmetrizer_eq_half n hn, (isFiniteType_cartanB n).isGeneralizedCartan.diag]
       ring
   · rw [ite_eq_right hij]
     by_cases hi : i.val + 1 < n

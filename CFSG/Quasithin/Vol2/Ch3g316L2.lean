@@ -2,6 +2,9 @@ module
 
 public import CFSG.Quasithin.Vol2.Ch3n317A5
 public import CFSG.LinearAlgebra.SL2MinimalFaithfulMatrix
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Lattice_2
+import CFSG.Shared.Mathlib.GroupTheory.Index_4
 
 public section
 
@@ -72,7 +75,7 @@ theorem twoPart_of_isL2Natural (h : E2.IsL2Natural L C n) : twoPart L = 2 ^ n :=
   have h2 : ¬ 2 ∣ 4 ^ n - 1 := by
     rw [← even_iff_two_dvd]
     exact Nat.not_even_iff_odd.mpr hodd
-  rw [twoPart, h1, Nat.factorization_mul (pow_ne_zero _ two_ne_zero) hne, Finsupp.add_apply,
+  rw [twoPart, h1, Nat.factorization_mul (pow_ne_zero _ two_ne_zero) hne, add_apply,
     Nat.Prime.factorization_pow Nat.prime_two, Finsupp.single_eq_same,
     Nat.factorization_eq_zero_of_not_dvd h2, add_zero]
 
@@ -84,10 +87,10 @@ variable {Γ : Type*} [Group Γ] [Finite Γ] {I : Finset (Subgroup Γ)}
 
 theorem twoPart_sup_of_commute {A B : Subgroup Γ} (hAB : ∀ a ∈ A, ∀ b ∈ B, a * b = b * a)
     (hind : A ⊓ B = ⊥) : twoPart (A ⊔ B) = twoPart A * twoPart B := by
-  have e := CFSG.Quasithin.B2F.card_sup_mul_card_inf_of_commute hAB
+  have e := card_sup_mul_card_inf_of_comm hAB
   rw [hind, Subgroup.card_bot, mul_one] at e
   rw [twoPart, twoPart, twoPart, e, Nat.factorization_mul Nat.card_pos.ne' Nat.card_pos.ne',
-    Finsupp.add_apply, pow_add]
+    add_apply, pow_add]
 
 theorem sylow_decomp_gen (hIcard : I.card = 1 ∨ I.card = 2)
     (hcomm : ∀ L ∈ I, ∀ L' ∈ I, L ≠ L' → ∀ a ∈ L, ∀ b ∈ L', a * b = b * a)
@@ -133,7 +136,7 @@ theorem sylow_decomp_gen (hIcard : I.card = 1 ∨ I.card = 2)
       rw [eq_bot_iff, ← hind']
       exact inf_le_inf inf_le_right inf_le_right
     have hcard : Nat.card S = Nat.card ↥((S ⊓ L₁) ⊔ (S ⊓ L₂)) := by
-      have e := CFSG.Quasithin.B2F.card_sup_mul_card_inf_of_commute hcommP
+      have e := card_sup_mul_card_inf_of_comm hcommP
       rw [hindP, Subgroup.card_bot, mul_one] at e
       rw [e, hS.card_eq, twoPart_sup_of_commute hcomm' hind', (h4 L₁ h1).card_eq,
         (h4 L₂ h2).card_eq]
@@ -170,8 +173,8 @@ theorem sylow_comm (hIcard : I.card = 1 ∨ I.card = 2)
       Finset.mem_insert_of_mem (Finset.mem_singleton_self _)
     have hcommP : ∀ a ∈ S ⊓ L₁, ∀ b ∈ S ⊓ L₂, a * b = b * a := fun a ha b hb =>
       hcomm L₁ h1 L₂ h2 hne a ha.2 b hb.2
-    obtain ⟨a₁, ha₁, a₂, ha₂, rfl⟩ := Ch3n317A5.exists_mul_of_mem_sup hcommP ha
-    obtain ⟨b₁, hb₁, b₂, hb₂, rfl⟩ := Ch3n317A5.exists_mul_of_mem_sup hcommP hb
+    obtain ⟨a₁, ha₁, a₂, ha₂, rfl⟩ := HardMathSupport.Solomon.Coordinator.i224_mem_sup_of_comm hcommP ha
+    obtain ⟨b₁, hb₁, b₂, hb₂, rfl⟩ := HardMathSupport.Solomon.Coordinator.i224_mem_sup_of_comm hcommP hb
     calc a₁ * a₂ * (b₁ * b₂) = a₁ * (a₂ * b₁) * b₂ := by group
       _ = a₁ * (b₁ * a₂) * b₂ := by rw [hcommP b₁ hb₁ a₂ ha₂]
       _ = (a₁ * b₁) * (a₂ * b₂) := by group

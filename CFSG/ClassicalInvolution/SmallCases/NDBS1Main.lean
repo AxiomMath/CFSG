@@ -1,7 +1,5 @@
 module
 
-public import CFSG.ClassicalInvolution.SmallCases.NDBS1Cover
-public import CFSG.ClassicalInvolution.SmallCases.NDBG5Use
 public import CFSG.ClassicalInvolution.SmallCases.NDB5eMain
 public import Certificates.Certificate45
 public import Certificates.Certificate46
@@ -53,6 +51,11 @@ public import Certificates.Certificate122
 public import Certificates.Certificate123
 public import Certificates.Certificate3951
 public import Certificates.Certificate3952
+public import CFSG.ClassicalInvolution.Asc77.AscBSCMain
+public import CFSG.ClassicalInvolution.SmallCases.NDBC8
+public import CFSG.ClassicalInvolution.SmallCases.NDBF
+public import CFSG.ClassicalInvolution.SmallCases.NDBG5Frame
+public import CFSG.ClassicalInvolution.SmallCases.NDBS1PSp
 
 public section
 

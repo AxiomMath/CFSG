@@ -3,31 +3,11 @@ module
 public import CFSG.Sporadic.Schreier.RuOddCore
 public import CFSG.GroupTheory.Fitting.CharacteristicP
 public import CFSG.GroupTheory.LocalCores.Components
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public noncomputable section
 
 namespace CFSG.Sporadic.RuSchreier
-
-theorem eq_top_of_inner {X : Type*} [Group X] {F : Subgroup X} [F.Normal]
-    (hC : Subgroup.centralizer (F : Set X) ≤ F)
-    (hinner : ∀ φ : MulAut F, ∃ f : F, φ = MulAut.conj f) :
-    F = ⊤ := by
-  rw [eq_top_iff]
-  intro x _
-  obtain ⟨f, hf⟩ := hinner (MulAut.conjNormal x)
-  have hact : ∀ y ∈ F, x * y * x⁻¹ = (f : X) * y * (f : X)⁻¹ := by
-    intro y hy
-    have h := congrArg (fun φ : MulAut F => ((φ ⟨y, hy⟩ : F) : X)) hf
-    simpa [MulAut.conjNormal_apply, MulAut.conj_apply] using h
-  have hcent : (f : X)⁻¹ * x ∈ Subgroup.centralizer (F : Set X) := by
-    rw [Subgroup.mem_centralizer_iff]
-    intro y hy
-    have h := hact y hy
-    calc y * ((f : X)⁻¹ * x) = (f : X)⁻¹ * ((f : X) * y * (f : X)⁻¹) * x := by group
-      _ = (f : X)⁻¹ * (x * y * x⁻¹) * x := by rw [h]
-      _ = (f : X)⁻¹ * x * y := by group
-  have := F.mul_mem f.2 (hC hcent)
-  rwa [mul_inv_cancel_left] at this
 
 def centralizerEquivOfMulEquiv {X : Type*} [Group X] (ψ : X ≃* ruP) (t : X) :
     Subgroup.centralizer ({t} : Set X) ≃*

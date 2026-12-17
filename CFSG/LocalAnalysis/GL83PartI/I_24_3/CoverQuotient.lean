@@ -130,27 +130,4 @@ theorem weakCore_map_le_map_weakCore [Fact p.Prime] (ρ : K →* L) (hρ : Funct
     rwa [show y⁻¹ * (y * h * y⁻¹) * y⁻¹⁻¹ = h by group] at h2
   exact hN.trans (Subgroup.map_mono (normalizer_le_weakCore p hQT hrankQ hrankW))
 
-omit [Finite K] in
-theorem eq_top_of_sup_eq_top_of_le_center (hperf : commutator K = ⊤) {Γ N : Subgroup K}
-    (hN : N ≤ Subgroup.center K) (h : Γ ⊔ N = ⊤) : Γ = ⊤ := by
-  have : N.Normal := Subgroup.normal_of_le_center hN
-  have e1 : ∀ a n c : K, n ∈ N → ⁅a * n, c⁆ = ⁅a, c⁆ := by
-    intro a n c hn
-    rw [commutatorElement_mul_left_eq_conj_mul,
-      Commute.commutator_eq (Subgroup.mem_center_iff.1 (hN hn) c).symm, mul_one, mul_inv_cancel,
-      one_mul]
-  have e2 : ∀ a b n : K, n ∈ N → ⁅a, b * n⁆ = ⁅a, b⁆ := by
-    intro a b n hn
-    rw [commutatorElement_mul_right_eq_mul_conj,
-      Commute.commutator_eq (Subgroup.mem_center_iff.1 (hN hn) a), mul_one, mul_inv_cancel_right]
-  have hmem : ∀ g : K, g ∈ Γ ⊔ N := fun g => by
-    rw [h]
-    exact Subgroup.mem_top g
-  rw [eq_top_iff, ← hperf, _root_.commutator_def]
-  refine Subgroup.commutator_le.2 fun g₁ _ g₂ _ => ?_
-  obtain ⟨a₁, ha₁, n₁, hn₁, rfl⟩ := Subgroup.mem_sup_of_normal_right.1 (hmem g₁)
-  obtain ⟨a₂, ha₂, n₂, hn₂, rfl⟩ := Subgroup.mem_sup_of_normal_right.1 (hmem g₂)
-  rw [e1 _ _ _ hn₁, e2 _ _ _ hn₂]
-  exact Γ.mul_mem (Γ.mul_mem (Γ.mul_mem ha₁ ha₂) (Γ.inv_mem ha₁)) (Γ.inv_mem ha₂)
-
 end GL83.I243.Cover

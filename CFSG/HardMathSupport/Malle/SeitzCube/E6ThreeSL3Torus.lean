@@ -64,17 +64,6 @@ theorem e6A2_frame_pos (i : Fin 3) :
 
 variable {K : Type} [Field K]
 
-theorem conjSL_diagUnitOne_HSL (s u : Kˣ) :
-    CFSG.RankThree.Classical.conjSL (CFSG.RankThree.Classical.diagUnitOne s) (HSL u) = HSL u := by
-  apply Subtype.ext
-  rw [CFSG.RankThree.Classical.coe_conjSL, CFSG.RankThree.Classical.coe_diagUnitOne,
-    CFSG.RankThree.Classical.coe_diagUnitOne_inv]
-  change !![(s : K), 0; 0, 1] * !![(u : K), 0; 0, ((u⁻¹ : Kˣ) : K)] *
-    !![((s⁻¹ : Kˣ) : K), 0; 0, 1] = !![(u : K), 0; 0, ((u⁻¹ : Kˣ) : K)]
-  ext a b
-  fin_cases a <;> fin_cases b <;> simp [Matrix.mul_apply, Fin.sum_univ_two]
-  field_simp
-
 theorem sl3Hom_blockSL2_HSL_gen (i : Fin 3) (ψ : SL(3, K) →* ModGL Tag.E6 K) (c : Fin 2)
     (γp γn : Fin 2 → ℤ) (β : Fin Tag.E6.rank → ℤ) (hβ : IsRoot Tag.E6 β)
     (hp : γp ∈ RA2) (hn : γn ∈ RA2) (hFp : e6A2Frame i γp = β) (hFn : e6A2Frame i γn = -β)
@@ -99,10 +88,10 @@ theorem sl3Hom_blockSL2_HSL_gen (i : Fin 3) (ψ : SL(3, K) →* ModGL Tag.E6 K) 
   calc ψ (blockSL2 K 2 c (HSL u)) = (ψ.comp (blockSL2 K 2 c)) (HSL u) := rfl
     _ = (ψ.comp (blockSL2 K 2 c))
           (CFSG.RankThree.Classical.conjSL (CFSG.RankThree.Classical.diagUnitOne s) (HSL u)) := by
-        rw [conjSL_diagUnitOne_HSL]
+        rw [StandardType.SCFourCover.diagUnitOne_fix_HSL]
     _ = rootSL2 Tag.E6 K β (HSL u) := by
         exact DFunLike.congr_fun hs (HSL u)
-    _ = _ := rootSL2_HSL_eq hβ u
+    _ = _ := StandardType.LangRat.j4e_rootSL2_HSL_eq_rootDiagUnit hβ u
 
 theorem isRoot_e6A2Simple₀ (i : Fin 3) : IsRoot Tag.E6 (e6A2Simple₀ i) := by
   have := isRoot_e6A2Root i (show (0 : Fin 3) ≠ 1 by decide)

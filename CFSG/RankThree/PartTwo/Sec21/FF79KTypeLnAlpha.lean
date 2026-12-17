@@ -1,6 +1,7 @@
 module
 
 public import CFSG.RankThree.PartTwo.Sec21.FF79KTypeLnLift
+import CFSG.Mathlib.Algebra.Group.End
 
 public section
 
@@ -50,11 +51,6 @@ theorem conj_injective {R : Subgroup S} (M : TModel S R) :
       _ = x⁻¹ * (x * z * x⁻¹) * y := by rw [e]
       _ = z * (x⁻¹ * y) := by group
   exact inv_mul_eq_one.mp (center_triv M hz)
-
-theorem aut_conj_conj (σ : MulAut S) (x : S) :
-    σ * MulAut.conj x * σ⁻¹ = MulAut.conj (σ x) := by
-  ext y
-  simp [MulAut.conj_apply]
 
 theorem hx_of_tau {R : Subgroup S} (M : TModel S R) (δ : MulAut S) {a₀ τ : S}
     (hτ : ∀ x ∈ R, τ * x * τ⁻¹ = x⁻¹)
@@ -109,7 +105,7 @@ theorem qa_of_checks {R : Subgroup S} {n : ℕ} (M : TModel S R) (δ : MulAut S)
       Y₀.mul_mem h1 (Y₀.inv_mem hσ)
     have h3 : MulAut.conj (c * (σ c)⁻¹) =
         MulAut.conj c * σ * (MulAut.conj c)⁻¹ * σ⁻¹ := by
-      rw [map_mul, map_inv, ← aut_conj_conj σ c]; group
+      rw [map_mul, map_inv, ← mul_conj_mul_inv σ c]; group
     have := hN _ (h3 ▸ h2)
     exact (mul_inv_eq_one.mp this).symm
   refine ⟨fun σ hσ x hx => hB σ hσ x (M.comm x hx a₀ ha₀), fun h5 σ hσ => ?_⟩

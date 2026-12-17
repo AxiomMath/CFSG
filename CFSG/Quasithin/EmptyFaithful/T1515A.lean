@@ -3,6 +3,10 @@ module
 public import CFSG.Quasithin.EmptyFaithful.T1515Inputs
 public import CFSG.Quasithin.EmptyFaithful.QTKELocal
 public import CFSG.Quasithin.EmptyFaithful.S1519
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.GroupTheory.ElementaryAbelianTransport_2
 
 public section
 
@@ -66,7 +70,7 @@ theorem z2_le_V (h : Setting1516 T Mc M Z₁ Z₂ V₁ V₂) : Z₂ ≤ V154 T M
 theorem V_le_T (hq : quasithinQTFE14Cat G T Mc) (hM : IsMf T Mc M)
     (h : Setting1516 T Mc M Z₁ Z₂ V₁ V₂) : V154 T Mc M ≤ T := by
   rw [h.hV]
-  exact (isTwoReducedIn_VZ hq hM.1.1).2
+  exact (s14118_isTwoReducedIn hq hM.1.1).2
 
 theorem V_isElemAbelian (hq : quasithinQTFE14Cat G T Mc) (hM : IsMf T Mc M)
     (h : Setting1516 T Mc M Z₁ Z₂ V₁ V₂) : IsElemAbelian 2 (V154 T Mc M) := by
@@ -75,13 +79,10 @@ theorem V_isElemAbelian (hq : quasithinQTFE14Cat G T Mc) (hM : IsMf T Mc M)
 
 theorem z1_isElemAbelian (hq : quasithinQTFE14Cat G T Mc) (hM : IsMf T Mc M)
     (h : Setting1516 T Mc M Z₁ Z₂ V₁ V₂) : IsElemAbelian 2 Z₁ :=
-  isElemAbelian_mono151 h.z1_le_V (h.V_isElemAbelian hq hM)
+  HardMathSupport.Solomon.Proving.isElemAbelian_two_of_le h.z1_le_V (h.V_isElemAbelian hq hM)
 
 theorem z1_le_T (hq : quasithinQTFE14Cat G T Mc) (hM : IsMf T Mc M)
     (h : Setting1516 T Mc M Z₁ Z₂ V₁ V₂) : Z₁ ≤ T := h.z1_le_V.trans (h.V_le_T hq hM)
-
-theorem thompsonJi_le_self1516 (R : Subgroup G) (i : ℕ) : thompsonJi R i ≤ R :=
-  iSup₂_le fun _ hA => hA.1
 
 theorem z_le_vE_of_hV (hV : V154 T Mc M = VZ T M) :
     quasithinOmegaOneCenter T ≤ vE1516 T Mc M := by
@@ -89,7 +90,7 @@ theorem z_le_vE_of_hV (hV : V154 T Mc M = VZ T M) :
   · rw [hV]
     exact le_conjClosure _ _
   · intro z hz
-    have hzc := (quasithinOmegaOneCenter_le_center T hz).2
+    have hzc := (SzF53B2.B2Base.zb_le_S T hz).2
     exact Subgroup.mem_centralizer_iff.mpr fun j hj =>
       Subgroup.mem_centralizer_iff.mp hzc j (thompsonJi_le_self1516 T 1 hj)
 
@@ -124,7 +125,7 @@ theorem lemma_15_1_17 {T Mc M Z₁ Z₂ V₁ V₂ : Subgroup G} (hq : quasithinQ
     Lemma15117Concl T M Z₁ := by
   have hZ1V : Z₁ ≤ V154 T Mc M := hS.z1_le_V
   have hJC : thompsonJ T ≤ T ⊓ Subgroup.centralizer (V154 T Mc M : Set G) :=
-    le_inf (thompsonJ_le_self151 T) (le_centralizer_of_commutator_eq_bot h19.one_commute)
+    le_inf (S152Fin.thompsonJ_le_left T) (le_centralizer_of_commutator_eq_bot h19.one_commute)
   have hJS : thompsonJ T ≤ s1516 T Z₁ :=
     hJC.trans (inf_le_inf_left T (Subgroup.centralizer_le hZ1V))
   have hrank : 0 < CFSG.Open.pRank 2 T := by
@@ -156,7 +157,7 @@ theorem conjAct_mem_oTwoUpper_autOn {K V : Subgroup G} (hKN : K ≤ Subgroup.nor
     {y : G} (hyK : y ∈ K) (hyodd : Odd (orderOf y)) :
     conjAct V ⟨y, hKN hyK⟩ ∈ oTwoUpper (autOn K V) := by
   apply mem_oTwoUpper_of_odd
-  · exact mem_autOn_iff_exists.mpr ⟨y, hKN hyK, hyK, rfl⟩
+  · exact FLc.mem_autOn_iff.mpr ⟨y, hKN hyK, hyK, rfl⟩
   · have h1 : orderOf (conjAct V ⟨y, hKN hyK⟩) ∣
         orderOf (⟨y, hKN hyK⟩ : Subgroup.normalizer (V : Set G)) := orderOf_map_dvd _ _
     have h2 : orderOf (⟨y, hKN hyK⟩ : Subgroup.normalizer (V : Set G)) = orderOf y :=
@@ -262,7 +263,7 @@ theorem isSylowTwoOf_of_normalizer_le1516 {S H K : Subgroup G} (hS2 : IsPGroup 2
       rw [Subgroup.subgroupOf_eq_top] at htop
       exact absurd htop (not_le_of_gt hlt)
     obtain ⟨x, hxn, hxS⟩ :=
-      IsConcreteLE.exists_of_lt (Group.normalizerCondition_of_isNilpotent _ hlt')
+      exists_mem_notMem_of_lt (Group.normalizerCondition_of_isNilpotent _ hlt')
     set g : G := ((x : H) : G) with hg
     have hgH : g ∈ H := (x : H).2
     have key : ∀ y : (P : Subgroup H),
@@ -299,14 +300,6 @@ theorem isSylowTwoOf_of_normalizer_le1516 {S H K : Subgroup G} (hS2 : IsPGroup 2
   rw [hPeq]
   exact P.not_dvd_index
 
-omit [Finite G] in
-theorem normalizer_le_normalizer_of_char1516 {Q C : Subgroup G} (hCQ : C ≤ Q)
-    (hchar : (C.subgroupOf Q).Characteristic) :
-    Subgroup.normalizer (Q : Set G) ≤ Subgroup.normalizer (C : Set G) := by
-  have := CFSG.LieType.BorelTits.normalizer_le_normalizer_map_of_characteristic (H := Q)
-    (C.subgroupOf Q)
-  rwa [Subgroup.map_subgroupOf_eq_of_le hCQ] at this
-
 theorem lemma_15_1_18_four {T Mc M Z₁ : Subgroup G} (hq : quasithinQTFE14Cat G T Mc)
     (h17 : Lemma15117Concl T M Z₁) :
     IsSylowTwoOf (s1516 T Z₁) (g1_1516 Z₁) := by
@@ -327,10 +320,10 @@ theorem lemma_15_1_18_seven_isUniqueM {T Mc Z₁ : Subgroup G} (hq : quasithinQT
     intro t ht
     rw [Subgroup.mem_centralizer_iff]
     intro z hz
-    have hzc := (quasithinOmegaOneCenter_le_center T hz).2
+    have hzc := (SzF53B2.B2Base.zb_le_S T hz).2
     exact (Subgroup.mem_centralizer_iff.mp hzc t ht).symm
   have hsyl : IsSylowTwoOf T (Subgroup.centralizer (quasithinOmegaOneCenter T : Set G)) :=
-    isSylowTwoOf_of_le151 hq.sylow hTC
+    isSylowTwoOf_of_isSylowTwo hq.sylow hTC
   have hCZ : Subgroup.centralizer (quasithinOmegaOneCenter T : Set G) ≤ M' :=
     (eq_oTwoUpper_sup_of_isSylowTwoOf hsyl).le.trans
       (sup_le (h1.trans (le_sup_left.trans hM'.2)) (le_sup_right.trans hM'.2))
@@ -343,10 +336,10 @@ theorem normalizer_le_mc_of_char1516 {T Mc Z₁ C : Subgroup G}
   have hMZN : mZ1516 Mc Z₁ ≤ Subgroup.normalizer (q1_1516 Mc Z₁ : Set G) :=
     le_normalizer_pCoreOf 2 _
   have hN : mZ1516 Mc Z₁ ⊔ T ≤ Subgroup.normalizer (C : Set G) :=
-    (sup_le hMZN h3).trans (normalizer_le_normalizer_of_char1516 hCQ hchar)
+    (sup_le hMZN h3).trans (normalizer_le_normalizer_of_characteristic hCQ hchar)
   have hC2 : IsPGroup 2 C := (pCoreOf_isPGroup 2 _).to_le hCQ
   obtain ⟨M', hM', hle⟩ :=
-    exists_maxTwoLocal_ge (L := Subgroup.normalizer (C : Set G)) ⟨C, hC1, hC2, rfl⟩
+    H13.NQBlock.exists_maxTwoLocal_ge_of_isTwoLocal (L := Subgroup.normalizer (C : Set G)) ⟨C, hC1, hC2, rfl⟩
   have : M' = Mc := hU.2 M' ⟨hM', hN.trans hle⟩
   rw [← this]
   exact hle
@@ -371,7 +364,7 @@ theorem lemma_15_1_18_five {T Mc M Z₁ Z₂ V₁ V₂ : Subgroup G} (hq : quasi
     cgsIn (g1_1516 Z₁) (q1_1516 Mc Z₁) = mZ1516 Mc Z₁ ∧
       mZ1516 Mc Z₁ = g1_1516 Z₁ ⊓ Subgroup.normalizer (q1_1516 Mc Z₁ : Set G) ∧
       HypC23 (g1_1516 Z₁) (q1_1516 Mc Z₁) (mZ1516 Mc Z₁) := by
-  have hZ1p : IsPGroup 2 Z₁ := isPGroup_of_isElemAbelian (hS.z1_isElemAbelian hq hM)
+  have hZ1p : IsPGroup 2 Z₁ := LocalAnalysis.GLTheoremB.isPGroup_of_isElemAbelian' (hS.z1_isElemAbelian hq hM)
   have hZ1G : Z₁ ≤ g1_1516 Z₁ := hS.z1_le_g1 hq hM
   have hZ1MZ : Z₁ ≤ mZ1516 Mc Z₁ := le_inf hZ1G (hS.z1_le_T hq hM |>.trans hq.t_le_mc)
   have hMZN1 : mZ1516 Mc Z₁ ≤ Subgroup.normalizer (Z₁ : Set G) :=
@@ -419,10 +412,10 @@ theorem lemma_15_1_18_six (h116 : AS116Statement) {T Mc M Z₁ Z₂ V₁ V₂ : 
   intro z hz hz1
   have hzm := mem_quasithinOmegaOneCenter_iff.mp hz
   refine h116 G hq.qtke.2.1 Z₁ (g1_1516 Z₁) (s1516 T Z₁) T Mc z
-    (isPGroup_of_isElemAbelian (hS.z1_isElemAbelian hq hM)) hS.z1_ne
+    (LocalAnalysis.GLTheoremB.isPGroup_of_isElemAbelian' (hS.z1_isElemAbelian hq hM)) hS.z1_ne
     (sup_le (hS.z1_le_g1 hq hM) le_rfl) (Subgroup.centralizer_le_normalizer _) h4
-    (isSylowTwoOf_of_le151 hq.sylow le_top) (s1516_le T Z₁) hzm.1 hzm.2.1 hz1 hzm.2.2
-    hq.mc_max (centralizer_singleton_le_mc_of_mem_omegaOneCenter hq hz hz1)
+    (isSylowTwoOf_of_isSylowTwo hq.sylow le_top) (s1516_le T Z₁) hzm.1 hzm.2.1 hz1 hzm.2.2
+    hq.mc_max (S14110.centralizer_singleton_le_mc hq hz hz1)
 
 theorem exists_eq_mul_of_isSylowTwoOf1516 {H T : Subgroup G} (hT : IsSylowTwoOf T H) {x : G}
     (hx : x ∈ H) : ∃ t ∈ T, ∃ o ∈ oTwoUpper H, x = t * o := by
@@ -472,10 +465,10 @@ theorem lemma_15_1_18_three {T Mc M Z₁ : Subgroup G} (hq : quasithinQTFE14Cat 
   set B : Subgroup G := Mc ⊓ Subgroup.centralizer (VZ T Mc : Set G) with hB
   have hTM : T ≤ M := hM.1.1.2
   have hTMc : T ≤ Mc := hq.t_le_mc
-  have hTMcS : IsSylowTwoOf T Mc := isSylowTwoOf_of_le151 hq.sylow hTMc
+  have hTMcS : IsSylowTwoOf T Mc := isSylowTwoOf_of_isSylowTwo hq.sylow hTMc
   have hBN : Mc ≤ Subgroup.normalizer (B : Set G) :=
-    le_normalizer_inf151 Subgroup.le_normalizer
-      ((le_normalizer_VZ T Mc).trans (normalizer_le_normalizer_centralizer _))
+    le_normalizer_inf' Subgroup.le_normalizer
+      ((le_normalizer_VZ T Mc).trans (normalizer_le_centralizer_normalizer _))
   have hBC : B ≤ Subgroup.centralizer (quasithinOmegaOneCenter T : Set G) := fun x hx =>
     Subgroup.centralizer_le (le_conjClosure (quasithinOmegaOneCenter T) Mc) hx.2
   have hPMZ : oTwoUpper B ≤ MZ := (oTwoUpper_mono hBC).trans h1
@@ -505,7 +498,7 @@ theorem lemma_15_1_18_three {T Mc M Z₁ : Subgroup G} (hq : quasithinQTFE14Cat 
     obtain ⟨k, hk⟩ := exists_pow_mem_oTwoUpper K₀ hn
     have hnN : n ∈ Subgroup.normalizer (oTwoUpper B : Set G) := hPN hn.1.2
     have hxo : n * o * n⁻¹ ∈ oTwoUpper B := (Subgroup.mem_normalizer_iff.mp hnN o).mp ho
-    obtain ⟨y, hy, hyeq⟩ := A4.exists_pow_mul_eq hxo hnN (2 ^ k)
+    obtain ⟨y, hy, hyeq⟩ := GroupTheory.CoprimeActionSupport.exists_pow_eq_mul_pow hxo hnN (2 ^ k)
     refine ⟨k, ?_⟩
     have : n * o = (n * o * n⁻¹) * n := by group
     rw [this, hyeq]
@@ -521,8 +514,8 @@ theorem lemma_15_1_18_three {T Mc M Z₁ : Subgroup G} (hq : quasithinQTFE14Cat 
     exact le_antisymm hU1 hU2
   set A : Subgroup G := M ⊓ Subgroup.centralizer (V154 T Mc M : Set G) with hA
   have hMA : M ≤ Subgroup.normalizer (A : Set G) :=
-    le_normalizer_inf151 Subgroup.le_normalizer
-      ((le_normalizer_V154 T Mc M).trans (normalizer_le_normalizer_centralizer _))
+    le_normalizer_inf' Subgroup.le_normalizer
+      ((le_normalizer_V154 T Mc M).trans (normalizer_le_centralizer_normalizer _))
   have hTA : T ≤ Subgroup.normalizer (oTwoUpper A : Set G) :=
     (hTM.trans hMA).trans (normalizer_le_normalizer_oTwoUpper A)
   have hTO : T ≤ Subgroup.normalizer (oTwoUpper MZ : Set G) := by

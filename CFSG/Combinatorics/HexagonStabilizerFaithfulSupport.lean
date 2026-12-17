@@ -102,16 +102,10 @@ theorem dist_iso_le {W W' : Type*} {H : SimpleGraph W} {H' : SimpleGraph W'} (φ
       (fun h' => h (SimpleGraph.Iso.reachable_iff.mp h'))]
     exact Nat.zero_le _
 
-theorem dist_iso {W W' : Type*} {H : SimpleGraph W} {H' : SimpleGraph W'} (φ : H ≃g H')
-    (u v : W) : H'.dist (φ u) (φ v) = H.dist u v := by
-  refine le_antisymm (dist_iso_le φ u v) ?_
-  have h := dist_iso_le φ.symm (φ u) (φ v)
-  rwa [RelIso.symm_apply_apply, RelIso.symm_apply_apply] at h
-
 theorem dist_iso_of_fixed {W : Type*} {H : SimpleGraph W} (φ : H ≃g H) {a : W} (ha : φ a = a)
     (x : W) : H.dist a (φ x) = H.dist a x := by
   calc H.dist a (φ x) = H.dist (φ a) (φ x) := by rw [ha]
-    _ = H.dist a x := dist_iso φ a x
+    _ = H.dist a x := SimpleGraph.Iso.dist_eq φ a x
 
 variable (G : SimpleGraph V) (col : G.Coloring Bool)
 

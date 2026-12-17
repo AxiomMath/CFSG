@@ -16,12 +16,10 @@ public import CFSG.CharacterTheory.BrauerThirdMainTheorem.NormalizerClassLifting
 public import CFSG.CharacterTheory.BrauerThirdMainTheorem.PrincipalClassDefects
 public import CFSG.CharacterTheory.Semidihedral.Principal.DegreeZeroGram
 public import CFSG.CharacterTheory.TwoRankLowerBound.BrauerCharacterCriterion
-public import CFSG.ClassicalGroups
 public import CFSG.ClassicalInvolution.ModelFacts.PairFrameExcLevi
 public import CFSG.ClassicalInvolution.Models.SymplecticPairs.Quadruple
 public import CFSG.ClassicalInvolution.QuaternionStructure
 public import CFSG.ClassicalInvolution.WeakCT.Main
-public import CFSG.GH74.GLS.Defs
 public import CFSG.GH74.GLS.Stage1.Thm3.Sec5.Closed
 public import CFSG.GH74.GLS.Stage1.Thm3.Sec5.Statements
 public import CFSG.GH74.GLS.Stage1.Thm6.Sec12.Defs
@@ -60,7 +58,6 @@ public import CFSG.LocalAnalysis.SectionRank.EvenCover.Catalog
 public import CFSG.LocalAnalysis.SectionRank.LargeRee.SuzukiData
 public import CFSG.LocalAnalysis.SectionRank.OddCover.CatalogOdd
 public import CFSG.LocalAnalysis.SectionRank.SectionAssemblyBase
-public import CFSG.LocalAnalysis.SectionRank.Sporadic.J4LocalBase
 public import CFSG.LocalAnalysis.SectionRank.Sporadic.MathieuLocalBase
 public import CFSG.LocalAnalysis.SectionRank.TitsCover
 public import CFSG.LocalAnalysis.SeitzReduction.E6PilotHR4
@@ -85,7 +82,6 @@ public import CFSG.LocalAnalysis.ShultStronglyClosedTI.MinimalLocalFailureSylowA
 public import CFSG.LocalAnalysis.ShultStronglyClosedTI.MinimalLocalFailureSylowAssemblyProper
 public import CFSG.Monster.B.TwoA.Unitary.Orbit1408Points
 public import CFSG.Quasithin.Background.A1cTransfer
-public import CFSG.Quasithin.Background.A3Components
 public import CFSG.Quasithin.Background.A3ComponentsAmbient
 public import CFSG.Quasithin.Background.G11Stmts
 public import CFSG.RankThree.Classical.SteinbergBJSymplecticSquareZeroCentralizer
@@ -106,16 +102,10 @@ public import CFSG.RankThree.SteinbergR3EOrthogonalCoprimeCyclic
 public import CFSG.Sporadic.Bridge.LyData
 public import CFSG.Sporadic.Fi24.Faithful
 public import CFSG.Sporadic.Fi24.SepSpec
-public import CFSG.Sporadic.HN.CertificateBase
-public import CFSG.Sporadic.J4Base
 public import CFSG.Sporadic.Ly.ActionBase
-public import CFSG.Sporadic.Ly.CertificateBase
 public import CFSG.Sporadic.Ly.FaithSpec
 public import CFSG.Sporadic.Ly.OrbitSpec
 public import CFSG.Sporadic.Ly.Simple
-public import CFSG.Sporadic.LyBase
-public import CFSG.Sporadic.ON.SimpleBase
-public import CFSG.Sporadic.Presentation.Ly
 public import CFSG.Sporadic.Schreier.LyChain11
 public import CFSG.Sporadic.Schreier.TitsOther
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.FiniteFieldPrimeOrderFixedSubfield
@@ -129,10 +119,18 @@ public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Section4.SecondCaseEq
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Section4.SecondCaseEquationTenStructuralIdentities
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Section4.SecondCasePSL2FieldProjectionArithmetic
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Section4.SecondCasePSL2OrderPSubgroupCount
-public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Suzuki.OddGraphReconstruction
-public import Certificates.Certificate1016Base
 public import Certificates.Certificate1021
-public import Certificates.Certificate3085Base
+import CFSG.Mathlib.Algebra.Group.Nat.Even
+import CFSG.RankThree.PartTwo.KFacts.K71Sp4
+public import CFSG.ClassicalGroups.SpecialLinear.InvolutionTransvectionClass
+public import CFSG.ClassicalGroups.SpecialLinear.TransvectionConjugacy
+public import CFSG.Sporadic.Presentation.LyInputs
+public import Certificates.Data.CFSGNative.SectionRank.J4Local
+public meta import Certificates.Data.CFSGNative.SectionRank.J4Local
+import CFSG.Mathlib.Algebra.Order.Star.Basic
+import CFSG.Shared.Mathlib.Algebra.Group.End
+import CFSG.Shared.Mathlib.Algebra.Ring.GeomSum
+import CFSG.Shared.Mathlib.RingTheory.RegularLocalRing.Defs_11
 
 public section
 
@@ -143,7 +141,7 @@ open CFSG.Assembly.LowTwoRank CFSG.Assembly.RankThreeEven
 open CFSG.LocalAnalysis.ComponentInitial.SymplecticHigher
 open CFSG.LocalAnalysis.ComponentInitial.SymplecticFlag (proj)
 open CFSG.RankThree.PartTwo.KFacts (conjAut_mem_inner_of_charTwo innAut_le_range_spConjAut
-  fieldAut_mem_range_conjAut_iff sp4_even_order_three_field_descent mul_mulAutConj_mul_inv)
+  fieldAut_mem_range_conjAut_iff sp4_even_order_three_field_descent)
 
 section Sp4
 
@@ -163,15 +161,9 @@ theorem sp4Equiv_symm (g : StatedSp 2 F) : (sp4Equiv (F := F)).symm g = proj 2 F
   rw [MulEquiv.apply_symm_apply, sp4Equiv_proj]
 
 omit [Finite F] in
-theorem proj_injective_sp4 : Function.Injective (proj 2 F : StatedSp 2 F →* Z) := by
-  intro a b h
-  have := congrArg (sp4Equiv (F := F)) h
-  rwa [sp4Equiv_proj, sp4Equiv_proj] at this
-
-omit [Finite F] in
 theorem conj_injective_sp4 : Function.Injective (MulAut.conj : Z →* MulAut Z) :=
   conj_injective_of_mulEquiv (sp4Equiv (F := F))
-    (CFSG.SeitzReduction.SymplecticPilot.center_statedSp_eq_bot 2)
+    (LocalAnalysis.RankThreeTheoremC.KFactProofs.Stroth.AlmostSimple.center_statedSp_eq_bot 2)
 
 theorem sp4_aut_cube_form {α : MulAut Z} (hα : α ^ 3 = 1) :
     ∃ (g : Z) (σ : F ≃+* F), α = MulAut.conj g * fieldAut 2 F σ := by
@@ -227,7 +219,7 @@ theorem eInvFour_sp4_inner (h3 : 3 ∣ Nat.card F - 1) {Ē : Subgroup (MulAut Z)
     rw [← map_mul, ← map_inv, ← map_mul]
   refine eInvFour_of_two_gens hE3 hE9 hσ₀E hτ₀E hσ₀1 hτ₀
     (W := W.map (proj 2 F)) (CFSG.Open.IsElemAbelian.map hWab _)
-    (by rw [Subgroup.card_map_of_injective proj_injective_sp4, hW4]) ?_ ?_ (Or.inl ?_)
+    (by rw [Subgroup.card_map_of_injective Quasithin.Sp4.proj_injective, hW4]) ?_ ?_ (Or.inl ?_)
   · rintro _ ⟨x, hx, rfl⟩
     refine ⟨_, hW1 x hx, ?_⟩
     rw [← hz₁, MulAut.conj_apply]
@@ -238,13 +230,13 @@ theorem eInvFour_sp4_inner (h3 : 3 ∣ Nat.card F - 1) {Ē : Subgroup (MulAut Z)
     exact (hconjW z₂ x).symm
   · refine ⟨proj 2 F w, ⟨w, hw, rfl⟩, fun h => hmove ?_⟩
     rw [← hz₁, MulAut.conj_apply, hconjW] at h
-    exact proj_injective_sp4 h
+    exact Quasithin.Sp4.proj_injective h
 
 theorem eInvFour_sp4_fixing (h3 : 3 ∣ Nat.card F - 1) {σ : F ≃+* F} (hσ : orderOf σ = 3)
     {Ē : Subgroup (MulAut Z)} (hE3 : IsElemAbelian 3 Ē) (hE9 : Nat.card Ē = 9)
     (hσE : fieldAut 2 F σ ∈ Ē) : EInvFour Z Ē := by
   classical
-  have := CFSG.RankThree.GF2n.Stroth80.isCyclic_ringEquiv F
+  have := isCyclic_ringEquiv F
   have : Finite (F ≃+* F) := Finite.of_injective (fun τ : F ≃+* F => (τ : F → F))
     (fun a b h => RingEquiv.ext (fun x => congrFun h x))
   have hinj := conj_injective_sp4 (F := F)
@@ -265,7 +257,7 @@ theorem eInvFour_sp4_fixing (h3 : 3 ∣ Nat.card F - 1) {σ : F ≃+* F} (hσ : 
     exact congrArg Subtype.val this
   have hfix : fieldAut 2 F σ g₀ = g₀ := by
     apply hinj
-    rw [← mul_mulAutConj_mul_inv (fieldAut 2 F σ) g₀, hcomm]
+    rw [← Fischer.mul_conj_mul_inv (fieldAut 2 F σ) g₀, hcomm]
     group
   have hg₀3 : g₀ ^ 3 = 1 := by
     apply hinj
@@ -277,7 +269,7 @@ theorem eInvFour_sp4_fixing (h3 : 3 ∣ Nat.card F - 1) {σ : F ≃+* F} (hσ : 
   obtain ⟨g, hg⟩ : ∃ g : StatedSp 2 F, g = sp4Equiv g₀ := ⟨_, rfl⟩
   have hg₀proj : g₀ = proj 2 F g := by rw [hg, ← sp4Equiv_symm, MulEquiv.symm_apply_apply]
   have hgfix : fieldSp 2 F σ g = g := by
-    apply proj_injective_sp4
+    apply Quasithin.Sp4.proj_injective
     rw [← fieldAut_proj, ← hg₀proj]
     exact hfix
   obtain ⟨ω, hω, hω1⟩ := exists_primitive_cube_root h3
@@ -288,7 +280,7 @@ theorem eInvFour_sp4_fixing (h3 : 3 ∣ Nat.card F - 1) {σ : F ≃+* F} (hσ : 
     (fun h => hg₀1 (sp4Equiv.injective (by rw [← hg, h, map_one]))) hgfix
   refine eInvFour_of_two_gens hE3 hE9 hσE hg₀E hΦ1 hg₀a (W := W.map (proj 2 F))
     (CFSG.Open.IsElemAbelian.map hWab _)
-    (by rw [Subgroup.card_map_of_injective proj_injective_sp4, hW4]) ?_ ?_ (Or.inr ?_)
+    (by rw [Subgroup.card_map_of_injective Quasithin.Sp4.proj_injective, hW4]) ?_ ?_ (Or.inr ?_)
   · rintro _ ⟨x, hx, rfl⟩
     refine ⟨x, hx, ?_⟩
     rw [fieldAut_proj, hWσ x hx]
@@ -297,12 +289,12 @@ theorem eInvFour_sp4_fixing (h3 : 3 ∣ Nat.card F - 1) {σ : F ≃+* F} (hσ : 
     rw [MulAut.conj_apply, hg₀proj, ← map_mul, ← map_inv, ← map_mul]
   · refine ⟨proj 2 F w, ⟨w, hw, rfl⟩, fun h => hmove ?_⟩
     rw [MulAut.conj_apply, hg₀proj, ← map_mul, ← map_inv, ← map_mul] at h
-    exact proj_injective_sp4 h
+    exact Quasithin.Sp4.proj_injective h
 
 theorem eInvFour_sp4_outer (h3 : 3 ∣ Nat.card F - 1) {Ē : Subgroup (MulAut Z)}
     (hE3 : IsElemAbelian 3 Ē) (hE9 : Nat.card Ē = 9)
     (hout : ¬ Ē ≤ (MulAut.conj : Z →* MulAut Z).range) : EInvFour Z Ē := by
-  obtain ⟨a, haE, haI⟩ := IsConcreteLE.not_le_iff_exists.mp hout
+  obtain ⟨a, haE, haI⟩ := not_le_iff_exists_mem_notMem.mp hout
   have ha3 : a ^ 3 = 1 := hE3.2 a haE
   have hD : a ∉ (conjAut 2 F).range := by
     rintro ⟨A, rfl⟩
@@ -328,6 +320,6 @@ theorem eInvNine_of_projSp {X : Type} [Group X] {n : ℕ} (hn0 : 0 < n) (hn : Ev
   have hcard : Nat.card (GaloisField 2 n) = 2 ^ n := GaloisField.card 2 n hn0.ne'
   exact EInvNine.of_mulEquiv (e.trans (CFSG.PGLModel.projSpEquivStatedProj 2 (GaloisField 2 n)))
     (eInvNine_statedProjSp4 (F := GaloisField 2 n)
-      (by rw [hcard]; exact three_dvd_two_pow_sub_one hn))
+      (by rw [hcard]; exact three_dvd_two_pow_sub_one_of_even hn))
 
 end CFSG.RankThree.PartTwo.Sec21.Hering214

@@ -14,10 +14,6 @@ namespace CFSG.Monster.B.Dyadic
 
 open CFSG.Monster.B.Dyadic.Native
 
-theorem ba_size_set! (v : ByteArray) (i : ℕ) (x : UInt8) : (v.set! i x).size = v.size := by
-  cases v with
-  | mk bs => simp [ByteArray.set!, ByteArray.size]
-
 theorem ba_get!_set! (v : ByteArray) (i k : ℕ) (x : UInt8) (hk : k < v.size) :
     (v.set! i x).get! k = if i = k then x else v.get! k := by
   cases v with
@@ -48,7 +44,7 @@ theorem subRow_size (mask q : UInt8) (row : ByteArray) (n : ℕ) :
   | zero =>
     rw [subRow, ite_eq_right (by omega)]
   | succ d ih =>
-    rw [subRow, ite_eq_left (by omega), ih (k + 1) _ (by omega), ba_size_set!]
+    rw [subRow, ite_eq_left (by omega), ih (k + 1) _ (by omega), ByteArray.size_set!]
 
 theorem subRow_get (mask q : UInt8) (row : ByteArray) (n : ℕ) :
     ∀ k₀ v, ∀ k < v.size, (subRow mask q row n k₀ v).get! k =
@@ -62,7 +58,7 @@ theorem subRow_get (mask q : UInt8) (row : ByteArray) (n : ℕ) :
     intro k hk
     rw [subRow, ite_eq_left (by omega)]
     have hk' : k < (v.set! k₀ ((v.get! k₀ - q * row.get! k₀) &&& mask)).size := by
-      rw [ba_size_set!]; exact hk
+      rw [ByteArray.size_set!]; exact hk
     rw [ih (k₀ + 1) _ (by omega) k hk', ba_get!_set! _ _ _ _ hk]
     by_cases hkk : k₀ = k
     · subst hkk
@@ -154,7 +150,7 @@ theorem elimGo_spec {M : ℕ} {mask : UInt8} (hm : GoodMask M mask) (rows : Arra
       set q := UInt8.ofNat ((v.get! j).toNat >>> pexp[j]!)
       set v' := subRow mask q rows[j]! n j v
       have hv' : v'.size = n := by rw [subRow_size]; exact hv
-      have hqs' : (qs.set! j q).size = n := by rw [ba_size_set!]; exact hqs
+      have hqs' : (qs.set! j q).size = n := by rw [ByteArray.size_set!]; exact hqs
       obtain ⟨h1, h2, h3, h4⟩ := ih (j + 1) (by omega) v' (qs.set! j q) hv' hqs'
         (fun t ht ht' => by
           rw [ba_get!_set! _ _ _ _ (by omega), ite_eq_right (by omega)]
@@ -293,3 +289,13 @@ theorem smul_mem_of_sing {n : ℕ} {L : Submodule ℤ (Fin n → ℤ)} {c : ℤ}
   exact L.sum_mem fun i _ => L.smul_mem _ (h i i.2)
 
 end CFSG.Monster.B.Dyadic
+
+end
+
+namespace CFSG.LieType.SeitzGeneration.ExcWideThree.Parrott.D4Graph
+variable {K : Type} [Field K] [Finite K]
+
+omit [Finite K] in
+public theorem card_units_K : Nat.card Kˣ = Nat.card K - 1 := Nat.card_units K
+
+end CFSG.LieType.SeitzGeneration.ExcWideThree.Parrott.D4Graph

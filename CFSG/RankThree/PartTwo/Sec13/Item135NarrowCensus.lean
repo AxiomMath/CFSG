@@ -17,7 +17,6 @@ namespace CFSG.RankThree.PartTwo.Sec13
 open CFSG CFSG.RankThree CFSG.RankThree.PartTwo Matrix
 open CFSG.Assembly.RankThreeEven (projSL projSU localRank)
 open CFSG.ComponentClassification.TBLit (GriessMultipliersAllModels)
-open CFSG.RankThree.PartTwo.KFacts.OutFixCentralThree (isoLThreePi_of_mulEquiv)
 open scoped MatrixGroups
 
 @[expose] def Item4_4Types135 : Prop :=

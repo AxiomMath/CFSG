@@ -2,16 +2,13 @@ module
 
 public import CFSG.Quasithin.Background.B3ThreeCore
 public import CFSG.Quasithin.EmptyFaithful.S143LB
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
 namespace CFSG.Quasithin.H13.U3.GC137
 
 open Subgroup CFSG.Quasithin CFSG.Quasithin.B3 CFSG.Quasithin.S143
-
-theorem zmod_two_add_self_gc (x : ZMod 2) : x + x = 0 := by
-  revert x
-  decide
 
 theorem n6ToV_act_perm (σ : Equiv.Perm (Fin 6)) (a : N6) :
     n6ToV (n6Act σ a) = Mod.act 6 Mod.ut0 σ (n6ToV a) := by
@@ -21,7 +18,7 @@ theorem n6ToV_act_perm (σ : Equiv.Perm (Fin 6)) (a : N6) :
   rw [n6Act_val]
   show _ = Multiplicative.toAdd a.1 (σ⁻¹ i) + Multiplicative.toAdd a.1 (σ⁻¹ 5) +
     Multiplicative.toAdd a.1 (σ⁻¹ 5)
-  rw [add_assoc, zmod_two_add_self_gc, add_zero]
+  rw [add_assoc, two_add_self, add_zero]
   rfl
 
 @[expose] def cK : Mod → ℕ
@@ -160,28 +157,16 @@ theorem fixV_map_projK {k : Mod} (hk : k = Mod.ut0 ∨ k = Mod.u0) (K : Subgroup
       · exact mul_inv_eq_one.1 h
       · exact absurd h (act_u0_mul_inv_ne_c0 σ w)
 
-theorem card_map_mul_card_ker {G H : Type*} [Group G] [Group H] (f : G →* H) (A : Subgroup G)
-    (h : f.ker ≤ A) : Nat.card (A.map f) * Nat.card f.ker = Nat.card A := by
-  have h1 := Subgroup.card_ker_mul_card_range (f.domRestrict A)
-  rw [MonoidHom.ker_domRestrict, MonoidHom.domRestrict_range] at h1
-  have h2 : Nat.card ↥(f.ker.subgroupOf A) = Nat.card f.ker :=
-    Nat.card_congr (Subgroup.subgroupOfEquivOfLe h).toEquiv
-  rw [h2, mul_comm] at h1
-  exact h1
-
-theorem card_modV_ut0 : Nat.card (Mod.V 6 Mod.ut0) = 16 := by
-  rw [← Nat.card_congr n6ModEquiv.toEquiv, n6_card]
-
 theorem card_modV {k : Mod} (hk : k = Mod.ut0 ∨ k = Mod.u0) :
     Nat.card (Mod.V 6 k) = 16 * cK k := by
   have h := Subgroup.card_ker_mul_card_of_surjective (projK_surjective hk)
-  rw [card_ker_projK hk, card_modV_ut0] at h
+  rw [card_ker_projK hk, card_V6] at h
   rw [← h, mul_comm]
 
 theorem card_fixV_act {k : Mod} (hk : k = Mod.ut0 ∨ k = Mod.u0) (K : Subgroup (Gp 6)) :
     Nat.card (fixV (K.map (Mod.act 6 k))) =
       cK k * Nat.card (fixV (K.map (Mod.act 6 Mod.ut0))) := by
-  have h := card_map_mul_card_ker (projK k) (fixV (K.map (Mod.act 6 k)))
+  have h := RankThreeEvenClassification.Helpers.card_map_mul_card_kernel_of_kernel_le (projK k) (fixV (K.map (Mod.act 6 k)))
     (ker_projK_le_fixV hk K)
   rw [fixV_map_projK hk, card_ker_projK hk] at h
   rw [← h, mul_comm]
@@ -193,7 +178,7 @@ theorem rkIdx_fixV_act {k : Mod} (hk : k = Mod.ut0 ∨ k = Mod.u0) (K : Subgroup
   have h1 := Subgroup.index_mul_card (fixV (K.map (Mod.act 6 k)))
   have h2 := Subgroup.index_mul_card (fixV (K.map (Mod.act 6 Mod.ut0)))
   rw [card_modV hk, card_fixV_act hk] at h1
-  rw [card_modV_ut0] at h2
+  rw [card_V6] at h2
   have hc := cK_pos hk
   have ha : 0 < Nat.card (fixV (K.map (Mod.act 6 Mod.ut0))) := Nat.card_pos
   apply Nat.eq_of_mul_eq_mul_right ha

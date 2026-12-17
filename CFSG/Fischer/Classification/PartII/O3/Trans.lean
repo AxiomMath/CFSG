@@ -25,7 +25,7 @@ theorem pairwise_of_forall_isWit
   intro y hy z hz hyz hc
   have hsame : ∀ w ∈ LocalClass E d, ∀ g ∈ LocalClass E d, w * g ≠ g * w → g ∈ fib E d w :=
     fun w hw g hg hwg => ⟨hg.1, (hall w hw.1 g hg.1 hwg d
-      ⟨mem_localClass_symm hd hw, mem_localClass_symm hd hg⟩).2⟩
+      ⟨LocalR3.mem_localClass_symm hd hw, LocalR3.mem_localClass_symm hd hg⟩).2⟩
   have hnorm : LocalGroup E d ≤ Subgroup.normalizer (fib E d y) := by
     rw [LocalGroup, Subgroup.closure_le]
     intro g hg
@@ -66,8 +66,8 @@ theorem exists_affine {a b w v : X} (ha : a ∈ E) (hb : b ∈ E) (hw : IsWit E 
   have hwv : w * v = v * w := Pair.commute_of_isWit hP hw hv hnv
   have hwne : w ≠ v := fun h => hnv (h ▸ hw)
   have hwV : w ∈ LocalClass E v := ⟨hw.1.1.1, hwne, hwv⟩
-  have haw : a ∈ LocalClass E w := mem_localClass_symm ha hw.1.1
-  have hav : a ∈ LocalClass E v := mem_localClass_symm ha hv.1
+  have haw : a ∈ LocalClass E w := LocalR3.mem_localClass_symm ha hw.1.1
+  have hav : a ∈ LocalClass E v := LocalR3.mem_localClass_symm ha hv.1
   have hbw : b ∈ fib E w a := ⟨hb, hw.2⟩
   have hnsub : ¬ fib E v a ⊆ fib E w a := by
     intro hsub

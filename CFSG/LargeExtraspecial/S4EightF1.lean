@@ -4,6 +4,8 @@ public import CFSG.LargeExtraspecial.S4EightG
 public import CFSG.LargeExtraspecial.OrthoF2Basic
 public import CFSG.LargeExtraspecial.S4Span
 public import CFSG.LargeExtraspecial.S4Weak
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.RingTheory.ZMod.LocalRing
 
 public section
 
@@ -39,7 +41,7 @@ theorem fixSub_Lbar_map_conj (x : S.O) :
     fixSub S ((S.Lbar g).map (MulAut.conj x).toMonoidHom) =
       (ZMod 2) ∙ (x : S.Qt ≃ₗ[ZMod 2] S.Qt) (S.cl (g * S.z * g⁻¹)) := by
   ext v
-  rw [mem_fixSub_map_conj, H.fixSub_eq, mem_span_cl_iff, mem_span_cl_iff]
+  rw [mem_fixSub_map_conj, H.fixSub_eq, mem_span_singleton_iff, mem_span_singleton_iff]
   constructor
   · rintro (h | h)
     · left
@@ -105,14 +107,14 @@ theorem exists_apply_eq_add {f₁ f₂ y : S.O} (hf₁ : f₁ ∈ F) (hf₂ : f�
   have hfix : (f : S.Qt ≃ₗ[ZMod 2] S.Qt) (S.cl (g * S.z * g⁻¹)) ∈ fixSub S P := by
     rw [hPf, fixSub_Lbar_map_conj H]
     exact Submodule.mem_span_singleton_self _
-  rw [hP, mem_fixSub_map_conj, fixSub_Lbar_map_conj H, mem_span_cl_iff] at hfix
+  rw [hP, mem_fixSub_map_conj, fixSub_Lbar_map_conj H, mem_span_singleton_iff] at hfix
   rcases hfix with h0 | h1
   · exfalso
     have h2 := congrArg (y : S.Qt ≃ₗ[ZMod 2] S.Qt) h0
     rw [apply_inv_apply_O, map_zero] at h2
     have h3 := congrArg ((f⁻¹ : S.O) : S.Qt ≃ₗ[ZMod 2] S.Qt) h2
     rw [inv_apply_apply_O, map_zero] at h3
-    exact cl_conj_z_ne_zero S H.conj_mem H.conj_ne h3
+    exact Setting.cl_conj_z_ne_zero S H.conj_mem H.conj_ne h3
   · have := congrArg (y : S.Qt ≃ₗ[ZMod 2] S.Qt) h1
     rwa [apply_inv_apply_O, hyc] at this
 
@@ -140,11 +142,11 @@ theorem mem_span_orbitF_iff
       by_cases heq : (f₁ : S.Qt ≃ₗ[ZMod 2] S.Qt) (S.cl (g * S.z * g⁻¹)) =
           (f₂ : S.Qt ≃ₗ[ZMod 2] S.Qt) (S.cl (g * S.z * g⁻¹))
       · left
-        rw [heq, OrthoF2.vec_add_self]
+        rw [heq, f2_add_self]
       · obtain ⟨f, hf, hfe⟩ := hclosed f₁ hf₁ f₂ hf₂ heq
         exact Or.inr ⟨f, hf, by rw [hfe, add_comm]⟩
     | smul c u _ hu =>
-      rcases CFSG.RankThree.Literature.FSmith.zmod2_cases c with rfl | rfl
+      rcases zmod2_cases c with rfl | rfl
       · rw [zero_smul]
         exact Or.inl rfl
       · rwa [one_smul]

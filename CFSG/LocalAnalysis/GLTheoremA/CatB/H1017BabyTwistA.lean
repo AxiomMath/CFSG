@@ -29,7 +29,7 @@ private theorem le_centralizer_of_mulEquiv {G' : Type} [Group G'] (ρ : G ≃* G
     (hET : E ≤ Subgroup.normalizer (T : Set G)) (hsE : s ∈ E)
     (hTs : T ≤ Subgroup.centralizer ({s} : Set G)) :
     T ≤ Subgroup.centralizer (E : Set G) := by
-  have key := h (E.map ρ.toMonoidHom) (T.map ρ.toMonoidHom) (isElemAbelian_map' _ hE)
+  have key := h (E.map ρ.toMonoidHom) (T.map ρ.toMonoidHom) (HardMathSupport.Solomon.Coordinator.i196_isElemAbelian_map _ hE)
     (by rwa [Subgroup.card_map_of_injective ρ.injective]) (hT.map _)
     (by rw [← Subgroup.map_equiv_normalizer_eq]; exact Subgroup.map_mono hET)
     (Subgroup.mem_map.2 ⟨s, hsE, rfl⟩)

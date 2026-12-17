@@ -67,7 +67,7 @@ private theorem three_dvd_card_of_u6 {Ω : Type} [Group Ω] [Finite Ω] {L : Sub
   have hcop : Nat.Coprime 3 (Nat.card ↥L) :=
     (Nat.prime_three.coprime_iff_not_dvd).mpr h3
   have hle : (⊤ : Subgroup ↥L) ≤ GLAPPrimeCore 3 ↥L := by
-    have h := le_pPrimeCore_of_normal_coprime (p := 3) (N := (⊤ : Subgroup ↥L))
+    have h := ComponentInitial.le_pPrimeCore (p := 3) (N := (⊤ : Subgroup ↥L))
       (by infer_instance) (by simpa using hcop)
     simpa [GLAPPrimeCore] using h
   exact top_unique hle
@@ -87,7 +87,7 @@ theorem u6Marking_holds :
   have hLieZ : CFSG.Blueprint.LieModel (↥L ⧸ Subgroup.center ↥L) .PSU 6 2 n :=
     CFSG.LocalAnalysis.GLTheoremA.I91T.lieModel_of_catalogIs_isU6n hcatZ
   obtain ⟨ht, hr, hnlab⟩ :=
-    CFSG.LocalAnalysis.GLTheoremA.I91T.label_of_markedModel6 hMZ hLieZ
+    label_of_markedModel6 hMZ hLieZ
   have hlab_eq : lab = ⟨.twA, 5, n⟩ := by
     obtain ⟨tag, rank, nn⟩ := lab
     simp only [LargeEvenLabel.mk.injEq] at ht hr hnlab ⊢

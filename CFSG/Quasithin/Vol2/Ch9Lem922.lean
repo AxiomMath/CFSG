@@ -55,7 +55,7 @@ theorem commutator_zQ_le (h37c : Vol2Native.A37ForSQTKCat)
   by_contra hnot
   push Not at hnot
   have hU := isElemAbelian_zQ T I
-  have hU2 : IsPGroup 2 ↥(zQ T I) := B2F.isPGroup_of_isElemAbelian hU
+  have hU2 : IsPGroup 2 ↥(zQ T I) := G92.isPGroup_two_of_elem hU
   have hV2 : IsPGroup 2 ↥(fsuV T I) := S.isPGroup_fsuV
   have hUN : fsuL0 T L ⊔ T ≤ Subgroup.normalizer (zQ T I : Set G) := S.L0T_le_normalizer_zQ
   have hCQ := S.centralizerMod_le_Q h37c h38c hnot

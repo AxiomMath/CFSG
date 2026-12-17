@@ -90,7 +90,7 @@ theorem exists_fpf_of_kappa {W : Type} [CommGroup W] {L : Subgroup (MulAut W)} {
   have hnt : Nontrivial ↥L := by
     obtain ⟨F, _, _, hFc, ⟨e⟩⟩ := hnat.exists_equiv
     have h1 : 1 < Nat.card ↥(CFSG.Assembly.LowTwoRank.StatedSL 3 F) := by
-      rw [Vol2.Ch10.SecA.card_statedSL, Vol2.Ch10.SecA.card_SL_three_pow hFc]
+      rw [StatedAPI.card_statedSL, Vol2.Ch11.SecC.B51.card_SL3_eq_pow hFc]
       have h2 : 2 ≤ 2 ^ (3 * m) := Nat.le_self_pow (by omega) 2
       have h3 : 1 ≤ 2 ^ (3 * m) - 1 := by omega
       have h4 : 2 ≤ 2 ^ (2 * m) := Nat.le_self_pow (by omega) 2

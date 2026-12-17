@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.ComponentClassification.CatFactsL4U4IdxS
 public import CFSG.LocalAnalysis.ComponentClassification.CatFactsL4U4IdxRed
 public import CFSG.LocalAnalysis.ComponentClassification.CatFactsL4U4FixL34
+import CFSG.Shared.LocalAnalysis.ComponentClassification.PSL3FourExactModel
 
 public section
 
@@ -22,7 +23,7 @@ theorem T_le_case_l34
   obtain ⟨eZ⟩ := nonempty_quotient_center_equiv_zStarBar h.K
   have hLie : Blueprint.LieModel (OddBar h.K ⧸ center (OddBar h.K)) .PSL 3 2 2 :=
     lieModel_of_mulEquiv_ne_zero eZ.symm (by norm_num) hK
-  obtain ⟨ψ⟩ := CatFactsSmall.nonempty_equiv_psl34_of_lieModel hLie
+  obtain ⟨ψ⟩ := EvenSporadicStandard.L34Q8.nonempty_equiv_S_of_lieModel hLie
   have hZJ : center (OddBar h.J) = ⊥ := by
     rcases hJ with hJ | hJ
     · exact IdxRed.center_eq_bot_of_psl2 hJ

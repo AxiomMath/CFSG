@@ -2,25 +2,13 @@ module
 
 public import CFSG.LocalAnalysis.ComponentInitial.SelfCentralizingCoreAutomorphisms
 public import CFSG.LocalAnalysis.ComponentInitial.RootPairRestriction
+import CFSG.Mathlib.GroupTheory.Solvable
 
 public section
 
 namespace CFSG.Sporadic.SchreierLemmas
 
 open CFSG.LocalAnalysis.ComponentInitial
-
-theorem isSolvable_pi_const {ι T : Type*} [Group T] (hT : Group.IsSolvable T) :
-    Group.IsSolvable (ι → T) := by
-  obtain ⟨n, hn⟩ := hT.solvable
-  refine ⟨n, ?_⟩
-  rw [eq_bot_iff]
-  intro g hg
-  rw [Subgroup.mem_bot]
-  funext i
-  have := Subgroup.map_derivedSeries_le_derivedSeries (Pi.evalMonoidHom (fun _ : ι => T) i) n
-    (Subgroup.mem_map_of_mem _ hg)
-  rw [hn, Subgroup.mem_bot] at this
-  exact this
 
 variable {L : Type*} [Group L]
 

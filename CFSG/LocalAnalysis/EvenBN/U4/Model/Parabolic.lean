@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.EvenBN.U4.Model.ParabolicMatrix
 public import CFSG.LocalAnalysis.EvenBN.U4.Model.Rank
+import CFSG.Mathlib.Algebra.CharP.Invertible
 
 public noncomputable section
 
@@ -66,18 +67,6 @@ theorem miyamotoN2Hom_injective : Function.Injective (miyamotoN2Hom h) := by
 
 @[expose] def miyamotoN2Equiv : SpecialLinearGroup (Fin 2) h.fixedField ≃* miyamotoN2 h :=
   MonoidHom.ofInjective (miyamotoN2Hom_injective h)
-
-theorem miyamotoI1_commute {x y : GL (Fin 4) K} (hx : x ∈ miyamotoI1 h) (hy : y ∈ miyamotoI1 h) :
-    x * y = y * x := by
-  obtain ⟨t, -, rfl⟩ := (mem_miyamotoI1 h).1 hx
-  obtain ⟨s, -, rfl⟩ := (mem_miyamotoI1 h).1 hy
-  rw [← map_mul, ← map_mul, mul_comm]
-
-theorem miyamotoI2_commute' {x y : GL (Fin 4) K} (hx : x ∈ miyamotoI2 h)
-    (hy : y ∈ miyamotoI2 h) : x * y = y * x := by
-  obtain ⟨a, rfl⟩ := hx
-  obtain ⟨b, rfl⟩ := hy
-  rw [← map_mul, ← map_mul, mul_comm]
 
 theorem miyamotoI1_commute_N1 {x y : GL (Fin 4) K} (hx : x ∈ miyamotoI1 h)
     (hy : y ∈ miyamotoN1 h) : x * y = y * x := by
@@ -260,8 +249,8 @@ variable [CharP K 2]
 theorem miyamotoI1_sup_N1_le :
     miyamotoI1 h ⊔ miyamotoN1 h ≤
       gramSU h (miyamotoJ4 K) ⊓ centralizer (miyamotoI1 h : Set (GL (Fin 4) K)) :=
-  sup_le (le_inf (miyamotoI1_le_SU h) fun _ hx => mem_centralizer_iff.2 fun _ hy =>
-      miyamotoI1_commute h hy hx)
+  sup_le (le_inf (miyamotoI1_le_gramSU h) fun _ hx => mem_centralizer_iff.2 fun _ hy =>
+      miyamotoI1_mul_comm h hy hx)
     (le_inf (miyamotoN1_le_gramSU h) fun _ hx => mem_centralizer_iff.2 fun _ hy =>
       miyamotoI1_commute_N1 h hy hx)
 
@@ -269,7 +258,7 @@ theorem miyamotoI2_sup_N2_le :
     miyamotoI2 h ⊔ miyamotoN2 h ≤
       gramSU h (miyamotoJ4 K) ⊓ centralizer (miyamotoI2 h : Set (GL (Fin 4) K)) :=
   sup_le (le_inf (miyamotoI2_le_SU h) fun _ hx => mem_centralizer_iff.2 fun _ hy =>
-      miyamotoI2_commute' h hy hx)
+      miyamotoI2_commute h hy hx)
     (le_inf (miyamotoN2_le_gramSU h) fun _ hx => mem_centralizer_iff.2 fun _ hy =>
       miyamotoI2_commute_N2 h hy hx)
 
@@ -295,7 +284,7 @@ theorem centralizer_miyamotoI1 (hf : 2 ≤ f) :
   obtain ⟨a, ha, i, hi, n, hn, rfl⟩ := exists_mul_of_shapeOne h hgS (z (by decide) (by decide))
     (z (by decide) (by decide)) (z (by decide) (by decide)) (z (by decide) (by decide))
   have hin : i * n ∈ centralizer (miyamotoI1 h : Set (GL (Fin 4) K)) :=
-    ((miyamotoI1_sup_N1_le h) (mul_mem (mem_sup_left hi) (mem_sup_right hn))).2
+    ((miyamotoI1_sup_N1_le h) (mul_mem (Subgroup.mem_sup_left hi) (Subgroup.mem_sup_right hn))).2
   have haC : a ∈ centralizer (miyamotoI1 h : Set (GL (Fin 4) K)) := by
     have := mul_mem hgC (inv_mem hin)
     rwa [show a * i * n * (i * n)⁻¹ = a by group] at this
@@ -305,7 +294,7 @@ theorem centralizer_miyamotoI1 (hf : 2 ≤ f) :
     exact ⟨miyamotoA1_le_P h ha, haC⟩
   rw [miyamotoA1_inf_rootA, mem_bot] at ha1
   rw [ha1, one_mul]
-  exact mul_mem (mem_sup_left hi) (mem_sup_right hn)
+  exact mul_mem (Subgroup.mem_sup_left hi) (Subgroup.mem_sup_right hn)
 
 theorem centralizer_miyamotoI2 (hf : 2 ≤ f) :
     gramSU h (miyamotoJ4 K) ⊓ centralizer (miyamotoI2 h : Set (GL (Fin 4) K)) =
@@ -339,7 +328,7 @@ theorem centralizer_miyamotoI2 (hf : 2 ≤ f) :
   obtain ⟨a, ha, i, hi, n, hn, rfl⟩ := exists_mul_of_shapeTwo h hgS (z (by decide))
     (z (by decide)) (z (by decide))
   have hin : i * n ∈ centralizer (miyamotoI2 h : Set (GL (Fin 4) K)) :=
-    ((miyamotoI2_sup_N2_le h) (mul_mem (mem_sup_left hi) (mem_sup_right hn))).2
+    ((miyamotoI2_sup_N2_le h) (mul_mem (Subgroup.mem_sup_left hi) (Subgroup.mem_sup_right hn))).2
   have haC : a ∈ centralizer (miyamotoI2 h : Set (GL (Fin 4) K)) := by
     have := mul_mem hgC (inv_mem hin)
     rwa [show a * i * n * (i * n)⁻¹ = a by group] at this
@@ -349,20 +338,20 @@ theorem centralizer_miyamotoI2 (hf : 2 ≤ f) :
     exact ⟨miyamotoA2_le_P h ha, haC⟩
   rw [miyamotoA2_inf_rootB, mem_bot] at ha1
   rw [ha1, one_mul]
-  exact mul_mem (mem_sup_left hi) (mem_sup_right hn)
+  exact mul_mem (Subgroup.mem_sup_left hi) (Subgroup.mem_sup_right hn)
 
 theorem normalizer_miyamotoA1 :
     gramSU h (miyamotoJ4 K) ⊓ normalizer (miyamotoA1 h : Set (GL (Fin 4) K)) =
       miyamotoA1 h ⊔ (miyamotoI1 h ⊔ miyamotoN1 h) := by
   refine le_antisymm (fun g hg => ?_) (sup_le (le_inf (miyamotoUnipotent_le_SU h true false)
-    le_normalizer) (sup_le (le_inf (miyamotoI1_le_SU h) ((miyamotoI1_le_I h).trans
+    le_normalizer) (sup_le (le_inf (miyamotoI1_le_gramSU h) ((miyamotoI1_le_I h).trans
       (miyamotoI_le_normalizer_unipotent h true false))) (le_inf (miyamotoN1_le_gramSU h)
         (miyamotoN1_le_normalizer_A1 h))))
   obtain ⟨hgS, hgN⟩ := mem_inf.1 hg
   obtain ⟨h02, h03, h12, h13⟩ := shapeOne_of_mem_normalizer_A1 h hgN
   obtain ⟨a, ha, i, hi, n, hn, rfl⟩ := exists_mul_of_shapeOne h hgS h02 h03 h12 h13
-  exact mul_mem (mul_mem (mem_sup_left ha) (mem_sup_right (mem_sup_left hi)))
-    (mem_sup_right (mem_sup_right hn))
+  exact mul_mem (mul_mem (Subgroup.mem_sup_left ha) (Subgroup.mem_sup_right (Subgroup.mem_sup_left hi)))
+    (Subgroup.mem_sup_right (Subgroup.mem_sup_right hn))
 
 theorem normalizer_A2_le_normalizer_Z :
     normalizer (miyamotoA2 h : Set (GL (Fin 4) K)) ≤
@@ -383,8 +372,8 @@ theorem mem_levi_of_mem_normalizer_Z {g : GL (Fin 4) K} (hgS : g ∈ gramSU h (m
     g ∈ miyamotoA2 h ⊔ (miyamotoI2 h ⊔ miyamotoN2 h) := by
   obtain ⟨h03, h13, h23⟩ := shapeTwo_of_mem_normalizer_Z h hgN
   obtain ⟨a, ha, i, hi, n, hn, rfl⟩ := exists_mul_of_shapeTwo h hgS h03 h13 h23
-  exact mul_mem (mul_mem (mem_sup_left ha) (mem_sup_right (mem_sup_left hi)))
-    (mem_sup_right (mem_sup_right hn))
+  exact mul_mem (mul_mem (Subgroup.mem_sup_left ha) (Subgroup.mem_sup_right (Subgroup.mem_sup_left hi)))
+    (Subgroup.mem_sup_right (Subgroup.mem_sup_right hn))
 
 theorem normalizer_miyamotoA2 :
     gramSU h (miyamotoJ4 K) ⊓ normalizer (miyamotoA2 h : Set (GL (Fin 4) K)) =
@@ -472,16 +461,6 @@ theorem miyamotoI2Hom_mem_I2pow_iff [CharP K 2] (a : Kˣ) :
     simp only [MonoidHom.coe_comp, Function.comp_apply, powMonoidHom_apply]
     rw [eq_pow_pow_sub_one_of_norm h hu]
 
-theorem miyamotoN2_commute_Z {n z : GL (Fin 4) K} (hn : n ∈ miyamotoN2 h)
-    (hz : z ∈ miyamotoZ h) : n * z = z * n := by
-  obtain ⟨m, -, -, hm⟩ := (mem_miyamotoN2 h).1 hn
-  obtain ⟨d, -, rfl⟩ := hz
-  apply Units.ext
-  rw [Units.val_mul, Units.val_mul, hm, coe_miyamotoXGL]
-  ext i j
-  fin_cases i <;> fin_cases j <;>
-    simp [miyamotoN2Mat, miyamotoX, Matrix.mul_apply, Fin.sum_univ_four]
-
 variable [CharP K 2]
 
 theorem miyamotoA2_sup_I2pow_N2_le :
@@ -490,7 +469,7 @@ theorem miyamotoA2_sup_I2pow_N2_le :
   refine sup_le (le_inf (miyamotoUnipotent_le_SU h false true) fun x hx => ?_)
     (sup_le (le_inf ((miyamotoI2pow_le_I2 h).trans (miyamotoI2_le_SU h)) ?_)
       (le_inf (miyamotoN2_le_gramSU h) fun n hn => mem_centralizer_iff.2 fun z hz =>
-        (miyamotoN2_commute_Z h hn hz).symm))
+        (miyamotoN2_mul_comm_Z h hn hz).symm))
   · rw [← centerIn_miyamotoA2 h]
     exact mem_centralizer_iff.2 fun z hz => (mem_centralizer_iff.1 hz.2 x hx).symm
   · rintro _ ⟨b, rfl⟩
@@ -512,9 +491,9 @@ theorem centralizer_miyamotoZ :
   obtain ⟨h03, h13, h23⟩ := shapeTwo_of_mem_normalizer_Z h (centralizer_le_normalizer _ hgC)
   obtain ⟨a, ha, i, hi, n, hn, rfl⟩ := exists_mul_of_shapeTwo h hgS h03 h13 h23
   have hle := miyamotoA2_sup_I2pow_N2_le h
-  have haC : a ∈ centralizer (miyamotoZ h : Set (GL (Fin 4) K)) := (hle (mem_sup_left ha)).2
+  have haC : a ∈ centralizer (miyamotoZ h : Set (GL (Fin 4) K)) := (hle (Subgroup.mem_sup_left ha)).2
   have hnC : n ∈ centralizer (miyamotoZ h : Set (GL (Fin 4) K)) :=
-    (hle (mem_sup_right (mem_sup_right hn))).2
+    (hle (Subgroup.mem_sup_right (Subgroup.mem_sup_right hn))).2
   have hiC : i ∈ centralizer (miyamotoZ h : Set (GL (Fin 4) K)) := by
     have := mul_mem (mul_mem (inv_mem haC) hgC) (inv_mem hnC)
     rwa [show a⁻¹ * (a * i * n) * n⁻¹ = i by group] at this
@@ -528,8 +507,8 @@ theorem centralizer_miyamotoZ :
     simpa using e.2.2.2
   have hi' : miyamotoI2Hom h a₀ ∈ miyamotoI2pow h :=
     (miyamotoI2Hom_mem_I2pow_iff h a₀).2 (eq_one_of_sq_eq_one hN)
-  exact mul_mem (mul_mem (mem_sup_left ha) (mem_sup_right (mem_sup_left hi')))
-    (mem_sup_right (mem_sup_right hn))
+  exact mul_mem (mul_mem (Subgroup.mem_sup_left ha) (Subgroup.mem_sup_right (Subgroup.mem_sup_left hi')))
+    (Subgroup.mem_sup_right (Subgroup.mem_sup_right hn))
 
 end CentralizerZ
 
@@ -593,7 +572,7 @@ theorem normalizer_miyamotoP :
   obtain ⟨-, -, h23⟩ := shapeTwo_of_mem_normalizer_Z h hgZ
   obtain ⟨h01, -⟩ := row_zero_of_col_three h hgS h03 h13 h23
   obtain ⟨p, hp, d, hd, rfl⟩ := exists_mul_of_lower h hgS h01 h02 h03 h12 h13 h23
-  exact mul_mem (mem_sup_left hp) (mem_sup_right hd)
+  exact mul_mem (Subgroup.mem_sup_left hp) (Subgroup.mem_sup_right hd)
 
 omit [CharP K 2] in
 theorem miyamotoP_inf_I : miyamotoP h ⊓ miyamotoI h = ⊥ := by

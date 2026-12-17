@@ -1,6 +1,8 @@
 module
 public import CFSG.LocalAnalysis.WeakClosure81.OddCentral.Decomposition
 public import CFSG.LocalAnalysis.WeakClosure81.OddCentral.InvertsChief
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Shared.Mathlib.Algebra.Group.Basic
 public section
 namespace CFSG.LocalAnalysis.WeakClosure81.OddCentral
 open Subgroup
@@ -99,9 +101,9 @@ theorem centralizes_of_s3_frame {r : ℕ} (hr : r.Prime) (hrM : ¬ r ∣ Nat.car
     ((hdc' i k).mul_right (hdc' i l)).mul_left ((hdc' j k).mul_right (hdc' j l))
   have hc : c * c = 1 := by
     rw [hcdef]
-    exact mul_sq_eq_one (mul_sq_eq_one (hd 0) (hd 1) (hdc 0 1)) (hd 2)
+    exact mul_mul_self_eq_one (mul_mul_self_eq_one (hd 0) (hd 1) (hdc 0 1)) (hd 2)
       ((hdc' 0 2).mul_left (hdc' 1 2))
-  have hz : ∀ a, z a * z a = 1 := fun a => mul_sq_eq_one (hd _) (hd _) (hdc _ _)
+  have hz : ∀ a, z a * z a = 1 := fun a => mul_mul_self_eq_one (hd _) (hd _) (hdc _ _)
   have hz2 : z 2 = z 0 * z 1 := by
     rw [hz0, hz1, hz2', show d 1 * d 2 * (d 2 * d 0) = d 1 * (d 2 * d 2) * d 0 by group, hd 2,
       mul_one, hdc 1 0]

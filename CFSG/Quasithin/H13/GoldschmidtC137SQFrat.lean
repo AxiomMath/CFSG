@@ -1,29 +1,11 @@
 module
 
 public import Mathlib.GroupTheory.Sylow
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
 
 public section
 
 namespace CFSG.Quasithin.H13.U3.GC137.SQ
-
-theorem mem_normalizer_of_conj_le {H : Type} [Group H] [Finite H] (P : Subgroup H) {g : H}
-    (hg : ∀ x ∈ P, g * x * g⁻¹ ∈ P) : g ∈ Subgroup.normalizer (P : Set H) := by
-  have hle : P.map (MulAut.conj g).toMonoidHom ≤ P := by
-    rintro _ ⟨x, hx, rfl⟩
-    exact hg x hx
-  have heq : P.map (MulAut.conj g).toMonoidHom = P :=
-    Subgroup.eq_of_le_of_card_ge hle (by
-      rw [Subgroup.card_map_of_injective (MulAut.conj g).injective])
-  rw [Subgroup.mem_normalizer_iff]
-  intro x
-  refine ⟨hg x, fun hx => ?_⟩
-  rw [← heq] at hx
-  obtain ⟨y, hy, hyx⟩ := hx
-  simp only [MulEquiv.coe_toMonoidHom, MulAut.conj_apply] at hyx
-  have : y = x := by
-    have h1 := congrArg (fun z => g⁻¹ * z * g) hyx
-    simpa [mul_assoc] using h1
-  exact this ▸ hy
 
 theorem exists_mem_normalizer_map_eq {H S : Type} [Group H] [Finite H] [Group S]
     (π : H →* S) (hπ : Function.Surjective π) {p : ℕ} [Fact p.Prime] (P : Sylow p H) {s : S}
@@ -61,7 +43,7 @@ theorem exists_mem_normalizer_map_eq {H S : Type} [Group H] [Finite H] [Group S]
   have hbM : (b : H) ∈ M := hb
   obtain ⟨x, hxP, hx⟩ := hbM
   have ha' : (a : H) ∈ Subgroup.normalizer (P : Set H) := by
-    refine mem_normalizer_of_conj_le (P : Subgroup H) fun y hy => ?_
+    refine ksm_mem_normalizer_of_map_le (P : Subgroup H) fun y hy => ?_
     have hyK : y ∈ K := (hPM.trans hMK) hy
     have hyPK : (⟨y, hyK⟩ : K) ∈ (PK : Subgroup K) := hy
     have := (Subgroup.mem_normalizer_iff.1 ha ⟨y, hyK⟩).1 hyPK

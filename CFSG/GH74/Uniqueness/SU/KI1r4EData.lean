@@ -37,7 +37,7 @@ theorem L85Data.of_basic {T : Sylow 2 H} {x y : H} {A R : Subgroup H} (hR : RDat
       ∃ z ∈ K, (∀ k ∈ K, z * k = k * z) ∧ z ≠ 1)
     (hcomp : ∃ K : Subgroup H, IsComponent K) : L85Data T x y A R := by
   classical
-  have hEn : (layer H).Normal := layer_normal H
+  have hEn : (layer H).Normal := LocalAnalysis.RankFourTheoremC.PEmpty.L6KD.layer_normal_of_group H
   have hLT : (T : Subgroup H) ⊓ layer H ≤ R := by
     intro g hg
     rw [hR.R_eq]
@@ -68,7 +68,7 @@ theorem L85Data.of_basic {T : Sylow 2 H} {x y : H} {A R : Subgroup H} (hR : RDat
     intro K hK
     obtain ⟨z, hzK, hzc, hz1⟩ := hK1 K hK
     have hzE : ∀ g ∈ layer H, z * g = g * z := center_of_component_central hK hzK hzc
-    have hzT : z ∈ (T : Subgroup H) := hEz z (component_le_layer hK hzK) hzE
+    have hzT : z ∈ (T : Subgroup H) := hEz z (OddStandard.AltStdSec.le_layer_of_isComponent hK hzK) hzE
     obtain ⟨n, hn⟩ := T.isPGroup ⟨z, hzT⟩
     have hn' : z ^ 2 ^ n = 1 := congrArg Subtype.val hn
     have hord : orderOf z ∣ 2 ^ n := orderOf_dvd_of_pow_eq_one hn'

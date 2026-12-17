@@ -2,47 +2,20 @@ module
 
 public import CFSG.LocalAnalysis.StandardType.GGSporKRestDefs
 public import Certificates.Certificate9124
-public import Certificates.Certificate9357
 import CFSG.GroupTheory.Fitting.CharacteristicP
 import CFSG.ThirdParty.QiuzhenCFSG.FeitThompson.Fitting.Core
 import CFSG.GroupTheory.LocalCores.Components
 import CFSG.LocalAnalysis.StandardType.GGSporKRestComp
 import CFSG.Quasithin.Background.E1Solv
-import CFSG.Sporadic.Presentation.J4
 import CFSG.Sporadic.Presentation.McL
 public import CFSG.Certificates.CentralizerPresented
+import Certificates.Kernel.J4.Bridge
 
 public section
 
 namespace CFSG.StandardType.SporadicShape
 
 open CFSG CFSG.Assembly
-
-private theorem ggSporKRestOverP_isComponent {X : Type} [Group X] {C : Subgroup X}
-    (hC : IsComponentOf C ⊤) : CFSG.IsComponent C :=
-  (CFSG.isComponent_iff_open C).2 (CFSG.Assembly.isComponentOf_iff_open.1 hC)
-
-private theorem ggSporKRestOverP_sylow_normalizer_le {K : Type} [Group K] [Finite K] {p : ℕ}
-    [Fact p.Prime] {E Y : Subgroup K} (hEp : IsPGroup p E) (hE1 : E ≠ ⊥)
-    (S : Sylow p K) (hSY : (S : Subgroup K) ≤ Y) (hctl : SporKRestControls E Y) :
-    ∃ S₁ : Sylow p K, E ≤ S₁ ∧ (S₁ : Subgroup K) ≤ Y ∧
-      Subgroup.normalizer ((S₁ : Subgroup K) : Set K) ≤ Y := by
-  obtain ⟨P, hEP⟩ := hEp.exists_le_sylow
-  obtain ⟨g, hg⟩ := MulAction.exists_smul_eq K P S
-  obtain ⟨⟨e₀, he₀⟩, he₀1⟩ := (Subgroup.ne_bot_iff_exists_ne_one).1 hE1
-  replace he₀1 : e₀ ≠ 1 := fun h => he₀1 (Subtype.ext h)
-  have hconj : ∀ x ∈ (P : Subgroup K), g * x * g⁻¹ ∈ Y := by
-    intro x hx
-    have h := Subgroup.smul_mem_pointwise_smul x (MulAut.conj g) (P : Subgroup K) hx
-    rw [← Sylow.coe_subgroup_smul, hg, MulAut.smul_def, MulAut.conj_apply] at h
-    exact hSY h
-  have hgY : g⁻¹ ∈ Y := hctl e₀ he₀ he₀1 g⁻¹ (by simpa using hconj e₀ (hEP he₀))
-  have hPY : (P : Subgroup K) ≤ Y := fun x hx => by
-    have := Y.mul_mem (Y.mul_mem hgY (hconj x hx)) (Y.inv_mem hgY)
-    simpa [mul_assoc] using this
-  refine ⟨P, hEP, hPY, fun n hn => ?_⟩
-  have hn' := (Subgroup.mem_normalizer_iff''.1 hn e₀).1 (hEP he₀)
-  exact hctl e₀ he₀ he₀1 n (hPY hn')
 
 theorem ggSporKRest_coverOrUnmarked_of_fstar_isPGroup {K : Type} [Group K] [Finite K] {p : ℕ}
     [Fact p.Prime] (hp2 : p ≠ 2)
@@ -73,7 +46,7 @@ theorem ggSporKRest_coverOrUnmarked_of_fstar_isPGroup {K : Type} [Group K] [Fini
     rw [CFSG.generalizedFitting.eq_sup]
     exact (CFSG.LocalCores.component_le_layer hC').trans le_sup_right
   have : Group.IsNilpotent ↥(C.map φ.toMonoidHom) := (hF.to_le hle).isNilpotent
-  exact CFSG.Quasithin.E1.not_isSolvable_of_isComponent hC' inferInstance
+  exact Quasithin.E3.component_not_isSolvable hC' inferInstance
 
 @[expose] def SporKRestAsch86J4Eleven : Prop :=
   ∀ (S : Sylow 11 (TauCeti.CFSGIndex.sporadic .J4).Group)
@@ -98,7 +71,7 @@ theorem ggSporKRest_coverOrUnmarked_J4_11_of_asch86
     (hA : SporKRestAsch86J4Eleven) :
     SporKRestCoverOrUnmarked 11 (TauCeti.CFSGIndex.sporadic .J4).Group :=
   haveI : Finite (TauCeti.CFSGIndex.sporadic .J4).Group :=
-    CFSG.Sporadic.Presentation.J4.finite_card_le.1
+    CertificateChecks.KernelBounds.j4.1
   haveI : Fact (Nat.Prime 11) := ⟨by norm_num⟩
   ggSporKRest_coverOrUnmarked_of_fstar_isPGroup (by norm_num) hA
 

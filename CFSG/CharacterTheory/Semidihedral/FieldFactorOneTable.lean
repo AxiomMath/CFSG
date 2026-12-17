@@ -2,6 +2,7 @@ module
 
 public import CFSG.CharacterTheory.Semidihedral.FieldFactorOneTableRelations
 public import Mathlib.RingTheory.SimpleRing.Principal
+import CFSG.Shared.Mathlib.Tactic.NormNum.Eq
 
 public section
 

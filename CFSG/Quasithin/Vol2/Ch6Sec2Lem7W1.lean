@@ -4,6 +4,8 @@ public import CFSG.Quasithin.EmptyFaithful.SBc3List
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.DoubleA3.Lemma36Cent
 public import CFSG.Quasithin.Background.FFC8A
 public import Certificates.Data.ExceptionalSL3
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.Order.Hom.PowersetCard
 
 public section
 
@@ -16,19 +18,11 @@ section OddCore
 
 variable {Γ : Type*} [Group Γ]
 
-theorem mem_map_conj_iff627 {H : Subgroup Γ} {k x : Γ} :
-    x ∈ H.map (MulAut.conj k).toMonoidHom ↔ k⁻¹ * x * k ∈ H := by
-  constructor
-  · rintro ⟨h, hh, rfl⟩
-    simpa [MulAut.conj_apply, mul_assoc] using hh
-  · intro hx
-    exact ⟨k⁻¹ * x * k, hx, by simp [MulAut.conj_apply, mul_assoc]⟩
-
 variable [Finite Γ]
 
 theorem oddCoreIn_le_oddCoreIn627 {N K : Subgroup Γ} (hNK : N ≤ K)
     (hn : K ≤ Subgroup.normalizer (N : Set Γ)) : oddCoreIn N ≤ oddCoreIn K := by
-  refine DoubleA3.le_oddCoreIn_of_odd ((oddCoreIn_le N).trans hNK) (fun k hk => ?_)
+  refine SBd14.le_oddCoreIn_of_normalizer ((E3.oddCoreIn_le N).trans hNK) (fun k hk => ?_)
     (odd_card_oddCoreIn N)
   set c := MulAut.conj k with hc
   set C := (oddCoreIn N).map c.toMonoidHom with hC
@@ -36,23 +30,23 @@ theorem oddCoreIn_le_oddCoreIn627 {N K : Subgroup Γ} (hNK : N ≤ K)
   have hNmap : N.map c.toMonoidHom = N := Subgroup.mem_normalizer_iff_map_conj_eq.mp hkN
   have hCN : C ≤ N := by
     rw [← hNmap]
-    exact Subgroup.map_mono (oddCoreIn_le N)
+    exact Subgroup.map_mono (E3.oddCoreIn_le N)
   have hNC : N ≤ Subgroup.normalizer (C : Set Γ) := by
     intro n hnN
     have hn' : k⁻¹ * n * k ∈ N := by
       have := (Subgroup.mem_normalizer_iff.mp ((Subgroup.normalizer _).inv_mem hkN) n).mp hnN
       simpa [mul_assoc] using this
-    have h1 := le_normalizer_oddCoreIn N hn'
+    have h1 := E3.le_normalizer_oddCoreIn N hn'
     rw [Subgroup.mem_normalizer_iff]
     intro x
-    rw [hC, mem_map_conj_iff627, mem_map_conj_iff627]
+    rw [hC, mem_map_conj_iff', mem_map_conj_iff']
     rw [Subgroup.mem_normalizer_iff] at h1
     rw [h1 (k⁻¹ * x * k)]
     constructor <;> intro h <;> convert h using 1 <;> group
   have hCodd : Odd (Nat.card C) := by
     rw [hC, Subgroup.card_map_of_injective c.injective]
     exact odd_card_oddCoreIn N
-  have hle : C ≤ oddCoreIn N := DoubleA3.le_oddCoreIn_of_odd hCN hNC hCodd
+  have hle : C ≤ oddCoreIn N := SBd14.le_oddCoreIn_of_normalizer hCN hNC hCodd
   have heq : C = oddCoreIn N := Subgroup.eq_of_le_of_card_ge hle
     (by rw [hC, Subgroup.card_map_of_injective c.injective])
   exact Subgroup.mem_normalizer_iff_map_conj_eq.mpr heq
@@ -66,7 +60,7 @@ theorem le_normalizer_cenOdd627 (X : Subgroup Γ) :
   intro x hx
   rw [Subgroup.mem_normalizer_iff]
   intro y
-  have hxO := le_normalizer_oddCoreIn X hx
+  have hxO := E3.le_normalizer_oddCoreIn X hx
   constructor
   · rintro ⟨hyX, hyC⟩
     refine ⟨X.mul_mem (X.mul_mem hx hyX) (X.inv_mem hx), Subgroup.mem_centralizer_iff.mpr ?_⟩
@@ -95,7 +89,7 @@ theorem commute_of_odd_cenOdd627 {X J P : Subgroup Γ} (hJY : J ≤ cenOdd627 X)
     (hPn : J ≤ Subgroup.normalizer (P : Set Γ)) (hP : Odd (Nat.card P)) :
     ∀ y ∈ cenOdd627 X, ∀ p ∈ P, y * p = p * y := by
   intro y hy p hp
-  have h1 : P ≤ oddCoreIn J := DoubleA3.le_oddCoreIn_of_odd hPJ hPn hP
+  have h1 : P ≤ oddCoreIn J := SBd14.le_oddCoreIn_of_normalizer hPJ hPn hP
   have h2 : oddCoreIn J ≤ oddCoreIn (cenOdd627 X) := oddCoreIn_le_oddCoreIn627 hJY hJn
   have h3 : oddCoreIn (cenOdd627 X) ≤ oddCoreIn X :=
     oddCoreIn_le_oddCoreIn627 inf_le_left (le_normalizer_cenOdd627 X)
@@ -175,14 +169,14 @@ theorem sl2Two_data627 {Γ : Type} [Group Γ] {G : Subgroup Γ} {K : Type} [Fiel
     (hK : Nat.card K = 2) (e : ↥G ≃* ↥(StatedSL 2 K)) :
     ∃ x ∈ G, orderOf x = 3 ∧ (∀ y ∈ G, orderOf y = 3 → y ∈ Subgroup.zpowers x) ∧
       ∃ y ∈ G, x * y ≠ y * x := by
-  have : CharP K 2 := R3c.charP_two_of_natCard_eq_two_pow (f := 1) (by simpa using hK)
+  have : CharP K 2 := HardMathSupport.Solomon.Coordinator.YS08.LieQ.charP_two_of_card_two_pow' (f := 1) (by simpa using hK)
   set φ := specialLinearGroupEquivStatedSL 2 K with hφ
   set x₀ : ↥G := e.symm (φ sl2x627) with hx₀
   set y₀ : ↥G := e.symm (φ sl2y627) with hy₀
   have hx₀3 : orderOf x₀ = 3 := by
     rw [hx₀, MulEquiv.orderOf_eq, MulEquiv.orderOf_eq, orderOf_sl2x627]
   have hG6 : Nat.card ↥G = 6 := by
-    rw [Nat.card_congr e.toEquiv, R3c.card_statedSL_two_pow (n := 1) (by simpa using hK)]
+    rw [Nat.card_congr e.toEquiv, SmithD321.card_statedSL_two (n := 1) (by simpa using hK)]
     norm_num
   have : Finite ↥G := Nat.finite_of_card_ne_zero (by rw [hG6]; norm_num)
   refine ⟨(x₀ : Γ), x₀.2, by rw [Subgroup.orderOf_coe, hx₀3], fun y hy hy3 => ?_,
@@ -204,15 +198,15 @@ theorem factor_cases627 {Γ : Type} [Group Γ] [Finite Γ] {G : Subgroup Γ}
   rcases hf with ⟨n, K, _, _, hn, hK, ⟨e⟩⟩ | ⟨⟨e⟩⟩ | ⟨m, K, _, _, hm, hmo, hK, ⟨e⟩⟩
   · rcases Nat.lt_or_ge 1 n with h2 | h1
     · left
-      have : CharP K 2 := R3c.charP_two_of_natCard_eq_two_pow hK
+      have : CharP K 2 := HardMathSupport.Solomon.Coordinator.YS08.LieQ.charP_two_of_card_two_pow' hK
       have h4 : 4 ≤ Nat.card K := by
         rw [hK]
         calc 4 = 2 ^ 2 := by norm_num
           _ ≤ 2 ^ n := Nat.pow_le_pow_right (by norm_num) h2
-      have := CFSG.Quasithin.H13.NQRigid.isSimpleGroup_statedSL_two_charTwo (F := K) h4
+      have := Ch4.CentK.isSimpleGroup_statedSL2_S3 (F := K) h4
       have hs : IsSimpleGroup ↥G := e.isSimpleGroup
       have hcard : Nat.card ↥G = 2 ^ n * (4 ^ n - 1) := by
-        rw [Nat.card_congr e.toEquiv, R3c.card_statedSL_two_pow hK]
+        rw [Nat.card_congr e.toEquiv, SmithD321.card_statedSL_two hK]
       refine ⟨G, le_rfl, ?_, isQuasisimple_of_simple_of_four_dvd627 hs ?_, ?_⟩
       · rw [Subgroup.subgroupOf_self]
         infer_instance
@@ -279,13 +273,6 @@ theorem le_normalizer_zpowers627 {Γ : Type*} [Group Γ] [Finite Γ] {J : Subgro
     exact h j hj
   · rw [Subgroup.card_map_of_injective (MulAut.conj j).injective]
 
-theorem one_le_of_card_eq_two_pow627 {K : Type} [Field K] [Finite K] {n : ℕ}
-    (hK : Nat.card K = 2 ^ n) : 1 ≤ n := by
-  rcases Nat.eq_zero_or_pos n with rfl | hn
-  · have := Finite.one_lt_card_iff_nontrivial.2 (inferInstance : Nontrivial K)
-    simp [hK] at this
-  · exact hn
-
 variable {Q : Type} [CommGroup Q] [Finite Q]
 
 theorem b56Case1_cenOdd627 [Finite (MulAut Q)] {X A : Subgroup (MulAut Q)}
@@ -300,19 +287,19 @@ theorem b56Case1_cenOdd627 [Finite (MulAut Q)] {X A : Subgroup (MulAut Q)}
   classical
   set Y := cenOdd627 X with hY
   set J := ffJ Y with hJ
-  have hAJ : A ≤ J := B6.le_ffJ hA
+  have hAJ : A ≤ J := B19.le_ffJ hA
   have hJY : J ≤ Y := B6.ffJ_le Y
   have hJn : Y ≤ Subgroup.normalizer (J : Set (MulAut Q)) := B6.le_normalizer_ffJ Y
   have hYsn : IsSubnormal Y X := A3.subnormal_of_normal inf_le_left
     ((Subgroup.normal_subgroupOf_iff_le_normalizer inf_le_left).mpr (le_normalizer_cenOdd627 X))
-  have hJsn : IsSubnormal J X := A3.subnormal_trans (A3.subnormal_of_normal hJY
+  have hJsn : IsSubnormal J X := LocalAnalysis.GLTheoremA.I142N.isSubnormal_trans' (A3.subnormal_of_normal hJY
     ((Subgroup.normal_subgroupOf_iff_le_normalizer hJY).mpr hJn)) hYsn
   have hfac : ∀ G : Subgroup (MulAut Q), G ≤ J → (G.subgroupOf J).Normal → B56FactorList ↥G →
       ∃ L ≤ G, IsSubnormal L X ∧ CFSG.IsQuasisimple ↥L ∧ 3 ∣ Nat.card L := by
     intro G hGJ hGn hf
-    have hGsn : IsSubnormal G X := A3.subnormal_trans (A3.subnormal_of_normal hGJ hGn) hJsn
+    have hGsn : IsSubnormal G X := LocalAnalysis.GLTheoremA.I142N.isSubnormal_trans' (A3.subnormal_of_normal hGJ hGn) hJsn
     rcases factor_cases627 hf with ⟨L, hLG, hLn, hLq, hL3⟩ | ⟨x, hxG, hx3, hxall, y, hyG, hxy⟩
-    · exact ⟨L, hLG, A3.subnormal_trans (A3.subnormal_of_normal hLG hLn) hGsn, hLq, hL3⟩
+    · exact ⟨L, hLG, LocalAnalysis.GLTheoremA.I142N.isSubnormal_trans' (A3.subnormal_of_normal hLG hLn) hGsn, hLq, hL3⟩
     · exfalso
       have hGnorm : J ≤ Subgroup.normalizer (G : Set (MulAut Q)) :=
         (Subgroup.normal_subgroupOf_iff_le_normalizer hGJ).mp hGn
@@ -334,7 +321,7 @@ theorem b56Case1_cenOdd627 [Finite (MulAut Q)] {X A : Subgroup (MulAut Q)}
     obtain ⟨L₁, hL₁, hsn₁, hq₁, h3₁⟩ := hfac G₁ (hsup ▸ le_sup_left) hn₁ hf₁
     obtain ⟨L₂, hL₂, hsn₂, hq₂, h3₂⟩ := hfac G₂ (hsup ▸ le_sup_right) hn₂ hf₂
     have heq := huniq L₁ L₂ hsn₁ hsn₂ hq₁ hq₂ h3₁ h3₂
-    apply SBc3.ne_bot_of_isQuasisimple hq₁
+    apply S152V.ne_bot_of_quasisimple hq₁
     rw [eq_bot_iff, ← hinf]
     exact le_inf hL₁ (heq ▸ hL₂)
   rcases hcases with h1 | ⟨⟨e⟩, -⟩ | ⟨G₁, G₂, hsup, hinf, hc, hf₁, hf₂, -⟩ |
@@ -373,7 +360,7 @@ theorem b56Case1_cenOdd627 [Finite (MulAut Q)] {X A : Subgroup (MulAut Q)}
       rcases h₂ with ⟨⟨e₂⟩, -⟩ | ⟨n, F, _, _, hF, π, hR⟩
       · exact Or.inr (Or.inr ⟨1, ZMod 2, inferInstance, inferInstance, le_rfl, odd_one, by simp,
           ⟨e₂⟩⟩)
-      · exact Or.inl ⟨n, F, inferInstance, inferInstance, one_le_of_card_eq_two_pow627 hF, hF,
+      · exact Or.inl ⟨n, F, inferInstance, inferInstance, one_le_of_card_field hF, hF,
           ⟨(FFC.equivOfRealizes (FFModel.nat_faithful _) hR).symm⟩⟩
     exact htwo G₁ G₂ hsup hinf hc hf₁ hf₂
 

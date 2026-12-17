@@ -1,6 +1,14 @@
 module
 
 public import CFSG.LocalAnalysis.EvenSmallLie.ThreeTransposition.Section24
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.Mathlib.FieldTheory.Finite.Basic_4
+import CFSG.Shared.Mathlib.FieldTheory.Normal.Defs_9
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement_3
 
 public section
 
@@ -13,38 +21,14 @@ variable {G : Type} [Group G]
 
 section Sylow
 
-theorem mem_smul_sylow_iff {p : ℕ} (T : Sylow p G) (g x : G) :
-    x ∈ (g • T : Sylow p G) ↔ g⁻¹ * x * g ∈ T := by
-  rw [← SetLike.mem_coe, Sylow.coe_smul, Set.mem_smul_set_iff_inv_smul_mem]
-  simp [MulAut.smul_def]
-
-theorem mul_eq_of_conj_eq {x f : G} (h : x * f * x⁻¹ = f) : x * f = f * x := by
-  calc x * f = x * f * x⁻¹ * x := by group
-    _ = f * x := by rw [h]
-
-theorem mul_mul_self_of_commute {x y : G} (hx : x * x = 1) (hy : y * y = 1)
-    (h : x * y = y * x) : x * y * (x * y) = 1 := by
-  calc x * y * (x * y) = x * (y * x) * y := by simp only [mul_assoc]
-    _ = x * (x * y) * y := by rw [← h]
-    _ = 1 := by rw [← mul_assoc, hx, one_mul, hy]
-
 theorem mul_self_of_mem_closure_of_pairwise {S : Set G} (hS : ∀ x ∈ S, ∀ y ∈ S, x * y = y * x)
     (hS2 : ∀ x ∈ S, x * x = 1) {x : G} (hx : x ∈ Subgroup.closure S) : x * x = 1 := by
   induction hx using Subgroup.closure_induction with
   | mem x hx => exact hS2 x hx
   | one => exact mul_one 1
   | mul x y hx hy ihx ihy =>
-    exact mul_mul_self_of_commute ihx ihy (commute_of_mem_closure_of_pairwise hS hx hy)
+    exact mul_self_of_commute ihx ihy (commute_of_mem_closure_of_pairwise hS hx hy)
   | inv x _ ih => rw [← mul_inv_rev, ih, inv_one]
-
-theorem isPGroup_closure_of_pairwise {S : Set G} (hS : ∀ x ∈ S, ∀ y ∈ S, x * y = y * x)
-    (hS2 : ∀ x ∈ S, x * x = 1) : IsPGroup 2 (Subgroup.closure S) := by
-  have key : ∀ x ∈ Subgroup.closure S, x * x = 1 := fun x hx =>
-    mul_self_of_mem_closure_of_pairwise hS hS2 hx
-  intro g
-  refine ⟨1, ?_⟩
-  ext
-  simpa [pow_two] using key g g.2
 
 theorem exists_sylow_of_pairwise {S : Set G} (hS : ∀ x ∈ S, ∀ y ∈ S, x * y = y * x)
     (hS2 : ∀ x ∈ S, x * x = 1) : ∃ T : Sylow 2 G, S ⊆ T := by
@@ -275,7 +259,7 @@ theorem IsOddTranspositionSet.centralizer_le_normalizer_of_commute [Finite G]
   have hS : ∀ x ∈ ({a, b, c} : Set G), ∀ y ∈ ({a, b, c} : Set G), x * y = y * x := by
     rintro x (rfl | rfl | rfl) y (rfl | rfl | rfl) <;> first | rfl | assumption | exact Eq.symm ‹_›
   have hS2 : ∀ x ∈ ({a, b, c} : Set G), x * x = 1 := by
-    rintro x (rfl | rfl | rfl) <;> exact mul_self_of_orderOf (hD2 _ ‹_›)
+    rintro x (rfl | rfl | rfl) <;> exact mul_self_eq_one_of_orderOf_eq_two (hD2 _ ‹_›)
   obtain ⟨T', hT'⟩ := exists_sylow_of_pairwise hS hS2
   obtain ⟨g, rfl⟩ := MulAction.exists_smul_eq G T T'
   have hmem : ∀ x ∈ D, x ∈ ({a, b, c} : Set G) → g⁻¹ * x * g ∈ (T : Set G) ∩ D := by
@@ -315,7 +299,7 @@ theorem IsOddTranspositionSet.connected_of_sylow [Finite G]
     by_contra hcon
     push Not at hcon
     refine h1 (Set.ext fun x => ⟨fun ⟨hxcl, hx1⟩ => ?_, fun hx =>
-      ⟨Subgroup.subset_closure hx, ne_one_of_orderOf (hD2 x hx.2)⟩⟩)
+      ⟨Subgroup.subset_closure hx, OddStandard.Solomon75.sca_ne_one (hD2 x hx.2)⟩⟩)
     have key : ∀ y ∈ Subgroup.closure ((T : Set G) ∩ D), y ∈ (T : Set G) ∩ D ∨ y = 1 := by
       intro y hy
       induction hy using Subgroup.closure_induction with
@@ -331,22 +315,22 @@ theorem IsOddTranspositionSet.connected_of_sylow [Finite G]
         · simpa only [one_mul] using ihz
       | inv y _ ihy =>
         rcases ihy with hy | rfl
-        · exact Or.inl (by rwa [inv_of_orderOf (hD2 y hy.2)])
+        · exact Or.inl (by rwa [z_inv_eq (hD2 y hy.2)])
         · exact Or.inr inv_one
     exact (key x hxcl).resolve_right hx1
-  have hd2 := mul_self_of_orderOf (hD2 d hd.2)
-  have he2 := mul_self_of_orderOf (hD2 e he.2)
+  have hd2 := mul_self_eq_one_of_orderOf_eq_two (hD2 d hd.2)
+  have he2 := mul_self_eq_one_of_orderOf_eq_two (hD2 e he.2)
   have hde : d * e = e * d :=
     hodd.commute_of_mem_pGroup hD2 T.isPGroup hd.2 hd.1 he.2 he.1
   have hed : e ≠ d := fun h => hx1 (by rw [h, hd2])
   have heloc : e ∈ LocalClass D d := ⟨he.2, hed, hde.symm⟩
-  have hx2 : d * e * (d * e) = 1 := mul_mul_self_of_commute hd2 he2 hde
+  have hx2 : d * e * (d * e) = 1 := mul_self_of_commute hd2 he2 hde
   have hxo : orderOf (d * e) = 2 := orderOf_mul_of_commute hd2 he2 hed.symm hde
   have hNd : ∀ u ∈ D, u ∈ Subgroup.normalizer (compSet D d) → u ∈ compSet D d := by
     intro u hu huN
     obtain ⟨f, hf, hfu⟩ := exists_fixed_of_component h3 hd.2 huN (hD2 u hu)
     rw [← compSet_eq hf]
-    exact mem_compSet_of_commute (compSet_subset d hf) hu (mul_eq_of_conj_eq hfu).symm
+    exact mem_compSet_of_commute (compSet_subset d hf) hu (comm_of_conj' hfu).symm
   have hCx : Subgroup.centralizer {d * e} ≤ Subgroup.normalizer (compSet D d) := by
     have h := hodd.centralizer_le_normalizer hDinv hD2 hd.2 heloc
     rwa [← hde] at h
@@ -358,7 +342,7 @@ theorem IsOddTranspositionSet.connected_of_sylow [Finite G]
     exact hu.symm.trans hv
   intro a ha
   by_contra haΔ
-  have ha2 := mul_self_of_orderOf (hD2 a ha)
+  have ha2 := mul_self_eq_one_of_orderOf_eq_two (hD2 a ha)
   have hxa : ¬ Odd (orderOf (d * e * a)) := by
     intro hodd'
     obtain ⟨g, -, hg⟩ := Timmesfeld.exists_conj_of_odd_orderOf_mul hx2 ha2 hodd'
@@ -406,7 +390,7 @@ theorem IsOddTranspositionSet.connected_of_sylow [Finite G]
   obtain ⟨f, hf, hfx⟩ := exists_fixed_of_component h3 ha
     (hCz (Subgroup.mem_centralizer_singleton_iff.2 hzx)) hxo
   have hfΔ : f ∈ compSet D d := hNd f (compSet_subset a hf)
-    (hCx (Subgroup.mem_centralizer_singleton_iff.2 (mul_eq_of_conj_eq hfx).symm))
+    (hCx (Subgroup.mem_centralizer_singleton_iff.2 (comm_of_conj' hfx).symm))
   exact haΔ (by rw [← compSet_eq hfΔ]; exact mem_compSet_comm hf)
 
 end OneThree

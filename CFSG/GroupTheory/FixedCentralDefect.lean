@@ -2,6 +2,7 @@ module
 
 public import CFSG.ClassicalInvolution.LBalance.Glauberman.CoprimeAction
 public import CFSG.LocalAnalysis.ComponentClassification.CatalogueBFixedCentralQuotientAlgebra
+import CFSG.Mathlib.Algebra.Group.End
 
 public noncomputable section
 
@@ -116,10 +117,6 @@ theorem normHom_three_apply {A : Type*} [CommGroup A] (φ : MulAut A) (a : A) :
     normHom φ 3 a = a * φ a * φ (φ a) := by
   rw [CFSG.ClassicalInvolution.GlaubermanAut.normHom_apply]
   simp [Finset.prod_range_succ, pow_succ, mul_assoc]
-
-theorem alpha_three_apply (hα : α ^ 3 = 1) (x : X) : α (α (α x)) = x := by
-  have h := congrFun (congrArg (fun e : MulAut X => (e : X → X)) hα) x
-  simpa [pow_succ, MulAut.mul_apply] using h
 
 @[expose] def alphaKer : MulAut f.ker :=
   (α.subgroupMap f.ker).trans

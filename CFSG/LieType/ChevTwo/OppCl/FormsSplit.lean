@@ -6,6 +6,7 @@ import CFSG.LieType.ChevTwo.OppCl.Toolkit
 import CFSG.LieType.ChevTwo.OppCl.FormsSplitSplit3
 import CFSG.LieType.ChevTwo.OppCl.FormsSplitAvg
 import CFSG.LieType.ChevTwo.OppCl.FormsSplitDiag
+import CFSG.LieType.ChevTwo.OppCl.ToolkitMaschke
 
 public section
 
@@ -60,7 +61,7 @@ theorem exists_equivariant_isotropic_graph (Φ : ReflForm F V) (hσ : ∀ c, Φ.
     refine Finset.sum_eq_zero fun r hr => ?_
     have hr' := (hT r).1 hr
     rw [hs0 _ (hperp r⁻¹ (inv_mem hr') v hv)]
-    exact FS.semilin_zero (hs hr')
+    exact TK.semilin_map_zero (hs hr')
   · intro c hc c' hc'
     have hss : Φ.β (s' c) (s' c') = 0 := hW (hsW' c') (s' c) (hsW' c)
     have hexp : Φ.β (c + s' c) (c' + s' c') = Φ.β c c' + Φ.β c (s' c') + Φ.β (s' c) c' := by
@@ -129,7 +130,7 @@ theorem exists_equivariant_singular_graph (Φ : QuadForm F V) (hp2 : p ≠ 2)
     refine Finset.sum_eq_zero fun r hr => ?_
     have hr' := (hT r).1 hr
     rw [hs0 _ (hperp r⁻¹ (inv_mem hr') v hv)]
-    exact FS.semilin_zero (hs hr')
+    exact TK.semilin_map_zero (hs hr')
   · intro c hc
     have hterm : ∀ r ∈ T, Φ.Q c + Φ.polar.β c (r (s (r⁻¹ c))) = 0 := by
       intro r hr
@@ -166,7 +167,7 @@ theorem split_refl (hσ : ∀ c, Φ.σ (Φ.σ c) = c) (hsymm : ∀ u v, Φ.β v 
     ∃ M W' : Submodule F V, Split3 Φ Φ.IsTotallyIsotropic W M W' ∧
       (∀ r ∈ Rh, ∀ v ∈ M, r v ∈ M) ∧ (∀ r ∈ Rh, ∀ v ∈ W', r v ∈ W') := by
   have hperp := FS.perp_inv Φ Rh hiso W hWinv
-  obtain ⟨Cc, hC, hCinv⟩ := exists_invariant_compl p hp2 Rh hs hR (Φ.perp W) hperp
+  obtain ⟨Cc, hC, hCinv⟩ := TK.exists_invariant_compl p hp2 Rh hs hR (Φ.perp W) hperp
   obtain ⟨s, hsc, hsW, hs0, hti⟩ := exists_equivariant_isotropic_graph Φ hσ hsymm hdiag hp2 Rh
     hs hiso hR W Cc hW hC hWinv hCinv
   let W' : Submodule F V := Submodule.map (LinearMap.id + s) Cc
@@ -195,7 +196,7 @@ theorem split_quad (Φ : QuadForm F V) (hp2 : p ≠ 2) (hs : Rh ≤ semilinGroup
   have hsymm : ∀ u v, Φ.polar.β v u = Φ.polar.σ (Φ.polar.β u v) := fun u v => by
     rw [Φ.polar_σ]; exact Φ.polar_symm v u
   have hperp := FS.perp_inv Φ.polar Rh hisoP W hWinv
-  obtain ⟨Cc, hC, hCinv⟩ := exists_invariant_compl p hp2 Rh hs hR (Φ.polar.perp W) hperp
+  obtain ⟨Cc, hC, hCinv⟩ := TK.exists_invariant_compl p hp2 Rh hs hR (Φ.polar.perp W) hperp
   obtain ⟨s, hsc, hsW, hs0, hQ⟩ := exists_equivariant_singular_graph Φ hp2 Rh hs hiso hR W Cc hW
     hC hWinv hCinv
   let W' : Submodule F V := Submodule.map (LinearMap.id + s) Cc

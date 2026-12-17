@@ -10,7 +10,6 @@ import CFSG.RankThree.PartTwo.Sec19.Item19Res3ProofCensus194
 import CFSG.RankThree.PartTwo.Sec19.Census194.RonanC194OmegaPlanes
 import CFSG.SignalizerFunctorTheorem.McBride.Models.PSL2Three.A4
 public import CFSG.Assembly.QuasithinDefs
-public import CFSG.Foundations
 import CFSG.CGT.PushingUp.BenderBridge
 import CFSG.CGT.PushingUp.BlockOrder
 import CFSG.CGT.PushingUpLit.BHS7.BlockComm
@@ -26,18 +25,19 @@ import CFSG.LocalAnalysis.SectionRank.EvenCover.Catalog
 import CFSG.LocalAnalysis.SectionRank.LargeRee.SuzukiData
 import CFSG.LocalAnalysis.SectionRank.OddCover.CatalogOdd
 import CFSG.LocalAnalysis.SectionRank.SectionAssemblyBase
-import CFSG.LocalAnalysis.SectionRank.Sporadic.J4LocalBase
 import CFSG.LocalAnalysis.SectionRank.Sporadic.MathieuLocalBase
 import CFSG.LocalAnalysis.SectionRank.TitsCover
 import CFSG.Monster.Code.Weights
-import CFSG.Quasithin.Background.A3Components
 import CFSG.Quasithin.Background.A3ComponentsAmbient
 import CFSG.RankThree.PartTwo.Sec19.Item194Used
 import CFSG.RankThree.PartTwo.Sec6.Statements
 import CFSG.Sporadic.J4.Simple
-import CFSG.Sporadic.J4Base
 import CFSG.Sporadic.Mathieu.M12
 import CFSG.Sporadic.Mathieu.M24
+import CFSG.Mathlib.LinearAlgebra.Projectivization.PSL.PSL2
+public import CFSG.Foundations.Catalog
+import Certificates.Data.CFSGNative.SectionRank.J4Local
+meta import Certificates.Data.CFSGNative.SectionRank.J4Local
 
 public section
 
@@ -75,18 +75,12 @@ theorem pRank_top_le_of_ker_eq_pCore {L : Subgroup G} {A : Type*} [Group A] [Fin
   rw [← CFSG.SectionRank.pRank_top_eq_of_mulEquiv hp.one_lt e,
     CFSG.SectionRank.pRank_quotient_eq _ hN, ← CFSG.SectionRank.pRank_eq_pRank_top_subgroup]
 
-theorem statedScalars_zmod_two_eq_bot (ι : Type) [Fintype ι] [DecidableEq ι] :
-    CFSG.Open.StatedScalars ι (ZMod 2) = ⊥ := by
-  rw [eq_bot_iff]
-  rintro _ ⟨u, rfl⟩
-  rw [Subgroup.mem_bot, Subsingleton.elim u 1, map_one]
-
 theorem pRank_statedProj_zmod_two {ι : Type} [Fintype ι] [DecidableEq ι]
     (H : Subgroup (GL ι (ZMod 2))) (p : ℕ) [Fact p.Prime] :
     CFSG.Open.pRank p (⊤ : Subgroup (CFSG.Open.StatedProj H)) =
       CFSG.Open.pRank p (⊤ : Subgroup H) := by
   refine CFSG.SectionRank.pRank_quotient_eq _ ?_
-  rw [statedScalars_zmod_two_eq_bot, Subgroup.bot_subgroupOf, Subgroup.card_bot]
+  rw [Open.StatedAPI.statedScalars_zmod_two_eq_bot, Subgroup.bot_subgroupOf, Subgroup.card_bot]
   exact Nat.Prime.not_dvd_one Fact.out
 
 theorem four_le_pRank_omegaPlusTwo {m : ℕ} (hm : 4 ≤ m) :
@@ -130,28 +124,6 @@ theorem le_eleven_of_isAltNaturalType (he : CFSG.Open.evenRank G = 3) {M L : Sub
   have h3 := pRank_three_le_of_le he hM hLM
   omega
 
-theorem not_isPerfect_alternatingGroup_four : ¬ Group.IsPerfect (alternatingGroup (Fin 4)) := by
-  intro hP
-  let V : Subgroup (alternatingGroup (Fin 4)) :=
-    { carrier := {x | x ^ 2 = 1}
-      one_mem' := one_pow 2
-      mul_mem' := fun {a b} ha hb =>
-        CFSG.SignalizerFunctorTheorem.McBride.PSL2Three.a4_mul_sq a b ha hb
-      inv_mem' := fun {a} ha => by
-        change a⁻¹ ^ 2 = 1
-        rw [inv_pow, show a ^ 2 = 1 from ha, inv_one] }
-  have hle : commutator (alternatingGroup (Fin 4)) ≤ V := by
-    rw [commutator_def, Subgroup.commutator_le]
-    intro x _ y _
-    rw [commutatorElement_def]
-    exact CFSG.SignalizerFunctorTheorem.McBride.PSL2Three.a4_comm_sq x y
-  have hall : ∀ x : alternatingGroup (Fin 4), x ^ 2 = 1 := fun x =>
-    hle (Group.IsPerfect.mem_commutator (G := alternatingGroup (Fin 4)) (g := x))
-  have h4 := CFSG.SignalizerFunctorTheorem.McBride.PSL2Three.a4_card_sq
-  rw [Nat.card_congr (Equiv.subtypeUnivEquiv hall),
-    CFSG.SignalizerFunctorTheorem.McBride.PSL2Three.a4_card] at h4
-  omega
-
 omit [Finite G] in
 theorem ne_four_of_isAltNaturalType {L : Subgroup G} {n : ℕ}
     (hq : CFSG.IsQuasisimple (↥L ⧸ CFSG.pCore 2 ↥L)) (h : IsAltNaturalType L n) : n ≠ 4 := by
@@ -164,7 +136,7 @@ theorem ne_four_of_isAltNaturalType {L : Subgroup G} {n : ℕ}
     intro y
     obtain ⟨x, rfl⟩ := hα y
     exact ⟨(x : ↥L ⧸ CFSG.pCore 2 ↥L), QuotientGroup.lift_mk _ _ _⟩
-  exact not_isPerfect_alternatingGroup_four (Group.IsPerfect.ofSurjective hᾱ)
+  exact not_isPerfect_alternating_four (Group.IsPerfect.ofSurjective hᾱ)
 
 theorem mem_of_isAltNaturalType_of_even (he : CFSG.Open.evenRank G = 3) {M L : Subgroup G}
     (hM : CFSG.IsMaximalTwoLocal M) (hLM : L ≤ M) (hq : CFSG.IsQuasisimple (↥L ⧸ CFSG.pCore 2 ↥L))

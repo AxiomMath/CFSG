@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LocalAnalysis.UniquenessCase.UC6N588A5
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -11,39 +13,13 @@ open CFSG.ASVolI.ChIJK (IsWeaklyClosedIn)
 
 namespace N588A
 
-theorem isSimpleGroup_of_center_eq_bot {Q : Type} [Group Q] (hQ : IsSimpleGroup (Q ⧸ center Q))
-    (hc : center Q = ⊥) : IsSimpleGroup Q :=
-  ((QuotientGroup.quotientBot (G := Q)).symm.trans
-    (QuotientGroup.quotientMulEquivOfEq hc.symm)).isSimpleGroup
-
-theorem mul_comm_of_isCyclic {X : Type} [Group X] {T : Subgroup X} (hT : IsCyclic T) {x y : X}
-    (hx : x ∈ T) (hy : y ∈ T) : x * y = y * x := by
-  obtain ⟨g, hg⟩ := hT.exists_generator
-  obtain ⟨i, hi⟩ := Subgroup.mem_zpowers_iff.mp (hg ⟨x, hx⟩)
-  obtain ⟨k, hk⟩ := Subgroup.mem_zpowers_iff.mp (hg ⟨y, hy⟩)
-  have e := (Commute.zpow_zpow_self g i k).eq
-  rw [hi, hk] at e
-  exact congrArg Subtype.val e
-
 namespace Hyp
 
 variable {G : Type} [Group G] [Finite G] {p : ℕ} {S Z : Subgroup G}
 
-omit [Finite G] in
-theorem inf_centralizer_eq_bot {J : Subgroup G} (hc : center J = ⊥) :
-    J ⊓ Subgroup.centralizer (J : Set G) = ⊥ := by
-  rw [eq_bot_iff]
-  rintro x ⟨hxJ, hxC⟩
-  have hmem : (⟨x, hxJ⟩ : J) ∈ center J := by
-    rw [Subgroup.mem_center_iff]
-    intro y
-    exact Subtype.ext (Subgroup.mem_centralizer_iff.mp hxC y y.2)
-  rw [hc, Subgroup.mem_bot] at hmem
-  exact (Subgroup.mem_bot).mpr (congrArg Subtype.val hmem)
-
 theorem pRank_top_le_three (h : Hyp G p S Z) (J : Subgroup G) :
     CFSG.Open.pRank p (⊤ : Subgroup J) ≤ 3 := by
-  rw [← pRank_map_subtype h.prime.one_lt J, ← MonoidHom.range_eq_map, Subgroup.range_subtype]
+  rw [← RankThreeTheoremC.SmallRankE3.l62sit_pRank_map_subtype h.prime.one_lt J, ← MonoidHom.range_eq_map, Subgroup.range_subtype]
   exact h.pRank_le_three J
 
 theorem center_eq_bot (hMult : UCK.KMult) (h : Hyp G p S Z) (hcore : CFSG.pPrimeCore p G = ⊥)
@@ -70,7 +46,7 @@ theorem false_of_not_le (hOutP : UCK.KOutP) (hQS : UCK.KQS) (h : Hyp G p S Z)
     (hc : center J = ⊥) (hs : IsSimpleGroup J) (hZJ : ¬ Z ≤ Subgroup.centralizer (J : Set G))
     (hY : Z ⊔ J = ⊤) (hZnJ : ¬ Z ≤ J) : False := by
   have := h.fact
-  have hJC := inf_centralizer_eq_bot hc
+  have hJC := inf_centralizer_eq_bot_of_center hc
   obtain ⟨z, hzZ, hz1⟩ := (Subgroup.bot_or_exists_ne_one Z).resolve_left h.ne_bot
   have hZz := h.eq_zpowers hzZ hz1
   set α : MulAut J := MulAut.conjNormal z with hα
@@ -122,12 +98,12 @@ theorem false_of_not_le (hOutP : UCK.KOutP) (hQS : UCK.KQS) (h : Hyp G p S Z)
       apply Subtype.ext
       exact h.omega _ (Subgroup.mem_subgroupOf.mp hx) (by simpa using congrArg Subtype.val hxp) _
         (Subgroup.mem_subgroupOf.mp hy)
-    · rw [← pRank_map_subtype h.prime.one_lt J, hTmap]
+    · rw [← RankThreeTheoremC.SmallRankE3.l62sit_pRank_map_subtype h.prime.one_lt J, hTmap]
       exact h.pRank_le_three _
     · intro k hk
       have hkj : ((k : G))⁻¹ * j * k ∈ S := by
         have hmem : k⁻¹ * j * k ∈ CFSG.conjugate (zpowers j) k := by
-          rw [mem_conjugate_iff]
+          rw [ASVolI.ChIJK.burnsideI2BN_mem_conjugate]
           simp [mul_assoc]
         simpa using Subgroup.mem_subgroupOf.mp (hk hmem)
       have hcomm : Commute k j := Subtype.ext (hkey k hkj).symm
@@ -136,7 +112,7 @@ theorem false_of_not_le (hOutP : UCK.KOutP) (hQS : UCK.KQS) (h : Hyp G p S Z)
         obtain ⟨i, rfl⟩ := Subgroup.mem_zpowers_iff.mp hw
         rw [(hcomm.zpow_right i).eq, mul_inv_cancel_right]
       ext x
-      rw [mem_conjugate_iff]
+      rw [ASVolI.ChIJK.burnsideI2BN_mem_conjugate]
       constructor
       · intro hx
         have e : x = k * x * k⁻¹ := by
@@ -186,7 +162,7 @@ theorem false_of_not_le (hOutP : UCK.KOutP) (hQS : UCK.KQS) (h : Hyp G p S Z)
       exact Subtype.ext (hkey n hnj).symm
     exact mem_centralizer_of_isCyclic h.prime (h.prime.odd_of_ne_two (by have := h.five_le; omega))
       hTc hTsyl.isPGroup hn hm hnm hjT hjo hnt
-  obtain ⟨P, hP⟩ := exists_sylow_of_isSylowOf_top hTsyl
+  obtain ⟨P, hP⟩ := PartOne.Section8.exists_sylow_coe_eq_of_isSylowOf_top hTsyl
   have hPT : (P : Set J) = (T : Set J) := congrArg (fun H : Subgroup J => (H : Set J)) hP
   have hNC' : Subgroup.normalizer (P : Set J) ≤ Subgroup.centralizer (P : Set J) := by
     rw [hPT]
@@ -202,7 +178,7 @@ theorem concl_of_sup_eq_top (hMult : UCK.KMult) (hOutP : UCK.KOutP) (hQS : UCK.K
     rw [← Subgroup.normalizer_eq_top_iff, eq_top_iff, ← hY]
     exact sup_le hNJ Subgroup.le_normalizer
   have hc := center_eq_bot hMult h hcore hJ
-  have hs := isSimpleGroup_of_center_eq_bot hJ.1.2.1 hc
+  have hs := isSimpleGroup_of_quasisimple_of_center_eq_bot hJ.1.2.1 hc
   by_cases hZleJ : Z ≤ J
   · have hJtop : J = ⊤ := by rw [← hY, sup_eq_right.mpr hZleJ]
     have hs' : IsSimpleGroup (⊤ : Subgroup G) := hJtop ▸ hs

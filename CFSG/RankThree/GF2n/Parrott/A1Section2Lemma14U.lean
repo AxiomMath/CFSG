@@ -19,7 +19,7 @@ theorem mem_CJ_conj_iff_of_inv {g σ : G} (hg : g ∈ H z) (hgσ : g * σ * g⁻
   have key : ∀ x y : G, x ∈ H z → x * σ * x⁻¹ = σ⁻¹ → y ∈ CJ z σ → x * y * x⁻¹ ∈ CJ z σ := by
     intro x y hx hxσ hy
     obtain ⟨hyc, hyJ⟩ := mem_CJ.mp hy
-    refine mem_CJ.mpr ⟨?_, conj_mem_J hx hyJ⟩
+    refine mem_CJ.mpr ⟨?_, conj_mem_J_of_mem_H hx hyJ⟩
     rw [Subgroup.mem_centralizer_singleton_iff] at hyc ⊢
     have hyσ' : y * σ⁻¹ = σ⁻¹ * y := by
       calc y * σ⁻¹ = σ⁻¹ * (σ * y) * σ⁻¹ := by group
@@ -143,7 +143,7 @@ theorem commute_of_mem_CJs_of_swap {u₁ : G} (hu₁H : u₁ ∈ H z) (hus1 : u�
       intro x hx hxJ0 a ha
       rw [hy.W_eq] at ha ⊢
       obtain ⟨haJ, hac⟩ := ha
-      refine ⟨conj_mem_J hx haJ, Subgroup.mem_centralizer_iff.mpr fun b hb => ?_⟩
+      refine ⟨conj_mem_J_of_mem_H hx haJ, Subgroup.mem_centralizer_iff.mpr fun b hb => ?_⟩
       have h1 : b * a = a * b := Subgroup.mem_centralizer_iff.mp hac b hb
       have h2 : x⁻¹ * b * x = b := by
         calc x⁻¹ * b * x = x⁻¹ * (b * x) := by group
@@ -242,7 +242,7 @@ theorem exists_u1 (hy : Hyp z ((s1HP D : ↥(H z)) : G) ((s2HP D : ↥(H z)) : G
       rw [map_mul, map_inv, map_mul, map_mul, map_inv, qHP_tHP, qHP_betaHP, qHP_uHP]
       apply Subtype.ext
       simp only [Subgroup.coe_mul, Subgroup.coe_inv, Subgroup.coe_one]
-      rw [beta_mul_u]
+      rw [CertificateChecks.Parrott946.Alg.beta_mul_u]
       group
     have hk := mem_J_of_qHP_eq_one D hq
     have hk' : tt⁻¹ * (b * uu * b⁻¹) ∈ J z := by simpa using hk
@@ -276,7 +276,7 @@ theorem exists_u1 (hy : Hyp z ((s1HP D : ↥(H z)) : G) ((s2HP D : ↥(H z)) : G
         _ = ε := by group
     have e : uu * a * uu⁻¹ * a⁻¹ = b⁻¹ * (g * a' * g⁻¹ * a'⁻¹) * b := by
       rw [hg, ha'def]; group
-    have hb' := conj_eq_of_mem_zpowers ((H z).inv_mem hbH) hεz
+    have hb' := conj_eq_of_mem_zpowers_z ((H z).inv_mem hbH) hεz
     rw [inv_inv] at hb'
     rw [e, hga, hb']
     exact hεz
@@ -307,7 +307,7 @@ theorem exists_u1 (hy : Hyp z ((s1HP D : ↥(H z)) : G) ((s2HP D : ↥(H z)) : G
   refine ⟨(q₀ : G)⁻¹ * uu, (H z).mul_mem ((H z).inv_mem (J_le_H hq₀J)) huH, ?_, ?_, ?_, ?_⟩
   · have e : uu⁻¹ * ((q₀ : G)⁻¹ * uu) = uu⁻¹ * (q₀ : G)⁻¹ * uu⁻¹⁻¹ := by group
     rw [e]
-    exact conj_mem_J ((H z).inv_mem huH) ((J z).inv_mem hq₀J)
+    exact conj_mem_J_of_mem_H ((H z).inv_mem huH) ((J z).inv_mem hq₀J)
   · calc (q₀ : G)⁻¹ * uu * s1 * ((q₀ : G)⁻¹ * uu)⁻¹
         = (q₀ : G)⁻¹ * (uu * s1 * uu⁻¹) * (q₀ : G) := by group
       _ = (q₀ : G)⁻¹ * s2 * (q₀ : G) := by rw [hus1]
@@ -346,7 +346,7 @@ theorem betaHP_conj_mem {u₁ t₁ : G} (hu₁H : u₁ ∈ H z) (ht₁H : t₁ �
       qHP_tHP, qHP_uHP, qHP_betaHP]
     apply Subtype.ext
     simp only [Subgroup.coe_mul, Subgroup.coe_inv, Subgroup.coe_one]
-    rw [beta_mul_u]
+    rw [CertificateChecks.Parrott946.Alg.beta_mul_u]
     group
   simpa using mem_J_of_qHP_eq_one D hq
 
@@ -360,14 +360,14 @@ theorem sq_mem_J_and_comm_mem_J {u₁ t₁ : G} (hu₁H : u₁ ∈ H z) (ht₁H 
   refine ⟨?_, ?_, ?_⟩
   · have hq : qHP D (⟨u₁, hu₁H⟩ * ⟨u₁, hu₁H⟩) = 1 := by
       rw [map_mul, hu]
-      exact Subtype.ext u_sq
+      exact Subtype.ext CertificateChecks.Parrott946.Alg.u_sq
     simpa using mem_J_of_qHP_eq_one D hq
   · have hq : qHP D (⟨u₁, hu₁H⟩ * ⟨t₁, ht₁H⟩ * (⟨u₁, hu₁H⟩ : ↥(H z))⁻¹ *
         (⟨t₁, ht₁H⟩ : ↥(H z))⁻¹) = 1 := by
       rw [map_mul, map_mul, map_mul, map_inv, map_inv, hu, ht]
       apply Subtype.ext
       simp only [Subgroup.coe_mul, Subgroup.coe_inv, Subgroup.coe_one]
-      rw [← t_commute_u]
+      rw [← CertificateChecks.Parrott946.Alg.t_commute_u]
       group
     simpa using mem_J_of_qHP_eq_one D hq
   · have hq : qHP D ((⟨u₁, hu₁H⟩ * ⟨t₁, ht₁H⟩) * (⟨u₁, hu₁H⟩ * ⟨t₁, ht₁H⟩)) = 1 := by
@@ -375,9 +375,9 @@ theorem sq_mem_J_and_comm_mem_J {u₁ t₁ : G} (hu₁H : u₁ ∈ H z) (ht₁H 
       apply Subtype.ext
       simp only [Subgroup.coe_mul, Subgroup.coe_one]
       calc u * t * (u * t) = u * (t * u) * t := by group
-        _ = u * (u * t) * t := by rw [t_commute_u]
+        _ = u * (u * t) * t := by rw [CertificateChecks.Parrott946.Alg.t_commute_u]
         _ = (u * u) * (t * t) := by group
-        _ = 1 := by rw [u_sq, t_sq, one_mul]
+        _ = 1 := by rw [CertificateChecks.Parrott946.Alg.u_sq, CertificateChecks.Parrott946.Alg.t_sq, one_mul]
     simpa using mem_J_of_qHP_eq_one D hq
 
 end Lift
@@ -428,7 +428,7 @@ theorem exists_mul_sq_mem_zpowers {g : G} (hg : g ∈ H z)
   obtain ⟨wb, hwb, hvw⟩ := hfree _ (pi_mem_imV hg2R) hfix
   obtain ⟨w, hwR, rfl⟩ := mem_imV.mp hwb
   refine ⟨w, hwR, ?_⟩
-  have hginv : g⁻¹ * (w : G) * g⁻¹⁻¹ ∈ J z := conj_mem_J ((H z).inv_mem hg) w.2
+  have hginv : g⁻¹ * (w : G) * g⁻¹⁻¹ ∈ J z := conj_mem_J_of_mem_H ((H z).inv_mem hg) w.2
   have hprod : (g * w) * (g * w) = (g * g) * (g⁻¹ * w * g⁻¹⁻¹) * w := by group
   have hmemJ : (g * g) * (g⁻¹ * w * g⁻¹⁻¹) * w ∈ J z :=
     (J z).mul_mem ((J z).mul_mem hg2 hginv) w.2

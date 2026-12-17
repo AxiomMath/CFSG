@@ -36,8 +36,8 @@ theorem normal_closure_zBall {α : V} {z : G}
   intro g hg
   rw [Subgroup.mem_normalizer_iff]
   intro w
-  refine ⟨fun hw => P64.conj_mem_closure (conj_mem_zBall F hg) w hw, fun hw => ?_⟩
-  have := P64.conj_mem_closure (conj_mem_zBall F ((MulAction.stabilizer G α).inv_mem hg)) _ hw
+  refine ⟨fun hw => SimsG4.OrthMinus.conj_mem_closure (conj_mem_zBall F hg) w hw, fun hw => ?_⟩
+  have := SimsG4.OrthMinus.conj_mem_closure (conj_mem_zBall F ((MulAction.stabilizer G α).inv_mem hg)) _ hw
   simpa [mul_assoc] using this
 
 theorem closure_zBall_le_nbrStab (h63 : Fan63 F) (h40 : Fan40 F) {α β : V} {z : G}
@@ -91,7 +91,7 @@ theorem index_ge (F : FanTree Γ G) (h40 : Fan40 F) (h33 : Fan33 F) (h63 : Fan63
   have hxK : ∀ k ∈ nbrStab Γ G α, x * k * x⁻¹ ∈ nbrStab Γ G α := fun k hk =>
     nbrStab_conj_mem F hxS hk
   have h16 : 16 ≤ (Subgroup.centralizer ({x} : Set G)).relIndex (nbrStab Γ G α) := by
-    have := Subgroup.relIndex_le_of_le_right hWK (FanTree.relIndex_ne_zero_of_finite
+    have := Subgroup.relIndex_le_of_le_right hWK (MS93.S512L.relIndex_ne_zero_of_finite
       (Subgroup.centralizer ({x} : Set G)) (nbrStab Γ G α))
     rw [hW16] at this
     simpa using this
@@ -101,7 +101,7 @@ theorem index_ge (F : FanTree Γ G) (h40 : Fan40 F) (h33 : Fan33 F) (h63 : Fan63
     (Subgroup.centralizer ({x} : Set G)) hWK (by rw [heq, hW16]; norm_num)
   refine false_of_cover F h33 hv5 hαβ hx hxo hWα (normal_closure_zBall F hWα)
     (closure_zBall_le_nbrStab F h63 h40 hz hαβ) ?_ hcov
-  exact P64.conj_mem_closure fun s hs => conj_mem_zBall F hx s hs
+  exact SimsG4.OrthMinus.conj_mem_closure fun s hs => conj_mem_zBall F hx s hs
 
 end P65
 

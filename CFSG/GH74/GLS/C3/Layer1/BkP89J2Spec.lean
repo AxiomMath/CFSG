@@ -3,6 +3,9 @@ module
 public import CFSG.GH74.Generic.S45.LEvSporJ2Spec
 public import Certificates.Certificate5153
 public import Certificates.Certificate5150
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Sporadic.Recognition.LyonsAmalgamInv
+import Certificates.Kernel.GH74.J2CentF
 
 public section
 
@@ -51,7 +54,7 @@ theorem evalWord_rep {gs : Array Table} {H : Subgroup (Equiv.Perm (Fin 315))}
         have hmem : gs[i - gs.size]! ∈ gs := by
           rw [getElem!_pos gs (i - gs.size) hlt']; exact Array.getElem_mem hlt'
         have hgH : tp 315 gs[i - gs.size]! ∈ H := hgs (subset_closure ⟨_, hmem, rfl⟩)
-        exact ih hw' _ _ (Rep.compT h0 (rep_invT_of_rep hn315 (hrep _ hmem)))
+        exact ih hw' _ _ (Rep.compT h0 (Sporadic.Th.rep_invT_of_rep hn315 (hrep _ hmem)))
           (H.mul_mem hH (H.inv_mem hgH))
   exact key w hw (idT 315) 1 (Rep.idT hn315) H.one_mem
 
@@ -71,10 +74,6 @@ theorem Y_facts :
   refine ⟨hE, hinv, hr.2.2.2.1, hr.2.2.2.2.trans j2Row2A_centOrder, hrepA, fun x hx => ?_⟩
   exact hgr x (by simpa [j2CG] using hx)
 
-theorem j2CG_size : j2CG.size = 4 := rfl
-
-theorem j2EWords_lt : ∀ w ∈ j2EWords, ∀ i ∈ w, i < 8 := by decide
-
 theorem E_facts
     (h : j2EEnumOK = true) :
     EnumsSub 315 j2E Esub ∧ Nat.card ↥Esub = 32 ∧ invsOK 315 j2E = true ∧
@@ -90,17 +89,17 @@ theorem E_facts
     have hx' : x ∈ j2EGens := List.mem_toArray.mp hx
     obtain ⟨w, hw, rfl⟩ := List.mem_map.1 hx'
     have hw' : ∀ i ∈ w, i < 2 * j2CG.size := by
-      rw [j2CG_size]
-      exact j2EWords_lt w hw
+      rw [CertificateChecks.KernelGH74.J2CentE.cg_size]
+      exact CertificateChecks.KernelGH74.J2CentE.words_e w hw
     obtain ⟨g, hgY, hgrep⟩ := evalWord_rep hrepCG hYcl.le hw'
-    have : tp 315 (evalWord 315 j2CG w) = g := rep_unique (hgr _ hx') hgrep
+    have : tp 315 (evalWord 315 j2CG w) = g := EvenSporadicStandard.TwoFi22.DS81.RouteP.Model.rep_unique (hgr _ hx') hgrep
     rw [SetLike.mem_coe, this]
     exact hgY
   · intro x hx
     have hx4 := (List.all_eq_true.1 h4) x hx
     rw [Bool.and_eq_true, Bool.not_eq_true'] at hx4
     refine ⟨orderOf_eq_two_of_involOK hn315 (hgr x hx) hx4.1, fun heq => ?_⟩
-    have := (tblEq_iff_eq (hgr x hx) hrepA).2 heq
+    have := (KS.Tbl.tblEq_iff_eq (hgr x hx) hrepA).2 heq
     rw [this] at hx4
     exact Bool.false_ne_true hx4.2.symm
 
@@ -131,14 +130,14 @@ theorem E_normal (hE : EnumsSub 315 j2E Esub) (hrepE : ∀ x ∈ j2EGens, Rep 31
     ∀ y ∈ Ysub, ∀ e ∈ Esub, y * e * y⁻¹ ∈ Esub := by
   have hgen : ∀ x ∈ j2CG, tp 315 x ∈ normalizer (Esub : Set (Equiv.Perm (Fin 315))) := by
     intro x hx
-    apply mem_normalizer_of_conj_le
+    apply mem_normalizer_of_forall
     apply conj_mem_closure_of_gens (S := tp 315 '' {x | x ∈ j2EGens.toArray})
     rintro _ ⟨e, he, rfl⟩
     have he' : e ∈ j2EGens := List.mem_toArray.mp he
     simp only [j2ENormalOK, Array.all_eq_true_iff_forall_mem, List.all_eq_true] at h
     have := h x hx e he'
     exact (hE.mem_iff (Rep.compT (Rep.compT (hrepCG x hx) (hrepE e he'))
-      (rep_invT_of_rep hn315 (hrepCG x hx)))).1 this
+      (Sporadic.Th.rep_invT_of_rep hn315 (hrepCG x hx)))).1 this
   have hle : Ysub ≤ normalizer (Esub : Set (Equiv.Perm (Fin 315))) := by
     rw [← hYcl, closure_le]
     rintro _ ⟨x, hx, rfl⟩
@@ -172,16 +171,16 @@ theorem E_struct (hE : EnumsSub 315 j2E Esub) (hinv : invsOK 315 j2E = true)
     refine ⟨?_, ?_⟩
     · rw [Bool.or_eq_true] at hp1
       rcases hp1 with h' | h'
-      · exact Or.inl ((tblEq_iff_eq (Rep.compT hx hx) hid).1 h')
-      · exact Or.inr ((tblEq_iff_eq (Rep.compT hx hx) hA).1 h')
+      · exact Or.inl ((KS.Tbl.tblEq_iff_eq (Rep.compT hx hx) hid).1 h')
+      · exact Or.inr ((KS.Tbl.tblEq_iff_eq (Rep.compT hx hx) hA).1 h')
     · intro y hy
       obtain ⟨Ty, hTy, hy'⟩ := hE.rep_mem hy
       have := (Array.all_eq_true_iff_forall_mem.1 hp2) Ty hTy
       have hc := rep_commutatorT hx hy' (inv_rep_of_mem hinv hT hx) (inv_rep_of_mem hinv hTy hy')
       rw [Bool.or_eq_true] at this
       rcases this with h' | h'
-      · exact Or.inl ((tblEq_iff_eq hc hid).1 h')
-      · exact Or.inr ((tblEq_iff_eq hc hA).1 h')
+      · exact Or.inl ((KS.Tbl.tblEq_iff_eq hc hid).1 h')
+      · exact Or.inr ((KS.Tbl.tblEq_iff_eq hc hA).1 h')
   refine ⟨fun x hx => (hsq_comm x hx).1, fun x hx => (hsq_comm x hx).2, ?_, ?_⟩
   · refine forall_mem_of_all hE h2 ?_
     intro T hT x hx hp hcent
@@ -192,8 +191,8 @@ theorem E_struct (hE : EnumsSub 315 j2E Esub) (hinv : invsOK 315 j2E = true)
       exact (commTT_iff hx hrep).2 (hcent c hc)
     simp only [hall, Bool.not_true, Bool.false_or, Bool.or_eq_true] at hp
     rcases hp with h' | h'
-    · exact Or.inl ((tblEq_iff_eq hx hid).1 h')
-    · exact Or.inr ((tblEq_iff_eq hx hA).1 h')
+    · exact Or.inl ((KS.Tbl.tblEq_iff_eq hx hid).1 h')
+    · exact Or.inr ((KS.Tbl.tblEq_iff_eq hx hA).1 h')
   · intro y hy
     obtain ⟨Ty, hTy, hy'⟩ := hE.rep_mem hy
     have := (Array.all_eq_true_iff_forall_mem.1 h3) Ty hTy
@@ -213,20 +212,20 @@ theorem E_cent (hY : EnumsSub 315 j2C2A Ysub) (hrepE : ∀ x ∈ j2EGens, Rep 31
     exact (commTT_iff hrep (hrepE e he)).2 (hcent _ heE)
   simp only [hall, Bool.not_true, Bool.false_or, Bool.or_eq_true] at hp
   rcases hp with h' | h'
-  · exact Or.inl ((tblEq_iff_eq hrep (Rep.idT hn315)).1 h')
-  · exact Or.inr ((tblEq_iff_eq hrep hA).1 h')
+  · exact Or.inl ((KS.Tbl.tblEq_iff_eq hrep (Rep.idT hn315)).1 h')
+  · exact Or.inr ((KS.Tbl.tblEq_iff_eq hrep hA).1 h')
 
 theorem conjOrbit_rep {root : List ℕ} {cs : List (List ℕ)} (hroot : ∀ i ∈ root, i < 8)
     (hcs : ∀ w ∈ cs, ∀ i ∈ w, i < 8) (hrepCG : ∀ x ∈ j2CG, Rep 315 x (tp 315 x))
     (hYcl : closure (tp 315 '' {x | x ∈ j2CG}) = Ysub) :
     ∃ r ∈ Ysub, Rep 315 (evalWord 315 j2CG root) r ∧
       ∀ T ∈ conjOrbit root cs, ∃ c ∈ Ysub, Rep 315 T (c * r * c⁻¹) := by
-  have hsz : 2 * j2CG.size = 8 := by rw [j2CG_size]
+  have hsz : 2 * j2CG.size = 8 := by rw [CertificateChecks.KernelGH74.J2CentE.cg_size]
   obtain ⟨r, hrY, hrrep⟩ := evalWord_rep hrepCG hYcl.le (w := root) (by rw [hsz]; exact hroot)
   refine ⟨r, hrY, hrrep, fun T hT => ?_⟩
   obtain ⟨w, hw, rfl⟩ := List.mem_map.1 hT
   obtain ⟨c, hcY, hcrep⟩ := evalWord_rep hrepCG hYcl.le (w := w) (by rw [hsz]; exact hcs w hw)
-  exact ⟨c, hcY, Rep.compT (Rep.compT hcrep hrrep) (rep_invT_of_rep hn315 hcrep)⟩
+  exact ⟨c, hcY, Rep.compT (Rep.compT hcrep hrrep) (Sporadic.Th.rep_invT_of_rep hn315 hcrep)⟩
 
 
 theorem orbit_words_lt :
@@ -244,7 +243,7 @@ theorem orbit_gen {root : List ℕ} {cs : List (List ℕ)} (hroot : ∀ i ∈ ro
   obtain ⟨r, hrY, hrrep, hconj⟩ := conjOrbit_rep hroot hcs hrepCG hYcl
   obtain ⟨T0, hT0, hxrep⟩ := hx
   obtain ⟨c0, hc0, hT0rep⟩ := hconj T0 hT0
-  have hx_eq : x = c0 * r * c0⁻¹ := rep_unique hxrep hT0rep
+  have hx_eq : x = c0 * r * c0⁻¹ := EvenSporadicStandard.TwoFi22.DS81.RouteP.Model.rep_unique hxrep hT0rep
   have hrN : r ∈ N := by
     have := hNn c0⁻¹ (Ysub.inv_mem hc0) x hxN
     rw [hx_eq] at this
@@ -260,7 +259,7 @@ theorem orbit_gen {root : List ℕ} {cs : List (List ℕ)} (hroot : ∀ i ∈ ro
     rcases List.mem_cons.1 hy' with rfl | hyO
     · exact ⟨htA, hNE htA⟩
     · obtain ⟨c, hcY, hcrep⟩ := hconj y hyO
-      have : tp 315 y = c * r * c⁻¹ := rep_unique (hgr y hy') hcrep
+      have : tp 315 y = c * r * c⁻¹ := EvenSporadicStandard.TwoFi22.DS81.RouteP.Model.rep_unique (hgr y hy') hcrep
       rw [this]
       exact ⟨hNn c hcY r hrN, hEn c hcY r hrE⟩
   have hleN : closure (tp 315 '' {y | y ∈ (j2TA :: conjOrbit root cs).toArray}) ≤ N := by
@@ -300,11 +299,11 @@ theorem E_irred (hE : EnumsSub 315 j2E Esub) (hrepCG : ∀ x ∈ j2CG, Rep 315 x
   have hne1 : tblEq 315 Tx (idT 315) = false := by
     cases e : tblEq 315 Tx (idT 315)
     · rfl
-    · exact absurd ((tblEq_iff_eq hxrep hid).1 e) hx1
+    · exact absurd ((KS.Tbl.tblEq_iff_eq hxrep hid).1 e) hx1
   have hneA : tblEq 315 Tx j2TA = false := by
     cases e : tblEq 315 Tx j2TA
     · rfl
-    · exact absurd ((tblEq_iff_eq hxrep hA).1 e) hxA
+    · exact absurd ((KS.Tbl.tblEq_iff_eq hxrep hA).1 e) hxA
   rw [hne1, hneA] at hp
   simp only [Bool.false_or, Bool.or_eq_true] at hp
   rcases hp with hm | hm
@@ -313,35 +312,33 @@ theorem E_irred (hE : EnumsSub 315 j2E Esub) (hrepCG : ∀ x ∈ j2CG, Rep 315 x
     obtain ⟨c, hcY, hcrep⟩ := hconj T hT
     have : Rep 315 Tx (c * r * c⁻¹) := rep_of_tblEq hcrep hT'
     exact orbit_gen hw1 hw2 hrepCG hYcl hEn hE32 h1 hNE htA hNn hxN
-      ⟨T, hT, by rw [rep_unique hxrep this]; exact hcrep⟩
+      ⟨T, hT, by rw [EvenSporadicStandard.TwoFi22.DS81.RouteP.Model.rep_unique hxrep this]; exact hcrep⟩
   · obtain ⟨T, hT, hT'⟩ := exists_mem_of_memT hm
     obtain ⟨r, hrY, hrrep, hconj⟩ := conjOrbit_rep hw3 hw4 hrepCG hYcl
     obtain ⟨c, hcY, hcrep⟩ := hconj T hT
     have : Rep 315 Tx (c * r * c⁻¹) := rep_of_tblEq hcrep hT'
     exact orbit_gen hw3 hw4 hrepCG hYcl hEn hE32 h2 hNE htA hNn hxN
-      ⟨T, hT, by rw [rep_unique hxrep this]; exact hcrep⟩
+      ⟨T, hT, by rw [EvenSporadicStandard.TwoFi22.DS81.RouteP.Model.rep_unique hxrep this]; exact hcrep⟩
 
-
-theorem perf_words_lt : ∀ p ∈ j2PerfPairs, (∀ i ∈ p.1, i < 8) ∧ (∀ i ∈ p.2, i < 8) := by decide
 
 theorem Y_perfect (hrepCG : ∀ x ∈ j2CG, Rep 315 x (tp 315 x))
     (hYcl : closure (tp 315 '' {x | x ∈ j2CG}) = Ysub) (hYcard : Nat.card ↥Ysub = 1920)
     (h : j2PerfectOK = true) : ⁅Ysub, Ysub⁆ = Ysub := by
   obtain ⟨hEnum, hcard, hgr⟩ := enumOK_spec hn315 h
-  have hsz : 2 * j2CG.size = 8 := by rw [j2CG_size]
+  have hsz : 2 * j2CG.size = 8 := by rw [CertificateChecks.KernelGH74.J2CentE.cg_size]
   have hle : closure (tp 315 '' {x | x ∈ j2PerfComm.toArray}) ≤ ⁅Ysub, Ysub⁆ := by
     rw [closure_le]
     rintro _ ⟨x, hx, rfl⟩
     have hx' : x ∈ j2PerfComm := List.mem_toArray.1 hx
     obtain ⟨p, hp, rfl⟩ := List.mem_map.1 hx'
     obtain ⟨a, haY, harep⟩ := evalWord_rep hrepCG hYcl.le (w := p.1)
-      (by rw [hsz]; exact (perf_words_lt p hp).1)
+      (by rw [hsz]; exact (CertificateChecks.KernelGH74.J2CentE.words_pf p hp).1)
     obtain ⟨b, hbY, hbrep⟩ := evalWord_rep hrepCG hYcl.le (w := p.2)
-      (by rw [hsz]; exact (perf_words_lt p hp).2)
-    have hc := rep_commutatorT harep hbrep (rep_invT_of_rep hn315 harep)
-      (rep_invT_of_rep hn315 hbrep)
+      (by rw [hsz]; exact (CertificateChecks.KernelGH74.J2CentE.words_pf p hp).2)
+    have hc := rep_commutatorT harep hbrep (Sporadic.Th.rep_invT_of_rep hn315 harep)
+      (Sporadic.Th.rep_invT_of_rep hn315 hbrep)
     have : tp 315 (commutatorT 315 (evalWord 315 j2CG p.1) (evalWord 315 j2CG p.2)) = ⁅a, b⁆ :=
-      rep_unique (hgr _ hx') hc
+      EvenSporadicStandard.TwoFi22.DS81.RouteP.Model.rep_unique (hgr _ hx') hc
     rw [SetLike.mem_coe, this]
     exact Subgroup.commutator_mem_commutator haY hbY
   have hY : ⁅Ysub, Ysub⁆ ≤ Ysub := by
@@ -371,7 +368,7 @@ theorem le_of_normal_isPGroup {G : Type*} [Group G] [Finite G] {Y S N : Subgroup
 
 theorem factorization_1920 : (1920 : ℕ).factorization 2 = 7 := by
   rw [show (1920 : ℕ) = 2 ^ 7 * 15 by norm_num,
-    Nat.factorization_mul (by norm_num) (by norm_num), Finsupp.add_apply,
+    Nat.factorization_mul (by norm_num) (by norm_num), add_apply,
     Nat.Prime.factorization_pow Nat.prime_two, Finsupp.single_eq_same,
     Nat.factorization_eq_zero_of_not_dvd (by norm_num)]
 
@@ -415,9 +412,9 @@ theorem Y_two_core (hrepCG : ∀ x ∈ j2CG, Rep 315 x (tp 315 x))
     obtain ⟨s, hs, rfl⟩ := List.mem_map.1 hx'
     have hsrep : Rep 315 s (tp 315 s) := hg1 s hs
     have hrep := Rep.compT (Rep.compT (hrepCG _ j2CG_three_mem) hsrep)
-      (rep_invT_of_rep hn315 (hrepCG _ j2CG_three_mem))
+      (Sporadic.Th.rep_invT_of_rep hn315 (hrepCG _ j2CG_three_mem))
     have : tp 315 (conjT 315 j2CG[3]! (invT 315 j2CG[3]!) s) =
-        tp 315 j2CG[3]! * tp 315 s * (tp 315 j2CG[3]!)⁻¹ := rep_unique (hg2 _ hx') hrep
+        tp 315 j2CG[3]! * tp 315 s * (tp 315 j2CG[3]!)⁻¹ := EvenSporadicStandard.TwoFi22.DS81.RouteP.Model.rep_unique (hg2 _ hx') hrep
     rw [SetLike.mem_coe, this]
     exact Ysub.mul_mem (Ysub.mul_mem hg3 (hS1gen s hs)) (Ysub.inv_mem hg3)
   have hfact : (Nat.card ↥Ysub).factorization 2 = 7 := by rw [hYcard]; exact factorization_1920
@@ -530,7 +527,7 @@ theorem aut_card_le (hE : EnumsSub 315 j2E Esub) (hA : Rep 315 j2TA tA)
     have hne : tblEq 315 T j2TA = false := by
       cases e : tblEq 315 T j2TA
       · rfl
-      · exact absurd (Subtype.ext ((tblEq_iff_eq hrep hA).1 e)) hzne
+      · exact absurd (Subtype.ext ((KS.Tbl.tblEq_iff_eq hrep hA).1 e)) hzne
     have hTI : T ∈ j2NCInvs := by
       rw [j2NCInvs, Array.mem_filter]
       exact ⟨hT, by simp [hinvol, hne]⟩
@@ -546,7 +543,7 @@ theorem aut_card_le (hE : EnumsSub 315 j2E Esub) (hA : Rep 315 j2TA tA)
     intro i
     have hk : kf α i = kf α' i := by fin_cases i <;> simp [h0, h1, h2, h3]
     apply Subtype.ext
-    exact rep_unique (hkf α i).2 (hk ▸ (hkf α' i).2)
+    exact EvenSporadicStandard.TwoFi22.DS81.RouteP.Model.rep_unique (hkf α i).2 (hk ▸ (hkf α' i).2)
   have hfmem : ∀ α, f α ∈ (quadIdx j2NCInvs.size).filter autPatOK := by
     intro α
     rw [List.mem_filter]

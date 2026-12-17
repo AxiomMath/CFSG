@@ -3,6 +3,7 @@ module
 public import CFSG.GH74.GLS.Stage4.T2SL2C
 public import CFSG.GH74.GLS.IVK.L2.TorusGeneral
 public import CFSG.GH74.GLS.IVK.L2.Lemma113
+import CFSG.Mathlib.Order.Hom.PowersetCard
 
 public section
 
@@ -52,7 +53,7 @@ theorem t2B_exists_W [Finite F] (hodd : Odd (Nat.card F)) (h3 : 3 < Nat.card F) 
     ∃ W : SL2 F, W * W = negOne F ∧ slConj g W = W⁻¹ ∧
       (g : Matrix (Fin 2) (Fin 2) F) * (W : Matrix (Fin 2) (Fin 2) F) =
         -((W : Matrix (Fin 2) (Fin 2) F) * (g : Matrix (Fin 2) (Fin 2) F)) := by
-  have h2 : (2 : F) ≠ 0 := two_ne_zero_of_odd_card hodd
+  have h2 : (2 : F) ≠ 0 := two_ne_zero_of_odd_card' hodd
   let α : MulAut (SL2 F) := MulEquiv.ofBijective (slConj g) ⟨slConj_injective g, slConj_surjective g⟩
   have hα : ∀ x, α x = slConj g x := fun x => rfl
   have hαα : α * α = 1 := by

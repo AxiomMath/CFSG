@@ -7,6 +7,8 @@ public import CFSG.Fischer.Classification.Recognition.PSU6
 public import CFSG.LieType.Chevalley.LangRootRankOneTorus
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.Ambient
 public import CFSG.LocalAnalysis.ComponentClassification.ClassicalModelStatedBridge
+import CFSG.Shared.LieType.Chevalley.E7SupportedBruhatTorus
+import CFSG.Shared.LieType.Chevalley.LangRootRankOneTorus
 
 public section
 
@@ -19,36 +21,11 @@ open CFSG.Blueprint CFSG.Blueprint.Chevalley CFSG.LieType.Chevalley
 open CFSG.ComponentClassification.Burgoyne.E2 (regCoweight
   toralCentralizer_eq_torusGroup_of_regular)
 open CFSG.ComponentClassification.CatLeafProof (eq_of_torusRootChar_single
-  torusRootChar_rootDiagUnit rootChar_single')
+  torusRootChar_rootDiagUnit)
 open CFSG.LieType.Steinberg.Adjoint (iform iform_smul_right)
 
 section Lattice
 
-
-theorem corootPair_finset_sum {τ : Tag} {β : Fin τ.rank → ℤ} (hβ : IsRoot τ β) {ι : Type*}
-    (s : Finset ι) (c : ι → ℤ) (u : ι → Fin τ.rank → ℤ) :
-    corootPair β (∑ i ∈ s, c i • u i) = ∑ i ∈ s, c i * corootPair β (u i) := by
-  have hp := iform_self_pos_of_isRoot hβ
-  have h1 := corootPair_mul hβ (∑ i ∈ s, c i • u i)
-  have h2 : (∑ i ∈ s, c i * corootPair β (u i)) * iform β β =
-      2 * iform β (∑ i ∈ s, c i • u i) := by
-    rw [iform_finset_sum_right, Finset.sum_mul, Finset.mul_sum]
-    refine Finset.sum_congr rfl fun i _ => ?_
-    rw [iform_smul_right, mul_assoc, corootPair_mul hβ]
-    ring
-  exact mul_right_cancel₀ hp.ne' (h1.trans h2.symm)
-
-theorem corootPair_eq_sum_single' {τ : Tag} {β : Fin τ.rank → ℤ} (hβ : IsRoot τ β)
-    (v : Fin τ.rank → ℤ) : corootPair β v = ∑ j, v j * corootPair β (Pi.single j 1) := by
-  have hv : v = ∑ j, v j • (Pi.single j 1 : Fin τ.rank → ℤ) := by
-    funext k
-    simp [Finset.sum_apply, Pi.single_apply]
-  conv_lhs => rw [hv]
-  exact corootPair_finset_sum hβ _ _ _
-
-theorem corootPair_smul_smul' {τ : Tag} (w : WeylGroup τ) (δ v : Fin τ.rank → ℤ) :
-    corootPair (w • δ) (w • v) = corootPair δ v := by
-  simp only [corootPair, iform_smul]
 
 theorem sum_regCoweight_mul {τ : Tag} (Γ : List ((Fin τ.rank → ℤ) × ℤ))
     (hΓ : ∀ y ∈ Γ, IsRoot τ y.1) (v : Fin τ.rank → ℤ) :
@@ -59,7 +36,7 @@ theorem sum_regCoweight_mul {τ : Tag} (Γ : List ((Fin τ.rank → ℤ) × ℤ)
     have hy := hΓ y List.mem_cons_self
     have ih' := ih fun y' hy' => hΓ y' (List.mem_cons_of_mem y hy')
     simp only [regCoweight, List.map_cons, List.sum_cons] at ih' ⊢
-    rw [← ih', corootPair_eq_sum_single' hy v, Finset.mul_sum, ← Finset.sum_add_distrib]
+    rw [← ih', Timmesfeld.CrossChar.corootPair_eq_sum hy v, Finset.mul_sum, ← Finset.sum_add_distrib]
     exact Finset.sum_congr rfl fun j _ => by ring
 
 theorem sum_regCoweight_map_smul {τ : Tag} (t : WeylGroup τ) (Γ : List ((Fin τ.rank → ℤ) × ℤ))
@@ -74,7 +51,7 @@ theorem sum_regCoweight_map_smul {τ : Tag} (t : WeylGroup τ) (Γ : List ((Fin 
   congr 1
   refine List.map_congr_left fun y _ => ?_
   simp only [Function.comp_apply]
-  rw [← corootPair_smul_smul' t⁻¹ (t • y.1) v, inv_smul_smul]
+  rw [← StandardType.LayerCycRoot.corootPair_smul_smul t⁻¹ (t • y.1) v, inv_smul_smul]
 
 end Lattice
 
@@ -82,13 +59,6 @@ section Torus
 
 
 variable {τ : Tag} {M : Type} [Field M]
-
-theorem torusRootChar_rootTorusSL2' {β : Fin τ.rank → ℤ} (hβ : IsRoot τ β) (c : Mˣ)
-    (j : Fin τ.rank) :
-    torusRootChar (rootTorusSL2 τ M β c) (Pi.single j 1) =
-      ((c ^ corootPair β (Pi.single j 1) : Mˣ) : M) := by
-  obtain ⟨-, -, -, -, h5, -⟩ := exceptional_Lang_root_rank_one_torus_transport τ M hβ
-  exact torusRootChar_eq_of_apply (isRoot_single τ j) ((h5 c).2 _ (isRoot_single τ j))
 
 theorem exists_commute_rootTorus_prod' {x : ModGL τ M} (ζ : Mˣ)
     (Γ : List ((Fin τ.rank → ℤ) × ℤ)) (hΓ : ∀ y ∈ Γ, IsRoot τ y.1)
@@ -108,7 +78,7 @@ theorem exists_commute_rootTorus_prod' {x : ModGL τ M} (ζ : Mˣ)
     refine ⟨rootTorusSL2 τ M y.1 (ζ ^ y.2) * P, mul_mem (hQT _) hPT,
       (h y List.mem_cons_self _).mul_right hxP, fun j => ?_⟩
     rw [torusRootChar_mul (torusGroup_le_diagonalGroup (hQT _))
-      (torusGroup_le_diagonalGroup hPT), hPχ j, torusRootChar_rootTorusSL2' hy]
+      (torusGroup_le_diagonalGroup hPT), hPχ j, ComponentClassification.Burgoyne.E2.TwE7.torusRootChar_rootTorusSL2 hy]
     simp only [regCoweight, List.map_cons, List.sum_cons, zpow_add, ← zpow_mul, Units.val_mul]
 
 theorem commute_rootTorusSL2_of_commute {x : ModGL τ M} {β : Fin τ.rank → ℤ} (hβ : IsRoot τ β)
@@ -187,7 +157,7 @@ theorem regular_witness {L : Type} [Field L] [IsAlgClosed L]
       exact torusElt_mem_torusGroup j _
     have hPeq : P = rootDiagUnit Tag.E6 (fun j => ζ ^ regCoweight Γ j) :=
       eq_of_torusRootChar_single hPT hdz fun j => by
-        rw [hPχ j, torusRootChar_rootDiagUnit _ (isRoot_single Tag.E6 j), rootChar_single']
+        rw [hPχ j, torusRootChar_rootDiagUnit _ (isRoot_single Tag.E6 j), RankThree.PartOne.KE.CTTorus.rootChar_single]
     rw [← hPeq]
     exact hyP
 

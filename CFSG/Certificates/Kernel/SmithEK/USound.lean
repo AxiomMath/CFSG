@@ -8,6 +8,9 @@ public import CFSG.Fischer.Polar.Search
 public import CFSG.Fischer.Polar.Span
 public import CFSG.Sporadic.Th.CertificateChunks
 import all CFSG.Fischer.F4
+import CFSG.Init.Data.Array.Basic
+import CFSG.Shared.Init.Data.Array.Lemmas
+import CFSG.Shared.Init.Data.List.Lemmas
 
 public section
 
@@ -70,21 +73,10 @@ theorem scaleC_vec {n : ℕ} (hn : n < 4) (c : ℕ) :
     coord_cv c (by norm_num : 3 < 6), coord_cv c (by norm_num : 4 < 6),
     coord_cv c (by norm_num : 5 < 6)]
 
-theorem hermC_vec (c d : ℕ) : hermC c d = (hermStd (vecOfCode c) (vecOfCode d)).code.val := by
-  rw [← hermC_codeOf]
-  unfold hermC
-  rw [foldl_xor_six, foldl_xor_six, coord_cv c (by norm_num : 0 < 6),
-    coord_cv c (by norm_num : 1 < 6), coord_cv c (by norm_num : 2 < 6),
-    coord_cv c (by norm_num : 3 < 6), coord_cv c (by norm_num : 4 < 6),
-    coord_cv c (by norm_num : 5 < 6), coord_cv d (by norm_num : 0 < 6),
-    coord_cv d (by norm_num : 1 < 6), coord_cv d (by norm_num : 2 < 6),
-    coord_cv d (by norm_num : 3 < 6), coord_cv d (by norm_num : 4 < 6),
-    coord_cv d (by norm_num : 5 < 6)]
-
 theorem herm0 {c d : ℕ} (h : (hermC c d == 0) = true) :
     hermStd (vecOfCode c) (vecOfCode d) = 0 := by
-  rw [beq_iff_eq, hermC_vec] at h
-  exact (code_eq_zero_iff _).1 h
+  rw [beq_iff_eq, LargeExtraspecial.SMod20.Aut.hermC_vecOfCode] at h
+  exact (AGLEmbedding.code_val_eq_zero_iff _).1 h
 
 theorem hermK0 {c d : ℕ} (h : (CFSG.KC.Misc.T46.hermK c d == 0) = true) :
     hermStd (vecOfCode c) (vecOfCode d) = 0 := by
@@ -93,8 +85,8 @@ theorem hermK0 {c d : ℕ} (h : (CFSG.KC.Misc.T46.hermK c d == 0) = true) :
 
 theorem hermK1 {c d : ℕ} (h : (CFSG.KC.Misc.T46.hermK c d == 1) = true) :
     hermStd (vecOfCode c) (vecOfCode d) = 1 := by
-  rw [beq_iff_eq, CFSG.KS.PK.hermK_eq, hermC_vec] at h
-  exact code_inj h
+  rw [beq_iff_eq, CFSG.KS.PK.hermK_eq, LargeExtraspecial.SMod20.Aut.hermC_vecOfCode] at h
+  exact Quasithin.H.L34Z.f4_eq_of_code h
 
 theorem herm_swap0 {x z : Fin 6 → F4} (h : hermStd x z = 0) : hermStd z x = 0 := by
   rw [hermStd_swap, h]
@@ -115,13 +107,13 @@ theorem herm_zero_left (x : Fin 6 → F4) : hermStd 0 x = 0 := by
 @[expose] def enc (c : Fin 3 → F4) : ℕ := (c 0).code.val + 4 * (c 1).code.val + 16 * (c 2).code.val
 
 theorem enc_lt (c : Fin 3 → F4) : enc c < 64 := by
-  have := code_lt (c 0); have := code_lt (c 1); have := code_lt (c 2)
+  have := AGLEmbedding.code_val_lt (c 0); have := AGLEmbedding.code_val_lt (c 1); have := AGLEmbedding.code_val_lt (c 2)
   unfold enc; omega
 
 theorem alv_enc (c : Fin 3 → F4) : alv (enc c) = c := by
-  have h0 := code_lt (c 0); have h1 := code_lt (c 1); have h2 := code_lt (c 2)
+  have h0 := AGLEmbedding.code_val_lt (c 0); have h1 := AGLEmbedding.code_val_lt (c 1); have h2 := AGLEmbedding.code_val_lt (c 2)
   funext a
-  apply code_inj
+  apply Quasithin.H.L34Z.f4_eq_of_code
   match a with
   | 0 => change (enc c % 4) % 4 = (c 0).code.val; unfold enc; omega
   | 1 => change (enc c / 4 % 4) % 4 = (c 1).code.val; unfold enc; omega
@@ -183,8 +175,6 @@ theorem alK_basis : alK 0 = ![1, 0, 0] ∧ alK 1 = ![0, 1, 0] ∧ alK 4 = ![0, 0
 theorem bitS_co : ∀ k < 21, bitS uaCo[k]! 9 = hm (alK k) := by decide +kernel
 
 theorem bitS_ne : ∀ a < 512, a ≠ 0 → bitS a 9 ≠ 0 := by decide +kernel
-
-private theorem cube : ∀ c : F4, c ≠ 0 → c ^ 2 * c = 1 := by decide
 
 section Plane
 
@@ -393,14 +383,14 @@ theorem tv_ne_zero_iso {u v : Fin 6 → F4} (hv : hermStd v v = 0) (hu : u ≠ 0
 theorem pt_eq {i k : ℕ} (hi : i < 891) (hk : k < 21) :
     (uaPts[i]!)[k]! = ptIdx (comb (wv (wB i)) (alK k)) := by
   unfold uaPts
-  rw [CFSG.SmithL6.Kernel.ofFn_get! _ hi, CFSG.SmithL6.Kernel.ofFn_get! _ hk]
+  rw [GF2Type.SmithTypeE.LMod.collAux_ofFn_get _ hi, GF2Type.SmithTypeE.LMod.collAux_ofFn_get _ hk]
   unfold uaPt alK
   rw [uaVec_eq _ (uaAl_lt k hk)]
   exact uPos_normC _
 
 theorem pts_size {i : ℕ} (hi : i < 891) : (uaPts[i]!).size = 21 := by
   unfold uaPts
-  rw [CFSG.SmithL6.Kernel.ofFn_get! _ hi]
+  rw [GF2Type.SmithTypeE.LMod.collAux_ofFn_get _ hi]
   exact Array.size_ofFn
 
 theorem uaPts_size : uaPts.size = 891 := by
@@ -435,7 +425,7 @@ theorem tv_pt (h : PlaneOK w y) {k x : ℕ} (hk : k < 21) (hx : x < 693) :
     ap tvTabs[ptIdx (comb w (alK k))]! x = ptIdx (am w (hm (alK k)) (uVec x)) := by
   rw [ap_tv (pt_lt h hk) hx]
   obtain ⟨μ, hμ, eμ⟩ := uVec_vk h hk
-  rw [eμ, hermStd_smul_right, smul_smul, mul_comm (μ ^ 2), mul_assoc, cube μ hμ, mul_one,
+  rw [eμ, hermStd_smul_right, smul_smul, mul_comm (μ ^ 2), mul_assoc, AGLEmbedding.norm_one4 μ hμ, mul_one,
     nmap_hm]
   rfl
 
@@ -480,10 +470,10 @@ theorem planeOK_of {i : ℕ} (hi : i < 891)
   have hlt : ∀ k < 21, (uaPts[i]!)[k]! < 693 := fun k hk => by rw [hP k hk]; exact pt_lt h hk
   have hA : (uaPts[i]!.size == 21) = true := by rw [beq_iff_eq]; exact pts_size hi
   have hB : allIn 0 21 (fun k => decide ((uaPts[i]!)[k]! < 693)) = true :=
-    allIn_eq_true.2 fun k _ hk => decide_eq_true (hlt k hk)
+    KS.PK.mth_allIn_iff.2 fun k _ hk => decide_eq_true (hlt k hk)
   have hC : allIn 0 21 (fun k => allIn 0 21 fun l =>
       k == l || (uaPts[i]!)[k]! != (uaPts[i]!)[l]!) = true := by
-    refine allIn_eq_true.2 fun k _ hk => allIn_eq_true.2 fun l _ hl => ?_
+    refine KS.PK.mth_allIn_iff.2 fun k _ hk => KS.PK.mth_allIn_iff.2 fun l _ hl => ?_
     rw [Bool.or_eq_true, beq_iff_eq, bne_iff_ne]
     by_cases hkl : k = l
     · exact Or.inl hkl
@@ -492,19 +482,19 @@ theorem planeOK_of {i : ℕ} (hi : i < 891)
       exact pt_inj h hk hl e
   have hD : allIn 0 21 (fun k => allIn 0 21 fun l =>
       ((perpTab ())[(uaPts[i]!)[k]!]!)[(uaPts[i]!)[l]!]!) = true := by
-    refine allIn_eq_true.2 fun k _ hk => allIn_eq_true.2 fun l _ hl => ?_
+    refine KS.PK.mth_allIn_iff.2 fun k _ hk => KS.PK.mth_allIn_iff.2 fun l _ hl => ?_
     rw [pt_perp (hlt k hk) (hlt l hl), hP k hk, hP l hl]
     obtain ⟨μ, -, eμ⟩ := uVec_vk h hk
     obtain ⟨ν, -, eν⟩ := uVec_vk h hl
     rw [eμ, eν, hermStd_smul_left, hermStd_smul_right, comb_iso h, mul_zero, mul_zero]
   have hE : allIn 0 693 (fun q => !(allIn 0 21 fun k => ((perpTab ())[(uaPts[i]!)[k]!]!)[q]!) ||
       uaMem uaPts[i]! q) = true := by
-    refine allIn_eq_true.2 fun q _ hq => ?_
+    refine KS.PK.mth_allIn_iff.2 fun q _ hq => ?_
     cases hall : allIn 0 21 (fun k => ((perpTab ())[(uaPts[i]!)[k]!]!)[q]!) with
     | false => rfl
     | true =>
       rw [Bool.not_true, Bool.false_or]
-      have hk := allIn_eq_true.1 hall
+      have hk := KS.PK.mth_allIn_iff.1 hall
       have hpk : ∀ k < 21, hermStd (uVec q) (comb (wv (wB i)) (alK k)) = 0 := fun k hk' => by
         have e := (pt_perp (hlt k hk') hq).1 (hk k (Nat.zero_le _) hk')
         rw [hP k hk'] at e
@@ -531,10 +521,10 @@ theorem planeOK_of {i : ℕ} (hi : i < 891)
       rw [← ptIdx_uVec ptsFacts hq, hc, hce, comb_smul, ptIdx_smul he]
   have hF : allIn 0 21 (fun k => allIn 0 693 fun x =>
       uaAp tvTabs uaPts[i]! uaCo[k]! 9 x == ap (tvTabs[(uaPts[i]!)[k]!]!) x) = true := by
-    refine allIn_eq_true.2 fun k _ hk => allIn_eq_true.2 fun x _ hx => ?_
+    refine KS.PK.mth_allIn_iff.2 fun k _ hk => KS.PK.mth_allIn_iff.2 fun x _ hx => ?_
     rw [beq_iff_eq, uaAp_pt hi h _ hx, bitS_co k hk, hP k hk, tv_pt h hk hx]
   have hG : allIn 1 512 (fun a => anyIn 693 fun x => uaAp tvTabs uaPts[i]! a 9 x != x) = true := by
-    refine allIn_eq_true.2 fun a ha1 ha2 => anyIn_eq_true.2 ?_
+    refine KS.PK.mth_allIn_iff.2 fun a ha1 ha2 => anyIn_eq_true.2 ?_
     have hS := bitS_ne a ha2 (by omega)
     obtain ⟨a', d, had⟩ : ∃ a' d, bitS a 9 a' d ≠ 0 := by
       by_contra hc
@@ -583,7 +573,7 @@ theorem mask_iff {i : ℕ} (h : PlaneOK (wv (wB i)) y) {q : ℕ} (hq : q < 693) 
 
 theorem hypOK : uaHypOK (perpTab ()) tvTabs = true := by
   unfold uaHypOK
-  refine allIn_eq_true.2 fun p _ hp => allIn_eq_true.2 fun q _ hq => ?_
+  refine KS.PK.mth_allIn_iff.2 fun p _ hp => KS.PK.mth_allIn_iff.2 fun q _ hq => ?_
   rw [Bool.or_eq_true]
   by_cases hpq : ((perpTab ())[p]!)[q]! = true
   · exact Or.inl hpq
@@ -596,12 +586,12 @@ theorem hypOK : uaHypOK (perpTab ()) tvTabs = true := by
   rw [pt_perp hq (ptIdx_lt ptsFacts hz hzi), uVec_ptIdx ptsFacts hz hzi] at e
   obtain ⟨l, hl, hle⟩ := normV_eq_smul hz
   rw [hle, hermStd_smul_right, hermStd_add_right, hermStd_smul_right, uVec_iso ptsFacts hq,
-    zero_add, cube _ hc, mul_one] at e
+    zero_add, AGLEmbedding.norm_one4 _ hc, mul_one] at e
   exact hl ((pow_eq_zero_iff (by norm_num)).1 e)
 
 theorem maskOK (hpl : ∀ i < 891, ∃ y, PlaneOK (wv (wB i)) y) : uaMaskOK uaPts = true := by
   unfold uaMaskOK
-  refine allIn_eq_true.2 fun i _ hi => allIn_eq_true.2 fun q _ hq => ?_
+  refine KS.PK.mth_allIn_iff.2 fun i _ hi => KS.PK.mth_allIn_iff.2 fun q _ hq => ?_
   obtain ⟨y, h⟩ := hpl i hi
   rw [beq_iff_eq, maskArr_get hi]
   apply Bool.eq_iff_iff.2
@@ -663,7 +653,7 @@ theorem mask_eq {i j : ℕ} {yi yj : Fin 3 → Fin 6 → F4} (hpi : PlaneOK (wv 
 theorem distinctOK (hpl : ∀ i < 891, ∃ y, PlaneOK (wv (wB i)) y)
     (hkey : ∀ i < 891, ∀ j < 891, wMask i = wMask j → i = j) : uaDistinctOK uaPts = true := by
   unfold uaDistinctOK
-  refine allIn_eq_true.2 fun i _ hi => allIn_eq_true.2 fun j _ hj => ?_
+  refine KS.PK.mth_allIn_iff.2 fun i _ hi => KS.PK.mth_allIn_iff.2 fun j _ hj => ?_
   rw [Bool.or_eq_true, beq_iff_eq]
   by_cases hij : i = j
   · exact Or.inl hij
@@ -745,7 +735,7 @@ theorem chkUA_of (Y : ℕ → ℕ)
       parAll 891 7 (fun i => uaPlaneOK (perpTab ()) tvTabs uaPts[i]!) &&
       uaHypOK (perpTab ()) tvTabs && uaDistinctOK uaPts && uaMaskOK uaPts) := rfl
   have hA : (uaPts.size == 891) = true := by rw [beq_iff_eq]; exact uaPts_size
-  simp only [e, hA, parAll_eq_true_of (fun i hi => planeOK_of hi (hpl i hi)), hypOK,
+  simp only [e, hA, KC.VecK.parAll_of (fun i hi => planeOK_of hi (hpl i hi)), hypOK,
     distinctOK hpl' hkey, maskOK hpl', Bool.and_self]
 
 end Points

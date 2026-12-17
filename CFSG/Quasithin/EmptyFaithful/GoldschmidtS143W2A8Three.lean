@@ -2,6 +2,7 @@ module
 
 public import CFSG.Adapters.ProjectiveSpecialLinear
 public import CFSG.Quasithin.EmptyFaithful.S143UA
+import CFSG.Mathlib.GroupTheory.Perm.Cycle.Type
 
 public section
 
@@ -14,9 +15,6 @@ namespace S143
 namespace InspW2
 
 @[expose] def sg0 : Perm (Fin 8) := (swap 0 1 * swap 2 3) * (swap 4 5 * swap 6 7)
-
-theorem cycleType_swap8 {x y : Fin 8} (h : x ≠ y) : (swap x y).cycleType = {2} := by
-  rw [(Equiv.Perm.isCycle_swap h).cycleType, Equiv.Perm.card_support_swap h]
 
 theorem cycleType_sg0 : sg0.cycleType = Multiset.replicate 4 2 := by
   have d1 : (swap (0 : Fin 8) 1).Disjoint (swap 2 3) := by

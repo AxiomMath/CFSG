@@ -8,6 +8,7 @@ import CFSG.LocalAnalysis.UniquenessCase.PartOne.Theorem82.KInputs811K1Lin
 import CFSG.LocalAnalysis.UniquenessCase.PartOne.Theorem82.KInputs811K6aHolds
 import CFSG.LocalAnalysis.UniquenessCase.PartOne.Theorem82.K5Small
 import CFSG.LocalAnalysis.AGL81TheoremCD.Section14.CaseOneFourteenTen
+import CFSG.Shared.LocalAnalysis.SectionRank.SQT_2
 
 public section
 
@@ -152,7 +153,7 @@ theorem not_isThreeOnePlusFour_of_psp43 {X : Type} [Group X] [Finite X]
     calc Nat.card ↥L = Nat.card (↥L ⧸ Subgroup.center ↥L) :=
           (Nat.card_congr (quotientCenterMulEquiv L hZ).toEquiv).symm
       _ = Nat.card CFSG.GH74.Exceptional.PSp43 := Nat.card_congr eP.toEquiv
-      _ = 25920 := card_PSp43
+      _ = 25920 := CFSG.LieType.Multipliers.U42.card_PSp43
   rw [hcardL] at hdvd
   exact (by norm_num : ¬ 3 ^ 5 ∣ 25920) hdvd
 

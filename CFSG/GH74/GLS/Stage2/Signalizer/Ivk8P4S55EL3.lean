@@ -7,6 +7,9 @@ public import CFSG.GH74.GLS.Stage2.Signalizer.Ivk8P4S55EL3Hbar
 public import CFSG.GH74.GLS.Stage2.Signalizer.Ivk8P4S55EL3Out
 public import CFSG.GH74.GLS.Stage2.Signalizer.Ivk8P4S55EL3Fin
 public import CFSG.GroupTheory.SteinbergCBFTSCNRank
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.GH74.GLS.Stage2.Local.Basic
+import CFSG.Shared.LocalAnalysis.ComponentInitial.LinearCoverModel_2
 
 public section
 
@@ -86,18 +89,6 @@ section Rank
 
 variable {G : Type} [Group G] [Finite G] {z : G} {k : Kind} {S : Subgroup G}
 
-theorem three_le_pRank_S (h : Stage2Ctx G z k S) : 3 ≤ CFSG.pRank 2 ↥S := by
-  have hS := h.sylow_top
-  rw [CFSG.ABGLocalTools.isSylowOf_iff] at hS
-  obtain ⟨-, hP, hdvd⟩ := hS
-  rw [Subgroup.relIndex_top_right] at hdvd
-  let P : Sylow 2 G := hP.toSylow hdvd
-  have hPS : (P : Subgroup G) = S := rfl
-  have := (CFSG.SectionRank.pRank_sylow P).2
-  rw [hPS] at this
-  rw [this]
-  exact h.std.rank.1
-
 end Rank
 
 section CaseB
@@ -150,7 +141,7 @@ theorem endgameL3_thm (hInv : InvSec) : EndgameL3 := by
     EL3.l3_not_kindFactorAll k hp hn hodd hLie (EL3.kindFactorAll_of_equiv eKJ.symm h)
   obtain ⟨hJn, hcent, -⟩ := EL3.hbarComp_of_bad hInv hcfg.ctx H hJd.comp hbad
   have : J.Normal := hJn
-  have hZ : center ↥J = ⊥ := EL3.center_eq_bot_of_centralizer_eq_bot hcent
+  have hZ : center ↥J = ⊥ := kdSporC_center_eq_bot hcent
   let eJ : ↥J ≃* (↥K ⧸ center ↥K) :=
     ((QuotientGroup.quotientMulEquivOfEq hZ).trans QuotientGroup.quotientBot).symm.trans eKJ.symm
   obtain ⟨h, hhP, j, hj, hcj, hnc⟩ := hJd.inner hJn x hxP' y hy1' hxy
@@ -168,7 +159,7 @@ theorem endgameL3_thm (hInv : InvSec) : EndgameL3 := by
     ⟨QuotientGroup.mk' (pPrimeCore 2 ↥H) h, EL3.mem_barIn.mpr ⟨h, hhP, rfl⟩, hhJ, hh1⟩
   have h3 : 3 ≤ CFSG.pRank 2 ↥T := by
     rw [hcfg.T_eq]
-    exact EL3.three_le_pRank_S hcfg.ctx
+    exact Final.Thm4.three_le_pRank_S hcfg.ctx
   obtain ⟨E, hE, h8⟩ := CFSG.GroupTheory.FT63ChII.exists_isElementaryAbelian_of_three_le_pRank h3
   let ν : ↥T →* HBar H := (QuotientGroup.mk' (pPrimeCore 2 ↥H)).comp (Subgroup.inclusion hTH)
   have hν : Function.Injective ν := EL3.injective_toBar hcfg.T_sylow.isPGroup hTH

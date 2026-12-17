@@ -6,6 +6,7 @@ import CFSG.LocalAnalysis.AGLEmbeddingD2.Tits.GN516.Escape
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.McLaughlin.A7Six.BlockQ
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.McLaughlin.A7Six.C126Over
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.McLaughlin.A7Six.Parabolic
+import CFSG.Shared.LocalAnalysis.QuasithinUnique.Defs
 
 public section
 
@@ -279,7 +280,7 @@ theorem false_of_sixCtx (pd : PermData) (hX : GNSetting X T) {C₁ C₂ : Subgro
     · rw [hSimg]; exact pd.P_notNormal i
   have hstepN : c.wP pd.PN ≤ CC ∨ c.wP pd.PN ≤ NN := by
     refine c.step hX hP hTL hDL le_rfl inf_le_left
-      (B6.pCoreOf_two_le_of_isSylowTwoOf hX.sylow) rfl h1Z ?_ ?_
+      (Quasithin.pCoreOf_le_of_isSylowTwoOf hX.sylow) rfl h1Z ?_ ?_
       ⟨swap 0 2, by rw [hD]; exact pd.E_le_D pd.swap_mem_E, hodd02⟩ ?_ hQLT pd.solv_PN
     · rw [hD]; exact pd.D_le_PN
     · rw [pd.card_PN, hD, pd.card_D]

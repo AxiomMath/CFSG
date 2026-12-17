@@ -28,7 +28,7 @@ private theorem not_injective_psl_three_four_to_small_statedSp
   have hψ : Function.Injective ψ :=
     PartTwo.s16gNatHom_injective.comp ((StatedSp n F).subtype_injective.comp hφ)
   have hPSL : CFSG.Quasithin.IsPSL 3 2 2 ψ.range :=
-    CFSG.SectionRank.QTK.isPSL_of_mulEquiv (MonoidHom.ofInjective hψ)
+    Quasithin.IsPSL.of_mulEquiv (MonoidHom.ofInjective hψ)
       (hX.statedClassicalModel (by simp [CFSG.Blueprint.classicalTags]))
   have hpow : ∀ v : V, v ^ 2 = 1 := by
     intro v

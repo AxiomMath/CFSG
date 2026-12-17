@@ -3,6 +3,7 @@ module
 public import CFSG.RankThree.PartTwo.Sec12.Hering129KH3
 public import CFSG.RankThree.PartTwo.Sec12.Hering129KH1
 public import CFSG.RankThree.PartTwo.Sec12.Hering129KH2
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
 
 public section
 
@@ -42,22 +43,6 @@ theorem mem_liftSub (e : ↥Yh ≃* projImage (Sec4.slPi π 3 (p ^ f) K))
   · rintro ⟨hgY, hgF⟩
     exact Subgroup.mem_map.mpr ⟨⟨g, hgY⟩, Subgroup.mem_map.mpr
       ⟨e ⟨g, hgY⟩, Subgroup.mem_subgroupOf.mpr hgF, e.symm_apply_apply _⟩, rfl⟩
-
-theorem mem_normalizer_of_forall_mem {G : Type*} [Group G] (S : Subgroup G) [Finite S] {c : G}
-    (h : ∀ s ∈ S, c * s * c⁻¹ ∈ S) : c ∈ Subgroup.normalizer (S : Set G) := by
-  rw [Subgroup.mem_set_normalizer_iff]
-  intro n
-  refine ⟨h n, fun hn => ?_⟩
-  let φ : S → S := fun s => ⟨c * s * c⁻¹, h s s.2⟩
-  have hinj : Function.Injective φ := by
-    intro a b hab
-    have h1 : c * (a : G) * c⁻¹ = c * (b : G) * c⁻¹ := congrArg (fun t : S => (t : G)) hab
-    exact Subtype.ext (by simpa using h1)
-  obtain ⟨s, hs⟩ := Finite.surjective_of_injective hinj ⟨c * n * c⁻¹, hn⟩
-  have h2 : c * (s : G) * c⁻¹ = c * n * c⁻¹ := congrArg (fun t : S => (t : G)) hs
-  have h3 : (s : G) = n := by simpa using h2
-  rw [← h3]
-  exact s.2
 
 theorem two_lt_pow_of_not_isSolvable {K : Type} [Field K] {π : Bool} {p f : ℕ}
     (hK : Sec4.PiField π p f K) (hq : Sec4.ModThree π (p ^ f))

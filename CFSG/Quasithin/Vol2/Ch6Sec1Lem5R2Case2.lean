@@ -2,6 +2,8 @@ module
 
 public import CFSG.Quasithin.Vol2.Ch6Sec1Lem5R2Omega
 public import CFSG.ThirdParty.QiuzhenCFSG.FeitThompson.BGsection4.lemma_4_5_a
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -39,7 +41,7 @@ theorem mem_omegaSecond_of_mulAut (φ : MulAut P) {g : P} (hg : g ∈ omegaSecon
   refine ⟨by rw [← map_pow, hg.1, map_one], fun k => ?_⟩
   have e : ⁅φ g, k⁆ = φ ⁅g, φ.symm k⁆ := by rw [map_commutatorElement]; simp
   rw [e]
-  exact mem_center_of_mulAut φ (hg.2 _)
+  exact aut_mem_center φ (hg.2 _)
 
 omit [Finite P] in
 theorem comm_mem_omegaCenter {g : P} (hg : g ∈ omegaSecond P) (k : P) :
@@ -98,15 +100,6 @@ theorem le_centralizer_of_gen {Z N : Subgroup P} (hZ : Z ≤ Subgroup.center P) 
     intro w hw
     rw [Set.mem_singleton_iff.mp hw]
     exact hcn.symm
-
-omit [Finite P] in
-theorem mem_centralizer_of_le {N : Subgroup P} {c : P}
-    (h : N ≤ Subgroup.centralizer ({c} : Set P)) : c ∈ Subgroup.centralizer (N : Set P) := by
-  rw [Subgroup.mem_centralizer_iff]
-  intro w hw
-  have := h hw
-  rw [Subgroup.mem_centralizer_iff] at this
-  exact (this c (Set.mem_singleton c)).symm
 
 omit [Finite P] in
 theorem mem_centralizer_of_gens {Z N W : Subgroup P} (hZ : Z ≤ Subgroup.center P) {n g : P}
@@ -210,7 +203,7 @@ theorem case2 {x y : P} {a s : MulAut P} (h : Hyp P x y a s)
   obtain ⟨m, hm⟩ := IsPGroup.iff_card.mp h.p3
   obtain ⟨N, -, hN9, hNE, hZN, hNZ⟩ := exists_normal_e9 h h3Z hnc
   have hNW2 : N ≤ omegaSecond P := fun l hl => ⟨hNE.2 l hl, fun k => (hNZ l hl k).1⟩
-  obtain ⟨g, hgW2, hgN⟩ := IsConcreteLE.not_le_iff_exists.mp
+  obtain ⟨g, hgW2, hgN⟩ := not_le_iff_exists_mem_notMem.mp
     (not_omegaSecond_le h h3Z hN9 hZN hNW2)
   obtain ⟨n, hnN, hnZ⟩ := exists_mem_not_mem_omegaCenter hN9 h3Z
   have hNn := sup_zpowers_eq_of_card hZN h3Z hN9 hnN hnZ

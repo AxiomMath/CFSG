@@ -4,6 +4,10 @@ public import CFSG.Quasithin.H13.A6RowsModels
 public import CFSG.Quasithin.H13.A6S1521Four
 public import CFSG.Quasithin.H13.A6S1521Six
 public import CFSG.Quasithin.Background.FFC2Ident
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Alternating_2
 
 public section
 
@@ -119,24 +123,13 @@ theorem factorization_three_eq_two {n : ℕ} (hn : n ≠ 0) (h9 : 9 ∣ n) (h27 
     h27 (by simpa using (h3.pow_dvd_iff_le_factorization hn).2 h)
   omega
 
-theorem card_alt8 : Nat.card (alternatingGroup (Fin 8)) = 20160 := by
-  have h := two_mul_card_alternatingGroup (α := Fin 8)
-  rw [Fintype.card_perm, Fintype.card_fin] at h
-  rw [Nat.card_eq_fintype_card]
-  have : Nat.factorial 8 = 40320 := by decide
-  omega
-
-theorem card_sym6 : Nat.card (Perm (Fin 6)) = 720 := by
-  rw [Nat.card_eq_fintype_card, Fintype.card_perm, Fintype.card_fin]
-  decide
-
 theorem three_pow_factorization_alt6 :
     3 ^ (Nat.card (alternatingGroup (Fin 6))).factorization 3 = 9 := by
-  rw [card_alt6, factorization_three_eq_two (by norm_num) (by decide) (by decide)]
+  rw [ComponentClassification.CatalogueSchreierAlternating.DegreeSix.card_alternating_six, factorization_three_eq_two (by norm_num) (by decide) (by decide)]
   norm_num
 
 theorem three_pow_factorization_sym6 : 3 ^ (Nat.card (Perm (Fin 6))).factorization 3 = 9 := by
-  rw [card_sym6, factorization_three_eq_two (by norm_num) (by decide) (by decide)]
+  rw [card_perm_six, factorization_three_eq_two (by norm_num) (by decide) (by decide)]
   norm_num
 
 theorem three_pow_factorization_alt8 :
@@ -187,11 +180,6 @@ theorem conj_comm_aux {K : Type*} [Group K] {Φ R C : K}
   calc R⁻¹ * Φ * R * C = R⁻¹ * (Φ * (R * C * R⁻¹)) * R := by group
     _ = R⁻¹ * (R * C * R⁻¹ * Φ) * R := by rw [h]
     _ = C * (R⁻¹ * Φ * R) := by group
-
-theorem conj_sq_aux {K : Type*} [Group K] {Φ R : K} (h : Φ * Φ = 1) :
-    R⁻¹ * Φ * R * (R⁻¹ * Φ * R) = 1 := by
-  calc R⁻¹ * Φ * R * (R⁻¹ * Φ * R) = R⁻¹ * (Φ * Φ) * R := by group
-    _ = 1 := by rw [h]; group
 
 theorem conj_eq_one_aux {K : Type*} [Group K] {Φ R : K} (h : R⁻¹ * Φ * R = 1) : Φ = 1 := by
   calc Φ = R * (R⁻¹ * Φ * R) * R⁻¹ := by group
@@ -252,7 +240,7 @@ theorem eq_one_of_model6 {Γ : Type} [Group Γ] [Finite Γ] (ι : Γ →* Perm (
   obtain ⟨g, hgx, hgy⟩ := exists_conj_comm π hπ hxy hPH hPC hP9
   have ha := conj_comm_model ι D6.aut6 π e he g x hgx
   have hb := conj_comm_model ι D6.aut6 π e he g y hgy
-  have h2 := conj_sq_aux (R := D6.aut6 (ι g)) (sq_model e hv2)
+  have h2 := iii_conj_sq_eq_one (g := D6.aut6 (ι g)) (sq_model e hv2)
   rw [hx] at ha
   rw [hy] at hb
   set Φ' : MulAut D6.Mod6 :=
@@ -280,7 +268,7 @@ theorem rkIdx_le_one_of_model8 {Γ : Type} [Group Γ] [Finite Γ] (ι : Γ →* 
   obtain ⟨g, hgx, hgy⟩ := exists_conj_comm π hπ hxy hPH hPC hP9
   have ha := conj_comm_model ι D8.aut8 π e he g x hgx
   have hb := conj_comm_model ι D8.aut8 π e he g y hgy
-  have h2 := conj_sq_aux (R := D8.aut8 (ι g)) (sq_model e hv2)
+  have h2 := iii_conj_sq_eq_one (g := D8.aut8 (ι g)) (sq_model e hv2)
   rw [hx] at ha
   rw [hy] at hb
   set R := D8.aut8 (ι g) with hR
@@ -376,7 +364,7 @@ theorem factCentA6 : FactCentA6 := by
   obtain ⟨ha3, hb3, hab⟩ := d6_three
   rcases hrow with ⟨-, ⟨π, hπ⟩, -⟩ | hSp
   ·
-    have hinj := G64.RealizesVia.injective_of_faithful' (G64.altDn_faithful (by norm_num)) hπ
+    have hinj := FFModel.RealizesVia.injective_of_faithful_on (altDn_faithful_of_five_le (by norm_num)) hπ
     obtain ⟨e₀, he₀⟩ := G64.RealizesVia.exists_modEquiv hπ
     let e : V ≃* D6.Mod6 := e₀
     have he : ∀ (γ : ↥(alternatingGroup (Fin 6))) (w : V),
@@ -393,7 +381,7 @@ theorem factCentA6 : FactCentA6 := by
     obtain ⟨-, -, hGJ⟩ := FFC.ident_sp4 hB4 hSp
     have hLG : L ≤ G := hB4.2.1 ▸ quasithinGenFitting_le G
     obtain ⟨π, hπ⟩ := asSp4S6 V _ ⊤ ⊥ hSp
-    have hinj := G64.RealizesVia.injective_of_faithful' (G64.symDn_faithful (by norm_num)) hπ
+    have hinj := FFModel.RealizesVia.injective_of_faithful_on (G64.symDn_faithful (by norm_num)) hπ
     obtain ⟨e₀, he₀⟩ := G64.RealizesVia.exists_modEquiv hπ
     let e : V ≃* D6.Mod6 := e₀
     have he : ∀ (γ : Perm (Fin 6)) (w : V),
@@ -411,7 +399,7 @@ theorem factCentA8 : FactCentA8 := by
   obtain ⟨P, hPL, hPC, hP9⟩ := exists_sub_nine h9
   obtain ⟨ha3, hb3, hab⟩ := d8_three
   obtain ⟨π, hπ⟩ := A5.alternatingNatural_eight_of_extSq hrow.1
-  have hinj := G64.RealizesVia.injective_of_faithful' (G64.altDn_faithful (by norm_num)) hπ
+  have hinj := FFModel.RealizesVia.injective_of_faithful_on (altDn_faithful_of_five_le (by norm_num)) hπ
   obtain ⟨e₀, he₀⟩ := G64.RealizesVia.exists_modEquiv hπ
   let e : V ≃* B5FinS8.Mod8 := e₀
   have he : ∀ (γ : ↥(alternatingGroup (Fin 8))) (w : V),

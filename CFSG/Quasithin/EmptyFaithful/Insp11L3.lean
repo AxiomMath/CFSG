@@ -3,6 +3,9 @@ module
 public import CFSG.Quasithin.EmptyFaithful.Insp11Defs
 public import CFSG.Quasithin.EmptyFaithful.Insp9Cases11
 public import CFSG.Quasithin.EmptyFaithful.S153E58C
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 
@@ -24,9 +27,6 @@ theorem prime_dvd_168_mul_two_pow {r a : ℕ} (hr : r.Prime) (h : r ∣ 168 * 2 
     · exact Or.inl ((Nat.prime_dvd_prime_iff_eq hr Nat.prime_two).mp (hr.dvd_of_dvd_pow h3))
     · exact Or.inr (Or.inl ((Nat.prime_dvd_prime_iff_eq hr Nat.prime_three).mp h4))
   · exact Or.inr (Or.inr ((Nat.prime_dvd_prime_iff_eq hr (by norm_num : Nat.Prime 7)).mp h2))
-
-theorem not_five_dvd (a : ℕ) : ¬ 5 ∣ 168 * 2 ^ a := fun h => by
-  rcases prime_dvd_168_mul_two_pow (by norm_num : Nat.Prime 5) h with h | h | h <;> omega
 
 theorem not_cube_dvd {p a : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) : ¬ p ^ 3 ∣ 168 * 2 ^ a := by
   intro h
@@ -112,7 +112,7 @@ theorem inspectL3Normal153 : InspectL3Normal153 := by
   obtain ⟨e⟩ := he
   have hN168 : Nat.card ↥N = 168 := by
     rw [Nat.card_congr e.toEquiv]
-    exact S153E58.card_statedSL_three_two
+    exact StatedAPI.card_statedSL_three_zmod_two
   obtain ⟨a, ha⟩ := index_eq_two_pow hO
   have hD : Nat.card D = 168 * 2 ^ a := by
     rw [← Subgroup.card_mul_index N, hN168, ha]
@@ -149,7 +149,7 @@ theorem inspectL3Normal153 : InspectL3Normal153 := by
           omega
         · have h1 := Subgroup.card_eq_card_quotient_mul_card_subgroup φ.ker
           rw [Nat.card_congr (QuotientGroup.quotientKerEquivOfSurjective φ hφ).toEquiv,
-            Insp9.card_E4, hK.2.1] at h1
+            card_E4, hK.2.1] at h1
           rw [hD] at h1
           omega
       · have := hTk 3 (by rw [← hHH, c.card_inf]; norm_num)
@@ -234,7 +234,7 @@ theorem inspectL3Normal153 : InspectL3Normal153 := by
             exact hab ((Subgroup.mem_center_iff.mp (h ▸ Subgroup.mem_top a) b).symm)
         have hdvd := Subgroup.card_dvd_of_injective
           (MulAut.conj : ↥CFSG.Blueprint.NativeSporadic.M12 →* MulAut _)
-          (Insp9.conj_injective_of_center_eq_bot hcen)
+          (conj_inj_of_center_bot hcen)
         rw [CFSG.Sporadic.Mathieu.card_M12, ← Nat.card_congr e13.toEquiv] at hdvd
         exact h5 ((show 5 ∣ 95040 by norm_num).trans hdvd)
     rcases hF with hF | hF

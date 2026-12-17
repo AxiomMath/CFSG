@@ -118,7 +118,7 @@ theorem card_commutator_le_two
   have : Finite ↥G₀ := hS.finite
   have : Finite ↥⁅⁅V, Lt⁆, ⁅V, Lt⁆⁆ := Finite.of_injective _ (Subgroup.inclusion_injective
     ((Subgroup.commutator_mono hS.commV_le hS.commV_le).trans
-      ((EndSetup.comm_le_self V).trans hS.v_le)))
+      ((Subgroup.commutator_le_self V).trans hS.v_le)))
   exact (Subgroup.card_le_of_le (commutator_le_v0 hS lam hlam1 hVb hTbVb hgen he h4 hm0
     hVbab hZ)).trans (card_comm_v0_le hS lam hlam1 hK he h4)
 

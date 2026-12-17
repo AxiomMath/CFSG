@@ -5,6 +5,8 @@ public import Mathlib.Data.Nat.Totient
 public import Mathlib.Data.Rat.Floor
 public import Mathlib.Data.Sym.Sym2.Init
 public import Mathlib.Tactic.NormNum.GCD
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 
@@ -111,27 +113,18 @@ theorem card_pull (ψ : ↥X ≃* ↥X') {E' : Subgroup Gs} (hE : E' ≤ X') :
     Nat.card ↥(pull ψ E') = Nat.card ↥E' :=
   Nat.card_congr (pullEquiv ψ hE).toEquiv
 
-theorem mem_map_conj {K : Subgroup G} {c x : G} :
-    x ∈ K.map (MulAut.conj c).toMonoidHom ↔ c⁻¹ * x * c ∈ K := by
-  constructor
-  · rintro ⟨y, hy, rfl⟩
-    have e : c⁻¹ * (c * y * c⁻¹) * c = y := by group
-    simpa [MulAut.conj_apply, e] using hy
-  · intro h
-    exact ⟨c⁻¹ * x * c, h, by simp only [MulEquiv.coe_toMonoidHom, MulAut.conj_apply]; group⟩
-
 theorem pull_map_conj (ψ : ↥X ≃* ↥X') {E' : Subgroup Gs} {t : G} (ht : t ∈ X) :
     (pull ψ E').map (MulAut.conj t).toMonoidHom =
       pull ψ (E'.map (MulAut.conj ((ψ ⟨t, ht⟩ : ↥X') : Gs)).toMonoidHom) := by
   ext x
-  rw [mem_map_conj]
+  rw [mem_map_conj_iff']
   constructor
   · intro h
     have hx1 : t⁻¹ * x * t ∈ X := pull_le ψ _ h
     have hx : x ∈ X := by
       have := X.mul_mem (X.mul_mem ht hx1) (X.inv_mem ht)
       simpa [mul_assoc] using this
-    rw [mem_pull ψ _ hx, mem_map_conj]
+    rw [mem_pull ψ _ hx, mem_map_conj_iff']
     rw [mem_pull ψ _ hx1] at h
     have e : (ψ ⟨t⁻¹ * x * t, hx1⟩ : ↥X') = (ψ ⟨t, ht⟩)⁻¹ * ψ ⟨x, hx⟩ * ψ ⟨t, ht⟩ := by
       rw [← map_inv, ← map_mul, ← map_mul]
@@ -141,7 +134,7 @@ theorem pull_map_conj (ψ : ↥X ≃* ↥X') {E' : Subgroup Gs} {t : G} (ht : t 
   · intro h
     have hx : x ∈ X := pull_le ψ _ h
     have hx1 : t⁻¹ * x * t ∈ X := X.mul_mem (X.mul_mem (X.inv_mem ht) hx) ht
-    rw [mem_pull ψ _ hx, mem_map_conj] at h
+    rw [mem_pull ψ _ hx, mem_map_conj_iff'] at h
     rw [mem_pull ψ _ hx1]
     have e : (ψ ⟨t⁻¹ * x * t, hx1⟩ : ↥X') = (ψ ⟨t, ht⟩)⁻¹ * ψ ⟨x, hx⟩ * ψ ⟨t, ht⟩ := by
       rw [← map_inv, ← map_mul, ← map_mul]
@@ -213,16 +206,6 @@ theorem push_subgroupOf (ψ : ↥X ≃* ↥X') (L : Subgroup G) :
   ext y
   rw [Subgroup.mem_subgroupOf, mem_push ψ L y.2, Subgroup.mem_map_equiv]
   exact Iff.rfl
-
-theorem mem_center_equiv_iff {A B : Type*} [Group A] [Group B] (e : A ≃* B) {a : A} :
-    e a ∈ center B ↔ a ∈ center A := by
-  rw [← Subgroup.map_center_eq e]
-  constructor
-  · rintro ⟨c, hc, hce⟩
-    have : c = a := e.injective hce
-    rwa [← this]
-  · intro h
-    exact ⟨a, h, rfl⟩
 
 theorem center_pull (ψ : ↥X ≃* ↥X') {E' : Subgroup Gs} (hE : E' ≤ X') :
     (center ↥(pull ψ E')).map (pull ψ E').subtype = pull ψ ((center ↥E').map E'.subtype) := by
@@ -303,23 +286,6 @@ theorem psi_eq_iff (ψ : ↥X ≃* ↥X') {x y : G} (hx : x ∈ X) (hy : y ∈ X
     exact congrArg Subtype.val this
   · rintro rfl
     rfl
-
-theorem orderOf_psi (ψ : ↥X ≃* ↥X') {x : G} (hx : x ∈ X) :
-    orderOf ((ψ ⟨x, hx⟩ : ↥X') : Gs) = orderOf x := by
-  rw [Subgroup.orderOf_coe, MulEquiv.orderOf_eq]
-  exact Subgroup.orderOf_mk x hx
-
-theorem orderOf_eq_of_isConj {H : Type*} [Group H] {a b : H} (h : IsConj a b) :
-    orderOf a = orderOf b := by
-  obtain ⟨c, hc⟩ := isConj_iff.mp h
-  rw [← hc]
-  exact (orderOf_injective (MulAut.conj c).toMonoidHom (MulAut.conj c).injective a).symm
-
-theorem exists_psi_eq (ψ : ↥X ≃* ↥X') {y : Gs} (hy : y ∈ X') :
-    ∃ (x : G) (hx : x ∈ X), ((ψ ⟨x, hx⟩ : ↥X') : Gs) = y := by
-  refine ⟨((ψ.symm ⟨y, hy⟩ : ↥X) : G), (ψ.symm ⟨y, hy⟩).2, ?_⟩
-  have : ψ ⟨((ψ.symm ⟨y, hy⟩ : ↥X) : G), (ψ.symm ⟨y, hy⟩).2⟩ = ⟨y, hy⟩ := ψ.apply_symm_apply _
-  exact congrArg Subtype.val this
 
 end Pull
 

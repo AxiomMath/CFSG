@@ -11,6 +11,7 @@ import CFSG.LocalAnalysis.UniquenessCase.UC22R8107Odd
 import CFSG.LocalAnalysis.UniquenessCase.UC22P2251c
 import CFSG.LocalAnalysis.UniquenessCase.PartOne.Section9.R920OddPair
 import CFSG.LocalAnalysis.AGL81TheoremCD.Section8.P812Fusion
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -22,12 +23,6 @@ open CFSG.LocalAnalysis.RankThreeUC (Standing Setup uniqueSet)
 open CFSG.LocalAnalysis.UniquenessCase.PartOne.Section7 (Sec7Core4 StronglyEmbeddedFive)
 
 variable {G : Type} [Group G]
-
-private theorem mem_centralizer_zpowers_of_mul_eq_mul {a b : G} (h : a * b = b * a) :
-    b ∈ centralizer ((zpowers a : Subgroup G) : Set G) := by
-  rw [mem_centralizer_iff]
-  rintro _ ⟨k, rfl⟩
-  exact ((show Commute a b from h).zpow_left k).eq
 
 variable [Finite G]
 
@@ -119,10 +114,10 @@ theorem mem_uniqueSet_of_cubesInner (hSE : StronglyEmbeddedFive) (hS : Standing 
   have hcomm : ∀ {x a : G}, x ∈ centralizer ((zpowers a : Subgroup G) : Set G) →
       x * a = a * x := fun hx => (mem_centralizer_iff.1 hx _ (mem_zpowers _)).symm
   obtain ⟨x₂, hx₂L, hx₂o, hx₂C⟩ := exists_orderOf_mem_centralizer_of_dvd (hz ha₀R) (hz ha₁.2)
-    (zpowers_le.2 (mem_centralizer_zpowers_of_mul_eq_mul h₀₁)) (zpowers_le.2 ha₀C₂)
+    (zpowers_le.2 (l113_mem_centralizer_zpowers h₀₁)) (zpowers_le.2 ha₀C₂)
     (zpowers_le.2 (hL₁C₂ ha₁.1)) hpp hdvd.2
   obtain ⟨x₁, hx₁L, hx₁o, hx₁C⟩ := exists_orderOf_mem_centralizer_of_dvd (hz ha₀R) (hz ha₂.2)
-    (zpowers_le.2 (mem_centralizer_zpowers_of_mul_eq_mul h₀₂)) (zpowers_le.2 ha₀C₁)
+    (zpowers_le.2 (l113_mem_centralizer_zpowers h₀₂)) (zpowers_le.2 ha₀C₁)
     (zpowers_le.2 (hL₂C₁ ha₂.1)) hpp hdvd.1
   have hN₁ : normalizer ((zpowers a₁ : Subgroup G) : Set G) ≤ S.M :=
     h847 L₁ hL₁ r₁ _ (zpowers_le.2 ha₁.1) (by rw [Nat.card_zpowers, ho₁]) p hp hp3 hs₁
@@ -130,7 +125,7 @@ theorem mem_uniqueSet_of_cubesInner (hSE : StronglyEmbeddedFive) (hS : Standing 
     h847 L₂ hL₂ r₂ _ (zpowers_le.2 ha₂.1) (by rw [Nat.card_zpowers, ho₂]) p hp hp3 hs₂
   have hnorm : ∀ {x : G}, x * a₀ = a₀ * x →
       x ∈ normalizer ((zpowers a₀ : Subgroup G) : Set G) :=
-    fun h => centralizer_le_normalizer _ (mem_centralizer_zpowers_of_mul_eq_mul h.symm)
+    fun h => centralizer_le_normalizer _ (l113_mem_centralizer_zpowers h.symm)
   have hN₀ : a₀ ≠ 1 → normalizer ((zpowers a₀ : Subgroup G) : Set G) ≤ S.M := by
     intro ha₀1
     by_contra hN
@@ -140,17 +135,17 @@ theorem mem_uniqueSet_of_cubesInner (hSE : StronglyEmbeddedFive) (hS : Standing 
         ⟨hL₁.1.le hx₁L, hnorm (hcomm hx₁C.1)⟩ ⟨hL₂.1.le hx₂L, hnorm (hcomm hx₂C.1)⟩ hx₁o hx₂o)
       ⟨hnorm (hcomm hx₂C.1), hL₂.1.le hx₂L⟩ ⟨hnorm h₀₁.symm, hR.le ha₁.2⟩ hx₂o (hcomm hx₂C.2)
       Nat.prime_three (by norm_num) (Ne.symm hp3) ho₁
-    exact hjM (hN₁ (centralizer_le_normalizer _ (mem_centralizer_zpowers_of_mul_eq_mul hj.symm)))
+    exact hjM (hN₁ (centralizer_le_normalizer _ (l113_mem_centralizer_zpowers hj.symm)))
   have h₁3 : a₁ ^ 3 = 1 := by rw [← ho₁]; exact pow_orderOf_eq_one a₁
   have h₂3 : a₂ ^ 3 = 1 := by rw [← ho₂]; exact pow_orderOf_eq_one a₂
   have hAel : IsElemAbelian 3 (zpowers a₀ ⊔ zpowers a₁ ⊔ zpowers a₂) := by
-    refine ((isElemAbelian_zpowers ha₀3).sup_of_commute (isElemAbelian_zpowers h₁3)
-      ?_).sup_of_commute (isElemAbelian_zpowers h₂3) fun u hu v hv => ?_
+    refine ((Quasithin.isElemAbelian_zpowers_of_pow_eq_one ha₀3).sup_of_commute (Quasithin.isElemAbelian_zpowers_of_pow_eq_one h₁3)
+      ?_).sup_of_commute (Quasithin.isElemAbelian_zpowers_of_pow_eq_one h₂3) fun u hu v hv => ?_
     · rintro _ ⟨m, rfl⟩ _ ⟨n, rfl⟩
       exact ((show Commute a₀ a₁ from h₀₁).zpow_zpow m n).eq
     · have hle : zpowers a₀ ⊔ zpowers a₁ ≤ centralizer ((zpowers a₂ : Subgroup G) : Set G) :=
-        sup_le (zpowers_le.2 (mem_centralizer_zpowers_of_mul_eq_mul h₀₂.symm))
-          (zpowers_le.2 (mem_centralizer_zpowers_of_mul_eq_mul h₁₂.symm))
+        sup_le (zpowers_le.2 (l113_mem_centralizer_zpowers h₀₂.symm))
+          (zpowers_le.2 (l113_mem_centralizer_zpowers h₁₂.symm))
       exact (mem_centralizer_iff.1 (hle hu) v hv).symm
   have h₀A : zpowers a₀ ≤ zpowers a₀ ⊔ zpowers a₁ ⊔ zpowers a₂ := le_sup_left.trans le_sup_left
   have h₁A : zpowers a₁ ≤ zpowers a₀ ⊔ zpowers a₁ ⊔ zpowers a₂ := le_sup_right.trans le_sup_left
@@ -163,10 +158,10 @@ theorem mem_uniqueSet_of_cubesInner (hSE : StronglyEmbeddedFive) (hS : Standing 
     exact mul_mem (mul_mem (pow_mem (h₀A (mem_zpowers a₀)) i) (pow_mem (h₁A (mem_zpowers a₁)) j))
       (pow_mem (h₂A (mem_zpowers a₂)) k)
   have hn₁₂ : a₂ ∉ zpowers a₁ := fun h =>
-    P2251c.not_mem_of_orderOf_eq_three (CFSG.LieType.BorelTits.pCoreOf_isPGroup 2 L₁) ho₂
+    RankThree.PartTwo.Late.not_mem_of_isPGroup_two (CFSG.LieType.BorelTits.pCoreOf_isPGroup 2 L₁) ho₂
       (P2251c.mem_pCoreOf_of_mem_centralizerMod hZ₁ (zpowers_le.2 ha₁.1 h) (hL₂C₁ ha₂.1))
   have hyM : y ∈ S.M :=
-    hN₁ (centralizer_le_normalizer _ (mem_centralizer_zpowers_of_mul_eq_mul hy₁.symm))
+    hN₁ (centralizer_le_normalizer _ (l113_mem_centralizer_zpowers hy₁.symm))
   have hNA := normalizer_le_of_axes hsp ha₀3 h₁3 h₂3 h₀₁ h₀₂ h₁₂ hn₁₂ (h₁A (mem_zpowers a₁))
     (h₂A (mem_zpowers a₂)) (fun x hx => hdec x (hAR hx) (hAel.2 x hx)) hN₁ hN₂ hN₀
     ⟨y, hyM, hy, hy₁, hy₂⟩

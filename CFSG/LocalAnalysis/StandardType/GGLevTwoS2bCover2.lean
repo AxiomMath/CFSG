@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.StandardType.GGLevTwoS2bCover
+import CFSG.Mathlib.Data.NNRat.BigOperators
 
 public section
 

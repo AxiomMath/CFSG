@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.RankFourTheoremC.FischerPending.Centralizer
 import CFSG.LocalAnalysis.RankThreeCoreUniqueness.RelativePairGeometry
 import CFSG.LocalAnalysis.RankThreeCoreUniqueness.ConstrainedGlobalization
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 

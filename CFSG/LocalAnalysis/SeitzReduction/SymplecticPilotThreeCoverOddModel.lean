@@ -4,6 +4,8 @@ public import CFSG.LocalAnalysis.SeitzReduction.LinearPilotOrthCoordBlock
 public import CFSG.ClassicalInvolution.SmallCases.UpgradeCoverClassical
 public import CFSG.LocalAnalysis.SeitzReduction.SymplecticPilotKindCTMain
 public import CFSG.LocalAnalysis.SeitzReduction.SymplecticPilotThreeRecogModel
+import CFSG.Mathlib.Algebra.CharP.Invertible
+import CFSG.Mathlib.Order.Hom.PowersetCard
 
 public section
 
@@ -137,7 +139,7 @@ theorem centralizer_oddTwTorus_le_blockDiagSL (hF : 4 ≤ Nat.card F)
     centralizer (oddTwTorus F : Set (SpecialLinearGroup (Fin (2 * 2 + 1)) F)) ≤
       blockDiagSL (K := F) I := by
   obtain ⟨κ₀, hκ₀⟩ := exists_units_ne_one_of_four_le hF
-  have e3 := coe_units_ne_inv_of_ne_one hκ₀
+  have e3 := units_ne_inv_of_ne_one hκ₀
   have e1 : (κ₀ : F) ≠ 1 := fun h => hκ₀ (Units.ext h)
   have e2 : ((κ₀⁻¹ : Fˣ) : F) ≠ 1 := fun h => hκ₀ (inv_eq_one.1 (Units.ext h))
   have e4 : (κ₀ : F) ≠ (κ₀ : F)⁻¹ := by simpa using e3
@@ -236,7 +238,7 @@ theorem perfectCore_centralizer_oddTwTorus_le (hF : 4 ≤ Nat.card F) :
     rcases key i j hij with h | h
     · exact h1 i j h
     · exact h2 i j h
-  exact mul_mem (mem_sup_left a.2) (mem_sup_right hbB)
+  exact mul_mem (Subgroup.mem_sup_left a.2) (Subgroup.mem_sup_right hbB)
 
 omit [Finite F] [CharP F 2] in
 theorem natCard_sup_oddTw :

@@ -27,14 +27,6 @@ theorem exists_fixed_E9_of_autFix_pair {X : Type} [Group X] [Finite X] {α : Mul
   rintro _ ⟨y, -, rfl⟩
   exact y.2
 
-theorem five_le_of_prime_ne_two_three {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) (hp3 : p ≠ 3) :
-    5 ≤ p := by
-  have h2 := hp.two_le
-  have h4 : p ≠ 4 := by
-    rintro rfl
-    norm_num at hp
-  omega
-
 section Fixed
 
 
@@ -187,7 +179,7 @@ theorem outerFixedAt_trialityD4 (q : PrimePower) (hv : (LieTypeIndex.trialityD4 
   · have hK' : Nat.card K = (2 ^ q.exponent) ^ 3 := by rw [hK, hp2]
     have hσ' : ∀ c, σ c = c ^ 2 ^ q.exponent := fun c => by rw [hσ, hp2]
     exact outerFixesE9_triality_two σ hK' hσ'
-  · exact outerFixesE9_triality_odd q.prime_p (five_le_of_prime_ne_two_three q.prime_p hp2 hp3)
+  · exact outerFixesE9_triality_odd q.prime_p (Nat.Prime.five_le_of_ne_two_of_ne_three q.prime_p hp2 hp3)
       q.exponent_pos hK σ hσ
 
 end Index

@@ -51,3 +51,42 @@ variable {G : Type*} [Group G]
   ⨆ (b : G) (_ : b ∈ B) (_ : b ≠ 1), lambdaStar p B b
 
 end CFSG.LocalAnalysis.GLTheoremB
+
+end
+
+namespace CFSG.HardMathSupport.Solomon.UniquenessMaximal
+open CFSG.Open
+variable {G : Type} [Group G] [Finite G]
+
+omit [Finite G] in
+public theorem _root_.CFSG.LocalAnalysis.GLTheoremA.chev_conj_mem_glaPPrimeCoreOf {p : ℕ} {A : Subgroup G} {a n : G} (ha : a ∈ A)
+    (hn : n ∈ GLAPPrimeCoreOf p A) : a * n * a⁻¹ ∈ GLAPPrimeCoreOf p A := by
+  obtain ⟨hnA, hn'⟩ := LocalAnalysis.GLTheoremA.S11.basic_mem_glaPPrimeCoreOf.1 hn
+  refine LocalAnalysis.GLTheoremA.S11.basic_mem_glaPPrimeCoreOf.2 ⟨A.mul_mem (A.mul_mem ha hnA) (A.inv_mem ha), ?_⟩
+  have := (GLAPPrimeCore.normal p ↥A).conj_mem _ hn' ⟨a, ha⟩
+  exact this
+
+end CFSG.HardMathSupport.Solomon.UniquenessMaximal
+
+namespace CFSG.HardMathSupport.Solomon.UniquenessMaximal
+open CFSG.Open
+variable {G : Type} [Group G] [Finite G]
+
+omit [Finite G] in
+public theorem glaPPrimeCoreOf_le {p : ℕ} (A : Subgroup G) : GLAPPrimeCoreOf p A ≤ A := by
+  intro g hg
+  exact (LocalAnalysis.GLTheoremA.S11.basic_mem_glaPPrimeCoreOf.1 hg).1
+
+end CFSG.HardMathSupport.Solomon.UniquenessMaximal
+
+namespace CFSG.HardMathSupport.Solomon.UniquenessMaximal
+open CFSG.Open
+open scoped commutatorElement Pointwise
+variable {G : Type} [Group G] [Finite G]
+
+omit [Finite G] in
+public theorem ia_layer_eq {p : ℕ} {Y J : Subgroup G} (hJ : GLAPComponent p Y J)
+    (huniq : ∀ J' : Subgroup G, GLAPComponent p Y J' → J' = J) : GLAPLayer p Y = J :=
+  le_antisymm (sSup_le fun L hL => (huniq L hL).le) (le_sSup hJ)
+
+end CFSG.HardMathSupport.Solomon.UniquenessMaximal

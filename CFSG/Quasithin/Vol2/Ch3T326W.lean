@@ -6,7 +6,6 @@ public import CFSG.Assembly.OrderReductions.InvertedSubgroup
 public import CFSG.Assembly.OrderReductions.OddInversion
 public import CFSG.CGT.Timmesfeld75.L2Pair
 public import CFSG.CGT.Timmesfeld75.ListWCBasic
-public import CFSG.ClassicalGroups
 public import CFSG.Fischer.Pairs
 public import CFSG.LocalAnalysis.ComponentClassification.CatalogueBAlternatingSymmetric
 public import CFSG.LocalAnalysis.ComponentClassification.CatalogueBHeldSmallCorePrimeCore
@@ -24,7 +23,6 @@ public import CFSG.LocalAnalysis.ZStar.BrauerSylowFusion
 public import CFSG.LocalAnalysis.ZStar.PrincipalBlockTraceApplication
 public import CFSG.Quasithin.Background.A3Structure312Facts
 public import CFSG.Quasithin.Background.A3Structure36A
-public import CFSG.Quasithin.Background.A3Structure36BBase
 public import CFSG.Quasithin.Background.A3Structure36BPrimeDataBase
 public import CFSG.Quasithin.Background.B1More13A
 public import CFSG.Quasithin.Background.B1More13Defs
@@ -46,10 +44,12 @@ public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.External.Huppert.IV.theor
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.External.Isaacs.VII.lemma_7_7
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.CPrime
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.DihedralAut
-public import CFSG.Timmesfeld.RankOne
 public import CFSG.Timmesfeld.Transvection.Statement
-public import CFSG.Walter.J1
-public import Certificates.Certificate8026Base
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+public import CFSG.ClassicalGroups.SpecialLinear.InvolutionTransvectionClass
+public import CFSG.ClassicalGroups.SpecialLinear.TransvectionConjugacy
+public import CFSG.ClassicalGroups.Symplectic.Perfect
+import CFSG.Shared.Quasithin.Background.AutOnBasics
 
 public section
 
@@ -57,18 +57,6 @@ namespace CFSG.Quasithin.H13.T326
 
 open CFSG.Open CFSG.Quasithin CFSG.QuasithinUnique
 open scoped IsMulCommutative
-
-theorem exists_pow_eq_mul {G : Type} [Group G] {L : Subgroup G} {l n : G} (hl : l ∈ L)
-    (hn : n ∈ Subgroup.normalizer (L : Set G)) (m : ℕ) : ∃ l' ∈ L, (l * n) ^ m = l' * n ^ m := by
-  induction m with
-  | zero => exact ⟨1, L.one_mem, by simp⟩
-  | succ m ih =>
-    obtain ⟨l', hl', h⟩ := ih
-    have hc : n ^ m * l * (n ^ m)⁻¹ ∈ L :=
-      (Subgroup.mem_normalizer_iff.mp (Subgroup.pow_mem _ hn m) l).mp hl
-    refine ⟨l' * (n ^ m * l * (n ^ m)⁻¹), L.mul_mem hl' hc, ?_⟩
-    rw [pow_succ (l * n), h, pow_succ n]
-    group
 
 namespace Ctx
 
@@ -121,7 +109,7 @@ theorem exists_pow_of_centralizer
     have hA : IsPGroup 2 ↥(autOn ((CFSG.pCore 2 ↥L).map L.subtype) VM) :=
       (hP.of_equiv (Subgroup.subgroupOfEquivOfLe hPVM).symm).map (conjAct VM)
     refine hA.to_le fun b hb => ?_
-    obtain ⟨m, hm, rfl⟩ := Setup.mem_autOn_iff.mp hb
+    obtain ⟨m, hm, rfl⟩ := CGT.PushingUpLit.BHS.mem_autOn_iff.mp hb
     have h2 : π ⟨m, hm⟩ ∈ C.map π := by rw [h]; trivial
     obtain ⟨y, hyC, hy⟩ := h2
     have hyC' : (y : G) ∈ Subgroup.centralizer (VM : Set G) := hyC
@@ -130,9 +118,9 @@ theorem exists_pow_of_centralizer
     have hq : y⁻¹ * ⟨m, hm⟩ ∈ CFSG.pCore 2 ↥L := QuotientGroup.eq.mp hy'
     have hqVM : ((y⁻¹ * ⟨m, hm⟩ : ↥L) : G) ∈ Subgroup.normalizer (VM : Set G) :=
       hLVM (y⁻¹ * ⟨m, hm⟩).2
-    refine Setup.mem_autOn_iff.mpr ⟨⟨_, hqVM⟩, ⟨_, hq, rfl⟩, ?_⟩
+    refine CGT.PushingUpLit.BHS.mem_autOn_iff.mpr ⟨⟨_, hqVM⟩, ⟨_, hq, rfl⟩, ?_⟩
     ext v
-    rw [Setup.coe_conjAct_apply, Setup.coe_conjAct_apply]
+    rw [F95gens_conjAct_apply, F95gens_conjAct_apply]
     have hw : (m : G) * v * (m : G)⁻¹ ∈ VM := (Subgroup.mem_normalizer_iff.mp m.2 v).mp v.2
     have hyw := Subgroup.mem_centralizer_iff.mp hyC' _ hw
     show (y : G)⁻¹ * m * v * ((y : G)⁻¹ * m)⁻¹ = m * v * (m : G)⁻¹
@@ -170,7 +158,7 @@ theorem mem_pCoreOf_of_commute (hA37 : Vol2Native.A37ForSQTKCat)
       b * conjAct VM ⟨g, hHVM hgH⟩ := by
     rintro g ⟨hgH, g', hg', rfl⟩
     exact ⟨hgH, fun b hb => (Subgroup.mem_centralizer_iff.mp hg' b hb).symm⟩
-  have hnorm : H ≤ Subgroup.normalizer (K : Set G) := le_normalizer_of_conj fun h hh g hg => by
+  have hnorm : H ≤ Subgroup.normalizer (K : Set G) := LocalAnalysis.EvenBN.G2.le_normalizer_of_conj_mem fun h hh g hg => by
     obtain ⟨hgH, hgc⟩ := hKc g hg
     refine hmemK _ (H.mul_mem (H.mul_mem hh hgH) (H.inv_mem hh)) fun b hb => ?_
     set hb' := conjAct VM ⟨h, hHVM hh⟩ with hhb
@@ -180,7 +168,7 @@ theorem mem_pCoreOf_of_commute (hA37 : Vol2Native.A37ForSQTKCat)
       rfl
     have hbn : hb'⁻¹ * b * hb' ∈ Lb :=
       (Subgroup.mem_normalizer_iff''.mp (H13.autOn_le_normalizer hLVM hHVM hHL
-        (Setup.mem_autOn_iff.mpr ⟨⟨h, hHVM hh⟩, hh, rfl⟩)) b).mp hb
+        (CGT.PushingUpLit.BHS.mem_autOn_iff.mpr ⟨⟨h, hHVM hh⟩, hh, rfl⟩)) b).mp hb
     have h1 := hgc _ hbn
     rw [e]
     calc hb' * conjAct VM ⟨g, hHVM hgH⟩ * hb'⁻¹ * b =
@@ -200,7 +188,7 @@ theorem mem_pCoreOf_of_commute (hA37 : Vol2Native.A37ForSQTKCat)
     have hl'K : l' ∈ K := he ▸ K.pow_mem hg (2 ^ a)
     obtain ⟨hl'H, hl'c⟩ := hKc l' hl'K
     have hmem : conjAct VM ⟨l', hHVM hl'H⟩ ∈ Lb :=
-      Setup.mem_autOn_iff.mpr ⟨⟨l', hHVM hl'H⟩, hl', rfl⟩
+      CGT.PushingUpLit.BHS.mem_autOn_iff.mpr ⟨⟨l', hHVM hl'H⟩, hl', rfl⟩
     have hz : (⟨_, hmem⟩ : ↥Lb) ∈ Subgroup.center ↥Lb := by
       rw [Subgroup.mem_center_iff]
       intro y
@@ -211,7 +199,7 @@ theorem mem_pCoreOf_of_commute (hA37 : Vol2Native.A37ForSQTKCat)
       rw [Subgroup.mem_centralizer_iff]
       intro v hv
       have h2 := congrArg (fun φ : MulAut ↥VM => ((φ ⟨v, hv⟩ : ↥VM) : G)) hl'1
-      simp only [Setup.coe_conjAct_apply, MulAut.one_apply] at h2
+      simp only [F95gens_conjAct_apply, MulAut.one_apply] at h2
       calc v * l' = l' * v * l'⁻¹ * l' := by rw [h2]
         _ = l' * v := by group
     obtain ⟨b, hb⟩ := c.exists_pow_of_centralizer hA37 hA38 hL32 hl' hl'C

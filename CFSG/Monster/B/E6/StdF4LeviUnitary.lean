@@ -4,6 +4,8 @@ public import CFSG.Monster.B.E6.StdF4LeviRank
 public import CFSG.Monster.B.TwoA.Unitary.CliqueBridge
 import all CFSG.Fischer.F4
 public import CFSG.LieType.Chevalley.C2E6FieldExtensionResidue
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod
 
 public noncomputable section
 
@@ -241,8 +243,6 @@ theorem betaIdx_of_eq_betaG
     betaIdx b = Multiplicative.ofAdd 1 :=
   betaGroupHom_of_eq_betaG rfl hb
 
-theorem ofAdd_one_ne_one : (Multiplicative.ofAdd (1 : ZMod 2)) ≠ 1 := by decide
-
 theorem betaIdx_injective :
     Function.Injective betaIdx := by
   intro b b' h
@@ -315,7 +315,7 @@ theorem leviStarHom_bijective :
     set x := leviPSU.symm y.left
     have hx : (x : ModGL Tag.E6 K) ∈ stdGroup :=
       (stdLevi_le_nativeParabolic two_mem_firstJ).trans (nativeParabolic_le_stdGroup firstJ) x.2
-    rcases UnitarySix.zmod2_cases' (Multiplicative.toAdd y.right) with he | he
+    rcases zmod2_cases (Multiplicative.toAdd y.right) with he | he
     · refine ⟨⟨⟨⟨_, hx⟩, 1⟩, x.2⟩, SemidirectProduct.ext ?_ ?_⟩
       · exact leviPSU.apply_symm_apply y.left
       · rw [leviStarHom_right]

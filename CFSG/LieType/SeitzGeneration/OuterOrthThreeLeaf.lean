@@ -8,6 +8,6 @@ public section
 namespace CFSG.LieType.SeitzGeneration
 
 theorem seitzOuterOrthogonalThree : SeitzOuterOrthogonalThree :=
-  seitzOuter_orthogonal_three subfieldPairOmegaThree_holds
+  seitzOuter_orthogonal_three CFSG.LieType.SeitzGeneration.subfieldPairOmegaThree_of_F2
 
 end CFSG.LieType.SeitzGeneration

@@ -23,7 +23,7 @@ theorem conj (g : ↥(normalizer (W : Set G))) (w : ↥W) :
       G6.permAct 6 (F.ρ g) (F.ψ w : P6) := by
   have h1 := F.equiv g w
   have e : conjAct W g w = ⟨(g : G) * w * (g : G)⁻¹, (mem_normalizer_iff.mp g.2 w).mp w.2⟩ :=
-    Subtype.ext (A5.conjAct_val W g w)
+    Subtype.ext (M22F.conjAct_apply_m22f W g w)
   rw [e] at h1
   rw [h1, G6.coreAct_coe]
 
@@ -54,11 +54,7 @@ theorem comm {x w : G} (hx : x ∈ normalizer (W : Set G)) (hw : w ∈ W)
   rw [conj F ⟨x, hx⟩ ⟨w, hw⟩]
   congr 1
   show ((F.ψ ⟨w, hw⟩ : P6))⁻¹ = (F.ψ ⟨w, hw⟩ : P6)
-  exact inv_eq_of_mul_eq_one_right (P6_mul_self _)
-
-theorem ker_iff (g : ↥(normalizer (W : Set G))) :
-    F.ρ g = 1 ↔ (g : G) ∈ centralizer (W : Set G) :=
-  frame5_ker_iff F g
+  exact inv_eq_of_mul_eq_one_right (A6.sq_W4 _)
 
 theorem psi_eq_one_iff {w : G} (hw : w ∈ W) : (F.ψ ⟨w, hw⟩ : P6) = 1 ↔ w = 1 := by
   constructor
@@ -122,8 +118,8 @@ theorem card_le_eight [Finite G] {X : Subgroup G} (hXT : X ≤ T) (hX2 : ∀ x �
     ext x
     rw [MonoidHom.mem_ker, mem_subgroupOf, mem_inf]
     simp only [f, MonoidHom.comp_apply]
-    refine ⟨fun h => ⟨x.2, (ker_iff F _).1 h⟩, fun h => ?_⟩
-    exact (ker_iff F (Subgroup.inclusion hXN x)).2 h.2
+    refine ⟨fun h => ⟨x.2, (frame5_ker_iff F _).1 h⟩, fun h => ?_⟩
+    exact (frame5_ker_iff F (Subgroup.inclusion hXN x)).2 h.2
   have hcardker : Nat.card f.ker = Nat.card ↥(X ⊓ centralizer (W : Set G)) := by
     rw [hker]
     exact Nat.card_congr (Subgroup.subgroupOfEquivOfLe
@@ -160,7 +156,7 @@ theorem card_le_eight [Finite G] {X : Subgroup G} (hXT : X ≤ T) (hX2 : ∀ x �
       obtain ⟨a₂, ha₂, hρ₂⟩ := hex _ h23
       obtain ⟨w, hw, hψw⟩ := exists_of_core F h24
       refine ⟨a₁, ha₁, fun h => ?_, a₂, ha₂, w, hw, ?_, fun h => ?_⟩
-      · have := (ker_iff F ⟨a₁, hXN ha₁⟩).2 h
+      · have := (frame5_ker_iff F ⟨a₁, hXN ha₁⟩).2 h
         rw [hρ₁] at this
         exact absurd this (by decide)
       · have h1 := (fix_iff F ⟨a₁, hXN ha₁⟩ ⟨w, hw⟩).2 (by rw [hρ₁, hψw]; exact h24a)
@@ -175,7 +171,7 @@ theorem card_le_eight [Finite G] {X : Subgroup G} (hXT : X ≤ T) (hX2 : ∀ x �
       obtain ⟨w, hw, hψw⟩ := exists_of_core F h02
       have hd1 : d6 1 = swap 4 5 := d6_canonical.2.2
       refine ⟨a₁, ha₁, fun h => ?_, a₂, ha₂, w, hw, ?_, fun h => ?_⟩
-      · have := (ker_iff F ⟨a₁, hXN ha₁⟩).2 h
+      · have := (frame5_ker_iff F ⟨a₁, hXN ha₁⟩).2 h
         rw [hρ₁, hd1] at this
         exact absurd this (by decide)
       · have h1 := (fix_iff F ⟨a₁, hXN ha₁⟩ ⟨w, hw⟩).2 (by rw [hρ₁, hd1, hψw]; exact h02a)

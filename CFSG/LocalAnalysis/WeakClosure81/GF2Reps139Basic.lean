@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.WeakClosure81.GF2Reps139Defs
+import CFSG.Mathlib.Algebra.Group.Basic
 
 public section
 
@@ -180,14 +181,14 @@ theorem xstable_two_le_mQuot (hw2 : ∀ w : W, w ^ 2 = 1) {X : Subgroup (MulAut 
     ac_rfl
   have hcfix : c ∈ fixV X := by
     rw [hxgen]
-    exact mem_fixV_zpowers_iff.mpr hxc
+    exact Quasithin.mem_fixV_zpowers_iff_apply.mpr hxc
   have hc1 : c = 1 := by
     have h := hcfix
     rw [hfix] at h
     exact Subgroup.mem_bot.mp h
   have hcB : c * a⁻¹ ∈ B := by
     have halg : c * a⁻¹ = (a * a) * (x a * a⁻¹) * (x (x a) * a⁻¹) := by
-      rw [inv_eq_self_of_sq_eq_one hw2 a]
+      rw [inv_eq_self_of hw2 a]
       have haa : a * a = 1 := by
         have h := hw2 a
         rwa [pow_two] at h
@@ -205,7 +206,7 @@ theorem Std139.fixV_eq_axis (hw2 : ∀ w : W, w ^ 2 = 1) (S : Std139 G X D s Y n
     (he : e ∈ D) (he1 : e ≠ 1) : fixV (Subgroup.zpowers e) = Y := by
   have hYC : Y ≤ fixV (Subgroup.zpowers e) := by
     intro y hy
-    exact mem_fixV_zpowers_iff.mpr (mem_fixV.mp (S.YD hy) e he)
+    exact Quasithin.mem_fixV_zpowers_iff_apply.mpr (mem_fixV.mp (S.YD hy) e he)
   have hCne : fixV (Subgroup.zpowers e) ≠ ⊤ := by
     intro htop
     apply he1
@@ -213,10 +214,10 @@ theorem Std139.fixV_eq_axis (hw2 : ∀ w : W, w ^ 2 = 1) (S : Std139 G X D s Y n
     have hw : w ∈ fixV (Subgroup.zpowers e) := by
       rw [htop]
       exact Subgroup.mem_top w
-    exact mem_fixV_zpowers_iff.mp hw
+    exact Quasithin.mem_fixV_zpowers_iff_apply.mp hw
   have hCinv : StableUnder X (fixV (Subgroup.zpowers e)) := by
     intro y hy c hc
-    rw [mem_fixV_zpowers_iff] at hc ⊢
+    rw [Quasithin.mem_fixV_zpowers_iff_apply] at hc ⊢
     calc e (y c) = (e * y) c := rfl
       _ = (y * e) c := by rw [S.DX e he y hy]
       _ = y (e c) := rfl

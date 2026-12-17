@@ -6,6 +6,11 @@ import CFSG.LocalAnalysis.RankFourTheoremC.Equivalence
 import CFSG.RankThree.PartOne.HNB.Tools
 import CFSG.RankThree.PartOne.S9.Planes.Basic
 import CFSG.GroupTheory.ElemAbelianClosure
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.LocalAnalysis.SectionRank.PRank
+import CFSG.Shared.Open.LocalVocabulary_7
 
 public section
 
@@ -15,74 +20,6 @@ open CFSG.Open CFSG.AGLEmbedding CFSG.AGLEmbeddingD2 CFSG.RankThreeCoreUniquenes
 open scoped commutatorElement
 
 variable {G : Type} [Group G] [Finite G]
-
-omit [Finite G] in
-theorem mem_normalizer_commutator {A D : Subgroup G} {g : G} (hA : g ∈ normalizer (A : Set G))
-    (hD : g ∈ normalizer (D : Set G)) : g ∈ normalizer ((⁅A, D⁆ : Subgroup G) : Set G) := by
-  rw [mem_normalizer_iff_map_conj_eq] at hA hD ⊢
-  rw [Subgroup.map_commutator, hA, hD]
-
-omit [Finite G] in
-theorem mem_normalizer_inf' {A B : Subgroup G} {g : G} (hA : g ∈ normalizer (A : Set G))
-    (hB : g ∈ normalizer (B : Set G)) : g ∈ normalizer ((A ⊓ B : Subgroup G) : Set G) := by
-  rw [mem_normalizer_iff_map_conj_eq] at hA hB ⊢
-  rw [Subgroup.map_inf _ _ _ (MulAut.conj g).injective, hA, hB]
-
-omit [Finite G] in
-theorem mem_normalizer_centralizer_of_le {L : Subgroup G} {g : G}
-    (hg : g ∈ centralizer (L : Set G)) :
-    g ∈ normalizer ((centralizer (L : Set G) : Subgroup G) : Set G) :=
-  normalizer_le_normalizer_centralizer L (centralizer_le_normalizer L hg)
-
-omit [Finite G] in
-theorem le_normalizer_pCoreOf_two (H : Subgroup G) : H ≤ normalizer (pCoreOf 2 H : Set G) := by
-  have hn : ((pCoreOf 2 H).subgroupOf H).Normal :=
-    CFSG.RankThreeEvenClassification.Helpers.pCoreOf_normal_subgroupOf 2 H H le_rfl
-      (by rw [Subgroup.subgroupOf_self]; infer_instance)
-  exact le_normalizer_of_normal_subgroupOf
-    (CFSG.RankThreeEvenClassification.Helpers.pCoreOf_le 2 H)
-
-omit [Finite G] in
-theorem commute_of_isElemAbelian {p : ℕ} {D : Subgroup G} (hD : IsElemAbelian p D) {a b : G}
-    (ha : a ∈ D) (hb : b ∈ D) : a * b = b * a := CFSG.Open.IsElemAbelian.comm hD ha hb
-
-omit [Finite G] in
-theorem isElemAbelian_zpowers {p : ℕ} {x : G} (hx : x ^ p = 1) : IsElemAbelian p (zpowers x) :=
-  CFSG.Open.isElemAbelian_zpowers hx
-
-omit [Finite G] in
-theorem exists_conj_to_sylow {p : ℕ} [Fact p.Prime] [Finite G] {Q E L₀ : Subgroup G} {x : G}
-    (hQ : CFSG.ABGLocalTools.IsSylowOf p Q (centralizer ({x} : Set G))) (hE : IsPGroup p E)
-    (hEL : E ≤ centralizer (L₀ : Set G)) {g : G}
-    (hg : L₀ = (zpowers x).map (MulAut.conj g).toMonoidHom) :
-    ∃ k : G, E.map (MulAut.conj k).toMonoidHom ≤ Q ∧
-      L₀.map (MulAut.conj k).toMonoidHom = zpowers x := by
-  have hgx : g * x * g⁻¹ ∈ L₀ := hg ▸ ⟨x, mem_zpowers x, rfl⟩
-  have hE₁C : E.map (MulAut.conj g⁻¹).toMonoidHom ≤ centralizer ({x} : Set G) := by
-    rintro _ ⟨e, he, rfl⟩
-    rw [mem_centralizer_singleton_iff]
-    have hcomm : e * (g * x * g⁻¹) = (g * x * g⁻¹) * e :=
-      (mem_centralizer_iff.mp (hEL he) _ hgx).symm
-    change g⁻¹ * e * g⁻¹⁻¹ * x = x * (g⁻¹ * e * g⁻¹⁻¹)
-    calc g⁻¹ * e * g⁻¹⁻¹ * x = g⁻¹ * (e * (g * x * g⁻¹)) * g := by group
-      _ = g⁻¹ * ((g * x * g⁻¹) * e) * g := by rw [hcomm]
-      _ = x * (g⁻¹ * e * g⁻¹⁻¹) := by group
-  obtain ⟨c, hcC, hcE⟩ := exists_conj_le_of_isSylowOf hQ hE₁C (hE.map _)
-  refine ⟨c * g⁻¹, ?_, ?_⟩
-  · have : (MulAut.conj (c * g⁻¹)).toMonoidHom =
-        (MulAut.conj c).toMonoidHom.comp (MulAut.conj g⁻¹).toMonoidHom :=
-      MonoidHom.ext fun _ => by simp [mul_assoc]
-    rw [this, ← Subgroup.map_map]
-    exact hcE
-  · have hcomp : (MulAut.conj (c * g⁻¹)).toMonoidHom.comp (MulAut.conj g).toMonoidHom =
-        (MulAut.conj c).toMonoidHom :=
-      MonoidHom.ext fun _ => by simp [mul_assoc]
-    rw [hg, Subgroup.map_map, hcomp, MonoidHom.map_zpowers]
-    have hcx : c * x * c⁻¹ = x := by
-      rw [mul_inv_eq_iff_eq_mul]
-      exact mem_centralizer_singleton_iff.mp hcC
-    change zpowers (c * x * c⁻¹) = zpowers x
-    rw [hcx]
 
 namespace IsPPoint
 
@@ -102,7 +39,7 @@ theorem false_of_bad_conj_line [Fact p.Prime] (hp2 : p ≠ 2) (h243 : GL83Compon
   have hQM : Q ≤ M := inf_le_left.trans hPM
   set T₀ : Subgroup G := pCoreOf 2 M with hT₀
   have hT₀2 : IsPGroup 2 T₀ := CFSG.RankThreeEvenClassification.Helpers.pCoreOf_isPGroup 2 M
-  have hMT₀ : M ≤ normalizer (T₀ : Set G) := le_normalizer_pCoreOf_two M
+  have hMT₀ : M ≤ normalizer (T₀ : Set G) := AGLEmbeddingD2.le_normalizer_twoCore M
   obtain ⟨y, hyQ, hyc, hyp, hyx⟩ := h.exists_central_of_not_mem_zpowers hp2 h243 hS hFC hloc
   have hxp : x ^ p = 1 := by rw [← h.elem.2.1]; exact pow_orderOf_eq_one x
   have hyp' : y ^ p = 1 := by rw [← hyp]; exact pow_orderOf_eq_one y
@@ -111,7 +48,7 @@ theorem false_of_bad_conj_line [Fact p.Prime] (hp2 : p ≠ 2) (h243 : GL83Compon
   have hxy : x * y = y * x := hyc x hxQ
   have hA₂el : IsElemAbelian p A₂ := by
     refine CFSG.PreuniquenessRankFour.Helpers.elementary_abelian_sup_of_commuting p
-      (isElemAbelian_zpowers hxp) (isElemAbelian_zpowers hyp') ?_
+      (GLTheoremA.idiag_elemAbelian_zpowers hxp) (GLTheoremA.idiag_elemAbelian_zpowers hyp') ?_
     rw [zpowers_le]
     refine mem_centralizer_iff.mpr fun b hb => ?_
     obtain ⟨k, rfl⟩ := mem_zpowers_iff.mp hb
@@ -142,12 +79,12 @@ theorem false_of_bad_conj_line [Fact p.Prime] (hp2 : p ≠ 2) (h243 : GL83Compon
   set A : Subgroup G := T₀ ⊓ centralizer (L₀ : Set G) with hA
   set T : Subgroup G := ⁅A, D⁆ with hT
   have hEL : E ≤ centralizer (L₀ : Set G) := fun e he =>
-    mem_centralizer_iff.mpr fun l hl => commute_of_isElemAbelian hEel (hDE (hL₀D hl)) he
+    mem_centralizer_iff.mpr fun l hl => RankThreeUC.S15.tiPair_comm hEel (hDE (hL₀D hl)) he
   have hEA : E ≤ normalizer (A : Set G) := fun e he =>
-    mem_normalizer_inf' (hMT₀ (hEM he)) (mem_normalizer_centralizer_of_le (hEL he))
+    WeakClosure81.seven_twelve_root_mem_normalizer_inf (hMT₀ (hEM he)) (p34_mem_normalizer_centralizer_of_le (hEL he))
   have hDA : D ≤ normalizer (A : Set G) := fun d hd => hEA (hDE hd)
   have hED : E ≤ normalizer (D : Set G) := fun e he => centralizer_le_normalizer D
-    (mem_centralizer_iff.mpr fun d hd => commute_of_isElemAbelian hEel (hDE hd) he)
+    (mem_centralizer_iff.mpr fun d hd => RankThreeUC.S15.tiPair_comm hEel (hDE hd) he)
   have hA2 : IsPGroup 2 A := hT₀2.to_le inf_le_left
   have hTA : T ≤ A := Subgroup.commutator_le.mpr fun a ha d hd => by
     have h1 := (mem_normalizer_iff.mp (hDA hd) a⁻¹).mp (A.inv_mem ha)
@@ -163,13 +100,13 @@ theorem false_of_bad_conj_line [Fact p.Prime] (hp2 : p ≠ 2) (h243 : GL83Compon
       exact Nat.Coprime.pow _ _ ((Nat.coprime_primes hp Nat.prime_two).mpr hp2)
     have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
     have hnil : Group.IsNilpotent A := hA2.isNilpotent
-    exact CFSG.RankThree.PartOne.HNB.commutator_double_eq_self_of_coprime_solvable D A hDA hcop
+    exact GL83.commutator_double_eq_self D A hDA hcop
       inferInstance
   have hT2 : IsPGroup 2 T := hA2.to_le hTA
   have hTL : T ≤ centralizer (L₀ : Set G) := hTA.trans inf_le_right
   have hET : E ≤ normalizer (T : Set G) := fun e he =>
-    mem_normalizer_commutator (hEA he) (hED he)
-  obtain ⟨k, hkE, hkL⟩ := exists_conj_to_sylow h.sylow hEp hEL hg
+    mem_normalizer_commutator_of_mem (hEA he) (hED he)
+  obtain ⟨k, hkE, hkL⟩ := RankThreeTheoremC.Generic49U3.u3f_exists_conj_to_sylow h.sylow hEp hEL hg
   set κ : G →* G := (MulAut.conj k).toMonoidHom with hκ
   have hκinj : Function.Injective κ := (MulAut.conj k).injective
   have hTsC : T.map κ ≤ C := by
@@ -227,7 +164,7 @@ theorem not_exists_conj_lines [Fact p.Prime] (hp2 : p ≠ 2) (h243 : GL83Compone
   have hDM : D ≤ M := (hDQ.trans inf_le_left).trans hPM
   set T₀ : Subgroup G := pCoreOf 2 M with hT₀
   have hT₀2 : IsPGroup 2 T₀ := CFSG.RankThreeEvenClassification.Helpers.pCoreOf_isPGroup 2 M
-  have hMT₀ : M ≤ normalizer (T₀ : Set G) := le_normalizer_pCoreOf_two M
+  have hMT₀ : M ≤ normalizer (T₀ : Set G) := AGLEmbeddingD2.le_normalizer_twoCore M
   have hcop : p.Coprime (Nat.card T₀) := by
     obtain ⟨b, hb⟩ := hT₀2.exists_card_eq
     rw [hb]

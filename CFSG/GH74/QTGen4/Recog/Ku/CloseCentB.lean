@@ -3,6 +3,8 @@ module
 public import CFSG.GH74.QTGen4.Recog.Ku.CloseCent
 public import CFSG.GH74.QTGen4.Recog.Ku.CloseFinB
 public import CFSG.GH74.QTGen4.Recog.Ku.CloseFinC
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Shared.Mathlib.SetTheory.Cardinal.Finite_4
 
 public section
 
@@ -14,52 +16,6 @@ namespace CFSG.GH74.QTGen4.Ku
 open CFSG.Quasithin.HSType
 
 variable {G : Type} [Group G]
-
-theorem mem_sup_of_commute {A B : Subgroup G} (h : ∀ a ∈ A, ∀ b ∈ B, a * b = b * a) {g : G}
-    (hg : g ∈ A ⊔ B) : ∃ a ∈ A, ∃ b ∈ B, g = a * b := by
-  let S : Subgroup G :=
-    { carrier := {g | ∃ a ∈ A, ∃ b ∈ B, g = a * b}
-      mul_mem' := by
-        rintro _ _ ⟨a₁, ha₁, b₁, hb₁, rfl⟩ ⟨a₂, ha₂, b₂, hb₂, rfl⟩
-        refine ⟨a₁ * a₂, A.mul_mem ha₁ ha₂, b₁ * b₂, B.mul_mem hb₁ hb₂, ?_⟩
-        simp only [mul_assoc]
-        congr 1
-        rw [← mul_assoc, (h a₂ ha₂ b₁ hb₁).symm, mul_assoc]
-      one_mem' := ⟨1, A.one_mem, 1, B.one_mem, (mul_one 1).symm⟩
-      inv_mem' := by
-        rintro _ ⟨a, ha, b, hb, rfl⟩
-        refine ⟨a⁻¹, A.inv_mem ha, b⁻¹, B.inv_mem hb, ?_⟩
-        rw [mul_inv_rev]
-        exact ((Commute.inv_inv (h a ha b hb : Commute a b)).eq).symm }
-  have hle : A ⊔ B ≤ S :=
-    sup_le (fun a ha => ⟨a, ha, 1, B.one_mem, (mul_one a).symm⟩)
-      (fun b hb => ⟨1, A.one_mem, b, hb, (one_mul b).symm⟩)
-  exact hle hg
-
-theorem card_sup_of_commute {A B : Subgroup G} (h : ∀ a ∈ A, ∀ b ∈ B, a * b = b * a)
-    (hAB : A ⊓ B = ⊥) : Nat.card ↥(A ⊔ B) = Nat.card A * Nat.card B := by
-  let f : A × B → ↥(A ⊔ B) := fun p =>
-    ⟨p.1.1 * p.2.1, mul_mem (Subgroup.mem_sup_left p.1.2) (Subgroup.mem_sup_right p.2.2)⟩
-  have hbij : Function.Bijective f := by
-    refine ⟨fun p q hpq => ?_, fun y => ?_⟩
-    · have hab : p.1.1 * p.2.1 = q.1.1 * q.2.1 := congrArg Subtype.val hpq
-      have hA : q.1.1⁻¹ * p.1.1 ∈ A := A.mul_mem (A.inv_mem q.1.2) p.1.2
-      have hB : q.2.1 * p.2.1⁻¹ ∈ B := B.mul_mem q.2.2 (B.inv_mem p.2.2)
-      have hEq : q.1.1⁻¹ * p.1.1 = q.2.1 * p.2.1⁻¹ := by
-        have := congrArg (fun t => q.1.1⁻¹ * t * p.2.1⁻¹) hab
-        simpa [mul_assoc] using this
-      have hmem : q.1.1⁻¹ * p.1.1 ∈ A ⊓ B :=
-        Subgroup.mem_inf.mpr ⟨hA, by rw [hEq]; exact hB⟩
-      rw [hAB, Subgroup.mem_bot] at hmem
-      have hpa : p.1.1 = q.1.1 := (inv_mul_eq_one.mp hmem).symm
-      have hpb : p.2.1 = q.2.1 := by
-        rw [hpa] at hab
-        exact mul_left_cancel hab
-      exact Prod.ext (Subtype.ext hpa) (Subtype.ext hpb)
-    · obtain ⟨a, ha, b, hb, hy⟩ := mem_sup_of_commute h y.2
-      exact ⟨(⟨a, ha⟩, ⟨b, hb⟩), Subtype.ext hy.symm⟩
-  rw [← Nat.card_prod]
-  exact (Nat.card_congr (Equiv.ofBijective f hbij)).symm
 
 namespace KuA6Model
 
@@ -302,7 +258,7 @@ theorem card_centralizer_inf (hHN : Subgroup.centralizer ({z} : Set G) ≤ N) {x
       rw [h4] at hgcd
       exact Nat.dvd_one.mp hgcd
     exact Subgroup.mem_bot.mpr (orderOf_eq_one_iff.mp h1)
-  rw [card_sup_of_commute hcomm hdisj, Nat.card_zpowers, hx, Ψ.card_delta hHN hxH hx]
+  rw [card_sup_eq_mul hcomm hdisj, Nat.card_zpowers, hx, Ψ.card_delta hHN hxH hx]
 
 omit [Finite G] in
 theorem card_centralizer_delta (hHN : Subgroup.centralizer ({z} : Set G) ≤ N) {x : G}

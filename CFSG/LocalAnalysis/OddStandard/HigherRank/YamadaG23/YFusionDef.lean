@@ -100,7 +100,7 @@ private lemma yfd_conjClass_T1 (hA : LFactsA s) (h31 : s.Fact31) (e : Setting3.E
         rw [← hrel, yfd_relIndex_inf_H_eq_two s (normalizer (cen s.R : Set G)) hA hN]
         exact dvd_mul_left 2 _
       exact e.sylow.2.2 hdvd
-    obtain ⟨x, hxT₁, hxH⟩ := IsConcreteLE.not_le_iff_exists.mp hnotle
+    obtain ⟨x, hxT₁, hxH⟩ := not_le_iff_exists_mem_notMem.mp hnotle
     have hxconj : x * s.t * x⁻¹ ≠ s.t := by
       intro h
       apply hxH

@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentClassification.Asc76S5Rep
+import CFSG.Shared.LocalAnalysis.ComponentClassification.TightEmbeddingConjugate
 
 public section
 
@@ -16,7 +17,7 @@ theorem centralizer_singleton_le_normalizer {K T : Subgroup G} (hK : TightlyEmbe
     centralizer ({t} : Set G) ≤ normalizer (K : Set G) := by
   have hzT : zpowers t ≤ T := (zpowers_le).mpr ht
   have hzeven : Even (Nat.card (zpowers t)) :=
-    even_card_of_isPGroup (hT.to_le hzT) fun h => ht1 ((zpowers_eq_bot).mp h)
+    CGT.PushingUpLit.A4.L35.even_card_of_isPGroup (hT.to_le hzT) fun h => ht1 ((zpowers_eq_bot).mp h)
   intro c hc
   have hc' : c ∈ centralizer (zpowers t : Set G) := by
     rw [mem_centralizer_iff]
@@ -37,7 +38,7 @@ theorem inf_centralizer_singleton_eq {K R T : Subgroup G} (hK : TightlyEmbedded 
   have hle : R ⊓ centralizer (T : Set G) ≤ R ⊓ centralizer ({t} : Set G) :=
     inf_le_inf_left R (centralizer_le (Set.singleton_subset_iff.mpr ht))
   have hCN : centralizer ({t} : Set G) ≤ normalizer (rightConjugate K g : Set G) :=
-    centralizer_singleton_le_normalizer (tightlyEmbedded_rightConjugate hK g)
+    centralizer_singleton_le_normalizer (CGT.PushingUpLit.LIT.Foote.tightlyEmbedded_conj hK g)
       (hT.le.trans inf_le_left) hT.isPGroup ht ht1
   obtain ⟨P, hP⟩ := exists_isSylowOf 2 (K ⊓ normalizer (rightConjugate K g : Set G))
   have hcard := card_eq_card_of_overlap hK hg hT hT1 hP

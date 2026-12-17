@@ -4,6 +4,10 @@ public import CFSG.Quasithin.H13.A6S13827Gd
 public import CFSG.Quasithin.H13.A6S13824f
 public import CFSG.Quasithin.H13.A6S13824g
 public import CFSG.Quasithin.Background.GoldschmidtS146RArith2
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.GroupTheory.Index
 
 public section
 
@@ -78,7 +82,7 @@ theorem triv_of_max_u33
   have hF := hd.hF
   have hF1 := hF.toHypF91
   have : IsMulCommutative ↥(conjClosure S.V3 H) := hF.F911_3.1
-  have hU2 : IsPGroup 2 (conjClosure S.V3 H) := isPGroup_of_isElemAbelian hF.F911_3
+  have hU2 : IsPGroup 2 (conjClosure S.V3 H) := LocalAnalysis.WeakClosure81.b12_TwelveSubgroup_isPGroup_of_isElemAbelian hF.F911_3
   have hW2 : IsPGroup 2 W := hU2.to_le hWU.le
   have hperf := perfect_of_mem_cComp hd.hK
   obtain ⟨-, -, hnt, hdich⟩ :=
@@ -100,10 +104,10 @@ theorem triv_of_max_u33
       have h1 := hsU.relIndex_le_indexU33 hU hmax hUγH
         (A6Gen.comm_mem_of_elem hUγel _) (A6Gen.sq_mem_of_elem hUγel _)
       rw [hr, HypF98.relIndex_eq_two_pow_mIdx hU2] at h1
-      have := A6Gen.le_of_two_pow_le h1
+      have := RankThree.PartTwo.Sec21.FF81.S36.pow_le_two_pow h1
       omega
     ·
-      obtain ⟨a, -, -, hA2⟩ := A6Gen.exists_gen_of_card_two (hF.card_A₁ (g := g))
+      obtain ⟨a, -, -, hA2⟩ := exists_gen_of_card_two (hF.card_A₁ (g := g))
       have hAN : F8.A₁ (fsuV1 T V) (g : G) ≤ Subgroup.normalizer (fsuV1 T V : Set G) :=
         (hF.A₁_le_Uγ.trans hUγH).trans hF1.H_normalizes_V₁
       have hcomm := (hieq hi).2
@@ -131,10 +135,10 @@ theorem triv_of_max_u33
           ⟨hx.2, hHW₁ (hd.UH_le_H (hWU.le hx.1.1)), fun u hu => hV1W₁ (hx.1.2.2 u hu)⟩
       rw [hr] at h1
       rw [HypF98.relIndex_eq_two_pow_mIdx hW2] at hC₁
-      have := A6Gen.le_of_two_pow_le (h1.trans hC₁)
+      have := RankThree.PartTwo.Sec21.FF81.S36.pow_le_two_pow (h1.trans hC₁)
       omega
     ·
-      obtain ⟨a, -, -, hA2⟩ := A6Gen.exists_gen_of_card_two (hF.card_A₁ (g := g))
+      obtain ⟨a, -, -, hA2⟩ := exists_gen_of_card_two (hF.card_A₁ (g := g))
       have hAN : F8.A₁ (fsuV1 T V) (g : G) ≤ Subgroup.normalizer (W : Set G) :=
         (hF.A₁_le_Uγ.trans hUγH).trans hHW
       have hcomm := (hjeq hj).2
@@ -162,7 +166,7 @@ theorem relIndex_top_u33
   have hsU := hd.secU hV1W hWU.le le_rfl (le_normalizer_conjClosure _ _) hHW (hd.knt_top hWU)
   refine hsU.card_eq_64_of_le_sq hU hmax (hF.Uγ_le_H s) (hd.not_Uγ_le s hDγ)
     (A6Gen.comm_mem_of_elem hUγel _) (A6Gen.sq_mem_of_elem hUγel _) ?_
-  refine (Subgroup.relIndex_le_of_le_left ?_ (relIndex_ne_zero' _ _)).trans hq.2.2.2.2
+  refine (Subgroup.relIndex_le_of_le_left ?_ (Stroth.s1_relIndex_ne_zero _ _)).trans hq.2.2.2.2
   intro x hx
   exact ⟨hx.1, hHW (hd.UH_le_H hx.1), fun u hu => hV1W (hx.2.2 u hu)⟩
 
@@ -182,7 +186,7 @@ theorem natural_u33
   obtain ⟨K', _, _, hK', π, hπ⟩ := u33SixNatural _ (fun v => by rw [pow_two]; exact hsU.sec_sq v)
     (by rw [SecHyp.card_sec]; exact h64) _ (hsU.b42TypeU33 hU)
   have hK2 : Nat.card K' = 2 := by rw [hK', pow_one]
-  have := H13.charP_two_of_natCard_two hK2
+  have := charP_two_of_card_two hK2
   obtain ⟨π', hπ'⟩ := hd.exists_realizesVia_top
     (FFModel.zornQ_isActionModel ⁅quasithinG2 K', quasithinG2 K'⁆ (Subgroup.commutator_le_self _))
     hV1W hWU hHW hW hπ

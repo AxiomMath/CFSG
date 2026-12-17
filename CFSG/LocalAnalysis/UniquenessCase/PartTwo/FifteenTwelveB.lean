@@ -28,14 +28,14 @@ theorem s15_Twelve_mem_kSub15 (D : Data G) {V₀ V L : Subgroup G} (h : Hyp151 D
     f ∈ kSub15 D.M V₀ V hV L Y Z ↔ f ∈ fSub15 D.M V₀ V hV L Z ∧
       ∀ y ∈ Y, y * f * y⁻¹ * f⁻¹ ∈ v1Sub D.M V₀ V hV L := by
   set V1 := v1Sub D.M V₀ V hV L with hV1def
-  have hV1V : V1 ≤ V := s15_Infra_v1Sub_le h.hyp125 hV
+  have hV1V : V1 ≤ V := s15_LP_v1Sub_le h.hyp125 hV
   have hFZV : fSub15 D.M V₀ V hV L Z ≤ V := by
     rw [fSub15]
     obtain ⟨m, hm, rfl⟩ := hZ
     exact sup_le (s15_Tools_conj_wSub_le D h.hyp125 hV hm) hV1V
   have hEs : Y ≤ stabTil V1 V :=
     hY.trans (le_stabTil h.hyp125.pairFacts.le_normalizer
-      (s15_Infra_le_normalizer_v1Sub h.hyp125 hV))
+      (s15_LP_le_normalizer_v1Sub h.hyp125 hV))
   rw [kSub15, Subgroup.mem_inf]
   constructor
   · rintro ⟨hfFZ, hfpre⟩
@@ -59,8 +59,8 @@ theorem s15_Twelve_kernel (D : Data G) {V₀ V L : Subgroup G} (h : Hyp154 D V�
   set Y := ySub15 D.M V₀ V hV L X k with hYdef
   have h151 := h.hyp151
   have h125 := h.hyp151.hyp125
-  have hV1V : V1 ≤ V := s15_Infra_v1Sub_le h125 hV
-  have hMnorm : D.M ≤ normalizer (V1 : Set G) := s15_Infra_le_normalizer_v1Sub h125 hV
+  have hV1V : V1 ≤ V := s15_LP_v1Sub_le h125 hV
+  have hMnorm : D.M ≤ normalizer (V1 : Set G) := s15_LP_le_normalizer_v1Sub h125 hV
   obtain ⟨m', hm', hXeq⟩ := hX
   have hv1m : conjSubgroup V1 m' = V1 := s15_Infra_conjSubgroup_v1Sub h125 hV hm'
   have hFV : F ≤ V := by
@@ -103,7 +103,7 @@ theorem s15_Twelve_kernel (D : Data G) {V₀ V L : Subgroup G} (h : Hyp154 D V�
     have hMeq : conjSubgroup D.M (m' * k) = conjSubgroup D.M k := by
       rw [← conjSubgroup_conjSubgroup, s15_Tools_conjSubgroup_M D hm']
     exact h1.trans (le_of_eq hMeq)
-  obtain ⟨f₀, hf₀FZ, hf₀Mk⟩ := IsConcreteLE.not_le_iff_exists.1 hZk
+  obtain ⟨f₀, hf₀FZ, hf₀Mk⟩ := not_le_iff_exists_mem_notMem.1 hZk
   let C : Subgroup G :=
     { carrier := {y | y ∈ Y ∧ ∀ f ∈ FZ, y * f * y⁻¹ * f⁻¹ ∈ V1}
       mul_mem' := by
@@ -179,7 +179,7 @@ theorem s15_Twelve_kernel (D : Data G) {V₀ V L : Subgroup G} (h : Hyp154 D V�
     exact (Nat.pow_le_pow_iff_right Nat.one_lt_two).1 hcard
   have hRank : mSub (conjSubgroup F k) = mSub V1 + gamma15 D.M V₀ V hV L := by
     have hA := s15_FiveTen_mQuot_conj_bot D h125 hV (L := L) (m' * k)
-    rw [← hFk, s15_FiveTen_mQuot_bot_eq_rk, s15_FiveTen_mQuot_bot_eq_rk] at hA
+    rw [← hFk, WeakClosure81.nineStep6b_mQuot_bot, WeakClosure81.nineStep6b_mQuot_bot] at hA
     exact hA
   have hFY : E3.mQuot (conjSubgroup F k) Y ≤ n := by
     have hYeq : Y = conjSubgroup F k ⊓ (conjSubgroup V k ⊓ D.M) := by
@@ -204,7 +204,7 @@ theorem s15_Twelve_kernel (D : Data G) {V₀ V L : Subgroup G} (h : Hyp154 D V�
       _ ≤ n := hk.2.2.2
   have hA' : mSub (conjSubgroup F k) = mSub C + E3.mQuot (conjSubgroup F k) C := by
     have hh := E3.mQuot_add (V := conjSubgroup F k) (U := ⊥) (U' := C) bot_le hCFk
-    rw [s15_FiveTen_mQuot_bot_eq_rk, s15_FiveTen_mQuot_bot_eq_rk] at hh
+    rw [WeakClosure81.nineStep6b_mQuot_bot, WeakClosure81.nineStep6b_mQuot_bot] at hh
     exact hh
   have hB' : E3.mQuot (conjSubgroup F k) C = E3.mQuot Y C + E3.mQuot (conjSubgroup F k) Y :=
     E3.mQuot_add hCY hYFk
@@ -239,7 +239,7 @@ theorem s15_Twelve_axis_pos (D : Data G) {V₀ V L : Subgroup G} (h : Hyp154 D V
   have hFZV : FZ ≤ V := by
     rw [hFZdef, fSub15]
     obtain ⟨m, hm, rfl⟩ := hZ
-    exact sup_le (s15_Tools_conj_wSub_le D h125 hV hm) (s15_Infra_v1Sub_le h125 hV)
+    exact sup_le (s15_Tools_conj_wSub_le D h125 hV hm) (s15_LP_v1Sub_le h125 hV)
   have hFZ2 : IsPGroup 2 FZ := hV.isPGroup.to_le hFZV
   by_contra hnot
   rw [Nat.not_le] at hnot

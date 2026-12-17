@@ -37,14 +37,14 @@ variable [Finite G]
 omit [Finite G] in
 theorem f₁_mem_B : f₁ ∈ zpowers f ⊔ zpowers x := by
   rcases F.hf₁ with rfl | rfl
-  · exact mem_sup_left (mem_zpowers _)
-  · exact (zpowers f ⊔ zpowers x).mul_mem (mem_sup_left (mem_zpowers _))
-      (mem_sup_right (mem_zpowers _))
+  · exact Subgroup.mem_sup_left (mem_zpowers _)
+  · exact (zpowers f ⊔ zpowers x).mul_mem (Subgroup.mem_sup_left (mem_zpowers _))
+      (Subgroup.mem_sup_right (mem_zpowers _))
 
 omit [Finite G] in
 theorem f₁_mem_J : f₁ ∈ thompsonJ2 T := by
   rw [F.h37a]
-  exact mem_sup_right F.f₁_mem_B
+  exact Subgroup.mem_sup_right F.f₁_mem_B
 
 theorem f₁_not_mem_P : f₁ ∉ T ⊓ K := by
   intro h

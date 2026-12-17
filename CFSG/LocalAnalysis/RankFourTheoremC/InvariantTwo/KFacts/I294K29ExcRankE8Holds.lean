@@ -1,7 +1,8 @@
 module
 
-public import Certificates.Certificate13750
 public import CFSG.LocalAnalysis.RankFourTheoremC.InvariantTwo.KFacts.I294K29ExcRankFinal
+import CFSG.LocalAnalysis.RankFourTheoremC.InvariantTwo.KFacts.I294K29ExcRankE8Datum
+public import CFSG.LocalAnalysis.RankFourTheoremC.InvariantTwo.KFacts.I294K29ExcRankP
 
 public section
 
@@ -13,7 +14,7 @@ section Cover
 
 
 theorem e8FiveFourCover_holds : E8FiveFourCover := fun q hq =>
-  ExcRank.typeCover_of_typeCoverP Nat.prime_five (Certificates.certificate13750 q hq)
+  ExcRank.typeCover_of_typeCoverP Nat.prime_five (ExcRank.typeCoverP_E8_of_datum q hq)
 
 end Cover
 

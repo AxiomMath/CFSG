@@ -8,6 +8,7 @@ public import CFSG.LocalAnalysis.AGLEmbeddingD2.HSFiveTrans
 public import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.HSFiveLocal
 import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.Unitary
 import CFSG.LocalAnalysis.AGLEmbeddingD2.KFactLinThreeCore
+import CFSG.Shared.RankThree.PartOne.TCB.SchreierFinal
 
 public section
 

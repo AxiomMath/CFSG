@@ -2,6 +2,7 @@ module
 
 public import CFSG.GH74.GLS.Stage1.Main.BrFusedDefs
 public import CFSG.GH74.GLS.Stage2.Final.ModelLUMap
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -39,8 +40,8 @@ theorem FusedPkg.map {G H : Type} [Group G] [Group H] [Finite G] [Finite H] (Φ 
   have hmem : ∀ x : G, x ∈ (S : Subgroup G) → Φ x ∈ (S' : Subgroup H) := fun x hx => by
     rw [hS]; exact ⟨x, hx, rfl⟩
   refine ⟨CFSG.GH74.GLS.Stage2.Final.ModelLUT.luModelData_map Φ hS h.data, hmem n h.n_mem, ?_, ?_, ?_, ?_, ?_, ?_, ?_⟩
-  · exact CFSG.GH74.GLS.Stage2.Final.ModelLUT.normalizer_map Φ h.n_norm₁
-  · exact CFSG.GH74.GLS.Stage2.Final.ModelLUT.normalizer_map Φ h.n_norm₂
+  · exact s9g2_normalizer_map Φ h.n_norm₁
+  · exact s9g2_normalizer_map Φ h.n_norm₂
   · rw [← map_mul, ← Subgroup.map_sup]
     exact Subgroup.mem_map_of_mem _ h.n_sq
   · intro s' hs'
@@ -59,7 +60,7 @@ theorem FusedPkg.map {G H : Type} [Group G] [Group H] [Finite G] [Finite H] (Φ 
   · have hEz : (IVK.Ez z).map Φ.toMonoidHom = IVK.Ez (Φ z) := by
       unfold IVK.Ez
       rw [Subgroup.map_map, ← CFSG.GH74.GLS.Stage2.Final.ModelLT.subtype_comp_centralizerEquiv Φ z,
-        ← Subgroup.map_map, CFSG.GH74.GLS.Stage2.Final.ModelLT.layer_map_equiv
+        ← Subgroup.map_map, Semidihedral.PerfectLayerNormalization.isomorphism_maps_actual_layer
           (CFSG.GH74.GLS.Stage2.Final.ModelLT.centralizerEquiv Φ z)]
     rw [← hEz, h.layer, Subgroup.map_sup]
   · exact h.pgl.map Φ

@@ -12,7 +12,7 @@ namespace CFSG.KC.OpsLayF3
 open CFSG.KC.LQT CFSG.KC.Ord CFSG.KC.OpsLayK CFSG.KS.F3L CFSG.F3.Native CFSG.SectionRank.Native
 open CFSG.KS.Ord (Canon validM_canon)
 open CFSG.KC.LQT.F3S (toMat_gath gath_wf canon_inj)
-open CFSG.KS.SporSch.LyM (cfacts andB_true')
+open CFSG.KS.SporSch.LyM (cfacts)
 open CFSG.KC.LocalComp.Ops3Snd (mat3 mat3_mul mat3_one)
 
 structure Good (c : Lay) (K : Nat) : Prop where
@@ -24,12 +24,6 @@ structure Good (c : Lay) (K : Nat) : Prop where
 theorem strictV_eq {α : Type} (v : V) (k : V → α) : strictV v k = k v := by
   cases v
   simp only [strictV, strictT_eq]
-
-theorem strictN_eq' (y : Nat) (k : Nat → Nat) : CFSG.KC.Loop.strictN y k = k y := by
-  cases y <;> rfl
-
-theorem strictB_eq' (y : Nat) (k : Nat → Bool) : CFSG.KC.LQT.strictB y k = k y := by
-  cases y <;> rfl
 
 section
 
@@ -102,7 +96,7 @@ theorem rel_pow (hg : Good c K) :
               Bool.rec (motive := fun _ => V) Y (mulV (ctxOf c K) v Y) b3) v b2)
           (ctxOf c K).I b1) := by
       intro b1 b2 b3
-      simp only [strictN_eq', strictV_eq]
+      simp only [KS.Ord.strictN_eqO, strictV_eq]
       cases b1 <;> cases b2 <;> cases b3
       all_goals first | exact h2 | exact h3 | exact hX | exact rel_one hg
     exact key _ _ _
@@ -155,7 +149,7 @@ theorem runC_eq (prog : List Op) (R : List Nat) (k : List Nat → Bool) :
   | nil => rfl
   | cons o P ih =>
     show CFSG.KC.LQT.strictB (stepV c R o) (fun v => runC c P (R.set (Op.tgt o) v) k) = _
-    rw [strictB_eq', ih]
+    rw [CFSG.KC.LQT.SecS.strictB_eq, ih]
     rfl
 
 theorem runV_eq (x : Ctx) (prog : List Op) (R : List V) (k : List V → Bool) :
@@ -191,7 +185,7 @@ theorem canon_of_allValid (hg : Good c K) {S : List Nat} (h : allValid c S = tru
 
 theorem eqV_eq {a b : V} (h : eqV a b = true) : a = b := by
   unfold eqV at h
-  obtain ⟨h1, h2⟩ := andB_true' h
+  obtain ⟨h1, h2⟩ := KS.Mat3.andB_true3 h
   exact V.ext' (Nat.eq_of_beq_eq_true h1) (Nat.eq_of_beq_eq_true h2)
 
 theorem eq_of_rel (hg : Good c K) {X Y : Nat} (hX : Rel c X (gath3 c.w K Y))

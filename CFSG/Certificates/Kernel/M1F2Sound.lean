@@ -5,6 +5,7 @@ public import CFSG.LocalAnalysis.EvenSmallLie.CatalogOrdersThData
 import all CFSG.Certificates.Kernel.LocalCompCubSound
 import CFSG.Certificates.Kernel.Co1BMulSound
 public import Certificates.Data.CFSGNative.SectionRank.F2
+import CFSG.Shared.Certificates.Kernel.Co1F2Sound
 
 public section
 
@@ -12,9 +13,6 @@ namespace CFSG.KC.M1F2
 
 open CFSG.EvenSmallLie.CatalogOrders CFSG.SectionRank.Native CFSG.KC.Co1F2 CFSG.KC.F2W
   CFSG.KC.LocalComp.Cub CFSG.Sporadic.SmallF2.Native
-
-private theorem strictB_eq' (y : Nat) (k : Nat → Bool) : strictB y k = k y := by
-  cases y <;> rfl
 
 private theorem andB_true {a b : Bool} (h : CFSG.KLie.CT.andB a b = true) :
     a = true ∧ b = true := by
@@ -53,7 +51,7 @@ theorem prodOrder_sound {d q nb A B : Nat} {csA csB : List Char} (hd : 0 < d) (h
     (hA : m1Bind csA d A = true) (hB : m1Bind csB d B = true) (hk : orderK d A B q nb = true) :
     prodOrderOK (ops2 d) (String.ofList csA) (String.ofList csB) q 0 = true := by
   unfold orderK at hk
-  rw [strictB_eq'] at hk
+  rw [SurjK.Pf.strictB_m] at hk
   obtain ⟨h1, h2⟩ := andB_true hk
   unfold prodOrderOK
   change ((ops2 d).eq ((ops2 d).pow (mulRows d (rowsOfPayload d (String.ofList csA))
@@ -61,7 +59,7 @@ theorem prodOrder_sound {d q nb A B : Nat} {csA csB : List Char} (hd : 0 < d) (h
     (ops2 d).vne ((ops2 d).vmul ((ops2 d).unit 0) (mulRows d (rowsOfPayload d (String.ofList csA))
       (rowsOfPayload d (String.ofList csB)))) ((ops2 d).unit 0)) = true
   rw [bind_sound hA, bind_sound hB, mulRows_unpackR, ← unpackR_powF hq, ops2_one_eq,
-    ops2_eq_unpackR h1, Bool.true_and]
+    Ops2.eq_unpack h1, Bool.true_and]
   refine vne_of_Zmove hd ?_
   have e1 : CFSG.KLie.CT.pw2 0 = 1 := rfl
   rw [e1, vmF_one hd]

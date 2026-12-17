@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.HSFLitA7Sec8GapE3
 public import CFSG.LocalAnalysis.ComponentClassification.HSFLitA7Sec8GapMat
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
 
 public section
 
@@ -113,14 +114,6 @@ theorem blk_orbit₁ : ∀ a b : ZMod 2, (a, b) ≠ (0, 0) →
 theorem blk_orbit₂ : ∀ a b : ZMod 2, (a, b) ≠ (0, 0) →
     ∃ i < 3, blk 1 1 1 0 ^ i *ᵥ ![1, 0, 0] = ![a, b, 0] := by decide
 
-theorem map_conj_conj {X : Type} [Group X] (H : Subgroup X) (a b : X) :
-    (H.map (MulAut.conj b).toMonoidHom).map (MulAut.conj a).toMonoidHom =
-      H.map (MulAut.conj (a * b)).toMonoidHom := by
-  rw [map_map]
-  congr 1
-  ext x
-  simp [mul_assoc]
-
 variable {X : Type} [Group X] [Finite X] {S : A7Base X} {F : S.Frame} {T₁ : Subgroup X}
 
 namespace BData
@@ -186,11 +179,11 @@ theorem E0t_mul {a e : X} (he : e ∈ S.E0 F.yF F.kF) : E0t F (a * e) = E0t F a 
   apply le_antisymm
   · refine sup_le le_sup_left (zpowers_le.mpr ?_)
     rw [← mul_assoc]
-    exact mul_mem (mem_sup_right (mem_zpowers _)) (mem_sup_left he)
+    exact mul_mem (Subgroup.mem_sup_right (mem_zpowers _)) (Subgroup.mem_sup_left he)
   · refine sup_le le_sup_left (zpowers_le.mpr ?_)
     have : S.t * a = S.t * (a * e) * e⁻¹ := by group
     rw [this]
-    exact mul_mem (mem_sup_right (mem_zpowers _)) (mem_sup_left (inv_mem he))
+    exact mul_mem (Subgroup.mem_sup_right (mem_zpowers _)) (Subgroup.mem_sup_left (inv_mem he))
 
 theorem map_E0t {n a b : X}
     (hn : (S.E0 F.yF F.kF).map (MulAut.conj n).toMonoidHom = S.E0 F.yF F.kF)
@@ -372,7 +365,7 @@ theorem not_conj_E0t (hnc : ¬ SubConj F.E₁ F.E₂) {v : Fin 3 → ZMod 4} (hv
     group
   rw [hE, ← hmap] at hg
   have := congrArg (fun H : Subgroup X => H.map (MulAut.conj (δ ^ i)⁻¹).toMonoidHom) hg
-  simp only [map_conj_conj] at this
+  simp only [LocalAnalysis.UniquenessCase.PartTwo.TwelveThirteen.map_conj_mul] at this
   rw [inv_mul_cancel, show (MulAut.conj (1 : X)).toMonoidHom = MonoidHom.id X by ext; simp,
     map_id] at this
   exact A.not_conj_E₃ hnc this

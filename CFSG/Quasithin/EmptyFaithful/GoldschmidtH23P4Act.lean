@@ -2,6 +2,9 @@ module
 
 public import CFSG.Quasithin.EmptyFaithful.GoldschmidtH23P4Core
 public import CFSG.Quasithin.EmptyFaithful.GoldschmidtH23P4Mul
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Lattice_2
 
 public section
 
@@ -9,17 +12,6 @@ namespace CFSG.Quasithin.H23P4
 
 open CFSG.QuasithinUnique CFSG.Quasithin.H23Out
 open scoped Pointwise
-
-theorem conj_injective_of_center_eq_bot {Γ : Type*} [Group Γ] (hZ : Subgroup.center Γ = ⊥) :
-    Function.Injective (MulAut.conj : Γ →* MulAut Γ) := by
-  refine (MonoidHom.ker_eq_bot_iff _).mp ((Subgroup.eq_bot_iff_forall _).2 fun g hg => ?_)
-  have hcen : g ∈ Subgroup.center Γ := by
-    refine Subgroup.mem_center_iff.mpr fun y => ?_
-    have h1 := congrArg (fun φ : MulAut Γ => φ y) (MonoidHom.mem_ker.mp hg)
-    simp only [MulAut.conj_apply, MulAut.one_apply] at h1
-    calc y * g = (g * y * g⁻¹) * g := by rw [h1]
-      _ = g * y := by group
-  rwa [hZ, Subgroup.mem_bot] at hcen
 
 theorem key_overgroup {Γ : Type*} [Group Γ] [Finite Γ] (hZ : Subgroup.center Γ = ⊥)
     (hOut : Out5Pow Γ) {A : Type*} [Group A] (ρ : A →* MulAut Γ)
@@ -32,7 +24,7 @@ theorem key_overgroup {Γ : Type*} [Group Γ] [Finite Γ] (hZ : Subgroup.center 
   classical
   have : Fact (Nat.Prime 5) := ⟨Nat.prime_five⟩
   have hinj : Function.Injective (MulAut.conj : Γ →* MulAut Γ) :=
-    conj_injective_of_center_eq_bot hZ
+    conj_injective_of_center_bot hZ
   set c : Γ →* MulAut Γ := MulAut.conj with hc
   set I : Subgroup (MulAut Γ) := c.range with hI
   set P₂ : Subgroup (MulAut Γ) := X.map ρ with hP₂def
@@ -42,12 +34,12 @@ theorem key_overgroup {Γ : Type*} [Group Γ] [Finite Γ] (hZ : Subgroup.center 
   have hP₅I : P₅ ≤ I := by
     have := hOut.range_le_inner hP₅ P₅.subtype
     rwa [Subgroup.range_subtype] at this
-  have hodd : ¬ 2 ∣ S₀.index := (isSylowTwoOf_top_iff.1 hS₀).2
+  have hodd : ¬ 2 ∣ S₀.index := (X1512.sylow_top_iff.1 hS₀).2
   have hS₀P : ∀ s ∈ S₀, c s ∈ P₂ ⊓ I := fun s hs => ⟨hsub s hs, s, rfl⟩
   have hT₂ : S₀ = (P₂ ⊓ I).comap c := by
     have hp : IsPGroup 2 ((P₂ ⊓ I).comap c) :=
       (hP₂.to_le inf_le_left).comap_of_injective c hinj
-    exact eq_of_isPGroup_two_of_le (fun s hs => hS₀P s hs) hp hodd
+    exact eq_of_le_of_odd (fun s hs => hS₀P s hs) hp hodd
   have hcomm : (P₂ : Set (MulAut Γ)) * (P₅ : Set (MulAut Γ)) =
       (P₅ : Set (MulAut Γ)) * (P₂ : Set (MulAut Γ)) := by
     simp only [hP₂def, hP₅def, Subgroup.coe_map]
@@ -67,7 +59,7 @@ theorem key_overgroup {Γ : Type*} [Group Γ] [Finite Γ] (hZ : Subgroup.center 
       have hx' : c x ∈ ((P₂ : Set (MulAut Γ)) * (P₅ : Set (MulAut Γ))) ∩ (I : Set (MulAut Γ)) := by
         have h1 : c x ∈ (P₂ ⊔ P₅) ⊓ I := hx
         exact ⟨by rw [← hD]; exact h1.1, h1.2⟩
-      rw [inf_mul_eq_mul_inf hP₅I] at hx'
+      rw [mul_inter_of_le hP₅I] at hx'
       obtain ⟨p, hp, q, hq, hpq⟩ := hx'
       obtain ⟨s, hs⟩ := hp.2
       obtain ⟨y, hy⟩ := hP₅I hq
@@ -91,7 +83,7 @@ theorem key_overgroup {Γ : Type*} [Group Γ] [Finite Γ] (hZ : Subgroup.center 
       exact ⟨(P₂ ⊔ P₅).mul_mem (Subgroup.mem_sup_left h1.1) (Subgroup.mem_sup_right h2),
         I.mul_mem h1.2 (hP₅I h2)⟩
   have hdisj : S₀ ⊓ Yt = ⊥ := by
-    have hS2 : IsPGroup 2 S₀ := (isSylowTwoOf_top_iff.1 hS₀).1
+    have hS2 : IsPGroup 2 S₀ := (X1512.sylow_top_iff.1 hS₀).1
     have hY5 : IsPGroup 5 Yt := hP₅.comap_of_injective c hinj
     exact disjoint_iff.1 (IsPGroup.disjoint_of_ne 2 5 (by norm_num) S₀ Yt hS2 hY5)
   have hidx : S₀.relIndex U = Nat.card Yt :=

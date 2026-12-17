@@ -1,6 +1,9 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentInitial.UnitaryEvenCoverRadical
+import CFSG.Mathlib.Order.Hom.PowersetCard
+import CFSG.Mathlib.Algebra.Field.Basic
+import CFSG.Shared.Mathlib.FieldTheory.Finite.Basic_2
 
 public noncomputable section
 
@@ -11,15 +14,6 @@ open scoped commutatorElement
 
 variable {K : Type} [Field K] [CharP K 2] {h : UnitaryFieldData 2 1 K} {r : ℕ}
   {E : Type*} [Group E] {θ : E →* hypPSU h r 0}
-
-theorem conj_central {G : Type*} [Group G] {z : G} (hz : z ∈ Subgroup.center G) (g : G) :
-    g * z * g⁻¹ = z := by
-  rw [Subgroup.mem_center_iff.mp hz g, mul_inv_cancel_right]
-
-omit [CharP K 2] in
-theorem card_eq_four (h : UnitaryFieldData 2 1 K) : Nat.card K = 4 := by
-  rw [h.card]
-  norm_num
 
 omit [CharP K 2] in
 theorem bar_eq_sq (c : K) : h.bar c = c ^ 2 := by
@@ -61,8 +55,8 @@ omit [CharP K 2] in
 theorem exists_unit_ne_one (hK : Nat.card K = 4) :
     ∃ w : Kˣ, (w : K) ≠ 1 ∧ (w : K) ^ 2 ≠ 1 ∧ (w : K) ^ 3 = 1 := by
   obtain ⟨ω, hω0, hω1⟩ := four_exists_omega hK
-  refine ⟨Units.mk0 ω hω0, hω1, fun h2 => hω1 ?_, four_pow_three hK hω0⟩
-  have h3 := four_pow_three hK hω0
+  refine ⟨Units.mk0 ω hω0, hω1, fun h2 => hω1 ?_, LinearFieldFour.pow_three_eq_one hK hω0⟩
+  have h3 := LinearFieldFour.pow_three_eq_one hK hω0
   rw [Units.val_mk0] at h2
   calc ω = ω ^ 3 / ω ^ 2 := by field_simp
     _ = 1 := by rw [h3, h2, div_one]
@@ -74,18 +68,11 @@ theorem prod_mulSingle_mul (a b : Fin r) (c c' : Kˣ) :
   simp only [Pi.mul_apply, Finset.prod_mul_distrib, Finset.prod_pi_mulSingle',
     Finset.mem_univ, ite_true, Units.val_mul]
 
-omit [CharP K 2] in
-theorem mulSingle_mul_apply (a b k : Fin r) (c c' : Kˣ) :
-    (((Pi.mulSingle a c * Pi.mulSingle b c' : Fin r → Kˣ) k : Kˣ) : K) =
-      (if k = a then (c : K) else 1) * (if k = b then (c' : K) else 1) := by
-  rw [Pi.mul_apply, Units.val_mul, Pi.mulSingle_apply, Pi.mulSingle_apply]
-  split_ifs <;> simp
-
 theorem isHerm_hermD (k : Fin r) : IsHerm h (hermD k) :=
   isHerm_iff.mpr (hconj_hermD k)
 
 theorem isHerm_hermO (i j : Fin r) (u : K) : IsHerm h (hermO i j u) :=
-  isHerm_iff.mpr (hconj_hermO (card_eq_four h) i j u)
+  isHerm_iff.mpr (hconj_hermO (UnitarySixFieldTwoAut.natCard_eq_four h) i j u)
 
 omit [CharP K 2] in
 theorem map_conj_nElt (A : SpecialLinearGroup (Fin r) K) {g : E} (hg : θ g = leviHom h r A)
@@ -128,7 +115,7 @@ theorem torusSL_congr_hermD (hK : Nat.card K = 4) (e : Fin r → Kˣ) (he : ∏ 
     (k : Fin r) :
     (torusSL e he : Matrix (Fin r) (Fin r) K) * hermD k *
       hconj (torusSL e he : Matrix (Fin r) (Fin r) K) = hermD k :=
-  diagonal_congr_hermD _ k (four_pow_three hK (e k).ne_zero)
+  diagonal_congr_hermD _ k (LinearFieldFour.pow_three_eq_one hK (e k).ne_zero)
 
 omit [CharP K 2] in
 theorem map_conj_eq_of_isN {B : Matrix (Fin r) (Fin r) K} {x g : E} (hx : IsN θ B x)
@@ -141,7 +128,7 @@ theorem map_conj_eq_of_isN {B : Matrix (Fin r) (Fin r) K} {x g : E} (hx : IsN θ
 include hθ hC in
 theorem commutatorElement_eq_one_hermO_hermD {i j k : Fin r} (hij : i ≠ j) {u : K} {x y : E}
     (hy : IsN θ (hermO i j u) y) (hx : IsN θ (hermD k) x) : ⁅y, x⁆ = 1 := by
-  have hK := card_eq_four h
+  have hK := UnitarySixFieldTwoAut.natCard_eq_four h
   obtain ⟨w, hw1, hw2, hw3⟩ := exists_unit_ne_one hK
   set e : Fin r → Kˣ := Pi.mulSingle i w * Pi.mulSingle j w⁻¹ with he_def
   have he : ∏ l, (e l : K) = 1 := by
@@ -163,11 +150,11 @@ include hθ hC in
 theorem commutatorElement_eq_one_hermO_hermO (hr : 4 ≤ r) {i j k l : Fin r} (hij : i ≠ j)
     (h₁ : ¬(i = k ∧ j = l)) (h₂ : ¬(i = l ∧ j = k)) {u u' : K} {x y : E}
     (hy : IsN θ (hermO i j u) y) (hx : IsN θ (hermO k l u') x) : ⁅y, x⁆ = 1 := by
-  have hK := card_eq_four h
+  have hK := UnitarySixFieldTwoAut.natCard_eq_four h
   obtain ⟨ω, hω0, hω1⟩ := four_exists_omega hK
   obtain ⟨e, he, hekl, heij⟩ := exists_sep_units_prod hK hr hω0 hω1 hij h₁ h₂
   obtain ⟨g, hg⟩ := hθ (leviHom h r (torusSL e he))
-  have hcube : ∀ a : Kˣ, (a : K) ^ 3 = 1 := fun a => four_pow_three hK a.ne_zero
+  have hcube : ∀ a : Kˣ, (a : K) ^ 3 = 1 := fun a => LinearFieldFour.pow_three_eq_one hK a.ne_zero
   have hζ : (e i : K) * (e j : K) ^ 2 ≠ 1 := by
     intro h1
     apply heij
@@ -210,7 +197,7 @@ theorem commutatorElement_eq_one_of_gen {x : E} (hx : x ∈ preN θ)
     (hD : ∀ (k : Fin r) (y : E), IsN θ (hermD k) y → ⁅y, x⁆ = 1)
     (hO : ∀ (i j : Fin r), i < j → ∀ (u : K) (y : E), IsN θ (hermO i j u) y → ⁅y, x⁆ = 1)
     {y : E} (hy : y ∈ preN θ) : ⁅y, x⁆ = 1 := by
-  have hK := card_eq_four h
+  have hK := UnitarySixFieldTwoAut.natCard_eq_four h
   let S : AddSubgroup (Matrix (Fin r) (Fin r) K) :=
     { carrier := {B | hconj B = B ∧ ∀ y, IsN θ B y → ⁅y, x⁆ = 1}
       zero_mem' := ⟨by simp [hconj], fun y hy => commutatorElement_eq_one_iff_mul_comm.mpr
@@ -240,7 +227,7 @@ theorem commutatorElement_eq_one_of_gen {x : E} (hx : x ∈ preN θ)
 include hθ hC in
 theorem mul_comm_of_mem_preN [Finite E] (hr : 4 ≤ r) (h2 : IsPGroup 2 θ.ker) {x y : E}
     (hx : x ∈ preN θ) (hy : y ∈ preN θ) : x * y = y * x := by
-  have hK := card_eq_four h
+  have hK := UnitarySixFieldTwoAut.natCard_eq_four h
   have := h.finite
   have hDD : ∀ (k l : Fin r) (x₀ y₀ : E), IsN θ (hermD k) x₀ → IsN θ (hermD l) y₀ →
       ⁅y₀, x₀⁆ = 1 := fun k l x₀ y₀ hx₀ hy₀ =>

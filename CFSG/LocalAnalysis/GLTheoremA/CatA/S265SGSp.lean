@@ -59,7 +59,7 @@ private theorem false_of_spModel_four_le {Ω : Type} [Group Ω] [Finite Ω] {S B
   set ρ : StatedSp ℓ F →* MulAut (StatedProj (StatedSp ℓ F)) :=
     MulAut.conj.comp (SymplecticFlag.proj ℓ F)
   have hρi : Function.Injective ρ :=
-    (S172A.conj_injective_of_center_eq_bot (b3Lie_center_eq_bot hnc)).comp hP.1
+    (conj_inj_of_center_bot (b3Lie_center_eq_bot hnc)).comp hP.1
   obtain ⟨hel, hcard⟩ := SG.card_map_chevAut h hB
   set X := ((B.subgroupOf (Subgroup.normalizer (S : Set Ω))).map (chevAut 3 S)).map
     (MulAut.congr Φ).toMonoidHom with hX
@@ -86,10 +86,10 @@ private theorem false_of_spModel_four_le {Ω : Type} [Group Ω] [Finite Ω] {S B
     rw [hF]
     calc 4 = 2 ^ 2 := by norm_num
       _ ≤ 2 ^ n := Nat.pow_le_pow_right (by norm_num) hn
-  have := CFSG.RankThree.PartOne.SEITZ6.isSimpleGroup_SL2 h4
+  have := isSimpleGroup_SL_two_of_charTwo h4
   have : IsSimpleGroup f.range := eA.symm.isSimpleGroup
   have hAnc : ∃ a b : f.range, a * b ≠ b * a := by
-    obtain ⟨a, b, hab⟩ := CFSG.RankThree.PartOne.CTP.exists_noncomm_sl2 F
+    obtain ⟨a, b, hab⟩ := sl2_noncomm F
     exact ⟨eA a, eA b, fun h' => hab (eA.injective (by rw [map_mul, map_mul, h']))⟩
   have hA3 : 3 ∣ Nat.card f.range := by
     rw [← Nat.card_congr eA.toEquiv, CFSG.GorensteinWalter.sl2_card_formula, hF, ← pow_mul,
@@ -140,7 +140,7 @@ theorem qsF3ResSp_holds : QSF3ResSp := by
   · have hF2 : Nat.card F = 2 := by
       rw [hF, show lab.n = 1 by have := hlab2.1; omega, pow_one]
     refine false_of_spModel_two h hcat hℓ hF2 Φ hdD hdx hdN hg.symm ?_ fun h1 => ?_
-    · apply S172A.conj_injective_of_center_eq_bot (b3Lie_center_eq_bot hnc)
+    · apply conj_inj_of_center_bot (b3Lie_center_eq_bot hnc)
       rw [map_pow, ← hg, ← map_pow, (SG.card_map_chevAut h hB).1.2 _ ⟨⟨d, hdN⟩, hdB, rfl⟩,
         map_one, map_one]
     · refine hdx ((SG.chevAut_eq_one_iff_mem_zpowers h hdB hdN).1

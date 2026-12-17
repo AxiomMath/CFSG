@@ -27,7 +27,7 @@ theorem det_eq_det_ofSubmodules {V : Type*} [AddCommGroup V] [Module (ZMod p) V]
     refine LinearMap.ext fun x => ?_
     obtain ⟨⟨w, b⟩, rfl⟩ : ∃ y, Submodule.prodEquivOfIsCompl W B hWB y = x :=
       ⟨_, LinearEquiv.apply_symm_apply _ x⟩
-    simp only [LinearMap.coe_comp, LinearEquiv.coe_coe, Function.comp_apply]
+    simp only [LinearMap.coe_comp, LinearEquiv.coe_toLinearMap, Function.comp_apply]
     rw [LinearEquiv.symm_apply_apply]
     simp only [LinearMap.prodMap_apply, LinearMap.id_apply, Submodule.coe_prodEquivOfIsCompl',
       map_add, hB b b.2]

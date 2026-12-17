@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.BurgoyneORes
 public import CFSG.LocalAnalysis.ComponentClassification.BurgoynePSLOrthCore
+import CFSG.Mathlib.LinearAlgebra.Matrix.Permutation
+import CFSG.Mathlib.LinearAlgebra.Matrix.Trace
 
 public noncomputable section
 
@@ -49,10 +51,6 @@ theorem trace_rotMat {n : ℕ} {i j : Fin n} (hij : i ≠ j) (a b : K) :
     trace_single_eq_of_ne _ _ _ hij, trace_single_eq_of_ne _ _ _ (Ne.symm hij), Fintype.card_fin]
   simp only [smul_eq_mul]
   ring
-
-theorem trace_map_ringEquiv {m : Type*} [Fintype m] (τ : K ≃+* K) (M : Matrix m m K) :
-    (M.map τ).trace = τ M.trace := by
-  simp only [Matrix.trace, diag_apply, map_apply, map_sum]
 
 theorem trace_conj {m : Type*} [Fintype m] [DecidableEq m] (D : GL m K) (M : Matrix m m K) :
     ((D : Matrix m m K) * M * ((D⁻¹ : GL m K) : Matrix m m K)).trace = M.trace := by
@@ -150,11 +148,6 @@ theorem kron_iso_of_sign (h2 : (2 : K) ≠ 0) {n : ℕ} {I₀ : Finset (Fin n)} 
     hc' _ _ ⟨fun h => absurd h hyJ, fun h => absurd hxJ h⟩⟩
 
 omit [Finite K] in
-theorem permMatrix_apply' {n : ℕ} (σ : Equiv.Perm (Fin n)) (x y : Fin n) :
-    σ.permMatrix K x y = if σ x = y then 1 else 0 := by
-  simp [Equiv.Perm.permMatrix, PEquiv.toMatrix_apply]
-
-omit [Finite K] in
 theorem kron_block_eq_of_perm {n : ℕ} {D : Matrix (Fin (2 * n)) (Fin (2 * n)) K}
     (σ : Equiv.Perm (Fin n))
     (hσ : D * kronI K n (σ.permMatrix K) = kronI K n (σ.permMatrix K) * D)
@@ -164,7 +157,7 @@ theorem kron_block_eq_of_perm {n : ℕ} {D : Matrix (Fin (2 * n)) (Fin (2 * n)) 
   have e := congrFun (congrFun hσ (pairEquiv n (x, a))) (pairEquiv n (σ x, b))
   rw [Matrix.mul_apply, Matrix.mul_apply, ← (pairEquiv n).sum_comp, ← (pairEquiv n).sum_comp,
     Fintype.sum_prod_type, Fintype.sum_prod_type] at e
-  simp only [kronI_apply, permMatrix_apply'] at e
+  simp only [kronI_apply, permMatrix_apply] at e
   rw [Finset.sum_eq_single x, Finset.sum_eq_single (σ x)] at e
   · simpa [Fin.sum_univ_two, eq_comm] using e
   · intro z _ hz

@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.ShultStronglyClosedTI.CentralizerGeometry
 public import CFSG.LocalAnalysis.ComponentClassification.CentralExtensions
+import CFSG.Mathlib.GroupTheory.IsPerfect
+import CFSG.Mathlib.Algebra.Group.Subgroup.Ker
 
 public noncomputable section
 
@@ -21,21 +23,6 @@ theorem central_lift_derived_series_stable {A B : Type*} [Group A] [Group B]
   | succ n ih =>
       rw [Subgroup.derivedSeries_succ, ih]
       exact Subgroup.commutator_eq_self
-
-theorem central_lift_subgroup_map_kernel {G Q : Type*} [Group G] [Group Q]
-    (f : G →* Q) (L : Subgroup G) :
-    (f.subgroupMap L).ker = f.ker.subgroupOf L := by
-  ext l
-  change f.subgroupMap L l = 1 ↔ f l.val = 1
-  exact ⟨fun h => congrArg Subtype.val h, fun h => Subtype.ext h⟩
-
-theorem central_lift_derived_sup_kernel {A B : Type*} [Group A] [Group B]
-    [Group.IsPerfect B] (f : A →* B) (hsurj : Function.Surjective f) :
-    commutator A ⊔ f.ker = ⊤ := by
-  have h := Subgroup.comap_map_eq f (commutator A)
-  rw [CFSG.ComponentClassification.CentralExtensions.derived_map_eq_top f hsurj,
-    Subgroup.comap_top] at h
-  exact h.symm
 
 theorem central_lift_derived_quotient_card_le_kernel {A B : Type*}
     [Group A] [Finite A] [Group B] [Group.IsPerfect B]
@@ -63,17 +50,10 @@ def centralLiftCenterQuotientEquiv {A B : Type*} [Group A] [Group B]
       ext a
       exact QuotientGroup.eq_one_iff (f a)
     rw [hpreimage]
-    exact CFSG.ComponentClassification.Quasisimple.center_comap_of_central_kernel
+    exact comap_center_eq_center
       f hsurj hcentral
   exact QuotientGroup.liftEquiv (Subgroup.center A)
     ((QuotientGroup.mk'_surjective _).comp hsurj) hker.symm
-
-theorem central_lift_model_transport {A B : Type*} [Group A] [Group B]
-    (e : A ≃* B) (hmodel : fusionIsBenderGroup B) : fusionIsBenderGroup A := by
-  rcases hmodel with ⟨f, hf, ⟨m⟩⟩ | ⟨f, hf, ⟨m⟩⟩ | ⟨a, ha, ⟨m⟩⟩
-  · exact Or.inl ⟨f, hf, ⟨e.trans m⟩⟩
-  · exact Or.inr (Or.inl ⟨f, hf, ⟨e.trans m⟩⟩)
-  · exact Or.inr (Or.inr ⟨a, ha, ⟨e.trans m⟩⟩)
 
 variable {G : Type*} [Group G]
 
@@ -126,7 +106,7 @@ theorem central_lift_hull_perfect (T : Sylow 2 G) (U : Subgroup G)
   have hsurj : Function.Surjective f := π.subgroupMap_surjective L
   have hfker : f.ker = Z.subgroupOf L := by
     change (π.subgroupMap L).ker = Z.subgroupOf L
-    rw [central_lift_subgroup_map_kernel]
+    rw [subgroupMap_kernel_eq]
     rw [QuotientGroup.ker_mk']
   have hfcentral : f.ker ≤ Subgroup.center L := by
     rw [hfker]
@@ -225,7 +205,7 @@ theorem central_lift_hull_structure (T : Sylow 2 G) (U : Subgroup G)
   let : Group.IsPerfect L :=
     central_lift_hull_perfect T U hUT hUel hcard hclosed hTI Z hZ hZcard himage
   have hker : f.ker = Z.subgroupOf L := by
-    rw [central_lift_subgroup_map_kernel]
+    rw [subgroupMap_kernel_eq]
     simp only [QuotientGroup.ker_mk']
   have hcentral : Z.subgroupOf L ≤ Subgroup.center L := by
     intro a ha

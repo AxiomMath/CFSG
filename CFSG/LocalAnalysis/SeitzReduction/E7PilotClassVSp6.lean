@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.SeitzReduction.E7PilotClassVSL6
 public import CFSG.LocalAnalysis.SeitzReduction.F4PilotLeviSp6
+import TauCeti.LinearAlgebra.Matrix.GeneralLinearGroup.Symplectic.TorusGeneration
 
 public section
 
@@ -134,7 +135,7 @@ theorem isSimpleGroup_statedSp_three [Finite K] [CharP K 2] : IsSimpleGroup (Sta
 theorem eq_top_of_elt_mem {S : Subgroup (StatedSp 3 K)}
     (h : ∀ (r : RootSubgroupIndex 3) (c : K), elt r c ∈ S) : S = ⊤ := by
   have htop : S.comap (equivStatedSp 3 K).toMonoidHom = ⊤ :=
-    eq_top_of_root_subgroups _ fun r c => h r (Multiplicative.toAdd c)
+    TauCeti.GLSymplecticFin.eq_top_of_root_subgroups _ fun r c => h r (Multiplicative.toAdd c)
   rw [eq_top_iff]
   intro x _
   obtain ⟨y, rfl⟩ := (equivStatedSp 3 K).surjective x
@@ -195,5 +196,23 @@ theorem spToAdjointE7_injective : Function.Injective (spToAdjointE7 K) := by
       exact Subgroup.mem_top _
     rw [MonoidHom.mem_ker, spToAdjointE7_positiveLong] at hmem
     exact e7A5Elt_ne_one _ _ one_ne_zero hmem
+
+end CFSG.SeitzReduction.E7Pilot
+
+end
+
+namespace CFSG.SeitzReduction.E7Pilot
+open Subgroup
+open CFSG.Blueprint.Chevalley
+set_option linter.unusedSectionVars false
+variable {K : Type} [Field K]
+
+public theorem commutator_range_spToAdjointE7 [Finite K] [CharP K 2] :
+    ⁅(spToAdjointE7 K).range, (spToAdjointE7 K).range⁆ = (spToAdjointE7 K).range := by
+  have hperf : Group.IsPerfect (CFSG.Assembly.LowTwoRank.StatedSp 3 K) :=
+    (CFSG.LieType.Universal.Symplectic.isQuasisimple 3 K (by norm_num)
+      F4Pilot.sp6_field_condition).1
+  rw [MonoidHom.range_eq_map, ← Subgroup.map_commutator, ← commutator_def,
+    hperf.commutator_eq_top]
 
 end CFSG.SeitzReduction.E7Pilot

@@ -10,7 +10,7 @@ namespace CFSG.StandardType.GGSixE6Two
 open CFSG.Blueprint CFSG.Blueprint.Chevalley CFSG.LieType.Chevalley CFSG.Open CFSG.SeitzReduction
   CFSG.StandardType.GGHalf CFSG.Timmesfeld.LieEmbed CFSG.LieType.Steinberg.Adjoint
 
-private theorem e6ib_mu1List_subset_qRoots :
+public theorem e6ib_mu1List_subset_qRoots :
     {β : Fin Tag.E6.rank → ℤ | β ∈ mu1List} ⊆ qRoots := by
   intro β hβ
   obtain ⟨i, hi, hget⟩ := List.mem_iff_getElem.mp hβ
@@ -19,45 +19,45 @@ private theorem e6ib_mu1List_subset_qRoots :
   · have hv : β = (![-1, -1, -1, -1, 0, 0] : Fin Tag.E6.rank → ℤ) := by
       rw [← hget]; rfl
     rw [hv]
-    exact ⟨(RootCertificate.isRoot_iff e6Certificate_check).2
+    exact ⟨(RootCertificate.isRoot_iff CertificateChecks.Batch113.e6Certificate_check).2
       ⟨37, by decide, by apply RootCertificate.eq_of_ofFn_beq; decide⟩, by decide⟩
   · have hv : β = (![0, -1, -1, -1, 0, 0] : Fin Tag.E6.rank → ℤ) := by
       rw [← hget]; rfl
     rw [hv]
-    exact ⟨(RootCertificate.isRoot_iff e6Certificate_check).2
+    exact ⟨(RootCertificate.isRoot_iff CertificateChecks.Batch113.e6Certificate_check).2
       ⟨30, by decide, by apply RootCertificate.eq_of_ofFn_beq; decide⟩, by decide⟩
   · have hv : β = (![0, 0, 0, 0, 1, 0] : Fin Tag.E6.rank → ℤ) := by
       rw [← hget]; rfl
     rw [hv]
-    exact ⟨(RootCertificate.isRoot_iff e6Certificate_check).2
+    exact ⟨(RootCertificate.isRoot_iff CertificateChecks.Batch113.e6Certificate_check).2
       ⟨4, by decide, by apply RootCertificate.eq_of_ofFn_beq; decide⟩, by decide⟩
   · have hv : β = (![0, 0, 0, 0, 1, 1] : Fin Tag.E6.rank → ℤ) := by
       rw [← hget]; rfl
     rw [hv]
-    exact ⟨(RootCertificate.isRoot_iff e6Certificate_check).2
+    exact ⟨(RootCertificate.isRoot_iff CertificateChecks.Batch113.e6Certificate_check).2
       ⟨15, by decide, by apply RootCertificate.eq_of_ofFn_beq; decide⟩, by decide⟩
   · have hv : β = (![0, 0, 0, 1, 1, 0] : Fin Tag.E6.rank → ℤ) := by
       rw [← hget]; rfl
     rw [hv]
-    exact ⟨(RootCertificate.isRoot_iff e6Certificate_check).2
+    exact ⟨(RootCertificate.isRoot_iff CertificateChecks.Batch113.e6Certificate_check).2
       ⟨13, by decide, by apply RootCertificate.eq_of_ofFn_beq; decide⟩, by decide⟩
   · have hv : β = (![0, 0, 0, 1, 1, 1] : Fin Tag.E6.rank → ℤ) := by
       rw [← hget]; rfl
     rw [hv]
-    exact ⟨(RootCertificate.isRoot_iff e6Certificate_check).2
+    exact ⟨(RootCertificate.isRoot_iff CertificateChecks.Batch113.e6Certificate_check).2
       ⟨25, by decide, by apply RootCertificate.eq_of_ofFn_beq; decide⟩, by decide⟩
   · have hv : β = (![0, 1, 1, 2, 2, 1] : Fin Tag.E6.rank → ℤ) := by
       rw [← hget]; rfl
     rw [hv]
-    exact ⟨(RootCertificate.isRoot_iff e6Certificate_check).2
+    exact ⟨(RootCertificate.isRoot_iff CertificateChecks.Batch113.e6Certificate_check).2
       ⟨58, by decide, by apply RootCertificate.eq_of_ofFn_beq; decide⟩, by decide⟩
   · have hv : β = (![1, 1, 1, 2, 2, 1] : Fin Tag.E6.rank → ℤ) := by
       rw [← hget]; rfl
     rw [hv]
-    exact ⟨(RootCertificate.isRoot_iff e6Certificate_check).2
+    exact ⟨(RootCertificate.isRoot_iff CertificateChecks.Batch113.e6Certificate_check).2
       ⟨62, by decide, by apply RootCertificate.eq_of_ofFn_beq; decide⟩, by decide⟩
 
-private theorem e6ib_mu2List_subset_qRoots :
+public theorem e6ib_mu2List_subset_qRoots :
     {β : Fin Tag.E6.rank → ℤ | β ∈ mu2List} ⊆ qRoots := by
   intro β hβ
   obtain ⟨i, hi, hget⟩ := List.mem_iff_getElem.mp hβ
@@ -66,55 +66,43 @@ private theorem e6ib_mu2List_subset_qRoots :
   · have hv : β = (![0, -1, 0, -1, -1, -1] : Fin Tag.E6.rank → ℤ) := by
       rw [← hget]; rfl
     rw [hv]
-    exact ⟨(RootCertificate.isRoot_iff e6Certificate_check).2
+    exact ⟨(RootCertificate.isRoot_iff CertificateChecks.Batch113.e6Certificate_check).2
       ⟨42, by decide, by apply RootCertificate.eq_of_ofFn_beq; decide⟩, by decide⟩
   · have hv : β = (![0, -1, 0, -1, -1, 0] : Fin Tag.E6.rank → ℤ) := by
       rw [← hget]; rfl
     rw [hv]
-    exact ⟨(RootCertificate.isRoot_iff e6Certificate_check).2
+    exact ⟨(RootCertificate.isRoot_iff CertificateChecks.Batch113.e6Certificate_check).2
       ⟨31, by decide, by apply RootCertificate.eq_of_ofFn_beq; decide⟩, by decide⟩
   · have hv : β = (![0, 0, 1, 0, 0, 0] : Fin Tag.E6.rank → ℤ) := by
       rw [← hget]; rfl
     rw [hv]
-    exact ⟨(RootCertificate.isRoot_iff e6Certificate_check).2
+    exact ⟨(RootCertificate.isRoot_iff CertificateChecks.Batch113.e6Certificate_check).2
       ⟨2, by decide, by apply RootCertificate.eq_of_ofFn_beq; decide⟩, by decide⟩
   · have hv : β = (![0, 0, 1, 1, 0, 0] : Fin Tag.E6.rank → ℤ) := by
       rw [← hget]; rfl
     rw [hv]
-    exact ⟨(RootCertificate.isRoot_iff e6Certificate_check).2
+    exact ⟨(RootCertificate.isRoot_iff CertificateChecks.Batch113.e6Certificate_check).2
       ⟨11, by decide, by apply RootCertificate.eq_of_ofFn_beq; decide⟩, by decide⟩
   · have hv : β = (![1, 0, 1, 0, 0, 0] : Fin Tag.E6.rank → ℤ) := by
       rw [← hget]; rfl
     rw [hv]
-    exact ⟨(RootCertificate.isRoot_iff e6Certificate_check).2
+    exact ⟨(RootCertificate.isRoot_iff CertificateChecks.Batch113.e6Certificate_check).2
       ⟨7, by decide, by apply RootCertificate.eq_of_ofFn_beq; decide⟩, by decide⟩
   · have hv : β = (![1, 0, 1, 1, 0, 0] : Fin Tag.E6.rank → ℤ) := by
       rw [← hget]; rfl
     rw [hv]
-    exact ⟨(RootCertificate.isRoot_iff e6Certificate_check).2
+    exact ⟨(RootCertificate.isRoot_iff CertificateChecks.Batch113.e6Certificate_check).2
       ⟨18, by decide, by apply RootCertificate.eq_of_ofFn_beq; decide⟩, by decide⟩
   · have hv : β = (![1, 1, 2, 2, 1, 0] : Fin Tag.E6.rank → ℤ) := by
       rw [← hget]; rfl
     rw [hv]
-    exact ⟨(RootCertificate.isRoot_iff e6Certificate_check).2
+    exact ⟨(RootCertificate.isRoot_iff CertificateChecks.Batch113.e6Certificate_check).2
       ⟨55, by decide, by apply RootCertificate.eq_of_ofFn_beq; decide⟩, by decide⟩
   · have hv : β = (![1, 1, 2, 2, 1, 1] : Fin Tag.E6.rank → ℤ) := by
       rw [← hget]; rfl
     rw [hv]
-    exact ⟨(RootCertificate.isRoot_iff e6Certificate_check).2
+    exact ⟨(RootCertificate.isRoot_iff CertificateChecks.Batch113.e6Certificate_check).2
       ⟨61, by decide, by apply RootCertificate.eq_of_ofFn_beq; decide⟩, by decide⟩
-
-private theorem e6ib_uMu1_le_qE :
-    uMu1 ≤ qE := by
-  intro x hx
-  simp only [uMu1, qE, Subgroup.mem_subgroupOf] at hx ⊢
-  exact rootSpan_mono e6ib_mu1List_subset_qRoots hx
-
-private theorem e6ib_uMu2_le_qE :
-    uMu2 ≤ qE := by
-  intro x hx
-  simp only [uMu2, qE, Subgroup.mem_subgroupOf] at hx ⊢
-  exact rootSpan_mono e6ib_mu2List_subset_qRoots hx
 
 theorem invariant_between_z0E_qE
     (U : Subgroup EC) (h1 : z0E ≤ U) (h2 : U ≤ qE)
@@ -177,7 +165,7 @@ theorem invariant_between_z0E_qE
     rw [hc.2.1, Subgroup.mem_subgroupOf] at hker
     simpa using hker
   ·
-    have hle : z0E ⊔ uMu1 ≤ qE := sup_le z0E_le_qE e6ib_uMu1_le_qE
+    have hle : z0E ⊔ uMu1 ≤ qE := sup_le z0E_le_qE e6iq_uMu1_le_qE
     right; right; left
     refine le_antisymm ?_ ?_
     · intro x hx
@@ -193,7 +181,7 @@ theorem invariant_between_z0E_qE
         exact (qcoord_mem_U1_iff hc ⟨x, hxq⟩).2 hx
       exact (mem_W_iff ⟨x, hxq⟩).1 hmem
   ·
-    have hle : z0E ⊔ uMu2 ≤ qE := sup_le z0E_le_qE e6ib_uMu2_le_qE
+    have hle : z0E ⊔ uMu2 ≤ qE := sup_le z0E_le_qE e6iq_uMu2_le_qE
     right; right; right
     refine le_antisymm ?_ ?_
     · intro x hx

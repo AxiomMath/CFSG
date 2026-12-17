@@ -2,6 +2,7 @@ module
 
 public import CFSG.LargeExtraspecial.AS62Beta1
 public import CFSG.LargeExtraspecial.AS62O4
+import CFSG.Mathlib.Algebra.Group.Basic
 
 public section
 
@@ -23,21 +24,6 @@ private theorem ncard_le_four (a b c d : G) : ({a, b, c, d} : Set G).ncard ≤ 4
   have h3 := Set.ncard_insert_le c ({d} : Set G)
   rw [Set.ncard_singleton] at h3
   omega
-
-private theorem mul_comm_iff_commutator_eq_one {a b : G} :
-    a * b = b * a ↔ a * b * a⁻¹ * b⁻¹ = 1 := by
-  constructor
-  · intro h
-    rw [h]
-    group
-  · intro h
-    calc a * b = a * b * a⁻¹ * b⁻¹ * (b * a) := by group
-      _ = b * a := by rw [h, one_mul]
-
-private theorem conj_eq_of_commutator_eq {a b v : G} (h : a * b * a⁻¹ * b⁻¹ = v) :
-    a * b * a⁻¹ = v * b := by
-  rw [← h]
-  group
 
 theorem card_le_four_of_le_sup {H K : Subgroup G} {a v : G} (haa : a * a = 1)
     (ha : ∀ k ∈ K, a * k * a⁻¹ ∈ K) (hHK : H ≤ K ⊔ zpowers a)
@@ -268,10 +254,10 @@ theorem exists_mul_eq_of_mem (hw : S.width = 2) (hS : IsSThreeAt S.z c.N)
           · exact hyu
           · exact Commute.mul_right hyu hyz
         have h1 := (hyR r hr).resolve_left fun h =>
-          hyr (AS62.mul_comm_iff_commutator_eq_one.mpr h)
+          hyr (comm_iff_commutator_eq_one.mpr h)
         have h2 := (hQQ _ (c.commutator_mem_inf_Qa hp₀ hr)).resolve_left fun h =>
-          hp₀r (AS62.mul_comm_iff_commutator_eq_one.mpr h)
-        rw [AS62.conj_eq_of_commutator_eq h1, AS62.conj_eq_of_commutator_eq h2]
+          hp₀r (comm_iff_commutator_eq_one.mpr h)
+        rw [conj_eq_of_commutator_eq h1, conj_eq_of_commutator_eq h2]
     calc p₀⁻¹ * y * r = p₀⁻¹ * (y * r * y⁻¹) * y := by group
       _ = p₀⁻¹ * (p₀ * r * p₀⁻¹) * y := by rw [hact]
       _ = r * (p₀⁻¹ * y) := by group
@@ -293,11 +279,11 @@ theorem mem_sup_or_mem_sup (hw : S.width = 2) (hS : IsSThreeAt S.z c.N)
   · left
     have hpt : p * c.t = c.t * p := mem_centralizer_singleton_iff.mp (c.Pt_le_centralizer hp)
     rcases c.mem_QG_or_of_centralizes hw hS (mem_inf.mp hp).2 hpR with hq | hq
-    · exact mem_sup_left (mul_mem (mem_inf.mpr ⟨hq, mem_centralizer_singleton_iff.mpr hpt⟩) hr)
+    · exact Subgroup.mem_sup_left (mul_mem (mem_inf.mpr ⟨hq, mem_centralizer_singleton_iff.mpr hpt⟩) hr)
     · have htp : c.t * p ∈ c.Rt := mem_inf.mpr ⟨hq, mem_centralizer_singleton_iff.mpr
         ((Commute.refl c.t).mul_left hpt)⟩
-      have h1 := mul_mem (mem_sup_right (mem_zpowers c.t) : c.t ∈ c.Rt ⊔ zpowers c.t)
-        (mem_sup_left (mul_mem htp hr) : c.t * p * r ∈ c.Rt ⊔ zpowers c.t)
+      have h1 := mul_mem (Subgroup.mem_sup_right (mem_zpowers c.t) : c.t ∈ c.Rt ⊔ zpowers c.t)
+        (Subgroup.mem_sup_left (mul_mem htp hr) : c.t * p * r ∈ c.Rt ⊔ zpowers c.t)
       rwa [← mul_assoc, ← mul_assoc, c.t_mul_self, one_mul] at h1
   · right
     push Not at hpR
@@ -306,11 +292,11 @@ theorem mem_sup_or_mem_sup (hw : S.width = 2) (hS : IsSThreeAt S.z c.N)
     have hpu : p * c.u = c.u * p := c.commute_of_mem_Pt hw hS hp c.u_mem_Pt
     rcases c.mem_four_of_commute hw hS hpz hpu hr₀ hpr₀ hr hpr with h | h | h | h <;> rw [h]
     · rw [mul_one]
-      exact mem_sup_left hp
-    · exact mul_mem (mem_sup_left hp) (mem_sup_right (mem_zpowers _))
-    · exact mem_sup_left (mul_mem hp c.u_mem_Pt)
+      exact Subgroup.mem_sup_left hp
+    · exact mul_mem (Subgroup.mem_sup_left hp) (Subgroup.mem_sup_right (mem_zpowers _))
+    · exact Subgroup.mem_sup_left (mul_mem hp c.u_mem_Pt)
     · rw [← mul_assoc]
-      exact mul_mem (mem_sup_left (mul_mem hp c.u_mem_Pt)) (mem_sup_right (mem_zpowers _))
+      exact mul_mem (Subgroup.mem_sup_left (mul_mem hp c.u_mem_Pt)) (Subgroup.mem_sup_right (mem_zpowers _))
 
 theorem false_of_inf_le_two (hw : S.width = 2) (hS : IsSThreeAt S.z c.N)
     (hQQ : ∀ w ∈ S.QG ⊓ S.Qa c.g, w = 1 ∨ w = c.u) : False := by

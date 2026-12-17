@@ -2,6 +2,10 @@ module
 
 public import CFSG.ClassicalInvolution.Asc77.AscT3CIIOmegaStep
 public import CFSG.ClassicalInvolution.Asc77.AscT3TypedExactA
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.FieldTheory.Normal.Defs_2
 
 public section
 
@@ -57,7 +61,7 @@ theorem exists_conj_fixed_involution_odd {N₀ T : Subgroup G} {u : G} (hT : IsP
     exact O.mul_mem hn (O.pow_mem hhh j)
   have hodd2 : Odd (orderOf (u * t'')) :=
     hOodd.of_dvd_nat (Subgroup.orderOf_dvd_natCard O hut)
-  obtain ⟨k, hk⟩ := T3Core.exists_conj_of_mul_mem_odd hu ht''sq hodd2
+  obtain ⟨k, hk⟩ := exists_conj_eq_of_odd hu ht''sq hodd2
   have hqO : (u * t'') ^ k ∈ O := O.pow_mem hut k
   refine ⟨(u * t'') ^ k, hqO, fun x hxT => ?_⟩
   rw [hk]
@@ -103,7 +107,7 @@ theorem exists_weak_transfer (hp : p ≠ 2) (hq : 5 ≤ p ^ f) (hΩ : HypOmegaMo
     hΩ.le_normalizer_of_twin hM hMsΩ (Ne.symm hMsM) hv.hzK hzMs
   have hcN := commutator_mem_oddCore_sup hMsN hMN hcM hcMs
   obtain ⟨q, hqO, hqfix⟩ := exists_conj_fixed_involution_odd (N₀ := M ⊔ Ms) hT2 hzJM hv.hzJ.sq
-    (fun x hx => T3CII.mem_normalizer_sup (hTN hx) (hTMs hx)) (fun x hx => hcN x hx zJ hzJM)
+    (fun x hx => mem_normalizer_sup_of_mem (hTN hx) (hTMs hx)) (fun x hx => hcN x hx zJ hzJM)
   have hqMs : q ∈ M ⊔ Ms := Balance.oddCoreIn_le _ hqO
   have hqN : q ∈ Subgroup.normalizer (M : Set G) :=
     (sup_le Subgroup.le_normalizer hMsN) hqMs

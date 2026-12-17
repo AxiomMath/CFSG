@@ -5,6 +5,7 @@ public import CFSG.Quasithin.H13.L32AS4c
 public import CFSG.Quasithin.H13.L32A714S4
 public import CFSG.Quasithin.H13.L32AS4a
 public import CFSG.Quasithin.H13.L32AS4b
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -20,7 +21,7 @@ omit [Finite G] in
 theorem le_normalizer_e :
     L ⊓ Subgroup.normalizer (fsuV1 T V : Set G) ≤
       Subgroup.normalizer ((⁅fsuU T V, pCoreOf 2 (L ⊔ T)⁆ : Subgroup G) : Set G) := fun _ hx =>
-  mem_normalizer_commutator (le_normalizer_conjClosure V _ hx.2)
+  mem_normalizer_commutator_of_mem (le_normalizer_conjClosure V _ hx.2)
     (le_normalizer_pCoreOf_sup T L hx.1)
 
 omit [Finite G] in

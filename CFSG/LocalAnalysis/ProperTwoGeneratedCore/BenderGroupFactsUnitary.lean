@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.ShultStronglyClosedTI.UnitaryRootAutomorphismCoord
 public import CFSG.LocalAnalysis.ProperTwoGeneratedCore.BenderGroupFactsSuzuki
 public import CFSG.StronglyEmbedded.BenderUnitaryCenter
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
 
 public section
 

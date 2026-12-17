@@ -6,6 +6,7 @@ public import CFSG.ClassicalGroups.Orthogonal.Matrix
 public import CFSG.Open.LocalVocabulary
 public import CFSG.Open.StatedDefs
 public import CFSG.Quasithin.Background.D2Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
 
 public section
 
@@ -21,14 +22,6 @@ private def s1614_oe_mulHom {ι K : Type} [Field K] (u : (ι → K) ≃ₗ[K] (�
   map_one' := by simp
   map_mul' x y := by
     rw [toAdd_mul, map_add, ofAdd_add]
-
-private lemma s1614_oe_zpow_eq_one_or_self {G : Type*} [Group G] {v z : G} (hv : v ^ 2 = 1)
-    (hz : z ∈ Subgroup.zpowers v) : z = 1 ∨ z = v := by
-  have hv2 : v ^ (2 : ℤ) = 1 := by
-    rw [show (2 : ℤ) = ((2 : ℕ) : ℤ) by norm_num, zpow_natCast, hv]
-  obtain ⟨k, hk⟩ := Subgroup.mem_zpowers_iff.mp hz
-  rw [← hk, zpow_eq_zpow_emod k hv2]
-  rcases Int.emod_two_eq_zero_or_one k with h | h <;> rw [h] <;> simp
 
 theorem s1614_om_X_card {ι K : Type} [Field K] [CharP K 2] (Q : QuadraticForm K (ι → K))
     {a a' : ι → K} (ha : Q a = 1) (ha' : Q a' = 1) (h : QuadraticMap.polar Q a a' = 1) :
@@ -86,9 +79,9 @@ theorem s1614_om_X_card {ι K : Type} [Field K] [CharP K 2] (Q : QuadraticForm K
     rw [Subgroup.eq_bot_iff_forall]
     intro z hz
     obtain ⟨hzu, hzw⟩ := Subgroup.mem_inf.1 hz
-    obtain h | h := s1614_oe_zpow_eq_one_or_self hsq_a hzu
+    obtain h | h := mem_zpowers_of_sq hsq_a hzu
     · exact h
-    · obtain h' | h' := s1614_oe_zpow_eq_one_or_self hsq_a' hzw
+    · obtain h' | h' := mem_zpowers_of_sq hsq_a' hzw
       · exact absurd (h.symm.trans h') hne_a
       · exact absurd (h.symm.trans h') hne
   have hinfcard : Nat.card ↥(Subgroup.zpowers (Multiplicative.ofAdd a) ⊓

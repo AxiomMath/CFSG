@@ -33,10 +33,6 @@ theorem not_commB_zw : commB (mulC cZ cW2) cSg = false := by decide
 
 theorem not_commB_zw2 : commB (mulC (mulC cZ cW2) (mulC cZ cW2)) cSg = false := by decide
 
-theorem genB_cSg : genB cSg = true := by decide
-
-theorem genB_cW2 : genB cW2 = true := by decide
-
 end TenNineOneThree
 
 end CFSG.LocalAnalysis.RankThreeTheoremC

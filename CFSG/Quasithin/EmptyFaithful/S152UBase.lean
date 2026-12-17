@@ -4,6 +4,7 @@ public import CFSG.Quasithin.EmptyFaithful.S152L16
 public import CFSG.Quasithin.Background.C1GNNotation
 public import CFSG.Quasithin.EmptyFaithful.S151Basic
 public import CFSG.Quasithin.EmptyFaithful.S152UGen
+import CFSG.Mathlib.GroupTheory.Index
 
 public section
 
@@ -40,7 +41,7 @@ theorem T_ne_bot152 (hs : Setting152 T Mc M) : T ≠ ⊥ := by
   apply hs.qtfe.omegaOneCenter_ne_bot
   rw [eq_bot_iff]
   intro z hz
-  have := (quasithinOmegaOneCenter_le_center T hz).1
+  have := (SzF53B2.B2Base.zb_le_S T hz).1
   rw [hT] at this
   exact this
 
@@ -71,7 +72,7 @@ theorem S_le_I152 (hD : Inputs152 T Mc M H B₀ I) : sOf152 T Mc M B₀ ≤ I :=
   (S_le_inf152 hD).trans inf_le_right
 
 theorem H_eq152 (hs : Setting152 T Mc M) (hH : IsHStar T M H) : H = oTwoUpper H ⊔ T :=
-  eq_oTwoUpper_sup_of_isSylowTwoOf (isSylowTwoOf_of_le151 hs.qtfe.sylow hH.1.1)
+  eq_oTwoUpper_sup_of_isSylowTwoOf (isSylowTwoOf_of_isSylowTwo hs.qtfe.sylow hH.1.1)
 
 theorem not_T_le_I152 (hs : Setting152 T Mc M) (hH : IsHStar T M H)
     (hI : Hyp15215 T Mc M B₀ I) (hD : Inputs152 T Mc M H B₀ I) : ¬ T ≤ I := by
@@ -90,7 +91,7 @@ theorem not_T_le_I152 (hs : Setting152 T Mc M) (hH : IsHStar T M H)
 theorem inf_T_I152 (hs : Setting152 T Mc M) (hH : IsHStar T M H) (hI : Hyp15215 T Mc M B₀ I)
     (hD : Inputs152 T Mc M H B₀ I) : T ⊓ I = sOf152 T Mc M B₀ := by
   have hS_le : sOf152 T Mc M B₀ ≤ T ⊓ I := le_inf S_le_T152 (S_le_I152 hD)
-  rcases eq_or_eq_of_relIndex_two hS_le inf_le_left hD.h17.2.2 with h | h
+  rcases CFSG.eq_or_eq_of_relIndex_eq_two hS_le inf_le_left hD.h17.2.2 with h | h
   · exact h
   · exfalso
     apply not_T_le_I152 hs hH hI hD

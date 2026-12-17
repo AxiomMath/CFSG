@@ -1,6 +1,9 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentClassification.AS81Step18Fusion
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Shared.LocalAnalysis.ComponentClassification.AschbacherTightEmbeddingData
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -96,7 +99,7 @@ theorem rightConjugate_eq_of_fusionModel_odd {T : Subgroup Ω} (hD : FusionModel
         have hk'N' : k' ∈ normalizer (N' : Set G) :=
           hN'n ⟨hk'L, mem_centralizer_singleton_iff.mpr hk't⟩
         rw [← hk'y]
-        refine AS76b.mem_normalizer_of_map_conj_le ?_
+        refine mem_normalizer_of_map_le ?_
         rintro _ ⟨_, ⟨n, hn, rfl⟩, rfl⟩
         refine ⟨⟨k', le_normalizer hk'L⟩ * n * ⟨k', le_normalizer hk'L⟩⁻¹, ?_, ?_⟩
         · replace hn : (n : G) ∈ N' := hn
@@ -139,7 +142,7 @@ theorem rightConjugate_eq_of_fusionModel_odd {T : Subgroup Ω} (hD : FusionModel
     · exact hPN.2.2 h
     · exact hNodd h
   have hS'G : IsSylowOf 2 (rightConjugate P g) ⊤ := by
-    have h := AschbacherTheorem3.isSylowOf_rightConjugate hPG g
+    have h := RankTwoSporadic.J2End.isSylowOf_conj hPG g
     rwa [rightConjugate_top] at h
   have hPt' : P ≤ centralizer ({t} : Set G) := hPt
   have hS'z : rightConjugate P g ≤ centralizer ({z} : Set G) := by
@@ -151,7 +154,7 @@ theorem rightConjugate_eq_of_fusionModel_odd {T : Subgroup Ω} (hD : FusionModel
     have e' : z * x = g⁻¹ * (t * (g * x * g⁻¹)) * g := by rw [ht]; group
     rw [e, e', h1]
   have hS'L : rightConjugate P g ≤ normalizer (rightConjugate L g : Set G) :=
-    rightConjugate_le_normalizer_rightConjugate hPN.le g
+    AschbacherTheorem3.rightConjugate_le_normalizer hPN.le g
   exact rightConjugate_eq_of_sylow_le hz hzL
     (fun S' hS' hS'z => card_centerIn_of_fusionModel hD hφ hφT hCL hS' (hS'z.trans hzL))
     hS'G hS'z hS'L

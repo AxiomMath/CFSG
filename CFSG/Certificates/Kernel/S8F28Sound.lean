@@ -3,6 +3,7 @@ module
 public import Certificates.Data.Kernel.S8F28K
 public import CFSG.Certificates.Kernel.Spor.PK.Basic
 public import CFSG.Quasithin.Vol2.Ch12Sec6S8Facts28
+import CFSG.Init.Data.Nat.Basic
 
 public section
 
@@ -16,8 +17,6 @@ structure TabOK (CM MT FMK : Nat) : Prop where
   fix : ∀ a < 44, ∀ v < 128, FixL (iv a) (VECS.getD v []) ↔ (fk FMK a).testBit v = true
   vec : ∀ v < 128, Vec (VECS.getD v [])
   inj : ∀ a < 44, ∀ b < 44, iv a = iv b → a = b
-
-theorem iv43 : iv 43 = id8 := rfl
 
 theorem m128_eq : m128 = 2 ^ 128 - 1 := by decide
 
@@ -81,7 +80,7 @@ theorem iv_ne {a b : Nat} (ha : a < 44) (hb : b < 44) (h : a ≠ b) : iv a ≠ i
   fun e => h (T.inj a ha b hb e)
 
 theorem iv_ne_id {a : Nat} (ha : a < 44) (h : a ≠ 43) : iv a ≠ id8 := by
-  rw [← iv43]
+  rw [← S8E58K.iv43]
   exact iv_ne T ha (by decide) h
 
 theorem not_mem4 {a b c d : Nat} (ha : a < 44) (hb : b < 44) (hc : c < 44) (hd : d < 44)
@@ -307,11 +306,6 @@ theorem contains_false {L : List Nat} {l : Nat} (hl : iv l ∉ L.map iv) : L.con
   rw [List.contains_iff_mem] at hc
   exact hl (List.mem_map_of_mem hc)
 
-omit T in
-theorem blt_t {a b : Nat} (h : a < b) : Nat.blt a b = true := by
-  rw [Nat.blt_eq]
-  exact h
-
 theorem c2w_of (h : c2K CM MT FMK = true) : C2w := by
   intro i hi j hj hij hc
   rw [List.mem_range] at hi hj
@@ -335,7 +329,7 @@ theorem c3w_of (h : ∀ i < 43, c3K CM MT FMK i = true) : C3w := by
   have hpij := T.prod i (by omega) j (by omega) cij
   have hkn' : [43, i, j, mt MT i j].contains k = false := by
     refine contains4_false ?_
-    rw [iv43, ← hpij.2]
+    rw [S8E58K.iv43, ← hpij.2]
     exact hkn
   rw [blt_t hij, blt_t hjk, cij, cik, cjk, hkn'] at h2
   simp only [Bool.not_false, Bool.and_self, Bool.not_true, Bool.false_or, Bool.and_eq_true] at h2
@@ -367,7 +361,7 @@ theorem c4w_of (h : ∀ i < 43, c4K CM MT FMK i = true) : C4w := by
   have hpij := T.prod i (by omega) j (by omega) cij
   have hkn' : [43, i, j, mt MT i j].contains k = false := by
     refine contains4_false ?_
-    rw [iv43, ← hpij.2]
+    rw [S8E58K.iv43, ← hpij.2]
     exact hkn
   rw [blt_t hij, blt_t hjk, cij, cik, cjk, hkn'] at h2
   simp only [Bool.not_false, Bool.and_self, Bool.not_true, Bool.false_or, Bool.and_eq_true] at h2

@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.EmptyFaithful.Stellmacher.PushingUpAndModuleTheory.PushPU4Tab
 public import CFSG.Quasithin.Background.A4Four
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -55,46 +56,9 @@ theorem centralizer_stab : ∀ σ : Perm (Fin 5), σ * swap 0 2 = swap 0 2 * σ 
 theorem pu4Rf_eq_one_iff : ∀ σ : Perm (Fin 5), σ * swap 0 2 = swap 0 2 * σ →
     (pu4Rf σ = 1 ↔ σ = 1 ∨ σ = swap 0 2) := by decide +kernel
 
-private theorem perm3_two_pow {σ : Perm (Fin 3)} {k : ℕ} (h : σ ^ 2 ^ k = 1) : σ = 1 ∨ σ * σ = 1 := by
-  by_cases h3 : σ ^ 3 = 1
-  · left
-    have h3' : orderOf σ ∣ 3 := orderOf_dvd_of_pow_eq_one h3
-    have h2' : orderOf σ ∣ 2 ^ k := orderOf_dvd_of_pow_eq_one h
-    rcases (Nat.prime_three.eq_one_or_self_of_dvd _ h3') with h | h
-    · exact orderOf_eq_one_iff.mp h
-    · exfalso
-      rw [h] at h2'
-      have := Nat.Prime.dvd_of_dvd_pow Nat.prime_three h2'
-      omega
-  · right
-    exact (by decide +kernel : ∀ σ : Perm (Fin 3), ¬ σ ^ 3 = 1 → σ * σ = 1) σ h3
-
 private theorem perm3_product : ∀ σ : Perm (Fin 3), σ * σ = 1 → σ ≠ 1 →
     ((swap 0 1 * swap 1 2) * σ * (swap 0 1 * swap 1 2)⁻¹ * σ) ^ 3 = 1 ∧
       (swap 0 1 * swap 1 2) * σ * (swap 0 1 * swap 1 2)⁻¹ * σ ≠ 1 := by decide +kernel
-
-theorem perm3_normal_two_group (K : Subgroup (Perm (Fin 3))) [K.Normal] (hK : IsPGroup 2 K) :
-    K = ⊥ := by
-  rw [eq_bot_iff]
-  intro σ hσ
-  rw [Subgroup.mem_bot]
-  obtain ⟨k, hk⟩ := hK ⟨σ, hσ⟩
-  have hk' : σ ^ 2 ^ k = 1 := by simpa using congrArg Subtype.val hk
-  by_contra hne
-  have hsq : σ * σ = 1 := (perm3_two_pow hk').resolve_left hne
-  set c : Perm (Fin 3) := swap 0 1 * swap 1 2 with hc
-  have hρ : c * σ * c⁻¹ ∈ K := ‹K.Normal›.conj_mem σ hσ c
-  have hπ : c * σ * c⁻¹ * σ ∈ K := K.mul_mem hρ hσ
-  obtain ⟨k', hk'⟩ := hK ⟨_, hπ⟩
-  have hk'' : (c * σ * c⁻¹ * σ) ^ 2 ^ k' = 1 := by simpa using congrArg Subtype.val hk'
-  obtain ⟨h3, hne3⟩ := perm3_product σ hsq hne
-  have h3' : orderOf (c * σ * c⁻¹ * σ) ∣ 3 := orderOf_dvd_of_pow_eq_one h3
-  have h2' : orderOf (c * σ * c⁻¹ * σ) ∣ 2 ^ k' := orderOf_dvd_of_pow_eq_one hk''
-  rcases (Nat.prime_three.eq_one_or_self_of_dvd _ h3') with h | h
-  · exact hne3 (orderOf_eq_one_iff.mp h)
-  · rw [h] at h2'
-    have := Nat.Prime.dvd_of_dvd_pow Nat.prime_three h2'
-    omega
 
 variable {G : Type} [Group G] [Finite G]
 
@@ -160,7 +124,7 @@ theorem oTwoQuot_equiv_perm3 {U X : Subgroup G} (hUX : U ≤ X) (θ : ↥X →* 
       have hp : IsPGroup 2 (CFSG.Open.pCore 2 ↥U) := CFSG.LieType.BorelTits.pCore_isPGroup 2
       have : ((CFSG.Open.pCore 2 ↥U).map ψ).Normal := hnorm.map ψ hψs
       have h2 : IsPGroup 2 ((CFSG.Open.pCore 2 ↥U).map ψ) := hp.map ψ
-      have := perm3_normal_two_group _ h2
+      have := normal_isPGroup_perm_three_eq_bot _ h2
       intro u hu
       have hmem : ψ u ∈ (CFSG.Open.pCore 2 ↥U).map ψ := ⟨u, hu, rfl⟩
       rw [this, Subgroup.mem_bot] at hmem

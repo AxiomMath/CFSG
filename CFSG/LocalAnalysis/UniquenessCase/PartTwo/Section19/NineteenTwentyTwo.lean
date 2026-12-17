@@ -20,6 +20,8 @@ public import CFSG.Quasithin.EmptyFaithful.S1421QA19Tr
 public import CFSG.Quasithin.Background.E2TwoLieQuotLift
 public import CFSG.Quasithin.EmptyFaithful.S14110AuxBlocks
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Section19.Statements
+import CFSG.Mathlib.Data.Int.ModEq
+import CFSG.Shared.Open.Defs
 
 public section
 
@@ -52,7 +54,7 @@ private theorem exists_lift_elemAbelian_to_M (D : Data G) {V₀ : Subgroup G} {p
       (by rw [hXmap]; exact hEel)).map f
   have hXgcard : Nat.card Xg = Nat.card E := by
     rw [Subgroup.card_map_of_injective hf,
-      ← CFSG.LocalAnalysis.UniquenessCase.UC6S846.card_map_of_disjoint_ker π X hXdisj, hXmap]
+      ← RankThree.PartTwo.Sec13.F135Last.lift_card_map_of_disjoint π X hXdisj, hXmap]
   have hXbot : Xg ⊓ centralizer (V₀ : Set G) = ⊥ := by
     rw [eq_bot_iff]
     rintro y ⟨⟨x, hxX, rfl⟩, hxC⟩
@@ -118,9 +120,9 @@ theorem not_centralizer_le_of_not_normalizer_le {D : Data G} {V₀ V : Subgroup 
       (hRle.trans hCM)
   have hNRM : normalizer (R : Set G) ≤ D.M :=
     CFSG.LocalAnalysis.RankThreeUC.normalizer_le_of_mem_uniqueSet D.maxLocal hRunique
-  obtain ⟨g, hgN, hgM⟩ := IsConcreteLE.not_le_iff_exists.mp hN
+  obtain ⟨g, hgN, hgM⟩ := not_le_iff_exists_mem_notMem.mp hN
   have hgC : g ∈ normalizer (centralizer (A₀ : Set G) : Set G) :=
-    CFSG.GorensteinWalter.normalizer_le_normalizer_centralizer_subgroup A₀ hgN
+    normalizer_le_centralizer_normalizer A₀ hgN
   obtain ⟨k, hkC, hkR⟩ :=
     CFSG.RankThree.PartOne.Sec15Frattini.exists_mem_normalizer_of_isSylowOf hRsyl hgC
   have hkM : k ∈ D.M := hCM hkC
@@ -173,7 +175,7 @@ theorem alt1_A_le_centralizer (D : Data G) {V₀ V : Subgroup G} {p : ℕ} {L A 
   have hCnorm : I ≤ normalizer (C : Set G) := fun x hx =>
     Subgroup.inf_normalizer_le_normalizer_inf
       ⟨hMI (hIM hx),
-        CFSG.GorensteinWalter.normalizer_le_normalizer_centralizer_subgroup V₀ (hMV₀ (hIM hx))⟩
+        normalizer_le_centralizer_normalizer V₀ (hMV₀ (hIM hx))⟩
   set Cs : Subgroup ↥I := C.subgroupOf I with hCsdef
   have hCs : Cs.Normal := (Subgroup.normal_subgroupOf_iff_le_normalizer inf_le_left).mpr hCnorm
   let π : ↥I →* Bar2 I := QuotientGroup.mk' (CFSG.pCore 2 ↥I)
@@ -185,7 +187,7 @@ theorem alt1_A_le_centralizer (D : Data G) {V₀ V : Subgroup G} {p : ℕ} {L A 
   rcases Subgroup.Normal.eq_bot_or_eq_top (Cs.map π) with hbot | htop
   · exfalso
     have hCker : Cs ≤ π.ker := (Subgroup.map_eq_bot_iff _).mp hbot
-    have hdvd : p ∣ 2 ^ n + 1 := uc22p22r_dvd_succ hpn
+    have hdvd : p ∣ 2 ^ n + 1 := dvd_of_cong hpn
     have hrank : 2 ≤ CFSG.Open.pRank p (⊤ : Subgroup (Bar2 I)) := sp4_two_le_pRank hsp hp hdvd
     obtain ⟨Eb, -, hEbel, hEbcard⟩ :=
       CFSG.SectionRank.exists_pRank hp.one_lt (⊤ : Subgroup (Bar2 I))
@@ -270,7 +272,7 @@ theorem alt2_A_le_centralizer (D : Data G) {V₀ V : Subgroup G} {p : ℕ} {L A 
     intro hN
     exact hIne (uc22p2214_conjClosure_eq_of_normal hLM
       ((Subgroup.normal_subgroupOf_iff_le_normalizer hLM).mpr hN))
-  obtain ⟨m, hmM, hmN⟩ := IsConcreteLE.not_le_iff_exists.mp hnotN
+  obtain ⟨m, hmM, hmN⟩ := not_le_iff_exists_mem_notMem.mp hnotN
   let Lm : Subgroup G := L.map (MulAut.conj m).toMonoidHom
   have hMmap : M.map (MulAut.conj m).toMonoidHom = M :=
     Subgroup.mem_normalizer_iff_map_conj_eq.mp (Subgroup.le_normalizer hmM)
@@ -290,7 +292,7 @@ theorem alt2_A_le_centralizer (D : Data G) {V₀ V : Subgroup G} {p : ℕ} {L A 
     intro x hx
     exact Subgroup.inf_normalizer_le_normalizer_inf
       ⟨Subgroup.le_normalizer hx,
-        CFSG.GorensteinWalter.normalizer_le_normalizer_centralizer_subgroup V₀ (hMV₀ hx)⟩
+        normalizer_le_centralizer_normalizer V₀ (hMV₀ hx)⟩
   have hCsub : (C.subgroupOf M).Normal :=
     (Subgroup.normal_subgroupOf_iff_le_normalizer hCM).mpr hCnormM
   let π : ↥M →* CFSG.Quasithin.OTwoQuot M := QuotientGroup.mk' (CFSG.pCore 2 ↥M)
@@ -319,9 +321,9 @@ theorem alt2_A_le_centralizer (D : Data G) {V₀ V : Subgroup G} {p : ℕ} {L A 
     apply hLm_ne
     exact (uc22p22u_calC_ext hLcalC hLmcalC heq).symm
   have hZLb : Subgroup.center (CFSG.Quasithin.imageOTwoQuot M L) = ⊥ :=
-    CFSG.Quasithin.S146zY.center_eq_bot_of_isSimpleGroup_of_isQuasisimple hLbcomp.1 hLbsimple
+    RankThree.PartTwo.Sec15.ThmC.thmc_center_eq_bot hLbcomp.1 hLbsimple
   have hZLmb : Subgroup.center (CFSG.Quasithin.imageOTwoQuot M Lm) = ⊥ :=
-    CFSG.Quasithin.S146zY.center_eq_bot_of_isSimpleGroup_of_isQuasisimple hLmbcomp.1 hLmbsimple
+    RankThree.PartTwo.Sec15.ThmC.thmc_center_eq_bot hLmbcomp.1 hLmbsimple
   have hLbLmb_comm : ⁅CFSG.Quasithin.imageOTwoQuot M L, CFSG.Quasithin.imageOTwoQuot M Lm⁆ = ⊥ := by
     rcases CFSG.LocalCores.distinct_components_commute hLbcomp hLmbcomp with heq | hbot
     · exact absurd heq hLb_ne

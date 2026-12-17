@@ -18,6 +18,9 @@ public import CFSG.Timmesfeld.Bridge.RootSetsCases
 public import CFSG.Timmesfeld.Bridge.RootSetsKernel
 public import CFSG.Timmesfeld.Exceptional.Residual
 public import CFSG.Timmesfeld.Moufang.Three
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Shared.Mathlib.NumberTheory.Padics.PadicVal.Basic
+import CFSG.Shared.Mathlib.RingTheory.RegularLocalRing.Defs_10
 
 public section
 
@@ -34,30 +37,6 @@ private theorem rckRPirg_odd_center_of_surjective {P Q : Type*} [Group P] [Group
   have : Group.IsPerfect P := hP
   rw [CFSG.RankThree.PartOne.Sec66T.center_eq_map_of_perfect f hsurj hker]
   exact hodd.of_dvd_nat (Subgroup.card_map_dvd (H := Subgroup.center P) f)
-
-private theorem rckRPirg_subgroupOf_map_conj {G : Type*} [Group G] {H P : Subgroup G}
-    (hP : P ≤ H) (y : H) :
-    (P.map (MulAut.conj (y : G)).toMonoidHom).subgroupOf H =
-      (P.subgroupOf H).map (MulAut.conj y).toMonoidHom := by
-  ext z
-  constructor
-  · intro hz
-    rw [Subgroup.mem_subgroupOf] at hz
-    obtain ⟨p, hp, hpz⟩ := Subgroup.mem_map.mp hz
-    refine Subgroup.mem_map.mpr ⟨⟨p, hP hp⟩, hp, ?_⟩
-    exact Subtype.ext hpz
-  · rintro ⟨p, hp, rfl⟩
-    rw [Subgroup.mem_subgroupOf]
-    exact Subgroup.mem_map.mpr ⟨(p : G), hp, rfl⟩
-
-private theorem rckRPirg_map_map_conj {G L : Type*} [Group G] [Group L]
-    (j : G →* L) (P : Subgroup G) (y : G) :
-    (P.map (MulAut.conj y).toMonoidHom).map j =
-      (P.map j).map (MulAut.conj (j y)).toMonoidHom := by
-  rw [Subgroup.map_map, Subgroup.map_map]
-  congr 1
-  ext x
-  simp [MulAut.conj_apply]
 
 private theorem rckRPirg_map_conj_mul {U G L : Type*} [Group U] [Group G] [Group L]
     (κ : U →* G) (j : G →* L) (H : Subgroup U) (u w : U) :
@@ -96,7 +75,7 @@ private theorem rckRPirg_exists_conj_eq_of_card {H : Type*} [Group H] [Finite H]
     rw [Subgroup.card_map_of_injective (MulAut.conj y).injective, hQ, hP, hPfull]
   refine ⟨y⁻¹, ?_⟩
   rw [hPeq]
-  exact CFSG.GroupTheory.map_conj_map_conj_inv y Q
+  exact map_conj_inv_map_conj_eq y Q
 
 theorem card_rootGroup_specialLinear {m : ℕ} {F : Type} [Field F]
     {γ : Fin (SpecialLinear.rootDatum m F).rank → ℤ}
@@ -212,7 +191,7 @@ theorem rckRP_exists_rootSub_eq_of_long
   obtain ⟨w, hw⟩ := CFSG.StandardType.RCKK1I.rckK1I_longRootConj hnorm.1 hnorm.2
     (ggLongRoot_mem_roots hl₀) hl₀ hβ hlong
   refine ⟨u * w, ?_⟩
-  rw [← hR, ggRootSub, ggRootSub, ← hw, CFSG.GroupTheory.map_conj_map_conj]
+  rw [← hR, ggRootSub, ggRootSub, ← hw, ct2_map_map]
 
 theorem rckRP_card_map_ggRootSub
     {G X : Type} [Group G] [Group X] {t : StatedLieTag} {k g : ℕ}
@@ -297,7 +276,7 @@ theorem rckRP_rootFlags_PSL_two
   have hfne : f ≠ 0 := by omega
   have hcenter : Subgroup.center (ggU .PSL 2 f).K = ⊥ := by
     change Subgroup.center (Matrix.SpecialLinearGroup (Fin 2) (GaloisField 2 f)) = ⊥
-    exact CFSG.Timmesfeld.RankOne.center_SL2_eq_bot (K := GaloisField 2 f)
+    exact center_sl_eq_bot (K := GaloisField 2 f)
   have hkerbot : κ.ker = ⊥ := le_bot_iff.mp (hκ.trans (le_of_eq hcenter))
   have hκinj : Function.Injective κ := (MonoidHom.ker_eq_bot_iff κ).mp hkerbot
   let H : Subgroup G := κ.range
@@ -311,7 +290,7 @@ theorem rckRP_rootFlags_PSL_two
     rw [← Nat.card_congr (MonoidHom.ofInjective hκinj).toEquiv]
     exact hcardK
   have hm_odd : Odd ((2 ^ f) ^ 2 - 1) :=
-    CFSG.Timmesfeld.ClassicalOrders.odd_two_pow_pow_sub_one (f := f) (n := 2)
+    odd_pow_sub_one_two_pow (n := f) (j := 2)
       (by omega) (by norm_num)
   have hfac : (Nat.card H).factorization 2 = f :=
     rckRPirg_factorization_two hcardH hm_odd
@@ -349,7 +328,7 @@ theorem rckRP_rootFlags_PSL_two
             rw [← rckRPirg_subgroupOf_map_conj hP₀ y]
       _ = P₀.map (MulAut.conj (y : G)).toMonoidHom :=
             Subgroup.map_subgroupOf_eq_of_le hmap_le
-  rw [hP_eq, rckRPirg_map_map_conj j P₀ (y : G)]
+  rw [hP_eq, Timmesfeld.RankOne.map_map_conj j P₀ (y : G)]
   exact glGeoFlag_map_conj hflag (j (y : G)) (hiso (y : G))
 
 end CFSG.StandardType.RCKRP

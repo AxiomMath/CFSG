@@ -5,6 +5,10 @@ public import CFSG.Quasithin.Vol2.E2SevenKG7Root
 public import CFSG.Quasithin.Vol2.Ch3E213MP6CJ
 public import CFSG.Quasithin.Vol2.E2SevenKG6
 public import CFSG.RankThree.SteinbergR3ECASymplecticPrimeSubfield
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Shared.Quasithin.Background.A3StructureDefs_18
+import CFSG.Shared.Quasithin.Background.A3StructureDefs_2
 
 public section
 
@@ -320,7 +324,7 @@ theorem isInIHTVC_of_subfieldSp {X T M V : Subgroup G} {φ : antiSp k →* G}
     rw [hMI]
     exact kerIn_map_eq_bot hφ (kerIn_inf_normalizer_eq_bot hc)
   have hgen : I = V ⊔ conjSub (φ g) V := by
-    rw [hIdef, ← hY, Subgroup.map_sup, hVW, map_map_conj_eq, hVW]
+    rw [hIdef, ← hY, Subgroup.map_sup, hVW, Timmesfeld.RankOne.map_map_conj, hVW]
     rfl
   have hVc : ∀ v ∈ V, ∀ t ∈ T ⊓ I, t * v = v * t := by
     intro v hv t ht

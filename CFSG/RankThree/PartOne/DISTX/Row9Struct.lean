@@ -35,7 +35,7 @@ theorem row9_hyps (h : Sec12Hyp G p A c L E) (hD3 : ThreeTranspD p E)
         orderOf (x * y) ≤ 3) := by
   refine ⟨fun x hx => ?_, fun g x hx => ?_, ?_, fun x hx y hy => ?_⟩
   · refine ⟨Subtype.ext ?_, fun h1 => ?_⟩
-    · exact RefFacts.mul_self_eq_one hx.1
+    · exact S15K.ReflCtx.mul_self_eq_one_of hx.1
     · have := hx.1.1
       rw [show (x : MulAut E) = 1 from congrArg Subtype.val h1, orderOf_one] at this
       omega
@@ -192,8 +192,8 @@ theorem eq_of_centralizes (h : Sec12Hyp G p A c L E) (hF : Sec12Facts G p A c L 
   let _inst : CommGroup ↥E := commGroupOf hEc
   have hpow : ∀ x : ↥E, x ^ p = 1 := fun x =>
     Subtype.ext (by simpa using Sec12Three.pow_eq_one_of_mem_E h x.2)
-  have hs2 : s * s = 1 := RefFacts.mul_self_eq_one hs.1
-  have hd2 : d * d = 1 := RefFacts.mul_self_eq_one hd.1
+  have hs2 : s * s = 1 := S15K.ReflCtx.mul_self_eq_one_of hs.1
+  have hd2 : d * d = 1 := S15K.ReflCtx.mul_self_eq_one_of hd.1
   have hms := autMovedInG_eq_zpowers h hF hF13 hcard hno11 hs hsΓ
   have hmd := autMovedInG_eq_zpowers h hF hF13 hcard hno11 hd hdΓ
   have hmov : Invol.movedS s = Invol.movedS d := by

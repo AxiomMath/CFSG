@@ -3,6 +3,7 @@ module
 public import Certificates.Data.Kernel.EvenSporDS81.FCDefs
 public import CFSG.LocalAnalysis.EvenSporadicStandard.TwoFi22.DS81.ModelUniqueFCSpec
 import Mathlib.Tactic.IntervalCases
+import CFSG.Init.Data.List.BasicAux
 
 public section
 
@@ -22,11 +23,6 @@ theorem arr_findIdx {α : Type} (xs : Array α) (p : α → Bool) :
     xs.findIdx p = xs.toList.findIdx p := by
   rw [← List.findIdx_toArray, Array.toArray_toList]
 
-theorem arr_getElem! {α : Type} [Inhabited α] (xs : Array α) (i : Nat) :
-    xs[i]! = xs.toList.getD i default := by
-  rcases xs with ⟨l⟩
-  rw [List.getElem!_toArray, List.getElem!_eq_getElem?_getD, List.getD_eq_getElem?_getD]
-
 theorem mergeSort_eq_isortN (l : List Nat) : l.mergeSort (fun a b => decide (a ≤ b)) = isortN l := by
   rw [isortN_eq]
   exact List.mergeSort_eq_insertionSort (r := (· ≤ ·)) l
@@ -40,7 +36,7 @@ theorem getElem!_getElem!_eq_getT (tab : Array (Array Nat)) (i j : Nat) :
     rw [List.getD_eq_getElem?_getD, List.getD_eq_getElem?_getD, List.getElem?_map,
       Option.getD_map]
   unfold getT
-  rw [arr_getElem!, arr_getElem! tab,
+  rw [arr_getD, arr_getD tab,
     show ([] : List Nat) = Array.toList (default : Array Nat) from rfl, key]
   rfl
 
@@ -192,7 +188,7 @@ theorem fcExtOK_eq (tab : Array (Array Nat)) (e n : Nat) (fam : List (List Nat))
 
 theorem act_get (ms : Array (Array Nat)) (x : Nat) {v : Nat} (hv : v < 1024) :
     (ms.map fcAct)[x]![v]! = lin (ms.toList.getD x #[]) v := by
-  rw [arr_getElem! (ms.map fcAct), Array.toList_map]
+  rw [arr_getD (ms.map fcAct), Array.toList_map]
   rcases Nat.lt_or_ge x ms.toList.length with hx | hx
   · rw [List.getD_eq_getElem?_getD, List.getElem?_eq_getElem (by simpa using hx), Option.getD_some,
       List.getD_eq_getElem?_getD, List.getElem?_eq_getElem hx, Option.getD_some,
@@ -203,7 +199,7 @@ theorem act_get (ms : Array (Array Nat)) (x : Nat) {v : Nat} (hv : v < 1024) :
       induction l with
       | nil => rfl
       | cons j l ih => simp [linL]
-    rw [arr_getElem!]
+    rw [arr_getD]
     change ([] : List Nat).getD v 0 = linL #[] v (List.range 10)
     rw [h0]
     rfl
@@ -221,21 +217,6 @@ theorem fcFixOK_eq (ms : Array (Array Nat)) (e : Nat) (fam : List (List Nat)) :
 theorem axFixOK_eq (ms : Array (Array Nat)) (q : Nat → Bool) (fam : List (List Nat)) :
     axFixOK (ms.map fcAct) q fam = axFixOKL ms.toList q fam := by
   simp only [axFixOK, axFixOKL, fcFix_eq]
-
-theorem all_of_slices {α : Type} (p : α → Bool) (k : Nat) :
-    ∀ (n : Nat) (l : List α), l.length ≤ k * n →
-      (∀ c < n, ((l.drop (k * c)).take k).all p = true) → l.all p = true
-  | 0, l, hl, _ => by
-    have : l = [] := List.eq_nil_of_length_eq_zero (by simpa using hl)
-    simp [this]
-  | n + 1, l, hl, h => by
-    rw [← List.take_append_drop k l, List.all_append, Bool.and_eq_true]
-    refine ⟨by simpa using h 0 (by omega), all_of_slices p k n (l.drop k) ?_ fun c hc => ?_⟩
-    · simp only [List.length_drop]
-      rw [Nat.mul_succ] at hl
-      omega
-    · have := h (c + 1) (by omega)
-      rwa [List.drop_drop, show k + k * c = k * (c + 1) by rw [Nat.mul_succ, Nat.add_comm]]
 
 theorem tabAllL_fcMul {ms : Array (Array Nat)} (hms : ms.toList.all fcColsLt = true)
     (hT : tabAllL (tabK (ms.toList.map keyA)) ms.size = true) :

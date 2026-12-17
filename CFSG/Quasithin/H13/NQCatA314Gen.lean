@@ -12,20 +12,13 @@ open CFSG.Open CFSG.QuasithinUnique
 
 variable {G : Type} [Group G]
 
-theorem isSylowTwoOf_top_subgroupOf {T L : Subgroup G} (h : IsSylowTwoOf T L) :
-    IsSylowTwoOf (T.subgroupOf L) ⊤ := by
-  obtain ⟨hTL, hT2, hTi⟩ := h
-  refine ⟨le_top, hT2.of_equiv (Subgroup.subgroupOfEquivOfLe hTL).symm, ?_⟩
-  rwa [show ((T.subgroupOf L).subgroupOf ⊤).index = (T.subgroupOf L).index from
-    Subgroup.relIndex_top_right _]
-
 theorem sup_ne_of_isSimpleGroup {T B L : Subgroup G} (hB : B ∈ lFamily T) (hBL : B ≤ L)
     (hne : B ≠ L) (hs : IsSimpleGroup ↥L) : B ⊔ T ≠ L := by
   intro hX
   have hBX : B ∈ cComp L := hX ▸ (hB : B ∈ cComp (B ⊔ T))
   have h1 := A4.subnormal_subgroupOf L (subnormal_of_mem_cComp hBX)
   rw [Subgroup.subgroupOf_self] at h1
-  rcases Subgroup.IsSubnormal.eq_bot_or_top_of_isSimpleGroup hs (A3.subnormal_top_iff.mp h1) with
+  rcases Subgroup.IsSubnormal.eq_bot_or_top_of_isSimpleGroup hs (IsSubnormal.top_iff.mp h1) with
     h | h
   · apply ne_bot_of_mem_cComp hBX
     have h2 : Disjoint B L := Subgroup.subgroupOf_eq_bot.mp h

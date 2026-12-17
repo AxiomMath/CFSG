@@ -128,8 +128,8 @@ theorem kfU5Irr_model (hf5 : 5 ∣ 2 ^ f + 1)
         refine LinearMap.ext fun v => ?_
         have := hκ v
         rw [toLinU_apply_vec, toLinU_apply_vec] at this
-        rw [Matrix.toLin'_apply, this]
-        simp [Matrix.toLin'_apply]
+        rw [Matrix.toLin'_apply', Matrix.mulVecLin_apply, this]
+        simp [Matrix.toLin'_apply']
       have h1 := conjHom_eq_of_smul hq A (idUAction h 5 g A) κ hmat
       rw [← primeFormPsi_conj_primeFormConjHom, hg, hA] at h1
       exact hne h1

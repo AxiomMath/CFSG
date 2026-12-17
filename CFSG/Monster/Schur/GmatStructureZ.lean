@@ -117,14 +117,10 @@ theorem imPhi_PMat_eq_Nvis :
   rw [this, map_mul, PhiV_eq_one_iff.2 hq, one_mul]
   exact imPhi_CV_eq_Nvis ▸ mem_imPhi.2 ⟨c, hcH, hc, rfl⟩
 
-theorem natCard_Qmat : Nat.card Qmat = 2 ^ 25 := by
-  rw [← CFSG.Monster.Existence.natCard_rhoQvis]
-  exact (Nat.card_congr (Subgroup.subgroupOfEquivOfLe rhoQ_le_Gvis).toEquiv).symm
-
-instance finite_Qmat : Finite Qmat := Nat.finite_of_card_ne_zero (by rw [natCard_Qmat]; norm_num)
+instance finite_Qmat : Finite Qmat := Nat.finite_of_card_ne_zero (by rw [ComponentClassification.RankTwoSporadic.Monster.natCard_Qmat]; norm_num)
 
 theorem natCard_QyMat : Nat.card QyMat = 2 ^ 25 := by
-  rw [QyMat, natCard_conjSub, natCard_Qmat]
+  rw [QyMat, natCard_conjSub, ComponentClassification.RankTwoSporadic.Monster.natCard_Qmat]
 
 instance finite_QyMat : Finite QyMat := Nat.finite_of_card_ne_zero (by rw [natCard_QyMat]; norm_num)
 

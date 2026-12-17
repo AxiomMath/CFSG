@@ -22,7 +22,7 @@ theorem monomialToralAt_exc_of_ne_E8
   have hτ : τ = .G2 ∨ τ = .F4 ∨ τ = .D4 ∨ τ = .E6 ∨ τ = .E7 := by
     cases τ <;> simp_all
   have hG2 : Nat.card (WeylGroup Tag.G2) = 12 := CFSG.RankThree.PartOne.K133H.card_weylGroup_G2
-  have hE6 : Nat.card (WeylGroup Tag.E6) = 51840 := CFSG.RankThree.E6.card_weylGroup_E6
+  have hE6 : Nat.card (WeylGroup Tag.E6) = 51840 := Timmesfeld.Tables.T1b.card_weylGroup_E6
   have hp' : p = 3 ∨ p = 5 ∨ p = 7 ∨ 7 < p := by
     rcases Nat.lt_or_ge 7 p with h | h
     · exact Or.inr (Or.inr (Or.inr h))

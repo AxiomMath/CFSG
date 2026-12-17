@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Quasithin.Background.G11Defs
+import CFSG.Mathlib.NumberTheory.LucasPrimality
 
 public section
 
@@ -10,27 +11,20 @@ open Polynomial Module CFSG.Quasithin.G11
 
 variable {V : Type} [AddCommGroup V] [Module (ZMod 2) V] [Finite V]
 
-theorem case5_two_eq_zero_poly : (2 : (ZMod 2)[X]) = 0 := by
-  have : ((2 : ℕ) : (ZMod 2)[X]) = 0 := by
-    rw [← C_eq_natCast]
-    have : ((2 : ℕ) : ZMod 2) = 0 := by decide
-    rw [this, C_0]
-  simpa using this
-
 theorem case5_bez1 : (X^3 + X + 1 : (ZMod 2)[X]) * (X^4 + X + 1) + (X^3 + X^2) * (X^4 + X^3 + 1) = 1 := by
-  have h := case5_two_eq_zero_poly
+  have h := two_eq_zero_poly
   linear_combination (exp := 1) (X^7 + X^6 + X^5 + X^4 + X^3 + X^2 + X) * h
 
 theorem case5_bez2 : (1 : (ZMod 2)[X]) * (X^4 + X + 1) + X * (X^3 - 1) = 1 := by
-  have h := case5_two_eq_zero_poly
+  have h := two_eq_zero_poly
   linear_combination (exp := 1) (X^4) * h
 
 theorem case5_bez3 : (X^3 + X^2 + 1 : (ZMod 2)[X]) * (X^4 + X + 1) + (X^2 + X) * (X^5 - 1) = 1 := by
-  have h := case5_two_eq_zero_poly
+  have h := two_eq_zero_poly
   linear_combination (exp := 1) (X^7 + X^6 + X^4 + X^3) * h
 
 theorem case5_fac : (X^2 + X + 1 : (ZMod 2)[X]) * (X^4 + X + 1) * (X^4 + X^3 + 1) = X^10 + X^5 + 1 := by
-  have h := case5_two_eq_zero_poly
+  have h := two_eq_zero_poly
   linear_combination (exp := 1) (X + X^2 + X^3 + 2 * X^4 + 2 * X^5 + 2 * X^6 + X^7 + X^8 + X^9) * h
 
 omit [Finite V] in
@@ -110,7 +104,7 @@ theorem case5_finrank_ker_eq_of_adjoint (f : LinearMap.BilinForm (ZMod 2) V) (hf
     simp [φ, LinearMap.BilinForm.toDual_def, h]
   have hrange : (LinearMap.range T).map φ.toLinearMap = LinearMap.range S.dualMap := by
     ext x
-    simp only [Submodule.mem_map, LinearMap.mem_range, LinearEquiv.coe_coe]
+    simp only [Submodule.mem_map, LinearMap.mem_range, LinearEquiv.coe_toLinearMap]
     constructor
     · rintro ⟨_, ⟨v, rfl⟩, rfl⟩
       exact ⟨φ v, (hφ v).symm⟩

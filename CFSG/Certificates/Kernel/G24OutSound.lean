@@ -9,10 +9,6 @@ namespace CFSG.KC.G24Key
 
 open CFSG.KC.Enum CFSG.KC.Pack
 
-theorem bIf_eq' (c t e : Bool) : Bool.rec (motive := fun _ => Bool) e t c =
-    (if c = true then t else e) := by
-  cases c <;> rfl
-
 theorem cosK_eq {S : ℕ → ℕ} {γ : ℕ → Pm} (hS : ∀ l, PtRep (S l) (γ l)) {T : ℕ} {t : Pm}
     (hT : PtRep T t) (TP TG : ℕ → ℕ) (f k : ℕ) (x : Fin 1365) :
     cosK S TP TG f T k x = ((treeE γ TP TG f k * t) x : ℕ) := by
@@ -29,7 +25,7 @@ theorem recO_spec {S TP TG : ℕ → ℕ} {f T A B R k r : ℕ}
             (cosK S TP TG f T k b) =
           ap R (wpt A B (Nat.shiftRight r 10) (Nat.land (Nat.shiftRight r 2) 255) b)) := by
   unfold recO at h
-  simp only [strictB_eq, bIf_eq', Nat.beq_eq, Nat.blt_eq] at h
+  simp only [strictB_eq, KS.Raw.Orb.bIf_eq, Nat.beq_eq, Nat.blt_eq] at h
   by_cases hr : Nat.land r 1 = 0
   · rw [ite_eq_left hr] at h
     by_cases h3 : Nat.shiftRight r 1 < 3
@@ -49,13 +45,13 @@ theorem fixK_spec {S : ℕ → ℕ} {J n : ℕ} (h : fixK S J n = true) :
     ∀ q < n, q ≠ 0 → ∃ j < J, ap (S j) 0 = 0 ∧ ap (S j) q ≠ q := by
   intro q hq h0
   have h1 := allN_spec h q hq
-  rw [bIf_eq', ite_eq_right (fun e => h0 (Nat.eq_of_beq_eq_true e)), bIf_eq'] at h1
+  rw [KS.Raw.Orb.bIf_eq, ite_eq_right (fun e => h0 (Nat.eq_of_beq_eq_true e)), KS.Raw.Orb.bIf_eq] at h1
   by_contra hne
   simp only [not_exists, not_and] at hne
   have hall : allN J (fun j => bIf(bAnd(Nat.beq (ap (S j) (nat_lit 0)) (nat_lit 0),
       bIf(Nat.beq (ap (S j) q) q, false, true)), false, true)) = true :=
     CFSG.KS.PackFld.allN_of_forall fun j hj => by
-      rw [bIf_eq', bIf_eq', bIf_eq']
+      rw [KS.Raw.Orb.bIf_eq, KS.Raw.Orb.bIf_eq, KS.Raw.Orb.bIf_eq]
       by_cases e0 : ap (S j) 0 = 0
       · have e1 := hne j hj e0
         simp [e0, e1]

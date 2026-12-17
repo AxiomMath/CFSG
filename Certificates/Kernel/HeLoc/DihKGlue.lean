@@ -3,6 +3,7 @@ module
 public import Certificates.Kernel.HeLoc.DihKChecks
 public import Certificates.Kernel.HeLoc.SevenBase
 public import CFSG.Certificates.Kernel.HeDihKSound
+import CFSG.Init.Data.Array.Basic
 
 public section
 
@@ -12,14 +13,12 @@ open CFSG.KC.Enum CFSG.KS CFSG.KS.Raw CFSG.KC.BfsPin CFSG.KC.HeDih CFSG.RankThre
 open CFSG.Monster.B.Co2 CFSG.Monster.B.Co2.Native CFSG.RankThree.PartTwo.KFacts.K426
 open CFSG.RankThree.Native CFSG.Certificates.Native
 
-theorem dihSz : szOK 8330 14 = true := by decide
-
 theorem c1K_eq (k : Nat) (hk : k < 3) : heSevenC1Gens[k]! = unpack 8330 14 (c1K k) := by
   rw [heSevenC1Gens]
   interval_cases k
-  · exact (lit3_0 _ _ _).trans (arr_eq 65 (by norm_num))
-  · exact (lit3_1 _ _ _).trans (arr_eq 66 (by norm_num))
-  · exact (lit3_2 _ _ _).trans (arr_eq 67 (by norm_num))
+  · exact (CFSG.lit3_0 _ _ _).trans (arr_eq 65 (by norm_num))
+  · exact (CFSG.lit3_1 _ _ _).trans (arr_eq 66 (by norm_num))
+  · exact (CFSG.lit3_2 _ _ _).trans (arr_eq 67 (by norm_num))
 
 theorem c1K_pp (k : Nat) (hk : k < 3) : PP 8330 14 (c1K k) :=
   CFSG.KC.Misc.ArrEnum.pp_of_permOK dihSz (perm_k (65 + k) (by omega))

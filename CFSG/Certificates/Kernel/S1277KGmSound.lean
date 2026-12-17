@@ -25,15 +25,15 @@ import Mathlib.Tactic.NormNum.Prime
 import Mathlib.Tactic.NormNum.RealSqrt
 import Mathlib.Tactic.Polynomial.Basic
 import Mathlib.Tactic.ReduceModChar
+import CFSG.Mathlib.Data.Nat.Init
+import CFSG.Shared.Mathlib.Data.Bool.Basic_2
+import CFSG.Shared.Mathlib.Data.LawfulXor.Basic_2
 
 public section
 
 namespace CFSG.KS.S1277Gm
 
 open CFSG.Quasithin.H13.S127.Mod CFSG.KC.S1277Gm
-
-theorem mul_mod_two_eq (x n : ℕ) : x * (n % 2) = if n % 2 = 1 then x else 0 := by
-  rcases Nat.mod_two_eq_zero_or_one n with h | h <;> simp [h]
 
 theorem sVF_eq (c v : ℕ) : sVF c v = sV c v := by
   rw [sVF, sV, mul_mod_two_eq, mul_mod_two_eq]
@@ -263,18 +263,6 @@ theorem dedupAux_spec : ∀ (l acc : List ℕ), acc.Nodup →
       rw [(ih _ h').2, List.mem_cons, List.mem_cons]
       tauto
 
-theorem orbitSize_eq_card (G : List B6) (c : ℕ) :
-    Certificates.Data.S1277MLine.orbitSize G c = (G.map fun B => B.app c).toFinset.card := by
-  obtain ⟨nd, hm⟩ := dedupAux_spec (G.map fun B => B.app c) [] List.nodup_nil
-  rw [Certificates.Data.S1277MLine.orbitSize, Certificates.Data.S1277MLine.dedupN,
-    ← List.toFinset_card_of_nodup nd]
-  congr 1
-  ext x
-  simp [hm]
-
-theorem strictB_eq (y : ℕ) (k : ℕ → Bool) : CFSG.KC.Enum.strictB y k = k y := by
-  cases y <;> rfl
-
 theorem map_app (P : List ℕ) (c : ℕ) :
     (P.map B6.ofP).map (fun B => B.app c) = P.map fun p => appP p c := by
   rw [List.map_map]
@@ -290,7 +278,7 @@ theorem orb_of_orbChk (P : List ℕ) (h : orbChk P = true) :
     intro c x hx
     obtain ⟨p, -, rfl⟩ := List.mem_map.1 hx
     exact appP_lt p c
-  rw [orbChk, strictB_eq] at h
+  rw [orbChk, KC.C690.gcSB] at h
   simp only [Bool.and_eq_true, Nat.beq_eq, List.all_eq_true, List.mem_range, Bool.or_eq_true,
     Bool.not_eq_true'] at h
   obtain ⟨h5, hc⟩ := h
@@ -305,3 +293,44 @@ theorem orb_of_orbChk (P : List ℕ) (h : orbChk P = true) :
 end CFSG.KS.S1277Gm
 
 end
+
+namespace CFSG.KS.C7214
+open CFSG.Quasithin.H13.S127.Mod
+
+end CFSG.KS.C7214
+
+namespace CFSG.KS.C7214
+open CFSG.Quasithin.H13.S127.Mod
+
+end CFSG.KS.C7214
+
+namespace CFSG.KS.C7214
+open CFSG.Quasithin.H13.S127.Mod
+
+public theorem app_bitV (B : B6) (v i x : ℕ) : B.app (bitV v i x) = bitV v i (B.app x) := by
+  unfold bitV
+  by_cases h : v.testBit i = true <;> simp [h, app_zero]
+
+end CFSG.KS.C7214
+
+namespace CFSG.KS.C7214
+open CFSG.Quasithin.H13.S127.Mod
+
+public theorem app_xor (B : B6) (a b : ℕ) : B.app (a ^^^ b) = B.app a ^^^ B.app b := by
+  unfold B6.app
+  rw [bitV_xor, bitV_xor, bitV_xor, bitV_xor, bitV_xor, bitV_xor]
+  ac_rfl
+
+end CFSG.KS.C7214
+
+namespace CFSG.KS.C7214
+open CFSG.Quasithin.H13.S127.Mod
+
+public theorem app_comp (B C : B6) (v : ℕ) : (B.comp C).app v = B.app (C.app v) := by
+  have e : C.app v = bitV v 0 C.c0 ^^^ bitV v 1 C.c1 ^^^ bitV v 2 C.c2 ^^^ bitV v 3 C.c3 ^^^
+      bitV v 4 C.c4 ^^^ bitV v 5 C.c5 := rfl
+  rw [e, app_xor, app_xor, app_xor, app_xor, app_xor, app_bitV, app_bitV, app_bitV, app_bitV,
+    app_bitV, app_bitV]
+  rfl
+
+end CFSG.KS.C7214

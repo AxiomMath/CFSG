@@ -2,6 +2,7 @@ module
 
 public import CFSG.ClassicalInvolution.Q3.Q3TD3R4Lift
 public import CFSG.ClassicalInvolution.RouteD.TWS7Model
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 
@@ -55,7 +56,7 @@ theorem modelLeafD3_proved :
   have hker' : ψ'.ker ≤ Subgroup.center (spinGroup (quadPlus 4 (GaloisField 3 1))) := by
     intro y hy
     have h1 : σ.symm y ∈ ψ.ker := hy
-    have := RouteD.TWS6.map_mem_center σ (hψ h1)
+    have := mulEquiv_mem_center σ (hψ h1)
     simpa using this
   have hτr' : ∀ k, τ (ψ' k) ∈ ψ'.range := by
     intro k
@@ -136,7 +137,7 @@ theorem modelLeafD3_proved :
     rw [hA₀, ← hax, ← map_mul, ← map_mul, hCB a ha]
   obtain ⟨up, um, hcup, hcum, hup0, hum0, hwup, hwum, hQup, hQum⟩ :=
     exists_eigen_pair_perp h2 hQ fr FC hA0 hA0p hwO hw2 hwinv hcentA hcentB
-  obtain ⟨κ, hκ⟩ := exists_adapted_frame odd_gf3 hQ (plusFrame 4 (GaloisField 3 1) hm3) fr hwO
+  obtain ⟨κ, hκ⟩ := exists_adapted_frame Quasithin.Ch3E213M.OLB.odd_card_gf3 hQ (plusFrame 4 (GaloisField 3 1) hm3) fr hwO
     hw2 hwspan hcup hcum hup0 hum0 hwup hwum hQup hQum
   obtain ⟨R, hRf, hRc, hRs, hRfix, hRn, hRm⟩ := exists_node_system (by norm_num) hm3 ψ' hker' τ hαψ
     (fun v => map_of_mem hwO v) hθw κ hκ

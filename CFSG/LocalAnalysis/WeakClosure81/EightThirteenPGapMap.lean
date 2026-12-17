@@ -24,21 +24,6 @@ private theorem wcgapm_mem_map_iff {M M' : Type} [Group M] [Group M'] (e : M ≃
   · intro hx
     exact Subgroup.mem_map.mpr ⟨x, hx, rfl⟩
 
-private theorem wcgapm_map_centralizer_eq {M M' : Type} [Group M] [Group M'] (e : M ≃* M')
-    (S : Subgroup M) :
-    (Subgroup.centralizer (S : Set M)).map e.toMonoidHom =
-      Subgroup.centralizer ((S.map e.toMonoidHom : Subgroup M') : Set M') := by
-  apply le_antisymm
-  · exact Subgroup.map_centralizer_le_centralizer_image (S : Set M) e.toMonoidHom
-  · intro x hx
-    rw [Subgroup.mem_centralizer_iff] at hx
-    refine Subgroup.mem_map.mpr ⟨e.symm x, ?_, by simp⟩
-    rw [Subgroup.mem_centralizer_iff]
-    intro s hs
-    apply e.injective
-    rw [map_mul, map_mul, MulEquiv.apply_symm_apply]
-    exact hx (e.toMonoidHom s) (Subgroup.mem_map.mpr ⟨s, hs, rfl⟩)
-
 private theorem wcgapm_normal_subgroupOf_map_iff {M M' : Type} [Group M] [Group M']
     (e : M ≃* M') {W K : Subgroup M} (hWK : W ≤ K) :
     ((W.map e.toMonoidHom).subgroupOf (K.map e.toMonoidHom)).Normal ↔
@@ -116,7 +101,7 @@ private theorem wcgapm_oTwoMod_bot_map {M M' : Type} [Group M] [Group M'] (e : M
   have h := wcgapm_oTwoMod_map e (⊥ : Subgroup M) K
   rwa [Subgroup.map_bot] at h
 
-private theorem wcgapm_isSylowIn_map {M M' : Type} [Group M] [Group M'] (e : M ≃* M')
+public theorem wcgapm_isSylowIn_map {M M' : Type} [Group M] [Group M'] (e : M ≃* M')
     {p : ℕ} {P H : Subgroup M} (h : IsSylowIn p P H) :
     IsSylowIn p (P.map e.toMonoidHom) (H.map e.toMonoidHom) := by
   refine ⟨Subgroup.map_mono h.le, h.isPGroup.map e.toMonoidHom, ?_⟩
@@ -332,13 +317,13 @@ theorem centerIrred_map {M M' : Type} [Group M] [Group M'] (e : M ≃* M') {S : 
   have hxc : x ∉ Subgroup.centralizer (S : Set M) := by
     intro hx
     apply hx'c
-    rw [← wcgapm_map_centralizer_eq e S]
+    rw [← map_centralizer_subgroup e S]
     exact Subgroup.mem_map.mpr ⟨x, hx, rfl⟩
   have hZ'le : Z''.comap e.toMonoidHom ≤ S ⊓ Subgroup.centralizer (S : Set M) := by
     have hle := Subgroup.comap_mono (f := e.toMonoidHom) hZ''le
     rw [Subgroup.comap_inf,
       Subgroup.comap_map_eq_self_of_injective (f := e.toMonoidHom) e.injective,
-      ← wcgapm_map_centralizer_eq e S,
+      ← map_centralizer_subgroup e S,
       Subgroup.comap_map_eq_self_of_injective (f := e.toMonoidHom) e.injective] at hle
     exact hle
   have hZ'inv : ∀ b ∈ Subgroup.normalizer (S : Set M),
@@ -361,7 +346,7 @@ theorem centerIrred_map {M M' : Type} [Group M] [Group M'] (e : M ≃* M') {S : 
         (Subgroup.map_comap_eq_self_of_surjective (f := e.toMonoidHom) e.surjective Z'').symm
     _ = (S ⊓ Subgroup.centralizer (S : Set M)).map e.toMonoidHom := by rw [hres]
     _ = S.map e.toMonoidHom ⊓ Subgroup.centralizer (S.map e.toMonoidHom : Set M') := by
-          rw [Subgroup.map_inf _ _ e.toMonoidHom e.injective, wcgapm_map_centralizer_eq e S]
+          rw [Subgroup.map_inf _ _ e.toMonoidHom e.injective, map_centralizer_subgroup e S]
 
 end CFSG.LocalAnalysis.WeakClosure81
 

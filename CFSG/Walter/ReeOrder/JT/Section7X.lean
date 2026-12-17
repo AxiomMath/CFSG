@@ -2,6 +2,7 @@ module
 
 public import CFSG.Walter.ReeOrder.JT.Section7W
 public import CFSG.Walter.ReeOrder.JT.Section7D
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
 
 public section
 
@@ -123,7 +124,7 @@ theorem lemma_7_16_of_piCyclic
   obtain ⟨M, hMn, hModd, hMcard⟩ :=
     h.exists_normal_odd_normalizer_of_mem_torus hp3 hCF hC hCcard hxC hx1
   have hCxN : Cx ≤ N₀ := fun y hy =>
-    mem_normalizer_zpowers_of_commute (Subgroup.mem_centralizer_singleton_iff.mp hy)
+    normalizer_zpowers_of_commute (Subgroup.mem_centralizer_singleton_iff.mp hy)
   have htN : h.t ∈ N₀ := hCxN htCx
   have hwN : w ∈ N₀ := by
     refine (conj_smul_eq_iff (K := Subgroup.zpowers x)).mp ?_
@@ -138,7 +139,7 @@ theorem lemma_7_16_of_piCyclic
     rw [← hwx, h1, mul_inv_cancel_right]
   have hwinv : w⁻¹ = w := inv_eq_of_mul_eq_one_right hU.w_mul_self
   have hwnCx : w ∈ Subgroup.normalizer (Cx : Set G) := by
-    refine mem_normalizer_of_conj_mem fun y hy => ?_
+    refine CGT.PushingUpLit.T2KSW.mem_normalizer_of_forall_conj_mem fun y hy => ?_
     rw [Subgroup.mem_centralizer_singleton_iff] at hy ⊢
     have hx' : w⁻¹ * x * w = x⁻¹ := by rw [hwinv]; nth_rewrite 2 [← hwinv]; exact hwx
     have hyc : Commute y x := hy
@@ -271,7 +272,7 @@ theorem lemma_7_16_of_piCyclic
       exact hgy1
     have hgxN : g * x * g⁻¹ ∈ h.F ⊓ Subgroup.normalizer
         ((Subgroup.zpowers (g * y * g⁻¹) : Subgroup G) : Set G) :=
-      ⟨hgxF, mem_normalizer_zpowers_of_commute
+      ⟨hgxF, normalizer_zpowers_of_commute
         (Subgroup.mem_centralizer_singleton_iff.mp hgxy)⟩
     rw [d.torus.normalizer _ hR hR1] at hgxN
     have hgxU : g * x * g⁻¹ ∈ d.U := by
@@ -341,7 +342,7 @@ theorem lemma_7_16_of_piCyclic
       exact Nat.zero_le _
   have htC : Subgroup.zpowers h.t ≤ Subgroup.normalizer (C : Set G) := by
     rw [Subgroup.zpowers_le]
-    refine mem_normalizer_of_conj_mem fun y hy => ?_
+    refine CGT.PushingUpLit.T2KSW.mem_normalizer_of_forall_conj_mem fun y hy => ?_
     rw [← h.commute_of_mem_F (hCF hy), mul_inv_cancel_right]
     exact hy
   have hdisj : Disjoint (Subgroup.zpowers h.t) C := by

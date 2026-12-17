@@ -4,6 +4,7 @@ public import CFSG.ClassicalInvolution.RouteD.TypeEPatternExclTwin
 public import CFSG.ClassicalInvolution.RouteD.TypeEPatternExclFrame
 public import CFSG.ClassicalInvolution.RouteD.TypeEPatternRows
 public import CFSG.ClassicalInvolution.RouteD.TypeEPatternExclChain
+import CFSG.Shared.ClassicalInvolution.ModelFacts.OddCover.Standard
 
 public section
 
@@ -97,7 +98,7 @@ theorem attached_zero_false (c : ETCtx p f .POmegaPlus 6 Ω K z)
     (TypeEPattern.stdPair_data h2 hw₁ hw₂ (hj.pair 1 2 (by decide))) (hj.commK 0) (hj.commK 1)
     (hj.commK 2) (hfix 1 (by decide)) (hfix 2 (by decide))
     (hj.comm 0 2 (by decide) (by decide) (by decide))
-    (Gaps.commutes_symm (hj.commK 5)) (Gaps.commutes_symm (hfix 5 (by decide)))
+    (Commutes.symm (hj.commK 5)) (Commutes.symm (hfix 5 (by decide)))
     (hj.comm 5 0 (by decide) (by decide) (by decide))
     (hj.comm 5 1 (by decide) (by decide) (by decide))
     (hj.comm 5 2 (by decide) (by decide) (by decide))
@@ -149,7 +150,7 @@ theorem attached_twin_false (c : ETCtx p f .POmegaPlus 6 Ω K z)
     (Gaps.standardPair_involutions_commute h2 hW c.hz.mem htβ.mem c.hz.orderOf_eq_two
       htβ.orderOf_eq_two).symm
     (Subgroup.mem_centralizer_singleton_iff.mp (hNt hwN.mem)).symm
-  exact hnc (Gaps.commutes_symm (key.mpr hβN))
+  exact hnc (Commutes.symm (key.mpr hβN))
 
 theorem exists_attached_D6 (c : ETCtx p f .POmegaPlus 6 Ω K z)
     (hsingle : ∀ L ∈ Ω, ∃ g : G, L = conjSub g K) (hshape : LocalShapeT p f 1 .POmegaPlus 6 Ω z)
@@ -313,7 +314,7 @@ theorem exists_partnerAt_E7_of_torus (hMFZ : Gaps.FundNoncentral p) (hp2 : p ≠
   obtain ⟨d⟩ := LocalShapeT.nonempty_dictT (by decide) hsc hΩ hK hz hshape
   let c : ETCtx p f .POmegaPlus 6 Ω K z :=
     { hp2 := hp2, hq := hq, hΩ := hΩ, hex := hex, hK := hK, hz := hz, hP1 := hP1, d := d,
-      hF := oddCoverSL3_of_five_le hq, hY := yData_D6 hadmY (by omega) }
+      hF := NonClassical.oddCoverSL3 hq, hY := yData_D6 hadmY (by omega) }
   obtain ⟨j, hj, hjimg⟩ := c.exists_nodeSystem_D6' hadmY
   obtain ⟨β, hβΩ, hKβ, hβ0⟩ :=
     c.exists_partner_transport hsingle (hj.mem 0).1 (hj.ne_K 0) (hj.commK 0)

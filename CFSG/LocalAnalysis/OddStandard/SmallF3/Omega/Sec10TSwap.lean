@@ -12,16 +12,6 @@ open Subgroup CFSG.Blueprint
 
 variable {G : Type} [Group G]
 
-private theorem sec10T_twoCoreIn_le_self (X : Subgroup G) : twoCoreIn X ≤ X := by
-  unfold twoCoreIn CFSG.inSubgroup
-  exact Subgroup.map_subtype_le _
-
-private theorem sec10T_mem_secK0_of_mem_inf_of_odd {t z x : G}
-    (hx : x ∈ centralizer ({t} : Set G) ⊓ centralizer ({z} : Set G))
-    (hodd : Odd (orderOf x)) : x ∈ secK0 t z := by
-  unfold secK0 oTwoRes
-  exact Subgroup.subset_closure ⟨hx, hodd⟩
-
 theorem sec10T_swap_false [Finite G] (hC : Asc82Step105C) (hK0 : Asc82Lemma10K0)
     (h36 : Asc82Lemma36) (hP5 : Asc82FactPockets5) (hC5 : Asc82FactCentZ5)
     (hb : Asc82Basic10) {t : G} {L S : Subgroup G} {z : G} {K1 K2 : Subgroup G}
@@ -45,7 +35,7 @@ theorem sec10T_swap_false [Finite G] (hC : Asc82Step105C) (hK0 : Asc82Lemma10K0)
     Subgroup.mem_centralizer_singleton_iff.mp ((centralizer ({z} : Set G)).inv_mem hh)
   obtain ⟨g, hgQ1, hgnotZ, hsgK2, x1, x2, hx1odd, hx2odd, hx1s, hx2s, hx1z, hx2z, e, heZ,
     hfinal⟩ := sec10T_swap_data hP5 hC5 hb hpsp hctx hs hs2 hsw
-  have hgK1 : g ∈ K1 := sec10T_twoCoreIn_le_self K1 hgQ1
+  have hgK1 : g ∈ K1 := twoCoreIn_le K1 hgQ1
   set u1 : G := h * x1 * h⁻¹ with hu1def
   set u2 : G := h * x2 * h⁻¹ with hu2def
   have hu1order : orderOf u1 = orderOf x1 := by

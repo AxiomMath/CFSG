@@ -28,6 +28,7 @@ import CFSG.LocalAnalysis.StandardType.GGSecFivePhanSystem
 import CFSG.LocalAnalysis.StandardType.GGSecFivePresTagUnitary
 import CFSG.LocalAnalysis.StandardType.GGSecFiveTier1Weyl
 import CFSG.GH74.L5U5.IdentUnitary
+import CFSG.Mathlib.GroupTheory.Coxeter.Matrix
 
 public section
 
@@ -35,11 +36,6 @@ namespace CFSG.StandardType
 
 open CFSG.Assembly CFSG.Assembly.LowTwoRank CFSG.Blueprint CFSG.LieType.Universal
   CFSG.LieType.RootSystem CFSG.ClassicalInvolution.WeakCT CFSG.ClassicalInvolution.Phan
-
-private lemma ggPhanAMarked_le_three_A (m : ℕ) (i j : Fin m) (_hij : i ≠ j) :
-    (CoxeterMatrix.A m).M i j ≤ 3 := by
-  simp only [CoxeterMatrix.A, Matrix.of_apply]
-  split_ifs <;> omega
 
 theorem ggSecFivePhanA_weakSystem {G : Type} [Group G] {H : Subgroup G} {ι : Type}
     {M : CoxeterMatrix ι} {m : ℕ} (e' : Fin m ≃ ι) (hM : M = (CoxeterMatrix.A m).reindex e')
@@ -72,7 +68,7 @@ theorem ggSecFivePhanA_weakSystem {G : Type} [Group G] {H : Subgroup G} {ι : Ty
   · intro k l hkl
     obtain ⟨W₀, hW₀⟩ := hpair (e' k) (e' l) (by rw [hlab]; exact hkl)
     have h1 := CFSG.GH74.L5U5.unitaryBlockStandardPair_subgroupOf hK hq2 hW₀ H (hSH _) (hSH _)
-    have h2 := CFSG.GH74.L5U5.unitaryBlockStandardPair_eq_sup hK hq2 h1
+    have h2 := ClassicalInvolution.RouteD.typeU_standardPair_eq_sup hK hq2 h1
     rw [h2] at h1
     exact h1
   · apply Subgroup.map_injective H.subtype_injective
@@ -105,7 +101,7 @@ theorem ggSecFivePhanA_marked
   have hle3 : ∀ i j : ι, i ≠ j → M.M i j ≤ 3 := by
     intro i j hij
     rw [hM, CoxeterMatrix.reindex_apply]
-    exact ggPhanAMarked_le_three_A m (σ.symm i) (σ.symm j) (fun h => hij (σ.symm.injective h))
+    exact ggCoxeterMatrixA_M_le_three m (σ.symm i) (σ.symm j) (fun h => hij (σ.symm.injective h))
   obtain ⟨f, hf4, -, hsys⟩ :=
     ggSecFivePhanSystem_of_prim hL1 hRk1 hGen hOrb hL2 hPair hNbr hcfg hns hpres hle3 hbig
   have hf : 2 * f ≠ 0 := by

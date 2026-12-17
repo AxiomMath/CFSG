@@ -2,6 +2,7 @@ module
 
 public import CFSG.Milestones.ASVolI.F411.aSwG2N
 import all CFSG.Milestones.ASVolI.F4
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -31,7 +32,7 @@ theorem burnsideF411T_swap_G2_ne_three_of_pCore {p f : ℕ} {E : Type} [Group E]
   let := fK
   have := finK
   have : Fact p.Prime := ⟨hp⟩
-  have : CharP K p := burnsideF4h_cl_charP card
+  have : CharP K p := SectionRank.charP_of_natCard_eq_pow card
   have e1 : ∀ L, G2Native.fullImage K marking L =
       (G2Native.fullLocal K L).map marking.toMonoidHom := fun L => rfl
   rw [e1] at h1 h2 h3
@@ -69,7 +70,7 @@ theorem burnsideF411T_swap_G2_ne_three_of_pCore {p f : ℕ} {E : Type} [Group E]
     rw [hP1, h2, hQ, Subgroup.map_map]
   have hUE : pCoreOf p (Gp ⊓ (M₁ ⊓ M₂)) =
       (posUnipotentSub Tag.G2 K).map (Gp.subtype.comp χ.toMonoidHom) := by
-    rw [hBE, burnsideF411a_pCoreOf_map hι, burnsideF411a_g2_pCoreOf_borelSub p]
+    rw [hBE, H13.U4Par.pCoreOf_map_of_inj hι, burnsideF411a_g2_pCoreOf_borelSub p]
   have h3K : (3 : K) ≠ 0 := by
     intro h
     have hdvd : p ∣ 3 := (CharP.cast_eq_zero_iff K p 3).1 (by exact_mod_cast h)

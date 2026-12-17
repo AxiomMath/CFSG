@@ -1,6 +1,9 @@
 module
 
 public import CFSG.Quasithin.Vol2.Ch11SecBE22NParam
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.GroupTheory.IsPerfect
+import CFSG.Mathlib.GroupTheory.IsSubnormal
 
 public section
 
@@ -85,7 +88,7 @@ theorem nParam_le_of_star {Q : GrpPred} {n : ℕ} (hQ : IsoInv Q) (h111 : E111Fo
     have h1 := A4.subnormal_comap H.subtype hKc.2.2.1
     have h2 : H.comap H.subtype = ⊤ := Subgroup.subgroupOf_self H
     rw [h2] at h1
-    exact (isSubnormal_of_open h1 Subgroup.IsSubnormal.top).map hπs
+    exact (LocalAnalysis.RankThreeTheoremC.a7s_isSubnormal_of_open h1 Subgroup.IsSubnormal.top).map hπs
   set Ts : Subgroup (E2.StarQuot M H) := (T.subgroupOf H).map π with hTsdef
   have hTs : IsPGroup 2 ↥Ts := (hT2.of_equiv (Subgroup.subgroupOfEquivOfLe hTH).symm).map π
   have hKT : Ks ⊔ Ts = ⊤ := by
@@ -129,7 +132,7 @@ theorem nParam_le_of_star {Q : GrpPred} {n : ℕ} (hQ : IsoInv Q) (h111 : E111Fo
     secAll_of_surjective hPi f.rangeRestrict f.rangeRestrict_surjective hker hsecY'
   have hE : ASInputs.E111Hyp ↥Y n := by
     intro H₁ K₁ _ _ hsn hsimple hnab B hB hBI
-    have hsn' : H₁.IsSubnormal := isSubnormal_of_open hsn Subgroup.IsSubnormal.top
+    have hsn' : H₁.IsSubnormal := LocalAnalysis.RankThreeTheoremC.a7s_isSubnormal_of_open hsn Subgroup.IsSubnormal.top
     obtain ⟨e⟩ := hsecY H₁ (K₁.subgroupOf H₁) hsn' hsimple hnab
     exact hP _ hnab ⟨e⟩ B hB hBI
   have hSecK : SecAll ↥Y Q := by
@@ -170,9 +173,9 @@ theorem nParam_sup_eq_of_typeLie (h114 : E114ForE22) {n : ℕ} (hn : 1 ≤ n)
     E1.nParam ((MulAut.conj : X →* MulAut X).range ⊔ B) = n := by
   set I := (MulAut.conj : X →* MulAut X).range with hI
   set Z := I ⊔ B with hZdef
-  have hIn : I.Normal := normal_range_conj X
+  have hIn : I.Normal := ggInn_normal X
   have hSQI : SQTKGroup ↥I :=
-    sqtkGroup_of_mulEquiv (rangeConjEquiv (center_eq_bot_of_nonabelian' hnab)).symm hSQ
+    B5.sqtk_of_mulEquiv (rangeConjEquiv (center_eq_bot_of_nonabelian hnab)).symm hSQ
   have hSQZ : SQTKGroup ↥Z := InternalSec.sqtkGroup_of_two_pow le_sup_left
     (fun y _ k hk => hIn.conj_mem k hk y) (pow_mem_of_mem_sup hB) hSQI
   set e := generalizedFittingEquiv hnab B with he
@@ -191,9 +194,9 @@ theorem nParam_sup_le_one (h114 : E114ForE22) {X : Type} [Group X] [Finite X]
     E1.nParam ((MulAut.conj : X →* MulAut X).range ⊔ B) ≤ 1 := by
   set I := (MulAut.conj : X →* MulAut X).range with hI
   set Z := I ⊔ B with hZdef
-  have hIn : I.Normal := normal_range_conj X
+  have hIn : I.Normal := ggInn_normal X
   have hSQI : SQTKGroup ↥I :=
-    sqtkGroup_of_mulEquiv (rangeConjEquiv (center_eq_bot_of_nonabelian' hnab)).symm hSQ
+    B5.sqtk_of_mulEquiv (rangeConjEquiv (center_eq_bot_of_nonabelian hnab)).symm hSQ
   have hSQZ : SQTKGroup ↥Z := InternalSec.sqtkGroup_of_two_pow le_sup_left
     (fun y _ k hk => hIn.conj_mem k hk y) (pow_mem_of_mem_sup hB) hSQI
   set e := generalizedFittingEquiv hnab B with he
@@ -229,7 +232,7 @@ theorem e22NParamC_of (h111 : E111ForK) (h114 : E114ForE22) :
     exact nonabelian_of_perfect_surjective
       ((π.subgroupMap (K.subgroupOf H)).comp (Subgroup.subgroupOfEquivOfLe hKH).symm.toMonoidHom)
       ((π.subgroupMap_surjective _).comp (Subgroup.subgroupOfEquivOfLe hKH).symm.surjective)
-  have hSQK : SQTKGroup ↥Ks := sqtkGroup_subgroup hSQs Ks
+  have hSQK : SQTKGroup ↥Ks := SBd19F.sqtkGroup_subgroup hSQs Ks
   have hbound : ∀ n : ℕ, 1 ≤ n → IsSimpleGroup ↥Ks → TypeK ↥Ks →
       (∀ (X : Type) [Group X] [Finite X] [IsSimpleGroup X], (∃ a b : X, a * b ≠ b * a) →
         Nonempty (X ≃* ↥Ks) → ∀ B : Subgroup (MulAut X), IsPGroup 2 B →
@@ -242,13 +245,13 @@ theorem e22NParamC_of (h111 : E111ForK) (h114 : E114ForE22) :
   have hLie : ∀ n : ℕ, 1 ≤ n → TypeLie n ↥Ks → E1.nParam H ≤ n := by
     intro n hn hty
     refine hbound n hn hty.isSimpleGroup (Or.inl ⟨n, hty⟩) fun X _ _ _ hnabX ⟨e⟩ B hB hBI => ?_
-    have hSQX : SQTKGroup X := sqtkGroup_of_mulEquiv e hSQK
+    have hSQX : SQTKGroup X := B5.sqtk_of_mulEquiv e hSQK
     exact (nParam_sup_eq_of_typeLie h114 hn hnabX hSQX (TypeLie.of_mulEquiv e hty) hB hBI).le
   have hOne : TypeOne ↥Ks → E1.nParam H = 1 := by
     intro hty
     refine le_antisymm ?_ hge1
     have h := hbound 1 le_rfl hty.isSimpleGroup (Or.inr hty) fun X _ _ _ hnabX ⟨e⟩ B hB hBI => by
-      have hSQX : SQTKGroup X := sqtkGroup_of_mulEquiv e hSQK
+      have hSQX : SQTKGroup X := B5.sqtk_of_mulEquiv e hSQK
       simpa using nParam_sup_le_one h114 hnabX hSQX (TypeOne.of_mulEquiv e hty) hB hBI
     simpa using h
   have hStar : T ≤ Subgroup.normalizer (K : Set Γ) → ∀ n : ℕ, 1 ≤ n → TypeLie n ↥Ks →
@@ -257,7 +260,7 @@ theorem e22NParamC_of (h111 : E111ForK) (h114 : E114ForE22) :
     have hsimp := hty.isSimpleGroup
     have hF := E22A.generalizedFitting_star hmin hKc hHK hTK hJs hsimp (hnab hsimp)
     set Ts := (T.subgroupOf H).map π with hTs
-    have hTsS : IsSylowTwoOf Ts π.range := E2P.isSylowTwoOf_map_hom hmin.isSylow π
+    have hTsS : IsSylowTwoOf Ts π.range := AGLEmbeddingD2.McLaughlin.isSylowTwoOf_map_hom' hmin.isSylow π
     rw [MonoidHom.range_eq_top.mpr hπs] at hTsS
     have hqs : quasithinIsSylowTwo Ts :=
       ⟨hTsS.2.1, fun h => hTsS.2.2 (by

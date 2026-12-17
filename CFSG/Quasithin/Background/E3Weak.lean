@@ -3,6 +3,7 @@ module
 public import CFSG.Quasithin.Background.E3Basic
 public import CFSG.Quasithin.Background.B2Factorization
 public import CFSG.Quasithin.Background.A1bGroups
+import CFSG.Shared.GroupTheory.ElementaryAbelianTransport_2
 
 public section
 
@@ -145,7 +146,7 @@ theorem e3_15 {i : ℕ} {H S Y : Subgroup G} (hS : IsSylowIn 2 S H) (hYH : Y ≤
   refine Subgroup.eq_of_le_of_card_ge h1 ?_
   calc Nat.card (wClos V i Y) ≤ Nat.card (conjSubgroup (wClos V i S) h) :=
         Subgroup.card_le_of_le h2
-    _ = Nat.card (wClos V i S) := card_conjSubgroup _ _
+    _ = Nat.card (wClos V i S) := S153E.card_conjSubgroup153 _ _
 
 theorem e3_15_weaklyClosed {i : ℕ} {H S Y : Subgroup G} (hS : IsSylowIn 2 S H) (hYH : Y ≤ H)
     (hY : IsPGroup 2 Y) (hW : wClos V i S ≤ Y) : IsWeaklyClosedIn (wClos V i S) Y := by
@@ -160,7 +161,7 @@ theorem e3_15_weaklyClosed {i : ℕ} {H S Y : Subgroup G} (hS : IsSylowIn 2 S H)
         rw [heq]
         exact le_wClos ⟨(conjSubgroup_mono_left g ((le_wClos hA))).trans (heq ▸ hg),
           gammaMember_conj g hA.2⟩
-  exact Subgroup.eq_of_le_of_card_ge hle (by rw [card_conjSubgroup])
+  exact Subgroup.eq_of_le_of_card_ge hle (by rw [S153E.card_conjSubgroup153])
 
 theorem e3_15_normalizer {i : ℕ} {H S Y : Subgroup G} (hS : IsSylowIn 2 S H) (hYH : Y ≤ H)
     (hY : IsPGroup 2 Y) (hW : wClos V i S ≤ Y) :
@@ -192,7 +193,7 @@ theorem isInvColl_gammaSet (hV : IsElemAbelian 2 V) (i : ℕ) (H : Subgroup G) :
   le A hA := hA.1
   isElemAbelian A hA := by
     obtain ⟨-, g, hAg, -⟩ := hA
-    exact B2F.isElemAbelian_mono hAg (isElemAbelian_conjSubgroup hV g)
+    exact Fan86.Sigma3.elem_mono hAg (isElemAbelian_conjSubgroup hV g)
   conj A hA h hh := by
     have h1 := conj_mem_gammaSet h⁻¹ hA
     have h2 : conjSubgroup H h⁻¹ = H :=
@@ -205,7 +206,7 @@ theorem isInvColl_gammaSet (hV : IsElemAbelian 2 V) (i : ℕ) (H : Subgroup G) :
 
 theorem wClos_ne_bot [Finite G] (hV : IsElemAbelian 2 V) {X : Subgroup G} (hVX : V ≤ X) {i : ℕ}
     (hi : i < rk ↥V) : wClos V i X ≠ ⊥ := by
-  have hV2 : IsPGroup 2 V := B2F.isPGroup_of_isElemAbelian hV
+  have hV2 : IsPGroup 2 V := G92.isPGroup_two_of_elem hV
   have hcard : Nat.card V = 2 ^ rk ↥V := card_eq_two_pow_of_isPGroup hV2
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   obtain ⟨K, hK⟩ := Sylow.exists_subgroup_card_pow_prime (G := ↥V) 2 (n := rk ↥V - i)
@@ -267,7 +268,7 @@ theorem e3_16_one {i : ℕ} {H S Y N : Subgroup G} (hS : IsSylowIn 2 S H) (hYH :
   refine ⟨h1, ?_⟩
   have hloc : IsTwoLocal (Subgroup.normalizer (wClos V i S : Set G)) :=
     ⟨_, hW1, hY.to_le hW, rfl⟩
-  obtain ⟨M, hM, hle⟩ := exists_maxTwoLocal_ge hloc
+  obtain ⟨M, hM, hle⟩ := H13.NQBlock.exists_maxTwoLocal_ge_of_isTwoLocal hloc
   have hMN : M = N := hN.2 M ⟨hM, h1.trans hle⟩
   rw [← hMN]
   exact hle
@@ -289,7 +290,7 @@ theorem e3_16_three {i : ℕ} {H S Y N : Subgroup G} (hS : IsSylowIn 2 S H) (hYH
   have hZ2 : IsPGroup 2 (centerOf (wClos V i S)) := hW2.to_le inf_le_left
   have hloc : IsTwoLocal (Subgroup.normalizer (centerOf (wClos V i S) : Set G)) :=
     ⟨_, hZ1, hZ2, rfl⟩
-  obtain ⟨M, hM, hle⟩ := exists_maxTwoLocal_ge hloc
+  obtain ⟨M, hM, hle⟩ := H13.NQBlock.exists_maxTwoLocal_ge_of_isTwoLocal hloc
   have hNY : Subgroup.normalizer (Y : Set G) ≤ Subgroup.normalizer
       (centerOf (wClos V i S) : Set G) :=
     h1.trans (normalizer_le_normalizer_centerOf _)

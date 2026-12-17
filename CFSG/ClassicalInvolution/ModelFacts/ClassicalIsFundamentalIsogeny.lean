@@ -30,7 +30,7 @@ theorem eq_map_conj_of_map_eq_central (θ : K →* C) (hθ : Function.Surjective
     congr 1
     ext x
     simp [map_mul, map_inv, hg]
-  exact eq_of_map_eq_of_isPerfect θ hker hL hLc hmap
+  exact StandardType.TableCRes.tcPerfect_eq_of_map_eq θ hker hL hLc hmap
 
 end Lift
 
@@ -88,7 +88,7 @@ theorem exists_two_involutions_minGroup (h2 : (2 : k) ≠ 0) {i j : Fin τ.rank}
     have h3 := congrArg (fun g => hV.endo k g) h1
     simp only [MinData.Valid.endo_hm, MinData.Valid.endo_one] at h3
     have h4 := congrArg (fun f : Module.End k (Fin D.d →₀ k) => f (Finsupp.single a 1) a) h3
-    simp only [D.hDiag_single, ha, Finsupp.smul_apply, Finsupp.single_eq_same, smul_eq_mul,
+    simp only [D.hDiag_single, ha, smul_apply, Finsupp.single_eq_same, smul_eq_mul,
       one_apply_eq_self] at h4
     apply h2
     have : ((-1 : kˣ) ^ (1 : ℤ) : kˣ) = -1 := by simp

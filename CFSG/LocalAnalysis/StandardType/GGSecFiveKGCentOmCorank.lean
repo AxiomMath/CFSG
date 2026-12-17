@@ -46,7 +46,7 @@ theorem commute_of_mem_ggTorus_plus {n : ℕ} {K : Type} [Field K] [CharP K 2] (
     spinAction_apply_eq_kgcDiag_mul hn hy, spinAction_apply_eq_kgcDiag_mul hn hx]
   ring
 
-private theorem kgcDiag_mul_eq_one_of_conj_longRoot {n : ℕ} {K : Type} [Field K] (hn : 3 ≤ n)
+public theorem kgcDiag_mul_eq_one_of_conj_longRoot {n : ℕ} {K : Type} [Field K] (hn : 3 ≤ n)
     {σ : spinGroup (quadPlus n K)}
     (hσ : σ ∈ ggTorus (plusDatum n K hn)) {i j : Fin n} (hij : i ≠ j) (s t : Bool)
     (h : σ * (plusFrame n K hn).longRoot hij s t (.ofAdd 1) * σ⁻¹ =

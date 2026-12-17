@@ -4,6 +4,7 @@ public import CFSG.Quasithin.Background.F918Z4bDef
 public import CFSG.Quasithin.Background.A3StructureDefs
 public import CFSG.Sporadic.Schreier.J1Outer
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.PFAppendixIII.Basic
+import CFSG.Mathlib.Data.Nat.PadicValNat
 
 public section
 

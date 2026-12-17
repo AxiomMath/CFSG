@@ -4,6 +4,7 @@ public import CFSG.RankThree.GF2n.Stroth80.Sec78QB
 public import CFSG.RankThree.GF2n.Stroth80.Sec78CommW
 public import CFSG.RankThree.GF2n.Stroth80.Sec78Z1
 public import CFSG.RankThree.GF2n.Stroth80.Sec78FixedMod
+import CFSG.Shared.RankThree.GF2n.Stroth80.Sec39Rt
 
 public section
 
@@ -13,14 +14,6 @@ open CFSG CFSG.CGT.Timmesfeld75 CFSG.Open CFSG.Assembly.LowTwoRank
 open scoped commutatorElement Matrix
 
 variable {G : Type} [Group G] [Finite G] {M Q Z B : Subgroup G}
-
-theorem sec7ctr_Vt_le_Wt (h34 : Stroth34Statement) (hc : Ctx M Q Z B) {n : ℕ} {t : G}
-    (h5 : Sec5Hyp hc n t) : Vt M (LB M Q B) B Z t ≤ Wt Q (Vt M (LB M Q B) B Z t) := by
-  have h35 := (stroth_3_5 h34 hc h5.width h5.n_gt h5.noA2 h5.gen).2.1
-  have hel := hc.Vt_isElemAbelian h35 h5.mem h5.notQ
-  intro v hv
-  refine ⟨hc.Vt_le_Q t hv, Subgroup.mem_centralizer_iff.mpr fun w hw => ?_⟩
-  exact congrArg Subtype.val (hel.1.is_comm.comm ⟨w, hw⟩ ⟨v, hv⟩)
 
 theorem sec7CV_of_inputs (h34 : Stroth34Statement) (hRoot : Stroth310RootStatement)
     (hA7 : Sec7AExistsStatement) (h52b : Stroth52bStatement) : Sec7CVStatement := by
@@ -32,7 +25,7 @@ theorem sec7CV_of_inputs (h34 : Stroth34Statement) (hRoot : Stroth310RootStateme
   by_contra hxV
   have hQM : Q ≤ M := hc.hyp.Q_normal.1
   have hVQ : Vt M (LB M Q B) B Z t ≤ Q := hc.Vt_le_Q t
-  have hZV : Z ≤ Vt M (LB M Q B) B Z t := sec39_Z_le_Vt
+  have hZV : Z ≤ Vt M (LB M Q B) B Z t := aux_Z_le_Vt
   have hWQ : Wt Q (Vt M (LB M Q B) B Z t) ≤ Q := inf_le_left
   have hZQ : Z ≤ Q := hc.Z_le_Q
   have hRM : Rt M (LB M Q B) t ≤ M := hc.Rt_le_M t
@@ -70,7 +63,7 @@ theorem sec7CV_of_inputs (h34 : Stroth34Statement) (hRoot : Stroth310RootStateme
   have hDmem : ∀ w, w ∈ D ↔ w ∈ Wt Q (Vt M (LB M Q B) B Z t) ∧
       ∀ y ∈ LB M Q B ⊓ hc.CN t, ⁅y, w⁆ ∈ Z := fun w => Iff.rfl
   have hxD : x ∈ D := (hDmem x).mpr ⟨hxW, hx⟩
-  have hVW : Vt M (LB M Q B) B Z t ≤ Wt Q (Vt M (LB M Q B) B Z t) := sec7ctr_Vt_le_Wt h34 hc hs5
+  have hVW : Vt M (LB M Q B) B Z t ≤ Wt Q (Vt M (LB M Q B) B Z t) := HS6.Vt_le_Wt h34 hc hs5
   have hVD : Vt M (LB M Q B) B Z t ≤ D := fun v hv =>
     (hDmem v).mpr ⟨hVW hv, fun y hy => (Ctx.mem_CN.mp (Subgroup.mem_inf.mp hy).2).2 v hv⟩
   have hDQ : D ≤ Q := fun d hd => hWQ ((hDmem d).mp hd).1

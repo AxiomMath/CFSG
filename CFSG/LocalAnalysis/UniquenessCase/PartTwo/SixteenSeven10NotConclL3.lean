@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenSeven10NotConcl
+import CFSG.Mathlib.FieldTheory.Finite.Basic
 
 public section
 

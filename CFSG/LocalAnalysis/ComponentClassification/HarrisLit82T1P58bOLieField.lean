@@ -5,7 +5,6 @@ public import CFSG.LocalAnalysis.ComponentClassification.HarrisLit82T1P58bOLieBl
 public import CFSG.LieType.Steinberg.CentralExt.GriessNativeModels
 public import Certificates.Kernel.ThCent.Leaves
 public import CFSG.Certificates.Kernel.Spor.ONKSound
-public import CFSG.Foundations
 public import CFSG.LieType.Multipliers.U62Sylow
 
 public noncomputable section
@@ -243,7 +242,7 @@ theorem eq_two_of_lieModel_block (hO : LieOrderFormulasInput) (hK : ringChar K �
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   obtain ⟨hp2, hf⟩ := GSThmB.QPUCl.prime_ne_two_and_one_le hK hp hKc
   have hp0 : 0 < p := hp.pos
-  have hadm := LieType.Steinberg.CentralExt.GriessNative.admissible_of_lieModel hY
+  have hadm := Blueprint.LieModel.admissible hY
   obtain ⟨-, hord, hfac⟩ := hO _ τ n p (2 * f) hadm hY
   rw [lieOrderNumerator_eq hadm] at hord
   have := GSThmB.QPUCl.finite_linearEquiv K I.card

@@ -20,28 +20,6 @@ namespace CFSG.StandardType.TwE6PlusRootGen
 open CFSG.Assembly CFSG.Blueprint.Chevalley CFSG.LieType.Chevalley
   CFSG.LocalAnalysis.ComponentInitial.FourGroupChevalley Multiplicative
 
-private theorem ggKGTwStep_Y_eq
-    {K : Type} [Field K] [Finite K] {σ : K ≃+* K} {n p : ℕ}
-    {E : Subgroup (twistedE6RootGroup K σ)} (F : TwE6Frame K σ n p E)
-    (hσ : ∀ c, σ c = c ^ (2 ^ n)) (x : twistedE6RootGroup K σ) :
-    ggKGTwStep F (ggKGTwY F x) = ggKGTwY F x := by
-  change canonicalRep (coxeterSystem TwistTag.E6.tag) (AlgebraicClosure K) F.v *
-      twistHom TwistTag.E6 (AlgebraicClosure K) F.Fr (ggKGTwY F x) *
-      (canonicalRep (coxeterSystem TwistTag.E6.tag) (AlgebraicClosure K) F.v)⁻¹ =
-    ggKGTwY F x
-  rw [ggKGTwY_apply]
-  rw [show twistHom TwistTag.E6 (AlgebraicClosure K) F.Fr
-        (F.g0⁻¹ * baseChangeGL (algebraMap K (AlgebraicClosure K))
-          (x : ModGL TwistTag.E6.tag K) * F.g0) =
-      (twistHom TwistTag.E6 (AlgebraicClosure K) F.Fr F.g0)⁻¹ *
-        twistHom TwistTag.E6 (AlgebraicClosure K) F.Fr
-          (baseChangeGL (algebraMap K (AlgebraicClosure K))
-            (x : ModGL TwistTag.E6.tag K)) *
-        twistHom TwistTag.E6 (AlgebraicClosure K) F.Fr F.g0 by
-    rw [map_mul, map_mul, map_inv]]
-  rw [F.lang, ggKGTc_twistHom_baseChange_eq_self F hσ x]
-  group
-
 private theorem ggKGTw_map_conj_rootRankOne
     {K : Type} [Field K]
     {u : WeylGroup Tag.E6} {γ : Fin Tag.E6.rank → ℤ}
@@ -108,10 +86,6 @@ private theorem ggKGTw_pi_lift_spec
         (ggKGTw_liftZ x)) : ↥E) : twistedE6RootGroup K σ) =
       rootDiagUnit TwistTag.E6.tag (TableBExc.E6Three.zetaVec ζ hζ x) := by
   exact ggKGTl_pi_spec hK hσ hp hp5 hpq F hv ζ hζ' (ggKGTw_liftZ x)
-
-private theorem ggKGTw_isQuasisimple_assembly
-    {Q : Type*} [Group Q] (h : CFSG.IsQuasisimple Q) : CFSG.Assembly.IsQuasisimple Q :=
-  ⟨h.1.commutator_eq_top, h.2.1⟩
 
 theorem exists_twE6PlusTorus
     {K : Type} [Field K] [Finite K] {σ : K ≃+* K} {n p : ℕ} [Fact p.Prime]
@@ -387,7 +361,7 @@ theorem mem_ggKGTwJ_iff
   rw [ggKGTwJ, Subgroup.mem_comap, ggKGTwLhat, Subgroup.mem_inf]
   rw [show ggKGTwY F x ∈ (ggKGTwStep F).eqLocus (MonoidHom.id _) ↔
       ggKGTwStep F (ggKGTwY F x) = MonoidHom.id _ (ggKGTwY F x) from Iff.rfl]
-  rw [MonoidHom.id_apply, ggKGTwStep_Y_eq F hσ x]
+  rw [MonoidHom.id_apply, ggKGTcc_twStep_Y_eq F hσ x]
   simp
 
 theorem ggKGTwJ_neg
@@ -453,7 +427,7 @@ theorem isComponentOf_ggKGTwJ
       (Subgroup.centralizer (ggKGTwHyp F γ : Set (twistedE6RootGroup K σ))) := by
   exact ⟨ggKGTwJ_le_centralizer hp hp5 F hγ,
     ggKGTwJ_subnormal hK hσ hp hp5 hpq F hv hγ,
-    ggKGTw_isQuasisimple_assembly (ggKGTwJ_quasisimple hK hσ F hv hγ hq)⟩
+    ggKGEd_isQuasisimple_assembly (ggKGTwJ_quasisimple hK hσ F hv hγ hq)⟩
 
 end CFSG.StandardType.TwE6PlusRootGen
 

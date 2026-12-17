@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.RankThreeTheoremC.AGL81NineEightTwoEntries
 import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.ONanOneLieSylowRee
 import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.ONanOneLieSylowUnitary
 import CFSG.Permutation.SylowTrivialIntersection
+import CFSG.Mathlib.GroupTheory.Sylow
 
 public section
 
@@ -49,7 +50,7 @@ theorem kFactNineThreeNoTwoAt_unitary {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2)
     isSimpleGroup_psu J _ hF hfix hq
   have : IsSimpleGroup K := e.isSimpleGroup
   obtain ⟨R, hR⟩ := UnitaryModel.exists_sylow_eq_rootGroup J hJ hF hfix hf
-  obtain ⟨e', he'⟩ := UnitaryModel.exists_equiv_map_eq e T R
+  obtain ⟨e', he'⟩ := exists_equiv_map_eq e T R
   have hTc : Nat.card T = (p ^ d.1.fieldExponent) ^ 3 := hTcard
   have hcount' : Nat.card (Sylow p K) = Nat.card T + 1 := by rw [hcount, hTc]
   have hT : (T : Subgroup K) ≠ ⊥ := by
@@ -82,7 +83,7 @@ theorem kFactNineThreeNoTwoAt_ree
         GaloisField 3 (2 * a + 1), inferInstance, inferInstance, hF, ⟨e.trans φ.symm⟩⟩
     exact (CFSG.LieType.Simplicity.fam_2g2_simplicity K 3 (2 * a + 1) hm).2
   obtain ⟨⟨P, hP⟩, -, hco, -⟩ := ReeModel.std_facts hF
-  obtain ⟨e', he'⟩ := ReeModel.exists_equiv_map_eq e T P
+  obtain ⟨e', he'⟩ := exists_equiv_map_eq e T P
   obtain ⟨g, hg⟩ : ∃ g, g ∉ ReeModel.stdB a (GaloisField 3 (2 * a + 1)) := by
     by_contra h
     push Not at h

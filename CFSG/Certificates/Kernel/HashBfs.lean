@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Certificates.Kernel.Spor.KeyBfsGen
+import CFSG.Init.Data.List.Control
 
 public section
 
@@ -60,23 +61,6 @@ theorem hashBfs_eq_loop (root : α) (st : Nat → α → α) (k cap : Nat) :
     Nat.add_sub_cancel, Nat.div_one]
   rfl
 
-theorem forIn_rel {β γ : Type} (Rl : Nat → β → γ → Prop)
-    (f : Nat → β → Id (ForInStep β)) (g : Nat → γ → Id (ForInStep γ))
-    (h : ∀ x b c, Rl x b c → ∃ b' c', f x b = pure (ForInStep.yield b') ∧
-      g x c = pure (ForInStep.yield c') ∧ Rl (x + 1) b' c') :
-    ∀ (n s : Nat) (b : β) (c : γ), Rl s b c →
-      Rl (s + n) (Id.run (forIn (List.range' s n) b f)) (Id.run (forIn (List.range' s n) c g)) := by
-  intro n
-  induction n with
-  | zero => intro s b c h0; exact h0
-  | succ n ih =>
-    intro s b c h0
-    obtain ⟨b', c', hf, hg, h1⟩ := h s b c h0
-    rw [List.range'_succ, List.forIn_cons, List.forIn_cons, hf, hg]
-    have := ih (s + 1) b' c' h1
-    rw [show s + (n + 1) = s + 1 + n by omega]
-    exact this
-
 def SeenRel (κ : α → Nat) (A : Std.HashSet α) (K : Std.HashSet Nat) : Prop :=
   ∀ y, A.contains y = K.contains (κ y)
 
@@ -123,7 +107,7 @@ theorem iRel_step {κ : α → Nat} (hκ : Function.Injective κ) (st : Nat → 
     · simp only [Array.size_push]
       omega
     · simp only
-      rw [CFSG.KS.KeyBfs.push_lt hi]
+      rw [ClassicalInvolution.Q3.PhilipHall.Frame.Twin1711.Om2.pr2_getElem!_push_lt hi]
       exact hr
 
 theorem hRel_step {κ : α → Nat} (hκ : Function.Injective κ) (st : Nat → α → α) (k : Nat) :

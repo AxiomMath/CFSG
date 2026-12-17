@@ -3,6 +3,7 @@ module
 public import CFSG.Quasithin.Vol2.Ch12Sec2Lem24
 public import CFSG.GH74.QTGen4.DCopy.Quasithin.H13.StatementsL2
 public import CFSG.GH74.QTGen4.DCopy.Quasithin.Vol2.Ch12Sec2Lem20Stmts
+import CFSG.Shared.LocalAnalysis.QuasithinUnique.Defs
 
 public section
 
@@ -31,7 +32,7 @@ theorem lem12224Block_of_F4
   obtain ⟨e⟩ := nonempty_coords hVc hV2 hV
 
   have hUT : U ≤ T := hUO.trans
-    (B6.pCoreOf_two_le_of_isSylowTwoOf (isSylowTwoOf_of_quasithinIsSylowTwo hyp.sylow hHs.1.1))
+    (pCoreOf_le_of_isSylowTwoOf (isSylowTwoOf_of_isSylowTwo hyp.sylow hHs.1.1))
   have hQU' : ∀ q ∈ pCoreOf 2 (L ⊔ T), ∀ u ∈ U, ⁅q, u⁆ ∈ V := fun q hq u hu =>
     (hQU (Subgroup.commutator_mem_commutator hq hu)).2
   have hA : ((U ⊓ V).subgroupOf V).index = 2 := hidx

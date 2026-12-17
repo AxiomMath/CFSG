@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.StandardType.FF81.CentAModelDefs
 import Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Basic
+import CFSG.Mathlib.FieldTheory.Finite.Basic
 
 public section
 

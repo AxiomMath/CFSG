@@ -11,17 +11,15 @@ open scoped commutatorElement
 
 abbrev Tc : Type := UT3 F4c
 
-theorem F4c_add_self (x : F4c) : x + x = 0 := by revert x; decide
-
 theorem mul_a (x y : Tc) : (x * y).a = x.a + y.a := rfl
 theorem mul_b (x y : Tc) : (x * y).b = x.b + y.b := rfl
 theorem mul_c (x y : Tc) : (x * y).c = x.c + y.c + x.a * y.b := rfl
 
 theorem mul_self_eq (x : Tc) : x * x = ⟨0, 0, x.a * x.b⟩ := by
   refine UT3.ext ?_ ?_ ?_
-  · rw [mul_a, F4c_add_self]
-  · rw [mul_b, F4c_add_self]
-  · rw [mul_c, F4c_add_self, zero_add]
+  · rw [mul_a, GH74.GLS.IVK.Proofs2.Ivk5An.UT3Aux.F4c_add_self]
+  · rw [mul_b, GH74.GLS.IVK.Proofs2.Ivk5An.UT3Aux.F4c_add_self]
+  · rw [mul_c, GH74.GLS.IVK.Proofs2.Ivk5An.UT3Aux.F4c_add_self, zero_add]
 
 theorem central_sq : ∀ c : F4c, (⟨0, 0, c⟩ : Tc) * ⟨0, 0, c⟩ = 1 := by decide +kernel
 
@@ -162,8 +160,8 @@ theorem elemAbelian_le_or {E : Subgroup Tc} (h : ∀ x ∈ E, x * x = 1) : E ≤
   by_contra hcon
   rw [not_or] at hcon
   obtain ⟨h1, h2⟩ := hcon
-  obtain ⟨x, hxE, hxA⟩ := IsConcreteLE.not_le_iff_exists.mp h1
-  obtain ⟨y, hyE, hyB⟩ := IsConcreteLE.not_le_iff_exists.mp h2
+  obtain ⟨x, hxE, hxA⟩ := not_le_iff_exists_mem_notMem.mp h1
+  obtain ⟨y, hyE, hyB⟩ := not_le_iff_exists_mem_notMem.mp h2
   rw [mem_A] at hxA
   rw [mem_B] at hyB
   have hx := (sq_eq_one_iff x).1 (h x hxE)
@@ -186,7 +184,7 @@ theorem eq_A_or_B {E : Subgroup Tc} (h : ∀ x ∈ E, x * x = 1) (hc : Nat.card 
   · exact Or.inr (Subgroup.eq_of_le_of_card_ge hB (by rw [card_B, hc]))
 
 theorem commute_iff (x y : Tc) : x * y = y * x ↔ x.a * y.b = y.a * x.b := by
-  have h2 := F4c_add_self (y.a * x.b)
+  have h2 := GH74.GLS.IVK.Proofs2.Ivk5An.UT3Aux.F4c_add_self (y.a * x.b)
   rw [← commutatorElement_eq_one_iff_mul_comm, comm_eq]
   constructor
   · intro h
@@ -267,7 +265,7 @@ theorem normal_dichotomy {N : Subgroup Tc} (hN : N.Normal) :
   by_cases h : N ≤ Subgroup.center Tc
   · exact Or.inl h
   · right
-    obtain ⟨x, hxN, hxZ⟩ := IsConcreteLE.not_le_iff_exists.mp h
+    obtain ⟨x, hxN, hxZ⟩ := not_le_iff_exists_mem_notMem.mp h
     intro z hz
     obtain ⟨y, hy⟩ := exists_conj_eq_mul hxZ hz
     have h1 := hN.conj_mem x hxN y

@@ -15,6 +15,10 @@ import CFSG.GroupTheory.PCore.OpenTransport
 import CFSG.RankThree.PartTwo.Sec5.Tools
 import CFSG.Quasithin.SteinbergBKPairedCentralSeeds
 import CFSG.GroupTheory.CoprimeActionSupport.NormalSubgroupSylowJoin
+import CFSG.Mathlib.Algebra.Group.Defs
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Center_3
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
 
 public section
 
@@ -46,7 +50,7 @@ private theorem inf_starCentralizer_eq_oTwoZStar (J : Subgroup G) :
       rw [hsub, hact]
     rw [jStarAct_of_mem hxJ] at hj
     have hcenter : QuotientGroup.mk' (CFSG.pPrimeCore 3 ↥J) ⟨x, hxJ⟩ ∈
-        Subgroup.center (threeStar J) := (CFSG.QuasithinUnique.Setup.Layer.conj_eq_one_iff _).mp hj
+        Subgroup.center (threeStar J) := (HardMathSupport.Dickson.ElementCaseBp.conj_eq_one_iff_mem_center _).mp hj
     rw [oTwoZStar]
     exact Subgroup.mem_map.mpr ⟨⟨x, hxJ⟩, Subgroup.mem_comap.mpr hcenter, rfl⟩
   · intro x hx
@@ -61,12 +65,12 @@ private theorem inf_starCentralizer_eq_oTwoZStar (J : Subgroup G) :
         ↥(Subgroup.normalizer (J : Set G))) =
         ⟨(y : G), Subgroup.le_normalizer hyJ⟩ := Subtype.ext hyx.symm
     rw [hsub, jStarAct_of_mem hyJ]
-    exact (CFSG.QuasithinUnique.Setup.Layer.conj_eq_one_iff _).mpr hcenter
+    exact (HardMathSupport.Dickson.ElementCaseBp.conj_eq_one_iff_mem_center _).mpr hcenter
 
 omit [Finite G] in
 private theorem sup_inf_eq_of_le_sup {K E Q : Subgroup G} (hQ : Q ≤ K ⊔ E) (hEQ : E ≤ Q)
     (hEN : E ≤ Subgroup.normalizer (K : Set G)) : Q = (Q ⊓ K) ⊔ E := by
-  have h := CFSG.GroupTheory.inf_sup_eq_sup_inf_of_le_normalizer (S := E) (T := K) (U := Q)
+  have h := inf_sup_eq_sup_inf_of_le (S := E) (T := K) (U := Q)
     hEQ hEN
   rw [sup_comm E K, inf_eq_left.mpr hQ] at h
   rwa [sup_comm E (Q ⊓ K)] at h
@@ -703,7 +707,7 @@ private theorem not_isMulCommutative_inf_starCentralizer_of_choice
         obtain ⟨i, rfl⟩ := hy
         exact (hxZScomm z hz).zpow_left i |>.eq
       exact hZc.trans (Subgroup.centralizer_le_normalizer _)
-    have hmod := CFSG.GroupTheory.inf_sup_eq_sup_inf_of_le_normalizer (S := ZS)
+    have hmod := inf_sup_eq_sup_inf_of_le (S := ZS)
       (T := Subgroup.zpowers x) (U := W) hZSleW hZN
     rw [hWx, sup_bot_eq] at hmod
     rw [sup_comm (Subgroup.zpowers x) ZS, inf_comm]
@@ -724,7 +728,7 @@ private theorem not_isMulCommutative_inf_starCentralizer_of_choice
         rw [← hz0z]
         exact hSexp (z0 : G) z0.2
     refine CFSG.Open.IsElemAbelian.sup_of_commute
-      (CFSG.Open.isElemAbelian_zpowers hx3) hZSea ?_
+      (Quasithin.isElemAbelian_zpowers_of_pow_eq_one hx3) hZSea ?_
     intro p hp z hz
     rw [Subgroup.mem_zpowers_iff] at hp
     obtain ⟨i, rfl⟩ := hp
@@ -793,7 +797,7 @@ private theorem center_map_eq_of_choice
       rwa [hQeq] at h
   have hWna := not_isMulCommutative_inf_starCentralizer_of_choice h hA hpre hU hL hK
   have hWnaW : ∃ a b : ↥W, a * b ≠ b * a :=
-    CFSG.Quasithin.SteinbergBK.PairedSeeds.exists_mul_ne_mul hWna
+    exists_mul_ne_mul hWna
   have hESbot := inf_E_inf_J_eq_bot h hA hpre hU hL
   have hQnormS : Q ≤ Subgroup.normalizer (S : Set G) :=
     (le_inf Subgroup.le_normalizer hQN).trans Subgroup.inf_normalizer_le_normalizer_inf
@@ -835,14 +839,14 @@ private theorem center_map_eq_of_choice
     · intro w hw
       refine Subgroup.mem_inf.mpr ⟨(Subgroup.mem_inf.mp hw).1, ?_⟩
       exact Subgroup.mem_centralizer_iff.mpr (fun s hs => (hSWcomm s hs w hw).eq)
-  rw [← CFSG.GroupTheory.inf_centralizer_eq_map_center (L := Q)]
+  rw [← inf_centralizer_self_eq (H := Q)]
   conv_lhs => rw [hQSW]
   rw [CFSG.GroupTheory.centralizer_sup_eq_inf_centralizer, ← inf_assoc]
   have hCS' : (S ⊔ W) ⊓ Subgroup.centralizer (S : Set G) = W := by
     rw [← hQSW]
     exact hCS
   rw [hCS']
-  rw [CFSG.GroupTheory.inf_centralizer_eq_map_center (L := W), hZW_eq]
+  rw [inf_centralizer_self_eq (H := W), hZW_eq]
 
 private theorem commutator_eq_center_map_of_choice
     (h : S14Choice G M H E Q J) (hA : TypeA M H) (hpre : PreambleTypes M)
@@ -877,7 +881,7 @@ private theorem commutator_eq_center_map_of_choice
       rwa [hQeq] at h
   have hWna := not_isMulCommutative_inf_starCentralizer_of_choice h hA hpre hU hL hK
   have hWnaW : ∃ a b : ↥W, a * b ≠ b * a :=
-    CFSG.Quasithin.SteinbergBK.PairedSeeds.exists_mul_ne_mul hWna
+    exists_mul_ne_mul hWna
   have hESbot := inf_E_inf_J_eq_bot h hA hpre hU hL
   have hQnormS : Q ≤ Subgroup.normalizer (S : Set G) :=
     (le_inf Subgroup.le_normalizer hQN).trans Subgroup.inf_normalizer_le_normalizer_inf

@@ -71,7 +71,7 @@ theorem card_normIn_conj_le (hP : MaxPair T T₁) {x₀ : G} (hx₀ : T₁ = con
   have h1 : normIn T₁ (conjSubgroup g T₁) =
       conjSubgroup x₀ (normIn T (conjSubgroup (x₀⁻¹ * g * x₀) T)) := by
     rw [← normIn_conj, ← e, ← hx₀]
-  rw [h1, card_conjSubgroup]
+  rw [h1, RankThree.GF2n.Stroth80.natCard_conjSubgroup]
   exact hP.maximal _ hne
 
 theorem isUIdx_of_conj (hP : MaxPair T T₁) (hS : Sec3Global T) {x₀ : G}
@@ -112,7 +112,7 @@ theorem conj_normIn_le_of_mem_secR₁ (h1 : Sec4NoA) (h3 : Sec4Nine) (hy : StepH
   have hR2 : IsPGroup 2 (barSub T (secR₁ T T₁)) :=
     isPGroup_barSub (isPGroup_secR₁ h1 h3 hy hS hI hA4)
   have hL₁2 : IsPGroup 2 (normIn T₁ T) :=
-    (isPGroup_two_of_isElemAbelian (hP.sec3 hS).cfg.wc₁.1).to_le (normIn_le _ _)
+    (Quasithin.G92.isPGroup_two_of_elem (hP.sec3 hS).cfg.wc₁.1).to_le (normIn_le _ _)
   have hV2 : IsPGroup 2 (barSub T (normIn T₁ T)) := isPGroup_barSub hL₁2
   obtain ⟨P, hVP⟩ := hV2.exists_le_sylow
   have hRP : barSub T (secR₁ T T₁) ≤ (P : Subgroup (NQuot T)) :=

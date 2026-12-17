@@ -6,6 +6,9 @@ public import CFSG.Quasithin.Background.SmithB42LnBase
 public import CFSG.Quasithin.Background.SmithB42Families
 public import CFSG.Quasithin.Background.SmithB42L2Base
 public import CFSG.Quasithin.Background.SmithB51LnSub
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.FieldTheory.Finite.Basic
 
 public section
 
@@ -34,17 +37,6 @@ theorem GL_inv_mul (M : GL (Fin 5) (ZMod 2)) : ((M⁻¹ : GL (Fin 5) (ZMod 2)) :
 theorem ofGL5_inv (M : GL (Fin 5) (ZMod 2)) : (ofGL5 M)⁻¹ = ofGL5 M⁻¹ :=
   inv_eq_of_mul_eq_one_right (Subtype.ext (GL_mul_inv M))
 
-theorem add_self_mat (M : 𝕄) : M + M = 0 := by
-  ext i j
-  simp only [Matrix.add_apply, Matrix.zero_apply]
-  generalize M i j = a
-  revert a
-  decide
-
-theorem mul_self_zmod2 (a : ZMod 2) : a * a = a := by
-  revert a
-  decide
-
 theorem sum_sum_symm (f : Fin 5 → Fin 5 → ZMod 2) (hf : ∀ i j, f i j = f j i) :
     ∑ i, ∑ j, f i j = ∑ i, f i i := by
   simp only [Fin.sum_univ_five]
@@ -65,7 +57,7 @@ theorem dotProduct_mulVec_self {M : 𝕄} (hM : Mᵀ = M) (x : Fin 5 → ZMod 2)
   rw [sum_sum_symm _ hf]
   refine Finset.sum_congr rfl fun i _ => ?_
   calc x i * (M i i * x i) = M i i * (x i * x i) := by ring
-    _ = M i i * x i := by rw [mul_self_zmod2]
+    _ = M i i * x i := by rw [zmod2_mul_self]
 
 noncomputable abbrev E5 : G5 ≃* ↥(StatedSL 5 (ZMod 2)) :=
   specialLinearGroupEquivStatedSL 5 (ZMod 2)
@@ -196,7 +188,7 @@ variable {σ : G5 ≃* G5} {P : GL (Fin 5) (ZMod 2)}
 theorem IsTv.mul_self {b : G5} {v ψ : Fin 5 → ZMod 2} (h : IsTv b v ψ) : b * b = 1 := by
   apply Subtype.ext
   show (b : 𝕄) * (b : 𝕄) = 1
-  rw [h.1, tv_mul_tv, h.2.2.2, zero_smul, add_zero, add_assoc, add_self_mat, add_zero]
+  rw [h.1, tv_mul_tv, h.2.2.2, zero_smul, add_zero, add_assoc, mat5_add_self, add_zero]
 
 theorem tv_fixed
     (hσ : ∀ x : G5, ((σ x : G5) : 𝕄) =
@@ -290,7 +282,7 @@ theorem card_le_32_of_fixed
     {E : Subgroup G5} (hc : ∀ a ∈ E, ∀ b ∈ E, a * b = b * a) (h2 : ∀ a ∈ E, a * a = 1)
     (hfix : ∀ b ∈ E, σ b = b) : Nat.card E ≤ 32 := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have hp : IsPGroup 2 E := CFSG.QuasithinUnique.B42A57.isPGroup_two_of_sq E h2
+  have hp : IsPGroup 2 E := isPGroup_two_of_forall_sq E h2
   obtain ⟨k, hk⟩ := hp.exists_card_eq
   have h64 := card_le_of_elemAbelian hc h2
   rw [hk] at h64 ⊢
@@ -435,7 +427,7 @@ theorem exists_conj_mul_inv (hPs : (P : 𝕄)ᵀ = P)
   obtain ⟨ψ, hψ0, hψq, hdψ, hvψ⟩ := exists_orth_ne (fun i => p i i) v (q *ᵥ v)
   have hψv : ψ ⬝ᵥ v = 0 := by rw [dotProduct_comm]; exact hvψ
   have hγ2 : (1 + vecMulVec v ψ) * (1 + vecMulVec v ψ) = 1 := by
-    rw [tv_mul_tv, hψv, zero_smul, add_zero, add_assoc, add_self_mat, add_zero]
+    rw [tv_mul_tv, hψv, zero_smul, add_zero, add_assoc, mat5_add_self, add_zero]
   set γ : G5 := ofMatInv (1 + vecMulVec v ψ) (1 + vecMulVec v ψ) hγ2 with hγdef
   have hγ : (γ : 𝕄) = 1 + vecMulVec v ψ := rfl
   have hγγ : γ * γ = 1 := Subtype.ext hγ2
@@ -466,7 +458,7 @@ theorem exists_conj_mul_inv (hPs : (P : 𝕄)ᵀ = P)
         exact add_left_cancel h5
       calc vecMulVec (p *ᵥ ψ) (v ᵥ* q) =
           vecMulVec (p *ᵥ ψ) (v ᵥ* q) + (vecMulVec v ψ + vecMulVec v ψ) := by
-            rw [add_self_mat, add_zero]
+            rw [mat5_add_self, add_zero]
         _ = vecMulVec v ψ := by rw [← add_assoc, h4, zero_add]
     have hpψ0 : p *ᵥ ψ ≠ 0 := fun h0 => hψ0 (by
       have := congrArg (q *ᵥ ·) h0
@@ -488,7 +480,7 @@ theorem exists_conj_mul_inv (hPs : (P : 𝕄)ᵀ = P)
     have hBB : B * B = 0 := by rw [vecMulVec_mul_vecMulVec, hψv, zero_smul, vecMulVec_zero]
     calc (1 + A + B) * (1 + A + B) = 1 + (A + A) + (B + B) + A * A + A * B + B * A + B * B := by
           noncomm_ring
-      _ = 1 := by rw [add_self_mat, add_self_mat, hAA, hAB, hBA, hBB]; simp
+      _ = 1 := by rw [mat5_add_self, mat5_add_self, hAA, hAB, hBA, hBB]; simp
 
 end Graph
 

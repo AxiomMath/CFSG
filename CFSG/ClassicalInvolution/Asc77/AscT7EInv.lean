@@ -63,8 +63,8 @@ theorem involution_cases {K K' : Subgroup G} {z : G} (hs : Hyp23Setting p f Ω K
   have hc1 : ρ * ρ' = ρ' * ρ := hc ρ hρ ρ' hρ'
   have hbK : b ∈ K := hRK hb
   have hb'K : b' ∈ K' := hR'K' hb'
-  have hbb : b * b = z := T7A.sq_eq_of_orderOf_four hz hbK ob
-  have hb'b' : b' * b' = z := T7A.sq_eq_of_orderOf_four hz' hb'K ob'
+  have hbb : b * b = z := Uniform.U4.mul_self_eq_of_orderOf_four hz hbK ob
+  have hb'b' : b' * b' = z := Uniform.U4.mul_self_eq_of_orderOf_four hz' hb'K ob'
   have hz2 : z * z = 1 := hz.sq
   have hzc : ∀ x ∈ K, z * x = x * z := fun x hx => hz.commute_of_mem hx
   have hzc' : ∀ x ∈ K', z * x = x * z := fun x hx => hz'.commute_of_mem hx
@@ -182,7 +182,7 @@ theorem c24_2_proved : C24_2 p f := by
   rcases T7E.involution_cases hs hRsyl hR'syl hd.hR.2.2 hd.hR'.2.2 hbR hb'R' ob ob' huK
     (hd.hWS huW) hu2 hu1 huz (hWab u huW b hbKW.2) (hWab u huW b' hb'KW.2) with h | h
   · exact T7D.c24_2_of_frame hs hd hbKW hb'KW ob ob' h
-  · have hbb : b * b = z := T7A.sq_eq_of_orderOf_four hz hbKW.1 ob
+  · have hbb : b * b = z := Uniform.U4.mul_self_eq_of_orderOf_four hz hbKW.1 ob
     have hbinv : b⁻¹ = z * b :=
       (eq_inv_of_mul_eq_one_left (by rw [mul_assoc, hbb, hz.sq])).symm
     refine T7D.c24_2_of_frame hs hd (b := b⁻¹) ⟨K.inv_mem hbKW.1, W.inv_mem hbKW.2⟩ hb'KW

@@ -1,6 +1,9 @@
 module
 
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Fin76b.Lemma611C
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
 
 public section
 
@@ -32,10 +35,10 @@ theorem W1_inf_W2 {α : G} (hα : AlphaSpec S z t α) {q : G}
   have hcomm : ∀ e ∈ E, q * e = e * q := by
     intro e he
     apply cmt_eq_one_iff.1
-    rcases mem_zpowers_sq_eq_one hα.sq (h1.2 e he) with h3 | h3
+    rcases RankThree.GF2n.Smith81.LinCount.mem_zpowers_cases hα.sq (h1.2 e he) with h3 | h3
     · exact h3
     · exfalso
-      rcases mem_zpowers_sq_eq_one (h.zinv_alpha_t hα).sq (h2.2 e he) with h4 | h4
+      rcases RankThree.GF2n.Smith81.LinCount.mem_zpowers_cases (h.zinv_alpha_t hα).sq (h2.2 e he) with h4 | h4
       · rw [h3] at h4
         exact hα.ne_one h4
       · rw [h3] at h4
@@ -127,7 +130,7 @@ theorem conj_z_W1 {α : G} (hα : AlphaSpec S z t α) {w : G} (hw : w ∈ Wsub h
     z * w * z⁻¹ ∈ Wsub h hα (zpowers (α * t)) := by
   refine ⟨h.z_norm_Qs hα hw.1, fun e he => ?_⟩
   rw [h.chi_conj_z he]
-  rcases mem_zpowers_sq_eq_one hα.sq (hw.2 e he) with h1 | h1
+  rcases RankThree.GF2n.Smith81.LinCount.mem_zpowers_cases hα.sq (hw.2 e he) with h1 | h1
   · rw [h1]; simp
   · rw [h1, h.z_conj_alpha hα]; exact mem_zpowers _
 
@@ -135,7 +138,7 @@ theorem conj_z_W2 {α : G} (hα : AlphaSpec S z t α) {w : G}
     (hw : w ∈ Wsub h hα (zpowers (α * t))) : z * w * z⁻¹ ∈ Wsub h hα (zpowers α) := by
   refine ⟨h.z_norm_Qs hα hw.1, fun e he => ?_⟩
   rw [h.chi_conj_z he]
-  rcases mem_zpowers_sq_eq_one (h.zinv_alpha_t hα).sq (hw.2 e he) with h1 | h1
+  rcases RankThree.GF2n.Smith81.LinCount.mem_zpowers_cases (h.zinv_alpha_t hα).sq (hw.2 e he) with h1 | h1
   · rw [h1]; simp
   · rw [h1]
     have : z * (α * t) * z⁻¹ = α := by

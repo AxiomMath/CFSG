@@ -5,6 +5,7 @@ public import CFSG.Quasithin.Vol2.Ch9Sec1Adapt
 public import CFSG.Quasithin.Vol2.Ch9Sec2J
 public import CFSG.Quasithin.Background.E6Twelve
 public import CFSG.Quasithin.Vol2.Ch3Sec2Wreath
+import CFSG.Mathlib.GroupTheory.Index
 
 public section
 
@@ -14,10 +15,6 @@ open CFSG.Open CFSG.Quasithin CFSG.QuasithinUnique CFSG.LieType.BorelTits CFSG.Q
 open CFSG.Quasithin.H CFSG.Assembly.LowTwoRank
 
 variable {G : Type} [Group G] [Finite G] {T L I : Subgroup G} {n : ℕ}
-
-theorem isElemAbelian2_zpowers {W : Type*} [CommGroup W] {t : MulAut W} (ht : t ^ 2 = 1) :
-    IsElemAbelian2 (Subgroup.zpowers t) :=
-  CFSG.Quasithin.StabLat.isElemAbelian2_zpowers ht
 
 namespace Setup
 
@@ -107,7 +104,7 @@ theorem inf_centralizer_le_of_index_two {U : Subgroup G} (hUV : U ≤ fsuV T I)
     unfold mQuot
     have h1 : (fsuV T I ⊓ Subgroup.centralizer (Subgroup.zpowers m : Set G)).relIndex
         (fsuV T I) ≤ U.relIndex (fsuV T I) :=
-      Subgroup.relIndex_le_of_le_left hZU (D15Proof.relIndex_ne_zero _ _)
+      Subgroup.relIndex_le_of_le_left hZU (relIndex_ne_zero_of_finite' _ _)
     rw [relIndex_eq_two_pow hV2, relIndex_eq_two_pow hV2] at h1
     unfold mQuot at h1
     exact (Nat.pow_le_pow_iff_right (by norm_num)).mp h1
@@ -130,7 +127,7 @@ theorem le_mParam (hH11 : Ch9InH11Plus) : n ≤ mParam (autI S.hV (fsuM T L)) :=
       rw [h, orderOf_one] at ht2
       exact absurd ht2 (by norm_num)
     have h := (S.h11 hH11 (Subgroup.zpowers_le.mpr htM) ((Subgroup.zpowers_ne_bot).mpr ht1)
-      (isElemAbelian2_zpowers htt)).1
+      (StabLat.isElemAbelian2_zpowers htt)).1
     have hrk : rk ↥(Subgroup.zpowers t) = 1 := by
       unfold rk
       rw [Nat.card_zpowers, ht2]
@@ -172,7 +169,7 @@ theorem two_le_rParam (h37 : A37ForSQTK) (h38 : A38ForSQTK) (h39 : A39ForSQTK)
     intro k w
     rw [← hψ k, MulAut.congr_apply, MulEquiv.trans_apply, MulEquiv.trans_apply,
       MulEquiv.symm_apply_apply]
-    exact congrArg e (Subtype.ext (coe_conjAct_apply _ _ _))
+    exact congrArg e (Subtype.ext (conjAct_coe15129 _ _ _))
   set UK : Subgroup (Om4.VM K) := (U.subgroupOf (fsuV T I)).map e.toMonoidHom with hUKdef
   have hUK : UK.index = 2 :=
     (Subgroup.index_map_equiv (H := U.subgroupOf (fsuV T I)) e).trans hidx
@@ -180,7 +177,7 @@ theorem two_le_rParam (h37 : A37ForSQTK) (h38 : A38ForSQTK) (h39 : A39ForSQTK)
   obtain ⟨x, hx⟩ := hψs γ
   set U' := CFSG.conjugate U (x : G)⁻¹ with hU'def
   have hmem' : ∀ y : G, y ∈ U' ↔ (x : G)⁻¹ * y * x ∈ U := fun y => by
-    rw [hU'def, Vol2.Ch10.SecA.mem_conjugate_iff, inv_inv]
+    rw [hU'def, ASVolI.ChIJK.burnsideI2BN_mem_conjugate, inv_inv]
   have hxV : (x : G) ∈ Subgroup.normalizer (fsuV T I : Set G) := S.L0_le_normalizer_V x.2
   have hU'V : U' ≤ fsuV T I := fun y hy => by
     have h2 := (Subgroup.mem_normalizer_iff.mp hxV _).mp (hUV ((hmem' y).mp hy))
@@ -197,7 +194,7 @@ theorem two_le_rParam (h37 : A37ForSQTK) (h38 : A38ForSQTK) (h39 : A39ForSQTK)
     rw [Subgroup.mem_map_equiv, hmem', ← h2, MulEquiv.symm_apply_apply, hUKdef,
       Subgroup.mem_map_equiv, MulEquiv.symm_apply_apply, Subgroup.mem_subgroupOf]
   have hU'1 : mQuot (fsuV T I) U' = 1 := by
-    have hc : Nat.card ↥U' = Nat.card ↥U := Wr326.card_conjugate U _
+    have hc : Nat.card ↥U' = Nat.card ↥U := GH74.GLS.Stage1.Thm3.Sec8.conjugate_card U _
     have e1 := Subgroup.relIndex_mul_card U (fsuV T I)
     have e2 := Subgroup.relIndex_mul_card U' (fsuV T I)
     rw [inf_of_le_left hUV] at e1
@@ -280,10 +277,10 @@ theorem two_le_rParam (h37 : A37ForSQTK) (h38 : A38ForSQTK) (h39 : A39ForSQTK)
     intro h0
     apply fsuV_inf_omegaOneCenter_ne_bot S.hyp.fsu S.hV S.hN
     rw [eq_bot_iff, ← h0]
-    exact inf_le_inf_left _ fun z hz => ((A4.omegaOneCenterOf_le_centerOf T hz).2)
+    exact inf_le_inf_left _ fun z hz => ((RankThree.PartTwo.Sec15.SimsBaumann.sbred_omegaOneCenterOf_le T hz).2)
   have hU'0 : U' ≠ ⊥ := fun h0 => hZne (by rw [h0, inf_bot_eq])
   have hΓ : U' ∈ E6.gammaE64 (fsuV T I) (fsuM T L) :=
-    ⟨hU'V, hU'0, hCU', (E6.twoPrimeResidual_le_self' _).trans
+    ⟨hU'V, hU'0, hCU', (E6.E68Proof.twoPrimeResidual_le_self _).trans
       (le_inf inf_le_left (S.inf_centralizer_le_of_index_two hU'V hU'1))⟩
   exact hE610 G T (fsuM T L) (fsuV T I) U' (S.hypE61 h37 h38 h39 h3228) hΓ hU'1 (Or.inl hZne) hΩ
 

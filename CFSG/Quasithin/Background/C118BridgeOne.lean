@@ -2,6 +2,11 @@ module
 
 public import CFSG.Quasithin.Background.C118Main
 public import CFSG.Quasithin.Background.C118BridgeAlg
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.LocalAnalysis.QuasithinUnique.Defs
+import CFSG.Shared.Open.LocalVocabulary
 
 public section
 
@@ -54,55 +59,8 @@ theorem H_le_normalizer_fstarPre (H V : Subgroup Ω) (hV : H ≤ Subgroup.normal
 theorem H_le_normalizer_clK (B H : Subgroup Ω) : H ≤ Subgroup.normalizer (clK B H : Set Ω) :=
   H_le_normalizer_fstarPre H _ (H_le_normalizer_clV B H)
 
-theorem le_normalizer_commutator' {V K H : Subgroup Ω} (hV : H ≤ Subgroup.normalizer (V : Set Ω))
-    (hK : H ≤ Subgroup.normalizer (K : Set Ω)) :
-    H ≤ Subgroup.normalizer ((⁅V, K⁆ : Subgroup Ω) : Set Ω) := by
-  have key : ∀ x ∈ H, ∀ y ∈ (⁅V, K⁆ : Subgroup Ω), x * y * x⁻¹ ∈ (⁅V, K⁆ : Subgroup Ω) := by
-    intro x hx y hy
-    induction hy using Subgroup.closure_induction with
-    | mem y hy =>
-      obtain ⟨q, hq, k, hk', rfl⟩ := hy
-      have h1 : x * q * x⁻¹ ∈ V := (Subgroup.mem_normalizer_iff.mp (hV hx) q).mp hq
-      have h2 : x * k * x⁻¹ ∈ K := (Subgroup.mem_normalizer_iff.mp (hK hx) k).mp hk'
-      have := Subgroup.commutator_mem_commutator h1 h2
-      convert this using 1
-      simp only [commutatorElement_def]
-      group
-    | one => simp
-    | mul y z _ _ ihy ihz =>
-      have := mul_mem ihy ihz
-      simpa [mul_assoc] using this
-    | inv y _ ih =>
-      have := inv_mem ih
-      simpa [mul_assoc] using this
-  intro x hx
-  rw [Subgroup.mem_normalizer_iff]
-  intro y
-  exact ⟨key x hx y, fun hy => by simpa [mul_assoc] using key x⁻¹ (H.inv_mem hx) _ hy⟩
-
-theorem le_normalizer_inf_centralizer_c118 {W K H : Subgroup Ω}
-    (hW : H ≤ Subgroup.normalizer (W : Set Ω)) (hK : H ≤ Subgroup.normalizer (K : Set Ω)) :
-    H ≤ Subgroup.normalizer ((W ⊓ Subgroup.centralizer (K : Set Ω) : Subgroup Ω) : Set Ω) := by
-  have key : ∀ x ∈ H, ∀ y ∈ W ⊓ Subgroup.centralizer (K : Set Ω),
-      x * y * x⁻¹ ∈ W ⊓ Subgroup.centralizer (K : Set Ω) := by
-    intro x hx y hy
-    refine ⟨(Subgroup.mem_normalizer_iff.mp (hW hx) y).mp hy.1, ?_⟩
-    show x * y * x⁻¹ ∈ Subgroup.centralizer (K : Set Ω)
-    rw [Subgroup.mem_centralizer_iff]
-    intro k hk
-    have hk' : x⁻¹ * k * x ∈ K := by
-      simpa using (Subgroup.mem_normalizer_iff.mp (hK (H.inv_mem hx)) k).mp hk
-    have hc := Subgroup.mem_centralizer_iff.mp hy.2 _ hk'
-    calc k * (x * y * x⁻¹) = x * ((x⁻¹ * k * x) * y) * x⁻¹ := by group
-      _ = x * (y * (x⁻¹ * k * x)) * x⁻¹ := by rw [hc]
-      _ = x * y * x⁻¹ * k := by group
-  intro x hx
-  rw [Subgroup.mem_normalizer_iff]
-  intro y
-  exact ⟨key x hx y, fun hy => by simpa [mul_assoc] using key x⁻¹ (H.inv_mem hx) _ hy⟩
-
 theorem H_le_normalizer_clW1 (B H : Subgroup Ω) : H ≤ Subgroup.normalizer (clW1 B H : Set Ω) :=
-  le_normalizer_commutator' (H_le_normalizer_clV B H) (H_le_normalizer_clK B H)
+  H13.A5.le_normalizer_commutator (H_le_normalizer_clV B H) (H_le_normalizer_clK B H)
 
 theorem H_le_normalizer_clW0 (B H : Subgroup Ω) : H ≤ Subgroup.normalizer (clW0 B H : Set Ω) :=
   le_normalizer_inf_centralizer_c118 (H_le_normalizer_clW1 B H) (H_le_normalizer_clK B H)
@@ -284,7 +242,7 @@ theorem exists_B_ne_one (hMP : MinParabolic H B M) (hρ : IsRhoFor d ρ) :
     ∃ b : ↥H, (b : Ω) ∈ B ∧ ρ b ≠ 1 := by
   by_contra hall
   push Not at hall
-  have hNn := le_normalizer_map_subtype H ρ.ker
+  have hNn := uc22s218_le_normalizer_map_subtype H ρ.ker
   have hBN : B ≤ ρ.ker.map H.subtype := fun b hb =>
     ⟨⟨b, hMP.isSylow.1 hb⟩, hall _ hb, rfl⟩
   have hNH' : ρ.ker.map H.subtype = H := normal_sylow_eq hMP hBN (ker_map_le ρ) hNn
@@ -338,7 +296,7 @@ theorem rho_surjective (hMP : MinParabolic H B M) (hρ : IsRhoFor d ρ) : Functi
 
 theorem ker_map_le_kerIn (hMP : MinParabolic H B M) (hρ : IsRhoFor d ρ) :
     ρ.ker.map H.subtype ≤ kerIn M H := by
-  have hNn := le_normalizer_map_subtype H ρ.ker
+  have hNn := uc22s218_le_normalizer_map_subtype H ρ.ker
   rcases hMP.le_kerIn_or_twoResidual_le (ker_map_le ρ) hNn with h | h
   · exact h
   · exfalso
@@ -366,7 +324,7 @@ theorem NatOneData.clW0_eq_bot (d : NatOneData B H) (hVe : CFSG.Open.IsElemAbeli
   obtain ⟨t, ht3, hrange, a, ha⟩ := d.exists_t
   have hVn := H_le_normalizer_clV B H
   have hKH := clK_le B H
-  obtain ⟨hcomm, hsq⟩ := isElemAbelian_iff.mp hVe
+  obtain ⟨hcomm, hsq⟩ := B6.isElemAbelian_iff.mp hVe
   have hinv : ∀ x ∈ clV B H, x⁻¹ = x := fun x hx =>
     inv_eq_of_mul_eq_one_right (by simpa [pow_two] using hsq x hx)
   set T : Ω → Ω := fun v => (a : Ω) * v * (a : Ω)⁻¹ with hT
@@ -519,7 +477,7 @@ theorem isSeed_of_rho {n : ℕ} (hn : 1 ≤ n) (hB : IsSylowTwoOf B H) (hchar : 
     toSylow2_coe hB, ?_⟩
   have hQ : ∀ x : ↥H, (x : Ω) ∈ pCoreOf 2 H ↔ x ∈ CFSG.pCore 2 ↥H := by
     intro x
-    rw [pCoreOf_eq]
+    rw [H13.A7.pCoreOf_eq_map_cfsgPCore]
     constructor
     · rintro ⟨y, hy, hyx⟩
       have : y = x := Subtype.ext hyx
@@ -582,7 +540,7 @@ theorem isSeed_of_rho {n : ℕ} (hn : 1 ≤ n) (hB : IsSylowTwoOf B H) (hchar : 
       have h1 : thompsonJ (B.subgroupOf H) ≤ CFSG.pCore 2 ↥H := by rw [← hcoe]; exact hJ
       have h2 := Subgroup.map_mono (f := H.subtype) h1
       rw [← thompsonJ_map_of_injective' H.subtype_injective,
-        Subgroup.map_subgroupOf_eq_of_le hB.1, ← pCoreOf_eq] at h2
+        Subgroup.map_subgroupOf_eq_of_le hB.1, ← H13.A7.pCoreOf_eq_map_cfsgPCore] at h2
       exact h2
     have hred : IsTwoReducedIn H (clV B H) :=
       isTwoReducedIn_conjClosure_of_sylowIn hB.1 hB.2.1 hB.2.2 hchar le_rfl
@@ -601,13 +559,13 @@ theorem isSeed_of_rho {n : ℕ} (hn : 1 ≤ n) (hB : IsSylowTwoOf B H) (hchar : 
       exact this.symm
     have h1 : ⁅clV B H, thompsonJ B⁆ = ⊥ := by
       rw [Subgroup.commutator_comm, Subgroup.commutator_eq_bot_iff_le_centralizer]
-      exact hJ'.trans (MinParabolic.pCoreOf_le_centralizer hred)
+      exact hJ'.trans (A4.pCoreOf_le_centralizer_of_isTwoReducedIn hred)
     have h3 := ((MinParabolic.tfae_thompsonJ hMP hred hHV).out 1 3).mp h1
     have hBQ : B ≤ pCoreOf 2 H := by
       calc B = baum B := hbaum.symm
         _ = baum (pCoreOf 2 H) := h3
         _ ≤ pCoreOf 2 H := C1GN.baum_le _
-    have hQB := pCoreOf_two_le_of_isSylowTwoOf hB
+    have hQB := pCoreOf_le_of_isSylowTwoOf hB
     have hBeq : B = pCoreOf 2 H := le_antisymm hBQ hQB
     exact hMP.not_normal (hBeq ▸ CFSG.LieType.BorelTits.le_normalizer_pCoreOf 2 H)
 

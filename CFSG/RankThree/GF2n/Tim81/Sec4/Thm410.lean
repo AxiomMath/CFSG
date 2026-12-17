@@ -3,8 +3,9 @@ module
 public import CFSG.RankThree.GF2n.Tim81.Sec4.Subpairs
 public import CFSG.RankThree.GF2n.Tim81.Sec4.KIInspRankThree
 public import CFSG.RankThree.GF2n.Tim81.Sec4.KIInspPSL
-public import CFSG.RankThree.GF2n.Tim81.Sec4.Gaps.Cert
 public import CFSG.RankThree.GF2n.Tim81.Sec4.ListBridges
+import Certificates.Kernel.GapsK.Glue
+public import CFSG.RankThree.GF2n.Tim81.Sec4.Gaps.Defs
 
 public section
 
@@ -35,7 +36,7 @@ private theorem isL2OrSzGroup_or_subpairWitness (hG : GapsStatement)
     by_cases h41 : (m, s) = (4, 1)
     · obtain ⟨rfl, rfl⟩ := h41
       exact Or.inr (hG L (Or.inl ⟨8, by norm_num, by norm_num,
-        nonempty_mulEquiv_alternating_eight_of_psl4_model hPSL⟩))
+        Quasithin.He4.nonempty_mulEquiv_alt8 hPSL⟩))
     · exact absurd hgen (kiInsp_PSL hPSL hm4 h41 T hT hwc hwti g)
   · exact absurd hgen (kiInsp_PSU3 hPSU T hT g)
   · exact Or.inl (IsL2OrSzGroup.of_sz_lieModel hSz)
@@ -213,7 +214,7 @@ theorem RootHyp.isL2OrSz_of_inputs
   obtain ⟨y, hy, -, -, hHy⟩ := h.exists_mem_conj_eq_of_eq_sup hPH hH
   obtain ⟨hT_el, hTI, hnotNormal, h4T⟩ := isL2OrSz_T_facts h hPH hVH hH hnM
   obtain ⟨hTgen, hgen, hwcT⟩ := isL2OrSz_T_gen_facts h hPH hy hHy
-  exact isL2OrSz_quotient_step Gaps.gapsStatement hA h79 hA5 hCT h hPH hVH hH hnM hy
+  exact isL2OrSz_quotient_step CertificateChecks.KernelGapsK.gapsStatementK hA h79 hA5 hCT h hPH hVH hH hnM hy
     hT_el hTI hnotNormal h4T hTgen hgen hwcT
 
 theorem sec41Statement_of_inputs

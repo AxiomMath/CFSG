@@ -9,6 +9,7 @@ public import CFSG.LocalAnalysis.AGLEmbeddingD2.Ambient
 public import CFSG.LocalAnalysis.ComponentClassification.ClassicalModelStatedBridge
 public import CFSG.LocalAnalysis.RankTwoShapes.UnitaryFour.Bridge
 public import CFSG.Quasithin.Vol2.Ch10SecKGA318
+import CFSG.Mathlib.GroupTheory.Perm.Cycle.Factors
 
 public section
 
@@ -103,14 +104,6 @@ theorem sign_eq_one_of_pow_prime {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) {g : P
   · rw [h, (hp.odd_of_ne_two hp2).neg_one_pow] at h1
     exact absurd h1 (by decide)
 
-theorem orderOf_cycleOf_eq {p : ℕ} (hp : p.Prime) {σ : Perm α} (hσ : σ ^ p = 1) {y : α}
-    (hy : σ y ≠ y) : orderOf (σ.cycleOf y) = p := by
-  have h1 : orderOf (σ.cycleOf y) ∣ p :=
-    (orderOf_cycleOf_dvd_orderOf σ y).trans (orderOf_dvd_of_pow_eq_one hσ)
-  rcases (Nat.dvd_prime hp).1 h1 with h | h
-  · exact absurd (orderOf_eq_one_iff.1 h) (isCycle_cycleOf σ hy).ne_one
-  · exact h
-
 theorem apply_eq_self_of_comm_cycleOf {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) {σ τ : Perm α}
     (hσ : σ ^ p = 1) (hτσ : τ * σ = σ * τ) {e : ℕ} (hτ : τ ^ 2 ^ e = 1) {y : α} (hy : σ y ≠ y)
     (hc : ∃ e' : ℕ, ⁅τ, σ.cycleOf y⁆ ^ 2 ^ e' = 1) : τ y = y := by
@@ -172,16 +165,16 @@ theorem apply_eq_self_of_ncard_lt {p : ℕ} (hp : p.Prime) {g : Perm α} (hg : g
     (hS : ∀ j ∈ S, g j ∈ S) (hcard : S.ncard < p) {j : α} (hj : j ∈ S) : g j = j := by
   by_contra hgj
   have hcyc : (g.cycleOf j).IsCycle := isCycle_cycleOf g hgj
-  have hsupp : ((g.cycleOf j).support : Set α) ⊆ S := by
+  have hsupp : ((g.cycleOf j).supportFinset : Set α) ⊆ S := by
     intro z hz
-    rw [Finset.mem_coe, mem_support_cycleOf_iff] at hz
+    rw [Finset.mem_coe, mem_supportFinset_cycleOf_iff] at hz
     obtain ⟨k, -, hk⟩ := hz.1.exists_pow_eq'
     rw [← hk]
     clear hk
     induction k with
     | zero => simpa using hj
     | succ k ih => rw [pow_succ', Perm.mul_apply]; exact hS _ ih
-  have h1 : (g.cycleOf j).support.card ≤ S.ncard := by
+  have h1 : (g.cycleOf j).supportFinset.card ≤ S.ncard := by
     rw [← Set.ncard_coe_finset]
     exact Set.ncard_le_ncard hsupp (Set.toFinite S)
   rw [← hcyc.orderOf, orderOf_cycleOf_eq hp hg hgj] at h1

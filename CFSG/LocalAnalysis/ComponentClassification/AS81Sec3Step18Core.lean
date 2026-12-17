@@ -2,6 +2,9 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.AS81Sec3Step17
 public import CFSG.LocalAnalysis.ComponentClassification.AS81Sec3Step34
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Shared.LocalAnalysis.ComponentClassification.AS76bInputs
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -65,7 +68,7 @@ theorem exists_centralizer_inf_A (hS : Sec3Setting G A A₁ R g E F x) :
   ·
     rw [hCeq]
     rintro _ ⟨c, hc, rfl⟩
-    refine AS76b.mem_normalizer_of_map_conj_le ?_
+    refine mem_normalizer_of_map_le ?_
     rintro _ ⟨_, ⟨d, hd, rfl⟩, rfl⟩
     have hcN : (c : ModGL .G2 Kf) ∈ normalizer (g2ShortParabolicRadical Kf : Set (ModGL .G2 Kf)) :=
       G2.g2Para_le_normalizer ((sup_le (le_sup_left.trans le_sup_left) le_sup_right :
@@ -111,7 +114,7 @@ theorem oddCoreIn_centralizer_le_of_mem (h17 : Step17G24Odd) (hS : Sec3Setting G
   have hCW : C ≤ normalizer (W : Set G) := hCz.trans (AS76b.le_normalizer_oddCoreIn _)
   have hCY : C ≤ normalizer ((W ⊔ O : Subgroup G) : Set G) := by
     intro c hc
-    refine AS76b.mem_normalizer_of_map_conj_le ?_
+    refine mem_normalizer_of_map_le ?_
     rw [Subgroup.map_sup]
     refine sup_le_sup ?_ ?_
     · rintro _ ⟨w, hw, rfl⟩
@@ -143,7 +146,7 @@ theorem oddCoreIn_centralizer_le_of_mem (h17 : Step17G24Odd) (hS : Sec3Setting G
     obtain ⟨c, hc, k, hk, rfl⟩ := hwX
     have hcT : c ∈ T₃ := by
       refine ⟨?_, hc.2⟩
-      have := mul_mem (mem_sup_left hw : c * k ∈ W ⊔ O) (inv_mem (mem_sup_right hk : k ∈ W ⊔ O))
+      have := mul_mem (Subgroup.mem_sup_left hw : c * k ∈ W ⊔ O) (inv_mem (Subgroup.mem_sup_right hk : k ∈ W ⊔ O))
       rwa [mul_inv_cancel_right] at this
     rw [hbot, mem_bot] at hcT
     rw [hcT, one_mul]
@@ -171,7 +174,7 @@ theorem oddCoreIn_centralizer_le_of_mem (h17 : Step17G24Odd) (hS : Sec3Setting G
     mem_centralizer_singleton_iff.mp (hEx he.1)⟩
   have hxT : x ∈ T₃ := by
     have hxN : zpowers x ≤ normalizer (T₃ : Set G) := zpowers_le.mpr (hCT hxC)
-    have h := card_sup_mul_card_inf hxN
+    have h := card_sup_mul_card_inf_ch62 hxN
     have hx3 : Nat.card (zpowers x) = 3 := by rw [Nat.card_zpowers, hS.order_x]
     rw [hT₃3, hx3] at h
     have h9 : Nat.card (T₃ ⊔ zpowers x : Subgroup G) ∣ 9 := ⟨_, h.symm⟩
@@ -183,7 +186,7 @@ theorem oddCoreIn_centralizer_le_of_mem (h17 : Step17G24Odd) (hS : Sec3Setting G
     have heq : T₃ ⊔ zpowers x = T₃ := (eq_of_le_of_card_ge le_sup_left (by
       rw [hT₃3]; exact Nat.le_of_dvd (by norm_num) h3)).symm
     rw [← heq]
-    exact mem_sup_right (mem_zpowers x)
+    exact Subgroup.mem_sup_right (mem_zpowers x)
   have hDT : D ⊓ T₃ = ⊥ :=
     disjoint_iff.mp (Subgroup.disjoint_of_coprime_natCard (by rw [hDcard, hT₃3]; norm_num))
   have hcomm : ∀ d ∈ D, ∀ t ∈ T₃, d * t = t * d := by
@@ -294,7 +297,7 @@ theorem rankTwoHyp_normalizer_of_sec3Suz (h17 : Step17G24Odd) {Zs P T Q B₀ : S
   set X := AS76b.oddCoreIn K with hXdef
   have hzA₁ := hSz.mem_A₁_of_forall_not_mem hzE hz
   have hWX : W ≤ X := Sec3.oddCoreIn_centralizer_le_of_mem h17 hS hzE (hS.le hzA₁)
-  have hXK : X ≤ K := AS76b.oddCoreIn_le K
+  have hXK : X ≤ K := Asc76X.oddCoreIn_le K
   have hACX : A ≤ centralizer (X : Set G) := le_centralizer_iff.mp hXK
   have hACW : A ≤ centralizer (W : Set G) := hACX.trans (centralizer_le hWX)
   have hCzW : centralizer ({z} : Set G) ≤ normalizer (W : Set G) :=
@@ -322,14 +325,14 @@ theorem rankTwoHyp_normalizer_of_sec3Suz (h17 : Step17G24Odd) {Zs P T Q B₀ : S
     have hpz : p ∈ centralizer ({z} : Set G) := mem_centralizer_singleton_iff.mpr
       (mem_centralizer_iff.mp (hSz.P_cent hpP) z ⟨hzE, hzA₁⟩).symm
     apply hpA
-    refine AS76b.mem_normalizer_of_map_conj_le ?_
+    refine mem_normalizer_of_map_le ?_
     rintro _ ⟨a, ha, rfl⟩
     have h1 := hn.conj_mem ⟨a, hAN ha⟩ (mem_subgroupOf.mpr ha) ⟨p, hCzW hpz⟩
     rw [mem_subgroupOf] at h1
     simpa using h1
   have hrank : 2 ≤ Open.pRank 2 (centralizer ((A.subgroupOf N : Subgroup ↥N) : Set ↥N)) := by
     refine CFSG.SectionRank.le_pRank one_lt_two (E := R.subgroupOf N) ?_
-      (isElemAbelian_subgroupOf hS.elemR N) ?_
+      (LocalAnalysis.UniquenessCase.PartTwo.Inputs1719.r1fo_isElemAbelian_subgroupOf hS.elemR N) ?_
     · intro w hw
       rw [mem_centralizer_iff]
       intro v hv

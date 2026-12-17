@@ -14,7 +14,6 @@ import CFSG.LocalAnalysis.RankThreeTheoremC.GL83Generic4_10Lemmas
 import CFSG.LocalAnalysis.RankThreeTheoremC.Generic49U3.PSU3.Sylow
 public import CFSG.Assembly.OrderReductions.InvertedSubgroup
 public import CFSG.Assembly.OrderReductions.OddInversion
-public import CFSG.Foundations
 public import CFSG.HardMathSupport.Solomon.LocalBalance.Balance
 public import CFSG.LieType.Chevalley.RootCommutatorData
 public import CFSG.LocalAnalysis.AGLEmbedding.CaseThreeFamilies
@@ -23,7 +22,6 @@ public import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.ONanSmallShape
 public import CFSG.LocalAnalysis.AGLEmbedding.ResidualTools
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.AltThreeRank
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.ScalarTorus
-public import CFSG.LocalAnalysis.AGLEmbeddingD2.Survivor
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.ThreeStrong
 public import CFSG.LocalAnalysis.ComponentClassification.BlockCentralSylowEquality
 public import CFSG.LocalAnalysis.ComponentClassification.BlockFourFactorSupport
@@ -46,12 +44,15 @@ public import CFSG.LocalAnalysis.RankThreeTheoremC.Generic41Spor.PointConfig
 public import CFSG.LocalAnalysis.SectionRank.Sporadic.TitsGen
 public import CFSG.Perm.ChainSpec
 public import CFSG.RankThree.PartOne.CTP.StrongPSylow
-public import Certificates.Certificate2265
 public import Certificates.Certificate2266
-public import Certificates.Certificate2267
-public import Certificates.Certificate2269
 public import Certificates.Certificate3951
 public import Certificates.Certificate8033
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+public import CFSG.Sporadic.Schreier.TitsGraphCheckInputs
+public import CFSG.Sporadic.Schreier.TitsPrimCheckInputs
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -87,7 +88,7 @@ theorem sz32_second_point_core {P : Sylow 5 G} {V Z T H : Subgroup G} {x e u : G
   have huo : orderOf u = 5 := orderOf_eq_prime hup hu1
   have hTc : ∀ a ∈ T, ∀ b ∈ zpowers u, a * b = b * a := fun a ha b hb =>
     hVc a (hTV ha) b (zpowers_le.2 huV hb)
-  obtain ⟨t, htT, b, hbu, hxtb⟩ := spw_mem_sup_of_commute hTc (hTu ▸ hZV hxZ)
+  obtain ⟨t, htT, b, hbu, hxtb⟩ := exists_mul_of_mem_sup_of_comm hTc (hTu ▸ hZV hxZ)
   have ht1 : t ≠ 1 := by
     intro h1
     apply huZ
@@ -175,14 +176,6 @@ theorem sz32_psi_lines_eq {J : Subgroup G} {Q : Type} [Group Q] (ψ : ↥J →* 
     zpowers (ψ ⟨a, ha⟩) = zpowers (ψ ⟨b, hb⟩) :=
   le_antisymm (zpowers_le.2 (sz32_psi_mem_zpowers ψ ha hb (h ▸ mem_zpowers a)))
     (zpowers_le.2 (sz32_psi_mem_zpowers ψ hb ha (h ▸ mem_zpowers b)))
-
-omit [Finite G] in
-theorem sz32_psi_conj {J : Subgroup G} {Q : Type} [Group Q] (ψ : ↥J →* Q) {h s : G} (hh : h ∈ J)
-    (hs : s ∈ J) :
-    ψ ⟨h * s * h⁻¹, J.mul_mem (J.mul_mem hh hs) (J.inv_mem hh)⟩ =
-      ψ ⟨h, hh⟩ * ψ ⟨s, hs⟩ * (ψ ⟨h, hh⟩)⁻¹ := by
-  rw [← map_inv, ← map_mul, ← map_mul]
-  rfl
 
 theorem sz32_lift_lines {p : ℕ} [Fact p.Prime] {P : Sylow p G} {M : Subgroup G} {u : G}
     (hgen : IsGenericPoint p P M u) {J : Subgroup G}

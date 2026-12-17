@@ -8,8 +8,6 @@ namespace CFSG.ComponentClassification.HSFLit
 
 open CFSG Subgroup Equiv CFSG.ComponentClassification.UnbalancedLayer
 
-theorem z8_comm_aff8 : ∀ u : (ZMod 8)ˣ, ∀ b : ZMod 8, aff8 u b * z8 = z8 * aff8 u b := by decide
-
 theorem sq_of_comm_x8_y8 : ∀ u : (ZMod 8)ˣ, ∀ b : ZMod 8, aff8 u b * x8 = x8 * aff8 u b →
     aff8 u b * y8 = y8 * aff8 u b → aff8 u b * aff8 u b = 1 := by decide
 

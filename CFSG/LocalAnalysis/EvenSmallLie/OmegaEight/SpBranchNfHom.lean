@@ -221,7 +221,7 @@ theorem map_mul_gen (hN : N = 2 ^ D.q * 2 ^ D.K.n)
     have hconj : D.K.co (Φ.f (Φ.g (D.g l) * el Φ D.K v * (Φ.g (D.g l))⁻¹)) =
         xorBits D.K.n (D.cb l) v :=
       (eq_xorBits (F := fun u => D.K.co (Φ.f (Φ.g (D.g l) * el Φ D.K u * (Φ.g (D.g l))⁻¹)))
-        hadd hv).trans (xorBits_congr hcbF v)
+        hadd hv).trans (KC.Misc.Sp6.Snd.xorBits_congr_f hcbF v)
     have hael : el Φ D.K (D.nfA x) = Φ.g (D.g l) * el Φ D.K v * (Φ.g (D.g l))⁻¹ := by
       rw [hel]; group
     have hav : D.nfA x = xorBits D.K.n (D.cb l) v := by

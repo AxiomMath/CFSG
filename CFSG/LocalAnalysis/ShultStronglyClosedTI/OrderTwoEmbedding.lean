@@ -75,7 +75,7 @@ theorem order_two_hull_factorization (T : Sylow 2 G) (z : G)
       (fun hdvd => (Nat.not_even_iff_odd.mpr hodd) (even_iff_two_dvd.mpr hdvd))
   rw [involutionPointHull_eq_normalClosure_zpowers, hcard,
     Nat.factorization_mul (Nat.card_pos (α := oddCore L)).ne' (by decide),
-    Finsupp.add_apply, hzero,
+    add_apply, hzero,
     Nat.prime_two.factorization_self, zero_add]
 
 theorem involutions_isConj_of_two_part_one (hfactor : (Nat.card G).factorization 2 = 1)

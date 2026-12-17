@@ -261,7 +261,7 @@ theorem ggQTwoXInL_model_formed {G : Type} [Group G] (n : ℕ) (hn6 : 6 ≤ n)
       instFintype := inferInstance
       instDecEq := inferInstance
       coxeter := ggCoxeterMatrixD (m + 1)
-      cartan := CartanMatrix.D (m + 1)
+      cartan := (CartanMatrix.D (m + 1)).submatrix Fin.rev Fin.rev
       V := Fin (m + 1) → ZMod 3
       instAddCommGroup := inferInstance
       instModule := inferInstance

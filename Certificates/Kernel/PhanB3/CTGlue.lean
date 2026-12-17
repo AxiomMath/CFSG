@@ -28,7 +28,7 @@ abbrev CTGroup : Type := PG 14 ctWs
 
 theorem rel14 {w : List (Fin 14 × Bool)} (hw : w ∈ ctWs) :
     wordVal (fun i => (PresentedGroup.of i : CTGroup)) w = 1 := by
-  rw [wordVal_of]
+  rw [CFSG.KD.PhanD4Dce.wordVal_of]
   exact PresentedGroup.one_of_mem (List.mem_map_of_mem hw)
 
 theorem lo8_rels : ∀ r ∈ phanB3Rels, r.map (fun l => (lo8 l.1, l.2)) ∈ ctWs := by
@@ -55,13 +55,9 @@ theorem rd_mem : ∀ k : Fin 6,
       ctWs := by
   decide +kernel
 
-theorem wordVal_cons {n : ℕ} {G : Type*} [Group G] (g : Fin n → G) (l : Fin n × Bool)
-    (L : List (Fin n × Bool)) : wordVal g (l :: L) = letterVal g l * wordVal g L := by
-  simp only [wordVal, List.map_cons, List.prod_cons]
-
 theorem toCT_ctElt (k : Fin 6) : toCT (ctElt k) = PresentedGroup.of (hi6 k) := by
   have h := rel14 (rd_mem k)
-  rw [wordVal_cons] at h
+  rw [CFSG.KD.PhanD4Dce.wordVal_cons] at h
   change (PresentedGroup.of (hi6 k))⁻¹ * _ = 1 at h
   rw [ctElt, toCT_mk]
   exact (inv_mul_eq_one.1 h).symm
@@ -90,7 +86,7 @@ theorem gen_mem : ∀ i : Fin 8,
 theorem toCT_gen (i : Fin 8) :
     toCT ((wordVal ctElt (decodeWord 6 b3PhanInCtCodes[i.val]!))⁻¹ * PresentedGroup.of i) = 1 := by
   have h := rel14 (gen_mem i)
-  rw [wordVal_append, wordVal_cons] at h
+  rw [wordVal_append, CFSG.KD.PhanD4Dce.wordVal_cons] at h
   change _ * ((PresentedGroup.of (lo8 i))⁻¹ * 1) = 1 at h
   rw [mul_one] at h
   have e2 : toCT (PresentedGroup.of i) = PresentedGroup.of (lo8 i) := PresentedGroup.toGroup.of _
@@ -113,7 +109,7 @@ theorem ct_facts : ∃ χ : PhanB3Group →* (Equiv.Perm {c : ℕ // c < 1120})�
       (wordVal ctElt (decodeWord 6 b3PhanInCtCodes[i.val]!))⁻¹ * PresentedGroup.of i ∈ χ.ker := by
   obtain ⟨ψ, hψ⟩ := exists_ctAct
   refine ⟨ψ.comp toCT, fun w c => ?_, fun v hv => ?_, fun i => ?_⟩
-  · rw [MonoidHom.comp_apply, toCT_mk, wordVal_of]
+  · rw [MonoidHom.comp_apply, toCT_mk, CFSG.KD.PhanD4Dce.wordVal_of]
     exact Act.act_mk ψ hψ _ c
   · rw [MonoidHom.mem_ker, MonoidHom.comp_apply, toCT_ct_rel hv, map_one]
   · rw [MonoidHom.mem_ker, MonoidHom.comp_apply, toCT_gen i, map_one]

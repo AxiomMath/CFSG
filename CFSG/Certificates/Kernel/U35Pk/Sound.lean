@@ -2,6 +2,8 @@ module
 
 public import CFSG.Certificates.Kernel.U35Pk.Layout
 public import CFSG.Quasithin.Vol2.KGFactAutSylowU35Syl
+import CFSG.Init.Prelude
+import CFSG.Certificates.Kernel.BenesSound
 
 public section
 
@@ -13,9 +15,6 @@ open CFSG.Quasithin.H13.KGAutSyl.U35Syl (Rm Sm)
 set_option exponentiation.threshold 2100
 
 theorem strictN_eq (y : ℕ) (k : ℕ → ℕ) : U35Pk.strictN y k = k y := by
-  cases y <;> rfl
-
-theorem strictB_eq (y : ℕ) (k : ℕ → Bool) : U35Pk.strictB y k = k y := by
   cases y <;> rfl
 
 theorem LOW_eq : U35Pk.LOW = 2 ^ 2048 - 1 := by decide +kernel
@@ -166,7 +165,7 @@ theorem refK_succ_true {XA f Q : ℕ} (hi : U35Pk.inT Q = true) : U35Pk.refK XA 
 
 theorem refK_succ_false {XA f Q : ℕ} (hi : U35Pk.inT Q = false) :
     U35Pk.refK XA (f + 1) Q = U35Pk.refK XA f (U35Pk.mulAB XA Q) := by
-  rw [refK_succ, hi, strictB_eq]
+  rw [refK_succ, hi, U35Pk.strictB_eq]
 
 theorem refK_spec (X : Matrix (Fin 3) (Fin 3) F25) : ∀ (o : ℕ) (Q : Matrix (Fin 3) (Fin 3) F25),
     U35Pk.refK (encA X) o (encB Q) = true → ∀ k < o, U35Pk.inT (encB (X ^ k * Q)) = false
@@ -325,16 +324,6 @@ theorem re_add (x y : F25) : re (x + y) = (re x + re y) % 5 := by
 
 theorem re_one : re (1 : F25) = 1 := rfl
 
-theorem bAnd_tt {a b : Bool} (h : bAnd(a, b) = true) : a = true ∧ b = true := by
-  cases a
-  · exact absurd h Bool.false_ne_true
-  · exact ⟨rfl, h⟩
-
-theorem bIf_tt {c t e : Bool} (h : bIf(c, t, e) = true) : (c = true ∧ t = true) ∨ (c = false ∧ e = true) := by
-  cases c
-  · exact Or.inr ⟨rfl, h⟩
-  · exact Or.inl ⟨rfl, h⟩
-
 theorem all_at {f : ℕ → Bool} {n : ℕ} (h : U35Pk.allR f n 0 = true) {k : ℕ} (hk : k < n) : f k = true := by
   have := allR_spec f n 0 h k hk
   rwa [Nat.zero_add] at this
@@ -358,17 +347,17 @@ theorem InScT_inT {Q : Matrix (Fin 3) (Fin 3) F25} (hQ : InScT Q) : U35Pk.inT (e
     by rw [Matrix.smul_apply, b3, smul_zero], by rw [Matrix.smul_apply, b4, smul_zero]⟩]
   change U35Pk.anyL U35Pk.tinvL _ = true
   apply anyL_of_get _ _ (2 * i + e) (by rw [lens.2.2.1]; exact hk)
-  simp only [strictB_eq]
+  simp only [U35Pk.strictB_eq]
   rw [← (tinv_eq _ hk).1, mulAB_enc]
   refine (isScal_enc _).2 ⟨c, ?_⟩
   rw [Matrix.mul_smul, (tinv_eq _ hk).2]
 
 theorem inT_InScT {Q : Matrix (Fin 3) (Fin 3) F25} (h : U35Pk.inT (encB Q) = true) : InScT Q := by
   unfold U35Pk.inT at h
-  obtain ⟨-, h'⟩ := bAnd_tt h
+  obtain ⟨-, h'⟩ := KC.Benes.andB_true h
   obtain ⟨k, hk, hs⟩ := anyL_get _ _ h'
   rw [lens.2.2.1] at hk
-  simp only [strictB_eq] at hs
+  simp only [U35Pk.strictB_eq] at hs
   rw [← (tinv_eq _ hk).1, mulAB_enc] at hs
   obtain ⟨c, hc⟩ := (isScal_enc _).1 hs
   refine ⟨tM k, ⟨k / 2, by omega, k % 2, by omega, rfl⟩, c, ?_⟩
@@ -391,28 +380,28 @@ theorem eltK_spec (X : Matrix (Fin 3) (Fin 3) F25) (h : U35Pk.eltK (encB X) = tr
         ∃ t ∈ ({Sm, Rm, Rm ^ 2} : Set (Matrix (Fin 3) (Fin 3) F25)),
           ∀ k < o, ¬ InScT (X ^ k * t * X)) := by
   unfold U35Pk.eltK at h
-  simp only [strictB_eq, bToA_enc] at h
+  simp only [U35Pk.strictB_eq, bToA_enc] at h
   generalize ho : U35Pk.ordK (encA X) 40 (encB X) 1 = o at h
-  obtain ⟨ha, hb⟩ := bAnd_tt h
+  obtain ⟨ha, hb⟩ := KC.Benes.andB_true h
   have ho0 : o ≠ 0 := by
     rintro rfl
     exact Bool.false_ne_true ha
   obtain ⟨hsc, hmin⟩ := ordK_spec X 40 1 o (by rw [pow_one]; exact ho) ho0
   refine ⟨o, Nat.pos_of_ne_zero ho0, hsc, fun m hm1 hm2 => hmin m hm1 hm2, fun hodd => ?_⟩
-  rcases bIf_tt hb with ⟨hev, -⟩ | ⟨-, hb2⟩
+  rcases bIf_cases hb with ⟨hev, -⟩ | ⟨-, hb2⟩
   · have h1 := Nat.odd_iff.1 hodd
     have h2 : o % 2 = 0 := (Nat.and_one_is_mod o).symm.trans (Nat.eq_of_beq_eq_true hev)
     omega
-  rcases bIf_tt hb2 with ⟨hbk, -⟩ | ⟨-, hc⟩
-  · obtain ⟨hblk, h5⟩ := bAnd_tt hbk
+  rcases bIf_cases hb2 with ⟨hbk, -⟩ | ⟨-, hc⟩
+  · obtain ⟨hblk, h5⟩ := KC.Benes.andB_true hbk
     obtain ⟨z1, z2, z3, z4⟩ := isBlk_enc hblk
     refine Or.inl ⟨z1, z2, z3, z4, ?_⟩
     rintro rfl
     exact Bool.false_ne_true h5
   right
-  rcases bIf_tt hc with ⟨hS, -⟩ | ⟨-, hc2⟩
+  rcases bIf_cases hc with ⟨hS, -⟩ | ⟨-, hc2⟩
   · exact ⟨Sm, by simp, refute_of consts_eq.2.1 hS⟩
-  rcases bIf_tt hc2 with ⟨hR, -⟩ | ⟨-, hR2⟩
+  rcases bIf_cases hc2 with ⟨hR, -⟩ | ⟨-, hR2⟩
   · exact ⟨Rm, by simp, refute_of consts_eq.1 hR⟩
   · exact ⟨Rm ^ 2, by simp, refute_of consts_eq.2.2 hR2⟩
 
@@ -510,11 +499,11 @@ theorem covR_spec (NP UP LP : ℕ) : ∀ (n k : ℕ) (L : List ℕ), U35Pk.covR 
   | 0, k, _, _, v, h1, h2, _ => absurd h2 (by omega)
   | n + 1, k, L, h, v, hv1, hv2, hnv => by
     rw [U35Pk.covR_succ] at h
-    rcases bIf_tt h with ⟨hk, h⟩ | ⟨hk, h⟩
+    rcases bIf_cases h with ⟨hk, h⟩ | ⟨hk, h⟩
     · cases L with
       | nil => exact absurd h Bool.false_ne_true
       | cons e t =>
-        obtain ⟨he, ht⟩ := bAnd_tt h
+        obtain ⟨he, ht⟩ := KC.Benes.andB_true h
         rcases Nat.eq_or_lt_of_le hv1 with rfl | hlt
         · exact ⟨e, he⟩
         · exact covR_spec NP UP LP n (k + 1) t ht v (by omega) (by omega) hnv
@@ -585,11 +574,11 @@ theorem u35Pk_sound (h : U35Pk.u35PkCheck = true) : SoundFacts uRep nRep := by
     have hj : 2 * i + e < 16 := by omega
     have hn := allL_get _ _ hnall k (by rw [lens.2.1]; exact hk)
     unfold U35Pk.nChk at hn
-    obtain ⟨-, hn⟩ := bAnd_tt hn
-    obtain ⟨-, hn⟩ := bAnd_tt hn
-    simp only [strictB_eq] at hn
-    obtain ⟨-, hn⟩ := bAnd_tt hn
-    obtain ⟨-, hn⟩ := bAnd_tt hn
+    obtain ⟨-, hn⟩ := KC.Benes.andB_true hn
+    obtain ⟨-, hn⟩ := KC.Benes.andB_true hn
+    simp only [U35Pk.strictB_eq] at hn
+    obtain ⟨-, hn⟩ := KC.Benes.andB_true hn
+    obtain ⟨-, hn⟩ := KC.Benes.andB_true hn
     have h1 := allL_get _ _ hn (2 * i + e) (by rw [lens.2.2.2.1]; exact hj)
     obtain ⟨hx, hB, -⟩ := nW_eq k hk
     set s := decA (U35Pk.getK U35Pk.nW k) with hs_def
@@ -602,7 +591,7 @@ theorem u35Pk_sound (h : U35Pk.u35PkCheck = true) : SoundFacts uRep nRep := by
     obtain ⟨e, he⟩ := covR_spec _ _ _ 15625 0 U35Pk.covW hcov (vcode w) (Nat.zero_le _) (by omega)
       (nrmV_of hw)
     unfold U35Pk.entOK at he
-    obtain ⟨he1, he2⟩ := bAnd_tt he
+    obtain ⟨he1, he2⟩ := KC.Benes.andB_true he
     have he3 : e < 4608 := Nat.le_of_ble_eq_true he1
     have he4 : U35Pk.mulAB (U35Pk.lookP (U35Pk.packL U35Pk.nW) (e / 96)) (U35Pk.vB (vcode w)) =
         U35Pk.mulAB (U35Pk.lookP (U35Pk.packL U35Pk.repW) (e / 6 % 16))
@@ -618,7 +607,7 @@ theorem u35Pk_sound (h : U35Pk.u35PkCheck = true) : SoundFacts uRep nRep := by
     obtain ⟨a, b, d, hab, hd, hW⟩ := unitary_block hu h02 h12 h20 h21 h22
     have hgu := allL_get _ _ hgu2 i (by rw [lens.1]; exact i.2)
     unfold U35Pk.gu2K U35Pk.gu2R at hgu
-    simp only [strictB_eq] at hgu
+    simp only [U35Pk.strictB_eq] at hgu
     have := re_lt a
     have := im_lt a
     have := re_lt b
@@ -630,13 +619,13 @@ theorem u35Pk_sound (h : U35Pk.u35PkCheck = true) : SoundFacts uRep nRep := by
     have h1 := allR_spec _ 625 0 hgu _ hk
     rw [Nat.zero_add] at h1
     unfold U35Pk.gu2Step at h1
-    rcases bIf_tt h1 with ⟨-, h1⟩ | ⟨hf, -⟩
+    rcases bIf_cases h1 with ⟨-, h1⟩ | ⟨hf, -⟩
     swap
     · rw [nrm2_of hab] at hf
       exact absurd hf Bool.noConfusion
-    simp only [strictB_eq] at h1
+    simp only [U35Pk.strictB_eq] at h1
     have h2 := all_at h1 hdc
-    rcases bIf_tt h2 with ⟨-, h2⟩ | ⟨hf, -⟩
+    rcases bIf_cases h2 with ⟨-, h2⟩ | ⟨hf, -⟩
     swap
     · rw [nrm1_of hd] at hf
       exact absurd hf Bool.noConfusion
@@ -652,10 +641,10 @@ theorem u35Pk_sound (h : U35Pk.u35PkCheck = true) : SoundFacts uRep nRep := by
     have hk : 2 * i + e < 16 := by omega
     have hs := all_at (all_at hsep hj) hk
     unfold U35Pk.tSepK at hs
-    rcases bIf_tt hs with ⟨hjk, -⟩ | ⟨-, hs⟩
+    rcases bIf_cases hs with ⟨hjk, -⟩ | ⟨-, hs⟩
     · have := Nat.eq_of_beq_eq_true hjk
       omega
-    simp only [strictB_eq] at hs
+    simp only [U35Pk.strictB_eq] at hs
     rw [← (tinv_eq _ hj).1, tBL_eq _ hk, mulAB_enc,
       (isScal_enc _).2 ⟨c, by rw [tM_idx he, hc, ← tM_idx he', Matrix.mul_smul, (tinv_eq _ hj).2]⟩] at hs
     exact absurd hs Bool.false_ne_true
@@ -665,7 +654,7 @@ theorem u35Pk_sound (h : U35Pk.u35PkCheck = true) : SoundFacts uRep nRep := by
         U35Pk.comK (2 * i + e) (U35Pk.getK U35Pk.tinvL g) (U35Pk.getK U35Pk.tBL g) = true := by
       intro g hg ⟨c, hc⟩
       unfold U35Pk.comK
-      simp only [strictB_eq]
+      simp only [U35Pk.strictB_eq]
       rw [tBL_eq _ hk, tBL_eq _ hg, ← (tinv_eq _ hg).1, ← (tinv_eq _ hk).1, bToA_enc, mulAB_enc,
         mulAB_enc, mulAB_enc]
       apply (isScal_enc _).2
@@ -684,7 +673,7 @@ theorem u35Pk_sound (h : U35Pk.u35PkCheck = true) : SoundFacts uRep nRep := by
     rw [comK_of 2 (by norm_num) (by rw [t2, tM_idx he]; exact hR),
       comK_of 1 (by norm_num) (by rw [t1, tM_idx he]; exact hS)] at hc
     change bIf(Nat.beq (2 * i + e) 0, true, Nat.beq (2 * i + e) 8) = true at hc
-    rcases bIf_tt hc with ⟨h0, -⟩ | ⟨-, h8⟩
+    rcases bIf_cases hc with ⟨h0, -⟩ | ⟨-, h8⟩
     · have := Nat.eq_of_beq_eq_true h0
       have hi0 : i = 0 := by omega
       have he0 : e = 0 := by omega

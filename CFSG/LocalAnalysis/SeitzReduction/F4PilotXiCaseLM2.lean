@@ -60,7 +60,7 @@ theorem coeff_eq_zero_of_mem_toralSetKernel_xiLTupleSet {A : Subgroup Kˣ} (hA :
   have h1 := hγ.2 _ ⟨δ, hδ, c, hcA, rfl⟩
   rw [rootChar_corootTuple, ← orderOf_dvd_iff_zpow_eq_one, hc] at h1
   refine Int.eq_zero_of_abs_lt_dvd h1 ?_
-  have := abs_le.1 (E6Pilot.abs_iform_le_two hδR hγ.1)
+  have := abs_le.1 (ClassicalInvolution.ModelFacts.Levi.abs_iform_le_two_E6 hδR hγ.1)
   have h3 : (3 : ℤ) ≤ ((Nat.card A : ℕ) : ℤ) := by exact_mod_cast hA
   rw [abs_lt]
   constructor <;> omega
@@ -190,16 +190,16 @@ theorem rootDiag_apply {τ : Tag} (a : Fin τ.rank → Kˣ) (v : RootModule τ K
     rootDiag a v b = ((rootChar a (labelWt τ b) : Kˣ) : K) * v b := by
   induction v using Finsupp.induction_linear with
   | zero => simp
-  | add v w hv hw => rw [map_add, Finsupp.add_apply, Finsupp.add_apply, hv, hw, mul_add]
+  | add v w hv hw => rw [map_add, add_apply, add_apply, hv, hw, mul_add]
   | single b' r =>
     rw [← mul_one r, ← smul_eq_mul, ← Finsupp.smul_single, map_smul, rootDiag_single]
     by_cases h : b' = b
     · subst h
-      simp only [Finsupp.smul_apply, Finsupp.single_eq_same, smul_eq_mul]
+      simp only [smul_apply, Finsupp.single_eq_same, smul_eq_mul]
       ring
     · have h0 : (Finsupp.single b' (1 : K)) b = 0 := by
-        simp only [Finsupp.single_apply, h, ↓reduceIte]
-      simp only [Finsupp.smul_apply, h0, smul_eq_mul, mul_zero]
+        simp only [Finsupp.single_apply, Ne.symm h, ↓reduceIte]
+      simp only [smul_apply, h0, smul_eq_mul, mul_zero]
 
 theorem labelWt_e6LabelToF4
     (b : Label Tag.E6) : labelWt Tag.F4 (e6LabelToF4 b) = e6ToF4 (labelWt Tag.E6 b) := by
@@ -223,9 +223,8 @@ theorem e6FixedToF4_rootDiagUnit {a : Fin Tag.E6.rank → Kˣ} (ha : ∀ i, a (r
     rw [rootDiag_apply, f4ToE6Module_apply, f4ToE6Module_apply, rootDiag_apply]
     by_cases h : e6LabelToF4 b = c
     · rw [← h, labelWt_e6LabelToF4, ← rootChar_eq_rootChar_e6ToF4 ha]
-    · have h' : ¬ c = e6LabelToF4 b := fun h'' => h h''.symm
-      have h0 : (Finsupp.lsingle (R := K) c (1 : K)) (e6LabelToF4 b) = 0 := by
-        simp only [Finsupp.lsingle_apply, Finsupp.single_apply, h', ↓reduceIte]
+    · have h0 : (Finsupp.lsingle (R := K) c (1 : K)) (e6LabelToF4 b) = 0 := by
+        simp only [Finsupp.lsingle_apply, Finsupp.single_apply, h, ↓reduceIte]
       rw [h0, mul_zero, mul_zero]
   change e6ToF4Module K ∘ₗ rootDiag a ∘ₗ f4ToE6Module K = rootDiag (fun j => a (f4IndexRep j))
   rw [hcomm, ← LinearMap.comp_assoc, e6ToF4Module_comp_f4ToE6Module, LinearMap.id_comp]

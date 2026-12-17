@@ -2,6 +2,10 @@ module
 
 public import CFSG.Quasithin.Vol2.Ch12Sec4Lemma8
 public import CFSG.GH74.QTGen4.DCopy.Quasithin.Vol2.Ch12Sec4E61
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Adapters.LieModelSmallOrders
+import CFSG.Shared.LieType.Simplicity.ExceptionalConverse
 
 public section
 
@@ -38,15 +42,15 @@ theorem lemma12_4_8_of_F4
     hf.normalizes
   have hLTV : L ⊔ T ≤ Subgroup.normalizer (V : Set G) := sup_le hf.normalizes hf.T_le
 
-  have hcommV := commV_autOn_eq_top hf.normalizes hf.commutator
+  have hcommV := Vol2.Ch11.SecB.BK4.commV_autOn_top hf.normalizes hf.commutator
   have hfix : Nat.card (fixV (autOn L V)) = 2 := by
-    rw [fixV_autOn_eq hf.normalizes, card_subgroupOf_eq_card_inf, hf.card_zV]
+    rw [Vol2.Ch11.SecA.fixV_autOn_eq_subgroupOf hf.normalizes, uc22p22w_card_subgroupOf, hf.card_zV]
   have hLX : autOn L V ≤ autOn (L ⊔ T) V := A4.autOn_mono le_sup_left
   have hXN : autOn (L ⊔ T) V ≤ Subgroup.normalizer (autOn L V : Set (MulAut ↥V)) :=
     autOn_le_normalizer_autOn_of_le (sup_le Subgroup.le_normalizer hyp.normalizes)
   have hX2 : ∀ y ∈ autOn (L ⊔ T) V, ∃ e : ℕ, y ^ 2 ^ e ∈ autOn L V :=
     InternalSec.autOn_two_of hf.normalizes fun y hy => by
-      obtain ⟨k, hk⟩ := E6.exists_pow_mem_of_mem_sup hyp.sylow.1 hyp.normalizes hy
+      obtain ⟨k, hk⟩ := exists_two_pow_mem_of_mem_sup hyp.sylow.1 hyp.normalizes hy
       exact ⟨k, le_sup_left (b := Subgroup.centralizer (V : Set G)) hk⟩
 
   have hker : IsPGroup 2 ↥(L ⊓ Subgroup.centralizer (V : Set G)) := by
@@ -55,11 +59,11 @@ theorem lemma12_4_8_of_F4
       · obtain ⟨e⟩ := h3
         have := (isSimpleGroup_sl_zmod_two (m := 3) (by norm_num)).1
         exact e.isSimpleGroup
-      · exact CFSG.Timmesfeld.isSimpleGroup_of_lieModel hU
+      · exact Evidence.isSimpleGroup_of_lieModel hU
     obtain ⟨eA⟩ := nonempty_autOn_mulEquiv_quotient hf.normalizes hf.pCore hs hf.notCent
     have hsA : IsSimpleGroup ↥(autOn L V) := eA.isSimpleGroup
     have hO2 : pCoreOf 2 (autOn L V) = ⊥ := by
-      refine pCoreOf_eq_bot_of_simple hsA fun hp => ?_
+      refine He7.pCoreOf_two_eq_bot_of_simple hsA fun hp => ?_
       obtain ⟨n, hn⟩ := hp.exists_card_eq
       rw [Nat.card_congr eA.toEquiv] at hn
       rcases hq with h3 | hU
@@ -67,7 +71,7 @@ theorem lemma12_4_8_of_F4
         have h8 : n < 8 :=
           (Nat.pow_lt_pow_iff_right (by norm_num : 1 < 2)).1 (by rw [← hn]; norm_num)
         interval_cases n <;> norm_num at hn
-      · rw [card_of_lieModel_psu_three_three hU] at hn
+      · rw [LieModel.card_psu_three_three hU] at hn
         have h13 : n < 13 :=
           (Nat.pow_lt_pow_iff_right (by norm_num : 1 < 2)).1 (by rw [← hn]; norm_num)
         interval_cases n <;> norm_num at hn
@@ -116,13 +120,13 @@ theorem lemma12_4_8_of_F4
         _ = (z * m) * (z⁻¹ * v) := by group
         _ = (m * z) * (z⁻¹ * v) := by rw [hmz]
         _ = m * v := by group
-    have hres := (twoPrimeResidual_le_self _).trans hMU
+    have hres := (E6.E68Proof.twoPrimeResidual_le_self _).trans hMU
     have hcharU := hchar G T L V hcx hq U hUV hidx hUC
     have hnotle : ¬ fixV (autOn L V) ≤ U.subgroupOf V := by
       intro h
       apply hzU
       have h1 : (⟨z, hzV⟩ : ↥V) ∈ fixV (autOn L V) := by
-        rw [fixV_autOn_eq hf.normalizes]
+        rw [Vol2.Ch11.SecA.fixV_autOn_eq_subgroupOf hf.normalizes]
         exact hf.mem_zV.2
       exact Subgroup.mem_subgroupOf.1 (h h1)
 
@@ -147,7 +151,7 @@ theorem lemma12_4_8_of_F4
         exact hL3 ↥V hW2 hV16 (autOn L V) hGrs hGr hcommV hfix (U.subgroupOf V) hidx' hnotle
       · obtain ⟨_, hcases⟩ := modules_cases_of_hyp1223_F4 h1222 hyp
         have hnat : G2NaturalDerived (autOn L V) ⊤ (fixV (autOn L V)) 1 := by
-          rw [fixV_autOn_eq hf.normalizes]
+          rw [Vol2.Ch11.SecA.fixV_autOn_eq_subgroupOf hf.normalizes]
           exact hcases.2.1 hU
         exact hG2 ↥V hW2 (autOn (L ⊔ T) V) (autOn L V) hLX hXN hX2 hcommV hfix hnat
           (U.subgroupOf V) hidx' hnotle

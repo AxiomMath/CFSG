@@ -2,6 +2,7 @@ module
 
 public import CFSG.ClassicalInvolution.Balance.ToralBalance
 public import CFSG.ClassicalInvolution.Balance.TwoBalancedFrame
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -52,23 +53,23 @@ theorem isInvolutionMember_modOdd {a : G} {K : Subgroup G} (hK : IsInvolutionMem
     have : Group.IsPerfect K := ⟨hperf⟩
     exact Group.IsPerfect.ofSurjective (f := e.symm.toMonoidHom) e.symm.surjective
   have hq₀ : CFSG.Open.IsQuasisimple (↥K₀ ⧸ componentClassificationOddCore K₀) :=
-    Components.quasisimple_of_equiv
+    Open.IsQuasisimple.of_mulEquiv
       (QuotientGroup.congr (componentClassificationOddCore K₀) (componentClassificationOddCore K)
         e (OddCore.equiv_invariant e)) hq
   have hKbarperf : Group.IsPerfect ↥(modOdd a K) := Group.IsPerfect.ofSurjective (f := r) hr
   have hKbarq : CFSG.Open.IsQuasisimple (↥(modOdd a K) ⧸
       componentClassificationOddCore (modOdd a K)) :=
-    Components.quasisimple_of_equiv (OddKernel.coreQuotientEquiv r hr hroddker).symm hq₀
+    Open.IsQuasisimple.of_mulEquiv (OddKernel.coreQuotientEquiv r hr hroddker).symm hq₀
   have hzC : z ∈ C := hKa hzK
   let z' : ↥C := ⟨z, hzC⟩
   have hz2 : z' * z' = 1 := Subtype.ext hzsq
-  have hpg : IsPGroup 2 (Subgroup.zpowers z) := isPGroup_zpowers_of_mul_self_eq_one hzsq
+  have hpg : IsPGroup 2 (Subgroup.zpowers z) := RankThree.GF2n.Stroth80.isPGroup_two_zpowers_of_sq hzsq
   have heq := imageModOddCore_centralizer hzC hpg
   have hsub' : IsSubnormal (modOdd a K) (Subgroup.centralizer {ρ z'}) := by
-    have h1 := isSubnormal_inf hsub C
+    have h1 := IsSubnormal.inf hsub C
     rw [inf_eq_left.mpr hKa] at h1
     have h2 := CFSG.ComponentClassification.LBalance.subnormal_subgroupOf h1 C
-    have h3 := Components.chain_map ρ h2
+    have h3 := LocalAnalysis.GLTheoremA.I142N.isSubnormal_map ρ h2
     have h4 : (((Subgroup.centralizer {z} ⊓ C).subgroupOf C).map ρ) =
         Subgroup.centralizer {ρ z'} := heq
     rwa [h4] at h3
@@ -87,33 +88,11 @@ variable {G : Type} [Group G] [Finite G]
 variable {F : Type*} [Field F] {Ω : Set (Subgroup G)} {E : Subgroup G} {S : Set (Subgroup G)}
 
 omit [Finite G] in
-private theorem exists_two_ne_one_of_card_eq_four {F₀ : Subgroup G} (h4 : Nat.card F₀ = 4) :
-    ∃ x ∈ F₀, ∃ y ∈ F₀, x ≠ 1 ∧ y ≠ 1 ∧ x ≠ y := by
-  have hfin : Finite F₀ := Nat.finite_of_card_ne_zero (by omega)
-  have := Fintype.ofFinite F₀
-  have hc : 2 < Fintype.card F₀ := by
-    rw [← Nat.card_eq_fintype_card]
-    omega
-  obtain ⟨a, b, c, hab, hac, hbc⟩ := Fintype.two_lt_card_iff.mp hc
-  by_cases ha1 : a = 1
-  · refine ⟨b, b.2, c, c.2, ?_, ?_, fun h => hbc (Subtype.ext h)⟩
-    · intro h
-      exact hab (ha1.trans (Subtype.ext h).symm)
-    · intro h
-      exact hac (ha1.trans (Subtype.ext h).symm)
-  · by_cases hb1 : b = 1
-    · refine ⟨a, a.2, c, c.2, fun h => ha1 (Subtype.ext h), ?_, fun h => hac (Subtype.ext h)⟩
-      intro h
-      exact hbc (hb1.trans (Subtype.ext h).symm)
-    · exact ⟨a, a.2, b, b.2, fun h => ha1 (Subtype.ext h), fun h => hb1 (Subtype.ext h),
-        fun h => hab (Subtype.ext h)⟩
-
-omit [Finite G] in
 theorem exists_mem_ne_one_mem_axisSub (Fr : ToralFrame F Ω E S) {K : Subgroup G} (hK : K ∈ S)
     {F₀ : Subgroup G} (hF₀ : F₀ ≤ E) (h4 : Nat.card F₀ = 4) :
     ∃ f ∈ F₀, f ≠ 1 ∧ f ∈ axisSub E K := by
   obtain ⟨a, haE, -, hsplit⟩ := (Fr.inSigma hK).exists_split
-  obtain ⟨x, hx, y, hy, hx1, hy1, hxy⟩ := exists_two_ne_one_of_card_eq_four h4
+  obtain ⟨x, hx, y, hy, hx1, hy1, hxy⟩ := exists_two_of_card_four h4
   by_cases hxK : x ∈ axisSub E K
   · exact ⟨x, hx, hx1, hxK⟩
   by_cases hyK : y ∈ axisSub E K

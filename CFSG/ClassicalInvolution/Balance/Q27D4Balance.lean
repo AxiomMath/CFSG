@@ -3,6 +3,7 @@ module
 public import CFSG.ClassicalInvolution.Balance.BootstrapQ27Decomp
 public import CFSG.ClassicalInvolution.Balance.LayerGenerationTorusModels
 public import CFSG.ClassicalInvolution.Generic.Generation.DeltaClosureBasic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
 
 public section
 
@@ -149,7 +150,7 @@ theorem delta_centralizes_of_d4three (hD4 : DeltaBalanceD4Three) (hq : 5 ≤ p ^
   have hFC : F₀ ≤ Subgroup.centralizer ({a} : Set G) := by
     intro g hg
     rw [Subgroup.mem_centralizer_singleton_iff]
-    exact (comm_of_sq_eq_one hA2 ha (hF₀A hg)).symm
+    exact (comm_of_sq hA2 ha (hF₀A hg)).symm
   have hF2 : ∀ g ∈ F₀, g * g = 1 := fun g hg => hA2 g (hF₀A hg)
   have hcard : Nat.card (modOdd a F₀) = 4 := by rw [card_modOdd_of_exponent_two hFC hF2, h4]
   have hF2bar := modOdd_sq_eq_one (a := a) hA2 hF₀A

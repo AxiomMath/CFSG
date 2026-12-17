@@ -1,6 +1,11 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentClassification.FooteLitThm33
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.GroupTheory.IsSubnormal
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -10,42 +15,12 @@ open CFSG Subgroup CFSG.ComponentClassification.FooteLit CFSG.Open
 
 variable {G : Type} [Group G]
 
-theorem aschbacherThm5OddCore_eq_pPrimeCore' (X : Type*) [Group X] :
-    aschbacherThm5OddCore X = pPrimeCore 2 X := by
-  unfold aschbacherThm5OddCore CFSG.pPrimeCore
-  congr 1
-  ext N
-  simp only [Set.mem_ofPred_eq, Nat.coprime_two_left]
-
-theorem aschbacherThm5Core_eq_oddCoreIn (D : Subgroup G) : aschbacherThm5Core D = oddCoreIn D := by
-  rw [aschbacherThm5Core, aschbacherThm5OddCore_eq_pPrimeCore', oddCoreIn]
-
 theorem aschbacherThm5Preimage_map_subgroupOf {D K : Subgroup G} (hKD : K ≤ D) :
     aschbacherThm5Preimage D
         ((K.subgroupOf D).map (QuotientGroup.mk' (aschbacherThm5OddCore D))) =
       K ⊔ oddCoreIn D := by
   rw [aschbacherThm5Preimage, Subgroup.comap_map_eq, QuotientGroup.ker_mk', Subgroup.map_sup,
-    Subgroup.map_subgroupOf_eq_of_le hKD, aschbacherThm5OddCore_eq_pPrimeCore', oddCoreIn]
-
-theorem isSubnormal_subgroupOf_of_le {K D N : Subgroup G} (hDN : D ≤ N)
-    (h : (K.subgroupOf N).IsSubnormal) : (K.subgroupOf D).IsSubnormal := by
-  have h1 := h.subgroupOf (K := D.subgroupOf N)
-  have h2 := h1.map (f := (subgroupOfEquivOfLe hDN).toMonoidHom)
-    (subgroupOfEquivOfLe hDN).surjective
-  convert h2 using 1
-  ext x
-  constructor
-  · intro hx
-    refine ⟨⟨⟨x, hDN x.2⟩, x.2⟩, ?_, rfl⟩
-    simpa [mem_subgroupOf] using hx
-  · rintro ⟨y, hy, rfl⟩
-    simpa [mem_subgroupOf] using hy
-
-theorem le_normalizer_map_subtype' {N : Subgroup G} (H : Subgroup N) [H.Normal] :
-    N ≤ normalizer ((H.map N.subtype : Subgroup G) : Set G) := by
-  have h := Subgroup.le_normalizer_map (H := H) N.subtype
-  rw [Subgroup.normalizer_eq_top, ← MonoidHom.range_eq_map, Subgroup.range_subtype] at h
-  exact h
+    Subgroup.map_subgroupOf_eq_of_le hKD, GH74.GLS.PU3.Thm5.oddCore_eq, oddCoreIn]
 
 variable [Finite G]
 
@@ -56,7 +31,7 @@ theorem isTwoComponentIn_of_le {K D N : Subgroup G} (hK : IsTwoComponentIn K N) 
   rw [CatalogueBPrimeJoin.pComponent_subgroupOf_iff 2 K N hKN] at hKp
   refine ⟨hKD, ?_⟩
   rw [CatalogueBPrimeJoin.pComponent_subgroupOf_iff 2 K D hKD]
-  exact ⟨isSubnormal_subgroupOf_of_le hDN hKp.1, hKp.2⟩
+  exact ⟨isSubnormal_subgroupOf_mono hDN hKp.1, hKp.2⟩
 
 omit [Finite G] in
 theorem inf_le_oddCoreIn {A K : Subgroup G} (hA : Nat.Coprime 2 (Nat.card A))
@@ -84,14 +59,14 @@ theorem coprime_card_oddCoreIn (N : Subgroup G) : Nat.Coprime 2 (Nat.card ↥(od
 
 theorem oddCoreIn_inf_le {D N : Subgroup G} (hDN : D ≤ N) : oddCoreIn N ⊓ D ≤ oddCoreIn D :=
   inf_le_oddCoreIn (coprime_card_oddCoreIn N)
-    (hDN.trans (le_normalizer_map_subtype' (pPrimeCore 2 ↥N)))
+    (hDN.trans (LocalAnalysis.RankFourTheoremC.PEmpty.I292.le_normalizer_map_subtype (pPrimeCore 2 ↥N)))
 
 theorem inf_oddCoreIn_eq {K D : Subgroup G} (hK : IsTwoComponentIn K D) :
     K ⊓ oddCoreIn D = oddCoreIn K := by
   refine le_antisymm ?_ (le_inf (map_subtype_le _) (oddCoreIn_le_of_isTwoComponentIn hK))
   rw [inf_comm]
   exact inf_le_oddCoreIn (coprime_card_oddCoreIn D)
-    (hK.1.trans (le_normalizer_map_subtype' (pPrimeCore 2 ↥D)))
+    (hK.1.trans (LocalAnalysis.RankFourTheoremC.PEmpty.I292.le_normalizer_map_subtype (pPrimeCore 2 ↥D)))
 
 theorem isQuasisimple_image {K D : Subgroup G} (hK : IsTwoComponentIn K D) (O : Subgroup ↥D)
     [O.Normal] (hO : O = pPrimeCore 2 ↥D) :
@@ -132,22 +107,10 @@ theorem isQuasisimple_image {K D : Subgroup G} (hK : IsTwoComponentIn K D) (O : 
   exact LocalCores.isQuasisimple_of_mulEquiv e hq
 
 omit [Finite G] in
-theorem map_conj_eq_of_mem_normalizer {D : Subgroup G} {h : G} (hh : h ∈ normalizer (D : Set G)) :
-    D.map (MulAut.conj h).toMonoidHom = D := by
-  ext x
-  constructor
-  · rintro ⟨y, hy, rfl⟩
-    exact (mem_normalizer_iff.mp hh y).mp hy
-  · intro hx
-    refine ⟨h⁻¹ * x * h, (mem_normalizer_iff.mp hh _).mpr ?_, ?_⟩
-    · simpa [mul_assoc] using hx
-    · simp [mul_assoc]
-
-omit [Finite G] in
 @[expose] noncomputable def conjAutOf {D : Subgroup G} {h : G} (hh : h ∈ normalizer (D : Set G)) :
     ↥D ≃* ↥D :=
   (D.equivMapOfInjective (MulAut.conj h).toMonoidHom (MulAut.conj h).injective).trans
-    (MulEquiv.subgroupCongr (map_conj_eq_of_mem_normalizer hh))
+    (MulEquiv.subgroupCongr (map_conj_eq_self hh))
 
 omit [Finite G] in
 theorem conjAutOf_apply {D : Subgroup G} {h : G} (hh : h ∈ normalizer (D : Set G)) (x : D) :
@@ -177,7 +140,7 @@ theorem isTwoComponentIn_map_conj {K D : Subgroup G} (hK : IsTwoComponentIn K D)
       simpa using hkx
   refine ⟨?_, ?_⟩
   · rintro _ ⟨k, hk, rfl⟩
-    rw [← map_conj_eq_of_mem_normalizer hh]
+    rw [← map_conj_eq_self hh]
     exact ⟨k, hK.1 hk, rfl⟩
   · rw [← hmap]
     exact LocalAnalysis.ComponentInitial.isPComponent_map_of_isPComponent 2 (conjAutOf hh) hK.2
@@ -348,23 +311,6 @@ theorem exists_conj_commute {O : Subgroup G} (hO : Odd (Nat.card O)) {b t : G}
   calc t * (x : G) = t * x * t⁻¹ * t := by group
     _ = x * t := by rw [h1]
 
-theorem mem_normalizer_of_conj_mem {O : Subgroup G} {t : G}
-    (h : ∀ o ∈ O, t⁻¹ * o * t ∈ O) : t ∈ normalizer (O : Set G) := by
-  have hle : O.map (MulAut.conj t⁻¹).toMonoidHom ≤ O := by
-    rintro _ ⟨o, ho, rfl⟩
-    simpa [MulAut.conj_apply] using h o ho
-  have heq : O.map (MulAut.conj t⁻¹).toMonoidHom = O :=
-    Subgroup.eq_of_le_of_card_ge hle
-      (by rw [Subgroup.card_map_of_injective (MulAut.conj t⁻¹).injective])
-  rw [mem_normalizer_iff'']
-  intro x
-  refine ⟨h x, fun hx => ?_⟩
-  rw [← heq] at hx
-  obtain ⟨o, ho, hox⟩ := hx
-  have : o = x := by
-    simpa [MulAut.conj_apply] using hox
-  rwa [← this]
-
 theorem mem_of_centralizes_quotient {K D H : Subgroup G} (hKD : K ≤ D) (hDH : D ≤ H)
     {b : G} (hbK : b ∈ K) (hb : orderOf b = 2) (hCb : centralizer ({b} : Set G) ≤ H)
     {t : G} {k : ℕ} (ht : t ^ (2 ^ k) = 1)
@@ -373,16 +319,16 @@ theorem mem_of_centralizes_quotient {K D H : Subgroup G} (hKD : K ≤ D) (hDH : 
   have hbb : b * b = 1 := by rw [← sq, ← hb, pow_orderOf_eq_one]
   have hbinv : b⁻¹ = b := inv_eq_of_mul_eq_one_right hbb
   have hOodd : Odd (Nat.card O) := Nat.coprime_two_left.mp (coprime_card_oddCoreIn D)
-  have hDO : D ≤ normalizer (O : Set G) := le_normalizer_map_subtype' (pPrimeCore 2 ↥D)
+  have hDO : D ≤ normalizer (O : Set G) := LocalAnalysis.RankFourTheoremC.PEmpty.I292.le_normalizer_map_subtype (pPrimeCore 2 ↥D)
   have htO : t ∈ normalizer (O : Set G) := by
-    apply mem_normalizer_of_conj_mem
+    apply uc611_fus_mem_normalizer_of_conj_le
     intro o ho
-    have h1 := htc o⁻¹ (mem_sup_right (inv_mem ho))
+    have h1 := htc o⁻¹ (Subgroup.mem_sup_right (inv_mem ho))
     have h2 : t⁻¹ * o * t = t⁻¹ * o⁻¹⁻¹ * t * o⁻¹ * o := by group
     rw [h2]
     exact mul_mem h1 ho
   have htb : t * b * t⁻¹ * b ∈ O := by
-    have h1 := htc b (mem_sup_left hbK)
+    have h1 := htc b (Subgroup.mem_sup_left hbK)
     have h2 := (mem_normalizer_iff.mp htO _).mp h1
     have h3 : t * b * t⁻¹ * b = (t * (t⁻¹ * b⁻¹ * t * b) * t⁻¹)⁻¹ := by
       rw [show (t * (t⁻¹ * b⁻¹ * t * b) * t⁻¹)⁻¹ = t * b⁻¹ * t⁻¹ * b by group, hbinv]

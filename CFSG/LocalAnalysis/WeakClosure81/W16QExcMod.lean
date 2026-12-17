@@ -95,7 +95,7 @@ theorem le_normalizer_sup_conj (g : Gen1616 M V₀ V U S H k) :
         have huw : u * w * u⁻¹ = w := by
           have hu_eq : u = k⁻¹ * (k * u * k⁻¹) * k := by group
           have hw_eq : w = k⁻¹ * (k * w * k⁻¹) * k := by group
-          have hcomm := B2F.isElemAbelian_comm c.cex.hyp.h6.elemAbelian hu'
+          have hcomm := RankThreeTheoremC.parity_comm c.cex.hyp.h6.elemAbelian hu'
             (c.cex.hyp.h6.le hw₀)
           calc u * w * u⁻¹
               = k⁻¹ * ((k * u * k⁻¹) * (k * w * k⁻¹) * (k * u * k⁻¹)⁻¹) * k := by
@@ -178,7 +178,7 @@ theorem mem_sup_of_comm (g : Gen1616 M V₀ V U S H k) {v w : G} (hv : v ∈ V)
   rw [hZW] at hw'
   obtain ⟨z, hz, b, hb, hzb⟩ := Set.mem_mul.1 hw'
   have hzV : z ∈ V := (sup_le c.cex.le c.cex.hyp.h6.le) hz
-  have hzv : z * v = v * z := B2F.isElemAbelian_comm c.cex.hyp.h6.elemAbelian hzV hv
+  have hzv : z * v = v * z := RankThreeTheoremC.parity_comm c.cex.hyp.h6.elemAbelian hzV hv
   have hvb : v * b = b * v := by
     apply mul_left_cancel (a := z)
     calc z * (v * b) = (z * v) * b := by group
@@ -214,14 +214,14 @@ theorem card_iSub16_eq (g : Gen1616 M V₀ V U S H k) :
     obtain ⟨hbZ, hbW⟩ := Subgroup.mem_inf.1 hb
     have hbV : b ∈ V := (sup_le c.cex.le c.cex.hyp.h6.le) hbZ
     have hcomm : v' * b = b * v' :=
-      B2F.isElemAbelian_comm c.cex.hyp.h6.elemAbelian hv'V hbV
+      RankThreeTheoremC.parity_comm c.cex.hyp.h6.elemAbelian hv'V hbV
     have hb1 : b = 1 := eq_one_of_mem_conjSubgroup g hbW hv'V hv'Z hcomm
     rw [hb1, Subgroup.mem_bot]
   have hcardZW : Nat.card ↥(U ⊔ V₀ ⊔ conjSubgroup V₀ k) =
       Nat.card ↥(U ⊔ V₀) * Nat.card ↥(conjSubgroup V₀ k) := by
     have h := (CFSG.GroupTheory.card_sup_mul_card_inf_of_commute (U ⊔ V₀)
       (conjSubgroup V₀ k)
-      (fun x hx y hy => B2F.isElemAbelian_comm hIab (hZI hx) (hWI hy))).1
+      (fun x hx y hy => RankThreeTheoremC.parity_comm hIab (hZI hx) (hWI hy))).1
     rw [hZW, Subgroup.card_bot, mul_one] at h
     exact h
   have hcardW : Nat.card ↥(conjSubgroup V₀ k) = Nat.card ↥V₀ := card_conjSubgroup' k V₀
@@ -254,7 +254,7 @@ private theorem w16q_commutator_mul (g : Gen1616 M V₀ V U S H k) {v x y : G}
     have h := V₀.inv_mem (c.cex.comm_mem_V₀ hyS hv)
     rwa [show (y * v * y⁻¹ * v⁻¹)⁻¹ = v * y * v⁻¹ * y⁻¹ by group] at h
   have hcomm : x * ⁅v, y⁆ * x⁻¹ = ⁅v, y⁆ := by
-    rw [B2F.isElemAbelian_comm hIab hxI hvy]
+    rw [RankThreeTheoremC.parity_comm hIab hxI hvy]
     group
   calc ⁅v, x * y⁆ = ⁅v, x⁆ * x * ⁅v, y⁆ * x⁻¹ :=
         commutatorElement_mul_right_eq_mul_conj v x y
@@ -316,17 +316,17 @@ theorem mem_centralizer_of_mem_normalizer_conj (g : Gen1616 M V₀ V U S H k) {y
     rw [mul_inv_eq_iff_eq_mul]
     exact (Subgroup.mem_centralizer_iff.1 hy.2 ⁅v', w⁆ hvw).symm
   have hc'v : (y * v' * y⁻¹ * v'⁻¹) * v' = v' * (y * v' * y⁻¹ * v'⁻¹) :=
-    B2F.isElemAbelian_comm c.cex.hyp.h6.elemAbelian (c.cex.hyp.h6.le hcv0) hv'V
+    RankThreeTheoremC.parity_comm c.cex.hyp.h6.elemAbelian (c.cex.hyp.h6.le hcv0) hv'V
   have hc'w : (y * v' * y⁻¹ * v'⁻¹) * (y * w * y⁻¹) =
       (y * w * y⁻¹) * (y * v' * y⁻¹ * v'⁻¹) :=
-    B2F.isElemAbelian_comm hIab (hZI (Subgroup.mem_sup_right hcv0)) hw'I
+    RankThreeTheoremC.parity_comm hIab (hZI (Subgroup.mem_sup_right hcv0)) hw'I
   have hcv : ⁅y * v' * y⁻¹, y * w * y⁻¹⁆ = ⁅v', y * w * y⁻¹⁆ := by
     rw [show y * v' * y⁻¹ = (y * v' * y⁻¹ * v'⁻¹) * v' by group]
     rw [commutatorElement_mul_left_eq_conj_mul,
       (commutatorElement_eq_one_iff_mul_comm.2 hc'w), mul_one]
     rw [show (y * v' * y⁻¹ * v'⁻¹) * ⁅v', y * w * y⁻¹⁆ * (y * v' * y⁻¹ * v'⁻¹)⁻¹ =
       ⁅v', y * w * y⁻¹⁆ by
-        rw [B2F.isElemAbelian_comm hIab (hZI (Subgroup.mem_sup_right hcv0))
+        rw [RankThreeTheoremC.parity_comm hIab (hZI (Subgroup.mem_sup_right hcv0))
           (hZI (Subgroup.mem_sup_right hvwy))]
         group]
   have hkey : ⁅v', y * w * y⁻¹⁆ = ⁅v', w⁆ := by

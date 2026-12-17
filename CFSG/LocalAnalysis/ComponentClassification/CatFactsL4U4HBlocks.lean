@@ -1,21 +1,17 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentClassification.CatFactsL4U4ConjU4
-public import CFSG.LieType.Steinberg.Classical.SpinFrame
 public import CFSG.LieType.Steinberg.Exceptional.E6E7
 public import CFSG.LieType.Steinberg.Families
-public import CFSG.LieType.Steinberg.G2
-public import CFSG.LieType.Universal.Spin.Generation
-public import CFSG.LieType.Universal.Spin.OddCT
-public import CFSG.LieType.Universal.Spin.PlusCT
-public import CFSG.LieType.Universal.Spin.Structure
-public import CFSG.LieType.Universal.SpinOmega
-public import CFSG.LieType.Universal.Unitary
 public import CFSG.LocalAnalysis.ComponentClassification.CatFactsL4U4Cover
 public import CFSG.LocalAnalysis.ComponentClassification.CatFactsL4U4L4Core
 public import CFSG.LocalAnalysis.ComponentClassification.CatFactsL4U4U4Core
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Defs
 public import TauCeti.LinearAlgebra.CliffordAlgebra.Monomials
+public import CFSG.LieType.Steinberg.G2.Perfect
+public import CFSG.LieType.Universal.Spin.Structure.Entries
+public import CFSG.LieType.Universal.Spin.Structure.Levels
+public import CFSG.LieType.Universal.Spin.Structure.Spinor
 
 public section
 
@@ -334,3 +330,30 @@ theorem uStar_map (φ : K →+* K) (hφ : ∀ c, φ (h.bar c) = h.bar (φ c))
 end HBlocks
 
 end CFSG.ComponentClassification.CatFactsL4U4
+
+end
+
+namespace CFSG.GH74.GLS.Stage2.Signalizer.Odd87
+open Matrix
+open CFSG
+open CFSG.ComponentClassification.CatFactsL4U4
+open CFSG.ComponentClassification.CatFactsL4U4.HBlocks
+open scoped MatrixGroups commutatorElement
+variable {F : Type} [Field F]
+
+public theorem X1_one_mul_self : (X1 (1 : F)) * X1 1 = 1 := by
+  ext i j
+  fin_cases i <;> fin_cases j <;> simp [X1, Matrix.mul_apply, Fin.sum_univ_four]
+
+end CFSG.GH74.GLS.Stage2.Signalizer.Odd87
+
+namespace CFSG.ComponentClassification.GSThmB.Catalog7L4
+open CFSG
+open Matrix
+open CFSG.ComponentClassification.CatFactsL4U4.HBlocks
+
+public theorem X1_eq_smul {k : Type} [Field k] (b : k) : X1 b = b • X1 (1 : k) := by
+  ext i j
+  fin_cases i <;> fin_cases j <;> simp [X1]
+
+end CFSG.ComponentClassification.GSThmB.Catalog7L4

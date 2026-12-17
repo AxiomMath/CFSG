@@ -25,8 +25,8 @@ theorem caseA_of_gen {p : ℕ} {K B : Subgroup X} (hH : I271Hyp p K B)
   have hCbB : Cb ≤ B := hCb ▸ inf_le_left
   have hCbC : ∀ q ∈ Cb, q ∈ Subgroup.centralizer (K : Set X) := fun q hq => (hCb ▸ hq).2
   have hCbel : IsElemAbelian p Cb := i271_isElemAbelian_of_le hBel hCbB
-  obtain ⟨c, hcard⟩ := i271_exists_card_eq hp hCbel
-  have hc2 : 2 ≤ c := by rw [← i271_pRank_eq hp hCbel hcard]; exact hc
+  obtain ⟨c, hcard⟩ := LocalAnalysis.RankThreeTheoremC.KFactProofs.Campbell.sqtkRank_card_pow hp hCbel
+  have hc2 : 2 ≤ c := by rw [← Solomon.LocalBalance.pRank_eq_of_card hp hCbel hcard]; exact hc
   have hTK' : ∀ k ∈ T, k ∈ K := fun k hk => hTK ▸ Subgroup.subset_closure hk
   have hTcore : ∀ k ∈ T, k ∈ coreIn p 3 B K := by
     intro k hk
@@ -35,7 +35,7 @@ theorem caseA_of_gen {p : ℕ} {K B : Subgroup X} (hH : I271Hyp p K B)
     obtain ⟨Q, hQ⟩ : ∃ Q : Subgroup X, Q = Cb ⊔ Subgroup.zpowers x := ⟨_, rfl⟩
     have hQB : Q ≤ B := hQ ▸ sup_le hCbB ((Subgroup.zpowers_le).2 hxB)
     have hQel : IsElemAbelian p Q := i271_isElemAbelian_of_le hBel hQB
-    obtain ⟨j, hj⟩ := i271_exists_card_eq hp hQel
+    obtain ⟨j, hj⟩ := LocalAnalysis.RankThreeTheoremC.KFactProofs.Campbell.sqtkRank_card_pow hp hQel
     have hCQ : Cb ≤ Q := hQ ▸ le_sup_left
     have hxQ : x ∈ Q := hQ ▸ Subgroup.mem_sup_right (Subgroup.mem_zpowers x)
     have hcj : c ≤ j := by
@@ -49,7 +49,7 @@ theorem caseA_of_gen {p : ℕ} {K B : Subgroup X} (hH : I271Hyp p K B)
       rw [Subgroup.eq_of_le_of_card_ge hCQ hle]
       exact hxQ
     have hj3 : 3 ≤ j := by omega
-    have hQrank : 3 ≤ CFSG.Open.pRank p Q := by rw [i271_pRank_eq hp hQel hj]; exact hj3
+    have hQrank : 3 ≤ CFSG.Open.pRank p Q := by rw [Solomon.LocalBalance.pRank_eq_of_card hp hQel hj]; exact hj3
     have hkQ : k ∈ Subgroup.centralizer (Q : Set X) := by
       have hQle : Q ≤ Subgroup.centralizer ({k} : Set X) := by
         rw [hQ]

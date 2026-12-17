@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.AGLEmbedding.CaseTwoNoSPCz
 import CFSG.LocalAnalysis.AGLEmbedding.CaseTwoNoSPOmega
 import CFSG.LocalAnalysis.AGLEmbedding.CaseTwoNoSPTransvect
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.GroupTheory.GroupAction.ConjAct
 
 public section
 
@@ -53,7 +55,7 @@ theorem commute_of_mem_normalizer_zpowers_of_coprime {p : ℕ} (hp : p.Prime) {x
     obtain ⟨r, hr⟩ := Subgroup.mem_zpowers_iff.mp
       ((Subgroup.mem_normalizer_iff.mp hxN g).mp (Subgroup.mem_zpowers g))
     have hxN' : x ∈ Subgroup.normalizer (Subgroup.zpowers (g ^ p) : Set X) := by
-      apply mem_normalizer_zpowers_of_mem_zpowers
+      apply mem_normalizer_zpowers_of_mem
       rw [← conj_pow, ← hr]
       have : (g ^ r) ^ p = (g ^ p) ^ r := by
         rw [← zpow_natCast, ← zpow_natCast, ← zpow_mul, ← zpow_mul, mul_comm]
@@ -75,7 +77,7 @@ theorem commute_of_mem_normalizer_zpowers_of_coprime {p : ℕ} (hp : p.Prime) {x
     obtain ⟨k, hk⟩ := Subgroup.mem_zpowers_iff.mp hhw
     have hxh : x * h * x⁻¹ = h := by
       rw [← hk, (hxw.zpow_right k).eq, mul_inv_cancel_right]
-    have hNg := conj_pow_eq_mul_pow hxg hxh N
+    have hNg := pow_conj_eq_mul_pow hxg hxh N
     rw [hN, one_mul, inv_one, mul_one] at hNg
     have hhN : h ^ N = 1 := by
       have h2 : g * h ^ N = g * 1 := by

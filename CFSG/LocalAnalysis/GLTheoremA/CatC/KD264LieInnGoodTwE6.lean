@@ -10,6 +10,8 @@ public import CFSG.LocalAnalysis.GLTheoremA.CatC.KD264LieInnGoodTwE6LangTorus
 import CFSG.HardMathSupport.Timmesfeld.LocalTwo.ExcInnerFamTw
 import CFSG.LieType.SeitzGeneration.ExcHigh.Classes
 public import CFSG.HardMathSupport.Timmesfeld.LocalTwo.ExcInnerTorus
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.Data.Nat.Prime.Defs
 
 public section
 
@@ -21,41 +23,6 @@ open CFSG.Open CFSG.Blueprint CFSG.Blueprint.Chevalley CFSG.LieType.Chevalley
 
 set_option linter.unusedSectionVars false
 
-
-private theorem dvd_of_orderOf_eq_three {p n : ℕ} (hp : p.Prime)
-    (he : orderOf ((n : ℕ) : ZMod p) = 3) : p ∣ n ^ 2 + n + 1 := by
-  have : Fact p.Prime := ⟨hp⟩
-  have h3 : ((n : ℕ) : ZMod p) ^ 3 = 1 := by
-    rw [← he]
-    exact pow_orderOf_eq_one _
-  have h1 : ((n : ℕ) : ZMod p) ≠ 1 := fun h => by
-    rw [h, orderOf_one] at he
-    omega
-  have h2 : (((n : ℕ) : ZMod p) - 1) *
-      (((n : ℕ) : ZMod p) ^ 2 + ((n : ℕ) : ZMod p) + 1) = 0 := by
-    linear_combination h3
-  have h5 := (mul_eq_zero.1 h2).resolve_left (sub_ne_zero.2 h1)
-  rw [← ZMod.natCast_eq_zero_iff]
-  push_cast
-  exact h5
-
-private theorem dvd_of_orderOf_eq_four {p n : ℕ} (hp : p.Prime)
-    (he : orderOf ((n : ℕ) : ZMod p) = 4) : p ∣ n ^ 2 + 1 := by
-  have : Fact p.Prime := ⟨hp⟩
-  have h4 : ((n : ℕ) : ZMod p) ^ 4 = 1 := by
-    rw [← he]
-    exact pow_orderOf_eq_one _
-  have h2 : ((n : ℕ) : ZMod p) ^ 2 ≠ 1 := fun h => by
-    have := orderOf_dvd_of_pow_eq_one h
-    rw [he] at this
-    have := Nat.le_of_dvd (by norm_num) this
-    omega
-  have h3 : (((n : ℕ) : ZMod p) ^ 2 - 1) * (((n : ℕ) : ZMod p) ^ 2 + 1) = 0 := by
-    linear_combination h4
-  have h5 := (mul_eq_zero.1 h3).resolve_left (sub_ne_zero.2 h2)
-  rw [← ZMod.natCast_eq_zero_iff]
-  push_cast
-  exact h5
 
 theorem perfectCentralizerPlanes_cat_twistedE6 (q : TauCeti.PrimePower)
     (hv : (TauCeti.LieTypeIndex.twistedE6 q).Valid) {p : ℕ} (hp : p.Prime) (hp5 : 5 ≤ p)
@@ -76,7 +43,7 @@ theorem perfectCentralizerPlanes_cat_twistedE6 (q : TauCeti.PrimePower)
   have hn1 : 1 ≤ q.p ^ q.exponent := Nat.one_le_pow _ _ hℓ.pos
   have hplanes : PerfectCentralizerPlanes p (twistedE6RootGroup K σ) := by
     by_cases hcnt : 2 ≤ degCountTw (orderOf (((q.p ^ q.exponent : ℕ)) : ZMod p))
-    · rcases HardMathSupport.Timmesfeld.LocalTwo.degCountTw_ge_two hcnt with h1 | h2 | h3 | h4 | h6
+    · rcases T263.DX.degCountTw_mem hcnt with h1 | h2 | h3 | h4 | h6
       ·
         by_cases hp7 : 7 ≤ p
         · exact PerfectCentralizerPlanes.of_mulEquiv e
@@ -89,7 +56,7 @@ theorem perfectCentralizerPlanes_cat_twistedE6 (q : TauCeti.PrimePower)
               exact absurd hp (by norm_num)
           subst hp5'
           have hd : 5 ∣ q.p ^ q.exponent - 1 :=
-            HardMathSupport.Timmesfeld.LocalTwo.dvd_sub_one_of_orderOf_eq_one hn1 h1
+            dvd_sub_one_of_orderOf_eq_one' hn1 h1
           exact perfectCentralizerPlanes_twistedE6_five hℓ hf hK σ hσ hpK (Or.inl (by omega))
       ·
         by_cases hp7 : 7 ≤ p
@@ -103,14 +70,14 @@ theorem perfectCentralizerPlanes_cat_twistedE6 (q : TauCeti.PrimePower)
               exact absurd hp (by norm_num)
           subst hp5'
           have hd : 5 ∣ q.p ^ q.exponent + 1 :=
-            CFSG.LieType.SeitzGeneration.ExcHigh.dvd_add_one_of_orderOf_eq_two hp h2
+            dvd_add_one_of_orderOf_eq_two hp h2
           exact perfectCentralizerPlanes_twistedE6_five hℓ hf hK σ hσ hpK (Or.inr (by omega))
       ·
         have hd : p ∣ (q.p ^ q.exponent) ^ 2 + q.p ^ q.exponent + 1 :=
-          dvd_of_orderOf_eq_three hp h3
+          dvd_sq_add_add_one_of_orderOf hp h3
         exact perfectCentralizerPlanes_twistedE6_three_cyc hℓ K hf hK σ hσ hp hp3 hd
       ·
-        have hd : p ∣ (q.p ^ q.exponent) ^ 2 + 1 := dvd_of_orderOf_eq_four hp h4
+        have hd : p ∣ (q.p ^ q.exponent) ^ 2 + 1 := dvd_sq_add_one_of_orderOf hp h4
         have : Fact q.p.Prime := ⟨hℓ⟩
         have : Fintype K := Fintype.ofFinite K
         have : CharP K q.p := charP_of_card_eq_prime_pow (f := q.exponent * 2)
@@ -124,7 +91,7 @@ theorem perfectCentralizerPlanes_cat_twistedE6 (q : TauCeti.PrimePower)
           rintro rfl
           norm_num at hdvd
         have hp7 : 7 ≤ p :=
-          HardMathSupport.Timmesfeld.LocalTwo.seven_le_of_prime_of_five_lt hp (by omega)
+          seven_le_of_prime_of_five_lt hp (by omega)
         have hq3 : 3 ≤ q.p ^ q.exponent := by
           have h2 : 2 ≤ q.p ^ q.exponent := Nat.one_lt_pow hf.ne' hℓ.one_lt
           by_contra hlt

@@ -2,6 +2,7 @@ module
 
 public import CFSG.GH74.Generic.Front.Defs
 public import CFSG.GH74.L5U5.ModelsInvolution
+import CFSG.Mathlib.GroupTheory.Solvable
 
 public section
 
@@ -26,20 +27,6 @@ theorem q8q8Diag_mem (M : ModelData F) {ρ : Q8 →* GL (Fin 2) F} (hρ : ∀ g,
   change diagGL (ρ x.1) (ρ x.2) ∈ M.K4
   rw [M.diagGL_mem_K4_iff]
   exact ⟨h1, h2, by rw [d1, d2, one_mul]⟩
-
-theorem commutator_sup_eq_of_perfect {G : Type*} [Group G] {A B : Subgroup G} (hA : ⁅A, A⁆ = A)
-    (hB : ⁅B, B⁆ = B) : ⁅A ⊔ B, A ⊔ B⁆ = A ⊔ B := by
-  apply le_antisymm
-  · rw [Subgroup.commutator_le]
-    intro g hg h hh
-    rw [commutatorElement_def]
-    exact (A ⊔ B).mul_mem ((A ⊔ B).mul_mem ((A ⊔ B).mul_mem hg hh) ((A ⊔ B).inv_mem hg))
-      ((A ⊔ B).inv_mem hh)
-  · refine sup_le ?_ ?_
-    · calc A = ⁅A, A⁆ := hA.symm
-        _ ≤ ⁅A ⊔ B, A ⊔ B⁆ := Subgroup.commutator_mono le_sup_left le_sup_left
-    · calc B = ⁅B, B⁆ := hB.symm
-        _ ≤ ⁅A ⊔ B, A ⊔ B⁆ := Subgroup.commutator_mono le_sup_right le_sup_right
 
 theorem goodSub_sup_of_perfect (T : Prop) {G : Type*} [Group G] {A B : Subgroup G}
     (hA : ⁅A, A⁆ = A) (hB : ⁅B, B⁆ = B) : GoodSub T (A ⊔ B) :=

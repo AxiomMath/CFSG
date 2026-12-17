@@ -96,7 +96,7 @@ theorem psi_block_WSL (i : Fin 3) (ψ : SL(3, K) →* ModGL Tag.E6 K) (c : Fin 2
     rwa [MonoidHom.comp_apply, conjSL_diagUnitOne_WSL] at this
   have hH : (ψ.comp (blockSL2 K 2 c)) (HSL s) = rootSL2 Tag.E6 K β (HSL s) := by
     have := DFunLike.congr_fun hs (HSL s)
-    rwa [MonoidHom.comp_apply, conjSL_diagUnitOne_HSL] at this
+    rwa [MonoidHom.comp_apply, StandardType.SCFourCover.diagUnitOne_fix_HSL] at this
   have hsplit : (ψ.comp (blockSL2 K 2 c)) (WSL) =
       ((ψ.comp (blockSL2 K 2 c)) (HSL s))⁻¹ * rootSL2 Tag.E6 K β WSL := by
     rw [← hW, nSL_eq_HSL_mul, map_mul, inv_mul_cancel_left]
@@ -146,7 +146,7 @@ theorem psi_block_HSL_mem (i : Fin 3) (ψ : SL(3, K) →* ModGL Tag.E6 K) (c : F
   obtain ⟨s, hs⟩ := exists_comp_conjSL_eq_rootSL2 hβ (ψ.comp (blockSL2 K 2 c)) a b hu hv
   have hH : (ψ.comp (blockSL2 K 2 c)) (HSL u) = rootSL2 Tag.E6 K β (HSL u) := by
     have := DFunLike.congr_fun hs (HSL u)
-    rwa [MonoidHom.comp_apply, conjSL_diagUnitOne_HSL] at this
+    rwa [MonoidHom.comp_apply, StandardType.SCFourCover.diagUnitOne_fix_HSL] at this
   have h1 : ψ (blockSL2 K 2 c (HSL u)) = rootSL2 Tag.E6 K β (HSL u) := hH
   rw [h1]
   exact (exceptional_Lang_root_rank_one_torus_transport Tag.E6 K hβ).2.1 u
@@ -160,7 +160,7 @@ theorem prod_rootReflection_frame_eq :
     simp only [List.mem_cons, List.not_mem_nil, or_false] at hγ
     rcases hγ with rfl | rfl | rfl | rfl | rfl | rfl <;>
       first | exact isRoot_e6A2Simple₀ _ | exact isRoot_e6A2Simple₁ _
-  refine eq_of_smul_single_eq fun j => ?_
+  refine LieType.Chevalley.ext_single fun j => ?_
   rw [list_prod_rootReflection_smul (τ := Tag.E6) rfl _ hroots, e6D4wp, wordProd_e6Word_smul]
   revert j
   decide +kernel

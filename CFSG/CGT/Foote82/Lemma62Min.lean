@@ -63,10 +63,10 @@ private theorem Conf62.commutator_eq {G S L K : Subgroup (GLV V)} (hc : Conf62 G
     (hmin : Min62 S L K) (hne : ⁅K, L⁆ ≠ ⊥) : ⁅K, L⁆ = K := by
   have hL := hc.setup.component
   have hperf : ⁅L, L⁆ = L :=
-    CFSG.ComponentClassification.Asc76.Sec5.commutator_self_of_isQuasisimple hL.2.2
+    QuasithinUnique.L246C127.MAbs.comm_eq_self hL.2.2
   have hle : ⁅K, L⁆ ≤ K := Subgroup.le_normalizer_iff_commutator_le_left.mp hc.L_le
   refine hle.eq_of_not_lt fun hlt => hne ?_
-  refine CFSG.ComponentClassification.Asc76.Sec5.commutator_eq_bot_of_commutator_commutator_eq_bot
+  refine commutator_eq_bot_of_commutator_commutator_eq_bot
     hperf (hmin _ hlt ?_ ?_)
   · exact fun s hs => mem_normalizer_commutator (hc.S_le hs)
       (le_normalizer_of_le_centralizer (fun l hl => (Subgroup.mem_inf.mp (hL.1 hl)).2) hs)
@@ -140,7 +140,7 @@ theorem Conf62.min_structure {G S L K : Subgroup (GLV V)} (hc : Conf62 G S L K)
 theorem Conf62.fixes_fixedSpace {G S L K : Subgroup (GLV V)} (hc : Conf62 G S L K)
     (hne : ⁅K, L⁆ ≠ ⊥) : ∀ l ∈ L, ∀ v ∈ fixedSpace K, l v = v := by
   have hperf : ⁅L, L⁆ = L :=
-    CFSG.ComponentClassification.Asc76.Sec5.commutator_self_of_isQuasisimple
+    QuasithinUnique.L246C127.MAbs.comm_eq_self
       hc.setup.component.2.2
   have hLK : ∀ l ∈ L, ∀ k ∈ K, l * k * l⁻¹ ∈ K := fun l hl k hk =>
     (Subgroup.mem_normalizer_iff.mp (hc.L_le hl) k).mp hk

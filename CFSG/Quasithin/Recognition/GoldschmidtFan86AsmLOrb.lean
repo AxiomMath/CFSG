@@ -22,10 +22,6 @@ theorem exists_conj {α v : V} (hα : valence Γ α = 5) (hv : valence Γ v = 5)
   obtain ⟨g, hg⟩ := P62.exists_smul_of_valence_eq F (u := α) (w := v) (by rw [hv, hα])
   exact ⟨g, hg, by rw [← hg]; exact L.equivariant g α hα⟩
 
-omit F in
-theorem cinv_lab {α : V} (hα : valence Γ α = 5) : L.z α ∈ Cinv G α :=
-  P62.cinv_iff.2 (L.isCentral α hα)
-
 theorem zSet_eq {α : V} (hα : valence Γ α = 5) (k : ℕ) :
     L.zSet k α = zBall Γ α (L.z α) k := by
   ext w

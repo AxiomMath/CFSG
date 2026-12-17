@@ -16,19 +16,6 @@ open CFSG.Assembly CFSG.AGLEmbeddingD2
 @[expose] def GGKFLieSeitzException (i : TauCeti.CFSGIndex) (p : ℕ) : Prop :=
   ∃ d : TauCeti.ValidLieTypeIndex, i = .lie d ∧ IsD2SeitzException p d.1
 
-theorem ggIsD2SeitzException_characteristic {p : ℕ} {d : TauCeti.LieTypeIndex}
-    (h : IsD2SeitzException p d) : d.characteristic = 2 := by
-  rcases h with ⟨-, ⟨q, hq, -, rfl⟩ | ⟨q, hq, -, rfl⟩ | ⟨q, hq, -, rfl⟩ |
-    ⟨q, hq, -, rfl | rfl⟩ | rfl⟩ | ⟨-, rfl | rfl⟩
-  · simpa using hq
-  · simpa using hq
-  · simpa using hq
-  · simpa using hq
-  · simpa using hq
-  · exact TauCeti.LieTypeIndex.characteristic_tits
-  · exact TauCeti.LieTypeIndex.characteristic_tits
-  · exact TauCeti.LieTypeIndex.characteristic_suzuki 2
-
 theorem ggGeneralizedFitting_le_of_seitz (hS : KFactSeitzRankTwo) {W : Type} [Group W]
     [Finite W] {p : ℕ} {H E : Subgroup W} (hyp : GGHypThreeSixteen p H E)
     (d : TauCeti.ValidLieTypeIndex)

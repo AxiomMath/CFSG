@@ -3,6 +3,7 @@ module
 public import CFSG.GH74.Generic.S1.NbrComp
 public import CFSG.GH74.Generic.S1.TQ3BadNbhd
 public import CFSG.GH74.Generic.S1.TQ3BadNorm
+import CFSG.Mathlib.Order.Hom.PowersetCard
 
 public section
 
@@ -78,7 +79,7 @@ theorem symJB_hL' (hN : Fr.NbrCommAt) (hK : KL3Table) (hs : IsSimpleGroup G)
     ∀ c ∈ Fr.symJB 3, orderOf c = 2 → (∀ a ∈ Fr.symJB 3, a * c = c * a) →
       centralizer ({c} : Set G) ≤ normalizer ((Fr.symJB 0 ⊔ Fr.symJB 1 : Subgroup G) : Set G) := by
   intro c hcJ hc2 _
-  have h2 := q3_two_ne_zero hF3
+  have h2 := two_ne_zero_of_card_three hF3
   rw [Fr.symJB_three] at hcJ
   obtain ⟨s, hsb, rfl⟩ := hcJ
   have hs2' : orderOf s = 2 := by
@@ -99,7 +100,7 @@ theorem exists_isS1A4' (hN : Fr.NbrCommAt) (hK : KL3Table) (hs : IsSimpleGroup G
     (hset : S1Setup G (Fr.X 4) (Fr.D 4).K) (hfront : S1Front G (Fr.X 4) (Fr.D 4).K) :
     ∃ J : Fin 4 → Subgroup G, IsS1A4 (Fr.X 4) (Fr.D 4).K J := by
   classical
-  have h2 := q3_two_ne_zero hF3
+  have h2 := two_ne_zero_of_card_three hF3
   obtain ⟨z, hz, hz2, hzc⟩ := Fr.symJB_center hF3
   have hcomm := Fr.symJB_comm hF3
   have hpair := Fr.symJB_pair hF3

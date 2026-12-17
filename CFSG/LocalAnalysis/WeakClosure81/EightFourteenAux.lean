@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.WeakClosure81.EightThirteenApi
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
 
 public section
 
@@ -29,44 +30,16 @@ theorem comm_mem_of_relIndex_two {P Q : Subgroup G} (h2 : P.relIndex Q = 2) {g :
     rw [heq]
     exact P.mul_mem h2 (P.inv_mem h1)
 
-theorem mem_normalizer_conjClosure_of_mem_normalizers {V K : Subgroup G} {t : G}
-    (htV : t ∈ normalizer (V : Set G)) (htK : t ∈ normalizer (K : Set G)) :
-    t ∈ normalizer (conjClosure V K : Set G) := by
-  have hS : t ∈ normalizer {x : G | ∃ h ∈ K, ∃ z ∈ V, h * z * h⁻¹ = x} := by
-    refine Subgroup.mem_normalizer_fintype fun n hn => ?_
-    obtain ⟨h, hh, z, hz, rfl⟩ := hn
-    exact ⟨t * h * t⁻¹, (Subgroup.mem_normalizer_iff.mp htK h).1 hh,
-      t * z * t⁻¹, (Subgroup.mem_normalizer_iff.mp htV z).1 hz, by group⟩
-  exact Subgroup.normalizer_le_normalizer_closure _ hS
-
-omit [Finite G] in
-theorem mem_normalizer_centralizer_of_mem {S : Subgroup G} {t : G} (ht : t ∈ S) :
-    t ∈ normalizer (centralizer (S : Set G) : Set G) := by
-  have key : ∀ s ∈ S, ∀ x ∈ centralizer (S : Set G), s * x * s⁻¹ ∈ centralizer (S : Set G) := by
-    intro s hs x hx
-    rw [Subgroup.mem_centralizer_iff]
-    intro y hy
-    have h1 : (s⁻¹ * y * s) * x = x * (s⁻¹ * y * s) :=
-      Subgroup.mem_centralizer_iff.mp hx _ (S.mul_mem (S.mul_mem (S.inv_mem hs) hy) hs)
-    calc y * (s * x * s⁻¹) = s * ((s⁻¹ * y * s) * x) * s⁻¹ := by group
-      _ = s * (x * (s⁻¹ * y * s)) * s⁻¹ := by rw [h1]
-      _ = (s * x * s⁻¹) * y := by group
-  rw [Subgroup.mem_normalizer_iff]
-  intro x
-  exact ⟨key t ht x, fun hx => by
-    have := key t⁻¹ (S.inv_mem ht) _ hx
-    simpa [mul_assoc] using this⟩
-
 section Sit
 
 variable {V H T A L K : Subgroup G} {i : ℕ}
 
 theorem Sit813.sGrp_le_T (h : Sit813 V H T i A L K) : sGrp H T A K ≤ T :=
-  sup_le Sit813.rGrp_le_T h.mem.1
+  sup_le rGrp_le_T h.mem.1
 
 theorem Sit813.sGrp_le_normalizer_K (h : Sit813 V H T i A L K) :
     sGrp H T A K ≤ normalizer (K : Set G) :=
-  sup_le (fun _ ht => (Sit813.mem_rGrp_iff.mp ht).2.1) (Sit813.a_le_normalizer h)
+  sup_le (fun _ ht => (mem_rGrp_iff.mp ht).2.1) (Sit813.a_le_normalizer h)
 
 theorem Sit813.sGrp_le_normalizer_V (h : Sit813 V H T i A L K) :
     sGrp H T A K ≤ normalizer (V : Set G) :=
@@ -75,7 +48,7 @@ theorem Sit813.sGrp_le_normalizer_V (h : Sit813 V H T i A L K) :
 theorem Sit813.sGrp_le_normalizer_v1Grp (h : Sit813 V H T i A L K) :
     sGrp H T A K ≤ normalizer (v1Grp V H T A K : Set G) := fun t ht => by
   have h1 := h.sGrp_le_normalizer_V ht
-  have h2 := mem_normalizer_centralizer_of_mem ht
+  have h2 := y10x_normalizer_cent_of_mem ht
   rw [Subgroup.mem_normalizer_iff] at h1 h2 ⊢
   intro x
   constructor
@@ -88,7 +61,7 @@ theorem Sit813.sGrp_le_normalizer_v1Grp (h : Sit813 V H T i A L K) :
 
 theorem Sit813.sGrp_le_normalizer_u1Grp (h : Sit813 V H T i A L K) :
     sGrp H T A K ≤ normalizer (u1Grp V H T A K : Set G) := fun _ ht =>
-  mem_normalizer_conjClosure_of_mem_normalizers (h.sGrp_le_normalizer_v1Grp ht)
+  mem_normalizer_conjClosure_of_mem_normalizer_A (h.sGrp_le_normalizer_v1Grp ht)
     (h.sGrp_le_normalizer_K ht)
 
 omit [Finite G] in
@@ -175,62 +148,6 @@ theorem Sit813.card_V_mul_card_V_le (h : Sit813 V H T i A L K) :
 end Sit
 
 omit [Finite G] in
-theorem exists_mul_of_mem_sup_of_comm {P Q : Subgroup G} (hc : ∀ x ∈ P, ∀ y ∈ Q, x * y = y * x)
-    {u : G} (hu : u ∈ P ⊔ Q) : ∃ x ∈ P, ∃ y ∈ Q, x * y = u := by
-  have hle : P ≤ normalizer (Q : Set G) := by
-    intro x hx
-    rw [Subgroup.mem_normalizer_iff]
-    intro y
-    constructor
-    · intro hy
-      have : x * y * x⁻¹ = y := by rw [hc x hx y hy]; group
-      rw [this]
-      exact hy
-    · intro hy
-      have h1 : x⁻¹ * (x * y * x⁻¹) = (x * y * x⁻¹) * x⁻¹ := hc x⁻¹ (P.inv_mem hx) _ hy
-      have h2 : x * y * x⁻¹ = y := by
-        have h3 : y = x⁻¹ * (x * y * x⁻¹) * x := by group
-        calc x * y * x⁻¹ = (x * y * x⁻¹ * x⁻¹) * x := by group
-          _ = x⁻¹ * (x * y * x⁻¹) * x := by rw [← h1]
-          _ = y := h3.symm
-      rw [← h2]
-      exact hy
-  have hu' : u ∈ ((P ⊔ Q : Subgroup G) : Set G) := hu
-  rw [Subgroup.coe_mul_of_left_le_normalizer_right P Q hle] at hu'
-  obtain ⟨x, hx, y, hy, rfl⟩ := Set.mem_mul.mp hu'
-  exact ⟨x, hx, y, hy, rfl⟩
-
-theorem sl2_exists_mulVec_eq {F : Type*} [Field F] {v w : Fin 2 → F} (hv : v ≠ 0) (hw : w ≠ 0) :
-    ∃ g : Matrix.SpecialLinearGroup (Fin 2) F,
-      (g : Matrix (Fin 2) (Fin 2) F).mulVec v = w := by
-  have key : ∀ {v : Fin 2 → F}, v ≠ 0 → ∃ g : Matrix.SpecialLinearGroup (Fin 2) F,
-      (g : Matrix (Fin 2) (Fin 2) F).mulVec v = ![1, 0] := by
-    intro v hv
-    by_cases h0 : v 0 = 0
-    · have h1 : v 1 ≠ 0 := by
-        intro h1
-        apply hv
-        ext i
-        fin_cases i <;> simp [h0, h1]
-      refine ⟨⟨!![0, (v 1)⁻¹; -(v 1), 0], ?_⟩, ?_⟩
-      · simp [Matrix.det_fin_two_of, h1]
-      · ext i
-        fin_cases i <;> simp [Matrix.mulVec, dotProduct, Fin.sum_univ_two, h0, h1]
-    · refine ⟨⟨!![(v 0)⁻¹, 0; -(v 1), v 0], ?_⟩, ?_⟩
-      · simp [Matrix.det_fin_two_of, h0]
-      · ext i
-        fin_cases i
-        · simp [Matrix.mulVec, dotProduct, Fin.sum_univ_two, h0]
-        · simp [Matrix.mulVec, dotProduct, Fin.sum_univ_two]
-          ring
-  obtain ⟨g₁, h₁⟩ := key hv
-  obtain ⟨g₂, h₂⟩ := key hw
-  refine ⟨g₂⁻¹ * g₁, ?_⟩
-  rw [Matrix.SpecialLinearGroup.coe_mul, ← Matrix.mulVec_mulVec, h₁, ← h₂,
-    Matrix.mulVec_mulVec, ← Matrix.SpecialLinearGroup.coe_mul, inv_mul_cancel,
-    Matrix.SpecialLinearGroup.coe_one, Matrix.one_mulVec]
-
-omit [Finite G] in
 theorem IsNaturalSL2Module.card_eq_sixteen {K U D : Subgroup G} (hnat : IsNaturalSL2Module K U D)
     (hD : ∀ u ∈ U, u ∈ D → u = 1) : Nat.card ↥U = 16 := by
   obtain ⟨F, hF, hFfin, hcard, φ, ψ, hφ, hψ, hker, heq⟩ := hnat
@@ -259,7 +176,7 @@ theorem IsNaturalSL2Module.fifteen_le_ncard_orbit {K U D : Subgroup G}
   let ψ' : G → (Fin 2 → F) := fun x => if hx : x ∈ U then Multiplicative.toAdd (ψ ⟨x, hx⟩) else 0
   have hsurj : {w : Fin 2 → F | w ≠ 0} ⊆ ψ' '' orb := by
     intro w hw
-    obtain ⟨g, hg⟩ := sl2_exists_mulVec_eq ha0 hw
+    obtain ⟨g, hg⟩ := exists_SL_mulVec_eq ha0 hw
     obtain ⟨k, hk⟩ := hφ g
     have hkU : (k : G) * u * (k : G)⁻¹ ∈ U := (Subgroup.mem_normalizer_iff.mp (hKU k.2) u).1 hu
     refine ⟨(k : G) * u * (k : G)⁻¹, ⟨k, k.2, rfl⟩, ?_⟩

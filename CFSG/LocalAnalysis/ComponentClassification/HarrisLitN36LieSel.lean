@@ -3,6 +3,10 @@ module
 public import CFSG.LocalAnalysis.ComponentClassification.HarrisLitHinSocle
 public import CFSG.LocalAnalysis.ComponentClassification.OddClassSelectorU
 public import CFSG.LocalAnalysis.ComponentClassification.OddSelectorSplitFour
+import CFSG.Mathlib.GroupTheory.IsSubnormal
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -40,7 +44,7 @@ theorem isComponentOf_map_conj_of_normal (hZ : center Y = ⊥) {τ : MulAut Y} {
   have hsn : Assembly.IsSubnormal L' CA :=
     .step (le_inf hL'W hL'CA) hn1 (.step inf_le_right hn2 (.refl CA))
   have hq' : IsQuasisimple ↥L' := LocalCores.isQuasisimple_of_mulEquiv
-    (L.equivMapOfInjective _ (conj_injective_of_center hZ)) hq
+    (L.equivMapOfInjective _ (conj_inj_of_center_bot hZ)) hq
   exact ⟨hL'CA, hsn, (AssemblyBPredicates.isQuasisimple_iff_native _).mpr hq'⟩
 
 omit [Finite Y] in
@@ -50,7 +54,7 @@ theorem lieModel_map_conj (hZ : center Y = ⊥) {L : Subgroup Y} {p m : ℕ}
       center ↥(L.map (MulAut.conj : Y →* MulAut Y))) .PSL 2 p m ∧
       Nat.card ↥(center ↥(L.map (MulAut.conj : Y →* MulAut Y))) = Nat.card ↥(center ↥L) := by
   let eL : ↥L ≃* ↥(L.map (MulAut.conj : Y →* MulAut Y)) :=
-    L.equivMapOfInjective _ (conj_injective_of_center hZ)
+    L.equivMapOfInjective _ (conj_inj_of_center_bot hZ)
   have hc : (center ↥L).map (eL : ↥L →* ↥(L.map (MulAut.conj : Y →* MulAut Y))) =
       center ↥(L.map (MulAut.conj : Y →* MulAut Y)) := Subgroup.map_center_eq eL
   refine ⟨lieModel_psl2_of_mulEquiv (QuotientGroup.congr _ _ eL hc).symm hLm, ?_⟩
@@ -64,9 +68,9 @@ theorem false_of_psl_ge_five_of_component [IsSimpleGroup Y] (hnab : ∃ a b : Y,
     (hLm : Blueprint.LieModel (↥L ⧸ center ↥L) .PSL 2 p m)
     (hodd : Odd (Nat.card ↥(center ↥L))) : False := by
   classical
-  have := finite_mulAut (Y := Y)
+  have := ggIE_finite_mulAut (L := Y)
   obtain ⟨eW, hWn, -, -, hWC, -⟩ := autSocle hnab
-  have hZ : center Y = ⊥ := CatLeaf.center_eq_bot_of_simple hnab
+  have hZ : center Y = ⊥ := GorensteinWalter.Helpers.center_eq_bot_of_noncommutative hnab
   have hF := CatLeaf.generalizedFitting_mulAut_eq_range hnab
   obtain ⟨⟨-, he, -⟩, k, _, _, hk, ⟨φ₀⟩⟩ := hY
   let φ : ↥(generalizedFitting (MulAut Y)) ≃* projectiveSL n k :=
@@ -83,7 +87,7 @@ theorem false_of_psl_ge_five_of_component [IsSimpleGroup Y] (hnab : ∃ a b : Y,
   have hsrc : Assembly.LowTwoRank.StatedClassicalModel (↥L' ⧸ center ↥L') .PSL 2 p m ∨
       Nonempty (↥L' ⧸ center ↥L' ≃* alternatingGroup (Fin 7)) ∨
       Assembly.LowTwoRank.StatedClassicalModel (↥L' ⧸ center ↥L') .PSL 3 2 2 :=
-    Or.inl (statedPSL2_of_lieModel hLm')
+    Or.inl (FooteLit.statedClassicalModel_of_lieModel_psl_two hLm')
   have hrank : Assembly.LowTwoRank.StatedClassicalModel (↥L' ⧸ center ↥L') .PSL 2 p m →
       2 ≤ CFSG.pRank 2 L' ∨ Odd (Nat.card (center ↥L')) :=
     fun _ => Or.inr (by rw [hcard]; exact hodd)
@@ -118,12 +122,12 @@ theorem false_of_psu_ge_five_of_component [IsSimpleGroup Y] (hnab : ∃ a b : Y,
     (hLn : ∀ c ∈ fixedPoints τ, ∀ l ∈ L, c * l * c⁻¹ ∈ L) (hq : IsQuasisimple ↥L)
     (hLm : Blueprint.LieModel (↥L ⧸ center ↥L) .PSL 2 p m)
     (hodd : Odd (Nat.card ↥(center ↥L))) : False := by
-  have := finite_mulAut (Y := Y)
+  have := ggIE_finite_mulAut (L := Y)
   obtain ⟨eW, hWn, hWs, hWnab, hWC, -⟩ := autSocle hnab
-  have hZ : center Y = ⊥ := CatLeaf.center_eq_bot_of_simple hnab
+  have hZ : center Y = ⊥ := GorensteinWalter.Helpers.center_eq_bot_of_noncommutative hnab
   have hF := CatLeaf.generalizedFitting_mulAut_eq_range hnab
   have hM : Blueprint.LieModel ↥(generalizedFitting (MulAut Y)) .PSU n ℓ e :=
-    LieType.CurtisTits.lieModel_of_mulEquiv eW (Or.inl ⟨by simp [Blueprint.classicalTags], hY⟩)
+    Blueprint.LieModel.of_mulEquiv eW (Or.inl ⟨by simp [Blueprint.classicalTags], hY⟩)
   have hL'W : L.map (MulAut.conj : Y →* MulAut Y) ≤ generalizedFitting (MulAut Y) :=
     hF ▸ map_le_range _ _
   obtain ⟨hLm', hcard⟩ := lieModel_map_conj hZ hLm

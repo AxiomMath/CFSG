@@ -6,6 +6,8 @@ public import CFSG.LocalAnalysis.ComponentClassification.UnbalancedGSCSubfieldCe
 public import CFSG.LocalAnalysis.ComponentClassification.CatalogueBLinearTwoFixedCoordinates
 public import CFSG.GroupTheory.LocalCores.PrimeSetCore
 public import CFSG.LinearAlgebra.LinearGroups.LinearTwo
+import CFSG.Mathlib.Order.Hom.PowersetCard
+import CFSG.Mathlib.Algebra.CharP.Invertible
 
 public noncomputable section
 
@@ -15,22 +17,12 @@ open Matrix CFSG.ComponentClassification.CatalogueSchreierLinearTwo CFSG.Gorenst
 open CFSG.LocalAnalysis.ComponentInitial.UnitaryHigher (mem_coordinateG_iff
   sl_eq_of_coordinateGLAction_eq exists_coordinateE_factor coordinateE_factor_unique
   fieldExtension_mem_E fieldExtension_mem_G_iff fieldExtension_mul fieldExtension_inv
-  coordinateD_eq_G even_linear_two_involution_normal_forms coordinateGLAction_toGL
-  eq_one_of_sq_eq_one)
+  coordinateD_eq_G even_linear_two_involution_normal_forms coordinateGLAction_toGL)
 open CFSG.Wreathed.CentralSL2 (fieldPerm fieldPerm_apply)
 
 namespace EvenCatalog
 
 section General
-
-theorem eq_one_of_mem_oddCore_of_two_pow {G : Type*} [Group G] [Finite G] {x : G}
-    (hx : x ∈ CFSG.oddCore G) {k : ℕ} (hk : x ^ 2 ^ k = 1) : x = 1 := by
-  have h1 : orderOf x ∣ 2 ^ k := orderOf_dvd_of_pow_eq_one hk
-  have h2 : orderOf x ∣ Nat.card (CFSG.oddCore G) := Subgroup.orderOf_dvd_natCard _ hx
-  have hcop : Nat.Coprime (2 ^ k) (Nat.card (CFSG.oddCore G)) :=
-    Nat.Coprime.pow_left k (Nat.coprime_two_left.mpr odd_card_oddCore)
-  exact orderOf_eq_one_iff.mp
-    (Nat.Coprime.eq_one_of_dvd (Nat.Coprime.coprime_dvd_left h1 hcop) h2)
 
 theorem oddCore_eq_bot_of_forall_two_pow {G : Type*} [Group G] [Finite G]
     (h : ∀ x : G, ∃ k : ℕ, x ^ 2 ^ k = 1) : CFSG.oddCore G = ⊥ := by
@@ -95,14 +87,6 @@ section Translations
 
 variable {K : Type} [Field K]
 
-theorem translation_mul_translation (b c : K) :
-    translation K b * translation K c = translation K (b + c) := by
-  rw [← CFSG.LinearGroups.translationHom_apply, ← CFSG.LinearGroups.translationHom_apply,
-    ← map_mul, ← ofAdd_add, CFSG.LinearGroups.translationHom_apply]
-
-theorem translation_zero : translation K 0 = 1 := by
-  rw [← CFSG.LinearGroups.translationHom_apply, ofAdd_zero, map_one]
-
 theorem translation_injective : Function.Injective (translation K) := fun b c h => by
   have h1 := congrArg (fun π : Equiv.Perm (Omega K) => π (some 0)) h
   simpa [translation_some] using h1
@@ -131,7 +115,7 @@ theorem coordinateGLAction_upper (b : K) :
 variable [CharP K 2]
 
 theorem translation_mul_self (b : K) : translation K b * translation K b = 1 := by
-  rw [translation_mul_translation, CharTwo.add_self_eq_zero, translation_zero]
+  rw [AGLEmbedding.LieOut.translation_mul_translation, CharTwo.add_self_eq_zero, AGLEmbedding.LieOut.translation_zero_eq_one]
 
 theorem eq_sl2UpperUnipotent_of_commute {A : SpecialLinearGroup (Fin 2) K}
     (h : A * sl2UpperUnipotent 1 = sl2UpperUnipotent 1 * A) :
@@ -187,7 +171,7 @@ theorem mem_inf_centralizer_translation_one_iff {x : Equiv.Perm (Omega K)} :
       ⟨mul_mem (translation_mem_coordinateE b) (fieldExtension_mem_E φ), ?_⟩
     rw [Subgroup.mem_centralizer_singleton_iff, commute_iff_eq, mul_assoc,
       UnbalancedGS.SubfieldCentralizer.fieldExtension_mul_translation, map_one, ← mul_assoc,
-      translation_mul_translation, ← mul_assoc, translation_mul_translation, add_comm]
+      AGLEmbedding.LieOut.translation_mul_translation, ← mul_assoc, AGLEmbedding.LieOut.translation_mul_translation, add_comm]
 
 end Translations
 
@@ -206,8 +190,8 @@ theorem conj_mem_coordinateU {x u : Equiv.Perm (Omega K)}
       ((fieldExtension K φ)⁻¹ * (translation K b)⁻¹) = translation K b *
         (fieldExtension K φ * translation K c * (fieldExtension K φ)⁻¹) *
           (translation K b)⁻¹ by group,
-    fieldExtension_conj_translation, translation_mul_translation, add_comm,
-    ← translation_mul_translation, mul_inv_cancel_right]
+    fieldExtension_conj_translation, AGLEmbedding.LieOut.translation_mul_translation, add_comm,
+    ← AGLEmbedding.LieOut.translation_mul_translation, mul_inv_cancel_right]
 
 theorem inf_centralizer_translation_one_eq :
     coordinateE K ⊓ Subgroup.centralizer {translation K 1} =
@@ -224,7 +208,7 @@ theorem inf_centralizer_translation_one_eq :
       rwa [CFSG.LocalAnalysis.ComponentInitial.UnitaryHigher.fieldExtension_one, mul_one] at h
     · rintro _ ⟨φ, rfl⟩
       have h := mem_inf_centralizer_translation_one_iff.mpr ⟨0, φ, rfl⟩
-      rwa [translation_zero, one_mul, ← fieldPerm_apply] at h
+      rwa [AGLEmbedding.LieOut.translation_zero_eq_one, one_mul, ← fieldPerm_apply] at h
 
 theorem oddCore_inf_centralizer_translation_one {H : Subgroup (Equiv.Perm (Omega K))}
     (hGH : coordinateG K ≤ H) (hHE : H ≤ coordinateE K) :
@@ -237,8 +221,8 @@ theorem oddCore_inf_centralizer_translation_one {H : Subgroup (Equiv.Perm (Omega
   · intro u hu
     obtain ⟨b, rfl⟩ := mem_coordinateU_iff.mp hu
     refine Subgroup.mem_inf.mpr ⟨hGH (CFSG.LinearGroups.translation_mem_coordinateG b), ?_⟩
-    rw [Subgroup.mem_centralizer_singleton_iff, commute_iff_eq, translation_mul_translation,
-      translation_mul_translation, add_comm]
+    rw [Subgroup.mem_centralizer_singleton_iff, commute_iff_eq, AGLEmbedding.LieOut.translation_mul_translation,
+      AGLEmbedding.LieOut.translation_mul_translation, add_comm]
   · intro x hx u hu
     exact conj_mem_coordinateU
       (Subgroup.mem_inf.mpr ⟨hHE (Subgroup.mem_inf.mp hx).1, (Subgroup.mem_inf.mp hx).2⟩) hu
@@ -250,7 +234,7 @@ theorem oddCore_inf_centralizer_translation_one {H : Subgroup (Equiv.Perm (Omega
     have hφ : φ = 1 := RingEquiv.ext fun c => by
       have h1 := hcomm (translation K c) (CFSG.LinearGroups.translation_mem_coordinateU c)
       rw [mul_assoc, UnbalancedGS.SubfieldCentralizer.fieldExtension_mul_translation,
-        ← mul_assoc, ← mul_assoc, translation_mul_translation, translation_mul_translation]
+        ← mul_assoc, ← mul_assoc, AGLEmbedding.LieOut.translation_mul_translation, AGLEmbedding.LieOut.translation_mul_translation]
         at h1
       have h2 := translation_injective (mul_right_cancel h1)
       change φ c = c
@@ -413,7 +397,7 @@ theorem orderOf_translation_one (k : Type) [Field k] [CharP k 2] :
   refine orderOf_eq_prime (Subtype.ext ?_) fun h => ?_
   · rw [Subgroup.coe_pow, sq, translation_mul_self, Subgroup.coe_one]
   · have h1 := congrArg Subtype.val h
-    rw [Subgroup.coe_one, ← translation_zero] at h1
+    rw [Subgroup.coe_one, ← AGLEmbedding.LieOut.translation_zero_eq_one] at h1
     exact one_ne_zero (translation_injective h1)
 
 @[expose] def pslEquivSubfieldGImage (k : Subfield K) :
@@ -494,16 +478,6 @@ theorem oddCore_inf_centralizer_fieldExtension {g : ℕ} (hg : 1 ≤ g)
     rw [pow_one, ← zpow_natCast, ← _root_.zpow_mul, mul_comm, _root_.zpow_mul, zpow_natCast,
       fieldExtension_sq_eq_one hσ2, _root_.one_zpow]
 
-theorem eq_zero_or_one_of_card_two {k : Type*} [Field k] (hk : Nat.card k = 2) (x : k) :
-    x = 0 ∨ x = 1 := by
-  classical
-  have : Finite k := Nat.finite_of_card_ne_zero (by rw [hk]; norm_num)
-  have : Fintype k := Fintype.ofFinite k
-  have huniv : ({0, 1} : Finset k) = Finset.univ := Finset.eq_univ_of_card _ (by
-    rw [Finset.card_pair zero_ne_one, ← Nat.card_eq_fintype_card, hk])
-  have hx : x ∈ ({0, 1} : Finset k) := huniv ▸ Finset.mem_univ x
-  simpa using hx
-
 theorem card_oddCore_perm_three_prod :
     Nat.card (CFSG.oddCore (Equiv.Perm (Fin 3) × Multiplicative (ZMod 2))) = 3 := by
   set G := Equiv.Perm (Fin 3) × Multiplicative (ZMod 2)
@@ -552,7 +526,7 @@ theorem nonempty_inf_centralizer_mulEquiv (hK : Nat.card K = 2 ^ 2) {σ : K ≃+
   set F := (fieldPerm K).range with hF
   have hfix : ∀ φ : K ≃+* K, ∀ x ∈ k, φ x = x := by
     intro φ x hx
-    rcases eq_zero_or_one_of_card_two hk2 ⟨x, hx⟩ with h | h
+    rcases CFSG.eq_zero_or_eq_one_of_card_eq_two hk2 ⟨x, hx⟩ with h | h
     · rw [show x = 0 from congrArg Subtype.val h, map_zero]
     · rw [show x = 1 from congrArg Subtype.val h, map_one]
   have hcomm : ∀ (r : J) (s : F), Commute (J.subtype r) (F.subtype s) := by

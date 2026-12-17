@@ -121,7 +121,7 @@ theorem width_add_two_le (hm : 4 ≤ m) (T : Setting (PG m)) (hn : 1 ≤ T.width
       (((MonoidHom.ofInjective hr).trans (MulEquiv.subgroupCongr hrange)).symm.trans
         (Phat.equivMapOfInjective (ι m) ι_injective))
   have hP : IsExtraspecialPGroup 2 (Phat.map (ι m)) :=
-    isExtraspecialPGroup_of_mulEquiv E T.extraspecial
+    RankThree.PartOne.FixedRank36.isExtraspecialPGroup_of_equiv E T.extraspecial
   have hPcard : Nat.card (Phat.map (ι m)) = 2 ^ (1 + 2 * T.width) := by
     rw [← Nat.card_congr E.toEquiv, T.card_Q_eq]
   have hT : hermTransvectionGL (hermB m) he' 1 ∈ Phat.map (ι m) := ⟨tvU e, htv, ι_tvU he'⟩

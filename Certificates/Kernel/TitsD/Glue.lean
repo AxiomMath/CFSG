@@ -54,7 +54,7 @@ theorem lay1_dist :
 theorem lays : layAt CFSG.KD.TitsOct.LAY0 87 = 8 ∧ layAt CFSG.KD.TitsOct.LAY1 45 = 7 ∧
     layAt CFSG.KD.TitsOct.LAY1 1862 = 8 ∧ layAt CFSG.KD.TitsOct.LAY1 1896 = 8 := by
   have h := layP
-  simp only [bAnd_eq', Bool.and_eq_true] at h
+  simp only [Raw.Orb.bAnd_eq, Bool.and_eq_true] at h
   exact ⟨Nat.eq_of_beq_eq_true h.1, Nat.eq_of_beq_eq_true h.2.1,
     Nat.eq_of_beq_eq_true h.2.2.1, Nat.eq_of_beq_eq_true h.2.2.2⟩
 
@@ -75,7 +75,7 @@ theorem wPtM {m : ℕ} {F FI : ℕ → ℕ} {g : ℕ → Pm} (hF : ∀ j < m, PR
   | c :: wd, hw, x => by
     have h1 := lett_prepM hF hFI (hw c List.mem_cons_self).1 (hw c List.mem_cons_self).2
     have h2 := wPtM hF hFI wd (fun c' hc' => hw c' (List.mem_cons_of_mem _ hc')) x
-    have e : wPt F FI (c :: wd) x = gp (lett F FI c) (wPt F FI wd x) := strictN_eq' _ _
+    have e : wPt F FI (c :: wd) x = gp (lett F FI c) (wPt F FI wd x) := CFSG.KS.PF.strictN_eqP _ _
     rw [e, h2, gp_eq h1 (wordP g wd x)]
     simp [wordP, Equiv.Perm.mul_apply]
 
@@ -91,17 +91,13 @@ theorem wordM_mem {m : ℕ} {S : Subgroup Pm} {g : ℕ → Pm} (hg : ∀ j < m, 
   · exact hg _ hm
   · exact Subgroup.inv_mem _ (hg _ hm)
 
-theorem getD_mem' {l : List (List ℕ)} {i : ℕ} (hi : i < l.length) : l.getD i [] ∈ l := by
-  rw [getD_eq [] hi]
-  exact List.getElem_mem hi
-
 theorem bind_ev {m : ℕ} {F FI E : ℕ → ℕ} {g : ℕ → Pm} (hF : ∀ j < m, PR (F j) (g j))
     (hFI : ∀ j < m, PR (FI j) (g j)⁻¹) {ws : List (List ℕ)} (hb : bindK F FI E ws = true)
     (hw : ∀ w ∈ ws, ∀ c ∈ w, 2 ≤ c ∧ c < 2 * m + 2) {i : ℕ} (hi : i < ws.length) :
     ∀ y < 1755, gp (E i) y = ev (wordP g (ws.getD i [])) y := by
   intro y hy
   rw [bindK_sound hb i hi y hy, ← getD_eq [] hi,
-    wPtM hF hFI _ (hw _ (getD_mem' hi)) ⟨y, hy⟩]
+    wPtM hF hFI _ (hw _ (Fi22Gen.getD_mem hi)) ⟨y, hy⟩]
   simp [ev, hy]
 
 theorem dW : CFSG.KD.TitsD.wPt.length = 10 ∧ CFSG.KD.TitsD.w1Ln.length = 6 ∧
@@ -114,7 +110,7 @@ theorem dW : CFSG.KD.TitsD.wPt.length = 10 ∧ CFSG.KD.TitsD.w1Ln.length = 6 ∧
 @[expose] noncomputable def gN (j : ℕ) : Pm := genPerm titsNArrs j
 
 theorem hNG {j : ℕ} (hj : j < 10) : PR (FN j) (gN j) ∧ PR (CFSG.KD.TitsD.NI j) (gN j)⁻¹ :=
-  pr_field (L₀ := 61) (m := 10) hj (by omega) (allN_iff'.1 invN j hj)
+  pr_field (L₀ := 61) (m := 10) hj (by omega) (Raw.Orb.allN_iff.1 invN j hj)
 
 theorem gN_mem {j : ℕ} (hj : j < 10) : gN j ∈ titsN := genN_mem hj
 
@@ -168,7 +164,7 @@ theorem eP_mem {i : ℕ} : eP i ∈ titsH := by
   refine wordM_mem (m := 9) (fun j hj => gH_mem hj) ?_
   intro c hc
   by_cases hi : i < CFSG.KD.TitsD.wPt.length
-  · exact dW.2.2.2.1 _ (getD_mem' hi) c hc
+  · exact dW.2.2.2.1 _ (Fi22Gen.getD_mem hi) c hc
   · rw [List.getD_eq_default _ _ (by omega)] at hc
     simp at hc
 
@@ -343,7 +339,7 @@ theorem eL_mem {s i : ℕ} : eL s i ∈ titsN := by
     · exact dW.2.2.2.2.1
     · exact dW.2.2.2.2.2
   by_cases hi : i < (if s = 0 then CFSG.KD.TitsD.w1Ln else CFSG.KD.TitsD.w2Ln).length
-  · exact hw _ (getD_mem' hi) c hc
+  · exact hw _ (Fi22Gen.getD_mem hi) c hc
   · rw [List.getD_eq_default _ _ (by omega)] at hc
     simp at hc
 
@@ -393,7 +389,7 @@ theorem lnLoc : LnLoc ↥titsD octGraph (Sum.inr 0) (ofCode 45) (ofCode 1862) (o
     obtain ⟨r, hr', k, hk, e⟩ := reach titsN_le_titsD hfix (fun j hj => gN_mem hj) hNG'.1 hr
       (vCode b) (vCode_lt b) hl
     rw [ofCode_vCode] at e
-    rw [bIf_d] at hr'
+    rw [Raw.Orb.bIf_eq] at hr'
     split_ifs at hr' with h1
     · left
       rw [Nat.eq_of_beq_eq_true h1] at e

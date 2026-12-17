@@ -2,6 +2,8 @@ module
 
 public import Certificates.Data.Kernel.K36K.Exc
 public import CFSG.Certificates.Kernel.CoreD2K.Sound
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Shared.Init.Data.Bool
 
 public section
 
@@ -10,29 +12,6 @@ namespace CFSG.KD.K36K
 open CFSG.KC.Enum CFSG.KS CFSG.KS.Raw CFSG.KS.Prim CFSG.KS.PEnum CFSG.KS.MaxD2 CFSG.KS.K36K
   CFSG.KD.CoreD2K
 open CFSG.PSL3Four.Native CFSG.ComponentClassification.PSL3Four
-
-theorem mem_normalizer_closure {X : Type*} [Group X] [Finite X] {S : Set X} {c : X}
-    (h : ∀ x ∈ S, c * x * c⁻¹ ∈ Subgroup.closure S) :
-    c ∈ Subgroup.normalizer (Subgroup.closure S : Set X) := by
-  set Y := Subgroup.closure S with hY
-  have hle : Y.map (MulAut.conj c).toMonoidHom ≤ Y := by
-    rw [hY, MonoidHom.map_closure, Subgroup.closure_le]
-    rintro _ ⟨x, hx, rfl⟩
-    exact h x hx
-  have heq : Y.map (MulAut.conj c).toMonoidHom = Y :=
-    Subgroup.eq_of_le_of_card_ge hle
-      (Subgroup.card_map_of_injective (f := (MulAut.conj c).toMonoidHom)
-        (MulAut.conj c).injective).ge
-  rw [Subgroup.mem_normalizer_iff]
-  intro y
-  constructor
-  · intro hy
-    exact hle ⟨y, hy, rfl⟩
-  · intro hy
-    rw [← heq] at hy
-    obtain ⟨x, hx, hxy⟩ := hy
-    change c * x * c⁻¹ = c * y * c⁻¹ at hxy
-    rwa [← mul_left_cancel (mul_right_cancel hxy)]
 
 section Packed
 

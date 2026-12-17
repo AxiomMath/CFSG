@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.StandardType.GGSecFiveWeylBLevi
 public import CFSG.LocalAnalysis.StandardType.GGPresentationReduce
 import all CFSG.LieType.Universal.SymplecticRoots
+import CFSG.Mathlib.Algebra.Group.Basic
 
 public section
 
@@ -226,11 +227,6 @@ section Cent
 
 variable {X : Type*} [Group X]
 
-theorem sp_conj_mul_eq_of_conj {a b x : X} (ha : a * x * a⁻¹ = x) (hb : b * x * b⁻¹ = x) :
-    (a * b) * x * (a * b)⁻¹ = x := by
-  calc (a * b) * x * (a * b)⁻¹ = a * (b * x * b⁻¹) * a⁻¹ := by group
-    _ = x := by rw [hb, ha]
-
 theorem sp_conj_inv_eq_of_conj {a x : X} (ha : a * x * a⁻¹ = x) : a⁻¹ * x * a⁻¹⁻¹ = x := by
   calc a⁻¹ * x * a⁻¹⁻¹ = a⁻¹ * (a * x * a⁻¹) * a := by rw [ha]; group
     _ = x := by group
@@ -357,7 +353,7 @@ theorem spFrame_cent_zeroSign (hn3 : 3 ≤ n)
   have hcy := spFrame_cent_levi h2 hn h hy hα hyfix hz
   have hcu := spFrame_cent_zeroSwap h2 hn h hc hu hα hαc hz
   rw [e, map_mul, map_mul, map_inv]
-  exact sp_conj_mul_eq_of_conj (sp_conj_mul_eq_of_conj hcu hcy) (sp_conj_inv_eq_of_conj hcu)
+  exact conj_mul_eq_of_conj (conj_mul_eq_of_conj hcu hcy) (sp_conj_inv_eq_of_conj hcu)
 
 theorem spFrame_hcent (hn3 : 3 ≤ n) :
     ∀ (w : (coxeterMatrix (isFiniteType_cartanC (n + 1))).Group) (α : Fin (n + 1) → ℤ),
@@ -412,7 +408,7 @@ theorem spFrame_hcent (hn3 : 3 ≤ n) :
   have hcv := spFrame_cent_levi h2 hn h hv hα hvfix hz
   have e : w = u⁻¹ * z₀⁻¹ * (z₀ * u * w) := by group
   rw [e, map_mul, map_mul, map_inv, map_inv]
-  exact sp_conj_mul_eq_of_conj (sp_conj_mul_eq_of_conj (sp_conj_inv_eq_of_conj hcu.1)
+  exact conj_mul_eq_of_conj (conj_mul_eq_of_conj (sp_conj_inv_eq_of_conj hcu.1)
     (sp_conj_inv_eq_of_conj hcz.1)) hcv
 
 end Cent
@@ -449,7 +445,7 @@ variable {n : ℕ}
 theorem exists_spRealizes_perm (hn : 1 ≤ n) (σ : Equiv.Perm (Fin (n + 1))) :
     ∃ g : (coxeterMatrix (isFiniteType_cartanC (n + 1))).Group, SpRealizes (n + 1) g σ 1 := by
   by_cases h0 : σ 0 = 0
-  · obtain ⟨v, -, hv⟩ := exists_spLeviW_perm (n := n) σ.support.card σ le_rfl h0
+  · obtain ⟨v, -, hv⟩ := exists_spLeviW_perm (n := n) σ.supportFinset.card σ le_rfl h0
     exact ⟨v, hv⟩
   · have hc : 1 ≤ (σ 0).val := by
       have := Fin.val_ne_of_ne h0

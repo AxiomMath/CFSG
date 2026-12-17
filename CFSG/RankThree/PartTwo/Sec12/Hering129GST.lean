@@ -91,7 +91,7 @@ theorem hj_of_mem_lA422_free_ST (hNF : KS128NotHJFree) (h423 : Sec4.Item4_23)
       intro σ hσ
       obtain ⟨g, hgN, hgK, rfl⟩ := Sec4.mem_autIn_iff.mp hσ
       apply Subtype.ext
-      rw [Sec4.normalizerMonoidHom_apply_coe]
+      rw [StandardType.GGRootNorm.coe_normalizerMonoidHom]
       have hga : g * a = a * g := Subgroup.mem_centralizer_singleton_iff.mp (hKa hgK)
       rw [hga, mul_inv_cancel_right]
     have := card_le_three_of_le_transvectionGroup hAe h27 haA hcA ha1 hc1 hca hle hfix

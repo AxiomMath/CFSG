@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Quasithin.Vol2.Ch6Sec1Lem5DM
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
 
 public section
 
@@ -170,7 +171,7 @@ theorem borelL_le_normalizer_commutator_ch615 (c : Cx615C G T M L V H n)
   have hKCeq := Subgroup.coe_mul_of_left_le_normalizer_right K C hKC
   have hHY : H ≤ Subgroup.normalizer (Y : Set G) :=
     le_normalizer_commutator_ch6 (le_normalizer_conjClosure _ _) (le_normalizer_oTwoUpper H)
-  have hEH : E ≤ H := (omegaOneCenterOf_le (thompsonJ T)).trans ((thompsonJ_le_self T).trans hTH)
+  have hEH : E ≤ H := (RankThree.PartTwo.Sec15.SimsBaumann.sbl2triv_omega_le (thompsonJ T)).trans ((thompsonJ_le_self T).trans hTH)
   have hEYeq := Subgroup.coe_mul_of_right_le_normalizer_left Y
     (E ⊓ Subgroup.centralizer (K : Set G)) ((inf_le_left.trans hEH).trans hHY)
   have hTK : T ≤ Subgroup.normalizer (K : Set G) := hTH.trans (le_normalizer_oTwoUpper H)
@@ -225,7 +226,7 @@ theorem borelL_le_normalizer_commutator_ch615 (c : Cx615C G T M L V H n)
       exact Subgroup.commutator_mem_commutator (hYUH hy) hk
     · exact Subgroup.commutator_mono hUHW le_sup_left
   have hBW : borelL T L ≤ Subgroup.normalizer (Wc : Set G) := fun b hb =>
-    mem_normalizer_conjClosure_ch615
+    LocalAnalysis.WeakClosure81.mem_normalizer_conjClosure_of_mem_normalizer_A
       (Subgroup.inf_normalizer_le_normalizer_inf
         ⟨A4.normalizer_le_normalizer_omegaOneCenterOf (thompsonJ T) (hBJ hb),
           hXU (Subgroup.mem_sup_left hb)⟩) (hN hb)
@@ -235,15 +236,6 @@ theorem borelL_le_normalizer_commutator_ch615 (c : Cx615C G T M L V H n)
 end Cx615C
 
 namespace Cx615C
-
-omit [Finite G] in
-theorem mem_normalizer_zpowers_ch615 {z g : G} (h : g * z = z * g) :
-    g ∈ Subgroup.normalizer (Subgroup.zpowers z : Set G) := by
-  refine Subgroup.centralizer_le_normalizer _ ?_
-  rw [Subgroup.mem_centralizer_iff]
-  intro x hx
-  obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.mp hx
-  exact (Commute.zpow_right h k).eq.symm
 
 theorem cXU615_le_ch615 (h432 : Stmt4_3_2) (c : Cx615C G T M L V H n)
     (hN : borelL T L ≤ Subgroup.normalizer ((kStar615 T L H : Subgroup G) : Set G)) :
@@ -355,11 +347,11 @@ theorem cXU615_le_ch615 (h432 : Stmt4_3_2) (c : Cx615C G T M L V H n)
   have hloc : IsTwoLocal (Subgroup.normalizer (Subgroup.zpowers z : Set G)) :=
     ⟨_, hPne, hP2, rfl⟩
   have hLT : L ⊔ T ≤ Subgroup.normalizer (Subgroup.zpowers z : Set G) :=
-    sup_le (fun l hl => mem_normalizer_zpowers_ch615 (Subgroup.mem_centralizer_iff.mp hzL l hl))
-      (fun t ht => mem_normalizer_zpowers_ch615 (hzT t ht))
+    sup_le (fun l hl => LocalAnalysis.UniquenessCase.UC22.R847O3.mem_normalizer_zpowers_of_mul_comm (Subgroup.mem_centralizer_iff.mp hzL l hl))
+      (fun t ht => LocalAnalysis.UniquenessCase.UC22.R847O3.mem_normalizer_zpowers_of_mul_comm (hzT t ht))
   have hzU : z ∈ conjClosure Z X := conjClosure_mono le_rfl le_sup_right hzUH
   have hCz : C ≤ Subgroup.normalizer (Subgroup.zpowers z : Set G) := fun x hx =>
-    mem_normalizer_zpowers_ch615 (Subgroup.mem_centralizer_iff.mp hx.2 z hzU).symm
+    LocalAnalysis.UniquenessCase.UC22.R847O3.mem_normalizer_zpowers_of_mul_comm (Subgroup.mem_centralizer_iff.mp hx.2 z hzU).symm
   exact hCz.trans (le_of_isUniqueM_of_le_twoLocal (h.isUniqueM h432) hLT hloc)
 
 end Cx615C

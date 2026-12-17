@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.LyonsUnitaryFour.SylowColumns.Congruences
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 
@@ -30,7 +31,7 @@ theorem mem_center_of_outer_order_five {S : Type} [Group S] {K : Type} [Field K]
   have := charP_two_of_natCard_eq_sixteen hK
   have hc : ∀ w : S, w ∈ Subgroup.center S ↔ UnitaryFourW.fst (e w) = 0 := by
     intro w
-    rw [← mem_center_iff_of_mulEquiv e w, UnitaryFourW.center_eq_ker_firstCoord,
+    rw [← mem_center_iff_equiv e w, UnitaryFourW.center_eq_ker_firstCoord,
       UnitaryFourW.mem_ker_firstCoord]
   rw [hc] at hx ⊢
   apply fst_eq_zero_of_outer_order_five e α h5 h1 x

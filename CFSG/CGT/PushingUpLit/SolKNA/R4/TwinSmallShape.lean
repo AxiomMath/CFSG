@@ -3,6 +3,7 @@ module
 public import CFSG.CGT.PushingUpLit.SolKNA.R4.TwinSmallCore
 public import CFSG.ClassicalInvolution.Q3.TA3LeafQ5G2D4
 public import CFSG.GH74.GLS.IVK.Lifted.SL2Aut
+import CFSG.Mathlib.Data.Nat.Prime.Defs
 
 public section
 
@@ -111,7 +112,7 @@ theorem twoCompShape_g2 {F : Type} [Group F] [Finite F] (h : SmallG2Ne3 F) : Two
   obtain ⟨p, f, hp, hp2, hf, h3, hm⟩ := h
   intro z hz
   obtain ⟨F', _, _, Sh, hcard, -⟩ := GH74.GLS.IVK.GHInv.exists_shape_G2 hp hp2 hm z hz
-  obtain ⟨ho, h4⟩ := odd_four_le_of_card hp hp2 (Q5G2D4.five_le hp hp2 hf h3) le_rfl
+  obtain ⟨ho, h4⟩ := odd_four_le_of_card hp hp2 (five_le_pow_of_ne_three hp hp2 hf h3) le_rfl
     (hcard.trans (pow_one _).symm)
   obtain ⟨I₁, I₂, hs₁, hs₂, hc, he₁, he₂⟩ := twoCompShape_of_shape Sh
   exact ⟨F', F', inferInstance, inferInstance, inferInstance, inferInstance, I₁, I₂, ho, ho, h4, h4,
@@ -123,7 +124,7 @@ theorem twoCompShape_d4 {F : Type} [Group F] [Finite F] (h : SmallD4Ne3 F) : Two
   intro z hz
   obtain ⟨F₁, F₂, _, _, _, _, Sh, hc₁, hc₂, -⟩ :=
     GH74.GLS.IVK.GHInv.exists_shape_D4 hp hp2 hm z hz
-  have h5 := Q5G2D4.five_le hp hp2 hf h3
+  have h5 := five_le_pow_of_ne_three hp hp2 hf h3
   obtain ⟨ho₁, h4₁⟩ := odd_four_le_of_card hp hp2 h5 (by norm_num) hc₁
   obtain ⟨ho₂, h4₂⟩ := odd_four_le_of_card hp hp2 h5 le_rfl (hc₂.trans (pow_one _).symm)
   obtain ⟨I₁, I₂, hs₁, hs₂, hc, he₁, he₂⟩ := twoCompShape_of_shape Sh
@@ -136,7 +137,7 @@ theorem false_of_g2Ne3 {r n : ℕ} (hr : 4 ≤ r) {Y : Type} [Group Y] [Finite Y
     (hF : SmallG2Ne3 ↥(genFittingFStar Y)) : False := by
   have := h.core.simple
   obtain ⟨p, f, hp, hp2, hf, h3, hm⟩ := hF
-  have hce := Q5G2D4.chevalleyExceptionalModel_of_lieModel hm (by decide) (by decide) (by decide)
+  have hce := LocalAnalysis.GLTheoremA.I1431C2.u42Exc_chevalleyExceptionalModel hm (by decide) (by decide) (by decide)
   exact not_twinPair_of_twoCompShape (twoCompShape_g2 ⟨p, f, hp, hp2, hf, h3, hm⟩) hsmall
     (exists_twinPair_of_perp hr h (socleComm2_of_outTwoCyclic (outTwoCyclic_G2 hp2 hce)))
 
@@ -146,7 +147,7 @@ theorem false_of_d4Ne3 {r n : ℕ} (hr : 4 ≤ r) {Y : Type} [Group Y] [Finite Y
     (hF : SmallD4Ne3 ↥(genFittingFStar Y)) : False := by
   have := h.core.simple
   obtain ⟨p, f, hp, hp2, hf, h3, hm⟩ := hF
-  have hce := Q5G2D4.chevalleyExceptionalModel_of_lieModel hm (by decide) (by decide) (by decide)
+  have hce := LocalAnalysis.GLTheoremA.I1431C2.u42Exc_chevalleyExceptionalModel hm (by decide) (by decide) (by decide)
   exact not_twinPair_of_twoCompShape (twoCompShape_d4 ⟨p, f, hp, hp2, hf, h3, hm⟩) hsmall
     (exists_twinPair_of_perp hr h (socleComm2_of_outTwoCyclic (outTwoCyclic_trialityD4 hp2 hce)))
 

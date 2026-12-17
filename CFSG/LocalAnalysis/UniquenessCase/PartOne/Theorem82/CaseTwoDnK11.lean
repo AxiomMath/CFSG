@@ -63,7 +63,7 @@ theorem Dn_le_of_K11 (hK11 : K11) (hK32 : CFSG.LocalAnalysis.UniquenessCase.UCK.
   have hKD : t.Ky ≤ D := t.Ky_le_Dn hK32 hGA hSp hKN
   have hKyM : t.Ky ≤ c.S.M := (t.Ky_le.trans inf_le_left).trans c.hyp81.1
   have hKyNormOn : t.Ky ≤ Subgroup.normalizer (t.On N : Set G) :=
-    hKD.trans (CFSG.ABGLocalTools.le_normalizer_map_subtype D (CFSG.pPrimeCore 3 ↥D))
+    hKD.trans (le_normalizer_map_subtype' D (CFSG.pPrimeCore 3 ↥D))
   have hKyNormOn' : t.Ky ≤
       Subgroup.normalizer ((t.Ky ⊓ t.On N : Subgroup G) : Set G) := by
     intro k hk

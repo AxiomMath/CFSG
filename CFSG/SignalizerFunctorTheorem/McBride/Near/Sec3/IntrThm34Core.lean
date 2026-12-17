@@ -56,10 +56,10 @@ theorem core34
     refine le_antisymm ?_ ?_
     · exact Thm210.le_fittingSubgroupOf_of_nilpotent (le_inf hFle hFK)
         (inf_le_left.trans (Thm210.le_normalizer_fittingSubgroupOf D))
-        (Thm210.isNilpotent_fittingSubgroupOf D)
+        (OddStandard.HigherRank.YamadaG23.litFit_nilpotent D)
     · refine Thm210.le_fittingSubgroupOf_of_nilpotent
         ((Subgroup.map_subtype_le _).trans inf_le_left) ?_
-        (Thm210.isNilpotent_fittingSubgroupOf _)
+        (OddStandard.HigherRank.YamadaG23.litFit_nilpotent _)
       exact fun d hd => mem_normalizer_fittingSubgroupOf
         (Subgroup.inf_normalizer_le_normalizer_inf ⟨Subgroup.le_normalizer hd, hDnorK hd⟩)
   have htrans : ∀ J₁ ∈ lcal (kOf G), ∀ J₂ ∈ lcal (kOf G), ∃ d ∈ D,

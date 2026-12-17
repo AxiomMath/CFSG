@@ -48,13 +48,13 @@ public theorem CFSG.theorem_10_1_a
   have hMginv_mem : M.conjBy g⁻¹ ∈ section10ConjugatesContaining M X :=
     ⟨g⁻¹, rfl, hX_le_Mginv⟩
   have hM_mem : M ∈ section10ConjugatesContaining M X :=
-    ⟨1, (section10_conjBy_one M).symm, hXM⟩
+    ⟨1, (Subgroup.conjBy_one M).symm, hXM⟩
   rcases htrans (M.conjBy g⁻¹) hMginv_mem M hM_mem with ⟨c, hc⟩
   have hcgnorm : (c : G) * g⁻¹ ∈ Subgroup.normalizer (M : Set G) := by
-    apply section10_mem_normalizer_of_conjBy_eq
+    apply CFSG.mem_normalizer_of_conjBy_eq_local
     calc
       M.conjBy ((c : G) * g⁻¹) = (M.conjBy g⁻¹).conjBy (c : G) :=
-        section10_conjBy_mul M (c : G) g⁻¹
+        Subgroup.conjBy_mul M (c : G) g⁻¹
       _ = M := hc.symm
   have hcgM : (c : G) * g⁻¹ ∈ M := by
     simpa [hMnorm] using hcgnorm

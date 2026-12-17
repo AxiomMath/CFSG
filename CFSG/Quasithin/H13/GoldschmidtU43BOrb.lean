@@ -52,25 +52,4 @@ theorem card_eq_ncard_mul_card_inf_centralizer (N : Subgroup G) (Ω : Set G) (x 
   rw [MulAction.index_stabilizer, horb, hstab] at h1
   rw [← h1, mul_comm]
 
-theorem mem_normalizer_of_forward [Finite G] {X : Subgroup G} {g : G}
-    (h : ∀ x ∈ X, g * x * g⁻¹ ∈ X) : g ∈ Subgroup.normalizer (X : Set G) := by
-  refine Subgroup.mem_normalizer_iff.mpr fun x => ⟨h x, fun hx => ?_⟩
-  let φ : ↥X → ↥X := fun v => ⟨g * v * g⁻¹, h v v.2⟩
-  have hinj : Function.Injective φ := by
-    intro v v' hvv
-    have : g * (v : G) * g⁻¹ = g * (v' : G) * g⁻¹ := congrArg Subtype.val hvv
-    exact Subtype.ext (by simpa using this)
-  obtain ⟨v, hv⟩ := Finite.surjective_of_injective hinj ⟨g * x * g⁻¹, hx⟩
-  have : g * (v : G) * g⁻¹ = g * x * g⁻¹ := congrArg Subtype.val hv
-  have hvx : (v : G) = x := by simpa using this
-  rw [← hvx]
-  exact v.2
-
-theorem conj_mem_closure {S : Set G} {g : G}
-    (h : ∀ y ∈ S, g * y * g⁻¹ ∈ Subgroup.closure S) {x : G} (hx : x ∈ Subgroup.closure S) :
-    g * x * g⁻¹ ∈ Subgroup.closure S := by
-  have : Subgroup.closure S ≤ (Subgroup.closure S).comap (MulAut.conj g).toMonoidHom :=
-    (Subgroup.closure_le _).mpr fun y hy => h y hy
-  simpa using this hx
-
 end CFSG.Quasithin.H13.U43

@@ -3,6 +3,8 @@ module
 public import CFSG.GroupTheory.LocalCores.FittingNormal
 public import CFSG.RankThree.Chevalley.SteinbergBTNoninnerLocalCore
 public import CFSG.Open.SignalizerFunctorDefs
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Shared.Mathlib.Algebra.Group.End
 
 public section
 
@@ -114,11 +116,6 @@ section Stabilizer
 
 open CFSG.Open
 
-theorem mulAut_mul_conj_mul_inv_aux {Γ : Type*} [Group Γ] (s : MulAut Γ) (y : Γ) :
-    s * MulAut.conj y * s⁻¹ = MulAut.conj (s y) :=
-  MulEquiv.ext fun u => by
-    simp only [MulAut.mul_apply, MulAut.conj_apply, map_mul, map_inv, MulAut.apply_inv_self]
-
 theorem mem_zpowers_of_fixes_fstar {Γ A : Type*} [Group Γ] [Finite Γ] [Group A]
     (hZ : Subgroup.center Γ = ⊥) (hA : ∀ u v : A, u * v = v * u) (φ : A →* MulAut Γ)
     (hNF : ∀ α : MulAut Γ, ∃ (x : Γ) (τ : A), α = MulAut.conj x * φ τ) (σ : A)
@@ -152,7 +149,7 @@ theorem mem_zpowers_of_fixes_fstar {Γ A : Type*} [Group Γ] [Finite Γ] [Group 
           _ = φ σ * (MulAut.conj y * φ τ) := this
           _ = φ σ * MulAut.conj y * φ τ := by rw [mul_assoc]
       exact mul_right_cancel h4
-    have h5 := mulAut_mul_conj_mul_inv_aux (φ σ) y
+    have h5 := Fischer.mul_conj_mul_inv (φ σ) y
     rw [← h3, mul_inv_cancel_right] at h5
     exact hconjinj h5.symm
   have hyC : y ∈ signalizerFixedSubgroup (φ σ) := hyδ
@@ -233,7 +230,7 @@ theorem aschbacherSolvableCore_eq_bot_of_fieldActor {Γ A : Type*} [Group Γ] [F
     exact (inv_mul_eq_one.1 hc).symm
   have hconjδ : ∀ f : Γ, φ σ f = f → MulAut.conj f * φ σ = φ σ * MulAut.conj f := by
     intro f hf
-    have h := mulAut_mul_conj_mul_inv_aux (φ σ) f
+    have h := Fischer.mul_conj_mul_inv (φ σ) f
     rw [hf] at h
     exact (mul_inv_eq_iff_eq_mul.1 h).symm
   have hNa : (fixedFStar (φ σ)).map (MulAut.conj : Γ →* MulAut Γ) ≤
@@ -249,7 +246,7 @@ theorem aschbacherSolvableCore_eq_bot_of_fieldActor {Γ A : Type*} [Group Γ] [F
     refine ⟨(u : MulAut Γ) f, map_mem_fixedFStar huδ hf, ?_⟩
     simp only [Subgroup.coe_mul, Subgroup.coe_inv]
     rw [← hfn]
-    exact (mulAut_mul_conj_mul_inv_aux (u : MulAut Γ) f).symm
+    exact (Fischer.mul_conj_mul_inv (u : MulAut Γ) f).symm
   have : IsSimpleGroup (CFSG.generalizedFitting ↥(signalizerFixedSubgroup (φ σ))) := hS
   let eN : ↥(CFSG.generalizedFitting ↥(signalizerFixedSubgroup (φ σ))) ≃*
       ↥((fixedFStar (φ σ)).map (MulAut.conj : Γ →* MulAut Γ)) :=
@@ -288,7 +285,7 @@ theorem aschbacherSolvableCore_eq_bot_of_fieldActor {Γ A : Type*} [Group Γ] [F
     have h2 : u * MulAut.conj f * u⁻¹ = MulAut.conj f := by
       calc u * MulAut.conj f * u⁻¹ = (MulAut.conj f * u) * u⁻¹ := by rw [h1]
         _ = MulAut.conj f := by group
-    rw [mulAut_mul_conj_mul_inv_aux] at h2
+    rw [Fischer.mul_conj_mul_inv] at h2
     exact hconjinj h2
   exact aschbacherSolvableCore_centralizer_eq_bot_of_conj hp α hαp (MulAut.conj g)⁻¹ _ hNB
     (by rw [hδα]; exact hNa) (by rw [hδα]; exact hNnormal) hsimple hncN

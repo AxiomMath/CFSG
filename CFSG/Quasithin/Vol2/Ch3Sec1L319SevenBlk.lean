@@ -1,6 +1,8 @@
 module
 
 public import CFSG.Quasithin.Vol2.Ch3zXLev
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Lattice_2
 
 public section
 
@@ -28,7 +30,7 @@ theorem BlkCtx.symBlkS (h : BlkCtx X T M 𝓗) {H : Subgroup (MulAut V)} (hH : H
     by_cases he : e = 1
     · subst he
       have hsym : IsSymCore H (commV H) 3 :=
-        isSymCore_three_of_natBlock h.hV (fun _ hx _ hu => apply_mem_commV_of_mem hx hu) hnat
+        isSymCore_three_of_natBlock h.hV (fun _ hx _ hu => CGT.PushingUpLit.BHS5.map_mem_commV_of_mem hx hu) hnat
       obtain ⟨θ, β, hβeq, hβr, hβk⟩ := hsym
       exact ⟨3, by norm_num, by decide, θ, β, hβeq, hβr, hβk, fun h3 => absurd rfl h3⟩
     · exfalso
@@ -255,7 +257,7 @@ theorem BlkCtx.orderOf_ne_five (h : BlkCtx X T M 𝓗) (hX : IsRankTwoQuotient �
     rcases hm35 with rfl | rfl
     · intro x hx hx5
       rw [hJ] at hx
-      obtain ⟨a, ha, b, hb, rfl⟩ := mem_sup_of_commute hcomm hx
+      obtain ⟨a, ha, b, hb, rfl⟩ := HardMathSupport.Solomon.Coordinator.i224_mem_sup_of_comm hcomm hx
       have hc₁ : Nat.card H₁ = 6 := by rw [hcardperm 3 H₁ θ₁]; rfl
       have hc₂ : Nat.card H₂ = 6 := by rw [hcardperm 3 H₂ θ₂]; rfl
       have hpow : a ^ 5 * b ^ 5 = 1 := by

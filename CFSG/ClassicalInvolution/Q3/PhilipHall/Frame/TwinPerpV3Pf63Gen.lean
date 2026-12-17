@@ -80,7 +80,7 @@ theorem rLayer_le_normalizer_alpha_of_gen (hd : A7T22.Hyp22G Ω K K' K₃ t u₁
     (Subgroup.mem_centralizer_singleton_iff.mp (Asc77.rLayer_le_centralizer Ω u hx)).symm
   refine hgen.trans (sup_le (sup_le ?_ ?_) ?_)
   · intro x ⟨hxL, hxt⟩
-    apply mem_normalizer_of_conjSub_eq
+    apply Sec13.e4_mem_normalizer_of_conjSub_eq
     have hxu : x * u * x⁻¹ = u := by
       calc x * u * x⁻¹ = (u * x) * x⁻¹ := by rw [← hC x hxL]
         _ = u := by group
@@ -88,9 +88,9 @@ theorem rLayer_le_normalizer_alpha_of_gen (hd : A7T22.Hyp22G Ω K K' K₃ t u₁
       have := Subgroup.mem_centralizer_singleton_iff.mp hxt
       calc x * t * x⁻¹ = (t * x) * x⁻¹ := by rw [this]
         _ = t := by group
-    rw [← alphaOf_conjSub, T7A.conjSub_closure_pair, hxu, hxt']
+    rw [← alphaOf_conjSub, Asc77.conjSub_closure_pair, hxu, hxt']
   · intro x ⟨hxL, hxt⟩
-    apply mem_normalizer_of_conjSub_eq
+    apply Sec13.e4_mem_normalizer_of_conjSub_eq
     have hxu : x * u * x⁻¹ = u := by
       calc x * u * x⁻¹ = (u * x) * x⁻¹ := by rw [← hC x hxL]
         _ = u := by group
@@ -98,9 +98,9 @@ theorem rLayer_le_normalizer_alpha_of_gen (hd : A7T22.Hyp22G Ω K K' K₃ t u₁
       have := Subgroup.mem_centralizer_singleton_iff.mp hxt
       calc x * t' * x⁻¹ = (t' * x) * x⁻¹ := by rw [this]
         _ = t' := by group
-    rw [← hα, ← alphaOf_conjSub, T7A.conjSub_closure_pair, hxu, hxt']
+    rw [← hα, ← alphaOf_conjSub, Asc77.conjSub_closure_pair, hxu, hxt']
   · have hOle : oddCoreOf (rLayer Ω u) ≤ oddCoreOf (Subgroup.centralizer ({u} : Set G)) :=
-      TwinDisc.oddCoreOf_le_of_normalizes (Asc77.rLayer_le_centralizer Ω u)
+      T8.oddCoreOf_le_oddCoreOf_of_normalized (Asc77.rLayer_le_centralizer Ω u)
         (fun g hg => TwinMu.Pf3.conjSub_rLayer hΩ hg)
     have hcz : u * t = t * u := by
       have h1 : Commute t u₁ := hd.comm_z₁

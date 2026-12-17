@@ -3,6 +3,8 @@ module
 public import CFSG.GH74.GLS.TwoThin.Equivariance
 public import CFSG.GH74.GLS.TwoThin.Cover
 public import CFSG.GroupTheory.ABGLocalTools.PStabilityCoreQuaternion
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -87,7 +89,7 @@ theorem exists_sylow_central_lift {x : G} {K : Subgroup G}
         exact fun h => hn (even_iff_two_dvd.mp h)
       have hle : center (↥K ⧸ pPrimeCore 2 ↥K) ≤ pPrimeCore 2 (↥K ⧸ pPrimeCore 2 ↥K) :=
         le_sSup ⟨inferInstance, Nat.coprime_two_left.mpr hodd⟩
-      rw [pPrimeCore_quotient_eq_bot] at hle
+      rw [Uniqueness.pPrimeCore_quotient_pPrimeCore] at hle
       exact hne (le_bot_iff.mp hle)
     obtain ⟨c, hc⟩ := exists_prime_orderOf_dvd_card' 2 heven
     exact ⟨c, c.2, by rw [orderOf_coe]; exact hc⟩
@@ -115,7 +117,7 @@ theorem exists_sylow_central_lift {x : G} {K : Subgroup G}
     have := congrArg Subtype.val hk₂2
     simpa using this
   have hP2 : IsPGroup 2 ↥(Subgroup.zpowers u₀D) :=
-    isPGroup_zpowers_of_pow_eq_one (n := a) (Subtype.ext (by simpa using h2G))
+    Stage1.Thm3.Sec6.G2Syl.IASL2.isPGroup_zpowers_two (k := a) (Subtype.ext (by simpa using h2G))
   obtain ⟨S, hS⟩ := IsPGroup.exists_le_sylow hP2
   set Q : Subgroup G := (S : Subgroup ↥(CxK x K)).map (CxK x K).subtype with hQdef
   have hQ : CFSG.ABGLocalTools.IsSylowOf 2 Q (CxK x K) := ⟨S, rfl⟩
@@ -136,7 +138,7 @@ theorem exists_sylow_central_lift {x : G} {K : Subgroup G}
     have : orderOf z = 1 := by rw [← hmk₂]; exact orderOf_one
     omega
   have hX := Group.IsNilpotent.inf_center_ne_bot_of_normal hN₀ne
-  obtain ⟨w, hw, hwo⟩ := CFSG.ABGLocalTools.exists_mem_orderOf_eq_two
+  obtain ⟨w, hw, hwo⟩ := ABGTheoremB.exists_orderOf_eq_two
     (hQp.to_subgroup (N₀ ⊓ center ↥Q)) hX
   refine ⟨Q, hQ, (w : G), w.2, fun q hq => ?_,
     Subgroup.mem_subgroupOf.mp (Subgroup.mem_inf.mp hw).1, ?_⟩

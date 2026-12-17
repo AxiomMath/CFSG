@@ -9,6 +9,7 @@ public import CFSG.LocalAnalysis.ComponentClassification.ClassicalModelStatedBri
 public import CFSG.LocalAnalysis.RankTwoShapes.UnitaryFour.Bridge
 public import CFSG.Quasithin.Vol2.Ch10SecKGA318
 public import CFSG.RankThree.PartTwo.Sec21.FF84S4PreBSylow
+import CFSG.Mathlib.Algebra.Group.Basic
 
 public section
 
@@ -51,31 +52,11 @@ theorem card_E_ge (h : FF84Sec4 b L B K b₁ b₂) :
   · calc 9 = 3 ^ 2 := by norm_num
       _ ≤ 3 ^ (k + 1 + 1) := Nat.pow_le_pow_right (by norm_num) (by omega)
 
-theorem E_rep (h : FF84Sec4 b L B K b₁ b₂) {a : G}
-    (ha : a ∈ Subgroup.closure ({b, b₁} : Set G)) : ∃ i j : ℤ, a = b ^ i * b₁ ^ j := by
-  obtain ⟨i, j, k, rfl⟩ := coord_of_mem_B h (closure_pair_le h ha)
-  have hb₂3 : b₂ ^ 3 = 1 := pow3_of_mem h (mem_b₂ h)
-  have hk : (3 : ℤ) ∣ k := by
-    by_contra hk
-    apply b₂_notin_E h
-    refine mem_of_zpow_mem hb₂3 hk ?_
-    have hE : b ^ i * b₁ ^ j ∈ Subgroup.closure ({b, b₁} : Set G) :=
-      mul_mem (Subgroup.zpow_mem _ (Subgroup.subset_closure (by simp)) _)
-        (Subgroup.zpow_mem _ (Subgroup.subset_closure (by simp)) _)
-    have e : b₂ ^ k = (b ^ i * b₁ ^ j)⁻¹ * (b ^ i * b₁ ^ j * b₂ ^ k) := by group
-    rw [e]
-    exact mul_mem (inv_mem hE) ha
-  obtain ⟨t, rfl⟩ := hk
-  refine ⟨i, j, ?_⟩
-  rw [zpow_mul]
-  have : b₂ ^ (3 : ℤ) = 1 := by exact_mod_cast hb₂3
-  rw [this, one_zpow, mul_one]
-
 theorem E_four (h : FF84Sec4 b L B K b₁ b₂) {a : G}
     (ha : a ∈ Subgroup.closure ({b, b₁} : Set G)) (ha1 : a ≠ 1) :
     b ∈ Subgroup.zpowers a ∨ b₁ ∈ Subgroup.zpowers a ∨ b * b₁ ∈ Subgroup.zpowers a ∨
       b * b₁ ^ 2 ∈ Subgroup.zpowers a := by
-  obtain ⟨i, j, rfl⟩ := E_rep h ha
+  obtain ⟨i, j, rfl⟩ := E_coord h ha
   have hb3 := pow3_of_mem h (mem_b h)
   have hb₁3 := pow3_of_mem h (mem_b₁ h)
   have hc : Commute b b₁ := comm_of_mem h (mem_b h) (mem_b₁ h)
@@ -133,19 +114,12 @@ theorem E_four (h : FF84Sec4 b L B K b₁ b₂) {a : G}
     simpa using e
 
 omit [Finite G] in
-theorem cen_le_of_mem_zpowers {a x : G} (hx : x ∈ Subgroup.zpowers a) : Cen a ≤ Cen x := by
-  intro c hc
-  obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.1 hx
-  have : Commute c a := Subgroup.mem_centralizer_singleton_iff.1 hc
-  exact Subgroup.mem_centralizer_singleton_iff.2 (this.zpow_right k).eq
-
-omit [Finite G] in
 theorem nor_Op {p : ℕ} [Fact p.Prime] {H : Subgroup G} {g : G} (hg : g ∈ H) :
     g ∈ Nor (Op p H) := by
   rw [Nor, Subgroup.mem_normalizer_iff]
   intro z
-  refine ⟨fun hz => FF79.L41.Op_conj_mem hg hz, fun hz => ?_⟩
-  have := FF79.L41.Op_conj_mem (inv_mem hg) hz
+  refine ⟨fun hz => FF79.Op_conj_mem hg hz, fun hz => ?_⟩
+  have := FF79.Op_conj_mem (inv_mem hg) hz
   have e : g⁻¹ * (g * z * g⁻¹) * g⁻¹⁻¹ = z := by group
   rwa [e] at this
 

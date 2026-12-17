@@ -35,7 +35,7 @@ theorem charTwo_G₀_of_inf_center (hJ : thompsonJ T ≤ sOf T K₁)
   obtain ⟨hSN, -⟩ := c.sylow_G₀ hJ hU hne
   have hN : g0Of T Mc M K₁ ≤ Subgroup.normalizer (pCoreOf 2 (g0Of T Mc M K₁) : Set G) :=
     le_normalizer_pCoreOf 2 _
-  have hTtop : IsSylowTwoOf T ⊤ := isSylowTwoOf_of_le151 c.hs.qtfe.sylow le_top
+  have hTtop : IsSylowTwoOf T ⊤ := isSylowTwoOf_of_isSylowTwo c.hs.qtfe.sylow le_top
   have hCN : CharTwo (Subgroup.normalizer (pCoreOf 2 (g0Of T Mc M K₁) : Set G)) :=
     charTwo_normalizer_of_inf_center c.hs.qtfe.qtke.2.1 hTtop (pCoreOf_isPGroup 2 _) hZ
   refine charTwo_of_relIndex_le_two hCN hSN hN ?_

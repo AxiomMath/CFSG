@@ -38,7 +38,6 @@ public import CFSG.LocalAnalysis.WeakClosure81.Twelve
 public import CFSG.Quasithin.Background.A3Structure318Red
 public import CFSG.Quasithin.Background.A3Structure36A
 public import CFSG.Quasithin.Background.A3Structure36BAction
-public import CFSG.Quasithin.Background.A3Structure36BBase
 public import CFSG.Quasithin.Background.A3Structure36BCase3Base
 public import CFSG.Quasithin.Background.A3Structure36BCasesBase
 public import CFSG.Quasithin.Background.A3Structure36BCommonBase
@@ -51,7 +50,6 @@ public import CFSG.Quasithin.Background.A3Structure36Base
 public import CFSG.Quasithin.Background.A3Structure37Base
 public import CFSG.Quasithin.Background.A3Structure37Comm
 public import CFSG.Quasithin.Background.A3Structure37Frattini
-public import CFSG.Quasithin.Background.A3Structure37KeyBase
 public import CFSG.Quasithin.Background.A3Structure37Schur
 public import CFSG.Quasithin.Background.A3Structure38Part3
 public import CFSG.Quasithin.Background.B1MoreElevenE
@@ -60,7 +58,6 @@ public import CFSG.Quasithin.Background.B4ModelsAction
 public import CFSG.Quasithin.Background.B4ModelsIso
 public import CFSG.Quasithin.Background.C2Basic
 public import CFSG.Quasithin.Background.C2Inputs
-public import CFSG.Quasithin.Background.E1
 public import CFSG.Quasithin.Background.E1Sec4
 public import CFSG.Quasithin.Background.E1Sec5
 public import CFSG.Quasithin.Background.E1Sec8
@@ -75,12 +72,11 @@ public import CFSG.RankThree.S4Free.Statement
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.SE.Proposition82Orbit
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.SE.Section11Lemma115Torus
 public import CFSG.Timmesfeld.Moufang.Three
-public import CFSG.Timmesfeld.RankOne
 public import CFSG.Timmesfeld.Special.TwoCore
 public import Certificates.Data.CFSGNative.MonsterB.Rep4371Model
 public import Certificates.Kernel.J4Count.FixCE
-public import Certificates.Kernel.J4Count.FixCPairBase1
-public import Certificates.Kernel.J4Count.KFactsBase
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.GroupTheory.ElementaryAbelianTransport_2
 
 public section
 
@@ -89,33 +85,6 @@ namespace CFSG.RankThree.GF2n.Tim77
 open CFSG CFSG.CGT.Timmesfeld75 CFSG.Open Subgroup
 
 variable {G : Type} [Group G]
-
-theorem sec34_le_of_normal_two [Finite G] {X M N : Subgroup G} [(M.subgroupOf X).Normal]
-    (hO2 : ∀ K : Subgroup (↥X ⧸ M.subgroupOf X), K.Normal → IsPGroup 2 K → K = ⊥)
-    (hNX : ∀ x ∈ X, ∀ n ∈ N, x * n * x⁻¹ ∈ N) (hNle : N ≤ X) (hN2 : ∀ n ∈ N, n * n = 1) :
-    N ≤ M := by
-  have hNn : (N.subgroupOf X).Normal :=
-    ⟨fun n hn g => by
-      rw [Subgroup.mem_subgroupOf] at hn ⊢
-      have := hNX g.1 g.2 n hn
-      simpa using this⟩
-  have hKn : ((N.subgroupOf X).map (QuotientGroup.mk' (M.subgroupOf X))).Normal :=
-    hNn.map _ (QuotientGroup.mk'_surjective _)
-  have hKp : IsPGroup 2 ((N.subgroupOf X).map (QuotientGroup.mk' (M.subgroupOf X))) := by
-    rintro ⟨g, hg⟩
-    obtain ⟨y, hy, rfl⟩ := Subgroup.mem_map.mp hg
-    refine ⟨1, Subtype.ext ?_⟩
-    have hy2 : y * y = 1 := Subtype.ext (hN2 y.1 (Subgroup.mem_subgroupOf.mp hy))
-    have hy1 : y ^ 2 = 1 := by rw [sq]; exact hy2
-    simp only [pow_one, Subgroup.coe_pow, Subgroup.coe_one]
-    rw [← map_pow, hy1, map_one]
-  intro n hn
-  have hnX : n ∈ X := hNle hn
-  have hmem : QuotientGroup.mk' (M.subgroupOf X) (⟨n, hnX⟩ : ↥X) ∈
-      (N.subgroupOf X).map (QuotientGroup.mk' (M.subgroupOf X)) :=
-    Subgroup.mem_map_of_mem _ (Subgroup.mem_subgroupOf.mpr hn)
-  rw [hO2 _ hKn hKp, Subgroup.mem_bot] at hmem
-  exact Subgroup.mem_subgroupOf.mp ((QuotientGroup.eq_one_iff _).mp hmem)
 
 theorem invAut_inv_mul_mem {X M : Subgroup G} [(M.subgroupOf X).Normal] (hMX : M ≤ X) {m x : G}
     (hm : m ∈ M) (hx : x ∈ X) : x⁻¹ * m * x ∈ M := by
@@ -386,7 +355,7 @@ theorem prop24Inner_holds :
         exact hrela
       have hel : IsElemAbelian 2 ((A.subgroupOf (A ⊔ Ab)).map
           (QuotientGroup.mk' (M.subgroupOf (A ⊔ Ab)))) :=
-        isElemAbelian_map' (isElemAbelian_subgroupOf S.elem _) _
+        ComponentClassification.RankTwoSporadic.isElemAbelian_map (LocalAnalysis.UniquenessCase.PartTwo.Inputs1719.r1fo_isElemAbelian_subgroupOf S.elem _) _
       have hσ2 := invAut_quot_mul_self hu hMu hsq
       exact invAut_inner_of_suzuki ha e (quotConjAut (A ⊔ Ab) M u hu hMu) hσ2 hel hcard hfix
     · exfalso

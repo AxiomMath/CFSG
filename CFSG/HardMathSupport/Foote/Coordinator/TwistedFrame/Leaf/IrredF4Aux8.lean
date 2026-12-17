@@ -2,6 +2,8 @@ module
 
 public import CFSG.HardMathSupport.Foote.Coordinator.TwistedFrame.Leaf.IrredF4Aux7
 public import CFSG.HardMathSupport.Foote.Coordinator.TwistedFrame.Leaf.IrredF4Aux4
+import CFSG.Mathlib.Algebra.Algebra.NonUnitalSubalgebra
+import CFSG.Mathlib.Data.Nat.Factorial.NatCast
 
 public noncomputable section
 
@@ -15,16 +17,6 @@ set_option linter.unusedSectionVars false
 
 
 variable {K : Type} [Field K] [Finite K]
-
-theorem two_ne_zero_of_ringChar (hodd : ringChar K ≠ 2) : (2 : K) ≠ 0 := by
-  intro h
-  have : Fintype K := Fintype.ofFinite K
-  obtain ⟨n, hp, -⟩ := FiniteField.card K (ringChar K)
-  have h2 : ((2 : ℕ) : K) = 0 := by exact_mod_cast h
-  have hdvd : ringChar K ∣ 2 := (CharP.cast_eq_zero_iff K (ringChar K) 2).1 h2
-  rcases (Nat.dvd_prime Nat.prime_two).1 hdvd with h1 | h1
-  · exact hp.one_lt.ne' h1
-  · exact hodd h1
 
 theorem span_emb_onDeg1 {K L : Type} [Field K] [Field L] [Algebra K L]
     (W : Submodule K ((Fin Tag.F4.rank → ℤ) → K)) (hW : ∀ w ∈ W, OnDeg1 w) :

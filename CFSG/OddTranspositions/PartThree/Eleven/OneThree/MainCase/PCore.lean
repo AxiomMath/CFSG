@@ -29,7 +29,7 @@ theorem exists_odd_complement_le_oddCore
     rw [← QuotientGroup.ker_mk' (CFSG.pCore 2 X), Subgroup.relIndex_ker]
     rw [Subgroup.map_comap_eq_self_of_surjective (QuotientGroup.mk'_surjective _)
       (CFSG.oddCore (X ⧸ CFSG.pCore 2 X))]
-    exact (CFSG.ABGLocalTools.odd_card_oddCore
+    exact (GH74.GLS.SP.Local.zstar_odd_card_oddCore
       (H := X ⧸ CFSG.pCore 2 X)).not_two_dvd_nat
   obtain ⟨W, hWK, hWchar, hQinfW, hdecomp⟩ :=
     CFSG.GroupTheory.exists_complement_of_central_sylow_two hQX CFSG.pCore_isPGroup hcent hidx
@@ -52,14 +52,14 @@ theorem exists_odd_complement_le_oddCore
       (hWchar _ (hWK hwW)).mp hwW
     rw [Subgroup.orderOf_coe, hw] at hwo
     exact (by decide : ¬ Odd 2) hwo
-  exact ⟨W, CFSG.ABGLocalTools.le_oddCore_of_normal hWn hWodd, hWn, hQinfW, hWchar, hdecomp⟩
+  exact ⟨W, ComponentClassification.UnbalancedCatalog.EvenCatalog.le_oddCore_of_normal hWn hWodd, hWn, hQinfW, hWchar, hdecomp⟩
 
 theorem oddCore_le_twoOddCore (X : Type) [Group X] [Finite X] :
     CFSG.oddCore X ≤ EightOne.twoOddCore X := by
-  have hOodd : Odd (Nat.card (CFSG.oddCore X)) := CFSG.ABGLocalTools.odd_card_oddCore
+  have hOodd : Odd (Nat.card (CFSG.oddCore X)) := GH74.GLS.SP.Local.zstar_odd_card_oddCore
   have hmap : (CFSG.oddCore X).map (QuotientGroup.mk' (CFSG.pCore 2 X)) ≤
       CFSG.oddCore (X ⧸ CFSG.pCore 2 X) := by
-    apply CFSG.ABGLocalTools.le_oddCore_of_normal
+    apply ComponentClassification.UnbalancedCatalog.EvenCatalog.le_oddCore_of_normal
     · exact (CFSG.oddCore_normal (G := X)).map _
         (QuotientGroup.mk'_surjective (CFSG.pCore 2 X))
     · exact hOodd.of_dvd_nat (Subgroup.card_map_dvd _ _)
@@ -343,8 +343,8 @@ private theorem setup_quotient_oddCore (hS : Setup X F) :
   refine hS.map (QuotientGroup.mk' (CFSG.oddCore X))
     (QuotientGroup.mk'_surjective (CFSG.oddCore X)) ?_
   intro d hd h1
-  exact CFSG.Timmesfeld.Connectivity.not_mem_of_odd_card
-    (CFSG.ABGLocalTools.odd_card_oddCore (H := X))
+  exact Goldschmidt.LemmaX.not_mem_of_odd_card
+    (GH74.GLS.SP.Local.zstar_odd_card_oddCore (H := X))
     (hS.oddT.orderOf_eq_two hd) ((QuotientGroup.eq_one_iff d).mp h1)
 
 private theorem ker_inf_commutator_eq_bot {U : Type} [Group U]
@@ -356,7 +356,7 @@ private theorem ker_inf_commutator_eq_bot {U : Type} [Group U]
   have hSY : Setup (X ⧸ CFSG.oddCore X)
       (QuotientGroup.mk' (CFSG.oddCore X) '' F) := setup_quotient_oddCore hS
   have hB : CFSG.BenderSuzuki.IsBenderGroup ((X ⧸ CFSG.oddCore X) ⧸ ψ.ker) :=
-    isBenderGroup_of_mulEquiv (QuotientGroup.quotientKerEquivOfSurjective ψ hψsurj) hU
+    CGT.Timmesfeld75.isBenderGroup_of_mulEquiv (QuotientGroup.quotientKerEquivOfSurjective ψ hψsurj) hU
   have : ψ.ker.Normal := MonoidHom.normal_ker ψ
   exact inf_commutator_eq_bot_of_isBenderGroup hSY hEcent hE2 hB
 
@@ -433,7 +433,7 @@ private theorem pCore_eq_bot_of_isBenderGroup {U : Type} [Group U]
   have hQO : CFSG.pCore 2 X ≤ CFSG.oddCore X :=
     pCore_le_oddCore hS hU φ hQ
   have hQodd : Odd (Nat.card (CFSG.pCore 2 X)) :=
-    (CFSG.ABGLocalTools.odd_card_oddCore (H := X)).of_dvd_nat
+    (GH74.GLS.SP.Local.zstar_odd_card_oddCore (H := X)).of_dvd_nat
       (Subgroup.card_dvd_of_le hQO)
   obtain ⟨n, hn⟩ := (CFSG.pCore_isPGroup (p := 2) (G := X)).exists_card_eq
   have hcard1 : Nat.card (CFSG.pCore 2 X) = 1 := by

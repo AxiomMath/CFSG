@@ -5,6 +5,7 @@ public import Mathlib.GroupTheory.SpecificGroups.Cyclic
 public import CFSG.LocalAnalysis.ComponentClassification.Layer
 public import CFSG.LocalAnalysis.ComponentClassification.TwoResidual
 public import CFSG.LocalAnalysis.ComponentClassification.CentralExtensions
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -146,7 +147,7 @@ theorem derived_fixed_of_cover {G : Type*} [Group G] (left right : Subgroup G)
         secondMember * (secondMember⁻¹ * automorphism secondMember) := by group
     conv_lhs => rw [hfirstFactor, hsecondFactor]
     exact (CentralExtensions.commutator_mul_center_left _ _ _ hfirstCentral).trans
-      (CentralExtensions.commutator_mul_center_right _ _ _ hsecondCentral)
+      (commutatorElement_mul_of_mem_center _ _ _ hsecondCentral)
   have hleftCommutator : ⁅leftFirst, leftSecond⁆ ∈ left ⊓ fixedSubgroup automorphism :=
     ⟨(Subgroup.commutator_le_self left)
       (Subgroup.commutator_mem_commutator hleftFirst hleftSecond),
@@ -242,3 +243,312 @@ theorem derived_fixed {G : Type*} [Group G] (left right : Subgroup G)
     hleftFixedMap, hrightFixedMap] at hmap
 
 end CFSG.ComponentClassification.FixedCommutingProduct
+
+end
+
+namespace CFSG.LocalAnalysis.UniquenessCase.UCK.SzFix
+open CFSG.ComponentClassification.FixedCommutingProduct (fixedSubgroup)
+
+public theorem card_fixed_eq_of_intertwine {G H : Type*} [Group G] [Group H] (v : G ≃* H)
+    (α : MulAut G) (β : MulAut H) (hβ : ∀ x, β (v x) = v (α x)) :
+    Nat.card (fixedSubgroup α) = Nat.card (fixedSubgroup β) := by
+  refine Nat.card_congr (Equiv.subtypeEquiv v.toEquiv fun x => ?_)
+  show α x = x ↔ β (v x) = v x
+  rw [hβ, v.injective.eq_iff]
+
+end CFSG.LocalAnalysis.UniquenessCase.UCK.SzFix
+
+namespace CFSG.ComponentClassification.ExcSelector
+open CFSG
+open Subgroup
+open CFSG.ComponentClassification.FixedCommutingProduct (fixedSubgroup)
+variable {C : Type} {C' : Type} [Group C] [Group C']
+
+public theorem _root_.CFSG.ComponentClassification.CatFC.fixedSubgroup_congr_eq (e : C ≃* C') (α : MulAut C) :
+    fixedSubgroup (MulAut.congr e α) = (fixedSubgroup α).map e.toMonoidHom := by
+  ext y
+  obtain ⟨x, rfl⟩ := e.surjective y
+  change e (α (e.symm (e x))) = e x ↔ e x ∈ (fixedSubgroup α).map e.toMonoidHom
+  rw [MulEquiv.symm_apply_apply, Subgroup.mem_map]
+  constructor
+  · intro h
+    exact ⟨x, e.injective h, rfl⟩
+  · rintro ⟨x', hx', hxx'⟩
+    have hx : x' = x := e.injective hxx'
+    subst hx
+    exact congrArg e hx'
+
+end CFSG.ComponentClassification.ExcSelector
+
+namespace CFSG.Sporadic.ONOddCore
+open CFSG.ComponentClassification
+open CFSG.ComponentClassification.FixedCommutingProduct (fixedSubgroup)
+
+public theorem fixedSubgroup_one {G : Type*} [Group G] : fixedSubgroup (1 : MulAut G) = ⊤ := by
+  ext x
+  exact ⟨fun _ => trivial, fun _ => rfl⟩
+
+end CFSG.Sporadic.ONOddCore
+
+namespace CFSG.HardMathSupport.Lang.E6Descent
+open CFSG
+open CFSG.ComponentClassification.FixedCommutingProduct (fixedSubgroup)
+set_option linter.unusedSectionVars false
+
+public theorem _root_.CFSG.HardMathSupport.Lang.E6Descent.fixedSubgroup_inv_eq {X : Type*} [Group X] (α : MulAut X) :
+    fixedSubgroup α⁻¹ = fixedSubgroup α := by
+  ext x
+  change α⁻¹ x = x ↔ α x = x
+  rw [MulAut.inv_apply, MulEquiv.symm_apply_eq, eq_comm]
+
+end CFSG.HardMathSupport.Lang.E6Descent
+
+namespace CFSG.HardMathSupport.Malle.E27Lie
+open CFSG.ComponentClassification.FixedCommutingProduct (fixedSubgroup)
+
+public theorem exists_fixed_three_subgroup_of_dvd {K : Type} [Group K] [Finite K] (u : MulAut K)
+    (h : 27 ∣ Nat.card (fixedSubgroup u)) :
+    ∃ Q : Subgroup K, (∀ x ∈ Q, u x = x) ∧ IsPGroup 3 Q ∧ 27 ≤ Nat.card Q := by
+  have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
+  obtain ⟨P⟩ := (inferInstance : Nonempty (Sylow 3 ↥(fixedSubgroup u)))
+  refine ⟨(P : Subgroup ↥(fixedSubgroup u)).map (fixedSubgroup u).subtype, ?_, ?_, ?_⟩
+  · rintro _ ⟨y, -, rfl⟩
+    exact y.2
+  · exact P.isPGroup.map _
+  · rw [Subgroup.card_map_of_injective (fixedSubgroup u).subtype_injective,
+      Sylow.card_eq_multiplicity P]
+    have h3 : 3 ^ 3 ∣ Nat.card (fixedSubgroup u) := by simpa using h
+    have hne : Nat.card (fixedSubgroup u) ≠ 0 := Nat.card_pos.ne'
+    have : 3 ≤ (Nat.card (fixedSubgroup u)).factorization 3 :=
+      (Nat.Prime.pow_dvd_iff_le_factorization Nat.prime_three hne).1 h3
+    calc 27 = 3 ^ 3 := by norm_num
+      _ ≤ 3 ^ (Nat.card (fixedSubgroup u)).factorization 3 :=
+        Nat.pow_le_pow_right (by norm_num) this
+
+end CFSG.HardMathSupport.Malle.E27Lie
+
+namespace CFSG.SeitzReduction.TwistedE6Pilot
+open Subgroup
+open CFSG.ComponentClassification.FixedCommutingProduct (fixedSubgroup)
+variable {M : Type*} {E : Type*} [Group M] [Group E]
+
+public theorem fixedSubgroup_mulAutCongr (ψ : M ≃* E) (β : MulAut M) :
+    fixedSubgroup (MulAut.congr ψ β) = (fixedSubgroup β).map ψ.toMonoidHom := by
+  ext x
+  constructor
+  · intro hx
+    refine ⟨ψ.symm x, ?_, by simp⟩
+    have hx' : ψ (β (ψ.symm x)) = x := hx
+    change β (ψ.symm x) = ψ.symm x
+    apply ψ.injective
+    rw [MulEquiv.apply_symm_apply]
+    exact hx'
+  · rintro ⟨y, hy, rfl⟩
+    have hy' : β y = y := hy
+    change ψ (β (ψ.symm (ψ y))) = ψ y
+    rw [MulEquiv.symm_apply_apply, hy']
+
+end CFSG.SeitzReduction.TwistedE6Pilot
+
+namespace CFSG.ComponentClassification.OddClassSelector
+open Subgroup
+open CFSG.ComponentClassification.FixedCommutingProduct (fixedSubgroup)
+
+public theorem _root_.CFSG.ComponentClassification.CatalogueBOrthogonalFixedTransfer.fixedSubgroup_map_of_intertwining {P P' : Type*} [Group P] [Group P'] (e : P ≃* P')
+    (α : MulAut P) (α' : MulAut P') (h : ∀ x, e (α x) = α' (e x)) :
+    (fixedSubgroup α).map e.toMonoidHom = fixedSubgroup α' := by
+  ext y
+  constructor
+  · rintro ⟨x, hx, rfl⟩
+    change α' (e x) = e x
+    rw [← h]
+    exact congrArg e hx
+  · intro hy
+    refine ⟨e.symm y, ?_, e.apply_symm_apply y⟩
+    change α (e.symm y) = e.symm y
+    apply e.injective
+    rw [h, e.apply_symm_apply]
+    exact hy
+
+end CFSG.ComponentClassification.OddClassSelector
+
+namespace CFSG.LocalAnalysis.ComponentInitial
+open Subgroup
+open CFSG.ComponentClassification.FixedCommutingProduct (fixedSubgroup)
+open scoped commutatorElement
+variable {G : Type*} [Group G]
+
+public theorem _root_.CFSG.ComponentClassification.CatFC.nfdc_mem_fixedSubgroup {a : MulAut G} {x : G} : x ∈ fixedSubgroup a ↔ a x = x :=
+  Iff.rfl
+
+end CFSG.LocalAnalysis.ComponentInitial
+
+namespace CFSG.LocalAnalysis.AGL81TheoremCD.Section14.CentralLift
+open CFSG.ComponentClassification
+
+public theorem _root_.CFSG.OddStandard.AltStdSec.lookup_fixedSubgroup_conj {L : Type} [Group L] (x : L) :
+    FixedCommutingProduct.fixedSubgroup (MulAut.conj x) = Subgroup.centralizer ({x} : Set L) := by
+  ext y
+  rw [show y ∈ FixedCommutingProduct.fixedSubgroup (MulAut.conj x) ↔ MulAut.conj x y = y by
+    simp [FixedCommutingProduct.fixedSubgroup]]
+  rw [MulAut.conj_apply, Subgroup.mem_centralizer_singleton_iff, mul_inv_eq_iff_eq_mul]
+  exact eq_comm
+
+end CFSG.LocalAnalysis.AGL81TheoremCD.Section14.CentralLift
+
+namespace CFSG.ComponentClassification.CatalogueBUnitaryB
+variable {G : Type*} [Group G]
+
+public theorem _root_.CFSG.ComponentClassification.AschbacherComponentInvolution.fixed_conjugation_eq_centralizer (a : G) :
+    FixedCommutingProduct.fixedSubgroup (MulAut.conj a) = Subgroup.centralizer {a} := by
+  ext x
+  rw [Subgroup.mem_centralizer_singleton_iff]
+  change a * x * a⁻¹ = x ↔ x * a = a * x
+  rw [mul_inv_eq_iff_eq_mul]
+  exact eq_comm
+
+end CFSG.ComponentClassification.CatalogueBUnitaryB
+
+namespace CFSG.ComponentClassification.CatFC.PSLA6
+open Subgroup
+open CFSG
+open CFSG.ComponentClassification.FixedCommutingProduct (fixedSubgroup)
+
+public theorem card_fixedSubgroup_dvd {X : Type} [Group X] [Finite X] (σ : MulAut X) :
+    Nat.card (fixedSubgroup σ) ∣ Nat.card X :=
+  Subgroup.card_subgroup_dvd_card (fixedSubgroup σ)
+
+end CFSG.ComponentClassification.CatFC.PSLA6
+
+namespace CFSG.HardMathSupport.Lang.E6Descent
+open CFSG.ComponentClassification.FixedCommutingProduct (fixedSubgroup)
+variable {G : Type*} [Group G]
+
+public theorem _root_.CFSG.LocalAnalysis.RankFourTheoremC.PEmpty.KD291OL.fixedSubgroup_le_pow' (α : MulAut G) (n : ℕ) : fixedSubgroup α ≤ fixedSubgroup (α ^ n) := by
+  intro x hx
+  have hfix : α x = x := hx
+  show (α ^ n) x = x
+  induction n with
+  | zero => rfl
+  | succ n ih =>
+    rw [pow_succ, MulAut.mul_apply, hfix]
+    exact ih
+
+end CFSG.HardMathSupport.Lang.E6Descent
+
+namespace CFSG.ComponentClassification.HarrisLit.T1.P51e
+open CFSG
+open Subgroup
+
+public theorem _root_.CFSG.OddStandard.HigherRank.LinUnit.centralizer_singleton_eq_fixedSubgroup {X : Type} [Group X] (z : X) :
+    centralizer ({z} : Set X) = FixedCommutingProduct.fixedSubgroup (MulAut.conj z) := by
+  ext x
+  rw [mem_centralizer_singleton_iff]
+  change _ ↔ MulAut.conj z x = x
+  rw [MulAut.conj_apply, mul_inv_eq_iff_eq_mul]
+  exact eq_comm
+
+end CFSG.ComponentClassification.HarrisLit.T1.P51e
+
+namespace CFSG.Sporadic.ONOddCore
+open CFSG.ComponentClassification
+open CFSG.ComponentClassification.FixedCommutingProduct (fixedSubgroup)
+
+public theorem fixedSubgroup_map_congr {G G' : Type*} [Group G] [Group G'] (φ : G ≃* G')
+    (β : MulAut G) : (fixedSubgroup β).map φ.toMonoidHom = fixedSubgroup (MulAut.congr φ β) := by
+  ext y
+  constructor
+  · rintro ⟨x, hx, rfl⟩
+    have hx' : β x = x := hx
+    show MulAut.congr φ β (φ x) = φ x
+    simp [MulAut.congr_apply, hx']
+  · intro hy
+    have hy' : φ (β (φ.symm y)) = y := hy
+    refine ⟨φ.symm y, ?_, by simp⟩
+    show β (φ.symm y) = φ.symm y
+    calc β (φ.symm y) = φ.symm (φ (β (φ.symm y))) := (φ.symm_apply_apply _).symm
+      _ = φ.symm y := by rw [hy']
+
+end CFSG.Sporadic.ONOddCore
+
+namespace CFSG.ComponentClassification.CatFC
+open Subgroup
+open CFSG
+open CFSG.ComponentClassification.FixedCommutingProduct (fixedSubgroup)
+variable {S : Type} [Group S] [Finite S]
+
+omit [Finite S] in
+public theorem _root_.CFSG.ComponentClassification.CatFC.card_quotient_center_dvd_card_group {σ : MulAut S} (D : Subgroup ↥(fixedSubgroup σ)) :
+    Nat.card (↥D ⧸ center ↥D) ∣ Nat.card S :=
+  (Subgroup.card_quotient_dvd_card _).trans
+    ((Subgroup.card_subgroup_dvd_card D).trans (Subgroup.card_subgroup_dvd_card _))
+
+end CFSG.ComponentClassification.CatFC
+
+namespace CFSG.SeitzReduction.SymplecticPilot
+open Subgroup
+open CFSG.ComponentClassification.FixedCommutingProduct (fixedSubgroup)
+
+public theorem fixedSubgroup_conj_eq_map {X : Type*} [Group X] (c β : MulAut X) :
+    fixedSubgroup (c * β * c⁻¹) = (fixedSubgroup β).map c.toMonoidHom := by
+  ext x
+  rw [mem_map_equiv]
+  change (c * β * c⁻¹) x = x ↔ β (c.symm x) = c.symm x
+  rw [MulAut.mul_apply, MulAut.mul_apply, MulAut.inv_apply]
+  constructor
+  · intro h
+    have h1 := congrArg c.symm h
+    rwa [MulEquiv.symm_apply_apply] at h1
+  · intro h
+    rw [h, MulEquiv.apply_symm_apply]
+
+end CFSG.SeitzReduction.SymplecticPilot
+
+namespace CFSG.HardMathSupport.Lang.Coordinator
+open CFSG.ComponentClassification.FixedCommutingProduct (fixedSubgroup)
+
+public theorem card_fixedSubgroup_congr {G H : Type*} [Group G] [Group H] (θ : G ≃* H) (α : MulAut G) :
+    Nat.card (fixedSubgroup (MulAut.congr θ α)) = Nat.card (fixedSubgroup α) :=
+  (LocalAnalysis.UniquenessCase.UCK.SzFix.card_fixed_eq_of_intertwine θ α _ fun x => by
+    simp [MulAut.congr_apply]).symm
+
+end CFSG.HardMathSupport.Lang.Coordinator
+
+namespace CFSG.LargeExtraspecial.AS35W
+open Subgroup
+
+public theorem _root_.CFSG.ASVolI.burnsideF4ja_card_centralizer_of_isConj {G : Type} [Group G] {a b : G} (h : IsConj a b) :
+    Nat.card (centralizer ({a} : Set G)) = Nat.card (centralizer ({b} : Set G)) := by
+  obtain ⟨c, rfl⟩ := isConj_iff.1 h
+  have := centralizer_map (MulAut.conj c) a
+  simp only [MulAut.conj_apply] at this
+  rw [this, Subgroup.card_map_of_injective (MulAut.conj c).injective]
+
+end CFSG.LargeExtraspecial.AS35W
+
+namespace CFSG.ComponentClassification.SolMax.FiveCat
+open CFSG
+open Subgroup
+open CFSG.ComponentClassification.FixedCommutingProduct (fixedSubgroup)
+
+public theorem fixedSubgroup_conj_eq {H : Type} [Group H] (M : Subgroup H) {x : H}
+    (hxN : x ∈ normalizer (M : Set H)) :
+    fixedSubgroup (M.normalizerMonoidHom ⟨x, hxN⟩) =
+      (M ⊓ centralizer ({x} : Set H)).subgroupOf M := by
+  ext a
+  rw [CatFC.nfdc_mem_fixedSubgroup, mem_subgroupOf, mem_inf,
+    mem_centralizer_singleton_iff]
+  constructor
+  · intro ha
+    have h1 := congrArg Subtype.val ha
+    change x * (a : H) * x⁻¹ = (a : H) at h1
+    refine ⟨a.2, ?_⟩
+    calc (a : H) * x = x * a * x⁻¹ * x := by rw [h1]
+      _ = x * a := by group
+  · rintro ⟨-, ha⟩
+    apply Subtype.ext
+    change x * (a : H) * x⁻¹ = (a : H)
+    calc x * (a : H) * x⁻¹ = a * x * x⁻¹ := by rw [ha]
+      _ = a := by group
+
+end CFSG.ComponentClassification.SolMax.FiveCat

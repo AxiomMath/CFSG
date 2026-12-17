@@ -33,7 +33,7 @@ theorem ggAutomizer_mem_normalizer_of_zpowers (ha₀ : GGLNoncyclicInput) {G : T
     simpa using h1
   have hgL : g ∈ Subgroup.normalizer (L : Set G) :=
     mem_normalizer_of_sstar' hS hnc
-      (CFSG.GroupTheory.GL52.mem_normalizer_zpowers_of_conj_mem hgx)
+      (mem_normalizer_zpowers_of_mem hgx)
   have hφi := inv_apply_of_forall hφg
   rw [Subgroup.mem_normalizer_iff]
   intro ψ

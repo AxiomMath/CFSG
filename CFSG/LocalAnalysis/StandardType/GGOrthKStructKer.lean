@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.StandardType.GGOrthKStructDefs
 import CFSG.LocalAnalysis.StandardType.GGHalfFiveBlockRank
 import CFSG.LocalAnalysis.StandardType.GGHalfFiveRes
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.Algebra.Group.Basic
 
 public section
 
@@ -10,51 +12,6 @@ namespace CFSG.StandardType
 
 open CFSG CFSG.Assembly CFSG.Open CFSG.StandardType.GGHalf
   CFSG.StandardType.GGHalf.TorusSupp CFSG.LieType.Universal.SpecialLinear Matrix
-
-private theorem okKer_mul_inv_mul_mul_self {G : Type*} [Group G] {x y : G} (hx : x * x = 1) :
-    (x * y * x) * x = x * y := by
-  rw [mul_assoc (x * y) x x, hx, mul_one]
-
-private theorem okKer_omegaBlock_eq_mul' (n : ℕ) (k : Fin n) :
-    omegaBlock n k =
-      SpecialLinearGroup.transvection (show k.castSucc < k.succ from Fin.castSucc_lt_succ).ne
-          (1 : F2) *
-        SpecialLinearGroup.transvection
-          (show k.castSucc < k.succ from Fin.castSucc_lt_succ).ne.symm 1 := by
-  have hx2 : SpecialLinearGroup.transvection
-        (show k.castSucc < k.succ from Fin.castSucc_lt_succ).ne (1 : F2) *
-      SpecialLinearGroup.transvection
-        (show k.castSucc < k.succ from Fin.castSucc_lt_succ).ne 1 = 1 := by
-    have hneg : (-1 : F2) = 1 := by
-      rw [neg_eq_iff_add_eq_zero, one_add_one_eq_two, gf2_two]
-    have ht := Matrix.SpecialLinearGroup.transvection_mul_neg
-      (show k.castSucc < k.succ from Fin.castSucc_lt_succ).ne (1 : F2)
-    rwa [hneg] at ht
-  have hneg : (-1 : F2) = 1 := by
-    rw [neg_eq_iff_add_eq_zero, one_add_one_eq_two, gf2_two]
-  rw [omegaBlock, weylRep, hneg]
-  exact okKer_mul_inv_mul_mul_self hx2
-
-private theorem okKer_omegaBlock_coe (n : ℕ) (k : Fin n) :
-    ((omegaBlock n k : SpecialLinearGroup (Fin (n + 1)) F2) :
-        Matrix (Fin (n + 1)) (Fin (n + 1)) F2) =
-      1 + Matrix.single k.castSucc k.succ (1 : F2) +
-        Matrix.single k.succ k.castSucc 1 + Matrix.single k.castSucc k.castSucc 1 := by
-  rw [okKer_omegaBlock_eq_mul', Matrix.SpecialLinearGroup.coe_mul,
-    Matrix.SpecialLinearGroup.transvection_coe, Matrix.SpecialLinearGroup.transvection_coe]
-  rw [Matrix.mul_add, Matrix.mul_one, Matrix.add_mul, Matrix.one_mul]
-  rw [Matrix.single_mul_single_same, one_mul]
-  abel
-
-private theorem okKer_ofAdd_one_pow (x : Multiplicative (ZMod 3)) :
-    (Multiplicative.ofAdd (1 : ZMod 3)) ^ (Multiplicative.toAdd x).val = x := by
-  rw [show (Multiplicative.ofAdd (1 : ZMod 3)) ^ (Multiplicative.toAdd x).val =
-      Multiplicative.ofAdd (((Multiplicative.toAdd x).val : ZMod 3)) from by
-    induction (Multiplicative.toAdd x).val with
-    | zero => simp
-    | succ n ih => rw [pow_succ, ih]; simp]
-  rw [ZMod.natCast_zmod_val]
-  rfl
 
 private noncomputable def okKer_E (n : ℕ) :
     Fin (((n + 1) / 2) * 2) ⊕ Fin ((n + 1) - ((n + 1) / 2) * 2) ≃ Fin (n + 1) :=
@@ -82,7 +39,7 @@ private theorem okKer_closure_gen_eq_top (n : ℕ) :
     rw [Finset.prod_apply]
     rw [Finset.prod_eq_single k]
     · simp only [Pi.pow_apply, okKer_gen, Pi.mulSingle_apply]
-      exact (okKer_ofAdd_one_pow (v k)).symm
+      exact (ofAdd_one_pow (v k)).symm
     · intro b _ hb
       rw [Pi.pow_apply, okKer_gen, Pi.mulSingle_apply, ite_eq_right (fun h => hb h.symm)]
       simp
@@ -159,7 +116,7 @@ private theorem okKer_omegaBlock_apply_val (n : ℕ) (k : Fin n) (x y : Fin (n +
         (if k.val = x.val ∧ k.val + 1 = y.val then 1 else 0) +
         (if k.val + 1 = x.val ∧ k.val = y.val then 1 else 0) +
         (if k.val = x.val ∧ k.val = y.val then 1 else 0) := by
-  rw [okKer_omegaBlock_coe]
+  rw [GGHalf.coe_omegaBlock_sum]
   simp only [Matrix.add_apply, Matrix.one_apply, Matrix.single_apply, Fin.ext_iff,
     Fin.val_castSucc, Fin.val_succ]
 
@@ -181,7 +138,7 @@ private theorem okKer_omegaBlock_submatrix (n : ℕ) (j : Fin ((n + 1) / 2)) :
       split_ifs <;>
       first
         | (exfalso; omega)
-        | simp [omega2, f2_one_add_one]
+        | simp [omega2, GGHalf.one_add_one_f2]
   · rw [Matrix.submatrix_apply, Matrix.fromBlocks_apply₁₂, Matrix.zero_apply,
       okKer_omegaBlock_apply_val, okKer_E_inl_val, okKer_E_inr_val]
     simp only
@@ -233,16 +190,16 @@ private theorem okKer_finrank_ker_eq_rank (N : ℕ) (M : Matrix (Fin N) (Fin N) 
       (Matrix.toLin' M).comp (Matrix.toLin' M) + Matrix.toLin' M + LinearMap.id := by
     rw [map_add, map_add]
     have h2 : Matrix.toLin' (M ^ 2) = (Matrix.toLin' M).comp (Matrix.toLin' M) := by
-      rw [pow_two, Matrix.toLin'_mul]
-    rw [h2, Matrix.toLin'_one]
+      rw [pow_two, Matrix.toLin'_apply', Matrix.mulVecLin_mul, Matrix.toLin'_apply' M]
+    rw [h2, Matrix.toLin'_apply' (1 : Matrix (Fin N) (Fin N) F2), Matrix.mulVecLin_one]
   have hsub : Matrix.toLin' (M - 1) = Matrix.toLin' M - LinearMap.id := by
-    rw [map_sub, Matrix.toLin'_one]
+    rw [map_sub, Matrix.toLin'_apply' (1 : Matrix (Fin N) (Fin N) F2), Matrix.mulVecLin_one]
   have hT : (Matrix.toLin' M).comp ((Matrix.toLin' M).comp (Matrix.toLin' M)) = LinearMap.id := by
     have h1 : Matrix.toLin' (M ^ 3) =
         ((Matrix.toLin' M).comp (Matrix.toLin' M)).comp (Matrix.toLin' M) := by
-      rw [show M ^ 3 = (M * M) * M by rw [pow_succ, pow_two], Matrix.toLin'_mul,
-        Matrix.toLin'_mul]
-    rw [hM, Matrix.toLin'_one] at h1
+      rw [show M ^ 3 = (M * M) * M by rw [pow_succ, pow_two], Matrix.toLin'_apply', Matrix.mulVecLin_mul,
+        Matrix.mulVecLin_mul, Matrix.toLin'_apply' M]
+    rw [hM, Matrix.toLin'_apply' (1 : Matrix (Fin N) (Fin N) F2), Matrix.mulVecLin_one] at h1
     rw [h1]
     exact (LinearMap.comp_assoc (Matrix.toLin' M) (Matrix.toLin' M) (Matrix.toLin' M)).symm
   have hker : LinearMap.ker (Matrix.toLin' (M ^ 2 + M + 1)) =
@@ -254,16 +211,16 @@ private theorem okKer_finrank_ker_eq_rank (N : ℕ) (M : Matrix (Fin N) (Fin N) 
   have e2 := congrArg (fun p : Submodule F2 (Fin N → F2) => Module.finrank F2 (↥p)) hran
   have e3 := congrArg (fun p : Submodule F2 (Fin N → F2) => Module.finrank F2 (↥p))
     (okKer_ker_eq_range (Matrix.toLin' M) hT)
+  rw [← Matrix.finrank_range_mulVecLin, ← Matrix.toLin'_apply']
   change Module.finrank F2 (↥(LinearMap.ker (Matrix.toLin' (M ^ 2 + M + 1)))) =
     Module.finrank F2 (↥(LinearMap.range (Matrix.toLin' (M - 1))))
   rw [e1, e3, ← e2]
-  rfl
 
 private theorem okKer_rank_fromBlocks_zero (m o : ℕ) (C : Matrix (Fin m) (Fin m) F2) :
     Matrix.rank (Matrix.fromBlocks C 0 0 0 :
       Matrix (Fin m ⊕ Fin o) (Fin m ⊕ Fin o) F2) = Matrix.rank C := by
   apply le_antisymm
-  · rw [Matrix.rank_eq_finrank_span_row, Matrix.rank_eq_finrank_span_row]
+  · rw [← Matrix.finrank_span_range_row, ← Matrix.finrank_span_range_row]
     let φ : (Fin m → F2) →ₗ[F2] (Fin m ⊕ Fin o → F2) :=
       { toFun := fun f => Sum.elim f 0
         map_add' := by intro f g; funext r; rcases r with i | i <;> simp

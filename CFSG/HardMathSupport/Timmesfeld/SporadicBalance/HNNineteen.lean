@@ -8,8 +8,10 @@ public import CFSG.Sporadic.HNSchreier.Separating
 public import CFSG.Sporadic.HNOddCore.FiveA
 public import CFSG.Certificates.Kernel.SporSch.HNNat
 public import Certificates.Certificate2085
-public import Certificates.Certificate13608
 public import CFSG.RankThree.Classical.SteinbergBJUnitaryThreeInvolutions
+public import Certificates.Kernel.SporSch.HN.C13608
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public noncomputable section
 
@@ -76,7 +78,7 @@ theorem cycleType_of_orderOf_five {σ : Perm (Fin 12)} (h : orderOf σ = 5) :
   rw [h] at hn
   have hs := Equiv.Perm.sum_cycleType σ
   rw [hn, Multiset.sum_replicate, smul_eq_mul] at hs
-  have hle := σ.support.card_le_univ
+  have hle := σ.supportFinset.card_le_univ
   rw [Fintype.card_fin] at hle
   have hn2 : n = 0 ∨ n = 1 := by omega
   rcases hn2 with rfl | rfl
@@ -88,14 +90,14 @@ theorem cycleType_of_orderOf_five {σ : Perm (Fin 12)} (h : orderOf σ = 5) :
     rfl
 
 theorem exists_alt_conj {σ τ : Perm (Fin 12)} (h : σ.cycleType = τ.cycleType)
-    (hs : σ.support.card ≤ 10) : ∃ c ∈ alternatingGroup (Fin 12), c * σ * c⁻¹ = τ := by
+    (hs : σ.supportFinset.card ≤ 10) : ∃ c ∈ alternatingGroup (Fin 12), c * σ * c⁻¹ = τ := by
   obtain ⟨c, hc⟩ := isConj_iff.1 (Equiv.Perm.isConj_iff_cycleType_eq.2 h)
-  have hcard : 1 < σ.supportᶜ.card := by
+  have hcard : 1 < σ.supportFinsetᶜ.card := by
     rw [Finset.card_compl, Fintype.card_fin]
     omega
   obtain ⟨a, ha, b, hb, hab⟩ := Finset.one_lt_card.1 hcard
-  have ha' : σ a = a := by simpa [Equiv.Perm.mem_support] using ha
-  have hb' : σ b = b := by simpa [Equiv.Perm.mem_support] using hb
+  have ha' : σ a = a := by simpa [Equiv.Perm.mem_supportFinset_iff] using ha
+  have hb' : σ b = b := by simpa [Equiv.Perm.mem_supportFinset_iff] using hb
   have hcomm : σ * swap a b = swap a b * σ := by
     rw [Equiv.mul_swap_eq_swap_mul, ha', hb']
   have hsw : swap a b * σ * swap a b = σ := by
@@ -122,7 +124,7 @@ theorem fiveNat_eq : fiveNat = sigmaF := by
 theorem cycleType_five_cycle {l : List (Fin 12)} (hl : l.Nodup) (h2 : 2 ≤ l.length)
     (h5 : l.length = 5) : (List.formPerm l).cycleType = {5} := by
   rw [(List.isCycle_formPerm hl h2).cycleType,
-    List.support_formPerm_of_nodup _ hl (fun x hx => by rw [hx] at h5; simp at h5),
+    List.supportFinset_formPerm_of_nodup _ hl (fun x hx => by rw [hx] at h5; simp at h5),
     List.toFinset_card_of_nodup hl, h5]
 
 theorem sigmaF_cycleType : sigmaF.cycleType = {5} :=
@@ -153,7 +155,7 @@ theorem conj_five
     rw [Subgroup.orderOf_mk] at h
     rw [← ho, ← h]
     rfl
-  have hsupp : σ.support.card ≤ 10 := by
+  have hsupp : σ.supportFinset.card ≤ 10 := by
     rw [← Equiv.Perm.sum_cycleType]
     rcases cycleType_of_orderOf_five hσ with h | h <;> rw [h] <;> simp
   have key : ∀ w : HJ, (thetaJ w : Perm (Fin 12)).cycleType = σ.cycleType →
@@ -254,7 +256,7 @@ theorem nineteenJ_smul_ne
   have hm : t⁻¹ * nineteenJ * t⁻¹⁻¹ ∈ HJ := by
     rw [mem_HJ_iff_fix, inv_inv, mul_smul, mul_smul, ht, hx, ← ht, inv_smul_smul]
   have ho : orderOf (⟨_, hm⟩ : HJ) = 19 := by
-    rw [Subgroup.orderOf_mk, orderOf_conj_eq, orderOf_nineteenJ]
+    rw [Subgroup.orderOf_mk, Monster.GMS.orderOf_conj_aux, orderOf_nineteenJ]
   have hd := orderOf_dvd_natCard (⟨_, hm⟩ : HJ)
   rw [ho, card_HJ] at hd
   norm_num at hd
@@ -264,20 +266,20 @@ theorem not_commute_nineteenJ
   intro hc
   have : Fact (Nat.Prime 5) := ⟨Nat.prime_five⟩
   have : Fact (Nat.Prime 19) := ⟨by norm_num⟩
-  have hT : {x : X | qv x = 1}.ncard = 166459 := Certificates.certificate13608.1
+  have hT : {x : X | qv x = 1}.ncard = 166459 := CertificateChecks.KernelSporSch.HN13608.facts.1
   obtain ⟨p, -, hp⟩ := exists_fix_of_not_dvd hy {x : X | qv x = 1}
     (fun x => by rw [Set.mem_ofPred_eq, Set.mem_ofPred_eq, qv_smul hc]) (by rw [hT]; norm_num)
   have := hns_pretransitive
   obtain ⟨t, ht⟩ := MulAction.exists_smul_eq JH x0 p
   have hz : t⁻¹ * y * t⁻¹⁻¹ ∈ HJ := by
     rw [mem_HJ_iff_fix, inv_inv, mul_smul, mul_smul, ht, hp, ← ht, inv_smul_smul]
-  obtain ⟨k, -, hk⟩ := conj_five hz (by rw [orderOf_conj_eq, hy])
+  obtain ⟨k, -, hk⟩ := conj_five hz (by rw [Monster.GMS.orderOf_conj_aux, hy])
   have hconj : (k * t⁻¹) * y * (k * t⁻¹)⁻¹ = k * (t⁻¹ * y * t⁻¹⁻¹) * k⁻¹ := by group
   have hF : {x : X | y • x = x}.ncard = 50 := by
     rw [← ncard_fix_conj (k * t⁻¹) y, hconj]
     rcases hk with he | he
     · rw [he, ncard_fix_f]
-    · rw [he, Certificates.certificate13608.2]
+    · rw [he, CertificateChecks.KernelSporSch.HN13608.facts.2]
   obtain ⟨x, hxy, hxu⟩ := exists_fix_of_not_dvd orderOf_nineteenJ {x : X | y • x = x}
     (fun x => by
       rw [Set.mem_ofPred_eq, Set.mem_ofPred_eq, ← mul_smul, hc, mul_smul, smul_left_cancel_iff])

@@ -22,17 +22,13 @@ variable {G : Type} [Group G] [Finite G] {z : G}
       Subgroup.closure ((fun k => k * k) '' (K : Set G)) ≤ J z)
 
 omit [Finite G] in
-private theorem conj_toMonoidHom_apply_kl (c y : G) :
-    (MulAut.conj c).toMonoidHom y = c * y * c⁻¹ := MulAut.conj_apply c y
-
-omit [Finite G] in
 private theorem mem_centerIn_map_conj_iff_kl {K : Subgroup G} {c e : G} :
     e ∈ centerIn (K.map (MulAut.conj c).toMonoidHom) ↔ c⁻¹ * e * c ∈ centerIn K := by
   rw [centerIn, centerIn, Subgroup.mem_inf, Subgroup.mem_inf]
   constructor
   · rintro ⟨heK', hcent⟩
     obtain ⟨y, hy, hye⟩ := Subgroup.mem_map.mp heK'
-    have hye' : c * y * c⁻¹ = e := by rw [← hye, conj_toMonoidHom_apply_kl]
+    have hye' : c * y * c⁻¹ = e := by rw [← hye, conj_hom_apply]
     have hce : c⁻¹ * e * c = y := by rw [← hye']; group
     refine ⟨hce ▸ hy, ?_⟩
     rw [Subgroup.mem_centralizer_iff]
@@ -41,7 +37,7 @@ private theorem mem_centerIn_map_conj_iff_kl {K : Subgroup G} {c e : G} :
       Subgroup.mem_map.mpr ⟨k, hk, rfl⟩
     have h1 : (MulAut.conj c).toMonoidHom k * e = e * (MulAut.conj c).toMonoidHom k :=
       hcent ((MulAut.conj c).toMonoidHom k) hk'
-    rw [conj_toMonoidHom_apply_kl] at h1
+    rw [conj_hom_apply] at h1
     calc k * (c⁻¹ * e * c) = c⁻¹ * ((c * k * c⁻¹) * e) * c := by group
       _ = c⁻¹ * (e * (c * k * c⁻¹)) * c := by rw [h1]
       _ = (c⁻¹ * e * c) * k := by group
@@ -51,13 +47,13 @@ private theorem mem_centerIn_map_conj_iff_kl {K : Subgroup G} {c e : G} :
         K.map (MulAut.conj c).toMonoidHom :=
       Subgroup.mem_map.mpr ⟨c⁻¹ * e * c, heK, rfl⟩
     have hmem' : e ∈ K.map (MulAut.conj c).toMonoidHom := by
-      rw [← heq, ← conj_toMonoidHom_apply_kl]
+      rw [← heq, ← conj_hom_apply]
       exact hmem
     refine ⟨hmem', ?_⟩
     rw [Subgroup.mem_centralizer_iff]
     intro k' hk'
     obtain ⟨k, hk, hke⟩ := Subgroup.mem_map.mp hk'
-    rw [conj_toMonoidHom_apply_kl] at hke
+    rw [conj_hom_apply] at hke
     rw [Subgroup.mem_centralizer_iff] at hcent
     have h1 : k * (c⁻¹ * e * c) = (c⁻¹ * e * c) * k := hcent k hk
     calc k' * e = (c * k * c⁻¹) * e := by rw [hke]
@@ -101,7 +97,7 @@ private theorem map_conj_centralizer_kl {u c : G} :
       calc (c⁻¹ * y * c) * u = c⁻¹ * (y * (c * u * c⁻¹)) * c := by group
         _ = c⁻¹ * ((c * u * c⁻¹) * y) * c := by rw [hy']
         _ = u * (c⁻¹ * y * c) := by group
-    · rw [conj_toMonoidHom_apply_kl]; group
+    · rw [conj_hom_apply]; group
 
 omit [Finite G] in
 private theorem map_conj_H_kl {z c : G} (hc : c ∈ H z) :
@@ -112,17 +108,7 @@ private theorem map_conj_H_kl {z c : G} (hc : c ∈ H z) :
   · intro y hy
     refine Subgroup.mem_map.mpr ⟨c⁻¹ * y * c, ?_, ?_⟩
     · simpa using conj_mem_H_kl (z := z) (Subgroup.inv_mem _ hc) hy
-    · rw [conj_toMonoidHom_apply_kl]; group
-
-omit [Finite G] in
-private theorem map_conj_centralizer_singleton_self_kl {σ c : G} (hc : c * σ = σ * c) :
-    (Subgroup.centralizer ({σ} : Set G)).map (MulAut.conj c).toMonoidHom =
-      Subgroup.centralizer ({σ} : Set G) := by
-  rw [map_conj_centralizer_kl]
-  have h : c * σ * c⁻¹ = σ := by
-    calc c * σ * c⁻¹ = (σ * c) * c⁻¹ := by rw [hc]
-      _ = σ := by group
-  rw [h]
+    · rw [conj_hom_apply]; group
 
 omit [Finite G] in
 theorem lemma54KLBranches_conj (h : Tim79a.ParrottHyp z) {σ x c : G} {W K : Subgroup G}
@@ -144,7 +130,7 @@ theorem lemma54KLBranches_conj (h : Tim79a.ParrottHyp z) {σ x c : G} {W K : Sub
     · intro y hy
       refine Subgroup.mem_map.mpr ⟨c⁻¹ * y * c, ?_, ?_⟩
       · simpa using conj_mem_J_of_mem_H (Subgroup.inv_mem _ hcH) hy
-      · rw [conj_toMonoidHom_apply_kl]; group
+      · rw [conj_hom_apply]; group
   have haeq : ∀ a : G, c⁻¹ * (c * a * c⁻¹) * c = a := fun a => by group
   rw [lemma54KLBranches] at hB ⊢
   rcases hB with ⟨a, haK, ha1, haz, ⟨d₁, hd₁, hd₁W⟩, ⟨d₂, hd₂, hd₂W⟩, hcov⟩ | ⟨hzsq, hleK⟩
@@ -195,7 +181,7 @@ theorem lemma54KLBranches_conj (h : Tim79a.ParrottHyp z) {σ x c : G} {W K : Sub
         exact ⟨k * k, ⟨k, hk, rfl⟩, by rw [map_mul]⟩
     refine Or.inr ⟨?_, ?_⟩
     · rw [← hmap]
-      exact Subgroup.mem_map.mpr ⟨z, hzsq, by rw [conj_toMonoidHom_apply_kl, hcz]⟩
+      exact Subgroup.mem_map.mpr ⟨z, hzsq, by rw [conj_hom_apply, hcz]⟩
     · rw [← hmap, ← hJmap]
       exact Subgroup.map_mono hleK
 
@@ -219,7 +205,7 @@ theorem isSylowOf_inf_centralizer_map_conj {σ x c : G} {K : Subgroup G}
         (H z).map (MulAut.conj c).toMonoidHom ⊓
           (centralizer ({σ} : Set G)).map (MulAut.conj c).toMonoidHom :=
       Subgroup.map_inf_eq _ _ _ (MulAut.conj c).injective
-    rw [h1, h2, map_conj_H_kl hcH, map_conj_centralizer_singleton_self_kl hcσ',
+    rw [h1, h2, map_conj_H_kl hcH, StandardType.centralizer_map_conj_of_commute hcσ',
       map_conj_centralizer_kl]
   rw [← hmap]
   exact CFSG.GroupTheory.isSylowOf_map_conj hK c
@@ -251,7 +237,7 @@ theorem forall_isSylowOf_lemma54KLBranches (h : Tim79a.ParrottHyp z) {σ x : G}
       exact (hconj _).mpr hmem
     · intro hy
       refine ⟨k⁻¹ * y * k, (hconj y).mp hy, ?_⟩
-      rw [conj_toMonoidHom_apply_kl]; group
+      rw [conj_hom_apply]; group
   have hB' := lemma54KLBranches_conj h hkc hB
   rwa [hky, hKeq] at hB'
 
@@ -273,8 +259,8 @@ theorem forall_isSylowOf_lemma54KLBranches_of_conj (h : Tim79a.ParrottHyp z) {σ
     have hcomp : (MulAut.conj c⁻¹).toMonoidHom.comp (MulAut.conj c).toMonoidHom =
         MonoidHom.id G := by
       ext y
-      rw [MonoidHom.comp_apply, MonoidHom.id_apply, conj_toMonoidHom_apply_kl,
-        conj_toMonoidHom_apply_kl]
+      rw [MonoidHom.comp_apply, MonoidHom.id_apply, conj_hom_apply,
+        conj_hom_apply]
       group
     rw [Subgroup.map_map, hcomp, Subgroup.map_id]
   rwa [hx', hK''] at hmain
@@ -293,42 +279,6 @@ set_option quotPrecheck false in
 local notation "s2A" => (⟨sigma2, sigma2_mem_A⟩ : A45)
 
 variable [hN : ((J z).subgroupOf (H z)).Normal] (D : QuotientData (z := z) hN)
-
-private theorem mem_closure_t_uv_iff_kl (x : A45) :
-    x ∈ Subgroup.closure ({tA, uA * vA} : Set A45) ↔
-      x = 1 ∨ x = tA ∨ x = uA * vA ∨ x = tA * (uA * vA) := by
-  constructor
-  · intro hx
-    let S : Subgroup A45 :=
-      { carrier := {y | y = 1 ∨ y = tA ∨ y = uA * vA ∨ y = tA * (uA * vA)}
-        one_mem' := Or.inl rfl
-        mul_mem' := by
-          intro y z hy hz
-          simp only [Set.mem_ofPred_eq] at hy hz ⊢
-          rcases hy with rfl | rfl | rfl | rfl <;>
-            rcases hz with rfl | rfl | rfl | rfl <;>
-            simp only [Subtype.ext_iff, Subgroup.coe_mul, Subgroup.coe_one] <;>
-            decide +kernel
-        inv_mem' := by
-          intro y hy
-          simp only [Set.mem_ofPred_eq] at hy ⊢
-          rcases hy with rfl | rfl | rfl | rfl <;>
-            simp only [Subtype.ext_iff, Subgroup.coe_mul, Subgroup.coe_inv, Subgroup.coe_one] <;>
-            decide +kernel }
-    have hle : Subgroup.closure ({tA, uA * vA} : Set A45) ≤ S := by
-      rw [Subgroup.closure_le]
-      intro y hy
-      simp only [Set.mem_insert_iff, Set.mem_singleton_iff] at hy
-      rcases hy with rfl | rfl
-      · exact Or.inr (Or.inl rfl)
-      · exact Or.inr (Or.inr (Or.inl rfl))
-    exact hle hx
-  · rintro (rfl | rfl | rfl | rfl)
-    · exact Subgroup.one_mem _
-    · exact Subgroup.subset_closure (by simp)
-    · exact Subgroup.subset_closure (by simp)
-    · exact Subgroup.mul_mem _ (Subgroup.subset_closure (by simp))
-        (Subgroup.subset_closure (by simp))
 
 theorem card_lt_of_isSylowOf_centralizer_sigma1Nine_mul_inv (h : Tim79a.ParrottHyp z)
     (hZ : centerIn (J z) ≠ centerIn (H z)) (P : GL8)
@@ -467,7 +417,7 @@ theorem exists_conj_qH_eq_of_mem_centralizer_sigma1Nine_mul_inv (h : Tim79a.Parr
     rw [map_mul, map_mul, map_inv, hqc]
   have hba' : b * qH (z := z) D x * b⁻¹ ∈
       Subgroup.closure ({tA, uA * vA} : Set A45) := hba
-  rcases (mem_closure_t_uv_iff_kl (b * qH (z := z) D x * b⁻¹)).mp hba' with h1 | h1 | h1 | h1
+  rcases (SpinFixedCardSigma.mem_closure_t_uv_iff (b * qH (z := z) D x * b⁻¹)).mp hba' with h1 | h1 | h1 | h1
   · exact Or.inl (by rw [hqcx, h1])
   · exact Or.inr (Or.inl (by rw [hqcx, h1]))
   · exact Or.inr (Or.inr (Or.inl (by rw [hqcx, h1])))

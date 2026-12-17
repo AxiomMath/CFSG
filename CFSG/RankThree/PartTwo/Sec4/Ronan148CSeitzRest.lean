@@ -40,13 +40,6 @@ structure Seitz82Rest : Prop where
   eight_SU5_8 : RowSOf148 (projSU 5 2 3)
   eight_F4 : RowSOf148 (TauCeti.CFSGIndex.lie f4TwoIndex).Group
 
-private theorem mod_three_of_prime {p : ℕ} [hp : Fact p.Prime] (h3 : 3 < p) :
-    p % 3 = 1 ∨ p % 3 = 2 := by
-  have h0 : p % 3 ≠ 0 := fun h => by
-    have := hp.out.eq_one_or_self_of_dvd 3 (Nat.dvd_of_mod_eq_zero h)
-    omega
-  omega
-
 theorem rowSOf148_projSU_three_two_one : RowSOf148 (projSU 3 2 1) := by
   intro S _ _ hs hna ⟨eS⟩
   exfalso
@@ -72,11 +65,11 @@ theorem Seitz82Balance.ofRest (h : Seitz82Rest) : Seitz82Balance where
   four_G2 := rowSOf148_four_G2
   four_Sp := rowSOf148_four_Sp
   four_SL p _ hp := by
-    rcases mod_three_of_prime (p := p) hp with h3 | h3
+    rcases RonanK429.mod_three_eq_one_or_two_of_prime (p := p) hp with h3 | h3
     · exact h.four_SL p hp h3
     · exact rowSOf148_four_SL_of_mod_two p hp h3
   four_SU p _ hp := by
-    rcases mod_three_of_prime (p := p) hp with h3 | h3
+    rcases RonanK429.mod_three_eq_one_or_two_of_prime (p := p) hp with h3 | h3
     · exact rowSOf148_four_SU_of_mod_one p hp h3
     · exact h.four_SU p hp h3
   seven_SL2 := rowSOf148_seven_SL2

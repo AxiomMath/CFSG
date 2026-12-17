@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Inputs1719.WeakClosureNineCOrbFam
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -45,7 +47,7 @@ omit [Finite X] in
 theorem mem_NKT {c : X} (hc : c ∈ C) {s : X}
     (hs : s ∈ conjSub c (H₁ ⊓ Tb) ⊓ normalizer (conjSub c X₁ : Set X)) :
     s ∈ orbK Tb A C F H₁ ⊓ Tb ⊓ normalizer (orb C X₁ : Set X) := by
-  refine ⟨⟨orbS_le_orbK (mem_sup_left (mem_sup_left (conjSub_le_orb hc hs.1))),
+  refine ⟨⟨orbS_le_orbK (Subgroup.mem_sup_left (Subgroup.mem_sup_left (conjSub_le_orb hc hs.1))),
     d.orb_T_le (conjSub_le_orb hc hs.1)⟩, ?_⟩
   refine le_normalizer_orb le_rfl (T := conjSub c (H₁ ⊓ Tb) ⊓ normalizer (conjSub c X₁ : Set X))
     (fun t ht => ?_) hs
@@ -56,7 +58,7 @@ theorem mem_NKT {c : X} (hc : c ∈ C) {s : X}
     rw [show (MulAut.conj c).toMonoidHom (c⁻¹ * t * c) = t by
       simp [MulAut.conj_apply, mul_assoc]]
     exact ht.2
-  exact (mem_normalizer_map_iff (MulAut.conj c).injective).1 h1
+  exact (mem_normalizer_map_iff_of_injective (MulAut.conj c).injective).1 h1
 
 omit [Finite X] in
 theorem nontriv_conjSub (k : X) :
@@ -64,7 +66,7 @@ theorem nontriv_conjSub (k : X) :
       y * x * y⁻¹ ≠ x := by
   obtain ⟨y, ⟨hyS, hyN⟩, x, hx, hne⟩ := d.nontriv
   refine ⟨k * y * k⁻¹, ⟨mul_mem_conjSub hyS, ?_⟩, k * x * k⁻¹, mul_mem_conjSub hx, fun h => hne ?_⟩
-  · exact (mem_normalizer_map_iff (MulAut.conj k).injective).2 hyN
+  · exact (mem_normalizer_map_iff_of_injective (MulAut.conj k).injective).2 hyN
   · have h' : k * (y * x * y⁻¹) * k⁻¹ = k * x * k⁻¹ := by
       rw [← h]
       group

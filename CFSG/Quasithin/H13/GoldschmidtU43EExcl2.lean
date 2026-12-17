@@ -5,6 +5,7 @@ public import CFSG.Quasithin.H13.GoldschmidtU43DA6
 public import CFSG.Quasithin.H13.GoldschmidtU43EA6Sylow
 public import CFSG.Quasithin.H13.GoldschmidtU43EFrat
 public import CFSG.Quasithin.H13.GoldschmidtU43EOrder
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -53,7 +54,7 @@ theorem card_Mg_ne_nine : Nat.card S.Mg ≠ 9 := by
   set Sbar : Subgroup (Equiv.Perm (Fin 6)) := (PK : Subgroup ↥S.K1).map φ with hSbar
   have hinj := S.inj_on_PK hker PK
   have hScard : Nat.card Sbar = 9 := by
-    rw [hSbar, card_map_of_trivial_ker φ _ hinj]
+    rw [hSbar, card_map_injOn φ _ hinj]
     exact S.card_PK PK
   obtain ⟨hcent, nbar, hsign, hnorm, hsq⟩ := A6Sylow.S6_sylow3 Sbar hScard
   have hnbar : nbar ∈ φ.range := by

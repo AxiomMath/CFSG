@@ -1,6 +1,7 @@
 module
 
 public import CFSG.ClassicalInvolution.Asc77.AscP1SevenCubeKey
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -12,17 +13,6 @@ namespace Thompson
 
 variable {G : Type} [Group G] [Finite G] {p f : ℕ} [Fact p.Prime] {Ω : Set (Subgroup G)}
   {W : Subgroup G}
-
-omit [Finite G] in
-theorem exists_sq_ne_one {U : Subgroup G} (hcyc : IsCyclic ↥U) (h3 : 3 ≤ Nat.card U) :
-    ∃ v ∈ U, v * v ≠ 1 := by
-  obtain ⟨g, hg⟩ := IsCyclic.exists_generator (α := ↥U)
-  refine ⟨(g : G), g.2, fun h => ?_⟩
-  have hg2 : g * g = 1 := Subtype.ext h
-  have hord : orderOf g ∣ 2 := orderOf_dvd_of_pow_eq_one (by rw [pow_two]; exact hg2)
-  have hcard : orderOf g = Nat.card U := orderOf_eq_card_of_forall_mem_zpowers hg
-  have := Nat.le_of_dvd (by norm_num) hord
-  omega
 
 theorem conj_eq_inv_of_mem_inf_W (hp : p ≠ 2) (hq : 5 ≤ p ^ f) (hΩ : HypOmegaMod p f Ω)
     (hW : W ∈ WSet Ω) {K R : Subgroup G} (hK : K ∈ Ω) (hR : R ∈ DSet Ω W) (hRK : IsSylow2In R K)
@@ -64,7 +54,7 @@ theorem eq_of_piG_eq (h62 : L6_2 p f) (hp : p ≠ 2) (hq : 5 ≤ p ^ f) (hΩ : H
   by_cases hnbr : J ∈ omegaNbr Ω K
   · obtain ⟨-, -, hcyc, h4, -⟩ := inf_W_of_mem_D hp hq hΩ hW hT hJ hTJ
     obtain ⟨hTW, -, -, -, -⟩ := inf_W_of_mem_D hp hq hΩ hW hT hJ hTJ
-    obtain ⟨v, hvU, hv2⟩ := exists_sq_ne_one hcyc (by omega)
+    obtain ⟨v, hvU, hv2⟩ := skel_exists_sq_ne hcyc (by omega)
     have hvJW : v ∈ J ⊓ W := hTW ▸ hvU
     have h1 : t * v * t⁻¹ = v⁻¹ := conj_eq_inv_of_mem_inf_W hp hq hΩ hW hJ hT hTJ ht htW hvJW
     have h2 : t * v * t⁻¹ = r * v * r⁻¹ := conj_eq_of_piG_eq hp hq hΩ hW hrN htN h hvJW.2

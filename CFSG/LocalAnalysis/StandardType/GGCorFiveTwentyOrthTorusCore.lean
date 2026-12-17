@@ -202,7 +202,7 @@ private theorem exists_torus_frame_of_block {p : ℕ} [Fact p.Prime] (hp2 : p �
     · obtain ⟨σ, hσO, hσ⟩ := hsgnO i
       exact exists_sgn_mem_orthDerived Φ hcp hQ hT hfixE ha hdec hτO hW i hσO hσ
 
-private theorem exists_torus_frame_aux {p : ℕ} [Fact p.Prime] (hp2 : p ≠ 2)
+public theorem exists_torus_frame_aux {p : ℕ} [Fact p.Prime] (hp2 : p ≠ 2)
     (hpq : p ∣ Nat.card K - 1 ∨ p ∣ Nat.card K + 1) {Q : QuadraticForm K V}
     (hQ : (polarBilin Q).Nondegenerate)
     (hT : ∃ T : Submodule K V, finrank K T = 3 ∧ ∀ v ∈ T, Q v = 0)
@@ -321,31 +321,6 @@ theorem exists_torus_frame {p : ℕ} [Fact p.Prime] (hp2 : p ≠ 2)
     exists_torus_frame_aux hp2 hpq hQ hT hAΩ hApow hAcomm hmax hne
   exact ⟨r, τ, F, hτF, hpiece, hdimV, hperm, hdinv⟩
 
-theorem three_dvd_card_sub_or_add : 3 ∣ Nat.card K - 1 ∨ 3 ∣ Nat.card K + 1 := by
-  have : Fintype K := Fintype.ofFinite K
-  obtain ⟨n, -, hK⟩ := FiniteField.card K 2
-  have hK' : Nat.card K = 2 ^ (n : ℕ) := by
-    rw [Nat.card_eq_fintype_card, hK]
-  have h3not : ¬ 3 ∣ Nat.card K := by
-    rw [hK']
-    intro h
-    have h32 : 3 ∣ 2 := Nat.Prime.dvd_of_dvd_pow Nat.prime_three h
-    norm_num at h32
-  have hmod : Nat.card K % 3 = 1 ∨ Nat.card K % 3 = 2 := by
-    have hlt : Nat.card K % 3 < 3 := Nat.mod_lt _ (by norm_num)
-    have hne : Nat.card K % 3 ≠ 0 := fun h => h3not (Nat.dvd_of_mod_eq_zero h)
-    omega
-  have hdecomp : Nat.card K = 3 * (Nat.card K / 3) + Nat.card K % 3 := by
-    have := Nat.div_add_mod (Nat.card K) 3
-    omega
-  rcases hmod with hmod | hmod
-  · left
-    refine ⟨Nat.card K / 3, ?_⟩
-    omega
-  · right
-    refine ⟨Nat.card K / 3 + 1, ?_⟩
-    omega
-
 theorem exists_torus_orthDerived_of_ne {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2)
     (hpq : p ∣ Nat.card K - 1 ∨ p ∣ Nat.card K + 1) {Q : QuadraticForm K V}
     (hQ : (polarBilin Q).Nondegenerate)
@@ -418,29 +393,6 @@ theorem exists_torus_orthDerived_of_ne {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2)
     · refine Or.inr ⟨h1, fun i => ?_⟩
       obtain ⟨w, hw, hws⟩ := h2 i
       exact ⟨⟨w, hw⟩, fun f => Subtype.ext (hws f)⟩
-
-theorem exists_torus_frame_full {p : ℕ} [Fact p.Prime] (hp2 : p ≠ 2)
-    (hpq : p ∣ Nat.card K - 1 ∨ p ∣ Nat.card K + 1) {Q : QuadraticForm K V}
-    (hQ : (polarBilin Q).Nondegenerate)
-    (hT : ∃ T : Submodule K V, finrank K T = 3 ∧ ∀ v ∈ T, Q v = 0)
-    {A : Subgroup (V ≃ₗ[K] V)} (hAΩ : A ≤ orthDerived Q) (hApow : ∀ a ∈ A, a ^ p = 1)
-    (hAcomm : ∀ a ∈ A, ∀ b ∈ A, a * b = b * a)
-    (hmax : ∀ g ∈ orthDerived Q, g ^ p = 1 → (∀ c ∈ A, g * c = c * g) → g ∈ A)
-    (hne : ∃ b ∈ A, b ≠ 1) :
-    ∃ (r : ℕ) (τ : (Fin r → Multiplicative (ZMod p)) →* (V ≃ₗ[K] V))
-      (F : SevOm.Frame Q p A r),
-      (∀ f, τ f = F.ι (piMul r p f)) ∧ (∀ j, finrank K (F.U j) = 2) ∧
-      finrank K V ≤ 2 * r + 2 ∧ Function.Injective τ ∧
-      τ.range = A ∧
-      (∀ σ : Equiv.Perm (Fin r), ∃ w ∈ orthDerived Q, ∀ f, w * τ f * w⁻¹ = τ (permAut σ f)) ∧
-      (∀ i j : Fin r, i ≠ j → ∃ w ∈ orthDerived Q, ∀ f, w * τ f * w⁻¹ = τ (dinv i j f)) ∧
-      (∀ g : V ≃ₗ[K] V, (∀ a ∈ A, g * a * g⁻¹ ∈ A) →
-        ∃ (π : Equiv.Perm (Fin r)) (ε : Fin r → ZMod p), (∀ i, ε i = 1 ∨ ε i = -1) ∧
-          ∀ f f', g * τ f * g⁻¹ = τ f' → ∀ i, toAdd (f' (π i)) = ε i * toAdd (f i)) ∧
-      ((OrdPNsOm.charSum Q ⊤ ≡ 1 [ZMOD p] ∧ finrank K V = 2 * r) ∨
-        (OrdPNsOm.charSum Q ⊤ ≡ -1 [ZMOD p] ∧ finrank K V = 2 * r + 2 ∧
-          ∀ i : Fin r, ∃ w ∈ orthDerived Q, ∀ f, w * τ f * w⁻¹ = τ (sgnAut i f))) :=
-  exists_torus_frame_aux hp2 hpq hQ hT hAΩ hApow hAcomm hmax hne
 
 end Core
 

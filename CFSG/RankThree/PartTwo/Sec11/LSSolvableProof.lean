@@ -4,6 +4,7 @@ public import CFSG.RankThree.PartTwo.Sec11.LSSolvableProofHeis
 public import CFSG.RankThree.SteinbergR3ELargeEvenLinearTwoCover
 import CFSG.LinearAlgebra.SL2MinimalFaithfulMatrix
 public import CFSG.RankThree.PartTwo.Sec11.LSSolvableProofKlein
+import CFSG.Mathlib.GroupTheory.IsPerfect
 
 public section
 

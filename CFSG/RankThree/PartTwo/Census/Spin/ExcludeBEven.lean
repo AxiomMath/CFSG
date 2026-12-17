@@ -3,6 +3,7 @@ module
 public import CFSG.RankThree.PartTwo.Census.Spin.Exclude
 public import CFSG.RankThree.PartTwo.Census.Spin.WitnessB
 import CFSG.RankThree.PartTwo.Census.Classical.EvenPrimes
+import CFSG.Mathlib.Data.Nat.Prime.Defs
 
 public section
 

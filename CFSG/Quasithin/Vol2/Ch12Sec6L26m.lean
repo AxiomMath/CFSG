@@ -3,6 +3,7 @@ module
 public import CFSG.Quasithin.Vol2.Ch12Sec6T2
 public import CFSG.Quasithin.Vol2.Ch12Sec6KGFacts26
 public import CFSG.Quasithin.Vol2.Ch12Sec6L26k
+import CFSG.Mathlib.GroupTheory.Index
 
 public section
 
@@ -23,7 +24,7 @@ variable {T V L V₁ Vp H : Subgroup G}
 
 @[expose] noncomputable def rhoBar (h : HypF91 T V L V₁ Vp H) :
     ↥H ⧸ CFSG.pCore 2 ↥H →* MulAut ↥(tildeOf V₁ (conjClosure Vp H)) :=
-  QuotientGroup.lift _ (rhoU h) fun q hq => rhoU_Q h q ((mem_pCore_two_iff q).mp hq)
+  QuotientGroup.lift _ (rhoU h) fun q hq => rhoU_Q h q ((szN4_mem_pCore_iff q).mp hq)
 
 theorem rhoBar_mk (h : HypF91 T V L V₁ Vp H) (y : ↥H) :
     rhoBar h (y : ↥H ⧸ CFSG.pCore 2 ↥H) = rhoU h y :=
@@ -36,7 +37,7 @@ theorem rhoBar_ker (h : HypF91 T V L V₁ Vp H) : (rhoBar h).ker = ⊥ := by
   rw [MonoidHom.mem_ker, rhoBar_mk] at hyb
   rw [Subgroup.mem_bot]
   by_contra hy1
-  have hyQ : (y : G) ∉ pCoreOf 2 H := fun hq => hy1 ((mk_eq_one_iff y).mpr hq)
+  have hyQ : (y : G) ∉ pCoreOf 2 H := fun hq => hy1 ((He16.mk_eq_one_iff_mem_pCoreOf' y).mpr hq)
   obtain ⟨w, hw⟩ := exists_moved h y.2 hyQ
   have h1 : rhoU h y w = w := by rw [hyb]; rfl
   exact hw h1
@@ -87,7 +88,7 @@ theorem card_comm_le (h : HypF91 T V L V₁ Vp H) (hidx : Vp.relIndex V = 2)
             left_inv := fun _ => rfl
             right_inv := fun _ => rfl }
     _ = 2 ^ 4 := by
-        have := card_tildeOf_mul h.card_V₁ h.V₁_le_Vp
+        have := S153E59.card_tilde_mul h.card_V₁ h.V₁_le_Vp
           ((h.Vp_le_V.trans h.V_le_H).trans h.H_normalizes_V₁)
         rw [hcard] at this
         omega
@@ -178,7 +179,7 @@ theorem not_mem_V1_of_nonsing (F : Frame126 T L V) {y : G} (hy : F.Nonsing y) : 
   have e : (⟨V.subtype z, hzV⟩ : ↥V) = z := rfl
   rw [e] at hzN
   rcases S126L19a.mem_W1 hzW with h1 | h1
-  · exact S126T2.ne_one_of_nonsing hzN h1
+  · exact S126N.ne_one_of_nonsing hzN h1
   · rw [h1] at hzN
     exact S126L1a.not_nonsing_and_wt4 hzN S126L19.hasWt_e0123
 

@@ -2,6 +2,8 @@ module
 
 public import CFSG.Quasithin.Vol2.Ch3E213MP5G
 public import CFSG.Quasithin.Background.A3StructureDefs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Mathlib.GroupTheory.GroupAction.ConjAct
 
 public section
 
@@ -10,26 +12,6 @@ namespace CFSG.Quasithin.Ch3E213M.P5
 open CFSG.QuasithinUnique CFSG.LocalAnalysis.ComponentInitial.LinearFlag
 
 variable {A : Type} [Group A] {K : Subgroup A} [K.Normal]
-
-theorem mem_normalizer_of_map_conjNormal {X : Subgroup K} {t : A}
-    (h : X.map (MulAut.conjNormal t).toMonoidHom = X) :
-    t ∈ Subgroup.normalizer (X.map K.subtype : Set A) := by
-  rw [Subgroup.mem_normalizer_iff]
-  intro y
-  constructor
-  · rintro ⟨x, hx, rfl⟩
-    refine ⟨MulAut.conjNormal t x, h ▸ ⟨x, hx, rfl⟩, ?_⟩
-    rw [Subgroup.coe_subtype, MulAut.conjNormal_apply]
-  · rintro ⟨x, hx, hxy⟩
-    rw [← h] at hx
-    obtain ⟨z, hz, rfl⟩ := hx
-    refine ⟨z, hz, ?_⟩
-    have h1 : (MulAut.conjNormal t z : A) = t * y * t⁻¹ := hxy
-    rw [MulAut.conjNormal_apply] at h1
-    have h2 : (z : A) = y := by
-      have := congrArg (fun a => t⁻¹ * a * t) h1
-      simpa [mul_assoc] using this
-    exact h2
 
 variable {k : Type} [Field k]
 
@@ -42,8 +24,8 @@ theorem map_conjModel_ne (θ : ↥K ≃* projectiveSL 3 k) {P : Subgroup (projec
   apply mem_normalizer_of_map_conjNormal
   apply Subgroup.map_injective (f := θ.toMonoidHom) θ.injective
   have h1 := map_conjModel θ t (P.map θ.symm.toMonoidHom)
-  rw [map_map_symm] at h1
-  rw [← h1, h, map_map_symm]
+  rw [CFSG.map_symm_map'] at h1
+  rw [← h1, h, CFSG.map_symm_map']
 
 omit [K.Normal] in
 theorem subgroupOf_eq_normalizer {S B : Subgroup A}

@@ -18,7 +18,7 @@ theorem natBaseProp
   have hred := hS.reduced
   have hVn : V.Normal := Subgroup.normalizer_eq_top_iff.mp (top_le_iff.mp hred.2.1)
   have hJS : thompsonJ (baum R) = thompsonJ R :=
-    B6.thompsonJ_eq_of_le (B6.thompsonJ_le_baum R) inf_le_left
+    GammaExtra.thompsonJ_eq_of_le (C5.thompsonJ_le_baum' R) inf_le_left
   have hV2 : IsPGroup 2 ↥V := fun g => ⟨1, Subtype.ext (by simpa using hred.2.2.1.2 g g.2)⟩
   refine ⟨C1GN.characteristic_baum R, hJS, by rw [hJS], C1GN.baum_baum R, ?_, ?_, ?_⟩
   · exact EscapingComponents.charTwo_of_isSubnormal ctx.charTwo le_top

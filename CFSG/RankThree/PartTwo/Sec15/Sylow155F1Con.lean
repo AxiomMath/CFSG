@@ -77,7 +77,7 @@ theorem inf_le_pPrimeCoreOf_of_isPConstrained {A H Q : Subgroup G}
     rw [Nat.card_congr (Subgroup.subgroupOfEquivOfLe hYH).toEquiv]
     exact fun h => hQ (h.trans (Subgroup.card_dvd_of_le inf_le_left))
   have hAY : A ≤ Subgroup.normalizer ((Q ⊓ H : Subgroup G) : Set G) :=
-    Late.le_normalizer_inf hAQ (hAH.trans Subgroup.le_normalizer)
+    LocalAnalysis.SteinbergBV.ConstantRank.le_normalizer_inf hAQ (hAH.trans Subgroup.le_normalizer)
   have hAY' : A.subgroupOf H ≤
       Subgroup.normalizer (((Q ⊓ H).subgroupOf H : Subgroup H) : Set H) := by
     intro a ha
@@ -94,7 +94,7 @@ theorem mem_of_mem_centralizer_of_sec14Std {A : Subgroup G} {c : G} {L : Subgrou
     (h : Sec14Std G A c L) :
     ∀ x ∈ Subgroup.centralizer (A : Set G), x ^ 3 = 1 → x ∈ A := by
   intro x hx hx3
-  have hsup := isElemAbelian_sup_zpowers h.isE27.1 hx3 (Subgroup.mem_centralizer_iff.mp hx)
+  have hsup := LocalAnalysis.GLTheoremA.rk2_isElemAbelian_sup_zpowers h.isE27.1 hx3 (Subgroup.mem_centralizer_iff.mp hx)
   exact (h.toSec13Data.eq_of_le hsup le_sup_left).le
     (Subgroup.mem_sup_right (Subgroup.mem_zpowers x))
 

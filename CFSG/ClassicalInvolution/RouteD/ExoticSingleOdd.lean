@@ -54,6 +54,7 @@ public import Certificates.Certificate120
 public import Certificates.Certificate121
 public import Certificates.Certificate122
 public import Certificates.Certificate123
+import CFSG.Shared.ClassicalInvolution.ModelFacts.OddCover.Standard
 
 public section
 
@@ -79,7 +80,7 @@ theorem rowSingleOddSmall_of_fixed (h : OddTwinFixed p f) : RowPiece p f ShapeSi
   let c : ETCtx p f .POmegaOdd n (conjClass K) K z :=
     { hp2 := S.odd, hq := S.five, hΩ := S.inClass, hex := S.exact, hK := mem_conjClass_self K,
       hz := S.cls, hP1 := S.p1, d := hd,
-      hF := CFSG.ClassicalInvolution.RouteD.oddCoverSL3_of_five_le S.five, hY := hY }
+      hF := NonClassical.oddCoverSL3 S.five, hY := hY }
   exact false_of_twin_fixed c (single_class K) hshape (nonempty_fund_odd hn)
     (Gaps.range_le_iSup_fund_odd hn hadm hY.std c.d.ψ) (oddTwinsExist S.odd S.five hadm)
     (oddHubUnique S.odd S.five hadm) (h n hn34 S.five hadm)

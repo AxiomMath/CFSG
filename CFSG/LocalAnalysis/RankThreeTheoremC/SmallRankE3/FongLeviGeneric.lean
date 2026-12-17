@@ -18,14 +18,6 @@ open CFSG.LocalAnalysis.RankFourTheoremC.PEmpty (S622IsSimpleSection)
 @[expose] def leviW {X : Type*} [Group X] (P : Subgroup X) : Subgroup X :=
   pCoreOf 2 (leviY P)
 
-theorem pCoreOf_map_injective {G G' : Type*} [Group G] [Group G'] (r : ℕ) (f : G →* G')
-    (hf : Function.Injective f) (H : Subgroup G) :
-    pCoreOf r (H.map f) = (pCoreOf r H).map f := by
-  unfold pCoreOf
-  let φ : ↥H ≃* ↥(H.map f) := H.equivMapOfInjective f hf
-  rw [← CFSG.LieType.BorelTits.map_pCore_mulEquiv r φ, Subgroup.map_map, Subgroup.map_map]
-  congr 1
-
 theorem leviY_map {X X' : Type*} [Group X] [Group X'] [Finite X] [Finite X'] (f : X →* X')
     (P : Subgroup X) : leviY (P.map f) = (leviY P).map f :=
   (CFSG.Quasithin.map_perfectCore f P).symm
@@ -70,7 +62,7 @@ theorem LeviSec.map {p : ℕ} {X X' : Type} [Group X] [Group X'] [Finite X] [Fin
   obtain ⟨hz, hsec, hrel, hpW⟩ := h
   unfold LeviSec
   rw [leviY_map, leviW_map f hf]
-  refine ⟨Subgroup.mem_map_of_mem f hz, isSimpleSection_map_injective f hf hsec, ?_, ?_⟩
+  refine ⟨Subgroup.mem_map_of_mem f hz, RankFourTheoremC.PEmpty.L6LeavesNS.s622IsSimpleSection_map f hf hsec, ?_, ?_⟩
   · rw [Subgroup.relIndex_map_map_of_injective (f := f) _ _ hf]
     exact hrel
   · rw [Subgroup.card_map_of_injective hf]

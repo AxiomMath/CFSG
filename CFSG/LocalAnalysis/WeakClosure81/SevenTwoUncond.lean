@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.WeakClosure81.SevenThree
 public import CFSG.LocalAnalysis.WeakClosure81.EightTwo
 public import CFSG.Quasithin.Background.I62Main
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Shared.Open.LocalVocabulary_4
 
 public section
 
@@ -203,8 +205,8 @@ theorem pCoreOf_sup_conj_eq {V : Subgroup G} (hV : IsElemAbelian 2 V) (hTI : IsT
         (conjSubgroup V b ⊓ normalizer (conjSubgroup V a : Set G)) := by
   set U := conjSubgroup V a with hU
   set U' := conjSubgroup V b with hU'
-  have hUe : IsElemAbelian 2 U := isElemAbelian_conjSubgroup' hV a
-  have hU'e : IsElemAbelian 2 U' := isElemAbelian_conjSubgroup' hV b
+  have hUe : IsElemAbelian 2 U := Quasithin.conjSubgroup_isElemAbelian hV a
+  have hU'e : IsElemAbelian 2 U' := Quasithin.conjSubgroup_isElemAbelian hV b
   have hcard : Nat.card U = Nat.card U' := by rw [card_conjSubgroup', card_conjSubgroup']
   have hTIU : IsTISetIn U ⊤ := isTISetIn_top_of_isTI (isTI_conj hTI a)
   have hTIU' : IsTISetIn U' ⊤ := isTISetIn_top_of_isTI (isTI_conj hTI b)
@@ -260,7 +262,7 @@ theorem sevenOneCore_holds {V H E : Subgroup G} (hV : IsElemAbelian 2 V) (hTI : 
           rw [← hUa, ← hUb]
           exact ha
         exact nVSub_comm_bSub_conj hTI hne ha' hz'
-      exact CFSG.Quasithin.I62.mem_normalizer_of_conj
+      exact mem_normalizer_of_both
         (fun aa ha => by rw [show z * aa * z⁻¹ = aa by rw [← key aa ha]; group]; exact ha)
         (fun aa ha => by
           rw [show z⁻¹ * aa * z = z⁻¹ * (aa * z) by group, key aa ha,

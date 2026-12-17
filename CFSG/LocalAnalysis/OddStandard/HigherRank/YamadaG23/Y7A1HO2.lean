@@ -14,16 +14,6 @@ open Subgroup CFSG.Open CFSG.OddStandard.HigherRank.G2Three
 
 variable {G : Type} [Group G] [Finite G] {L : Subgroup G}
 
-private lemma y7a_isSylowIn_map_subtype_three {V : Subgroup G} (P : Sylow 3 ↥V) :
-    IsSylowIn 3 V ((P : Subgroup ↥V).map V.subtype) := by
-  have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
-  refine ⟨Subgroup.map_subtype_le _, P.isPGroup.map V.subtype, ?_⟩
-  have h := Subgroup.relIndex_map_map_of_injective (f := V.subtype)
-    (P : Subgroup ↥V) (⊤ : Subgroup ↥V) V.subtype_injective
-  rw [Subgroup.map_top V.subtype, Subgroup.range_subtype, Subgroup.relIndex_top_right] at h
-  rw [h]
-  exact P.not_dvd_index
-
 private lemma y7a_hO2_wit {c : Ctx7 G L} {ψ : ↥(y7aX c) →* Equiv.Perm (Fin 16)}
     {lab : G → Fin 16} (hψ : Y7APsi c ψ lab) {q : Equiv.Perm (Fin 16)}
     (hq : q ∈ ψ.range ⊓ MulAction.stabilizer (Equiv.Perm (Fin 16)) (0 : Fin 16)) :
@@ -81,7 +71,7 @@ theorem y7a_hO2 (c : Ctx7 G L) (hH : F33Hyp c.s c.e) (ψ : ↥(y7aX c) →* Equi
         ∃ q ∈ ψ.range ⊓ MulAction.stabilizer (Equiv.Perm (Fin 16)) (0 : Fin 16), q i = j := by
     rintro i ⟨w, hwS, rfl⟩ j ⟨w', hwS', rfl⟩
     obtain ⟨P₃, hP₃⟩ : ∃ P₃ : Subgroup G, IsSylowIn 3 (normIn L c.s.fr.A) P₃ :=
-      ⟨_, y7a_isSylowIn_map_subtype_three (default : Sylow 3 ↥(normIn L c.s.fr.A))⟩
+      ⟨_, isSylowIn_map_subtype_three (default : Sylow 3 ↥(normIn L c.s.fr.A))⟩
     have hP₃cent : P₃ ≤ centEl L c.s.fr.z := by
       rw [← hH.hLF.fact18.1.1]; exact hP₃.1
     have hP₃L : P₃ ≤ L := fun k hk => (hP₃cent hk).1

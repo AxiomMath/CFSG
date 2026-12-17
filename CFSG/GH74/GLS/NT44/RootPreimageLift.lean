@@ -8,6 +8,9 @@ import CFSG.GH74.Generic.BProg.B1.Lift0
 import CFSG.GroupTheory.ComponentCovering
 import CFSG.LocalAnalysis.OddStandard.Seitz77L34Inv
 import CFSG.GroupTheory.IsSylowOfMapOfKerPrimeNotDvd
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Shared.Open.Defs_8
 
 set_option autoImplicit false
 
@@ -396,7 +399,7 @@ theorem exists_root_preimage_lift_of_inner_actor
       simpa using ht2
     rw [← map_pow, ← map_pow, htN2, map_one, map_one]
   have hq2 : q ^ 2 ∈ Subgroup.center (kBar J) := by
-    rw [← CFSG.GH74.GLS.Stage1.Thm4.Alt51.conj_eq_one_iff]
+    rw [← mulAut_conj_eq_one_iff]
     rw [map_pow, hq]
     exact hα2
   obtain ⟨Y, B, hqB, hZB, hBcomm, hYB, hYinf, hYsup, hcardY, hYsq⟩ :=
@@ -413,7 +416,7 @@ theorem exists_root_preimage_lift_of_inner_actor
   have hZ2 : IsPGroup 2 ↥(Subgroup.center (kBar J)) :=
     IsPGroup.of_card (n := 4) (by rw [hcardZ]; norm_num)
   have hY2 : IsPGroup 2 ↥Y :=
-    P92.isPGroup_two_of_sq (fun a ha => by
+    isPGroup_two_of_sq (fun a ha => by
       have := hYsq a ha
       simpa [pow_two] using this)
   have hB2 : IsPGroup 2 ↥B := by

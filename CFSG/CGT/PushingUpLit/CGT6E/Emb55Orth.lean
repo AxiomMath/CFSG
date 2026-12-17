@@ -60,12 +60,12 @@ theorem _root_.CFSG.CGT.PushingUpLit.CGT6.Sec5Hyp.pair_orth (h : Sec5Hyp V G T Y
   set U : Subgroup V := commV Y with hUdef
   set U' : Subgroup V := commV (conjSub q Y) with hU'def
   have hUy' : ∀ w ∈ U, y' w ∈ U := fun w hw =>
-    G6.apply_mem_commV (fun x hx => by
+    Quasithin.commV_apply_mem_of_normalizes (fun x hx => by
       have := hcY x hx
       have e : y' * x * y'⁻¹ = x := by rw [← this]; group
       rw [e]; exact hx) hw
   have hU'y : ∀ w ∈ U', y w ∈ U' := fun w hw =>
-    G6.apply_mem_commV (fun x hx => by
+    Quasithin.commV_apply_mem_of_normalizes (fun x hx => by
       have := hcY' x hx
       have e : y * x * y⁻¹ = x := by rw [this]; group
       rw [e]; exact hx) hw

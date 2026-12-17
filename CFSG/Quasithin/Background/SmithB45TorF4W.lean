@@ -2,6 +2,8 @@ module
 
 public import CFSG.Quasithin.Background.SmithB42F4Lang
 public import CFSG.Quasithin.Background.SmithB45TorOrbit
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Defs
 
 public noncomputable section
 
@@ -39,16 +41,12 @@ theorem agreeOn_map {x y : G} (hxS : x ∈ S) (hyS : y ∈ S) (h : AgreeOn R x y
   congr 1
   exact Subtype.ext (h r hr)
 
-theorem commutatorElement_mem' {i j : G} (hi : i ∈ S) (hj : j ∈ S) : ⁅i, j⁆ ∈ S := by
-  rw [commutatorElement_def]
-  exact mul_mem (mul_mem (mul_mem hi hj) (inv_mem hi)) (inv_mem hj)
-
 theorem IsQ8Data.map {i j h : G} (hd : IsQ8Data R i j h) (hi : i ∈ S) (hj : j ∈ S) (hh : h ∈ S) :
     IsQ8Data ((R.subgroupOf S).map φ) (φ ⟨i, hi⟩) (φ ⟨j, hj⟩) (φ ⟨h, hh⟩) := by
   refine ⟨mem_normalizer_map φ hi hd.mem_i, mem_normalizer_map φ hj hd.mem_j,
     mem_normalizer_map φ hh hd.mem_h, ?_, ?_, ?_, ?_, ?_⟩
-  · have := invOn_map φ (commutatorElement_mem' hi hj) hd.inv_comm
-    rwa [show (⟨⁅i, j⁆, commutatorElement_mem' hi hj⟩ : S) =
+  · have := invOn_map φ (commutatorElement_mem hi hj) hd.inv_comm
+    rwa [show (⟨⁅i, j⁆, commutatorElement_mem hi hj⟩ : S) =
       ⁅(⟨i, hi⟩ : S), (⟨j, hj⟩ : S)⁆ from rfl, map_commutatorElement] at this
   · have := invOn_map φ (mul_mem hi hi) hd.inv_ii
     rwa [show (⟨i * i, mul_mem hi hi⟩ : S) = ⟨i, hi⟩ * ⟨i, hi⟩ from rfl, map_mul] at this
@@ -275,7 +273,7 @@ variable (L : Type) [Field L] [CharP L 2]
 @[expose] def nuF4 : WeylGroup ReeTag.F4.tag →* ModGL ReeTag.F4.tag L where
   toFun := canonicalRep (coxeterSystem ReeTag.F4.tag) L
   map_one' := canonicalRep_one _ L
-  map_mul' := fun v w => CFSG.RankThree.Chevalley.EvenF4QPlus.canonicalRep_mul_of_charTwo v w
+  map_mul' := fun v w => StandardType.KG87B.canonicalRep_mul_two v w
 
 variable {L}
 
@@ -298,7 +296,7 @@ theorem canonicalRep_conj_rootDiagUnit_F4 (w : WeylGroup ReeTag.F4.tag)
   have e : (fun j => if i = j then (1 : ℤ) else 0) = Pi.single i 1 := by
     funext j
     simp [Pi.single_apply, eq_comm]
-  rw [e, smul_comm, rootChar_zsmul]
+  rw [e, smul_comm, HardMathSupport.Solomon.Coordinator.ChevQ.E6ThreeInner.fd_rootChar_zsmul]
 
 omit [CharP L 2] in
 theorem canonicalRep_conj_mem_torusGroup_F4 [IsAlgClosed L] (w : WeylGroup ReeTag.F4.tag)
@@ -453,11 +451,6 @@ theorem eq_one_of_pow_two_pow {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) {x : Lˣ}
   have : x ^ Nat.gcd (2 ^ n) p = 1 := pow_gcd_eq_one.2 ⟨hx', hx⟩
   rwa [hg, pow_one] at this
 
-omit [CharP L 2] [IsAlgClosed L] in
-theorem rootChar_neg_single (b : Fin ReeTag.F4.tag.rank → Lˣ) (k : Fin ReeTag.F4.tag.rank) :
-    rootChar b (-(Pi.single k 1 : Fin ReeTag.F4.tag.rank → ℤ)) = (b k)⁻¹ := by
-  rw [← zero_sub, rootChar_sub, rootChar_zero, CTTorus.rootChar_single, one_mul]
-
 theorem eq_one_of_phi4m (hF : CFSG.RankThree.PartOne.KLR.IsReeFrob a F) {p : ℕ} (hp : p.Prime)
     (hp2 : p ≠ 2) (b : Fin ReeTag.F4.tag.rank → Lˣ) (hbp : ∀ i, b i ^ p = 1)
     (hb : rootDiagUnit ReeTag.F4.tag b ∈ CFSG.RankThree.PartOne.KLR.twistedFixed F
@@ -487,10 +480,10 @@ theorem eq_one_of_phi4m (hF : CFSG.RankThree.PartOne.KLR.IsReeFrob a F) {p : ℕ
     fin_cases l <;> decide
   have e1 := hk 1
   have e0 := hk 0
-  rw [c1, rootChar_neg_single, h1, inv_one, show ReeTag.F4.perm 1 = 2 by decide,
+  rw [c1, F4NativeNormalForm.f4_rootChar_neg_single, h1, inv_one, show ReeTag.F4.perm 1 = 2 by decide,
     CFSG.RankThree.PartOne.KLR.relExp_short a _ (by decide)] at e1
   have h2 : b 2 = 1 := eq_one_of_pow_two_pow hp hp2 (a + 1) (hbp 2) e1.symm
-  rw [c0, rootChar_sub, rootChar_sub, rootChar_neg_single, CTTorus.rootChar_single,
+  rw [c0, rootChar_sub, rootChar_sub, F4NativeNormalForm.f4_rootChar_neg_single, CTTorus.rootChar_single,
     rootChar_nsmul_single, h0, h1, h2, show ReeTag.F4.perm 0 = 3 by decide,
     CFSG.RankThree.PartOne.KLR.relExp_short a _ (by decide)] at e0
   simp only [inv_one, one_pow, mul_one] at e0

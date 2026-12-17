@@ -8,6 +8,10 @@ import CFSG.Certificates.Kernel.HeFixKFix
 import CFSG.Monster.B.Co2.PermArr
 import Mathlib.Data.List.Sort
 import Mathlib.Data.List.Intervals
+import CFSG.Mathlib.Data.Bool.Basic
+import CFSG.Shared.Certificates.Data.CFSGNative.MonsterB.Co2Chain
+import CFSG.Shared.Init.Data.Nat.Lemmas
+import CFSG.Shared.Init.Data.Nat.Package
 
 public section
 
@@ -26,25 +30,6 @@ local notation "pgk" => pg 11 (mask 11)
 local notation "Id" => pidn 1782 11
 local notation "cn7" => canonK 64 7 (mask 7) (64 * 7)
 
-theorem beqN (a b : Nat) : (a == b) = Nat.beq a b := by
-  by_cases h : a = b
-  · subst h
-    rw [Nat.beq_refl]
-    exact beq_self_eq_true a
-  · rw [Bool.eq_false_iff.2 (fun e => h (Nat.eq_of_beq_eq_true e))]
-    simpa using h
-
-theorem allLt_congr' {n : Nat} {p r : Nat → Bool} (h : ∀ i < n, p i = r i) :
-    CFSG.Monster.B.Co2.Native.allLt n p = CFSG.Monster.B.Co2.Native.allLt n r := by
-  rw [Bool.eq_iff_iff, CFSG.Monster.B.Co2.allLt_iff, CFSG.Monster.B.Co2.allLt_iff]
-  exact ⟨fun H i hi => (h i hi) ▸ H i hi, fun H i hi => (h i hi).symm ▸ H i hi⟩
-
-theorem allLt_allN {n : Nat} {p r : Nat → Bool} (h : ∀ i < n, p i = r i) :
-    CFSG.Monster.B.Co2.Native.allLt n p = allN n r := by
-  rw [Bool.eq_iff_iff, CFSG.Monster.B.Co2.allLt_iff]
-  exact ⟨fun H => PackFld.allN_of_forall fun i hi => (h i hi) ▸ H i hi,
-    fun H i hi => (h i hi).symm ▸ allN_spec H i hi⟩
-
 theorem pgl {A : Nat} (hA : canonK 1782 11 (mask 11) (1782 * 11) A = true) {y : Nat}
     (hy : y < 1782) : pgk A y < 1782 :=
   CFSG.KC.HeFixK.pg_lt_of_canonK hA hy
@@ -58,28 +43,15 @@ theorem lt_of_P {a : Array Nat} {A : Nat} (ha : P a A) {y : Nat} (hy : y < 1782)
   rw [get_P ha hy]
   exact pgl ha.2 hy
 
-theorem cover' {L N : Nat} {Q : Nat → Prop} (hL : 0 < L)
-    (h : ∀ s < N, ∀ i, L * s ≤ i → i < L * s + L → Q i) : ∀ i < L * N, Q i := by
-  intro i hi
-  refine h (i / L) (Nat.div_lt_of_lt_mul hi) i (Nat.mul_div_le i L) ?_
-  have := Nat.lt_mul_div_succ i hL
-  rw [Nat.mul_add, Nat.mul_one] at this
-  exact this
-
-theorem rec_tabs {n w cnt : Nat} {T PL : Nat → Nat} {i : Nat} (hi : i < cnt) :
-    (penumRec n w cnt T PL).tabs[i]! = unpack n w (T i) := by
-  rw [penumRec_eq]
-  exact ofFn_get (fun i => unpack n w (T i)) hi
-
 theorem rec_par {n w cnt : Nat} {T PL : Nat → Nat} {i : Nat} (hi : i < cnt) :
     (penumRec n w cnt T PL).par[i]! = parOf PL i := by
   rw [penumRec_eq]
-  exact ofFn_get (fun i => parOf PL i) hi
+  exact CFSG.KC.Co3Bfs.ofFn_get (fun i => parOf PL i) hi
 
 theorem rec_lab {n w cnt : Nat} {T PL : Nat → Nat} {i : Nat} (hi : i < cnt) :
     (penumRec n w cnt T PL).lab[i]! = labOf PL i := by
   rw [penumRec_eq]
-  exact ofFn_get (fun i => labOf PL i) hi
+  exact CFSG.KC.Co3Bfs.ofFn_get (fun i => labOf PL i) hi
 
 theorem cntE : SuzFbE.cnt = 25920 := rfl
 
@@ -91,7 +63,7 @@ theorem gOK : GensOK 64 7 10 SuzFbE.G matTabs := by
 theorem ptE : ∀ i < SuzFbE.cnt, penumPtK 64 7 (mask 7) (64 * 7) false SuzFbE.G SuzFbE.GI 10
     SuzFbE.cnt SuzFbE.T SuzFbE.PL SuzFbE.POS SuzFbE.SRT SuzFbE.SRI i = true := by
   intro i hi
-  have key := cover' (L := 320) (N := 81) (by norm_num) (Q := fun i => i < SuzFbE.cnt →
+  have key := CFSG.cover' (L := 320) (N := 81) (by norm_num) (P := fun i => i < SuzFbE.cnt →
       penumPtK 64 7 (mask 7) (64 * 7) false SuzFbE.G SuzFbE.GI 10 SuzFbE.cnt SuzFbE.T SuzFbE.PL
         SuzFbE.POS SuzFbE.SRT SuzFbE.SRI i = true)
     (fun s hs i h1 h2 hc => by
@@ -103,7 +75,7 @@ theorem ptE : ∀ i < SuzFbE.cnt, penumPtK 64 7 (mask 7) (64 * 7) false SuzFbE.G
 
 theorem mE : matEnum = penumRec 64 7 SuzFbE.cnt SuzFbE.T SuzFbE.PL := by
   unfold matEnum
-  exact (penumK_left_sound kSz gOK kHd ptE).1
+  exact (penumK_left_sound CFSG.KC.Q47K.hsz64 gOK kHd ptE).1
 
 theorem canT {i : Nat} (hi : i < 25920) : cn7 (SuzFbE.T i) = true :=
   penumPt_canon (ptE i (by rw [cntE]; exact hi))
@@ -147,7 +119,7 @@ theorem fixInv_eq {X : Nat} (hX : cn7 X = true) : fixInv (unpack 64 7 X) = fixIn
   have hid : idTab 64 = unpack 64 7 (pidn 64 7) := SuzAB.facts.2.2.2.2.2.symm
   unfold fixInv fixInvK
   rw [CFSG.KC.HeFixK.unpack_getElem! (by norm_num : 1 < 64), hc, hid,
-    beq_unpack (canonK_pcomp hX hX) hI, beqN, CFSG.KS.Raw.Orb.bAnd_eq]
+    beq_unpack (canonK_pcomp hX hX) hI, CFSG.KC.NatBuckets.beqN, CFSG.KS.Raw.Orb.bAnd_eq]
 
 theorem memK_iff {L : List Nat} {i : Nat} : memK L i = true ↔ i ∈ L := by
   induction L with
@@ -272,8 +244,8 @@ theorem commTest_eq {x q : Array Nat} {X Q : Nat} (hx : P x X) (hq : P q Q) :
   rw [← eqA_P (p_comp hy pW) (p_comp pW hy)]
   unfold commTest CFSG.Monster.B.Co2.Native.eqA
   refine allLt_congr' fun y hy' => ?_
-  rw [CFSG.Monster.B.Co2.compA_get hy', CFSG.Monster.B.Co2.compA_get (lt_of_P pW hy'),
-    CFSG.Monster.B.Co2.compA_get hy', CFSG.Monster.B.Co2.compA_get hy']
+  rw [OddCore.compA_get hy', OddCore.compA_get (lt_of_P pW hy'),
+    OddCore.compA_get hy', OddCore.compA_get hy']
 
 theorem sqTest_eq {x q s : Array Nat} {X Q S : Nat} (hx : P x X) (hq : P q Q) (hs : P s S) :
     sqTest x q s = Nat.beq (pc (pc X Q) (pc X Q)) S := by
@@ -282,8 +254,8 @@ theorem sqTest_eq {x q s : Array Nat} {X Q S : Nat} (hx : P x X) (hq : P q Q) (h
   unfold sqTest CFSG.Monster.B.Co2.Native.eqA
   refine allLt_congr' fun y hy' => ?_
   have hY : ∀ z < 1782, (CFSG.Monster.B.Co2.Native.compA 1782 x q)[z]! = x[q[z]!]! :=
-    fun z hz => CFSG.Monster.B.Co2.compA_get hz
-  rw [CFSG.Monster.B.Co2.compA_get hy', hY _ (lt_of_P hy hy'), hY _ hy']
+    fun z hz => OddCore.compA_get hz
+  rw [OddCore.compA_get hy', hY _ (lt_of_P hy hy'), hY _ hy']
 
 theorem invTest_eq {x q : Array Nat} {X Q : Nat} (hx : P x X) (hq : P q Q) :
     invTest x q = Nat.beq (pc (pc X Q) (pc X Q)) Id := by
@@ -292,8 +264,8 @@ theorem invTest_eq {x q : Array Nat} {X Q : Nat} (hx : P x X) (hq : P q Q) :
   unfold invTest CFSG.Monster.B.Co2.Native.eqA
   refine allLt_congr' fun y hy' => ?_
   have hY : ∀ z < 1782, (CFSG.Monster.B.Co2.Native.compA 1782 x q)[z]! = x[q[z]!]! :=
-    fun z hz => CFSG.Monster.B.Co2.compA_get hz
-  rw [CFSG.Monster.B.Co2.compA_get hy', hY _ (lt_of_P hy hy'), hY _ hy',
+    fun z hz => OddCore.compA_get hz
+  rw [OddCore.compA_get hy', hY _ (lt_of_P hy hy'), hY _ hy',
     CFSG.Monster.B.Co2.idA_get hy']
 
 theorem kind_of_ok {x : Array Nat} {X j e : Nat} (hx : P x X) (hj : j < 128)
@@ -324,7 +296,7 @@ theorem kind_of_ok {x : Array Nat} {X j e : Nat} (hx : P x X) (hj : j < 128)
       have := CFSG.Monster.B.Co2.allLt_spec hc' hp
       rw [get_P pW hp, get_P hq hp] at this
       rw [get_P hq (pgl pW.2 hp), get_P hx (pgl hq.2 hp)] at this
-      rw [get_P hx (pgl hq.2 (pgl pW.2 hp)), get_P pW (pgl hx.2 (pgl hq.2 hp)), beqN] at this
+      rw [get_P hx (pgl hq.2 (pgl pW.2 hp)), get_P pW (pgl hx.2 (pgl hq.2 hp)), CFSG.KC.NatBuckets.beqN] at this
       rw [this] at h4
       exact absurd h4 (by decide)
     rw [hct, Nat.eq_of_beq_eq_true h3]
@@ -358,10 +330,10 @@ theorem countBelow_congr {m : Nat} {f g : Nat → Bool} (h : ∀ j < m, f j = g 
 theorem conjTest_eq {R G S : Nat} (hG : cn7 G = true) (hS : cn7 S = true) :
     conjTest (unpack 64 7 R) (unpack 64 7 G) (unpack 64 7 S) = conjTK R G S := by
   unfold conjTest conjTK
-  refine allLt_allN fun y hy => ?_
+  refine KernelU6.Sec3.allLt_congrN fun y hy => ?_
   rw [CFSG.KC.HeFixK.unpack_getElem! hy, CFSG.KC.HeFixK.unpack_getElem! hy,
     CFSG.KC.HeFixK.unpack_getElem! (CFSG.KC.HeFixK.pg_lt_of_canonK hG hy),
-    CFSG.KC.HeFixK.unpack_getElem! (CFSG.KC.HeFixK.pg_lt_of_canonK hS hy), beqN]
+    CFSG.KC.HeFixK.unpack_getElem! (CFSG.KC.HeFixK.pg_lt_of_canonK hS hy), CFSG.KC.NatBuckets.beqN]
 
 theorem lB_eq : lBTab = unpack 64 7 LB ∧ cn7 LB = true := SuzAB.word_P lBWord
 

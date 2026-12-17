@@ -37,14 +37,14 @@ theorem le_s13XSupp_iff (hW : ∀ w : W, w * w = 1) {p : ℕ} (hp : p.Prime) (hp
     constructor
     · intro hcomm
       by_contra hnk
-      have hUeq := (s13IsoComps_commSub_eq hW hp hp2 hX hLX hU).2 hnk
+      have hUeq := (w16g_s13IsoComps_commSub_eq hW hp hp2 hX hLX hU).2 hnk
       rw [hcomm] at hUeq
       obtain ⟨U₀, hIrr, -, rfl⟩ := hU
       have hU₀le : U₀ ≤ s13IsoSum X U₀ := w16g_le_s13IsoSum_self hIrr
       have hU₀bot : U₀ = ⊥ := le_bot_iff.mp (hUeq ▸ hU₀le)
       exact hIrr.1.ne' hU₀bot
     · intro hL
-      exact (s13IsoComps_commSub_eq hW hp hp2 hX hLX hU).1 hL
+      exact (w16g_s13IsoComps_commSub_eq hW hp hp2 hX hLX hU).1 hL
   constructor
   · intro hle U hU
     by_contra hUB
@@ -103,7 +103,7 @@ theorem s13_seven_pair (h : HAb A X Q t 7) :
   have hQne : s13Supp X Q ≠ ∅ := by
     intro hbot
     have hcomm : commSub ⊤ Q = ⊥ := by
-      rw [commSub_top_eq_iSup_s13Supp h.hW (by norm_num) (by norm_num) h.hXe h.hQX]
+      rw [w16g_commSub_top_eq_iSup_s13Supp h.hW (by norm_num) (by norm_num) h.hXe h.hQX]
       rw [hbot]
       simp
     have hQbot : Q = ⊥ := by
@@ -123,7 +123,7 @@ theorem s13_seven_pair (h : HAb A X Q t 7) :
       exact Q.inv_mem hq
     · rw [Subgroup.card_map_of_injective (MulAut.conj t).injective]
   have hsupp_conj : s13Supp X Q = (fun U : Subgroup W => U.map t.toMonoidHom) '' s13Supp X Q := by
-    have h1 := s13Supp_conj (X := X) (L := Q) (g := t)
+    have h1 := w16g_s13Supp_conj (X := X) (L := Q) (g := t)
       (fun x hx => h.hXA t h.htA x hx)
       (fun x hx => by simpa using h.hXA t⁻¹ (A.inv_mem h.htA) x hx)
     rw [htQ] at h1
@@ -158,7 +158,7 @@ theorem s13_seven_pair (h : HAb A X Q t 7) :
     exact Nat.le_of_mul_le_mul_left h6 (by norm_num : 0 < 3)
   have hcard_pos : 0 < (s13Supp X Q).ncard := by
     rw [Set.ncard_pos]
-    exact Set.nonempty_iff_ne_empty.mpr hQne
+    exact Set.ne_empty_iff_nonempty.mp hQne
   have hcard_ne_one : (s13Supp X Q).ncard ≠ 1 := by
     intro h1
     obtain ⟨U, hU⟩ := Set.ncard_eq_one.mp h1
@@ -328,7 +328,7 @@ private theorem w16g_graph_coord_inj (h : HAb A X Q t p)
   exact Subtype.ext (congrArg (fun z : ↥X => (z : MulAut W)) hxyX)
 
 omit [Finite W] in
-private theorem w16g_card_supp_eq {A X Q : Subgroup (MulAut W)}
+public theorem w16g_card_supp_eq {A X Q : Subgroup (MulAut W)}
     (c : (s13SuppGraph A X Q).ConnectedComponent) :
     Nat.card ↥c.supp = (s13CompSet A X Q c).ncard := by
   rw [Nat.card_coe_set_eq, s13CompSet]

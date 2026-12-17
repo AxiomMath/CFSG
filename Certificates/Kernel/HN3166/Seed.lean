@@ -41,9 +41,9 @@ theorem s_mB : mB Dt = OM (RW 2) := by
   rw [CFSG.KD.BrHN.HNSeedB.eq, h]
   rfl
 
-theorem s_v1 : validM 5 229957 L H (RW 1) = true := (andT' (andT' d1_end).2).2
+theorem s_v1 : validM 5 229957 L H (RW 1) = true := (CFSG.KS.Mat3.andB_true3 (CFSG.KS.Mat3.andB_true3 d1_end).2).2
 
-theorem s_v2 : validM 5 229957 L H (RW 2) = true := (andT' (andT' d2_end).2).2
+theorem s_v2 : validM 5 229957 L H (RW 2) = true := (CFSG.KS.Mat3.andB_true3 (CFSG.KS.Mat3.andB_true3 d2_end).2).2
 
 theorem mA_sq : mA Dt ^ 2 = 1 := by
   rw [s_mA]

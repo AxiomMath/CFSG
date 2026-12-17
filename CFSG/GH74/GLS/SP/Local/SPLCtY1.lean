@@ -2,23 +2,13 @@ module
 
 public import Mathlib.GroupTheory.OrderOfElement
 import Mathlib.Tactic.Group
+import CFSG.Mathlib.Algebra.Group.Commutator
 
 public section
 
 namespace CFSG.GH74.GLS.SP.Local
 
 open scoped commutatorElement
-
-theorem y1_commutator_mul_left {G : Type} [Group G] (s t ω : G) (h : ω * t = t * ω) :
-    ⁅s * ω, t⁆ = ⁅s, t⁆ := by
-  have h' : ω * t * ω⁻¹ = t := by rw [h, mul_inv_cancel_right]
-  calc ⁅s * ω, t⁆ = s * (ω * t * ω⁻¹) * s⁻¹ * t⁻¹ := by
-        rw [commutatorElement_def]; group
-    _ = ⁅s, t⁆ := by rw [h', commutatorElement_def]
-
-theorem y1_commutator_mul_right {G : Type} [Group G] (s t ω : G) (h : ω * s = s * ω) :
-    ⁅s, t * ω⁆ = ⁅s, t⁆ := by
-  rw [← commutatorElement_inv (t * ω) s, y1_commutator_mul_left t s ω h, commutatorElement_inv]
 
 open Subgroup in
 theorem exists_y1 {G : Type} [Group G] (K₁ K₂ : Subgroup G) (w z : G)
@@ -130,9 +120,9 @@ theorem exists_y1 {G : Type} [Group G] (K₁ K₂ : Subgroup G) (w z : G)
     have hs' : a' * c a' ∈ K₁ ⊔ K₂ := Subgroup.mul_mem_sup ha' (hc₁ a' ha')
     have hω'H : ω' ∈ K₁ ⊔ K₂ := Subgroup.mem_sup_left (hZ₁ ω' hω')
     have e : ⁅a * c a * ω, a' * c a' * ω'⁆ = ⁅a * c a, a' * c a'⁆ := by
-      rw [y1_commutator_mul_left (a * c a) (a' * c a' * ω') ω
+      rw [ed_comm_left (a * c a) (a' * c a' * ω') ω
           (hcen ω hω _ ((K₁ ⊔ K₂).mul_mem hs' hω'H)),
-        y1_commutator_mul_right (a * c a) (a' * c a') ω' (hcen ω' hω' _ hs)]
+        ed_comm_right (a * c a) (a' * c a') ω' (hcen ω' hω' _ hs)]
     rw [e, commutatorElement_def]
     have hsS : a * c a ∈ S := (hS _).2 ⟨a, ha, rfl⟩
     have hsS' : a' * c a' ∈ S := (hS _).2 ⟨a', ha', rfl⟩

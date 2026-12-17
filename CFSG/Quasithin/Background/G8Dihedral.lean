@@ -1,6 +1,12 @@
 module
 
 public import CFSG.Quasithin.Background.G8DihedralBasic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.GroupTheory.GroupAction.Basic
+import CFSG.GroupTheory.ElemAbelianClosure
+import CFSG.GroupTheory.ElementaryAbelianTransport
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
 
 public section
 
@@ -11,14 +17,6 @@ open CFSG.Open CFSG.LieType.BorelTits
 variable {G : Type*} [Group G]
 
 namespace G8
-
-theorem le_normalizer_of_commute {A D : Subgroup G} (h : ∀ a ∈ A, ∀ d ∈ D, a * d = d * a) :
-    A ≤ Subgroup.normalizer (D : Set G) := by
-  intro a ha
-  refine mem_normalizer_of_conj_mem (fun d hd => ?_) (fun d hd => ?_)
-  · rw [h a ha d hd]; simpa using hd
-  · have := h a⁻¹ (A.inv_mem ha) d hd
-    rw [this]; simpa using hd
 
 section Finite
 
@@ -91,7 +89,7 @@ theorem g8_6_aux : ∀ (n : ℕ) (X A : Subgroup G), Group.IsNilpotent X → Odd
   | succ n ih =>
     intro X A hXn hXodd hA hAX hfaith hcard
     have hAcomm : ∀ a ∈ A, ∀ a' ∈ A, a * a' = a' * a := fun a ha a' ha' =>
-      commute_of_isElemAbelian hA ha ha'
+      IsElemAbelian.comm hA ha ha'
     have hXs : Group.IsSolvable X := by
       have := hXn
       infer_instance
@@ -131,15 +129,15 @@ theorem g8_6_aux : ∀ (n : ℕ) (X A : Subgroup G), Group.IsNilpotent X → Odd
       exact (Group.isNilpotent_congr (Subgroup.subgroupOfEquivOfLe hX'X)).mp inferInstance
     have hX'odd : Odd (Nat.card X') := hXodd.of_dvd_nat (Subgroup.card_dvd_of_le hX'X)
     have hAD : A ≤ Subgroup.normalizer (D : Set G) :=
-      le_normalizer_of_commute fun a ha d hd => hAcomm a ha d (hDA hd)
+      shift_le_normalizer_of_comm fun a ha d hd => hAcomm a ha d (hDA hd)
     have hAX' : A ≤ Subgroup.normalizer (X' : Set G) := by
       have key : ∀ g ∈ A, ∀ x ∈ X', g * x * g⁻¹ ∈ X' := by
         intro g hg x hx
         exact ⟨(Subgroup.mem_normalizer_iff.mp (hAX hg) x).mp hx.1,
-          (Subgroup.mem_normalizer_iff.mp (normalizer_le_normalizer_centralizer D (hAD hg)) x).mp
+          (Subgroup.mem_normalizer_iff.mp (normalizer_le_centralizer_normalizer D (hAD hg)) x).mp
             hx.2⟩
       intro g hg
-      exact mem_normalizer_of_conj_mem (key g hg) (fun x hx => by
+      exact mem_normalizer_of_both (key g hg) (fun x hx => by
         simpa using key g⁻¹ (A.inv_mem hg) x hx)
     have hDX' : D ≤ Subgroup.centralizer (X' : Set G) := by
       intro d hd
@@ -165,11 +163,11 @@ theorem g8_6_aux : ∀ (n : ℕ) (X A : Subgroup G), Group.IsNilpotent X → Odd
       rw [hDB₁, Subgroup.mem_bot] at this
       exact this
     obtain ⟨ι, hι, Hs', p', hcardι, hDF, hB₁le, hHs'le, hodd'⟩ :=
-      ih X' B₁ hX'nil hX'odd (isElemAbelian_mono hA hB₁A) (hB₁A.trans hAX') hB₁faith hB₁card
+      ih X' B₁ hX'nil hX'odd (IsElemAbelian.mono hA hB₁A) (hB₁A.trans hAX') hB₁faith hB₁card
     set W := B₁ ⊔ X' with hW
     set Z := X ⊓ Subgroup.centralizer (W : Set G) with hZ
     have haW : a ∈ Subgroup.centralizer (W : Set G) := by
-      rw [hW, centralizer_sup]
+      rw [hW, centralizer_sup_eq_inf]
       refine ⟨?_, ?_⟩
       · show a ∈ Subgroup.centralizer (B₁ : Set G)
         rw [Subgroup.mem_centralizer_iff]
@@ -263,7 +261,7 @@ theorem g8_7_aux {X A Y : Subgroup G} {m k : ℕ} (hXn : Group.IsNilpotent X)
           orderOf h = p₁ i) ∧
         (D ≤ ⨆ j, H₂ j) ∧ (∀ j, H₂ j ≤ Y ⊔ D) ∧ (∀ j, ∃ h ∈ Y, h ∈ H₂ j ∧ orderOf h = p₂ j) := by
   have hAcomm : ∀ a ∈ A, ∀ a' ∈ A, a * a' = a' * a := fun a ha a' ha' =>
-    commute_of_isElemAbelian hA ha ha'
+    IsElemAbelian.comm hA ha ha'
   set B := A ⊓ Subgroup.centralizer (Y : Set G) with hB
   have hBA : B ≤ A := inf_le_left
   have hBY : B ≤ Subgroup.centralizer (Y : Set G) := inf_le_right
@@ -286,7 +284,7 @@ theorem g8_7_aux {X A Y : Subgroup G} {m k : ℕ} (hXn : Group.IsNilpotent X)
   have hZodd : Odd (Nat.card Z) := hXodd.of_dvd_nat (Subgroup.card_dvd_of_le hZX)
   have hBDY : ∀ g ∈ B, g ∈ Subgroup.centralizer ((D ⊔ Y : Subgroup G) : Set G) := by
     intro g hg
-    rw [centralizer_sup]
+    rw [centralizer_sup_eq_inf]
     refine ⟨?_, hBY hg⟩
     show g ∈ Subgroup.centralizer (D : Set G)
     rw [Subgroup.mem_centralizer_iff]
@@ -303,11 +301,11 @@ theorem g8_7_aux {X A Y : Subgroup G} {m k : ℕ} (hXn : Group.IsNilpotent X)
       have h2 : Commute w z := Subgroup.mem_centralizer_iff.mp hz.2 w hw
       exact ((h1.mul_right h2).mul_right h1.inv_right).eq
     intro g hg
-    exact mem_normalizer_of_conj_mem (key g hg) (fun z hz => by
+    exact mem_normalizer_of_both (key g hg) (fun z hz => by
       simpa using key g⁻¹ (B.inv_mem hg) z hz)
   obtain ⟨m', hm'⟩ : ∃ m', m = m' := ⟨m, rfl⟩
   obtain ⟨ι₁, hι₁, H₁, p₁, hcard₁, hDF₁, hBle, hle₁, hodd₁⟩ :=
-    g8_6_aux m Z B hZn hZodd (isElemAbelian_mono hA hBA) hBZ hDf hcardB
+    g8_6_aux m Z B hZn hZodd (IsElemAbelian.mono hA hBA) hBZ hDf hcardB
   have hYn : Group.IsNilpotent Y := by
     have := hXn
     exact (Group.isNilpotent_congr (Subgroup.subgroupOfEquivOfLe hYX)).mp inferInstance
@@ -320,9 +318,9 @@ theorem g8_7_aux {X A Y : Subgroup G} {m k : ℕ} (hXn : Group.IsNilpotent X)
     rw [hBD, Subgroup.mem_bot] at this
     exact this
   obtain ⟨ι₂, hι₂, H₂, p₂, hcard₂, hDF₂, hDle, hle₂, hodd₂⟩ :=
-    g8_6_aux k Y D hYn hYodd (isElemAbelian_mono hA hDA) (hDA.trans hYA) hDfaithY hcardD
+    g8_6_aux k Y D hYn hYodd (IsElemAbelian.mono hA hDA) (hDA.trans hYA) hDfaithY hcardD
   have hYD : Y ⊔ D ≤ Subgroup.centralizer ((Z ⊔ B : Subgroup G) : Set G) := by
-    rw [centralizer_sup]
+    rw [centralizer_sup_eq_inf]
     refine sup_le (le_inf ?_ ?_) (le_inf ?_ ?_)
     · intro y hy
       rw [Subgroup.mem_centralizer_iff]
@@ -378,7 +376,7 @@ theorem g8_8_aux {X A : Subgroup G} {p n : ℕ} [Fact p.Prime] (hXn : Group.IsNi
     exact (Group.isNilpotent_congr (Subgroup.subgroupOfEquivOfLe hYX)).mp inferInstance
   have hYodd : Odd (Nat.card Y) := hXodd.of_dvd_nat (Subgroup.card_dvd_of_le hYX)
   have hAcomm : ∀ a ∈ A, ∀ a' ∈ A, a * a' = a' * a := fun a ha a' ha' =>
-    commute_of_isElemAbelian hA ha ha'
+    IsElemAbelian.comm hA ha ha'
   set B := A ⊓ Subgroup.centralizer (Y : Set G) with hB
   have hBA : B ≤ A := inf_le_left
   have hBne : B ≠ A := by
@@ -386,7 +384,7 @@ theorem g8_8_aux {X A : Subgroup G} {p n : ℕ} [Fact p.Prime] (hXn : Group.IsNi
     apply hnt
     rw [← h]
     exact inf_le_right
-  obtain ⟨m, hm⟩ := ((isPGroup_of_isElemAbelian hA).to_le hBA).exists_card_eq
+  obtain ⟨m, hm⟩ := ((LocalAnalysis.GLTheoremB.isPGroup_of_isElemAbelian' hA).to_le hBA).exists_card_eq
   have hmn : m < n + 1 := by
     by_contra hge
     push Not at hge

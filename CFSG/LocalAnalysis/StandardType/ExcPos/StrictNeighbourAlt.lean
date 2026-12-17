@@ -10,9 +10,6 @@ import Mathlib.GroupTheory.IsPerfect
 import CFSG.LocalAnalysis.AGLEmbedding.ResidualTools
 import CFSG.Quasithin.Vol2.Ch5Sec1L34FiveA7
 import CFSG.Quasithin.Vol2.Ch6Sec1Lem4SpA
-import CFSG.Walter.J1Props
-import CFSG.Walter.J1Recog
-import CFSG.Walter.PSL2Facts
 import CFSG.Walter.W67.Statements
 
 public section
@@ -144,7 +141,7 @@ theorem false_of_mulEquiv_alt8 {X : Type} [Group X] [Finite X] {p : ℕ} (hp : p
     (hBK : B ≤ Subgroup.normalizer (K : Set X)) (hDK : ¬ D ≤ Subgroup.centralizer (K : Set X))
     (φ : K ≃* alternatingGroup (Fin 8)) : False := by
   classical
-  obtain ⟨d, hdD, hdK⟩ := IsConcreteLE.not_le_iff_exists.1 hDK
+  obtain ⟨d, hdD, hdK⟩ := not_le_iff_exists_mem_notMem.1 hDK
   have hdC : d ∈ Subgroup.centralizer (J : Set X) := by
     have h := hdD
     rw [← hBC] at h

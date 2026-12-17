@@ -196,7 +196,7 @@ theorem kF2110ALInID4_of
   have hcard3 : Nat.card (zpowers d) = 3 := by
     rw [Nat.card_zpowers, orderOf_eq_prime hd3 hd1]
   have hlt : zpowers d < D :=
-    lt_of_le_of_ne le_sup_left fun h => hyd (h ▸ mem_sup_right (mem_zpowers _))
+    lt_of_le_of_ne le_sup_left fun h => hyd (h ▸ Subgroup.mem_sup_right (mem_zpowers _))
   have hD9 : Nat.card D = 9 := by
     have hdvd : Nat.card D ∣ 9 := h9 ▸ card_dvd_of_le hDle
     have hgt : 3 < Nat.card D := hcard3 ▸ card_lt_of_lt hlt

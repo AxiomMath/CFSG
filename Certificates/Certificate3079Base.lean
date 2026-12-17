@@ -8,6 +8,7 @@ public import Certificates.Kernel.MonsterB.Tau1408Data
 public import CFSG.Monster.B.TwoA.Unitary.NData
 public import CFSG.Monster.B.TwoA.Unitary.Orbit1408Data
 import CFSG.Certificates.Kernel.Common.Harness
+import CFSG.Shared.Monster.B.TwoA.Unitary.OrbitInputs
 
 @[expose] public section
 
@@ -18,11 +19,7 @@ namespace CertificateChecks.Batch3079
 
 set_option maxRecDepth 100000
 
-theorem kVec : boundL (pw2 22) n6VecArr.toList = true := by quickRfl
-
 theorem kTau : boundL (pw2 22) o14VecArr.toList = true := by quickRfl
-
-theorem kRow : shapeL 22 (pw2 22) n6RowArr.toList = true := by quickRfl
 
 theorem kShift : memOK n6VecArr.toList 6144 (Co2V.F 0) 24 IA 12 2300 891 6144 = true := by
   quickRfl
@@ -57,7 +54,7 @@ theorem contains_of {y : ℕ} (h : ∃ t < 2300, fget (Co2V.F 0) t 24 = y) :
 theorem shift_codes : ∀ j < 891, Native.vectors.contains (6144 ^^^ n6VecArr[j]!) = true ∧
     6144 ^^^ n6VecArr[j]! < 2 ^ 22 ∧ 6144 ^^^ n6VecArr[j]! ≠ 6144 := by
   intro j hj
-  obtain ⟨h1, h2, h3⟩ := memOK_sound kSizes.1 kVec kShift j hj
+  obtain ⟨h1, h2, h3⟩ := memOK_sound kSizes.1 Batch3041.kVec kShift j hj
   exact ⟨contains_of h1, h2, h3⟩
 
 theorem tau_codes : ∀ i < 1408, Native.vectors.contains o14VecArr[i]! = true ∧
@@ -87,7 +84,7 @@ theorem disjoint : ∀ i < 1408, ∀ j < 891, o14VecArr[i]! ≠ 6144 ^^^ n6VecAr
 theorem orbit : natCertOK genAct 17 (fun a => decide (a < 2 ^ 22)) 60 tauCert = true ∧
     tauCert.pts = o14VecArr :=
   bfs_sound (act := genAct) (fuel := 1500) (fun _ _ => rfl) kSizes.2.1 (by norm_num)
-    kSizes.2.2.1 kSizes.2.2.2 (by norm_num) kTau kDist kRow kEdge kReplay
+    kSizes.2.2.1 kSizes.2.2.2 (by norm_num) kTau kDist Batch3041.kRow kEdge kReplay
 
 end CertificateChecks.Batch3079
 

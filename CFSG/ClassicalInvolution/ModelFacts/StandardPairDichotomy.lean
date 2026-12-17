@@ -1,6 +1,7 @@
 module
 
 public import CFSG.ClassicalInvolution.Balance.QNineStandard
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 

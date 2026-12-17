@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.GLTheoremB.Prop95IvDefs
 import CFSG.LocalAnalysis.GLTheoremB.S7Facts
 import CFSG.LargeExtraspecial.BridgeNat
 import CFSG.LocalAnalysis.GLTheoremB.Prop95IvAuxK
+import CFSG.Shared.Open.LocalVocabulary
 
 public section
 
@@ -14,19 +15,6 @@ open CFSG.LocalAnalysis.GLTheoremB.Prop95Assembly
 open CFSG.HardMathSupport.Meierfrankenfeld.AGL81.FF531 (FFChevConclusion)
 open CFSG.AGLEmbeddingD2.McLaughlin.WeakBlockModuleData (IsChevTwo)
 open scoped commutatorElement
-
-theorem alt_degree_eq {n m : ℕ} (hn : 5 ≤ n) (hm : 5 ≤ m)
-    (e : alternatingGroup (Fin n) ≃* alternatingGroup (Fin m)) : n = m := by
-  have hnt : Nontrivial (Fin n) := Fin.nontrivial_iff_two_le.2 (by omega)
-  have hmt : Nontrivial (Fin m) := Fin.nontrivial_iff_two_le.2 (by omega)
-  have hc : Nat.card (alternatingGroup (Fin n)) = Nat.card (alternatingGroup (Fin m)) :=
-    Nat.card_congr e.toEquiv
-  rw [nat_card_alternatingGroup, nat_card_alternatingGroup, Nat.card_eq_fintype_card,
-    Nat.card_eq_fintype_card, Fintype.card_fin, Fintype.card_fin] at hc
-  have h2n : 2 ∣ n.factorial := Nat.dvd_factorial (by norm_num) (by omega)
-  have h2m : 2 ∣ m.factorial := Nat.dvd_factorial (by norm_num) (by omega)
-  have : n.factorial = m.factorial := by omega
-  exact (Nat.factorial_inj (by omega)).1 this
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 4000000 in
@@ -44,15 +32,15 @@ private theorem a7_dec_inv : ∀ g : Equiv.Perm (Fin 7), Equiv.Perm.sign g = 1 �
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 4000000 in
-private theorem a7_dec_L3 : ∀ g : Equiv.Perm (Fin 7), g.support.card = 3 → g * S7.a = S7.a * g →
-    g = S7.a ∨ g = S7.a ^ 2 ∨ Disjoint S7.a.support g.support := fun g =>
+private theorem a7_dec_L3 : ∀ g : Equiv.Perm (Fin 7), g.supportFinset.card = 3 → g * S7.a = S7.a * g →
+    g = S7.a ∨ g = S7.a ^ 2 ∨ Disjoint S7.a.supportFinset g.supportFinset := fun g =>
   (Prop95IvAuxK.three_K S7.a S7.b (by decide +kernel) (by decide +kernel) (by decide +kernel)
     g).1
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 4000000 in
-private theorem a7_dec_L4 : ∀ g : Equiv.Perm (Fin 7), g.support.card = 3 →
-    Disjoint S7.a.support g.support →
+private theorem a7_dec_L4 : ∀ g : Equiv.Perm (Fin 7), g.supportFinset.card = 3 →
+    Disjoint S7.a.supportFinset g.supportFinset →
       ∃ τ : Equiv.Perm (Fin 7), τ * S7.a = S7.a * τ ∧ τ * g = S7.b * τ := fun g =>
   (Prop95IvAuxK.three_K S7.a S7.b (by decide +kernel) (by decide +kernel) (by decide +kernel)
     g).2
@@ -123,7 +111,7 @@ private theorem a7_mem_V_iff (g : Equiv.Perm (Fin 7)) :
       rintro _ ⟨i, rfl⟩ _ ⟨j, rfl⟩
       exact ((Commute.zpow_zpow (show Commute S7.x S7.y from S7.x_mul_y) i j).eq).symm
     obtain ⟨_, ⟨i, rfl⟩, _, ⟨j, rfl⟩, hz⟩ :=
-      CFSG.LocalAnalysis.GLTheoremB.exists_mul_of_mem_sup hc hg'
+      exists_mul_of_mem_sup_of_le_centralizer' hc hg'
     have hx2 : S7.x ^ (2 : ℤ) = 1 := by rw [zpow_two, S7.x_mul_x]
     have hy2 : S7.y ^ (2 : ℤ) = 1 := by rw [zpow_two, S7.y_mul_y]
     dsimp only at hz
@@ -287,7 +275,7 @@ private theorem a7_pCore_map (f : ↥(alternatingGroup (Fin 7)) ≃* ↥(alterna
     pCoreOf 2 (Subgroup.centralizer ({f c} : Set ↥(alternatingGroup (Fin 7)))) =
       (pCoreOf 2 (Subgroup.centralizer ({c} : Set ↥(alternatingGroup (Fin 7))))).map
         f.toMonoidHom := by
-  rw [← a7_cent_map, CFSG.LargeExtraspecial.Bridge.pCoreOf_map]
+  rw [← a7_cent_map, HardMathSupport.Cooperstein.Transport.pCoreOf_map_mulEquiv]
 
 private theorem a7_pCore_conj (σ : Equiv.Perm (Fin 7)) :
     pCoreOf 2 (Subgroup.centralizer ({a7Conj σ aG} : Set ↥(alternatingGroup (Fin 7)))) =
@@ -421,7 +409,7 @@ private theorem a7_std_comm (w : ↥(alternatingGroup (Fin 7))) (hw : w ∈ Vg) 
 
 private theorem a7_conj_exists (c : Equiv.Perm (Fin 7)) (hc : c.IsThreeCycle) :
     ∃ σ : Equiv.Perm (Fin 7), σ * S7.a * σ⁻¹ = c := by
-  have ha : S7.a.IsThreeCycle := card_support_eq_three_iff.1 (by decide)
+  have ha : S7.a.IsThreeCycle := card_supportFinset_eq_three_iff.1 (by decide)
   have hconj : IsConj S7.a c :=
     Equiv.Perm.isConj_iff_cycleType_eq.2 (ha.cycleType.trans hc.cycleType.symm)
   exact isConj_iff.1 hconj
@@ -478,10 +466,10 @@ theorem a7Fact3_holds : A7Fact3 := by
         = σ⁻¹ * (σ * S7.a * σ⁻¹ * (c' : Equiv.Perm (Fin 7))) * σ := by group
       _ = σ⁻¹ * ((c' : Equiv.Perm (Fin 7)) * (σ * S7.a * σ⁻¹)) * σ := by rw [h1]
       _ = σ⁻¹ * (c' : Equiv.Perm (Fin 7)) * σ * S7.a := by group
-  have hd3 : (d : Equiv.Perm (Fin 7)).support.card = 3 := by
+  have hd3 : (d : Equiv.Perm (Fin 7)).supportFinset.card = 3 := by
     rw [hdS, show σ⁻¹ * (c' : Equiv.Perm (Fin 7)) * σ = σ⁻¹ * c' * (σ⁻¹)⁻¹ by simp,
-      Equiv.Perm.support_conj, Finset.card_map]
-    exact hc'.card_support
+      Equiv.Perm.supportFinset_conj, Finset.card_map]
+    exact hc'.card_supportFinset
   have haS : ((a7Conj σ aG : ↥(alternatingGroup (Fin 7))) : Equiv.Perm (Fin 7)) =
       σ * S7.a * σ⁻¹ := a7Conj_coe σ aG
   rcases a7_dec_L3 (d : Equiv.Perm (Fin 7)) hd3 hcomm.symm with h | h | h
@@ -494,26 +482,26 @@ theorem a7Fact3_holds : A7Fact3 := by
     rw [← hdc, hdeq, map_pow]
     exact pow_mem (Subgroup.mem_zpowers _) 2
   · right
-    rw [haS, hc'eq, Equiv.Perm.support_conj, Equiv.Perm.support_conj]
+    rw [haS, hc'eq, Equiv.Perm.supportFinset_conj, Equiv.Perm.supportFinset_conj]
     exact (Finset.disjoint_map _).2 h
 
 theorem a7Fact4_holds : A7Fact4 := by
   intro c c' hc hc' hdisj
   obtain ⟨σ₁, hσ₁⟩ := a7_conj_exists (c : Equiv.Perm (Fin 7)) hc
   set d : Equiv.Perm (Fin 7) := σ₁⁻¹ * (c' : Equiv.Perm (Fin 7)) * σ₁ with hd
-  have hd3 : d.support.card = 3 := by
+  have hd3 : d.supportFinset.card = 3 := by
     rw [hd, show σ₁⁻¹ * (c' : Equiv.Perm (Fin 7)) * σ₁ = σ₁⁻¹ * c' * (σ₁⁻¹)⁻¹ by simp,
-      Equiv.Perm.support_conj, Finset.card_map]
-    exact hc'.card_support
-  have hA : S7.a.support = (c : Equiv.Perm (Fin 7)).support.map σ₁⁻¹.toEmbedding := by
-    rw [← Equiv.Perm.support_conj]
+      Equiv.Perm.supportFinset_conj, Finset.card_map]
+    exact hc'.card_supportFinset
+  have hA : S7.a.supportFinset = (c : Equiv.Perm (Fin 7)).supportFinset.map σ₁⁻¹.toEmbedding := by
+    rw [← Equiv.Perm.supportFinset_conj]
     have e : σ₁⁻¹ * (c : Equiv.Perm (Fin 7)) * σ₁⁻¹⁻¹ = S7.a := by
       rw [← hσ₁]; group
     rw [e]
-  have hB : d.support = (c' : Equiv.Perm (Fin 7)).support.map σ₁⁻¹.toEmbedding := by
+  have hB : d.supportFinset = (c' : Equiv.Perm (Fin 7)).supportFinset.map σ₁⁻¹.toEmbedding := by
     rw [hd, show σ₁⁻¹ * (c' : Equiv.Perm (Fin 7)) * σ₁ = σ₁⁻¹ * c' * (σ₁⁻¹)⁻¹ by simp,
-      Equiv.Perm.support_conj]
-  have hdisj' : Disjoint S7.a.support d.support := by
+      Equiv.Perm.supportFinset_conj]
+  have hdisj' : Disjoint S7.a.supportFinset d.supportFinset := by
     rw [hA, hB]
     exact (Finset.disjoint_map _).2 hdisj
   obtain ⟨τ, hτa, hτd⟩ := a7_dec_L4 d hd3 hdisj'

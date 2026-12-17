@@ -64,7 +64,7 @@ theorem borel_eq (hyp : Hyp5_1_8 G T M L H n)
   have hS₀O : S₀ ≤ pCoreOf 2 (M ⊓ oTwoUpper H) :=
     le_pCoreOf_of_le_normalizer 2 hS₀MK hMKS hS₀.2.1
   have hS₀T : S₀ ≤ T ⊓ oTwoUpper H := hS₀O.trans (F7.isSylowTwoOf_pCoreOf_le hTsyl)
-  have hS₀eq : T ⊓ oTwoUpper H = S₀ := eq_of_isSylowTwoOf_of_le hS₀ hS₀T inf_le_right hTK.2.1
+  have hS₀eq : T ⊓ oTwoUpper H = S₀ := KGC31.eq_of_isSylowTwoOf_le hS₀ hS₀T inf_le_right hTK.2.1
   rw [hMK, hS₀eq]
 
 theorem inf_oTwoUpper_eq (hyp : Hyp5_1_8 G T M L H n)

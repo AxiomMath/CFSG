@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.StandardType.GGQ2LinStatements
 import CFSG.LocalAnalysis.StandardType.GGQ2LinBlocksBasic
 import CFSG.LocalAnalysis.StandardType.GGQ2SpBlocksIdem
+import CFSG.Shared.Mathlib.RingTheory.RegularLocalRing.Defs
 
 public section
 
@@ -422,7 +423,7 @@ private theorem exists_planeIdem_of_isIdempotentElem [Finite K] [CharP K 2]
   obtain ⟨α, β, γ, heq, hαβ, hγ⟩ := exists_blocks_of_mem_adjoin hK hζ t ε U he
   have hZ : zetaMat ζ * zetaMat ζ = 1 + zetaMat ζ := SpBlocks.zeta_one_mul_self hK hζ
   have hsq : ∀ x : K, x * x = x := fun x => by
-    rcases SpBlocks.eq_zero_or_eq_one hK x with h | h <;> simp [h]
+    rcases eq_zero_or_one_of_card_two hK x with h | h <;> simp [h]
   have htl : blockMat t (zetaMat ζ) α β * blockMat t (zetaMat ζ) α β =
       blockMat t (zetaMat ζ) α β := by
     have h1 : e * e = e := hidem.eq
@@ -443,7 +444,7 @@ private theorem exists_planeIdem_of_isIdempotentElem [Finite K] [CharP K 2]
     have h3 := congrFun (WitSpNs.planeMat_injective h2') j
     have h4 := (SpBlocks.blk_inj hK hZ h3).1
     rw [hsq, hsq] at h4
-    exact ⟨by simpa using h4, SpBlocks.eq_zero_or_eq_one hK _⟩
+    exact ⟨by simpa using h4, eq_zero_or_one_of_card_two hK _⟩
   let T : Finset (Fin t) := Finset.univ.filter fun j => α j = 1
   let fix : Bool := decide (γ = 1)
   refine ⟨T, fix, ?_, ?_, ?_⟩
@@ -460,7 +461,7 @@ private theorem exists_planeIdem_of_isIdempotentElem [Finite K] [CharP K 2]
         · exact absurd h1 hj
     rw [heq, hblock, planeIdem_eq_fromBlocks_smul]
     congr 1
-    rcases SpBlocks.eq_zero_or_eq_one hK γ with h | h <;> simp [fix, h]
+    rcases eq_zero_or_one_of_card_two hK γ with h | h <;> simp [fix, h]
   · intro i j hij hj
     simp only [T, Finset.mem_filter, Finset.mem_univ, true_and] at hj ⊢
     rcases hij with h | h
@@ -470,7 +471,7 @@ private theorem exists_planeIdem_of_isIdempotentElem [Finite K] [CharP K 2]
     obtain ⟨ha, hb⟩ := hγ j hj
     simp only [T, Finset.mem_filter, Finset.mem_univ, true_and]
     rw [ha]
-    rcases SpBlocks.eq_zero_or_eq_one hK γ with h | h <;> simp [fix, h]
+    rcases eq_zero_or_one_of_card_two hK γ with h | h <;> simp [fix, h]
 
 private theorem planeIdem_inl_lin (t : ℕ) (ε : Fin 2) (S : Finset (Fin t)) (fix : Bool)
     (j : Fin t) :
@@ -612,7 +613,7 @@ theorem linIsPrimIdemInKeyIdem_holds : LinIsPrimIdemInKeyIdem := by
         | zero S =>
           have hS : S = ∅ := by
             by_contra hne
-            obtain ⟨j, hj⟩ := Finset.nonempty_iff_ne_empty.mpr hne
+            obtain ⟨j, hj⟩ := Finset.ne_empty_iff_nonempty.mp hne
             have hψ : PlaneRaw.evalRestr U j = 0 := by
               ext u
               rw [SpBlocks.evalRestr_apply']

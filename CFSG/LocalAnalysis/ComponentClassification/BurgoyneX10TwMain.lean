@@ -19,8 +19,8 @@ theorem thetaMap_e7Word2_1_alpha5 :
     thetaMap (ToralSign.wordElt .E7 e7Word2_1) 1 (Pi.single (e7Node 4) 1) =
       Pi.single (e7Node 4) 1 := by
   have h : applyWordIdx e7Certificate e7Word2_1 4 = 4 := by decide +kernel
-  obtain ⟨hl4, hr4⟩ := root_fin e7Certificate_check (e7Node 4)
-  obtain ⟨-, he⟩ := applyWordIdx_spec e7Certificate_check e7Word2_1 hl4
+  obtain ⟨hl4, hr4⟩ := root_fin CertificateChecks.Batch113.e7Certificate_check (e7Node 4)
+  obtain ⟨-, he⟩ := applyWordIdx_spec CertificateChecks.Batch113.e7Certificate_check e7Word2_1 hl4
   rw [thetaMap_one_apply, ← hr4, ← he]
   change e7Certificate.root (applyWordIdx e7Certificate e7Word2_1 4) = _
   rw [h]
@@ -47,7 +47,7 @@ theorem twE6A5P_model :
   have hθα₄ : (D.withOrbit J').θ (toReal (e6A5Root 2)) = toReal (e6A5Root 2) := by
     change D.θ (toReal (Pi.single (e6Node 3) 1)) = toReal (Pi.single (e6Node 3) 1)
     rw [hθ]
-    exact congrArg toReal thetaMap_e6_alpha4
+    exact congrArg toReal E2.TwE6In.thetaMap_e6_alpha4
   have hK₂ : Nat.card (frobeniusFixedField k p ((D.withOrbit J').e * 2)) =
       p ^ ((D.withOrbit J').e * 2) :=
     card_frobeniusFixedField (by have := D.one_le_e; change 0 < D.e * 2; omega)

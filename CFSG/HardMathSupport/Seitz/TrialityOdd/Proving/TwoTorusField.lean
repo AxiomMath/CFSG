@@ -6,6 +6,7 @@ public import Mathlib.Algebra.Polynomial.SpecificDegree
 public import Mathlib.FieldTheory.Finiteness
 public import Mathlib.Algebra.CharP.Algebra
 public import Mathlib.RingTheory.LocalRing.Basic
+import CFSG.Mathlib.LinearAlgebra.Matrix.Kronecker
 
 public section
 
@@ -136,7 +137,7 @@ theorem exists_torus [Finite F] {p : ℕ} [Fact p.Prime] [CharP F p]
           algebraMap F (AdjoinRoot E.charpoly) s * ((y : (AdjoinRoot E.charpoly)ˣ) : AdjoinRoot E.charpoly) + 1 = 0 := by
       intro y hy
       apply hevinj
-      have hCH := mat2_mul_self (evRoot E ((y : (AdjoinRoot E.charpoly)ˣ) : AdjoinRoot E.charpoly))
+      have hCH := cayley_hamilton_two (evRoot E ((y : (AdjoinRoot E.charpoly)ˣ) : AdjoinRoot E.charpoly))
       rw [hdetx y, one_smul] at hCH
       rw [hΦval] at hy
       simp only [map_add, map_sub, map_mul, map_pow, map_one, map_zero, evRoot_of]

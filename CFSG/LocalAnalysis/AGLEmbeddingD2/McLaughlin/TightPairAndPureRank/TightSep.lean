@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.McLaughlin.TightPairAndPureRank.TightPure
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.McLaughlin.WeakBlockModuleData.ModuleRestrict
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.McLaughlin.OrdinaryProofs.ThompsonMoves
+import CFSG.Shared.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -61,7 +62,7 @@ theorem hasIrr_vModule_of_mModule {P : Sylow 3 G} {M A H R : Subgroup G}
   set V' := vModule S L₁ L₂ with hV'
   set VX := mModule M S with hVX
   have hVMe : IsElemAbelian 2 (Quasithin.omegaOneCenterOf (pCoreOf 2 M)) :=
-    CFSG.AGLEmbedding.isElemAbelian_omegaOneCenterOf _
+    RankThree.PartTwo.Sec15.SimsBaumann.sbred_isElemAbelian _
   have hMV : M ≤ Subgroup.normalizer ((Quasithin.omegaOneCenterOf (pCoreOf 2 M) : Subgroup G) : Set G) :=
     CFSG.AGLEmbedding.le_normalizer_of_characteristic_pCoreOf
       (QuasithinUnique.Setup.omegaOneCenterOf_le _)
@@ -145,7 +146,7 @@ theorem exists_sep_of_tightRow' (hCF : CitedFive) (hat : U33Atlas) (h86 : Asc81b
   set V' := vModule S L₁ L₂ with hV'
   set VX := mModule M S with hVX
   have hVMe : IsElemAbelian 2 (Quasithin.omegaOneCenterOf (pCoreOf 2 M)) :=
-    CFSG.AGLEmbedding.isElemAbelian_omegaOneCenterOf _
+    RankThree.PartTwo.Sec15.SimsBaumann.sbred_isElemAbelian _
   have hMV : M ≤ Subgroup.normalizer ((Quasithin.omegaOneCenterOf (pCoreOf 2 M) : Subgroup G) : Set G) :=
     CFSG.AGLEmbedding.le_normalizer_of_characteristic_pCoreOf
       (QuasithinUnique.Setup.omegaOneCenterOf_le _)
@@ -175,7 +176,7 @@ theorem exists_sep_of_tightRow' (hCF : CitedFive) (hat : U33Atlas) (h86 : Asc81b
     · exact fixed_of_nineThreeFive_pair h86 hpr h₁ h5 hxV
     · exact three_dvd_of_socleLE_u33 hat h₁.le hLV hV2 hVc hX3
         (SocleLE.of_le hV'X hLX hLV (hc5.2.2 hX3)) hxV'
-  have hb := one_le_pRank_of_dvd Nat.prime_three hthree
+  have hb := KFactProofs.GLBCoreNormalizer.one_le_pRank_of_dvd Nat.prime_three hthree
   exact ⟨x, hxV, hx1, hxL, by omega⟩
 
 end Sep

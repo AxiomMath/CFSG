@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LieType.BorelTits.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
 
 public section
 
@@ -36,49 +38,15 @@ namespace GGTwoSig
 
 variable {G : Type*} [Group G]
 
-theorem map_conj_eq {H : Subgroup G} {g : G} (hg : g ∈ Subgroup.normalizer (H : Set G)) :
-    H.map (MulAut.conj g).toMonoidHom = H := by
-  refine SetLike.coe_injective ?_
-  rw [Subgroup.coe_map]
-  exact Subgroup.mem_normalizer_iff_conj_image_eq.1 hg
-
-theorem mem_normalizer_of_map_conj_eq {H : Subgroup G} {g : G}
-    (h : H.map (MulAut.conj g).toMonoidHom = H) : g ∈ Subgroup.normalizer (H : Set G) := by
-  refine Subgroup.mem_normalizer_iff_conj_image_eq.2 ?_
-  have h' := congrArg (fun K : Subgroup G => (K : Set G)) h
-  simpa only [Subgroup.coe_map, MulEquiv.coe_toMonoidHom] using h'
-
 theorem map_conj_normalizer (H : Subgroup G) (g : G) :
     (Subgroup.normalizer (H : Set G)).map (MulAut.conj g).toMonoidHom =
       Subgroup.normalizer ((H.map (MulAut.conj g).toMonoidHom : Subgroup G) : Set G) :=
   Subgroup.map_equiv_normalizer_eq H (MulAut.conj g)
 
-theorem map_conj_inf (A B : Subgroup G) (g : G) :
-    (A ⊓ B).map (MulAut.conj g).toMonoidHom =
-      A.map (MulAut.conj g).toMonoidHom ⊓ B.map (MulAut.conj g).toMonoidHom :=
-  Subgroup.map_inf_eq A B _ (MulAut.conj g).injective
-
 theorem map_conj_pCoreOf (H : Subgroup G) (g : G) :
     (pCoreOf 2 H).map (MulAut.conj g).toMonoidHom =
       pCoreOf 2 (H.map (MulAut.conj g).toMonoidHom) :=
   (pCoreOf_map_mulEquiv 2 (MulAut.conj g) H).symm
-
-theorem map_conj_one (H : Subgroup G) : H.map (MulAut.conj (1 : G)).toMonoidHom = H :=
-  map_conj_eq (Subgroup.one_mem _)
-
-theorem map_conj_mul (H : Subgroup G) (a b : G) :
-    H.map (MulAut.conj (a * b)).toMonoidHom =
-      (H.map (MulAut.conj b).toMonoidHom).map (MulAut.conj a).toMonoidHom := by
-  rw [Subgroup.map_map]
-  congr 1
-  ext x
-  simp [MulAut.conj_apply, mul_assoc]
-
-theorem mem_normalizer_inf_normalizer {G₀ T : Subgroup G} {g : G}
-    (hg₀ : g ∈ Subgroup.normalizer (G₀ : Set G)) (hgT : g ∈ Subgroup.normalizer (T : Set G)) :
-    g ∈ Subgroup.normalizer ((G₀ ⊓ Subgroup.normalizer (T : Set G) : Subgroup G) : Set G) := by
-  refine mem_normalizer_of_map_conj_eq ?_
-  rw [map_conj_inf, map_conj_normalizer, map_conj_eq hg₀, map_conj_eq hgT]
 
 end GGTwoSig
 
@@ -88,7 +56,7 @@ theorem GGRadicalTwo.map_conj {G : Type*} [Group G] {G₀ V : Subgroup G}
     GGRadicalTwo G₀ (V.map (MulAut.conj g).toMonoidHom) := by
   have h1 : G₀ ⊓ Subgroup.normalizer ((V.map (MulAut.conj g).toMonoidHom : Subgroup G) : Set G) =
       (G₀ ⊓ Subgroup.normalizer (V : Set G)).map (MulAut.conj g).toMonoidHom := by
-    rw [map_conj_inf, map_conj_normalizer, map_conj_eq hg]
+    rw [burnsideJ4NP_map_conj_inf, map_conj_normalizer, map_conj_eq_of_mem_normalizer' hg]
   unfold GGRadicalTwo at hV ⊢
   rw [h1, ← map_conj_pCoreOf, hV]
 
@@ -105,13 +73,13 @@ theorem mem_ggOppositeRadicals_map_conj {G₀ Q V : Subgroup G}
   · rw [Subgroup.card_map_of_injective (MulAut.conj g).injective, hcard]
   · have h1 : (G₀ ⊓ Subgroup.normalizer (Q : Set G)).map (MulAut.conj g).toMonoidHom =
         G₀ ⊓ Subgroup.normalizer (Q : Set G) := by
-      rw [map_conj_inf, map_conj_normalizer, map_conj_eq hg₀, map_conj_eq hgQ]
+      rw [burnsideJ4NP_map_conj_inf, map_conj_normalizer, map_conj_eq_of_mem_normalizer' hg₀, map_conj_eq_of_mem_normalizer' hgQ]
     calc V.map (MulAut.conj g).toMonoidHom ⊓ (G₀ ⊓ Subgroup.normalizer (Q : Set G))
         = V.map (MulAut.conj g).toMonoidHom ⊓
             (G₀ ⊓ Subgroup.normalizer (Q : Set G)).map (MulAut.conj g).toMonoidHom := by
           rw [h1]
       _ = (V ⊓ (G₀ ⊓ Subgroup.normalizer (Q : Set G))).map (MulAut.conj g).toMonoidHom :=
-          (map_conj_inf _ _ g).symm
+          (burnsideJ4NP_map_conj_inf _ _ g).symm
       _ = ⊥ := by rw [hbot, Subgroup.map_bot]
 
 theorem exists_radicalTwo [Finite G] {G₀ E : Subgroup G}
@@ -150,7 +118,7 @@ theorem GGRadicalTwo.eq_of_normalizer_le {G : Type*} [Group G] [Finite G] {G₀ 
     calc pCoreOf 2 P ⊓ Subgroup.normalizer (Q : Set G)
         ≤ pCoreOf 2 (G₀ ⊓ Subgroup.normalizer (Q : Set G)) :=
           le_pCoreOf_of_le_normalizer 2 (inf_le_inf_right _ ((pCoreOf_le 2 P).trans hPG₀))
-            (fun g hg => GGTwoSig.mem_normalizer_inf_normalizer (hPR (hNP hg)) hg.2)
+            (fun g hg => mem_normalizer_inf_normalizer (hPR (hNP hg)) hg.2)
             (hR2.to_le inf_le_left)
       _ = Q := hQ
   have hQR : Q = pCoreOf 2 P := by
@@ -160,7 +128,7 @@ theorem GGRadicalTwo.eq_of_normalizer_le {G : Type*} [Group G] [Finite G] {G₀ 
       exact Subgroup.subgroupOf_eq_top.mp htop
     have : Group.IsNilpotent ↥(pCoreOf 2 P) := hR2.isNilpotent
     obtain ⟨r, hrN, hrQ⟩ :=
-      IsConcreteLE.exists_of_lt (Group.normalizerCondition_of_isNilpotent _ hlt)
+      exists_mem_notMem_of_lt (Group.normalizerCondition_of_isNilpotent _ hlt)
     apply hrQ
     rw [Subgroup.mem_subgroupOf]
     refine hNRQ ⟨r.2, Subgroup.mem_normalizer_iff.mpr fun x => ⟨fun hx => ?_, fun hx => ?_⟩⟩
@@ -187,8 +155,8 @@ variable {G : Type*} [Group G]
 @[reducible] def conjAction (A : Subgroup G) (Ω : Set (Subgroup G))
     (hA : ∀ a ∈ A, ∀ V ∈ Ω, V.map (MulAut.conj a).toMonoidHom ∈ Ω) : MulAction A Ω where
   smul a V := ⟨(V : Subgroup G).map (MulAut.conj (a : G)).toMonoidHom, hA a a.2 V V.2⟩
-  one_smul V := Subtype.ext (map_conj_one (V : Subgroup G))
-  mul_smul a b V := Subtype.ext (map_conj_mul (V : Subgroup G) a b)
+  one_smul V := Subtype.ext (map_conj_one' (V : Subgroup G))
+  mul_smul a b V := Subtype.ext (map_conj_mul_eq (V : Subgroup G) a b)
 
 theorem exists_fixed_of_card_two_pow [Finite G] {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2)
     {E : Subgroup G} (hE : IsPGroup p E) {Ω : Set (Subgroup G)}
@@ -203,7 +171,7 @@ theorem exists_fixed_of_card_two_pow [Finite G] {p : ℕ} (hp : p.Prime) (hp2 : 
     left
     constructor
     rintro ⟨V, hV⟩
-    refine hno ⟨V.1, V.2, fun e he => mem_normalizer_of_map_conj_eq ?_⟩
+    refine hno ⟨V.1, V.2, fun e he => mem_normalizer_of_map_conj_eq' ?_⟩
     exact congrArg Subtype.val (MulAction.mem_fixedPoints.mp hV ⟨e, he⟩)
   rw [hempty, hcard] at hmod
   have hdvd : p ∣ 2 ^ k := Nat.modEq_zero_iff_dvd.mp hmod
@@ -228,9 +196,9 @@ theorem sup_map_conj_eq {G₀ Q V : Subgroup G} (hQG₀ : Q ≤ G₀) (hgen : Q 
     (hu : u ∈ Q) : Q ⊔ V.map (MulAut.conj u).toMonoidHom = G₀ :=
   calc Q ⊔ V.map (MulAut.conj u).toMonoidHom
       = Q.map (MulAut.conj u).toMonoidHom ⊔ V.map (MulAut.conj u).toMonoidHom := by
-        rw [map_conj_eq (Subgroup.le_normalizer hu)]
+        rw [map_conj_eq_of_mem_normalizer' (Subgroup.le_normalizer hu)]
     _ = (Q ⊔ V).map (MulAut.conj u).toMonoidHom := (Subgroup.map_sup _ _ _).symm
-    _ = G₀ := by rw [hgen, map_conj_eq (Subgroup.le_normalizer (hQG₀ hu))]
+    _ = G₀ := by rw [hgen, map_conj_eq_of_mem_normalizer' (Subgroup.le_normalizer (hQG₀ hu))]
 
 theorem forall_map_conj_mem_ggOppositeRadicals {G₀ Q A : Subgroup G}
     (hA₀ : A ≤ Subgroup.normalizer (G₀ : Set G)) (hAQ : A ≤ Subgroup.normalizer (Q : Set G)) :

@@ -2,6 +2,10 @@ module
 
 public import CFSG.LocalAnalysis.UniquenessCase.UC6G.N588B14
 public import CFSG.LocalAnalysis.UniquenessCase.UC6N588B15
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.GroupTheory.Solvable
+import CFSG.Shared.Mathlib.Algebra.Group.Conj
 
 public section
 
@@ -31,7 +35,7 @@ theorem conj_inv_ι_mem_L (hr : m.r = 5) {w : G}
   have hYH : Y ≤ m.H := by
     rintro _ ⟨τ, hτ, rfl⟩
     refine mem_centralizer_iff.2 fun z hz => ?_
-    obtain ⟨ρ, hρ, hρz⟩ := conj_mem_of_map_eq_uc6b hw₁ hz
+    obtain ⟨ρ, hρ, hρz⟩ := conj_mem_of_map_conj_eq_swapRow hw₁ hz
     rw [line₁_eq] at hρ
     obtain ⟨k, rfl⟩ := mem_zpowers_iff.1 hρ
     have hcomm : a₁ ^ k * τ = τ * a₁ ^ k := (Commute.zpow_left (a₁_comm_T5 hτ) k).eq
@@ -43,7 +47,7 @@ theorem conj_inv_ι_mem_L (hr : m.r = 5) {w : G}
       _ = w⁻¹ * D.ι τ * w * (w⁻¹ * D.ι (a₁ ^ k) * w) := by rw [map_mul]; group
   have hT5simple : IsSimpleGroup ↥(altA T5) := isSimpleGroup_altA T5 card_T5.symm.le
   have hT5perf : ⁅altA T5, altA T5⁆ = altA T5 :=
-    commutator_eq_self_of_simple hT5simple a₂_mem_T5 (altA_mono T4_le_T5 x₃_mem_T4) a₂_x₃_ne
+    commutator_self_eq_of_simple hT5simple a₂_mem_T5 (altA_mono T4_le_T5 x₃_mem_T4) a₂_x₃_ne
   have hYperf : ⁅Y, Y⁆ = Y := by rw [hY, ← Subgroup.map_commutator, hT5perf]
   have hYinf : Y ≤ inftyOf m.H := le_inftyOf_of_perfect_uc6b hYH hYperf
   have hYsimple : IsSimpleGroup ↥Y :=
@@ -71,7 +75,7 @@ theorem conj_ι_t₀_mem_Ka (hr : m.r = 5) {w : G}
   obtain ⟨ρ, hρ⟩ := D.exists_ι (D.conj_inv_ι_mem_L hr hw₁ (altA_mono T4_le_T5 hx))
   have hx' : D.ι x = w * D.ι ρ * w⁻¹ := by rw [hρ]; group
   have hz : w * D.ι a₁ * w⁻¹ ∈ m.Z :=
-    conj_mem_of_map_eq_uc6b hw₂ ⟨a₁, by rw [line₁_eq]; exact mem_zpowers a₁, rfl⟩
+    conj_mem_of_map_conj_eq_swapRow hw₂ ⟨a₁, by rw [line₁_eq]; exact mem_zpowers a₁, rfl⟩
   have hc1 : D.ι x * (w * D.ι a₁ * w⁻¹) = (w * D.ι a₁ * w⁻¹) * D.ι x :=
     (m.Z_comm_L hz (D.ι_mem_L x)).symm
   have hρa : ρ * a₁ = a₁ * ρ := by
@@ -86,7 +90,7 @@ theorem conj_ι_t₀_mem_Ka (hr : m.r = 5) {w : G}
     exact mul_left_cancel (mul_right_cancel h)
   have hρ12 : ρ ^ 12 = 1 := by
     apply D.ι_injective
-    rw [map_pow, map_one, hρ, conj_inv_pow_uc6b, ← map_pow, pow_twelve_of_mem_T4 hx, map_one]
+    rw [map_pow, map_one, hρ, Wreathed.BrauerWong.inv_conj_pow, ← map_pow, pow_twelve_of_mem_T4 hx, map_one]
     group
   have hρt : ρ * t₀ = t₀ * ρ := commute_t₀_of_fix (fix_of_commute_a₁ hρa hρ12)
   rw [hx']
@@ -105,7 +109,7 @@ theorem three_dvd_normalClosure (hr : m.r = 5) {w : G}
   have hφapp : ∀ τ, φ τ = w * D.ι τ * w⁻¹ := fun τ => by simp [hφ, MulAut.conj_apply]
   have hzZ : φ a₁ ∈ m.Z := by
     rw [hφapp]
-    exact conj_mem_of_map_eq_uc6b hw₂ ⟨a₁, by rw [line₁_eq]; exact mem_zpowers a₁, rfl⟩
+    exact conj_mem_of_map_conj_eq_swapRow hw₂ ⟨a₁, by rw [line₁_eq]; exact mem_zpowers a₁, rfl⟩
   have hkK : φ t₀ ∈ D.Ka := by
     rw [hφapp]
     exact D.conj_ι_t₀_mem_Ka hr hw₁ hw₂
@@ -155,14 +159,14 @@ theorem c623_of_A10 (hK2 : UCK.K322) (hK4 : UCK.K324) (m : Mz614 Dat)
     apply isElemAbelian_subgroupOf_uc6 hle
     have hZel : IsElemAbelian 5 m.Z := by
       rw [← hr]
-      exact isElemAbelian_of_card_prime m.hr m.card_Z
+      exact PartTwo.s16h_isElemAbelian_of_card_eq_prime m.hr m.card_Z
     have hYel : IsElemAbelian 5 (line₁.map D.ι) :=
-      isElemAbelian_of_card_prime Nat.prime_five (by rw [D.card_map_ι, card_line₁])
+      PartTwo.s16h_isElemAbelian_of_card_eq_prime Nat.prime_five (by rw [D.card_map_ι, card_line₁])
     exact hZel.sup_of_commute hYel fun z hz y hy => m.Z_comm_L hz (D.map_ι_le_L _ hy)
   have hcard : Nat.card ((m.Z ⊔ line₁.map D.ι).subgroupOf D.Ka) = 25 := by
     rw [Nat.card_congr (Subgroup.subgroupOfEquivOfLe hle).toEquiv, D.card_Z_sup_line₁ h620 hr]
   have hZE : m.Z.subgroupOf D.Ka ≤ (m.Z ⊔ line₁.map D.ι).subgroupOf D.Ka := fun x hx =>
-    mem_subgroupOf.2 (mem_sup_left (mem_subgroupOf.1 hx))
+    mem_subgroupOf.2 (Subgroup.mem_sup_left (mem_subgroupOf.1 hx))
   have hZcard : Nat.card (m.Z.subgroupOf D.Ka) = 5 := by
     rw [Nat.card_congr (Subgroup.subgroupOfEquivOfLe D.Z_le_Ka).toEquiv, m.card_Z, hr]
   exact hK4 ↥D.Ka hKk hrank _ hsyl hel hcard _ hZE hZcard

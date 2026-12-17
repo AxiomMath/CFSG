@@ -89,3 +89,11 @@ theorem glN9_val {k : ℕ} (h : (matN9 k).det ≠ 0) :
     ∃ x ∈ L1P.drop 2, y * u1P = x * u1P * x⁻¹ * y ∧ y * v1P = x * v1P * x⁻¹ * y
 
 end CFSG.ClassicalInvolution.Q3.TL4.E3S3O.U4M
+
+end
+
+namespace CFSG.ClassicalInvolution.Q3.TL4.E3S3O.U4M
+
+public theorem u1_mem_K1 : u1P ∈ K1 := Subgroup.subset_closure (Set.mem_insert _ _)
+
+end CFSG.ClassicalInvolution.Q3.TL4.E3S3O.U4M

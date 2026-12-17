@@ -4,6 +4,9 @@ public import CFSG.GH74.Uniqueness.SU.SU2Odd
 public import CFSG.GH74.Uniqueness.SU.SU2Count
 public import CFSG.FeitThompson.OddOrderTheorem
 public import CFSG.GH74.Uniqueness.SU.SU2Trans
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.GroupTheory.Solvable
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Lattice_3
 
 public section
 
@@ -12,26 +15,6 @@ open Subgroup Pointwise
 namespace CFSG.GH74.Uniqueness.SU.SU2
 
 section Final
-
-theorem exists_abelian_normal {X : Type*} [Group X] [Finite X] [Nontrivial X]
-    (hs : Group.IsSolvable X) :
-    ∃ Z : Subgroup X, Z.Normal ∧ Z ≠ ⊥ ∧ ∀ a ∈ Z, ∀ b ∈ Z, a * b = b * a := by
-  classical
-  have hex : ∃ n : ℕ, Subgroup.derivedSeries X n = ⊥ := hs.solvable
-  let m := Nat.find hex
-  have hm : Subgroup.derivedSeries X m = ⊥ := Nat.find_spec hex
-  have hm0 : m ≠ 0 := by
-    intro h0
-    rw [h0, Subgroup.derivedSeries_zero] at hm
-    exact (top_ne_bot (α := Subgroup X)) hm
-  obtain ⟨j, hj⟩ : ∃ j, m = j + 1 := Nat.exists_eq_succ_of_ne_zero hm0
-  have hne : Subgroup.derivedSeries X j ≠ ⊥ := Nat.find_min hex (by omega)
-  refine ⟨Subgroup.derivedSeries X j, inferInstance, hne, fun a ha b hb => ?_⟩
-  have hc := Subgroup.commutator_mem_commutator ha hb
-  rw [← Subgroup.derivedSeries_succ, ← hj, hm] at hc
-  have h1 : a * b * a⁻¹ * b⁻¹ = 1 := Subgroup.mem_bot.1 hc
-  calc a * b = (a * b * a⁻¹ * b⁻¹) * (b * a) := by group
-    _ = b * a := by rw [h1, one_mul]
 
 theorem eq_three_of_succ_eq_two_pow {n : ℕ} (hn : 1 ≤ n) (h : n + 1 = 2 ^ (n - 1)) : n = 3 := by
   have key : ∀ m : ℕ, 4 ≤ m → m + 1 < 2 ^ (m - 1) := by

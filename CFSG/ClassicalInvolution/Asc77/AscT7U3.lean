@@ -3,6 +3,7 @@ module
 public import CFSG.ClassicalInvolution.Asc77.AscP1ThreeTwelve
 public import CFSG.ClassicalInvolution.AschTight.Sec7L714A
 public import CFSG.ClassicalInvolution.Asc77.AscT7TFAut
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -19,7 +20,7 @@ theorem exists_sq_mem_zpowers {S R : Subgroup G} {z : G} (hRS : R ≤ S)
     (hS : IsQuaternionSub S ∨ IsSemidihedral S) :
     ∃ s ∈ S, s ∉ R ∧ s * s ∈ Subgroup.zpowers z := by
   have hRn : ∀ y ∈ S, conjSub y R = R := fun y hy =>
-    ThreeTwelve.conjSub_eq_of_card_eq_two_mul hRS hidx hy
+    T75.conjSub_eq_of_natCard_eq_two_mul hRS hidx hy
   have hRpos : 0 < Nat.card R := Nat.card_pos
   rcases hS with ⟨a, b, h4, hcard, hbb, hba, hcl⟩ | ⟨a, b, h8, hcard, hbb, hbnot, hba, hcl⟩
   ·
@@ -56,7 +57,7 @@ theorem exists_sq_mem_zpowers {S R : Subgroup G} {z : G} (hRS : R ≤ S)
         · exact hcon y hy hyC
       have := Subgroup.card_le_of_le hSR
       omega
-    obtain ⟨m, hm⟩ := AscL62.orderOf_eq_two_pow_of_isPGroup hS2 haS
+    obtain ⟨m, hm⟩ := orderOf_eq_two_pow_of_isPGroup hS2 haS
     obtain ⟨k, rfl⟩ : ∃ k, m = k + 1 := ⟨m - 1, by
       have : 2 ^ 2 ≤ 2 ^ m := hm ▸ (by simpa using h4)
       have : 2 ≤ m := (Nat.pow_le_pow_iff_right (by norm_num)).mp this

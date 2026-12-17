@@ -9,6 +9,7 @@ public import CFSG.Certificates.Kernel.BfsPinSliceSound
 import CFSG.RankThree.PartTwo.Sec4.T444.Item434SporE81Local
 import CFSG.Certificates.Kernel.Common.Harness
 import Mathlib.Tactic.IntervalCases
+import CFSG.Mathlib.Data.Array
 
 public section
 
@@ -20,7 +21,7 @@ open CFSG.KC.Enum CFSG.KS CFSG.KS.Raw CFSG.KS.PSearch CFSG.KS.HypK CFSG.KC.PGrp
   CFSG.KC.Misc.ArrEnum CFSG.KC.B3S3K CertificateChecks.KernelSpor
 open CertificateChecks.KernelSuzPump (hw rebuild_eq)
 open CFSG.HardMathSupport.Timmesfeld.SporadicBalance.SuzT CFSG.RankThree.Native
-open CFSG.RankThree.PartTwo.Sec4.Item434SporE81 (suzE81 posWord qGens getElem!_map')
+open CFSG.RankThree.PartTwo.Sec4.Item434SporE81 (suzE81 posWord qGens)
 
 theorem nthN_get13637 : ∀ (l : List ℕ) (i : ℕ) (h : i < l.length), nthN l i = l[i]
   | _ :: _, 0, _ => rfl
@@ -31,14 +32,6 @@ theorem map_nthN13637 {W : Array (List ℕ)} {f : List ℕ → ℕ} {L : List �
   subst h
   rw [getElem!_pos W k hk, nthN_get13637 _ _ (by simpa using hk)]
   simp
-
-theorem letters13637 {W : Array (List ℕ)} {m : ℕ}
-    (h : (W.toList.all fun w => w.all fun l => decide (l < m)) = true) :
-    ∀ k < W.size, ∀ l ∈ W[k]!, l < m := by
-  intro k hk l hl
-  rw [List.all_eq_true] at h
-  have h1 := h W[k]! (by rw [getElem!_pos W k hk]; exact Array.getElem_mem_toList hk)
-  simpa using List.all_eq_true.1 h1 l hl
 
 theorem perm_bq : (∀ l < 2, permB 1782 11 (bG l) = true) ∧ ∀ l < 3, permB 1782 11 (qG l) = true := by
   have h := bind_perm
@@ -66,20 +59,20 @@ theorem q_gen {k : ℕ} (hk : k < 3) :
     (qGensS ())[k]! = unpack 1782 11 (qG k) ∧ permB 1782 11 (qG k) = true := by
   have hk' : k < suzE81.qW.size := by rw [bind_letters.2.2.1]; exact hk
   obtain ⟨e, -⟩ := posWord_unpack hw pg_bind perm_bq.1
-    (letters13637 bind_letters.1 k hk')
+    (letters_of_toList bind_letters.1 k hk')
   rw [map_nthN13637 bind_q hk'] at e
   refine ⟨?_, perm_bq.2 k hk⟩
-  rw [qGensS, qGens, getElem!_map' _ _ hk']
+  rw [qGensS, qGens, getElem!_map_arr _ _ hk']
   exact e
 
 theorem d_gen {i : ℕ} (hi : i < 5) :
     (dGens ())[i]! = unpack 1782 11 (nthN F.D i) ∧ permB 1782 11 (nthN F.D i) = true := by
   have hi' : i < (suzE81.dW[0]!).size := by rw [bind_letters.2.2.2]; exact hi
   obtain ⟨e, p⟩ := posWord_unpack hw (fun l hl => (q_gen hl).1) (fun l hl => (q_gen hl).2)
-    (letters13637 bind_letters.2.1 i hi')
+    (letters_of_toList bind_letters.2.1 i hi')
   rw [map_nthN13637 bind_d hi'] at e p
   refine ⟨?_, p⟩
-  rw [dGens, getElem!_map' _ _ hi']
+  rw [dGens, getElem!_map_arr _ _ hi']
   exact e
 
 theorem nb_reb {i : ℕ} (hi : i < 2) :

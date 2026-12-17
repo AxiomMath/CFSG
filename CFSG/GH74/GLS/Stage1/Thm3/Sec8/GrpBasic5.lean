@@ -1,6 +1,7 @@
 module
 
 public import CFSG.GH74.GLS.Stage1.Thm3.Sec8.GrpBasic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
 
 public section
 
@@ -12,29 +13,11 @@ section Lemma87
 
 variable {G : Type*} [Group G]
 
-theorem subgroup_le_or_of_le_union {H K₁ K₂ : Subgroup G} (h : ∀ x ∈ H, x ∈ K₁ ∨ x ∈ K₂) :
-    H ≤ K₁ ∨ H ≤ K₂ := by
-  by_contra hcon
-  push Not at hcon
-  obtain ⟨hn₁, hn₂⟩ := hcon
-  rw [IsConcreteLE.not_le_iff_exists] at hn₁ hn₂
-  obtain ⟨x, hxH, hx₁⟩ := hn₁
-  obtain ⟨y, hyH, hy₂⟩ := hn₂
-  have hx₂ : x ∈ K₂ := (h x hxH).resolve_left hx₁
-  have hy₁ : y ∈ K₁ := (h y hyH).resolve_right hy₂
-  rcases h (x * y) (mul_mem hxH hyH) with hxy | hxy
-  · apply hx₁
-    have := mul_mem hxy (inv_mem hy₁)
-    simpa using this
-  · apply hy₂
-    have := mul_mem (inv_mem hx₂) hxy
-    simpa using this
-
 theorem elem_eq_or_of_le [Finite G] {Y E₁ E₂ E' : Subgroup G} (hE'Y : E' ≤ Y)
     (hE'sq : ∀ x ∈ E', x * x = 1) (hinvol : ∀ x ∈ Y, x * x = 1 → x ∈ E₁ ∨ x ∈ E₂)
     (hE₁ : Nat.card ↥E₁ = 16) (hE₂ : Nat.card ↥E₂ = 16) (hE' : Nat.card ↥E' = 16) :
     E' = E₁ ∨ E' = E₂ := by
-  rcases subgroup_le_or_of_le_union (fun x hx => hinvol x (hE'Y hx) (hE'sq x hx)) with h | h
+  rcases le_or_le_of_forall_mem_or (fun x hx => hinvol x (hE'Y hx) (hE'sq x hx)) with h | h
   · left
     exact Subgroup.eq_of_le_of_card_ge h (by omega)
   · right

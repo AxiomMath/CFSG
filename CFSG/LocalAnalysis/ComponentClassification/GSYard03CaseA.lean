@@ -8,13 +8,6 @@ namespace CFSG.ComponentClassification.Sol76.Sig.GSYard03
 
 open CFSG Subgroup CFSG.ComponentClassification.FooteLit
 
-private theorem gsy03_comm_of_sq_eq_one {Q : Type} [Group Q] {A : Subgroup Q}
-    (hA2 : ∀ a ∈ A, a * a = 1) {a b : Q} (ha : a ∈ A) (hb : b ∈ A) : a * b = b * a := by
-  have hinv : ∀ y ∈ A, y⁻¹ = y := fun y hy => inv_eq_of_mul_eq_one_right (hA2 y hy)
-  calc a * b = (a * b)⁻¹ := (hinv _ (mul_mem ha hb)).symm
-    _ = b⁻¹ * a⁻¹ := mul_inv_rev a b
-    _ = b * a := by rw [hinv a ha, hinv b hb]
-
 private theorem gsy03_exists_isKleinFour_le {Q : Type} [Group Q] [Finite Q] {A : Subgroup Q}
     (hA2 : ∀ a ∈ A, a * a = 1) {K : Subgroup ↥A} (hK : 3 ≤ Nat.card K) :
     ∃ V : Subgroup Q, IsKleinFour V ∧ V ≤ K.map A.subtype := by
@@ -52,14 +45,14 @@ private theorem gsy03_exists_isKleinFour_centralizer {Q : Type} [Group Q] [Finit
     calc x * (a * (x * a * x⁻¹)) * x⁻¹
         = (x * a * x⁻¹) * (x * (x * a * x⁻¹) * x⁻¹) := by group
       _ = (x * a * x⁻¹) * a := by rw [hback a]
-      _ = a * (x * a * x⁻¹) := gsy03_comm_of_sq_eq_one hA2 (hxA a ha) ha
+      _ = a * (x * a * x⁻¹) := four_comm hA2 (hxA a ha) ha
   let ψ : ↥A →* ↥A := MonoidHom.mk' (fun a => a * ⟨x * (a : Q) * x⁻¹, hxA (a : Q) a.2⟩)
     (fun a b => by
       apply Subtype.ext
       show (a : Q) * b * (x * ((a : Q) * b) * x⁻¹) =
         (a : Q) * (x * (a : Q) * x⁻¹) * ((b : Q) * (x * (b : Q) * x⁻¹))
       have hc : (x * (a : Q) * x⁻¹) * (b : Q) = (b : Q) * (x * (a : Q) * x⁻¹) :=
-        gsy03_comm_of_sq_eq_one hA2 (hxA (a : Q) a.2) b.2
+        four_comm hA2 (hxA (a : Q) a.2) b.2
       calc (a : Q) * b * (x * ((a : Q) * b) * x⁻¹)
           = (a : Q) * ((b : Q) * (x * (a : Q) * x⁻¹)) * (x * (b : Q) * x⁻¹) := by group
         _ = (a : Q) * ((x * (a : Q) * x⁻¹) * (b : Q)) * (x * (b : Q) * x⁻¹) := by rw [hc]

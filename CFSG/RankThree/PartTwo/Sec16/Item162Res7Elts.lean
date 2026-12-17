@@ -7,6 +7,7 @@ import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Section2.CentralizerZpowers
 import CFSG.Timmesfeld.LocalTwoSubgroups.CoprimeActionBounds
 public import CFSG.Monster.B.TwoA.Census.PermClasses
 import CFSG.Quasithin.Background.E1Defs
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
 
 public section
 
@@ -95,36 +96,6 @@ private theorem a7Rep_inverts_inf {A K : Subgroup G}
     hinj (by simpa using hρconj)
   exact congrArg Subtype.val heq
 
-omit [Finite G] in
-private theorem pow_odd_inverts {x e : G} (h : x * e * x⁻¹ = e⁻¹) {m : ℕ} (hm : Odd m) :
-    x ^ m * e * (x ^ m)⁻¹ = e⁻¹ := by
-  obtain ⟨k, rfl⟩ := hm
-  have hx2 : x ^ 2 * e * (x ^ 2)⁻¹ = e := by
-    have hinv : x * e⁻¹ * x⁻¹ = e := by
-      simpa [mul_assoc] using congrArg Inv.inv h
-    calc x ^ 2 * e * (x ^ 2)⁻¹ = x * (x * e * x⁻¹) * x⁻¹ := by
-          rw [pow_two]
-          group
-      _ = x * e⁻¹ * x⁻¹ := by rw [h]
-      _ = e := hinv
-  have hx2k : ∀ k : ℕ, (x ^ 2) ^ k * e * ((x ^ 2) ^ k)⁻¹ = e := by
-    intro k
-    induction k with
-    | zero => simp
-    | succ k ih =>
-        calc (x ^ 2) ^ (k + 1) * e * ((x ^ 2) ^ (k + 1))⁻¹
-            = x ^ 2 * ((x ^ 2) ^ k * e * ((x ^ 2) ^ k)⁻¹) * (x ^ 2)⁻¹ := by
-              group
-          _ = x ^ 2 * e * (x ^ 2)⁻¹ := by rw [ih]
-          _ = e := hx2
-  have hpow : x ^ (2 * k + 1) = x * (x ^ 2) ^ k := by
-    rw [show 2 * k + 1 = 1 + 2 * k by omega, pow_add, pow_one, pow_mul]
-  rw [hpow, mul_inv_rev]
-  calc x * (x ^ 2) ^ k * e * (((x ^ 2) ^ k)⁻¹ * x⁻¹)
-      = x * ((x ^ 2) ^ k * e * ((x ^ 2) ^ k)⁻¹) * x⁻¹ := by group
-    _ = x * e * x⁻¹ := by rw [hx2k k]
-    _ = e⁻¹ := h
-
 theorem exists_t₁ (h : Conf683 A c L Y₁ Y₂ S b Lb) :
     ∃ t ∈ Y₁ ⊔ S, t ∈ Subgroup.normalizer (A : Set G) ∧
       t ∈ Subgroup.normalizer (S : Set G) ∧ IsPGroup 2 (Subgroup.zpowers t) ∧
@@ -183,7 +154,7 @@ theorem exists_t₁ (h : Conf683 A c L Y₁ Y₂ S b Lb) :
     (Subgroup.normalizer (A : Set G)).pow_mem hxA m, htS, ht2, ?_, ?_⟩
   · exact (Commute.pow_left (show Commute x c from hxc) m).eq
   · intro e he
-    exact pow_odd_inverts (hxInv e he) hm_odd
+    exact conj_pow_odd_eq_inv (hxInv e he) hm_odd
 
 theorem exists_t₂ (h : Conf683 A c L Y₁ Y₂ S b Lb) :
     ∃ t ∈ Y₂ ⊔ S, t ∈ Subgroup.normalizer (A : Set G) ∧
@@ -243,7 +214,7 @@ theorem exists_t₂ (h : Conf683 A c L Y₁ Y₂ S b Lb) :
     (Subgroup.normalizer (A : Set G)).pow_mem hxA m, htS, ht2, ?_, ?_⟩
   · exact (Commute.pow_left (show Commute x b from hxb) m).eq
   · intro e he
-    exact pow_odd_inverts (hxInv e he) hm_odd
+    exact conj_pow_odd_eq_inv (hxInv e he) hm_odd
 
 private theorem mem_normalizer_zpowers_of_mem_normalizer_sectionCentralizer
     {A Y : Subgroup G} {b t : G}
@@ -287,7 +258,7 @@ theorem b_mem_y₁ (h : Conf683 A c L Y₁ Y₂ S b Lb) : b ∈ Y₁ := by
   have hbA : b ∈ A := b_mem h
   have hDk : D ≤ Subgroup.normalizer ((Subgroup.zpowers c : Subgroup G) : Set G) := by
     intro d hd
-    refine CFSG.GorensteinWalter.centralizer_singleton_le_normalizer_zpowers c ?_
+    refine ggSix_centralizer_le_normalizer_zpowers c ?_
     exact Subgroup.mem_centralizer_singleton_iff.mpr (congrArg Subtype.val
       (hA.1.is_comm.comm ⟨d, (Subgroup.mem_inf.mp hd).1⟩ ⟨c, hcA⟩))
   have hb_mem : b ∈ D ⊔ Subgroup.zpowers c := by
@@ -392,7 +363,7 @@ theorem c_mem_y₂ (h : Conf683 A c L Y₁ Y₂ S b Lb) : c ∈ Y₂ := by
   have hAk := (card_inf₂ h).2.2
   have hDk : D ≤ Subgroup.normalizer ((Subgroup.zpowers b : Subgroup G) : Set G) := by
     intro d hd
-    refine CFSG.GorensteinWalter.centralizer_singleton_le_normalizer_zpowers b ?_
+    refine ggSix_centralizer_le_normalizer_zpowers b ?_
     exact Subgroup.mem_centralizer_singleton_iff.mpr (congrArg Subtype.val
       (hA.1.is_comm.comm ⟨d, (Subgroup.mem_inf.mp hd).1⟩ ⟨b, hbA⟩))
   have hc_mem : c ∈ D ⊔ Subgroup.zpowers b := by
@@ -652,7 +623,7 @@ theorem exists_b' (h : Conf683 A c L Y₁ Y₂ S b Lb) :
     have hnorm : Subgroup.zpowers (b' : G) ≤
         Subgroup.normalizer (Subgroup.zpowers b : Set G) :=
       (Subgroup.zpowers_le.mpr hcen).trans
-        (CFSG.GorensteinWalter.centralizer_singleton_le_normalizer_zpowers b)
+        (ggSix_centralizer_le_normalizer_zpowers b)
     rw [CFSG.GorensteinWalter.card_sup_eq_mul_of_disjoint_of_le_normalizer
       (Subgroup.zpowers b) (Subgroup.zpowers (b' : G)) hnorm hdisj_b, hb_card, hb'card]
   have hsup_c : Nat.card ↥(Subgroup.zpowers c ⊔ Subgroup.zpowers (b' : G)) = 9 := by
@@ -662,7 +633,7 @@ theorem exists_b' (h : Conf683 A c L Y₁ Y₂ S b Lb) :
     have hnorm : Subgroup.zpowers (b' : G) ≤
         Subgroup.normalizer (Subgroup.zpowers c : Set G) :=
       (Subgroup.zpowers_le.mpr hcen).trans
-        (CFSG.GorensteinWalter.centralizer_singleton_le_normalizer_zpowers c)
+        (ggSix_centralizer_le_normalizer_zpowers c)
     rw [CFSG.GorensteinWalter.card_sup_eq_mul_of_disjoint_of_le_normalizer
       (Subgroup.zpowers c) (Subgroup.zpowers (b' : G)) hnorm hdisj_c, hc_card, hb'card]
   refine ⟨(b' : G), hb'A, hb'ne', ?_, ?_, ?_⟩
@@ -942,7 +913,7 @@ private theorem card_sup_zpowers_eq_nine {x y : G}
     Subgroup.mem_centralizer_singleton_iff.mpr hcomm.eq.symm
   have hnorm : Subgroup.zpowers y ≤ Subgroup.normalizer (Subgroup.zpowers x : Set G) :=
     (Subgroup.zpowers_le.mpr hycen).trans
-      (CFSG.GorensteinWalter.centralizer_singleton_le_normalizer_zpowers x)
+      (ggSix_centralizer_le_normalizer_zpowers x)
   rw [CFSG.GorensteinWalter.card_sup_eq_mul_of_disjoint_of_le_normalizer
     (Subgroup.zpowers x) (Subgroup.zpowers y) hnorm hdisj, hx, hy]
 

@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.GSThmB7S4b
 public import CFSG.LocalAnalysis.ComponentClassification.GSThmBCatalog7L2b
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -76,10 +78,6 @@ theorem le_centralizer_self_of_card_two {G : Type*} [Group G] {H : Subgroup G}
   have := (IsCyclic.commGroup (α := H)).mul_comm ⟨y, hy⟩ ⟨x, hx⟩
   exact congrArg Subtype.val this
 
-omit [Finite X] in
-theorem card_conjugate (A : Subgroup X) (g : X) : Nat.card (conjugate A g) = Nat.card A :=
-  Subgroup.card_map_of_injective (MulAut.conj g⁻¹).injective
-
 noncomputable def conjugateEquiv (A : Subgroup X) (g : X) : ↥A ≃* ↥(conjugate A g) :=
   A.equivMapOfInjective _ (MulAut.conj g⁻¹).injective
 
@@ -131,7 +129,7 @@ theorem cfl2A_apply (hConj : CFSp4Conj) (hComp : CFSp4Comp) (hOut : CFSp4Outer)
     change d * e = e * d
     have he' := mem_subgroupOf.mp he
     have hd' := mem_subgroupOf.mp hd
-    rw [mem_conjugate_iff] at he' hd'
+    rw [SolAltLit.mem_conjugate_iff_conj] at he' hd'
     have hc : (g * d * g⁻¹) * (g * e * g⁻¹) = (g * e * g⁻¹) * (g * d * g⁻¹) :=
       (mem_centralizer_iff.mp (s.L_le_centralizer (hD₁L hd')) _ he').symm
     calc d * e = g⁻¹ * ((g * d * g⁻¹) * (g * e * g⁻¹)) * g := by group
@@ -146,8 +144,8 @@ theorem cfl2A_apply (hConj : CFSp4Conj) (hComp : CFSp4Comp) (hOut : CFSp4Outer)
     have hed : e = d := congrArg Subtype.val hde
     have hd1 : d ∈ conjugate D₁ g := mem_subgroupOf.mp hd
     have he1 : e ∈ conjugate (B0 s.h s.y) g := mem_subgroupOf.mp he
-    rw [hed, mem_conjugate_iff] at he1
-    rw [mem_conjugate_iff] at hd1
+    rw [hed, SolAltLit.mem_conjugate_iff_conj] at he1
+    rw [SolAltLit.mem_conjugate_iff_conj] at hd1
     have h0 : g * d * g⁻¹ = 1 := by
       have := s.B0_inf_L ▸ mem_inf.mpr ⟨he1, hD₁L hd1⟩
       exact mem_bot.mp this
@@ -163,7 +161,7 @@ theorem cfl2A_apply (hConj : CFSp4Conj) (hComp : CFSp4Comp) (hOut : CFSp4Outer)
     rw [eq_bot_iff]
     intro b hb
     have hbg : g⁻¹ * b * g ∈ conjugate (B0 s.h s.y) g := by
-      rw [mem_conjugate_iff, show g * (g⁻¹ * b * g) * g⁻¹ = b by group]
+      rw [SolAltLit.mem_conjugate_iff_conj, show g * (g⁻¹ * b * g) * g⁻¹ = b by group]
       exact hb
     have h1 : Eight.oddBarAction s.h.J ⟨g⁻¹ * b * g, hWN (hB₀W hbg)⟩ ∈
         rhoImg s.h.J (conjugate (B0 s.h s.y) g) := mem_map_of_mem _ (mem_subgroupOf.mpr hbg)
@@ -182,27 +180,12 @@ theorem cfl2A_apply (hConj : CFSp4Conj) (hComp : CFSp4Comp) (hOut : CFSp4Outer)
   have hE2' : Nat.card (rhoImg s.h.J (conjugate (B0 s.h s.y) g)) = 2 := hE2
   refine ⟨?_, h8, T, hT.trans (sup_le (map_mono (fun w hw => hD₁W hw))
     (map_mono (fun w hw => hB₀W hw))), ?_⟩
-  · rw [← card_conjugate (B0 s.h s.y) g, ← card_rhoImg hWN hW hB₀W]
+  · rw [← GH74.GLS.Stage1.Thm3.Sec8.conjugate_card (B0 s.h s.y) g, ← card_rhoImg hWN hW hB₀W]
     exact hE2
   · rw [le_centralizer_iff]
     exact hT.trans (sup_le (le_centralizer_iff.mp hcomm) (le_centralizer_self_of_card_two hE2'))
 
 end Setting
-
-omit [Finite X] in
-theorem conjugate_centralizer_singleton (a g : X) :
-    conjugate (centralizer ({a} : Set X)) g = centralizer ({g⁻¹ * a * g} : Set X) := by
-  ext w
-  rw [mem_conjugate_iff, mem_centralizer_singleton_iff, mem_centralizer_singleton_iff]
-  constructor
-  · intro h
-    calc w * (g⁻¹ * a * g) = g⁻¹ * ((g * w * g⁻¹) * a) * g := by group
-      _ = g⁻¹ * (a * (g * w * g⁻¹)) * g := by rw [h]
-      _ = g⁻¹ * a * g * w := by group
-  · intro h
-    calc g * w * g⁻¹ * a = g * (w * (g⁻¹ * a * g)) * g⁻¹ := by group
-      _ = g * ((g⁻¹ * a * g) * w) * g⁻¹ := by rw [h]
-      _ = a * (g * w * g⁻¹) := by group
 
 theorem isSylowIn_of_card {S C S' C' : Subgroup X} (hSC : S ≤ C) (hS2 : IsPGroup 2 S)
     (hS' : IsSylowIn S' C') (hcard : Nat.card S = Nat.card S') (hCC : Nat.card C = Nat.card C') :
@@ -231,13 +214,13 @@ theorem exists_normalizer_conj_of_sylow {S : Subgroup X} {a t g : X}
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   have hS2 : IsPGroup 2 S := hSa.isPGroup
   have hCt : conjugate (centralizer ({a} : Set X)) g = centralizer ({t} : Set X) := by
-    rw [conjugate_centralizer_singleton, hg]
+    rw [ASVolI.burnsideJ410_conj_centralizer, hg]
   have hcardC : Nat.card (centralizer ({t} : Set X)) = Nat.card (centralizer ({a} : Set X)) := by
-    rw [← hCt, card_conjugate]
+    rw [← hCt, GH74.GLS.Stage1.Thm3.Sec8.conjugate_card]
   have hS1 := isSylowIn_of_card hSt hS2 hSa rfl hcardC
   have hS'C : conjugate S g ≤ centralizer ({t} : Set X) := hCt ▸ map_mono hSa.1
   have hS'2 : IsPGroup 2 (conjugate S g) := hS2.map _
-  have hS2' := isSylowIn_of_card hS'C hS'2 hSa (card_conjugate S g) hcardC
+  have hS2' := isSylowIn_of_card hS'C hS'2 hSa (GH74.GLS.Stage1.Thm3.Sec8.conjugate_card S g) hcardC
   obtain ⟨-, R₁, hR₁⟩ := hS1
   obtain ⟨-, R₂, hR₂⟩ := hS2'
   obtain ⟨c, hc⟩ := MulAction.exists_smul_eq (centralizer ({t} : Set X)) R₂ R₁
@@ -250,10 +233,10 @@ theorem exists_normalizer_conj_of_sylow {S : Subgroup X} {a t g : X}
     rw [hR₁, hR₂] at hmap0
     have hle : conjugate S (g * (c : X)⁻¹) ≤ S := by
       intro v hv
-      rw [mem_conjugate_iff] at hv
+      rw [SolAltLit.mem_conjugate_iff_conj] at hv
       set w := g * (c : X)⁻¹ * v * (g * (c : X)⁻¹)⁻¹ with hw
       have hm : g⁻¹ * w * g ∈ conjugate S g := by
-        rw [mem_conjugate_iff, show g * (g⁻¹ * w * g) * g⁻¹ = w by group]
+        rw [SolAltLit.mem_conjugate_iff_conj, show g * (g⁻¹ * w * g) * g⁻¹ = w by group]
         exact hv
       have hm' : (⟨g⁻¹ * w * g, hS'C hm⟩ : ↥(centralizer ({t} : Set X))) ∈
           (conjugate S g).subgroupOf (centralizer ({t} : Set X)) := mem_subgroupOf.mpr hm
@@ -261,8 +244,8 @@ theorem exists_normalizer_conj_of_sylow {S : Subgroup X} {a t g : X}
       have h2 : (c : X) * (g⁻¹ * w * g) * (c : X)⁻¹ ∈ S := mem_subgroupOf.mp h1
       rwa [show (c : X) * (g⁻¹ * w * g) * (c : X)⁻¹ = v by rw [hw]; group] at h2
     have heq : conjugate S (g * (c : X)⁻¹) = S :=
-      eq_of_le_of_card_ge hle (by rw [card_conjugate])
-    exact mem_normalizer_of_conjugate_eq heq
+      eq_of_le_of_card_ge hle (by rw [GH74.GLS.Stage1.Thm3.Sec8.conjugate_card])
+    exact LocalAnalysis.SteinbergBV.ConstantRank.mem_normalizer_of_conjugate_eq heq
   · have hct : (c : X) * t = t * c := mem_centralizer_singleton_iff.mp c.2
     calc (g * (c : X)⁻¹)⁻¹ * a * (g * (c : X)⁻¹) = (c : X) * (g⁻¹ * a * g) * (c : X)⁻¹ := by
           group
@@ -311,7 +294,7 @@ theorem not_conj_a_az (hConj : CFSp4Conj) (hComp : CFSp4Comp) (hOut : CFSp4Outer
       (fun t ht v hv => mem_inf.mpr ⟨hDn t ht v (mem_inf.mp hv).1,
         s.conj_mem_conjugate_P hg'N ht (mem_inf.mp hv).2⟩) hne
     obtain ⟨hwD, hwg⟩ := mem_inf.mp hw
-    rw [mem_conjugate_iff] at hwg
+    rw [SolAltLit.mem_conjugate_iff_conj] at hwg
     have hpZ : ∀ t ∈ s.h.S, t * (g' * w * g'⁻¹) = g' * w * g'⁻¹ * t := by
       intro t ht
       have htg : g'⁻¹ * t * g' ∈ s.h.S := by
@@ -324,7 +307,7 @@ theorem not_conj_a_az (hConj : CFSp4Conj) (hComp : CFSp4Comp) (hOut : CFSp4Outer
     have hv : g' * w * g'⁻¹ ∈ s.h.P ⊓ centralizer (s.h.S : Set X) :=
       mem_inf.mpr ⟨hwg, mem_centralizer_iff.mpr hpZ⟩
     rw [s.hC] at hv
-    rcases eq_one_or_of_mem_zpowers s.h.orderOf_a hv with h1 | h1
+    rcases eq_one_or_eq_of_mem_zpowers_two s.h.orderOf_a hv with h1 | h1
     · apply hw1
       calc w = g'⁻¹ * (g' * w * g'⁻¹) * g' := by group
         _ = 1 := by rw [h1]; group
@@ -367,7 +350,7 @@ theorem not_conj_a_az (hConj : CFSp4Conj) (hComp : CFSp4Comp) (hOut : CFSp4Outer
       s.h.isPGroup_S.to_le (s.conjugate_P_le_S hg'N)
     exact (hW2.of_equiv (subgroupOfEquivOfLe hWN).symm).map _
   have h4 := hC _ s.p s.f s.hp s.hp2 s.hf s.hJLie T (h8 T) _ hR2 hle
-  rw [card_rhoImg hWN hW le_rfl, card_conjugate] at h4
+  rw [card_rhoImg hWN hW le_rfl, GH74.GLS.Stage1.Thm3.Sec8.conjugate_card] at h4
   obtain ⟨D₁, hD₁P, -, T', ⟨eT'⟩⟩ := s.exists_D1 hConj hComp hOut hCent hD
   have h5 : Nat.card D₁ ≤ Nat.card s.h.P := Subgroup.card_le_of_le hD₁P
   rw [Nat.card_congr eT'.toEquiv] at h5

@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.EvenBN.Sp4.BothTrivialTwistOmega
 public import CFSG.LocalAnalysis.EvenBN.Sp4.BothTrivialTwistSec
 public import CFSG.LocalAnalysis.EvenBN.Sp4.BothTrivialTwistAlg
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -14,11 +15,6 @@ namespace Data
 
 variable {G : Type*} [Group G] [Finite G] {k : Type} [Field k] [Finite k] [CharP k 2] {m : ℕ}
   (d : Data G k m)
-
-omit [Finite G] in
-theorem odd_orderOf_of_cube {ω : G} (hω3 : ω * ω * ω = 1) : Odd (orderOf ω) := by
-  have h : ω ^ 3 = 1 := by rw [pow_three']; exact hω3
-  exact (by decide : Odd 3).of_dvd_nat (orderOf_dvd_of_pow_eq_one h)
 
 theorem exists_mem_X₂_not_mem_F : ∃ x ∈ d.X₂, x ∉ d.F := by
   by_contra hcon

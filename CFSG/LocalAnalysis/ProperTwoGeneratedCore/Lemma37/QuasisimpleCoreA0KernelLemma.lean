@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.ProperTwoGeneratedCore.Lemma37.QuasisimpleCorePCases
 public import CFSG.LocalAnalysis.ProperTwoGeneratedCore.Lemma37.QuasisimpleCoreA0Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 
@@ -52,7 +53,7 @@ theorem le_normalizer_a0Kernel (hc : A0Config Q B z u N) :
 
 theorem centralElt_mem_a0Kernel (hc : A0Config Q B z u N) : centralElt J ∈ a0Kernel Q B N :=
   ⟨hc.setting.centralElt_mem_sylow, fun o _ => by
-    rw [Setting.conj_eq_of_mem_center hc.setting.centralElt_mem_center]
+    rw [conj_of_central hc.setting.centralElt_mem_center]
     exact hc.setting.centralElt_mem⟩
 
 theorem self_mem_a0Kernel (hc : A0Config Q B z u N) : u ∈ a0Kernel Q B N :=

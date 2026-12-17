@@ -27,8 +27,8 @@ theorem twoLocalPrimeRank_statedSU_quot_le_of_dvd (r : ℕ) (hr : r.Prime) (hr2 
   intro V _ _ _ R hR hcomm hpow
   exact CFSG.GroupTheory.card_le_pow_finrank_sub_one_mul_card_scalar hr hr2 (by
     rw [hK]
-    exact hrq.trans (CFSG.LieType.SeitzGeneration.dvd_sq_sub_one_of_dvd_add_one
-      (p := 2 ^ f + 1) (q := 2 ^ f) dvd_rfl)) R hR hcomm hpow
+    exact hrq.trans (dvd_sq_sub_one_of_dvd_add_one
+      (p := 2 ^ f + 1) (c := 2 ^ f) dvd_rfl)) R hR hcomm hpow
 
 
 theorem rk2SplitInputs_holds : Rk2SplitInputs := by

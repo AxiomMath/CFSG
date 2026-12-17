@@ -102,3 +102,77 @@ theorem coe_slConj (g : GL (Fin 2) F) (x : SL2 F) :
     simp [Matrix.SpecialLinearGroup.coe_inv, Matrix.adjugate_fin_two, hx01, hx10]
 
 end CFSG.GH74.GLS.Stage4.Rest.T2
+
+end
+
+namespace CFSG.GH74.GLS.Stage4.Rest
+open Subgroup
+open CFSG.GH74.GLS.Stage4.Hex
+open CFSG.GH74.GLS.Stage4.Rest.T2
+open scoped TensorProduct
+variable {F : Type} [Field F]
+
+public theorem sl2U_mem_uSub (c : F) : sl2U c ∈ uSub F := by
+  simp [uSub]
+
+end CFSG.GH74.GLS.Stage4.Rest
+
+namespace CFSG.GH74.GLS.Stage4.Rest.T6
+open CFSG.GH74.GLS.Stage4.Hex
+open CFSG.GH74.GLS.Stage4.Rest.T2
+open scoped commutatorElement
+
+public theorem t6_cent_uSub {F : Type} [Field F] (g : SL2 F) (hg : ∀ c : F, g * sl2U c = sl2U c * g) :
+    ∃ s : F, g = sl2U s ∨ g = negOne F * sl2U s := by
+  obtain ⟨a, b, c, d, hgm⟩ : ∃ a b c d : F, (g : Matrix (Fin 2) (Fin 2) F) = !![a, b; c, d] :=
+    ⟨g 0 0, g 0 1, g 1 0, g 1 1, Matrix.eta_fin_two _⟩
+  have h := hg 1
+  have e00 := congrArg (fun x : SL2 F => (x : Matrix (Fin 2) (Fin 2) F) 0 0) h
+  have e01 := congrArg (fun x : SL2 F => (x : Matrix (Fin 2) (Fin 2) F) 0 1) h
+  simp only [Matrix.SpecialLinearGroup.coe_mul, Matrix.mul_apply, Fin.sum_univ_two, hgm] at e00 e01
+  simp [sl2U] at e00 e01
+  have hdet := g.2
+  rw [Matrix.det_fin_two, hgm] at hdet
+  simp at hdet
+  have hc : c = 0 := e00
+  have hd : d = a := by linear_combination -e01
+  subst hc hd
+  have ha : (d - 1) * (d + 1) = 0 := by linear_combination hdet
+  rcases mul_eq_zero.1 ha with h1 | h1
+  · refine ⟨b, Or.inl ?_⟩
+    have : d = 1 := by linear_combination h1
+    subst this
+    apply Subtype.ext
+    rw [hgm]
+    ext i j
+    fin_cases i <;> fin_cases j <;> simp [sl2U]
+  · refine ⟨-b, Or.inr ?_⟩
+    have : d = -1 := by linear_combination h1
+    subst this
+    apply Subtype.ext
+    rw [hgm]
+    ext i j
+    fin_cases i <;> fin_cases j <;>
+      simp only [Matrix.SpecialLinearGroup.coe_mul, Matrix.mul_apply, Fin.sum_univ_two] <;> simp [sl2U, negOne]
+
+end CFSG.GH74.GLS.Stage4.Rest.T6
+
+namespace CFSG.GH74.GLS.Stage4.Rest.T6
+open Subgroup
+open CFSG.GH74.GLS.Stage4.Hex
+open CFSG.GH74.GLS.Stage4.Rest.T2
+open scoped commutatorElement
+variable {G : Type} [Group G] [Finite G]
+
+omit [Finite G] in
+public theorem t6_coord_equiv {F : Type} [Field F] {φ : SL2 F →* G} (hinj : Function.Injective φ) {K : Subgroup G}
+    (hrange : φ.range = K) {z : G} (hz : φ (negOne F) = z) (hzK : z ∈ K) :
+    ∃ e : ↥K ≃* SL2 F, e ⟨z, hzK⟩ = negOne F := by
+  refine ⟨(MulEquiv.subgroupCongr hrange.symm).trans (MonoidHom.ofInjective hinj).symm, ?_⟩
+  show (MonoidHom.ofInjective hinj).symm (MulEquiv.subgroupCongr hrange.symm ⟨z, hzK⟩) = negOne F
+  rw [MulEquiv.symm_apply_eq]
+  apply Subtype.ext
+  show z = φ (negOne F)
+  rw [hz]
+
+end CFSG.GH74.GLS.Stage4.Rest.T6

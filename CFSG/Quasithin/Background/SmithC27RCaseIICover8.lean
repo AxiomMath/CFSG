@@ -166,10 +166,10 @@ theorem le_stabSub (hs : StarHyp R K V) :
   have hNi := C124.YZ.autI_normalizes C.hV hs.le_normalizer ((autI C.hV (K ⊔ R)).inv_mem hg)
   constructor
   · intro hu
-    have h1 := C124.YZ.apply_mem_commV hNi hu
+    have h1 := commV_apply_mem_of_mem_normalizer hNi hu
     rwa [MulAut.inv_apply_self] at h1
   · intro hu
-    exact C124.YZ.apply_mem_commV hN hu
+    exact commV_apply_mem_of_mem_normalizer hN hu
 
 @[expose] noncomputable def ρU (hs : StarHyp R K V) :
     Perm (Fin 8) →* MulAut ↥(commV (autI C.hV K)) :=
@@ -291,12 +291,12 @@ theorem exists_mulEquiv_coreMod (hs : StarHyp R K V) (h2 : Nat.card C.β.ker = 2
       apply Subtype.ext
       show G6.permAct 8 γ (Subtype.val m) = Subtype.val m
       rw [← hk, map_zpow]
-      exact congrArg (· ^ k) (permAct_allOnes 8 γ))
+      exact congrArg (· ^ k) (LocalAnalysis.UniquenessCase.PartTwo.s1611e3_permAct_allOnes 8 γ))
     card_ker_eight
     (fun m => (Subgroup.closure_le _).2 (fun x hx => by
       obtain ⟨σ, y, rfl⟩ := hx
       exact Subgroup.subset_closure ⟨(σ : Perm (Fin 8)), y, rfl⟩) (coreMod_eight_gen m))
-    (fun m => Subtype.ext (permMod_sq _)) symCover8_bound hU2 (C.coverS hs) h2
+    (fun m => Subtype.ext (GH74.QTGen4.Leaves.Hyp126Vac.sq_eq_one_permMod _)) symCover8_bound hU2 (C.coverS hs) h2
 
 theorem apply_swap01_eq_of_fix_V8 (hs : StarHyp R K V) {u : IntMod V C.hV}
     (hu : u ∈ commV (autI C.hV K))

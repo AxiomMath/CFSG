@@ -5,6 +5,7 @@ public import CFSG.LocalAnalysis.UniquenessCase.UC6S846e
 public import CFSG.GroupTheory.CentralizeSolvableOfPCores
 public import CFSG.GroupTheory.PRankMapOfKerPrimeNotDvd
 public import CFSG.GroupTheory.CoprimeCosetFixed
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
 
 public section
 
@@ -30,7 +31,7 @@ private theorem k89ch_pCoreOf_normal {Q : Type} [Group Q] (p : ℕ) {M : Subgrou
     have := hM.conj_mem _ hh g⁻¹
     have e : g⁻¹ * (g * h * g⁻¹) * g⁻¹⁻¹ = h := by group
     rwa [e] at this
-  have := CFSG.LieType.BorelTits.normalizer_le_normalizer_map_of_characteristic
+  have := Holt.General.NoRelevant.normalizer_le_normalizer_map
     (CFSG.Open.pCore p ↥M) hg
   exact (Subgroup.mem_normalizer_iff.mp this x).mp hx
 
@@ -85,38 +86,11 @@ private theorem k89ch_pCore_quotient_map_bot {X : Type} [Group X] [Finite X]
     exact le_bot_iff.mp hle
   rw [CFSG.Open.pCoreOf, hbot, Subgroup.map_bot]
 
-private theorem k89ch_pCoreOf_eq_bot_of_not_dvd {G : Type} [Group G] [Finite G] {q : ℕ}
-    (hq : q.Prime) {H : Subgroup G} (h : ¬ q ∣ Nat.card H) :
-    CFSG.Open.pCoreOf q H = ⊥ := by
-  have hinst_ : Fact q.Prime := ⟨hq⟩
-  have hbot : CFSG.pCore q ↥H = ⊥ := by
-    rw [← Subgroup.card_le_one_iff_eq_bot]
-    obtain ⟨k, hk⟩ := (IsPGroup.iff_card).mp (CFSG.pCore_isPGroup (G := ↥H) (p := q))
-    have hdvd : q ^ k ∣ Nat.card H := by
-      rw [← hk]
-      exact Subgroup.card_subgroup_dvd_card _
-    have hk0 : k = 0 := by
-      by_contra hkne
-      exact h ((dvd_pow_self q hkne).trans hdvd)
-    rw [hk, hk0, pow_zero]
-  rw [CFSG.Open.pCoreOf, hbot, Subgroup.map_bot]
-
-private theorem k89ch_card_of_isA6Z3 {Y : Type} [Group Y] (h : IsA6Z3 Y) :
-    Nat.card Y = 1080 := by
-  obtain ⟨-, hz, e⟩ := h
-  have hq : Nat.card (Y ⧸ Subgroup.center Y) = 360 := by
-    obtain ⟨e⟩ := e
-    rw [Nat.card_congr e.toEquiv]
-    exact CFSG.Alternating.Multipliers.nat_card_alternatingGroup_fin 4
-  have hcard := Subgroup.card_eq_card_quotient_mul_card_subgroup (Subgroup.center Y)
-  rw [hq, hz] at hcard
-  omega
-
 private theorem k89ch_not_dvd_card_of_isA6Z3 {G : Type} [Group G] [Finite G] {K : Subgroup G}
     (halt6 : IsA6Z3 (Bar2 K)) {q : ℕ} (hq : q.Prime) (hq7 : 7 ≤ q) :
     ¬ q ∣ Nat.card K := by
   have hinst_ : Fact q.Prime := ⟨hq⟩
-  have hcard : Nat.card (Bar2 K) = 1080 := k89ch_card_of_isA6Z3 halt6
+  have hcard : Nat.card (Bar2 K) = 1080 := k89m2_card_of_IsA6Z3 halt6
   have hdecomp := Subgroup.card_eq_card_quotient_mul_card_subgroup (CFSG.pCore 2 ↥K)
   obtain ⟨k, hk⟩ := (IsPGroup.iff_card).mp (CFSG.pCore_isPGroup (G := ↥K) (p := 2))
   have hK : Nat.card K = 1080 * 2 ^ k := by
@@ -129,13 +103,6 @@ private theorem k89ch_not_dvd_card_of_isA6Z3 {G : Type} [Group G] [Finite G] {K 
   · have hle : q ≤ 2 := Nat.le_of_dvd (by norm_num) (hq.dvd_of_dvd_pow h2)
     have h2le : 2 ≤ q := hq.two_le
     omega
-
-private theorem k89ch_perfect {G : Type} [Group G] {K : Subgroup G}
-    (hperf : ⁅K, K⁆ = K) : ⁅(⊤ : Subgroup ↥K), (⊤ : Subgroup ↥K)⁆ = ⊤ := by
-  apply Subgroup.map_injective K.subtype_injective
-  rw [Subgroup.map_commutator]
-  simp only [Subgroup.map_top, Subgroup.range_subtype]
-  rw [hperf]
 
 private theorem k89ch_commutator_subgroupOf {Y : Type} [Group Y] (D : Subgroup Y) :
     _root_.commutator ↥D = ⁅D, D⁆.subgroupOf D := by
@@ -385,15 +352,6 @@ private theorem k89ch_isSolvable_of_map {G : Type} [Group G] [Finite G] {X : Sub
     simpa [φ] using X.subtype_injective this
   exact Group.isSolvable_of_isSolvable_injective (f := φ) hφinj
 
-private theorem k89ch_pCoreOf_le_pCoreOf {G : Type} [Group G] [Finite G] {I X : Subgroup G}
-    (hIX : I ≤ X) (hI_norm : (I.subgroupOf X).Normal) :
-    CFSG.Open.pCoreOf 2 I ≤ CFSG.Open.pCoreOf 2 X :=
-  CFSG.LieType.BorelTits.le_pCoreOf_of_le_normalizer 2
-    ((CFSG.LieType.BorelTits.pCoreOf_le 2 I).trans hIX)
-    (((Subgroup.normal_subgroupOf_iff_le_normalizer hIX).mp hI_norm).trans
-      (CFSG.LieType.BorelTits.normalizer_le_normalizer_pCoreOf 2 I))
-    (CFSG.LieType.BorelTits.pCoreOf_isPGroup 2 I)
-
 private theorem k89ch_commutator_le_of_quotient_bot {G : Type} [Group G] [Finite G]
     {X : Subgroup G} {K I : Subgroup ↥X} {N : Subgroup ↥X} [N.Normal]
     (hN : N = CFSG.Open.pCoreOf 2 I)
@@ -436,29 +394,6 @@ private theorem k89ch_coprime_orderOf_card {G : Type} [Group G] [Finite G] {z : 
   rw [ha, hb]
   exact ((Nat.coprime_primes Nat.prime_three Nat.prime_two).mpr (by norm_num)).pow a b
 
-private theorem k89ch_mem_normalizer_zpowers {K : Type} [Group K] {g y : K}
-    (hg : g * y = y * g) :
-    g ∈ Subgroup.normalizer ((Subgroup.zpowers y : Subgroup K) : Set K) := by
-  have hc : Commute g y := hg
-  have hfix : ∀ s ∈ Subgroup.zpowers y, g * s * g⁻¹ = s := by
-    intro s hs
-    obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.1 hs
-    exact (hc.zpow_right k).mul_inv_cancel
-  have hfix' : ∀ s ∈ Subgroup.zpowers y, g⁻¹ * s * g = s := by
-    intro s hs
-    obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.1 hs
-    exact (hc.zpow_right k).inv_mul_cancel
-  rw [Subgroup.mem_normalizer_iff]
-  intro h
-  constructor
-  · intro hh
-    rw [hfix h hh]; exact hh
-  · intro hh
-    have h2 : h = g * h * g⁻¹ := by
-      calc h = g⁻¹ * (g * h * g⁻¹) * g := by group
-        _ = g * h * g⁻¹ := hfix' _ hh
-    rw [h2]; exact hh
-
 private theorem k89ch_le_sup_centralizer {G : Type} [Group G] [Finite G]
     {I I1 : Subgroup G} {z : G} (hI1_le : I1 ≤ I)
     (hzN : ∀ n ∈ I1, z * n * z⁻¹ ∈ I1)
@@ -479,11 +414,6 @@ private theorem k89ch_le_sup_centralizer {G : Type} [Group G] [Finite G]
   have hg_eq : g = (g * n) * n⁻¹ := by group
   rw [hg_eq, sup_comm]
   exact Subgroup.mul_mem_sup ⟨hgnI, hgnC⟩ (I1.inv_mem hn)
-
-private theorem k89ch_twoLocal_ne_top {G : Type} [Group G] [Finite G] (D : Data G)
-    {X : Subgroup G} (hX : IsTwoLocal X) : X ≠ ⊤ := by
-  have hinst_ : IsSimpleGroup G := D.standing.simple
-  exact CFSG.RankThreeCoreUniqueness.Helpers.twoLocal_ne_top D.standing.nonab X hX
 
 private theorem k89ch_not_le_M {G : Type} [Group G] [Finite G] (D : Data G)
     {X : Subgroup G} (hX : rankThreeIsMaxTwoLocal X) (hXM : X ≠ D.M) : ¬ X ≤ D.M := by
@@ -552,7 +482,7 @@ private theorem k89ch_descent {G : Type} [Group G] [Finite G] (D : Data G)
       have hnot : ¬ 3 ∣ Nat.card ↥Ibar := fun h =>
         h3I0 (h.trans (by simpa [Ibar] using Subgroup.card_map_dvd I0 π))
       have hbot : CFSG.Open.pCoreOf 3 Ibar = ⊥ :=
-        k89ch_pCoreOf_eq_bot_of_not_dvd Nat.prime_three hnot
+        k89o2_pCoreOf_eq_bot_of_not_dvd Nat.prime_three hnot
       rw [hbot, commutator_bot_right]
     rcases eq_or_ne q 5 with rfl | hq5
     · have hcard : Nat.card ↥I0 = Nat.card ↥(PPrimeCoreIn 3 X) := by
@@ -562,7 +492,7 @@ private theorem k89ch_descent {G : Type} [Group G] [Finite G] (D : Data G)
       have hnot : ¬ 5 ∣ Nat.card ↥Ibar := fun h =>
         h5I0 (h.trans (by simpa [Ibar] using Subgroup.card_map_dvd I0 π))
       have hbot : CFSG.Open.pCoreOf 5 Ibar = ⊥ :=
-        k89ch_pCoreOf_eq_bot_of_not_dvd Nat.prime_five hnot
+        k89o2_pCoreOf_eq_bot_of_not_dvd Nat.prime_five hnot
       rw [hbot, commutator_bot_right]
     · have hq7 : 7 ≤ q := by
         by_contra h
@@ -617,7 +547,7 @@ private theorem k89ch_descent {G : Type} [Group G] [Finite G] (D : Data G)
           (CFSG.LieType.BorelTits.normalizer_le_normalizer_pCoreOf q Ibar)
       exact k89ch_q_component q hq hq7 hnorm
         (CFSG.LieType.BorelTits.pCoreOf_isPGroup q Ibar) hne' hD0rank hAq
-        (k89ch_perfect hFacts'.perfect) hFacts'.alt6 surj hsurj
+        (perfect_top_subgroup hFacts'.perfect) hFacts'.alt6 surj hsurj
         hQMin hQRank hDick
   have hcomm : ⁅Kbar, Ibar⁆ = ⊥ :=
     CFSG.GroupTheory.commutator_eq_bot_of_forall_pCoreOf hIbar_solv hKbar_perf hKbar_le_norm hq_bot
@@ -692,14 +622,14 @@ theorem s889_chief_of_parts {G : Type} [Group G] [Finite G] (D : Data G) (hSg : 
     obtain ⟨hxI, hxC⟩ := Subgroup.mem_inf.mp hx
     have hxz : x * z = z * x := ((Subgroup.mem_centralizer_iff.mp hxC) z rfl).symm
     have hxN : x ∈ Subgroup.normalizer (Subgroup.zpowers z : Set G) :=
-      k89ch_mem_normalizer_zpowers hxz
+      CGT.Hall82.Setting.normalizer_zpowers_of_commute hxz
     have hxZ : x ∈ Subgroup.normalizer (ZOf (P ⊓ L) : Set G) := by
       rw [← hzZeq] at hxN
       exact hxN
     exact h887 L P hSet.set880 hxZ
   have hI_le_final : PPrimeCoreIn 3 X ≤ CFSG.Open.pCoreOf 2 X ⊔ (X ⊓ D.M) := by
     refine hI_le.trans (sup_le ?_ ?_)
-    · exact (k89ch_pCoreOf_le_pCoreOf hIX hI_norm).trans le_sup_left
+    · exact (Quasithin.HSRuLoc.Mod.pCoreOf_le_of_normal_in hIX hI_norm).trans le_sup_left
     · exact (le_inf (inf_le_left.trans hIX) hCI_le_M).trans le_sup_right
   exact hSplit'.trans (sup_le hI_le_final le_sup_right)
 

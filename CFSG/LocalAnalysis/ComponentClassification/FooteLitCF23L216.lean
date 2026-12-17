@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.ComponentClassification.FooteLitCF23Model
 public import CFSG.GH74.Uniqueness.SU.KI1r4F61L216
 public import Certificates.Certificate23201
+import CFSG.Certificates.Kernel.PermCent.L216SylSound
 
 public section
 
@@ -36,16 +37,6 @@ theorem autModel_of_gh74 {K X : Type*} [Group K] [Group X] (M : GH74.KGroups.Aut
     rw [h1, map_one] at hφ
     exact (congrArg Subtype.val hφ).symm
 
-theorem QA_closure : QA.originalSubgroup = Subgroup.closure {pa, pb, sg} := by
-  rw [QA, Sporadic.Schreier.certificate_originalSubgroup]
-  congr 1
-  ext g
-  simp
-
-theorem QP_le_QA : QP.originalSubgroup ≤ QA.originalSubgroup := by
-  rw [QP_closure, QA_closure]
-  exact closure_mono (by simp [Set.insert_subset_iff])
-
 
 theorem l216_coset : ∀ t ∈ QA.originalSubgroup, orderOf t = 2 →
     ∀ s ∈ QP.originalSubgroup, orderOf (t * s) = 2 →
@@ -54,12 +45,12 @@ theorem l216_coset : ∀ t ∈ QA.originalSubgroup, orderOf t = 2 →
   simp only [L216.l216CosetOK, Bool.and_eq_true, Bool.not_eq_true'] at hcheck
   obtain ⟨hsift, hall⟩ := hcheck
   have hsg : sg * sg ∉ QP.originalSubgroup := by
-    rw [mem_iff_sift QP QP_ok]
+    rw [mem_iff_sift QP KC.L216Syl.QP_ok']
     simp [hsift]
   have hpa : pa ∈ QP.originalSubgroup := by
     rw [QP_closure]
     exact subset_closure (by simp)
-  refine coset_of_table QP_le_QA (fun b : Bool => bif b then sg * sg else pa)
+  refine coset_of_table KC.L216Syl.QP_le (fun b : Bool => bif b then sg * sg else pa)
     (fun t ht ht2 => ?_) (fun i j hij => ?_)
   · have h := forall_of_all QA QA_ok hall t ht
     have ht2' : t * t = 1 := by rw [← pow_two, ← ht2, pow_orderOf_eq_one]
@@ -67,7 +58,7 @@ theorem l216_coset : ∀ t ∈ QA.originalSubgroup, orderOf t = 2 →
     simp only [ht2', ht1, decide_true, decide_false, Bool.not_true, Bool.false_or,
       List.any_eq_true, Bool.or_eq_true, decide_eq_true_eq] at h
     obtain ⟨c, hc, hct⟩ := h
-    have hcP := (mem_elemsT QP QP_ok c).1 hc
+    have hcP := (mem_elemsT QP KC.L216Syl.QP_ok' c).1 hc
     rcases hct with hct | hct
     · refine ⟨false, c⁻¹, inv_mem hcP, ?_⟩
       show t = c⁻¹ * pa * c⁻¹⁻¹
@@ -85,7 +76,7 @@ theorem l216 : CF23InnerFusionFor fun Y _ => Blueprint.LieModel Y .PSL 2 2 4 := 
   obtain ⟨M, hMP, hMA⟩ := GH74.Uniqueness.SU.K.R4.L216M.autModel hY
   have hle : M.P ≤ M.A := by
     rw [hMP, hMA]
-    exact QP_le_QA
+    exact KC.L216Syl.QP_le
   have hM := autModel_of_gh74 M hle
   obtain ⟨hmem, hord⟩ := embed_mem_orderOf hM hC M.e hα
   have hA : ∀ y, y ∈ M.A → y ∈ QA.originalSubgroup := fun y hy => hMA ▸ hy

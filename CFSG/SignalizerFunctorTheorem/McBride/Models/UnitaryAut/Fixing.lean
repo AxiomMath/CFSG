@@ -2,6 +2,8 @@ module
 
 public import CFSG.SignalizerFunctorTheorem.McBride.Models.UnitaryAut.Core
 public import CFSG.SignalizerFunctorTheorem.McBride.Models.UnitaryAut.Model
+import CFSG.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
 
 public section
 
@@ -78,7 +80,7 @@ theorem exists_std_frame (hp : p.Prime) (h5 : 5 ≤ p) :
     · intro hg
       rw [GeneralLinearGroup.center_eq_range_scalar] at hg
       obtain ⟨u, hu⟩ := hg
-      refine mem_zpowers_of_coe (mem_zpowers_ζGL_of_scalar hω3 hω1 (c := (u : _)) ?_
+      refine AGLEmbeddingD2.mem_zpowers_of_coe_mem_zpowers (mem_zpowers_ζGL_of_scalar hω3 hω1 (c := (u : _)) ?_
         (mem_gramSU.mp g.2).2)
       rw [← hu]
       simp [GeneralLinearGroup.coe_scalar, Matrix.scalar_apply, Matrix.smul_one_eq_diagonal]

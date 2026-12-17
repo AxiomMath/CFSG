@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.ComponentClassification.UnbalancedLayerOrbitLocation
 public import CFSG.GH74.GLS.Stage2.Bender.Thm1.ConjV7
 public import CFSG.GH74.GLS.Stage2.Local.Lemma23e
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -20,7 +21,7 @@ theorem conj_mul_eq_iff (hne : L₁ ≠ L₂)
     (hd : ∀ g : Y, (conjugate L₁ g = L₁ ∧ conjugate L₂ g = L₂) ∨
       (conjugate L₁ g = L₂ ∧ conjugate L₂ g = L₁)) (g h : Y) :
     conjugate L₁ (g * h) = L₂ ↔ (conjugate L₁ g = L₂ ↔ ¬ conjugate L₁ h = L₂) := by
-  rw [← CFSG.ComponentClassification.UnbalancedLayer.conjugate_conjugate]
+  rw [← Quasithin.H13.A7.conjugate_conjugate_eq_conjugate_mul]
   rcases hd g with ⟨a1, a2⟩ | ⟨a1, a2⟩
   · rw [a1]
     simp [hne]
@@ -34,7 +35,7 @@ theorem conj_inv_eq_iff (hne : L₁ ≠ L₂)
       (conjugate L₁ g = L₂ ∧ conjugate L₂ g = L₁)) (g : Y) :
     conjugate L₁ g⁻¹ = L₂ ↔ conjugate L₁ g = L₂ := by
   have h := conj_mul_eq_iff hne hd g g⁻¹
-  rw [mul_inv_cancel, CFSG.ComponentClassification.UnbalancedLayer.conjugate_one] at h
+  rw [mul_inv_cancel, ComponentClassification.LiteratureLocal.conjugate_one'] at h
   have h' : ¬ (L₁ = L₂) := hne
   tauto
 
@@ -102,10 +103,10 @@ theorem conjugate_L₁_of_mem_LBar (hpair : Stage1Pair G z S q L₁ L₂) {y : C
     (hy : y ∈ LBar z) : conjugate L₁ y = L₁ := by
   obtain ⟨hsup, hcomm, -⟩ := hpair.prod
   rw [← hsup] at hy
-  obtain ⟨a, ha, b, hb, rfl⟩ := exists_mul_of_mem_sup_of_commute hcomm hy
-  rw [← CFSG.ComponentClassification.UnbalancedLayer.conjugate_conjugate, conjugate_self ha]
+  obtain ⟨a, ha, b, hb, rfl⟩ := exists_mul_of_mem_sup_of_comm hcomm hy
+  rw [← Quasithin.H13.A7.conjugate_conjugate_eq_conjugate_mul, Quasithin.H13.conjugate_eq_self_of_mem ha]
   ext x
-  rw [mem_conjugate_iff]
+  rw [ASVolI.ChIJK.burnsideI2BN_mem_conjugate]
   constructor
   · intro hx
     have h := hcomm (b * x * b⁻¹) hx b hb
@@ -126,7 +127,7 @@ theorem conjugate_L₁_of_mem_LBar (hpair : Stage1Pair G z S q L₁ L₂) {y : C
 theorem swaps_mul_LC (hpair : Stage1Pair G z S q L₁ L₂) {s l : G} (hs : Swaps z s L₁ L₂)
     (hl : l ∈ LC z) : Swaps z (s * l) L₁ L₂ := by
   obtain ⟨hsC, h1, -⟩ := hs
-  have hlC : l ∈ Cen z := LC_le_Cen z hl
+  have hlC : l ∈ Cen z := Stage1.Main.lc_le_cen z hl
   have hslC : s * l ∈ Cen z := Subgroup.mul_mem _ hsC hlC
   have hlB : toBar z ⟨l, hlC⟩ ∈ LBar z := ⟨⟨l, hlC⟩, Subgroup.mem_subgroupOf.mpr hl, rfl⟩
   have hfix := conjugate_L₁_of_mem_LBar hpair hlB

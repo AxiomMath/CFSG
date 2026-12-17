@@ -9,12 +9,6 @@ namespace CFSG.StandardType
 
 open CFSG CFSG.Assembly
 
-private theorem ftl_eq_of_ggLabelIso_twA5 {lab : LargeEvenLabel} {f : ℕ}
-    (h : GGLabelIso lab ⟨.twA, 5, f⟩) : lab = ⟨.twA, 5, f⟩ := by
-  obtain ⟨t, r, n⟩ := lab
-  unfold GGLabelIso at h
-  rcases h with h | h | h | h | h | h | h | h <;> simp_all
-
 theorem ggFieldTwo_twA5_n_eq_one
     {K : Type} [Group K] {labK : LargeEvenLabel} {n' : ℕ}
     (hΛK : LargeEvenInLambda2 labK) (hK1 : labK.n = 1)

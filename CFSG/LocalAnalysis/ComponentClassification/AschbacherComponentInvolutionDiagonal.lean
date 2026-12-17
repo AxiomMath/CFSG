@@ -12,18 +12,6 @@ open AschbacherComponentAction
 
 variable {G : Type*} [Group G]
 
-theorem fixed_conjugation_eq_centralizer (a : G) :
-    FixedCommutingProduct.fixedSubgroup (MulAut.conj a) =
-      Subgroup.centralizer ({a} : Set G) := by
-  ext x
-  change a * x * a⁻¹ = x ↔ x ∈ Subgroup.centralizer ({a} : Set G)
-  rw [Subgroup.mem_centralizer_singleton_iff]
-  constructor
-  · intro h
-    exact (mul_inv_eq_iff_eq_mul.mp h).symm
-  · intro h
-    rw [← h, mul_inv_cancel_right]
-
 theorem entire_derived_centralizer_image (L : Subgroup G) (a : G) :
     (commutator ↥(⁅L, Subgroup.zpowers a⁆ ⊓ Subgroup.centralizer ({a} : Set G))).map
       (⁅L, Subgroup.zpowers a⁆ ⊓ Subgroup.centralizer ({a} : Set G)).subtype =

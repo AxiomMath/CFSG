@@ -4,6 +4,8 @@ public import CFSG.ClassicalInvolution.ModelFacts.Orth15Gen
 public import CFSG.ClassicalInvolution.Balance.StrongPowOrthPivot
 import CFSG.ClassicalGroups.Orthogonal.Represents
 public import CFSG.ClassicalInvolution.ModelFacts.Orth15Basic
+import CFSG.Mathlib.Order.Hom.PowersetCard
+import CFSG.Shared.Mathlib.LinearAlgebra.QuadraticForm.Basic
 
 public section
 
@@ -19,22 +21,6 @@ open CFSG.ClassicalInvolution.ModelFacts.Orth15 (elementaryGroup_le_of_subgroup'
 open scoped commutatorElement
 
 variable {F V : Type} [Field F] [AddCommGroup V] [Module F V] {Q : QuadraticForm F V}
-
-theorem two_ne_zero_of_odd {F : Type} [Field F] [Finite F] (hodd : Odd (Nat.card F)) :
-    (2 : F) ≠ 0 := by
-  classical
-  have : Fintype F := Fintype.ofFinite F
-  intro h2
-  have hchar : ringChar F = 2 := by
-    have hdvd : ringChar F ∣ 2 := (ringChar.spec F 2).mp (by exact_mod_cast h2)
-    have hp2 : (ringChar F).Prime := by
-      obtain ⟨n, hn⟩ := FiniteField.card F (ringChar F)
-      exact hn.1
-    exact (Nat.prime_dvd_prime_iff_eq hp2 Nat.prime_two).mp hdvd
-  have heven := FiniteField.even_card_of_char_two hchar
-  rw [← Nat.card_eq_fintype_card] at heven
-  have := Nat.odd_iff.mp hodd
-  omega
 
 section Far
 
@@ -188,7 +174,7 @@ theorem elementaryGroup_le_of_overlap (hodd : Odd (Nat.card F))
     (hdim : 2 ≤ Module.finrank F N ∨ 2 ≤ Module.finrank F M) (htop : U ⊔ N ⊔ M = ⊤)
     {H : Subgroup (V ≃ₗ[F] V)} (hHO : H ≤ TauCeti.QuadraticMap.orthogonalGroup Q)
     (hH₁ : elemOn Q (U ⊔ N) ≤ H) (hH₂ : elemOn Q (N ⊔ M) ≤ H) : elementaryGroup Q ≤ H := by
-  have h2 : (2 : F) ≠ 0 := two_ne_zero_of_odd hodd
+  have h2 : (2 : F) ≠ 0 := two_ne_zero_of_odd_card' hodd
   obtain ⟨P, he, hf⟩ := CFSG.ClassicalInvolution.Asc77.exists_hypPair_le hodd hU h3
   have hUle : U ≤ U ⊔ N := le_sup_left
   have hNle : N ≤ U ⊔ N := le_sup_right

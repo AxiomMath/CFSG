@@ -2,6 +2,8 @@ module
 
 public import CFSG.SignalizerFunctorTheorem.McBride.Near.Sec2.Thm211
 public import CFSG.SignalizerFunctorTheorem.McBride.Near.Sec2.Lemma216AuxB
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.GroupTheory.GroupAction.Basic
 
 public section
 
@@ -40,7 +42,7 @@ theorem lemma216c
   have H : Lemma216.Hyp p A G S := ⟨h, hsol, hG1, hS⟩
   have hKG : kOf G ≤ G := kOf_le G
   have hKN : G ⊔ A ≤ Subgroup.normalizer (kOf G : Set Γ) :=
-    sup_le (Nonsolv.le_normalizer_kOf G) H.A_le_normalizer
+    sup_le (Thm41Aux.le_normalizer_kOf G) H.A_le_normalizer
   have hS0 : s0 G S ≤ S := inf_le_left
   have hsolv : Group.IsSolvable ↥(Z ⊓ kOf G) := by
     have : Group.IsSolvable ↥S := hS.1.2.2
@@ -48,7 +50,7 @@ theorem lemma216c
       (Subgroup.inclusion_injective (hZK.trans (Lemma216.s1_le_s0.trans hS0)))
   have hZN := thm211c_le h hKG ⟨hKG.trans le_sup_left, hKN⟩ hZ hZadm hsolv
   have hX : Admits (cenIn G A ⊔ A) (kOf G) :=
-    sup_le (fun d hd => Nonsolv.le_normalizer_kOf G (mem_cenIn_iff.mp hd).1) H.A_le_normalizer
+    sup_le (fun d hd => Thm41Aux.le_normalizer_kOf G (mem_cenIn_iff.mp hd).1) H.A_le_normalizer
   have hscal : scalJoin (kOf G) A (cenIn G A) = s0 G S := by
     rw [(thm211b h hKG hX).1, H.scalJoin_eq]
     rfl
@@ -59,13 +61,13 @@ theorem lemma216c
     le_normalizer_fittingSubgroupOf (s0 G S) (Lemma216.d0_le_s0 hd)
   have hc : ∀ z ∈ Z, ∀ y ∈ d0 A G S ⊔ s1 G S, ⁅z, y⁆ ∈ s1 G S := by
     intro z hz
-    refine Lemma216.commutator_mem_of_mem_sup hD0S1 Subgroup.le_normalizer (fun d hd => ?_)
+    refine commutator_mem_sup hD0S1 Subgroup.le_normalizer (fun d hd => ?_)
       (fun s hs => ?_)
     · have hdK : d ∈ kOf G := Lemma216.s0_le_kOf (Lemma216.d0_le_s0 hd)
       have hdD : d ∈ cenIn G A := (inf_le_left : d0 A G S ≤ cenIn G A) hd
       have hdN : d ∈ Subgroup.normalizer (Z : Set Γ) := hZadm (Subgroup.mem_sup_left hdD)
       have hzK : ⁅z, d⁆ ∈ kOf G :=
-        Lemma216.commutator_mem_of_mem_normalizer (Nonsolv.le_normalizer_kOf G (hZ hz)) hdK
+        Lemma216.commutator_mem_of_mem_normalizer (Thm41Aux.le_normalizer_kOf G (hZ hz)) hdK
       have hzZ : ⁅z, d⁆ ∈ Z := by
         have h1 := (Subgroup.mem_normalizer_iff.mp hdN z⁻¹).mp (inv_mem hz)
         have e : ⁅z, d⁆ = z * (d * z⁻¹ * d⁻¹) := by
@@ -86,10 +88,10 @@ theorem lemma216d
   have H : Lemma216.Hyp p A G S := ⟨h, hsol, hG1, hS⟩
   have hK := H.semisimpleAction
   have hKN : cenIn (kOf G) A ⊔ A ≤ Subgroup.normalizer (kOf G : Set Γ) :=
-    sup_le (fun d hd => Nonsolv.le_normalizer_kOf G (kOf_le G (mem_cenIn_iff.mp hd).1))
+    sup_le (fun d hd => Thm41Aux.le_normalizer_kOf G (kOf_le G (mem_cenIn_iff.mp hd).1))
       H.A_le_normalizer
   have hadm : Admits (cenIn (kOf G) A ⊔ A) (Z ⊓ kOf G) := fun x hx =>
-    Lemma216.mem_normalizer_inf
+    i183_mem_normalizer_inf
       (hZadm (sup_le_sup_right (Lemma216.cenIn_kOf_le G A) A hx)) (hKN hx)
   have hbot : Z ⊓ kOf G ⊓ cenIn (kOf G) A = ⊥ :=
     eq_bot_iff.mpr ((inf_le_inf_left _ (Lemma216.cenIn_kOf_le G A)).trans hZK.le)

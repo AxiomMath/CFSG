@@ -129,7 +129,7 @@ theorem nbhdSemisimple_of_centralizes [Finite G] {x y : G} {K E : Subgroup G}
       have hmemG : (b * a)⁻¹ * (a * b) ∈ pPrimeCoreOf 2 C := by
         refine ⟨_, hinv, ?_⟩
         simp
-      exact hab (pPrimeCoreOf 2 C) (CFSG.GH74.GLS.TwoThin.card_pPrimeCoreOf_odd C) hmemG
+      exact hab (pPrimeCoreOf 2 C) (Stage2.Signalizer.L52Two.odd_card_O C) hmemG
     have hLle : (liftAt x y Lb).subgroupOf C ≤ (centralizer (W : Set G)).subgroupOf C :=
       component_le_of_noncomm hLA.2 hZ (l₁ := ⟨a, haC⟩) (l₂ := ⟨b, hbC⟩)
         (Subgroup.mem_subgroupOf.2 (hI.le_lift haI0)) (Subgroup.mem_subgroupOf.2 (hI.le_lift hbI0))
@@ -178,7 +178,7 @@ theorem nbhdSemisimple_of_centralizes [Finite G] {x y : G} {K E : Subgroup G}
     refine Balance.oPrimeResidualOf_le_of_two_elements fun g hgP hg2 => ?_
     obtain ⟨k, hk⟩ := hg2
     have hgp : IsPGroup 2 ↥(zpowers (⟨g, hgP⟩ : ↥P)) :=
-      isPGroup_zpowers_of_pow_two_pow_eq_one (a := (⟨g, hgP⟩ : ↥P)) (k := k)
+      ComponentClassification.HSFLit.Sec8.isPGroup_zpowers_of_pow (g := (⟨g, hgP⟩ : ↥P)) (a := k)
         (Subtype.ext (by simpa using hk))
     obtain ⟨Q, hQ⟩ := hgp.exists_le_sylow
     obtain ⟨p, hpQ⟩ := MulAction.exists_smul_eq ↥P SS Q

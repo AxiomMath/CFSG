@@ -2,6 +2,9 @@ module
 
 public import CFSG.LieType.Chevalley.TrialityFullAmbientFixedGroup
 public import CFSG.RankThree.Chevalley.SteinbergBTCanonicalFieldCommon
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Shared.Mathlib.Algebra.Ring.Aut
+import CFSG.Shared.Mathlib.GroupTheory.Commutator.Basic_2
 
 public noncomputable section
 
@@ -133,11 +136,11 @@ theorem twisted_E6_canonical_odd_field_derived_subgroup_and_pointwise_centralize
     rw [← hord]
     exact pow_orderOf_eq_one fr
   have hσfr : σ = fr ^ (d * m) := RingEquiv.ext fun c => by
-    rw [hσ, ringAut_pow_apply_of_frobenius hfr]
+    rw [hσ, pow_apply_eq_pow_of_frobenius hfr]
   have hκfr : κ = fr ^ (2 * d) := RingEquiv.ext fun c => by
-    rw [hκ, ringAut_pow_apply_of_frobenius hfr]
+    rw [hκ, pow_apply_eq_pow_of_frobenius hfr]
   have hεfr : ε = fr ^ (d * (m + 1)) := RingEquiv.ext fun c => by
-    rw [hε, ringAut_pow_apply_of_frobenius hfr]
+    rw [hε, pow_apply_eq_pow_of_frobenius hfr]
   have hκε : κ = ε ^ 2 := by
     rw [hκfr, hεfr, ← pow_mul, show d * (m + 1) * 2 = 2 * d * m + 2 * d by ring, pow_add, hfr1,
       one_mul]
@@ -148,7 +151,7 @@ theorem twisted_E6_canonical_odd_field_derived_subgroup_and_pointwise_centralize
   have hψ : σ * ε = fr ^ d := by
     rw [hσfr, hεfr, ← pow_add, show d * m + d * (m + 1) = 2 * d * m + d by ring, pow_add, hfr1,
       one_mul]
-  have hfrd : ∀ c, (fr ^ d) c = c ^ ℓ ^ d := ringAut_pow_apply_of_frobenius hfr d
+  have hfrd : ∀ c, (fr ^ d) c = c ^ ℓ ^ d := pow_apply_eq_pow_of_frobenius hfr d
   have hstab : ∀ (φ : K ≃+* K) (c : K), φ c = c → ∀ n : ℕ, (φ ^ n) c = c := by
     intro φ c h n
     induction n with
@@ -265,7 +268,7 @@ theorem twisted_E6_canonical_odd_field_derived_subgroup_and_pointwise_centralize
     change Units.map (entrywiseHom ε.toRingHom) (x : ModGL TwistTag.E6.tag K) = x
     rw [← hy]
     have hcomp : ε.toRingHom.comp ι = ι := RingHom.ext fun c => hεK₀ c c.2
-    rw [units_map_entrywiseHom_eq_baseChangeGL, baseChangeGL_baseChangeGL, hcomp]
+    rw [HardMathSupport.Curtis.NaturalModuleCensus.ExcCross.entrywise_eq_baseChangeGL, baseChangeGL_baseChangeGL, hcomp]
   have hΓψ : Γ.map C.subtype ≤ twistedFixedGroup TwistTag.E6 K (σ * ε).toRingHom := by
     rintro _ ⟨g, hg, rfl⟩
     have hδg : Units.map (entrywiseHom ε.toRingHom) (g : ModGL TwistTag.E6.tag K) = g :=
@@ -278,7 +281,7 @@ theorem twisted_E6_canonical_odd_field_derived_subgroup_and_pointwise_centralize
       ← units_map_entrywiseHom_comp, Subgroup.coe_subtype, hδg]
     exact hgσ.2
   have hJsub : ⁅J.subgroupOf C, J.subgroupOf C⁆ = J.subgroupOf C := by
-    rw [commutator_subgroupOf_eq hJC, hJperf]
+    rw [FeitThompson.commutator_subgroupOf_eq hJC, hJperf]
   have hder : ⁅Γ, Γ⁆ = J.subgroupOf C := by
     refine le_antisymm (fun x hx => ?_) ((le_of_eq hJsub.symm).trans
       (Subgroup.commutator_mono hJΓ hJΓ))

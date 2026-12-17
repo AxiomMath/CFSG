@@ -1,6 +1,7 @@
 module
 
 public import CFSG.RankThree.PartTwo.Sec4.RonanK429RowHComp
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -20,15 +21,6 @@ theorem map_pCore_two_le (f : A →* B) (hf : Function.Surjective f) :
   apply le_sSup
   refine ⟨Subgroup.Normal.map inferInstance f hf, ?_⟩
   exact (CFSG.pCore_isPGroup : IsPGroup 2 (CFSG.pCore 2 A)).map f
-
-omit [Finite A] in
-theorem comap_pCore_two_le (f : A →* B) (hker : IsPGroup 2 f.ker) :
-    (CFSG.pCore 2 B).comap f ≤ CFSG.pCore 2 A := by
-  apply le_sSup
-  refine ⟨Subgroup.Normal.comap inferInstance f, ?_⟩
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  exact IsPGroup.comap_of_ker_isPGroup (CFSG.pCore_isPGroup : IsPGroup 2 (CFSG.pCore 2 B)) f
-    hker
 
 omit [Finite A] in
 theorem isType429_quot_of_surjective (f : A →* B) (hf : Function.Surjective f)
@@ -55,18 +47,6 @@ end Quot
 section Central
 
 variable {G G' : Type} [Group G] [Group G'] [Finite G]
-
-omit [Finite G] in
-theorem commutatorElement_mul_central {a b z w : G} (hz : z ∈ Subgroup.center G)
-    (hw : w ∈ Subgroup.center G) : ⁅a * z, b * w⁆ = ⁅a, b⁆ := by
-  have hz' := Subgroup.mem_center_iff.mp hz
-  have hw' := Subgroup.mem_center_iff.mp hw
-  have hzy : ∀ y : G, z * y * z⁻¹ = y := fun y => by rw [← hz' y, mul_inv_cancel_right]
-  have hwg : ∀ g : G, g * w * g⁻¹ = w := fun g => by rw [hw' g, mul_inv_cancel_right]
-  calc ⁅a * z, b * w⁆ = a * (z * (b * w) * z⁻¹) * a⁻¹ * (b * w)⁻¹ := by
-        rw [commutatorElement_def]; group
-    _ = a * b * a⁻¹ * (a * w * a⁻¹) * (b * w)⁻¹ := by rw [hzy]; group
-    _ = ⁅a, b⁆ := by rw [hwg a, commutatorElement_def]; group
 
 omit [Finite G] in
 theorem Good429.map_of_central (φ : G →* G') (hφ : Function.Surjective φ)
@@ -101,7 +81,7 @@ theorem Good429.map_of_central (φ : G →* G') (hφ : Function.Surjective φ)
     intro a ha b hb
     obtain ⟨a1, ha1, z, hz, rfl⟩ := hKtsup a ha
     obtain ⟨b1, hb1, w, hw, rfl⟩ := hKtsup b hb
-    rw [commutatorElement_mul_central (hZ hz) (hZ hw)]
+    rw [sd_commutator_mul_central (hZ hz) (hZ hw)]
     exact Subgroup.commutator_mem_commutator ha1 hb1
   have hKts : (Kt.subgroupOf C).IsSubnormal := by
     set ψ : C →* C.map φ := φ.subgroupMap C

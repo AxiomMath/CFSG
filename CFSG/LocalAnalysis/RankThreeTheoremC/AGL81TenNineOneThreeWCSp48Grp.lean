@@ -32,13 +32,6 @@ theorem planeMat_pair_mul2 (A B C D : Matrix (Fin 2) (Fin 2) K) :
   funext k
   fin_cases k <;> simp
 
-omit [CharP K 2] in
-theorem planeMat_one_one : planeMat ![(1 : Matrix (Fin 2) (Fin 2) K), 1] = 1 := by
-  rw [planeMat_one]
-  congr 1
-  funext k
-  fin_cases k <;> rfl
-
 @[expose] noncomputable def psiU (p : GL (Fin 2) K × GL (Fin 2) K) : GL Ix K :=
   ⟨planeMat ![(p.1 : Matrix (Fin 2) (Fin 2) K), p.2],
     planeMat ![((p.1⁻¹ : GL (Fin 2) K) : Matrix (Fin 2) (Fin 2) K), ((p.2⁻¹ : GL (Fin 2) K) :

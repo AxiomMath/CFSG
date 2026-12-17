@@ -13,6 +13,7 @@ public meta import CFSG.Sporadic.Schreier.J4SOrbits
 public import CFSG.Sporadic.Schreier.J4SSylowData
 public meta import CFSG.Sporadic.Schreier.J4SSylowData
 public import CFSG.Sporadic.J4.Local
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public noncomputable section
 
@@ -248,7 +249,7 @@ theorem fS0_surjective :
           · have hj' : j = ⟨m, hm⟩ := Fin.ext hjm.symm
             subst hj'
             simp only [decide_true, ite_true, nsmul_eq_mul, mul_one]
-            rcases zmod_two_cases (Multiplicative.toAdd a ⟨m, hm⟩) with h | h
+            rcases CFSG.zmod2_cases (Multiplicative.toAdd a ⟨m, hm⟩) with h | h
             · rw [h]; rfl
             · rw [h]; rfl
           · simp only [hjm, decide_false, Bool.false_eq_true, ite_false, smul_zero, add_zero]
@@ -280,7 +281,7 @@ theorem card_quot_frattini_le :
 
 theorem card_ker_fS0 :
     Nat.card fS0.ker = 2 ^ 16 := by
-  have h := card_ker_mul_card_range fS0
+  have h := Semidihedral.AllPrime.SL2Sections.card_ker_mul_card_range fS0
   rw [MonoidHom.range_eq_top.2 fS0_surjective, Subgroup.card_top, card_S0,
     Nat.card_eq_fintype_card (α := Multiplicative (Fin 5 → ZMod 2))] at h
   simp only [Fintype.card_multiplicative, Fintype.card_pi, ZMod.card, Finset.prod_const,

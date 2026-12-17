@@ -43,8 +43,8 @@ theorem part1 :
   have := pair_of (P := fun s => SE.O4E s ∧ ¬ SE.predF s) (Q := fun s => SE.O4F s ∧ ¬ SE.predE s)
     (p := fun c => o4EK c && !predFK c) (q := fun c => o4FK c && !predEK c)
     (R := fun s t => ¬ SE.commZ s t) (r := fun a b => !isZ (commC a b))
-    (fun s hs => band2 ((o4E_iff s).1 hs.1) (bnot_of (mt (predF_iff s).2 hs.2)))
-    (fun s hs => band2 ((o4F_iff s).1 hs.1) (bnot_of (mt (predE_iff s).2 hs.2)))
+    (fun s hs => Bool.and_intro ((o4E_iff s).1 hs.1) (bnot_of (mt (predF_iff s).2 hs.2)))
+    (fun s hs => Bool.and_intro ((o4F_iff s).1 hs.1) (bnot_of (mt (predE_iff s).2 hs.2)))
     (fun s t h => mt (commZ_iff s t).1 (of_bnot h)) chk1_ok
   exact this e f ⟨h1, h2⟩ ⟨h3, h4⟩
 

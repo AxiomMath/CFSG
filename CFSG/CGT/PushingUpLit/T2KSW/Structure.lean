@@ -2,6 +2,11 @@ module
 
 public import CFSG.CGT.PushingUpLit.T2KSW.RD
 public import CFSG.CGT.PushingUpLit.T2KSW.Coord
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.FieldTheory.Normal.Defs_2
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Cyclic
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
 
 public section
 
@@ -19,10 +24,10 @@ abbrev ZR (L T : Subgroup G) : Subgroup G := (Subgroup.center ↥(Rl L T)).map (
 abbrev ZT (T : Subgroup G) : Subgroup G := (Subgroup.center ↥T).map T.subtype
 
 omit [Finite G] in
-theorem ZR_eq : ZR L T = Rl L T ⊓ Subgroup.centralizer (Rl L T : Set G) := map_center_subtype _
+theorem ZR_eq : ZR L T = Rl L T ⊓ Subgroup.centralizer (Rl L T : Set G) := map_center _
 
 omit [Finite G] in
-theorem ZT_eq : ZT T = T ⊓ Subgroup.centralizer (T : Set G) := map_center_subtype _
+theorem ZT_eq : ZT T = T ⊓ Subgroup.centralizer (T : Set G) := map_center _
 
 omit [Finite G] in
 theorem mem_ZR {z : G} : z ∈ ZR L T ↔ z ∈ Rl L T ∧ ∀ r ∈ Rl L T, r * z = z * r := by
@@ -246,7 +251,7 @@ theorem Dc_inf_centralizer_le (H : CoordData G L M n) (hT : CFSG.ABGLocalTools.I
     rw [QuotientGroup.eq, Subgroup.mem_subgroupOf]
     exact ⟨X.mul_mem (X.inv_mem x.2) y.2, hxy⟩
   have hdec : ∀ x : ↥X, ∃ r ∈ Rl L T, ∃ q ∈ Dc L T, (x : G) = r * q := fun x =>
-    (mem_sup_iff_mul hRn).1 (hX x.2).2
+    (OddStandard.HigherRank.YamadaG23.mem_sup_exists_mul_of_le_normalizer_aux hRn).1 (hX x.2).2
   choose r hr q hqD hxrq using hdec
   have hrL : ∀ x : ↥X, r x ∈ L := fun x => (hr x).2
   have hs : ∀ x : ↥X, ∃ s : Fq n, H.D.φ ⟨r x, hrL x⟩ = uMat s := fun x =>
@@ -338,8 +343,8 @@ theorem comm_mem_of_abelian_mod {A B N S : Subgroup G} (hNS : N ≤ S)
     rw [map_commutatorElement] at h2
     exact commutatorElement_eq_one_iff_mul_comm.1 h2
   intro x hx y hy
-  obtain ⟨a, ha, b, hb, rfl⟩ := (mem_sup_iff_mul hAB).1 (hS hx)
-  obtain ⟨a', ha', b', hb', rfl⟩ := (mem_sup_iff_mul hAB).1 (hS hy)
+  obtain ⟨a, ha, b, hb, rfl⟩ := (OddStandard.HigherRank.YamadaG23.mem_sup_exists_mul_of_le_normalizer_aux hAB).1 (hS hx)
+  obtain ⟨a', ha', b', hb', rfl⟩ := (OddStandard.HigherRank.YamadaG23.mem_sup_exists_mul_of_le_normalizer_aux hAB).1 (hS hy)
   have e : ∀ (a b : G) (ha : a ∈ A) (hb : b ∈ B) (hx : a * b ∈ S),
       π ⟨a * b, hx⟩ = π ⟨a, hAS ha⟩ * π ⟨b, hBS hb⟩ := fun a b ha hb hx => by
     rw [← map_mul]
@@ -373,7 +378,7 @@ theorem rd_class_facts (h : NatBlock L n) (hLM : L ≤ M) (hMN : M ≤ Subgroup.
   have hRn : Rl L T ≤ Subgroup.normalizer (Dc L T : Set G) :=
     Rl_le_T.trans (le_normalizer_Dc hMN hTM)
   have hdec : ∀ t ∈ T, ∃ r ∈ Rl L T, ∃ d ∈ Dc L T, t = r * d := fun t ht =>
-    (mem_sup_iff_mul hRn).1 (hTRD ht)
+    (OddStandard.HigherRank.YamadaG23.mem_sup_exists_mul_of_le_normalizer_aux hRn).1 (hTRD ht)
   have hVR : blockU L ≤ Rl L T := blockU_le_Rl hLM hMN hT
   have hZRW : ZR L T ≤ oTwoIn L := by
     intro z hz
@@ -412,7 +417,7 @@ theorem rd_class_facts (h : NatBlock L n) (hLM : L ≤ M) (hMN : M ≤ Subgroup.
       exact hy
   have hTEn : T ≤ Subgroup.normalizer (Ec L T : Set G) := le_normalizer_Ec hMN hTM
   have hNn : T ≤ Subgroup.normalizer ((ZR L T ⊔ Ec L T : Subgroup G) : Set G) := fun t ht =>
-    mem_normalizer_sup (hTZn ht) (hTEn ht)
+    mem_normalizer_sup_of_mem (hTZn ht) (hTEn ht)
   have hNT : ZR L T ⊔ Ec L T ≤ T := sup_le (ZR_le_Rl.trans Rl_le_T) Ec_le_T
   have hb : ⁅T, T⁆ ≤ ZR L T ⊔ Ec L T := by
     refine Subgroup.commutator_le.2 ?_
@@ -429,7 +434,7 @@ theorem rd_class_facts (h : NatBlock L n) (hLM : L ≤ M) (hMN : M ≤ Subgroup.
     refine Subgroup.commutator_le.2 fun g hg t ht => ?_
     have hZRn : ZR L T ≤ Subgroup.normalizer (Ec L T : Set G) :=
       (ZR_le_Rl.trans Rl_le_T).trans hTEn
-    obtain ⟨z, hz, e, he, rfl⟩ := (mem_sup_iff_mul hZRn).1 hg
+    obtain ⟨z, hz, e, he, rfl⟩ := (OddStandard.HigherRank.YamadaG23.mem_sup_exists_mul_of_le_normalizer_aux hZRn).1 hg
     have hid : ⁅z * e, t⁆ = z * ⁅e, t⁆ * z⁻¹ * ⁅z, t⁆ := by
       simp only [commutatorElement_def]
       group
@@ -443,7 +448,7 @@ theorem rd_class_facts (h : NatBlock L n) (hLM : L ≤ M) (hMN : M ≤ Subgroup.
       rw [e']
       exact (Ec L T).mul_mem he h1
     have hcomm : z * ⁅e, t⁆ * z⁻¹ = ⁅e, t⁆ := by
-      have := hZcomm z hz ⁅e, t⁆ (comm_mem_subgroup (Ec_le_T he) ht)
+      have := hZcomm z hz ⁅e, t⁆ (comm_mem_T (Ec_le_T he) ht)
       rw [← this, mul_inv_cancel_right]
     rw [hid, hzt, mul_one, hcomm]
     exact hmemE

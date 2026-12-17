@@ -116,7 +116,7 @@ theorem commute_sr₁_sr₃
     (hy : y ∈ (rootOperatorFamily .G2).rootSubgroup K sr₃) : Commute x y := by
   obtain ⟨c, rfl⟩ := (rootOperatorFamily _).mem_rootSubgroup.1 hx
   obtain ⟨d, rfl⟩ := (rootOperatorFamily _).mem_rootSubgroup.1 hy
-  have h := commutator_eltElement_of_repCheck (τ := .G2) (K := K) RootOps.g2_allValid
+  have h := commutator_eltElement_of_repCheck (τ := .G2) (K := K) CertificateChecks.Batch75.g2_allValid
     smallRee_repCheck (by decide) (α := sr₁) (β := sr₃)
     (RootOps.rootPos_eq (by decide) (by
       rw [sr₁_val]; exact List.ofFn_injective smallRee_certVals.1))

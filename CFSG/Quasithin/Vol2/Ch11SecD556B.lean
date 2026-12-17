@@ -4,6 +4,9 @@ public import CFSG.Quasithin.Vol2.Ch11SecD556A
 public import CFSG.Quasithin.Vol2.Ch11SecD551D
 public import CFSG.Quasithin.Vol2.Ch11SecDFacts4
 public import CFSG.Quasithin.Vol2.Ch11StatementsH
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.LocalAnalysis.SectionRank.SQT
 
 public section
 
@@ -26,19 +29,19 @@ theorem cartan_le_normalizer_V₁ (hF : SecA.NatFacts) (h1102 : Stmt11_0_2) (h :
     rw [inf_assoc, inf_eq_right.mpr (le_sup_left : L ≤ L ⊔ pCoreOf 2 (L ⊔ T))]
   have hxTL : x ∈ Subgroup.normalizer ((T ⊓ L : Subgroup G) : Set G) := by
     rw [← hTLeq]
-    exact mem_normalizer_inf hxT (Subgroup.le_normalizer hxL)
+    exact LocalAnalysis.WeakClosure81.seven_twelve_root_mem_normalizer_inf hxT (Subgroup.le_normalizer hxL)
   have hσZ : SecA.conjV (fsuV T I) x hxV ∈
       SecA.stabW ((Subgroup.centralizer (L : Set G)).subgroupOf (fsuV T I)) := by
     rw [← SecA.inf_centralizer_subgroupOf, SecA.conjV_mem_stabW_iff inf_le_left hxV]
-    exact mem_normalizer_inf hxV (SecA.mem_normalizer_centralizer (Subgroup.le_normalizer hxL))
+    exact LocalAnalysis.WeakClosure81.seven_twelve_root_mem_normalizer_inf hxV (mem_normalizer_centralizer_of_mem_normalizer (Subgroup.le_normalizer hxL))
   have hσH : ∀ g ∈ autOn L (fsuV T I),
       SecA.conjV (fsuV T I) x hxV * g * (SecA.conjV (fsuV T I) x hxV)⁻¹ ∈ autOn L (fsuV T I) :=
-    fun g hg => (Subgroup.mem_normalizer_iff.mp (autOn_le_normalizer_autOn
+    fun g hg => (Subgroup.mem_normalizer_iff.mp (L1296.autOn_le_normalizer
       (Subgroup.le_normalizer : L ≤ _) (SecA.conjV_mem_autOn hxL hxV)) g).mp hg
   have hσP : ∀ g ∈ autOn (T ⊓ L) (fsuV T I),
       (SecA.conjV (fsuV T I) x hxV)⁻¹ * g * SecA.conjV (fsuV T I) x hxV ∈
         autOn (T ⊓ L) (fsuV T I) := by
-    have hmem := autOn_le_normalizer_autOn
+    have hmem := L1296.autOn_le_normalizer
       (le_rfl : Subgroup.normalizer ((T ⊓ L : Subgroup G) : Set G) ≤ _)
       (SecA.conjV_mem_autOn hxTL hxV)
     intro g hg
@@ -57,7 +60,7 @@ theorem normalizer_le_normalizer_Y (L V₁ : Subgroup G) :
         sectionCentralizer (KOf L V₁ V₁) (pCoreOf 2 (KOf L V₁ V₁)) : Subgroup G) : Set G) := by
   intro g hg
   have hK := normalizer_le_normalizer_kOf L V₁ V₁ hg
-  refine mem_normalizer_inf ?_ (mem_normalizer_sectionCentralizer hK
+  refine LocalAnalysis.WeakClosure81.seven_twelve_root_mem_normalizer_inf ?_ (mem_normalizer_sectionCentralizer hK
     (CFSG.LieType.BorelTits.normalizer_le_normalizer_pCoreOf 2 _ hK))
   exact (Subgroup.normal_subgroupOf_iff_le_normalizer
     (Subgroup.centralizer_le_normalizer _)).mp inferInstance hg
@@ -71,7 +74,7 @@ theorem mem_sectionCentralizer_lOf {L V₁ : Subgroup G} {g : G}
   have hle : LOf L V₁ ⊓ pCoreOf 2 (KOf L V₁ V₁) ≤ pCoreOf 2 (LOf L V₁) :=
     CFSG.LieType.BorelTits.le_pCoreOf 2 inf_le_left
       ((Subgroup.normal_subgroupOf_iff_le_normalizer inf_le_left).mpr fun l hl =>
-        mem_normalizer_inf (Subgroup.le_normalizer hl)
+        LocalAnalysis.WeakClosure81.seven_twelve_root_mem_normalizer_inf (Subgroup.le_normalizer hl)
           (CFSG.LieType.BorelTits.le_normalizer_pCoreOf 2 _ (hL₁K hl)))
       ((CFSG.LieType.BorelTits.pCoreOf_isPGroup 2 _).to_le inf_le_right)
   refine ⟨hgL, CFSG.LieType.BorelTits.normalizer_le_normalizer_pCoreOf 2 _ hgL,
@@ -86,7 +89,7 @@ theorem stmt11_5_6_five (hTI : PointsTIFact) (h1102 : Stmt11_0_2) (h1110 : Stmt1
   have h3 := ((h1141 G T L I n V₁ X h hV₁ hX).2.2 _
     (kOf_cComp_centralizer hTI h1102 h1110 h1112 h1141 h1143 h hV₁) (le_conjClosure _ _)).2
   refine (Subgroup.commutator_mono ?_ le_rfl).trans h3
-  have hOT : pCoreOf 2 (L ⊔ T) ≤ T := pCoreOf_two_le_of_isSylowTwoOf
+  have hOT : pCoreOf 2 (L ⊔ T) ≤ T := F53Push.pCoreOf_le_of_sylow
     (isSylowTwoOf_of_quasithinIsSylowTwo h.fsu.sylow le_sup_right)
   exact le_ROf hOT (CFSG.LieType.BorelTits.pCoreOf_isPGroup 2 _)
     ((((perfectCore_le _).trans inf_le_left).trans le_sup_left).trans
@@ -131,7 +134,7 @@ theorem stmt11_5_6_one (hCart : CartanFact) (hF : SecA.NatFacts) (h1102 : Stmt11
     rw [hXC, Subgroup.mem_bot] at hy1
     rw [hy1, orderOf_one] at hyord
     exact hp.one_lt.ne hyord
-  have hF3 := isElemAbelian_sup_zpowers hEab (by rw [← hyord]; exact pow_orderOf_eq_one y) hyE
+  have hF3 := LocalAnalysis.GLTheoremB.MovingAround.Lemma1210.join_zpowers_isElemAbelian_gen hEab (by rw [← hyord]; exact pow_orderOf_eq_one y) hyE
   have hcard := card_sup_zpowers_of_not_mem hyord hyE hyE'
   rw [hEcard, ← pow_succ] at hcard
   have hle : E ⊔ Subgroup.zpowers y ≤ Subgroup.normalizer (V₁ : Set G) :=

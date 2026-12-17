@@ -9,6 +9,10 @@ import CFSG.LocalAnalysis.QuasithinUnique.RankOneRecognitionDatum
 import CFSG.GH74.Uniqueness.SU.SU1Basic
 import CFSG.RankThree.PartTwo.Sec21.HeringFFLE27
 import CFSG.RankThree.PartTwo.Sec8.Hering611SA9Tr
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.LocalAnalysis.SectionRank.SQT_2
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -68,14 +72,14 @@ theorem eq_one_of_mem_centralizer_of_elemAbelian_card {K E : Subgroup Y}
     intro a ha b hb
     obtain ⟨k, rfl⟩ := mem_zpowers_iff.mp hb
     exact (Commute.zpow_right (show Commute a c from Subgroup.mem_centralizer_iff.mp hc a (hEK ha)) k).eq
-  have hel := CFSG.GH74.Uniqueness.SU.SU1.IsElemAbelian.sup hE
-    (CFSG.GH74.Uniqueness.SU.SU1.isElemAbelian_zpowers hc3) hcomm
-  obtain ⟨k, hk⟩ := CFSG.GH74.Uniqueness.SU.SU1.IsElemAbelian.exists_card Nat.prime_three hel
+  have hel := IsElemAbelian.sup_of_commute hE
+    (Quasithin.isElemAbelian_zpowers_of_pow_eq_one hc3) hcomm
+  obtain ⟨k, hk⟩ := KFactProofs.Campbell.sqtkRank_card_pow Nat.prime_three hel
   have hlt : E < E ⊔ zpowers c := by
     refine lt_of_le_of_ne le_sup_left fun h => hcE ?_
     rw [h]
-    exact mem_sup_right (mem_zpowers c)
-  have hcard := CFSG.GH74.Uniqueness.SU.SU1.card_lt_of_lt hlt
+    exact Subgroup.mem_sup_right (mem_zpowers c)
+  have hcard := SignalizerFunctor.Helpers.subgroup_card_strict_mono hlt
   rw [hEc, hk] at hcard
   have hk4 : 4 ≤ k := by
     have := (Nat.pow_lt_pow_iff_right (by norm_num : 1 < 3)).mp hcard
@@ -120,7 +124,7 @@ theorem ThreeFourSolvThreeLeAt.of_inner_of_elemAbelian {X : Type*} [Group X]
   intro Y _ _ K Y₀ E' R I₀ _ _ σ hK hKX hZ hrk _ _ _ _ _ _ _ _ _ _ _ hb _ _ _
   have := hK
   obtain ⟨e⟩ := hKX
-  have hKC := CFSG.QuasithinUnique.RankOneRecog.inf_centralizer_eq_bot_of_center_eq_bot hZ
+  have hKC := inf_centralizer_eq_bot_of_center_eq_bot hZ
   obtain ⟨E, hEel, hEc⟩ := hE
   set E₁ : Subgroup Y := (E.map e.symm.toMonoidHom).map K.subtype with hE₁
   have hE₁K : E₁ ≤ K := Subgroup.map_subtype_le _

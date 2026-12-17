@@ -7,6 +7,11 @@ import CFSG.Quasithin.EmptyFaithful.E22SUFrame
 import CFSG.LocalAnalysis.ComponentInitial.SteinbergBUProjectivePlaneLinearField
 import CFSG.LinearAlgebra.LinearGroups.ProjectiveSimple
 import CFSG.RankThree.PartTwo.Sec4.Item47Bridges
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
+import CFSG.RankThree.PartTwo.KFacts.K71IdentSU3
+import CFSG.Shared.Mathlib.Algebra.Group.End
 
 public section
 
@@ -199,15 +204,6 @@ theorem sum_ne_zero_of_signs (h3 : (3 : K) ≠ 0) {d : Fin 3 → K} (hd : ∀ i,
   linear_combination (-(1 - 2 * d 1 * d 2)) * h0 + (-(1 - 2 * d 0 * d 2)) * h1 +
     (-(1 - 2 * d 0 * d 1)) * h2 + (d 0 + d 1 + d 2 - 2 * d 0 * d 1 * d 2) * hs
 
-theorem commute_of_isDiag {A B : GL (Fin 3) K} (hA : (A : Matrix (Fin 3) (Fin 3) K).IsDiag)
-    (hB : (B : Matrix (Fin 3) (Fin 3) K).IsDiag) : A * B = B * A := by
-  apply Units.ext
-  rw [Units.val_mul, Units.val_mul, ← hA.diagonal_diag, ← hB.diagonal_diag,
-    Matrix.diagonal_mul_diagonal, Matrix.diagonal_mul_diagonal]
-  congr 1
-  funext i
-  exact mul_comm _ _
-
 theorem l3MinusFor_projectiveSL [Finite K] {p : ℕ} [Fact p.Prime] [CharP K p] (hp2 : p ≠ 2)
     (hK3 : (3 : K) ≠ 0) : L3MinusFor (projectiveSL 3 K) := by
   classical
@@ -218,9 +214,9 @@ theorem l3MinusFor_projectiveSL [Finite K] {p : ℕ} [Fact p.Prime] [CharP K p] 
     rw [CharP.cast_eq_zero_iff K p] at h'
     exact hp2 ((Nat.prime_dvd_prime_iff_eq Fact.out Nat.prime_two).mp h')
   have hZ := center_projectiveSL_three_eq_bot' (K := K)
-  have hinj := conj_injective' hZ
+  have hinj := conj_injective_of_center_bot hZ
   set A := T.comap (MulAut.conj : projectiveSL 3 K →* MulAut (projectiveSL 3 K)) with hAdef
-  have hAe : IsElemAbelian 2 A := Item211LieProof.isElemAbelian_comap_of_injective hinj hTe
+  have hAe : IsElemAbelian 2 A := AGLEmbedding.isElemAbelian_comap_of_injective hinj hTe
   have hA4 : 4 ≤ Nat.card A := by
     rw [hAdef, Item211LieProof.card_comap_conj hZ hTinn, hT4]
   obtain ⟨g, hg⟩ := CFSG.Quasithin.E22S.exists_frame hp2 hAe
@@ -228,7 +224,7 @@ theorem l3MinusFor_projectiveSL [Finite K] {p : ℕ} [Fact p.Prime] [CharP K p] 
     intro a ha
     apply hinj
     have h1 := Subgroup.mem_centralizer_iff.mp hbT _ ha
-    rw [← mul_conj_mul_inv', ← h1, mul_inv_cancel_right]
+    rw [← Fischer.mul_conj_mul_inv, ← h1, mul_inv_cancel_right]
   obtain ⟨M, σ, ε, hε, hbMσ⟩ := (automorphism_generation (K := K) (n := 3) le_rfl).2 b
   have hε0 : ε = 0 := by
     by_contra hne
@@ -423,7 +419,7 @@ theorem l3MinusFor_projectiveSL [Finite K] {p : ℕ} [Fact p.Prime] [CharP K p] 
         funext i
         exact hσe i
       have hNE : N * σG Eg = σG Eg * N := by
-        apply commute_of_isDiag hNdiag
+        apply gl_diag_comm hNdiag
         rw [hσGval, hEmat, Matrix.diagonal_map (map_zero σ)]
         exact Matrix.isDiag_diagonal _
       have hY' : Matrix.SpecialLinearGroup.toGL Y = Gg⁻¹ * Eg * Gg := by
@@ -445,7 +441,7 @@ theorem l3MinusFor_projectiveSL [Finite K] {p : ℕ} [Fact p.Prime] [CharP K p] 
       apply Units.ext
       simp [hc3]
   rw [Subgroup.mem_centralizer_singleton_iff]
-  have h1 := mul_conj_mul_inv' b (proj 3 K Y)
+  have h1 := Fischer.mul_conj_mul_inv b (proj 3 K Y)
   rw [hbY] at h1
   calc MulAut.conj (proj 3 K Y) * b = b * MulAut.conj (proj 3 K Y) * b⁻¹ * b := by rw [h1]
     _ = b * MulAut.conj (proj 3 K Y) := by group
@@ -458,28 +454,6 @@ open CFSG.ClassicalGroups.UnitaryFlag KFacts
 open CFSG.LocalAnalysis.ComponentInitial.UnitaryHigher (glAut coe_glAut)
 
 variable {p f : ℕ} {K : Type} [Field K] (h : UnitaryFieldData p f K)
-
-theorem center_unitaryPSU_three_eq_bot (hq : 2 < p ^ f) :
-    Subgroup.center (unitaryPSU h 3) = ⊥ := by
-  have := h.finite
-  have : Fact p.Prime := ⟨h.prime⟩
-  have hK : Nat.card K = (p ^ f) ^ 2 := by rw [h.card, ← pow_mul, mul_comm]
-  have hnq : (3, p ^ f) ≠ (3, 2) := fun h' => by
-    have := (Prod.mk.inj h').2
-    omega
-  set E := unitaryPSUEquiv h (n := 3) (by norm_num) with hE
-  have : IsSimpleGroup (unitaryPSU h 3) := by
-    have := CFSG.ClassicalGroups.Unitary.isSimpleGroup_statedProj_statedSU K p f hK 3 le_rfl hnq
-    exact E.isSimpleGroup
-  have : Group.IsPerfect (unitaryPSU h 3) := by
-    have := CFSG.ClassicalGroups.Unitary.isPerfect_statedSU (K := K) hK le_rfl hnq
-    exact Group.IsPerfect.ofSurjective (f := unitaryProj h 3) (unitaryProj_surjective h 3)
-  rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal (Subgroup.center (unitaryPSU h 3)) with h1 | h1
-  · exact h1
-  · exfalso
-    have h2 := (commutator_eq_bot_iff_center_eq_top (unitaryPSU h 3)).2 h1
-    rw [Group.IsPerfect.commutator_eq_top] at h2
-    exact top_ne_bot h2
 
 theorem unitaryProj_eq_iff {g g' : unitarySU p f K 3} :
     unitaryProj h 3 g = unitaryProj h 3 g' ↔
@@ -501,11 +475,11 @@ theorem l3MinusFor_unitaryPSU (hp2 : p ≠ 2) (hK3 : (3 : K) ≠ 0) (hq : 2 < p 
   classical
   intro T hTinn hTe hT4 b hb3 hbT W hW2 hWT
   have := h.finite
-  have hK2 := CFSG.Quasithin.E22S.two_ne_zero_of_unitaryFieldData h hp2
-  have hZ := center_unitaryPSU_three_eq_bot h hq
-  have hinj := conj_injective' hZ
+  have hK2 := ComponentClassification.Burgoyne.B.utwo_ne_zero h hp2
+  have hZ := KFacts.center_unitaryPSU_three_eq_bot h hq
+  have hinj := conj_injective_of_center_bot hZ
   set A := T.comap (MulAut.conj : unitaryPSU h 3 →* MulAut (unitaryPSU h 3)) with hAdef
-  have hAe : IsElemAbelian 2 A := Item211LieProof.isElemAbelian_comap_of_injective hinj hTe
+  have hAe : IsElemAbelian 2 A := AGLEmbedding.isElemAbelian_comap_of_injective hinj hTe
   have hA4 : 4 ≤ Nat.card A := by
     rw [hAdef, Item211LieProof.card_comap_conj hZ hTinn, hT4]
   set Eq := unitaryPSUEquiv h (n := 3) (by norm_num) with hEq
@@ -540,7 +514,7 @@ theorem l3MinusFor_unitaryPSU (hp2 : p ≠ 2) (hK3 : (3 : K) ≠ 0) (hq : 2 < p 
     intro a ha
     apply hinj
     have h1 := Subgroup.mem_centralizer_iff.mp hbT _ ha
-    rw [← mul_conj_mul_inv', ← h1, mul_inv_cancel_right]
+    rw [← Fischer.mul_conj_mul_inv, ← h1, mul_inv_cancel_right]
   obtain ⟨A₀, σ, hbAσ⟩ := exists_psuConj_mul_psuField hq b
   have hσ3 : ∀ c, σ (σ (σ c)) = c := by
     obtain ⟨N₃, hN₃⟩ : ∃ N₃ : unitaryIsom3 h, b ^ 3 = psuConj h N₃ * psuField h (σ * σ * σ) :=
@@ -705,7 +679,7 @@ theorem l3MinusFor_unitaryPSU (hp2 : p ≠ 2) (hK3 : (3 : K) ≠ 0) (hq : 2 < p 
       funext i
       exact hσe i
     have hNE : N * σG Eg = σG Eg * N := by
-      apply commute_of_isDiag hNdiag
+      apply gl_diag_comm hNdiag
       rw [hσGval, hEmat, Matrix.diagonal_map (map_zero σ)]
       exact Matrix.isDiag_diagonal _
     have hY' : (Y : GL (Fin 3) K) = g⁻¹ * Eg * g := by rw [hEg]; group
@@ -724,7 +698,7 @@ theorem l3MinusFor_unitaryPSU (hp2 : p ≠ 2) (hK3 : (3 : K) ≠ 0) (hq : 2 < p 
           (CFSG.ClassicalGroups.UnitaryFlag.commute_scalar (Units.mk0 c hc0) g⁻¹).eq, ← hsc]
         group
   rw [Subgroup.mem_centralizer_singleton_iff]
-  have h1 := mul_conj_mul_inv' b (unitaryProj h 3 Y)
+  have h1 := Fischer.mul_conj_mul_inv b (unitaryProj h 3 Y)
   rw [hbY] at h1
   calc MulAut.conj (unitaryProj h 3 Y) * b = b * MulAut.conj (unitaryProj h 3 Y) * b⁻¹ * b := by
         rw [h1]

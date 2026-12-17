@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.StandardType.ClassicalPosition.GeoAdj
 public import CFSG.LieType.Universal.Unitary.Comparison
 public import CFSG.LieType.BorelTits.CompleteFlag
+import CFSG.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
 
 public section
 
@@ -10,52 +11,7 @@ namespace CFSG.StandardType.ClassicalPosition
 
 open CFSG.Assembly CFSG.LieType.Universal
 
-private lemma dpcPSU_antidiag_map {F : Type} [Field F] (σ : F →+* F) (n : ℕ) :
-    (Unitary.antidiag n : Matrix (Fin n) (Fin n) F).map σ = Unitary.antidiag n := by
-  ext i j
-  simp only [Unitary.antidiag, Matrix.map_apply, Matrix.of_apply]
-  split_ifs with h
-  · exact map_one σ
-  · exact map_zero σ
-
-private lemma dpcPSU_transpose_antidiag {F : Type} [Field F] (n : ℕ) :
-    Matrix.transpose (Unitary.antidiag n : Matrix (Fin n) (Fin n) F) = Unitary.antidiag n := by
-  ext i j
-  simp only [Matrix.transpose_apply, Unitary.antidiag, Matrix.of_apply]
-  by_cases h : i = Fin.rev j
-  · have h' : j = Fin.rev i := by rw [h, Fin.rev_rev]
-    rw [ite_eq_left h, ite_eq_left h']
-  · have h' : j ≠ Fin.rev i := fun hh => h (by rw [hh, Fin.rev_rev])
-    rw [ite_eq_right h, ite_eq_right h']
-
-private lemma dpcPSU_adjoin_comm {ι F : Type} [Fintype ι] [DecidableEq ι] [Field F]
-    {S : Set (GL ι F)} (hS : ∀ s ∈ S, ∀ s' ∈ S, Commute s s') :
-    ∀ a ∈ Algebra.adjoin F (Units.val '' S), ∀ b ∈ Algebra.adjoin F (Units.val '' S),
-      Commute a b := by
-  intro a ha b hb
-  refine Algebra.commute_of_mem_adjoin_of_forall_mem_commute hb ?_
-  rintro x ⟨s, hs, rfl⟩
-  refine (Algebra.commute_of_mem_adjoin_of_forall_mem_commute ha ?_).symm
-  rintro y ⟨s', hs', rfl⟩
-  exact (hS s hs s' hs').units_val
-
-private lemma dpcPSU_block_scalar {ι F : Type} [Fintype ι] [DecidableEq ι] [Field F]
-    {A : Subalgebra F (Matrix ι ι F)} {e : Matrix ι ι F}
-    (he : IsPrimIdemIn A e) (hdeg : blockDegree A e = 1) {a : Matrix ι ι F}
-    (ha : a ∈ A) : ∃ c : F, a * e = c • e := by
-  let M : Submodule F (Matrix ι ι F) :=
-    (Subalgebra.toSubmodule A).map (LinearMap.mulRight F e)
-  have hMdeg : Module.finrank F M = 1 := hdeg
-  have heM : e ∈ M := ⟨e, he.1, by rw [LinearMap.mulRight_apply, he.2.1.eq]⟩
-  have hene : (⟨e, heM⟩ : M) ≠ 0 := by
-    intro h
-    exact he.2.2.1 (by simpa using congrArg Subtype.val h)
-  have haM : a * e ∈ M := ⟨a, ha, by rw [LinearMap.mulRight_apply]⟩
-  obtain ⟨c, hc⟩ := (finrank_eq_one_iff_of_ne_zero' (⟨e, heM⟩ : M) hene).mp hMdeg
-    (⟨a * e, haM⟩ : M)
-  exact ⟨c, by simpa using congrArg Subtype.val hc.symm⟩
-
-private lemma dpcPSU_blockDegree_eq_one {F : Type} [Field F] {n : ℕ}
+public lemma dpcPSU_blockDegree_eq_one {F : Type} [Field F] {n : ℕ}
     {A : Subalgebra F (Matrix (Fin n) (Fin n) F)} {e : Matrix (Fin n) (Fin n) F}
     (he : IsPrimIdemIn A e) (hdeg : blockDegree A e < 2) : blockDegree A e = 1 := by
   let M : Submodule F (Matrix (Fin n) (Fin n) F) :=
@@ -70,24 +26,13 @@ private lemma dpcPSU_blockDegree_eq_one {F : Type} [Field F] {n : ℕ}
   change Module.finrank F M = 1
   omega
 
-private lemma dpcPSU_formAdj_idem {ι F : Type} [Fintype ι] [DecidableEq ι] [Field F]
-    (σ : F →+* F) {G : Matrix ι ι F} (hG : IsUnit G.det) {e : Matrix ι ι F}
-    (he : IsIdempotentElem e) : IsIdempotentElem (formAdj σ G e) := by
-  rw [isIdempotentElem_iff] at he ⊢
-  rw [← Geo.formAdj_mul σ hG, he]
-
-private lemma dpcPSU_formAdj_zero {ι F : Type} [Fintype ι] [DecidableEq ι] [Field F]
-    (σ : F →+* F) (G : Matrix ι ι F) : formAdj σ G 0 = 0 := by
-  unfold formAdj
-  rw [Matrix.map_zero σ (map_zero σ), Matrix.transpose_zero, Matrix.mul_zero, Matrix.zero_mul]
-
 private lemma dpcPSU_formAdj_ne_zero {ι F : Type} [Fintype ι] [DecidableEq ι] [Field F]
     (σ : F →+* F) (hσ : ∀ x, σ (σ x) = x) {G : Matrix ι ι F} (hG : IsUnit G.det)
     (hGh : Matrix.transpose (G.map σ) = G) {a : Matrix ι ι F} (ha : a ≠ 0) :
     formAdj σ G a ≠ 0 := by
   intro h0
   have : a = 0 := by
-    rw [← Geo.formAdj_formAdj σ hσ hG hGh a, h0, dpcPSU_formAdj_zero σ G]
+    rw [← Geo.formAdj_formAdj σ hσ hG hGh a, h0, Geo.gDP_formAdj_zero σ G]
   exact ha this
 
 private lemma dpcPSU_formAdj_of_mem {ι F : Type} [Fintype ι] [DecidableEq ι] [Field F]
@@ -111,7 +56,7 @@ private lemma dpcPSU_formAdj_char {ι F : Type} [Fintype ι] [DecidableEq ι] [F
     Geo.formAdj_mem_adjoin σ hG hSU he.1
   have hcomm : (s : Matrix ι ι F) * formAdj σ G e =
       formAdj σ G e * (s : Matrix ι ι F) :=
-    (dpcPSU_adjoin_comm hS (s : Matrix ι ι F) hsA (formAdj σ G e) heStar_mem).eq
+    (adjoin_comm hS (s : Matrix ι ι F) hsA (formAdj σ G e) heStar_mem).eq
   have hs_inv : formAdj σ G (s : Matrix ι ι F) = ((s⁻¹ : GL ι F) : Matrix ι ι F) :=
     dpcPSU_formAdj_of_mem σ hG hSU hs
   have h1 : σ c • formAdj σ G e =
@@ -199,7 +144,7 @@ theorem exists_dualPair_char_ne_PSU {F : Type} [Field F] [Finite F] [CharP F 2] 
     exact Unitary.det_antidiag_ne_zero n
   have hGh : Matrix.transpose (G.map σ) = G := by
     show Matrix.transpose ((Unitary.antidiag n).map σ) = Unitary.antidiag n
-    rw [dpcPSU_antidiag_map σ n, dpcPSU_transpose_antidiag n]
+    rw [bmSDU_anti_map σ n, bmDPU_anti_symm n]
   have hSU' : ∀ s ∈ S, Matrix.transpose ((s : Matrix (Fin n) (Fin n) F).map σ) * G *
       (s : Matrix (Fin n) (Fin n) F) = G := by
     intro s hs
@@ -211,7 +156,7 @@ theorem exists_dualPair_char_ne_PSU {F : Type} [Field F] [Finite F] [CharP F 2] 
   have heA : e ∈ A := he.1
   have heStarA : formAdj σ G e ∈ A := Geo.formAdj_mem_adjoin σ hG hSU' he.1
   have heStarne : formAdj σ G e ≠ 0 := dpcPSU_formAdj_ne_zero σ hσ hG hGh he.2.2.1
-  have heStaridem : IsIdempotentElem (formAdj σ G e) := dpcPSU_formAdj_idem σ hG he.2.1
+  have heStaridem : IsIdempotentElem (formAdj σ G e) := Geo.gDP_formAdj_idem σ hG he.2.1
   by_contra hcon
   push Not at hcon
   have hclaim : ∀ a ∈ A, ∃ χ : F,
@@ -221,7 +166,7 @@ theorem exists_dualPair_char_ne_PSU {F : Type} [Field F] [Finite F] [CharP F 2] 
       (p := fun x _ => ∃ χ : F, x * e = χ • e ∧ x * formAdj σ G e = χ • formAdj σ G e)
       ?_ ?_ ?_ ?_ ha
     · rintro x ⟨s, hs, rfl⟩
-      obtain ⟨c, hce⟩ := dpcPSU_block_scalar he hdeg1 (Algebra.subset_adjoin ⟨s, hs, rfl⟩)
+      obtain ⟨c, hce⟩ := Geo.gDP_block_scalar he hdeg1 (Algebra.subset_adjoin ⟨s, hs, rfl⟩)
       have hσc : σ c = c ^ (2 ^ f) := by
         simpa [σ, σe] using
           CFSG.LieType.BorelTits.unitaryInvolution_apply (K := F) (p := 2) (f := f) c
@@ -244,7 +189,7 @@ theorem exists_dualPair_char_ne_PSU {F : Type} [Field F] [Finite F] [CharP F 2] 
   obtain ⟨χe, hχe, hχe'⟩ := hclaim e heA
   obtain ⟨χs, hχs, hχs'⟩ := hclaim (formAdj σ G e) heStarA
   have hcomm : formAdj σ G e * e = e * formAdj σ G e :=
-    (dpcPSU_adjoin_comm hS (formAdj σ G e) heStarA e heA).eq
+    (adjoin_comm hS (formAdj σ G e) heStarA e heA).eq
   have hχe1 : χe = 1 := by
     have h : χe • e = 1 • e := by rw [← hχe, he.2.1.eq, one_smul]
     exact smul_left_injective F he.2.2.1 (by simpa using h)
@@ -284,7 +229,7 @@ theorem dvd_two_pow_sub_one_of_dualPair_PSU {F : Type} [Field F] [Finite F] [Cha
     exact Unitary.det_antidiag_ne_zero n
   have hGh : Matrix.transpose (G.map σ) = G := by
     show Matrix.transpose ((Unitary.antidiag n).map σ) = Unitary.antidiag n
-    rw [dpcPSU_antidiag_map σ n, dpcPSU_transpose_antidiag n]
+    rw [bmSDU_anti_map σ n, bmDPU_anti_symm n]
   have hSU' : ∀ s ∈ S, Matrix.transpose ((s : Matrix (Fin n) (Fin n) F).map σ) * G *
       (s : Matrix (Fin n) (Fin n) F) = G := by
     intro s hs

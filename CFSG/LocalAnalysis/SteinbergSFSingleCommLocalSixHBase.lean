@@ -32,12 +32,6 @@ theorem sixH_s_lift_one : ((φ.symm 1 : L) : G) = 1 := by
   rw [map_one, Subgroup.coe_one]
 
 omit [CharP K 2] in
-theorem sixH_s_exists_lift {S : Subgroup (antiSp K)} {g : G} (hg : g ∈ pull φ S) :
-    ∃ V ∈ S, g = ((φ.symm V : L) : G) := by
-  obtain ⟨h, hS⟩ := mem_pull.mp hg
-  exact ⟨φ ⟨g, h⟩, hS, by rw [MulEquiv.symm_apply_apply]⟩
-
-omit [CharP K 2] in
 theorem sixH_s_w_conj (k : Axis) (V : antiSp K) :
     w φ k * ((φ.symm V : L) : G) * (w φ k)⁻¹ =
       ((φ.symm (FullCenterWeyl.weylElt K k * V * (FullCenterWeyl.weylElt K k)⁻¹) : L) : G) := by
@@ -69,31 +63,6 @@ theorem sixH_s2_w2_comm_u2 (c : K) :
   fin_cases p <;> fin_cases q <;>
     simp [uMat, FullCenterWeyl.weylMat, Matrix.mul_apply, Fin.sum_univ_four]
 
-theorem sixH_s2_w2_conj_u1 (b : K) :
-    FullCenterWeyl.weylElt K Axis.two * uElt 0 b 0 0 * FullCenterWeyl.weylElt K Axis.two =
-      uElt b 0 0 0 := by
-  apply antiSp_ext
-  show FullCenterWeyl.weylMat K Axis.two * uMat 0 b 0 0 * FullCenterWeyl.weylMat K Axis.two =
-    uMat b 0 0 0
-  ext p q
-  fin_cases p <;> fin_cases q <;>
-    simp [uMat, FullCenterWeyl.weylMat, Matrix.mul_apply, Fin.sum_univ_four]
-
-theorem sixH_s2_w1_conj_u2 (c : K) :
-    FullCenterWeyl.weylElt K Axis.one * uElt 0 0 c 0 * FullCenterWeyl.weylElt K Axis.one =
-      uElt 0 0 0 c := by
-  apply antiSp_ext
-  show FullCenterWeyl.weylMat K Axis.one * uMat 0 0 c 0 * FullCenterWeyl.weylMat K Axis.one =
-    uMat 0 0 0 c
-  ext p q
-  fin_cases p <;> fin_cases q <;>
-    simp [uMat, FullCenterWeyl.weylMat, Matrix.mul_apply, Fin.sum_univ_four]
-
-theorem sixH_uElt_congr {a b c d A B C D : K} (h1 : a = A) (h2 : b = B) (h3 : c = C)
-    (h4 : d = D) : uElt a b c d = uElt A B C D := by
-  subst h1 h2 h3 h4
-  rfl
-
 theorem sixH_s1_inv_one (b c d : K) : (uElt 0 b c d)⁻¹ = uElt 0 b c d := by
   rw [uElt_inv, zero_mul, add_zero]
 
@@ -103,12 +72,12 @@ theorem sixH_s1_inv_two (a b c : K) : (uElt a b c 0)⁻¹ = uElt a b c 0 := by
 theorem sixH_s1_prod_one (b c d A B C : K) :
     uElt 0 b c d * uElt A B C 0 = uElt A (b + B) (c + C + b * A) d := by
   rw [uElt_mul]
-  apply sixH_uElt_congr <;> ring
+  apply EvenBN.Sp4.ProductModel.uElt_congr <;> ring
 
 theorem sixH_s1_prod_two (a b c B C D : K) :
     uElt a b c 0 * uElt 0 B C D = uElt a (b + B + a * D) (c + C + a * B) D := by
   rw [uElt_mul]
-  apply sixH_uElt_congr <;> ring
+  apply EvenBN.Sp4.ProductModel.uElt_congr <;> ring
 
 omit [CharP K 2] in
 theorem sixH_s1_assoc4 (V W : antiSp K) : V * W * V * W = (V * W) * (V * W) := by
@@ -148,8 +117,8 @@ theorem sixH_s1_pairing (k : Axis) {y x : G} (hy : y ∈ A φ k) (hyZ : y ∉ Z�
     y⁻¹ * x⁻¹ * y * x ∈ Z₀ φ ∧ y⁻¹ * x⁻¹ * y * x ∉ U φ Axis.one ∧
       y⁻¹ * x⁻¹ * y * x ∉ U φ Axis.two := by
   cases k
-  · obtain ⟨V, hV, rfl⟩ := sixH_s_exists_lift hy
-    obtain ⟨W, hW, rfl⟩ := sixH_s_exists_lift hx
+  · obtain ⟨V, hV, rfl⟩ := Setup.eq_symm_of_mem_pull hy
+    obtain ⟨W, hW, rfl⟩ := Setup.eq_symm_of_mem_pull hx
     obtain ⟨b, c, d, rfl⟩ := hV
     obtain ⟨a, B, C, rfl⟩ := hW
     have hd : d ≠ 0 := by
@@ -160,8 +129,8 @@ theorem sixH_s1_pairing (k : Axis) {y x : G} (hy : y ∈ A φ k) (hyZ : y ∉ Z�
       exact hxZ (sixH_s_memZ B C)
     rw [sixH_s_comm_lift, sixH_s1_formula_one]
     exact sixH_s1_final ha hd
-  · obtain ⟨V, hV, rfl⟩ := sixH_s_exists_lift hy
-    obtain ⟨W, hW, rfl⟩ := sixH_s_exists_lift hx
+  · obtain ⟨V, hV, rfl⟩ := Setup.eq_symm_of_mem_pull hy
+    obtain ⟨W, hW, rfl⟩ := Setup.eq_symm_of_mem_pull hx
     obtain ⟨a, b, c, rfl⟩ := hV
     obtain ⟨B, C, D, rfl⟩ := hW
     have ha : a ≠ 0 := by
@@ -178,7 +147,7 @@ theorem sixH_s2_weyl (i : Axis) :
       (∀ u ∈ U φ i.swap, u ≠ 1 →
         (w φ i)⁻¹ * u * w φ i ∈ A φ i ∧ (w φ i)⁻¹ * u * w φ i ∉ Z₀ φ) := by
   refine ⟨fun u hu => ?_, fun u hu hu1 => ?_⟩
-  · obtain ⟨V, hV, rfl⟩ := sixH_s_exists_lift hu
+  · obtain ⟨V, hV, rfl⟩ := Setup.eq_symm_of_mem_pull hu
     have hc : FullCenterWeyl.weylElt K i * V = V * FullCenterWeyl.weylElt K i := by
       cases i
       · obtain ⟨b, rfl⟩ := hV
@@ -188,7 +157,7 @@ theorem sixH_s2_weyl (i : Axis) :
     show ((φ.symm (FullCenterWeyl.weylElt K i) : L) : G) * ((φ.symm V : L) : G) =
       ((φ.symm V : L) : G) * ((φ.symm (FullCenterWeyl.weylElt K i) : L) : G)
     rw [← sixH_s_lift_mul, ← sixH_s_lift_mul, hc]
-  · obtain ⟨V, hV, rfl⟩ := sixH_s_exists_lift hu
+  · obtain ⟨V, hV, rfl⟩ := Setup.eq_symm_of_mem_pull hu
     rw [sixH_s_w_conj']
     cases i
     · obtain ⟨c, rfl⟩ := hV
@@ -196,7 +165,7 @@ theorem sixH_s2_weyl (i : Axis) :
       have hc0 : c ≠ 0 := by
         rintro rfl
         apply hu1
-        rw [uElt_zero_eq_one, sixH_s_lift_one]
+        rw [EvenBN.UnitaryFiveTwo.Gomi1P.uElt_zero_eq_one, sixH_s_lift_one]
       refine ⟨symm_mem_pull.mpr ⟨0, 0, c, rfl⟩, fun h => ?_⟩
       obtain ⟨b', c', hb⟩ := symm_mem_pull.mp h
       exact hc0 (uElt_inj hb).2.2.2
@@ -205,7 +174,7 @@ theorem sixH_s2_weyl (i : Axis) :
       have hb0 : b ≠ 0 := by
         rintro rfl
         apply hu1
-        rw [uElt_zero_eq_one, sixH_s_lift_one]
+        rw [EvenBN.UnitaryFiveTwo.Gomi1P.uElt_zero_eq_one, sixH_s_lift_one]
       refine ⟨symm_mem_pull.mpr ⟨b, 0, 0, rfl⟩, fun h => ?_⟩
       obtain ⟨b', c', hb⟩ := symm_mem_pull.mp h
       exact hb0 (uElt_inj hb).1
@@ -217,7 +186,7 @@ theorem sixH_s3_conj_one (a c : K) :
     uElt a 0 0 0 * uElt 0 0 0 c * (uElt a 0 0 0)⁻¹ = uElt 0 (a * c) (a ^ 2 * c) c := by
   have h2 : (2 : K) = 0 := CharTwo.two_eq_zero
   rw [sixH_s3_inv_a, uElt_mul, uElt_mul]
-  apply sixH_uElt_congr
+  apply EvenBN.Sp4.ProductModel.uElt_congr
   · linear_combination a * h2
   · ring
   · ring
@@ -227,7 +196,7 @@ theorem sixH_s3_conj_two (β c : K) :
     uElt 0 0 0 c * uElt β 0 0 0 * (uElt 0 0 0 c)⁻¹ = uElt β (β * c) 0 0 := by
   have h2 : (2 : K) = 0 := CharTwo.two_eq_zero
   rw [sixH_s1_inv_one, uElt_mul, uElt_mul]
-  apply sixH_uElt_congr
+  apply EvenBN.Sp4.ProductModel.uElt_congr
   · ring
   · ring
   · ring
@@ -237,7 +206,7 @@ theorem sixH_s3_split_c2 (c : K) :
     uElt 0 0 c 0 = uElt 1 0 0 0 * uElt 0 c 0 0 * uElt 1 c 0 0 := by
   have h2 : (2 : K) = 0 := CharTwo.two_eq_zero
   rw [uElt_mul, uElt_mul]
-  apply sixH_uElt_congr
+  apply EvenBN.Sp4.ProductModel.uElt_congr
   · linear_combination (-1 : K) * h2
   · linear_combination (-c) * h2
   · linear_combination (-c) * h2
@@ -246,12 +215,12 @@ theorem sixH_s3_split_c2 (c : K) :
 theorem sixH_s3_split_A2 (a b c : K) :
     uElt a b c 0 = uElt a 0 0 0 * uElt 0 b 0 0 * uElt 0 0 (c - a * b) 0 := by
   rw [uElt_mul, uElt_mul]
-  apply sixH_uElt_congr <;> ring
+  apply EvenBN.Sp4.ProductModel.uElt_congr <;> ring
 
 theorem sixH_s3_split_A1 (b c d : K) :
     uElt 0 b c d = uElt 0 b (b ^ 2) 1 * uElt 0 0 (c - b ^ 2) 0 * uElt 0 0 0 (d - 1) := by
   rw [uElt_mul, uElt_mul]
-  apply sixH_uElt_congr <;> ring
+  apply EvenBN.Sp4.ProductModel.uElt_congr <;> ring
 
 theorem sixH_s3_w1_conj (c : K) :
     w φ Axis.one * ((φ.symm (uElt 0 0 c 0) : L) : G) * (w φ Axis.one)⁻¹ =
@@ -304,7 +273,7 @@ theorem sixH_s3_of_one {X : Subgroup G} (hXA : X ≤ A φ Axis.two)
     rw [sixH_s3_split_c2 c, sixH_s_lift_mul, sixH_s_lift_mul]
     exact mul_mem (mul_mem (hT 1) (hU (sixH_s3_memU_one c))) h3
   intro g hg
-  obtain ⟨V, hVg, rfl⟩ := sixH_s_exists_lift hg
+  obtain ⟨V, hVg, rfl⟩ := Setup.eq_symm_of_mem_pull hg
   obtain ⟨a, b, c, rfl⟩ := hVg
   rw [sixH_s3_split_A2 a b c, sixH_s_lift_mul, sixH_s_lift_mul]
   exact mul_mem (mul_mem (hT a) (hU (sixH_s3_memU_one b))) (hV (c - a * b))
@@ -323,7 +292,7 @@ theorem sixH_s3_of_two {X : Subgroup G} (hXA : X ≤ A φ Axis.one)
     have h := hP _ (sixH_s3_memP_a a) _ (hT c)
     rwa [sixH_s3_conj_one_G] at h
   intro g hg
-  obtain ⟨V, hVg, rfl⟩ := sixH_s_exists_lift hg
+  obtain ⟨V, hVg, rfl⟩ := Setup.eq_symm_of_mem_pull hg
   obtain ⟨b, c, d, rfl⟩ := hVg
   have h1 : ((φ.symm (uElt 0 b (b ^ 2) 1) : L) : G) ∈ X := by
     have h := hF b 1

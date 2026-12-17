@@ -4,6 +4,8 @@ public import CFSG.Quasithin.Vol2.Ch11SecD556H
 public import CFSG.Quasithin.H13.U3S13227P
 public import CFSG.Quasithin.H13.U3S1348D
 public import CFSG.Quasithin.Vol2.Ch11SecD556A
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Cyclic.Subgroup
 
 public section
 
@@ -84,16 +86,16 @@ theorem le_pCoreOf_of_commutator_le [Finite G] {H P : Subgroup G} (hPH : P ≤ H
   set O := pCoreOf 2 H with hO
   have hKH : P ⊔ O ≤ H := sup_le hPH (pCoreOf_le 2 H)
   have hHK : H ≤ normalizer ((P ⊔ O : Subgroup G) : Set G) := by
-    refine A5.le_normalizer_of_forall_conj_mem fun x hx k hk => ?_
+    refine CFSG.le_normalizer_of_conj fun x hx k hk => ?_
     have hle : P ⊔ O ≤ (P ⊔ O).comap (MulAut.conj x).toMonoidHom := by
       refine sup_le (fun p hp => ?_) (fun o ho => ?_)
       · show x * p * x⁻¹ ∈ P ⊔ O
         have h1 : ⁅p, x⁆ ∈ O := h (commutator_mem_commutator hp hx)
         have e : x * p * x⁻¹ = ⁅p, x⁆⁻¹ * p := by rw [commutatorElement_def]; group
         rw [e]
-        exact mul_mem (mem_sup_right (inv_mem h1)) (mem_sup_left hp)
+        exact mul_mem (Subgroup.mem_sup_right (inv_mem h1)) (Subgroup.mem_sup_left hp)
       · show x * o * x⁻¹ ∈ P ⊔ O
-        exact mem_sup_right ((mem_normalizer_iff.mp (le_normalizer_pCoreOf 2 H hx) o).mp ho)
+        exact Subgroup.mem_sup_right ((mem_normalizer_iff.mp (le_normalizer_pCoreOf 2 H hx) o).mp ho)
     exact hle hk
   have hK2 : IsPGroup 2 ↥(P ⊔ O) := IsPGroup.to_sup_of_normal_right' hP2 (pCoreOf_isPGroup 2 H)
     (hPH.trans (le_normalizer_pCoreOf 2 H))

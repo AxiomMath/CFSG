@@ -47,7 +47,7 @@ theorem pow_eq_one_of_exponent (R : Sylow p X) {K : Subgroup X} [K.Normal]
     obtain ⟨j, -, hj⟩ := (Nat.dvd_prime_pow (Fact.out : p.Prime)).mp hdvd
     rw [hj, Nat.Prime.factorization_pow (Fact.out : p.Prime)]
     simp
-  obtain ⟨g, hg⟩ := exists_conj_mem_sylow_of_isPGroup R hxp
+  obtain ⟨g, hg⟩ := LieType.BorelTits.exists_conj_mem_sylow R hxp
   have h1 := hg x (Subgroup.mem_zpowers x)
   have h2 : g⁻¹ * x * g ∈ K := by simpa using ‹K.Normal›.conj_mem x hx g⁻¹
   have h3 := hexp _ ⟨h1, h2⟩

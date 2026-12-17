@@ -4,6 +4,10 @@ public import CFSG.LocalAnalysis.OddStandard.SwapPartner.UBasic
 public import CFSG.LocalAnalysis.OddStandard.SwapPartner.UThompson
 public import CFSG.LocalAnalysis.OddStandard.SwapPartner.UZ2
 public import CFSG.LocalAnalysis.OddStandard.SwapPartner.UD8C
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Lattice_2
 
 public section
 
@@ -62,7 +66,7 @@ theorem isPGroup_Qsub (_F : UFrame z ι ιd) {P : Subgroup (Perm (Fin 8))} (hP :
 
 theorem card_Tstar (F : UFrame z ι ιd) {P : Subgroup (Perm (Fin 8))} (_hP : IsPGroup 2 P)
     (hc : Nat.card P = 2 ^ 7) : Nat.card (Dsub z ιd ⊔ Qsub ι P : Subgroup G) = 2 ^ 10 := by
-  rw [card_sup_of_commute (comm_Dsub_Qsub F P) (Dsub_inf_Qsub F P),
+  rw [card_sup_of_comm (comm_Dsub_Qsub F P) (Dsub_inf_Qsub F P),
     card_Dsub F, card_Qsub F P, hc]
   norm_num
 
@@ -73,8 +77,8 @@ theorem normalizer_Tstar_le (F : UFrame z ι ιd) {P : Subgroup (Perm (Fin 8))}
       centralizer ({z * ι τ₀} : Set G) := by
   have hT : ∀ t ∈ (Dsub z ιd ⊔ Qsub ι P : Subgroup G),
       ∃ d ∈ Dsub z ιd, ∃ q ∈ Qsub ι P, t = d * q :=
-    fun t ht => (mem_sup_iff_of_commute (comm_Dsub_Qsub F P)).mp ht
-  have ha : z ∈ Dsub z ιd := by simpa only [Dsub] using D8Rel.z_mem z (gElt ιd)
+    fun t ht => (reduce_mem_sup_of_commute (comm_Dsub_Qsub F P)).mp ht
+  have ha : z ∈ Dsub z ιd := by simpa only [Dsub] using mem_closure_pair_left z (gElt ιd)
   have hb : gElt ιd ∈ Dsub z ιd := by simpa only [Dsub] using D8Rel.g_mem z (gElt ιd)
   have hab : ⁅z, gElt ιd⁆ = z * ι τ₀ := (F.d8).commutator_z_g
   have hx : z * ι τ₀ ≠ 1 := (F.d8).x_ne

@@ -5,6 +5,7 @@ public import Mathlib.SetTheory.Cardinal.Finite
 public import Mathlib.Algebra.Group.Subgroup.Pointwise
 import CFSG.FeitThompson.Local.PrimeCubeNonabelianCommutatorCentre
 import CFSG.FeitThompson.Definitions.ElementaryAbelianPRank
+import CFSG.Shared.Mathlib.SetTheory.Cardinal.Finite
 
 namespace CFSG.FeitThompson
 
@@ -34,7 +35,7 @@ theorem zpowers_eq_of_card_eq_prime [Finite Q] {H : Subgroup Q} (hp : p.Prime)
 
 theorem card_eq_prime_of_mulEquiv {H : Subgroup Q}
     (e : H ≃* (Fin 1 → Multiplicative (ZMod p))) : Nat.card H = p := by
-  rw [Nat.card_congr e.toEquiv, card_pi_multiplicative_zmod, pow_one]
+  rw [Nat.card_congr e.toEquiv, StandardType.FrameBs.card_zmodFrame, pow_one]
 
 theorem exists_generator_notMem_center [Finite Q] (hp : p.Prime)
     (hZcard : Nat.card (center Q) = p) {H : Subgroup Q} (hHcard : Nat.card H = p)

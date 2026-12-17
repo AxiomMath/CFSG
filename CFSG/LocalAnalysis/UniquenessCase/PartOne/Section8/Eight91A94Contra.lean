@@ -58,7 +58,6 @@ public import CFSG.CharacterTheory.Semidihedral.Principal.LargePrimeTorusSylowCe
 public import CFSG.CharacterTheory.Semidihedral.Principal.PrimeTorusBlockAlignment
 public import CFSG.CharacterTheory.Wreathed.FourPointInvolutionHexagon
 public import CFSG.CharacterTheory.Wreathed.OrderThirtyTwoWreathFusion
-public import CFSG.ClassicalGroups
 public import CFSG.ClassicalInvolution.Models.SymplecticPairs.ShortRoot
 public import CFSG.Combinatorics.AperiodicCentralInvolution
 public import CFSG.Combinatorics.AperiodicFiveOfSix
@@ -99,7 +98,6 @@ public import CFSG.LocalAnalysis.UniquenessCase.UC6S846d
 public import CFSG.LocalAnalysis.UniquenessCase.UC6S846e
 public import CFSG.LocalAnalysis.UniquenessCase.UCR638
 public import CFSG.Mathlib.LinearAlgebra.BilinForm.Determinant
-public import CFSG.Permutation.UnitaryThreeRecognition.Model
 public import CFSG.RankThree.CentralLiftSO.SplitTorusWeyl
 public import CFSG.RankThree.OddKernel.CentralCoverComponentModels
 public import CFSG.RankThree.OddKernel.CompleteRankComparison
@@ -116,6 +114,10 @@ public import CFSG.RankThree.PartOne.S11d.OutUnitary
 public import CFSG.RankThree.PartOne.S9.Sylow.ExclusionBasic
 public import CFSG.Sporadic.Schreier.J4SProfileNode
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.PSL2NormalizedRootSylowCount
+public import CFSG.ClassicalGroups.SpecialLinear.InvolutionTransvectionClass
+public import CFSG.ClassicalGroups.SpecialLinear.TransvectionConjugacy
+import CFSG.Shared.GroupTheory.IsCyclicOfPRankLeOne
+import CFSG.Shared.Open.LocalVocabulary
 
 public section
 
@@ -160,7 +162,7 @@ private theorem k891a94contra_inf_le_pCoreOf {G : Type} [Group G] [Finite G] {L 
   intro x hx
   obtain ⟨hxL, hxR⟩ := hx
   have hxT : ∀ l ∈ L, x * l * x⁻¹ * l⁻¹ ∈ pCoreOf 2 L :=
-    (CFSG.LocalAnalysis.UniquenessCase.PartTwo.mem_centOverO2_iff.mp hxR).2
+    (PartTwo.Inputs1719.UC410.mem_centOverO2_iff_uc410.mp hxR).2
   have hcent : (QuotientGroup.mk (⟨x, hxL⟩ : ↥L) : Bar2 L) ∈ Subgroup.center (Bar2 L) := by
     rw [Subgroup.mem_center_iff]
     intro q
@@ -186,14 +188,14 @@ private theorem k891a94contra_pCoreOf_le_inf {G : Type} [Group G] [Finite G] {L 
     pCoreOf 2 L ≤ L ⊓ CentOverO2 M L := by
   refine le_inf (CFSG.LieType.BorelTits.pCoreOf_le 2 L) ?_
   intro x hx
-  rw [CFSG.LocalAnalysis.UniquenessCase.PartTwo.mem_centOverO2_iff]
+  rw [PartTwo.Inputs1719.UC410.mem_centOverO2_iff_uc410]
   refine ⟨hLM (CFSG.LieType.BorelTits.pCoreOf_le 2 L hx), ?_⟩
   intro l hl
   have hxN : x ∈ Subgroup.normalizer (pCoreOf 2 L : Set G) :=
-    CFSG.LocalAnalysis.UniquenessCase.UC6S846.normalizer_le_normalizer_pCoreOf L
+    RankThree.PartTwo.Sec19.SimsTheoremC.normalizer_le_normalizer_pCoreOf L
       (Subgroup.le_normalizer (CFSG.LieType.BorelTits.pCoreOf_le 2 L hx))
   have hlN : l ∈ Subgroup.normalizer (pCoreOf 2 L : Set G) :=
-    CFSG.LocalAnalysis.UniquenessCase.UC6S846.normalizer_le_normalizer_pCoreOf L
+    RankThree.PartTwo.Sec19.SimsTheoremC.normalizer_le_normalizer_pCoreOf L
       (Subgroup.le_normalizer hl)
   have h1 : l * x⁻¹ * l⁻¹ ∈ pCoreOf 2 L :=
     (Subgroup.mem_normalizer_iff.1 hlN x⁻¹).1 ((pCoreOf 2 L).inv_mem hx)
@@ -203,7 +205,7 @@ private theorem k891a94contra_pCoreOf_le_inf {G : Type} [Group G] [Finite G] {L 
 
 private theorem k891a94contra_C_le_M {G : Type} [Group G] [Finite G] {L M : Subgroup G} :
     CentOverO2 M L ≤ M := fun _ hx =>
-  (CFSG.LocalAnalysis.UniquenessCase.PartTwo.mem_centOverO2_iff.mp hx).1
+  (PartTwo.Inputs1719.UC410.mem_centOverO2_iff_uc410.mp hx).1
 
 
 
@@ -231,7 +233,7 @@ private theorem k891a94contra_pRank_C_le_one {G : Type} [Group G] [Finite G]
     exact (CFSG.pCore_isPGroup (p := 2) (G := ↥L)).map (Subgroup.subtype L)
   have hMO : D.M ≤ Subgroup.normalizer (O : Set G) := by
     rw [hOdef]
-    exact hMN.trans (CFSG.LocalAnalysis.UniquenessCase.UC6S846.normalizer_le_normalizer_pCoreOf L)
+    exact hMN.trans (RankThree.PartTwo.Sec19.SimsTheoremC.normalizer_le_normalizer_pCoreOf L)
   obtain ⟨Q, hQL, hQel, hQcard⟩ := CFSG.SectionRank.exists_pRank (p := 3) (by norm_num) L
   have hQcard' : Nat.card Q = 3 ^ 2 := by rw [hQcard, hrank]
   obtain ⟨Ae, hAeC, hAeel, hAecard⟩ := CFSG.SectionRank.exists_pRank (p := 3) (by norm_num) C
@@ -243,7 +245,7 @@ private theorem k891a94contra_pRank_C_le_one {G : Type} [Group G] [Finite G]
     intro q hq a ha
     have haC : a ∈ CentOverO2 D.M L := by rw [← hCdef]; exact hAeC ha
     have h1 : a * q * a⁻¹ * q⁻¹ ∈ O := by
-      have := (CFSG.LocalAnalysis.UniquenessCase.PartTwo.mem_centOverO2_iff.mp haC).2 q (hQL hq)
+      have := (PartTwo.Inputs1719.UC410.mem_centOverO2_iff_uc410.mp haC).2 q (hQL hq)
       rwa [hOdef]
     have h2 : q * a * q⁻¹ * a⁻¹ = (a * q * a⁻¹ * q⁻¹)⁻¹ := by group
     rw [h2]
@@ -283,47 +285,6 @@ private theorem k891a94contra_pRank_C_le_one {G : Type} [Group G] [Finite G]
   omega
 
 
-private theorem k891a94contra_pRank_quotient_le_one {K : Type} [Group K] [Finite K] {p : ℕ}
-    (hp : p.Prime) (hp2 : p ≠ 2) (Z : Subgroup K) [Z.Normal]
-    (h1 : CFSG.Open.pRank p (⊤ : Subgroup K) ≤ 1) :
-    CFSG.Open.pRank p (⊤ : Subgroup (K ⧸ Z)) ≤ 1 := by
-  have : Fact p.Prime := ⟨hp⟩
-  obtain ⟨S⟩ : Nonempty (Sylow p K) := inferInstance
-  have hS1 : CFSG.Open.pRank p (S : Subgroup K) ≤ 1 := by
-    rw [(CFSG.SectionRank.pRank_sylow S).1]
-    exact h1
-  have hScyc : IsCyclic ↥(S : Subgroup K) := by
-    refine CFSG.isCyclic_of_pRank_le_one hp hp2 S.isPGroup ?_
-    rw [← CFSG.SectionRank.pRank_eq_pRank_top_subgroup (S : Subgroup K)]
-    exact hS1
-  have hTcyc : IsCyclic ↥((S : Subgroup K).map (QuotientGroup.mk' Z)) :=
-    isCyclic_of_surjective ((QuotientGroup.mk' Z).subgroupMap (S : Subgroup K))
-      ((QuotientGroup.mk' Z).subgroupMap_surjective (S : Subgroup K))
-  let T : Sylow p (K ⧸ Z) := S.mapSurjective (QuotientGroup.mk'_surjective Z)
-  have hT1 : CFSG.Open.pRank p (T : Subgroup (K ⧸ Z)) ≤ 1 := by
-    rw [CFSG.SectionRank.pRank_eq_pRank_top_subgroup (T : Subgroup (K ⧸ Z))]
-    exact CFSG.pRank_le_one_of_isCyclic hp hTcyc
-  rw [← (CFSG.SectionRank.pRank_sylow T).1]
-  exact hT1
-
-private theorem k891a94contra_normal_dichotomy {Q : Type} [Group Q]
-    (hQ : CFSG.Open.IsQuasisimple Q) {N : Subgroup Q} (hN : N.Normal) :
-    N = ⊤ ∨ N ≤ Subgroup.center Q := by
-  obtain ⟨hp, hs⟩ := hQ
-  have := hN
-  rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal
-    (N.map (QuotientGroup.mk' (Subgroup.center Q))) with h | h
-  · right
-    rwa [Subgroup.map_eq_bot_iff, QuotientGroup.ker_mk'] at h
-  · left
-    have hsup : N ⊔ Subgroup.center Q = ⊤ := by
-      have hc := Subgroup.comap_map_eq (QuotientGroup.mk' (Subgroup.center Q)) N
-      rw [h, Subgroup.comap_top, QuotientGroup.ker_mk'] at hc
-      exact hc.symm
-    have hcomm : commutator Q ≤ N :=
-      Subgroup.Normal.commutator_le_of_self_sup_commutative_eq_top hsup
-    exact eq_top_iff.mpr (hp ▸ hcomm)
-
 private theorem k891a94contra_normal_dichotomy_simple {Q : Type} [Group Q] [IsSimpleGroup Q]
     {N : Subgroup Q} (hN : N.Normal) : N = ⊤ ∨ N ≤ Subgroup.center Q := by
   have := hN
@@ -338,25 +299,6 @@ private theorem k891a94contra_dichotomy {Q : Type} [Group Q]
   · exact k891a94contra_normal_dichotomy h hN
   · have := h
     exact k891a94contra_normal_dichotomy_simple hN
-
-private theorem k891a94contra_conj_injective {X : Type} [Group X]
-    (hZ : Subgroup.center X = ⊥) :
-    Function.Injective (MulAut.conj : X →* MulAut X) := by
-  rw [← MonoidHom.ker_eq_bot_iff, eq_bot_iff]
-  intro x hx
-  rw [MonoidHom.mem_ker] at hx
-  have hxZ : x ∈ Subgroup.center X := by
-    rw [Subgroup.mem_center_iff]
-    intro y
-    have h1 : x * y * x⁻¹ = y := by
-      have h2 := congrArg (fun f : MulAut X => f y) hx
-      simpa [MulAut.conj_apply] using h2
-    have h3 : x * y = y * x := by
-      have h4 := congrArg (fun z => z * x) h1
-      simpa [mul_assoc] using h4
-    exact h3.symm
-  rw [hZ] at hxZ
-  exact hxZ
 
 
 private theorem k891a94contra_le_of_commutator_le {C : Type} [Group C] (U P : Subgroup C)
@@ -409,14 +351,14 @@ private theorem k891a94contra_step3
     | H l =>
       rw [MulAut.one_apply]
       have hx' : (x : G) ∈ CentOverO2 D.M L := by rw [← hCdef]; exact hx
-      have hc := (CFSG.LocalAnalysis.UniquenessCase.PartTwo.mem_centOverO2_iff.mp hx').2 l l.2
+      have hc := (PartTwo.Inputs1719.UC410.mem_centOverO2_iff_uc410.mp hx').2 l l.2
       exact (CFSG.LocalAnalysis.UniquenessCase.UC6S846.rhoL_fix_iff L
         (Subgroup.inclusion hsupN x) l).2 hc
   have hkerC : θ.ker ≤ C.subgroupOf (L ⊔ C) := by
     intro x hx
     show (x : G) ∈ C
     change (x : G) ∈ CentOverO2 D.M L
-    rw [CFSG.LocalAnalysis.UniquenessCase.PartTwo.mem_centOverO2_iff]
+    rw [PartTwo.Inputs1719.UC410.mem_centOverO2_iff_uc410]
     refine ⟨hsupM x.2, fun l hl => ?_⟩
     have hx1 : θ x = 1 := by simpa [MonoidHom.mem_ker] using hx
     have hfix : θ x (QuotientGroup.mk (⟨l, hl⟩ : ↥L)) = QuotientGroup.mk (⟨l, hl⟩ : ↥L) := by
@@ -467,7 +409,7 @@ private theorem k891a94contra_step3
     exact (pCoreOf 2 L).one_mem
   obtain ⟨U, hUmodel, hUcomm⟩ := hX1.2
   have hconj_inj : Function.Injective (MulAut.conj : Bar2 L →* MulAut (Bar2 L)) :=
-    k891a94contra_conj_injective hZ
+    conj_inj_of_center_bot hZ
   let P : Subgroup (Bar2 L) :=
     Subgroup.comap (MulAut.conj : Bar2 L →* MulAut (Bar2 L)) R.range
   have hP_map : P.map (MulAut.conj : Bar2 L →* MulAut (Bar2 L)) = R.range :=
@@ -575,14 +517,14 @@ private theorem k891a94contra_step3
     have hpsi_range : psi.range = ⊤ := MonoidHom.range_eq_top_of_surjective psi hpsi_surj
     have hKbar_rank_le : CFSG.Open.pRank 3 (⊤ : Subgroup Kbar) ≤ 1 := by
       have hq : CFSG.Open.pRank 3 (⊤ : Subgroup (↥(K ⊓ C) ⧸ psi.ker)) ≤ 1 :=
-        k891a94contra_pRank_quotient_le_one Nat.prime_three (by norm_num) psi.ker hdom_rank
+        r873cen_pRank_quotient_center_le_one Nat.prime_three (by norm_num) psi.ker hdom_rank
       have e : (↥(K ⊓ C) ⧸ psi.ker) ≃* Kbar :=
         (QuotientGroup.quotientKerEquivRange psi).trans
           ((MulEquiv.subgroupCongr hpsi_range).trans Subgroup.topEquiv)
       rw [← CFSG.SectionRank.pRank_top_eq_of_mulEquiv (by norm_num : 1 < 3) e]
       exact hq
     have hKbarZ_rank_le : CFSG.Open.pRank 3 (⊤ : Subgroup (Kbar ⧸ Subgroup.center Kbar)) ≤ 1 :=
-      k891a94contra_pRank_quotient_le_one Nat.prime_three (by norm_num) _ hKbar_rank_le
+      r873cen_pRank_quotient_center_le_one Nat.prime_three (by norm_num) _ hKbar_rank_le
     omega
   ·
     let psi2 : ↥K →* (Kbar ⧸ Subgroup.center Kbar) :=
@@ -608,7 +550,7 @@ private theorem k891a94contra_step3
       exact hKquot_rank
     have hquot_rank :
         CFSG.Open.pRank 3 (⊤ : Subgroup ((↥K ⧸ ((K ⊓ C).subgroupOf K)) ⧸ mq.ker)) ≤ 1 :=
-      k891a94contra_pRank_quotient_le_one Nat.prime_three (by norm_num) mq.ker hdom_rank'
+      r873cen_pRank_quotient_center_le_one Nat.prime_three (by norm_num) mq.ker hdom_rank'
     have h2 : CFSG.Open.pRank 3 (⊤ : Subgroup (Kbar ⧸ Subgroup.center Kbar)) ≤ 1 := by
       have hrange : mq.range = ⊤ := MonoidHom.range_eq_top_of_surjective mq hmq_surj
       have e : ((↥K ⧸ ((K ⊓ C).subgroupOf K)) ⧸ mq.ker) ≃* (Kbar ⧸ Subgroup.center Kbar) :=
@@ -783,14 +725,14 @@ private theorem k891a94contra_step4
     | H l =>
       rw [MulAut.one_apply]
       have hx' : (x : G) ∈ CentOverO2 D.M L := by rw [← hCdef]; exact hx
-      have hc := (CFSG.LocalAnalysis.UniquenessCase.PartTwo.mem_centOverO2_iff.mp hx').2 l l.2
+      have hc := (PartTwo.Inputs1719.UC410.mem_centOverO2_iff_uc410.mp hx').2 l l.2
       exact (CFSG.LocalAnalysis.UniquenessCase.UC6S846.rhoL_fix_iff L
         (Subgroup.inclusion hsupN x) l).2 hc
   have hkerC : θ.ker ≤ C.subgroupOf (L ⊔ C) := by
     intro x hx
     show (x : G) ∈ C
     change (x : G) ∈ CentOverO2 D.M L
-    rw [CFSG.LocalAnalysis.UniquenessCase.PartTwo.mem_centOverO2_iff]
+    rw [PartTwo.Inputs1719.UC410.mem_centOverO2_iff_uc410]
     refine ⟨hsupM x.2, fun l hl => ?_⟩
     have hx1 : θ x = 1 := by simpa [MonoidHom.mem_ker] using hx
     have hfix : θ x (QuotientGroup.mk (⟨l, hl⟩ : ↥L)) = QuotientGroup.mk (⟨l, hl⟩ : ↥L) := by
@@ -870,7 +812,7 @@ private theorem k891a94contra_step4
   have hR0_comm : R0.range = ⁅R0.range, R.range⁆ := by
     rw [hR0_range_eq, MonoidHom.range_eq_map, ← Subgroup.map_commutator, hKK0']
   have hconj_inj : Function.Injective (MulAut.conj : Bar2 L →* MulAut (Bar2 L)) :=
-    k891a94contra_conj_injective hZ
+    conj_inj_of_center_bot hZ
   let P0 : Subgroup (Bar2 L) :=
     Subgroup.comap (MulAut.conj : Bar2 L →* MulAut (Bar2 L)) R0.range
   let P1 : Subgroup (Bar2 L) :=

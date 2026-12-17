@@ -54,7 +54,6 @@ public import CFSG.Quasithin.EmptyFaithful.S146G4
 public import CFSG.Quasithin.EmptyFaithful.S146R2
 public import CFSG.Quasithin.EmptyFaithful.S146R3
 public import CFSG.Quasithin.EmptyFaithful.S146ThreeB
-public import CFSG.Quasithin.H13.J4Order
 public import CFSG.Quasithin.Vol2.Ch11SecA02Setup
 public import CFSG.Quasithin.Vol2.Ch11StatementsC
 public import CFSG.Quasithin.Vol2.Ch12Sec1Lem1He
@@ -66,6 +65,7 @@ public import CFSG.Quasithin.Vol2.KGFactC31J4OffRun
 public import CFSG.Quasithin.Vol2.KGFactC31Rad
 public import CFSG.Sporadic.Schreier.J4SNoCompCover
 public import Certificates.Kernel.J4Count.FixCE
+public import Certificates.Certificate7014
 
 public section
 

@@ -55,9 +55,9 @@ theorem isStraightUpTo_move (h : Hyp20 X) (hb : 2 ≤ critDist X) {α α' : Vtx 
     IsStraightUpTo X (g • geo X α α' 2) (geo X α' α 2) (m + 1) := by
   have hd : X.treeGraph.dist α α' = critDist X := hc.2.1
   have hν : IsMVtx X (g • geo X α α' 2) :=
-    (isMVtx_smul X g _).mpr (isMVtx_geo_two X h (by omega) hc)
+    (PU.isMVtx_smul X g _).mpr (isMVtx_geo_two X h (by omega) hc)
   have hdν : X.treeGraph.dist α (g • geo X α α' 2) = 2 := by
-    have := dist_smul X g α (geo X α α' 2)
+    have := PU.dist_smul X g α (geo X α α' 2)
     rwa [(mem_stab X).mp hg, dist_geo X (by omega)] at this
   obtain ⟨hc', hgeo, -⟩ := isCritical_move X hb hc hν hdν hνQ
   obtain ⟨k, hk⟩ := ms21_v X h
@@ -116,7 +116,7 @@ theorem geo_two_mem_nablaSet (hC : CentHyp (puAmalgam h.le))
     ((ltil_le_stab h α).trans (stab_le_normalizer_zm _ α))
     (((Subgroup.commutator_mono hle le_rfl).trans (commutator_bloc_le h hb hα)).trans
       le_sup_right)) ?_
-  exact le_normalizer_sup ((qv_le_stab_of_adj _ hβγ).trans (stab_le_normalizer_zm _ _))
+  exact A1a.le_normalizer_sup ((qv_le_stab_of_adj _ hβγ).trans (stab_le_normalizer_zm _ _))
     ((qv_le_stab_of_adj _ hβ.symm).trans (stab_le_normalizer_zm _ α))
 
 theorem not_vcirc_le_qv_of_isCritical (hb : 2 < critDist (puAmalgam h.le))
@@ -171,14 +171,14 @@ theorem not_vcirc_le_qv_of_isCritical (hb : 2 < critDist (puAmalgam h.le))
     rw [hsym, dist_geo_geo _ (by omega) (by omega)]
     omega
   have hlμQ : ZM (puAmalgam h.le) (l • μ) ≤ Qv _ (geo _ α' α 2) := by
-    refine zm_le_qv_of_dist_lt _ ((isMVtx_smul _ _ _).mpr hμ) ?_
+    refine zm_le_qv_of_dist_lt _ ((PU.isMVtx_smul _ _ _).mpr hμ) ?_
     have := dist_triangle _ (l • μ) (geo _ α α' 1) (geo _ α' α 2)
     have h1 := dist_eq_one_of_adj _ hlβ.symm
     omega
   have hlμV : ZM (puAmalgam h.le) (l • μ) ≤ Vv _ α := by
-    rw [← zv_of_isMVtx _ ((isMVtx_smul _ _ _).mpr hμ)]
+    rw [← zv_of_isMVtx _ ((PU.isMVtx_smul _ _ _).mpr hμ)]
     refine zv_le_vv h ?_
-    have h2 : (puAmalgam h.le).treeGraph.dist (l • α) (l • μ) = 2 := by rw [dist_smul, hμ2]
+    have h2 : (puAmalgam h.le).treeGraph.dist (l • α) (l • μ) = 2 := by rw [PU.dist_smul, hμ2]
     rw [(mem_stab _).mp (ltil_le_stab h _ hl)] at h2
     exact h2.le
   apply hμQ
@@ -231,9 +231,9 @@ theorem exists_isCritical_move (hC : CentHyp (puAmalgam h.le))
   have hd : (puAmalgam h.le).treeGraph.dist x x' = critDist (puAmalgam h.le) := hc.2.1
   obtain ⟨g, hg, hgQ⟩ := exists_smul_not_le_qv h hfull hC hb hV hc (hc1 x hc.1)
   have hν : IsMVtx (puAmalgam h.le) (g • geo _ x x' 2) :=
-    (isMVtx_smul _ g _).mpr (isMVtx_geo_two _ h.hyp20 h.critDist_pos hc)
+    (PU.isMVtx_smul _ g _).mpr (isMVtx_geo_two _ h.hyp20 h.critDist_pos hc)
   have hdν : (puAmalgam h.le).treeGraph.dist x (g • geo _ x x' 2) = 2 := by
-    have := dist_smul _ g x (geo _ x x' 2)
+    have := PU.dist_smul _ g x (geo _ x x' 2)
     rwa [(mem_stab _).mp hg, dist_geo _ (by omega)] at this
   obtain ⟨hc', hgeo, hgeo1⟩ := isCritical_move _ hb.le hc hν hdν hgQ
   refine ⟨g • geo _ x x' 2, geo _ x' x 2, g * t, hc',
@@ -297,10 +297,10 @@ theorem endNabla_of (h32 : S32) (h43 : S43) (h441 : S441) (h442 : S442) (hFFc : 
     rw [← zm_smul]
     exact hall g hg
   have hgδ : (puAmalgam h.le).treeGraph.dist α (g • δ) = 2 := by
-    have := dist_smul _ g α δ
+    have := PU.dist_smul _ g α δ
     rwa [(mem_stab _).mp hg, hδ2] at this
   obtain ⟨hc₀, hgeo, hgeo1⟩ :=
-    isCritical_move _ hb2.le hc ((isMVtx_smul _ g δ).mpr hδM) hgδ hgQ
+    isCritical_move _ hb2.le hc ((PU.isMVtx_smul _ g δ).mpr hδM) hgδ hgQ
   have htb : g • β = geo _ (g • δ) (geo _ α' α 2) 1 := by
     rw [hgeo1, ← hβδα, ← geo_smul, (mem_stab _).mp hg]
   have htc : g • α = geo _ (g • δ) (geo _ α' α 2) 2 := by

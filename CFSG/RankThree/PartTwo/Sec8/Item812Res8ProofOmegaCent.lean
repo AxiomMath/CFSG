@@ -2,6 +2,7 @@ module
 
 public import CFSG.RankThree.PartTwo.Sec8.Item812Res7ProofOmega
 import CFSG.RankThree.PartTwo.Sec8.Item812Res2ProofCenter
+import CFSG.Mathlib.FieldTheory.Finite.GaloisField
 
 public section
 
@@ -159,7 +160,7 @@ theorem pair89OmegaCent_of (h45 : Sec4.Item4_5) (hF : KF89OmegaFixInvNonSp) :
       have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
       obtain ⟨k, hk, hFc⟩ : ∃ k : ℕ, 1 ≤ k ∧ Nat.card (GaloisField 2 (3 * m')) = 2 ^ k := by
         rcases Nat.eq_zero_or_pos m' with rfl | h'
-        · exact ⟨1, le_rfl, by rw [mul_zero, Sec21.natCard_galoisField_two_zero, pow_one]⟩
+        · exact ⟨1, le_rfl, by rw [mul_zero, card_galoisField_two_zero, pow_one]⟩
         · exact ⟨3 * m', by omega, GaloisField.card 2 (3 * m') (by omega)⟩
       have : CharP (GaloisField 2 (3 * m')) 2 :=
         CFSG.LocalAnalysis.ComponentInitial.finite_field_prime_power_characteristic Nat.prime_two

@@ -50,16 +50,6 @@ theorem normalizer_le_normalizer_zOf (Q : Subgroup K) :
   rw [mem_normalizer_iff_conjSubgroup_eq] at hn ⊢
   rw [conjSubgroup_zOf, hn]
 
-theorem coe_smul_eq_conjSubgroup (g : K) (Q : Sylow 2 K) :
-    ((g • Q : Sylow 2 K) : Subgroup K) = conjSubgroup g (Q : Subgroup K) := by
-  ext x
-  rw [Sylow.coe_subgroup_smul, mem_conjSubgroup, Subgroup.mem_smul_pointwise_iff_exists]
-  constructor
-  · rintro ⟨s, hs, rfl⟩
-    simpa [MulAut.conj_apply, mul_assoc] using hs
-  · intro hx
-    exact ⟨g⁻¹ * x * g, hx, by simp [MulAut.conj_apply, mul_assoc]⟩
-
 end Zof
 
 section Quotient
@@ -94,7 +84,7 @@ theorem Sec3.exists_lift_involution_of_conj (hS : Sec3 T T₁) {ā : XQ}
     group
   have hcoe : ((g * y * g⁻¹ : ↥(T ⊔ T₁)) : G) = (g : G) * (y : G) * (g : G)⁻¹ := rfl
   refine ⟨((g * y * g⁻¹ : ↥(T ⊔ T₁)) : G), (g * y * g⁻¹).2, ?_, hπa⟩
-  have hyy : (y : G) * y = 1 := elemAbelian_mul_self hS.cfg.wc.1 hyT
+  have hyy : (y : G) * y = 1 := Sporadic.Co2Heavy.mul_self_of_isElemAbelian hS.cfg.wc.1 hyT
   rw [hcoe]
   calc (g : G) * y * (g : G)⁻¹ * ((g : G) * y * (g : G)⁻¹)
       = (g : G) * ((y : G) * y) * (g : G)⁻¹ := by group
@@ -131,10 +121,10 @@ theorem Sec3.exists_pair_torus_sz (hS : Sec3 T T₁)
   classical
   have hset := szSetting_of_equiv ha e
   have hK : CFSG.BenderSuzuki.IsBenderGroup XQ :=
-    CFSG.ComponentClassification.Asc76X.isBenderGroup_of_mulEquiv_sz ha e
+    Timmesfeld75.isBenderGroup_of_mulEquiv_sz ha e
   have hTs : StrongWC TQ := CFSG.CGT.T75M.strongWC_map hS
   have hT1 : TQ ≠ ⊥ := hS.map_ne_bot
-  obtain ⟨Q₀, hTQ⟩ := (isPGroup_two_of_isElemAbelian hTs.1).exists_le_sylow
+  obtain ⟨Q₀, hTQ⟩ := (Quasithin.G92.isPGroup_two_of_elem hTs.1).exists_le_sylow
   have hTeq : TQ = zOf (Q₀ : Subgroup XQ) :=
     CFSG.CGT.T75M.eq_center_of_strongWC hK hTs hT1 Q₀ hTQ
   obtain ⟨x₀, hx₀X, hx₀⟩ := hS.conj
@@ -159,7 +149,7 @@ theorem Sec3.exists_pair_torus_sz (hS : Sec3 T T₁)
   have hHodd : Odd (Nat.card (Subgroup.zpowers y)) := by
     rw [Nat.card_zpowers]; exact hyodd
   have hM2 : IsPGroup 2 ((cfgM T T₁).subgroupOf (T ⊔ T₁)) :=
-    (isPGroup_two_of_isElemAbelian hS.cfg.isElemAbelian_cfgM).comap_subtype
+    (Quasithin.G92.isPGroup_two_of_elem hS.cfg.isElemAbelian_cfgM).comap_subtype
   obtain ⟨K₀, hK₀card, hK₀H, hK₀1⟩ :=
     osg_exists_lift ((cfgM T T₁).subgroupOf (T ⊔ T₁)) hM2 (Subgroup.zpowers y) hHodd
   have hK₀gt : 1 < Nat.card K₀ := by
@@ -194,7 +184,7 @@ theorem Sec3.exists_pair_torus_sz (hS : Sec3 T T₁)
         (QuotientGroup.mk' ((cfgM T T₁).subgroupOf (T ⊔ T₁)) ⟨((k : ↥(T ⊔ T₁)) : G), hkX⟩)
         T₁Q = T₁Q := mem_normalizer_iff_conjSubgroup_eq.1 (hHT₁ hπk)
     rw [h2] at h1
-    obtain ⟨t, ht, m, hm, rfl⟩ := exists_eq_mul_cfgM_of_map_mem_right hzX h1
+    obtain ⟨t, ht, m, hm, rfl⟩ := Timmesfeld75.exists_eq_mul_cfgM_of_map_mem hzX h1
     exact ⟨t, ht, m, by rw [cfgM_symm]; exact hm, rfl⟩
   ·
     set kq : XQ := QuotientGroup.mk' ((cfgM T T₁).subgroupOf (T ⊔ T₁))
@@ -240,7 +230,7 @@ theorem Sec3.exists_pair_torus_sz (hS : Sec3 T T₁)
     have hinvconj : ∀ ā : XQ, ā * ā = 1 → ā ≠ 1 → ∃ gb : XQ, ā ∈ conjSubgroup gb TQ := by
       intro ā hā hā1
       obtain ⟨t, ht1⟩ := Subgroup.ne_bot_iff_exists_ne_one.1 hT1
-      have htt : (t : XQ) * t = 1 := elemAbelian_mul_self hS.isElemAbelian_map t.2
+      have htt : (t : XQ) * t = 1 := Sporadic.Co2Heavy.mul_self_of_isElemAbelian hS.isElemAbelian_map t.2
       have hto : orderOf (t : XQ) = 2 :=
         orderOf_eq_prime (by rw [pow_two]; exact htt) (fun h => ht1 (Subtype.ext h))
       have hāo : orderOf ā = 2 := orderOf_eq_prime (by rw [pow_two]; exact hā) hā1

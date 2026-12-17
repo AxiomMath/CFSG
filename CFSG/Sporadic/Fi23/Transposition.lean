@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Sporadic.Fi23.Simple
+import Certificates.Kernel.Fi23M.WGlue
 
 public section
 
@@ -49,13 +50,6 @@ theorem mat_d_mul_conjPt {k : ℕ} (hk : k < 31671) :
   rw [mat_mul, mat_d, conjPt_mat k (by rw [orb_size]; exact hk),
     toMatW_mulW matD_facts.1 matD_facts.2.1 (rowsWF_keys hk)]
 
-theorem canonW_idW : canonW 253 (idW 253) = true := by
-  have h := certificate_parts.1
-  unfold matrixChecks at h
-  simp only [Bool.and_eq_true, Bool.not_eq_true'] at h
-  obtain ⟨⟨⟨⟨⟨⟨⟨⟨⟨⟨-, -⟩, hI⟩, -⟩, -⟩, -⟩, -⟩, -⟩, -⟩, -⟩, -⟩ := h
-  exact hI
-
 theorem orderOf_of_product {k e : ℕ} [Fact e.Prime] (hk : k < 31671)
     (hpow : eqW 253 (powW 253 (mulW 253 matD orb.keys[k]!) e) (idW 253) = true)
     (hne : eqW 253 (mulW 253 matD orb.keys[k]!) (idW 253) = false)
@@ -68,7 +62,7 @@ theorem orderOf_of_product {k e : ℕ} [Fact e.Prime] (hk : k < 31671)
     rw [mat_pow, mat_one, mat_d_mul_conjPt hk, ← toMatW_powW hw, toMatW_eq_of_eqW hpow,
       toMatW_idW]
   · intro h
-    apply toMatW_ne_of_eqW hs hne hc canonW_idW
+    apply toMatW_ne_of_eqW hs hne hc CertificateChecks.KernelFi23M.canonW_idW'
     rw [← mat_d_mul_conjPt hk, h, mat_one, toMatW_idW]
 
 theorem orderOf_d_mul_conjPt_one : orderOf (d * conjPt 1) = 2 := by

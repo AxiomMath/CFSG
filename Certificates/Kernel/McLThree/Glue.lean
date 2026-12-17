@@ -4,6 +4,7 @@ public import Certificates.Kernel.McLThree.Chk
 public import Certificates.Kernel.McLNine.Glue
 public import CFSG.Certificates.Kernel.McLThreeSound
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Inputs1719.SporadicPermutesPackage
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -289,7 +290,7 @@ theorem P0Orbit_le_nine :
   have hstab : 128 ≤ Nat.card (MulAction.stabilizer P9 O2) := by
     calc 128 = Nat.card U9 := U9_card.symm
       _ = Nat.card ↥(U9.subgroupOf P9) := by
-          rw [card_subgroupOf_of_le U9_le_P9]
+          rw [CFSG.natCard_subgroupOf U9_le_P9]
       _ ≤ Nat.card (MulAction.stabilizer P9 O2) := Subgroup.card_le_of_le hUle
   have hmul : 128 * Nat.card (MulAction.orbit P9 O2) ≤ 1152 := by
     calc 128 * _ ≤ Nat.card (MulAction.stabilizer P9 O2) * Nat.card (MulAction.orbit P9 O2) :=
@@ -483,7 +484,7 @@ theorem K3_ge :
     have hfix : (u.val : ↥mclP).val p0 = p0 := U9_fix u.val hu
     simpa [Subgroup.smul_def] using hfix
   calc 128 = Nat.card U9 := U9_card.symm
-    _ = Nat.card ↥(U9.subgroupOf P3) := by rw [card_subgroupOf_of_le U9_le_P3]
+    _ = Nat.card ↥(U9.subgroupOf P3) := by rw [CFSG.natCard_subgroupOf U9_le_P3]
     _ ≤ Nat.card (MulAction.stabilizer P3 p0) := Subgroup.card_le_of_le hUle
 
 theorem P3_card :
@@ -579,7 +580,7 @@ theorem package744105 :
   have h_mul : Nat.card U9 * (U9.subgroupOf ⊤).index = 898128000 := by
     have := Subgroup.card_mul_index (H := U9.subgroupOf ⊤)
     rw [h_top] at this
-    simpa [card_subgroupOf_of_le (le_top : U9 ≤ ⊤)] using this
+    simpa [CFSG.natCard_subgroupOf (le_top : U9 ≤ ⊤)] using this
   have h_index : (U9.subgroupOf ⊤).index = 7016625 := by
     rw [U9_card] at h_mul
     omega

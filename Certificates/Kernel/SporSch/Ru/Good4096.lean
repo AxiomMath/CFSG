@@ -1,7 +1,6 @@
 module
 
 public import Certificates.Kernel.SporSch.Ru.C2253P
-public import CFSG.Certificates.Kernel.BfsPinSound
 public import CFSG.LocalAnalysis.QuasithinUnique.Ch1.L239PairsSporRuGoodInputs
 meta import CFSG.LocalAnalysis.QuasithinUnique.Ch1.L239PairsSporRuGoodInputs
 import CFSG.Certificates.Kernel.Common.Harness

@@ -6,6 +6,8 @@ public import CFSG.GH74.GLS.Stage2.Bender.Thm1.Elem
 public import CFSG.GH74.GLS.Stage2.Bender.Thm2.L915Stmt
 public import CFSG.GH74.GLS.Stage2.Bender.Thm2.Proofs9
 public import CFSG.GH74.GLS.Stage2.Signalizer.Bridge
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Shared.Mathlib.FieldTheory.Normal.Defs_7
 
 public section
 
@@ -65,7 +67,7 @@ theorem nn_commutator_QP (h94 : Prop9_4) (hC : Ctx9 G z k S M p) {Q : Subgroup G
   have hQn : M ≤ normalizer (Q : Set G) := le_normalizer_QP (le_normalizer_Op' p M) hQ
   have hzQ : z ∈ normalizer (Q : Set G) := hQn hC.z_mem
   have hQp : IsPGroup p ↥Q := hC.P_pgroup.to_le hQ.1
-  have hRQ : ⁅Q, zpowers z⁆ ≤ Q := commutator_le_left_of_normalizes (Subgroup.zpowers_le.mpr hzQ)
+  have hRQ : ⁅Q, zpowers z⁆ ≤ Q := commutator_le_left_of_le_normalizer (Subgroup.zpowers_le.mpr hzQ)
   have hR0 : ⁅Q, zpowers z⁆ ≠ ⊥ := fun h => hQ.2.2.2.2.2 (commutator_zpowers_eq_bot_iff.mp h)
   have hRC : Cen z ≤ normalizer ((⁅Q, zpowers z⁆ : Subgroup G) : Set G) := fun c hc =>
     le_normalizer_commutator_zpowers (hQn (hC.cen_le hc)) hc

@@ -127,16 +127,9 @@ section Concrete
 
 variable {G : Type} [Group G] [Finite G] {T Mc M M₁ : Subgroup G}
 
-omit [Finite G] in
-theorem le_centralizer_of_autOn_eq_bot {X V : Subgroup G} (hX : X ≤ Subgroup.normalizer (V : Set G))
-    (h : autOn X V = ⊥) : X ≤ Subgroup.centralizer (V : Set G) := fun x hx => by
-  have hmem : conjAct V ⟨x, hX hx⟩ ∈ autOn X V := mem_autOn_iff_exists.mpr ⟨x, hX hx, hx, rfl⟩
-  rw [h, Subgroup.mem_bot] at hmem
-  exact A4.conjAct_eq_one_iff.mp hmem
-
 theorem Ctr5.hyp_VZ (c : Ctr5 T Mc M M₁) : Hyp14117 T Mc M M₁ (VZ T M) where
   inM := c.std.data.inM
-  twoReduced := (isTwoReducedIn_VZ c.qtfe c.std.data.inM).1
+  twoReduced := (s14118_isTwoReducedIn c.qtfe c.std.data.inM).1
   ne_bot := VZ_ne_bot c.qtfe.omegaOneCenter_ne_bot
   inM₁ := c.inM₁
   ne := c.ne
@@ -171,10 +164,10 @@ theorem Ctr5.Rbar_ne_bot (h113 : StageLemma14113) (c : Ctr5 T Mc M M₁) :
     intro g hg
     have h1 : g ∈ Subgroup.normalizer (VZ T M : Set G) := hMVZ hg
     have h2 : g ∈ Subgroup.normalizer (Subgroup.centralizer (mJ154 T M : Set G) : Set G) :=
-      A4.mem_normalizer_centralizer (hMJ hg)
+      RankThree.GF2n.mem_normalizer_centralizer (hMJ hg)
     exact Subgroup.inf_normalizer_le_normalizer_inf ⟨h1, h2⟩
   have hTH : T ≤ M₁ ⊓ M := c.T_le_H
-  have hTM : IsSylowTwoOf T M := isSylowTwoOf_of_le151 c.qtfe.sylow c.T_le_M
+  have hTM : IsSylowTwoOf T M := isSylowTwoOf_of_isSylowTwo c.qtfe.sylow c.T_le_M
   have hfac : ∀ m ∈ M, ∃ h ∈ M₁ ⊓ M, ∃ k ∈ M ⊓ Mc, m = h * k :=
     exists_mul_of_index_three hidx (le_inf c.T_le_M c.qtfe.t_le_mc) hTM.2.2 hTH inf_le_right
       (fun hHK => c.not_H_le_Mc (hHK.trans inf_le_right))
@@ -197,7 +190,7 @@ theorem Ctr5.Rbar_ne_bot (h113 : StageLemma14113) (c : Ctr5 T Mc M M₁) :
     intro x hx
     refine conj_mem_sup_of_commutator (fun a ha => ?_) (fun b hb => ?_)
     · refine ⟨M.mul_mem (M.mul_mem hx.1 ha.1) (M.inv_mem hx.1), ?_⟩
-      exact (Subgroup.mem_normalizer_iff.mp (A4.mem_normalizer_centralizer (hMVZ hx.1)) a).mp ha.2
+      exact (Subgroup.mem_normalizer_iff.mp (RankThree.GF2n.mem_normalizer_centralizer (hMVZ hx.1)) a).mp ha.2
     · refine ⟨M.mul_mem (M.mul_mem (M.mul_mem hx.1 (hRM hb)) (M.inv_mem hx.1)) (M.inv_mem (hRM hb)),
         ?_⟩
       have := commutator_mem_centralizer_sup hMU hMW (hRM hb) hx.1 (hRCU hb) hx.2
@@ -237,7 +230,7 @@ theorem Ctr5.Rbar_ne_bot (h113 : StageLemma14113) (c : Ctr5 T Mc M M₁) :
       Subgroup.normalizer (C : Set G) ≤ M := by
     intro C hCR hC1 hchar
     have hCp : IsPGroup 2 C := (pCoreOf_isPGroup 2 _).to_le hCR
-    obtain ⟨M'', hM'', hle⟩ := exists_maxTwoLocal_ge
+    obtain ⟨M'', hM'', hle⟩ := H13.NQBlock.exists_maxTwoLocal_ge_of_isTwoLocal
       (L := Subgroup.normalizer (C : Set G)) ⟨C, hC1, hCp, rfl⟩
     have hXle : M ⊓ Subgroup.normalizer (R : Set G) ≤ M'' :=
       (inf_le_right.trans (normalizer_le_normalizer_of_characteristic_subgroupOf hCR hchar)).trans hle

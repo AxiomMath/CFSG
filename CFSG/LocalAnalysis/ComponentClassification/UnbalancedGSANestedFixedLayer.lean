@@ -107,7 +107,7 @@ theorem nested_fixed_prime_layer_covering {A X : Type*} [Group A] [Group X] [Fin
     have hnO : n ∈ (pPrimeCore p (T B)).map (T B).subtype := by
       rw [hBcore]
       exact ⟨hnB, hn⟩
-    exact mul_mem (mem_sup_left hd) (mem_sup_right hnO)
+    exact mul_mem (Subgroup.mem_sup_left hd) (Subgroup.mem_sup_right hnO)
   · obtain ⟨-, -, eD, heD⟩ := key D
     obtain ⟨-, -, eB, heB⟩ := key B
     refine ⟨eD.trans eB.symm, eD, eB, fun t => ?_, heD, heB, fun y => ?_⟩

@@ -1,6 +1,17 @@
 module
 
 public import CFSG.Quasithin.EmptyFaithful.LRed5Simple
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.Algebra.Ring.Parity
+import CFSG.Mathlib.GroupTheory.Solvable
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Mathlib.Order.Hom.PowersetCard
+import CFSG.Shared.Mathlib.GroupTheory.NoncommCoprod
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Alternating_2
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
+import CFSG.Shared.Mathlib.NumberTheory.Padics.PadicVal.Basic
 
 public section
 
@@ -14,10 +25,6 @@ section Generic
 
 variable {G : Type*} [Group G]
 
-theorem commutator_le_self_gen (X : Subgroup G) : ⁅X, X⁆ ≤ X :=
-  Subgroup.commutator_le.2 fun _ ha _ hb =>
-    X.mul_mem (X.mul_mem (X.mul_mem ha hb) (X.inv_mem ha)) (X.inv_mem hb)
-
 @[expose] def Centerless (L : Subgroup G) : Prop := ∀ x ∈ L, (∀ y ∈ L, x * y = y * x) → x = 1
 
 theorem inf_eq_bot_of_comm {L₁ L₂ : Subgroup G} (hc : ∀ a ∈ L₁, ∀ b ∈ L₂, a * b = b * a)
@@ -25,25 +32,6 @@ theorem inf_eq_bot_of_comm {L₁ L₂ : Subgroup G} (hc : ∀ a ∈ L₁, ∀ b 
   rw [eq_bot_iff]
   rintro x ⟨hx1, hx2⟩
   exact Subgroup.mem_bot.2 (hZ x hx1 fun y hy => (hc y hy x hx2).symm)
-
-theorem sup_le_normalizer_of_comm {A B : Subgroup G} (hc : ∀ a ∈ A, ∀ b ∈ B, a * b = b * a) :
-    A ⊔ B ≤ Subgroup.normalizer (A : Set G) := by
-  refine sup_le Subgroup.le_normalizer fun b hb => ?_
-  rw [Subgroup.mem_normalizer_iff]
-  intro a
-  constructor
-  · intro ha
-    rw [← hc a ha b hb, mul_inv_cancel_right]
-    exact ha
-  · intro ha
-    have h1 : b * a * b⁻¹ * b = b * (b * a * b⁻¹) := hc _ ha b hb
-    rw [inv_mul_cancel_right] at h1
-    rw [mul_left_cancel h1]
-    exact ha
-
-theorem conj_mem_of_mem_sup {L₁ L₂ : Subgroup G} (hc : ∀ a ∈ L₁, ∀ b ∈ L₂, a * b = b * a) {x : G}
-    (hx : x ∈ L₁ ⊔ L₂) {l : G} (hl : l ∈ L₁) : x * l * x⁻¹ ∈ L₁ :=
-  (Subgroup.mem_normalizer_iff.mp (sup_le_normalizer_of_comm hc hx) l).mp hl
 
 theorem le_or_inf_eq_bot {A N : Subgroup G} (hq : CFSG.IsQuasisimple ↥A) (hZ : Centerless A)
     (hN : ∀ x ∈ A, ∀ n ∈ N, x * n * x⁻¹ ∈ N) : A ≤ N ∨ N ⊓ A = ⊥ := by
@@ -53,7 +41,7 @@ theorem le_or_inf_eq_bot {A N : Subgroup G} (hq : CFSG.IsQuasisimple ↥A) (hZ :
     rw [Subgroup.mem_subgroupOf] at hn ⊢
     simp only [Subgroup.coe_mul, Subgroup.coe_inv]
     exact ⟨hN _ l.2 _ hn.1, A.mul_mem (A.mul_mem l.2 hn.2) (A.inv_mem l.2)⟩
-  rcases CFSG.LieType.CurtisTits.le_center_or_eq_top_of_isQuasisimple hq ((N ⊓ A).subgroupOf A) with
+  rcases HardMathSupport.Solomon.Coordinator.ChevQ.E6Three.shiftQs_normal_dichotomy hq ((N ⊓ A).subgroupOf A) with
     h | h
   · right
     rw [eq_bot_iff]
@@ -86,13 +74,13 @@ theorem le_of_normal_in_pair {L₁ L₂ N : Subgroup G} (hc : ∀ a ∈ L₁, �
   apply hne
   rw [eq_bot_iff]
   intro n hn
-  obtain ⟨c, hc1, d, hd, hnab⟩ := LRed4.exists_mul_of_mem_sup_comm hc (hNL hn)
+  obtain ⟨c, hc1, d, hd, hnab⟩ := mem_sup_of_comm hc (hNL hn)
   have hn1 : ∀ l ∈ L₁, n * l = l * n := by
     intro l hl
     have hnl : n * l * n⁻¹ ∈ L₁ := by
       rw [← hnab, mul_inv_rev, show c * d * l * (d⁻¹ * c⁻¹) = c * (d * l * d⁻¹) * c⁻¹ by group,
         show d * l * d⁻¹ = l by rw [hc' d hd l hl]; group]
-      exact (Subgroup.mem_normalizer_iff.mp (sup_le_normalizer_of_comm hc (Subgroup.mem_sup_left hc1)) l).mp hl
+      exact (Subgroup.mem_normalizer_iff.mp (sup_le_normalizer_of_commute hc (Subgroup.mem_sup_left hc1)) l).mp hl
     have hu1 : n * l * n⁻¹ * l⁻¹ ∈ L₁ := L₁.mul_mem hnl (L₁.inv_mem hl)
     have hu2 : n * l * n⁻¹ * l⁻¹ ∈ N := by
       have := N.mul_mem hn (hN l (Subgroup.mem_sup_left hl) n⁻¹ (N.inv_mem hn))
@@ -117,15 +105,8 @@ theorem le_of_normal_in_pair {L₁ L₂ N : Subgroup G} (hc : ∀ a ∈ L₁, �
     calc n * l = n * l * n⁻¹ * l⁻¹ * (l * n) := by group
       _ = l * n := by rw [hu, one_mul]
   refine Subgroup.mem_bot.2 (hcen n hn fun y hy => ?_)
-  obtain ⟨e, he, f, hf, rfl⟩ := LRed4.exists_mul_of_mem_sup_comm hc hy
+  obtain ⟨e, he, f, hf, rfl⟩ := mem_sup_of_comm hc hy
   rw [← mul_assoc, hn1 e he, mul_assoc, hn2 f hf, mul_assoc]
-
-theorem perfect_sup {L₁ L₂ : Subgroup G} (h₁ : ⁅L₁, L₁⁆ = L₁) (h₂ : ⁅L₂, L₂⁆ = L₂) :
-    ⁅L₁ ⊔ L₂, L₁ ⊔ L₂⁆ = L₁ ⊔ L₂ := by
-  refine le_antisymm (commutator_le_self_gen _) ?_
-  calc L₁ ⊔ L₂ = ⁅L₁, L₁⁆ ⊔ ⁅L₂, L₂⁆ := by rw [h₁, h₂]
-    _ ≤ ⁅L₁ ⊔ L₂, L₁ ⊔ L₂⁆ := sup_le (Subgroup.commutator_mono le_sup_left le_sup_left)
-      (Subgroup.commutator_mono le_sup_right le_sup_right)
 
 theorem le_factor_of_pair {J G₁ G₂ L₁ L₂ : Subgroup G} (hG : G₁ ⊔ G₂ = J)
     (hcomm : ∀ a ∈ G₁, ∀ b ∈ G₂, a * b = b * a) (hL : ∀ a ∈ L₁, ∀ b ∈ L₂, a * b = b * a)
@@ -136,9 +117,9 @@ theorem le_factor_of_pair {J G₁ G₂ L₁ L₂ : Subgroup G} (hG : G₁ ⊔ G�
   set L := L₁ ⊔ L₂ with hLdef
   have hLJ : L ≤ J := sup_le hL₁J hL₂J
   have hN₁ : ∀ x ∈ J, ∀ g ∈ G₁, x * g * x⁻¹ ∈ G₁ := fun x hx g hg =>
-    conj_mem_of_mem_sup hcomm (hG ▸ hx) hg
+    StandardType.QTwo.plh_conj_mem_of_mem_sup_of_commute hcomm (hG ▸ hx) hg
   have hN₂ : ∀ x ∈ J, ∀ g ∈ G₂, x * g * x⁻¹ ∈ G₂ := fun x hx g hg =>
-    conj_mem_of_mem_sup hcomm' (by rw [sup_comm, hG]; exact hx) hg
+    StandardType.QTwo.plh_conj_mem_of_mem_sup_of_commute hcomm' (by rw [sup_comm, hG]; exact hx) hg
   set Y₁ := L ⊓ G₁ with hY₁
   set Y₂ := L ⊓ G₂ with hY₂
   have hYn : ∀ {G' : Subgroup G}, (∀ x ∈ J, ∀ g ∈ G', x * g * x⁻¹ ∈ G') →
@@ -161,7 +142,7 @@ theorem le_factor_of_pair {J G₁ G₂ L₁ L₂ : Subgroup G} (hG : G₁ ⊔ G�
   have hLY : L ≤ Y₁ ⊔ Y₂ := by
     rw [← hperf]
     refine Subgroup.commutator_le.2 fun l hl l' hl' => ?_
-    obtain ⟨g₁, hg₁, g₂, hg₂, hgg⟩ := LRed4.exists_mul_of_mem_sup_comm hcomm (hG ▸ hLJ hl')
+    obtain ⟨g₁, hg₁, g₂, hg₂, hgg⟩ := mem_sup_of_comm hcomm (hG ▸ hLJ hl')
     have h1 := hcom₁ l hl g₁ hg₁
     have h2 := hcom₂ l hl g₂ hg₂
     have h2G : l * g₂ * l⁻¹ * g₂⁻¹ ∈ G₂ := h2.2
@@ -190,16 +171,16 @@ theorem le_factor_of_pair {J G₁ G₂ L₁ L₂ : Subgroup G} (hG : G₁ ⊔ G�
       have := (L ⊓ G').mul_mem hy (hYn hN l (hL₁J hl) y⁻¹ ((L ⊓ G').inv_mem hy))
       simpa [mul_assoc] using this
     have hu2 : y * l * y⁻¹ * l⁻¹ ∈ L₁ :=
-      L₁.mul_mem (conj_mem_of_mem_sup hL hyL hl) (L₁.inv_mem hl)
+      L₁.mul_mem (StandardType.QTwo.plh_conj_mem_of_mem_sup_of_commute hL hyL hl) (L₁.inv_mem hl)
     have hu : y * l * y⁻¹ * l⁻¹ ∈ (L ⊓ G') ⊓ L₁ := ⟨hu1, hu2⟩
     rw [hbot, Subgroup.mem_bot] at hu
     calc y * l = y * l * y⁻¹ * l⁻¹ * (l * y) := by group
       _ = l * y := by rw [hu, one_mul]
-  obtain ⟨⟨x, hx⟩, ⟨y, hy⟩, hxy⟩ := G64.IsQuasisimple.exists_ne hq₁
+  obtain ⟨⟨x, hx⟩, ⟨y, hy⟩, hxy⟩ := HardMathSupport.Solomon.Coordinator.ChevQ.E6Three.shiftQs_exists_noncomm hq₁
   apply hxy
   have hxY : x ∈ Y₁ ⊔ Y₂ := hLY (Subgroup.mem_sup_left hx)
   have hYc : ∀ a ∈ Y₁, ∀ b ∈ Y₂, a * b = b * a := fun a ha b hb => hcomm a ha.2 b hb.2
-  obtain ⟨y₁, hy₁, y₂, hy₂, rfl⟩ := LRed4.exists_mul_of_mem_sup_comm hYc hxY
+  obtain ⟨y₁, hy₁, y₂, hy₂, rfl⟩ := mem_sup_of_comm hYc hxY
   apply Subtype.ext
   show y₁ * y₂ * y = y * (y₁ * y₂)
   rw [mul_assoc, hcentY hN₂ h2 y₂ hy₂ y hy, ← mul_assoc, hcentY hN₁ h1 y₁ hy₁ y hy, mul_assoc]
@@ -210,7 +191,7 @@ theorem mem_normalizer_sup {A B : Subgroup G} (hc : ∀ a ∈ A, ∀ b ∈ B, a 
   have key : ∀ {g : G}, g ∈ Subgroup.normalizer (A : Set G) → g ∈ Subgroup.normalizer (B : Set G) →
       ∀ x ∈ A ⊔ B, g * x * g⁻¹ ∈ A ⊔ B := by
     intro g hA hB x hx
-    obtain ⟨a, ha, b, hb, rfl⟩ := LRed4.exists_mul_of_mem_sup_comm hc hx
+    obtain ⟨a, ha, b, hb, rfl⟩ := mem_sup_of_comm hc hx
     have e : g * (a * b) * g⁻¹ = (g * a * g⁻¹) * (g * b * g⁻¹) := by group
     rw [e]
     exact (A ⊔ B).mul_mem (Subgroup.mem_sup_left ((Subgroup.mem_normalizer_iff.mp hA a).mp ha))
@@ -234,7 +215,7 @@ theorem sl2_ne_168_two_pow {n : ℕ} (hn : 1 ≤ n) {β : ℕ} :
     rw [pow_add]
     ring
   rw [h168] at hα
-  obtain ⟨-, hq⟩ := FFL.two_pow_mul_odd_inj (FFL.odd_two_pow_pow_sub_one hn (by norm_num))
+  obtain ⟨-, hq⟩ := two_pow_mul_odd_eq (odd_pow_sub_one_two_pow hn (by norm_num))
     (by decide : Odd 21) hα
   have h22 : (2 ^ n) ^ 2 = 22 := by
     have h1 : 1 ≤ (2 ^ n) ^ 2 := Nat.one_le_pow _ _ (by positivity)
@@ -254,12 +235,12 @@ theorem factor_card_168 {X : Type} [Group X] [Finite X] (h : B56FactorList X) {�
   · exfalso
     obtain ⟨e⟩ := he
     have hX : Nat.card X = 2 ^ n * ((2 ^ n) ^ 2 - 1) := by
-      rw [Nat.card_congr e.toEquiv, card_statedSL_two1527d, hK]
+      rw [Nat.card_congr e.toEquiv, GH74.GLS.Stage4.Rest.ng_card_statedSL, hK]
     exact sl2_ne_168_two_pow hn (hX ▸ hα)
   · exfalso
     obtain ⟨e⟩ := he
     have hX : Nat.card X = 120 := by
-      rw [Nat.card_congr e.toEquiv, LRed4.card_perm_fin]
+      rw [Nat.card_congr e.toEquiv, card_perm_fin]
       norm_num [Nat.factorial]
     have : 1 ≤ 2 ^ α := Nat.one_le_two_pow
     omega
@@ -279,15 +260,15 @@ theorem factor_card_168 {X : Type} [Group X] [Finite X] (h : B56FactorList X) {�
           exact absurd hodd (by decide)
         · exact h3
       have ho : Odd (((2 ^ m) ^ 2 - 1) * ((2 ^ m) ^ 3 - 1)) :=
-        (FFL.odd_two_pow_pow_sub_one hm (by norm_num)).mul
-          (FFL.odd_two_pow_pow_sub_one hm (by norm_num))
+        (odd_pow_sub_one_two_pow hm (by norm_num)).mul
+          (odd_pow_sub_one_two_pow hm (by norm_num))
       have h3m : (2 ^ m) ^ 3 = 2 ^ (3 * m) := by rw [← pow_mul]; ring_nf
       rw [hX, h3m, mul_comm] at hα
       rw [h168] at hα
       have hα' : 2 ^ (3 * m) * (((2 ^ m) ^ 2 - 1) * ((2 ^ m) ^ 3 - 1)) = 2 ^ (α + 3) * 21 := by
         rw [← hα, h3m]
         ring
-      obtain ⟨-, hq⟩ := FFL.two_pow_mul_odd_inj ho (by decide : Odd 21) hα'
+      obtain ⟨-, hq⟩ := two_pow_mul_odd_eq ho (by decide : Odd 21) hα'
       have h8 : 8 ≤ 2 ^ m := by
         calc 8 = 2 ^ 3 := by norm_num
           _ ≤ 2 ^ m := Nat.pow_le_pow_right (by norm_num) hm3
@@ -320,24 +301,6 @@ theorem isSolvable_quotient_of_sup {X : Type*} [Group X] {N T₁ : Subgroup X} [
     rw [← hnt, map_mul, h1, one_mul]
   exact Group.isSolvable_of_surjective hs
 
-theorem le_of_perfect_of_solvable_quotient {X : Type*} [Group X] {N P : Subgroup X} [N.Normal]
-    (hsolv : Group.IsSolvable (X ⧸ N)) (hP : ⁅P, P⁆ = P) : P ≤ N := by
-  set Q := P.map (QuotientGroup.mk' N) with hQ
-  have hQperf : ⁅Q, Q⁆ = Q := by
-    rw [hQ, ← Subgroup.map_commutator, hP]
-  by_contra hne
-  have hQne : Q ≠ ⊥ := by
-    intro h
-    apply hne
-    intro x hx
-    have : QuotientGroup.mk' N x ∈ Q := Subgroup.mem_map_of_mem _ hx
-    rw [h, Subgroup.mem_bot, QuotientGroup.mk'_apply, QuotientGroup.eq_one_iff] at this
-    exact this
-  have hQs : Group.IsSolvable Q := inferInstance
-  have : Nontrivial Q := (Subgroup.nontrivial_iff_ne_bot Q).2 hQne
-  have : Group.IsPerfect Q := Subgroup.isPerfect_iff.2 hQperf
-  exact Group.IsPerfect.not_isSolvable Q hQs
-
 theorem le_of_perfect_of_sup_zpowers {H N P : Subgroup G} {t : G} (hNH : N ≤ H) (htH : t ∈ H)
     (hPH : P ≤ H) (hN : (N.subgroupOf H).Normal) (hsup : N ⊔ Subgroup.zpowers t = H)
     (hP : ⁅P, P⁆ = P) : P ≤ N := by
@@ -357,7 +320,7 @@ theorem le_of_perfect_of_sup_zpowers {H N P : Subgroup G} {t : G} (hNH : N ≤ H
   have hP' : ⁅P.subgroupOf H, P.subgroupOf H⁆ = P.subgroupOf H := by
     apply Subgroup.map_injective (f := H.subtype) Subtype.val_injective
     rw [Subgroup.map_commutator, Subgroup.map_subgroupOf_eq_of_le hPH, hP]
-  have := le_of_perfect_of_solvable_quotient (N := N.subgroupOf H)
+  have := perfect_le_of_quotient_solvable (M := N.subgroupOf H)
     (isSolvable_quotient_of_sup hsup' hsolv) hP'
   intro x hx
   exact this (show (⟨x, hPH hx⟩ : ↥H) ∈ P.subgroupOf H from hx)
@@ -404,7 +367,7 @@ theorem ffJ_conj_mem {g : MulAut V} (hg : g ∈ Γ) {j : MulAut V} (hj : j ∈ f
 
 omit [Finite V] in
 theorem pair_le_ffJ (P : PairData Γ L₁ L₂ t) (hJ : ffJ Γ ≠ ⊥) : L₁ ⊔ L₂ ≤ ffJ Γ := by
-  have hJΓ : ffJ Γ ≤ Γ := FFL.ffJ_le Γ
+  have hJΓ : ffJ Γ ≤ Γ := Bridge.TypeList.ffJ_le_self Γ
   have hc' : ∀ a ∈ L₂, ∀ b ∈ L₁, a * b = b * a := fun a ha b hb => (P.comm b hb a ha).symm
   have hLΓ : L₁ ⊔ L₂ ≤ Γ := sup_le P.le₁ P.le₂
   have hNne : ffJ Γ ⊓ (L₁ ⊔ L₂) ≠ ⊥ := by
@@ -441,7 +404,7 @@ theorem pair_le_ffJ (P : PairData Γ L₁ L₂ t) (hJ : ffJ Γ ≠ ⊥) : L₁ �
 
 theorem pair_b53 (P : PairData Γ L₁ L₂ t) : B53Hyp (ffJ Γ) := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have hJΓ : ffJ Γ ≤ Γ := FFL.ffJ_le Γ
+  have hJΓ : ffJ Γ ≤ Γ := Bridge.TypeList.ffJ_le_self Γ
   have hO : pCoreOf 2 (ffJ Γ) = ⊥ := by
     have hPJ : pCoreOf 2 (ffJ Γ) ≤ Γ := (pCoreOf_le 2 _).trans hJΓ
     have hle : pCoreOf 2 (ffJ Γ) ≤ pCoreOf 2 Γ :=
@@ -480,16 +443,16 @@ theorem le_genFitting_of_normal {J A L : Subgroup (MulAut V)} (hAL : A ≤ L) (h
 theorem pair_case1_false (P : PairData Γ L₁ L₂ t) (hJ : ffJ Γ ≠ ⊥)
     (hqF : CFSG.IsQuasisimple ↥(quasithinGenFitting (ffJ Γ))) : False := by
   have hLJ := pair_le_ffJ P hJ
-  have hJΓ : ffJ Γ ≤ Γ := FFL.ffJ_le Γ
+  have hJΓ : ffJ Γ ≤ Γ := Bridge.TypeList.ffJ_le_self Γ
   have hc' : ∀ a ∈ L₂, ∀ b ∈ L₁, a * b = b * a := fun a ha b hb => (P.comm b hb a ha).symm
   have hinf : L₁ ⊓ L₂ = ⊥ := inf_eq_bot_of_comm P.comm P.z₁
   have hLJn : ((L₁ ⊔ L₂).subgroupOf (ffJ Γ)).Normal :=
     (Subgroup.normal_subgroupOf_iff_le_normalizer hLJ).2 (fun g hg => P.le_normalizer (hJΓ hg))
   have hL₁L : (L₁.subgroupOf (L₁ ⊔ L₂)).Normal :=
-    (Subgroup.normal_subgroupOf_iff_le_normalizer le_sup_left).2 (sup_le_normalizer_of_comm P.comm)
+    (Subgroup.normal_subgroupOf_iff_le_normalizer le_sup_left).2 (sup_le_normalizer_of_commute P.comm)
   have hL₂L : (L₂.subgroupOf (L₁ ⊔ L₂)).Normal :=
     (Subgroup.normal_subgroupOf_iff_le_normalizer le_sup_right).2
-      ((sup_comm L₁ L₂).le.trans (sup_le_normalizer_of_comm hc'))
+      ((sup_comm L₁ L₂).le.trans (sup_le_normalizer_of_commute hc'))
   have hL₁F := le_genFitting_of_normal le_sup_left hLJ hL₁L hLJn P.q₁
   have hL₂F := le_genFitting_of_normal le_sup_right hLJ hL₂L hLJn P.q₂
   set F := quasithinGenFitting (ffJ Γ) with hF
@@ -497,8 +460,8 @@ theorem pair_case1_false (P : PairData Γ L₁ L₂ t) (hJ : ffJ Γ ≠ ⊥)
   have hLF : L₁ ⊔ L₂ ≤ F := sup_le hL₁F hL₂F
   have hLFn : ((L₁ ⊔ L₂).subgroupOf F).Normal :=
     (Subgroup.normal_subgroupOf_iff_le_normalizer hLF).2 (fun g hg => P.le_normalizer (hFΓ hg))
-  obtain ⟨⟨a, ha⟩, ⟨b, hb⟩, hab⟩ := G64.IsQuasisimple.exists_ne P.q₁
-  rcases CFSG.LieType.CurtisTits.le_center_or_eq_top_of_isQuasisimple hqF ((L₁ ⊔ L₂).subgroupOf F) with
+  obtain ⟨⟨a, ha⟩, ⟨b, hb⟩, hab⟩ := HardMathSupport.Solomon.Coordinator.ChevQ.E6Three.shiftQs_exists_noncomm P.q₁
+  rcases HardMathSupport.Solomon.Coordinator.ChevQ.E6Three.shiftQs_normal_dichotomy hqF ((L₁ ⊔ L₂).subgroupOf F) with
     h | h
   ·
     apply hab
@@ -512,8 +475,8 @@ theorem pair_case1_false (P : PairData Γ L₁ L₂ t) (hJ : ffJ Γ ≠ ⊥)
       exact this
     have hL₁Fn : (L₁.subgroupOf F).Normal :=
       (Subgroup.normal_subgroupOf_iff_le_normalizer hL₁F).2
-        (fun g hg => sup_le_normalizer_of_comm P.comm (hFL hg))
-    rcases CFSG.LieType.CurtisTits.le_center_or_eq_top_of_isQuasisimple hqF (L₁.subgroupOf F) with
+        (fun g hg => sup_le_normalizer_of_commute P.comm (hFL hg))
+    rcases HardMathSupport.Solomon.Coordinator.ChevQ.E6Three.shiftQs_normal_dichotomy hqF (L₁.subgroupOf F) with
       h' | h'
     · apply hab
       have hma : (⟨a, hL₁F ha⟩ : ↥F) ∈ Subgroup.center ↥F :=
@@ -549,8 +512,8 @@ theorem pair_case4_false (P : PairData Γ L₁ L₂ t) (hJ : ffJ Γ ≠ ⊥) (h4
   have hL₁X : L₁ ≤ G₁ ⊔ G₂ :=
     le_of_perfect_of_sup_zpowers hX ht'J ((le_sup_left : L₁ ≤ L₁ ⊔ L₂).trans hLJ) hXn hG.symm hperf₁
   have hdvd := Subgroup.card_dvd_of_le hL₁X
-  rw [LRed4.card_sup_of_commute hcomm hinf, P.c₁, hc3,
-    Nat.card_congr e₁.toEquiv, card_alternatingGroup1527d 6 (by norm_num)] at hdvd
+  rw [card_sup_of_comm hcomm hinf, P.c₁, hc3,
+    Nat.card_congr e₁.toEquiv, Vol2.Ch10.SecA.card_alt 6 (by norm_num)] at hdvd
   norm_num [Nat.factorial] at hdvd
 
 omit [Finite V] in
@@ -558,17 +521,17 @@ theorem commute_sup_of_comm {A B : Subgroup (MulAut V)} (hc : ∀ a ∈ A, ∀ b
     {g : MulAut V} (hA : ∀ a ∈ A, g * a = a * g) (hB : ∀ b ∈ B, g * b = b * g) :
     ∀ x ∈ A ⊔ B, g * x = x * g := by
   intro x hx
-  obtain ⟨a, ha, b, hb, rfl⟩ := LRed4.exists_mul_of_mem_sup_comm hc hx
+  obtain ⟨a, ha, b, hb, rfl⟩ := mem_sup_of_comm hc hx
   rw [← mul_assoc, hA a ha, mul_assoc, hB b hb, mul_assoc]
 
 omit [Finite V] in
 theorem card_ffJ_pair (P : PairData Γ L₁ L₂ t) (hJ : ffJ Γ ≠ ⊥) :
     ∃ e : ℕ, Nat.card ↥(ffJ Γ) = 168 * 168 * 2 ^ e := by
   have hLJ := pair_le_ffJ P hJ
-  have hJΓ : ffJ Γ ≤ Γ := FFL.ffJ_le Γ
+  have hJΓ : ffJ Γ ≤ Γ := Bridge.TypeList.ffJ_le_self Γ
   have hinf : L₁ ⊓ L₂ = ⊥ := inf_eq_bot_of_comm P.comm P.z₁
   have hL : Nat.card ↥(L₁ ⊔ L₂) = 168 * 168 := by
-    rw [LRed4.card_sup_of_commute P.comm hinf, P.c₁, P.c₂]
+    rw [card_sup_of_comm P.comm hinf, P.c₁, P.c₂]
   obtain ⟨d, hd⟩ := Subgroup.card_dvd_of_le hLJ
   obtain ⟨k, hk⟩ := P.two
   have hdvd := Subgroup.card_dvd_of_le hJΓ
@@ -586,13 +549,13 @@ theorem pair_split (P : PairData Γ L₁ L₂ t) (hJ : ffJ Γ ≠ ⊥) {G₁ G�
   have hLJ := pair_le_ffJ P hJ
   have hL₁J : L₁ ≤ ffJ Γ := le_sup_left.trans hLJ
   have hL₂J : L₂ ≤ ffJ Γ := le_sup_right.trans hLJ
-  have hJΓ : ffJ Γ ≤ Γ := FFL.ffJ_le Γ
+  have hJΓ : ffJ Γ ≤ Γ := Bridge.TypeList.ffJ_le_self Γ
   have hc' : ∀ a ∈ L₂, ∀ b ∈ L₁, a * b = b * a := fun a ha b hb => (P.comm b hb a ha).symm
   have hinfL : L₁ ⊓ L₂ = ⊥ := inf_eq_bot_of_comm P.comm P.z₁
   have hperf₁ : ⁅L₁, L₁⁆ = L₁ := Subgroup.isPerfect_iff.1 P.q₁.1
   have hperf₂ : ⁅L₂, L₂⁆ = L₂ := Subgroup.isPerfect_iff.1 P.q₂.1
-  have hperf : ⁅L₁ ⊔ L₂, L₁ ⊔ L₂⁆ = L₁ ⊔ L₂ := perfect_sup hperf₁ hperf₂
-  have hperf' : ⁅L₂ ⊔ L₁, L₂ ⊔ L₁⁆ = L₂ ⊔ L₁ := perfect_sup hperf₂ hperf₁
+  have hperf : ⁅L₁ ⊔ L₂, L₁ ⊔ L₂⁆ = L₁ ⊔ L₂ := commutator_sup_eq_of_perfect hperf₁ hperf₂
+  have hperf' : ⁅L₂ ⊔ L₁, L₂ ⊔ L₁⁆ = L₂ ⊔ L₁ := commutator_sup_eq_of_perfect hperf₂ hperf₁
   have hLnorm : ∀ x ∈ ffJ Γ, ∀ l ∈ L₁ ⊔ L₂, x * l * x⁻¹ ∈ L₁ ⊔ L₂ :=
     fun x hx l hl => P.normal x (hJΓ hx) l hl
   have hLnorm' : ∀ x ∈ ffJ Γ, ∀ l ∈ L₂ ⊔ L₁, x * l * x⁻¹ ∈ L₂ ⊔ L₁ := fun x hx l hl => by
@@ -618,7 +581,7 @@ theorem pair_split (P : PairData Γ L₁ L₂ t) (hJ : ffJ Γ ≠ ⊥) {G₁ G�
   refine ⟨hsplit, ?_⟩
   obtain ⟨e, he⟩ := card_ffJ_pair P hJ
   have hcard : Nat.card ↥G₁ * Nat.card ↥G₂ = 168 * 168 * 2 ^ e := by
-    rw [← LRed4.card_sup_of_commute hcomm hinf, hG, he]
+    rw [← card_sup_of_comm hcomm hinf, hG, he]
   have hd₁ : 168 ∣ Nat.card ↥G₁ ∧ 168 ∣ Nat.card ↥G₂ := by
     rcases hsplit with ⟨a, b⟩ | ⟨a, b⟩
     · exact ⟨P.c₁ ▸ Subgroup.card_dvd_of_le a, P.c₂ ▸ Subgroup.card_dvd_of_le b⟩
@@ -681,19 +644,19 @@ theorem piece_false {L : Subgroup (MulAut V)} {W W' C : Subgroup V} (hc : Nat.ca
   ·
     obtain ⟨n, K, _, _, hK, π, hπ⟩ := h2
     have h1 := card_eq_of_nat_realizes1527d hπ
-    rw [card_statedSL_two1527d, hK] at h1
-    exact sl2_ne (FFL.one_le_of_card hK) (Or.inl hc) h1.symm
+    rw [GH74.GLS.Stage4.Rest.ng_card_statedSL, hK] at h1
+    exact sl2_ne (one_le_of_card_field hK) (Or.inl hc) h1.symm
   ·
     obtain ⟨π, hπ⟩ := h5
-    have h1 := FFL.card_eq_of_realizesVia (G64.symDn_faithful (by norm_num)) hπ
+    have h1 := B5.G2D.card_eq_gam (G64.symDn_faithful (by norm_num)) hπ
     change Nat.card ↥L = Nat.card (Equiv.Perm (Fin 5)) at h1
-    rw [LRed4.card_perm_fin] at h1
+    rw [card_perm_fin] at h1
     norm_num [Nat.factorial] at h1
     omega
   ·
     have h1 := card_eq_of_nat_realizes1527d hπ
     rw [card_statedSL_three1527d, hK] at h1
-    rcases sl3_cases (FFL.one_le_of_card hK) with hm | hm
+    rcases sl3_cases (one_le_of_card_field hK) with hm | hm
     · subst hm
       have hπ' := FFC.realizesVia_zmod (by rw [hK]; norm_num) hπ
       rw [hWeq] at hπ'
@@ -703,7 +666,7 @@ theorem piece_false {L : Subgroup (MulAut V)} {W W' C : Subgroup V} (hc : Nat.ca
     obtain ⟨I, π, hZI, hind, hsup, hreal⟩ := hDS
     have h1 := card_eq_of_nat_realizes1527d (hreal 0)
     rw [card_statedSL_three1527d, hK] at h1
-    rcases sl3_cases (FFL.one_le_of_card hK) with hm | hm
+    rcases sl3_cases (one_le_of_card_field hK) with hm | hm
     · subst hm
       have hDS' := FFC.DirectSumOfCopies.zmod (K := K) (by rw [hK]; norm_num)
         (show DirectSumOfCopies L W C (FFModel.nat (StatedSL 3 K)) 2 from ⟨I, π, hZI, hind, hsup, hreal⟩)
@@ -803,14 +766,14 @@ theorem false_of_pair_outer (h56 : AsB56) (hV : ∀ v : V, v * v = 1) {Γ L₁ L
   have hs'N : t * s * t⁻¹ ∈ Subgroup.normalizer (L₂ : Set (MulAut V)) := P.conj_mem hs₁ hs₁'
   have hout' := P.outer_swap hout
   have hsC : ∀ c ∈ fixV (ffJ Γ), s c ∈ fixV (ffJ Γ) := fun c hc =>
-    fixV_invariant_of_normalizer (FFL.le_normalizer_ffJ Γ hs) hc
+    RonanF918.apply_mem_fixV_of_mem_normalizer (FFL.le_normalizer_ffJ Γ hs) hc
   have hsC' : ∀ c ∈ fixV (ffJ Γ), s⁻¹ c ∈ fixV (ffJ Γ) := fun c hc =>
-    fixV_invariant_of_normalizer (Subgroup.inv_mem _ (FFL.le_normalizer_ffJ Γ hs)) hc
+    RonanF918.apply_mem_fixV_of_mem_normalizer (Subgroup.inv_mem _ (FFL.le_normalizer_ffJ Γ hs)) hc
   have hs'Γ : t * s * t⁻¹ ∈ Γ := Γ.mul_mem (Γ.mul_mem P.tΓ hs) (Γ.inv_mem P.tΓ)
   have hs'C : ∀ c ∈ fixV (ffJ Γ), (t * s * t⁻¹) c ∈ fixV (ffJ Γ) := fun c hc =>
-    fixV_invariant_of_normalizer (FFL.le_normalizer_ffJ Γ hs'Γ) hc
+    RonanF918.apply_mem_fixV_of_mem_normalizer (FFL.le_normalizer_ffJ Γ hs'Γ) hc
   have hs'C' : ∀ c ∈ fixV (ffJ Γ), (t * s * t⁻¹)⁻¹ c ∈ fixV (ffJ Γ) := fun c hc =>
-    fixV_invariant_of_normalizer (Subgroup.inv_mem _ (FFL.le_normalizer_ffJ Γ hs'Γ)) hc
+    RonanF918.apply_mem_fixV_of_mem_normalizer (Subgroup.inv_mem _ (FFL.le_normalizer_ffJ Γ hs'Γ)) hc
   rcases h56 V hV2 (ffJ Γ) hJ (pair_b53 P) with ⟨hqF, -, -⟩ | h2 | h3 | h4 | h5
   · exact pair_case1_false P hJ hqF
   · exact FFL.false_of_case2 hL₁J (by rw [P.c₁]; norm_num) h2
@@ -838,7 +801,7 @@ theorem false_of_pair_outer (h56 : AsB56) (hV : ∀ v : V, v * v = 1) {Γ L₁ L
       rcases h₂ with ⟨⟨e₂⟩, -⟩ | ⟨n, K, _, _, -, π, hπ⟩
       · have := FFL.nontrivial_statedSL (n := 3) (by norm_num) (ZMod 2)
         exact FFL.ne_bot_of_mulEquiv e₂
-      · have hinj := G64.RealizesVia.injective_of_faithful' (FFModel.nat_faithful _) hπ
+      · have hinj := FFModel.RealizesVia.injective_of_faithful_on (FFModel.nat_faithful _) hπ
         have := FFL.nontrivial_statedSL le_rfl K
         intro hb
         subst hb
@@ -853,16 +816,16 @@ theorem false_of_pair_outer (h56 : AsB56) (hV : ∀ v : V, v * v = 1) {Γ L₁ L
       · exact ⟨k, hk, hD⟩
       · exfalso
         have h1 := card_eq_of_nat_realizes1527d hπ
-        rw [card_statedSL_two1527d, hK, hβ] at h1
-        exact sl2_ne_168_two_pow (FFL.one_le_of_card hK) h1.symm
+        rw [GH74.GLS.Stage4.Rest.ng_card_statedSL, hK, hβ] at h1
+        exact sl2_ne_168_two_pow (one_le_of_card_field hK) h1.symm
     have c₂ : Nat.card ↥G₂ = 168 := by
       rcases h₂ with ⟨⟨e₂⟩, -⟩ | ⟨n, K, _, _, hK, π, hπ⟩
       · rw [Nat.card_congr e₂.toEquiv, card_statedSL_three1527d, Nat.card_zmod]
         norm_num
       · exfalso
         have h1 := card_eq_of_nat_realizes1527d hπ
-        rw [card_statedSL_two1527d, hK, hβ] at h1
-        exact sl2_ne_168_two_pow (FFL.one_le_of_card hK) h1.symm
+        rw [GH74.GLS.Stage4.Rest.ng_card_statedSL, hK, hβ] at h1
+        exact sl2_ne_168_two_pow (one_le_of_card_field hK) h1.symm
     obtain ⟨k, hk, hD⟩ := hDS
     rcases hsplit with ⟨-, b⟩ | ⟨a, -⟩
     · have hG₂ : L₂ = G₂ := Subgroup.eq_of_le_of_card_ge b (by rw [c₂, P.c₂])

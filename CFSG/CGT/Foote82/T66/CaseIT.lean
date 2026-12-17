@@ -4,6 +4,7 @@ public import CFSG.CGT.Foote82.T66.CaseISq
 public import CFSG.CGT.Foote82.T66.CitedCaseI
 import CFSG.Quasithin.Background.A1cTransferVariants
 import CFSG.CGT.Foote82.T66.Overgroup
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -54,7 +55,7 @@ theorem Hyp.isSwap_of_conj (h : Hyp G L z v H₁ m ψ)
     rw [← orderOf_injective (pe ψ) pe_injective σ, hc,
       show c * z * c⁻¹ = (MulAut.conj c).toMonoidHom z from rfl,
       orderOf_injective _ (MulAut.conj c).injective, hz2]
-  have hσσ : σ * σ = 1 := mul_self_of_orderOf_two hσ2
+  have hσσ : σ * σ = 1 := mul_self_of_orderOf_eq_two hσ2
   rcases Int.units_eq_one_or (sign σ) with hs | hs
   · exact (h.not_conj_even hK2 hσσ hs hcG hc).elim
   ·
@@ -154,7 +155,7 @@ theorem Hyp.exists_N₂ (h : Hyp G L z v H₁ m ψ)
     rw [← orderOf_injective (pe ψ) pe_injective σ, hσ,
       show x⁻¹ * z * x = (MulAut.conj x⁻¹).toMonoidHom z by simp,
       orderOf_injective _ (MulAut.conj x⁻¹).injective, h.std.orderOf_s]
-  exact h.not_conj_even hK2 (mul_self_of_orderOf_two hσ2) hσA (G.inv_mem hxG)
+  exact h.not_conj_even hK2 (mul_self_of_orderOf_eq_two hσ2) hσA (G.inv_mem hxG)
     (by rw [hσ, inv_inv])
 
 omit [Finite V] in
@@ -179,7 +180,7 @@ theorem layerIn_le_of_sq {G N₂ : Subgroup (GLV V)} (hN₂G : N₂ ≤ G)
   rw [layerIn_eq_sSup]
   refine sSup_le fun Q hQ => ?_
   have hQG : Q ≤ G := hQ.1
-  rw [← commutator_eq_self_of_isQuasisimple hQ.2.2]
+  rw [← AGLEmbedding.commutator_eq_self_of_open_isQuasisimple hQ.2.2]
   exact (Subgroup.commutator_mono hQG hQG).trans (commutator_le_of_sq hN₂G hN hsq)
 
 theorem Hyp.z_not_mem_layerIn (h : Hyp G L z v H₁ m ψ)
@@ -190,7 +191,7 @@ theorem Hyp.z_not_mem_layerIn (h : Hyp G L z v H₁ m ψ)
 
 theorem Hyp.H_le_layerIn (h : Hyp G L z v H₁ m ψ) : HH G L v ≤ layerIn G :=
   h.std.extremal.setup.le_layerIn_of_perfect h.H_le_G
-    (commutator_eq_self_of_isQuasisimple h.H_isComponentOf.2.2)
+    (AGLEmbedding.commutator_eq_self_of_open_isQuasisimple h.H_isComponentOf.2.2)
 
 end CaseIAux
 

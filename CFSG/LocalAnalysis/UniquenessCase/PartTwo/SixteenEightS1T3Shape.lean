@@ -59,7 +59,7 @@ theorem ThreeNat.shape_cases {W : Type} [CommGroup W] [Finite W] {A L T : Subgro
     by_cases h8 : 8 ≤ n
     · exact Or.inl ⟨n, Or.inr (Or.inr (Or.inr (Or.inr ⟨hAltn, h8, hsum⟩)))⟩
     · have hn8 : n < 8 := not_le.1 h8
-      have h5 : 5 ≤ n := s16k_five_le_of_isAlt h.quasi hAltn
+      have h5 : 5 ≤ n := s16h_five_le_of_isAlt h.quasi hAltn
       rcases (by omega : n = 5 ∨ n = 6 ∨ n = 7) with rfl | rfl | rfl
       · simp only [T3SpecialShape]
         tauto

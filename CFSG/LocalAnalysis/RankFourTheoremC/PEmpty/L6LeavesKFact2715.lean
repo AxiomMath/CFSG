@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.RankFourTheoremC.PEmpty.L6LeavesKxDefs
 import CFSG.GH74.Bender
 import CFSG.GH74.Uniqueness.Bender.Lemma32
 import CFSG.GH74.Uniqueness.Bender.OddCentralizer
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -14,7 +15,7 @@ open CFSG.Open Subgroup CFSG.GH74.Uniqueness
 theorem kFact2715_holds : KFact2715 := by
   intro A _ _ K T z r hK hT hzK hzT hzr hr hr2 J hJz hJT
   obtain ⟨n, i, e, hBT⟩ := Bender.isBenderGroup_iff_exists_benderType.mp
-    (CFSG.GH74.isBenderGroup_of_fusionIsBenderGroup hK)
+    (Timmesfeld.Bridge.isBenderGroup_of_fusionIsBenderGroup hK)
   obtain ⟨Q, hQ⟩ := hT.exists_sylow_eq_subgroupOf
   obtain ⟨t, hcore⟩ := hBT.exists_benderCore Q
   have hzK' : zpowers z ≤ K := Subgroup.zpowers_le.mpr hzK
@@ -46,7 +47,7 @@ theorem kFact2715_holds : KFact2715 := by
     simpa [MulAut.conj_apply, hti] using this
   have hB12 : Nat.card B2 = Nat.card B1 := by
     rw [Subgroup.card_map_of_injective (MulAut.conj t).injective]
-  have hB21 : B2 = B1 := Bender.eq_of_card_eq_of_cyclic hcore.isCyclic hB2D hB1D hB12
+  have hB21 : B2 = B1 := eq_of_le_of_isCyclic hcore.isCyclic hB2D hB1D hB12
   let g : ↥K := q'⁻¹ * t * q'
   have hgg : g * g = 1 := by
     have := hcore.sq_eq_one

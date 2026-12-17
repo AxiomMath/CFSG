@@ -27,6 +27,8 @@ public import CFSG.ClassicalInvolution.Q3.Q3T8P1Seven
 public import CFSG.ClassicalInvolution.Q3.Q3ZFraStd
 public import CFSG.ClassicalInvolution.Uniform.U3IH8
 public import CFSG.Sporadic.J4.QT2LocProof
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Mathlib.GroupTheory.IsPerfect
 
 public section
 
@@ -160,7 +162,7 @@ theorem e4_pair_of_model3 (hΦ : HypOmegaModU (.sl2 3 1) Φ) {t : StatedLieTag} 
     fun r hr => sl2Inv_commute eR' hr⟩
   · intro h
     exact hB.2.1 (by rw [hBR, ← h, ← hAR])
-  · exact CFSG.ClassicalInvolution.Asc77.T8V.mem_center_of_map_mem_center hSperf M.ψ
+  · exact uni_mem_center_of_map hSperf M.ψ
       M.ker_le_center (by rw [map_mul, hψy, hψy']; exact hcen)
 
 end Pair
@@ -644,7 +646,7 @@ theorem dstarConnected_psu43 (hΩ : HypOmegaModU (.sl2 3 1) Ω) (M : Ih8Model 3 
   have hfund : ∀ i, nd i ∈ fundamentalSubgroups .PSU (modelUniv .PSU 4 3 1 Fact.out).D := by
     intro i
     show (Phan.standardU (GaloisField 3 (2 * 1)) 3 1 3 i).map φ.symm.toMonoidHom ∈ _
-    rw [hφ, muTab_map_equiv_symm_map]
+    rw [hφ, LocalAnalysis.WeakClosure81.w183finSp44Pair_map_map_symm]
     exact ⟨_, Models.isLongRootSU2_range_blockEmb hK hp2 (by omega : (i : ℕ) + 2 ≤ 3 + 1)⟩
   have hmem : ∀ i, nd i ∈ M.cls := fun i => M.fund_subset_cls hne hG2 hD4 (hfund i)
   have hgen : ⨆ i, nd i = ⊤ := by
@@ -672,9 +674,8 @@ section Hub
 
 open CFSG.LieType.Universal CFSG.LieType.Universal.Spin CFSG.ClassicalGroups.Orthogonal
   CFSG.LieType.Steinberg CFSG.LieType.BorelTits QuadraticMap
-open CFSG.ClassicalInvolution.ModelFacts (spinCtx3_pOmegaPlus exists_spin_conj
-  finrank_perp_add_four map_longSL2_range map_conj_map La_range_eq_map_conj longestFundamental
-  fundamentalSubgroups_subset_longest)
+open CFSG.ClassicalInvolution.ModelFacts (spinCtx3_pOmegaPlus exists_spin_conj finrank_perp_add_four
+  map_longSL2_range La_range_eq_map_conj longestFundamental fundamentalSubgroups_subset_longest)
 open CFSG.ClassicalInvolution.Models.OrthogonalPairs (IsFundamental)
 open CFSG.ClassicalInvolution.Phan (UnitaryBlockStandardPair)
 open CFSG.ClassicalInvolution.Asc77.Hub (hubFrame hub_unitaryPair hub_ne_std)
@@ -740,7 +741,7 @@ theorem exists_hub_node3 :
   have hHmap : (conjSub x R₀).map (spinAction (quadPlus 4 𝔽₃)) =
       (hubFrame a b w hab hw).La.range := by
     unfold conjSub
-    rw [map_conj_map, hR₀, map_longSL2_range]
+    rw [k330c_map_conj_map, hR₀, map_longSL2_range]
     exact (La_range_eq_map_conj hx).symm
   refine ⟨conjSub x R₀, hHfund, ?_⟩
   intro k
@@ -849,7 +850,7 @@ theorem dstarConnected_of_twin3 {t : StatedLieTag} {k : ℕ} (M : Ih8Model 3 1 �
   have hR₂c : R₂ ∈ M.cls := M.fund_subset_cls hne hG2 hD4 hR₂
   obtain ⟨g, hg⟩ : ∃ g : (modelUniv t k 3 1 Fact.out).K, R = conjSub g R₁ :=
     ModelFacts.fundamentalSingleClass t k 3 1 Fact.out
-      (ih8_isFundTag_mf M.isFundTag) M.admissible hG2 hD4 R₁ (M.cls_sub hR₁c) R (M.cls_sub hR)
+      (Asc77.isFundTag_modelFacts M.isFundTag) M.admissible hG2 hD4 R₁ (M.cls_sub hR₁c) R (M.cls_sub hR)
   have hJc : conjSub g R₂ ∈ M.cls := M.cls_conj R₂ hR₂c g
   have hWJ : UnitaryBlockStandardPair (GaloisField 3 2) 3 1 (conjSub g W) R (conjSub g R₂) := by
     have := Models.unitaryBlockStandardPair_map hW (MulAut.conj g).toMonoidHom
@@ -951,7 +952,7 @@ theorem dstarConnected_spin_of_pair3 (hΦ : HypOmegaModU (.sl2 3 1) Φ) {t : Sta
     rcases htag with ⟨h2, -⟩ | ⟨h2, -⟩ <;> exact absurd (h1.symm.trans h2) (by decide)
   have hSperf : Group.IsPerfect (modelUniv t k 3 1 Fact.out).K :=
     Group.isPerfect_def.2
-      (ModelFacts.modelClauseZero t k 3 1 Fact.out (ih8_isFundTag_mf M.isFundTag)
+      (ModelFacts.modelClauseZero t k 3 1 Fact.out (Asc77.isFundTag_modelFacts M.isFundTag)
         M.admissible).1.1
   obtain ⟨R, R', y, y', hR, hR', -, -, -, -, hP⟩ :=
     E4G3.e4_pair_of_model3 hΦ M hG2 hD4 hnpsl hSperf hA hB hxA hxB hcen

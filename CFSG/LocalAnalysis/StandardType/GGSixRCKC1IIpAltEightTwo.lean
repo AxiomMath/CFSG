@@ -4,6 +4,7 @@ public import Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
 public import Mathlib.GroupTheory.SpecificGroups.Alternating
 import Mathlib.GroupTheory.Perm.Cycle.Concrete
 import CFSG.LocalAnalysis.ComponentClassification.UnbalancedGSCLinearDegree
+import CFSG.Mathlib.Data.Matrix.Mul
 
 public section
 
@@ -22,7 +23,7 @@ theorem rckIIp_sq_eq_one_of_pow_eq_one_GL {F ι : Type} [Field F] [CharP F 2] [F
     rw [sub_pow_char_pow_of_commute 2 a (Commute.one_right M), hM, one_pow, sub_self]
   have hzero : (M - 1) ^ 2 = 0 := by
     have h :=
-      CFSG.ComponentClassification.UnbalancedGS.LinearDegree.pow_card_eq_zero_of_isNilpotent hnil
+      pow_card_eq_zero_of_isNilpotent hnil
     rwa [hι] at h
   have hsq : (M - 1) ^ 2 = M ^ 2 - 1 := by
     have h := sub_pow_char_of_commute (p := 2) (Commute.one_right M)
@@ -33,20 +34,6 @@ theorem rckIIp_sq_eq_one_of_pow_eq_one_GL {F ι : Type} [Field F] [CharP F 2] [F
   apply Units.ext
   show (g : Matrix ι ι F) ^ 2 = 1
   simpa [M] using hM2
-
-theorem rckIIp_card_range_of_alt_eight {X : Type} [Group X] {G : Type} [Group G] (π : G →* X)
-    (hA8 : Nonempty ((↥π.range ⧸ Subgroup.center ↥π.range) ≃* alternatingGroup (Fin 8))) :
-    Nat.card ↥π.range = 20160 * Nat.card (Subgroup.center ↥π.range) := by
-  obtain ⟨eA⟩ := hA8
-  have hA8card : Nat.card (alternatingGroup (Fin 8)) = 20160 := by
-    have h := two_mul_nat_card_alternatingGroup (α := Fin 8)
-    rw [Nat.card_perm, Nat.card_fin] at h
-    have h8 : (8 : ℕ).factorial = 40320 := by decide
-    omega
-  have h := Subgroup.card_eq_card_quotient_mul_card_subgroup
-    (Subgroup.center ↥π.range)
-  rw [Nat.card_congr eA.toEquiv, hA8card] at h
-  exact h
 
 theorem rckIIp_false_of_alt_eight_of_sq_eq_one {G X : Type} [Group G] [Finite G] [Group X]
     (h2 : ∀ (g : G) (a : ℕ), g ^ (2 ^ a) = 1 → g ^ 2 = 1) (π : G →* X)

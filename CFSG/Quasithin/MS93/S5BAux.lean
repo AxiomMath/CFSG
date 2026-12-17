@@ -3,6 +3,9 @@ module
 public import CFSG.Quasithin.MS93.S5BExcl
 public import CFSG.Quasithin.MS93.M15Lift
 public import CFSG.Quasithin.MS93.S5BNat
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Shared.Mathlib.FieldTheory.Normal.Defs_7
 
 public section
 
@@ -71,7 +74,7 @@ theorem zm_eq_zh_sup_uSub (h : PUHyp M T L) {γ ε : Vtx (puAmalgam h.le)} (hγ 
   rw [zm_smul, zh_smul, uSub_smul h.le hLn, ← Subgroup.map_sup, puAmalgam.zm_baseA,
     puAmalgam.zh_baseB, uSub_baseA h,
     show normalClosureIn M (omegaOneCenterOf T) = omegaOneCenterOf T ⊔ Uq M T L from h.Z0q_eq_sup,
-    imM_sup_of_le h.le ((PU.omegaOneCenterOf_le T).trans h.le) (Uq_le h.L_le)]
+    S33.imM_sup h.le ((RankThree.PartTwo.Sec15.SimsBaumann.sbl2triv_omega_le T).trans h.le) (Uq_le h.L_le)]
 
 omit [Finite G] [Fintype F] in
 theorem jOff_le_qv (hTM : T ≤ M) (L : Subgroup G) (q : ℕ) (γ ε : Vtx (puAmalgam hTM)) :
@@ -192,15 +195,6 @@ section Center
 
 universe u v
 
-theorem conj_eq_of_mem_stabCenter {A B : Type u} {C : Type v} [Group A] [Group C] [Group B]
-    {X : GoldAmalgam A C B} {δ : Vtx X} {g z : X.Universal} (hg : g ∈ stab X δ)
-    (hz : z ∈ stabCenter X δ) : g * z * g⁻¹ = z := by
-  obtain ⟨y, hy, rfl⟩ := hz
-  have e3 : g * (y : X.Universal) = y * g :=
-    congrArg Subtype.val (Subgroup.mem_center_iff.1 hy ⟨g, hg⟩)
-  show g * (y : X.Universal) * g⁻¹ = y
-  rw [e3, mul_inv_cancel_right]
-
 end Center
 
 omit [Finite G] [Fintype F] in
@@ -211,20 +205,12 @@ theorem vPre_eq_imM (hTM : T ≤ M) (Y : Subgroup ↥(StatedSp 2 F)) :
 omit [Finite G] [Fintype F] in
 theorem map_preimage_eq (ha : Function.Surjective a) (Y : Subgroup ↥(StatedSp 2 F)) :
     ((((Y.comap a).map M.subtype).subgroupOf M).map a) = Y := by
-  rw [PU.map_subtype_subgroupOf, Subgroup.map_comap_eq_self_of_surjective ha]
+  rw [map_subtype_subgroupOf_eq, Subgroup.map_comap_eq_self_of_surjective ha]
 
 omit [Finite G] [Fintype F] in
 theorem vIm_imM (hTM : T ≤ M) (K : Subgroup G) :
     S5.vIm hTM a (imM hTM K) = (K.subgroupOf M).map a := by
   rw [S5.vIm, imM, Subgroup.comap_map_eq_self_of_injective (puAmalgam hTM).ofA_injective]
-
-omit [Finite G] [Fintype F] in
-theorem vIm_le_of_le_vPre (hTM : T ≤ M) {Y : Subgroup ↥(StatedSp 2 F)}
-    {J : Subgroup (puAmalgam hTM).Universal} (hJ : J ≤ S5.vPre hTM a Y) : S5.vIm hTM a J ≤ Y := by
-  rintro _ ⟨m, hm, rfl⟩
-  obtain ⟨m', hm', he⟩ := hJ hm
-  rw [(puAmalgam hTM).ofA_injective he] at hm'
-  exact hm'
 
 theorem commutator_uSub_le_centralizer_baseA (h : PUHyp M T L) (hd : S5.IsSp4Data M T L k F a)
     {l : Submodule F (MSP.V4 F)} (hl : MSP.IsLine l) {J : Subgroup (puAmalgam h.le).Universal}
@@ -245,8 +231,8 @@ theorem relIndex_le_card_vIm (h : PUHyp M T L) (hd : S5.IsSp4Data M T L k F a)
     {E : Subgroup (puAmalgam h.le).Universal} (hE : E ≤ Qv _ (baseB (puAmalgam h.le))) :
     (Qv _ (baseA (puAmalgam h.le))).relIndex E ≤ Nat.card (S5.vIm h.le a E) := by
   rw [puAmalgam.qv_baseB] at hE
-  obtain ⟨E₀, hE₀T, hE₀M, rfl⟩ := exists_eq_imM h.le hE
-  rw [qv_baseA_eq h, relIndex_imM h.le hE₀M, vIm_imM, ← Subgroup.relIndex_ker,
+  obtain ⟨E₀, hE₀T, hE₀M, rfl⟩ := S5.exists_eq_imM h.le hE
+  rw [S5.qv_baseA_eq h, S33.relIndex_imM h.le hE₀M, vIm_imM, ← Subgroup.relIndex_ker,
     ← Subgroup.relIndex_subgroupOf hE₀M, ← Subgroup.inf_relIndex_right a.ker]
   refine Subgroup.relIndex_le_of_le_left ?_ ?_
   · rintro m ⟨hmk, hmE⟩
@@ -271,7 +257,7 @@ theorem uSub_inf_centralizer_le_baseA (h : PUHyp M T L) (hd : S5.IsSp4Data M T L
   have hJst : J ≤ imM h.le M := by
     rw [← puAmalgam.stab_baseA, vPre_eq_imM, ← hJ₀] at *
     exact hJ.trans (imM_mono h.le hJ₀M |>.trans (puAmalgam.stab_baseA h.le).ge)
-  obtain ⟨J₁, -, hJ₁M, rfl⟩ := exists_eq_imM h.le hJst
+  obtain ⟨J₁, -, hJ₁M, rfl⟩ := S5.exists_eq_imM h.le hJst
   rw [vIm_imM] at hfixJ
   rw [vPre_eq_imM, ← hJ₀, uSub_baseA h, ← imM_inf_centralizer h.le _ hJ₁M]
   have hsub : Uq M T L ⊓ Subgroup.centralizer (J₁ : Set G) ≤
@@ -299,11 +285,11 @@ theorem commutator_zm_qv_le_baseA (h : PUHyp M T L) (hmin : PUMin M T L)
     (Subgroup.normal_subgroupOf_iff_le_normalizer h.L_le).2 h.le_normalizer
   obtain ⟨hJδ, hl, -, hJl⟩ := hc56
   set J := S5.jOff h.le L (2 ^ k) (baseA (puAmalgam h.le)) (baseB _) with hJ
-  have hα : IsMVtx _ (baseA (puAmalgam h.le)) := isMVtx_baseA _
+  have hα : IsMVtx _ (baseA (puAmalgam h.le)) := PU.isMVtx_baseA _
   have hαβ := adj_baseA_baseB (puAmalgam h.le)
   have hδ : IsMVtx _ δ := by
     have := isMVtx_iff_of_adj _ hβδ
-    have hβ := not_isMVtx_baseB (puAmalgam h.le)
+    have hβ := PU.not_isMVtx_baseB (puAmalgam h.le)
     tauto
   have hk1 := hd.1
   have hQJ : Qv _ (baseA (puAmalgam h.le)) ≤ J :=
@@ -318,7 +304,7 @@ theorem commutator_zm_qv_le_baseA (h : PUHyp M T L) (hmin : PUMin M T L)
   have hquadδ : ⁅S5.uSub h.le L δ, J⁆ ≤ Subgroup.centralizer (J : Set _) := by
     have h1 := Subgroup.map_mono (f := (MulAut.conj g).toMonoidHom)
       (commutator_uSub_le_centralizer_baseA h hd hl hJl)
-    rw [Subgroup.map_commutator, ← PU.centralizer_map_mulEquiv, ← uSub_smul h.le hLn, hgα,
+    rw [Subgroup.map_commutator, ← centralizer_map_mulEquiv_toMonoidHom, ← uSub_smul h.le hLn, hgα,
       hJg] at h1
     exact h1
   have hZδ := zm_eq_zh_sup_uSub h hδ hβδ.symm
@@ -329,15 +315,15 @@ theorem commutator_zm_qv_le_baseA (h : PUHyp M T L) (hmin : PUMin M T L)
         (qv_le_qv _ hyp hδ hβδ.symm))
   have hZβc : ZH _ (baseB (puAmalgam h.le)) ≤
       Subgroup.centralizer (Qv _ (baseB (puAmalgam h.le)) : Set _) :=
-    (PU.omegaOneCenterOf_le_centerOf _).trans inf_le_right
+    (RankThree.PartTwo.Sec15.SimsBaumann.sbred_omegaOneCenterOf_le _).trans inf_le_right
   have hZJ : ⁅ZM _ δ, J⁆ ≤ ⁅S5.uSub h.le L δ, J⁆ := by
     rw [Subgroup.commutator_le]
     intro z hz j hj
     rw [hZδ] at hz
     have hn : ZH _ (baseB (puAmalgam h.le)) ≤
         Subgroup.normalizer (S5.uSub h.le L δ : Set (puAmalgam h.le).Universal) :=
-      ((PU.omegaOneCenterOf_le _).trans hδst).trans
-        (le_normalizer_commutator (stab_le_normalizer_zm _ _)
+      ((RankThree.PartTwo.Sec15.SimsBaumann.sbl2triv_omega_le _).trans hδst).trans
+        (CFSG.le_normalizer_commutator_of (stab_le_normalizer_zm _ _)
           (stab_le_normalizer_puTrans h.le hLn δ))
     have hz' : z ∈ ((ZH _ (baseB (puAmalgam h.le)) : Set (puAmalgam h.le).Universal) *
         (S5.uSub h.le L δ : Set (puAmalgam h.le).Universal)) := by
@@ -415,7 +401,7 @@ theorem commutator_zm_qv_le_baseA (h : PUHyp M T L) (hmin : PUMin M T L)
       rw [e]
       exact hz
   have hUst : S5.uSub h.le L (baseA (puAmalgam h.le)) ≤ stab _ (baseA _) :=
-    commutator_le_of_le ((zm_le_qv_self _ hα hb0).trans (qv_le_stab _ _))
+    commutator_le_M ((zm_le_qv_self _ hα hb0).trans (qv_le_stab _ _))
       (puTrans_le_stab h.le L _) |>.trans' le_rfl
   have hn : S5.uSub h.le L (baseA (puAmalgam h.le)) ≤ Subgroup.normalizer
       ((XM _ (baseA (puAmalgam h.le)) ⊓ stabCenter _ (baseA _) : Subgroup _) : Set _) :=

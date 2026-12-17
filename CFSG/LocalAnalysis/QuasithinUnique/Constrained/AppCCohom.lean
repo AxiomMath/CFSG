@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.A5.Delta5
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.GroupTheory.Perm.Sign
 
 public section
 
@@ -8,19 +10,10 @@ namespace CFSG.QuasithinUnique.AppC
 
 open CFSG.QuasithinUnique CFSG.QuasithinUnique.A5.Delta5 Equiv
 
-theorem exists_even_perm_moving_four : ∀ x : Fin 5, ∃ σ : Perm (Fin 5), Perm.sign σ = 1 ∧ σ 4 = x := by
-  decide +kernel
-
 theorem stab_prod_three : ∀ h : Perm (Fin 5), Perm.sign h = 1 → h 4 = 4 →
     ∃ c₁ c₂ : Perm (Fin 5), Perm.sign c₁ = 1 ∧ c₁ 4 = 4 ∧ c₁ ^ 3 = 1 ∧
       Perm.sign c₂ = 1 ∧ c₂ 4 = 4 ∧ c₂ ^ 3 = 1 ∧ h = c₁ * c₂ := by
   decide +kernel
-
-theorem zmod2_add_self (x : ZMod 2) : x + x = 0 := by
-  revert x; decide
-
-theorem zmod2_three_mul (x : ZMod 2) : x + x + x = x := by
-  revert x; decide
 
 theorem cocycle_coboundary {Γ : Type*} [Group Γ] (ρ : Γ →* Perm (Fin 5))
     (hρ : ∀ σ : Perm (Fin 5), Perm.sign σ = 1 → ∃ γ, ρ γ = σ)
@@ -61,7 +54,7 @@ theorem cocycle_coboundary {Γ : Type*} [Group Γ] (ρ : Γ →* Perm (Fin 5))
       simp only [Pi.add_apply, pact, hinv4, Pi.zero_apply] at hk4
       have hkk : W γ 4 + (W γ 4 + W γ 4) = 0 := by
         convert hk4 using 2
-      have := zmod2_three_mul (W γ 4)
+      have := zmod_two_add_self_thrice (W γ 4)
       rw [← add_assoc] at hkk
       rw [this] at hkk
       exact hkk
@@ -129,7 +122,7 @@ theorem cocycle_coboundary {Γ : Type*} [Group Γ] (ρ : Γ →* Perm (Fin 5))
     simp only [Finset.sum_const, Finset.card_univ, Fintype.card_fin]
     have h5 : ∀ r : ZMod 2, (5 : ℕ) • r = r := by decide
     rw [h5 c]
-    exact zmod2_add_self c
+    exact two_add_self c
   · funext x
     simp only [Pi.add_apply]
     show W γ x = a ((ρ γ)⁻¹ x) + c + (a x + c)

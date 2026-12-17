@@ -4,6 +4,9 @@ public import CFSG.RankThree.PartTwo.Census.OddClassical.ComponentCentral
 public import CFSG.LieType.Steinberg.CentralExt.UnitaryField
 import CFSG.Adapters.LinearCatalog
 import CFSG.LocalAnalysis.ComponentInitial.LinearInvolutionFixedTools
+import CFSG.Mathlib.FieldTheory.Finite.GaloisField
+import CFSG.Mathlib.GroupTheory.IsPerfect
+import CFSG.Shared.Mathlib.GroupTheory.IsPerfect
 
 public section
 
@@ -14,10 +17,6 @@ open scoped MatrixGroups
 
 abbrev nineBase : Type :=
   ↥(CFSG.LieType.Steinberg.fixedSubfield (GaloisField 3 2) 3 1)
-
-theorem card_galoisField_three_two : Nat.card (GaloisField 3 2) = 9 := by
-  rw [GaloisField.card 3 2 (by norm_num)]
-  norm_num
 
 theorem card_nineBase : Nat.card nineBase = 3 := by
   have h := CFSG.LieType.Steinberg.card_fixedSubfield (F := GaloisField 3 2) (p := 3) (f := 1)
@@ -124,7 +123,7 @@ theorem leftMulNine_i : leftMulNine nineI = nineR := by
   have col1 : ∀ r, nineBasis.repr (nineI * nineBasis 1) r = nineR r 1 := by
     intro r
     rw [nineBasis_one, nineI_mul_self, ← nineBasis_zero, map_neg, Module.Basis.repr_self]
-    fin_cases r <;> simp [nineR, Finsupp.coe_neg]
+    fin_cases r <;> simp [nineR]
   refine Matrix.ext fun r c => ?_
   rw [leftMulNine, Algebra.leftMulMatrix_eq_repr_mul]
   fin_cases c
@@ -172,7 +171,7 @@ theorem det_nineBlock (A : SL(2, GaloisField 3 2)) :
   have := isPerfect_sl2_nine
   let D : SL(2, GaloisField 3 2) →* nineBaseˣ := GeneralLinearGroup.det.comp
     ((Units.map nineBlock.toMonoidHom).comp Matrix.SpecialLinearGroup.toGL)
-  have h := CFSG.LocalAnalysis.ComponentInitial.LinearFlag.eq_one_of_isPerfect_of_comm D A
+  have h := Sec19.SimsC198.U48Comp.perfect_hom_eq_one D A
   have := congrArg Units.val h
   simpa [D] using this
 

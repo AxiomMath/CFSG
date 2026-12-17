@@ -279,7 +279,7 @@ theorem exists_four_point_model_equiv [IsSimpleGroup G] (hnonab : ∃ a b : G, a
     hmodels fixedTwoUnit fixedTwoUnit_not_isSquare
   refine ⟨(semidirectBotEquiv _).trans Phi, ?_, ?_⟩
   · exact (semidirectBotEquiv_trans_sq _ Phi _).trans
-      (hgensq.trans (ActualCentralizerSemilinear.actual_quotient_wreath_value 2 hn S e _))
+      (hgensq.trans (centralizerOddCoreModelHom_apply 2 hn S e _))
   · have h2 : ((eta.symm (CFSG.Semidihedral.ProjectiveSL2Cover.minusIdentity (ZMod 3)) :
         centralizerResidualImage 2 hn S e) : centralizerOddCoreQuotient 2 S e) =
         centralizerOddCoreMap 2 S e (centralInvolution 2 S e) := by

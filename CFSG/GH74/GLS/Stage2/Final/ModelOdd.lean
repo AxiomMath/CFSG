@@ -3,6 +3,9 @@ module
 public import CFSG.GH74.GLS.Stage2.Final.ModelCenter
 public import CFSG.GH74.GLS.Stage2.Final.ModelGroupTheory
 public import CFSG.GH74.GLS.Stage2.Final.ModelH2Facts
+import CFSG.Mathlib.Algebra.CharP.Invertible
+import CFSG.Mathlib.Algebra.Ring.Parity
+import CFSG.Mathlib.RingTheory.RootsOfUnity.Basic
 
 public section
 
@@ -33,13 +36,6 @@ theorem thetaEl_mul (M : ModelData F) {l m : Fˣ} (hl : sc2 l ∈ M.U2) (hm : sc
   apply Subtype.ext
   change diagGL (sc2 l) (sc2 l⁻¹) * diagGL (sc2 m) (sc2 m⁻¹) = diagGL (sc2 (l * m)) (sc2 (l * m)⁻¹)
   rw [diagGL_mul, sc2_mul, sc2_mul, mul_inv]
-
-theorem eq_one_of_pow_odd {G : Type*} [Group G] {u : G} {n' : ℕ} (hodd : Odd n') (h1 : u ^ n' = 1)
-    (h2 : u * u = 1) : u = 1 := by
-  obtain ⟨k, hk⟩ := hodd
-  have : u ^ n' = u := by
-    rw [hk, pow_succ, pow_mul, sq, h2, one_pow, one_mul]
-  rw [← this, h1]
 
 @[expose] noncomputable def theta (M : ModelData F) (n' : ℕ)
     (hU : ∀ l : Fˣ, l ^ n' = 1 → sc2 l ∈ M.U2) : ↥(rootsOfUnity n' F) →* PG M where
@@ -74,7 +70,7 @@ theorem theta_injective (M : ModelData F) (n' : ℕ) (hodd : Odd n')
     calc l.1 * l.1 = l.1 * l.1⁻¹ := by rw [← hcl', hcl]
       _ = 1 := mul_inv_cancel _
   have hpow : (l.1) ^ n' = 1 := (mem_rootsOfUnity _ _).1 l.2
-  exact Subtype.ext (eq_one_of_pow_odd hodd hpow hsq)
+  exact Subtype.ext (pow_eq_one_of_odd_of_mul_self hodd hpow hsq)
 
 theorem sc2_conj_self (a : GL (Fin 2) F) (c : Fˣ) : a * sc2 c * a⁻¹ = sc2 c := by
   calc a * sc2 c * a⁻¹ = sc2 c * a * a⁻¹ := by rw [← sc2_comm c a]
@@ -115,7 +111,7 @@ theorem card_R0 (M : ModelData F) [Finite F] (n' : ℕ) (hodd : Odd n')
     (hU : ∀ l : Fˣ, l ^ n' = 1 → sc2 l ∈ M.U2) (hdvd : n' ∣ Nat.card F - 1) :
     Nat.card ↥(R0 M n' hU) = n' := by
   rw [← Nat.card_congr (MonoidHom.ofInjective (theta_injective M n' hodd hU)).toEquiv,
-    CFSG.Timmesfeld.ClassicalOrders.card_rootsOfUnity_eq_gcd, Nat.gcd_eq_right hdvd]
+    natCard_rootsOfUnity_eq_gcd, Nat.gcd_eq_right hdvd]
 
 theorem thetaEl_mem_Dsub (M : ModelData F) {l : Fˣ} (hl : sc2 l ∈ M.U2) :
     thetaEl M hl ∈ Dsub M := by
@@ -520,9 +516,9 @@ theorem modelOddCore : ModelOddCore := by
   constructor
   · intro h8 hL
     obtain ⟨hf, F, iF, fF, hF, ⟨e⟩⟩ := lieModel_psl_unpack hL
-    have h2 : (2 : F) ≠ 0 := CFSG.ClassicalInvolution.two_ne_zero_of_card_eq_prime_pow hp hp2 hF
+    have h2 : (2 : F) ≠ 0 := two_ne_zero_of_card_eq hp hp2 hF
     obtain ⟨a, b, hab⟩ := (CFSG.LocalAnalysis.ComponentInitial.QuaternionMatrices.odd_field_two_dimensional_quaternion_matrices
-      (ringChar_ne_two_of_two_ne_zero h2)).1
+      (LocalAnalysis.UniquenessCase.PartOne.Theorem82.SignedFacts.ringChar_ne_two h2)).1
     have hH := rhoQ_mem_H2_lin hab
     obtain ⟨S₁, hS₁⟩ := exists_sylow_center_of_quat (ModelData.lin F) h2
       (ModelOrd.odd_index_lin F h2) hab hH
@@ -544,7 +540,7 @@ theorem modelOddCore : ModelOddCore := by
     have : CharP F p := by
       have := Fintype.ofFinite F
       exact charP_of_card_eq_prime_pow (f := 2 * f) (by rw [← Nat.card_eq_fintype_card]; exact hF')
-    have h2 : (2 : F) ≠ 0 := CFSG.ClassicalInvolution.two_ne_zero_of_card_eq_prime_pow hp hp2 hF'
+    have h2 : (2 : F) ≠ 0 := two_ne_zero_of_card_eq hp hp2 hF'
     obtain ⟨a, b, hab, hH⟩ := exists_rhoQ_uni hF hp2
     obtain ⟨S₁, hS₁⟩ := exists_sylow_center_of_quat (ModelData.uni hF) h2
       (ModelOrd.odd_index_uni hF hp2) hab hH

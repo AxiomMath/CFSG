@@ -4,32 +4,16 @@ public import CFSG.Open.StatedDefs
 public import CFSG.Foundations.Basic
 public import Certificates.Certificate1022
 public import Certificates.Certificate7059
-public import Certificates.Certificate7023
 public import Certificates.Certificate1000
-public import Certificates.Certificate1001
-public import Certificates.Certificate1002
-public import Certificates.Certificate1003
 public import Certificates.Certificate1004
 public import Certificates.Certificate1005
 public import Certificates.Certificate1006
 public import Certificates.Certificate1007
-public import Certificates.Certificate1008
-public import Certificates.Certificate1009
 public import Certificates.Certificate1010
 public import Certificates.Certificate1011
-public import Certificates.Certificate1012
-public import Certificates.Certificate1013
-public import Certificates.Certificate1014
-public import Certificates.Certificate1015
-public import Certificates.Certificate1016
-public import Certificates.Certificate1017
-public import Certificates.Certificate1018
-public import Certificates.Certificate1019
-public import Certificates.Certificate1
 public import Certificates.Certificate10
 public import Certificates.Certificate11
 public import Certificates.Certificate12
-public import Certificates.Certificate2
 public import Certificates.Certificate3
 public import Certificates.Certificate4
 public import Certificates.Certificate44
@@ -62,7 +46,6 @@ public import CFSG.Certificates.Kernel.Th.Gen.Sylow3
 public import CFSG.Certificates.Kernel.Th.Gen.Sylow5
 public import CFSG.Certificates.Kernel.Th.Gen.Sylow7
 public import CFSG.Certificates.Kernel.Th.S.HswTC
-public import CFSG.Sporadic.Bridge.M11CheckInputs
 public import CFSG.Sporadic.FischerOddCore.Fi24AlmostSimple
 public import CFSG.Sporadic.FischerOddCore.Fi24R2CompBase
 public import CFSG.Sporadic.FischerOddCore.FischerOuterBasic
@@ -70,7 +53,6 @@ public import CFSG.Sporadic.Schreier.MathieuOddCoreWords
 public import CFSG.Sporadic.Th.KernelInputsBase
 import CFSG.Dihedral.GorensteinWalter.GLSemilinearDescent
 import CFSG.GH74.BNPair.Defs
-import CFSG.GH74.GLS.Defs
 import CFSG.GH74.GLS.IVK.L2.Hilbert90Core
 import CFSG.GH74.GLS.IVK.L2.Lemma19c
 import CFSG.GH74.GLS.IVK.L2.SylowAux
@@ -87,8 +69,13 @@ import CFSG.LocalAnalysis.ComponentClassification.PrimeComplementQuotientCompone
 import CFSG.LocalAnalysis.ComponentInitial.BlockOvergroupDichotomy
 import CFSG.LocalAnalysis.ComponentInitial.GeneralizedFittingProduct
 import CFSG.LocalAnalysis.SectionRank.Ccomm.Critical
-import CFSG.Permutation.AlternatingAutomorphism
 import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.ConjugatedInvertedSubgroup
+import CFSG.Mathlib.GroupTheory.IsPerfect
+import CFSG.Permutation.AlternatingAutomorphism.JohnsonGraphAction
+import CFSG.Permutation.AlternatingAutomorphism.JohnsonGraphIso
+import CFSG.Permutation.AlternatingAutomorphism.ThreeCycle
+import CFSG.Permutation.AlternatingAutomorphism.ThreeCyclesPreserved
+import CFSG.Mathlib.Algebra.Group.End
 
 public section
 
@@ -96,14 +83,6 @@ namespace CFSG.LocalAnalysis.RankThreeUC.AGL81C.S631
 
 open CFSG.ComponentClassification.OuterAutomorphisms
 open scoped MatrixGroups
-
-private theorem exists_conj_of_mulAut_congr {L S : Type*} [Group L] [Group S] (e : L ≃* S)
-    (α : MulAut L) (h : ∃ y : S, MulAut.congr e α = MulAut.conj y) :
-    ∃ y : L, α = MulAut.conj y := by
-  obtain ⟨y, hy⟩ := h
-  refine ⟨e.symm y, ?_⟩
-  apply (MulAut.congr e).injective
-  rw [hy, CFSG.ComponentClassification.OuterAutomorphisms.congr_conj, e.apply_symm_apply]
 
 private theorem exists_conj_of_pow_eq_one_of_isPGroup_outer {X : Type*} [Group X]
     (hOut : IsPGroup 2 (Outer X)) {r : ℕ} (hr : r.Prime) (hr2 : r ≠ 2)
@@ -170,7 +149,7 @@ theorem exists_conj_of_centerQuotient_a7 {X : Type*} [Group X]
           rw [← CFSG.Quasithin.S152V.inducedAut_apply]
       _ = (ψ (QuotientGroup.mk x))⁻¹ * ψ (QuotientGroup.mk x) := by rw [hβ]; rfl
       _ = 1 := inv_mul_cancel _
-  have hβ1 : β = 1 := CFSG.Quasithin.S152V.mulAut_eq_one_of_central hperf β hcent
+  have hβ1 : β = 1 := mulAut_eq_one_of_central hperf β hcent
   dsimp only [β] at hβ1
   have := congrArg (fun t : MulAut X => MulAut.conj y * t) hβ1
   simpa using this
@@ -180,7 +159,7 @@ private theorem exists_conj_of_mulEquiv_sl2 {L : Type*} {F : Type} [Group L] [Fi
     (h3 : 3 < q ^ f) (hr : r.Prime) (hr2 : r ≠ 2) (hrf : ¬ r ∣ f)
     (e : L ≃* SL(2, F)) (α : MulAut L) (hα : α ^ r = 1) :
     ∃ y : L, α = MulAut.conj y := by
-  apply exists_conj_of_mulAut_congr e α
+  apply exists_conj_of_congr e α
   have hα' : (MulAut.congr e α) ^ r = 1 := by rw [← map_pow, hα, map_one]
   exact CFSG.GH74.GLS.LU.Local.sl2_aut_inner_of_prime hq hF hq2 h3 hr hr2 hrf _ hα'
 
@@ -195,7 +174,7 @@ theorem exists_conj_of_pow_eq_one {p : ℕ} [Fact p.Prime] (hp5 : 5 ≤ p)
   have hp2 : p ≠ 2 := by omega
   have hp : p.Prime := Fact.out
   rcases CFSG.RankThree.SubgroupLists.mitchell_quasisimple_sp4_of
-    CFSG.RankThree.SubgroupLists.mitchellPartThree_holds
+    CFSG.RankThree.SubgroupLists.mitchellPartThree_of_noFourPair
     CFSG.RankThree.SubgroupLists.fischerSpClique
     CFSG.RankThree.SubgroupLists.fischerOrthClique
     CFSG.RankThree.SubgroupLists.fischerSpCard

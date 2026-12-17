@@ -1,37 +1,15 @@
 module
 
 public import CFSG.Quasithin.Vol2.Ch12Sec9Lemma4DIF4bBase
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod
 
 public section
 
 namespace CFSG.Quasithin.H13.C1294
 
 open CFSG.Quasithin
-
-theorem exists_pair_of_card_two {G : Type*} [Group G] (N : Subgroup G) (h : Nat.card N = 2) :
-    ∃ z ∈ N, z ≠ 1 ∧ ∀ g ∈ N, g = 1 ∨ g = z := by
-  obtain ⟨x, y, hxy, hall⟩ := Nat.card_eq_two_iff.1 h
-  have hmem : ∀ g : N, g = x ∨ g = y := fun g => by
-    have : g ∈ ({x, y} : Set N) := by
-      rw [hall]
-      exact Set.mem_univ _
-    simpa using this
-  have hxy' : (x : G) ≠ (y : G) := fun e => hxy (Subtype.ext e)
-  rcases hmem ⟨1, N.one_mem⟩ with h1 | h1
-  · have hx1 : (x : G) = 1 := (congrArg Subtype.val h1).symm
-    refine ⟨(y : G), y.2, fun e => hxy' (hx1.trans e.symm), fun g hg => ?_⟩
-    rcases hmem ⟨g, hg⟩ with h2 | h2
-    · left
-      exact (congrArg Subtype.val h2).trans hx1
-    · right
-      exact congrArg Subtype.val h2
-  · have hy1 : (y : G) = 1 := (congrArg Subtype.val h1).symm
-    refine ⟨(x : G), x.2, fun e => hxy' (e.trans hy1.symm), fun g hg => ?_⟩
-    rcases hmem ⟨g, hg⟩ with h2 | h2
-    · right
-      exact congrArg Subtype.val h2
-    · left
-      exact (congrArg Subtype.val h2).trans hy1
 
 section NoTwo
 
@@ -81,7 +59,7 @@ theorem fix_all (q : W → ZMod 2) (B : LinearMap.BilinForm (ZMod 2) W)
       have hxy : q (x + y) = 1 := by
         rw [hq, hqx, hyq, hyB, add_zero, zero_add]
       have hsplit : y + (x + y) = x := by
-        rw [← add_assoc, add_comm y x, add_assoc, add_self_eq_zero', add_zero]
+        rw [← add_assoc, add_comm y x, add_assoc, add_self_V, add_zero]
       have hzy : z y = y := fix_of_nonsing q B hq hB z hz hyq
       have hzxy : z (x + y) = x + y := fix_of_nonsing q B hq hB z hz hxy
       calc z x = z (y + (x + y)) := by rw [hsplit]

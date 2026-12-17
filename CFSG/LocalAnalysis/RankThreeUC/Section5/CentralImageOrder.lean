@@ -33,7 +33,7 @@ theorem card_le_two {p : ℕ} {P T B : Subgroup G} {e : ℕ} {V : Type} [AddComm
   set Z' := (Z P T B).subgroupOf (K P T B)
   have hZK := Z_le_K P T B
   have hrange : Z'.map β = (β.comp Z'.subtype).range := by
-    ext x; simp [MonoidHom.mem_range, Subgroup.mem_map]
+    ext x; simp [Subgroup.mem_map]
   have hle : (H.subgroupOf (K P T B)).subgroupOf Z' ≤ (β.comp Z'.subtype).ker := by
     intro z hz
     rw [MonoidHom.mem_ker]

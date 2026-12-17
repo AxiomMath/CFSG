@@ -9,13 +9,14 @@ public import CFSG.LocalAnalysis.ComponentClassification.CatalogueBOrthogonalFix
 public import CFSG.RankThree.Classical.SteinbergBYOrthogonalGates
 public import CFSG.CGT.Timmesfeld75.L2Pair
 public import CFSG.CGT.Timmesfeld75.ListWCBasic
-public import CFSG.ClassicalGroups
 public import CFSG.LocalAnalysis.ComponentClassification.CatLeafProofOddPSL
 public import CFSG.RankThree.CentralLiftSO.SplitTorusWeyl
 public import CFSG.RankThree.PartOne.KC.OrthogonalFieldDescentCore
 public import CFSG.RankThree.PartOne.KC.OrthogonalFieldDescentDisplayed
 public import CFSG.RankThree.PartOne.KC.OrthogonalFieldDescentTags
 public import CFSG.RankThree.SteinbergR3EOrthogonalCoprimeCyclic
+public import CFSG.ClassicalGroups.SpecialLinear.InvolutionTransvectionClass
+public import CFSG.ClassicalGroups.SpecialLinear.TransvectionConjugacy
 
 public noncomputable section
 
@@ -121,6 +122,6 @@ theorem cl24_odd_omega_field_oddLieCentralQuotient {K : Type} [Field K] [Finite 
   let eTot := ((QuotientGroup.congr _ _ eL (Subgroup.map_center_eq eL)).trans eZ).trans
     (QuotientGroup.congr _ _ (commutatorEquiv Θ) (Subgroup.map_center_eq (commutatorEquiv Θ)))
   exact ⟨τ', n', f / 2, hRel (f / 2) (by omega), hadm,
-    LieType.CurtisTits.lieModel_of_mulEquiv eTot.symm hlie⟩
+    Blueprint.LieModel.of_mulEquiv eTot.symm hlie⟩
 
 end CFSG.OddStandard.SmallF3.HypA2Leaves

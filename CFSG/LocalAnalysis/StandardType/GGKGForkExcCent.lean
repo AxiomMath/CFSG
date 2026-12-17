@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.StandardType.GGKGForkExcFrame
 public import CFSG.LocalAnalysis.StandardType.GGKGForkExcRootsB
 public import CFSG.LocalAnalysis.StandardType.GGKGForkExcRootsD
+import CFSG.Mathlib.FieldTheory.IsAlgClosed.AlgebraicClosure
 
 public section
 
@@ -13,21 +14,12 @@ open CFSG CFSG.Assembly CFSG.Open CFSG.Blueprint.Chevalley CFSG.LieType.Chevalle
   CFSG.HardMathSupport.Timmesfeld.Torality CFSG.LocalAnalysis.ComponentInitial
   CFSG.LocalAnalysis.ComponentInitial.FourGroupChevalley CFSG.RankThree.PartOne.KE
 
-private theorem ggKGEx_units_map_fr_eq_pow
-    {K : Type} [Field K] (Fr : AlgebraicClosure K →+* AlgebraicClosure K)
-    (hFr : ∀ c, Fr c = c ^ Nat.card K) (u : (AlgebraicClosure K)ˣ) :
-    Units.map Fr.toMonoidHom u = u ^ Nat.card K := by
-  apply Units.ext
-  rw [Units.coe_map]
-  change Fr ↑u = ↑u ^ Nat.card K
-  rw [hFr]
-
-private theorem ggKGEx_units_map_fr_inv_eq_self
+public theorem ggKGEx_units_map_fr_inv_eq_self
     {K : Type} [Field K] {p : ℕ} (Fr : AlgebraicClosure K →+* AlgebraicClosure K)
     (hFr : ∀ c, Fr c = c ^ Nat.card K) {b : (AlgebraicClosure K)ˣ} (hb : b ^ p = 1)
     {k : ℕ} (hq : Nat.card K = p * k - 1) (hpk : 1 ≤ p * k) :
     (Units.map Fr.toMonoidHom b)⁻¹ = b := by
-  rw [ggKGEx_units_map_fr_eq_pow Fr hFr b, hq]
+  rw [ggKGEp_units_map_fr_eq_pow Fr hFr b, hq]
   have h1 : b ^ (p * k) = 1 := by rw [pow_mul, hb, one_pow]
   have h2 : b ^ (p * k - 1) = b⁻¹ := by
     apply eq_inv_of_mul_eq_one_left
@@ -40,17 +32,17 @@ private noncomputable def ggKGEx_w0 (τ : Tag) : WeylGroup τ :=
 private theorem ggKGEx_w0_smul_E7
     (i : Fin Tag.E7.rank) :
     ggKGEx_w0 .E7 • (Pi.single i 1 : Fin Tag.E7.rank → ℤ) = -Pi.single i 1 := by
-  fin_cases i <;> (rw [ggKGEx_w0, wordProd_smul]; decide +kernel)
+  fin_cases i <;> (rw [ggKGEx_w0, HardMathSupport.Cooperstein.Coordinator.CurtisExc.wordProd_smul']; decide +kernel)
 
 private theorem ggKGEx_w0_smul_E8
     (i : Fin Tag.E8.rank) :
     ggKGEx_w0 .E8 • (Pi.single i 1 : Fin Tag.E8.rank → ℤ) = -Pi.single i 1 := by
-  fin_cases i <;> (rw [ggKGEx_w0, wordProd_smul]; decide +kernel)
+  fin_cases i <;> (rw [ggKGEx_w0, HardMathSupport.Cooperstein.Coordinator.CurtisExc.wordProd_smul']; decide +kernel)
 
 private theorem ggKGEx_w0_smul_F4
     (i : Fin Tag.F4.rank) :
     ggKGEx_w0 .F4 • (Pi.single i 1 : Fin Tag.F4.rank → ℤ) = -Pi.single i 1 := by
-  fin_cases i <;> (rw [ggKGEx_w0, wordProd_smul]; decide +kernel)
+  fin_cases i <;> (rw [ggKGEx_w0, HardMathSupport.Cooperstein.Coordinator.CurtisExc.wordProd_smul']; decide +kernel)
 
 def ggKGEx_phi : Equiv.Perm (Fin Tag.E6.rank) :=
   Equiv.swap ⟨0, by decide⟩ ⟨5, by decide⟩ * Equiv.swap ⟨2, by decide⟩ ⟨4, by decide⟩
@@ -59,7 +51,7 @@ private theorem ggKGEx_w0_smul_E6
     (i : Fin Tag.E6.rank) :
     ggKGEx_w0 .E6 • (Pi.single i 1 : Fin Tag.E6.rank → ℤ) = -Pi.single (ggKGEx_phi i) 1 := by
   fin_cases i <;>
-    (rw [ggKGEx_w0, wordProd_smul]; decide +kernel)
+    (rw [ggKGEx_w0, HardMathSupport.Cooperstein.Coordinator.CurtisExc.wordProd_smul']; decide +kernel)
 
 private theorem ggKGEx_w0_reversesSigns
     (τ : Tag) (hτ : τ = .E6 ∨ τ = .E7 ∨ τ = .E8 ∨ τ = .F4) :
@@ -221,7 +213,7 @@ private theorem ggKGEx_torus_pow_eq_image
   intro d hd hdp
   have hg0 : F.D.g0 ∈ adjointGroup τ (AlgebraicClosure K) := F.D.g0_mem
   have hdT : d ∈ torusGroup τ (AlgebraicClosure K) := (mem_twistedTorusOf.1 hd).1
-  have hdG : d ∈ adjointGroup τ (AlgebraicClosure K) := torusGroup_le_adjointGroup' hdT
+  have hdG : d ∈ adjointGroup τ (AlgebraicClosure K) := LocalAnalysis.RankFourTheoremC.crossExc_torusGroup_le_adjointGroup hdT
   set r : ModGL τ (AlgebraicClosure K) := F.D.g0 * d * F.D.g0⁻¹ with hrdef
   have hrG : r ∈ adjointGroup τ (AlgebraicClosure K) := mul_mem (mul_mem hg0 hdG) (inv_mem hg0)
   have hrF : Units.map (entrywiseHom Fr) r = r := by
@@ -290,7 +282,7 @@ theorem ggKGEx_hact_w_one
     have : Nonempty K := ⟨0⟩
     exact Nat.card_pos
   have hq : Nat.card K = p * k + 1 := by omega
-  rw [ggKGEx_units_map_fr_eq_pow Fr hFr (b i), hq, pow_add, pow_mul, hb i, one_pow, one_mul,
+  rw [ggKGEp_units_map_fr_eq_pow Fr hFr (b i), hq, pow_add, pow_mul, hb i, one_pow, one_mul,
     pow_one]
 
 theorem ggKGEx_hact_w_neg

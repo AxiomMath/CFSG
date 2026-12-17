@@ -113,14 +113,14 @@ theorem kerV_of_rho (h : Hyp331 G T M L D) {α : ↥L →* SL4}
     rw [hl, map_one] at h1
     refine Subgroup.mem_centralizer_iff.2 fun v hv => ?_
     have h2 := congrArg (fun φ : MulAut ↥(vPlus L T) => ((φ ⟨v, hv⟩ : ↥(vPlus L T)) : G)) h1
-    simp only [MulAut.one_apply, FLc.conjAct_coe] at h2
+    simp only [MulAut.one_apply, SimsF5.tr_conjAct_apply] at h2
     calc v * l = (l * v * (l : G)⁻¹) * l := by rw [← h2]
       _ = l * v := by group
   · intro hl
     apply hinj
     rw [map_one, hαv l]
     refine MulEquiv.ext fun v => Subtype.ext ?_
-    rw [FLc.conjAct_coe, MulAut.one_apply,
+    rw [SimsF5.tr_conjAct_apply, MulAut.one_apply,
       ← Subgroup.mem_centralizer_iff.1 hl v v.2, mul_inv_cancel_right]
 
 theorem exists_fdata_sum (h14 : Stmt3_3_14) (hGA : GriessAllModelsStatement)
@@ -178,6 +178,6 @@ theorem exists_mem_Y (h : Hyp331 G T M L D) {α : ↥L →* SL4}
       ((ρ g v : ↥(vPlus L T)) : G) = y * v * y⁻¹ := by
   obtain ⟨y, hy, hye⟩ := L3318.exists_mem_liftCore hαs hg
   refine ⟨y, hy, fun v => ?_⟩
-  rw [← hye, hαv, FLc.conjAct_coe]
+  rw [← hye, hαv, SimsF5.tr_conjAct_apply]
 
 end CFSG.Quasithin.H13.L3321

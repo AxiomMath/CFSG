@@ -5,6 +5,10 @@ public import CFSG.Quasithin.Background.B2FactorizationBaumannAux
 public import CFSG.Quasithin.EmptyFaithful.S151Basic
 public import CFSG.Quasithin.Background.B2FactorizationOffender
 public import CFSG.Quasithin.Background.F1Basic
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Shared.GroupTheory.ElementaryAbelianTransport_2
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
 
 public section
 
@@ -15,25 +19,6 @@ open CFSG.Open CFSG.Quasithin CFSG.QuasithinUnique CFSG.LieType.BorelTits
 variable {G : Type} [Group G] [Finite G]
 
 namespace TJ1
-
-theorem pCoreOf_inf_le {A X : Subgroup G} (hXA : X ≤ A) : pCoreOf 2 A ⊓ X ≤ pCoreOf 2 X := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  exact le_pCoreOf_of_le_normalizer 2 inf_le_right
-    (fun x hx => Subgroup.inf_normalizer_le_normalizer_inf
-      ⟨le_normalizer_pCoreOf 2 A (hXA hx), Subgroup.le_normalizer hx⟩)
-    ((pCoreOf_isPGroup 2 A).to_le inf_le_left)
-
-theorem normalizer_le_normalizer_D (R : Subgroup G) :
-    Subgroup.normalizer (R : Set G) ≤
-      Subgroup.normalizer (omegaOneCenterOf (thompsonJi R 1) : Set G) :=
-  normalizer_le_normalizer_of_map_mulEquiv (F := fun X => omegaOneCenterOf (thompsonJi X 1))
-    (fun φ X => by
-      show (omegaOneCenterOf (thompsonJi X 1)).map φ.toMonoidHom =
-        omegaOneCenterOf (thompsonJi (X.map φ.toMonoidHom) 1)
-      rw [omegaOneCenterOf_map_mulEquiv, thompsonJi_map_mulEquiv151]) R
-
-theorem thompsonJi_le' (R : Subgroup G) (i : ℕ) : thompsonJi R i ≤ R :=
-  iSup₂_le fun _ hB => hB.1
 
 theorem mem_pCoreOf_of_centralizes {X Y R : Subgroup G} (hYX : Y ≤ X)
     (hXY : X ≤ Subgroup.normalizer (Y : Set G)) (hXYR : X = Y ⊔ R) (hR : IsSylowTwoOf R X)
@@ -118,7 +103,7 @@ theorem inverts_of_not_mem {X Y R : Subgroup G} {p : ℕ} (hp : p.Prime) (hYX : 
   have hcY : ∀ g ∈ X, ∀ c ∈ Y, g * c * g⁻¹ ∈ Y := fun g hg c hc =>
     (Subgroup.mem_normalizer_iff.mp (hXY hg) c).mp hc
   have hWY : ∀ w ∈ W, ∀ y ∈ Y, w * y * w⁻¹ * y⁻¹ ∈ O := fun w hw y hy => by
-    refine pCoreOf_inf_le hYX ⟨?_, ?_⟩
+    refine C.pCoreOf_inf_le_of_le hYX ⟨?_, ?_⟩
     · rw [show w * y * w⁻¹ * y⁻¹ = w * (y * w⁻¹ * y⁻¹) by group]
       exact W.mul_mem hw ((Subgroup.mem_normalizer_iff.mp (le_normalizer_pCoreOf 2 X (hYX hy))
         _).mp (W.inv_mem hw))
@@ -199,14 +184,6 @@ theorem mul_mem_of_not_mem {X Y R : Subgroup G} {p : ℕ} (hp : p.Prime) (hYX : 
   rw [e]
   exact hcO y (hYX hy) _ ((pCoreOf 2 Y).mul_mem h2 (hcO a (hRX haR) _ h1))
 
-omit [Finite G] in
-theorem zpow_eq_one_or_self {a : G} (ha2 : a ^ 2 = 1) (k : ℤ) : a ^ k = 1 ∨ a ^ k = a := by
-  obtain ⟨q, hq⟩ : ∃ q : ℤ, k = 2 * q ∨ k = 2 * q + 1 := ⟨k / 2, by omega⟩
-  have h2 : a ^ (2 : ℤ) = 1 := by rw [zpow_ofNat]; exact ha2
-  rcases hq with rfl | rfl
-  · left; rw [zpow_mul, h2, one_zpow]
-  · right; rw [zpow_add, zpow_mul, h2, one_zpow, one_mul, zpow_one]
-
 theorem card_eq_two_mul_inf {X Y R : Subgroup G} {p : ℕ} (hp : p.Prime) (hYX : Y ≤ X)
     (hXY : X ≤ Subgroup.normalizer (Y : Set G)) (hYp : (pCoreOf 2 Y).relIndex Y = p)
     (hXYR : X = Y ⊔ R) (hR : IsSylowTwoOf R X) {A : Subgroup G} (hAR : A ≤ R)
@@ -220,12 +197,12 @@ theorem card_eq_two_mul_inf {X Y R : Subgroup G} {p : ℕ} (hp : p.Prime) (hYX :
     rw [inv_eq_iff_mul_eq_one, ← pow_two, ha2]
   have hZ : ∀ x ∈ Subgroup.zpowers a, x = 1 ∨ x = a := fun x hx => by
     obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.mp hx
-    exact zpow_eq_one_or_self ha2 k
+    exact rankBound_zpow_cases ha2 k
   have hcomm : ∀ x ∈ A ⊓ W, ∀ y ∈ Subgroup.zpowers a, x * y = y * x := fun x hx y hy => by
     rcases hZ y hy with rfl | rfl
     · rw [one_mul, mul_one]
-    · exact comm_of_isElemAbelian hA hx.1 haA
-  have hn := le_normalizer_of_commute hcomm
+    · exact ClassicalInvolution.Generic.DeltaClosure.comm_of_mem_elemAbelian hA hx.1 haA
+  have hn := CFSG.q_normalizes_of_comm hcomm
   have hsup : (A ⊓ W) ⊔ Subgroup.zpowers a = A := by
     apply le_antisymm (sup_le inf_le_left (Subgroup.zpowers_le.mpr haA))
     intro b hbA
@@ -234,7 +211,7 @@ theorem card_eq_two_mul_inf {X Y R : Subgroup G} {p : ℕ} (hp : p.Prime) (hYX :
     · have hb2W : b ^ 2 ∈ W := by rw [hA.2 b hbA]; exact hW1
       have hab : a * b ∈ W :=
         mul_mem_of_not_mem hp hYX hXY hYp hXYR hR (hAR haA) haW ha2W (hAR hbA) hbW hb2W
-      rw [show b = (a * b) * a⁻¹ by rw [comm_of_isElemAbelian hA haA hbA]; group]
+      rw [show b = (a * b) * a⁻¹ by rw [ClassicalInvolution.Generic.DeltaClosure.comm_of_mem_elemAbelian hA haA hbA]; group]
       exact Subgroup.mul_mem _ (Subgroup.mem_sup_left ⟨A.mul_mem haA hbA, hab⟩)
         (Subgroup.mem_sup_right (Subgroup.inv_mem _ (Subgroup.mem_zpowers a)))
   have hinf : (A ⊓ W) ⊓ Subgroup.zpowers a = ⊥ := by
@@ -280,7 +257,7 @@ theorem le_normalizer_wOne {X R W : Subgroup G} (hWR : W ≤ R)
     · refine isElemAbelian_of_forall' (fun u hu v hv => ?_) fun u hu => ?_
       · obtain ⟨b, hb, rfl⟩ := hu
         obtain ⟨c, hc, rfl⟩ := hv
-        rw [← map_mul, ← map_mul, comm_of_isElemAbelian hB.1.2.1 hb hc]
+        rw [← map_mul, ← map_mul, ClassicalInvolution.Generic.DeltaClosure.comm_of_mem_elemAbelian hB.1.2.1 hb hc]
       · obtain ⟨b, hb, rfl⟩ := hu
         rw [← map_pow, hB.1.2.1.2 b hb, map_one]
     · rw [Subgroup.card_map_of_injective (MulAut.conj x).injective]
@@ -304,12 +281,12 @@ theorem mem_wOne_of_comm {R W : Subgroup G} (hWR : W ≤ R) (hm : 2 ≤ CFSG.Ope
     (by rw [hcard]; exact pow_dvd_pow 2 (by omega)) bot_le
   have hZ : ∀ x ∈ Subgroup.zpowers c, x = 1 ∨ x = c := fun x hx => by
     obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.mp hx
-    exact zpow_eq_one_or_self hc2 k
+    exact rankBound_zpow_cases hc2 k
   have hcomm : ∀ x ∈ K, ∀ y ∈ Subgroup.zpowers c, x * y = y * x := fun x hx y hy => by
     rcases hZ y hy with rfl | rfl
     · rw [one_mul, mul_one]
     · exact (hcW' x (le_wOne hB₀ hB₀W (hKB hx))).symm
-  have hKe : IsElemAbelian 2 K := isElemAbelian_of_le hKB hB₀.2.1
+  have hKe : IsElemAbelian 2 K := HardMathSupport.Solomon.Proving.isElemAbelian_two_of_le hKB hB₀.2.1
   have hZe : IsElemAbelian 2 (Subgroup.zpowers c) :=
     isElemAbelian_of_forall' (fun x hx y hy => by
       rcases hZ x hx with rfl | rfl <;> rcases hZ y hy with rfl | rfl <;> simp)
@@ -325,7 +302,7 @@ theorem mem_wOne_of_comm {R W : Subgroup G} (hWR : W ≤ R) (hm : 2 ≤ CFSG.Ope
   have hcz : Nat.card (Subgroup.zpowers c) = 2 := by
     rw [Nat.card_zpowers]
     exact orderOf_eq_prime hc2 hc1
-  have h := card_sup_mul_card_inf (le_normalizer_of_commute hcomm)
+  have h := card_sup_mul_card_inf (CFSG.q_normalizes_of_comm hcomm)
   rw [hinf, Subgroup.card_bot, mul_one, hcz, hKc] at h
   have hB' : IsElemAbelianCorank R 1 (K ⊔ Subgroup.zpowers c) := by
     refine ⟨sup_le (hKB.trans hB₀.1) (Subgroup.zpowers_le.mpr (hWR hcW)), hBe, ?_⟩
@@ -350,9 +327,9 @@ theorem omegaOneCenterOf_J1_le {X R : Subgroup G} (hR : IsSylowTwoOf R X) (hchar
   have hW2 : IsPGroup 2 W := pCoreOf_isPGroup 2 X
   have hW'W : W' ≤ W := wOne_le R W
   have hXW' : X ≤ Subgroup.normalizer (W' : Set G) := le_normalizer_wOne hWR hXW
-  have hDc : D ≤ centerOf (thompsonJi R 1) := B2F.omegaOneCenterOf_le_centerOf _
-  have hDR : D ≤ R := (hDc.trans inf_le_left).trans (thompsonJi_le' R 1)
-  have hDe : IsElemAbelian 2 D := B2F.isElemAbelian_omegaOneCenterOf _
+  have hDc : D ≤ centerOf (thompsonJi R 1) := RankThree.PartTwo.Sec15.SimsBaumann.sbred_omegaOneCenterOf_le _
+  have hDR : D ≤ R := (hDc.trans inf_le_left).trans (Setting1516.thompsonJi_le_self1516 R 1)
+  have hDe : IsElemAbelian 2 D := RankThree.PartTwo.Sec15.SimsBaumann.sbred_isElemAbelian _
   have hDW' : ∀ δ ∈ D, ∀ w ∈ W', δ * w = w * δ := fun δ hδ w hw =>
     (Subgroup.mem_centralizer_iff.mp (hDc hδ).2 w (wOne_le_thompsonJi R W hw)).symm
   have hRD : R ≤ Subgroup.normalizer (D : Set G) :=
@@ -452,13 +429,13 @@ theorem inf_le_wOne {X Y R : Subgroup G} {p : ℕ} (hp : p.Prime) (hYX : Y ≤ X
     obtain ⟨K, hKc, hbK, hKA⟩ := Sylow.exists_subgroup_card_pow_prime_le_le Nat.prime_two hzb
       (by rw [hAc]; exact pow_dvd_pow 2 (Nat.sub_le _ _)) (Subgroup.zpowers_le.mpr hb.1)
     have hK : IsElemAbelianCorank R 1 K := by
-      refine ⟨hKA.trans hA.1, isElemAbelian_of_le hKA hA.2.1, ?_⟩
+      refine ⟨hKA.trans hA.1, HardMathSupport.Solomon.Proving.isElemAbelian_two_of_le hKA hA.2.1, ?_⟩
       rw [hKc, pow_one, ← pow_succ, Nat.sub_add_cancel (by omega)]
     exact le_wOne hK (hKA.trans hAW) (hbK (Subgroup.mem_zpowers b))
   · obtain ⟨a, haA, haW⟩ := Set.not_subset.mp hAW
     have h := card_eq_two_mul_inf hp hYX hXY hYp hXYR hR hA.1 hA.2.1 haA haW
     have hK : IsElemAbelianCorank R 1 (A ⊓ W) := by
-      refine ⟨inf_le_left.trans hA.1, isElemAbelian_of_le inf_le_left hA.2.1, ?_⟩
+      refine ⟨inf_le_left.trans hA.1, HardMathSupport.Solomon.Proving.isElemAbelian_two_of_le inf_le_left hA.2.1, ?_⟩
       rw [pow_one, mul_comm, ← h, hAc]
     exact le_wOne hK inf_le_right
 
@@ -475,10 +452,10 @@ theorem exists_transvection {X Y R : Subgroup G} {p : ℕ} (hp : p.Prime) (hYX :
   set Ω := omegaOneCenterOf W' with hΩdef
   have hRX : R ≤ X := hR.1
   have hWR : W ≤ R := pCoreOf_two_le_of_sylowIn hRX hR.2.1 hR.2.2
-  have hΩc : Ω ≤ centerOf W' := B2F.omegaOneCenterOf_le_centerOf W'
+  have hΩc : Ω ≤ centerOf W' := RankThree.PartTwo.Sec15.SimsBaumann.sbred_omegaOneCenterOf_le W'
   have hΩW' : Ω ≤ W' := hΩc.trans inf_le_left
   have hΩR : Ω ≤ R := (hΩW'.trans (wOne_le R W)).trans hWR
-  have hΩe : IsElemAbelian 2 Ω := B2F.isElemAbelian_omegaOneCenterOf W'
+  have hΩe : IsElemAbelian 2 Ω := RankThree.PartTwo.Sec15.SimsBaumann.sbred_isElemAbelian W'
   have hΩcomm : ∀ ω ∈ Ω, ∀ w ∈ W', ω * w = w * ω := fun ω hω w hw =>
     (Subgroup.mem_centralizer_iff.mp (hΩc hω).2 w hw).symm
   have hAW' := inf_le_wOne hp hYX hXY hYp hXYR hR hm hA
@@ -494,7 +471,7 @@ theorem exists_transvection {X Y R : Subgroup G} {p : ℕ} (hp : p.Prime) (hYX :
     have h12 : ω₁ ^ 2 = 1 := hΩe.2 ω₁ hω₁
     have hZ : ∀ x ∈ Subgroup.zpowers ω₁, x = 1 ∨ x = ω₁ := fun x hx => by
       obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.mp hx
-      exact zpow_eq_one_or_self h12 k
+      exact rankBound_zpow_cases h12 k
     have hcomm : ∀ x ∈ A ⊓ W, ∀ y ∈ Subgroup.zpowers ω₁, x * y = y * x := fun x hx y hy => by
       rcases hZ y hy with h | h <;> rw [h]
       · rw [one_mul, mul_one]
@@ -505,7 +482,7 @@ theorem exists_transvection {X Y R : Subgroup G} {p : ℕ} (hp : p.Prime) (hYX :
         fun x hx => by rcases hZ x hx with h | h <;> simp [h, h12]
     set B := (A ⊓ W) ⊔ Subgroup.zpowers ω₁ with hBdef
     have hBe : IsElemAbelian 2 B :=
-      isElemAbelian_sup (isElemAbelian_of_le inf_le_left hA.2.1) hZe hcomm
+      isElemAbelian_sup (HardMathSupport.Solomon.Proving.isElemAbelian_two_of_le inf_le_left hA.2.1) hZe hcomm
     have hBR : B ≤ R := sup_le (inf_le_left.trans hA.1) (Subgroup.zpowers_le.mpr (hΩR hω₁))
     have hinf : (A ⊓ W) ⊓ Subgroup.zpowers ω₁ = ⊥ := by
       rw [eq_bot_iff]
@@ -517,25 +494,25 @@ theorem exists_transvection {X Y R : Subgroup G} {p : ℕ} (hp : p.Prime) (hYX :
     have hcz : Nat.card (Subgroup.zpowers ω₁) = 2 := by
       rw [Nat.card_zpowers]
       exact orderOf_eq_prime h12 hω₁1
-    have hBc := card_sup_mul_card_inf (le_normalizer_of_commute hcomm)
+    have hBc := card_sup_mul_card_inf (CFSG.q_normalizes_of_comm hcomm)
     rw [← hBdef, hinf, Subgroup.card_bot, mul_one, hcz] at hBc
-    have hBle := H.card_le_two_pow_pRank hBR hBe
+    have hBle := LocalAnalysis.EvenBN.TrialityD4.card_le_two_pow_pRank hBR hBe
     have hBeq : Nat.card B = 2 ^ CFSG.Open.pRank 2 R := by omega
     have hω₂B : ω₂ ∈ B := by
       refine mem_of_card_eq_two_pow_pRank hBR hBe hBeq (hΩR hω₂) (hΩe.2 ω₂ hω₂) fun b hb => ?_
       have hbsup := (F1.mem_sup_iff_exists_mul_of_normalizes
-        (le_normalizer_of_commute fun y hy x hx => (hcomm x hx y hy).symm)).mp hb
+        (CFSG.q_normalizes_of_comm fun y hy x hx => (hcomm x hx y hy).symm)).mp hb
       obtain ⟨u, hu, v, hv, rfl⟩ := hbsup
       have h1 : ω₂ * u = u * ω₂ := hΩcomm ω₂ hω₂ u (hAW' hu)
       have h2 : ω₂ * v = v * ω₂ := by
         rcases hZ v hv with rfl | rfl
         · rw [one_mul, mul_one]
-        · exact comm_of_isElemAbelian hΩe hω₂ hω₁
+        · exact ClassicalInvolution.Generic.DeltaClosure.comm_of_mem_elemAbelian hΩe hω₂ hω₁
       calc ω₂ * (u * v) = (ω₂ * u) * v := by group
         _ = u * (ω₂ * v) := by rw [h1]; group
         _ = u * v * ω₂ := by rw [h2]; group
     obtain ⟨u, hu, v, hv, huv⟩ := (F1.mem_sup_iff_exists_mul_of_normalizes
-      (le_normalizer_of_commute fun y hy x hx => (hcomm x hx y hy).symm)).mp hω₂B
+      (CFSG.q_normalizes_of_comm fun y hy x hx => (hcomm x hx y hy).symm)).mp hω₂B
     rcases hZ v hv with h | h
     · rw [h, mul_one] at huv
       exact absurd (huv ▸ hu.1) hω₂A
@@ -550,19 +527,19 @@ theorem exists_transvection {X Y R : Subgroup G} {p : ℕ} (hp : p.Prime) (hYX :
   have haX : a ∈ X := hRX (hA.1 haA)
   by_cases hΩA : Ω ≤ A
   · refine ⟨1, Ω.one_mem, fun ω hω => Or.inl ?_⟩
-    rw [comm_of_isElemAbelian hA.2.1 haA (hΩA hω), mul_inv_cancel_right, mul_inv_cancel]
+    rw [ClassicalInvolution.Generic.DeltaClosure.comm_of_mem_elemAbelian hA.2.1 haA (hΩA hω), mul_inv_cancel_right, mul_inv_cancel]
   · obtain ⟨ω₁, hω₁, hω₁A⟩ := Set.not_subset.mp hΩA
     refine ⟨a * ω₁ * a⁻¹ * ω₁⁻¹, Ω.mul_mem ((Subgroup.mem_normalizer_iff.mp (hXΩ haX) ω₁).mp hω₁)
       (Ω.inv_mem hω₁), fun ω hω => ?_⟩
     by_cases hωA : ω ∈ A
     · left
-      rw [comm_of_isElemAbelian hA.2.1 haA hωA, mul_inv_cancel_right, mul_inv_cancel]
+      rw [ClassicalInvolution.Generic.DeltaClosure.comm_of_mem_elemAbelian hA.2.1 haA hωA, mul_inv_cancel_right, mul_inv_cancel]
     · right
       obtain ⟨c, hcA, rfl⟩ : ∃ c ∈ A, ω = ω₁ * c :=
         ⟨ω₁ * ω, hdiff ω₁ hω₁ hω₁A ω hω hωA, by
           rw [← mul_assoc, ← pow_two, hΩe.2 ω₁ hω₁, one_mul]⟩
       have hac : a * c * a⁻¹ = c := by
-        rw [comm_of_isElemAbelian hA.2.1 haA hcA, mul_inv_cancel_right]
+        rw [ClassicalInvolution.Generic.DeltaClosure.comm_of_mem_elemAbelian hA.2.1 haA hcA, mul_inv_cancel_right]
       calc a * (ω₁ * c) * a⁻¹ * (ω₁ * c)⁻¹ = (a * ω₁ * a⁻¹) * (a * c * a⁻¹) * c⁻¹ * ω₁⁻¹ := by
             group
         _ = a * ω₁ * a⁻¹ * ω₁⁻¹ := by rw [hac]; group
@@ -579,11 +556,11 @@ theorem exists_corank_one_le {X Y R : Subgroup G} {p : ℕ} (hp : p.Prime) (hYX 
       (n := CFSG.Open.pRank 2 R - 1) (H := ⊥) (L := A)
       (by rw [Subgroup.card_bot]; exact one_dvd _)
       (by rw [hAc]; exact pow_dvd_pow 2 (Nat.sub_le _ _)) bot_le
-    refine ⟨K, ⟨hKA.trans hA.1, isElemAbelian_of_le hKA hA.2.1, ?_⟩, hKA.trans hAW⟩
+    refine ⟨K, ⟨hKA.trans hA.1, HardMathSupport.Solomon.Proving.isElemAbelian_two_of_le hKA hA.2.1, ?_⟩, hKA.trans hAW⟩
     rw [hKc, pow_one, ← pow_succ, Nat.sub_add_cancel (by omega)]
   · obtain ⟨a, haA, haW⟩ := Set.not_subset.mp hAW
     have h := card_eq_two_mul_inf hp hYX hXY hYp hXYR hR hA.1 hA.2.1 haA haW
-    refine ⟨A ⊓ pCoreOf 2 X, ⟨inf_le_left.trans hA.1, isElemAbelian_of_le inf_le_left hA.2.1,
+    refine ⟨A ⊓ pCoreOf 2 X, ⟨inf_le_left.trans hA.1, HardMathSupport.Solomon.Proving.isElemAbelian_two_of_le inf_le_left hA.2.1,
       ?_⟩, inf_le_right⟩
     rw [pow_one, mul_comm, ← h, hAc]
 
@@ -620,7 +597,7 @@ theorem thompson_J1_prime {X Y R : Subgroup G} {p : ℕ} (hp : p.Prime) (hp5 : 5
       exact le_bot_iff.mpr (Subgroup.eq_bot_of_card_eq B (by omega))
     have hD : omegaOneCenterOf (thompsonJi R 1) = ⊥ := by
       rw [hJ1]
-      exact le_bot_iff.mp ((B2F.omegaOneCenterOf_le_centerOf ⊥).trans inf_le_left)
+      exact le_bot_iff.mp ((RankThree.PartTwo.Sec15.SimsBaumann.sbred_omegaOneCenterOf_le ⊥).trans inf_le_left)
     rw [hD]
     intro x _
     rw [Subgroup.mem_normalizer_iff]
@@ -636,12 +613,12 @@ theorem thompson_J1_prime {X Y R : Subgroup G} {p : ℕ} (hp : p.Prime) (hp5 : 5
   have hXΩ : X ≤ Subgroup.normalizer (Ω : Set G) :=
     (TJ1.le_normalizer_wOne hWR hXW).trans
       (normalizer_le_normalizer_of_map_mulEquiv omegaOneCenterOf_map_mulEquiv W')
-  have hΩe : IsElemAbelian 2 Ω := B2F.isElemAbelian_omegaOneCenterOf W'
-  have hΩc : Ω ≤ centerOf W' := B2F.omegaOneCenterOf_le_centerOf W'
+  have hΩe : IsElemAbelian 2 Ω := RankThree.PartTwo.Sec15.SimsBaumann.sbred_isElemAbelian W'
+  have hΩc : Ω ≤ centerOf W' := RankThree.PartTwo.Sec15.SimsBaumann.sbred_omegaOneCenterOf_le W'
   set C := X ⊓ Subgroup.centralizer (Ω : Set G) with hCdef
   have hCn : X ≤ Subgroup.normalizer (C : Set G) := fun x hx =>
     Subgroup.inf_normalizer_le_normalizer_inf
-      ⟨Subgroup.le_normalizer hx, B2F.le_normalizer_centralizer hXΩ hx⟩
+      ⟨Subgroup.le_normalizer hx, B6.le_normalizer_centralizer hXΩ hx⟩
   by_cases hYC : Y ⊓ C ≤ O
   · left
     have hJΩ : thompsonJ R ≤ Subgroup.centralizer (Ω : Set G) := by
@@ -707,7 +684,7 @@ theorem thompson_J1_prime {X Y R : Subgroup G} {p : ℕ} (hp : p.Prime) (hp5 : 5
         (F1.mem_sup_iff_exists_mul_of_normalizes (hRX.trans hXY)).mp hcX
       obtain ⟨k, hk⟩ := hR2 ⟨r, hr⟩
       have hk' : r ^ 2 ^ k = 1 := by simpa using congrArg Subtype.val hk
-      obtain ⟨y', hy', he⟩ := A4.exists_pow_mul_eq hy (hRX.trans hXY hr) (2 ^ k)
+      obtain ⟨y', hy', he⟩ := GroupTheory.CoprimeActionSupport.exists_pow_eq_mul_pow hy (hRX.trans hXY hr) (2 ^ k)
       rw [hk', mul_one, ← hyr] at he
       have hcY : (c : G) ^ 2 ^ k ∈ Y ⊓ C := ⟨he ▸ hy', C.pow_mem c.2 _⟩
       obtain ⟨j, hj⟩ := (pCoreOf_isPGroup 2 Y) ⟨_, hYC hcY⟩

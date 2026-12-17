@@ -3,6 +3,7 @@ module
 public import CFSG.Quasithin.EmptyFaithful.GoldschmidtA312U3B6Val2
 public import CFSG.Quasithin.EmptyFaithful.GoldschmidtA312U3B6Val3
 public import CFSG.RankThree.SubgroupLists.LinearTwoFamily
+import CFSG.Mathlib.Order.Hom.PowersetCard
 
 public section
 
@@ -20,7 +21,7 @@ theorem valentiner_inner {K : Type} [Field K] [Finite K] (h5 : (5 : K) ≠ 0)
     (hg : ∀ x ∈ H, g * x * g⁻¹ ∈ H) (α : MulAut (H ⧸ Subgroup.center H))
     (hα : ∀ x : H, α (QuotientGroup.mk x) = QuotientGroup.mk ⟨g * x * g⁻¹, hg x x.2⟩) :
     ∃ A : PGL2 F, pgl2InnerAutPSL2 F hK hcard A = MulAut.congr (toPSL2 e) α := by
-  obtain ⟨i, hi⟩ := exists_sq_neg_one_card_nine hF
+  obtain ⟨i, hi⟩ := exists_sqrt_neg_one hF
   have hl := sq_add_sub_one_eq_zero hF hi
   set l : F := 1 - i with hldef
   set e' := toPSL2 e with he'

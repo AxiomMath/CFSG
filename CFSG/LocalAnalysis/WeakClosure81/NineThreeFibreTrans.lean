@@ -11,12 +11,6 @@ open scoped Pointwise commutatorElement
 
 variable {G : Type} [Group G] [Finite G] {V T A K S X : Subgroup G} {p : ℕ} {g x : G}
 
-omit [Finite G] in
-private theorem nine3_conjSubgroup_iSup {ι : Sort*} (B : ι → Subgroup G) (g : G) :
-    conjSubgroup (⨆ i, B i) g = ⨆ i, conjSubgroup (B i) g := by
-  simp only [CFSG.Quasithin.conjSubgroup]
-  exact Subgroup.map_iSup _ _
-
 theorem nine3_oddFrame_trans (hc : Nine3Choice V T A K S X p g x) (_hI : Nine3IFacts V K S)
     {ρ : ↥K →* Equiv.Perm (ZMod p)} (hρ : Nine3FibreAct K S p x ρ) (a b : ZMod p) (hab : a ≠ b)
     {d e : Nine3Hbar V K} (hd : d ∈ Nine3Dbar V K)
@@ -73,7 +67,7 @@ theorem nine3_oddFrame_trans (hc : Nine3Choice V T A K S X p g x) (_hI : Nine3IF
       exact hδD.1
     have hJeq : conjSubgroup (⨆ r ∈ pCoreOf 2 K, conjSubgroup A ((y : G) * r)) (k : G)⁻¹ =
         ⨆ r ∈ pCoreOf 2 K, conjSubgroup A ((y : G) * r * (k : G)⁻¹) := by
-      simp only [nine3_conjSubgroup_iSup, CFSG.Quasithin.conjSubgroup_conjSubgroup]
+      simp only [conjSubgroup_iSup, CFSG.Quasithin.conjSubgroup_conjSubgroup]
     rwa [hJeq] at hmem
   have hJ'leH : (⨆ r ∈ pCoreOf 2 K, conjSubgroup A ((y : G) * r * (k : G)⁻¹)) ≤
       nineH V K := by

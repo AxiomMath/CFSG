@@ -4,6 +4,7 @@ public import Mathlib.GroupTheory.QuotientGroup.Defs
 public import Mathlib.Algebra.Group.Subgroup.Basic
 public import Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
 public import Mathlib.Tactic.Group
+import CFSG.Shared.Mathlib.Tactic.Group_3
 
 public section
 
@@ -90,11 +91,6 @@ private theorem sq_mem_zpowers (hw₁ : w₁ * w₁ = 1) (hw₂ : w₂ * w₂ = 
     rw [h]; exact mul_mem hz (klein_conj hw₁c hw₂c hv hz)
   obtain ⟨i, hi⟩ := mem_zpowers_iff.1 hmem
   exact ⟨i, hi.symm⟩
-
-private theorem zpow_mod_three (hc3 : c ^ 3 = 1) (n : ℤ) : c ^ n = c ^ (n % 3) := by
-  conv_lhs => rw [← Int.emod_add_mul_ediv n 3]
-  have h3 : c ^ (3 : ℤ) = 1 := by exact_mod_cast hc3
-  rw [zpow_add, zpow_mul, h3, one_zpow, mul_one]
 
 private theorem comm_of_relations (hc3 : c ^ 3 = 1) (hw₁ : w₁ * w₁ = 1) (hw₂ : w₂ * w₂ = 1)
     (hcomm : w₁ * w₂ = w₂ * w₁) (hw₁c : w₁ * c * w₁⁻¹ = c⁻¹) (hw₂c : w₂ * c * w₂⁻¹ = c⁻¹)

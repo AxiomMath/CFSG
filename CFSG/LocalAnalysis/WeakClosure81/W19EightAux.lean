@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.WeakClosure81.W19EightMod
 public import CFSG.LocalAnalysis.WeakClosure81.W19EightBasic
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -94,7 +95,7 @@ theorem quadratic_module {A : Subgroup G} (hEn : H ≤ normalizer (E : Set G))
   intro a b ha hb w
   obtain ⟨e, he, rfl⟩ := M.ι_surj w
   rw [M.ρ_sub_ι hEn b he]
-  have hcE : ⁅(b : G), e⁆ ∈ E := commutator_mem_of_le_normalizer hEn b.2 he
+  have hcE : ⁅(b : G), e⁆ ∈ E := comm_left_mem hEn b.2 he
   have hcEA : ⁅(b : G), e⁆ ∈ ⁅E, A⁆ := by
     rw [← commutatorElement_inv]
     exact Subgroup.inv_mem _ (Subgroup.commutator_mem_commutator he hb)

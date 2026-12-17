@@ -2,6 +2,7 @@ module
 
 public import Mathlib.GroupTheory.GroupAction.MultipleTransitivity
 public import CFSG.Permutation.FiveTransitive.OyamaMinimalOrbitDescent
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Actions
 
 public section
 
@@ -10,25 +11,6 @@ namespace CFSG
 namespace FiveTransitive.OyamaMinimalOrbitChoice
 
 open MulAction OyamaMinimalOrbitDescent
-
-theorem fixedPoints_map_subtype
-    {G X : Type*} [Group G] [MulAction G X] (H:Subgroup G) (Q:Subgroup H) :
-    fixedPoints (Q.map H.subtype) X=fixedPoints Q X := by
-  ext x
-  constructor
-  · intro hx
-    rw [mem_fixedPoints]
-    intro q
-    exact mem_fixedPoints.mp hx ⟨q.val.val,⟨q.val,q.property,rfl⟩⟩
-  · intro hx
-    rw [mem_fixedPoints]
-    intro q
-    obtain ⟨r,hr,he⟩ := q.property
-    have h := mem_fixedPoints.mp hx ⟨r,hr⟩
-    change (r:G) • x=x at h
-    change (q:G) • x=x
-    change (r:G)=(q:G) at he
-    rwa [he] at h
 
 private theorem exists_uniform_local_descent
     {G X Y : Type*} [Group G] [Finite G] [Finite X]

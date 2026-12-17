@@ -2,6 +2,7 @@ module
 
 public import CFSG.RankThree.PartTwo.KFacts.L34Aut
 import CFSG.LocalAnalysis.ComponentClassification.UnbalancedCatalogRigidityPureGraph
+import CFSG.Shared.Mathlib.Algebra.Group.End
 
 public section
 
@@ -44,12 +45,12 @@ theorem outerRigid_graph_std {k : Type} [Field k] [Finite k] {σ : k ≃+* k} (h
           (Subgroup.mem_centralizer_iff.mp (hNC hn)) δ (Set.mem_singleton δ)
         obtain ⟨g, rfl⟩ := hNinn hn
         have hconj : MulAut.conj (δ g) = MulAut.conj g := by
-          rw [← CFSG.RankThree.PartTwo.KFacts.mul_mulAutConj_mul_inv, hδn]
+          rw [← Fischer.mul_conj_mul_inv, hδn]
           group
         have hδg : δ g = g := CFSG.RankThree.PartTwo.KFacts.L34.conj_injective hk hconj
         have hγg : γ g = g := hf g hδg
         have hconjγ : γ * MulAut.conj g * γ⁻¹ = MulAut.conj g := by
-          rw [CFSG.RankThree.PartTwo.KFacts.mul_mulAutConj_mul_inv, hγg]
+          rw [Fischer.mul_conj_mul_inv, hγg]
         have hcomm : MulAut.conj g * γ = γ * MulAut.conj g := by
           conv_lhs => rw [← hconjγ]
           group

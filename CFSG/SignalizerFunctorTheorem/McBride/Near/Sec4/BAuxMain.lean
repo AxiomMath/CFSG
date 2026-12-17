@@ -1,6 +1,7 @@
 module
 
 public import CFSG.SignalizerFunctorTheorem.McBride.Near.Sec4.BAuxInduct
+import CFSG.GroupTheory.Fitting.LayerTopBot
 
 public section
 
@@ -23,7 +24,7 @@ theorem kOf_top_eq_layer [Finite G] (hsol : CFSG.solvableRadical G = ⊥) :
     kOf (⊤ : Subgroup G) = CFSG.layer G := by
   have hsol' : sol (⊤ : Subgroup G) = ⊥ := (sol_eq_bot_iff _).mpr (solvableRadical_top_eq_bot hsol)
   rw [kOf_eq_map_layer hsol']
-  have h := map_layer_mulEquiv (Subgroup.topEquiv : (⊤ : Subgroup G) ≃* G)
+  have h := Semidihedral.PerfectLayerNormalization.isomorphism_maps_actual_layer (Subgroup.topEquiv : (⊤ : Subgroup G) ≃* G)
   exact h
 
 theorem le_layer_of_deg_le [Finite G] (hsol : CFSG.solvableRadical G = ⊥)

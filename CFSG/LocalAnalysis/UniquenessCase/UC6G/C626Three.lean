@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.UniquenessCase.UC6G.C626Cent
 public import CFSG.LocalAnalysis.UniquenessCase.UC6G.AutL2
 public import CFSG.LocalAnalysis.UniquenessCase.UC6C626Three
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 
@@ -35,7 +37,7 @@ theorem c626gen_of_lieModel_three (h619 : m.C619) (h620 : m.C620) (hr3 : m.r = 3
       (by rw [hα]; exact hp.odd_of_ne_two hp2)
     refine ⟨s, hs, ?_⟩
     rw [← hα, hs]
-    exact (orderOf_injective _ (conj_injective_of_center_eq_bot hcen) s).symm
+    exact (orderOf_injective _ (conj_inj_of_center_bot hcen) s).symm
   · intro K hK x hxK hxp hx2 hxr
     have hEbne : m.Ebar ≠ ⊥ := by
       intro h

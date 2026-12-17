@@ -22,13 +22,6 @@ private theorem ggNbrG2K_three_dvd {n : ℕ} (h6 : 6 ∣ n) : 3 ∣ 2 ^ n - 1 :=
   rw [h64]
   exact (Nat.modEq_iff_dvd' (Nat.one_le_pow _ _ (by norm_num))).mp h1
 
-private theorem ggNbrG2K_mem_normalizer_inf {G : Type} [Group G] {A C : Subgroup G} {b : G}
-    (hA : b ∈ Subgroup.normalizer (A : Set G)) (hC : b ∈ Subgroup.normalizer (C : Set G)) :
-    b ∈ Subgroup.normalizer ((A ⊓ C : Subgroup G) : Set G) := by
-  rw [Subgroup.mem_normalizer_iff] at hA hC ⊢
-  intro h
-  rw [Subgroup.mem_inf, Subgroup.mem_inf, hA h, hC h]
-
 private theorem ggNbrG2K_markEquiv
     {G : Type} [Group G] {K : Subgroup G} (hK : commutator K = ⊤)
     {F : Type} [Field F] [Finite F] (h5 : 5 ≤ Nat.card F)
@@ -170,7 +163,7 @@ theorem ggNbrG2KSide_core
     CFSG.LocalCores.isQuasisimple_of_mulEquiv E₁.symm
       (CFSG.RankThree.Classical2.isQuasisimple_specialLinearGroup (K := F) (n := 3) le_rfl)
   have hJC : J.comap K.subtype = ggFix (ggGamma K hN ⟨x, hxBs⟩) :=
-    CFSG.LocalAnalysis.ComponentInitial.eq_of_isComponentOf_le hJcomp
+    QTwo.plh_eq_of_isComponentOf_of_le hJcomp
       ⟨le_rfl, IsSubnormal.refl _,
         (CFSG.ComponentClassification.AssemblyBPredicates.isQuasisimple_iff_native _).mpr hQ⟩
       hJcomp.1
@@ -185,7 +178,7 @@ theorem ggNbrG2KSide_core
   have hbJ : (b : G) ∈ Subgroup.normalizer (J : Set G) := by
     have hxb : (b : G) * x = x * b := IsElemAbelian.comm hBs (hBBs b.2) hxBs
     rw [hJeq]
-    exact ggNbrG2K_mem_normalizer_inf (hBN b.2)
+    exact LocalAnalysis.WeakClosure81.seven_twelve_root_mem_normalizer_inf (hBN b.2)
       (Subgroup.le_normalizer (Subgroup.mem_centralizer_singleton_iff.mpr hxb))
   have hmem : ∀ k : K, (k : G) ∈ J →
       θ' k ∈ Subgroup.centralizer ({s} : Set (adjointGroup Tag.G2 F)) := by

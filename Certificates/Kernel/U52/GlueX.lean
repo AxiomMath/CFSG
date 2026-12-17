@@ -10,7 +10,6 @@ import Mathlib.Tactic.IntervalCases
 public import CFSG.CGT.Timmesfeld75.L2Pair
 public import CFSG.CGT.Timmesfeld75.ListWCBasic
 public import CFSG.CharacterTheory.Semidihedral.Local.FourQuaternionAutomorphisms
-public import CFSG.ClassicalGroups
 public import CFSG.GH74.Statements
 public import CFSG.LieType.Simplicity.Classical
 public import CFSG.LocalAnalysis.ComponentClassification.UnbalancedCatalogSpExclusion
@@ -29,7 +28,6 @@ public import CFSG.Milestones.ASVolI.F48.Rest.Eng
 public import CFSG.Milestones.ASVolI.F48.Rest.Perm
 public import CFSG.Milestones.ASVolI.F48.Small.Base
 public import CFSG.Milestones.ASVolI.F4Native
-public import CFSG.Permutation.BurnsideSchur
 public import CFSG.Quasithin.Background.F6Basic
 public import CFSG.Quasithin.EmptyFaithful.GoldschmidtJ4LocCheck
 public import CFSG.Quasithin.Recognition.CertTwoLocalPair
@@ -42,6 +40,9 @@ public import CFSG.Quasithin.Vol2.GoldschmidtSec53FactsModF4
 public import CFSG.RankThree.PartOne.KC.EvenSymplecticFourRootAxisNormalizers
 public import CFSG.Sporadic.Schreier.J4SSylow
 public import Certificates.Kernel.J4Count.FixCE
+public import CFSG.ClassicalGroups.SpecialLinear.InvolutionTransvectionClass
+public import CFSG.ClassicalGroups.SpecialLinear.TransvectionConjugacy
+import CFSG.Shared.Milestones.ASVolI.F48.Rest.Perm_2
 
 set_option maxRecDepth 400000
 
@@ -91,10 +92,6 @@ theorem containsE {α : Type} (f : α → Nat) (hf : ∀ x, Canon 462 9 (f x)) (
       l.any fun x => Nat.beq Q (f x) :=
   contains_map_unpackC (by norm_num) f hf l hQ
 
-theorem gBind : ∀ j < 6, arrBind (burnsideF48t_u52Gens ())[j]! 462 9 (CX.S j) = true := by
-  intro j hj
-  interval_cases j <;> quickRfl
-
 theorem xPerm : allN 12 (fun j => permOK 462 9 (mask 9) (462 * 9) (CX.S j) (CX.SI j)) = true :=
   (Orb.head_facts CX.head).1
 
@@ -106,7 +103,7 @@ theorem rS : ∀ j < 6, Rng 462 9 (CX.S j) := fun j hj => rng_of_permOK (gPerm j
 theorem cS : ∀ j < 6, Canon 462 9 (CX.S j) := fun j hj => canon_of_permOK (gPerm j hj)
 
 theorem g_eq : ∀ j < 6, (burnsideF48t_u52Gens ())[j]! = unpack 462 9 (CX.S j) :=
-  fun j hj => arrBind_sound (gBind j hj)
+  fun j hj => arrBind_sound (Batch7767.bX j hj)
 
 theorem gi_eq : ∀ j < 6, (burnsideF48t_u52GensInv ())[j]! = unpack 462 9 (CX.SI j) := by
   intro j hj
@@ -131,7 +128,7 @@ theorem xBinds : Binds 462 9 CX.S 12 5 CX.BP
     (burnsideF48t_u52BaseX.map Fin.val).toArray :=
   binds_of (O := burnsideF48t_u52Gens ()) (W := burnsideF48t_u52WX)
     (base := burnsideF48t_u52BaseX)
-    ⟨by decide +kernel, fun j hj => arrBind_sound (gBind j hj)⟩ (by decide +kernel) (by norm_num)
+    ⟨by decide +kernel, fun j hj => arrBind_sound (Batch7767.bX j hj)⟩ (by decide +kernel) (by norm_num)
     ⟨by decide +kernel, by decide +kernel⟩ CX.head
 
 theorem siftX_eq {G : Nat} (hG : Canon 462 9 G) (hr : Rng 462 9 G) :

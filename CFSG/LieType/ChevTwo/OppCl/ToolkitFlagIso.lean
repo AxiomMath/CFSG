@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LieType.ChevTwo.OppCl.ToolkitBase
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Cyclic_3
 
 public section
 
@@ -17,7 +19,7 @@ theorem perp_semiIso_inv (Φ : ReflForm F V) {r : Equiv.Perm V} (hΦ : SemiIso �
   rw [ReflForm.mem_perp] at hv ⊢
   intro w hw
   have h := hτ (r⁻¹ w) v
-  rw [perm_apply_inv, hv (r⁻¹ w) (hW w hw), map_zero] at h
+  rw [sylApplyInv, hv (r⁻¹ w) (hW w hw), map_zero] at h
   exact h
 
 theorem relFix_semiIso_map (Φ : ReflForm F V) (ρ : H →* Module.End F V) (Q : Subgroup H)
@@ -30,9 +32,9 @@ theorem relFix_semiIso_map (Φ : ReflForm F V) (ρ : H →* Module.End F V) (Q :
   obtain ⟨x', hx', hx'eq⟩ := hsN g hg
   have hgv : ρ g (s v) = s (ρ x' v) := by
     have h := hx'eq (s v)
-    rw [perm_inv_apply] at h
-    rw [← h, perm_apply_inv]
-  rw [hgv, ← semilin_map_sub hs]
+    rw [sylInvApply] at h
+    rw [← h, sylApplyInv]
+  rw [hgv, ← FormsCases.semilin_sub hs]
   exact hsW _ (hv.2 x' hx')
 
 theorem isoSeq_inv_aux (Φ : ReflForm F V) (ρ : H →* Module.End F V) (Q : Subgroup H) (k : ℕ) :

@@ -113,15 +113,11 @@ theorem eq_one_of_central_isPSL {n : ℕ} (h : IsPSL n 2 1 X) {z : X}
     (by simp), Subgroup.mem_bot] at hc
   exact φ.injective (by rw [hc, map_one])
 
-theorem isElemAbelian_map {Y Z : Type*} [Group Y] [Group Z] {E : Subgroup Y}
-    (hE : IsElemAbelian 3 E) (f : Y →* Z) : IsElemAbelian 3 (E.map f) :=
-  CFSG.SectionRank.isElemAbelian_map hE _
-
 theorem exists_E9_of_isPSL_four (h : IsPSL 4 2 1 X) :
     ∃ E : Subgroup X, IsElemAbelian 3 E ∧ Nat.card E = 9 := by
   obtain ⟨φ⟩ := nonempty_mulEquiv_sl_of_isPSL h
   obtain ⟨E, hE, hEc⟩ := exists_E9_sl4
-  exact ⟨E.map φ.symm.toMonoidHom, isElemAbelian_map hE _,
+  exact ⟨E.map φ.symm.toMonoidHom, HardMathSupport.Solomon.Coordinator.fi_elemAbelian_map hE _,
     by rw [Subgroup.card_map_of_injective φ.symm.injective, hEc]⟩
 
 end Transfer
@@ -138,7 +134,7 @@ theorem row4a_three_mem {H L₁ : Subgroup G} (hN : (L₁.subgroupOf H).Normal)
   rintro g ⟨m, hg⟩
   refine mem_of_T1_T2 (N := modO2Image H L₁) (le_nine_modO2_of_pRank_le H hrk) ?_ ?_ ?_ hg
   · obtain ⟨E, hE, hEc⟩ := exists_E9_of_isPSL_four h42
-    refine ⟨E.map (modO2Image H L₁).subtype, ?_, isElemAbelian_map hE _, ?_⟩
+    refine ⟨E.map (modO2Image H L₁).subtype, ?_, HardMathSupport.Solomon.Coordinator.fi_elemAbelian_map hE _, ?_⟩
     · rintro _ ⟨a, -, rfl⟩
       exact a.2
     · rw [Subgroup.card_map_of_injective (modO2Image H L₁).subtype_injective, hEc]

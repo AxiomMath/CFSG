@@ -3,6 +3,9 @@ module
 public import CFSG.LocalAnalysis.StandardType.GGTBJXDefs
 public import CFSG.LocalAnalysis.StandardType.GGTBJXRoots
 public import Mathlib.LinearAlgebra.FiniteDimensional.Defs
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.Algebra.Ring.Defs
+import CFSG.Mathlib.Algebra.Ring.MinimalAxioms
 
 public section
 
@@ -13,18 +16,6 @@ open CFSG.Blueprint.Chevalley CFSG.LieType.Chevalley
 @[expose] noncomputable def ggTBJXRefl (p : ℕ) [Fact p.Prime] (τ : Tag) (β : Fin τ.rank → ℤ)
     (w : Fin τ.rank → ZMod p) : Fin τ.rank → ZMod p :=
   fun i => w i - ggTBJXFun p τ β w * ggTBJXVec p τ β i
-
-private theorem ggTBJX_refl_aux_inv {R : Type} [CommRing R] (a x v : R) :
-    a - x * v - (-x) * v = a := by
-  ring
-
-private theorem ggTBJX_refl_aux_sub_eq_self {R : Type} [CommRing R] {a b : R} (h : a - b = a) :
-    b = 0 := by
-  have h' : a + -b = a + 0 := by simpa using h
-  exact neg_eq_zero.mp (add_left_cancel h')
-
-private theorem ggTBJX_refl_aux_sub_zero {R : Type} [CommRing R] (a : R) : a - 0 = a := by
-  ring
 
 theorem ggTBJX_reflAut_ofAdd (p : ℕ) [Fact p.Prime] {τ : Tag} {β : Fin τ.rank → ℤ}
     (h : ggTBJXFun p τ β (ggTBJXVec p τ β) = 2) (w : Fin τ.rank → ZMod p) :
@@ -49,7 +40,7 @@ theorem ggTBJX_reflAut_sq (p : ℕ) [Fact p.Prime] {τ : Tag} {β : Fin τ.rank 
     funext fun i => ggTBJXReflAut_apply p τ h f i
   rw [ggTBJXReflAut_apply p τ h (ggTBJXReflAut p τ β f) i, htoAdd,
     ggTBJXFun_sub_smul_vec p τ h (Multiplicative.toAdd f)]
-  exact ggTBJX_refl_aux_inv _ _ _
+  exact ggTBJ_refl_aux_inv _ _ _
 
 theorem ggTBJX_card_fixed_mul (p : ℕ) [Fact p.Prime] (hp2 : p ≠ 2) {τ : Tag}
     {β : Fin τ.rank → ℤ} (h : ggTBJXFun p τ β (ggTBJXVec p τ β) = 2) :
@@ -59,7 +50,7 @@ theorem ggTBJX_card_fixed_mul (p : ℕ) [Fact p.Prime] (hp2 : p ≠ 2) {τ : Tag
     intro h0
     have h2 : ggTBJXFun p τ β (ggTBJXVec p τ β) = 0 := by rw [h0, map_zero]
     rw [h] at h2
-    exact zmod_two_ne_zero hp2 h2
+    exact two_ne_zero_of_ne_two hp2 h2
   have hvi : ∃ i, ggTBJXVec p τ β i ≠ 0 := by
     by_contra hcon
     push Not at hcon
@@ -74,13 +65,13 @@ theorem ggTBJX_card_fixed_mul (p : ℕ) [Fact p.Prime] (hp2 : p ≠ 2) {τ : Tag
       have hcoord := congrFun (congrArg Multiplicative.toAdd ha) i0
       rw [ggTBJXReflAut_apply p τ h a i0] at hcoord
       have hmul : ggTBJXFun p τ β (Multiplicative.toAdd a) * ggTBJXVec p τ β i0 = 0 :=
-        ggTBJX_refl_aux_sub_eq_self hcoord
+        ggTBJ_refl_aux_sub_eq_self hcoord
       exact (mul_eq_zero.mp hmul).resolve_right hi0
     · intro ha
       apply Multiplicative.toAdd.injective
       funext i
       rw [ggTBJXReflAut_apply p τ h a i, LinearMap.mem_ker.mp ha, zero_mul]
-      exact ggTBJX_refl_aux_sub_zero _
+      exact ggTBJ_refl_aux_sub_zero _
   have hcard : Nat.card {f : Multiplicative (Fin τ.rank → ZMod p) // ggTBJXReflAut p τ β f = f} =
       Nat.card ↥(LinearMap.ker (ggTBJXFun p τ β)) :=
     Nat.card_congr
@@ -92,7 +83,7 @@ theorem ggTBJX_card_fixed_mul (p : ℕ) [Fact p.Prime] (hp2 : p ≠ 2) {τ : Tag
       l (ggTBJXVec p τ β)) h0
     simp only [LinearMap.zero_apply] at h1
     rw [h] at h1
-    exact zmod_two_ne_zero hp2 h1
+    exact two_ne_zero_of_ne_two hp2 h1
   have hsurj : Function.Surjective (ggTBJXFun p τ β) := by
     intro y
     have hx : ∃ x, ggTBJXFun p τ β x ≠ 0 := by

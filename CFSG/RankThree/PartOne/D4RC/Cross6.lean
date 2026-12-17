@@ -4,7 +4,6 @@ public import CFSG.RankThree.PartOne.D4RC.Gram6U
 public import CFSG.RankThree.PartOne.D4RC.CW6
 import CFSG.RankThree.PartOne.KLCE.A2Model
 import CFSG.LieType.AlgebraicGroups.ConvolutionPoints
-import CFSG.RankThree.PartOne.KD4T.Certs
 import CFSG.RankThree.PartOne.KE.StabGeneral
 import CFSG.RankThree.PartOne.KLCE.Descent
 

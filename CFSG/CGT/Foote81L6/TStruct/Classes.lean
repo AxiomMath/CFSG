@@ -1,6 +1,8 @@
 module
 
 public import CFSG.CGT.Foote81L6.TStruct.E64
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Shared.Open.LocalVocabulary_2
 
 public section
 
@@ -12,40 +14,12 @@ namespace TStruct
 
 variable {G : Type*} [Group G]
 
-theorem mem_map_conj {X : Subgroup G} {g x : G} :
-    x ∈ X.map (MulAut.conj g).toMonoidHom ↔ g⁻¹ * x * g ∈ X := by
-  constructor
-  · rintro ⟨y, hy, rfl⟩
-    simpa [mul_assoc] using hy
-  · intro h
-    exact ⟨g⁻¹ * x * g, h, by simp [mul_assoc]⟩
-
-theorem conj_mem_map_conj {X : Subgroup G} {g x : G} (hx : x ∈ X) :
-    g * x * g⁻¹ ∈ X.map (MulAut.conj g).toMonoidHom := ⟨x, hx, rfl⟩
-
 theorem map_conj_map_conj (X : Subgroup G) (g h : G) :
     (X.map (MulAut.conj g).toMonoidHom).map (MulAut.conj h).toMonoidHom =
       X.map (MulAut.conj (h * g)).toMonoidHom := by
   ext x
   rw [mem_map_conj, mem_map_conj, mem_map_conj, mul_inv_rev]
   constructor <;> intro hx <;> simpa [mul_assoc] using hx
-
-theorem map_conj_one (X : Subgroup G) : X.map (MulAut.conj (1 : G)).toMonoidHom = X := by
-  ext x
-  rw [mem_map_conj]
-  simp
-
-theorem map_conj_inv_map_conj (X : Subgroup G) (g : G) :
-    (X.map (MulAut.conj g).toMonoidHom).map (MulAut.conj g⁻¹).toMonoidHom = X := by
-  rw [map_conj_map_conj, inv_mul_cancel, map_conj_one]
-
-theorem map_conj_eq_self_of_mem_normalizer {X : Subgroup G} {g : G}
-    (hg : g ∈ normalizer (X : Set G)) : X.map (MulAut.conj g).toMonoidHom = X := by
-  ext x
-  rw [mem_map_conj]
-  have h := (mem_normalizer_iff.1 (inv_mem hg)) x
-  rw [inv_inv] at h
-  exact h.symm
 
 theorem mem_normalizer_of_map_conj_eq {X : Subgroup G} {g : G}
     (h : X.map (MulAut.conj g).toMonoidHom = X) : g ∈ normalizer (X : Set G) := by
@@ -60,35 +34,16 @@ theorem map_conj_inf (X Y : Subgroup G) (g : G) :
       X.map (MulAut.conj g).toMonoidHom ⊓ Y.map (MulAut.conj g).toMonoidHom :=
   map_inf_eq _ _ _ (MulAut.conj g).injective
 
-theorem card_map_conj (X : Subgroup G) (g : G) :
-    Nat.card ↥(X.map (MulAut.conj g).toMonoidHom) = Nat.card X :=
-  card_map_of_injective (MulAut.conj g).injective
-
-theorem mul_self_map_conj {X : Subgroup G} (hX : ∀ x ∈ X, x * x = 1) (g : G) :
-    ∀ x ∈ X.map (MulAut.conj g).toMonoidHom, x * x = 1 := by
-  rintro _ ⟨x, hx, rfl⟩
-  rw [← map_mul, hX x hx, map_one]
-
 theorem map_conj_le {X Y : Subgroup G} {g : G} (hXY : X ≤ Y)
     (hY : ∀ y ∈ Y, g * y * g⁻¹ ∈ Y) : X.map (MulAut.conj g).toMonoidHom ≤ Y := by
   rintro _ ⟨x, hx, rfl⟩
   exact hY x (hXY hx)
 
-theorem map_conj_eq_of_agree {X : Subgroup G} {y w : G}
-    (h : ∀ v ∈ X, y * v * y⁻¹ = w * v * w⁻¹) :
-    X.map (MulAut.conj y).toMonoidHom = X.map (MulAut.conj w).toMonoidHom := by
-  ext x
-  constructor
-  · rintro ⟨v, hv, rfl⟩
-    exact ⟨v, hv, (h v hv).symm⟩
-  · rintro ⟨v, hv, rfl⟩
-    exact ⟨v, hv, h v hv⟩
-
 theorem map_conj_eq_self_of_comm {X : Subgroup G} {g : G} (h : ∀ x ∈ X, g * x = x * g) :
     X.map (MulAut.conj g).toMonoidHom = X := by
   have e : X.map (MulAut.conj g).toMonoidHom = X.map (MulAut.conj (1 : G)).toMonoidHom :=
     map_conj_eq_of_agree fun v hv => by rw [h v hv, mul_inv_cancel_right, one_mul, inv_one, mul_one]
-  rw [e, map_conj_one]
+  rw [e, LieType.Steinberg.map_conj_one]
 
 theorem inf_map_conj {E X : Subgroup G} {y : G} (hy : ∀ v ∈ X, y * v * y⁻¹ ∈ X)
     (hy' : ∀ v ∈ X, y⁻¹ * v * y ∈ X) :
@@ -142,7 +97,7 @@ end TStruct
 theorem IsE64.map_conj {G : Type*} [Group G] {T E : Subgroup G} (hE : IsE64 T E) {g : G}
     (hg : g ∈ T) : IsE64 T (E.map (MulAut.conj g).toMonoidHom) := by
   refine ⟨map_conj_le hE.1 fun y hy => mul_mem (mul_mem hg hy) (inv_mem hg),
-    isElemAbelian_two_iff.2 (mul_self_map_conj hE.mul_self g), ?_⟩
+    KC.G2Three.Sec1T3.isElemAbelian_iff_sq.2 (mul_self_map_conj hE.mul_self g), ?_⟩
   rw [card_map_conj, hE.2.2]
 
 namespace FooteCore
@@ -152,7 +107,7 @@ variable {G : Type*} [Group G] {T : Subgroup G} {m n : ℕ} (D : FooteCore G T m
 @[expose] def sConj (X : Subgroup G) : Subgroup G := X.map (MulAut.conj D.s).toMonoidHom
 
 theorem sConj_sConj (X : Subgroup G) : D.sConj (D.sConj X) = X := by
-  rw [sConj, sConj, map_conj_map_conj, D.s_mul_s, map_conj_one]
+  rw [sConj, sConj, map_conj_map_conj, D.s_mul_s, LieType.Steinberg.map_conj_one]
 
 theorem sConj_B₁ : D.sConj D.B₁ = D.B₀ := by
   rw [← D.conj_s_B₀]
@@ -226,14 +181,14 @@ theorem isFourIn_repU : IsFourIn D.A D.repU := by
     have hx1 : x = 1 := congrArg Subtype.val this
     rw [hx1]
     exact one_mem _
-  · have : (⟨x, hxAt⟩ : ↥(D.A ⊔ zpowers D.t)) = ⟨D.a, mem_sup_left D.a_mem⟩ :=
+  · have : (⟨x, hxAt⟩ : ↥(D.A ⊔ zpowers D.t)) = ⟨D.a, Subgroup.mem_sup_left D.a_mem⟩ :=
       D.eAt.injective (h.trans D.eAt_a.symm)
     have hx1 : x = D.a := congrArg Subtype.val this
     rw [hx1]
     exact D.a_mem
   · exact hmem (Or.inr ⟨_, h, D.zpar_jt_add_one_sub⟩)
   · refine hmem (Or.inr ⟨D.jt + 1 + ((2 ^ (m - 1) : ℕ) : ZMod (2 ^ m)), ?_, ?_⟩)
-    · rw [h, zc_eq_r D.one_le_m, sr_mul_r]
+    · rw [h, Bridge.zc_eq D.one_le_m, sr_mul_r]
     · rw [show D.jt + 1 + ((2 ^ (m - 1) : ℕ) : ZMod (2 ^ m)) - D.jt =
           1 + ((2 ^ (m - 1) : ℕ) : ZMod (2 ^ m)) by ring, map_add, map_one,
         zpar_half D.one_le_m D.two_le_m, add_zero]
@@ -249,7 +204,7 @@ theorem isE64_of_four {V V₀ V₁ : Subgroup G} (hV : IsFourIn D.A V) (hV₀ : 
     (hV₁ : IsFourIn D.B₁ V₁) : IsE64 T (V ⊔ (V₀ ⊔ V₁)) := by
   obtain ⟨hle, hsq, hcard⟩ := D.elem64_of_four hV.1 hV₀.1 hV₁.1 hV.2.1 hV₀.2.1 hV₁.2.1 hV.2.2
     hV₀.2.2 hV₁.2.2
-  exact ⟨hle.trans D.T₁_le_T, isElemAbelian_two_iff.2 hsq, hcard⟩
+  exact ⟨hle.trans D.T₁_le_T, KC.G2Three.Sec1T3.isElemAbelian_iff_sq.2 hsq, hcard⟩
 
 theorem isE64_Frep (i j : ZMod 2) : IsE64 T (D.Frep i j) :=
   D.isE64_of_four D.isFourIn_repU (D.isFourIn_repW i) (D.isFourIn_sConj₀ (D.isFourIn_repW j))
@@ -280,7 +235,7 @@ theorem Frep_inf_B₁ (i j : ZMod 2) : D.Frep i j ⊓ D.B₁ = D.sConj (D.repW j
 theorem conj_mul_of_mem_A {α w₀ w₁ v : G} (hw₀ : w₀ ∈ D.B₀) (hw₁ : w₁ ∈ D.B₁)
     (hv : v ∈ D.A) : α * (w₀ * w₁) * v * (α * (w₀ * w₁))⁻¹ = α * v * α⁻¹ := by
   have h : (w₀ * w₁) * v = v * (w₀ * w₁) :=
-    (D.A_comm_B₀B₁ v hv _ (mul_mem (mem_sup_left hw₀) (mem_sup_right hw₁))).symm
+    (D.A_comm_B₀B₁ v hv _ (mul_mem (Subgroup.mem_sup_left hw₀) (Subgroup.mem_sup_right hw₁))).symm
   calc α * (w₀ * w₁) * v * (α * (w₀ * w₁))⁻¹ = α * ((w₀ * w₁) * v) * (w₀ * w₁)⁻¹ * α⁻¹ := by
         group
     _ = α * v * α⁻¹ := by rw [h]; group
@@ -384,7 +339,7 @@ theorem exists_conj_of_typ_eq {E E' : Subgroup G} (hE : IsE64 T E) (hE' : IsE64 
   obtain ⟨hdec, -, hB₀, hB₁⟩ := D.E64_decomp hE
   obtain ⟨hdec', -, hB₀', hB₁'⟩ := D.E64_decomp hE'
   obtain ⟨β₀, hβ₀, β₁, hβ₁, e₀, e₁⟩ := D.exists_conj_parts_of_typ_eq hB₀ hB₁ hB₀' hB₁' h
-  have hβ : β₀ * β₁ ∈ D.B₀ ⊔ D.B₁ := mul_mem (mem_sup_left hβ₀) (mem_sup_right hβ₁)
+  have hβ : β₀ * β₁ ∈ D.B₀ ⊔ D.B₁ := mul_mem (Subgroup.mem_sup_left hβ₀) (Subgroup.mem_sup_right hβ₁)
   refine ⟨β₀ * β₁, hβ, ?_⟩
   have eA : (E ⊓ D.A).map (MulAut.conj (β₀ * β₁)).toMonoidHom = E' ⊓ D.A := by
     rw [map_conj_eq_self_of_comm (X := E ⊓ D.A)

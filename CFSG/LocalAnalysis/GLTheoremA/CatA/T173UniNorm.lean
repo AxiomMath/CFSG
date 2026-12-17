@@ -17,7 +17,6 @@ import CFSG.RankThree.PartOne.KC.OrthogonalSupportedScalarElementary
 import CFSG.RankThree.PartOne.KC.OrthogonalFixedBlock
 public import CFSG.ClassicalInvolution.Models.SymplecticPairs.ShortRoot
 public import CFSG.ClassicalInvolution.Orders.OrthogonalCount
-public import CFSG.Foundations
 public import CFSG.GroupTheory.HallHigmanPiCore
 public import CFSG.LieType.SeitzGeneration.HyperLinear
 public import CFSG.LieType.SeitzGeneration.OrthCubeBlocks
@@ -58,10 +57,10 @@ import CFSG.LocalAnalysis.GLTheoremA.S11.InputsCE
 import CFSG.LocalAnalysis.GLTheoremA.S11.InputsElim
 import CFSG.LocalAnalysis.GLTheoremA.S3.Lemma35
 import CFSG.LocalAnalysis.GLTheoremA.Sec5Setup
-import CFSG.LocalAnalysis.SignalizerFunctor
 import CFSG.RankThree.PartOne.FOC.CompCommutator
 import CFSG.RankThree.PartOne.KC.OrthogonalSubfieldCentralizer
-import CFSG.SignalizerFunctorTheorem.Nonsolvable.SolComponent
+import CFSG.Shared.Mathlib.Algebra.CharP.Two
+import CFSG.Shared.Mathlib.LinearAlgebra.QuadraticForm.Basic
 
 public section
 
@@ -174,7 +173,7 @@ private theorem exists_mem_normalizer_conj_eq_of_isEvenFlip_aux1 {W : Type} [Add
       map_of_mem hg]
     rw [CharTwo.add_self_eq_zero, zero_add]
   have hpol : polar R (g v - v) (g v) = R (g v - v) := by
-    rw [hRw, polar_sub_left, polar_self_eq_two_mul, CharTwo.two_eq_zero, zero_mul, zero_sub,
+    rw [hRw, polar_sub_left, HardMathSupport.Solomon.Coordinator.LBID4.polar_self_eq, CharTwo.two_eq_zero, zero_mul, zero_sub,
       polar_comm]
   have hEq : reflect R (g v - v) (g v) = v := by
     rw [reflect_apply hQw, hpol, div_self hQw, one_smul]
@@ -190,7 +189,7 @@ private theorem exists_mem_normalizer_conj_eq_of_isEvenFlip_aux1 {W : Type} [Add
       exact h2.trans (reflect_inv R (g v - v))
     have hgw : g (g v - v) = g v - v := by
       nth_rewrite 1 [hgr]
-      rw [reflect_apply hQw, polar_self_eq_two_mul, CharTwo.two_eq_zero, zero_mul, zero_div,
+      rw [reflect_apply hQw, HardMathSupport.Solomon.Coordinator.LBID4.polar_self_eq, CharTwo.two_eq_zero, zero_mul, zero_div,
         zero_smul, sub_zero]
     exact hw (hgf (g v - v) hgw)
   · have hgt : g = reflect R (g v - v) * reflect R v := by
@@ -287,25 +286,6 @@ private theorem exists_mem_normalizer_conj_eq_of_isEvenFlip_aux5 {n : ℕ}
     rw [QuadraticMap.map_smul, show (Q.comp (U j).subtype) w = 0 from hQw, smul_zero]
 
 omit [CharP F 2] in
-private theorem exists_mem_normalizer_conj_eq_of_isEvenFlip_aux6 {n : ℕ}
-    {U : Fin n → Submodule F V} {e : Fin n → ↥(orthDerived Q)}
-    {Bb : Subgroup ↥(orthDerived Q)} (hF : IsPlaneFrame Q p U e Bb)
-    {d : ↥(orthDerived Q)} (hd : d ∈ Bb) (i : Fin n) :
-    ∀ y ∈ U i, (d : V ≃ₗ[F] V) y ∈ U i := by
-  obtain ⟨k, hk⟩ := hF.exists_pow_apply_eq hd i
-  have hpow : ∀ t : ℕ, ∀ z ∈ U i, ((e i : V ≃ₗ[F] V) ^ t) z ∈ U i := by
-    intro t
-    induction t with
-    | zero => intro z hz; simpa using hz
-    | succ t ih =>
-        intro z hz
-        rw [pow_succ, mul_apply_eq_comp]
-        exact ih _ (hF.maps_to i z hz)
-  intro y hy
-  rw [hk y hy]
-  exact hpow k y hy
-
-omit [CharP F 2] in
 private theorem exists_mem_normalizer_conj_eq_of_isEvenFlip_aux7 {n : ℕ}
     {U : Fin n → Submodule F V} {e : Fin n → ↥(orthDerived Q)}
     {Bb : Subgroup ↥(orthDerived Q)} (hF : IsPlaneFrame Q p U e Bb) (hp : p.Prime)
@@ -321,7 +301,7 @@ private theorem exists_mem_normalizer_conj_eq_of_isEvenFlip_aux7 {n : ℕ}
     rw [← Subgroup.coe_inv, h1]
   intro y hy
   rw [hdinv]
-  exact exists_mem_normalizer_conj_eq_of_isEvenFlip_aux6 hF (Bb.pow_mem hd (p - 1)) i y hy
+  exact StandardType.mapsTo_of_mem_frame hF (Bb.pow_mem hd (p - 1)) i y hy
 
 private theorem exists_mem_normalizer_conj_eq_of_isEvenFlip_aux8 {n : ℕ}
     {U : Fin n → Submodule F V} {e : Fin n → ↥(orthDerived Q)}
@@ -333,7 +313,7 @@ private theorem exists_mem_normalizer_conj_eq_of_isEvenFlip_aux8 {n : ℕ}
   have hE : (d : V ≃ₗ[F] V) ∈ TauCeti.QuadraticMap.orthogonalGroup Q :=
     orthDerived_le_orthogonalGroup d.2
   have hE1 : ∀ u ∈ U i, (d : V ≃ₗ[F] V) u ∈ U i :=
-    exists_mem_normalizer_conj_eq_of_isEvenFlip_aux6 hF hd i
+    StandardType.mapsTo_of_mem_frame hF hd i
   have hE2 : ∀ u ∈ U i, (d : V ≃ₗ[F] V)⁻¹ u ∈ U i :=
     exists_mem_normalizer_conj_eq_of_isEvenFlip_aux7 hF hp hd i
   rcases hF.apply_eq_or_eq_zero hp hd i with hfix | hfree
@@ -692,7 +672,7 @@ private theorem exists_mem_normalizer_conj_eq_of_isEvenFlip_aux17 {n : ℕ}
     rw [hJflip.2.2 i x hx]
     by_cases hi : i ∈ J
     · rw [ite_eq_left hi]; exact exists_mem_normalizer_conj_eq_of_isEvenFlip_aux7 hF hp hd i x hx
-    · rw [ite_eq_right hi]; exact exists_mem_normalizer_conj_eq_of_isEvenFlip_aux6 hF hd i x hx
+    · rw [ite_eq_right hi]; exact StandardType.mapsTo_of_mem_frame hF hd i x hx
   have hd'inv : ∀ {x : V}, x ∈ polarPerp Q (⨆ i, U i) → d'⁻¹ x = x :=
     fun {x} hx => (LinearEquiv.symm_apply_eq d').2 (hJflip.2.1 x hx).symm
   refine exists_mem_normalizer_conj_eq_of_isEvenFlip_aux11 hF.toIsPlaneSystem
@@ -702,7 +682,7 @@ private theorem exists_mem_normalizer_conj_eq_of_isEvenFlip_aux17 {n : ℕ}
     by_cases hi : i ∈ J
     · rw [hPinv i hx, ite_eq_left hi]
       have hmem : (d : V ≃ₗ[F] V) (reflect Q (v i) x) ∈ U i :=
-        exists_mem_normalizer_conj_eq_of_isEvenFlip_aux6 hF hd i (reflect Q (v i) x)
+        StandardType.mapsTo_of_mem_frame hF hd i (reflect Q (v i) x)
           (exists_mem_normalizer_conj_eq_of_isEvenFlip_aux3 hF.toIsPlaneSystem i
             (hvU i) (hvQ i) x hx)
       rw [show P ((d : V ≃ₗ[F] V) (reflect Q (v i) x)) =
@@ -715,7 +695,7 @@ private theorem exists_mem_normalizer_conj_eq_of_isEvenFlip_aux17 {n : ℕ}
       rw [hJflip.2.2 i x hx, ite_eq_left hi]
     · rw [hPinv i hx, ite_eq_right hi]
       have hmem : (d : V ≃ₗ[F] V) x ∈ U i :=
-        exists_mem_normalizer_conj_eq_of_isEvenFlip_aux6 hF hd i x hx
+        StandardType.mapsTo_of_mem_frame hF hd i x hx
       rw [show P ((d : V ≃ₗ[F] V) x) = (d : V ≃ₗ[F] V) x from by
         rw [hPeq, hPinv i hmem, ite_eq_right hi]]
       rw [hJflip.2.2 i x hx, ite_eq_right hi]
@@ -977,11 +957,6 @@ private noncomputable def exists_mem_normalizer_map_eq_aux9 {m : ℕ} {U : Fin m
         + (U b).subtype.comp (exists_mem_normalizer_map_eq_aux6 hU b))
 
 omit [Finite F] in
-private theorem exists_mem_normalizer_map_eq_aux11 {M : Type*} [AddCommGroup M] [Module F M]
-    (v : M) : v + v = 0 := by
-  rw [← two_smul (R := F), CharTwo.two_eq_zero, zero_smul]
-
-omit [Finite F] in
 private theorem exists_mem_normalizer_map_eq_aux12 {M : Type*} [AddCommGroup M] [Module F M]
     (v : M) : (2 : ℤ) • v = 0 := by
   rw [two_zsmul, ← two_smul (R := F), CharTwo.two_eq_zero, zero_smul]
@@ -1077,28 +1052,6 @@ private theorem exists_mem_normalizer_map_eq_aux15 {W : Submodule F V} {E : V �
   rw [← h, E.symm_apply_apply]
   exact y.2
 
-omit [Finite F] [CharP F 2] [FiniteDimensional F V] in
-private theorem exists_mem_normalizer_map_eq_aux16 {W : Submodule F V} {E : V ≃ₗ[F] V}
-    (h1 : ∀ x ∈ W, E x ∈ W) (h2 : ∀ x ∈ W, E.symm x ∈ W) (n : ℕ) (u : W) :
-    ((restrictEquiv W E h1 h2 ^ n) u : V) = (E ^ n) (u : V) := by
-  induction n generalizing u with
-  | zero => rfl
-  | succ n ih =>
-    rw [pow_succ (restrictEquiv W E h1 h2) n, mul_apply_eq_comp, ih, pow_succ E n,
-      mul_apply_eq_comp]
-    rfl
-
-omit [Finite F] [CharP F 2] [FiniteDimensional F V] in
-private theorem exists_mem_normalizer_map_eq_aux17 {W : Submodule F V} {E : V ≃ₗ[F] V}
-    (hE : E ∈ TauCeti.QuadraticMap.orthogonalGroup Q) (h1 : ∀ x ∈ W, E x ∈ W)
-    (h2 : ∀ x ∈ W, E.symm x ∈ W) :
-    restrictEquiv W E h1 h2 ∈ TauCeti.QuadraticMap.orthogonalGroup (Q.comp W.subtype) := by
-  rw [TauCeti.QuadraticMap.mem_orthogonalGroup_iff]
-  intro u
-  change Q ((restrictEquiv W E h1 h2 u : W) : V) = Q (u : V)
-  rw [coe_restrictEquiv]
-  exact map_of_mem hE (u : V)
-
 omit [Finite F] [CharP F 2] in
 private theorem exists_mem_normalizer_map_eq_aux18 {m : ℕ} {U : Fin m → Submodule F V}
     (hU : IsPlaneSystem Q U) (hp : p.Prime) {j : Fin m} {E : V ≃ₗ[F] V}
@@ -1107,7 +1060,7 @@ private theorem exists_mem_normalizer_map_eq_aux18 {m : ℕ} {U : Fin m → Subm
   have : Fact p.Prime := ⟨hp⟩
   refine orderOf_eq_prime ?_ fun h => ?_
   · refine LinearEquiv.ext fun u => Subtype.ext ?_
-    rw [exists_mem_normalizer_map_eq_aux16 h1 h2, hEp]
+    rw [StandardType.RelDNs.restrictEquiv_pow_coe h1 h2, hEp]
     rfl
   · obtain ⟨v, hv, hv0⟩ := exists_ne_zero_mem_of_finrank_eq_two (U j) (hU.finrank_eq j)
     exact hv0 (hfix v hv (congrArg (fun ρ : U j ≃ₗ[F] U j => (ρ ⟨v, hv⟩ : V)) h))
@@ -1134,13 +1087,6 @@ private theorem exists_mem_normalizer_map_eq_aux19 {m : ℕ} {U : Fin m → Subm
   exact_mod_cast (hpZ.dvd_mul.mp hdvd).resolve_left hp2'
 
 omit [Finite F] [CharP F 2] [FiniteDimensional F V] in
-private theorem exists_mem_normalizer_map_eq_aux20 {E : V ≃ₗ[F] V} {y : V} (hy : E y = y)
-    (n : ℕ) : (E ^ n) y = y := by
-  induction n with
-  | zero => rfl
-  | succ n ih => rw [pow_succ, mul_apply_eq_comp, hy, ih]
-
-omit [Finite F] [CharP F 2] [FiniteDimensional F V] in
 private theorem exists_mem_normalizer_map_eq_aux21 {W : Submodule F V}
     (hW : IsCompl W (polarPerp Q W)) {E₁ E₂ : V ≃ₗ[F] V}
     (hperp₁ : ∀ x ∈ polarPerp Q W, E₁ x = x) (hperp₂ : ∀ x ∈ polarPerp Q W, E₂ x = x)
@@ -1162,9 +1108,9 @@ private theorem exists_mem_normalizer_map_eq_aux22 {m : ℕ} {U : Fin m → Subm
     (exists_mem_normalizer_map_eq_aux15 hmap₁) hp₁ hfix₁
   have ho₂ := exists_mem_normalizer_map_eq_aux18 hU hp hmap₂
     (exists_mem_normalizer_map_eq_aux15 hmap₂) hp₂ hfix₂
-  have hρ₁ := exists_mem_normalizer_map_eq_aux17 hO₁ hmap₁
+  have hρ₁ := I167.i167COrth_partial_rotation_aux2 hO₁ hmap₁
     (exists_mem_normalizer_map_eq_aux15 hmap₁)
-  have hρ₂ := exists_mem_normalizer_map_eq_aux17 hO₂ hmap₂
+  have hρ₂ := I167.i167COrth_partial_rotation_aux2 hO₂ hmap₂
     (exists_mem_normalizer_map_eq_aux15 hmap₂)
   have han : ∀ x : ↥(U j), (Q.comp (U j).subtype) x = 0 → x = 0 := fun x hx =>
     by_contra fun hx0 => exists_mem_normalizer_conj_eq_of_isEvenFlip_aux5 hU j hx0 hx
@@ -1185,7 +1131,7 @@ private theorem exists_mem_normalizer_map_eq_aux23 {m : ℕ} {U : Fin m → Subm
     hmap₁ hmap₂
   refine ⟨n, exists_mem_normalizer_map_eq_aux21 (isCompl_polarPerp (hU.nondeg j))
     (fun y hy => exists_mem_normalizer_map_eq_aux20 (hperp₁ y hy) n) hperp₂ fun x hx => ?_⟩
-  exact (exists_mem_normalizer_map_eq_aux16 hmap₁ (exists_mem_normalizer_map_eq_aux15 hmap₁) n
+  exact (StandardType.RelDNs.restrictEquiv_pow_coe hmap₁ (exists_mem_normalizer_map_eq_aux15 hmap₁) n
     ⟨x, hx⟩).symm.trans (congrArg (fun ρ : ↥(U j) ≃ₗ[F] ↥(U j) => (ρ ⟨x, hx⟩ : V)) hn)
 
 omit [Finite F] [CharP F 2] [FiniteDimensional F V] in
@@ -1369,14 +1315,14 @@ private theorem exists_swap_isometry_aux5 {m : ℕ} {U : Fin m → Submodule F V
         (x - ((exists_mem_normalizer_map_eq_aux6 hU a x : U a) : V) -
           ((exists_mem_normalizer_map_eq_aux6 hU b x : U b) : V)) := by
   rw [exists_mem_normalizer_map_eq_aux14]
-  simp only [Submodule.coe_subtype, LinearEquiv.coe_coe]
+  simp only [Submodule.coe_subtype, LinearEquiv.coe_toLinearMap]
   have key : ∀ A B C D y : V, B + B = 0 → D + D = 0 →
       y + (A + B) + (C + D) = A + C + (y - B - D) := by
     intro A B C D y hB hD
     calc y + (A + B) + (C + D) = A + C + (y - B - D) + (B + B) + (D + D) := by abel
       _ = A + C + (y - B - D) := by rw [hB, hD, add_zero, add_zero]
-  exact key _ _ _ _ _ (exists_mem_normalizer_map_eq_aux11 (F := F) _)
-    (exists_mem_normalizer_map_eq_aux11 (F := F) _)
+  exact key _ _ _ _ _ (RankThree.GF2n.Smith81.MinuscT.add_self_eq_zero_of_charTwo (K := F) _)
+    (RankThree.GF2n.Smith81.MinuscT.add_self_eq_zero_of_charTwo (K := F) _)
 
 omit [Finite F] in
 private theorem exists_swap_isometry_aux6 {m : ℕ} {U : Fin m → Submodule F V}
@@ -1481,7 +1427,7 @@ private theorem exists_swap_mem_orthDerived_aux2 {m : ℕ} {U : Fin m → Submod
         ((exists_mem_normalizer_map_eq_aux6 hU a x +
           φ.symm (exists_mem_normalizer_map_eq_aux6 hU b x) : U a) : V) := by
   rw [exists_mem_normalizer_map_eq_aux14]
-  simp only [Submodule.coe_subtype, LinearEquiv.coe_coe, map_add, LinearEquiv.apply_symm_apply,
+  simp only [Submodule.coe_subtype, LinearEquiv.coe_toLinearMap, map_add, LinearEquiv.apply_symm_apply,
     Submodule.coe_add]
   abel
 

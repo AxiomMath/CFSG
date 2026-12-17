@@ -6,6 +6,7 @@ public import CFSG.LocalAnalysis.RankThreeEvenClassification.SubnormalCore
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.B113LieRes
 public import CFSG.GroupTheory.HallHigmanPiCore
 public import CFSG.Sporadic.Schreier.J4SSylowBase
+import CFSG.Mathlib.GroupTheory.Complement
 
 public section
 
@@ -79,12 +80,6 @@ theorem le_pPrimeCore_of_isSubnormal_p' {p : ℕ} [Fact p.Prime] {W : Type} [Gro
   rw [← CFSG.pPrimeCore_eq_piCore, ← CFSG.pPrimeCore_eq_piCore, htop, ← MonoidHom.range_eq_map,
     Subgroup.range_subtype] at h
   exact inf_eq_left.mp h.symm
-
-theorem exists_mul_eq_of_isComplement' {G : Type} [Group G] {H K : Subgroup G}
-    (h : H.IsComplement' K) (g : G) : ∃ s ∈ H, ∃ t ∈ K, s * t = g := by
-  obtain ⟨-, hsurj⟩ := h
-  obtain ⟨⟨⟨s, hs⟩, ⟨t, ht⟩⟩, hst⟩ := hsurj g
-  exact ⟨s, hs, t, ht, hst⟩
 
 theorem not_isPSolvable_of_isComponent {W : Type} [Group W] [Finite W]
     (hO : CFSG.pPrimeCore 3 W = ⊥) {K : Subgroup W} (hK : CFSG.IsComponent K) :

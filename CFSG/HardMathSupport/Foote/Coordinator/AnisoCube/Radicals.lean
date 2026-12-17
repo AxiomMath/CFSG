@@ -29,7 +29,7 @@ theorem hyperGen_of_radicals {Y : Type*} [Group Y] {p : ℕ} [Fact p.Prime]
     (hlQ' : ∀ B : Subgroup Y, B ≤ A → B.relIndex A = p →
       Q' ⊓ Subgroup.centralizer (B : Set Y) ≤ hyperClosure p N E) :
     HyperGen p N E := by
-  have : IsElementaryAbelian p A := isElementaryAbelian_of_isElemAbelian hA
+  have : IsElementaryAbelian p A := IsElemAbelian.isElementaryAbelian hA
   have : Nontrivial A := (Subgroup.nontrivial_iff_ne_bot A).2 hA1
   have h1 := CFSG.LieType.Chevalley.le_iSup_hyper_of_coprime (C := Q) hQ hAQ le_rfl
   have h2 := CFSG.LieType.Chevalley.le_iSup_hyper_of_coprime (C := Q') hQ' hAQ' le_rfl

@@ -9,25 +9,6 @@ namespace CFSG.StandardType
 open CFSG CFSG.Assembly CFSG.Blueprint.Chevalley
 
 
-private theorem q2cF4R_conj_injective {R : Type*} [Group R] (hZ : Subgroup.center R = ⊥) :
-    Function.Injective (MulAut.conj : R →* MulAut R) := by
-  intro x y hxy
-  have h1 : MulAut.conj (x⁻¹ * y) = 1 := by
-    rw [map_mul, map_inv, hxy, inv_mul_cancel]
-  have hmem : x⁻¹ * y ∈ Subgroup.center R := by
-    rw [Subgroup.mem_center_iff]
-    intro r
-    have h2 : MulAut.conj (x⁻¹ * y) r = r := by
-      rw [h1]; rfl
-    rw [MulAut.conj_apply] at h2
-    calc r * (x⁻¹ * y) = ((x⁻¹ * y) * r * (x⁻¹ * y)⁻¹) * (x⁻¹ * y) := by rw [h2]
-      _ = (x⁻¹ * y) * r := by group
-  rw [hZ, Subgroup.mem_bot] at hmem
-  have hyx : y = x := by
-    calc y = x * (x⁻¹ * y) := by group
-      _ = x := by rw [hmem, mul_one]
-  exact hyx.symm
-
 private theorem q2cF4R_card_le_of_dvd_sub_one {K : Type} [Field K] [Finite K] [CharP K 2]
     {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) (hpq : p ∣ Nat.card K - 1)
     {E : Subgroup (adjointGroup .F4 K)} (hE : IsElemAbelian p E) : Nat.card E ≤ p ^ 4 := by
@@ -36,11 +17,6 @@ private theorem q2cF4R_card_le_of_dvd_sub_one {K : Type} [Field K] [Finite K] [C
   · exact GGF4ToralRankInput.card_le hp hpq
       (TableBF4.ggF4ToralRankInput_of_five_le hp
         (hp.five_le_of_ne_two_of_ne_three hp2 hp3) hpq) hE
-
-private theorem q2cF4R_card_le_of_card_two {K : Type} [Field K] [Finite K] [CharP K 2]
-    (hK : Nat.card K = 2) {E : Subgroup (adjointGroup .F4 K)} (hE : IsElemAbelian 3 E) :
-    Nat.card E ≤ 3 ^ 4 :=
-  TableBF4Two.card_le_adjointF4 hK hE
 
 theorem q2c_F4_rank {p d : ℕ} {lab : LargeEvenLabel} (hlab : lab.tag = .F4) (hp : p.Prime)
     (hp2 : p ≠ 2) (hsplit : LargeEvenSplit p lab) (hpd : p ∣ d) :
@@ -63,7 +39,7 @@ theorem q2c_F4_rank {p d : ℕ} {lab : LargeEvenLabel} (hlab : lab.tag = .F4) (h
   have hZ : Subgroup.center (TableBF4.RecipeGroup K) = ⊥ :=
     TableBF4.center_recipeGroup_eq_bot K
   let f : TableBF4.RecipeGroup K →* MulAut (TableBF4.RecipeGroup K) := MulAut.conj
-  have hf : Function.Injective f := q2cF4R_conj_injective hZ
+  have hf : Function.Injective f := conj_injective_of_center_bot hZ
   have hArange : A ≤ f.range := fun a ha => TableBF4.idImage_subset_inn K (hAI a ha)
   let A₀ : Subgroup (TableBF4.RecipeGroup K) := A.comap f
   have hcardA₀ : Nat.card A₀ = Nat.card A := by
@@ -82,7 +58,7 @@ theorem q2c_F4_rank {p d : ℕ} {lab : LargeEvenLabel} (hlab : lab.tag = .F4) (h
     · have hpq' : p ∣ Nat.card K - 1 := by rw [hKcard]; exact hpq
       exact q2cF4R_card_le_of_dvd_sub_one hp hp2 hpq' hA₁
     · have hK2 : Nat.card K = 2 := by rw [hKcard, hn1]; norm_num
-      have h3 := q2cF4R_card_le_of_card_two hK2 (E := A₁) (hp3 ▸ hA₁)
+      have h3 := TableBF4Two.card_le_adjointF4 hK2 (E := A₁) (hp3 ▸ hA₁)
       rw [hp3]
       exact h3
   rcases hsplt with hpq | ⟨hn1, hp3⟩

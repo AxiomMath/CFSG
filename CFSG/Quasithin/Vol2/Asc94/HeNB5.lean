@@ -4,6 +4,9 @@ public import CFSG.Quasithin.Vol2.Asc94.HeNB2
 public import CFSG.Quasithin.Vol2.Asc94.HeNB4
 public import CFSG.LocalAnalysis.ComponentClassification.AS81Sec4HeCaseProof
 public import CFSG.LocalAnalysis.ComponentClassification.AS81Sec4HeRCent
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import Certificates.Kernel.LocalComp.HeGlueCheck
+import Certificates.Kernel.LocalComp.HeModelCheck
 
 public section
 
@@ -86,7 +89,7 @@ theorem isSporadic_of_hePiHom_NB
       exact Subtype.ext (MonoidHom.ofInjective_apply hinj).symm
     simp [he, hψP, this]
   have hRM : (R.subgroupOf H).map (HeEnd.transportHom e) = M := by
-    rw [hT, HeTri.map_subgroupOf_range_eq, hRΦ, HeTri.map_map_conj, MonoidHom.map_closure, hM]
+    rw [hT, HeTri.map_subgroupOf_range_eq, hRΦ, map_map_conj_comm, MonoidHom.map_closure, hM]
     rfl
   have hzH : z ∈ H := hCΦ (mem_centralizer_singleton_iff.mpr rfl)
   have hEL : E ≤ AS76b.oUpperTwoPrime (normalizer (E : Set G)) :=
@@ -144,8 +147,8 @@ theorem sec4HeCaseNB_of_cent
   intro G _ _ A R g E F S₁ Q z hQ hs hO2 h46a hNX hS₁ hC
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   have hF : HexaFacts := hexaFacts
-  have hm : heModelCheck = true := he_modelCheck
-  have hg : heGlueCheck = true := he_glueCheck
+  have hm : heModelCheck = true := CertificateChecks.KernelLC.HeModelCheck.heModelCheck_true
+  have hg : heGlueCheck = true := CertificateChecks.KernelLC.HeGlue.heGlueCheck_true
   have hM : HeModelFacts := heModelFacts_of hm hF
   have hset := hQ.setting
   have hFr := hset.frame

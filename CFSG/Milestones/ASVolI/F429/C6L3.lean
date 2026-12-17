@@ -75,15 +75,6 @@ theorem burnsideF429_card_twisted_le_sq (σ : F ≃+* F) {l₁ l₂ : F} (hl₁ 
 
 end Counting
 
-theorem burnsideF429_isElemAbelian_comap {G H : Type*} [Group G] [Group H] {φ : G →* H}
-    (hφ : Function.Injective φ) {U : Subgroup H} (hU : IsElemAbelian 2 U) :
-    IsElemAbelian 2 (U.comap φ) := by
-  refine ⟨isMulCommutative_iff_of_setLike.mpr fun a ha b hb => hφ ?_, fun x hx => hφ ?_⟩
-  · rw [map_mul, map_mul]
-    exact isMulCommutative_iff_of_setLike.mp hU.1 _ ha _ hb
-  · rw [map_pow, map_one]
-    exact hU.2 _ hx
-
 section P3
 
 variable {F : Type} [Field F] [CharP F 2]
@@ -102,53 +93,15 @@ theorem burnsideF429_L3_sq (a b c : F) : (wP c * xP a * yP b) ^ 2 = wP (a * b) :
     _ = wP (a * b) * (xP a * xP a) * (yP b * yP b) := by group
     _ = wP (a * b) := by rw [xP_mul_self, yP_mul_self, mul_one, mul_one]
 
-theorem burnsideF429_L3_V1_inj {a c a' c' : F} (h : xP a * wP c = xP a' * wP c') :
-    a = a' ∧ c = c' := by
-  have h1 : xP (a + a') * wP (c + c') = yP 0 * wP 0 := by
-    rw [← V1_mul, h, V1_mul, CharTwo.add_self_eq_zero, CharTwo.add_self_eq_zero, xP_zero, yP_zero]
-  obtain ⟨ha, -, hc⟩ := xP_wP_eq_yP_wP h1
-  have h2 : (2 : F) = 0 := CharTwo.two_eq_zero
-  exact ⟨by linear_combination ha - a' * h2, by linear_combination hc - c' * h2⟩
-
-theorem burnsideF429_L3_V2_inj {b c b' c' : F} (h : yP b * wP c = yP b' * wP c') :
-    b = b' ∧ c = c' := by
-  have h1 : xP 0 * wP 0 = yP (b + b') * wP (c + c') := by
-    rw [← V2_mul, h, V2_mul, CharTwo.add_self_eq_zero, CharTwo.add_self_eq_zero, xP_zero, yP_zero]
-  obtain ⟨-, hb, hc⟩ := xP_wP_eq_yP_wP h1
-  have h2 : (2 : F) = 0 := CharTwo.two_eq_zero
-  exact ⟨by linear_combination hb - b' * h2, by linear_combination -hc - c' * h2⟩
-
 omit [CharP F 2] in
 theorem burnsideF429_L3_wP_inj {c c' : F} (h : wP c = wP c') : c = c' := by
   have h1 : xP 0 * wP c = yP 0 * wP c' := by rw [xP_zero, yP_zero, h]
   exact (xP_wP_eq_yP_wP h1).2.2
 
-theorem burnsideF429_L3_card_V1 [Finite F] :
-    Nat.card (V1 : Subgroup (projectiveSL 3 F)) = Nat.card F ^ 2 := by
-  have hbij : Function.Bijective (fun p : F × F =>
-      (⟨xP p.1 * wP p.2, p.1, p.2, rfl⟩ : (V1 : Subgroup (projectiveSL 3 F)))) := by
-    refine ⟨fun p q hpq => ?_, ?_⟩
-    · obtain ⟨h1, h2⟩ := burnsideF429_L3_V1_inj (congrArg Subtype.val hpq)
-      exact Prod.ext h1 h2
-    · rintro ⟨g, a, c, rfl⟩
-      exact ⟨(a, c), rfl⟩
-  rw [← Nat.card_eq_of_bijective _ hbij, Nat.card_prod, sq]
-
-theorem burnsideF429_L3_card_V2 [Finite F] :
-    Nat.card (V2 : Subgroup (projectiveSL 3 F)) = Nat.card F ^ 2 := by
-  have hbij : Function.Bijective (fun p : F × F =>
-      (⟨yP p.1 * wP p.2, p.1, p.2, rfl⟩ : (V2 : Subgroup (projectiveSL 3 F)))) := by
-    refine ⟨fun p q hpq => ?_, ?_⟩
-    · obtain ⟨h1, h2⟩ := burnsideF429_L3_V2_inj (congrArg Subtype.val hpq)
-      exact Prod.ext h1 h2
-    · rintro ⟨g, b, c, rfl⟩
-      exact ⟨(b, c), rfl⟩
-  rw [← Nat.card_eq_of_bijective _ hbij, Nat.card_prod, sq]
-
 theorem burnsideF429_L3_elemAb_le {B : Subgroup (projectiveSL 3 F)}
     (hBU : B ≤ projUnitriangular 3 F) (hB : IsElemAbelian 2 B) : B ≤ V1 ∨ B ≤ V2 := by
   by_contra h
-  rw [not_or, IsConcreteLE.not_le_iff_exists, IsConcreteLE.not_le_iff_exists] at h
+  rw [not_or, not_le_iff_exists_mem_notMem, not_le_iff_exists_mem_notMem] at h
   obtain ⟨⟨g, hgB, hgV⟩, ⟨g', hg'B, hg'V⟩⟩ := h
   obtain ⟨c, a, b, rfl⟩ := mem_Ubar.mp (hBU hgB)
   obtain ⟨c', a', b', rfl⟩ := mem_Ubar.mp (hBU hg'B)
@@ -267,7 +220,7 @@ theorem burnsideF429_L3_card_fix_V1 {u : projectiveSL 3 F} (hu : u ∈ projUnitr
   intro p hp
   have hp' : θ (xP p.1 * wP p.2) = xP p.1 * wP p.2 := hp
   rw [hact] at hp'
-  exact burnsideF429_L3_V1_inj hp'
+  exact Fin257.L3.xP_wP_inj hp'
 
 theorem burnsideF429_L3_card_fix_V2 {u : projectiveSL 3 F} (hu : u ∈ projUnitriangular 3 F)
     (x y z : Fˣ) (σ : F ≃+* F) {B : Subgroup (projectiveSL 3 F)} (hBV : B ≤ V2)
@@ -300,7 +253,7 @@ theorem burnsideF429_L3_card_fix_V2 {u : projectiveSL 3 F} (hu : u ∈ projUnitr
   intro p hp
   have hp' : θ (yP p.1 * wP p.2) = yP p.1 * wP p.2 := hp
   rw [hact] at hp'
-  exact burnsideF429_L3_V2_inj hp'
+  exact GH74.QTGen4.DSGen4.L34.yP_mul_wP_inj hp'
 
 end P3
 
@@ -383,7 +336,7 @@ theorem burnsideF429_c6_L3 {f : ℕ} (hyp : HypF_4_4 .L3 2 f Gp M₁ M₂) (hf :
     rw [← hNp.1]
     exact hT.1 ht
   have hcardR : Nat.card ((V1 : Subgroup (projectiveSL 3 F)).map Φ) = 2 ^ f * 2 ^ f := by
-    rw [Subgroup.card_map_of_injective hΦ, burnsideF429_L3_card_V1, hFcard, sq]
+    rw [Subgroup.card_map_of_injective hΦ, Fin257.L3.card_V1, hFcard, sq]
   refine burnsideF429_c6_of (R := (V1 : Subgroup (projectiveSL 3 F)).map Φ)
     (W := (Wg : Subgroup (projectiveSL 3 F)).map Φ) hST ?_ ?_ (Subgroup.map_mono Wg_le_V1) ?_ ?_ ?_
   ·
@@ -396,13 +349,13 @@ theorem burnsideF429_c6_L3 {f : ℕ} (hyp : HypF_4_4 .L3 2 f Gp M₁ M₂) (hf :
         (Subgroup.mem_map_iff_mem hΦ).mp (by rw [← hS]; exact hB hg)
       have hB'e : IsElemAbelian 2 (B.comap Φ) := burnsideF429_isElemAbelian_comap hΦ hBe
       rw [← hBB, Subgroup.card_map_of_injective hΦ, Subgroup.card_map_of_injective hΦ,
-        burnsideF429_L3_card_V1]
+        Fin257.L3.card_V1]
       rcases burnsideF429_L3_elemAb_le hB'U hB'e with h | h
-      · exact (Subgroup.card_le_of_le h).trans burnsideF429_L3_card_V1.le
-      · exact (Subgroup.card_le_of_le h).trans burnsideF429_L3_card_V2.le
+      · exact (Subgroup.card_le_of_le h).trans Fin257.L3.card_V1.le
+      · exact (Subgroup.card_le_of_le h).trans P3.card_V2.le
   ·
     intro A hAT hAe hAS
-    obtain ⟨t, htA, htS⟩ := IsConcreteLE.not_le_iff_exists.mp hAS
+    obtain ⟨t, htA, htS⟩ := not_le_iff_exists_mem_notMem.mp hAS
     have htT := hAT htA
     have htt : t * t = 1 := by rw [← pow_two]; exact hAe.2 t htA
     have htG : t ∉ Gp := fun h => htS (by rw [← hTG]; exact ⟨htT, h⟩)

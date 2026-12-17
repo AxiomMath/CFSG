@@ -14,6 +14,17 @@ import CFSG.ThirdParty.QiuzhenCFSG.FeitThompson.PFsection1.PFsection1_7_Mackey
 import CFSG.ThirdParty.QiuzhenCFSG.FeitThompson.PFsection6.PFsection6_8
 import CFSG.ThirdParty.QiuzhenCFSG.FeitThompson.PCore.Nilpotent
 import CFSG.ThirdParty.QiuzhenCFSG.Theory.Character.BrauerPermutation
+import CFSG.Mathlib.Algebra.Group.Conj
+import CFSG.Mathlib.Algebra.Group.Pointwise.Set.Card
+import CFSG.Mathlib.Data.Nat.Prime.Defs
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
+import CFSG.Mathlib.GroupTheory.GroupAction.Basic
+import CFSG.Mathlib.GroupTheory.GroupAction.SubMulAction.OfStabilizer
+import CFSG.Mathlib.NumberTheory.MulChar.Duality
+import CFSG.Mathlib.RepresentationTheory.Irreducible
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
+import CFSG.Shared.ThirdParty.QiuzhenCFSG.FeitThompson.BGsection3.Defs
+import Mathlib.GroupTheory.IndexNormal
 
 namespace CFSG
 end CFSG
@@ -36,60 +47,9 @@ universe u v
 open scoped commutatorElement
 
 
-/-- A nonidentity element of the point-stabilizer Frobenius kernel fixes
-exactly the base point. -/
-private theorem huppert_XI_6_4_frobeniusKernel_uniqueFixedPoint
-    {G Omega : Type*} [Group G] [MulAction G Omega]
-    (htwo : MulAction.IsMultiplyPretransitive G Omega 2)
-    (a b : Omega) (hab : a ≠ b)
-    (F : Subgroup (MulAction.stabilizer G a))
-    (hFrob :
-      IsFrobeniusGroupWithKernelComplement F
-        (MulAction.stabilizer (MulAction.stabilizer G a)
-          (⟨b, hab.symm⟩ : SubMulAction.ofStabilizer G a)))
-    (z : F) (hzne : z ≠ 1) :
-    ∀ c : Omega,
-      ((((z : MulAction.stabilizer G a) : G) • c = c) ↔ c = a) := by
-  intro c
-  constructor
-  · intro hzc
-    by_contra hca
-    let cSub : SubMulAction.ofStabilizer G a := ⟨c, hca⟩
-    have hzcSub :
-        (z : MulAction.stabilizer G a) • cSub = cSub := by
-      exact Subtype.ext hzc
-    let : MulAction.IsMultiplyPretransitive G Omega 2 := htwo
-    let : MulAction.IsPretransitive G Omega :=
-      MulAction.isPretransitive_of_is_two_pretransitive
-    have hstab_multi :
-        MulAction.IsMultiplyPretransitive
-            (MulAction.stabilizer G a)
-            (SubMulAction.ofStabilizer G a) 1 :=
-      (SubMulAction.ofStabilizer.isMultiplyPretransitive
-        (G := G) (a := a)).mp htwo
-    have hpretrans :
-        MulAction.IsPretransitive
-          (MulAction.stabilizer G a)
-          (SubMulAction.ofStabilizer G a) :=
-      (MulAction.is_one_pretransitive_iff
-        (G := MulAction.stabilizer G a)
-        (α := SubMulAction.ofStabilizer G a)).mp hstab_multi
-    have hregular :
-        ∀ x y : SubMulAction.ofStabilizer G a,
-          ∃! f : F, (f : MulAction.stabilizer G a) • x = y :=
-      huppert_blackburn_XI_regular_of_isComplement_stabilizer
-        hFrob.isComplement' hpretrans
-    obtain ⟨k, _hk, hunique⟩ := hregular cSub cSub
-    have hzk : z = k := hunique z hzcSub
-    have honek : (1 : F) = k := hunique 1 (by simp)
-    exact hzne (hzk.trans honek.symm)
-  · intro hca
-    rw [hca]
-    exact (z : MulAction.stabilizer G a).property
-
 /-- The nonidentity Frobenius-kernel carrier is a relative TI subset of the
 point stabilizer in the ambient Zassenhaus group. -/
-private theorem huppert_XI_6_5_kernelCarrier_relativeTI
+public theorem huppert_XI_6_5_kernelCarrier_relativeTI
     {G Omega : Type*} [Group G] [Finite G] [MulAction G Omega]
     (htwo : MulAction.IsMultiplyPretransitive G Omega 2)
     (a b : Omega) (hab : a ≠ b)
@@ -381,7 +341,7 @@ private theorem huppert_XI_6_2_degree_sq_le_lower_sum
           ext v
           simp [rho0])
     exact (Theory.Representation.RepEquiv.irreducible_euqiv e).2
-      Theory.Character.trivial_complex_irreducible
+      trivial_complex_irreducible
   let chi0 : Theory.Character.ConjClassFunction Q :=
     Theory.Character.characterClassFunction rho0
   have hchi0 : Theory.Character.IsIrreducibleConjCharacter chi0 := by
@@ -415,53 +375,6 @@ private theorem huppert_XI_6_2_degree_sq_le_lower_sum
       exact htemp
     omega
   exact Nat.le_of_dvd hsumPos hdvd
-
-private theorem huppert_XI_6_1_actor_card_dvd_group_card_sub_one
-    {A V : Type*} [Group A] [Finite A] [Group V] [Finite V]
-    [MulDistribMulAction A V]
-    (hfree : ∀ a : A, a ≠ 1 → ∀ v : V, a • v = v → v = 1) :
-    Nat.card A ∣ Nat.card V - 1 := by
-  classical
-  let V0 := {v : V // v ≠ 1}
-  let : MulAction A V0 :=
-    { smul := fun a v => ⟨a • (v : V), by
-        intro h
-        apply v.2
-        have h' := congrArg (fun x : V => a⁻¹ • x) h
-        simpa using h'⟩
-      one_smul := by
-        intro v
-        apply Subtype.ext
-        change (1 : A) • (v : V) = (v : V)
-        simp
-      mul_smul := by
-        intro a b v
-        apply Subtype.ext
-        change (a * b) • (v : V) = a • (b • (v : V))
-        rw [mul_smul] }
-  have hstab : ∀ v : V0, MulAction.stabilizer A v = ⊥ := by
-    intro v
-    rw [eq_bot_iff]
-    intro a ha
-    have hav : a • v = v := by
-      simpa [MulAction.mem_stabilizer_iff] using ha
-    by_contra ha1
-    have hane : a ≠ 1 := by
-      intro h
-      apply ha1
-      simp [h]
-    exact v.2 (hfree a hane (v : V) (congrArg Subtype.val hav))
-  have hcard := Nat.card_congr (MulAction.selfEquivOrbitsQuotientProd hstab)
-  have hcardV0 : Nat.card V0 = Nat.card V - 1 := by
-    let : Fintype V := Fintype.ofFinite V
-    let : Fintype V0 := Fintype.ofFinite V0
-    rw [Nat.card_eq_fintype_card, Nat.card_eq_fintype_card]
-    change Fintype.card {v : V // v ≠ 1} = Fintype.card V - 1
-    simp
-  rw [hcardV0, Nat.card_prod] at hcard
-  exact ⟨Nat.card (Quotient (MulAction.orbitRel A V0)), by
-    rw [mul_comm]
-    exact hcard⟩
 
 
 /-- A pointwise fixed-point-free coprime action on a finite solvable group is
@@ -588,7 +501,7 @@ private theorem huppert_XI_6_3_characteristic_factor_abelianization_data
       (huppert_XI_6_1_abelianization_fixedPointFree hsolv hcopP hfreeP)
   constructor
   · simpa [Group.Abelianization, C] using
-      (huppert_XI_6_1_actor_card_dvd_group_card_sub_one hfreeAb)
+      (Glauberman.Dickson.h826_card_actor_dvd_group_card_sub_one hfreeAb)
   · simpa [Group.Abelianization, C] using
       (huppert_XI_6_3_abelianization_one_lt_card hsolv)
 /-- Inflate a linear character of the abelianization back to the group. -/
@@ -633,7 +546,7 @@ private theorem huppert_XI_6_3_abelianizationLinearCharacter_card
   have : Finite (Group.Abelianization Q) := Quotient.finite _
   let : HasEnoughRootsOfUnity ℂ (Monoid.exponent (Group.Abelianization Q)) := by
     have : NeZero (Monoid.exponent (Group.Abelianization Q)) := by infer_instance
-    exact Section1.complex_hasEnoughRootsOfUnity
+    exact complex_hasEnoughRootsOfUnity
       (Monoid.exponent (Group.Abelianization Q))
   exact CommGroup.card_monoidHom_of_hasEnoughRootsOfUnity (Group.Abelianization Q) ℂ
 /-- Combine linear characters of two direct factors and transport them to the
@@ -723,87 +636,6 @@ private theorem huppert_XI_6_3_product_abelianization_card_le
     Fintype.card CharQ at hcard
   rw [hA, hB, hQ] at hcard
   exact hcard
-/-- The elementary cardinal parameters of the Zassenhaus action, placed
-before the XI.1.5 helpers that use them. -/
-private theorem huppert_XI_6_1_action_parameters_core
-    {G : Type u} {Omega : Type v}
-    [Group G] [Finite G] [MulAction G Omega] [Fintype Omega]
-    (htwo : MulAction.IsMultiplyPretransitive G Omega 2)
-    (a b : Omega) (hab : a ≠ b)
-    (F : Subgroup (MulAction.stabilizer G a))
-    (hFrob : IsFrobeniusGroupWithKernelComplement F
-      (MulAction.stabilizer (MulAction.stabilizer G a)
-        (⟨b, hab.symm⟩ : SubMulAction.ofStabilizer G a))) :
-    Fintype.card Omega = Nat.card F + 1 ∧
-      Nat.card (MulAction.stabilizer G a) =
-        Nat.card F * Nat.card
-          (MulAction.stabilizer (MulAction.stabilizer G a)
-            (⟨b, hab.symm⟩ : SubMulAction.ofStabilizer G a)) ∧
-      Nat.card G = Fintype.card Omega * Nat.card F * Nat.card
-        (MulAction.stabilizer (MulAction.stabilizer G a)
-          (⟨b, hab.symm⟩ : SubMulAction.ofStabilizer G a)) ∧
-      Nat.card
-          (MulAction.stabilizer (MulAction.stabilizer G a)
-            (⟨b, hab.symm⟩ : SubMulAction.ofStabilizer G a)) ∣
-        Nat.card F - 1 := by
-  classical
-  let H := MulAction.stabilizer G a
-  let b' : SubMulAction.ofStabilizer G a := ⟨b, hab.symm⟩
-  let D := MulAction.stabilizer H b'
-  change Fintype.card Omega = Nat.card F + 1 ∧
-    Nat.card H = Nat.card F * Nat.card D ∧
-    Nat.card G = Fintype.card Omega * Nat.card F * Nat.card D ∧
-    Nat.card D ∣ Nat.card F - 1
-  have hOmegaCard : 1 < Fintype.card Omega :=
-    Fintype.one_lt_card_iff.mpr ⟨a, b, hab⟩
-  let n := Fintype.card Omega - 1
-  have hdegree : Fintype.card Omega = n + 1 := by
-    dsimp [n]
-    omega
-  have hFcard : Nat.card F = n :=
-    huppert_blackburn_XI_pointStabilizer_frobeniusKernel_card
-      n hdegree htwo a b hab F hFrob
-  have hOmegaEq : Fintype.card Omega = Nat.card F + 1 := by
-    rw [hFcard, ← hdegree]
-  have hHcard : Nat.card H = Nat.card F * Nat.card D :=
-    hFrob.isComplement'.card_mul_card.symm
-  have hGcard : Nat.card G = Fintype.card Omega * Nat.card F * Nat.card D := by
-    let : MulAction.IsMultiplyPretransitive G Omega 2 := htwo
-    let : MulAction.IsPretransitive G Omega :=
-      MulAction.isPretransitive_of_is_two_pretransitive
-    have hindex : H.index = Fintype.card Omega := by
-      calc
-        H.index = Nat.card Omega := MulAction.index_stabilizer_of_transitive G a
-        _ = Fintype.card Omega := Nat.card_eq_fintype_card
-    have hmul := H.card_mul_index
-    rw [hindex] at hmul
-    calc
-      Nat.card G = Nat.card H * Fintype.card Omega := hmul.symm
-      _ = Fintype.card Omega * Nat.card F * Nat.card D := by
-        rw [hHcard]
-        ac_rfl
-  have hdiv : Nat.card D ∣ Nat.card F - 1 := by
-    let : F.Normal := hFrob.normal
-    let : MulDistribMulAction D F :=
-      Subgroup.conjMulDistribMulActionOfLeNormalizer D F
-        (Subgroup.le_normalizer_of_normal (H := F))
-    apply huppert_XI_6_1_actor_card_dvd_group_card_sub_one
-    intro d hd f hfix
-    have hconj : (d : H) * (f : H) * (d : H)⁻¹ = (f : H) := by
-      simpa [Subgroup.conjMulDistribMulActionOfLeNormalizer_smul_coe] using
-        congrArg Subtype.val hfix
-    have hcomm : (d : H) * (f : H) = (f : H) * (d : H) := by
-      have h := congrArg (fun x : H => x * (d : H)) hconj
-      simpa [mul_assoc] using h
-    have hfcent : (f : H) ∈ elementCentralizerIn F (d : H) :=
-      ⟨f.property, Subgroup.mem_centralizer_singleton_iff.mpr hcomm.symm⟩
-    have hcent : elementCentralizerIn F (d : H) = ⊥ :=
-      (lemma_3_1 F D hFrob.kernel_ne_bot hFrob.complement_ne_bot
-        hFrob.normal hFrob.isComplement').mp hFrob d hd
-    have hfbot : (f : H) ∈ (⊥ : Subgroup H) := by
-      simpa [hcent] using hfcent
-    exact Subtype.ext (by simpa using hfbot)
-  exact ⟨hOmegaEq, hHcard, hGcard, hdiv⟩
 
 /-- XI.1.4(b), in the prime-power form needed here: a nilpotent Frobenius
 kernel is a p-group as soon as the complement has at least half the
@@ -875,7 +707,7 @@ private theorem huppert_XI_1_4_b_primePower_of_large_complement
       simpa [hcent] using hxcent
     exact Subtype.ext (by simpa using hxbot)
   have hdivD : Nat.card D ∣ Nat.card Pmap - 1 :=
-    huppert_XI_6_1_actor_card_dvd_group_card_sub_one hfree
+    Glauberman.Dickson.h826_card_actor_dvd_group_card_sub_one hfree
   let zPmap : Pmap := ⟨(z : H), ⟨z, hzmemP, rfl⟩⟩
   have hzPmap_ne : zPmap ≠ 1 := by
     intro hz
@@ -910,179 +742,9 @@ private theorem huppert_XI_1_4_b_primePower_of_large_complement
   exact ⟨p, f, hp, hfpos, hFcard.trans (hPmap_card.trans hPpow)⟩
 
 
-/-- Membership in the ambient image of a two-point stabilizer is exactly
-fixing both distinguished points. -/
-private theorem twoPointStabilizer_map_mem_iff
-    {G Omega : Type*} [Group G] [MulAction G Omega]
-    (a b : Omega) (hab : a ≠ b) (g : G) :
-    g ∈
-        (MulAction.stabilizer (MulAction.stabilizer G a)
-          (⟨b, hab.symm⟩ : SubMulAction.ofStabilizer G a)).map
-            (MulAction.stabilizer G a).subtype ↔
-      g • a = a ∧ g • b = b := by
-  constructor
-  · rintro ⟨h, hhD, rfl⟩
-    exact ⟨h.property,
-      congrArg Subtype.val (MulAction.mem_stabilizer_iff.mp hhD)⟩
-  · rintro ⟨hga, hgb⟩
-    let h : MulAction.stabilizer G a := ⟨g, hga⟩
-    let d : MulAction.stabilizer (MulAction.stabilizer G a)
-        (⟨b, hab.symm⟩ : SubMulAction.ofStabilizer G a) :=
-      ⟨h, by
-        rw [MulAction.mem_stabilizer_iff]
-        apply Subtype.ext
-        exact hgb⟩
-    exact ⟨d, d.property, rfl⟩
-
-/-- Any element interchanging the distinguished points normalizes their
-pointwise stabilizer. -/
-private theorem zassenhaus_swap_mem_twoPointStabilizer_normalizer
-    {G Omega : Type*} [Group G] [MulAction G Omega]
-    (a b : Omega) (hab : a ≠ b) (s : G)
-    (hsa : s • a = b) (hsb : s • b = a) :
-    s ∈ Subgroup.normalizer
-      (((MulAction.stabilizer (MulAction.stabilizer G a)
-        (⟨b, hab.symm⟩ : SubMulAction.ofStabilizer G a)).map
-          (MulAction.stabilizer G a).subtype : Subgroup G) : Set G) := by
-  let H := MulAction.stabilizer G a
-  let D := MulAction.stabilizer H
-    (⟨b, hab.symm⟩ : SubMulAction.ofStabilizer G a)
-  let Dg : Subgroup G := D.map H.subtype
-  have hsinva : s⁻¹ • a = b := by
-    calc
-      s⁻¹ • a = s⁻¹ • (s • b) := by rw [hsb]
-      _ = b := inv_smul_smul s b
-  have hsinvb : s⁻¹ • b = a := by
-    calc
-      s⁻¹ • b = s⁻¹ • (s • a) := by rw [hsa]
-      _ = a := inv_smul_smul s a
-  change s ∈ Subgroup.normalizer (Dg : Set G)
-  rw [Subgroup.mem_normalizer_iff]
-  intro g
-  rw [show g ∈ Dg ↔ g • a = a ∧ g • b = b by
-    simpa [H, D, Dg] using twoPointStabilizer_map_mem_iff a b hab g]
-  rw [show s * g * s⁻¹ ∈ Dg ↔
-      (s * g * s⁻¹) • a = a ∧ (s * g * s⁻¹) • b = b by
-    simpa [H, D, Dg] using
-      twoPointStabilizer_map_mem_iff a b hab (s * g * s⁻¹)]
-  constructor
-  · rintro ⟨hga, hgb⟩
-    constructor
-    · simp only [mul_smul, hsinva, hgb, hsb]
-    · simp only [mul_smul, hsinvb, hga, hsa]
-  · rintro ⟨hcga, hcgb⟩
-    constructor
-    · calc
-        g • a = s⁻¹ • ((s * g * s⁻¹) • (s • a)) := by
-          simp only [mul_smul, inv_smul_smul]
-        _ = s⁻¹ • ((s * g * s⁻¹) • b) := by rw [hsa]
-        _ = s⁻¹ • b := by rw [hcgb]
-        _ = a := hsinvb
-    · calc
-        g • b = s⁻¹ • ((s * g * s⁻¹) • (s • b)) := by
-          simp only [mul_smul, inv_smul_smul]
-        _ = s⁻¹ • ((s * g * s⁻¹) • a) := by rw [hsb]
-        _ = s⁻¹ • a := by rw [hcga]
-        _ = b := hsinva
-
-/-- An ambient normalizer element outside the two-point stabilizer
-interchanges the two distinguished points. -/
-private theorem zassenhaus_twoPointStabilizer_normalizer_notMem_swaps
-    {G Omega : Type*} [Group G] [Finite G] [MulAction G Omega]
-    (hat_most_two_fixed_points :
-      ∀ g : G, g ≠ 1 →
-        ∀ a b c : Omega,
-          a ≠ b → a ≠ c → b ≠ c →
-            ¬ (g • a = a ∧ g • b = b ∧ g • c = c))
-    (a b : Omega) (hab : a ≠ b)
-    (F : Subgroup (MulAction.stabilizer G a))
-    (hFrob : IsFrobeniusGroupWithKernelComplement F
-      (MulAction.stabilizer (MulAction.stabilizer G a)
-        (⟨b, hab.symm⟩ : SubMulAction.ofStabilizer G a)))
-    (x : G)
-    (hxnorm :
-      x ∈ Subgroup.normalizer
-        (((MulAction.stabilizer (MulAction.stabilizer G a)
-          (⟨b, hab.symm⟩ : SubMulAction.ofStabilizer G a)).map
-            (MulAction.stabilizer G a).subtype : Subgroup G) : Set G))
-    (hxnot :
-      x ∉
-        (MulAction.stabilizer (MulAction.stabilizer G a)
-          (⟨b, hab.symm⟩ : SubMulAction.ofStabilizer G a)).map
-            (MulAction.stabilizer G a).subtype) :
-    x • a = b ∧ x • b = a := by
-  let H := MulAction.stabilizer G a
-  let D := MulAction.stabilizer H
-    (⟨b, hab.symm⟩ : SubMulAction.ofStabilizer G a)
-  let Dg : Subgroup G := D.map H.subtype
-  obtain ⟨z, hz⟩ :=
-    Subgroup.ne_bot_iff_exists_ne_one.mp hFrob.complement_ne_bot
-  let zg : G := ((z : H) : G)
-  have hzgD : zg ∈ Dg := by
-    exact ⟨(z : H), z.property, rfl⟩
-  have hzgne : zg ≠ 1 := by
-    intro h
-    apply hz
-    apply Subtype.ext
-    apply Subtype.ext
-    exact h
-  have hzga : zg • a = a := (z : H).property
-  have hzgb : zg • b = b :=
-    congrArg Subtype.val (MulAction.mem_stabilizer_iff.mp z.property)
-  have hxconjD : x * zg * x⁻¹ ∈ Dg :=
-    (Subgroup.mem_normalizer_iff.mp (by simpa [H, D, Dg] using hxnorm) zg).mp hzgD
-  have hxconjne : x * zg * x⁻¹ ≠ 1 := by
-    intro h
-    apply hzgne
-    have := congrArg (fun q : G => x⁻¹ * q * x) h
-    simpa [mul_assoc] using this
-  have hxconjfix :=
-    (twoPointStabilizer_map_mem_iff a b hab (x * zg * x⁻¹)).mp (by
-      simpa [H, D, Dg] using hxconjD)
-  have himage (c : Omega) (hzc : zg • c = c) :
-      x • c = a ∨ x • c = b := by
-    by_cases hca : x • c = a
-    · exact Or.inl hca
-    by_cases hcb : x • c = b
-    · exact Or.inr hcb
-    exfalso
-    apply
-      (hat_most_two_fixed_points
-        (x * zg * x⁻¹) hxconjne a b (x • c)
-        hab (Ne.symm hca) (Ne.symm hcb))
-    refine ⟨hxconjfix.1, hxconjfix.2, ?_⟩
-    calc
-      (x * zg * x⁻¹) • (x • c) = x • (zg • c) := by
-        simp only [mul_smul, inv_smul_smul]
-      _ = x • c := by rw [hzc]
-  have hxa := himage a hzga
-  have hxb := himage b hzgb
-  rcases hxa with hxa | hxa
-  · have hxb' : x • b = b := by
-      rcases hxb with hxba | hxbb
-      · exfalso
-        apply hab
-        apply (MulAction.toPerm x).injective
-        change x • a = x • b
-        rw [hxa, hxba]
-      · exact hxbb
-    exfalso
-    apply hxnot
-    apply (twoPointStabilizer_map_mem_iff a b hab x).mpr
-    exact ⟨hxa, hxb'⟩
-  · have hxb' : x • b = a := by
-      rcases hxb with hxba | hxbb
-      · exact hxba
-      · exfalso
-        apply hab
-        apply (MulAction.toPerm x).injective
-        change x • a = x • b
-        rw [hxa, hxbb]
-    exact ⟨hxa, hxb'⟩
-
 /-- The ambient normalizer of a nontrivial two-point stabilizer has index two
 over that stabilizer: its elements either fix or interchange the two points. -/
-private theorem zassenhaus_twoPointStabilizer_normalizer_index_two
+public theorem zassenhaus_twoPointStabilizer_normalizer_index_two
     {G Omega : Type*} [Group G] [Finite G] [MulAction G Omega]
     (htwo : MulAction.IsMultiplyPretransitive G Omega 2)
     (hat_most_two_fixed_points :
@@ -1225,7 +887,7 @@ public theorem zassenhaus_odd_twoPointStabilizer_exists_swap_involution
   have hDsubcard : Nat.card Dsub = Nat.card D := by
     calc
       Nat.card Dsub = Nat.card Dg :=
-        natCard_subgroupOf_eq Dg T Subgroup.le_normalizer
+        rankThree_card_subgroupOf_eq Dg T Subgroup.le_normalizer
       _ = Nat.card D := hDgcard
   have hcop : (Nat.card Dsub).Coprime Dsub.index := by
     rw [hindex, hDsubcard]
@@ -1260,164 +922,9 @@ public theorem zassenhaus_odd_twoPointStabilizer_exists_swap_involution
       exact hcDg
   exact ⟨(((c : C) : T) : G), hcpowG, hcswap⟩
 
-/-- The normalizer of a nontrivial subgroup of the two-point stabilizer
-already normalizes the whole two-point stabilizer.  This is the fixed-point
-argument used in XI.1.5 before applying Burnside transfer. -/
-private theorem zassenhaus_twoPointSubgroup_normalizer_le
-    {G Omega : Type*} [Group G] [Finite G] [MulAction G Omega]
-    (hat_most_two_fixed_points :
-      ∀ g : G, g ≠ 1 →
-        ∀ a b c : Omega,
-          a ≠ b → a ≠ c → b ≠ c →
-            ¬ (g • a = a ∧ g • b = b ∧ g • c = c))
-    (a b : Omega) (hab : a ≠ b)
-    (Q : Subgroup G)
-    (hQle :
-      Q ≤
-        (MulAction.stabilizer (MulAction.stabilizer G a)
-          (⟨b, hab.symm⟩ : SubMulAction.ofStabilizer G a)).map
-            (MulAction.stabilizer G a).subtype)
-    (hQne : Q ≠ ⊥) :
-    Subgroup.normalizer (Q : Set G) ≤
-      Subgroup.normalizer
-        (((MulAction.stabilizer (MulAction.stabilizer G a)
-          (⟨b, hab.symm⟩ : SubMulAction.ofStabilizer G a)).map
-            (MulAction.stabilizer G a).subtype : Subgroup G) : Set G) := by
-  let H := MulAction.stabilizer G a
-  let D := MulAction.stabilizer H
-    (⟨b, hab.symm⟩ : SubMulAction.ofStabilizer G a)
-  let Dg : Subgroup G := D.map H.subtype
-  change Subgroup.normalizer (Q : Set G) ≤ Subgroup.normalizer (Dg : Set G)
-  intro x hx
-  obtain ⟨zQ, hzQne⟩ := Subgroup.ne_bot_iff_exists_ne_one.mp hQne
-  let z : G := zQ
-  have hzQ : z ∈ Q := zQ.property
-  have hzne : z ≠ 1 := by
-    intro hz
-    apply hzQne
-    exact Subtype.ext hz
-  have hzD : z ∈ Dg := by simpa [H, D, Dg] using hQle hzQ
-  have hzfix : z • a = a ∧ z • b = b :=
-    (twoPointStabilizer_map_mem_iff a b hab z).mp (by
-      simpa [H, D, Dg] using hzD)
-  have hxzQ : x * z * x⁻¹ ∈ Q :=
-    (Subgroup.mem_normalizer_iff.mp hx z).mp hzQ
-  have hxzD : x * z * x⁻¹ ∈ Dg := by
-    simpa [H, D, Dg] using hQle hxzQ
-  have hxzne : x * z * x⁻¹ ≠ 1 := by
-    intro h
-    apply hzne
-    have := congrArg (fun q : G => x⁻¹ * q * x) h
-    simpa [mul_assoc] using this
-  have hxzfix :
-      (x * z * x⁻¹) • a = a ∧ (x * z * x⁻¹) • b = b :=
-    (twoPointStabilizer_map_mem_iff a b hab (x * z * x⁻¹)).mp (by
-      simpa [H, D, Dg] using hxzD)
-  have himage (c : Omega) (hzc : z • c = c) :
-      x • c = a ∨ x • c = b := by
-    by_cases hca : x • c = a
-    · exact Or.inl hca
-    by_cases hcb : x • c = b
-    · exact Or.inr hcb
-    exfalso
-    apply
-      (hat_most_two_fixed_points (x * z * x⁻¹) hxzne a b (x • c)
-        hab (Ne.symm hca) (Ne.symm hcb))
-    refine ⟨hxzfix.1, hxzfix.2, ?_⟩
-    calc
-      (x * z * x⁻¹) • (x • c) = x • (z • c) := by
-        simp only [mul_smul, inv_smul_smul]
-      _ = x • c := by rw [hzc]
-  have hxa := himage a hzfix.1
-  have hxb := himage b hzfix.2
-  have hxpair :
-      (x • a = a ∧ x • b = b) ∨ (x • a = b ∧ x • b = a) := by
-    rcases hxa with hxaa | hxab
-    · left
-      refine ⟨hxaa, ?_⟩
-      rcases hxb with hxba | hxbb
-      · exfalso
-        apply hab
-        apply (MulAction.toPerm x).injective
-        change x • a = x • b
-        rw [hxaa, hxba]
-      · exact hxbb
-    · right
-      refine ⟨hxab, ?_⟩
-      rcases hxb with hxba | hxbb
-      · exact hxba
-      · exfalso
-        apply hab
-        apply (MulAction.toPerm x).injective
-        change x • a = x • b
-        rw [hxab, hxbb]
-  rw [Subgroup.mem_normalizer_iff]
-  intro g
-  rw [show g ∈ Dg ↔ g • a = a ∧ g • b = b by
-    simpa [H, D, Dg] using twoPointStabilizer_map_mem_iff a b hab g]
-  rw [show x * g * x⁻¹ ∈ Dg ↔
-      (x * g * x⁻¹) • a = a ∧ (x * g * x⁻¹) • b = b by
-    simpa [H, D, Dg] using
-      twoPointStabilizer_map_mem_iff a b hab (x * g * x⁻¹)]
-  rcases hxpair with ⟨hxa, hxb⟩ | ⟨hxa, hxb⟩
-  · have hxinva : x⁻¹ • a = a := by
-      calc
-        x⁻¹ • a = x⁻¹ • (x • a) := by rw [hxa]
-        _ = a := inv_smul_smul x a
-    have hxinvb : x⁻¹ • b = b := by
-      calc
-        x⁻¹ • b = x⁻¹ • (x • b) := by rw [hxb]
-        _ = b := inv_smul_smul x b
-    constructor
-    · rintro ⟨hga, hgb⟩
-      constructor
-      · simp only [mul_smul, hxinva, hga, hxa]
-      · simp only [mul_smul, hxinvb, hgb, hxb]
-    · rintro ⟨hcga, hcgb⟩
-      constructor
-      · calc
-          g • a = x⁻¹ • ((x * g * x⁻¹) • (x • a)) := by
-            simp only [mul_smul, inv_smul_smul]
-          _ = x⁻¹ • ((x * g * x⁻¹) • a) := by rw [hxa]
-          _ = x⁻¹ • a := by rw [hcga]
-          _ = a := hxinva
-      · calc
-          g • b = x⁻¹ • ((x * g * x⁻¹) • (x • b)) := by
-            simp only [mul_smul, inv_smul_smul]
-          _ = x⁻¹ • ((x * g * x⁻¹) • b) := by rw [hxb]
-          _ = x⁻¹ • b := by rw [hcgb]
-          _ = b := hxinvb
-  · have hxinva : x⁻¹ • a = b := by
-      calc
-        x⁻¹ • a = x⁻¹ • (x • b) := by rw [hxb]
-        _ = b := inv_smul_smul x b
-    have hxinvb : x⁻¹ • b = a := by
-      calc
-        x⁻¹ • b = x⁻¹ • (x • a) := by rw [hxa]
-        _ = a := inv_smul_smul x a
-    constructor
-    · rintro ⟨hga, hgb⟩
-      constructor
-      · simp only [mul_smul, hxinva, hgb, hxb]
-      · simp only [mul_smul, hxinvb, hga, hxa]
-    · rintro ⟨hcga, hcgb⟩
-      constructor
-      · calc
-          g • a = x⁻¹ • ((x * g * x⁻¹) • (x • a)) := by
-            simp only [mul_smul, inv_smul_smul]
-          _ = x⁻¹ • ((x * g * x⁻¹) • b) := by rw [hxa]
-          _ = x⁻¹ • b := by rw [hcgb]
-          _ = a := hxinvb
-      · calc
-          g • b = x⁻¹ • ((x * g * x⁻¹) • (x • b)) := by
-            simp only [mul_smul, inv_smul_smul]
-          _ = x⁻¹ • ((x * g * x⁻¹) • a) := by rw [hxb]
-          _ = x⁻¹ • a := by rw [hcga]
-          _ = b := hxinva
-
 /-- For odd two-point-stabilizer order, its index-two ambient normalizer is a
 Z-group.  This packages the coprime extension step in XI.1.5. -/
-private theorem zassenhaus_odd_twoPointNormalizer_isZGroup
+public theorem zassenhaus_odd_twoPointNormalizer_isZGroup
     {G Omega : Type*} [Group G] [Finite G] [MulAction G Omega]
     (htwo : MulAction.IsMultiplyPretransitive G Omega 2)
     (hat_most_two_fixed_points :
@@ -1459,7 +966,7 @@ private theorem zassenhaus_odd_twoPointNormalizer_isZGroup
   have hDsubcard : Nat.card Dsub = Nat.card D := by
     calc
       Nat.card Dsub = Nat.card Dg :=
-        natCard_subgroupOf_eq Dg T Subgroup.le_normalizer
+        rankThree_card_subgroupOf_eq Dg T Subgroup.le_normalizer
       _ = Nat.card D := hDgcard
   let : IsZGroup D :=
     isZGroup_of_frobenius_complement_of_odd F D (by simpa [D] using hFrob)
@@ -1531,7 +1038,7 @@ private theorem zassenhaus_odd_twoPointStabilizer_cyclic_and_commutator_eq
   have hDsubcard : Nat.card Dsub = Nat.card D := by
     calc
       Nat.card Dsub = Nat.card Dg :=
-        natCard_subgroupOf_eq Dg T Subgroup.le_normalizer
+        rankThree_card_subgroupOf_eq Dg T Subgroup.le_normalizer
       _ = Nat.card D := hDgcard
   have hTcard : Nat.card T = 2 * Nat.card D := by
     calc
@@ -1632,7 +1139,7 @@ private theorem zassenhaus_odd_twoPointStabilizer_cyclic_and_commutator_eq
         exact (QT.dvd_card_of_dvd_card hqT).trans
           (Subgroup.card_dvd_of_le hle)
     obtain ⟨hOmegaCard, _hHcard, hGcard, hDdvd⟩ :=
-      huppert_XI_6_1_action_parameters_core htwo a b hab F hFrob
+      xi1115_action_parameters_core htwo a b hab F hFrob
     have hqD : q ∣ Nat.card D := by
       have hq2D : q ∣ 2 * Nat.card D := by
         rw [← hTcard]
@@ -1824,22 +1331,6 @@ public theorem zassenhaus_odd_twoPointStabilizer_isCyclic
   (zassenhaus_odd_twoPointStabilizer_cyclic_and_commutator_eq
     htwo hat_most_two_fixed_points hsimple a b hab F hFrob hodd).1
 
-private theorem isMulCommutative_sup_of_le_centralizer
-    {Q : Type*} [Group Q] {A B : Subgroup Q}
-    (hAcomm : IsMulCommutative A) (hBcomm : IsMulCommutative B)
-    (hBcentral : B ≤ Subgroup.centralizer (A : Set Q)) :
-    IsMulCommutative (A ⊔ B : Subgroup Q) := by
-  rw [Subgroup.sup_eq_closure]
-  exact Subgroup.isMulCommutative_closure (by
-    intro x hx y hy _
-    rcases hx with hxA | hxB
-    · rcases hy with hyA | hyB
-      · exact setLike_mul_comm (s := A) hxA hyA
-      · exact Subgroup.mem_centralizer_iff.mp (hBcentral hyB) x hxA
-    · rcases hy with hyA | hyB
-      · exact (Subgroup.mem_centralizer_iff.mp (hBcentral hxB) y hyA).symm
-      · exact setLike_mul_comm (s := B) hxB hyB)
-
 /-- XI.1.5, inversion part: every element interchanging the two points acts
 by inversion on the odd cyclic two-point stabilizer. -/
 public theorem zassenhaus_odd_twoPointStabilizer_swap_inverts
@@ -2011,7 +1502,7 @@ public theorem zassenhaus_odd_twoPointStabilizer_swap_inverts
       _ = pi.range := (MonoidHom.range_eq_map pi).symm
       _ = ⊤ := MonoidHom.range_eq_top.mpr (QuotientGroup.mk'_surjective N)
   have hquotComm : IsMulCommutative (T ⧸ N) := by
-    have h := isMulCommutative_sup_of_le_centralizer hAcomm hBcomm hBcentralA
+    have h := xi91_isMulCommutative_sup_of_le_centralizer hAcomm hBcomm hBcentralA
     rw [hABtop] at h
     let : IsMulCommutative (⊤ : Subgroup (T ⧸ N)) := h
     refine ⟨⟨fun x y => ?_⟩⟩
@@ -2140,7 +1631,7 @@ public theorem zassenhaus_odd_twoPointStabilizer_swap_inverts
 
 /-- A normal subgroup of a Frobenius group either lies in the kernel or
 contains the kernel. -/
-private theorem frobenius_normal_subgroup_le_kernel_or_kernel_le
+public theorem frobenius_normal_subgroup_le_kernel_or_kernel_le
     {H : Type*} [Group H] [Finite H]
     (F D N : Subgroup H)
     (hFrob : IsFrobeniusGroupWithKernelComplement F D)
@@ -2150,7 +1641,7 @@ private theorem frobenius_normal_subgroup_le_kernel_or_kernel_le
   by_cases hNF : N ≤ F
   · exact Or.inl hNF
   right
-  obtain ⟨n, hnN, hnnotF⟩ := IsConcreteLE.not_le_iff_exists.mp hNF
+  obtain ⟨n, hnN, hnnotF⟩ := not_le_iff_exists_mem_notMem.mp hNF
   let : F.Normal := hFrob.normal
   have hcentD :
       ∀ r : D, r ≠ 1 → Section2.centralizerIn F (r : H) = ⊥ := by
@@ -2204,131 +1695,9 @@ private theorem frobenius_normal_subgroup_le_kernel_or_kernel_le
   rw [← haH]
   exact N.mul_mem (hN.conj_mem n hnN (a : H)) (N.inv_mem hnN)
 
-/-- Every element outside a finite Frobenius kernel is conjugate by a kernel
-element into the complement. -/
-private theorem frobenius_not_mem_kernel_conjugate_mem_complement
-    {H : Type*} [Group H] [Finite H]
-    (F D : Subgroup H)
-    (hFrob : IsFrobeniusGroupWithKernelComplement F D)
-    {x : H} (hxnotF : x ∉ F) :
-    ∃ a : F, ∃ r : D,
-      (a : H)⁻¹ * x * (a : H) = (r : H) := by
-  classical
-  let : F.Normal := hFrob.normal
-  have hxSup : x ∈ F ⊔ D := by
-    simp [hFrob.isComplement'.sup_eq_top]
-  rcases (Subgroup.mem_sup_of_normal_left (s := F) (t := D) (x := x)).1 hxSup with
-    ⟨k, hkF, r, hrD, hkr⟩
-  let rD : D := ⟨r, hrD⟩
-  have hrne : rD ≠ 1 := by
-    intro hr1
-    apply hxnotF
-    rw [← hkr]
-    have hr_eq : r = 1 := by
-      simpa [rD] using congrArg Subtype.val hr1
-    simp [hr_eq, hkF]
-  have hcent : elementCentralizerIn F (rD : H) = ⊥ :=
-    (lemma_3_1 F D hFrob.kernel_ne_bot hFrob.complement_ne_bot
-      hFrob.normal hFrob.isComplement').mp hFrob rD hrne
-  let delta : F → F := fun a =>
-    ⟨(a : H) * r * (a : H)⁻¹ * r⁻¹, by
-      have hconjF : r * (a : H)⁻¹ * r⁻¹ ∈ F :=
-        hFrob.normal.conj_mem ((a : H)⁻¹) (F.inv_mem a.2) r
-      simpa [mul_assoc] using F.mul_mem a.2 hconjF⟩
-  have hdelta_inj : Function.Injective delta := by
-    intro a b hab
-    have habH :
-        (a : H) * r * (a : H)⁻¹ * r⁻¹ =
-          (b : H) * r * (b : H)⁻¹ * r⁻¹ :=
-      congrArg Subtype.val hab
-    have hcomm :
-        (b : H)⁻¹ * (a : H) * r =
-          r * ((b : H)⁻¹ * (a : H)) := by
-      have hab1 :
-          (a : H) * r * (a : H)⁻¹ =
-            (b : H) * r * (b : H)⁻¹ := by
-        simpa [mul_assoc] using congrArg (fun t : H => t * r) habH
-      have hab2 := congrArg (fun t : H => (b : H)⁻¹ * t * (a : H)) hab1
-      simpa [mul_assoc] using hab2
-    let c : F :=
-      ⟨(b : H)⁻¹ * (a : H), F.mul_mem (F.inv_mem b.2) a.2⟩
-    have hcCent : (c : H) ∈ elementCentralizerIn F (rD : H) := by
-      refine ⟨c.2, ?_⟩
-      exact Subgroup.mem_centralizer_singleton_iff.mpr
-        (by simpa [c, rD, Commute, SemiconjBy] using hcomm)
-    have hcBot : (c : H) ∈ (⊥ : Subgroup H) := by
-      simpa [hcent] using hcCent
-    have hc_eq : (c : H) = 1 := by simpa using hcBot
-    apply Subtype.ext
-    have := congrArg (fun t : H => (b : H) * t) hc_eq
-    simpa [c, mul_assoc] using this
-  have hdelta_surj : Function.Surjective delta :=
-    Finite.surjective_of_injective hdelta_inj
-  rcases hdelta_surj ⟨k, hkF⟩ with ⟨a, ha⟩
-  have haH : (a : H) * r * (a : H)⁻¹ * r⁻¹ = k :=
-    congrArg Subtype.val ha
-  have hconj_x : (a : H)⁻¹ * x * (a : H) = r := by
-    rw [← hkr]
-    have hk_eq : k = (a : H) * r * (a : H)⁻¹ * r⁻¹ := haH.symm
-    rw [hk_eq]
-    group
-  exact ⟨a, rD, by simpa [rD] using hconj_x⟩
-
-/-- The centralizer in a Frobenius group of a nonidentity kernel element is
-contained in the kernel. -/
-private theorem frobenius_kernel_centralizer_le
-    {H : Type*} [Group H] [Finite H]
-    (F D : Subgroup H)
-    (hFrob : IsFrobeniusGroupWithKernelComplement F D)
-    (z : F) (hzne : z ≠ 1) :
-    Subgroup.centralizer ({(z : H)} : Set H) ≤ F := by
-  intro x hx
-  by_contra hxF
-  obtain ⟨a, r, hconj⟩ :=
-    frobenius_not_mem_kernel_conjugate_mem_complement F D hFrob hxF
-  let za : F :=
-    ⟨(a : H)⁻¹ * (z : H) * (a : H), by
-      simpa using hFrob.normal.conj_mem (z : H) z.property (a : H)⁻¹⟩
-  have hza_ne : za ≠ 1 := by
-    intro hza
-    apply hzne
-    apply Subtype.ext
-    have hzaH : (a : H)⁻¹ * (z : H) * (a : H) = 1 :=
-      congrArg Subtype.val hza
-    have := congrArg (fun y : H => (a : H) * y * (a : H)⁻¹) hzaH
-    simpa [za, mul_assoc] using this
-  have hxcomm : x * (z : H) = (z : H) * x :=
-    Subgroup.mem_centralizer_singleton_iff.mp hx
-  have hrcomm : (r : H) * (za : H) = (za : H) * (r : H) := by
-    rw [← hconj]
-    dsimp [za]
-    calc
-      (a : H)⁻¹ * x * (a : H) * ((a : H)⁻¹ * (z : H) * (a : H)) =
-          (a : H)⁻¹ * (x * (z : H)) * (a : H) := by group
-      _ = (a : H)⁻¹ * ((z : H) * x) * (a : H) := by rw [hxcomm]
-      _ = (a : H)⁻¹ * (z : H) * (a : H) *
-          ((a : H)⁻¹ * x * (a : H)) := by group
-  have hzaCent : (za : H) ∈ elementCentralizerIn F (r : H) :=
-    ⟨za.property, Subgroup.mem_centralizer_singleton_iff.mpr hrcomm.symm⟩
-  have hrne : r ≠ 1 := by
-    intro hr
-    have hrH : (r : H) = 1 := congrArg Subtype.val hr
-    have hconjOne : (a : H)⁻¹ * x * (a : H) = 1 := hconj.trans hrH
-    have := congrArg (fun y : H => (a : H) * y * (a : H)⁻¹) hconjOne
-    have hxone : x = 1 := by simpa [mul_assoc] using this
-    exact hxF (by simp [hxone])
-  have hcent : elementCentralizerIn F (r : H) = ⊥ :=
-    (lemma_3_1 F D hFrob.kernel_ne_bot hFrob.complement_ne_bot
-      hFrob.normal hFrob.isComplement').mp hFrob r hrne
-  have hzaOne : za = 1 := by
-    apply Subtype.ext
-    have : (za : H) ∈ (⊥ : Subgroup H) := by simpa [hcent] using hzaCent
-    simpa using this
-  exact hza_ne hzaOne
-
 /-- An irreducible character of a Frobenius group which is nontrivial on the
 kernel is induced from an irreducible character of the kernel. -/
-private theorem frobenius_irreducible_character_eq_induced_of_not_kernel
+public theorem frobenius_irreducible_character_eq_induced_of_not_kernel
     {H : Type u} [Group H] [Finite H]
     (F D : Subgroup H)
     (hFrob : IsFrobeniusGroupWithKernelComplement F D)
@@ -2350,88 +1719,15 @@ private theorem frobenius_irreducible_character_eq_induced_of_not_kernel
     exact hle f.property
   have hcentralizer : ∀ z : F, z ≠ 1 →
       Subgroup.centralizer ({(z : H)} : Set H) ≤ F :=
-    fun z hz => frobenius_kernel_centralizer_le F D hFrob z hz
+    fun z hz => xi1115_frobenius_kernel_centralizer_le F D hFrob z hz
   obtain ⟨V, instAddV, instModuleV, instFiniteV, phi, hphi, e⟩ :=
     (Theory.Representation.isaacs_theorem_6_34.{u, 0, 0, 0}
       F hcentralizer).2 rho hrho hnotkerRho
   rcases e with ⟨e⟩
   refine ⟨phi.character,
     Section1.isIrreducibleCharacterOnGroup_of_representation phi hphi, ?_⟩
-  rw [hchiEq, Section1.inducedCF_eq_representation_character]
+  rw [hchiEq, Section1.inducedCF_eq_representation_character_pf15]
   exact Representation.char_iso e.toRepresentationEquiv
-
-/-- A nonprincipal irreducible character cannot have the whole group in its
-kernel. -/
-private theorem huppert_XI_6_not_subgroupInKernel_top_of_ne_principal
-    {H : Type u} [Group H] [Finite H]
-    {theta : Section1.ClassFunction H}
-    (hthetaIrr : Section1.IsIrreducibleCharacterOnGroup theta)
-    (hthetaNe : theta ≠ Section1.principalCharacter H) :
-    ¬ Section1.subgroupInKernel' theta (⊤ : Subgroup H) := by
-  classical
-  let : Fintype H := Fintype.ofFinite H
-  intro hker
-  have horth :=
-    Section1.scalarProduct_irreducibleCharacter_principal_eq_zero_of_ne
-      hthetaIrr hthetaNe
-  have hspdeg :
-      Section1.scalarProduct H theta (Section1.principalCharacter H) =
-        Section1.degree theta := by
-    unfold Section1.scalarProduct Section1.principalCharacter Section1.degree
-    have hsum :
-        (∑ g : H, theta g * star (1 : ℂ)) = ∑ _g : H, theta 1 := by
-      refine Finset.sum_congr rfl ?_
-      intro g _hg
-      have hg := hker ⟨g, by simp⟩
-      simpa [Section1.degree] using hg
-    rw [hsum]
-    simp
-  have hdeg0 : Section1.degree theta = 0 := by
-    rw [← hspdeg, horth]
-  rcases hthetaIrr with ⟨_n, rho, hrhoIrr, hthetaEq⟩
-  have hself : Section1.scalarProduct H theta theta = 1 := by
-    rw [hthetaEq]
-    exact Section1.scalarProduct_representation_char_self rho hrhoIrr
-  have hself0 : Section1.scalarProduct H theta theta = 0 := by
-    unfold Section1.scalarProduct Section1.degree at hdeg0
-    unfold Section1.scalarProduct
-    have hzero : ∀ g : H, theta g = 0 := by
-      intro g
-      have hg := hker ⟨g, by simp⟩
-      simpa [Section1.degree, hdeg0] using hg
-    simp [hzero]
-  norm_num [hself0] at hself
-
-/-- Kernel containment for irreducible characters is closed under subgroup suprema. -/
-private theorem huppert_XI_6_subgroupInKernel_sup
-    {L : Type u} [Group L] [Finite L]
-    {A B : Subgroup L} {chi : Section1.ClassFunction L}
-    (hirr : Section1.IsIrreducibleCharacterOnGroup chi)
-    (hA : Section1.subgroupInKernel' chi A)
-    (hB : Section1.subgroupInKernel' chi B) :
-    Section1.subgroupInKernel' chi (A ⊔ B) := by
-  rcases hirr with ⟨n, rho, hrho, hchi⟩
-  have hAchar : Section1.subgroupInKernel' rho.character A := by
-    exact Section1.subgroupInKernel'_of_eq hchi hA
-  have hBchar : Section1.subgroupInKernel' rho.character B := by
-    exact Section1.subgroupInKernel'_of_eq hchi hB
-  have hArep : Section1.subgroupInRepresentationKernel rho A :=
-    (Section1.subgroupInKernel'_character_iff_subgroupInRepresentationKernel rho A).mp hAchar
-  have hBrep : Section1.subgroupInRepresentationKernel rho B :=
-    (Section1.subgroupInKernel'_character_iff_subgroupInRepresentationKernel rho B).mp hBchar
-  have hAle : A ≤ rho.ker := by
-    intro a ha
-    exact hArep ⟨a, ha⟩
-  have hBle : B ≤ rho.ker := by
-    intro b hb
-    exact hBrep ⟨b, hb⟩
-  have hsupRep : Section1.subgroupInRepresentationKernel rho (A ⊔ B) := by
-    intro x
-    exact (sup_le hAle hBle) x.property
-  have hsupChar : Section1.subgroupInKernel' rho.character (A ⊔ B) :=
-    (Section1.subgroupInKernel'_character_iff_subgroupInRepresentationKernel
-      rho (A ⊔ B)).mpr hsupRep
-  exact Section1.subgroupInKernel'_of_eq hchi.symm hsupChar
 
 /-- Such a kernel-nontrivial irreducible character vanishes off the
 Frobenius kernel. -/
@@ -2448,40 +1744,7 @@ private theorem frobenius_irreducible_character_eq_zero_of_not_mem_kernel
     frobenius_irreducible_character_eq_induced_of_not_kernel
       F D hFrob chi hchi hnotker
   rw [hchiInd]
-  exact Section1.inducedClassFunction_eq_zero_of_not_mem_of_normal F theta hx
-
-private theorem huppert_XI_6_virtualCharacter_zsmul
-    {Q : Type u} [Group Q]
-    (n : ℤ) {chi : Section1.ClassFunction Q}
-    (hchi : Theory.Character.IsVirtualCharacter chi) :
-    Theory.Character.IsVirtualCharacter ((n : ℂ) • chi) := by
-  classical
-  rcases hchi with ⟨r, m, k, rho, rfl⟩
-  refine ⟨r, fun i => n * m i, k, rho, ?_⟩
-  ext g
-  simp [Theory.Character.virtualCharacterOfRepresentations,
-    Finset.mul_sum, mul_assoc]
-
-private theorem huppert_XI_6_virtualCharacter_finset_sum
-    {Q : Type u} [Group Q] [Finite Q]
-    {I : Type*} (s : Finset I) (Phi : I → Section1.ClassFunction Q)
-    (hPhi : ∀ i ∈ s, Theory.Character.IsVirtualCharacter (Phi i)) :
-    Theory.Character.IsVirtualCharacter (s.sum Phi) := by
-  classical
-  induction s using Finset.induction_on with
-  | empty =>
-      simpa using
-        (Section3.isVirtualCharacter_sub
-          (G := Q)
-          Section3.isVirtualCharacter_principalCharacter
-          Section3.isVirtualCharacter_principalCharacter)
-  | @insert a s ha ih =>
-      have ha' := hPhi a (Finset.mem_insert_self a s)
-      have hs' : Theory.Character.IsVirtualCharacter (s.sum Phi) := by
-        apply ih
-        intro i hi
-        exact hPhi i (Finset.mem_insert_of_mem hi)
-      simpa [Finset.sum_insert ha] using Section3.isVirtualCharacter_add ha' hs'
+  exact Section1.inducedClassFunction_eq_zero_of_not_mem F theta hx
 
 private theorem huppert_XI_6_virtualCharacter_evalCoeff
     {Q I : Type u} [Group Q] [Finite Q] [Fintype I] [DecidableEq I]
@@ -2491,10 +1754,10 @@ private theorem huppert_XI_6_virtualCharacter_evalCoeff
     Theory.Character.IsVirtualCharacter (Section1.evalCoeff mu v) := by
   classical
   rw [Section1.evalCoeff]
-  apply huppert_XI_6_virtualCharacter_finset_sum Finset.univ
+  apply Section5.isVirtualCharacter_finset_sum_pf56 Finset.univ
     (fun i => ((v i : ℂ) • mu i))
   intro i _hi
-  exact huppert_XI_6_virtualCharacter_zsmul (v i) (hmu i)
+  exact PFAppendixIV.lemma_2_b_virtualCharacter_zsmul (v i) (hmu i)
 
 /-- On the degree-zero lattice spanned by the kernel-nontrivial irreducible
 characters of a Frobenius point stabilizer, induction is an integral
@@ -2573,47 +1836,6 @@ private theorem frobenius_nonker_induction_isometry_data
         Section1.degree_inducedClassFunction, hdegreePhi]
       simp
 
-private theorem huppert_XI_6_ofConjClassFunction_irreducibleOnGroup
-    {Q : Type u} [Group Q] [Finite Q]
-    {chi : Theory.Character.ConjClassFunction Q}
-    (hchi : Theory.Character.IsIrreducibleConjCharacter chi) :
-    Section1.IsIrreducibleCharacterOnGroup
-      (Section1.ofConjClassFunction chi) := by
-  rcases hchi with ⟨hchar, hnorm⟩
-  rcases hchar with ⟨n, rho, hchiEq⟩
-  have hrhoNorm :
-      Theory.Character.classFunctionInner
-          ((Theory.Character.characterClassFunction rho))
-          ((Theory.Character.characterClassFunction rho)) = 1 := by
-    simpa [hchiEq] using hnorm
-  have hrhoIrr : Representation.IsIrreducible rho :=
-    (Theory.Character.irreducible_iff_character_norm_one (ρ := rho)).2 hrhoNorm
-  refine ⟨n, rho, hrhoIrr, ?_⟩
-  rw [hchiEq]
-  exact Section1.ofConjClassFunction_characterClassFunction rho
-
-private theorem huppert_XI_6_toConjClassFunction_irreducible
-    {Q : Type u} [Group Q] [Finite Q]
-    {chi : Section1.ClassFunction Q}
-    (hchi : Section1.IsIrreducibleCharacterOnGroup chi) :
-    Theory.Character.IsIrreducibleConjCharacter
-      (Section1.toConjClassFunction chi
-        (Section1.isCharacter_isClassFunction chi
-          (Section1.isCharacter_of_isIrreducibleCharacterOnGroup hchi))) := by
-  let hclass : Section1.IsClassFunction chi :=
-    Section1.isCharacter_isClassFunction chi
-      (Section1.isCharacter_of_isIrreducibleCharacterOnGroup hchi)
-  rcases hchi with ⟨n, rho, hrhoIrr, hchiEq⟩
-  have hchar_eq : Section1.toConjClassFunction chi hclass = (Theory.Character.characterClassFunction rho) := by
-    apply Section1.toConjClassFunction_eq_of_apply
-    intro g
-    rw [hchiEq]
-    rfl
-  refine ⟨⟨n, rho, hchar_eq⟩, ?_⟩
-  · have hnorm :=
-      (Theory.Character.irreducible_iff_character_norm_one (ρ := rho)).1 hrhoIrr
-    simpa [hchar_eq] using hnorm
-
 private theorem huppert_XI_6_positive_degree_nat
     {Q : Type u} [Group Q] [Finite Q]
     {chi : Section1.ClassFunction Q}
@@ -2650,7 +1872,7 @@ private theorem huppert_XI_6_complete_irreducible_finset
   · intro chi
     rcases Finset.mem_image.mp chi.property with ⟨i, _hi, hichi⟩
     rw [← hichi]
-    exact huppert_XI_6_ofConjClassFunction_irreducibleOnGroup (hphi.1 i)
+    exact Section3.ofConjClassFunction_isIrreducibleCharacterOnGroup (hphi.1 i)
   · intro chi hchi
     let hclass : Section1.IsClassFunction chi :=
       Section1.isCharacter_isClassFunction chi
@@ -2659,7 +1881,7 @@ private theorem huppert_XI_6_complete_irreducible_finset
       Section1.toConjClassFunction chi hclass
     have hPhiIrr : Theory.Character.IsIrreducibleConjCharacter Phi := by
       simpa [Phi, hclass] using
-        (huppert_XI_6_toConjClassFunction_irreducible hchi)
+        (Section12.representation_isIrreducibleCharacter_toConjClassFunction hchi)
     obtain ⟨i, hi⟩ := hphi.2.1 Phi hPhiIrr
     have hmu : mu i = chi := by
       ext g
@@ -2700,7 +1922,7 @@ private theorem huppert_XI_6_5_nonker_irreducible_finset
   · intro chi
     rcases Finset.mem_image.mp chi.property with ⟨i, hi, hichi⟩
     rw [← hichi]
-    exact huppert_XI_6_ofConjClassFunction_irreducibleOnGroup (hphi.1 i)
+    exact Section3.ofConjClassFunction_isIrreducibleCharacterOnGroup (hphi.1 i)
   · intro chi
     rcases Finset.mem_image.mp chi.property with ⟨i, hi, hichi⟩
     rw [← hichi]
@@ -2713,7 +1935,7 @@ private theorem huppert_XI_6_5_nonker_irreducible_finset
       Section1.toConjClassFunction chi hclass
     have hPhiIrr : Theory.Character.IsIrreducibleConjCharacter Phi := by
       simpa [Phi, hclass] using
-        (huppert_XI_6_toConjClassFunction_irreducible hchi)
+        (Section12.representation_isIrreducibleCharacter_toConjClassFunction hchi)
     obtain ⟨i, hi⟩ := hphi.2.1 Phi hPhiIrr
     have hmu : mu i = chi := by
       ext g
@@ -2790,13 +2012,13 @@ private theorem huppert_XI_6_5_complete_nonker_is_inducedKernelFamily
           simp [Section1.principalCharacter, Representation.character]
     have hcentralizer : ∀ z : F, z ≠ 1 →
         Subgroup.centralizer ({(z : H)} : Set H) ≤ F :=
-      fun z hz => frobenius_kernel_centralizer_le F D hFrob z hz
+      fun z hz => xi1115_frobenius_kernel_centralizer_le F D hFrob z hz
     have hIndRepIrr :=
       ((Theory.Representation.isaacs_theorem_6_34.{u, 0, 0, 0}
         F hcentralizer).1 rho hrhoIrr hrhoNonprincipal).2
     have hIndIrr : Section1.IsIrreducibleCharacterOnGroup
         (Section1.inducedCF F theta) := by
-      rw [hthetaEq, Section1.inducedCF_eq_representation_character]
+      rw [hthetaEq, Section1.inducedCF_eq_representation_character_pf15]
       exact Section1.isIrreducibleCharacterOnGroup_of_representation
         (Representation.ind F.subtype rho) hIndRepIrr
     apply hYcomplete _ hIndIrr
@@ -2812,7 +2034,7 @@ private theorem huppert_XI_6_5_complete_nonker_is_inducedKernelFamily
       intro f
       rw [hthetaEq]
       exact hrhoKer ⟨f, by simp⟩
-    exact huppert_XI_6_not_subgroupInKernel_top_of_ne_principal
+    exact Section6.theorem_6_8_not_subgroupInKernel_top_of_ne_principal
       ⟨n, rho, hrhoIrr, hthetaEq⟩ hthetaNe hthetaTop
 
 /-- Complete XI.6.5 induction-isometry package, with no externally supplied
@@ -3063,14 +2285,14 @@ private theorem huppert_XI_6_5_derived_base_card_two
   have hthetaPnotCore :
       ¬ Section1.subgroupInKernel' thetaP (pCore p F) := by
     intro hthetaPcore
-    have hsup := huppert_XI_6_subgroupInKernel_sup
+    have hsup := PFAppendixIV.subgroupInKernel'_sup_of_irreducible_appendixIV
       hthetaPirr hthetaPcore hthetaPprime
     have htop : Section1.subgroupInKernel' thetaP (⊤ : Subgroup F) := by
       intro x
       exact hsup ⟨x,
-        (nilpotent_top_le_pCore_sup_pPrimeCore (Q := F) (p := p) hFnil)
+        (GorensteinWalter.top_le_pCore_sup_pPrimeCore (Q := F) (p := p) hFnil)
           x.property⟩
-    exact huppert_XI_6_not_subgroupInKernel_top_of_ne_principal
+    exact Section6.theorem_6_8_not_subgroupInKernel_top_of_ne_principal
       hthetaPirr hthetaPne htop
   let chiP : Section1.ClassFunction H := Section1.inducedCF F thetaP
   let chiQ : Section1.ClassFunction H := Section1.inducedCF F thetaQ
@@ -3227,42 +2449,6 @@ private theorem prod_tprod_irreducible
     (Theory.Character.irreducible_iff_character_norm_one rho).1 hrho,
     (Theory.Character.irreducible_iff_character_norm_one sigma).1 hsigma]
   simp
-
-/-- A nilpotent finite group is the internal direct product of its p-core
-and its p-prime core. -/
-private theorem nilpotent_internalDirectProduct_pCore_pPrimeCore
-    {Q : Type u} [Group Q] [Finite Q]
-    (p : ℕ) (hp : Nat.Prime p) (hnil : Group.IsNilpotent Q) :
-    Section2.IsInternalDirectProduct (⊤ : Subgroup Q)
-      (pCore p Q) (pPrimeCore p Q) := by
-  let : Fact p.Prime := ⟨hp⟩
-  have hsup : pCore p Q ⊔ pPrimeCore p Q = (⊤ : Subgroup Q) :=
-    top_unique (nilpotent_top_le_pCore_sup_pPrimeCore hnil)
-  have hcop : Nat.Coprime (Nat.card (pCore p Q))
-      (Nat.card (pPrimeCore p Q)) := by
-    obtain ⟨n, hn⟩ := (pCore_isPGroup (G := Q) (p := p)).exists_card_eq
-    rw [hn]
-    exact (pPrimeCore_coprime_card (G := Q) (p := p)).pow_left n
-  have hinf : pCore p Q ⊓ pPrimeCore p Q = ⊥ :=
-    (Subgroup.disjoint_of_coprime_natCard hcop).eq_bot
-  have hdis : Disjoint (pCore p Q) (pPrimeCore p Q) := disjoint_iff.mpr hinf
-  refine
-    { left_le := le_top
-      right_le := le_top
-      commute := ?_
-      inf_eq_bot := hinf
-      mul_surjective := ?_ }
-  · intro x hx y hy
-    exact (Subgroup.commute_of_normal_of_disjoint
-      (pCore p Q) (pPrimeCore p Q) (inferInstance : (pCore p Q).Normal)
-      (pPrimeCore_normal (G := Q) (p := p)) hdis x y hx hy).eq
-  · intro q hq
-    have hqSup : q ∈ pCore p Q ⊔ pPrimeCore p Q := by
-      rw [hsup]
-      exact hq
-    rcases Subgroup.mem_sup_of_normal_right.mp hqSup with
-      ⟨x, hx, y, hy, hxy⟩
-    exact ⟨x, hx, y, hy, hxy.symm⟩
 
 /-- A prime divisor of the order of a finite nilpotent group occurs in its
 corresponding p-core. -/
@@ -3543,22 +2729,6 @@ private theorem huppert_XI_6_3_mixed_prime_abelianization_lower
     · have hsq :=
         (Nat.mul_le_mul (hpLower.2 hpTwo) (hqLower.2 hqTwo)).trans hprod
       nlinarith
-private theorem isConj_prod_iff
-    {A : Type u} {B : Type v} [Group A] [Group B]
-    (x y : A × B) :
-    IsConj x y ↔ IsConj x.1 y.1 ∧ IsConj x.2 y.2 := by
-  constructor
-  · intro h
-    exact ⟨(MonoidHom.fst A B).map_isConj h,
-      (MonoidHom.snd A B).map_isConj h⟩
-  · rintro ⟨hx, hy⟩
-    rw [isConj_iff] at hx hy ⊢
-    rcases hx with ⟨a, ha⟩
-    rcases hy with ⟨b, hb⟩
-    refine ⟨(a, b), ?_⟩
-    ext
-    · exact ha
-    · exact hb
 
 private noncomputable def conjClassesProdEquiv
     {A : Type u} {B : Type v} [Group A] [Group B] :
@@ -3696,7 +2866,7 @@ private theorem huppert_XI_6_complete_irreducible_finset_card_eq_conjClasses
   have hphiIrr : ∀ chi,
       Theory.Character.IsIrreducibleConjCharacter (phi chi) := by
     intro chi
-    exact huppert_XI_6_toConjClassFunction_irreducible (hKirr chi)
+    exact Section12.representation_isIrreducibleCharacter_toConjClassFunction (hKirr chi)
   have hphiInj : Function.Injective phi := by
     intro chi psi hEq
     apply Subtype.ext
@@ -3711,7 +2881,7 @@ private theorem huppert_XI_6_complete_irreducible_finset_card_eq_conjClasses
       Section1.ofConjClassFunction theta
     have htheta'Irr :
         Section1.IsIrreducibleCharacterOnGroup theta' :=
-      huppert_XI_6_ofConjClassFunction_irreducibleOnGroup htheta
+      Section3.ofConjClassFunction_isIrreducibleCharacterOnGroup htheta
     let chi : K := ⟨theta', hKcomplete theta' htheta'Irr⟩
     refine ⟨chi, ?_⟩
     simpa [phi, chi, theta'] using
@@ -3746,7 +2916,7 @@ private theorem huppert_XI_6_complete_irreducible_finset_apply_eq_sum_scalarProd
   have hfamilyIrr : ∀ chi,
       Theory.Character.IsIrreducibleConjCharacter (family chi) := by
     intro chi
-    exact huppert_XI_6_toConjClassFunction_irreducible (hKirr chi)
+    exact Section12.representation_isIrreducibleCharacter_toConjClassFunction (hKirr chi)
   have hfamilyInj : Function.Injective family := by
     intro chi psi hEq
     apply Subtype.ext
@@ -3761,7 +2931,7 @@ private theorem huppert_XI_6_complete_irreducible_finset_apply_eq_sum_scalarProd
       Section1.ofConjClassFunction theta
     have htheta'Irr :
         Section1.IsIrreducibleCharacterOnGroup theta' :=
-      huppert_XI_6_ofConjClassFunction_irreducibleOnGroup htheta
+      Section3.ofConjClassFunction_isIrreducibleCharacterOnGroup htheta
     let chi : K := ⟨theta', hKcomplete theta' htheta'Irr⟩
     refine ⟨chi, ?_⟩
     simpa [family, chi, theta'] using
@@ -3921,14 +3091,6 @@ private theorem extProdSection1ClassFunction_degree
       Section1.degree chi * Section1.degree psi := by
   simp [extProdSection1ClassFunction, Section1.degree]
 
-private theorem classFunctionLinearEquivOfMulEquiv_degree
-    {A : Type u} {B : Type v} [Group A] [Group B]
-    (e : A ≃* B) (chi : Section1.ClassFunction A) :
-    Section1.degree
-        (Section1.classFunctionLinearEquivOfMulEquiv e chi) =
-      Section1.degree chi := by
-  simp [Section1.classFunctionLinearEquivOfMulEquiv, Section1.degree]
-
 private theorem extProdSection1ClassFunction_irreducible
     {A : Type u} {B : Type v} [Group A] [Finite A] [Group B] [Finite B]
     (chi : Section1.ClassFunction A) (psi : Section1.ClassFunction B)
@@ -3997,16 +3159,16 @@ private theorem huppert_XI_6_3_transport_extProd_eq_components
       using hval
   have hChiIrr : Theory.Character.IsIrreducibleConjCharacter Chi := by
     simpa [Chi, hchiClass] using
-      huppert_XI_6_toConjClassFunction_irreducible hchi
+      Section12.representation_isIrreducibleCharacter_toConjClassFunction hchi
   have hChiIrr' : Theory.Character.IsIrreducibleConjCharacter Chi' := by
     simpa [Chi', hchiClass'] using
-      huppert_XI_6_toConjClassFunction_irreducible hchi'
+      Section12.representation_isIrreducibleCharacter_toConjClassFunction hchi'
   have hPsiIrr : Theory.Character.IsIrreducibleConjCharacter Psi := by
     simpa [Psi, hpsiClass] using
-      huppert_XI_6_toConjClassFunction_irreducible hpsi
+      Section12.representation_isIrreducibleCharacter_toConjClassFunction hpsi
   have hPsiIrr' : Theory.Character.IsIrreducibleConjCharacter Psi' := by
     simpa [Psi', hpsiClass'] using
-      huppert_XI_6_toConjClassFunction_irreducible hpsi'
+      Section12.representation_isIrreducibleCharacter_toConjClassFunction hpsi'
   have hinner :
       Theory.Character.classFunctionInner
           (extProdClassFunction Chi Psi)
@@ -4064,15 +3226,15 @@ private theorem irreducibleCharacter_eq_transport_extProd_of_internalDirectProdu
     Section1.toConjClassFunction thetaProd hthetaClass
   have hPhi : Theory.Character.IsIrreducibleConjCharacter Phi := by
     simpa [Phi, hthetaClass] using
-      (huppert_XI_6_toConjClassFunction_irreducible hthetaProd)
+      (Section12.representation_isIrreducibleCharacter_toConjClassFunction hthetaProd)
   obtain ⟨chiR, psiR, hchiR, hpsiR, hfactor⟩ :=
     irreducibleCharacter_eq_extProdClassFunction Phi hPhi
   let chi : Section1.ClassFunction A := Section1.ofConjClassFunction chiR
   let psi : Section1.ClassFunction B := Section1.ofConjClassFunction psiR
   have hchi : Section1.IsIrreducibleCharacterOnGroup chi :=
-    huppert_XI_6_ofConjClassFunction_irreducibleOnGroup hchiR
+    Section3.ofConjClassFunction_isIrreducibleCharacterOnGroup hchiR
   have hpsi : Section1.IsIrreducibleCharacterOnGroup psi :=
-    huppert_XI_6_ofConjClassFunction_irreducibleOnGroup hpsiR
+    Section3.ofConjClassFunction_isIrreducibleCharacterOnGroup hpsiR
   have hfactorPoint : thetaProd = extProdSection1ClassFunction chi psi := by
     ext x
     have hval := congrArg (fun f => f (ConjClasses.mk x)) hfactor
@@ -4129,7 +3291,7 @@ private theorem huppert_XI_6_3_nilpotent_character_factor
     simpa [e, hprod] using hfactor
   have hthetaDegree :
       Section1.degree theta = ((a * b : ℕ) : ℂ) := by
-    rw [hfactor', classFunctionLinearEquivOfMulEquiv_degree,
+    rw [hfactor', Section1.degree_classFunctionLinearEquivOfMulEquiv,
       extProdSection1ClassFunction_degree, hachi, hbpsi]
     norm_num
   exact ⟨e, chi, psi, a, b, hchi, hpsi, hfactor', haPos, hbPos,
@@ -4177,7 +3339,7 @@ private theorem huppert_XI_6_3_pcore_lower_degree_family
     Section1.toConjClassFunction chi hclass
   have hPhi : Theory.Character.IsIrreducibleConjCharacter Phi := by
     simpa [Phi, hclass] using
-      (huppert_XI_6_toConjClassFunction_irreducible hchi)
+      (Section12.representation_isIrreducibleCharacter_toConjClassFunction hchi)
   obtain ⟨ι, hι, rho, i0, degreeNat, hrho, hi0, hvalue, hdvd⟩ :=
     huppert_XI_6_2_character_degree_lower_sum_dvd
       p n hp hcard Phi hPhi
@@ -4220,7 +3382,7 @@ private theorem huppert_XI_6_3_lift_pcore_character_irreducible
   apply Section1.isIrreducibleCharacterOnGroup_classFunctionLinearEquivOfMulEquiv
   exact extProdSection1ClassFunction_irreducible
     (Section1.ofConjClassFunction rho) psi
-    (huppert_XI_6_ofConjClassFunction_irreducibleOnGroup hrho) hpsi
+    (Section3.ofConjClassFunction_isIrreducibleCharacterOnGroup hrho) hpsi
 
 private theorem huppert_XI_6_3_lift_pcore_character_degree
     {Q : Type u} [Group Q] [Finite Q]
@@ -4233,7 +3395,7 @@ private theorem huppert_XI_6_3_lift_pcore_character_degree
     Section1.degree (huppert_XI_6_3_lift_pcore_character p e psi rho) =
       ((c * b : ℕ) : ℂ) := by
   rw [huppert_XI_6_3_lift_pcore_character,
-    classFunctionLinearEquivOfMulEquiv_degree,
+    Section1.degree_classFunctionLinearEquivOfMulEquiv,
     extProdSection1ClassFunction_degree]
   change rho (ConjClasses.mk (1 : pCore p Q)) * Section1.degree psi =
     ((c * b : ℕ) : ℂ)
@@ -4920,13 +4082,13 @@ private theorem huppert_XI_6_3_two_nonlinear_lower_family
   have hlowerDegree : ∀ t,
       Section1.degree (lowerChar t) = (lowerDegree t : ℂ) := by
     rintro (i | (j | ij))
-    · rw [classFunctionLinearEquivOfMulEquiv_degree,
+    · rw [Section1.degree_classFunctionLinearEquivOfMulEquiv,
         extProdSection1ClassFunction_degree, hlowerADegree i, hpsiDegree]
       norm_num [lowerDegree]
-    · rw [classFunctionLinearEquivOfMulEquiv_degree,
+    · rw [Section1.degree_classFunctionLinearEquivOfMulEquiv,
         extProdSection1ClassFunction_degree, hchiDegree, hlowerBDegree j]
       norm_num [lowerDegree]
-    · rw [classFunctionLinearEquivOfMulEquiv_degree,
+    · rw [Section1.degree_classFunctionLinearEquivOfMulEquiv,
         extProdSection1ClassFunction_degree,
         hlowerADegree ij.1, hlowerBDegree ij.2]
       norm_num [lowerDegree]
@@ -5301,7 +4463,7 @@ private theorem huppert_XI_6_coherent_of_degree_growth
         rw [hdegree chi, hdegree psi, hY0degree chi, hY0degree psi]
       · exact hY0card
     · have hdiffne : (Y \ Y0).Nonempty := by
-        exact Finset.nonempty_iff_ne_empty.mpr hdiff
+        exact Finset.ne_empty_iff_nonempty.mp hdiff
       obtain ⟨chi, hchiDiff, hmax⟩ :=
         Finset.exists_max_image (Y \ Y0) degreeNat hdiffne
       have hchiY : chi ∈ Y := (Finset.mem_sdiff.mp hchiDiff).1
@@ -5358,7 +4520,7 @@ private theorem huppert_XI_6_coherent_of_degree_growth
         ih S hSproper hY0subS hirreducibleS hisometryS hdegreeZeroS hdegreeS
           hdivS hgrowthS
       have hY0ne : Y0.Nonempty := by
-        apply Finset.nonempty_iff_ne_empty.mpr
+        apply Finset.ne_empty_iff_nonempty.mp
         intro hzero
         rw [hzero] at hY0card
         simp at hY0card
@@ -5437,103 +4599,6 @@ private theorem huppert_XI_6_coherent_of_degree_growth
       · simp [S, hx]
 
 end XI6CoherentDegree
-
-/-- In a transitive Frobenius action with point-stabilizer complement, the
-kernel consists exactly of the identity and the derangements. -/
-private theorem frobenius_kernel_mem_iff_eq_one_or_fixedPointFree
-    {H X : Type*} [Group H] [Finite H] [MulAction H X]
-    (htrans : MulAction.IsPretransitive H X) (a : X)
-    (F : Subgroup H)
-    (hFrob : IsFrobeniusGroupWithKernelComplement F
-      (MulAction.stabilizer H a)) (x : H) :
-    x ∈ F ↔ x = 1 ∨ ∀ y : X, x • y ≠ y := by
-  let : MulAction.IsPretransitive H X := htrans
-  constructor
-  · intro hx
-    by_cases hxone : x = 1
-    · exact Or.inl hxone
-    right
-    intro y hxy
-    obtain ⟨g, hg⟩ := MulAction.exists_smul_eq H a y
-    have hfix : (g⁻¹ * x * g) • a = a := by
-      calc
-        (g⁻¹ * x * g) • a = g⁻¹ • (x • (g • a)) := by
-          simp only [mul_smul]
-        _ = g⁻¹ • (x • y) := by rw [hg]
-        _ = g⁻¹ • y := by rw [hxy]
-        _ = a := by rw [← hg, inv_smul_smul]
-    have hmemD : g⁻¹ * x * g ∈ MulAction.stabilizer H a :=
-      MulAction.mem_stabilizer_iff.mpr hfix
-    have hmemF : g⁻¹ * x * g ∈ F := by
-      simpa using hFrob.normal.conj_mem x hx g⁻¹
-    have hconjOne : g⁻¹ * x * g = 1 :=
-      Subgroup.disjoint_def.mp hFrob.isComplement'.disjoint hmemF hmemD
-    apply hxone
-    have := congrArg (fun z : H => g * z * g⁻¹) hconjOne
-    simpa [mul_assoc] using this
-  · rintro (rfl | hfree)
-    · simp
-    by_contra hxF
-    obtain ⟨f, r, hconj⟩ :=
-      frobenius_not_mem_kernel_conjugate_mem_complement
-        F (MulAction.stabilizer H a) hFrob hxF
-    have hxEq : x = (f : H) * (r : H) * (f : H)⁻¹ := by
-      have := congrArg (fun z : H => (f : H) * z * (f : H)⁻¹) hconj
-      simpa [mul_assoc] using this
-    apply hfree ((f : H) • a)
-    calc
-      x • ((f : H) • a) =
-          ((f : H) * (r : H) * (f : H)⁻¹) • ((f : H) • a) := by
-            rw [hxEq]
-      _ = (f : H) • ((r : H) • a) := by
-        simp only [mul_smul, inv_smul_smul]
-      _ = (f : H) • a := by
-        rw [MulAction.mem_stabilizer_iff.mp r.property]
-
-/-- A Frobenius kernel inside an ambient normal subgroup is ambient-normal:
-its elements are characterized as the identity and the derangements. -/
-private theorem frobenius_kernel_map_normal_of_ambient_normal
-    {G X : Type*} [Group G] [Finite G] [MulAction G X]
-    (N : Subgroup G) (hN : N.Normal) (a : X)
-    (K : Subgroup N) (htrans : MulAction.IsPretransitive N X)
-    (hFrob : IsFrobeniusGroupWithKernelComplement K
-      (MulAction.stabilizer N a)) :
-    (K.map N.subtype).Normal := by
-  let Kmap : Subgroup G := K.map N.subtype
-  change Kmap.Normal
-  refine ⟨?_⟩
-  intro x hx g
-  rcases hx with ⟨k, hkK, hkx⟩
-  have hxN : x ∈ N := by
-    rw [← hkx]
-    exact k.property
-  let yN : N := ⟨g * x * g⁻¹, hN.conj_mem x hxN g⟩
-  have hyK : yN ∈ K := by
-    apply (frobenius_kernel_mem_iff_eq_one_or_fixedPointFree
-      htrans a K hFrob yN).2
-    rcases (frobenius_kernel_mem_iff_eq_one_or_fixedPointFree
-      htrans a K hFrob k).1 hkK with hkone | hkfree
-    · left
-      apply Subtype.ext
-      have hxone : x = 1 := by
-        calc
-          x = (k : G) := hkx.symm
-          _ = 1 := by simpa using congrArg Subtype.val hkone
-      simp [yN, hxone]
-    · right
-      intro z hyfix
-      apply hkfree (g⁻¹ • z)
-      have hyfixG : (g * x * g⁻¹) • z = z := by
-        simpa [yN] using hyfix
-      have hkxG : (k : G) = x := hkx
-      change (k : G) • (g⁻¹ • z) = g⁻¹ • z
-      rw [hkxG]
-      calc
-        x • (g⁻¹ • z) = (x * g⁻¹) • z := by rw [mul_smul]
-        _ = (g⁻¹ * (g * x * g⁻¹)) • z := by group
-        _ = g⁻¹ • ((g * x * g⁻¹) • z) := by rw [mul_smul]
-        _ = g⁻¹ • z := by rw [hyfixG]
-  exact ⟨yN, hyK, rfl⟩
 
 /-- Every nontrivial ambient normal subgroup has point stabilizer containing
 the point-stabilizer Frobenius kernel. -/
@@ -5656,7 +4721,7 @@ public theorem zassenhaus_normal_stabilizer_contains_frobeniusKernel
     let Kmap : Subgroup G := K.map N.subtype
     have hKmapNormal : Kmap.Normal := by
       simpa [Kmap] using
-        frobenius_kernel_map_normal_of_ambient_normal
+        xi1115_frobenius_kernel_map_normal_of_ambient_normal
           N hNnormal a K hNtrans hKFrob
     have hKmapNe : Kmap ≠ ⊥ := by
       intro hKmapBot
@@ -5867,7 +4932,7 @@ public theorem frobenius_restrict_to_subgroup_containing_kernel
 
 /-- A nontrivial regular normal subgroup of a finite doubly transitive group
 is elementary Abelian. -/
-private theorem zassenhaus_regular_normal_elementaryAbelian
+public theorem zassenhaus_regular_normal_elementaryAbelian
     {N X : Type*} [Group N] [Finite N] [MulAction N X]
     [FaithfulSMul N X]
     (htwo : MulAction.IsMultiplyPretransitive N X 2)
@@ -5983,7 +5048,7 @@ private theorem zassenhaus_regular_normal_elementaryAbelian
 
 /-- A finite faithful doubly transitive group has at most one nontrivial
 regular normal subgroup. -/
-private theorem zassenhaus_regular_normal_unique
+public theorem zassenhaus_regular_normal_unique
     {N X : Type*} [Group N] [Finite N] [MulAction N X]
     [FaithfulSMul N X] [Finite X]
     (htwo : MulAction.IsMultiplyPretransitive N X 2)
@@ -6272,102 +5337,6 @@ private theorem frobenius_kernel_commutative_of_even_complement_card
   refine ⟨⟨fun x y => ?_⟩⟩
   exact (hphi_fixedPointFree.commute_all_of_involutive
     hphi_involutive x y).eq
-
-/-- A finite Frobenius complement contains at most one involution.  Both
-involutions would act as inversion on the kernel, and the conjugation action
-of the complement on the nontrivial kernel is faithful. -/
-public theorem frobenius_complement_involutions_eq
-    {H : Type*} [Group H] [Finite H]
-    (F D : Subgroup H)
-    (hFrob : IsFrobeniusGroupWithKernelComplement F D)
-    (t u : D) (htorder : orderOf t = 2) (huorder : orderOf u = 2) :
-    t = u := by
-  let : F.Normal := hFrob.normal
-  have hconjInv : ∀ r : D, orderOf r = 2 → ∀ x : F,
-      (r : H) * (x : H) * (r : H)⁻¹ = (x⁻¹ : F) := by
-    intro r hrorder x
-    have hrne : r ≠ 1 := by
-      intro hr
-      subst r
-      simp at hrorder
-    have hrsqD : r ^ 2 = 1 := by
-      rw [← hrorder]
-      exact pow_orderOf_eq_one r
-    have hrsqH : (r : H) ^ 2 = 1 := by
-      simpa using congrArg Subtype.val hrsqD
-    let phi : MulAut F := MulAut.conjNormal (H := F) (r : H)
-    have hphi_sq : phi ^ 2 = 1 := by
-      change (MulAut.conjNormal (H := F) (r : H)) ^ 2 = 1
-      rw [← map_pow, hrsqH, map_one]
-    have hphi_involutive : Function.Involutive phi := by
-      intro y
-      have hy := congrArg (fun psi : MulAut F => psi y) hphi_sq
-      simpa [pow_two] using hy
-    have hphi_fixedPointFree : MonoidHom.FixedPointFree phi := by
-      intro y hy
-      have hyconj :
-          (r : H) * (y : H) * (r : H)⁻¹ = (y : H) := by
-        simpa [phi] using congrArg Subtype.val hy
-      have hycomm : (r : H) * (y : H) = (y : H) * (r : H) := by
-        have := congrArg (fun z : H => z * (r : H)) hyconj
-        simpa [mul_assoc] using this
-      have hycent : (y : H) ∈ elementCentralizerIn F (r : H) :=
-        ⟨y.property, Subgroup.mem_centralizer_singleton_iff.mpr hycomm.symm⟩
-      have hcent : elementCentralizerIn F (r : H) = ⊥ :=
-        (lemma_3_1 F D hFrob.kernel_ne_bot hFrob.complement_ne_bot
-          hFrob.normal hFrob.isComplement').mp hFrob r hrne
-      have hybot : (y : H) ∈ (⊥ : Subgroup H) := by
-        simpa [hcent] using hycent
-      exact Subtype.ext (by simpa using hybot)
-    have hinv := hphi_fixedPointFree.coe_eq_inv_of_involutive hphi_involutive
-    simpa [phi] using congrArg Subtype.val (congrFun hinv x)
-  have htInv := hconjInv t htorder
-  have huInv := hconjInv u huorder
-  let v : D := t⁻¹ * u
-  by_contra htu
-  have hvne : v ≠ 1 := by
-    intro hv
-    apply htu
-    have := congrArg (fun z : D => t * z) hv
-    simpa [v, mul_assoc] using this.symm
-  obtain ⟨x, hx⟩ :=
-    Subgroup.ne_bot_iff_exists_ne_one.mp hFrob.kernel_ne_bot
-  have hvcomm : (v : H) * (x : H) = (x : H) * (v : H) := by
-    have ht := htInv x
-    have hu := huInv x
-    have ht' : (t : H) * (x : H) * (t : H)⁻¹ = (x : H)⁻¹ := by
-      simpa using ht
-    have hu' : (u : H) * (x : H) * (u : H)⁻¹ = (x : H)⁻¹ := by
-      simpa using hu
-    have huMove : (u : H) * (x : H) = (x : H)⁻¹ * (u : H) := by
-      calc
-        (u : H) * (x : H) =
-            ((u : H) * (x : H) * (u : H)⁻¹) * (u : H) := by group
-        _ = (x : H)⁻¹ * (u : H) := by rw [hu']
-    have htMove : (t : H)⁻¹ * (x : H)⁻¹ =
-        (x : H) * (t : H)⁻¹ := by
-      calc
-        (t : H)⁻¹ * (x : H)⁻¹ =
-            (t : H)⁻¹ * ((t : H) * (x : H) * (t : H)⁻¹) := by rw [ht']
-        _ = (x : H) * (t : H)⁻¹ := by group
-    change ((t : H)⁻¹ * (u : H)) * (x : H) =
-      (x : H) * ((t : H)⁻¹ * (u : H))
-    calc
-      ((t : H)⁻¹ * (u : H)) * (x : H) =
-          (t : H)⁻¹ * ((x : H)⁻¹ * (u : H)) := by
-            rw [mul_assoc, huMove]
-      _ = (x : H) * ((t : H)⁻¹ * (u : H)) := by
-            rw [← mul_assoc, htMove, mul_assoc]
-  have hxcent : (x : H) ∈ elementCentralizerIn F (v : H) :=
-    ⟨x.property, Subgroup.mem_centralizer_singleton_iff.mpr hvcomm.symm⟩
-  have hcent : elementCentralizerIn F (v : H) = ⊥ :=
-    (lemma_3_1 F D hFrob.kernel_ne_bot hFrob.complement_ne_bot
-      hFrob.normal hFrob.isComplement').mp hFrob v hvne
-  have hxbot : (x : H) ∈ (⊥ : Subgroup H) := by
-    simpa [hcent] using hxcent
-  apply hx
-  apply Subtype.ext
-  simpa using hxbot
 
 /-- XI.1.7(c): if the two-point stabilizer has even order, a conjugate of
 one of its involutions interchanges the two distinguished points. -/
@@ -6751,7 +5720,7 @@ private theorem zassenhaus_even_twoPointStabilizer_card_bound
       _ = 1 := by simpa [mul_assoc] using hss
   have htsorder : orderOf ts = 2 := orderOf_eq_prime htssq htsne
   have htseq : ts = t :=
-    frobenius_complement_involutions_eq F D hFrob ts t htsorder htorder
+    xi1115_frobenius_complement_involutions_eq F D hFrob ts t htsorder htorder
   have hstcomm : s * tG = tG * s := by
     have hconj := congrArg (fun x : D => (((x : H) : G))) htseq
     change s * tG * s = tG at hconj
@@ -7104,86 +6073,6 @@ public theorem zassenhaus_twoPointStabilizer_card_eq
   }
   exact Nat.card_congr e.toEquiv
 
-public theorem huppert_XI_6_1_action_parameters
-    {G : Type u} {Omega : Type v}
-    [Group G] [Finite G] [MulAction G Omega] [Fintype Omega]
-    (htwo : MulAction.IsMultiplyPretransitive G Omega 2)
-    (a b : Omega) (hab : a ≠ b)
-    (F : Subgroup (MulAction.stabilizer G a))
-    (hFrob : IsFrobeniusGroupWithKernelComplement F
-      (MulAction.stabilizer (MulAction.stabilizer G a)
-        (⟨b, hab.symm⟩ : SubMulAction.ofStabilizer G a))) :
-    Fintype.card Omega = Nat.card F + 1 ∧
-      Nat.card (MulAction.stabilizer G a) =
-        Nat.card F * Nat.card
-          (MulAction.stabilizer (MulAction.stabilizer G a)
-            (⟨b, hab.symm⟩ : SubMulAction.ofStabilizer G a)) ∧
-      Nat.card G = Fintype.card Omega * Nat.card F * Nat.card
-        (MulAction.stabilizer (MulAction.stabilizer G a)
-          (⟨b, hab.symm⟩ : SubMulAction.ofStabilizer G a)) ∧
-      Nat.card
-          (MulAction.stabilizer (MulAction.stabilizer G a)
-            (⟨b, hab.symm⟩ : SubMulAction.ofStabilizer G a)) ∣
-        Nat.card F - 1 := by
-  classical
-  let H := MulAction.stabilizer G a
-  let b' : SubMulAction.ofStabilizer G a := ⟨b, hab.symm⟩
-  let D := MulAction.stabilizer H b'
-  change Fintype.card Omega = Nat.card F + 1 ∧
-    Nat.card H = Nat.card F * Nat.card D ∧
-    Nat.card G = Fintype.card Omega * Nat.card F * Nat.card D ∧
-    Nat.card D ∣ Nat.card F - 1
-  have hOmegaCard : 1 < Fintype.card Omega :=
-    Fintype.one_lt_card_iff.mpr ⟨a, b, hab⟩
-  let n := Fintype.card Omega - 1
-  have hdegree : Fintype.card Omega = n + 1 := by
-    dsimp [n]
-    omega
-  have hFcard : Nat.card F = n :=
-    huppert_blackburn_XI_pointStabilizer_frobeniusKernel_card
-      n hdegree htwo a b hab F hFrob
-  have hOmegaEq : Fintype.card Omega = Nat.card F + 1 := by
-    rw [hFcard, ← hdegree]
-  have hHcard : Nat.card H = Nat.card F * Nat.card D := by
-    exact hFrob.isComplement'.card_mul_card.symm
-  have hGcard : Nat.card G = Fintype.card Omega * Nat.card F * Nat.card D := by
-    let : MulAction.IsMultiplyPretransitive G Omega 2 := htwo
-    let : MulAction.IsPretransitive G Omega :=
-      MulAction.isPretransitive_of_is_two_pretransitive
-    have hindex : H.index = Fintype.card Omega := by
-      calc
-        H.index = Nat.card Omega := MulAction.index_stabilizer_of_transitive G a
-        _ = Fintype.card Omega := Nat.card_eq_fintype_card
-    have hmul := H.card_mul_index
-    rw [hindex] at hmul
-    calc
-      Nat.card G = Nat.card H * Fintype.card Omega := hmul.symm
-      _ = Fintype.card Omega * Nat.card F * Nat.card D := by
-        rw [hHcard]
-        ac_rfl
-  have hdiv : Nat.card D ∣ Nat.card F - 1 := by
-    let : F.Normal := hFrob.normal
-    let : MulDistribMulAction D F :=
-      Subgroup.conjMulDistribMulActionOfLeNormalizer D F
-        (Subgroup.le_normalizer_of_normal (H := F))
-    apply huppert_XI_6_1_actor_card_dvd_group_card_sub_one
-    intro d hd f hfix
-    have hconj : (d : H) * (f : H) * (d : H)⁻¹ = (f : H) := by
-      simpa [Subgroup.conjMulDistribMulActionOfLeNormalizer_smul_coe] using
-        congrArg Subtype.val hfix
-    have hcomm : (d : H) * (f : H) = (f : H) * (d : H) := by
-      have h := congrArg (fun x : H => x * (d : H)) hconj
-      simpa [mul_assoc] using h
-    have hfcent : (f : H) ∈ elementCentralizerIn F (d : H) :=
-      ⟨f.property, Subgroup.mem_centralizer_singleton_iff.mpr hcomm.symm⟩
-    have hcent : elementCentralizerIn F (d : H) = ⊥ :=
-      (lemma_3_1 F D hFrob.kernel_ne_bot hFrob.complement_ne_bot
-        hFrob.normal hFrob.isComplement').mp hFrob d hd
-    have hfbot : (f : H) ∈ (⊥ : Subgroup H) := by
-      simpa [hcent] using hfcent
-    exact Subtype.ext (by simpa using hfbot)
-  exact ⟨hOmegaEq, hHcard, hGcard, hdiv⟩
-
 /-- XI.6.3(a), arithmetic core: the lower-degree square sum is already
 strictly larger than `2*d*z` once it reaches `4*d^2`. -/
 private theorem huppert_XI_6_3_large_lower_sum
@@ -7248,65 +6137,6 @@ private theorem huppert_XI_6_3_two_nonlinear_components_impossible
     (hthree : 3 * z ^ 2 ≤ A + 1) : False := by
   nlinarith
 
-/-- A degree-one irreducible character is trivial on the commutator subgroup. -/
-private theorem huppert_XI_6_3_subgroupInKernel_commutator_of_degree_one
-    {Q : Type u} [Group Q] [Finite Q]
-    {theta : Section1.ClassFunction Q}
-    (htheta : Section1.IsIrreducibleCharacterOnGroup theta)
-    (hdegree : Section1.degree theta = 1) :
-    Section1.subgroupInKernel' theta (_root_.commutator Q) := by
-  classical
-  rcases htheta with ⟨n, rho, _hrhoIrr, hthetaEq⟩
-  have hnCast : (n : ℂ) = 1 := by
-    simpa [hthetaEq, Section1.degree_representation_character rho] using hdegree
-  have hn : n = 1 := by
-    exact_mod_cast hnCast
-  subst n
-  have hscalar :
-      ∀ g : Q, ∃ a : ℂ, ∀ v : Fin 1 → ℂ, rho g v = a • v := by
-    intro g
-    obtain ⟨a, ha, _haUnique⟩ :=
-      LinearMap.existsUnique_eq_smul_id_of_finrank_eq_one
-        (R := ℂ) (M := Fin 1 → ℂ) (by simp) (rho g)
-    refine ⟨a, ?_⟩
-    intro v
-    simpa using congrArg (fun f : Module.End ℂ (Fin 1 → ℂ) => f v) ha
-  have hcommUnits :
-      _root_.commutator Q ≤ (Representation.asGroupHom rho).ker := by
-    rw [_root_.commutator_def]
-    apply Subgroup.commutator_le.mpr
-    intro g _hg h _hh
-    apply MonoidHom.mem_ker.mpr
-    rw [map_commutatorElement]
-    apply commutatorElement_eq_one_iff_commute.mpr
-    apply Units.ext
-    apply LinearMap.ext
-    intro v
-    change rho g (rho h v) = rho h (rho g v)
-    obtain ⟨a, ha⟩ := hscalar g
-    obtain ⟨b, hb⟩ := hscalar h
-    calc
-      rho g (rho h v) = rho g (b • v) := by rw [hb]
-      _ = b • rho g v := by simp
-      _ = b • (a • v) := by rw [ha]
-      _ = a • (b • v) := by simp [smul_smul, mul_comm]
-      _ = a • rho h v := by rw [hb]
-      _ = rho h (a • v) := by simp
-      _ = rho h (rho g v) := by rw [ha]
-  have hker :
-      Section1.subgroupInRepresentationKernel rho (_root_.commutator Q) := by
-    intro x
-    have hx := hcommUnits x.property
-    have hxUnits :
-        Representation.asGroupHom rho (x : Q) = 1 :=
-      MonoidHom.mem_ker.mp hx
-    have hxEnd := congrArg
-      (fun y : Units (Module.End ℂ (Fin 1 → ℂ)) =>
-        (y : Module.End ℂ (Fin 1 → ℂ))) hxUnits
-    simpa [Representation.asGroupHom_apply] using hxEnd
-  simpa [hthetaEq] using
-    (Section1.subgroupInKernel'_character_iff_subgroupInRepresentationKernel
-      rho (_root_.commutator Q)).mpr hker
 /-- XI.6.3 in the form consumed by the coherence induction: the nonprincipal
 lower-degree square sum for every nonlinear irreducible character of the
 nilpotent Frobenius kernel is strictly larger than 2*d*z. -/
@@ -7502,7 +6332,7 @@ private theorem huppert_XI_6_3_nilpotent_degree_growth
       have hlowerAIrr : ∀ i,
           Section1.IsIrreducibleCharacterOnGroup (lowerA i) := by
         intro i
-        exact huppert_XI_6_ofConjClassFunction_irreducibleOnGroup
+        exact Section3.ofConjClassFunction_isIrreducibleCharacterOnGroup
           (hrho.1 i.1)
       have hlowerADegree : ∀ i,
           Section1.degree (lowerA i) = (degreeA i : ℂ) := by
@@ -7556,28 +6386,6 @@ private theorem huppert_XI_6_3_nilpotent_degree_growth
             simpa [C] using hCA
       exact huppert_XI_6_3_two_nonlinear_components_impossible
         A (Nat.card D) z hz hlinear hupper hthree
-private theorem huppert_XI_6_6_card_actor_dvd_of_fixedPointFree
-    {A Omega : Type*} [Group A] [Finite A] [Finite Omega] [MulAction A Omega]
-    (hfree : ∀ a : A, a ≠ 1 → ∀ x : Omega, a • x = x → False) :
-    Nat.card A ∣ Nat.card Omega := by
-  classical
-  have hstab : ∀ x : Omega, MulAction.stabilizer A x = ⊥ := by
-    intro x
-    rw [eq_bot_iff]
-    intro a ha
-    have hax : a • x = x := by
-      simpa [MulAction.mem_stabilizer_iff] using ha
-    by_contra ha1
-    have hane : a ≠ 1 := by
-      intro h
-      apply ha1
-      simp [h]
-    exact hfree a hane x hax
-  have hcard := Nat.card_congr (MulAction.selfEquivOrbitsQuotientProd hstab)
-  rw [Nat.card_prod] at hcard
-  exact ⟨Nat.card (Quotient (MulAction.orbitRel A Omega)), by
-    rw [mul_comm]
-    exact hcard⟩
 
 private noncomputable def huppert_XI_6_6_stabilizerCentralizerEquiv
     {G : Type*} [Group G] (g : G) :
@@ -7598,31 +6406,6 @@ private noncomputable def huppert_XI_6_6_stabilizerCentralizerEquiv
   right_inv x := by
     apply Subtype.ext
     rfl
-
-public theorem huppert_XI_6_6_class_card_mul_centralizer_card
-    {G : Type*} [Group G] [Finite G] (g : G) :
-    Nat.card (ConjClasses.mk g).carrier *
-        Nat.card (Subgroup.centralizer ({g} : Set G)) = Nat.card G := by
-  classical
-  let : Fintype G := Fintype.ofFinite G
-  have hst :=
-    MulAction.card_orbit_mul_card_stabilizer_eq_card_group (ConjAct G) g
-  have hst' : Fintype.card (ConjClasses.mk g).carrier *
-      Fintype.card (MulAction.stabilizer (ConjAct G) g) = Fintype.card G := by
-    simpa [ConjAct.orbit_eq_carrier_conjClasses] using hst
-  have hstabCard :
-      Nat.card (MulAction.stabilizer (ConjAct G) g) =
-        Nat.card {x : G // x * g = g * x} :=
-    Nat.card_congr (huppert_XI_6_6_stabilizerCentralizerEquiv g)
-  have hcentCard :
-      Nat.card (Subgroup.centralizer ({g} : Set G)) =
-        Nat.card {x : G // x * g = g * x} := by
-    exact Nat.card_congr
-      (Equiv.subtypeEquivRight (fun x =>
-        Subgroup.mem_centralizer_singleton_iff))
-  simp only [Nat.card_eq_fintype_card] at hstabCard hcentCard ⊢
-  rw [hcentCard, ← hstabCard]
-  exact hst'
 
 /-- Transfer XI.6.3 from nonprincipal kernel characters to the complete
 nonkernel irreducible family of a Frobenius group. -/
@@ -7945,17 +6728,7 @@ private theorem huppert_XI_6_6_single_derangement_class_impossible
   rw [hhalf] at hcount
   nlinarith
 
-private theorem huppert_XI_6_6_eq_one_of_sq_eq_one_of_odd_card
-    {X : Type*} [Group X] [Finite X] (hodd : Odd (Nat.card X))
-    (x : X) (hx : x ^ 2 = 1) : x = 1 := by
-  have hordTwo : orderOf x ∣ 2 := orderOf_dvd_of_pow_eq_one hx
-  have hcop : Nat.Coprime 2 (Nat.card X) := hodd.coprime_two_left
-  have hordOne : orderOf x ∣ 1 := by
-    rw [← hcop.gcd_eq_one]
-    exact Nat.dvd_gcd hordTwo (orderOf_dvd_natCard x)
-  exact orderOf_eq_one_iff.mp (Nat.dvd_one.mp hordOne)
-
-private theorem huppert_XI_6_6_derangement_centralizer_fixedPointFree
+public theorem huppert_XI_6_6_derangement_centralizer_fixedPointFree
     {G Omega : Type*} [Group G] [Finite G] [MulAction G Omega] [Finite Omega]
     (hat_most_two_fixed_points :
       ∀ x : G, x ≠ 1 → ∀ a b c : Omega,
@@ -8030,7 +6803,7 @@ private theorem huppert_XI_6_6_derangement_centralizer_fixedPointFree
     apply Subtype.ext
     exact hcSqG
   have hcDone : cD = 1 :=
-    huppert_XI_6_6_eq_one_of_sq_eq_one_of_odd_card
+    endpoint_eq_one_of_sq_eq_one_of_odd_card
       (hpairOdd a b hab) cD hcSqD
   apply hc
   have := congrArg (fun x : D => (((x : H) : G))) hcDone
@@ -8096,7 +6869,7 @@ private theorem huppert_XI_6_6_two_derangement_classes_of_centralizer_fixedPoint
     Nat.card_congr eDerClass
   let C := Subgroup.centralizer ({g} : Set G)
   have hCdiv : Nat.card C ∣ Nat.card Omega :=
-    huppert_XI_6_6_card_actor_dvd_of_fixedPointFree
+    step7_card_actor_dvd_of_fixedPointFree
       (A := C) (Omega := Omega) (by
         intro c hc x hfix
         exact hcentralizerFree g hg c hc x hfix)
@@ -8109,7 +6882,7 @@ private theorem huppert_XI_6_6_two_derangement_classes_of_centralizer_fixedPoint
     nlinarith
   have hderMul : Nat.card Der * Nat.card C = Nat.card G := by
     rw [hderClass]
-    exact huppert_XI_6_6_class_card_mul_centralizer_card g
+    exact card_carrier_mul_card_centralizer g
   have hderEq : Nat.card Der = n * d * u := by
     apply Nat.eq_of_mul_eq_mul_right hCpos
     calc
@@ -8356,46 +7129,6 @@ private theorem huppert_XI_6_7_divisibility_contradiction
   omega
 
 set_option backward.isDefEq.respectTransparency false in
-/-- An irreducible character trivial on a normal subgroup with cyclic quotient
-has degree one.  This is the quotient-linear input in XI.5.3. -/
-public theorem huppert_XI_5_3_degree_one_of_quotient_commutative
-    {H : Type u} [Group H] [Finite H]
-    (F : Subgroup H) [F.Normal]
-    [IsMulCommutative (H ⧸ F)]
-    (theta : Section1.ClassFunction H)
-    (hthetaIrr : Section1.IsIrreducibleCharacterOnGroup theta)
-    (hthetaKer : Section1.subgroupInKernel' theta F) :
-    Section1.degree theta = 1 := by
-  classical
-  rcases hthetaIrr with ⟨n, rho, hrhoIrr, hthetaEq⟩
-  have hthetaKerRho :
-      Section1.subgroupInKernel' rho.character F := by
-    simpa [hthetaEq] using hthetaKer
-  have hkerRho :
-      Section1.subgroupInRepresentationKernel rho F :=
-    (Section1.subgroupInKernel'_character_iff_subgroupInRepresentationKernel
-      rho F).mp hthetaKerRho
-  let q : H →* H ⧸ F := QuotientGroup.mk' F
-  let rhoq : Representation ℂ (H ⧸ F) (Fin n → ℂ) :=
-    Section1.quotientRepresentationOfKernelSubgroup rho F hkerRho
-  have hcomp : rhoq.comp q = rho := by
-    apply MonoidHom.ext
-    intro h
-    exact Section1.quotientRepresentationOfKernelSubgroup_mk
-      rho F hkerRho h
-  have hrhoqIrr : Representation.IsIrreducible rhoq := by
-    apply Section6.representation_isIrreducible_of_comp_surjective
-      rhoq q (QuotientGroup.mk'_surjective F)
-    simpa [hcomp] using hrhoIrr
-  have hn : n = 1 := by
-    let : Representation.IsIrreducible rhoq := hrhoqIrr
-    simpa using
-      (Representation.IsIrreducible.finrank_eq_one_of_isMulCommutative
-        (ρ := rhoq))
-  rw [hthetaEq, Section1.degree_representation_character]
-  simp [hn]
-
-set_option backward.isDefEq.respectTransparency false in
 /-- XI.5.3 point-stabilizer input: the irreducible characters whose kernels
 contain the Frobenius kernel are exactly the inflated linear characters of the
 cyclic quotient, and there are `|D|` of them. -/
@@ -8466,7 +7199,7 @@ public theorem huppert_XI_5_3_kernel_quotient_linear_family
   have hZcard : Z.card = Nat.card D := by
     let : HasEnoughRootsOfUnity ℂ (Monoid.exponent Q) := by
       have : NeZero (Monoid.exponent Q) := by infer_instance
-      exact Section1.complex_hasEnoughRootsOfUnity (Monoid.exponent Q)
+      exact complex_hasEnoughRootsOfUnity (Monoid.exponent Q)
     have hdual :
         Nat.card (Q →* ℂˣ) = Nat.card Q :=
       CommGroup.card_monoidHom_of_hasEnoughRootsOfUnity Q ℂ
@@ -8477,7 +7210,7 @@ public theorem huppert_XI_5_3_kernel_quotient_linear_family
   refine ⟨Z, hZirr, hZker, hZcard, ?_⟩
   intro theta hthetaIrr hthetaKer
   have hthetaDegree : Section1.degree theta = 1 :=
-    huppert_XI_5_3_degree_one_of_quotient_commutative
+    Section12.degree_eq_one_of_irreducible_subgroupInKernel'_quotient_abelian
       F theta hthetaIrr hthetaKer
   obtain ⟨lambda, hthetaEq⟩ :=
     Section1.exists_linearCharacter_of_irreducible_degree_one
@@ -8497,7 +7230,7 @@ public theorem huppert_XI_5_3_kernel_quotient_linear_family
       (QuotientGroup.lift_mk' (N := F) (φ := lambda) hFle h).symm
   apply Finset.mem_image.mpr
   exact ⟨chi, Finset.mem_univ chi, hthetaInflate.symm⟩
-private theorem huppert_XI_6_coherentExtension_signed_irreducible_family
+public theorem huppert_XI_6_coherentExtension_signed_irreducible_family
     {L G : Type u} [Group L] [Finite L] [Group G] [Finite G]
     {Y : Finset (Section1.ClassFunction L)}
     {T tau : Section1.ClassFunction L →ₗ[ℂ] Section1.ClassFunction G}
@@ -8724,7 +7457,7 @@ private lemma huppert_XI_5_3_scalarProduct_inducedCF_twoCoset
     rw [Section1.mackeySummand_apply,
       Section1.mackeySummandFormula_eq_ambient]
   rw [Section1.scalarProduct_inducedCF_inducedCF_left H psi phi, hres,
-    Section5.scalarProduct_add_right, hmackey,
+    Section3.sp_add_right, hmackey,
     Section1.scalarProduct_mackeySummand_right H t psi phi hpsi]
 
 
@@ -8981,7 +7714,7 @@ public theorem huppert_XI_5_3_quotient_linear_induced_pairing
     h2 a b hab t hta htb hswapInverts (inflate chi) (inflate psi)
     (Section1.characterInflationByHom_isClassFunction q chi)
     (Section1.characterInflationByHom_isClassFunction q psi)
-    (Section6.theorem_6_8_isCharacter_of_irreducible
+    (Section1.isCharacter_of_isIrreducibleCharacterOnGroup
       (Section1.characterInflationByHom_isIrreducibleCharacterOnGroup q psi))
   change Section1.scalarProduct G
       (Section1.inducedCF H (inflate chi))
@@ -9048,7 +7781,7 @@ public theorem huppert_XI_5_3_nonprincipal_induced_family
   have hdual : Nat.card A = Nat.card Q := by
     let : HasEnoughRootsOfUnity ℂ (Monoid.exponent Q) := by
       have : NeZero (Monoid.exponent Q) := by infer_instance
-      exact Section1.complex_hasEnoughRootsOfUnity (Monoid.exponent Q)
+      exact complex_hasEnoughRootsOfUnity (Monoid.exponent Q)
     exact CommGroup.card_monoidHom_of_hasEnoughRootsOfUnity Q ℂ
   have hAcard : Nat.card A = Nat.card D :=
     hdual.trans (Nat.card_congr e.toEquiv)
@@ -9058,7 +7791,7 @@ public theorem huppert_XI_5_3_nonprincipal_induced_family
   have hinv_ne : ∀ chi : A0, (chi : A) ≠ (chi : A)⁻¹ := by
     intro chi hfix
     apply chi.2
-    apply huppert_XI_6_6_eq_one_of_sq_eq_one_of_odd_card hoddA
+    apply endpoint_eq_one_of_sq_eq_one_of_odd_card hoddA
     calc
       (chi : A) ^ 2 = (chi : A) * (chi : A) := by rw [pow_two]
       _ = (chi : A) * (chi : A)⁻¹ :=
@@ -9262,7 +7995,7 @@ private theorem huppert_XI_6_7_nontrivial_kernel_conjClasses_card
       change ConjClasses.mk ((1 : D) : H) = C.1
       simpa [hxOne] using hxClass
     · obtain ⟨a, d, hconj⟩ :=
-        frobenius_not_mem_kernel_conjugate_mem_complement F D hFrob hxF
+        xi1115_frobenius_not_mem_kernel_conjugate_mem_complement F D hFrob hxF
       refine ⟨d, ?_⟩
       apply Subtype.ext
       change ConjClasses.mk (d : H) = C.1
@@ -9355,8 +8088,8 @@ private theorem huppert_XI_6_7_orthogonal_to_principal_induced
     have heq : Section5.cfNormSq (perm - (n : ℂ) • chi) =
         2 - (n : ℝ) ^ 2 := by
       unfold Section5.cfNormSq
-      simp only [Section5.scalarProduct_sub_left,
-        Section5.scalarProduct_sub_right,
+      simp only [Section5.scalarProduct_sub_left_pf53,
+        Section5.scalarProduct_sub_right_pf53,
         Section1.scalarProduct_smul_right,
         Section1.scalarProduct_smul_left]
       rw [hpermNorm, hn, hnSwap, hchiSelf]
@@ -9373,8 +8106,8 @@ private theorem huppert_XI_6_7_orthogonal_to_principal_induced
   have hzeroNorm : Section5.cfNormSq
       (perm - Section1.principalCharacter G - chi) = 0 := by
     unfold Section5.cfNormSq
-    simp only [Section5.scalarProduct_sub_left,
-      Section5.scalarProduct_sub_right]
+    simp only [Section5.scalarProduct_sub_left_pf53,
+      Section5.scalarProduct_sub_right_pf53]
     rw [hpermNorm, hpermOne, honePerm, honeSelf,
       hn, hnSwap, hchiOneZero, honeChiZero, hchiSelf]
     norm_num [hnOne]
@@ -9431,7 +8164,7 @@ private theorem huppert_XI_6_1_simple_odd_character_divisibility
     simpa [D, H] using hsmall
   let : F.Normal := hFrob.normal
   obtain ⟨_hOmegaCard, _hHcard, hGcard, hDdiv⟩ :=
-    huppert_XI_6_1_action_parameters htwo_transitive a b hab F hFrob
+    xi1115_action_parameters_core htwo_transitive a b hab F hFrob
   have hDgt : 1 < Nat.card D :=
     (Subgroup.one_lt_card_iff_ne_bot D).2 hFrob.complement_ne_bot
   have hTI :
@@ -10285,7 +9018,7 @@ private theorem huppert_XI_6_1_simple_odd_character_divisibility
             Section1.scalarProduct G (tau combo) chi = 0 := by
           dsimp [combo]
           rw [map_sub, map_smul, map_smul,
-            Section5.scalarProduct_sub_left,
+            Section5.scalarProduct_sub_left_pf53,
             Section1.scalarProduct_smul_left,
             Section1.scalarProduct_smul_left,
             htauZero eta, htauZero eta0Y]
@@ -10299,7 +9032,7 @@ private theorem huppert_XI_6_1_simple_odd_character_divisibility
         rw [Section1.scalarProduct_inducedCF_left
           H combo chi hchiClass] at hcomboTauZero
         dsimp [combo] at hcomboTauZero
-        rw [Section5.scalarProduct_sub_left,
+        rw [Section5.scalarProduct_sub_left_pf53,
           Section1.scalarProduct_smul_left,
           Section1.scalarProduct_smul_left,
           hmultiplicity eta, hmultiplicity eta0Y] at hcomboTauZero
@@ -10430,7 +9163,7 @@ private theorem huppert_XI_6_1_simple_odd_character_divisibility
         intro zeta
         have hzetaDegree :
             Section1.degree (zeta : Section1.ClassFunction H) = 1 :=
-          huppert_XI_5_3_degree_one_of_quotient_commutative
+          Section12.degree_eq_one_of_irreducible_subgroupInKernel'_quotient_abelian
             F (zeta : Section1.ClassFunction H)
             (hZirr zeta) (hZker zeta)
         obtain ⟨lambda, hzetaEq⟩ :=
@@ -10764,7 +9497,7 @@ private theorem huppert_XI_6_1_simple_odd_character_core
   change IsFrobeniusGroupWithKernelComplement F D at hFrob
   change 2 * Nat.card D < Nat.card F - 1 at hsmall
   obtain ⟨hOmegaCard, _hHcard, hGcard, _hdiv⟩ :=
-    huppert_XI_6_1_action_parameters
+    xi1115_action_parameters_core
       htwo_transitive a b hab F hFrob
   rw [hOmegaCard] at hGcard
   change Nat.card G = (Nat.card F + 1) * Nat.card F * Nat.card D at hGcard
@@ -10833,7 +9566,7 @@ private theorem huppert_XI_6_1_simple_abelian_small_contradiction
       htwo_transitive hat_most_two_fixed_points a b hab F hFrob hFnil
       hsmall hodd hcyclic hswapInverts (Or.inr hFcomm)
   obtain ⟨hOmegaCard, _hHcard, hGcard, _hdiv⟩ :=
-    huppert_XI_6_1_action_parameters
+    xi1115_action_parameters_core
       htwo_transitive a b hab F hFrob
   rw [hOmegaCard] at hGcard
   change Nat.card G = (Nat.card F + 1) * Nat.card F * Nat.card D at hGcard
@@ -10901,7 +9634,7 @@ private theorem huppert_XI_6_1_simple_small_core
 
 /-- Huppert--Blackburn XI.6.1(a), specialized to the Frobenius kernel of a
 point stabilizer in a Zassenhaus action. -/
-private theorem huppert_XI_6_1_frobeniusKernel_card_primePower_aux
+public theorem huppert_XI_6_1_frobeniusKernel_card_primePower_aux
     {G : Type u} {Omega : Type v}
     [Group G] [Finite G] [MulAction G Omega] [FaithfulSMul G Omega]
     [Fintype Omega]
@@ -11035,37 +9768,11 @@ private theorem huppert_XI_6_1_frobeniusKernel_card_primePower_aux
             simpa [FN, H, MulAction.mem_stabilizer_iff] using
               (Subgroup.card_map_of_injective
                 (K := F.subgroupOf Na) (f := eNa.toMonoidHom) eNa.injective)
-          _ = Nat.card F := natCard_subgroupOf_eq F Na hFNa
+          _ = Nat.card F := rankThree_card_subgroupOf_eq F Na hFNa
       exact ⟨p, f, hp, hf, hFNcard.symm.trans hFNpow⟩
 termination_by Nat.card G
 decreasing_by
   · simpa using hcardN
-
-/-- Huppert--Blackburn XI.6.1(a), specialized to the Frobenius kernel of a
-point stabilizer in a Zassenhaus action. -/
-public theorem huppert_XI_6_1_frobeniusKernel_card_primePower
-    {G : Type u} {Omega : Type v}
-    [Group G] [Finite G] [MulAction G Omega] [FaithfulSMul G Omega]
-    [Fintype Omega]
-    (htwo_transitive : MulAction.IsMultiplyPretransitive G Omega 2)
-    (hat_most_two_fixed_points :
-      ∀ g : G, g ≠ 1 →
-        ∀ a b c : Omega,
-          a ≠ b → a ≠ c → b ≠ c →
-            ¬ (g • a = a ∧ g • b = b ∧ g • c = c))
-    (hno_regular_normal :
-      ¬ ∃ R : Subgroup G, R.Normal ∧ R ≠ ⊥ ∧
-        ∀ a b : Omega, ∃! r : R, (r : G) • a = b)
-    (a b : Omega) (hab : a ≠ b)
-    (F : Subgroup (MulAction.stabilizer G a))
-    (hFrob : IsFrobeniusGroupWithKernelComplement F
-      (MulAction.stabilizer (MulAction.stabilizer G a)
-        (⟨b, hab.symm⟩ : SubMulAction.ofStabilizer G a)))
-    (hFnil : Group.IsNilpotent F) :
-    ∃ p f : ℕ, Nat.Prime p ∧ 0 < f ∧ Nat.card F = p ^ f := by
-  exact huppert_XI_6_1_frobeniusKernel_card_primePower_aux
-    htwo_transitive hat_most_two_fixed_points hno_regular_normal
-    a b hab F hFrob hFnil
 
 /-- Feit's XI.6.1 centralizer comparison, in the form used by XI.11.16. -/
 public theorem huppert_XI_6_1_centralPrime_eq_noncommutativeSylowPrime
@@ -11096,7 +9803,7 @@ public theorem huppert_XI_6_1_centralPrime_eq_noncommutativeSylowPrime
         F.map (MulAction.stabilizer G a).subtype) :
     orderOf z = p := by
   obtain ⟨q, f, hq, hf, hFcard⟩ :=
-    huppert_XI_6_1_frobeniusKernel_card_primePower
+    huppert_XI_6_1_frobeniusKernel_card_primePower_aux
       htwo_transitive hat_most_two_fixed_points hno_regular_normal
       a b hab F hFrob hFnil
   let : Fact (Nat.Prime p) := ⟨hp⟩
@@ -11126,7 +9833,7 @@ public theorem huppert_XI_6_1_centralPrime_eq_noncommutativeSylowPrime
 
 set_option maxHeartbeats 800000 in
 /-- The well-founded minimal-counterexample wrapper for XI.6.1(c). -/
-private theorem huppert_XI_6_1_abelianKernel_complement_bound_aux
+public theorem huppert_XI_6_1_abelianKernel_complement_bound_aux
     {G : Type u} {Omega : Type v}
     [Group G] [Finite G] [MulAction G Omega] [FaithfulSMul G Omega]
     [Fintype Omega]
@@ -11246,7 +9953,7 @@ private theorem huppert_XI_6_1_abelianKernel_complement_bound_aux
           simpa [FN, H, MulAction.mem_stabilizer_iff] using
             (Subgroup.card_map_of_injective
               (K := F.subgroupOf Na) (f := eNa.toMonoidHom) eNa.injective)
-        _ = Nat.card F := natCard_subgroupOf_eq F Na hFNa
+        _ = Nat.card F := rankThree_card_subgroupOf_eq F Na hFNa
     have hDNle : Nat.card DN ≤ Nat.card D := by
       rw [← hDmap]
       calc
@@ -11279,37 +9986,6 @@ private theorem huppert_XI_6_1_abelianKernel_complement_bound_aux
     a b hab F hFrob hFcomm hsmall).elim
 termination_by Nat.card G
 decreasing_by simpa using hcardN
-
-/-- Huppert--Blackburn XI.6.1(c): when the point-stabilizer Frobenius
-kernel is abelian, the two-point stabilizer has at least half the
-nonidentity kernel size.  This is retained as the explicit source conclusion
-consumed by XI.6.8. -/
-public theorem huppert_XI_6_1_abelianKernel_complement_bound
-    {G : Type u} {Omega : Type v}
-    [Group G] [Finite G] [MulAction G Omega] [FaithfulSMul G Omega]
-    [Fintype Omega]
-    (htwo_transitive : MulAction.IsMultiplyPretransitive G Omega 2)
-    (hat_most_two_fixed_points :
-      ∀ g : G, g ≠ 1 →
-        ∀ a b c : Omega,
-          a ≠ b → a ≠ c → b ≠ c →
-            ¬ (g • a = a ∧ g • b = b ∧ g • c = c))
-    (hno_regular_normal :
-      ¬ ∃ R : Subgroup G, R.Normal ∧ R ≠ ⊥ ∧
-        ∀ a b : Omega, ∃! r : R, (r : G) • a = b)
-    (a b : Omega) (hab : a ≠ b)
-    (F : Subgroup (MulAction.stabilizer G a))
-    (hFrob : IsFrobeniusGroupWithKernelComplement F
-      (MulAction.stabilizer (MulAction.stabilizer G a)
-        (⟨b, hab.symm⟩ : SubMulAction.ofStabilizer G a)))
-    (hFcomm : IsMulCommutative F) :
-    Nat.card F - 1 ≤
-      2 * Nat.card
-        (MulAction.stabilizer (MulAction.stabilizer G a)
-          (⟨b, hab.symm⟩ : SubMulAction.ofStabilizer G a)) := by
-  exact huppert_XI_6_1_abelianKernel_complement_bound_aux
-    htwo_transitive hat_most_two_fixed_points hno_regular_normal
-    a b hab F hFrob hFcomm
 
 /-!
   A small, reusable interface to the XI.6.5 character package in the

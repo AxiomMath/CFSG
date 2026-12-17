@@ -27,7 +27,7 @@ variable {L : Type} [Group L] [Finite L] {Gc : Type} [Group Gc] [Finite Gc] {ρ 
 omit [Finite L] in
 theorem card_inner_eq (hZ : Subgroup.center L = ⊥) : Nat.card (Inn L) = Nat.card L := by
   have h1 : Nat.card (MulAut.conj : L →* MulAut L).range = Nat.card (L ⧸ Subgroup.center L) := by
-    rw [← Insp7.ker_conj_eq_center]
+    rw [← qtwoDB40_ker_conj]
     exact (Nat.card_congr
       (QuotientGroup.quotientKerEquivRange (MulAut.conj : L →* MulAut L)).toEquiv).symm
   rw [hZ] at h1
@@ -48,7 +48,7 @@ theorem evenCore_sq (hZ : Subgroup.center L = ⊥)
     rw [map_mul, map_mul, map_inv, map_mul, hcomm]
     simp
   have h4 : l * z * (z * l)⁻¹ ∈ Subgroup.center L := by
-    rw [← Insp7.ker_conj_eq_center]
+    rw [← qtwoDB40_ker_conj]
     exact h3
   rw [hZ, Subgroup.mem_bot] at h4
   have h5 : l * z = z * l := mul_inv_eq_one.mp h4
@@ -151,7 +151,7 @@ theorem evenCore_f6 (hρ : Function.Injective ρ) (hZ : Subgroup.center L = ⊥)
   obtain ⟨e4, he4S, he4⟩ := h4
   obtain ⟨l, hl⟩ := hSH he4S
   have hinj : Function.Injective (MulAut.conj : L →* MulAut L) := by
-    rw [← MonoidHom.ker_eq_bot_iff, Insp7.ker_conj_eq_center, hZ]
+    rw [← MonoidHom.ker_eq_bot_iff, qtwoDB40_ker_conj, hZ]
   have hol : orderOf l = 4 := by
     rw [← orderOf_injective _ hinj l, hl, orderOf_injective _ hρ e4, he4]
   have hl4 : l ^ 4 = 1 := by

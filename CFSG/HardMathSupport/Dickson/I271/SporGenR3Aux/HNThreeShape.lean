@@ -3,10 +3,11 @@ module
 public import CFSG.HardMathSupport.Dickson.I271.SporGenR3Aux.SimpleLeaf
 public import CFSG.HardMathSupport.Dickson.I271.SporGenR3Aux.Leaf
 public import CFSG.HardMathSupport.Dickson.I271.SporGenR3Aux.HNThreeBR
-public import Certificates.Certificate17380
 public import Certificates.Certificate13609
 public import CFSG.HardMathSupport.Timmesfeld.SporadicBalance.HN
 public import CFSG.Sporadic.HNSchreier.Intrinsic
+public import Certificates.Kernel.SporSch.HN.C17380
+import CFSG.Mathlib.GroupTheory.GroupAction.Iwasawa
 
 public section
 
@@ -53,20 +54,13 @@ theorem shapeRkAt_of_data {Q : Type} [Group Q] [Finite Q] {p : ℕ} (hp : p.Prim
     exact Nat.eq_of_mul_eq_mul_left hpos (by rw [mul_comm (Nat.card ↥L) _, ← h1])
   have hZE : Subgroup.center ↥(E.map C'.subtype) = ⊥ := by
     have := hsE
-    exact center_eq_bot_of_simple_nonab hnabE
+    exact center_eq_bot_of_nonabelian hnabE
   have hcoreE : GLAPPrimeCore p ↥(E.map C'.subtype) = ⊥ := by
     have := hsE
-    exact glaPPrimeCore_eq_bot_of_simple hp hpE
+    exact LocalAnalysis.GLTheoremB.MovingAround.OmegaFacts.pPrimeCore_eq_bot_of_simple hp hpE
   refine shapeRkAt_of_normal_pindex hp E hsE hnabE hpE hq ?_ ?_
   · exact hGood ↥L _ ((pSimpleEquivSelf (E.map C'.subtype) hcoreE hZE).trans eE).symm hG
   · exact hRk ↥L _ ((pQuotEquivSelf (E.map C'.subtype) hcoreE).trans eE).symm hR
-
-theorem exists_noncomm_of_simple_card {G : Type} [Group G] [IsSimpleGroup G]
-    (h : ¬ (Nat.card G).Prime) : ∃ a b : G, a * b ≠ b * a := by
-  by_contra hc
-  push Not at hc
-  let : CommGroup G := { (inferInstance : Group G) with mul_comm := hc }
-  exact h (IsSimpleGroup.prime_card (α := G))
 
 theorem centShape_of_equiv_JH {p : ℕ} (hp : p.Prime) {S : Type} [Group S] [Finite S]
     (e : S ≃* ↥JH) (h : CentShapeRk p (LeafType p) (fun _ _ => True) ↥JH) :
@@ -102,7 +96,7 @@ theorem shape_s1 : ShapeRkAt 3 (LeafType 3) (fun _ _ => True) (sJ 0) := by
   have hnp : ¬ (Nat.card ↥L1J).Prime := by
     rw [hcard]
     norm_num
-  have hnab : ∃ a b : ↥L1J, a * b ≠ b * a := exists_noncomm_of_simple_card (G := ↥L1J) hnp
+  have hnab : ∃ a b : ↥L1J, a * b ≠ b * a := exists_noncomm_of_simple_not_prime (S := ↥L1J) hnp
   have h3 : 3 ∣ Nat.card ↥L1J := by
     rw [hcard]
     norm_num
@@ -124,13 +118,8 @@ end ThreeA
 section ThreeB
 
 
-theorem hn3bR_checks : ∃ R : Subgroup JH, R ≤ CJ (sJ 2) ∧ Nat.card R = 243 ∧
-    (∀ g ∈ CJ (sJ 2), ∀ r ∈ R, g * r * g⁻¹ ∈ R) ∧
-    CJ (sJ 2) ⊓ Subgroup.centralizer (R : Set JH) ≤ R :=
-  Certificates.certificate17380
-
 theorem shape_s3 : ShapeRkAt 3 (LeafType 3) (fun _ _ => True) (sJ 2) :=
-  Or.inl (pConstrainedShape_of_hn3bRChecks hn3bR_checks)
+  Or.inl (pConstrainedShape_of_hn3bRChecks CertificateChecks.KernelSporSch.HN17380.facts17380)
 
 end ThreeB
 

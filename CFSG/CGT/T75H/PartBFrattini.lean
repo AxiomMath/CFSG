@@ -113,16 +113,4 @@ theorem odd_orderOf_of_pGroup {p : ℕ} [hp : Fact p.Prime] (hp2 : p ≠ 2) {A :
   rw [(Subgroup.orderOf_coe ⟨c, hc⟩).trans hk]
   exact (hp.out.odd_of_ne_two hp2).pow
 
-theorem eq_one_of_mul_self_of_odd_card {A : Type*} [Group A] {K : Subgroup A}
-    (hK : Odd (Nat.card K)) {r : A} (hr : r ∈ K) (hrr : r * r = 1) : r = 1 := by
-  have h2 : orderOf (⟨r, hr⟩ : K) ∣ 2 :=
-    orderOf_dvd_of_pow_eq_one (Subtype.ext (by simpa [pow_two] using hrr))
-  have hodd' : Odd (orderOf (⟨r, hr⟩ : K)) := Odd.of_dvd_nat hK (orderOf_dvd_natCard _)
-  have h1 : orderOf (⟨r, hr⟩ : K) = 1 := by
-    rcases (Nat.dvd_prime Nat.prime_two).mp h2 with h | h
-    · exact h
-    · rw [h] at hodd'
-      exact absurd hodd' (by decide)
-  exact congrArg Subtype.val (orderOf_eq_one_iff.mp h1)
-
 end CFSG.CGT.T75H

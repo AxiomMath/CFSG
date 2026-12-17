@@ -5,6 +5,7 @@ public import CFSG.LocalAnalysis.ComponentInitial.SmallLinearIsomorphisms
 public import CFSG.LocalAnalysis.ComponentClassification.SymmetricLocalLinearFourTwo
 public import CFSG.GH74.Exceptional.UnitaryFourTwo
 public import CFSG.LocalAnalysis.ComponentClassification.PresentationLocalSymplecticSix
+import CFSG.Shared.Mathlib.NumberTheory.Padics.PadicVal.Basic
 
 public section
 
@@ -12,53 +13,35 @@ namespace CFSG.ComponentClassification.StandardRecognition
 
 open Matrix CFSG.Assembly.LowTwoRank
 
-theorem statedClassicalModel_of_modelsLieModel {X : Type} [Group X] {t : StatedLieTag}
-    {n p f : ℕ} (hn : n ≠ 0) (h : Models.LieModel X t n p f) : StatedClassicalModel X t n p f :=
-  h.2.resolve_right fun h' => hn h'.1
-
-theorem modelsLieModel_of_statedClassicalModel {X : Type} [Group X] {t : StatedLieTag}
-    {n p f : ℕ} (h : StatedClassicalModel X t n p f) : Models.LieModel X t n p f :=
-  ⟨h.1, Or.inl h⟩
-
-theorem blueprintLieModel_of_statedClassicalModel {X : Type} [Group X] {t : StatedLieTag}
-    {n p f : ℕ} (ht : t ∈ Blueprint.classicalTags) (h : StatedClassicalModel X t n p f) :
-    Blueprint.LieModel X t n p f :=
-  Or.inl ⟨ht, h⟩
-
-theorem statedClassicalModel_of_blueprintLieModel {X : Type} [Group X] {t : StatedLieTag}
-    {n p f : ℕ} (hn : n ≠ 0) (h : Blueprint.LieModel X t n p f) :
-    StatedClassicalModel X t n p f :=
-  CFSG.Blueprint.LieModel.statedClassicalModel_of_ne_zero hn h
-
 theorem nonempty_mulEquiv_alternating_five_of_lieModel (X : Type) [Group X]
     (h : Models.LieModel X .PSL 2 2 2) : Nonempty (X ≃* alternatingGroup (Fin 5)) :=
   LocalAnalysis.ComponentInitial.PSL2_four_alternating_five_model X
-    (blueprintLieModel_of_statedClassicalModel (by decide)
-      (statedClassicalModel_of_modelsLieModel (by decide) h))
+    (GH74.Filter.lieModel_of_classical (by decide)
+      (LocalAnalysis.RankFourTheoremC.statedClassicalModel_of_lieModel_of_ne_zero (by decide) h))
 
 theorem lieModel_PSL_two_seven_of_lieModel_PSL_three_two (X : Type) [Group X]
     (h : Models.LieModel X .PSL 3 2 1) : Models.LieModel X .PSL 2 7 1 :=
-  modelsLieModel_of_statedClassicalModel (statedClassicalModel_of_blueprintLieModel (by decide)
+  Quasithin.B69K.OddCovers.lieModel_of_stated (Blueprint.LieModel.statedClassicalModel_of_ne_zero (by decide)
     (LocalAnalysis.ComponentInitial.PSL3_two_PSL2_seven_paired_isomorphism X
-      (blueprintLieModel_of_statedClassicalModel (by decide)
-        (statedClassicalModel_of_modelsLieModel (by decide) h))))
+      (GH74.Filter.lieModel_of_classical (by decide)
+        (LocalAnalysis.RankFourTheoremC.statedClassicalModel_of_lieModel_of_ne_zero (by decide) h))))
 
 theorem nonempty_mulEquiv_alternating_eight_of_lieModel (X : Type) [Group X]
     (h : Models.LieModel X .PSL 4 2 1) : Nonempty (X ≃* alternatingGroup (Fin 8)) :=
   (SymmetricLocal.lie_model_linear_four_two_iff X).1
-    (blueprintLieModel_of_statedClassicalModel (by decide)
-      (statedClassicalModel_of_modelsLieModel (by decide) h))
+    (GH74.Filter.lieModel_of_classical (by decide)
+      (LocalAnalysis.RankFourTheoremC.statedClassicalModel_of_lieModel_of_ne_zero (by decide) h))
 
 theorem lieModel_PSp_two_three_of_lieModel_PSU_four_two (X : Type) [Group X]
     (h : Models.LieModel X .PSU 4 2 1) : Models.LieModel X .PSp 2 3 1 :=
-  modelsLieModel_of_statedClassicalModel
+  Quasithin.B69K.OddCovers.lieModel_of_stated
     (GH74.Exceptional.statedClassicalModel_PSp_two_three_of_PSU_four_two
-      (statedClassicalModel_of_modelsLieModel (by decide) h))
+      (LocalAnalysis.RankFourTheoremC.statedClassicalModel_of_lieModel_of_ne_zero (by decide) h))
 
 theorem lieModel_PSU_three_three_of_nonempty_mulEquiv (X : Type) [Group X]
     (h : Nonempty (X ≃* StatedProj (StatedSU 3 3 (GaloisField 3 2)))) :
     Models.LieModel X .PSU 3 3 1 :=
-  modelsLieModel_of_statedClassicalModel ⟨⟨Nat.prime_three, le_rfl, le_rfl, by decide⟩,
+  Quasithin.B69K.OddCovers.lieModel_of_stated ⟨⟨Nat.prime_three, le_rfl, le_rfl, by decide⟩,
     GaloisField 3 2, inferInstance, inferInstance, GaloisField.card 3 2 two_ne_zero, h⟩
 
 @[expose] def symplecticIndex : Fin 2 ⊕ Fin 2 ≃ Fin 4 where
@@ -147,3 +130,18 @@ theorem even_exceptions_odd_type (X : Type) [Group X]
   · exact Or.inr (Or.inr (Or.inr h))
 
 end CFSG.ComponentClassification.StandardRecognition
+
+end
+
+namespace CFSG.LocalAnalysis.GLTheoremA
+
+public theorem odd_pgl_factor {π : Bool} {f : ℕ} (hf : 1 ≤ f) :
+    Odd (((2 ^ f) ^ 2 - 1) * cond π ((2 ^ f) ^ 3 - 1) ((2 ^ f) ^ 3 + 1)) := by
+  refine Odd.mul (odd_pow_sub_one_two_pow (j := 2) hf (by norm_num)) ?_
+  cases π
+  · have hE : Even ((2 ^ f) ^ 3) :=
+      Nat.even_pow.2 ⟨Nat.even_pow.2 ⟨even_two, by omega⟩, by norm_num⟩
+    exact hE.add_one
+  · exact odd_pow_sub_one_two_pow (j := 3) hf (by norm_num)
+
+end CFSG.LocalAnalysis.GLTheoremA

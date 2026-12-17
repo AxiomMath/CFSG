@@ -6,6 +6,10 @@ public import CFSG.GH74.GLS.Bg.Pu5.BalStatements
 public import CFSG.GH74.GLS.Balance.Lift
 public import CFSG.GH74.GLS.Balance.Reduce
 public import CFSG.GH74.GLS.Balance.SL23Ext
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.GroupTheory.IsSubnormal
+import CFSG.Shared.FeitThompson.OddOrderTheorem_9
 
 public section
 
@@ -30,31 +34,12 @@ theorem exists_isSylowOf_zinv {K : Subgroup G} {z : G} (hzK : z ∈ normalizer (
   have hKK : K ≤ K ⊔ zpowers z := le_sup_left
   have hKN : K ⊔ zpowers z ≤ normalizer (K : Set G) :=
     sup_le Subgroup.le_normalizer (zpowers_le.2 hzK)
-  obtain ⟨P', hP', hzP'⟩ := exists_isSylowOf_ge' (K := K ⊔ zpowers z) (X := zpowers z) le_sup_right
-    (isPGroup_zpowers_of_pow_eq_one hz2)
+  obtain ⟨P', hP', hzP'⟩ := Stage2.Local.P27.exists_isSylowOf_ge_of_le' (N := K ⊔ zpowers z) (T := zpowers z) le_sup_right
+    (CGT.PushingUpLit.LIT.Foote.L54.isPGroup_zpowers hz2)
   have hzP : z ∈ P' := hzP' (mem_zpowers z)
   refine ⟨P' ⊓ K, hP'.inf_of_le_normalizer hKK hKN, fun p hp => ⟨?_, ?_⟩⟩
   · exact P'.mul_mem (P'.mul_mem hzP hp.1) (P'.inv_mem hzP)
   · exact (mem_normalizer_iff.mp hzK p).mp hp.2
-
-theorem exists_conj_forall_mem {K P X : Subgroup G} (hP : IsSylowOf 2 P K) (hXK : X ≤ K)
-    (hX : IsPGroup 2 ↥X) : ∃ g ∈ K, ∀ x ∈ X, g⁻¹ * x * g ∈ P := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  obtain ⟨Q, rfl⟩ := hP
-  obtain ⟨S, hS⟩ := (hX.comap_subtype (K := K)).exists_le_sylow
-  obtain ⟨n, hn⟩ := MulAction.exists_smul_eq K Q S
-  refine ⟨(n : G), n.2, fun x hx => ?_⟩
-  have hxS : (⟨x, hXK hx⟩ : K) ∈ (S : Subgroup K) := hS hx
-  rw [← hn, Sylow.coe_subgroup_smul, Subgroup.mem_pointwise_smul_iff_inv_smul_mem, MulAut.smul_def,
-    MulAut.conj_inv_apply] at hxS
-  exact ⟨_, hxS, rfl⟩
-
-omit [Finite G] in
-theorem comm_mem_of_normalizer {L : Subgroup G} {p z : G} (hp : p ∈ L)
-    (hz : z ∈ normalizer (L : Set G)) : ⁅p, z⁆ ∈ L := by
-  have e : ⁅p, z⁆ = p * (z * p⁻¹ * z⁻¹) := by rw [commutatorElement_def]; group
-  rw [e]
-  exact mul_mem hp ((mem_normalizer_iff.mp hz p⁻¹).mp (inv_mem hp))
 
 @[expose] def commSub (N : Subgroup G) (z : G) : Subgroup G where
   carrier := {g | g ∈ normalizer (N : Set G) ∧ ⁅g, z⁆ ∈ N}
@@ -206,10 +191,10 @@ theorem exists_nonsolv_lift {a b : G} (hb : orderOf b = 2) {K : Subgroup G}
   have hXW : X ≤ W := le_inf ((inf_le_left : X ≤ K).trans hKC.1) inf_le_right
   refine TwoThin.isPCompIn_two_iff.mpr ⟨hΛX.trans hXW, ?_⟩
   have hKsub : (K.subgroupOf (centralizer ({a} : Set G))).IsSubnormal :=
-    Components.mathlib_subnormal_of_chain (TwoThin.isPCompIn_two_iff.mp hKC).2.1
+    Open.IsSubnormal.mathlib (TwoThin.isPCompIn_two_iff.mp hKC).2.1
       Subgroup.IsSubnormal.top
   have hsubW : (X.subgroupOf W).IsSubnormal := by
-    have h1 := TwoThin.isSubnormal_inf_subgroupOf hKsub (inf_le_left : W ≤ centralizer ({a} : Set G))
+    have h1 := isSubnormal_inf_subgroupOf hKsub (inf_le_left : W ≤ centralizer ({a} : Set G))
     have h2 : X.subgroupOf W = K.subgroupOf W := by
       ext c
       simp only [Subgroup.mem_subgroupOf, Subgroup.mem_inf, hX]
@@ -256,10 +241,10 @@ theorem sylow_noncomm_of_pcomp {X Λ L P₀ : Subgroup G} (hΛ : IsPCompIn 2 X �
     { (inferInstance : Group ↥(T : Subgroup ↥Λ)) with mul_comm := hcommT }
   have hcyc : IsCyclic ↥(T : Subgroup ↥Λ) :=
     CFSG.DisconnectedInvolutionGraph.Helpers.rank_one_abelian_two_group_cyclic _ T.isPGroup hrank
-  have hsolv : Group.IsSolvable ↥Λ := isSolvable_of_isCyclic_sylow_two T hcyc
+  have hsolv : Group.IsSolvable ↥Λ := Asc75T4.RankOne.isSolvable_of_isCyclic_sylow T hcyc
   have hq := TwoThin.isQuasisimple_hat hΛ
   have : Group.IsSolvable (↥Λ ⧸ pPrimeCore 2 ↥Λ) := inferInstance
-  exact CFSG.LocalAnalysis.ComponentInitial.not_isSolvable_of_isQuasisimple hq this
+  exact RankThree.PartTwo.Sec11.fieldCent_not_isSolvable hq this
 
 
 theorem exists_solv_data {G : Type} [Group G] [Finite G] {x y : G}
@@ -316,7 +301,7 @@ theorem exists_solv_data {G : Type} [Group G] [Finite G] {x y : G}
   have hrjodd : Odd (Nat.card (r.comp j).ker) := Balance.odd_card_ker_comp j r hjsurj hjker hrodd
   have hqker : Odd (Nat.card q.ker) := by
     rw [hq, QuotientGroup.ker_mk']
-    exact TwoThin.odd_card_pPrimeCore _
+    exact EvenSporadicStandard.M24Std.KForm.Mod.odd_natCard_pPrimeCore _
   have hψodd : Odd (Nat.card ψ.ker) :=
     Balance.odd_card_ker_comp (r.comp j) q (hrsurj.comp hjsurj) hrjodd hqker
   have hψker : ∀ u : ↥U, ψ u = 1 → ((u : ↥C') : ↥C') ∈ pPrimeCore 2 ↥C' := by
@@ -395,7 +380,7 @@ theorem exists_solv_data {G : Type} [Group G] [Finite G] {x y : G}
       have h1 : ((a.1 : ↥Vt) : ↥C') = ((b.1 : ↥Vt) : ↥C') :=
         congrArg (fun w : ↥(pPrimeCore 2 ↥C') => (w : ↥C')) h
       exact Subtype.ext (Subtype.ext h1)
-    exact (TwoThin.odd_card_pPrimeCore ↥C').of_dvd_nat (Subgroup.card_dvd_of_injective incl hinj)
+    exact (EvenSporadicStandard.M24Std.KForm.Mod.odd_natCard_pPrimeCore ↥C').of_dvd_nat (Subgroup.card_dvd_of_injective incl hinj)
   let E : Balance.SL23.Ext ↥Vt := ⟨χ, hχsurj, hχkerodd⟩
   obtain ⟨T⟩ : Nonempty (Sylow 2 ↥Vt) := inferInstance
   obtain ⟨a, ha, b, hb, hab⟩ := E.nonab T.isPGroup (E.card_sylow T)
@@ -422,10 +407,10 @@ theorem l295b_of (hP0 : P0S) (hBL0 : BL0S) (hBL0s : BL0sS) (hL294a : L294a) (h2A
     (h44 : II4_44) : L295bS := by
   intro G _ _ z t S K U hcfg hN L hL u hu hu2 hF
   have hG : IsKProperSimple G := hcfg.cfg.simple
-  have hLC : IsPCompIn 2 (centralizer ({t} : Set G)) L := rr_pcomp hL
+  have hLC : IsPCompIn 2 (centralizer ({t} : Set G)) L := IVK.Lifted.rigid_isPCompIn hL
   have ht2 : orderOf t = 2 := rr_ord hL
   have hz2 : orderOf z = 2 := hcfg.cfg.hz
-  have hzz : z * z = 1 := mul_self_eq_one_of_orderOf_eq_two hz2
+  have hzz : z * z = 1 := mul_self_of_orderOf_eq_two hz2
   have hzU : z ∈ U := hcfg.hzU
   have hzN : z ∈ normalizer (L : Set G) := hN L hL hzU
   obtain ⟨huN, hFa⟩ := hF

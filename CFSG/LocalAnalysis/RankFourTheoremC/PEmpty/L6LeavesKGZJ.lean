@@ -5,6 +5,8 @@ public import CFSG.LocalAnalysis.RankFourTheoremC.RelativePair.ZJ
 import CFSG.LocalAnalysis.RankThreeTheoremC.RelPair2Z_PComp
 import CFSG.LocalAnalysis.RankThreeTheoremC.RelPair2Z_ApplyAux1
 import CFSG.LocalAnalysis.GLTheoremB.MovingAround.Proofs.Lemma1315b
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -13,18 +15,11 @@ namespace CFSG.LocalAnalysis.RankFourTheoremC.PEmpty.KGC
 open CFSG.Open CFSG.GH74.Uniqueness.SU Subgroup
 open CFSG.AGLEmbeddingD2.McLaughlin.WeakBlockModuleData (pElementSubgroup pElementSubgroup_le)
 open CFSG.Yardstones.Md0ec50421ce4 (IsChevSimple)
-open CFSG.LocalAnalysis.RankThreeTheoremC
-  (zja_isQuasisimple_of_simple zja_pElementSubgroup_subgroupOf zja_characteristic_map
-    isPComponent_of_normal)
+open CFSG.LocalAnalysis.RankThreeTheoremC (zja_isQuasisimple_of_simple
+  zja_pElementSubgroup_subgroupOf isPComponent_of_normal)
 open CFSG.LocalAnalysis.RankFourTheoremC (zj_applyGe KFactZJFactorizationGe)
 
 variable {G : Type} [Group G] [Finite G] {p : ℕ} {H D S B L M : Subgroup G} {z : G}
-
-theorem isChevSimple_of_equiv {K K' : Type} [Group K] [Group K'] (e : K ≃* K')
-    (h : IsChevSimple 2 K) : IsChevSimple 2 K' := by
-  rcases h with ⟨i, hi, ⟨e'⟩⟩ | ⟨i, hi, ⟨e'⟩⟩
-  · exact Or.inl ⟨i, hi, ⟨e.symm.trans e'⟩⟩
-  · exact Or.inr ⟨i, hi, ⟨e.symm.trans e'⟩⟩
 
 namespace KGData
 
@@ -202,7 +197,7 @@ theorem chev_or_alt (hzj : KFactZJFactorizationGe) :
     exact d3.charTwo ⟨hXH x.2, hxC⟩
   have hrkp : ∀ E : Subgroup ↥X, IsElemAbelian p E → Nat.card E ≤ p ^ 2 := by
     intro E hE
-    obtain ⟨k, hk⟩ := SU1.IsElemAbelian.exists_card hp hE
+    obtain ⟨k, hk⟩ := RankThreeTheoremC.KFactProofs.Campbell.sqtkRank_card_pow hp hE
     have hle : E.map X.subtype ≤ H := by
       rintro _ ⟨e, he, rfl⟩
       exact hXH e.2
@@ -298,7 +293,7 @@ theorem chev_or_alt (hzj : KFactZJFactorizationGe) :
       hZ1 ((Subgroup.map_eq_bot_iff_of_injective Z X.subtype_injective).mp h)
     have hZ'c : (Z'.subgroupOf S).Characteristic := by
       let eV : ↥(S.subgroupOf X) ≃* ↥S := Subgroup.subgroupOfEquivOfLe hSX
-      have hchar := zja_characteristic_map eV hZc
+      have hchar := characteristic_map_equiv eV hZc
       have heq : (Z.subgroupOf (S.subgroupOf X)).map eV.toMonoidHom = Z'.subgroupOf S := by
         ext x
         constructor
@@ -320,7 +315,7 @@ theorem chev_or_alt (hzj : KFactZJFactorizationGe) :
       have hjX : (j : G) ∈ X := hJX hj
       have hj' : (⟨j, hjX⟩ : ↥X) ∈ (pElementSubgroup p L).subgroupOf X := hj
       obtain ⟨a, ha, n, hn, han⟩ := Subgroup.mem_sup_of_normal_right.mp (hcov hj')
-      have haM : (a : G) ∈ M := hNZ' (mem_normalizer_map_subtype ha)
+      have haM : (a : G) ∈ M := hNZ' (Quasithin.H13.Ch4.E443.coe_mem_normalizer_map ha)
       have hnD : (n : G) ∈ D := by
         rw [hpP] at hn
         exact hn
@@ -335,7 +330,7 @@ theorem chev_or_alt (hzj : KFactZJFactorizationGe) :
   have key := zj_applyGe hp hp2 hzj hsec hcharTwo hrkp hsylow hJXn hJc hLs hLnab hLn hLc rfl hJp
     hV hcore hJ0 hnc
   rcases key with h | ⟨n, ⟨e'⟩⟩
-  · exact Or.inl (isChevSimple_of_equiv e
+  · exact Or.inl (GLTheoremA.T263.t263_isChevSimple_congr e
       (CFSG.LocalAnalysis.GLTheoremB.MovingAround.Lemma1315b.isChevSimple_two_of_isChevTwo h))
   · exact Or.inr ⟨n, ⟨e.symm.trans e'⟩⟩
 

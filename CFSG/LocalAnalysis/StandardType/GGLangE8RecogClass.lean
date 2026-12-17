@@ -36,7 +36,7 @@ theorem recoga_class_exists
   have hR : recogaR B b i ≤ B.setup.Γ := (Subgroup.commutator_le_self _).trans inf_le_right
   obtain ⟨e⟩ := ggPsiImage_mulEquiv B hR
   rw [← hEq] at e
-  exact ggHasLabel_of_mulEquiv
+  exact ggTP_hasLabel_of_mulEquiv
     (QuotientGroup.congr _ _ e (Subgroup.map_center_eq e)) hJ
 
 end Recognition

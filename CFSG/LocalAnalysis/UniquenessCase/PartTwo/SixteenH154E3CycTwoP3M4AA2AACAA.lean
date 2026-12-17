@@ -64,8 +64,8 @@ theorem s16h_e3_CycTwoP3M4AA2AACAA_normal_sylow_selfCentralizing
     rwa [wTil, lBar] at hb
   have hcard : Nat.card ↥(commSub (⊤ : Subgroup (Vtil V₀ V hV)) (lBar V₀ V hV L)) = 2 ^ 4 := by
     change Nat.card ↥(wTil V₀ V hV L) = 2 ^ 4
-    rw [card_eq_two_pow (s15_Infra_vtil_sq_eq_one V₀ V hV) (wTil V₀ V hV L), hm]
-  obtain ⟨ψ, F⟩ := s16h_e3_CycTwoFrameA_frame (s15_Infra_vtil_sq_eq_one V₀ V hV)
+    rw [card_eq_two_pow (s15_LP_vtil_sq_eq_one V₀ V hV) (wTil V₀ V hV L), hm]
+  obtain ⟨ψ, F⟩ := s16h_e3_CycTwoFrameA_frame (s15_LP_vtil_sq_eq_one V₀ V hV)
     (A := Mbar D.M V₀ V hV) (Lb := lBar V₀ V hV L)
     (z := (g : MulAut (Vtil V₀ V hV))) (t := t)
     hZM hZord hLz hconc

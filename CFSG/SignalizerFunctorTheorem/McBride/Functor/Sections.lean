@@ -2,6 +2,7 @@ module
 
 public import CFSG.SignalizerFunctorTheorem.Inheritance.Sections
 public import CFSG.SignalizerFunctorTheorem.Inheritance.HypB
+import CFSG.Mathlib.GroupTheory.QuotientGroup.Defs
 
 public section
 
@@ -25,11 +26,6 @@ theorem isSectionOf_of_isSectionOf_map {G : Type*} {K : Type*} [Group G] [Group 
     (X : Subgroup G) {S : Type*} [Group S] (hS : IsSectionOf S ↥(X.map f)) :
     IsSectionOf S ↥X :=
   hS.trans (IsSectionOf.of_surjective (f.subgroupMap X) (f.subgroupMap_surjective X))
-
-theorem ker_subgroupMap_mk' {G : Type*} [Group G] (N X : Subgroup G) [N.Normal] :
-    ((QuotientGroup.mk' N).subgroupMap X).ker = N.subgroupOf X := by
-  ext k
-  simp [MonoidHom.mem_ker, Subtype.ext_iff, QuotientGroup.eq_one_iff, Subgroup.mem_subgroupOf]
 
 theorem card_map_mk'_mul_card {G : Type*} [Group G] {N X : Subgroup G} [N.Normal] (hN : N ≤ X) :
     Nat.card (X.map (QuotientGroup.mk' N)) * Nat.card N = Nat.card X := by

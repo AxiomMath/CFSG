@@ -27,8 +27,6 @@ namespace CFSG.KD.RouteP.PresLK
 
 open CFSG.KC.Loop CFSG.KC.RouteP CFSG.KD.RouteP
 
-theorem strictN_eq (y : Nat) (k : Nat → Nat) : strictN y k = k y := by cases y <;> rfl
-
 theorem walkK_append (NW : Nat → Nat → Nat) (KA KB : Nat → Nat) (a b : List Int) (c : Nat) :
     walkK NW KA KB (a ++ b) c = walkK NW KA KB b (walkK NW KA KB a c) := by
   induction a generalizing c with
@@ -36,7 +34,7 @@ theorem walkK_append (NW : Nat → Nat → Nat) (KA KB : Nat → Nat) (a b : Lis
   | cons z a ih =>
     change strictN (stepK NW KA KB z c) (walkK NW KA KB (a ++ b)) =
       walkK NW KA KB b (strictN (stepK NW KA KB z c) (walkK NW KA KB a))
-    rw [strictN_eq, strictN_eq, ih]
+    rw [KS.Ord.strictN_eqO, KS.Ord.strictN_eqO, ih]
 
 theorem wordKOK_two {w a b : List Int} {c₁ j : Nat} (hw : w = a ++ b)
     (ha : Nat.beq (walkK NWP KAP KBP a (nat_lit 0)) c₁ = true)

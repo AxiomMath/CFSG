@@ -117,7 +117,7 @@ theorem ggQ2_tn6_automizer_le (hK : GGReflClassOmegaInput) {G : Type} [Group G] 
   have hs𝓜 : ∀ i : Fin 5, s i ∈ 𝓜V := fun i => Subgroup.mem_map_of_mem _
     (hX (by rw [M.automizer_L]; exact Subgroup.subset_closure ⟨e i, rfl⟩))
   have hxfix : ∀ i : Fin 5, α i M.xV = 0 := fun i => GGQ2LDatum.root_xV M (e i)
-  have hTF : TransvectionFree A := ggQ2P3P_transvectionFree M.model hNT
+  have hTF : TransvectionFree A := ggWAutP_transvectionFree M.model hNT
   have hlin : ∀ ψ : MulAut ↥Bs, ggLin (p := 3) M.model ψ M.xV =
       M.model (Additive.ofMul (ψ ⟨u, M.hx⟩)) := fun ψ =>
     ggLin_apply_ofMul (p := 3) M.model ψ _

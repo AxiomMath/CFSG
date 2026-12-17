@@ -8,14 +8,12 @@ public import CFSG.Quasithin.Recognition.UniquenessSystemDefs
 public import CFSG.Quasithin.Recognition.UniquenessSystemTriangulation
 public import CFSG.CGT.Timmesfeld75.L2Pair
 public import CFSG.CGT.Timmesfeld75.ListWCBasic
-public import CFSG.ClassicalGroups
 public import CFSG.GH74.GLS.Classes
 public import CFSG.GH74.Statements
 public import CFSG.LieType.Chevalley.RootCommutator
 public import CFSG.LieType.Simplicity.Classical
 public import CFSG.LocalAnalysis.QuasithinUnique.Ch1.Lemma115Reduce
 public import CFSG.Quasithin.Background.A3StructureFacts
-public import CFSG.Quasithin.Background.F3
 public import CFSG.Quasithin.Background.F9FiveStruct
 public import CFSG.Quasithin.Background.F9G2
 public import CFSG.Quasithin.Background.F9Geometry
@@ -25,6 +23,9 @@ public import CFSG.Quasithin.EmptyFaithful.S142Statements
 public import CFSG.Quasithin.H13.A5S1326
 public import CFSG.Quasithin.H13.A5Top
 public import CFSG.Quasithin.H13.StatementsL3
+public import CFSG.ClassicalGroups.SpecialLinear.InvolutionTransvectionClass
+public import CFSG.ClassicalGroups.SpecialLinear.TransvectionConjugacy
+public import CFSG.ClassicalGroups.Symplectic.Perfect
 
 public section
 
@@ -290,5 +291,150 @@ theorem qV_x1_sub_x2 : qV (x1 - x2) = -1 := by
     (⁅Q2Dot, Subgroup.zpowers fDot⁆ = Subgroup.zpowers tDot ∧ tDot ≠ 1)
 
 end
+
+end CFSG.Quasithin.SimsF5
+
+end
+
+namespace CFSG.Quasithin.SimsF5
+
+public theorem eJd_of_not_mem {J : Finset (Fin 6)} {i : Fin 6} (h : i ∉ J) : eJd J i = 1 := by
+  unfold eJd; rw [ite_eq_right h]
+
+end CFSG.Quasithin.SimsF5
+
+namespace CFSG.Quasithin.SimsF5
+
+public theorem mono_eJ_empty : eJ ∅ = 1 := by
+  apply Units.ext
+  show Matrix.diagonal (eJd ∅) = 1
+  rw [← Matrix.diagonal_one]
+  congr 1
+
+end CFSG.Quasithin.SimsF5
+
+namespace CFSG.Quasithin.SimsF5
+
+public theorem eJ_mul_self (J : Finset (Fin 6)) : eJ J * eJ J = 1 :=
+  Units.ext (eJ_mat_sq J)
+
+end CFSG.Quasithin.SimsF5
+
+namespace CFSG.Quasithin.SimsF5
+open Matrix
+open scoped Pointwise
+
+public theorem mono_mat_ext {A B : Matrix (Fin 6) (Fin 6) (ZMod 3)}
+    (h : ∀ i, A *ᵥ xvec i = B *ᵥ xvec i) : A = B :=
+  Matrix.ext_of_mulVec_single h
+
+end CFSG.Quasithin.SimsF5
+
+namespace CFSG.Quasithin.SimsF5
+
+public theorem qV_smul (c : ZMod 3) (v : V6) : qV (c • v) = c ^ 2 * qV v := by
+  simp only [qV, Pi.smul_apply, smul_eq_mul]
+  ring
+
+end CFSG.Quasithin.SimsF5
+
+namespace CFSG.Quasithin.SimsF5
+open Matrix
+open scoped Pointwise
+
+public theorem mono_smul_xvec (g : GL6) (v : V6) :
+    g • v = (g : Matrix (Fin 6) (Fin 6) (ZMod 3)) *ᵥ v := rfl
+
+end CFSG.Quasithin.SimsF5
+
+namespace CFSG.Quasithin.SimsF5
+
+public theorem xvec_apply (i j : Fin 6) : xvec i j = if j = i then 1 else 0 := by
+  simp [xvec, Pi.single_apply]
+
+end CFSG.Quasithin.SimsF5
+
+namespace CFSG.Quasithin.SimsF5
+open Matrix
+
+public theorem eJ_mulVec (J : Finset (Fin 6)) (v : V6) :
+    ((eJ J : GL6) : Matrix (Fin 6) (Fin 6) (ZMod 3)) *ᵥ v = fun i => eJd J i * v i := by
+  funext i
+  exact Matrix.mulVec_diagonal _ _ i
+
+end CFSG.Quasithin.SimsF5
+
+namespace CFSG.Quasithin.SimsF5
+
+public theorem bil_coord (u v : V6) : bil u v =
+    2 * (u 0 * v 0 + u 1 * v 1 + u 2 * v 2 + u 3 * v 3 + u 4 * v 4) - 2 * (u 5 * v 5) := by
+  simp only [bil, qV, Pi.add_apply]
+  ring
+
+end CFSG.Quasithin.SimsF5
+
+namespace CFSG.Quasithin.SimsF5
+open Matrix
+
+public theorem _root_.CFSG.Quasithin.SimsF5.qV_mulVec_of_mem_OVq {g : GL6} (hg : g ∈ OVq) (v : V6) :
+    qV ((g : Matrix (Fin 6) (Fin 6) (ZMod 3)) *ᵥ v) = qV v :=
+  qV_smul_of_mem_isometryCore hg v
+
+end CFSG.Quasithin.SimsF5
+
+namespace CFSG.Quasithin.SimsF5
+
+public theorem mem_V4plus_iff (w : V6) : w ∈ V4plus ↔ w 4 = 0 ∧ w 5 = 0 := by
+  constructor
+  · intro hw
+    unfold V4plus spn at hw
+    induction hw using Submodule.span_induction with
+    | mem x hx =>
+      rcases hx with rfl | rfl | rfl | rfl
+      · decide
+      · decide
+      · decide
+      · decide
+    | zero => decide
+    | add x y _ _ hx hy =>
+      refine ⟨?_, ?_⟩
+      · rw [Pi.add_apply, hx.1, hy.1]; exact add_zero _
+      · rw [Pi.add_apply, hx.2, hy.2]; exact add_zero _
+    | smul c x _ hx =>
+      refine ⟨?_, ?_⟩
+      · rw [Pi.smul_apply, hx.1]; exact mul_zero _
+      · rw [Pi.smul_apply, hx.2]; exact mul_zero _
+  · rintro ⟨h4, h5⟩
+    have key : ∀ w : V6, w 4 = 0 → w 5 = 0 →
+        w = w 0 • x1 + w 1 • x2 + w 2 • x3 + w 3 • x4 := by decide +kernel
+    rw [key w h4 h5]
+    unfold V4plus spn
+    exact Submodule.add_mem _ (Submodule.add_mem _ (Submodule.add_mem _
+      (Submodule.smul_mem _ _ (Submodule.subset_span (by simp)))
+      (Submodule.smul_mem _ _ (Submodule.subset_span (by simp))))
+      (Submodule.smul_mem _ _ (Submodule.subset_span (by simp))))
+      (Submodule.smul_mem _ _ (Submodule.subset_span (by simp)))
+
+end CFSG.Quasithin.SimsF5
+
+namespace CFSG.Quasithin.SimsF5
+open Matrix
+
+public theorem _root_.CFSG.Quasithin.SimsF5.bil_mulVec_of_mem_OVq {g : GL6} (hg : g ∈ OVq) (u v : V6) :
+    bil ((g : Matrix (Fin 6) (Fin 6) (ZMod 3)) *ᵥ u) ((g : Matrix (Fin 6) (Fin 6) (ZMod 3)) *ᵥ v) =
+      bil u v := by
+  unfold bil
+  rw [← Matrix.mulVec_add, qV_mulVec_of_mem_OVq hg, qV_mulVec_of_mem_OVq hg, qV_mulVec_of_mem_OVq hg]
+
+end CFSG.Quasithin.SimsF5
+
+namespace CFSG.Quasithin.SimsF5
+open Matrix
+open scoped Pointwise
+
+public theorem mulVec_xvec (M : Matrix (Fin 6) (Fin 6) (ZMod 3)) (i j : Fin 6) :
+    (M *ᵥ xvec j) i = M i j := by
+  rw [xvec, Matrix.mulVec_single_one]
+  rfl
 
 end CFSG.Quasithin.SimsF5

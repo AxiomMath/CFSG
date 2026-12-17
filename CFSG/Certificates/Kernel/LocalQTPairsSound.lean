@@ -5,6 +5,9 @@ public import CFSG.Sporadic.Schreier.M12Data
 import CFSG.Certificates.Kernel.LocalQTChainWSound
 public import CFSG.Adapters.ProjectiveSpecialLinear
 public import Certificates.Data.Kernel.LocalQT.LatM
+import CFSG.Init.Core
+import CFSG.Init.Data.Nat.Basic
+import CFSG.Shared.Mathlib.Data.Nat.Notation_2
 
 public section
 
@@ -14,16 +17,13 @@ open Equiv CFSG.QuasithinUnique.Vol2Native.L239 CFSG.QuasithinUnique.Vol2Native.
   CFSG.KC.LQT.W CFSG.KC.LQT.L CFSG.Sporadic.Schreier CFSG.Sporadic.Mathieu CFSG.KC.Ord
   CFSG.KC.LQT.S
 
-private theorem andB_eq_and (a b : Bool) : CFSG.KC.Ord.andB a b = (a && b) := by
-  cases a <;> rfl
-
 private theorem allL_map_eq {α : Type*} (L : List α) (g : α → ℕ) (f : ℕ → Bool) :
     CFSG.KC.LQT.P.allL (L.map g) f = L.all fun x => f (g x) := by
   induction L with
   | nil => rfl
   | cons x L ih =>
     change CFSG.KC.Ord.andB (f (g x)) (CFSG.KC.LQT.P.allL (L.map g) f) = _
-    rw [ih, andB_eq_and, List.all_cons]
+    rw [ih, Misc.E6Std.andB_eq', List.all_cons]
 
 private theorem conj_cX (x a : X12) : P.conj 12 (cX x) (cX a) = cX (x * a * x⁻¹) := by
   rw [P.conj, cX_inv, cX_mul, cX_mul]
@@ -39,14 +39,11 @@ private theorem decide_enc (A : List X12) (y : X12) :
     decide (enc y ∈ A.map enc) = decide (y ∈ A) := by
   simp only [mem_map_inj (fun _ _ => enc_inj) A y]
 
-private theorem letN_eq' (y : ℕ) (k : ℕ → ℕ) : CFSG.KC.LQT.Syl.letN y k = k y := by
-  cases y <;> rfl
-
 private theorem sqK_succ' (n x a : ℕ) :
     CFSG.KC.LQT.Syl.sqK n x (a + 1) = CFSG.KC.LQT.Syl.sqK n (P.mul n x x) a := by
   have e : CFSG.KC.LQT.Syl.sqK n x (a + 1) =
       CFSG.KC.LQT.Syl.letN (P.mul n x x) (fun y => CFSG.KC.LQT.Syl.sqK n y a) := rfl
-  rw [e, letN_eq']
+  rw [e, CM.letN_eq']
 
 private theorem sqK_cX (a : ℕ) : ∀ x : X12, CFSG.KC.LQT.Syl.sqK 12 (cX x) a = cX (x ^ (2 ^ a)) := by
   induction a with
@@ -60,8 +57,8 @@ private theorem sqK_cX (a : ℕ) : ∀ x : X12, CFSG.KC.LQT.Syl.sqK 12 (cX x) a 
 
 private theorem nrmK_cX (A pre : List X12) (x : X12) :
     nrmK 12 (A.map cX) (pre.map cX) (cX x) = nrmTest A (A.map enc) pre x := by
-  rw [nrmK, nrmTest, allL_map_eq, allL_map_eq, andB_eq_and]
-  simp only [conj_cX, conjI_cX, memL_cX, decide_enc, andB_eq_and]
+  rw [nrmK, nrmTest, allL_map_eq, allL_map_eq, Misc.E6Std.andB_eq']
+  simp only [conj_cX, conjI_cX, memL_cX, decide_enc, Misc.E6Std.andB_eq']
 
 private theorem evalCodes_mem (S : List (Perm (Fin 12))) :
     ∀ w : List ℤ, evalCodes S w ∈ Subgroup.closure {g | g ∈ S}
@@ -110,9 +107,9 @@ theorem sub_sound (L : List X12) {LC : List ℕ} (e : ℕ) (hL : L.map cX = LC)
       (∀ x ∈ L, x ^ (2 ^ e) = 1) := by
   subst hL
   unfold subFacts at h
-  simp only [allBs_cons, allBs_nil, P.andB_iff] at h
+  simp only [CFSG.KC.LQT.A6.allBs_cons', allBs_nil, P.andB_iff] at h
   obtain ⟨-, hlen, hd, h1, hcl, hsq, -⟩ := h
-  rw [P.beq_iff, lenL_eq, List.length_map] at hlen
+  rw [beq_eq_true, Misc.M12Hyp.lenL_eq, List.length_map] at hlen
   rw [cX_one, memL_cX, decide_eq_true_iff] at h1
   rw [allL_map_eq, List.all_eq_true] at hcl hsq
   refine ⟨hlen, List.Nodup.of_map cX (T2.nodup_of_distinctS hd), h1, fun x hx y hy => ?_,
@@ -122,7 +119,7 @@ theorem sub_sound (L : List X12) {LC : List ℕ} (e : ℕ) (hL : L.map cX = LC)
     have := this y hy
     rwa [cX_mul, memL_cX, decide_eq_true_iff] at this
   · have := hsq x hx
-    rw [P.beq_iff, sqK_cX, cX_one] at this
+    rw [beq_eq_true, sqK_cX, cX_one] at this
     exact cX_inj this
 
 theorem nrm_sound (A pre K : List X12) {AC preC KC : List ℕ} (hA : A.map cX = AC)
@@ -139,7 +136,7 @@ theorem lenNodup_sound (K : List X12) {KC : List ℕ} (m : ℕ) (hK : K.map cX =
     (h : CFSG.KC.Ord.andB (Nat.beq (lenL KC) m) (CFSG.KC.LQT.T2.distinctS KC) = true) :
     K.length = m ∧ K.Nodup := by
   subst hK
-  rw [P.andB_iff, P.beq_iff, lenL_eq, List.length_map] at h
+  rw [P.andB_iff, beq_eq_true, Misc.M12Hyp.lenL_eq, List.length_map] at h
   exact ⟨h.1, List.Nodup.of_map cX (T2.nodup_of_distinctS h.2)⟩
 
 theorem compl_sound {cA cB : ℕ} (hA : cX m12a = cA) (hB : cX m12b = cB) (C : List Lvl)
@@ -201,11 +198,11 @@ theorem norm_sound (K Q : List X12) {KC QC : List ℕ} (e r : ℕ) (hK : K.map c
       K.length / Q.length = r := by
   have hsub := sub_sound Q e hQ (by
     unfold normFacts at h
-    simp only [allBs_cons, P.andB_iff] at h
+    simp only [CFSG.KC.LQT.A6.allBs_cons', P.andB_iff] at h
     exact h.1)
   subst hK hQ
   unfold normFacts at h
-  simp only [allBs_cons, allBs_nil, P.andB_iff] at h
+  simp only [CFSG.KC.LQT.A6.allBs_cons', allBs_nil, P.andB_iff] at h
   obtain ⟨-, hQK, hnorm, hcent, h3, hidx, -⟩ := h
   obtain ⟨hlen, hnd, h1, hcl, hsq⟩ := hsub
   rw [allL_map_eq, List.all_eq_true] at hQK hnorm hcent h3
@@ -223,7 +220,7 @@ theorem norm_sound (K Q : List X12) {KC QC : List ℕ} (e r : ℕ) (hK : K.map c
     rw [comm_cX, beq_iff_eq]
     exact hyc q hq
   · have := P.impB_iff.1 (h3 b hb)
-    rw [P.andB_iff, P.notB_iff, P.beq_iff, P.beq_iff, cX_pow, cX_one, P.blt_iff,
+    rw [P.andB_iff, P.notB_iff, beq_eq_true, beq_eq_true, cX_pow, cX_one, blt_eq_true,
       T2.lenL_dedupL, List.map_map] at this
     have e : (Q.map ((fun q => P.mul 12 (P.conj 12 q (cX b)) (P.inv 12 (cX b))) ∘ cX)) =
         (Q.map fun q => q * b * q⁻¹ * b⁻¹).map cX := by
@@ -233,14 +230,14 @@ theorem norm_sound (K Q : List X12) {KC QC : List ℕ} (e r : ℕ) (hK : K.map c
     rw [e, List.card_toFinset, List.dedup_map_of_injective (fun _ _ h => cX_inj h),
       List.length_map] at this
     exact this ⟨fun h => hb1 (cX_inj h), by rw [hb3]⟩
-  · rw [P.beq_iff, lenL_eq, lenL_eq, List.length_map, List.length_map] at hidx
+  · rw [beq_eq_true, Misc.M12Hyp.lenL_eq, Misc.M12Hyp.lenL_eq, List.length_map, List.length_map] at hidx
     exact hidx
 
 theorem lens_sound (A B : List X12) {AC BC : List ℕ} (a b : ℕ) (hA : A.map cX = AC)
     (hB : B.map cX = BC) (h : CFSG.KC.Ord.andB (Nat.beq (lenL AC) a) (Nat.beq (lenL BC) b) = true) :
     A.length = a ∧ B.length = b := by
   subst hA hB
-  rw [P.andB_iff, P.beq_iff, P.beq_iff, lenL_eq, lenL_eq, List.length_map, List.length_map] at h
+  rw [P.andB_iff, beq_eq_true, beq_eq_true, Misc.M12Hyp.lenL_eq, Misc.M12Hyp.lenL_eq, List.length_map, List.length_map] at h
   exact h
 
 theorem memAll_sound (gs : List (Perm (Fin 12))) (L : List X12) {GS LC : List ℕ}

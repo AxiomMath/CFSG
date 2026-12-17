@@ -43,8 +43,8 @@ theorem sup_conjugate_eq_of_fixedLayer {a b : G} {Y X B : Subgroup G} (ha : orde
   have hTle : T ≤ centralizer ({a} : Set G) ⊓ Cb :=
     le_inf ((UnbalancedGS.gsFixedLayer_le_inf Y b).trans (inf_le_left.trans hYa))
       ((UnbalancedGS.gsFixedLayer_le_inf Y b).trans inf_le_right)
-  have hTperf : ⁅T, T⁆ = T := UnbalancedCorr.commutator_eq_of_isPComponent hTle hTpc
-  have hTne : T ≠ ⊥ := ne_bot_of_isQuasisimple (isQuasisimple_quotient_of_isPComponent hTle hTpc)
+  have hTperf : ⁅T, T⁆ = T := GH74.GLS.Stage2.Final.Thm6.L2011.perfect_of_pCompIn hTle hTpc
+  have hTne : T ≠ ⊥ := SolMax.ne_bot_of_isQuasisimple_coreQuot (isQuasisimple_quotient_of_isPComponent hTle hTpc)
   have hTL : T ≤ twoLayerIn Cb :=
     hTB.trans (sup_le (le_twoLayerIn_of_isTwoComponentIn hB)
       (le_twoLayerIn_of_isTwoComponentIn hBa))

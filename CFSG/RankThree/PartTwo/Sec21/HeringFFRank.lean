@@ -16,7 +16,7 @@ theorem ff_card_le_of_normalizes {G : Type} [Group G] [Finite G] {V E : Subgroup
   obtain ⟨k, hk⟩ := hEp.exists_card_eq
   have hloc : IsTwoLocal (Subgroup.normalizer (V : Set G)) := ⟨V, hV, hV2, rfl⟩
   have h1 : k ≤ CFSG.Open.pRank 3 (Subgroup.normalizer (V : Set G)) :=
-    le_csSup (CFSG.RankThreeEvenClassification.Helpers.pRank_bddAbove 3 Nat.prime_three _)
+    le_csSup (PreuniquenessRankFour.Helpers.pRank_bddAbove 3 Nat.prime_three _)
       ⟨E, hEV, hE, hk⟩
   have h2 := CFSG.RankThreeEvenClassification.Helpers.pRank_le_evenRank 3 Nat.prime_three
     (by norm_num) _ hloc
@@ -67,7 +67,7 @@ theorem ff_false_of_two_nines {G : Type} [Group G] [Finite G] (hG : evenRank G =
     rw [hφapp]
     exact Subgroup.mul_mem _ (hEV x.2) (Subgroup.centralizer_le_normalizer (V : Set G) (hE'V y.2))
   have h4 : 4 ≤ CFSG.Open.pRank 3 (Subgroup.normalizer (V : Set G)) :=
-    le_csSup (CFSG.RankThreeEvenClassification.Helpers.pRank_bddAbove 3 Nat.prime_three _)
+    le_csSup (PreuniquenessRankFour.Helpers.pRank_bddAbove 3 Nat.prime_three _)
       ⟨φ.range, hRN, hRab, by rw [hcard]; norm_num⟩
   have hloc : IsTwoLocal (Subgroup.normalizer (V : Set G)) := ⟨V, hV, hV2, rfl⟩
   have h5 := CFSG.RankThreeEvenClassification.Helpers.pRank_le_evenRank 3 Nat.prime_three

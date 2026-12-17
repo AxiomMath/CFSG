@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.Vol2.Ch10SecQ6WWc
 public import CFSG.Quasithin.Vol2.Ch10SecQ6L2b
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -126,7 +127,7 @@ theorem fact12WW : Fact12WW := by
     exact hinf
   obtain ⟨A, hAc, hA2, hEA⟩ := card_eq_mul_centralizer ρ hEN hEab
   have hC : Nat.card ↥(E ⊓ Subgroup.centralizer (Λ : Set (MulAut W))) ≤ 2 := by
-    refine card_le_two_of fun c hc c' hc' hc1 hc'1 => ?_
+    refine OddTranspositions.natCard_le_two_of_unique fun c hc c' hc' hc1 hc'1 => ?_
     obtain ⟨hcE, hcC⟩ := Subgroup.mem_inf.mp hc
     obtain ⟨hc'E, hc'C⟩ := Subgroup.mem_inf.mp hc'
     exact eq_of_centralizes_L3 hW h₁ h₂ hsup' hinf'

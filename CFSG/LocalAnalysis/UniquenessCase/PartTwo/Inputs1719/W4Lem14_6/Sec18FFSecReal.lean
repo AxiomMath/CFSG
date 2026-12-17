@@ -195,7 +195,7 @@ theorem ffSec_realizes [Finite W] {Y L : Subgroup (MulAut W)} (hLY : L ≤ Y)
   let r : ↥L ≃* ↥(secMulImg hU hX (L.subgroupOf Y)) :=
     (Subgroup.subgroupOfEquivOfLe hLY).symm.trans (secMulEquiv hLH hU hX hnt)
   have hUmem : ∀ (h : ↥L) (u : ↥(commV L)), (h : MulAut W) (u : W) ∈ commV L :=
-    fun h u => CFSG.Quasithin.RonanF918.apply_mem_commV (Subgroup.le_normalizer h.2) u.2
+    fun h u => LRed4.commV_invariant_of_normalizer (Subgroup.le_normalizer h.2) u.2
   have hZmem : ∀ (h : ↥L) (z : ↥(commV L ⊓ fixV L)),
       (h : MulAut W) (z : W) ∈ commV L ⊓ fixV L :=
     fun h z => ⟨hUmem h ⟨z.1, z.2.1⟩, isInv_fixV L h h.2 (z : W) z.2.2⟩
@@ -203,7 +203,7 @@ theorem ffSec_realizes [Finite W] {Y L : Subgroup (MulAut W)} (hLY : L ≤ Y)
     (D := D) (H := L) (U := commV L) (Z := commV L ⊓ fixV L)
     (K := secMulImg hU hX (L.subgroupOf Y)) inf_le_left ?_ ?_ j hj hjk r ?_ hD
   · intro h hh u hu
-    exact CFSG.Quasithin.RonanF918.apply_mem_commV (Subgroup.le_normalizer hh) hu
+    exact LRed4.commV_invariant_of_normalizer (Subgroup.le_normalizer hh) hu
   · intro h hh z hz
     exact hZmem ⟨h, hh⟩ ⟨z, hz⟩
   · intro h u
@@ -267,9 +267,9 @@ theorem ffSec_isIrrOn [Finite W] {Y L : Subgroup (MulAut W)} (hLY : L ≤ Y)
   classical
   refine ⟨commV_inf_fixV_lt hLY hnt, ?_, ?_, ?_⟩
   · intro x hx u hu
-    exact CFSG.Quasithin.RonanF918.apply_mem_commV (Subgroup.le_normalizer hx) hu
+    exact LRed4.commV_invariant_of_normalizer (Subgroup.le_normalizer hx) hu
   · intro x hx z hz
-    exact ⟨CFSG.Quasithin.RonanF918.apply_mem_commV (Subgroup.le_normalizer hx) hz.1,
+    exact ⟨LRed4.commV_invariant_of_normalizer (Subgroup.le_normalizer hx) hz.1,
       isInv_fixV L x hx (z : W) hz.2⟩
   · intro J hJ hZJ hJU
     have hinv : CFSG.HardMathSupport.Meierfrankenfeld.GeneralFF.IsInvariant (wRep Y)

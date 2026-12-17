@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.EmptyFaithful.Gold14610LiftIndex
 public import CFSG.Quasithin.EmptyFaithful.S14610Hat6
+import CFSG.Shared.Quasithin.Background.A4Defs
 
 public section
 
@@ -50,7 +51,7 @@ theorem not_le_of_decomposition {T M H : Subgroup G} {u : G} {I I₂ K : Subgrou
           rw [hG₁, Subgroup.map_subgroupOf_eq_of_le hI₁I] at h1
           rw [← h1]
           exact Subgroup.mem_map_of_mem _ hx
-        rw [F6.twoResidual_eq_oTwoUpper] at hx1
+        rw [H13.twoResidual_eq_oTwoUpper_bridge] at hx1
         have hx2 : (x : G) ∈ P := hL (S.oTwoUpper_i1Of1469_le I hx1)
         obtain ⟨y, hy, hyx⟩ := hx2
         have : y = x := Subtype.ext hyx

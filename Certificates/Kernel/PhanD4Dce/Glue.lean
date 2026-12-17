@@ -13,7 +13,7 @@ open CFSG.CosetTable CFSG.ClassicalInvolution.Phan.Q3G CFSG.KC.MiscCoset
 theorem card_le_of_index
     (hidx : phanR.FiniteIndex ∧ phanR.index ≤ 1516320) :
     Finite PhanD4Group ∧ Nat.card PhanD4Group ≤ 4 * 4952179814400 := by
-  have : Finite PhanA3Group := card_phanA3Group_le.1
+  have : Finite PhanA3Group := CertificateChecks.Batch270005.card_le.1
   have hfinH : Finite phanR := by
     rw [← range_a3Hom]
     exact Finite.of_surjective _ a3Hom.rangeRestrict_surjective

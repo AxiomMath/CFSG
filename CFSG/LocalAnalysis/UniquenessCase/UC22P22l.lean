@@ -9,6 +9,11 @@ import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.X7aResidual
 public import CFSG.Quasithin.H13.QRCEvenRankTwoOddCyclic
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.X7aResidualLin
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.X7aResidualSp
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Mathlib.LinearAlgebra.Matrix.Kronecker
+import CFSG.Mathlib.Data.Matrix.Mul
+import CFSG.Shared.ThirdParty.QiuzhenCFSG.BenderSuzuki.External.Huppert.II.theorem_6_14
 
 public section
 
@@ -89,7 +94,7 @@ theorem uc22p22l_ocp_sixty {X : Type} [Group X] [Finite X] [IsSimpleGroup X]
     rw [Sylow.card_eq_multiplicity, hX]
     have h60 : (60 : ℕ) = 2 ^ 2 * 15 := by norm_num
     have hf : (Nat.factorization 60) 2 = 2 := by
-      rw [h60, Nat.factorization_mul (by norm_num) (by norm_num), Finsupp.add_apply,
+      rw [h60, Nat.factorization_mul (by norm_num) (by norm_num), add_apply,
         Nat.Prime.factorization_pow Nat.prime_two, Finsupp.single_eq_same,
         Nat.factorization_eq_zero_of_not_dvd (by norm_num)]
     rw [hf]
@@ -155,35 +160,11 @@ theorem uc22p22l_commutator_le {A : Type*} [Group A] {Y : Subgroup A}
   simp only [commutatorElement_def]
   exact Y.mul_mem (Y.mul_mem (Y.mul_mem hy₁ hy₂) (Y.inv_mem hy₁)) (Y.inv_mem hy₂)
 
-theorem uc22p22l_normal_of_commuting {X : Type*} [Group X] {X₁ X₂ : Subgroup X}
-    (hsup : X₁ ⊔ X₂ = ⊤) (hcomm : ∀ a ∈ X₁, ∀ b ∈ X₂, a * b = b * a) : X₁.Normal := by
-  rw [← Subgroup.normalizer_eq_top_iff, eq_top_iff, ← hsup]
-  refine sup_le Subgroup.le_normalizer fun b hb => ?_
-  rw [Subgroup.mem_normalizer_iff]
-  intro a
-  constructor
-  · intro ha
-    have : b * a * b⁻¹ = a := by
-      rw [← hcomm a ha b hb]
-      group
-    rw [this]
-    exact ha
-  · intro ha
-    have h1 := hcomm _ ha b⁻¹ (X₂.inv_mem hb)
-    have : a = b * a * b⁻¹ := by
-      have h2 : b⁻¹ * (b * a * b⁻¹) * b = b * a * b⁻¹ := by
-        rw [← h1]
-        group
-      calc a = b⁻¹ * (b * a * b⁻¹) * b := by group
-        _ = b * a * b⁻¹ := h2
-    rw [this]
-    exact ha
-
 theorem uc22p22l_extend {X : Type*} [Group X] {X₁ X₂ : Subgroup X}
     (hsup : X₁ ⊔ X₂ = ⊤) (hcomm : ∀ a ∈ X₁, ∀ b ∈ X₂, a * b = b * a)
     {H : Type*} [Group H] (q : ↥X₁ →* H) (hq : ∀ a : ↥X₁, (a : X) ∈ X₂ → q a = 1) :
     ∃ ρ : X →* H, (∀ a : ↥X₁, ρ (a : X) = q a) ∧ ∀ b ∈ X₂, ρ b = 1 := by
-  have hN₂ : X₂.Normal := uc22p22l_normal_of_commuting (by rwa [sup_comm])
+  have hN₂ : X₂.Normal := normal_of_commuting_sup (by rwa [sup_comm])
     (fun b hb a ha => (hcomm a ha b hb).symm)
   have hle : X₁ ≤ Subgroup.normalizer (X₂ : Set X) := by
     rw [Subgroup.normalizer_eq_top_iff.2 hN₂]
@@ -308,8 +289,8 @@ theorem uc22p22l_oddAbelianIn_product {X : Type} [Group X] [Finite X] {X₁ X₂
   classical
   have hsup' : X₂ ⊔ X₁ = ⊤ := by rwa [sup_comm]
   have hcomm' : ∀ b ∈ X₂, ∀ a ∈ X₁, b * a = a * b := fun b hb a ha => (hcomm a ha b hb).symm
-  have hN₁ : X₁.Normal := uc22p22l_normal_of_commuting hsup hcomm
-  have hN₂ : X₂.Normal := uc22p22l_normal_of_commuting hsup' hcomm'
+  have hN₁ : X₁.Normal := normal_of_commuting_sup hsup hcomm
+  have hN₂ : X₂.Normal := normal_of_commuting_sup hsup' hcomm'
   have hle : X₁ ≤ Subgroup.normalizer (X₂ : Set X) := by
     rw [Subgroup.normalizer_eq_top_iff.2 hN₂]
     exact le_top
@@ -421,7 +402,7 @@ theorem uc22p22l_ocp_of_shape
       have hsq : IsSimpleGroup (B ⧸ center B) := e1.isSimpleGroup
       have hcard : Nat.card (B ⧸ center B) = 60 := by
         rw [Nat.card_congr e1.toEquiv, Nat.card_congr E.toEquiv,
-          CFSG.Walter.psl2_even_card (by omega)]
+          EvenSporadicStandard.J1Std.WalterArith.card_psl2_two_pow (by omega)]
         norm_num
       exact ⟨hsq, uc22p22l_ocp_sixty hcard⟩
     · obtain ⟨hs, hI⟩ := uc22p22j_typeI_of_shape hperf (Or.inr (Or.inl ⟨hL2, h3⟩))
@@ -468,58 +449,13 @@ section GL2
 
 variable {F : Type*} [Field F]
 
-theorem uc22p22l_commute_mem_span {x y : Matrix (Fin 2) (Fin 2) F}
-    (hx : ∀ c : F, x ≠ c • (1 : Matrix (Fin 2) (Fin 2) F)) (hxy : x * y = y * x) :
-    ∃ α β : F, y = α • (1 : Matrix (Fin 2) (Fin 2) F) + β • x := by
-  obtain ⟨p, q, r, s, rfl⟩ : ∃ p q r s, x = !![p, q; r, s] :=
-    ⟨x 0 0, x 0 1, x 1 0, x 1 1, Matrix.eta_fin_two x⟩
-  obtain ⟨a, b, c, d, rfl⟩ : ∃ a b c d, y = !![a, b; c, d] :=
-    ⟨y 0 0, y 0 1, y 1 0, y 1 1, Matrix.eta_fin_two y⟩
-  have h11 := congrFun (congrFun hxy 0) 0
-  have h12 := congrFun (congrFun hxy 0) 1
-  have h21 := congrFun (congrFun hxy 1) 0
-  have h22 := congrFun (congrFun hxy 1) 1
-  simp [Matrix.mul_apply, Fin.sum_univ_two] at h11 h12 h21 h22
-  by_cases hq : q = 0
-  · by_cases hr : r = 0
-    · have hps : p ≠ s := by
-        intro h
-        apply hx p
-        ext i j
-        fin_cases i <;> fin_cases j <;> simp [h, hq, hr]
-      have hps' : p - s ≠ 0 := sub_ne_zero.2 hps
-      have hb : b = 0 := by
-        subst hq
-        have : b * (p - s) = 0 := by linear_combination h12
-        exact (mul_eq_zero.1 this).resolve_right hps'
-      have hc : c = 0 := by
-        subst hr
-        have : c * (p - s) = 0 := by linear_combination -h21
-        exact (mul_eq_zero.1 this).resolve_right hps'
-      refine ⟨a - (a - d) / (p - s) * p, (a - d) / (p - s), ?_⟩
-      ext i j
-      fin_cases i <;> fin_cases j <;> simp [hb, hc, hq, hr]; field_simp; ring
-    · have hb : b = 0 := by
-        subst hq
-        have : r * b = 0 := by linear_combination h22
-        exact (mul_eq_zero.1 this).resolve_left hr
-      refine ⟨a - c / r * p, c / r, ?_⟩
-      ext i j
-      fin_cases i <;> fin_cases j <;> simp [hb, hq] <;> field_simp
-      · linear_combination -h21
-  · refine ⟨a - b / q * p, b / q, ?_⟩
-    ext i j
-    fin_cases i <;> fin_cases j <;> simp <;> field_simp
-    · linear_combination h11
-    · linear_combination h12
-
 theorem uc22p22l_trace_ne_zero [CharP F 2] {x : GL (Fin 2) F}
     (hx : ∀ c : F, (x : Matrix (Fin 2) (Fin 2) F) ≠ c • (1 : Matrix (Fin 2) (Fin 2) F))
     (hxo : Odd (orderOf x)) : (x : Matrix (Fin 2) (Fin 2) F).trace ≠ 0 := by
   intro ht
   obtain ⟨k, hk⟩ := hxo
   have hxk : x ^ (2 * k + 1) = 1 := by rw [← hk]; exact pow_orderOf_eq_one x
-  have hCH := CFSG.LinearAlgebra.SteinbergBQ.mul_self_fin_two (x : Matrix (Fin 2) (Fin 2) F)
+  have hCH := mul_self_fin_two (x : Matrix (Fin 2) (Fin 2) F)
   rw [ht, zero_smul, zero_sub, CharTwo.neg_eq] at hCH
   have h3 : x = x ^ (2 * (k + 1)) := by
     rw [show 2 * (k + 1) = (2 * k + 1) + 1 by ring, pow_succ, hxk, one_mul]
@@ -676,8 +612,8 @@ theorem uc22p22l_gl2_odd_abelian_aux [CharP F 2] :
         rw [h2]
         exact D.mul_mem h1 hxD
       have hc : g * x * g⁻¹ * x = x * (g * x * g⁻¹) := hDab _ hgxg x hxD
-      obtain ⟨α, β, hαβ⟩ := uc22p22l_commute_mem_span (x := (x : Matrix (Fin 2) (Fin 2) F))
-        (y := ((g * x * g⁻¹ : GL (Fin 2) F) : Matrix (Fin 2) (Fin 2) F)) hxs (by
+      obtain ⟨α, β, hαβ⟩ := uc22p22l_commute_mem_span (A := (x : Matrix (Fin 2) (Fin 2) F))
+        (B := ((g * x * g⁻¹ : GL (Fin 2) F) : Matrix (Fin 2) (Fin 2) F)) hxs (by
           have := congrArg Units.val hc
           simpa [Units.val_mul] using this.symm)
       have hgo : Odd (orderOf g) :=
@@ -972,7 +908,7 @@ theorem uc22p22l_oddAbelianProper_sp4 {X : Type} [Group X] [Finite X] {n : ℕ}
     have h1 : SymplecticFlag.proj 2 K x = 1 :=
       e.symm.injective (by simpa [π] using hx)
     have h2 : x ∈ (SymplecticFlag.proj 2 K).ker := h1
-    rw [SymplecticHigher.ker_proj, UnitaryHigher.spScalars_eq_bot_of_charTwo] at h2
+    rw [SymplecticHigher.ker_proj, RankThree.PartOne.AUTSL.spScalars_eq_bot_of_charTwo] at h2
     exact h2
   obtain ⟨T, hT⟩ := SymplecticFlag.exists_sylow_unipotent (K := K) 2 2
   refine uc22p22l_oddAbelianProper_of_cover π hπ (SymplecticFlag.unipotent 2 K) ⟨T, hT⟩ (Q2 K)
@@ -983,25 +919,6 @@ theorem uc22p22l_oddAbelianProper_sp4 {X : Type} [Group X] [Finite X] {n : ℕ}
 end LieCover
 
 section OddCentre
-
-theorem uc22p22l_pCore_quotient {Λ : Type} [Group Λ] [Finite Λ] :
-    CFSG.pCore 2 (Λ ⧸ CFSG.pCore 2 Λ) = ⊥ := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  set N : Subgroup Λ := CFSG.pCore 2 Λ
-  set M : Subgroup (Λ ⧸ N) := CFSG.pCore 2 (Λ ⧸ N)
-  have hMp : IsPGroup 2 (M.comap (QuotientGroup.mk' N)) := by
-    refine IsPGroup.comap_of_ker_isPGroup (CFSG.pCore_isPGroup) _ ?_
-    rw [QuotientGroup.ker_mk']
-    exact CFSG.pCore_isPGroup
-  have : (M.comap (QuotientGroup.mk' N)).Normal := Subgroup.Normal.comap inferInstance _
-  have hle : M.comap (QuotientGroup.mk' N) ≤ N :=
-    le_sSup (show M.comap (QuotientGroup.mk' N) ∈ {K : Subgroup Λ | K.Normal ∧ IsPGroup 2 K} from
-      ⟨inferInstance, hMp⟩)
-  rw [eq_bot_iff]
-  intro m hm
-  obtain ⟨l, rfl⟩ := QuotientGroup.mk_surjective m
-  have hl : l ∈ M.comap (QuotientGroup.mk' N) := hm
-  exact (QuotientGroup.eq_one_iff l).2 (hle hl)
 
 theorem uc22p22l_odd_center_quotient {Λ : Type} [Group Λ] [Finite Λ] :
     Odd (Nat.card (Subgroup.center (Λ ⧸ CFSG.pCore 2 Λ))) := by
@@ -1023,7 +940,7 @@ theorem uc22p22l_odd_center_quotient {Λ : Type} [Group Λ] [Finite Λ] :
     rw [Subgroup.mem_center_iff.1 hcj g, mul_inv_cancel_right]
     exact Subgroup.zpow_mem _ (Subgroup.mem_zpowers _) j⟩
   have hle : H ≤ CFSG.pCore 2 Q := le_sSup ⟨hHn, hHp⟩
-  rw [uc22p22l_pCore_quotient] at hle
+  rw [ASVolI.burnsideA26_pCore_quotient] at hle
   have : (c : Q) ∈ (⊥ : Subgroup Q) := hle (Subgroup.mem_zpowers _)
   rw [Subgroup.mem_bot] at this
   rw [this, orderOf_one] at hcQ
@@ -1080,9 +997,6 @@ theorem uc22p22l_oddAbelianL0_of_overgroups (D : Data G) {L : Subgroup G}
   exact congrArg Subtype.val (uc22p22l_lift hOΩ hOA (V := V.subgroupOf L)
     (fun y hy => hVM hy) hVodd' (a := ⟨a, hVL ha⟩) (b := ⟨b, hVL hb⟩) ha hb)
 
-theorem uc22p22l_not_le_M (D : Data G) {L : Subgroup G} (hL : L ∈ calL D.T D.M) :
-    ¬ L ≤ D.M := fun h => hL.2.2.1.2.1 (sup_le h D.sylowM.le)
-
 omit [Finite G] in
 theorem uc22p22l_barImage_equiv {L K : Subgroup G} (hK : K ∈ calC L) :
     ∃ e : Bar2 K ≃* ↥(barImage L K), ∀ k : ↥K, ((e (QuotientGroup.mk k) : ↥(barImage L K)) :
@@ -1101,7 +1015,7 @@ theorem uc22p22l_barImage_isComponent {L K : Subgroup G} (hK : K ∈ calC L) :
     (QuotientGroup.mk'_surjective _) (by rw [QuotientGroup.ker_mk']; exact hPs)
     (CFSG.Quasithin.subgroupOf_mem_cComp hKc)
   exact ⟨CFSG.Quasithin.A3.isQuasisimple_iff_open.mpr hqs,
-    CFSG.Quasithin.A3.subnormal_top_iff.mp (CFSG.Quasithin.subnormal_of_mem_cComp hKbar)⟩
+    IsSubnormal.top_iff.mp (CFSG.Quasithin.subnormal_of_mem_cComp hKbar)⟩
 
 theorem uc22p22l_barImage_commute {L L₁ L₂ : Subgroup G} (h₁ : L₁ ∈ calC L) (h₂ : L₂ ∈ calC L)
     (hne : L₁ ≠ L₂) : ∀ a ∈ barImage L L₁, ∀ b ∈ barImage L L₂, a * b = b * a := by
@@ -1144,7 +1058,7 @@ theorem uc22p22l_oddAbelianL0_product
     OddAbelianL0 D L := by
   classical
   obtain ⟨L₁, L₂, h₁, h₂, hsup, hne, ⟨t, ht, hL₂⟩, n, hn⟩ := hsh
-  have hLM := uc22p22l_not_le_M D hL
+  have hLM := uc22p20i_not_le_M D hL
   have hTM : D.T ≤ D.M := D.sylowM.le
   have hshape : ∀ L' ∈ ({L₁, L₂} : Set (Subgroup G)),
       ∃ m : ℕ, IsSz (Bar2 L') m ∨ IsL2 (Bar2 L') m ∨ IsSU3 (Bar2 L') m := by
@@ -1204,7 +1118,7 @@ theorem uc22p22l_oddAbelianL0_of_proper (D : Data G) {L : Subgroup G} (hL : L �
   uc22p22l_oddAbelianL0_of_overgroups D hL fun S Y hSY hpre => by
     have hY : Y ≠ ⊤ := by
       intro htop
-      exact uc22p22l_not_le_M D hL fun x hx => hpre ⟨x, hx⟩ (htop ▸ Subgroup.mem_top _)
+      exact uc22p20i_not_le_M D hL fun x hx => hpre ⟨x, hx⟩ (htop ▸ Subgroup.mem_top _)
     exact fun W hWY hW a ha b hb => hX S Y hSY hY W hWY hW a ha b hb
 
 @[expose] def OddAbelianGraphOnly (D : Data G) (Ch : Choice2011 G) : Prop :=

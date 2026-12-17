@@ -3,6 +3,8 @@ module
 public import CFSG.Walter.PSL2Facts.Odd
 public import CFSG.Adapters.ProjectiveSpecialLinear
 public import CFSG.Quasithin.Vol2.Ch10SecQ34LE
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -15,28 +17,15 @@ section General
 
 variable {A : Type*} [Group A]
 
-theorem isKleinFour_of_mulEquiv {B C : Type*} [Group B] [Group C] (e : B ≃* C)
-    (h : IsKleinFour C) : IsKleinFour B where
-  card_four := by rw [Nat.card_congr e.toEquiv]; exact h.card_four
-  exponent_two := by rw [Monoid.exponent_eq_of_mulEquiv e]; exact h.exponent_two
-
 theorem not_two_dvd_index {S : Subgroup A} (hS : IsSylowTwoOf S ⊤) : ¬ 2 ∣ S.index := by
   have h := hS.2.2
   rwa [show (S.subgroupOf ⊤).index = S.index from Subgroup.relIndex_top_right _] at h
-
-theorem isPGroup_zpowers {g : A} {k : ℕ} (hk : g ^ 2 ^ k = 1) :
-    IsPGroup 2 ↥(Subgroup.zpowers g) := by
-  rintro ⟨x, hx⟩
-  obtain ⟨m, rfl⟩ := Subgroup.mem_zpowers_iff.mp hx
-  refine ⟨k, Subtype.ext ?_⟩
-  change (g ^ m) ^ 2 ^ k = 1
-  rw [← zpow_natCast, ← zpow_mul, mul_comm, zpow_mul, zpow_natCast, hk, one_zpow]
 
 theorem mem_of_mem_normalizer_of_pow [Finite A] {S : Subgroup A} (hS : IsSylowTwoOf S ⊤) {g : A}
     (hg : g ∈ Subgroup.normalizer (S : Set A)) {k : ℕ} (hk : g ^ 2 ^ k = 1) : g ∈ S := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   set Q : Sylow 2 A := hS.2.1.toSylow (not_two_dvd_index hS) with hQ
-  have h := (isPGroup_zpowers hk).inf_normalizer_sylow Q
+  have h := (GH74.GLS.Stage1.Thm3.Sec6.G2Syl.IASL2.isPGroup_zpowers_two hk).inf_normalizer_sylow Q
   have hmem := h.le ⟨Subgroup.mem_zpowers g, hg⟩
   exact hmem.2
 
@@ -92,7 +81,7 @@ theorem isKleinFour_of_sylow [Finite A] (h8 : p % 8 = 3 ∨ p % 8 = 5)
     exact not_two_dvd_index hS
   have hK := CFSG.Walter.psl2_sylow_two_isKleinFour (ZMod p) (p := p) (f := 1)
     (by rw [Nat.card_zmod, pow_one]) hpo one_pos (by rw [pow_one]; exact h8) (h2.toSylow hidx)
-  exact isKleinFour_of_mulEquiv
+  exact E2.E22N.E111L.isKleinFour_of_equiv
     (Subgroup.equivMapOfInjective S (e : A →* PSL(2, ZMod p)) e.injective) hK
 
 

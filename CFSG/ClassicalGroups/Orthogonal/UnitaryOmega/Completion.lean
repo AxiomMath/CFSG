@@ -364,14 +364,14 @@ private theorem normFamily_apply_normPerm_of_isSwap {m : ℕ}
         Ψ a = normFamily E (by omega) t κ ω hω J hJ a)
     (τ : Equiv.Perm (Fin (m + 1))) (hτ : τ.IsSwap) :
     Ψ (normPerm E (by omega : 3 ≤ m + 1) τ) = t τ := by
-  have hsupp : τ.support.card = 2 := Equiv.Perm.card_support_eq_two.mpr hτ
-  have hcard : τ.support.card < (Finset.univ : Finset (Fin (m + 1))).card := by
+  have hsupp : τ.supportFinset.card = 2 := Equiv.Perm.card_supportFinset_eq_two.mpr hτ
+  have hcard : τ.supportFinset.card < (Finset.univ : Finset (Fin (m + 1))).card := by
     rw [hsupp, Finset.card_univ, Fintype.card_fin]
     omega
   obtain ⟨x, -, hx⟩ := Finset.exists_mem_notMem_of_card_lt_card hcard
   have hfixx : τ x = x := by
     by_contra h
-    exact hx (Equiv.Perm.mem_support.mpr h)
+    exact hx (Equiv.Perm.mem_supportFinset_iff.mpr h)
   exact normFamily_apply_normPerm_of_fixed E hm t κ hT1 hT2 ω hω Ψ hΨ τ hfixx
 
 theorem exists_hom_normOmegaCast_normPerm {m : ℕ} (hm : 4 ≤ m)

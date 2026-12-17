@@ -2,6 +2,7 @@ module
 
 public import CFSG.GH74.GLS.Stage2.Signalizer.Ivk8P4S55GenB
 public import CFSG.GH74.GLS.Stage2.Signalizer.Ivk8P4S55BTStmt
+import CFSG.Mathlib.Algebra.Group.End
 
 public section
 
@@ -22,18 +23,14 @@ namespace OFC
 
 variable {A B : Type} [Group A] [Group B]
 
-theorem congr_apply' (e : A ≃* B) (α : MulAut A) (x : B) :
-    MulAut.congr e α x = e (α (e.symm x)) := by
-  simp [MulAut.congr_apply]
-
 @[expose] noncomputable def fixSubEquiv (e : A ≃* B) (α : MulAut A) :
     ↥(fixSub α) ≃* ↥(fixSub (MulAut.congr e α)) where
   toFun x := ⟨e x.1, by
     show MulAut.congr e α (e x.1) = e x.1
-    rw [congr_apply', MulEquiv.symm_apply_apply, show α x.1 = x.1 from x.2]⟩
+    rw [szT_congr_apply, MulEquiv.symm_apply_apply, show α x.1 = x.1 from x.2]⟩
   invFun y := ⟨e.symm y.1, by
     have hy : MulAut.congr e α y.1 = y.1 := y.2
-    rw [congr_apply'] at hy
+    rw [szT_congr_apply] at hy
     show α (e.symm y.1) = e.symm y.1
     apply e.injective
     rw [hy, MulEquiv.apply_symm_apply]⟩
@@ -45,26 +42,9 @@ theorem admAut_congr {k : Kind} (e : A ≃* B) {α : MulAut A} (h : AdmAut k α)
     AdmAut k (MulAut.congr e α) := fun Z _ _ hns hsec =>
   h Z hns (IsSection.of_equiv (fixSubEquiv e α) hsec)
 
-theorem isFourSubgroup_map {X : Subgroup A} (hX : IVK.IsFourSubgroup X) (f : A →* B)
-    (hf : Function.Injective f) : IVK.IsFourSubgroup (X.map f) := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have := hX.1
-  exact ⟨IsElementaryAbelian.map f, by rw [Subgroup.card_map_of_injective hf, hX.2]⟩
-
 theorem perfect_map {X : Subgroup A} (hX : ⁅X, X⁆ = X) (f : A →* B) :
     ⁅X.map f, X.map f⁆ = X.map f := by
   rw [← Subgroup.map_commutator, hX]
-
-theorem perfect_subgroupOf {X Y : Subgroup A} (hXY : X ≤ Y) (hX : ⁅X, X⁆ = X) :
-    ⁅X.subgroupOf Y, X.subgroupOf Y⁆ = X.subgroupOf Y := by
-  apply Subgroup.map_injective Y.subtype_injective
-  rw [Subgroup.map_commutator, Subgroup.subgroupOf_map_subtype, inf_eq_left.mpr hXY, hX]
-
-theorem mul_conj_inv (φ : MulAut A) (w : A) :
-    φ * MulAut.conj w * φ⁻¹ = MulAut.conj (φ w) := by
-  ext v
-  simp only [MulAut.mul_apply, MulAut.conj_apply, map_mul, map_inv, MulAut.inv_apply,
-    MulEquiv.apply_symm_apply]
 
 end OFC
 
@@ -73,8 +53,8 @@ theorem BTConfig.of_mulEquiv {k : Kind} {p : ℕ} {Y Y' : Type} [Group Y] [Group
   obtain ⟨W, I, Q, U, hW, hWp, hI, hIW, hQI, hQ, hU, hUW, hUI, hadm⟩ := h
   refine ⟨W.map e.toMonoidHom, I.map e.toMonoidHom, Q.map e.toMonoidHom,
     U.map (MulAut.congr e).toMonoidHom, ?_, hWp.map _, OFC.perfect_map hI _, ?_,
-    Subgroup.map_mono hQI, OFC.isFourSubgroup_map hQ _ e.injective,
-    OFC.isFourSubgroup_map hU _ (MulAut.congr e).injective, ?_, ?_, ?_⟩
+    Subgroup.map_mono hQI, Odd87.hat_isFourSubgroup_map hQ _ e.injective,
+    Odd87.hat_isFourSubgroup_map hU _ (MulAut.congr e).injective, ?_, ?_, ?_⟩
   · intro h0
     exact hW ((Subgroup.map_eq_bot_iff_of_injective W e.injective).mp h0)
   · rintro _ ⟨x, hx, rfl⟩

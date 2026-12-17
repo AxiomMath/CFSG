@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.ComponentClassification.BlockExternalInvolution
 public import CFSG.LocalAnalysis.ComponentClassification.BlockFactorInvolutions
 public import CFSG.LocalAnalysis.ComponentClassification.QuasisimpleNormalizerCommutator
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -58,7 +60,7 @@ theorem reverse_normalizes {G : Type*} [Group G] [Finite G]
     rwa [hidentity]
   have hfixed := hcontrol member hmember actor⁻¹ hactorInverse hpreimage factor hfactor
   have hnormalizes : (MulAut.conj actor⁻¹) member ∈ Subgroup.normalizer (factor : Set G) :=
-    (CommutingComponentFamily.normalizer_iff_conjugate_eq factor _).mpr hfixed
+    (mem_normalizer_iff_map_eq factor _).mpr hfixed
   have himage := Subgroup.mem_map_of_mem (MulAut.conj actor).toMonoidHom hnormalizes
   rw [Subgroup.map_normalizer_eq_of_bijective factor (MulAut.conj actor).bijective] at himage
   have hidentity : (MulAut.conj actor) ((MulAut.conj actor⁻¹) member) = member := by
@@ -87,7 +89,7 @@ theorem image_centralizer_le {G : Type*} [Group G] [Finite G]
   have hle := Subgroup.map_mono (f := (MulAut.conj actor).toMonoidHom)
     (UniversalOrbitBlock.involution_centralizer_le component heven huniversal hquasisimple other hother
       original horiginalOrder hcentralizes)
-  rw [UniversalComponentBlock.singleton_centralizer_map] at hle
+  rw [map_centralizer_singleton_eq] at hle
   have heq' : (MulAut.conj actor) original = member := heq
   rwa [heq'] at hle
 
@@ -116,7 +118,7 @@ theorem image_involution_controls {G : Type*} [Group G] [Finite G]
   have hfixed := hcontrol original horiginalFusion actor hactor hmemberNormalizer other hother
   have heq' : (MulAut.conj actor) original = member := heq
   rw [heq'] at hfixed
-  exact (CommutingComponentFamily.normalizer_iff_conjugate_eq other member).mpr hfixed
+  exact (mem_normalizer_iff_map_eq other member).mpr hfixed
 
 theorem image_normalizes_factors {G : Type*} [Group G] [Finite G]
     (component : Subgroup G) (heven : Even (Nat.card component))
@@ -149,7 +151,7 @@ theorem image_normalizes_factors {G : Type*} [Group G] [Finite G]
   let automorphism : MulAut other :=
     (MulAut.conj imageInvolution.val).subgroupMap other |>.trans
       (MulEquiv.subgroupCongr
-        ((CommutingComponentFamily.normalizer_iff_conjugate_eq other imageInvolution.val).mp hinvolutionNormalizes))
+        ((mem_normalizer_iff_map_eq other imageInvolution.val).mp hinvolutionNormalizes))
   have hinvolutionSquare : imageInvolution.val * imageInvolution.val = 1 := by
     rw [← pow_two, ← hinvolutionOrder]
     exact pow_orderOf_eq_one imageInvolution.val
@@ -197,7 +199,7 @@ theorem image_normalizes_factors {G : Type*} [Group G] [Finite G]
     have hconjugateNe : other ≠ UniversalOrbitBlock.conjugate other member.val := by
       intro heq
       apply houtside
-      exact (CommutingComponentFamily.normalizer_iff_conjugate_eq other member.val).mpr heq.symm
+      exact (mem_normalizer_iff_map_eq other member.val).mpr heq.symm
     have hcommutes := UniversalOrbitBlock.block_commutes component heven huniversal other hother
       (UniversalOrbitBlock.conjugate other member.val) hconjugate hconjugateNe
     let conjugateInvolution := (MulAut.conj member.val) fixedInvolution.val
@@ -306,7 +308,7 @@ theorem transporter {G : Type*} [Group G] [Finite G]
     (orderOf_injective image.subtype image.subtype_injective imageInvolution).trans himageOrder
   let factorAutomorphism : MulAut factor :=
     (MulAut.conj imageInvolution.val).subgroupMap factor |>.trans
-      (MulEquiv.subgroupCongr ((CommutingComponentFamily.normalizer_iff_conjugate_eq factor imageInvolution.val).mp
+      (MulEquiv.subgroupCongr ((mem_normalizer_iff_map_eq factor imageInvolution.val).mp
         (hfactorNormalizes imageInvolution.property)))
   have hinvolutionSquare : imageInvolution.val * imageInvolution.val = 1 := by
     rw [← pow_two, ← hinvolutionOrder]

@@ -42,14 +42,6 @@ theorem ggTorusLattice_psu_dvd
     ggKGTAU_permModel hK hn hd hp hpq hpd hψ hker hperf hAe hAI hcard hsc
   exact ggKGTAD_lattice hp hp2 hpd hd hS Θ hΘ hkerΘ hperm
 
-private theorem ggKGTuk_mem_permAut {p d : ℕ}
-    {S : Subgroup (Fin d → Multiplicative (ZMod p))}
-    (hS : S = ⊤ ∨ S = sumZero d p) (σ : Equiv.Perm (Fin d))
-    (f : Fin d → Multiplicative (ZMod p)) (hf : f ∈ S) : permAut σ f ∈ S := by
-  rcases hS with h | h
-  · rw [h]; exact Subgroup.mem_top _
-  · rw [h] at hf ⊢; exact permAut_mem_sumZero σ hf
-
 private theorem ggKGTuk_model {K : Type} [Field K] {n d : ℕ} {L' : Type} [Group L']
     {φ : ↥(unitarySU 2 n K d) →* L'} (h : UnitaryFieldData 2 n K)
     (hφs : Function.Surjective φ)
@@ -158,7 +150,7 @@ theorem ggTorusRootSL2_psu_dvd
     refine MulEquiv.ext fun b => Subtype.ext ?_
     obtain ⟨f, rfl⟩ := hΘ b
     let g : ↥S := ⟨permAut (Equiv.swap i j) (f : Fin d → Multiplicative (ZMod p)),
-      ggKGTuk_mem_permAut hS (Equiv.swap i j) (f : Fin d → Multiplicative (ZMod p)) f.2⟩
+      ggKGTl_mem_permAut hS (Equiv.swap i j) (f : Fin d → Multiplicative (ZMod p)) f.2⟩
     have hg : (g : Fin d → Multiplicative (ZMod p)) =
         permAut (Equiv.swap i j) (f : Fin d → Multiplicative (ZMod p)) := rfl
     have h1 := hpermlift hK' (Equiv.swap i j) hnorm f g hg

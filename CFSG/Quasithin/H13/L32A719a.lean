@@ -1,6 +1,8 @@
 module
 
 public import CFSG.Quasithin.H13.L32A718a
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -18,7 +20,7 @@ theorem mem_of_mul_inv_mem (hW2 : ∀ w : W, w * w = 1) {c : MulAut W} (hc3 : c 
     (hfpf : ∀ w : W, c w = w → w = 1) {A : Subgroup W} (hcA : ∀ x ∈ A, c x ∈ A) {x : W}
     (hx : c x * x⁻¹ ∈ A) : x ∈ A := by
   have hinv : ∀ w : W, w⁻¹ = w := fun w => inv_eq_of_mul_eq_one_left (hW2 w)
-  have horb := orbit_prod hc3 hfpf x
+  have horb := LocalAnalysis.UniquenessCase.PartTwo.s16h_e3_CycTwo_mul_z_mul hc3 hfpf x
   have h1 : c (c x * x⁻¹) = x := by
     rw [map_mul, map_inv, hinv]
     calc c (c x) * c x = x * (x * c x * c (c x)) := by
@@ -53,7 +55,7 @@ theorem fix_mod_of_stable [Finite W] (hW2 : ∀ w : W, w * w = 1) {c q : MulAut 
     (hm : ¬ 3 ∣ m) (hqm : q ^ m = 1) : ∀ x ∈ B, q x * x⁻¹ ∈ A := by
   classical
   have hcomm : ∀ (n : ℕ) (w : W), q ((c ^ n) w) = (c ^ n) (q w) := fun n w =>
-    comm_apply ((Commute.pow_right (show Commute q c from hqc) n).eq) w
+    CGT.PushingUpLit.CGT6.Diag.Cons.apply_comm ((Commute.pow_right (show Commute q c from hqc) n).eq) w
   have hcnA : ∀ (n : ℕ), ∀ x ∈ A, (c ^ n) x ∈ A := by
     intro n
     induction n with
@@ -204,7 +206,7 @@ theorem t_le_normalizer_e :
     T ≤ Subgroup.normalizer ((⁅fsuU T V, pCoreOf 2 (L ⊔ T)⁆ : Subgroup G) : Set G) := by
   have hMod := stmtL32NModule_of_inputs E.h1332 E.h1334
   intro t ht
-  exact mem_normalizer_commutator ((E.t_le_hz.trans (hz_le_normalizer_U E.S.hyp hMod)) ht)
+  exact mem_normalizer_commutator_of_mem ((E.t_le_hz.trans (hz_le_normalizer_U E.S.hyp hMod)) ht)
     ((le_sup_right.trans (le_normalizer_pCoreOf 2 _)) ht)
 
 theorem v1_le_of_normal {X : Subgroup G} (hXV : X ≤ V)
@@ -333,13 +335,13 @@ theorem comm_e_q : ⁅⁅fsuU T V, pCoreOf 2 (L ⊔ T)⁆, pCoreOf 2 (L ⊔ T)�
   have hcV : ∀ x ∈ Wsub hh V, rhoDot hh c x ∈ Wsub hh V := by
     intro x hx
     rw [← hfixy] at hx ⊢
-    rw [HeisMod.mem_fixV_zpowers] at hx ⊢
-    rw [HeisMod.comm_apply (hmul _ _ hyc), hx]
+    rw [Vol2.Ch10.SecB.KL7.mem_fixV_zp] at hx ⊢
+    rw [CGT.PushingUpLit.CGT6.Diag.Cons.apply_comm (hmul _ _ hyc), hx]
   have hcF : ∀ x ∈ fixV (Subgroup.zpowers (rhoDot hh (y ^ 2))), rhoDot hh c x ∈
       fixV (Subgroup.zpowers (rhoDot hh (y ^ 2))) := by
     intro x hx
-    rw [HeisMod.mem_fixV_zpowers] at hx ⊢
-    rw [HeisMod.comm_apply (hmul _ _ hy2c), hx]
+    rw [Vol2.Ch10.SecB.KL7.mem_fixV_zp] at hx ⊢
+    rw [CGT.PushingUpLit.CGT6.Diag.Cons.apply_comm (hmul _ _ hy2c), hx]
   have hVF : Wsub hh V ≤ fixV (Subgroup.zpowers (rhoDot hh (y ^ 2))) := by
     rw [← hcommt]
     exact HeisMod.commV_le_fixV hW2 ht2
@@ -357,12 +359,12 @@ theorem comm_e_q : ⁅⁅fsuU T V, pCoreOf 2 (L ⊔ T)⁆, pCoreOf 2 (L ⊔ T)�
         (Nat.prime_three.dvd_of_dvd_pow h3)
       omega
     have hqA : ∀ w ∈ Wsub hh V, rhoDot hh (QuotientGroup.mk q) w ∈ Wsub hh V := fun w hw =>
-      rhoH_mem_Wsub hh q hVU (conjSub_eq_self_iff.mpr (hQV hq)) hw
+      rhoH_mem_Wsub hh q hVU (ASVolI.burnsideF437_conjSub_eq_iff.mpr (hQV hq)) hw
     have hqB : ∀ w ∈ fixV (Subgroup.zpowers (rhoDot hh (y ^ 2))),
         rhoDot hh (QuotientGroup.mk q) w ∈ fixV (Subgroup.zpowers (rhoDot hh (y ^ 2))) := by
       intro w hw
-      rw [HeisMod.mem_fixV_zpowers] at hw ⊢
-      rw [← HeisMod.comm_apply (hmul _ _ hqt), hw]
+      rw [Vol2.Ch10.SecB.KL7.mem_fixV_zp] at hw ⊢
+      rw [← CGT.PushingUpLit.CGT6.Diag.Cons.apply_comm (hmul _ _ hqt), hw]
     exact HeisMod.fix_mod_of_stable hW2 hρc3 hfpf (hmul _ _ hqc) hcV hcF hqA hqB hrel hm
       (by rw [← map_pow, hn, map_one]) x hx
   have hle : ⁅⁅fsuU T V, pCoreOf 2 (L ⊔ T)⁆, pCoreOf 2 (L ⊔ T)⁆ ≤ V := by
@@ -424,7 +426,7 @@ theorem comm_e_q : ⁅⁅fsuU T V, pCoreOf 2 (L ⊔ T)⁆, pCoreOf 2 (L ⊔ T)�
       (clsU_eq_iff hh hmem hvU).mp hval⟩
   have hTX : T ≤ Subgroup.normalizer
       ((⁅⁅fsuU T V, pCoreOf 2 (L ⊔ T)⁆, pCoreOf 2 (L ⊔ T)⁆ : Subgroup G) : Set G) :=
-    fun t ht => mem_normalizer_commutator (E.t_le_normalizer_e ht)
+    fun t ht => mem_normalizer_commutator_of_mem (E.t_le_normalizer_e ht)
       ((le_sup_right.trans (le_normalizer_pCoreOf 2 _)) ht)
   have hne : ⁅⁅fsuU T V, pCoreOf 2 (L ⊔ T)⁆, pCoreOf 2 (L ⊔ T)⁆ ≠ ⊥ := by
     intro hb
@@ -455,7 +457,7 @@ theorem comm_r_q :
   have hEU := commutator_fsuU_le E.S.hyp hMod
   have hQE : pCoreOf 2 (L ⊔ T) ≤ Subgroup.normalizer
       ((⁅fsuU T V, pCoreOf 2 (L ⊔ T)⁆ : Subgroup G) : Set G) := fun q hq =>
-    mem_normalizer_commutator (pCoreOf_sup_le_normalizer_fsuU E.S.hyp hMod hq)
+    mem_normalizer_commutator_of_mem (pCoreOf_sup_le_normalizer_fsuU E.S.hyp hMod hq)
       (Subgroup.le_normalizer hq)
   have hRQ : conjClosure ⁅fsuU T V, pCoreOf 2 (L ⊔ T)⁆ L ≤ pCoreOf 2 (L ⊔ T) :=
     (conjClosure_mono hEU le_rfl).trans (sL_le_pCoreOf E.setting_hz hF hMod)
@@ -504,7 +506,7 @@ theorem frattini_s :
     exact le_conjClosure V _ h1
   have hN : fsuU T V ≤ Subgroup.normalizer (Quasithin.conjSub l₀ (fsuU T V) : Set G) := by
     intro u hu
-    refine mem_normalizer_of_forall_conj (fun u' hu' x hx => ?_) hu
+    refine GH74.GLS.C3.Layer1.U1a.mem_normalizer_of_norm (fun u' hu' x hx => ?_) hu
     have hc : ⁅u', x⁆ ∈ Quasithin.conjSub l₀ (fsuU T V) :=
       hVα (hAV (Subgroup.commutator_mem_commutator hu' hx))
     have e : u' * x * u'⁻¹ = ⁅u', x⁆ * x := by
@@ -525,7 +527,7 @@ theorem frattini_s :
       (E.t_le_hz.trans (hz_le_normalizer_U E.S.hyp hMod)) (E.S.hyp.normalizes h13322)
   have hTSS : T ≤ Subgroup.normalizer
       ((⁅L32A.sL T L V, L32A.sL T L V⁆ : Subgroup G) : Set G) :=
-    fun t ht => mem_normalizer_commutator (hTS ht) (hTS ht)
+    fun t ht => mem_normalizer_commutator_of_mem (hTS ht) (hTS ht)
   have hAS : ⁅fsuU T V, Quasithin.conjSub l₀ (fsuU T V)⁆ ≤ ⁅L32A.sL T L V, L32A.sL T L V⁆ := by
     rw [hSS]
     exact le_conjClosure _ _

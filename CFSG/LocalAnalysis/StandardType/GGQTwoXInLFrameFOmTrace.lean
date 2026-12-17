@@ -3,6 +3,9 @@ module
 public import CFSG.LocalAnalysis.StandardType.GGTorusGenOrthTwoCent
 public import CFSG.LocalAnalysis.StandardType.GGQTwoXInLFrameFGU2
 public import CFSG.LocalAnalysis.StandardType.GGSpNonsplitFrameTorusForm
+import CFSG.Mathlib.Algebra.CharP.Invertible
+import CFSG.Mathlib.Order.Hom.PowersetCard
+import CFSG.Shared.Mathlib.RingTheory.RegularLocalRing.Defs
 
 public section
 
@@ -87,7 +90,7 @@ theorem exists_traceFrame_of_isElemAbelian_orth {K : Type} [Field K] [Finite K] 
   have hAodd : Odd (Fintype.card A) := by
     rw [← Nat.card_eq_fintype_card]
     exact odd_card_of_isElemAbelian_three hA
-  have hA0 : (Fintype.card A : K) ≠ 0 := natCast_card_ne_zero_of_odd hAodd
+  have hA0 : (Fintype.card A : K) ≠ 0 := cast_ne_zero_of_odd hAodd
   let W : Submodule K V := freeSp A
   let U : Submodule K V := fixSp A
   let B : LinearMap.BilinForm K W := LinearMap.BilinForm.restrict (polarBilin Q) W
@@ -189,11 +192,11 @@ theorem exists_traceFrame_of_isElemAbelian_orth {K : Type} [Field K] [Finite K] 
     have hTne : T (F.b 0) (F.b 1) ≠ 0 := SpNS.alt_two_ne_zero F.b hTalt hTnd
     have hβne : F.β (F.b 0) (F.b 1) ≠ 0 := SpNS.alt_two_ne_zero F.b hβalt hβnd
     have hβ1 : F.β (F.b 0) (F.b 1) = 1 := by
-      rcases card_two_eq_zero_or_one hK (F.β (F.b 0) (F.b 1)) with h | h
+      rcases eq_zero_or_one_of_card_two hK (F.β (F.b 0) (F.b 1)) with h | h
       · exact absurd h hβne
       · exact h
     have hT1 : T (F.b 0) (F.b 1) = 1 := by
-      rcases card_two_eq_zero_or_one hK (T (F.b 0) (F.b 1)) with h | h
+      rcases eq_zero_or_one_of_card_two hK (T (F.b 0) (F.b 1)) with h | h
       · exact absurd h hTne
       · exact h
     have hprop := SpNS.alt_two_eq_smul F.b hβalt hTalt hTne

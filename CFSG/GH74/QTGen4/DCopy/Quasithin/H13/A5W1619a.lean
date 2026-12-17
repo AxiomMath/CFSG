@@ -2,6 +2,9 @@ module
 
 public import CFSG.Quasithin.H13.A5W1619a
 public import CFSG.GH74.QTGen4.DCopy.Quasithin.H13.A5Y1367b
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.GroupTheory.NoncommCoprod
 
 public section
 
@@ -66,7 +69,7 @@ theorem commutator_sup_blockZ_F4 (h1222 : Stmt12_2_2_F4)
     rw [e]
     exact K₀.mul_mem (K₀.inv_mem hk) haK
   have hKVQ : K₀ ⊓ V' ≤ blockQ K₀ := by
-    refine le_pCoreOf_of_normalizes inf_le_left (fun k hk => ?_) ?_
+    refine GroupTheory.le_pCoreOf_of_le_normalizer' inf_le_left (fun k hk => ?_) ?_
     · exact Subgroup.inf_normalizer_le_normalizer_inf
         ⟨Subgroup.le_normalizer hk, hHV (Subgroup.mem_sup_left hk)⟩
     · intro g
@@ -148,9 +151,9 @@ theorem autOn_blockQ_le_centralizer_F4 (h1222 : Stmt12_2_2_F4)
   have hU : ∀ u (hu : u ∈ blockU K₀), ∀ g ∈ A, conjAct (S.WK K) ⟨u, hK₀W (hUK hu)⟩ * g =
       g * conjAct (S.WK K) ⟨u, hK₀W (hUK hu)⟩ := by
     intro u hu g hg
-    obtain ⟨⟨k, hkN⟩, hk, rfl⟩ := Setup.mem_autOn_iff.1 hg
+    obtain ⟨⟨k, hkN⟩, hk, rfl⟩ := CGT.PushingUpLit.BHS.mem_autOn_iff.1 hg
     have hu' : u ∈ X ⊔ blockZ K₀ := by rw [hXZ]; exact hu
-    obtain ⟨x, hx, c, hc, hxc⟩ := S1417.exists_mul_of_mem_sup_of_commute hcXZ hu'
+    obtain ⟨x, hx, c, hc, hxc⟩ := mem_sup_of_comm hcXZ hu'
     have hxW : x ∈ S.WK K := hXW hx
     have hxN : x ∈ Subgroup.normalizer ((S.WK K : Subgroup G) : Set G) :=
       Subgroup.le_normalizer hxW
@@ -167,7 +170,7 @@ theorem autOn_blockQ_le_centralizer_F4 (h1222 : Stmt12_2_2_F4)
       Subtype.ext (Subgroup.mem_centralizer_iff.mp hc.2 k hk).symm
     rw [e, map_mul, hx1, one_mul, ← map_mul, hck, map_mul]
 
-  have hAp : ⁅A, A⁆ = A := by rw [hAdef, ← autOn_commutator hK₀W hK₀W, hK₀p]
+  have hAp : ⁅A, A⁆ = A := by rw [hAdef, ← CGT.PushingUpLit.BHS7.autOn_commutator_eq hK₀W hK₀W, hK₀p]
   set Z := A ⊓ Subgroup.centralizer (A : Set (MulAut ↥(S.WK K))) with hZdef
   have hZA : Z ≤ A := inf_le_left
   have hZAn : A ≤ Subgroup.normalizer (Z : Set (MulAut ↥(S.WK K))) := fun g hg =>
@@ -175,10 +178,10 @@ theorem autOn_blockQ_le_centralizer_F4 (h1222 : Stmt12_2_2_F4)
       mem_normalizer_centralizer_of_mem_normalizer (Subgroup.le_normalizer hg)⟩
   intro r hr g hg
   have hrA : r ∈ A := A4.autOn_mono hQK hr
-  obtain ⟨⟨q, hqN⟩, hq, rfl⟩ := Setup.mem_autOn_iff.1 hr
+  obtain ⟨⟨q, hqN⟩, hq, rfl⟩ := CGT.PushingUpLit.BHS.mem_autOn_iff.1 hr
   have h1 : ∀ g ∈ A, g⁻¹ * conjAct (S.WK K) ⟨q, hqN⟩ * g * (conjAct (S.WK K) ⟨q, hqN⟩)⁻¹ ∈ Z := by
     intro g hg
-    obtain ⟨⟨k, hkN⟩, hk, rfl⟩ := Setup.mem_autOn_iff.1 hg
+    obtain ⟨⟨k, hkN⟩, hk, rfl⟩ := CGT.PushingUpLit.BHS.mem_autOn_iff.1 hg
     have hu : k⁻¹ * q * k * q⁻¹ ∈ blockU K₀ := by
       have : ⁅k⁻¹, q⁆ ∈ ⁅K₀, blockQ K₀⁆ := Subgroup.commutator_mem_commutator (K₀.inv_mem hk) hq
       rw [Subgroup.commutator_comm] at this
@@ -191,7 +194,7 @@ theorem autOn_blockQ_le_centralizer_F4 (h1222 : Stmt12_2_2_F4)
           (⟨k, hkN⟩)⁻¹ * ⟨q, hqN⟩ * ⟨k, hkN⟩ * (⟨q, hqN⟩)⁻¹ := rfl
       rw [e₀, map_mul, map_mul, map_mul, map_inv, map_inv]
     rw [← e]
-    refine Subgroup.mem_inf.mpr ⟨Setup.mem_autOn_iff.2 ⟨_, hUK hu, rfl⟩, ?_⟩
+    refine Subgroup.mem_inf.mpr ⟨CGT.PushingUpLit.BHS.mem_autOn_iff.2 ⟨_, hUK hu, rfl⟩, ?_⟩
     rw [Subgroup.mem_centralizer_iff]
     intro g' hg'
     exact (hU _ hu g' hg').symm
@@ -232,7 +235,7 @@ theorem pCoreOf_autOn_le_centralizer_F4 (h1222 : Stmt12_2_2_F4)
   set N : Subgroup ↥K₀ := (CFSG.Open.pCore 2 ↥A).comap φ with hNdef
   have hNn : N.Normal := (CFSG.LieType.BorelTits.pCore_normal 2).comap φ
 
-  have hAp : ⁅A, A⁆ = A := by rw [hAdef, ← autOn_commutator hK₀W hK₀W, hK₀p]
+  have hAp : ⁅A, A⁆ = A := by rw [hAdef, ← CGT.PushingUpLit.BHS7.autOn_commutator_eq hK₀W hK₀W, hK₀p]
   have hfalse : ∀ {Q : Type} [Group Q] (α : ↥K₀ →* Q), α.ker = CFSG.pCore 2 ↥K₀ →
       N.map α = ⊤ → False := by
     intro Q _ α hαk htop
@@ -286,7 +289,7 @@ theorem pCoreOf_autOn_le_centralizer_F4 (h1222 : Stmt12_2_2_F4)
   have hkQ : (k : G) ∈ blockQ K₀ := ⟨k, by rw [← CFSG.pCore_eq_open]; exact hNO hkN, rfl⟩
   have hrQ : ((r' : ↥A) : MulAut ↥(S.WK K)) ∈ autOn (blockQ K₀) (S.WK K) := by
     rw [← hk]
-    exact Setup.mem_autOn_iff.2 ⟨⟨k, hK₀W k.2⟩, hkQ, rfl⟩
+    exact CGT.PushingUpLit.BHS.mem_autOn_iff.2 ⟨⟨k, hK₀W k.2⟩, hkQ, rfl⟩
   exact hcen _ hrQ g hg
 
 end Setting

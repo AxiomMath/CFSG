@@ -4,6 +4,8 @@ public import CFSG.HardMathSupport.Cooperstein.Coordinator.FFExc.MinPair
 public import CFSG.HardMathSupport.Cooperstein.Coordinator.FFExc.MinSylow7
 public import CFSG.RankThree.GF2n.Smith81.S81E5Uni
 public import CFSG.RankThree.GF2n.Smith81.S81Gen76E7
+import CFSG.Mathlib.Algebra.Notation.Pi.Defs
+import CFSG.Shared.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -263,7 +265,7 @@ theorem exists_map_conj_eq_lvlU_top [Finite K] [CharP K 2] (A : Subgroup (e7Data
     (hel : ∀ a ∈ A, a ^ 2 = 1) (hcard : Nat.card K ^ 27 ≤ Nat.card A) :
     ∃ g : e7Data_valid.minGroup K,
       A.map (MulAut.conj g).toMonoidHom = lvlU e7Data_valid K (fWt Tag.E7.rank) (7 ^ 6) := by
-  obtain ⟨g, hg⟩ := e7_conj_into_posU7 K A (isPGroup_of_sq A hel)
+  obtain ⟨g, hg⟩ := e7_conj_into_posU7 K A (LocalAnalysis.GLTheoremA.kd_isPGroup_two A hel)
   have hcomm : ∀ a ∈ A, ∀ b ∈ A, a * b = b * a := by
     intro a ha b hb
     have h1 : a * a = 1 := by rw [← pow_two]; exact hel a ha

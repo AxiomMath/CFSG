@@ -52,7 +52,7 @@ theorem inf_kernel_eq_bot {M T V₀ V : Subgroup G} (h : Section11.Setting G M T
     apply h.not_TI
     exact Section12.NoncyclicCentralizerTI.isTI_of_one_lt_pRank_centralizer
       h.context.toSection12 hV hp
-      (lt_of_lt_of_le hrank (PrimeRankSylowTransport.pRank_le_of_le hpp hle'))
+      (lt_of_lt_of_le hrank (GLTheoremA.S9.pRank_mono hpp hle'))
 
 
 end CFSG.LocalAnalysis.RankThreeUC.ProofSupport.FaithfulKernelReduction

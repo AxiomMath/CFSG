@@ -26,7 +26,7 @@ theorem sTab_TR {l : List Int} (hl : ∀ s ∈ l, s ≠ 0 ∧ s.natAbs ≤ 18) :
 theorem qTab_TR {j : Nat} (hj : j ≤ 5) :
     TR 3510 (wordTab 3510 orbL.alpha orbL.alpha orbL.beta (invT 3510 orbL.beta) (qWord j))
       (qMap j) :=
-  TR_congr (wordTab_TR (by norm_num) hL _) fun _ hy => (qWord_eq hj hy).symm
+  CFSG.KC.Co2Eleven.Snd.tr_congr (wordTab_TR (by norm_num) hL _) fun _ hy => (qWord_eq hj hy).symm
 
 theorem uTab_TR : TR 3510 (signedTab 3510 orbL.alpha orbL.alpha orbL.beta (invT 3510 orbL.beta) uData)
     (sComp uData) :=
@@ -71,11 +71,11 @@ theorem two_checks : twoChecks 3510
   · rw [beq_iff_eq]
     exact eq_idT_of_TR (by norm_num) (powT_TR (by norm_num) vTab_TR 3) fun y hy => (cent3_pt hy).2
   · rw [beq_iff_eq]
-    exact eq_of_TR (compT_TR' uTab_TR vTab_TR) (compT_TR' vTab_TR uTab_TR) fun y hy => (centComm_pt hy).1
+    exact eq_of_TR (CFSG.KS.RelTR.compT_TR uTab_TR vTab_TR) (CFSG.KS.RelTR.compT_TR vTab_TR uTab_TR) fun y hy => (centComm_pt hy).1
   · rw [beq_iff_eq]
-    exact eq_of_TR (compT_TR' uTab_TR hQi) (compT_TR' hQi uTab_TR) fun y hy => (centComm_pt hy).2.1
+    exact eq_of_TR (CFSG.KS.RelTR.compT_TR uTab_TR hQi) (CFSG.KS.RelTR.compT_TR hQi uTab_TR) fun y hy => (centComm_pt hy).2.1
   · rw [beq_iff_eq]
-    exact eq_of_TR (compT_TR' vTab_TR hQj) (compT_TR' hQj vTab_TR) fun y hy => (centComm_pt hy).2.2
+    exact eq_of_TR (CFSG.KS.RelTR.compT_TR vTab_TR hQj) (CFSG.KS.RelTR.compT_TR hQj vTab_TR) fun y hy => (centComm_pt hy).2.2
   · have hp : ∀ a < 3, ∀ b < 3, (a == 0 && b == 0) = false →
         movesPt 3510 (compT 3510
           (powT 3510 a (signedTab 3510 orbL.alpha orbL.alpha orbL.beta (invT 3510 orbL.beta)
@@ -93,7 +93,7 @@ theorem two_checks : twoChecks 3510
       have hm := allN_spec centProd_ok (3 * a + b - 1) h8
       rw [Nat.succ_eq_add_one, Nat.sub_add_cancel ht] at hm
       obtain ⟨w, hw, hf⟩ := movesK_spec hm
-      have hT := compT_TR' (powT_TR (by norm_num) uTab_TR a) (powT_TR (by norm_num) vTab_TR b)
+      have hT := CFSG.KS.RelTR.compT_TR (powT_TR (by norm_num) uTab_TR a) (powT_TR (by norm_num) vTab_TR b)
       refine movesPt_of hT hw fun e => hf ?_
       unfold centProd
       have e1 : Nat.div (3 * a + b) 3 = a := by

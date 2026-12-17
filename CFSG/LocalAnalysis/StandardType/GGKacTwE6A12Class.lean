@@ -8,14 +8,6 @@ namespace CFSG.StandardType.GGK0MarkedKacIface1587
 
 open CFSG CFSG.Assembly CFSG.StandardType
 
-private theorem twE6_a12_kacRow_type {lab : LargeEvenLabel} {p : ℕ} (row : KacRow lab p)
-    (htag : lab.tag = .twE6) : row.T = .E6 ∧ row.tw = true := by
-  have h := row.type_eq
-  unfold ggKacTypeOfLabel at h
-  rw [htag] at h
-  simp only [Option.some.injEq, Prod.mk.injEq] at h
-  exact ⟨h.1.symm, h.2.symm⟩
-
 private theorem twE6_a12_kacRow_d {lab : LargeEvenLabel} {p : ℕ} (row : KacRow lab p)
     (hn : lab.n = 1) (hp : p = 3) : row.d = 2 := by
   have h : ¬ 3 ∣ 2 ^ 1 - 1 := by decide
@@ -40,7 +32,7 @@ theorem kacRow_twE6_a12_kac_mod_three {lab : LargeEvenLabel} {p : ℕ} (row : Ka
     (j : Fin row.D.orbits.length) (hj : row.D.orbits[j].lab = ⟨.A, 1, 1⟩)
     (hjqs : row.D.orbits[j].qs = false) :
     ¬ row.s.getD 1 0 + row.s.getD 5 0 ≡ row.s.getD 3 0 + row.s.getD 6 0 [MOD 3] := by
-  obtain ⟨hT, htw⟩ := twE6_a12_kacRow_type row htag
+  obtain ⟨hT, htw⟩ := S2MathAs1E6Companion1625.ltrb1r1_kacRow_type_of_tag_tw row htag
   have hd : row.d = 2 := twE6_a12_kacRow_d row hn hp
   have hsmin : k0OrbMin (k0DiagOf (GGKacType.E6)) row.s = row.s := by
     rw [← hT]

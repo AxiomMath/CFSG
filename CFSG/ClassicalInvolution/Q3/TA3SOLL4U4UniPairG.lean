@@ -4,6 +4,7 @@ public import CFSG.ClassicalInvolution.Q3.TA3SOLL4U4Shape
 public import CFSG.ClassicalInvolution.Q3.TA3SOLL4U4PSL
 public import CFSG.ClassicalInvolution.Q3.TA3SOLL4U4UniComm
 public import CFSG.ClassicalInvolution.Q3.TA3SOLL4U4UniPsi
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
 
 public section
 
@@ -30,7 +31,7 @@ theorem normalSimpleShape_of_paired (hp : p ≠ 2) {A : hypSU h 2 0} {l : K} (hl
   have hE := exists_pairFrame h hAe hAg hee hgg heg
   set E := colMat (Sum.elim e g) with hEdef
   obtain ⟨ψ, hψ⟩ := hE.exists_psi
-  have h2 : (2 : K) ≠ 0 := UnitaryHigher.two_ne_zero_of_odd h hp
+  have h2 : (2 : K) ≠ 0 := GH74.Generic.BProg.B3.S45EvenN5D8.two_ne_zero_of_prime_ne_two h hp
   have h4 : 4 ≤ Nat.card K := by
     have hp3 : 3 ≤ p := by have := h.prime.two_le; omega
     rw [h.card]
@@ -85,7 +86,7 @@ theorem normalSimpleShape_of_paired (hp : p ≠ 2) {A : hypSU h 2 0} {l : K} (hl
       obtain ⟨c, hc⟩ := exists_smul_of_hypProj_comm h hmem.symm
       rw [hval B₀] at hc
       exact ⟨c, hc⟩
-    obtain ⟨τ, hτ, hτb⟩ := exists_bar_eq_neg h
+    obtain ⟨τ, hτ, hτb⟩ := GH74.Generic.S45.Uni.exists_bar_neg h
     have hYY := hE.comm_of_forall_smul h2 hτ hτb (hcomm Y ha) (hcomm Y' hb)
     rw [← map_mul, ← map_mul]
     congr 1

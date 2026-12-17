@@ -7,6 +7,9 @@ public import CFSG.LocalAnalysis.AGLEmbedding.BlockOutNine
 public import CFSG.LocalAnalysis.AGLEmbedding.BlockFactReductionsIIASix
 public import CFSG.Alternating.Multipliers.Main
 import CFSG.RankThree.PartOne.N143.Inspect613Even
+import CFSG.Mathlib.Algebra.Star.Basic
+import CFSG.TauCeti.GroupTheory.SpecificGroups.CFSG.Index
+import CFSG.Shared.Adapters.LinearCatalogStated
 
 public section
 
@@ -60,7 +63,7 @@ theorem perm_pow_three_eq_one_of_lt_nine {m : ℕ} (hm : m < 9) {g : Equiv.Perm 
   intro n hn
   have h1 : n ∣ 3 ^ k := (Equiv.Perm.dvd_of_mem_cycleType hn).trans (orderOf_dvd_of_pow_eq_one hg)
   obtain ⟨j, -, rfl⟩ := (Nat.dvd_prime_pow Nat.prime_three).1 h1
-  have h8 : 3 ^ j ≤ m := (Equiv.Perm.le_card_support_of_mem_cycleType hn).trans
+  have h8 : 3 ^ j ≤ m := (Equiv.Perm.le_card_supportFinset_of_mem_cycleType hn).trans
     ((Finset.card_le_univ _).trans (by simp))
   rcases j with _ | _ | j
   · norm_num
@@ -187,7 +190,7 @@ theorem threeDichotomy_of_small
           have hperm :
               ((e (ρ₁ l) : alternatingGroup (Fin 6)) : Equiv.Perm (Fin 6)) ^ 3 ^ k = 1 := by
             rw [← Subgroup.coe_pow, ← map_pow, ← map_pow, hlk, map_one, map_one, Subgroup.coe_one]
-          have h3' := perm_fin_six_pow_three_eq_one hperm
+          have h3' := pow_three_of_three_pow hperm
           have : ρ₁ (l ^ 3) = 1 := by
             apply e.injective
             rw [map_pow, map_pow, map_one]
@@ -225,8 +228,8 @@ theorem threeDichotomy_of_small
       obtain ⟨dd, hv⟩ := d
       simp only at hd'
       subst hd'
-      obtain ⟨hp, hf⟩ := primePower_eq_of_card_eq Nat.prime_seven hq
-      have hc := CFSG.RankThree.PartOne.N143.statedClassicalModel_of_isoLie_A hv e
+      obtain ⟨hp, hf⟩ := primePower_eq_of_card Nat.prime_seven hq
+      have hc := HardMathSupport.Cooperstein.Coordinator.statedClassicalModel_PSL_of_lieA hv e
       rw [hp, hf] at hc
       have hM : Nat.Coprime 3 (Nat.card (hopfMultiplier X)) := by
         rw [card_hopfMultiplier_of_statedClassicalModel hGA hc]
@@ -237,7 +240,7 @@ theorem threeDichotomy_of_small
       obtain ⟨dd, hv⟩ := d
       simp only at hd'
       subst hd'
-      obtain ⟨hp, hf⟩ := primePower_eq_of_card_eq Nat.prime_three hq
+      obtain ⟨hp, hf⟩ := primePower_eq_of_card Nat.prime_three hq
       have hc := CFSG.QuasithinUnique.SQTK.statedClassicalModel_twistedA 2 q hv e
       rw [hp, hf] at hc
       have hM : Nat.Coprime 3 (Nat.card (hopfMultiplier X)) := by

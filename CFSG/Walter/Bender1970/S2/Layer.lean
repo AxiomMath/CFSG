@@ -7,6 +7,8 @@ public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.ComponentLayerPerfect
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Section2.FStarSubnormal
 import CFSG.GroupTheory.LocalCores.Components
 import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Section2.NormalizerLeNormalizerCentralizer
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -49,12 +51,6 @@ variable {G : Type*} [Group G]
 theorem isComponent_subgroupOf_of_isComponentOf {K A : Subgroup G} (hK : IsComponentOf K A) :
     CFSG.IsComponent (K.subgroupOf A) :=
   (isComponent_iff_isComponentOf_top _).mpr (fstar_isComponentOf_subgroupOf_top hK)
-
-theorem subgroupOf_injective_of_le {K K' A : Subgroup G} (hK : K ≤ A) (hK' : K' ≤ A)
-    (h : K.subgroupOf A = K'.subgroupOf A) : K = K' := by
-  have h1 := congrArg (Subgroup.map A.subtype) h
-  rwa [Subgroup.subgroupOf_map_subtype, Subgroup.subgroupOf_map_subtype, inf_of_le_left hK,
-    inf_of_le_left hK'] at h1
 
 variable [Finite G]
 
@@ -112,7 +108,7 @@ theorem isComponentOf_map_conj {K A : Subgroup G} (hK : IsComponentOf K A) {g : 
   rw [hmap] at h1
   have h2 := (isComponent_iff_isComponentOf_top _).mp h1
   refine ⟨hKA, h1.2, ?_⟩
-  exact isQuasisimple_of_mulEquiv' (Subgroup.subgroupOfEquivOfLe hKA) h2.2.2
+  exact Quasithin.Vol2.Ch11.SecS.KF.gwQuasisimple_of_mulEquiv (Subgroup.subgroupOfEquivOfLe hKA) h2.2.2
 
 end ComponentsOf
 
@@ -188,18 +184,18 @@ theorem bender1970_2_4_layer {X : Type} [Group X] [Finite X] (hX : IsAStar X) {t
     have hWK : W ≤ Subgroup.normalizer (K : Set X) :=
       hWE ▸ componentLayerOf_le_normalizer_of_isComponentOf hK
     have hWC : W ≤ Subgroup.normalizer (C : Set X) :=
-      (le_inf W.le_normalizer (hWK.trans (normalizer_le_normalizer_centralizer_subgroup K))).trans
+      (le_inf W.le_normalizer (hWK.trans (normalizer_le_centralizer_normalizer K))).trans
         Subgroup.inf_normalizer_le_normalizer_inf
     have htC : Subgroup.zpowers t ≤ Subgroup.normalizer (C : Set X) := by
       rw [Subgroup.zpowers_le]
       have htK : t ∈ Subgroup.normalizer (K : Set X) := by
-        apply mem_normalizer_of_mem_centralizer
+        apply mem_normalizer_of_mem_centralizer'
         rw [Subgroup.mem_centralizer_iff]
         intro k hk
         exact (Subgroup.mem_centralizer_singleton_iff.mp (hKt hk))
       exact Subgroup.inf_normalizer_le_normalizer_inf
         ⟨hWt (Subgroup.mem_centralizer_singleton_iff.mpr rfl),
-          normalizer_le_normalizer_centralizer_subgroup K htK⟩
+          normalizer_le_centralizer_normalizer K htK⟩
     have hle : ⁅W, Subgroup.zpowers t⁆ ≤ C := by
       rw [← hWE]
       refine commutator_sSup_le _ _ _ (fun K' hK' => ?_) (fun K' hK' => ?_)
@@ -227,3 +223,26 @@ theorem bender1970_2_4_layer {X : Type} [Group X] [Finite X] (hX : IsAStar X) {t
     exact Subtype.ext ((Subgroup.mem_centralizer_iff.mp h1 k₁ k₁.2))
 
 end CFSG.Walter
+
+end
+
+namespace CFSG.Goldschmidt.G53
+open CFSG.GorensteinWalter
+open scoped commutatorElement
+variable {G : Type} [Group G] [Finite G]
+
+public theorem isPGroup_generalizedFitting_inf_normalizer {X U : Subgroup G} {p : ℕ} (hp : p.Prime)
+    (hX : IsPGroup p (generalizedFittingSubgroupOf X)) (hUX : U ≤ X) (hU : IsPGroup p U) :
+    IsPGroup p (generalizedFittingSubgroupOf (X ⊓ Subgroup.normalizer (U : Set G))) := by
+  have hX' : IsPGroup p (generalizedFittingSubgroupOf (⊤ : Subgroup X)) := by
+    have e : generalizedFittingSubgroupOf (⊤ : Subgroup X) ≃* generalizedFittingSubgroupOf X :=
+      ((generalizedFittingSubgroupOf (⊤ : Subgroup X)).equivMapOfInjective X.subtype
+        X.subtype_injective).trans
+        (MulEquiv.subgroupCongr (generalizedFittingSubgroupOf_subgroup_top_eq X))
+    exact hX.of_equiv e.symm
+  have hU' : IsPGroup p (U.subgroupOf X) := hU.of_equiv (Subgroup.subgroupOfEquivOfLe hUX).symm
+  have h := (bender1970_1_8_centralizerNormalizer_pGroup (G := X) p hp hX' _ hU').2
+  have hmap := h.map X.subtype
+  rwa [GorensteinWalter.generalizedFittingSubgroupOf_map_subtype, map_subtype_normalizer_subgroupOf hUX] at hmap
+
+end CFSG.Goldschmidt.G53

@@ -4,6 +4,7 @@ public import CFSG.Quasithin.Recognition.St84.Gen.TreeLLA
 import CFSG.Quasithin.Recognition.St84.Gen.OTwoResMul
 import CFSG.Quasithin.Recognition.St84.Gen.L2RankOne
 import CFSG.Quasithin.Recognition.St84.AppTreeE5
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -78,7 +79,7 @@ private theorem f112ll_mem_of_odd_of_eq_sup_two {P P' T : Subgroup H}
       (QuotientGroup.eq_one_iff n).mpr hn
     rw [hn1, mul_one]
   have hmem : (⟨x, hx⟩ : ↥P) ∈ P'.subgroupOf P :=
-    CFSG.QuasiDihedralFusion.mem_of_odd_orderOf_of_isPGroup_quotient _
+    mem_of_odd_orderOf_of_isPGroup_quotient _
       hquot (by rw [Subgroup.orderOf_mk]; exact hodd)
   exact Subgroup.mem_subgroupOf.mp hmem
 
@@ -472,7 +473,7 @@ theorem f112ll_EOdd_le_sup {L1 L2 S : Subgroup H} (hF : F112HypW L1 L2 S) :
       exact huodd
     have hp' : (p : H) ∈ f112saP2' L1 L2 S := f112ll_mem_P2'_of_odd hF hpP hoddp
     have hX1norm : f112saX1 L1 L2 S ≤ Subgroup.normalizer (oTwoRes L2 : Set H) :=
-      (f112sa_X1_le_bigB L1 L2 S).trans (f112sl_bigB_le_normalizer_oTwoRes hF)
+      (f112sa_X1_le_bigB L1 L2 S).trans (f112sa_bigB_le_normalizer_oTwoRes_right hF)
     have hmem : (p : H) ∈ (oTwoRes L2 : Set H) * (f112saX1 L1 L2 S : Set H) := by
       rw [← Subgroup.coe_mul_of_right_le_normalizer_left (oTwoRes L2)
         (f112saX1 L1 L2 S) hX1norm]

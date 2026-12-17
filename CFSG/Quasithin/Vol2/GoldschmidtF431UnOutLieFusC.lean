@@ -36,7 +36,7 @@ theorem fus_A1 (Fk : Subgroup (K ≃+* K)) {y : Xg h} (hy : y ∈ A1X h) (hy1 : 
       exact ⟨hA, hQ⟩
     obtain ⟨g, hg, e⟩ := hmem
     have hgS : g ∈ gramSU h (miyamotoJ4 K) :=
-      sup_le (miyamotoI1_le_SU h) (miyamotoN1_le_gramSU h) hg
+      sup_le (EvenBN.U4.miyamotoI1_le_gramSU h) (miyamotoN1_le_gramSU h) hg
     refine ⟨z2X h, Or.inr rfl, fus_step' h Fk (g := ⟨g, hgS⟩)
       (mem_Ln_of_mem_I1_sup_N1 h hg) (Subtype.ext ?_)⟩
     change g * (y : GL (Fin 4) K) * g⁻¹ = LocalAnalysis.miyamotoZ2 K

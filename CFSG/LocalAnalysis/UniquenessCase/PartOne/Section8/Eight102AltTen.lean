@@ -4,6 +4,7 @@ module
 import CFSG.LocalAnalysis.UniquenessCase.UC22OddPRank
 public import CFSG.LocalAnalysis.UniquenessCase.PartOne.Section8.Eight102Basic
 public import CFSG.LocalAnalysis.UniquenessCase.PartOne.Section8.Eight102Transport
+import CFSG.Shared.LocalAnalysis.UniquenessCase.UCFront08
 
 public section
 
@@ -34,13 +35,6 @@ theorem barImage_le_centralizer_barImage {L P Q : Subgroup G} (_hPL : P ≤ L)
   have := congrArg (QuotientGroup.mk' (CFSG.pCore 2 ↥L)) hcommL
   simpa only [map_mul] using this
 
-theorem isPerfect_derInf8 (X : Subgroup G) : Group.IsPerfect ↥(F08.DerInf8 X) := by
-  have hperf : Group.IsPerfect ↥((⨅ n : ℕ, Subgroup.derivedSeries ↥X n) : Subgroup ↥X) :=
-    CFSG.perfect_residual_characterization.2.2.1
-  have := hperf
-  unfold F08.DerInf8
-  exact Group.IsPerfect.map X.subtype
-
 omit [Finite G] in
 theorem rhoL_fix_barImage_of_mem_centralizer {L P : Subgroup G} {w : G}
     (_hPL : P ≤ L) (hwN : w ∈ normalizer (L : Set G))
@@ -56,7 +50,7 @@ theorem rhoL_fix_barImage_of_mem_centralizer {L P : Subgroup G} {w : G}
   rw [UC6S846.rhoL_mk]
   apply congrArg QuotientGroup.mk
   apply Subtype.ext
-  rw [UC6S846.rhoL_mk_coe]
+  rw [actN_mk_coe]
   exact hcomm
 
 omit [Finite G] in
@@ -72,7 +66,7 @@ theorem rhoL_fix_image_of_mem_centralizer {L U : Subgroup G} {w : G} {u₀ : ↥
   rw [UC6S846.rhoL_mk]
   apply congrArg QuotientGroup.mk
   apply Subtype.ext
-  rw [UC6S846.rhoL_mk_coe]
+  rw [actN_mk_coe]
   exact hcomm
 
 theorem not_mem_of_rhoL_eq_one {L : Subgroup G} (hZ : center (Bar2 L) = ⊥) {w : G}
@@ -91,7 +85,7 @@ theorem not_mem_of_rhoL_eq_one {L : Subgroup G} (hZ : center (Bar2 L) = ⊥) {w 
   rw [hZ] at hcent
   have hq : (QuotientGroup.mk (⟨w, hwL⟩ : ↥L) : Bar2 L) = 1 := by simpa using hcent
   have hpc : w ∈ CFSG.Open.pCoreOf 2 L :=
-    (CFSG.mem_openPCoreOf_iff (⟨w, hwL⟩ : ↥L)).2 ((QuotientGroup.eq_one_iff _).1 hq)
+    (RankThree.PartTwo.Sec17.PropU.pu_mem_pCoreOf_iff (⟨w, hwL⟩ : ↥L)).2 ((QuotientGroup.eq_one_iff _).1 hq)
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   obtain ⟨k, hk⟩ := (IsPGroup.iff_card).mp (UC6S846.isPGroup_pCoreOf L)
   have hdvd : 5 ∣ 2 ^ k := by

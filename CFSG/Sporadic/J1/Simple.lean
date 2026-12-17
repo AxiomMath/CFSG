@@ -2,8 +2,10 @@ module
 
 public import CFSG.Sporadic.J1.Setup
 public import CFSG.Sporadic.J1.PrimSpec
-public import CFSG.Sporadic.J1.Certificate
 public import CFSG.Sporadic.Th.OrbitSpec
+import Certificates.Kernel.Sporadic.J1K.Final
+import Certificates.Kernel.Sporadic.J1K.Sep
+public meta import Certificates.Data.CFSGNative.J1.Certificate
 
 public section
 
@@ -19,7 +21,7 @@ noncomputable abbrev letters : Array Table := chainLetters orb
 noncomputable abbrev trees : Array Tree := chainTrees 1540 letters chainBase
 
 theorem certificate_parts :
-    actionChecks orb 3 = true := j1_certificate
+    actionChecks orb 3 = true := CertificateChecks.KernelSpor.J1K.j1_cert
 
 theorem actionChecks_parts :
     orbOK 11 7 (pmRel 11) mA mB root orb = true ∧ orb.pts.size = 1540 ∧
@@ -50,7 +52,7 @@ theorem orb_at {i : ℕ} (hi : i < 1540) :
   have h := actionChecks_parts.1
   unfold orbOK at h
   simp only [Bool.and_eq_true, decide_eq_true_eq, beq_iff_eq] at h
-  have hc := (allIn_eq_true.1 h.2) i (Nat.zero_le _) (by rw [orb_size]; exact hi)
+  have hc := (KS.PK.mth_allIn_iff.1 h.2) i (Nat.zero_le _) (by rw [orb_size]; exact hi)
   unfold orbCheckAt at hc
   simp only [Bool.and_eq_true, decide_eq_true_eq, beq_iff_eq, Bool.or_eq_true, orb_size] at hc
   obtain ⟨⟨⟨⟨⟨hv, ha⟩, hb⟩, hra⟩, hrb⟩, ht⟩ := hc
@@ -96,24 +98,13 @@ theorem b_smul_pt
   smul_pt_of_pmRel wfM_mB (by rw [mat_b, toM_mB]) (orb_at hi).1 (orb_at (orb_at hi).2.2.1).1
     (orb_at hi).2.2.2.2.1
 
-theorem minor_ne_of_minorNZ {u w : List ℕ} (h : minorNZ 11 7 u w = true) :
-    ∃ x y : Fin 7, toV 11 7 u x * toV 11 7 w y ≠ toV 11 7 u y * toV 11 7 w x := by
-  unfold minorNZ at h
-  simp only [List.any_eq_true, List.mem_range, bne_iff_ne, ne_eq] at h
-  obtain ⟨x, hx, y, hy, hxy⟩ := h
-  refine ⟨⟨x, hx⟩, ⟨y, hy⟩, ?_⟩
-  simp only [toV]
-  rw [← Nat.cast_mul, ← Nat.cast_mul]
-  intro e
-  exact hxy ((ZMod.natCast_eq_natCast_iff' _ _ 11).1 e)
-
 theorem pt_inj : ∀ i < 1540, ∀ j < 1540, pt i = pt j → i = j := by
   have hsep := parAll_eq_true actionChecks_parts.2.2.1
   have key : ∀ i j, i < j → j < 1540 → pt i = pt j → False := by
     intro i j hij hj he
-    have hc := (allIn_eq_true.1 (hsep i (by rw [orb_size]; omega))) j (by omega)
+    have hc := (KS.PK.mth_allIn_iff.1 (hsep i (by rw [orb_size]; omega))) j (by omega)
       (by rw [orb_size]; exact hj)
-    obtain ⟨x, y, hxy⟩ := minor_ne_of_minorNZ hc
+    obtain ⟨x, y, hxy⟩ := CertificateChecks.KernelSpor.J1K.minor_ne hc
     have hm : vecMulVec (vec i) (vec i) = vecMulVec (vec j) (vec j) := congrArg Cong.val he
     have : Fact (Nat.Prime 11) := ⟨by norm_num⟩
     exact hxy (minor_eq_of_vecMulVec_eq hm x y)

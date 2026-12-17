@@ -70,7 +70,7 @@ theorem inf_sup_le_of_typeI
     obtain ⟨p, hp, r, hr, rfl⟩ := hv'
     have e : d⁻¹ * (p * r) * d = (d⁻¹ * p * d) * (d⁻¹ * r * d) := by group
     rw [e, hdP p hp]
-    exact mul_mem (mem_sup_right hp) (mem_sup_left (hdR r hr))
+    exact mul_mem (Subgroup.mem_sup_right hp) (Subgroup.mem_sup_left (hdR r hr))
   have hsplit : ∀ {S : Subgroup G}, fusionStronglyClosed (S : Set G) T → ∀ v ∈ S ⊓ (R ⊔ P),
       ∃ r ∈ (S ⊓ (R ⊔ P)) ⊓ R, ∃ p ∈ (S ⊓ (R ⊔ P)) ⊓ P, v = r * p := by
     intro S hS v hv
@@ -85,7 +85,7 @@ theorem inf_sup_le_of_typeI
   have hrS₁ : r ∈ S₁ := (mem_inf.mp (h.omega1_le (h₂ (mem_inf.mpr
     ⟨(mem_inf.mp (mem_inf.mp hr).1).1, (mem_inf.mp hr).2⟩)))).1
   have hpS₁K : p ∈ S₁ ⊔ K := by
-    have := mul_mem (inv_mem (mem_sup_left (T := K) hrS₁)) (mem_inf.mp hy).2
+    have := mul_mem (inv_mem (Subgroup.mem_sup_left (T := K) hrS₁)) (mem_inf.mp hy).2
     simpa using this
   have hp' : p ∈ ((S₁ ⊔ K : Subgroup G) : Set G) := hpS₁K
   rw [mul_normal] at hp'
@@ -125,14 +125,14 @@ theorem inf_sup_le
     rw [mul_normal] at hx1
     obtain ⟨s, hs, k, hk, rfl⟩ := hx1
     have hs2 : s ∈ S₂ ⊔ K := by
-      have := mul_mem (mem_inf.mp hx).2 (inv_mem (mem_sup_right (S := S₂) hk))
+      have := mul_mem (mem_inf.mp hx).2 (inv_mem (Subgroup.mem_sup_right (S := S₂) hk))
       simpa using this
     exact mul_mem_sup (mem_inf.mpr ⟨hs, h1 (mem_inf.mpr ⟨hs, hs2⟩)⟩) hk
   · have hx2 : x ∈ ((S₂ ⊔ K : Subgroup G) : Set G) := (mem_inf.mp hx).2
     rw [mul_normal] at hx2
     obtain ⟨s, hs, k, hk, rfl⟩ := hx2
     have hs1 : s ∈ S₁ ⊔ K := by
-      have := mul_mem (mem_inf.mp hx).1 (inv_mem (mem_sup_right (S := S₁) hk))
+      have := mul_mem (mem_inf.mp hx).1 (inv_mem (Subgroup.mem_sup_right (S := S₁) hk))
       simpa using this
     exact mul_mem_sup (mem_inf.mpr ⟨h2 (mem_inf.mpr ⟨hs, hs1⟩), hs⟩) hk
 

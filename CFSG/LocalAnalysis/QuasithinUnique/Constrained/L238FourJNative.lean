@@ -3,6 +3,8 @@ module
 
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.L238FourNative
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.L238FourNorm
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Shared.Mathlib.FieldTheory.Normal.Defs_7
 
 public section
 
@@ -52,9 +54,9 @@ theorem exists_chiBlock_of_chi0Block_catJ
       · exact h
       · exact absurd (hKL.trans (le_of_isExceptionalA7Block_cat h123 hX hSQ h38 hT hcgs hLblock hexc))
           hKM
-    have hNL : ⁅L, thompsonJ T⁆ ≤ L := C1GN.commutator_le_of_le_normalizer hJN
+    have hNL : ⁅L, thompsonJ T⁆ ≤ L := commutator_le_left_of_le_normalizer hJN
     have hLN : L ≤ Subgroup.normalizer ((⁅L, thompsonJ T⁆ : Subgroup G) : Set G) :=
-      A3.le_normalizer_commutator_left L (thompsonJ T)
+      Subgroup.normalizer_commutator_ge_left L (thompsonJ T)
     have hEq : ⁅L, thompsonJ T⁆ = L :=
       C1GN.isShort2_eq_of_isAltQuotient hLblock.1 hm hm3 hmL hNL hLN hnotLJ
     exact ⟨L, hLchi, hEq, hKL, fun hLM => hKM (hKL.trans hLM)⟩

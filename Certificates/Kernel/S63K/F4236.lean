@@ -4,6 +4,8 @@ public import Certificates.Kernel.S63K.FChecks
 public import Certificates.Kernel.S63K.G4235
 public import Certificates.Kernel.S63K.H4240
 public import CFSG.Certificates.Kernel.S63K.F48Sound
+import CFSG.Init.Data.Nat.Basic
+import CFSG.Shared.Certificates.Data.CFSGNative.MonsterB.Co2Chain
 
 public section
 
@@ -13,8 +15,6 @@ namespace CertificateChecks.KernelS63.F4236
 
 open CFSG.D4Hex CFSG.KC.S63K CFSG.KC.Enum CFSG.KS CFSG.KS.SporSch.M24 CFSG.Monster.B.Co2
   CFSG.Monster.B.Co2.Native CertificateChecks.KernelS63 CertificateChecks.KernelS63.HD
-
-theorem beqT {a b : ℕ} (h : Nat.beq a b = true) : a = b := Nat.eq_of_beq_eq_true h
 
 theorem evalW_eq : ∀ w : List ℕ, f48EvalW permArrs w = hexEvalArr permArrs w
   | [] => rfl
@@ -70,15 +70,15 @@ theorem inB_eq {a : Array ℕ} {f : ℕ → ℕ} (h : ∀ x < 819, a[x]! = f x) 
 
 theorem r_parts : FK.O 0 = 71 ∧ FK.Pa 0 = 0 ∧ FK.La 0 = 0 ∧ orbConsK 819 512 FK.O FK.Ps = true := by
   have h := FK.ch4236R
-  simp only [MatL.bAnd_eq, Bool.and_eq_true] at h
-  exact ⟨beqT h.1, beqT h.2.1, beqT h.2.2.1, h.2.2.2⟩
+  simp only [CFSG.KC.C690.gcBA, Bool.and_eq_true] at h
+  exact ⟨Nat.eq_of_beq_eq_true h.1, Nat.eq_of_beq_eq_true h.2.1, Nat.eq_of_beq_eq_true h.2.2.1, h.2.2.2⟩
 
 theorem hC : OCons FK.O FK.Ps 819 512 := G4235.oCons_of r_parts.2.2.2 (by norm_num)
 
 theorem hact : ∀ h < 512, ∀ j < 2,
     (fun j x => (Fa[j]!)[x]!) j (FK.O h) = FK.O (FK.W (2 * h + j)) := by
   intro h hh j hj
-  have e := beqT (MatL.allN_iff.1 (MatL.allN_iff.1 FK.ch4236A h hh) j hj)
+  have e := Nat.eq_of_beq_eq_true (MatL.allN_iff.1 (MatL.allN_iff.1 FK.ch4236A h hh) j hj)
   rw [← e]
   exact (hF hj (hC.o h hh).1).1
 
@@ -93,7 +93,7 @@ theorem R_parts : R.ord.size = 512 ∧ (∀ i < 512, R.ord[i]! = FK.O i) ∧ R.p
     R.pos.size = 819 ∧ (∀ y < 819, R.pos[y]! = if FK.Ps y < 512 then FK.Ps y else 819) ∧
     OTree (fun j x => (Fa[j]!)[x]!) FK.O FK.Pa FK.La 2 512 :=
   orbBFS_of_K (W := FK.W) (by norm_num) r_parts.1 r_parts.2.1 r_parts.2.2.1 hC hact
-    (beqT FK.ch4236Run)
+    (Nat.eq_of_beq_eq_true FK.ch4236Run)
 
 theorem ord_get {i : ℕ} (hi : i < 512) : R.ord[i]! = FK.O i := R_parts.2.1 i hi
 
@@ -127,12 +127,12 @@ theorem lay_get {x : ℕ} (hx : x < 819) : lay0[x]! = FK.L0 x := G4235.lay0_get 
 
 theorem ps_lt {x : ℕ} (hx : x < 819) (h6 : FK.L0 x = 6) : FK.Ps x < 512 := by
   have h := MatL.allN_iff.1 FK.ch4236L x hx
-  simp only [MatL.bAnd_eq, Bool.and_eq_true] at h
+  simp only [CFSG.KC.C690.gcBA, Bool.and_eq_true] at h
   have h2 := h.2
   have e6 : Nat.beq (FK.L0 x) 6 = true := by rw [h6]; rfl
   rw [e6] at h2
   have h3 : Nat.blt (FK.Ps x) 512 = true := h2
-  exact G4235.bltT h3
+  exact CFSG.lt_of_blt h3
 
 theorem o_ps {x : ℕ} (hx : x < 819) (h : FK.Ps x < 512) : FK.O (FK.Ps x) = x := by
   rcases hC.p x hx with e | ⟨-, e⟩
@@ -140,7 +140,7 @@ theorem o_ps {x : ℕ} (hx : x < 819) (h : FK.Ps x < 512) : FK.O (FK.Ps x) = x :
   · exact e
 
 theorem lay_o {i : ℕ} (hi : i < 512) : FK.L0 (FK.O i) = 6 :=
-  beqT (MatL.allN_iff.1 FK.ch4236LO i hi)
+  Nat.eq_of_beq_eq_true (MatL.allN_iff.1 FK.ch4236LO i hi)
 
 theorem sg_succ (k f j : ℕ) : FK.sg k (f + 1) j =
     Bool.rec (motive := fun _ => ℕ) (FK.fw (FK.La j) (FK.sg k f (FK.Pa j))) k (Nat.beq j 0) := rfl
@@ -182,7 +182,7 @@ theorem aF_get {k : ℕ} (hk : k < 819) {y : ℕ} (hy : y < 819) :
     rw [this]
     exact ⟨rfl, by rw [e]; exact b⟩
   · have ha : FK.aF k y = y := by
-      have e : Nat.blt (FK.Ps y) 512 = false := Bool.eq_false_iff.2 fun h => hp (G4235.bltT h)
+      have e : Nat.blt (FK.Ps y) 512 = false := Bool.eq_false_iff.2 fun h => hp (CFSG.lt_of_blt h)
       rw [aF_eq, e]
     rw [ha]
     refine ⟨hf y hy fun i hi e => hp ?_, hy⟩
@@ -207,7 +207,7 @@ theorem fullFail {M i : ℕ} (hM : M < 2 ^ 40) (hi : i < 512) (h0 : i ≠ 0)
   have hm : ∀ y < 819, (compA 819 n a)[y]! = FK.mF (FK.O i) y ∧ FK.mF (FK.O i) y < 819 := by
     intro y hy
     obtain ⟨e1, b1⟩ := aF_get hk hy
-    rw [compA_get hy, e1]
+    rw [KernelSpor.OddCore.compA_get hy, e1]
     exact hn b1
   have hS := MatL.allN_iff.1 FK.ch4236S i hi
   unfold f48FullFail
@@ -219,7 +219,7 @@ theorem fullFail {M i : ℕ} (hM : M < 2 ^ 40) (hi : i < 512) (h0 : i ≠ 0)
     rw [Bool.eq_false_iff]
     intro he
     have := allLt_iff.1 he (FK.X i) hS'.1
-    rw [compA_get hS'.1, idA_get hS'.1, (hm _ hS'.1).1, (hm _ (hm _ hS'.1).2).1] at this
+    rw [KernelSpor.OddCore.compA_get hS'.1, idA_get hS'.1, (hm _ hS'.1).1, (hm _ (hm _ hS'.1).2).1] at this
     exact hS'.2 (beq_iff_eq.1 this)
   · right
     unfold FK.pwOK at hP
@@ -231,7 +231,7 @@ theorem fullFail {M i : ℕ} (hM : M < 2 ^ 40) (hi : i < 512) (h0 : i ≠ 0)
         FK.gF (FK.O i) y < 819 := by
       intro y hy
       obtain ⟨e1, b1⟩ := hq hy
-      rw [compA_get hy, e1]
+      rw [KernelSpor.OddCore.compA_get hy, e1]
       exact hm _ b1
     rw [Bool.eq_false_iff]
     intro he
@@ -261,12 +261,12 @@ theorem lines : f48LinesOK lineTab (f48EvalW permArrs f48NWord) Ba = true := by
     intro j hj
     have hj' := List.mem_range.1 hj
     unfold f48LineInImg
-    rw [e1, compA_get (i := 0) (by norm_num), compA_get (i := 1) (by norm_num),
-      compA_get (i := 5) (by norm_num),
+    rw [e1, KernelSpor.OddCore.compA_get (i := 0) (by norm_num), KernelSpor.OddCore.compA_get (i := 1) (by norm_num),
+      KernelSpor.OddCore.compA_get (i := 5) (by norm_num),
       (hn (x := 0) (by norm_num)).1, (hn (x := 1) (by norm_num)).1, (hn (x := 5) (by norm_num)).1,
       (hB hj' (hn (x := 0) (by norm_num)).2).1, (hB hj' (hn (x := 1) (by norm_num)).2).1,
       (hB hj' (hn (x := 5) (by norm_num)).2).1]
-  rw [e0, e1, H4240.any_congr e2]
+  rw [e0, e1, CertificateChecks.KernelS63.A21112.any_congr e2]
   exact h
 
 theorem all2 (p : ℕ → Bool) : allLt 2 p = (p 0 && p 1) := by
@@ -346,7 +346,7 @@ theorem keyAll {M : ℕ} (hM : M < 2 ^ 40) (hP : ∀ i < 512, FK.pwOK M i = true
 theorem check {M : ℕ} (hM : M < 2 ^ 40) (hP : ∀ i < 512, FK.pwOK M i = true) :
     hexF48Check M f48Base f48NWord f48QWord f48FWords f48BWords lineTab lay0 permArrs = true := by
   have hN := FK.ch4236N
-  simp only [MatL.bAnd_eq, Bool.and_eq_true] at hN
+  simp only [CFSG.KC.C690.gcBA, Bool.and_eq_true] at hN
   obtain ⟨hn0, hnm, hqm, hFB, hBB⟩ := hN
   unfold hexF48Check
   simp only [Bool.and_eq_true]
@@ -361,8 +361,8 @@ theorem check {M : ℕ} (hM : M < 2 ^ 40) (hP : ∀ i < 512, FK.pwOK M i = true)
     refine ⟨⟨?_, ?_⟩, ?_⟩
     · unfold eqA
       refine allLt_iff.2 fun x hx => ?_
-      rw [compA_get hx, idA_get hx, (hn hx).1, (hn (hn hx).2).1]
-      exact beq_iff_eq.2 (beqT (MatL.allN_iff.1 FK.ch4236NN x hx))
+      rw [KernelSpor.OddCore.compA_get hx, idA_get hx, (hn hx).1, (hn (hn hx).2).1]
+      exact beq_iff_eq.2 (Nat.eq_of_beq_eq_true (MatL.allN_iff.1 FK.ch4236NN x hx))
     · rw [(hn (x := 0) (by norm_num)).1]
       exact hn0
     · rw [maps_eq fun x hx => (hn hx).1]
@@ -381,7 +381,7 @@ theorem check {M : ℕ} (hM : M < 2 ^ 40) (hP : ∀ i < 512, FK.pwOK M i = true)
           FK.nw (FK.fw j (FK.nw x)) := by
         intro x hx
         unfold f48Conj
-        rw [compA_get hx, compA_get hx, (hn hx).1, (hF hj (hn hx).2).1, (hn (hF hj (hn hx).2).2).1]
+        rw [KernelSpor.OddCore.compA_get hx, KernelSpor.OddCore.compA_get hx, (hn hx).1, (hF hj (hn hx).2).1, (hn (hF hj (hn hx).2).2).1]
       rw [inB_eq hc]
       exact h.2
   · unfold f48BsOK
@@ -393,10 +393,10 @@ theorem check {M : ℕ} (hM : M < 2 ^ 40) (hP : ∀ i < 512, FK.pwOK M i = true)
   · unfold f48LayOK
     simp only [Bool.and_eq_true]
     refine ⟨?_, allLt_iff.2 fun x hx => ?_⟩
-    · rw [lay_get (by norm_num), beqT FK.ch4236L0]
+    · rw [lay_get (by norm_num), Nat.eq_of_beq_eq_true FK.ch4236L0]
       rfl
     · have h := MatL.allN_iff.1 FK.ch4236L x hx
-      simp only [MatL.bAnd_eq, Bool.and_eq_true] at h
+      simp only [CFSG.KC.C690.gcBA, Bool.and_eq_true] at h
       rw [lay_get hx]
       exact h.1
 

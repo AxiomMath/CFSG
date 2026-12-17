@@ -27,40 +27,6 @@ theorem map_range_psuConj_le_innDiagSubgroup {X : Type} [Group X] {n : ℕ} {K :
       simp [MulAut.congr_apply]
     rwa [h2] at h1
 
-theorem commutator_mem_range_psuConj {p f : ℕ} {K : Type} [Field K]
-    (h : UnitaryFieldData p f K) (hq : 2 < p ^ f) (α β : MulAut (unitaryPSU h 3)) :
-    α * β * α⁻¹ * β⁻¹ ∈ (psuConj h).range := by
-  have : Finite K := h.finite
-  have : (psuConj h).range.Normal := (stdPinnedPSU3_stable (h := h) hq).normal
-  obtain ⟨A, σ, rfl⟩ := exists_psuConj_mul_psuField hq α
-  obtain ⟨B, τ, rfl⟩ := exists_psuConj_mul_psuField hq β
-  have hqA : QuotientGroup.mk' (psuConj h).range (psuConj h A) = 1 :=
-    (QuotientGroup.eq_one_iff _).mpr ⟨A, rfl⟩
-  have hqB : QuotientGroup.mk' (psuConj h).range (psuConj h B) = 1 :=
-    (QuotientGroup.eq_one_iff _).mpr ⟨B, rfl⟩
-  have hcomm : ∀ σ τ : K ≃+* K,
-      psuField h σ * psuField h τ = psuField h τ * psuField h σ := fun σ τ => by
-    conv_lhs => rw [← map_mul]
-    conv_rhs => rw [← map_mul]
-    rw [ringAut_mul_comm K σ τ]
-  apply (QuotientGroup.eq_one_iff _).mp
-  change QuotientGroup.mk' (psuConj h).range
-    ((psuConj h A * psuField h σ) * (psuConj h B * psuField h τ) *
-      (psuConj h A * psuField h σ)⁻¹ * (psuConj h B * psuField h τ)⁻¹) = 1
-  simp only [map_mul, map_inv, hqA, hqB, one_mul]
-  rw [show QuotientGroup.mk' (psuConj h).range (psuField h σ) *
-      QuotientGroup.mk' (psuConj h).range (psuField h τ) *
-      (QuotientGroup.mk' (psuConj h).range (psuField h σ))⁻¹ *
-      (QuotientGroup.mk' (psuConj h).range (psuField h τ))⁻¹ = 1 by
-    rw [show QuotientGroup.mk' (psuConj h).range (psuField h σ) *
-        QuotientGroup.mk' (psuConj h).range (psuField h τ) =
-        QuotientGroup.mk' (psuConj h).range (psuField h τ) *
-        QuotientGroup.mk' (psuConj h).range (psuField h σ) by
-      conv_lhs => rw [← map_mul]
-      conv_rhs => rw [← map_mul]
-      rw [hcomm σ τ]]
-    group]
-
 end CFSG.RankThree.PartTwo.KFacts
 
 end

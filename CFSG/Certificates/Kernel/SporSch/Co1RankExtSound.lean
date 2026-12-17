@@ -6,6 +6,8 @@ public import Mathlib.Data.Rat.Floor
 public import Mathlib.Data.Sym.Sym2.Init
 public import Mathlib.Tactic.NormNum.GCD
 public import Mathlib.Tactic.Positivity.Finset
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -15,14 +17,6 @@ variable {G : Type*} [Group G]
 
 @[expose] def Good (S : Subgroup G) (A : Set G) (E : Subgroup G) : Prop :=
   E ≤ S ∧ (∀ x ∈ E, x * x = 1) ∧ (∀ x ∈ E, ∀ y ∈ E, x * y = y * x) ∧ ∀ x ∈ E, x ≠ 1 → x ∉ A
-
-theorem mem_map_conj {s x : G} {E : Subgroup G} :
-    x ∈ E.map (MulAut.conj s).toMonoidHom ↔ s⁻¹ * x * s ∈ E := by
-  constructor
-  · rintro ⟨e, he, rfl⟩
-    simpa [MulAut.conj_apply, mul_assoc] using he
-  · intro h
-    exact ⟨_, h, by simp [MulAut.conj_apply, mul_assoc]⟩
 
 theorem good_map {S : Subgroup G} {A : Set G} (hA : ∀ s ∈ S, ∀ x, s * x * s⁻¹ ∈ A ↔ x ∈ A)
     {E : Subgroup G} (hE : Good S A E) {s : G} (hs : s ∈ S) :
@@ -98,8 +92,8 @@ theorem ext_step {S : Subgroup G} {A : Set G} (hA : ∀ s ∈ S, ∀ x, s * x * 
   have hXE : (R (r + 1) a').map (MulAut.conj s).toMonoidHom ≤ E :=
     hH ▸ sup_le hRE ((Subgroup.zpowers_le).2 hyE)
   intro x hx
-  rw [mem_map_conj, inv_inv]
-  exact hXE (mem_map_conj.2 (by simpa [mul_assoc] using hx))
+  rw [mem_conj, inv_inv]
+  exact hXE (mem_conj.2 (by simpa [mul_assoc] using hx))
 
 theorem card_le_of_ext {S : Subgroup G} {A : Set G} (hA : ∀ s ∈ S, ∀ x, s * x * s⁻¹ ∈ A ↔ x ∈ A)
     {c : G} (R : ℕ → ℕ → Subgroup G) (n : ℕ → ℕ) (hn : 0 < n 1) (hR1 : R 1 0 = Subgroup.zpowers c)

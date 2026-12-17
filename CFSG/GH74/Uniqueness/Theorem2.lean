@@ -2,6 +2,7 @@ module
 
 public import CFSG.GH74.Uniqueness.Section5Cor57
 public import CFSG.GH74.Uniqueness.Section6Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
 
 public section
 
@@ -12,20 +13,9 @@ open Subgroup
 variable {X : Type} [Group X] [Finite X] {Z : Set X} {M : Subgroup X}
 
 omit [Finite X] in
-theorem card_conjugate (A : Subgroup X) (g : X) : Nat.card ↥(conjugate A g) = Nat.card A :=
-  Subgroup.card_map_of_injective (MulAut.conj g⁻¹).injective
-
-omit [Finite X] in
 theorem card_eq_of_mem_omega {β : Subgroup X} (hβ : β ∈ omega M) : Nat.card β = Nat.card M := by
   obtain ⟨g, rfl⟩ := hβ
-  exact card_conjugate M g
-
-omit [Finite X] in
-theorem exists_isSylowOf_ge {p : ℕ} [Fact p.Prime] {K P : Subgroup X} (hPK : P ≤ K)
-    (hP : IsPGroup p P) : ∃ R : Subgroup X, ABGLocalTools.IsSylowOf p R K ∧ P ≤ R := by
-  obtain ⟨Q, hQ⟩ := (hP.comap_subtype (K := K)).exists_le_sylow
-  refine ⟨(Q : Subgroup ↥K).map K.subtype, ⟨Q, rfl⟩, fun x hx => ?_⟩
-  exact ⟨⟨x, hPK hx⟩, hQ (show (⟨x, hPK hx⟩ : ↥K) ∈ P.subgroupOf K from hx), rfl⟩
+  exact GLS.Stage1.Thm3.Sec8.conjugate_card M g
 
 theorem ZDSetup.theorem2b (S : ZDSetup X Z M) {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2)
     (hno : ¬ ∃ P : Subgroup X, IsPGroup p P ∧ (omegaFix M (P : Set X)).ncard = 2) :
@@ -49,7 +39,7 @@ theorem ZDSetup.theorem2b (S : ZDSetup X Z M) {p : ℕ} (hp : p.Prime) (hp2 : p 
   have hSyl : ∀ γ ∈ omegaFix M (P : Set X), γ ≠ β → ABGLocalTools.IsSylowOf p P (β ⊓ γ) := by
     intro γ hγ hγβ
     have hPle : P ≤ β ⊓ γ := le_inf hPβ (h.mem_omegaFix_iff.mp hγ).2
-    obtain ⟨R₀, hR₀syl, hPR₀⟩ := exists_isSylowOf_ge (p := p) hPle hPp
+    obtain ⟨R₀, hR₀syl, hPR₀⟩ := LocalAnalysis.UniquenessCase.PartTwo.sylowOf_ge (p := p) hPle hPp
     have hβR : β ∈ omegaFix M (R₀ : Set X) :=
       h.mem_omegaFix_iff.mpr ⟨hβ, hR₀syl.le.trans inf_le_left⟩
     have hγR : γ ∈ omegaFix M (R₀ : Set X) :=
@@ -66,7 +56,7 @@ theorem ZDSetup.theorem2b (S : ZDSetup X Z M) {p : ℕ} (hp : p.Prime) (hp2 : p 
   have htrans0 : ∀ γ ∈ omegaFix M (P : Set X), ∃ s ∈ normalizer (P : Set X), conjugate β s = γ := by
     intro γ hγ
     by_cases hγβ : γ = β
-    · exact ⟨1, one_mem _, by rw [hγβ, conjugate_one]⟩
+    · exact ⟨1, one_mem _, by rw [hγβ, ComponentClassification.LiteratureLocal.conjugate_one']⟩
     · obtain ⟨s, -, hsN, hs1, -⟩ := h.exists_swap_of_isSylowOf hZ hp hp2 hβ hγ.1 (Ne.symm hγβ)
         (hSyl γ hγ hγβ)
       exact ⟨s, hsN, hs1⟩
@@ -76,7 +66,7 @@ theorem ZDSetup.theorem2b (S : ZDSetup X Z M) {p : ℕ} (hp : p.Prime) (hp2 : p 
     obtain ⟨s₁, hs₁N, hs₁⟩ := htrans0 γ hγ
     obtain ⟨s₂, hs₂N, hs₂⟩ := htrans0 δ hδ
     refine ⟨s₁⁻¹ * s₂, (normalizer (P : Set X)).mul_mem ((normalizer (P : Set X)).inv_mem hs₁N) hs₂N, ?_⟩
-    rw [← hs₁, conjugate_conjugate, mul_inv_cancel_left, hs₂]
+    rw [← hs₁, Quasithin.H13.A7.conjugate_conjugate_eq_conjugate_mul, mul_inv_cancel_left, hs₂]
   refine ⟨htrans, ?_⟩
   obtain ⟨γ₁, hγ₁, hγ₁β⟩ : ∃ γ ∈ omegaFix M (P : Set X), γ ≠ β := by
     by_contra hall
@@ -99,20 +89,20 @@ theorem ZDSetup.theorem2b (S : ZDSetup X Z M) {p : ℕ} (hp : p.Prime) (hp2 : p 
     obtain ⟨n, hnN, hn⟩ := htrans δ hδP β hβP
     have hR'β : conjugate R n ≤ β := by
       have hRδ : R ≤ δ := (h.mem_omegaFix_iff.mp hδ).2
-      have := conjugate_mono hRδ n
+      have := GLS.C3.Layer1.Back.conjugate_le_conjugate' hRδ n
       rwa [hn] at this
     have hPR' : P ≤ conjugate R n := by
-      have := conjugate_mono hPR n
-      rwa [conjugate_eq_iff_mem_normalizer.mpr hnN] at this
+      have := GLS.C3.Layer1.Back.conjugate_le_conjugate' hPR n
+      rwa [OddStandard.SmallF3.Omega.conjugate_eq_normalizer_iff.mpr hnN] at this
     have hR'3 : 3 ≤ (omegaFix M ((conjugate R n : Subgroup X) : Set X)).ncard := by
       rw [ncard_omegaFix_conjugate]
       exact hR3
     have hR'P : conjugate R n = P :=
-      hPmax _ (isPGroup_conjugate hR.pgroup n) hR'β hR'3 hPR'
+      hPmax _ (GLS.C3.Layer1.Back.isPGroup_conjugate' hR.pgroup n) hR'β hR'3 hPR'
     have : R = P := by
-      have h1 : conjugate (conjugate R n) n⁻¹ = R := conjugate_conjugate_inv R n
+      have h1 : conjugate (conjugate R n) n⁻¹ = R := Quasithin.H13.conjugate_conjugate_inv' R n
       rw [← h1, hR'P]
-      exact conjugate_eq_iff_mem_normalizer.mpr ((normalizer (P : Set X)).inv_mem hnN)
+      exact OddStandard.SmallF3.Omega.conjugate_eq_normalizer_iff.mpr ((normalizer (P : Set X)).inv_mem hnN)
     exact this.le
   have h52 := S.prop52 p hp hp2 P hmax52
   intro γ hγ
@@ -124,9 +114,9 @@ theorem ZDSetup.theorem2b (S : ZDSetup X Z M) {p : ℕ} (hp : p.Prime) (hp2 : p 
   refine ⟨n⁻¹ * u * n, hZ.2 u hu n, ?_, ?_⟩
   · exact (normalizer (P : Set X)).mul_mem
       ((normalizer (P : Set X)).mul_mem ((normalizer (P : Set X)).inv_mem hnN) huN) hnN
-  · rw [← hn, conjugate_conjugate]
+  · rw [← hn, Quasithin.H13.A7.conjugate_conjugate_eq_conjugate_mul]
     have e : n * (n⁻¹ * u * n) = u * n := by group
-    rw [e, ← conjugate_conjugate, hδ₀u]
+    rw [e, ← Quasithin.H13.A7.conjugate_conjugate_eq_conjugate_mul, hδ₀u]
 
 theorem ZDSetup.theorem2a (S : ZDSetup X Z M) {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2)
     (hex : ∃ P : Subgroup X, IsPGroup p P ∧ (omegaFix M (P : Set X)).ncard = 2) :
@@ -154,7 +144,7 @@ theorem ZDSetup.theorem2a (S : ZDSetup X Z M) {p : ℕ} (hp : p.Prime) (hp2 : p 
       (Set.toFinite _)
   have hγP : γ₀ ∈ omegaFix M (P : Set X) := by rw [hΩP]; exact Or.inr rfl
   have hPle : P ≤ β₀ ⊓ γ₀ := le_inf hPF.2.1 (h.mem_omegaFix_iff.mp hγP).2
-  obtain ⟨R₀, hR₀syl, hPR₀⟩ := exists_isSylowOf_ge (p := p) hPle hPF.1
+  obtain ⟨R₀, hR₀syl, hPR₀⟩ := LocalAnalysis.UniquenessCase.PartTwo.sylowOf_ge (p := p) hPle hPF.1
   have hR₀F : F R₀ := by
     refine ⟨hR₀syl.isPGroup, hR₀syl.le.trans inf_le_left, ?_⟩
     have hsub : ({β₀, γ₀} : Set (Subgroup X)) ⊆ omegaFix M (R₀ : Set X) := by
@@ -171,7 +161,7 @@ theorem ZDSetup.theorem2a (S : ZDSetup X Z M) {p : ℕ} (hp : p.Prime) (hp2 : p 
   obtain ⟨s, hs, Q, hQp, -, hsQ, hQcnt, hQfix⟩ := (S.cor57 hnot p hp hp2).1
   obtain ⟨lam, ⟨hlamΩ, hslam⟩, hlamuniq⟩ := h.existsUnique_fixed_point hZ hs
   have hQlam : Q ≤ lam := hQfix lam hlamΩ hslam
-  obtain ⟨R, hRsyl, hQR⟩ := exists_isSylowOf_ge (p := p) hQlam hQp
+  obtain ⟨R, hRsyl, hQR⟩ := LocalAnalysis.UniquenessCase.PartTwo.sylowOf_ge (p := p) hQlam hQp
   have hPβ₀ : ABGLocalTools.IsSylowOf p P β₀ := hPtop.of_le hPF.2.1 le_top
   have hRtop : ABGLocalTools.IsSylowOf p R ⊤ := by
     refine ABGLocalTools.isSylowOf_of_card le_top ?_
@@ -201,12 +191,12 @@ theorem ZDSetup.theorem2a (S : ZDSetup X Z M) {p : ℕ} (hp : p.Prime) (hp2 : p 
     Subgroup.le_normalizer ((h.conjugate_eq_iff_mem hlamΩ).mp hslam)
   have hsE : s ∈ normalizer ((lam ⊓ δ ⊓ conjugate δ s : Subgroup X) : Set X) := by
     rw [inf_assoc]
-    exact mem_normalizer_inf hslamN (mem_normalizer_inf_conjugate (M := δ) hs2)
+    exact LocalAnalysis.WeakClosure81.seven_twelve_root_mem_normalizer_inf hslamN (mem_normalizer_inf_conjugate (M := δ) hs2)
   have hEF : lam ⊓ δ ⊓ conjugate δ s ≤ δ ⊓ conjugate δ s := fun x hx =>
     ⟨(Subgroup.mem_inf.mp (Subgroup.mem_inf.mp hx).1).2, (Subgroup.mem_inf.mp hx).2⟩
   obtain ⟨V, hVsyl, hQV, hsV⟩ :=
     h.prop37a_omega hZ hs hδΩ hsδ hp hp2 hEF hsE hQE hQp hsQ
-  have hVodd := odd_card_of_isPGroup hp hp2 hVsyl.isPGroup
+  have hVodd := odd_card_of_pgroup_ne_two hp hp2 hVsyl.isPGroup
   have hVD : V ≤ lam ⊓ δ := hVsyl.le.trans inf_le_left
   have hIV := h.prop38b_omega hZ hs hlamΩ hslam hδΩ hδlam hp hp2 hVD hVsyl.isPGroup hsV
   have hcntV : zCosetNum Z V s = zNumShare Z M p := by
@@ -240,7 +230,7 @@ theorem ZDSetup.theorem2a (S : ZDSetup X Z M) {p : ℕ} (hp : p.Prime) (hp2 : p 
   rw [hΩV] at hδsV
   rcases hδsV with h1 | h1
   · apply hδlam
-    have h2 : conjugate (conjugate δ s) s = δ := by rw [conjugate_conjugate, hs2, conjugate_one]
+    have h2 : conjugate (conjugate δ s) s = δ := by rw [Quasithin.H13.A7.conjugate_conjugate_eq_conjugate_mul, hs2, ComponentClassification.LiteratureLocal.conjugate_one']
     rw [h1, hslam] at h2
     exact h2.symm
   · exact hsδ h1

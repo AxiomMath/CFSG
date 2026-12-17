@@ -36,6 +36,7 @@ public import Mathlib.Tactic.NormNum.Parity
 public import Mathlib.Tactic.NormNum.Prime
 public import Mathlib.Tactic.NormNum.RealSqrt
 public import Mathlib.Topology.Sheaves.Init
+import CFSG.Shared.Mathlib.Algebra.Group.Nat.Defs_3
 
 public section
 
@@ -61,24 +62,10 @@ open CFSG.KC.Enum CFSG.KC.LL CFSG.KC.LL.HNX
   qv T 1 i < n ∧ fldW YB (1729 * r) 1729 = spread MS (xv T (qv T 1 i)) ∧
     pp T (qv T 1 i) ≤ 2 * i + 2
 
-theorem fldW_eq (r o w : Nat) : fldW r o w = r / 2 ^ o % 2 ^ w := by
-  unfold fldW
-  change (r >>> o) &&& ((1 <<< w) - 1) = _
-  rw [Nat.shiftLeft_eq, Nat.one_mul, Nat.and_two_pow_sub_one_eq_mod, Nat.shiftRight_eq_div_pow]
-
-theorem strictN_eq (y : Nat) (k : Nat → Nat) : strictN y k = k y := by
-  cases y <;> rfl
-
-theorem strictB_eq (y : Nat) (k : Nat → Bool) : strictB y k = k y := by
-  cases y <;> rfl
-
-theorem loopStrictN_eq (y : Nat) (k : Nat → Nat) : CFSG.KC.Loop.strictN y k = k y := by
-  cases y <;> rfl
-
 theorem getRec_eq (T : Nat → Nat) (RB i : Nat) :
     getRec T RB i = T (i / 64) / 2 ^ (i % 64 * RB) % 2 ^ RB := by
   unfold getRec
-  rw [loopStrictN_eq, fldW_eq]
+  rw [Ord.strictN_eqO, fldW_eq]
   have e1 : Nat.shiftRight i (nat_lit 6) = i / 64 := by
     change i >>> 6 = _
     rw [Nat.shiftRight_eq_div_pow]
@@ -98,3 +85,14 @@ theorem getRec_leaf (T : Nat → Nat) (b r : Nat) (hr : r < 64) :
 end CFSG.KS.SporSch.HNXP
 
 end
+
+namespace CFSG.KS.SporSch.HNXP
+open CFSG.KC.LL
+open CFSG.KS.SporSch
+set_option maxRecDepth 100000
+
+public theorem fldW_lt (x o w : Nat) : fldW x o w < 2 ^ w := by
+  rw [fldW_eq]
+  exact Nat.mod_lt _ (Nat.two_pow_pos w)
+
+end CFSG.KS.SporSch.HNXP

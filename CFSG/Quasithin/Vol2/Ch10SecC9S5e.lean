@@ -2,31 +2,13 @@ module
 
 public import CFSG.Quasithin.Vol2.Ch10SecC9S5d
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.CampbellBlockCentrality
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
 
 public section
 
 namespace CFSG.Quasithin.Vol2.Ch10.SecC
 
 open CFSG.Open CFSG.Quasithin.H13 CFSG.QuasithinUnique CFSG.Quasithin
-
-theorem center_alt7 : Subgroup.center ↥(alternatingGroup (Fin 7)) = ⊥ := by
-  have := alternatingGroup.isSimpleGroup (α := Fin 7) (by simp)
-  rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal (Subgroup.center ↥(alternatingGroup (Fin 7)))
-    with h | h
-  · exact h
-  · exfalso
-    have ha : Equiv.swap (0 : Fin 7) 1 * Equiv.swap 0 2 ∈ alternatingGroup (Fin 7) := by
-      rw [Equiv.Perm.mem_alternatingGroup]; decide
-    have hb : Equiv.swap (0 : Fin 7) 1 * Equiv.swap 0 3 ∈ alternatingGroup (Fin 7) := by
-      rw [Equiv.Perm.mem_alternatingGroup]; decide
-    set a : ↥(alternatingGroup (Fin 7)) := ⟨_, ha⟩
-    set b : ↥(alternatingGroup (Fin 7)) := ⟨_, hb⟩
-    have hab := Subgroup.mem_center_iff.mp (h ▸ Subgroup.mem_top a) b
-    have h1 : Equiv.swap (0 : Fin 7) 1 * Equiv.swap 0 3 * (Equiv.swap 0 1 * Equiv.swap 0 2) =
-        Equiv.swap 0 1 * Equiv.swap 0 2 * (Equiv.swap 0 1 * Equiv.swap 0 3) :=
-      congrArg Subtype.val hab
-    revert h1
-    decide
 
 variable {G : Type} [Group G] [Finite G] {T L I : Subgroup G}
 

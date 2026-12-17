@@ -73,10 +73,10 @@ variable {p f : ℕ} [Fact p.Prime] {G : Type} [Group G] [Finite G]
 theorem oddCore_le_centralizer_of_localOddCentral {Ω : Set (Subgroup G)} {K : Subgroup G} {z : G}
     (hK : K ∈ Ω) (hz : IsClassicalMember p f K z) (hP1 : LocalOddCentral Ω {z}) :
     oddCoreIn K ≤ Subgroup.centralizer (K : Set G) := by
-  have hKz : K ∈ centralizingMembers Ω {z} := ⟨hK, isSubnormal_le hz.subnormal⟩
+  have hKz : K ∈ centralizingMembers Ω {z} := ⟨hK, IsSubnormal.le hz.subnormal⟩
   have hKY : K ≤ centralizingLayer Ω {z} := le_centralizingLayer hKz
   have hsub : IsSubnormal K (centralizingLayer Ω {z}) := by
-    have h := isSubnormal_inf hz.subnormal (centralizingLayer Ω {z})
+    have h := IsSubnormal.inf hz.subnormal (centralizingLayer Ω {z})
     rwa [inf_eq_left.mpr hKY, inf_eq_right.mpr (centralizingLayer_le_centralizer Ω {z})] at h
   have hO := oddCoreIn_le_of_isSubnormal hsub
   intro o ho
@@ -100,7 +100,7 @@ theorem isQuasisimple_of_localOddCentral (hq : 5 ≤ p ^ f) {Ω : Set (Subgroup 
     omega
   obtain ⟨e⟩ := hz.nonempty_equiv
   have hKq : CFSG.Open.IsQuasisimple (K ⧸ componentClassificationOddCore K) :=
-    Components.quasisimple_of_equiv e (CFSG.ClassicalInvolution.isQuasisimple_specialLinearGroup_two
+    Open.IsQuasisimple.of_mulEquiv e (CFSG.ClassicalInvolution.isQuasisimple_specialLinearGroup_two
       h4)
   have hc := oddCore_le_centralizer_of_localOddCentral hK hz hP1
   have : Group.IsPerfect K := hz.perfect

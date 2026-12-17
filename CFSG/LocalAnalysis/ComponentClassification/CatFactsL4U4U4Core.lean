@@ -4,6 +4,9 @@ public import CFSG.LocalAnalysis.ComponentClassification.CatFactsL4U4U4Order
 public import CFSG.LocalAnalysis.ComponentInitial.UnitaryHigherInvolutionCentralizer
 public import CFSG.Adapters.ProjectiveSpecialLinear
 public import CFSG.LocalAnalysis.ComponentClassification.CatFactsL4U4Proj
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.LinearAlgebra.FiniteDimensional.Defs
+import CFSG.Shared.Mathlib.LinearAlgebra.FiniteDimensional.Defs
 
 public section
 
@@ -91,7 +94,7 @@ theorem det_eq_of_isCompl_smul {R V : Type*} [Field R] [AddCommGroup V] [Module 
   have hT : T = (e : (W₁ × W₂) →ₗ[R] V) ∘ₗ P ∘ₗ (e.symm : V →ₗ[R] (W₁ × W₂)) := by
     refine LinearMap.ext fun v => ?_
     obtain ⟨⟨x, y⟩, rfl⟩ := e.surjective v
-    rw [LinearMap.comp_apply, LinearMap.comp_apply, LinearEquiv.coe_coe, LinearEquiv.coe_coe,
+    rw [LinearMap.comp_apply, LinearMap.comp_apply, LinearEquiv.coe_toLinearMap, LinearEquiv.coe_toLinearMap,
       LinearEquiv.symm_apply_apply, hP, LinearMap.prodMap_apply, LinearMap.smul_apply,
       LinearMap.smul_apply, LinearMap.id_apply, LinearMap.id_apply, he,
       Submodule.coe_prodEquivOfIsCompl', Submodule.coe_prodEquivOfIsCompl', map_add,
@@ -99,14 +102,6 @@ theorem det_eq_of_isCompl_smul {R V : Type*} [Field R] [AddCommGroup V] [Module 
     rfl
   rw [hT, LinearMap.det_conj, hP, LinearMap.det_prodMap, LinearMap.det_smul, LinearMap.det_smul,
     LinearMap.det_id, LinearMap.det_id, mul_one, mul_one]
-
-omit [Field K] in
-theorem finite_generalLinearGroup' {R W : Type*} [Field R] [Finite R] [AddCommGroup W]
-    [Module R W] [FiniteDimensional R W] : Finite (LinearMap.GeneralLinearGroup R W) := by
-  have : Finite W := Module.finite_of_finite R
-  exact Finite.of_injective
-    (fun g : LinearMap.GeneralLinearGroup R W => ((g : W →ₗ[R] W) : W → W))
-    fun _ _ hgg => Units.ext (LinearMap.ext (congrFun hgg))
 
 @[expose] noncomputable def toProjU (n : ℕ) :
     ClassicalGroups.UnitaryFlag.unitarySU p f K n →* sesqProjUnitary h (stdHermForm h n) :=
@@ -174,12 +169,12 @@ theorem unitary_four_core (hp2 : p ≠ 2) (A g : ClassicalGroups.UnitaryFlag.uni
     exact hM
   have hsum := Submodule.finrank_add_eq_of_isCompl hcompl
   rw [hfin] at hsum
-  have hcharK : (2 : K) ≠ 0 := two_ne_zero_of_odd h hp2
+  have hcharK : (2 : K) ≠ 0 := GH74.Generic.BProg.B3.S45EvenN5D8.two_ne_zero_of_prime_ne_two h hp2
   rcases hN with hN1 | hN1
   ·
     exfalso
     obtain ⟨-, hsepP, hsepM, e₁, -⟩ := hsplit hN1
-    have : Finite (LinearMap.GeneralLinearGroup K (Fin 4 → K)) := finite_generalLinearGroup'
+    have : Finite (LinearMap.GeneralLinearGroup K (Fin 4 → K)) := finite_GL
     set ybar := toProjU h 4 g with hybar
     have hyC : ybar ∈ Subgroup.centralizer
         {(QuotientGroup.mk' (sesqNormOneScalars h B)) Asq} :=
@@ -222,17 +217,17 @@ theorem unitary_four_core (hp2 : p ≠ 2) (A g : ClassicalGroups.UnitaryFlag.uni
         Subtype.ext hm1
       rw [this, map_one]
     have : Finite (LinearMap.GeneralLinearGroup K (eigenPlus l (unitaryOp Asq))) :=
-      finite_generalLinearGroup'
+      finite_GL
     have : Finite (LinearMap.GeneralLinearGroup K (eigenMinus l (unitaryOp Asq))) :=
-      finite_generalLinearGroup'
+      finite_GL
     have hP1 : u.1 = 1 := by
-      apply eq_one_of_pow_eq_one_of_not_dvd hs
+      apply eq_one_of_pow_prime hs
         (not_dvd_card_sesqUnitaryGroup h ((stdHermForm_isSymm h 4).domRestrict _) hsepP rfl
           hdimP (by omega) hs hs2 hsq)
       rw [← Prod.pow_fst, hu1]
       rfl
     have hM1 : u.2 = 1 := by
-      apply eq_one_of_pow_eq_one_of_not_dvd hs
+      apply eq_one_of_pow_prime hs
         (not_dvd_card_sesqUnitaryGroup h ((stdHermForm_isSymm h 4).domRestrict _) hsepM rfl
           hdimM (by omega) hs hs2 hsq)
       rw [← Prod.pow_snd, hu1]
@@ -270,9 +265,9 @@ theorem unitary_four_core (hp2 : p ≠ 2) (A g : ClassicalGroups.UnitaryFlag.uni
     have hdet1 : LinearMap.det (unitaryOp Asq) = 1 := by
       have h1 : unitaryOp Asq = Matrix.toLin' ((A : GL (Fin 4) K) : Matrix (Fin 4) (Fin 4) K) := by
         refine LinearMap.ext fun v => ?_
-        rw [Matrix.toLin'_apply]
+        rw [Matrix.toLin'_apply', Matrix.mulVecLin_apply]
         exact toSesq_apply h 4 A v
-      rw [h1, LinearMap.det_toLin']
+      rw [h1, Matrix.toLin'_apply', Matrix.det_mulVecLin]
       exact ((ClassicalGroups.UnitaryFlag.mem_unitarySU_iff h).1 A.2).1
     have hl4 : l ^ 4 = 1 := by
       rw [hdet1] at hdet

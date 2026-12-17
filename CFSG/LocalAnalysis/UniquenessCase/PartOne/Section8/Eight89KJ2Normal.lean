@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.UniquenessCase.PartOne.Section8.Eight89KJ2Basic
 import CFSG.GroupTheory.CoprimeActionSupport.NormalSubgroupSylowJoin
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 
@@ -82,7 +83,7 @@ theorem j2AutCore_comap_conj_dvd {J : Type} [Group J] [Finite J] (hcard : Nat.ca
     (hN : ∀ k ∈ K, MulAut.conj k ∈ normalizer (S : Set (MulAut J))) :
     K ≤ normalizer ((S.comap (MulAut.conj : J →* MulAut J) : Subgroup J) : Set J) ∧
       Nat.card (S.comap (MulAut.conj : J →* MulAut J)) ∣ 16 := by
-  have hconj := mulAut_conj_injective_of_center_eq_bot hcenter
+  have hconj := conj_inj_of_center_bot hcenter
   have hT₀p : IsPGroup 2 (S.comap (MulAut.conj : J →* MulAut J)) :=
     hS.comap_of_injective _ hconj
   have hKN := k91j2n_normalizer K S hN

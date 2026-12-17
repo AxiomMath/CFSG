@@ -15,10 +15,6 @@ open CFSG.LieType.Chevalley.C2E6Overlap (K bar)
 attribute [-instance] instCommGroupOfIsSimpleGroupOfIsNilpotent
   instAddCommGroupOfIsSimpleAddGroupOfIsNilpotent
 
-theorem bar_eq_zero_iff {a : K} : bar a = 0 ↔ a = 0 :=
-  ⟨fun h => by rw [← C2E6Overlap.bar_bar a, h, C2E6Overlap.bar_zero],
-    fun h => by rw [h, C2E6Overlap.bar_zero]⟩
-
 theorem mul_bar_self_of_ne_zero {a : K} (ha : a ≠ 0) : a * bar a = 1 := by
   have h := FiniteField.pow_card_sub_one_eq_one a ha
   rw [C2E6Overlap.card_K] at h
@@ -75,7 +71,7 @@ theorem uHerm_swap (v w : UV) : uHerm w v = bar (uHerm v w) := by
   simp only [uHerm, C2E6Overlap.bar_add, C2E6Overlap.bar_mul, C2E6Overlap.bar_bar]; ring
 
 theorem uHerm_eq_zero_comm {v w : UV} : uHerm v w = 0 ↔ uHerm w v = 0 := by
-  rw [uHerm_swap v w, bar_eq_zero_iff]
+  rw [uHerm_swap v w, C2E6Overlap.bar_eq_zero_iff]
 
 theorem uHerm_eq_zero_of_isTI {U : Submodule K UV} (hU : ∀ v ∈ U, uHerm v v = 0) {u v : UV}
     (hu : u ∈ U) (hv : v ∈ U) : uHerm u v = 0 := by

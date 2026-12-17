@@ -3,6 +3,7 @@ module
 public import CFSG.GH74.GLS.Stage2.Signalizer.Ivk8P4S55BTStmt
 public import CFSG.GH74.GLS.Stage2.Signalizer.Ivk8P4S55BTRkL3Aut
 public import CFSG.GH74.GLS.Stage2.Signalizer.Ivk8P4S55EL3Hbar
+import CFSG.Shared.LocalAnalysis.ComponentInitial.LinearCoverModel_2
 
 public section
 

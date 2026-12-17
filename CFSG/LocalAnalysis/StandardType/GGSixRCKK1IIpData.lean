@@ -89,8 +89,8 @@ theorem card_centralizer_rA8 :
     rw [Equiv.Perm.Disjoint.cycleType_mul hdisj,
       (Equiv.Perm.isCycle_swap (by decide : (0 : Fin 8) ≠ 1)).cycleType,
       (Equiv.Perm.isCycle_swap (by decide : (2 : Fin 8) ≠ 3)).cycleType,
-      Equiv.Perm.card_support_swap (by decide : (0 : Fin 8) ≠ 1),
-      Equiv.Perm.card_support_swap (by decide : (2 : Fin 8) ≠ 3)]
+      Equiv.Perm.card_supportFinset_swap (by decide : (0 : Fin 8) ≠ 1),
+      Equiv.Perm.card_supportFinset_swap (by decide : (2 : Fin 8) ≠ 3)]
     norm_num [Multiset.replicate_succ]
   exact CFSG.EvenSporadicStandard.HNRecog.Section3.y4a_card_Gx_two_two hs
 

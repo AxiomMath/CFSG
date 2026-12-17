@@ -256,7 +256,7 @@ theorem oddCentralizes_layer_psl [IsSimpleGroup G] (hs : Q3T8.Asc77.Hyp23Setting
   have : Group.IsPerfect (modelUniv .PSL 4 3 1 Fact.out).K :=
     Group.isPerfect_def.2
       (CFSG.ClassicalInvolution.ModelFacts.modelClauseZero .PSL 4 3 1 Fact.out trivial
-        Q3T7S23.admissible_psl4_three).1.1
+        CFSG.ClassicalInvolution.Q3.Q3TC.statedLieAdmissible_sl4_three).1.1
   have hπk : (proj 4 (GaloisField 3 1)).ker = Subgroup.center SL(4, GaloisField 3 1) :=
     (ker_proj (n := 4) (K := GaloisField 3 1)).trans (scalars_eq_center 4 (GaloisField 3 1))
   have hnY : n ∈ Subgroup.normalizer (P.ψ.range : Set G) := by

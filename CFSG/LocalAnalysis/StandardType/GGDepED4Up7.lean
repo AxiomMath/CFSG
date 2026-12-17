@@ -130,7 +130,7 @@ theorem ggDepED4Up7Cfg_of_alignedW (hFix : GGTBFixInput) (hFixK : GGTBFixNbrInpu
       · exact ⟨Sum.inr a, rfl⟩
   have hAK' : ggAutomizer K Bs = Subgroup.closure (Set.range ΦK) := by
     rw [hAK, ← hAKrange]
-  have hcart := l05nEU_cartan_of_reindex e hCLcartan hML
+  have hcart := e6Cartan_reindex e hCLcartan hML
   have hdep : ¬ LinearIndependent (ZMod p) (fun i : Λ => h (Sum.inl i)) :=
     l05nEU_dep hFix hp2 hp3 hH hx hxL e hCLcartan hML
       (φ := fun i : Λ => φ (Sum.inl i)) (h := fun i : Λ => h (Sum.inl i))
@@ -138,7 +138,7 @@ theorem ggDepED4Up7Cfg_of_alignedW (hFix : GGTBFixInput) (hFixK : GGTBFixNbrInpu
       (hpair := fun i j => hpairL i j) (hAL := hAL)
   have hx1 : (⟨x, hx⟩ : ↥Bs) ≠ 1 := by
     intro h1
-    exact l05nDD1_x_ne_one hH (by simpa using congrArg Subtype.val h1)
+    exact l6aF_x_ne_one hH (by simpa using congrArg Subtype.val h1)
   have hxVne : xV ≠ 0 := by
     intro h0
     apply hx1

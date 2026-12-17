@@ -1,6 +1,9 @@
 module
 
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HSStd.Zassenhaus.PartA.S10Quot
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.GroupTheory.QuotientGroup.Finite
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -27,7 +30,7 @@ theorem card_cen_tu_eq (S : FusionSetup G L A t u) (hn : ¬ IsConj t u)
   have hcard2 : Nat.card (zpowers (wOf (t * u))) = 2 := by
     have : orderOf (wOf (t * u)) = 2 := orderOf_eq_prime (by rw [pow_two]; exact hw) hw1
     rw [Nat.card_zpowers, this]
-  rw [hcard2, card_eq_of_isSporadic_hs hX] at h
+  rw [hcard2, Outer.card_of_hs hX] at h
   omega
 
 omit [Finite G] in
@@ -75,13 +78,13 @@ theorem ncard_invol7680_le {X : Type} [Group X] [Finite X] (hX : IsSporadic X .H
     {z : X | orderOf z = 2 ∧ Nat.card (centralizer ({z} : Set X)) = 7680}.ncard ≤ 5775 := by
   by_cases hne : {z : X | orderOf z = 2 ∧ Nat.card (centralizer ({z} : Set X)) = 7680} = ∅
   · rw [hne]; simp
-  obtain ⟨z₀, hz₀⟩ := Set.nonempty_iff_ne_empty.2 hne
+  obtain ⟨z₀, hz₀⟩ := Set.ne_empty_iff_nonempty.1 hne
   have hsub : {z : X | orderOf z = 2 ∧ Nat.card (centralizer ({z} : Set X)) = 7680} ⊆
       {x : X | IsConj z₀ x} := by
     intro z hz
     exact isConj_of_card_centralizer_eq_hs hX z₀ z hz₀.1 hz.1 (hz₀.2.trans hz.2.symm)
   have h := ncard_isConj_mul_card_centralizer z₀
-  rw [hz₀.2, card_eq_of_isSporadic_hs hX] at h
+  rw [hz₀.2, Outer.card_of_hs hX] at h
   have h2 := Set.ncard_le_ncard hsub (Set.toFinite _)
   omega
 
@@ -134,7 +137,7 @@ theorem ncard_conj_u_le (S : FusionSetup G L A t u) (hn : ¬ IsConj t u)
       exact ⟨hx, x.2⟩
   have hsub : SH ⊆ {wOf (t * u)} ∪ ({x | IsConj uH x} ∪ mkT (t * u) ⁻¹' B7) := by
     intro x hx
-    have hxo : orderOf (x : G) = 2 := (orderOf_eq_of_isConj' hx).symm.trans hu2
+    have hxo : orderOf (x : G) = 2 := (HNRecog.Section3.orderOf_eq_of_isConj_five hx).symm.trans hu2
     have hxx : (x : G) * x = 1 := by
       have := pow_orderOf_eq_one (x : G)
       rwa [hxo, pow_two] at this

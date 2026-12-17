@@ -3,6 +3,7 @@ module
 public import CFSG.GH74.QTGen4.OrderOverH
 public import CFSG.GH74.QTGen4.DCopy.Quasithin.Vol2.Ch12Sec5Statements
 public import CFSG.Quasithin.H13.L1332Inputs
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
 
 public section
 

@@ -2,7 +2,8 @@ module
 
 public import CFSG.RankThree.PartOne.K159.AutPair
 public import CFSG.Sporadic.Schreier.TitsStab
-public import Certificates.Certificate14973
+import Certificates.Kernel.TitsW.P14973
+public import CFSG.RankThree.PartOne.K159.AutTitsInputs
 
 public section
 
@@ -20,7 +21,7 @@ theorem rep_powArr {x : Array ℕ} {σ : Equiv.Perm (Fin 1755)} (hx : Rep 1755 x
 theorem autWitness_titsD :
     AutWitness 5 ↥titsD := by
   obtain ⟨hlA, hlB, hlG, hA5, hB5, hAB, hdist, hga, hgb, hmov⟩ :=
-    Certificates.certificate14973
+    CertificateChecks.KernelTitsW.P14973.autCheck
   have rA := rep_wordArr_titsT hlA
   have rB := rep_wordArr_titsT hlB
   have rG := rep_wordArr_titsT hlG

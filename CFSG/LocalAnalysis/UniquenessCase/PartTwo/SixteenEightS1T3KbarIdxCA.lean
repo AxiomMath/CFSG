@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenEightS1T3InvA
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenEightS1T3IrrNat
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Defs
 
 public section
 
@@ -27,19 +28,6 @@ abbrev s16t3_U (L : Subgroup (MulAut W)) (J : Subgroup W) : Type :=
     (φ : ↥J ≃* ↥J') : Prop :=
   ∀ l ∈ L, ∀ u : ↥J, ∀ hu : l (u : W) ∈ J,
     ((φ ⟨l (u : W), hu⟩ : ↥J') : W) * ((α * l * α⁻¹) ((φ u : ↥J') : W))⁻¹ ∈ fixV L
-
-theorem s16t3_mem_map_fixV_iff {L : Subgroup (MulAut W)} {a : MulAut W}
-    (ha : a ∈ Subgroup.normalizer (L : Set (MulAut W))) (w : W) :
-    a w ∈ fixV L ↔ w ∈ fixV L := by
-  have hfix := s16t3_inv_map_fixV_normalizer (E := L) ha
-  constructor
-  · intro h
-    rw [← hfix] at h
-    obtain ⟨z, hz, hz'⟩ := Subgroup.mem_map.mp h
-    rwa [a.injective hz'] at hz
-  · intro hw
-    rw [← hfix]
-    exact Subgroup.mem_map.mpr ⟨w, hw, rfl⟩
 
 theorem s16t3_injective_toMonoidHom (a : MulAut W) :
     Function.Injective (a.toMonoidHom : W → W) :=
@@ -236,7 +224,7 @@ theorem s16t3_stableUnder_map {L : Subgroup (MulAut W)} {J : Subgroup W}
   intro l hl v hv
   obtain ⟨w, hw, rfl⟩ := Subgroup.mem_map.mp hv
   refine Subgroup.mem_map.mpr ⟨(a⁻¹ * l * a) w,
-    hJ _ (inv_conj_mem_of_mem_normalizer ha hl) _ hw, ?_⟩
+    hJ _ (Asc94.conj_mem_of_normalizer ha hl) _ hw, ?_⟩
   simp [MulAut.mul_apply]
 
 theorem s16t3_subgroupCongr_pres {L : Subgroup (MulAut W)} {H K : Subgroup W} (h : H = K) :
@@ -274,7 +262,7 @@ theorem s16t3_eq_mod_fixV_of_isEquivariant [Finite W] {A L T : Subgroup (MulAut 
     intro l hl u hu
     refine ⟨J.mul_mem (ρ _).2 (J.inv_mem ?_), hρ l hl u hu⟩
     exact hstableJ l hl (ρ u) (ρ u).2
-  have hconcl := SumOfNatShape.eq_of_equivariant h.quasi hnat ρ hZρ' hρ'
+  have hconcl := s16t3_eq_of_equivariant h.quasi hnat ρ hZρ' hρ'
   intro u
   have hzu : ((ρ u : ↥J) : W) * (u : W)⁻¹ ∈ fixV L := (Subgroup.mem_inf.mp (hconcl u)).2
   have hzJ : ((ρ u : ↥J) : W) * (u : W)⁻¹ ∈ J :=

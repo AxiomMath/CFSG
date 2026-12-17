@@ -3,6 +3,12 @@ module
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Induction.Transport
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Solomon78.GlobSylow
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Solomon78.General
+import CFSG.Mathlib.Algebra.Group.Commutator
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Mathlib.GroupTheory.IsPerfect
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement_3
 
 public section
 
@@ -13,42 +19,6 @@ namespace CFSG.EvenSporadicStandard.Induction.Fi.V3
 open Subgroup CFSG.EvenSporadicStandard CFSG.EvenSporadicStandard.Solomon78
 
 variable {H : Type} [Group H]
-
-theorem le_of_isPerfect_of_index_le_two [Finite H] {N L : Subgroup H} [N.Normal]
-    (hN : N.index ≤ 2) (hL : Group.IsPerfect ↥L) : L ≤ N := by
-  have hpos : 0 < N.index := Nat.pos_of_ne_zero Subgroup.index_ne_zero_of_finite
-  rcases (by omega : N.index = 1 ∨ N.index = 2) with h | h
-  · rw [Subgroup.index_eq_one] at h
-    rw [h]
-    exact le_top
-  · have hcard : Nat.card (H ⧸ N) = 2 := by rwa [← Subgroup.index_eq_card]
-    have : IsCyclic (H ⧸ N) := isCyclic_of_prime_card hcard
-    have : IsMulCommutative (H ⧸ N) := IsCyclic.isMulCommutative
-    let f : L →* H ⧸ N := (QuotientGroup.mk' N).comp L.subtype
-    have : Group.IsPerfect f.range := Group.IsPerfect.range f
-    have : Subsingleton f.range := Group.IsPerfect.subsingleton_of_isMulCommutative
-    intro x hx
-    have hfx : f ⟨x, hx⟩ = 1 :=
-      congrArg Subtype.val (Subsingleton.elim (f.rangeRestrict ⟨x, hx⟩) 1)
-    exact (QuotientGroup.eq_one_iff (N := N) x).mp hfx
-
-theorem commutator_eq_self_of_perfect {K : Subgroup H} (hK : Group.IsPerfect ↥K) : ⁅K, K⁆ = K := by
-  have h := congrArg (Subgroup.map K.subtype) (Group.isPerfect_def.1 hK)
-  rw [_root_.commutator_def, Subgroup.map_commutator, ← MonoidHom.range_eq_map,
-    Subgroup.range_subtype] at h
-  exact h
-
-theorem commutator_mul_mul_of_commute' {a b c d : H} (hbc : Commute b c)
-    (hbd : Commute b d) (hda : Commute d a) : ⁅a * b, c * d⁆ = ⁅a, c⁆ := by
-  have e1 : b * c * d * b⁻¹ = c * d := by
-    rw [hbc.eq, mul_assoc c b d, hbd.eq]
-    group
-  rw [commutatorElement_def, commutatorElement_def]
-  calc a * b * (c * d) * (a * b)⁻¹ * (c * d)⁻¹ = a * (b * c * d * b⁻¹) * a⁻¹ * d⁻¹ * c⁻¹ := by
-        group
-    _ = a * c * (d * a⁻¹) * d⁻¹ * c⁻¹ := by rw [e1]; group
-    _ = a * c * (a⁻¹ * d) * d⁻¹ * c⁻¹ := by rw [hda.inv_right.eq]
-    _ = a * c * a⁻¹ * c⁻¹ := by group
 
 theorem commutator_mem_of_cosets {O : Subgroup H} {u x y : H}
     (hcomm : ∀ c ∈ O, u * c = c * u)
@@ -233,20 +203,6 @@ theorem eq_one_or_eq_of_mul_self_eq_one {K L N : Subgroup H} {u x : H} (hu2 : or
         _ = 1 := hxx
     rw [h, hO c hc hcN hcc, mul_one]
 
-theorem map_subtype_map_conj' {N : Subgroup H} (A : Subgroup ↥N) (g : ↥N) :
-    (A.map (MulAut.conj g).toMonoidHom).map N.subtype =
-      (A.map N.subtype).map (MulAut.conj (g : H)).toMonoidHom := by
-  rw [Subgroup.map_map, Subgroup.map_map]
-  congr 1
-
-theorem mem_normalizer_subgroupOf {N K : Subgroup H} {g : ↥N}
-    (hg : (g : H) ∈ normalizer (K : Set H)) :
-    g ∈ normalizer ((K.subgroupOf N : Subgroup ↥N) : Set ↥N) := by
-  rw [mem_normalizer_iff] at hg ⊢
-  intro n
-  rw [Subgroup.mem_subgroupOf, Subgroup.mem_subgroupOf]
-  exact hg (n : H)
-
 theorem stdBare_subgroupOf [Finite H] {N K : Subgroup H} (hKN : K ≤ N)
     (h1 : ∀ g ∈ N, ⁅K, K.map (conjHom g)⁆ ≠ ⊥)
     (h2 : ∀ g ∈ N, g ∉ normalizer (K : Set H) → ∀ x ∈ N, x ∈ centralizer (K : Set H) →
@@ -255,7 +211,7 @@ theorem stdBare_subgroupOf [Finite H] {N K : Subgroup H} (hKN : K ≤ N)
   refine ⟨fun g hbot => ?_, fun g hg => ?_⟩
   · apply h1 g g.2
     have h := congrArg (Subgroup.map N.subtype) hbot
-    rw [Subgroup.map_commutator, Subgroup.map_bot, map_subtype_map_conj',
+    rw [Subgroup.map_commutator, Subgroup.map_bot, map_subtype_map_conj,
       Subgroup.map_subgroupOf_eq_of_le hKN] at h
     exact h
   · by_contra hodd
@@ -277,7 +233,7 @@ theorem stdBare_subgroupOf [Finite H] {N K : Subgroup H} (hKN : K ≤ N)
       have h3 := congrArg Subtype.val this
       simp only [Subgroup.coe_mul, Subgroup.coe_inv] at h3
       rw [← h3]; group
-    have := h2 g g.2 (fun hn => hg (mem_normalizer_subgroupOf hn)) (x : H) (x : ↥N).2
+    have := h2 g g.2 (fun hn => hg (uc22pwex_mem_normalizer_subgroupOf hn)) (x : H) (x : ↥N).2
       (hcomm _ hxC) (by rw [hyH]; exact hcomm _ hyC) hxx
     have hx1 : x = 1 := Subtype.ext (Subtype.ext this)
     rw [hx1, orderOf_one] at hx

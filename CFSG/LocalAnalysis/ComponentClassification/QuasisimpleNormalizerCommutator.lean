@@ -28,7 +28,7 @@ theorem eq_factor {G : Type*} [Group G] (factor : Subgroup G)
   let localGenerated := generated.subgroupOf factor
   let : localGenerated.Normal := Subgroup.normal_subgroupOf_of_le_normalizer
     (Subgroup.normalizer_commutator_ge_left factor (Subgroup.zpowers actor))
-  rcases Quasisimple.normal_le_center_or_eq_top hquasisimple localGenerated with hcentral | htop
+  rcases LieType.SeitzGeneration.ExcHigh.normal_central_or_top_of_isQuasisimple hquasisimple localGenerated with hcentral | htop
   · let : Group.IsPerfect factor := ⟨hquasisimple.1⟩
     let localAutomorphism : MulAut factor :=
       (MulAut.conj actor).subgroupMap factor |>.trans

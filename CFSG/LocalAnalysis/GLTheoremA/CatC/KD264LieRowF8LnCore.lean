@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.GLTheoremA.CatC.KD264LieRowX1LinCoreFinal
+import CFSG.Mathlib.RingTheory.Polynomial.Dickson
 
 public section
 
@@ -72,9 +73,9 @@ theorem core_good_c (D : PieceData E X ρf)
   have hinv2 : ∀ x ∈ X p₂, ρf p₂ x ∈ X p₂ := fun x hx => D.inv p₂ (ρf p₂) (D.gen_mem p₂) x hx
   obtain ⟨w₁, hw₁X, hw₁0⟩ := exists_ne_zero_of_ne_bot (D.irr p₁).1
   obtain ⟨w₂, hw₂X, hw₂0⟩ := exists_ne_zero_of_ne_bot (D.irr p₂).1
-  have li₁ := li_plane hw₁X hw₁0 (fun x => cube_apply (pow3_eq_one_of_mem D.ab (D.gen_mem p₁)) x)
+  have li₁ := li_plane hw₁X hw₁0 (fun x => cube_apply' (pow3_eq_one_of_mem D.ab (D.gen_mem p₁)) x)
     (D.plane_fixed hp₁) (D.plane_quad hp₁) hinv1
-  have li₂ := li_plane hw₂X hw₂0 (fun x => cube_apply (pow3_eq_one_of_mem D.ab (D.gen_mem p₂)) x)
+  have li₂ := li_plane hw₂X hw₂0 (fun x => cube_apply' (pow3_eq_one_of_mem D.ab (D.gen_mem p₂)) x)
     (D.plane_fixed hp₂) (D.plane_quad hp₂) hinv2
   have hr1 : LinearMap.range (psiOf w₁ (ρf p₁)) = X p₁ := psiOf_range hw₁X hinv1 hp₁ li₁
   have hr2 : LinearMap.range (psiOf w₂ (ρf p₂)) = X p₂ := psiOf_range hw₂X hinv2 hp₂ li₂
@@ -180,7 +181,7 @@ theorem core_good_c (D : PieceData E X ρf)
     rw [Subgroup.coe_mul, Subgroup.coe_mul, Subgroup.coe_inv, ← hA]
     exact hconj _ g.2 A
   have hQ : CFSG.Open.IsQuasisimple ↥(glueSL hcU phiU).range :=
-    CFSG.LargeExtraspecial.Bridge.isQuasisimple_of_mulEquiv
+    RankThreeCoreUniqueness.Helpers.quasisimple_of_mulEquiv
       (MonoidHom.ofInjective (glueSL_injective hcU phiU)) isQuasisimple_sl_F4
   have hcenter : Subgroup.center ↥(glueSL hcU phiU).range = ⊥ := by
     rw [eq_bot_iff]

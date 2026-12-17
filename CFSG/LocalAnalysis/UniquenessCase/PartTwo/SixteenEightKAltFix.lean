@@ -9,6 +9,8 @@ public import CFSG.LocalAnalysis.SeitzReduction.EPilotPosition
 public import CFSG.Quasithin.Background.G6Natural
 public import CFSG.Quasithin.EmptyFaithful.S1422Basic
 public import CFSG.RankThree.PartTwo.Sec4.Census.Item44TwoCoverModels
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -16,28 +18,24 @@ namespace CFSG.LocalAnalysis.UniquenessCase.PartTwo
 
 open CFSG.Quasithin
 
-private lemma s16k_zmod2_eq_one {a : ZMod 2} (ha : a ≠ 0) : a = 1 := by
-  have h : ∀ b : ZMod 2, b = 0 ∨ b = 1 := by decide
-  exact (h a).resolve_left ha
-
 lemma s16k_exists_pcycle_fix {n p : ℕ} {m : G6.PermMod n} (hp : p.Prime) (hpodd : Odd p)
     (s : Finset (Fin n)) (hscard : s.card = p) {b : ZMod 2}
     (hconst : ∀ i ∈ s, Multiplicative.toAdd m i = b) :
-    ∃ c : Equiv.Perm (Fin n), c.IsCycle ∧ c.support = s ∧ orderOf c = p ∧
+    ∃ c : Equiv.Perm (Fin n), c.IsCycle ∧ c.supportFinset = s ∧ orderOf c = p ∧
       c ∈ alternatingGroup (Fin n) ∧ G6.permAct n c m = m := by
   obtain ⟨c, hcon, hcsup⟩ := Finset.exists_cycleOn s
   have hsnt : (s : Set (Fin n)).Nontrivial :=
     Finset.nontrivial_coe.mpr
       (Finset.one_lt_card_iff_nontrivial.mp (by rw [hscard]; exact hp.one_lt))
-  have hcsupp : c.support = s := by
+  have hcsupp : c.supportFinset = s := by
     refine le_antisymm hcsup ?_
     intro x hx
-    exact Equiv.Perm.mem_support.mpr (hcon.apply_ne hsnt hx)
+    exact Equiv.Perm.mem_supportFinset_iff.mpr (hcon.apply_ne hsnt hx)
   have hcyc : c.IsCycle := by
     rw [Equiv.Perm.isCycle_iff_exists_isCycleOn]
     refine ⟨(s : Set (Fin n)), hsnt, hcon, fun x hx => ?_⟩
     rw [← hcsupp]
-    exact Equiv.Perm.mem_support.mpr hx
+    exact Equiv.Perm.mem_supportFinset_iff.mpr hx
   have hord : orderOf c = p := by
     rw [hcyc.orderOf, hcsupp, hscard]
   have hsign : Equiv.Perm.sign c = 1 := by
@@ -51,11 +49,11 @@ lemma s16k_exists_pcycle_fix {n p : ℕ} {m : G6.PermMod n} (hp : p.Prime) (hpod
     by_cases hi : i ∈ s
     · have hi' : c⁻¹ i ∈ s := by
         rw [← hcsupp]
-        refine (Equiv.Perm.apply_mem_support (f := c) (x := c⁻¹ i)).mp ?_
-        simpa using (show i ∈ c.support from by rw [hcsupp]; exact hi)
+        refine (Equiv.Perm.apply_mem_supportFinset (f := c) (x := c⁻¹ i)).mp ?_
+        simpa using (show i ∈ c.supportFinset from by rw [hcsupp]; exact hi)
       rw [hconst (c⁻¹ i) hi', hconst i hi]
     · have hci : c i = i := by
-        rw [← Equiv.Perm.notMem_support, hcsupp]
+        rw [← Equiv.Perm.notMem_supportFinset_iff, hcsupp]
         exact hi
       have hcinv : c⁻¹ i = i := (Equiv.symm_apply_eq c).mpr hci.symm
       rw [hcinv]
@@ -109,14 +107,14 @@ theorem s16k_alt_fix_noncyclic (n : ℕ) {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2
   obtain ⟨s1, s2, hs1card, hs2card, hs1side, hs2side, hsdisj⟩ := hmain
   have hdata1 : ∃ b : ZMod 2, ∀ i ∈ s1, Multiplicative.toAdd m i = b := by
     rcases hs1side with hsub | hsub
-    · refine ⟨1, fun i hi => s16k_zmod2_eq_one ?_⟩
+    · refine ⟨1, fun i hi => zmod_two_eq_one ?_⟩
       simpa [Δ] using hsub hi
     · refine ⟨0, fun i hi => ?_⟩
       have hmem : i ∉ Δ := (Finset.mem_sdiff.mp (hsub hi)).2
       simpa [Δ] using hmem
   have hdata2 : ∃ b : ZMod 2, ∀ i ∈ s2, Multiplicative.toAdd m i = b := by
     rcases hs2side with hsub | hsub
-    · refine ⟨1, fun i hi => s16k_zmod2_eq_one ?_⟩
+    · refine ⟨1, fun i hi => zmod_two_eq_one ?_⟩
       simpa [Δ] using hsub hi
     · refine ⟨0, fun i hi => ?_⟩
       have hmem : i ∉ Δ := (Finset.mem_sdiff.mp (hsub hi)).2
@@ -128,7 +126,7 @@ theorem s16k_alt_fix_noncyclic (n : ℕ) {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2
   obtain ⟨c2, hc2cyc, hc2supp, hc2ord, hc2A, hc2fix⟩ :=
     s16k_exists_pcycle_fix hp hpodd s2 hs2card hb2
   have hdisjc : c1.Disjoint c2 := by
-    rw [Equiv.Perm.disjoint_iff_disjoint_support, hc1supp, hc2supp]
+    rw [Equiv.Perm.disjoint_iff_disjoint_supportFinset, hc1supp, hc2supp]
     exact hsdisj
   let A := alternatingGroup (Fin n)
   let xA : A := ⟨c1, hc1A⟩
@@ -223,15 +221,15 @@ theorem s16k_alt_fix_noncyclic (n : ℕ) {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2
     have hkPerm : c1 ^ k = c2 := by
       have := congrArg (Subtype.val : A → Equiv.Perm (Fin n)) hkA
       simpa [xA, yA] using this
-    have hle : c2.support ≤ c1.support := by
+    have hle : c2.supportFinset ≤ c1.supportFinset := by
       rw [← hkPerm]
-      exact Equiv.Perm.support_zpow_le c1 k
-    have hdisjsupp : _root_.Disjoint c1.support c2.support := hdisjc.disjoint_support
-    have hemp : c2.support = ∅ := by
+      exact Equiv.Perm.supportFinset_zpow_subset c1 k
+    have hdisjsupp : _root_.Disjoint c1.supportFinset c2.supportFinset := hdisjc.disjoint_supportFinset
+    have hemp : c2.supportFinset = ∅ := by
       apply Finset.eq_empty_iff_forall_notMem.mpr
       intro x hx
       exact (Finset.disjoint_left.mp hdisjsupp) (hle hx) hx
-    have hc2one : c2 = 1 := Equiv.Perm.support_eq_empty_iff.mp hemp
+    have hc2one : c2 = 1 := Equiv.Perm.supportFinset_eq_empty_iff.mp hemp
     have hordone : orderOf c2 = 1 := by rw [hc2one, orderOf_one]
     rw [hc2ord] at hordone
     exact hp.ne_one hordone

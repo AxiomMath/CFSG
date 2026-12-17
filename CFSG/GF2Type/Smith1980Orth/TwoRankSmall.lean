@@ -342,7 +342,7 @@ theorem card_le_of_cert [Finite W] {q : W → ZMod 2} {qt : ℕ}
     have hm' : ¬ 2 ∣ m := by
       have := Nat.odd_iff.1 hm
       omega
-    rw [hord, Nat.factorization_mul (by positivity) hm.pos.ne', Finsupp.add_apply,
+    rw [hord, Nat.factorization_mul (by positivity) hm.pos.ne', add_apply,
       Nat.Prime.factorization_pow Nat.prime_two, Finsupp.single_eq_same,
       Nat.factorization_eq_zero_of_not_dvd hm', add_zero]
   have hSsub : Nat.card (S.subgroupOf G) = 2 ^ (Nat.card G).factorization 2 := by

@@ -115,16 +115,9 @@ theorem stabCls_eq_zero_iff {a : ℕ} : stabCls a = 0 ↔ a = 0 := by
   · rintro rfl
     exact stabCls_zero
 
-theorem stabTree_unpack :
-    (∀ c < 6, stabRep c < 365211 ∧ stabCls (stabRep c) = c) ∧
-    (∀ g < stabGens.size, stabGens[g]! < 365211 ∧ tvImg stabGens[g]! 0 = 0) ∧
-    (∀ v < 365211, Relation.ReflTransGen (fun u v => ∃ g < stabGens.size, tvImg stabGens[g]! u = v)
-      (stabRep (stabCls v)) v) :=
-  stabTreeCheck_holds
-
 theorem exists_stab_rep_aux : ∀ v < 365211, ∃ h ∈ TD6, h 0 = 0 ∧
     ∃ r : Fin 365211, r.val = stabRep (stabCls v) ∧ (h r).val = v := by
-  obtain ⟨hreps, hgens, hreach⟩ := stabTree_unpack
+  obtain ⟨hreps, hgens, hreach⟩ := CFSG.GF2Type.SmithTypeE.DMod.stabTreeCheck_holds
   intro v hv
   have hc6 : stabCls v < 6 := Nat.lt_succ_of_le (stabCls_le v)
   have ha := (hreps _ hc6).1
@@ -263,7 +256,7 @@ theorem stabGens_nc :
   have h := stabNcCheck_holds
   simp only [chkStabNc, Bool.and_eq_true, beq_iff_eq, bne_iff_ne, ne_eq] at h
   obtain ⟨hsz, hne⟩ := h
-  obtain ⟨-, hgens, -⟩ := stabTree_unpack
+  obtain ⟨-, hgens, -⟩ := CFSG.GF2Type.SmithTypeE.DMod.stabTreeCheck_holds
   have h0 := hgens 0 (by omega)
   have h1 := hgens 1 (by omega)
   exact ⟨⟨stabGens[0]!, h0.1⟩, ⟨stabGens[1]!, h1.1⟩, h0.2, h1.2, hne⟩
@@ -513,7 +506,7 @@ theorem orderOf_tvP_mul_tvP_rep {c : ℕ} (hc : c < 6) (hr : stabRep c < 365211)
 
 theorem orderOf_tvP_mul_tvP (a : Fin 365211) :
     orderOf (tvP 0 * tvP a) = stabOrd[stabCls a.val]! := by
-  obtain ⟨hreps, -, -⟩ := stabTree_unpack
+  obtain ⟨hreps, -, -⟩ := CFSG.GF2Type.SmithTypeE.DMod.stabTreeCheck_holds
   have hc6 : stabCls a.val < 6 := Nat.lt_succ_of_le (stabCls_le a.val)
   obtain ⟨hr, hrc⟩ := hreps _ hc6
   obtain ⟨g, hg, hg0, hga⟩ :=

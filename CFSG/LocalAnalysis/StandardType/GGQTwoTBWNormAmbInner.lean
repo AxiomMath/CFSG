@@ -14,6 +14,7 @@ import CFSG.LocalAnalysis.StandardType.GGWAutModelNorm
 import CFSG.LocalAnalysis.StandardType.GGQTwoNbrLineStab
 import CFSG.LocalAnalysis.StandardType.GGQTwoAjSetting
 import CFSG.LocalAnalysis.StandardType.GGQTwoWeylInnerSmall
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -24,24 +25,6 @@ open CFSG CFSG.Assembly Module QTwoLin
 @[expose] def GGQ2Lin.WeylInnerLeaf {p : ℕ} [Fact p.Prime] (D : GGQ2Lin p) (e : D.ι) : Prop :=
   ∃ (n : ℕ) (C : Matrix (Fin n) (Fin n) ℤ) (f : Fin n ≃ {k // k ≠ e}),
     (∀ i j, D.cartan (f i) (f j) = C i j) ∧ GGQ2WeylInner n C
-
-private lemma ggQ2tbi_two_ne_zero : (2 : ZMod 3) ≠ 0 := by decide
-
-theorem ggQ2tbi_mem_zpowers_of_smul {G : Type} [Group G] {p : ℕ} [Fact p.Prime]
-    {Bs : Subgroup G} {x : G} {V : Type} [AddCommGroup V] [Module (ZMod p) V]
-    (model : Additive ↥Bs ≃+ V) (ψ : MulAut ↥Bs) (hx : x ∈ Bs) (c : ZMod p)
-    (h : ggLin (p := p) model ψ (model (Additive.ofMul ⟨x, hx⟩)) =
-      c • model (Additive.ofMul ⟨x, hx⟩)) :
-    ψ ⟨x, hx⟩ ∈ Subgroup.zpowers (⟨x, hx⟩ : ↥Bs) := by
-  have : NeZero p := ⟨(Fact.out : p.Prime).ne_zero⟩
-  refine Subgroup.mem_zpowers_iff.mpr ⟨(c.val : ℤ), ?_⟩
-  rw [zpow_natCast]
-  have h2 : Additive.ofMul (ψ ⟨x, hx⟩) = Additive.ofMul (⟨x, hx⟩ ^ c.val) := by
-    apply model.injective
-    rw [← ggLin_apply_ofMul (p := p) model ψ ⟨x, hx⟩, h]
-    conv_lhs => rw [← ZMod.natCast_zmod_val c]
-    rw [Nat.cast_smul_eq_nsmul, ofMul_pow, map_nsmul]
-  exact (Additive.ofMul.injective h2).symm
 
 private theorem ggQ2tbi_transvectionFree {G : Type} [Group G] [Finite G] {p : ℕ} [Fact p.Prime]
     {Bs : Subgroup G} {x y : G} {L H : Subgroup G} (M : GGQTwoAmbModel p Bs x y L H)
@@ -71,7 +54,7 @@ theorem ggQ2_tbwNormAmb_of_weylInnerLeaf (hLB : GGLBalanceInput) (hP : GGStdSubP
   have hAJS : ggAutomizer J Bs ≠ ⊥ := ggQ2_ajOfSetting hP h5 hS
   obtain ⟨c₀, hc₀⟩ := Submodule.mem_span_singleton.mp hφx
   have hφxg : φ ⟨x, M.hx⟩ ∈ Subgroup.zpowers (⟨x, M.hx⟩ : ↥Bs) :=
-    ggQ2tbi_mem_zpowers_of_smul M.model φ M.hx c₀ hc₀.symm
+    ggQ2x_mem_zpowers_of_smul M.model φ M.hx c₀ hc₀.symm
   have hφN : φ ∈ Subgroup.normalizer (ggAutomizer L Bs : Set (MulAut ↥Bs)) :=
     ggQ2_lineStab_normalizes_L hLB hP hH hAJS M.hx hφ hφxg
   let T : M.V ≃ₗ[ZMod 3] M.V := ggLin (p := 3) M.model φ
@@ -120,7 +103,7 @@ theorem ggQ2_tbwNormAmb_of_weylInnerLeaf (hLB : GGLBalanceInput) (hP : GGStdSubP
         Submodule.span (ZMod 3) {M.xV}
       rw [h', sub_self]
       exact Submodule.zero_mem _)
-  have h2 : (2 : ZMod 3) ≠ 0 := ggQ2tbi_two_ne_zero
+  have h2 : (2 : ZMod 3) ≠ 0 := two_ne_zero_z3
   have hSh : ∀ i : {k // k ≠ M.a}, S (M.coroot i) = c • M.coroot i := by
     intro i
     obtain ⟨t, ht⟩ := Submodule.mem_span_singleton.mp (hc (M.coroot i))
@@ -128,7 +111,7 @@ theorem ggQ2_tbwNormAmb_of_weylInnerLeaf (hLB : GGLBalanceInput) (hP : GGStdSubP
     have hri : r ∈ M.parabL {k | k ≠ M.a} := Subgroup.subset_closure ⟨(i : M.ι), i.2, rfl⟩
     have hrx : r M.xV = M.xV := (M.fixed_lin M.xV).mpr (Submodule.mem_span_singleton_self _) r hri
     have hrh : r (M.coroot i) = -M.coroot i := by
-      have h := ggQ2xKDt_simpleRefl_apply M.toLin (i : M.ι) (M.coroot i)
+      have h := ggQ2xCN_simpleRefl_apply M.toLin (i : M.ι) (M.coroot i)
       have h2' : M.toLin.root (i : M.ι) (M.toLin.coroot (i : M.ι)) = 2 :=
         M.toLin.root_coroot_self (i : M.ι)
       change r (M.coroot i) = M.coroot i - M.toLin.root (i : M.ι) (M.coroot i) • M.coroot i at h

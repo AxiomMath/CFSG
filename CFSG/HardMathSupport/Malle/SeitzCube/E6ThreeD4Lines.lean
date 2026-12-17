@@ -2,6 +2,7 @@ module
 
 public import CFSG.HardMathSupport.Malle.SeitzCube.E6ThreeD4Main
 public import CFSG.HardMathSupport.Malle.SeitzCube.E6ThreeD4Assembly
+import CFSG.Mathlib.Topology.EMetricSpace.PairReduction
 
 public noncomputable section
 
@@ -147,7 +148,7 @@ theorem e6ThreeD4Lines_of
     fun x hx y hy => hcc x (Subgroup.zpowers_le.2 (mem_cube 2) hx) y
       (Subgroup.zpowers_le.2 he'cube hy)
   have hE'card : Nat.card ↥(Subgroup.zpowers (ψ 2 g) ⊔ Subgroup.zpowers e') = p ^ 2 := by
-    rw [card_sup_of_commute _ _ hcommZ hdisj, Nat.card_zpowers, Nat.card_zpowers, haord, he'ord]
+    rw [card_join_of_commuting_disjoint _ _ hcommZ hdisj, Nat.card_zpowers, Nat.card_zpowers, haord, he'ord]
     ring
   have hgen : PlaneGen ↥Y p := by
     refine planeGen_of_isoLie hiso hp5 (by rw [hqp]; exact hpr) ?_

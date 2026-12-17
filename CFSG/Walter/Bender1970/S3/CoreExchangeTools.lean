@@ -1,6 +1,8 @@
 module
 
 public import CFSG.Walter.Bender1970.S3.Transitivity
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -20,11 +22,11 @@ theorem pResidualOf_generalizedFitting_le (A : Subgroup G) {p : ℕ} (hp : p.Pri
   have hFA : F ≤ A := (generalizedFittingSubgroupOf_isNormalIn A).1
   have hAN : A ≤ Subgroup.normalizer (N : Set G) := by
     intro a ha
-    refine mem_normalizer_sup (mem_normalizer_sSup
+    refine mem_normalizer_sup' (mem_normalizer_sSup
       (𝒦 := {R | ∃ q : ℕ, q.Prime ∧ q ≠ p ∧ R = qCoreOf A q}) ?_)
-      (le_normalizer_of_isNormalIn (componentLayerOf_isNormalIn A) ha)
+      (GorensteinWalter.le_normalizer_of_isNormalIn_local (componentLayerOf_isNormalIn A) ha)
     rintro _ ⟨q, -, -, rfl⟩
-    exact le_normalizer_of_isNormalIn (qCoreOf_normal_in A q) ha
+    exact GorensteinWalter.le_normalizer_of_isNormalIn_local (qCoreOf_normal_in A q) ha
   have hNF : N ≤ F := by
     refine sup_le (sSup_le ?_) le_sup_right
     rintro _ ⟨q, hq, -, rfl⟩
@@ -44,7 +46,7 @@ theorem pResidualOf_generalizedFitting_le (A : Subgroup G) {p : ℕ} (hp : p.Pri
   refine pResidualOf_le_of_quotient_isPGroup F N p hp hNF hNn fun g => ?_
   obtain ⟨x, rfl⟩ := QuotientGroup.mk_surjective g
   have hON : qCoreOf A p ≤ Subgroup.normalizer (N : Set G) := (qCoreOf_normal_in A p).1.trans hAN
-  obtain ⟨a, ha, n, hn, hx⟩ := mem_sup_of_le_normalizer hON (hFle x.2)
+  obtain ⟨a, ha, n, hn, hx⟩ := gmh_exists_mul_of_mem_sup hON (hFle x.2)
   have haF : a ∈ F := (qCoreOf_le_fittingSubgroupOf A p hp).trans le_sup_left ha
   have hnF : n ∈ F := hNF hn
   obtain ⟨k, hk⟩ := (qCoreOf_isPGroup A p) ⟨a, ha⟩
@@ -147,33 +149,6 @@ theorem inf_centralizer_ne_bot_of_isPGroup {A B : Subgroup G} {p : ℕ} (hp : p.
   rw [h', Subgroup.mem_bot] at hmem
   exact Subtype.ext (Subtype.ext hmem)
 
-omit [Finite G] in
-theorem isElemAbelian_sup {A B : Subgroup G} {p : ℕ} (hA : CFSG.Open.IsElemAbelian p A)
-    (hB : CFSG.Open.IsElemAbelian p B) (hAB : A ≤ Subgroup.centralizer (B : Set G)) :
-    CFSG.Open.IsElemAbelian p (A ⊔ B) := by
-  have hAA : A ≤ Subgroup.centralizer (A : Set G) := by
-    intro x hx
-    rw [Subgroup.mem_centralizer_iff]
-    intro y hy
-    exact congrArg Subtype.val (hA.1.is_comm.comm ⟨y, hy⟩ ⟨x, hx⟩)
-  have hBB : B ≤ Subgroup.centralizer (B : Set G) := by
-    intro x hx
-    rw [Subgroup.mem_centralizer_iff]
-    intro y hy
-    exact congrArg Subtype.val (hB.1.is_comm.comm ⟨y, hy⟩ ⟨x, hx⟩)
-  have hC : A ⊔ B ≤ Subgroup.centralizer ((A ⊔ B : Subgroup G) : Set G) := by
-    refine sup_le ?_ ?_
-    · rw [Subgroup.le_centralizer_iff]
-      exact sup_le hAA (Subgroup.le_centralizer_iff.mp hAB)
-    · rw [Subgroup.le_centralizer_iff]
-      exact sup_le hAB hBB
-  refine ⟨⟨⟨fun a b => Subtype.ext ((Subgroup.mem_centralizer_iff.mp (hC b.2)) a a.2)⟩⟩, ?_⟩
-  intro x hx
-  obtain ⟨a, ha, b, hb, rfl⟩ :=
-    mem_sup_of_le_normalizer (hAB.trans (Subgroup.centralizer_le_normalizer _)) hx
-  have hcomm : Commute a b := ((Subgroup.mem_centralizer_iff.mp (hAB ha)) b hb).symm
-  rw [hcomm.mul_pow, hA.2 a ha, hB.2 b hb, one_mul]
-
 theorem one_le_rank_of_ne_bot {P : Subgroup G} {p : ℕ} (hp : p.Prime) (hPp : IsPGroup p P)
     (hP1 : P ≠ ⊥) : 1 ≤ rank P := by
   have : Fact p.Prime := ⟨hp⟩
@@ -241,7 +216,7 @@ theorem omegaOneCenter_le_of_rank_le {P Q : Subgroup G} {p : ℕ} (hp : p.Prime)
       rw [← zpow_natCast, ← zpow_mul, mul_comm, zpow_mul, zpow_natCast,
         pow_eq_one_of_mem_omegaOneCenter hz, one_zpow]
   have hEz : E ≤ Subgroup.centralizer ((Subgroup.zpowers z : Subgroup G) : Set G) := by
-    rw [centralizer_zpowers_eq']
+    rw [centralizer_zpowers_om]
     intro e he
     rw [Subgroup.mem_centralizer_singleton_iff]
     exact ((Subgroup.mem_centralizer_iff.mp (omegaOneCenter_le_centralizer Q p hz)) e
@@ -285,8 +260,8 @@ theorem exists_noncyclic_exponent_le {Q : Subgroup G} {p : ℕ} (hp : p.Prime) (
     simpa using h2
   · rw [Subgroup.mem_normalizer_iff]
     intro y
-    refine ⟨fun hy => conj_mem_map_of_characteristic hg hy, fun hy => ?_⟩
-    have := conj_mem_map_of_characteristic (Subgroup.inv_mem _ hg) hy
+    refine ⟨fun hy => conj_mem_map_of_characteristic' hg hy, fun hy => ?_⟩
+    have := conj_mem_map_of_characteristic' (Subgroup.inv_mem _ hg) hy
     simpa [mul_assoc] using this
 
 theorem exists_commutator_mem_zpowers {𝔓 X : Subgroup G} {p : ℕ} (hp : p.Prime)
@@ -427,7 +402,7 @@ theorem exists_typePP {𝔓 X : Subgroup G} {p : ℕ} (hp : p.Prime) (hp2 : p �
   have hZ₁1 : Z₁ ≠ ⊥ := inf_centralizer_ne_bot_of_isPGroup hp h𝔓 (h𝔓.to_le hX𝔓) hN hX1
   have htZ₁ : ∀ y ∈ Z₁, t * y * t⁻¹ ∈ Z₁ := fun y hy =>
     ⟨(Subgroup.mem_normalizer_iff.mp htX y).mp hy.1,
-      (Subgroup.mem_normalizer_iff.mp (Bender35.mem_normalizer_centralizer ht𝔓) y).mp hy.2⟩
+      (Subgroup.mem_normalizer_iff.mp (mem_normalizer_centralizer_of_mem_normalizer ht𝔓) y).mp hy.2⟩
   have hZ₁comm : ∀ a ∈ Z₁, ∀ b ∈ Z₁, a * b = b * a := fun a ha b hb =>
     ((Subgroup.mem_centralizer_iff.mp hb.2) a (hX𝔓 ha.1))
   obtain ⟨w₀, hw₀⟩ := Subgroup.ne_bot_iff_exists_ne_one.mp hZ₁1

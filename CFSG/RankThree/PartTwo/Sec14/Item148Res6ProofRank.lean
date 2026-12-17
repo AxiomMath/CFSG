@@ -5,6 +5,7 @@ import CFSG.RankThree.PartTwo.Sec19.Step1914Tri
 public import CFSG.RankThree.PartTwo.Sec14.Item148RankProofTenTools
 public import CFSG.RankThree.PartTwo.Sec14.Item148Res4ProofImg
 public import CFSG.RankThree.PartTwo.Sec14.Item148StepOne
+import CFSG.RankThree.PartTwo.Sec14.Item147
 
 public section
 
@@ -88,7 +89,7 @@ theorem step148RankImgGeField_of_ne :
     intro g hgX hg
     exact ⟨_, ⟨⟨g, hg⟩, Subgroup.mem_subgroupOf.mpr hgX, rfl⟩, rfl⟩
   have hKX : K ≤ deltaZero A (lB A) J :=
-    hP.2.2.2.2.2.2.1.le.trans (deltaZero_mono148 hKJ)
+    hP.2.2.2.2.2.2.1.le.trans (deltaZero_mono hKJ)
   rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal D with hb | ht
   · exfalso
     have hK1 : img148 A Y K = ⊥ := by
@@ -112,7 +113,7 @@ theorem step148RankImgGeField_of_ne :
     have h1 : z = ((φ' (QuotientGroup.mk' (CFSG.pPrimeCore 3 ↥J) x) : ↥φ.range) :
         ↥(Y ⊔ A) ⧸ ker148 A Y) := (congrArg Subtype.val hwz).symm
     rw [h1]
-    exact mem_img148_iff.mpr ⟨x, hJM x.2, deltaZero_mono148 hJY hx', rfl⟩
+    exact mem_img148_iff.mpr ⟨x, hJM x.2, deltaZero_mono hJY hx', rfl⟩
 
 theorem step148RankImgGe_ten :
     ∀ (G : Type) [Group G] [Finite G] (A : Subgroup G) (c : G) (L : Subgroup G),
@@ -139,7 +140,7 @@ theorem step148RankImgGe_ten :
   have hKYC : K ≤ Y ⊓ Subgroup.centralizer ({e} : Set G) := le_of_mem_thetaComponentsIn hK
   have hKC : K ≤ Subgroup.centralizer ({e} : Set G) := hKYC.trans inf_le_right
   have hKX : K ≤ deltaZero A (lB A) Y :=
-    hP.2.2.2.2.2.2.1.le.trans (deltaZero_mono148 (hKYC.trans inf_le_left))
+    hP.2.2.2.2.2.2.1.le.trans (deltaZero_mono (hKYC.trans inf_le_left))
   have hle : img148 A Y A ≤ img148 A Y J :=
     Item148Rank.img148_le_of_lift148Ten148 hAF hAY he hK hKJ hJY hAJ hkt.1 hTen
   have he1 : e ≠ 1 := hP.2.2.2.2.1

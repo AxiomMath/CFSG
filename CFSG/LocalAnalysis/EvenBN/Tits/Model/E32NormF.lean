@@ -2,6 +2,9 @@ module
 
 public import CFSG.LocalAnalysis.EvenBN.Tits.Model.E32Orbits
 public import Certificates.Certificate535001
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
 
 public section
 
@@ -15,9 +18,6 @@ open Certificates.TitsAschbacherParrott Certificates.TitsAschbacherSecFour
 open CFSG.Quasithin (tπ twoF4H twoF4N)
 
 
-theorem e32NormCheck_eq_true : e32NormCheck () = true :=
-  Certificates.certificate535001
-
 theorem e32NormCheck_parts :
     xkData.all (fun e => !e.2.1 || (e.2.2 == [] && !e.1) ||
       decide (interCount (xkSet (eArrs ()) (fArrs ()) e) (fArrs ()) ≤ 8)) = true ∧
@@ -28,7 +28,7 @@ theorem e32NormCheck_parts :
     (xkSet (eArrs ()) (fArrs ()) (xkData.getD 4 (false, false, []))).all
       (fun x => (List.range 5).all fun i =>
         memL (eArrs ()) (compA 1755 (compA 1755 x (vA (8 + i))) x)) = true := by
-  have h := e32NormCheck_eq_true
+  have h := CertificateChecks.Batch535001.tits_e32_norm_check_0
   unfold e32NormCheck at h
   simp only [Bool.and_eq_true, Bool.not_eq_true', decide_eq_true_eq] at h
   obtain ⟨⟨⟨⟨h1, h2⟩, h3⟩, h4⟩, h5⟩ := h
@@ -72,7 +72,7 @@ theorem exists_rep_of_mem_xkSub {e : Bool × Bool × List ℕ} (he : e ∈ xkDat
       by simpa [MulAut.conj_apply] using rep_compA (rep_compA hc (rep_eArrs hm)) hci⟩
     unfold xkSet
     simp only [hf]
-    exact List.mem_map.2 ⟨_, getD_mem_of_lt (by simp [eArrs, hm]), rfl⟩
+    exact List.mem_map.2 ⟨_, getD_mem_listT (by simp [eArrs, hm]), rfl⟩
   · rw [hf, ite_eq_left rfl] at hx
     obtain ⟨y, hy, rfl⟩ := hx
     obtain ⟨m, hm, rfl⟩ := (mem_parrottF_iff).1 hy
@@ -80,7 +80,7 @@ theorem exists_rep_of_mem_xkSub {e : Bool × Bool × List ℕ} (he : e ∈ xkDat
       by simpa [MulAut.conj_apply] using rep_compA (rep_compA hc (rep_fArrs hm)) hci⟩
     unfold xkSet
     simp only [hf]
-    exact List.mem_map.2 ⟨_, getD_mem_of_lt (by simp [fArrs, hm]), rfl⟩
+    exact List.mem_map.2 ⟨_, getD_mem_listT (by simp [fArrs, hm]), rfl⟩
 
 theorem parrottV_seven_mem_parrottF : parrottV 7 ∈ parrottF :=
   subset_closure ⟨7, by simp, rfl⟩
@@ -93,7 +93,7 @@ theorem parrottV_seven_not_mem_hatE : parrottV 7 ∉ hatE := by
   rw [Bool.eq_false_iff] at h2
   apply h2
   rw [List.any_eq_true]
-  refine ⟨(eArrs ()).getD m #[], getD_mem_of_lt (by simp [eArrs, hm]), ?_⟩
+  refine ⟨(eArrs ()).getD m #[], getD_mem_listT (by simp [eArrs, hm]), ?_⟩
   exact (eqA_iff (rep_vA (by norm_num)) (rep_eArrs hm)).2 hmx.symm
 
 theorem xkData_getD_four : xkData.getD 4 (false, false, []) = (true, false, [3]) := rfl
@@ -113,7 +113,7 @@ theorem exists_xkSub_of_le_titsS
     ∃ e ∈ xkData, X = xkSub e := by
   by_cases hE : X ≤ hatE
   · refine ⟨(false, false, []), by decide, ?_⟩
-    rw [xkSub_eq_of_false rfl, xkElt_empty, map_conj_one]
+    rw [xkSub_eq_of_false rfl, xkElt_empty, map_conj_one']
     exact eq_of_le_of_card_ge hE (by rw [card_hatE.2.2.2, h32])
   obtain ⟨x, hxX, hxE, hJ⟩ : ∃ x ∈ X, x ∉ hatE ∧ (x ∈ titsJ → X ≤ titsJ) := by
     by_cases hXJ : X ≤ titsJ
@@ -170,11 +170,6 @@ theorem xkElt_mem_titsN {e : Bool × Bool × List ℕ} (he : e ∈ xkData) (h1 :
   rw [e1]
   exact nArr_mem hw'
 
-theorem map_conj_inf' {M : Type*} [Group M] (X Y : Subgroup M) (a : M) :
-    (X ⊓ Y).map (MulAut.conj a).toMonoidHom =
-      X.map (MulAut.conj a).toMonoidHom ⊓ Y.map (MulAut.conj a).toMonoidHom :=
-  Subgroup.map_inf_eq X Y _ (MulAut.conj a).injective
-
 theorem exists_map_conj_le_titsS_of_le_titsN {Y : Subgroup (Equiv.Perm (Fin 1755))}
     (hYN : Y ≤ titsN) (hp : IsPGroup 2 Y) :
     ∃ n ∈ titsN, Y.map (MulAut.conj n).toMonoidHom ≤ titsS := by
@@ -182,7 +177,7 @@ theorem exists_map_conj_le_titsS_of_le_titsN {Y : Subgroup (Equiv.Perm (Fin 1755
   have hSN : titsS ≤ titsN := titsS_le_titsN
   have hfac : (6144 : ℕ).factorization 2 = 11 := by
     have h : (6144 : ℕ) = 2 ^ 11 * 3 := by norm_num
-    rw [h, Nat.factorization_mul (by norm_num) (by norm_num), Finsupp.add_apply,
+    rw [h, Nat.factorization_mul (by norm_num) (by norm_num), add_apply,
       Nat.Prime.factorization_pow Nat.prime_two,
       Nat.factorization_eq_zero_of_not_dvd (by norm_num : ¬ 2 ∣ 3)]
     simp
@@ -231,7 +226,7 @@ theorem exists_eq_conj_of_le_twoF4N
   obtain ⟨e, he, hYe⟩ := exists_xkSub_of_le_titsS hle hYc hY2
     (by rw [card_map_conj, h32])
   have hY_eq : Y = (xkSub e).map (MulAut.conj n⁻¹).toMonoidHom := by
-    rw [← hYe, map_conj_map_conj, inv_mul_cancel, map_conj_one]
+    rw [← hYe, Subgroup.map_conj_map_conj, inv_mul_cancel, map_conj_one']
   have hnM : n ∈ twoF4N := CFSG.Quasithin.le_extSub hn
   have hnN : n ∈ normalizer (parrottF : Set (Equiv.Perm (Fin 1755))) :=
     twoF4N_le_normalizer_parrottF hnM
@@ -242,18 +237,18 @@ theorem exists_eq_conj_of_le_twoF4N
     left
     refine ⟨n⁻¹ * xkElt e, mul_mem (inv_mem hnM) (CFSG.Quasithin.le_extSub
       (xkElt_mem_titsN he h1)), ?_⟩
-    rw [hY_eq, xkSub_eq_of_false hf, map_conj_map_conj]
+    rw [hY_eq, xkSub_eq_of_false hf, Subgroup.map_conj_map_conj]
   ·
     left
     refine ⟨n⁻¹, inv_mem hnM, ?_⟩
-    rw [hY_eq, xkSub_eq_of_false rfl, xkElt_empty, map_conj_one]
+    rw [hY_eq, xkSub_eq_of_false rfl, xkElt_empty, map_conj_one']
   ·
     right
     left
     have h : xkSub (false, true, []) = parrottF := by
       unfold xkSub
       simp only [ite_true]
-      rw [xkElt_empty', map_conj_one]
+      rw [xkElt_empty', map_conj_one']
     rw [hY_eq, h, hF_conj]
   ·
     right
@@ -264,7 +259,7 @@ theorem exists_eq_conj_of_le_twoF4N
       rw [hf]
       simp
     refine ⟨n⁻¹ * xkElt e, mul_mem (inv_mem (titsN_le_titsD hn)) hcD, ?_, ?_⟩
-    · rw [hY_eq, hxk, map_conj_map_conj]
+    · rw [hY_eq, hxk, Subgroup.map_conj_map_conj]
     · have hcount : interCount (xkSet (eArrs ()) (fArrs ()) e) (fArrs ()) ≤ 8 := by
         have h := List.all_eq_true.1 e32NormCheck_parts.1 e he
         simp only [hf, h1, Bool.not_true, Bool.false_or, Bool.not_false, Bool.and_true,
@@ -273,13 +268,13 @@ theorem exists_eq_conj_of_le_twoF4N
         · exact absurd h hne
         · exact h
       have hinf : Y ⊓ parrottF = (xkSub e ⊓ parrottF).map (MulAut.conj n⁻¹).toMonoidHom := by
-        rw [map_conj_inf', ← hY_eq, hF_conj]
+        rw [burnsideJ4NP_map_conj_inf, ← hY_eq, hF_conj]
       rw [hinf, card_map_conj]
       refine (card_inf_le_interCount (Xl := xkSet (eArrs ()) (fArrs ()) e) (Yl := fArrs ())
         (fun x hx => exists_rep_of_mem_xkSub he hx) ?_).trans hcount
       intro y hy
       obtain ⟨m, hm, rfl⟩ := mem_parrottF_iff.1 hy
-      exact ⟨_, getD_mem_of_lt (by simp [fArrs, hm]), rep_fArrs hm⟩
+      exact ⟨_, getD_mem_listT (by simp [fArrs, hm]), rep_fArrs hm⟩
 
 theorem u8Bits_nine_twelve :
     ∀ m < 32, m.testBit 0 = false → ∀ i ∈ u8Bits m, 9 ≤ i ∧ i ≤ 12 := by decide
@@ -309,38 +304,12 @@ theorem sixteen_le_card_hatE_inf_parrottF :
   rw [Nat.card_eq_finsetCard] at this
   omega
 
-theorem mem_normalizer_map_conj_iff'' {M : Type*} [Group M] {X : Subgroup M} {k g : M} :
-    g ∈ normalizer ((X.map (MulAut.conj k).toMonoidHom : Subgroup M) : Set M) ↔
-      k⁻¹ * g * k ∈ normalizer (X : Set M) := by
-  rw [mem_normalizer_iff, mem_normalizer_iff]
-  constructor
-  · intro H x
-    have h := H (k * x * k⁻¹)
-    rw [mem_map_conj_iff, mem_map_conj_iff] at h
-    rw [show k⁻¹ * (k * x * k⁻¹) * k = x by group,
-      show k⁻¹ * (g * (k * x * k⁻¹) * g⁻¹) * k = k⁻¹ * g * k * x * (k⁻¹ * g * k)⁻¹ by group] at h
-    exact h
-  · intro H x
-    have h := H (k⁻¹ * x * k)
-    rw [mem_map_conj_iff, mem_map_conj_iff]
-    rw [show k⁻¹ * g * k * (k⁻¹ * x * k) * (k⁻¹ * g * k)⁻¹ = k⁻¹ * (g * x * g⁻¹) * k by group] at h
-    exact h
-
-theorem conj_mem_titsD_iff' {a x : Equiv.Perm (Fin 1755)} (ha : a ∈ titsA) (hx : x ∈ titsA) :
-    a * x * a⁻¹ ∈ titsD ↔ x ∈ titsD := by
-  rw [mul_mem_titsD_iff (mul_mem ha hx) (inv_mem ha), mul_mem_titsD_iff ha hx]
-  have hinv : a⁻¹ ∈ titsD ↔ a ∈ titsD :=
-    ⟨fun h => by simpa using inv_mem h, fun h => inv_mem h⟩
-  rw [hinv]
-  by_cases h1 : a ∈ titsD <;> by_cases h2 : x ∈ titsD <;>
-    simp only [h1, h2, iff_self, iff_true, iff_false, not_true_eq_false]
-
 theorem map_conj_le_titsD {X : Subgroup (Equiv.Perm (Fin 1755))} (hX : X ≤ titsD)
     {a : Equiv.Perm (Fin 1755)} (ha : a ∈ titsA) :
     X.map (MulAut.conj a).toMonoidHom ≤ titsD := by
   rintro _ ⟨x, hx, rfl⟩
   simp only [MulEquiv.coe_toMonoidHom, MulAut.conj_apply]
-  exact (conj_mem_titsD_iff' ha (titsD_le_titsA (hX hx))).2 (hX hx)
+  exact (conj_mem_titsD_iff ha (titsD_le_titsA (hX hx))).2 (hX hx)
 
 theorem sixteen_le_card_conj_hatE_inf_parrottF {a : Equiv.Perm (Fin 1755)} (ha : a ∈ titsA)
     (hN : ∀ y ∈ hatE.map (MulAut.conj a).toMonoidHom,
@@ -373,7 +342,7 @@ theorem sixteen_le_card_conj_hatE_inf_parrottF {a : Equiv.Perm (Fin 1755)} (ha :
       Subgroup.mem_normalizer_iff_map_conj_eq.1 hmN
     have hinf : hatE.map (MulAut.conj a).toMonoidHom ⊓ parrottF =
         (hatE ⊓ parrottF).map (MulAut.conj m).toMonoidHom := by
-      rw [map_conj_inf', ← hYm, hFm]
+      rw [burnsideJ4NP_map_conj_inf, ← hYm, hFm]
     rw [hinf, card_map_conj]
     exact sixteen_le_card_hatE_inf_parrottF
   · exact absurd hYF (not_map_conj_hatE_eq_parrottF ha)
@@ -382,7 +351,7 @@ theorem sixteen_le_card_conj_hatE_inf_parrottF {a : Equiv.Perm (Fin 1755)} (ha :
     have h : (hatE.map (MulAut.conj a).toMonoidHom).map (MulAut.conj a'⁻¹).toMonoidHom =
         (parrottF.map (MulAut.conj a').toMonoidHom).map (MulAut.conj a'⁻¹).toMonoidHom :=
       congrArg (fun Z : Subgroup (Equiv.Perm (Fin 1755)) => Z.map (MulAut.conj a'⁻¹).toMonoidHom) hYa'
-    rw [map_conj_map_conj, map_conj_map_conj, inv_mul_cancel, map_conj_one] at h
+    rw [Subgroup.map_conj_map_conj, Subgroup.map_conj_map_conj, inv_mul_cancel, map_conj_one'] at h
     exact h
 
 theorem map_conj_parrottF_eq_of_normalizer {a : Equiv.Perm (Fin 1755)} (ha : a ∈ titsA)
@@ -397,7 +366,7 @@ theorem map_conj_parrottF_eq_of_normalizer {a : Equiv.Perm (Fin 1755)} (ha : a �
   have hYN : ∀ y ∈ parrottF.map (MulAut.conj a⁻¹).toMonoidHom,
       y ∈ normalizer (parrottF : Set (Equiv.Perm (Fin 1755))) := by
     intro y hy
-    rw [mem_map_conj_iff, inv_inv] at hy
+    rw [mem_map_conj_iff', inv_inv] at hy
     have h := hN _ hy
     rw [mem_normalizer_map_conj_iff''] at h
     rwa [show a⁻¹ * (a * y * a⁻¹) * a = y by group] at h
@@ -424,17 +393,17 @@ theorem map_conj_parrottF_eq_of_normalizer {a : Equiv.Perm (Fin 1755)} (ha : a �
     have h : (parrottF.map (MulAut.conj a⁻¹).toMonoidHom).map (MulAut.conj a).toMonoidHom =
         (hatE.map (MulAut.conj m).toMonoidHom).map (MulAut.conj a).toMonoidHom :=
       congrArg (fun Z : Subgroup (Equiv.Perm (Fin 1755)) => Z.map (MulAut.conj a).toMonoidHom) hYm
-    rw [map_conj_map_conj, map_conj_map_conj, mul_inv_cancel, map_conj_one] at h
+    rw [Subgroup.map_conj_map_conj, Subgroup.map_conj_map_conj, mul_inv_cancel, map_conj_one'] at h
     exact h.symm
   · have h : (parrottF.map (MulAut.conj a⁻¹).toMonoidHom).map (MulAut.conj a).toMonoidHom =
         parrottF.map (MulAut.conj a).toMonoidHom :=
       congrArg (fun Z : Subgroup (Equiv.Perm (Fin 1755)) => Z.map (MulAut.conj a).toMonoidHom) hYF
-    rw [map_conj_map_conj, mul_inv_cancel, map_conj_one] at h
+    rw [Subgroup.map_conj_map_conj, mul_inv_cancel, map_conj_one'] at h
     exact h.symm
   · exfalso
     have hinf : parrottF.map (MulAut.conj a⁻¹).toMonoidHom ⊓ parrottF =
         (parrottF ⊓ parrottF.map (MulAut.conj a).toMonoidHom).map (MulAut.conj a⁻¹).toMonoidHom := by
-      rw [map_conj_inf', map_conj_map_conj, inv_mul_cancel, map_conj_one]
+      rw [burnsideJ4NP_map_conj_inf, Subgroup.map_conj_map_conj, inv_mul_cancel, map_conj_one']
     rw [hinf, card_map_conj] at hcard
     omega
 
@@ -494,7 +463,7 @@ theorem conj_hatE_facts {e : Bool × Bool × List ℕ} (he : e ∈ xkData) (hf :
       (Yl := eArrs ()) (fun x hx => exists_rep_of_mem_xkSub he hx) ?_).trans hcard
     intro y hy
     obtain ⟨m, hm, rfl⟩ := mem_hatE_iff.1 hy
-    exact ⟨_, getD_mem_of_lt (by simp [eArrs, hm]), rep_eArrs hm⟩
+    exact ⟨_, getD_mem_listT (by simp [eArrs, hm]), rep_eArrs hm⟩
 
 theorem exists_conj_hatE_parrottV_two :
     ∃ c ∈ titsD, parrottV 2 ∈ hatE.map (MulAut.conj c).toMonoidHom ∧

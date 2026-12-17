@@ -2,6 +2,8 @@ module
 
 public import CFSG.Timmesfeld.ARS.Sec5Sigma
 public import CFSG.Timmesfeld.ARS.Sec8Natural
+import CFSG.Mathlib.Algebra.Group.Commutator
+import CFSG.Shared.Mathlib.Tactic.Group_2
 
 public section
 
@@ -218,7 +220,7 @@ theorem commuting_of_mem_lambdaSet (h : Hyp G R) {C D L I : Subgroup G} (hA : A 
       (show ⁅d, i⁆⁻¹ ∈ ((⁅L, I⁆ : Subgroup G) : Set G) from hLIA ▸ A.inv_mem hdi)
     have hli' : ⁅l, i⁆ = ⁅d, i⁆⁻¹ := hli
     have hx : ⁅d * l, i⁆ = 1 := by
-      rw [Plane.commutatorElement_mul_left_of_commute, hli', inv_mul_cancel]
+      rw [Quasithin.F112R.St84.commutatorElement_mul_left_eq, hli', inv_mul_cancel]
       rw [hli']
       exact ((QD.commuting_M hR hA) _ (A.inv_mem hdi) d (QD.le_M hDl hd)).symm
     have hx1 : d * l ≠ 1 := by

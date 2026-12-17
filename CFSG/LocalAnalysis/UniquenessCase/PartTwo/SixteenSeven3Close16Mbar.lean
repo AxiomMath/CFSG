@@ -5,6 +5,10 @@ public import CFSG.GH74.Exceptional.LinearFourTwo
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenSeven3Close16Defs
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenSeven3SixteenOrd
 public import CFSG.RankThree.PartOne.S11d.OutAbstract
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.GroupTheory.NoncommCoprod
 
 public section
 
@@ -15,44 +19,6 @@ open scoped commutatorElement Pointwise
 
 variable {G : Type} [Group G] [Finite G]
 variable {D : Data G} {V L : Subgroup G} {hV : IsElemAbelian 2 V}
-
-private theorem card_sup_of_commute_of_inf_eq_bot {H : Type*} [Group H] {A B : Subgroup H}
-    (hc : ∀ a ∈ A, ∀ b ∈ B, a * b = b * a) (hd : A ⊓ B = ⊥) :
-    Nat.card ↥(A ⊔ B) = Nat.card A * Nat.card B := by
-  have hcomm : ∀ (a : ↥A) (b : ↥B), Commute (A.subtype a) (B.subtype b) :=
-    fun a b => hc a a.2 b b.2
-  have hinj : Function.Injective (MonoidHom.noncommCoprod A.subtype B.subtype hcomm) := by
-    refine (MonoidHom.noncommCoprod_injective A.subtype B.subtype hcomm).2 ?_
-    refine ⟨A.subtype_injective, B.subtype_injective, ?_⟩
-    rw [Subgroup.range_subtype, Subgroup.range_subtype, disjoint_iff]
-    exact hd
-  have hrange : (MonoidHom.noncommCoprod A.subtype B.subtype hcomm).range = A ⊔ B := by
-    rw [MonoidHom.noncommCoprod_range, Subgroup.range_subtype, Subgroup.range_subtype]
-  calc Nat.card ↥(A ⊔ B)
-      = Nat.card (MonoidHom.noncommCoprod A.subtype B.subtype hcomm).range := by rw [hrange]
-    _ = Nat.card (↥A × ↥B) := (Nat.card_congr (Equiv.ofInjective _ hinj)).symm
-    _ = Nat.card A * Nat.card B := Nat.card_prod _ _
-
-private theorem exists_mul_of_mem_sup_of_commute {H : Type*} [Group H] {A B : Subgroup H}
-    (hc : ∀ a ∈ A, ∀ b ∈ B, a * b = b * a) {x : H} (hx : x ∈ A ⊔ B) :
-    ∃ a ∈ A, ∃ b ∈ B, a * b = x := by
-  have hcomm : ∀ (a : ↥A) (b : ↥B), Commute (A.subtype a) (B.subtype b) :=
-    fun a b => hc a a.2 b b.2
-  have hx' : x ∈ (MonoidHom.noncommCoprod A.subtype B.subtype hcomm).range := by
-    rw [MonoidHom.noncommCoprod_range, Subgroup.range_subtype, Subgroup.range_subtype]
-    exact hx
-  obtain ⟨⟨⟨a, ha⟩, ⟨b, hb⟩⟩, h⟩ := hx'
-  exact ⟨a, ha, b, hb, h⟩
-
-private theorem perm_fin_eight_orderOf_dvd_840 (σ : Equiv.Perm (Fin 8)) : orderOf σ ∣ 840 := by
-  rw [← Equiv.Perm.lcm_cycleType]
-  refine Multiset.lcm_dvd.2 fun n hn => ?_
-  have hn2 : 2 ≤ n := Equiv.Perm.two_le_of_mem_cycleType hn
-  have hn8 : n ≤ 8 := by
-    have h1 := Equiv.Perm.le_card_support_of_mem_cycleType hn
-    have h2 : σ.support.card ≤ 8 := by simpa using Finset.card_le_univ σ.support
-    exact h1.trans h2
-  interval_cases n <;> decide
 
 theorem close16_lbar_le_mbar (hS : Close16Setting D V L hV) :
     lBar ⊥ V hV L ≤ Mbar D.M ⊥ V hV :=
@@ -113,8 +79,8 @@ theorem close16_mbar_direct (hS : Close16Setting D V L hV) :
     sup_le inf_le_left (close16_lbar_le_mbar hS)
   have hcard : Nat.card ↥(kBar D.M ⊥ V hV L ⊔ lBar ⊥ V hV L) =
       Nat.card ↥(Mbar D.M ⊥ V hV) := by
-    rw [card_sup_of_commute_of_inf_eq_bot hcomm' hinf, close16_card_kbar hS,
-      close16_card_lbar hS, ← hL₀sup, card_sup_of_commute_of_inf_eq_bot hcomm₀ hL₀inf,
+    rw [CFSG.card_sup_of_comm hcomm' hinf, close16_card_kbar hS,
+      close16_card_lbar hS, ← hL₀sup, CFSG.card_sup_of_comm hcomm₀ hL₀inf,
       close16_card_kbar hS, s16c167_card_isLn_four hLn₀]
   exact ⟨hcomm, hinf, Subgroup.eq_of_le_of_card_ge hle hcard.ge⟩
 
@@ -137,7 +103,7 @@ theorem close16_mbar_not_nine (hS : Close16Setting D V L hV) (g : ↥(Mbar D.M �
     fun a ha b hb => (Subgroup.mem_centralizer_iff.mp (hKcent ha) b hb).symm
   have hg : (g : MulAut (Vtil ⊥ V hV)) ∈ kBar D.M ⊥ V hV L ⊔ lBar ⊥ V hV L := by
     rw [hsup]; exact g.2
-  obtain ⟨k, hk, l, hl, hkl⟩ := exists_mul_of_mem_sup_of_commute hcomm' hg
+  obtain ⟨k, hk, l, hl, hkl⟩ := CFSG.mem_sup_of_comm hcomm' hg
   have hcommkl : Commute k l := (commute_iff_eq k l).2 (hcomm' k hk l hl)
   have hdvd : orderOf (k * l) ∣ Nat.lcm (orderOf k) (orderOf l) :=
     hcommkl.orderOf_mul_dvd_lcm

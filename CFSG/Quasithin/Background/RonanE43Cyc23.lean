@@ -58,29 +58,21 @@ theorem exists_fixed_mem_of_pow {M : Type*} [CommGroup M] (a : MulAut M) (ha : a
     rw [h23] at hprod
     exact hprod
 
-theorem permMod_mul_self (n : ℕ) (x : G6.PermMod n) : x * x = 1 := by
-  apply Multiplicative.toAdd.injective
-  funext i
-  simp only [toAdd_mul, Pi.add_apply, toAdd_one, Pi.zero_apply]
-  generalize Multiplicative.toAdd x i = z
-  revert z
-  decide
-
 theorem eq_one_or_allOnes_of_perm23 {σ : Equiv.Perm (Fin 24)} (hσ : orderOf σ = 23)
     {u : G6.PermMod 24} (hu : u ∈ G6.coreMod 24) (hσu : G6.permAct 24 σ u = u) :
     u = 1 ∨ u = G6.allOnes 24 := by
   have hcyc : σ.IsCycle :=
     Equiv.Perm.isCycle_of_prime_order' (by rw [hσ]; norm_num) (by rw [hσ, Fintype.card_fin]; norm_num)
-  have hcard : σ.support.card = 23 := by rw [← hcyc.orderOf, hσ]
-  have hcompl : σ.supportᶜ.card = 1 := by
+  have hcard : σ.supportFinset.card = 23 := by rw [← hcyc.orderOf, hσ]
+  have hcompl : σ.supportFinsetᶜ.card = 1 := by
     rw [Finset.card_compl, hcard, Fintype.card_fin]
   obtain ⟨p, hp⟩ := Finset.card_eq_one.mp hcompl
   have hpfix : σ p = p := by
-    have : p ∈ σ.supportᶜ := by rw [hp]; simp
-    simpa [Equiv.Perm.mem_support] using this
+    have : p ∈ σ.supportFinsetᶜ := by rw [hp]; simp
+    simpa [Equiv.Perm.mem_supportFinset_iff] using this
   have hq : ∀ q, q ≠ p → σ q ≠ q := by
     intro q hqp hfix
-    have : q ∈ σ.supportᶜ := by simpa [Equiv.Perm.mem_support] using hfix
+    have : q ∈ σ.supportFinsetᶜ := by simpa [Equiv.Perm.mem_supportFinset_iff] using hfix
     rw [hp] at this
     exact hqp (by simpa using this)
   have hinv : ∀ i, Multiplicative.toAdd u (σ⁻¹ i) = Multiplicative.toAdd u i := fun i => by

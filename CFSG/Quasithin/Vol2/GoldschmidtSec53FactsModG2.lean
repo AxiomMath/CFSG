@@ -61,7 +61,7 @@ theorem g2_noNormal {f : ℕ} (hK : Nat.card K = 2 ^ f) (hf : 2 ≤ f) :
   intro R hR h2
   have h4 := four_le_card_of hK hf
   have hq := CFSG.LieType.Steinberg.Adjoint.isQuasisimple_g2_of_three_le_card K (by omega)
-  rcases CFSG.LieType.CurtisTits.le_center_or_eq_top_of_isQuasisimple hq R with h | h
+  rcases HardMathSupport.Solomon.Coordinator.ChevQ.E6Three.shiftQs_normal_dichotomy hq R with h | h
   · rw [center_adjointGroup_eq_bot] at h
     exact le_bot_iff.mp h
   · exfalso

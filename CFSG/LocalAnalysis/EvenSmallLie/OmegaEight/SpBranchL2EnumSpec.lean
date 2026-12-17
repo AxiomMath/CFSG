@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.EvenSmallLie.OmegaEight.SpBranchL2Enum
 public import CFSG.LocalAnalysis.EvenSmallLie.OmegaEight.SpBranchIota
 public import CFSG.LocalAnalysis.EvenSmallLie.OmegaEight.SpBranchNfHom
+import CFSG.Batteries.Data.List.Basic
 
 public section
 
@@ -501,7 +502,7 @@ theorem cent_code {S : Subgroup G} {vec : Array ℕ} {C3 : List ℕ} {O3 : List 
   have hO' := orbOK_of_M _ _ _ hO
   have hCl' := orbClosed_of_M _ _ _ hCl
   rw [← Φ.f_g h3N] at hO' hCl'
-  have hnd : C3.Nodup := (List.isChain_iff_pairwise.1 (chain_of_zip_tail' fun p hp => by
+  have hnd : C3.Nodup := (List.isChain_iff_pairwise.1 (isChain_of_zip_tail fun p hp => by
     have := hsort p hp
     rwa [decide_eq_true_eq] at this)).imp ne_of_lt
   have hC : ∀ d ∈ C3, d < 131072 ∧

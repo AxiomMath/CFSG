@@ -8,6 +8,10 @@ public import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.Fi22FiveGen
 public import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.Fi22FiveMaxOrbits
 public import CFSG.LocalAnalysis.GLTheoremB.MovingAround.Proofs.Claims1110f
 public import CFSG.LocalAnalysis.GLTheoremB.MovingAround.Proofs.SporFacts
+import Certificates.Kernel.Sporadic.Fi22.C9554Sound
+import Certificates.Kernel.Sporadic.Fi22.FiveK
+import CFSG.Shared.LieType.Simplicity.ExceptionalConverse
+import CFSG.Shared.LocalAnalysis.SectionRank.PRank_4
 
 public section
 
@@ -72,20 +76,6 @@ section S0
     rw [show g (g⁻¹ p) = p by simp] at this
     exact this.symm
 
-theorem d4_facts : (ordList.length = 360 ∧ ordList.Nodup ∧ ∀ p ∈ ordList, p < 3510) ∧
-    (∀ t ∈ [xA, yA, hA, n1A, n2A, zA], ∀ g : Equiv.Perm (Fin 3510), Rep 3510 t g →
-      ∀ p : Fin 3510, (p : ℕ) ∈ ordList → ((g p : Fin 3510) : ℕ) ∈ ordList) ∧
-    (∀ g : Equiv.Perm (Fin 3510), Rep 3510 (evalW [1]) g →
-      ∃ p : Fin 3510, (p : ℕ) ∈ ordList ∧ ((g p : Fin 3510) : ℕ) ∉ ordList) ∧
-    (∀ t ∈ [g1A, g2A], ∀ g : Equiv.Perm (Fin 3510), Rep 3510 t g →
-      ∀ σ : Equiv.Perm (Fin 360),
-        (∀ (k : Fin 360) (p : Fin 3510), (p : ℕ) = ordList[(k : ℕ)]! →
-          ((g p : Fin 3510) : ℕ) = ordList[((σ k : Fin 360) : ℕ)]!) → σ ∈ autT) ∧
-    (∀ X Y : Equiv.Perm (Fin 3510), Rep 3510 xA X → Rep 3510 yA Y →
-      ∀ i j : ℕ, i < 5 → j < 5 → (i ≠ 0 ∨ j ≠ 0) →
-        ∃ p : Fin 3510, (p : ℕ) ∈ ordList ∧ (X ^ i * Y ^ j) p ≠ p) :=
-  Certificates.certificate111001
-
 theorem ordA_get {j : ℕ} (hj : j < ordList.length) : ordA[j]! = ordList[j] := by
   rw [ordA, getElem!_pos ordList.toArray j (by simpa using hj)]
   simp
@@ -95,7 +85,7 @@ theorem posA_get {p : ℕ} (hp : p < 3510) : posA[p]! = ordList.idxOf p := by
 
 theorem ordOK_spec : (∀ j < 360, ordA[j]! < 3510 ∧ posA[ordA[j]!]! = j) ∧
     ∀ p < 3510, posA[p]! < 360 → ordA[posA[p]!]! = p := by
-  obtain ⟨hl, hnd, hlt⟩ := d4_facts.1
+  obtain ⟨hl, hnd, hlt⟩ := Certificates.certificate111001.1
   refine ⟨fun j hj => ?_, fun p hp hpos => ?_⟩
   · have hj' : j < ordList.length := by rw [hl]; exact hj
     have h1 : ordList[j] < 3510 := hlt _ (List.getElem_mem hj')
@@ -129,7 +119,7 @@ theorem ordF_posF {p : Fin 3510} (hp : p ∈ S0) : ordF (posF p) = p := by
 
 theorem mem_S0_iff (p : Fin 3510) : p ∈ S0 ↔ (p : ℕ) ∈ ordList := by
   change posA[(p : ℕ)]! < 360 ↔ _
-  rw [posA_get p.2, ← d4_facts.1.1, List.idxOf_lt_length_iff]
+  rw [posA_get p.2, ← Certificates.certificate111001.1.1, List.idxOf_lt_length_iff]
 
 theorem mem_stabS0_of_maps {g : Equiv.Perm (Fin 3510)}
     (hm : ∀ p : Fin 3510, (p : ℕ) ∈ ordList → ((g p : Fin 3510) : ℕ) ∈ ordList) :
@@ -176,7 +166,7 @@ theorem resFun_one (j : Fin 360) : resFun 1 j = j := posF_ordF j
 theorem res_apply (g : stabS0) (j : Fin 360) : res g j = resFun g j := rfl
 
 theorem ordF_val' (j : Fin 360) : (ordF j : ℕ) = ordList[(j : ℕ)]! := by
-  have hj : (j : ℕ) < ordList.length := by rw [d4_facts.1.1]; exact j.2
+  have hj : (j : ℕ) < ordList.length := by rw [Certificates.certificate111001.1.1]; exact j.2
   rw [ordF_val, ordA_get hj, getElem!_pos ordList (j : ℕ) hj]
 
 theorem res_spec (g : stabS0) (k : Fin 360) (p : Fin 3510) (hp : (p : ℕ) = ordList[(k : ℕ)]!) :
@@ -214,7 +204,7 @@ section AutSimple
 open scoped commutatorElement
 
 theorem isSimpleGroup_omegaT : IsSimpleGroup omegaT :=
-  CFSG.Timmesfeld.isSimpleGroup_of_lieModel lieModel_omegaT
+  Evidence.isSimpleGroup_of_lieModel lieModel_omegaT
 
 theorem omegaT_nonabelian : ∃ a b : omegaT, a * b ≠ b * a := by
   by_contra h
@@ -325,14 +315,14 @@ section Model
 
 theorem mem_stabP_of_rep {t : Array ℕ} (htl : t ∈ [xA, yA, hA, n1A, n2A, zA]) {g : fi22P}
     (ht : Rep 3510 t g.1) : g ∈ stabP :=
-  mem_stabS0_of_maps (d4_facts.2.1 t htl _ ht)
+  mem_stabS0_of_maps (Certificates.certificate111001.2.1 t htl _ ht)
 
 theorem stabP_ne_top : stabP ≠ ⊤ := by
   intro h
   obtain ⟨A, hAP, hA⟩ := exists_rep_evalW (w := [1]) (by decide)
   have hmem : (⟨A, hAP⟩ : fi22P) ∈ stabP := h ▸ Subgroup.mem_top _
   have hmem' : A ∈ stabS0 := hmem
-  obtain ⟨p, hp, hout⟩ := d4_facts.2.2.1 A hA
+  obtain ⟨p, hp, hout⟩ := Certificates.certificate111001.2.2.1 A hA
   exact hout ((mem_S0_iff _).1 ((hmem' p).1 ((mem_S0_iff p).2 hp)))
 
 theorem orbit_part' : ∃ x y n₁ n₂ : fi22P, Rep 3510 xA x.1 ∧ Rep 3510 yA y.1 ∧ Rep 3510 n1A n₁.1 ∧
@@ -341,7 +331,7 @@ theorem orbit_part' : ∃ x y n₁ n₂ : fi22P, Rep 3510 xA x.1 ∧ Rep 3510 yA
     n₂ ∈ Subgroup.normalizer ((Subgroup.closure ({x, y} : Set fi22P) : Subgroup fi22P) : Set fi22P) ∧
     ∀ v : Fin 2 → ZMod 5, v ≠ 0 → ∃ w : List ℕ,
       wordProdN n₁ n₂ w * x * (wordProdN n₁ n₂ w)⁻¹ = planeMap x y v := by
-  have h := orb_check
+  have h := CertificateChecks.KernelSpor.Fi22FiveK.orb
   unfold orbCheck at h
   simp only [Bool.and_eq_true, and_assoc] at h
   obtain ⟨hlx, hly, hl1, hl2, hx5, hy5, hcomm, hne, c1x, c1y, c2x, c2y, hconj⟩ := h
@@ -395,9 +385,9 @@ theorem orbit_part' : ∃ x y n₁ n₂ : fi22P, Rep 3510 xA x.1 ∧ Rep 3510 yA
   have hn1y : n1 * y * n1⁻¹ = x ^ 1 * y ^ 2 := hconj_of _ _ _ (Subtype.ext hN1Y)
   have hn2x : n2 * x * n2⁻¹ = x ^ 4 * y ^ 1 := hconj_of _ _ _ (Subtype.ext hN2X)
   have hn2y : n2 * y * n2⁻¹ = x ^ 1 * y ^ 1 := hconj_of _ _ _ (Subtype.ext hN2Y)
-  have hn1 := mem_normalizer_closure_pair (x := x) (y := y) (n := n1)
+  have hn1 := CFSG.AGLEmbedding.KFactProofs.Fi22Five.mem_normalizer_closure_pair (x := x) (y := y) (n := n1)
     (by rw [hn1x]; exact hxm 2 3) (by rw [hn1y]; exact hxm 1 2)
-  have hn2 := mem_normalizer_closure_pair (x := x) (y := y) (n := n2)
+  have hn2 := CFSG.AGLEmbedding.KFactProofs.Fi22Five.mem_normalizer_closure_pair (x := x) (y := y) (n := n2)
     (by rw [hn2x]; exact hxm 4 1) (by rw [hn2y]; exact hxm 1 1)
   refine ⟨x, y, n1, n2, hX', hY', hN1', hN2', hD, hn1, hn2, fun v hv => ?_⟩
   have hspec := allLt_spec (allLt_spec hconj (ZMod.val_lt (v 0))) (ZMod.val_lt (v 1))
@@ -443,9 +433,9 @@ theorem model_main : ∃ (x y : fi22P) (Γ : Subgroup fi22P), PlaneData x y ∧
   have hLS : L ≤ stabS0 := by
     rw [hLeq, Subgroup.closure_le]
     rintro _ (rfl | rfl | rfl)
-    · exact mem_stabS0_of_maps (d4_facts.2.1 xA (by simp) _ hx)
-    · exact mem_stabS0_of_maps (d4_facts.2.1 yA (by simp) _ hy)
-    · exact mem_stabS0_of_maps (d4_facts.2.1 hA (by simp) _ hH)
+    · exact mem_stabS0_of_maps (Certificates.certificate111001.2.1 xA (by simp) _ hx)
+    · exact mem_stabS0_of_maps (Certificates.certificate111001.2.1 yA (by simp) _ hy)
+    · exact mem_stabS0_of_maps (Certificates.certificate111001.2.1 hA (by simp) _ hH)
   have hCS : ∀ c : fi22P, c ∈ Subgroup.centralizer ({x} : Set fi22P) → c ∈ stabP :=
     fun c hc => hLS (hCL c hc)
   have hx5 : x ^ 5 = 1 := hD.x_pow
@@ -577,8 +567,8 @@ theorem model_main : ∃ (x y : fi22P) (Γ : Subgroup fi22P), PlaneData x y ∧
   have hG₂Γ : G₂ ∈ Γ := Subgroup.subset_closure (Set.mem_insert_of_mem _ (Set.mem_singleton _))
   have hrange : ρ.range ≤ autT :=
     range_le_of_closure_pair ρ
-      (d4_facts.2.2.2.1 g1A (by simp) _ h₁ _ fun k p hp => res_spec (ψ ⟨G₁, hG₁Γ⟩) k p hp)
-      (d4_facts.2.2.2.1 g2A (by simp) _ h₂ _ fun k p hp => res_spec (ψ ⟨G₂, hG₂Γ⟩) k p hp)
+      (Certificates.certificate111001.2.2.2.1 g1A (by simp) _ h₁ _ fun k p hp => res_spec (ψ ⟨G₁, hG₁Γ⟩) k p hp)
+      (Certificates.certificate111001.2.2.2.1 g2A (by simp) _ h₂ _ fun k p hp => res_spec (ψ ⟨G₂, hG₂Γ⟩) k p hp)
   have hTΓ : Subgroup.closure ({x, y} : Set fi22P) ≤ Γ :=
     hΓeq ▸ (Subgroup.le_normalizer.trans hD.normalizer_le)
   have hfaith : ∀ (t : fi22P) (ht : t ∈ Subgroup.closure ({x, y} : Set fi22P)),
@@ -599,7 +589,7 @@ theorem model_main : ∃ (x y : fi22P) (Γ : Subgroup fi22P), PlaneData x y ∧
       push Not at hc
       exact hne (by simp [planeMap, hc.1, hc.2])
     obtain ⟨p, hp, hmove⟩ :=
-      d4_facts.2.2.2.2 x.1 y.1 hx hy _ _ (ZMod.val_lt (v 0)) (ZMod.val_lt (v 1)) hij
+      Certificates.certificate111001.2.2.2.2 x.1 y.1 hx hy _ _ (ZMod.val_lt (v 0)) (ZMod.val_lt (v 1)) hij
     apply hmove
     have h2 := hfix p hp
     simpa [planeMap] using h2
@@ -652,7 +642,7 @@ theorem model_main : ∃ (x y : fi22P) (Γ : Subgroup fi22P), PlaneData x y ∧
     exact Subgroup.mem_bot.2 (Subtype.ext this)
   have hρinj : Function.Injective ρ := (MonoidHom.ker_eq_bot_iff ρ).1 hkerbot
   have hΓcard : 1045094400 ≤ Nat.card Γ := by
-    have h1 := card_closure_ge h₁ h₂
+    have h1 := CertificateChecks.KernelSpor.Fi22C9554.card_ge h₁ h₂
     have h2 : Γ.map fi22P.subtype =
         Subgroup.closure ({G₁.1, G₂.1} : Set (Equiv.Perm (Fin 3510))) := by
       rw [hΓdef, MonoidHom.map_closure, Set.image_pair]
@@ -705,7 +695,7 @@ theorem inputGammaD4_holds : Claims1110f.InputGammaD4 := by
   have hcardP : Nat.card fi22P = 5 ^ 2 * 2582470066176 := by rw [card_fi22P]; norm_num
   have hm5 : ¬ 5 ∣ 2582470066176 := by norm_num
   have hf : (Nat.card fi22P).factorization 5 = 2 := by
-    rw [hcardP, Nat.factorization_mul (by norm_num) (by norm_num), Finsupp.add_apply,
+    rw [hcardP, Nat.factorization_mul (by norm_num) (by norm_num), add_apply,
       Nat.factorization_eq_zero_of_not_dvd hm5, add_zero, Nat.Prime.factorization_pow (by norm_num)]
     simp
   have hP'c : Nat.card (P.map φ.toMonoidHom) = 5 ^ (Nat.card fi22P).factorization 5 := by

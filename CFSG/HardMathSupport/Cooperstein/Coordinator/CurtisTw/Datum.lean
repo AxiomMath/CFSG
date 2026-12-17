@@ -5,6 +5,7 @@ public import CFSG.HardMathSupport.Cooperstein.Coordinator.CurtisTw.HeckeDeg
 public import CFSG.Quasithin.Background.SmithCurtisDatum
 public import CFSG.LieType.Chevalley.GraphFixedSylowOpposition
 public import CFSG.Timmesfeld.Orders.ExceptionalTwistedBruhat
+public import CFSG.Mathlib.Algebra.Group.Subgroup.Map
 
 set_option linter.unusedSectionVars false
 

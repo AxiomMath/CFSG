@@ -18,13 +18,6 @@ section Inner
 
 variable {X : Type*} [Group X]
 
-private theorem fixSubgroup_conj_eq_centralizer (x : X) :
-    fixSubgroup (MulAut.conj x) = Subgroup.centralizer ({x} : Set X) := by
-  ext g
-  rw [mem_fixSubgroup, MulAut.conj_apply, mul_inv_eq_iff_eq_mul,
-    Subgroup.mem_centralizer_singleton_iff]
-  exact ⟨fun h => h.symm, fun h => h.symm⟩
-
 private theorem conj_mem_commutator_of_iSup {ι : Type*} (A : ι → Subgroup X)
     (hc : ∀ i j, i ≠ j → ∀ a ∈ A i, ∀ b ∈ A j, Commute a b) (i : ι) :
     ∀ c ∈ ⨆ j, A j, ∀ g ∈ ⁅A i, A i⁆, c * g * c⁻¹ ∈ ⁅A i, A i⁆ := by
@@ -110,7 +103,7 @@ theorem compNormal_conj_proj_sp {p ℓ f : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) (
     (fun z hz => by
       rw [MulAut.conj_apply, (Subgroup.mem_center_iff.1 (hZc hz) s), mul_inv_cancel_right])
     hZp (fun O => ⁅A O, A O⁆) (fun O c hc' g hg => ?_) (fun K' hK' => ?_)
-  · rw [fixSubgroup_conj_eq_centralizer, ← hjoin] at hc'
+  · rw [HardMathSupport.Solomon.Coordinator.b3Lie_fixSubgroup_conj, ← hjoin] at hc'
     exact conj_mem_commutator_of_iSup A hc O c hc' g hg
   · obtain ⟨O, -, hO⟩ := hcomp K' hK'
     exact ⟨O, hO⟩
@@ -162,27 +155,6 @@ theorem compNormal_fieldAut_sp {p : ℕ} (hp : Odd p) (hr : 2 ≤ r) (σ : K ≃
 end Field
 
 section Dispatch
-
-private theorem center_statedProj_sp_eq_bot {r : ℕ} {K : Type} [Field K] [Finite K] (hr : 2 ≤ r)
-    (hne : ¬(r = 2 ∧ Nat.card K = 2)) : Subgroup.center (StatedProj (StatedSp r K)) = ⊥ := by
-  obtain ⟨hs, hperf⟩ := CFSG.RankThree.PartOne.KCSpComm.simple_perfect_statedProj (k := K) hr hne
-  have := hs
-  rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal (Subgroup.center (StatedProj (StatedSp r K)))
-    with h | h
-  · exact h
-  · exfalso
-    have hc : commutator (StatedProj (StatedSp r K)) = ⊥ := by
-      rw [commutator, Subgroup.commutator_eq_bot_iff_le_centralizer]
-      intro g _
-      rw [Subgroup.mem_centralizer_iff]
-      intro k _
-      exact (Subgroup.mem_center_iff.1 (h ▸ Subgroup.mem_top g) k)
-    have htop := hperf.commutator_eq_top
-    rw [hc] at htop
-    obtain ⟨a, b, hab⟩ := exists_pair_ne (StatedProj (StatedSp r K))
-    have ha : a ∈ (⊥ : Subgroup _) := htop ▸ Subgroup.mem_top a
-    have hb : b ∈ (⊥ : Subgroup _) := htop ▸ Subgroup.mem_top b
-    exact hab ((Subgroup.mem_bot.1 ha).trans (Subgroup.mem_bot.1 hb).symm)
 
 private theorem card_descentField_ne_two {K : Type} [Field K] [Finite K] {ℓ f : ℕ}
     (hℓ : ℓ.Prime) (hℓ2 : ℓ ≠ 2) (hK : Nat.card K = ℓ ^ f) (σ : K ≃+* K) :

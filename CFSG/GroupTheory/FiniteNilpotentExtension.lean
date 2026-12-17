@@ -1,6 +1,7 @@
 module
 
 public import CFSG.GroupTheory.FiniteNilpotentCocycle
+import CFSG.Mathlib.Algebra.Group.Equiv.Defs
 
 public section
 
@@ -238,26 +239,6 @@ end AbelianKernel
 
 section GenericAux
 
-private theorem center_normal_of_normal {G : Type u} [Group G] {K : Subgroup G} [K.Normal] :
-    ((Subgroup.center K).map K.subtype).Normal := by
-  refine ⟨fun z hz g => ?_⟩
-  obtain ⟨z', hz', rfl⟩ := hz
-  have hgz : g * (z' : G) * g⁻¹ ∈ K := (inferInstance : K.Normal).conj_mem _ z'.2 g
-  refine ⟨⟨g * (z' : G) * g⁻¹, hgz⟩, ?_, rfl⟩
-  rw [SetLike.mem_coe, Subgroup.mem_center_iff]
-  intro k
-  apply Subtype.ext
-  have hk : g⁻¹ * (k : G) * g ∈ K := by
-    have := (inferInstance : K.Normal).conj_mem _ k.2 g⁻¹
-    simpa using this
-  have h1 := congrArg Subtype.val (Subgroup.mem_center_iff.1 hz' ⟨g⁻¹ * (k : G) * g, hk⟩)
-  show (k : G) * (g * (z' : G) * g⁻¹) = g * (z' : G) * g⁻¹ * (k : G)
-  have h2 : g⁻¹ * (k : G) * g * (z' : G) = (z' : G) * (g⁻¹ * (k : G) * g) := h1
-  calc
-    (k : G) * (g * (z' : G) * g⁻¹) = g * (g⁻¹ * (k : G) * g * (z' : G)) * g⁻¹ := by group
-    _ = g * ((z' : G) * (g⁻¹ * (k : G) * g)) * g⁻¹ := by rw [h2]
-    _ = g * (z' : G) * g⁻¹ * (k : G) := by group
-
 private noncomputable def quotientImageEquiv {E : Type u} [Group E]
     (A T : Subgroup E) [A.Normal] :
     T ⧸ A.subgroupOf T ≃* T.map (QuotientGroup.mk' A) := by
@@ -268,22 +249,6 @@ private noncomputable def quotientImageEquiv {E : Type u} [Group E]
     exact QuotientGroup.eq_one_iff _
   exact QuotientGroup.liftEquiv (A.subgroupOf T)
     ((QuotientGroup.mk' A).subgroupMap_surjective T) hk.symm
-
-private theorem bijective_pow_of_mulEquiv {A B : Type*} [Group A] [Group B]
-    (e : A ≃* B) {n : ℕ} (h : Function.Bijective (fun a : A => a ^ n)) :
-    Function.Bijective (fun b : B => b ^ n) := by
-  constructor
-  · intro x y hxy
-    apply e.symm.injective
-    apply h.1
-    apply e.injective
-    simpa using hxy
-  · intro y
-    obtain ⟨a, ha⟩ := h.2 (e.symm y)
-    refine ⟨e a, ?_⟩
-    change (e a) ^ n = y
-    have ha' : a ^ n = e.symm y := by simpa using ha
-    rw [← map_pow e a n, ha', e.apply_symm_apply]
 
 end GenericAux
 
@@ -320,7 +285,7 @@ theorem exists_section_of_nilpotencyClass_le (n : ℕ) :
       let nNil : Group.IsNilpotent N := hnil
       let ZN : Subgroup N := Subgroup.center N
       let Z : Subgroup E := ZN.map N.subtype
-      have hZnormal : Z.Normal := center_normal_of_normal (K := N)
+      have hZnormal : Z.Normal := Quasithin.Vol2.Ch10.A312A.center_map_normal (W := N)
       let q : E →* E ⧸ Z := QuotientGroup.mk' Z
       have hZ_le_ker : Z ≤ π.ker := by
         intro z hz

@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.ComponentClassification.ExcSelectorOddDatum
 public import CFSG.LocalAnalysis.ComponentClassification.ExcSelectorOddLattice
 public import CFSG.LieType.AlgebraicGroups.RationalInnerInvolutionFixedComponents
+import CFSG.Mathlib.FieldTheory.PrimeField
+import CFSG.Shared.Mathlib.RingTheory.RegularLocalRing.Defs_6
 
 public noncomputable section
 
@@ -39,7 +41,7 @@ theorem exists_datum_mulEquiv_orbits (hp : p ≠ 2)
   set c := h * Q₀ with hc_def
   set M := torusGroup τ k ⊔ rootSpan τ k (kernelRoots χ) with hM_def
   have hMG : M ≤ adjointGroup τ k :=
-    sup_le torusGroup_le_adjointGroup (iSup₂_le fun α _ => rootSubgroup_le_adjointGroup α)
+    sup_le LocalAnalysis.RankFourTheoremC.crossExc_torusGroup_le_adjointGroup (iSup₂_le fun α _ => rootSubgroup_le_adjointGroup α)
   have hcX : ∀ γ, IsRoot τ γ → ∃ μ : kˣ, ∀ z : k,
       c * pinnedX τ k γ z * c⁻¹ = pinnedX τ k (θZ γ) (μ * z) := by
     intro γ hγ
@@ -62,8 +64,8 @@ theorem exists_datum_mulEquiv_orbits (hp : p ≠ 2)
         mul_inv_rev]
       group
     rw [e1, ← Subgroup.map_map, hQ₀G]
-    exact map_conj_eq_of_mem_normalizer
-      (Subgroup.le_normalizer (torusGroup_le_adjointGroup hhT))
+    exact LocalAnalysis.RankThreeTheoremC.TenThirteen.SolvNone.map_conj_eq_of_mem_normalizer_l28
+      (Subgroup.le_normalizer (LocalAnalysis.RankFourTheoremC.crossExc_torusGroup_le_adjointGroup hhT))
   obtain ⟨S, hS⟩ := ((exceptional_Lang_root_coordinate_surjectivity p k).1 τ e he).1
   let C : MulAut (adjointGroup τ k) := ((adjointGroup τ k).equivMapOfInjective
     (MulAut.conj c).toMonoidHom (MulAut.conj c).injective).trans (MulEquiv.subgroupCongr hcG)
@@ -118,7 +120,7 @@ theorem exists_datum_mulEquiv_orbits (hp : p ≠ 2)
         rw [horbit, horbit]
         exact himg
       F := F
-      map_torusGroup := map_subgroupOf_adjointGroup hF torusGroup_le_adjointGroup
+      map_torusGroup := map_subgroupOf_adjointGroup hF LocalAnalysis.RankFourTheoremC.crossExc_torusGroup_le_adjointGroup
         (map_frobTwistGL_torusGroup p e hcT)
       map_rootSubgroup := fun α hα α' hα' => by
         have hα'' : α' = θZ α := toReal_injective (hα'.symm.trans (hθR α))
@@ -178,10 +180,10 @@ theorem iform_orbitSum_self {O : Set (Fin τ.rank → ℤ)} (hO : O ∈ D.orbits
       iform (D.orbitVec O j) (∑ j ∈ Finset.range (orbitCard O), D.orbitVec O j) = 2 := by
     intro j hj
     rw [iform_finset_sum_right, Finset.sum_eq_single j]
-    · rw [iform_orbitVec_eq' D hO (Finset.mem_range.1 hj) (Finset.mem_range.1 hj)]
+    · rw [ClassicalInvolution.Upgrade.iform_orbitVec_eq D hO (Finset.mem_range.1 hj) (Finset.mem_range.1 hj)]
       simp
     · intro j' hj' hne
-      rw [iform_orbitVec_eq' D hO (Finset.mem_range.1 hj) (Finset.mem_range.1 hj')]
+      rw [ClassicalInvolution.Upgrade.iform_orbitVec_eq D hO (Finset.mem_range.1 hj) (Finset.mem_range.1 hj')]
       simp [Ne.symm hne]
     · intro h
       exact absurd hj h
@@ -196,7 +198,7 @@ theorem orbitMap_neg_one_ne_one {r₀ : ℕ} (hr₀ : ((τ = .E6 ∨ τ = .E7) �
   rcases hcard with h1 | hr
   · intro h
     have h' : D.orbitMap O (-1) = D.orbitMap O 1 := by rw [h, D.orbitMap_one]
-    exact neg_one_ne_one_sl2 hF (orbitMap_injective_of_orbitCard_eq_one' D h1 h')
+    exact neg_one_ne_one_sl2 hF (ClassicalInvolution.ModelFacts.orbitMap_injective_of_orbitCard_eq_one D h1 h')
   have hodd : ∃ i, Odd (iform (∑ j ∈ Finset.range (orbitCard O), D.orbitVec O j)
       (Pi.single i 1)) := by
     have hss := iform_orbitSum_self D hO
@@ -209,7 +211,7 @@ theorem orbitMap_neg_one_ne_one {r₀ : ℕ} (hr₀ : ((τ = .E6 ∨ τ = .E7) �
   rw [orbitPairing'_eq_iform D hO, hi.neg_one_zpow, h] at hact
   simp only [Units.val_one, one_apply_eq_self, Units.val_neg] at hact
   have hne : rootVec τ k (Pi.single i 1) ≠ 0 := by
-    rw [rootVec_eq_single_of_isRoot (isRoot_single τ i)]
+    rw [Blueprint.Chevalley.rootVec_eq_basisVec_of_isRoot (isRoot_single τ i)]
     exact Finsupp.single_ne_zero.2 one_ne_zero
   apply hne
   have h3 : (2 : k) • rootVec τ k (Pi.single i 1) = 0 := by
@@ -323,7 +325,7 @@ theorem e7_twisted_e6_triality_rational_inner_not_smallType (hp : p ≠ 2)
       (map_conj_one_adjointGroup _ k) n7
       (finite_fixedPointsIn_frobTwistGL p he le_rfl (map_one _) (one_pow 1)) (r7 x hx hx2) hL
   · exact not_smallType_of_isFiniteToralTwistReduction p hp hk he (Or.inr (Or.inl rfl))
-      TwistTag.E6.cartan_perm symmetrizedCartan_perm_E6 (Or.inl ⟨Or.inl rfl, rfl⟩) h6.theta
+      TwistTag.E6.cartan_perm StandardType.TwE6SplitFold.tf_symmetrizedCartan_perm (Or.inl ⟨Or.inl rfl, rfl⟩) h6.theta
       (fun l _ hγ => wordWeylMatrix_mul_diagramMap_conj_pinnedX TwistTag.E6 l hγ)
       (diagramMap_mem_normalizer TwistTag.E6) (map_conj_diagramMap TwistTag.E6 k (Or.inl rfl))
       n6 (hdiag TwistTag.E6) (r6 x hx hx2) hL

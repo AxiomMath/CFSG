@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.EmptyFaithful.S1421QA26Fin
 public import CFSG.Quasithin.Background.B5Statement
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating.KleinFour
 
 public section
 
@@ -12,30 +13,6 @@ open Equiv Equiv.Perm
 section Unpack
 
 variable {V : Type} [CommGroup V]
-
-theorem altDn7_ker_eq : (FFModel.altDn 7).ker = ⊥ := by
-  show Subgroup.zpowers (G6.allOnes 7) ⊓ G6.coreMod 7 = ⊥
-  rw [eq_bot_iff]
-  rintro z ⟨hz1, hz2⟩
-  rw [Subgroup.mem_bot]
-  obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.1 hz1
-  have hsq : G6.allOnes 7 * G6.allOnes 7 = 1 := by decide +kernel
-  have hnot : G6.allOnes 7 ∉ G6.coreMod 7 := by
-    rw [G6.mem_coreMod]
-    decide +kernel
-  have hord : orderOf (G6.allOnes 7) = 2 := by
-    have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-    exact orderOf_eq_prime (by rw [pow_two]; exact hsq) (by decide +kernel)
-  have hmod := zpow_mod_orderOf (G6.allOnes 7) k
-  rw [hord] at hmod
-  simp only [Nat.cast_ofNat] at hmod
-  rw [← hmod]
-  rcases Int.emod_two_eq_zero_or_one k with h | h
-  · rw [h, zpow_zero]
-  · exfalso
-    apply hnot
-    rw [← hmod, h, zpow_one] at hz2
-    exact hz2
 
 @[expose] def D7Data (K : Subgroup (MulAut V)) (U : Subgroup V) : Prop :=
   ∃ (π : ↥(alternatingGroup (Fin 7)) →* ↥K) (β : ↥U ≃* ↥(G6.coreMod 7)),
@@ -48,7 +25,7 @@ theorem D7Data.of_alternatingNatural {K : Subgroup (MulAut V)} {U : Subgroup V}
     (h : AlternatingNatural K U ⊥ 7) : D7Data K U := by
   obtain ⟨π, hπs, -, -, -, -, hsec, -, β, hβs, hβk, hβe⟩ := h
   have hker : (FFModel.altDn 7).ker.subgroupOf (FFModel.altDn 7).sec = ⊥ := by
-    rw [altDn7_ker_eq, Subgroup.bot_subgroupOf]
+    rw [QuasithinUnique.B42A57.altDn7_ker, Subgroup.bot_subgroupOf]
   let φ : (↥(FFModel.altDn 7).sec ⧸ (FFModel.altDn 7).ker.subgroupOf (FFModel.altDn 7).sec) ≃*
       ↥(FFModel.altDn 7).sec :=
     (QuotientGroup.quotientMulEquivOfEq hker).trans QuotientGroup.quotientBot
@@ -77,25 +54,6 @@ theorem D7Data.of_alternatingNatural {K : Subgroup (MulAut V)} {U : Subgroup V}
     rw [this]
     rfl
   exact congrArg Subtype.val h2
-
-theorem card_of_a7Four {K : Subgroup (MulAut V)} {U : Subgroup V} (h : A7Four K U ⊥) :
-    Nat.card U = 16 := by
-  obtain ⟨α, π, -, -, -, -, -, -, -, β, hβs, hβk, -⟩ := h
-  have hinj : Function.Injective β := by
-    rw [injective_iff_map_eq_one]
-    intro u hu
-    exact Subtype.ext (Subgroup.mem_bot.1 ((hβk u).1 hu))
-  rw [Nat.card_congr (Equiv.ofBijective β ⟨hinj, hβs⟩)]
-  have hker : (FFModel.a7Four α).ker.subgroupOf (FFModel.a7Four α).sec = ⊥ := by
-    have hk : (FFModel.a7Four α).ker = ⊥ := rfl
-    rw [hk, Subgroup.bot_subgroupOf]
-  have e1 : (↥(FFModel.a7Four α).sec ⧸ (FFModel.a7Four α).ker.subgroupOf
-      (FFModel.a7Four α).sec) ≃* ↥(FFModel.a7Four α).sec :=
-    (QuotientGroup.quotientMulEquivOfEq hker).trans QuotientGroup.quotientBot
-  rw [Nat.card_congr e1.toEquiv]
-  show Nat.card ↥(⊤ : Subgroup (Multiplicative (Fin 4 → ZMod 2))) = 16
-  rw [Subgroup.card_top, Nat.card_eq_fintype_card]
-  simp
 
 end Unpack
 
@@ -215,9 +173,6 @@ section D7
 
 variable {V : Type} [CommGroup V]
 
-theorem alt7_isSimple : IsSimpleGroup ↥(alternatingGroup (Fin 7)) :=
-  alternatingGroup.isSimpleGroup (by rw [Nat.card_eq_fintype_card, Fintype.card_fin]; norm_num)
-
 theorem false_of_d7 {K Ū Ŝ : Subgroup (MulAut V)} {U : Subgroup V}
     (hKU : ∀ k ∈ K, ∀ u ∈ U, k u ∈ U) (hD : D7Data K U) (hŪK : Ū ≤ K)
     (hŪ8 : Nat.card Ū = 8)
@@ -227,7 +182,7 @@ theorem false_of_d7 {K Ū Ŝ : Subgroup (MulAut V)} {U : Subgroup V}
     {x : MulAut V} (hxK : x ∈ K) (hx5 : x ^ 5 = 1) (hx1 : x ≠ 1)
     (hfix : ∀ u ∈ U, (∀ s ∈ Ŝ, s u = u) → x u = u) : False := by
   obtain ⟨π, β, hπs, hβe⟩ := hD
-  have : IsSimpleGroup ↥(alternatingGroup (Fin 7)) := alt7_isSimple
+  have : IsSimpleGroup ↥(alternatingGroup (Fin 7)) := alt7_simple
   have hπinj : Function.Injective π := by
     rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal π.ker with h | h
     · exact (MonoidHom.ker_eq_bot_iff π).1 h
@@ -426,7 +381,7 @@ theorem false_of_a7Config [Finite V] {K Ū Ŝ : Subgroup (MulAut V)} {U : Subgro
         exact Subgroup.mem_top v
       obtain ⟨u, hu, c, hc, huc⟩ := Subgroup.mem_sup.1 hv
       exact ⟨u, hu, c, hc, huc⟩
-    exact false_of_four (card_of_a7Four h) hŜ2 hŜU hKU hsp hxK hx5 hx1 hfix
+    exact false_of_four (Vol2.Ch10.SecB.C11AmS.K8.card_of_a7Four_bot h) hŜ2 hŜU hKU hsp hxK hx5 hx1 hfix
 
 end Config
 
@@ -437,7 +392,7 @@ variable {V : Type} [CommGroup V]
 theorem equiv_alt7_of_modData {K : Subgroup (MulAut V)} {U : Subgroup V} (hK : K ≠ ⊥)
     (h : AlternatingNatural K U ⊥ 7 ∨ A7Four K U ⊥) :
     Nonempty (↥K ≃* alternatingGroup (Fin 7)) := by
-  have : IsSimpleGroup ↥(alternatingGroup (Fin 7)) := alt7_isSimple
+  have : IsSimpleGroup ↥(alternatingGroup (Fin 7)) := alt7_simple
   have hπ : ∃ π : ↥(alternatingGroup (Fin 7)) →* ↥K, Function.Surjective π := by
     rcases h with ⟨π, hπ⟩ | ⟨α, π, hπ⟩
     · exact ⟨π, hπ.1⟩

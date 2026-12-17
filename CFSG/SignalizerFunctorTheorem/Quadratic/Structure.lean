@@ -1,6 +1,9 @@
 module
 
 public import CFSG.SignalizerFunctorTheorem.Quadratic.Decomposition
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Lattice_2
 
 public section
 
@@ -33,28 +36,6 @@ theorem str_blocks_le {H C : Subgroup (LGL p V)} (hC : C ∈ blocks H) : C ≤ H
   obtain ⟨B, hB, rfl⟩ := hC
   exact dec_blk_le hB
 
-theorem str_mem_sup_of_commute {G : Type*} [Group G] {P R : Subgroup G}
-    (h : ∀ a ∈ P, ∀ b ∈ R, a * b = b * a) {x : G} (hx : x ∈ P ⊔ R) :
-    ∃ a ∈ P, ∃ b ∈ R, x = a * b := by
-  let S : Subgroup G :=
-    { carrier := {x | ∃ a ∈ P, ∃ b ∈ R, x = a * b}
-      one_mem' := ⟨1, P.one_mem, 1, R.one_mem, (mul_one 1).symm⟩
-      mul_mem' := by
-        rintro _ _ ⟨a, ha, b, hb, rfl⟩ ⟨a', ha', b', hb', rfl⟩
-        refine ⟨a * a', P.mul_mem ha ha', b * b', R.mul_mem hb hb', ?_⟩
-        calc a * b * (a' * b') = a * (b * a') * b' := by group
-          _ = a * (a' * b) * b' := by rw [← h a' ha' b hb]
-          _ = a * a' * (b * b') := by group
-      inv_mem' := by
-        rintro _ ⟨a, ha, b, hb, rfl⟩
-        refine ⟨a⁻¹, P.inv_mem ha, b⁻¹, R.inv_mem hb, ?_⟩
-        calc (a * b)⁻¹ = b⁻¹ * a⁻¹ := mul_inv_rev a b
-          _ = a⁻¹ * b⁻¹ := (h a⁻¹ (P.inv_mem ha) b⁻¹ (R.inv_mem hb)).symm }
-  have hle : P ⊔ R ≤ S :=
-    sup_le (fun a ha => ⟨a, ha, 1, R.one_mem, (mul_one a).symm⟩)
-      (fun b hb => ⟨1, P.one_mem, b, hb, (one_mul b).symm⟩)
-  exact hle hx
-
 end Generic
 
 section Ker
@@ -72,7 +53,7 @@ theorem str_blk_eq_blk_ker (hH : Hyp H)
     have hN : H ≤ Subgroup.normalizer
         ((blk (kerOn H (commSub (blk H A))) B : Subgroup (LGL p V)) : Set (LGL p V)) := by
       refine le_trans (le_of_eq (dec_sup hH hGen hA).symm) (sup_le ?_ ?_)
-      · exact dec_le_normalizer_of_commute fun e he s hs =>
+      · exact le_normalizer_of_forall_comm fun e he s hs =>
           dec_commute hH hGen hA e he s (dec_blk_le_of_le hBF hs)
       · exact fun f hf => dec_mem_normalizer_blk hf
     exact hN hh
@@ -91,7 +72,7 @@ theorem str_hyp_ker (hH : Hyp H)
     rw [Subgroup.normal_subgroupOf_iff_le_normalizer hNH]
     refine le_trans (le_of_eq (dec_sup hH hGen hA).symm)
       (sup_le ?_ ((Subgroup.normal_subgroupOf_iff_le_normalizer hNF).mp hN))
-    exact dec_le_normalizer_of_commute fun e he n hn => dec_commute hH hGen hA e he n (hNF hn)
+    exact le_normalizer_of_forall_comm fun e he n hn => dec_commute hH hGen hA e he n (hNF hn)
 
 theorem str_gen_ker (hH : Hyp H)
     (hGen : (⨆ (B : Subgroup (LGL p V)) (_ : IsAVMin H B), B) = H) (hA : IsAVMin H A) :
@@ -111,7 +92,7 @@ theorem str_gen_ker (hH : Hyp H)
           (_ : IsAVMin (kerOn H (commSub (blk H A))) B) => B) B
           (str_isAVMin_of_le hFH hB h)).trans le_sup_right
     intro f hf
-    obtain ⟨e, he, r, hr, hfe⟩ := str_mem_sup_of_commute
+    obtain ⟨e, he, r, hr, hfe⟩ := HardMathSupport.Solomon.Coordinator.i224_mem_sup_of_comm
       (fun e he r hr => dec_commute hH hGen hA e he r (hRF hr)) (hHER (hFH hf))
     have heF : e ∈ kerOn H (commSub (blk H A)) := by
       have : e = f * r⁻¹ := by rw [hfe]; group

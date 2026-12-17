@@ -187,7 +187,7 @@ private theorem exc3core_orth_orth_aux2 {τ : Tag} (hτ : NoG2 τ) {k k' : ℕ}
     rw [← exc3core_orthRow_testBit hτ hk δ]; exact hVδ
   have hif : iform (RD.rt τ k) (RD.rt τ δ) = 0 := (of_decide_eq_true hdec).2
   have hiff : iform (RD.rt τ δ) (RD.rt τ k') = -iform (RD.rt τ k) (RD.rt τ δ) := by
-    rw [hneg.symm, iform_neg_right, iform_comm]
+    rw [hneg.symm, HardMathSupport.Timmesfeld.CrossChar.iform_neg_snd, iform_comm]
   simp only [hiff, hif, neg_zero]
 
 private theorem exc3core_orth_orth_aux3 {τ : Tag} (hτ : NoG2 τ) {k k' : ℕ}
@@ -204,7 +204,7 @@ private theorem exc3core_orth_orth_aux3 {τ : Tag} (hτ : NoG2 τ) {k k' : ℕ}
     have hneg' : -RD.rt τ k = RD.rt τ k := by rw [← hEq] at hneg; exact hneg
     have hpos := iform_self_pos_of_isRoot (RD.isRoot_rt hk)
     have he : iform (RD.rt τ k) (RD.rt τ k) = -iform (RD.rt τ k) (RD.rt τ k) := by
-      rw [← iform_neg_right, hneg']
+      rw [← HardMathSupport.Timmesfeld.CrossChar.iform_neg_snd, hneg']
     linarith
   have hsub : ({k, k'} : Set ℕ) ⊆ RD.bitsSet (exc3core_orthSet τ (exc3core_orthRow τ k)) := by
     intro x hx

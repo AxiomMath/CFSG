@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Quasithin.Background.HTransport
+import CFSG.Mathlib.Data.Nat.PadicValNat
 
 public section
 
@@ -9,14 +10,6 @@ namespace CFSG.LocalAnalysis.UniquenessCase.UC22.NatOm4mA
 open CFSG.Quasithin
 
 variable {V : Type} [CommGroup V]
-
-private theorem padicValNat_two_le_A03 {n k : ℕ} (hn : 0 < n) (hk : n ≤ 2 ^ k) :
-    padicValNat 2 n ≤ k := by
-  have hdvd : 2 ^ padicValNat 2 n ∣ n := by
-    rw [Nat.padicValNat_def]
-    exact pow_multiplicity_dvd 2 n
-  have hle : 2 ^ padicValNat 2 n ≤ n := Nat.le_of_dvd hn hdvd
-  exact (Nat.pow_le_pow_iff_right (by norm_num : 1 < 2)).mp (hle.trans hk)
 
 theorem conj_mem_aSet {k : ℕ} {X A : Subgroup (MulAut V)} (hA : A ∈ E3.aSet k X)
     (g : MulAut V) :
@@ -97,13 +90,13 @@ theorem exists_le_mQuot_le_of_orbit_subset (A : Subgroup (MulAut V)) (v : V) (S 
     rw [hidx]
     exact horb.trans hk
   rw [E3.mQuot, hrel]
-  exact padicValNat_two_le_A03
+  exact padicValNat_two_le
     (Nat.pos_of_ne_zero (by rw [← hrel]; exact E3.relIndex_ne_zero' A B)) hle
 
 theorem mQuot_bot_le_of_card_le (A : Subgroup (MulAut V)) {k : ℕ} (hk : Nat.card A ≤ 2 ^ k) :
     E3.mQuot A ⊥ ≤ k := by
-  rw [H.mQuot_bot_eq_rk A]
-  exact padicValNat_two_le_A03 Nat.card_pos hk
+  rw [E3.mQuot_bot_eq_rk A]
+  exact padicValNat_two_le Nat.card_pos hk
 
 theorem mQuot_zpowers_le_of_card_le {A : Subgroup (MulAut V)} {f : MulAut V} (hf : f ∈ A)
     (hf2 : orderOf f = 2) {k : ℕ} (hk : Nat.card A ≤ 2 ^ (k + 1)) :
@@ -119,7 +112,7 @@ theorem mQuot_zpowers_le_of_card_le {A : Subgroup (MulAut V)} {f : MulAut V} (hf
     rw [← hrel, pow_succ] at hk'
     omega
   rw [E3.mQuot]
-  exact padicValNat_two_le_A03
+  exact padicValNat_two_le
     (Nat.pos_of_ne_zero (E3.relIndex_ne_zero' A (Subgroup.zpowers f))) hle
 
 end Finite

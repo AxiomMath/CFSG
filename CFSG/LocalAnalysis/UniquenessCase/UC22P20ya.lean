@@ -1,6 +1,10 @@
 module
 
 public import CFSG.LocalAnalysis.UniquenessCase.UC22Defs2
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -13,72 +17,6 @@ section Helpers
 variable {X : Type} [Group X] [Finite X]
 
 omit [Finite X] in
-theorem uc22pws_exists_mul_of_mem_sup {H K : Subgroup X} (hHK : H ≤ normalizer (K : Set X)) {x : X}
-    (hx : x ∈ H ⊔ K) : ∃ h ∈ H, ∃ k ∈ K, x = h * k := by
-  have hconj : ∀ h ∈ H, ∀ k ∈ K, h * k * h⁻¹ ∈ K := fun h hh k hk =>
-    (mem_normalizer_iff.1 (hHK hh) k).1 hk
-  let S : Subgroup X :=
-    { carrier := {z | ∃ h ∈ H, ∃ k ∈ K, z = h * k}
-      one_mem' := ⟨1, H.one_mem, 1, K.one_mem, (mul_one 1).symm⟩
-      mul_mem' := by
-        rintro _ _ ⟨h, hh, k, hk, rfl⟩ ⟨h', hh', k', hk', rfl⟩
-        refine ⟨h * h', H.mul_mem hh hh', h'⁻¹ * k * h'⁻¹⁻¹ * k',
-          K.mul_mem (hconj h'⁻¹ (H.inv_mem hh') k hk) hk', ?_⟩
-        group
-      inv_mem' := by
-        rintro _ ⟨h, hh, k, hk, rfl⟩
-        exact ⟨h⁻¹, H.inv_mem hh, h * k⁻¹ * h⁻¹, hconj h hh k⁻¹ (K.inv_mem hk), by group⟩ }
-  have hle : H ⊔ K ≤ S := sup_le (fun h hh => ⟨h, hh, 1, K.one_mem, (mul_one h).symm⟩)
-    (fun k hk => ⟨1, H.one_mem, k, hk, (one_mul k).symm⟩)
-  exact hle hx
-
-omit [Finite X] in
-theorem uc22pws_le_normalizer {E H K : Subgroup X} (hEab : IsMulCommutative E) (hH : H ≤ E)
-    (hK : K ≤ E) : H ≤ normalizer (K : Set X) := by
-  have := hEab
-  exact fun h hh => Subgroup.centralizer_le_normalizer _ (Subgroup.mem_centralizer_iff.2 fun k hk =>
-    setLike_mul_comm (hK hk) (hH hh))
-
-omit [Finite X] in
-theorem uc22pws_isMulCommutative_of_le {E H : Subgroup X} (hEab : IsMulCommutative E) (h : H ≤ E) :
-    IsMulCommutative H := by
-  have := hEab
-  exact IsMulCommutative.of_comm fun a b =>
-    Subtype.ext (setLike_mul_comm (h a.2) (h b.2))
-
-omit [Finite X] in
-theorem uc22pws_pow_card {H : Subgroup X} {x : X} (hx : x ∈ H) : x ^ Nat.card H = 1 :=
-  congrArg Subtype.val (pow_card_eq_one' (x := (⟨x, hx⟩ : H)))
-
-omit [Finite X] in
-theorem uc22pws_eq_one_of_mem_inf {U E : Subgroup X} (hU2 : IsPGroup 2 U) (hEodd : Odd (Nat.card E))
-    {x : X} (hxE : x ∈ E) (hxU : x ∈ U) : x = 1 := by
-  obtain ⟨k, hk⟩ := hU2 ⟨x, hxU⟩
-  have h1 : x ^ (2 ^ k) = 1 := by simpa using congrArg Subtype.val hk
-  have h2 : x ^ Nat.card E = 1 := uc22pws_pow_card hxE
-  have h3 := Nat.dvd_gcd (orderOf_dvd_of_pow_eq_one h1) (orderOf_dvd_of_pow_eq_one h2)
-  rw [(Nat.Coprime.pow_left k (Nat.coprime_two_left.2 hEodd)).gcd_eq_one] at h3
-  exact orderOf_eq_one_iff.1 (Nat.dvd_one.1 h3)
-
-omit [Finite X] in
-theorem uc22pws_pow_mul {U : Subgroup X} {y : X} (hy : y ∈ normalizer (U : Set X)) {u : X}
-    (hu : u ∈ U) (m : ℕ) : ∃ u' ∈ U, (y * u) ^ m = y ^ m * u' := by
-  induction m with
-  | zero => exact ⟨1, U.one_mem, by simp⟩
-  | succ m ih =>
-    obtain ⟨u', hu', h⟩ := ih
-    have hc : y⁻¹ * u' * y ∈ U := by
-      simpa using (mem_normalizer_iff.1 (inv_mem hy) u').1 hu'
-    refine ⟨y⁻¹ * u' * y * u, U.mul_mem hc hu, ?_⟩
-    rw [pow_succ, h, pow_succ]
-    group
-
-theorem uc22pws_isPGroup_zpowers {G : Type*} [Group G] {p : ℕ} (hp : p.Prime) {g : G} {k : ℕ}
-    (hg : g ^ (p ^ k) = 1) : IsPGroup p (zpowers g) := by
-  obtain ⟨j, -, hj⟩ := (Nat.dvd_prime_pow hp).1 (orderOf_dvd_of_pow_eq_one hg)
-  exact IsPGroup.of_card (n := j) (by rw [Nat.card_zpowers, hj])
-
-omit [Finite X] in
 theorem uc22pws_mem_pCoreOf_iff {p : ℕ} (hp : p.Prime) {H : Subgroup X} (hH : IsMulCommutative H)
     {x : X} : x ∈ pCoreOf p H ↔ x ∈ H ∧ ∃ k : ℕ, x ^ (p ^ k) = 1 := by
   have := hH
@@ -89,7 +27,7 @@ theorem uc22pws_mem_pCoreOf_iff {p : ℕ} (hp : p.Prime) {H : Subgroup X} (hH : 
   · rintro ⟨hxH, k, hk⟩
     have hg : (⟨x, hxH⟩ : H) ^ (p ^ k) = 1 := Subtype.ext (by simpa using hk)
     have hle : zpowers (⟨x, hxH⟩ : H) ≤ CFSG.pCore p H :=
-      le_sSup ⟨inferInstance, uc22pws_isPGroup_zpowers hp hg⟩
+      le_sSup ⟨inferInstance, isPGroup_zpowers_uc6b hp hg⟩
     exact ⟨⟨x, hxH⟩, hle (mem_zpowers _), rfl⟩
 
 theorem uc22pws_exists_orderOf {H : Subgroup X} {p : ℕ} (hp : p.Prime) (hdvd : p ∣ Nat.card H) :
@@ -133,9 +71,9 @@ theorem uc22pws_inv_pCoreOf {U E : Subgroup X} (hEU : E ≤ normalizer (U : Set 
     uc22pwsInv U Φ (pCoreOf p E) := by
   intro φ hφ x hx
   obtain ⟨hxE, k, hk⟩ := (uc22pws_mem_pCoreOf_iff hp hEab).1 hx
-  obtain ⟨y, hy, u, hu, hyu⟩ := uc22pws_exists_mul_of_mem_sup hEU (hΦE φ hφ x hxE)
+  obtain ⟨y, hy, u, hu, hyu⟩ := mem_sup_decomp hEU (hΦE φ hφ x hxE)
   have h1 : (y * u) ^ (p ^ k) = 1 := by rw [← hyu, ← map_pow, hk, map_one]
-  obtain ⟨u', hu', h2⟩ := uc22pws_pow_mul (hEU hy) hu (p ^ k)
+  obtain ⟨u', hu', h2⟩ := pow_mul_mem_of_normalizes (hEU hy) hu (p ^ k)
   rw [h2] at h1
   have h3 : y ^ (p ^ k) = 1 :=
     uc22pws_eq_one_of_mem_inf hU2 hEodd (E.pow_mem hy _)
@@ -184,7 +122,7 @@ theorem uc22pws_torsion {E : Subgroup X} (hEab : IsMulCommutative E) {F : ℕ �
     have hJE : (⨆ q' ∈ S, F q') ≤ E := iSup₂_le fun q' hq' => (hS' q' hq').2.1
     rw [Finset.iSup_insert] at hx
     obtain ⟨f, hf, a, ha, rfl⟩ :=
-      uc22pws_exists_mul_of_mem_sup (uc22pws_le_normalizer hEab hqE hJE) hx
+      mem_sup_decomp (uc22pws_le_normalizer hEab hqE hJE) hx
     have := hEab
     have hcomm : Commute f a := setLike_mul_comm (hqE hf) (hJE ha)
     have hk' : f ^ (p ^ k) * a ^ (p ^ k) = 1 := by rw [← hcomm.mul_pow]; exact hk
@@ -330,7 +268,7 @@ theorem uc22pws_pCoreOf_elem {E : Subgroup X} (hEab : IsMulCommutative E)
     obtain ⟨hxE, k, hk⟩ := (uc22pws_mem_pCoreOf_iff hp hEab).1 hx
     have hg : (⟨x, hxE⟩ : E) ^ (p ^ k) = 1 := Subtype.ext (by simpa using hk)
     have hgQ : zpowers (⟨x, hxE⟩ : E) ≤ (Q : Subgroup E) :=
-      (uc22pws_isPGroup_zpowers hp hg).le_sylow_of_normal Q
+      (isPGroup_zpowers_uc6b hp hg).le_sylow_of_normal Q
     exact ⟨⟨x, hxE⟩, hgQ (mem_zpowers _), rfl⟩
   refine ⟨fun x hx => ?_, ?_⟩
   · obtain ⟨g, hg, rfl⟩ := hsub hx

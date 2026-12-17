@@ -4,6 +4,7 @@ public import CFSG.CGT.PushingUpLit.BHS.ThreeSixB
 public import CFSG.CGT.PushingUpLit.BHS.LLemma
 public import CFSG.CGT.PushingUpLit.BHS.ThreeFive
 public import CFSG.CGT.PushingUpLit.BHS.ThreeSixA
+import CFSG.Shared.Mathlib.GroupTheory.Index_4
 
 public section
 
@@ -14,10 +15,6 @@ open CFSG.Quasithin CFSG.Quasithin.A1b CFSG.RankThree.PartOne CFSG.Open CFSG.Lie
 section Main
 
 variable {V : Type} [CommGroup V] [Finite V]
-
-omit [Finite V] in
-theorem isPGroup_of_isElemAbelian2 {A : Subgroup (MulAut V)} (h : IsElemAbelian2 A) :
-    IsPGroup 2 A := fun x => ⟨1, Subtype.ext (by simpa using h.2 (x : MulAut V) x.2)⟩
 
 omit [Finite V] in
 theorem isElemAbelian2_sup {A B : Subgroup (MulAut V)} (hA : IsElemAbelian2 A)
@@ -63,7 +60,7 @@ theorem three_six_of_le {P T M A : Subgroup (MulAut V)}
       ∃ x₀ ∈ {x : MulAut V | x ∈ L ∧ x ∉ M₀}, ∀ x ∈ {x : MulAut V | x ∈ L ∧ x ∉ M₀},
         Nat.card ↥(A ⊔ conjSub x₀ A) ≤ Nat.card ↥(A ⊔ conjSub x A) := by
     refine Set.exists_min_image _ (fun x => Nat.card ↥(A ⊔ conjSub x A)) (Set.toFinite _) ?_
-    obtain ⟨x, hxL, hxM⟩ := IsConcreteLE.exists_of_lt hM₀L
+    obtain ⟨x, hxL, hxM⟩ := exists_mem_notMem_of_lt hM₀L
     exact ⟨x, hxL, hxM⟩
   set L₀ : Subgroup (MulAut V) := A ⊔ conjSub x₀ A with hL₀
   have hAL₀ : A ≤ L₀ := le_sup_left
@@ -126,11 +123,11 @@ theorem three_six_numeric {P T M A : Subgroup (MulAut V)}
     (hV : ∀ v : V, v ^ 2 = 1) (hmin : MinPar P T M) (hO2 : pCoreOf 2 P = ⊥)
     (hcen : cenIn P (fixV T) ≤ M) (hA : IsAOff P A) : OffNumeric A := by
   obtain ⟨k, hkP, hk⟩ := Glauberman.exists_conj_le_of_isSylowOf hmin.syl
-    (isPGroup_of_isElemAbelian2 hA.2.1.2.2.1) hA.1
+    (ASVolI.burnsideKA_isPGroup_of_elemAbelian2 hA.2.1.2.2.1) hA.1
   have hA' : IsAOff P (conjSub k A) := hA.conj hkP
   have h1 : OffNumeric (conjSub k A) := OffNumeric.of_le hV hmin hO2 hcen hA' hk
   have h2 := h1.conj k⁻¹
-  rwa [FourTwoTools.conjSub_inv_conjSub] at h2
+  rwa [E1.conjSub_inv_left_cancel] at h2
 
 omit [Finite V] in
 theorem card_le_index_mul_index_mul_card (U W : Subgroup V) :
@@ -162,7 +159,7 @@ theorem three_six_commuting {P T M A B : Subgroup (MulAut V)}
   have hSP : A ⊔ B ≤ P := sup_le hA.1 hB.1
   have hwtA : wt (A ⊔ B) ≤ wt A := hA.wt_le hSP hS
   have hwtB : wt (A ⊔ B) ≤ wt B := hB.wt_le hSP hS
-  have hfix : fixV (A ⊔ B) = fixV A ⊓ fixV B := fixV_sup A B
+  have hfix : fixV (A ⊔ B) = fixV A ⊓ fixV B := RankThree.S4Free.Stell.fixV_sup_eq_inf A B
   by_cases hinf : ∃ x ∈ A ⊓ B, x ≠ 1
   · exfalso
     obtain ⟨x, hx, hx1⟩ := hinf
@@ -190,7 +187,7 @@ theorem three_six_commuting {P T M A B : Subgroup (MulAut V)}
       intro x hx
       exact (Subgroup.mem_bot).2 (hinf x hx)
     have hcardS : Nat.card ↥(A ⊔ B) = Nat.card A * Nat.card B := by
-      have := card_sup_mul_card_inf' (X := A) (Y := B) hcomm
+      have := card_sup_mul_card_inf_of_forall_commute (H := A) (K := B) hcomm
       rwa [hbot, Subgroup.card_bot, mul_one] at this
     apply le_antisymm
     · have h1 := card_le_index_mul_index_mul_card (fixV A) (fixV B)

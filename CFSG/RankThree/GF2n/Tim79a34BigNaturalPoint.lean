@@ -4,6 +4,8 @@ public import CFSG.RankThree.GF2n.Tim79a34BigLocal
 public import CFSG.RankThree.GF2n.Tim79a34TwZR
 public import CFSG.Timmesfeld.ARS.CaseMSpPlane
 public import CFSG.GroupTheory.SteinbergBKLinearPlaneSL2
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
 
 public section
 
@@ -26,7 +28,7 @@ theorem MinCex.exists_eq_conj_of_mem_omegaOf (hc : MinCex M V Q P H) {U : Subgro
     exact hkH
   have hPN : P ≤ Subgroup.normalizer (xOf V H : Set G) :=
     hc.PleH.trans (H_le_normalizer_xOf V H)
-  obtain ⟨v, hv, c, hcP, hvc⟩ := CFSG.RankThree.GF2n.exists_mul_of_mem_sup hPN hsup
+  obtain ⟨v, hv, c, hcP, hvc⟩ := exists_mul_of_sup hPN hsup
   have hcC : c ∈ Subgroup.centralizer (V : Set G) :=
     Subgroup.mem_centralizer_iff.mpr fun w hw => hc.commute_of_mem_P hcP hw
   have hcV : conjSubgroup c V = V :=
@@ -152,7 +154,7 @@ theorem pointRel_exists (v : Fin D.n ⊕ Fin D.n → GaloisField 2 D.f) :
     ∃ y : G, D.pointRel v y := by
   by_cases hv : v = 0
   · exact ⟨1, Or.inl ⟨hv, rfl⟩⟩
-  · obtain ⟨s, hs⟩ := twZR_exists_mat_mulVec_eq D.a_ne_zero hv
+  · obtain ⟨s, hs⟩ := exists_mat_mulVec_eq_of_ne_zero D.a_ne_zero hv
     obtain ⟨x, hx⟩ := xToXbar_surjective h.setup.mc.toMinCex.V_le_H (D.Φ s)
     exact ⟨_, Or.inr ⟨s, x, hs, hx, rfl⟩⟩
 
@@ -271,7 +273,7 @@ theorem psi0_plane (u : Fin 2 → GaloisField 2 D.f) :
   by_cases hu : u = 0
   · subst u
     simp [psi0_zero, theta_zero]
-  · obtain ⟨s, hs⟩ := exists_sl2_mulVec_single u hu
+  · obtain ⟨s, hs⟩ := Quasithin.Vol2.Ch10.SecB.C11AmS.exists_mulVec_eq u hu
     obtain ⟨x, hx⟩ := xToXbar_surjective h.setup.mc.toMinCex.V_le_H
       (D.Φ (D.g * longBlock (GaloisField 2 D.f) D.n D.k s * D.g⁻¹))
     have h10 : (![1, 0] : Fin 2 → GaloisField 2 D.f) = Pi.single 0 1 := by
@@ -314,7 +316,7 @@ theorem psi0_add_smul (c d : GaloisField 2 D.f)
   by_cases hv : v = 0
   · subst v
     simp [psi0_zero]
-  · obtain ⟨s, hs⟩ := twZR_exists_mat_mulVec_eq D.a_ne_zero hv
+  · obtain ⟨s, hs⟩ := exists_mat_mulVec_eq_of_ne_zero D.a_ne_zero hv
     obtain ⟨x, hx⟩ := xToXbar_surjective h.setup.mc.toMinCex.V_le_H (D.Φ s)
     rw [← add_smul, D.psi0_smul_eq s x hs hx (c + d),
       D.psi0_smul_eq s x hs hx c, D.psi0_smul_eq s x hs hx d]

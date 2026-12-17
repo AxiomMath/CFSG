@@ -1,8 +1,8 @@
 module
 
 public import CFSG.Sporadic.SmallOddCore.J2
-public import Certificates.Certificate5246
 public import CFSG.GH74.GLS.Stage2.Signalizer.Ivk8S12Three
+import Certificates.Kernel.Ivk8J2.Final
 
 public section
 
@@ -68,7 +68,7 @@ theorem not_sylCfgOf_J2
   have hW : W.map j2P.subtype ≤ j2P := map_subtype_le W
   have hSc : Nat.card (P.map j2P.subtype) = 2 ^ 7 := by
     rw [Subgroup.card_map_of_injective j2P.subtype_injective, hPc]
-  have hbot := Certificates.certificate5246 _ _ hS hW hSc (hW3.map j2P.subtype)
+  have hbot := CertificateChecks.KernelIvk8J2.noThree_j2P _ _ hS hW hSc (hW3.map j2P.subtype)
     ((map_mono hPW).trans (le_normalizer_map _))
   exact hWne ((map_eq_bot_iff_of_injective W j2P.subtype_injective).1 hbot)
 

@@ -12,15 +12,6 @@ open Subgroup Equiv Perm CFSG.GH74.GLS.C3.Layer2
 
 variable {G : Type} [Group G]
 
-theorem sq_eq_one_inv {g : G} (hg : g ^ 2 = 1) : g⁻¹ = g :=
-  inv_eq_of_mul_eq_one_right (by rwa [← sq])
-
-theorem conj_conj_invol {g : G} (hg : g ^ 2 = 1) (z : G) : g * (g * z * g⁻¹) * g⁻¹ = z := by
-  have h2 : g * g = 1 := by rwa [← sq]
-  have h3 : g⁻¹ * g⁻¹ = 1 := by rw [← mul_inv_rev, h2, inv_one]
-  calc g * (g * z * g⁻¹) * g⁻¹ = (g * g) * z * (g⁻¹ * g⁻¹) := by group
-    _ = z := by rw [h2, h3]; simp
-
 @[expose] def phiOf {n : ℕ} {L : Subgroup G} {u : G}
     (Θ : ↥(L ⊔ zpowers u) ≃* Perm (Fin (n + 1))) : Perm (Fin (n + 1)) →* G :=
   (L ⊔ zpowers u).subtype.comp Θ.symm.toMonoidHom
@@ -44,7 +35,7 @@ theorem exists_phi {n : ℕ} (hn : 3 ≤ n) {x : G} {K Q : Subgroup G} {t u g : 
     ∃ φ : Perm (Fin (n + 1)) →* G, PhiData K L u φ ∧ φ (cEnd n) = g * t * g⁻¹ := by
   obtain ⟨hmem, h3⟩ := hL.threeCycle
   set π : Perm (Fin (n + 1)) := Θ ⟨g * t * g⁻¹, hmem⟩ with hπ
-  have hπ0 : π 0 = 0 := (hL.stab ⟨g * t * g⁻¹, hmem⟩).1 (mem_sup_left hS.gt_K)
+  have hπ0 : π 0 = 0 := (hL.stab ⟨g * t * g⁻¹, hmem⟩).1 (Subgroup.mem_sup_left hS.gt_K)
   have hcc := isThreeCycle_cEnd hn
   obtain ⟨μ, hμ⟩ := isConj_iff.1
     (isConj_iff_cycleType_eq.2 (h3.cycleType.trans hcc.cycleType.symm))

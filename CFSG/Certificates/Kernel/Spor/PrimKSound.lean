@@ -8,6 +8,7 @@ import CFSG.Certificates.Kernel.Spor.DerSearch
 import CFSG.Certificates.Kernel.SporSch.LyMatLemmas
 import CFSG.Certificates.Kernel.Spor.TabWords
 import CFSG.Certificates.Kernel.Spor.RawOrbEval
+import CFSG.Init.Control.Id
 
 public section
 
@@ -27,7 +28,7 @@ theorem suborbits_fold (n : Nat) (letters : Array Table) (lv : Array Nat) :
     suborbits n letters lv = (List.range n).foldl (subStep n letters lv)
       (Array.replicate n n, #[], #[]) := by
   unfold suborbits
-  simp only [Id.run, Std.Legacy.Range.forIn_eq_forIn_range', CFSG.KS.DS.ite_pure_yieldD,
+  simp only [Id.run, Std.Legacy.Range.forIn_eq_forIn_range', ite_pure_yield,
     List.forIn_pure_yield_eq_foldl, Array.forIn_pure_yield_eq_foldl, pure_bind]
   have h1 : ∀ a b : Nat, [a:b].size = b - a := fun a b => by simp [Std.Legacy.Range.size]
   simp only [h1, Nat.sub_zero, ← List.range_eq_range']
@@ -442,10 +443,10 @@ theorem prim_sound {n NL k cnt0 : Nat} {letters : Array Table} {lv : Array Nat}
             intro b hb
             change (strictN _ fun D' => derStepK n k LBL IM D' (r32 DS (Nat.add (r32 DOFF l) t))).testBit b
               = true at hb
-            rw [Raw.Orb.strictN_eq] at hb
+            rw [QMdlK.strictN_q] at hb
             generalize Nat.rec (motive := fun _ => Nat) _ _ t = D at ih hb
             unfold derStepK at hb
-            rw [Raw.Orb.strictN_eq, Raw.Orb.strictN_eq, Raw.Orb.nIf_eq, Raw.Orb.bAnd_eq,
+            rw [QMdlK.strictN_q, QMdlK.strictN_q, KC.SlpM.chk_nIf, Raw.Orb.bAnd_eq,
               Raw.Orb.bAnd_eq, Raw.Orb.bAnd_eq] at hb
             generalize (r32 DS (Nat.add (r32 DOFF l) t)).shiftRight 16 = j at hb
             generalize (r32 DS (Nat.add (r32 DOFF l) t)).land 65535 = w at hb

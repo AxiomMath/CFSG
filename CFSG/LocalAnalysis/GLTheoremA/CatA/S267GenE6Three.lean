@@ -22,9 +22,9 @@ private theorem isComponentOf_congr {S G : Type*} [Group S] [Group G] (φ : S �
       IsComponentOf (J.map φ.toMonoidHom) (fixSubgroup x) := by
   rintro _ ⟨x, hx, rfl⟩ hx1
   have hx1' : x ≠ 1 := fun h => hx1 (by rw [h, map_one])
-  have h := isComponentOf_map_of_injective φ.toMonoidHom φ.injective (hJ x hx hx1')
+  have h := StandardType.TableCRes.isComponentOf_map_injective φ.toMonoidHom φ.injective (hJ x hx hx1')
   change IsComponentOf (J.map φ.toMonoidHom) (fixSubgroup (MulAut.congr φ x))
-  rw [CFSG.HardMathSupport.Solomon.Coordinator.LieComp.fixSubgroup_congr]
+  rw [GLTheoremB.MovingAround.Inputs256k.fixSubgroup_congr_k]
   exact h
 
 

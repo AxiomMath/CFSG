@@ -5,6 +5,7 @@ public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.PFchapter1section1.Basic
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.MatrixGroups.Unitary
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.External.Huppert.II.theorem_10_12
 public import Mathlib.FieldTheory.Finite.GaloisField
+import CFSG.Shared.Mathlib.FieldTheory.Finite.Basic_2
 
 namespace CFSG
 end CFSG
@@ -130,24 +131,6 @@ section General
 
 variable {K : Type u} [Field K] [Finite K]
 
-/-- A finite field of order a power of two has characteristic two. -/
-public theorem charP_two_of_card {n : ℕ} (_hn : n ≠ 0) (hcard : Nat.card K = 2 ^ n) :
-    CharP K 2 := by
-  have : Fintype K := Fintype.ofFinite _
-  obtain ⟨p, hp⟩ := CharP.exists K
-  have := hp
-  have hprime : Nat.Prime p := CharP.char_is_prime K p
-  have : Fact (Nat.Prime p) := ⟨hprime⟩
-  obtain ⟨m, -, hcardp⟩ := FiniteField.card K p
-  have hcard' : Fintype.card K = 2 ^ n := by rw [← Nat.card_eq_fintype_card]; exact hcard
-  have hpd : p ∣ 2 ^ n := by
-    rw [← hcard', hcardp]
-    exact dvd_pow_self p m.2.ne'
-  have hp2 : p = 2 :=
-    (Nat.prime_dvd_prime_iff_eq hprime Nat.prime_two).1 (hprime.dvd_of_dvd_pow hpd)
-  subst hp2
-  exact hp
-
 variable (J : HermitianForm 3 K)
 
 public instance finite_projGenLin : Finite (Matrix.ProjGenLinGroup (Fin 3) K) :=
@@ -228,36 +211,6 @@ public theorem psuRoot_sq (c : K) (hc : J.conj c = c) :
   rw [psuRoot_mul]
   exact (psuRoot_congr J hJ _ 0 _ (map_zero _) (CharTwo.add_self_eq_zero c)).trans
     (psuRoot_zero J hJ)
-
-omit [Finite K] [CharP K 2] in
-/-- The projective root homomorphism is injective. -/
-public theorem hUPSU_injective :
-    Function.Injective (External.hermitianUnipotentPSU J hJ) := by
-  intro z w h
-  have hmk : Matrix.ProjGenLinGroup.mk (External.hermitianUnipotentGL J z) =
-      Matrix.ProjGenLinGroup.mk (External.hermitianUnipotentGL J w) := by
-    rw [← External.hermitianUnipotentPSU_val J hJ,
-      ← External.hermitianUnipotentPSU_val J hJ, h]
-  rw [Matrix.ProjGenLinGroup.mk_eq_mk_iff] at hmk
-  obtain ⟨u, hu⟩ := hmk
-  have hent : ∀ i j, (External.hermitianUnipotentGL J z :
-      Matrix (Fin 3) (Fin 3) K) i j * (u : K) =
-      (External.hermitianUnipotentGL J w :
-        Matrix (Fin 3) (Fin 3) K) i j := by
-    intro i j
-    have := congrFun (congrFun (congrArg (fun M : GL (Fin 3) K =>
-      (M : Matrix (Fin 3) (Fin 3) K)) hu) i) j
-    simpa [Matrix.mul_apply, Fin.sum_univ_three, Matrix.scalar,
-      Matrix.diagonal, Matrix.one_apply] using this
-  have h00 := hent 0 0
-  have h01 := hent 0 1
-  have h02 := hent 0 2
-  simp [External.hermitianUnipotentGL, External.hermitianUnipotentMatrix] at h00 h01 h02
-  rw [h00] at h01 h02
-  apply Subtype.ext
-  apply Prod.ext
-  · simpa using h01
-  · simpa using h02
 
 omit [Finite K] in
 public theorem psuRoot_injective (c d : K) (hc : J.conj c = c)

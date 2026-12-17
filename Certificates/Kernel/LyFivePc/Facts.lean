@@ -8,6 +8,7 @@ public import CFSG.Certificates.Kernel.SlpClsPcSound
 public import CFSG.RankThree.PartOne.KS.LyFiveCore
 public import CFSG.LocalAnalysis.StandardType.GGSporKRestClasses
 public import CFSG.Sporadic.Suz.Setup
+import CFSG.Shared.Certificates.Kernel.SporSch.LyMatLemmas
 
 public section
 
@@ -95,7 +96,7 @@ theorem cover_J :
     (((List.range 4).map fun i => lyFiveXJ ^ (i + 1)) ++
       ((List.range 4).map fun i => (lyFiveVJ 0 * lyFiveVJ 1) ^ (i + 1))) ?_ ?_
   · intro s hs
-    obtain ⟨g, r, hr, e, he1, he4, hge⟩ := lyFive_cover_J s hs
+    obtain ⟨g, r, hr, e, he1, he4, hge⟩ := CFSG.RankThree.PartOne.LyFive.l1_final s hs
     refine ⟨r ^ e, ?_, ?_⟩
     · rw [List.mem_append]
       rcases hr with hr | hr

@@ -17,7 +17,7 @@ variable {τ : Tag} {K : Type} [Field K]
 theorem rootSL2_HSL_eq_rootDiagUnit {α : Fin τ.rank → ℤ} (hα : IsRoot τ α) (m : Fin τ.rank → ℤ)
     (hm : ∀ δ, IsRoot τ δ → 2 * iform α δ / iform α α = ∑ i, δ i * m i) (c : Kˣ) :
     rootSL2 τ K α (HSL c) = rootDiagUnit τ (fun i => c ^ m i) := by
-  refine Units.ext (rootModule_end_ext (fun j => ?_) fun δ hδ => ?_)
+  refine Units.ext (Chevalley.end_ext (fun j => ?_) fun δ hδ => ?_)
   · rw [rootSL2_HSL_hVec hα]
     exact (rootDiag_hVec _ j).symm
   · rw [rootSL2_HSL_rootVec hα hδ]

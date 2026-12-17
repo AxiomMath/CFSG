@@ -1,6 +1,7 @@
 module
 
 public import CFSG.GH74.QTGen4.DSGen4.LeafWrappers
+import CFSG.Mathlib.GroupTheory.Index
 
 public section
 
@@ -25,11 +26,6 @@ private theorem step4_card_le_four {X : Type} [Group X] [Finite X] (hX : Nat.car
     norm_num at this
   calc 2 ^ k ≤ 2 ^ 2 := Nat.pow_le_pow_right (by norm_num) hk2
     _ = 4 := by norm_num
-
-private theorem step4_relIndex_ne_zero {G : Type} [Group G] [Finite G] (H K : Subgroup G) :
-    H.relIndex K ≠ 0 := by
-  unfold Subgroup.relIndex
-  exact Subgroup.index_ne_zero_of_finite
 
 private theorem step4_relIndex_pCoreOf {G : Type} [Group G] [Finite G] {L T : Subgroup G}
     (hq : IsL2Quot 2 (oTwoQuot ↥L)) (hTL : T ≤ L) (hT : IsPGroup 2 T) :
@@ -61,7 +57,7 @@ private theorem step4_relIndex_le_four {G : Type} [Group G] [Finite G] {L1 S Q :
   have key := Subgroup.relIndex_sup_right (H := (S ⊓ L1).subgroupOf S) (K := Q.subgroupOf S)
   rw [hsup, Subgroup.relIndex_top_right, Subgroup.relIndex_subgroupOf inf_le_left] at key
   have hE : Q.relIndex S = Q.relIndex (S ⊓ L1) := key
-  have hR0 : (pCoreOf 2 L1).relIndex (S ⊓ L1) ≠ 0 := step4_relIndex_ne_zero _ _
+  have hR0 : (pCoreOf 2 L1).relIndex (S ⊓ L1) ≠ 0 := Stroth.s1_relIndex_ne_zero _ _
   have hle : Q.relIndex (S ⊓ L1) ≤ (pCoreOf 2 L1).relIndex (S ⊓ L1) :=
     Subgroup.relIndex_le_of_le_left hRQ hR0
   have hT : (pCoreOf 2 L1).relIndex (S ⊓ L1) ≤ 4 :=
@@ -86,7 +82,7 @@ private theorem step4_join {G : Type} [Group G] [Finite G] {S Q1 Q2 : Subgroup G
     rwa [inf_eq_left.mpr (inf_le_left.trans hQ1M), hI] at h
   have hle := Subgroup.relIndex_inf_le (H := Q1) (K := Q2) (L := Q1 ⊔ Q2)
   have hm := Subgroup.relIndex_mul_relIndex (H := Q1) (K := Q1 ⊔ Q2) (L := S) hQ1M hMS
-  have hQ1S0 : Q1.relIndex S ≠ 0 := step4_relIndex_ne_zero _ _
+  have hQ1S0 : Q1.relIndex S ≠ 0 := Stroth.s1_relIndex_ne_zero _ _
   have hN0 : 0 < Nat.card ↥(Q1 ⊔ Q2) := Nat.card_pos
   obtain ⟨a, ha⟩ : ∃ a, Q1.relIndex (Q1 ⊔ Q2) = a := ⟨_, rfl⟩
   obtain ⟨b, hb⟩ : ∃ b, Q2.relIndex (Q1 ⊔ Q2) = b := ⟨_, rfl⟩

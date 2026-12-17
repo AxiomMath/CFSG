@@ -30,15 +30,6 @@ theorem isPGroup_map_iff_of_injective {p : ℕ} {ι : X →* Y} (hι : Function.
     exact h.of_injective (Subgroup.equivMapOfInjective H ι hι).symm.toMonoidHom
       (Subgroup.equivMapOfInjective H ι hι).symm.injective
 
-theorem le_pRank_of_elem [Finite X] {p : ℕ} (hp : 1 < p) {H E : Subgroup X} (hEH : E ≤ H)
-    (hE : IsElemAbelian p E) {k : ℕ} (hk : Nat.card E = p ^ k) : k ≤ CFSG.Open.pRank p H := by
-  apply le_csSup
-  · refine ⟨Nat.card X, ?_⟩
-    rintro k' ⟨E', -, -, hc⟩
-    have h1 : p ^ k' ≤ Nat.card X := hc ▸ Subgroup.card_le_card_group E'
-    exact (Nat.lt_pow_self hp).le.trans h1
-  · exact ⟨E, hEH, hE, hk⟩
-
 theorem card_mul_relIndex {E F : Subgroup X} (hFE : F ≤ E) :
     Nat.card F * F.relIndex E = Nat.card E := by
   have h := Subgroup.card_mul_index (F.subgroupOf E)

@@ -94,22 +94,6 @@ theorem jankoSetting_of_G {G : Type} [Group G] [Finite G] {f t r r₁ : G} {D E 
 
 namespace JankoFive
 
-theorem card_inf_centralizer {G : Type*} [Group G] (C : Subgroup G) {x : G} (hx : x ∈ C) :
-    Nat.card ↥(C ⊓ centralizer ({x} : Set G)) =
-      Nat.card ↥(centralizer ({(⟨x, hx⟩ : C)} : Set C)) := by
-  have h1 : (centralizer ({(⟨x, hx⟩ : C)} : Set C)).map C.subtype =
-      C ⊓ centralizer ({x} : Set G) := by
-    ext y
-    constructor
-    · rintro ⟨z, hz, rfl⟩
-      exact ⟨z.2, mem_centralizer_singleton_iff.2
-        (congrArg Subtype.val (mem_centralizer_singleton_iff.1 hz))⟩
-    · rintro ⟨hyC, hyx⟩
-      exact ⟨⟨y, hyC⟩, mem_centralizer_singleton_iff.2
-        (Subtype.ext (mem_centralizer_singleton_iff.1 hyx)), rfl⟩
-  rw [← h1]
-  exact Subgroup.card_map_of_injective C.subtype_injective
-
 end JankoFive
 
 end CFSG.EvenSporadicStandard.RuStd.S2

@@ -5,6 +5,9 @@ public import CFSG.Certificates.Kernel.Spor.PcompFacts
 public import CFSG.Certificates.Kernel.Spor.RawOrbEval
 public import CFSG.Certificates.Kernel.SporSch.TblSound
 public import CFSG.Certificates.Kernel.LocalQTPermWCodes
+import CFSG.Init.Data.List.Basic
+import CFSG.Mathlib.Data.List.Basic
+import CFSG.Shared.Init.Data.List.Lemmas
 
 public section
 
@@ -14,12 +17,6 @@ open CFSG.KC.Enum CFSG.KC.LQT.PW CFSG.KS CFSG.Sporadic.Th CFSG.Sporadic.Th.Nativ
 open CFSG.CGT.Timmesfeld75.WCCheck CFSG.LargeExtraspecial.S11.PairCheck
 
 variable {n : Nat}
-
-theorem strictK_eq {α : Type} (y : Nat) (k : Nat → α) : strictK y k = k y := by
-  cases y <;> rfl
-
-theorem bIfK_eq {α : Type} (c : Bool) (t e : α) : bIfK c t e = if c then t else e := by
-  cases c <;> rfl
 
 theorem forceL_eq {α : Type} : ∀ (L : List Nat) (k : List Nat → α), forceL L k = k L
   | [], _ => rfl
@@ -47,15 +44,11 @@ theorem validT_iff {t : Table} : validT n t = true ↔ t.size = n ∧ ∀ i < n,
   rw [bAnd_iff, Raw.Orb.allN_iff]
   simp only [Nat.beq_eq, Nat.blt_eq]
 
-theorem ap_compT' (P Q : Table) {i : Nat} (hi : i < n) : ap (compT n P Q) i = ap P (ap Q i) := by
-  unfold ap compT
-  rw [getElem!_pos _ i (by simpa using hi), Array.getElem_ofFn]
-
 theorem validT_compT {P Q : Table} (hP : validT n P = true) (hQ : validT n Q = true) :
     validT n (compT n P Q) = true := by
   rw [validT_iff] at hP hQ ⊢
   refine ⟨by simp [compT], fun i hi => ?_⟩
-  rw [ap_compT' P Q hi]
+  rw [Fi23Tr.ap_compT_lt P Q hi]
   exact hP.2 _ (hQ.2 i hi)
 
 theorem ap_idT (hn : n < 2 ^ 32) {i : Nat} (hi : i < n) : ap (idT n) i = i := by
@@ -96,7 +89,7 @@ theorem encK_compT (h32 : n < 32) {P Q : Table} (hQ : validT n Q = true) :
   by_cases hi : i < n
   · simp only [hi, ↓reduceIte, PF.imgW_eq]
     have hq := hQ' i hi
-    rw [pg_encK hi, Nat.mod_eq_of_lt (by omega), pg_encK hq, ap_compT' P Q hi]
+    rw [pg_encK hi, Nat.mod_eq_of_lt (by omega), pg_encK hq, Fi23Tr.ap_compT_lt P Q hi]
     rfl
   · simp only [hi, ↓reduceIte]
 
@@ -145,14 +138,6 @@ theorem encK_conjT (h32 : n < 32) {g gi x : Table} (hx : validT n x = true)
 theorem validT_conjT {g gi x : Table} (hg : validT n g = true) (hx : validT n x = true)
     (hgi : validT n gi = true) : validT n (conjT n g gi x) = true :=
   validT_compT (validT_compT hg hx) hgi
-
-theorem map_eq_compT (L T : Table) (hT : T.size = n) :
-    T.map (fun t => L[t.toNat]!) = compT n L T := by
-  apply Array.ext (by simp [compT, hT])
-  intro i h1 h2
-  have hi : i < T.size := by simpa using h1
-  simp only [Array.getElem_map, compT, Array.getElem_ofFn]
-  rw [getElem!_pos T i hi]
 
 theorem wK_eq {D : Data} (hn : D.n < 32) (hg : ∀ l, validT D.n (D.gens l) = true)
     (w : List Int) : encK D.n (wT D w) = wK D w ∧ validT D.n (wT D w) = true := by
@@ -388,37 +373,15 @@ theorem properOK_of_K {D : Data} {fuel : Nat} {J : List Bool} {c out : List Int}
   · rw [memL_encK h32 hv hout]
     exact hno
 
-theorem all_congr' {α : Type} {L : List α} {p q : α → Bool} (h : ∀ a ∈ L, p a = q a) :
-    L.all p = L.all q := by
-  induction L with
-  | nil => rfl
-  | cons a L ih =>
-    rw [List.all_cons, List.all_cons, h a List.mem_cons_self,
-      ih fun b hb => h b (List.mem_cons_of_mem _ hb)]
-
-theorem any_congr' {α : Type} {L : List α} {p q : α → Bool} (h : ∀ a ∈ L, p a = q a) :
-    L.any p = L.any q := by
-  induction L with
-  | nil => rfl
-  | cons a L ih =>
-    rw [List.any_cons, List.any_cons, h a List.mem_cons_self,
-      ih fun b hb => h b (List.mem_cons_of_mem _ hb)]
-
 theorem all_map_congr {α β : Type} {L : List α} {f : α → β} {p : α → Bool} {q : β → Bool}
     (h : ∀ a ∈ L, p a = q (f a)) : L.all p = (L.map f).all q := by
   rw [List.all_map]
-  exact all_congr' h
+  exact all_eq_of h
 
 theorem any_map_congr {α β : Type} {L : List α} {f : α → β} {p : α → Bool} {q : β → Bool}
     (h : ∀ a ∈ L, p a = q (f a)) : L.any p = (L.map f).any q := by
   rw [List.any_map]
-  exact any_congr' h
-
-theorem zip_map_self {α β γ : Type} (f : α → β) (g : α → γ) :
-    ∀ L : List α, (L.map f).zip (L.map g) = L.map fun a => (f a, g a)
-  | [] => rfl
-  | a :: L => by rw [List.map_cons, List.map_cons, List.zip_cons_cons, zip_map_self f g L,
-      List.map_cons]
+  exact KTabPack.any_congr_mem h
 
 section Base
 
@@ -522,14 +485,14 @@ theorem baseCheck_of_K
         ((D.cls.flatMap fun c => c.map Prod.fst).map fun i => encK D.n (el D i)).any
           (fun y => Nat.beq y (encK D.n x)) := by
       rw [List.any_map, List.any_flatMap]
-      refine any_congr' fun c _ => ?_
+      refine KTabPack.any_congr_mem fun c _ => ?_
       rw [List.any_map]
-      refine any_congr' fun p _ => ?_
+      refine KTabPack.any_congr_mem fun p _ => ?_
       exact beq_encK h32 (el_valid h32 hg _) hxv
     have e4 : (elts D).any (fun y => !commT D.n x (conjT D.n y (invT D.n y) x)) =
         (((elts D).map (encK D.n)).zip (((elts D).map (encK D.n)).map (invW D.n 5))).any
           (fun y => !commK D.n (encK D.n x) (mulK D.n (mulK D.n y.1 (encK D.n x)) y.2)) := by
-      rw [List.map_map, zip_map_self]
+      rw [List.map_map, zip_map_same]
       refine any_map_congr fun y hy => ?_
       obtain ⟨-, hiv, hie⟩ := invT_facts h32 (hSv y hy) (hinj y hy)
       rw [commT_encK h32 hxv (validT_conjT (hSv y hy) hxv hiv), encK_conjT h32 hxv hiv, hie]
@@ -540,8 +503,8 @@ theorem baseCheck_of_K
           !memK ((elts D).map (encK D.n)) (mulK D.n (mulK D.n g.1 (encK D.n x)) g.2) ||
             !commK D.n (encK D.n x) (mulK D.n (mulK D.n g.1 (encK D.n x)) g.2)) := by
       unfold cwT
-      rw [zip_map_self, List.any_map, List.any_map]
-      refine any_congr' fun w _ => ?_
+      rw [zip_map_same, List.any_map, List.any_map]
+      refine KTabPack.any_congr_mem fun w _ => ?_
       have hw := wT_valid h32 hg w
       have hwi := wT_valid h32 hg (invWord w)
       simp only [Function.comp_apply]
@@ -551,10 +514,10 @@ theorem baseCheck_of_K
     rw [beq_encK h32 hxv hI, beq_encK h32 hxv hz, e3, beq_encK h32 (validT_compT hxv hxv) hI,
       encK_compT h32 hxv, e4, e5]
     exact hx'
-  · refine all_congr' (fun c _ => ?_) |>.trans h14
+  · refine all_eq_of (fun c _ => ?_) |>.trans h14
     rcases c with _ | ⟨⟨i₀, w₀⟩, c'⟩
     · rfl
-    · refine all_congr' fun p _ => ?_
+    · refine all_eq_of fun p _ => ?_
       have hw := wT_valid h32 hg p.2
       have hwi := wT_valid h32 hg (invWord p.2)
       rw [commT_encK h32 hw hz, beq_encK h32 (validT_conjT hw (el_valid h32 hg i₀) hwi)
@@ -566,7 +529,7 @@ theorem memU_eq (J : List Bool) {t : Table} (ht : validT D.n t = true) :
   unfold memU memUK
   rw [eltK_fn h32 hg, beq_encK h32 ht (validT_idT (by omega))]
   congr 1
-  exact any_congr' fun i _ => beq_encK h32 (el_valid h32 hg i) ht
+  exact KTabPack.any_congr_mem fun i _ => beq_encK h32 (el_valid h32 hg i) ht
 
 theorem tabU_valid (J : List Bool) : AllV D.n (tabU D J) := by
   intro x hx
@@ -662,7 +625,7 @@ theorem pverdictOK_of_K {P : PData} (h32 : P.D.n < 32)
     simp only [Bool.and_eq_true, Bool.or_eq_true] at h ⊢
     obtain ⟨⟨⟨⟨⟨h1, h2⟩, h3⟩, h4⟩, h5⟩, h6⟩ := h
     refine ⟨⟨⟨⟨⟨h1, h2⟩, h3⟩, h4⟩, ?_⟩, ?_⟩
-    · refine (all_congr' fun i _ => ?_).trans h5
+    · refine (all_eq_of fun i _ => ?_).trans h5
       rw [hn i]
     · rcases h6 with h6 | h6
       · exact Or.inl h6

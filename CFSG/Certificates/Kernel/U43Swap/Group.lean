@@ -1,6 +1,8 @@
 module
 
 public import Mathlib.GroupTheory.Sylow
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -37,9 +39,9 @@ theorem conj_into {K S : Subgroup G} (hSK : S ≤ K) (hS : Nat.card S = 9) (hK :
     rintro rfl
     exact absurd hm (Nat.card_pos (α := K)).ne'
   have hfac : (Nat.card K).factorization 3 = 2 := by
-    rw [hm, Nat.factorization_mul (by norm_num) hm0, Finsupp.add_apply,
+    rw [hm, Nat.factorization_mul (by norm_num) hm0, add_apply,
       Nat.factorization_eq_zero_of_not_dvd hm3, show (9 : ℕ) = 3 ^ 2 by norm_num,
-      Nat.factorization_pow, Finsupp.smul_apply, Nat.Prime.factorization_self hp.out]
+      Nat.factorization_pow, smul_apply, Nat.Prime.factorization_self hp.out]
     rfl
   let T : Sylow 3 K := Sylow.ofCard S' (by rw [hS', hfac]; norm_num)
   have hz : (⟨o, ho⟩ : K) ^ 9 = 1 := Subtype.ext (by simpa using h9)
@@ -59,24 +61,6 @@ theorem conj_into {K S : Subgroup G} (hSK : S ≤ K) (hS : Nat.card S = 9) (hK :
     group
   rw [e]
   exact hy
-
-theorem closure_induction_fin {S : Set G} {p : G → Prop} (h1 : p 1) (hS : ∀ x ∈ S, p x)
-    (hmul : ∀ x y, p x → p y → p (x * y)) {x : G} (hx : x ∈ Subgroup.closure S) : p x := by
-  have hpow : ∀ x, p x → ∀ k : ℕ, p (x ^ k) := by
-    intro x hx k
-    induction k with
-    | zero => simpa using h1
-    | succ k ih => rw [pow_succ]; exact hmul _ _ ih hx
-  induction hx using Subgroup.closure_induction with
-  | mem x hx => exact hS x hx
-  | one => exact h1
-  | mul x y _ _ hx hy => exact hmul x y hx hy
-  | inv x _ hx =>
-    have e : x⁻¹ = x ^ (orderOf x - 1) := by
-      rw [eq_comm, ← mul_eq_one_iff_eq_inv, ← pow_succ, Nat.sub_add_cancel (orderOf_pos x),
-        pow_orderOf_eq_one]
-    rw [e]
-    exact hpow x hx _
 
 omit [Finite G] in
 theorem conj_pow9 (c o : G) : (c * o * c⁻¹) ^ 9 = 1 ↔ o ^ 9 = 1 := by
@@ -132,10 +116,6 @@ theorem pCen_sq {H : Subgroup G} {g : G} (hg : g ^ 3 = 1) : PCen H (g ^ 2) = PCe
 
 @[expose] def yE (s t : G) (e : ℕ) : G := s ^ (e % 3) * t ^ (e / 3)
 
-omit [Finite G] in
-theorem pow_mod3 {s : G} (hs : s ^ 3 = 1) (n : ℕ) : s ^ n = s ^ (n % 3) := by
-  conv_lhs => rw [← Nat.mod_add_div n 3, pow_add, pow_mul, hs, one_pow, mul_one]
-
 section S0
 
 variable {s t : G} (hs : s ^ 3 = 1) (ht : t ^ 3 = 1) (hst : s * t = t * s)
@@ -149,7 +129,7 @@ theorem yE_mul (e f : ℕ) : yE s t e * yE s t f =
   unfold yE
   rw [show ((e % 3 + f % 3) % 3 + 3 * ((e / 3 + f / 3) % 3)) % 3 = (e % 3 + f % 3) % 3 by omega,
     show ((e % 3 + f % 3) % 3 + 3 * ((e / 3 + f / 3) % 3)) / 3 = (e / 3 + f / 3) % 3 by omega,
-    (pow_mod3 hs (e % 3 + f % 3)).symm, (pow_mod3 ht (e / 3 + f / 3)).symm, pow_add, pow_add]
+    (pow_mod_three hs (e % 3 + f % 3)).symm, (pow_mod_three ht (e / 3 + f / 3)).symm, pow_add, pow_add]
   have := (hc.pow_pow (f % 3) (e / 3)).eq
   calc s ^ (e % 3) * t ^ (e / 3) * (s ^ (f % 3) * t ^ (f / 3))
       = s ^ (e % 3) * (t ^ (e / 3) * s ^ (f % 3)) * t ^ (f / 3) := by group
@@ -169,7 +149,7 @@ theorem yE_pow9 (e : ℕ) : yE s t e ^ 9 = 1 := by
   simp
 
 theorem mem_S0 {x : G} (hx : x ∈ Subgroup.closure {s, t}) : ∃ e < 9, x = yE s t e := by
-  refine closure_induction_fin (p := fun x => ∃ e < 9, x = yE s t e) ⟨0, by norm_num, by simp [yE]⟩
+  refine mem_of_closure (p := fun x => ∃ e < 9, x = yE s t e) ⟨0, by norm_num, by simp [yE]⟩
     ?_ ?_ hx
   · rintro x (rfl | rfl)
     · exact ⟨1, by norm_num, by simp [yE]⟩
@@ -285,7 +265,7 @@ theorem odd_mem {o : G} (ho : o ∈ F.H) (h9 : o ^ 9 = 1) : ∃ i < 81, o = F.X 
   have hall : ∀ c ∈ F.H, ∀ x ∈ F.X '' Set.Iio 81, c * x * c⁻¹ ∈ F.X '' Set.Iio 81 := by
     intro c hc
     rw [F.hHg] at hc
-    refine closure_induction_fin (p := fun c => ∀ x ∈ F.X '' Set.Iio 81,
+    refine mem_of_closure (p := fun c => ∀ x ∈ F.X '' Set.Iio 81,
       c * x * c⁻¹ ∈ F.X '' Set.Iio 81) (fun x hx => by simpa using hx) ?_ ?_ hc
     · rintro _ ⟨j, hj, rfl⟩ x hx
       exact hmaps j hj hx

@@ -40,7 +40,7 @@ theorem le_of_normalizer_inf_le {T S : Subgroup G} (hS : IsPGroup 2 S) (hTS : T 
   have : Group.IsNilpotent S := hS.isNilpotent
   have hnc : NormalizerCondition S := Group.normalizerCondition_of_isNilpotent (G := S)
   have hlt : IP < Subgroup.normalizer (IP : Set S) := hnc IP hIPlt
-  obtain ⟨x, hxN, hxnot⟩ := IsConcreteLE.exists_of_lt hlt
+  obtain ⟨x, hxN, hxnot⟩ := exists_mem_notMem_of_lt hlt
   have hxNorm : (x : G) ∈ Subgroup.normalizer (T : Set G) := by
     have : x ∈ (Subgroup.normalizer (T : Set G)).subgroupOf S := by
       rw [Subgroup.subgroupOf_normalizer_eq hTS]
@@ -52,7 +52,7 @@ theorem isSylowTwoOf_top_of_center {M T : Subgroup G} {z : G} (hT : IsSylowTwoOf
     (hz : z ∈ T) (hz1 : z ≠ 1) (hzc : ∀ t ∈ T, z * t = t * z)
     (hZ : ∀ w ∈ T, (∀ t ∈ T, w * t = t * w) → w = 1 ∨ w = z)
     (hcz : Subgroup.centralizer ({z} : Set G) ≤ M) : IsSylowTwoOf T ⊤ := by
-  obtain ⟨S, hS, hTS⟩ := A4.exists_isSylowTwoOf_ge (le_top : T ≤ ⊤) hT.2.1
+  obtain ⟨S, hS, hTS⟩ := Loc442Q.exists_sylowTwo_ge (le_top : T ≤ ⊤) hT.2.1
   have hKM : S ⊓ Subgroup.normalizer (T : Set G) ≤ M := by
     intro g hg
     obtain ⟨-, hgN⟩ := hg
@@ -80,14 +80,5 @@ theorem isSylowTwoOf_top_of_center {M T : Subgroup G} {z : G} (hT : IsSylowTwoOf
     hmax _ hKM (hS.2.1.to_le inf_le_left) (le_inf hTS Subgroup.le_normalizer)
   have hST : S ≤ T := le_of_normalizer_inf_le hS.2.1 hTS hN
   exact le_antisymm hST hTS ▸ hS
-
-omit [Finite G] in
-theorem twoPart_eq_of_card_eq {X : Subgroup G} {k m : ℕ} (hm : ¬ 2 ∣ m)
-    (h : Nat.card X = 2 ^ k * m) : twoPart X = 2 ^ k := by
-  unfold twoPart
-  rw [h, Nat.factorization_mul (by positivity) (fun h0 => hm (by rw [h0]; exact dvd_zero 2)),
-    Finsupp.add_apply, Nat.Prime.factorization_pow Nat.prime_two,
-    Nat.factorization_eq_zero_of_not_dvd hm]
-  simp
 
 end CFSG.Quasithin.H13.F431.U42Aut

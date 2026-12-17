@@ -3,6 +3,7 @@ module
 public import CFSG.CharacterTheory.Semidihedral.Principal.PrimeTorusBlockAlignmentSupport
 public import CFSG.CharacterTheory.Semidihedral.Principal.PrimeInversionOddMember
 public import CFSG.CharacterTheory.Semidihedral.Principal.PrimeTorusPrincipalFamily
+import CFSG.Mathlib.GroupTheory.GroupAction.Basic
 
 public section
 

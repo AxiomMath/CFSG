@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.Background.JonesParshallSp4Cocycle
 public import CFSG.Quasithin.Background.JonesParshallOrthogonal
+import CFSG.Mathlib.Algebra.CharP.Invertible
 
 public noncomputable section
 
@@ -49,7 +50,7 @@ theorem hom_SL2_eq_zero {a : ℕ} (hF : Fintype.card F = 2 ^ a) (ha : 1 < a) {φ
   have hc2 : c ^ 2 + 1 ≠ 0 := by
     intro h
     apply hc1
-    have : (c + 1) ^ 2 = 0 := by rw [add_sq_F, one_pow]; exact h
+    have : (c + 1) ^ 2 = 0 := by rw [sq_add_char2, one_pow]; exact h
     have := pow_eq_zero_iff (two_ne_zero) |>.mp this
     exact (CharTwo.add_eq_zero.mp this)
   have hu : ∀ y, φ (uMat y) = 0 := fun y => by

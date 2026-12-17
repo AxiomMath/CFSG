@@ -38,24 +38,11 @@ open CFSG.Blueprint.Chevalley CFSG.LieType.Chevalley
   map_sum ({ toFun := Prod.snd, map_zero' := rfl, map_add' := fun _ _ => rfl } :
     AffPair τ →+ ℤ) f s
 
-private lemma lk0xlcaff_height_add {τ : Tag} (u v : Fin τ.rank → ℤ) :
-    height (u + v) = height u + height v := by
-  simp only [height, Pi.add_apply, Finset.sum_add_distrib]
-
-private lemma lk0xlcaff_height_smul {τ : Tag} (c : ℤ) (v : Fin τ.rank → ℤ) :
-    height (c • v) = c * height v := by
-  simp only [height]
-  rw [Finset.mul_sum]
-  apply Finset.sum_congr rfl
-  intro x _
-  rw [Pi.smul_apply]
-  ring
-
 private lemma lk0xlcaff_height_sum {τ : Tag} {ι : Type*} [DecidableEq ι] (s : Finset ι)
     (f : ι → Fin τ.rank → ℤ) : height (∑ i ∈ s, f i) = ∑ i ∈ s, height (f i) := by
   induction s using Finset.induction with
   | empty => simp [height]
-  | insert a s ha ih => simp [Finset.sum_insert ha, lk0xlcaff_height_add, ih]
+  | insert a s ha ih => simp [Finset.sum_insert ha, LieType.Chevalley.height_add, ih]
 
 private lemma lk0xlcaff_sum_smul_single {τ : Tag} (g : Fin τ.rank → ℕ) (i : Fin τ.rank) :
     (∑ x, (g x : ℤ) • (Pi.single x (1 : ℤ) : Fin τ.rank → ℤ)) i = (g i : ℤ) := by
@@ -291,9 +278,9 @@ theorem affPos_combo {τ : Tag} (n0 : ℕ) (n : Fin τ.rank → ℕ) {x0 : AffPa
       rw [hY]; simp
     have hheight : height Y.1 =
         (n0 : ℤ) * height x0.1 + ∑ i, (n i : ℤ) * height (x i).1 := by
-      rw [hY1, lk0xlcaff_height_add, lk0xlcaff_height_smul, lk0xlcaff_height_sum]
+      rw [hY1, LieType.Chevalley.height_add, LieType.Chevalley.height_zsmul, lk0xlcaff_height_sum]
       exact congrArg (fun t => (n0 : ℤ) * height x0.1 + t)
-        (Finset.sum_congr rfl fun i _ => lk0xlcaff_height_smul (n i : ℤ) (x i).1)
+        (Finset.sum_congr rfl fun i _ => LieType.Chevalley.height_zsmul (n i : ℤ) (x i).1)
     have hterm0' : 0 ≤ (n0 : ℤ) * height x0.1 := by
       by_cases hn0 : n0 = 0
       · simp [hn0]

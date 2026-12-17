@@ -178,7 +178,7 @@ theorem plane_cases {E : Subgroup J} (hEQ : E ≤ Q7) (hEc : Nat.card E = 7 ^ 2)
     have hcenter : E' ⊓ Subgroup.center Q7 ≠ ⊥ :=
       Group.IsNilpotent.inf_center_ne_bot_of_normal hE'ne
     have hlt : ⊥ < E' ⊓ Subgroup.center Q7 := bot_lt_iff_ne_bot.mpr hcenter
-    obtain ⟨x, hxN, hxbot⟩ := _root_.IsConcreteLE.exists_of_lt hlt
+    obtain ⟨x, hxN, hxbot⟩ := _root_.exists_mem_notMem_of_lt hlt
     have hx1 : x ≠ 1 := fun h1 => hxbot (by rw [h1]; exact Subgroup.one_mem _)
     have hxE : (x : J) ∈ E := Subgroup.mem_subgroupOf.mp hxN.1
     have hxZ : (x : J) ∈ Subgroup.zpowers C7 := by

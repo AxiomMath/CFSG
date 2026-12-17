@@ -1,11 +1,13 @@
 module
 
 public import CFSG.LocalAnalysis.StandardType.GGTwE6RootKillDefs
-public import Certificates.Certificate830101
 public import CFSG.Blueprint.ChevalleyRoots
 public import CFSG.LieType.Chevalley.LongestElement
 public import CFSG.LieType.Chevalley.SignCharacterCertificates
 public import Mathlib.RingTheory.RootsOfUnity.AlgebraicallyClosed
+import CFSG.Mathlib.Algebra.BigOperators.Group.Finset.Defs
+import Certificates.Kernel.E6WK.Assembly
+public import Certificates.Data.TwE6WKMatrix
 
 public section
 
@@ -78,16 +80,9 @@ end Rank
 
 section Zpow
 
-theorem prod_zpow_eq_zpow_sum_wk {G ι : Type*} [CommGroup G] (ζ : G) (s : Finset ι)
-    (e : ι → ℤ) : ∏ i ∈ s, ζ ^ e i = ζ ^ ∑ i ∈ s, e i := by
-  classical
-  induction s using Finset.induction_on with
-  | empty => simp
-  | insert j s hj ih => rw [Finset.prod_insert hj, Finset.sum_insert hj, ih, zpow_add]
-
 theorem rootChar_zpow_wk {τ : Tag} {L : Type} [Field L] (ζ : Lˣ) (m u : Fin τ.rank → ℤ) :
     rootChar (fun j => ζ ^ m j) u = ζ ^ ∑ j, m j * u j := by
-  rw [rootChar, ← prod_zpow_eq_zpow_sum_wk]
+  rw [rootChar, ← prodZpowSum]
   exact Finset.prod_congr rfl fun j _ => (zpow_mul _ _ _).symm
 
 theorem zpow_eq_zpow_iff_wk {L : Type} [Field L] {p : ℕ} {ζ : Lˣ} (hζ : IsPrimitiveRoot ζ p)
@@ -232,7 +227,7 @@ theorem weylKill_holds : WeylKill := by
         D.g0⁻¹ * baseChangeGL (algebraMap K (AlgebraicClosure K)) (D.c * x * D.c⁻¹) * D.g0 ∧
       ∀ i, ∑ k, ((wkMatrix D.v⁻¹ i k : ℤ) : ZMod p) * y k = 0 :=
     fun x hx => exists_wkLog D hq hζ hx (hA.2 x hx)
-  rcases Certificates.certificate830101 D.v⁻¹ with
+  rcases CertificateChecks.KernelE6WK.e6wk_trichotomy D.v⁻¹ with
     ⟨i, hi⟩ | hz | ⟨R, C, hdet⟩
   ·
     refine ⟨wkMatrix D.v⁻¹ i, hi, fun x hx => ?_⟩

@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.StandardType.GGSixLayerFactsOmegaReduce
 public import CFSG.ClassicalGroups.Orthogonal.Restrict
+import CFSG.Mathlib.Algebra.CharP.Invertible
 
 public section
 
@@ -24,7 +25,7 @@ variable (A : Subgroup (V ≃ₗ[K] V)) [Fintype A]
 
 theorem avg_apply (v : V) :
     avg A v = (Fintype.card A : K)⁻¹ • ∑ a : A, (a : V ≃ₗ[K] V) v := by
-  simp only [avg, LinearMap.smul_apply, LinearMap.sum_apply, LinearEquiv.coe_coe]
+  simp only [avg, LinearMap.smul_apply, LinearMap.sum_apply, LinearEquiv.coe_toLinearMap]
 
 variable {A}
 
@@ -332,11 +333,6 @@ open QuadraticMap CFSG.ClassicalGroups.Orthogonal LayerCores LayerCores.OrthSpli
         IsCoreFamily (Subgroup.centralizer (A : Set (W ≃ₗ[K] W)) ⊓
           TauCeti.QuadraticMap.orthogonalGroup Q) S
 
-theorem natCast_card_ne_zero_of_odd {K : Type} [Field K] [CharP K 2] {m : ℕ} (hm : Odd m) :
-    (m : K) ≠ 0 := by
-  rw [Ne, CharP.cast_eq_zero_iff K 2]
-  exact fun h => (Nat.not_even_iff_odd.mpr hm) (even_iff_two_dvd.mpr h)
-
 theorem ggOrthCentralizerCoreInput_of (hreg : GGOrthRegularCoreInput)
     (hfree : GGOrthFreeCoreInput) : GGOrthCentralizerCoreInput := by
   intro K _ _ _ V _ _ _ Q hQ A hAO hodd
@@ -345,7 +341,7 @@ theorem ggOrthCentralizerCoreInput_of (hreg : GGOrthRegularCoreInput)
   have : Fintype A := Fintype.ofFinite A
   have hA : (Fintype.card A : K) ≠ 0 := by
     rw [← Nat.card_eq_fintype_card]
-    exact natCast_card_ne_zero_of_odd hodd
+    exact cast_ne_zero_of_odd hodd
   obtain ⟨β₀, S₀, hS₀⟩ := hreg K (fixSp A) (Q.restrict (fixSp A))
     (nondegenerate_polarBilin_restrict (polarNondegOn_fixSp hQ hA hAO))
   have hA₁O : freeGroup A ≤ TauCeti.QuadraticMap.orthogonalGroup (Q.restrict (freeSp A)) := by

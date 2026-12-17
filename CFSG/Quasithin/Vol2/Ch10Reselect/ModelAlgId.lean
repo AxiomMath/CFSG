@@ -111,3 +111,17 @@ theorem phi_mul (g₁ g₂ : Matrix.SpecialLinearGroup (Fin 2) K) (σ₁ σ₂ :
           rw [sigmaPerm_mul, bPerm_mul]
 
 end CFSG.Quasithin.Vol2.Ch10Reselect
+
+end
+
+namespace CFSG.Quasithin.Vol2.Ch10Reselect
+open Matrix
+variable {K : Type*} [Field K] [CharP K 2]
+
+omit [CharP K 2] in
+public lemma uniq_bPerm_one : bPerm K (1 : GL (Fin 2) K) = 1 := by
+  apply Equiv.ext
+  intro v
+  simp [bPerm_apply]
+
+end CFSG.Quasithin.Vol2.Ch10Reselect

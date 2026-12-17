@@ -1,6 +1,7 @@
 module
 
 public import CFSG.ClassicalInvolution.Solomon73.YamakiEnum
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -15,10 +16,6 @@ structure IsArrCode {H : Type*} [Group H] (cd : H → Array ℕ) : Prop where
 
 variable {H : Type*} [Group H] {cd : H → Array ℕ} {E : Enum} {gs : Array (Array ℕ)}
   {s : ℕ → H}
-
-theorem inv_eq_pow_orderOf_sub_one [Finite H] (x : H) : x⁻¹ = x ^ (orderOf x - 1) := by
-  refine (eq_inv_of_mul_eq_one_left ?_).symm
-  rw [pow_sub_one_mul (orderOf_pos x).ne', pow_orderOf_eq_one]
 
 theorem exists_mem_closure_of_treeOK (hc : IsArrCode cd) (hgs : ∀ j < gs.size, gs[j]! = cd (s j))
     (h : treeOK E gs = true) :

@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.ComponentClassification.CatalogueSporadicCasesB
 public import CFSG.LocalAnalysis.QuasithinUnique.Unconstrained.L2_5_19HSAutOuter
 public import CFSG.LocalAnalysis.QuasithinUnique.Unconstrained.L2_5_19IdentSporHS
 public import CFSG.LocalAnalysis.ComponentClassification.EvenPumpSporBasic
+import CFSG.Shared.LocalAnalysis.ComponentClassification.CatLeafBasic
 
 public section
 
@@ -64,18 +65,18 @@ theorem evenPumpSpor_HS :
     rfl
   have hcore : CFSG.oddCore (fixedSubgroup σ) = ⊥ :=
     oddCore_fixedSubgroup_eq_bot_of_mulAut hna
-      (mulAut_oddCore_eq_bot_of_sporadicOddCoreFree CatalogueU.sporadicOddCoreFree_HS hna e) hσ2
+      (HarrisLit.N36.mulAut_oddCore_eq_bot CatalogueU.sporadicOddCoreFree_HS hna e) hσ2
   obtain ⟨hcomp, ⟨eL⟩⟩ := exact_component_of_oddCore h hcore hex
   let E' : fixedSubgroup σ ≃* ↥QuasithinUnique.Id2519.HSAut.outerC :=
     E.trans (MulEquiv.subgroupCongr hO)
   set L := P.subgroupOf (fixedSubgroup σ)
-  have hB := isComponent_map_mulEquiv E' hcomp
+  have hB := Quasithin.E6.Spor.isComponent_map_mulEquiv' E' hcomp
   have eB : ↥(L.map E'.toMonoidHom) ≃* alternatingGroup (Fin m) :=
     (L.equivMapOfInjective E'.toMonoidHom E'.injective).symm.trans (eL.trans eP)
   have : IsSimpleGroup ↥(commutator ↥QuasithinUnique.Id2519.HSAut.outerC) :=
     QuasithinUnique.Id2519.HSAut.commutator_simple'
-  have hBle := QuasithinUnique.Id2519.le_commutator_of_isQuasisimple hB.1
-  have htop := QuasithinUnique.Id2519.isComponent_eq_top_of_isSimpleGroup
+  have hBle := Monster.B.CTIB.commutator_le_of_isQuasisimple hB.1
+  have htop := OutcomeLocal.isComponent_eq_top_of_isSimpleGroup
     (CFSG.LocalCores.component_overgroup hB hBle)
   have hBeq : L.map E'.toMonoidHom = commutator ↥QuasithinUnique.Id2519.HSAut.outerC :=
     le_antisymm hBle (Subgroup.subgroupOf_eq_top.mp htop)

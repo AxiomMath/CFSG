@@ -2,6 +2,10 @@ module
 
 public import CFSG.GH74.Uniqueness.SU.KI1r4TG2b
 public import CFSG.GH74.Uniqueness.SU.KI1r4EWalter2
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Shared.Mathlib.GroupTheory.NoncommCoprod
 
 public section
 
@@ -89,7 +93,7 @@ theorem invariant_abelian_or_top {M : Type} [Group M] [Finite M] (hM : IsPGroup 
         have hzℓ : zpowers u = ℓ :=
           Subgroup.eq_of_le_of_card_ge le_sup_left (le_of_eq (by rw [hk, hzu]))
         have hvmem : bar σ u ∈ zpowers u := hzℓ ▸ Subgroup.mem_sup_right (mem_zpowers _)
-        rcases LemmaYAux.eq_one_or_eq_of_mem_zpowers (hsq u) hvmem with h1 | h1
+        rcases mem_zpowers_involution (hsq u) hvmem with h1 | h1
         · exact hv1 h1
         · exact hvu h1
       omega
@@ -102,8 +106,8 @@ theorem invariant_abelian_or_top {M : Type} [Group M] [Finite M] (hM : IsPGroup 
       exact ((Commute.zpow_zpow (show Commute c (σ c) from hcσc) m n)).eq
     have hNab : ∀ a ∈ N, ∀ b ∈ N, a * b = b * a := by
       intro a ha b hb
-      obtain ⟨a₁, ha₁, a₂, ha₂, rfl⟩ := SU1.mem_sup_of_commute hcc ha
-      obtain ⟨b₁, hb₁, b₂, hb₂, rfl⟩ := SU1.mem_sup_of_commute hcc hb
+      obtain ⟨a₁, ha₁, a₂, ha₂, rfl⟩ := mem_sup_of_comm hcc ha
+      obtain ⟨b₁, hb₁, b₂, hb₂, rfl⟩ := mem_sup_of_comm hcc hb
       have e1 : a₁ * b₁ = b₁ * a₁ := by
         obtain ⟨m, rfl⟩ := ha₁; obtain ⟨n, rfl⟩ := hb₁
         exact ((Commute.zpow_zpow_self c m n)).eq
@@ -123,7 +127,7 @@ theorem invariant_abelian_or_top {M : Type} [Group M] [Finite M] (hM : IsPGroup 
       intro w hw
       have hwℓ : (QuotientGroup.mk' (frattini M)) w ∈ ℓ := by
         rw [hℓeq]; exact ⟨w, hw, rfl⟩
-      obtain ⟨p, hp, q, hq, hpq⟩ := SU1.mem_sup_of_commute (fun a _ b _ => hcomm a b) hwℓ
+      obtain ⟨p, hp, q, hq, hpq⟩ := mem_sup_of_comm (fun a _ b _ => hcomm a b) hwℓ
       obtain ⟨i, rfl⟩ := Subgroup.mem_zpowers_iff.mp hp
       obtain ⟨j, rfl⟩ := Subgroup.mem_zpowers_iff.mp hq
       refine ⟨c ^ i * σ c ^ j, Subgroup.mul_mem _ (Subgroup.zpow_mem _ (Subgroup.mem_sup_left
@@ -161,8 +165,8 @@ variable {H : Type} [Group H] [Finite H]
 
 theorem RData.dihAct {T : Sylow 2 H} {x : H} {A R : Subgroup H} {y : H} (hR : RData T x A R y) :
     ∃ σ τ : MulAut ↥R, DihAct σ τ 1 ∧ ∀ r : ↥R, ((σ r : ↥R) : H) = y * r * y⁻¹ := by
-  have hyN := Pow.mem_normalizer_of_forall_mem R hR.y_norm
-  have hxN := Pow.mem_normalizer_of_forall_mem R hR.x_norm
+  have hyN := mem_normalizer_of_forall_mem R hR.y_norm
+  have hxN := mem_normalizer_of_forall_mem R hR.x_norm
   set σ : MulAut ↥R := R.normalizerMonoidHom ⟨y, hyN⟩ with hσ
   set τ : MulAut ↥R := R.normalizerMonoidHom ⟨x, hxN⟩ with hτ
   have hσapp : ∀ r : ↥R, ((σ r : ↥R) : H) = y * r * y⁻¹ := fun r => rfl

@@ -3,6 +3,9 @@ module
 public import CFSG.LocalAnalysis.ComponentClassification.CatFactsL4U4AZCore
 public import CFSG.LocalAnalysis.ComponentClassification.GSThmBCatalog8L4
 public import CFSG.LocalAnalysis.ComponentClassification.GSThmBHypG
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Mathlib.Data.Finset.Slice
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Alternating_2
 
 public section
 
@@ -12,26 +15,13 @@ namespace Inner82
 
 open CFSG Subgroup CFSG.ComponentClassification.GSThmB CFSG.Open
 
-theorem prod_Icc_two_four (g : ℕ → ℕ) : ∏ i ∈ Finset.Icc 2 4, g i = g 2 * g 3 * g 4 := by
-  rw [show Finset.Icc 2 4 = {2, 3, 4} by decide, Finset.prod_insert (by decide),
-    Finset.prod_insert (by decide), Finset.prod_singleton]
-  ring
-
-theorem ordA_one_le (Q : ℕ) : ordA 1 Q ≤ Q ^ 3 := by
-  unfold ordA
-  rw [show 1 * (1 + 1) / 2 = 1 by rfl, pow_one, show Finset.Icc 2 (1 + 1) = {2} by rfl,
-    Finset.prod_singleton]
-  calc Q * (Q ^ 2 - 1) / Nat.gcd (1 + 1) (Q - 1) ≤ Q * (Q ^ 2 - 1) := Nat.div_le_self _ _
-    _ ≤ Q * Q ^ 2 := Nat.mul_le_mul_left _ (Nat.sub_le _ _)
-    _ = Q ^ 3 := by ring
-
 theorem ordA_one_sq_lt_ordA_three {q : ℕ} (hq : 3 ≤ q) : ordA 1 (q ^ 2) < ordA 3 q := by
   have h1 := ordA_one_le (q ^ 2)
   have hg : 0 < Nat.gcd (3 + 1) (q - 1) := Nat.gcd_pos_of_pos_left _ (by norm_num)
   have hg4 : Nat.gcd (3 + 1) (q - 1) ≤ 4 := Nat.le_of_dvd (by norm_num) (Nat.gcd_dvd_left _ _)
   have h2 : 2 * q ^ 6 < ordA 3 q := by
     unfold ordA
-    rw [show 3 * (3 + 1) / 2 = 6 by rfl, show 3 + 1 = 4 by rfl, prod_Icc_two_four]
+    rw [show 3 * (3 + 1) / 2 = 6 by rfl, show 3 + 1 = 4 by rfl, k335vev_prod_2_4]
     have hq2 : 8 ≤ q ^ 2 - 1 := by
       have : 9 ≤ q ^ 2 := by nlinarith
       omega
@@ -67,7 +57,7 @@ theorem ordA_one_sq_lt_ordTwistedA_three {q : ℕ} (hq : 3 ≤ q) :
   have hg4 : Nat.gcd (3 + 1) (q + 1) ≤ 4 := Nat.le_of_dvd (by norm_num) (Nat.gcd_dvd_left _ _)
   have h2 : 2 * q ^ 6 < ordTwistedA 3 q := by
     unfold ordTwistedA
-    rw [show 3 * (3 + 1) / 2 = 6 by rfl, show 3 + 1 = 4 by rfl, prod_Icc_two_four]
+    rw [show 3 * (3 + 1) / 2 = 6 by rfl, show 3 + 1 = 4 by rfl, k335vev_prod_2_4]
     have h1q2 : 1 ≤ q ^ 2 := Nat.one_le_pow _ _ (by omega)
     have h1q4 : 1 ≤ q ^ 4 := Nat.one_le_pow _ _ (by omega)
     have e2 : ((q : ℤ) ^ 2 - (-1 : ℤ) ^ 2).toNat = q ^ 2 - 1 := by
@@ -133,15 +123,11 @@ theorem ordA_one_sq_ne_A10 {q : ℕ} (hq : Odd q) : ordA 1 (q ^ 2) ≠ 1814400 :
 theorem A6_ne : (360 : ℕ) ≠ ordA 3 3 ∧ (360 : ℕ) ≠ ordTwistedA 3 3 ∧ (360 : ℕ) ≠ 1814400 := by
   refine ⟨?_, ?_, by norm_num⟩
   · unfold ordA
-    rw [prod_Icc_two_four]
+    rw [k335vev_prod_2_4]
     norm_num
   · unfold ordTwistedA
-    rw [prod_Icc_two_four]
+    rw [k335vev_prod_2_4]
     norm_num
-
-theorem card_alternatingGroup_ten : Nat.card (alternatingGroup (Fin 10)) = 1814400 := by
-  rw [nat_card_alternatingGroup, Nat.card_eq_fintype_card, Fintype.card_fin]
-  rfl
 
 theorem false_of_isSec8JType {L Y : Type} [Group L] [Group Y] {p f : ℕ} (hp : p.Prime)
     (hp2 : p ≠ 2) (hf : 1 ≤ f) (hL : IsSec82LType L p f) (hY : IsSec8JType Y p f)
@@ -156,11 +142,11 @@ theorem false_of_isSec8JType {L Y : Type} [Group L] [Group Y] {p f : ℕ} (hp : 
       Nat.card L = 1814400 := by
     rcases hL with hL | hL | hA
     · exact Or.inl ((ClassicalInvolution.card_statedClassicalModel_of_ne_two hp2
-        (statedClassicalModel_of_lieModel_ne_zero (by norm_num) hL)).1 rfl)
+        (Blueprint.LieModel.statedClassicalModel_of_ne_zero (by norm_num) hL)).1 rfl)
     · exact Or.inr (Or.inl ((ClassicalInvolution.card_statedClassicalModel_of_ne_two hp2
-        (statedClassicalModel_of_lieModel_ne_zero (by norm_num) hL)).2.1 rfl))
+        (Blueprint.LieModel.statedClassicalModel_of_ne_zero (by norm_num) hL)).2.1 rfl))
     · obtain ⟨eA⟩ := hA
-      exact Or.inr (Or.inr ((Nat.card_congr eA.toEquiv).trans card_alternatingGroup_ten))
+      exact Or.inr (Or.inr ((Nat.card_congr eA.toEquiv).trans card_alt_ten))
   rcases hY with hY | ⟨rfl, rfl, hY⟩
   · have hcY : Nat.card Y = ordA 1 ((p ^ f) ^ 2) := by
       rw [card_of_lieModel_psl_two hp2 hY, ← pow_mul, mul_comm]
@@ -170,7 +156,7 @@ theorem false_of_isSec8JType {L Y : Type} [Group L] [Group Y] {p f : ℕ} (hp : 
     · exact absurd hcard (ordA_one_sq_lt_ordTwistedA_three hq3).ne
     · exact ordA_one_sq_ne_A10 ((hp.odd_of_ne_two hp2).pow) hcard
   · obtain ⟨eY⟩ := hY
-    rw [Nat.card_congr eY.toEquiv, AZ.card_alternatingGroup_six] at hcard
+    rw [Nat.card_congr eY.toEquiv, CatalogueSchreierAlternating.DegreeSix.card_alternating_six] at hcard
     obtain ⟨h1, h2, h3⟩ := A6_ne
     rcases hcL with h | h | h <;> rw [h] at hcard
     · exact h1 (by simpa using hcard)

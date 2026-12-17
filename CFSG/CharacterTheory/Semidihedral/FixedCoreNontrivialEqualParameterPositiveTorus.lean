@@ -3,6 +3,12 @@ module
 public import CFSG.CharacterTheory.Semidihedral.FixedCoreNontrivialEqualParameterPositiveFour
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.CardSupOfDisjointNormalizer
 public import CFSG.CharacterTheory.Semidihedral.FixedCoreNontrivialParameterSumBasic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.GroupTheory.Sylow
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -63,7 +69,7 @@ theorem card_dihedral_le (h : EqualParameterData G t s₀ d d₁ J p f F κ F' �
   have hsN : Subgroup.zpowers s₀ ≤
       Subgroup.normalizer ((Subgroup.zpowers d : Subgroup G) : Set G) := by
     rw [Subgroup.zpowers_le]
-    apply mem_normalizer_of_conj_mem
+    apply mem_normalizer_of_forall
     intro y hy
     obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.mp hy
     rw [← MulAut.conj_apply, map_zpow, MulAut.conj_apply, hsd]
@@ -72,7 +78,7 @@ theorem card_dihedral_le (h : EqualParameterData G t s₀ d d₁ J p f F κ F' �
     orderOf_eq_prime (by rw [pow_two]; exact hL.s_sq) hL.s_ne_one
   calc Nat.card (Subgroup.zpowers d ⊔ Subgroup.zpowers s₀ : Subgroup G)
       ≤ Nat.card (Subgroup.zpowers d) * Nat.card (Subgroup.zpowers s₀) :=
-        card_sup_le_of_le_normalizer hsN
+        card_sup_le_mul hsN
     _ = 8 := by rw [Nat.card_zpowers, Nat.card_zpowers, hd4, hs2]
 
 end Positive
@@ -122,7 +128,7 @@ theorem sl2_neg_one_eq (h : EqualParameterData G t s₀ d d₁ J p f F κ F' φ)
     have hodd : Odd (Nat.card F₀) := by
       rw [hF₀]
       exact h.odd.pow
-    apply sl2_neg_one_ne_one hodd
+    apply ClassicalInvolution.sl2_neg_one_ne_one hodd
     have h2 : e.symm (-1) = e.symm 1 := by
       rw [map_one]
       exact Subtype.ext h1
@@ -153,7 +159,7 @@ theorem torus_normalizer_two_complement (hI : PositiveInputs G t s₀ d J p f)
   have htF : t ∈ Fq := (Subgroup.zpowers_le.mpr hdQ) htd
   have hdgrp : IsPGroup 2 (Subgroup.zpowers d) :=
     IsPGroup.of_card (n := 2) (by rw [Nat.card_zpowers, hd4]; norm_num)
-  obtain ⟨S, hS, hdS⟩ := exists_isSylowOf_le (Subgroup.zpowers_le.mpr hdQ) hdgrp
+  obtain ⟨S, hS, hdS⟩ := ComponentClassification.GMS78.RuNR.exists_isSylowOf_ge_of_le (Subgroup.zpowers_le.mpr hdQ) hdgrp
   have hSt : S ≤ C t := hI.le_centralizer_of_isPGroup_two_of_no_kleinFour hS.isPGroup
     (fun T hT => hno4 T (hT.trans hS.le)) (hdS htd) hL.t_orderOf
   by_cases hcyc : IsCyclic S
@@ -180,7 +186,7 @@ theorem torus_normalizer_two_complement (hI : PositiveInputs G t s₀ d J p f)
     have hnot : ¬ Fq ⊓ C t ≤ Subgroup.normalizer ((torusW G t s₀ : Subgroup G) : Set G) := by
       intro hle
       have hSH : S ≤ torusH G t s₀ := (le_inf hS.le hSt).trans hle
-      obtain ⟨k, -, hSk⟩ := exists_le_conj_of_sylow P₂ hSH hS.isPGroup
+      obtain ⟨k, -, hSk⟩ := exists_le_conj_sylow P₂ hSH hS.isPGroup
       rw [hP₂] at hSk
       have hcard : Nat.card ((Subgroup.zpowers d ⊔ Subgroup.zpowers s₀ : Subgroup G).map
           (MulAut.conj k).toMonoidHom) ≤ Nat.card S := by
@@ -188,12 +194,12 @@ theorem torus_normalizer_two_complement (hI : PositiveInputs G t s₀ d J p f)
         exact (card_dihedral_le h).trans hS8
       have heq := Subgroup.eq_of_le_of_card_ge hSk hcard
       have hkt : k * t * k⁻¹ ∈ S := by
-        rw [heq, mem_map_conj_iff]
+        rw [heq, mem_map_conj_iff']
         have : k⁻¹ * (k * t * k⁻¹) * k = t := by group
         rw [this, ← hd2]
         exact Subgroup.pow_mem _ (Subgroup.mem_sup_left (Subgroup.mem_zpowers d)) 2
       have hks : k * s₀ * k⁻¹ ∈ S := by
-        rw [heq, mem_map_conj_iff]
+        rw [heq, mem_map_conj_iff']
         have : k⁻¹ * (k * s₀ * k⁻¹) * k = s₀ := by group
         rw [this]
         exact Subgroup.mem_sup_right (Subgroup.mem_zpowers s₀)
@@ -216,8 +222,8 @@ theorem torus_normalizer_two_complement (hI : PositiveInputs G t s₀ d J p f)
         rw [h1] at this
         calc x * x = x * x⁻¹ := by rw [← this]
           _ = 1 := mul_inv_cancel x
-      exact eq_one_of_mul_self_eq_one_of_odd
-        (odd_orderOf_of_mem (odd_card_of_isPGroup h.odd hQ) hxQ) h2
+      exact eq_one_of_odd_of_mul_self
+        (ABGTheoremB.odd_orderOf_of_mem (odd_card_of_isPGroup h.odd hQ) hxQ) h2
     have hcardQJ := CFSG.GorensteinWalter.card_sup_eq_mul_of_disjoint_of_le_normalizer Q J
       (hJ.trans inf_le_left) hdisj
     obtain ⟨Q₁, hQ₁⟩ := exists_isSylowOf p (C t)
@@ -280,10 +286,10 @@ theorem torus_sylow_of_maximal (hI : PositiveInputs G t s₀ d J p f)
   obtain ⟨hinv, hcomm⟩ := hI.torus_inv h he hQ hWQ htF
   obtain ⟨hF2, hFodd⟩ :=
     hI.torus_normalizer_two_complement h he hQ hQ1 hWQ hBQ hdQ hinv hcomm
-  have hOFodd : Odd (Nat.card OF) := odd_card_map_pPrimeCore Fq
+  have hOFodd : Odd (Nat.card OF) := ComponentClassification.UnbalancedGS.odd_card_map_pPrimeCore_two Fq
   have hOFF : OF ≤ Fq := Subgroup.map_subtype_le _
   have hle_OF : ∀ X : Subgroup G, X ≤ Fq → Odd (Nat.card X) → X ≤ OF :=
-    fun X hXF hX x hx => hFodd x (hXF hx) (odd_orderOf_of_mem hX hx)
+    fun X hXF hX x hx => hFodd x (hXF hx) (ABGTheoremB.odd_orderOf_of_mem hX hx)
   have hWodd : Odd (Nat.card W) := by
     rw [hwb]
     exact odd_two_mul_add_one _
@@ -331,7 +337,7 @@ theorem torus_sylow_of_maximal (hI : PositiveInputs G t s₀ d J p f)
     intro r hr hrU hrB
     have : Fact r.Prime := ⟨hr⟩
     obtain ⟨Br⟩ : Nonempty (Sylow r B) := inferInstance
-    obtain ⟨Vr, hVr, hBrV⟩ := exists_isSylowOf_le ((Subgroup.map_subtype_le _).trans hBO)
+    obtain ⟨Vr, hVr, hBrV⟩ := ComponentClassification.GMS78.RuNR.exists_isSylowOf_ge_of_le ((Subgroup.map_subtype_le _).trans hBO)
       (Br.isPGroup.map B.subtype)
     obtain ⟨hVC, -⟩ := hI.le_C_of_isPGroup hr hrB Br hVr.isPGroup hBrV
     have hVU : IsSylowOf r (Vr ⊓ U) U := hVr.inf_of_le_normalizer hUO hOU
@@ -363,7 +369,7 @@ theorem torus_sylow_of_maximal (hI : PositiveInputs G t s₀ d J p f)
     rw [hUrel]
     exact Nat.Coprime.mul_right hUcopW hUcopB
   have hFU : Fq ≤ Subgroup.normalizer (U : Set G) := fun g hg =>
-    mem_normalizer_of_conj_mem (conj_mem_of_coprime_relIndex hUO hOU hUcop
+    mem_normalizer_of_forall (conj_mem_of_coprime_relIndex hUO hOU hUcop
       (le_normalizer_map_pPrimeCore Fq hg))
   obtain ⟨-, hUcomm⟩ :=
     hI.conj_eq_inv_of_inf_centralizer_eq_bot hUodd h.localData.t_sq (hFU htF) hUC
@@ -372,7 +378,7 @@ theorem torus_sylow_of_maximal (hI : PositiveInputs G t s₀ d J p f)
     obtain ⟨k, hk⟩ := IsPGroup.iff_card.mp hQ
     rw [hk]
     exact Nat.Coprime.pow_left k (Nat.Coprime.mul_right hpw hpb))
-  obtain ⟨Q₀, hQ₀, hQQ₀⟩ := exists_isSylowOf_le hQU hQ
+  obtain ⟨Q₀, hQ₀, hQQ₀⟩ := ComponentClassification.GMS78.RuNR.exists_isSylowOf_ge_of_le hQU hQ
   have hQ₀inv : W ⊔ B ⊔ Subgroup.zpowers d ≤ Subgroup.normalizer (Q₀ : Set G) := by
     have key : ∀ g ∈ Fq, g ∈ Subgroup.normalizer (Q₀ : Set G) := fun g hg =>
       mem_normalizer_of_isSylowOf_comm hUcomm hQ₀ (hFU hg)

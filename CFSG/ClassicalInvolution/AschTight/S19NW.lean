@@ -3,6 +3,7 @@ module
 public import CFSG.ClassicalInvolution.AschTight.S19CData
 public import CFSG.ClassicalInvolution.AschTight.S19CMir
 public import CFSG.ClassicalInvolution.AschTight.S19LU
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -60,20 +61,6 @@ theorem exists_conj_fixed {u r a z : G} {M : ℕ} (hu : orderOf u = 8 * 2 ^ M)
   congr 1
   rw [← mul_inv_eq_one, ← zpow_sub, hu1]
   exact ⟨P * m, by rw [hm]; ring⟩
-
-theorem orderOf_eq_four {w z : G} (hw : w * w = z) (hz1 : z ≠ 1) (hzz : z * z = 1) :
-    orderOf w = 4 := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have h4 : w ^ 4 = 1 := by
-    calc w ^ 4 = (w * w) * (w * w) := by
-          rw [pow_succ, pow_succ, pow_succ, pow_one]
-          group
-      _ = 1 := by rw [hw, hzz]
-  have h2 : w ^ 2 ≠ 1 := by
-    rw [sq, hw]
-    exact hz1
-  have := orderOf_eq_prime_pow (p := 2) (n := 1) (by simpa using h2) (by simpa using h4)
-  simpa using this
 
 end Arith
 variable {G : Type} [Group G] [Finite G] {p f : ℕ} [Fact p.Prime] {K : Subgroup G} {z : G}
@@ -146,7 +133,7 @@ theorem exists_order_four [IsSimpleGroup G] (hdT : Sec19DataT p f K z S W L t V)
     · rw [← pow_add, hz]
       congr 1
       ring
-    · refine orderOf_eq_four (z := z) ?_ hI.ne_one hI.sq
+    · refine late_orderOf_four (z := z) ?_ hI.ne_one hI.sq
       rw [← pow_add, hz]
       congr 1
       ring
@@ -160,7 +147,7 @@ theorem exists_order_four [IsSimpleGroup G] (hdT : Sec19DataT p f K z S W L t V)
       calc u ^ j * r * (u ^ j * r) = u ^ j * (r * u ^ j * r⁻¹) * (r * r) := by group
         _ = z := by rw [hru, hdd.sq_r, mul_inv_cancel, one_mul]
     refine ⟨u ^ j * r, Subgroup.mul_mem _ (Subgroup.zpow_mem _ huSK _) hrR, ?_, hww,
-      orderOf_eq_four hww hI.ne_one hI.sq⟩
+      late_orderOf_four hww hI.ne_one hI.sq⟩
     calc u ^ j * r * a = a * (u ^ j * r) * a⁻¹ * a := by rw [hj]
       _ = a * (u ^ j * r) := by group
 

@@ -4,6 +4,7 @@ public import Certificates.Data.TitsAschbacherE32NormF
 public import Certificates.Kernel.EvenBN.Lists
 import CFSG.Certificates.Kernel.Common.Harness
 public import Certificates.Certificate7050Base
+import CFSG.Init.Data.List.Basic
 
 public section
 
@@ -32,7 +33,7 @@ theorem kAll : (xkData.all (fun e => !e.2.1 || (e.2.2 == [] && !e.1) ||
 theorem memL_eq {M : List Nat} (hM : ∀ y ∈ M, C y) {x : Nat} (cx : C x) :
     memL (M.map (unpack 1755 11)) (unpack 1755 11 x) = memK M x := by
   unfold memK
-  rw [strictB_app]
+  rw [CFSG.KS.PF.strictB_eqP]
   exact any_mapU hM fun y cy => eqU cx cy
 
 theorem inter_eq {L M : List Nat} (hL : ∀ y ∈ L, C y) (hM : ∀ y ∈ M, C y) :
@@ -54,7 +55,7 @@ theorem tits_e32_norm_check_0 : e32NormCheck () = true := by
         decide (interCount (xkSet (EL.map (unpack 1755 11)) (FL.map (unpack 1755 11)) e)
           (FL.map (unpack 1755 11)) ≤ 8)) =
       xkData.all (fun e => !e.2.1 || (e.2.2 == [] && !e.1) || decide (interK (xkL e) FL ≤ 8)) := by
-    refine all_congr_mem fun e he => ?_
+    refine CFSG.all_eq_of fun e he => ?_
     obtain ⟨hs, cs⟩ := xkSet_eq he
     rw [hs, inter_eq cs fArrs_eq.2]
   have p5 : (List.map (unpack 1755 11) (xkL (xkData.getD 4 (false, false, [])))).all
@@ -62,7 +63,7 @@ theorem tits_e32_norm_check_0 : e32NormCheck () = true := by
           memL (EL.map (unpack 1755 11)) (compA 1755 (compA 1755 x (vA (8 + i))) x)) =
       (xkL (xkData.getD 4 (false, false, []))).all (fun x => (List.range 5).all fun i =>
         memK EL (pc (pc x (V (8 + i))) x)) := by
-    refine all_mapU cX fun x cx => all_congr_mem fun i hi => ?_
+    refine all_mapU cX fun x cx => CFSG.all_eq_of fun i hi => ?_
     have hi' : 8 + i < 13 := by simp at hi; omega
     obtain ⟨hv, cv⟩ := v_eq hi'
     rw [vA_eq hi', cmpU cx cv, cmpU (cmpC cx cv) cx, memL_eq eArrs_eq.2 (cmpC (cmpC cx cv) cx)]
@@ -78,8 +79,5 @@ end CertificateChecks.Batch535001
 namespace Certificates
 
 open CertificateChecks
-
-theorem certificate535001 : Certificates.TitsAschbacherE32.e32NormCheck () = true := by
-  exact CertificateChecks.Batch535001.tits_e32_norm_check_0
 
 end Certificates

@@ -108,7 +108,7 @@ theorem exists_central_move (c : Ctx153 G T Mc M V₁ V₂ t) (L : LineData153 T
       exact hmem
     exact (convI_eq_one_iff hV ⟨x, hxN⟩).1 hx1
   have hQnorm : autI hV T ≤ Subgroup.normalizer (autI hV Q : Set (MulAut (IntMod (VZ T M) hV))) :=
-    autOn_le_normalizer_autOn hTV hQV hQn
+    Setup.Lift.autOn_le_normalizer_autOn hTV hQV hQn
   obtain ⟨z, hzQ, hz1, hzc⟩ :=
     exists_ne_one_mem_center_of_normalized hT'.2.1 hQle hQne hQnorm
   obtain ⟨r, hrT', hr1', hrr', hrc', hrz, hrinv⟩ := hS.exists_central hT'

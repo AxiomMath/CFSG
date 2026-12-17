@@ -11,6 +11,7 @@ import CFSG.LocalAnalysis.AGL81TheoremCD.Section12.KFactOddAutSylowG2
 import CFSG.LocalAnalysis.RankThreeUC.AGL81S15K21dTitsBase
 import CFSG.RankThree.PartTwo.Census.Carrier.SpinBBridge
 import CFSG.RankThree.PartTwo.Census.Carrier.SpinTDBridge
+import CFSG.Shared.Adapters.LinearCatalogStated
 
 public section
 
@@ -46,7 +47,7 @@ theorem oddAutSylowFixAt_lieIndex {Y : Type} [Group Y] [Finite Y] [IsSimpleGroup
   cases d with
   | A n q =>
     change q.p = 2 at hd
-    have hC := CFSG.RankThree.PartOne.N143.statedClassicalModel_of_isoLie_A hv e
+    have hC := HardMathSupport.Cooperstein.Coordinator.statedClassicalModel_PSL_of_lieA hv e
     rw [hd] at hC
     by_cases hn : n = 1
     · subst hn

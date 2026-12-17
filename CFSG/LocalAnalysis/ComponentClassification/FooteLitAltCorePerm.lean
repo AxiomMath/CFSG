@@ -1,8 +1,13 @@
 module
 
-public import Mathlib.GroupTheory.Perm.Support
+public import Mathlib.GroupTheory.Perm.Support.Basic
+public import Mathlib.GroupTheory.Perm.Support.Disjoint
+public import Mathlib.GroupTheory.Perm.Support.Finset.Basic
+public import Mathlib.GroupTheory.Perm.Support.Finset.Card
+public import Mathlib.GroupTheory.Perm.Support.NoncommProd
 public import Mathlib.GroupTheory.OrderOfElement
 public import Mathlib.Tactic.Group
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -38,21 +43,6 @@ theorem not_odd_orderOf_swap_mul_swap {p q r s : α} (hpq : p ≠ q) (_hrs : r �
     simp only [Perm.mul_apply, swap_apply_of_ne_of_ne hpr hps, swap_apply_left,
       Perm.one_apply] at h1
     exact hpq h1.symm
-
-omit [DecidableEq α] in
-theorem apply_eq_of_odd_of_apply_apply {x : Perm α} (hx : Odd (orderOf x)) {a : α}
-    (h : x (x a) = a) : x a = a := by
-  obtain ⟨k, hk⟩ := hx
-  have h1 : ∀ j : ℕ, (x ^ (2 * j)) a = a := by
-    intro j
-    induction j with
-    | zero => simp
-    | succ j ih =>
-      rw [show 2 * (j + 1) = 2 * j + 2 by ring, pow_add, Perm.mul_apply, sq, Perm.mul_apply, h,
-        ih]
-  have h2 : x ^ (2 * k + 1) = 1 := by rw [← hk]; exact pow_orderOf_eq_one x
-  calc x a = (x ^ (2 * k + 1)) a := by rw [pow_succ', Perm.mul_apply, h1 k]
-    _ = a := by rw [h2, Perm.one_apply]
 
 variable {π : Perm α} {O : Subgroup (Perm α)}
 
@@ -102,7 +92,7 @@ theorem apply_eq_of_moved {x : Perm α} (hx : x ∈ O) {a : α} (ha : π a ≠ a
   · exact h
   · exfalso
     have h6 : x (x a) = a := by rw [h, hxπ, h, hπa]
-    exact ha (h.symm.trans (apply_eq_of_odd_of_apply_apply (hodd x hx) h6))
+    exact ha (h.symm.trans (apply_eq_self_of_sq_apply_eq (hodd x hx) h6))
 
 omit hπ in
 theorem apply_eq_of_fixed {x : Perm α} (hx : x ∈ O) {c d : α} (hc : π c = c) (hxc : x c ≠ c)
@@ -122,7 +112,7 @@ theorem apply_apply_apply {x : Perm α} (hx : x ∈ O) {c : α} (hc : π c = c) 
     x (x (x c)) = c := by
   have hfix : ∀ p, π p = p → π (x p) = x p := fun p hp => by
     rw [← Perm.mul_apply, ← hO x hx, Perm.mul_apply, hp]
-  have hc₂ : x (x c) ≠ c := fun h => hxc (apply_eq_of_odd_of_apply_apply (hodd x hx) h)
+  have hc₂ : x (x c) ≠ c := fun h => hxc (apply_eq_self_of_sq_apply_eq (hodd x hx) h)
   have hc₁₂ : x c ≠ x (x c) := fun h => hxc (x.injective h).symm
   by_contra hne
   have he1 : x (x (x c)) ≠ x c := fun h => hc₂ (x.injective h)
@@ -137,7 +127,7 @@ theorem mem_of_fixed {x : Perm α} (hx : x ∈ O) {c : α} (hc : π c = c) (hxc 
   obtain ⟨hdc, hdc', hdc''⟩ := h
   have hfix : ∀ p, π p = p → π (x p) = x p := fun p hp => by
     rw [← Perm.mul_apply, ← hO x hx, Perm.mul_apply, hp]
-  have hc₂ : x (x c) ≠ c := fun h => hxc (apply_eq_of_odd_of_apply_apply (hodd x hx) h)
+  have hc₂ : x (x c) ≠ c := fun h => hxc (apply_eq_self_of_sq_apply_eq (hodd x hx) h)
   have hc₁₂ : x c ≠ x (x c) := fun h => hxc (x.injective h).symm
   have h3 := apply_apply_apply hO hodd hnorm hx hc hxc
   have hxd := apply_eq_of_fixed hO hodd hnorm hx hc hxc hd hdc hdc' hdc''
@@ -185,7 +175,7 @@ theorem apply_ne_of_fixed {z : Perm α} (hz : z ∈ O) (hz1 : z ≠ 1) {p : α} 
     by_contra h
     exact hq (apply_eq_of_moved hπ hO hodd hnorm hz h)
   have h3 := apply_apply_apply hO hodd hnorm hz hπq hq
-  have hc₂ : z (z q) ≠ q := fun h => hq (apply_eq_of_odd_of_apply_apply (hodd z hz) h)
+  have hc₂ : z (z q) ≠ q := fun h => hq (apply_eq_self_of_sq_apply_eq (hodd z hz) h)
   have hc₁₂ : z q ≠ z (z q) := fun h => hq (z.injective h).symm
   rcases mem_of_fixed hπ hO hodd hnorm hz hπq hq hp with rfl | rfl | rfl
   · exact hq

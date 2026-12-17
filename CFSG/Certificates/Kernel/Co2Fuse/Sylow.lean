@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Certificates.Kernel.Co2Cls.Units
+import CFSG.Mathlib.Data.Nat.Factorization.Defs
 
 public section
 
@@ -18,15 +19,6 @@ theorem card_le_of_pgroup {G : Type*} [Group G] [Finite G] {K H : Subgroup G} (h
     Nat.Coprime.pow_left e ((Nat.Prime.coprime_iff_not_dvd Nat.prime_two).2 hm)
   rw [he]
   exact Nat.le_of_dvd (by positivity) (hc.dvd_of_dvd_mul_right hd)
-
-theorem factorization_two {a m : ℕ} (hm : ¬ 2 ∣ m) : (2 ^ a * m).factorization 2 = a := by
-  have hm0 : m ≠ 0 := by
-    rintro rfl
-    exact hm (dvd_zero 2)
-  rw [Nat.factorization_mul (by positivity) hm0, Finsupp.add_apply, Nat.factorization_pow,
-    Finsupp.smul_apply, Nat.Prime.factorization_self Nat.prime_two,
-    Nat.factorization_eq_zero_of_not_dvd hm]
-  simp
 
 variable {M : Type*} [Monoid M] [Finite M]
 
@@ -58,7 +50,7 @@ theorem conj_into (hS : ∀ x ∈ S, IsUnit x) {T : Submonoid M} (hTS : T ≤ S)
   have hT'c : Nat.card T' = Nat.card T := by
     rw [Nat.card_congr (Subgroup.subgroupOfEquivOfLe hTH).toEquiv, card_unitsIn hTu]
   have hT' : Nat.card T' = 2 ^ (Nat.card (unitsIn S)).factorization 2 := by
-    rw [hH, factorization_two hm, hT'c]
+    rw [hH, factorization_two_pow_mul_of_not_dvd hm, hT'c]
     exact le_antisymm (card_le_of_exp hTu hT hTH hH hm) hTc
   let P0 : Sylow 2 (unitsIn S) := Sylow.ofCard T' hT'
   obtain ⟨u, hu, hux, -⟩ := exists_unitsIn hS hx

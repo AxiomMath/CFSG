@@ -3,6 +3,7 @@ module
 public import CFSG.Quasithin.Vol2.Ch11SecGOdd1
 public import CFSG.Quasithin.Vol2.Ch11SecG556Key
 public import CFSG.Quasithin.Vol2.Ch11SecD556O
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -21,7 +22,7 @@ theorem T_le_normalizer_kOne (h : Hyp11 G T L I n) {V₁ : Subgroup G} (hV₁ : 
     (p : ℕ) :
     T ≤ Subgroup.normalizer ((oTwoPrime (KOf L V₁ V₁) p ⊔ LOf L V₁ : Subgroup G) : Set G) := by
   have hTN := SecA.IsVi.le_normalizer hV₁
-  exact SecD.le_normalizer_sup ((hTN.trans (SecD.normalizer_le_normalizer_kOf L V₁ V₁)).trans
+  exact Ch4.CentK.le_normalizer_sup_centKU5 ((hTN.trans (SecD.normalizer_le_normalizer_kOf L V₁ V₁)).trans
     (SecD.normalizer_le_normalizer_oTwoPrime _ p))
     (fun t ht => SecD.mem_normalizer_lOf (h.normal ht) (hTN ht))
 
@@ -94,7 +95,7 @@ theorem inf_conjSub_eq_bot_prime (hTI : SecD.PointsTIFact) (hPt : PointConjFact)
   have hz1' : z ≠ 1 := fun h1 => hz1 (Subtype.ext h1)
   have hKg := conjSub_kOf_eq_of_mem hTI hPt h331 h1102 h1141 h1142 h1151 h hV₁ hzmem.1 hzmem.2
     hz1'
-  have hgK : g ∈ Subgroup.normalizer (K : Set G) := mem_normalizer_of_conjSub_eq hKg
+  have hgK : g ∈ Subgroup.normalizer (K : Set G) := SBc13.mem_normalizer_of_conjSub_eq_self hKg
   have hgP : g ∈ Subgroup.normalizer (P : Set G) := SecD.normalizer_le_normalizer_oTwoPrime K p hgK
   have hgQ : g ∈ Subgroup.normalizer (Q : Set G) :=
     CFSG.LieType.BorelTits.normalizer_le_normalizer_pCoreOf 2 K hgK
@@ -103,7 +104,7 @@ theorem inf_conjSub_eq_bot_prime (hTI : SecD.PointsTIFact) (hPt : PointConjFact)
   have hH₁N : H₁ ≤ Subgroup.normalizer (V₁ : Set G) :=
     sup_le ((kOne_le L V₁ p).trans (SecD.kOf_le_normalizer (SecD.lOf_le_normalizer L V₁)))
       (SecA.IsVi.le_normalizer hV₁)
-  have hU2 : IsPGroup 2 U := F7.isPGroup_of_isElemAbelian (isElemAbelian_U_of_le h1157 h hV₁ hH₁N)
+  have hU2 : IsPGroup 2 U := G92.isPGroup_two_of_elem (isElemAbelian_U_of_le h1157 h hV₁ hH₁N)
   have hUg : U ≤ conjSub g H₁ := by
     have hTH : T ≤ H₁ := le_sup_right
     have h1 : conjSub (g * k) (ROf T L V₁) ≤ conjSub g H₁ := by

@@ -2,6 +2,7 @@ module
 
 public import CFSG.ClassicalInvolution.Q3.TL4E3S3OFix2
 public import CFSG.ClassicalInvolution.Q3.TL4E3S3OFr
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -27,14 +28,14 @@ include h
 
 theorem secAct_fix_J {s : Y} (hs : IsUniqueInvolution L s) :
     ∀ m ∈ secImg (CoreAssembly.conjClass (tightCore Rd)) (u * t) (tightCore Rd),
-      secAct (conjInvariant_conjClass (tightCore Rd)) (h.mem_centralizer_a hs) m = m :=
+      secAct (Asc77.conjInvariant_conjClass (tightCore Rd)) (h.mem_centralizer_a hs) m = m :=
   secAct_eq_of_le_centralizer _ (h.mem_centralizer_a hs)
     (h.le_centralizer_of_mem hs (by rw [h.core]; exact h.J_mem_nbr))
 
 theorem map_orbW_eq {s : Y} (hs : IsUniqueInvolution L s) :
-    (orbW Rd (u * t)).map (secAct (conjInvariant_conjClass (tightCore Rd))
+    (orbW Rd (u * t)).map (secAct (Asc77.conjInvariant_conjClass (tightCore Rd))
       (h.mem_centralizer_a hs)).toMonoidHom = orbW Rd (u * t) := by
-  set σ := secAct (conjInvariant_conjClass (tightCore Rd)) (h.mem_centralizer_a hs) with hσ
+  set σ := secAct (Asc77.conjInvariant_conjClass (tightCore Rd)) (h.mem_centralizer_a hs) with hσ
   have hJmap := map_eq_of_forall_eq σ (h.secAct_fix_J hs)
   have hle : (orbW Rd (u * t)).map σ.toMonoidHom ≤ orbW Rd (u * t) := by
     rw [Subgroup.map_le_iff_le_comap]
@@ -59,7 +60,7 @@ theorem stepA_proved {n : ℕ} : StepA n := by
   obtain ⟨s, hs⟩ := Sec6Gen.exists_uniqueInvolution h.frame.large.datum.hypOmegaGen h.star.1
   have hsa := h.mem_centralizer_a hs
   have hW := h.map_orbW_eq hs
-  set σ := secAct (conjInvariant_conjClass (tightCore Rd)) hsa with hσ
+  set σ := secAct (Asc77.conjInvariant_conjClass (tightCore Rd)) hsa with hσ
   refine ⟨s, hs, hsa, hW, ?_, ?_, fun x hx => Subtype.ext (h.secAct_fix_J hs _
     (Subgroup.mem_subgroupOf.mp hx))⟩
   · rintro _ ⟨M', hM', hM'W, rfl⟩

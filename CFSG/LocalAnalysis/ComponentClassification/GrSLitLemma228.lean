@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.ComponentClassification.GrSLitLayerTools
 public import CFSG.LocalAnalysis.ComponentClassification.GrSLitInputs
 public import CFSG.LocalAnalysis.SignalizerFunctor.Maximality
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -30,7 +31,7 @@ theorem le_pLayer_inf_centralizer_sup {C L F : Subgroup G} (hLC : L ≤ C)
       comap_map_eq_self_of_injective LC.subtype_injective _
     rw [h]
     infer_instance
-  have hXCodd : Odd (Nat.card XC) := odd_card_map_pPrimeCore LC
+  have hXCodd : Odd (Nat.card XC) := UnbalancedGS.odd_card_map_pPrimeCore_two LC
   have hFCN : FC ≤ normalizer (LC : Set C) := by
     intro f hf
     rw [mem_normalizer_iff]
@@ -40,9 +41,9 @@ theorem le_pLayer_inf_centralizer_sup {C L F : Subgroup G} (hLC : L ≤ C)
     simpa using mem_normalizer_iff.mp hfN (y : G)
   have hFCX : FC ≤ normalizer (XC : Set C) := fun f hf => by
     have := pPrimeCore_characteristic (p := 2) (G := LC)
-    refine mem_normalizer_iff.mpr fun x => ⟨fun hx => CFSG.Walter.conj_mem_map_of_characteristic
+    refine mem_normalizer_iff.mpr fun x => ⟨fun hx => conj_mem_map_of_characteristic'
       (hFCN hf) hx, fun hx => ?_⟩
-    have h := CFSG.Walter.conj_mem_map_of_characteristic (inv_mem (hFCN hf)) hx
+    have h := conj_mem_map_of_characteristic' (inv_mem (hFCN hf)) hx
     rwa [show f⁻¹ * (f * x * f⁻¹) * f⁻¹⁻¹ = x by group] at h
   have hcommC : ⁅LC, FC⁆ ≤ XC := by
     rw [commutator_le]
@@ -157,7 +158,7 @@ theorem commutator_mem_oddCore_of_mem_fusionZStar {L : Subgroup G} (hL : Group.I
   rw [MonoidHom.mem_ker] at h3
   have h4 : π ((⟨l, hl⟩ : L)⁻¹ * c ⟨l, hl⟩) = 1 := congrArg Subtype.val h3
   have h4' : (⟨l, hl⟩ : L)⁻¹ * c ⟨l, hl⟩ ∈ N := (QuotientGroup.eq_one_iff _).mp h4
-  rw [hN, UnbalancingLocal.fusionOddCore_eq_pPrimeCore] at h4'
+  rw [hN, EvenSporadicStandard.M24Std.KForm.Mod.fusionOddCore_eq_pPrimeCore] at h4'
   have h5 := (inferInstance : (pPrimeCore 2 ↥L).Normal).conj_mem _ h4' ⟨l, hl⟩
   refine ⟨_, h5, ?_⟩
   simp only [c, coe_subtype, coe_mul, coe_inv]
@@ -260,12 +261,12 @@ theorem oddCore_le_center_of_wGroup_eq_bot {t : G} {L E : Subgroup G}
       exact hE2 x hx
     have hEX : E ≤ normalizer (X : Set G) := fun e he => by
       have := pPrimeCore_characteristic (p := 2) (G := L)
-      exact mem_normalizer_iff.mpr fun x => ⟨fun hx => CFSG.Walter.conj_mem_map_of_characteristic
+      exact mem_normalizer_iff.mpr fun x => ⟨fun hx => conj_mem_map_of_characteristic'
         (hEL he) hx, fun hx => by
-          have h := CFSG.Walter.conj_mem_map_of_characteristic (inv_mem (hEL he)) hx
+          have h := conj_mem_map_of_characteristic' (inv_mem (hEL he)) hx
           rwa [show e⁻¹ * (e * x * e⁻¹) * e⁻¹⁻¹ = x by group] at h⟩
     have hXcop : Nat.Coprime 2 (Nat.card X) :=
-      Nat.coprime_two_left.mpr (odd_card_map_pPrimeCore L)
+      Nat.coprime_two_left.mpr (UnbalancedGS.odd_card_map_pPrimeCore_two L)
     have hgen := SignalizerFunctor.Helpers.elementary_abelian_centralizer_generation 2 2
       Nat.prime_two E X hEel (by simpa using hE8) hEX hXcop
     have hLEX : LE ≤ centralizer (X : Set G) := by
@@ -289,7 +290,7 @@ theorem oddCore_le_center_of_wGroup_eq_bot {t : G} {L E : Subgroup G}
       intro x hx
       have hx' : (g : G)⁻¹ * x * (g : G) ∈ X := by
         have := pPrimeCore_characteristic (p := 2) (G := L)
-        have h := CFSG.Walter.conj_mem_map_of_characteristic (inv_mem (le_normalizer g.2)) hx
+        have h := conj_mem_map_of_characteristic' (inv_mem (le_normalizer g.2)) hx
         rwa [inv_inv] at h
       have h1 := hc _ hx'
       simp only [coe_mul, coe_inv]
@@ -301,7 +302,7 @@ theorem oddCore_le_center_of_wGroup_eq_bot {t : G} {L E : Subgroup G}
     have hXLsolv : Group.IsSolvable XL := by
       have hodd : Odd (Nat.card XL) := by
         rw [Nat.card_congr (subgroupOfEquivOfLe hXL).toEquiv]
-        exact odd_card_map_pPrimeCore L
+        exact UnbalancedGS.odd_card_map_pPrimeCore_two L
       exact CFSG.FeitThompson.isSolvable_of_odd_natCard _ hodd
     have hLperf : Group.IsPerfect (⊤ : Subgroup L) := by
       have h := ClassicalInvolution.LBalanceProof.isPerfect_of_isPComponent hL
@@ -318,19 +319,19 @@ theorem oddCore_le_center_of_wGroup_eq_bot {t : G} {L E : Subgroup G}
         have haL : (a' : G) ∈ L := (mem_inf.mp a'.2).1
         have := pPrimeCore_characteristic (p := 2) (G := L)
         exact mem_normalizer_iff.mpr fun x => ⟨fun hx =>
-          CFSG.Walter.conj_mem_map_of_characteristic (le_normalizer haL) hx, fun hx => by
-            have h := CFSG.Walter.conj_mem_map_of_characteristic (inv_mem (le_normalizer haL)) hx
+          conj_mem_map_of_characteristic' (le_normalizer haL) hx, fun hx => by
+            have h := conj_mem_map_of_characteristic' (inv_mem (le_normalizer haL)) hx
             rwa [coe_subtype, show (a' : G)⁻¹ * ((a' : G) * x * (a' : G)⁻¹) * (a' : G)⁻¹⁻¹ = x
               by group] at h⟩
-      obtain ⟨b, hb, a, ha, hba⟩ := exists_mul_of_mem_sup_of_le_normalizer hLEN hl
+      obtain ⟨b, hb, a, ha, hba⟩ := sixK_mem_sup_factor hLEN hl
       have haL : a ∈ L := by
         obtain ⟨a', -, rfl⟩ := ha
         exact (mem_inf.mp a'.2).1
       have hbL : b ∈ L := hXL hb
       have hla : l = ⟨b, hbL⟩ * ⟨a, haL⟩ := Subtype.ext hba.symm
       rw [hla]
-      exact mul_mem (mem_sup_right (show (⟨b, hbL⟩ : L) ∈ XL from hb))
-        (mem_sup_left (show (⟨a, haL⟩ : L) ∈ CL from hLEX ha))
+      exact mul_mem (Subgroup.mem_sup_right (show (⟨b, hbL⟩ : L) ∈ XL from hb))
+        (Subgroup.mem_sup_left (show (⟨a, haL⟩ : L) ∈ CL from hLEX ha))
     have hLC := ClassicalInvolution.LBalanceProof.perfect_le_of_le_sup_solvable
       (⊤ : Subgroup L) CL XL htop
     intro x hx l hl

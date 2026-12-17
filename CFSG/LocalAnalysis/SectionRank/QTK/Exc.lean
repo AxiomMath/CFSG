@@ -16,7 +16,7 @@ open CFSG.Assembly.RankThreeEven (localRank)
 theorem qt_exceptional_restriction {S : Type} [Group S] [Finite S]
     (hQT : CFSG.Open.evenRank S ≤ 2) (h : ExceptionalRep S) : QTExceptionalList S := by
   have hfalse : ∀ r : ℕ, r.Prime → r ≠ 2 → 3 ≤ localRank r S → False := fun r hr hr2 hk => by
-    have := localRank_le_evenRank (G := S) hr hr2
+    have := RankThree.PartTwo.Sec19.SimsC198.Transport.localRank_le_evenRank (H := S) hr hr2
     omega
   rcases h with ⟨t, p, f, ht, hmod⟩ | ⟨t, p, f, ht, hmod⟩ | ⟨p, f, hmod⟩
   · have hmod' := hmod

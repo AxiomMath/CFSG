@@ -9,9 +9,6 @@ namespace CFSG.KC.WCnt
 
 open CFSG.KC.Enum CFSG.KS CFSG.KS.PK CFSG.KS.PCnt CFSG.Sporadic.Schreier
 
-theorem strictN_eq' (y : Nat) (k : Nat → Nat) : strictN y k = k y := by
-  cases y <;> rfl
-
 theorem cRow_nil (n w m : Nat) (c : Nat → Bool) (k : Nat → Nat → Nat) (g acc : Nat) :
     cRow n w m c k g [] acc = acc := rfl
 
@@ -22,7 +19,7 @@ theorem cRow_cons (n w m : Nat) (c : Nat → Bool) (k : Nat → Nat → Nat) (g 
       else cRow n w m c k g T acc := by
   have h : cRow n w m c k g (t :: T) acc = strictN (pcomp n w m g t) (fun h =>
       nIf(c h, strictN (k h acc) (cRow n w m c k g T), cRow n w m c k g T acc)) := rfl
-  rw [h, strictN_eq']
+  rw [h, CFSG.KS.PK.strictN_eq]
   cases c (pcomp n w m g t)
   · simp
   · simp
@@ -91,7 +88,7 @@ theorem ind_pkw (Q : (Fin 22 → Fin 22) → Prop) [DecidablePred Q] (σ d : Equ
     rw [mask_five] at h
     exact h
   unfold ind
-  rw [e, strictN_eq', upk22_pkw]
+  rw [e, CFSG.KS.PK.strictN_eq, upk22_pkw]
   by_cases h : Q ⇑(σ * d)
   · rw [decide_eq_true h, ite_eq_left h]
   · rw [decide_eq_false h, ite_eq_right h]
@@ -104,7 +101,7 @@ theorem indB_pkw (b : Nat → Bool) (Q : (Fin 22 → Fin 22) → Prop) [Decidabl
     rw [mask_five] at h
     exact h
   unfold indB
-  rw [e, strictN_eq', hb]
+  rw [e, CFSG.KS.PK.strictN_eq, hb]
   by_cases h : Q ⇑(σ * d)
   · rw [decide_eq_true h, ite_eq_left h]
   · rw [decide_eq_false h, ite_eq_right h]

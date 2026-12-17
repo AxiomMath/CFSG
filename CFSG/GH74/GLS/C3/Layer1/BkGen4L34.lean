@@ -3,6 +3,9 @@ module
 public import CFSG.GH74.GLS.C3.Layer1.BackLeaves
 public import CFSG.GH74.GLS.Stage1.Main.Gen4NoL34Proof
 public import CFSG.GH74.GLS.TwoThin.Basic
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.Mathlib.Algebra.Group.Basic_3
 
 public section
 
@@ -10,20 +13,6 @@ namespace CFSG.GH74.GLS.C3.Layer1.Bk
 
 open Subgroup CFSG CFSG.GH74 CFSG.GH74.GLS CFSG.GH74.KGroups CFSG.GH74.KGroups.L34 CFSG.Certificates
   CFSG.Sporadic.Schreier
-
-theorem eq_one_of_isPGroup_of_mem_odd {K : Type*} [Group K] {V N : Subgroup K} (hV : IsPGroup 2 V)
-    (hN : Odd (Nat.card N)) {v : K} (hvV : v ∈ V) (hvN : v ∈ N) : v = 1 := by
-  obtain ⟨n, hn⟩ := hV ⟨v, hvV⟩
-  have h1 : orderOf v ∣ 2 ^ n := by
-    apply orderOf_dvd_of_pow_eq_one
-    simpa using congrArg Subtype.val hn
-  have h2 : orderOf v ∣ Nat.card N := Subgroup.orderOf_dvd_natCard N hvN
-  have hcop : Nat.Coprime (2 ^ n) (Nat.card N) :=
-    Nat.Coprime.pow_left n (Nat.coprime_two_left.mpr hN)
-  have : orderOf v ∣ 1 := by
-    have := Nat.dvd_gcd h1 h2
-    rwa [hcop.gcd_eq_one] at this
-  exact orderOf_eq_one_iff.mp (Nat.dvd_one.mp this)
 
 theorem exists_lift_elem2 {K : Type*} [Group K] [Finite K] (N : Subgroup K) [N.Normal]
     (hN : Odd (Nat.card N)) {E' : Subgroup (K ⧸ N)} (hE : IsPGroup 2 E')
@@ -33,7 +22,7 @@ theorem exists_lift_elem2 {K : Type*} [Group K] [Finite K] (N : Subgroup K) [N.N
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   obtain ⟨V, hV2, hVmap⟩ := CFSG.LieType.BorelTits.exists_isPGroup_map_eq N hE
   have hinj : ∀ v ∈ V, QuotientGroup.mk' N v = 1 → v = 1 := fun v hv h =>
-    eq_one_of_isPGroup_of_mem_odd hV2 hN hv ((QuotientGroup.eq_one_iff v).mp h)
+    eq_one_of_mem_of_isPGroup_of_odd hV2 hN hv ((QuotientGroup.eq_one_iff v).mp h)
   refine ⟨V, hVmap, ?_, ?_⟩
   · have hinj' : Function.Injective ((QuotientGroup.mk' N).comp V.subtype) := by
       rw [← MonoidHom.ker_eq_bot_iff, eq_bot_iff]
@@ -65,21 +54,12 @@ theorem exists_E16_of_equiv
     show (ε.symm p) ^ 2 = 1
     rw [← map_pow, this, map_one]
 
-theorem commute_of_sq_eq_one {G : Type*} [Group G] {e f : G} (h1 : e * e = 1) (h2 : f * f = 1)
-    (h3 : (e * f) * (e * f) = 1) : e * f = f * e := by
-  have hi : e⁻¹ = e := inv_eq_of_mul_eq_one_right h1
-  have hj : f⁻¹ = f := inv_eq_of_mul_eq_one_right h2
-  have hk : (e * f)⁻¹ = e * f := inv_eq_of_mul_eq_one_right h3
-  calc e * f = (e * f)⁻¹ := hk.symm
-    _ = f⁻¹ * e⁻¹ := mul_inv_rev e f
-    _ = f * e := by rw [hi, hj]
-
 theorem isElemAbelian_closure_insert {G : Type*} [Group G] {E : Subgroup G} (hE : ∀ e ∈ E, e ^ 2 = 1)
     {x : G} (hx : x ^ 2 = 1) (hc : ∀ e ∈ E, x * e = e * x) :
     CFSG.Open.IsElemAbelian 2 (Subgroup.closure ((E : Set G) ∪ {x})) := by
   have hEc : ∀ e ∈ E, ∀ f ∈ E, e * f = f * e := by
     intro e he f hf
-    refine commute_of_sq_eq_one ?_ ?_ ?_
+    refine comm_of_sq_eq_one ?_ ?_ ?_
     · simpa [sq] using hE e he
     · simpa [sq] using hE f hf
     · simpa [sq] using hE (e * f) (E.mul_mem he hf)
@@ -157,7 +137,7 @@ theorem false_of_l34_trivial_center
       exact (hKcent k k.2).symm
     rw [hZ, Subgroup.mem_bot] at hvc
     have hvN : v ∈ pPrimeCore 2 ↥K := (QuotientGroup.eq_one_iff v).mp hvc
-    have hv1 : v = 1 := eq_one_of_isPGroup_of_mem_odd hV2 hNodd hv hvN
+    have hv1 : v = 1 := eq_one_of_mem_of_isPGroup_of_odd hV2 hNodd hv hvN
     rw [hv1] at hvx'
     have : (1 : G) = x := hvx'
     rw [← this, orderOf_one] at hx

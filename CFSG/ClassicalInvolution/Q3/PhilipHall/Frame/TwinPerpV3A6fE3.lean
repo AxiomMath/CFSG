@@ -37,7 +37,7 @@ theorem v3AE6E3_of {n : ℕ} (hC : V3AE6EComm n) (hDN : V3AE6DNorm n) (hI : V3AE
   have hE : V3AE6E n := A6b.v3AE6E_proved
   have hD : V3AE6D n := v3AE6D_of hE hC
   obtain ⟨C⟩ := nonempty_ctx hD hDN hI H fr
-  have hinv := conjInvariant_conjClass (tightCore R)
+  have hinv := Asc77.conjInvariant_conjClass (tightCore R)
   obtain ⟨hab, hP₁⟩ := A6Hx.ae6E3_elemAb_le hE hC H fr hx
   obtain ⟨j, -, hjx, hjt⟩ := exists_cent_conj C hx
   obtain ⟨hh, -, -⟩ := hx

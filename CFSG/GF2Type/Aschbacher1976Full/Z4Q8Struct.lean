@@ -1,6 +1,7 @@
 module
 
 public import CFSG.GF2Type.Aschbacher1976Full.Z4Q8Gen
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -179,7 +180,7 @@ theorem zpowers_inf_eq_bot {z : G} (hZ : IsZ4Star z 1) (hz : orderOf z = 2) {k y
         simp
       rw [e]
       exact Subgroup.zpow_mem _ (Subgroup.mem_zpowers _) _
-    rcases mem_zpowers_two ht2 hw2 with h1 | h1
+    rcases eq_one_or_eq_of_mem_zpowers_two ht2 hw2 with h1 | h1
     · exact h1
     · exfalso
       have hy2Z : y ^ 2 ∈ Zc z := h1 ▸ hwZc
@@ -230,7 +231,7 @@ theorem involution_of_A {z : G} (hZ : IsZ4Star z 1) (hz : orderOf z = 2) {k y : 
     obtain ⟨i, rfl⟩ := Subgroup.mem_zpowers_iff.mp hc
     obtain ⟨j, rfl⟩ := Subgroup.mem_zpowers_iff.mp hd
     exact ((Commute.zpow_zpow (show Commute k y from hky) i j)).eq
-  obtain ⟨c, hc, d, hd, rfl⟩ := (mem_sup_iff' hcomm).mp hx
+  obtain ⟨c, hc, d, hd, rfl⟩ := (mem_sup_iff_mul_of_commute hcomm).mp hx
   have hcd : c ^ 2 * d ^ 2 = 1 := by
     rw [← hx2]
     calc c ^ 2 * d ^ 2 = c * (c * d) * d := by rw [sq, sq]; group

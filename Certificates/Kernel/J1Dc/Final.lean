@@ -90,11 +90,6 @@ theorem mf_ge {j k : ℕ} : mf j (3 + k) = wordF L ((J.mw.getD j []).getD k []) 
   change wordF L ((J.mw.getD j []).getD (3 + k - 3) []) = _
   rw [Nat.add_sub_cancel_left]
 
-theorem toArray_get! (X : List (Array ℕ)) (l : ℕ) : X.toArray[l]! = X.getD l #[] := by
-  rw [Array.getElem!_eq_getD, Array.getD_eq_getD_getElem?, List.getElem?_toArray,
-    List.getD_eq_getElem?_getD]
-  rfl
-
 theorem j1STabs_eq : j1STabs = genTabs 1540 sgK := sgK_tabs.symm
 
 theorem letters_eq {j : ℕ} (hj : j < 17) : j1LatK.sTabs ++ j1LatK.mt[j]! =
@@ -115,7 +110,7 @@ theorem good_letter {j : ℕ} (hj : j < 17) {l : ℕ}
   have hl' : l < 3 + (J.mw.getD j []).length := by
     rw [letters_size hj] at hl
     exact hl
-  rw [toArray_get!, letters_eq hj]
+  rw [Monster.B.TwoA.Census.getElem!_toArray_eq_getD, letters_eq hj]
   have hg3 : (genTabs 1540 sgK).length = 3 := by rw [genTabs, List.length_map, sgK_len]
   rcases Nat.lt_or_ge l 3 with h3 | h3
   · rw [List.getD_append _ _ _ _ (by rw [hg3]; exact h3), mf_lt h3]

@@ -2,6 +2,7 @@ module
 
 public import CFSG.RankThree.PartOne.U5K.Hyp.Irred
 public import CFSG.RankThree.PartOne.U5K.ThompsonMap
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
 
 public noncomputable section
 
@@ -232,29 +233,11 @@ end SylowPart
 
 section Normalizer
 
-theorem mem_normalizer_of_conj_le {G : Type*} [Group G] [Finite G] {K : Subgroup G} {g : G}
-    (h : ∀ k ∈ K, g * k * g⁻¹ ∈ K) : g ∈ Subgroup.normalizer (K : Set G) := by
-  have hinj : Function.Injective (fun k : K => (⟨g * k * g⁻¹, h k k.2⟩ : K)) := by
-    intro a b hab
-    have := congrArg Subtype.val hab
-    simp only at this
-    exact Subtype.ext (by simpa using this)
-  have hsurj := Finite.injective_iff_surjective.1 hinj
-  rw [Subgroup.mem_normalizer_iff]
-  intro n
-  refine ⟨h n, fun hn => ?_⟩
-  obtain ⟨k, hk⟩ := hsurj ⟨g * n * g⁻¹, hn⟩
-  have : (k : G) = n := by
-    have := congrArg Subtype.val hk
-    simpa using this
-  rw [← this]
-  exact k.2
-
 theorem innM_mem_normalizer_Sh {g : hypSU hK 2 1}
     (hg : ∀ s ∈ Ssub hK, g * s * g⁻¹ ∈ Ssub hK) :
     innM hK g ∈ Subgroup.normalizer (Sh hK : Set (MulAut (hypPSU hK 2 1))) := by
   have := finite_mulAut_hyp hK
-  refine mem_normalizer_of_conj_le fun ρ hρ => ?_
+  refine mem_normalizer_of_forall fun ρ hρ => ?_
   obtain ⟨s, hs, rfl⟩ := hρ
   exact ⟨g * s * g⁻¹, hg s hs, by rw [map_mul, map_mul, map_inv]⟩
 
@@ -271,7 +254,7 @@ theorem mem_normalizer_Vh_of_Sh (hZ : Subgroup.center (hypPSU hK 2 1) = ⊥)
     (hρS : ρ ∈ Subgroup.normalizer (Sh hK : Set (MulAut (hypPSU hK 2 1)))) :
     ρ ∈ Subgroup.normalizer (Vh hK : Set (MulAut (hypPSU hK 2 1))) := by
   have := finite_mulAut_hyp hK
-  refine mem_normalizer_of_conj_le fun v hv => ?_
+  refine mem_normalizer_of_forall fun v hv => ?_
   have hvS : ρ * v * ρ⁻¹ ∈ Sh hK := (Subgroup.mem_normalizer_iff.1 hρS v).1 (Vh_le_Sh hv)
   rw [← zOf_Sh hZ]
   refine mem_zOf_iff.2 ⟨hvS, fun s hs => ?_⟩

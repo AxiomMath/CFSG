@@ -3,6 +3,13 @@ module
 public import CFSG.Quasithin.H13.NQCoreP134Dich
 public import CFSG.Quasithin.H13.NQCoreP134OutThree
 import CFSG.GroupTheory.ElemAbelianClosure
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Shared.Quasithin.Background.A3Structure36AQuasi
+import CFSG.Shared.Quasithin.Vol2.Ch1ModO2_2
 
 public section
 
@@ -63,10 +70,6 @@ theorem pow_mul_eq_of_comm {a b e : G} (hba : b * a = e * (a * b)) (heb : e * b 
       _ = e ^ k * (e * (a * b)) * b ^ k := by rw [hba]
       _ = e ^ (k + 1) * (a * b ^ (k + 1)) := by rw [pow_succ, pow_succ']; group
 
-theorem isElemAbelian_sup_of_commute {p : ℕ} {A B : Subgroup G} (hA : IsElemAbelian p A)
-    (hB : IsElemAbelian p B) (hAB : ∀ a ∈ A, ∀ b ∈ B, a * b = b * a) :
-    IsElemAbelian p (A ⊔ B) := CFSG.Open.IsElemAbelian.sup_of_commute hA hB hAB
-
 end Group
 
 section Quotient
@@ -86,7 +89,7 @@ theorem false_of_cyclic_mod {p : ℕ} [hp : Fact p.Prime] {P W : Subgroup Γ} (h
     have hx' := hu hx
     rw [sup_comm] at hx'
     obtain ⟨d, hd, v, hv, rfl⟩ :=
-      (mem_sup_iff_of_le_normalizer (le_normalizer_of_normal hWn _)).1 hx'
+      (SignalizerFunctorTheorem.McBride.Near.mem_sup_iff_mul_of_le_normalizer' (sd_hBN hWn _)).1 hx'
     have hvP : v ∈ P := huP' hv
     have hdP : d ∈ P := by
       have := P.mul_mem hx (P.inv_mem hvP)
@@ -130,7 +133,7 @@ theorem false_of_three_parts (hrank : Open.pRank 3 (⊤ : Subgroup Γ) ≤ 2) {P
     · rw [← hPCeq]; exact inf_le_right
   have hKeq : ⁅P, P⁆ = Z := Subgroup.eq_of_le_of_card_ge hKZ (hZ3.trans hK3)
   have hZcard : Nat.card Z = 3 := le_antisymm hZ3 (hKeq ▸ hK3)
-  have hZP : Z ≤ P := hKeq ▸ commutator_le_left_of_le_normalizer Subgroup.le_normalizer
+  have hZP : Z ≤ P := hKeq ▸ comm_le_of_le_normalizer Subgroup.le_normalizer
   have hPL' : P ⊓ L = Z := hPLeq.trans hKeq
   have hPC' : P ⊓ C = Z := hPCeq.trans hKeq
   have hP27 : Nat.card P = 27 := by
@@ -183,8 +186,8 @@ theorem false_of_three_parts (hrank : Open.pRank 3 (⊤ : Subgroup Γ) ≤ 2) {P
     have : x = (x * y ^ k) * (y ^ k)⁻¹ := by group
     rw [this]
     exact Subgroup.mul_mem_sup hk (Subgroup.inv_mem _ (Subgroup.npow_mem_zpowers y k))
-  obtain ⟨a, ha, c, hc, rfl⟩ := (mem_sup_iff_of_le_normalizer hCN).1 (hPLC hxP)
-  obtain ⟨b, hb, d, hd, rfl⟩ := (mem_sup_iff_of_le_normalizer hCN).1 (hPLC hyP)
+  obtain ⟨a, ha, c, hc, rfl⟩ := (SignalizerFunctorTheorem.McBride.Near.mem_sup_iff_mul_of_le_normalizer' hCN).1 (hPLC hxP)
+  obtain ⟨b, hb, d, hd, rfl⟩ := (SignalizerFunctorTheorem.McBride.Near.mem_sup_iff_mul_of_le_normalizer' hCN).1 (hPLC hyP)
   have hcube : ∀ {l m : Γ}, l ∈ L → m ∈ C → l * m ∈ P → l ^ 3 ∈ Z := by
     intro l m hl hm hlm
     have h1 : l ^ 3 * m ^ 3 = 1 := by
@@ -300,7 +303,7 @@ theorem false_of_three_parts (hrank : Open.pRank 3 (⊤ : Subgroup Γ) ≤ 2) {P
     ⟨⟨⟨fun x y => Subtype.ext (hLC x x.2.1 y y.2.2)⟩⟩, hZexp⟩
   have huZ : ∀ v ∈ Subgroup.zpowers u, ∀ z ∈ Z, v * z = z * v := fun v hv z hz =>
     (hZL z hz v ((Subgroup.zpowers_le.mpr hu) hv)).symm
-  have hE := isElemAbelian_sup_of_commute hEu hZel huZ
+  have hE := IsElemAbelian.sup_of_commute hEu hZel huZ
   have huZd : Subgroup.zpowers u ⊓ Z = ⊥ := by
     have hdvd : Nat.card (Subgroup.zpowers u ⊓ Z : Subgroup Γ) ∣ 3 := by
       rw [← huo, ← Nat.card_zpowers]
@@ -368,38 +371,38 @@ theorem le_of_normal_case_three (hyp : SQTKHypCat Γ) (h36 : A36CoreStatementCat
   have hinv := fun (W : Subgroup Γ) (hW : N ≤ Subgroup.normalizer (W : Set Γ)) =>
     inf_le_or_le_of_irreducible hPp hexp hNP hirr hW
   have hPD : P ≤ D := by
-    rcases hinv D (le_normalizer_of_normal hDn N) with h | h
+    rcases hinv D (sd_hBN hDn N) with h | h
     · obtain ⟨u, huP, hu⟩ := hD1 P hPp
       exact (false_of_cyclic_mod hDn hPp hexp hc2 h huP hu).elim
     · exact h
   have hPLC : P ≤ L ⊔ C := by
-    rcases hinv (L ⊔ C) (le_normalizer_of_normal hLCn N) with h | h
+    rcases hinv (L ⊔ C) (sd_hBN hLCn N) with h | h
     · obtain ⟨u, huP, hu⟩ := hD2 P hPD hPp
       exact (false_of_cyclic_mod hLCn hPp hexp hc2 h huP hu).elim
     · exact h
   have hPC : P ⊓ C ≤ ⁅P, P⁆ := by
-    rcases hinv C (le_normalizer_of_normal hCn N) with h | h
+    rcases hinv C (sd_hBN hCn N) with h | h
     · exact h
     · exact absurd h hLP
-  rcases hinv L (le_normalizer_of_normal hLn N) with h | h
+  rcases hinv L (sd_hBN hLn N) with h | h
   swap
   · exact h
   exfalso
   by_cases hpC : 3 ∣ Nat.card C
   · have hPC1 : P ⊓ C ≠ ⊥ := fun h0 =>
-      false_of_normalizes' hrank hexp hc2 (le_normalizer_of_normal hCn P) h0 hpC
+      false_of_normalizes' hrank hexp hc2 (sd_hBN hCn P) h0 hpC
     have hPL1 : P ⊓ L ≠ ⊥ := by
       intro h0
       by_cases hpL : 3 ∣ Nat.card L
-      · exact false_of_normalizes' hrank hexp hc2 (le_normalizer_of_normal hLn P) h0 hpL
+      · exact false_of_normalizes' hrank hexp hc2 (sd_hBN hLn P) h0 hpL
       · apply hLP
         intro x hx
         exact mem_of_mem_sup_of_coprime (M := L) (M' := C) le_rfl hpL (hPLC hx) (hexp x hx)
     have hZ : Nat.card (L ⊓ C : Subgroup Γ) ≤ 3 := by
-      rw [card_inf_centralizer]
-      rcases card_center_of_a36Common' hL.1 (h36 L hLc).2.1 with h1 | h3 <;> omega
+      rw [LocalAnalysis.UniquenessCase.PartOne.Section8.r873shp_card_inf_centralizer]
+      rcases SBc13.card_center_of_quasisimple hL.1 (h36 L hLc).2.1 with h1 | h3 <;> omega
     exact false_of_three_parts hrank (fun l hl c hc => (Subgroup.mem_centralizer_iff.mp hc) l hl)
-      (P134.centralizer_le_normalizer_self L) hZ hexp hcard hPLC h hPC hPL1 hPC1
+      (centralizer_le_normalizer_set L) hZ hexp hcard hPLC h hPC hPL1 hPC1
   ·
     have hPL' : P ≤ L := by
       intro x hx
@@ -483,7 +486,7 @@ theorem prop134_three_case_dich (h36 : A36CoreForSQTKCat) (h37 : A37ForSQTKCat)
   have hirr := irr_modO2Image' hPH (inf_le_left.trans hS.1) inf_le_right
     (irr_of_sylow hS hXH hX hp2 hpX hSyl)
   have hNT : modO2Image H (S ⊓ Subgroup.normalizer (P : Set G)) ≤ modO2Image H S :=
-    P134.modO2Image_mono inf_le_left
+    L32A.modO2Image_mono inf_le_left
   have hNP : modO2Image H (S ⊓ Subgroup.normalizer (P : Set G)) ≤
       Subgroup.normalizer (modO2Image H P : Set (↥H ⧸ CFSG.pCore 2 ↥H)) :=
     P134.modO2Image_le_normalizer inf_le_right
@@ -542,7 +545,7 @@ theorem prop134_three_case_dich (h36 : A36CoreForSQTKCat) (h37 : A37ForSQTKCat)
     have hPLLt : P ≤ L ⊔ Lt := by
       refine hPpull _ hOLt (hPK.trans ?_)
       rw [← hLtb]
-      exact sup_le (P134.modO2Image_mono le_sup_left) (P134.modO2Image_mono le_sup_right)
+      exact sup_le (L32A.modO2Image_mono le_sup_left) (L32A.modO2Image_mono le_sup_right)
     have hLLtS : L ⊔ Lt ≤ conjClosure L S := by
       refine sup_le (le_conjClosure L S) ?_
       rintro _ ⟨l, hl, rfl⟩

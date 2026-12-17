@@ -54,7 +54,7 @@ theorem vn_inf_normal_of (hB : B3Base H M S) {μ β δ : Geo H M} (hδβ : δ �
   have hμβ : μ ∈ nbrs β := (show (graph (H ⊔ M) H M).Adj μ β from hβ).symm
   have hμδ : μ ∈ nbrs δ := (show (graph (H ⊔ M) H M).Adj μ δ from hδ).symm
   have hQμ : Qv μ ≤ Subgroup.normalizer ((Vn β ⊓ Vn δ : Subgroup G) : Set G) :=
-    le_normalizer_inf
+    LocalAnalysis.SteinbergBV.ConstantRank.le_normalizer_inf
       ((Qv_le_stab_of_mem_nbrs hA hβ).trans (stab_le_normalizer_Vn β))
       ((Qv_le_stab_of_mem_nbrs hA hδ).trans (stab_le_normalizer_Vn δ))
   have hQβ := Qv_le_normalizer_inf hB hμ hβ hδ

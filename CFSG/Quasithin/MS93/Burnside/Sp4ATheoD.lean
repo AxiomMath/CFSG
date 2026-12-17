@@ -30,7 +30,7 @@ theorem burnsideSp4A_uq_inf_le_comm (h : PUHyp M T L) {k : ℕ} {F : Type} [Fiel
       false 1 := by
     rw [h.Uq_inf_Zq]
     exact hφ
-  have hKM : L ⊔ pCoreOf 2 M ≤ M := sup_le h.L_le (pCoreOf_le' M)
+  have hKM : L ⊔ pCoreOf 2 M ≤ M := sup_le h.L_le (LocalAnalysis.UniquenessCase.UC22.uc22p20b_pCoreOf_le M)
   obtain ⟨-, -, β, hβ, hβker, hβα⟩ := id hφ'
   have hAβ := S33.isCoordAct_of_natSp hβα
   have hCfix : ∀ a ∈ L ⊔ pCoreOf 2 M, ∀ z ∈ Uq M T L ⊓ Zq M L, a * z * a⁻¹ = z := by
@@ -40,7 +40,7 @@ theorem burnsideSp4A_uq_inf_le_comm (h : PUHyp M T L) {k : ℕ} {F : Type} [Fiel
       · rw [Subgroup.mem_centralizer_iff]
         intro z hz
         exact (Subgroup.mem_centralizer_iff.mp hz.2.2 l hl).symm
-      · exact Subgroup.centralizer_le inf_le_left (S34F.pCoreOf_le_centralizer_Uq h ht)
+      · exact Subgroup.centralizer_le inf_le_left (S38H.pCoreOf_le_centralizer_Uq h ht)
     intro a ha z hz
     rw [(Subgroup.mem_centralizer_iff.mp (hle ha) z hz).symm, mul_inv_cancel_right]
   by_contra hnle

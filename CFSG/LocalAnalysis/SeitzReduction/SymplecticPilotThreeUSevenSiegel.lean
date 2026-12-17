@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.SeitzReduction.SymplecticPilotThreeUSevenEdge
 public import CFSG.LocalAnalysis.SeitzReduction.SymplecticPilotThreeCoverOddSiegel
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
 
 public section
 

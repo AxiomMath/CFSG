@@ -2,6 +2,8 @@ module
 
 public import Mathlib.GroupTheory.IsSubnormal
 public import Mathlib.GroupTheory.IsPerfect
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Shared.Mathlib.Tactic.Group_2
 
 public section
 
@@ -108,24 +110,6 @@ theorem eq_of_perfect_of_sup_eq_of_solvable_inf {G : Type*} [Group G] {S₁ S₂
   le_antisymm (le_of_perfect_of_sup_eq_of_solvable_inf h₁ hR₁ hR₂ hsup hsol₁)
     (le_of_perfect_of_sup_eq_of_solvable_inf h₂ hR₂ hR₁ hsup.symm hsol₂)
 
-theorem mem_normalizer_of_mem_normalizer_subgroupOf {G : Type*} [Group G] {S H : Subgroup G}
-    (hSH : S ≤ H) {h : H}
-    (hh : h ∈ normalizer ((S.subgroupOf H : Subgroup H) : Set H)) :
-    (h : G) ∈ normalizer (S : Set G) := by
-  rw [mem_normalizer_iff] at hh ⊢
-  intro x
-  constructor
-  · intro hx
-    have := (hh ⟨x, hSH hx⟩).mp hx
-    exact this
-  · intro hx
-    have hxH : x ∈ H := by
-      have h1 : (h : G)⁻¹ * ((h : G) * x * (h : G)⁻¹) * (h : G) ∈ H :=
-        H.mul_mem (H.mul_mem (H.inv_mem h.2) (hSH hx)) h.2
-      simpa [mul_assoc] using h1
-    have := (hh ⟨x, hxH⟩).mpr hx
-    exact this
-
 theorem le_normalizer_of_perfect_isSubnormal_of_solvable_inf_aux (n : ℕ) :
     ∀ (G : Type u) [Group G] [Finite G], Nat.card G = n → ∀ {S N : Subgroup G} [N.Normal],
       Group.IsPerfect S → S.IsSubnormal → Group.IsSolvable (S ⊓ N : Subgroup G) →
@@ -160,8 +144,8 @@ theorem le_normalizer_of_perfect_isSubnormal_of_solvable_inf_aux (n : ℕ) :
   have hIH := ih _ hHcard H rfl (S := S.subgroupOf H) (N := N.subgroupOf H) hS' hsn.subgroupOf hsol'
   have hR₁ : N ⊓ H ≤ normalizer (S : Set G) := by
     intro r hr
-    exact mem_normalizer_of_mem_normalizer_subgroupOf hSH
-      (h := ⟨r, hr.2⟩) (hIH (show (⟨r, hr.2⟩ : H) ∈ N.subgroupOf H from hr.1))
+    exact AGLEmbedding.ParabHub.mem_normalizer_of_subgroupOf hSH
+      (y := ⟨r, hr.2⟩) (hIH (show (⟨r, hr.2⟩ : H) ∈ N.subgroupOf H from hr.1))
   have hc1 : ∀ q' ∈ N, ∀ s ∈ S, s⁻¹ * (q' * s * q'⁻¹) ∈ N ⊓ H := by
     intro q' hq' s hs
     refine ⟨?_, ?_⟩

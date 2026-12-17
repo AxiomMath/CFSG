@@ -27,10 +27,6 @@ theorem inE_tu : ∀ j : Fin 8, inE j (MC.t * MC.u) = true → j = 1 ∨ j = 7 :
 theorem inE_ztu : ∀ j : Fin 8, inE j (MC.z * (MC.t * MC.u)) = true → j = 1 ∨ j = 7 := by
   decide +kernel
 
-theorem fpf_of_triple : ∀ i a : Fin 8, interCard a 1 = interCard i 0 →
-    interCard a 0 = interCard i 1 → interCard a 7 = interCard i 6 → a ≠ i := by
-  decide
-
 namespace Conf
 
 variable (K : Conf S T₁)
@@ -57,11 +53,11 @@ theorem R1_le_T₁ : K.R1 ≤ T₁ := by
   refine K.R1_le fun g hg => ?_
   simp only [List.mem_cons, List.not_mem_nil, or_false] at hg
   rcases hg with rfl | rfl | rfl | rfl | rfl | rfl | rfl
-  · rw [K.ι_u]; exact hT (mul_mem A.t_mem_T (mul_mem (x_mem_T S) (y_mem_T S)))
+  · rw [K.ι_u]; exact hT (mul_mem A.t_mem_T (mul_mem (KD46.x_mem_T S) (KD46.y_mem_T S)))
   · rw [Conf.ι_w₁, CPair.w₁N_eq]; exact mul_mem K.P.V.w₁_mem_T₁ (hT K.cN_mem_T)
   · rw [CPair.ι_v]; exact K.P.V.vN_mem_T₁
-  · rw [K.ι_z]; exact hT (z_mem_T S)
-  · rw [K.ι_y]; exact hT (y_mem_T S)
+  · rw [K.ι_z]; exact hT (KD46.z_mem_T S)
+  · rw [K.ι_y]; exact hT (KD46.y_mem_T S)
   · have := hT A.t_mem_T
     rwa [← K.ι_t] at this
   · rw [K.ι_k]; exact hT C.k_mem
@@ -138,7 +134,7 @@ theorem pi_d_6 : K.pi K.normR1_d 6 = 7 := by
   · exact h1
 
 theorem pi_d_ne (i : Fin 8) : K.pi K.normR1_d i ≠ i := by
-  refine fpf_of_triple i _ ?_ ?_ ?_
+  refine KD8c.fpf_of_triple i _ ?_ ?_ ?_
   · rw [← K.pi_d_0, K.interCard_pi]
   · rw [← K.pi_d_1, K.interCard_pi]
   · rw [← K.pi_d_6, K.interCard_pi]

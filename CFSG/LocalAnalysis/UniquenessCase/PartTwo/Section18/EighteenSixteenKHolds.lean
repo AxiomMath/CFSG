@@ -6,6 +6,7 @@ public import CFSG.LocalAnalysis.UniquenessCase.UC22P2214Rk
 public import CFSG.LocalAnalysis.UniquenessCase.UC22P22ui
 public import CFSG.LocalAnalysis.SeitzReduction.EPilotPosition
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Section18.Defs
+import CFSG.Mathlib.Data.Int.ModEq
 
 public section
 
@@ -28,7 +29,7 @@ theorem k_K_SU4_nonsingPoint_holds :
   intro W _ _ H p n hn2 _hSUn hNat hp hcong F _ _ hFcard ε ψ hψ v hv
   classical
   have hpq : p ∣ 2 ^ n + 1 :=
-    CFSG.LocalAnalysis.UniquenessCase.UC22.P2214R.dvd_of_cong hcong
+    dvd_of_cong hcong
   obtain ⟨E', hE'S, hE'a, hE'card, hE'fix⟩ :=
     CFSG.LocalAnalysis.RankThreeUC.exists_stab_elemAbelian_nonsing (F := F) (n := n) (p := p)
       hp hpq hFcard (w := Multiplicative.toAdd (ψ v)) hv
@@ -88,7 +89,7 @@ theorem k_K_Omega6Minus_nonsingPoint_holds :
     CFSG.LocalAnalysis.RankThreeUC.nonempty_normModel (F := F) (b := b) (c := c) hirr hF hn1
   have hpq : p ∣ Nat.card F + 1 := by
     rw [hF]
-    exact CFSG.LocalAnalysis.UniquenessCase.UC22.P2214R.dvd_of_cong hcong
+    exact dvd_of_cong hcong
   obtain ⟨E', hE'S, hE'a, hE'card, hE'fix⟩ :=
     CFSG.LocalAnalysis.RankThreeUC.exists_stab_nonsing M hirr hp hpq
       (w := Multiplicative.toAdd (ψ v)) hv

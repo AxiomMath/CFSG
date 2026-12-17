@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.UniquenessCase.PartOne.Section8.Eight6xCStar
 import CFSG.LocalAnalysis.UniquenessCase.PartOne.Section8.Eight6xCRest
 import CFSG.LocalAnalysis.UniquenessCase.PartOne.Section8.Eight6xCSylowHolds
 import CFSG.LocalAnalysis.UniquenessCase.PartOne.Section8.Eight6xCOutHolds
+import CFSG.Shared.LieType.Simplicity.ExceptionalConverse
 
 public section
 
@@ -35,7 +36,7 @@ theorem list863_of_lieModel_g2_of_choiceX
     exact Or.inr (Or.inr (Or.inr (Or.inr hK)))
   exact (false_of_lie_families_of_choiceX g2NonsplitSylowInput_holds trialityTorusSylowInput_holds
     lieOutCyclicInput_holds hSg hsig4 h614 h638 h858 h72 h76 hKF7 hX hLX
-    (CFSG.Timmesfeld.isSimpleGroup_of_lieModel hK)
+    (Evidence.isSimpleGroup_of_lieModel hK)
     (Or.inl ⟨p, f, hK, hp, hp3, hf, h3q, h5, h7, h17⟩)).elim
 
 end CFSG.LocalAnalysis.UniquenessCase.PartOne.Section8

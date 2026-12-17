@@ -26,7 +26,7 @@ theorem stroth77_of_steps (h76 : Stroth76Statement) (h71 : Stroth71Statement)
   obtain ⟨Z0, hZ0⟩ := Ctx.exists_centre hc hs.toSec5.mem
   have hxZ : x ∉ Z0 := by
     intro hxZ0
-    exact hxw (sec39_Z_le_Vt ((hZ G M Q Z B hc n t hs Z0 hZ0 x hxZ0).2 w hw))
+    exact hxw (aux_Z_le_Vt ((hZ G M Q Z B hc n t hs Z0 hZ0 x hxZ0).2 w hw))
   obtain ⟨hsc1, hsc2⟩ := (h73c G M Q Z B hc n t hs hno Z0 hZ0).2 hom
   exact hE G M Q Z B hc n t hs hno hom Z0 hZ0 hsc1 hsc2 g hg x hQ hxt hxZ
     (h1 G M Q Z B hc n t hs hno hom Z0 hZ0 g hg x hQ hxt hxZ)

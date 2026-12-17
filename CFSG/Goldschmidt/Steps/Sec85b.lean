@@ -11,6 +11,7 @@ import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Section2.QCoreConjugate
 import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Section2.ComponentLayerCentralizesSolvableNormalized
 import CFSG.Walter.Bender1970.S3.Basic
 import CFSG.FeitThompson.OddOrderTheorem
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -38,7 +39,7 @@ theorem isCyclic_qCoreOf_centralizer (hset : GoldSetting G S A) (h4 : Nat.card A
     (hq2 : q ≠ 2) : IsCyclic (qCoreOf (Subgroup.centralizer ({b} : Set G)) q) := by
   obtain ⟨n, -, hn⟩ := exists_conj_eq hset h4 ha hb ha1 hb1
   have hHbH : Subgroup.centralizer ({b} : Set G) = H.map (MulAut.conj n).toMonoidHom := by
-    rw [← hn, ← Walter.map_conj_centralizer_singleton, ← hHa]
+    rw [← hn, ← map_centralizer_conj, ← hHa]
   have := hcyc q hq hq2
   have h1 : qCoreOf (H.map (MulAut.conj n).toMonoidHom) q =
       (qCoreOf H q).map (MulAut.conj n).toMonoidHom := qCoreOf_conjugateSubgroup H n q
@@ -61,18 +62,18 @@ theorem componentLayerOf_eq_bot (h81 : S_G81) (hset : GoldSetting G S A) (h4 : N
     set X := oddCoreOf Hb with hX
     have hXodd := odd_card_oddCoreOf Hb
     have hXsolv : Group.IsSolvable X := CFSG.FeitThompson.isSolvable_of_odd_natCard _ hXodd
-    have hXn : IsNormalIn X Hb := ⟨oddCoreOf_le Hb, fun h hh y hy =>
-      (Subgroup.mem_normalizer_iff.mp (le_normalizer_oddCoreOf Hb hh) y).mp hy⟩
+    have hXn : IsNormalIn X Hb := ⟨G310.oddCoreOf_le Hb, fun h hh y hy =>
+      (Subgroup.mem_normalizer_iff.mp (Completion.le_normalizer_oddCoreOf Hb hh) y).mp hy⟩
     have hEX : componentLayerOf H ≤ Subgroup.centralizer (X : Set G) := by
       refine sSup_le fun L hL => ?_
       have hLHb : L ≤ Hb := ((le_sSup hL).trans hEA).trans
         (Subgroup.centralizer_le (Set.singleton_subset_iff.mpr hb))
-      have hLL := G73.commutator_self_of_isComponentOf hL
+      have hLL := G55.commutator_self_eq_of_isComponentOf hL
       have hLq : ∀ q : ℕ, q.Prime → q ≠ 2 →
           L ≤ Subgroup.centralizer (qCoreOf Hb q : Set G) := fun q hq hq2 => by
         have := isCyclic_qCoreOf_centralizer hset h4 ha ha1 hb hb1 hHa hcyc hq hq2
         exact hLL.symm.le.trans (commutator_le_centralizer_of_isCyclic
-          (hLHb.trans (le_normalizer_of_isNormalIn (qCoreOf_normal_in Hb q))))
+          (hLHb.trans (GorensteinWalter.le_normalizer_of_isNormalIn_local (qCoreOf_normal_in Hb q))))
       have hLF : L ≤ Subgroup.centralizer (CFSG.fittingSubgroupOf X : Set G) := by
         rw [Subgroup.le_centralizer_iff, (show CFSG.fittingSubgroupOf X = _ from CFSG.GorensteinWalter.fittingSubgroupOf_eq_iSup_qCoreOf X)]
         refine iSup_le fun q => ?_
@@ -85,10 +86,10 @@ theorem componentLayerOf_eq_bot (h81 : S_G81) (hset : GoldSetting G S A) (h4 : N
           (Subgroup.le_centralizer_iff.mp (hLq _ hq hq2))
       exact Subgroup.commutator_eq_bot_iff_le_centralizer.mp
         (commutator_eq_bot_of_le_centralizer_fitting hXsolv
-          (hLHb.trans (le_normalizer_oddCoreOf Hb)) hLL hLF)
+          (hLHb.trans (Completion.le_normalizer_oddCoreOf Hb)) hLL hLF)
     refine (eq_oddCoreOf_sup hset h4 hb hb1 hHb).2.le.trans (sup_le ?_ ?_)
     · exact (Subgroup.le_centralizer_iff.mp hEX).trans (Subgroup.centralizer_le_normalizer _)
-    · exact hCH.trans (le_normalizer_of_isNormalIn (componentLayerOf_isNormalIn H))
+    · exact hCH.trans (GorensteinWalter.le_normalizer_of_isNormalIn_local (componentLayerOf_isNormalIn H))
   have htop : Subgroup.normalizer (componentLayerOf H : Set G) = ⊤ := by
     by_contra hne
     exact false_of_centralizer_le hset hne hNE

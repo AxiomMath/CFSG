@@ -4,6 +4,8 @@ public import CFSG.Walter.Bender1970.S3.Setup
 public import CFSG.Walter.Bender1970.S2.Basic
 import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Section2.QCoreConjugate
 import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.ComponentLayerConjugate
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -32,12 +34,6 @@ end Membership
 section Conj
 
 omit [Finite G] in
-theorem map_conj_centralizer_singleton (g s : G) :
-    (Subgroup.centralizer ({s} : Set G)).map (MulAut.conj g).toMonoidHom =
-      Subgroup.centralizer ({g * s * g⁻¹} : Set G) := by
-  rw [map_centralizer_singleton_mulEquiv, MulAut.conj_apply]
-
-omit [Finite G] in
 theorem isCoatom_map_conj {H : Subgroup G} (g : G) (hH : IsCoatom H) :
     IsCoatom (H.map (MulAut.conj g).toMonoidHom) :=
   (OrderIso.isCoatom_iff (MulEquiv.mapSubgroup (MulAut.conj g)) H).mpr hH
@@ -47,41 +43,11 @@ theorem isCoatom_of_map_conj {H : Subgroup G} (g : G)
     (hH : IsCoatom (H.map (MulAut.conj g).toMonoidHom)) : IsCoatom H :=
   (OrderIso.isCoatom_iff (MulEquiv.mapSubgroup (MulAut.conj g)) H).mp hH
 
-omit [Finite G] in
-theorem map_conj_le_map_conj_iff {A B : Subgroup G} (g : G) :
-    A.map (MulAut.conj g).toMonoidHom ≤ B.map (MulAut.conj g).toMonoidHom ↔ A ≤ B :=
-  Subgroup.map_le_map_iff_of_injective (MulAut.conj g).injective
-
-omit [Finite G] in
-theorem map_conj_map_conj_inv (g : G) (A : Subgroup G) :
-    (A.map (MulAut.conj g).toMonoidHom).map (MulAut.conj g⁻¹).toMonoidHom = A := by
-  rw [Subgroup.map_map]
-  convert Subgroup.map_id A
-  ext x
-  simp [mul_assoc]
-
-omit [Finite G] in
-theorem map_conj_inv_map_conj (g : G) (A : Subgroup G) :
-    (A.map (MulAut.conj g⁻¹).toMonoidHom).map (MulAut.conj g).toMonoidHom = A := by
-  simpa using map_conj_map_conj_inv g⁻¹ A
-
-omit [Finite G] in
-theorem map_conj_eq_self_of_mem {A : Subgroup G} {g : G} (hg : g ∈ A) :
-    A.map (MulAut.conj g).toMonoidHom = A := by
-  ext x
-  constructor
-  · rintro ⟨y, hy, rfl⟩
-    exact A.mul_mem (A.mul_mem hg hy) (A.inv_mem hg)
-  · intro hx
-    refine ⟨g⁻¹ * x * g, A.mul_mem (A.mul_mem (A.inv_mem hg) hx) hg, ?_⟩
-    rw [MulEquiv.coe_toMonoidHom, MulAut.conj_apply]
-    group
-
 theorem qCoreOf_map_conj_inf (g s : G) (H : Subgroup G) (p : ℕ) :
     qCoreOf (H.map (MulAut.conj g).toMonoidHom) p ⊓
         Subgroup.centralizer ({g * s * g⁻¹} : Set G) =
       (qCoreOf H p ⊓ Subgroup.centralizer ({s} : Set G)).map (MulAut.conj g).toMonoidHom := by
-  rw [Subgroup.map_inf_eq _ _ _ (MulAut.conj g).injective, map_conj_centralizer_singleton]
+  rw [Subgroup.map_inf_eq _ _ _ (MulAut.conj g).injective, map_centralizer_conj]
   exact congrArg (· ⊓ _) (qCoreOf_conjugateSubgroup H g p)
 
 theorem HasFixedPointFreeCore.map_conj {s : G} {H : Subgroup G} (g : G)
@@ -106,14 +72,14 @@ theorem map_conj_mem_benderM {s : G} {H : Subgroup G} (g : G) (hH : H ∈ bender
     H.map (MulAut.conj g).toMonoidHom ∈ benderM (g * s * g⁻¹) := by
   obtain ⟨hco, hC, hcase⟩ := hH
   refine ⟨isCoatom_map_conj g hco, ?_, ?_⟩
-  · rw [← map_conj_centralizer_singleton]
+  · rw [← map_centralizer_conj]
     exact Subgroup.map_mono hC
   rcases hcase with hfp | ⟨hnone, hmax⟩
   · exact Or.inl (hfp.map_conj g)
   · refine Or.inr ⟨fun K hK hCK hKfp => ?_, fun K hK hCK => ?_⟩
     · have hK' := isCoatom_map_conj g⁻¹ hK
       have hCK' : Subgroup.centralizer ({s} : Set G) ≤ K.map (MulAut.conj g⁻¹).toMonoidHom := by
-        rw [← map_conj_le_map_conj_iff g, map_conj_inv_map_conj, map_conj_centralizer_singleton]
+        rw [← StandardType.map_conj_le_map_conj_iff g, pairMap_conj_conj_inv, map_centralizer_conj]
         exact hCK
       have hfp' := hKfp.map_conj g⁻¹
       have hs : g⁻¹ * (g * s * g⁻¹) * g⁻¹⁻¹ = s := by group
@@ -121,7 +87,7 @@ theorem map_conj_mem_benderM {s : G} {H : Subgroup G} (g : G) (hH : H ∈ bender
       exact hnone _ hK' hCK' hfp'
     · have hK' := isCoatom_map_conj g⁻¹ hK
       have hCK' : Subgroup.centralizer ({s} : Set G) ≤ K.map (MulAut.conj g⁻¹).toMonoidHom := by
-        rw [← map_conj_le_map_conj_iff g, map_conj_inv_map_conj, map_conj_centralizer_singleton]
+        rw [← StandardType.map_conj_le_map_conj_iff g, pairMap_conj_conj_inv, map_centralizer_conj]
         exact hCK
       have h1 := hmax _ hK' hCK'
       rw [card_componentLayerOf_map_conj] at h1
@@ -134,7 +100,7 @@ theorem benderM_conj (g s : G) :
   ext K
   constructor
   · intro hK
-    refine ⟨K.map (MulAut.conj g⁻¹).toMonoidHom, ?_, map_conj_inv_map_conj g K⟩
+    refine ⟨K.map (MulAut.conj g⁻¹).toMonoidHom, ?_, pairMap_conj_conj_inv g K⟩
     have h := map_conj_mem_benderM g⁻¹ hK
     have hs : g⁻¹ * (g * s * g⁻¹) * g⁻¹⁻¹ = s := by group
     rwa [hs] at h

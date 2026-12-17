@@ -29,7 +29,7 @@ theorem four_le_relIndex_of_no_five (F : Frame L1 L2 S D X) {δ : Geo (P1 L1 L2 
       (V ⊓ Subgroup.centralizer {x}).relIndex V :=
     Subgroup.relIndex_le_of_le_left (L := V) hle Subgroup.index_ne_zero_of_finite
   suffices h : 3 ≤ (V ⊓ Subgroup.centralizer {x ^ j}).relIndex V by
-    have hp2 : IsPGroup 2 V := F7.isPGroup_of_isElemAbelian hV
+    have hp2 : IsPGroup 2 V := G92.isPGroup_two_of_elem hV
     have hdvd : (V ⊓ Subgroup.centralizer {x ^ j}).relIndex V ∣ Nat.card V := by
       have := Subgroup.relIndex_mul_card (H := V ⊓ Subgroup.centralizer {x ^ j}) (K := V)
       rw [inf_eq_left.mpr inf_le_left] at this

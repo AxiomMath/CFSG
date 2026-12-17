@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.ComponentClassification.UnbalancedCatalogQuadraticDescent
 public import CFSG.LocalAnalysis.ComponentClassification.CatalogueBOrthogonalSemilinearDataFaithful
 public import CFSG.LocalAnalysis.ComponentInitial.UnitaryHigherEvenOrthogonalRealization
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
 
 public noncomputable section
 
@@ -14,20 +15,6 @@ open CFSG.LocalAnalysis.ComponentInitial.UnitaryHigher (unitMultiplierPairs
   mem_unitMultiplierPairs_iff)
 
 variable {K : Type} [Field K] {d : ℕ}
-
-theorem map_mem_commutator {G H : Type*} [Group G] [Group H] (f : G →* H) {g : G}
-    (hg : g ∈ commutator G) : f g ∈ commutator H := by
-  have h : (commutator G).map f ≤ commutator H := by
-    rw [commutator_def, commutator_def, Subgroup.map_commutator]
-    exact Subgroup.commutator_mono le_top le_top
-  exact h ⟨g, hg, rfl⟩
-
-theorem mem_commutator_subtype_iff {G : Type*} [Group G] {H : Subgroup G} {g : H} :
-    g ∈ commutator H ↔ (g : G) ∈ ⁅H, H⁆ := by
-  have h : H.subtype g ∈ (commutator H).map H.subtype ↔ g ∈ commutator H :=
-    Subgroup.mem_map_iff_mem H.subtype_injective
-  rw [Subgroup.map_subtype_commutator] at h
-  exact h.symm
 
 @[expose] def pairSemilinearMap (g : coordinateSemilinearGroup d K) :
     (Fin d → K) →ₛₗ[(g.right : K →+* K)] (Fin d → K) where
@@ -153,8 +140,8 @@ theorem extHom_unique
 theorem extHom_mem_matrixDerived {g : TauCeti.QuadraticMap.orthogonalGroup (pairDescentForm hS)}
     (hg : (g : pairFix S ≃ₗ[descentField S.val.right] pairFix S) ∈ pairDescentDerived hS) :
     extHom e g ∈ matrixDerived Q := by
-  have h1 := map_mem_commutator (extIsometry e) (mem_commutator_subtype_iff.mpr hg)
-  rw [mem_commutator_subtype_iff] at h1
+  have h1 := map_mem_commutator (extIsometry e) (d4_mem_commutator_subtype_iff.mpr hg)
+  rw [d4_mem_commutator_subtype_iff] at h1
   exact h1
 
 theorem inclusion_extIsometry_commute

@@ -3,6 +3,13 @@ module
 public import CFSG.GH74.GLS.Stage1.Thm3.Sec7.IV2a
 public import CFSG.GH74.GLS.Stage1.Thm3.Sec7.GrpA
 public import CFSG.GH74.GLS.Stage1.Thm3.Sec7.Basic
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.GroupTheory.Index
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.GroupTheory.Index_3
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -62,11 +69,11 @@ theorem one_side [Finite G] {T P Q P' Q' U : Subgroup G} {z : G} (hT : T = Q' �
     · exact zpowers_le.2 ⟨hzQ, hzP⟩
   have hT' : T = Q ⊔ Q' := by rw [hT, sup_comm]
   have hcT : Nat.card ↥T = 128 := by
-    have h1 := A.card_sup_mul_card_inf (le_normalizer_of_normal hQn hQ'T)
+    have h1 := Sec4.M.card_sup_mul_card_inf (le_normalizer_of_normal hQn hQ'T)
     rw [← hT', hQQ', hcz, hcQ, hcQ'] at h1
     omega
   have hcM : Nat.card ↥(Q ⊔ P) = 64 := by
-    have h1 := A.card_sup_mul_card_inf (le_normalizer_of_normal hQn hPT)
+    have h1 := Sec4.M.card_sup_mul_card_inf (le_normalizer_of_normal hQn hPT)
     rw [hPQ, hcz, hcQ, hcP] at h1
     omega
   have hMT : P ⊔ Q ≤ T := sup_le hPT hQT
@@ -77,26 +84,26 @@ theorem one_side [Finite G] {T P Q P' Q' U : Subgroup G} {z : G} (hT : T = Q' �
     omega
   obtain ⟨a, ha, b, hb, ha1, hb1, hab⟩ := exists_two_ne_one (by omega : 3 ≤ Nat.card ↥U)
   obtain ⟨u, huU, hu1, huM⟩ : ∃ u ∈ U, u ≠ 1 ∧ u ∈ P ⊔ Q := by
-    rcases A.relIndex_two_pigeon hrel (hUT ha) (hUT hb) with h | h | h
+    rcases relIndex_two_pigeon hrel (hUT ha) (hUT hb) with h | h | h
     · exact ⟨a, ha, ha1, h⟩
     · exact ⟨b, hb, hb1, h⟩
     · refine ⟨a⁻¹ * b, U.mul_mem (U.inv_mem ha) hb, ?_, h⟩
       intro h1
       exact hab (inv_mul_eq_one.1 h1)
-  obtain ⟨p, hp, q, hq, huq⟩ := A.mem_sup_of_le_normalizer (le_normalizer_of_normal hQn hPT) huM
+  obtain ⟨p, hp, q, hq, huq⟩ := mem_sup_of_normalizer (le_normalizer_of_normal hQn hPT) huM
   have hpQ : p ∉ Q := by
     intro hpQ
     have huQ : u ∈ Q := by rw [huq]; exact Q.mul_mem hpQ hq
     rcases hQuniq u huQ (hU2 u huU) with h | h
     · exact hu1 h
-    · have : u ∈ (P ⊔ P') ⊓ U := ⟨h ▸ mem_sup_left hzP, huU⟩
+    · have : u ∈ (P ⊔ P') ⊓ U := ⟨h ▸ Subgroup.mem_sup_left hzP, huU⟩
       rw [hPU, Subgroup.mem_bot] at this
       exact hu1 this
   refine ⟨u, huU, hu1, p⁻¹, P.inv_mem hp, q, hq, by rw [inv_inv]; exact huq, ?_, ?_⟩
   · intro h
     exact hpQ (by simpa using Q.inv_mem h)
   · intro hqP'
-    have : u ∈ (P ⊔ P') ⊓ U := ⟨by rw [huq]; exact mul_mem (mem_sup_left hp) (mem_sup_right hqP'), huU⟩
+    have : u ∈ (P ⊔ P') ⊓ U := ⟨by rw [huq]; exact mul_mem (Subgroup.mem_sup_left hp) (Subgroup.mem_sup_right hqP'), huU⟩
     rw [hPU, Subgroup.mem_bot] at this
     exact hu1 this
 
@@ -220,7 +227,7 @@ theorem iv2_core [Finite G] {T P₁ P₂ Q₁ Q₂ U : Subgroup G} {z : G} (hT�
       exact ⟨hTP₁ hz₁P, Subgroup.mem_centralizer_iff.2 fun h hh => (hz₁c h hh).symm⟩
     have h3 : z₁ ∈ zpowers z := hz ▸ ⟨h1, h12 hz₁P⟩
     obtain ⟨k, hk⟩ := mem_zpowers_iff.1 h3
-    rcases B.zpow_of_sq_eq_one hz2 k with h | h
+    rcases ComponentClassification.HarrisLit.Hin.zpow_eq_one_or_eq hz2 k with h | h
     · exact absurd (hk.symm.trans h) hz₁1
     · exact hk.symm.trans h
   have hz₂z : z₂ = z := by
@@ -229,7 +236,7 @@ theorem iv2_core [Finite G] {T P₁ P₂ Q₁ Q₂ U : Subgroup G} {z : G} (hT�
       exact ⟨hTP₂ hz₂P, Subgroup.mem_centralizer_iff.2 fun h hh => (hz₂c h hh).symm⟩
     have h3 : z₂ ∈ zpowers z := hz ▸ ⟨h21 hz₂P, h1⟩
     obtain ⟨k, hk⟩ := mem_zpowers_iff.1 h3
-    rcases B.zpow_of_sq_eq_one hz2 k with h | h
+    rcases ComponentClassification.HarrisLit.Hin.zpow_eq_one_or_eq hz2 k with h | h
     · exact absurd (hk.symm.trans h) hz₂1
     · exact hk.symm.trans h
   have hsq₁ : ∀ g ∈ P₁, g ≠ 1 → g ≠ z → g * g = z := by rw [← hz₁z]; exact hz₁sq
@@ -240,7 +247,7 @@ theorem iv2_core [Finite G] {T P₁ P₂ Q₁ Q₂ U : Subgroup G} {z : G} (hT�
     intro t ht
     have ht' : t ∈ Q₂ ⊔ Q₁ := hT₂ ▸ ht
     obtain ⟨q₂, hq₂, q₁, hq₁, rfl⟩ :=
-      A.mem_sup_of_le_normalizer (le_normalizer_of_normal hn₁ hTQ₂) ht'
+      mem_sup_of_normalizer (le_normalizer_of_normal hn₁ hTQ₂) ht'
     calc z * (q₂ * q₁) = (z * q₂) * q₁ := by group
       _ = (q₂ * z) * q₁ := by rw [hzc₂ q₂ hq₂]
       _ = q₂ * (z * q₁) := by group
@@ -268,19 +275,19 @@ theorem iv2_core [Finite G] {T P₁ P₂ Q₁ Q₂ U : Subgroup G} {z : G} (hT�
     hsq₁ x₁ hx₁ (fun h => hx₁Q (h ▸ Q₁.one_mem)) (fun h => hx₁Q (h ▸ hzQ₁))
   have hx₂sq : x₂ * x₂ = z :=
     hsq₂ x₂ hx₂ (fun h => hx₂Q (h ▸ Q₂.one_mem)) (fun h => hx₂Q (h ▸ hzQ₂))
-  have hcomm : u₁ * u₂ = u₂ * u₁ := B.comm_of_forall_sq hU2 hu₁U hu₂U
+  have hcomm : u₁ * u₂ = u₂ * u₁ := comm_of_sq hU2 hu₁U hu₂U
   have hPQ₁ : ∀ g ∈ P₁, g ∈ Q₁ → g = 1 ∨ g = z := by
     intro g hg hgQ
     have hg' : g ∈ zpowers z := hz ▸ ⟨hgQ, h12 hg⟩
     obtain ⟨k, hk⟩ := mem_zpowers_iff.1 hg'
-    rcases B.zpow_of_sq_eq_one hz2 k with h | h
+    rcases ComponentClassification.HarrisLit.Hin.zpow_eq_one_or_eq hz2 k with h | h
     · exact Or.inl (hk.symm.trans h)
     · exact Or.inr (hk.symm.trans h)
   have hPQ₂ : ∀ g ∈ P₂, g ∈ Q₂ → g = 1 ∨ g = z := by
     intro g hg hgQ
     have hg' : g ∈ zpowers z := hz ▸ ⟨h21 hg, hgQ⟩
     obtain ⟨k, hk⟩ := mem_zpowers_iff.1 hg'
-    rcases B.zpow_of_sq_eq_one hz2 k with h | h
+    rcases ComponentClassification.HarrisLit.Hin.zpow_eq_one_or_eq hz2 k with h | h
     · exact Or.inl (hk.symm.trans h)
     · exact Or.inr (hk.symm.trans h)
   have hPP : ∀ a ∈ P₁, ∀ b ∈ P₂, a * b = b * a := fun a ha b hb => hcen₁ b (h21 hb) a ha
@@ -337,13 +344,13 @@ theorem iv2_core [Finite G] {T P₁ P₂ Q₁ Q₂ U : Subgroup G} {z : G} (hT�
     rw [e1, e2, hxx, hcomm]
   have hQ₁gen : ∀ a ∈ Q₁, a ∈ P₂ ∨ ∃ p ∈ P₂, a = y₁ * p := by
     intro a ha
-    rcases A.relIndex_two_pigeon hrel₂ hy₁ ha with h | h | h
+    rcases relIndex_two_pigeon hrel₂ hy₁ ha with h | h | h
     · exact absurd h hy₁P
     · exact Or.inl h
     · exact Or.inr ⟨y₁⁻¹ * a, h, by group⟩
   have hQ₂gen : ∀ b ∈ Q₂, b ∈ P₁ ∨ ∃ q ∈ P₁, b = y₂ * q := by
     intro b hb
-    rcases A.relIndex_two_pigeon hrel₁ hy₂ hb with h | h | h
+    rcases relIndex_two_pigeon hrel₁ hy₂ hb with h | h | h
     · exact absurd h hy₂P
     · exact Or.inl h
     · exact Or.inr ⟨y₂⁻¹ * b, h, by group⟩

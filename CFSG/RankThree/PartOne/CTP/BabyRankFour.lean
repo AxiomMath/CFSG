@@ -2,39 +2,26 @@ module
 
 public import CFSG.RankThree.PartOne.Census3.OpenCases
 public import CFSG.RankThree.PartTwo.Census.Spin.Exclude
-public import CFSG.LocalAnalysis.SectionRank.Sporadic.Co2
 public import CFSG.Monster.Existence.Co2Bridge
 public import CFSG.Monster.Existence.DLevelRank
 public import CFSG.Monster.B.Cbar.LocalStructure
 public import CFSG.Monster.B.Cbar.FourGroupBar
-public import CFSG.RankThree.PartOne.TCB.BabyRoute
 public import Certificates.Certificate3014
-public import Certificates.Certificate3017
 public import Certificates.Certificate3019
-public import Certificates.Certificate3025
 public import Certificates.Certificate3026
 public import Certificates.Certificate3027
 public import Certificates.Certificate3028
-public import Certificates.Certificate3045
 public import Certificates.Certificate3048
 public import Certificates.Certificate3049
 public import Certificates.Certificate3050
 public import Certificates.Certificate3051
-public import Certificates.Certificate3101
-public import Certificates.Certificate3102
 public import Certificates.Certificate3103
-public import Certificates.Certificate3106
-public import Certificates.Certificate3107
-public import Certificates.Certificate3108
 public import Certificates.Certificate3109
-public import Certificates.Certificate3138
 public import Certificates.Certificate6001
 public import Certificates.Certificate6002
 public import Certificates.Certificate6003
 public import Certificates.Certificate6004
-public import Certificates.Certificate6005
 public import Certificates.Certificate6007
-public import Certificates.Certificate8012
 public import Certificates.Certificate8954
 public import Certificates.Certificate9201
 public import Certificates.Certificate10093
@@ -44,11 +31,14 @@ public import Certificates.Certificate10100
 public import Certificates.Certificate10101
 public import Certificates.Certificate10102
 public import Certificates.Certificate10103
-public import Certificates.Certificate10104
 public import Certificates.Certificate16026
 public import CFSG.Monster.B.TwoA.Unitary.Semilinear
 public import CFSG.LocalAnalysis.RankThreeEvenClassification.ComponentCore
 public import CFSG.YGroups.DCE.B433Check
+import Certificates.Kernel.LocalQT.SR.Co2
+public import Certificates.Data.CFSGNative.SectionRank.Co2
+public meta import Certificates.Data.CFSGNative.SectionRank.Co2
+public import CFSG.Sporadic.Bridge.BBound
 
 public section
 
@@ -161,7 +151,7 @@ end Co2
 
 theorem hasWitness_Cbar :
     HasWitness Cbar 3 4 := by
-  obtain ⟨E, hEab, hEcard⟩ := CFSG.SectionRank.Co2_elementary_three_rank_four
+  obtain ⟨E, hEab, hEcard⟩ := CertificateChecks.KernelLocalQT.co2_elem
   have hEJ : Nat.card (Ebar.subgroupOf Jbar) = 2 ^ 23 :=
     (Nat.card_congr (Subgroup.subgroupOfEquivOfLe Ebar_le_Jbar).toEquiv).trans
       Ebar_extraspecial.2
@@ -197,7 +187,7 @@ theorem hasWitness_Cbar :
 theorem rankFourBabyMonster :
     Census3.RankFourBabyMonster :=
   Census3.excludedIndex_of_equiv (i := .sporadic .B) (T := Cbar)
-    (fun _ => ⟨(TCB.nonempty_mulEquiv_B.some.symm).trans Existence.phiB.symm⟩)
+    (fun _ => ⟨(CFSG.Sporadic.Bridge.B.nonempty_mulEquiv.some.symm).trans Existence.phiB.symm⟩)
     (p := 3) Nat.prime_three (by norm_num)
     (fun [Finite Cbar] => by
       have := le_localRank_of_hasWitness (Q := Cbar) Nat.prime_three hasWitness_Cbar

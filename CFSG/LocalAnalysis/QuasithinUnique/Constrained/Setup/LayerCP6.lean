@@ -1,6 +1,9 @@
 module
 
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.LayerCP5
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Center_3
 
 public section
 
@@ -24,7 +27,7 @@ theorem CPSetting.uSub_le_M (hS : CPSetting p T M L) (i₀ : ι) {Y : Subgroup (
     intro c hc hcc
     refine mem_uSub.2 ⟨hc, ?_⟩
     have : (MulAut.conj (⟨c, hc⟩ : ↥(L i₀)) : MulAut ↥(L i₀)) = 1 := by
-      rw [conj_eq_one_iff, Subgroup.mem_center_iff]
+      rw [HardMathSupport.Dickson.ElementCaseBp.conj_eq_one_iff_mem_center, Subgroup.mem_center_iff]
       intro g
       exact Subtype.ext ((Subgroup.mem_centralizer_iff.1 hcc) g g.2)
     rw [this]
@@ -130,7 +133,7 @@ theorem CPSetting.uSub_le_M (hS : CPSetting p T M L) (i₀ : ι) {Y : Subgroup (
       rw [Subgroup.mem_centralizer_iff]
       intro u hu
       exact (Subgroup.mem_centralizer_iff.1 (hCcent hc)) u (hUL hu)
-    obtain ⟨u, hu, c, hc, rfl⟩ := exists_mul_of_mem_sup hCn hbU
+    obtain ⟨u, hu, c, hc, rfl⟩ := exists_mul_of_sup hCn hbU
     have hcL : c ∈ L i₀ := by
       have := (L i₀).mul_mem ((L i₀).inv_mem (hUL hu)) hb.2
       simpa using this
@@ -148,7 +151,7 @@ theorem CPSetting.uSub_le_M (hS : CPSetting p T M L) (i₀ : ι) {Y : Subgroup (
       have hk' : k ∈ B ⊔ T := by
         rw [htop]
         trivial
-      obtain ⟨b, hb, t, ht, rfl⟩ := exists_mul_of_mem_sup hBT hk'
+      obtain ⟨b, hb, t, ht, rfl⟩ := exists_mul_of_sup hBT hk'
       have htK : t ∈ T ⊓ (⨆ i, L i : Subgroup H) := by
         refine ⟨ht, ?_⟩
         have := (⨆ i, L i : Subgroup H).mul_mem ((⨆ i, L i : Subgroup H).inv_mem (hBK hb)) hk
@@ -168,7 +171,7 @@ theorem CPSetting.le_actImg_maxL (hS : CPSetting p T M L) (i₀ : ι)
   have hSn : actImg (L i₀) (normT T (L i₀)) ≤
       Subgroup.normalizer (innGroup (L i₀) : Set (MulAut ↥(L i₀))) :=
     (actImg_mono inf_le_right).trans (actImg_normL_le_normalizer _)
-  obtain ⟨d, hd, s, hs, rfl⟩ := exists_mul_of_mem_sup hSn hyA
+  obtain ⟨d, hd, s, hs, rfl⟩ := exists_mul_of_sup hSn hyA
   have hdY : d ∈ Y := by
     have e : d = (d * s) * s⁻¹ := by group
     rw [e]

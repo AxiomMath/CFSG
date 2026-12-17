@@ -5,6 +5,7 @@ public import CFSG.LocalAnalysis.ComponentInitial.UnitaryHigherSylow
 public import CFSG.LocalAnalysis.QuasithinUnique.Setting
 public import CFSG.LinearAlgebra.FinTwoMatrixCharTwo
 public import CFSG.Quasithin.MS93.S46TypeLin
+import CFSG.Mathlib.Algebra.CharP.Invertible
 
 public section
 
@@ -45,7 +46,7 @@ theorem sq_mem_radQ_of_pow_two_pow_eq_one {g : hypSU h 2 0} (hg : g ∈ parP h) 
   have hchi : chi h g = 1 := by
     have h := chi_pow h hg (2 ^ k)
     rw [hk, chi_one] at h
-    exact CFSG.Quasithin.MS93.S46.eq_one_of_pow_two_pow_eq_one h.symm
+    exact eq_one_of_pow_two_pow h.symm
   have hrho : (rho h g) ^ 2 = 1 := by
     have h := rho_pow h hg (2 ^ k)
     rw [hk, rho_one] at h
@@ -76,7 +77,7 @@ theorem exists_sq_mem_of_lieModel {X : Type} [Group X] [Finite X] {f : ℕ}
   have hψ : Function.Injective ψ := e.injective
   have hψrange : ψ.range = ⊤ := MonoidHom.range_eq_top.mpr e.surjective
   have hT : IsSylowTwoOf (T : Subgroup X) ⊤ :=
-    CFSG.QuasithinUnique.isSylowTwoOf_top_of_sylow T
+    L32A.C.SkPf.isSylowTwoOf_sylow T
   obtain ⟨ψ', hψ', hψ'range, hU⟩ :=
     exists_conj_eq_sylow h hT hψ (by rw [hψrange]; infer_instance)
   rw [hψrange, inf_top_eq] at hU

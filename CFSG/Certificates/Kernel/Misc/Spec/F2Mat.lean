@@ -8,6 +8,7 @@ public import Mathlib.Algebra.Order.Ring.Nat
 public import Mathlib.Order.SuccPred.Nat
 public import Mathlib.Data.ZMod.Defs
 import Mathlib.Tactic.Ring.RingNF
+import CFSG.Mathlib.Data.Nat.Init
 
 public section
 
@@ -17,15 +18,6 @@ open CFSG.KC.Misc.G24 (mulF2 oneF2)
 
 @[expose] def pkMat (n x : ℕ) : Matrix (Fin n) (Fin n) (ZMod 2) :=
   Matrix.of fun i j => if x.testBit (n * i.val + j.val) then 1 else 0
-
-theorem pos_unique {n i j i' j' : ℕ} (hj : j < n) (hj' : j' < n)
-    (h : n * i + j = n * i' + j') : i = i' ∧ j = j' := by
-  have hn : 0 < n := by omega
-  have h1 := congrArg (· / n) h
-  have h2 := congrArg (· % n) h
-  simp only [Nat.mul_add_div hn, Nat.mul_add_mod, Nat.div_eq_of_lt hj, Nat.div_eq_of_lt hj',
-    Nat.mod_eq_of_lt hj, Nat.mod_eq_of_lt hj'] at h1 h2
-  omega
 
 @[expose] def repu (s m : ℕ) : ℕ := ∑ t ∈ Finset.range m, 2 ^ (s * t)
 
@@ -298,9 +290,35 @@ theorem lenLLK_eq (L : List (List ℕ)) : CFSG.KC.Misc.G24.shape4.lenLLK L = L.l
     show Nat.succ (CFSG.KC.Misc.G24.shape4.lenLLK xs) = xs.length + 1
     rw [ih]
 
-theorem getD_mem_of_lt {r : List ℕ} {j : ℕ} (hj : j < r.length) : r.getD j 0 ∈ r := by
-  simp [List.getD_eq_getElem?_getD, List.getElem?_eq_getElem hj]
-
 end CFSG.KC.Misc.Spec
 
 end
+
+namespace CFSG.KC.GL62
+open CFSG.KC.Ord
+open CFSG.KC.LQT.P
+
+public theorem allL_gl (l : List ℕ) (f : ℕ → Bool) : allL l f = l.all f := by
+  induction l with
+  | nil => rfl
+  | cons x t ih =>
+    change andB (f x) (allL t f) = _
+    rw [KS.PK.andB_eq, ih, List.all_cons]
+
+end CFSG.KC.GL62
+
+namespace CFSG.KC.GL62
+open CFSG.KC.Ord
+open CFSG.KC.LQT.P
+open CFSG.KC.Misc
+
+public theorem memN_gl (x : ℕ) (l : List ℕ) : memN x l = true ↔ x ∈ l := by
+  unfold memN
+  rw [KS.PK.letB_eq]
+  induction l with
+  | nil => exact iff_of_false Bool.false_ne_true (by simp)
+  | cons z t ih =>
+    change orB (Nat.beq x z) _ = true ↔ _
+    rw [KS.PK.orB_eq, Bool.or_eq_true, beq_gl, ih, List.mem_cons]
+
+end CFSG.KC.GL62

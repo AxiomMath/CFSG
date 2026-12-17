@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec8T84C6Inv
 import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec8T84A3Ker
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -105,7 +106,7 @@ theorem HCtx.card_le_eight_of_le_C (hInv : Sec8T84FactInv) (S : HCtx E B u A H)
     exact Commute.zpow_right (show Commute a u from S.A_comm a ha) i
   have hdecomp : ∀ r ∈ R, r ∈ A ∨ ∃ a ∈ A, r = a * u := by
     intro r hr
-    obtain ⟨a, ha, v, hv, hav⟩ := A3.exists_mul_of_comm hAcomm (hRC hr)
+    obtain ⟨a, ha, v, hv, hav⟩ := exists_mul_of_mem_sup_of_comm hAcomm (hRC hr)
     rcases mem_zpowers_u_eq S hv with hv1 | hvu
     · left
       rw [hv1, mul_one] at hav

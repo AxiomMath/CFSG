@@ -1,6 +1,8 @@
 module
 
 public import CFSG.Quasithin.Background.A4Defs
+import CFSG.Mathlib.Algebra.Group.Int.Units
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement_3
 
 public section
 
@@ -12,25 +14,11 @@ section OTwo
 
 variable {Γ : Type*} [Group Γ]
 
-theorem oTwoUpper_subgroupOf [Finite Γ] {P L : Subgroup Γ} (hPL : P ≤ L) :
-    (oTwoUpper P).subgroupOf L = oTwoUpper (P.subgroupOf L) := by
-  have h := oTwoUpper_map L.subtype (P.subgroupOf L)
-  rw [Subgroup.map_subgroupOf_eq_of_le hPL] at h
-  rw [h]
-  exact Subgroup.comap_map_eq_self_of_injective L.subtype_injective _
-
 theorem autOn_oTwoUpper [Finite Γ] {H V : Subgroup Γ}
     (hH : H ≤ Subgroup.normalizer (V : Set Γ)) :
     autOn (oTwoUpper H) V = oTwoUpper (autOn H V) := by
   unfold autOn
-  rw [oTwoUpper_subgroupOf hH, oTwoUpper_map]
-
-theorem eq_one_of_pow_two_pow_of_pow_three {x : Γ} {k : ℕ} (h2 : x ^ 2 ^ k = 1)
-    (h3 : x ^ 3 = 1) : x = 1 := by
-  have h1 : orderOf x ∣ Nat.gcd (2 ^ k) 3 :=
-    Nat.dvd_gcd (orderOf_dvd_of_pow_eq_one h2) (orderOf_dvd_of_pow_eq_one h3)
-  rw [(Nat.Coprime.pow_left k (by norm_num : Nat.Coprime 2 3))] at h1
-  exact orderOf_eq_one_iff.mp (Nat.dvd_one.mp h1)
+  rw [A7.oTwoUpper_subgroupOf hH, oTwoUpper_map]
 
 theorem exists_odd_lift [Finite Γ] {H : Type*} [Group H] {L X : Subgroup Γ} (f : ↥L →* H)
     {m : ↥L} (hmX : (m : Γ) ∈ X) (hodd : Odd (orderOf (f m))) :

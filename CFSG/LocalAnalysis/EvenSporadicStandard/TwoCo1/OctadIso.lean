@@ -6,6 +6,7 @@ public import CFSG.LocalAnalysis.EvenSporadicStandard.TwoCo1.UniqueCo1
 public import CFSG.LocalAnalysis.EvenSporadicStandard.TwoCo1.Perf
 public import CFSG.Monster.Existence.Compat.Co1Iso
 public import CFSG.Sporadic.Schreier.J4SSylowBase
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
 
 public section
 
@@ -26,7 +27,7 @@ theorem factorization_card_double_cover {G : Type} [Group G]
     (Nat.card_congr e.toEquiv).trans CFSG.Sporadic.Co1.card_Co1
   rw [Subgroup.card_eq_card_quotient_mul_card_subgroup (center L), h1, h2,
     show 4157776806543360000 * 2 = 2 ^ 22 * 1982582476875 by norm_num,
-    Nat.factorization_mul (by norm_num) (by norm_num), Finsupp.add_apply,
+    Nat.factorization_mul (by norm_num) (by norm_num), add_apply,
     Nat.Prime.factorization_pow Nat.prime_two, Finsupp.single_eq_same,
     Nat.factorization_eq_zero_of_not_dvd (by norm_num), add_zero]
 
@@ -71,7 +72,7 @@ theorem exists_embedding_latticeO
       have : w = 1 := e.injective (h1.trans (map_one e).symm)
       rw [← hwz, this]; rfl)
     rw [center_monsterCo0] at hcen
-    rcases eq_one_or_eq_of_mem_zpowers hnegsq hcen with h1 | h1
+    rcases eq_one_or_eq_of_mem_zpowers_of_sq_eq_one hnegsq hcen with h1 | h1
     · exact absurd h1 hne
     · exact h1
   let e' : L ≃* latticeO := e.trans co0Equiv.symm

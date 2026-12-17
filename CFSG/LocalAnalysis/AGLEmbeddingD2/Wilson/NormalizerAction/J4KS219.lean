@@ -6,6 +6,11 @@ public import CFSG.LocalAnalysis.AGLEmbeddingD2.Wilson.Census219.Transport
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.Wilson.Census219.SylowExp
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.Wilson.Coordinator.KS219.Tools
 public import CFSG.RankThree.PartTwo.Sec21.Item21Res7ProofCensus
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import Certificates.Kernel.J4Q.Mat
+import CFSG.Shared.Mathlib.SetTheory.Cardinal.Finite
 
 public section
 
@@ -32,25 +37,20 @@ theorem layer_centralizer_transport {X Y : Type*} [Group X] [Group Y] (φ : X �
       Nonempty (↥(centralizer ({x} : Set X)) ≃* ↥(centralizer ({φ x} : Set Y))) := by
   have hmap := Proving.map_inSubgroup_layer_centralizer φ x
   rw [hK] at hmap
-  have hCmap := Proving.centralizer_map_mulEquiv_wilson φ x
+  have hCmap := map_centralizer_singleton_eq φ x
   refine ⟨?_, ⟨(φ.subgroupMap _).trans (MulEquiv.subgroupCongr hCmap)⟩⟩
   exact Subgroup.map_injective φ.injective (hmap.trans hCmap.symm)
-
-theorem card_center_of_mulEquiv {A B : Type*} [Group A] [Group B] (f : A ≃* B) :
-    Nat.card ↥(center A) = Nat.card ↥(center B) := by
-  rw [← Coordinator.KS219.map_center_mulEquiv f]
-  exact (Subgroup.card_map_of_injective f.injective).symm
 
 theorem qs_centralizer_transport {X Y : Type*} [Group X] [Group Y] (φ : X ≃* Y) (x : X)
     (h : CFSG.IsQuasisimple ↥(centralizer ({x} : Set X))) :
     CFSG.IsQuasisimple ↥(centralizer ({φ x} : Set Y)) := by
   have e : ↥(centralizer ({x} : Set X)) ≃* ↥(centralizer ({φ x} : Set Y)) :=
-    (φ.subgroupMap _).trans (MulEquiv.subgroupCongr (Proving.centralizer_map_mulEquiv_wilson φ x))
+    (φ.subgroupMap _).trans (MulEquiv.subgroupCongr (map_centralizer_singleton_eq φ x))
   exact CFSG.LocalCores.isQuasisimple_of_mulEquiv e h
 
 noncomputable def centralizerEquiv {X Y : Type*} [Group X] [Group Y] (φ : X ≃* Y) (x : X) :
     ↥(centralizer ({x} : Set X)) ≃* ↥(centralizer ({φ x} : Set Y)) :=
-  (φ.subgroupMap _).trans (MulEquiv.subgroupCongr (Proving.centralizer_map_mulEquiv_wilson φ x))
+  (φ.subgroupMap _).trans (MulEquiv.subgroupCongr (map_centralizer_singleton_eq φ x))
 
 theorem ks219J4_of_data {X A : Type*} [Group X] [Group A] (x : X) (E : Subgroup X) (hxE : x ∈ E)
     (F : ↥E ≃* A) (hc6 : Nat.card ↥(center A) = 6)
@@ -58,9 +58,9 @@ theorem ks219J4_of_data {X A : Type*} [Group X] [Group A] (x : X) (E : Subgroup 
     x ∈ E ∧ Nat.card ↥(center ↥E) = 6 ∧
       Nonempty (↥E ⧸ center ↥E ≃* ↥CFSG.Blueprint.NativeSporadic.M22) := by
   refine ⟨hxE, ?_, ?_⟩
-  · rw [card_center_of_mulEquiv F]; exact hc6
+  · rw [card_center_congr F]; exact hc6
   · obtain ⟨m⟩ := hM
-    exact ⟨(QuotientGroup.congr _ _ F (Coordinator.KS219.map_center_mulEquiv F)).trans m⟩
+    exact ⟨(QuotientGroup.congr _ _ F (center_map_mulEquiv F)).trans m⟩
 
 section Final
 
@@ -69,7 +69,7 @@ theorem tE_pow_three {k : ℕ} (hk : k < 27) : tE (70 + k) ^ 3 = 1 := by
   · subst h0
     rw [show 70 + 0 = 70 from rfl, e0_eq_one]
     exact one_pow 3
-  · exact pow_three_of_conj (G := J) (g_conj hk h0) (cE_pow_three matFacts)
+  · exact pow_three_of_conj (G := J) (g_conj hk h0) (cE_pow_three CertificateChecks.KernelJ4Q.matFacts)
 
 theorem Q3J_pow_three {q : J} (hq : q ∈ Q3J) : q ^ 3 = 1 := by
   obtain ⟨m, rfl⟩ := hq

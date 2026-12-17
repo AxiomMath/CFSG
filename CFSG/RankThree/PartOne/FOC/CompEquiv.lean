@@ -5,6 +5,7 @@ public import CFSG.RankThree.PartOne.FOC.Equiv
 import CFSG.RankThree.PartOne.S11c.Sec66TFamily
 import CFSG.RankThree.PartOne.S11c.Sec66TorusPSL
 import CFSG.RankThree.PartOne.S11d.LieGoodConclusion
+import CFSG.Mathlib.GroupTheory.GroupAction.Basic
 
 public section
 
@@ -40,7 +41,7 @@ theorem InnerComp.of_mulEquiv (e : T ≃* T') {p : ℕ} (hp : p.Prime) (h : Inne
     exact isComponentOf_map_mulEquiv e hE
   have hmem := h hLR' (e b) (e y) (by rw [← map_pow, hbp, map_one])
     (by rw [← map_pow, hyp, map_one]) (by rw [← map_mul, ← map_mul, hby]) _ hE'
-  obtain ⟨a, ha, c, hc, hac⟩ := PlaneInner.exists_mul_of_mem_sup_centralizer hmem
+  obtain ⟨a, ha, c, hc, hac⟩ := exists_mul_of_mem_sup_centralizer' hmem
   have ha' : e.symm a ∈ E := Subgroup.mem_map_equiv.mp ha
   have hc' : e.symm c ∈ Subgroup.centralizer (E : Set T) := by
     rw [Subgroup.mem_centralizer_iff]

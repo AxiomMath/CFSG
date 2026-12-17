@@ -78,7 +78,7 @@ theorem sp_two_data_of_innerDiagOnLabel {G : Type} [Group G]
     exact ⟨hBC, hr, by rw [hn]; norm_num, hn⟩
   obtain ⟨hperf, lab, hLambda, hraw⟩ := largeEvenMarking_and_labelAll_simple
     (S := fun lab => S 3 lab)
-    (fun lab hLambda hs => nbrC_labelAll_guard (SympMinus.labelAll_one (hpred lab hLambda hs)))
+    (fun lab hLambda hs => tm_labelAll_guard (SympMinus.labelAll_one (hpred lab hLambda hs)))
     (fun _ _ _ _ _ _ hP => hP.1) hK
   obtain ⟨R, _, I, F, -, -, θ, ⟨-, hBsN, h3I⟩, a, F', _, _, _, e, ha, hF, -, hI⟩ :=
     largeEvenRawDatum_exists hraw

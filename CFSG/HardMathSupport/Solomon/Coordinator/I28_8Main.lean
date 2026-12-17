@@ -5,6 +5,12 @@ public import CFSG.HardMathSupport.Solomon.Coordinator.I28_8L34
 public import CFSG.HardMathSupport.Solomon.UniquenessMaximal.Sec7K28_8
 public import CFSG.HardMathSupport.Solomon.LocalBalance.Lemma512
 public import CFSG.Quasithin.Background.G116IIIFStar
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Shared.LocalAnalysis.ComponentClassification.LocalComponents
+import CFSG.Shared.LocalAnalysis.GLTheoremB.UniqDefs_2
+import CFSG.Shared.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -45,18 +51,6 @@ theorem barX_eq_map {X : Type} [Group X] (A : Subgroup X) :
   · rintro ⟨x, hxA, rfl⟩
     exact ⟨⟨x, trivial⟩, Subgroup.mem_subgroupOf.2 hxA, rfl⟩
 
-theorem eq_one_of_pow_three {Y : Type*} [Group Y] {P : Subgroup Y} (hP : IsPGroup 2 P) {c : Y}
-    (hc : c ∈ P) (h3 : c ^ 3 = 1) : c = 1 := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  obtain ⟨j, hj⟩ := IsPGroup.iff_orderOf.mp hP ⟨c, hc⟩
-  rw [Subgroup.orderOf_mk] at hj
-  have hd : orderOf c ∣ 3 := orderOf_dvd_of_pow_eq_one h3
-  rcases Nat.eq_zero_or_pos j with rfl | hjpos
-  · simpa using hj
-  · exfalso
-    have : 2 ∣ 3 := (dvd_pow_self 2 hjpos.ne').trans (hj ▸ hd)
-    omega
-
 theorem kbar_normal {Y : Type} [Group Y] [Finite Y] {E T B : Subgroup Y}
     (hE : CFSG.Open.IsComponentOf E ⊤) (hZ : ∀ z ∈ E, (∀ e ∈ E, z * e = e * z) → z = 1)
     (hT : IsPGroup 2 T) (hB3 : ∀ x ∈ B, x ^ 3 = 1) (hBc : ∀ x ∈ B, ∀ y ∈ B, x * y = y * x)
@@ -67,7 +61,7 @@ theorem kbar_normal {Y : Type} [Group Y] [Finite Y] {E T B : Subgroup Y}
       g ∈ Subgroup.normalizer (E : Set Y) := by
     intro g P hP hc
     set F : Subgroup Y := E.map (MulAut.conj g).toMonoidHom with hF
-    have hFcomp : CFSG.Open.IsComponentOf F ⊤ := CFSG.Quasithin.G11.open_isComponentOf_top_map_conj hE g
+    have hFcomp : CFSG.Open.IsComponentOf F ⊤ := LocalAnalysis.RankThreeUC.S15.isComponentOf_conj_aux hE g
     have hF' : CFSG.GorensteinWalter.IsComponentOf F ⊤ := (CFSG.Adapters.isComponentOf_top_iff F).1 hFcomp
     by_cases hFE : F = E
     · rw [Subgroup.mem_normalizer_iff]
@@ -97,7 +91,7 @@ theorem kbar_normal {Y : Type} [Group Y] [Finite Y] {E T B : Subgroup Y}
           simp only [MulAut.conj_apply] at this
           rw [← this, hB3 b hbB]; simp
         rw [h1, inv_pow, hB3 b hbB]; simp
-      have hc1 := eq_one_of_pow_three hP hc hc3
+      have hc1 := RankThree.S4Free.eq_one_of_pow_three hP hc hc3
       have hbb : g * b * g⁻¹ = b := by
         have := congrArg (· * b) hc1
         simpa using this
@@ -150,7 +144,7 @@ theorem exists_mul_mem_normalizer {X : Type} [Group X] [Finite X] {W T : Subgrou
     have := (Subgroup.mem_normalizer_iff.1 hn ⟨x, hxG⟩).1 hx
     exact this
   have hmN : (m : X) ∈ Subgroup.normalizer (T : Set X) :=
-    mem_normalizer_of_conj_mem' (hconj m hm) (fun x hx => by
+    mem_normalizer_of_both (hconj m hm) (fun x hx => by
       have := hconj m⁻¹ (Subgroup.inv_mem _ hm) x hx
       simpa using this)
   exact Subgroup.inv_mem _ hmN
@@ -178,7 +172,7 @@ theorem centralizer_map_le_map_normalizer {X D : Type} [Group X] [Finite X] [Gro
     obtain ⟨t, ht, n, hn, rfl⟩ := Subgroup.mem_sup_of_normal_right.1 hx
     exact ⟨t, ht, by rw [map_mul, hker1 n hn, mul_one]⟩
   have hgW : g ∈ Subgroup.normalizer (W : Set X) := by
-    refine mem_normalizer_of_conj_mem' (fun x hx => ?_) (fun x hx => ?_)
+    refine mem_normalizer_of_both (fun x hx => ?_) (fun x hx => ?_)
     · apply hpre
       have h1 := Subgroup.mem_centralizer_iff.1 hy (π x) (hπW x hx)
       have h2 : π g * π x * (π g)⁻¹ = π x := by
@@ -193,7 +187,7 @@ theorem centralizer_map_le_map_normalizer {X D : Type} [Group X] [Finite X] [Gro
       exact hπW x hx
   have hTW : T ≤ W := le_sup_left
   have hidx : ¬ 2 ∣ T.relIndex W := by
-    rw [hW, relIndex_sup_of_le_normalizer hTN]; exact hPN
+    rw [hW, relIndex_sup_eq_relIndex_inf_of_normalizes hTN]; exact hPN
   obtain ⟨u, hu, hug⟩ := exists_mul_mem_normalizer hT2 hTW hidx hgW
   obtain ⟨t, ht, n, hn, rfl⟩ := Subgroup.mem_sup_of_normal_right.1 hu
   refine ⟨n * g, ?_, ?_⟩
@@ -211,7 +205,7 @@ theorem mem_normalizer_sup_of_normal {X : Type*} [Group X] {T U : Subgroup X} [h
     have : g * (t * o) * g⁻¹ = (g * t * g⁻¹) * (g * o * g⁻¹) := by group
     rw [this]
     exact Subgroup.mul_mem_sup ((Subgroup.mem_normalizer_iff.1 hg t).1 ht) (hU.conj_mem o ho g)
-  exact mem_normalizer_of_conj_mem' (key hg) (fun x hx => by
+  exact mem_normalizer_of_both (key hg) (fun x hx => by
     simpa using key (inv_mem hg) x hx)
 
 theorem pCore_le_of_isMax {X : Type} [Group X] [Finite X] {B T U : Subgroup X} [U.Normal]
@@ -222,14 +216,9 @@ theorem pCore_le_of_isMax {X : Type} [Group X] [Finite X] {B T U : Subgroup X} [
       le_sup_left
   exact h1 ▸ le_sup_right
 
-theorem isLThreeFour_of_equiv {A B : Type*} [Group A] [Group B] (e : A ≃* B)
-    (h : IsLThreeFour A) : IsLThreeFour B := by
-  obtain ⟨F, hF, hfin, hc, ⟨φ⟩⟩ := h
-  exact ⟨F, hF, hfin, hc, ⟨e.symm.trans φ⟩⟩
-
 theorem center_trivial_of_isLThreeFour {A : Type} [Group A] (h : IsLThreeFour A) :
     ∀ z : A, (∀ e : A, z * e = e * z) → z = 1 := by
-  obtain ⟨k, _, hk, ⟨φ⟩⟩ := exists_equiv_projectiveSL' h
+  obtain ⟨k, _, hk, ⟨φ⟩⟩ := exists_equiv_projectiveSL h
   intro z hz
   have hc : φ z ∈ Subgroup.center (projectiveSL 3 k) := by
     rw [Subgroup.mem_center_iff]
@@ -239,16 +228,6 @@ theorem center_trivial_of_isLThreeFour {A : Type} [Group A] (h : IsLThreeFour A)
   rw [CFSG.LocalAnalysis.ComponentInitial.LinearThreeFourOuter.center_projectiveSL_three_eq_bot hk,
     Subgroup.mem_bot] at hc
   exact φ.injective (hc.trans (map_one φ).symm)
-
-theorem map_normalizer_le {X D : Type*} [Group X] [Group D] (π : X →* D) {T : Subgroup X} {g : X}
-    (hg : g ∈ Subgroup.normalizer (T : Set X)) :
-    π g ∈ Subgroup.normalizer ((T.map π : Subgroup D) : Set D) := by
-  have key : ∀ {g : X}, g ∈ Subgroup.normalizer (T : Set X) → ∀ y ∈ T.map π,
-      π g * y * (π g)⁻¹ ∈ T.map π := by
-    rintro g hg _ ⟨t, ht, rfl⟩
-    exact ⟨g * t * g⁻¹, (Subgroup.mem_normalizer_iff.1 hg t).1 ht, by simp⟩
-  exact mem_normalizer_of_conj_mem' (key hg) (fun y hy => by
-    simpa using key (inv_mem hg) y hy)
 
 theorem input28_8Offending_of (h : Th1FactorizationTwoSeven) (hL34 : L34Facts) :
     Input28_8Offending := by
@@ -285,7 +264,7 @@ theorem input28_8Offending_of (h : Th1FactorizationTwoSeven) (hL34 : L34Facts) :
     have := congrArg Subtype.val (hB.1.is_comm.comm ⟨a, ha⟩ ⟨b, hb⟩)
     exact congrArg _ this
   have hBT' : B' ≤ Subgroup.normalizer (T' : Set _) := by
-    rintro _ ⟨b, hb, rfl⟩; exact map_normalizer_le _ (hT.2.1 hb)
+    rintro _ ⟨b, hb, rfl⟩; exact map_mem_normalizer _ (hT.2.1 hb)
   obtain ⟨b, hb⟩ : ∃ b : ↥(B' ⊓ E), b ≠ 1 :=
     (Subgroup.ne_bot_iff_exists_ne_one).1 (by intro h; rw [h] at h9; simp at h9)
   have hEn : E.Normal :=

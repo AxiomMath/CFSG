@@ -289,14 +289,17 @@ theorem false_of_nat_four (hV2 : ∀ w : V, w ^ 2 = 1) {G L : Subgroup (MulAut V
         Matrix ι ι K) := rfl
   have hA'A : ∀ x, A' (A x) = x := by
     intro x
-    rw [hA, hA', Matrix.toLin'_apply, Matrix.toLin'_apply, Matrix.mulVec_mulVec, hinvm,
+    rw [hA, hA', Matrix.toLin'_apply', Matrix.toLin'_apply', Matrix.mulVecLin_apply,
+      Matrix.mulVecLin_apply, Matrix.mulVec_mulVec, hinvm,
       ← Units.val_mul, inv_mul_cancel, Units.val_one, Matrix.one_mulVec]
   have hAA' : ∀ x, A (A' x) = x := by
     intro x
-    rw [hA, hA', Matrix.toLin'_apply, Matrix.toLin'_apply, Matrix.mulVec_mulVec, hinvm,
+    rw [hA, hA', Matrix.toLin'_apply', Matrix.toLin'_apply', Matrix.mulVecLin_apply,
+      Matrix.mulVecLin_apply, Matrix.mulVec_mulVec, hinvm,
       ← Units.val_mul, mul_inv_cancel, Units.val_one, Matrix.one_mulVec]
   have hs : (φ (A u₀) * φ (A' u₀)) ^ 2 + φ (A u₀) * φ (A' u₀) + 1 = 0 := by
-    rw [hA, hA', Matrix.toLin'_apply, Matrix.toLin'_apply]
+    rw [hA, hA', Matrix.toLin'_apply', Matrix.toLin'_apply', Matrix.mulVecLin_apply,
+      Matrix.mulVecLin_apply]
     simpa only [pairTrace] using hγ
   obtain ⟨h5, h1⟩ := five_of_transvec A A' hA'A hAA' φ hφu hTφ hs
   set g : MulAut V := ((π γ : ↥L) : MulAut V) with hg
@@ -307,11 +310,11 @@ theorem false_of_nat_four (hV2 : ∀ w : V, w ^ 2 = 1) {G L : Subgroup (MulAut V
     rfl
   have hgA : ∀ y : V, Multiplicative.toAdd (e (g y)) = A (Multiplicative.toAdd (e y)) := by
     intro y
-    rw [hA, Matrix.toLin'_apply]
+    rw [hA, Matrix.toLin'_apply', Matrix.mulVecLin_apply]
     exact congrArg Multiplicative.toAdd (hint (γ : (FFModel.nat Γ).Gam) y)
   have hgA' : ∀ y : V, Multiplicative.toAdd (e (g⁻¹ y)) = A' (Multiplicative.toAdd (e y)) := by
     intro y
-    rw [hginv, hA', Matrix.toLin'_apply]
+    rw [hginv, hA', Matrix.toLin'_apply', Matrix.mulVecLin_apply]
     exact congrArg Multiplicative.toAdd (hint (γ⁻¹ : (FFModel.nat Γ).Gam) y)
   set P := v * (g * v * g⁻¹) with hP
   have hPe : ∀ y : V, Multiplicative.toAdd (e (P y)) =

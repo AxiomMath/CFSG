@@ -10,6 +10,7 @@ import all Init.Data.Nat.Fold
 import all Init.Data.Range.Basic
 import all Init.Data.Array.Basic
 import CFSG.Certificates.Kernel.Common.Harness
+import CFSG.Certificates.Kernel.Spor.RawOrbHead
 
 public section
 
@@ -54,10 +55,10 @@ theorem basis : (wfM 14 (gaussInv 5 14 (colMat 14 (j2BasisIdx.map U))) &&
 theorem img (l : Nat) (hl : l < 7) (i : Nat) (hi : i < 315) :
     ((j2StrongArrs ())[l]!)[i]! = pg 9 (mask 9) (PJ2.S l) i ∧ pg 9 (mask 9) (PJ2.S l) i < 315 := by
   have hI := (invEqK_sound (allN_spec PJ2.perm l hl)).2
-  rw [PJ2.arr_eq l hl, PairGen.unpack_get hi]
+  rw [PJ2.arr_eq l hl, SporSch.unpack_getT hi]
   refine ⟨rfl, ?_⟩
   have := PairGen.lt_of_isInvA hI hi
-  rwa [PairGen.unpack_get hi] at this
+  rwa [SporSch.unpack_getT hi] at this
 
 set_option maxHeartbeats 4000000 in
 theorem facts : j2FaithfulOK = true := by

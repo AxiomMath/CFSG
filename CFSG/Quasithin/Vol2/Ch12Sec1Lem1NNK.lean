@@ -3,6 +3,9 @@ module
 public import CFSG.Quasithin.Vol2.Ch12Sec1Lem1NNA
 public import CFSG.Quasithin.EmptyFaithful.R3cBlocks
 import CFSG.GroupTheory.Fitting.LayerTopBot
+import CFSG.Mathlib.Algebra.Group.Int.Units
+import CFSG.Mathlib.GroupTheory.Solvable
+import CFSG.Shared.GroupTheory.Fitting.LayerTopBot
 
 public section
 
@@ -16,19 +19,10 @@ section Layer
 
 variable {Y : Type} [Group Y] [Finite Y]
 
-omit [Finite Y] in
-theorem layer_coe_layer_eq_top (Y : Type) [Group Y] : CFSG.layer ↥(CFSG.layer Y) = ⊤ :=
-  CFSG.WholeGroup.layer_layer_eq_top
-
-omit [Finite Y] in
-theorem center_layer_eq_bot (hY : CFSG.solvableRadical Y = ⊥) :
-    (Subgroup.center (CFSG.layer Y)).map (CFSG.layer Y).subtype = ⊥ :=
-  CFSG.WholeGroup.center_layer_eq_bot_of_solvableRadical_eq_bot hY
-
 theorem center_component_eq_bot (hY : CFSG.solvableRadical Y = ⊥) {S : Subgroup Y}
     (hS : CFSG.IsComponent S) : Subgroup.center ↥S = ⊥ := by
   have h1 := CFSG.LocalCores.center_component_le_center_layer hS
-  rw [center_layer_eq_bot hY, le_bot_iff] at h1
+  rw [Ch4.G443J4.Lay.center_layer_eq_bot hY, le_bot_iff] at h1
   exact (Subgroup.map_eq_bot_iff_of_injective _ S.subtype_injective).mp h1
 
 theorem inf_eq_bot_of_ne (hY : CFSG.solvableRadical Y = ⊥) {S T : Subgroup Y}
@@ -79,17 +73,12 @@ theorem false_of_two_nine (hY : CFSG.solvableRadical Y = ⊥)
         (CFSG.LocalCores.component_le_layer hT (hgT ⟨b, rfl⟩)))
   omega
 
-theorem layer_eq_sup_others {S : Subgroup Y} (hS : CFSG.IsComponent S) :
-    sSup {T : Subgroup Y | CFSG.IsComponent T ∧ T ≠ S} ≤ Subgroup.centralizer (S : Set Y) ∧
-      CFSG.layer Y = S ⊔ sSup {T : Subgroup Y | CFSG.IsComponent T ∧ T ≠ S} :=
-  CFSG.WholeGroup.layer_eq_sup_others hS
-
 theorem exists_proj (hY : CFSG.solvableRadical Y = ⊥) {S A : Subgroup Y}
     (hS : CFSG.IsComponent S) (hAE : A ≤ CFSG.layer Y)
     (hAC : A ⊓ Subgroup.centralizer (S : Set Y) = ⊥) :
     ∃ φ : ↥A →* Y, Function.Injective φ ∧ φ.range ≤ S := by
   set E' : Subgroup Y := sSup {T : Subgroup Y | CFSG.IsComponent T ∧ T ≠ S} with hE'
-  obtain ⟨hE'C, hlayer⟩ := layer_eq_sup_others hS
+  obtain ⟨hE'C, hlayer⟩ := Ch4.G443J4.Lay.layer_eq_sup_others hS
   have hSL : S ≤ CFSG.layer Y := CFSG.LocalCores.component_le_layer hS
   have hE'L : E' ≤ CFSG.layer Y := hlayer ▸ le_sup_right
   have hLN : CFSG.layer Y ≤ Subgroup.normalizer (E' : Set Y) := by
@@ -152,7 +141,7 @@ theorem le_of_commute_others (hY : CFSG.solvableRadical Y = ⊥) {S B : Subgroup
     (hS : CFSG.IsComponent S) (hBE : B ≤ CFSG.layer Y)
     (hB : ∀ T : Subgroup Y, CFSG.IsComponent T → T ≠ S → ⁅T, B⁆ = ⊥) : B ≤ S := by
   set E' : Subgroup Y := sSup {T : Subgroup Y | CFSG.IsComponent T ∧ T ≠ S} with hE'
-  obtain ⟨hE'C, hlayer⟩ := layer_eq_sup_others hS
+  obtain ⟨hE'C, hlayer⟩ := Ch4.G443J4.Lay.layer_eq_sup_others hS
   have hBC : B ≤ Subgroup.centralizer (E' : Set Y) := by
     rw [Subgroup.le_centralizer_iff]
     exact sSup_le fun T hT =>
@@ -194,7 +183,7 @@ theorem le_of_commute_others (hY : CFSG.solvableRadical Y = ⊥) {S B : Subgroup
         _ = (s' * e) * e' := by group
         _ = (e * s') * e' := by rw [h1]
         _ = e * (s' * e') := by group
-    rw [center_layer_eq_bot hY, Subgroup.mem_bot] at heZ
+    rw [Ch4.G443J4.Lay.center_layer_eq_bot hY, Subgroup.mem_bot] at heZ
     exact heZ
   show s * e ∈ S
   rw [he1, mul_one]
@@ -205,14 +194,6 @@ end Layer
 section Main
 
 variable {X : Type} [Group X] [Finite X]
-
-theorem eq_one_of_two_three {Γ : Type} [Group Γ] {x : Γ} {e : ℕ} (h2 : x ^ 2 ^ e = 1)
-    (h3 : x ^ 3 = 1) : x = 1 := by
-  have h1 := orderOf_dvd_of_pow_eq_one h2
-  have h1' := orderOf_dvd_of_pow_eq_one h3
-  have hc : Nat.Coprime (2 ^ e) 3 := Nat.Coprime.pow_left e (by norm_num)
-  have := Nat.Coprime.eq_one_of_dvd (Nat.Coprime.coprime_dvd_left h1 hc) h1'
-  exact orderOf_eq_one_iff.mp this
 
 theorem exists_normal_cComp_ge (hA21 : AsA21SQTKSection) (hX : SQTKGroup X) {B A : Subgroup X}
     (hBp : ⁅B, B⁆ = B) (hBE : B ≤ cCompSpan (⊤ : Subgroup X))
@@ -236,7 +217,7 @@ theorem exists_normal_cComp_ge (hA21 : AsA21SQTKSection) (hX : SQTKGroup X) {B A
         refine ⟨⟨x, show π x ∈ E by rw [hx]; exact y.2⟩, Subtype.ext ?_⟩
         exact hx
       · exact CFSG.SectionRank.layer_eq_top_of_mulEquiv Subgroup.topEquiv.symm
-          (layer_coe_layer_eq_top (X ⧸ R))
+          (Ch4.G443J4.Lay.layer_coe_layer_eq_top (X ⧸ R))
       · intro g
         exact ⟨0, @Subsingleton.elim _ QuotientGroup.subsingleton_quotient_top _ _⟩
     rw [CFSG.SectionRank.pRank_eq_pRank_top_subgroup]
@@ -256,7 +237,7 @@ theorem exists_normal_cComp_ge (hA21 : AsA21SQTKSection) (hX : SQTKGroup X) {B A
       have hBRle : B ≤ R := h ▸ inf_le_right
       have : Group.IsSolvable ↥B :=
         Group.isSolvable_of_isSolvable_injective (Subgroup.inclusion_injective hBRle)
-      have hB1 := CFSG.LieType.SteinbergBR.eq_bot_of_perfect_of_isSolvable hBp
+      have hB1 := eq_bot_of_perfect_of_isSolvable hBp
       have hA1 : A = ⊥ := le_bot_iff.mp (hB1 ▸ hAB)
       rw [hA1, Subgroup.card_bot] at hcA
       omega
@@ -264,7 +245,7 @@ theorem exists_normal_cComp_ge (hA21 : AsA21SQTKSection) (hX : SQTKGroup X) {B A
   have hAR : ∀ a ∈ A, a ∈ R → a = 1 := by
     intro a ha haR
     obtain ⟨e, he⟩ := hBR ⟨a, hAB ha, haR⟩
-    exact eq_one_of_two_three (congrArg Subtype.val he) (hA.2 a ha)
+    exact cube_two_pow_eq_one (congrArg Subtype.val he) (hA.2 a ha)
   set ι : ↥A →* X ⧸ R := π.comp A.subtype with hι
   have hιi : Function.Injective ι := by
     rw [injective_iff_map_eq_one]
@@ -340,7 +321,7 @@ theorem exists_normal_cComp_ge (hA21 : AsA21SQTKSection) (hX : SQTKGroup X) {B A
       exact (Subgroup.mem_centralizer_iff.mp hb.2 t ht).symm
     · have ha1 : (a : X) = 1 := by
         obtain ⟨e, he⟩ := h ⟨a, hAB a.2, hyC⟩
-        exact eq_one_of_two_three (congrArg Subtype.val he) (hA.2 a a.2)
+        exact cube_two_pow_eq_one (congrArg Subtype.val he) (hA.2 a a.2)
       have : a = 1 := Subtype.ext ha1
       rw [this, map_one]
       exact Subgroup.one_mem _
@@ -355,7 +336,7 @@ theorem exists_normal_cComp_ge (hA21 : AsA21SQTKSection) (hX : SQTKGroup X) {B A
       intro y hy
       have hyZ : y ∈ (Subgroup.center E).map E.subtype :=
         (CFSG.LocalCores.mem_map_center_iff _).mpr ⟨hBtE hy, hBtC hy⟩
-      rwa [center_layer_eq_bot hY] at hyZ
+      rwa [Ch4.G443J4.Lay.center_layer_eq_bot hY] at hyZ
     have : At = ⊥ := le_bot_iff.mp (hBt1 ▸ hAtBt)
     rw [this, Subgroup.card_bot] at hcAt
     omega
@@ -481,7 +462,7 @@ theorem eq_or_isPGroup_of_surjective {B N : Subgroup G} (hBp : ⁅B, B⁆ = B) {
       rwa [Subgroup.map_commutator, Subgroup.map_top_of_surjective _
         (QuotientGroup.mk'_surjective N₀)] at h4
     have : Group.IsNilpotent (↥B ⧸ N₀) := h2.isNilpotent
-    have h5 := CFSG.LieType.SteinbergBR.eq_bot_of_perfect_of_isSolvable hperf
+    have h5 := eq_bot_of_perfect_of_isSolvable hperf
     apply le_antisymm hNB
     intro b hb
     have h6 : (QuotientGroup.mk ⟨b, hb⟩ : ↥B ⧸ N₀) ∈ (⊤ : Subgroup (↥B ⧸ N₀)) := Subgroup.mem_top _

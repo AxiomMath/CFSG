@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LieType.SeitzGeneration.ExcHighThree.E6InF4FrameTransport
+import CFSG.Mathlib.Algebra.Group.Defs
+import CFSG.Shared.RankThree.PartOne.KE.CTAbstract
 
 public section
 
@@ -16,32 +18,6 @@ open CFSG.HardMathSupport.Foote.Coordinator.TwistedFrame CFSG.HardMathSupport.Fo
   CFSG.Blueprint.Chevalley.TwistTag CFSG.RankThree.PartOne.KE
 
 set_option linter.unusedSectionVars false
-
-theorem embE6F4_xE_coe (L : Type) [Field L] (j : Fin Tag.F4.rank) (c : L) :
-    ((embE6F4 L (xE Tag.F4 L j c) : adjointGroup .E6 L) : ModGL Tag.E6 L) = f4OrbitXUnit L j c := by
-  have hT : (e6FixedF4EquivAll L).symm (xE Tag.F4 L j c) = OX j c := by
-    rw [MulEquiv.symm_apply_eq, psi_OX]
-  have h1 : ((embE6F4 L (xE Tag.F4 L j c) : adjointGroup .E6 L) : ModGL Tag.E6 L) =
-      (((e6FixedF4EquivAll L).symm (xE Tag.F4 L j c) :
-        twistedFixedGroup TwistTag.E6 L (RingHom.id L)) : ModGL TwistTag.E6.tag L) := by
-    unfold embE6F4 isoE6F4
-    simp only [MonoidHom.comp_apply, MulEquiv.coe_toMonoidHom, Subgroup.coe_subtype]
-    rfl
-  rw [h1, hT]
-  rfl
-
-theorem embE6F4_yE_coe (L : Type) [Field L] (j : Fin Tag.F4.rank) (c : L) :
-    ((embE6F4 L (yE Tag.F4 L j c) : adjointGroup .E6 L) : ModGL Tag.E6 L) = f4OrbitYUnit L j c := by
-  have hT : (e6FixedF4EquivAll L).symm (yE Tag.F4 L j c) = OY j c := by
-    rw [MulEquiv.symm_apply_eq, psi_OY]
-  have h1 : ((embE6F4 L (yE Tag.F4 L j c) : adjointGroup .E6 L) : ModGL Tag.E6 L) =
-      (((e6FixedF4EquivAll L).symm (yE Tag.F4 L j c) :
-        twistedFixedGroup TwistTag.E6 L (RingHom.id L)) : ModGL TwistTag.E6.tag L) := by
-    unfold embE6F4 isoE6F4
-    simp only [MonoidHom.comp_apply, MulEquiv.coe_toMonoidHom, Subgroup.coe_subtype]
-    rfl
-  rw [h1, hT]
-  rfl
 
 noncomputable def iotaE6 (L : Type) [Field L] (x : adjointGroup .F4 L) : ModGL TwistTag.E6.tag L :=
   ((embE6F4 L x : adjointGroup .E6 L) : ModGL Tag.E6 L)
@@ -59,70 +35,11 @@ theorem iotaE6_one (L : Type) [Field L] : iotaE6 L 1 = 1 := by
 
 theorem iotaE6_xE (L : Type) [Field L] (j : Fin Tag.F4.rank) (c : L) :
     iotaE6 L (xE Tag.F4 L j c) = f4OrbitXUnit L j c :=
-  embE6F4_xE_coe L j c
+  HardMathSupport.Solomon.Coordinator.ChevQ.E6ThreeF4Close.coe_embE6F4_xE L j c
 
 theorem iotaE6_yE (L : Type) [Field L] (j : Fin Tag.F4.rank) (c : L) :
     iotaE6 L (yE Tag.F4 L j c) = f4OrbitYUnit L j c :=
-  embE6F4_yE_coe L j c
-
-theorem weylElt_one_eq_xyx (τ : Tag) (L : Type) [Field L] (i : Fin τ.rank) :
-    weylElt τ L i 1 = xUnit τ L i 1 * yUnit τ L i (-1) * xUnit τ L i 1 := by
-  apply Units.ext
-  simp [weylElt, xUnit, yUnit]
-
-theorem double_orbit_identity {M : Type*} [Group M] (a b c d : M)
-    (hab : a * b = b * a) (had : a * d = d * a) (hbc : b * c = c * b) :
-    a * b * (c * d) * (a * b) = a * c * a * (b * d * b) := by
-  calc a * b * (c * d) * (a * b) = a * b * c * (d * a) * b := by group
-    _ = a * b * c * (a * d) * b := by rw [← had]
-    _ = a * (b * c) * a * d * b := by group
-    _ = a * (c * b) * a * d * b := by rw [hbc]
-    _ = a * c * (b * a) * d * b := by group
-    _ = a * c * (a * b) * d * b := by rw [← hab]
-    _ = a * c * a * (b * d * b) := by group
-
-theorem f4_orbitWord_zero : TwistTag.E6.orbitWord (f4FoldedIndex 0) = [1] := by decide
-theorem f4_orbitWord_one : TwistTag.E6.orbitWord (f4FoldedIndex 1) = [3] := by decide
-theorem f4_orbitWord_two : TwistTag.E6.orbitWord (f4FoldedIndex 2) = [2, 4] := by decide
-theorem f4_orbitWord_three : TwistTag.E6.orbitWord (f4FoldedIndex 3) = [0, 5] := by decide
-
-theorem f4_local_zero (L : Type) [Field L] :
-    f4OrbitXUnit L 0 1 * f4OrbitYUnit L 0 (-1) * f4OrbitXUnit L 0 1 =
-      ((TwistTag.E6.orbitWord (f4FoldedIndex 0)).map fun k => weylElt TwistTag.E6.tag L k 1).prod := by
-  simp only [f4OrbitXUnit, f4OrbitYUnit, f4_orbitWord_zero, List.map_cons, List.map_nil,
-    List.prod_cons, List.prod_nil, mul_one, weylElt_one_eq_xyx]
-
-theorem f4_local_one (L : Type) [Field L] :
-    f4OrbitXUnit L 1 1 * f4OrbitYUnit L 1 (-1) * f4OrbitXUnit L 1 1 =
-      ((TwistTag.E6.orbitWord (f4FoldedIndex 1)).map fun k => weylElt TwistTag.E6.tag L k 1).prod := by
-  simp only [f4OrbitXUnit, f4OrbitYUnit, f4_orbitWord_one, List.map_cons, List.map_nil,
-    List.prod_cons, List.prod_nil, mul_one, weylElt_one_eq_xyx]
-
-theorem f4_local_two (L : Type) [Field L] :
-    f4OrbitXUnit L 2 1 * f4OrbitYUnit L 2 (-1) * f4OrbitXUnit L 2 1 =
-      ((TwistTag.E6.orbitWord (f4FoldedIndex 2)).map fun k => weylElt TwistTag.E6.tag L k 1).prod := by
-  have hab : Commute (xUnit TwistTag.E6.tag L 2 1) (xUnit TwistTag.E6.tag L 4 1) :=
-    commute_xUnit_xUnit (a := f4FoldedIndex 2) L (by decide) (by decide) 1 1
-  have had : Commute (xUnit TwistTag.E6.tag L 2 1) (yUnit TwistTag.E6.tag L 4 (-1)) :=
-    commute_xUnit_yUnit (a := f4FoldedIndex 2) L (by decide) (by decide) (by decide) 1 (-1)
-  have hbc : Commute (xUnit TwistTag.E6.tag L 4 1) (yUnit TwistTag.E6.tag L 2 (-1)) :=
-    commute_xUnit_yUnit (a := f4FoldedIndex 2) L (by decide) (by decide) (by decide) 1 (-1)
-  simp only [f4OrbitXUnit, f4OrbitYUnit, f4_orbitWord_two, List.map_cons, List.map_nil,
-    List.prod_cons, List.prod_nil, mul_one, weylElt_one_eq_xyx]
-  exact double_orbit_identity _ _ _ _ hab.eq had.eq hbc.eq
-
-theorem f4_local_three (L : Type) [Field L] :
-    f4OrbitXUnit L 3 1 * f4OrbitYUnit L 3 (-1) * f4OrbitXUnit L 3 1 =
-      ((TwistTag.E6.orbitWord (f4FoldedIndex 3)).map fun k => weylElt TwistTag.E6.tag L k 1).prod := by
-  have hab : Commute (xUnit TwistTag.E6.tag L 0 1) (xUnit TwistTag.E6.tag L 5 1) :=
-    commute_xUnit_xUnit (a := f4FoldedIndex 3) L (by decide) (by decide) 1 1
-  have had : Commute (xUnit TwistTag.E6.tag L 0 1) (yUnit TwistTag.E6.tag L 5 (-1)) :=
-    commute_xUnit_yUnit (a := f4FoldedIndex 3) L (by decide) (by decide) (by decide) 1 (-1)
-  have hbc : Commute (xUnit TwistTag.E6.tag L 5 1) (yUnit TwistTag.E6.tag L 0 (-1)) :=
-    commute_xUnit_yUnit (a := f4FoldedIndex 3) L (by decide) (by decide) (by decide) 1 (-1)
-  simp only [f4OrbitXUnit, f4OrbitYUnit, f4_orbitWord_three, List.map_cons, List.map_nil,
-    List.prod_cons, List.prod_nil, mul_one, weylElt_one_eq_xyx]
-  exact double_orbit_identity _ _ _ _ hab.eq had.eq hbc.eq
+  HardMathSupport.Solomon.Coordinator.ChevQ.E6ThreeF4Close.coe_embE6F4_yE L j c
 
 theorem f4_local_all (L : Type) [Field L] (j : Fin Tag.F4.rank) :
     f4OrbitXUnit L j 1 * f4OrbitYUnit L j (-1) * f4OrbitXUnit L j 1 =
@@ -140,7 +57,7 @@ theorem f4_T_coe (L : Type) [Field L] (ω : List (Fin Tag.F4.rank)) :
   induction ω with
   | nil => simp
   | cons j ω ih =>
-    simp only [List.map_cons, List.prod_cons, Subgroup.coe_mul, ih, weylElt_one_eq_xyx]
+    simp only [List.map_cons, List.prod_cons, Subgroup.coe_mul, ih, HardMathSupport.Solomon.Coordinator.ChevQ.E6ThreeF4Close.weylElt_one_xyx]
     rfl
 
 theorem list_prod_flatten {α β M : Type*} [Monoid M] (F : α → List β) (g : β → M) (ω : List α) :
@@ -302,12 +219,6 @@ theorem commute_weylElt_orbit (L : Type) [Field L] (a : Fin TwistTag.E6.foldedTa
     · exact Commute.mul_right (Commute.mul_right (hxx _ _) (hxy _ _)) (hxx _ _)
     · exact Commute.mul_right (Commute.mul_right (hyx _ _) (hyy _ _)) (hyx _ _)
   · exact Commute.mul_right (Commute.mul_right (hxx _ _) (hxy _ _)) (hxx _ _)
-
-theorem swap_middle {M : Type*} [Group M] (A B C D : M) (h : B * C = C * B) :
-    A * B * (C * D) = A * C * (B * D) := by
-  calc A * B * (C * D) = A * (B * C) * D := by group
-    _ = A * (C * B) * D := by rw [h]
-    _ = A * C * (B * D) := by group
 
 theorem iotaE6_torusAdj (L : Type) [Field L] (i : Fin Tag.F4.rank) (t : Lˣ) :
     iotaE6 L (torusAdj L i t) =

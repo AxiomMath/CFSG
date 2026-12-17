@@ -7,6 +7,7 @@ import CFSG.LocalAnalysis.SeitzReduction.F4PilotMainGraphOmegaMinusTorus
 import CFSG.LocalAnalysis.StandardType.GGSixAutSteinbergOmegaPlusOTwo
 import CFSG.GroupTheory.SylowAutConj
 import CFSG.LocalAnalysis.StandardType.GGCoverRkFieldFix
+import CFSG.Mathlib.FieldTheory.Perfect
 
 public section
 
@@ -193,7 +194,7 @@ theorem sylow_torsion_fixed_statedOmegaMinus_four
     rw [hcardX,
       CFSG.LocalAnalysis.UniquenessCase.PartTwo.Inputs1719.factorization_card_statedOmega_quadMinus_four
         hirr hr (by omega) hrqK,
-      hS₀card, Nat.factorization_pow, Finsupp.smul_apply, smul_eq_mul,
+      hS₀card, Nat.factorization_pow, smul_apply, smul_eq_mul,
       hr.factorization_self, mul_one]
   have hS₀c : ∀ s ∈ S₀, ∀ t ∈ S₀, s * t = t * s := by
     rintro _ ⟨s, -, rfl⟩ _ ⟨t, -, rfl⟩

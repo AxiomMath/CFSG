@@ -53,7 +53,7 @@ theorem sgp153_le_normalizer_of_Yp_le (h37 : A37ForSQTK)
     CFSG.QuasithinUnique.Vol2Native.L122A.isSimpleGroup_of_a38Types htypes
   set L' := L.map (MulAut.conj s).toMonoidHom with hL'
   have hL'c : L' ∈ cComp I := map_conj_mem_cComp hLI (hSI hs)
-  have hne' : L ≠ L' := fun h' => hsn (A38.map_conj_eq_iff.mp h'.symm)
+  have hne' : L ≠ L' := fun h' => hsn (LocalAnalysis.WeakClosure81.NGM.map_conj_eq_self_iff.mp h'.symm)
   obtain ⟨hc1, -⟩ := lemma_1_2_1_two hq.qtke hq.simple hq.nonabelian h37 c.inH.1.2 hLI hL'c hne'
   have key : ∀ y ∈ Yp, Odd (orderOf y) → y = 1 := by
     intro y hy hodd
@@ -64,7 +64,7 @@ theorem sgp153_le_normalizer_of_Yp_le (h37 : A37ForSQTK)
       have := (Subgroup.mem_normalizer_iff.mp hsinv y).mp hy
       simpa using this
     have hyL' : y ∈ L' := by
-      rw [hL', A38.mem_map_conj]
+      rw [hL', burnsideJ27_mem_map_conj]
       exact hYL hy'
     have hcomm : ∀ l ∈ L, l * y * l⁻¹ * y⁻¹ ∈ pCoreOf 2 L := fun l hl =>
       (hc1 (Subgroup.commutator_mem_commutator hl hyL')).1

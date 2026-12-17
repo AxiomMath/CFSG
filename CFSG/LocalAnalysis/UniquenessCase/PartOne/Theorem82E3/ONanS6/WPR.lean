@@ -9,6 +9,7 @@ public import CFSG.LocalAnalysis.UniquenessCase.UC1K326P1Inner
 public import CFSG.LocalAnalysis.UniquenessCase.UC1K45SzFix
 public import CFSG.LocalAnalysis.UniquenessCase.UCKInputs2
 public import CFSG.RankThree.PartTwo.KFacts.KS21Mult
+import CFSG.Mathlib.Data.ZMod.Basic
 
 public section
 
@@ -20,13 +21,6 @@ open CFSG.LocalAnalysis.UniquenessCase.UC22 (Data IsSpor)
 open CFSG.LocalAnalysis.UniquenessCase.UCK (ThreeCover)
 open scoped IsMulCommutative
 variable {G : Type} [Group G] [Finite G] {D : Data G}
-
-theorem pow_val_add_zmod {H : Type*} [Group H] {p : ℕ} [NeZero p] {g : H}
-    (hg : orderOf g = p) (x y : ZMod p) :
-    g ^ (x + y).val = g ^ x.val * g ^ y.val := by
-  have key := pow_mod_orderOf g (x.val + y.val)
-  rw [hg] at key
-  rw [ZMod.val_add, key, pow_add]
 
 theorem zpowers_sq_eq {H : Type*} [Group H] {x : H} (hodd : Odd (orderOf x)) :
     Subgroup.zpowers (x ^ 2) = Subgroup.zpowers x := by

@@ -1,6 +1,7 @@
 module
 
 public import CFSG.ClassicalInvolution.Asc77.AscT7F2OutH
+import CFSG.Mathlib.Algebra.Group.Basic
 
 public section
 
@@ -52,7 +53,7 @@ private theorem tp_no_comm (c : QuatCoord R x y n) {m w : G}
 theorem involution_cond (c : QuatCoord R x y n) {m : G} {i j : ℤ} (hm : m * m = 1)
     (hx : m * x * m⁻¹ = x ^ i) (hy : m * y * m⁻¹ = y * x ^ j) :
     (2 : ℤ) ^ (n + 1) ∣ i * i - 1 ∧ (2 : ℤ) ^ (n + 1) ∣ j * (i + 1) := by
-  have ha := Out.coord_mul_a hx hx
+  have ha := coord_mul_a hx hx
   have hb := Out.coord_mul_b hx hy hy
   rw [hm, inv_one, one_mul, mul_one] at ha hb
   have hA : x ^ (1 : ℤ) = x ^ (i * i) := by

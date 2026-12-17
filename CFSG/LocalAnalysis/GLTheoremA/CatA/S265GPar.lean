@@ -77,8 +77,8 @@ theorem index_five_thirteen :
   rw [h1, h2] at hmul
   obtain ⟨-, -, -, -, -, -, hcell⟩ := standard_parabolic_cells .F4 K
   have h13 : Nat.card P13 = (1 + Nat.card K + Nat.card K ^ 2) * Nat.card P5 := by
-    rw [hP13, hP5, hcell, hcell, CFSG.LieType.SeitzGeneration.finsum_parabolicWeylGroup_eq,
-      CFSG.LieType.SeitzGeneration.finsum_parabolicWeylGroup_eq, parabolicSum_thirteen]
+    rw [hP13, hP5, hcell, hcell, RankThree.PartOne.KFU.finsum_parabolicWeylGroup_eq_parabolicSum,
+      RankThree.PartOne.KFU.finsum_parabolicWeylGroup_eq_parabolicSum, parabolicSum_thirteen]
     ring
   rw [h13, mul_comm (1 + Nat.card K + Nat.card K ^ 2)] at hmul
   exact Nat.eq_of_mul_eq_mul_left Nat.card_pos hmul

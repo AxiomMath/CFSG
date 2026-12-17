@@ -23,7 +23,7 @@ theorem injective_map_conj_pow_prime_mem {p : ℕ} (hp : p.Prime) {A : Subgroup 
     intro i j hij hh
     rw [Subgroup.mem_normalizer_iff_map_conj_eq]
     have hj : u ^ j = u ^ i * u ^ (j - i) := by rw [← pow_add]; congr 1; omega
-    rw [hj, map_conj_mul_eq] at hh
+    rw [hj, RankThreeEvenClassification.Helpers.subgroup_map_conj_mul] at hh
     exact (Subgroup.map_injective (MulAut.conj (u ^ i)).injective hh).symm
   have hkey : ∀ i j : ℕ, i < j → j < p → A.map (MulAut.conj (u ^ i)).toMonoidHom =
       A.map (MulAut.conj (u ^ j)).toMonoidHom → False := by
@@ -122,7 +122,7 @@ theorem le_normalizer_of_isPGroup_three3 (hrank : evenRank G = 3) (h3 : 3 ∈ ra
     {M L : Subgroup G} (hM : IsTwoLocal M) (hL : IsTwoPrimeComponent M L) {P : Subgroup G}
     (hP : IsPGroup 3 P) (hPM : P ≤ M) : P ≤ Subgroup.normalizer (L : Set G) :=
   le_normalizer_of_isPGroup_prime Nat.prime_three
-    (fun _ hq hq5 => rankThreeLocalRank_lt_three_of_sigmaA_three hrank h3 hq (by omega)) hM hL hP
+    (fun _ hq hq5 => UniquenessCase.PartTwo.s16c1_rankThreeLocalRank_lt_three hrank h3 hq (by omega)) hM hL hP
     hPM
 
 theorem le_normalizer_of_isPGroup_ge_five (hrank : evenRank G = 3) {p : ℕ} (hp : p.Prime)

@@ -21,20 +21,6 @@ variable [Finite G] {M Q Z B : Subgroup G} {K : Type} [Field K]
   [Finite K] [CharP K 2] {γ : G → K} {M₀ : Tim79.QuadModel Q Z K γ} {ψ : M₀.E ≃ₗ[K] Cube K}
   {φ : Lgen M (LB M Q B) →* (Cube K ≃ₗ[K] Cube K)} {z : G}
 
-omit [Finite K] in
-theorem isTransvec_mul_self {g : GL (Fin 6) K} (hg : IsTransvec K g) : g * g = 1 := by
-  apply Units.ext
-  have h := hg.1
-  set A : Matrix (Fin 6) (Fin 6) K := (g : Matrix (Fin 6) (Fin 6) K) with hA
-  have e : (A - 1) * (A - 1) = A * A - (A + A) + 1 := by noncomm_ring
-  have h2 : A + A = 0 := by rw [← two_smul K A, CharTwo.two_eq_zero, zero_smul]
-  have h1 : (1 : Matrix (Fin 6) (Fin 6) K) + 1 = 0 := by
-    rw [← two_smul K (1 : Matrix (Fin 6) (Fin 6) K), CharTwo.two_eq_zero, zero_smul]
-  rw [e, h2, sub_zero] at h
-  rw [Units.val_mul, Units.val_one]
-  calc A * A = (A * A + 1) + 1 := by rw [add_assoc, h1, add_zero]
-    _ = 1 := by rw [h, zero_add]
-
 omit [Finite G] [Finite K] [CharP K 2] in
 theorem ActsAs.pow {x : G} {g : GL (Fin 6) K} (hx : ActsAs φ x g) (n : ℕ) :
     ActsAs φ (x ^ n) (g ^ n) := by

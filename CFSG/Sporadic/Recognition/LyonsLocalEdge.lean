@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Sporadic.Recognition.LyonsLocalNormalizerE
+import CFSG.Mathlib.Algebra.Group.Basic
 
 public section
 
@@ -31,7 +32,7 @@ theorem conj_eq_or_inv_of_mem_normalizer_zpowers {a n : G} (ha3 : a ^ 3 = 1) (ha
     (hn : n ∈ normalizer (zpowers a : Set G)) : n * a * n⁻¹ = a ∨ n * a * n⁻¹ = a⁻¹ := by
   have hmem : n * a * n⁻¹ ∈ zpowers a := (mem_normalizer_iff.1 hn a).1 (mem_zpowers a)
   obtain ⟨k, hk⟩ := mem_zpowers_iff.1 hmem
-  rcases zpow_cases ha3 k with h | h | h
+  rcases zpow_eq_of_pow_three ha3 k with h | h | h
   · exfalso
     apply ha1
     have h1 : n * a * n⁻¹ = 1 := by rw [← hk, h]
@@ -52,7 +53,7 @@ theorem mem_NN_of_conj {a b w : G} [Finite G]
       w ∈ normalizer (zpowers c : Set G) := by
     intro c hc
     rw [Subgroup.zpowers_eq_closure]
-    refine McLAS.mem_normalizer_closure fun s hs => ?_
+    refine GroupTheory.mem_normalizer_closure fun s hs => ?_
     rw [Set.mem_singleton_iff] at hs
     subst hs
     rcases hc with hc | hc
@@ -62,7 +63,7 @@ theorem mem_NN_of_conj {a b w : G} [Finite G]
 
 theorem NN_le_normalizer_EE [Finite G] (a b : G) : NN a b ≤ normalizer (EE a b : Set G) := by
   rintro n ⟨hna, hnb⟩
-  refine McLAS.mem_normalizer_closure fun s hs => ?_
+  refine GroupTheory.mem_normalizer_closure fun s hs => ?_
   have hs' : s = a ∨ s = b := by simpa using hs
   rcases hs' with rfl | rfl
   · have : n * s * n⁻¹ ∈ zpowers s := (mem_normalizer_iff.1 hna s).1 (mem_zpowers s)

@@ -7,6 +7,8 @@ import CFSG.ThirdParty.QiuzhenCFSG.FeitThompson.Fitting.Centralizer
 import CFSG.LieType.Steinberg.CentralExt.PSLSmall
 import CFSG.RankThree.PartTwo.KFacts.K72SLPiCField
 public import CFSG.RankThree.PerfectCover.HopfFormula
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Cyclic_2
 
 public section
 
@@ -53,19 +55,6 @@ theorem isCyclic_of_pow_three_mem {Q : Type*} [Group Q] [Finite Q] (hQ : IsPGrou
   rw [hS9] at h9
   omega
 
-theorem mulAut_commute_of_isCyclic {Q : Type*} [Group Q] [IsCyclic Q] (σ τ : MulAut Q) :
-    σ * τ = τ * σ := by
-  obtain ⟨g, hg⟩ := IsCyclic.exists_generator (α := Q)
-  obtain ⟨a, ha⟩ := Subgroup.mem_zpowers_iff.mp (hg (σ g))
-  obtain ⟨b, hb⟩ := Subgroup.mem_zpowers_iff.mp (hg (τ g))
-  have hσ : ∀ n : ℤ, σ (g ^ n) = g ^ (a * n) := fun n => by rw [map_zpow, ← ha, ← zpow_mul]
-  have hτ : ∀ n : ℤ, τ (g ^ n) = g ^ (b * n) := fun n => by rw [map_zpow, ← hb, ← zpow_mul]
-  ext x
-  obtain ⟨n, rfl⟩ := Subgroup.mem_zpowers_iff.mp (hg x)
-  rw [MulAut.mul_apply, MulAut.mul_apply, hτ, hσ, hσ, hτ]
-  congr 1
-  ring
-
 theorem commute_of_isPerfect_of_isCyclic {E : Type*} [Group E] (hE : Group.IsPerfect E)
     {Q : Subgroup E} [Q.Normal] (hQ : IsCyclic Q) (g : E) {q : E} (hq : q ∈ Q) :
     g * q * g⁻¹ = q := by
@@ -74,7 +63,7 @@ theorem commute_of_isPerfect_of_isCyclic {E : Type*} [Group E] (hE : Group.IsPer
     rw [commutator_def, Subgroup.commutator_le]
     intro x _ y _
     rw [MonoidHom.mem_ker, map_commutatorElement, commutatorElement_eq_one_iff_mul_comm]
-    exact mulAut_commute_of_isCyclic (ρ x) (ρ y)
+    exact mulAut_comm_of_isCyclic (ρ x) (ρ y)
   have hg : ρ g = 1 := by
     have h1 : g ∈ commutator E := by
       rw [Group.IsPerfect.commutator_eq_top]

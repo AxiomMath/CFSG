@@ -1,6 +1,10 @@
 module
 
 public import CFSG.LocalAnalysis.ProperTwoGeneratedCore.Lemma37.TwoANine.JankoPropElevenSylow
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -16,16 +20,16 @@ theorem EF_le_F : fr.EF ≤ fr.F := by rw [fr.EF_eq]; exact inf_le_right
 
 theorem exists_P₁_mul_EF {e : G} (he : e ∈ fr.E) : ∃ p ∈ fr.P₁, ∃ f ∈ fr.EF, p * f = e := by
   have hle : fr.P₁ ≤ normalizer (fr.EF : Set G) :=
-    le_normalizer_of_comm fr.E_comm P₁_le_E EF_le_E
+    le_normalizer_of_le_comm fr.E_comm P₁_le_E EF_le_E
   have : Finite fr.E := Nat.finite_of_card_ne_zero (by rw [fr.card_E]; norm_num)
   have hsup : fr.P₁ ⊔ fr.EF = fr.E := by
     refine Subgroup.eq_of_le_of_card_ge (sup_le P₁_le_E EF_le_E) ?_
-    have h := card_sup_mul_card_inf hle
+    have h := nfCard_sup_mul_card_inf hle
     have hbot : fr.P₁ ⊓ fr.EF = ⊥ :=
       le_bot_iff.mp (fr.P₁_inf_F ▸ inf_le_inf_left _ EF_le_F)
     rw [hbot, Subgroup.card_bot, mul_one, card_P₁, fr.card_EF] at h
     rw [h, fr.card_E]
-  exact exists_mul_of_mem_sup hle (hsup ▸ he)
+  exact mem_sup_prod hle (hsup ▸ he)
 
 theorem z_mem_of_even [Finite G] {B : Subgroup G} (hBF : B ≤ fr.F) (heven : Even (Nat.card B)) :
     z ∈ B := by
@@ -70,10 +74,10 @@ theorem M_inf_centralizer_of_mem_EF [Finite G] (p7 : JankoProp7 fr) (p10 : Janko
     have hgM : g ∈ normalizer (fr.M : Set G) := F_le_normalizer_M hgF
     set A' := fr.M ⊓ centralizer ({g * f₀ * g⁻¹} : Set G) with hA'
     have hA'card : Nat.card A' = 3 ^ 4 := by
-      rw [hA', ← map_conj_inf_centralizer hgM f₀,
+      rw [hA', ← map_conj_inf_centralizer_of_mem_normalizer hgM f₀,
         Subgroup.card_map_of_injective (MulAut.conj g).injective, ← hA, hk']
-    have hAA' := card_sup_mul_card_inf (X := A) (Y := A')
-      (le_normalizer_of_comm p10.M_comm inf_le_left inf_le_left)
+    have hAA' := nfCard_sup_mul_card_inf (A := A) (B := A')
+      (le_normalizer_of_le_comm p10.M_comm inf_le_left inf_le_left)
     rw [hk', hA'card] at hAA'
     have hsup : Nat.card (A ⊔ A' : Subgroup G) ≤ 3 ^ 5 :=
       p10.card_M ▸ Subgroup.card_le_of_le (sup_le inf_le_left inf_le_left)

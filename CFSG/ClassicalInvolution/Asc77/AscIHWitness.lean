@@ -2,6 +2,8 @@ module
 
 public import CFSG.ClassicalInvolution.SmallCases.ConnectedA2DatumTwin
 public import CFSG.ClassicalInvolution.Asc77.HypOmegaDefs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -18,20 +20,6 @@ open scoped commutatorElement MatrixGroups
 section Normalizer
 
 variable {M G : Type*} [Group M] [Group G]
-
-private theorem commutatorElement_mul_center {a b z w : M} (hz : z ∈ Subgroup.center M)
-    (hw : w ∈ Subgroup.center M) : ⁅a * z, b * w⁆ = ⁅a, b⁆ := by
-  have h1 : ∀ c : M, z * c * z⁻¹ = c := fun c => by
-    rw [mul_inv_eq_iff_eq_mul]
-    exact (Subgroup.mem_center_iff.mp hz c).symm
-  have h2 : ∀ c : M, w * c * w⁻¹ = c := fun c => by
-    rw [mul_inv_eq_iff_eq_mul]
-    exact (Subgroup.mem_center_iff.mp hw c).symm
-  calc ⁅a * z, b * w⁆ = a * (z * (b * w) * z⁻¹) * a⁻¹ * (b * w)⁻¹ := by
-        simp only [commutatorElement_def]; group
-    _ = a * (b * w) * a⁻¹ * (b * w)⁻¹ := by rw [h1]
-    _ = a * b * (w * a⁻¹ * w⁻¹) * b⁻¹ := by group
-    _ = ⁅a, b⁆ := by rw [h2]; simp [commutatorElement_def]
 
 private theorem conj_le_of_map_mem_normalizer (ψ : M →* G) (hker : ψ.ker ≤ Subgroup.center M)
     {R : Subgroup M} (hperf : Group.IsPerfect R) {y : M}
@@ -85,21 +73,6 @@ theorem mem_normalizer_of_map_mem_normalizer (ψ : M →* G) (hker : ψ.ker ≤ 
   · intro hh
     have := h2 _ hh
     simpa [mul_assoc] using this
-
-private theorem map_mem_normalizer (ψ : M →* G) {R : Subgroup M} {x : M}
-    (hx : x ∈ Subgroup.normalizer (R : Set M)) :
-    ψ x ∈ Subgroup.normalizer ((R.map ψ : Subgroup G) : Set G) := by
-  rw [Subgroup.mem_normalizer_iff] at hx ⊢
-  intro h
-  constructor
-  · rintro ⟨r, hr, rfl⟩
-    exact ⟨x * r * x⁻¹, (hx r).mp hr, by simp⟩
-  · rintro ⟨r, hr, hrh⟩
-    refine ⟨x⁻¹ * r * x, ?_, ?_⟩
-    · exact (hx (x⁻¹ * r * x)).mpr (by simpa [mul_assoc] using hr)
-    · simp only [map_mul, map_inv]
-      rw [hrh]
-      group
 
 theorem u2Witness_map [Finite G] (ψ : M →* G) (hker : ψ.ker ≤ Subgroup.center M)
     {R₁ R₂ : Subgroup M} (hinj₂ : ∀ x ∈ R₂, ψ x = 1 → x = 1) (hperf₁ : Group.IsPerfect R₁)

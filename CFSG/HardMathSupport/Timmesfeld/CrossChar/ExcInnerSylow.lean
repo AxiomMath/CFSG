@@ -14,6 +14,9 @@ public import CFSG.LieType.SeitzGeneration.ExcTorusE8Two
 public import CFSG.LieType.SeitzGeneration.ExcTorusE8Three
 public import CFSG.LieType.SeitzGeneration.ExcTorusE8Four
 public import CFSG.LieType.SeitzGeneration.ExcTorusE8Six
+import CFSG.Mathlib.Data.Nat.Prime.Defs
+import CFSG.Mathlib.RingTheory.Polynomial.Cyclotomic.Basic
+import CFSG.Shared.Mathlib.RingTheory.Polynomial.Cyclotomic.Basic
 
 public section
 
@@ -150,7 +153,7 @@ theorem sylowTorus_twistedE6_of_blocks_of_three_lt {ℓ f : ℕ} (hℓ : ℓ.Pri
     (hcount : ((degreesE Tag.E6).filter fun d => e' ∣ d).length = ds.count e) :
     SylowTorus (twistedE6RootGroup K σ) p (ds.count e) := by
   have he0 : e ≠ 0 := he ▸ orderOf_natCast_ne_zero hp hpq
-  have h5 := five_le_of_three_lt hp hp3
+  have h5 := five_le_of_prime hp hp3
   have hn : ¬ p ∣ n := by
     rcases hnd with rfl | hn
     · exact not_dvd_of_orderOf hp hpq he

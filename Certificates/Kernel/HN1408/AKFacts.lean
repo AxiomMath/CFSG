@@ -2,6 +2,7 @@ module
 
 public import Certificates.Kernel.HN1408.AKChk
 public import Certificates.Kernel.HN1408.SylTFacts
+import CFSG.Init.Prelude
 
 public section
 
@@ -30,8 +31,6 @@ theorem u_letters {i : Nat} (hi : i < 6) : lettersOK (uWords.getD i []) = true :
 
 theorem repU {i : Nat} (hi : i < 6) : RepC (U i) (uE i) := repC_word (u_letters hi)
 
-theorem strictN_app' (y : Nat) (k : Nat → Nat) : strictN y k = k y := by cases y <;> rfl
-
 theorem rep_step {c : Bool} {X Y : Nat} {g h : Equiv.Perm (Fin 1408)} (hX : RepC X g)
     (hY : RepC Y h) : RepC (nIf(c, pc X Y, Y)) (sel c g * h) := by
   cases c
@@ -43,7 +42,7 @@ theorem rep_step {c : Bool} {X Y : Nat} {g h : Equiv.Perm (Fin 1408)} (hX : RepC
 theorem rep_first {c : Bool} {X : Nat} {g : Equiv.Perm (Fin 1408)} (hX : RepC X g) :
     RepC (nIf(c, X, idK)) (sel c g) := by
   cases c
-  · exact CzT.repC_idK
+  · exact Cent3.repC_idK
   · exact hX
 
 theorem pt_step {c : Bool} {X y x : Nat} {g h : Equiv.Perm (Fin 1408)} (hX : RepC X g)
@@ -66,14 +65,14 @@ theorem rep_itK {X0 X1 X2 X3 X4 X5 : Nat} (h0 : RepC X0 (uE 0)) (h1 : RepC X1 (u
     (h2 : RepC X2 (uE 2)) (h3 : RepC X3 (uE 3)) (h4 : RepC X4 (uE 4)) (h5 : RepC X5 (uE 5))
     (k : Nat) : RepC (itK X0 X1 X2 X3 X4 X5 k) (itE k) := by
   unfold itK
-  simp only [strictN_app']
+  simp only [CFSG.KS.PF.strictN_eqP]
   exact rep_step h0 (rep_step h1 (rep_step h2 (rep_step h3 (rep_step h4 (rep_first h5)))))
 
 theorem itP_eq {X0 X1 X2 X3 X4 X5 : Nat} (h0 : RepC X0 (uE 0)) (h1 : RepC X1 (uE 1))
     (h2 : RepC X2 (uE 2)) (h3 : RepC X3 (uE 3)) (h4 : RepC X4 (uE 4)) (h5 : RepC X5 (uE 5))
     (k x : Nat) (hx : x < 1408) : itP X0 X1 X2 X3 X4 X5 k x = (itE k ⟨x, hx⟩).val := by
   unfold itP
-  simp only [strictN_app']
+  simp only [CFSG.KS.PF.strictN_eqP]
   exact pt_step h0 hx (pt_step h1 hx (pt_step h2 hx (pt_step h3 hx (pt_step h4 hx
     (pt_first h5 hx)))))
 
@@ -88,50 +87,44 @@ theorem basicB_parts {X0 X1 X2 X3 X4 X5 Z1 : Nat} (h : basicB X0 X1 X2 X3 X4 X5 
       (∀ k < 63, bIf(Nat.beq (itP X0 X1 X2 X3 X4 X5 (Nat.succ k) 0) 0,
         bIf(Nat.beq (itP X0 X1 X2 X3 X4 X5 (Nat.succ k) 1) 1, false, true), true) = true) := by
   unfold basicB at h
-  obtain ⟨a0, h⟩ := CFSG.KD.HN1408.mkA h
-  obtain ⟨a1, h⟩ := CFSG.KD.HN1408.mkA h
-  obtain ⟨a2, h⟩ := CFSG.KD.HN1408.mkA h
-  obtain ⟨a3, h⟩ := CFSG.KD.HN1408.mkA h
-  obtain ⟨a4, h⟩ := CFSG.KD.HN1408.mkA h
-  obtain ⟨a5, h⟩ := CFSG.KD.HN1408.mkA h
-  obtain ⟨c01, h⟩ := CFSG.KD.HN1408.mkA h
-  obtain ⟨c02, h⟩ := CFSG.KD.HN1408.mkA h
-  obtain ⟨c03, h⟩ := CFSG.KD.HN1408.mkA h
-  obtain ⟨c04, h⟩ := CFSG.KD.HN1408.mkA h
-  obtain ⟨c05, h⟩ := CFSG.KD.HN1408.mkA h
-  obtain ⟨c12, h⟩ := CFSG.KD.HN1408.mkA h
-  obtain ⟨c13, h⟩ := CFSG.KD.HN1408.mkA h
-  obtain ⟨c14, h⟩ := CFSG.KD.HN1408.mkA h
-  obtain ⟨c15, h⟩ := CFSG.KD.HN1408.mkA h
-  obtain ⟨c23, h⟩ := CFSG.KD.HN1408.mkA h
-  obtain ⟨c24, h⟩ := CFSG.KD.HN1408.mkA h
-  obtain ⟨c25, h⟩ := CFSG.KD.HN1408.mkA h
-  obtain ⟨c34, h⟩ := CFSG.KD.HN1408.mkA h
-  obtain ⟨c35, h⟩ := CFSG.KD.HN1408.mkA h
-  obtain ⟨c45, h⟩ := CFSG.KD.HN1408.mkA h
-  obtain ⟨ez, h⟩ := CFSG.KD.HN1408.mkA h
+  obtain ⟨a0, h⟩ := SporSch.Pf.band_t h
+  obtain ⟨a1, h⟩ := SporSch.Pf.band_t h
+  obtain ⟨a2, h⟩ := SporSch.Pf.band_t h
+  obtain ⟨a3, h⟩ := SporSch.Pf.band_t h
+  obtain ⟨a4, h⟩ := SporSch.Pf.band_t h
+  obtain ⟨a5, h⟩ := SporSch.Pf.band_t h
+  obtain ⟨c01, h⟩ := SporSch.Pf.band_t h
+  obtain ⟨c02, h⟩ := SporSch.Pf.band_t h
+  obtain ⟨c03, h⟩ := SporSch.Pf.band_t h
+  obtain ⟨c04, h⟩ := SporSch.Pf.band_t h
+  obtain ⟨c05, h⟩ := SporSch.Pf.band_t h
+  obtain ⟨c12, h⟩ := SporSch.Pf.band_t h
+  obtain ⟨c13, h⟩ := SporSch.Pf.band_t h
+  obtain ⟨c14, h⟩ := SporSch.Pf.band_t h
+  obtain ⟨c15, h⟩ := SporSch.Pf.band_t h
+  obtain ⟨c23, h⟩ := SporSch.Pf.band_t h
+  obtain ⟨c24, h⟩ := SporSch.Pf.band_t h
+  obtain ⟨c25, h⟩ := SporSch.Pf.band_t h
+  obtain ⟨c34, h⟩ := SporSch.Pf.band_t h
+  obtain ⟨c35, h⟩ := SporSch.Pf.band_t h
+  obtain ⟨c45, h⟩ := SporSch.Pf.band_t h
+  obtain ⟨ez, h⟩ := SporSch.Pf.band_t h
   exact ⟨a0, a1, a2, a3, a4, a5, c01, c02, c03, c04, c05, c12, c13, c14, c15, c23, c24, c25, c34,
     c35, c45, Nat.eq_of_beq_eq_true ez, fun k hk => allN_spec h k hk⟩
 
 theorem basic_parts : basicB (U 0) (U 1) (U 2) (U 3) (U 4) (U 5) (WK wordZ₁) = true := by
   have h := basic_ok
   unfold basicK at h
-  simp only [strictB_app] at h
+  simp only [CFSG.KS.Raw.strictB_eq] at h
   exact h
 
 theorem sq_of_involK {X : Nat} {g : Equiv.Perm (Fin 1408)} (hX : RepC X g) (h : involK X = true) :
     g * g = 1 := by
   unfold involK at h
-  obtain ⟨e, -⟩ := CFSG.KD.HN1408.mkA h
+  obtain ⟨e, -⟩ := SporSch.Pf.band_t h
   have h1 := repC_pc hX hX
   rw [Nat.eq_of_beq_eq_true e] at h1
-  exact eq_of_repC h1 CzT.repC_idK
-
-theorem comm_of_commP {X Y : Nat} {g h : Equiv.Perm (Fin 1408)} (hX : RepC X g) (hY : RepC Y h)
-    (hc : commP X Y = true) : g * h = h * g := by
-  have h1 := repC_pc hX hY
-  rw [Nat.eq_of_beq_eq_true hc] at h1
-  exact eq_of_repC h1 (repC_pc hY hX)
+  exact eq_of_repC h1 Cent3.repC_idK
 
 theorem u_sq {i : Nat} (hi : i < 6) : uE i * uE i = 1 := by
   obtain ⟨a0, a1, a2, a3, a4, a5, -⟩ := basicB_parts basic_parts
@@ -236,11 +229,11 @@ theorem normB_parts {X0 X1 X2 X3 X4 X5 G l : Nat} (h : normB X0 X1 X2 X3 X4 X5 G
       (cond (Nat.beq i 3) X3 (cond (Nat.beq i 4) X4 X5))))) =
       pc (itK X0 X1 X2 X3 X4 X5 (aCode.getD (6 * l + i) 0)) G := by
   unfold normB at h
-  obtain ⟨e0, h⟩ := CFSG.KD.HN1408.mkA h
-  obtain ⟨e1, h⟩ := CFSG.KD.HN1408.mkA h
-  obtain ⟨e2, h⟩ := CFSG.KD.HN1408.mkA h
-  obtain ⟨e3, h⟩ := CFSG.KD.HN1408.mkA h
-  obtain ⟨e4, e5⟩ := CFSG.KD.HN1408.mkA h
+  obtain ⟨e0, h⟩ := SporSch.Pf.band_t h
+  obtain ⟨e1, h⟩ := SporSch.Pf.band_t h
+  obtain ⟨e2, h⟩ := SporSch.Pf.band_t h
+  obtain ⟨e3, h⟩ := SporSch.Pf.band_t h
+  obtain ⟨e4, e5⟩ := SporSch.Pf.band_t h
   interval_cases i
   · exact Nat.eq_of_beq_eq_true e0
   · exact Nat.eq_of_beq_eq_true e1
@@ -260,7 +253,7 @@ theorem norm_rel {l i : Nat} (hl : l < 3) (hi : i < 6) :
     elemW (normGens.getD l []) * uE i = itE (aCode.getD (6 * l + i) 0) * elemW (normGens.getD l []) := by
   have h := norm_ok
   unfold normK at h
-  simp only [strictB_app] at h
+  simp only [CFSG.KS.Raw.strictB_eq] at h
   have hl' := allN_spec h l hl
   have e := normB_parts hl' hi
   have r : ∀ l, l < 6 → RepC (U l) (uE l) := fun l hl => repU hl
@@ -310,7 +303,7 @@ theorem itE_cent (k : Nat) :
 theorem cent_parts : CzT.czScan CzT.T0 CzT.T1 (centRow (U 0) (U 1) (U 2) (U 3) (U 4) (U 5)) = true := by
   have h := cent_ok
   unfold centK at h
-  simp only [strictB_app] at h
+  simp only [CFSG.KS.Raw.strictB_eq] at h
   exact h
 
 theorem cent_le (hP : Nat.card ↥P1408 = 177408000) {x : Equiv.Perm (Fin 1408)} (hx : x ∈ P1408)
@@ -326,8 +319,8 @@ theorem cent_le (hP : Nat.card ↥P1408 = 177408000) {x : Equiv.Perm (Fin 1408)}
       ((CzT.t0P i * CzT.t1P j) ⟨y, hy⟩).val := fun y hy => CzT.ev_eq hi hj hy
   have hrow := CzT.czScan_spec cent_parts i hi j hj
   unfold centRow at hrow
-  simp only [strictB_app] at hrow
-  rcases CFSG.KD.HN1408.mkIf hrow with ⟨-, hany⟩ | ⟨hf, -⟩
+  simp only [CFSG.KS.Raw.strictB_eq] at hrow
+  rcases bIf_cases hrow with ⟨-, hany⟩ | ⟨hf, -⟩
   · obtain ⟨k, hk, hb⟩ := anyK_spec hany
     have e := itP_eq (r 0 (by norm_num)) (r 1 (by norm_num)) (r 2 (by norm_num))
       (r 3 (by norm_num)) (r 4 (by norm_num)) (r 5 (by norm_num)) k
@@ -389,7 +382,7 @@ theorem fuseRel_parts : ∀ k < 64,
       (WK (normGens.getD 1 [])) (WK (normGens.getD 2 [])) k = true := by
   have h := fuseRel_ok
   unfold fuseRelK at h
-  simp only [strictB_app] at h
+  simp only [CFSG.KS.Raw.strictB_eq] at h
   exact fun k hk => allN_spec h k hk
 
 theorem fuse_rel {k : Nat} (hk : k < 64) (hd : (aTree.getD k (0, 0, 0)).2.2 ≠ 0)
@@ -402,7 +395,7 @@ theorem fuse_rel {k : Nat} (hk : k < 64) (hd : (aTree.getD k (0, 0, 0)).2.2 ≠ 
     Bool.eq_false_iff.2 fun h' => hd (Nat.eq_of_beq_eq_true h')
   rw [e0] at h
   change strictB _ _ = true at h
-  simp only [strictB_app] at h
+  simp only [CFSG.KS.Raw.strictB_eq] at h
   have r : ∀ l, l < 6 → RepC (U l) (uE l) := fun l hl => repU hl
   have hG := pick3 (repC_word (normGens_letters (l := 0) (by norm_num)))
     (repC_word (normGens_letters (l := 1) (by norm_num)))

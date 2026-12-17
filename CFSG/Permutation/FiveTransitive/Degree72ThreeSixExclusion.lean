@@ -71,7 +71,7 @@ theorem fixed_ne_six
     obtain ⟨u,hu⟩ := Equiv.Perm.cycleType_prime_order (σ := rho z) (by rw [hzlocal]; decide)
     have hsum := (rho z).sum_cycleType
     rw [hu,Multiset.sum_replicate,nsmul_eq_mul,Nat.cast_id,hzlocal] at hsum
-    have hb := Finset.card_le_univ (rho z).support
+    have hb := Finset.card_le_univ (rho z).supportFinset
     rw [hFfin] at hb
     rw [Nat.card_eq_fintype_card,Equiv.Perm.card_fixedPoints,(rho z).sum_cycleType,hFfin]
     omega

@@ -4,6 +4,13 @@ public import CFSG.Quasithin.Vol2.Ch5Sec2M23Z
 public import CFSG.Quasithin.Vol2.Ch5Sec2M23Q
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.SE.Final
 public import CFSG.LocalAnalysis.ComponentClassification.UnbalancedAltSevenAlternating
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Mathlib.Combinatorics.SimpleGraph.IncMatrix
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
+import CFSG.Shared.LocalAnalysis.QuasithinUnique.Defs
+import CFSG.Shared.ThirdParty.QiuzhenCFSG.BenderSuzuki.External.Huppert.XI.theorem_3_3
 
 public section
 
@@ -63,56 +70,6 @@ theorem eq_one_of_pow_five {σ : Equiv.Perm (Fin 7)} (h5 : σ ^ 5 = 1)
   · exact key (· ∈ ({3, 4, 5, 6} : Finset (Fin 7))) hs (by decide) x hx
   · exact key (· ∉ ({3, 4, 5, 6} : Finset (Fin 7))) (fun y => not_congr (hs y)) (by decide) x hx
 
-theorem inf_centerOf_ne_bot_of_le {G : Type} [Group G] [Finite G] {T U : Subgroup G}
-    (hT : IsPGroup 2 T) (hUT : U ≤ T) (hUn : T ≤ Subgroup.normalizer (U : Set G))
-    (hU : U ≠ ⊥) : U ⊓ centerOf T ≠ ⊥ := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have : Group.IsNilpotent T := hT.isNilpotent
-  have hnormal : (U.subgroupOf T).Normal := Subgroup.normal_subgroupOf_of_le_normalizer hUn
-  have hne : U.subgroupOf T ≠ ⊥ := by
-    intro h
-    apply hU
-    rw [← Subgroup.map_subgroupOf_eq_of_le hUT, h, Subgroup.map_bot]
-  obtain ⟨⟨y, hy⟩, hy1⟩ := Subgroup.ne_bot_iff_exists_ne_one.mp
-    (Group.IsNilpotent.inf_center_ne_bot_of_normal hne)
-  have hyC : (y : G) ∈ Subgroup.centralizer (T : Set G) := by
-    rw [Subgroup.mem_centralizer_iff]
-    intro t ht
-    exact congrArg Subtype.val (Subgroup.mem_center_iff.mp hy.2 ⟨t, ht⟩)
-  intro h
-  have hmem : (y : G) ∈ U ⊓ centerOf T := ⟨hy.1, y.2, hyC⟩
-  rw [h, Subgroup.mem_bot] at hmem
-  exact hy1 (Subtype.ext (Subtype.ext hmem))
-
-theorem mem_zpowers_involution_eq_one_or_eq {G : Type} [Group G] {z y : G}
-    (hz : orderOf z = 2) (hy : y ∈ Subgroup.zpowers z) : y = 1 ∨ y = z := by
-  obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.mp hy
-  rw [← zpow_mod_orderOf, hz]
-  have h2 : k % ((2 : ℕ) : ℤ) = 0 ∨ k % ((2 : ℕ) : ℤ) = 1 := by omega
-  rcases h2 with h | h
-  · left; rw [h, zpow_zero]
-  · right; rw [h, zpow_one]
-
-theorem mem_normalizer_zpowers_of_commute {G : Type} [Group G] {g x : G} (h : g * x = x * g) :
-    g ∈ Subgroup.normalizer (Subgroup.zpowers x : Set G) := by
-  have hc : Commute g x := h
-  have hk : ∀ k : ℤ, g * x ^ k * g⁻¹ = x ^ k := fun k => by
-    rw [(hc.zpow_right k).eq, mul_inv_cancel_right]
-  rw [Subgroup.mem_normalizer_iff]
-  intro y
-  constructor
-  · rintro ⟨k, rfl⟩
-    exact ⟨k, (hk k).symm⟩
-  · rintro ⟨k, hk'⟩
-    refine ⟨k, ?_⟩
-    have e : y = g⁻¹ * (x ^ k) * g := by
-      simp only at hk'
-      rw [hk']; group
-    rw [e]
-    have := hk k
-    calc x ^ k = g⁻¹ * (g * x ^ k * g⁻¹) * g := by group
-      _ = g⁻¹ * x ^ k * g := by rw [this]
-
 theorem eq_bot_of_mem_normalizer_of_orderOf_seven
     {P : Subgroup A7} (hP : IsPGroup 2 P) {x : A7}
     (hx : orderOf x = 7) (hxP : x ∈ Subgroup.normalizer (P : Set A7)) : P = ⊥ := by
@@ -131,7 +88,7 @@ theorem eq_bot_of_mem_normalizer_of_orderOf_seven
     have hcomm : (p : A7) * x = x * p := by
       calc (p : A7) * x = x * (p : A7) * x⁻¹ * x := by rw [hp]
         _ = x * p := by group
-    have hpN := mem_normalizer_zpowers_of_commute hcomm
+    have hpN := CGT.Hall82.Setting.normalizer_zpowers_of_commute hcomm
     have hd21 : orderOf (p : A7) ∣ 21 := hN21 ▸ Subgroup.orderOf_dvd_natCard _ hpN
     obtain ⟨k, hk⟩ := hP p
     have hd2 : orderOf (p : A7) ∣ 2 ^ k := by
@@ -181,80 +138,6 @@ theorem eq_bot_of_mem_normalizer_of_orderOf_seven
 section SL2
 
 variable {F : Type} [Field F]
-
-theorem exists_SL2_col (v : Fin 2 → F) (hv : v ≠ 0) :
-    ∃ A : Matrix.SpecialLinearGroup (Fin 2) F,
-      (A : Matrix (Fin 2) (Fin 2) F).mulVec ![1, 0] = v := by
-  by_cases h0 : v 0 = 0
-  · have h1 : v 1 ≠ 0 := by
-      intro h1
-      apply hv
-      ext i
-      fin_cases i <;> simp [h0, h1]
-    refine ⟨⟨!![0, -(v 1)⁻¹; v 1, 0], ?_⟩, ?_⟩
-    · rw [Matrix.det_fin_two_of]
-      simp [h1]
-    · ext i
-      fin_cases i <;> simp [Matrix.mulVec, dotProduct, Fin.sum_univ_two, h0]
-  · refine ⟨⟨!![v 0, 0; v 1, (v 0)⁻¹], ?_⟩, ?_⟩
-    · rw [Matrix.det_fin_two_of]
-      simp [h0]
-    · ext i
-      fin_cases i <;> simp [Matrix.mulVec, dotProduct, Fin.sum_univ_two]
-
-theorem exists_SL2_mulVec_eq {v w : Fin 2 → F} (hv : v ≠ 0) (hw : w ≠ 0) :
-    ∃ A : Matrix.SpecialLinearGroup (Fin 2) F, (A : Matrix (Fin 2) (Fin 2) F).mulVec v = w := by
-  obtain ⟨B, hB⟩ := exists_SL2_col v hv
-  obtain ⟨C, hC⟩ := exists_SL2_col w hw
-  refine ⟨C * B⁻¹, ?_⟩
-  rw [← hB, Matrix.mulVec_mulVec, ← Matrix.SpecialLinearGroup.coe_mul, inv_mul_cancel_right, hC]
-
-theorem card_fixed_le [Finite F] {A : Matrix (Fin 2) (Fin 2) F} (hA : A ≠ 1) :
-    Nat.card {w : Fin 2 → F // A.mulVec w = w} ≤ Nat.card F := by
-  obtain ⟨i, j, hij⟩ : ∃ i j, (A - 1) i j ≠ 0 := by
-    by_contra h
-    push Not at h
-    apply hA
-    have : A - 1 = 0 := by ext i j; exact h i j
-    exact sub_eq_zero.mp this
-  have key : ∀ w : Fin 2 → F, A.mulVec w = w →
-      (A - 1) i 0 * w 0 + (A - 1) i 1 * w 1 = 0 := by
-    intro w hw
-    have h1 : (A - 1).mulVec w = 0 := by rw [Matrix.sub_mulVec, Matrix.one_mulVec, hw, sub_self]
-    have h2 := congrFun h1 i
-    simpa [Matrix.mulVec, dotProduct, Fin.sum_univ_two] using h2
-  by_cases hq : (A - 1) i 1 = 0
-  · have hp : (A - 1) i 0 ≠ 0 := by
-      fin_cases j
-      · exact hij
-      · exact absurd hq hij
-    have h0 : ∀ w : {w : Fin 2 → F // A.mulVec w = w}, (w : Fin 2 → F) 0 = 0 := by
-      intro w
-      have := key w w.2
-      rw [hq, zero_mul, add_zero] at this
-      exact (mul_eq_zero.mp this).resolve_left hp
-    refine Nat.card_le_card_of_injective (fun w => (w : Fin 2 → F) 1) ?_
-    intro w w' h
-    apply Subtype.ext
-    ext k
-    fin_cases k
-    · simp [h0 w, h0 w']
-    · exact h
-  · have h1 : ∀ w : {w : Fin 2 → F // A.mulVec w = w},
-        (w : Fin 2 → F) 1 = -((A - 1) i 0 * (w : Fin 2 → F) 0) / (A - 1) i 1 := by
-      intro w
-      have := key w w.2
-      field_simp
-      linear_combination this
-    refine Nat.card_le_card_of_injective (fun w => (w : Fin 2 → F) 0) ?_
-    intro w w' h
-    apply Subtype.ext
-    have h' : (w : Fin 2 → F) 0 = (w' : Fin 2 → F) 0 := h
-    ext k
-    fin_cases k
-    · exact h'
-    · show (w : Fin 2 → F) 1 = (w' : Fin 2 → F) 1
-      rw [h1 w, h1 w', h']
 
 end SL2
 
@@ -400,15 +283,6 @@ theorem exists_conj_mem_of_isSylowTwoOf {T Y : Subgroup G} (hT : IsSylowTwoOf T 
   rw [CFSG.Quasithin.IsSylowIn.coe_toSylow, Subgroup.mem_subgroupOf] at hmem
   simpa using hmem
 
-omit [Finite G] in
-theorem card_left_eq_960_of_isAmalgamOfGroup
-    {G1 G2 : Subgroup G}
-    (hα : IsAmalgamOfGroup (RankTwoAmalgam.ofSubgroups G1 G2) (IsLieOverTwo .PSL 3 2)) :
-    Nat.card G1 = 960 := by
-  rcases isParabolicIsoData_of_isAmalgamOfGroup hα with ⟨φ₁, -, -, -⟩ | ⟨-, φ₂, -, -⟩
-  · rw [← Nat.card_congr φ₁.toEquiv, Asc94.card_m22TwoStab]
-  · rw [← Nat.card_congr φ₂.toEquiv, M22Witt.card_m22PtHexStab]
-
 theorem isBlock_L_of (h526 : Stmt5_2_6) (hsp : Stmt5_2_8_special)
     {T M L V H B D L₂ M2 : Subgroup G} {n : ℕ} (hyp : Hyp5_2_4 G T M L V H B D L₂ n)
     (hn : n = 2) (hlt : oTwoUpper H < M2) (hmax : quasithinIsMaximalLocal T M2) :
@@ -497,7 +371,7 @@ theorem setting_L_facts
   have e60 : 2 ^ 2 * ((2 ^ 2) ^ 2 - 1) = 60 := by norm_num
   rw [e60] at hcardL
   have hG1 : Nat.card ↥(L ⊔ (sec52S M H ⊓ L) ⊔ (B ⊓ oTwoUpper H)) = 960 :=
-    card_left_eq_960_of_isAmalgamOfGroup hM23.1
+    card_eq_960_of_isAmalgamOfGroup hM23.1
   have hLdvd : Nat.card L ∣ 960 := hG1 ▸ Subgroup.card_dvd_of_le (le_sup_left.trans le_sup_left)
   have hUQ : blockU L ≤ pCoreOf 2 L := by
     show ⁅pCoreOf 2 L, L⁆ ≤ pCoreOf 2 L
@@ -571,7 +445,7 @@ theorem pCoreOf_centralizer_eq_of_setting
   have hzGz : z ∈ Subgroup.centralizer ({z} : Set G) := (memGz z).mpr rfl
   have hzR : Subgroup.zpowers z ≤ pCoreOf 2 (Subgroup.centralizer ({z} : Set G)) := by
     refine CFSG.LieType.BorelTits.le_pCoreOf_of_le_normalizer 2
-      (Subgroup.zpowers_le.mpr hzGz) (fun g hg => mem_normalizer_zpowers_of_commute ?_) ?_
+      (Subgroup.zpowers_le.mpr hzGz) (fun g hg => CGT.Hall82.Setting.normalizer_zpowers_of_commute ?_) ?_
     · exact ((memGz g).mp hg).symm
     · exact IsPGroup.of_card (n := 1) (by rw [Nat.card_zpowers, hz2, pow_one])
   have hz1 : z ≠ 1 := by
@@ -893,7 +767,7 @@ theorem exists_conj_of_isLin2Type {L : Subgroup G} (hLin : IsLin2Type L 2)
     have h1 : β ⟨w, hw⟩ = 1 := h
     have h2 : (⟨w, hw⟩ : ↥(blockU L)) = 1 := hβi (by rw [h1, map_one])
     exact congrArg Subtype.val h2
-  obtain ⟨A, hA⟩ := exists_SL2_mulVec_eq (hne x hx hx1) (hne y hy hy1)
+  obtain ⟨A, hA⟩ := CFSG.exists_sl2_mulVec_eq (hne x hx hx1) (hne y hy hy1)
   obtain ⟨ℓ, hℓ⟩ := hαs A
   refine ⟨ℓ, ℓ.2, ?_⟩
   have hmem : (ℓ : G) * x * (ℓ : G)⁻¹ ∈ blockU L :=
@@ -924,11 +798,11 @@ theorem mem_blockU_of_setting {T M L V H B D L₂ : Subgroup G} {n : ℕ}
     intro hb
     rw [hb, Subgroup.card_bot] at hO16
     norm_num at hO16
-  have h := inf_centerOf_ne_bot_of_le hyp.sylow.1 hOT hTO hne
+  have h := E6.inf_centerOf_ne_bot hyp.sylow.1 hOT hTO hne
   rw [hzT] at h
   obtain ⟨⟨y, hy⟩, hy1⟩ := Subgroup.ne_bot_iff_exists_ne_one.mp h
   have hy1' : y ≠ 1 := fun h' => hy1 (Subtype.ext h')
-  rcases mem_zpowers_involution_eq_one_or_eq hz2 (Subgroup.mem_inf.mp hy).2 with h1 | h1
+  rcases eq_one_or_eq_of_mem_zpowers_two hz2 (Subgroup.mem_inf.mp hy).2 with h1 | h1
   · exact absurd h1 hy1'
   · rw [hbL, ← h1]
     exact (Subgroup.mem_inf.mp hy).1
@@ -1154,7 +1028,7 @@ theorem sup_eq_top_of_setting
     obtain ⟨-, ⟨α, hα, hαker⟩, -⟩ := hS.excA7
     have h1 := card_eq_card_modO2_mul M2
     have h2 : Nat.card (↥M2 ⧸ CFSG.pCore 2 ↥M2) = 2520 := by
-      rw [← card_alternatingGroup_seven]
+      rw [← card_alt7]
       exact Nat.card_congr ((QuotientGroup.quotientMulEquivOfEq hαker.symm).trans
         (QuotientGroup.quotientKerEquivOfSurjective α hα)).toEquiv
     rw [h1, h2, hU16]

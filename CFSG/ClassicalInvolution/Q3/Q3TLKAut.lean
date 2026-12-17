@@ -3,6 +3,9 @@ module
 public import CFSG.ClassicalInvolution.ModelFacts.Orth15D4Lift
 public import CFSG.ClassicalInvolution.Q3.Q3TKMem
 public import CFSG.ClassicalInvolution.Q3.Q3WL65
+import CFSG.Mathlib.Data.Nat.Init
+import CFSG.Mathlib.Order.Hom.PowersetCard
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -18,7 +21,7 @@ section Lift
 
 theorem sl2_eq_mul_three {K : Type} [Field K] [Finite K] (hK : Nat.card K = 3) (A : SL(2, K)) :
     ∃ x y : SL(2, K), x ^ 3 = 1 ∧ y ^ 3 = 1 ∧ (x⁻¹ * A * y⁻¹) ^ 3 = 1 := by
-  obtain ⟨ε⟩ := Q3W.nonempty_ringEquiv_zmod_three hK
+  obtain ⟨ε⟩ := nonempty_ringEquiv_zmod_three hK
   set e : SL(2, K) ≃* SL(2, ZMod 3) := Q3W.slEquiv ε 2 with he
   obtain ⟨x, y, hx, hy, hc⟩ := Q3T.sl2Three_eq_mul_three (e A)
   refine ⟨e.symm x, e.symm y, ?_, ?_, ?_⟩
@@ -57,7 +60,7 @@ theorem exists_fixed_lift_of_pow_three {N M : Type*} [Group N] [Group M] (θ : N
     rw [hs, ← pow_mul, mul_comm _ 3, pow_mul]
     exact orderOf_dvd_iff_pow_eq_one.mp (dvd_mul_right _ _)
   have hθs : θ s = g := by
-    rw [hs, map_pow, hs₀, pow_eq_pow_mod _ hg3, Q3T.mul_self_mod_three hm, pow_one]
+    rw [hs, map_pow, hs₀, pow_eq_pow_mod _ hg3, mul_self_mod_three hm, pow_one]
   have hsP : s ∈ P.comap θ := by
     rw [Subgroup.mem_comap, hθs]
     exact hg
@@ -105,7 +108,7 @@ theorem exists_aut_of_centralizing_at3 (hodd : Odd (Nat.card F)) (hF3 : Nat.card
       (∀ x ∈ fr.span, a x = c • x) ∧ (∃ μ : Fˣ, (μ : F) = c ^ 2 ∧
         ∀ v, Q (a v) = μ * Q v) := by
   classical
-  have h2 : (2 : F) ≠ 0 := two_ne_zero_of_odd_card hodd
+  have h2 : (2 : F) ≠ 0 := nb_two_ne_zero_of_odd_card hodd
   set θ := spinAction Q with hθ
   obtain ⟨α, hαψ, A, φ, μ, hsim, hmat⟩ := hlift
   set P : Subgroup ((ι → F) ≃ₗ[F] (ι → F)) := fr.La.range ⊔ fr.swap.La.range with hP

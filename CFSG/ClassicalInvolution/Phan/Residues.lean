@@ -211,7 +211,7 @@ theorem nullOn_of_runs (hσ : IsUnitaryInvolution σ)
     rw [← Set.Finite.cast_ncard_eq (Set.toFinite J)]
     exact_mod_cast hsmall
   push Not at hsmall
-  have hne : J.Nonempty := Set.nonempty_iff_ne_empty.2 fun hJ => by
+  have hne : J.Nonempty := Set.ne_empty_iff_nonempty.1 fun hJ => by
     rw [hJ, Set.ncard_empty] at hsmall
     omega
   by_cases hconv : ∀ j₁ ∈ J, ∀ j₂ ∈ J, ∀ g : Fin n, j₁ < g → g < j₂ → g ∈ J

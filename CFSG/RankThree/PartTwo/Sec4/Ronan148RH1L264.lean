@@ -2,6 +2,10 @@ module
 
 public import CFSG.RankThree.PartTwo.Sec4.Ronan148RH1L2
 public import CFSG.RankThree.PartTwo.Sec4.Ronan148SRowM24
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -60,7 +64,7 @@ theorem card_le_nine (e : X ≃* PSL2 (GaloisField 2 6)) {E : Subgroup (MulAut X
       fun β hβ => CFSG.RankThree.PartTwo.KFacts.mem_range_pglAction_of_rightHom_eq_one hβ.2
   have himg : Nat.card (E'.map ψ) ≤ 3 :=
     Item434SmallTwoOther.L264.card_map_rightHom_le_three hE'
-  have hcard := Item434Alt.card_eq_card_inf_ker_mul_card_map ψ E'
+  have hcard := card_eq_card_inf_ker_mul_card_map ψ E'
   refine ⟨?_, fun h9 => ?_⟩
   · rw [← hcardE, hcard]
     calc Nat.card (E' ⊓ ψ.ker : Subgroup _) * Nat.card (E'.map ψ) ≤ 3 * 3 :=
@@ -160,7 +164,7 @@ theorem exists_nine_le {W : Subgroup G} (hWe : CFSG.Assembly.IsElemAbelian 3 W)
   obtain ⟨W₀, hW₀⟩ := Sylow.exists_subgroup_card_pow_prime 3 (n := 2)
     (by rw [hk]; exact pow_dvd_pow 3 hk2)
   refine ⟨W₀.map W.subtype, Subgroup.map_subtype_le W₀,
-    isElemAbelian_mono (Subgroup.map_subtype_le W₀) hWe, ?_⟩
+    Sec19.SimsC198.isElemAbelian_of_le (Subgroup.map_subtype_le W₀) hWe, ?_⟩
   rw [Subgroup.card_map_of_injective W.subtype_injective, hW₀]
   norm_num
 
@@ -181,7 +185,7 @@ theorem false_of_partTwo_ext (hEF : partTwoE G = partTwoF G) {E : Subgroup G}
     exact ((show Commute f x from hfc x hx).zpow_left k).eq.symm
   have hBe : CFSG.Assembly.IsElemAbelian 3 (E ⊔ Subgroup.zpowers f) :=
     CFSG.RankThree.PartTwo.Sec13.isElemAbelian_sup hE.1
-      (CFSG.RankThree.PartTwo.Sec13.isElemAbelian_zpowers hf3) hc
+      (Quasithin.SBd19F.isElemAbelian_zpowers_of_cube hf3) hc
   have hf1 : f ≠ 1 := fun h => hfE (h ▸ E.one_mem)
   have hinf : E ⊓ Subgroup.zpowers f = ⊥ := by
     rw [inf_comm]
@@ -227,21 +231,6 @@ theorem mem_zpowers_of_mem_zpowers_three {x d : G} (hd3 : d ^ 3 = 1)
       rw [Nat.card_zpowers, Nat.card_zpowers, orderOf_eq_prime hx3 hx1, orderOf_eq_prime hd3 hd1])
   exact heq ▸ Subgroup.mem_zpowers d
 
-omit [Finite G] in
-theorem conj_pow_eq_of_forall {L : Subgroup G} {x y : G} (hyL : y ∈ L)
-    (h : ∀ l ∈ L, x * l * x⁻¹ = y * l * y⁻¹) (n : ℕ) :
-    ∀ l ∈ L, x ^ n * l * (x ^ n)⁻¹ = y ^ n * l * (y ^ n)⁻¹ := by
-  induction n with
-  | zero => intro l _; simp
-  | succ k ih =>
-    intro l hl
-    have hyl : y * l * y⁻¹ ∈ L := mul_mem (mul_mem hyL hl) (inv_mem hyL)
-    calc x ^ (k + 1) * l * (x ^ (k + 1))⁻¹ = x ^ k * (x * l * x⁻¹) * (x ^ k)⁻¹ := by
-          rw [pow_succ]; group
-      _ = x ^ k * (y * l * y⁻¹) * (x ^ k)⁻¹ := by rw [h l hl]
-      _ = y ^ k * (y * l * y⁻¹) * (y ^ k)⁻¹ := ih _ hyl
-      _ = y ^ (k + 1) * l * (y ^ (k + 1))⁻¹ := by rw [pow_succ]; group
-
 theorem false_of_l264 (hEF : partTwoE G = partTwoF G)
     {A L : Subgroup G} (hA : Late.IsE27 A) (hAN : A ≤ Subgroup.normalizer (L : Set G))
     (hZ : Subgroup.center L = ⊥) (eL : L ≃* PSL2 (GaloisField 2 6)) {d : G} (hdA : d ∈ A)
@@ -276,7 +265,7 @@ theorem false_of_l264 (hEF : partTwoE G = partTwoF G)
       exact ((show Commute d y from (hWd y hy).symm).zpow_left i).eq
     have hEe : CFSG.Assembly.IsElemAbelian 3 (Subgroup.zpowers d ⊔ W) :=
       CFSG.RankThree.PartTwo.Sec13.isElemAbelian_sup
-        (CFSG.RankThree.PartTwo.Sec13.isElemAbelian_zpowers hd3) hWe hcE
+        (Quasithin.SBd19F.isElemAbelian_zpowers_of_cube hd3) hWe hcE
     have hdW : d ∉ W := by
       intro h
       apply hLd
@@ -333,7 +322,7 @@ theorem false_of_l264 (hEF : partTwoE G = partTwoF G)
       (Subgroup.mem_centralizer_singleton_iff.mp (hEf he)).symm
   set W := A ⊓ Subgroup.centralizer (L : Set G) with hWdef
   have hWA : W ≤ A := inf_le_left
-  have hWe : CFSG.Assembly.IsElemAbelian 3 W := isElemAbelian_mono hWA hA.1
+  have hWe : CFSG.Assembly.IsElemAbelian 3 W := Sec19.SimsC198.isElemAbelian_of_le hWA hA.1
   have hW3 : Nat.card W ≤ 3 := by
     by_contra hgt
     push Not at hgt

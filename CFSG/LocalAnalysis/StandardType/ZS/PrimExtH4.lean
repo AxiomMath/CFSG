@@ -5,6 +5,7 @@ public import CFSG.LocalAnalysis.StandardType.ZS.PrimExtSetting
 import CFSG.LocalAnalysis.StandardType.ZS.Basic
 import CFSG.LocalAnalysis.StandardType.ZS.BlockSuccRankOne
 import CFSG.LocalAnalysis.StandardType.ZS.PrimExtH3Gen
+import CFSG.Mathlib.LinearAlgebra.Matrix.Determinant.Basic
 
 attribute [-instance] instAddCommGroupOfIsSimpleAddGroupOfIsNilpotent
 
@@ -15,22 +16,6 @@ namespace CFSG.StandardType.ZS
 variable {p : ℕ} [Fact p.Prime] {U : Type} [AddCommGroup U] [Module (ZMod p) U]
 
 open scoped Matrix
-
-private theorem isUnit_det_of_mul_self {n : ℕ} {K : Type} [Field K]
-    (M : Matrix (Fin n) (Fin n) K) (h : M * M = 1) : IsUnit M.det :=
-  isUnit_iff_exists.mpr ⟨M.det, by rw [← Matrix.det_mul, h, Matrix.det_one],
-    by rw [← Matrix.det_mul, h, Matrix.det_one]⟩
-
-private theorem isUnit_diagSignMat_det_five {n : ℕ} (i : Fin n) :
-    IsUnit (diagSignMat i : Matrix (Fin n) (Fin n) (ZMod p)).det := by
-  rw [show (diagSignMat i : Matrix (Fin n) (Fin n) (ZMod p)).det = -1 by
-    rw [show (diagSignMat i : Matrix (Fin n) (Fin n) (ZMod p)) =
-      Matrix.diagonal (fun j => if j = i then -1 else 1) from rfl, Matrix.det_diagonal]
-    rw [Finset.prod_eq_single i]
-    · simp
-    · intro j _ hji; simp [hji]
-    · intro hi; exact absurd (Finset.mem_univ i) hi]
-  exact isUnit_neg_one
 
 private theorem exists_toMatrix_eq_of_isUnit_det {n : ℕ} (f : Module.Basis (Fin n) (ZMod p) U)
     {M : Matrix (Fin n) (Fin n) (ZMod p)} (hdet : IsUnit M.det) :
@@ -404,11 +389,11 @@ theorem exists_isCentralizingSplit_of_h4Mats (hp5 : p ≠ 5) [Module.Finite (ZMo
   have hzdet : IsUnit (diagSignMat (0 : Fin 5) * diagSignMat (1 : Fin 5) *
       diagSignMat (2 : Fin 5) : Matrix (Fin 5) (Fin 5) (ZMod p)).det := by
     rw [Matrix.det_mul, Matrix.det_mul]
-    exact IsUnit.mul (IsUnit.mul (isUnit_diagSignMat_det_five 0) (isUnit_diagSignMat_det_five 1))
-      (isUnit_diagSignMat_det_five 2)
+    exact IsUnit.mul (IsUnit.mul (isUnit_det_diagSignMat 0) (isUnit_det_diagSignMat 1))
+      (isUnit_det_diagSignMat 2)
   obtain ⟨z, hz⟩ := exists_toMatrix_eq_of_isUnit_det f hzdet
   obtain ⟨τ, hτ⟩ := exists_toMatrix_eq_of_isUnit_det f
-    (isUnit_diagSignMat_det_five (3 : Fin 5))
+    (isUnit_det_diagSignMat (3 : Fin 5))
   obtain ⟨hfr, hdim5, hirr5⟩ := hH5 U f α hp2 hp5 hα h₁ z τ hh₁ hz hτ
   have hfrH : PrimFrameData p H h₁ z τ := by rw [hfH]; exact hfr
   obtain ⟨b, hpair⟩ := exists_pair hp2 S hneg hfrH
@@ -438,7 +423,7 @@ private theorem isRefl_diagSignMat5 (hp2 : p ≠ 2) (f : Module.Basis (Fin 5) (Z
   have hsum : (∑ k : Fin 5, (Pi.single i (2 : ZMod p)) k * (Pi.single i (1 : ZMod p)) k) =
         (2 : ZMod p) := by
     fin_cases i <;> simp [Fin.sum_univ_five, Pi.single_eq_same, Pi.single_eq_of_ne]
-  exact isRefl_of_toMatrix hp2 f (by rw [hh]; exact hbs) hsum
+  exact FFourCoord.isRefl_of_toMatrix hp2 f (by rw [hh]; exact hbs) hsum
 
 private theorem isRefl_h4BlockMat (hp2 : p ≠ 2) {α : ZMod p} (hα : α ^ 2 = α + 1)
     (f : Module.Basis (Fin 5) (ZMod p) U) {a : U ≃ₗ[ZMod p] U}
@@ -456,7 +441,7 @@ private theorem isRefl_h4BlockMat (hp2 : p ≠ 2) {α : ZMod p} (hα : α ^ 2 = 
     simp [Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val]
     field_simp [h2]
     ring
-  exact isRefl_of_toMatrix hp2 f (by rw [ha, hbs]) hsum
+  exact FFourCoord.isRefl_of_toMatrix hp2 f (by rw [ha, hbs]) hsum
 
 private theorem toMatrix_injective {f : Module.Basis (Fin 5) (ZMod p) U}
     {g h : U ≃ₗ[ZMod p] U}
@@ -533,7 +518,7 @@ private theorem zs3g_sub_mem_ker {f : Module.Basis (Fin 5) (ZMod p) U} {h₁ g :
     congrFun (LinearMap.toMatrix_mulVec_repr f f (h₁ : U →ₗ[ZMod p] U) (g v - v)).symm j
   have hsub : f.repr ((g : U →ₗ[ZMod p] U) v - v) =
       LinearMap.toMatrix f f (g : U →ₗ[ZMod p] U) *ᵥ f.repr v - f.repr v := by
-    rw [map_sub, Finsupp.coe_sub]
+    rw [map_sub, FunLike.coe_sub]
     rw [← LinearMap.toMatrix_mulVec_repr f f (g : U →ₗ[ZMod p] U) v]
   rw [h1j, hh₁]
   change (diagSignMat 0 *ᵥ f.repr ((g : U →ₗ[ZMod p] U) v - v)) j =

@@ -43,7 +43,7 @@ theorem isChevTwoLayered_su6Levi_subgroupOf {f : ℕ} {k : Type} [Field k] [Alge
       TauCeti.LieTypeIndex.isDuplicateRepresentative_iff]
     simp [TauCeti.PrimePower.card_def]
   obtain ⟨-, K', _, _, hK', ⟨e⟩⟩ :=
-    CFSG.GH74.Generic.stated_of_lieModel_PSU
+    GH74.Generic.BProg.B2.T4.T4OutCore.stated_PSU
       (TwistedE6Pilot.lieModel_su6Levi_subgroupOf hf hk hK hσ)
   obtain ⟨eCat⟩ := CFSG.HardMathSupport.Curtis.Coordinator.AnisoE7.exists_catEquiv_statedProj
     (q := q) hv (ℓ := 2) (f := f) rfl rfl K' hK'
@@ -61,11 +61,11 @@ theorem isChevTwoLayered_su6Levi_subgroupOf {f : ℕ} {k : Type} [Field k] [Alge
   have hZsu : Subgroup.center (TwistedE6Pilot.su6Levi σ) = ⊥ :=
     (CFSG.LocalCores.isQuasisimple_of_isSimpleGroup hnc).2
   have hZ : Subgroup.center ↥L = ⊥ :=
-    F4Pilot.center_eq_bot_congr
+    center_eq_bot_congr
       (Subgroup.subgroupOfEquivOfLe (TwistedE6Pilot.su6Levi_le_graphFixedRootGroup σ)).symm hZsu
   let eZ : ↥L ⧸ Subgroup.center ↥L ≃* ↥L :=
     (QuotientGroup.quotientMulEquivOfEq hZ).trans QuotientGroup.quotientBot
-  exact isChevSimple_of_mulEquiv eZ hchev
+  exact LocalAnalysis.GLTheoremA.chev_isChevSimple_of_mulEquiv eZ hchev
 
 end Levi
 
@@ -165,7 +165,7 @@ theorem derivedAt_twE6_typed {f : ℕ} (hf : 1 ≤ f) {X : Type} [Group X] [Fini
     rw [AutSt.ker_eq_center hker hC]
     refine le_antisymm (RootDetectTwE6.ker_le_center f π hπvalT) fun z hz => ?_
     rw [MonoidHom.mem_ker]
-    have hzc := RootCentExc.map_mem_center_of_surjective hπ hz
+    have hzc := map_mem_center_of_surjective hπ hz
     rw [hZ, Subgroup.mem_bot] at hzc
     exact hzc
   obtain ⟨x, c, hcθ, hc⟩ := hzx

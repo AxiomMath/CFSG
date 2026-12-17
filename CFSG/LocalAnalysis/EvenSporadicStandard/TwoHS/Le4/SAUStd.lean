@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.EvenSporadicStandard.TwoHS.Le4.SAUType
 public import CFSG.LocalAnalysis.EvenSporadicStandard.TwoHS.Le4.SAUOrb
+import CFSG.Mathlib.GroupTheory.GroupAction.Basic
 
 public section
 
@@ -35,7 +36,7 @@ theorem exists_conf_at (H : Sect7Hyps G L f s y S₀ n) {r0 : G} {Θ0 : HModel �
 theorem SAU.IsW.not_mem_LF (H : Sect7Hyps G L f s y S₀ n) (h : Sect8Hyp C f n S₀) {u : G}
     (hu : SAU.IsW C f L y u) : u ∉ L ⊔ zpowers f := by
   intro hmem
-  obtain ⟨l, hl, i, hu'⟩ := exists_mul_zpow_of_mem_sup (SAU.hcom H) hmem
+  obtain ⟨l, hl, i, hu'⟩ := exists_mul_zpow_of_mem_sup_zpowers (SAU.hcom H) hmem
   have hcu : u * f = f * u := by
     rw [hu']
     exact ((show Commute l f from SAU.hcom H l hl).mul_left

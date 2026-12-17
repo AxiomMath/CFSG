@@ -1,6 +1,10 @@
 module
 
 public import CFSG.HardMathSupport.Solomon.Coordinator.Th1J1.Hyp
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -19,20 +23,9 @@ theorem not_two_dvd_relIndex_inf {R S K : Subgroup G} (hSR : S ≤ R) (_hS : IsP
     (hSyl : ¬ 2 ∣ S.relIndex R) (hKR : K ≤ R) (hKn : R ≤ Subgroup.normalizer (K : Set G)) :
     ¬ 2 ∣ (S ⊓ K).relIndex K := by
   have hSK : S ≤ Subgroup.normalizer (K : Set G) := hSR.trans hKn
-  rw [← relIndex_sup_of_le_normalizer hSK]
+  rw [← relIndex_sup_eq_relIndex_inf_of_normalizes hSK]
   have h1 := Subgroup.relIndex_mul_relIndex S (S ⊔ K) R le_sup_left (sup_le hSR hKR)
   exact fun h => hSyl (h.trans ⟨_, h1.symm⟩)
-
-omit [Finite G] in
-private theorem coe_mem_normalizer_of_subgroupOf {R P : Subgroup G} (hPR : P ≤ R) {y : ↥R}
-    (hy : y ∈ Subgroup.normalizer ((P.subgroupOf R : Subgroup ↥R) : Set ↥R)) :
-    (y : G) ∈ Subgroup.normalizer (P : Set G) := by
-  have key : ∀ y : ↥R, y ∈ Subgroup.normalizer ((P.subgroupOf R : Subgroup ↥R) : Set ↥R) →
-      ∀ x ∈ P, (y : G) * x * (y : G)⁻¹ ∈ P := by
-    intro y hy x hx
-    exact (Subgroup.mem_normalizer_iff.1 hy ⟨x, hPR hx⟩).1 hx
-  refine mem_normalizer_of_conj_mem' (key y hy) (fun x hx => ?_)
-  simpa using key y⁻¹ (inv_mem hy) x hx
 
 theorem exists_mul_mem_normalizer {R S K : Subgroup G} (hSR : S ≤ R) (hS : IsPGroup 2 S)
     (hSyl : ¬ 2 ∣ S.relIndex R) (hKR : K ≤ R) (hKn : R ≤ Subgroup.normalizer (K : Set G)) :
@@ -53,7 +46,7 @@ theorem exists_mul_mem_normalizer {R S K : Subgroup G} (hSR : S ≤ R) (hS : IsP
       Subgroup.normalizer (((S ⊓ K).subgroupOf R : Subgroup ↥R) : Set ↥R) := by
     rw [sup_comm, htop]; exact Subgroup.mem_top _
   obtain ⟨z, hz, y, hy, hzy⟩ := Subgroup.mem_sup_of_normal_left.1 hmem
-  refine ⟨z, hz, y, ⟨coe_mem_normalizer_of_subgroupOf hPR hy, y.2⟩, ?_⟩
+  refine ⟨z, hz, y, ⟨OddStandard.Solomon75.ec_mem_normalizer_of_subgroupOf hPR hy, y.2⟩, ?_⟩
   exact (congrArg Subtype.val hzy).symm
 
 theorem fac_of_normal {R S K T₁ T₂ : Subgroup G} (hSR : S ≤ R) (hS : IsPGroup 2 S)
@@ -114,70 +107,7 @@ theorem fac_of_normal {R S K T₁ T₂ : Subgroup G} (hSR : S ≤ R) (hS : IsPGr
     exact R.mul_mem hx.2 hy.2
   · exact hsub
 
-omit [Finite G] in
-private theorem le_normalizer_sup {R A B : Subgroup G} (hA : R ≤ Subgroup.normalizer (A : Set G))
-    (hB : R ≤ Subgroup.normalizer (B : Set G)) :
-    R ≤ Subgroup.normalizer ((A ⊔ B : Subgroup G) : Set G) := by
-  have key : ∀ g ∈ R, ∀ x ∈ A ⊔ B, g * x * g⁻¹ ∈ A ⊔ B := by
-    intro g hg
-    have h1 : A ⊔ B ≤ (A ⊔ B).comap (MulAut.conj g).toMonoidHom :=
-      sup_le (fun x hx => Subgroup.mem_sup_left ((Subgroup.mem_normalizer_iff.1 (hA hg) x).1 hx))
-        (fun x hx => Subgroup.mem_sup_right ((Subgroup.mem_normalizer_iff.1 (hB hg) x).1 hx))
-    exact fun x hx => h1 hx
-  intro g hg
-  exact mem_normalizer_of_conj_mem' (key g hg)
-    (fun x hx => by simpa using key g⁻¹ (inv_mem hg) x hx)
-
-omit [Finite G] in
-private theorem le_normalizer_inf {A X Y : Subgroup G} (hX : A ≤ Subgroup.normalizer (X : Set G))
-    (hY : A ≤ Subgroup.normalizer (Y : Set G)) :
-    A ≤ Subgroup.normalizer ((X ⊓ Y : Subgroup G) : Set G) := by
-  intro g hg
-  rw [Subgroup.mem_normalizer_iff]
-  intro h
-  rw [Subgroup.mem_inf, Subgroup.mem_inf]
-  exact and_congr (Subgroup.mem_normalizer_iff.1 (hX hg) h)
-    (Subgroup.mem_normalizer_iff.1 (hY hg) h)
-
-omit [Finite G] in
-private theorem inf_sup_eq_of_le {S L K : Subgroup G} (hKS : K ≤ S)
-    (hKL : K ≤ Subgroup.normalizer (L : Set G)) : S ⊓ (L ⊔ K) = (S ⊓ L) ⊔ K := by
-  apply le_antisymm
-  · intro x hx
-    obtain ⟨hxS, hxLK⟩ := Subgroup.mem_inf.1 hx
-    have hx' : x ∈ ((L ⊔ K : Subgroup G) : Set G) := hxLK
-    rw [Subgroup.coe_mul_of_right_le_normalizer_left L K hKL] at hx'
-    obtain ⟨l, hl, k, hk, rfl⟩ := hx'
-    have hlS : l ∈ S := by
-      have := mul_mem hxS (inv_mem (hKS hk))
-      simpa using this
-    exact Subgroup.mul_mem_sup (Subgroup.mem_inf.2 ⟨hlS, hl⟩) hk
-  · exact sup_le (inf_le_inf_left S le_sup_left) (le_inf hKS le_sup_right)
-
-private theorem le_of_not_two_dvd_relIndex {A B : Subgroup G} (hB : IsPGroup 2 B)
-    (h : ¬ 2 ∣ A.relIndex B) : B ≤ A := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  obtain ⟨n, hn⟩ := (IsPGroup.iff_card (p := 2)).1 hB
-  have hd := Subgroup.relIndex_dvd_card A B
-  rw [hn] at hd
-  obtain ⟨j, -, hj⟩ := (Nat.dvd_prime_pow Nat.prime_two).1 hd
-  have hj0 : j = 0 := by
-    by_contra hj0
-    exact h (hj ▸ dvd_pow_self 2 hj0)
-  rw [hj0, pow_zero] at hj
-  exact Subgroup.relIndex_eq_one.1 hj
-
-private theorem relIndex_sup_right_of_le_normalizer {S M : Subgroup G}
-    (hSM : S ≤ Subgroup.normalizer (M : Set G)) :
-    M.relIndex (S ⊔ M) = (S ⊓ M).relIndex S := by
-  have h1 := Subgroup.relIndex_mul_relIndex (S ⊓ M) S (S ⊔ M) inf_le_left le_sup_left
-  have h2 := Subgroup.relIndex_mul_relIndex (S ⊓ M) M (S ⊔ M) inf_le_right le_sup_right
-  rw [relIndex_sup_of_le_normalizer hSM] at h1
-  have hpos : (S ⊓ M).relIndex M ≠ 0 := Subgroup.index_ne_zero_of_finite
-  apply Nat.eq_of_mul_eq_mul_left (Nat.pos_of_ne_zero hpos)
-  rw [h2, ← h1, mul_comm]
-
-private theorem exists_chief_aux {X : Type} [Group X] [Finite X] [Group.IsSolvable X]
+public theorem exists_chief_aux {X : Type} [Group X] [Finite X] [Group.IsSolvable X]
     {L : Subgroup X} [L.Normal] (hL : L ≠ ⊤) :
     ∃ M : Subgroup X, L < M ∧ M.Normal ∧ ∃ p : ℕ, p.Prime ∧ ∃ k : ℕ, L.relIndex M = p ^ k := by
   have hcard : Nat.card (X ⧸ L) ≠ 1 := by
@@ -223,7 +153,7 @@ private theorem exists_chief_aux {X : Type} [Group X] [Finite X] [Group.IsSolvab
   obtain ⟨k, hk⟩ := (IsPGroup.iff_card (p := q.1.1)).1 hAp
   exact ⟨M, lt_of_le_of_ne hLM hLM', hAn.comap _, q.1.1, hqp, k, h3.trans hk⟩
 
-private theorem exists_chief {R L : Subgroup G} (hR : Group.IsSolvable ↥R) (hLR : L < R)
+public theorem exists_chief {R L : Subgroup G} (hR : Group.IsSolvable ↥R) (hLR : L < R)
     (hLn : R ≤ Subgroup.normalizer (L : Set G)) :
     ∃ M : Subgroup G, L < M ∧ M ≤ R ∧ R ≤ Subgroup.normalizer (M : Set G) ∧
       ∃ p : ℕ, p.Prime ∧ ∃ k : ℕ, L.relIndex M = p ^ k := by
@@ -232,7 +162,7 @@ private theorem exists_chief {R L : Subgroup G} (hR : Group.IsSolvable ↥R) (hL
     (Subgroup.normal_subgroupOf_iff_le_normalizer hLR.le).2 hLn
   have hLtop : L.subgroupOf R ≠ ⊤ := by
     intro h
-    obtain ⟨x, hxR, hxL⟩ := _root_.IsConcreteLE.exists_of_lt hLR
+    obtain ⟨x, hxR, hxL⟩ := _root_.exists_mem_notMem_of_lt hLR
     apply hxL
     have : (⟨x, hxR⟩ : ↥R) ∈ L.subgroupOf R := h ▸ Subgroup.mem_top _
     exact this
@@ -286,9 +216,9 @@ theorem fac_of_local {S T₁ T₂ : Subgroup G}
       intro K hKR hKn hK2
       have hKS : K ≤ S := (hUmax K hKR hKn hK2).trans hUS
       have hmem : L ⊔ K ∈ 𝓛 := by
-        refine ⟨sup_le hLR hKR, le_normalizer_sup hLn hKn, ?_⟩
-        rw [inf_sup_eq_of_le hKS (hKR.trans hLn)]
-        exact le_normalizer_sup hSLn hKn
+        refine ⟨sup_le hLR hKR, Quasithin.H13.Ch4.CentK.le_normalizer_sup_centKU5 hLn hKn, ?_⟩
+        rw [inf_sup_of_le hKS (hKR.trans hLn)]
+        exact Quasithin.H13.Ch4.CentK.le_normalizer_sup_centKU5 hSLn hKn
       have := hmax hmem le_sup_left
       exact le_inf hKS (le_sup_right.trans this)
     have hUeq : S ⊓ L = U := by
@@ -319,7 +249,7 @@ theorem fac_of_local {S T₁ T₂ : Subgroup G}
         have hN₁lt : N₁ < R :=
           lt_of_le_of_ne hN₁R fun h => hMS (by rw [← h]; exact inf_le_left)
         have hSN₁ : S ≤ N₁ :=
-          le_inf (le_normalizer_inf Subgroup.le_normalizer hSM) hSR
+          le_inf (le_normalizer_inf' Subgroup.le_normalizer hSM) hSR
         have hFacN₁ : Fac N₁ T₁ T₂ := ih' N₁ (hR.mono hSN₁ hN₁R) hN₁lt
         by_cases hMSR : M ⊔ S < R
         · have hFacMS : Fac (M ⊔ S) T₁ T₂ :=
@@ -329,7 +259,7 @@ theorem fac_of_local {S T₁ T₂ : Subgroup G}
           have hMSeq : M ⊔ S = R := eq_of_le_of_not_lt (sup_le hMR hSR) hMSR
           apply hLS
           have hRM : M.relIndex R = (S ⊓ M).relIndex S := by
-            rw [← hMSeq, sup_comm, relIndex_sup_right_of_le_normalizer hSM]
+            rw [← hMSeq, sup_comm, relIndex_sup_eq_inf hSM]
           obtain ⟨n, hn⟩ := (IsPGroup.iff_card (p := 2)).1 hS2
           have h1 : M.relIndex R ∣ 2 ^ n := by
             rw [hRM, ← hn]; exact Subgroup.relIndex_dvd_card _ _

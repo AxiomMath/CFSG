@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.StandardType.GGE6DepKClassOrbit
 public import CFSG.LocalAnalysis.StandardType.GGE6DepKClassForm
 public import CFSG.LocalAnalysis.StandardType.GGE6DepKClassGen
+import CFSG.Mathlib.Data.ZMod.Defs
 
 public section
 
@@ -25,7 +26,7 @@ theorem kclass {c : ZMod 3} {h : Vec6} (hn : normK c h = 1) (hg : KGen c h) :
     rw [Matrix.mulVec_add, Matrix.mulVec_add, Matrix.mulVec_smul, Matrix.mulVec_smul, hsw,
       evalWord_gS_xs, evalWord_gS_xx]
   have hconj := rK_conj (c := c) (evalWord_gS_mul_reverse sw) (evalWord_gS_isometry c sw) h
-  rw [hsh, rK_std] at hconj
+  rw [hsh, rK_std_all] at hconj
   obtain ⟨h1, h2⟩ := rK_std_arith c (h 4) (h 5) hf
   exact ⟨sw, h 4, h 5, c * h 5 - c * c * h 4, c * h 4 - h 5, h1, hf, h2, hconj⟩
 

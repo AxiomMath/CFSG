@@ -1,6 +1,9 @@
 module
 
 public import CFSG.LocalAnalysis.GLTheoremA.S10.Lemma105
+import CFSG.Mathlib.GroupTheory.Coset.Defs
+import CFSG.TauCeti.GroupTheory.SpecificGroups.CFSG.Index
+import CFSG.Shared.Mathlib.GroupTheory.Index_3
 
 public section
 
@@ -43,23 +46,12 @@ theorem hasTL_of_caseU (hc : S10Ctx G p) (hin : Lemma103Inputs G p) {B : Subgrou
   rw [eq_bot_of_le_odd hT2 hodd hTO]
   simp
 
-private theorem caseU_isSimple_of_isU4eight {S : Type} [Group S] (h : catalogIs S S9.isU4eight) :
-    IsSimpleGroup S :=
-  isSimple_of_isU4eight h
-
-private theorem caseU_subsingleton_quot {Q : Type} [Group Q] [Subsingleton Q] (N : Subgroup Q) :
-    Subsingleton (Q ⧸ N) :=
-  ⟨fun a b => by
-    obtain ⟨u, rfl⟩ := QuotientGroup.mk_surjective a
-    obtain ⟨v, rfl⟩ := QuotientGroup.mk_surjective b
-    rw [Subsingleton.elim u v]⟩
-
 theorem psimple_L_isU48 (hc : S10Ctx G p) {B : Subgroup G} {x : G} {L : Subgroup G} {b : G}
     (h : Cfg p B x L b) (hU : CaseU G p B x L b) : catalogIs (PSimple p L) S9.isU4eight := by
   have hp3 := hU.p3
   subst hp3
   have hL : GLAPComponent 3 (cx x) L := (sstar_triple h.star).2.2
-  have hsimple : IsSimpleGroup ↥L := caseU_isSimple_of_isU4eight hU.L_iso
+  have hsimple : IsSimpleGroup ↥L := isSimple_of_isU4eight hU.L_iso
   have hPS : IsSimpleGroup (PSimple 3 L) := (isQuasisimple_pQuot_of_glaPComponent hc.ctx.prime hL).2
   have := hPS.toNontrivial
   have hne_top : GLAPPrimeCore 3 ↥L ≠ ⊤ := by
@@ -96,8 +88,8 @@ theorem exists_z_L (hc : S10Ctx G p) (hin : Lemma105Inputs G p) (hu : U48CentInv
   have hE₂B : E₂ ≤ B := by
     rw [hBE]
     exact le_sup_right
-  exact hu (cx x) L B E₂ T (sstar_triple h.star).2.2 hU.L_iso (sstar_norm h.star) (B_el h)
-    hE₂B (hE₂I.trans (layer_le _ _ |>.trans inf_le_left)) hE₂card hTL hT2 hTO hTB
+  exact hu (cx x) L B E₂ T (sstar_triple h.star).2.2 hU.L_iso (IsSStarMax.normalizes h.star) (B_el h)
+    hE₂B (hE₂I.trans (HardMathSupport.Solomon.Proving.lbUp_layer_le_self _ _ |>.trans inf_le_left)) hE₂card hTL hT2 hTO hTB
 
 omit [Finite G] in
 private theorem caseU_mem_Ipart {B : Subgroup G} {L : Subgroup G} {b z : G} (hb : b ∈ B)
@@ -156,7 +148,7 @@ private theorem caseU_decomp_of_mem_D {p : ℕ} (hp : p.Prime) {D : Subgroup G} 
     Subgroup.zpowers_le.2 (hnorm a ha d hd)
   have hAN : Subgroup.zpowers a ≤ Subgroup.normalizer (Subgroup.zpowers d : Set G) :=
     Subgroup.zpowers_le.2 (hnorm d hd a ha)
-  have hprod := card_sup_mul_card_inf_of_le_normalizer hBN
+  have hprod := GH74.GLS.Stage1.Thm3.Sec4.M.card_sup_mul_card_inf hBN
   have hinf : Subgroup.zpowers a ⊓ Subgroup.zpowers d = ⊥ := by
     have hdvd := Subgroup.card_dvd_of_le (inf_le_left : Subgroup.zpowers a ⊓ Subgroup.zpowers d ≤
       Subgroup.zpowers a)
@@ -232,7 +224,7 @@ private theorem caseU_conjQ_cent {p : ℕ} {M : Subgroup G} {a : G} (hc : CentMo
         group
       rw [e1]
       exact Subgroup.inv_mem _ hO
-    exact (lemma102_mem_glaPPrimeCore_iff (M.mul_mem (M.inv_mem (lemma102_conjHomL ha l).2) l.2)).2 hO'
+    exact (S9.lemma93_mem_core_iff (M.mul_mem (M.inv_mem (lemma102_conjHomL ha l).2) l.2)).2 hO'
 
 omit [Finite G] in
 private theorem caseU_conjQ_pow_cent {p : ℕ} {M : Subgroup G} {a : G} (hc : CentMod p M a)
@@ -318,7 +310,7 @@ private theorem caseU_fieldOn_of_closed
       caseU_conjQ_pow_cent hacm haN i q, caseU_conjQ_pow_iter hdN j q]
   unfold FieldOn
   refine ⟨heN, hcomm, lab, hlab, ?_⟩
-  refine lemma103_rawDatum_mono (fun R _ I F h => ?_) (hcl lab hlab _ hraw)
+  refine StandardType.Canonical.largeEvenRawDatum_mono (fun R _ I F h => ?_) (hcl lab hlab _ hraw)
   obtain ⟨⟨hsimp, hnc, θ, hP⟩, hF⟩ := h
   exact ⟨hsimp, hnc, θ, caseU_primeField_pow hp hdN heN hpj hce hF hP⟩
 
@@ -342,7 +334,7 @@ theorem nonInner_of_mem_D {p : ℕ} (hp : p.Prime) {M D : Subgroup G} (hD : IsEl
     Subgroup.mul_mem _ (Subgroup.pow_mem _ haN i) hdjN
   refine ⟨heN, fun hinn => hnd' ?_⟩
   have hcomm : a ^ i * d ^ j = d ^ j * a ^ i :=
-    ((show Commute a d from isElemAbelian_commute hD ha hd).pow_pow i j).eq
+    ((show Commute a d from RankThreeUC.S15.tiPair_comm hD ha hd).pow_pow i j).eq
   have h1 : InducesInnerMod p M (d ^ j * a ^ i) := by
     rw [← hcomm]
     exact hinn
@@ -364,32 +356,6 @@ theorem nonInner_of_mem_D {p : ℕ} (hp : p.Prime) {M D : Subgroup G} (hD : IsEl
   have h3 := S3.inducesInnerMod_zpow h2 (Nat.gcdA j p)
   rw [← hdz] at h3
   exact h3
-
-private theorem caseU_prime_eq_two_of_card_eight (q : TauCeti.PrimePower) (h : q.card = 8) :
-    q.p = 2 := by
-  have hdvd : q.p ∣ q.card := by
-    rw [TauCeti.PrimePower.card_def]
-    exact dvd_pow_self q.p q.exponent_pos.ne'
-  rw [h] at hdvd
-  have h2 : q.p ∣ 2 := q.prime_p.dvd_of_dvd_pow (n := 3) (by norm_num; exact hdvd)
-  exact (Nat.prime_dvd_prime_iff_eq q.prime_p Nat.prime_two).1 h2
-
-theorem isChevTwo_of_isU3eight {S : Type} [Group S] (h : catalogIs S S9.isU3eight) : IsChevSimple 2 S := by
-  obtain ⟨i, hi, ⟨e⟩⟩ := h
-  refine Or.inl ⟨i, ?_, ⟨e⟩⟩
-  cases i with
-  | cyclic p hp => simp [S9.isU3eight, onLie] at hi
-  | alternating n hn => simp [S9.isU3eight, onLie] at hi
-  | sporadic s => simp [S9.isU3eight, onLie] at hi
-  | lie j =>
-    obtain ⟨d, hv⟩ := j
-    simp only [S9.isU3eight, onLie] at hi
-    simp only [onLie]
-    split at hi
-    · rename_i q
-      rw [TauCeti.LieTypeIndex.characteristic_twistedA]
-      exact caseU_prime_eq_two_of_card_eight q hi
-    · exact absurd hi id
 
 end S10
 

@@ -12,13 +12,6 @@ namespace CFSG.ClassicalInvolution.Q3.Q3T7P25
 open scoped MatrixGroups
 open CFSG.ClassicalInvolution.Q3.Q3T6 CFSG.ClassicalInvolution.Generic
 
-theorem natCard_gf3 : Nat.card (GaloisField 3 1) = 3 :=
-  Q3Z.natCard_galoisField_three
-
-theorem odd_natCard_gf3 : Odd (Nat.card (GaloisField 3 1)) := by
-  rw [natCard_gf3]
-  decide
-
 theorem le_of_le_sup_center3 {G : Type} [Group G] {H A Z : Subgroup G}
     (e : H ≃* SL(2, ZMod 3)) (hZ : Z ≤ Subgroup.center G) (hZ2 : ∀ z ∈ Z, z * z = 1)
     (hle : H ≤ A ⊔ Z) : H ≤ A := by

@@ -1,6 +1,9 @@
 module
 
 public import CFSG.Quasithin.Background.HFL3PRank
+import CFSG.Mathlib.Algebra.Group.Nat.Even
+import CFSG.Mathlib.Algebra.Ring.Parity
+import CFSG.Mathlib.Algebra.Group.Monoid
 
 public section
 
@@ -29,7 +32,7 @@ theorem part3 (hn : 1 ≤ n) (hK : Nat.card K = (2 ^ n) ^ 2)
       (3 * n ≤ rk ↥A ∨ (A ≤ img hK ∧ n < rk ↥A)) → 5 * n ≤ rkIdx (fixV A) := by
   intro A hA hr
   have hAc : Nat.card ↥A = 2 ^ rk ↥A :=
-    card_eq_two_pow_of_isPGroup (E3.isPGroup_of_isElemAbelian2 hA.2.2)
+    card_eq_two_pow_of_isPGroup (IsElemAbelian2.isPGroup hA.2.2)
   have hcard : 2 ^ (3 * n) ≤ Nat.card ↥A ∨ (A ≤ img hK ∧ 2 ^ n < Nat.card ↥A) := by
     rcases hr with h | ⟨hAL, h⟩
     · exact Or.inl (by rw [hAc]; exact Nat.pow_le_pow_right (by norm_num) h)
@@ -46,7 +49,7 @@ theorem part4 (hn : 1 ≤ n) (hK : Nat.card K = (2 ^ n) ^ 2)
   intro A hA hrk
   rintro ⟨x, ⟨hxM, hxN⟩, hord, hfix⟩
   have hAc : Nat.card ↥A = 2 ^ rk ↥A :=
-    card_eq_two_pow_of_isPGroup (E3.isPGroup_of_isElemAbelian2 hA.2.2)
+    card_eq_two_pow_of_isPGroup (IsElemAbelian2.isPGroup hA.2.2)
   have hcard : Nat.card ↥A = Nat.card K ^ 2 := by
     rw [hAc, hrk, hK]
     ring
@@ -60,23 +63,6 @@ theorem part4 (hn : 1 ≤ n) (hK : Nat.card K = (2 ^ n) ^ 2)
   have hfixc : Nat.card ↥(fixV (A ⊔ Subgroup.zpowers x)) = 2 ^ (3 * n) := by
     rw [card_eq_two_pow sq_eq_one_HMod (fixV (A ⊔ Subgroup.zpowers x)), hfix]
   exact card_fixV_sup_ne hn hK hA.1 hA.2.2 hcard hx hxN hodd hfixc
-
-theorem two_pow_mod_three_even_aux {m : ℕ} (h : Even m) : 2 ^ m % 3 = 1 := by
-  obtain ⟨k, rfl⟩ := h
-  have h4 : 2 ^ (k + k) = 4 ^ k := by rw [← two_mul, pow_mul]; norm_num
-  rw [h4, Nat.pow_mod]
-  norm_num
-
-theorem two_pow_mod_three_odd_aux {m : ℕ} (h : Odd m) : 2 ^ m % 3 = 2 := by
-  obtain ⟨k, rfl⟩ := h
-  have h4 : 2 ^ (2 * k) = 4 ^ k := by rw [pow_mul]; norm_num
-  have h1 : 4 ^ k % 3 = 1 := by rw [Nat.pow_mod]; norm_num
-  rw [pow_succ, h4]
-  omega
-
-theorem pow_eq_pow_mod_three_aux {R : Type*} [Monoid R] {c : R} (h3 : c ^ 3 = 1) (e : ℕ) :
-    c ^ e = c ^ (e % 3) := by
-  conv_lhs => rw [← Nat.div_add_mod e 3, pow_add, pow_mul, h3, one_pow, one_mul]
 
 theorem part7 (_hn : 1 ≤ n) (hK : Nat.card K = (2 ^ n) ^ 2) :
     (Odd n → Nonempty (↥(img hK) ≃* PSL(3, K))) ∧ (Even n → Nonempty (↥(img hK) ≃* SL(3, K))) := by
@@ -92,15 +78,15 @@ theorem part7 (_hn : 1 ≤ n) (hK : Nat.card K = (2 ^ n) ^ 2) :
   have hodd_c : Odd n → ∀ c : K, c ^ 3 = 1 → c * bar n c = 1 := by
     intro hodd c hc
     have h3 : (2 ^ n + 1) % 3 = 0 := by
-      have := two_pow_mod_three_odd_aux hodd
+      have := two_pow_mod_three_odd hodd
       omega
-    rw [bar_apply, ← pow_succ', pow_eq_pow_mod_three_aux hc, h3, pow_zero]
+    rw [bar_apply, ← pow_succ', CFSG.pow_eq_pow_mod_three hc, h3, pow_zero]
   have heven_c : Even n → ∀ c : K, c ^ 3 = 1 → c * bar n c = 1 → c = 1 := by
     intro heven c hc hcb
     have h3 : (2 ^ n + 1) % 3 = 2 := by
-      have := two_pow_mod_three_even_aux heven
+      have := two_pow_mod_three_even heven
       omega
-    rw [bar_apply, ← pow_succ', pow_eq_pow_mod_three_aux hc, h3] at hcb
+    rw [bar_apply, ← pow_succ', CFSG.pow_eq_pow_mod_three hc, h3] at hcb
     calc c = c * 1 := (mul_one c).symm
       _ = c * c ^ 2 := by rw [hcb]
       _ = c ^ 3 := by ring

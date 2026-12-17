@@ -17,13 +17,6 @@ open CFSG.ClassicalGroups.Orthogonal.OmegaMinus8ThreeLocal
 open CFSG.RankThree.PartOne.KCOrthogonal
 
 
-private theorem tbklj_hasLabel_of_mulEquiv {lab : LargeEvenLabel} {R S : Type} [Group R] [Group S]
-    (e : R ≃* S) (h : GGHasLabel lab R) : GGHasLabel lab S := by
-  unfold GGHasLabel at h ⊢
-  refine largeEvenRawDatum_mono ?_ h
-  rintro R' _ I F ⟨θ⟩
-  exact ⟨e.symm.trans θ⟩
-
 private theorem tbklj_map_zpowers {G H : Type} [Group G] [Group H] {L : Subgroup G} (ψ : ↥L ≃* H)
     {z : G} (hzL : z ∈ L) :
     ((Subgroup.zpowers z).subgroupOf L).map ψ.toMonoidHom = Subgroup.zpowers (ψ ⟨z, hzL⟩) := by
@@ -167,7 +160,7 @@ theorem ggF4QTwoOmegaEnd_label_J
       (↥(supportedFixedDerived (modelForm (1 : ZMod 2) 1) (Two.tor u)) ⧸
         Subgroup.center ↥(supportedFixedDerived (modelForm (1 : ZMod 2) 1) (Two.tor u))) :=
     QuotientGroup.congr _ _ e (by rw [hZ, hS3.2, Subgroup.map_bot])
-  exact tbklj_hasLabel_of_mulEquiv hq.symm hS3.1
+  exact ggTP_hasLabel_of_mulEquiv hq.symm hS3.1
 
 end CFSG.StandardType
 

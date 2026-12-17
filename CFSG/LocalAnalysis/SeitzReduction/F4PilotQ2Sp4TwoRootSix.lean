@@ -23,7 +23,7 @@ section Perm
 variable {α : Type*} [Fintype α] [DecidableEq α]
 
 theorem cycleType_eq_replicate_of_orderOf_eq_three {σ : Perm α} (h : orderOf σ = 3) :
-    σ.cycleType = Multiset.replicate (σ.support.card / 3) 3 := by
+    σ.cycleType = Multiset.replicate (σ.supportFinset.card / 3) 3 := by
   obtain ⟨n, hn⟩ := Perm.cycleType_prime_order (h ▸ Nat.prime_three)
   rw [h] at hn
   have hsum := Perm.sum_cycleType σ
@@ -31,19 +31,19 @@ theorem cycleType_eq_replicate_of_orderOf_eq_three {σ : Perm α} (h : orderOf �
   rw [hn, ← hsum, Nat.mul_div_cancel _ (by norm_num)]
 
 theorem isConj_of_orderOf_eq_three_of_card_support_eq {σ τ : Perm α} (hσ : orderOf σ = 3)
-    (hτ : orderOf τ = 3) (h : σ.support.card = τ.support.card) : IsConj σ τ := by
+    (hτ : orderOf τ = 3) (h : σ.supportFinset.card = τ.supportFinset.card) : IsConj σ τ := by
   rw [isConj_iff_cycleType_eq, cycleType_eq_replicate_of_orderOf_eq_three hσ,
     cycleType_eq_replicate_of_orderOf_eq_three hτ, h]
 
 end Perm
 
 theorem card_support_finSix_of_orderOf_eq_three {σ : Perm (Fin 6)} (h : orderOf σ = 3) :
-    σ.support.card = 3 ∨ σ.support.card = 6 := by
+    σ.supportFinset.card = 3 ∨ σ.supportFinset.card = 6 := by
   obtain ⟨n, hn⟩ := Perm.cycleType_prime_order (h ▸ Nat.prime_three)
   rw [h] at hn
   have hsum := Perm.sum_cycleType σ
   rw [hn, Multiset.sum_replicate, smul_eq_mul] at hsum
-  have hle : σ.support.card ≤ 6 := by simpa using σ.support.card_le_univ
+  have hle : σ.supportFinset.card ≤ 6 := by simpa using σ.supportFinset.card_le_univ
   omega
 
 theorem isConj_finSix_of_orderOf_eq_three {σ : Perm (Fin 6)} (h : orderOf σ = 3) :
@@ -55,9 +55,9 @@ theorem isConj_finSix_of_orderOf_eq_three {σ : Perm (Fin 6)} (h : orderOf σ = 
   have h2 : orderOf ((swap (0 : Fin 6) 1 * swap 2 4 * swap 3 5) *
       (swap 0 5 * swap 1 4 * swap 2 3)) = 3 :=
     orderOf_eq_prime (by decide +kernel) (by decide +kernel)
-  have c1 : (swap (2 : Fin 6) 3 * swap 2 4).support.card = 3 := by decide +kernel
+  have c1 : (swap (2 : Fin 6) 3 * swap 2 4).supportFinset.card = 3 := by decide +kernel
   have c2 : ((swap (0 : Fin 6) 1 * swap 2 4 * swap 3 5) *
-      (swap 0 5 * swap 1 4 * swap 2 3)).support.card = 6 := by decide +kernel
+      (swap 0 5 * swap 1 4 * swap 2 3)).supportFinset.card = 6 := by decide +kernel
   rcases card_support_finSix_of_orderOf_eq_three h with h' | h'
   · exact Or.inl (isConj_of_orderOf_eq_three_of_card_support_eq h1 h (c1.trans h'.symm))
   · exact Or.inr (isConj_of_orderOf_eq_three_of_card_support_eq h2 h (c2.trans h'.symm))
@@ -141,8 +141,8 @@ end Equiv
 
 theorem elt_mul_elt_negIdx_mem_spRootSL2 {n : ℕ} {v : Fin n → ℤ} {r : RootSubgroupIndex n}
     (hr : stdVec r = toStd n v) (c d : K) : elt r c * elt (negIdx r) d ∈ spRootSL2 n K v :=
-  mul_mem (mem_sup_left (elt_mem_rootGroup hr c))
-    (mem_sup_right (elt_mem_rootGroup (by rw [stdVec_negIdx, hr, toStd_neg']) d))
+  mul_mem (Subgroup.mem_sup_left (elt_mem_rootGroup hr c))
+    (Subgroup.mem_sup_right (elt_mem_rootGroup (by rw [stdVec_negIdx, hr, toStd_neg']) d))
 
 theorem exists_isSpRootSL2_mem_of_eq_conj {n : ℕ} {v : Fin n → ℤ} {r : RootSubgroupIndex n}
     (hr : stdVec r = toStd n v) {y g : StatedSp n K}

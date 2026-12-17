@@ -5,6 +5,7 @@ import CFSG.RankThree.PartTwo.Sec15.Gagen1515FpfG
 import CFSG.RankThree.PartTwo.Sec15.Gagen1515FpfConjDelta
 public import CFSG.RankThree.PartTwo.Sec14.Closure
 public import CFSG.RankThree.PartTwo.Sec14.LBNatural
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -40,12 +41,12 @@ theorem case2_reduce
     Sec14.mem_normalizer_deltaZero (Sec14.isNaturalFamily_lB A) hwA hwY
   have hXmap : (deltaZero A (lB A) Y).map (MulAut.conj w).toMonoidHom =
       deltaZero A (lB A) Y :=
-    Late.map_conj_eq_of_mem_normalizer hwX
+    LocalAnalysis.RankThreeTheoremC.TenThirteen.SolvNone.map_conj_eq_of_mem_normalizer_l28 hwX
   have hYmap : Y.map (MulAut.conj w).toMonoidHom = Y :=
-    Late.map_conj_eq_of_mem_normalizer hwY
+    LocalAnalysis.RankThreeTheoremC.TenThirteen.SolvNone.map_conj_eq_of_mem_normalizer_l28 hwY
   have hc'map : (Subgroup.zpowers c').map (MulAut.conj w).toMonoidHom =
       Subgroup.zpowers c := by
-    rw [hc'eq, Late.map_conj_map_conj, hwdef, inv_mul_cancel, Late.map_conj_one]
+    rw [hc'eq, Late.map_conj_map_conj, hwdef, inv_mul_cancel, LieType.Steinberg.map_conj_one]
   have hNmap : (Subgroup.normalizer (Subgroup.zpowers c' : Set G)).map
         (MulAut.conj w).toMonoidHom =
       Subgroup.normalizer (Subgroup.zpowers c : Set G) := by

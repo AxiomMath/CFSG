@@ -9,12 +9,6 @@ namespace CFSG.EvenSmallLie.OmegaEight.Chain
 
 open Subgroup Matrix Stage1 CFSG.EvenSmallLie.UnitarySix.YamadaPar
 
-theorem v6_add_self (v : V6) : v + v = 0 := by
-  ext i
-  simp only [Pi.add_apply, Pi.zero_apply]
-  generalize v i = c
-  fin_cases c <;> rfl
-
 theorem v6_neg (v : V6) : -v = v := by
   ext i
   simp only [Pi.neg_apply]
@@ -35,7 +29,7 @@ theorem aff_add (x y : V6) : γ (x + y) = γ x + γ y + γ 0 := by
 theorem linPart_add (x y : V6) : linPart γ (x + y) = linPart γ x + linPart γ y := by
   simp only [linPart, aff_add hγ x y]
   have e : γ x + γ 0 + (γ y + γ 0) = γ x + γ y + (γ 0 + γ 0) := by abel
-  rw [e, add_assoc (γ x + γ y), v6_add_self, add_zero]
+  rw [e, add_assoc (γ x + γ y), CPrime.add_self_V6, add_zero]
 
 end Aff
 
@@ -50,20 +44,20 @@ end Aff
         rw [aff_add h, ← Equiv.Perm.mul_apply, ← Subgroup.coe_mul, inv_mul_cancel,
           Subgroup.coe_one, Equiv.Perm.one_apply, ← Equiv.Perm.mul_apply, ← Subgroup.coe_mul,
           inv_mul_cancel, Subgroup.coe_one, Equiv.Perm.one_apply, add_zero, add_assoc,
-          v6_add_self, add_zero]
+          CPrime.add_self_V6, add_zero]
       right_inv := fun v => by
         have h := hΓ _ γ.2
         simp only [linPart]
         rw [aff_add h, ← Equiv.Perm.mul_apply, ← Subgroup.coe_mul, mul_inv_cancel,
           Subgroup.coe_one, Equiv.Perm.one_apply, ← Equiv.Perm.mul_apply, ← Subgroup.coe_mul,
           mul_inv_cancel, Subgroup.coe_one, Equiv.Perm.one_apply, add_zero, add_assoc,
-          v6_add_self, add_zero] }
+          CPrime.add_self_V6, add_zero] }
   map_one' := Equiv.ext fun v => by
     simp only [Equiv.coe_fn_mk, Subgroup.coe_one, linPart, Equiv.Perm.one_apply, add_zero]
   map_mul' γ δ := Equiv.ext fun v => by
     have h := hΓ _ γ.2
     simp only [Equiv.coe_fn_mk, Equiv.Perm.mul_apply, linPart, Subgroup.coe_mul]
-    rw [aff_add h, add_assoc _ ((γ : Equiv.Perm V6) 0) ((γ : Equiv.Perm V6) 0), v6_add_self,
+    rw [aff_add h, add_assoc _ ((γ : Equiv.Perm V6) 0) ((γ : Equiv.Perm V6) 0), CPrime.add_self_V6,
       add_zero]
 
 theorem linPartHom_apply {Γ : Subgroup (Equiv.Perm V6)}
@@ -110,7 +104,7 @@ theorem eq_top_of_ne_bot_v6 (hR : RadicalData ε L U Q P a ψ p) {W₀ : AddSubg
           _ = 64 := by norm_num
       exact Nat.xor_lt_two_pow (n := 6) (by simpa using h2j) (by simpa using hy)
     have e : (Pi.single j 1 : V6) = toVec 6 y + toVec 6 (2 ^ (j : ℕ) ^^^ y) := by
-      rw [← toVec_xor, ← Nat.xor_assoc, Nat.xor_comm y, Nat.xor_assoc, Nat.xor_self,
+      rw [← KC.O8.DickPf.dtoVec_xor, ← Nat.xor_assoc, Nat.xor_comm y, Nat.xor_assoc, Nat.xor_self,
         Nat.xor_zero, toVec_two_pow']
     rw [e]
     exact W₀.add_mem (htype y hy h1) (htype _ hxy h2)
@@ -277,10 +271,10 @@ theorem false_of_ns_orbit [Finite G]
           have := congrArg (fun τ : Equiv.Perm V6 => τ w) h
           simp only [σ, Λ, linPartHom_apply, Equiv.Perm.one_apply] at this
           calc (γ : Equiv.Perm V6) w = ((γ : Equiv.Perm V6) w + (γ : Equiv.Perm V6) 0) +
-                (γ : Equiv.Perm V6) 0 := by rw [add_assoc, v6_add_self, add_zero]
+                (γ : Equiv.Perm V6) 0 := by rw [add_assoc, CPrime.add_self_V6, add_zero]
             _ = w + (γ : Equiv.Perm V6) 0 := by rw [this]
         simp only [Subgroup.coe_mul, Equiv.Perm.mul_apply, Subgroup.coe_one, Equiv.Perm.one_apply]
-        rw [h1, h1 v, add_assoc, v6_add_self, add_zero]
+        rw [h1, h1 v, add_assoc, CPrime.add_self_V6, add_zero]
       have := orderOf_dvd_of_pow_eq_one (by rw [sq]; exact hγ2 : γ ^ 2 = 1)
       rw [hγ] at this
       have := Nat.le_of_dvd (by norm_num) this
@@ -323,10 +317,10 @@ theorem false_of_ns_orbit [Finite G]
       have := congrArg (fun τ : Equiv.Perm V6 => τ w) hσ1
       simp only [σ, Λ, linPartHom_apply, Equiv.Perm.one_apply] at this
       calc (γ : Equiv.Perm V6) w = ((γ : Equiv.Perm V6) w + (γ : Equiv.Perm V6) 0) +
-            (γ : Equiv.Perm V6) 0 := by rw [add_assoc, v6_add_self, add_zero]
+            (γ : Equiv.Perm V6) 0 := by rw [add_assoc, CPrime.add_self_V6, add_zero]
         _ = w + (γ : Equiv.Perm V6) 0 := by rw [this]
     simp only [Subgroup.coe_mul, Equiv.Perm.mul_apply, Subgroup.coe_one, Equiv.Perm.one_apply]
-    rw [h1, h1 v, add_assoc, v6_add_self, add_zero]
+    rw [h1, h1 v, add_assoc, CPrime.add_self_V6, add_zero]
   have := orderOf_dvd_of_pow_eq_one (by rw [sq]; exact hγ2 : γ ^ 2 = 1)
   rw [hγ] at this
   have := Nat.le_of_dvd (by norm_num) this
@@ -369,7 +363,7 @@ theorem translations_of_full [Finite G] (hO : ∀ v, v ∈ MulAction.orbit Γ (0
       have := congrArg (fun τ : Equiv.Perm V6 => τ v) hγ
       simp only [Λ, linPartHom_apply, Equiv.Perm.one_apply] at this
       calc (γ : Equiv.Perm V6) v = ((γ : Equiv.Perm V6) v + (γ : Equiv.Perm V6) 0) +
-            (γ : Equiv.Perm V6) 0 := by rw [add_assoc, v6_add_self, add_zero]
+            (γ : Equiv.Perm V6) 0 := by rw [add_assoc, CPrime.add_self_V6, add_zero]
         _ = v + (γ : Equiv.Perm V6) 0 := by rw [this]
     have h0 : (γ : Equiv.Perm V6) 0 ∈ W₀ := ⟨γ, γ.2, h1⟩
     rw [hbot, AddSubgroup.mem_bot] at h0

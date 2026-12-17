@@ -6,6 +6,9 @@ public import CFSG.Quasithin.H13.A5S136sp8
 public import CFSG.Quasithin.EmptyFaithful.T1521SSp4Main
 public import CFSG.Quasithin.H13.A5S136sz2
 public import CFSG.Quasithin.H13.A5S136sp4
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -166,7 +169,7 @@ theorem elim1366Sp4_of (h1222 : Stmt12_2_2) (h517 : Stmt5_1_7_one)
   let ψ₀ : (↥K ⧸ CFSG.pCore 2 ↥K) ≃* ↥K :=
     (QuotientGroup.quotientMulEquivOfEq hO2).trans QuotientGroup.quotientBot
   have hX : StatedClassicalModel ↥K .PSp 2 2 f := statedClassicalModel_of_mulEquiv ψ₀.symm hPq
-  have hZK := ConfAB.center_eq_bot_of_simple hqs hsimp
+  have hZK := GH74.L5U5.center_eq_bot_of_isQuasisimple_of_isSimpleGroup hqs hsimp
   have hZ : ∀ x ∈ K, (∀ y ∈ K, x * y = y * x) → x = 1 := by
     intro x hx hc
     have hxZ : (⟨x, hx⟩ : ↥K) ∈ Subgroup.center ↥K :=
@@ -197,7 +200,7 @@ theorem elim1366Sp4_of (h1222 : Stmt12_2_2) (h517 : Stmt5_1_7_one)
         exact h1
       · have h1 : x ∉ S.Tv ⊓ K := fun h => hx (Subgroup.mem_inf.mp h).2
         have h2 : (b : G) * x * (b : G)⁻¹ ∉ S.Tv ⊓ K := fun h => hx (by
-          have := SzPair.conj_inv_mem_of_mem_normalizer (Subgroup.le_normalizer b.2)
+          have := conj_inv_mem_of_mem_normalizer (Subgroup.le_normalizer b.2)
             (Subgroup.mem_inf.mp h).2
           simpa [mul_assoc] using this)
         exact iff_of_false h1 h2
@@ -224,7 +227,7 @@ theorem elim1366Sp4_of (h1222 : Stmt12_2_2) (h517 : Stmt5_1_7_one)
     | mul x y _ _ hx hy => exact Subgroup.mul_mem _ hx hy
     | inv x _ hx => exact Subgroup.inv_mem _ hx
   have hTvP : ∀ s ∈ S.Tv, s ∈ Subgroup.normalizer ((S.Tv ⊓ K : Subgroup G) : Set G) :=
-    fun s hs => ConfSz.mem_normalizer_inf (Subgroup.le_normalizer hs) (hTN hs)
+    fun s hs => LocalAnalysis.WeakClosure81.seven_twelve_root_mem_normalizer_inf (Subgroup.le_normalizer hs) (hTN hs)
   have hinn : ∀ s ∈ S.Tv, (∀ u ∈ omegaOneCenterOf (S.Tv ⊓ K), s * u * s⁻¹ = u) →
       ∃ k ∈ K, ∀ x ∈ K, s * x * s⁻¹ = k * x * k⁻¹ := by
     intro s hs hsU
@@ -232,7 +235,7 @@ theorem elim1366Sp4_of (h1222 : Stmt12_2_2) (h517 : Stmt5_1_7_one)
         K.normalizerMonoidHom ⟨s, hTN hs⟩ x ∈ (P : Subgroup ↥K) := by
       intro x hx
       rw [hP]
-      exact SzPair.conj_mem_of_mem_normalizer (hTvP s hs) ((hP x).1 hx)
+      exact conj_mem_of_mem_normalizer' (hTvP s hs) ((hP x).1 hx)
     have hαU : ∀ u ∈ omegaOneCenterOf (P : Subgroup ↥K),
         K.normalizerMonoidHom ⟨s, hTN hs⟩ u = u :=
       fun u hu => Subtype.ext (hsU _ (hUmem u hu))
@@ -250,7 +253,7 @@ theorem elim1366Sp4_of (h1222 : Stmt12_2_2) (h517 : Stmt5_1_7_one)
       exact Subgroup.mem_inf.mpr ⟨(Subgroup.mem_inf.mp hx).1,
         Subgroup.mem_centralizer_iff.mpr fun u hu =>
           Subgroup.mem_centralizer_iff.mp (Subgroup.mem_inf.mp hx).2 u
-            (Subgroup.mem_inf.mp (SpComp.omegaOneCenter_le _ hu)).2⟩
+            (Subgroup.mem_inf.mp (LocalAnalysis.RankThreeUC.S15.omegaOneCenterOf_le_subgroup _ hu)).2⟩
   have hB : ∀ b ∈ K, b ∈ Subgroup.normalizer ((S.Tv ⊓ K : Subgroup G) : Set G) →
       b ∈ Subgroup.normalizer (V : Set G) ∧ b ∈ Gv := by
     intro b hbK hbN
@@ -390,11 +393,11 @@ theorem elim1366Sp4_of (h1222 : Stmt12_2_2) (h517 : Stmt5_1_7_one)
   have hα₀P : ∀ x ∈ (P : Subgroup ↥K), α₀ x ∈ (P : Subgroup ↥K) := by
     intro x hx
     rw [hP, hα₀app]
-    exact SzPair.conj_mem_of_mem_normalizer (hTvP _ ht₀v) ((hP x).1 hx)
+    exact conj_mem_of_mem_normalizer' (hTvP _ ht₀v) ((hP x).1 hx)
   have hinv : α₀ k * k ∈ (P : Subgroup ↥K) := by
     obtain ⟨j, hj⟩ := S.two_pow_conj_mul t₀ ht₀v hρt₀ hyLv
     have hwLv : (t₀ : G) * y * (t₀ : G)⁻¹ * y ∈ S.Lv :=
-      S.Lv.mul_mem (SzPair.conj_mem_of_mem_normalizer (S.Tv_le_normalizer_Lv ht₀v) hyLv) hyLv
+      S.Lv.mul_mem (conj_mem_of_mem_normalizer' (S.Tv_le_normalizer_Lv ht₀v) hyLv) hyLv
     have hwW : (t₀ : G) * y * (t₀ : G)⁻¹ * y ∈ W := Subgroup.mem_sup_left hwLv
     have hconjw : MulAut.conj (α₀ k * k) = φ ⟨_, hwW⟩ := by
       refine MulEquiv.ext fun x => Subtype.ext ?_
@@ -402,8 +405,8 @@ theorem elim1366Sp4_of (h1222 : Stmt12_2_2) (h517 : Stmt5_1_7_one)
       show ((α₀ k : ↥K) : G) * k * x * (((α₀ k : ↥K) : G) * k)⁻¹ = _
       rw [hα₀app]
       have hx1 : (t₀ : G)⁻¹ * (y * (x : G) * y⁻¹) * t₀ ∈ K :=
-        SzPair.conj_inv_mem_of_mem_normalizer (hTN ht₀v)
-          (SzPair.conj_mem_of_mem_normalizer (hLvN hyLv) x.2)
+        conj_inv_mem_of_mem_normalizer (hTN ht₀v)
+          (conj_mem_of_mem_normalizer' (hLvN hyLv) x.2)
       have e1 := hky _ x.2
       have e2 := hky _ hx1
       calc (t₀ : G) * k * (t₀ : G)⁻¹ * k * x * ((t₀ : G) * k * (t₀ : G)⁻¹ * k)⁻¹ =
@@ -426,30 +429,30 @@ theorem elim1366Sp4_of (h1222 : Stmt12_2_2) (h517 : Stmt5_1_7_one)
   have hcomm : α₀ h * h⁻¹ ∈ (P : Subgroup ↥K) := by
     rw [hP]
     have hc1 : (t₀ : G) * h * (t₀ : G)⁻¹ * ((h : ↥K) : G)⁻¹ ∈ K :=
-      K.mul_mem (SzPair.conj_mem_of_mem_normalizer (hTN ht₀v) h.2) (K.inv_mem h.2)
+      K.mul_mem (conj_mem_of_mem_normalizer' (hTN ht₀v) h.2) (K.inv_mem h.2)
     have hc2 : (t₀ : G) * h * (t₀ : G)⁻¹ * ((h : ↥K) : G)⁻¹ ∈
         (L ⊔ T) ⊓ Subgroup.centralizer (V : Set G) := by
       have ht₀L : (t₀ : G) ∈ L := (Subgroup.mem_inf.mp ht₀TL).2
       refine Subgroup.mem_inf.mpr ⟨Subgroup.mem_sup_left ?_, ?_⟩
       · have h1 : ((h : ↥K) : G) * (t₀ : G)⁻¹ * ((h : ↥K) : G)⁻¹ ∈ L :=
-          SzPair.conj_mem_of_mem_normalizer (S.NV_le_M hhB.1) (L.inv_mem ht₀L)
+          conj_mem_of_mem_normalizer' (S.NV_le_M hhB.1) (L.inv_mem ht₀L)
         rw [show (t₀ : G) * h * (t₀ : G)⁻¹ * ((h : ↥K) : G)⁻¹ =
           (t₀ : G) * (((h : ↥K) : G) * (t₀ : G)⁻¹ * ((h : ↥K) : G)⁻¹) by group]
         exact L.mul_mem ht₀L h1
       · exact Subgroup.mul_mem _
-          (SzPair.conj_mem_of_mem_normalizer (ConfSz.mem_normalizer_centralizer t₀.2) hhC)
+          (conj_mem_of_mem_normalizer' (mem_normalizer_centralizer_of_mem_normalizer t₀.2) hhC)
           (Subgroup.inv_mem _ hhC)
     have hR : K ⊓ ((L ⊔ T) ⊓ Subgroup.centralizer (V : Set G)) ≤ S.Tv ⊓ K := by
-      refine ConfSz.le_of_isPGroup hsyl inf_le_left ?_ fun s hs => ?_
+      refine SBc.le_of_le_normalizer_isSylowTwoOf hsyl inf_le_left ?_ fun s hs => ?_
       · have h1 : IsPGroup 2 ↥((L ⊔ T) ⊓ Subgroup.centralizer (V : Set G)) := by
           rw [S.cLT]
           exact CFSG.LieType.BorelTits.pCoreOf_isPGroup 2 (L ⊔ T)
         exact h1.to_le inf_le_right
       · obtain ⟨hsTv, hsK⟩ := Subgroup.mem_inf.mp hs
         have hsT : s ∈ T := (Subgroup.mem_inf.mp hsTv).1
-        exact ConfSz.mem_normalizer_inf (Subgroup.le_normalizer hsK)
-          (ConfSz.mem_normalizer_inf (Subgroup.le_normalizer (Subgroup.mem_sup_right hsT))
-            (ConfSz.mem_normalizer_centralizer (S.frame.T_le hsT)))
+        exact LocalAnalysis.WeakClosure81.seven_twelve_root_mem_normalizer_inf (Subgroup.le_normalizer hsK)
+          (LocalAnalysis.WeakClosure81.seven_twelve_root_mem_normalizer_inf (Subgroup.le_normalizer (Subgroup.mem_sup_right hsT))
+            (mem_normalizer_centralizer_of_mem_normalizer (S.frame.T_le hsT)))
     have := hR (Subgroup.mem_inf.mpr ⟨hc1, hc2⟩)
     simpa [hα₀app] using this
   have hh2 : h * h ∈ (P : Subgroup ↥K) := by

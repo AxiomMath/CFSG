@@ -106,10 +106,10 @@ theorem exists_frame (hℓ : ℓ.Prime) (hℓK : (ℓ : K) ≠ 0) (hgd : g ∣ c
   have hrel : ∀ x ∈ S, ∃ k : Fin (Fintype.card ι) → ℕ, x * Q = Q * SLNS.nsMat ε (rootMat g) k := by
     intro x hx
     obtain ⟨k, hk⟩ := hΦ (Matrix.toLinAlgEquiv' x) ⟨x, hx, rfl⟩
-    refine ⟨k ∘ eι.symm, Matrix.toLin'.injective ?_⟩
-    rw [Matrix.toLin'_mul, Matrix.toLin'_mul, hQ, Matrix.toLin'_toMatrix']
+    refine ⟨k ∘ eι.symm, Matrix.mulVecLin_injective ?_⟩
+    rw [Matrix.mulVecLin_mul, Matrix.mulVecLin_mul, hQ, LinearMap.mulVecLin_toMatrix']
     refine LinearMap.ext fun w => ?_
-    rw [LinearMap.comp_apply, LinearMap.comp_apply, Matrix.toLin'_apply, Matrix.toLin'_apply]
+    rw [LinearMap.comp_apply, LinearMap.comp_apply, Matrix.mulVecLin_apply, Matrix.mulVecLin_apply]
     set uw := (NSFrame.coords β eι eκ).symm (w ∘ ε.symm) with huw
     have hw : w ∘ ε.symm = NSFrame.coords β eι eκ uw := (LinearEquiv.apply_symm_apply _ _).symm
     have h1 : (Ψ' : (Fin n → K) →ₗ[K] (Fin n → K)) w = Φ uw := rfl
@@ -154,11 +154,6 @@ section Gal
 theorem pow_val_pow_val {M : Type*} [Monoid M] {ℓ : ℕ} {x : M} (hx : x ^ ℓ = 1) (a b : ZMod ℓ) :
     (x ^ a.val) ^ b.val = x ^ (a * b).val := by
   rw [← pow_mul, pow_eq_pow_mod _ hx, ZMod.val_mul, ← pow_eq_pow_mod _ hx]
-
-theorem pow_val_add {M : Type*} [Monoid M] {ℓ : ℕ} [NeZero ℓ] {x : M} (hx : x ^ ℓ = 1)
-    (a b : ZMod ℓ) :
-    x ^ (a + b).val = x ^ a.val * x ^ b.val := by
-  rw [← pow_add, pow_eq_pow_mod (a.val + b.val) hx, ZMod.val_add, ← pow_eq_pow_mod _ hx]
 
 theorem pow_val_one {M : Type*} [Monoid M] {ℓ : ℕ} {x : M} (hx : x ^ ℓ = 1) :
     x ^ (1 : ZMod ℓ).val = x := by
@@ -245,13 +240,13 @@ theorem exists_move [Finite K] (ε : Fin n ≃ (Fin (rootPB g).dim × Fin s) ⊕
       (∀ i, AdjoinRoot.root g ^ k i = σ i (AdjoinRoot.root g) ^ k' (π i)) →
         SLNS.nsMat ε (rootMat g) k * M₀ = M₀ * SLNS.nsMat ε (rootMat g) k' := by
     intro k k' hk
-    apply Matrix.toLin'.injective
-    rw [Matrix.toLin'_mul, Matrix.toLin'_mul, hM₀, Matrix.toLin'_toMatrix']
+    apply Matrix.mulVecLin_injective
+    rw [Matrix.mulVecLin_mul, Matrix.mulVecLin_mul, hM₀, LinearMap.mulVecLin_toMatrix']
     refine LinearMap.ext fun v => ?_
     obtain ⟨x, rfl⟩ := (frameCoords g ε).surjective v
-    rw [LinearMap.comp_apply, LinearMap.comp_apply, Matrix.toLin'_apply, Matrix.toLin'_apply,
+    rw [LinearMap.comp_apply, LinearMap.comp_apply, Matrix.mulVecLin_apply, Matrix.mulVecLin_apply,
       nsMat_mulVec_frameCoords]
-    simp only [hf, LinearEquiv.coe_coe, LinearEquiv.trans_apply, LinearEquiv.symm_apply_apply]
+    simp only [hf, LinearEquiv.coe_toLinearMap, LinearEquiv.trans_apply, LinearEquiv.symm_apply_apply]
     rw [nsMat_mulVec_frameCoords]
     congr 1
     refine Prod.ext (funext fun i => ?_) rfl

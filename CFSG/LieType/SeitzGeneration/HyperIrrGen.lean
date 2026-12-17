@@ -2,6 +2,7 @@ module
 
 public import CFSG.LieType.SeitzGeneration.HyperIrrIsolate
 public import CFSG.LieType.SeitzGeneration.HyperIrrBlock
+import CFSG.Mathlib.Data.Fin.Basic
 
 public section
 
@@ -11,20 +12,8 @@ open Matrix
 
 variable {F : Type*} [Field F] {p : ℕ}
 
-theorem exists_ne_pair (hp3 : 3 ≤ p) (j l : Fin p) : ∃ m : Fin p, m ≠ j ∧ m ≠ l := by
-  by_contra h
-  push Not at h
-  have hsub : (Finset.univ : Finset (Fin p)) ⊆ {j, l} := fun m _ => by
-    by_cases hm : m = j
-    · simp [hm]
-    · simp [h m hm]
-  have h1 := Finset.card_le_card hsub
-  have h2 : ({j, l} : Finset (Fin p)).card ≤ 2 := Finset.card_le_two
-  rw [Finset.card_univ, Fintype.card_fin] at h1
-  omega
-
 theorem exists_ne_one (hp3 : 3 ≤ p) (i : Fin p) : ∃ i' : Fin p, i' ≠ i := by
-  obtain ⟨m, hm, -⟩ := exists_ne_pair hp3 i i
+  obtain ⟨m, hm, -⟩ := exists_ne_ne hp3 i i
   exact ⟨m, hm⟩
 
 theorem Mf_transvection (j l : Fin p) (hjl : j ≠ l) (c : F) :
@@ -74,7 +63,7 @@ theorem transvection_mem_typeB (hω : IsPrimitiveRoot ω p) (hp3 : 3 ≤ p) (hpF
     (hne : finProdFinEquiv (i, j) ≠ finProdFinEquiv (i, l)) (c : F) :
     SpecialLinearGroup.transvection hne c ∈ K' := by
   obtain ⟨i', hi'⟩ := exists_ne_one hp3 i
-  obtain ⟨m, hmj, hml⟩ := exists_ne_pair hp3 j l
+  obtain ⟨m, hmj, hml⟩ := exists_ne_ne hp3 j l
   have h1 : finProdFinEquiv (i, j) ≠ finProdFinEquiv (i', m) := fun h =>
     hi' (by simpa using (congrArg Prod.fst (finProdFinEquiv.injective h)).symm)
   have h2 : finProdFinEquiv (i', m) ≠ finProdFinEquiv (i, l) := fun h =>
@@ -98,7 +87,7 @@ theorem transvection_mem_all (hω : IsPrimitiveRoot ω p) (hp3 : 3 ≤ p) (hpF :
     exact transvection_mem_typeB hω hp3 hpF hblock ht hαβ c
   · by_cases hjl : j = l
     · subst hjl
-      obtain ⟨m, hmj, -⟩ := exists_ne_pair hp3 j j
+      obtain ⟨m, hmj, -⟩ := exists_ne_ne hp3 j j
       have h1 : finProdFinEquiv (i, j) ≠ finProdFinEquiv (i, m) := fun h =>
         hmj (by simpa using (congrArg Prod.snd (finProdFinEquiv.injective h)).symm)
       have h2 : finProdFinEquiv (i, m) ≠ finProdFinEquiv (k, j) := fun h =>

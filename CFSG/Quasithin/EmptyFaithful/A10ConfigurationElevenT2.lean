@@ -43,7 +43,7 @@ theorem tz_eq_pt (ℓ : Bool) : E.tz = E.pt ℓ 3 * E.pt ℓ 4 := by
 
 theorem t_mul_tz : E.t * E.tz = E.z := by
   show E.ι t0 * E.ι t0' = E.ι z0
-  rw [← map_mul, t0_mul_t0'_eq]
+  rw [← map_mul, CFSG.Quasithin.A10.t0_mul_t0']
 
 theorem mem_HH_of_pow_three {x : G} (hx : x ∈ E.CE) (h3 : x ^ 3 = 1) : x ∈ E.HH := by
   refine mem_oTwoUpper_of_odd hx ?_

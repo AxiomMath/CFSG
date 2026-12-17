@@ -141,7 +141,7 @@ variable {G : Type} [Group G] [Finite G] {d : Data G}
 theorem node10_y_cent_A (hd : d.Hyp) {y : G} (hy : IsV5 d y) :
     y ∈ centralizer (d.A : Set G) := by
   rw [CA_eq_A_sup_of_IsV5 hd hy]
-  exact mem_sup_right (mem_zpowers _)
+  exact Subgroup.mem_sup_right (mem_zpowers _)
 
 theorem node10_y_comm_E (hd : d.Hyp) {y : G} (hy : IsV5 d y) {e : G} (he : e ∈ d.E) :
     y * e = e * y :=
@@ -403,14 +403,14 @@ theorem node10_part_C (h49 : d.Thm49Statement) (hd : d.Hyp) {z₀ : G} (hz : d.S
     rintro _ ⟨⟨q, hq⟩, hqc, rfl⟩
     have hcent : ∀ u ∈ d.s56Q2, u * q = q * u := fun u hu =>
       congrArg Subtype.val (Subgroup.mem_center_iff.1 hqc ⟨u, hu⟩)
-    have htQ2 : d.t ∈ d.s56Q2 := t_mem_Q2 hd
+    have htQ2 : d.t ∈ d.s56Q2 := P2b.t_mem_Q2 hd
     show q ∈ d.E ⊔ zpowers y
     rcases P2b.Q2_cases_top h49 hd hQ hyc hy2 hq with hv | ⟨v, hv, rfl⟩ | ⟨v, hv, rfl⟩ |
         ⟨v, hv, rfl⟩
-    · exact mem_sup_left (node10_mem_E_of_comm_t h49 hd hv (hcent d.t htQ2).symm)
+    · exact Subgroup.mem_sup_left (node10_mem_E_of_comm_t h49 hd hv (hcent d.t htQ2).symm)
     · exact (node10_t_mul_not_central h49 hd hz hv fun u hu =>
         (hcent u (Data.s56_V_le_Q2 d hu)).symm).elim
-    · refine mul_mem (mem_sup_right (mem_zpowers y)) (mem_sup_left ?_)
+    · refine mul_mem (Subgroup.mem_sup_right (mem_zpowers y)) (Subgroup.mem_sup_left ?_)
       refine node10_mem_E_of_comm_t h49 hd hv ?_
       have h1 := hcent d.t htQ2
       have h2 : y * (d.t * v) = y * (v * d.t) := by

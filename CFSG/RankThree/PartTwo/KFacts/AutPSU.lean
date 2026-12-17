@@ -291,3 +291,122 @@ theorem inducesKindSU3_iff (hq : 2 < p ^ f)
 end Induced
 
 end CFSG.RankThree.PartTwo.KFacts
+
+end
+
+namespace CFSG.RankThree.PartTwo.Sec19.Item19Res6Proof
+open Matrix
+open CFSG.LocalAnalysis.ComponentInitial
+open CFSG.RankThree.PartTwo.KFacts
+variable {p : ℕ} {f : ℕ} {K : Type} [Field K] {h : UnitaryFieldData p f K}
+
+public theorem _root_.CFSG.HardMathSupport.Solomon.Coordinator.ChevQ.E6Three.twPlane_norm_eq_one_of_scalar_mem {c : Kˣ}
+    (hc : GeneralLinearGroup.scalar (Fin 3) c ∈ unitaryIsom3 h) : h.norm (c : K) = 1 := by
+  have h1 := congrFun (congrFun (mem_unitaryIsom3.1 hc) 0) 0
+  rw [GeneralLinearGroup.coe_scalar, scalar_apply, diagonal_map (map_zero h.bar),
+    diagonal_transpose, diagonal_mul_diagonal, diagonal_apply_eq, Matrix.one_apply_eq] at h1
+  rw [UnitaryFieldData.norm, mul_comm]
+  exact h1
+
+end CFSG.RankThree.PartTwo.Sec19.Item19Res6Proof
+
+namespace CFSG.LocalAnalysis.RankThreeTheoremC.SL3LiftUnitaryField
+open Matrix
+open CFSG.ClassicalGroups.UnitaryFlag
+open CFSG.LocalAnalysis.ComponentInitial
+open CFSG.RankThree.PartTwo.KFacts
+open CFSG.LocalAnalysis.ComponentInitial.UnitaryHigher (glAut coe_glAut)
+variable {p : ℕ} {f : ℕ} {F : Type} [Field F]
+
+public theorem suField_mul_suConj_mul_inv (h : UnitaryFieldData p f F) (σ : F ≃+* F)
+    (B : unitaryIsom3 h) :
+    suField h σ * suConj h B * (suField h σ)⁻¹ =
+      suConj h ⟨glAut σ B, glAut_mem_unitaryIsom3 σ B.2⟩ := by
+  ext1 s
+  apply Subtype.ext
+  rw [← map_inv, MulAut.mul_apply, MulAut.mul_apply, coe_suField, coe_suConj, coe_suField,
+    coe_suConj, map_mul, map_mul, map_inv, ← MulAut.mul_apply, mul_inv_cancel, MulAut.one_apply]
+  rfl
+
+end CFSG.LocalAnalysis.RankThreeTheoremC.SL3LiftUnitaryField
+
+namespace CFSG.RankThree.PartTwo.KFacts
+open CFSG.LocalAnalysis.ComponentInitial
+open Matrix
+variable {p : ℕ} {f : ℕ} {K : Type} [Field K]
+
+public theorem det_pow_succ_eq_one_of_mem_unitaryIsom3 (h : UnitaryFieldData p f K) {A : GL (Fin 3) K}
+    (hA : A ∈ unitaryIsom3 h) : GeneralLinearGroup.det A ^ (p ^ f + 1) = 1 := by
+  refine Units.ext ?_
+  have h1 := congrArg Matrix.det (mem_unitaryIsom3.mp hA)
+  rw [Matrix.det_mul, Matrix.det_transpose, ← RingHom.mapMatrix_apply, ← RingHom.map_det,
+    Matrix.det_one, UnitaryFieldData.bar_apply] at h1
+  rw [Units.val_pow_eq_pow_val, GeneralLinearGroup.val_det_apply, Units.val_one, pow_succ]
+  exact h1
+
+end CFSG.RankThree.PartTwo.KFacts
+
+namespace CFSG.RankThree.PartTwo.Sec19.Item19Res6Proof
+open Matrix
+open CFSG.LocalAnalysis.ComponentInitial
+open CFSG.RankThree.PartTwo.KFacts
+variable {p : ℕ} {f : ℕ} {K : Type} [Field K] {h : UnitaryFieldData p f K}
+
+public theorem _root_.CFSG.RankThree.PartTwo.KFacts.scalar_mem_unitaryIsom3_of_norm {μ : Kˣ} (hμ : h.norm (μ : K) = 1) :
+    GeneralLinearGroup.scalar (Fin 3) μ ∈ unitaryIsom3 h := by
+  rw [mem_unitaryIsom3, GeneralLinearGroup.coe_scalar, scalar_apply,
+    diagonal_map (map_zero h.bar), diagonal_transpose, diagonal_mul_diagonal, ← diagonal_one]
+  congr 1
+  funext i
+  rw [UnitaryFieldData.norm] at hμ
+  rw [mul_comm]
+  exact hμ
+
+end CFSG.RankThree.PartTwo.Sec19.Item19Res6Proof
+
+namespace CFSG.RankThree.PartTwo.KFacts
+open CFSG
+open CFSG.RankThree
+open CFSG.RankThree.PartTwo
+open CFSG.LocalAnalysis.ComponentInitial
+open Matrix
+variable {p : ℕ} {f : ℕ} {K : Type} [Field K] (h : UnitaryFieldData p f K)
+
+public theorem scalar_mem_unitaryIsom3_of_pow {v : Kˣ} (hv : v ^ (p ^ f + 1) = 1) :
+    GeneralLinearGroup.scalar (Fin 3) v ∈ unitaryIsom3 h := by
+  rw [mem_unitaryIsom3, GeneralLinearGroup.coe_scalar, Matrix.scalar_apply,
+    Matrix.diagonal_map (map_zero h.bar), Matrix.diagonal_transpose,
+    Matrix.diagonal_mul_diagonal]
+  have hv' : h.bar (v : K) * v = 1 := by
+    rw [UnitaryFieldData.bar_apply, ← pow_succ, ← Units.val_pow_eq_pow_val, hv, Units.val_one]
+  simp only [hv']
+  exact Matrix.diagonal_one
+
+end CFSG.RankThree.PartTwo.KFacts
+
+namespace CFSG.RankThree.PartTwo.Sec19.Item19Res6Proof
+open Matrix
+open CFSG.LocalAnalysis.ComponentInitial
+open CFSG.RankThree.PartTwo.KFacts
+variable {p : ℕ} {f : ℕ} {K : Type} [Field K] {h : UnitaryFieldData p f K}
+
+public theorem _root_.CFSG.RankThree.PartTwo.KFacts.norm_det_of_mem_unitaryIsom3 {W : GL (Fin 3) K} (hW : W ∈ unitaryIsom3 h) :
+    h.norm (W : Matrix (Fin 3) (Fin 3) K).det = 1 := by
+  have h1 := congrArg Matrix.det (mem_unitaryIsom3.1 hW)
+  rw [det_mul, det_transpose, det_one, ← RingHom.mapMatrix_apply, ← RingHom.map_det] at h1
+  rw [UnitaryFieldData.norm, mul_comm]
+  exact h1
+
+end CFSG.RankThree.PartTwo.Sec19.Item19Res6Proof
+
+namespace CFSG.ClassicalInvolution.Q3.TL4.MF163.U3
+open CFSG.RankThree.PartTwo.KFacts
+open CFSG.LocalAnalysis.ComponentInitial
+open Matrix
+variable {p : ℕ} {f : ℕ} {K : Type} [Field K] (h : UnitaryFieldData p f K)
+
+public theorem scalar_mem_unitaryIsom3 {c : Kˣ} (hc : h.norm (c : K) = 1) :
+    GeneralLinearGroup.scalar (Fin 3) c ∈ unitaryIsom3 h :=
+  CFSG.RankThree.PartTwo.KFacts.scalar_mem_unitaryIsom3_of_norm hc
+
+end CFSG.ClassicalInvolution.Q3.TL4.MF163.U3

@@ -18,10 +18,8 @@ public import CFSG.LocalAnalysis.SectionRank.EvenCover.Catalog
 public import CFSG.LocalAnalysis.SectionRank.LargeRee.SuzukiData
 public import CFSG.LocalAnalysis.SectionRank.OddCover.CatalogOdd
 public import CFSG.LocalAnalysis.SectionRank.SectionAssemblyBase
-public import CFSG.LocalAnalysis.SectionRank.Sporadic.J4LocalBase
 public import CFSG.LocalAnalysis.SectionRank.Sporadic.MathieuLocalBase
 public import CFSG.LocalAnalysis.SectionRank.TitsCover
-public import CFSG.Quasithin.Background.A3Components
 public import CFSG.Quasithin.Background.A3ComponentsAmbient
 public import CFSG.Quasithin.Background.A3Structure36BAction
 public import CFSG.Quasithin.Background.A3Structure36BBasic
@@ -39,12 +37,9 @@ public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Section4.SecondCaseEq
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Section4.SecondCaseEquationTenStructuralIdentities
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Section4.SecondCasePSL2FieldProjectionArithmetic
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Section4.SecondCasePSL2OrderPSubgroupCount
-public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Suzuki.OddGraphReconstruction
-public import Certificates.Certificate1
 public import Certificates.Certificate10
 public import Certificates.Certificate11
 public import Certificates.Certificate12
-public import Certificates.Certificate2
 public import Certificates.Certificate3
 public import Certificates.Certificate4
 public import Certificates.Certificate42
@@ -57,6 +52,10 @@ public import Certificates.Certificate9
 public import Certificates.Kernel.SporSch.Th.Key2311
 public import Certificates.Kernel.SporSch.Th.Orb2315
 public import Certificates.Kernel.SporSch.Th.Plane2320
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Mathlib.GroupTheory.GroupAction.Basic
+public import Certificates.Data.CFSGNative.SectionRank.J4Local
+public meta import Certificates.Data.CFSGNative.SectionRank.J4Local
 
 public section
 
@@ -90,16 +89,16 @@ theorem conj_eq_of_mem_T {τ a : X} (hτ : τ ∈ S.data.T) (ha : a ∈ S.data.T
 variable {yi ki ui : X}
 
 theorem ki_not_mem_z (hk : IsK (S := S) ki) : ki ≠ 1 ∧ ki ≠ S.z :=
-  ⟨hk.ne_one, fun h => hk.not_mem (h ▸ mem_sup_left (mem_zpowers _))⟩
+  ⟨hk.ne_one, fun h => hk.not_mem (h ▸ Subgroup.mem_sup_left (mem_zpowers _))⟩
 
 theorem u_comm_v (D : S.Sec6 T₁ yi ki ui) : D.u * D.v = D.v * D.u :=
   D.u_comm_C D.v (D.C_eq ▸ subset_closure (by simp))
 
 theorem v_mem_T₁ (D : S.Sec6 T₁ yi ki ui) : D.v ∈ T₁ :=
-  D.T₁_eq.symm.le (mem_sup_left (mem_sup_right (mem_zpowers _)))
+  D.T₁_eq.symm.le (Subgroup.mem_sup_left (Subgroup.mem_sup_right (mem_zpowers _)))
 
 theorem w₁_mem_T₁ (D : S.Sec6 T₁ yi ki ui) : D.w₁ ∈ T₁ :=
-  D.T₁_eq.symm.le (mem_sup_right (mem_zpowers _))
+  D.T₁_eq.symm.le (Subgroup.mem_sup_right (mem_zpowers _))
 
 theorem conj_ui_of_eq (h4 : S.Sec4 F T₁) (hui : ui ∈ S.data.T) (D : S.Sec6 T₁ yi ki ui)
     (hvz : D.v * S.z = S.z * D.v) {n : X} (hn : n ∈ T₁)
@@ -202,12 +201,12 @@ theorem v_comm_z (D : S.Sec6 T₁ yi ki ui) : D.v * S.z = S.z * D.v := by
     _ = S.z * D.v := by rw [h]
 
 theorem z_mem_Q0 (yi ki w₁ w₂ : X) : S.z ∈ S.Q0 yi ki w₁ w₂ :=
-  mem_sup_left (mem_sup_left (z_mem_E0 yi ki))
+  Subgroup.mem_sup_left (Subgroup.mem_sup_left (z_mem_E0 yi ki))
 
-theorem w₂_mem_Q0 (yi ki w₁ w₂ : X) : w₂ ∈ S.Q0 yi ki w₁ w₂ := mem_sup_right (mem_zpowers _)
+theorem w₂_mem_Q0 (yi ki w₁ w₂ : X) : w₂ ∈ S.Q0 yi ki w₁ w₂ := Subgroup.mem_sup_right (mem_zpowers _)
 
 theorem w₁_mem_Q0 (yi ki w₁ w₂ : X) : w₁ ∈ S.Q0 yi ki w₁ w₂ :=
-  mem_sup_left (mem_sup_right (mem_zpowers _))
+  Subgroup.mem_sup_left (Subgroup.mem_sup_right (mem_zpowers _))
 
 theorem act_eq_one_of_comm (hk : IsK (S := S) ki) (D : S.Sec6 T₁ yi ki ui)
     (hab : ∀ a ∈ S.Q0 yi ki D.w₁ D.w₂, ∀ b ∈ S.Q0 yi ki D.w₁ D.w₂, a * b = b * a) :
@@ -323,10 +322,10 @@ theorem zyF_conj_xyF (F : S.Frame) :
     _ = S.z * (F.xF * F.yF) := by rw [hz]
 
 theorem w₂_mem_S₁_of (D : S.Sec6 T₁ yi ki ui) : D.w₂ ∈ D.S₁ := by
-  rw [D.S₁_eq]; exact mem_sup_left (mem_sup_right (mem_zpowers _))
+  rw [D.S₁_eq]; exact Subgroup.mem_sup_left (Subgroup.mem_sup_right (mem_zpowers _))
 
 theorem u_mem_S₁_of (D : S.Sec6 T₁ yi ki ui) : D.u ∈ D.S₁ := by
-  rw [D.S₁_eq]; exact mem_sup_right (mem_zpowers _)
+  rw [D.S₁_eq]; exact Subgroup.mem_sup_right (mem_zpowers _)
 
 theorem u_conj_w₁_of_one (hk : IsK (S := S) ki) (hyi : IsRefl F yi) (D : S.Sec6 T₁ yi ki ui)
     (hact : D.act = .one) (hq : D.q0 = .elem ∨ D.q0 = .homocyclic) (hu2 : D.u * D.u = 1)
@@ -354,7 +353,7 @@ theorem u_conj_w₁_of_one (hk : IsK (S := S) ki) (hyi : IsRefl F yi) (D : S.Sec
     rw [this]; exact he
   have hw₁2 : D.w₁ ^ 2 ∈ S.E0 yi ki := by
     rw [pow_two]
-    rcases eq_one_or_eq_of_mem_zpowers z_sq hw₁sq with h | h <;> rw [h]
+    rcases mem_zpowers_of_sq z_sq hw₁sq with h | h <;> rw [h]
     · exact one_mem _
     · exact z_mem_E0 yi ki
   have hc : D.w₂ * D.u * D.w₂⁻¹ * D.u⁻¹ ∈ S.E0 yi ki ⊔ zpowers D.w₁ :=
@@ -451,7 +450,7 @@ theorem mixed_false (h4 : S.Sec4 F T₁) (hk : IsK (S := S) ki) (hyi : IsRefl F 
     calc D.w₁ * D.u * D.w₁⁻¹ = c⁻¹ * (c * D.w₁) * D.u * D.w₁⁻¹ := by group
       _ = c⁻¹ * D.u := by rw [← hcw]; group
   have hct : c * S.t = S.t * c := by
-    rcases eq_one_or_eq_of_mem_zpowers z_sq hc with rfl | rfl
+    rcases mem_zpowers_of_sq z_sq hc with rfl | rfl
     · group
     · exact (S.data.commute_t z_mem_T)
   have hw₁ui : D.w₁ * ui * D.w₁⁻¹ = (S.z⁻¹ * c⁻¹) * ui := by
@@ -483,12 +482,12 @@ theorem mixed_false (h4 : S.Sec4 F T₁) (hk : IsK (S := S) ki) (hyi : IsRefl F 
   have hn' : n = D.v * D.w₁ * τ := by rw [hτdef]; group
   have hvz : ∀ d ∈ zpowers S.z, D.v * d * D.v⁻¹ = d := by
     intro d hd
-    rcases eq_one_or_eq_of_mem_zpowers z_sq hd with rfl | rfl
+    rcases mem_zpowers_of_sq z_sq hd with rfl | rfl
     · group
     · exact v_conj_E0 D (z_mem_E0 yi ki)
   have hw₁z : ∀ d ∈ zpowers S.z, D.w₁ * d * D.w₁⁻¹ = d := by
     intro d hd
-    rcases eq_one_or_eq_of_mem_zpowers z_sq hd with rfl | rfl
+    rcases mem_zpowers_of_sq z_sq hd with rfl | rfl
     · group
     · exact (hA.1 _ (z_mem_E0 yi ki)).2.1
   have hd : S.z⁻¹ * c⁻¹ ∈ zpowers S.z := mul_mem (inv_mem (mem_zpowers _)) (inv_mem hc)
@@ -503,7 +502,7 @@ theorem mixed_false (h4 : S.Sec4 F T₁) (hk : IsK (S := S) ki) (hyi : IsRefl F 
           _ = 1 := by rw [← h, mul_inv_cancel]
       exact eq_inv_of_mul_eq_one_right h1
     rw [this]
-    exact mem_sup_left (inv_mem (mul_mem ha hd))
+    exact Subgroup.mem_sup_left (inv_mem (mul_mem ha hd))
   rcases conj_eq_of_mem_T hτ huiT with h | h
   · apply key 1 (one_mem _)
     rw [hn', show D.v * D.w₁ * τ * ui * (D.v * D.w₁ * τ)⁻¹ =
@@ -554,3 +553,15 @@ theorem split (h4 : S.Sec4 F T₁) (D₁ : S.Sec6 T₁ F.yF F.kF (F.xF * F.yF))
 end Sec8
 
 end CFSG.ComponentClassification.HSFLit
+
+end
+
+namespace CFSG.ComponentClassification.HSFLit.KD8ab.SPkg
+open CFSG
+open Sec8
+
+public theorem vec_cases : ∀ v : Fin 3 → Multiplicative (ZMod 2), v = 1 ∨ v = e3 0 ∨ v = e3 1 ∨
+    v = e3 2 ∨ v = e3 0 * e3 1 ∨ v = e3 0 * e3 2 ∨ v = e3 1 * e3 2 ∨ v = e3 0 * e3 1 * e3 2 := by
+  decide
+
+end CFSG.ComponentClassification.HSFLit.KD8ab.SPkg

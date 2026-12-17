@@ -8,6 +8,7 @@ import Mathlib.Tactic.NormNum.Abs
 import Mathlib.Tactic.NormNum.DivMod
 import Mathlib.Tactic.NormNum.OfScientific
 import Mathlib.Tactic.NormNum.Pow
+import CFSG.Mathlib.Algebra.Notation.Pi.Defs
 
 public section
 
@@ -20,10 +21,6 @@ theorem dotL_ofFn {n : ℕ} (a b : Fin n → ℤ) : dotL (List.ofFn a) (List.ofF
     apply List.ext_getElem <;> simp
   rw [dotL, this, List.sum_ofFn]
   rfl
-
-theorem zipWith_add_ofFn {n : ℕ} (a b : Fin n → ℤ) :
-    List.zipWith (· + ·) (List.ofFn a) (List.ofFn b) = List.ofFn (a + b) := by
-  apply List.ext_getElem <;> simp
 
 variable {n d : ℕ} (R W : List (List ℤ)) (nbL order : List ℕ) (wR wW budget : ℕ)
   (wt : ℕ → Fin n → ℤ) (Pos : (Fin n → ℤ) → Prop)

@@ -4,6 +4,8 @@ public import CFSG.GH74.GLS.Stage2.Bender.Thm1.P67L3HeisCore
 public import CFSG.GH74.GLS.Stage2.OddAut.HeisFrame
 public import CFSG.GH74.GLS.Stage2.OddAut.HeisPair
 public import CFSG.LocalAnalysis.ComponentInitial.SteinbergBUProjectivePlaneCoprimeCentral
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
 
 public section
 
@@ -40,7 +42,7 @@ theorem false_of_heis {p f : ℕ} (hp : p.Prime) (hp5 : 5 ≤ p) (hf : 1 ≤ f) 
     apply hu
     have h1 : GeneralLinearGroup.scalar (Fin 3) u * (b * a) = 1 * (b * a) := by
       rw [← hab, hc, one_mul]
-    exact scalar_injective (by rw [map_one]; exact mul_right_cancel h1)
+    exact HardMathSupport.Solomon.Coordinator.ChevQ.E6Three.twPlane_scalar_injective (by rw [map_one]; exact mul_right_cancel h1)
   have hBU := CFSG.LocalAnalysis.ComponentInitial.ProjectivePlane.linear_projective_nonabelian_plane_coprime_centralizer_central
     (F := K) (p := 3) Nat.prime_three (by norm_num) V hVI hVab hVp hVc hna
   have hZD : ∀ z ∈ Z, z ∈ linearAutGroup 3 K → z = 1 := by
@@ -110,13 +112,13 @@ theorem false_of_heis {p f : ℕ} (hp : p.Prime) (hp5 : 5 ≤ p) (hf : 1 ≤ f) 
       V.map (MulAut.congr φ).toMonoidHom := by
     refine ⟨conjAut 3 K x, hxV, ?_⟩
     show MulAut.congr φ (conjAut 3 K x) = _
-    rw [congr_eq_mul_mul_inv, hφ, ← map_inv, ← map_mul, ← map_mul, inv_inv, hconjD, map_mul,
+    rw [congr_self_eq, hφ, ← map_inv, ← map_mul, ← map_mul, inv_inv, hconjD, map_mul,
       conjAut_scalar, one_mul]
   have hZD₁ : ∀ z' ∈ Z.map (MulAut.congr φ).toMonoidHom, z' ∈ linearAutGroup 3 K → z' = 1 := by
     rintro _ ⟨z, hz, rfl⟩ hzD
     have hφD : φ ∈ linearAutGroup 3 K := conjAut_mem_linearAutGroup _
     have hz' : z ∈ linearAutGroup 3 K := by
-      have : z = φ⁻¹ * (MulAut.congr φ z) * φ := by rw [congr_eq_mul_mul_inv]; group
+      have : z = φ⁻¹ * (MulAut.congr φ z) * φ := by rw [congr_self_eq]; group
       rw [this]
       exact mul_mem (mul_mem (inv_mem hφD) hzD) hφD
     have hz1 := hZD z hz hz'

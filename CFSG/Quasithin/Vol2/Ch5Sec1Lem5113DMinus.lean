@@ -2,6 +2,10 @@ module
 
 public import CFSG.Quasithin.Vol2.Ch5Sec1Lem516Orth
 public import CFSG.Quasithin.Vol2.Ch5Sec1Hall
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.Mathlib.GroupTheory.PGroup
+public import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
+import CFSG.Mathlib.Algebra.CharP.Invertible
 
 public section
 
@@ -65,7 +69,7 @@ theorem eq_one_of_pow_add_one [Finite F] [CharP F 2] {m j : ℕ} (hcard : Nat.ca
       rw [pow_succ x (2 ^ m), hm, pow_one (2 : ℕ), pow_two x]
     rw [← e]
     exact hx
-  exact eq_one_of_pow_two_pow_eq_one hx2
+  exact eq_one_of_pow_two_pow hx2
 
 end Frob
 
@@ -79,7 +83,7 @@ theorem borel_upper (hLW : L ≤ Subgroup.normalizer (W : Set G)) (ψ : ↥(autO
     (hP : ∀ x : ↥(autOn L W), (x : MulAut ↥W) ∈ autOn (T ⊓ L) W ↔ ∃ b : F, ψ x = unipSL b)
     {b : G} (hb : b ∈ borelL T L) :
     (ψ (autHom hLW ⟨b, hb.1⟩) : Matrix (Fin 2) (Fin 2) F) 1 0 = 0 :=
-  upper_of_mem_normalizer ψ hP _ (conjAct_mem_normalizer_autOn ⟨b, hLW hb.1⟩ hb.2)
+  upper_of_mem_normalizer ψ hP _ (S15223P4.B.conjAct_mem_normalizer_autOn ⟨b, hLW hb.1⟩ hb.2)
 
 @[expose] noncomputable def borelChar (hLW : L ≤ Subgroup.normalizer (W : Set G))
     (ψ : ↥(autOn L W) ≃* SL(2, F))
@@ -112,7 +116,7 @@ theorem borelChar_eq_one {s : G} (hs : s ∈ T ⊓ L) (hsB : s ∈ borelL T L) :
   apply Units.ext
   rw [coe_borelChar, Units.val_one]
   have hsS : ((autHom hLW ⟨s, hsB.1⟩ : ↥(autOn L W)) : MulAut ↥W) ∈ autOn (T ⊓ L) W :=
-    mem_autOn_iff.mpr ⟨⟨s, hLW hsB.1⟩, hs, rfl⟩
+    Vol2.Ch10.SecA.mem_autOn_iff'.mpr ⟨⟨s, hLW hsB.1⟩, hs, rfl⟩
   obtain ⟨b, hb⟩ := (hP _).mp hsS
   rw [hb, coe_unipSL]
   simp
@@ -126,7 +130,7 @@ theorem eq_one_of_borelChar [Finite G] (hC : L ⊓ Subgroup.centralizer (W : Set
   have hu := eq_unipSL_of_upper (borel_upper hLW ψ hP hδB) h00
   have hmem : ((autHom hLW ⟨δ, hδB.1⟩ : ↥(autOn L W)) : MulAut ↥W) ∈ autOn (T ⊓ L) W :=
     (hP _).mpr ⟨_, hu⟩
-  obtain ⟨p, hp, hpc⟩ := mem_autOn_iff.mp hmem
+  obtain ⟨p, hp, hpc⟩ := Vol2.Ch10.SecA.mem_autOn_iff'.mp hmem
   have hcent := inv_mul_mem_centralizer (W := W) (p := p) (c := ⟨δ, hLW hδB.1⟩) hpc
   have hpδL : ((p⁻¹ * ⟨δ, hLW hδB.1⟩ : Subgroup.normalizer (W : Set G)) : G) ∈ L := by
     simp only [Subgroup.coe_mul, Subgroup.coe_inv]
@@ -141,7 +145,7 @@ theorem eq_one_of_borelChar [Finite G] (hC : L ⊓ Subgroup.centralizer (W : Set
     rw [e]
     exact T.mul_mem hp.1 hT
   have hmem' : δ ∈ (T ⊓ L) ⊓ D := ⟨hδT, hδ⟩
-  rw [inf_eq_bot_of_odd_of_isPGroup hS hD] at hmem'
+  rw [inf_eq_bot_of_two hS hD] at hmem'
   exact (Subgroup.mem_bot).mp hmem'
 
 theorem exists_borelChar_conj [Finite F] {n : ℕ} (hn : 1 ≤ n) (hcard : Nat.card F = 2 ^ n)
@@ -150,10 +154,10 @@ theorem exists_borelChar_conj [Finite F] {n : ℕ} (hn : 1 ≤ n) (hcard : Nat.c
     ∃ σ : RingAut F, ∀ (b : G) (hb : b ∈ borelL T L) (hb' : t * b * t⁻¹ ∈ borelL T L),
       (borelChar hLW ψ hP ⟨t * b * t⁻¹, hb'⟩ : F) = σ (borelChar hLW ψ hP ⟨b, hb⟩ : F) := by
   set τ : Subgroup.normalizer ((autOn L W : Subgroup (MulAut ↥W)) : Set (MulAut ↥W)) :=
-    ⟨conjAct W ⟨t, hTW ht⟩, conjAct_mem_normalizer_autOn ⟨t, hTW ht⟩ (hTL ht)⟩ with hτ
+    ⟨conjAct W ⟨t, hTW ht⟩, S15223P4.B.conjAct_mem_normalizer_autOn ⟨t, hTW ht⟩ (hTL ht)⟩ with hτ
   have hτP : (τ : MulAut ↥W) ∈
       Subgroup.normalizer ((autOn (T ⊓ L) W : Subgroup (MulAut ↥W)) : Set (MulAut ↥W)) :=
-    conjAct_mem_normalizer_autOn ⟨t, hTW ht⟩
+    S15223P4.B.conjAct_mem_normalizer_autOn ⟨t, hTW ht⟩
       (Subgroup.inf_normalizer_le_normalizer_inf ⟨Subgroup.le_normalizer ht, hTL ht⟩)
   obtain ⟨h, σ, hh, hασ, -⟩ := exists_upper_of_normalizes hn hcard ψ hP τ hτP
   refine ⟨σ, fun b hb hb' => ?_⟩
@@ -266,11 +270,11 @@ theorem card_le_inf_of_inverts [Finite G] [Finite F] [CharP F 2] {m : ℕ}
   have hY₀odd : Odd (P.relIndex Y₀) := by
     have h2 := Subgroup.relIndex_mul_relIndex P Y₀ B le_sup_left hY₀B
     exact hBodd.of_dvd_nat (Dvd.intro _ h2)
-  have hPE : P ⊓ E = ⊥ := inf_eq_bot_of_odd_of_isPGroup hP2 hEodd
+  have hPE : P ⊓ E = ⊥ := inf_eq_bot_of_two hP2 hEodd
   have hPD1 : P ⊓ (D ⊓ Y₀) = ⊥ := by
     rw [eq_bot_iff]
     intro y hy
-    rw [← inf_eq_bot_of_odd_of_isPGroup hP2 hDodd]
+    rw [← inf_eq_bot_of_two hP2 hDodd]
     exact ⟨hy.1, hy.2.1⟩
   have hPD2 : P ⊔ (D ⊓ Y₀) = Y₀ := by
     apply le_antisymm (sup_le le_sup_left inf_le_right)

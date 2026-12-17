@@ -5,6 +5,7 @@ public import CFSG.Quasithin.Recognition.Stroth.Str86ZTwoOrth
 
 import CFSG.Walter.PSL2Facts.EvenAutOddPow
 public import CFSG.GroupTheory.ConjActionModPCore
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -24,7 +25,7 @@ private theorem bigB_le_normalizer_u3H {L1 L2 S : Subgroup G} (h : Hyp111 L1 L2 
     rwa [bigB_comm] at h'
   have hBQ2 : bigB L1 L2 S ≤ Subgroup.normalizer (Q2 L1 L2 S : Set G) :=
     (le_sup_right : bigB L1 L2 S ≤ P2 L1 L2 S).trans (le_normalizer_pCoreOf 2 (P2 L1 L2 S))
-  simpa [u3H] using D14.le_normalizer_sup hBL2 hBQ2
+  simpa [u3H] using le_normalizer_sup' hBL2 hBQ2
 
 private theorem exists_sylow_u3H_image_invariant
     {L1 L2 S : Subgroup G} {m : ℕ} (hF : F112Hyp L1 L2 S)

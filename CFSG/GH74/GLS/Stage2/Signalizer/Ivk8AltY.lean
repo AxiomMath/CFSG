@@ -2,6 +2,9 @@ module
 
 public import CFSG.GH74.GLS.Stage2.Signalizer.Ivk8YCfg
 public import CFSG.GH74.GLS.Stage2.Signalizer.Ivk8AltYNine
+import CFSG.Mathlib.Data.Nat.Factorization.Defs
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Alternating_2
 
 public section
 
@@ -45,32 +48,17 @@ theorem innSub_map_autTransport {Y : Type} [Group Y] {n : ℕ} (hn5 : 5 ≤ n) (
       show autTransport hn5 hn6 e (MulAut.conj y) = σ
       rw [autTransport_conj, hy]⟩
 
-theorem factorization_two_pow_mul_odd (e m : ℕ) (hm : ¬ 2 ∣ m) :
-    (2 ^ e * m).factorization 2 = e := by
-  have hm0 : m ≠ 0 := by
-    rintro rfl
-    exact hm (dvd_zero 2)
-  rw [Nat.factorization_mul (by positivity) hm0, Finsupp.add_apply,
-    Nat.Prime.factorization_pow Nat.prime_two, Finsupp.single_eq_same,
-    Nat.factorization_eq_zero_of_not_dvd hm]
-  simp
-
-theorem card_alt_fin {n : ℕ} (hn : 2 ≤ n) :
-    Nat.card ↥(alternatingGroup (Fin n)) = n.factorial / 2 := by
-  have : Nontrivial (Fin n) := Fin.nontrivial_iff_two_le.mpr hn
-  rw [nat_card_alternatingGroup, Nat.card_eq_fintype_card, Fintype.card_fin]
-
 theorem sylow_exp {n e : ℕ} (h : (n = 5 ∧ e = 2) ∨ (n = 8 ∧ e = 6) ∨ (n = 9 ∧ e = 6) ∨
     (n = 10 ∧ e = 7)) : (Nat.card ↥(alternatingGroup (Fin n))).factorization 2 = e := by
   rcases h with ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩
-  · rw [card_alt_fin (by norm_num), show (5 : ℕ).factorial / 2 = 2 ^ 2 * 15 by decide]
-    exact factorization_two_pow_mul_odd 2 15 (by norm_num)
-  · rw [card_alt_fin (by norm_num), show (8 : ℕ).factorial / 2 = 2 ^ 6 * 315 by decide]
-    exact factorization_two_pow_mul_odd 6 315 (by norm_num)
-  · rw [card_alt_fin (by norm_num), show (9 : ℕ).factorial / 2 = 2 ^ 6 * 2835 by decide]
-    exact factorization_two_pow_mul_odd 6 2835 (by norm_num)
-  · rw [card_alt_fin (by norm_num), show (10 : ℕ).factorial / 2 = 2 ^ 7 * 14175 by decide]
-    exact factorization_two_pow_mul_odd 7 14175 (by norm_num)
+  · rw [card_altGroup (by norm_num), show (5 : ℕ).factorial / 2 = 2 ^ 2 * 15 by decide]
+    exact factorization_two_pow_mul 2 15 (by norm_num)
+  · rw [card_altGroup (by norm_num), show (8 : ℕ).factorial / 2 = 2 ^ 6 * 315 by decide]
+    exact factorization_two_pow_mul 6 315 (by norm_num)
+  · rw [card_altGroup (by norm_num), show (9 : ℕ).factorial / 2 = 2 ^ 6 * 2835 by decide]
+    exact factorization_two_pow_mul 6 2835 (by norm_num)
+  · rw [card_altGroup (by norm_num), show (10 : ℕ).factorial / 2 = 2 ^ 7 * 14175 by decide]
+    exact factorization_two_pow_mul 7 14175 (by norm_num)
 
 theorem altY_not_sylCfg' (n : ℕ) (h : n = 5 ∨ (8 ≤ n ∧ n ≤ 10)) (Y : Type) [Group Y]
     (e : Y ≃* alternatingGroup (Fin n)) : ¬ SylCfgOf Y := by

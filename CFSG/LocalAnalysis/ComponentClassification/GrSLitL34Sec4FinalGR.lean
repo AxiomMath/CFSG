@@ -2,19 +2,18 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.GrSLitL34Sec4FinalGSyl
 public import CFSG.LocalAnalysis.ComponentClassification.GrSLitL34Sec4FinalGThree
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Mathlib.GroupTheory.Index
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Shared.Mathlib.GroupTheory.Index_3
 
 public section
 
 namespace CFSG.ComponentClassification.GrSLit.FinalG
 
 open CFSG Subgroup CFSG.ComponentClassification
-
-theorem inv_mul_mem_of_relIndex_two {G : Type} [Group G] {H K : Subgroup G} (h2 : H.relIndex K = 2)
-    {x y : G} (hx : x ∈ K) (hy : y ∈ K) (hxH : x ∉ H) (hyH : y ∉ H) : x⁻¹ * y ∈ H := by
-  have h := Subgroup.mul_mem_iff_of_index_two (H := H.subgroupOf K) h2
-    (a := ⟨x⁻¹, inv_mem hx⟩) (b := ⟨y, hy⟩)
-  rw [mem_subgroupOf, mem_subgroupOf, mem_subgroupOf] at h
-  refine h.mpr ⟨fun h1 => absurd (by simpa using inv_mem h1) hxH, fun h1 => absurd h1 hyH⟩
 
 namespace Data
 
@@ -44,7 +43,7 @@ theorem conj_zpow_a {x : G} (hx : x ∈ centralizer ({D.a} : Set G)) (k : ℤ) :
 
 theorem X_le_N_X₀ : D.X ≤ normalizer (D.X₀ : Set G) := by
   intro x hx
-  refine GrS4.mem_normalizer_of_map_le_self ?_
+  refine mem_normalizer_of_map_le ?_
   rintro _ ⟨y, hy, rfl⟩
   obtain ⟨hyX, hyB⟩ := D.mem_X₀.mp hy
   refine D.mem_X₀.mpr ⟨?_, fun b hb => ?_⟩
@@ -120,7 +119,7 @@ theorem exists_cycle {b₂ b₃ : G} (hb₂B : b₂ ∈ D.B) (hb₃B : b₃ ∈ 
     exact (mem_normalizer_iff.mp (D.X_le_N_X₀ (inv_mem hxX)) p).mp (mem_inf.mp hp).2
   obtain ⟨y, hyX₀, hy⟩ := GrS4.exists_conj_mem_of_isSylowTwoIn D.sylow_P₀ hVX₀ (hP₀2.map _)
   have hmN : (x * y)⁻¹ ∈ normalizer ((D.S ⊓ D.X₀ : Subgroup G) : Set G) := by
-    refine GrS4.mem_normalizer_of_map_le_self ?_
+    refine mem_normalizer_of_map_le ?_
     rintro _ ⟨p, hp, rfl⟩
     have h1 := hy _ (mem_map_of_mem (MulAut.conj x⁻¹).toMonoidHom hp)
     simp only [MulEquiv.coe_toMonoidHom, MulAut.conj_apply, inv_inv] at h1 ⊢
@@ -128,12 +127,12 @@ theorem exists_cycle {b₂ b₃ : G} (hb₂B : b₂ ∈ D.B) (hb₃B : b₃ ∈ 
   have hmX : x * y ∈ D.X := mul_mem hxX (D.mem_X₀.mp hyX₀).1
   have hmR : x * y ∈ normalizer (D.R : Set G) := by
     rw [← D.P₀_inf_J]
-    exact GrS4.inf_mem_normalizer (by simpa using inv_mem hmN) (D.X_le_NJ hmX)
+    exact LocalAnalysis.WeakClosure81.seven_twelve_root_mem_normalizer_inf (by simpa using inv_mem hmN) (D.X_le_NJ hmX)
   have hyB := (D.mem_X₀.mp hyX₀).2
   have hmb : ∀ b : ↥D.B, (x * y)⁻¹ * (b : G) * (x * y) = (σ b : G) ∨
       (x * y)⁻¹ * (b : G) * (x * y) = (σ b : G) * D.a := by
     intro b
-    rcases GrS4.eq_one_or_eq_of_mem_zpowers D.a_sq (hyB _ (σ b).2) with h | h
+    rcases eq_one_or_eq_of_mem_zpowers_of_mul_self D.a_sq (hyB _ (σ b).2) with h | h
     · left
       calc (x * y)⁻¹ * (b : G) * (x * y) = y⁻¹ * (x⁻¹ * b * x) * y := by group
         _ = (σ b : G) * ((σ b : G)⁻¹ * (y⁻¹ * (σ b : G) * y)) := by rw [hxb]; group

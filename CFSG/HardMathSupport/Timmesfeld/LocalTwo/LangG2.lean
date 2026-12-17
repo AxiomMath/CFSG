@@ -7,6 +7,7 @@ public import CFSG.HardMathSupport.Timmesfeld.LocalTwo.ExcInnerFamG2
 public import CFSG.LieType.SeitzGeneration.ExcCatModels
 public import Certificates.Kernel.ThCent.Leaves
 public import CFSG.RankThree.PartOne.K133H.G2Plane
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -18,23 +19,6 @@ open CFSG.Open CFSG.HardMathSupport.Solomon.LocalBalance CFSG.HardMathSupport.Ti
   CFSG.TauCetiBridge CFSG.RankThree.PartOne.SEITZ3
 
 set_option linter.unusedSectionVars false
-
-theorem dvd_add_one_of_orderOf_eq_two {p n : ℕ} (hp : p.Prime)
-    (h : orderOf ((n : ℕ) : ZMod p) = 2) : p ∣ n + 1 := by
-  have : Fact p.Prime := ⟨hp⟩
-  have h1 : ((n : ℕ) : ZMod p) ^ 2 = 1 := by
-    rw [← h]
-    exact pow_orderOf_eq_one _
-  have h2 : ((n : ℕ) : ZMod p) ≠ 1 := fun h' => by
-    rw [h', orderOf_one] at h
-    omega
-  have h3 : (((n : ℕ) : ZMod p) - 1) * (((n : ℕ) : ZMod p) + 1) = 0 := by
-    linear_combination h1
-  rcases mul_eq_zero.1 h3 with h4 | h4
-  · exact absurd (sub_eq_zero.1 h4) h2
-  · rw [← ZMod.natCast_eq_zero_iff]
-    push_cast
-    exact h4
 
 section Classes
 

@@ -2,6 +2,8 @@ module
 
 public import CFSG.RankThree.PartTwo.Sec21.Item211Lie3ProofSpFrameB
 public import CFSG.RankThree.PartTwo.Sec21.Item211Lie3ProofSpPhi
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Shared.Mathlib.Algebra.Group.End
 
 public section
 
@@ -164,7 +166,7 @@ theorem conjAut_commute_framePsi (h3 : (3 : K) ≠ 0) (hS : StatedSp 2 K) (A : g
   calc conjAut 2 K A * framePsi h3 hS g =
       conjAut 2 K A * framePsi h3 hS g * (conjAut 2 K A)⁻¹ * conjAut 2 K A := by group
     _ = framePsi h3 hS g * conjAut 2 K A := by
-      rw [framePsi_apply, ← hz, mul_conj_mul_inv, hfix]
+      rw [framePsi_apply, ← hz, Fischer.mul_conj_mul_inv, hfix]
 
 end Item211Lie3Proof
 

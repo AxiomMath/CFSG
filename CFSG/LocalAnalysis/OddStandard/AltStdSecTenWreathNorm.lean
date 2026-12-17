@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.OddStandard.AltStdSecTenWreathBasic
 public import CFSG.LocalAnalysis.OddStandard.AltStdSecFarWreath
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -32,7 +34,7 @@ theorem WreathK.t_notMem_normalizer (hK : WreathK t A K) : t ∉ normalizer (K :
 theorem WreathK.map_conj_eq_conjSub_of_notMem (hK : WreathK t A K) {u : X}
     (hu : u ∉ normalizer (K : Set X)) : K.map (MulAut.conj u).toMonoidHom = conjSub t K := by
   rcases hK.map_conj_eq_or u with h | h
-  · exact absurd (mem_normalizer_of_map_conj_eq h) hu
+  · exact absurd (mem_normalizer_of_map_conj_eq_self h) hu
   · exact h
 
 theorem WreathK.map_conj_conjSub_eq_of_notMem (hK : WreathK t A K) {u : X} (hu2 : u * u = 1)
@@ -41,7 +43,7 @@ theorem WreathK.map_conj_conjSub_eq_of_notMem (hK : WreathK t A K) {u : X} (hu2 
     hK.map_conj_eq_conjSub_of_notMem hu
   calc (conjSub t K).map (MulAut.conj u).toMonoidHom
       = (K.map (MulAut.conj u).toMonoidHom).map (MulAut.conj u).toMonoidHom := by rw [hu']
-    _ = K.map (MulAut.conj (u * u)).toMonoidHom := map_conj_map_conj K u u
+    _ = K.map (MulAut.conj (u * u)).toMonoidHom := LocalAnalysis.UniquenessCase.UC22.uc22p22d_map_conj_map_conj K u u
     _ = K.map (MulAut.conj (1 : X)).toMonoidHom := by rw [hu2]
     _ = K := by
           rw [show MulAut.conj (1 : X) = 1 from map_one MulAut.conj]
@@ -71,7 +73,7 @@ theorem WreathK.index_normalizer (hK : WreathK t A K) (_ht : t * t = 1) :
         rw [h, ← hbmap]
     calc K.map (MulAut.conj (b * t)).toMonoidHom
         = (K.map (MulAut.conj t).toMonoidHom).map (MulAut.conj b).toMonoidHom := by
-          rw [map_conj_map_conj K t b]
+          rw [LocalAnalysis.UniquenessCase.UC22.uc22p22d_map_conj_map_conj K t b]
       _ = (conjSub t K).map (MulAut.conj b).toMonoidHom := by
           rw [show K.map (MulAut.conj t).toMonoidHom = conjSub t K from rfl]
       _ = K := hbb

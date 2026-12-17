@@ -1,6 +1,8 @@
 module
 
 public import CFSG.Quasithin.Vol2.Ch3Sec3Lem3322D
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Defs
 
 public section
 
@@ -53,15 +55,6 @@ theorem isSolvable_ker_comp {Y L S : Type*} [Group Y] [Group L] [Group S] (g : Y
   exact Group.isSolvable_of_isSolvable_injective (f := k) fun x y hxy =>
     Subtype.ext (hg (congrArg Subtype.val hxy))
 
-theorem le_normalizer_of_conj_mem {A : Type*} [Group A] {H S : Subgroup A}
-    (h : ∀ s ∈ S, ∀ x ∈ H, s * x * s⁻¹ ∈ H) : S ≤ Subgroup.normalizer (H : Set A) := by
-  intro s hs
-  rw [Subgroup.mem_normalizer_iff]
-  intro x
-  refine ⟨h s hs x, fun hx => ?_⟩
-  have h1 := h s⁻¹ (S.inv_mem hs) _ hx
-  rwa [show s⁻¹ * (s * x * s⁻¹) * s⁻¹⁻¹ = x by group] at h1
-
 theorem eq_top_of_sixty_dvd {A : Type*} [Group A] [Finite A] (hs : IsSimpleGroup A)
     (hA : Nat.card A = 360) {H S : Subgroup A} (h60 : 60 ∣ Nat.card H) (hS8 : Nat.card S = 8)
     (hSH : S ≤ Subgroup.normalizer (H : Set A)) : H = ⊤ := by
@@ -104,7 +97,7 @@ theorem eq_of_sixty_dvd {Γ : Type*} [Group Γ] [Finite Γ] {A H S : Subgroup Γ
     H = A := by
   have h1 : H.subgroupOf A = ⊤ := by
     refine eq_top_of_sixty_dvd hs hA (S := S.subgroupOf A) ?_ ?_
-      (le_normalizer_of_conj_mem fun s hs x hx => ?_)
+      (HardMathSupport.Timmesfeld.Balance.Alt.le_normalizer_of_forward fun s hs x hx => ?_)
     · rwa [Nat.card_congr (Subgroup.subgroupOfEquivOfLe hHA).toEquiv]
     · rwa [Nat.card_congr (Subgroup.subgroupOfEquivOfLe hSA).toEquiv]
     · rw [Subgroup.mem_subgroupOf] at hs hx ⊢
@@ -203,7 +196,7 @@ theorem false_of_conj (h : Hyp331 G T M L D) (hTL : T ≤ Subgroup.normalizer (L
   have hXθ : X ≤ lTheta L b :=
     calc X ≤ (thetaOf K).map f := Subgroup.map_mono hKθ
       _ ≤ thetaOf X := map_thetaOf_le K f (MulAut.conj d).injective
-      _ ≤ thetaOf (Subgroup.centralizer ({(b : G)} : Set G)) := A7.theta_mono hXb
+      _ ≤ thetaOf (Subgroup.centralizer ({(b : G)} : Set G)) := S153D.thetaOf_mono hXb
       _ ≤ lTheta L b := hθ
   have hXL : X ≤ L := hXθ.trans (lTheta_le L _)
   have hTK : T ≤ Subgroup.normalizer (K : Set G) :=

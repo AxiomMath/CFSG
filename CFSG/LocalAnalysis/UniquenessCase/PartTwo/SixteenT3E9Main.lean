@@ -25,7 +25,7 @@ theorem s16t_false_of_direct_eight {T : Type} [CommGroup T] [Finite T] (hT : ∀
   classical
   have : Finite (MulAut T) := MulEquiv.finite_left
   have hAcard : Nat.card A = 9 := by
-    rw [s16c167_card_isElemAbelianOfRank hA]
+    rw [s1614e3_card_ieor hA]
     norm_num
   have hodd : Odd (Nat.card A) := by
     rw [hAcard]
@@ -63,7 +63,7 @@ theorem s16t_false_of_direct_eight {T : Type} [CommGroup T] [Finite T] (hT : ∀
   · exact hUt (s16c1610_ut_eq_top_of_card_le_two hT hB1 hB2 hB hA4)
   · obtain ⟨z, hzB, hzinv⟩ := hz (by omega)
     have hrkB : rk ↥B ≤ 2 := by
-      have hp : IsPGroup 2 ↥B := E3.isPGroup_of_isElemAbelian2 hB2
+      have hp : IsPGroup 2 ↥B := IsElemAbelian2.isPGroup hB2
       have h := card_eq_two_pow_of_isPGroup hp
       by_contra hlt
       have h8 : 2 ^ 3 ≤ 2 ^ rk ↥B := Nat.pow_le_pow_right (by norm_num) (by omega)
@@ -108,7 +108,7 @@ theorem s16t_fstarBar_selfCentralizing (D : Data G) {V₀ V : Subgroup G} (hV : 
   let Mb : Subgroup (MulAut (Vtil V₀ V hV)) := Mbar D.M V₀ V hV
   have : Finite ↥Mb := Subtype.finite
   have hself : centralizer (genFittingFStar ↥Mb : Set ↥Mb) ≤ genFittingFStar ↥Mb :=
-    CFSG.Open.Thm.generalized_fitting_self_centralizing ↥Mb
+    Adapters.generalized_fitting_self_centralizing ↥Mb
   have hmem : (⟨x, hx⟩ : ↥Mb) ∈ centralizer (genFittingFStar ↥Mb : Set ↥Mb) := by
     rw [Subgroup.mem_centralizer_iff]
     intro f hf
@@ -124,9 +124,9 @@ theorem s16t_no_calOStar_of_case168_8 (D : Data G) (hin : In10 D) {V₀ V L : Su
   intro hO
   obtain ⟨Ut, B, hBM, hB1, hB2, hUt, hk, -, hA4, hA5⟩ :=
     s16c1610_directData_of_calOStar D hc.setting.hyp16.hyp125 hO
-  have hk1 : D.k = 1 := Data.k_eq_one_of_three_mem D hin.hSg hin.h1219
+  have hk1 : D.k = 1 := s16c13beta_main_k_eq_one D hin.hSg hin.h1219
     (by rw [h8.2.2]; exact Set.mem_singleton 3)
-  exact s16t_false_of_direct_eight (s15_Infra_vtil_sq_eq_one V₀ V hV) h8.2.1 h8.1
+  exact s16t_false_of_direct_eight (s15_LP_vtil_sq_eq_one V₀ V hV) h8.2.1 h8.1
     (fun g hg a ha => s16t_fstarBar_conj_mem D hV hg ha)
     (fun x hx hcomm => s16t_fstarBar_selfCentralizing D hV hx hcomm)
     (TwelveSeventeen.isIndivisible D hin.hx hin.h61 hin.h127 hin.h1214
@@ -141,7 +141,7 @@ theorem s16t_out10_of_case168_8_three (D : Data G) (hin : In10 D) (h1217 : R1217
     (h153 : R15_3Small D) {V₀ V L : Subgroup G} {hV : IsElemAbelian 2 V}
     (hc : Counterex16 D V₀ V L hV) (h8 : Case168_8 D V₀ V hV) : Out10 D V₀ V hV := by
   have hk : D.k = 1 :=
-    Data.k_eq_one_of_three_mem D hin.hSg hin.h1219 (by rw [h8.2.2]; exact Set.mem_singleton 3)
+    s16c13beta_main_k_eq_one D hin.hSg hin.h1219 (by rw [h8.2.2]; exact Set.mem_singleton 3)
   have h1 := s16t_one_lt_mBar_of_three D h1217 h153 hc
   exact s16c1610_out10_of_no_calOStar D hin.hx hin.h61 hin.h127 hin.h1114 hin.h162
     hc.setting.hyp16.hyp125 (by omega) (fun _ g => s16t_no_calOStar_of_case168_8 D hin hc h8 g)

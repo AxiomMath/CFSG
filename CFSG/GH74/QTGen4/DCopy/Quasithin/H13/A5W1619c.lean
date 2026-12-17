@@ -45,7 +45,7 @@ theorem exists_levi_of_rank2_F4
   have hKW : K ≤ Subgroup.normalizer ((S.WK K : Subgroup G) : Set G) := hKHK.trans hHKW
   have hNH := S.HK_le_normalizer_plus_F4 h1222 h517 hF' hK hT
   have hTvHK : IsSylowTwoOf (autOn S.Tv (S.WK K)) (autOn (S.HK K) (S.WK K)) :=
-    Setup.isSylowTwoOf_autOn (S.isSylowTwoOf_Tv_HK_F4 h1222 h517 hK.1) hHKW
+    AutOn.isSylowTwoOf_autOn (S.isSylowTwoOf_Tv_HK_F4 h1222 h517 hK.1) hHKW
   have hQsyl : IsSylowTwoOf (autOn S.Tv (S.WK K) ⊓ S.plus K) (S.plus K) :=
     A4.isSylowTwoOf_inf_normal hTvHK (A4.autOn_mono hKHK) hNH
 
@@ -77,7 +77,7 @@ theorem exists_levi_of_rank2_F4
 
   set X := S.plus K with hXdef
   set Q := autOn S.Tv (S.WK K) ⊓ X with hQdef
-  obtain ⟨P, hP⟩ := exists_rank2Pkg hn hFn hY (Setup.Layer.isSylowTwoOf_subgroupOf_top' hQsyl)
+  obtain ⟨P, hP⟩ := exists_rank2Pkg hn hFn hY (isSylowTwoOf_subgroupOf_top'' hQsyl)
   have hQP : ∀ j, Q ≤ (P j).map X.subtype := fun j q hq =>
     ⟨⟨q, hq.2⟩, hP.le j (by rw [Subgroup.mem_subgroupOf]; exact hq), rfl⟩
 
@@ -111,19 +111,19 @@ theorem exists_levi_of_rank2_F4
       · intro x hx
         rw [hSt, Subgroup.mem_subgroupOf, MulAction.mem_stabilizer_iff, MulAut.smul_def]
         rw [Subgroup.mem_subgroupOf] at hx
-        obtain ⟨⟨t, htN⟩, ht, hte⟩ := Setup.mem_autOn_iff.1 hx.1
+        obtain ⟨⟨t, htN⟩, ht, hte⟩ := CGT.PushingUpLit.BHS.mem_autOn_iff.1 hx.1
         rw [← hte]
         apply Subtype.ext
-        rw [InternalSec.coe_conjAct_apply]
+        rw [Ch4.G2Ru.conjAct_apply_coe]
         exact S.conj_z_of_mem_T (Subgroup.mem_inf.mp ht).1
     rw [hP.sup_perfectCore_eq_top] at hle
     apply S.not_le_centralizer_z_of_inYz hK hT
     intro k hk
-    have hkX : conjAct (S.WK K) ⟨k, hKW hk⟩ ∈ X := Setup.mem_autOn_iff.2 ⟨⟨k, hKW hk⟩, hk, rfl⟩
+    have hkX : conjAct (S.WK K) ⟨k, hKW hk⟩ ∈ X := CGT.PushingUpLit.BHS.mem_autOn_iff.2 ⟨⟨k, hKW hk⟩, hk, rfl⟩
     have h1 := hle (Subgroup.mem_top ⟨_, hkX⟩)
     rw [hSt, Subgroup.mem_subgroupOf, MulAction.mem_stabilizer_iff, MulAut.smul_def] at h1
     have h2 := congrArg Subtype.val h1
-    rw [InternalSec.coe_conjAct_apply] at h2
+    rw [Ch4.G2Ru.conjAct_apply_coe] at h2
     rw [Subgroup.mem_centralizer_singleton_iff]
     calc k * S.z = k * S.z * k⁻¹ * k := by group
       _ = S.z * k := by rw [h2]

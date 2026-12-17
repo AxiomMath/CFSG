@@ -3,6 +3,7 @@ module
 
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.PSL2Cardinality
 public import CFSG.Quasithin.Background.A3Structure36BBasic
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 
@@ -10,51 +11,6 @@ attribute [-instance] instCommGroupOfIsSimpleGroupOfIsNilpotent
   instAddCommGroupOfIsSimpleAddGroupOfIsNilpotent
 
 namespace CFSG.Quasithin.A36B
-
-theorem map_center_mulEquiv' {G G' : Type*} [Group G] [Group G'] (e : G ≃* G') :
-    (Subgroup.center G).map e.toMonoidHom = Subgroup.center G' := by
-  ext h
-  constructor
-  · rintro ⟨g, hg, rfl⟩
-    rw [Subgroup.mem_center_iff]
-    intro h'
-    obtain ⟨g', rfl⟩ := e.surjective h'
-    simp only [MulEquiv.coe_toMonoidHom]
-    rw [← map_mul, ← map_mul, Subgroup.mem_center_iff.1 hg g']
-  · intro hh
-    refine ⟨e.symm h, Subgroup.mem_center_iff.2 fun g => e.injective ?_, by simp⟩
-    rw [map_mul, map_mul, MulEquiv.apply_symm_apply]
-    exact Subgroup.mem_center_iff.1 hh (e g)
-
-theorem isQuasisimple_of_mulEquiv {G G' : Type*} [Group G] [Group G'] (e : G ≃* G')
-    (h : CFSG.IsQuasisimple G) : CFSG.IsQuasisimple G' :=
-  h.of_mulEquiv e.symm
-
-theorem isPOnePlusTwo_of_mulEquiv {p : ℕ} {G H : Type*} [Group G] [Group H] (e : G ≃* H)
-    (h : IsPOnePlusTwo p G) : IsPOnePlusTwo p H := by
-  obtain ⟨hext, hcard, hpow⟩ := h
-  have hcen := map_center_mulEquiv' e
-  let eQ : G ⧸ Subgroup.center G ≃* H ⧸ Subgroup.center H := QuotientGroup.congr _ _ e hcen
-  have hel : CFSG.IsElementaryAbelian p (G ⧸ Subgroup.center G) :=
-    CFSG.IsExtraspecial.quotient_elementary_abelian p G
-  have hnt : Nontrivial (G ⧸ Subgroup.center G) := CFSG.IsExtraspecial.quotient_nontrivial p G
-  refine ⟨⟨?_, ?_, ?_⟩, ?_, ?_⟩
-  · rw [← hcen, Subgroup.card_map_of_injective e.injective]
-    exact CFSG.IsExtraspecial.center_order_p p G
-  · refine { toIsMulCommutative := ⟨⟨fun a b => ?_⟩⟩, exponent_dvd_p := ?_ }
-    · apply eQ.symm.injective
-      rw [map_mul, map_mul]
-      exact mul_comm' _ _
-    · refine Monoid.exponent_dvd_iff_forall_pow_eq_one.2 fun a => eQ.symm.injective ?_
-      rw [map_pow, map_one]
-      exact Monoid.exponent_dvd_iff_forall_pow_eq_one.1 hel.exponent_dvd_p _
-  · exact eQ.injective.nontrivial
-  · rw [← hcard]
-    exact (Nat.card_congr e.toEquiv).symm
-  · intro x
-    apply e.symm.injective
-    rw [map_pow, map_one]
-    exact hpow _
 
 def multFinTwoEquiv (n : ℕ) :
     Multiplicative (Fin 2 → ZMod n) ≃* Multiplicative (ZMod n) × Multiplicative (ZMod n) where
@@ -120,7 +76,7 @@ theorem layer_le_fitting (h : A36BHyp X) : CFSG.layer X ≤ CFSG.fittingSubgroup
   exfalso
   obtain ⟨hQ, hsub⟩ := hK
   rcases subnormal_eq_top_or_le_radical h hsub with rfl | hle
-  · have hQX : CFSG.IsQuasisimple X := isQuasisimple_of_mulEquiv Subgroup.topEquiv hQ
+  · have hQX : CFSG.IsQuasisimple X := LocalCores.isQuasisimple_of_mulEquiv Subgroup.topEquiv hQ
     have hnt : Nontrivial X := CFSG.LocalCores.isQuasisimple_nontrivial hQX
     have hperf : Group.IsPerfect X := hQX.1
     rcases CFSG.LocalCores.quasisimple_normal_subgroups hQX

@@ -16,7 +16,7 @@ noncomputable def yModelHom {p q r : ℕ} {H : Type*} [Group H] (img : ℕ → H
     (h : ∀ w ∈ yRels p q r, evalWord img w = 1) : YGroup p q r →* H :=
   PresentedGroup.toGroup (f := fun c : Fin (ngen p q r) => img c) (by
     rintro x ⟨w, hw, rfl⟩
-    rw [lift_wordFG, evalWord_congr (g' := img)]
+    rw [lift_wordFG, KC.B433Alt.omS_evalWord_congr (gen' := img)]
     · exact h w hw
     · intro c hc
       simp [lt_ngen_of_mem_yRels hw c hc])

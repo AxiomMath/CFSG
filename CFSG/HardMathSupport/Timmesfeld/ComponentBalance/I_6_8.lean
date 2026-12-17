@@ -15,7 +15,7 @@ theorem hasNormalPComplement_of_central_order_p {K : Type*} [Group K] [Finite K]
     CFSG.HasNormalPComplement p K := by
   rw [CFSG.GroupTheory.hasNormalPComplement_iff_isPGroup_automizer]
   intro Q hQ
-  apply CFSG.SectionRank.Ccomm.isPGroup_of_coprime_eq_one
+  apply Solomon.Coordinator.YS08.LieQ.isPGroup_of_forall_coprime
   intro a ha
   obtain ⟨n, rfl⟩ := QuotientGroup.mk_surjective a
   set C : Subgroup (Subgroup.normalizer (Q : Set K)) :=

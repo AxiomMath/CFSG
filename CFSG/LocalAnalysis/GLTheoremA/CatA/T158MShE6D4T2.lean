@@ -6,6 +6,7 @@ import CFSG.HardMathSupport.Solomon.Coordinator.ChevQ.E6ThreeTwNotAll24D4T2Outer
 import CFSG.HardMathSupport.Solomon.Coordinator.ChevQ.E6ThreeTwNotAll24D4T2Inner
 import CFSG.HardMathSupport.Dickson.DefCharOuter.Export.ExcTrialityOrient
 public import CFSG.RankThree.PartOne.KD4T.Emb
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 
@@ -43,9 +44,9 @@ private theorem d4t2un_no_weyl {π : Equiv.Perm (Fin Tag.E6.rank)} (hπ : π ∈
       (w₀ • (Pi.single 0 1 : Fin Tag.E6.rank → ℤ)) 5 - 1)
     (h5 : (3 : ℤ) ∣ (w₀ • (Pi.single 5 1 : Fin Tag.E6.rank → ℤ)) 0 +
       (w₀ • (Pi.single 5 1 : Fin Tag.E6.rank → ℤ)) 5 - 1) : False := by
-  obtain ⟨k, hk, hkb⟩ := RootCertificate.exists_root_eq e6Certificate_check
+  obtain ⟨k, hk, hkb⟩ := RootCertificate.exists_root_eq CertificateChecks.Batch113.e6Certificate_check
     (IsRoot.smul (IsRoot.basis (0 : Fin Tag.E6.rank)) w₀)
-  obtain ⟨m, hm, hmb⟩ := RootCertificate.exists_root_eq e6Certificate_check
+  obtain ⟨m, hm, hmb⟩ := RootCertificate.exists_root_eq CertificateChecks.Batch113.e6Certificate_check
     (IsRoot.smul (IsRoot.basis (5 : Fin Tag.E6.rank)) w₀)
   have hJ : ∀ j ∈ ([1, 2, 3, 4] : List (Fin Tag.E6.rank)), j ∈ d4Set Tag.E6 := by
     intro j hj
@@ -247,7 +248,7 @@ private theorem d4t2un_layer_equiv {L : Type} [Field L] [IsAlgClosed L] {ℓ f :
       exact hKc
     have hZ : Subgroup.center ↥(graphFixedRootGroup TwistTag.D4 K σ.toRingHom) = ⊥ :=
       center_graphFixedRootGroup_eq_bot σ.surjective
-    refine ⟨?_, d4t2out_center_eq_bot eP hZ⟩
+    refine ⟨?_, GorensteinWalter.center_eq_bot_of_mulEquiv eP hZ⟩
     rcases he with rfl | rfl
     · obtain ⟨φ⟩ := catEquiv_trialityD4_of_field ⟨ℓ, f, Fact.out, hf⟩
         (TauCeti.LieTypeIndex.valid_trialityD4 _) K hKc' σ fun c => by rw [hσ, pow_one, hqc]
@@ -317,7 +318,7 @@ private theorem d4t2un_rootSpan_model_equiv {L : Type} [Field L] [IsAlgClosed L]
   have e := (rootSpan Tag.E6 L (parabolicRoots Tag.E6 (d4Nodes Tag.E6)) ⊓
     twistedFixedPoints (nv⁻¹ * nw * nv) (Units.map (entrywiseHom (iterateFrobenius L ℓ f)))).equivMapOfInjective
       (MulAut.conj nv).toMonoidHom (MulAut.conj nv).injective
-  exact ⟨⟨e.symm.trans eQ⟩, d4t2out_center_eq_bot e.symm hZQ⟩
+  exact ⟨⟨e.symm.trans eQ⟩, GorensteinWalter.center_eq_bot_of_mulEquiv e.symm hZQ⟩
 
 theorem d4t2un_rationalComponent_equiv {L : Type} [Field L] [IsAlgClosed L] {p₀ : ℕ}
     (S : LangSetup .E6 L p₀) {Fr : L →+* L} (hFr : ∀ c, Fr c = c ^ S.D.q)
@@ -415,7 +416,7 @@ theorem d4t2un_rationalComponent_equiv {L : Type} [Field L] [IsAlgClosed L] {p�
     · exact ⟨(rootSpan_inf_model_quasisimple_d4 d4TrialityLayer_E6 S hFr hΦ hn v hu h14 h24.symm
         h12 hs1 hs4 hs2 hact).2,
         d4t2un_rootSpan_model_equiv S hf hΦ' hn v hu h14 h24.symm h12 hv1 hv4 hv2 hact⟩
-  rw [rationalComponent_eq_of_layer S i hρ hlayer.1]
+  rw [HardMathSupport.Timmesfeld.LangTorus.rationalComponent_eq_rootSpan_inf_model_of_layer S i hρ hlayer.1]
   exact hlayer.2
 
 end Layer

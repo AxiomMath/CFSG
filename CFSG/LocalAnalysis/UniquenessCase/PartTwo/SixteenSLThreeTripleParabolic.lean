@@ -12,6 +12,10 @@ import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenC1FbSyl
 import CFSG.Quasithin.Vol2.Ch12Sec5FinC
 import TauCeti.Algebra.Group.Subgroup.Pointwise
 public import CFSG.LargeExtraspecial.S5Comp
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.Topology.EMetricSpace.PairReduction
+import CFSG.Shared.Assembly.Subnormal
+import CFSG.Shared.LocalAnalysis.UniquenessCase.PartTwo.DefsModule
 
 public section
 
@@ -120,7 +124,7 @@ theorem s168e3_sl_three_orbit_three_parabolic
   have hFcomp : ∀ i : I, IsComponentOf (F i) A := by
     intro i
     rw [hFOf i]
-    exact CFSG.LargeExtraspecial.S5.isComponentOf_map_conj hcomp (gOf i).2
+    exact CGT.Foote82.BranchAAux.isComponentOf_conj hcomp (gOf i).2
   have hne : ∀ i j : I, i ≠ j → F i ≠ F j := by
     intro i j hij h
     exact hij (Subtype.ext h)
@@ -199,7 +203,7 @@ theorem s168e3_sl_three_orbit_three_parabolic
   have hScard : Nat.card S = 8 ^ 3 := by
     have hfac : (168 ^ 3).factorization 2 = 9 := by
       rw [Nat.factorization_pow]
-      simp only [Finsupp.smul_apply, smul_eq_mul]
+      simp only [smul_apply, smul_eq_mul]
       rw [hfac168]
     have h := hSsylB.card_eq
     rw [hBcard, hfac] at h
@@ -370,7 +374,7 @@ theorem s168e3_sl_three_orbit_three_parabolic
       rw [← h2]
       exact hcalc
     obtain ⟨γ', hγ'H, hγ'act⟩ :=
-      s16h_e3_l3_normalizer_inner (s15_Infra_vtil_sq_eq_one V₀ V hV) hrow hτ'N
+      s16h_e3_l3_normalizer_inner (s15_LP_vtil_sq_eq_one V₀ V hV) hrow hτ'N
     refine ⟨g * γ' * g⁻¹, ?_, ?_⟩
     · rw [hFOf i]
       exact Subgroup.mem_map.mpr ⟨γ', hγ'H, rfl⟩
@@ -554,7 +558,7 @@ theorem s168e3_sl_three_orbit_three_parabolic
   have hJle : J ≤ B ⊔ T :=
     sup_le le_sup_right (hPleB.trans le_sup_left)
   have hcardJ : Nat.card J = 3 ^ 3 * Nat.card T := by
-    have hprod := s16c7_card_sup_mul_card_inf (X := MulAut W) (A := T) (N := P) hTnormP
+    have hprod := card_sup_mul_card_inf_of_normalizes (X := MulAut W) (H := T) (N := P) hTnormP
     rw [hTinterP] at hprod
     have hSpos : 0 < Nat.card S := Nat.card_pos
     apply Nat.eq_of_mul_eq_mul_right hSpos

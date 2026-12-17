@@ -1,6 +1,8 @@
 module
 
 public import CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.Twin1711Om2.FixSet
+import CFSG.Shared.Certificates.Kernel.Om2K.BGlue
+import CFSG.Shared.Init.Data.Array.Lemmas
 
 public section
 
@@ -52,47 +54,6 @@ private theorem pr2_commutes_closure {G : Type*} [Group G] {S T : Set G}
   exact ((Subgroup.mem_centralizer_iff.1 (h2 hx)) y hy).symm
 
 
-private theorem pr2_invCand_eq_foldl (n : ℕ) (t : Array ℕ) :
-    invCand n t = (List.range n).foldl (fun r i => r.set! t[i]! i) (Array.replicate n 0) := by
-  unfold invCand
-  simp only [Id.run, Std.Legacy.Range.forIn_eq_forIn_range', List.forIn_pure_yield_eq_foldl,
-    Std.Legacy.Range.size]
-  simp only [Nat.sub_zero, Nat.add_sub_cancel, Nat.div_one, bind_pure, List.range_eq_range']
-  rfl
-
-private theorem pr2_rep_invCand {n : ℕ} {t : Array ℕ} {g : Equiv.Perm (Fin n)} (ht : Rep n t g) :
-    Rep n (invCand n t) g⁻¹ := by
-  have key : ∀ k ≤ n, ((List.range k).foldl (fun r i => r.set! t[i]! i)
-      (Array.replicate n 0)).size = n ∧ ∀ i < k, ((List.range k).foldl (fun r i => r.set! t[i]! i)
-      (Array.replicate n 0))[t[i]!]! = i := by
-    intro k
-    induction k with
-    | zero => intro _; simp
-    | succ k ih =>
-      intro hk
-      obtain ⟨hs, hi⟩ := ih (by omega)
-      rw [List.range_succ, List.foldl_append, List.foldl_cons, List.foldl_nil]
-      set r := (List.range k).foldl (fun r i => r.set! t[i]! i) (Array.replicate n 0)
-      have htk : t[k]! < n := ht.lt (by omega)
-      refine ⟨by rw [Array.size_set!, hs], fun i hik => ?_⟩
-      rcases Nat.lt_succ_iff_lt_or_eq.1 hik with hlt | rfl
-      · have hne : t[i]! ≠ t[k]! := by
-          intro e
-          rw [ht.apply (by omega : i < n), ht.apply (by omega : k < n)] at e
-          have := g.injective (Fin.ext e)
-          simp at this
-          omega
-        rw [Array.getElem!_set!_ne _ _ _ _ (Ne.symm hne)]
-        exact hi i hlt
-      · rw [Array.getElem!_set!_self _ _ _ (by rw [hs]; exact htk)]
-  intro x
-  obtain ⟨hs, hi⟩ := key n le_rfl
-  rw [pr2_invCand_eq_foldl]
-  have e : t[(g⁻¹ x : Fin n).val]! = x.val := by
-    rw [ht.apply (g⁻¹ x).2]
-    simp
-  rw [← e, hi _ (g⁻¹ x).2]
-
 private theorem pr2_validA_of_rep {n : ℕ} {t : Array ℕ} {g : Equiv.Perm (Fin n)}
     (ht : Rep n t g) : CFSG.RankThree.Native.validA n t = true := by
   have hr := pr2_rep_invCand ht
@@ -125,52 +86,11 @@ private theorem pr2_commY_of_comm {a b : Array ℕ} {x y : HY} (ha : Rep 480 a (
   refine (eqA_iff (rep_compA ha hb) (rep_compA hb ha)).2 ?_
   rw [← map_mul, ← map_mul, h]
 
-private theorem pr2_word {w : List ℕ} (hw : w ∈ allWordsY) :
-    Rep 480 (wY (lettersY (reflTab ())) w) (phi (wordE w)) ∧
-      CFSG.RankThree.Native.validA 480 (wY (lettersY (reflTab ())) w) = true :=
-  ⟨rep_wordE (wordsCheckY_spec hw).1, (wordsCheckY_spec hw).2⟩
-
-private theorem pr2_validFY_iff {F : Array ℕ} :
-    validFY F = true ↔ (∀ x ∈ F.toList, x < 480) ∧ F.toList.Pairwise (· < ·) := by
-  have hadj : (∀ i < F.size - 1, F[i]! < F[i + 1]!) ↔ F.toList.Pairwise (· < ·) := by
-    rw [List.pairwise_iff_getElem]
-    constructor
-    · intro h i j hi hj hij
-      simp only [Array.length_toList] at hi hj
-      simp only [Array.getElem_toList]
-      induction j, (Nat.succ_le_of_lt hij) using Nat.le_induction with
-      | base =>
-        have := h i (by omega)
-        rwa [getElem!_pos F i hi, getElem!_pos F (i + 1) hj] at this
-      | succ j hij ih =>
-        have h1 := ih (by omega) (by omega)
-        have h2 := h j (by omega)
-        rw [getElem!_pos F j (by omega), getElem!_pos F (j + 1) hj] at h2
-        exact h1.trans h2
-    · intro h i hi
-      have hi1 : i < F.size := by omega
-      have hi2 : i + 1 < F.size := by omega
-      have := h i (i + 1) (by simpa using hi1) (by simpa using hi2) (Nat.lt_succ_self i)
-      rw [getElem!_pos F i hi1, getElem!_pos F (i + 1) hi2]
-      simpa using this
-  simp only [validFY, Bool.and_eq_true, List.all_eq_true, List.mem_range, decide_eq_true_eq,
-    Array.all_eq_true', hadj, Array.mem_toList_iff]
-
 private theorem pr2_validFY_fCodeY (t : Array ℕ) : validFY (fCodeY t) = true := by
-  rw [pr2_validFY_iff]
+  rw [so2_validFY_iff]
   simp only [fCodeY, List.toList_toArray]
   exact ⟨fun x hx => List.mem_range.1 (List.mem_filter.1 hx).1,
     List.Pairwise.filter _ List.pairwise_lt_range⟩
-
-private theorem pr2_getElem!_push_lt {α : Type} [Inhabited α] {xs : Array α} {x : α} {i : ℕ}
-    (h : i < xs.size) : (xs.push x)[i]! = xs[i]! := by
-  rw [getElem!_pos (xs.push x) i (by simp only [Array.size_push]; omega), getElem!_pos xs i h,
-    Array.getElem_push_lt h]
-
-private theorem pr2_getElem!_push_eq {α : Type} [Inhabited α] {xs : Array α} {x : α} :
-    (xs.push x)[xs.size]! = x := by
-  rw [getElem!_pos (xs.push x) xs.size (by simp only [Array.size_push]; omega),
-    Array.getElem_push_eq]
 
 private def pr2_step (gs : Array (Array ℕ)) (c : ArrCert) (tw : Array (Array ℕ)) (i : ℕ) :
     Array (Array ℕ) :=
@@ -218,7 +138,7 @@ private theorem pr2_tw_spec (gs : Array (Array ℕ)) (c : ArrCert)
         have e1 : (pr2_step gs c (pr2_tw gs c k) (k + 1))[k + 1]! =
             compA 480 gs[c.lab[k + 1]!]! (pr2_tw gs c k)[c.par[k + 1]!]! := by
           have : k + 1 = (pr2_tw gs c k).size := hsz.symm
-          rw [pr2_step, this, pr2_getElem!_push_eq]
+          rw [pr2_step, this, KS.BfsReplay.push_eq]
         rw [e1, pr2_step, pr2_getElem!_push_lt (by omega)]
       · have hik2 : i ≤ k := by omega
         have hpi := hpar i hi0 (by omega)
@@ -304,13 +224,6 @@ private theorem pr2_pair_parts (RT : Array (Array ℕ)) (h : Om2Check.pairCheck 
   · rintro c tw idx rfl rfl rfl a ha
     exact Array.all_eq_true'.1 h2 a ha
 
-private theorem pr2_genY_size : (genY (reflTab ())).size = 8 := by
-  simp [genY]
-
-private theorem pr2_decF_F0 :
-    decFY (fCodeY (wY (lettersY (reflTab ())) wT0)) = negSetY t0Y :=
-  decFY_fCodeY (rep_wordE (wordsCheckY_spec (by simp [allWordsY] : wT0 ∈ allWordsY)).1)
-
 private theorem pr2_orbit_ok :
     arrCertOK (fun k X => actFY (genY (reflTab ()))[k]! X) (genY (reflTab ())).size validFY keyF
       (fCodeY (wY (lettersY (reflTab ())) wT0))
@@ -327,7 +240,7 @@ private theorem pr2_enum_CR : enumSizeY (lettersY (reflTab ())) wCR 4608 = true 
 private theorem pr2_zt4 {a : Array ℕ} {u : HY} (ha : Rep 480 a (phi u))
     (h : inLY (zt4 (lettersY (reflTab ()))) a = true) :
     u = t0Y ∨ ∃ k < 3, u = t0Y * cK k := by
-  have hT0 := (pr2_word (w := wT0) (by simp [allWordsY])).1
+  have hT0 := (rel_word (w := wT0) (by simp [allWordsY])).1
   unfold inLY at h
   obtain ⟨z, hz, hae⟩ := List.any_eq_true.1 h
   simp only [zt4, List.mem_cons, List.mem_map, List.mem_range] at hz
@@ -382,7 +295,7 @@ private theorem pr2_key {g u : HY} (hu : u = g * t0Y * g⁻¹) (hmem : u ∈ clo
     rw [hu]
     calc g * t0Y * g⁻¹ * (g * t0Y * g⁻¹) = g * (t0Y * t0Y) * g⁻¹ := by group
       _ = 1 := by rw [t0Y_mul_self, mul_one, mul_inv_cancel]
-  have h := Certificates.certificate197003.2.2.2.2.2.1 (phi u)
+  have h := CertificateChecks.KernelOm2.certB.2.2.2.2.2.1 (phi u)
     ((mem_closureY_iff (wordYOK_of_sub wCR_sub)).1 hmem) (by rw [← map_mul, hsq, map_one])
     ⟨phi g, pr2_phi_mem_Yg g, by rw [hu, map_mul, map_mul, map_inv, phi_t0Y]⟩
   simp only [Om2Facts.Zt4, Set.mem_insert_iff, Set.mem_singleton_iff] at h
@@ -416,13 +329,7 @@ theorem normalizer_R0Y (hR : IsUniqueInvolution R0Y t0Y) (g : HY) :
   · intro hg
     exact pr2_conjSub_of_mem_closure (by rw [classPkg0Y.1]; exact hg)
 
-private theorem pr2_i0_mem : i0Y ∈ R0Y :=
-  Subgroup.subset_closure (Set.mem_insert _ _)
-
-private theorem pr2_j0_mem : j0Y ∈ R0Y :=
-  Subgroup.subset_closure (Set.mem_insert_of_mem _ (Set.mem_singleton _))
-
-private theorem pr2_eq_iff (hR : IsUniqueInvolution R0Y t0Y) {a b : HY} :
+public theorem pr2_eq_iff (hR : IsUniqueInvolution R0Y t0Y) {a b : HY} :
     conjSub a R0Y = conjSub b R0Y ↔ a * t0Y * a⁻¹ = b * t0Y * b⁻¹ := by
   constructor
   · intro h
@@ -453,7 +360,7 @@ private theorem pr2_commutes_fuse0 {m : ℕ} (hm : m < 3) :
       fuse0 m * wordE a * (fuse0 m)⁻¹ * wordE b = wordE b * (fuse0 m * wordE a * (fuse0 m)⁻¹) := by
     intro a ha b hb
     have hab : ∀ v ∈ [wI0, wJ0], v ∈ allWordsY := by simp [allWordsY]
-    have e := (Certificates.certificate197003.2.2.2.2.2.2 _ hmem a ha b hb).eq
+    have e := (CertificateChecks.KernelOm2.certB.2.2.2.2.2.2 _ hmem a ha b hb).eq
     apply phi_injective
     simp only [map_mul, map_inv]
     rw [phi_wordE (hok _ (hab a ha)), phi_wordE (hok _ (hab b hb)),
@@ -532,15 +439,15 @@ private theorem pr2_commNbrs (hR : IsUniqueInvolution R0Y t0Y) :
     rcases hcase with h | h
     · exact ⟨0, by norm_num, by simp [pr2_f, h]⟩
     · have hu : g * t0Y * g⁻¹ ∈ conjSub g R0Y := conj_mem_conjSub hR.mem
-      have hcI : i0Y * (g * t0Y * g⁻¹) = (g * t0Y * g⁻¹) * i0Y := h _ pr2_i0_mem _ hu
-      have hcJ : j0Y * (g * t0Y * g⁻¹) = (g * t0Y * g⁻¹) * j0Y := h _ pr2_j0_mem _ hu
+      have hcI : i0Y * (g * t0Y * g⁻¹) = (g * t0Y * g⁻¹) * i0Y := h _ fx2_i0Y_mem _ hu
+      have hcJ : j0Y * (g * t0Y * g⁻¹) = (g * t0Y * g⁻¹) * j0Y := h _ fx2_j0Y_mem _ hu
       obtain ⟨x, hx, hmain⟩ := pr2_key (g := g) rfl
         (mem_closureY_wCR_of_comm hcI.symm hcJ.symm)
       have hxg : conjSub x R0Y = conjSub g R0Y := (pr2_eq_iff hR).2 hx
-      have hxi : x * i0Y * x⁻¹ ∈ conjSub g R0Y := hxg ▸ conj_mem_conjSub pr2_i0_mem
-      have hxj : x * j0Y * x⁻¹ ∈ conjSub g R0Y := hxg ▸ conj_mem_conjSub pr2_j0_mem
-      rcases hmain (h _ pr2_i0_mem _ hxi).symm (h _ pr2_j0_mem _ hxi).symm
-          (h _ pr2_i0_mem _ hxj).symm (h _ pr2_j0_mem _ hxj).symm with h0 | ⟨k, hk, hk'⟩
+      have hxi : x * i0Y * x⁻¹ ∈ conjSub g R0Y := hxg ▸ conj_mem_conjSub fx2_i0Y_mem
+      have hxj : x * j0Y * x⁻¹ ∈ conjSub g R0Y := hxg ▸ conj_mem_conjSub fx2_j0Y_mem
+      rcases hmain (h _ fx2_i0Y_mem _ hxi).symm (h _ fx2_j0Y_mem _ hxi).symm
+          (h _ fx2_i0Y_mem _ hxj).symm (h _ fx2_j0Y_mem _ hxj).symm with h0 | ⟨k, hk, hk'⟩
       · refine ⟨0, by norm_num, ?_⟩
         show conjSub 1 R0Y = conjSub g R0Y
         rw [pr2_eq_iff hR]

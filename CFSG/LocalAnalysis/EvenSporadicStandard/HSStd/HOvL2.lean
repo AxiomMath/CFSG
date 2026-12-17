@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.EvenSporadicStandard.HSStd.HOvLie
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.PGL2DihedralSylow
 public import CFSG.LocalAnalysis.QuasithinUnique.Unconstrained.Rank
 public import CFSG.LocalAnalysis.ProperTwoGeneratedCore.LocalCriterionSquareFieldAction
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -24,19 +25,6 @@ theorem card_le_four_of_sq_eq_one_pgl2 (K : Type) [Field K] [Finite K]
     calc 2 = 2 ^ 1 := rfl
       _ ≤ 2 ^ m := Nat.pow_le_pow_right (by norm_num) hm
   exact CFSG.QuasithinUnique.card_le_four_of_dihedral T.isPGroup h2m φ hET hE
-
-theorem card_eq_mul_card_map {Γ Q : Type*} [Group Γ] [Group Q] [Finite Γ] (π : Γ →* Q)
-    (A : Subgroup Γ) : Nat.card A = Nat.card ↥(A ⊓ π.ker) * Nat.card ↥(A.map π) := by
-  let f : ↥A →* Q := π.comp A.subtype
-  have hker : Nat.card f.ker = Nat.card ↥(A ⊓ π.ker) :=
-    Nat.card_congr
-      { toFun := fun a => ⟨a.1.1, a.1.2, a.2⟩
-        invFun := fun b => ⟨⟨b.1, b.2.1⟩, b.2.2⟩
-        left_inv := fun _ => rfl
-        right_inv := fun _ => rfl }
-  have hrange : Nat.card f.range = Nat.card ↥(A.map π) := by
-    rw [MonoidHom.range_comp, Subgroup.range_subtype]
-  rw [← hker, ← hrange, ← Subgroup.index_ker, Subgroup.card_mul_index]
 
 theorem card_le_eight_of_pGammaL2 (K : Type) [Field K] [Finite K] {p : ℕ} (hp : p.Prime)
     (hcard : Nat.card K = p ^ 2) (hodd : IsOddPrimePower (Nat.card K))
@@ -67,7 +55,7 @@ theorem not_exists_elemAbelian_sixteen_of_psl_two_twentyfive {D : Type} [Group D
     (hL : CFSG.Blueprint.LieModel ↥(commutator D) .PSL 2 5 2) :
     ¬ ∃ A : Subgroup D, CFSG.Open.IsElemAbelian 2 A ∧ Nat.card ↥A = 16 := by
   rintro ⟨A, hA, hcardA⟩
-  have hM := statedClassicalModel_of_lieModel (by norm_num) hL
+  have hM := Blueprint.LieModel.statedClassicalModel_of_ne_zero (by norm_num) hL
   have hordS := (CFSG.LocalAnalysis.ComponentInitial.linear_model_outer_two_part_bound
     ↥(commutator D) 2 5 2 hM).1
   have hcardS : Nat.card ↥(commutator D) = 7800 := by rw [hordS]; decide

@@ -52,7 +52,7 @@ theorem msum8_eq_sum_bitList (μ : ℕ) (f : ℕ → Mat8) :
 
 theorem aIndep {μ : ℕ} (hμ : μ < 16)
     (h0 : msum8 4 μ aM2 = 0) : μ = 0 := by
-  have h := aIndepCheck_eq_true
+  have h := CertificateChecks.Batch3701.aIndepCheck_eq_true_2
   simp only [aIndepCheck, List.all_eq_true, List.mem_range, Bool.or_eq_true, beq_iff_eq,
     List.any_eq_true] at h
   rcases h μ hμ with h1 | ⟨r, hr, c, hc, hb⟩

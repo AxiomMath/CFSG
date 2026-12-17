@@ -27,7 +27,7 @@ theorem case2_of_fix_of_lt_dMinDeg {W : Type} [CommGroup W]
       ∃ I ∈ irrSet L,
         (E3.mParam (autSub Y I) : ℚ) * ((rk ↥(commV L) : ℚ) / (rk ↥I : ℚ)) ≤ E3.mParam Y := by
   have hHX : (⨆ X' ∈ CFSG.LocalAnalysis.UniquenessCase.PartTwo.conjSet L Y, X') = X := by
-    rw [iSup_conjSet_eq_biSup_conj, hX]
+    rw [Thm14_5.iSup_conjSet_eq, hX]
   rcases w4Lem12_8_holds W hW Y hO2 hB L hL X hHX.symm with
     h1 | ⟨hsum, I, hI, hIm⟩ | ⟨R, e, -, -, hLR, hnat, -, -⟩
   · exfalso

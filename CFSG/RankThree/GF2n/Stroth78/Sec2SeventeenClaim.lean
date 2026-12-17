@@ -1,6 +1,7 @@
 module
 
 public import CFSG.RankThree.GF2n.Stroth78.Sec2Fifteen
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
 
 attribute [-instance] instAddCommGroupOfIsSimpleAddGroupOfIsNilpotent
   instCommGroupOfIsSimpleGroupOfIsNilpotent
@@ -13,23 +14,6 @@ open CFSG CFSG.Open CFSG.RankThree.GF2n.Tim79a CFSG.LargeExtraspecial.Timmesfeld
 open scoped commutatorElement
 
 variable {G : Type} [Group G] [Finite G] {z : G} {E F : Subgroup G}
-
-theorem eq_one_or_eq_of_mem_zpowers_of_sq_eq_one {P : Type*} [Group P] {a u : P}
-    (ha : a ^ 2 = 1) (hu : u ∈ Subgroup.zpowers a) : u = 1 ∨ u = a := by
-  obtain ⟨k, hk⟩ := Subgroup.mem_zpowers_iff.mp hu
-  obtain ⟨m, rfl | rfl⟩ := Int.even_or_odd' k
-  · left
-    rw [← hk, zpow_mul]
-    simp [ha]
-  · right
-    rw [← hk, zpow_add, zpow_mul]
-    simp [ha]
-
-theorem mul_comm_of_mem_zpowers {P : Type*} [Group P] {a u v : P}
-    (hu : u ∈ Subgroup.zpowers a) (hv : v ∈ Subgroup.zpowers a) : u * v = v * u := by
-  obtain ⟨m, rfl⟩ := Subgroup.mem_zpowers_iff.mp hu
-  obtain ⟨n, rfl⟩ := Subgroup.mem_zpowers_iff.mp hv
-  exact zpow_mul_comm a m n
 
 theorem exists_commutator_eq_of_mul_not_mem_center {P : Type*} [Group P] [Finite P]
     {a b z : P} (ha2 : a ^ 2 = 1)
@@ -70,7 +54,7 @@ theorem exists_commutator_eq_of_mul_not_mem_center {P : Type*} [Group P] [Finite
           rw [hc, mul_assoc, mul_inv_cancel, mul_one]
         have hmul : ⁅x * y, b⁆ = ⁅x, b⁆ * ⁅y, b⁆ := by
           rw [commutatorElement_mul_left_eq_conj_mul, hyc]
-          exact mul_comm_of_mem_zpowers hmem_y hmem_x
+          exact comm_of_zpowers hmem_y hmem_x
         exact Subtype.ext hmul }
   let fz : P →* Subgroup.zpowers a :=
     { toFun := fun x =>
@@ -91,7 +75,7 @@ theorem exists_commutator_eq_of_mul_not_mem_center {P : Type*} [Group P] [Finite
           rw [hc, mul_assoc, mul_inv_cancel, mul_one]
         have hmul : ⁅x * y, z⁆ = ⁅x, z⁆ * ⁅y, z⁆ := by
           rw [commutatorElement_mul_left_eq_conj_mul, hyc]
-          exact mul_comm_of_mem_zpowers hmem_y hmem_x
+          exact comm_of_zpowers hmem_y hmem_x
         exact Subtype.ext hmul }
   have hker_b : fb.ker = Subgroup.centralizer ({b} : Set P) := by
     ext x
@@ -124,11 +108,11 @@ theorem exists_commutator_eq_of_mul_not_mem_center {P : Type*} [Group P] [Finite
       hderiv (Subgroup.commutator_mem_commutator (Subgroup.mem_top y) (Subgroup.mem_top b))
     have hfby : fb y = ⟨a, Subgroup.mem_zpowers a⟩ := by
       apply Subtype.ext
-      rcases eq_one_or_eq_of_mem_zpowers_of_sq_eq_one ha2 hmem_y with h1 | h1
+      rcases mem_zpowers_of_sq ha2 hmem_y with h1 | h1
       · exact absurd h1 hy
       · exact h1
     have hu : (u : P) ∈ Subgroup.zpowers a := u.2
-    rcases eq_one_or_eq_of_mem_zpowers_of_sq_eq_one ha2 hu with h1 | h1
+    rcases mem_zpowers_of_sq ha2 hu with h1 | h1
     · refine ⟨1, ?_⟩
       rw [map_one]
       exact Subtype.ext h1.symm
@@ -148,11 +132,11 @@ theorem exists_commutator_eq_of_mul_not_mem_center {P : Type*} [Group P] [Finite
       hderiv (Subgroup.commutator_mem_commutator (Subgroup.mem_top y) (Subgroup.mem_top z))
     have hfzy : fz y = ⟨a, Subgroup.mem_zpowers a⟩ := by
       apply Subtype.ext
-      rcases eq_one_or_eq_of_mem_zpowers_of_sq_eq_one ha2 hmem_y with h1 | h1
+      rcases mem_zpowers_of_sq ha2 hmem_y with h1 | h1
       · exact absurd h1 hy
       · exact h1
     have hu : (u : P) ∈ Subgroup.zpowers a := u.2
-    rcases eq_one_or_eq_of_mem_zpowers_of_sq_eq_one ha2 hu with h1 | h1
+    rcases mem_zpowers_of_sq ha2 hu with h1 | h1
     · refine ⟨1, ?_⟩
       rw [map_one]
       exact Subtype.ext h1.symm
@@ -176,7 +160,7 @@ theorem exists_commutator_eq_of_mul_not_mem_center {P : Type*} [Group P] [Finite
       hderiv (Subgroup.commutator_mem_commutator (Subgroup.mem_top x) (Subgroup.mem_top b))
     have hne : ⁅x, b⁆ ≠ 1 := fun h1 =>
       hxb (commutatorElement_eq_one_iff_mul_comm.mp h1)
-    rcases eq_one_or_eq_of_mem_zpowers_of_sq_eq_one ha2 hmem with h1 | h1
+    rcases mem_zpowers_of_sq ha2 hmem with h1 | h1
     · exact absurd h1 hne
     · exact ⟨x, commutatorElement_eq_one_iff_mul_comm.mpr hx, h1⟩
   have hcard_ker : Nat.card fz.ker = Nat.card fb.ker := by
@@ -199,7 +183,7 @@ theorem exists_commutator_eq_of_mul_not_mem_center {P : Type*} [Group P] [Finite
     hderiv (Subgroup.commutator_mem_commutator (Subgroup.mem_top y) (Subgroup.mem_top b))
   have hfby : fb y = ⟨a, Subgroup.mem_zpowers a⟩ := by
     apply Subtype.ext
-    rcases eq_one_or_eq_of_mem_zpowers_of_sq_eq_one ha2 hmem_y with h1 | h1
+    rcases mem_zpowers_of_sq ha2 hmem_y with h1 | h1
     · exact absurd h1 hy
     · exact h1
   have hy_notmem_b : y ∉ fb.ker := by
@@ -214,7 +198,7 @@ theorem exists_commutator_eq_of_mul_not_mem_center {P : Type*} [Group P] [Finite
     have hne : ⁅y, z⁆ ≠ 1 := fun h1 => hy_notmem_z (by
       rw [MonoidHom.mem_ker]
       exact Subtype.ext h1)
-    rcases eq_one_or_eq_of_mem_zpowers_of_sq_eq_one ha2 hmem_yz with h1 | h1
+    rcases mem_zpowers_of_sq ha2 hmem_yz with h1 | h1
     · exact absurd h1 hne
     · exact h1
   have hfun : fb = fz := by
@@ -233,7 +217,7 @@ theorem exists_commutator_eq_of_mul_not_mem_center {P : Type*} [Group P] [Finite
         have hne : ⁅x, b⁆ ≠ 1 := fun h1 => hx (by
           rw [MonoidHom.mem_ker]
           exact Subtype.ext h1)
-        rcases eq_one_or_eq_of_mem_zpowers_of_sq_eq_one ha2 hmem_xb with h1 | h1
+        rcases mem_zpowers_of_sq ha2 hmem_xb with h1 | h1
         · exact absurd h1 hne
         · exact h1
       have hfxz : fz x = ⟨a, Subgroup.mem_zpowers a⟩ := by
@@ -241,7 +225,7 @@ theorem exists_commutator_eq_of_mul_not_mem_center {P : Type*} [Group P] [Finite
         have hne : ⁅x, z⁆ ≠ 1 := fun h1 => hx' (by
           rw [MonoidHom.mem_ker]
           exact Subtype.ext h1)
-        rcases eq_one_or_eq_of_mem_zpowers_of_sq_eq_one ha2 hmem_xz with h1 | h1
+        rcases mem_zpowers_of_sq ha2 hmem_xz with h1 | h1
         · exact absurd h1 hne
         · exact h1
       rw [hfxb, hfxz]
@@ -266,7 +250,7 @@ theorem exists_commutator_eq_of_mul_not_mem_center {P : Type*} [Group P] [Finite
   rw [hconj', ← hcomm_same x]
   have hmem_xb : ⁅x, b⁆ ∈ Subgroup.zpowers a :=
     hderiv (Subgroup.commutator_mem_commutator (Subgroup.mem_top x) (Subgroup.mem_top b))
-  rcases eq_one_or_eq_of_mem_zpowers_of_sq_eq_one ha2 hmem_xb with h1 | h1
+  rcases mem_zpowers_of_sq ha2 hmem_xb with h1 | h1
   · rw [h1, one_mul]
   · rw [h1, ← pow_two, ha2]
 

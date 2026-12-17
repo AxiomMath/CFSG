@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.EvenBN.TrialityD4.LocalL3Five
 public import CFSG.LocalAnalysis.EvenBN.TrialityD4.LocalC5Ten
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.GroupTheory.GroupAction.ConjAct
 
 public section
 
@@ -45,7 +47,7 @@ theorem yamada_5_29_1 (h : Setup G L f t) (d : TrialityD4Data L (2 ^ f)) (hlay :
   have hvt : ((d.v : L) : G) * t = t * ((d.v : L) : G) :=
     mem_centralizer_singleton_iff.1 (h.L_le_centralizer (d.v).2)
   have hvC : ((d.v : L) : G) ∈ normalizer (centralizer (yamadaY₂ d t : Set G) : Set G) :=
-    mem_normalizer_centralizer_C8 (v_mem_normalizer_yamadaY₂ (t := t) d)
+    mem_normalizer_centralizer_of (v_mem_normalizer_yamadaY₂ (t := t) d)
   have hφt : (MulAut.conj ((d.v : L) : G)).toMonoidHom t = t := by
     show ((d.v : L) : G) * t * ((d.v : L) : G)⁻¹ = t
     rw [hvt, mul_inv_cancel_right]
@@ -53,11 +55,11 @@ theorem yamada_5_29_1 (h : Setup G L f t) (d : TrialityD4Data L (2 ^ f)) (hlay :
     rw [MonoidHom.map_zpowers, hφt]
   have htR₄ : t ∈ yamadaR₄ d t := h.t_mem_yamadaR₄ d hNH h561 h562 h591 h592 h593
   have htM₄ : t ∈ normalizer (yamadaM₄ d t : Set G) :=
-    Common.mem_normalizer_inf (le_normalizer htR₄)
-      (mem_normalizer_centralizer_C8 (h.t_mem_normalizer_yamadaY₂ d))
+    mem_normalizer_inf_of_mem (le_normalizer htR₄)
+      (mem_normalizer_centralizer_of (h.t_mem_normalizer_yamadaY₂ d))
   have htL₄ : t ∈ yamadaL₄ d t := by
     rw [hL₄]
-    exact mem_sup_right (mem_zpowers t)
+    exact Subgroup.mem_sup_right (mem_zpowers t)
   have hM₄L₄ : yamadaM₄ d t ≤ yamadaL₄ d t := by
     rw [hL₄]
     exact le_sup_left
@@ -88,7 +90,7 @@ theorem yamada_5_29_1 (h : Setup G L f t) (d : TrialityD4Data L (2 ^ f)) (hlay :
     exact sup_le hM₄C hMφC
   have htN : t ∈ normalizer (N : Set G) := by
     rw [hN]
-    exact Common.mem_normalizer_sup htM₄ (mem_normalizer_map_conj_of_comm hvt.symm htM₄)
+    exact BenderSuzuki.PFchapter2.chapter2_claim15_mem_normalizer_sup_of_normalizes htM₄ (mem_normalizer_map_conj_of_comm hvt.symm htM₄)
   have hL₆N : yamadaL₆ d t = N ⊔ zpowers t := by
     refine le_antisymm ?_ (sup_le hNL₆ ((zpowers_le).2 (hL₄L₆ htL₄)))
     rw [hL₆, hL₄, Subgroup.map_sup, hφz]

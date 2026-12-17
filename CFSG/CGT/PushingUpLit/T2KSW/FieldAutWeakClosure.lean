@@ -3,6 +3,11 @@ module
 public import CFSG.CGT.PushingUpLit.T2KSW.RD
 public import CFSG.CGT.PushingUpLit.T2KSW.Coord
 public import CFSG.CGT.PushingUpLit.T2KR.Asc78Gen
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.Algebra.CharP.Invertible
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Cyclic
 
 public section
 
@@ -14,26 +19,6 @@ open scoped commutatorElement
 namespace WeakCl
 
 variable {G : Type} [Group G] [Finite G]
-
-theorem card_lt_of_lt_aux {H K : Subgroup G} (h : H < K) : Nat.card H < Nat.card K := by
-  have h1 := Subgroup.card_le_of_le h.le
-  refine lt_of_le_of_ne h1 fun heq => h.ne ?_
-  exact Subgroup.eq_of_le_of_card_ge h.le heq.ge
-
-theorem lt_inf_normalizer_aux {X S : Subgroup G} (hS : IsPGroup 2 S) (hXS : X < S) :
-    X < S ⊓ Subgroup.normalizer (X : Set G) := by
-  have : Group.IsNilpotent S := hS.isNilpotent
-  have hlt : X.subgroupOf S < ⊤ := by
-    rw [lt_top_iff_ne_top]
-    intro h
-    exact hXS.ne (le_antisymm hXS.le (Subgroup.subgroupOf_eq_top.1 h))
-  obtain ⟨x, hxN, hxQ⟩ :=
-    IsConcreteLE.exists_of_lt (Group.normalizerCondition_of_isNilpotent _ hlt)
-  rw [← Subgroup.subgroupOf_normalizer_eq hXS.le] at hxN
-  refine lt_of_le_of_ne (le_inf hXS.le Subgroup.le_normalizer) fun h => hxQ ?_
-  have hx : (x : G) ∈ S ⊓ Subgroup.normalizer (X : Set G) := Subgroup.mem_inf.2 ⟨x.2, hxN⟩
-  rw [← h] at hx
-  exact hx
 
 theorem mem_of_map_conj_le_aux {M T : Subgroup G} (hT : IsSylowOf 2 T M)
     (hNT : Subgroup.normalizer (T : Set G) ≤ M) {k : G}
@@ -48,7 +33,7 @@ theorem mem_of_map_conj_le_aux {M T : Subgroup G} (hT : IsSylowOf 2 T M)
     simp [MulAut.conj_apply, mul_assoc]
   rw [e] at hmT
   have hmk : m * k ∈ Subgroup.normalizer (T : Set G) :=
-    mem_normalizer_of_map_conj_eq (Subgroup.eq_of_le_of_card_ge hmT (by rw [card_map_conj]))
+    mem_normalizer_of_map_conj_eq_self (Subgroup.eq_of_le_of_card_ge hmT (by rw [card_map_mulAutConj]))
   have := M.mul_mem (M.inv_mem hm) (hNT hmk)
   simpa using this
 
@@ -72,23 +57,23 @@ theorem exists_larger {M T T₁ : Subgroup G} (hT : IsSylowOf 2 T M)
       exact this.2
     have : T.map (MulAut.conj y⁻¹).toMonoidHom ≤ M := by
       rintro _ ⟨t, ht, rfl⟩
-      have h1 := (mem_map_conj_iff y M t).1 (hTy ht)
+      have h1 := (mem_conj_map_iff y M t).1 (hTy ht)
       simpa [MulAut.conj_apply] using h1
     have h2 := mem_of_map_conj_le_aux hT hNT this
     exact hyM (by simpa using M.inv_mem h2)
-  have hXcard : Nat.card X < Nat.card T := card_lt_of_lt_aux (lt_of_le_of_ne hXT hXne)
+  have hXcard : Nat.card X < Nat.card T := r889_card_lt_of_lt (lt_of_le_of_ne hXT hXne)
   have hXy : X.map (MulAut.conj y⁻¹).toMonoidHom ≤ M := by
     rintro _ ⟨x, hx, rfl⟩
-    have h1 := (mem_map_conj_iff y M x).1 hx.2
+    have h1 := (mem_conj_map_iff y M x).1 hx.2
     simpa [MulAut.conj_apply] using h1
   obtain ⟨k, hkM, hkT⟩ := exists_conj_le_of_isPGroup hT (hX2.map _) hXy
   set y₁ : G := y * k⁻¹ with hy₁
   set S : Subgroup G := T.map (MulAut.conj y₁).toMonoidHom with hS
   have hS2 : IsPGroup 2 S := hT.isPGroup.map _
-  have hSc : Nat.card S = Nat.card T := card_map_conj T y₁
+  have hSc : Nat.card S = Nat.card T := card_map_mulAutConj T y₁
   have hXS : X ≤ S := by
     intro x hx
-    rw [hS, mem_map_conj_iff]
+    rw [hS, mem_conj_map_iff]
     have h1 : k * (y⁻¹ * x * y) * k⁻¹ ∈ T := by
       apply hkT
       exact ⟨y⁻¹ * x * y, ⟨x, hx, by simp⟩, by simp [MulAut.conj_apply]⟩
@@ -115,29 +100,29 @@ theorem exists_larger {M T T₁ : Subgroup G} (hT : IsSylowOf 2 T M)
       simpa [mul_assoc] using h2
     exact hyM h1
   · intro t ht
-    rw [mem_map_conj_iff]
+    rw [mem_conj_map_iff]
     have hn : m ∈ Subgroup.normalizer (X : Set G) := hmMN.2
     have hx : m⁻¹ * t * m ∈ X := by
       have h1 := (Subgroup.mem_normalizer_iff.1 (Subgroup.inv_mem _ hn) t).1 (hT₁X ht)
       simpa [mul_assoc] using h1
     have hxS : m⁻¹ * t * m ∈ S := (inf_le_left : P ≤ S) (hXP.le hx)
-    have h1 := (mem_map_conj_iff y₁ T _).1 hxS
+    have h1 := (mem_conj_map_iff y₁ T _).1 hxS
     have e : (m * y₁)⁻¹ * t * (m * y₁) = y₁⁻¹ * (m⁻¹ * t * m) * y₁ := by group
     rw [e]
     exact hTM h1
-  · have hPm : Nat.card (P.map (MulAut.conj m).toMonoidHom) = Nat.card P := card_map_conj P m
+  · have hPm : Nat.card (P.map (MulAut.conj m).toMonoidHom) = Nat.card P := card_map_mulAutConj P m
     have hsub : P.map (MulAut.conj m).toMonoidHom ≤
         T ⊓ M.map (MulAut.conj (m * y₁)).toMonoidHom := by
       refine le_inf hmP fun q hq => ?_
       obtain ⟨p, hp, rfl⟩ := hq
-      rw [mem_map_conj_iff]
-      have h1 := (mem_map_conj_iff y₁ T p).1 (hp.1 : p ∈ S)
+      rw [mem_conj_map_iff]
+      have h1 := (mem_conj_map_iff y₁ T p).1 (hp.1 : p ∈ S)
       have e : (m * y₁)⁻¹ * (MulAut.conj m).toMonoidHom p * (m * y₁) = y₁⁻¹ * p * y₁ := by
         simp [MulAut.conj_apply, mul_assoc]
       rw [e]
       exact hTM h1
     have h2 := Subgroup.card_le_of_le hsub
-    have h3 := card_lt_of_lt_aux hXP
+    have h3 := r889_card_lt_of_lt hXP
     omega
 
 theorem mem_of_le_map_conj {M T T₁ : Subgroup G} (hT : IsSylowOf 2 T M)
@@ -366,7 +351,7 @@ theorem mem_K_of_chi_eq_one {x : G} (hxM : x ∈ M) {k : ℕ} (hk : x ^ 2 ^ k = 
   have hmk : m ^ 2 ^ k = 1 := Subtype.ext (by simpa using hk)
   have hπpow : π ^ 2 ^ k = 1 := by rw [hπ, ← map_pow, hmk, map_one]
   have hdet1 : columnDet π = 1 := by
-    apply eq_one_of_pow_two_pow_eq_one (k := k)
+    apply eq_one_of_pow_two_pow (n := k)
     rw [← hdetpow, hπpow, columnDet_one]
   have hdet : (columnMat π).det = 1 := by rw [det_columnMat, hdet1]
   set g : Matrix.SpecialLinearGroup (Fin 2) (Fq n) := ⟨columnMat π, hdet⟩ with hg
@@ -399,7 +384,7 @@ theorem comm_mem_Rl_sup_Dc (hs : Sec4 G L M T n) (hE1 : FooteNonsolvableSimple) 
   have hMN : M ≤ Subgroup.normalizer (L : Set G) := hs.hyp.normal hE1
   let H : CoordData G L M n := ⟨h.natData, h, hLM, hMN⟩
   intro x hx y hy
-  have hcT : ⁅x, y⁆ ∈ T := Aux.comm_mem_subgroup hx hy
+  have hcT : ⁅x, y⁆ ∈ T := comm_mem_T hx hy
   have hcM : ⁅x, y⁆ ∈ M := hs.sylow.le hcT
   have hχ : chi H ⟨⁅x, y⁆, hcM⟩ = 1 := by
     have e : (⟨⁅x, y⁆, hcM⟩ : ↥M) = ⁅(⟨x, hs.sylow.le hx⟩ : ↥M), ⟨y, hs.sylow.le hy⟩⁆ := rfl
@@ -444,12 +429,12 @@ theorem mem_of_le_normalizer_map_conj (hs : Sec4 G L M T n) (hE1 : FooteNonsolva
       Subgroup.normalizer ((A.map (MulAut.conj g).toMonoidHom : Subgroup G) : Set G)) :
     g ∈ M := by
   refine mem_of_le_map_conj_sec4 hs hE1 hA78 fun t ht => ?_
-  rw [mem_map_conj_iff]
+  rw [mem_conj_map_iff]
   apply hAN
   rw [Subgroup.mem_normalizer_iff]
   intro a
   have h1 := Subgroup.mem_normalizer_iff.1 (hB ht) (g * a * g⁻¹)
-  rw [mem_map_conj_iff, mem_map_conj_iff] at h1
+  rw [mem_conj_map_iff, mem_conj_map_iff] at h1
   have e1 : g⁻¹ * (g * a * g⁻¹) * g = a := by group
   have e2 : g⁻¹ * (t * (g * a * g⁻¹) * t⁻¹) * g = (g⁻¹ * t * g) * a * (g⁻¹ * t * g)⁻¹ := by
     group

@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.EvenSporadicStandard.TwoB.Setting
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Common
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
 
 public section
 
@@ -14,7 +15,7 @@ variable {G : Type} [Group G] [Finite G] {L : Subgroup G} {t : G}
 
 theorem Setting.mem_centralizer (h : Setting G L t) : t ∈ centralizer (L : Set G) := by
   have htmem : t ∈ (center L).map L.subtype := h.center_eq ▸ mem_zpowers t
-  exact ((map_center_eq_inf_centralizer L) ▸ htmem).2
+  exact ((center_map_subtype_eq_inf_centralizer L) ▸ htmem).2
 
 theorem Setting.orderOf_eq (h : Setting G L t) : orderOf t = 2 :=
   orderOf_eq_two_of_center h.card_center h.center_eq

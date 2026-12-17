@@ -83,7 +83,7 @@ theorem hatM22_classify
     rfl
   have hUdim : finrank FieldFour U.toSubmodule ≤ 14 :=
     (Submodule.finrank_le U.toSubmodule).trans hdim
-  obtain ⟨hf3a, hf3b, hf9⟩ := hm22_flag_checks
+  obtain ⟨hf3a, hf3b, hf9⟩ := Certificates.certificate260415
   rcases hatH_classify U.toSubmodule U.toRepresentation hUirr hUz hUdim with e | e | e
   ·
     obtain ⟨e⟩ := e

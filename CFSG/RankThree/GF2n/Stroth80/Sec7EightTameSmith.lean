@@ -36,7 +36,7 @@ theorem step76EightKTame_of_smith_core (h34 : Stroth34Statement)
   have htM : t ∈ M := hc.LB_le_M ht
   have htZ0 : t ∈ Z0 := IsCentrePre.mem_of_mem_LB (hc := hc) ht hZ0
   have hVQ : Vt M (LB M Q B) B Z t ≤ Q := hc.Vt_le_Q t
-  have hZV' : Z ≤ Vt M (LB M Q B) B Z t := sec39_Z_le_Vt
+  have hZV' : Z ≤ Vt M (LB M Q B) B Z t := aux_Z_le_Vt
   have hQn : ∀ m ∈ M, ∀ y ∈ Q, m * y * m⁻¹ ∈ Q := fun m hm y hy =>
     (Subgroup.mem_normalizer_iff.mp (hc.hyp.Q_normal.2 hm) y).mp hy
   have hZn : ∀ m ∈ M, ∀ z ∈ Z, m * z * m⁻¹ ∈ Z := fun m hm z hz =>
@@ -166,7 +166,7 @@ theorem step76EightKTame_of_smith_core (h34 : Stroth34Statement)
           (QuotientGroup.mk (⟨g * t * g⁻¹, huM⟩ : ↥M))⁻¹ := by
       rw [← QuotientGroup.mk_inv, ← QuotientGroup.mk_mul, ← QuotientGroup.mk_mul]
       rfl
-    rw [hTf'_eq, hmk, act_mul_apply ρ, act_mul_apply ρ, hmu, ← hTv_eq, ← hTf_eq, ← hTv_eq]
+    rw [hTf'_eq, hmk, toAdd_mul_apply ρ, toAdd_mul_apply ρ, hmu, ← hTv_eq, ← hTf_eq, ← hTv_eq]
   have hperpF : ∀ e, Tf (Tv (Tf (Tv e)) - e) - (Tv (Tf (Tv e)) - e) = 0 := by
     intro e
     have hw : Tf' e - e ∈ LinearMap.range ((Tf' : M₀.E →ₗ[K] M₀.E) - 1) := ⟨e, rfl⟩
@@ -185,27 +185,27 @@ theorem step76EightKTame_of_smith_core (h34 : Stroth34Statement)
     intro e he
     obtain ⟨v₀, hv₀V, hv₀Q, rfl⟩ := M₀.mem_img.mp ((hc.mem_VtSub hS.model t).mp he)
     have h1 := hTv_comm v₀ hv₀Q
-    rw [(M₀.π_ker _ (sec7_comm_mem_Q hc huM hv₀Q)).mpr (huV v₀ hv₀V)] at h1
+    rw [(M₀.π_ker _ (Ctx.comm_mem_Q_left hc huM hv₀Q)).mpr (huV v₀ hv₀V)] at h1
     exact sub_eq_zero.mp h1.symm
   have hfU : ∀ e ∈ hc.VtSub hS.model t, Tf e = e := by
     intro e he
     obtain ⟨v₀, hv₀V, hv₀Q, rfl⟩ := M₀.mem_img.mp ((hc.mem_VtSub hS.model t).mp he)
     have h1 := hTf_comm v₀ hv₀Q
-    rw [(M₀.π_ker _ (sec7_comm_mem_Q hc hfM hv₀Q)).mpr ((Ctx.mem_CN.mp hfN).2 v₀ hv₀V)] at h1
+    rw [(M₀.π_ker _ (Ctx.comm_mem_Q_left hc hfM hv₀Q)).mpr ((Ctx.mem_CN.mp hfN).2 v₀ hv₀V)] at h1
     exact sub_eq_zero.mp h1.symm
   have hvW : ∀ e, Tv e - e ∈ LinearMap.ker ψ := by
     intro e
     obtain ⟨x, hxQ, rfl⟩ := M₀.π_surj e
     rw [← hTv_comm x hxQ]
     exact LinearMap.mem_ker.mpr
-      ((hW _ (sec7_comm_mem_Q hc huM hxQ)).mp (hUW _ (hQx x hxQ)))
+      ((hW _ (Ctx.comm_mem_Q_left hc huM hxQ)).mp (hUW _ (hQx x hxQ)))
   have hfW : ∀ w ∈ LinearMap.ker ψ, Tf w - w ∈ hc.VtSub hS.model t := by
     intro w hw
     obtain ⟨x, hxQ, rfl⟩ := M₀.π_surj w
     have hxW : x ∈ Wt Q (Vt M (LB M Q B) B Z t) := (hW x hxQ).mpr (LinearMap.mem_ker.mp hw)
     rw [← hTf_comm x hxQ]
     exact (hc.mem_VtSub hS.model t).mpr (M₀.pi_mem_img
-      (sec7_N_comm_W_le_V h52a hA hc hs f hfN x hxW) (sec7_comm_mem_Q hc hfM hxQ))
+      (sec7_N_comm_W_le_V h52a hA hc hs f hfN x hxW) (Ctx.comm_mem_Q_left hc hfM hxQ))
   have halg : ∀ e, Tf (Tv (Tf (Tv e))) - e =
       (Tv (Tf e - e) - (Tf e - e)) + (Tf (Tv e - e) - (Tv e - e)) := fun e =>
     sec7_step7_algebra (hc.VtSub hS.model t) (LinearMap.ker ψ)
@@ -220,7 +220,7 @@ theorem step76EightKTame_of_smith_core (h34 : Stroth34Statement)
           QuotientGroup.mk (⟨(g * t * g⁻¹) * f * (g * t * g⁻¹)⁻¹, hf'H.1⟩ : ↥M) := by
       rw [← QuotientGroup.mk_mul]
       rfl
-    rw [hmk, act_mul_apply ρ, ← hTf'_eq, ← hTf_eq, hTf'_form]
+    rw [hmk, toAdd_mul_apply ρ, ← hTf'_eq, ← hTf_eq, hTf'_form]
   have hH : ∀ e : M₀.E, (ρ (QuotientGroup.mk (⟨f * ((g * t * g⁻¹) * f * (g * t * g⁻¹)⁻¹),
       hyM⟩ : ↥M))).toAdd e - e ∈ M₀.img ((QB B ⊓ Wt Q (Vt M (LB M Q B) B Z t)) ⊔
         Vt M (LB M Q B) B Z t) := by
@@ -233,11 +233,11 @@ theorem step76EightKTame_of_smith_core (h34 : Stroth34Statement)
       have ha' : ⁅f, x⁆ ∈ Ut Q Z f := by
         rw [← commutatorElement_inv]
         exact (Ut Q Z f).inv_mem (Subgroup.mem_sup_left h1')
-      have h1 := hTv_comm ⁅f, x⁆ (sec7_comm_mem_Q hc hfM hxQ)
+      have h1 := hTv_comm ⁅f, x⁆ (Ctx.comm_mem_Q_left hc hfM hxQ)
       rw [hTf_comm x hxQ] at h1
       rw [← h1]
       exact M₀.pi_mem_img (hSC' _ ha')
-        (sec7_comm_mem_Q hc huM (sec7_comm_mem_Q hc hfM hxQ))
+        (Ctx.comm_mem_Q_left hc huM (Ctx.comm_mem_Q_left hc hfM hxQ))
     · exact M₀.img_mono le_sup_right ((hc.mem_VtSub hS.model t).mp (hfW _ (hvW e)))
   have hyZ0 : f * ((g * t * g⁻¹) * f * (g * t * g⁻¹)⁻¹) ∈ Z0 :=
     sec7_mem_centre_of_img_le h34 hRoot hZc hZcard hc hs hZ0 hyL M₀ ρ b₀ hS hH
@@ -306,7 +306,7 @@ theorem step76EightKTame_of_smith_core (h34 : Stroth34Statement)
   have hx₁W : x₁ ∈ Wt Q (Vt M (LB M Q B) B Z t) := (hW x₁ hx₁Q).mpr (LinearMap.mem_ker.mp hw₁)
   have hyz := ((hZc G M Q Z B hc n t hs Z0 hZ0 _ hyZ0).2 x₁ hx₁W)
   have h2 := sec7_act_sub_comm hc M₀ ρ b₀ hS hyM hx₁Q
-  rw [(M₀.π_ker _ (sec7_comm_mem_Q hc hyM hx₁Q)).mpr hyz, hTy] at h2
+  rw [(M₀.π_ker _ (Ctx.comm_mem_Q_left hc hyM hx₁Q)).mpr hyz, hTy] at h2
   rw [hmain] at h2
   exact hFb h2
 

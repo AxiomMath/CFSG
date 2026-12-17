@@ -2,6 +2,7 @@ module
 
 public import CFSG.RankThree.PartTwo.Sec12.Hering129KSub
 public import CFSG.RankThree.PartTwo.Sec12.Hering129HKFK
+import CFSG.Mathlib.GroupTheory.IsSubnormal
 
 public section
 
@@ -68,6 +69,6 @@ theorem image_subnormal_in_resCent {Y : Type} [Group Y] [Finite Y] (N : Subgroup
   rw [heq] at h2
   have hle : resCent (⊤ : Subgroup (Y ⧸ N)) (π t) ≤ CQ :=
     (resCent_le (⊤ : Subgroup (Y ⧸ N)) (π t)).trans inf_le_right
-  exact Hering129KSub.isSubnormal_subgroupOf_of_le h2 hle
+  exact isSubnormal_restrict h2 hle
 
 end CFSG.RankThree.PartTwo.Sec12

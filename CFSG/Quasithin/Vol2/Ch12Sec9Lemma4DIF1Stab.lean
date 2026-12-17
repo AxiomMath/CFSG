@@ -2,6 +2,8 @@ module
 
 public import CFSG.Quasithin.Vol2.Ch12Sec9Lemma4DIFacts
 public import CFSG.Monster.B.TwoA.Base.Subspaces
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -12,10 +14,6 @@ open Module
 section Glue
 
 variable {I : Type} [AddCommGroup I] [Module (ZMod 2) I]
-
-theorem add_self_eq_zero_zmod2 (v : I) : v + v = 0 := by
-  have h : (2 : ZMod 2) = 0 := rfl
-  rw [← two_smul (ZMod 2) v, h, zero_smul]
 
 theorem exists_glue {W C : Submodule (ZMod 2) I} (h : IsCompl W C) (a : W ≃ₗ[ZMod 2] W)
     (β : C ≃ₗ[ZMod 2] C) :
@@ -196,7 +194,7 @@ theorem unipRad_add_self_eq (W : Submodule (ZMod 2) I) (g : I ≃ₗ[ZMod 2] I) 
   have h0 : g (g x) - x = (g x - x) + (g x - x) := by
     have e : g (g x) - x = (g (g x) - g x) + (g x - x) := by abel
     rw [e, hkf]
-  rw [add_self_eq_zero_zmod2, sub_eq_zero] at h0
+  rw [add_self_V, sub_eq_zero] at h0
   exact h0
 
 omit [Module.Finite (ZMod 2) I] in

@@ -7,6 +7,10 @@ public import CFSG.LocalAnalysis.RankTwoShapes.UnitaryFour.Bridge
 public import CFSG.LocalAnalysis.SeitzReduction.E6PilotCoverUnique
 public import CFSG.LocalAnalysis.SeitzReduction.EPilotPosition
 public import CFSG.LocalAnalysis.SeitzReduction.F4PilotUniqueRowsBasic
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Shared.Mathlib.Algebra.Group.End
 
 public section
 
@@ -18,27 +22,6 @@ open CFSG.SeitzReduction.EPilot (normalizerQuotMulAut normalizerQuotMulAut_apply
 open CFSG.Quasithin (perfectCore)
 
 section Generic
-
-theorem eq_of_mk_eq_of_mul_self_eq_one {M : Type*} [Group M] (hZ : Odd (Nat.card (center M)))
-    {a b : M} (ha : a * a = 1) (hb : b * b = 1)
-    (hab : (QuotientGroup.mk a : M ⧸ center M) = QuotientGroup.mk b) : a = b := by
-  have hz : a⁻¹ * b ∈ center M := QuotientGroup.eq.1 hab
-  have hz2 : (a⁻¹ * b) * (a⁻¹ * b) = 1 := by
-    have hc : (a⁻¹ * b) * a = a * (a⁻¹ * b) := (mem_center_iff.1 hz a).symm
-    have hai : a⁻¹ = a := inv_eq_of_mul_eq_one_right ha
-    calc (a⁻¹ * b) * (a⁻¹ * b) = (a⁻¹ * b) * a * b := by rw [hai]; group
-      _ = a * (a⁻¹ * b) * b := by rw [hc]
-      _ = b * b := by group
-      _ = 1 := hb
-  have hodd := E6Pilot.odd_orderOf_of_mem_center hZ hz
-  have hdvd : orderOf (a⁻¹ * b) ∣ 2 := orderOf_dvd_of_pow_eq_one (by rw [sq]; exact hz2)
-  have h1 : orderOf (a⁻¹ * b) = 1 := by
-    rcases (Nat.dvd_prime Nat.prime_two).1 hdvd with h | h
-    · exact h
-    · rw [h] at hodd
-      exact absurd hodd (by decide)
-  rw [orderOf_eq_one_iff, inv_mul_eq_one] at h1
-  exact h1
 
 variable {G : Type*} [Group G]
 
@@ -63,20 +46,6 @@ theorem exists_conj_eq_iff_trans {M : Subgroup G} {X : Type*} [Group X]
     exact ⟨φ * θ, by rw [← hφ]; group⟩
   · rintro ⟨φ, hφ⟩
     exact ⟨φ * θ⁻¹, by rw [← hφ]; group⟩
-
-theorem mulAut_conj_conj_eq {X : Type*} [Group X] (φ : MulAut X) (y : X) :
-    φ * MulAut.conj y * φ⁻¹ = MulAut.conj (φ y) := by
-  apply MulEquiv.ext
-  intro z
-  simp only [MulAut.mul_apply, MulAut.conj_apply, MulAut.inv_apply, map_mul, map_inv,
-    MulEquiv.apply_symm_apply]
-
-theorem mulAut_mul_conj_of_apply_eq {X : Type*} [Group X] {η : MulAut X} {x : X} (hηx : η x = x) :
-    η * MulAut.conj x = MulAut.conj x * η := by
-  have h := mulAut_conj_conj_eq η x
-  rw [hηx] at h
-  calc η * MulAut.conj x = (η * MulAut.conj x * η⁻¹) * η := by group
-    _ = MulAut.conj x * η := by rw [h]
 
 end Generic
 
@@ -108,7 +77,7 @@ theorem exists_partner_of_conj_eq_conj_mul {M : Subgroup G} (hZ : Odd (Nat.card 
   have hwq : eM (QuotientGroup.mk' (center M) w) = wb := by
     rw [← hq]
     congr 1
-    exact E6Pilot.mk_eq_of_mul_inv_mem_center hwm
+    exact mk_eq_of_mul_inv_mem_center hwm
   have hA : A = φ⁻¹ * (MulAut.conj x * η) * φ := by
     rw [← hφ]
     group
@@ -138,9 +107,9 @@ theorem exists_partner_of_conj_eq_conj_mul {M : Subgroup G} (hZ : Odd (Nat.card 
   rw [hw', ← hAdef]
   calc φ * (A * MulAut.conj wb) * φ⁻¹ = (φ * A * φ⁻¹) * (φ * MulAut.conj wb * φ⁻¹) := by group
     _ = MulAut.conj x * η * MulAut.conj x := by
-        rw [hφ, mulAut_conj_conj_eq, hwb, MulAut.inv_apply, MulEquiv.apply_symm_apply]
+        rw [hφ, Fischer.mul_conj_mul_inv, hwb, MulAut.inv_apply, MulEquiv.apply_symm_apply]
     _ = MulAut.conj (x * x) * η := by
-        rw [mul_assoc, mulAut_mul_conj_of_apply_eq hηx, ← mul_assoc, map_mul]
+        rw [mul_assoc, mul_conj_eq_of_apply hηx, ← mul_assoc, map_mul]
     _ = η := by rw [hx, map_one, one_mul]
 
 theorem commute_partner_of_fix {M : Subgroup G} (hZ : Odd (Nat.card (center M)))
@@ -282,10 +251,6 @@ theorem xi_data_of_le {K : Type} [Field K] (hK : ringChar K = 2)
           (pinnedX TwistTag.E6.tag K e6HighestRoot 1)⁻¹ *
             pinnedX TwistTag.E6.tag K e6HighestRoot 1 := by rw [h2]
     _ = pinnedX TwistTag.E6.tag K e6HighestRoot 1 * g := by group
-
-theorem graphFixedRootGroup_E6_le_adjointGroup {K : Type} [Field K] (σ : K →+* K) :
-    graphFixedRootGroup TwistTag.E6 K σ ≤ adjointGroup TwistTag.E6.tag K :=
-  (graphFixedRootGroup_le TwistTag.E6 K σ).trans (twistedFixedGroup_le_adjointGroup _ _ _)
 
 end XiData
 

@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.HarrisLitBlowup
 public import CFSG.LocalAnalysis.ComponentClassification.HarrisLitL219A
+import CFSG.Mathlib.GroupTheory.IsSubnormal
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public noncomputable section
 
@@ -57,20 +59,10 @@ theorem exists_not_mem_pPrimeCore {J : Type*} [Group J] (hJ : IsTwoQuasisimple J
 
 theorem pPrimeCore_le_center_of_isQuasisimple {J : Type*} [Group J] (hJ2 : IsTwoQuasisimple J)
     (hJ : IsQuasisimple J) : pPrimeCore 2 J ≤ center J := by
-  rcases LieType.CurtisTits.le_center_or_eq_top_of_isQuasisimple hJ (pPrimeCore 2 J) with h | h
+  rcases HardMathSupport.Solomon.Coordinator.ChevQ.E6Three.shiftQs_normal_dichotomy hJ (pPrimeCore 2 J) with h | h
   · exact h
   · obtain ⟨x, hx⟩ := exists_not_mem_pPrimeCore hJ2
     exact absurd (h ▸ mem_top x) hx
-
-theorem oddCore_eq_pPrimeCore_two (X : Type*) [Group X] : CFSG.oddCore X = pPrimeCore 2 X := by
-  unfold CFSG.oddCore CFSG.pPrimeCore
-  congr 1
-  ext L
-  simp only [Set.mem_ofPred_eq, Nat.coprime_two_left]
-
-theorem isQuasisimple_of_open {X : Type*} [Group X] (h : Open.IsQuasisimple X) :
-    IsQuasisimple X :=
-  ⟨⟨h.1⟩, h.2, Helpers.quasisimple_central_quotient_nonabelian X h⟩
 
 variable {G : Type} [Group G] [Finite G]
 
@@ -121,43 +113,11 @@ theorem isQuasisimple_of_fixed {S : Subgroup G} [S.Normal] {a : G} {J : Subgroup
     (((J.subgroupOf (S ⊓ centralizer {a})).equivMapOfInjective _ e.injective).symm.trans
       (subgroupOfEquivOfLe hJSC)) hq
 
-omit [Finite G] in
-theorem normalizer_zpowers_eq_centralizer {a : G} (ha : orderOf a = 2) :
-    normalizer (zpowers a : Set G) = centralizer {a} := by
-  apply le_antisymm
-  · intro g hg
-    rw [mem_centralizer_singleton_iff]
-    have h1 : g * a * g⁻¹ ∈ zpowers a := (mem_normalizer_iff.mp hg a).mp (mem_zpowers a)
-    rcases eq_one_or_eq_of_mem_zpowers_two ha h1 with h | h
-    · exfalso
-      have : a = 1 := by
-        calc a = g⁻¹ * (g * a * g⁻¹) * g := by group
-          _ = 1 := by rw [h]; group
-      rw [this, orderOf_one] at ha
-      omega
-    · calc g * a = g * a * g⁻¹ * g := by group
-        _ = a * g := by rw [h]
-  · intro g hg
-    rw [mem_normalizer_iff]
-    intro x
-    have hga := mem_centralizer_singleton_iff.mp hg
-    have hconj : ∀ k : ℤ, g * a ^ k * g⁻¹ = a ^ k := by
-      intro k
-      have hc : Commute g a := hga
-      rw [(hc.zpow_right k).eq, mul_inv_cancel_right]
-    constructor
-    · rintro ⟨k, rfl⟩
-      exact ⟨k, (hconj k).symm⟩
-    · rintro ⟨k, hk⟩
-      refine ⟨k, ?_⟩
-      have h2 : g * x * g⁻¹ = g * a ^ k * g⁻¹ := by rw [← hk, hconj]
-      exact (by simpa using h2 : x = a ^ k).symm
-
 theorem isQuasisimple_of_bad {a : G} (ha : orderOf a = 2) {J : Subgroup G}
     (hJ : IsTwoComponentIn J (centralizer {a}))
     (hbad : TwoComponents.badSubgroup (normalizer (zpowers a : Set G)) = ⊥) :
     IsQuasisimple J := by
-  rw [normalizer_zpowers_eq_centralizer ha] at hbad
+  rw [normalizer_zpowers_eq ha] at hbad
   obtain ⟨hJC, hT⟩ := L219.isTwoComponentIn_iff_twoComponents.mp hJ
   by_contra hq
   have hle : J.subgroupOf (centralizer {a}) ≤
@@ -165,7 +125,7 @@ theorem isQuasisimple_of_bad {a : G} (ha : orderOf a = 2) {J : Subgroup G}
     apply le_sSup
     refine ⟨hT, fun h => hq ?_⟩
     exact LocalCores.isQuasisimple_of_mulEquiv (subgroupOfEquivOfLe hJC)
-      (isQuasisimple_of_open h)
+      (ClassicalInvolution.ModelFacts.native_isQuasisimple h)
   rw [hbad, le_bot_iff] at hle
   obtain ⟨x, hx⟩ := exists_not_mem_pPrimeCore hJ.2.2
   apply hx
@@ -189,7 +149,7 @@ theorem isTwoComponentIn_subgroupOf {H : Subgroup G} {a : G} (ha : a ∈ H) {J :
     exact mem_centralizer_singleton_iff.mp (hJC hx)
   refine ⟨hle, ?_, isTwoQuasisimple_of_mulEquiv (subgroupOfEquivOfLe hJH).symm hq⟩
   have h1 : (J.subgroupOf (H ⊓ centralizer {a})).IsSubnormal :=
-    CatalogueBPrimeJoin.subgroupOf_isSubnormal_of_le inf_le_right hsub
+    subgroupOf_isSubnormal_of_le inf_le_right hsub
   let f : ↥(H ⊓ centralizer ({a} : Set G)) ≃* ↥(centralizer ({(⟨a, ha⟩ : H)} : Set H)) :=
     { toFun := fun x => ⟨⟨x, x.2.1⟩, by
         rw [mem_centralizer_singleton_iff]

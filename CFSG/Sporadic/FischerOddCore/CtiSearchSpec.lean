@@ -2,6 +2,11 @@ module
 
 public import CFSG.Sporadic.FischerOddCore.ClosureSearchSpec
 public import CFSG.Sporadic.FischerOddCore.Fi22CTICheckInputs
+import CFSG.Init.GetElem
+import CFSG.Mathlib.Data.Array
+import CFSG.Mathlib.Data.Nat.Init
+import CFSG.Shared.Init.Data.Array.Lemmas
+import CFSG.Shared.Init.Data.Array.Lemmas_2
 
 public section
 
@@ -28,18 +33,6 @@ theorem ctiPi_eq_idx (E : Array (Array ℕ)) (cid reps g gi : Array ℕ) :
     ctiPi E cid reps g gi =
       reps.map fun r => cid[((idxMap E E.size)[conjArr 3510 g gi E[r]!]?).getD 0]! := rfl
 
-theorem strict_of_succ {R : ℕ} {f : ℕ → ℕ} (h : ∀ c, c + 1 < R → f c < f (c + 1)) :
-    ∀ a b, a < b → b < R → f a < f b := by
-  intro a b hab hb
-  induction b with
-  | zero => omega
-  | succ b ih =>
-    rcases Nat.lt_or_ge a b with h1 | h1
-    · exact lt_trans (ih h1 (by omega)) (h b hb)
-    · have e : a = b := by omega
-      rw [e]
-      exact h b hb
-
 theorem ctiCosets_eq {E : Array (Array ℕ)} {z : Array ℕ} {cid reps zi : Array ℕ} {M R : ℕ}
     (hEs : E.size = M) (hinj : ∀ i < M, ∀ j < M, E[i]! = E[j]! → i = j)
     (hzs : zi.size = M) (hz : ∀ i < M, zi[i]! < M ∧ E[zi[i]!]! = compA 3510 E[i]! z)
@@ -49,7 +42,7 @@ theorem ctiCosets_eq {E : Array (Array ℕ)} {z : Array ℕ} {cid reps zi : Arra
     (hcid : ∀ i < M, cid[i]! < R ∧ (reps[cid[i]!]! = i ∨ reps[cid[i]!]! = zi[i]!))
     (hcz : ∀ i < M, cid[zi[i]!]! = cid[i]!) :
     ctiCosets E z = (cid, reps, zi) := by
-  have hstr := strict_of_succ (f := fun c => reps[c]!) hinc
+  have hstr := strict_of_succ (L := fun c => reps[c]!) hinc
   obtain ⟨hi1, -⟩ := idxMap_spec (E := E) (m := E.size) (by rw [hEs]; exact hinj)
   have hzi : (E.map fun e => ((idxMap E E.size)[compA 3510 e z]?).getD E.size) = zi := by
     refine Array.ext (by rw [Array.size_map, hEs, hzs]) fun i h1 h2 => ?_
@@ -163,10 +156,10 @@ theorem ctiCosets_eq {E : Array (Array ℕ)} {z : Array ℕ} {cid reps zi : Arra
       refine ⟨((cd.set! q rp.size).set! zi[q]! rp.size, (sn.set! q true).set! zi[q]! true,
         rp.push q), by unfold ctStep; rw [hsq]; rfl, ?_⟩
       dsimp only
-      refine ⟨by rw [size_set!', size_set!', hs1], by rw [size_set!', size_set!', hs2],
+      refine ⟨by rw [KS.Fi22LH.size_set!, KS.Fi22LH.size_set!, hs1], by rw [KS.Fi22LH.size_set!, KS.Fi22LH.size_set!, hs2],
         fun j hj => ?_, fun j hj hsj => ?_, m + 1, ?_, by rw [Array.size_push, hm], fun c hc => ?_,
         fun c hc => ?_⟩
-      · rw [get!_set!_eq _ _ _ _ (by rw [size_set!', hs2]; exact hj),
+      · rw [get!_set!_eq _ _ _ _ (by rw [KS.Fi22LH.size_set!, hs2]; exact hj),
           get!_set!_eq _ _ _ _ (by rw [hs2]; exact hj)]
         constructor
         · intro h
@@ -195,9 +188,9 @@ theorem ctiCosets_eq {E : Array (Array ℕ)} {z : Array ℕ} {cid reps zi : Arra
                 have := (hzz j hj).1
                 rw [e] at this
                 exact h1 this
-      · rw [get!_set!_eq _ _ _ _ (by rw [size_set!', hs1]; exact hj),
+      · rw [get!_set!_eq _ _ _ _ (by rw [KS.Fi22LH.size_set!, hs1]; exact hj),
           get!_set!_eq _ _ _ _ (by rw [hs1]; exact hj)]
-        rw [get!_set!_eq _ _ _ _ (by rw [size_set!', hs2]; exact hj),
+        rw [get!_set!_eq _ _ _ _ (by rw [KS.Fi22LH.size_set!, hs2]; exact hj),
           get!_set!_eq _ _ _ _ (by rw [hs2]; exact hj)] at hsj
         split_ifs at hsj ⊢ with h1 h2
         · rw [hm, hmc, ← h1, hcz q hqM]

@@ -150,9 +150,6 @@ private theorem splitOK_of_C (hL : RootCode.CodesFit τ.rootCertificate = true) 
     (h : SplitOKC τ n) : SplitOK τ n := by
   simpa only [SplitOK, SplitOKC, isRootB_eq_isRootC hL, RootOps.commPairsAt] using h
 
-private theorem splitE8_codesFit : RootCode.CodesFit Tag.E8.rootCertificate = true := by
-  decide +kernel
-
 private theorem splitOKC_E8 :
     ∀ n : Fin Tag.E8.rootCertificate.roots.length, SplitOKC .E8 n.1 := by
   decide +kernel

@@ -3,6 +3,7 @@ module
 public import CFSG.ClassicalInvolution.Asc77.AscE187P2
 public import CFSG.ClassicalInvolution.Asc77.AscSixZW
 public import CFSG.ClassicalInvolution.Asc77.AscSteps185
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 

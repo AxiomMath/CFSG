@@ -6,6 +6,8 @@ import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.External.Huppert.XI.example_1_3
 import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.External.Huppert.XI.FrobeniusKernel
 import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.External.Huppert.XI.theorem_3_3
 import Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Card
+import CFSG.Mathlib.GroupTheory.Sylow
+import CFSG.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Projective
 
 namespace CFSG
 end CFSG
@@ -79,76 +81,6 @@ public theorem normalizer_eq_stabilizer_of_regular_compl
     exact (hr_unique r hr_solution).trans
       (hr_unique 1 hone_solution).symm
   · exact hstabilizer_le
-
-/-- Normalizer control: if a Sylow subgroup of `M`, transported into `G`,
-has ambient normalizer contained in `M`, then it is an ambient Sylow
-subgroup. -/
-public theorem exists_sylow_map_eq_of_normalizer_le
-    {G : Type u} [Group G] [Finite G] {p : ℕ} [Fact p.Prime]
-    {M : Subgroup G} (P : Sylow p M)
-    (hN : Subgroup.normalizer
-      (((P : Subgroup M).map M.subtype : Subgroup G) : Set G) ≤ M) :
-    ∃ P0 : Sylow p G,
-      (P0 : Subgroup G) = (P : Subgroup M).map M.subtype := by
-  classical
-  let P0sub : Subgroup G := (P : Subgroup M).map M.subtype
-  have hP0p : IsPGroup p P0sub :=
-    IsPGroup.map P.isPGroup M.subtype
-  refine ⟨⟨P0sub, hP0p, ?_⟩, rfl⟩
-  intro Q hQp hP0Q
-  have hQ_le_P0 : Q ≤ P0sub := by
-    let K : Subgroup Q := P0sub.subgroupOf Q
-    have : Fact (IsPGroup p Q) := ⟨hQp⟩
-    have hQnil : Group.IsNilpotent Q :=
-      IsPGroup.isNilpotent (p := p) (G := Q) hQp
-    have hnc : NormalizerCondition Q := by
-      let : Group.IsNilpotent Q := hQnil
-      exact Group.normalizerCondition_of_isNilpotent (G := Q)
-    have hnormalizerK_le : Subgroup.normalizer (K : Set Q) ≤ K := by
-      intro x hxnormalizer
-      have hxnormalizerP0 :
-          (x : G) ∈ Subgroup.normalizer (P0sub : Set G) := by
-        refine Subgroup.mem_normalizer_fintype ?_
-        intro y hyP0
-        have hyQ : y ∈ Q := hP0Q hyP0
-        have hyK : (⟨y, hyQ⟩ : Q) ∈ K := hyP0
-        have hconjK :
-            x * (⟨y, hyQ⟩ : Q) * x⁻¹ ∈ K :=
-          (Subgroup.mem_normalizer_iff.mp hxnormalizer
-            (⟨y, hyQ⟩ : Q)).1 hyK
-        exact hconjK
-      have hxM : (x : G) ∈ M := hN hxnormalizerP0
-      let R : Subgroup M := (Q ⊓ M).subgroupOf M
-      have hRp : IsPGroup p R := by
-        have hInfp : IsPGroup p (Q ⊓ M : Subgroup G) :=
-          hQp.to_inf_left
-        have e : R ≃* (Q ⊓ M : Subgroup G) :=
-          Subgroup.subgroupOfEquivOfLe
-            (H := Q ⊓ M) (K := M) inf_le_right
-        exact hInfp.of_equiv e.symm
-      have hP_le_R : (P : Subgroup M) ≤ R := by
-        intro y hyP
-        have hyP0 : (y : G) ∈ P0sub :=
-          Subgroup.mem_map_of_mem M.subtype hyP
-        exact ⟨hP0Q hyP0, y.property⟩
-      have hR_eq : R = (P : Subgroup M) :=
-        (P.maximal_isPGroup.eq_of_le hRp hP_le_R).symm
-      have hxR : (⟨(x : G), hxM⟩ : M) ∈ R :=
-        ⟨x.property, hxM⟩
-      have hxP : (⟨(x : G), hxM⟩ : M) ∈ (P : Subgroup M) := by
-        simpa [hR_eq] using hxR
-      have hxP0 : (x : G) ∈ P0sub :=
-        Subgroup.mem_map_of_mem M.subtype hxP
-      exact hxP0
-    have hnormalizerK_eq : Subgroup.normalizer (K : Set Q) = K :=
-      le_antisymm hnormalizerK_le Subgroup.le_normalizer
-    have hKtop : K = ⊤ :=
-      normalizerCondition_iff_only_full_group_self_normalizing.mp
-        hnc K hnormalizerK_eq
-    intro x hxQ
-    have hxK : (⟨x, hxQ⟩ : Q) ∈ K := by simp [hKtop]
-    exact hxK
-  exact hQ_le_P0
 
 /-- A normal `p`-subgroup with a complement of `p`-prime cardinality is a
 Sylow subgroup of the containing subgroup. -/
@@ -276,7 +208,7 @@ public theorem coset_isTwoPretransitive_of_surjective
             (QuotientGroup.mk 1 : Omega)).comap f :=
         stabilizer_compHom f (QuotientGroup.mk 1 : Omega)
       _ = (B.map f).comap f := by
-        rw [baseCoset_stabilizer (B.map f)]
+        rw [MulAction.stabilizer_quotient (B.map f)]
       _ = B := Subgroup.comap_map_eq_self hker
   rw [← hstabilizer]
   exact quotient_stabilizer_isTwoPretransitive
@@ -758,65 +690,6 @@ public theorem coset_isTwoPretransitive_of_sylow_normalizer
 
 end IsBorelSubgroup
 
-private theorem borel_card_pgl2
-    {K : Type*} [Field K] [Finite K] :
-    Nat.card (Matrix.ProjGenLinGroup (Fin 2) K) =
-      Nat.card K * (Nat.card K ^ 2 - 1) := by
-  classical
-  let : Fintype K := Fintype.ofFinite K
-  let GL2 := GL (Fin 2) K
-  let PGL2 := Matrix.ProjGenLinGroup (Fin 2) K
-  let centerGL := Subgroup.center GL2
-  have hscalarInj : Function.Injective
-      (Matrix.GeneralLinearGroup.scalar (Fin 2) : Kˣ → GL2) := by
-    intro x y hxy
-    apply Units.ext
-    have h := congrArg (fun A : GL2 =>
-      ((A : Matrix (Fin 2) (Fin 2) K) 0 0)) hxy
-    simpa [Matrix.GeneralLinearGroup.scalar] using h
-  have hcenter : Nat.card centerGL = Nat.card K - 1 := by
-    dsimp [centerGL, GL2]
-    rw [Matrix.GeneralLinearGroup.center_eq_range_scalar]
-    calc
-      Nat.card (Matrix.GeneralLinearGroup.scalar (Fin 2)).range = Nat.card Kˣ :=
-        (Nat.card_congr (Equiv.ofInjective
-          (Matrix.GeneralLinearGroup.scalar (Fin 2)) hscalarInj)).symm
-      _ = Nat.card K - 1 := by
-        simpa [Nat.card_eq_fintype_card] using Fintype.card_units K
-  have hGL : Nat.card GL2 =
-      (Nat.card K ^ 2 - 1) * (Nat.card K ^ 2 - Nat.card K) := by
-    simpa [GL2, Fin.prod_univ_two] using
-      (Matrix.card_GL_field (𝔽 := K) 2)
-  let mkPGL : GL2 →* PGL2 := Matrix.ProjGenLinGroup.mk
-  have hrange : mkPGL.range = ⊤ :=
-    MonoidHom.range_eq_top.mpr Matrix.ProjGenLinGroup.mk_surjective
-  have hindex : centerGL.index = Nat.card PGL2 := by
-    calc
-      centerGL.index = mkPGL.ker.index := by
-        rw [Matrix.ProjGenLinGroup.ker_mk]
-      _ = Nat.card mkPGL.range := Subgroup.index_ker mkPGL
-      _ = Nat.card PGL2 := by rw [hrange]; simp
-  have hmul := centerGL.index_mul_card
-  rw [hindex, hcenter, hGL] at hmul
-  have hdiff : Nat.card K ^ 2 - Nat.card K =
-      Nat.card K * (Nat.card K - 1) := by
-    rw [pow_two]
-    calc
-      Nat.card K * Nat.card K - Nat.card K =
-          Nat.card K * Nat.card K - Nat.card K * 1 := by simp
-      _ = Nat.card K * (Nat.card K - 1) :=
-        (Nat.mul_sub_left_distrib _ _ _).symm
-  rw [hdiff] at hmul
-  apply Nat.eq_of_mul_eq_mul_left
-    (Nat.sub_pos_iff_lt.mpr (Finite.one_lt_card (α := K)))
-  calc
-    (Nat.card K - 1) * Nat.card PGL2 =
-        Nat.card PGL2 * (Nat.card K - 1) := by ac_rfl
-    _ = (Nat.card K ^ 2 - 1) *
-        (Nat.card K * (Nat.card K - 1)) := hmul
-    _ = (Nat.card K - 1) *
-        (Nat.card K * (Nat.card K ^ 2 - 1)) := by ring
-
 /-- In the natural projective action of `PGL(2, 2^n)`, a Sylow
 `2`-subgroup has normalizer equal to a point stabilizer. -/
 public theorem pgl_sylow_normalizer_action
@@ -1012,7 +885,7 @@ public theorem pgl_sylow_normalizer_action
   have hGcard : Nat.card G = q * (q ^ 2 - 1) := by
     change Nat.card (Matrix.ProjGenLinGroup (Fin 2) K) =
       q * (q ^ 2 - 1)
-    rw [borel_card_pgl2, hKcard]
+    rw [huppertXI13_card_pgl2, hKcard]
   have hqpos : 0 < q := by positivity
   have hRindex : R.index = q ^ 2 - 1 := by
     apply Nat.eq_of_mul_eq_mul_left hqpos
@@ -1094,7 +967,7 @@ public theorem psl_charTwo_equiv_pgl
   have hPSLPGLcard :
       Nat.card (PSL2MatrixGroup K) =
         Nat.card (Matrix.ProjGenLinGroup (Fin 2) K) :=
-    hPSLcard.trans (borel_card_pgl2 (K := K)).symm
+    hPSLcard.trans (huppertXI13_card_pgl2 (K := K)).symm
   obtain ⟨_, _, iota, _, hiota, _⟩ :=
     External.huppert_blackburn_XI_example_1_3_a K
   exact ⟨MulEquiv.ofBijective iota
@@ -1350,7 +1223,7 @@ public theorem psu_sylow_normalizer_action
     rw [hstab]
     exact hnormalizer.le
   obtain ⟨S, hSmap⟩ :=
-    exists_sylow_map_eq_of_normalizer_le PU hnormalizer_le
+    exists_sylow_eq_map_of_normalizer_le PU hnormalizer_le
   have hSR : (S : Subgroup G) = R := hSmap.trans hPU
   have hScard : Nat.card S = q ^ 3 := by
     rw [hSR]
@@ -1708,7 +1581,7 @@ public theorem suzuki_sylow_normalizer_action
           (((PU : Subgroup U).map U.subtype : Subgroup G) : Set G) ≤ U := by
     rw [hPU, hnormalizer, ← hU_eq_stabilizer]
   obtain ⟨S, hSmap⟩ :=
-    exists_sylow_map_eq_of_normalizer_le PU hnormalizer_le
+    exists_sylow_eq_map_of_normalizer_le PU hnormalizer_le
   have hSR : (S : Subgroup G) = R := hSmap.trans hPU
   have hSnormalizer :
       Subgroup.normalizer ((S : Subgroup G) : Set G) =
@@ -1969,3 +1842,14 @@ public theorem simpleBender_borel_normalSylow_regular
       eG S pinf hnormalizer' hregular'
 
 end CFSG.BenderSuzuki
+
+end
+
+namespace CFSG.Quasithin.H13.F431.U42Aut
+open scoped MatrixGroups
+
+public theorem isSimpleGroup_psl_four_three : IsSimpleGroup PSL(4, ZMod 3) :=
+  CFSG.BenderSuzuki.External.huppert_II_6_13 (K := ZMod 3) 4 (by norm_num)
+    (Or.inl (by norm_num)) (Or.inl (by norm_num))
+
+end CFSG.Quasithin.H13.F431.U42Aut

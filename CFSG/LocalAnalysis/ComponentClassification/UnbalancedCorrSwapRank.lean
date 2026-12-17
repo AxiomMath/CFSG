@@ -2,6 +2,12 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.UnbalancedCorrSourceChange
 public import CFSG.LocalAnalysis.ComponentClassification.UnbalancedGSBRankProjectiveAction
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.GroupTheory.ElementaryAbelianTransport
+import CFSG.Shared.LocalAnalysis.SectionRank.GroupRankTransport
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
+import CFSG.Shared.Mathlib.Tactic.Group_2
 
 public section
 
@@ -11,14 +17,6 @@ open CFSG CFSG.LocalCores Subgroup CFSG.ComponentClassification.UnbalancedLayer
 open scoped commutatorElement Pointwise
 
 variable {G : Type*} [Group G] [Finite G]
-
-omit [Finite G] in
-theorem isElemAbelian_of_le' {p : ℕ} {E E' : Subgroup G} (hE : Open.IsElemAbelian p E)
-    (hle : E' ≤ E) : Open.IsElemAbelian p E' := by
-  obtain ⟨hc, hpow⟩ := hE
-  refine ⟨⟨⟨fun x y => Subtype.ext ?_⟩⟩, fun x hx => hpow x (hle hx)⟩
-  have h1 := congrArg Subtype.val (hc.is_comm.comm ⟨x, hle x.2⟩ ⟨y, hle y.2⟩)
-  exact h1
 
 theorem pRank_le_add_one_of_relIndex_eq_two {R U : Subgroup G} (hidx : R.relIndex U = 2) :
     pRank 2 ↥U ≤ pRank 2 ↥R + 1 := by
@@ -30,7 +28,7 @@ theorem pRank_le_add_one_of_relIndex_eq_two {R U : Subgroup G} (hidx : R.relInde
   have hE2 : IsPGroup 2 E := IsPGroup.of_card hcard
   obtain ⟨k, hk⟩ := (hE2.to_le (inf_le_left : E ⊓ R ≤ E)).exists_card_eq
   have hk' : k ≤ Open.pRank 2 R :=
-    SectionRank.le_pRank one_lt_two inf_le_right (isElemAbelian_of_le' hE inf_le_left) hk
+    SectionRank.le_pRank one_lt_two inf_le_right (Open.IsElemAbelian.mono hE inf_le_left) hk
   have h1 : R.relIndex E ≤ 2 := by
     rw [← hidx]
     exact relIndex_le_of_le_right hEU (by rw [hidx]; norm_num)
@@ -84,13 +82,6 @@ theorem pRank_add_le_of_commute {F R Q : Subgroup G} (hFQ : F ≤ Q) (hRQ : R �
       (Subtype.ext (by simpa using hp₂ _ x.2.2))
   · rw [Nat.card_prod, hc₁, hc₂, pow_add]
 
-theorem pRank_eq_pRank_quotient_pPrimeCore (X : Type*) [Group X] [Finite X] :
-    pRank 2 X = pRank 2 (X ⧸ pPrimeCore 2 X) := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  rw [SectionRank.pRank_eq_open_pRank_top, SectionRank.pRank_eq_open_pRank_top,
-    SectionRank.pRank_quotient_eq (pPrimeCore 2 X)
-      ((Nat.Prime.coprime_iff_not_dvd Nat.prime_two).mp pPrimeCore_coprime_card)]
-
 theorem swapped_correspondence_centralizer_rank_bound {a b : G} {J L : Subgroup G}
     (h : UnbalancedGS.GSCorr a J b L) (hne : conjugate L a ≠ L)
     (hd : (pPrimeCore 2 J).index = (pPrimeCore 2 L).index) {U : Subgroup G}
@@ -127,7 +118,7 @@ theorem swapped_correspondence_centralizer_rank_bound {a b : G} {J L : Subgroup 
   have hUb : ∀ u ∈ U, u ∈ H := fun u hu => (mem_inf.mp (mem_inf.mp (hUle hu)).1).2
   have hUJ : ∀ u ∈ U, u ∈ normalizer (J : Set G) := fun u hu => (mem_inf.mp (hUle hu)).2
   have hLaH : conjugate L a ≤ H := fun y hy => by
-    rw [mem_conjugate_iff] at hy
+    rw [SolAltLit.mem_conjugate_iff_conj] at hy
     have h1 := mul_mem (mul_mem (inv_mem haH) (hLb hy)) haH
     rwa [show a⁻¹ * (a * y * a⁻¹) * a = y by group] at h1
   have hKH : L ⊔ conjugate L a ≤ H := sup_le hLb hLaH
@@ -169,8 +160,8 @@ theorem swapped_correspondence_centralizer_rank_bound {a b : G} {J L : Subgroup 
   have hUT : ∀ u ∈ U, u ∈ normalizer (T : Set G) := by
     intro u hu
     have : (pLayer ↥(J ⊓ H) 2).Characteristic := CatalogueBPrimeJoin.pLayer_characteristic
-    exact UnbalancedGS.normalizer_le_normalizer_map_of_characteristic (J ⊓ H) (pLayer ↥(J ⊓ H) 2)
-      (normalizer_inf_mem (hUJ u hu) (le_normalizer (hUb u hu)))
+    exact normalizer_le_normalizer_map_characteristic (J ⊓ H) (pLayer ↥(J ⊓ H) 2)
+      (mem_normalizer_inf_of_mem (hUJ u hu) (le_normalizer (hUb u hu)))
   have hcent : ∀ u ∈ U, ∀ t ∈ T, ∀ (h₁ : u⁻¹ * t * u ∈ H) (h₂ : t ∈ H),
       π ⟨u⁻¹ * t * u, h₁⟩ = π ⟨t, h₂⟩ := by
     intro u hu t ht h₁ h₂
@@ -195,7 +186,7 @@ theorem swapped_correspondence_centralizer_rank_bound {a b : G} {J L : Subgroup 
     intro y hy
     obtain ⟨m, hm, rfl⟩ := mem_map.mp hy
     have hm' : (m : G) ∈ conjugate L a := hm
-    rw [mem_conjugate_iff] at hm'
+    rw [SolAltLit.mem_conjugate_iff_conj] at hm'
     have hmH : a * (m : G) * a⁻¹ ∈ H := hLb hm'
     refine ⟨π ⟨a * m * a⁻¹, hmH⟩, ⟨⟨a * m * a⁻¹, hmH⟩, hm', rfl⟩, ?_⟩
     have h1 : (⟨a * m * a⁻¹, hmH⟩ : H) = ⟨a, haH⟩ * m * (⟨a, haH⟩ : H)⁻¹ := Subtype.ext rfl
@@ -272,7 +263,7 @@ theorem swapped_correspondence_centralizer_rank_bound {a b : G} {J L : Subgroup 
     have h1 : γ z = z := hle hz
     rwa [hγx] at h1
   have hNK : L ⊔ conjugate L a ≤ normalizer (N : Set G) := fun k hk =>
-    UnbalancedGS.normalizer_le_normalizer_map_of_characteristic H (pPrimeCore 2 H)
+    normalizer_le_normalizer_map_characteristic H (pPrimeCore 2 H)
       (le_normalizer (hKH hk))
   have hRmem : ∀ u ∈ R, ∀ k ∈ L ⊔ conjugate L a, k⁻¹ * u⁻¹ * k * u ∈ N := by
     intro u hu k hk
@@ -317,7 +308,7 @@ theorem swapped_correspondence_centralizer_rank_bound {a b : G} {J L : Subgroup 
       exact ⟨(mem_inf.mp hu).1, hRmem u hu⟩
     · rintro ⟨hu, hk⟩
       refine mem_inf.mpr ⟨hu, ?_⟩
-      apply mem_normalizer_of_conjugate_eq
+      apply LocalAnalysis.SteinbergBV.ConstantRank.mem_normalizer_of_conjugate_eq
       obtain ⟨-, hperm⟩ := hnc u (mem_inf.mpr ⟨hUb u hu, hUJ u hu⟩)
       have hmem : conjugate L u ∈ ({L, conjugate L a} : Set (Subgroup G)) := by
         rw [← hperm]
@@ -334,7 +325,7 @@ theorem swapped_correspondence_centralizer_rank_bound {a b : G} {J L : Subgroup 
         have huH := hUb u hu
         have h2 : (u : G)⁻¹ * l * u ∈ conjugate L a := by
           rw [← h1]
-          exact conj_mem_conjugate hl' u
+          exact LocalAnalysis.GorensteinLyons.mem_conjugate_of_mem_wc hl' u
         have h3 : (u : G)⁻¹ * l * u ∈ H := mul_mem (mul_mem (inv_mem huH) l.2) huH
         have h4 := hk l (le_sup_left (a := L) hl')
         refine ⟨⟨(u : G)⁻¹ * l * u, h3⟩, h2, ?_⟩
@@ -357,9 +348,9 @@ theorem swapped_correspondence_centralizer_rank_bound {a b : G} {J L : Subgroup 
       rw [← hperm]
       exact ⟨L, Or.inl rfl, rfl⟩
     rcases hmem with h1 | h1
-    · exact absurd (mem_inf.mpr ⟨hu, mem_normalizer_of_conjugate_eq h1⟩) huR
-    · refine mem_inf.mpr ⟨mul_mem hu haU, mem_normalizer_of_conjugate_eq ?_⟩
-      rw [← conjugate_conjugate, h1, conjugate_conjugate, haa, conjugate_one]
+    · exact absurd (mem_inf.mpr ⟨hu, LocalAnalysis.SteinbergBV.ConstantRank.mem_normalizer_of_conjugate_eq h1⟩) huR
+    · refine mem_inf.mpr ⟨mul_mem hu haU, LocalAnalysis.SteinbergBV.ConstantRank.mem_normalizer_of_conjugate_eq ?_⟩
+      rw [← Quasithin.H13.A7.conjugate_conjugate_eq_conjugate_mul, h1, Quasithin.H13.A7.conjugate_conjugate_eq_conjugate_mul, haa, LiteratureLocal.conjugate_one']
   have hzbot : zpowers a ⊓ R = ⊥ := by
     rw [eq_bot_iff]
     intro x hx
@@ -375,10 +366,10 @@ theorem swapped_correspondence_centralizer_rank_bound {a b : G} {J L : Subgroup 
     apply le_antisymm (sup_le (zpowers_le.mpr haU) hRU)
     intro u hu
     by_cases huR : u ∈ R
-    · exact mem_sup_right huR
+    · exact Subgroup.mem_sup_right huR
     · have h1 := hcover u hu huR
       rw [show u = (u * a) * a⁻¹ by group]
-      exact mul_mem (mem_sup_right h1) (mem_sup_left (inv_mem (mem_zpowers a)))
+      exact mul_mem (Subgroup.mem_sup_right h1) (Subgroup.mem_sup_left (inv_mem (mem_zpowers a)))
   have hzcomm : ∀ x ∈ zpowers a, ∀ y ∈ R, x * y = y * x := by
     intro x hx y hy
     obtain ⟨k, rfl⟩ := mem_zpowers_iff.mp hx
@@ -386,7 +377,7 @@ theorem swapped_correspondence_centralizer_rank_bound {a b : G} {J L : Subgroup 
     exact (hya.zpow_left k).eq
   have hRLa : R ≤ normalizer ((conjugate L a : Subgroup G) : Set G) := by
     intro u hu
-    apply mem_normalizer_of_conjugate_eq
+    apply LocalAnalysis.SteinbergBV.ConstantRank.mem_normalizer_of_conjugate_eq
     rw [conjugate_conjugate_comm L (mem_centralizer_singleton_iff.mp (hUa u (hRU hu))),
       conjugate_eq_of_mem_normalizer (mem_inf.mp hu).2]
   set V := conjugate L a ⊔ R with hVdef
@@ -425,7 +416,7 @@ theorem swapped_correspondence_centralizer_rank_bound {a b : G} {J L : Subgroup 
     have hfa : f * a = a * f := mem_centralizer_singleton_iff.mp (hUa f (hRU hfR))
     have hfL : f ∈ L := by
       have h1 : f ∈ conjugate L a := hfLa
-      rw [mem_conjugate_iff, ← hfa, mul_inv_cancel_right] at h1
+      rw [SolAltLit.mem_conjugate_iff_conj, ← hfa, mul_inv_cancel_right] at h1
       exact h1
     have hfH : f ∈ H := hLb hfL
     have h2 : π ⟨f, hfH⟩ ∈ A ⊓ B := mem_inf.mpr ⟨⟨⟨f, hfH⟩, hfL, rfl⟩, ⟨⟨f, hfH⟩, hfLa, rfl⟩⟩
@@ -452,7 +443,7 @@ theorem swapped_correspondence_centralizer_rank_bound {a b : G} {J L : Subgroup 
     have hfLa := hFLa hf
     have hfH : f ∈ H := hLaH hfLa
     have hfN : f ∈ normalizer (L : Set G) :=
-      mem_normalizer_of_subgroupOf hLb
+      AGLEmbedding.ParabHub.mem_normalizer_of_subgroupOf hLb
         (hL₂N (show (⟨f, hfH⟩ : H) ∈ (conjugate L a).subgroupOf H from hfLa))
     refine mem_inf.mpr ⟨mem_inf.mpr ⟨hfH, hfN⟩, mem_coreActionKernel.mpr ⟨hfN, fun l hl => ?_⟩⟩
     have hlH : l ∈ H := hLb hl
@@ -494,7 +485,7 @@ theorem swapped_correspondence_centralizer_rank_bound {a b : G} {J L : Subgroup 
     obtain ⟨eL, -⟩ := exists_restriction_quotient_equiv_of_subnormal hLb hLsub
     let e : J ⧸ pPrimeCore 2 J ≃* L ⧸ pPrimeCore 2 L :=
       eJ.symm.trans (eT.trans (δe.symm.trans eL.symm))
-    rw [pRank_eq_pRank_quotient_pPrimeCore ↥L, pRank_eq_pRank_quotient_pPrimeCore ↥J,
+    rw [pRank_two_quotient_pPrimeCore ↥L, pRank_two_quotient_pPrimeCore ↥J,
       pRank_eq_of_mulEquiv one_lt_two e]
   have hFL : pRank 2 ↥F = pRank 2 ↥L := by
     have h1 := (SectionRank.pRank_sylow P).2

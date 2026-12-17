@@ -39,20 +39,15 @@ theorem not_isHeldType_of_isAltType {K : Type} [Group K] (h : IsAltType K) :
     rw [hcard] at h2
     exact absurd h2 (by decide)
 
-theorem statedClassicalModel_of_lieModel_psl {X : Type} [Group X] {n p f : ℕ}
-    (h : Blueprint.LieModel X .PSL n p f) :
-    Assembly.LowTwoRank.StatedClassicalModel X .PSL n p f :=
-  CFSG.Blueprint.LieModel.statedClassicalModel h (by decide)
-
 theorem card_of_isL34Type {K : Type} [Group K] (h : GrSLit.IsL34Type K) : Nat.card K = 20160 :=
-  (PSL3Four.excludes_alternating_models_stated.{0} K (statedClassicalModel_of_lieModel_psl h)).1
+  (PSL3Four.excludes_alternating_models_stated.{0} K (GH74.Generic.BProg.B2.T4.T4OutCore.stated_PSL h)).1
 
 theorem not_isL34Type_of_isAltType {K : Type} [Group K] (h : IsAltType K) :
     ¬ GrSLit.IsL34Type K := by
   intro hL
   obtain ⟨Ω, _, _, hΩ, ⟨eA⟩⟩ := h
   obtain ⟨-, -, h⟩ :=
-    PSL3Four.excludes_alternating_models_stated K (statedClassicalModel_of_lieModel_psl hL)
+    PSL3Four.excludes_alternating_models_stated K (GH74.Generic.BProg.B2.T4.T4OutCore.stated_PSL hL)
   exact (h Ω hΩ).false eA
 
 theorem exists_involution_of_properFixedComponent_alternating {n : ℕ} (hn : 5 ≤ n) (hn6 : n ≠ 6)

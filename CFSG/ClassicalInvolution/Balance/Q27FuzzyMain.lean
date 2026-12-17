@@ -98,15 +98,6 @@ theorem fuzzyLinkConn_canonClass_free (hMFC : ModelFacts.CommutingFundamentalFac
   · exact frames_link_of_cross_free ld hp2 hq hinv hcan hMFC hb hb' hb'.memJ hb'.clsJ hb'.tB hb'.tqJ
       hb'.ta h1 hcJ hcJ' hcl
 
-theorem bootTriple_canonClass_free (hlay : Theorem5.TriangleLayers p f)
-    (hmodel : LayerGenerationHybrid p) (hMFC : ModelFacts.CommutingFundamentalFactsFive p)
-    (hcov9 : p ^ f = 9 → Theorem5.ConnectedFramesExist p f) (hexotic : ExoticLeviBlock p f) :
-    CoreAssembly.BootTriple p f :=
-  Theorem5.bootTriple_of_fuzzyFrames (canonClass p f) hlay
-    (fun _ _ _ K => conjInvariant_canonClass K) (fuzzyFrameBalance_of_hybrid_free hmodel)
-    (fuzzyAxisExact_canonClass p f) fuzzyVertexConn_canonClass_free
-    (fuzzyLinkConn_canonClass_free hMFC) hcov9 hexotic
-
 end Canon
 
 section Conj

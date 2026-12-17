@@ -5,6 +5,7 @@ public import CFSG.LocalAnalysis.WeakClosure81.GF2Reps139ConclBAux2
 public import CFSG.LocalAnalysis.WeakClosure81.GF2Reps139ConclBCent
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenEightKSumConv
 public import CFSG.RankThree.PartOne.Q1327T.Perm3
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -62,60 +63,6 @@ private lemma w1369_kAutEquiv_apply {M : Subgroup W} {K : Subgroup (MulAut W)}
     (k : ↥K) (m : ↥M) :
     ((w1369_kAutEquiv hKM hfaith hsurj k m : ↥M) : W) = (k : MulAut W) (m : W) := rfl
 
-private theorem w1369_realizesVia_of_equiv {V : Type*} [CommGroup V] {Γ : Type} [Group Γ]
-    {A : Type} [CommGroup A]
-    (act : Γ → A → A) (hact1 : ∀ γ, act γ 1 = 1) {H : Subgroup (MulAut V)} {U : Subgroup V}
-    (π : Γ →* ↥H) (hπ : Function.Surjective π) (hHU : ∀ h : ↥H, ∀ u ∈ U, (h : MulAut V) u ∈ U)
-    (e : ↥U ≃* A)
-    (he : ∀ (γ : Γ) (u : ↥U) (hu : ((π γ : ↥H) : MulAut V) (u : V) ∈ U),
-      e ⟨((π γ : ↥H) : MulAut V) (u : V), hu⟩ = act γ (e u)) :
-    (FFModel.mk Γ A act ⊤ ⊥).RealizesVia H U ⊥ π := by
-  refine ⟨hπ, bot_le, bot_le, hHU, ?_, fun _ _ _ => trivial, ?_, ?_⟩
-  · intro h z hz
-    rw [Subgroup.mem_bot] at hz ⊢
-    rw [hz, map_one]
-  · intro γ m hm
-    change m ∈ (⊥ : Subgroup A) at hm
-    change act γ m ∈ (⊥ : Subgroup A)
-    rw [Subgroup.mem_bot] at hm ⊢
-    rw [hm, hact1]
-  · let β : ↥U →* ↥(⊤ : Subgroup A) ⧸ (⊥ : Subgroup A).subgroupOf ⊤ :=
-      (QuotientGroup.mk' _).comp (Subgroup.topEquiv.symm.toMonoidHom.comp e.toMonoidHom)
-    have hβ : ∀ u : ↥U,
-        β u = ((Subgroup.topEquiv.symm (e u) : ↥(⊤ : Subgroup A)) :
-          ↥(⊤ : Subgroup A) ⧸ (⊥ : Subgroup A).subgroupOf ⊤) := fun _ => rfl
-    have hinj : ∀ a b : ↥(⊤ : Subgroup A), ((a : ↥(⊤ : Subgroup A) ⧸
-        (⊥ : Subgroup A).subgroupOf ⊤) = b) → a = b := by
-      intro a b h
-      rw [QuotientGroup.eq, Subgroup.bot_subgroupOf, Subgroup.mem_bot] at h
-      exact (inv_mul_eq_one.mp h)
-    refine ⟨β, ?_, ?_, ?_⟩
-    · intro y
-      obtain ⟨⟨m, -⟩, rfl⟩ := QuotientGroup.mk_surjective y
-      refine ⟨e.symm m, ?_⟩
-      rw [hβ]
-      congr 1
-      exact Subtype.ext (by simp)
-    · intro u
-      rw [hβ, QuotientGroup.eq_one_iff, Subgroup.bot_subgroupOf, Subgroup.mem_bot,
-        Subgroup.mem_bot]
-      constructor
-      · intro h
-        have h' := congrArg Subtype.val h
-        simpa using h'
-      · intro h
-        have hu1 : u = 1 := Subtype.ext h
-        apply Subtype.ext
-        simp [hu1]
-    · intro γ u m hu hm hum
-      rw [hβ] at hum ⊢
-      have hm' := hinj _ _ hum
-      congr 1
-      apply Subtype.ext
-      change e ⟨((π γ : ↥H) : MulAut V) (u : V), hu⟩ = act γ (m : A)
-      rw [he, ← hm']
-      rfl
-
 private theorem w1369_realizesVia_transport {W V : Type*} [CommGroup W] [CommGroup V]
     (ι : W →* V) (hι : Function.Injective ι) {G₂ : Subgroup (MulAut V)}
     {H : Subgroup (MulAut W)} (e : ↥G₂ ≃* ↥H)
@@ -166,7 +113,7 @@ theorem Std139.shapeTensor_isSLn (hw2 : ∀ w : W, w ^ 2 = 1)
   obtain ⟨M, x, hxX, hx1, hKM, hrk, hdis, hsup, hfaith, hsurj⟩ := h
   have hcardM : Nat.card ↥M = 2 ^ n := by
     rw [card_eq_two_pow hw2 M, hrk]
-  obtain ⟨e⟩ := CFSG.SectionRank.Ccomm.nonempty_mulEquiv_of_elementary (p := 2) (W := ↥M)
+  obtain ⟨e⟩ := nonempty_mulEquiv_of_elementary (p := 2) (W := ↥M)
     (fun a b => mul_comm a b)
     (fun a => Subtype.ext (by simpa using hw2 (a : W))) hcardM
   refine ⟨ZMod 2, inferInstance, inferInstance, by simp, ?_⟩
@@ -213,7 +160,7 @@ theorem Std139.shapeTensor_sumOfNat (hw2 : ∀ w : W, w ^ 2 = 1) (S : Std139 G X
   obtain ⟨M, x, hxX, hx1, hKM, hrk, hdis, hsup, hfaith, hsurj⟩ := h
   have hcardM : Nat.card ↥M = 2 ^ n := by
     rw [card_eq_two_pow hw2 M, hrk]
-  obtain ⟨e⟩ := CFSG.SectionRank.Ccomm.nonempty_mulEquiv_of_elementary (p := 2) (W := ↥M)
+  obtain ⟨e⟩ := nonempty_mulEquiv_of_elementary (p := 2) (W := ↥M)
     (fun a b => mul_comm a b)
     (fun a => Subtype.ext (by simpa using hw2 (a : W))) hcardM
   let ρ : ↥K ≃* MulAut ↥M := w1369_kAutEquiv hKM hfaith hsurj
@@ -253,7 +200,7 @@ theorem Std139.shapeTensor_sumOfNat (hw2 : ∀ w : W, w ^ 2 = 1) (S : Std139 G X
     rw [hmv]
     rfl
   have hrealM : (FFModel.nat (StatedSL n (ZMod 2))).RealizesVia K M ⊥ π := by
-    refine w1369_realizesVia_of_equiv (natAct (StatedSL n (ZMod 2))) ?_ π hπ
+    refine S153E58.realizesVia_mk_sub (natAct (StatedSL n (ZMod 2))) ?_ π hπ
       (fun h u hu => hKM h h.2 u hu) e hhe
     intro γ
     show Multiplicative.ofAdd (((γ : GL (Fin n) (ZMod 2)) :

@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.HSDihedralCoreTwoB
 public import CFSG.LocalAnalysis.ComponentClassification.HSDihedralCoreTwo
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Shared.Mathlib.FieldTheory.Normal.Defs_9
 
 public noncomputable section
 
@@ -10,24 +12,6 @@ namespace CFSG.ComponentClassification.HSDihedral
 open CFSG Subgroup CFSG.ABGLocalTools DihedralGroup
 
 variable {X : Type} [Group X] [Finite X] {A : Type} [Group A]
-
-omit [Finite X] in
-private theorem comm_of_mem_closure' {s : Set X} (h : ∀ a ∈ s, ∀ b ∈ s, a * b = b * a)
-    {x y : X} (hx : x ∈ closure s) (hy : y ∈ closure s) : x * y = y * x := by
-  have h1 : ∀ a ∈ s, ∀ y ∈ closure s, Commute a y := by
-    intro a ha y hy
-    induction hy using Subgroup.closure_induction with
-    | mem b hb => exact h a ha b hb
-    | one => exact Commute.one_right a
-    | mul b c _ _ hb hc => exact hb.mul_right hc
-    | inv b _ hb => exact hb.inv_right
-  have h2 : Commute x y := by
-    induction hx using Subgroup.closure_induction with
-    | mem a ha => exact h1 a ha y hy
-    | one => exact Commute.one_left y
-    | mul b c _ _ hb hc => exact hb.mul_left hc
-    | inv b _ hb => exact hb.inv_left
-  exact h2
 
 namespace LocalDatum
 
@@ -95,7 +79,7 @@ theorem TwoB_false_of_comm_field (hD1 : ∀ u ∈ Δ.D, φ.x⁻¹ * u * φ.x ∈
     (TwoB_commute φ hD1 hd Δ.db_mem).symm
   have ha := hmem _ (φ.conj_mem _ (Δ.D_le Δ.da_mem)) fun d hd =>
     (TwoB_commute φ hD1 hd Δ.da_mem).symm
-  have hc := comm_of_mem_closure' hs hb ha
+  have hc := commute_of_mem_closure_of_pairwise hs hb ha
   apply db_da_ne h8
   have : φ.x * (Δ.db * Δ.da) * φ.x⁻¹ = φ.x * (Δ.da * Δ.db) * φ.x⁻¹ := by
     calc φ.x * (Δ.db * Δ.da) * φ.x⁻¹ = (φ.x * Δ.db * φ.x⁻¹) * (φ.x * Δ.da * φ.x⁻¹) := by group

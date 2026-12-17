@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Quasithin.Vol2.KGFactInspSp4
+import CFSG.Shared.LocalAnalysis.QuasithinUnique.Constrained.Setup.X6Residual
 
 public section
 
@@ -97,8 +98,8 @@ theorem exists_conj_le_perfectCore {C : Type} [Group C] [Finite C]
   obtain ⟨j, -, hd⟩ := hP.2.2.2.2.1 M hUM hMtop hns
   refine ⟨j, c, ?_⟩
   have h1 : perfectCore M = perfectCore (P j) := by
-    rw [← CFSG.QuasithinUnique.Vol2Native.A312L.dInf_eq_perfectCore,
-      ← CFSG.QuasithinUnique.Vol2Native.A312L.dInf_eq_perfectCore, hd]
+    rw [← QuasithinUnique.A5.Kc3G2.dInf_eq_perfectCore',
+      ← QuasithinUnique.A5.Kc3G2.dInf_eq_perfectCore', hd]
   exact h1 ▸ le_perfectCore_of_perfect hK'M hK'p
 
 section Cfg

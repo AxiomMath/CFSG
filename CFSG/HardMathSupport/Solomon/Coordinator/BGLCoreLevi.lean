@@ -1,6 +1,7 @@
 module
 
 public import CFSG.HardMathSupport.Solomon.Coordinator.BGLCoreLevel
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Defs
 
 public section
 
@@ -12,7 +13,7 @@ variable {F : Type} [Field F] {σ : F ≃+* F}
 
 theorem mem_of_mul_eq {G : Type*} [Group G] {H : Subgroup G} {g y w : G} (hg : g ∈ H)
     (hy : y ∈ H) (h : g * y = w * y * g) : w ∈ H := by
-  have hw : w * y ∈ H := mem_of_conj hg hy h
+  have hw : w * y ∈ H := LieType.SeitzGeneration.mem_of_conj hg hy h
   have : w = w * y * y⁻¹ := by group
   rw [this]
   exact H.mul_mem hw (H.inv_mem hy)

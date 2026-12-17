@@ -13,6 +13,9 @@ import CFSG.LieType.Chevalley.OddExceptionalOuterTwoRank
 import CFSG.RankThree.PartTwo.KFacts.K71Item89
 import CFSG.RankThree.PartTwo.Sec8.Item812Res6ProofG2Two
 public import CFSG.RankThree.PartTwo.Sec21.LangTwisted2ProofD4
+import CFSG.Mathlib.Algebra.Group.Nat.Even
+import CFSG.Mathlib.GroupTheory.IsPerfect
+import CFSG.Shared.Mathlib.GroupTheory.IsPerfect
 
 public section
 
@@ -31,7 +34,7 @@ section Residuals
 noncomputable def perfectResidualEquivOfMulEquiv {X Y : Type*} [Group X] [Group Y] (e : X ≃* Y) :
     perfectResidual X ≃* perfectResidual Y :=
   ((perfectResidual X).equivMapOfInjective e.toMonoidHom e.injective).trans
-    (MulEquiv.subgroupCongr (KFacts.perfectResidual_map_mulEquiv e))
+    (MulEquiv.subgroupCongr (perfectResidual_map_mulEquiv e))
 
 theorem perfectResidual_eq_bot_or_of_mulEquiv {X Y : Type*} [Group X] [Group Y] (e : X ≃* Y)
     (h : perfectResidual Y = ⊥ ∨ IsQuasisimple (perfectResidual Y)) :
@@ -39,12 +42,12 @@ theorem perfectResidual_eq_bot_or_of_mulEquiv {X Y : Type*} [Group X] [Group Y] 
   rcases h with h | h
   · left
     rw [← Subgroup.map_eq_bot_iff_of_injective (f := e.toMonoidHom) _ e.injective,
-      KFacts.perfectResidual_map_mulEquiv, h]
+      perfectResidual_map_mulEquiv, h]
   · exact Or.inr (LocalCores.isQuasisimple_of_mulEquiv (perfectResidualEquivOfMulEquiv e).symm h)
 
 theorem isQuasisimple_perfectResidual_of_isQuasisimple {X : Type*} [Group X]
     (h : IsQuasisimple X) : IsQuasisimple (perfectResidual X) := by
-  rw [KFacts.perfectResidual_eq_top_of_isPerfect h.1]
+  rw [LocalAnalysis.EvenBN.TrialityD4.ProductCase.ProductN1LayerAux.perfectResidual_eq_top_of_perfect h.1]
   exact LocalCores.isQuasisimple_of_mulEquiv Subgroup.topEquiv.symm h
 
 theorem perfectResidual_eq_bot_or_of_isoPGUThree {X : Type} [Group X] {m : ℕ} (hm : 1 ≤ m)
@@ -78,7 +81,7 @@ theorem isQuasisimple_perfectResidual_reeGamma
     have hperf : Group.IsPerfect (commutator R) := hT.isPerfect hk2
     have hq : IsQuasisimple (commutator R) := hT.isQuasisimple hk2
     have heq : perfectResidual R = commutator R := by
-      refine le_antisymm ?_ (Item87Res2Proof.le_perfectResidual_of_isPerfect hperf)
+      refine le_antisymm ?_ (Res4Seven.le_perfectResidual_of_isPerfect hperf)
       rw [← Subgroup.derivedSeries_one]
       exact iInf_le _ 1
     have hqR : IsQuasisimple (perfectResidual R) := by
@@ -89,7 +92,7 @@ theorem isQuasisimple_perfectResidual_reeGamma
   · have hperf : Group.IsPerfect (ReeTag.F4.reeGamma k b) :=
       ⟨ReeTag.commutator_reeGamma_eq_top (t := ReeTag.F4) hb hk⟩
     have hs : IsSimpleGroup (ReeTag.F4.reeGamma k b) :=
-      CFSG.SignalizerFunctorTheorem.CatalogBridge.isSimpleGroup_reeGamma_F4 hb hk
+      StandardType.gff_isSimpleGroup_reeGamma hb hk
     have h4096 := Item812Res2.card_reeGamma_ge hk
     have : Nontrivial (ReeTag.F4.reeGamma k b) :=
       Finite.one_lt_card_iff_nontrivial.mp (by omega)
@@ -108,9 +111,9 @@ theorem isQuasisimple_perfectResidual_of_isoGTwoEven
       obtain ⟨E⟩ := Sec11.KS11Lie3Proof.nonempty_adjointGroup_g2_mulEquiv_quasithinG2 hK2
       obtain ⟨hs, hnc, -⟩ := CFSG.Quasithin.FFC.commutator_data_g2 hK2 (Subgroup.topEquiv.trans E)
       have hP : Group.IsPerfect ↥⁅(⊤ : Subgroup H), (⊤ : Subgroup H)⁆ :=
-        Item812Res6.isPerfect_of_isSimpleGroup_of_not_comm hnc
+        Sporadic.Fi24I301Cover.isPerfect_of_isSimpleGroup hnc
       have heq : perfectResidual H = ⁅(⊤ : Subgroup H), (⊤ : Subgroup H)⁆ := by
-        refine le_antisymm ?_ (Item87Res2Proof.le_perfectResidual_of_isPerfect hP)
+        refine le_antisymm ?_ (Res4Seven.le_perfectResidual_of_isPerfect hP)
         rw [← commutator_def, ← Subgroup.derivedSeries_one]
         exact iInf_le _ 1
       rw [heq]
@@ -146,7 +149,7 @@ theorem perfectResidual_eq_bot_or_of_projSU {m : ℕ} (hm : 1 ≤ m)
     lt_of_lt_of_le (by norm_num) (Nat.pow_le_pow_right (by norm_num) (by omega : 2 ≤ 3 * m))
   rcases Nat.even_or_odd m with hme | hmo
   · have hme3 : Even (3 * m) := hme.mul_left 3
-    have hq := Item82OneProof.two_pow_mod_three_of_even hme3
+    have hq := two_pow_mod_three_even hme3
     set E := e₁.trans (projSUEquivUnitaryPSU 2 (3 * m) hU)
     rcases KFacts.inducesKindPSU3_diagonal_or_field (h := hU) L hq2 hx3 hout E with hd | hf
     · exact (false_of_inducesKind_diagonal (psu3_inndiag_cube (by omega)) hd hx3).elim
@@ -155,7 +158,7 @@ theorem perfectResidual_eq_bot_or_of_projSU {m : ℕ} (hm : 1 ≤ m)
       exact perfectResidual_eq_bot_or_of_isoPGUThree hm hC
   · have hmo3 : Odd (3 * m) := Nat.odd_mul.mpr ⟨by decide, hmo⟩
     have hZ : Subgroup.center (L ⧸ aschbacherSolvableCore 3 L) = ⊥ :=
-      KFacts.center_eq_bot_of_mulEquiv_fwd (e₁.trans (projSUEquivUnitaryPSU 2 (3 * m) hU)).symm
+      center_eq_bot_congr (e₁.trans (projSUEquivUnitaryPSU 2 (3 * m) hU)).symm
         (KFacts.center_unitaryPSU_three_eq_bot hU hq2)
     have hcard : Nat.card (L ⧸ aschbacherSolvableCore 3 L) =
         CFSG.Open.ordTwistedA 2 (2 ^ (3 * m)) :=
@@ -181,7 +184,7 @@ theorem perfectResidual_eq_bot_or_of_isoSUThree_quot {m : ℕ} (hm : 1 ≤ m)
   rcases Nat.even_or_odd m with hme | hmo
   · obtain ⟨K, _, _, hK, ⟨e₁⟩⟩ := hL
     obtain ⟨e₂⟩ := Item82OneProof.nonempty_statedSU_mulEquiv_projSU (by omega : 1 ≤ 3 * m)
-      (Item82OneProof.two_pow_mod_three_of_even (hme.mul_left 3)) hK
+      (two_pow_mod_three_even (hme.mul_left 3)) hK
     exact perfectResidual_eq_bot_or_of_projSU hm (e₁.trans e₂) hx3 hk
   · rcases hk with hk | hk
     · exact perfectResidual_eq_bot_or_of_isoSUThree hm

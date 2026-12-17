@@ -2,6 +2,8 @@ module
 
 public import CFSG.Timmesfeld.Bridge.RootStructN0CycleEnd
 public import CFSG.Timmesfeld.Bridge.RootStructN0Local
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -132,10 +134,10 @@ theorem false_of_four (h : Hyp G D) (hc : RootClosure D) (hs : SpecialClosure D)
   have h4k₂ : orderOf (p 3 * k₂) = 4 :=
     orderOf_mul_eq_four_of_mem_rootSet hD hp3 hp1 (mem_rootSet_self hp3) hk₂T s31
   have hc₁T2 : c₁ ∉ rootSet D (p 2) := fun h' =>
-    not_commute_of_orderOf_mul_eq_four (hD.mul_self_eq_one hp2) (hD.mul_self_eq_one hk₁D) h4k₁
+    Moufang.not_commute_of_orderOf_eq_four (hD.mul_self_eq_one hp2) (hD.mul_self_eq_one hk₁D) h4k₁
       (commute_of_conj_mem_rootSet hclass hD hp2 hk₁D h')
   have hc₂T3 : c₂ ∉ rootSet D (p 3) := fun h' =>
-    not_commute_of_orderOf_mul_eq_four (hD.mul_self_eq_one hp3) (hD.mul_self_eq_one hk₂D) h4k₂
+    Moufang.not_commute_of_orderOf_eq_four (hD.mul_self_eq_one hp3) (hD.mul_self_eq_one hk₂D) h4k₂
       (commute_of_conj_mem_rootSet hclass hD hp3 hk₂D h')
   have hc₁T1 : c₁ ∉ rootSet D (p 1) := by
     have := hconjnT (k := k₁) n12
@@ -193,8 +195,8 @@ theorem false_of_four (h : Hyp G D) (hc : RootClosure D) (hs : SpecialClosure D)
     have e : p 2 * v₁ = k₁ * (c₁ * p 3) * k₁⁻¹ := by
       rw [show k₁ * (c₁ * p 3) * k₁⁻¹ = (k₁ * c₁ * k₁⁻¹) * (k₁ * p 3 * k₁⁻¹) by group, hc₁,
         hkk₁]
-    have h4' : orderOf (p 2 * v₁) = 4 := by rw [e, orderOf_conj_eq]; exact h4c₁3
-    exact not_commute_of_orderOf_mul_eq_four (hD.mul_self_eq_one hp2) (hD.mul_self_eq_one hv₁D)
+    have h4' : orderOf (p 2 * v₁) = 4 := by rw [e, Monster.GMS.orderOf_conj_aux]; exact h4c₁3
+    exact Moufang.not_commute_of_orderOf_eq_four (hD.mul_self_eq_one hp2) (hD.mul_self_eq_one hv₁D)
       h4'
   obtain ⟨hk₁3, hoddk₁3⟩ := opposite_of_mem_rootSet_of_opposite hD hp0 hp3 hk₁T
     (mem_rootSet_self hp3) ⟨h03, hodd03⟩

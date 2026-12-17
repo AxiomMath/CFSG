@@ -1,6 +1,7 @@
 module
 
 public import CFSG.HardMathSupport.Solomon.Coordinator.ChevQ.OuterHighD4Odd
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
 
 public section
 
@@ -245,26 +246,11 @@ theorem exists_mul_frob_eq [Finite L] {q : ℕ} (hL : Nat.card L = q ^ 2) (hq1 :
     rw [← CFSG.LieType.SeitzGeneration.ExcWideThree.Parrott.D4Graph.A2Nonsplit.units_frob hσ]
     exact hw
   obtain ⟨t, ht⟩ :=
-    CFSG.LieType.SeitzGeneration.ExcWideThree.Parrott.D4Graph.A2Nonsplit.exists_pow_succ_eq hL
+    GH74.GLS.Stage2.Bender.Thm1.exists_pow_succ_eq_of_pow_eq_self hL
       hq1 hwq
   refine ⟨t, ?_⟩
   rw [CFSG.LieType.SeitzGeneration.ExcWideThree.Parrott.D4Graph.A2Nonsplit.units_frob hσ,
     ← pow_succ', ht]
-
-theorem sl_hom_ext {F : Type} [Field F] {G : Type*} [Group G] {ψ₁ ψ₂ : SL(3, F) →* G}
-    (h : ∀ (i j : Fin 3) (hij : i ≠ j) (c : F),
-      ψ₁ (Matrix.SpecialLinearGroup.transvection hij c) =
-        ψ₂ (Matrix.SpecialLinearGroup.transvection hij c)) : ψ₁ = ψ₂ := by
-  have hle : Subgroup.closure (Set.range (Matrix.TransvectionStruct.toSpecialLinearGroup :
-      Matrix.TransvectionStruct (Fin 3) F → SL(3, F))) ≤ ψ₁.eqLocus ψ₂ := by
-    rw [Subgroup.closure_le]
-    rintro _ ⟨⟨i, j, hij, c⟩, rfl⟩
-    show ψ₁ (Matrix.TransvectionStruct.toSpecialLinearGroup ⟨i, j, hij, c⟩) =
-      ψ₂ (Matrix.TransvectionStruct.toSpecialLinearGroup ⟨i, j, hij, c⟩)
-    rw [Matrix.TransvectionStruct.toSpecialLinearGroup_mk]
-    exact h i j hij c
-  rw [Matrix.SpecialLinearGroup.closure_range_toSpecialLinearGroup_eq_top_of_field] at hle
-  exact MonoidHom.ext fun x => hle (Subgroup.mem_top x)
 
 theorem gl_hom_ext {F : Type} [Field F] {G : Type*} [Group G] {ψ₁ ψ₂ : GL (Fin 3) F →* G}
     (h : ∀ (i j : Fin 3) (hij : i ≠ j) (c : F),

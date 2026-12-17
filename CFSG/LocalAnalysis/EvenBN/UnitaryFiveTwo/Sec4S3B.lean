@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.EvenBN.UnitaryFiveTwo.Sec4S3A
 public import CFSG.LocalAnalysis.EvenBN.UnitaryFiveTwo.ModelCheckSThree
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
 
 public section
 
@@ -111,12 +112,6 @@ theorem exists_mem_V₂_not_mem_AW (h : d.Hyp) : ∃ v ∈ d.V₂, v ∉ d.AW :=
   rw [hvg] at hθ
   have : g ∈ d.A₁ ⊓ d.W := Subgroup.mem_inf.2 ⟨Z₂_le_A₁ hg, hθ⟩
   rwa [h.A₁_inf_W] at this
-
-theorem mem_normalizer_of_forall_comm {N : Subgroup G} {x : G} (hc : ∀ n ∈ N, n * x = x * n) :
-    x ∈ normalizer (N : Set G) :=
-  mem_normalizer_fintype fun n hn => by
-    rw [← hc n hn, mul_inv_cancel_right]
-    exact hn
 
 theorem D₂_comm_Y' {x y : G} (hx : x ∈ d.D₂) (hy : y ∈ d.Y) : x * y = y * x :=
   ((mem_D₂_iff.1 hx).2 y hy).symm

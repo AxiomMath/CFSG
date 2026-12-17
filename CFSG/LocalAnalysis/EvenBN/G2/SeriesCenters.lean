@@ -3,6 +3,10 @@ module
 public import CFSG.LocalAnalysis.EvenBN.G2.SeriesN2
 import CFSG.SignalizerFunctorTheorem.McBride.Prelim.ThreeSubgroups
 import CFSG.LocalAnalysis.EvenBN.GMSK.SL2Facts
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.LocalAnalysis.EvenBN.G2.LocalQ55
 
 public section
 
@@ -69,8 +73,8 @@ theorem commutator_commutator_mem {Y X Z W : Subgroup G} (hX : X ≤ normalizer 
   have hXZ : ⁅X.subgroupOf H, Z.subgroupOf H⁆ ≤ W.subgroupOf H := by
     refine commutator_le.2 fun x hx z hz => ?_
     exact mem_subgroupOf.2 (h1 x (mem_subgroupOf.1 hx) z (mem_subgroupOf.1 hz))
-  have key := CFSG.SignalizerFunctorTheorem.McBride.three_subgroups_lemma_normal
-    (X := X.subgroupOf H) (Y := Z.subgroupOf H) (Z := X.subgroupOf H) (N := Y.subgroupOf H)
+  have key := three_subgroups_mod_normal
+    (A := X.subgroupOf H) (B := Z.subgroupOf H) (C := X.subgroupOf H) (K := Y.subgroupOf H)
     (commutator_le.2 fun c hc x hx => mem_subgroupOf.2
       (h2 _ (mem_subgroupOf.1 (hXZ hc)) _ (mem_subgroupOf.1 hx)))
     (commutator_le.2 fun c hc x hx => by
@@ -145,7 +149,7 @@ theorem t_mem_normalizer_N₂ (hW : CFSG.Walter.WalterOrderForm) (h : Setup G L 
     (d : G2Data L K) (hK : Nat.card K = 2 ^ f) (hQ : h.QFacts d) :
     t ∈ normalizer (yamadaN₂ d t : Set G) :=
   mem_normalizer_fintype fun _ hx =>
-    conj_mem_N₂ hW h d hK hQ (t_mem_normalizer_M₆ hW h d hK hQ) hx
+    conj_mem_N₂ hW h d hK hQ (Setup.Q44.t_mem_normalizer_M₆ hW h d hK hQ) hx
 
 theorem N₂_le_centralizerMod_W₃ (hW : CFSG.Walter.WalterOrderForm) (h : Setup G L f t)
     (d : G2Data L K) (hK : Nat.card K = 2 ^ f) (hQ : h.QFacts d)
@@ -208,7 +212,7 @@ theorem centerMod_Y₂_le_F₅ (hW : CFSG.Walter.WalterOrderForm) (h : Setup G L
   have hPN := P_le_N₂ hW h d hK hQ hex
   have hNY := N₂_le_normalizer_Y₂ hW h d hK hQ
   have hNM := N₂_le_normalizer_M₆ hW h d hK hQ
-  have ht := t_mem_normalizer_M₆ hW h d hK hQ
+  have ht := Setup.Q44.t_mem_normalizer_M₆ hW h d hK hQ
   have hMY := normalizer_M₆_le_normalizer_Y₂ hW h d hK hQ
   have hgM : g ∈ yamadaM₆ d t := by
     have hMZ : yamadaM₆ d t ≤ yamadaN₂ d t ⊓ centralizerMod (yamadaY₂ d t) (yamadaM₆ d t) := by
@@ -251,7 +255,7 @@ theorem centerMod_Y₂_eq (hW : CFSG.Walter.WalterOrderForm) (h : Setup G L f t)
       (n := d.wb⁻¹) (inv_mem (wb_mem_normalizer_N₂ hW h d hK hQ)) (inv_mem hwY) hg
     simpa using this
   have h2 := centerMod_Y₂_le_F₅ hW h d hK hQ hex hs
-  have h3 : g ∈ (yamadaF₅ d t).map (MulAut.conj d.wb).toMonoidHom := mem_map_conj_iff.2 h2
+  have h3 : g ∈ (yamadaF₅ d t).map (MulAut.conj d.wb).toMonoidHom := mem_map_conj_iff'.2 h2
   rw [← Setup.Q44.F₅_inf_map_wb hW h d hK hQ]
   exact ⟨h1, h3⟩
 
@@ -313,17 +317,17 @@ theorem N₂_eq_commutator_sup (hW : CFSG.Walter.WalterOrderForm) (h : Setup G L
   have hNM := N₂_le_normalizer_M₆ hW h d hK hQ
   have hKN := K₂_le_normalizer hW h d hK hQ
   have htN := t_mem_normalizer_N₂ hW h d hK hQ
-  have ht := t_mem_normalizer_M₆ hW h d hK hQ
+  have ht := Setup.Q44.t_mem_normalizer_M₆ hW h d hK hQ
   rcases eq_M₆_or_eq_N₂ hW h d hK hQ hex (Z := ⁅yamadaN₂ d t, yamadaN₂ d t⁆ ⊔ yamadaM₆ d t)
     le_sup_right (sup_le (Subgroup.commutator_le_self _) hMN)
     (fun n hn z hz => (mem_normalizer_iff.1
-      (mem_normalizer_sup (le_normalizer_commutator _ hn) (hNM hn)) z).1 hz)
+      (BenderSuzuki.PFchapter2.chapter2_claim15_mem_normalizer_sup_of_normalizes (le_normalizer_commutator_self _ hn) (hNM hn)) z).1 hz)
     (fun z hz => (mem_normalizer_iff.1
-      (mem_normalizer_sup (mem_normalizer_commutator_self htN) ht) z).1 hz) with hZ | hZ
+      (BenderSuzuki.PFchapter2.chapter2_claim15_mem_normalizer_sup_of_normalizes (mem_normalizer_commutator_self htN) ht) z).1 hz) with hZ | hZ
   · exfalso
     have hcomm : ∀ a ∈ yamadaN₂ d t, ∀ b ∈ yamadaN₂ d t, ⁅a, b⁆ ∈ yamadaM₆ d t := fun a ha b hb =>
-      hZ ▸ mem_sup_left (commutator_mem_commutator ha hb)
-    obtain ⟨x, y, hxy⟩ := CFSG.LocalAnalysis.EvenBN.GMSK.sl2_exists_mul_ne (K := K)
+      hZ ▸ Subgroup.mem_sup_left (commutator_mem_commutator ha hb)
+    obtain ⟨x, y, hxy⟩ := exists_mul_ne_SL_two (k := K)
     obtain ⟨k₁, hk₁, hk₁a⟩ := (α.symm x).2
     obtain ⟨k₂, hk₂, hk₂a⟩ := (α.symm y).2
     have hk₁N : (k₁ : G) ∈ yamadaN₂ d t := yamadaK₂_le_yamadaN₂ d t (mem_subgroupOf.1 hk₁)
@@ -417,7 +421,7 @@ theorem inf_centralizerMod_eq (hW : CFSG.Walter.WalterOrderForm) (h : Setup G L 
   have hMN := yamadaM₆_le_yamadaN₂ d t
   have hNM := N₂_le_normalizer_M₆ hW h d hK hQ
   have hNW := N₂_le_normalizer_W₃ hW h d hK hQ hex
-  have ht := t_mem_normalizer_M₆ hW h d hK hQ
+  have ht := Setup.Q44.t_mem_normalizer_M₆ hW h d hK hQ
   have htW := Setup.Q44.t_mem_normalizer_W₃ hW h d hK (hQ.doubling)
   have hWN : yamadaW₃ d t ≤ yamadaN₂ d t := (h.yamadaW₃_le_yamadaM₆ hW d hK hQ).trans hMN
   have hMZ : yamadaM₆ d t ≤ yamadaN₂ d t ⊓ centralizerMod (yamadaW₃ d t) (yamadaM₆ d t) := by
@@ -550,7 +554,7 @@ theorem inf_centralizer_N₂_eq_bot (hW : CFSG.Walter.WalterOrderForm) (h : Setu
       simpa using this
   have hU' := mem_U₁_of_mem_inf_centralizer hW h d hK hQ hex hz'
   have : z ∈ yamadaU₁ d t ⊓ (yamadaU₁ d t).map (MulAut.conj d.wb).toMonoidHom :=
-    Subgroup.mem_inf.2 ⟨hU, mem_map_conj_iff.2 hU'⟩
+    Subgroup.mem_inf.2 ⟨hU, mem_map_conj_iff'.2 hU'⟩
   rw [h.yamadaU₁_inf_map_wb d hK hD] at this
   exact this
 

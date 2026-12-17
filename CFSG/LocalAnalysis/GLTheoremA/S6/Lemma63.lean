@@ -29,7 +29,7 @@ theorem mem_glaBeta {q : ℕ} (hq : q.Prime) (hq2 : q ≠ 2) {m : ℕ} (hlt : m 
     have h0 : GLATwoLocalRank q G = 0 := by
       unfold GLATwoLocalRank twoLocalPrimeRank
       rw [h]
-      exact csSup_empty
+      exact sSup_empty
     omega
   obtain ⟨H, -, hH⟩ := Nat.sSup_mem hne hbdd
   have hpos : 0 < CFSG.Open.pRank q H := by

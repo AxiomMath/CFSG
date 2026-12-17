@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.EvenBN.UnitaryFiveTwo.Sec4S7L
 public import CFSG.LocalAnalysis.EvenBN.UnitaryFiveTwo.Sec4S7M
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Lattice_2
 
 public section
 
@@ -61,7 +63,7 @@ theorem Data.Hyp.exists_delta_eq_e₁e₂ :
     ∃ ε : ↥(Data.Nn h hKU hf), Data.delta h hKU hf ε = d.e₁ * d.e₂ := by
   have : d.e₁ * d.e₂ ∈ (Data.delta h hKU hf).range := by
     rw [h.range_delta_eq_A₂_sup_K₂ hKU hf]
-    exact mem_sup_right Data.e₁e₂_mem_K₂
+    exact Subgroup.mem_sup_right Data.e₁e₂_mem_K₂
   exact this
 
 include h hKU in
@@ -124,7 +126,7 @@ theorem Data.Hyp.e₁e₂_comm_W {w : G} (hw : w ∈ d.W) :
   have htg : d.t * (d.e₁ * d.e₂) * d.t = d.e₁ * d.e₂ := by
     rw [← hgt, mul_assoc, h.t_mul_t, mul_one]
   rw [h.W_eq_ZQ_sup hKU hf] at hw
-  obtain ⟨a, ha, b, hb, rfl⟩ := KProd.exists_mul_of_mem_sup_of_comm (fun a ha b hb =>
+  obtain ⟨a, ha, b, hb, rfl⟩ := HardMathSupport.Solomon.Coordinator.i224_mem_sup_of_comm (fun a ha b hb =>
     h.comm_Nn_tcNn hKU hf (h.ZQ_le_Nn hKU hf ha) (h.tc_mono (h.ZQ_le_Nn hKU hf) hb)) hw
   have hga := h.e₁e₂_comm_ZQ hKU hf ha
   have hgb' := h.e₁e₂_comm_ZQ hKU hf ((h.mem_tc).1 hb)
@@ -176,11 +178,11 @@ theorem Data.Hyp.B₁_eq_commutator_g :
       rw [hgk]
       exact (commutator_mul_of_conj_eq hcb).symm
     rw [e]
-    exact Subgroup.commutator_mem_commutator (mem_sup_left hb) (zpow_mem_zpowers _ _)
+    exact Subgroup.commutator_mem_commutator (Subgroup.mem_sup_left hb) (zpow_mem_zpowers _ _)
   ·
     rw [Subgroup.commutator_le]
     intro x hx y hy
-    obtain ⟨b, hb, w, hw, rfl⟩ := KProd.exists_mul_of_mem_sup_of_comm
+    obtain ⟨b, hb, w, hw, rfl⟩ := HardMathSupport.Solomon.Coordinator.i224_mem_sup_of_comm
       (fun a ha w hw => (h.W_comm_P hKU hw (h.B₁_le_Q hKU hf ha).1).symm) hx
     obtain ⟨k, rfl⟩ := mem_zpowers_iff.1 hy
     have hwg : w * (d.e₁ * d.e₂) ^ k = (d.e₁ * d.e₂) ^ k * w :=

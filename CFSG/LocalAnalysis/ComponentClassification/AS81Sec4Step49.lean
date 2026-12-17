@@ -4,6 +4,10 @@ public import CFSG.LocalAnalysis.ComponentClassification.AS81Sec4Cz2
 public import CFSG.LocalAnalysis.ComponentClassification.AS81GoldschmidtQO
 public import CFSG.LocalAnalysis.ComponentClassification.ClassicalModelStatedBridge
 public import CFSG.LocalAnalysis.RankTwoShapes.UnitaryFour.Bridge
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.FieldTheory.Finite.Basic
+import CFSG.Shared.LinearAlgebra.LinearGroups.ProjectiveSimple_2
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -79,7 +83,7 @@ theorem exists_not_mem_zpowers_of_irreducible {G : Type} [Group G] [Finite G] {V
     intro y hy
     have hyz : y * z = z * y := mem_centralizer_singleton_iff.mp (hYz hy)
     have hy' : y⁻¹ ∈ normalizer (W : Set G) := by
-      refine AS76b.mem_normalizer_of_map_conj_le ?_
+      refine mem_normalizer_of_map_le ?_
       rw [Subgroup.map_sup, MonoidHom.map_zpowers, MonoidHom.map_zpowers]
       refine sup_le (zpowers_le.mpr ?_) (zpowers_le.mpr ?_)
       · have e : (MulAut.conj y⁻¹).toMonoidHom v = (y⁻¹ * v * y * v⁻¹) * v := by
@@ -101,11 +105,11 @@ theorem exists_not_mem_zpowers_of_irreducible {G : Type} [Group G] [Finite G] {V
 theorem commutator_GL32 :
     ⁅(⊤ : Subgroup (GL (Fin 3) (ZMod 2))), (⊤ : Subgroup (GL (Fin 3) (ZMod 2)))⁆ =
       (⊤ : Subgroup (GL (Fin 3) (ZMod 2))) := by
-  have := isSimpleGroup_GL32
+  have := ProperTwoGeneratedCore.CosetNormalizerSinger.isSimpleGroup_GL_three_zmod_two
   rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal
     (⁅(⊤ : Subgroup (GL (Fin 3) (ZMod 2))), (⊤ : Subgroup (GL (Fin 3) (ZMod 2)))⁆) with h | h
   · exfalso
-    rw [commutator_eq_bot_iff_le_centralizer, coe_top, centralizer_univ, center_GL32] at h
+    rw [commutator_eq_bot_iff_le_centralizer, coe_top, centralizer_univ, center_GL_three_zmod_two_eq_bot] at h
     exact bot_ne_top (le_bot_iff.mp h).symm
   · exact h
 
@@ -184,7 +188,7 @@ theorem derived_acts_nontrivially (h47 : Step47) (hQ : Sec4Q G A R g E F S₁ Q 
   have hOK : AS76b.oddCoreIn (normalizer (Q : Set G)) ≤ K := by
     intro o ho
     have hoC := oddCoreIn_le_centralizer_of_isPGroup (IsPGroup.of_card hQ.card) ho
-    refine ⟨AS76b.oddCoreIn_le _ ho,
+    refine ⟨Asc76X.oddCoreIn_le _ ho,
       centralizer_le_normalizer _ (Subgroup.centralizer_le (SetLike.coe_subset_coe.mpr hBQ.le) hoC),
       fun x hx => ?_⟩
     have hxo := mem_centralizer_iff.mp hoC x hx

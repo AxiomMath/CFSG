@@ -87,7 +87,7 @@ include h hKU in
 theorem Data.Hyp.exists_delta_eq_v : ∃ w : ↥(Data.Nn h hKU hf), Data.delta h hKU hf w = d.v := by
   have : d.v ∈ (Data.delta h hKU hf).range := by
     rw [h.range_delta_eq_A₂_sup_K₂ hKU hf]
-    exact mem_sup_right Data.v_mem_K₂
+    exact Subgroup.mem_sup_right Data.v_mem_K₂
   exact this
 
 include h hKU in

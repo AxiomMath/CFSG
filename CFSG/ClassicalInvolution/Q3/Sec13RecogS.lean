@@ -4,6 +4,7 @@ public import CFSG.ClassicalInvolution.Q3.TL4D1Facts
 import CFSG.ClassicalInvolution.Q3.TL4D1MAN
 import CFSG.ClassicalInvolution.Q3.TL4D1MAGLF
 public import CFSG.ClassicalInvolution.Q3.AE.E64
+import CFSG.Mathlib.GroupTheory.Complement
 
 public section
 
@@ -27,21 +28,10 @@ private def wrPerm (n : ℕ) : Equiv.Perm (Fin n) →* Wr n where
   map_one' := rfl
   map_mul' s t := (ofPerm_mul s t).symm
 
-private theorem mkQ_ofVec_eq_one_iff (v : Fin n → ZMod 2) :
-    mkQ n (Wr.ofVec v) = 1 ↔ v = 0 ∨ v = fun _ => 1 := by
-  rw [QuotientGroup.mk'_apply, QuotientGroup.eq_one_iff, mem_piSub]
-  constructor
-  · rintro (h | h)
-    · exact Or.inl (congrArg Wr.vec h)
-    · exact Or.inr (congrArg Wr.vec h)
-  · rintro (h | h)
-    · exact Or.inl (Wr.ext h rfl)
-    · exact Or.inr (Wr.ext h rfl)
-
 private theorem mkQ_ofPerm_conj (s : Equiv.Perm (Fin n)) (v : Fin n → ZMod 2) :
     mkQ n (Wr.ofPerm s) * mkQ n (Wr.ofVec v) * (mkQ n (Wr.ofPerm s))⁻¹ =
       mkQ n (Wr.ofVec fun i => v (s.symm i)) := by
-  rw [← map_inv, ← map_mul, ← map_mul, TL4.conj_ofVec]
+  rw [← map_inv, ← map_mul, ← map_mul, PhilipHall.Frame.TwinThinPf10.conj_ofVec]
   rfl
 
 private theorem eq_one_of_mkQ_mul_eq_one {v : Fin n → ZMod 2} {s : Equiv.Perm (Fin n)}
@@ -61,7 +51,7 @@ private theorem exists_of_mem_aeBarOver {A : Subgroup (Equiv.Perm (Fin n))} {x :
     (hx : x ∈ aeBarOver A) : ∃ v : Fin n → ZMod 2, ∑ i, v i = 0 ∧
       ∃ s ∈ A, mkQ n (Wr.ofVec v) * mkQ n (Wr.ofPerm s) = x := by
   obtain ⟨a, ⟨⟨hw, -⟩, hA⟩, rfl⟩ := hx
-  exact ⟨a.vec, hw, a.perm, hA, by rw [← map_mul, ← TL4.eq_ofVec_mul_ofPerm]⟩
+  exact ⟨a.vec, hw, a.perm, hA, by rw [← map_mul, ← PhilipHall.Frame.TwinPerpV3.A6S.CertB.eq_ofVec_mul_ofPerm]⟩
 
 private theorem sum_ofAdd_comp_symm (s : Equiv.Perm (Fin n))
     (f : Multiplicative (Fin n → ZMod 2)) :
@@ -82,29 +72,6 @@ private def evenSub (n : ℕ) : Subgroup (Multiplicative (Fin n → ZMod 2)) whe
     rw [Finset.sum_neg_distrib, hf, neg_zero]
 
 end Wreath
-
-theorem exists_hom_of_isComplement' {X M : Type*} [Group X] [Group M] {Q H : Subgroup X}
-    [Q.Normal] (hQH : Q.IsComplement' H) (ψ : Q →* M) (τ : H →* M)
-    (hc : ∀ (x : H) (q : Q) (hq : (x : X) * q * (x : X)⁻¹ ∈ Q),
-      τ x * ψ q * (τ x)⁻¹ = ψ ⟨(x : X) * q * (x : X)⁻¹, hq⟩) :
-    ∃ φ : X →* M, (∀ q : Q, φ q = ψ q) ∧ ∀ x : H, φ x = τ x := by
-  let e := SemidirectProduct.mulEquivSubgroup hQH
-  refine ⟨(SemidirectProduct.lift ψ τ ?_).comp e.symm.toMonoidHom, ?_, ?_⟩
-  · intro x
-    ext q
-    simp only [MonoidHom.comp_apply, MulEquiv.coe_toMonoidHom, MulAut.conj_apply]
-    rw [hc x q ((inferInstance : Q.Normal).conj_mem (q : X) q.2 (x : X))]
-    congr 1
-  · intro q
-    have h1 : e.symm (q : X) = SemidirectProduct.inl q := by
-      rw [MulEquiv.symm_apply_eq]
-      simp [e, SemidirectProduct.mulEquivSubgroup_apply]
-    simp [h1]
-  · intro x
-    have h1 : e.symm (x : X) = SemidirectProduct.inr x := by
-      rw [MulEquiv.symm_apply_eq]
-      simp [e, SemidirectProduct.mulEquivSubgroup_apply]
-    simp [h1]
 
 end RecogS
 
@@ -214,7 +181,7 @@ theorem exists_hom_apply : ∃ φ : G →* AE.AEQ n,
   have := hS.normal
   obtain ⟨ψ, hψ⟩ := hS.exists_vecHom
   let τ : H →* AE.AEQ n := (AE.mkQ n).comp ((RecogS.wrPerm n).comp σ)
-  obtain ⟨φ, hφV, hφH⟩ := RecogS.exists_hom_of_isComplement' hS.compl ψ τ (hS.compat hψ)
+  obtain ⟨φ, hφV, hφH⟩ := exists_hom_of_isComplement' hS.compl ψ τ (hS.compat hψ)
   refine ⟨φ, fun f hf => ?_, hφH⟩
   have hm : β f ∈ V := (hS.mem_iff _).mpr ⟨f, hf, rfl⟩
   exact (hφV ⟨β f, hm⟩).trans (hψ _ f hf rfl)

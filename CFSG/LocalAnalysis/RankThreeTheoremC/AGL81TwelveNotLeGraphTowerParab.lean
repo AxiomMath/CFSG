@@ -16,16 +16,6 @@ section Helpers
 
 variable {A : Type} [Group A] [Finite A] {Y P : Subgroup A}
 
-omit [Finite A] in
-theorem normal_subgroupOf_pCoreOf (H : Subgroup A) : ((pCoreOf 2 H).subgroupOf H).Normal := by
-  rw [CFSG.openPCoreOf_subgroupOf]
-  exact CFSG.pCore_normal
-
-theorem pCoreOf_le_of_isSylowTwoOf {T H : Subgroup A} (h : IsSylowTwoOf T H) :
-    pCoreOf 2 H ≤ T :=
-  CFSG.Quasithin.A4.le_of_normal_of_isSylowTwoOf h (CFSG.LieType.BorelTits.pCoreOf_le 2 H)
-    (normal_subgroupOf_pCoreOf H) (CFSG.LieType.BorelTits.pCoreOf_isPGroup 2 H)
-
 theorem not_three_dvd_of_perfect_le_preHatOf {U : Subgroup (↥P ⧸ CFSG.pCore 2 ↥P)}
     [Group.IsSolvable ↥U] {K : Subgroup A} (hK : K ≤ preHatOf P U) (hperf : ⁅K, K⁆ = K) :
     ¬ 3 ∣ Nat.card K := by

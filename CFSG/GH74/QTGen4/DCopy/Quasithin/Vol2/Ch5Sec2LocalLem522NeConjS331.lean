@@ -2,6 +2,7 @@ module
 
 public import CFSG.GH74.QTGen4.DCopy.Quasithin.Vol2.Ch5Sec2LocalL2Lie
 public import CFSG.Quasithin.Vol2.Ch5Sec2LocalLem522NeConj
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
 
 public section
 namespace CFSG.Quasithin.H13
@@ -33,7 +34,7 @@ theorem conjClosure_map_conj_eq_F4 (hyp : Hyp5_2_2p G T M L V H B D L₂ Dp n p)
     have hL₂c : L₂ ∈ cComp (oTwoUpper H) := cComp_mem_of_le hK₁ hL₂K.le (oTwoUpper_le H)
     have hx : L₂.map (MulAut.conj x).toMonoidHom ∈ cComp (oTwoUpper H) := by
       have := quasithinIsCComponent_map (MulAut.conj x) hL₂c
-      rwa [map_conj_eq_of_mem_normalizer_ch6 hxK] at this
+      rwa [map_conj_eq_self hxK] at this
     rcases tc.cK _ hx with h1 | h1
     · rw [h1, hKeq]
     · obtain ⟨t, ht, ht₂⟩ := tc.conj

@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Quasithin.EmptyFaithful.GoldschmidtS143W2Ctx
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -49,12 +50,6 @@ omit [Finite G] in
 theorem mem_Gw_iff {y : G} : y ∈ Gw d x ↔ y * wOfX d x = wOfX d x * y :=
   Subgroup.mem_centralizer_singleton_iff
 
-theorem Ctx.x_mem_Gw (h : Ctx T M g A t d x) : x ∈ Gw d x := by
-  rw [mem_Gw_iff]
-  have := h.x_comm_w
-  calc x * wOfX d x = (x * wOfX d x * x⁻¹) * x := by group
-    _ = wOfX d x * x := by rw [this]
-
 theorem Ctx.z_mem_Gw (h : Ctx T M g A t d x) : d * d ∈ Gw d x := by
   rw [mem_Gw_iff]; exact h.z_comm_w
 
@@ -70,15 +65,15 @@ theorem Ctx.isPGroup_zpowers_w (h : Ctx T M g A t d x) :
 theorem lemma115Hyp_Gw (h : Ctx T M g A t d x) :
     Lemma115Hyp (Gw d x) (Tw T d x) (mcOf T) (d * d) := by
   have hz := h.z_mem
-  have hzT : d * d ∈ T := (quasithinOmegaOneCenter_le_center T hz).1
+  have hzT : d * d ∈ T := (SzF53B2.B2Base.zb_le_S T hz).1
   have hzcT : d * d ∈ Subgroup.centralizer (T : Set G) :=
-    (quasithinOmegaOneCenter_le_center T hz).2
+    (SzF53B2.B2Base.zb_le_S T hz).2
   have hQ := h.c.hyp.qtke
   exact lemma116 hQ.2.1 h.isPGroup_zpowers_w (by rw [Ne, Subgroup.zpowers_eq_bot]; exact h.w_ne)
     (sup_le (Subgroup.zpowers_le.mpr (Subgroup.mem_centralizer_iff.mpr fun h' hh' => by
         rw [Set.mem_singleton_iff] at hh'; subst hh'; rfl))
       (Subgroup.centralizer_le (Set.singleton_subset_iff.mpr (Subgroup.mem_zpowers _))))
-    (centralizer_singleton_le_normalizer_zpowers _) h.hSyl
+    (ggCentralizer_le_normalizer_zpowers _) h.hSyl
     (isSylowTwoOf_of_quasithinIsSylowTwo h.c.hyp.sylow le_top) inf_le_left hzT hzcT h.z_ne
     (sq_eq_one_of_mem_omegaOneCenter T hz) h.c.hyp.mc_max
     (fun u hu => Subgroup.mem_centralizer_iff.mpr fun v hv => by

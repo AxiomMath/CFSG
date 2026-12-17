@@ -12,16 +12,6 @@ open scoped commutatorElement
 
 variable {G : Type} [Group G] [Finite G]
 
-omit [Finite G] in
-theorem mem_conjugate_iff' {H : Subgroup G} {g x : G} :
-    x ∈ CFSG.conjugate H g ↔ g * x * g⁻¹ ∈ H := by
-  simp only [CFSG.conjugate, Subgroup.mem_map, MulEquiv.coe_toMonoidHom, MulAut.conj_apply]
-  constructor
-  · rintro ⟨y, hy, rfl⟩
-    simpa [mul_assoc] using hy
-  · intro h
-    exact ⟨g * x * g⁻¹, h, by group⟩
-
 theorem normalizer_qtnqU_eq {T L M : Subgroup G} (h : QTNQ T L M) :
     normalizer (qtnqU L M : Set G) = M := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
@@ -79,7 +69,7 @@ theorem le_of_isE_one_conjugate {T L M : Subgroup G}
     set Ak : Subgroup G := CFSG.conjugate U (g * k⁻¹) with hAk
     have hAkA : ∀ x : G, x ∈ Ak ↔ k⁻¹ * x * k ∈ A := by
       intro x
-      rw [mem_conjugate_iff', hAdef, mem_conjugate_iff']
+      rw [ASVolI.ChIJK.burnsideI2BN_mem_conjugate, hAdef, ASVolI.ChIJK.burnsideI2BN_mem_conjugate]
       constructor <;> intro hx <;> simpa [mul_assoc] using hx
     have hQk : ∀ x : G, x ∈ Q₂ ↔ k⁻¹ * x * k ∈ Q₂ := by
       intro x
@@ -109,8 +99,8 @@ theorem le_of_isE_one_conjugate {T L M : Subgroup G}
     refine (Subgroup.closure_le _).mpr ?_
     rintro _ ⟨k, hk, a, ha, rfl⟩
     have hmem : k * a * k⁻¹ ∈ CFSG.conjugate U (g * k⁻¹) := by
-      rw [mem_conjugate_iff']
-      have h1 : g * a * g⁻¹ ∈ U := mem_conjugate_iff'.mp ha
+      rw [ASVolI.ChIJK.burnsideI2BN_mem_conjugate]
+      have h1 : g * a * g⁻¹ ∈ U := ASVolI.ChIJK.burnsideI2BN_mem_conjugate.mp ha
       simpa [mul_assoc] using h1
     have h2 := commutator_eq_bot_iff_le_centralizer.mp (hconj k hk)
     rw [SetLike.mem_coe, mem_centralizer_iff]
@@ -138,7 +128,7 @@ theorem le_of_inEFor_one {T L M : Subgroup G} (h : QTNQ T L M)
     · obtain ⟨⟨g, rfl⟩, hle⟩ := hA
       refine ⟨⟨g * x⁻¹, ?_⟩, ?_⟩
       · ext y
-        rw [mem_conjugate_iff', A1b.mem_conjSub_iff, mem_conjugate_iff']
+        rw [ASVolI.ChIJK.burnsideI2BN_mem_conjugate, A1b.mem_conjSub_iff, ASVolI.ChIJK.burnsideI2BN_mem_conjugate]
         simp only [mul_inv_rev, inv_inv, mul_assoc]
       · intro y hy
         rw [A1b.mem_conjSub_iff] at hy

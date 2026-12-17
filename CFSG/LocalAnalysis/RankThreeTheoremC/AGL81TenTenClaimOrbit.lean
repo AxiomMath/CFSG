@@ -6,6 +6,7 @@ import CFSG.LocalAnalysis.RankThreeTheoremC.AGL81CZeroOrbitRank
 import CFSG.LocalAnalysis.AGLEmbedding.SUPairModel
 import CFSG.LocalAnalysis.RankThreeTheoremC.AGL81ElevenSevenFourL34NoRem
 import CFSG.Quasithin.Background.C41PfE
+import CFSG.LocalAnalysis.AGLEmbedding.OneSmallGEVNormalThreeDiag
 
 public section
 
@@ -19,10 +20,6 @@ open CFSG.ComponentClassification.AS76b (oUpperTwo)
 namespace TenTenClaimOrbit
 
 variable {G : Type} [Group G] [Finite G]
-
-omit [Finite G] in
-theorem oUpperTwo_mono {A B : Subgroup G} (h : A ≤ B) : oUpperTwo A ≤ oUpperTwo B :=
-  closure_mono fun _ hx => ⟨h hx.1, hx.2⟩
 
 omit [Finite G] in
 theorem subgroupOf_map_restrictAut {X J : Subgroup G} {q : G}
@@ -118,7 +115,7 @@ theorem rank_of_cZero_orbit {X I₀ : Subgroup G} (hI₀ : I₀ ∈ cZero X)
     obtain ⟨E, -, hE, hcard⟩ :=
       CFSG.SectionRank.exists_pRank (p := 3) (by norm_num) (⊤ : Subgroup (↥X ⧸ N))
     obtain ⟨E', hE'X, hE', hcard'⟩ :=
-      TenTenClaim.exists_elemAbelian_lift le_rfl hE ((TenTenClaim.barM_self X).symm ▸ le_top)
+      TenTenClaim.exists_elemAbelian_lift le_rfl hE ((AGLEmbeddingD2.McLaughlin.barM_self_eq_top X).symm ▸ le_top)
     exact CFSG.SectionRank.le_pRank (p := 3) (by norm_num) hE'X hE' (hcard'.trans hcard)
   have hI₀X : I₀ ≤ X := hI₀.le
   set S := oUpperTwo I₀ with hSdef
@@ -144,7 +141,7 @@ theorem rank_of_cZero_orbit {X I₀ : Subgroup G} (hI₀ : I₀ ∈ cZero X)
       rw [map_mul, map_inv, hyx, inv_mul_cancel]
     have e : x = (y : G) * ((y⁻¹ * ⟨x, hxX⟩ : ↥X) : G) := by simp
     rw [e]
-    exact mul_mem (mem_sup_left (mem_subgroupOf.mp hy)) (mem_sup_right ⟨_, hv, rfl⟩)
+    exact mul_mem (Subgroup.mem_sup_left (mem_subgroupOf.mp hy)) (Subgroup.mem_sup_right ⟨_, hv, rfl⟩)
   have hmoveT : (oUpperTwo T).map σ.toMonoidHom ≠ oUpperTwo T := by
     rw [hO2T, hσS]
     intro hJS
@@ -169,7 +166,7 @@ theorem rank_of_cZero_orbit {X I₀ : Subgroup G} (hI₀ : I₀ ∈ cZero X)
         calc S.map (MulAut.conj q).toMonoidHom
             = oUpperTwo (S.map (MulAut.conj q).toMonoidHom) := by
               rw [← SUPair.map_oUpperTwo, hSdef, NoRem.oUpperTwo_idem]
-          _ ≤ oUpperTwo I₀ := oUpperTwo_mono hle'
+          _ ≤ oUpperTwo I₀ := NoRem.oUpperTwo_mono hle'
     · rw [Subgroup.card_map_of_injective (MulAut.conj q).injective]
   have hshape : IsSymThreeOrSUThreeTwo ↥T ∨ (IsComponentOf T ⊤ ∧ 3 ∣ Nat.card T) := by
     rcases (IsCZeroMember.shape hI₀) with ha | ⟨hO2, hb⟩
@@ -198,7 +195,7 @@ theorem rank_of_cZero_orbit {X I₀ : Subgroup G} (hI₀ : I₀ ∈ cZero X)
             (CFSG.LieType.BorelTits.pCoreOf_isPGroup 2 I₀) hgI
       obtain ⟨e⟩ := nonempty_quotEquiv_barM hI₀X hker
       have hq := ha.component.2.2
-      rw [TenTenClaim.barM_self] at hq
+      rw [AGLEmbeddingD2.McLaughlin.barM_self_eq_top] at hq
       have hQ : CFSG.Open.IsQuasisimple (↥I₀ ⧸ CFSG.pCore 2 ↥I₀) :=
         Open.IsQuasisimple.of_mulEquiv Subgroup.topEquiv.symm hq
       refine ⟨⟨le_top, hT, Open.IsQuasisimple.of_mulEquiv e.symm hQ⟩, ?_⟩

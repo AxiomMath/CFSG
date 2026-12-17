@@ -3,6 +3,7 @@ module
 public import CFSG.CGT.PushingUpLit.A78.Hyg
 public import CFSG.CGT.PushingUpLit.A78.JStructure
 public import CFSG.CGT.PushingUpLit.A78Sp4.Data
+import CFSG.Mathlib.Algebra.Ring.Parity
 
 public section
 
@@ -41,26 +42,6 @@ theorem conj_eq_of_mul_comm {v l u : Γ} (h : v * (l * u * l⁻¹) = (l * u * l�
   calc v * l * u * (v * l)⁻¹ = v * (l * u * l⁻¹) * v⁻¹ := by group
     _ = (l * u * l⁻¹) * v * v⁻¹ := by rw [h]
     _ = l * u * l⁻¹ := by group
-
-theorem relIndex_sup_of_le_normalizer {A B : Subgroup Γ}
-    (hB : B ≤ Subgroup.normalizer (A : Set Γ)) : A.relIndex (B ⊔ A) = A.relIndex B := by
-  have hN : (A.subgroupOf (B ⊔ A)).Normal :=
-    (Subgroup.normal_subgroupOf_iff_le_normalizer le_sup_right).2
-      (sup_le hB Subgroup.le_normalizer)
-  have h1 := Subgroup.relIndex_sup_right (B.subgroupOf (B ⊔ A)) (A.subgroupOf (B ⊔ A))
-  rw [← Subgroup.subgroupOf_sup le_sup_left le_sup_right,
-    Subgroup.relIndex_subgroupOf (le_refl (B ⊔ A)), Subgroup.relIndex_subgroupOf le_sup_left] at h1
-  exact h1
-
-theorem eq_of_pow_mul_odd {a b m n : ℕ} (hm : Odd m) (hn : Odd n) (h : 2 ^ a * m = 2 ^ b * n) :
-    a = b := by
-  have h1 : 2 ^ a ∣ 2 ^ b := by
-    have : 2 ^ a ∣ 2 ^ b * n := h ▸ dvd_mul_right _ _
-    exact (Nat.Coprime.pow_left a (Nat.coprime_two_left.2 hn)).dvd_of_dvd_mul_right this
-  have h2 : 2 ^ b ∣ 2 ^ a := by
-    have : 2 ^ b ∣ 2 ^ a * m := h.symm ▸ dvd_mul_right _ _
-    exact (Nat.Coprime.pow_left b (Nat.coprime_two_left.2 hm)).dvd_of_dvd_mul_right this
-  exact Nat.pow_right_injective le_rfl (Nat.dvd_antisymm h1 h2)
 
 theorem exists_hom_extension {S : Type} [Group S] [Finite S]
     (hL : ∀ l ∈ L, ∀ v ∈ V, l * v * l⁻¹ ∈ V) (hV : ∀ x ∈ V, ∀ y ∈ V, x * y = y * x)
@@ -140,7 +121,7 @@ theorem card_commutator_ge_of_natSL (hn : n ≠ 0)
   obtain ⟨w, hw⟩ : ∃ w : Fin 2 → GaloisField 2 n,
       (φ ⟨l, hl⟩ : Matrix (Fin 2) (Fin 2) (GaloisField 2 n)).mulVec w ≠ w := by
     by_contra hcon
-    exact hne (T2K.NatData.eq_one_of_forall_mulVec fun w => not_not.1 fun hw => hcon ⟨w, hw⟩)
+    exact hne (QuasithinUnique.Lin2.sl2_eq_one_of_fix fun w => not_not.1 fun hw => hcon ⟨w, hw⟩)
   have hy : w - (φ ⟨l, hl⟩ : Matrix (Fin 2) (Fin 2) (GaloisField 2 n)).mulVec w ≠ 0 :=
     sub_ne_zero.2 (Ne.symm hw)
   choose s hs using fun c : GaloisField 2 n => hψs (Multiplicative.ofAdd (c • w))
@@ -307,14 +288,14 @@ theorem _root_.CFSG.CGT.PushingUpLit.A78.A78Cfg.relIndex_J_V₂ (h : A78Cfg G L�
 
 theorem _root_.CFSG.CGT.PushingUpLit.A78.A78Cfg.index_V₁ (h : A78Cfg G L₁ L₂ T e) :
     (oTwoIn (L₁ ⊔ T) ⊓ oTwoIn (L₂ ⊔ T)).relIndex (oTwoIn (L₁ ⊔ T)) = 2 ^ e := by
-  have h1 := relIndex_sup_of_le_normalizer (A := oTwoIn (L₂ ⊔ T)) (B := oTwoIn (L₁ ⊔ T))
+  have h1 := Quasithin.H13.L32A.C.relIndex_sup_eq (A := oTwoIn (L₂ ⊔ T)) (B := oTwoIn (L₁ ⊔ T))
     fun x hx => h.hyg.sup₂ (Subgroup.mem_sup_right (h.hyg.V₁_le hx))
   rw [Subgroup.inf_relIndex_left, ← h1]
   exact h.relIndex_J_V₂
 
 theorem _root_.CFSG.CGT.PushingUpLit.A78.A78Cfg.index_V₂ (h : A78Cfg G L₁ L₂ T e) :
     (oTwoIn (L₁ ⊔ T) ⊓ oTwoIn (L₂ ⊔ T)).relIndex (oTwoIn (L₂ ⊔ T)) = 2 ^ e := by
-  have h1 := relIndex_sup_of_le_normalizer (A := oTwoIn (L₁ ⊔ T)) (B := oTwoIn (L₂ ⊔ T))
+  have h1 := Quasithin.H13.L32A.C.relIndex_sup_eq (A := oTwoIn (L₁ ⊔ T)) (B := oTwoIn (L₂ ⊔ T))
     fun x hx => h.hyg.sup₁ (Subgroup.mem_sup_right (h.hyg.V₂_le hx))
   rw [Subgroup.inf_relIndex_right, ← h1, sup_comm (oTwoIn (L₂ ⊔ T)) (oTwoIn (L₁ ⊔ T))]
   exact h.relIndex_J_V₁

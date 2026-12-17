@@ -3,6 +3,9 @@ module
 public import CFSG.GH74.QTGen4.DCopy.Quasithin.Vol2.Ch3Sec3Lem3316J
 public import CFSG.GH74.QTGen4.DCopy.Quasithin.Vol2.Ch3Sec3Lem3316P
 public import CFSG.Quasithin.Vol2.Ch3Sec3Lem3316R
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 namespace CFSG.Quasithin.H13
@@ -37,7 +40,7 @@ theorem sp4_levi_data_F4 {T M L D : Subgroup G} (h : Hyp331 G T M L D) (h14 : St
   have hFn : Nat.card F = 4 := by rw [Nat.card_eq_fintype_card, hF]
   have hF4 : ∃ s : Finset F, s.card = 4 := ⟨Finset.univ, by rw [Finset.card_univ, hF]⟩
   have hF4' : 4 ≤ Nat.card F := hFn.ge
-  have : CharP F 2 := SzN15.charP_two_of_card (m := 2) (by rw [hFn]; norm_num)
+  have : CharP F 2 := HardMathSupport.Solomon.Coordinator.YS08.LieQ.charP_two_of_card_two_pow' (f := 2) (by rw [hFn]; norm_num)
   have hTY : T ≤ Subgroup.normalizer (Y : Set G) := fun t ht =>
     mem_normalizer_perfectCore (hTP ht)
   have hYL : Y ≤ L := liftCore_le α (Q2 F j)
@@ -304,7 +307,7 @@ theorem sp4_endgame_F4 {T M L D : Subgroup G}
   have hTL : T ≤ Subgroup.normalizer (L : Set G) := h.TM.trans hMN
   have hFn : Nat.card F = 4 := by rw [Nat.card_eq_fintype_card, hF]
   have hF4 : ∃ s : Finset F, s.card = 4 := ⟨Finset.univ, by rw [Finset.card_univ, hF]⟩
-  have : CharP F 2 := SzN15.charP_two_of_card (m := 2) (by rw [hFn]; norm_num)
+  have : CharP F 2 := HardMathSupport.Solomon.Coordinator.YS08.LieQ.charP_two_of_card_two_pow' (f := 2) (by rw [hFn]; norm_num)
   have hTY : T ≤ Subgroup.normalizer (Y : Set G) := fun t ht =>
     mem_normalizer_perfectCore (hTP ht)
   obtain ⟨hTin, x₀, hx₀3, ⟨lam, hlam1, hx₀⟩, hxT, hxy⟩ :=
@@ -340,7 +343,7 @@ theorem sp4_endgame_F4 {T M L D : Subgroup G}
   have hcardQ : Nat.card ↥Q ≤ 2 ^ 17 := by
     have h1 : Nat.card ↥Q ≤ Nat.card ↥(((Sp4Aut.radSp F j).comap α).map L.subtype) :=
       Subgroup.card_le_of_le hQR
-    rw [Subgroup.card_map_of_injective L.subtype_injective, card_comap_of_surjective hα,
+    rw [Subgroup.card_map_of_injective L.subtype_injective, natCard_comap_of_surjective hα,
       hker] at h1
     have h2 : Nat.card ↥(CFSG.pCore 2 ↥L) = Nat.card ↥(pCoreOf 2 L) := by
       rw [pCoreOf, Subgroup.card_map_of_injective L.subtype_injective]

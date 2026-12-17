@@ -5,6 +5,7 @@ public import CFSG.LieType.SeitzGeneration.ExcParabolicE67
 public import CFSG.LieType.SeitzGeneration.ExcF4Two
 public import CFSG.LieType.SeitzGeneration.ExcTorusCat
 public import CFSG.LieType.SeitzGeneration.ExcTorusRankF4
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -65,13 +66,13 @@ theorem seitzExcAnisotropicE6_geFive_of_class6 (h6 : SeitzExcAnisotropicE6Class 
       LieTypeIndex.characteristic_E6 conj_injective_cat_E6
       (fun q hv p hp hpq h => rankLE1_cat_E6 q hv hp hpq h)
       (fun q hv p hp hp3 hpq h => not_rankLE2_cat_E6 q hv hp hp3 hpq h)
-      (fun _ h => degCount_E6_eq_two h)
+      (fun _ h => LocalAnalysis.RankThreeTheoremC.WeakClosureHeis.degCount_E6_eq_two h)
       (fun e he => by
         rcases he with rfl | rfl
         · exact SeitzExcAnisotropicForAt.mono_on
             (fun d p hp _ _ hQ => by
               obtain ⟨-, q, hdq, -, hord⟩ := hQ
-              exact ⟨q, hdq, dvd_sq_add_one_of_orderOf_eq_four hp hord⟩)
+              exact ⟨q, hdq, dvd_sq_add_one_of_orderOf hp hord⟩)
             seitzExcAnisotropicForAt_E6_phi4
         · exact h6))
 
@@ -85,13 +86,13 @@ theorem seitzExcAnisotropicE7_geFive : SeitzExcAnisotropicForAt IsE7Index PrimeR
       LieTypeIndex.characteristic_E7 conj_injective_cat_E7
       (fun q hv p hp hpq h => rankLE1_cat_E7 q hv hp hpq h)
       (fun q hv p hp hp3 hpq h => not_rankLE2_cat_E7 q hv hp hp3 hpq h)
-      (fun _ h => degCount_E7_eq_two h)
+      (fun _ h => LocalAnalysis.RankThreeTheoremC.WeakClosureHeis.degCount_E7_eq_two h)
       (fun e he => by
         rcases he with rfl
         exact SeitzExcAnisotropicForAt.mono_on
           (fun d p hp _ _ hQ => by
             obtain ⟨-, q, hdq, -, hord⟩ := hQ
-            exact ⟨q, hdq, dvd_sq_add_one_of_orderOf_eq_four hp hord⟩)
+            exact ⟨q, hdq, dvd_sq_add_one_of_orderOf hp hord⟩)
           seitzExcAnisotropicForAt_E7_phi4))
 
 theorem seitzExcAnisotropicE8_geFive_of_classes (h5 : SeitzExcAnisotropicE8Class 5)
@@ -107,7 +108,7 @@ theorem seitzExcAnisotropicE8_geFive_of_classes (h5 : SeitzExcAnisotropicE8Class
       LieTypeIndex.characteristic_E8 conj_injective_cat_E8
       (fun q hv p hp hpq h => rankLE1_cat_E8 q hv hp hpq h)
       (fun q hv p hp hp3 hpq h => not_rankLE2_cat_E8 q hv hp hp3 hpq h)
-      (fun _ h => degCount_E8_eq_two h)
+      (fun _ h => LocalAnalysis.RankThreeTheoremC.WeakClosureHeis.degCount_E8_eq_two h)
       (fun e he => by
         rcases he with rfl | rfl | rfl | rfl
         exacts [h5, h8, h10, h12]))

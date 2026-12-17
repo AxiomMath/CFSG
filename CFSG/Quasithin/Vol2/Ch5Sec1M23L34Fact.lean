@@ -111,7 +111,7 @@ theorem eq_of_stab_three_le
     (hQP : Q ≠ MulAction.stabilizer ↥H0 x ⊓ MulAction.stabilizer ↥H0 y ⊓
       MulAction.stabilizer ↥H0 z) :
     Q = MulAction.stabilizer ↥H0 x ⊓ MulAction.stabilizer ↥H0 y := by
-  obtain ⟨q, hqQ, hqP⟩ := IsConcreteLE.exists_of_lt (lt_of_le_of_ne hPQ (Ne.symm hQP))
+  obtain ⟨q, hqQ, hqP⟩ := exists_mem_notMem_of_lt (lt_of_le_of_ne hPQ (Ne.symm hQP))
   obtain ⟨hqx, hqy⟩ := Subgroup.mem_inf.mp (hQA hqQ)
   have hqx' : q • x = x := hqx
   have hqy' : q • y = y := hqy

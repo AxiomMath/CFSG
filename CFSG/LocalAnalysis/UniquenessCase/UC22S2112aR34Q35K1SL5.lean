@@ -7,6 +7,8 @@ import CFSG.Adapters.StatedClassicalOrders
 import CFSG.CGT.Stroth77.L4Sylow.EmbedSU
 import CFSG.LinearAlgebra.LinearGroups.UnitaryOrder
 import CFSG.ClassicalGroups.UnitaryFlag.GroupData
+import CFSG.Mathlib.Data.Nat.Prime.Defs
+import CFSG.Shared.Open.StatedAPI_2
 
 public section
 
@@ -17,52 +19,12 @@ open CFSG.Blueprint (LieModel)
 open CFSG.CGT.Stroth77.L4Sylow CFSG.LocalAnalysis.Mason73 CFSG.GH74.GLS.Stage1.Thm3.Sec8
 open CFSG.ClassicalGroups.UnitaryFlag CFSG.LocalAnalysis.ComponentInitial Matrix Equiv
 
-private theorem uc22s2112r34q35_prime_not_dvd_480 {s : ℕ} (hs : s.Prime) (hs7 : 7 ≤ s) :
-    ¬ s ∣ 480 := by
-  intro hd
-  have hfac : 480 = 2 ^ 5 * 3 * 5 := by norm_num
-  rw [hfac] at hd
-  rcases (Nat.Prime.dvd_mul hs).mp hd with h | h5
-  · rcases (Nat.Prime.dvd_mul hs).mp h with h2 | h3
-    · have : s = 2 :=
-        (Nat.prime_dvd_prime_iff_eq hs Nat.prime_two).mp (hs.dvd_of_dvd_pow h2)
-      omega
-    · have : s = 3 := (Nat.prime_dvd_prime_iff_eq hs Nat.prime_three).mp h3
-      omega
-  · have : s = 5 :=
-      (Nat.prime_dvd_prime_iff_eq hs (by norm_num : Nat.Prime 5)).mp h5
-    omega
-
-private theorem uc22s2112r34q35_prime_not_dvd_5760 {s : ℕ} (hs : s.Prime) (hs7 : 7 ≤ s) :
-    ¬ s ∣ 5760 := by
-  intro hd
-  have hfac : 5760 = 2 ^ 7 * 3 ^ 2 * 5 := by norm_num
-  rw [hfac] at hd
-  rcases (Nat.Prime.dvd_mul hs).mp hd with h | h5
-  · rcases (Nat.Prime.dvd_mul hs).mp h with h2 | h3
-    · have : s = 2 :=
-        (Nat.prime_dvd_prime_iff_eq hs Nat.prime_two).mp (hs.dvd_of_dvd_pow h2)
-      omega
-    · have : s = 3 :=
-        (Nat.prime_dvd_prime_iff_eq hs Nat.prime_three).mp (hs.dvd_of_dvd_pow h3)
-      omega
-  · have : s = 5 :=
-      (Nat.prime_dvd_prime_iff_eq hs (by norm_num : Nat.Prime 5)).mp h5
-    omega
-
 private theorem uc22s2112r34q35_blk5_eq {K : Type} [Field K]
     (A : Matrix (Fin 4) (Fin 4) K) (c : K) :
     uc22s2112r34q35_blk5 A c =
       Matrix.reindexAlgEquiv K K finSumFinEquiv
         (Matrix.fromBlocks A 0 0 (Matrix.scalar (Fin 1) c)) := by
   rw [uc22s2112r34q35_blk5, ← Matrix.coe_reindexAlgEquiv K K finSumFinEquiv]
-
-private theorem uc22s2112r34q35_blk5_castAdd {K : Type} [Field K]
-    (A : Matrix (Fin 4) (Fin 4) K) (c : K) (i j : Fin 4) :
-    uc22s2112r34q35_blk5 A c (Fin.castAdd 1 i) (Fin.castAdd 1 j) = A i j := by
-  rw [uc22s2112r34q35_blk5, Matrix.reindex_apply, Matrix.submatrix_apply,
-    finSumFinEquiv_symm_apply_castAdd, finSumFinEquiv_symm_apply_castAdd,
-    Matrix.fromBlocks_apply₁₁]
 
 private theorem uc22s2112r34q35_blockDet_castAdd {K : Type} [Field K]
     (A : GL (Fin 4) K) (i j : Fin 4) :
@@ -72,24 +34,7 @@ private theorem uc22s2112r34q35_blockDet_castAdd {K : Type} [Field K]
   change uc22s2112r34q35_blk5 ((A : GL (Fin 4) K) : Matrix (Fin 4) (Fin 4) K)
     (((Matrix.GeneralLinearGroup.det A)⁻¹ : Kˣ) : K) (Fin.castAdd 1 i) (Fin.castAdd 1 j) =
     ((A : GL (Fin 4) K) : Matrix (Fin 4) (Fin 4) K) i j
-  rw [uc22s2112r34q35_blk5_castAdd]
-
-private theorem uc22s2112r34q35_blk5_det {K : Type} [Field K]
-    (A : Matrix (Fin 4) (Fin 4) K) (c : K) :
-    (uc22s2112r34q35_blk5 A c).det = A.det * c := by
-  rw [uc22s2112r34q35_blk5, Matrix.det_reindex_self, Matrix.det_fromBlocks_zero₂₁,
-    Matrix.scalar_apply, Matrix.det_diagonal]
-  simp
-
-private theorem uc22s2112r34q35_blk5_mul {K : Type} [Field K]
-    (A B : Matrix (Fin 4) (Fin 4) K) (c d : K) :
-    uc22s2112r34q35_blk5 A c * uc22s2112r34q35_blk5 B d =
-      uc22s2112r34q35_blk5 (A * B) (c * d) := by
-  rw [uc22s2112r34q35_blk5_eq, uc22s2112r34q35_blk5_eq, uc22s2112r34q35_blk5_eq,
-    ← map_mul]
-  congr 1
-  rw [Matrix.fromBlocks_multiply]
-  simp
+  rw [uc22s2112r34q35_blk5_castAdd_castAdd]
 
 private theorem uc22s2112r34q35_blk5_map {K : Type} [Field K] (σ : K → K)
     (h0 : σ 0 = 0) (_h1 : σ 1 = 1) (A : Matrix (Fin 4) (Fin 4) K) (c : K) :
@@ -111,18 +56,13 @@ private theorem uc22s2112r34q35_blk5_transpose {K : Type} [Field K]
   ext i j
   fin_cases i <;> fin_cases j <;> simp [Matrix.scalar_apply]
 
-private theorem uc22s2112r34q35_blk5_one {K : Type} [Field K] :
-    uc22s2112r34q35_blk5 (1 : Matrix (Fin 4) (Fin 4) K) (1 : K) = 1 := by
-  rw [uc22s2112r34q35_blk5_eq]
-  simp
-
 private theorem uc22s2112r34q35_det_blockDet {K : Type} [Field K]
     (A : GL (Fin 4) K) :
     ((uc22s2112r34q35_blockDet K A : GL (Fin 5) K) :
       Matrix (Fin 5) (Fin 5) K).det = 1 := by
   change (uc22s2112r34q35_blk5 ((A : GL (Fin 4) K) : Matrix (Fin 4) (Fin 4) K)
     (((Matrix.GeneralLinearGroup.det A)⁻¹ : Kˣ) : K)).det = 1
-  rw [uc22s2112r34q35_blk5_det]
+  rw [uc22s2112r34q35_det_blk5]
   simpa using Units.mul_inv (Matrix.GeneralLinearGroup.det A)
 
 private theorem uc22s2112r34q35_unitary_blockDet {K : Type} [Field K] (D : L4Data K 2)
@@ -188,7 +128,7 @@ private theorem uc22s2112r34q35_factorization_statedSL_five {K : Type} [Field K]
     rw [hcard, hK, hprod]
     norm_num
   have hodd : Odd (5 ^ 10 * 3 * 31 * 39 * 781) := by decide
-  rw [hform, Nat.factorization_mul (by positivity) hodd.pos.ne', Finsupp.add_apply,
+  rw [hform, Nat.factorization_mul (by positivity) hodd.pos.ne', add_apply,
     Nat.Prime.factorization_pow Nat.prime_two, Finsupp.single_eq_same,
     Nat.factorization_eq_zero_of_not_dvd hodd.not_two_dvd_nat, add_zero]
 
@@ -233,7 +173,7 @@ private theorem uc22s2112r34q35_factorization_statedSU_five {K : Type} [Field K]
     rw [hcard3]
     norm_num
   have hodd : Odd (3 ^ 10 * 7 * 5 * 61) := by decide
-  rw [hform, Nat.factorization_mul (by positivity) hodd.pos.ne', Finsupp.add_apply,
+  rw [hform, Nat.factorization_mul (by positivity) hodd.pos.ne', add_apply,
     Nat.Prime.factorization_pow Nat.prime_two, Finsupp.single_eq_same,
     Nat.factorization_eq_zero_of_not_dvd hodd.not_two_dvd_nat, add_zero]
 

@@ -41,10 +41,6 @@ def spStdCandidateEquivStatedProj (n p k : ℕ) [Fact p.Prime] (A : Type) [Field
         (CFSG.LieType.Universal.Symplectic.centerQuotientEquiv (n + 1)
           ↥(frobeniusFixedSubfield A p k))))
 
-theorem finite_validIndex_fixedField (d : ValidLieTypeIndex) :
-    Finite ↥(ValidLieTypeIndex.fixedField d) :=
-  inferInstance
-
 def typeCGroupEquivStatedProj (r : ℕ) (q : PrimePower) (hv : (LieTypeIndex.C r q).Valid) :
     ValidLieTypeIndex.Group ⟨.C r q, hv⟩ ≃*
       StatedProj (StatedSp r ↥(ValidLieTypeIndex.fixedField ⟨.C r q, hv⟩)) := by
@@ -65,7 +61,7 @@ theorem statedClassicalModel_typeC (r : ℕ) (q : PrimePower) (hv : (LieTypeInde
   have hr : 3 ≤ r := hrange.1
   refine ⟨⟨q.prime_p, q.exponent_pos, by omega, ?_⟩,
     ↥(ValidLieTypeIndex.fixedField ⟨.C r q, hv⟩), inferInstance,
-    finite_validIndex_fixedField _, ?_, ⟨e.trans (typeCGroupEquivStatedProj r q hv)⟩⟩
+    ValidLieTypeIndex.instFiniteSubtypeClosureMemSubfieldFixedField _, ?_, ⟨e.trans (typeCGroupEquivStatedProj r q hv)⟩⟩
   · intro h
     simp only [Prod.mk.injEq] at h
     omega
@@ -80,3 +76,20 @@ theorem blueprintCatalog_of_typeC (r : ℕ) (q : PrimePower) (hv : (LieTypeIndex
 end
 
 end CFSG.QuasithinUnique.SQTK
+
+end
+
+namespace CFSG.HardMathSupport.Solomon.Coordinator.LieComp.OmegaAux.C
+open TauCeti
+
+public theorem nonempty_ringEquiv_fixedField {K : Type} [Field K] [Fintype K]
+    (d : ValidLieTypeIndex)
+    (hK : Fintype.card K = d.fieldOrder) : Nonempty (K ≃+* ↥d.fixedField) := by
+  have : Finite d.fixedField := ValidLieTypeIndex.instFiniteSubtypeClosureMemSubfieldFixedField d
+  let _ : Fintype d.fixedField := Fintype.ofFinite _
+  have hcard : Fintype.card K = Fintype.card d.fixedField := by
+    rw [← Nat.card_eq_fintype_card (α := d.fixedField), ValidLieTypeIndex.card_fixedField]
+    exact hK
+  exact ⟨FiniteField.ringEquivOfCardEq hcard⟩
+
+end CFSG.HardMathSupport.Solomon.Coordinator.LieComp.OmegaAux.C

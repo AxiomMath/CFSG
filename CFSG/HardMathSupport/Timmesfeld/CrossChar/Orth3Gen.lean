@@ -4,6 +4,8 @@ public import CFSG.RankThree.PartOne.KC.OrthogonalSplitPrimeBridge
 public import CFSG.HardMathSupport.Timmesfeld.CrossChar.Orth3Local
 public import CFSG.RankThree.Classical.SteinbergBJOrthogonalInnerPlane
 public import CFSG.RankThree.PartOne.KC.OrthogonalSplitPrimeGeneration
+import CFSG.Mathlib.Data.Fin.Basic
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -298,7 +300,7 @@ theorem orthogonal_plane_derived_centralizers_generate3
     obtain ⟨L, hL3, hLs⟩ := hT
     have hsing : ∀ x ∈ L.map (φ : V →ₗ[K] _), quadTail r (Q.comp U.subtype) x = 0 := by
       rintro _ ⟨v, hv, rfl⟩
-      rw [LinearEquiv.coe_coe, hφQ]
+      rw [LinearEquiv.coe_toLinearMap, hφQ]
       exact hLs v hv
     have := finrank_le_of_totSing_tail hani' hsing
     rwa [LinearEquiv.finrank_map_eq, hL3] at this

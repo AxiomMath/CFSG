@@ -6,6 +6,7 @@ public import CFSG.RankThree.PartTwo.Sec4.Census.Item44TwoCoverList
 import CFSG.LocalAnalysis.GL83PartI.I_24_3.List
 public import CFSG.LocalAnalysis.RankThreeUC.AGL81S15K37Rest
 public import CFSG.LocalAnalysis.UniquenessCase.UC6K36SporFalse
+import CFSG.Shared.LocalAnalysis.RankThreeUC.AGL81S15K37Split
 
 public section
 
@@ -16,7 +17,6 @@ open CFSG.LocalAnalysis.GLTheoremB.MovingAround.InputsSeitz3 (autIm)
 open CFSG.RankThree.PartTwo.Sec4.Census (IsThreeCenterCover SporadicMultipliers
   sporadicMultiplierOrder)
 open CFSG.LocalAnalysis.UniquenessCase.UCK (SporPlaneConf K315Spor)
-open CFSG.RankThree.PartTwo.KFacts (congr_mulAutConj)
 
 variable {X : Type} [Group X] [Finite X] {K E S : Subgroup X}
 

@@ -19,7 +19,7 @@ theorem pump_of_ncData {G : Type} [Group G] [Finite G] {y z : G} {K T N : Subgro
           ∃ φ : ↥M →* G, (∀ m : ↥M, φ m = (m : G) * (y * m * y⁻¹)) ∧ T = φ.range ∧
             φ.ker ≤ center ↥M)) := by
   have hTpair := isTwoComponentIn_centralizer_pair h.hK h.hzK h.hzc h.hT
-  rw [centralizer_pair_eq_inf, inf_comm] at hTpair
+  rw [l5_centralizer_pair, inf_comm] at hTpair
   have hyz : y ∈ centralizer ({z} : Set G) := by
     rw [Subgroup.mem_centralizer_iff]
     intro g hg

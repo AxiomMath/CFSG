@@ -1,6 +1,7 @@
 module
 
 public import CFSG.GH74.GLS.C3.Layer1.Th2P85AltSE
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -35,7 +36,7 @@ theorem not_isConj_of_two_adic' {x t : G} (hxM : x ∈ M) (htM : t ∈ M) (hx2 :
   intro hconj
   obtain ⟨g, hg⟩ := isConj_iff.1 hconj
   have hcard : Nat.card ↥(centralizer ({t} : Set G)) = Nat.card ↥(centralizer ({x} : Set G)) := by
-    have h := Stage1.Thm2.Recip.map_centralizer_singleton_conj x g
+    have h := map_centralizer_singleton_conj x g
     rw [hg] at h
     rw [← h, Subgroup.card_map_of_injective (MulAut.conj g).injective]
   obtain ⟨rt, hrt, ht⟩ := card_centralizer_barMk (M := M)
@@ -98,7 +99,7 @@ theorem fusion_control {m : ℕ} (hm : m = 9 ∨ m = 10 ∨ m = 11)
     have hcardt : Nat.card ↥(centralizer ({barMk ↥M (⟨g * x * g⁻¹, hg⟩ : ↥M)} : Set (Mb M))) =
         Nat.card ↥(centralizer ({barMk ↥M (⟨v, hvM⟩ : ↥M)} : Set (Mb M))) := by
       obtain ⟨c, hc⟩ := isConj_iff.1 h
-      have h3 := Stage1.Thm2.Recip.map_centralizer_singleton_conj
+      have h3 := map_centralizer_singleton_conj
         (barMk ↥M (⟨g * x * g⁻¹, hg⟩ : ↥M)) c
       rw [hc] at h3
       rw [← h3, Subgroup.card_map_of_injective (MulAut.conj c).injective]
@@ -122,7 +123,7 @@ theorem isSylowOf_top_of_fusion {x : G} {W : Subgroup G} (hW : IsSylowOf 2 W M) 
       intro p hp
       have : (⟨p, hp⟩ : ↥(P : Subgroup G)) ∈ W' := by rw [htop]; exact Subgroup.mem_top _
       exact this
-    obtain ⟨g, hgN, hgW⟩ := IsConcreteLE.exists_of_lt (Group.normalizerCondition_of_isNilpotent W' hlt)
+    obtain ⟨g, hgN, hgW⟩ := exists_mem_notMem_of_lt (Group.normalizerCondition_of_isNilpotent W' hlt)
     have hxW' : (⟨x, hWP hxW⟩ : ↥(P : Subgroup G)) ∈ W' := hxW
     have h1 := (Subgroup.mem_normalizer_iff.1 hgN _).1 hxW'
     have h2 : (g : G) * x * (g : G)⁻¹ ∈ W := h1

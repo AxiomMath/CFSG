@@ -5,6 +5,9 @@ public import CFSG.LocalAnalysis.SeitzReduction.LinearPilotCatSporadicSix
 public import CFSG.LocalAnalysis.ComponentClassification.CatLeafProofMonster
 public import CFSG.LocalAnalysis.SeitzReduction.LinearPilotQ2LFiveWSmall
 public import CFSG.LocalAnalysis.SeitzReduction.UnitaryPilotCatSporadic
+import CFSG.Adapters.StatedClassicalSmallOrders
+import CFSG.Shared.LocalAnalysis.SeitzReduction.OmegaPilotCatSporadicAllData
+import CFSG.Shared.Sporadic.ThSchreier.ThSchreierCase
 
 public section
 
@@ -33,7 +36,7 @@ theorem eq_J2_of_lFiveSmallKind_sporadic {S : Type} [Group S] [Finite S] (hS : I
     (h2 : F4Pilot.FixedCentralizerTwoFree τ D ∨
       (τ ∈ (MulAut.conj : S →* MulAut S).range ∧ FixedCentralizerTwoSmall τ D)) :
     Nonempty (S ≃* NativeSporadic.J2) := by
-  have hcard : Nat.card (D ⧸ center D) = 168 := card_of_lieModel_PSL_three_two hDm
+  have hcard : Nat.card (D ⧸ center D) = 168 := LieModel.card_psl_three_two hDm
   have hsmall := fixedCentralizerTwoSmall_of_lFive_hyp h2
   have hdvdS : 168 ∣ Nat.card S := by
     rw [← hcard]
@@ -64,7 +67,7 @@ theorem eq_J2_of_lFiveSmallKind_sporadic {S : Type} [Group S] [Finite S] (hS : I
     have h := UnitaryPilot.co1_fixed_card_quotient hS hna e hτ hD
     rw [hcard] at h
     norm_num at h
-  case Co2 => exact (UnitaryPilot.co2_false_of_fixed_component hS hna e hτ hD).elim
+  case Co2 => exact (SporadicRefine.false_of_co2_component hS hna e hτ hD).elim
   case Co3 =>
     rcases UnitaryPilot.co3_fixed_card_quotient hS hna e hτ hD with h | h <;>
       rw [hcard] at h <;> norm_num at h
@@ -116,7 +119,7 @@ theorem lFiveSmallKindRankInput_of_oddLie (hodd : LFiveSmallOddLieRankInput) :
   · left
     obtain ⟨t, n, p, f, hp, hp2, hadm, hL⟩ := hodd'
     exact hodd S hS hna ⟨t, n, p, f, hp, hp2, hadm,
-      LieType.CurtisTits.lieModel_of_mulEquiv ι hL⟩ τ hτ D hD hDm h2
+      LieModel.of_mulEquiv ι hL⟩ τ hτ D hD hDm h2
   · right
     obtain ⟨s, ⟨e⟩⟩ := hsp
     exact eq_J2_of_lFiveSmallKind_sporadic hS hna ⟨s, ⟨ι.symm.trans e⟩⟩ hτ hD hDm h2

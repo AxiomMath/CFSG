@@ -4,6 +4,8 @@ public import CFSG.Walter.Bender1970.S2.Basic
 import CFSG.Walter.Bender1970.S2.PGroup
 import CFSG.Walter.PSL2Facts.FieldAut
 public import CFSG.Walter.JRFacts
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -176,7 +178,7 @@ theorem IsTypeJR.mulAut_eq_one
       intro x hx
       exact Subgroup.mem_centralizer_singleton_iff.mp (h hx)
     rw [hCM] at h1
-    rcases eq_one_or_eq_of_mem_zpowers hs2 h1 with h1 | h1
+    rcases ProperTwoGeneratedCore.involution_zpowers_elements hs2 h1 with h1 | h1
     · rw [h1, orderOf_one] at hℓ
       omega
     · exact hsℓ h1.symm

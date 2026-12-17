@@ -9,6 +9,7 @@ public import CFSG.LocalAnalysis.ComponentClassification.FooteLitSylowTools
 public import CFSG.LocalAnalysis.RankTwoShapes.UnitaryFour.Bridge
 public import CFSG.Monster.B.TwoA.Census.PermClasses
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.FinalTheorem
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -18,24 +19,6 @@ open CFSG Subgroup CFSG.ABGLocalTools CFSG.GH74.Uniqueness.Bender CFSG.BenderSuz
   CFSG.EvenSporadicStandard.Finkelstein77
 
 variable {G : Type} [Group G] [Finite G]
-
-theorem injOn_of_odd_ker {M : Type} [Group M] [Finite M] {O : Subgroup M} [O.Normal]
-    (hO : Odd (Nat.card O)) {Q : Subgroup M} (hQ : IsPGroup 2 Q) {a b : M} (ha : a ∈ Q)
-    (hb : b ∈ Q) (hab : (QuotientGroup.mk' O) a = (QuotientGroup.mk' O) b) : a = b := by
-  rw [QuotientGroup.mk'_apply, QuotientGroup.mk'_apply, QuotientGroup.eq] at hab
-  obtain ⟨k, hk⟩ := hQ ⟨a⁻¹ * b, mul_mem (inv_mem ha) hb⟩
-  have h1 : orderOf (a⁻¹ * b) ∣ 2 ^ k := by
-    apply orderOf_dvd_of_pow_eq_one
-    have := congrArg Subtype.val hk
-    simpa using this
-  have h2 : orderOf (a⁻¹ * b) ∣ Nat.card O := Subgroup.orderOf_dvd_natCard O hab
-  have h3 : orderOf (a⁻¹ * b) = 1 := by
-    have h4 := Nat.dvd_gcd h1 h2
-    have hcop : Nat.Coprime (2 ^ k) (Nat.card O) :=
-      Nat.Coprime.pow_left k (Nat.coprime_two_left.mpr hO)
-    rwa [hcop.gcd_eq_one, Nat.dvd_one] at h4
-  rw [orderOf_eq_one_iff, inv_mul_eq_one] at h3
-  exact h3
 
 theorem false_of_psu3 {x : G} (hx : orderOf x = 4)
     (hwc : WeaklyClosedInNormalizer (zpowers x)) {D : Subgroup G} (hD4 : Nat.card D = 4)
@@ -67,7 +50,7 @@ theorem false_of_psu3 {x : G} (hx : orderOf x = 4)
     rwa [inv_inv, ← hc, show c⁻¹ * (c * x ^ 2 * c⁻¹) * c = x ^ 2 by group] at h1
   have hxp : IsPGroup 2 (zpowers x) :=
     IsPGroup.of_card (n := 2) (by rw [Nat.card_zpowers, hx]; norm_num)
-  obtain ⟨S, hS, hxS⟩ := FooteLit.exists_isSylowOf_ge_of_le (le_top : zpowers x ≤ ⊤) hxp
+  obtain ⟨S, hS, hxS⟩ := GH74.Generic.BProg.B2.twoSided_exists_isSylowOf_ge (le_top : zpowers x ≤ ⊤) hxp
   have hxS' : x ∈ S := hxS (mem_zpowers x)
   have hP₀ : IsSylowOf 2 (S ⊓ M) M := hS.inf_of_le_normalizer le_top (normalizer_eq_top (H := M)).ge
   obtain ⟨Q₀, hQ₀⟩ := hP₀.exists_sylow_eq_subgroupOf

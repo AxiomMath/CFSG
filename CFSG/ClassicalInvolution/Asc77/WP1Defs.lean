@@ -65,3 +65,73 @@ noncomputable instance (K : Subgroup G) : Group (NQuot K) := by
   ∃! c : G ⧸ H, a • c = c
 
 end CFSG.ClassicalInvolution.Asc77
+
+end
+
+namespace CFSG.ClassicalInvolution.Asc77
+variable {G : Type} [Group G]
+
+public theorem isSylow2In_map_subtype [Finite G] (K : Subgroup G) (P : Sylow 2 ↥K) :
+    IsSylow2In ((P : Subgroup ↥K).map K.subtype) K := by
+  refine ⟨Subgroup.map_subtype_le _, P.isPGroup.map _, fun V' hV'K hV'2 hle => ?_⟩
+  have hQV : (P : Subgroup ↥K) ≤ V'.subgroupOf K := fun x hx => hle ⟨x, hx, rfl⟩
+  have hcomap : V'.subgroupOf K = (P : Subgroup ↥K) :=
+    (P.maximal_isPGroup.right hV'2.comap_subtype hQV).antisymm hQV
+  rw [← Subgroup.map_subgroupOf_eq_of_le hV'K, hcomap]
+
+end CFSG.ClassicalInvolution.Asc77
+
+namespace CFSG.ClassicalInvolution.Q3.Sec13.Q8Omega
+open CFSG.ClassicalInvolution
+open CFSG.ClassicalInvolution.Asc77
+variable {G : Type} [Group G] [Finite G]
+
+omit [Finite G] in
+public theorem _root_.CFSG.ClassicalInvolution.Q3.Sec13.e15b_isSylow2In_self {J : Subgroup G} (h2 : IsPGroup 2 J) : IsSylow2In J J :=
+  ⟨le_rfl, h2, fun _ hV _ hle => le_antisymm hV hle⟩
+
+end CFSG.ClassicalInvolution.Q3.Sec13.Q8Omega
+
+namespace CFSG.ClassicalInvolution.Q3.Sec13
+open CFSG
+open CFSG.ClassicalInvolution
+open CFSG.ClassicalInvolution.Asc77
+variable {G : Type} [Group G] [Finite G] {Ω : Set (Subgroup G)}
+
+omit [Finite G] in
+public theorem endU_isSylow2_self (h2 : ∀ J ∈ Ω, IsPGroup 2 ↥J) {K : Subgroup G}
+    (hK : K ∈ Ω) : IsSylow2In K K :=
+  ⟨le_rfl, h2 K hK, fun _ hVK _ hKV => le_antisymm hVK hKV⟩
+
+end CFSG.ClassicalInvolution.Q3.Sec13
+
+namespace CFSG.ClassicalInvolution.Q3.TL4.S3Dich
+open CFSG.ClassicalInvolution
+open CFSG.ClassicalInvolution.Asc77
+open scoped MatrixGroups
+variable {S : Type} {T : Type} [Group S] [Group T]
+
+public theorem _root_.CFSG.ClassicalInvolution.Q8P.Asc77.P25R.EndL.isSylow2In_map_equiv (e : S ≃* T) {V P : Subgroup S} (h : IsSylow2In V P) :
+    IsSylow2In (V.map e.toMonoidHom) (P.map e.toMonoidHom) := by
+  refine ⟨Subgroup.map_mono h.1, h.2.1.map _, fun V' hV'P hV'2 hle => ?_⟩
+  have h1 : V'.comap e.toMonoidHom ≤ P := by
+    intro x hx
+    obtain ⟨y, hy, hxy⟩ := hV'P hx
+    rwa [← e.injective hxy]
+  have h3 : V ≤ V'.comap e.toMonoidHom := fun x hx => hle ⟨x, hx, rfl⟩
+  rw [← h.2.2 _ h1 (hV'2.comap_of_injective _ e.injective) h3,
+    Subgroup.map_comap_eq_self_of_surjective e.surjective]
+
+end CFSG.ClassicalInvolution.Q3.TL4.S3Dich
+
+namespace CFSG.ClassicalInvolution.Disconnected.AschTight.S1916
+open CFSG.ClassicalInvolution
+open CFSG.ClassicalInvolution.Asc77
+open scoped commutatorElement
+variable {G : Type} [Group G]
+
+public theorem _root_.CFSG.ClassicalInvolution.Asc77.T8.isSylow2In_of_le_of_le {P M H : Subgroup G} (h : IsSylow2In P H) (hPM : P ≤ M) (hMH : M ≤ H) :
+    IsSylow2In P M :=
+  ⟨hPM, h.2.1, fun V' hV'M hV'2 hle => h.2.2 V' (hV'M.trans hMH) hV'2 hle⟩
+
+end CFSG.ClassicalInvolution.Disconnected.AschTight.S1916

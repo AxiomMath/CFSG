@@ -83,7 +83,7 @@ theorem order3OK_iff {y : Table} {g : Equiv.Perm (Fin 1408)} (hy : Rep 1408 y g)
     rw [idx_of_lt _ i.2] at this
     simpa using this
   · intro h
-    rw [order3OK, allIn_eq_true]
+    rw [order3OK, KS.PK.mth_allIn_iff]
     intro i _ hi
     rw [beq_iff_eq, hy i hi, hy _ (idx_lt g hi), hy _ (idx_lt g (idx_lt g hi)), ← idx_mul,
       ← idx_mul, ← pow_three', h, idx_one]
@@ -93,7 +93,7 @@ theorem invoOK_iff {y : Table} {g : Equiv.Perm (Fin 1408)} (hy : Rep 1408 y g) :
   constructor
   · exact sq_eq_one_of_invoOK hy
   · intro h
-    rw [invoOK, allIn_eq_true]
+    rw [invoOK, KS.PK.mth_allIn_iff]
     intro i _ hi
     rw [beq_iff_eq, hy i hi, hy _ (idx_lt g hi), ← idx_mul, ← pow_two, h, idx_one]
 
@@ -124,6 +124,6 @@ theorem exists_conj_of_memT (H : Subgroup (Equiv.Perm (Fin 1408))) {gens gensInv
   obtain ⟨c, hc, hrep⟩ := conjTreeOK_spec H hg hx h k hk
   refine ⟨c, hc, ?_⟩
   have hT' : tblEq 1408 t elts[k]! = true := by rw [hkT']; exact hTt
-  exact rep_unique ht (rep_of_tblEq hrep hT')
+  exact TwoFi22.DS81.RouteP.Model.rep_unique ht (rep_of_tblEq hrep hT')
 
 end CFSG.EvenSporadicStandard.HNRecog.Section4.XModel

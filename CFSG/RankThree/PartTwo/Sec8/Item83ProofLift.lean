@@ -8,6 +8,11 @@ public import CFSG.RankThree.PartTwo.Sec4.Item47Bridges
 import CFSG.RankThree.PartTwo.KFacts.K73Lines
 import CFSG.RankThree.Asc83Table.E9
 import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.CardSupOfDisjointNormalizer
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 
@@ -87,7 +92,7 @@ theorem exists_E81_lifts {c a : G} (hcL : L ≤ Subgroup.centralizer {c})
     intro e he
     have heL := hEL he
     have h1 : QuotientGroup.mk' (aschbacherSolvableCore 3 L) ⟨e, heL⟩ ^ 3 = 1 :=
-      pow_three_eq_one_of_mem_closure_pair hy hy₁3 hy₂3 (hqE ⟨e, heL⟩ he)
+      pow_three_of_mem_closure_pair hy hy₁3 hy₂3 (hqE ⟨e, heL⟩ he)
     have h2 : (⟨e, heL⟩ : L) ^ 3 = 1 :=
       hinj _ (by simpa using E.pow_mem he 3) (by rw [map_pow, h1])
     simpa using congrArg Subtype.val h2
@@ -175,7 +180,7 @@ theorem exists_E81_lifts {c a : G} (hcL : L ≤ Subgroup.centralizer {c})
     intro x hx
     obtain ⟨e, he, b, hb, rfl⟩ := hdecomp x hx
     have hc : Commute e b := (hBE b hb e he).symm
-    rw [hc.mul_pow, hE3' e he, pow_three_eq_one_of_mem_closure_pair hca hc3 ha3 hb, one_mul]
+    rw [hc.mul_pow, hE3' e he, pow_three_of_mem_closure_pair hca hc3 ha3 hb, one_mul]
   have hcA : c ∈ A₀ := (le_sup_left : B ≤ A₀) (Subgroup.subset_closure (by simp))
   have haA : a ∈ A₀ := (le_sup_left : B ≤ A₀) (Subgroup.subset_closure (by simp))
   refine ⟨A₀, fun y hy => ?_, hcA, haA,
@@ -249,11 +254,6 @@ theorem ne_bot_of_mulEquiv {M T : Type*} [Group M] [Group T] [Nontrivial T] {H :
   have hx : x = 1 := Subtype.ext ((Subgroup.eq_bot_iff_forall H).mp hH x x.2)
   rw [hx, map_one]
 
-theorem mulAut_congr_eq {M : Type*} [Group M] (φ α : MulAut M) :
-    MulAut.congr φ α = φ * α * φ⁻¹ := by
-  ext x
-  rfl
-
 theorem inducedAutHom_trans {M : Type*} [Group M] (e : L ⧸ aschbacherSolvableCore 3 L ≃* M)
     (φ : MulAut M) (x : Subgroup.normalizer (L : Set G)) :
     inducedAutHom L (e.trans φ) x = φ * inducedAutHom L e x * φ⁻¹ := by
@@ -314,7 +314,7 @@ theorem exists_data83_of_model {A : Subgroup G} {c a : G} (h : Hyp81 G A c L a)
     obtain ⟨L', -, rfl⟩ := h.mem_thetaComponentsAt
     exact Subgroup.map_subtype_le _
   have hZ' : Subgroup.center (L ⧸ aschbacherSolvableCore 3 L) = ⊥ :=
-    Sec4.center_eq_bot_of_mulEquiv e hZ
+    GorensteinWalter.center_eq_bot_of_mulEquiv e hZ
   have hy₁ := symm_mem_barCentralizer e ha hz₁
   have hy₂ := symm_mem_barCentralizer e ha hz₂
   have hy₁3 : e.symm z₁ ^ 3 = 1 := by rw [← map_pow, hz₁3, map_one]

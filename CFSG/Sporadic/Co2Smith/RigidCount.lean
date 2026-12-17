@@ -40,6 +40,7 @@ public import Mathlib.Tactic.NormNum.RealSqrt
 public import Mathlib.Tactic.Polynomial.Basic
 public import Mathlib.Tactic.ReduceModChar
 public import Mathlib.Topology.Sheaves.Init
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -144,11 +145,6 @@ theorem prodMapSub_injective {U V B : Subgroup A} (hU : U ≤ B) (hV : V ≤ B) 
     exact mul_left_cancel h1
   exact Prod.ext (Subtype.ext hmem.symm) (Subtype.ext hv)
 
-theorem card_mul_card_le [Finite A] {U V B : Subgroup A} (hU : U ≤ B) (hV : V ≤ B)
-    (hUV : U ⊓ V = ⊥) : Nat.card U * Nat.card V ≤ Nat.card B := by
-  rw [← Nat.card_prod]
-  exact Nat.card_le_card_of_injective _ (prodMapSub_injective hU hV hUV)
-
 theorem exists_mul_of_card [Finite A] {U V B : Subgroup A} (hU : U ≤ B) (hV : V ≤ B)
     (hUV : U ⊓ V = ⊥) (hcard : Nat.card B ≤ Nat.card U * Nat.card V) :
     ∀ b ∈ B, ∃ u ∈ U, ∃ v ∈ V, b = u * v := by
@@ -186,7 +182,7 @@ theorem decomp [Finite A] (hc : ∀ a b : A, a * b = b * a) (y σ : A →* A)
     have h2 : y (y u) = y u := by rw [← h1, hvσ]
     exact hfpf _ hvB h2
   have hcardy : Nat.card (C.map y) = Nat.card C := Subgroup.card_map_of_injective hyinj
-  have hle1 := card_mul_card_le hCB hCyB hinf
+  have hle1 := card_mul_le_of_inf_eq_bot hCB hCyB hinf
   have hle2 := card_le_sq_fixSub hc σ B he hσB hσ2
   rw [hcardy] at hle1
   have heq : Nat.card C ^ 2 = Nat.card B := le_antisymm (by rw [sq]; exact hle1) hle2

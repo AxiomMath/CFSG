@@ -7,6 +7,7 @@ public import CFSG.Assembly.LargeEvenGLABridge
 import CFSG.LocalAnalysis.GLTheoremB.MovingAround.Proofs.Claims1110d
 import CFSG.LocalAnalysis.GLTheoremA.CatA.S171Basic
 import CFSG.LocalAnalysis.GLTheoremA.CatA.T171ShapeExcU2Model
+import CFSG.Shared.LocalAnalysis.StandardType.Marking
 
 public section
 
@@ -54,9 +55,9 @@ theorem twE6_indAut_of_twistedModel {G : Type} [Group G] [Finite G] {p : ℕ}
       hS.prime hS.pcomp
   have hpL : p ∣ Nat.card ↥L := hpJ.trans (Subgroup.card_dvd_of_le hJleL)
   have hdN : d ∈ Subgroup.normalizer (L : Set G) :=
-    S171.normalizer_of_innerDiagMarking hS.idiag hS.d_mem
+    S11.le_normalizer_of_innerDiag hS.idiag hS.d_mem
   have hbN : b ∈ Subgroup.normalizer (L : Set G) :=
-    S171.normalizer_of_innerDiagMarking hS.idiag hS.b_mem
+    S11.le_normalizer_of_innerDiag hS.idiag hS.b_mem
   have hLself : GLAPComponent p L L := glaPComponent_self_of_dvd_card hS.prime hS.qs hpL
   have hperfL : Group.IsPerfect ↥L := Group.isPerfect_def.mpr hS.qs.1
   have hdin : InducesInnerMod p L d := inducesInnerMod_of_mem_not_shape hS hshape hS.d_mem
@@ -130,10 +131,10 @@ theorem twE6_indAut_of_twistedModel {G : Type} [Group G] [Finite G] {p : ℕ}
             (eCat.trans eAd) (QuotientGroup.mk (QuotientGroup.mk l'))
           rw [← map_inv, ← map_mul, ← map_mul, h3]
         have hxp : x ^ p = 1 :=
-          pow_eq_one_of_conj_pow_eq_one' (center_graphFixedRootGroup_eq_bot σ.surjective)
+          pow_eq_one_of_conj_pow (center_graphFixedRootGroup_eq_bot σ.surjective)
             (largeEvenInduces_pow_eq_one hdN hxind (hS.elem.2 d hS.d_mem))
         have hwp : w ^ p = 1 :=
-          pow_eq_one_of_conj_pow_eq_one' (center_graphFixedRootGroup_eq_bot σ.surjective)
+          pow_eq_one_of_conj_pow (center_graphFixedRootGroup_eq_bot σ.surjective)
             (largeEvenInduces_pow_eq_one hbN hwind (hS.elem.2 b hS.b_mem))
         have hxw : x * w = w * x :=
           mul_comm_of_largeEvenInduces hS θ hdN hbN

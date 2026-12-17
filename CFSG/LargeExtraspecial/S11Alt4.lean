@@ -53,7 +53,7 @@ theorem Conf.sq_comm_mem_zpowers_of_mem_Lbar {x : S.O} (hx : x ∈ S.Lbar u) :
     x ^ 2 ∈ zpowers t ∧ ∀ y ∈ S.Lbar u, ⁅x, y⁆ ∈ zpowers t := by
   have hτ : (S.conjBy u).z = (τ : G) := K.conj_eq.symm
   have hρτ : S.ρ τ = t := K.rho_eq
-  obtain ⟨x₀, hx₀, rfl⟩ := (S4.mem_Lbar S).mp hx
+  obtain ⟨x₀, hx₀, rfl⟩ := (Setting.mem_Lbar_iff S).mp hx
   have hx₀u : (x₀ : G) ∈ (S.conjBy u).QG := (mem_inf.mp hx₀).1
   refine ⟨?_, fun y hy => ?_⟩
   · rw [← map_pow]
@@ -62,7 +62,7 @@ theorem Conf.sq_comm_mem_zpowers_of_mem_Lbar {x : S.O} (hx : x ∈ S.Lbar u) :
       exact one_mem _
     · rw [show x₀ ^ 2 = τ from Subtype.ext (by rw [Subgroup.coe_pow, h, hτ]), hρτ]
       exact mem_zpowers t
-  · obtain ⟨y₀, hy₀, rfl⟩ := (S4.mem_Lbar S).mp hy
+  · obtain ⟨y₀, hy₀, rfl⟩ := (Setting.mem_Lbar_iff S).mp hy
     have hy₀u : (y₀ : G) ∈ (S.conjBy u).QG := (mem_inf.mp hy₀).1
     rw [← map_commutatorElement]
     rcases (S.conjBy u).commutator_eq_one_or_z hx₀u hy₀u with h | h

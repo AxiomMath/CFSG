@@ -29,10 +29,6 @@ private theorem canonLabel_eq_self_of_famOrth {lab : GLALabel} (hFam : FamOrth l
   · simp [canonLabel, ht, hr]
   · simp [canonLabel, ht, hr2, hr3]
 
-private theorem hasLabel_of_innDiagKind {S : Type} [Group S] {labK : GLALabel} {α : MulAut S}
-    (h : InnDiagKind S labK α) : HasLabel S (fun l : GLALabel => l = labK) :=
-  CFSG.StandardType.Canonical.largeEvenMarking_mono (fun _ _ _ _ _ _ hl => hl.1) h
-
 theorem tcjOrth_ennola_n_eq_of_ggLabelRigidInput (hRig : GGLabelRigidInput) (S : Type)
     [Group S] [Finite S] (p : ℕ) (α : MulAut S) (J : Subgroup S) (labK labJ : GLALabel)
     (hrow : ggRowP_EOmP p labK ∨ ggRowP_EOmM p labK) (hp : p.Prime) (hp2 : p ≠ 2)
@@ -44,7 +40,7 @@ theorem tcjOrth_ennola_n_eq_of_ggLabelRigidInput (hRig : GGLabelRigidInput) (S :
     · exact Or.inl ⟨ht, by omega⟩
     · exact Or.inr ⟨ht, by omega, by omega⟩
   have hc := canonLabel_eq_self_of_famOrth hFam
-  have hS := hasLabel_of_innDiagKind hin
+  have hS := I167.hasLabel_of_innDiagKind hin
   obtain ⟨hmodel, a, rfl⟩ := Y10GInnOrthMark.innDiagKind_orth_data hcen hFam hin
   rw [hc] at hmodel
   have hap : a ^ p = 1 := by

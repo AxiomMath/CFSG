@@ -2,6 +2,13 @@ module
 
 public import CFSG.Quasithin.EmptyFaithful.Stellmacher.S43EvenFinA
 public import CFSG.Quasithin.EmptyFaithful.Stellmacher.S43BaseE
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.GroupTheory.Index
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Shared.Mathlib.GroupTheory.Index_3
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Cyclic.Subgroup
 
 public section
 
@@ -83,7 +90,7 @@ theorem conj_inv_mem_W {g w : G} (hg : g ∈ A) (hw : w ∈ W) : g⁻¹ * w * g 
 
 theorem conj_mem_Mc {g n : G} (hg : g ∈ A) (hn : n ∈ Mc) : g * n * g⁻¹ ∈ Mc := by
   rw [h.Mc_eq] at hn ⊢
-  exact ⟨h.conj_mem_Qa hg hn.1, conj_mem_centralizer (h.norm_W hg) hn.2⟩
+  exact ⟨h.conj_mem_Qa hg hn.1, EvenSporadicStandard.ThStd.normalizer_conj_mem_centralizer (h.norm_W hg) hn.2⟩
 
 theorem conj_mem_U_iff {g : G} (hgA : g ∈ A) (hgC : g ∈ Subgroup.normalizer (C : Set G))
     (u : G) : g * u * g⁻¹ ∈ W ⊓ Subgroup.centralizer (C : Set G) ↔
@@ -104,7 +111,7 @@ theorem comm_eq_of_not_mem {w w₀ c : G} (hw : w ∈ W)
   have hcu : (w₀⁻¹ * w) * c = c * (w₀⁻¹ * w) :=
     (Subgroup.mem_centralizer_iff.mp hu.2 c hc).symm
   calc w * c * w⁻¹ * c⁻¹ = (w₀ * (w₀⁻¹ * w)) * c * (w₀ * (w₀⁻¹ * w))⁻¹ * c⁻¹ := by group
-    _ = w₀ * c * w₀⁻¹ * c⁻¹ := comm_mul_right_of_commute hcu
+    _ = w₀ * c * w₀⁻¹ * c⁻¹ := OddStandard.SmallF3.Omega.s888_commutator_eq hcu
 
 omit h in
 theorem comm_eq_one_of_mem {u c : G} (hu : u ∈ W ⊓ Subgroup.centralizer (C : Set G))
@@ -135,13 +142,13 @@ theorem exists_y [Finite G] : ∃ y ∈ C, ∃ w₀ ∈ W, w₀ ∉ W ⊓ Subgro
       map_one' := by simp
       map_mul' := fun c₁ c₂ => by
         show w₀ * ((c₁ : G) * c₂) * w₀⁻¹ * ((c₁ : G) * c₂)⁻¹ = _
-        exact comm_mul_left_of_commute (h.commute_Qa_Za (h.C_le c₁.2) (hfZ c₂ c₂.2)) }
+        exact comm_mul_of_comm (h.commute_Qa_Za (h.C_le c₁.2) (hfZ c₂ c₂.2)) }
   have hfC : ∀ c : ↥C, f c = w₀ * c * w₀⁻¹ * (c : G)⁻¹ := fun c => rfl
   have hIZ : f.range ≤ Za := by
     rintro _ ⟨c, rfl⟩
     exact hfZ c c.2
   have hne : f.range ≠ ⊥ := by
-    obtain ⟨c, hcC, hcM⟩ := IsConcreteLE.not_le_iff_exists.mp h.not_C_le
+    obtain ⟨c, hcC, hcM⟩ := not_le_iff_exists_mem_notMem.mp h.not_C_le
     have hcW : c ∉ Subgroup.centralizer (W : Set G) := fun hc =>
       hcM (by rw [h.Mc_eq]; exact ⟨h.C_le hcC, hc⟩)
     rw [Subgroup.mem_centralizer_iff] at hcW
@@ -157,7 +164,7 @@ theorem exists_y [Finite G] : ∃ y ∈ C, ∃ w₀ ∈ W, w₀ ∉ W ⊓ Subgro
     calc w * c = (w * c * w⁻¹ * c⁻¹) * (c * w) := by group
       _ = c * w := by rw [e]; group
   have hPI : P ≤ Subgroup.normalizer (f.range : Set G) := by
-    refine le_normalizer_of_conj_mem fun p hp i hi => ?_
+    refine CFSG.le_normalizer_of_conj fun p hp i hi => ?_
     obtain ⟨c, rfl⟩ := hi
     have hpA := h.P_le_A hp
     have hc' : p * c * p⁻¹ ∈ C := (Subgroup.mem_normalizer_iff.mp (h.P_norm_C hp) c).mp c.2
@@ -245,8 +252,8 @@ theorem false_of_conj_le [Finite G] {x : G} (hxA : x ∈ A) (hxM : x ∉ Mab)
       x⁻¹ * u * x ∈ W ⊓ Subgroup.centralizer (C : Set G)) : False := by
   have hxN : x ∈ Subgroup.normalizer ((W ⊓ Subgroup.centralizer (C : Set G) :
       Subgroup G) : Set G) := by
-    have := mem_normalizer_of_conj_le (x := x⁻¹)
-      (U := W ⊓ Subgroup.centralizer (C : Set G)) fun u hu => by
+    have := mem_normalizer_of_forall_conj_mem (y := x⁻¹)
+      (H := W ⊓ Subgroup.centralizer (C : Set G)) fun u hu => by
         rw [inv_inv]
         exact hU u hu
     simpa using inv_mem this
@@ -354,7 +361,7 @@ theorem false_of_data [Finite G] {y i : G} (hy : YData W C Zb y i) {t g m : ↥A
 
 theorem false [Finite G] : False := by
   obtain ⟨y, i, hy⟩ := h.exists_ydata
-  obtain ⟨t, htQ, htQa⟩ := IsConcreteLE.not_le_iff_exists.mp h.not_Q_le
+  obtain ⟨t, htQ, htQa⟩ := not_le_iff_exists_mem_notMem.mp h.not_Q_le
   have htP : t ∈ P := h.Q_le htQ
   let tA : ↥A := ⟨t, h.P_le_A htP⟩
   have ht4 : ψ tA 4 = 4 := (h.mem_Mab tA).mp (h.P_le htP)

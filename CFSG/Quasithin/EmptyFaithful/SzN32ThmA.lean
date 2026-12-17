@@ -2,25 +2,12 @@ module
 
 public import CFSG.Quasithin.EmptyFaithful.SzN32Step
 public import CFSG.Quasithin.EmptyFaithful.SzN32Base
+import CFSG.Mathlib.GroupTheory.Frattini
+import CFSG.Shared.Mathlib.GroupTheory.Index
 
 public section
 
 namespace CFSG.Quasithin.SzN32
-
-private theorem card_comap_of_surjective {G H : Type*} [Group G] [Group H] (f : G →* H)
-    (hf : Function.Surjective f) (L : Subgroup H) :
-    Nat.card (L.comap f) = Nat.card f.ker * Nat.card L := by
-  have h1 := Subgroup.card_ker_mul_card_of_surjective (f.subgroupComap_surjective L hf)
-  have hle : f.ker ≤ L.comap f := fun x hx => by
-    simp [MonoidHom.mem_ker.1 hx]
-  have h2 : Nat.card (f.subgroupComap L).ker = Nat.card f.ker := by
-    have : (f.subgroupComap L).ker = f.ker.subgroupOf (L.comap f) := by
-      ext x
-      rw [MonoidHom.mem_ker, Subgroup.mem_subgroupOf, MonoidHom.mem_ker, Subtype.ext_iff]
-      rfl
-    rw [this]
-    exact Nat.card_congr (Subgroup.subgroupOfEquivOfLe hle).toEquiv
-  rw [← h1, h2]
 
 private theorem cm_eq_one_of_mul_comm {G : Type*} [Group G] {x y : G} (h : x * y = y * x) :
     cm x y = 1 := by
@@ -62,7 +49,7 @@ private theorem theoremA_aux {S : Type} [Group S] {a σ : S} (hT : TData a σ) (
       have hm : Nat.card π.ker = 3 * Nat.card π1.ker := by
         have hk : π.ker = π1.ker.comap (QuotientGroup.mk' Z) := by
           rw [← hπ1, MonoidHom.comap_ker]
-        rw [hk, card_comap_of_surjective _ (QuotientGroup.mk'_surjective Z), QuotientGroup.ker_mk',
+        rw [hk, Semidihedral.FixedFieldCentralizer.preimage_card _ (QuotientGroup.mk'_surjective Z), QuotientGroup.ker_mk',
           hZ3]
       have hpos : 0 < Nat.card π1.ker := Nat.card_pos
       have hker1 : π1.ker ≤ frattini (G ⧸ Z) := by
@@ -81,7 +68,7 @@ private theorem theoremA_aux {S : Type} [Group S] {a σ : S} (hT : TData a σ) (
         rw [QuotientGroup.mk'_apply, (QuotientGroup.eq_one_iff z).2 hz]
         exact Eb.one_mem
       have h81 : Nat.card H = 81 := by
-        rw [card_comap_of_surjective _ (QuotientGroup.mk'_surjective Z), QuotientGroup.ker_mk',
+        rw [Semidihedral.FixedFieldCentralizer.preimage_card _ (QuotientGroup.mk'_surjective Z), QuotientGroup.ker_mk',
           hZ3, hE27.1]
       have hHfr : H ≤ frattini G :=
         (Subgroup.comap_mono hEfr).trans (comap_frattini_quotient_le Z hZfr)
@@ -100,37 +87,6 @@ theorem theoremA_ne {S : Type} [Group S] {a σ : S} (hT : TData a σ) (G : Type)
     (hG : IsPGroup 3 G) (π : G →* S) (hπ : Function.Surjective π) (hker : π.ker ≤ frattini G)
     (hne : π.ker ≠ ⊥) : ∃ E : Subgroup G, E.Normal ∧ E ≤ frattini G ∧ IsE27 E :=
   theoremA_aux hT (Nat.card π.ker) G hG π hπ hker rfl fun h => hne (Subgroup.card_eq_one.1 h)
-
-private theorem exists_frattini_cover {T Γ : Type*} [Group T] [Finite T] [Group Γ] (ψ : T →* Γ)
-    (X : Subgroup Γ) (hX : X ≤ ψ.range) :
-    ∃ H : Subgroup T, X ≤ H.map ψ ∧ (ψ.comp H.subtype).ker ≤ frattini H := by
-  have hne : {H : Subgroup T | X ≤ H.map ψ}.Nonempty :=
-    ⟨⊤, show X ≤ (⊤ : Subgroup T).map ψ by rwa [← MonoidHom.range_eq_map]⟩
-  obtain ⟨H, hH, hmin⟩ := (wellFounded_lt (α := Subgroup T)).has_min _ hne
-  refine ⟨H, hH, ?_⟩
-  simp only [frattini, Order.radical, le_iInf_iff, Set.mem_ofPred_eq]
-  intro M hM
-  by_contra hnot
-  set K := (ψ.comp H.subtype).ker
-  have hlt : M < M ⊔ K := lt_of_le_of_ne le_sup_left fun h =>
-    hnot (le_sup_right.trans h.symm.le)
-  have hsup : M ⊔ K = ⊤ := hM.2 _ hlt
-  have hKmap : K.map (ψ.comp H.subtype) = ⊥ := (Subgroup.map_eq_bot_iff _).2 le_rfl
-  have hMmap : M.map (ψ.comp H.subtype) = H.map ψ := by
-    have h1 := congrArg (Subgroup.map (ψ.comp H.subtype)) hsup
-    rw [Subgroup.map_sup, hKmap, sup_bot_eq, ← MonoidHom.range_eq_map,
-      MonoidHom.range_comp, Subgroup.range_subtype] at h1
-    exact h1
-  have hgood : X ≤ (M.map H.subtype).map ψ := by
-    rw [Subgroup.map_map, hMmap]
-    exact hH
-  refine hmin _ hgood ⟨Subgroup.map_subtype_le M, fun hle => ?_⟩
-  have hM1 : M = ⊤ := by
-    rw [eq_top_iff]
-    intro x _
-    have hx : H.subtype x ∈ M.map H.subtype := hle x.2
-    rwa [← Subgroup.comap_map_eq_self_of_injective H.subtype_injective M]
-  exact hM.1 hM1
 
 theorem no_E27_cover {S : Type} [Group S] {a σ : S} (hT : TData a σ) (Q : Type) [Group Q]
     [Finite Q] (hQ : IsPGroup 3 Q) (π : Q →* S) (hπ : Function.Surjective π) :

@@ -41,23 +41,12 @@ theorem ext1782 {x y : Equiv.Perm (Fin 1782)}
     (h : ∀ p : Fin 1782, ((x p : Fin 1782) : ℕ) = y p) : x = y :=
   Equiv.ext fun p => Fin.ext (h p)
 
-theorem beq_eq {a b : Nat} (h : Nat.beq a b = true) : a = b := Nat.eq_of_beq_eq_true h
-
 theorem ne_spec {a b : Nat} (h : ne a b = true) : a ≠ b := by
   intro e
   subst e
   unfold ne at h
   rw [Nat.beq_refl] at h
   exact Bool.false_ne_true h
-
-theorem imageList_of_rep {n : Nat} {t : Array Nat} {g : Equiv.Perm (Fin n)} (ht : t.size = n)
-    (h : Rep n t g) : CFSG.Monster.B.Mathieu.imageList g = t.toList := by
-  apply List.ext_getElem
-  · simp [CFSG.Monster.B.Mathieu.imageList, ht]
-  · intro i h1 h2
-    have hi : i < n := by simpa [CFSG.Monster.B.Mathieu.imageList] using h1
-    simp only [CFSG.Monster.B.Mathieu.imageList, List.getElem_ofFn, Array.getElem_toList]
-    rw [← h.apply hi, getElem!_pos t i (by omega)]
 
 theorem isInv_of {P PI : Nat} (h : permOK 1782 11 (mask 11) (1782 * 11) P PI = true) :
     isInvA 1782 (unpack 1782 11 P) (invCand 1782 (unpack 1782 11 P)) = true := by
@@ -86,13 +75,13 @@ theorem sq_of (hx : PRep 1782 11 P x) (h : ∀ p : Fin 1782, Nat.beq (fv P (fv P
     x * x = 1 :=
   ext1782 fun p => by
     simp only [Equiv.Perm.mul_apply, Equiv.Perm.one_apply, ap hx]
-    exact beq_eq (h p)
+    exact Nat.eq_of_beq_eq_true (h p)
 
 theorem comm_of (hx : PRep 1782 11 P x) (hy : PRep 1782 11 Q y)
     (h : ∀ p : Fin 1782, Nat.beq (fv P (fv Q p)) (fv Q (fv P p)) = true) : x * y = y * x :=
   ext1782 fun p => by
     simp only [Equiv.Perm.mul_apply, ap hx, ap hy]
-    exact beq_eq (h p)
+    exact Nat.eq_of_beq_eq_true (h p)
 
 theorem ncomm_of (hx : PRep 1782 11 P x) (hy : PRep 1782 11 Q y)
     (h : ∃ p < 1782, ne (fv P (fv Q p)) (fv Q (fv P p)) = true) : x * y ≠ y * x := fun e => by
@@ -106,7 +95,7 @@ theorem conj_of {C CI T : Nat} {c t e : Equiv.Perm (Fin 1782)} (hc : PRep 1782 1
     (h : ∀ p : Fin 1782, Nat.beq (fv C (fv P (fv CI p))) (fv T p) = true) : c * e * c⁻¹ = t :=
   ext1782 fun p => by
     simp only [Equiv.Perm.mul_apply, ap hc, ap hci, ap he, ap ht]
-    exact beq_eq (h p)
+    exact Nat.eq_of_beq_eq_true (h p)
 
 variable {b e e' : Equiv.Perm (Fin 1782)}
 
@@ -115,7 +104,7 @@ theorem conjComm_of (hb : PRep 1782 11 B b) (hbi : PRep 1782 11 BI b⁻¹) (he :
     e * (b⁻¹ * e' * b) = b⁻¹ * e' * b * e :=
   ext1782 fun p => by
     simp only [Equiv.Perm.mul_apply, ap hb, ap hbi, ap he, ap he']
-    exact beq_eq (h p)
+    exact Nat.eq_of_beq_eq_true (h p)
 
 theorem cC_eq (hb : PRep 1782 11 B b) (hbi : PRep 1782 11 BI b⁻¹) (he : PRep 1782 11 E0 e)
     (p : Fin 1782) : (((b⁻¹ * e * b) p : Fin 1782) : ℕ) = cC p := by
@@ -137,7 +126,7 @@ theorem comm_eq {C : Nat} {c : Equiv.Perm (Fin 1782)} (hx : PRep 1782 11 P x)
   ext1782 fun p => by
     rw [commutatorElement_def]
     simp only [Equiv.Perm.mul_apply, ap hx, ap hy, ap hxi, ap hyi, ap hc]
-    exact beq_eq (h p)
+    exact Nat.eq_of_beq_eq_true (h p)
 
 theorem top_eq (hx : PRep 1782 11 P x) (hxi : PRep 1782 11 PI x⁻¹) (hy : PRep 1782 11 Q y)
     (hyi : PRep 1782 11 QI y⁻¹) (hb : PRep 1782 11 B b) (hbi : PRep 1782 11 BI b⁻¹)
@@ -147,7 +136,7 @@ theorem top_eq (hx : PRep 1782 11 P x) (hxi : PRep 1782 11 PI x⁻¹) (hy : PRep
   ext1782 fun p => by
     rw [commutatorElement_def, Equiv.Perm.mul_apply e, ap he, cC_eq hb hbi he]
     simp only [Equiv.Perm.mul_apply, ap hx, ap hy, ap hxi, ap hyi]
-    exact beq_eq (h p)
+    exact Nat.eq_of_beq_eq_true (h p)
 
 @[expose] def wperm (g₀ g₁ : Equiv.Perm (Fin 1782)) : List Nat → Equiv.Perm (Fin 1782)
   | [] => 1
@@ -198,7 +187,7 @@ theorem fix_of {Z : Nat} {z : Equiv.Perm (Fin 1782)} (hZ : PRep 1782 11 Z z)
     · rfl
     · refine absurd (ext1782 fun p => ?_) hz1
       rw [ap hZ, Equiv.Perm.one_apply]
-      exact beq_eq (CFSG.KS.allN_spec ha p p.2)
+      exact Nat.eq_of_beq_eq_true (CFSG.KS.allN_spec ha p p.2)
   unfold bor at h
   rw [h1] at h
   change bIf(allN 1782 (fun p => Nat.beq (fv Z p) p), true, ne (fc Z) 42) = true at h
@@ -263,8 +252,8 @@ theorem e_fix : fix1782 (suzEndE 0) = 42 ∧ fix1782 (suzEndE 1) = 42 ∧
   unfold fK at h
   simp only [CFSG.KS.bAnd_iff] at h
   obtain ⟨h1, h2, h3⟩ := h
-  refine ⟨by rw [fix_eq pE0, beq_eq h1], by rw [fix_eq pE1, beq_eq h2], ?_⟩
-  rw [fix_eq (prep_pcomp (by norm_num) pE0 pE1), beq_eq h3]
+  refine ⟨by rw [fix_eq pE0, Nat.eq_of_beq_eq_true h1], by rw [fix_eq pE1, Nat.eq_of_beq_eq_true h2], ?_⟩
+  rw [fix_eq (prep_pcomp (by norm_num) pE0 pE1), Nat.eq_of_beq_eq_true h3]
 
 theorem bcAt (p : Fin 1782) : cB E0 E0 p = true ∧ cB E0 E1 p = true ∧ cB E1 E0 p = true ∧
     cB E1 E1 p = true := by
@@ -408,9 +397,9 @@ theorem ordK_le_card_of_levels {n w : Nat} {gens : List (Equiv.Perm (Fin n))}
     unfold headK at hh'
     simp only [Orb.bAnd_eq, Bool.and_eq_true] at hh'
     have := Nat.eq_of_beq_eq_true hh'.2.2.2.1
-    rw [Nat.add_eq, lenW_eq] at this
+    rw [Nat.add_eq, CFSG.KC.O8.lenW_eq'] at this
     omega
-  have hraw := rawChainOK0_of_K hb hh
+  have hraw := Orb.rawChainOK_zero_of_K hb hh
   have hp := (Orb.head_facts hh).1
   have hos := rawOrbitSizesK_sound hb hp hl
   subst hk
@@ -435,7 +424,7 @@ theorem gensL_img (j : Nat) (hj : j < gensL.length) :
   have hj4 : j < 4 := by simpa [gensL] using hj
   rw [List.getD_eq_getElem _ _ hj]
   simp only [gensL, List.getElem_map, List.getElem_range]
-  exact imageList_of_rep (by simp [unpack]) (rep_permOfArr (isInvA_unpack (pL hj4))).1
+  exact KernelLQT.He4148.imageList_of_rep (by simp [unpack]) (rep_permOfArr (isInvA_unpack (pL hj4))).1
 
 theorem chainS : ChainK 1782 11 gensS noDerivs (#v[0] : Vector (Fin 1782) 1) SuzES.S SuzES.SI
     SuzES.LR SuzES.TR SuzES.TRI 4 SuzES.BP SuzES.NS 4 := by
@@ -444,7 +433,7 @@ theorem chainS : ChainK 1782 11 gensS noDerivs (#v[0] : Vector (Fin 1782) 1) Suz
   have hj4 : j < 4 := by simpa [gensS] using hj
   rw [List.getD_eq_getElem _ _ hj]
   simp only [gensS, List.getElem_map, List.getElem_range]
-  exact imageList_of_rep (by simp [unpack]) (rep_permOfArr (isInvA_unpack (pS hj4))).1
+  exact KernelLQT.He4148.imageList_of_rep (by simp [unpack]) (rep_permOfArr (isInvA_unpack (pS hj4))).1
 
 theorem hbsL : (#v[0, 1] : Vector (Fin 1782) 2).toList.Nodup := by decide
 
@@ -488,11 +477,11 @@ theorem ordL : ordK SuzEL.LR 2 = 20160 := by
   have h := cntL
   simp only [CFSG.KS.bAnd_iff] at h
   have e : ordK SuzEL.LR 2 = rcnt (SuzEL.LR 1) * (rcnt (SuzEL.LR 0) * 1) := rfl
-  rw [e, beq_eq h.1, beq_eq h.2]
+  rw [e, Nat.eq_of_beq_eq_true h.1, Nat.eq_of_beq_eq_true h.2]
 
 theorem ordS : ordK SuzES.LR 1 = 64 := by
   have e : ordK SuzES.LR 1 = rcnt (SuzES.LR 0) * 1 := rfl
-  rw [e, beq_eq cntS]
+  rw [e, Nat.eq_of_beq_eq_true cntS]
 
 theorem low_L : 20160 ≤ Nat.card (Subgroup.closure (permsA 1782 arrL)) := by
   rw [closure_arrL, ← ordL]
@@ -514,7 +503,7 @@ theorem delta_pres (k : Nat) (hk : k < arrL.size) (x : Fin 1782) :
   have hk4 : k < 4 := by simpa [arrL] using hk
   rw [arrL_get hk4]
   have hs := (prep_of (pL hk4)).1
-  have e := beq_eq (CFSG.KS.allN_spec (CFSG.KS.allN_spec hd.1 k hk4) x x.2)
+  have e := Nat.eq_of_beq_eq_true (CFSG.KS.allN_spec (CFSG.KS.allN_spec hd.1 k hk4) x x.2)
   simp only [Set.mem_ofPred_eq]
   rw [ap hs, e]
 
@@ -535,16 +524,16 @@ theorem delta_L : (∀ k < arrL.size, ∀ x : Fin 1782,
     · obtain ⟨p, hp, hq⟩ := anyN_spec hd.2.1
       unfold outD at hq
       simp only [CFSG.KS.bAnd_iff] at hq
-      exact ⟨⟨p, hp⟩, beq_eq hq.1, out_of hp (ap pE0 ⟨p, hp⟩) (beq_eq hq.2)⟩
+      exact ⟨⟨p, hp⟩, Nat.eq_of_beq_eq_true hq.1, out_of hp (ap pE0 ⟨p, hp⟩) (Nat.eq_of_beq_eq_true hq.2)⟩
     · obtain ⟨p, hp, hq⟩ := anyN_spec hd.2.2.1
       unfold outD at hq
       simp only [CFSG.KS.bAnd_iff] at hq
-      exact ⟨⟨p, hp⟩, beq_eq hq.1, out_of hp (ap pE1 ⟨p, hp⟩) (beq_eq hq.2)⟩
+      exact ⟨⟨p, hp⟩, Nat.eq_of_beq_eq_true hq.1, out_of hp (ap pE1 ⟨p, hp⟩) (Nat.eq_of_beq_eq_true hq.2)⟩
     · obtain ⟨p, hp, hq⟩ := anyN_spec hd.2.2.2
       simp only [CFSG.KS.bAnd_iff] at hq
       have e : (((suzEndE 0 * suzEndE 1) ⟨p, hp⟩ : Fin 1782) : ℕ) = fv E0 (fv E1 p) := by
         rw [Equiv.Perm.mul_apply, ap pE0, ap pE1]
-      exact ⟨⟨p, hp⟩, beq_eq hq.1, out_of hp e (beq_eq hq.2)⟩
+      exact ⟨⟨p, hp⟩, Nat.eq_of_beq_eq_true hq.1, out_of hp e (Nat.eq_of_beq_eq_true hq.2)⟩
 
 theorem lgrp_facts (hel : ∀ j < 64, elemOK j = true) : ∃ l : Array (Array ℕ),
     (∀ k < l.size, suzInMA l[k]! ∧
@@ -589,7 +578,7 @@ theorem lgrp_facts (hel : ∀ j < 64, elemOK j = true) : ∃ l : Array (Array �
       have hs := (prep_of (pS hk4)).1
       refine ext1782 fun p => ?_
       rw [ap hs, wperm_apply hl0 hl1]
-      exact beq_eq (CFSG.KS.allN_spec (SuzEndSW.all k hk4) p p.2)
+      exact Nat.eq_of_beq_eq_true (CFSG.KS.allN_spec (SuzEndSW.all k hk4) p p.2)
     rw [hw]
     exact wperm_mem (hmem 0 (by norm_num)) (hmem 1 (by norm_num)) _
   · rw [closure_arrS, card_group chainS (by norm_num) hbsS, ordS]

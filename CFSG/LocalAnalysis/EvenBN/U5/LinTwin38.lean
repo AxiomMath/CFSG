@@ -9,6 +9,11 @@ import CFSG.LocalAnalysis.EvenBN.U5.LinOrders
 import CFSG.LocalAnalysis.EvenBN.Common.TwoElementary
 import CFSG.Goldschmidt.Steps.LemmaXCore
 import CFSG.LocalAnalysis.EvenBN.Sp4.BothTrivialProductPerfect
+import CFSG.Mathlib.Algebra.Group.Commutator
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Shared.FeitThompson.OddOrderTheorem_3
+import CFSG.Shared.Milestones.OO_odd_order_solvable
+import CFSG.Shared.Open.StandardComponentRecognitionMilestoneDefs_2
 
 public noncomputable section
 
@@ -57,7 +62,7 @@ theorem odd_normal_eq_bot_of_simple {Q : Type*} [Group Q] [Finite Q] {P N : Subg
       have : (⟨x, hx⟩ : P) ∈ N.subgroupOf P := by rw [h1]; exact Subgroup.mem_top _
       exact this
     subst hNP'
-    have hev := CFSG.Holt.General.even_card_of_isSimpleGroup hnab
+    have hev := Walter.even_card_of_isSimpleGroup hnab
     exact (Nat.not_even_iff_odd.2 hodd) hev
 
 theorem odd_normal_eq_bot_of_prod {Q : Type*} [Group Q] [Finite Q] {D₁ D₂ D N : Subgroup Q}
@@ -68,11 +73,11 @@ theorem odd_normal_eq_bot_of_prod {Q : Type*} [Group Q] [Finite Q] {D₁ D₂ D 
   rcases sec39c_normal_in_prod h1 h2 hD hc hCD hND hN with h0 | hle | hle
   · exact h0
   · exfalso
-    have hev := CFSG.Holt.General.even_card_of_isSimpleGroup hn1
+    have hev := Walter.even_card_of_isSimpleGroup hn1
     have hdvd : Nat.card D₁ ∣ Nat.card N := Subgroup.card_dvd_of_le hle
     exact (Nat.not_even_iff_odd.2 hodd) (even_iff_two_dvd.2 ((even_iff_two_dvd.1 hev).trans hdvd))
   · exfalso
-    have hev := CFSG.Holt.General.even_card_of_isSimpleGroup hn2
+    have hev := Walter.even_card_of_isSimpleGroup hn2
     have hdvd : Nat.card D₂ ∣ Nat.card N := Subgroup.card_dvd_of_le hle
     exact (Nat.not_even_iff_odd.2 hodd) (even_iff_two_dvd.2 ((even_iff_two_dvd.1 hev).trans hdvd))
 
@@ -119,7 +124,7 @@ theorem lin_X_le_M₂ {X : Subgroup G} (hXH : X ≤ d.s38dH) (hX : ⁅X, X⁆ = 
   have hM' : (d.M₂.subgroupOf d.s38dH).map d.s38dθ = CFSG.layer (d.s38dH ⧸ d.s38dO) :=
     (lin_layer_facts hl).2.2
   set X' : Subgroup ↥d.s38dH := X.subgroupOf d.s38dH with hX'
-  have hX'p : ⁅X', X'⁆ = X' := s38d_perfect_subgroupOf hXH hX
+  have hX'p : ⁅X', X'⁆ = X' := perfect_subgroupOf hXH hX
   have hXθp : ⁅X'.map d.s38dθ, X'.map d.s38dθ⁆ = X'.map d.s38dθ := by
     rw [← Subgroup.map_commutator, hX'p]
   have hle : X'.map d.s38dθ ≤ CFSG.layer (d.s38dH ⧸ d.s38dO) := lin_perfect_le_layer hl hXθp
@@ -151,7 +156,7 @@ theorem lin_M₂_le_X
   set M' : Subgroup ↥d.s38dH := d.M₂.subgroupOf d.s38dH with hM'def
   have hX'M' : X' ≤ M' := fun x hx => hXM hx
   have hN'perf : ⁅d.N₂.subgroupOf d.s38dH, d.N₂.subgroupOf d.s38dH⁆ = d.N₂.subgroupOf d.s38dH :=
-    s38d_perfect_subgroupOf d.N₂_le_centralizer_I₂ (s38d_N₂_perfect hl.hyp)
+    perfect_subgroupOf d.N₂_le_centralizer_I₂ (s38d_N₂_perfect hl.hyp)
   have hCent : ∀ m ∈ M', ∀ o ∈ d.s38dO, o * m = m * o := by
     have : (centralizer (d.s38dO : Set ↥d.s38dH)).Normal := Subgroup.normal_centralizer
     have hN' : (d.N₂.subgroupOf d.s38dH : Set ↥d.s38dH) ⊆
@@ -167,7 +172,7 @@ theorem lin_M₂_le_X
     exact mem_centralizer_iff.1 (hM'C hm) o ho
   have hM'perf : ⁅M', M'⁆ = M' := by
     rw [hM'def, s38d_M₂_subgroupOf]
-    exact s38d_normalClosure_perfect hN'perf
+    exact isPerfect_normalClosure_of_perfect hN'perf
   have hMC : ∀ m ∈ M', ∃ x ∈ X', x⁻¹ * m ∈ d.s38dO := by
     intro m hm
     have h1 : d.s38dθ m ∈ X'.map d.s38dθ := by
@@ -188,8 +193,8 @@ theorem lin_M₂_le_X
     have h12 : (x₁⁻¹ * a) * x₂ = x₂ * (x₁⁻¹ * a) := hCent x₂ (hX'M' hx₂) _ hw₁
     have h21 : (x₂⁻¹ * b) * x₁ = x₁ * (x₂⁻¹ * b) := hCent x₁ (hX'M' hx₁) _ hw₂
     have hww : (x₁⁻¹ * a) * (x₂⁻¹ * b) = (x₂⁻¹ * b) * (x₁⁻¹ * a) := hCent _ hw₂M _ hw₁
-    rw [ha', hb', s38d_commutator_mul_central h12 h21 hww]
-    exact s38d_commutator_le_self X' (commutator_mem_commutator hx₁ hx₂)
+    rw [ha', hb', comm_mul_comm h12 h21 hww]
+    exact Subgroup.commutator_le_self X' (commutator_mem_commutator hx₁ hx₂)
   intro x hx
   exact hMX (show (⟨x, s38d_M₂_le_H d hx⟩ : ↥d.s38dH) ∈ M' from hx)
 
@@ -213,7 +218,7 @@ theorem lin_theta_X_eq (hi : d.Sec38Input) (ho : d.Sec38Outcome)
     · rintro ⟨⟨x, hxH⟩, hx, rfl⟩
       exact ⟨⟨x, hx⟩, rfl⟩
   have hX'p : ⁅X.subgroupOf d.s38dH, X.subgroupOf d.s38dH⁆ = X.subgroupOf d.s38dH :=
-    s38d_perfect_subgroupOf hXH hX
+    perfect_subgroupOf hXH hX
   have hθle : θX.range ≤ CFSG.layer (d.s38dH ⧸ d.s38dO) := by
     rw [hθrange]
     exact lin_perfect_le_layer hl (by rw [← Subgroup.map_commutator, hX'p])
@@ -351,7 +356,7 @@ theorem lin_theta_X_eq (hi : d.Sec38Input) (ho : d.Sec38Outcome)
       hi.quasisimple (by
         intro hodd
         exact (Nat.not_even_iff_odd.2 hodd) (even_iff_two_dvd.2
-          (CFSG.Goldschmidt.LemmaX.two_dvd_card_of_isQuasisimple hi.quasisimple)))
+          (GLTheoremA.I113.two_dvd_card_of_quasisimple hi.quasisimple)))
       hZ
     have hJcard : Nat.card ↥J = Nat.card (↥(bar d.E d.N₂) ⧸ center ↥(bar d.E d.N₂)) :=
       (Nat.card_congr e.toEquiv).symm

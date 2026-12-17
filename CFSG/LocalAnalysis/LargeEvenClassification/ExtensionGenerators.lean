@@ -41,20 +41,6 @@ namespace CFSG.LargeEvenClassification.Helpers
 
 universe groupUniverse targetUniverse
 
-theorem map_generated_subgroup {Source : Type groupUniverse} [Group Source]
-    {Target : Type targetUniverse} [Group Target] (homomorphism : Source →* Target)
-    (generators : Set Source) :
-    (Subgroup.closure generators).map homomorphism =
-      Subgroup.closure (homomorphism '' generators) := by
-  apply le_antisymm
-  · apply Subgroup.map_le_iff_le_comap.mpr
-    apply (Subgroup.closure_le _).mpr
-    intro element helement
-    exact Subgroup.subset_closure ⟨element, helement, rfl⟩
-  · apply (Subgroup.closure_le _).mpr
-    rintro _ ⟨element, helement, rfl⟩
-    exact Subgroup.mem_map.mpr ⟨element, Subgroup.subset_closure helement, rfl⟩
-
 theorem extension_generators {Source : Type groupUniverse} [Group Source]
     {Target : Type targetUniverse} [Group Target] (quotient : Source →* Target)
     (hsurjective : Function.Surjective quotient) (kernelGenerators : Finset quotient.ker)
@@ -74,7 +60,7 @@ theorem extension_generators {Source : Type groupUniverse} [Group Source]
   have hkernelLe : quotient.ker ≤ Generated := by
     have hmapLe : (Subgroup.closure (kernelGenerators : Set quotient.ker)).map quotient.ker.subtype ≤
         Generated := by
-      rw [map_generated_subgroup]
+      rw [MonoidHom.map_closure]
       apply (Subgroup.closure_le _).mpr
       rintro _ ⟨element, helement, rfl⟩
       apply Subgroup.subset_closure

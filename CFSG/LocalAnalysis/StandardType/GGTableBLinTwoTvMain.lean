@@ -8,7 +8,6 @@ public import CFSG.LocalAnalysis.StandardType.GGTableBTwoThree
 public import CFSG.LocalAnalysis.StandardType.GGRemTableBLLineL2Cover
 public import CFSG.LocalAnalysis.StandardType.GGRemTableBLCover
 public import CFSG.LocalAnalysis.StandardType.GGSixRootCentNotExcFlatDefs
-public import CFSG.LocalAnalysis.StandardType.GGYardstoneLegacyImports
 
 public section
 
@@ -129,7 +128,7 @@ theorem largeEvenLabelAll_linTwo_tv {p : ℕ} {lab : LargeEvenLabel} (h : GGLinT
   have hK2 : Nat.card K = 2 := by simpa using hK
   have : CharP K 2 := charP_two_of_card hK
   exact ⟨K, inferInstance, inferInstance, hK, hQ', (l + 1) / 2,
-    TypeA.ggTorusLift_of_mulEquiv (TypeA.recipeEquiv (l + 1) K)
+    TableBF4.ggTorusLift_of_mulEquiv (TypeA.recipeEquiv (l + 1) K)
       (TwoThree.ggTorusLift_two hK2 (by omega)),
     ggNoTransvectionSCr_of_mulEquiv (TypeA.recipeEquiv (l + 1) K)
       (fun _ hφ => TypeA.congr_recipeEquiv_mem hφ)

@@ -36,7 +36,7 @@ theorem nonempty_quot_equiv_autOn_of_fsu
     intro l hl
     have hC : (l : G) ∈ Subgroup.centralizer (fsuVM T L I : Set G) :=
       A4.conjAct_eq_one_iff.mp (congrArg Subtype.val (MonoidHom.mem_ker.mp hl))
-    rw [← subgroupOf_pCoreOf, Subgroup.mem_subgroupOf, ← inf_pCoreOf_fsuL0 hfsu.maximal.1]
+    rw [← subgroupOf_pCoreOf_eq, Subgroup.mem_subgroupOf, ← inf_pCoreOf_fsuL0 hfsu.maximal.1]
     exact ⟨l.2, fsuL0_inf_centralizer_le_of_fsu h37 h38 hfsu hnot ⟨le_fsuL0 T L l.2, hC⟩⟩
   have hle_ker : CFSG.pCore 2 ↥L ≤ ψ.ker := by
     have hn : ((CFSG.pCore 2 ↥L).map ψ).Normal :=
@@ -66,7 +66,7 @@ theorem shape701_of_concl326ThreeIv
     (hlt : L < fsuL0 T L) [IsMulCommutative ↥(fsuVM T L I)] (h4 : Concl326ThreeIv T L I) :
     Shape701 L := by
   obtain ⟨n, -, -, -, -, hlie, -⟩ := h4
-  have hn := two_le_of_lieModel_psl_two hlie
+  have hn := LocalAnalysis.UniquenessCase.UC22.InS3.two_le_of_lieModel_psl2 hlie
   rcases hlie with ⟨-, -, K, _, _, hcard, ⟨e⟩⟩ | ⟨h0, -⟩ | ⟨h0, -⟩ | ⟨h0, -⟩
   · have hK2 : Nat.card K = 2 ^ n := by simpa using hcard
     have : CharP K 2 := by

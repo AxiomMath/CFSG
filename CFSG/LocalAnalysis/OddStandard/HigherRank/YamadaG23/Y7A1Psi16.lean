@@ -42,7 +42,7 @@ theorem y7a_psi16 (h : Y7ACfg A C0 V a₁ b₁ a₂ b₂ z t d) {X : Subgroup G}
   obtain ⟨lab₀, hlab₀, hsurj₀⟩ :=
     y6_lab_exists (n := 16) (by norm_num) (y7a_U16_V h) (y7a_card_U16 h)
   have htU : t ∈ {w : G | w ∈ A ⊔ C0 ∧ w ∉ A ⊔ V} :=
-    ⟨mem_sup_right (y7a_t_mem_C0 h), y7a_t_not_mem_AV h⟩
+    ⟨Subgroup.mem_sup_right (y7a_t_mem_C0 h), y7a_t_not_mem_AV h⟩
   let lab : G → Fin 16 := fun w => Equiv.swap (lab₀ t) 0 (lab₀ w)
   have hlab : ∀ u ∈ {w : G | w ∈ A ⊔ C0 ∧ w ∉ A ⊔ V},
       ∀ u' ∈ {w : G | w ∈ A ⊔ C0 ∧ w ∉ A ⊔ V}, lab u = lab u' ↔ u⁻¹ * u' ∈ V := by
@@ -76,7 +76,7 @@ theorem y7a_orbit16 (h : Y7ACfg A C0 V a₁ b₁ a₂ b₂ z t d) {X C : Subgrou
   obtain ⟨lab, hlab, hsurj⟩ :=
     y6_lab_exists (n := 16) (by norm_num) (y7a_U16_V h) (y7a_card_U16 h)
   have htU : t ∈ {w : G | w ∈ A ⊔ C0 ∧ w ∉ A ⊔ V} :=
-    ⟨mem_sup_right (y7a_t_mem_C0 h), y7a_t_not_mem_AV h⟩
+    ⟨Subgroup.mem_sup_right (y7a_t_mem_C0 h), y7a_t_not_mem_AV h⟩
   obtain ⟨ψ, hψ, _hψ1⟩ := y6_act_exists hX2 (y7a_conj_U16 h hX1 hX2) lab hlab hsurj
   refine y6_card_orbit_stab ψ (lab t) ?_ hCX ?_
   · intro j

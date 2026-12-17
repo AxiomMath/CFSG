@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LocalAnalysis.UniquenessCase.UC1K49CoreStructLin
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -18,7 +20,7 @@ theorem commutator_sup_le_of_normal49 {Q A B E : Subgroup G}
     (hA : ⁅Q, A⁆ ≤ E) (hB : ⁅Q, B⁆ ≤ E) : ⁅Q, A ⊔ B⁆ ≤ E := by
   rw [Subgroup.commutator_le]
   intro q hq g hg
-  obtain ⟨a, ha, b, hb, rfl⟩ := (mem_sup_of_le_normalizer hAB).mp hg
+  obtain ⟨a, ha, b, hb, rfl⟩ := (mem_sup_iff_mul_of_le_normalizer hAB).mp hg
   have hqa : ⁅q, a⁆ ∈ E := (Subgroup.commutator_le.mp hA) q hq a ha
   have hqb : ⁅q, b⁆ ∈ E := (Subgroup.commutator_le.mp hB) q hq b hb
   have hconj : a * ⁅q, b⁆ * a⁻¹ ∈ E :=
@@ -26,15 +28,6 @@ theorem commutator_sup_le_of_normal49 {Q A B E : Subgroup G}
   rw [commutatorElement_mul_right_eq_mul_conj,
     show ⁅q, a⁆ * a * ⁅q, b⁆ * a⁻¹ = ⁅q, a⁆ * (a * ⁅q, b⁆ * a⁻¹) by group]
   exact E.mul_mem hqa hconj
-
-omit [Finite G] in
-theorem le_normalizer_commutator49 {S A B : Subgroup G}
-    (hA : S ≤ Subgroup.normalizer (A : Set G)) (hB : S ≤ Subgroup.normalizer (B : Set G)) :
-    S ≤ Subgroup.normalizer (⁅A, B⁆ : Subgroup G) := by
-  intro s hs
-  rw [Subgroup.mem_normalizer_iff_map_conj_eq]
-  rw [Subgroup.map_commutator, Subgroup.mem_normalizer_iff_map_conj_eq.mp (hA hs),
-    Subgroup.mem_normalizer_iff_map_conj_eq.mp (hB hs)]
 
 theorem normal_eq_top_of_isAlt_five {G : Type} [Group G]
     (hG : CFSG.LocalAnalysis.UniquenessCase.UC22.IsAlt G 5)
@@ -634,7 +627,7 @@ theorem e2_decomp_vec {P Q : Module.End (ZMod 2) V} (hP : P ^ 3 = 1) (hQ : Q ^ 3
   have h := LinearMap.congr_fun (e2_end_sum P Q hP hQ hPQ) v
   simp only [LinearMap.add_apply, one_apply_eq_self, mul_apply_eq_comp] at h
   calc v = (v + e2 P (e2 Q v)) + e2 P (e2 Q v) := by
-        rw [add_assoc, add_self_eq_zero_zmod2, add_zero]
+        rw [add_assoc, f2_add_self, add_zero]
     _ = _ := by rw [← h]
 
 theorem le_ker_e2_of_fpf {Z : Module.End (ZMod 2) V} (hZ : Z ^ 3 = 1) {D : Submodule (ZMod 2) V}
@@ -777,7 +770,7 @@ theorem pow_mem (i : ℕ) : x ^ i ∈ X := X.pow_mem c.xX i
 
 theorem I_eq : I = Lc L x 0 ⊔ Lc L x 1 ⊔ Lc L x 2 := by
   rw [I_eq_sup_conjugates49 c.setup c.xX c.hx]
-  simp only [Lc, pow_zero, pow_one, conjugate_one]
+  simp only [Lc, pow_zero, pow_one, OddStandard.SmallF3.Omega.sec5b517_conjugate_one]
 
 omit [Finite G] in
 theorem Lc_ne {i j : ℕ} (hi : i < 3) (hj : j < 3) (hij : i ≠ j) : Lc L x i ≠ Lc L x j := by
@@ -892,8 +885,8 @@ theorem eq_zero_of_fixed {v : Additive (N ⧸ M.subgroupOf N)}
         (c.Lc_norm (by norm_num) (by norm_num) (by norm_num))
     have hN1 : Lc L x 0 ≤ Subgroup.normalizer (Lc L x 1 : Set G) :=
       c.Lc_norm (by norm_num) (by norm_num) (by norm_num)
-    obtain ⟨m, hm, l2, hl2, hm_eq⟩ := (mem_sup_of_le_normalizer (x := (g : G)) hN2).mp hgI
-    obtain ⟨l0, hl0, l1, hl1, hl0_eq⟩ := (mem_sup_of_le_normalizer (x := m) hN1).mp hm
+    obtain ⟨m, hm, l2, hl2, hm_eq⟩ := (mem_sup_iff_mul_of_le_normalizer (x := (g : G)) hN2).mp hgI
+    obtain ⟨l0, hl0, l1, hl1, hl0_eq⟩ := (mem_sup_iff_mul_of_le_normalizer (x := m) hN1).mp hm
     have hg_eq : (g : G) = (l0 * l1) * l2 := by rw [← hm_eq, ← hl0_eq]
     have hlincl : Subgroup.inclusion (I_le_H c.setup) g =
         (⟨l0, c.Lc_H 0 hl0⟩ : ↥H) * (⟨l1, c.Lc_H 1 hl1⟩ : ↥H) * (⟨l2, c.Lc_H 2 hl2⟩ : ↥H) := by
@@ -1103,5 +1096,89 @@ theorem wt : Wt49 (c.opA 0) (c.opA 1) (c.opA 2) c.opX c.opXi c.opS c.opSi :=
 end Ctx49
 
 end Context
+
+end CFSG.LocalAnalysis.UniquenessCase.UC22.InS3.UC49
+
+end
+
+namespace CFSG.LocalAnalysis.UniquenessCase.UC22.InS3.UC49
+variable {V : Type*} [AddCommGroup V] [Module (ZMod 2) V] [Finite V] {A0 : Module.End (ZMod 2) V} {A1 : Module.End (ZMod 2) V} {A2 : Module.End (ZMod 2) V} {X : Module.End (ZMod 2) V} {Xi : Module.End (ZMod 2) V} {S : Module.End (ZMod 2) V} {Si : Module.End (ZMod 2) V}
+
+omit [Finite V] in
+public theorem _root_.CFSG.LocalAnalysis.UniquenessCase.UC22.InS3.UC49.Wt49.cube_mul_A1_A2sq (hW : Wt49 A0 A1 A2 X Xi S Si) : (A1 * A2 ^ 2) ^ 3 = 1 := by
+  have hc : Commute A1 (A2 ^ 2) :=
+    Commute.pow_right (show Commute A1 A2 from hW.comm12) 2
+  rw [hc.mul_pow 3, hW.cube1, one_mul, ← pow_mul, show 2 * 3 = 3 * 2 by norm_num, pow_mul,
+    hW.cube2, one_pow]
+
+end CFSG.LocalAnalysis.UniquenessCase.UC22.InS3.UC49
+
+namespace CFSG.LocalAnalysis.UniquenessCase.UC22.InS3.UC49.Ctx49
+open scoped commutatorElement IsMulCommutative
+variable {G : Type} [Group G] [Finite G] {H : Subgroup G} {X : Subgroup G} {L : Subgroup G} {Q : Subgroup G} {I : Subgroup G} {x : G} {A : Subgroup G} {a : G} {n : G} {N : Subgroup G} {M : Subgroup G} (c : Ctx49 H X L Q I x A a n N M)
+
+include c in
+omit [Finite G] in
+public theorem irred_V_le_N (V : ℕ → Subgroup G) (hV : ∀ i, V i = ⁅N, Lc L x i⁆ ⊔ M)
+    (j : ℕ) : V j ≤ N := by
+  have hcomm : ⁅N, Lc L x j⁆ ≤ N := by
+    rw [Subgroup.commutator_comm]
+    exact Subgroup.le_normalizer_iff_commutator_le_right.mp ((c.Lc_H j).trans c.chief.2.1)
+  rw [hV j]
+  exact sup_le hcomm c.chief.1.le
+
+end CFSG.LocalAnalysis.UniquenessCase.UC22.InS3.UC49.Ctx49
+
+namespace CFSG.LocalAnalysis.UniquenessCase.UC22.InS3.UC49
+variable {V : Type*} [AddCommGroup V] [Module (ZMod 2) V] [Finite V] {A0 : Module.End (ZMod 2) V} {A1 : Module.End (ZMod 2) V} {A2 : Module.End (ZMod 2) V} {X : Module.End (ZMod 2) V} {Xi : Module.End (ZMod 2) V} {S : Module.End (ZMod 2) V} {Si : Module.End (ZMod 2) V}
+
+omit [Finite V] in
+public theorem Wt49.fpf_A0_A1A2sq (hW : Wt49 A0 A1 A2 X Xi S Si) (hD : Disj49 A0 A1 A2) :
+    ∀ v ∈ (LinearMap.range (e2 A0) ⊓ LinearMap.range (e2 (A1 * A2 ^ 2))),
+      (A0 * A1 * A2) v = v → v = 0 := by
+  have c01 : Commute A0 A1 := hW.comm01
+  have c02 : Commute A0 A2 := hW.comm02
+  have hA0_A1A2 : A0 * (A1 * A2) = (A1 * A2) * A0 := (Commute.mul_right c01 c02).eq
+  have hA1c : A1 ^ 2 * A1 = 1 := by rw [← pow_succ]; exact hW.cube1
+  have hA2c : A2 ^ 2 * A2 = 1 := by rw [← pow_succ]; exact hW.cube2
+  intro v hv hzv
+  have hA0v : A0 v = v := (mem_range_e2_iff A0 hW.cube0 v).mp hv.1
+  have hA1A2sq : (A1 * A2 ^ 2) v = v :=
+    (mem_range_e2_iff (A1 * A2 ^ 2) hW.cube_mul_A1_A2sq v).mp hv.2
+  have hz_eq : (A0 * A1 * A2) v = A1 (A2 v) := by
+    calc (A0 * A1 * A2) v = (A0 * (A1 * A2)) v := by rw [mul_assoc]
+      _ = A0 ((A1 * A2) v) := by rw [mul_apply_eq_comp]
+      _ = ((A1 * A2) * A0) v := by rw [← mul_apply_eq_comp, hA0_A1A2]
+      _ = (A1 * A2) (A0 v) := by rw [mul_apply_eq_comp]
+      _ = (A1 * A2) v := by rw [hA0v]
+      _ = A1 (A2 v) := by rw [mul_apply_eq_comp]
+  have h1 : A1 (A2 v) = v := by rw [hz_eq] at hzv; exact hzv
+  have h2 : A1 (A2 (A2 v)) = v := by
+    have h := hA1A2sq
+    rw [mul_apply_eq_comp, pow_two, mul_apply_eq_comp] at h
+    exact h
+  have hA2eq : A2 v = A2 (A2 v) := by
+    have h : (A1 ^ 2) (A1 (A2 v)) = (A1 ^ 2) (A1 (A2 (A2 v))) := by rw [h1, h2]
+    calc A2 v = (A1 ^ 2) (A1 (A2 v)) := by
+          rw [← mul_apply_eq_comp, hA1c, one_apply_eq_self]
+      _ = (A1 ^ 2) (A1 (A2 (A2 v))) := h
+      _ = A2 (A2 v) := by rw [← mul_apply_eq_comp, hA1c, one_apply_eq_self]
+  have hA2sq2 : (A2 ^ 2) v = v := by
+    have h : A2 (A2 v) = A2 (A2 (A2 v)) := congrArg A2 hA2eq
+    calc (A2 ^ 2) v = A2 (A2 v) := by rw [pow_two, mul_apply_eq_comp]
+      _ = A2 (A2 (A2 v)) := h
+      _ = ((A2 * A2) * A2) v := by rw [← mul_apply_eq_comp, ← mul_apply_eq_comp]
+      _ = (1 : Module.End (ZMod 2) V) v := by rw [← pow_two A2, hA2c]
+      _ = v := one_apply_eq_self v
+  have hA2v : A2 v = v := by rw [hA2eq]; exact hA2sq2
+  have hA1v : A1 v = v := by
+    calc A1 v = A1 ((A2 ^ 2) v) := by rw [hA2sq2]
+      _ = (A1 * A2 ^ 2) v := by rw [mul_apply_eq_comp]
+      _ = v := hA1A2sq
+  have hmem : v ∈ LinearMap.range (e2 A0) ⊓ LinearMap.range (e2 A1) :=
+    ⟨(mem_range_e2_iff A0 hW.cube0 v).mpr hA0v,
+      (mem_range_e2_iff A1 hW.cube1 v).mpr hA1v⟩
+  rw [hD.1] at hmem
+  exact (Submodule.mem_bot _).mp hmem
 
 end CFSG.LocalAnalysis.UniquenessCase.UC22.InS3.UC49

@@ -3,6 +3,8 @@ module
 public import CFSG.CGT.M24S.Components
 public import CFSG.Holt.H78.Defs
 import CFSG.Holt.H78.Bridge
+import CFSG.Mathlib.Data.Nat.Factorial.Cast
+import CFSG.Mathlib.GroupTheory.Perm.Sign
 
 public section
 
@@ -13,72 +15,6 @@ open CFSG.Open CFSG.CGT.Timmesfeld75 CFSG.Holt.General CFSG.Holt.H78
 section Steps
 
 variable {G : Type} [Group G]
-
-private theorem eq_one_of_sq_eq_one_of_odd' {x : G} (h2 : x ^ 2 = 1) (hodd : Odd (orderOf x)) :
-    x = 1 := by
-  rcases (Nat.dvd_prime Nat.prime_two).mp (orderOf_dvd_of_pow_eq_one h2) with h | h
-  · exact orderOf_eq_one_iff.mp h
-  · rw [h] at hodd
-    exact absurd hodd (Nat.not_odd_iff_even.mpr even_two)
-
-private theorem odd_orderOf_of_mem_oddCoreOf' [Finite G] {B : Subgroup G} {g : G}
-    (hg : g ∈ oddCoreOf B) : Odd (orderOf g) := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have hodd : Odd (Nat.card (oddCoreOf B)) := by
-    rw [oddCoreOf, Subgroup.card_map_of_injective B.subtype_injective]
-    exact Nat.coprime_two_left.mp (CFSG.pPrimeCore_coprime_card (p := 2) (G := B))
-  exact hodd.of_dvd_nat (Subgroup.orderOf_dvd_natCard _ hg)
-
-private theorem card_mod_four_of_sign_eq_one {Ψ : Type*} [Fintype Ψ] [DecidableEq Ψ]
-    {σ : Equiv.Perm Ψ} (hσ2 : σ ^ 2 = 1) {ψ₀ : Ψ} (hfix : ∀ ψ, σ ψ = ψ ↔ ψ = ψ₀)
-    (hsign : Equiv.Perm.sign σ = 1) : Fintype.card Ψ % 4 = 1 := by
-  have hsupp : σ.support = Finset.univ.erase ψ₀ := by
-    ext ψ
-    simp [Equiv.Perm.mem_support, hfix]
-  have hcard : σ.support.card = Fintype.card Ψ - 1 := by
-    rw [hsupp, Finset.card_erase_of_mem (Finset.mem_univ _), Finset.card_univ]
-  have hct := Equiv.Perm.cycleType_of_pow_prime_eq_one (p := 2) hσ2
-  have hsum := Equiv.Perm.sum_cycleType σ
-  rw [hct, Multiset.sum_replicate, smul_eq_mul, hcard] at hsum
-  have hs := Equiv.Perm.sign_of_cycleType σ
-  rw [hsign, hct, Multiset.sum_replicate, Multiset.card_replicate, smul_eq_mul] at hs
-  have hev := (neg_one_pow_eq_one_iff_even (by decide)).mp hs.symm
-  have hpos : 1 ≤ Fintype.card Ψ := Fintype.card_pos_iff.mpr ⟨ψ₀⟩
-  obtain ⟨k, hk⟩ := hev
-  omega
-
-private theorem false_of_factorial {n N : ℕ} (hn4 : n % 4 = 1) (hn7 : 7 ≤ n)
-    (hN : N = n.factorial / 2) (h10 : 2 ^ 10 ∣ N) (h11 : ¬ 2 ^ 11 ∣ N) : False := by
-  by_cases h16 : 16 ≤ n
-  · apply h11
-    obtain ⟨k, hk⟩ := (show 2 ^ 12 ∣ Nat.factorial 16 by decide).trans
-      (Nat.factorial_dvd_factorial h16)
-    rw [hN, hk, show 2 ^ 12 * k = 2 * (2 ^ 11 * k) by ring,
-      Nat.mul_div_cancel_left _ (by norm_num)]
-    exact Dvd.intro k rfl
-  · have hlt : n < 16 := by omega
-    subst hN
-    interval_cases n <;> first | omega | (revert h10; decide)
-
-private theorem card_center_le_two {S : Subgroup G} {z : G}
-    (hZ : ∀ x ∈ S, ((∀ y ∈ S, x * y = y * x) ↔ (x = 1 ∨ x = z))) :
-    Nat.card (Subgroup.center S) ≤ 2 := by
-  classical
-  have hmem : ∀ c : Subgroup.center S, ((c : S) : G) = 1 ∨ ((c : S) : G) = z := fun c =>
-    (hZ _ (c : S).2).mp fun y hy => by
-      have := Subgroup.mem_center_iff.mp c.2 ⟨y, hy⟩
-      exact (congrArg Subtype.val this).symm
-  let f : Subgroup.center S → Bool := fun c => decide (((c : S) : G) = 1)
-  have hf : Function.Injective f := by
-    intro a b hab
-    have hab' : ((a : S) : G) = 1 ↔ ((b : S) : G) = 1 := by simpa [f] using hab
-    apply Subtype.ext
-    apply Subtype.ext
-    by_cases ha1 : ((a : S) : G) = 1
-    · rw [ha1, hab'.mp ha1]
-    · rw [(hmem a).resolve_left ha1, (hmem b).resolve_left fun h => ha1 (hab'.mpr h)]
-  calc Nat.card (Subgroup.center S) ≤ Nat.card Bool := Nat.card_le_card_of_injective f hf
-    _ = 2 := by simp
 
 variable [Finite G] {T H : Subgroup G}
 
@@ -151,7 +87,7 @@ theorem componentStab_eq_top [IsSimpleGroup G] (hHolt : HoltTheorem1) (h : Hyp T
     have h4' : 4 ≤ Nat.card (Subgroup.center (S : Subgroup G)) := by
       rw [hcen]
       exact h4
-    have h2 := card_center_le_two hZ
+    have h2 := A8S.card_center_le_two hZ
     omega
 
 end Steps
@@ -168,6 +104,6 @@ theorem centralizer_eq_self {G : Type} [Group G] [Finite G] [IsSimpleGroup G]
   · rw [hL.centralizer_T_eq, hK, sup_bot_eq]
   · exfalso
     have hzK : z ∈ oddCoreOf (Subgroup.centralizer (T : Set G)) := hK ▸ Subgroup.mem_top z
-    exact hz1 (eq_one_of_sq_eq_one_of_odd' (h.wc.1.2 z hzT) (odd_orderOf_of_mem_oddCoreOf' hzK))
+    exact hz1 (eq_one_of_sq_eq_one_of_odd (h.wc.1.2 z hzT) (FinalC.odd_orderOf_of_mem_oddCoreOf hzK))
 
 end CFSG.CGT.M24S

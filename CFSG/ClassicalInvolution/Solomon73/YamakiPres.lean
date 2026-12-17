@@ -116,27 +116,9 @@ theorem finite_card_YPG :
     Finite YPG ∧ Nat.card YPG ≤ 1451520 :=
   Certificates.certificate550701
 
-theorem spInvolCheck_holds : spInvolCheck () = true :=
-  Certificates.certificate550702.1
-
-theorem spSympCheck_holds : spSympCheck () = true :=
-  Certificates.certificate550702.2.1
-
-theorem spRelCheck_holds : spRelCheck () = true :=
-  Certificates.certificate550702.2.2.1
-
-theorem spTransvCheck_holds : spTransvCheck () = true :=
-  Certificates.certificate550702.2.2.2.1
-
-theorem spOrbitCheck_holds : spOrbitCheck () = true :=
-  Certificates.certificate550702.2.2.2.2.1
-
-theorem spCoverCheck_holds : spCoverCheck () = true :=
-  Certificates.certificate550702.2.2.2.2.2
-
 theorem yamakiMat_mul_self (i : Fin 12) :
     yamakiMat i * yamakiMat i = 1 := by
-  have h := spInvolCheck_holds
+  have h := CertificateChecks.Batch550702.spInvolCheck_holds
   simp only [spInvolCheck, List.all_eq_true, decide_eq_true_eq] at h
   exact h i (List.mem_finRange i)
 
@@ -146,7 +128,7 @@ theorem yamakiMat_mul_self (i : Fin 12) :
 
 theorem yamakiGL_mem (i : Fin 12) :
     yamakiGL i ∈ StatedSp 3 (ZMod 2) := by
-  have h := spSympCheck_holds
+  have h := CertificateChecks.Batch550702.spSympCheck_holds
   simp only [spSympCheck, List.all_eq_true, decide_eq_true_eq] at h
   exact StatedAPI.mem_statedSp_iff.mpr (h i (List.mem_finRange i))
 
@@ -171,7 +153,7 @@ theorem lift_yamakiSp_rel {r : List (Fin 12 × Bool)}
     (hr : r ∈ yamakiRels) : FreeGroup.lift yamakiSp (FreeGroup.mk r) = 1 := by
   apply spMat_injective
   rw [lift_mk_eq_prod yamakiSp_mul_self, map_list_prod, List.map_map, map_one]
-  have h := spRelCheck_holds
+  have h := CertificateChecks.Batch550702.spRelCheck_holds
   simp only [spRelCheck, List.all_eq_true] at h
   exact wordMat_eq_one_of_halfOK yamakiMat yamakiMat_mul_self (h r hr)
 
@@ -197,7 +179,7 @@ theorem closure_range_yamakiSp :
   have hgen : ∀ k, yamakiSp k ∈ H := fun k => Subgroup.subset_closure ⟨k, rfl⟩
   have htr : ∀ y : Fin 3 ⊕ Fin 3 → ZMod 2,
       yamakiMat 7 *ᵥ y = y + (y ⬝ᵥ (fromBlocks 0 1 (-1) 0 *ᵥ vecOf 9)) • vecOf 9 := by
-    have h := spTransvCheck_holds
+    have h := CertificateChecks.Batch550702.spTransvCheck_holds
     unfold spTransvCheck at h
     exact of_decide_eq_true h
   have hT1 : spTransvection (vecOf 9) (1 : ZMod 2) = yamakiSp 7 := by
@@ -245,12 +227,12 @@ theorem closure_range_yamakiSp :
       rcases List.mem_cons.mp he with rfl | he
       · exact hcen
       · exact ih (c :: seen) hl hseen' e he
-  have hall := horbit yamakiOrbit [9] spOrbitCheck_holds (fun p hp => by
+  have hall := horbit yamakiOrbit [9] CertificateChecks.Batch550702.spOrbitCheck_holds (fun p hp => by
     rw [List.mem_singleton.mp hp]
     exact hc9)
   have hcov : ∀ v : Fin 3 ⊕ Fin 3 → ZMod 2,
       v = 0 ∨ v = vecOf 9 ∨ ∃ e ∈ yamakiOrbit, vecOf e.1 = v := by
-    have h := spCoverCheck_holds
+    have h := CertificateChecks.Batch550702.spCoverCheck_holds
     unfold spCoverCheck at h
     exact of_decide_eq_true h
   apply eq_top_of_transCenter
@@ -266,15 +248,10 @@ theorem yamakiHom_surjective :
   rintro _ ⟨i, rfl⟩
   exact ⟨PresentedGroup.of i, yamakiHom_of i⟩
 
-theorem card_sp62 : Nat.card (StatedSp 3 (ZMod 2)) = 1451520 := by
-  rw [(CFSG.LocalAnalysis.ComponentInitial.SymplecticFlag.symplectic_higher_order_and_Sylow
-    (K := ZMod 2) 2 2 (Nat.card_zmod 2) (r := 3) (by norm_num)).1]
-  decide
-
 theorem yamakiHom_bijective :
     Function.Bijective yamakiHom := by
   have := finite_card_YPG.1
-  exact yamakiHom_surjective.bijective_of_nat_card_le (by rw [card_sp62]; exact finite_card_YPG.2)
+  exact yamakiHom_surjective.bijective_of_nat_card_le (by rw [LocalAnalysis.GLTheoremA.CatB.U4Sp8.card_sp_three]; exact finite_card_YPG.2)
 
 @[expose] noncomputable def yamakiEquiv :
     YPG ≃* StatedSp 3 (ZMod 2) :=
@@ -284,29 +261,12 @@ theorem yamakiEquiv_of
     (i : Fin 12) : yamakiEquiv (PresentedGroup.of i) = yamakiSp i :=
   yamakiHom_of i
 
-theorem isSimpleGroup_sp62 : IsSimpleGroup (StatedSp 3 (ZMod 2)) := by
-  have hs : IsSimpleGroup (StatedProj (StatedSp 3 (ZMod 2))) :=
-    CFSG.ClassicalGroups.Symplectic.isSimpleGroup_statedProj_statedSp (ZMod 2) 3 (by norm_num)
-      (Or.inr (Or.inr ⟨Nat.card_zmod 2, le_rfl⟩))
-  have hbot : (StatedScalars (Fin 3 ⊕ Fin 3) (ZMod 2)).subgroupOf (StatedSp 3 (ZMod 2)) = ⊥ := by
-    rw [eq_bot_iff]
-    intro g hg
-    rw [Subgroup.mem_subgroupOf] at hg
-    obtain ⟨c, hc⟩ := hg
-    have h1 : c = 1 := Units.ext ((show ∀ x : ZMod 2, x ≠ 0 → x = 1 by decide) _ c.ne_zero)
-    rw [Subgroup.mem_bot]
-    apply Subtype.ext
-    rw [← hc, h1, map_one]
-    rfl
-  exact ((QuotientGroup.quotientMulEquivOfEq hbot).trans
-    QuotientGroup.quotientBot).symm.isSimpleGroup
-
 theorem closure_eq_bot_or_nonempty_mulEquiv
     {G : Type*} [Group G] (x : Fin 12 → G)
     (hx : ∀ r ∈ yamakiRels, FreeGroup.lift x (FreeGroup.mk r) = 1) :
     Subgroup.closure (Set.range x) = ⊥ ∨
       Nonempty (↥(Subgroup.closure (Set.range x)) ≃* StatedSp 3 (ZMod 2)) :=
-  haveI := isSimpleGroup_sp62
+  haveI := LocalAnalysis.GLTheoremA.CatB.U4Sp8.isSimpleGroup_sp_three
   closure_eq_bot_or_nonempty_mulEquiv_of yamakiEquiv x hx
 
 theorem closure_eq_bot_or_exists_mulEquiv
@@ -315,7 +275,17 @@ theorem closure_eq_bot_or_exists_mulEquiv
     Subgroup.closure (Set.range x) = ⊥ ∨
       ∃ f : ↥(Subgroup.closure (Set.range x)) ≃* StatedSp 3 (ZMod 2),
         ∀ i, f ⟨x i, Subgroup.subset_closure ⟨i, rfl⟩⟩ = yamakiSp i := by
-  have := isSimpleGroup_sp62
+  have := LocalAnalysis.GLTheoremA.CatB.U4Sp8.isSimpleGroup_sp_three
   simpa only [yamakiEquiv_of] using closure_eq_bot_or_exists_mulEquiv_of yamakiEquiv x hx
+
+end CFSG.ClassicalInvolution.Solomon73.Yamaki
+
+end
+
+namespace CFSG.ClassicalInvolution.Solomon73.Yamaki
+
+public theorem spMat_yamakiSp (i : Fin 12) :
+    spMat (yamakiSp i) = yamakiMat i :=
+  rfl
 
 end CFSG.ClassicalInvolution.Solomon73.Yamaki

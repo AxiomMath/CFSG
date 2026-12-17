@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.EvenBN.Tits.Model.E32NormF
 public import CFSG.LocalAnalysis.EvenBN.Tits.N.Defs
 public import CFSG.LocalAnalysis.EvenBN.Tits.N.P3S14Gen
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
 
 public section
 
@@ -66,7 +67,7 @@ theorem lift_mem_M (hd : d.Hyp) {x : Equiv.Perm (Fin 1755)} (hxD : x ∈ titsD)
 
 theorem parrottV_mem_normalizer_hatE (i : ℕ) :
     Model.parrottV i ∈ normalizer (Model.hatE : Set (Equiv.Perm (Fin 1755))) :=
-  Model.twoF4H_le_normalizer_hatE (Model.twoF4S_le_twoF4H (Model.parrottV_mem_twoF4S i))
+  Model.twoF4H_le_normalizer_hatE (CFSG.Quasithin.twoF4S_le_twoF4H (Model.parrottV_mem_twoF4S i))
 
 theorem parrottV_seven_mem_titsD : Model.parrottV 7 ∈ titsD :=
   (Model.parrottV_mem_titsD_iff (by norm_num)).2 (by decide)
@@ -76,9 +77,6 @@ theorem parrottV_two_mem_titsD : Model.parrottV 2 ∈ titsD :=
 
 theorem pv7_mem_F : d.pv 7 ∈ d.F :=
   Data.mem_liftSub.2 ⟨Model.parrottV 7, Model.parrottV_seven_mem_parrottF, parrottV_seven_mem_titsD, rfl⟩
-
-theorem pv7_mem_M (hd : d.Hyp) : d.pv 7 ∈ d.M :=
-  lift_mem_M hd parrottV_seven_mem_titsD (parrottV_mem_normalizer_hatE 7)
 
 theorem pv2_mem_M (hd : d.Hyp) : d.pv 2 ∈ d.M :=
   lift_mem_M hd parrottV_two_mem_titsD (parrottV_mem_normalizer_hatE 2)
@@ -126,7 +124,7 @@ theorem t_not_mem_P1 (hd : d.Hyp) (h13 : Node13 d) (hP1a : IsElemAbelian 2 (P1 d
     exact ⟨f, hfF, rfl⟩
   obtain ⟨p, hp, hpe⟩ := hmem
   have hpt : p * d.t * p⁻¹ = d.t := by
-    rw [elemAbelian_comm hP1a hp ht]
+    rw [RankThreeTheoremC.parity_comm hP1a hp ht]
     group
   rw [hpt] at hpe
   exact hf1 (mul_left_cancel (hpe.symm.trans (mul_one _).symm))
@@ -179,7 +177,7 @@ theorem inf_centralizer_eq_conj_F (hd : d.Hyp) (h11 : Node11 d z₀) {s k : G}
   constructor
   · rintro ⟨huV, huC⟩
     have huD : u ∈ d.B.map (MulAut.conj k).toMonoidHom :=
-      hDB ▸ mem_sup_right (mem_inf.2 ⟨huV, huC⟩)
+      hDB ▸ Subgroup.mem_sup_right (mem_inf.2 ⟨huV, huC⟩)
     rw [hVP] at huV
     rw [mem_map_conj_iff'] at huV huD
     rw [mem_map_conj_iff']

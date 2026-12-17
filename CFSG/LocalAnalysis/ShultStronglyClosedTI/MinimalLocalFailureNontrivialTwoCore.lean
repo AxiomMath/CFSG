@@ -8,6 +8,9 @@ public import CFSG.LocalAnalysis.ShultStronglyClosedTI.MinimalLocalFailureNontri
 public import CFSG.LocalAnalysis.ShultStronglyClosedTI.MinimalLocalFailureNontrivialTwoCoreFactor
 public import CFSG.LocalAnalysis.ShultStronglyClosedTI.MinimalLocalFailureLinearPointKernelSemilinear
 public import CFSG.LocalAnalysis.ShultStronglyClosedTI.MinimalLocalFailureLinearPointKernelStatement
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Shared.Mathlib.GroupTheory.Index_3
 
 public noncomputable section
 
@@ -106,9 +109,9 @@ theorem minimalLocalFailure_nontrivial_pair_two_core_forces_two_centralizer_of_c
   have hCH : C ≤ H := inf_le_left
   have hQC : Q ≤ C := le_inf hQH (Subgroup.le_centralizer_iff_isMulCommutative.mpr hQab.1)
   have hQn' : ∀ g ∈ H, ∀ y ∈ Q, g * y * g⁻¹ ∈ Q := fun g hg y hy =>
-    conj_mem_of_normal_subgroupOf hQH hQn hg hy
+    OddStandard.SmallF3.Omega.conj_mem_of_normal hQH hQn hg hy
   have hMn : ∀ g ∈ H, ∀ m ∈ M, g * m * g⁻¹ ∈ M := fun g hg m hm =>
-    conj_mem_of_normal_subgroupOf hMH (TwoCoreGrowth.pointTwoCoreImage_normal H) hg hm
+    OddStandard.SmallF3.Omega.conj_mem_of_normal hMH (TwoCoreGrowth.pointTwoCoreImage_normal H) hg hm
   have hCn : ∀ g ∈ H, ∀ c ∈ C, g * c * g⁻¹ ∈ C := by
     intro g hg c hc
     obtain ⟨hcH, hcQ⟩ := Subgroup.mem_inf.mp hc
@@ -119,8 +122,8 @@ theorem minimalLocalFailure_nontrivial_pair_two_core_forces_two_centralizer_of_c
     calc y * (g * c * g⁻¹) = g * ((g⁻¹ * y * g⁻¹⁻¹) * c) * g⁻¹ := by group
       _ = g * (c * (g⁻¹ * y * g⁻¹⁻¹)) * g⁻¹ := by rw [hc']
       _ = g * c * g⁻¹ * y := by group
-  have hHM : H ≤ Subgroup.normalizer (M : Set G) := le_normalizer_of_forall_conj_mem hMn
-  have hHQ : H ≤ Subgroup.normalizer (Q : Set G) := le_normalizer_of_forall_conj_mem hQn'
+  have hHM : H ≤ Subgroup.normalizer (M : Set G) := le_normalizer_of_forall_conj hMn
+  have hHQ : H ≤ Subgroup.normalizer (Q : Set G) := le_normalizer_of_forall_conj hQn'
   have hWC : W ≤ C := hWJ.trans hJC
   have hWcomm : ∀ a ∈ W, ∀ a' ∈ W, a * a' = a' * a := by
     intro a ha a' ha'
@@ -129,7 +132,7 @@ theorem minimalLocalFailure_nontrivial_pair_two_core_forces_two_centralizer_of_c
   have hJNQ : J ≤ Subgroup.normalizer (Q : Set G) :=
     hJQ.trans (Subgroup.centralizer_le_normalizer _)
   have hQJcard : Nat.card (Q ⊔ J : Subgroup G) = q * Nat.card J := by
-    have h1 := card_sup_mul_card_inf_of_le_normalizer hJNQ
+    have h1 := GroupTheory.card_sup_mul_card_inf_of_normalizes hJNQ
     rwa [hQJ, Subgroup.card_bot, mul_one] at h1
   obtain ⟨c, -, hc⟩ := (Nat.dvd_prime_pow Nat.prime_two).mp
     (show (Q ⊔ J).relIndex C ∣ 2 ^ (e * 2) by rw [pow_mul, ← hQe]; exact hidx)
@@ -191,7 +194,7 @@ theorem minimalLocalFailure_nontrivial_pair_two_core_forces_two_centralizer_of_c
   have hMW : M ⊓ W = ⊥ := (Subgroup.disjoint_of_coprime_natCard hcopMW).eq_bot
   have hMWC : M ⊔ W = C := by
     apply Subgroup.eq_of_le_of_card_ge (sup_le hMC hWC)
-    have h1 := card_sup_mul_card_inf_of_le_normalizer ((hWC.trans hCH).trans hHM)
+    have h1 := GroupTheory.card_sup_mul_card_inf_of_normalizes ((hWC.trans hCH).trans hHM)
     rw [hMW, Subgroup.card_bot, mul_one, hMcard2] at h1
     rw [h1, hCcard]
   by_cases hW : W = ⊥

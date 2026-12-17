@@ -7,6 +7,10 @@ public import CFSG.RankThree.PartTwo.Sec13.Item138ProofExists
 public import CFSG.RankThree.PartTwo.Sec13.Item138ProofTools
 public import CFSG.RankThree.PartTwo.Sec13.Item136Pair
 import CFSG.RankThree.PartOne.KC.LinearCommutantSemi
+import CFSG.Mathlib.Algebra.Group.Even
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 
@@ -205,7 +209,7 @@ theorem coe_e₂_apply {Y : Type*} [Group Y] (e : Y ≃* projectiveSL 3 F) (q : 
     simp only [MulAut.congr_apply, MulEquiv.trans_apply, MulEquiv.symm_apply_apply] at this
     rw [this, ← hs, conjAut_proj]
   simp only [MulEquiv.trans_apply]
-  rw [h1, ← hs, hsymm, hsymm, Sec4.coe_slToPsl, Sec4.coe_slToPsl, toGL_slConjugation, map_mul,
+  rw [h1, ← hs, hsymm, hsymm, Sec4.coe_slToPsl, Sec4.coe_slToPsl, GH74.KGroups.L3Eps.slConj_toGL, map_mul,
     map_mul, map_inv]
 
 theorem mk_diagUnits_ne_one {t : Fˣ} (ht : t ≠ 1) :
@@ -236,7 +240,7 @@ theorem census228L3TypePSLEven_holds : Census228L3TypePSLEven := by
   set Y := X ⧸ aschbacherSolvableCore 3 X with hY
   set θG := inSubgroup (aschbacherSolvableCore 3) X with hθG
   have hAe : IsElemAbelian 3 A := hAmax.prop
-  have hAp : IsPGroup 3 A := Item22Res4Proof.isPGroup_of_elemAbelian hAe
+  have hAp : IsPGroup 3 A := LocalAnalysis.GLTheoremA.H1017.isPGroup_of_elemAbelian3' hAe
   have hEmax : ∀ B : Subgroup G, IsElemAbelian 3 B → A ≤ B → B = A :=
     fun B hB hAB => le_antisymm (hAmax.2 hB hAB) hAB
   have hAθ : ∀ w ∈ A, w ∈ θG → w = 1 := fun w hwA hwθ =>
@@ -265,7 +269,7 @@ theorem census228L3TypePSLEven_holds : Census228L3TypePSLEven := by
   set E' : Subgroup (MulAut (projectiveSL 3 F)) :=
     (Sec4.thetaAct hAN).range.map (MulAut.congr e).toMonoidHom with hE'
   have hE'e : IsElemAbelian 3 E' :=
-    Sec4.isElemAbelian_map _ (Sec4.isElemAbelian_range_thetaAct hAN hAe)
+    LocalAnalysis.RankThreeTheoremC.r1s_isElemAbelian_map _ (Sec4.isElemAbelian_range_thetaAct hAN hAe)
   have hE'9 : Nat.card E' = 9 := by
     rw [hE', Subgroup.card_map_of_injective (MulAut.congr e).injective]
     have h1 := Item223CensusProof.card_range_thetaAct hAN
@@ -282,7 +286,7 @@ theorem census228L3TypePSLEven_holds : Census228L3TypePSLEven := by
     rintro _ ⟨_, ⟨⟨a, ha⟩, rfl⟩, rfl⟩
     exact ⟨a, ha, rfl⟩
   obtain ⟨x, hx⟩ := mem_linearAutGroup_iff.mp (hlin b hbA)
-  have hβ3 := thetaQuotMulAut_pow_three hbN (hAe.2 b hbA)
+  have hβ3 := Sec11.KS11LieProof.thetaQuotMulAut_pow_three hbN (hAe.2 b hbA)
   have hxZ : x ∉ StatedScalars (Fin 3) F := by
     rintro ⟨c, hc⟩
     apply hβ1
@@ -320,7 +324,7 @@ theorem census228L3TypePSLEven_holds : Census228L3TypePSLEven := by
     have : 0 < Nat.card F := Nat.card_pos
     omega
   have hZ : Subgroup.center Y = ⊥ :=
-    Sec13.center_eq_bot_of_mulEquiv e₂ (Sec13.center_projImage_slPi hK hq hq2)
+    GorensteinWalter.center_eq_bot_of_mulEquiv e₂ (Sec13.center_projImage_slPi hK hq hq2)
   have hπ : true = false → UnitaryFieldData p f F := fun h => absurd h (by decide)
   have hq' : true = false → Sec4.ModThree false (p ^ f) := fun h => absurd h (by decide)
   have hτ0 : τ ≠ 0 := by
@@ -363,7 +367,7 @@ theorem census228L3TypePSLEven_holds : Census228L3TypePSLEven := by
     apply e₂.injective
     apply Subtype.ext
     rw [map_pow, map_one, Subgroup.coe_pow, Subgroup.coe_one, he₂', ← map_pow, conj_pow,
-      Sec4.cycThree_pow_three, mul_one, mul_inv_cancel, map_one]
+      Sec13.RonanItem137PGL.cycThree_cube, mul_one, mul_inv_cancel, map_one]
   have hy12 : y₁ * y₂ = y₂ * y₁ := by
     apply e₂.injective
     apply Subtype.ext
@@ -383,7 +387,7 @@ theorem census228L3TypePSLEven_holds : Census228L3TypePSLEven := by
         ProjGenLinGroup (Fin 3) F) = 1 := by
       rw [h1, map_one, Subgroup.coe_one]
     rw [he₁, map_mul, map_mul, map_inv] at h2
-    apply Sec13.Item138Proof.mk_diagTau_ne_one hτ hτ1
+    apply Sec14.L3PGL.mk_d_ne_one hτ hτ1
     calc ProjGenLinGroup.mk (Sec4.diagTau hτ) = (ProjGenLinGroup.mk g)⁻¹ *
           (ProjGenLinGroup.mk g * ProjGenLinGroup.mk (Sec4.diagTau hτ) *
             (ProjGenLinGroup.mk g)⁻¹) * ProjGenLinGroup.mk g := by group
@@ -529,7 +533,7 @@ theorem census228L3TypePSLEven_holds : Census228L3TypePSLEven := by
     have h2 : MulAut.conj (n₁ : Y) = 1 := by
       rw [← Item22Res4Proof.thetaAct_eq_conj hAN hn₁A]
       exact h1
-    have h3 : (n₁ : Y) = 1 := Item22Res4Proof.conj_injective_of_center_eq_bot hZ
+    have h3 : (n₁ : Y) = 1 := conj_injective_of_center_bot hZ
       (by rw [h2, map_one])
     exact hy₁1 (hn₁ ▸ h3)
   have hlt : C₀ < fixedSubgroupOf ρm :=

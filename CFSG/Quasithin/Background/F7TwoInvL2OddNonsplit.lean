@@ -3,6 +3,7 @@ module
 public import CFSG.Quasithin.Background.F7TwoInvL2OddUnip
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.PGL2DeterminantSquare
 public import CFSG.Dihedral.Glauberman.DicksonMaxUp
+import CFSG.Mathlib.Algebra.Ring.Parity
 
 public section
 
@@ -71,11 +72,6 @@ theorem exists_prime_pow_of_isOddPrimePower [Finite K] (hK : IsOddPrimePower (Na
   obtain ⟨p, n, hp, hpodd, -, hKcard⟩ := hK
   exact ⟨p, n, ⟨hp⟩, fun h => (Nat.not_even_iff_odd.2 hpodd) (h ▸ even_two), hKcard⟩
 
-theorem ringChar_ne_two_of_isOddPrimePower [Finite K] (hK : IsOddPrimePower (Nat.card K)) :
-    ringChar K ≠ 2 := by
-  obtain ⟨p, n, hp, hp2, hKcard⟩ := exists_prime_pow_of_isOddPrimePower hK
-  exact CFSG.Glauberman.Dickson.MaxUp.ringChar_ne_two hKcard hp2
-
 theorem mem_nonsplitSL_or_isAntiNS_of_mem_normalizer [Fintype K] (hF : ringChar K ≠ 2) {ν : K}
     (hν : ¬ IsSquare ν) (hq : 5 ≤ Fintype.card K) {M : SL(2, K)}
     (hM : mk M ∈ Subgroup.normalizer (nonsplitTorus ν : Set (PSL2 K))) :
@@ -134,7 +130,7 @@ theorem pgl2InnerAutPSL2_N0_of_mem_normalizer [Finite K] (hK : IsOddPrimePower (
   refine N0_mul_toPGL_mk_comm _ _ (mem_nonsplitSL_or_isAntiNS_of_mem_normalizer
     (ringChar_ne_two_of_isOddPrimePower hK) hν ?_ hg)
   rw [← Nat.card_eq_fintype_card]
-  exact five_le_of_odd_of_three_lt (odd_of_isOddPrimePower hK) hcard
+  exact five_le_of_odd_of_three_lt (GH74.GLS.IVK.odd_of_isOddPrimePower hK) hcard
 
 theorem normalizer_nonsplitTorus_le_fix_N0 [Finite K] (hK : IsOddPrimePower (Nat.card K))
     (hcard : 3 < Nat.card K) {ν : K} (hν : ¬ IsSquare ν) :
@@ -157,7 +153,7 @@ theorem isCoatom_fixSubgroup_N0 [Finite K]
     (hq9 : Nat.card K ≠ 9) {ν : K} (hν : ¬ IsSquare ν) :
     IsCoatom (fixSubgroup (pgl2InnerAutPSL2 K hK hcard (N0 ν (ne_zero_of_not_isSquare hν)))) := by
   obtain ⟨p, n, hp, hp2, hKcard⟩ := exists_prime_pow_of_isOddPrimePower hK
-  have hq5 : 5 ≤ p ^ n := hKcard ▸ five_le_of_odd_of_three_lt (odd_of_isOddPrimePower hK) hcard
+  have hq5 : 5 ≤ p ^ n := hKcard ▸ five_le_of_odd_of_three_lt (GH74.GLS.IVK.odd_of_isOddPrimePower hK) hcard
   have hcoN := CFSG.Glauberman.Dickson.MaxUp.isCoatom_normalizer_nonsplitTorus hKcard hp2 hq5
     (hKcard ▸ hq7) (hKcard ▸ hq9) hν
   have hle := normalizer_nonsplitTorus_le_fix_N0 hK hcard hν

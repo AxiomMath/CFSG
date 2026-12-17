@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.StandardType.GGOmegaPlusRootGenDefs
 public import CFSG.LocalAnalysis.StandardType.GGOmegaNsRootGenDefs
+import CFSG.Mathlib.Data.ZMod.Basic
+import CFSG.Mathlib.LinearAlgebra.DFinsupp
 
 public section
 
@@ -17,47 +19,6 @@ variable {F : Type} [Field F] [Finite F] [CharP F 2] {V : Type} [AddCommGroup V]
   [FiniteDimensional F V] {Q : QuadraticForm F V} {p : ℕ}
   {k : ℕ} {U : Fin k → Submodule F V} {e : Fin k → ↥(orthDerived Q)}
   {E : Subgroup ↥(orthDerived Q)}
-
-omit [Finite F] [CharP F 2] [FiniteDimensional F V] in
-private theorem noncommProd_apply_of_eq_of_ne {ι : Type*} [DecidableEq ι] (s : Finset ι)
-    (g : ι → V ≃ₗ[F] V)
-    (hcomm : (s : Set ι).Pairwise fun x y => Commute (g x) (g y)) {c : ι} (hc : c ∈ s)
-    {x : V} (h : ∀ i ∈ s, i ≠ c → g i x = x) :
-    (s.noncommProd g hcomm) x = g c x := by
-  induction s using Finset.induction_on with
-  | empty => exact absurd hc (Finset.notMem_empty c)
-  | insert a s ha ih =>
-    rw [Finset.noncommProd_insert_of_notMem s a g hcomm ha]
-    have hcomm' : (s : Set ι).Pairwise fun x y => Commute (g x) (g y) :=
-      hcomm.mono fun _ hy => Finset.mem_insert_of_mem hy
-    by_cases hac : a = c
-    · subst hac
-      have h1 : (s.noncommProd g hcomm') x = x := by
-        refine Finset.noncommProd_induction s g hcomm' (fun y => y x = x) ?_
-          rfl ?_
-        · intro u v hu hv
-          rw [mul_apply_eq_comp, hv, hu]
-        · intro i hi
-          exact h i (Finset.mem_insert_of_mem hi) fun hia => ha (hia ▸ hi)
-      rw [mul_apply_eq_comp, h1]
-    · have hcs : c ∈ s := by
-        rcases Finset.mem_insert.mp hc with hca | hcs
-        · exact absurd hca.symm hac
-        · exact hcs
-      have h1 : (s.noncommProd g hcomm') x = g c x :=
-        ih hcomm' hcs fun i hi hic => h i (Finset.mem_insert_of_mem hi) hic
-      rw [mul_apply_eq_comp, h1]
-      have hcomm_ac : Commute (g a) (g c) :=
-        hcomm (Finset.mem_insert_self a s) (Finset.mem_insert_of_mem hcs) hac
-      rw [← mul_apply_eq_comp, hcomm_ac.eq, mul_apply_eq_comp,
-        h a (Finset.mem_insert_self a s) hac]
-
-omit [Finite F] [CharP F 2] [FiniteDimensional F V] in
-private theorem pow_apply_eq_of_apply_eq {g : V ≃ₗ[F] V} {x : V} (h : g x = x) (n : ℕ) :
-    (g ^ n) x = x := by
-  induction n with
-  | zero => rfl
-  | succ n ih => rw [pow_succ, mul_apply_eq_comp, h, ih]
 
 private theorem tau_mem_closure_image_of_eq_one {G : Type*} [Group G] {p k : ℕ} [NeZero p]
     (τ : (Fin k → Multiplicative (ZMod p)) →* G) (e' : Fin k → G)
@@ -82,7 +43,7 @@ private theorem tau_mem_closure_image_of_eq_one {G : Type*} [Group G] {p k : ℕ
     have h1 : τ (f * X⁻¹) ∈ Subgroup.closure (e' '' (s : Set (Fin k))) := ih (f * X⁻¹) hf'
     have h2 : τ X ∈
         Subgroup.closure (e' '' ((insert c s : Finset (Fin k)) : Set (Fin k))) := by
-      rw [hX, ← ofAdd_toAdd (f c), SpCoord.mulSingle_ofAdd_eq_pow, map_pow, hτ c]
+      rw [hX, ← ofAdd_toAdd (f c), mulSingle_ofAdd_eq_pow, map_pow, hτ c]
       refine Subgroup.pow_mem _ (Subgroup.subset_closure ?_) _
       exact ⟨c, by simp, rfl⟩
     have h3 : τ f = τ (f * X⁻¹) * τ X := by
@@ -122,7 +83,7 @@ private theorem eq_zero_of_pow_apply_eq_on_plane (hF : IsPlaneFrame Q p U e E) (
   have hefix : ∀ x ∈ U c, (e c : V ≃ₗ[F] V) x = x := by
     intro x hx
     have h1 : (((e c : V ≃ₗ[F] V) ^ n) ^ m) x = x :=
-      pow_apply_eq_of_apply_eq (h x hx) m
+      LocalAnalysis.GLTheoremA.T173U.exists_mem_normalizer_map_eq_aux20 (h x hx) m
     rw [← hnm, pow_mul]
     exact h1
   obtain ⟨x, hx, hx0⟩ := exists_ne_zero_mem_of_finrank_eq_two (U c) (hF.finrank_eq c)
@@ -191,7 +152,7 @@ theorem exists_frameTorus (hF : IsPlaneFrame Q p U e E) (hp : p.Prime) :
         rw [TableBSymp.zmodPowHom_apply]
         rfl
       rw [hcoord]
-      exact pow_apply_eq_of_apply_eq (hF.apply_of_perp i x hxperp) _
+      exact LocalAnalysis.GLTheoremA.T173U.exists_mem_normalizer_map_eq_aux20 (hF.apply_of_perp i x hxperp) _
     rw [hcoe]
     change (Subgroup.subtype (orthDerived Q)
       (Finset.univ.noncommProd (fun i => coord i (f i))

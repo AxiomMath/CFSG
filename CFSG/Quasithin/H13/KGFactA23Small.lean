@@ -6,6 +6,7 @@ public import CFSG.Sporadic.J1
 public import CFSG.LocalAnalysis.QuasithinUnique.K1.OddClassical
 public import CFSG.LocalAnalysis.QuasithinUnique.Unconstrained.Rank
 public import CFSG.RankThree.SubgroupLists.QuasisimpleRankTwo
+import CFSG.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
 
 public section
 
@@ -17,14 +18,10 @@ section Rank
 
 variable {S : Type} [Group S] [Finite S]
 
-omit [Finite S] in
-theorem isPGroup_of_isElemAbelian {E : Subgroup S} (hE : CFSG.Open.IsElemAbelian 2 E) :
-    IsPGroup 2 E := CFSG.Open.IsElemAbelian.isPGroup hE
-
 theorem card_le_of_isElemAbelian_of_card {a m : ℕ} (hS : Nat.card S = 2 ^ a * m) (hm : ¬ 2 ∣ m)
     {E : Subgroup S} (hE : CFSG.Open.IsElemAbelian 2 E) : Nat.card E ≤ 2 ^ a := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  obtain ⟨k, hk⟩ := IsPGroup.iff_card.mp (isPGroup_of_isElemAbelian hE)
+  obtain ⟨k, hk⟩ := IsPGroup.iff_card.mp (LocalAnalysis.WeakClosure81.b12_TwelveSubgroup_isPGroup_of_isElemAbelian hE)
   have h1 : 2 ^ k ∣ 2 ^ a * m := by
     rw [← hk, ← hS]
     exact Subgroup.card_subgroup_dvd_card E
@@ -33,19 +30,6 @@ theorem card_le_of_isElemAbelian_of_card {a m : ℕ} (hS : Nat.card S = 2 ^ a * 
   have h2 : 2 ^ k ∣ 2 ^ a := hcop.dvd_of_dvd_mul_right h1
   rw [hk]
   exact Nat.le_of_dvd (by positivity) h2
-
-theorem card_le_of_isElemAbelian_of_twoRank_le {r : ℕ} (h : CFSG.Assembly.twoRank S ≤ r)
-    {E : Subgroup S} (hE : CFSG.Open.IsElemAbelian 2 E) : Nat.card E ≤ 2 ^ r := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  obtain ⟨k, hk⟩ := IsPGroup.iff_card.mp (isPGroup_of_isElemAbelian hE)
-  have hk' : k ≤ CFSG.Assembly.twoRank S := by
-    refine le_csSup ⟨Nat.card S, ?_⟩ ⟨E, le_top, hE, hk⟩
-    rintro r ⟨B, -, -, hB⟩
-    calc r ≤ 2 ^ r := (Nat.lt_pow_self (by norm_num : 1 < 2)).le
-      _ = Nat.card B := hB.symm
-      _ ≤ Nat.card S := Subgroup.card_le_card_group B
-  rw [hk]
-  exact Nat.pow_le_pow_right (by norm_num) (hk'.trans h)
 
 end Rank
 
@@ -87,9 +71,6 @@ section Transport
 
 variable {S T : Type} [Group S] [Group T]
 
-theorem isElemAbelian_map (f : S →* T) {E : Subgroup S} (hE : CFSG.Open.IsElemAbelian 2 E) :
-    CFSG.Open.IsElemAbelian 2 (E.map f) := CFSG.SectionRank.isElemAbelian_map hE _
-
 end Transport
 
 section OddLie
@@ -106,7 +87,7 @@ theorem card_le_four_of_psl2_odd {p f : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) (hf 
   have hK : CFSG.GorensteinWalter.IsOddPrimePower (Nat.card K) :=
     ⟨p, f, hp, hp.odd_of_ne_two hp2, hf, by rw [Nat.card_eq_fintype_card, hcard]⟩
   have hD := CFSG.GorensteinWalter.psl2_odd_hasDihedralSylowTwo_model K hK
-  obtain ⟨T, hET⟩ := IsPGroup.exists_le_sylow (isPGroup_of_isElemAbelian hE)
+  obtain ⟨T, hET⟩ := IsPGroup.exists_le_sylow (LocalAnalysis.WeakClosure81.b12_TwelveSubgroup_isPGroup_of_isElemAbelian hE)
   obtain ⟨m, hm, ⟨eT⟩⟩ := hD (T.mapSurjective (f := e.toMonoidHom) e.surjective)
   let eT' : ↥(T : Subgroup S) ≃* DihedralGroup (2 ^ m) :=
     ((T : Subgroup S).equivMapOfInjective e.toMonoidHom e.injective).trans eT
@@ -149,19 +130,6 @@ theorem twoRank_proj_le_two_of_det {K : Type} [Field K] [Finite K] (hodd : Odd (
     hN]
   exact CFSG.RankThree.SubgroupLists.twoRank_le_two_of_det_eq_one hodd hdet
 
-theorem det_eq_one_of_mem_closure {K : Type} [Field K] {X : Set (GL (Fin 3) K)}
-    (hX : ∀ A ∈ X, (A : Matrix (Fin 3) (Fin 3) K).det = 1) {g : GL (Fin 3) K}
-    (hg : g ∈ Subgroup.closure X) : (g : Matrix (Fin 3) (Fin 3) K).det = 1 := by
-  have h1 : g ∈ (Matrix.GeneralLinearGroup.det : GL (Fin 3) K →* Kˣ).ker := by
-    refine (Subgroup.closure_le _).2 ?_ hg
-    intro A hA
-    rw [SetLike.mem_coe, MonoidHom.mem_ker]
-    apply Units.ext
-    rw [Matrix.GeneralLinearGroup.val_det_apply]
-    exact hX A hA
-  have h2 := congrArg Units.val (MonoidHom.mem_ker.1 h1)
-  rwa [Matrix.GeneralLinearGroup.val_det_apply] at h2
-
 omit [Finite S] in
 theorem card_le_four_of_psl3_odd {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2)
     (h : StatedClassicalModel S .PSL 3 p 1) {E : Subgroup S}
@@ -170,7 +138,7 @@ theorem card_le_four_of_psl3_odd {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2)
   have hodd : Odd (Nat.card K) := by rw [hcard, pow_one]; exact hp.odd_of_ne_two hp2
   have h1 := card_le_of_isElemAbelian_of_twoRank_le
     (twoRank_proj_le_two_of_det hodd fun g hg => det_eq_one_of_mem_closure (fun A hA => hA) hg)
-    (isElemAbelian_map e.toMonoidHom hE)
+    (Timmesfeld.Bridge.Asc72.otg2_isElemAbelian_map e.toMonoidHom hE)
   calc Nat.card E = Nat.card ↥(E.map e.toMonoidHom) :=
         (Subgroup.card_map_of_injective e.injective).symm
     _ ≤ 2 ^ 2 := h1
@@ -197,7 +165,7 @@ theorem card_le_four_of_psu3_odd {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2)
     rwa [Matrix.GeneralLinearGroup.val_det_apply] at h2
   have h1 := card_le_of_isElemAbelian_of_twoRank_le
     (twoRank_proj_le_two_of_det hodd hdetSU)
-    (isElemAbelian_map e.toMonoidHom hE)
+    (Timmesfeld.Bridge.Asc72.otg2_isElemAbelian_map e.toMonoidHom hE)
   calc Nat.card E = Nat.card ↥(E.map e.toMonoidHom) :=
         (Subgroup.card_map_of_injective e.injective).symm
     _ ≤ 2 ^ 2 := h1

@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.WeakClosure81.SevenTwelveConfLift
 public import CFSG.LocalAnalysis.WeakClosure81.SevenTwelveConfSpMain
 public import CFSG.LocalAnalysis.WeakClosure81.SevenTwelveConfPSU
+import CFSG.Shared.Mathlib.GroupTheory.PGroup
 
 public section
 

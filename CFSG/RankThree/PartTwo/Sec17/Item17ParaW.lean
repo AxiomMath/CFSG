@@ -16,10 +16,6 @@ section Para
 variable {G : Type} [Group G] [Finite G] {A : Subgroup G} {p : ℕ}
 
 omit [Finite G] in
-theorem xA_le_normalizer (A : Subgroup G) : xA A ≤ Subgroup.normalizer (A : Set G) :=
-  (pPrimeCoreOf_le 3 _).trans (Subgroup.centralizer_le_normalizer _)
-
-omit [Finite G] in
 theorem xA_le_centralizer_of_mem {a : G} (ha : a ∈ A) :
     xA A ≤ Subgroup.centralizer ({a} : Set G) :=
   (pPrimeCoreOf_le 3 _).trans (Subgroup.centralizer_le (Set.singleton_subset_iff.mpr ha))
@@ -34,7 +30,7 @@ theorem qStar_eq_conj
   constructor
   · exact fun hR => htr Q hQ R hR
   · rintro ⟨x, hx, rfl⟩
-    exact map_conj_mem_qStarTop (xA_le_normalizer A hx) hQ
+    exact map_conj_mem_qStarTop (Sec16.Proof162.xA_le_normalizer A hx) hQ
 
 theorem not_three_dvd_card_qStar
     (htr : ∀ Q₁ ∈ scriptQPiStar A (lB A) ⊤ (piOf p), ∀ Q₂ ∈ scriptQPiStar A (lB A) ⊤ (piOf p),
@@ -60,7 +56,7 @@ theorem normalizerMonoidHom_inv_mul_eq {g x : G} (hg : g ∈ Subgroup.normalizer
     (hxg : x⁻¹ * g ∈ Subgroup.normalizer (A : Set G)) :
     A.normalizerMonoidHom ⟨x⁻¹ * g, hxg⟩ = A.normalizerMonoidHom ⟨g, hg⟩ := by
   ext a
-  rw [Sec4.normalizerMonoidHom_apply_coe, Sec4.normalizerMonoidHom_apply_coe]
+  rw [StandardType.GGRootNorm.coe_normalizerMonoidHom, StandardType.GGRootNorm.coe_normalizerMonoidHom]
   have hga : g * (a : G) * g⁻¹ ∈ A := (Subgroup.mem_normalizer_iff.mp hg a).mp a.2
   have hcomm : x⁻¹ * (g * a * g⁻¹) = g * a * g⁻¹ * x⁻¹ :=
     (Subgroup.mem_centralizer_iff.mp (inv_mem hx) _ hga).symm

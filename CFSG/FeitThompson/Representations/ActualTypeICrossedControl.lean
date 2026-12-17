@@ -16,6 +16,7 @@ import CFSG.FeitThompson.Representations.FrobeniusAbelianKernelInducedCharacters
 import CFSG.FeitThompson.Representations.RegularRepresentationContainsIrreducibles
 import CFSG.FeitThompson.Local.PrimeCentralizerTransitiveHyperplanes
 public import CFSG.FeitThompson.Representations.NormalInducedSupportBasis
+import CFSG.Mathlib.Basic.Complex.Basic
 
 namespace CFSG.FeitThompson.Proofs
 
@@ -41,28 +42,17 @@ theorem dadeDomain_eq_sigmaPacketSupport [Finite G] {L : Subgroup G}
   rw [CFSG.FeitThompson.dadeSupportDomain_eq, CFSG.FeitThompson.Prep08.sigmaPacketSupport_eq_totalDadeSupport, hSL]
   rfl
 
-theorem hallCoreIn_eq_map (L : Subgroup G) :
-    CFSG.FeitThompson.hallCoreIn L = (hallCore ↥L).map L.subtype := (rfl)
-
 theorem image_coe_hallCore_sdiff_one (L : Subgroup G) :
     (fun x : ↥L => (x : G)) '' (((hallCore ↥L : Subgroup ↥L) : Set ↥L) \ {1})
       = (CFSG.FeitThompson.hallCoreIn L : Set G) \ {1} := by
   ext z
   simp only [Set.mem_image, Set.mem_sdiff, Set.mem_singleton_iff, SetLike.mem_coe,
-    hallCoreIn_eq_map, Subgroup.mem_map]
+    hallCoreIn_eq, Subgroup.mem_map]
   constructor
   · rintro ⟨x, ⟨hx, hx1⟩, rfl⟩
     exact ⟨⟨x, hx, rfl⟩, fun h => hx1 (Subtype.ext h)⟩
   · rintro ⟨⟨x, hx, rfl⟩, hz1⟩
     exact ⟨x, ⟨hx, fun h => hz1 (congrArg (fun y : ↥L => (y : G)) h)⟩, rfl⟩
-
-theorem extendSub_eq_extendByZero (K : Subgroup G) (θ : ↥K → ℂ) :
-    CFSG.FeitThompson.extendSub K θ = extendByZero K θ := by
-  funext z
-  by_cases hz : z ∈ K
-  · rw [show z = ((⟨z, hz⟩ : ↥K) : G) from rfl, CFSG.FeitThompson.extendSub_apply_coe,
-      extendByZero_apply_coe]
-  · rw [CFSG.FeitThompson.extendSub_apply_of_notMem K θ hz, extendByZero_of_notMem K θ hz]
 
 theorem tauDade_eq_dadeMap [Finite G] {L : Subgroup G} {f : ↥L → ℂ}
     (hD : IsDadeData L ((CFSG.FeitThompson.hallCoreIn L : Set G) \ {1})
@@ -70,16 +60,6 @@ theorem tauDade_eq_dadeMap [Finite G] {L : Subgroup G} {f : ↥L → ℂ}
     (hf : f ∈ dadeDomain L ((CFSG.FeitThompson.hallCoreIn L : Set G) \ {1})) :
     CFSG.FeitThompson.tauDade L f = ((dadeMap hD ⟨f, hf⟩ : classFun G) : G → ℂ) := by
   rw [dadeMap_apply_coe, CFSG.FeitThompson.tauDade, extendSub_eq_extendByZero]
-
-theorem comp_equiv_eq_one_iff {A B : Type*} (e : A ≃ B) (θ : B → ℂ) :
-    (fun y => θ (e y)) = (1 : A → ℂ) ↔ θ = (1 : B → ℂ) := by
-  constructor
-  · intro h
-    funext x
-    obtain ⟨y, rfl⟩ := e.surjective x
-    exact congrFun h y
-  · rintro rfl
-    rfl
 
 noncomputable def hallCoreEquiv (L : Subgroup G) :
     ↥(hallCore ↥L) ≃* ↥(CFSG.FeitThompson.hallCoreIn L) :=
@@ -264,19 +244,15 @@ theorem isFullCoherentFamily_calLEnum [Finite G] [Fintype G] (hodd : Odd (Nat.ca
     (fun f hf => coe_baselineDadeHom_eq_dadeMap hν hD _ ⟨_, hf⟩ rfl)
     (isCoherentWith_coherentDadeHom hν)
 
-theorem natCard_hallCore_eq (L : Subgroup G) :
-    Nat.card ↥(hallCore ↥L) = Nat.card ↥(CFSG.FeitThompson.hallCoreIn L) :=
-  Nat.card_congr (hallCoreEquiv L).toEquiv
-
 theorem index_hallCore_eq_relIndex (L : Subgroup G) :
     (hallCore ↥L).index = (CFSG.FeitThompson.hallCoreIn L).relIndex L := by
-  rw [hallCoreIn_eq_map, relIndex_map_subtype]
+  rw [hallCoreIn_eq, relIndex_map_subtype]
 
 theorem two_mul_index_add_one_le [Finite G] {L : Subgroup G}
     (hbd : 2 * (CFSG.FeitThompson.hallCoreIn L).relIndex L
       ≤ Nat.card ↥(CFSG.FeitThompson.hallCoreIn L) - 1) :
     2 * (hallCore ↥L).index + 1 ≤ Nat.card ↥(hallCore ↥L) := by
-  rw [index_hallCore_eq_relIndex, natCard_hallCore_eq]
+  rw [index_hallCore_eq_relIndex, TypeIISupport.natCard_hallCore_eq_natCard_hallCoreIn]
   have : 0 < Nat.card ↥(CFSG.FeitThompson.hallCoreIn L) := Nat.card_pos
   omega
 
@@ -492,7 +468,7 @@ theorem crossed_clauses_of_isDadeData [Finite G] (hodd : Odd (Nat.card G))
       (k₁ := ⟨φ₁, hφ₁⟩) (k₂ := ⟨φ₂, hφ₂⟩)
       (by rw [calLEnum_mk]; exact hφ₁1) (by rw [calLEnum_mk]; exact hφ₂1) hdisj'
       (two_mul_index_add_one_le hbd₁) (two_mul_index_add_one_le hbd₂) hne
-    rw [natCard_hallCore_eq, index_hallCore_eq_relIndex, index_hallCore_eq_relIndex] at key
+    rw [TypeIISupport.natCard_hallCore_eq_natCard_hallCoreIn, index_hallCore_eq_relIndex, index_hallCore_eq_relIndex] at key
     have hq : ((((Nat.card ↥(CFSG.FeitThompson.hallCoreIn L₂) : ℚ) - 1)
         / ((CFSG.FeitThompson.hallCoreIn L₂).relIndex L₂ : ℚ) : ℚ) : ℝ)
         ≤ ((((CFSG.FeitThompson.hallCoreIn L₁).relIndex L₁ : ℚ) - 1 : ℚ) : ℝ) := by
@@ -510,7 +486,7 @@ theorem crossed_clauses_of_isDadeData [Finite G] (hodd : Odd (Nat.card G))
       (k₁ := ⟨φ₂, hφ₂⟩) (k₂ := ⟨φ₁, hφ₁⟩)
       (by rw [calLEnum_mk]; exact hφ₂1) (by rw [calLEnum_mk]; exact hφ₁1) hdisj'.symm
       (two_mul_index_add_one_le hbd₂) (two_mul_index_add_one_le hbd₁) hne
-    rw [natCard_hallCore_eq, index_hallCore_eq_relIndex, index_hallCore_eq_relIndex] at key
+    rw [TypeIISupport.natCard_hallCore_eq_natCard_hallCoreIn, index_hallCore_eq_relIndex, index_hallCore_eq_relIndex] at key
     have hq : ((((Nat.card ↥(CFSG.FeitThompson.hallCoreIn L₁) : ℚ) - 1)
         / ((CFSG.FeitThompson.hallCoreIn L₁).relIndex L₁ : ℚ) : ℚ) : ℝ)
         ≤ ((((CFSG.FeitThompson.hallCoreIn L₂).relIndex L₂ : ℚ) - 1 : ℚ) : ℝ) := by

@@ -2,6 +2,9 @@ module
 
 public import CFSG.LocalAnalysis.GLTheoremA.S3.KMBasic
 public import CFSG.LocalAnalysis.RankThreeEvenClassification.CoprimeFactorization
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -32,17 +35,10 @@ section Existence
 
 variable {p : ℕ}
 
-omit [Finite G] in
-theorem isPGroup_zpowers {b : G} (hb : b ^ p = 1) : IsPGroup p (zpowers b) := fun g => ⟨1, by
-  obtain ⟨i, hi⟩ := mem_zpowers_iff.1 g.2
-  apply Subtype.ext
-  change (g : G) ^ p ^ 1 = 1
-  rw [pow_one, ← hi, ← zpow_natCast, ← zpow_mul, mul_comm, zpow_mul, zpow_natCast, hb, one_zpow]⟩
-
 theorem le_normalizer_zpowers_of_comm {A : Subgroup G} (hAc : ∀ a ∈ A, ∀ b ∈ A, a * b = b * a)
     {b : G} (hb : b ∈ A) : A ≤ normalizer ((zpowers b : Subgroup G) : Set G) := by
   intro a ha
-  apply mem_normalizer_of_conj_mem
+  apply mem_normalizer_of_forall_conj_mem
   intro x hx
   obtain ⟨i, rfl⟩ := mem_zpowers_iff.1 hx
   have : Commute a b := hAc a ha b hb
@@ -53,15 +49,15 @@ theorem le_normalizer_zpowers_of_comm {A : Subgroup G} (hAc : ∀ a ∈ A, ∀ b
 theorem commutator_mem_normalizer {A U V : Subgroup G} (hU : A ≤ normalizer (U : Set G))
     (hV : A ≤ normalizer (V : Set G)) : A ≤ normalizer ((⁅U, V⁆ : Subgroup G) : Set G) := by
   intro a ha
-  apply mem_normalizer_of_conj_mem
+  apply mem_normalizer_of_forall_conj_mem
   intro c hc
-  exact CFSG.RankThree.PartTwo.Sec3.conj_mem_commutator (hU ha) (hV ha) hc
+  exact conj_mem_commutator_of_mem_normalizer_D4 (hU ha) (hV ha) hc
 
 theorem exists_atom (hp : p.Prime) (hp2 : p ≠ 2) {A W : Subgroup G} (hA : IsElemAbelian p A)
     (hW2 : IsPGroup 2 W) (hAW : A ≤ normalizer (W : Set G)) {b : G} (hb : b ∈ A)
     (hWb : ∃ w ∈ W, b * w ≠ w * b) : ∃ S H : Subgroup G, Atom p A W b S H := by
   classical
-  have hAc : ∀ a ∈ A, ∀ b ∈ A, a * b = b * a := fun a ha b hb => isElemAbelian_commute hA ha hb
+  have hAc : ∀ a ∈ A, ∀ b ∈ A, a * b = b * a := fun a ha b hb => RankThreeUC.S15.tiPair_comm hA ha hb
   have hA1 : A ≠ ⊥ := by
     intro h
     obtain ⟨w, -, hw⟩ := hWb
@@ -69,7 +65,7 @@ theorem exists_atom (hp : p.Prime) (hp2 : p ≠ 2) {A W : Subgroup G} (hA : IsEl
     exact hw (by rw [this]; simp)
   set X := zpowers b with hX
   have hXA : X ≤ A := zpowers_le.2 hb
-  have hXp : IsPGroup p X := isPGroup_zpowers (hA.2 b hb)
+  have hXp : IsPGroup p X := ggIsPGroup_zpowers (hA.2 b hb)
   have hAX : A ≤ normalizer (X : Set G) := le_normalizer_zpowers_of_comm hAc hb
   have hcop : ∀ Y : Subgroup G, IsPGroup 2 Y → ¬ p ∣ Nat.card Y := by
     intro Y hY h
@@ -139,7 +135,7 @@ theorem exists_atom (hp : p.Prime) (hp2 : p ≠ 2) {A W : Subgroup G} (hA : IsEl
     le_normalizer_iff_commutator_le_left.mpr hVX.le
   have hHV : H ≤ normalizer (V : Set G) := by
     intro h hh
-    apply mem_normalizer_of_conj_mem
+    apply mem_normalizer_of_forall_conj_mem
     intro v hv
     have := hcent v (hVS hv) h hh
     rw [show h * v * h⁻¹ = v by rw [this]; group]
@@ -163,7 +159,7 @@ theorem Atom.isPGroup_S (a : Atom p A W b S H) : IsPGroup 2 S := a.two.to_le a.l
 
 omit [Finite G] in
 theorem Atom.isPGroup_X (a : Atom p A W b S H) : IsPGroup p (zpowers b) :=
-  isPGroup_zpowers a.pow_p
+  ggIsPGroup_zpowers a.pow_p
 
 omit [Finite G] in
 theorem Atom.b_ne_one (a : Atom p A W b S H) : b ≠ 1 := by

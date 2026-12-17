@@ -3,6 +3,14 @@ module
 public import CFSG.Quasithin.Background.C48SporCoverM22Z
 public import CFSG.Quasithin.Background.C48SporCoverDefs
 public import Certificates.Certificate7221
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import Certificates.Kernel.C48M22Stab.Glue
+import Certificates.Kernel.MatCC.M22.TabCheck
+import Certificates.Kernel.Multipliers.M22Cov
+import CFSG.Shared.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Shared.Quasithin.Background.A3StructureDefs_3
 
 public section
 
@@ -14,20 +22,6 @@ open CFSG.QuasithinUnique CFSG.Assembly.LowTwoRank CFSG.LieType.Multipliers
   CFSG.Sporadic.Th CFSG.Sporadic.Th.Native CFSG.Sporadic.Schreier CFSG.Certificates
   CFSG.Quasithin.KGC31 CFSG.Quasithin.KGC31.M22 CFSG.Quasithin.KGC31.Native CFSG.Blueprint
 open scoped commutatorElement
-
-theorem c7221_card :
-    Nat.card (Subgroup.closure {g : Equiv.Perm (Fin 22) | g ∈ e8Gen}) = 1344 :=
-  Certificates.certificate7221.1
-
-theorem c7221_masks :
-    ((e8Gen.zip e8Masks).all fun p => masksOK 22 e8T (toTable p.1) p.2) = true :=
-  Certificates.certificate7221.2.1
-
-theorem c7221_stab :
-    ∃ S : Subgroup (PresentedGroup {r : FreeGroup (Fin 2) | r ∈ m22Cover.map FreeGroup.mk}),
-      (∀ u ∈ e8SubW, PresentedGroup.mk _ (FreeGroup.mk u) ∈ S) ∧
-        PresentedGroup.mk _ (FreeGroup.mk m22B11) ∉ S :=
-  Certificates.certificate7221.2.2
 
 theorem coe_lift_m22Ab (w : List (Fin 2 × Bool)) :
     ((FreeGroup.lift m22Ab (FreeGroup.mk w) : G₀) : Equiv.Perm (Fin 22)) =
@@ -79,13 +73,13 @@ theorem map_e8N : e8N.map NativeSporadic.M22.subtype = Subgroup.closure {g | g �
     exact ⟨_, ⟨w, hw, rfl⟩, rfl⟩
 
 theorem card_e8N : Nat.card e8N = 1344 := by
-  rw [← c7221_card, ← map_e8N, Subgroup.card_map_of_injective Subtype.val_injective]
+  rw [← CertificateChecks.KernelC48M22.card8, ← map_e8N, Subgroup.card_map_of_injective Subtype.val_injective]
 
 theorem mem_eNorm_of_mem_zip
     {w : List ℤ} {mask : List ℕ}
     (h : (((eltGen w : G₀) : Equiv.Perm (Fin 22)), mask) ∈ e8Gen.zip e8Masks) :
     eltGen w ∈ eNorm basis_e8 := by
-  have h1 := List.all_eq_true.mp c7221_masks _ h
+  have h1 := List.all_eq_true.mp CertificateChecks.KernelC48M22.masks8 _ h
   have hT := rep_toTable hn22 ((eltGen w : G₀) : Equiv.Perm (Fin 22))
   have h2 := conj_of_masksOK hn22 forall₂_e8 hT h1
   refine mem_eNorm basis_e8 (Matrix.of fun r i => maskVec 3 (mask.getD i 0) r)
@@ -109,24 +103,6 @@ theorem e8N_eq :
     exact eltGen_mem_eNorm hw
   exact Subgroup.eq_of_le_of_card_ge hle (by rw [card_eNorm_e8, card_e8N])
 
-theorem commutatorElement_mul_center {Γ : Type*} [Group Γ] {c₁ c₂ : Γ}
-    (h₁ : c₁ ∈ Subgroup.center Γ) (h₂ : c₂ ∈ Subgroup.center Γ) (u v : Γ) :
-    ⁅c₁ * u, c₂ * v⁆ = ⁅u, v⁆ := by
-  have k1 : ∀ g, c₁ * g * c₁⁻¹ = g := fun g => by
-    rw [(Subgroup.mem_center_iff.mp h₁ g).symm, mul_inv_cancel_right]
-  have k2 : ∀ g, c₂ * g * c₂⁻¹ = g := fun g => by
-    rw [(Subgroup.mem_center_iff.mp h₂ g).symm, mul_inv_cancel_right]
-  have k2' : u * c₂ * u⁻¹ = c₂ := by
-    rw [Subgroup.mem_center_iff.mp h₂ u, mul_inv_cancel_right]
-  have s1 : ⁅c₁ * u, c₂ * v⁆ = ⁅u, c₂ * v⁆ := by
-    rw [commutatorElement_def, commutatorElement_def, mul_inv_rev,
-      show c₁ * u * (c₂ * v) * (u⁻¹ * c₁⁻¹) = c₁ * (u * (c₂ * v) * u⁻¹) * c₁⁻¹ by group, k1]
-  have s2 : ⁅u, c₂ * v⁆ = ⁅u, v⁆ := by
-    rw [commutatorElement_def, commutatorElement_def,
-      show u * (c₂ * v) * u⁻¹ * (c₂ * v)⁻¹ = (u * c₂ * u⁻¹) * (u * v * u⁻¹ * v⁻¹) * c₂⁻¹ by
-        group, k2', k2]
-  rw [s1, s2]
-
 theorem commutator_inf_center_eq_bot
     {Q : Type} [Group Q]
     [Group.IsPerfect Q] (q : Q →* G₀) (hq : Function.Surjective q)
@@ -134,7 +110,7 @@ theorem commutator_inf_center_eq_bot
     ⁅((eNorm basis_e8).map (MulAut.conj g).toMonoidHom).comap q,
       ((eNorm basis_e8).map (MulAut.conj g).toMonoidHom).comap q⁆ ⊓ Subgroup.center Q = ⊥ := by
   classical
-  have hh := m22TabCheck_eq_true
+  have hh := CertificateChecks.KernelM22Tab.m22TabCheck_true
   have hP : IsPresentation m22Gen (wordSet m22Rels) := isPresentation_m22Gen hh card_PG_m22Rels_le
   have hwg : ∀ i, FreeGroup.lift m22Gen (m22CommW i) = m22Gen i := lift_m22CommWord hh
   set π := coverMap hP hwg with hπ
@@ -150,12 +126,12 @@ theorem commutator_inf_center_eq_bot
     obtain ⟨hw', -, hcard⟩ :=
       CFSG.Sporadic.Recognition.CoverCyclic.cover_ker_cyclic_of_bounds
         hP m22Comm (lift_m22CommWord hh) (N := 12) (lift_m22B11 hh)
-        cover_bounds (by rw [CFSG.Sporadic.Mathieu.card_M22])
+        CertificateChecks.KernelM22Cov.bounds (by rw [CFSG.Sporadic.Mathieu.card_M22])
     have hcard' : Nat.card π.ker = 12 := hcard
     have key : ∀ T : Set (FreeGroup (Fin 2)), wordSet m22Cover = T →
         12 ∣ orderOf (PresentedGroup.mk T (FreeGroup.mk m22B11)) := by
       rintro T rfl
-      exact cover_bounds.2.2
+      exact CertificateChecks.KernelM22Cov.bounds.2.2
     have hord : 12 ∣ orderOf ζ := key _ (coverRelators_wordSet m22Rels m22CommWord).symm
     have hζk : ζ ∈ π.ker := hζπ
     have hord2 : orderOf ζ ∣ 12 := by
@@ -169,7 +145,7 @@ theorem commutator_inf_center_eq_bot
     rw [hcard', Nat.card_zpowers, Nat.dvd_antisymm hord2 hord]
   have hrels : {r : FreeGroup (Fin 2) | r ∈ m22Cover.map FreeGroup.mk} =
       coverRelators (wordSet m22Rels) m22CommW := (coverRelators_wordSet m22Rels m22CommWord).symm
-  have hstab := c7221_stab
+  have hstab := CertificateChecks.KernelC48M22.stab8
   rw [hrels] at hstab
   obtain ⟨S, hSfix, hSmove⟩ := hstab
   have hζS : ζ ∉ S := hSmove
@@ -237,7 +213,7 @@ theorem commutator_inf_center_eq_bot
     obtain ⟨t, ht, c₂, hc₂, rfl⟩ := hdec b hb
     have hcomm' : ⁅c₁ * Φ (ĝ * s * ĝ⁻¹), c₂ * Φ (ĝ * t * ĝ⁻¹)⁆ =
         Φ ⁅ĝ * s * ĝ⁻¹, ĝ * t * ĝ⁻¹⁆ := by
-      rw [commutatorElement_mul_center hc₁ hc₂, map_commutatorElement]
+      rw [commutatorElement_mul_central' hc₁ hc₂, map_commutatorElement]
     rw [hcomm']
     have hst : ⁅s, t⁆ ∈ S := by
       rw [commutatorElement_def]
@@ -274,7 +250,7 @@ theorem exists_map_eq_e8
     (by rw [orderOf_injective ψ hψi]; exact ht2)
     (fun h => hyt (hψi (by rwa [map_mul, map_mul, map_inv])))
     (fun j _ => by
-      have h1 := hNc t htN _ (conj_pow_mem hyN htN j)
+      have h1 := hNc t htN _ (conj_pow_mem_of_mem_normalizer hyN htN j)
       have h2 := congrArg ψ h1
       simp only [map_mul, map_pow, map_inv] at h2
       rw [inv_pow]
@@ -317,12 +293,12 @@ theorem c48SporCoverM22_holds
   · exfalso
     obtain ⟨Y, _, hY, hd⟩ :=
       C48Spor.card_modO2_dvd_of_isExt hM₀K hZ (fun h => C48Spor.isPGroup_of_isE2 h) hext
-    rw [C48Spor.card_of_isPSL_two_two_two hY, hcard168] at hd
+    rw [H13.L34Br.card_of_isPSL_two hY, hcard168] at hd
     norm_num at hd
   · exfalso
     obtain ⟨Y, _, hY, hd⟩ :=
       C48Spor.card_modO2_dvd_of_isExt hM₀K hZ (fun h => C48Spor.isPGroup_of_isE2 h) hext
-    rw [C48Spor.card_of_isAlt_six hY, hcard168] at hd
+    rw [SBc11.card_of_isAlt_six hY, hcard168] at hd
     norm_num at hd
   obtain ⟨e⟩ := hs
   let e' : ↥K ⧸ Subgroup.center ↥K ≃* KGC31.M22.G₀ := e
@@ -400,7 +376,7 @@ theorem c48SporCoverM22_holds
     group
   have hVM₀ : V.subgroupOf K ≤ M₀.subgroupOf K := fun v hv => h.V_le hv
   have hVc : ⁅V.subgroupOf K, M₀.subgroupOf K⁆ = V.subgroupOf K := by
-    rw [← C48Spor.commutator_subgroupOf_of_le (h.V_le.trans hM₀K) hM₀K, h.V_comm]
+    rw [← commutator_subgroupOf_insp (h.V_le.trans hM₀K) hM₀K, h.V_comm]
   have hVP : V.subgroupOf K ≤ ⁅P, P⁆ := by
     rw [← hVc]
     exact Subgroup.commutator_mono (hVM₀.trans hM₀P) hM₀P

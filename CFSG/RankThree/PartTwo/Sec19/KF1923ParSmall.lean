@@ -3,6 +3,7 @@ module
 public import CFSG.RankThree.PartTwo.Sec19.KF1923ParSmallU42
 public import CFSG.RankThree.PartTwo.Sec19.KF1923ParSmallLN
 public import CFSG.RankThree.PartTwo.Sec19.KF1923ParSmallT6
+import CFSG.Mathlib.FieldTheory.Finite.GaloisField
 
 public section
 
@@ -37,7 +38,7 @@ theorem kfPar_small {X : Type} [Group X] [Finite X]
   rcases hs with h | h | h | h | h | h | h | h | h | h
   ·
     obtain ⟨e⟩ := h
-    have hN : Nat.card X = 168 := (Nat.card_congr e.toEquiv).trans ksm_card_sl_three_two
+    have hN : Nat.card X = 168 := (Nat.card_congr e.toEquiv).trans card_SL_three_two
     exact ksm_case_both (ksm_both_of_map (ksm_map_of_nine (ksm_nine_of_card hN (by norm_num))))
   ·
     obtain ⟨e⟩ := h

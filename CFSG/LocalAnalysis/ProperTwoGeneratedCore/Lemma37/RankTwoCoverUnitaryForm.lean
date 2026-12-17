@@ -11,10 +11,6 @@ open CFSG.ProperTwoGeneratedCore.TheoremC CFSG.ProperTwoGeneratedCore.TheoremC.B
 
 variable {J : Type*} [Group J] [Finite J] {Q : Subgroup J} {u : J}
 
-theorem inCenterOf_mul {G : Type*} [Group G] {P : Subgroup G} {a b : G} (ha : InCenterOf P a)
-    (hb : InCenterOf P b) : InCenterOf P (a * b) :=
-  ⟨P.mul_mem ha.1 hb.1, fun q hq => (ha.2 q hq).mul_right (hb.2 q hq)⟩
-
 omit [Finite J] in
 theorem coverPairing_one_right (a : J ⧸ Subgroup.center J) : coverPairing a 1 = 0 := by
   obtain ⟨x, rfl⟩ := QuotientGroup.mk_surjective a
@@ -51,7 +47,7 @@ theorem exists_central_lift_of_borelFacts (hZQ : Subgroup.center J ≤ Q)
   have hω₂ω₁ : ω₂ ≠ ω₁ := Finset.ne_of_mem_erase hω₂W'
   have hω₁ := (hWf ω₁).mp hω₁W
   have hω₂ := (hWf ω₂).mp hω₂W
-  have hω₁₂ : InCenterOf (centralImage Q) (ω₁ * ω₂) := inCenterOf_mul hω₁ hω₂
+  have hω₁₂ : InCenterOf (centralImage Q) (ω₁ * ω₂) := CoverExclusion.inCenterOf_mul hω₁ hω₂
   have h12_1 : ω₁ * ω₂ ≠ 1 := fun h => hω₂ω₁ (by
     have := hW2 ω₁ hω₁
     calc ω₂ = ω₁ * (ω₁ * ω₂) := by rw [← mul_assoc, this, one_mul]

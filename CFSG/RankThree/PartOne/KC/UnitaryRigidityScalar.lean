@@ -28,13 +28,6 @@ theorem mem_primaryComponent_X_sub_C {x : Module.End K V} {μ : K} {v : V} :
   rw [mem_primaryComponent]
   simp [sub_eq_zero]
 
-theorem primaryMultiplicity_X_sub_C (x : Module.End K V) (μ : K) :
-    primaryMultiplicity x (X - C μ) = Module.finrank K (primaryComponent x (X - C μ)) := by
-  have : Fact (Irreducible (X - C μ : K[X])) := ⟨irreducible_X_sub_C μ⟩
-  have h := finrank_primaryComponent x (X - C μ)
-  rw [natDegree_X_sub_C, one_mul] at h
-  exact h.symm
-
 end Eigen
 
 section Good
@@ -100,7 +93,7 @@ theorem exists_eScalar_of_commute_block (S : PlaneSetup h n p Ahat) {x : gramSU 
         ((c • v : primaryComponent ((toLinU h n (liftUnitary x) :
           LinearMap.GeneralLinearGroup K (Fin n → K)) : Module.End K (Fin n → K))
             (a.1 : K[X])) : Fin n → K) := by
-  have hq2 := two_le_pow_of h
+  have hq2 := UnitaryHigher.two_le_q h
   have H := (S.planeData hx).primaryData
   have hY : toLinU h n M ∈ unitaryCentralizer (idForm h n) (toLinU h n (liftUnitary x)) :=
     (mem_centralizer_iff_toLinU x M).mp (Subgroup.mem_centralizer_singleton_iff.mpr hMx)

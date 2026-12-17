@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.MS93.S510Tv
 public import CFSG.Quasithin.MS93.S5B58Sp
+import CFSG.Mathlib.GroupTheory.GroupAction.Basic
 
 public section
 
@@ -11,23 +12,6 @@ open CFSG.Quasithin CFSG.QuasithinUnique CFSG.Assembly.LowTwoRank CFSG.Quasithin
 open CFSG.Open hiding StatedSL StatedSp StatedSU StatedOmega StatedQuadMinus StatedQuadPlus
   StatedQuadOdd StatedScalars StatedClassicalModel StatedLieAdmissible
 open scoped commutatorElement
-
-theorem centralizer_sup {Γ : Type*} [Group Γ] (A B : Subgroup Γ) :
-    Subgroup.centralizer ((A ⊔ B : Subgroup Γ) : Set Γ) =
-      Subgroup.centralizer (A : Set Γ) ⊓ Subgroup.centralizer (B : Set Γ) := by
-  apply le_antisymm
-  · exact le_inf (Subgroup.centralizer_le (SetLike.coe_subset_coe.2 le_sup_left))
-      (Subgroup.centralizer_le (SetLike.coe_subset_coe.2 le_sup_right))
-  · rintro x ⟨hA, hB⟩
-    have hle : A ⊔ B ≤ Subgroup.centralizer ({x} : Set Γ) := by
-      refine sup_le (fun y hy => ?_) (fun y hy => ?_)
-      · exact Subgroup.mem_centralizer_singleton_iff.2
-          (Subgroup.mem_centralizer_iff.1 hA y hy)
-      · exact Subgroup.mem_centralizer_singleton_iff.2
-          (Subgroup.mem_centralizer_iff.1 hB y hy)
-    rw [Subgroup.mem_centralizer_iff]
-    intro y hy
-    exact (Subgroup.mem_centralizer_singleton_iff.1 (hle hy))
 
 variable {G : Type} [Group G] [Finite G] {M T L : Subgroup G}
   {k : ℕ} {F : Type} [Field F] [Fintype F] {a : ↥M →* ↥(StatedSp 2 F)}
@@ -95,7 +79,7 @@ theorem relIndex_centralizer_eq_pow (h : PUHyp M T L) (hd : S5.IsSp4Data M T L k
     (hE : E ≤ stab _ δ) :
     ∃ r : ℕ, (Subgroup.centralizer (E : Set (puAmalgam h.le).Universal)).relIndex
       (S5.uSub h.le L δ) = (2 ^ k) ^ r := by
-  obtain ⟨g, rfl⟩ := exists_smul_eq_of_isMVtx _ (isMVtx_baseA _) hδ
+  obtain ⟨g, rfl⟩ := exists_smul_eq_of_isMVtx _ (PU.isMVtx_baseA _) hδ
   obtain ⟨E₀, hE₀M, rfl⟩ := S5B.exists_eq_map_imM h.le g hE
   rw [S5B.relIndex_centralizer_smul h g hE₀M]
   exact relIndex_centralizer_eq_pow_M h hd hE₀M
@@ -109,12 +93,12 @@ theorem relIndex_le_of_relIndex (h : PUHyp M T L) (hd : S5.IsSp4Data M T L k F a
       2 ^ k := by
   have hLn : (L.subgroupOf M).Normal :=
     (Subgroup.normal_subgroupOf_iff_le_normalizer h.L_le).2 h.le_normalizer
-  obtain ⟨g, rfl⟩ := exists_smul_eq_of_isMVtx _ (isMVtx_baseA _) hδ
+  obtain ⟨g, rfl⟩ := exists_smul_eq_of_isMVtx _ (PU.isMVtx_baseA _) hδ
   obtain ⟨E₀, hE₀M, rfl⟩ := S5B.exists_eq_map_imM h.le g hE
   rw [S5B.relIndex_centralizer_smul h g hE₀M] at hrel
-  rw [S5B.uSub_smul h.le hLn, S5B.uSub_baseA h, PU.centralizer_map_mulEquiv,
+  rw [S5B.uSub_smul h.le hLn, S5B.uSub_baseA h, centralizer_map_mulEquiv_toMonoidHom,
     Subgroup.relIndex_map_map_of_injective _ _ (MulAut.conj g).injective,
-    S5B.relIndex_centralizer_imM h.le hE₀M (Uq_le h.L_le)]
+    relIndex_centralizer_imM_eq h.le hE₀M (Uq_le h.L_le)]
   exact relIndex_le_of_relIndex_M h hd hE₀M hrel
 
 theorem relIndex_centralizer_one_or (h : PUHyp M T L) (hd : S5.IsSp4Data M T L k F a)
@@ -134,7 +118,7 @@ theorem relIndex_centralizer_one_or (h : PUHyp M T L) (hd : S5.IsSp4Data M T L k
       Set (puAmalgam h.le).Universal) =
       Subgroup.centralizer (E : Set (puAmalgam h.le).Universal) ⊓
         Subgroup.centralizer ({u} : Set (puAmalgam h.le).Universal) := by
-    rw [centralizer_sup, Subgroup.zpowers_eq_closure, Subgroup.centralizer_closure]
+    rw [centralizer_sup_eq_inf, Subgroup.zpowers_eq_closure, Subgroup.centralizer_closure]
   have hA : Subgroup.centralizer ((E ⊔ Subgroup.zpowers u : Subgroup _) :
       Set (puAmalgam h.le).Universal) ⊓ U =
       Subgroup.centralizer ({u} : Set (puAmalgam h.le).Universal) ⊓ N := by

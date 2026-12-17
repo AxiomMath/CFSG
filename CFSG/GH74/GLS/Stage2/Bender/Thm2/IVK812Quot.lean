@@ -13,15 +13,6 @@ section Bar
 
 variable {G : Type} [Group G]
 
-theorem mem_pPrimeCoreOf_iff {H : Subgroup G} {x : G} :
-    x ∈ pPrimeCoreOf 2 H ↔ ∃ hx : x ∈ H, (⟨x, hx⟩ : ↥H) ∈ CFSG.pPrimeCore 2 ↥H := by
-  unfold pPrimeCoreOf
-  constructor
-  · rintro ⟨y, hy, rfl⟩
-    exact ⟨y.2, hy⟩
-  · rintro ⟨hx, h⟩
-    exact ⟨⟨x, hx⟩, h, rfl⟩
-
 theorem isPGroup_barIn {H V : Subgroup G} {p : ℕ} (hV : IsPGroup p ↥V) :
     IsPGroup p ↥(barIn H V) :=
   (hV.comap_subtype (K := H)).map _
@@ -43,9 +34,9 @@ theorem barIn_eq_bot_iff {H V : Subgroup G} (hVH : V ≤ H) :
   rw [Subgroup.map_eq_bot_iff, QuotientGroup.ker_mk']
   constructor
   · intro h v hv
-    exact mem_pPrimeCoreOf_iff.2 ⟨hVH hv, h (Subgroup.mem_subgroupOf.2 hv)⟩
+    exact Bg.Iii2.mem_pPrimeCoreOf_iff.2 ⟨hVH hv, h (Subgroup.mem_subgroupOf.2 hv)⟩
   · intro h x hx
-    obtain ⟨hx', hxO⟩ := mem_pPrimeCoreOf_iff.1 (h (Subgroup.mem_subgroupOf.1 hx))
+    obtain ⟨hx', hxO⟩ := Bg.Iii2.mem_pPrimeCoreOf_iff.1 (h (Subgroup.mem_subgroupOf.1 hx))
     exact hxO
 
 theorem relIndex_eq_card_barIn {H V : Subgroup G} (hVH : V ≤ H) :
@@ -85,7 +76,7 @@ theorem sup_eq_of_barIn_eq {H V V' : Subgroup G} (hVH : V ≤ H) (hV'H : V' ≤ 
     obtain ⟨w, hw, hwe⟩ := Subgroup.mem_map.1 (hAB hm)
     have hO : w⁻¹ * ⟨v, hAH hv⟩ ∈ CFSG.pPrimeCore 2 ↥H := QuotientGroup.eq.1 hwe
     have hOG : ((w⁻¹ * ⟨v, hAH hv⟩ : ↥H) : G) ∈ pPrimeCoreOf 2 H :=
-      mem_pPrimeCoreOf_iff.2 ⟨(w⁻¹ * ⟨v, hAH hv⟩ : ↥H).2, hO⟩
+      Bg.Iii2.mem_pPrimeCoreOf_iff.2 ⟨(w⁻¹ * ⟨v, hAH hv⟩ : ↥H).2, hO⟩
     have hwB : (w : G) ∈ B := Subgroup.mem_subgroupOf.1 hw
     have hv' : v = (w : G) * ((w⁻¹ * ⟨v, hAH hv⟩ : ↥H) : G) := by simp
     rw [hv', sup_comm]

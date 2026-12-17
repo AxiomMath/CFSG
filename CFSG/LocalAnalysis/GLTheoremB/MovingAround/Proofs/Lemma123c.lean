@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.GLTheoremB.MovingAround.Proofs.Lemma123b
 public import CFSG.LieType.ChevTwo.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 
@@ -108,22 +110,6 @@ theorem autQ_conj {Y : Type*} [Group Y] (y : Y) :
   obtain ⟨z, rfl⟩ := QuotientGroup.mk_surjective z
   simp [autQ_mk, MulAut.conj_apply]
 
-theorem conj_eq_one_of_mem_center {Y : Type*} [Group Y] {z : Y} (hz : z ∈ Subgroup.center Y) :
-    (MulAut.conj z : MulAut Y) = 1 := by
-  ext w
-  simp only [MulAut.conj_apply, MulAut.one_apply]
-  rw [← Subgroup.mem_center_iff.1 hz w]
-  simp
-
-theorem mem_center_of_conj_eq_one {Y : Type*} [Group Y] {z : Y} (h : (MulAut.conj z : MulAut Y) = 1) :
-    z ∈ Subgroup.center Y := by
-  rw [Subgroup.mem_center_iff]
-  intro w
-  have := congrArg (fun φ : MulAut Y => φ w) h
-  simp only [MulAut.conj_apply, MulAut.one_apply] at this
-  calc w * z = (z * w * z⁻¹) * z := by rw [this]
-    _ = z * w := by group
-
 theorem comm_conj_iff_fixed {Y : Type*} [Group Y] (y : Y) (r : MulAut Y) :
     r * MulAut.conj y = MulAut.conj y * r ↔
       autQ Y r (y : Y ⧸ Subgroup.center Y) = (y : Y ⧸ Subgroup.center Y) := by
@@ -149,23 +135,6 @@ theorem comm_conj_iff_fixed {Y : Type*} [Group Y] (y : Y) (r : MulAut Y) :
       _ = r y * (((r y)⁻¹ * y) * r z) * y⁻¹ := by rw [h3]
       _ = y * r z * y⁻¹ := by group
 
-theorem map_le_normalizer_map {G H : Type*} [Group G] [Group H] (f : G →* H) {A B : Subgroup G}
-    (h : A ≤ Subgroup.normalizer (B : Set G)) :
-    A.map f ≤ Subgroup.normalizer ((B.map f : Subgroup H) : Set H) := by
-  rintro _ ⟨b, hb, rfl⟩
-  rw [Subgroup.mem_normalizer_iff]
-  intro x
-  constructor
-  · rintro ⟨w, hw, rfl⟩
-    exact ⟨b * w * b⁻¹, (Subgroup.mem_normalizer_iff.1 (h hb) w).1 hw, by simp⟩
-  · rintro ⟨w, hw, hwx⟩
-    have hb' : b⁻¹ ∈ Subgroup.normalizer (B : Set G) := h (A.inv_mem hb)
-    have hmem : b⁻¹ * w * b⁻¹⁻¹ ∈ B := (Subgroup.mem_normalizer_iff.1 hb' w).1 hw
-    refine ⟨b⁻¹ * w * b⁻¹⁻¹, hmem, ?_⟩
-    calc f (b⁻¹ * w * b⁻¹⁻¹) = (f b)⁻¹ * f w * f b := by simp [map_mul, map_inv]
-      _ = (f b)⁻¹ * (f b * x * (f b)⁻¹) * f b := by rw [hwx]
-      _ = x := by group
-
 theorem input7_12_2_of_chev2 (hKD : Chev2KDOut) : Input7_12_2 := by
   intro p hp hp2 Y _ _ hq hY W B' hW hB hN
   have : Fact p.Prime := ⟨hp⟩
@@ -176,7 +145,7 @@ theorem input7_12_2_of_chev2 (hKD : Chev2KDOut) : Input7_12_2 := by
   have hP : IsPGroup p ↥(B'.map (autQ Y)) := hB.map _
   have hT : IsPGroup 2 ↥(W.map (autQ Y)) := hW.map _
   have hPN : B'.map (autQ Y) ≤ Subgroup.normalizer ((W.map (autQ Y) : Subgroup _) : Set _) :=
-    map_le_normalizer_map (autQ Y) hN
+    transfer_normalizer (autQ Y) hN
   have h1 := hKD (Y ⧸ Subgroup.center Y) hq.2 hnonab hchev p hp hp2 _ _ hP hT hPN
   intro φ hφ
   have hΦφ : autQ Y φ ∈ ⁅W.map (autQ Y), B'.map (autQ Y)⁆ := by

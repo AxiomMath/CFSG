@@ -4,20 +4,13 @@ public import CFSG.LocalAnalysis.ComponentClassification.BlockTwoActionFaithful
 public import CFSG.LocalAnalysis.ComponentClassification.BlockMutualAction
 public import CFSG.LocalAnalysis.ComponentClassification.NormalizerJoinCommutator
 public import CFSG.LocalAnalysis.ComponentClassification.SubgroupOddCoreNormalizer
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
 open CFSG.Open
 
 namespace CFSG.ComponentClassification.BlockTwoProductAction
-
-theorem two_join {G : Type*} [Group G] (first second : Subgroup G)
-    (hfirst : IsPGroup 2 first) (hsecond : IsPGroup 2 second)
-    (hcommutes : ⁅first, second⁆ = ⊥) : IsPGroup 2 ↥(first ⊔ second) := by
-  exact hfirst.to_sup_of_normal_left' hsecond
-    ((Subgroup.le_centralizer_iff.mp
-      (Subgroup.commutator_eq_bot_iff_le_centralizer.mp hcommutes)).trans
-        (Subgroup.centralizer_le_normalizer _))
 
 theorem action {G : Type*} [Group G] [Finite G]
     (component : Subgroup G) (heven : Even (Nat.card component))

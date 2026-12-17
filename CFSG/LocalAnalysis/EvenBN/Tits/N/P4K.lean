@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.EvenBN.Tits.N.P4Setup
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 

@@ -11,6 +11,8 @@ import CFSG.Certificates.Kernel.Spor.RawOrbEval
 import CFSG.Certificates.Kernel.Spor.Loops
 import Mathlib.Tactic.IntervalCases
 public import CFSG.Sporadic.Th.F2Spec
+import CFSG.Shared.Certificates.Kernel.Fi22Core.Conj
+import CFSG.Shared.Sporadic.Fi22.Setup
 
 public section
 
@@ -25,10 +27,6 @@ open CFSG.KC.Enum CFSG.KS CFSG.KS.PEnum CFSG.KS.TBfs CFSG.KS.PC CFSG.KS.TW CFSG.
   CFSG.Sporadic.Th.Native CFSG.Perm CFSG.Perm.Native CertificateChecks.KernelFi22C
 
 attribute [-instance] instAddCommGroupOfIsSimpleAddGroupOfIsNilpotent
-
-theorem orb_eq : orb = orbL := by
-  unfold orb
-  exact orbitData_eq
 
 theorem allFixL_spec (F : Nat → Nat) : ∀ l : List Nat,
     List.rec (motive := fun _ => Bool) true (fun q _ ih => bAnd(Nat.beq (F q) q, ih)) l = true →
@@ -113,7 +111,7 @@ theorem inJ_wJ : ∀ w : List Nat, (∀ z ∈ w, z < 32) → InJ (wJ w)
     refine ((inJ_LJ (h z List.mem_cons_self)).comp
       (inJ_wJ w fun z' hz' => h z' (List.mem_cons_of_mem z hz'))).congr fun x _ => ?_
     change strictN (wJ w x) (LJk ljPacked slpPacked z) = _
-    rw [Raw.Orb.strictN_eq]
+    rw [QMdlK.strictN_q]
 
 theorem swL_lt : ∀ j < 11, ∀ z ∈ swL.getD j [], z < 32 := by decide
 
@@ -149,7 +147,7 @@ theorem wPF_succ (i f k x : Nat) : wPF i (f + 1) k x =
   change Bool.rec (motive := fun _ => Nat) x
     (strictN (wPF i f (r32 (PARS i) k) x) (LSK (r32 (LABS i) k)))
     (Bool.rec (motive := fun _ => Bool) false (Nat.blt (r32 (PARS i) k) k) (Nat.blt 0 k)) = _
-  rw [Raw.Orb.bAnd_eq, Raw.Orb.strictN_eq]
+  rw [Raw.Orb.bAnd_eq, QMdlK.strictN_q]
   by_cases hc : 0 < k ∧ r32 (PARS i) k < k
   · rw [ite_eq_left hc, show (Nat.blt 0 k && Nat.blt (r32 (PARS i) k) k) = true by
       simp [Nat.blt_eq, hc]]
@@ -190,7 +188,7 @@ theorem inJ_gK {k j : Nat} (hk : k < 1024) (hj : j < 128) : InJ (gK k j) := by
   refine ((inJ_wPF (i := 0) (by norm_num) k k (by rw [c0]; exact hk) le_rfl).comp
     (inJ_wPF (i := 1) (by norm_num) j j (by rw [c1]; exact hj) le_rfl)).congr fun x _ => ?_
   unfold gK
-  rw [Raw.Orb.strictN_eq]
+  rw [QMdlK.strictN_q]
   rfl
 
 noncomputable abbrev tabK (i : Nat) : Array Table :=
@@ -229,8 +227,6 @@ theorem ap_compT' (P Q : Table) {x : Nat} (hx : x < 3510) :
   rw [CFSG.Sporadic.Th.ap_ofFn _ hx]
   rfl
 
-theorem gA_lt' {x : Nat} (hx : x < 3510) : gA x < 3510 := (tree_facts hx).1
-
 theorem gA_gA {x : Nat} (hx : x < 3510) : gA (gA x) = x := (tree_facts hx).2.2.1
 
 theorem reg_zero (y : Nat) : reg ljPacked 0 y = gA y := by
@@ -253,11 +249,11 @@ theorem wI_zero (x : Nat) : wI 0 x = gBi x := rfl
 
 theorem wF_one (x : Nat) : wF 1 x = gA (gB (gA (gB x))) := by
   change strictN (gB x) (fun y => strictN (gA y) fun z => strictN (gB z) gA) = _
-  simp only [Raw.Orb.strictN_eq]
+  simp only [QMdlK.strictN_q]
 
 theorem wI_one (x : Nat) : wI 1 x = gBi (gA (gBi (gA x))) := by
   change strictN (gA x) (fun y => strictN (gBi y) fun z => strictN (gA z) gBi) = _
-  simp only [Raw.Orb.strictN_eq]
+  simp only [QMdlK.strictN_q]
 
 theorem wF_facts {w : Nat} (hw : w < 2) {x : Nat} (hx : x < 3510) :
     wF w x < 3510 ∧ wI w x < 3510 ∧ wI w (wF w x) = x ∧ wF w (wI w x) = x := by
@@ -266,11 +262,11 @@ theorem wF_facts {w : Nat} (hw : w < 2) {x : Nat} (hx : x < 3510) :
     exact gB_facts hx
   · rw [wF_one, wI_one, wI_one, wF_one]
     obtain ⟨b1, -, b3, -⟩ := gB_facts hx
-    obtain ⟨b1', -, b3', -⟩ := gB_facts (gA_lt' b1)
-    have a1 := gA_lt' hx
+    obtain ⟨b1', -, b3', -⟩ := gB_facts (KernelFi22Cent.gA_lt b1)
+    have a1 := KernelFi22Cent.gA_lt hx
     obtain ⟨-, c2, -, c4⟩ := gB_facts a1
-    obtain ⟨-, c2', -, c4'⟩ := gB_facts (gA_lt' c2)
-    refine ⟨gA_lt' b1', c2', ?_, ?_⟩
+    obtain ⟨-, c2', -, c4'⟩ := gB_facts (KernelFi22Cent.gA_lt c2)
+    refine ⟨KernelFi22Cent.gA_lt b1', c2', ?_, ?_⟩
     · rw [gA_gA b1', b3', gA_gA b1, b3]
     · rw [c4', gA_gA c2, c4, gA_gA hx]
 
@@ -292,7 +288,7 @@ theorem conj_TR {w : Nat} (hw : w < 2) :
     TR 3510 ((conjTabs orbL)[w]'(by rw [conj_size]; exact hw)).1 (wF w) ∧
       TR 3510 ((conjTabs orbL)[w]'(by rw [conj_size]; exact hw)).2 (wI w) := by
   have h1 : TR 3510 (wordT 3510 (genTables orbL) (conjWords ())[w]!) (wF w) :=
-    TR_congr (wordT_TR (n := 3510) (by norm_num) (gens := genTables orbL) (G := gz ljPacked)
+    CFSG.KC.Co2Eleven.Snd.tr_congr (wordT_TR (n := 3510) (by norm_num) (gens := genTables orbL) (G := gz ljPacked)
       (conjWords ())[w]! fun z _ => tr_gen CertificateChecks.KernelFi22.Letters.gen_ok z)
       (conjWords_get hw)
   have e : (conjTabs orbL)[w]'(by rw [conj_size]; exact hw) =
@@ -346,7 +342,7 @@ theorem tests_of {R : Table} {G : Nat → Nat} {w : Nat}
   have l3 := QL_lt q3 hq3
   unfold sq at n2
   unfold cb at n3
-  simp only [Raw.Orb.strictN_eq] at n2 n3
+  simp only [QMdlK.strictN_q] at n2 n3
   have e1 : idOK 3510 R = false := not_allIn l1 (by rw [(hR q1 l1).1]; simpa using n1)
   have e2 : invoOK 3510 R = false := not_allIn l2 (by
     rw [(hR q2 l2).1, (hR _ (hR q2 l2).2).1]; simpa using n2)
@@ -373,7 +369,7 @@ theorem conj_leaf {P : Table} {G : Nat → Nat} (hG : InJ G) (hP : ∀ x < 3510,
   obtain ⟨c1, c2⟩ := T1.2 _ b
   rw [ap_compT' _ _ hx, ap_compT' _ _ hx, a1, ap_compT' _ _ a2, hP _ a2, c1, hP _ c2]
   unfold rK
-  simp only [Raw.Orb.strictN_eq, true_and]
+  simp only [QMdlK.strictN_q, true_and]
   exact hG.lt c2
 
 theorem leaf_ok {k j : Nat} (hk : k < 1024) (hj : j < 128) :
@@ -387,7 +383,7 @@ theorem leaf_ok {k j : Nat} (hk : k < 1024) (hj : j < 128) :
     rw [hPdef, ap_compT' _ _ hx, t1.1, ((tab_TR (i := 0) (by norm_num)
       (by rw [c0]; exact hk)).2 _ t1.2).1]
     unfold gK
-    rw [Raw.Orb.strictN_eq]
+    rw [QMdlK.strictN_q]
   have hl := leafK_of hk hj
   unfold leafK leafF at hl
   simp only [Raw.Orb.bIf_eq] at hl
@@ -400,7 +396,7 @@ theorem leaf_ok {k j : Nat} (hk : k < 1024) (hj : j < 128) :
     refine Or.inl (Or.inl (Or.inl (not_allIn hq' ?_)))
     rw [hP q hq', hP _ (hG.lt hq')]
     unfold sq at hne
-    rw [Raw.Orb.strictN_eq] at hne
+    rw [QMdlK.strictN_q] at hne
     simpa using hne
   ·
     refine Or.inl (Or.inl (Or.inr ?_))
@@ -410,18 +406,18 @@ theorem leaf_ok {k j : Nat} (hk : k < 1024) (hj : j < 128) :
     rw [hP i hi, hG.eq_id h2 i hi, beq_self_eq_true]
   ·
     have hH : InJ fun x => strictN (gA x) (gK k j) :=
-      (hG.comp inJ_gA).congr fun x _ => Raw.Orb.strictN_eq _ _
+      (hG.comp inJ_gA).congr fun x _ => QMdlK.strictN_q _ _
     have hC : InJ (cb fun x => strictN (gA x) (gK k j)) :=
-      (hH.comp (hH.comp hH)).congr fun x _ => by unfold cb; simp only [Raw.Orb.strictN_eq]
+      (hH.comp (hH.comp hH)).congr fun x _ => by unfold cb; simp only [QMdlK.strictN_q]
     refine Or.inl (Or.inr (order3OK_of (H := fun x => gK k j (gA x)) (fun x hx => ⟨?_, ?_⟩)
       fun x hx => ?_))
     · rw [ap_compT' _ _ hx, (alpha_get hx).1]
       change ap P (Fi22Cent.gA x) = _
-      rw [hP _ (gA_lt' hx)]
-    · exact hG.lt (gA_lt' hx)
+      rw [hP _ (KernelFi22Cent.gA_lt hx)]
+    · exact hG.lt (KernelFi22Cent.gA_lt hx)
     · have e := hC.eq_id h3 x hx
       unfold cb at e
-      simp only [Raw.Orb.strictN_eq] at e
+      simp only [QMdlK.strictN_q] at e
       exact e
   · right
     rw [Array.any_eq_true]
@@ -447,7 +443,7 @@ theorem syl_ok : sylChecks orbL 3 = true := by
     rw [conj_size] at hw
     obtain ⟨T1, T2⟩ := conj_TR hw
     exact invOK_of T1 T2 fun i hi => (wF_facts hw hi).2.2.1
-  · apply parAll_of
+  · apply CFSG.KC.VecK.parAll_of
     intro k hk
     change k < (tabK 0).size at hk
     rw [tabK_size (by norm_num), c0] at hk

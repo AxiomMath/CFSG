@@ -429,3 +429,27 @@ theorem eq_psiHat_of_spec (hodd : ∀ h ∈ D.H.comap π, IsPElt p h → h = 1) 
 end CentralCoverData
 
 end CFSG.HardMathSupport.Cooperstein.Coordinator.CurtisTw
+
+end
+
+namespace CFSG.HardMathSupport.Cooperstein.Coordinator.CurtisE6
+open CFSG.Quasithin.SmithCurtis
+open CFSG.HardMathSupport.Cooperstein.Coordinator.CurtisTw
+set_option linter.unusedSectionVars false
+set_option linter.unusedVariables false
+
+public theorem heckeT_cover_comp {Ĝ G : Type*} [Group Ĝ] [Group G] {B : Type*} {M : CoxeterMatrix B}
+    {W : Type*} [Group W] {cs : CoxeterSystem M W} {p : ℕ} [Finite Ĝ] [Finite G] [Fact p.Prime]
+    {D : CurtisDatum G cs p} {π : Ĝ →* G} (C : CentralCoverData D π p) {k V : Type*} [Field k]
+    [AddCommGroup V] [Module k V] (ρ : Representation k G V) (s : B) (v : V) :
+    C.datum.heckeT (ρ.comp π) s v = D.heckeT ρ s v := by
+  have i0 : Fintype ↥(D.X s) := Fintype.ofFinite _
+  let i2 : Fintype ↥(C.lX s) := Fintype.ofFinite _
+  let i1 : Fintype ↥(C.datum.X s) := i2
+  rw [C.datum.heckeT_apply, D.heckeT_apply]
+  refine Fintype.sum_equiv (C.lXEquiv s) (fun x : ↥(C.lX s) => (ρ.comp π) ((x : Ĝ) * C.nhat s) v)
+    (fun y : ↥(D.X s) => ρ ((y : G) * D.n s) v) fun x => ?_
+  show ρ (π ((x : Ĝ) * C.nhat s)) v = ρ (π (x : Ĝ) * D.n s) v
+  rw [map_mul, C.hn]
+
+end CFSG.HardMathSupport.Cooperstein.Coordinator.CurtisE6

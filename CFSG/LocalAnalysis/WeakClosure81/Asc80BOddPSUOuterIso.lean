@@ -75,18 +75,6 @@ private theorem map_mulVec_eq (M : Matrix (Fin n) (Fin n) K) (φ : K ≃+* K)
   rw [h2] at h
   exact h.symm
 
-private theorem gramForm_map_ringEquiv' (h : UnitaryFieldData p f K) {C : GL (Fin n) K}
-    (hC : IsPrimeFormGram C) (φ : K ≃+* K) (x y : Fin n → K) :
-    φ (gramForm h (C : Matrix (Fin n) (Fin n) K) x y) =
-      gramForm h (C : Matrix (Fin n) (Fin n) K) (fun i => φ (x i)) (fun i => φ (y i)) := by
-  rw [gramForm_apply, gramForm_apply]
-  simp only [dotProduct, map_sum, map_mul]
-  refine Finset.sum_congr rfl fun a _ => ?_
-  rw [map_bar_comm, show φ (((C : Matrix (Fin n) (Fin n) K) *ᵥ y) a) =
-    (φ : K →+* K) (((C : Matrix (Fin n) (Fin n) K) *ᵥ y) a) from rfl, RingHom.map_mulVec,
-    hC.map_eq (φ : K →+* K)]
-  rfl
-
 private theorem semiT_form (h : UnitaryFieldData p f K) {C : GL (Fin n) K}
     (hC : IsPrimeFormGram C) (A : primeFormUnitary h (C : Matrix (Fin n) (Fin n) K))
     (φ : K ≃+* K) (x y : Fin n → K) :
@@ -96,7 +84,7 @@ private theorem semiT_form (h : UnitaryFieldData p f K) {C : GL (Fin n) K}
       (C : Matrix (Fin n) (Fin n) K) * ((A : GL (Fin n) K) : Matrix (Fin n) (Fin n) K) =
       (C : Matrix (Fin n) (Fin n) K) := mem_primeFormUnitary.mp A.2
   rw [semiT, semiT, gramForm_mulVec, hA]
-  exact (gramForm_map_ringEquiv' h hC φ x y).symm
+  exact (SeitzReduction.SesqShear.ringEquiv_gramForm h hC φ x y).symm
 
 private theorem isRadicalMatrix_conj' (h : UnitaryFieldData p f K) {G : Matrix (Fin n) (Fin n) K}
     {W : Submodule K (Fin n → K)} {Am Ai gm : Matrix (Fin n) (Fin n) K}
@@ -482,7 +470,7 @@ theorem planeGen_of_stable_isotropic (h : UnitaryFieldData p f K) (hp : p ≠ 2)
   let C₀ : Submodule K (Fin n → K) := LinearMap.ker (Matrix.toLin' N)
   have hC₀mem : ∀ v : Fin n → K, v ∈ C₀ ↔ N *ᵥ v = 0 := by
     intro v
-    simp only [C₀, LinearMap.mem_ker, Matrix.toLin'_apply]
+    simp only [C₀, LinearMap.mem_ker, Matrix.toLin'_apply', Matrix.mulVecLin_apply]
   have hC₀compl : IsCompl Wp C₀ := by
     have hdisj : Disjoint Wp C₀ := by
       rw [disjoint_iff, Submodule.eq_bot_iff]

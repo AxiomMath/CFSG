@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.D4TwoArr
 public import CFSG.Monster.B.Co2.PermArr
 public import CFSG.Monster.B.Fischer.ArrCert
+import CFSG.Mathlib.Data.Nat.Init
 
 public section
 
@@ -60,12 +61,6 @@ open scoped LinearAlgebra.Projectivization
 @[expose] def piArr (c : ArrCert) (k : ℕ) : Array ℕ :=
   Array.ofFn (n := 2457) fun i => (c.edges[i.val]!)[k]!
 
-theorem ofNat'_toNat (a : GF8) : GF8.ofNat' a.toNat = a := by
-  obtain ⟨⟨v, hv⟩⟩ := a
-  simp only [GF8.ofNat', GF8.toNat, Nat.mod_eq_of_lt hv]
-
-theorem toNat_lt (a : GF8) : a.toNat < 8 := a.val.isLt
-
 theorem lead_ne_zero {w : Fin 8 → GF8} (hw : w ≠ 0) : lead w ≠ 0 := by
   obtain ⟨i, hi⟩ := Function.ne_iff.mp hw
   unfold lead
@@ -101,23 +96,6 @@ theorem lead_normV {w : Fin 8 → GF8} (hw : w ≠ 0) : lead (normV w) = 1 := by
   rw [lead_smul (inv_ne_zero (lead_ne_zero hw)) hw]
   exact inv_mul_cancel₀ (lead_ne_zero hw)
 
-theorem ofNat'_mulNat {a b : ℕ} (ha : a < 8) (hb : b < 8) :
-    GF8.ofNat' (GF8.mulNat a b) = GF8.ofNat' a * GF8.ofNat' b := by
-  show _ = GF8.ofNat' (GF8.mulNat (GF8.ofNat' a).toNat (GF8.ofNat' b).toNat)
-  simp [GF8.ofNat', GF8.toNat, Nat.mod_eq_of_lt ha, Nat.mod_eq_of_lt hb]
-
-theorem mulNat_lt {a b : ℕ} (ha : a < 8) (hb : b < 8) : GF8.mulNat a b < 8 := by
-  have h : ∀ a : Fin 8, ∀ b : Fin 8, GF8.mulNat a b < 8 := by decide
-  exact h ⟨a, ha⟩ ⟨b, hb⟩
-
-theorem xor_lt8 {a b : ℕ} (ha : a < 8) (hb : b < 8) : a ^^^ b < 8 :=
-  Nat.xor_lt_two_pow (n := 3) ha hb
-
-theorem ofNat'_xor {a b : ℕ} (ha : a < 8) (hb : b < 8) :
-    GF8.ofNat' (a ^^^ b) = GF8.ofNat' a + GF8.ofNat' b := by
-  show _ = GF8.ofNat' ((GF8.ofNat' a).toNat ^^^ (GF8.ofNat' b).toNat)
-  simp [GF8.ofNat', GF8.toNat, Nat.mod_eq_of_lt ha, Nat.mod_eq_of_lt hb]
-
 theorem ofNat'_xor8 {t0 t1 t2 t3 t4 t5 t6 t7 : ℕ} (h0 : t0 < 8) (h1 : t1 < 8) (h2 : t2 < 8)
     (h3 : t3 < 8) (h4 : t4 < 8) (h5 : t5 < 8) (h6 : t6 < 8) (h7 : t7 < 8) :
     GF8.ofNat' (t0 ^^^ t1 ^^^ t2 ^^^ t3 ^^^ t4 ^^^ t5 ^^^ t6 ^^^ t7) =
@@ -129,8 +107,8 @@ theorem ofNat'_xor8 {t0 t1 t2 t3 t4 t5 t6 t7 : ℕ} (h0 : t0 < 8) (h1 : t1 < 8) 
   have h01234 := xor_lt8 h0123 h4
   have h012345 := xor_lt8 h01234 h5
   have h0123456 := xor_lt8 h012345 h6
-  rw [ofNat'_xor h0123456 h7, ofNat'_xor h012345 h6, ofNat'_xor h01234 h5, ofNat'_xor h0123 h4,
-    ofNat'_xor h012 h3, ofNat'_xor h01 h2, ofNat'_xor h0 h1]
+  rw [AGLEmbedding.KFactProofs.Sp48.ofNat_xor h0123456 h7, AGLEmbedding.KFactProofs.Sp48.ofNat_xor h012345 h6, AGLEmbedding.KFactProofs.Sp48.ofNat_xor h01234 h5, AGLEmbedding.KFactProofs.Sp48.ofNat_xor h0123 h4,
+    AGLEmbedding.KFactProofs.Sp48.ofNat_xor h012 h3, AGLEmbedding.KFactProofs.Sp48.ofNat_xor h01 h2, AGLEmbedding.KFactProofs.Sp48.ofNat_xor h0 h1]
 
 theorem getElem!_matCode (M : Matrix (Fin 8) (Fin 8) GF8) (i j : Fin 8) :
     (matCode M)[8 * i.val + j.val]! = (M i j).toNat := by
@@ -161,20 +139,20 @@ theorem vecOf_mulVecCode (M : Matrix (Fin 8) (Fin 8) GF8) {v : Array ℕ} (hv1 :
   have m6 : (matCode M)[8 * i.val + 6]! = (M i 6).toNat := hM 6
   have m7 : (matCode M)[8 * i.val + 7]! = (M i 7).toNat := hM 7
   rw [m0, m1, m2, m3, m4, m5, m6, m7]
-  rw [ofNat'_xor8 (mulNat_lt (toNat_lt _) (hvj 0 (by norm_num)))
-    (mulNat_lt (toNat_lt _) (hvj 1 (by norm_num))) (mulNat_lt (toNat_lt _) (hvj 2 (by norm_num)))
-    (mulNat_lt (toNat_lt _) (hvj 3 (by norm_num))) (mulNat_lt (toNat_lt _) (hvj 4 (by norm_num)))
-    (mulNat_lt (toNat_lt _) (hvj 5 (by norm_num))) (mulNat_lt (toNat_lt _) (hvj 6 (by norm_num)))
-    (mulNat_lt (toNat_lt _) (hvj 7 (by norm_num)))]
-  rw [ofNat'_mulNat (toNat_lt _) (hvj 0 (by norm_num)),
-    ofNat'_mulNat (toNat_lt _) (hvj 1 (by norm_num)),
-    ofNat'_mulNat (toNat_lt _) (hvj 2 (by norm_num)),
-    ofNat'_mulNat (toNat_lt _) (hvj 3 (by norm_num)),
-    ofNat'_mulNat (toNat_lt _) (hvj 4 (by norm_num)),
-    ofNat'_mulNat (toNat_lt _) (hvj 5 (by norm_num)),
-    ofNat'_mulNat (toNat_lt _) (hvj 6 (by norm_num)),
-    ofNat'_mulNat (toNat_lt _) (hvj 7 (by norm_num))]
-  simp only [ofNat'_toNat, Matrix.mulVec, dotProduct, Fin.sum_univ_eight]
+  rw [ofNat'_xor8 (AGLEmbedding.KFactProofs.Sp48.mulNat_lt (Item434G28.toNat_lt' _) (hvj 0 (by norm_num)))
+    (AGLEmbedding.KFactProofs.Sp48.mulNat_lt (Item434G28.toNat_lt' _) (hvj 1 (by norm_num))) (AGLEmbedding.KFactProofs.Sp48.mulNat_lt (Item434G28.toNat_lt' _) (hvj 2 (by norm_num)))
+    (AGLEmbedding.KFactProofs.Sp48.mulNat_lt (Item434G28.toNat_lt' _) (hvj 3 (by norm_num))) (AGLEmbedding.KFactProofs.Sp48.mulNat_lt (Item434G28.toNat_lt' _) (hvj 4 (by norm_num)))
+    (AGLEmbedding.KFactProofs.Sp48.mulNat_lt (Item434G28.toNat_lt' _) (hvj 5 (by norm_num))) (AGLEmbedding.KFactProofs.Sp48.mulNat_lt (Item434G28.toNat_lt' _) (hvj 6 (by norm_num)))
+    (AGLEmbedding.KFactProofs.Sp48.mulNat_lt (Item434G28.toNat_lt' _) (hvj 7 (by norm_num)))]
+  rw [AGLEmbedding.KFactProofs.Sp48.ofNat_mulNat (Item434G28.toNat_lt' _) (hvj 0 (by norm_num)),
+    AGLEmbedding.KFactProofs.Sp48.ofNat_mulNat (Item434G28.toNat_lt' _) (hvj 1 (by norm_num)),
+    AGLEmbedding.KFactProofs.Sp48.ofNat_mulNat (Item434G28.toNat_lt' _) (hvj 2 (by norm_num)),
+    AGLEmbedding.KFactProofs.Sp48.ofNat_mulNat (Item434G28.toNat_lt' _) (hvj 3 (by norm_num)),
+    AGLEmbedding.KFactProofs.Sp48.ofNat_mulNat (Item434G28.toNat_lt' _) (hvj 4 (by norm_num)),
+    AGLEmbedding.KFactProofs.Sp48.ofNat_mulNat (Item434G28.toNat_lt' _) (hvj 5 (by norm_num)),
+    AGLEmbedding.KFactProofs.Sp48.ofNat_mulNat (Item434G28.toNat_lt' _) (hvj 6 (by norm_num)),
+    AGLEmbedding.KFactProofs.Sp48.ofNat_mulNat (Item434G28.toNat_lt' _) (hvj 7 (by norm_num))]
+  simp only [Item434G28.ofNat'_toNat', Matrix.mulVec, dotProduct, Fin.sum_univ_eight]
   rfl
 
 
@@ -185,7 +163,7 @@ theorem ofNat'_eq_zero_iff {x : ℕ} (hx : x < 8) : GF8.ofNat' x = 0 ↔ x = 0 :
 theorem matCode_lt (M : Matrix (Fin 8) (Fin 8) GF8) (t : ℕ) : (matCode M)[t]! < 8 := by
   by_cases ht : t < 64
   · rw [matCode, getElem!_ofFn_nat _ ht]
-    exact toNat_lt _
+    exact Item434G28.toNat_lt' _
   · rw [getElem!_neg _ _ (by simp [matCode]; omega)]
     decide
 
@@ -195,7 +173,7 @@ theorem lt_of_mem_mulVecCode (M : Matrix (Fin 8) (Fin 8) GF8) {v : Array ℕ}
   obtain ⟨i, hi, rfl⟩ := Array.getElem_of_mem hx
   simp only [mulVecCode, Array.getElem_ofFn, dotCode]
   have l : ∀ j : ℕ, j < 8 → ∀ t : ℕ, GF8.mulNat (matCode M)[t]! v[j]! < 8 := fun j hj t =>
-    mulNat_lt (matCode_lt M t) (hv j hj)
+    AGLEmbedding.KFactProofs.Sp48.mulNat_lt (matCode_lt M t) (hv j hj)
   exact xor_lt8 (xor_lt8 (xor_lt8 (xor_lt8 (xor_lt8 (xor_lt8 (xor_lt8 (l 0 (by norm_num) _)
     (l 1 (by norm_num) _)) (l 2 (by norm_num) _)) (l 3 (by norm_num) _)) (l 4 (by norm_num) _))
     (l 5 (by norm_num) _)) (l 6 (by norm_num) _)) (l 7 (by norm_num) _)
@@ -207,7 +185,7 @@ theorem leadCode_lt {w : Array ℕ} (hw : ∀ j : ℕ, j < 8 → w[j]! < 8) : le
   | some j => exact hw j.val j.2
 
 theorem ginv_lt {c : ℕ} (hc : c < 8) : ginv c < 8 :=
-  mulNat_lt (mulNat_lt hc hc) (mulNat_lt (mulNat_lt hc hc) (mulNat_lt hc hc))
+  AGLEmbedding.KFactProofs.Sp48.mulNat_lt (AGLEmbedding.KFactProofs.Sp48.mulNat_lt hc hc) (AGLEmbedding.KFactProofs.Sp48.mulNat_lt (AGLEmbedding.KFactProofs.Sp48.mulNat_lt hc hc) (AGLEmbedding.KFactProofs.Sp48.mulNat_lt hc hc))
 
 theorem lead_vecOf {w : Array ℕ} (hw : ∀ j : ℕ, j < 8 → w[j]! < 8) :
     lead (vecOf w) = GF8.ofNat' (leadCode w) := by
@@ -233,7 +211,7 @@ theorem vecOf_normCode {w : Array ℕ} (hw1 : w.size = 8) (hw : ∀ j : ℕ, j <
   have hmap : (w.map (GF8.mulNat (ginv (leadCode w))))[i.val]! =
       GF8.mulNat (ginv (leadCode w)) w[i.val]! := by
     rw [getElem!_pos _ i.val (by simp [hw1]), Array.getElem_map, getElem!_pos w i.val (by omega)]
-  rw [hmap, ofNat'_mulNat (ginv_lt hl) (hw i.val i.2)]
+  rw [hmap, AGLEmbedding.KFactProofs.Sp48.ofNat_mulNat (ginv_lt hl) (hw i.val i.2)]
 
 theorem vecOf_projAct {k : ℕ} (hk : k < 18) {v : Array ℕ} (hv1 : v.size = 8)
     (hv2 : ∀ x ∈ v, x < 8) :
@@ -480,7 +458,7 @@ theorem lineGroup_eq : lineGroup = trialityGroup8 := by
           apply Units.ext
           rw [hM]
           simp only [letterGL, letterMat, ha, ite_true]
-          rw [ofNat'_toNat]
+          rw [Item434G28.ofNat'_toNat']
         rw [hAeq]
         exact Subgroup.subset_closure ⟨a.toNat, (show a.toNat < 18 by omega), rfl⟩
       | false =>
@@ -490,7 +468,7 @@ theorem lineGroup_eq : lineGroup = trialityGroup8 := by
           have h1 : ¬ (8 + a.toNat < 8) := by omega
           have h2 : 8 + a.toNat < 16 := by omega
           simp only [letterGL, letterMat, h1, h2, ite_false, ite_true, Nat.add_sub_cancel_left]
-          rw [ofNat'_toNat]
+          rw [Item434G28.ofNat'_toNat']
         rw [hAeq]
         exact Subgroup.subset_closure ⟨8 + a.toNat, (show 8 + a.toNat < 18 by omega), rfl⟩
     · cases s with
@@ -510,3 +488,66 @@ theorem lineGroup_eq : lineGroup = trialityGroup8 := by
         exact Subgroup.subset_closure ⟨17, (by norm_num), rfl⟩
 
 end CFSG.RankThree.PartTwo.Sec4.Item434D42
+
+end
+
+namespace CFSG.KC.HTD42G
+open CFSG.Quasithin
+open CFSG.RankThree.PartTwo.Sec4.Item434D42 (lineGroup)
+
+public theorem conj_injective (hZ : Subgroup.center lineGroup = ⊥) :
+    Function.Injective (MulAut.conj : lineGroup →* MulAut lineGroup) := by
+  rw [injective_iff_map_eq_one]
+  intro g hg
+  have hgz : g ∈ Subgroup.center lineGroup := by
+    rw [Subgroup.mem_center_iff]
+    intro z
+    have := congrArg (fun α : MulAut lineGroup => α z) hg
+    simp only [MulAut.conj_apply, MulAut.one_apply] at this
+    exact (mul_inv_eq_iff_eq_mul.1 this).symm
+  rw [hZ, Subgroup.mem_bot] at hgz
+  exact hgz
+
+end CFSG.KC.HTD42G
+
+namespace CFSG.AGLEmbedding.ChevOuter
+open CFSG.Quasithin
+open CFSG.AGLEmbedding.D4Two
+open CFSG.RankThree.PartTwo.Sec4.Item434D42
+
+public theorem lineGroup_induction {P : lineGroup → Prop} (hl : ∀ k < 18, P (letterX k)) (h1 : P 1)
+    (hm : ∀ a b, P a → P b → P (a * b)) (hi : ∀ a, P a → P a⁻¹) : ∀ g, P g := by
+  rintro ⟨g, hg⟩
+  induction hg using Subgroup.closure_induction with
+  | mem y hy =>
+    obtain ⟨k, hk, rfl⟩ := hy
+    have hk' : k < 18 := hk
+    have : (⟨letterGL k, Subgroup.subset_closure ⟨k, hk, rfl⟩⟩ : lineGroup) = letterX k := by
+      simp [letterX, hk']
+    rw [this]
+    exact hl k hk'
+  | one => exact h1
+  | mul y z hy hz ihy ihz => exact hm ⟨y, hy⟩ ⟨z, hz⟩ ihy ihz
+  | inv y hy ihy => exact hi ⟨y, hy⟩ ihy
+
+end CFSG.AGLEmbedding.ChevOuter
+
+namespace CFSG.AGLEmbedding.D4Two
+open CFSG.Quasithin
+
+public theorem exists_letter_of_mem_gens {M : Matrix (Fin 8) (Fin 8) GF8}
+    (hM : M ∈ trialityGens8) : ∃ j < 18, M = letterMat j := by
+  rcases hM with ⟨a, s, rfl⟩ | ⟨s, rfl⟩
+  · have ha : a.toNat < 8 := a.val.isLt
+    cases s
+    · refine ⟨8 + a.toNat, by omega, ?_⟩
+      have h1 : ¬ (8 + a.toNat < 8) := by omega
+      have h2 : 8 + a.toNat < 16 := by omega
+      rw [letterMat, ite_eq_right h1, ite_eq_left h2, Nat.add_sub_cancel_left, RankThree.PartTwo.Sec4.Item434G28.ofNat'_toNat']
+    · refine ⟨a.toNat, by omega, ?_⟩
+      rw [letterMat, ite_eq_left ha, RankThree.PartTwo.Sec4.Item434G28.ofNat'_toNat']
+  · cases s
+    · exact ⟨17, by norm_num, by simp [letterMat]⟩
+    · exact ⟨16, by norm_num, by simp [letterMat]⟩
+
+end CFSG.AGLEmbedding.D4Two

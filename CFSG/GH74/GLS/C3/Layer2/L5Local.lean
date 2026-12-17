@@ -58,7 +58,7 @@ theorem EG_sup_RS :
     exact hsplit
   have h2 : s = (s₁ : G) * (s₂ : G) := congrArg Subtype.val h1
   rw [h2]
-  refine mul_mem (mem_sup_left ?_) (mem_sup_right ?_)
+  refine mul_mem (Subgroup.mem_sup_left ?_) (Subgroup.mem_sup_right ?_)
   · exact L.mem_EG.2 ⟨s₁.2, by rw [hs₁]; exact mem_E9l.1 he⟩
   · exact L.mem_RS.2 ⟨s₂.2, by rw [hs₂]; exact hr⟩
 
@@ -155,7 +155,7 @@ theorem normalizer_EG5
         have hnm4 : numMoved (L.ψ ⟨(y : G), hyS⟩) = 4 := by
           have h7 := (L.hψ.conj ⟨(y : G), hyS⟩ ⟨x, L.hxS⟩ hyord hxord).1 hxy.symm
           rw [L.hψ.x_eq] at h7
-          exact h7.trans nmE_f1
+          exact h7.trans CertificateChecks.Batch5091.nmE_f1_18
         have hψsq : L.ψ ⟨(y : G), hyS⟩ * L.ψ ⟨(y : G), hyS⟩ = 1 := by
           rw [← map_mul]
           have : (⟨(y : G), hyS⟩ : ↥S) * ⟨(y : G), hyS⟩ = 1 := Subtype.ext hy1G
@@ -198,7 +198,7 @@ theorem normalizer_EG5
           have h7 := (L.hψ.conj ⟨(y : G) * L4.vElt x a, hyvS⟩ ⟨x, L.hxS⟩ hyvord hxord).1
             hxyv.symm
           rw [L.hψ.x_eq, hψyv] at h7
-          exact h7.trans nmE_f1
+          exact h7.trans CertificateChecks.Batch5091.nmE_f1_18
         have hchar := (E9_char (L.hψ.mem ⟨(y : G), hyS⟩) hψsq hψne).2 ⟨hnm4, hnm4'⟩
         refine ⟨L.mem_EG.2 ⟨hyS, hchar.1⟩, ?_, ?_⟩
         · intro h7
@@ -226,7 +226,7 @@ theorem normalizer_EG5
     norm_num
   have hex : ∃ s ∈ S', s * s = 1 ∧ s ∉ E' := by
     obtain ⟨s, hs⟩ := L.hψ.surj (a0perm 5) a0_mem_S0
-    have hss : s * s = 1 := L.hψ.inj (by rw [map_mul, hs, a0_sq, map_one])
+    have hss : s * s = 1 := L.hψ.inj (by rw [map_mul, hs, CertificateChecks.Batch5092.a0_sq_0, map_one])
     have hssG := congrArg Subtype.val hss
     refine ⟨⟨(s : G), hSCv s.2⟩, s.2, Subtype.ext hssG, ?_⟩
     intro hmem
@@ -313,9 +313,9 @@ theorem exists_equiv_centralizer_v5
     ∃ v' : alternatingGroup (Fin 9), orderOf v' = 2 ∧ numMoved (v' : Perm (Fin 9)) = 8 ∧
       Nonempty (↥(centralizer ({x * (a * x * a⁻¹)} : Set G)) ≃*
         ↥(centralizer ({v'} : Set (alternatingGroup (Fin 9))))) := by
-  refine ⟨vA, ?_, numMoved_yS, ?_⟩
-  · exact orderOf_eq_prime (by rw [sq]; exact Subtype.ext yS_sq)
-      (fun h1 => yS_ne_one (congrArg Subtype.val h1))
+  refine ⟨vA, ?_, CertificateChecks.Batch5072.numMoved_yS_19, ?_⟩
+  · exact orderOf_eq_prime (by rw [sq]; exact Subtype.ext CertificateChecks.Batch5072.yS_sq_17)
+      (fun h1 => CertificateChecks.Batch5072.yS_ne_one_18 (congrArg Subtype.val h1))
   have hnorm := L.normalizer_EG5 hZD
   obtain ⟨D₂, hcompl₂, hnorm₂, hc₂, hE₂, hsq₂, hcent₂⟩ := star9_data
   have hTS : T ≤ S := h.T_lt_S.le
@@ -341,7 +341,7 @@ theorem exists_equiv_centralizer_v5
     rw [← isSylowOf_map_subtype_iff Cv, Subgroup.subgroupOf_map_subtype, Subgroup.map_top,
       Subgroup.range_subtype, inf_eq_left.2 hSCv]
     exact h.sylowS.of_le hSCv le_top
-  obtain ⟨P, hP⟩ := L4.PartB6.exists_sylow_eq_of_isSylowOf_top hSyl
+  obtain ⟨P, hP⟩ := GroupTheory.isSylowOf_top_exists hSyl
   have hv1 : v' ≠ 1 := fun h1 => L4.v_ne_one h (congrArg Subtype.val h1)
   have hEn : E'.Normal :=
     ⟨fun e he g => hnorm (g : G) (mem_centralizer_singleton_iff.1 g.2) (e : G) he⟩
@@ -413,7 +413,7 @@ theorem exists_equiv_centralizer_v5
     rw [h1, L.EG_sup_RS, hP]
   let vC : ↥C2 := ⟨vA, Subgroup.mem_centralizer_singleton_iff.2 rfl⟩
   have hvC : vC ∈ E9A.subgroupOf C2 := mem_E2.2 (mem_E9l.2 yS_mem_E9)
-  have hvC1 : vC ≠ 1 := fun h1 => yS_ne_one (congrArg (fun z : ↥C2 =>
+  have hvC1 : vC ≠ 1 := fun h1 => CertificateChecks.Batch5072.yS_ne_one_18 (congrArg (fun z : ↥C2 =>
     (((z : ↥C2) : alternatingGroup (Fin 9)) : Perm (Fin 9))) h1)
   have hvcC : ∀ c : ↥C2, c * vC = vC * c := fun c =>
     Subtype.ext (Subgroup.mem_centralizer_singleton_iff.1 c.2)

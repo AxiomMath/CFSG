@@ -53,7 +53,7 @@ theorem conjSub_coreLayer (hΩ : HypOmegaGen Ω) (hc2 : IsPGroup 2 (Subgroup.zpo
 
 theorem oddCoreOf_coreLayer_le (hΩ : HypOmegaGen Ω) (hc2 : IsPGroup 2 (Subgroup.zpowers c)) :
     oddCoreOf (coreLayer Ω c) ≤ oddCoreOf (Subgroup.centralizer ({c} : Set G)) :=
-  oddCoreOf_le_of_normalizes coreLayer_le_centralizer fun _g hg => conjSub_coreLayer hΩ hc2 hg
+  T8.oddCoreOf_le_oddCoreOf_of_normalized coreLayer_le_centralizer fun _g hg => conjSub_coreLayer hΩ hc2 hg
 
 end Layer
 
@@ -65,7 +65,7 @@ variable {n : ℕ} {Y : Type} [Group Y] [Finite Y] {R : Subgroup Y} {S : Sylow 2
 theorem tz_facts (hΩ : HypOmegaGen (CoreAssembly.conjClass (tightCore R)))
     (hf : TwinFrameData (CoreAssembly.conjClass (tightCore R)) K K' z u J t) :
     (t * z) * (t * z) = 1 ∧ (t * z) * u = u * (t * z) := by
-  have hzt : z * t = t * z := comm_zt hΩ hf
+  have hzt : z * t = t * z := Hat2A7S.twinFrame_comm_zt hΩ hf
   refine ⟨?_, ?_⟩
   · calc (t * z) * (t * z) = t * (z * t) * z := by group
       _ = t * (t * z) * z := by rw [hzt]
@@ -82,7 +82,7 @@ theorem alpha_u_tz (hs : AlphaSteps (CoreAssembly.conjClass (tightCore R)))
     alphaOf (Subgroup.closure ({u, t * z} : Set Y)) =
       alphaOf (Subgroup.closure ({u, z} : Set Y)) := by
   have hΩ := hs.hyp
-  have hzt : z * t = t * z := comm_zt hΩ hf
+  have hzt : z * t = t * z := Hat2A7S.twinFrame_comm_zt hΩ hf
   obtain ⟨htz2, hutz⟩ := tz_facts hΩ hf
   have htz1 : t * z ≠ 1 := by
     intro e

@@ -8,6 +8,7 @@ module
 public import CFSG.ThirdParty.OddOrder.Isaacs.PermutationGroups.Subdegrees
 public import Mathlib.Combinatorics.SimpleGraph.Connectivity.Connected
 public import Mathlib.GroupTheory.SemidirectProduct
+import CFSG.Mathlib.GroupTheory.GroupAction.SubMulAction
 
 /-!
 # Isaacs, Finite Group Theory — Ch. 8: `m`-arrows and the subgroups `K_m` (§8D)

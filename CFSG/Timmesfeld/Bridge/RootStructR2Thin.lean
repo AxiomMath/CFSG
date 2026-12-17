@@ -2,6 +2,7 @@ module
 
 public import CFSG.Timmesfeld.Bridge.RootStructR2Line
 public import CFSG.Timmesfeld.Bridge.RootStructThmC
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -263,7 +264,7 @@ theorem mem_rootSet_sq_of_lineTI {u v w : G} (hu : u ∈ D) (hv : v ∈ D) (hw :
     (h4 : orderOf (u * v) = 4) (huw : Commute u w) (huwD : u * w ∈ D) (hvw : Commute v w)
     (hL : LineTI D u w) : w ∈ rootSet D ((u * v) ^ 2) := by
   have hD := h.root
-  have huv := not_commute_of_orderOf_mul_eq_four (hD.mul_self_eq_one hu)
+  have huv := Moufang.not_commute_of_orderOf_eq_four (hD.mul_self_eq_one hu)
     (hD.mul_self_eq_one hv) h4
   have hwT : w ∉ rootSet D u := fun h' => huv ((h'.2 v hv).1 hvw.symm)
   have hN := normalizesLine_of_commute h hc hs hu hw huw huwD hwT hL hw (right_mem_line hw) hv hvw
@@ -277,7 +278,7 @@ theorem opposite_of_lineTI {u v w : G} (hu : u ∈ D) (hv : v ∈ D) (hw : w ∈
   have := h.finite
   have hD := h.root
   have hclass := h.isClass
-  have huv := not_commute_of_orderOf_mul_eq_four (hD.mul_self_eq_one hu)
+  have huv := Moufang.not_commute_of_orderOf_eq_four (hD.mul_self_eq_one hu)
     (hD.mul_self_eq_one hv) h4
   obtain ⟨hzD, huz, hvz, -⟩ := sq_mem_of_orderOf_eq_four hD hu hv h4
   have h4' : orderOf (v * u) = 4 := by rwa [orderOf_mul_comm_eq]

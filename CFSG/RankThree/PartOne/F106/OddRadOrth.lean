@@ -3,6 +3,10 @@ module
 public import CFSG.RankThree.PartOne.F106.OddRadOrthOuter
 public import CFSG.RankThree.PartOne.F106.OddRadOrthInner
 public import CFSG.RankThree.PartOne.S15K.OrthModel
+import CFSG.Mathlib.GroupTheory.IsSubnormal
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -32,10 +36,10 @@ theorem nsub_eq (x : V ≃ₗ[K] V) : nsub Q x = orthDerived Q ⊓ Subgroup.cent
 theorem oddRadConcl_inner_of_equiv (hQ : (polarBilin Q).Nondegenerate) {T : Type} [Group T]
     (e : T ≃* orthDerived Q) (hZ : Subgroup.center T = ⊥) (t : T)
     (hβ : orderOf (MulAut.conj t : MulAut T) = 5) : OddRadConcl T (MulAut.conj t) := by
-  have ht : orderOf t = 5 := by rw [← orderOf_conj_eq hZ t]; exact hβ
+  have ht : orderOf t = 5 := by rw [← LocalAnalysis.UniquenessCase.UC22.orderOf_conj_eq_of_center_eq_bot hZ t]; exact hβ
   have hy : orderOf (e t) = 5 := by rw [MulEquiv.orderOf_eq]; exact ht
   unfold OddRadConcl
-  rw [eqLocus_conj_eq_centralizer t]
+  rw [eqLocus_mulAut_conj t]
   let ι : T →* (V ≃ₗ[K] V) := (orthDerived Q).subtype.comp e.toMonoidHom
   have hι : Function.Injective ι := (orthDerived Q).subtype_injective.comp e.injective
   have h1 := card_radical_residual_of_embedding ι hι t
@@ -71,7 +75,7 @@ theorem oddRadConcl_inner_of_projEquiv (hQ : (polarBilin Q).Nondegenerate)
   have hnc : ∃ a b : T, a * b ≠ b * a := by
     obtain ⟨a, b, hab⟩ := hnonab
     exact ⟨ψ.symm a, ψ.symm b, fun h => hab (by simpa using congrArg ψ h)⟩
-  have hZ : Subgroup.center T = ⊥ := center_eq_bot_of_simple_nonabelian hnc
+  have hZ : Subgroup.center T = ⊥ := GorensteinWalter.Helpers.center_eq_bot_of_noncommutative hnc
   exact oddRadConcl_inner_of_equiv hQ e' hZ t hβ
 
 theorem oddRadConcl_POmegaMinus_inner {T : Type} [Group T] [Finite T] (hs : IsSimpleGroup T)
@@ -79,7 +83,7 @@ theorem oddRadConcl_POmegaMinus_inner {T : Type} [Group T] [Finite T] (hs : IsSi
     (hβ : orderOf (MulAut.conj t : MulAut T) = 5) : OddRadConcl T (MulAut.conj t) := by
   obtain ⟨hadm, K, hKf, hKfin, hcard, b, c, hirr, ⟨e⟩⟩ :=
     statedClassicalModel_of_lieModel_classical (by decide) hM
-  have : CharP K 2 := charP_two_of_card_eq_pow hcard
+  have : CharP K 2 := HardMathSupport.Solomon.Coordinator.YS08.LieQ.charP_two_of_card_two_pow' hcard
   have hnd := nondegenerate_polarBilin_quadMinus_of_finite 4 K hirr
   have hT3 := exists_three_totSing_quadMinus K b c
   have : Nontrivial (Fin (4 - 1) ⊕ Fin (4 - 1) ⊕ Fin 2 → K) := inferInstance
@@ -91,7 +95,7 @@ theorem oddRadConcl_POmegaPlus_inner {T : Type} [Group T] [Finite T] (hs : IsSim
     (hβ : orderOf (MulAut.conj t : MulAut T) = 5) : OddRadConcl T (MulAut.conj t) := by
   obtain ⟨hadm, K, hKf, hKfin, hcard, ⟨e⟩⟩ :=
     statedClassicalModel_of_lieModel_classical (by decide) hM
-  have : CharP K 2 := charP_two_of_card_eq_pow hcard
+  have : CharP K 2 := HardMathSupport.Solomon.Coordinator.YS08.LieQ.charP_two_of_card_two_pow' hcard
   have hnd := nondegenerate_polarBilin_quadPlus 4 K
   have hT3 : ∃ U : Submodule K (Fin 4 ⊕ Fin 4 → K), finrank K U = 3 ∧
       ∀ u ∈ U, quadPlus 4 K u = 0 :=

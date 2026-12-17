@@ -148,7 +148,7 @@ theorem s16g_fixNc_statedOmegaPlus [CharP K 2] {m : ℕ} (hm : 3 ≤ m) {p : ℕ
     (CFSG.LieType.Universal.Spin.nondegenerate_polarBilin_quadPlus m K) _ hp hp2 hpq
     (fun _ hA v => by
       rw [CFSG.LieType.Universal.Spin.coe_quadPlus]
-      exact CFSG.RankThree.GF2n.Smith81.Smith23E1.statedOmega_isometry _ hA v)
+      exact ComponentClassification.CatFC.KGHS3.statedOmega_isometry _ hA v)
     (fun _ _ hx hy hxy => CFSG.ClassicalGroups.Orthogonal.statedOmegaPlus_exists_mulVec_eq hm hx hy
       hxy)
     hEΓ hE hc hcard
@@ -164,7 +164,7 @@ theorem s16g_fixNc_statedOmegaMinus [CharP K 2] {m : ℕ} (hm : 3 ≤ m) {b c : 
     (CFSG.LieType.Universal.Spin.nondegenerate_polarBilin_quadMinus_of_finite m K hirr) _ hp hp2
     hpq (fun _ hA v => by
       rw [CFSG.LieType.Universal.Spin.coe_quadMinus]
-      exact CFSG.RankThree.GF2n.Smith81.Smith23E1.statedOmega_isometry _ hA v)
+      exact ComponentClassification.CatFC.KGHS3.statedOmega_isometry _ hA v)
     (fun _ _ hx hy hxy =>
       CFSG.ClassicalGroups.Orthogonal.statedOmegaMinus_exists_mulVec_eq hm hirr hx hy hxy)
     hEΓ hE hc hcard

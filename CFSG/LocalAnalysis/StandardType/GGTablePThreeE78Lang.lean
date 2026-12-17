@@ -155,7 +155,7 @@ private theorem langE78_dispatch
       refine Or.inr ⟨lab, hRL, Or.inr (Or.inl ⟨Or.inl htag, ?_⟩)⟩
       rw [hrank]; exact h5
     · obtain ⟨lab, hdeg, h1c, h2c, h3c, hRL⟩ :=
-        rationalLabel_outerD S Nat.prime_three hT hap h1 i hD hinner hqs
+        rationalLabel_outerD_aux S Nat.prime_three hT hap h1 i hD hinner hqs
       have htwo : twistKind S.ρ (rootCharHom a) i = .twoD := by
         rcases twistKind_outerD S.ρ (rootCharHom a) i hD hinner with h | ⟨h, h4⟩
         · exact h

@@ -4,6 +4,12 @@ public import CFSG.Quasithin.H13.NQBlockSimpleCore
 public import CFSG.Quasithin.H13.NQBlockSourceRank
 public import CFSG.Quasithin.H13.NQBlockSourceGlue
 public import CFSG.Quasithin.H13.NQBlockFiveModelRigidity
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.LinearAlgebra.LinearGroups.ProjectiveSimple_2
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Alternating_2
 
 public section
 
@@ -54,7 +60,7 @@ theorem conjImage_equiv_of_simple {B : Subgroup G} (hB : B ≤ normalizer (W : S
     rw [MonoidHom.mem_ker, MonoidHom.comp_apply, conjGL_eq_one_iff]
     rfl
   have hPk : P ≤ f.ker := fun b hb =>
-    (hmemk b).mpr (hO ((mem_pCore_iff_mem_pCoreOf b).mp hb))
+    (hmemk b).mpr (hO ((szN4_mem_pCore_iff b).mp hb))
   have hkP : f.ker ≤ P := by
     have : (f.ker.map (QuotientGroup.mk' P)).Normal :=
       Subgroup.Normal.map inferInstance _ (QuotientGroup.mk'_surjective P)
@@ -82,7 +88,7 @@ theorem conjImage_equiv_of_simple {B : Subgroup G} (hB : B ≤ normalizer (W : S
     (QuotientGroup.quotientMulEquivOfEq hkeq)⟩⟩
   have h1 : (⟨g, hg.1⟩ : ↥B) ∈ f.ker := (hmemk _).mpr hg.2
   rw [hkeq] at h1
-  exact (mem_pCore_iff_mem_pCoreOf _).mp h1
+  exact (szN4_mem_pCore_iff _).mp h1
 
 theorem mem_commutator_iff_commSpace {Y : Subgroup G} (hY : Y ≤ normalizer (W : Set G)) {v : G} :
     v ∈ ⁅W, Y⁆ ↔ ∃ hvW : v ∈ W,
@@ -106,7 +112,7 @@ theorem mem_commutator_iff_commSpace {Y : Subgroup G} (hY : Y ≤ normalizer (W 
     | zero => exact one_mem _
     | add x y _ _ hx hy => exact mul_mem hx hy
     | smul c x _ hx =>
-      rcases zmod_two_eq_zero_or_one c with rfl | rfl
+      rcases zmod2_cases c with rfl | rfl
       · rw [zero_smul]
         exact one_mem _
       · rw [one_smul]
@@ -146,7 +152,7 @@ theorem mem_pCoreOf_of_commutator_mem {B : Subgroup G} (hs : IsSimpleGroup (↥B
     intro g
     obtain ⟨b', rfl⟩ := QuotientGroup.mk_surjective g
     rw [← QuotientGroup.mk_mul, ← QuotientGroup.mk_mul, QuotientGroup.eq,
-      mem_pCore_iff_mem_pCoreOf]
+      szN4_mem_pCore_iff]
     have h1 : ⁅z, ((b' : ↥B) : G)⁻¹⁆ ∈ pCoreOf 2 B := hc _ (B.inv_mem b'.2)
     change (b' * z : G)⁻¹ * (z * b') ∈ pCoreOf 2 B
     have e : ((b' : G) * z)⁻¹ * (z * b') = z⁻¹ * ⁅z, ((b' : ↥B) : G)⁻¹⁆⁻¹ * z⁻¹⁻¹ := by
@@ -156,7 +162,7 @@ theorem mem_pCoreOf_of_commutator_mem {B : Subgroup G} (hs : IsSimpleGroup (↥B
     have hzinv : z⁻¹ ∈ normalizer (pCoreOf 2 B : Set G) :=
       CFSG.LieType.BorelTits.le_normalizer_pCoreOf 2 B (B.inv_mem hz)
     exact (mem_normalizer_iff.mp hzinv _).mp (inv_mem h1)
-  rw [hZ, mem_bot, QuotientGroup.eq_one_iff, mem_pCore_iff_mem_pCoreOf] at hmem
+  rw [hZ, mem_bot, QuotientGroup.eq_one_iff, szN4_mem_pCore_iff] at hmem
   exact hmem
 
 theorem mem_pCoreOf_of_commutator_mem_centralizer {W Y R : Subgroup G}
@@ -174,7 +180,7 @@ theorem mem_pCoreOf_of_commutator_mem_centralizer {W Y R : Subgroup G}
           simp only [commutatorElement_def]
           group
         rw [e]
-        exact mul_mem (conj_mem_centralizer_of_normalizer (hYRW ha.1) (hb.2 y hy)) (ha.2 y hy)⟩
+        exact mul_mem (EvenSporadicStandard.ThStd.normalizer_conj_mem_centralizer (hYRW ha.1) (hb.2 y hy)) (ha.2 y hy)⟩
       one_mem' := ⟨one_mem _, fun y _ => by
         rw [commutatorElement_def, one_mul, inv_one, mul_one, mul_inv_cancel]
         exact one_mem _⟩
@@ -183,7 +189,7 @@ theorem mem_pCoreOf_of_commutator_mem_centralizer {W Y R : Subgroup G}
           simp only [commutatorElement_def]
           group
         rw [e]
-        exact conj_mem_centralizer_of_normalizer (hYRW (inv_mem ha.1)) (inv_mem (ha.2 y hy))⟩ }
+        exact EvenSporadicStandard.ThStd.normalizer_conj_mem_centralizer (hYRW (inv_mem ha.1)) (inv_mem (ha.2 y hy))⟩ }
   have hCsN : Y ⊔ R ≤ normalizer (Cs : Set G) := by
     intro g hg
     have hfwd : ∀ g ∈ Y ⊔ R, ∀ c ∈ Cs, g * c * g⁻¹ ∈ Cs := by
@@ -195,8 +201,8 @@ theorem mem_pCoreOf_of_commutator_mem_centralizer {W Y R : Subgroup G}
         simp only [commutatorElement_def]
         group
       rw [e]
-      exact conj_mem_centralizer_of_normalizer (hYRW hg) (hc.2 _ hy')
-    refine mem_normalizer_of_conj_mem (hfwd g hg) fun c hc => ?_
+      exact EvenSporadicStandard.ThStd.normalizer_conj_mem_centralizer (hYRW hg) (hc.2 _ hy')
+    refine mem_normalizer_of_both (hfwd g hg) fun c hc => ?_
     have := hfwd g⁻¹ (inv_mem hg) c hc
     rwa [inv_inv] at this
   have hYCs : ∀ y ∈ Y, y ∈ Cs → y ∈ pCoreOf 2 Y := fun y hy hyC => hYO y hy hyC.2
@@ -415,7 +421,7 @@ theorem simpleSourceTensorAction_of (hA5 : MixedA5RankBudget) :
         rw [commutatorElement_def]
         group
       rw [e]
-      exact mul_mem (hY hy) (conj_mem_centralizer_of_normalizer (hA'W ha) (inv_mem (hY hy)))
+      exact mul_mem (hY hy) (EvenSporadicStandard.ThStd.normalizer_conj_mem_centralizer (hA'W ha) (inv_mem (hY hy)))
     rw [Subgroup.commutator_eq_bot_iff_le_centralizer]
     intro v hv
     rw [Subgroup.mem_centralizer_iff]
@@ -430,12 +436,12 @@ theorem simpleSourceTensorAction_of (hA5 : MixedA5RankBudget) :
     rcases hsimp with hY5 | hY3
     · obtain ⟨e5⟩ := hY5
       have : IsSimpleGroup (alternatingGroup (Fin 5)) := alternatingGroup.isSimpleGroup (by simp)
-      obtain ⟨a, b, hab⟩ := alternatingGroup_five_noncomm
+      obtain ⟨a, b, hab⟩ := RankThree.PartTwo.Sec15.Y4Core.alternatingGroup_five_nonabelian
       refine ⟨e5.isSimpleGroup, e5.symm a, e5.symm b, fun hc => hab ?_⟩
       have h1 := congrArg e5 hc
       rwa [map_mul, map_mul, MulEquiv.apply_symm_apply, MulEquiv.apply_symm_apply] at h1
     · obtain ⟨e3⟩ := hY3
-      have := CFSG.Quasithin.H13.L619.isSimpleGroup_GL32
+      have := ProperTwoGeneratedCore.CosetNormalizerSinger.isSimpleGroup_GL_three_zmod_two
       obtain ⟨a, b, hab⟩ := GL32_noncomm
       refine ⟨e3.isSimpleGroup, e3.symm a, e3.symm b, fun hc => hab ?_⟩
       have h1 := congrArg e3 hc
@@ -543,7 +549,7 @@ theorem simpleSourceTensorAction_of (hA5 : MixedA5RankBudget) :
       rw [commutatorElement_def]
       group
     rw [e]
-    exact mul_mem hs.2 (conj_mem_centralizer_of_normalizer (hYW hy) (inv_mem hs.2))
+    exact mul_mem hs.2 (EvenSporadicStandard.ThStd.normalizer_conj_mem_centralizer (hYW hy) (inv_mem hs.2))
   ·
     rw [MonoidHom.comp_apply, map_eq_one_iff ψ hψb.1, ← conjGL_eq_one_iff W ⟨s, hSW s.2⟩,
       ← hf']

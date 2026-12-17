@@ -16,7 +16,6 @@ import CFSG.RankThree.PartTwo.Sec4.LThreePiProj
 import CFSG.RankThree.PartTwo.Sec4.LThreePiHessian
 public import CFSG.Assembly.OrderReductions.InvertedSubgroup
 public import CFSG.Assembly.OrderReductions.OddInversion
-public import CFSG.Foundations
 public import CFSG.GroupTheory.HallHigmanPiCore
 public import CFSG.GroupTheory.LocalCores.Fitting
 public import CFSG.LieType.Chevalley.LangRootArithmetic
@@ -38,6 +37,12 @@ import CFSG.RankThree.PartTwo.Sec11.Data
 import CFSG.RankThree.PartTwo.Sec4.LThreePiItem411
 import CFSG.RankThree.PartTwo.Sec6.Statements
 import Certificates.Certificate43
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 
@@ -66,7 +71,7 @@ theorem exists_mk_eq_mk_mul_pow (hK : PiField π p f K) {δ₀ : GL (Fin 3) K}
   have hdet : ∀ {y : GL (Fin 3) K}, y ∈ glPi π 3 (p ^ f) K → GeneralLinearGroup.det y ∈ T :=
     fun hy => Sec4.det_mem_rootsOfUnity hK hy
   have hdsc : ∀ ℓ : Kˣ, GeneralLinearGroup.det (GeneralLinearGroup.scalar (Fin 3) ℓ) = ℓ ^ 3 :=
-    fun ℓ => Units.ext (by rw [GeneralLinearGroup.val_det_apply, Sec4.det_scalar,
+    fun ℓ => Units.ext (by rw [GeneralLinearGroup.val_det_apply, det_scalar_val,
       Units.val_pow_eq_pow_val])
   have hpowζ : ∀ t : T, ∃ m : ℤ, ζ ^ m = t := fun t => Subgroup.mem_zpowers_iff.mp (hζ t)
   obtain ⟨m₀, hm₀⟩ := hpowζ ⟨_, hdet hδ₀⟩
@@ -124,19 +129,6 @@ section Inner
 
 variable {G : Type} [Group G] [Finite G] {L E : Subgroup G} {c : G}
 
-theorem eq_of_conj_eq {M : Type*} [Group M] (hZ : Subgroup.center M = ⊥) {a b : M}
-    (h : ∀ z : M, a * z * a⁻¹ = b * z * b⁻¹) : a = b := by
-  have hc : b⁻¹ * a ∈ Subgroup.center M := by
-    rw [Subgroup.mem_center_iff]
-    intro z
-    have h1 := h z
-    calc z * (b⁻¹ * a) = b⁻¹ * (b * z * b⁻¹) * b * b⁻¹ * a := by group
-      _ = b⁻¹ * (a * z * a⁻¹) * a := by rw [← h1]; group
-      _ = b⁻¹ * a * z := by group
-  rw [hZ, Subgroup.mem_bot] at hc
-  calc a = b * (b⁻¹ * a) := by group
-    _ = b := by rw [hc, mul_one]
-
 theorem exists_eq_zpow_mul_of_inner (hEN : E ≤ Subgroup.normalizer (L : Set G))
     (hE3 : CFSG.Assembly.IsElemAbelian 3 E)
     (hEmax : ∀ B : Subgroup G, CFSG.Assembly.IsElemAbelian 3 B → E ≤ B → B = E)
@@ -166,7 +158,7 @@ theorem exists_eq_zpow_mul_of_inner (hEN : E ≤ Subgroup.normalizer (L : Set G)
       simp only [MulAut.mul_apply] at h2
       rw [hσapp, hσapp, hyw, hyw] at h2
       exact h2
-    refine eq_of_conj_eq hZ fun z' => ?_
+    refine StandardType.TableCRes.eq_of_conj_eq_of_center_eq_bot hZ fun z' => ?_
     obtain ⟨z, rfl⟩ := τx.surjective z'
     rw [← hcomm z, map_mul, map_mul, map_inv]
   have hy3 : y ^ 3 = 1 := hE3.2 y hy
@@ -183,7 +175,7 @@ theorem exists_eq_zpow_mul_of_inner (hEN : E ≤ Subgroup.normalizer (L : Set G)
             rw [pow_three]; group
         _ = z := h3
         _ = 1 * z * 1⁻¹ := by group
-    exact eq_of_conj_eq hZ h2
+    exact StandardType.TableCRes.eq_of_conj_eq_of_center_eq_bot hZ h2
   obtain ⟨n, hnE, hnw⟩ := exists_mem_of_fixed hEN hE3 hEmax hw3 hwfix
   refine ⟨n, hnE, hnw, ?_⟩
   have hsec : y * (n : G)⁻¹ ∈ Late.sectionCentralizer E L
@@ -193,7 +185,7 @@ theorem exists_eq_zpow_mul_of_inner (hEN : E ≤ Subgroup.normalizer (L : Set G)
     have h1 := hyw (l' : L ⧸ aschbacherSolvableCore 3 L)
     rw [Sec4.thetaQuotMulAut_mk, ← hnw, ← QuotientGroup.mk_inv, ← QuotientGroup.mk_mul,
       ← QuotientGroup.mk_mul, hl', show n * (n⁻¹ * ⟨l, hl⟩ * n) * n⁻¹ = ⟨l, hl⟩ by group,
-      mk_eq_mk_iff, Sec4.normalizerMonoidHom_apply_coe] at h1
+      mk_eq_mk_iff, StandardType.GGRootNorm.coe_normalizerMonoidHom] at h1
     have h2 := mul_inv_mem_theta_of_inv_mul_mem
       ((Subgroup.mem_normalizer_iff.mp (hEN hy) _).mp (n⁻¹ * ⟨l, hl⟩ * n).2) h1
     have h3 := inv_mem h2
@@ -237,7 +229,7 @@ theorem isZ3PGLThreePi_of_not_le (hH : Hyp138 A c L E)
   have hL := h.mem_thetaComponentsAt
   have hq2 := two_lt_of_mulEquiv (Sec6.isQuasisimple_of_mem_thetaComponentsAt hL) hK hq e
   have hZ : Subgroup.center (L ⧸ aschbacherSolvableCore 3 L) = ⊥ :=
-    Sec13.center_eq_bot_of_mulEquiv e (Sec13.center_projImage_slPi hK hq hq2)
+    GorensteinWalter.center_eq_bot_of_mulEquiv e (Sec13.center_projImage_slPi hK hq hq2)
   have hcL : c ∉ L := Sec13.not_mem_of_center_eq_bot h hZ
   have hc3 : c ^ 3 = 1 := h.isElemAbelian.2 c h.mem_A
   have hEc : ∀ x ∈ E, x * c = c * x := fun x hx =>
@@ -417,7 +409,7 @@ theorem isZ3PGLThreePi_of_not_le (hH : Hyp138 A c L E)
       rw [Sec4.thetaQuotMulAut_mk]
       congr 1
       apply Subtype.ext
-      rw [Sec4.normalizerMonoidHom_apply_coe, ← hLc l l.2, mul_inv_cancel_right]
+      rw [StandardType.GGRootNorm.coe_normalizerMonoidHom, ← hLc l l.2, mul_inv_cancel_right]
   have h1Q : ProjGenLinGroup.mk (1 : GL (Fin 3) K) ∈ projImage (glPi π 3 (p ^ f) K) :=
     Subgroup.mem_map_of_mem _ (one_mem _)
   have hΨc : Ψ cb = 1 := by
@@ -506,7 +498,7 @@ theorem isZ3PGLThreePi_of_not_le (hH : Hyp138 A c L E)
         rw [eq_inv_of_mul_eq_one_right hm2]
         exact inv_mem (e _).2
       apply hδ₀P
-      rw [Sec4.zpow_emod_three (by exact_mod_cast hδ₀3) k] at h2
+      rw [zpow_emod_three (by exact_mod_cast hδ₀3) k] at h2
       rcases (show k % 3 = 1 ∨ k % 3 = 2 by omega) with hk' | hk'
       · rw [hk', zpow_one] at h2
         exact h2
@@ -655,7 +647,7 @@ theorem Item138Proof.not_le_of_isZ3PGLThreePi {G : Type} [Group G] [Finite G] {A
         ← QuotientGroup.mk_mul]
       congr 1
       apply Subtype.ext
-      rw [Sec4.normalizerMonoidHom_apply_coe]
+      rw [StandardType.GGRootNorm.coe_normalizerMonoidHom]
       have hck : c ^ k * (l' : G) = l' * c ^ k := (Commute.zpow_left (hLc l' l'.2).symm k).eq
       simp only [Subgroup.coe_mul, Subgroup.coe_inv]
       calc c ^ k * l * (l' : G) * (c ^ k * l)⁻¹ = c ^ k * (l * l' * l⁻¹) * (c ^ k)⁻¹ := by group

@@ -45,7 +45,7 @@ theorem pRank_two_le_two_of_small_centralizer (h916 : CentralizerQuotientLe) {G 
       apply Subtype.ext
       exact Subgroup.mem_centralizer_singleton_iff.mp y.2.2
   refine pRank_le_of fun E hES hEel k hk => ?_
-  have hE2 := isElemAbelian_iff.mp hEel
+  have hE2 := EvenSporadicStandard.Solomon78.wsup_isElemAbelian_iff.mp hEel
   have hcard : Nat.card (E.subgroupOf S) = Nat.card E :=
     Nat.card_congr (Subgroup.subgroupOfEquivOfLe hES).toEquiv
   have h4 := card_le_four_of_small_centralizer h916 hS h8 (x := ⟨x, hxS⟩) (hc ▸ hx)

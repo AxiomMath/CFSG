@@ -2,6 +2,8 @@ module
 
 public import CFSG.LargeExtraspecial.DW2AFour
 public import CFSG.LargeExtraspecial.S3bThirteen
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -129,7 +131,7 @@ theorem ρ_sub_mem_clSub_inf {a : G} (ha : a ∈ conjSub (S.clPre W) g) {v : S.Q
   rw [S.ρ_cl _ hcQ]
   change S.cl (a * c * a⁻¹) - S.cl c ∈ _
   have e : S.cl (a * c * a⁻¹) - S.cl c = S.cl (a * c * a⁻¹ * c⁻¹) := by
-    rw [S.cl_mul (S.conj_mem_QG haM hcQ) (S.QG.inv_mem hcQ), S.cl_inv hcQ, sub_eq_add_zmod2]
+    rw [S.cl_mul (S.conj_mem_QG haM hcQ) (S.QG.inv_mem hcQ), S.cl_inv hcQ, e_sub]
   rw [e]
   exact S.cl_mem_clSub hmem (hmem.1.1)
 

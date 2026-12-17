@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.SeitzReduction.SymplecticPilotRecognizeFieldRigid
 public import CFSG.LocalAnalysis.SeitzReduction.SymplecticPilotRecognizeField
+import CFSG.Mathlib.Data.Fintype.Card
+import CFSG.Shared.LocalAnalysis.ComponentInitial.SymplecticHigherAutomorphismData
 
 public section
 
@@ -63,11 +65,6 @@ theorem mem_spBlock_compl_pair {x : StatedSp n F} {k l : Fin n}
     · exact mem_compl_pair_iff'.2 ⟨mem_compl_singleton_iff'.1 ha.2, mem_compl_singleton_iff'.1 h'.2⟩
   · exact hk a b ha
 
-omit [Finite G] [CharP K 2] [Finite F] in
-theorem card_compl_pair_of_ne {k l : Fin n} (hkl : k ≠ l) :
-    ({k, l}ᶜ : Finset (Fin n)).card = n - 2 := by
-  rw [Finset.card_compl, Finset.card_pair hkl, Fintype.card_fin]
-
 theorem exists_fieldParamAgree (hK : 4 ≤ Nat.card K) (hn : 4 ≤ n) (hσ : orderOf σ = 2)
     (hfix : ∀ x : F, σ x = x ↔ x ∈ Set.range ι) (P : ∀ k : Fin n, FieldNeighbourParam e t ι σ k) :
     ∃ Q : ∀ k : Fin n, FieldNeighbourParam e t ι σ k, FieldParamAgree Q := by
@@ -82,7 +79,7 @@ theorem exists_fieldParamAgree (hK : 4 ≤ Nat.card K) (hn : 4 ≤ n) (hσ : ord
       (R' : FieldNeighbourParam e t ι σ l) (hkl : k ≠ l) =>
     R.eq_or_eq_fieldSp_of_overlap hK hσ hfix R' (I := ({k, l}ᶜ : Finset (Fin n)))
       (fun h => (mem_compl_pair_iff'.1 h).1 rfl) (fun h => (mem_compl_pair_iff'.1 h).2 rfl)
-      (by rw [card_compl_pair_of_ne hkl]; omega)
+      (by rw [card_compl_pair hkl]; omega)
   set o : Fin n := ⟨0, by omega⟩ with ho
   have hko : ∀ k : Fin n, k ∉ ({k, o}ᶜ : Finset (Fin n)) := fun k h =>
     (mem_compl_pair_iff'.1 h).1 rfl
@@ -153,7 +150,7 @@ theorem exists_fieldParamAgree (hK : 4 ≤ Nat.card K) (hn : 4 ≤ n) (hσ : ord
     set y : StatedSp n F := elt (.positiveLong i) c with hy
     have hyN : ∀ m : Fin n, i ≠ m → y ∈ spBlock F ({m}ᶜ : Finset (Fin n)) := fun m him =>
       elt_positiveLong_mem_spBlock (mem_compl_singleton_iff'.2 him) c
-    have hσy : fieldSp n F σ y = elt (.positiveLong i) (σ c) := fieldSp_elt σ _ c
+    have hσy : fieldSp n F σ y = elt (.positiveLong i) (σ c) := F4Pilot.fieldSp_elt σ _ c
     have hσyN : ∀ m : Fin n, i ≠ m → fieldSp n F σ y ∈ spBlock F ({m}ᶜ : Finset (Fin n)) :=
       fun m him => fieldSp_mem_spBlock σ (hyN m him)
     have h2 := h1 y (mem_spBlock_compl_pair (hyN k hik) (hyN l hil))

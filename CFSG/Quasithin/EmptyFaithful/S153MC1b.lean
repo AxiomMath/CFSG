@@ -29,8 +29,8 @@ theorem not_isDiagramNontrivial_of_natOutcome {H K T : Subgroup G} (M' : Subgrou
     (hσρ : ∀ k : ↥K, σ (ρK k) = S153M.starMapK M' H K hKH k)
     (hNat : SzN15.NatOutcome L') :
     ¬ E2.IsDiagramNontrivial (E2.star M' H T) (E2.star M' H K) (E2.star M' H (T ⊓ K)) := by
-  have hSylK : IsSylowTwoOf (T ⊓ K) K := A312.isSylowTwoOf_inf_of_subnormal hsub hT
-  have hSylK₁ : IsSylowTwoOf ((T ⊓ K).subgroupOf K) ⊤ := isSylowTwoOf_subgroupOf_top' hSylK
+  have hSylK : IsSylowTwoOf (T ⊓ K) K := L246C127.isSylowTwoOf_inf_of_isSubnormal' hsub hT
+  have hSylK₁ : IsSylowTwoOf ((T ⊓ K).subgroupOf K) ⊤ := isSylowTwoOf_top_subgroupOf' hSylK
   set S₁ : Subgroup ↥L' := ((T ⊓ K).subgroupOf K).map ρK with hS₁def
   have hS₁ : IsSylowTwoOf S₁ ⊤ := isSylowTwoOf_map_top_surj ρK hρK hSylK₁
   set S₀ : Subgroup (MulAut E) := S₁.map L'.subtype with hS₀def

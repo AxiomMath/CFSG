@@ -11,34 +11,6 @@ open CFSG.Quasithin CFSG.Open Subgroup CFSG.LocalAnalysis.UniquenessCase.UC22
 
 variable {G : Type} [Group G] [Finite G]
 
-private theorem s16h_not_quasisimple_of_card_dvd_prime {X : Type*} [Group X] {p : ℕ}
-    (hp : p.Prime) (h : Nat.card X ∣ p) : ¬ CFSG.Open.IsQuasisimple X := by
-  intro hq
-  have : Fact p.Prime := ⟨hp⟩
-  have : IsCyclic X := isCyclic_of_card_dvd_prime h
-  have hsub : Subsingleton (X ⧸ Subgroup.center X) :=
-    QuotientGroup.subsingleton_iff.mpr Subgroup.center_eq_top
-  have : IsSimpleGroup (X ⧸ Subgroup.center X) := hq.2
-  exact not_nontrivial_iff_subsingleton.mpr hsub inferInstance
-
-private theorem s16h_prime_card_not_quasisimple {X : Type*} [Group X] {p : ℕ} (hp : p.Prime)
-    (h : Nat.card X = p) : ¬ CFSG.Open.IsQuasisimple X :=
-  s16h_not_quasisimple_of_card_dvd_prime hp (by rw [h])
-
-theorem s16h_conc4_133_of_prime_card {W : Type} [CommGroup W] {A L : Subgroup (MulAut W)}
-    {t : MulAut W} {p : ℕ} (hp : p.Prime) (hL : Nat.card ↥L = p) (h : Conc4_136W A t L) :
-    Conc4_133 A t L := by
-  obtain ⟨-, -, hcases⟩ := h
-  rcases hcases with h133 | ⟨K, hK, g, -, -, hKL, -⟩ | ⟨hcomp, -⟩ | ⟨-, -, hcomp, -⟩
-  · exact h133
-  · have hKle : K ≤ L := by rw [hKL]; exact le_sup_left
-    have hdK : Nat.card ↥K ∣ p := by
-      rw [← hL]
-      exact Subgroup.card_dvd_of_le hKle
-    exact absurd hK.2.2 (s16h_not_quasisimple_of_card_dvd_prime hp hdK)
-  · exact absurd hcomp.2.2 (s16h_prime_card_not_quasisimple hp hL)
-  · exact absurd hcomp.2.2 (s16h_prime_card_not_quasisimple hp hL)
-
 theorem s16h_rk_wTil_le_three_of_chi (D : Data G) {V₀ V L : Subgroup G}
     (h : Setting16 D V₀ V L) (hc : Conc4_136 D V₀ V h.hyp151.isElemAbelian L) {p : ℕ}
     (hp : p.Prime) (hLp : IsCyclicOrd ↥(lBar V₀ V h.hyp151.isElemAbelian L) p)
@@ -90,14 +62,14 @@ theorem s16h_card_wTil_of_chi_eq_one (D : Data G) {V₀ V L : Subgroup G}
     rcases hmain with ⟨hp3, hr2⟩ | ⟨hp7, hr3⟩
     · have hcard : Nat.card ↥(wTil V₀ V h.hyp151.isElemAbelian L) =
           2 ^ rk ↥(wTil V₀ V h.hyp151.isElemAbelian L) :=
-        card_eq_two_pow (s15_Infra_vtil_sq_eq_one V₀ V h.hyp151.isElemAbelian)
+        card_eq_two_pow (s15_LP_vtil_sq_eq_one V₀ V h.hyp151.isElemAbelian)
           (wTil V₀ V h.hyp151.isElemAbelian L)
       refine ⟨Or.inl hp3, ?_⟩
       rw [hp3, hcard, hw, hr2]
       norm_num
     · have hcard : Nat.card ↥(wTil V₀ V h.hyp151.isElemAbelian L) =
           2 ^ rk ↥(wTil V₀ V h.hyp151.isElemAbelian L) :=
-        card_eq_two_pow (s15_Infra_vtil_sq_eq_one V₀ V h.hyp151.isElemAbelian)
+        card_eq_two_pow (s15_LP_vtil_sq_eq_one V₀ V h.hyp151.isElemAbelian)
           (wTil V₀ V h.hyp151.isElemAbelian L)
       refine ⟨Or.inr hp7, ?_⟩
       rw [hp7, hcard, hw, hr3]
@@ -113,17 +85,17 @@ theorem s16h_card_wTil_of_chi_eq_one (D : Data G) {V₀ V L : Subgroup G}
     have h3p : 3 ^ 3 = p := hP.2.1.symm.trans hLp.2
     exact absurd (hp.pow_eq_iff.mp h3p).2 (by norm_num)
   · exfalso
-    have h32p : 3 ^ 2 = p := (s16h_dc_card_of_elem hE).symm.trans hLp.2
+    have h32p : 3 ^ 2 = p := (He16.card_isElemAbelianOfRank hE).symm.trans hLp.2
     exact absurd (hp.pow_eq_iff.mp h32p).2 (by norm_num)
   · have hp7 : p = 7 := hLp.2.symm.trans hc7.2
     refine Or.inr ⟨hp7, ?_⟩
     rcases hr with hr | hr <;> omega
   · exfalso
-    have hqp : q ^ r = p := (s16h_dc_card_of_elem hE).symm.trans hLp.2
+    have hqp : q ^ r = p := (He16.card_isElemAbelianOfRank hE).symm.trans hLp.2
     have hr1 : r = 1 := (hp.pow_eq_iff.mp hqp).2
     omega
   · exfalso
-    have h32p : 3 ^ 2 = p := (s16h_dc_card_of_elem hE).symm.trans hLp.2
+    have h32p : 3 ^ 2 = p := (He16.card_isElemAbelianOfRank hE).symm.trans hLp.2
     exact absurd (hp.pow_eq_iff.mp h32p).2 (by norm_num)
 
 theorem s16h_gamma_le_three_of_chi_eq_one (D : Data G) {V₀ V L : Subgroup G}

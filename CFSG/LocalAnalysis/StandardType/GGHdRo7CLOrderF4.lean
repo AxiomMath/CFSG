@@ -13,6 +13,7 @@ import CFSG.Blueprint.Catalog
 import CFSG.GroupTheory.CenterlessInnerCentralizer
 import CFSG.RankThree.PartOne.F106.F4Three
 import CFSG.GroupTheory.PCore.SubgroupCore
+import CFSG.Shared.Mathlib.GroupTheory.Index
 
 public section
 
@@ -114,7 +115,7 @@ theorem c2_lorder_f4
       have ha : a ∈ Subgroup.center R := by rw [h]; exact Subgroup.mem_top a
       exact (Subgroup.mem_center_iff.mp ha b).symm
   have hinj : Function.Injective (MulAut.conj : R →* MulAut R) :=
-    CFSG.mulAutConj_injective_of_center_eq_bot hZ
+    conj_injective_of_center_bot hZ
   let eR : (MulAut.conj : R →* MulAut R).range ≃* R := (MonoidHom.ofInjective hinj).symm
   let f : ↥Bs →* (MulAut.conj : R →* MulAut R).range :=
     (ggBeta L θ hBsN).codRestrict (MulAut.conj : R →* MulAut R).range
@@ -161,7 +162,7 @@ theorem c2_lorder_f4
     Finite.of_surjective ρ.rangeRestrict (MonoidHom.rangeRestrict_surjective ρ)
   obtain ⟨D, hDcard, -, hDle⟩ := Sylow.exists_subgroup_card_pow_prime_le_le Nat.prime_three
     (H := (⊥ : Subgroup R)) (L := ρ.range) (by simp) hdvd bot_le
-  have hDab : CFSG.Open.IsElemAbelian 3 D := TableB.isElemAbelian_mono hρab hDle
+  have hDab : CFSG.Open.IsElemAbelian 3 D := RankThree.PartTwo.Sec5.isElemAbelian_of_le hρab hDle
   exact CFSG.RankThree.PartOne.F106.f4_no_elemAbelian_five hT D
     (fun a ha b hb => TableB.IsElemAbelian.comm hDab ha hb)
     (fun a ha => hDab.2 a ha) hDcard

@@ -4,6 +4,7 @@ public import CFSG.Monster.Existence.TwoPoint.Fi22Iso
 public import CFSG.Monster.Existence.InvolutionClasses
 public import CFSG.Monster.GMS.S342
 public import CFSG.Sporadic.Fi23.Centralizer
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -16,12 +17,6 @@ open CFSG.Monster CFSG.Monster.AxisCount CFSG.Monster.Griess CFSG.Monster.GMS
 open CFSG.Sporadic.Bridge (wordProd)
 open CFSG.Sporadic.Bridge.Fi23GPL.Native (rels imgWords)
 open CFSG.Sporadic.Fi23.Native (dLetters)
-
-theorem fi_tGriess_ne_one : tGriess ≠ 1 := by
-  intro h
-  have := orderOf_tGriess
-  rw [h, orderOf_one] at this
-  exact absurd this (by norm_num)
 
 @[expose] noncomputable def fiDelta : MGriess := fiMkW fiWDelta
 
@@ -38,7 +33,7 @@ theorem fiE_zero_mul_self :
 
 theorem isConj_fiE_zero :
     IsConj tGriess (fiE 0) := by
-  have h := (fiConj22Check_parts fi22Check_parts.1).1
+  have h := (fiConj22Check_parts Certificates.certificate6046.1).1
   have h' : fiMkW fiCGamma * tGriess = fiE 0 * fiMkW fiCGamma := by
     rw [← fiMkW_fiRhoT]
     exact Subtype.ext h
@@ -46,7 +41,7 @@ theorem isConj_fiE_zero :
 
 theorem isConj_fiDelta :
     IsConj tGriess fiDelta := by
-  have h := (fiConj22Check_parts fi22Check_parts.1).2
+  have h := (fiConj22Check_parts Certificates.certificate6046.1).2
   have h' : fiMkW fiCDelta * tGriess = fiDelta * fiMkW fiCDelta := by
     rw [← fiMkW_fiRhoT]
     exact Subtype.ext h
@@ -57,7 +52,7 @@ theorem fiE_zero_ne_one :
   intro h
   have := isConj_fiE_zero
   rw [h, isConj_one_left] at this
-  exact fi_tGriess_ne_one this
+  exact tGriess_ne_one this
 
 theorem orderOf_fiE_zero :
     orderOf (fiE 0) = 2 := by
@@ -90,22 +85,10 @@ theorem fiDelta_mem_sixANbr :
   ⟨isConj_fiDelta, orderOf_fiAlpha_mul_fiDelta, by
     rw [fiAlpha_mul_fiDelta_pow_three]; exact isConj_fiE_zero⟩
 
-theorem fi_map_centralizer_singleton {G H : Type*} [Group G] [Group H] (e : G ≃* H) (g : G) :
-    (Subgroup.centralizer ({g} : Set G)).map e.toMonoidHom =
-      Subgroup.centralizer ({e g} : Set H) := by
-  ext y
-  simp only [Subgroup.mem_map, Subgroup.mem_centralizer_singleton_iff, MulEquiv.coe_toMonoidHom]
-  constructor
-  · rintro ⟨x, hx, rfl⟩
-    exact hx.map e.toMonoidHom
-  · intro hy
-    refine ⟨e.symm y, ?_, e.apply_symm_apply y⟩
-    simpa using (commute_map_iff (f := e.symm) e.symm.injective).2 hy
-
 noncomputable def fiCentralizerEquiv {G H : Type*} [Group G] [Group H] (e : G ≃* H) (g : G) :
     Subgroup.centralizer ({g} : Set G) ≃* Subgroup.centralizer ({e g} : Set H) :=
   (e.subgroupMap (Subgroup.centralizer ({g} : Set G))).trans
-    (MulEquiv.subgroupCongr (fi_map_centralizer_singleton e g))
+    (MulEquiv.subgroupCongr (map_centralizer_singleton_eq e g))
 
 @[expose] noncomputable def fiGammaK :
     fiK := ⟨fiE 0, fiE_mem_fiK (by norm_num)⟩

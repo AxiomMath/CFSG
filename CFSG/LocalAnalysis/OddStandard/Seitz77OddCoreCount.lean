@@ -3,6 +3,7 @@ module
 public import Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Card
 
 import CFSG.LocalAnalysis.OddStandard.Seitz77Sec27OrdersArith
+import CFSG.Mathlib.FieldTheory.Finite.Basic
 
 public section
 
@@ -113,7 +114,7 @@ theorem oddCore_eq_of_dvd_gl (a b : ℕ) (hab : a + b = 8)
 
 theorem oddCore_card_gl_eight :
     Nat.card (GL (Fin 8) (ZMod 2)) = 2 ^ 28 * 3 ^ 5 * 5 ^ 2 * 7 ^ 2 * 17 * 31 * 127 :=
-  CFSG.OddStandard.Seitz77.card_GL8_two
+  card_GL_eight_two
 
 theorem oddCore_dvd_R_of_mul_dvd_gl_A {k : ℕ} (hk : Odd k)
     (h : 4080 * k ∣ 2 ^ 28 * 3 ^ 5 * 5 ^ 2 * 7 ^ 2 * 17 * 31 * 127) :

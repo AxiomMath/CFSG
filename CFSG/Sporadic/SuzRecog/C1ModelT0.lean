@@ -1,6 +1,16 @@
 module
 
 public import CFSG.Sporadic.SuzRecog.C1ModelJ0
+import CFSG.Init.GetElem
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.Data.Fintype.Perm
+import Certificates.Kernel.Sporadic.OddCore.SuzC1EF
+import Certificates.Kernel.Sporadic.OddCore.SuzC1EG
+import Certificates.Kernel.Sporadic.OddCore.SuzC1EV
+import CFSG.Init.Data.Array.Basic
+import CFSG.Shared.Init.Data.Array.Lemmas
+import CFSG.Shared.LocalAnalysis.ComponentClassification.PSL3FourEnumSpec
+import CFSG.Shared.Sporadic.SuzOddCore.InvCentralizers
 
 public section
 
@@ -31,16 +41,12 @@ section T0
 theorem decPerm_mem {d : List ℕ × ℕ} (hw : ∀ k ∈ d.1, k < 10) : decPerm d ∈ invE 1 :=
   mul_mem (wPerm_mem hw) (mul_mem (qVec_mem_invE _) (pow_mem suzInv_mem_invE _))
 
-theorem t0Decs_ok {i : ℕ} (hi : i < 4) : (∀ k ∈ (C1ModelData.t0Decs.getD i ([], 0)).1, k < 10) ∧
-    (C1ModelData.t0Decs.getD i ([], 0)).2 < 128 := by
-  interval_cases i <;> decide
-
 theorem tabRep_t0Tab {i : ℕ} (hi : i < 4) : TabRep (t0Tab i) (t0Gen i) :=
-  tabRep_decTab (t0Decs_ok hi).1 (t0Decs_ok hi).2
+  tabRep_decTab (CertificateChecks.KernelSpor.SuzC1EG.t0Decs_ok hi).1 (CertificateChecks.KernelSpor.SuzC1EG.t0Decs_ok hi).2
 
-theorem t0Tabs_get {i : ℕ} (hi : i < 4) : t0Tabs[i]! = t0Tab i := getElem!_ofFn' _ hi
+theorem t0Tabs_get {i : ℕ} (hi : i < 4) : t0Tabs[i]! = t0Tab i := GF2Type.SmithTypeE.LMod.collAux_ofFn_get _ hi
 
-theorem t0Gen_mem_invE {i : ℕ} (hi : i < 4) : t0Gen i ∈ invE 1 := decPerm_mem (t0Decs_ok hi).1
+theorem t0Gen_mem_invE {i : ℕ} (hi : i < 4) : t0Gen i ∈ invE 1 := decPerm_mem (CertificateChecks.KernelSpor.SuzC1EG.t0Decs_ok hi).1
 
 theorem t0_parts : enumOK 1782 t0Tabs t0Enum = true ∧ t0Enum.tabs.size = 64 ∧
     (∀ i < 4, comp 1782 t0Tabs[i]! w0T = comp 1782 w0T t0Tabs[i]! ∧
@@ -49,13 +55,13 @@ theorem t0_parts : enumOK 1782 t0Tabs t0Enum = true ∧ t0Enum.tabs.size = 64 �
     (∀ i < 4, comp 1782 (t0ConjTab i) tTab = comp 1782 t0Tabs[i]! (t0ConjTab i)) ∧
     e3xI.size = 1782 ∧ comp 1782 e3xI e3xT = idTab 1782 ∧
     found (indexOf t0Enum.tabs) t0Enum.tabs e3T = true := by
-  have h := c1T0_check
+  have h := CertificateChecks.KernelSpor.SuzC1EF.t0Check_true
   unfold t0Check at h
   simp only [Bool.and_eq_true] at h
   obtain ⟨⟨⟨⟨⟨⟨h1, h2⟩, h3⟩, h4⟩, h5⟩, h6⟩, h7⟩ := h
-  refine ⟨h1, beq_iff_eq.mp h2, fun i hi => ?_, fun i hi => beq_iff_eq.mp (allBelow_eq_true.mp h4 i hi),
+  refine ⟨h1, beq_iff_eq.mp h2, fun i hi => ?_, fun i hi => beq_iff_eq.mp (KS.BfsReplay.allBelow_iff.mp h4 i hi),
     beq_iff_eq.mp h5, beq_iff_eq.mp h6, h7⟩
-  have := allBelow_eq_true.mp h3 i hi
+  have := KS.BfsReplay.allBelow_iff.mp h3 i hi
   simp only [Bool.and_eq_true, beq_iff_eq] at this
   exact ⟨this.1.1, this.1.2, this.2⟩
 
@@ -105,7 +111,7 @@ theorem card_T0_le : Nat.card T0 ≤ 64 := by
       mem_inf.mpr ⟨mul_mem (T0_le_V0 ha) (R0_le_V0 hb), mul_mem (hcr ha)
         (mem_centralizer_singleton_iff.mpr (R0_comm hb r1_mem_R0))⟩
   have h2 : 2 * Nat.card ↥(V0 ⊓ centralizer {r1}) ≤ Nat.card V0 :=
-    two_mul_card_le inf_le_left tau0_mem_V0 fun h =>
+    two_mul_card_le_of_not_mem inf_le_left tau0_mem_V0 fun h =>
       tau0_not_comm_r1 (mem_centralizer_singleton_iff.mp (mem_inf.mp h).2)
   rw [card_R0] at h1
   rw [card_V0] at h2
@@ -144,12 +150,12 @@ theorem v0_parts : enumOK 1782 v0Tabs v0Enum = true ∧ v0Enum.tabs.size = 512 �
     ∀ k < 512, comp 1782 v0Enum.tabs[k]! v0Enum.tabs[k]! ≠ idTab 1782 ∨
       v0Enum.tabs[k]! = idTab 1782 ∨ fixedCount v0Enum.tabs[k]! = 42 ∨
       found (indexOf t0Enum.tabs) t0Enum.tabs v0Enum.tabs[k]! = true := by
-  have h := c1V0_check
+  have h := CertificateChecks.KernelSpor.SuzC1EV.v0Check_true
   unfold v0Check at h
   simp only [Bool.and_eq_true] at h
   obtain ⟨⟨h1, h2⟩, h3⟩ := h
   refine ⟨h1, beq_iff_eq.mp h2, fun k hk => ?_⟩
-  have := allBelow_eq_true.mp h3 k hk
+  have := KS.BfsReplay.allBelow_iff.mp h3 k hk
   simp only [Bool.or_eq_true, Bool.not_eq_true', beq_eq_false_iff_ne, beq_iff_eq] at this
   rcases this with ((h | h) | h) | h
   · exact Or.inl h
@@ -160,7 +166,7 @@ theorem v0_parts : enumOK 1782 v0Tabs v0Enum = true ∧ v0Enum.tabs.size = 512 �
 theorem enumerates_closure_v0Gen :
     Enumerates (closure {g | ∃ j < 7, v0Gen j = g}) v0Enum.tabs.toList := by
   have hsize : v0Tabs.size = 7 := Array.size_ofFn
-  have hget : ∀ {j : ℕ}, j < 7 → v0Tabs[j]! = v0Tab j := fun hj => getElem!_ofFn' _ hj
+  have hget : ∀ {j : ℕ}, j < 7 → v0Tabs[j]! = v0Tab j := fun hj => GF2Type.SmithTypeE.LMod.collAux_ofFn_get _ hj
   refine enumerates_closure (fun a ha => ?_) (fun j hj => ?_) v0_parts.1
   · obtain ⟨j, hj, rfl⟩ := ha
     exact ⟨j, by rw [hsize]; exact hj, by rw [hget hj]; exact tabRep_v0Tab j⟩
@@ -200,9 +206,9 @@ theorem rep_t0ConjGen {k : ℕ} (hk : k < (#[tTab, zT] : Array Tab).size) :
     Rep 1782 (#[tTab, zT] : Array Tab)[k]! (if k = 0 then suzInv 1 else zJ0) := by
   have hk' : k < 2 := hk
   interval_cases k
-  · rw [getElem!_pair_zero]
+  · rw [arr2_get0]
     exact rep_tTab
-  · rw [getElem!_pair_one]
+  · rw [arr2_get1]
     exact tabRep_zJ0.2
 
 theorem tabRep_t0ConjTab {i : ℕ} (hi : i < 4) : TabRep (t0ConjTab i) (t0Conj i) :=

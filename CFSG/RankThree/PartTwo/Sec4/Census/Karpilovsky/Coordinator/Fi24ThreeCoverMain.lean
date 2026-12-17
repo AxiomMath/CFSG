@@ -186,11 +186,6 @@ theorem nonempty_native_equiv :
   rw [CFSG.Sporadic.Presentation.relatorSet_eq]
   exact id
 
-theorem isPerfect_of_equiv {X Y : Type} [Group X] [Group Y] (e : X ≃* Y)
-    (h : Group.IsPerfect X) : Group.IsPerfect Y :=
-  have := h
-  Group.IsPerfect.ofSurjective (f := e.toMonoidHom) e.surjective
-
 theorem card_eq_of_equiv {X Y : Type} [Group X] [Group Y] (e : X ≃* Y) :
     Nat.card X = Nat.card Y := Nat.card_congr e.toEquiv
 
@@ -201,7 +196,7 @@ theorem perfect_and_card_G :
   have hc := CFSG.Sporadic.Fi24.card_Fi24prime
   have hperf : Group.IsPerfect CFSG.Blueprint.NativeSporadic.Fi24prime :=
     isPerfect_of_simple_card hc
-  have h1 : Group.IsPerfect (PG m0 X0) := isPerfect_of_equiv (X := CFSG.Blueprint.NativeSporadic.Fi24prime) (Y := PG m0 X0) e hperf
+  have h1 : Group.IsPerfect (PG m0 X0) := GH74.GLS.Stage2.Final.Thm6.L203.isPerfect_of_equiv (A := CFSG.Blueprint.NativeSporadic.Fi24prime) (B := PG m0 X0) e hperf
   have h2 : Nat.card CFSG.Blueprint.NativeSporadic.Fi24prime = Nat.card (PG m0 X0) :=
     card_eq_of_equiv (X := CFSG.Blueprint.NativeSporadic.Fi24prime) (Y := PG m0 X0) e
   exact ⟨h1, by omega⟩

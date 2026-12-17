@@ -1,6 +1,9 @@
 module
 
 public import CFSG.LocalAnalysis.RankThreeEvenClassification.NormalizedProduct
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -40,7 +43,7 @@ theorem centralizer_actor_normalizes_thetaActorCommutator {G : Type u} [Group G]
     (prime : ℕ) (hprime : prime.Prime) (actor : Subgroup G) (element : G) (hmem : element ∈ actor) :
     Subgroup.centralizer (actor : Set G) ≤
       Subgroup.normalizer (thetaActorCommutator prime actor element : Set G) := by
-  exact normalizes_commutator_of_normalizes_both _ _ _
+  exact normalizes_commutator_pair _ _ _
     (centralizer_actor_normalizes_element_theta prime hprime actor element hmem)
     (Subgroup.centralizer_le_normalizer _)
 
@@ -133,7 +136,7 @@ theorem thetaActorCommutator_fixed_le_core {G : Type u} [Group G] [Finite G]
       thetaActorFixedCore prime actor := by
   let fixed := thetaActorCommutator prime actor element ⊓ Subgroup.centralizer (actor : Set G)
   have hnormalized : Subgroup.centralizer (actor : Set G) ≤ Subgroup.normalizer (fixed : Set G) :=
-    normalizes_inf_of_normalizes_both _ _ _
+    SignalizerFunctor.Helpers.normalizer_inf_of_le _ _ _
       (centralizer_actor_normalizes_thetaActorCommutator prime hprime actor element hmem)
       Subgroup.le_normalizer
   have hnormal : (fixed.subgroupOf (Subgroup.centralizer (actor : Set G))).Normal :=
@@ -188,7 +191,7 @@ theorem thetaActorSignalizer_balance {G : Type u} [Group G] [Finite G]
   have hcoreFixed : thetaActorFixedCore prime actor ≤ Subgroup.centralizer ({second} : Set G) :=
     (thetaCoreOf_le prime _).trans (centralizer_actor_le_element_centralizer actor second hsecond)
   have hcoreNormalizesFixed : thetaActorFixedCore prime actor ≤ Subgroup.normalizer (fixed : Set G) :=
-    normalizes_inf_of_normalizes_both _ _ _
+    SignalizerFunctor.Helpers.normalizer_inf_of_le _ _ _
       (thetaActorFixedCore_normalizes_commutator prime hprime actor first hfirst)
       (hcoreFixed.trans Subgroup.le_normalizer)
   have hbalancedEq : balanced = fixed ⊔ thetaActorFixedCore prime actor := by
@@ -197,11 +200,11 @@ theorem thetaActorSignalizer_balance {G : Type u} [Group G] [Finite G]
       (thetaActorFixedCore_normalizes_commutator prime hprime actor first hfirst)
       (by simpa only [Subgroup.centralizer_closure] using hcoreFixed)
   have hfixedNormalized : actor ≤ Subgroup.normalizer (fixed : Set G) :=
-    normalizes_inf_of_normalizes_both _ _ _ (Subgroup.normalizer_commutator_ge_right _ actor)
-      ((commutative_plane_le_element_centralizer actor hcomm second hsecond).trans Subgroup.le_normalizer)
+    SignalizerFunctor.Helpers.normalizer_inf_of_le _ _ _ (Subgroup.normalizer_commutator_ge_right _ actor)
+      ((abelian_actor_le_element_centralizer actor hcomm second hsecond).trans Subgroup.le_normalizer)
   have hbalancedNormalized : actor ≤ Subgroup.normalizer (balanced : Set G) :=
-    normalizes_inf_of_normalizes_both _ _ _ (thetaActorSignalizer_normalized prime actor first)
-      ((commutative_plane_le_element_centralizer actor hcomm second hsecond).trans Subgroup.le_normalizer)
+    SignalizerFunctor.Helpers.normalizer_inf_of_le _ _ _ (thetaActorSignalizer_normalized prime actor first)
+      ((abelian_actor_le_element_centralizer actor hcomm second hsecond).trans Subgroup.le_normalizer)
   have : Group.IsSolvable (thetaActorCommutator prime actor first) :=
     thetaActorCommutator_solvable prime hprime actor hcomm first hfirst
   have hfixedComplement : ¬prime ∣ Nat.card fixed := fun hdiv =>

@@ -6,6 +6,10 @@ public import CFSG.Quasithin.Vol2.Ch12Sec9Lemma5Par
 public import CFSG.Quasithin.Background.G2Relaxed
 public import CFSG.Quasithin.Vol2.Ch12Sec9Lemma4Red
 public import CFSG.Quasithin.Vol2.Ch12Sec9Lemma5Red
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 
@@ -46,14 +50,14 @@ theorem parabolicFact1295_holds : ParabolicFact1295 := by
   set B₁ := Bb.map ι.toMonoidHom with hB₁
   have hTB : (T : Subgroup _) ≤ Subgroup.normalizer (Bb : Set (↥K ⧸ CFSG.pCore 2 ↥K)) := by
     rw [hT]
-    refine le_normalizer_of_forall ?_
+    refine le_normalizer_of_forall_conj ?_
     rintro _ ⟨s, hs, rfl⟩ _ ⟨b, hb, rfl⟩
     refine ⟨s * b * s⁻¹, (Subgroup.mem_normalizer_iff.1 (hSB hs) b).1 hb, ?_⟩
     rw [map_mul, map_mul, map_inv]
   have hUB : unitriangular 5 (ZMod 2) ≤
       Subgroup.normalizer (B₁ : Set (Matrix.SpecialLinearGroup (Fin 5) (ZMod 2))) := by
     rw [← hιT]
-    exact map_le_normalizer_map ι hTB
+    exact map_le_normalizer_map_of_le ι hTB
   have hBKO : oTwoUpper (B.subgroupOf K) = B.subgroupOf K := by
     apply Subgroup.map_injective K.subtype_injective
     rw [← oTwoUpper_map, Subgroup.subgroupOf_map_subtype, inf_eq_left.2 hBK, hBO]
@@ -104,7 +108,7 @@ theorem parabolicFact1295_holds : ParabolicFact1295 := by
       (Nat.card_zmod 2) (m := 5) (by norm_num)
   have hs : IsSimpleGroup (↥K ⧸ CFSG.pCore 2 ↥K) := e.isSimpleGroup
   have hZ : Subgroup.center (↥K ⧸ CFSG.pCore 2 ↥K) = ⊥ :=
-    center_eq_bot_of_mulEquiv e CFSG.Quasithin.SLnTwo.center_eq_bot
+    GorensteinWalter.center_eq_bot_of_mulEquiv e CFSG.Quasithin.SLnTwo.center_eq_bot
   obtain ⟨ψ, hψK, hψker, -⟩ := exists_psi_of_inner hKX hXN hKS hinn hZ
   set D := centralizerMod (pCoreOf 2 K) X K with hDdef
   have hnab : ∃ a b : ↥K ⧸ CFSG.pCore 2 ↥K, a * b ≠ b * a := by

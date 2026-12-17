@@ -11,7 +11,7 @@ open CFSG.Assembly CFSG.Blueprint CFSG.Blueprint.Chevalley CFSG.LieType.Universa
   CFSG.HardMathSupport.Timmesfeld.LangTorus CFSG.Assembly.LowTwoRank CFSG.RankThree.PartTwo.Sec21
   CFSG.LocalAnalysis.ComponentInitial.FourGroupChevalley
 
-private theorem contextImage_card_of_le_normalizer {G : Type} [Group G]
+public theorem contextImage_card_of_le_normalizer {G : Type} [Group G]
     {G0 H : Subgroup G} (hH : H ≤ Subgroup.normalizer (G0 : Set G))
     (hC : Subgroup.centralizer (G0 : Set G) = ⊥) :
     Nat.card (contextImage G0 H) = Nat.card H := by
@@ -35,7 +35,7 @@ private theorem contextImage_card_of_le_normalizer {G : Type} [Group G]
       (Subgroup.subtype_injective (Subgroup.normalizer (G0 : Set G)))).symm
   rw [hcard]
 
-private theorem realizedSubgroup_card_of_le {C : Type} [Group C]
+public theorem realizedSubgroup_card_of_le {C : Type} [Group C]
     {I : Subgroup (MulAut C)} {L : Type} [Field L] [IsAlgClosed L]
     (R : ShapeRealization C I L) {E : Subgroup (MulAut C)} (hE : E ≤ I) :
     Nat.card (realizedSubgroup R E) = Nat.card E := by

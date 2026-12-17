@@ -53,7 +53,7 @@ theorem eq_of_eigSpacesSU_eq (hp : p ≠ 2) {n : ℕ}
 
 theorem blockGeom4_longRootSetU (hK : Nat.card K = (p ^ f) ^ 2) (hp : p ≠ 2) (h5 : 5 ≤ p ^ f) :
     BlockGeom4 (longRootSetU (K := K) (p := p) (f := f) (n := 4) (show 2 ≤ 4 by norm_num)) := by
-  have h2 : (2 : K) ≠ 0 := two_ne_zero_of_charP_ne_two (K := K) hp
+  have h2 : (2 : K) ≠ 0 := RankThree.PartOne.Census3.two_ne_zero_of_charP (K := K) hp
   have hcardF : Nat.card (CFSG.LieType.Steinberg.fixedSubfield K p f) = p ^ f :=
     CFSG.LieType.Steinberg.card_fixedSubfield hK
   have h4 : 4 ≤ Nat.card (CFSG.LieType.Steinberg.fixedSubfield K p f) := by

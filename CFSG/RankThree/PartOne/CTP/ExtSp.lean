@@ -4,6 +4,7 @@ public import CFSG.RankThree.PartOne.CTP.ExtA
 public import CFSG.RankThree.PartOne.CTP.SpEdge
 public import CFSG.RankThree.PartOne.CTP.SpSwap
 public import CFSG.Timmesfeld.Transvection.PresSp
+import CFSG.Mathlib.Order.Hom.PowersetCard
 
 public section
 
@@ -35,7 +36,7 @@ theorem exists_linearBlockStandardPair {G : Type} [Group G] {f p : ℕ} (hf : 2 
   obtain ⟨L, _, _, hL, θ₀, hsurj, hker₀⟩ := exists_sl3_surj_of_centrallyL3 hAB
   obtain ⟨Li, _, _, _, hLi, ⟨ρi⟩⟩ := exists_sl2_equiv_of_model hA
   obtain ⟨Lj, _, _, _, hLj, ⟨ρj⟩⟩ := exists_sl2_equiv_of_model hB
-  have : CharP L 2 := charP_two_of_card_eq_two_pow hL
+  have : CharP L 2 := HardMathSupport.Solomon.Coordinator.YS08.LieQ.charP_two_of_card_two_pow' hL
   let θ : SL(3, L) →* G := (A ⊔ B).subtype.comp θ₀
   have hrange : θ.range = A ⊔ B := by
     rw [MonoidHom.range_comp, MonoidHom.range_eq_top.mpr hsurj, Subgroup.map_top,
@@ -47,7 +48,7 @@ theorem exists_linearBlockStandardPair {G : Type} [Group G] {f p : ℕ} (hf : 2 
     (by rw [hL]; exact hpq) hE hrange.symm (by rw [hLi, hL]) (by rw [hLj, hL]) ρi ρj
   have hLB : LinearBlockStandardPair L (A ⊔ B) A B :=
     ⟨θ, c, hrange, hker, Or.inl ⟨hc1, hc2⟩⟩
-  obtain ⟨e⟩ := exists_ringEquiv_of_card_eq (K := L) (K' := F) (by rw [hL, hF])
+  obtain ⟨e⟩ := ClassicalInvolution.ModelFacts.nonempty_ringEquiv_of_natCard_eq (F := L) (F' := F) (by rw [hL, hF])
   exact ⟨A ⊔ B, hLB.of_ringEquiv e⟩
 
 end Linear
@@ -55,7 +56,7 @@ end Linear
 theorem extCurtisTitsCThreeSp : ExtCurtisTitsCThreeSp := by
   intro G _ _ f p K₁ K₂ K₃ E hf hp hpq hE hgen h₁ h₂ h₃ hcomm₁₃ hL3 hSp htor
   obtain ⟨hadm2, F, _, _, hF, ⟨e⟩⟩ := hSp
-  have : CharP F 2 := charP_two_of_card_eq_two_pow hF
+  have : CharP F 2 := HardMathSupport.Solomon.Coordinator.YS08.LieQ.charP_two_of_card_two_pow' hF
   have hq4 : 4 ≤ Nat.card F := by
     rw [hF]
     calc 4 = 2 ^ 2 := by norm_num

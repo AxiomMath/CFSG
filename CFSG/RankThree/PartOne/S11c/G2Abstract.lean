@@ -1,6 +1,7 @@
 module
 
 public import CFSG.RankThree.Classical.SteinbergCFProjectiveTwoAutomorphisms
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
 
 public section
 
@@ -60,11 +61,6 @@ variable {k : Type u} [Field k]
 
 theorem toPGL_eq_one_iff {A : SL(2, k)} : toPGL A = 1 ↔ A ∈ Subgroup.center SL(2, k) :=
   (QuotientGroup.eq_one_iff _).trans (Matrix.SpecialLinearGroup.toGL_mem_center_iff A)
-
-theorem liftOfSurjective_apply' {G H K : Type*} [Group G] [Group H] [Group K] (f : G →* H)
-    (hf : Function.Surjective f) (g : G →* K) (hg : f.ker ≤ g.ker) (x : G) :
-    (MonoidHom.liftOfSurjective f hf ⟨g, hg⟩) (f x) = g x := by
-  simp [MonoidHom.liftOfSurjective]
 
 theorem exists_pgl_hom {G : Type*} [Group G] (μ : SL(2, k) × SL(2, k) →* G)
     (hμ : ∀ z ∈ μ.ker, z.1 ∈ Subgroup.center SL(2, k) ∧ z.2 ∈ Subgroup.center SL(2, k)) :

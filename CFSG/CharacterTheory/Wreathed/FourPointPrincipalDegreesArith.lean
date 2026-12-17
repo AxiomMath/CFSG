@@ -41,6 +41,7 @@ public import Mathlib.Tactic.NormNum.Prime
 public import Mathlib.Tactic.NormNum.RealSqrt
 public import Mathlib.Tactic.ReduceModChar
 public import Mathlib.Topology.Sheaves.Init
+import CFSG.Mathlib.Basic.Complex.Basic
 
 public section
 
@@ -137,9 +138,6 @@ theorem sum_re_of_real {ι : Type*} (s : Finset ι) (A W D : ι → ℂ)
   rw [h2] at h3
   exact (mul_eq_zero.mp h3).resolve_left two_ne_zero
 
-theorem sign_sq {p : ℤ} (hp : p = 1 ∨ p = -1) : (p : ℂ) ^ 2 = 1 := by
-  rcases hp with rfl | rfl <;> norm_num
-
 theorem first_equation {ι : Type*} [DecidableEq ι] (A W D : ι → ℂ) (d : ι → ℕ)
     {p₀ β κ lam γ ψ η η' ξκ ξκ' ξl ξl' : ι} {pβ pκ pl δ ε ζ : ℤ}
     (hpβ : pβ = 1 ∨ pβ = -1) (hpκ : pκ = 1 ∨ pκ = -1) (hpl : pl = 1 ∨ pl = -1)
@@ -162,8 +160,8 @@ theorem first_equation {ι : Type*} [DecidableEq ι] (A W D : ι → ℂ) (d : �
   rw [A₀, Aβ, Aκ, Al, Aγ, Aψ, Aη, Aη', Aξκ, Aξκ', Aξl, Aξl', P₀, Pβ, Pκ, Pl, Pγ, Pψ, Pη, Pη',
     Pξκ, Pξκ', Pξl, Pξl', d₀] at h1
   push_cast at h1
-  linear_combination h1 - (9 * pβ / d β : ℂ) * sign_sq hpβ - (pκ / d κ : ℂ) * sign_sq hpκ -
-    (25 * pl / d lam : ℂ) * sign_sq hpl
+  linear_combination h1 - (9 * pβ / d β : ℂ) * cast_sign_sq hpβ - (pκ / d κ : ℂ) * cast_sign_sq hpκ -
+    (25 * pl / d lam : ℂ) * cast_sign_sq hpl
 
 theorem second_equation {ι : Type*} [DecidableEq ι] (A T U D : ι → ℂ) (d : ι → ℕ) (i : ℂ)
     {p₀ β κ lam γ ψ η η' ξκ ξκ' ξl ξl' : ι} {pβ pκ pl δ ε ζ : ℤ}
@@ -193,8 +191,8 @@ theorem second_equation {ι : Type*} [DecidableEq ι] (A T U D : ι → ℂ) (d 
   rw [A₀, Aβ, Aκ, Al, Aγ, Aψ, Aη, Aη', Aξκ, Aξκ', Aξl, Aξl', U₀, Uβ, Uκ, Ul, Uγ, Uη, Uψ, Uξκ,
     Uξl, Uη', Uξκ', Uξl', d₀, dη', dξκ, dξκ', dξl, dξl'] at hU
   push_cast at hT hU
-  linear_combination (1 / 3 : ℂ) * hT + (2 / 3 : ℂ) * hU - (9 * pβ / d β : ℂ) * sign_sq hpβ -
-    (17 * pκ / d κ : ℂ) * sign_sq hpκ + (23 * pl / d lam : ℂ) * sign_sq hpl
+  linear_combination (1 / 3 : ℂ) * hT + (2 / 3 : ℂ) * hU - (9 * pβ / d β : ℂ) * cast_sign_sq hpβ -
+    (17 * pκ / d κ : ℂ) * cast_sign_sq hpκ + (23 * pl / d lam : ℂ) * cast_sign_sq hpl
 
 theorem solve_bcl {b c l : ℤ} (hb : b ≠ 0) (hc : c ≠ 0) (h0 : 1 + b + c + l = 0)
     (h1 : b * c * l + 9 * c * l + b * l + 25 * b * c = 0)

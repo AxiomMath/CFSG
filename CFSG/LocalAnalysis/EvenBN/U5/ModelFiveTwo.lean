@@ -46,10 +46,6 @@ theorem sSU_inv_eq : (sSU h)⁻¹ = sSU h := inv_eq_of_mul_eq_one_right sSU_mul_
 
 theorem rSU_inv_eq : (rSU h)⁻¹ = rSU h := inv_eq_of_mul_eq_one_right rSU_mul_self
 
-theorem patSub_sI₁_le_N₁sub : patSub h sI₁ isPattern_sI₁ ≤ N₁sub h := fun u hu => by
-  rw [eq_uSU_of_mem hu]
-  exact uSU_mem_N₁sub _
-
 theorem A₂sub_inf_conj_rSU :
     A₂sub h ⊓ (A₂sub h).map (MulAut.conj (rSU h)).toMonoidHom = patSub h sI₄ isPattern_sI₄ := by
   refine le_antisymm (fun x ⟨hx, y, hy, hyx⟩ => ?_) (le_inf (patSub_mono _ _ (by decide))
@@ -101,9 +97,9 @@ theorem Ssub_sup_N₁sub_eq : Ssub h ⊔ N₁sub h = A₂sub h ⊔
     (MulAut.conj (rSU h * sSU h)).toMonoidHom with hR
   have hUN : hypUnitriangular h 2 1 ≤ Ssub h ⊔ N₁sub h := by
     rw [U_eq_sup_Ssub_I₁.1]
-    exact sup_le_sup_left patSub_sI₁_le_N₁sub _
+    exact sup_le_sup_left patSub_I₁_le_N₁sub _
   have hlow : ∀ c : K, rSU h * uSU h c * rSU h ∈ R := fun c => by
-    refine mem_sup_right ⟨sSU h * uSU h c * (sSU h)⁻¹, ?_, ?_⟩
+    refine Subgroup.mem_sup_right ⟨sSU h * uSU h c * (sSU h)⁻¹, ?_, ?_⟩
     · rw [A₂sub_inf_conj_rSU]
       exact conj_perm_mem_patSub σs_σs σs_partner mat_sSU isPattern_sI₁ isPattern_sI₄
         (by decide) (uSU_mem_patSub c)
@@ -122,7 +118,7 @@ theorem Ssub_sup_N₁sub_eq : Ssub h ⊔ N₁sub h = A₂sub h ⊔
     refine (closure_le R).2 ?_ this
     rintro _ ⟨B, ⟨c, rfl⟩ | ⟨c, rfl⟩, rfl⟩
     · rw [leviSU_sl2Upper]
-      exact mem_sup_left (patSub_I₁_le_A₂sub (uSU_mem_patSub c))
+      exact Subgroup.mem_sup_left (patSub_I₁_le_A₂sub (uSU_mem_patSub c))
     · rw [leviSU_sl2Lower]
       exact hlow c
   have hr : rSU h ∈ R := hN rSU_mem_N₁sub
@@ -133,13 +129,13 @@ theorem Ssub_sup_N₁sub_eq : Ssub h ⊔ N₁sub h = A₂sub h ⊔
       (patSub_I₅_le_A₂sub_inf_Ssub (conj_perm_mem_patSub σr_σr σr_partner mat_rSU isPattern_sI₂
         isPattern_sI₅ (by decide) hg)).1
     rw [show g = (rSU h)⁻¹ * (rSU h * g * (rSU h)⁻¹) * rSU h by group]
-    exact mul_mem (mul_mem (inv_mem hr) (mem_sup_left hg')) hr
+    exact mul_mem (mul_mem (inv_mem hr) (Subgroup.mem_sup_left hg')) hr
   · rintro _ ⟨x, hx, rfl⟩
     rw [A₂sub_inf_conj_rSU] at hx
     have hsx : sSU h * x * (sSU h)⁻¹ ∈ N₁sub h :=
-      patSub_sI₁_le_N₁sub (conj_perm_mem_patSub σs_σs σs_partner mat_sSU isPattern_sI₄
+      patSub_I₁_le_N₁sub (conj_perm_mem_patSub σs_σs σs_partner mat_sSU isPattern_sI₄
         isPattern_sI₁ (by decide) hx)
-    refine mem_sup_right ?_
+    refine Subgroup.mem_sup_right ?_
     change rSU h * sSU h * x * (rSU h * sSU h)⁻¹ ∈ N₁sub h
     rw [show rSU h * sSU h * x * (rSU h * sSU h)⁻¹ =
       rSU h * (sSU h * x * (sSU h)⁻¹) * (rSU h)⁻¹ by group]
@@ -439,15 +435,15 @@ theorem A₃N₁_sup_conj_sSU_eq_top :
   have := h.charP
   have hUN : hypUnitriangular h 2 1 ≤ Ssub h ⊔ N₁sub h := by
     rw [U_eq_sup_Ssub_I₁.1]
-    exact sup_le_sup_left patSub_sI₁_le_N₁sub _
-  refine eq_top_of_U_le (hUN.trans le_sup_left) (mem_sup_left (mem_sup_right rSU_mem_N₁sub)) ?_
+    exact sup_le_sup_left patSub_I₁_le_N₁sub _
+  refine eq_top_of_U_le (hUN.trans le_sup_left) (Subgroup.mem_sup_left (Subgroup.mem_sup_right rSU_mem_N₁sub)) ?_
   obtain ⟨x, hx, x1, x2⟩ := exists_rootI₂ h (u := 0) (c := 1)
     (by rw [map_one, map_zero, mul_zero, CharTwo.add_self_eq_zero])
   have hxU := patSub_le_U _ _ hx
   have hmem : x * (sSU h * x * (sSU h)⁻¹) * x ∈
       (Ssub h ⊔ N₁sub h) ⊔ (Ssub h ⊔ N₁sub h).map (MulAut.conj (sSU h)).toMonoidHom :=
-    mul_mem (mul_mem (mem_sup_left (hUN hxU)) (mem_sup_right ⟨x, hUN hxU, rfl⟩))
-      (mem_sup_left (hUN hxU))
+    mul_mem (mul_mem (Subgroup.mem_sup_left (hUN hxU)) (Subgroup.mem_sup_right ⟨x, hUN hxU, rfl⟩))
+      (Subgroup.mem_sup_left (hUN hxU))
   rwa [root_mul_conj_root_eq_sSU hx x1 x2] at hmem
 
 end Generation

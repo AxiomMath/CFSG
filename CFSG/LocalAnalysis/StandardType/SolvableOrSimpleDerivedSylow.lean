@@ -10,7 +10,7 @@ theorem card_eq_pow_factorization {p a k : ℕ} [Fact p.Prime] {N : ℕ} (hN : N
     (hk : ¬ p ∣ k) : p ^ a = p ^ N.factorization p := by
   have hk0 : k ≠ 0 := fun h => hk (h ▸ dvd_zero p)
   have hp0 : p ^ a ≠ 0 := pow_ne_zero a (Fact.out : p.Prime).ne_zero
-  rw [hN, Nat.factorization_mul hp0 hk0, Finsupp.add_apply,
+  rw [hN, Nat.factorization_mul hp0 hk0, add_apply,
     (Fact.out : p.Prime).factorization_pow, Finsupp.single_eq_same,
     Nat.factorization_eq_zero_of_not_dvd hk, add_zero]
 

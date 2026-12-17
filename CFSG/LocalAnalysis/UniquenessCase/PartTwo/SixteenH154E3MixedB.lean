@@ -37,11 +37,11 @@ theorem s16h_mixed_rank_one
   have hV := h.hyp151.isElemAbelian
   obtain ⟨q, hq⟩ := S.hx.sig_nonempty
   have hpp := D.sig_prime q hq
-  obtain ⟨hb, hc⟩ := s16h_H5_rows hJP (s15_Infra_vtil_sq_eq_one V₀ V hV) ht ht2 ht1 htr hW hcomp
+  obtain ⟨hb, hc⟩ := s16h_H5_rows hJP (s15_LP_vtil_sq_eq_one V₀ V hV) ht ht2 ht1 htr hW hcomp
     hthin
   have hBB2 : s16h_BlockBound (Mbar D.M V₀ V hV) (barSub V₀ V hV L) q 2 := hb q hpp.1 hpp.2
   have hcfg : s16h_H5Cfg (Mbar D.M V₀ V hV) (lBar V₀ V hV L) t :=
-    ⟨s15_Infra_vtil_sq_eq_one V₀ V hV, ht, ht2, ht1, htr, hW, hcomp, hthin⟩
+    ⟨s15_LP_vtil_sq_eq_one V₀ V hV, ht, ht2, ht1, htr, hW, hcomp, hthin⟩
   have hdisp := s16h_H5_dispatch_two hJP hcfg hZ hZ2 hno hpp.1 hpp.2
   rcases eq_or_ne V₀ ⊥ with h0 | h0
   · subst h0

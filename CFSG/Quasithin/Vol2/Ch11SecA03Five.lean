@@ -6,6 +6,7 @@ public import CFSG.Quasithin.Background.C2Nine
 public import CFSG.Quasithin.Vol2.Ch11SecB21J
 public import CFSG.Quasithin.Vol2.Ch11SecBBasic
 public import CFSG.Quasithin.Vol2.Ch11SecCB51
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -42,7 +43,7 @@ theorem stmt11_0_3_five (h51 : AsB51) (h56 : AsB56) (hKF : SecC.KindModuleFacts)
     have h318 : Hyp318 T (Subgroup.normalizer (L : Set G)) L (fsuV T I) :=
       { inM := ⟨isMaxTwoLocal_M h331 h, h.normal⟩
         nonempty := ⟨H, hH⟩
-        perfect := (C2Nine.oTwoUpper_eq_of_perfect h.fsu.faithful.1.2.1.2.1).symm
+        perfect := (A5.oTwoUpper_eq_of_perfect' h.fsu.faithful.1.2.1.2.1).symm
         le_M := Subgroup.le_normalizer
         normal := le_rfl
         unique := isUniqueM_LT h331 h
@@ -53,7 +54,7 @@ theorem stmt11_0_3_five (h51 : AsB51) (h56 : AsB56) (hKF : SecC.KindModuleFacts)
     · exact h'.1
     exfalso
     obtain ⟨⟨v, hv⟩, hv1⟩ := Subgroup.ne_bot_iff_exists_ne_one.mp
-      (SecB.inf_centralizer_ne_bot h.fsu.sylow.1 (fsuV_le_T h) (T_le_normalizer_fsuV T I)
+      (inf_centralizer_ne_bot_of_le h.fsu.sylow.1 (fsuV_le_T h) (T_le_normalizer_fsuV T I)
         (fsuV_ne_bot h))
     have hvZ : v ∈ quasithinOmegaOneCenter T :=
       Subgroup.subset_closure ⟨⟨fsuV_le_T h hv.1, hv.2⟩, (isElemAbelian_fsuV h).2 v hv.1⟩

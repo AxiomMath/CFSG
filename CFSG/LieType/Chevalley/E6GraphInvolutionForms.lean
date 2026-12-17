@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.ComponentInitial.UnitaryHigherLinearPureGraph
 public import CFSG.LieType.Chevalley.E6GraphInvertedRootRotation
 public import CFSG.LieType.Chevalley.E6GraphLeviRealization
+import CFSG.Mathlib.Algebra.Field.Defs
+import CFSG.Mathlib.Algebra.Field.MinimalAxioms
 
 public noncomputable section
 
@@ -23,13 +25,13 @@ theorem rootSL2_uSL_of_two
   congr 1
   rcases pinnedSign_eq τ β with h | h <;> rw [h]
   · exact one_zsmul c
-  · rw [neg_zsmul, one_zsmul, neg_eq_self_of_two h2]
+  · rw [neg_zsmul, one_zsmul, sixTorus_neg_eq h2]
 
 theorem rootSL2_vSL_of_two
     (h2 : (2 : E) = 0) {β : Fin τ.rank → ℤ} (hβ : IsRoot τ β) (c : E) :
     rootSL2 τ E β (vSL c) = pinnedX τ E (-β) c := by
   obtain ⟨ε, hε, h⟩ := exists_rootSL2_vSL_eq (K := E) hβ
-  rw [h, eq_one_of_mul_self_eq_one_of_two_eq_zero h2 hε, one_mul]
+  rw [h, eq_one_of_mul_self_eq_one_char_two h2 hε, one_mul]
 
 theorem rootSL2_injective_of_two
     (h2 : (2 : E) = 0) (β : Fin τ.rank → ℤ) :
@@ -45,7 +47,7 @@ theorem rootSL2_injective_of_two
       _ = 1 := by rw [h]; group
   obtain ⟨l, hl, hBl⟩ := (exceptional_ordinary_rank_one_central_image τ E
     (pinnedData τ β).1).choose_spec.2.2.2.2.2.1 B (MonoidHom.mem_ker.2 hB')
-  have hl1 : (l : E) = 1 := eq_one_of_mul_self_eq_one_of_two_eq_zero h2 (by rw [← sq]; exact hl)
+  have hl1 : (l : E) = 1 := eq_one_of_mul_self_eq_one_char_two h2 (by rw [← sq]; exact hl)
   refine Subtype.ext ?_
   rw [hBl, hl1, one_smul, Matrix.SpecialLinearGroup.coe_one]
 
@@ -54,7 +56,7 @@ theorem rootSL2_injective_of_two
 
 theorem coe_orderThreeSL2 (h2 : (2 : E) = 0) :
     (orderThreeSL2 E : Matrix (Fin 2) (Fin 2) E) = !![0, 1; 1, 1] := by
-  have hn : (-1 : E) = 1 := neg_eq_self_of_two h2 1
+  have hn : (-1 : E) = 1 := sixTorus_neg_eq h2 1
   ext i j
   rw [orderThreeSL2, Matrix.SpecialLinearGroup.coe_mul, Matrix.SpecialLinearGroup.coe_mul,
     Matrix.SpecialLinearGroup.coe_mul, Matrix.SpecialLinearGroup.coe_inv]
@@ -146,7 +148,7 @@ theorem exists_symmetric_normal_form (M : GL (Fin n) k) (hM : (M : Matrix (Fin n
     rw [Matrix.toBilin'_apply', Matrix.toBilin'_apply', dotProduct_mulVec, ← mulVec_transpose,
       hM, dotProduct_comm]⟩
   have hBnd : (Matrix.toBilin' (M : Matrix (Fin n) (Fin n) k)).Nondegenerate :=
-    Matrix.nondegenerate_toBilin'_iff.mpr (Matrix.nondegenerate_of_det_ne_zero
+    Matrix.nondegenerate_toBilin'_iff.mpr (Matrix.Nondegenerate.of_det_ne_zero
       ((Matrix.isUnit_iff_isUnit_det _).mp M.isUnit).ne_zero)
   by_cases halt : ∀ v : Fin n → k, v ⬝ᵥ ((M : Matrix (Fin n) (Fin n) k) *ᵥ v) = 0
   · have hBalt : (Matrix.toBilin' (M : Matrix (Fin n) (Fin n) k)).IsAlt := fun v => by
@@ -219,12 +221,12 @@ end Congruence
 theorem negSWord_smul
     : (coxeterSystem TwistTag.E6.tag).wordProd negSWord • e6HighestRoot =
     -sRoot := by
-  rw [wordProd_smul]
+  rw [HardMathSupport.Cooperstein.Coordinator.CurtisExc.wordProd_smul']
   decide
 
 theorem flipSWord_smul
     : (coxeterSystem TwistTag.E6.tag).wordProd flipSWord • sRoot = -sRoot := by
-  rw [wordProd_smul]
+  rw [HardMathSupport.Cooperstein.Coordinator.CurtisExc.wordProd_smul']
   decide
 
 theorem weylTwist_negSWord :

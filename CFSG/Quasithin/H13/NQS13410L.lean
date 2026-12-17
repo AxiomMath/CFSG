@@ -4,6 +4,8 @@ public import CFSG.Quasithin.H13.NQS13410K
 public import CFSG.Quasithin.H13.U3S1344A
 public import CFSG.Quasithin.H13.NQS13410E
 public import CFSG.Quasithin.Background.L3CodeK
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
+import CFSG.Shared.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Card_2
 
 public section
 
@@ -11,11 +13,6 @@ namespace CFSG.Quasithin.H13.NQS134
 
 open Subgroup CFSG.Open CFSG.Quasithin CFSG.QuasithinUnique
 open scoped IsMulCommutative
-
-theorem l3_stab_two : ∀ p : L3.Vec, p ≠ 0 → ∀ x : L3.Γ, L3.act x p = p → x ^ 8 = 1 →
-    ∀ g : L3.Γ, g ^ 3 = 1 → g ≠ 1 → L3.act g p = p → (x * (g * x * g⁻¹)) ^ 8 = 1 →
-      (x * (g⁻¹ * x * g)) ^ 8 = 1 → x ∈ L3.AS {0, p} :=
-  L3.CodeK.l3_stab_two_k
 
 theorem l3_AS_comm : ∀ p : L3.Vec, p ≠ 0 → ∀ g : L3.Γ, g ^ 3 = 1 → g ≠ 1 → L3.act g p = p →
     ∀ σ ∈ L3.AS {0, p}, σ * g = g * σ → σ = 1 := by decide +kernel
@@ -43,7 +40,7 @@ theorem l3_pow_eight {x : L3.Γ} {k : ℕ} (h : x ^ 2 ^ k = 1) : x ^ 8 = 1 := by
   have h1 : orderOf x ∣ 2 ^ k := orderOf_dvd_of_pow_eq_one h
   have h2 : orderOf x ∣ 168 := by
     have := orderOf_dvd_natCard x
-    rwa [HSType.card_SL_three_two] at this
+    rwa [E9P2.FinL3.card_sl3] at this
   obtain ⟨j, -, hj⟩ := (Nat.dvd_prime_pow Nat.prime_two).1 h1
   rw [hj] at h2
   have hj3 : j ≤ 3 := by
@@ -110,11 +107,11 @@ theorem fix_iff (g : ↥(normalizer (X : Set G))) (x : ↥X) :
   · intro h
     congr 1
     apply Subtype.ext
-    rw [A5.conjAct_val]
+    rw [M22F.conjAct_apply_m22f]
     exact h
   · intro h
     have := congrArg Subtype.val (C.c_inj h)
-    rw [A5.conjAct_val] at this
+    rw [M22F.conjAct_apply_m22f] at this
     exact this
 
 theorem conjAct_eq_one_iff (g : ↥(normalizer (X : Set G))) : conjAct X g = 1 ↔ C.ρ g = 1 := by
@@ -145,7 +142,7 @@ theorem rho_mem_AS [Finite G] {R : Subgroup G} (hR : IsPGroup 2 ↥R) {x₀ : �
   have h3 := h2 (r * (y * r * y⁻¹)) (mul_mem hr hyr)
   have h4 := h2 (r * (y⁻¹ * r * y⁻¹⁻¹)) (mul_mem hr hyr')
   simp only [map_mul, map_inv, inv_inv] at h3 h4
-  exact l3_stab_two _ (C.c_ne_zero hx₀) _ hfix (h2 r hr) _ hy3 hy1 hyp h3 h4
+  exact L3.CodeK.l3_stab_two_k _ (C.c_ne_zero hx₀) _ hfix (h2 r hr) _ hy3 hy1 hyp h3 h4
 
 theorem relIndex_mul_card_le [Finite G] {A : Subgroup G} (hAN : A ≤ normalizer (X : Set G))
     {p : L3.Vec} (hp : p ≠ 0) (hAE : ∀ a : ↥(normalizer (X : Set G)), (a : G) ∈ A →
@@ -154,13 +151,13 @@ theorem relIndex_mul_card_le [Finite G] {A : Subgroup G} (hAN : A ≤ normalizer
   classical
   set Y := (A.subgroupOf (normalizer (X : Set G))).map C.ρ with hY
   have h1 : (A ⊓ centralizer (X : Set G)).relIndex A = Nat.card ↥Y := by
-    rw [← card_autOn_eq_relIndex hAN]
+    rw [← AutOn.card_autOn_eq_relIndex hAN]
     exact Nat.card_congr (U3.mapMulEquivOfKer (conjAct X) C.ρ C.conjAct_eq_one_iff
       (A.subgroupOf (normalizer (X : Set G)))).toEquiv
   have hYE : ∀ σ ∈ Y, σ ∈ L3.AS {0, p} := by
     rintro _ ⟨a, ha, rfl⟩
     exact hAE a (mem_subgroupOf.1 ha)
-  obtain ⟨a₀, ha₀A, ha₀C⟩ := IsConcreteLE.not_le_iff_exists.1 hA
+  obtain ⟨a₀, ha₀A, ha₀C⟩ := not_le_iff_exists_mem_notMem.1 hA
   set σ₀ := C.ρ ⟨a₀, hAN ha₀A⟩ with hσ₀
   have hσ₀Y : σ₀ ∈ Y := ⟨⟨a₀, hAN ha₀A⟩, mem_subgroupOf.2 ha₀A, rfl⟩
   have hσ₀1 : σ₀ ≠ 1 := fun h => ha₀C ((C.ker _).1 h)
@@ -220,7 +217,7 @@ theorem exists_mem_AS [Finite G] {T : Subgroup G} (hKX : K ≤ normalizer (X : S
   have hidx : ¬ 2 ∣ P.index := fun h => hsyl.2.2 (h.trans (Subgroup.index_map_dvd _ hfs))
   have h8 : 8 ∣ Nat.card ↥P := by
     have h1 := P.index_mul_card
-    rw [HSType.card_SL_three_two] at h1
+    rw [E9P2.FinL3.card_sl3] at h1
     have hcop : Nat.Coprime 8 P.index :=
       Nat.Coprime.pow_left 3 (Nat.coprime_two_left.2 (Nat.odd_iff.2 (Nat.two_dvd_ne_zero.1 hidx)))
     exact hcop.dvd_of_dvd_mul_left ⟨21, by omega⟩

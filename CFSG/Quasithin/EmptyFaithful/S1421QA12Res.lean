@@ -6,6 +6,8 @@ public import CFSG.Quasithin.EmptyFaithful.SBc16GAct
 public import CFSG.Quasithin.EmptyFaithful.GoldschmidtS15223BlkEpi
 public import CFSG.Quasithin.Background.A3Structure318Red
 public import CFSG.Quasithin.EmptyFaithful.S1421Q9F
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.Quasithin.Background.A3StructureDefs_13
 
 public section
 
@@ -37,17 +39,6 @@ theorem cComp_mcOf_of_inputs
   rw [hKcK] at hnorm
   exact ⟨hKcK ▸ hKc, (Subgroup.normal_subgroupOf_iff_le_normalizer
     (hKH.trans (Q9.H_le_mcOf st))).mp hnorm⟩
-
-theorem noTwoQuotient_of_perfect {B : Subgroup G} (hperf : ⁅B, B⁆ = B) :
-    ∀ (N : Subgroup ↥B) [N.Normal], IsPGroup 2 (↥B ⧸ N) → N = ⊤ := by
-  intro N _ hN
-  by_contra hNtop
-  have : Nontrivial (↥B ⧸ N) := QuotientGroup.nontrivial_iff.mpr hNtop
-  have hP : Group.IsPerfect ↥B := Subgroup.isPerfect_iff.mpr hperf
-  have : Group.IsPerfect (↥B ⧸ N) :=
-    Group.IsPerfect.ofSurjective (f := QuotientGroup.mk' N) (QuotientGroup.mk'_surjective _)
-  have : Group.IsNilpotent (↥B ⧸ N) := hN.isNilpotent
-  exact Group.IsPerfect.not_isSolvable (↥B ⧸ N) inferInstance
 
 omit [Finite G] in
 @[expose] noncomputable def rhoOf (K N : Subgroup G) (hKN : N ≤ Subgroup.normalizer (K : Set G)) :
@@ -106,7 +97,7 @@ theorem eq_one_of_pow_three_of_rho_eq_one {K Mc : Subgroup G}
   have hle : CFSG.Open.pCore 2 ↥K ≤ N.comap (Subgroup.inclusion hKMc) := by
     intro w hw
     rw [Subgroup.mem_comap, hN, Subgroup.mem_subgroupOf]
-    exact (SBc16.mem_pCore_iff_coe K w).mp hw
+    exact (ASVolI.burnsideJ7_mem_pCore_iff K w).mp hw
   let ι : OTwoQuot K →* ↥Mc ⧸ N := QuotientGroup.map _ N (Subgroup.inclusion hKMc) hle
   have hι : ∀ k : ↥K, ι (QuotientGroup.mk k) = QuotientGroup.mk (Subgroup.inclusion hKMc k) :=
     fun k => rfl
@@ -117,10 +108,10 @@ theorem eq_one_of_pow_three_of_rho_eq_one {K Mc : Subgroup G}
     rw [hι] at hv
     have h1 : Subgroup.inclusion hKMc k ∈ N := (QuotientGroup.eq_one_iff _).mp hv
     have h2 : (k : G) ∈ pCoreOf 2 K := Subgroup.mem_subgroupOf.mp h1
-    exact (QuotientGroup.eq_one_iff k).mpr ((SBc16.mem_pCore_iff_coe K k).mpr h2)
+    exact (QuotientGroup.eq_one_iff k).mpr ((ASVolI.burnsideJ7_mem_pCore_iff K k).mpr h2)
   obtain ⟨E, -, hE, hEcard⟩ :=
     CFSG.SectionRank.exists_pRank (p := 3) (by norm_num) (⊤ : Subgroup (OTwoQuot K))
-  have hr2 := two_le_pRank_psl34 hpsl
+  have hr2 := H13.Ch4.L4316.two_le_pRank_three_of_isPSL hpsl
   have hL : 2 ≤ CFSG.Open.pRank 3 (E.map ι) := by
     have h1 : CFSG.Open.IsElemAbelian 3 (E.map ι) := CFSG.SectionRank.isElemAbelian_map hE ι
     have h2 : Nat.card (E.map ι) = 3 ^ CFSG.Open.pRank 3 (⊤ : Subgroup (OTwoQuot K)) := by
@@ -250,7 +241,7 @@ theorem eq_residual_of_psl34 {K Mc : Subgroup G} (hpsl : IsPSL 3 2 2 (OTwoQuot K
   have hKR : K ≤ perfectCore Mc := le_perfectCore_of_perfect hKMc hKperf
   have : IsSimpleGroup (OTwoQuot K) := H13.A5.isSimpleGroup_of_isPSL34 hpsl
   have h3 : 3 ∣ Nat.card (OTwoQuot K) := by
-    rw [H13.A5.card_of_isPSL34 hpsl]
+    rw [Ch1Four.card_of_isPSL_three_four hpsl]
     norm_num
   have hKres : K = oPrimeResidualOf 3 K :=
     S15223.eq_oPrimeResidualOf_of_epi_simple (noTwoQuotient_of_perfect hKperf)

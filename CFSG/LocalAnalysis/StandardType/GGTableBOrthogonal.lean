@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.StandardType.GGTableBOrthogonalBstarMinus
 public import CFSG.LocalAnalysis.StandardType.GGTableB
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
 
 public section
 
@@ -39,7 +40,7 @@ theorem largeEvenLabelAll_tableB_D {lab : LargeEvenLabel} (htag : lab.tag = .D)
   obtain ⟨t, l, n⟩ := lab
   dsimp only at htag hl hpn ⊢
   subst htag
-  have hp2 := ne_two_of_dvd_two_pow_sub_one' hlab.1 hpn
+  have hp2 := CFSG.ne_two_of_dvd_two_pow_sub_one hlab.1 hpn
   intro Q hQ
   dsimp only [LargeEvenRawDatum] at hQ ⊢
   split_ifs at hQ ⊢ with h3
@@ -54,7 +55,7 @@ theorem largeEvenLabelAll_tableB_twD {lab : LargeEvenLabel} (htag : lab.tag = .t
   obtain ⟨t, l, n⟩ := lab
   dsimp only at htag hl hpn ⊢
   subst htag
-  have hp2 := ne_two_of_dvd_two_pow_sub_one' hlab.1 hpn
+  have hp2 := CFSG.ne_two_of_dvd_two_pow_sub_one hlab.1 hpn
   intro Q hQ
   dsimp only [LargeEvenRawDatum] at hQ ⊢
   split_ifs at hQ ⊢ with h2 h3

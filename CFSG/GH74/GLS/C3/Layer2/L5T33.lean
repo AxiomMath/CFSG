@@ -5,6 +5,7 @@ public import CFSG.GH74.GLS.Stage1.Thm6.Adapters
 public import CFSG.GH74.GLS.Bg.Local.Prop1620
 public import CFSG.GH74.GLS.C3.Layer2.L4PartB6
 public import CFSG.GH74.GLS.Stage1.Thm6.Sec12b.Statements
+import CFSG.Mathlib.GroupTheory.Index
 
 public section
 
@@ -17,7 +18,7 @@ variable {G : Type} [Group G]
 
 theorem exists_conj_involution_mem_sylow [Finite G] {S : Subgroup G} (hS : IsSylowOf 2 S ⊤) {t : G}
     (ht : t * t = 1) : ∃ g : G, g * t * g⁻¹ ∈ S := by
-  obtain ⟨S₁, hS₁⟩ := L4.PartB6.exists_sylow_eq_of_isSylowOf_top hS
+  obtain ⟨S₁, hS₁⟩ := GroupTheory.isSylowOf_top_exists hS
   have hpg : IsPGroup 2 (Subgroup.zpowers t) := by
     intro z
     obtain ⟨n, hn⟩ := Subgroup.mem_zpowers_iff.1 z.2
@@ -131,17 +132,6 @@ theorem relIndex_Rext {u : G} (hu1 : u ∉ R) {hu : u * u = 1} {hn : ∀ r ∈ R
   · exact Or.inr ⟨hb, fun hbu => hu1 ((Subgroup.mul_mem_cancel_left R hb).1 hbu)⟩
   · exact Or.inl ⟨hb, fun hbR => hu1 ((Subgroup.mul_mem_cancel_left R hbR).1 hb)⟩
 
-theorem inv_mul_mem_of_relIndex_two {N : Subgroup G} (h : N.relIndex S = 2) {a b : G} (ha : a ∈ S)
-    (hb : b ∈ S) (ha' : a ∉ N) (hb' : b ∉ N) : a⁻¹ * b ∈ N := by
-  have h2 : (N.subgroupOf S).index = 2 := h
-  have := (Subgroup.mul_mem_iff_of_index_two h2 (a := (⟨a, ha⟩ : S)⁻¹) (b := ⟨b, hb⟩)).2 (by
-    have e1 : (⟨a, ha⟩ : S)⁻¹ ∉ N.subgroupOf S := by
-      intro hh
-      exact ha' (N.inv_mem_iff.1 hh)
-    have e2 : (⟨b, hb⟩ : S) ∉ N.subgroupOf S := hb'
-    exact iff_of_false e1 e2)
-  exact this
-
 theorem relIndex_Rext_S (hR4 : R.relIndex S = 4) (hRS : R ≤ S) {u : G} (hu1 : u ∉ R)
     {hu : u * u = 1} {hn : ∀ r ∈ R, u * r * u⁻¹ ∈ R} (huS : u ∈ S) :
     (Rext R u hu hn).relIndex S = 2 := by
@@ -217,7 +207,7 @@ theorem iv2_3_3 [Finite G] (hsimple : IsSimpleGroup G) (hnab : ∃ a b : G, a * 
         refine ⟨t, htS, fun s hs => ?_⟩
         by_cases hsN : s ∈ Rext R u huu hn
         · exact ⟨0, by simpa using hsN⟩
-        · exact ⟨1, by simpa using inv_mul_mem_of_relIndex_two hidx htS hs htN hsN⟩
+        · exact ⟨1, by simpa using inv_mul_mem_of_relIndex_eq_two hidx htS hs htN hsN⟩
       have hord : ∀ v ∈ S, v ∉ Rext R u huu hn → orderOf t ≤ orderOf v := by
         intro v hvS hvN
         have h1 : v ≠ 1 := fun h => hvN (h ▸ (Rext R u huu hn).one_mem)
@@ -231,7 +221,7 @@ theorem iv2_3_3 [Finite G] (hsimple : IsSimpleGroup G) (hnab : ∃ a b : G, a * 
         intro y hyS _ _
         by_cases hyN : y ∈ Rext R u huu hn
         · exact Or.inl hyN
-        · exact Or.inr (inv_mul_mem_of_relIndex_two hidx htS hyS htN hyN)
+        · exact Or.inr (inv_mul_mem_of_relIndex_eq_two hidx htS hyS htN hyN)
       have hS' : IsSylow2In S ⊤ := isSylowOf_iff.1 hS
       obtain ⟨g, hgN, -⟩ := transfer_conj ig_15_15 hsimple hnab hS' hNS hNnorm hne hcyc htS htN
         hord hext

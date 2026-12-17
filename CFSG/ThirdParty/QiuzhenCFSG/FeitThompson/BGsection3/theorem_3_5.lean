@@ -266,7 +266,7 @@ theorem CFSG.theorem_3_5_proper_invariant_subgroups_abelian
           Nat.card (N.subgroupOf S) = 1 :=
         (Subgroup.eq_bot_iff_card (H := N.subgroupOf S)).1 hNsub_bot
       have hcardN : Nat.card N = 1 := by
-        rw [natCard_subgroupOf_eq N S le_sup_left] at hcard
+        rw [CFSG.rankThree_card_subgroupOf_eq N S le_sup_left] at hcard
         exact hcard
       exact (Subgroup.eq_bot_iff_card (H := N)).2 hcardN
     have hRsub_ne : R.subgroupOf S ≠ ⊥ := by
@@ -275,7 +275,7 @@ theorem CFSG.theorem_3_5_proper_invariant_subgroups_abelian
           Nat.card (R.subgroupOf S) = 1 :=
         (Subgroup.eq_bot_iff_card (H := R.subgroupOf S)).1 hRsub_bot
       have hcardR : Nat.card R = 1 := by
-        rw [natCard_subgroupOf_eq R S le_sup_right] at hcard
+        rw [CFSG.rankThree_card_subgroupOf_eq R S le_sup_right] at hcard
         exact hcard
       exact hR_prime.ne_one hcardR
     have hsub_frob :
@@ -348,10 +348,10 @@ theorem CFSG.theorem_3_5_proper_invariant_subgroups_abelian
       exact Group.isSolvable_of_surjective (f := eNS.symm.toMonoidHom) eNS.symm.surjective
     have hcard_sub_dvd : Nat.card S ∣ Nat.card G := Subgroup.card_subgroup_dvd_card S
     have hNsub_lt : Nat.card (N.subgroupOf S) < Nat.card K := by
-      rw [natCard_subgroupOf_eq N S le_sup_left]
+      rw [CFSG.rankThree_card_subgroupOf_eq N S le_sup_left]
       exact natCard_lt_of_subgroup_lt hN_lt
     have hRsub_prime : Nat.Prime (Nat.card (R.subgroupOf S)) := by
-      rw [natCard_subgroupOf_eq R S le_sup_right]
+      rw [CFSG.rankThree_card_subgroupOf_eq R S le_sup_right]
       exact hR_prime
     have hsub_fix :
         Module.rank F ↥(ρS.fixedSubspace (R.subgroupOf S)) = 1 := by
@@ -779,57 +779,6 @@ theorem CFSG.theorem_3_5_coindMapOfSubrep_eval_one
   simp only [theorem_3_5_coindEval_coindMap, map_one, one_apply_eq_self,
     Theory.Representation.RepMap.coe_mk, Submodule.projectionOnto_apply_left]
 
-theorem CFSG.theorem_3_5_coind_apply_baseFunctionAt
-    {F : Type*} [Field F] {G : Type*} [Group G] {H : Subgroup G} [H.Normal]
-    {V : Type*} [AddCommGroup V] [Module F V] (ρ : Representation F H V)
-    (g x : G) (v : V) :
-    coindRep (ρ := ρ) x (coindBaseFunctionAt (ρ := ρ) g v) =
-      coindBaseFunctionAt (ρ := ρ) (g * x⁻¹) v := by
-  classical
-  ext y
-  change (coindBaseFunctionAt (ρ := ρ) g v).1 (y * x) =
-    (coindBaseFunctionAt (ρ := ρ) (g * x⁻¹) v).1 y
-  unfold coindBaseFunctionAt
-  change (if hx : y * x * g⁻¹ ∈ H then ρ ⟨y * x * g⁻¹, hx⟩ v else 0) =
-    (if hx : y * (g * x⁻¹)⁻¹ ∈ H then ρ ⟨y * (g * x⁻¹)⁻¹, hx⟩ v else 0)
-  by_cases h1 : y * x * g⁻¹ ∈ H
-  · by_cases h2 : y * (g * x⁻¹)⁻¹ ∈ H
-    · simp [mul_assoc, mul_inv_rev]
-    · exfalso
-      exact h2 (by simpa [mul_assoc, mul_inv_rev] using h1)
-  · by_cases h2 : y * (g * x⁻¹)⁻¹ ∈ H
-    · exfalso
-      exact h1 (by simpa [mul_assoc, mul_inv_rev] using h2)
-    · simp [mul_assoc, mul_inv_rev]
-
-theorem CFSG.theorem_3_5_coind_sumBase_mem_fixedSubspace
-    {F : Type*} [Field F] {G : Type*} [Group G] [Finite G] {H R : Subgroup G}
-    [H.Normal] [Fintype R] {V : Type*} [AddCommGroup V] [Module F V]
-    (ρ : Representation F H V) (v : V) :
-    (∑ r : R, coindBaseFunctionAt (ρ := ρ) (r : G) v) ∈
-      (coindRep (ρ := ρ)).fixedSubspace R := by
-  classical
-  change ∀ r : R,
-      coindRep (ρ := ρ) r (∑ s : R, coindBaseFunctionAt (ρ := ρ) (s : G) v) =
-        ∑ s : R, coindBaseFunctionAt (ρ := ρ) (s : G) v
-  intro r
-  rw [map_sum]
-  calc
-    ∑ s : R, coindRep (ρ := ρ) r (coindBaseFunctionAt (ρ := ρ) (s : G) v) =
-        ∑ s : R, coindBaseFunctionAt (ρ := ρ) ((s : G) * (r : G)⁻¹) v := by
-          apply Fintype.sum_congr
-          intro s
-          simpa using
-            theorem_3_5_coind_apply_baseFunctionAt (ρ := ρ) (g := (s : G)) (x := (r : G)) v
-    _ = ∑ s : R, coindBaseFunctionAt (ρ := ρ) (s : G) v := by
-          let e : R → R := fun s => s * r⁻¹
-          have he : Function.Bijective e := Group.mulRight_bijective r⁻¹
-          simpa [e] using
-            (Fintype.sum_bijective e he
-              (fun s : R => coindBaseFunctionAt (ρ := ρ) ((s : G) * (r : G)⁻¹) v)
-              (fun s : R => coindBaseFunctionAt (ρ := ρ) (s : G) v)
-              (fun s => rfl))
-
 theorem CFSG.theorem_3_5_coindEval_surjective_fixedSubspace
     {F : Type*} [Field F] {G : Type*} [Group G] [Finite G] {H R : Subgroup G}
     [H.Normal] {V : Type*} [AddCommGroup V] [Module F V]
@@ -841,7 +790,7 @@ theorem CFSG.theorem_3_5_coindEval_surjective_fixedSubspace
   let : Fintype R := Fintype.ofFinite R
   intro v
   refine ⟨⟨∑ r : R, coindBaseFunctionAt (ρ := ρ) (r : G) v, ?_⟩, ?_⟩
-  · exact theorem_3_5_coind_sumBase_mem_fixedSubspace (ρ := ρ) v
+  · exact CFSG.theorem_3_5_coind_sumBase_mem_fixedSubspace (ρ := ρ) v
   · change (coindEval (ρ := ρ) (1 : G)).toLinearMap
       (∑ r : R, coindBaseFunctionAt (ρ := ρ) (r : G) v) = v
     rw [map_sum]
@@ -888,82 +837,7 @@ theorem CFSG.theorem_3_5_le_ker_coind_of_le_ker
     f.1 (x * n) = ρ ⟨x * n * x⁻¹, hconjH⟩ (f.1 x) := hf
     _ = f.1 x := by simpa using DFunLike.congr_fun hker (f.1 x)
 
-theorem CFSG.theorem_3_5_invariants_extendScalars_eq_baseChange
-    {G : Type*} [Group G] [Finite G] {F : Type*} [Field F]
-    {F' : Type*} [Field F'] [Algebra F F'] {V : Type*}
-    [AddCommGroup V] [Module F V] (ρ : Representation F G V)
-    (hF : (Nat.card G : F) ≠ 0) (hF' : (Nat.card G : F') ≠ 0) :
-    Representation.invariants (Theory.Representation.extendScalars F' ρ) =
-      (Representation.invariants ρ).baseChange F' := by
-  classical
-  let : Fintype G := Fintype.ofFinite G
-  let : Invertible (Fintype.card G : F) := by
-    simpa [Nat.card_eq_fintype_card] using invertibleOfNonzero hF
-  let : Invertible (Fintype.card G : F') := by
-    simpa [Nat.card_eq_fintype_card] using invertibleOfNonzero hF'
-  let S : Submodule F V := Representation.invariants ρ
-  let S' : Submodule F' (F' ⊗[F] V) :=
-    Representation.invariants (Theory.Representation.extendScalars F' ρ)
-  let avg : V →ₗ[F] V := Representation.averageMap ρ
-  let avgS : V →ₗ[F] ↥S :=
-    avg.codRestrict S (Representation.averageMap_invariant (ρ := ρ))
-  let avg' : F' ⊗[F] V →ₗ[F'] F' ⊗[F] V :=
-    Representation.averageMap (Theory.Representation.extendScalars F' ρ)
-  let avgS' : F' ⊗[F] V →ₗ[F'] ↥S' :=
-    avg'.codRestrict S'
-      (Representation.averageMap_invariant (ρ := Theory.Representation.extendScalars F' ρ))
-  have havg_eq : avg' = LinearMap.baseChange F' avg := by
-    ext a
-    simp [avg', avg, Representation.averageMap, GroupAlgebra.average,
-      Theory.Representation.extendScalars_apply, map_sum, TensorProduct.AlgebraTensorModule.curry_apply]
-    rw [Finset.smul_sum]
-    simp_rw [TensorProduct.smul_tmul']
-    rw [TensorProduct.tmul_sum]
-    simp [Algebra.smul_def]
-  have havgS_subtype : S.subtype.comp avgS = avg := by
-    ext v
-    rfl
-  have havgS_proj_apply (v : S) : avgS (S.subtype v) = v := by
-    apply Subtype.ext
-    change avg (S.subtype v) = S.subtype v
-    exact Representation.averageMap_id (ρ := ρ) v v.2
-  have havgS'_subtype : S'.subtype.comp avgS' = avg' := by
-    ext v
-    rfl
-  have havgS'_proj_apply (v : S') : avgS' (S'.subtype v) = v := by
-    apply Subtype.ext
-    change avg' (S'.subtype v) = S'.subtype v
-    exact Representation.averageMap_id (ρ := Theory.Representation.extendScalars F' ρ) v v.2
-  have hrange_avg : LinearMap.range avg = S := by
-    rw [← havgS_subtype, LinearMap.range_comp]
-    rw [LinearMap.range_eq_of_proj havgS_proj_apply, Submodule.map_top, Submodule.range_subtype]
-  have hrange_avg' : LinearMap.range avg' = S' := by
-    rw [← havgS'_subtype, LinearMap.range_comp]
-    rw [LinearMap.range_eq_of_proj havgS'_proj_apply, Submodule.map_top,
-      Submodule.range_subtype]
-  have hbc_comp :
-      (LinearMap.baseChange F' S.subtype).comp (LinearMap.baseChange F' avgS) =
-        LinearMap.baseChange F' avg := by
-    rw [← LinearMap.baseChange_comp, havgS_subtype]
-  have hbc_proj_eq :
-      (LinearMap.baseChange F' avgS).comp (LinearMap.baseChange F' S.subtype) =
-        LinearMap.id := by
-    ext c
-    exact congrArg (fun x => (1 : F') ⊗ₜ[F] x) (havgS_proj_apply c)
-  have hbc_surj : Function.Surjective (LinearMap.baseChange F' avgS) := by
-    intro a
-    refine ⟨(LinearMap.baseChange F' S.subtype) a, ?_⟩
-    simpa using DFunLike.congr_fun hbc_proj_eq a
-  have hrange_avg_bc :
-      LinearMap.range (LinearMap.baseChange F' avg) = S.baseChange F' := by
-    rw [← hbc_comp, LinearMap.range_comp]
-    rw [LinearMap.range_eq_top.2 hbc_surj, Submodule.map_top, Submodule.baseChange]
-  calc
-    S' = LinearMap.range avg' := hrange_avg'.symm
-    _ = LinearMap.range (LinearMap.baseChange F' avg) := by rw [havg_eq]
-    _ = S.baseChange F' := hrange_avg_bc
-
-theorem CFSG.theorem_3_5_fixedSubspace_extendScalars_eq_baseChange
+public theorem CFSG.theorem_3_5_fixedSubspace_extendScalars_eq_baseChange
     {G : Type*} [Group G] [Finite G] {F : Type*} [Field F]
     {F' : Type*} [Field F'] [Algebra F F'] {V : Type*}
     [AddCommGroup V] [Module F V] (ρ : Representation F G V) (H : Subgroup G)
@@ -977,7 +851,7 @@ theorem CFSG.theorem_3_5_fixedSubspace_extendScalars_eq_baseChange
     ext h
     rfl
   rw [hrep]
-  exact theorem_3_5_invariants_extendScalars_eq_baseChange
+  exact Theory.Representation.invariants_extendScalars_eq_baseChange_of_card_ne_zero
     (ρ := ρ.comp H.subtype) hF hF'
 
 theorem CFSG.theorem_3_5_fixedSubspace_rank_one_extendScalars
@@ -1059,7 +933,7 @@ theorem CFSG.theorem_3_5_commutator_le_ker_of_finrank_one
       simp [mul_assoc]
     _ = 1 := by simp [hg1, hg2]
 
-theorem CFSG.theorem_3_5_le_ker_of_extendScalars
+public theorem CFSG.theorem_3_5_le_ker_of_extendScalars
     {G : Type*} [Group G] {F : Type*} [Field F] {F' : Type*} [Field F']
     [Algebra F F'] {V : Type*} [AddCommGroup V] [Module F V]
     (ρ : Representation F G V) {H : Subgroup G}
@@ -1428,7 +1302,7 @@ theorem CFSG.theorem_3_5_subgroupOfSup_frobenius_of_invariant
         Nat.card (N.subgroupOf S) = 1 :=
       (Subgroup.eq_bot_iff_card (H := N.subgroupOf S)).1 hbot
     have hcardN : Nat.card N = 1 := by
-      rw [natCard_subgroupOf_eq N S le_sup_left] at hcard
+      rw [CFSG.rankThree_card_subgroupOf_eq N S le_sup_left] at hcard
       exact hcard
     exact (Subgroup.eq_bot_iff_card (H := N)).2 hcardN
   have hRsub_ne : R.subgroupOf S ≠ ⊥ := by
@@ -1438,7 +1312,7 @@ theorem CFSG.theorem_3_5_subgroupOfSup_frobenius_of_invariant
         Nat.card (R.subgroupOf S) = 1 :=
       (Subgroup.eq_bot_iff_card (H := R.subgroupOf S)).1 hbot
     have hcardR : Nat.card R = 1 := by
-      rw [natCard_subgroupOf_eq R S le_sup_right] at hcard
+      rw [CFSG.rankThree_card_subgroupOf_eq R S le_sup_right] at hcard
       exact hcard
     exact (Subgroup.eq_bot_iff_card (H := R)).2 hcardR
   have hsub_frob :
@@ -1565,7 +1439,7 @@ theorem CFSG.theorem_3_5_faithful_irreducible_endpoint
           (Nat.Prime (ringChar F) ∧ Nat.Coprime (ringChar F) (Nat.card Csub)) := by
       exact hchar_of_card_dvd (G := S) (F := F) hcharS (Subgroup.card_subgroup_dvd_card Csub)
     have hRsub_prime : Nat.Prime (Nat.card Rsub) := by
-      rw [natCard_subgroupOf_eq R S le_sup_right]
+      rw [CFSG.rankThree_card_subgroupOf_eq R S le_sup_right]
       exact hR_prime
     by_cases hSirr : Representation.IsIrreducible ρS
     · let : Representation.IsIrreducible ρS := hSirr
@@ -1587,7 +1461,7 @@ theorem CFSG.theorem_3_5_faithful_irreducible_endpoint
           calc
             Nat.card (S ⧸ Csub) = Csub.index := by simpa using Csub.index_eq_card.symm
             _ = Nat.card Rsub := hsub_frob.2.1.symm.index_eq_card
-            _ = Nat.card R := by rw [natCard_subgroupOf_eq R S le_sup_right]
+            _ = Nat.card R := by rw [CFSG.rankThree_card_subgroupOf_eq R S le_sup_right]
         let e : ρS ≃ₗ coindRep L.toRepresentation :=
           theorem_3_5_coindEquivOfNotall (ρ := ρS) hcardQ hR_prime hcharCsub L hall
         have hLfin : Module.finrank F L.toSubmodule = 1 := by
@@ -1796,7 +1670,7 @@ theorem CFSG.theorem_3_5_algClosed_by_card {F : Type uF} [Field F] [IsAlgClosed 
     rcases hmprops with ⟨hfixm, hker_bot, hbadm⟩
     let : K.Normal := hfrob.normal
     have : Representation.IsIrreducible ρm :=
-      irreducible_of_ofSubmodule'_simple (ρ := ρ) hm_simple
+      CFSG.irreducible_subrepresentation_of_simple_asModuleSubmodule (ρ := ρ) hm_simple
     have hcomm_ker : ⁅K, K⁆ ≤ ρm.ker :=
       theorem_3_5_faithful_irreducible_endpoint K R ρm hind hfrob hsolvK hR_cyclic hR_prime
         hchar hfixm hker_bot

@@ -51,7 +51,7 @@ theorem signalizer_eq_bot_of_sc {X : Type} [Group X] [Finite X] {p : ℕ}
         simpa using congrArg (centralizer ({d} : Set X)).subtype (hE'.2 y hy)
       exact Subgroup.mem_subgroupOf.2 (hSC _ hyC hyp)
     have key := GL83.I_20_1_proved (centralizer ({d} : Set X)) p hp hp2
-      (glaPLayer_top_eq_bot_of_subgroup hp (centralizer ({d} : Set X)) hlay)
+      (GLTheoremB.MovingAround.Lemma1114.top_layer_eq_bot hp (centralizer ({d} : Set X)) hlay)
       (D.subgroupOf (centralizer ({d} : Set X))) hB hmax
     have hcoreH := glaPPrimeCoreOf_top_eq_bot_of_subgroup (centralizer ({d} : Set X)) hcore
     have hYcop : Nat.Coprime p (Nat.card ↥((T ⊓ centralizer ({d} : Set X)).subgroupOf

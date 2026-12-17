@@ -2,6 +2,8 @@ module
 
 public import CFSG.ClassicalInvolution.Asc77.AscT7G2Idx4
 public import CFSG.ClassicalInvolution.Asc77.AscT7F2Bsub
+import CFSG.Mathlib.GroupTheory.Index
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -50,7 +52,7 @@ theorem exists_conj_form {y w : G} (hw : w ∈ R ⊔ R') (hy : y = w * t') (hy2 
     ∃ q ∈ R, y = q * t' * q⁻¹ ∨ y = q * t' * q⁻¹ * z := by
   have ht2 := h.ht'2
   have hti := h.ht'inv
-  obtain ⟨q, hq, q', hq', rfl⟩ := Out.exists_mul_of_mem_sup_of_commute h.hcomm hw
+  obtain ⟨q, hq, q', hq', rfl⟩ := exists_mul_of_mem_sup_of_comm h.hcomm hw
   subst hy
   have hq''R : t' * q' * t' ∈ R := by
     have := conj_mem_conjSub (n := t') hq'
@@ -127,7 +129,7 @@ theorem commutator_mem_RR {x : G} (hx : x ∈ (S : Subgroup G)) :
             _ = n := by rw [ht2, hti, ht2]; group
         rw [e] at h2
         exact (R ⊔ R').inv_mem h2
-    have key := (mul_mem_iff_of_relIndex_two hidx hinv hy).mpr hiff
+    have key := (mul_mem_iff_relIndex_two hidx hinv hy).mpr hiff
     have e : n⁻¹ * (t' * n * t'⁻¹) = n⁻¹ * t' * n * t'⁻¹ := by group
     rw [e] at key
     exact key

@@ -2,6 +2,7 @@ module
 
 public import CFSG.RankThree.PartOne.K1320.L4Comm
 public import CFSG.RankThree.PartOne.K156.Full
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
 
 public section
 
@@ -34,7 +35,7 @@ theorem exists_member (hS : SchreierFor InCatalog) (hRe : Sec13Reinst) {p : ℕ}
   have hqt := hLt.1
   have hbE : b ∈ E := Subgroup.map_subtype_le _ hb
   obtain ⟨I, hI, hKI⟩ := exists_thetaComponentsAt_ge_of_hyp h hS hb1
-    (isElementaryAbelian_of_le' hE (Subgroup.map_subtype_le _)) hb
+    (AlphaTheory.isElementaryAbelian_of_le_alpha hE (Subgroup.map_subtype_le _)) hb
     (kZero_le_centralizer_fixed p E zs) (kZero_mem_thetaComponents hp hqt)
   refine ⟨I, hI, hKI, ?_⟩
   have hYmem : conjBy y L ∈ thetaCompZeroStarE p E :=

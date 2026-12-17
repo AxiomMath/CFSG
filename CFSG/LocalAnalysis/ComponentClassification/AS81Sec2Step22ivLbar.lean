@@ -2,6 +2,9 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.AS81Sec2Step22ivBar
 public import CFSG.LocalAnalysis.QuasithinUnique.CatalogBridgeLinear
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Shared.LieType.Chevalley.RankOneGaussian
+import CFSG.Shared.Mathlib.Algebra.CharP.CharAndCard
 
 public section
 
@@ -19,23 +22,6 @@ section SL2
 
 variable {k : Type} [Field k] [Finite k]
 
-omit [Finite k] in
-theorem center_SL2_eq_bot_of_charTwo [CharP k 2] : center (SL2 k) = ⊥ := by
-  rw [eq_bot_iff]
-  intro B hB
-  obtain ⟨c, hc, hcB⟩ := Matrix.SpecialLinearGroup.mem_center_iff.mp hB
-  have hc1 : c = 1 := CharTwo.sq_injective (by simpa using hc)
-  rw [Subgroup.mem_bot]
-  ext i j
-  rw [← hcB, hc1]
-  simp [Matrix.one_apply]
-
-theorem card_SL2_of_card_four (hk : Nat.card k = 4) : Nat.card (SL2 k) = 60 := by
-  let _ := Fintype.ofFinite k
-  have hq : Fintype.card k = 4 := by rw [← Nat.card_eq_fintype_card, hk]
-  rw [Matrix.card_SL_field, hq]
-  decide
-
 theorem isSimpleGroup_SL2_of_card_four (hk : Nat.card k = 4) : IsSimpleGroup (SL2 k) := by
   have : CharP k 2 := charP_two_of_card hk
   have : IsSimpleGroup (ProjectiveSpecialLinearGroup (Fin 2) k) :=
@@ -52,12 +38,6 @@ theorem isSimpleGroup_SL2_of_card_four (hk : Nat.card k = 4) : IsSimpleGroup (SL
 end SL2
 
 variable {G : Type} [Group G] [Finite G]
-
-omit [Finite G] in
-theorem commutator_eq_top_of_commutator_eq {H : Subgroup G} (h : ⁅H, H⁆ = H) :
-    commutator ↥H = ⊤ := by
-  apply Subgroup.map_injective H.subtype_injective
-  rw [commutator_def, map_commutator, ← MonoidHom.range_eq_map, range_subtype, h]
 
 section Wsec
 
@@ -193,7 +173,7 @@ theorem isQuasisimple_nbar_sec2L : Open.IsQuasisimple ↥(nbar (sec2W A E y) (se
   obtain ⟨k, _, _, hk, ψ, hψs, hψk, -⟩ :=
     exists_sl2_of_nbar h11 hE16 hF hL hodd hyA hyE hyU hy3 hW
   have := isSimpleGroup_SL2_of_card_four hk
-  refine ⟨commutator_eq_top_of_commutator_eq (commutator_nbar_sec2L hF hL hodd
+  refine ⟨commutator_top_of_perfect (commutator_nbar_sec2L hF hL hodd
     (sec2L_le_normalizer_sec2W h11 hE16 hF hL hodd hyA hyE hyU hy3 hW)), ?_⟩
   exact ((QuotientGroup.quotientMulEquivOfEq hψk.symm).trans
     (QuotientGroup.quotientKerEquivOfSurjective ψ hψs)).isSimpleGroup
@@ -204,7 +184,7 @@ theorem nonempty_rankTwoQuot_nbar_equiv :
     exists_sl2_of_nbar h11 hE16 hF hL hodd hyA hyE hyU hy3 hW
   have := isSimpleGroup_SL2_of_card_four hk
   obtain ⟨e⟩ := CFSG.QuasithinUnique.nonempty_mulEquiv_alternatingGroup_five_of_card_sixty
-    (card_SL2_of_card_four hk)
+    (FieldFourCover.card_SL2_of_card hk)
   exact ⟨((QuotientGroup.quotientMulEquivOfEq hψk.symm).trans
     (QuotientGroup.quotientKerEquivOfSurjective ψ hψs)).trans e⟩
 

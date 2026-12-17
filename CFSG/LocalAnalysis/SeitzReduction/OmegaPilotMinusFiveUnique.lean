@@ -5,6 +5,7 @@ public import CFSG.LocalAnalysis.SeitzReduction.OmegaPilotMinusCoverHR8Graph
 public import CFSG.LocalAnalysis.SeitzReduction.OmegaPilotMinusFiveNodes
 public import CFSG.LocalAnalysis.SeitzReduction.OmegaPilotNotLongRoot
 public import CFSG.LocalAnalysis.SeitzReduction.OmegaPilotUniqueGen
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -158,7 +159,7 @@ theorem conjugate_eq_of_omegaMinusFieldRow_of_three_le {r f : ℕ}
       ((ι.rangeRestrictFieldEquiv b : ι.fieldRange) : F)
       ((ι.rangeRestrictFieldEquiv c : ι.fieldRange) : F)))
     (h : G) (htM : t ∈ normalizer (CFSG.conjugate G₀ h : Set G)) : CFSG.conjugate G₀ h = G₀ := by
-  have htC : t ∈ centralizer (L : Set G) := LinearPilot.mem_centralizer_of_inf_eq_zpowers hKt
+  have htC : t ∈ centralizer (L : Set G) := mem_centralizer_of_inf_eq_zpowers hKt
   have htt : t * t = 1 := by rw [← sq, ← ht, pow_orderOf_eq_one]
   have hf1 : 1 ≤ f := LinearPilot.one_le_of_card_eq_two_pow hKc
   have hOut : Group.IsSolvable (Outer L) :=

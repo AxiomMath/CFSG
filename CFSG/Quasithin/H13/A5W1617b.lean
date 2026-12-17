@@ -5,6 +5,8 @@ public import CFSG.Adapters.ProjectiveSpecialLinear
 public import CFSG.LocalAnalysis.QuasithinUnique.GammaFamiliesBasic
 public import CFSG.LocalAnalysis.RankTwoShapes.UnitaryFour.Bridge
 public import CFSG.Quasithin.Background.A3ComponentsBasic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -24,7 +26,7 @@ theorem quasithinIsCComponent_map (φ : G ≃* G) {L X : Subgroup G}
   · intro K hKL hK1 hKp hKs
     have hK' : K.map φ.symm.toMonoidHom < L := by
       refine lt_of_le_of_ne ?_ ?_
-      · rw [← map_equiv_symm_map_equiv φ L]
+      · rw [← SignalizerFunctorTheorem.Glauberman.map_map_symm φ L]
         exact Subgroup.map_mono hKL.le
       · intro he
         apply hKL.ne
@@ -32,7 +34,7 @@ theorem quasithinIsCComponent_map (φ : G ≃* G) {L X : Subgroup G}
     refine hmin _ hK' (fun h0 => hK1 ((map_equiv_eq_bot_iff φ.symm K).mp h0)) ?_ ?_
     · rw [← Subgroup.map_commutator, hKp]
     · have := A3.subnormal_map φ.symm.toMonoidHom hKs
-      rwa [map_equiv_symm_map_equiv] at this
+      rwa [SignalizerFunctorTheorem.Glauberman.map_map_symm] at this
 
 theorem quasithinIsLocal_map (φ : G ≃* G) {T L : Subgroup G} (h : quasithinIsLocal T L) :
     quasithinIsLocal (T.map φ.toMonoidHom) (L.map φ.toMonoidHom) := by
@@ -51,7 +53,7 @@ theorem quasithinV2_map (φ : G ≃* G) (L : Subgroup G) :
     quasithinV2 (L.map φ.toMonoidHom) = (quasithinV2 L).map φ.toMonoidHom := by
   unfold quasithinV2
   rw [Subgroup.map_commutator, MonoidHom.map_closure, pCoreOf_map_equiv,
-    centralizer_map_equiv, ← map_equiv_inf]
+    NQCore.L3Odd.centralizer_map_equiv, ← Literature.GL52.map_inf_equiv]
   congr 2
   ext w
   constructor
@@ -73,7 +75,7 @@ theorem quasithinIsFaithfulLocal_map (φ : G ≃* G) {T L : Subgroup G}
   refine ⟨quasithinIsLocal_map φ hloc, ?_, ?_, ?_⟩
   · intro N hNL hN hpow
     have hN'L : N.map φ.symm.toMonoidHom ≤ L := by
-      rw [← map_equiv_symm_map_equiv φ L]
+      rw [← SignalizerFunctorTheorem.Glauberman.map_map_symm φ L]
       exact Subgroup.map_mono hNL
     have hN' : ((N.map φ.symm.toMonoidHom).subgroupOf L).Normal := by
       rw [Subgroup.normal_subgroupOf_iff hN'L]

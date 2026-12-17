@@ -4,6 +4,7 @@ public import CFSG.RankThree.PartTwo.Sec19.Step1919NarrowRank
 import CFSG.RankThree.PartTwo.Sec19.Step1911EndProof
 import CFSG.RankThree.PartTwo.Sec19.Step1910O2Proof
 public import CFSG.RankThree.PartTwo.Sec19.Step1910Proof
+import CFSG.Mathlib.Algebra.Group.Basic
 
 public section
 
@@ -23,7 +24,7 @@ theorem mk_mul_comm_iff {M : Subgroup G} (g h : M) :
       (g : G) * h * (g : G)⁻¹ * (h : G)⁻¹ ∈ CFSG.Open.pCoreOf 2 M := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   have e : (g : G) * h * (g : G)⁻¹ * (h : G)⁻¹ = ((g * h * g⁻¹ * h⁻¹ : M) : G) := by simp
-  rw [e, ← Step1911EndProof.mem_pCore_iff, ← QuotientGroup.eq_one_iff,
+  rw [e, ← Quasithin.szN4_mem_pCore_iff, ← QuotientGroup.eq_one_iff,
     QuotientGroup.mk_mul, QuotientGroup.mk_mul, QuotientGroup.mk_mul, QuotientGroup.mk_inv,
     QuotientGroup.mk_inv]
   simp only [QuotientGroup.mk'_apply]
@@ -32,7 +33,7 @@ theorem mk_mul_comm_iff {M : Subgroup G} (g h : M) :
     rw [h1]
     group
   · intro h1
-    exact Step1910O2Proof.mul_comm_of_commutator_eq_one h1
+    exact Semidihedral.Local.mul_comm_of_mul_mul_inv_mul_inv_eq_one h1
 
 omit [Finite G] in
 theorem mk_mem_centralizer_iff {M K : Subgroup G} (hKM : K ≤ M) (u : M) :
@@ -51,7 +52,7 @@ omit [Finite G] in
 theorem mk_pow_three {M : Subgroup G} (u : M) (hu : (u : G) ^ 3 ∈ CFSG.Open.pCoreOf 2 M) :
     QuotientGroup.mk' (CFSG.pCore 2 M) u ^ 3 = 1 := by
   rw [← map_pow, QuotientGroup.mk'_apply, QuotientGroup.eq_one_iff,
-    Step1911EndProof.mem_pCore_iff]
+    Quasithin.szN4_mem_pCore_iff]
   simpa using hu
 
 theorem four_le_localRank_of_components {M : Subgroup G} (hQ : CFSG.Open.pCoreOf 2 M ≠ ⊥)
@@ -101,7 +102,7 @@ theorem four_le_localRank_of_components {M : Subgroup G} (hQ : CFSG.Open.pCoreOf
   have h1 : u₁ ∈ CFSG.pCore 2 M := by
     rw [← QuotientGroup.eq_one_iff]
     exact h
-  rwa [Step1911EndProof.mem_pCore_iff] at h1
+  rwa [Quasithin.szN4_mem_pCore_iff] at h1
 
 theorem exists_fixed_noncentral
     {M J H A : Subgroup G} (hJM : J ∈ oTwoComponentsIn M)

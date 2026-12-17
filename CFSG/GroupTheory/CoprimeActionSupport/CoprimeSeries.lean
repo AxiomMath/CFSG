@@ -14,21 +14,6 @@ variable {G : Type*} [Group G]
 open Subgroup
 open CFSG.GroupTheory (commutatorCentralizerIn mem_commutatorCentralizerIn)
 
-private lemma exists_pow_eq_mul_pow {C : Subgroup G} {c y : G} (hc : c ∈ C)
-    (hy : y ∈ normalizer (C : Set G)) (k : ℕ) : ∃ d ∈ C, (c * y) ^ k = d * y ^ k := by
-  induction k with
-  | zero => exact ⟨1, C.one_mem, by simp⟩
-  | succ k ih =>
-    obtain ⟨d, hd, hdk⟩ := ih
-    have hyk : y ^ k ∈ normalizer (C : Set G) := (normalizer (C : Set G)).pow_mem hy k
-    have hconj : y ^ k * c * (y ^ k)⁻¹ ∈ C :=
-      (Subgroup.le_normalizer_iff (H := normalizer (C : Set G)) (K := C)).mp le_rfl
-        (y ^ k) hyk c hc
-    refine ⟨d * (y ^ k * c * (y ^ k)⁻¹), C.mul_mem hd hconj, ?_⟩
-    calc (c * y) ^ (k + 1) = (d * y ^ k) * (c * y) := by rw [pow_succ, hdk]
-      _ = d * (y ^ k * c * (y ^ k)⁻¹) * (y ^ k * y) := by group
-      _ = d * (y ^ k * c * (y ^ k)⁻¹) * y ^ (k + 1) := by rw [pow_succ]
-
 theorem commutator_mem_of_coprime_of_le_sup [Finite G] {p : ℕ} [Fact p.Prime]
     {L A B P X₁ X₂ : Subgroup G} (hP : IsPGroup p P) (hPL : P ≤ L) (hX₁ : X₁ ≤ L)
     (hX₂ : X₂ ≤ L) (hLA : L ≤ normalizer (A : Set G)) (hLB : L ≤ normalizer (B : Set G))

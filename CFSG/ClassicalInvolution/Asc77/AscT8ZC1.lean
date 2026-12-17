@@ -3,6 +3,7 @@ module
 public import CFSG.ClassicalInvolution.Asc77.AscMuTabD4
 public import CFSG.ClassicalInvolution.Asc77.AscT8X4
 public import CFSG.ClassicalInvolution.Asc77.AscT8ZB1
+import CFSG.Mathlib.Data.Nat.Init
 
 public section
 
@@ -16,12 +17,6 @@ open CFSG.Open CFSG.ClassicalInvolution CFSG.ClassicalInvolution.Generic
 open CFSG.ClassicalInvolution.RouteD.Gaps (InvOf)
 
 namespace T8ZZ
-
-theorem three_cover {α : Type*} {x y w a b c s : α} (ha : a = x ∨ a = y ∨ a = w)
-    (hb : b = x ∨ b = y ∨ b = w) (hc : c = x ∨ c = y ∨ c = w) (hs : s = x ∨ s = y ∨ s = w)
-    (hab : a ≠ b) (hac : a ≠ c) (hbc : b ≠ c) : s = a ∨ s = b ∨ s = c := by
-  rcases ha with rfl | rfl | rfl <;> rcases hb with rfl | rfl | rfl <;>
-    rcases hc with rfl | rfl | rfl <;> rcases hs with rfl | rfl | rfl <;> simp_all
 
 variable {p f : ℕ} [Fact p.Prime]
 
@@ -111,7 +106,7 @@ theorem layerImg_nbr_eq_frame [IsSimpleGroup G] (hs : Std8 p f Ω K J S R T W z 
     beta_reduce at this
     rw [← hRsψ i, ← hRsψ j] at this
     exact frame_layerImg_ne hs F hij this
-  have hcov := three_cover (hfr 1 (by decide)) (hfr 2 (by decide)) (hfr 3 (by decide)) hSc
+  have hcov := pigeon (hfr 1 (by decide)) (hfr 2 (by decide)) (hfr 3 (by decide)) hSc
     (hdist 1 2 (by decide)) (hdist 1 3 (by decide)) (hdist 2 3 (by decide))
   rcases hcov with h | h | h
   · exact ⟨1, by decide, by rw [hLS, h, ← hRsψ 1]⟩

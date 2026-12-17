@@ -10,18 +10,11 @@ public import CFSG.Sporadic.Co2
 public import Certificates.Certificate3054
 public import Certificates.Certificate16022
 public import Certificates.Certificate3014
-public import Certificates.Certificate3017
 public import Certificates.Certificate3019
-public import Certificates.Certificate3025
 public import Certificates.Certificate3026
 public import Certificates.Certificate3028
 public import Certificates.Certificate3055
-public import Certificates.Certificate3056
-public import Certificates.Certificate3114
 public import Certificates.Certificate3115
-public import Certificates.Certificate3116
-public import Certificates.Certificate3117
-public import Certificates.Certificate3138
 public import Certificates.Certificate16000
 public import CFSG.Certificates.InvariantMerge
 public import CFSG.LocalAnalysis.ComponentClassification.BlockTwoProductAction
@@ -33,6 +26,7 @@ public import CFSG.LocalAnalysis.ComponentClassification.TwoActionInvariantSylow
 public import CFSG.LocalAnalysis.ProperTwoGeneratedCore.CentralInvolutionStructure
 public import CFSG.Monster.B.Gen.Max2Assembly
 public import CFSG.Sporadic.Th.F2Spec
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
 
 public noncomputable section
 
@@ -75,7 +69,7 @@ theorem rCr_mem_center : rCr ∈ Subgroup.center Cr := by
   intro k
   exact Subtype.ext (Subgroup.mem_centralizer_singleton_iff.1 k.2)
 
-@[expose] def spEquiv : LinearMap.BilinForm.isometryGroup bZ ≃* StatedSp 3 (ZMod 2) :=
+@[expose] def spEquiv : LinearMap.isometryGroup bZ ≃* StatedSp 3 (ZMod 2) :=
   Classical.choice nonempty_isometryGroup_bZ_equiv
 
 @[expose] def πr : Cr →* StatedSp 3 (ZMod 2) := spEquiv.toMonoidHom.comp resZ
@@ -91,13 +85,6 @@ theorem ker_πr : πr.ker = QCr := by
 theorem QCr_normal : QCr.Normal := by
   rw [← ker_πr]
   infer_instance
-
-theorem isSimpleGroup_sp62 : IsSimpleGroup (StatedSp 3 (ZMod 2)) := by
-  have h : IsSimpleGroup (StatedProj (StatedSp 3 (ZMod 2))) :=
-    CFSG.ClassicalGroups.Symplectic.isSimpleGroup_statedProj_statedSp (ZMod 2) 3 (by norm_num)
-      (Or.inr (Or.inr ⟨by simp, le_rfl⟩))
-  exact (MulEquiv.isSimpleGroup_congr
-    (CFSG.LieType.SteinbergBR.EvenSp.projEquiv (K := ZMod 2) (n := 3) (by norm_num))).1 h
 
 @[expose] def qcrEquiv : QCr ≃* Qgrp :=
   MulEquiv.ofBijective
@@ -115,7 +102,7 @@ theorem coe_qcrEquiv (e : QCr) : ((qcrEquiv e : Qgrp) : OLq) = (((e : Cr) : Ksta
   rfl
 
 theorem isExtraspecial_QCr : IsExtraspecialPGroup 2 QCr :=
-  CFSG.RankThree.PartOne.Torsion37.isExtraspecialPGroup_of_mulEquiv qcrEquiv.symm
+  PartOne.FixedRank36.isExtraspecialPGroup_of_equiv qcrEquiv.symm
     isExtraspecialPGroup_Qgrp
 
 theorem rCr_mem_QCr : rCr ∈ QCr := by
@@ -132,7 +119,7 @@ theorem qcrEquiv_rE : qcrEquiv rE = rQ := by
   rfl
 
 theorem center_QCr : Subgroup.center QCr = Subgroup.zpowers rE := by
-  have hm := CFSG.RankThree.PartOne.Torsion37.center_map_mulEquiv qcrEquiv.symm
+  have hm := center_map_mulEquiv qcrEquiv.symm
   rw [center_Qgrp_eq_zpowers, MonoidHom.map_zpowers] at hm
   rw [← hm]
   congr 1
@@ -176,7 +163,7 @@ theorem conj_mem_QCr {a b : Cr} (ha : a ∈ QCr) (hb : b ∈ QCr) :
       _ = rCr * b := by rw [h']
       _ = b * rCr := hcomm'
 
-theorem fPerms_six_perm : PermArr fPerms[6]! = true := fPerms_PermArr 6 (by norm_num)
+theorem fPerms_six_perm : PermArr fPerms[6]! = true := CertificateChecks.Batch16022.fPerms_PermArr_5 6 (by norm_num)
 
 theorem affMask_six_check : ∀ x : Fin 24,
     (affMask 0 7).testBit x = (affMask 0 1).testBit (fPerms[6]!)[(x : ℕ)]! := by
@@ -243,7 +230,7 @@ theorem eq_one_or_eq_rCr_of_commute_QCr {h : Cr} (hc : ∀ e ∈ QCr, h * e = e 
   set C : Subgroup Cr := Subgroup.centralizer (QCr : Set Cr) with hC
   have := QCr_normal
   have hCn : C.Normal := Subgroup.normal_centralizer
-  have := isSimpleGroup_sp62
+  have := LocalAnalysis.GLTheoremA.CatB.U4Sp8.isSimpleGroup_sp_three
   have hCmap : (C.map πr).Normal := hCn.map πr πr_surjective
   rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal (C.map πr) with hbot | htop
   ·
@@ -287,26 +274,17 @@ theorem eq_one_or_eq_rCr_of_mem_center {h : Cr} (hh : h ∈ Subgroup.center Cr) 
     h = 1 ∨ h = rCr :=
   eq_one_or_eq_rCr_of_commute_QCr fun e _ => (Subgroup.mem_center_iff.1 hh e).symm
 
-instance : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-
-theorem natCard_Kstab : Nat.card (Kstab v0) = 42305421312000 := by
-  rw [← CFSG.Sporadic.Co2.card_Co2]
-  exact Nat.card_congr (EquivLike.toEquiv co2CatalogEquiv)
-
-instance finite_Kstab : Finite (Kstab v0) :=
-  Nat.finite_of_card_ne_zero (by rw [natCard_Kstab]; norm_num)
-
 instance finite_Cr : Finite Cr := Nat.finite_of_card_ne_zero (by rw [natCard_Cr]; norm_num)
 
 theorem factorization_card_Kstab : (Nat.card (Kstab v0)).factorization 2 = 18 := by
-  rw [natCard_Kstab, show (42305421312000 : ℕ) = 2 ^ 18 * 161382375 by norm_num,
-    Nat.factorization_mul (by norm_num) (by norm_num), Finsupp.add_apply,
+  rw [CFSG.Monster.B.Co2.natCard_Kv, show (42305421312000 : ℕ) = 2 ^ 18 * 161382375 by norm_num,
+    Nat.factorization_mul (by norm_num) (by norm_num), add_apply,
     Nat.Prime.factorization_pow Nat.prime_two, Finsupp.single_eq_same,
     Nat.factorization_eq_zero_of_not_dvd (by norm_num)]
 
 theorem factorization_card_Cr : (Nat.card Cr).factorization 2 = 18 := by
   rw [natCard_Cr, show (743178240 : ℕ) = 2 ^ 18 * 2835 by norm_num,
-    Nat.factorization_mul (by norm_num) (by norm_num), Finsupp.add_apply,
+    Nat.factorization_mul (by norm_num) (by norm_num), add_apply,
     Nat.Prime.factorization_pow Nat.prime_two, Finsupp.single_eq_same,
     Nat.factorization_eq_zero_of_not_dvd (by norm_num)]
 

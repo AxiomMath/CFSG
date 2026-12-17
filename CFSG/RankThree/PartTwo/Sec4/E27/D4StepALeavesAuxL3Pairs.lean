@@ -1,6 +1,7 @@
 module
 
 public import CFSG.RankThree.Classical2.SLnSemilinearRigidity
+import CFSG.Mathlib.Algebra.Field.Defs
 
 public section
 
@@ -26,18 +27,6 @@ theorem HeisPair.of_mulEquiv {G H : Type*} [Group G] [Group H] (e : G ≃* H) (h
 section SL3
 
 variable {F : Type*} [Field F]
-
-theorem sq_ne_one_of_cube {ω : F} (hω3 : ω ^ 3 = 1) (hω1 : ω ≠ 1) : ω ^ 2 ≠ 1 := by
-  intro h
-  apply hω1
-  have h1 : ω = ω ^ 3 * (ω ^ 2)⁻¹ := by
-    have : ω ^ 2 ≠ 0 := by
-      intro h0
-      rw [h0] at h
-      exact zero_ne_one h
-    field_simp
-  rw [h1, hω3, h]
-  simp
 
 theorem det_diag_heis {ω : F} (hω3 : ω ^ 3 = 1) :
     (Matrix.diagonal ![1, ω, ω ^ 2] : Matrix (Fin 3) (Fin 3) F).det = 1 := by
@@ -212,12 +201,6 @@ theorem heisIn_of_mulEquiv {H : Type*} [Group H] (D : Subgroup G) (e : D ≃* H)
   · intro d hd
     exact (congrArg Subtype.val (huc ⟨d, hd⟩)).symm
   · exact congrArg Subtype.val hup
-
-theorem layerSub_le_self (C : Subgroup G) : ⁅C, C⁆ ≤ C := by
-  rw [Subgroup.commutator_le]
-  intro a ha b hb
-  exact Subgroup.mul_mem _ (Subgroup.mul_mem _ (Subgroup.mul_mem _ ha hb)
-    (Subgroup.inv_mem _ ha)) (Subgroup.inv_mem _ hb)
 
 end InSubgroup
 

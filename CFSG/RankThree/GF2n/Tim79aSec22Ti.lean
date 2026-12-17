@@ -69,7 +69,7 @@ theorem isPGroup_barOf_sup_iff {h : G} (hh : h ∈ H) :
   constructor
   · intro hP
     exact LocalAnalysis.WeakClosure81.isPGroup_of_map_mk_isPGroup hXH (wOf_le_H V H)
-      (wOf_normal V H) (CFSG.CGT.Timmesfeld75.isPGroup_two_of_isElemAbelian hc.wOf_isElemAbelian)
+      (wOf_normal V H) (Quasithin.G92.isPGroup_two_of_elem hc.wOf_isElemAbelian)
       hP
   · intro hP
     have : IsPGroup 2 (((V ⊔ conjSubgroup h V ⊔ wOf V H).subgroupOf H)) :=

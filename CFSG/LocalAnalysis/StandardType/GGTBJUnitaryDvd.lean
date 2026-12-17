@@ -148,26 +148,6 @@ theorem ggResHyp_J_ne_L {G : Type} [Group G] [Finite G] {p : ℕ} [Fact p.Prime]
   have : 1 < p := hp.one_lt
   nlinarith
 
-theorem ggResHyp_J_ne_K {G : Type} [Group G] [Finite G] {p : ℕ} [Fact p.Prime]
-    {B Bs : Subgroup G} {x : G} {L D J : Subgroup G} {y : G} {K : Subgroup G}
-    (hH : GGResHyp p B Bs x L D J y K) : J ≠ K := by
-  have hp : p.Prime := Fact.out
-  have hBs : IsElemAbelian p Bs := hH.1.2.1.2.1
-  have hnb : GGNbr p B x D J y K := hH.2.2.2.2.1
-  have hyBs : y ∈ Bs := hH.1.2.1.1 hnb.1.2.1
-  have hy1 : y ≠ 1 := hnb.1.2.2.1
-  intro hJK'
-  have hD : D = B ⊓ Subgroup.centralizer (J : Set G) := hH.1.2.2.1.2.2.2.2.2.2
-  have hDcard : Nat.card D = p ^ 2 := hH.1.2.2.1.2.2.1
-  rw [hJK'] at hD
-  have hle : D ≤ Subgroup.zpowers y := by
-    rw [hD]
-    exact inf_centralizer_le_zpowers_of_sHat hnb.1
-  have h1 : Nat.card D ≤ Nat.card (Subgroup.zpowers y) := Subgroup.card_le_of_le hle
-  rw [hDcard, Nat.card_zpowers, orderOf_eq_prime (hBs.2 y hyBs) hy1] at h1
-  have : 1 < p := hp.one_lt
-  nlinarith
-
 theorem ggTBJLeft_unitary_of_cover
     {G : Type} [Group G] [Finite G]
     {p : ℕ} [Fact p.Prime] {B Bs : Subgroup G} {x : G} {L D J : Subgroup G}
@@ -281,7 +261,7 @@ theorem ggTBJNbr_unitary_of_cover
       (b : G) ∈ Subgroup.centralizer (J : Set G) :=
     fun b hb => hH.unitary_J_fix_mem_centralizer_of_K hLB hSP hM hdiag b hb
   exact ggTBJUnitDvd_core hF hf hp2 hpq hr hBs hSC hN hM hdiag hBsCard
-    hH.1.card_bstar_inf_centralizer_J_le hfix S hS2 hJblock (ggResHyp_J_ne_K hH)
+    hH.1.card_bstar_inf_centralizer_J_le hfix S hS2 hJblock (SympMinus.sympMinus_J_ne_K hH)
 
 theorem ggTBJNbr_unitaryDvd_of_label
     (hRig : GGLabelRigidInput) (hI3 : GGNbrSubcomponentInput)

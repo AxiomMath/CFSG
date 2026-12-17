@@ -3,6 +3,11 @@ module
 public import Mathlib.GroupTheory.Transfer
 public import Mathlib.NumberTheory.Multiplicity
 public import Mathlib.GroupTheory.Sylow
+import CFSG.Mathlib.Algebra.Group.Int.Units
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Defs_2
+import CFSG.Shared.Mathlib.Data.Fintype.Card
 
 public section
 
@@ -50,16 +55,6 @@ theorem dvd_pow_sub_one_of_dvd {p a k : ℕ} [hp : Fact p.Prime] (hp2 : p ≠ 2)
   have hv : 1 ≤ multiplicity p (k - 1) := one_le_multiplicity_of_dvd hne' h1
   exact (multiplicity_dvd_iff_le hne).mpr (by omega)
 
-theorem conj_pow_iter {g w : G} {k : ℕ} (h : g * w * g⁻¹ = w ^ k) (j : ℕ) :
-    g ^ j * w * (g ^ j)⁻¹ = w ^ (k ^ j) := by
-  induction j with
-  | zero => simp
-  | succ j ih =>
-    calc g ^ (j + 1) * w * (g ^ (j + 1))⁻¹ = g * (g ^ j * w * (g ^ j)⁻¹) * g⁻¹ := by group
-      _ = g * w ^ (k ^ j) * g⁻¹ := by rw [ih]
-      _ = (g * w * g⁻¹) ^ (k ^ j) := by rw [conj_pow]
-      _ = w ^ (k ^ (j + 1)) := by rw [h, ← pow_mul, pow_succ, mul_comm (k ^ j) k]
-
 theorem pow_eq_self_of_dvd {w : G} {m : ℕ} (hm : 1 ≤ m) (h : orderOf w ∣ m - 1) : w ^ m = w := by
   have : w ^ (m - 1) = 1 := orderOf_dvd_iff_pow_eq_one.mp h
   calc w ^ m = w ^ (m - 1 + 1) := by rw [Nat.sub_add_cancel hm]
@@ -85,82 +80,12 @@ theorem one_le_and_dvd_sub_one [Finite G] {p : ℕ} {g w z : G} {k : ℕ}
     rw [← pow_succ, Nat.sub_add_cancel hk1, hzk]
   simpa using this
 
-theorem mem_of_pow_mem_of_coprime {K : Subgroup G} {n : G} {i j : ℕ} (hi : n ^ i ∈ K)
-    (hj : n ^ j ∈ K) (hij : Nat.Coprime i j) : n ∈ K := by
-  have h := Nat.gcd_eq_gcd_ab i j
-  rw [hij] at h
-  have e : n = (n ^ i) ^ (Nat.gcdA i j) * (n ^ j) ^ (Nat.gcdB i j) := by
-    rw [← zpow_natCast, ← zpow_natCast, ← zpow_mul, ← zpow_mul, ← zpow_add, ← h]
-    simp
-  rw [e]
-  exact K.mul_mem (K.zpow_mem hi _) (K.zpow_mem hj _)
-
-theorem exists_eq_zpowers {S : Subgroup G} (h : IsCyclic S) : ∃ w ∈ S, S = zpowers w := by
-  obtain ⟨⟨w, hw⟩, hgen⟩ := h.exists_generator
-  refine ⟨w, hw, le_antisymm (fun s hs => ?_) ((zpowers_le).mpr hw)⟩
-  obtain ⟨i, hi⟩ := mem_zpowers_iff.mp (hgen ⟨s, hs⟩)
-  exact mem_zpowers_iff.mpr ⟨i, by simpa using congrArg Subtype.val hi⟩
-
-
-theorem mem_normalizer_of_conj_mem {H : Subgroup G} [Finite H] {g : G}
-    (key : ∀ y ∈ H, g * y * g⁻¹ ∈ H) : g ∈ normalizer (H : Set G) := by
-  rw [mem_normalizer_iff]
-  intro y
-  refine ⟨key y, fun hy => ?_⟩
-  let f : H → H := fun z => ⟨g * z * g⁻¹, key z z.2⟩
-  have hf : Function.Injective f := fun z z' hzz' => Subtype.ext (by
-    have := congrArg Subtype.val hzz'
-    simpa [f] using this)
-  obtain ⟨z, hz⟩ := (Finite.injective_iff_surjective.mp hf) ⟨g * y * g⁻¹, hy⟩
-  have : (z : G) = y := by
-    have := congrArg Subtype.val hz
-    simpa [f] using this
-  exact this ▸ z.2
-
-theorem commutator_sup_le_of_le_normalizer {A N : Subgroup G} (h : A ≤ normalizer (N : Set G)) :
-    ⁅A ⊔ N, A ⊔ N⁆ ≤ ⁅A, A⁆ ⊔ N := by
-  have hAN : A ⊔ N ≤ normalizer (N : Set G) := sup_le h (le_normalizer)
-  rw [commutator_le]
-  intro g₁ hg₁ g₂ hg₂
-  have e₁ : g₁ ∈ (A : Set G) * N := by
-    rw [← coe_mul_of_left_le_normalizer_right A N h]; exact hg₁
-  have e₂ : g₂ ∈ (A : Set G) * N := by
-    rw [← coe_mul_of_left_le_normalizer_right A N h]; exact hg₂
-  obtain ⟨a₁, ha₁, n₁, hn₁, rfl⟩ := e₁
-  obtain ⟨a₂, ha₂, n₂, hn₂, rfl⟩ := e₂
-  have e : ⁅a₁ * n₁, a₂ * n₂⁆ =
-      (a₁ * ⁅n₁, a₂ * n₂⁆ * a₁⁻¹) * ⁅a₁, a₂⁆ * (a₂ * ⁅a₁, n₂⁆ * a₂⁻¹) := by
-    simp only [commutatorElement_def]; group
-  rw [e]
-  have hc1 : ⁅n₁, a₂ * n₂⁆ ∈ N := by
-    rw [commutatorElement_def, mul_assoc, mul_assoc]
-    refine N.mul_mem hn₁ ?_
-    rw [← mul_assoc]
-    exact (mem_normalizer_iff.mp (hAN hg₂) _).mp (N.inv_mem hn₁)
-  have hc2 : ⁅a₁, n₂⁆ ∈ N := by
-    rw [commutatorElement_def]
-    exact N.mul_mem ((mem_normalizer_iff.mp (h ha₁) _).mp hn₂) (N.inv_mem hn₂)
-  refine (⁅A, A⁆ ⊔ N).mul_mem ((⁅A, A⁆ ⊔ N).mul_mem (mem_sup_right ?_)
-    (mem_sup_left (commutator_mem_commutator ha₁ ha₂))) (mem_sup_right ?_)
-  · exact (mem_normalizer_iff.mp (h ha₁) _).mp hc1
-  · exact (mem_normalizer_iff.mp (h ha₂) _).mp hc2
-
-theorem mul_pow_mul_inv_mem {W F : Subgroup G} (hFW : F ≤ normalizer (W : Set G)) {v n : G}
-    (hv : v ∈ W) (hn : n ∈ F) (m : ℕ) : (v * n) ^ m * (n ^ m)⁻¹ ∈ W := by
-  induction m with
-  | zero => simp
-  | succ m ih =>
-    have e : (v * n) ^ (m + 1) * (n ^ (m + 1))⁻¹ =
-        ((v * n) ^ m * (n ^ m)⁻¹) * (n ^ m * v * (n ^ m)⁻¹) := by
-      rw [pow_succ, pow_succ]; group
-    rw [e]
-    exact W.mul_mem ih ((mem_normalizer_iff.mp (hFW (F.pow_mem hn m)) v).mp hv)
 
 theorem normalizer_le_centralizer_of_isCyclic {T : Type*} [Group T] [Finite T] {p : ℕ}
     [hp : Fact p.Prime] (hp2 : p ≠ 2) (S : Sylow p T) (hS : IsCyclic (S : Subgroup T)) {z : T}
     (hzS : z ∈ (S : Subgroup T)) (hz1 : z ≠ 1) (hzp : z ^ p = 1) (hzc : ∀ t : T, t * z = z * t) :
     normalizer ((S : Subgroup T) : Set T) ≤ centralizer ((S : Subgroup T) : Set T) := by
-  obtain ⟨w, hwS, hSw⟩ := exists_eq_zpowers hS
+  obtain ⟨w, hwS, hSw⟩ := exists_eq_zpowers_of_isCyclic hS
   obtain ⟨a, ha⟩ := (IsPGroup.iff_orderOf.mp S.isPGroup) ⟨w, hwS⟩
   have ha' : orderOf w = p ^ a := (Subgroup.orderOf_coe (⟨w, hwS⟩ : (S : Subgroup T))).trans ha
   have hzo : orderOf z = p := orderOf_eq_prime hzp hz1
@@ -180,7 +105,7 @@ theorem normalizer_le_centralizer_of_isCyclic {T : Type*} [Group T] [Finite T] {
   have hNT := dvd_pow_sub_one_of_dvd hp2 hk1 ha1 hkp
   have h1 : n ^ (p ^ (a - 1)) ∈ centralizer ({w} : Set T) := by
     rw [mem_centralizer_singleton_iff]
-    have h := conj_pow_iter hk.symm (p ^ (a - 1))
+    have h := conj_pow_eq hk.symm (p ^ (a - 1))
     rw [pow_eq_self_of_dvd (Nat.one_le_pow _ _ hk1) (ha' ▸ hNT)] at h
     calc n ^ p ^ (a - 1) * w = n ^ p ^ (a - 1) * w * (n ^ p ^ (a - 1))⁻¹ * n ^ p ^ (a - 1) := by
           group
@@ -205,7 +130,7 @@ theorem normalizer_le_centralizer_of_isCyclic {T : Type*} [Group T] [Finite T] {
   have hcop : Nat.Coprime (p ^ (a - 1)) m :=
     Nat.Coprime.pow_left _ ((Nat.Prime.coprime_iff_not_dvd hp.out).mpr hm)
   have hn' : n * w = w * n :=
-    mem_centralizer_singleton_iff.mp (mem_of_pow_mem_of_coprime h1 h2' hcop)
+    mem_centralizer_singleton_iff.mp (mem_of_coprime_pow_pow h1 h2' hcop)
   rw [mem_centralizer_iff]
   intro s hs
   obtain ⟨i, rfl⟩ := mem_zpowers_iff.mp (hSw ▸ hs)
@@ -233,19 +158,6 @@ theorem exists_normal_complement {T : Type*} [Group T] [Finite T] {p : ℕ} [hp 
   · obtain ⟨⟨⟨o, ho⟩, ⟨s, hs⟩⟩, h, -⟩ :=
       (MonoidHom.ker_transferSylow_isComplement' S hN).existsUnique t
     exact ⟨o, ho, s, hs, h.symm⟩
-
-theorem le_zpowers_of_isCyclic [Finite G] {p : ℕ} (hp : p.Prime) {T : Subgroup G}
-    (hT : IsCyclic T) (hexp : ∀ t ∈ T, t ^ p = 1) {x : G} (hxT : x ∈ T) (hx1 : x ≠ 1) :
-    T ≤ zpowers x := by
-  have := Fact.mk hp
-  obtain ⟨w, hwT, hTw⟩ := exists_eq_zpowers hT
-  have hxo : orderOf x = p := orderOf_eq_prime (hexp x hxT) hx1
-  have hwo : orderOf w ∣ p := orderOf_dvd_of_pow_eq_one (hexp w hwT)
-  have heq : zpowers x = T := by
-    apply Subgroup.eq_of_le_of_card_ge ((zpowers_le).mpr hxT)
-    rw [hTw, Nat.card_zpowers, Nat.card_zpowers, hxo]
-    exact Nat.le_of_dvd hp.pos hwo
-  exact heq.ge
 
 theorem eq_one_of_mem_zpowers [Finite G] {p : ℕ} (hp : p.Prime) {B₁ : Subgroup G} {x c : G}
     (hxo : orderOf x = p) (hxB : x ∉ B₁) (hc : c ∈ zpowers x) (hcB : c ∈ B₁) : c = 1 := by
@@ -294,7 +206,7 @@ theorem commute_of_cyclic_invariant [Finite G] {p : ℕ} [hp : Fact p.Prime] (hp
     have hkpow : p ^ a ∣ k ^ p - 1 := by
       rw [← ha]
       apply orderOf_dvd_of_pow_eq_one
-      have h := conj_pow_iter hk p
+      have h := conj_pow_eq hk p
       rw [hBsp b (hB₁Bs hb), one_mul, inv_one, mul_one] at h
       have h' : w ^ (k ^ p - 1) * w = w := by
         rw [← pow_succ, Nat.sub_add_cancel (Nat.one_le_pow _ _ hk1), ← h]
@@ -345,7 +257,7 @@ theorem commute_of_cyclic_invariant [Finite G] {p : ℕ} [hp : Fact p.Prime] (hp
       · rw [mem_comap]
         simp only [MulEquiv.coe_toMonoidHom, MulAut.conj_apply]
         rw [← hxwc, mul_assoc, mul_inv_cancel, mul_one]
-        rw [hBs]; exact mem_sup_right (mem_zpowers x)
+        rw [hBs]; exact Subgroup.mem_sup_right (mem_zpowers x)
     rw [hBs] at hg
     have := hle hg
     rw [mem_comap] at this
@@ -401,7 +313,7 @@ theorem exists_invariant_cyclic_complement [Finite G] {p : ℕ} [hp : Fact p.Pri
     rintro g ⟨t, -, rfl⟩; exact t.2
   have hS'p : IsPGroup p S' := S.isPGroup.map _
   have hS'c : IsCyclic S' := hcyc S' hS'Y hS'p
-  obtain ⟨w, hwS', hS'w⟩ := exists_eq_zpowers hS'c
+  obtain ⟨w, hwS', hS'w⟩ := exists_eq_zpowers_of_isCyclic hS'c
   obtain ⟨a, ha⟩ := (IsPGroup.iff_orderOf.mp hS'p) ⟨w, hwS'⟩
   have ha' : orderOf w = p ^ a := (Subgroup.orderOf_coe (⟨w, hwS'⟩ : S')).trans ha
   have hSc : IsCyclic (S : Subgroup Y) := by

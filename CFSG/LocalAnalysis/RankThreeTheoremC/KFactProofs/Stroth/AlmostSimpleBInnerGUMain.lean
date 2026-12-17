@@ -2,6 +2,9 @@ module
 
 public import CFSG.LocalAnalysis.RankThreeTheoremC.KFactProofs.Stroth.AlmostSimpleBInnerGUThree
 public import CFSG.LocalAnalysis.RankThreeTheoremC.KFactProofs.Stroth.AlmostSimpleBInnerGLMain
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
+import CFSG.Shared.Mathlib.SetTheory.Cardinal.Finite
 
 public section
 
@@ -42,7 +45,7 @@ theorem oddPCoreInClosure_sesqUnitaryGroup {p : ℕ} (hp : p.Prime) (hp2 : p ≠
         · rw [h1]
           exact odd_one
         · exfalso
-          have hcen := le_center_of_normal_of_natCard_eq_two K h2
+          have hcen := Semidihedral.GL2IndexThree.normal_card_two_le_center K h2
           have hbot : K = ⊥ := by
             rw [Subgroup.eq_bot_iff_forall]
             intro x hx
@@ -101,7 +104,7 @@ theorem oddPCoreInClosure_sesqUnitaryGroup {p : ℕ} (hp : p.Prime) (hp2 : p ≠
         have hQs : CFSG.IsQuasisimple ↥Q := isQuasisimple_special_subgroupOf hHf hHfl hm hq
         refine oddPCoreInClosure_of_quasisimple_normal hp Q hQs ?_ ?_
         ·
-          refine odd_natCard_of_forall_sq fun x hx2 => ?_
+          refine odd_card_of_forall_sq_eq_one fun x hx2 => ?_
           have hxc : ∀ δ ∈ Q, δ * (x : ↥(sesqUnitaryGroup Hf)) = x * δ :=
             Subgroup.mem_centralizer_iff.1 x.2
           have hy2 : ((x : ↥(sesqUnitaryGroup Hf))) ^ 2 = 1 := by
@@ -122,7 +125,7 @@ theorem oddPCoreInClosure_sesqUnitaryGroup {p : ℕ} (hp : p.Prime) (hp2 : p ≠
             Nat.card_congr (Subgroup.subgroupOfEquivOfLe (sesqSpecialUnitaryGroup_le Hf)).toEquiv]
           exact h1
   ·
-    refine OddPCoreInClosure.of_odd_core fun K _ _ => odd_natCard_of_forall_sq fun x hx2 => ?_
+    refine OddPCoreInClosure.of_odd_core fun K _ _ => odd_card_of_forall_sq_eq_one fun x hx2 => ?_
     have hy2 : ((x : ↥(sesqUnitaryGroup Hf))) ^ 2 = 1 := by
       simpa using congrArg Subtype.val hx2
     have hy2' : (((x : ↥(sesqUnitaryGroup Hf)) : LinearMap.GeneralLinearGroup E W)) ^ 2 = 1 := by

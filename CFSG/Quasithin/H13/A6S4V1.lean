@@ -148,3 +148,14 @@ theorem normalizer_V1 : Subgroup.normalizer (fsuV1 T V : Set G) =
 end Setting4
 
 end CFSG.Quasithin.H13.A6
+
+end
+
+namespace CFSG.Quasithin.H13.A6
+open Equiv
+open CFSG.Quasithin
+open scoped Pointwise
+
+public theorem act4f_swap45_e0123 : act4f (swap 4 5) e0123 = e0123 := by decide
+
+end CFSG.Quasithin.H13.A6

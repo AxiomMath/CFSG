@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentInitial.UnitarySixFieldTwoCover
+import CFSG.Mathlib.Order.Hom.PowersetCard
+import CFSG.Shared.Mathlib.FieldTheory.Finite.Basic_2
 
 public section
 
@@ -26,7 +28,7 @@ theorem sixScalars_eq (h : UnitaryFieldData 2 1 F) : sixScalars h = hypScalars h
   ext g
   constructor
   · rintro ⟨c, hc⟩
-    have h3 : (c : F) ^ 3 = 1 := four_pow_three (card_eq_four h) c.ne_zero
+    have h3 : (c : F) ^ 3 = 1 := LinearFieldFour.pow_three_eq_one (UnitarySixFieldTwoAut.natCard_eq_four h) c.ne_zero
     refine ⟨c, ?_, ?_, hc⟩
     · rw [UnitaryFieldData.norm, UnitaryFourCover.bar_apply_two, ← pow_succ']
       exact h3

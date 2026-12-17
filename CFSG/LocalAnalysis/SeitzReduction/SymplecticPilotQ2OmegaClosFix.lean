@@ -2,6 +2,10 @@ module
 
 public import CFSG.LocalAnalysis.SeitzReduction.SymplecticPilotHR14SpARadicalComm
 public import CFSG.LocalAnalysis.SeitzReduction.SymplecticPilotQ2Torus
+import CFSG.Mathlib.Algebra.CharP.Invertible
+import CFSG.Mathlib.Order.Hom.PowersetCard
+import CFSG.Mathlib.Combinatorics.SimpleGraph.AdjMatrix
+public import CFSG.Shared.Mathlib.Combinatorics.SimpleGraph.AdjMatrix
 
 public section
 
@@ -67,22 +71,6 @@ end Form
 section Unit
 
 variable [CharP K 2]
-
-theorem lagMat_add_self (A : Matrix (Fin N) (Fin N) K) : A + A = 0 := by
-  ext a b
-  rw [Matrix.add_apply, Matrix.zero_apply]
-  exact CharTwo.add_self_eq_zero _
-
-theorem lagVec_add_self (v : Fin N → K) : v + v = 0 := by
-  ext a
-  rw [Pi.add_apply, Pi.zero_apply]
-  exact CharTwo.add_self_eq_zero _
-
-theorem lagSqZero_mul_self {x y : Fin N → K} (h : y ⬝ᵥ x = 0) :
-    (1 + vecMulVec x y) * (1 + vecMulVec x y) = 1 := by
-  rw [Matrix.add_mul, Matrix.mul_add, Matrix.mul_add, Matrix.one_mul, Matrix.mul_one,
-    Matrix.one_mul, vecMulVec_mul_vecMulVec, h, zero_smul, vecMulVec_zero, add_zero, add_assoc,
-    lagMat_add_self, add_zero]
 
 @[expose] def lagSqZeroUnit (x y : Fin N → K) (h : y ⬝ᵥ x = 0) : GL (Fin N) K where
   val := 1 + vecMulVec x y
@@ -286,10 +274,10 @@ theorem lagModule_eq (hK : Nat.card K = 2) (i0 : Fin N)
   have hE0 : vecMulVec (Pi.single i0 (1 : K)) (Pi.single i0 1) i0 i0 = 1 := by
     rw [vecMulVec_apply, Pi.single_eq_same, mul_one]
   have hY00 : Y i0 i0 = 1 := by
-    rcases eq_zero_or_eq_one_of_natCard_two hK (Y i0 i0) with h0 | h1
+    rcases eq_zero_or_eq_one_of_card hK (Y i0 i0) with h0 | h1
     · exfalso
       rw [h0, zero_smul, zero_add] at hY'
-      rcases eq_zero_or_eq_one_of_natCard_two hK (Y i0 (spAPar i0)) with h0' | h1'
+      rcases eq_zero_or_eq_one_of_card hK (Y i0 (spAPar i0)) with h0' | h1'
       · rw [h0', zero_smul] at hY'
         have := congrFun (congrFun (hzero _ (hP _) hY') i0) i0
         rw [hE0, Matrix.zero_apply] at this

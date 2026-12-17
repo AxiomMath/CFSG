@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.EvenSporadicStandard.M22Std.P21L52c
 public import CFSG.LocalAnalysis.EvenSporadicStandard.M22Std.P21Out
 public import CFSG.LocalAnalysis.EvenSporadicStandard.M24Std.CResH2L52
 public import CFSG.LocalAnalysis.EvenSporadicStandard.M22Std.P21NoInv31
+import CFSG.Adapters.StatedClassicalSmallOrders
 
 public section
 
@@ -20,10 +21,10 @@ theorem false_of_layer_psl52
     (h : LieModel (egaLayer (G ⧸ fusionOddCore G)) .PSL 5 2 1) : False := by
   have hc : CFSG.Assembly.LowTwoRank.StatedClassicalModel (egaLayer (G ⧸ fusionOddCore G))
       .PSL 5 2 1 :=
-    CFSG.LieType.Steinberg.statedClassicalModel_of_lieModel (by decide) h
+    ComponentClassification.HarrisLit.T1.F3FG.lieModel_classical (by decide) h
   have hE := eData_L52 h
   have hbig : 1440 < Nat.card (egaLayer (G ⧸ fusionOddCore G)) := by
-    rw [card_of_statedClassicalModel_psl_five_two hc]
+    rw [StatedAPI.card_of_statedClassicalModel_psl_five_two hc]
     norm_num
   obtain ⟨-, K, _, _, hK, ⟨e⟩⟩ := id hc
   have hK2 : Nat.card K = 2 := by simpa using hK

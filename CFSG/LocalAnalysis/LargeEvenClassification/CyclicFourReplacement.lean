@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.LargeEvenClassification.MacWilliamsLiftSquare
 public import CFSG.LocalAnalysis.LargeEvenClassification.RankTwoBinaryEndResidue
 public import CFSG.LocalAnalysis.LargeEvenClassification.TopScalarLiftSquare
+import CFSG.Mathlib.GroupTheory.GroupAction.ConjAct
 
 public section
 
@@ -324,7 +325,7 @@ theorem cyclic_four_scalar_conjugate_long_even {S : Type*} [Group S]
     intro a
     change δ (action s a) = action s (δ a)
     rw [hscalar, hscalar, map_pow]
-  have hkernel : action.ker = A := (conjNormal_ker_eq_centralizer A).trans hselfCentralizing
+  have hkernel : action.ker = A := (ker_conjNormal A).trans hselfCentralizing
   have hmem : s * t * s⁻¹ * t⁻¹ ∈ A := by
     apply hkernel.le
     change action (s * t * s⁻¹ * t⁻¹) = 1

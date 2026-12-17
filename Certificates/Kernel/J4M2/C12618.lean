@@ -68,7 +68,7 @@ theorem ncomm {m : Nat} (hm : m < 4096) (h0 : m ≠ 0) :
     cases hm' : Nat.beq m 0
     · rfl
     · exact absurd (Nat.eq_of_beq_eq_true hm') h0
-  rw [hb, orB_false, strictB_eq, andB_eq, Bool.and_eq_true] at hc
+  rw [hb, orB_false, CFSG.KC.J4NPV.vj_strictB_eq, andB_eq, Bool.and_eq_true] at hc
   rw [eqRows_of (mul_enc hK (eta12_encP m) cMat_encK) (mul_enc hK cMat_encK (eta12_encP m))]
   exact triK_spec hc.1 0 (by omega)
 
@@ -94,9 +94,6 @@ theorem invChk_ok : invChk () = true := by
           exact absurd h1 (by decide)
       rw [qNF0_rows, h1, h2]
       simp
-
-open CFSG.AGLEmbeddingD2.Wilson.NormalizerAction in
-theorem c12618 : invChk () = true := invChk_ok
 
 end CertificateChecks.KernelJ4M2
 

@@ -3,6 +3,8 @@ module
 public import CFSG.GH74.QTGen4.DCopy.Quasithin.H13.L32A706c
 public import CFSG.GH74.QTGen4.DCopy.Quasithin.H13.L32A706g
 public import CFSG.GH74.QTGen4.DCopy.Quasithin.H13.L32ASk9
+import CFSG.Shared.GH74.QTGen4.DCopy.Quasithin.H13.StatementsL2
+import CFSG.Shared.LocalAnalysis.QuasithinUnique.QTKECore
 
 public section
 
@@ -60,7 +62,7 @@ theorem shape_of_hypF98_F4 (h1222 : Stmt12_2_2_F4) (h1332 : Stmt13_3_2_F4) (h133
     simpa using this.2
   have hEp : IsPGroup p E := fun e => ⟨1, Subtype.ext (by simpa using hEexp e e.2)⟩
   have hEne : E ≠ ⊥ := by
-    obtain ⟨y₀, hy₀Y, hy₀O⟩ := IsConcreteLE.exists_of_lt hYlt
+    obtain ⟨y₀, hy₀Y, hy₀O⟩ := exists_mem_notMem_of_lt hYlt
     intro hbot
     have h1 : ρ ⟨y₀, hYH hy₀Y⟩ ∈ E := hρE _ hy₀Y
     rw [hbot, Subgroup.mem_bot] at h1
@@ -169,7 +171,7 @@ theorem shape_of_hypF98_F4 (h1222 : Stmt12_2_2_F4) (h1332 : Stmt13_3_2_F4) (h133
   have hlb3 : lb ^ 3 = 1 := hl3 _ hl₀3
   have hfix : fixV (Subgroup.zpowers lb) = ⊥ := by
     refine eq_bot_iff.mpr fun w hw => ?_
-    rw [mem_fixV_zpowers_iff] at hw
+    rw [mem_fixV_zpowers_iff_apply] at hw
     exact M76.rho_fix_eq_one_F4 S h1222 h1332 h1334 h91 hHL hl₀ hl₀O w hw
   have hdl : d * lb = lb * d := by
     have := hcomm ⟨l₀, hl₀H⟩ hl₀ hl₀3 d hdE

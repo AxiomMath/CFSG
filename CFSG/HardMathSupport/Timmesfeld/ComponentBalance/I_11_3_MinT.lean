@@ -1,6 +1,7 @@
 module
 
 public import CFSG.HardMathSupport.Timmesfeld.ComponentBalance.I_11_3_RedDefs
+public import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
 
 public section
 
@@ -121,19 +122,6 @@ section QLevel
 
 variable {Q : Type*} [Group Q]
 
-theorem mt113_le_normalizer {B H : Subgroup Q} (h : ∀ b ∈ B, ∀ x ∈ H, b * x * b⁻¹ ∈ H) :
-    B ≤ Subgroup.normalizer (H : Set Q) := by
-  intro g hg
-  rw [Subgroup.mem_normalizer_iff]
-  intro x
-  refine ⟨h g hg x, fun hx => ?_⟩
-  have := h g⁻¹ (B.inv_mem hg) _ hx
-  simpa [mul_assoc] using this
-
-theorem mt113_conj_mem {B H : Subgroup Q} (h : B ≤ Subgroup.normalizer (H : Set Q)) {b : Q}
-    (hb : b ∈ B) {x : Q} (hx : x ∈ H) : b * x * b⁻¹ ∈ H :=
-  (Subgroup.mem_normalizer_iff.mp (h hb) x).mp hx
-
 theorem mt113_klein (a b : Q) (ha : a * a = 1) (hb : b * b = 1) (hab : a * b = b * a) :
     ∃ W : Subgroup Q, (W : Set Q) = {1, a, b, a * b} := by
   have hba : b * a = a * b := hab.symm
@@ -204,7 +192,7 @@ theorem mt113_abelian [Finite Q] (hT2 : IsPGroup 2 T) (hne : T ≠ ⊥)
   let Z : Subgroup Q := T ⊓ Subgroup.centralizer (T : Set Q)
   have hZT : Z ≤ T := inf_le_left
   have hZB : B ≤ Subgroup.normalizer (Z : Set Q) := by
-    apply mt113_le_normalizer
+    apply le_normalizer_of_forall_conj
     intro b hb x hx
     have hxT : x ∈ T := hZT hx
     have hxc : ∀ h ∈ T, h * x = x * h := Subgroup.mem_centralizer_iff.mp (Subgroup.mem_inf.mp hx).2
@@ -244,7 +232,7 @@ theorem mt113_exp [Finite Q] (hT2 : IsPGroup 2 T) (hne : T ≠ ⊥)
           _ = 1 := by rw [hx.2, inv_one]⟩ }
   have hVT : V ≤ T := fun x hx => hx.1
   have hVB : B ≤ Subgroup.normalizer (V : Set Q) := by
-    apply mt113_le_normalizer
+    apply le_normalizer_of_forall_conj
     intro b hb x hx
     refine ⟨mt113_conj_mem hBT hb hx.1, ?_⟩
     calc b * x * b⁻¹ * (b * x * b⁻¹) = b * (x * x) * b⁻¹ := by group
@@ -270,9 +258,6 @@ theorem mt113_exp [Finite Q] (hT2 : IsPGroup 2 T) (hne : T ≠ ⊥)
     have : x ∈ V := by rw [h]; exact hx
     exact this.2
 
-theorem mt113_comm_B (hB : IsElemAbelian 3 B) : ∀ a ∈ B, ∀ b ∈ B, a * b = b * a :=
-  fun a ha b hb => congrArg Subtype.val (hB.1.is_comm.comm ⟨a, ha⟩ ⟨b, hb⟩)
-
 theorem mt113_fix (hB : IsElemAbelian 3 B)
     (hmin : ∀ T' : Subgroup Q, T' ≤ T → B ≤ Subgroup.normalizer (T' : Set Q) → T' = ⊥ ∨ T' = T)
     (hBT : B ≤ Subgroup.normalizer (T : Set Q)) {c : Q} (hc : c ∈ B) {x : Q} (hx : x ∈ T)
@@ -282,7 +267,7 @@ theorem mt113_fix (hB : IsElemAbelian 3 B)
   have hmem : ∀ g, g ∈ C ↔ g ∈ T ∧ c * g = g * c := fun g => by
     simp [C, Subgroup.mem_inf, Subgroup.mem_centralizer_iff]
   have hCB : B ≤ Subgroup.normalizer (C : Set Q) := by
-    apply mt113_le_normalizer
+    apply le_normalizer_of_forall_conj
     intro b hb g hg
     obtain ⟨hgT, hgc⟩ := (hmem g).mp hg
     refine (hmem _).mpr ⟨mt113_conj_mem hBT hb hgT, ?_⟩
@@ -314,7 +299,7 @@ theorem mt113_card [Finite Q] (hB : IsElemAbelian 3 B) (hne : T ≠ ⊥)
   ·
     have hz : Subgroup.zpowers t = T := by
       have hle : Subgroup.zpowers t ≤ T := (Subgroup.zpowers_le).mpr htT
-      rcases hmin _ hle (mt113_le_normalizer fun b hb x hx => by
+      rcases hmin _ hle (le_normalizer_of_forall_conj fun b hb x hx => by
         rw [hall b hb x (hle hx)]; exact hx) with h | h
       · exact absurd (h ▸ Subgroup.mem_zpowers t) (by simpa using ht1')
       · exact h
@@ -403,7 +388,7 @@ theorem mt113_card [Finite Q] (hB : IsElemAbelian 3 B) (hne : T ≠ ⊥)
         · exact ht'T
         · exact T.mul_mem htT ht'T
       have hWB : B ≤ Subgroup.normalizer (W : Set Q) := by
-        apply mt113_le_normalizer
+        apply le_normalizer_of_forall_conj
         intro b' hb' x hx
         obtain ⟨k, hk, hy⟩ := hact b' hb'
         rw [hy x (hWT x hx)]

@@ -133,7 +133,7 @@ theorem s16n9b_case3_fix (D : Data G) {V₀ V L : Subgroup G} (hV : IsElemAbelia
   have hPc : 3 ^ 4 ≤ Nat.card (P₀.map Mb.subtype) := by
     rw [Subgroup.card_map_of_injective Mb.subtype_injective]
     exact hP₀c
-  have hT : ∀ v : Vtil V₀ V hV, v ^ 2 = 1 := s15_Infra_vtil_sq_eq_one V₀ V hV
+  have hT : ∀ v : Vtil V₀ V hV, v ^ 2 = 1 := s15_LP_vtil_sq_eq_one V₀ V hV
   have hVc : Nat.card (Vtil V₀ V hV) = 2 ^ 6 := by
     rw [← Subgroup.card_top (G := Vtil V₀ V hV), card_eq_two_pow hT ⊤, h3.2.1]
   have hcard : Nat.card (Vtil V₀ V hV) - 1 < Nat.card (P₀.map Mb.subtype) := by

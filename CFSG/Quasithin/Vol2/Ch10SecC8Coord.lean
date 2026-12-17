@@ -68,11 +68,11 @@ theorem exists_L3Data_U3 (hyp : Hyp10 G T L I) [IsMulCommutative ↥(fsuUL T L I
         autOn (T ⊓ L) (fsuUL T L I) ↔ γ ∈ SecB.L32.U3 := by
   have hP : QuasithinUnique.IsSylowTwoOf (autOn (T ⊓ L) (fsuUL T L I))
       (autOn L (fsuUL T L I)) :=
-    QuasithinUnique.Setup.isSylowTwoOf_autOn (SecA.isSylowTwoOf_inf hyp.fsu.maximal.1)
+    AutOn.isSylowTwoOf_autOn (SecA.isSylowTwoOf_inf hyp.fsu.maximal.1)
       (le_normalizer_fsuUL T L I)
   let e : ↥(autOn L (fsuUL T L I)) ≃* L3.Γ :=
     (MulEquiv.ofBijective D0.π ⟨D0.π_injective, D0.π_surj⟩).symm
-  have hS := SecB.isSylowTwoOf_map_of_surjective hP e.toMonoidHom e.surjective
+  have hS := L619.isSylowTwoOf_map_surj hP e.toMonoidHom e.surjective
   obtain ⟨g, -, hg⟩ := A4.exists_conj_of_isSylowTwoOf SecB.isSylowTwoOf_U3 hS
   obtain ⟨D, hD⟩ := exists_L3Data_twist D0 g
   refine ⟨D, fun γ => ?_⟩

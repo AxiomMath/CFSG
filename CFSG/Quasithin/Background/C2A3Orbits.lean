@@ -21,19 +21,6 @@ section Abstract
 
 variable {Q : Type} [Group Q]
 
-theorem map_conj_map {Q' : Type} [Group Q'] (π : Q →* Q') (K : Subgroup Q) (g : Q) :
-    (K.map π).map (MulAut.conj (π g)).toMonoidHom =
-      (K.map (MulAut.conj g).toMonoidHom).map π := by
-  rw [Subgroup.map_map, Subgroup.map_map]
-  congr 1
-  ext x
-  simp [MulAut.conj_apply]
-
-theorem conj_mem_cComp_top {K : Subgroup Q} (hK : K ∈ cComp (⊤ : Subgroup Q)) (g : Q) :
-    K.map (MulAut.conj g).toMonoidHom ∈ cComp (⊤ : Subgroup Q) := by
-  have := C2Nine.conjByElt_mem_cComp (X := ⊤) (t := g) hK (Subgroup.le_normalizer (Subgroup.mem_top g))
-  exact this
-
 theorem eq_or_eq_of_le_sup (h37 : A37Statement Q) {A B K : Subgroup Q}
     (hA : A ∈ cComp (⊤ : Subgroup Q)) (hB : B ∈ cComp (⊤ : Subgroup Q))
     (hK : K ∈ cComp (⊤ : Subgroup Q)) (hKW : K ≤ A ⊔ B) : K = A ∨ K = B := by
@@ -80,7 +67,7 @@ theorem a3Orbits_abstract (hA37 : ∀ (Y : Type) [Group Y], SQTKHyp Y → A37Sta
   have hTb : IsSylowTwoOf (T.map π) ⊤ :=
     A312.isSylowTwoOf_top_map π (QuotientGroup.mk'_surjective _) hT
   have hone : ∀ K : Subgroup Q, K.map (MulAut.conj (1 : Q)).toMonoidHom = K := fun K =>
-    A38.map_conj_eq_iff.mpr (Subgroup.one_mem _)
+    LocalAnalysis.WeakClosure81.NGM.map_conj_eq_self_iff.mpr (Subgroup.one_mem _)
   have hnormiff : ∀ g : Q, g ∈ Subgroup.normalizer (L : Set Q) ↔
       π g ∈ Subgroup.normalizer ((L.map π : Subgroup (Q ⧸ CFSG.pCore 2 Q)) :
         Set (Q ⧸ CFSG.pCore 2 Q)) := by
@@ -98,7 +85,7 @@ theorem a3Orbits_abstract (hA37 : ∀ (Y : Type) [Group Y], SQTKHyp Y → A37Sta
       apply Subgroup.mem_normalizer_iff_map_conj_eq.mpr
       show L.map (MulAut.conj g).toMonoidHom = L
       rw [key] at h'
-      exact hinj (conj_mem_cComp_top hL g) hL h'
+      exact hinj (C22Pf.map_conj_mem_cComp hL g) hL h'
   obtain ⟨hfirst, hsecond⟩ := h38 (L.map π) hLb
   rcases hsecond (T.map π) hTb with ⟨hnorm, hset, -⟩ | ⟨tb, htb, htn, hset, -, hcomm, hint, -, -⟩
   ·
@@ -117,7 +104,7 @@ theorem a3Orbits_abstract (hA37 : ∀ (Y : Type) [Group Y], SQTKHyp Y → A37Sta
     exact ⟨(hS ⊤).trans (hS T).symm, Or.inl fun t _ => hnQ t⟩
   · obtain ⟨t, htT, rfl⟩ := Subgroup.mem_map.mp htb
     have htnQ : t ∉ Subgroup.normalizer (L : Set Q) := fun h => htn ((hnormiff t).mp h)
-    have hLt : conjByElt t L ∈ cComp (⊤ : Subgroup Q) := conj_mem_cComp_top hL t
+    have hLt : conjByElt t L ∈ cComp (⊤ : Subgroup Q) := C22Pf.map_conj_mem_cComp hL t
     have hmapt : (conjByElt t L).map π = (L.map π).map (MulAut.conj (π t)).toMonoidHom :=
       (map_conj_map π L t).symm
     have hconjT : conjSubgroupsBy T L = {L, conjByElt t L} := by
@@ -130,12 +117,12 @@ theorem a3Orbits_abstract (hA37 : ∀ (Y : Type) [Group Y], SQTKHyp Y → A37Sta
         rcases hmem with h | h
         · left
           rw [map_conj_map] at h
-          exact hinj (conj_mem_cComp_top hL s) hL h
+          exact hinj (C22Pf.map_conj_mem_cComp hL s) hL h
         · right
           have h' : (L.map π).map (MulAut.conj (π s)).toMonoidHom =
               (L.map π).map (MulAut.conj (π t)).toMonoidHom := h
           rw [map_conj_map] at h'
-          exact hinj (conj_mem_cComp_top hL s) hLt (h'.trans hmapt.symm)
+          exact hinj (C22Pf.map_conj_mem_cComp hL s) hLt (h'.trans hmapt.symm)
       · rintro (h | h)
         · exact ⟨1, T.one_mem, h.trans (hone L).symm⟩
         · exact ⟨t, htT, h⟩
@@ -143,16 +130,16 @@ theorem a3Orbits_abstract (hA37 : ∀ (Y : Type) [Group Y], SQTKHyp Y → A37Sta
       rw [Subgroup.normalizer_eq_top_iff.mpr hn]; exact Subgroup.mem_top _)
     obtain ⟨-, t₀, -, -, -, hcl⟩ := hfirst.resolve_left hLbnn
     have hL0b : (L.map π).map (MulAut.conj t₀).toMonoidHom ∈
-        cComp (⊤ : Subgroup (Q ⧸ CFSG.pCore 2 Q)) := conj_mem_cComp_top hLb t₀
+        cComp (⊤ : Subgroup (Q ⧸ CFSG.pCore 2 Q)) := C22Pf.map_conj_mem_cComp hLb t₀
     have hsub : ∀ g : Q ⧸ CFSG.pCore 2 Q,
         (L.map π).map (MulAut.conj g).toMonoidHom ≤ conjClosure (L.map π) ⊤ := by
       intro g x hx
       obtain ⟨y, hy, rfl⟩ := Subgroup.mem_map.mp hx
       simpa [MulAut.conj_apply] using mem_conjClosure (Subgroup.mem_top g) hy
     have hLtb : (L.map π).map (MulAut.conj (π t)).toMonoidHom ∈
-        cComp (⊤ : Subgroup (Q ⧸ CFSG.pCore 2 Q)) := conj_mem_cComp_top hLb (π t)
+        cComp (⊤ : Subgroup (Q ⧸ CFSG.pCore 2 Q)) := C22Pf.map_conj_mem_cComp hLb (π t)
     have hne : (L.map π).map (MulAut.conj (π t)).toMonoidHom ≠ L.map π := fun h =>
-      htn (A38.map_conj_eq_iff.mp h)
+      htn (LocalAnalysis.WeakClosure81.NGM.map_conj_eq_self_iff.mp h)
     have hLt0 : (L.map π).map (MulAut.conj (π t)).toMonoidHom =
         (L.map π).map (MulAut.conj t₀).toMonoidHom := by
       have hle := hsub (π t)
@@ -161,9 +148,9 @@ theorem a3Orbits_abstract (hA37 : ∀ (Y : Type) [Group Y], SQTKHyp Y → A37Sta
     have hallconj : ∀ g : Q, L.map (MulAut.conj g).toMonoidHom = L ∨
         L.map (MulAut.conj g).toMonoidHom = conjByElt t L := by
       intro g
-      have hgc := conj_mem_cComp_top hL g
+      have hgc := C22Pf.map_conj_mem_cComp hL g
       have hgb : (L.map π).map (MulAut.conj (π g)).toMonoidHom ∈
-          cComp (⊤ : Subgroup (Q ⧸ CFSG.pCore 2 Q)) := conj_mem_cComp_top hLb (π g)
+          cComp (⊤ : Subgroup (Q ⧸ CFSG.pCore 2 Q)) := C22Pf.map_conj_mem_cComp hLb (π g)
       have hle := hsub (π g)
       rw [hcl] at hle
       rcases eq_or_eq_of_le_sup h37 hLb hL0b hgb hle with h | h
@@ -207,9 +194,6 @@ section Ambient
 
 variable {G : Type} [Group G]
 
-theorem pCoreOf_eq_map_pCore (K : Subgroup G) :
-    pCoreOf 2 K = (CFSG.pCore 2 ↥K).map K.subtype := CFSG.openPCoreOf_eq_map_pCore 2 K
-
 theorem conjByElt_map_subtype (X : Subgroup G) (K : Subgroup ↥X) (g : ↥X) :
     conjByElt (g : G) (K.map X.subtype) = (conjByElt g K).map X.subtype :=
   map_conj_map X.subtype K g
@@ -228,7 +212,7 @@ theorem conjSubgroupsBy_map_subtype (X : Subgroup G) (S' L' : Subgroup ↥X) :
 theorem mem_normalizer_map_subtype (X : Subgroup G) (K : Subgroup ↥X) (g : ↥X) :
     (g : G) ∈ Subgroup.normalizer ((K.map X.subtype : Subgroup G) : Set G) ↔
       g ∈ Subgroup.normalizer (K : Set ↥X) := by
-  rw [← A38.map_conj_eq_iff, ← A38.map_conj_eq_iff]
+  rw [← LocalAnalysis.WeakClosure81.NGM.map_conj_eq_self_iff, ← LocalAnalysis.WeakClosure81.NGM.map_conj_eq_self_iff]
   have h : (K.map X.subtype).map (MulAut.conj (g : G)).toMonoidHom =
       (K.map (MulAut.conj g).toMonoidHom).map X.subtype := map_conj_map X.subtype K g
   rw [h]
@@ -241,14 +225,6 @@ theorem conjByElt_conjByElt (s t : G) (K : Subgroup G) :
   congr 1
   ext x
   simp [MulAut.conj_apply, mul_assoc]
-
-theorem mem_normalizer_of_conj_le {K : Subgroup G} {s : G}
-    (h1 : K.map (MulAut.conj s).toMonoidHom ≤ K) (h2 : K.map (MulAut.conj s⁻¹).toMonoidHom ≤ K) :
-    s ∈ Subgroup.normalizer (K : Set G) := by
-  rw [← A38.map_conj_eq_iff]
-  refine le_antisymm h1 fun x hx => ?_
-  have hx' : s⁻¹ * x * s ∈ K := h2 ⟨x, hx, by simp⟩
-  exact ⟨s⁻¹ * x * s, hx', by simp [MulAut.conj_apply, mul_assoc]⟩
 
 theorem pair_le_normalizer {T L : Subgroup G} {t : G} (ht : t ∈ T)
     (h : conjSubgroupsBy T L = {L, conjByElt t L}) :
@@ -271,7 +247,7 @@ theorem pair_le_normalizer {T L : Subgroup G} {t : G} (ht : t ∈ T)
       · rw [h1]; exact le_sup_left
       · rw [(Set.mem_singleton_iff.mp h1)]; exact le_sup_right
   intro s hs
-  exact mem_normalizer_of_conj_le (hle s hs) (hle s⁻¹ (T.inv_mem hs))
+  exact LocalAnalysis.GLTheoremB.MovingAround.Lemma135b.mem_normalizer_of_map_le (hle s hs) (hle s⁻¹ (T.inv_mem hs))
 
 end Ambient
 

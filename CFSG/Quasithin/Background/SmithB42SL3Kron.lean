@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.X7aComm
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.X7aInvol
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.X7aTensor
 public import CFSG.Sporadic.Schreier.J4SSylowBase
+import CFSG.Mathlib.Data.Matrix.Mul
 
 public section
 
@@ -72,14 +73,6 @@ theorem commute_of_rep {U : Type} [AddCommGroup U] [Module (ZMod 2) U]
   exact mul_inv_eq_one.mp hz'
 
 omit [CharP F 2] in
-theorem vecMulVec_mulVec_eq (u v w : Fin 3 → F) : vecMulVec u v *ᵥ w = (v ⬝ᵥ w) • u := by
-  ext i
-  simp only [Matrix.mulVec, dotProduct, Matrix.vecMulVec_apply, Pi.smul_apply, smul_eq_mul,
-    Finset.sum_mul]
-  refine Finset.sum_congr rfl fun j _ => ?_
-  ring
-
-omit [CharP F 2] in
 theorem sub_one_mul_sub_one_eq_zero {t t' : SL(3, F)}
     (ht : CFSG.QuasithinUnique.Setup.X7a.IsTransvection t)
     (ht' : CFSG.QuasithinUnique.Setup.X7a.IsTransvection t') (hcomm : t * t' = t' * t) :
@@ -98,7 +91,7 @@ theorem sub_one_mul_sub_one_eq_zero {t t' : SL(3, F)}
     exact this
   rw [vecMulVec_mul_vecMulVec, vecMulVec_mul_vecMulVec] at hc
   have h1 := congrArg (fun M => M *ᵥ v) hc
-  simp only [vecMulVec_mulVec_eq, smul_dotProduct, hwv, smul_eq_mul, mul_zero, zero_smul] at h1
+  simp only [vecMulVec_mulVec', smul_dotProduct, hwv, smul_eq_mul, mul_zero, zero_smul] at h1
   rcases smul_eq_zero.mp h1 with h2 | h2
   · rcases mul_eq_zero.mp h2 with h3 | h3
     · rw [h3, zero_smul, vecMulVec_zero]

@@ -2,76 +2,15 @@ module
 
 public import CFSG.HardMathSupport.Solomon.UniquenessMaximal.Sec6EInputs
 import CFSG.LocalAnalysis.ComponentInitial.SteinbergBUProjectivePlaneCentralizer
+import CFSG.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
+import CFSG.Mathlib.LinearAlgebra.Matrix.Kronecker
+import CFSG.Shared.Open.GLADefs
 
 public section
 
 namespace CFSG.HardMathSupport.Solomon.UniquenessMaximal
 
 open CFSG.Open Matrix
-
-theorem k32b_trace_eq_zero_of_cube {k : Type} [Field k] {U : Matrix (Fin 3) (Fin 3) k}
-    (hU3 : U ^ 3 = 1) (hdet : U.det = 1)
-    (hns : ∀ a : k, U ≠ a • (1 : Matrix (Fin 3) (Fin 3) k)) : U.trace = 0 := by
-  have hcp := Matrix.aeval_self_charpoly U
-  have hmon := Matrix.charpoly_monic U
-  have hdeg : U.charpoly.natDegree = 3 := by
-    simp [Matrix.charpoly_natDegree_eq_dim U]
-  have hc3 : U.charpoly.coeff 3 = 1 := by
-    have := hmon.coeff_natDegree
-    rwa [hdeg] at this
-  have hc2 : U.charpoly.coeff 2 = - U.trace := by
-    have := Matrix.trace_eq_neg_charpoly_coeff U
-    simp at this
-    rw [this]; ring
-  have hc0 : U.charpoly.coeff 0 = -1 := by
-    have := Matrix.det_eq_sign_charpoly_coeff U
-    rw [hdet] at this
-    simp at this
-    linear_combination this
-  rw [Polynomial.aeval_eq_sum_range, hdeg] at hcp
-  simp only [Finset.sum_range_succ, Finset.sum_range_zero, zero_add, hc3, hc2, hc0, pow_zero,
-    pow_one, hU3] at hcp
-  have h1 : U.charpoly.coeff 1 • U = U.trace • U ^ 2 := by
-    rw [← sub_eq_zero, ← hcp]
-    module
-  have h2 : U.charpoly.coeff 1 • U ^ 2 = U.trace • (1 : Matrix (Fin 3) (Fin 3) k) := by
-    have := congrArg (U * ·) h1
-    simp only [mul_smul_comm, ← pow_succ', hU3] at this
-    simpa [pow_two] using this
-  have h3 : U.charpoly.coeff 1 • (1 : Matrix (Fin 3) (Fin 3) k) = U.trace • U := by
-    have := congrArg (U * ·) h2
-    simp only [mul_smul_comm, ← pow_succ', hU3, mul_one] at this
-    simpa using this
-  by_contra ht
-  apply hns (U.charpoly.coeff 1 / U.trace)
-  calc U = U.trace⁻¹ • (U.trace • U) := by rw [smul_smul, inv_mul_cancel₀ ht, one_smul]
-    _ = U.trace⁻¹ • (U.charpoly.coeff 1 • (1 : Matrix (Fin 3) (Fin 3) k)) := by rw [h3]
-    _ = _ := by rw [smul_smul, div_eq_inv_mul]
-
-theorem k32b_span_eq_top {k : Type} [Field k] (h3 : (3 : k) ≠ 0) {ι : Type} [Fintype ι]
-    (hι : Fintype.card ι = 9) (e : ι → GL (Fin 3) k)
-    (htr : ∀ i j, i ≠ j →
-      Matrix.trace ((e i : Matrix (Fin 3) (Fin 3) k) * (((e j)⁻¹ : GL (Fin 3) k) : Matrix (Fin 3) (Fin 3) k)) = 0) :
-    Submodule.span k (Set.range fun i => (e i : Matrix (Fin 3) (Fin 3) k)) = ⊤ := by
-  have : Nonempty ι := Fintype.card_pos_iff.1 (by omega)
-  refine LinearIndependent.span_eq_top_of_card_eq_finrank ?_ ?_
-  · rw [Fintype.linearIndependent_iff]
-    intro g hg j
-    have h := congrArg (fun M => Matrix.trace (M * (((e j)⁻¹ : GL (Fin 3) k) : Matrix (Fin 3) (Fin 3) k) : Matrix (Fin 3) (Fin 3) k)) hg
-    simp only [Finset.sum_mul, Matrix.trace_sum, smul_mul_assoc, Matrix.trace_smul, zero_mul,
-      Matrix.trace_zero] at h
-    rw [Finset.sum_eq_single j] at h
-    · have h1 : ((e j : Matrix (Fin 3) (Fin 3) k) * (((e j)⁻¹ : GL (Fin 3) k) : Matrix (Fin 3) (Fin 3) k)) = 1 := by
-        rw [← Units.val_mul, mul_inv_cancel, Units.val_one]
-      rw [h1] at h
-      simp at h
-      exact h.resolve_right h3
-    · intro i _ hij
-      rw [htr i j hij, smul_zero]
-    · intro hj
-      exact absurd (Finset.mem_univ j) hj
-  · rw [hι, Module.finrank_matrix]
-    simp
 
 theorem k32b_mem_scalar_range {k : Type} [Field k] {ι : Type}
     (e : ι → GL (Fin 3) k)
@@ -207,7 +146,7 @@ theorem k32b_trace_eq_zero_of_fused
     have h7 : Um ^ 3 * 1 = Um ^ 3 * Um ^ 3 := by rw [mul_one, ← pow_add]; exact h2
     exact (mul_left_cancel h7).symm
   have hdetU : (Um : Matrix (Fin 3) (Fin 3) k).det = 1 := hdet _ u.2
-  refine k32b_trace_eq_zero_of_cube ?_ hdetU ?_
+  refine trace_eq_zero_of_cube ?_ hdetU ?_
   · have := congrArg (fun g : GL (Fin 3) k => (g : Matrix (Fin 3) (Fin 3) k)) hU3
     simpa [Units.val_pow_eq_pow_val] using this
   · intro a ha
@@ -246,7 +185,7 @@ theorem k32b_card_centralizer_le [Finite k] (h3 : (3 : k) ≠ 0)
         intro h
         exact hff (Subtype.ext (mul_inv_eq_one.1 h)))
     simpa [E] using this
-  have hspan := k32b_span_eq_top h3 hι E htr
+  have hspan := span_eq_top_of_trace_orth h3 hι E htr
   have hchi : ∀ c : Subgroup.centralizer (F : Set (StatedProj L)), ∀ f : F, ∃ s : kˣ,
       (lift c.1 : GL (Fin 3) k) * E f * (lift c.1 : GL (Fin 3) k)⁻¹ =
         Matrix.GeneralLinearGroup.scalar (Fin 3) s * E f ∧ s ^ 3 = 1 := by
@@ -419,19 +358,6 @@ theorem k32b_three_ne_zero {k : Type} [Field k] [Finite k] (h : Nat.card k % 3 =
   have : 3 ∣ 3 ^ (n : ℕ) := dvd_pow_self 3 n.ne_zero
   omega
 
-theorem k32b_det_of_mem_closure {k : Type} [Field k] {S : Set (GL (Fin 3) k)}
-    (hS : ∀ A ∈ S, (A : Matrix (Fin 3) (Fin 3) k).det = 1) {A : GL (Fin 3) k}
-    (hA : A ∈ Subgroup.closure S) : (A : Matrix (Fin 3) (Fin 3) k).det = 1 := by
-  have hle : Subgroup.closure S ≤ (Matrix.GeneralLinearGroup.det : GL (Fin 3) k →* kˣ).ker := by
-    rw [Subgroup.closure_le]
-    intro B hB
-    rw [SetLike.mem_coe, MonoidHom.mem_ker]
-    exact Units.ext (by rw [Matrix.GeneralLinearGroup.val_det_apply, Units.val_one]; exact hS B hB)
-  have := hle hA
-  rw [MonoidHom.mem_ker] at this
-  have h2 := congrArg Units.val this
-  rwa [Matrix.GeneralLinearGroup.val_det_apply, Units.val_one] at h2
-
 theorem sylow_of_fused_of_isLThreeEps (K : Type) [Group K] [Finite K]
     (h : IsLThreeEps (K ⧸ GLAPPrimeCore 3 K)) :
     ∀ F : Subgroup K, IsElemAbelian 3 F → Nat.card F = 9 →
@@ -453,7 +379,7 @@ theorem sylow_of_fused_of_isLThreeEps (K : Type) [Group K] [Finite K]
       exact k32b_mem_of_commute_fused L (k32b_three_ne_zero hmod) hdet F hFc hF3 hcard hfuse c hc
   rcases h with ⟨k, _, _, hmod, ⟨θ⟩⟩ | ⟨k, _, _, q, hcard, hq, ⟨θ⟩⟩
   · exact key k hmod (StatedSL 3 k)
-      (fun A hA => k32b_det_of_mem_closure (fun B hB => hB) hA) θ
+      (fun A hA => det_eq_one_of_mem_closure (fun B hB => hB) hA) θ
   · have hSUdet : ∀ A ∈ StatedSU 3 q k, (A : Matrix (Fin 3) (Fin 3) k).det = 1 := by
       intro A hA
       have hle : StatedSU 3 q k ≤ (GeneralLinearGroup.det : GL (Fin 3) k →* kˣ).ker :=

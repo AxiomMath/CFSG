@@ -2,6 +2,8 @@ module
 
 public import Mathlib.FieldTheory.Finite.Basic
 public import CFSG.ThirdParty.QiuzhenCFSG.FeitThompson.ElementaryAbelian
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -118,13 +120,6 @@ theorem IsSingerAction.sylow [Finite G] {p : ℕ} [Fact p.Prime] {Q₀ : Sylow p
   rw [hQ, ← involutionSubgroup_map _ (MulAut.conj g).injective.injOn]
   exact h.map_mulEquiv (MulAut.conj g)
 
-theorem eq_one_of_pow_two_pow_of_odd {H : Subgroup G} (hodd : Odd (Nat.card H)) {c : G}
-    (hc : c ∈ H) {n : ℕ} (hn : c ^ 2 ^ n = 1) : c = 1 := by
-  have h1 : orderOf c ∣ 2 ^ n := orderOf_dvd_of_pow_eq_one hn
-  have hcop : (orderOf c).Coprime (Nat.card H) :=
-    Nat.Coprime.coprime_dvd_left h1 (Nat.Coprime.pow_left n (Nat.coprime_two_left.2 hodd))
-  exact orderOf_eq_one_iff.1 (Nat.Coprime.eq_one_of_dvd hcop (Subgroup.orderOf_dvd_natCard H hc))
-
 theorem mem_of_map_mem_of_central_odd {G' : Type*} [Group G'] {φ : G →* G'}
     (hker : φ.ker ≤ Subgroup.center G) (hodd : Odd (Nat.card φ.ker)) {U : Subgroup G}
     (hU : IsPGroup 2 U) {y : G} {n : ℕ} (hy : y ^ 2 ^ n = 1) (hφy : φ y ∈ U.map φ) :
@@ -140,7 +135,7 @@ theorem mem_of_map_mem_of_central_odd {G' : Type*} [Group G'] {φ : G →* G'}
   have hpow : (u⁻¹ * y) ^ 2 ^ (n + k) = 1 := by
     have h := hcomm.mul_pow (2 ^ (n + k))
     rwa [mul_inv_cancel_left, hyN, huN, one_mul, eq_comm] at h
-  have h1 := eq_one_of_pow_two_pow_of_odd hodd hc hpow
+  have h1 := eq_one_of_mem_odd hodd hc hpow
   rw [inv_mul_eq_one] at h1
   rw [← h1]
   exact hu
@@ -157,7 +152,7 @@ theorem IsSingerAction.of_central_odd_kernel [Finite G] {G' : Type*} [Group G'] 
     obtain ⟨n, hn⟩ := hpow _ ((R : Subgroup G).mul_mem ((R : Subgroup G).inv_mem hx) hy)
     have hk : x⁻¹ * y ∈ φ.ker := by
       rw [MonoidHom.mem_ker, map_mul, map_inv, hxy, inv_mul_cancel]
-    exact inv_mul_eq_one.1 (eq_one_of_pow_two_pow_of_odd hodd hk hn)
+    exact inv_mul_eq_one.1 (eq_one_of_mem_odd hodd hk hn)
   have hUR : involutionSubgroup (R : Subgroup G) ≤ R := involutionSubgroup_le _
   have hUmap := involutionSubgroup_map φ hinj
   have hUp : IsPGroup 2 (involutionSubgroup (R : Subgroup G)) := R.isPGroup.to_le hUR
@@ -247,7 +242,7 @@ theorem IsSingerAction.conclusion {A : Subgroup G} {f : ℕ} (hf : f ≠ 0)
   refine ⟨?_, (Nat.card_congr (Additive.ofMul.trans e.toEquiv)).trans hF, ?_, ?_, ?_, h⟩
   · have h2 : (2 : F) = 0 := by
       have := Fintype.ofFinite F
-      have h := FiniteField.cast_card_eq_zero F
+      have h := Nat.cast_card_eq_zero F
       rw [Fintype.card_eq_nat_card, hF, Nat.cast_pow, Nat.cast_ofNat] at h
       exact (pow_eq_zero_iff hf).1 h
     refine

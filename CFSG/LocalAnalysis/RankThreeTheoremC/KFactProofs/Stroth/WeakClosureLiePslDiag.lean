@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.RankThreeTheoremC.KFactProofs.Stroth.WeakClosureLiePslNonab
 import CFSG.LocalAnalysis.RankThreeTheoremC.KFactProofs.Stroth.WeakClosureLiePslBlock
 import CFSG.GroupTheory.WeirSylow.FieldTorus
+import CFSG.Mathlib.Data.ZMod.Defs
 
 public section
 

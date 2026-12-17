@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Section17.SeventeenFifte
 import CFSG.LocalAnalysis.UniquenessCase.PartTwo.InP11OfStrongly
 import CFSG.LocalAnalysis.UniquenessCase.UC22S13xf
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.LiftMax
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -52,7 +53,7 @@ theorem exists_three_permutes_NTL_of_inner (D : Data G) {L : Subgroup G} (hL : L
   have hTLsyl : CFSG.QuasithinUnique.IsSylowTwoOf (D.T ⊓ L) L :=
     CFSG.QuasithinUnique.RankOneRecog.isSylowTwoOf_inf_of_subnormal
       (CFSG.QuasithinUnique.Setup.Lift.isSylowTwoOf_of_isSylowOf D.sylowM) hLM
-      ((CFSG.Quasithin.isSubnormal_iff_subgroupOf hLM).mp hL.1)
+      ((IsSubnormal.iff_subgroupOf hLM).mp hL.1)
   have hSinfL : S ⊓ L = D.T ⊓ L := by
     ext x
     constructor
@@ -79,7 +80,7 @@ theorem exists_three_permutes_NTL_of_inner (D : Data G) {L : Subgroup G} (hL : L
           (CFSG.QuasithinUnique.twoPart_pos L).ne',
         Nat.factorization_mul (Nat.card_pos (α := ↥S)).ne'
           (Nat.card_pos (α := ↥L)).ne',
-        Finsupp.add_apply, Finsupp.add_apply] at h1
+        add_apply, add_apply] at h1
       have h2 : (CFSG.QuasithinUnique.twoPart L).factorization 2 =
           (Nat.card L).factorization 2 := by
         unfold CFSG.QuasithinUnique.twoPart
@@ -200,7 +201,7 @@ theorem exists_inP11_of_not_le_normalizer (D : Data G) {L X : Subgroup G} (hL : 
   obtain ⟨X', hX'M, -, hp, hexp, hnc, hperm'⟩ :=
     exists_permutes_three_of_not_le_normalizer hL hNT hXL hXcard
       (not_le_O2ZIn17_of_card_three h7 hXcard) hperm
-  exact ⟨X', inP11_of_strongly Nat.prime_three (by norm_num) (s16c1614_sp_three_of_k_eq_one D hk)
+  exact ⟨X', inP11_of_strongly Nat.prime_three (by norm_num) (isStronglyPEmbedded_of_k_eq_one D hk)
     hX'M hp hexp hnc hperm'⟩
 
 theorem exists_conj_le_T_of_le_normalizer (D : Data G) {L : Subgroup G} {x : G}
@@ -231,17 +232,17 @@ theorem exists_conj_le_T_of_le_normalizer (D : Data G) {L : Subgroup G} {x : G}
       have h2 : x⁻¹ * (x * g * x⁻¹) * x ∈ D.M :=
         D.M.mul_mem (D.M.mul_mem (D.M.inv_mem hx) h1) hx
       simpa [mul_assoc] using h2
-    · rw [UC6S846.mem_normalizer_iff_map_conj] at hgN ⊢
+    · rw [sz32b_mem_normalizer_iff_map] at hgN ⊢
       apply Subgroup.map_injective (f := (MulAut.conj x).toMonoidHom) (MulAut.conj x).injective
       rw [hconj g]
       exact hgN
   have hR₀2 : IsPGroup 2 R₀ :=
     (D.sylowM.isPGroup.to_le inf_le_left : IsPGroup 2 (NTL17 D L')).comap_of_injective
       (MulAut.conj x).toMonoidHom (MulAut.conj x).injective
-  obtain ⟨k, hkH, hk⟩ := UC6.exists_conj_le_of_isSylowOf hTH hR₀H hR₀2
+  obtain ⟨k, hkH, hk⟩ := RankThree.PartTwo.Sec11.Item1120V0Bar.exists_conj_mem_of_isPGroup hTH hR₀H hR₀2
   refine ⟨x * k, D.M.mul_mem hx (Subgroup.mem_inf.mp hkH).1, ?_, ?_⟩
   · have hkL : L.map (MulAut.conj k).toMonoidHom = L :=
-      UC6S846.mem_normalizer_iff_map_conj.1 (Subgroup.mem_inf.mp hkH).2
+      sz32b_mem_normalizer_iff_map.1 (Subgroup.mem_inf.mp hkH).2
     calc L.map (MulAut.conj (x * k)).toMonoidHom
         = (L.map (MulAut.conj k).toMonoidHom).map (MulAut.conj x).toMonoidHom := by
           rw [Subgroup.map_map]
@@ -275,7 +276,7 @@ theorem permutes_NTL17_map_conj (D : Data G) {L X : Subgroup G} (hL : L ∈ calC
   have hBL' : X.map f ≤ L' := Subgroup.map_mono hXL
   have hRN : R ≤ Subgroup.normalizer (L' : Set G) := inf_le_right
   have hMw : D.M.map f = D.M :=
-    UC6S846.mem_normalizer_iff_map_conj.1 (Subgroup.le_normalizer hw)
+    sz32b_mem_normalizer_iff_map.1 (Subgroup.le_normalizer hw)
   have hL'C : L' ∈ calC D.M := UC6S846.calC_map D.M _ hMw hL
   have hTL' : CFSG.ABGLocalTools.IsSylowOf 2 (D.T ⊓ L') L' :=
     CFSG.LocalAnalysis.UniquenessCase.UC22.uc22p22r_fo_sylow_inf D.sylowM hL'C.1
@@ -498,7 +499,7 @@ theorem inP11_or_pgl_of_conj (D : Data G) {L : Subgroup G} (hL : L ∈ calC D.M)
       rw [← hwL] at hR hxL
       have hB := permutes_NTL17_map_conj D hL hwM hNT hXL hXp hR
       have hMw : D.M.map (MulAut.conj w).toMonoidHom = D.M :=
-        UC6S846.mem_normalizer_iff_map_conj.1 (Subgroup.le_normalizer hwM)
+        sz32b_mem_normalizer_iff_map.1 (Subgroup.le_normalizer hwM)
       have hL' : L.map (MulAut.conj w).toMonoidHom ∈ calC D.M :=
         UC6S846.calC_map D.M _ hMw hL
       have hBL : X.map (MulAut.conj w).toMonoidHom ≤ L.map (MulAut.conj w).toMonoidHom :=
@@ -513,7 +514,7 @@ theorem inP11_or_pgl_of_conj (D : Data G) {L : Subgroup G} (hL : L ∈ calC D.M)
         obtain ⟨X', hX'M, -, hp, hexp, hnc, hperm'⟩ :=
           exists_noncyclic_permutes_of_two_components D hL hL' hxL h7 hXL hBL hXc hBc hXp hB
         exact ⟨X', inP11_of_strongly Nat.prime_three (by norm_num)
-          (s16c1614_sp_three_of_k_eq_one D hk) hX'M hp hexp hnc hperm'⟩
+          (isStronglyPEmbedded_of_k_eq_one D hk) hX'M hp hexp hnc hperm'⟩
       ·
         have h7' : IsL2Over17 (Bar2 (L.map (MulAut.conj w).toMonoidHom)) 7 :=
           isL2Over17_of_mulEquiv (UC6S846.bar2Equiv (L.equivMapOfInjective

@@ -5,6 +5,7 @@ public import CFSG.Quasithin.Background.A3FactsRank
 public import CFSG.LocalAnalysis.ComponentInitial.LocalComponents
 public import CFSG.RankThree.SteinbergR3ECALinearSplitBlocks
 public import CFSG.LinearAlgebra.DesarguesianPlanes.SteinbergRecognition
+import CFSG.Shared.LocalAnalysis.SectionRank.CentralLift
 
 public noncomputable section
 
@@ -102,7 +103,7 @@ theorem a319SL3Facts_holds : A319SL3Facts := by
       rw [orderOf_one] at hω
       omega
     set e := specialLinearGroupEquivStatedSL 3 K
-    refine A3Facts.two_le_pRank_of_gens (x := e (diag3 ω ω⁻¹)) (y := e (diag3 1 ω)) ?_ ?_
+    refine SectionRank.two_le_pRank_top_of_commute (x := e (diag3 ω ω⁻¹)) (y := e (diag3 1 ω)) ?_ ?_
       ((diag3_commute _ _ _ _).map e) ?_ fun n h => diag3_pow_ne hω1 n (e.injective ?_)
     · rw [← map_pow, diag3_pow_three hω3, map_one]
     · rw [← map_pow, diag3_one_pow_three hω3, map_one]

@@ -23,13 +23,14 @@ theorem coe_basisV2048
 
 theorem basisV2048_repr (x : V2048) (t : Fin 2048) :
     basisV2048.repr x t = Rbasis.repr (x : Vst) (tIdx t) := by
-  have h : (Finsupp.lapply t).comp basisV2048.repr.toLinearMap =
-      (Finsupp.lapply (tIdx t)).comp (Rbasis.repr.toLinearMap.comp V2048.subtype) := by
+  have h : (FunLike.evalLinearMap ℚ (Fin 2048 →₀ ℚ) t).comp basisV2048.repr.toLinearMap =
+      (FunLike.evalLinearMap ℚ (Fin 4371 →₀ ℚ) (tIdx t)).comp
+        (Rbasis.repr.toLinearMap.comp V2048.subtype) := by
     refine basisV2048.ext fun s => ?_
-    simp only [LinearMap.comp_apply, LinearEquiv.coe_coe, Module.Basis.repr_self,
-      Finsupp.lapply_apply, Submodule.subtype_apply, coe_basisV2048]
+    simp only [LinearMap.comp_apply, LinearEquiv.coe_toLinearMap, Module.Basis.repr_self,
+      FunLike.evalLinearMap_apply, Submodule.subtype_apply, coe_basisV2048]
     rw [Finsupp.single_apply, Finsupp.single_apply]
-    by_cases hst : s = t
+    by_cases hst : t = s
     · rw [ite_eq_left hst, ite_eq_left (congrArg tIdx hst)]
     · rw [ite_eq_right hst, ite_eq_right (fun h' => hst (tIdx_injective h'))]
   exact LinearMap.congr_fun h x
@@ -91,7 +92,7 @@ theorem span_resE
     rw [Submodule.map_span, ← Set.range_comp]
     congr 2
     funext w
-    simp only [Function.comp_apply, LinearEquiv.coe_coe]
+    simp only [Function.comp_apply, LinearEquiv.coe_toLinearMap]
     rw [LinearEquiv.symm_apply_eq, toMatrix_resE]
   rw [← h1, span_blkM sec hsec, Submodule.map_top, LinearEquiv.range]
 

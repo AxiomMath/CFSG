@@ -1,6 +1,7 @@
 module
 
 public import CFSG.RankThree.PartTwo.Sec21.Item226Pre
+import CFSG.Mathlib.Algebra.Ring.Parity
 
 public section
 
@@ -127,14 +128,6 @@ variable {P : Type*} [Monoid P] {p : ℕ}
       (Multiplicative.toAdd b).val) p, pow_add, pow_mul, hu, one_pow, mul_one]
 
 end Rank
-
-theorem not_three_dvd_two_pow_sub_one {n : ℕ} (hn : Odd n) : ¬ 3 ∣ 2 ^ n - 1 := by
-  obtain ⟨k, rfl⟩ := hn
-  have h4 : 4 ^ k % 3 = 1 := by rw [Nat.pow_mod]; norm_num
-  have h2 : 2 ^ (2 * k + 1) = 2 * 4 ^ k := by rw [pow_succ, pow_mul]; ring
-  rw [h2]
-  have hpos : 0 < 4 ^ k := by positivity
-  omega
 
 variable {G : Type} [Group G] [Finite G]
 

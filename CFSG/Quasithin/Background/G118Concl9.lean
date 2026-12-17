@@ -3,6 +3,8 @@ module
 public import CFSG.Quasithin.Background.G118S3
 public import CFSG.Quasithin.Background.G118Alt
 public import Mathlib.Order.CompletePartialOrder
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
 
 public section
 
@@ -11,44 +13,6 @@ namespace CFSG.Quasithin
 namespace G11
 
 namespace G118
-
-theorem exists_mulEquiv_prod {G : Type*} [Group G] {A C D : Subgroup G} (hC : C ≤ A) (hD : D ≤ A)
-    (hcomm : ∀ c ∈ C, ∀ d ∈ D, c * d = d * c) (hdis : C ⊓ D = ⊥)
-    (hsup : ∀ a ∈ A, ∃ c ∈ C, ∃ d ∈ D, a = c * d) : Nonempty (↥A ≃* (↥C × ↥D)) := by
-  let f : (↥C × ↥D) →* ↥A :=
-    { toFun := fun p => ⟨(p.1 : G) * (p.2 : G), A.mul_mem (hC p.1.2) (hD p.2.2)⟩
-      map_one' := by
-        apply Subtype.ext
-        simp
-      map_mul' := fun p q => by
-        apply Subtype.ext
-        show ((p.1 * q.1 : C) : G) * ((p.2 * q.2 : D) : G) =
-          ((p.1 : G) * (p.2 : G)) * ((q.1 : G) * (q.2 : G))
-        have h := hcomm (q.1 : G) q.1.2 (p.2 : G) p.2.2
-        simp only [Subgroup.coe_mul]
-        calc (p.1 : G) * q.1 * ((p.2 : G) * q.2) = (p.1 : G) * (q.1 * p.2) * q.2 := by
-              simp only [mul_assoc]
-          _ = (p.1 : G) * (p.2 * q.1) * q.2 := by rw [h]
-          _ = ((p.1 : G) * p.2) * (q.1 * q.2) := by simp only [mul_assoc] }
-  have hinj : Function.Injective f := by
-    rw [injective_iff_map_eq_one]
-    intro p hp
-    have h1 : (p.1 : G) * (p.2 : G) = 1 := congrArg Subtype.val hp
-    have h2 : (p.1 : G) ∈ C ⊓ D := by
-      refine ⟨p.1.2, ?_⟩
-      have : (p.1 : G) = (p.2 : G)⁻¹ := eq_inv_of_mul_eq_one_left h1
-      rw [this]
-      exact D.inv_mem p.2.2
-    rw [hdis, Subgroup.mem_bot] at h2
-    have h3 : (p.2 : G) = 1 := by
-      rw [h2, one_mul] at h1
-      exact h1
-    exact Prod.ext (Subtype.ext h2) (Subtype.ext h3)
-  have hsurj : Function.Surjective f := by
-    intro a
-    obtain ⟨c, hc, d, hd, had⟩ := hsup a a.2
-    exact ⟨(⟨c, hc⟩, ⟨d, hd⟩), Subtype.ext had.symm⟩
-  exact ⟨(MulEquiv.ofBijective f ⟨hinj, hsurj⟩).symm⟩
 
 theorem g118_concl9_of_S3 {G : Type*} [Group G] [Finite G] {Γ H : Subgroup G} (hHΓ : H ≤ Γ)
     (hN : ∀ γ ∈ Γ, ∀ h ∈ H, γ * h * γ⁻¹ ∈ H) (φ : ↥H ≃* ↥(alternatingGroup (Fin 5)))
@@ -99,7 +63,7 @@ theorem g118_concl9_of_S3 {G : Type*} [Group G] [Finite G] {Γ H : Subgroup G} (
           show γ * ((a : G) * (b : G)) * γ⁻¹ = (γ * (a : G) * γ⁻¹) * (γ * (b : G) * γ⁻¹)
           group }
     let α : MulAut (Equiv.Perm (Fin 3)) := e.symm.trans (n.trans e)
-    obtain ⟨g, hg⟩ := g118_perm_three_aut_inner α
+    obtain ⟨g, hg⟩ := perm_three_aut_inner α
     set c₀ : ↥C := e.symm g with hc₀
     have hconj : ∀ x : ↥C, γ * (x : G) * γ⁻¹ = (c₀ : G) * x * (c₀ : G)⁻¹ := by
       intro x

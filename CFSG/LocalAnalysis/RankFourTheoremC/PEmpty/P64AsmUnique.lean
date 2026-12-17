@@ -2,6 +2,9 @@ module
 
 public import CFSG.LocalAnalysis.RankFourTheoremC.PEmpty.P64AsmComp
 public import CFSG.LocalAnalysis.RankFourTheoremC.PEmpty.P64FreeConstrained
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Shared.LocalAnalysis.ComponentClassification.LocalComponents
+import CFSG.Shared.LocalAnalysis.SectionRank.SQT_4
 
 public section
 
@@ -54,11 +57,11 @@ theorem exists_isComponentOf_Z (hp : p.Prime) (hp2 : p ≠ 2)
       exact mul_mem (hUQ hc) hq
     have hQ2 : 2 ≤ Open.pRank p ((Q : Subgroup Z) ⊓ (Q : Subgroup Z)) := by
       rw [inf_idem]
-      exact CFSG.AGLEmbedding.two_le_pRank_of_isPGroup_not_isCyclic hp hp2 Q.isPGroup hQnc
+      exact Fact2314.two_le_pRank_of_not_isCyclic hp hp2 Q.isPGroup hQnc
     exact top_le_of_normal hp Q hQY hQ2 hΓ2
   · have hU2 : 2 ≤ Open.pRank p ((Q : Subgroup Z) ⊓ U) := by
       rw [inf_eq_right.mpr hUQ]
-      exact CFSG.AGLEmbedding.two_le_pRank_of_isPGroup_not_isCyclic hp hp2
+      exact Fact2314.two_le_pRank_of_not_isCyclic hp hp2
         (Q.isPGroup.to_le hUQ) hUc
     exact top_le_of_normal hp Q (hUQ.trans hQY) hU2 hΓ2
 
@@ -105,15 +108,6 @@ theorem sq_not_mem_normalizer (hp : p.Prime) (hp2 : p ≠ 2) {g : Z} {n : ℕ}
   exact Subgroup.pow_mem _ h2 _
 
 omit [Finite Z] in
-theorem map_conj_map_conj (a b : Z) (M : Subgroup Z) :
-    (M.map (MulAut.conj a).toMonoidHom).map (MulAut.conj b).toMonoidHom =
-      M.map (MulAut.conj (b * a)).toMonoidHom := by
-  rw [Subgroup.map_map]
-  congr 1
-  ext x
-  simp [mul_assoc]
-
-omit [Finite Z] in
 theorem exists_pow_orderOf_eq_prime (hp : p.Prime) {g : Z} {n : ℕ} (hg : orderOf g = p ^ n)
     (hg1 : g ≠ 1) : ∃ k : ℕ, orderOf (g ^ k) = p := by
   have hn : n ≠ 0 := by
@@ -152,8 +146,8 @@ theorem exists_cube_of_not_normalizes (hp : p.Prime) (hp2 : p ≠ 2)
   obtain ⟨n, hn⟩ := Q.isPGroup ⟨g, hgQ⟩
   have hgn : g ^ (p ^ n) = 1 := by simpa using congrArg Subtype.val hn
   have hg2 : g ^ 2 ∉ normalizer (M : Set Z) := sq_not_mem_normalizer hp hp2 hgn hgM
-  have hM₂ := isComponentOf_map_conj hM g
-  have hM₃ := isComponentOf_map_conj hM (g ^ 2)
+  have hM₂ := RankThreeUC.S15.isComponentOf_conj_aux hM g
+  have hM₃ := RankThreeUC.S15.isComponentOf_conj_aux hM (g ^ 2)
   have h12 : M ≠ M.map (MulAut.conj g).toMonoidHom := fun h =>
     hgM ((map_conj_eq_self_iff g M).1 h.symm)
   have h13 : M ≠ M.map (MulAut.conj (g ^ 2)).toMonoidHom := fun h =>
@@ -162,7 +156,7 @@ theorem exists_cube_of_not_normalizes (hp : p.Prime) (hp2 : p ≠ 2)
     intro h
     apply h12
     have h' := congrArg (Subgroup.map (MulAut.conj g⁻¹).toMonoidHom) h
-    rw [map_conj_map_conj, map_conj_map_conj] at h'
+    rw [RankThreeUC.ProofSupport.Y2ConjugationInvariance.map_map_conj, RankThreeUC.ProofSupport.Y2ConjugationInvariance.map_map_conj] at h'
     have e1 : g⁻¹ * g = 1 := inv_mul_cancel g
     have e2 : g⁻¹ * g ^ 2 = g := by group
     rw [e1, e2] at h'
@@ -245,7 +239,7 @@ theorem component_le_of_ne (hp : p.Prime) (hp2 : p ≠ 2)
   have hN : normalizer ((zpowers y : Subgroup Z) : Set Z) ≤ Y :=
     hΓ1 E hEQ hE hEc _ (zpowers_le.mpr hyE) (P64Free.one_le_pRank_zpowers hp hyp hy1)
   intro m hm
-  exact hN (P64Free.mem_normalizer_zpowers_of_commute (component_commute hM' hM hne.symm hm hyM))
+  exact hN (UniquenessCase.UC22.R847O3.mem_normalizer_zpowers_of_mul_comm (component_commute hM' hM hne.symm hm hyM))
 
 theorem unique_component (hp : p.Prime) (hp2 : p ≠ 2)
     (hZ : primeComplementCore (G := Z) p = ⊥) (Q : Sylow p Z) {Y : Subgroup Z} (hY : ¬ ⊤ ≤ Y)
@@ -267,7 +261,7 @@ theorem unique_component (hp : p.Prime) (hp2 : p ≠ 2)
     have hle : N ≤ N.comap (MulAut.conj g).toMonoidHom := by
       refine sSup_le fun M hM => ?_
       rw [← Subgroup.map_le_iff_le_comap]
-      exact le_sSup (isComponentOf_map_conj hM g)
+      exact le_sSup (RankThreeUC.S15.isComponentOf_conj_aux hM g)
     exact hle hn
   obtain ⟨y₁, hy₁QL, hy₁o, hy₁c⟩ := exists_mem_inf_sylow_component hp hp2 hZ Q hL
   obtain ⟨y₂, hy₂QK, hy₂o, hy₂c⟩ := exists_mem_inf_sylow_component hp hp2 hZ Q hK

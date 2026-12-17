@@ -9,13 +9,6 @@ namespace CFSG.StandardType
 
 attribute [-instance] instAddCommGroupOfIsSimpleAddGroupOfIsNilpotent
 
-private theorem l6aP_ggIntCartan_A (n : ℕ) :
-    GGIntCartan (CoxeterMatrix.A n) (CartanMatrix.A n) := by
-  refine ⟨fun i => by simp [CartanMatrix.A], fun i j hij => ?_⟩
-  have hij' : (i : ℕ) ≠ j := fun h => hij (Fin.ext h)
-  simp only [CoxeterMatrix.A, CartanMatrix.A, Matrix.of_apply, Fin.ext_iff]
-  split_ifs <;> omega
-
 private theorem l6aP_perm_embed_aux {p m : ℕ} [Fact p.Prime] (hN : 5 ≤ m + 1)
     {V : Type} [AddCommGroup V] [Module (ZMod p) V] {h : Fin m → V} (hinj : Function.Injective h)
     {α : Fin m → Module.Dual (ZMod p) V} {x : V}
@@ -37,7 +30,7 @@ private theorem l6aP_perm_embed_aux {p m : ℕ} [Fact p.Prime] (hN : 5 ≤ m + 1
   have hCartan : GGIntCartan M (CartanMatrix.A m) := by
     dsimp only [M]
     rw [coxeterMatrix_isFiniteType_A_eq m]
-    exact l6aP_ggIntCartan_A m
+    exact ggIntCartan_A m
   have hLift : M.IsLiftable (fun i : Fin m => Module.reflection (hα i)) :=
     isLiftable_reflection_of_intCartan hCartan h α hα hP
   let lift : M.Group →* (V ≃ₗ[ZMod p] V) :=

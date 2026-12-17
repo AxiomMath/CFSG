@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.SeitzReduction.RankOneStageTransportQuot
 public import CFSG.LocalAnalysis.SeitzReduction.RankOneStageNextStep
 public import CFSG.LocalAnalysis.SeitzReduction.RankOneOddStabilizerKProper
+import CFSG.Mathlib.GroupTheory.QuotientGroup.Defs
 
 public section
 
@@ -59,7 +60,7 @@ theorem RelSmallRootStage.step {N W R X U P : Subgroup G} {n : ℕ} [(W.subgroup
   have hr : ∀ r ∈ R, r ∉ W → ∃ r' : N, (r' : G) = r ∧
       QuotientGroup.mk' (W.subgroupOf N) r' ∈ relImg N W R ∧
       QuotientGroup.mk' (W.subgroupOf N) r' ≠ 1 := fun r hrR hrW =>
-    ⟨⟨r, hRN hrR⟩, rfl, relMk_mem_relImg _ hrR, fun h1 => hrW ((relMk_eq_one_iff _).mp h1)⟩
+    ⟨⟨r, hRN hrR⟩, rfl, relMk_mem_relImg _ hrR, fun h1 => hrW ((mk'_eq_one_iff _).mp h1)⟩
   have hUpmem : ∀ x ∈ relPre N W Up', ∃ x' : N, (x' : G) = x ∧
       QuotientGroup.mk' (W.subgroupOf N) x' ∈ Up' := by
     intro x hx
@@ -107,7 +108,7 @@ theorem RelSmallRootStage.step {N W R X U P : Subgroup G} {n : ℕ} [(W.subgroup
     obtain ⟨r', rfl, hr'R, hr'1⟩ := hr r hrR hrW
     obtain ⟨x', rfl, hx'⟩ := hUpmem x hx
     have h1 := h7 _ hr'R hr'1 _ hx' (by
-      rw [relMk_comm, relMk_eq_one_iff]
+      rw [relMk_comm, mk'_eq_one_iff]
       exact hxr)
     exact (relMk_mem_relImg_iff hWU x').mp h1
   ·
@@ -119,7 +120,7 @@ theorem RelSmallRootStage.step {N W R X U P : Subgroup G} {n : ℕ} [(W.subgroup
     have h1 : QuotientGroup.mk' (W.subgroupOf N) ((⟨u, hUN hu⟩ : N)⁻¹ * (x' * r' * x'⁻¹ * r'⁻¹)) =
         1 := by
       rw [map_mul, hyu, map_inv, inv_mul_cancel]
-    exact (relMk_eq_one_iff _).mp h1
+    exact (mk'_eq_one_iff _).mp h1
   ·
     have hRbU : relImg N W R ≤ normalizer ((relImg N W U : Subgroup (↥N ⧸ W.subgroupOf N)) :
         Set (↥N ⧸ W.subgroupOf N)) := hRPb.trans hPUb

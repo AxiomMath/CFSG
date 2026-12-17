@@ -2,6 +2,9 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.AschbacherTheorem5DeltaLocalEightExclusion
 public import CFSG.LocalAnalysis.ComponentClassification.AschbacherTheorem5DeltaLocalSeven
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.Data.Fin.Basic
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -41,7 +44,7 @@ theorem lemma_6_8 (h3 : AschbacherTheorem3.Theorem3Statement) (hin : SectionSixI
     have hU'2 : IsPGroup 2 U' := IsPGroup.of_card (n := 2) (by rw [hU'.2.2.1]; norm_num)
     obtain ⟨c, -, hc⟩ := AschbacherTheorem3.exists_rightConjugate_le_of_isSylowOf d.sylowT hU'2
       (le_inf hU'L hU'N)
-    have hcyc' : IsCyclic (rightConjugate U' c) := Strong.isCyclic_of_le hc hcyc
+    have hcyc' : IsCyclic (rightConjugate U' c) := burnsideA315x_cyclic_of_le hc hcyc
     have hsq : ∀ y ∈ rightConjugate U' c, y ^ 2 = 1 :=
       (CFSG.SectionRank.isElemAbelian_map hU'.2.1 (MulAut.conj c⁻¹).toMonoidHom).2
     have h2 := card_le_two_of_isCyclic hcyc' hsq
@@ -53,7 +56,7 @@ theorem lemma_6_8 (h3 : AschbacherTheorem3.Theorem3Statement) (hin : SectionSixI
     push Not at hno
     have hstar : ∀ y ∈ A, y ∉ Subgroup.normalizer (rightConjugate A d.g : Set G) →
         d.T ⊓ rightConjugate d.T y = ⊥ := fun y hy hyL =>
-      two_subgroup_of_odd_eq_bot _ _ (hT2.to_le inf_le_left)
+      two_in_odd_eq_bot _ _ (hT2.to_le inf_le_left)
         (hno y hy hyL) le_rfl
     have hidx : ∀ Q : Subgroup G,
         Q ≤ A ⊓ Subgroup.normalizer (rightConjugate A d.g : Set G) →
@@ -75,7 +78,7 @@ theorem lemma_6_8 (h3 : AschbacherTheorem3.Theorem3Statement) (hin : SectionSixI
   have hxw : x * w * x⁻¹ ∈ d.T := (mem_rightConjugate_iff d.T x w).mp w.2.2
   have hw1 : (w : G) ≠ 1 := fun h => by rw [h, orderOf_one] at hw'; omega
   have hw2 : (w : G) ^ 2 = 1 := by rw [← hw']; exact pow_orderOf_eq_one _
-  obtain ⟨b, hba⟩ := Strong.exists_ne_index (two_le hC) a
+  obtain ⟨b, hba⟩ := exists_ne_of_two_le (two_le hC) a
   have hC' := hC.conj d.g
   have hA'eq : aschbacherThm5Preimage (rightConjugate D d.g) (conjFactors D Abar d.g a) =
       rightConjugate A d.g := preimage_conjFactors D Abar d.g a

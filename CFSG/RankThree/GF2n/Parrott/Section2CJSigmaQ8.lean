@@ -108,21 +108,6 @@ theorem mem_centerIn_J_of_commute_CJ (h : Tim79a.ParrottHyp z) {x : ↥(H z)} (h
   rw [← htrb, ← hj']
   exact (polarVZMod_pi_eq_zero_iff h ⟨y, hyJ⟩ j').mpr (hcomm _ hj'CJ).symm
 
-private theorem CJ_sigma1Nine_le_CJ_mul_inv {σ₂ : ↥(H z)}
-    (hEq : centralizerJ (sigma1Nine (z := z) D) = centralizerJ σ₂) :
-    CJ z (sigma1Nine (z := z) D : G) ≤ CJ z ((sigma1Nine (z := z) D * σ₂⁻¹ : ↥(H z)) : G) := by
-  intro y hy
-  obtain ⟨hy1, hyJ⟩ := mem_CJ.mp hy
-  have h1 : Commute y ((sigma1Nine (z := z) D : ↥(H z)) : G) :=
-    Subgroup.mem_centralizer_singleton_iff.mp hy1
-  have h2' : (⟨y, hyJ⟩ : ↥(J z)) ∈ centralizerJ σ₂ := by
-    rw [← hEq]
-    exact mem_centralizerJ_iff.mpr h1
-  have h2 : Commute y (σ₂ : G) := mem_centralizerJ_iff.mp h2'
-  refine mem_CJ.mpr ⟨Subgroup.mem_centralizer_singleton_iff.mpr ?_, hyJ⟩
-  rw [Subgroup.coe_mul, Subgroup.coe_inv]
-  exact (h1.mul_right h2.inv_right).eq
-
 theorem commute_of_mem_CJ_sigma1Nine_of_mem_commutator (h : Tim79a.ParrottHyp z)
     {a b : G} (ha : a ∈ CJ z (sigma1Nine (z := z) D : G))
     (hb : b ∈ ⁅(Subgroup.zpowers (sigma1Nine (z := z) D)).map (H z).subtype, J z⁆) :
@@ -164,7 +149,7 @@ theorem exists_mul_eq_of_mem_CJ_mul_inv (h : Tim79a.ParrottHyp z) {σ₂ : ↥(H
       rw [hp']
       exact hp
   have hcJ : c ∈ J z := (mem_CJ.mp hc).2
-  have hJ := J_eq_centralizer_commutator_sigma1Nine (z := z) h D
+  have hJ := J_eq_sup_centralizer_commutator_sigma1Nine (z := z) h D
   have hcPA : c ∈ P ⊔ A := by
     have : c ∈ (J z ⊓ Subgroup.centralizer ({(sigma1Nine (z := z) D : G)} : Set G)) ⊔ P := by
       rw [← hJ]
@@ -282,7 +267,7 @@ theorem exists_not_commute_of_mem_CJ_mul_inv_inf_commutator (h : Tim79a.ParrottH
     have h2 : σ₂ ^ 3 = 1 := by rw [← hσ₂]; exact pow_orderOf_eq_one _
     rw [(hcomm.inv_right).mul_pow, h1, inv_pow, h2, inv_one, one_mul]
   have hZσ : conjZ z (sigma1Nine (z := z) D * σ₂⁻¹) = 1 := by
-    rw [map_mul, map_inv, conjZ_sigma1Nine h D, conjZ_eq_one_of_qH_eq_sigma2 D h hq₂, inv_one,
+    rw [map_mul, map_inv, conjZ_sigma1Nine h D, conjZ_sigma2_of_qH D h hq₂, inv_one,
       mul_one]
   have hle : Q ≤ Subgroup.zpowers z := by
     intro q hq

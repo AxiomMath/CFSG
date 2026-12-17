@@ -6,6 +6,7 @@ public import CFSG.LieType.Chevalley.LangRootRankOne
 import CFSG.LieType.Chevalley.CoordinateFieldFixedOddComponents
 import CFSG.LieType.Chevalley.GraphFixedOddComponents
 import CFSG.LocalAnalysis.SteinbergBMEvenG2FixedNoNormalSL2
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
 
 public noncomputable section
 
@@ -73,7 +74,7 @@ theorem exists_injective_SL2_of_normal_simple_twistedFixedGroup
   have hx : ∀ c : fixSubfield δ, xUnit TwistTag.E6.tag F i₃ c ∈
       graphFixedRootGroup TwistTag.E6 F δ.toRingHom := fun c =>
     graphFixedPosUnipotent_le_graphFixedRootGroup _ _ _
-      ⟨xUnit_mem_posUnipotent i₃ (c : F), xUnit_mem_adjointGroup i₃ (c : F), by
+      ⟨SignalizerFunctorTheorem.NonLocalExc.xUnit_mem_posUnipotent i₃ (c : F), xUnit_mem_adjointGroup i₃ (c : F), by
         change twistHom TwistTag.E6 F δ.toRingHom (xUnit TwistTag.E6.tag F i₃ c) = _
         rw [twistHom_xUnit, hi₃]
         exact congrArg _ c.2⟩

@@ -20,6 +20,12 @@ import CFSG.ThirdParty.QiuzhenCFSG.FeitThompson.PFsection1.PFsection1_9
 import CFSG.ThirdParty.QiuzhenCFSG.FeitThompson.PFsection3.PFsection3_5
 import CFSG.ThirdParty.QiuzhenCFSG.FeitThompson.PFsection5.PFsection5_9
 import Mathlib.Tactic
+import CFSG.Mathlib.Algebra.BigOperators.Group.Finset.Defs
+import CFSG.Mathlib.Analysis.Complex.IsIntegral
+import CFSG.Mathlib.RepresentationTheory.Irreducible
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
+import CFSG.Shared.Mathlib.GroupTheory.Index
+import Mathlib.GroupTheory.IndexNormal
 
 namespace CFSG
 end CFSG
@@ -65,7 +71,7 @@ private lemma quaternionGroup_isInvolution_a_parameter
         norm_num [two_mul]
       _ = 0 := ZMod.natCast_self (2 * m)
 
-private lemma quaternionGroup_eq_a_parameter_of_isInvolution
+public lemma quaternionGroup_eq_a_parameter_of_isInvolution
     (m : ℕ) [NeZero m] {q : QuaternionGroup m} (hq : IsInvolution q) :
     q = QuaternionGroup.a (m : ZMod (2 * m)) := by
   have hm_pos : 0 < m := NeZero.pos m
@@ -531,15 +537,6 @@ private lemma generalizedQuaternion_source_subgroups
     exact ⟨e t, hetT0, e.symm_apply_apply t⟩
 
 
-private lemma example3_isPGroup_zpowers_of_involution
-    {G : Type u} [Group G] [Finite G] {x : G} (hx : IsInvolution x) :
-    IsPGroup 2 (Subgroup.zpowers x) := by
-  have horder : orderOf x = 2 := (orderOf_eq_prime_iff).2 ⟨hx.2, hx.1⟩
-  have hcard : Nat.card (Subgroup.zpowers x) = 2 := by
-    simp [Nat.card_zpowers, horder]
-  exact IsPGroup.of_card (p := 2) (G := Subgroup.zpowers x) (n := 1) (by
-    simp [hcard])
-
 public lemma example3_sylow_involution_unique
     {G : Type u} [Group G] [Finite G]
     (Q : Sylow 2 G) {n : ℕ}
@@ -567,88 +564,6 @@ public lemma example3_sylow_involution_unique
       (quaternionGroup_eq_a_parameter_of_isInvolution
         (2 ^ (n - 2)) hey).symm
 
-public lemma example3_commuting_involutions_eq
-    {G : Type u} [Group G] [Finite G]
-    (Q : Sylow 2 G)
-    (hunique : ∀ x y : Q, IsInvolution x → IsInvolution y → x = y)
-    {u v : G} (hu : IsInvolution u) (hv : IsInvolution v) (huv : Commute u v) :
-    u = v := by
-  have huP : IsPGroup 2 (Subgroup.zpowers u) :=
-    example3_isPGroup_zpowers_of_involution hu
-  have hvP : IsPGroup 2 (Subgroup.zpowers v) :=
-    example3_isPGroup_zpowers_of_involution hv
-  have hnorm : Subgroup.zpowers u ≤ Subgroup.normalizer (Subgroup.zpowers v) := by
-    intro x hx
-    rw [Subgroup.mem_normalizer_iff]
-    intro y
-    constructor <;> intro hy
-    · rcases hx with ⟨m, rfl⟩
-      rcases hy with ⟨n, rfl⟩
-      exact ⟨n, by rw [huv.zpow_zpow m n, mul_inv_cancel_right]⟩
-    · rcases hx with ⟨m, rfl⟩
-      rcases hy with ⟨n, hn⟩
-      refine ⟨n, ?_⟩
-      change v ^ n = u ^ m * y * (u ^ m)⁻¹ at hn
-      have hcomm := huv.zpow_zpow m n
-      calc
-        v ^ n = (u ^ m)⁻¹ * (u ^ m * v ^ n) := by group
-        _ = (u ^ m)⁻¹ * (v ^ n * u ^ m) := by rw [hcomm.eq]
-        _ = (u ^ m)⁻¹ * ((u ^ m * y * (u ^ m)⁻¹) * u ^ m) := by rw [hn]
-        _ = y := by group
-  have hsupP : IsPGroup 2
-      (Subgroup.zpowers u ⊔ Subgroup.zpowers v : Subgroup G) :=
-    IsPGroup.to_sup_of_normal_right' huP hvP hnorm
-  obtain ⟨S, hsup_le_S⟩ :=
-    IsPGroup.exists_le_sylow (G := G) (p := 2) hsupP
-  obtain ⟨g, hg⟩ := MulAction.exists_smul_eq G S Q
-  have huS : u ∈ (S : Subgroup G) :=
-    hsup_le_S ((le_sup_left :
-      Subgroup.zpowers u ≤ Subgroup.zpowers u ⊔ Subgroup.zpowers v)
-        (Subgroup.mem_zpowers u))
-  have hvS : v ∈ (S : Subgroup G) :=
-    hsup_le_S ((le_sup_right :
-      Subgroup.zpowers v ≤ Subgroup.zpowers u ⊔ Subgroup.zpowers v)
-        (Subgroup.mem_zpowers v))
-  have hcoe : ((g • S : Sylow 2 G) : Subgroup G) = (Q : Subgroup G) :=
-    congrArg (fun P : Sylow 2 G => (P : Subgroup G)) hg
-  let ug : Q := ⟨g * u * g⁻¹, by
-    have hmem : g * u * g⁻¹ ∈ ((g • S : Sylow 2 G) : Subgroup G) := by
-      rw [Sylow.coe_subgroup_smul]
-      exact Set.mem_smul_set.mpr ⟨u, huS, rfl⟩
-    change g * u * g⁻¹ ∈ (Q : Subgroup G)
-    rw [← hcoe]
-    exact hmem⟩
-  let vg : Q := ⟨g * v * g⁻¹, by
-    have hmem : g * v * g⁻¹ ∈ ((g • S : Sylow 2 G) : Subgroup G) := by
-      rw [Sylow.coe_subgroup_smul]
-      exact Set.mem_smul_set.mpr ⟨v, hvS, rfl⟩
-    change g * v * g⁻¹ ∈ (Q : Subgroup G)
-    rw [← hcoe]
-    exact hmem⟩
-  have hugAmbient : IsInvolution (g * u * g⁻¹) := by
-    simpa [rightConjugateElem] using
-      isInvolution_rightConjugateElem (g := g⁻¹) hu
-  have hvgAmbient : IsInvolution (g * v * g⁻¹) := by
-    simpa [rightConjugateElem] using
-      isInvolution_rightConjugateElem (g := g⁻¹) hv
-  have hug : IsInvolution ug := by
-    constructor
-    · intro h
-      apply hugAmbient.1
-      simpa [ug] using congrArg Subtype.val h
-    · apply Subtype.ext
-      simpa [ug] using hugAmbient.2
-  have hvg : IsInvolution vg := by
-    constructor
-    · intro h
-      apply hvgAmbient.1
-      simpa [vg] using congrArg Subtype.val h
-    · apply Subtype.ext
-      simpa [vg] using hvgAmbient.2
-  have heq : ug = vg := hunique ug vg hug hvg
-  have hcoe' : g * u * g⁻¹ = g * v * g⁻¹ := congrArg Subtype.val heq
-  simpa using (mul_left_cancel (mul_right_cancel hcoe'))
-
 private lemma example3_not_stronglyReal_of_four_dvd_order
     {G : Type u} [Group G] [Finite G]
     (Q : Sylow 2 G)
@@ -673,9 +588,9 @@ private lemma example3_not_stronglyReal_of_four_dvd_order
     BenderSuzuki.External.Suzuki.V.suzuki_ch5_proposition_1_2_iii
       hu hv huv horder
   have heq_u : (u * v) ^ m = u :=
-    example3_commuting_involutions_eq Q hunique hw hu hwu
+    lemma114_commuting_involutions_eq_of_sylow_unique Q hunique hw hu hwu
   have heq_v : (u * v) ^ m = v :=
-    example3_commuting_involutions_eq Q hunique hw hv hwv
+    lemma114_commuting_involutions_eq_of_sylow_unique Q hunique hw hv hwv
   exact huv (heq_u.symm.trans heq_v)
 
 
@@ -953,184 +868,6 @@ private lemma example3_stage_e_structure_constant_identity
     _ = 0 := hspZeta'
 
 end StageEStructure
-
-private lemma example3_low_norm_virtual_character_decomposition
-    {G : Type u} [Group G] [Finite G]
-    (zeta : Section1.ClassFunction G) (r : ℕ)
-    (hr : r = 2 ∨ r = 3)
-    (hzetaVirtual : Theory.Character.IsVirtualCharacter zeta)
-    (hzetaPrincipal :
-      Section1.scalarProduct G zeta (Section1.principalCharacter G) = 1)
-    (hzetaNorm :
-      Section1.scalarProduct G zeta zeta = (r : ℂ) + 1) :
-    ∃ (chi : Fin r → Section1.ClassFunction G)
-        (epsilon : Fin r → ℂ),
-      (∀ i, Section1.IsIrreducibleCharacterOnGroup (chi i)) ∧
-      Function.Injective chi ∧
-      (∀ i, chi i ≠ Section1.principalCharacter G) ∧
-      (∀ i, epsilon i = 1 ∨ epsilon i = -1) ∧
-      zeta = Section1.principalCharacter G +
-        Section1.weightedFamilySum epsilon chi := by
-  classical
-  let : Fintype (Fin r) := Fintype.ofFinite (Fin r)
-  rcases Theory.Character.irreducible_characters_form_basis (G := G) with
-    ⟨ι, hι, xi, hxi, b, hb⟩
-  let : Fintype ι := hι
-  let : DecidableEq ι := Classical.decEq ι
-  let mu : ι → Section1.ClassFunction G :=
-    fun i => Section1.ofConjClassFunction (xi i)
-  have hmuIrreducible : ∀ i,
-      Section1.IsIrreducibleCharacterOnGroup (mu i) := by
-    intro i
-    exact Section3.ofConjClassFunction_isIrreducibleCharacterOnGroup (hxi.1 i)
-  have hmuVirtual : ∀ i, Theory.Character.IsVirtualCharacter (mu i) := by
-    intro i
-    exact Section3.isVirtualCharacter_of_irreducibleCharacterOnGroup
-      (hmuIrreducible i)
-  have hint : ∀ i : ι, ∃ z : ℤ,
-      Section1.scalarProduct G zeta (mu i) = (z : ℂ) := by
-    intro i
-    exact Section1.scalarProduct_isVirtualCharacter_eq_int
-      hzetaVirtual (hmuVirtual i)
-  let a : Section1.CoeffVector ι :=
-    Section3.irreducibleBasisCoeff zeta hint
-  have haSpec : ∀ i : ι,
-      Section1.scalarProduct G zeta (mu i) = (a i : ℂ) := by
-    intro i
-    exact Section3.irreducibleBasisCoeff_spec zeta hint i
-  have hzetaClass : Section1.IsClassFunction zeta :=
-    Section1.isVirtualCharacter_isClassFunction hzetaVirtual
-  have hzetaEval : Section1.evalCoeff mu a = zeta := by
-    exact Section3.irreducibleBasis_evalCoeff_coeff hxi b hb zeta hzetaClass hint
-  rcases Section1.exists_principal_index_of_completeFamily (G := G) hxi with
-    ⟨i0, hi0⟩
-  have hai0Complex : (a i0 : ℂ) = 1 := by
-    rw [← haSpec i0]
-    change Section1.scalarProduct G zeta
-      (Section1.ofConjClassFunction (xi i0)) = 1
-    rw [hi0, hzetaPrincipal]
-  have hai0 : a i0 = 1 := by
-    exact_mod_cast hai0Complex
-  have hdotComplex : (Section1.coeffDot a a : ℂ) = (r : ℂ) + 1 := by
-    rw [← Section3.irreducibleBasis_scalarProduct_evalCoeff hxi a a,
-      hzetaEval, hzetaNorm]
-  have hdot : Section1.coeffDot a a = (r : ℤ) + 1 := by
-    exact_mod_cast hdotComplex
-  have hdotSupport : Section1.coeffDot a a =
-      ∑ i ∈ Section1.coeffSupport a, a i * a i := by
-    rw [Section1.coeffDot]
-    symm
-    apply Finset.sum_subset
-    · intro i _hi
-      simp
-    · intro i _hi hiNot
-      have hai : a i = 0 := Section1.coeff_eq_zero_of_not_mem_support a hiNot
-      simp [hai]
-  have hi0Support : i0 ∈ Section1.coeffSupport a := by
-    rw [Section1.mem_coeffSupport]
-    omega
-  let S : Finset ι := (Section1.coeffSupport a).erase i0
-  have hsumS : ∑ i ∈ S, a i * a i = (r : ℤ) := by
-    have hsplit := Finset.sum_erase_add (Section1.coeffSupport a)
-      (fun i => a i * a i) hi0Support
-    rw [← hdotSupport, hdot] at hsplit
-    simp only [hai0, one_mul] at hsplit
-    change (∑ i ∈ (Section1.coeffSupport a).erase i0, a i * a i) = (r : ℤ)
-    omega
-  have hrle : r ≤ 3 := by omega
-  have hsign : ∀ i ∈ S, a i = 1 ∨ a i = -1 := by
-    intro i hiS
-    have hai_ne : a i ≠ 0 := by
-      have hiSupport : i ∈ Section1.coeffSupport a := by
-        exact Finset.mem_of_mem_erase hiS
-      simpa using (Section1.mem_coeffSupport a i).1 hiSupport
-    have hterm_le : a i * a i ≤ ∑ j ∈ S, a j * a j := by
-      refine Finset.single_le_sum (N := ℤ) (s := S)
-        (f := fun j => a j * a j) ?_ hiS
-      intro j _hj
-      nlinarith [sq_nonneg (a j)]
-    have hsqle : (a i) ^ 2 ≤ 3 := by
-      rw [hsumS] at hterm_le
-      have hrleInt : (r : ℤ) ≤ 3 := by exact_mod_cast hrle
-      nlinarith
-    have hsqeq : (a i) ^ 2 = 1 :=
-      Int.sq_eq_one_of_sq_le_three hsqle hai_ne
-    simpa using (sq_eq_one_iff.mp hsqeq)
-  have hcardInt : (S.card : ℤ) = (r : ℤ) := by
-    calc
-      (S.card : ℤ) = ∑ _i ∈ S, (1 : ℤ) := by simp
-      _ = ∑ i ∈ S, a i * a i := by
-        refine Finset.sum_congr rfl ?_
-        intro i hiS
-        rcases hsign i hiS with hi | hi <;> simp [hi]
-      _ = (r : ℤ) := hsumS
-  have hcard : S.card = r := by exact_mod_cast hcardInt
-  let e : Fin r ≃ {i // i ∈ S} :=
-    (finCongr hcard.symm).trans S.equivFin.symm
-  let chi : Fin r → Section1.ClassFunction G := fun j => mu (e j)
-  let epsilon : Fin r → ℂ := fun j => (a (e j) : ℂ)
-  refine ⟨chi, epsilon, ?_, ?_, ?_, ?_, ?_⟩
-  · intro j
-    exact hmuIrreducible (e j)
-  · intro i j hij
-    apply e.injective
-    apply Subtype.ext
-    apply hxi.2.2
-    ext c
-    rcases ConjClasses.exists_rep c with ⟨g, rfl⟩
-    exact congrFun hij g
-  · intro j hj
-    have hmuEq : mu (e j) = mu i0 := hj.trans hi0.symm
-    have heq : (e j : ι) = i0 := by
-      apply hxi.2.2
-      ext c
-      rcases ConjClasses.exists_rep c with ⟨g, rfl⟩
-      exact congrFun hmuEq g
-    exact (Finset.ne_of_mem_erase (e j).property) heq
-  · intro j
-    rcases hsign (e j) (e j).property with h | h
-    · left
-      change (a (e j) : ℂ) = 1
-      exact_mod_cast h
-    · right
-      change (a (e j) : ℂ) = -1
-      exact_mod_cast h
-  · ext g
-    have hsumSupport :
-        (∑ i : ι, (a i : ℂ) * mu i g) =
-          ∑ i ∈ Section1.coeffSupport a, (a i : ℂ) * mu i g := by
-      symm
-      apply Finset.sum_subset
-      · intro i _hi
-        simp
-      · intro i _hi hiNot
-        have hai : a i = 0 := Section1.coeff_eq_zero_of_not_mem_support a hiNot
-        simp [hai]
-    calc
-      zeta g = Section1.evalCoeff mu a g := congrFun hzetaEval.symm g
-      _ = ∑ i : ι, (a i : ℂ) * mu i g := by
-        simp [Section1.evalCoeff]
-      _ = ∑ i ∈ Section1.coeffSupport a, (a i : ℂ) * mu i g := hsumSupport
-      _ = (∑ i ∈ S, (a i : ℂ) * mu i g) +
-          (a i0 : ℂ) * mu i0 g := by
-        simpa [S] using (Finset.sum_erase_add (Section1.coeffSupport a)
-          (fun i => (a i : ℂ) * mu i g) hi0Support).symm
-      _ = Section1.principalCharacter G g +
-          ∑ i ∈ S, (a i : ℂ) * mu i g := by
-        rw [hai0]
-        simp only [mu]
-        rw [hi0]
-        simp [add_comm]
-      _ = Section1.principalCharacter G g +
-          ∑ j : Fin r, epsilon j * chi j g := by
-        congr 1
-        rw [← S.sum_attach]
-        simpa [chi, epsilon] using
-          (Equiv.sum_comp e
-            (fun i : {i // i ∈ S} => (a i : ℂ) * mu i g)).symm
-      _ = (Section1.principalCharacter G +
-          Section1.weightedFamilySum epsilon chi) g := by
-        rfl
 
 
 private lemma example3_quaternion_card_eq_eight_or_ge_sixteen
@@ -1539,7 +1276,7 @@ private lemma example3_corefree_nonsimple_target
   exact example3_corefree_target_of_normal_center_even
     hcore M hMnormal hcenterEven
       (fun a b ha hb hab =>
-        example3_commuting_involutions_eq Q
+        lemma114_commuting_involutions_eq_of_sylow_unique Q
           (example3_sylow_involution_unique Q hQ) ha hb hab)
 
 private lemma example3_argumentPow_eq_of_integer_valued_virtual
@@ -1550,7 +1287,7 @@ private lemma example3_argumentPow_eq_of_integer_valued_virtual
     {e : ℕ} (he : e.Coprime (Nat.card G)) :
     ∀ g : G, zeta (g ^ e) = zeta g := by
   obtain ⟨tau, htauRoot⟩ :=
-    Section5.complex_galois_aut_pow_on_roots he
+    CFSG.Section1.complex_galois_aut_pow_on_roots he
   intro g
   have hgal :
       tau (zeta g) = zeta (g ^ e) :=
@@ -1623,7 +1360,7 @@ private lemma example3_three_constituent_argumentPow_fixed
     exact Section5.isIrreducibleCharacterOnGroup_argumentPow_pf59
       (hchi_irreducible i) ha
   have hpow_surj : Function.Surjective (fun g : G => g ^ a) :=
-    Section5.pow_surjective_of_coprime_natCard_pf59 ha
+    pow_surjective_of_coprime_natCard_pf59 ha
   have hchipow_injective : Function.Injective chipow := by
     intro i j hij
     apply hchi_injective
@@ -3006,7 +2743,7 @@ private lemma example3_q8Axis_surjective
     symm
     exact Subgroup.eq_of_le_of_card_ge hV0 (by
       rw [hVcard, example3_q8Axis_card])
-  · obtain ⟨v, hvV, hv0⟩ := IsConcreteLE.not_le_iff_exists.mp hV0
+  · obtain ⟨v, hvV, hv0⟩ := not_le_iff_exists_mem_notMem.mp hV0
     have hvorder : orderOf v = 4 :=
       example3_q8_order_four_of_not_mem_axis_zero hv0
     have hVz : V = Subgroup.zpowers v :=
@@ -3450,9 +3187,9 @@ private lemma example3_all_involutions_conj_of_sylow
     have h := (orderOf_eq_prime_iff.mp hy)
     exact ⟨h.2, h.1⟩
   have hxP : IsPGroup 2 (Subgroup.zpowers x) :=
-    example3_isPGroup_zpowers_of_involution hxI
+    isPGroup_zpowers_of_involution hxI
   have hyP : IsPGroup 2 (Subgroup.zpowers y) :=
-    example3_isPGroup_zpowers_of_involution hyI
+    isPGroup_zpowers_of_involution hyI
   obtain ⟨S, hxS⟩ :=
     IsPGroup.exists_le_sylow (G := G) (p := 2) hxP
   obtain ⟨T, hyT⟩ :=
@@ -3796,12 +3533,12 @@ private lemma example3_irreducible_integer_valued_of_argumentPow_fixed
     have he : e.Coprime (Nat.card G * 1) := by
       simpa [e] using ZMod.val_coe_unit_coprime u
     have heG : e.Coprime (Nat.card G) := by simpa using he
-    have hvzeta : v zeta = zeta ^ e := by
-      rw [IsCyclotomicExtension.Rat.galEquivZMod_apply_of_pow_eq
-        (Nat.card G * 1) K v hzeta.pow_eq_one]
+    have hvzeta : v zeta = zeta ^ e :=
+      IsCyclotomicExtension.Rat.galEquivZMod_apply_of_pow_eq
+        (Nat.card G * 1) K v hzeta.pow_eq_one
     have hiota_vzeta : iota (v zeta) = eta ^ e := by
       rw [hvzeta, map_pow, hiota_zeta]
-    obtain ⟨tau, htau⟩ := Section5.complex_galois_aut_pow_on_roots he
+    obtain ⟨tau, htau⟩ := CFSG.Section1.complex_galois_aut_pow_on_roots he
     have htau_char : tau (rho.character g) = rho.character (g ^ e) :=
       Section1.representation_character_apply_galois_eq_argumentPow
         (N := Nat.card G * 1) (e := e) htau rho (by simp) g
@@ -3850,44 +3587,9 @@ private lemma example3_irreducible_integer_valued_of_argumentPow_fixed
   have hrat : ∃ q : ℚ, rho.character g = (q : ℂ) :=
     Section1.cyclotomicABField_complex_rat_of_fixed_gal
       iota x (rho.character g) hvalue hx_fixed
-  rcases Theory.Character.isaacs_lemma_3_2_core
+  rcases isaacs_lemma_3_2_core
       (Theory.Character.representation_character_isIntegral rho g) hrat with ⟨z, hz⟩
   exact ⟨z, (congrFun hchi_rho g).trans hz⟩
-
-private theorem example3_int_sum_even_of_fixedPointFree_involution
-    {I : Type*} [DecidableEq I]
-    (s : Finset I) (zVal : I → ℤ) (c : I → I)
-    (hmem : ∀ i, i ∈ s → c i ∈ s)
-    (hinv : ∀ i, i ∈ s → c (c i) = i)
-    (hneq : ∀ i, i ∈ s → c i ≠ i)
-    (hz : ∀ i, i ∈ s → zVal (c i) = zVal i) :
-    ∃ z : ℤ, s.sum zVal = 2 * z := by
-  classical
-  have hsumMod : ((s.sum zVal : ℤ) : ZMod 2) = 0 := by
-    have hcast : ((s.sum zVal : ℤ) : ZMod 2) =
-        ∑ x ∈ s, ((zVal x : ℤ) : ZMod 2) := by
-      simp
-    rw [hcast, ← Finset.sum_attach]
-    refine Finset.sum_involution
-      (s := Finset.univ)
-      (f := fun x : {x // x ∈ s} => ((zVal x : ℤ) : ZMod 2))
-      (g := fun x _ => ⟨c x, hmem x x.2⟩) ?_ ?_ ?_ ?_
-    · intro x _
-      change ((zVal (x : I) : ℤ) : ZMod 2) +
-          ((zVal (c (x : I)) : ℤ) : ZMod 2) = 0
-      rw [hz x x.2]
-      exact CharTwo.add_self_eq_zero _
-    · intro x _ _ hfix
-      exact hneq x x.2 (congrArg Subtype.val hfix)
-    · intro x _
-      simp
-    · intro x _
-      ext
-      exact hinv x x.2
-  have hEven : Even (s.sum zVal : ℤ) :=
-    (ZMod.intCast_eq_zero_iff_even).1 hsumMod
-  rcases hEven with ⟨z, hz⟩
-  exact ⟨z, by omega⟩
 
 private lemma example3_sum_eq_one_add_even_of_inv
     {N : Type*} [Group N] [Fintype N]
@@ -3917,7 +3619,7 @@ private lemma example3_sum_eq_one_add_even_of_inv
         rw [← hord]
         exact orderOf_dvd_natCard u
       exact (Nat.prime_two.coprime_iff_not_dvd.mp hodd) htwo
-  obtain ⟨z, hz⟩ := example3_int_sum_even_of_fixedPointFree_involution
+  obtain ⟨z, hz⟩ := int_sum_even_of_fixedPointFree_involution
     s a (fun u => u⁻¹) hmem hinv hneq (fun u _ => haInv u)
   refine ⟨z, ?_⟩
   have hone : (1 : N) ∈ Finset.univ := Finset.mem_univ _
@@ -4162,7 +3864,7 @@ private lemma example3_stage_i_character_value
   have hchiSqClass : Section1.IsClassFunction chiSq :=
     Section1.isVirtualCharacter_isClassFunction hchiSqVirtual
   obtain ⟨m, hm⟩ :=
-    Section1.scalarProduct_isVirtualCharacter_eq_int
+    Section2.scalarProduct_isVirtualCharacter_eq_int
       hzetaVirtual hchiSqVirtual
   have hscalarChiZ :
       Section1.scalarProduct G zeta chi = (epsilonZ : ℂ) := by
@@ -5273,7 +4975,7 @@ private lemma example3_stage_c_norm_core
     ⟨nLam, lambdaRep, hlambdaRep_irr, hlambdaRep_char⟩
   let oneRep : Representation ℂ CH ℂ := Representation.trivial ℂ CH ℂ
   have honeRep_irr : oneRep.IsIrreducible := by
-    exact Theory.Character.trivial_complex_irreducible
+    exact trivial_complex_irreducible
   have honeRep_char :
       oneRep.character = Section1.principalCharacter CH := by
     ext c
@@ -6711,7 +6413,7 @@ public theorem suzuki_chapter6_section2_2_example3
     · obtain ⟨Sbar, hSbar⟩ := example3_quotient_sylow S hS
       have hquot_lt :
           Nat.card (M ⧸ pPrimeCore 2 M) < Nat.card M :=
-        natCard_quotient_lt_natCard_of_ne_bot (pPrimeCore 2 M) hcore
+        normal_quotient_card_strict (pPrimeCore 2 M) hcore
       have hquot_target :
           2 ∣ Nat.card (Subgroup.center
             ((M ⧸ pPrimeCore 2 M) ⧸

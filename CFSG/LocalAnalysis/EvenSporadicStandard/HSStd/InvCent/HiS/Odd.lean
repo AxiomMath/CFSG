@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HSStd.InvCent.OddInner
 public import CFSG.LocalAnalysis.EvenSporadicStandard.SolomonRed.Swap
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Shared.Mathlib.FieldTheory.Normal.Defs_3
 
 public section
 
@@ -65,11 +67,11 @@ theorem odd_mem_layer_of_swapData {K : Type*} [Group K] [Finite K] {z : K} {B S�
   have hxN₁ : x ∈ normalizer (S₁ : Set K) := by
     by_contra hxnot
     have hxS₂ : S₁.map (MulAut.conj x).toMonoidHom = S₂ := by
-      rcases hs.comp_cases _ (isComponent_conj hs.comp x) with h1 | h1
+      rcases hs.comp_cases _ (CGT.PushingUpLit.CGT6.isComponent_map_conj hs.comp x) with h1 | h1
       · exact absurd (mem_normalizer_iff_map.2 h1) hxnot
       · exact h1
     have hx2N : x * x ∈ normalizer (S₁ : Set K) := by
-      rcases hs.comp_cases _ (isComponent_conj hs.comp₂ x) with h2 | h2
+      rcases hs.comp_cases _ (CGT.PushingUpLit.CGT6.isComponent_map_conj hs.comp₂ x) with h2 | h2
       · rw [mem_normalizer_iff_map]
         have hcomp : (MulAut.conj (x * x)).toMonoidHom =
             (MulAut.conj x).toMonoidHom.comp (MulAut.conj x).toMonoidHom := by

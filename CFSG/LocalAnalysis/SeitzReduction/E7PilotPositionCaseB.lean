@@ -5,6 +5,8 @@ public import CFSG.LocalAnalysis.SeitzReduction.E7PilotOuter
 public import CFSG.LocalAnalysis.SeitzReduction.E7PilotClassUF5Main
 public import CFSG.LocalAnalysis.SeitzReduction.E7PilotPositionB
 public import CFSG.LocalAnalysis.SeitzReduction.E7PilotPositionOuter
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -27,7 +29,7 @@ theorem conj_inv_mem_sup_zpowers_of_conj_mem_E7 (hset : StandardSetting G L) {f 
     (hKt : centralizer (L : Set G) ⊓ centralizer ({t} : Set G) = zpowers t) {g : G}
     (hw : g⁻¹ * t * g ∈ L) :
     g * t * g⁻¹ ∈ centralizer ({t} : Set G) ∧ g * t * g⁻¹ ∈ L ⊔ zpowers t := by
-  have := F4Pilot.finite_of_natCard_eq_two_pow hK
+  have := finite_of_card_eq_two_pow hK
   have htK : t ∈ centralizer (L : Set G) ⊓ centralizer ({t} : Set G) := hKt ▸ mem_zpowers t
   have htC : t ∈ centralizer (L : Set G) := htK.1
   have htt : t * t = 1 := by rw [← sq, ← ht, pow_orderOf_eq_one]
@@ -51,7 +53,7 @@ theorem conj_inv_mem_sup_zpowers_of_conj_mem_E7 (hset : StandardSetting G L) {f 
       exact hsL
     have h := conj_inv_not_mem_sup_zpowers_E7 hset he' hK e ht hKt hsC' hsL'
     rw [inv_inv] at h
-    exact h (mem_sup_left hw)
+    exact h (Subgroup.mem_sup_left hw)
   ·
     have hodd : Odd (2 * e' + 1) := ⟨e', rfl⟩
     have hss : s * s = 1 := by
@@ -96,7 +98,7 @@ theorem forall_inner_of_conj_mem_E7 (hset : StandardSetting G L) {f : ℕ} (hf :
       calc t * y * x * (t * y)⁻¹ = t * (y * x * y⁻¹) * t⁻¹ := by group
         _ = (y * x * y⁻¹) * t * t⁻¹ := by rw [hc]
         _ = y * x * y⁻¹ := by group
-  refine ⟨g⁻¹ * y * g, EPilot.conj_mem_conjugate hyL g, ?_⟩
+  refine ⟨g⁻¹ * y * g, LocalAnalysis.GorensteinLyons.mem_conjugate_of_mem_wc hyL g, ?_⟩
   rintro _ ⟨x, hx, rfl⟩
   have hx' : (MulAut.conj g⁻¹).toMonoidHom x = g⁻¹ * x * g := by
     simp
@@ -223,8 +225,8 @@ theorem exists_conj_eq_e7UVRep_le_centralizer_mulEquiv_E7 (hset : StandardSettin
     ∃ (k : Bool) (g₁ : G), g₁⁻¹ * t * g₁ = (e.symm (e7UVRep K k) : G) ∧
       ∃ P : Subgroup G, P ≤ centralizer (X : Set G) ⊓ centralizer ({g₁⁻¹ * t * g₁} : Set G) ∧
         Nonempty (P ≃* EPilot.perpLevi .E7 K) := by
-  have := F4Pilot.finite_of_natCard_eq_two_pow hK
-  have := F4Pilot.charP_two_of_natCard_eq_two_pow hK
+  have := finite_of_card_eq_two_pow hK
+  have := charTwo_of_natCard_eq_two_pow hK
   have hq : 4 ≤ Nat.card K := by
     rw [hK]
     calc 4 = 2 ^ 2 := by norm_num
@@ -246,8 +248,8 @@ theorem exists_le_centralizer_mulEquiv_of_conj_mem_E7 (hset : StandardSetting G 
       g₁⁻¹ * t * g₁ = y ∧ ∃ P : Subgroup G,
         P ≤ centralizer (X : Set G) ⊓ centralizer ({g₁⁻¹ * t * g₁} : Set G) ∧
           Nonempty (P ≃* EPilot.perpLevi .E7 K) := by
-  have := F4Pilot.finite_of_natCard_eq_two_pow hK
-  have := F4Pilot.charP_two_of_natCard_eq_two_pow hK
+  have := finite_of_card_eq_two_pow hK
+  have := charTwo_of_natCard_eq_two_pow hK
   obtain ⟨k, g₁, hg₁, P, hP, hPD⟩ :=
     exists_conj_eq_e7UVRep_le_centralizer_mulEquiv_E7 hset hf hK e ht hKt hw hXodd hXJ
   refine ⟨g₁, (e.symm (e7UVRep K k) : G),

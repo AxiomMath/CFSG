@@ -36,7 +36,7 @@ theorem _root_.CFSG.CGT.Timmesfeld75.Sec4Hyp.false_of_outer_fixed
     have e : (g⁻¹)⁻¹ * x * g⁻¹ = t := by rw [hxg]; group
     exact mem_conjSubgroup.2 (e ▸ ht)
   have hTxWC : IsWC (conjSubgroup g⁻¹ T) := h.pair.wc.conj g⁻¹
-  have hxx : x * x = 1 := elemAbelian_mul_self hTxWC.1 hxTx
+  have hxx : x * x = 1 := Sporadic.Co2Heavy.mul_self_of_isElemAbelian hTxWC.1 hxTx
   have hxnT : x ∉ T := by
     intro hxT'
     refine hout x⁻¹ (T.inv_mem hxT') ?_
@@ -58,7 +58,7 @@ theorem _root_.CFSG.CGT.Timmesfeld75.Sec4Hyp.false_of_outer_fixed
     exact this
   have hU0 := h.inf_sec4N_eq_bot_of_not_normalizer hxT hxN hxnN hxnT hy hxy hTx hxTx
   obtain ⟨F, hFTx, hF4, hFN, hFc⟩ := h.exists_big_F hnab h16 hL16 hxT hx₁ hxN hxnT hTx hxTx
-  have hFab : IsElemAbelian 2 F := isElemAbelian_of_le hTxWC.1 hFTx
+  have hFab : IsElemAbelian 2 F := Quasithin.S153D.isElemAbelian_mono_152 hTxWC.1 hFTx
   have hFNN := h.le_normalizer_of_F hAsc h215 h26 hId hnab hind hq h16 hFab hFN hFc
   obtain ⟨f, P, _, _, π, e, hf, hsurj, hker, S, S₁, hS, hS₁, hS₁ne⟩ := h.exists_pi_two hAsc hq
   have hW' := hW f P hf e
@@ -69,7 +69,7 @@ theorem _root_.CFSG.CGT.Timmesfeld75.Sec4Hyp.false_of_outer_fixed
       w * y * w⁻¹ ∈ sec4Y T T₁ T₂ := fun w hw y hy => by
     have := hn.conj_mem ⟨y, h.sec4Y_le_normalizer hy⟩ (Subgroup.mem_subgroupOf.2 hy) ⟨w, hw⟩
     exact Subgroup.mem_subgroupOf.1 this
-  have hff : ∀ w ∈ F, w * w = 1 := fun w hw => elemAbelian_mul_self hFab hw
+  have hff : ∀ w ∈ F, w * w = 1 := fun w hw => Sporadic.Co2Heavy.mul_self_of_isElemAbelian hFab hw
   have hαex : ∀ (w : G) (hw : w ∈ F), ∃ α : MulAut P,
       (∀ y : ↥(sec4Y T T₁ T₂), α (π y) = π ⟨w * y * w⁻¹, hYinv w (hFNN w hw) y y.2⟩) ∧
         α * α = 1 := fun w hw =>

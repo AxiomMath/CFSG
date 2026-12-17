@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.Vol2.GoldschmidtSec53FactsDiagBase
 public import CFSG.Quasithin.Vol2.GoldschmidtSec53FactsBorAutMain
+import CFSG.Mathlib.Algebra.Group.End
 
 public section
 
@@ -24,17 +25,6 @@ structure BorelAutDiag (U H : Subgroup Y) (F E : Subgroup (MulAut Y)) : Prop
   F_E : ∀ σ ∈ F, ∀ e ∈ E, σ * e * σ⁻¹ ∈ E
   normal_form : ∀ α : MulAut Y, (∀ x : Y, α x ∈ U ↔ x ∈ U) →
     ∃ e ∈ E, ∃ σ ∈ F, α = e * σ
-
-theorem aut_mul_conj_mul_inv (β : MulAut Y) (h : Y) :
-    β * MulAut.conj h * β⁻¹ = MulAut.conj (β h) := by
-  ext z
-  simp [MulAut.mul_apply, MulAut.conj_apply]
-
-theorem comm_conj_aut_gen (β : MulAut Y) (h : Y) :
-    MulAut.conj h * β * (MulAut.conj h)⁻¹ * β⁻¹ = MulAut.conj (h * (β h)⁻¹) := by
-  have e2 : β * (MulAut.conj h)⁻¹ * β⁻¹ = MulAut.conj (β h)⁻¹ := by
-    rw [← map_inv (MulAut.conj : Y →* MulAut Y) h, aut_mul_conj_mul_inv, map_inv β h]
-  rw [mul_assoc, mul_assoc, ← mul_assoc β, e2, ← map_mul]
 
 theorem lieAut_of_borelAutDiag [Finite Y] {U H : Subgroup Y} {F E : Subgroup (MulAut Y)}
     (D : BorelAutDiag U H F E) (A : LieAmalgamExt Y) (hTD : A.TD = U)
@@ -91,7 +81,7 @@ theorem lieAut_of_borelAutDiag [Finite Y] {U H : Subgroup Y} {F E : Subgroup (Mu
     refine ⟨fun ha => D.F_E σ hσ a ha, fun ha => ?_⟩
     have := D.F_E σ⁻¹ (F.inv_mem hσ) _ ha
     simpa [mul_assoc] using this
-  have hW : Group.IsSolvable ↥(E ⊔ F) := A3.isSolvable_sup_of_le_normalizer hFn
+  have hW : Group.IsSolvable ↥(E ⊔ F) := B1Red.isSolvable_sup_of_isSolvable_of_le_normalizer hFn
   have hle : A.N1 ⊓ A.N2 ≤ E ⊔ F := by
     intro β hβ
     obtain ⟨e, he, σ, hσ, rfl⟩ := hnf β hβ
@@ -111,8 +101,8 @@ theorem lieAut_of_borelAutDiag [Finite Y] {U H : Subgroup Y} {F E : Subgroup (Mu
     intro h hh
     have hhB : h ∈ Subgroup.normalizer (U : Set Y) := D.H_le hh
     have hc : (MulAut.conj h : MulAut Y) ∈ A.N1 ⊓ A.N2 :=
-      ⟨⟨A.inn_le ⟨h, rfl⟩, conj_mem_autStab (hBP1 hhB)⟩,
-        ⟨A.inn_le ⟨h, rfl⟩, conj_mem_autStab (hBP2 hhB)⟩⟩
+      ⟨⟨A.inn_le ⟨h, rfl⟩, D4Hex.conj_mem_autStab (hBP1 hhB)⟩,
+        ⟨A.inn_le ⟨h, rfl⟩, D4Hex.conj_mem_autStab (hBP2 hhB)⟩⟩
     have hγ : MulAut.conj h * β * (MulAut.conj h)⁻¹ * β⁻¹ ∈ pCoreOf 2 (A.N1 ⊓ A.N2) := by
       have := (Subgroup.mem_normalizer_iff.mp (hRn hc) β).mp hβR
       exact Subgroup.mul_mem _ this (Subgroup.inv_mem _ hβR)
@@ -141,6 +131,6 @@ theorem lieAut_of_borelAutDiag [Finite Y] {U H : Subgroup Y} {F E : Subgroup (Mu
   have hmem : β ∈ (perfectCore A.P1).map (MulAut.conj : Y →* MulAut Y) :=
     ⟨u, hUP hu, (hβσ.trans hue).symm⟩
   rw [← perfectCore_map_inj (MulAut.conj : Y →* MulAut Y) hinj A.P1] at hmem
-  exact perfectCore_mono (map_conj_le_N1 A) hmem
+  exact perfectCore_mono (F431.map_conj_le_N1 A) hmem
 
 end CFSG.Quasithin.H13.Sec53F.BA

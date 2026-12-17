@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.WeakClosure81.GF2Reps136S
 public import CFSG.LocalAnalysis.WeakClosure81.GF2Reps136TwoB1
 public import CFSG.LocalAnalysis.WeakClosure81.GF2Reps136TwoA
 public import CFSG.LocalAnalysis.WeakClosure81.GF2RepsIrr
+import CFSG.Shared.Assembly.Subnormal
 
 public section
 
@@ -15,42 +16,6 @@ open CFSG.Blueprint (LieModel)
 open scoped commutatorElement Pointwise Matrix
 
 variable {W : Type} [CommGroup W] [Finite W]
-
-omit [Finite W] in
-private theorem w1369_le_stabSub_of_stableUnder {A : Subgroup (MulAut W)} {U : Subgroup W}
-    (hA : StableUnder A U) : A ≤ stabSub U := by
-  intro a ha
-  rw [mem_stabSub]
-  intro u
-  exact ⟨fun hu => by
-      have h1 := hA a⁻¹ (A.inv_mem ha) (a u) hu
-      simpa using h1,
-    hA a ha u⟩
-
-omit [Finite W] in
-private theorem w1369_stableUnder_sup_of_stable {A B : Subgroup (MulAut W)} {U : Subgroup W}
-    (hA : StableUnder A U) (hB : StableUnder B U) : StableUnder (A ⊔ B) U := by
-  have hle : A ⊔ B ≤ stabSub U :=
-    sup_le (w1369_le_stabSub_of_stableUnder hA) (w1369_le_stabSub_of_stableUnder hB)
-  intro y hy u hu
-  exact (mem_stabSub.mp (hle hy) u).2 hu
-
-omit [Finite W] in
-private theorem w1369_centralizer_sup_eq (A B : Subgroup (MulAut W)) :
-    Subgroup.centralizer ((A ⊔ B : Subgroup (MulAut W)) : Set (MulAut W)) =
-      Subgroup.centralizer (A : Set (MulAut W)) ⊓
-        Subgroup.centralizer (B : Set (MulAut W)) := by
-  rw [Subgroup.sup_eq_closure, Subgroup.centralizer_closure]
-  ext g
-  rw [Subgroup.mem_inf, Subgroup.mem_centralizer_iff, Subgroup.mem_centralizer_iff,
-    Subgroup.mem_centralizer_iff]
-  constructor
-  · intro hg
-    exact ⟨fun a ha => hg a (Set.mem_union_left _ ha),
-      fun b hb => hg b (Set.mem_union_right _ hb)⟩
-  · rintro ⟨hA', hB'⟩ c (hc | hc)
-    · exact hA' c hc
-    · exact hB' c hc
 
 omit [Finite W] in
 private theorem w1369_commSub_sup_right (X Y : Subgroup (MulAut W)) :
@@ -87,13 +52,6 @@ private theorem w1369_commSub_sup_right (X Y : Subgroup (MulAut W)) :
   rintro _ ⟨g, hg, w, -, rfl⟩
   exact hT hg w
 
-private theorem w1369_commutator_self_of_isQuasisimple {G : Type*} [Group G]
-    {L : Subgroup G} (h : CFSG.Open.IsQuasisimple ↥L) : ⁅L, L⁆ = L := by
-  have h1 : (commutator ↥L).map L.subtype = ⁅L, L⁆ := by
-    rw [commutator_def, Subgroup.map_commutator, Subgroup.map_top, Subgroup.range_subtype]
-  rw [h.1] at h1
-  rw [← h1, Subgroup.map_top, Subgroup.range_subtype]
-
 omit [Finite W] in
 private theorem w1369_commSub_commSub_eq_of_perfect {K : Subgroup (MulAut W)}
     (hKperf : ⁅K, K⁆ = K) :
@@ -119,7 +77,7 @@ private theorem w1369_commSub_Wd_eq_bot_of_comm {L X K : Subgroup (MulAut W)}
     rw [← h1, mul_inv_cancel_right]
     exact hl
   have hLpstab : StableUnder (L ⊔ X) (Wd L) :=
-    w1369_stableUnder_sup_of_stable hLstab hXstab
+    f4f_stableUnder_sup hLstab hXstab
   have hKpair : StabPair K (Wd L) ⊥ := fun k hk =>
     ⟨hKstab k hk, fun z hz => by
       rw [Subgroup.mem_bot.mp hz, map_one]
@@ -147,7 +105,7 @@ private theorem w1369_case_b_contra {L X K : Subgroup (MulAut W)} {Y : Subgroup 
     (hKcomm : ⁅K, L ⊔ X⁆ = ⊥) (hKstab : StableUnder K (Wd L))
     (hK_Wd : commSub ⊤ K = Wd L) (hWd_ne_bot : Wd L ≠ ⊥) :
     False := by
-  have hKperf : ⁅K, K⁆ = K := w1369_commutator_self_of_isQuasisimple hKcomp.2.2
+  have hKperf : ⁅K, K⁆ = K := AGLEmbedding.commutator_eq_self_of_open_isQuasisimple hKcomp.2.2
   have htriv : commSub (Wd L) K = ⊥ :=
     w1369_commSub_Wd_eq_bot_of_comm hS hC hXL hKstab hKcomm
   have hperf : commSub (commSub ⊤ K) K = commSub ⊤ K :=
@@ -171,9 +129,9 @@ theorem swap_T (_hw2 : ∀ w : W, w ^ 2 = 1) {Y : Subgroup (MulAut W)} {t : MulA
   let B : Subgroup (MulAut W) := Lc X h
   have hXcomp : IsComponentOf X Y := (swap_comp S).1
   have hAcomp : IsComponentOf A Y :=
-    CFSG.LargeExtraspecial.S5.isComponentOf_map_conj S.ctx.comp hhY
+    CGT.Foote82.BranchAAux.isComponentOf_conj S.ctx.comp hhY
   have hBcomp : IsComponentOf B Y :=
-    CFSG.LargeExtraspecial.S5.isComponentOf_map_conj hXcomp hhY
+    CGT.Foote82.BranchAAux.isComponentOf_conj hXcomp hhY
   have hmap : Lp.map (MulAut.conj h).toMonoidHom = A ⊔ B := by
     simp only [Lp, A, B, X, Lc, Subgroup.map_sup]
   have hAneB : A ≠ B := by
@@ -224,12 +182,12 @@ theorem swap_T (_hw2 : ∀ w : W, w ^ 2 = 1) {Y : Subgroup (MulAut W)} {t : MulA
           exact w1369_commSub_top_map_conj L h
         exact h1.symm.trans hWdA
       have hBcommL : ⁅B, L⁆ = ⊥ :=
-        CFSG.LargeExtraspecial.S5.commute_of_isComponentOf_ne hBcomp S.ctx.comp hBL
+        UniquenessCase.PartTwo.s15_semiBot_commute_of_isComponentOf_ne hBcomp S.ctx.comp hBL
       have hBcommX : ⁅B, X⁆ = ⊥ :=
-        CFSG.LargeExtraspecial.S5.commute_of_isComponentOf_ne hBcomp hXcomp hBX
+        UniquenessCase.PartTwo.s15_semiBot_commute_of_isComponentOf_ne hBcomp hXcomp hBX
       have hBcent : B ≤ Subgroup.centralizer ((L ⊔ X : Subgroup (MulAut W)) :
           Set (MulAut W)) := by
-        rw [w1369_centralizer_sup_eq]
+        rw [w16g_centralizer_sup]
         exact le_inf (Subgroup.commutator_eq_bot_iff_le_centralizer.mp hBcommL)
           (Subgroup.commutator_eq_bot_iff_le_centralizer.mp hBcommX)
       have hBcommLp : ⁅B, L ⊔ X⁆ = ⊥ :=
@@ -260,14 +218,14 @@ theorem swap_T (_hw2 : ∀ w : W, w ^ 2 = 1) {Y : Subgroup (MulAut W)} {t : MulA
         rw [w1369_commSub_top_map_conj X h, hXeq]
       exact h1.symm.trans hWdB
     have hAcommL : ⁅A, L⁆ = ⊥ :=
-      CFSG.LargeExtraspecial.S5.commute_of_isComponentOf_ne hAcomp S.ctx.comp
+      UniquenessCase.PartTwo.s15_semiBot_commute_of_isComponentOf_ne hAcomp S.ctx.comp
         (fun h' => hA_notin (Or.inl h'))
     have hAcommX : ⁅A, X⁆ = ⊥ :=
-      CFSG.LargeExtraspecial.S5.commute_of_isComponentOf_ne hAcomp hXcomp
+      UniquenessCase.PartTwo.s15_semiBot_commute_of_isComponentOf_ne hAcomp hXcomp
         (fun h' => hA_notin (Or.inr h'))
     have hAcent : A ≤ Subgroup.centralizer ((L ⊔ X : Subgroup (MulAut W)) :
         Set (MulAut W)) := by
-      rw [w1369_centralizer_sup_eq]
+      rw [w16g_centralizer_sup]
       exact le_inf (Subgroup.commutator_eq_bot_iff_le_centralizer.mp hAcommL)
         (Subgroup.commutator_eq_bot_iff_le_centralizer.mp hAcommX)
     have hAcommLp : ⁅A, L ⊔ X⁆ = ⊥ :=
@@ -291,16 +249,16 @@ theorem swap_T (_hw2 : ∀ w : W, w ^ 2 = 1) {Y : Subgroup (MulAut W)} {t : MulA
   have hBL : B ≠ L := fun h => hB_notin (Or.inl h)
   have hBX : B ≠ X := fun h => hB_notin (Or.inr h)
   have hAcommL : ⁅A, L⁆ = ⊥ :=
-    CFSG.LargeExtraspecial.S5.commute_of_isComponentOf_ne hAcomp S.ctx.comp hAL
+    UniquenessCase.PartTwo.s15_semiBot_commute_of_isComponentOf_ne hAcomp S.ctx.comp hAL
   have hAcommX : ⁅A, X⁆ = ⊥ :=
-    CFSG.LargeExtraspecial.S5.commute_of_isComponentOf_ne hAcomp hXcomp hAX
+    UniquenessCase.PartTwo.s15_semiBot_commute_of_isComponentOf_ne hAcomp hXcomp hAX
   have hBcommL : ⁅B, L⁆ = ⊥ :=
-    CFSG.LargeExtraspecial.S5.commute_of_isComponentOf_ne hBcomp S.ctx.comp hBL
+    UniquenessCase.PartTwo.s15_semiBot_commute_of_isComponentOf_ne hBcomp S.ctx.comp hBL
   have hBcommX : ⁅B, X⁆ = ⊥ :=
-    CFSG.LargeExtraspecial.S5.commute_of_isComponentOf_ne hBcomp hXcomp hBX
+    UniquenessCase.PartTwo.s15_semiBot_commute_of_isComponentOf_ne hBcomp hXcomp hBX
   have hABcent : A ⊔ B ≤ Subgroup.centralizer ((L ⊔ X : Subgroup (MulAut W)) :
       Set (MulAut W)) := by
-    rw [w1369_centralizer_sup_eq]
+    rw [w16g_centralizer_sup]
     refine le_inf (sup_le ?_ ?_) (sup_le ?_ ?_)
     · exact Subgroup.commutator_eq_bot_iff_le_centralizer.mp hAcommL
     · exact Subgroup.commutator_eq_bot_iff_le_centralizer.mp hBcommL
@@ -323,7 +281,7 @@ theorem swap_T (_hw2 : ∀ w : W, w ^ 2 = 1) {Y : Subgroup (MulAut W)} {t : MulA
     rw [← h1, mul_inv_cancel_right]
     exact hl
   have hABstab : StableUnder (A ⊔ B) (Wd L) :=
-    w1369_stableUnder_sup_of_stable hAstab hBstab
+    f4f_stableUnder_sup hAstab hBstab
   have htriv : commSub (Wd L) (A ⊔ B) = ⊥ :=
     w1369_commSub_Wd_eq_bot_of_comm hS hC hXL hABstab hABcomm
   have hcommLp : commSub ⊤ Lp = Wd L := by

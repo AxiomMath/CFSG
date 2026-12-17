@@ -2,6 +2,9 @@ module
 
 public import CFSG.Sporadic.Fi24.WSpec
 public import Certificates.Data.CFSGNative.Fi24.Sep
+import CFSG.Init.Data.UInt.BasicAux
+import CFSG.Mathlib.Algebra.BigOperators.Group.Finset.Defs
+import CFSG.Mathlib.Data.Nat.Init
 
 public section
 
@@ -148,11 +151,6 @@ theorem frEntry_zero (Y : Array W) (b : ℕ) : frEntry Y b 0 = W.zero := by
     | succ n ih => rw [Nat.fold_succ, ih]; simp
   exact key 8
 
-private theorem byte_toNat (w s : UInt64) :
-    ((w >>> s) &&& 255).toNat = w.toNat >>> (s.toNat % 64) % 256 := by
-  rw [UInt64.toNat_and, UInt64.toNat_shiftRight, show (255 : UInt64).toNat = 2 ^ 8 - 1 from rfl,
-    Nat.and_two_pow_sub_one_eq_mod]
-
 theorem frStep_eq (Y : Array W) {b : ℕ} (hb : b < 98) (xp xm s : UInt64) (acc : W) :
     frStep (frTable Y) (256 * b) xp xm s acc =
       (acc.add (frEntry Y b (xp.toNat >>> (s.toNat % 64) % 256))).sub
@@ -238,13 +236,6 @@ private theorem foldl_frStep_spec {Y : Array W} (hY : RowsWF Y) {b : ℕ} (xp xm
     refine ⟨h1, ?_⟩
     rw [h2, hv, hs, add_assoc]
     conv_rhs => rw [sum_range_succ]
-
-private theorem sum_range_mul_eq {M : Type*} [AddCommMonoid M] (f : ℕ → M) {n a b : ℕ}
-    (h : n = b * a) : ∑ j ∈ range n, f j = ∑ i ∈ range a, ∑ j ∈ range b, f (b * i + j) := by
-  subst h
-  induction a with
-  | zero => simp
-  | succ a ih => rw [Nat.mul_succ, sum_range_add, ih, sum_range_succ]
 
 @[expose] def contrib (Y : Array W) (a : W) (c j : ℕ) : ZMod 3 :=
   (bitZ (a.bitP j) - bitZ (a.bitM j)) * (rowW Y j).val c
@@ -458,16 +449,12 @@ theorem W.canon_val {a : W} (h : a.canon = true) {j : ℕ} (hj : 781 ≤ j) : a.
   obtain ⟨hp, hm⟩ := W.canon_bits h hj
   unfold W.val; rw [hp, hm]; rfl
 
-private theorem bitVal_inj : ∀ p m p' m' : Bool, (p && m) = false → (p' && m') = false →
-    bitVal p m = bitVal p' m' → p = p' ∧ m = m' := by
-  decide
-
 theorem W.eq_of_val {a b : W} (ha : a.canon = true) (hb : b.canon = true)
     (h : ∀ j < 781, a.val j = b.val j) : a = b := by
   have hbits : ∀ j, a.bitP j = b.bitP j ∧ a.bitM j = b.bitM j := by
     intro j
     by_cases hj : j < 781
-    · exact bitVal_inj _ _ _ _ (W.not_both (W.canon_wf ha) j) (W.not_both (W.canon_wf hb) j)
+    · exact F3.Native.bitVal_inj _ _ _ _ (W.not_both (W.canon_wf ha) j) (W.not_both (W.canon_wf hb) j)
         (h j hj)
     · obtain ⟨h1, h2⟩ := W.canon_bits ha (j := j) (by omega)
       obtain ⟨h3, h4⟩ := W.canon_bits hb (j := j) (by omega)
@@ -536,7 +523,7 @@ theorem W.canon_of_val {a : W} (ha : a.wf = true) (h : ∀ j, 781 ≤ j → a.va
       show (13 : UInt64).toNat % 64 = 13 from rfl]
     by_cases h' : 13 + t < 64
     · rw [hx _ (by omega) h']; simp
-    · rw [CFSG.Sporadic.Fi23.Native.testBit_toNat_ge _ (by omega)]; simp
+    · rw [testBit_toNat_ge _ (by omega)]; simp
   constructor
   · apply key
     intro t h1 h2

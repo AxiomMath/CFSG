@@ -1,8 +1,16 @@
 module
 
-public import CFSG.Sporadic.Schreier.MathieuOddCoreM24Check
 public import CFSG.Sporadic.Schreier.MathieuOddCoreAssembly
 public import CFSG.Sporadic.Schreier.M24Check
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import Certificates.Kernel.SporSch.Mathieu.M24Facts
+public import CFSG.Sporadic.Schreier.M24Base
+public meta import CFSG.Sporadic.Schreier.M24Base
+public meta import CFSG.Sporadic.Schreier.MathieuOddCoreCentral
+public import CFSG.Sporadic.Schreier.MathieuOddCoreM24Data
+public meta import CFSG.Sporadic.Schreier.MathieuOddCoreM24Data
+public meta import CFSG.Sporadic.Schreier.MathieuOddCoreWords
+import CFSG.Shared.Sporadic.Mathieu.M24
 
 public section
 
@@ -32,8 +40,8 @@ theorem m24_rep_data1 :
       Nat.card m24CentQ1.originalSubgroup = 7680 ∧
       OddWitness m24CentQ1.originalSubgroup 15 := by
   have hn : (24 : ℕ) < 2 ^ 32 := by norm_num
-  obtain ⟨-, -, hord⟩ := m24_oddcore_cover
-  obtain ⟨hc, ho, hcomm, hw⟩ := m24_oddcore_cent1
+  obtain ⟨-, -, hord⟩ := CertificateChecks.KernelSporSch.M24OC.cover
+  obtain ⟨hc, ho, hcomm, hw⟩ := CertificateChecks.KernelSporSch.M24OC.cent1
   refine ⟨evalCodes_mem _ m24_gens_mem _, ?_, ?_, ?_, oddWitness_of_oddWitnessOK hn _ hc hw⟩
   · exact (ordTest_iff perm_faithful (rep_toTable hn _) (by norm_num)).1
       (List.all_eq_true.1 hord _ (by rw [m24InvReps_eq]; simp))
@@ -51,8 +59,8 @@ theorem m24_rep_data2 :
       Nat.card m24CentQ2.originalSubgroup = 21504 ∧
       OddWitness m24CentQ2.originalSubgroup 21 := by
   have hn : (24 : ℕ) < 2 ^ 32 := by norm_num
-  obtain ⟨-, -, hord⟩ := m24_oddcore_cover
-  obtain ⟨hc, ho, hcomm, hw⟩ := m24_oddcore_cent2
+  obtain ⟨-, -, hord⟩ := CertificateChecks.KernelSporSch.M24OC.cover
+  obtain ⟨hc, ho, hcomm, hw⟩ := CertificateChecks.KernelSporSch.M24OC.cent2
   refine ⟨evalCodes_mem _ m24_gens_mem _, ?_, ?_, ?_, oddWitness_of_oddWitnessOK hn _ hc hw⟩
   · exact (ordTest_iff perm_faithful (rep_toTable hn _) (by norm_num)).1
       (List.all_eq_true.1 hord _ (by rw [m24InvReps_eq]; simp))
@@ -68,7 +76,7 @@ theorem m24_involution_centralizer_witness :
       OddWitness (centralizerIn NativeSporadic.M24 u) mu := by
   have hn : (24 : ℕ) < 2 ^ 32 := by norm_num
   have hQ : ValidSchreier m24Certificate := m24Certificate_check
-  obtain ⟨hok, hsz, -⟩ := m24_oddcore_cover
+  obtain ⟨hok, hsz, -⟩ := CertificateChecks.KernelSporSch.M24OC.cover
   obtain ⟨hr1, hro1, hK1, hKc1, hKw1⟩ := m24_rep_data1
   obtain ⟨hr2, hro2, hK2, hKc2, hKw2⟩ := m24_rep_data2
   have hA : m24gA ∈ m24Certificate.originalSubgroup := m24_gens_mem _ (by simp)
@@ -90,9 +98,9 @@ theorem m24_involution_centralizer_witness :
     simp only [List.mem_cons, List.not_mem_nil, or_false] at hd
     rcases hd with rfl | rfl
     · refine ⟨hK1, ?_, by rw [hKc1]; norm_num, hKw1⟩
-      rw [hsz.1, hKc1, m24Certificate_originalSubgroup, m24_card]
+      rw [hsz.1, hKc1, m24Certificate_originalSubgroup, CFSG.Sporadic.Mathieu.card_M24]
     · refine ⟨hK2, ?_, by rw [hKc2]; norm_num, hKw2⟩
-      rw [hsz.2, hKc2, m24Certificate_originalSubgroup, m24_card]
+      rw [hsz.2, hKc2, m24Certificate_originalSubgroup, CFSG.Sporadic.Mathieu.card_M24]
 
 theorem m24_inner_oddCore
     (t : NativeSporadic.M24) (ht : orderOf t = 2) :
@@ -101,7 +109,7 @@ theorem m24_inner_oddCore
 
 theorem m24_gens_not_comm : m24a * m24b ≠ m24b * m24a := by
   have hn : (24 : ℕ) < 2 ^ 32 := by norm_num
-  obtain ⟨hoa, hob, hws, -⟩ := m24_oddcore_aut
+  obtain ⟨hoa, hob, hws, -⟩ := CertificateChecks.KernelSporSch.M24OC.aut
   have ha' : orderOf m24gA = 2 :=
     (ordTest_iff perm_faithful (rep_toTable hn _) (by norm_num)).1 hoa
   have hb' : orderOf m24gB = 3 :=
@@ -114,16 +122,12 @@ theorem m24_gens_not_comm : m24a * m24b ≠ m24b * m24a := by
   rw [evalW_commutator] at hc
   exact mul_ne_mul_of_orderOf_commutator hc (by norm_num)
 
-theorem m24_center_eq_bot' :
-    Subgroup.center NativeSporadic.M24 = ⊥ :=
-  center_eq_bot_of_simple fam_m24_simplicity.2.2 m24_gens_not_comm
-
 theorem m24_mulAut_card :
     Nat.card (MulAut NativeSporadic.M24) ≤ Nat.card NativeSporadic.M24 := by
   have hn : (24 : ℕ) < 2 ^ 32 := by norm_num
   have hQ : ValidSchreier m24Certificate := m24Certificate_check
-  obtain ⟨hok, -, -⟩ := m24_oddcore_cover
-  obtain ⟨hoa, hob, hws, htot⟩ := m24_oddcore_aut
+  obtain ⟨hok, -, -⟩ := CertificateChecks.KernelSporSch.M24OC.cover
+  obtain ⟨hoa, hob, hws, htot⟩ := CertificateChecks.KernelSporSch.M24OC.aut
   rw [m24InvReps_eq] at hok htot
   obtain ⟨hr1, hro1, -, -, -⟩ := m24_rep_data1
   obtain ⟨hr2, hro2, -, -, -⟩ := m24_rep_data2
@@ -137,7 +141,7 @@ theorem m24_mulAut_card :
   have hwr : WordsRel m24AutWords m24gA m24gB :=
     (wordsTest_iff perm_faithful (rep_toTable hn _) (rep_toTable hn _) ha' hb' (by norm_num)
       (by norm_num) hpos).1 hws
-  have hbound := card_mulAut_le_wordPairs m24a m24b (closure_pair_eq_top m24_eq _ _)
+  have hbound := card_mulAut_le_wordPairs m24a m24b (closure_pair_top m24_eq _ _)
     m24AutWords ((wordsRel_coe (H := NativeSporadic.M24) m24AutWords m24a m24b).1 hwr)
   have hoa' : orderOf m24a = 2 := by rw [← Subgroup.orderOf_coe]; exact ha'
   have hob' : orderOf m24b = 3 := by rw [← Subgroup.orderOf_coe]; exact hb'
@@ -152,12 +156,12 @@ theorem m24_mulAut_card :
     (by norm_num) hpos (pairTables_spec hn hA hB) [m24Rep1, m24Rep2] hrepsA 40000 hok
   rw [htot, m24Certificate_originalSubgroup] at hcount
   rw [hcount] at hbound
-  rw [m24_card]
+  rw [CFSG.Sporadic.Mathieu.card_M24]
   exact hbound
 
 theorem m24_outer_oddCore
     (α : MulAut NativeSporadic.M24) (_hα2 : α * α = 1)
     (hα : α ∉ inner NativeSporadic.M24) : CFSG.oddCore (fixSub α) = ⊥ :=
-  (outer_vacuous_of_card_le m24_center_eq_bot' m24_mulAut_card α hα).elim
+  (outer_vacuous_of_card_le RankThree.PartTwo.Sec21.Item21Early2Proof.center_nativeM24_eq_bot m24_mulAut_card α hα).elim
 
 end CFSG.Sporadic.Schreier

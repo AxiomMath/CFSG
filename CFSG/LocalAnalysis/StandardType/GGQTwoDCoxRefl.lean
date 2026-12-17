@@ -18,22 +18,10 @@ theorem qtwoParabRefl_conj {m : ℕ} {u r : (ggCoxeterMatrixD m).Group}
     (π : Equiv.Perm (Fin m)) : (ggCoxeterMatrixD m).Group :=
   e.symm ⟨dPerm m π, dPerm_mem_dEven m π⟩
 
-private theorem plh_e_dPermW {m : ℕ} (e : (ggCoxeterMatrixD m).Group ≃* dEven m)
+public theorem plh_e_dPermW {m : ℕ} (e : (ggCoxeterMatrixD m).Group ≃* dEven m)
     (π : Equiv.Perm (Fin m)) :
     ((e (dPermW e π) : dEven m) : DVec m ≃ₗ[ZMod 3] DVec m) = dPerm m π := by
   rw [dPermW, MulEquiv.apply_symm_apply]
-
-private theorem plh_e_simple_of_lt {m : ℕ} {e : (ggCoxeterMatrixD m).Group ≃* dEven m}
-    (he : IsDEquiv m e) {j : Fin m} (hj : j.val + 1 < m) :
-    ((e ((ggCoxeterMatrixD m).simple j) : dEven m) : DVec m ≃ₗ[ZMod 3] DVec m) =
-      dTau m false j ⟨j.val + 1, hj⟩ := by
-  have hdec : decide (j.val + 1 = m) = false := by
-    have hne : j.val + 1 ≠ m := by omega
-    simp [hne]
-  have hlo : OrthTorus.simpleLo j = j := Fin.ext (OrthTorus.simpleLo_of_lt hj)
-  have hhi : OrthTorus.simpleHi j = ⟨j.val + 1, hj⟩ :=
-    Fin.ext (OrthTorus.simpleHi_of_lt hj)
-  rw [he j, hdec, hlo, hhi]
 
 private theorem plh_e_simple_last {m : ℕ} (hm : 4 ≤ m)
     {e : (ggCoxeterMatrixD m).Group ≃* dEven m} (he : IsDEquiv m e)

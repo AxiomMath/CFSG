@@ -88,7 +88,7 @@ theorem ggNbrLangTriD4Core_of_hyperplane {G : Type} [Group G] [Finite G]
   ·
     have h1' : (k : G) * (b₀ * (k : G) * b₀⁻¹)⁻¹ = (h : G) := by
       have hc := congrArg Subtype.val hke
-      simpa [ggBsAut, normalizerMonoidHom_coe] using hc
+      simpa [ggBsAut, CFSG.nmh_coe] using hc
     calc (k : G) * b₀ * (k : G)⁻¹ =
         ((k : G) * (b₀ * (k : G) * b₀⁻¹)⁻¹) * b₀ := by group
       _ = (h : G) * b₀ := by rw [h1']

@@ -7,6 +7,7 @@ import CFSG.RankThree.PartTwo.KFacts.K71Residual
 import CFSG.LocalAnalysis.UniquenessCase.PartOne.Section8.Eight102AltTen
 import CFSG.LocalAnalysis.StandardType.UnitaryCenterScalar
 import CFSG.LocalAnalysis.UniquenessCase.PartTwo.FifteenKTableRankMap
+import CFSG.Shared.LocalAnalysis.UniquenessCase.UCFront08
 
 public section
 

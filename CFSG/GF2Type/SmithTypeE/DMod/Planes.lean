@@ -191,3 +191,30 @@ theorem mem_planeSpan_fBasis_iff {x : V12} : x ∈ planeSpan fBasis ↔ x.1 = 0 
     rw [xorComb_fBasis_eq (enc12 x / 64) (by omega), e, dec12_enc12]
 
 end CFSG.GF2Type.SmithTypeE.DMod
+
+end
+
+namespace CFSG.GF2Type.SmithTypeE.E7
+open CFSG.GF2Type.SmithTypeE.DMod
+
+public theorem bit_smul (b : Bool) (v : V) : bit b • v = if b then v else 0 := by
+  cases b <;> simp [bit]
+
+end CFSG.GF2Type.SmithTypeE.E7
+
+namespace CFSG.GF2Type.SmithTypeE.E7
+open CFSG.GF2Type.SmithTypeE.DMod
+
+public theorem decode32_foldl_xor (p : ℕ → Bool) (f : ℕ → ℕ) (n : ℕ) :
+    decode32 ((List.range n).foldl (fun acc t => if p t then acc ^^^ f t else acc) 0) =
+      ∑ t ∈ Finset.range n, bit (p t) • decode32 (f t) := by
+  induction n with
+  | zero => simp [decode32_zero]
+  | succ n ih =>
+    rw [List.range_succ, List.foldl_append, Finset.sum_range_succ, ← ih]
+    simp only [List.foldl_cons, List.foldl_nil, bit_smul]
+    split_ifs
+    · rw [decode32_xor]
+    · rw [add_zero]
+
+end CFSG.GF2Type.SmithTypeE.E7

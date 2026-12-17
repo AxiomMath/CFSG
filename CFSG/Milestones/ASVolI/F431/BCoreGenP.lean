@@ -1,6 +1,8 @@
 module
 
 public import CFSG.Milestones.ASVolI.F431.BCoreGen
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -10,23 +12,19 @@ open CFSG.ASVolI.ChF CFSG.Quasithin
 
 section Perfect
 
-theorem burnsideF4m_perfect_map {A B : Type} [Group A] [Group B] (φ : A →* B) {S : Subgroup A}
-    (hS : ⁅S, S⁆ = S) : ⁅S.map φ, S.map φ⁆ = S.map φ := by
-  rw [← Subgroup.map_commutator, hS]
-
 theorem burnsideF4m_perf_transport {C D : Type} [Group C] [Group D] (e : C ≃* D)
     (h : ∀ S : Subgroup (MulAut C), ⁅S, S⁆ = S → S ≤ (MulAut.conj : C →* MulAut C).range)
     (S : Subgroup (MulAut D)) (hS : ⁅S, S⁆ = S) :
     S ≤ (MulAut.conj : D →* MulAut D).range := by
   intro α hα
   have h1 := h (S.map (MulAut.congr e).symm.toMonoidHom)
-    (burnsideF4m_perfect_map _ hS) ⟨α, hα, rfl⟩
+    (ka_orth_perfect_map _ hS) ⟨α, hα, rfl⟩
   obtain ⟨g, hg⟩ := h1
   refine ⟨e g, ?_⟩
   have h2 := congrArg (MulAut.congr e) hg
   rw [MulEquiv.coe_toMonoidHom, MulEquiv.apply_symm_apply] at h2
   rw [← h2]
-  exact (burnsideF4m_congr_conj e g).symm
+  exact (congr_conj' e g).symm
 
 theorem burnsideF4m_perfectCore_eq_inf_of_perfect {E : Type} [Group E] [Finite E]
     {Gp : Subgroup E} [Gp.Normal] (hcen : Subgroup.centralizer (Gp : Set E) = ⊥)
@@ -35,7 +33,7 @@ theorem burnsideF4m_perfectCore_eq_inf_of_perfect {E : Type} [Group E] [Finite E
     perfectCore M = perfectCore (Gp ⊓ M) := by
   have hinj := burnsideF4d_rho_injective hcen
   have hP := perfectCore_perfect M
-  have h1 := hperf _ (burnsideF4m_perfect_map (burnsideF4d_rho Gp) hP)
+  have h1 := hperf _ (ka_orth_perfect_map (burnsideF4d_rho Gp) hP)
   have hle : perfectCore M ≤ Gp := by
     intro x hx
     obtain ⟨g, hg⟩ := h1 ⟨x, hx, rfl⟩

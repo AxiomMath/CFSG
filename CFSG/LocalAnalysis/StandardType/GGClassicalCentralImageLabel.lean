@@ -92,8 +92,8 @@ theorem nonempty_mulEquiv_statedSp_of_hasLabel {G : Type} [Group G] [Finite G] {
   obtain ⟨ψ, -, hker, hrange⟩ := ggCentralImage_PSp_of_hasLabel hX hm hf h
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   have hcent : Subgroup.center (ggU .PSp m f).K = ⊥ :=
-    CFSG.ClassicalGroups.Symplectic.center_statedSp_eq_bot_of_charP_two (m := m)
-      (F := GaloisField 2 f) (by omega)
+    Timmesfeld.Transvection.center_statedSp_eq_bot (n := m)
+      (K := GaloisField 2 f) (by omega)
   have hinj : Function.Injective ψ := by
     rw [← MonoidHom.ker_eq_bot_iff ψ]
     rw [hcent] at hker

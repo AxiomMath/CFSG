@@ -3,58 +3,13 @@ module
 public import CFSG.RankThree.PartTwo.Sec21.HeringFFPaperReduce
 public import CFSG.RankThree.PartTwo.Sec21.HeringFFLTransfer
 public import CFSG.RankThree.PartTwo.Sec6.Item612Local
+import CFSG.Mathlib.GroupTheory.Sylow
 
 public section
 
 namespace CFSG.RankThree.PartTwo.Sec21
 
 open CFSG CFSG.RankThree CFSG.RankThree.LocalRank CFSG.RankThree.PartTwo
-
-private theorem comm_of_isPGroup_of_cyclic_sylow {H : Type} [Group H] [Finite H]
-    (hS : ∀ P : Sylow 3 H, IsCyclic ↥(P : Subgroup H)) {R : Subgroup H} (hR : IsPGroup 3 R)
-    {r s : H} (hr : r ∈ R) (hs : s ∈ R) : r * s = s * r := by
-  have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
-  obtain ⟨P, hRP⟩ := hR.exists_le_sylow
-  have := hS P
-  exact congrArg Subtype.val
-    ((inferInstance : IsMulCommutative ↥(P : Subgroup H)).is_comm.comm ⟨r, hRP hr⟩ ⟨s, hRP hs⟩)
-
-private theorem mem_zpowers_of_cyclic_sylow {H : Type} [Group H] [Finite H]
-    (hS : ∀ P : Sylow 3 H, IsCyclic ↥(P : Subgroup H)) {u v : H} (hu3 : u ^ 3 = 1)
-    (hu1 : u ≠ 1) (hv3 : v ^ 3 = 1) (hv1 : v ≠ 1) (huv : Commute u v) :
-    u ∈ Subgroup.zpowers v := by
-  have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
-  have hou : orderOf u = 3 := orderOf_eq_prime hu3 hu1
-  have hov : orderOf v = 3 := orderOf_eq_prime hv3 hv1
-  have hzu : IsPGroup 3 (Subgroup.zpowers u) :=
-    IsPGroup.of_card (n := 1) (by rw [Nat.card_zpowers, hou, pow_one])
-  have hzv : IsPGroup 3 (Subgroup.zpowers v) :=
-    IsPGroup.of_card (n := 1) (by rw [Nat.card_zpowers, hov, pow_one])
-  have hle : Subgroup.zpowers u ≤
-      Subgroup.normalizer ((Subgroup.zpowers v : Subgroup H) : Set H) := by
-    rw [Subgroup.zpowers_le]
-    refine Subgroup.centralizer_le_normalizer _ ?_
-    rw [Subgroup.mem_centralizer_iff]
-    rintro h hh
-    obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.mp hh
-    exact huv.symm.zpow_left k
-  obtain ⟨P, hP⟩ := (IsPGroup.to_sup_of_normal_right' hzu hzv hle).exists_le_sylow
-  have := hS P
-  have hmu : u ∈ (P : Subgroup H) := hP (Subgroup.mem_sup_left (Subgroup.mem_zpowers u))
-  have hmv : v ∈ (P : Subgroup H) := hP (Subgroup.mem_sup_right (Subgroup.mem_zpowers v))
-  have hu' : orderOf (⟨u, hmu⟩ : (P : Subgroup H)) = 3 := by
-    rw [Subgroup.orderOf_mk, hou]
-  have hv' : orderOf (⟨v, hmv⟩ : (P : Subgroup H)) = 3 := by
-    rw [Subgroup.orderOf_mk, hov]
-  have heq : Subgroup.zpowers (⟨u, hmu⟩ : (P : Subgroup H)) =
-      Subgroup.zpowers (⟨v, hmv⟩ : (P : Subgroup H)) :=
-    IsCyclic.subgroup_eq_iff_card_eq.mpr (by rw [Nat.card_zpowers, Nat.card_zpowers, hu', hv'])
-  have hmem : (⟨u, hmu⟩ : (P : Subgroup H)) ∈
-      Subgroup.zpowers (⟨v, hmv⟩ : (P : Subgroup H)) := by
-    rw [← heq]
-    exact Subgroup.mem_zpowers _
-  obtain ⟨k, hk⟩ := Subgroup.mem_zpowers_iff.mp hmem
-  exact Subgroup.mem_zpowers_iff.mpr ⟨k, by simpa using congrArg Subtype.val hk⟩
 
 theorem ffStandardJL5_of_cyc (hcyc : FFCentCyclic) : FFStandardJL5 := by
   intro G _ _ A a X hpt h5 hXq hN

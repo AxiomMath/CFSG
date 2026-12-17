@@ -1,13 +1,14 @@
 module
 
 public import CFSG.ClassicalInvolution.Q3.TL4SecIdE2AEM
+import CFSG.Mathlib.Data.ZMod.Defs
 
 public section
 
 namespace CFSG.ClassicalInvolution.Q3.TL4.AE5
 
 open CFSG.ClassicalInvolution.Q3.AE CFSG.ClassicalInvolution.Q3.AE.Wr
-open CFSG.ClassicalInvolution.Q3.TL4.SecIdE2 (eq_ofVec_mul_ofPerm ofVec_conj_embed)
+open CFSG.ClassicalInvolution.Q3.TL4.SecIdE2 (ofVec_conj_embed)
 
 theorem wsum_allOnes : wsum (allOnes 5) = 1 := by decide
 
@@ -30,7 +31,7 @@ theorem eq_of_mkQ_eq {a b : Wr 5} (hs : wsum a = wsum b) (h : mkQ 5 a = mkQ 5 b)
   · exact inv_mul_eq_one.mp h1
   · exfalso
     have h2 := congrArg wsum h1
-    rw [wsum_mul, wsum_inv, hs, wsum_allOnes, zmod_two_add_self] at h2
+    rw [wsum_mul, wsum_inv, hs, wsum_allOnes, zmod2_add_self] at h2
     exact absurd h2 (by decide)
 
 theorem comm_of_mkQ_comm {a b : Wr 5} (h : mkQ 5 a * mkQ 5 b = mkQ 5 b * mkQ 5 a) :
@@ -45,7 +46,7 @@ theorem conj_embed (ι : Fin 4 ↪ Fin 5) (w : Wr 5) (hmap : ∀ i, w.perm (ι i
       (ofPerm (localPerm ι w.perm hmap) * a * (ofPerm (localPerm ι w.perm hmap))⁻¹) *
         (ofVec (w.vec ∘ ι))⁻¹) := by
   rw [← ofVec_conj_embed, ← ofPerm_conj_embed (localPerm_spec ι w.perm hmap)]
-  conv_lhs => rw [eq_ofVec_mul_ofPerm w]
+  conv_lhs => rw [PhilipHall.Frame.TwinPerpV3.A6S.CertB.eq_ofVec_mul_ofPerm w]
   group
 
 theorem exists_unique_compl (ι : Fin 4 ↪ Fin 5) :

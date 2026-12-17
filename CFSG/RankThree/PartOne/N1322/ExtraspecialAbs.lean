@@ -3,14 +3,14 @@ module
 public import CFSG.RankThree.SubgroupLists.ExtraspecialCore
 public import Mathlib.Tactic.Basify
 public import Std.Tactic.BVDecide.Normalize.Prop
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Shared.Mathlib.GroupTheory.Commutator.Basic_2
 
 public section
 
 namespace CFSG.RankThree.PartOne.N1322
 
 open scoped commutatorElement
-open CFSG.RankThree.SubgroupLists (commutatorElement_mul_left commutatorElement_mul_right
-  commutatorElement_mem_center)
 
 variable {H : Type*} [Group H]
 
@@ -75,7 +75,7 @@ theorem ext27_pm [Finite H] (hcard : Nat.card H = 27) (hext : CFSG.IsExtraspecia
   push Not at hcon
   obtain ⟨⟨a, ha⟩, ⟨b, hb⟩⟩ := hcon
   have hclass : commutator H ≤ Subgroup.center H := hext.2.1.le
-  have hcomm : ∀ x y : H, ⁅x, y⁆ ∈ Subgroup.center H := commutatorElement_mem_center hclass
+  have hcomm : ∀ x y : H, ⁅x, y⁆ ∈ Subgroup.center H := central_of_class hclass
   have hcube := ext27_cube hcard hext
   have hcen3 := ext27_center_cube hext
   have hcenc : ∀ z ∈ Subgroup.center H, ∀ g : H, g * z = z * g :=
@@ -104,10 +104,10 @@ theorem ext27_pm [Finite H] (hcard : Nat.card H = 27) (hext : CFSG.IsExtraspecia
   have hc1 : ⁅xp, xm⁆ = 1 := by
     have hcz : ⁅xp, xm⁆ ∈ Subgroup.center H := hcomm _ _
     have hφc : φ ⁅xp, xm⁆ = ⁅xp, xm⁆ := hφz _ hcz
-    rw [map_commutatorElement, hφxp, hφxm, commutatorElement_mul_left hclass] at hφc
+    rw [map_commutatorElement, hφxp, hφxm, commutatorElement_mul_left_of_commutator_le_center_local hclass] at hφc
     have hζc : ⁅ζ, xm⁻¹⁆ = 1 := commutatorElement_eq_one_iff_mul_comm.mpr (hcenc ζ hζZ xm⁻¹).symm
     have hinv : ⁅xp, xm⁻¹⁆ = ⁅xp, xm⁆⁻¹ := by
-      have h1 := commutatorElement_mul_right hclass xp xm⁻¹ xm
+      have h1 := commutatorElement_mul_right_of_commutator_le_center_local hclass xp xm⁻¹ xm
       rw [inv_mul_cancel, commutatorElement_one_right] at h1
       exact (eq_inv_of_mul_eq_one_left h1.symm)
     rw [hζc, mul_one, hinv] at hφc
@@ -175,7 +175,7 @@ theorem ext27_pm [Finite H] (hcard : Nat.card H = 27) (hext : CFSG.IsExtraspecia
   let f : H →* H :=
     { toFun := fun y => ⁅xp, y⁆
       map_one' := commutatorElement_one_right xp
-      map_mul' := fun y y' => commutatorElement_mul_right hclass xp y y' }
+      map_mul' := fun y y' => commutatorElement_mul_right_of_commutator_le_center_local hclass xp y y' }
   have hf : ∀ y, f y = ⁅xp, y⁆ := fun y => rfl
   have hkerZ : ∀ z ∈ Subgroup.center H, f z = 1 := fun z hz =>
     commutatorElement_eq_one_iff_mul_comm.mpr (hcenc z hz xp)

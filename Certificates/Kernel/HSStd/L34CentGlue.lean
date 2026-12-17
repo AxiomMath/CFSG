@@ -33,10 +33,10 @@ theorem cent3 : centTabs 42 (pts 42 6 241920 L34R.T) r₃T = pts 42 6 240 P :=
 theorem canonP : ∀ k < 240, canonK 42 6 (mask 6) (42 * 6) (P k) = true := by
   intro k hk
   have h := CFSG.KS.Raw.Orb.allN_iff.1 kList k hk
-  rw [CFSG.KC.BfsPin.strictB_app, CFSG.KC.L34KSnd.andB_iff] at h
+  rw [CFSG.KS.Raw.strictB_eq, CFSG.KC.SortTree.andB_true_iff] at h
   obtain ⟨h1, h2⟩ := h
-  obtain ⟨-, h3⟩ := CFSG.KC.L34KSnd.andB_iff.1 h2
-  obtain ⟨-, h4⟩ := CFSG.KC.L34KSnd.andB_iff.1 h3
+  obtain ⟨-, h3⟩ := CFSG.KC.SortTree.andB_true_iff.1 h2
+  obtain ⟨-, h4⟩ := CFSG.KC.SortTree.andB_true_iff.1 h3
   rw [Nat.eq_of_beq_eq_true h4]
   exact pinR.canon _ (Nat.blt_eq.mp h1)
 
@@ -53,13 +53,13 @@ theorem hl34_true :
   have hc4 : ∀ i < 280, canonK 42 6 (mask 6) (42 * 6) (L34O.T 3 i) = true := hOc 3 (by decide)
   have hK := kHL
   unfold hl34K at hK
-  rw [CFSG.KC.BfsPin.strictB_app, CFSG.KS.Raw.Orb.allN_iff] at hK
+  rw [CFSG.KS.Raw.strictB_eq, CFSG.KS.Raw.Orb.allN_iff] at hK
   rw [CFSG.KS.BfsReplay.allBelow_iff]
   intro k hk
   rw [pts_size] at hk
   have hx := canonP k hk
   have h := hK k hk
-  rw [CFSG.KC.BfsPin.strictB_app, CFSG.KC.BfsPin.strictB_app] at h
+  rw [CFSG.KS.Raw.strictB_eq, CFSG.KS.Raw.strictB_eq] at h
   have hf := anyBelow_filter_pts (n := 42) (w := 6) (m := 240) (CT := P)
     (fun w => !(w == idTab 42) && powTab 42 w 3 == idTab 42)
     (fun y => comp 42 y (unpack 42 6 (P k)) == comp 42 (unpack 42 6 (P k)) y)
@@ -67,14 +67,14 @@ theorem hl34_true :
       (Nat.beq (pcomp 42 6 (mask 6) y (P k)) (pcomp 42 6 (mask 6) (P k) y))) (by
       intro j hj
       have hy := canonP j hj
-      rw [beq_id hy, pow3_id hy, comm_beq hx hy, CFSG.KC.BfsPin.strictB_app]
+      rw [beq_id hy, pow3_id hy, comm_beq hx hy, CFSG.KS.Raw.strictB_eq]
       unfold ord3K
-      simp only [andB_eq, notB_eq])
-  rw [pts_get' hk, hf, sq_id hx, beq_id hx, beq_r hx hr, CFSG.KC.L34KSnd.comp_unpack' hr hx,
+      simp only [KernelCo1B.andB_eq_and, CFSG.KC.O8.PA.ctNotB_eq])
+  rw [pts_get' hk, hf, sq_id hx, beq_id hx, CFSG.KC.L34KSnd.beq_unpack hx hr, CFSG.KD.LQT.HO.comp_unp hr hx,
     memTab_pts hc2 hx, memTab_pts hc4 hx, memTab_pts hc2 (CFSG.KC.BfsPin.canonK_pcomp hr hx),
     memTab_pts hc4 (CFSG.KC.BfsPin.canonK_pcomp hr hx)]
   unfold invNeK at h
-  simp only [andB_eq, orB_eq, notB_eq, Bool.and_assoc, Bool.or_assoc] at h ⊢
+  simp only [KernelCo1B.andB_eq_and, CFSG.KC.HeAutK.oB_eq, CFSG.KC.O8.PA.ctNotB_eq, Bool.and_assoc, Bool.or_assoc] at h ⊢
   exact h
 
 theorem hfi34_true :
@@ -88,17 +88,17 @@ theorem hfi34_true :
   have hc3 : ∀ i < 1008, canonK 42 6 (mask 6) (42 * 6) (L34O.T 2 i) = true := hOc 2 (by decide)
   have hK := kHFI
   unfold hfi34K at hK
-  rw [CFSG.KC.BfsPin.strictB_app, CFSG.KS.Raw.Orb.allN_iff] at hK
+  rw [CFSG.KS.Raw.strictB_eq, CFSG.KS.Raw.Orb.allN_iff] at hK
   rw [CFSG.KS.BfsReplay.allBelow_iff]
   intro k hk
   rw [pts_size] at hk
   have hx := canonP k hk
   have h := hK k hk
-  rw [CFSG.KC.BfsPin.strictB_app] at h
-  rw [pts_get' hk, sq_id hx, beq_id hx, beq_r hx hr, CFSG.KC.L34KSnd.comp_unpack' hr hx,
+  rw [CFSG.KS.Raw.strictB_eq] at h
+  rw [pts_get' hk, sq_id hx, beq_id hx, CFSG.KC.L34KSnd.beq_unpack hx hr, CFSG.KD.LQT.HO.comp_unp hr hx,
     memTab_pts hc3 hx, memTab_pts hc3 (CFSG.KC.BfsPin.canonK_pcomp hr hx)]
   unfold invNeK at h
-  simp only [andB_eq, orB_eq, notB_eq, Bool.and_assoc, Bool.or_assoc] at h ⊢
+  simp only [KernelCo1B.andB_eq_and, CFSG.KC.HeAutK.oB_eq, CFSG.KC.O8.PA.ctNotB_eq, Bool.and_assoc, Bool.or_assoc] at h ⊢
   exact h
 
 end CertificateChecks.KernelHSStd.L34C

@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.StandardType.GGQTwoCor81
 public import CFSG.LocalAnalysis.StandardType.GGNbrBalancePumpup
 public import CFSG.LocalAnalysis.StandardType.GGPumpupBalance
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
 
 public section
 
@@ -82,7 +83,7 @@ private theorem ggQ2x_centOf_commutator {G : Type} [Group G] {O X : Subgroup G} 
   obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.mp hh
   exact (Subgroup.zpow_mem _ hg k).2 x hx
 
-private theorem ggQ2x_pcore_eq {G : Type} [Group G] (p : ℕ) (H : Subgroup G) :
+public theorem ggQ2x_pcore_eq {G : Type} [Group G] (p : ℕ) (H : Subgroup G) :
     LargeEvenPPrimeCoreOf p H = CFSG.Open.lBalancePrimeCore p H := by
   rw [ComponentClassification.LBalance.primeCore_eq_map]
   rfl
@@ -121,7 +122,7 @@ private theorem ggQ2x_restrict_fixes {G : Type} [Group G] {Bs : Subgroup G}
   rw [ggQ2x_restrict_apply]
   exact hx
 
-private theorem ggQ2x_conj_commutator_gen {G : Type} [Group G] [Finite G] {p : ℕ}
+public theorem ggQ2x_conj_commutator_gen {G : Type} [Group G] [Finite G] {p : ℕ}
     {X : Subgroup G} {g d : G}
     (h : ⁅X, Subgroup.zpowers d⁆ ≤ LargeEvenPPrimeCoreOf p X) :
     ⁅X.map (MulAut.conj g).toMonoidHom, Subgroup.zpowers (g * d * g⁻¹)⁆ ≤
@@ -214,7 +215,7 @@ theorem ggTrivialLine_setup {G : Type} [Group G] [Finite G] (hLB : GGLBalanceInp
   have hBsC : ∀ a ∈ Bs, ∀ b ∈ Bs, a * b = b * a := fun a ha b hb =>
     congrArg Subtype.val (hBstar.2.1.1.is_comm.comm ⟨a, ha⟩ ⟨b, hb⟩)
   have hBsL : Bs ≤ Subgroup.normalizer (L : Set G) :=
-    GGDichotomy.le_normalizer_of_innerDiagOn hR.2.2.1.1
+    ggInnerDiagOn_le_normalizer hR.2.2.1.1
   have hJJ : ⁅J, J⁆ = J := commutator_self_eq_of_isQuasisimple hDJ.1.2.2.2.2.2.1.2.2
   have hBsJ : Bs ≤ Subgroup.normalizer (J : Set G) :=
     GGDichotomy.le_normalizer_stdSub hBsC hBle hDJ.1 hBsL
@@ -449,38 +450,6 @@ theorem ggQ2_trivialLine_conj_centralizer {G : Type} [Group G] [Finite G] {p : �
   rw [CFSG.LocalAnalysis.ComponentInitial.map_conj_centralizer_singleton]
   exact centralizer_singleton_eq_of_zpowers_eq hguz
 
-theorem ggQ2_trivialLine_conj_normalizer {G : Type} [Group G] {Bs X : Subgroup G} {g : G}
-    (hgN : g ∈ Subgroup.normalizer (Bs : Set G))
-    (hBsN : Bs ≤ Subgroup.normalizer (X : Set G)) :
-    Bs ≤ Subgroup.normalizer (X.map (MulAut.conj g).toMonoidHom : Set G) := by
-  intro b hb
-  rw [Subgroup.mem_normalizer_iff]
-  intro y
-  constructor
-  · rintro ⟨x, hx, hxy⟩
-    refine ⟨(g⁻¹ * b * g) * x * (g⁻¹ * b * g)⁻¹, ?_, ?_⟩
-    · change (g⁻¹ * b * g) * x * (g⁻¹ * b * g)⁻¹ ∈ X
-      simpa only [inv_inv, mul_assoc] using (Subgroup.mem_normalizer_iff.mp
-        (hBsN ((Subgroup.mem_normalizer_iff.mp (Subgroup.inv_mem _ hgN) b).mp hb)) x).mp hx
-    · change (MulAut.conj g) ((g⁻¹ * b * g) * x * (g⁻¹ * b * g)⁻¹) = b * y * b⁻¹
-      rw [show (MulAut.conj g) ((g⁻¹ * b * g) * x * (g⁻¹ * b * g)⁻¹) =
-            b * ((MulAut.conj g) x) * b⁻¹ by
-          simp only [MulAut.conj_apply]; group,
-        show (MulAut.conj g) x = y from hxy]
-  · rintro ⟨x, hx, hxy⟩
-    refine ⟨(g⁻¹ * b * g)⁻¹ * x * (g⁻¹ * b * g), ?_, ?_⟩
-    · change (g⁻¹ * b * g)⁻¹ * x * (g⁻¹ * b * g) ∈ X
-      have hmem := (Subgroup.mem_normalizer_iff.mp
-        (hBsN ((Subgroup.mem_normalizer_iff.mp (Subgroup.inv_mem _ hgN) b⁻¹).mp
-          (Bs.inv_mem hb))) x).mp hx
-      simpa only [mul_inv_rev, inv_inv, mul_assoc] using hmem
-    · change (MulAut.conj g) ((g⁻¹ * b * g)⁻¹ * x * (g⁻¹ * b * g)) = y
-      rw [show (MulAut.conj g) ((g⁻¹ * b * g)⁻¹ * x * (g⁻¹ * b * g)) =
-            b⁻¹ * ((MulAut.conj g) x) * b by
-          simp only [MulAut.conj_apply]; group,
-        show (MulAut.conj g) x = b * y * b⁻¹ from hxy]
-      group
-
 theorem ggQ2_trivialLine_conj_pComp {G : Type} [Group G] [Finite G] (hLB : GGLBalanceInput)
     {p : ℕ} {B Bs : Subgroup G} {x : G} {L D J : Subgroup G} (hS : GGQTwoSetting p B Bs x L D J)
     (hpJ : p ∣ Nat.card J) (hI1 : GGQTwoI1 Bs D J) {u : ↥Bs} (hu : (u : G) ∈ D) (hu1 : u ≠ 1)
@@ -511,7 +480,7 @@ theorem ggQ2_trivialLine_conj_pComp {G : Type} [Group G] [Finite G] (hLB : GGLBa
   have hXne : X' ≠ X := by
     intro hXeq
     apply hDg
-    have hgX : g ∈ Subgroup.normalizer (X : Set G) := mem_normalizer_iff_map_conj.mpr hXeq
+    have hgX : g ∈ Subgroup.normalizer (X : Set G) := sz32b_mem_normalizer_iff_map.mpr hXeq
     have hDle : D.map (MulAut.conj g).toMonoidHom ≤ D := by
       rintro _ ⟨d, hd, rfl⟩
       have hcommd := hcommD d hd
@@ -581,7 +550,7 @@ theorem ggQ2_trivialLine_shift {G : Type} [Group G] [Finite G] {p : ℕ}
     congrArg Subtype.val (hBstar.2.1.1.is_comm.comm ⟨a, ha⟩ ⟨b, hb⟩)
   have hBsJ : Bs ≤ Subgroup.normalizer (J : Set G) :=
     GGDichotomy.le_normalizer_stdSub hBsC hBstar.1 hDJ.1
-      (GGDichotomy.le_normalizer_of_innerDiagOn hS.1.2.2.1.1)
+      (ggInnerDiagOn_le_normalizer hS.1.2.2.1.1)
   intro t ht b
   rw [Subgroup.mem_subgroupOf]
   rw [mem_ggAutomizer_iff] at ht
@@ -697,7 +666,7 @@ private theorem ggQ2x_case_contra {G : Type} [Group G] [Finite G]
       (mem_zpowers_of_mem_zpowers_of_ne_one hprime hwp hwu (by simpa using hu1))
   have hBsJ : Bs ≤ Subgroup.normalizer (J : Set G) :=
     GGDichotomy.le_normalizer_stdSub hBsC hBle hDJ.1
-      (GGDichotomy.le_normalizer_of_innerDiagOn hHyp.2.2.1.1)
+      (ggInnerDiagOn_le_normalizer hHyp.2.2.1.1)
   let uD : ↥(D.subgroupOf Bs) := ⟨u, hu⟩
   let A : Subgroup (MulAut ↥Bs) := ggAutomizer X' Bs
   have hA4 : 4 ∣ Nat.card A := by
@@ -765,7 +734,7 @@ theorem ggQ2_gammaTrivial {G : Type} [Group G] [Finite G] (hLB : GGLBalanceInput
   refine ⟨g, ?_, hgN, hgφ⟩
   by_cases hDg : D.map (MulAut.conj g).toMonoidHom = D
   · exact ggQ2x_case_normalizer hLB hP hS hK1 h4 hgN
-      (mem_normalizer_iff_map_conj.mpr hDg)
+      (sz32b_mem_normalizer_iff_map.mpr hDg)
   · exfalso
     have hgu : g * (u : G) * g⁻¹ ∈ Subgroup.zpowers (u : G) := by
       have hmem : (φ u : G) ∈ Subgroup.zpowers (u : G) := by

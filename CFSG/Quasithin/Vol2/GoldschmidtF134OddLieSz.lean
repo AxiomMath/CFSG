@@ -56,7 +56,7 @@ theorem isCyclic_of_isPGroup_le_suzukiB [Finite K]
   have hxU : (x : suzukiGroup a K) ∈ suzukiU a K := by
     have := (QuotientGroup.eq_one_iff _).1 hx
     exact Subgroup.mem_subgroupOf.1 this
-  have hdisj := IsPGroup.disjoint_of_ne p 2 hp2 Q (suzukiU a K) hQ (isPGroup_suzukiU hK)
+  have hdisj := IsPGroup.disjoint_of_ne p 2 hp2 Q (suzukiU a K) hQ (AGLEmbeddingD2.Tits.MsideParabolicEscape.MinPar.suzukiU_isPGroup hK)
   have : (x : suzukiGroup a K) ∈ Q ⊓ suzukiU a K := ⟨x.2, hxU⟩
   rw [hdisj.eq_bot, Subgroup.mem_bot] at this
   exact Subtype.ext this

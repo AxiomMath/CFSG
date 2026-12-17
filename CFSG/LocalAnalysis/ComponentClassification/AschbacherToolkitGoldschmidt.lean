@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.ComponentClassification.AschbacherToolkitGoldschmidtBender
 public import CFSG.LocalAnalysis.ComponentClassification.AschbacherToolkitGoldschmidtLinear
 public import CFSG.LocalAnalysis.ComponentClassification.AschbacherTheorem3GoldschmidtFacts
+import CFSG.Mathlib.Algebra.Ring.Parity
 
 public section
 

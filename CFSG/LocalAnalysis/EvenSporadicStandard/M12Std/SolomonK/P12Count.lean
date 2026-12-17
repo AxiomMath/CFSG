@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.EvenSporadicStandard.M12Std.SolomonK.P12Check
 public import Mathlib.SetTheory.Cardinal.Finite
 public import Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
 
 public section
 
@@ -43,14 +44,6 @@ theorem sqB_arr (hmul : ∀ x y, pmul n (arr x) (arr y) = arr (x * y))
 
 end Group
 
-theorem comm_of_sq_eq_one {G : Type} [Group G] {A : Subgroup G} (hsq : ∀ x ∈ A, x * x = 1)
-    {x y : G} (hx : x ∈ A) (hy : y ∈ A) : x * y = y * x := by
-  have h1 := hsq (x * y) (A.mul_mem hx hy)
-  have hxi : x⁻¹ = x := inv_eq_of_mul_eq_one_right (hsq x hx)
-  have hyi : y⁻¹ = y := inv_eq_of_mul_eq_one_right (hsq y hy)
-  have h2 : x * y = (x * y)⁻¹ := (inv_eq_of_mul_eq_one_right h1).symm
-  rw [h2, mul_inv_rev, hxi, hyi]
-
 theorem countOK_sound {G : Type} [Group G] [Finite G] {n : ℕ} (arr : G → Array ℕ)
     (hinj : Function.Injective arr) (hmul : ∀ x y, pmul n (arr x) (arr y) = arr (x * y))
     (hone : pid n = arr 1) {P E : Subgroup G} {PV EV : List (Array ℕ)} (hPV : PV.Nodup)
@@ -59,7 +52,7 @@ theorem countOK_sound {G : Type} [Group G] [Finite G] {n : ℕ} (arr : G → Arr
     ∀ A : Subgroup G, A ≤ P → (∀ x ∈ A, x * x = 1) → 64 ≤ Nat.card A → A ≤ E := by
   intro A hAP hsq hcard a ha
   by_contra haE
-  have hcomm : ∀ x ∈ A, ∀ y ∈ A, x * y = y * x := fun x hx y hy => comm_of_sq_eq_one hsq hx hy
+  have hcomm : ∀ x ∈ A, ∀ y ∈ A, x * y = y * x := fun x hx y hy => four_comm hsq hx hy
   have hmemPV : ∀ y ∈ A, arr y ∈ PV := fun y hy => (hPVmem _).2 ⟨y, hAP hy, rfl⟩
   have h1 := List.all_eq_true.1 h (arr a) (hmemPV a ha)
   simp only [Bool.or_eq_true, beq_iff_eq, Bool.not_eq_true', List.contains_iff_mem] at h1

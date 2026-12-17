@@ -12,8 +12,8 @@ open CFSG.Open CFSG.Quasithin CFSG.QuasithinUnique CFSG.QuasithinUnique.AppD
 
 theorem eq_top_of_Dstd_le {Z : Subgroup (Perm (Fin 5))} (hD : Dstd ≤ Z)
     (hc : swap (2 : Fin 5) 3 * swap 3 4 ∈ Z) : Z = ⊤ := by
-  have h01 : swap (0 : Fin 5) 1 ∈ Z := hD (Estd_le_Dstd ((mem_Estd _).2 AppC.t1_mem_Eset))
-  have h23 : swap (2 : Fin 5) 3 ∈ Z := hD (Estd_le_Dstd ((mem_Estd _).2 AppC.t2_mem_Eset))
+  have h01 : swap (0 : Fin 5) 1 ∈ Z := hD (Estd_le_Dstd ((mem_Estd _).2 A5.StdCfg.cert14951_swap_zero_one_mem_Eset))
+  have h23 : swap (2 : Fin 5) 3 ∈ Z := hD (Estd_le_Dstd ((mem_Estd _).2 A5.StdCfg.cert14951_swap_two_three_mem_Eset))
   have hg3 : swap (0 : Fin 5) 2 * swap 1 3 ∈ Z := hD ((mem_Dstd _).2 (by decide +kernel))
   have h34 : swap (3 : Fin 5) 4 ∈ Z := by
     have e : swap (3 : Fin 5) 4 =

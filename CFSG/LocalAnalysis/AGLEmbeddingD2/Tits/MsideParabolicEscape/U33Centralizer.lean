@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.Tits.MsideParabolicEscape.U33Regular
 public import CFSG.LinearAlgebra.LinearGroups.UnitaryThreeOverNineGroups
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -11,26 +12,13 @@ open Matrix
 
 variable {F : Type} [Field F] [Finite F]
 
-theorem charP_three (hF : Nat.card F = 9) : CharP F 3 := by
-  have := Fintype.ofFinite F
-  obtain ⟨n, hp, hq⟩ := FiniteField.card F (ringChar F)
-  rw [← Nat.card_eq_fintype_card, hF] at hq
-  have hdvd : ringChar F ∣ 9 := by
-    rw [hq]
-    exact dvd_pow_self _ n.pos.ne'
-  have h3 : ringChar F ∣ 3 ^ 2 := by simpa using hdvd
-  have : ringChar F = 3 := by
-    have := (Nat.Prime.dvd_of_dvd_pow hp h3)
-    exact (Nat.prime_dvd_prime_iff_eq hp Nat.prime_three).mp this
-  exact ringChar.eq_iff.mp this
-
 noncomputable def frob (hF : Nat.card F = 9) : F →+* F :=
-  haveI := charP_three hF
+  haveI := charP_three_of_card_nine hF
   haveI : ExpChar F 3 := ExpChar.prime Nat.prime_three
   frobenius F 3
 
 theorem frob_apply (hF : Nat.card F = 9) (x : F) : frob hF x = x ^ 3 := by
-  have := charP_three hF
+  have := charP_three_of_card_nine hF
   have : ExpChar F 3 := ExpChar.prime Nat.prime_three
   simp [frob, frobenius_def]
 
@@ -49,7 +37,7 @@ theorem poly_cube (hF : Nat.card F = 9) (ν : Matrix (Fin 3) (Fin 3) F) (hν3 : 
     (a b c : F) :
     (a • (1 : Matrix (Fin 3) (Fin 3) F) + b • ν + c • ν ^ 2) ^ 3 =
       (a ^ 3) • (1 : Matrix (Fin 3) (Fin 3) F) := by
-  have := charP_three hF
+  have := charP_three_of_card_nine hF
   have h3 : (3 : F) = 0 := by
     have := CharP.cast_eq_zero F 3
     simpa using this
@@ -87,7 +75,7 @@ theorem card_centralizer_regular_le (hF : Nat.card F = 9) (y : ↥(SU F))
     (hν2 : (((y : GL (Fin 3) F) : Matrix (Fin 3) (Fin 3) F) - 1) ^ 2 ≠ 0) :
     Nat.card (Subgroup.centralizer ({y} : Set ↥(SU F))) ≤ 9 := by
   classical
-  have := charP_three hF
+  have := charP_three_of_card_nine hF
   set σ : F →+* F := frob hF with hσdef
   set ν : Matrix (Fin 3) (Fin 3) F := ((y : GL (Fin 3) F) : Matrix (Fin 3) (Fin 3) F) - 1 with hν
   set C := Subgroup.centralizer ({y} : Set ↥(SU F)) with hC

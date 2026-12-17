@@ -3,6 +3,11 @@ module
 public import CFSG.LocalAnalysis.ComponentClassification.HSFLitL34InvSylow
 public import CFSG.LocalAnalysis.ComponentClassification.HSFLitAutL2Outer
 public import CFSG.Sporadic.Schreier.J4SSylowBase
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -68,32 +73,6 @@ theorem mem_oddIn_of_rhoHom (hPA : M.P ≤ M.A) {j : G} (hj : j ∈ J)
 
 end Model
 
-theorem mul_mem_of_card_le {M : Type*} [Group M] [Finite M] {P A : Subgroup M} (hPA : P ≤ A)
-    (hcard : Nat.card A ≤ 2 * Nat.card P) {a b : M} (ha : a ∈ A) (hb : b ∈ A) (haP : a ∉ P)
-    (hbP : b ∉ P) : a * b ∈ P := by
-  set P' := P.subgroupOf A with hP'
-  have h1 := card_mul_index P'
-  have h2 : Nat.card P' = Nat.card P := Nat.card_congr (subgroupOfEquivOfLe hPA).toEquiv
-  have hpos : 0 < Nat.card P := Nat.card_pos
-  have hidx : P'.index = 2 := by
-    have hle : P'.index ≤ 2 := by
-      by_contra h
-      push Not at h
-      have : Nat.card P * 3 ≤ Nat.card P * P'.index := Nat.mul_le_mul_left _ h
-      rw [h2] at h1
-      omega
-    have hne : P'.index ≠ 1 := by
-      intro h
-      rw [index_eq_one] at h
-      apply haP
-      have : (⟨a, ha⟩ : A) ∈ P' := by rw [h]; exact mem_top _
-      exact mem_subgroupOf.mp this
-    have hne0 : P'.index ≠ 0 := Subgroup.index_ne_zero_of_finite
-    omega
-  have h3 := (mul_mem_iff_of_index_two hidx (a := ⟨a, ha⟩) (b := ⟨b, hb⟩)).mpr
-    ⟨fun h => absurd (mem_subgroupOf.mp h) haP, fun h => absurd (mem_subgroupOf.mp h) hbP⟩
-  exact mem_subgroupOf.mp h3
-
 variable [Finite G]
 
 theorem odd_orderOf_l2
@@ -140,25 +119,6 @@ theorem exists_inner_l2
     obtain ⟨j, hj, hjz⟩ := key (t * z) (mul_mem htN hzN) h1
     exact ⟨t * z, Or.inr rfl, j, hj, hjz⟩
 
-omit [Finite G] in
-theorem mem_normalizer_inf' {A B : Subgroup G} {g : G} (hA : g ∈ normalizer (A : Set G))
-    (hB : g ∈ normalizer (B : Set G)) : g ∈ normalizer ((A ⊓ B : Subgroup G) : Set G) := by
-  refine mem_normalizer_iff.mpr fun h => ?_
-  rw [mem_inf, mem_inf, ← mem_normalizer_iff.mp hA h, ← mem_normalizer_iff.mp hB h]
-
-theorem card_le_of_isSylowTwoIn {D H Y : Subgroup G} (hD : IsSylowTwoIn D H) (hYH : Y ≤ H)
-    (hY : IsPGroup 2 Y) : Nat.card Y ≤ Nat.card D := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  obtain ⟨hDH, P, hP⟩ := hD
-  have hY' : IsPGroup 2 (Y.subgroupOf H) := hY.of_equiv (subgroupOfEquivOfLe hYH).symm
-  obtain ⟨Q, hQ⟩ := hY'.exists_le_sylow
-  have h1 : Nat.card Y = Nat.card (Y.subgroupOf H) :=
-    (Nat.card_congr (subgroupOfEquivOfLe hYH).toEquiv).symm
-  have h2 : Nat.card D = Nat.card (P : Subgroup ↥H) := by
-    rw [hP]; exact (Nat.card_congr (subgroupOfEquivOfLe hDH).toEquiv).symm
-  rw [h1, h2, Sylow.card_eq_multiplicity P, ← Sylow.card_eq_multiplicity Q]
-  exact Subgroup.card_le_of_le hQ
-
 theorem four_le_card_centralizer {K P : Subgroup G} (hperf : ⁅K, K⁆ = K) (hP : IsSylowTwoIn P K)
     {z : G} (hzP : z ∈ P) (hz2 : z * z = 1) (hz1 : z ≠ 1) :
     4 ≤ Nat.card ↥(P ⊓ centralizer ({z} : Set G)) := by
@@ -183,7 +143,7 @@ theorem four_le_card_centralizer {K P : Subgroup G} (hperf : ⁅K, K⁆ = K) (hP
       exact h1.symm
     rw [heq] at hcY
     have hcz' : ((c : ↥P) : G) = z := by
-      rcases GrS5.eq_one_or_eq_of_mem_zpowers' hz2 hcY with h | h
+      rcases eq_one_or_eq_of_mem_zpowers_of_mul_self hz2 hcY with h | h
       · exact absurd (Subtype.ext (Subtype.ext h)) hc1
       · exact h
     have hPY : P ≤ zpowers z := by
@@ -215,18 +175,18 @@ theorem exists_conj_l2
   set H := K₁ ⊓ centralizer ({z₁} : Set G) with hH
   have hz₁H : z₁ ∈ H := mem_inf.mpr ⟨hz₁K, mem_centralizer_singleton_iff.mpr rfl⟩
   have htC : t ∈ centralizer ({z₁} : Set G) := mem_centralizer_singleton_iff.mpr hz₁t.symm
-  have htz : t ∈ normalizer (zpowers z₁ : Set G) := GrS5.mem_normalizer_of_commute fun y hy => by
+  have htz : t ∈ normalizer (zpowers z₁ : Set G) := sec35_mem_normalizer_of_comm fun y hy => by
     obtain ⟨k, rfl⟩ := mem_zpowers_iff.mp hy
     exact ((show Commute t z₁ from hz₁t.symm).zpow_right k).eq
   have hXp : IsPGroup 2 ↥(zpowers t ⊔ zpowers z₁) :=
     (isPGroup_zpowers_of_mul_self ht2).to_sup_of_normal_right'
       (isPGroup_zpowers_of_mul_self hz₁2) (zpowers_le.mpr htz)
   have hXN : zpowers t ⊔ zpowers z₁ ≤ normalizer (H : Set G) :=
-    sup_le (zpowers_le.mpr (mem_normalizer_inf' htN (le_normalizer htC)))
+    sup_le (zpowers_le.mpr (LocalAnalysis.WeakClosure81.seven_twelve_root_mem_normalizer_inf htN (le_normalizer htC)))
       (zpowers_le.mpr (le_normalizer hz₁H))
   obtain ⟨D, hDSyl, hXD, hXHD⟩ := exists_isSylowTwoIn_normalized hXp hXN
-  have hz₁D : z₁ ∈ D := hXHD (mem_inf.mpr ⟨mem_sup_right (mem_zpowers z₁), hz₁H⟩)
-  have htND : t ∈ normalizer (D : Set G) := hXD (mem_sup_left (mem_zpowers t))
+  have hz₁D : z₁ ∈ D := hXHD (mem_inf.mpr ⟨Subgroup.mem_sup_right (mem_zpowers z₁), hz₁H⟩)
+  have htND : t ∈ normalizer (D : Set G) := hXD (Subgroup.mem_sup_left (mem_zpowers t))
   have hD2 : IsPGroup 2 D := GrS5.IsSylowTwoIn.isPGroup hDSyl
   have hDK : D ≤ K₁ := hDSyl.1.trans inf_le_left
   have hC : ∀ d ∈ D, d * t = t * d → d = 1 ∨ d = z₁ := by
@@ -243,7 +203,7 @@ theorem exists_conj_l2
     have heq : zpowers z₁ = R := Subgroup.eq_of_le_of_card_ge hz₁R (by omega)
     have hdR : d ∈ R := mem_inf.mpr ⟨hd, mem_centralizer_singleton_iff.mpr hdt⟩
     rw [← heq] at hdR
-    exact GrS5.eq_one_or_eq_of_mem_zpowers' hz₁2 hdR
+    exact eq_one_or_eq_of_mem_zpowers_of_mul_self hz₁2 hdR
   have hcard : 4 ≤ Nat.card D := by
     obtain ⟨P₂, hP₂, -, hzP₂⟩ := exists_isSylowTwoIn_normalized (isPGroup_zpowers_of_mul_self hz₁2)
       (zpowers_le.mpr (le_normalizer hz₁K))

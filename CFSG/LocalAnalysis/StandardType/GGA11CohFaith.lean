@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LocalAnalysis.StandardType.GGA11CohDefs
+import CFSG.Mathlib.Algebra.Group.Defs
+import CFSG.Mathlib.Logic.Equiv.Basic
 
 public section
 
@@ -128,9 +130,6 @@ private lemma swapBlocks_pos (l k : Fin 4) (i : Fin 3) :
     swapBlocks l (pos k i) = pos (Equiv.swap l 3 k) i := by
   fin_cases l <;> fin_cases k <;> fin_cases i <;> decide
 
-private lemma swap_val_lt_three (l k : Fin 4) (hkl : k ≠ l) : (Equiv.swap l 3 k).val < 3 := by
-  fin_cases l <;> fin_cases k <;> simp_all <;> decide
-
 private def jFun (l k : Fin 4) (hkl : k ≠ l) : Fin 3 :=
   ⟨(Equiv.swap l 3 k).val, swap_val_lt_three l k hkl⟩
 
@@ -139,7 +138,7 @@ private lemma jFun_castSucc (l k : Fin 4) (hkl : k ≠ l) :
   apply Fin.ext
   rfl
 
-private lemma n_sq_comm {G : Type} [Group G] {φ₃ : SL 9 →* G} {f n : Fin 4 → G}
+public lemma n_sq_comm {G : Type} [Group G] {φ₃ : SL 9 →* G} {f n : Fin 4 → G}
     (h : A11GlueHyp φ₃ f n) (l i : Fin 4) :
     (n l)^2 * f i = f i * (n l)^2 := by
   have hswap := h.2.2.2.2.2.2.1
@@ -236,7 +235,7 @@ private lemma T9_comm_tv9_pos (j j' : Fin 3) (hjj : j ≠ j') :
     tv9mat (pos j'.castSucc 0) (pos j'.castSucc 1) * T9mat j
   exact T9mat_comm_tv9mat_pos j j' hjj
 
-private lemma f_l_centralizes_Xe {G : Type} [Group G] {φ₃ : SL 9 →* G} {f n : Fin 4 → G}
+public lemma f_l_centralizes_Xe {G : Type} [Group G] {φ₃ : SL 9 →* G} {f n : Fin 4 → G}
     (h : A11GlueHyp φ₃ f n) (l : Fin 4) (a b : Fin 12) :
     f l * Xe φ₃ n l a b = Xe φ₃ n l a b * f l := by
   have hcomp := h.2.2.2.2.2.2.2
@@ -290,38 +289,11 @@ private lemma f_comm_Xe_of_ne {G : Type} [Group G] {φ₃ : SL 9 →* G} {f n : 
     simpa using this
   rwa [mul_inv_eq_iff_eq_mul] at hconj
 
-private lemma blk_pos (k : Fin 4) (i : Fin 3) : blk (pos k i) = k := by
-  fin_cases k <;> fin_cases i <;> rfl
-
 private lemma pos_zero_ne_one (k : Fin 4) : pos k 0 ≠ pos k 1 := by
   fin_cases k <;> decide
 
 private lemma commute_pow_left_of_eq {G : Type*} [Group G] {a b : G} (h : a * b = b * a) (n : ℕ) :
     Commute (a ^ n) b := (show Commute a b from h).pow_left n
-
-private lemma commute_left_of_mul_commute {G : Type*} [Group G] {a b x : G}
-    (hb : Commute b x) (h : Commute (a * b) x) : Commute a x := by
-  have hb' : b * x = x * b := hb
-  have h' : (a * b) * x = x * (a * b) := h
-  show a * x = x * a
-  apply mul_right_cancel (b := b)
-  calc (a * x) * b = a * (x * b) := by rw [mul_assoc]
-    _ = a * (b * x) := by rw [← hb']
-    _ = (a * b) * x := by rw [← mul_assoc]
-    _ = x * (a * b) := h'
-    _ = (x * a) * b := by rw [← mul_assoc]
-
-private lemma commute_right_of_mul_commute {G : Type*} [Group G] {a b x : G}
-    (ha : Commute a x) (h : Commute (a * b) x) : Commute b x := by
-  have ha' : a * x = x * a := ha
-  have h' : (a * b) * x = x * (a * b) := h
-  show b * x = x * b
-  apply mul_left_cancel (a := a)
-  calc a * (b * x) = (a * b) * x := by rw [← mul_assoc]
-    _ = x * (a * b) := h'
-    _ = (x * a) * b := by rw [← mul_assoc]
-    _ = (a * x) * b := by rw [← ha']
-    _ = a * (x * b) := by rw [mul_assoc]
 
 private lemma commute_extract_four {G : Type*} [Group G] (g : Fin 4 → G) (x : G) (k : Fin 4)
     (hothers : ∀ i, i ≠ k → Commute (g i) x)
@@ -340,19 +312,19 @@ private lemma commute_extract_four {G : Type*} [Group G] (g : Fin 4 → G) (x : 
     have h012 : Commute ((g 0 * g 1) * g 2) x :=
       commute_left_of_mul_commute h3 hprod
     have h01 : Commute (g 0 * g 1) x := commute_left_of_mul_commute h2 h012
-    exact commute_right_of_mul_commute h0 h01
+    exact commute_of_commute_mul_left h0 h01
   · have h3 : Commute (g 3) x := hothers 3 (by decide)
     have h0 : Commute (g 0) x := hothers 0 (by decide)
     have h1 : Commute (g 1) x := hothers 1 (by decide)
     have h012 : Commute ((g 0 * g 1) * g 2) x :=
       commute_left_of_mul_commute h3 hprod
     have h01 : Commute (g 0 * g 1) x := h0.mul_left h1
-    exact commute_right_of_mul_commute h01 h012
+    exact commute_of_commute_mul_left h01 h012
   · have h0 : Commute (g 0) x := hothers 0 (by decide)
     have h1 : Commute (g 1) x := hothers 1 (by decide)
     have h2 : Commute (g 2) x := hothers 2 (by decide)
     have h012 : Commute ((g 0 * g 1) * g 2) x := (h0.mul_left h1).mul_left h2
-    exact commute_right_of_mul_commute h012 hprod
+    exact commute_of_commute_mul_left h012 hprod
 
 theorem a11TorusFaithInput_holds :
     ∀ (G : Type) [Group G] (φ₃ : SL 9 →* G) (f n : Fin 4 → G), A11GlueHyp φ₃ f n →

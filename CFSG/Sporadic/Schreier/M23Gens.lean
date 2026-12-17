@@ -26,3 +26,13 @@ abbrev m23GenB : NativeSporadic.M23 :=
   ⟨m23PermB, by rw [m23_eq_closure]; exact Subgroup.subset_closure (Set.mem_insert_of_mem _ rfl)⟩
 
 end CFSG.Sporadic.Schreier
+
+end
+
+namespace CFSG.Quasithin.H13
+open CFSG.Blueprint
+
+public theorem m23_not_comm : ∃ a b : NativeSporadic.M23, a * b ≠ b * a :=
+  ⟨CFSG.Sporadic.Schreier.m23GenA, CFSG.Sporadic.Schreier.m23GenB, by decide⟩
+
+end CFSG.Quasithin.H13

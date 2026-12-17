@@ -80,7 +80,7 @@ theorem intRootData : IntRootData (CartanMatrix.B (n + 1)).transpose
     (fun i u => coe_rootSubgroupPoints_eq_one_add_smul n (.inl i) K u)
     (fun i u => coe_rootSubgroupPoints_eq_one_add_smul n (.inr i) K u)
     (fun s => by
-      rw [coe_weightTorusPoints, UniversalEnvelopingAlgebra.kostantTorusMatrix_apply, diagGL_coe]
+      rw [coe_weightTorusPoints, UniversalEnvelopingAlgebra.kostantTorusMatrix_apply, Matrix.GeneralLinearGroup.coe_diagonal_apply]
       simp only [torusCharacter_def]
       rfl)
     (fun s i u => by

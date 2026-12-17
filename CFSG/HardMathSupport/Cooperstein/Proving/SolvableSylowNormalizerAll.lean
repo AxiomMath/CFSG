@@ -4,6 +4,9 @@ public import CFSG.HardMathSupport.Cooperstein.AlternatingGeometry.QuadFourExclu
 public import CFSG.HardMathSupport.Cooperstein.Proving.SolvableBlockZ
 public import CFSG.HardMathSupport.Cooperstein.Proving.OddShortInClassX
 import CFSG.GroupTheory.PCore.OpenTransport
+import CFSG.CGT.PushingUpLit.BHS6.SixFour
+import CFSG.Shared.Assembly.Defs_2
+import CFSG.Shared.Open.LocalVocabulary
 
 public section
 
@@ -42,15 +45,13 @@ theorem le_auxBQ_right {B Q X : Subgroup G} (hBX : B ≤ X)
     (hQn : ∀ x ∈ X, ∀ q ∈ Q, x * q * x⁻¹ ∈ Q) : Q ≤ auxBQ B Q X hBX hQn :=
   fun q hq => ⟨1, B.one_mem, q, hq, (one_mul q).symm⟩
 
-theorem lemB_pCoreOf_le (X : Subgroup G) : CFSG.Open.pCoreOf 2 X ≤ X := CFSG.openPCoreOf_le 2 X
-
 theorem index_pCore_block {B Q Y : Subgroup G} (hBY : B ≤ Y)
     (hK : B ⊓ Q = CFSG.Open.pCoreOf 2 B) :
     ((Q.subgroupOf Y).subgroupOf (B.subgroupOf Y)).index = (CFSG.pCore 2 B).index := by
   have hmemQ : ∀ z : ↥B, z ∈ CFSG.pCore 2 B ↔ (z : G) ∈ Q := by
     intro z
     have h1 : z ∈ CFSG.pCore 2 B ↔ (z : G) ∈ CFSG.Open.pCoreOf 2 B := by
-      rw [pCoreOf_eq_map]
+      rw [C2A3Orbits.pCoreOf_eq_map_pCore]
       constructor
       · intro hz
         exact Subgroup.mem_map.mpr ⟨z, hz, rfl⟩
@@ -80,12 +81,12 @@ theorem solvableSylowNormalizerAll :
   intro G _ _ X S hX hA Y hQY hYX hsolv hSY hO3
   by_contra hYN
   have hYk : CFSG.Open.IsKGroup ↥Y := hX.of_le hYX
-  have hCharY : CFSG.QuasithinUnique.CharTwo Y := charTwo_of_pCoreOf_le hA.charTwo hQY hYX
-  have hQX : CFSG.Open.pCoreOf 2 X ≤ X := lemB_pCoreOf_le X
+  have hCharY : CFSG.QuasithinUnique.CharTwo Y := E217R4.charTwo_of_le hA.charTwo hQY hYX
+  have hQX : CFSG.Open.pCoreOf 2 X ≤ X := LocalAnalysis.UniquenessCase.UC22.uc22p20b_pCoreOf_le X
   have hQn : ∀ x ∈ X, ∀ q ∈ CFSG.Open.pCoreOf 2 X, x * q * x⁻¹ ∈ CFSG.Open.pCoreOf 2 X :=
     fun x hx q hq => pCoreOf_two_conj_mem X hx hq
   have hcgs : cgsIn Y S = Y ⊓ Subgroup.normalizer (S : Set G) :=
-    CFSG.HardMathSupport.Cooperstein.Coordinator.cgsIn_eq_of_le hA hYX
+    Asc81bHyp.cgsIn_eq_of_le hA hYX
   have hne : cgsIn Y S ≠ Y := by
     intro h
     apply hYN
@@ -109,7 +110,7 @@ theorem solvableSylowNormalizerAll :
     exact Subgroup.mem_inf.mpr
       ⟨B.mul_mem (B.mul_mem hl hkB) (B.inv_mem hl), hQn l (hBX hl) k hkQ⟩
   have hK2 : ∀ k ∈ B ⊓ CFSG.Open.pCoreOf 2 X, ∃ n : ℕ, k ^ 2 ^ n = 1 := fun k hk =>
-    pCoreOf_two_pow_eq_one (Subgroup.mem_inf.mp hk).2
+    K1.pCoreOf_two_pow (Subgroup.mem_inf.mp hk).2
   rcases dichotomy_of_solvable hB.1 hsolvB inf_le_left hKn hK2 with hbot | hQB
   ·
     have hY'Y : auxBQ B (CFSG.Open.pCoreOf 2 X) X hBX hQn ≤ Y :=
@@ -132,7 +133,7 @@ theorem solvableSylowNormalizerAll :
       rw [index_pCore_block hBY hK]
       exact index_pCore_eq_three hB.1 hsolvB
     have hBQ : B ≤ CFSG.Open.pCoreOf 2 X :=
-      le_of_index_three_block hBY (isSubnormal_subgroupOf_of_open hBsub) hO3q hidx3
+      le_of_index_three_block hBY (ClassicalInvolution.Q3.exc3_isSubnormal_subgroupOf hBsub) hO3q hidx3
     have hBS : B ≤ S := hBQ.trans (pCoreOf_le_of_isSylowTwoOf hYX hQY hSY)
     have hBcgs : B ≤ cgsIn Y S := by
       rw [hcgs]

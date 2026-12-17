@@ -8,8 +8,8 @@ public import CFSG.LieType.Chevalley.RankOneGaussian
 public import CFSG.Timmesfeld.Orders.Classical
 public import CFSG.Sporadic.Suz.Setup
 public import CFSG.LocalAnalysis.SectionRank.SporadicCover
-public import CFSG.Sporadic.M23.M23Group
 public import CFSG.Sporadic.Suz.W64Spec
+import CFSG.Mathlib.Data.Matrix.Mul
 
 public section
 
@@ -21,17 +21,11 @@ namespace CFSG.StandardType.SymplecticPlaneActions
 
 variable {K : Type} [Field K] [Finite K] {n : ℕ}
 
-omit [Finite K] in
-theorem pow_three_eq_one_of_sq_add_self_add_one {M : Matrix (Fin 2) (Fin 2) K}
-    (hM : M * M + M + 1 = 0) : M ^ 3 = 1 := by
-  have : M ^ 3 - 1 = (M - 1) * (M * M + M + 1) := by noncomm_ring
-  rwa [hM, mul_zero, sub_eq_zero] at this
-
 theorem ne_one_of_sq_add_self_add_one (hK : Nat.card K = 2)
     {M : Matrix (Fin 2) (Fin 2) K} (hM : M * M + M + 1 = 0) : M ≠ 1 := by
   intro h1
   have : CharP K 2 :=
-    CFSG.Timmesfeld.ClassicalOrders.charP_two_of_card_eq (f := 1) (by simpa using hK)
+    HardMathSupport.Solomon.Coordinator.YS08.LieQ.charP_two_of_card_two_pow' (f := 1) (by simpa using hK)
   have h2 : (2 : K) = 0 := CharP.cast_eq_zero K 2
   have h2' : (1 : K) + 1 = 0 := by
     rw [← show (2 : K) = 1 + 1 by norm_num]; exact h2
@@ -44,7 +38,7 @@ theorem WSL_conj_mkSL_eq_inv (hK : Nat.card K = 2) {M : Matrix (Fin 2) (Fin 2) K
     (WSL : SL2 K) * mkSL M hdet * (WSL : SL2 K)⁻¹ = (mkSL M hdet)⁻¹ := by
   classical
   have : CharP K 2 :=
-    CFSG.Timmesfeld.ClassicalOrders.charP_two_of_card_eq (f := 1) (by simpa using hK)
+    HardMathSupport.Solomon.Coordinator.YS08.LieQ.charP_two_of_card_two_pow' (f := 1) (by simpa using hK)
   have h2 : (2 : K) = 0 := CharP.cast_eq_zero K 2
   have h2' : (1 : K) + 1 = 0 := by
     rw [← show (2 : K) = 1 + 1 by norm_num]; exact h2

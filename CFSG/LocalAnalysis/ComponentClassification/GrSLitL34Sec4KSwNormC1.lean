@@ -6,6 +6,8 @@ public import CFSG.Fischer.Classification.Recognition.PSU6
 public import CFSG.LocalAnalysis.ComponentClassification.GSThmB516Tools
 public import CFSG.LocalAnalysis.ComponentClassification.GrSLitL34FactsTransfer
 public import CFSG.Monster.B.TwoA.Census.PermClasses
+import CFSG.Shared.LocalAnalysis.ComponentInitial.LinearCoverModel_2
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement_3
 
 public section
 
@@ -82,7 +84,7 @@ theorem exists_outerAct {K : Subgroup G} (hKL : IsL34Type (K ⧸ Open.fusionZSta
     have h2 : Matrix.GeneralLinearGroup.det A * Matrix.GeneralLinearGroup.det A = 1 := by
       apply SemidirectProduct.inl_injective (φ := LinearThreeFourOuter.inversionAction kˣ)
       rw [map_mul, ← hΨα', ← map_mul, hαα, map_one, map_one]
-    have h3 := LinearThreeFourOuter.units_pow_three hk (Matrix.GeneralLinearGroup.det A)
+    have h3 := units_pow_three_of_card_four hk (Matrix.GeneralLinearGroup.det A)
     have hdet : Matrix.GeneralLinearGroup.det A = 1 := by
       calc Matrix.GeneralLinearGroup.det A
           = Matrix.GeneralLinearGroup.det A ^ 3 *
@@ -103,6 +105,6 @@ theorem exists_outerAct {K : Subgroup G} (hKL : IsL34Type (K ⧸ Open.fusionZSta
     have h7 := GSThmB.mem_coreActionKernel_of_oddBarConj_eq_one h6
     have h8 : y = y * (k₀ : G)⁻¹ * k₀ := by group
     rw [h8]
-    exact mul_mem (mem_sup_right h7) (mem_sup_left k₀.2)
+    exact mul_mem (Subgroup.mem_sup_right h7) (Subgroup.mem_sup_left k₀.2)
 
 end CFSG.ComponentClassification.GrSLit.KSw

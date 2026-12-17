@@ -50,7 +50,7 @@ theorem setup1271_of
   ·
     intro x hxX hxC
     have hxN : x ∈ Subgroup.normalizer (V : Set G) :=
-      S127.Mod.L_le_normalizer h (S127.L5.XOf_le L hxX)
+      S127.L5.le_normalizer_V h (S127.L5.XOf_le L hxX)
     have hz := (hXz _).1 (S127.Mod.conjAct_mem_autOn hxX hxN)
     have hne : C.cB (conjAct V ⟨x, hxN⟩) ≠ S127.Mod.B6.id := by
       intro h1
@@ -63,7 +63,7 @@ theorem setup1271_of
     rw [Subgroup.mem_bot]
     have hfix : conjAct V ⟨x, hxN⟩ ⟨v, hvV⟩ = ⟨v, hvV⟩ := by
       apply Subtype.ext
-      rw [S127.Mod.conjAct_val]
+      rw [SimsF5.tr_conjAct_apply]
       have hc : v * x = x * v := Subgroup.mem_centralizer_singleton_iff.mp hvx
       rw [← hc, mul_inv_cancel_right]
     have hcd := C.cd_apply (conjAct V ⟨x, hxN⟩) ⟨v, hvV⟩

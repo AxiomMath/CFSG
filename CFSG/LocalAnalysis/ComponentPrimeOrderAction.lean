@@ -9,6 +9,7 @@ import CFSG.Quasithin.Background.C2PushQuot
 import CFSG.Quasithin.Background.F7TwoE2Comp
 import CFSG.GroupTheory.SylowIntersectionControl.GomiFactsGF2Conj
 import CFSG.SignalizerFunctorTheorem.McBride.Near.Sec2.Thm210Aux2
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
 
 public section
 
@@ -52,10 +53,10 @@ theorem component_conj_ne_of_not_le_normalizer {A L : Subgroup G}
   have hmap : L.map (MulAut.conj ((y : G)⁻¹ * (x : G))).toMonoidHom = L := by
     have h := congrArg (fun K : Subgroup G =>
       K.map (MulAut.conj (y : G)⁻¹).toMonoidHom) heq
-    rw [CFSG.SignalizerFunctorTheorem.McBride.Near.Thm210.map_conj_map_conj,
-      CFSG.SignalizerFunctorTheorem.McBride.Near.Thm210.map_conj_map_conj] at h
+    rw [Subgroup.map_conj_map_conj,
+      Subgroup.map_conj_map_conj] at h
     rw [show (y : G)⁻¹ * (y : G) = 1 by group,
-      CFSG.SignalizerFunctorTheorem.McBride.Near.Thm210.map_conj_one] at h
+      map_conj_one'] at h
     simpa using h
   have hmem : (y : G)⁻¹ * (x : G) ∈ normalizer (L : Set G) :=
     Subgroup.mem_normalizer_iff_map_conj_eq.mpr hmap
@@ -96,7 +97,7 @@ theorem not_le_centralizer_iSup_map_conj_of_isComponent
     have h := le_iSup (fun x : A => P₁.map (MulAut.conj (x : G)).toMonoidHom)
       (⟨1, A.one_mem⟩ : A)
     rw [show ((⟨1, A.one_mem⟩ : A) : G) = 1 from rfl,
-      CFSG.SignalizerFunctorTheorem.McBride.Near.Thm210.map_conj_one] at h
+      map_conj_one'] at h
     simpa using h
   have hP₁_le_Pa : P₁ ≤ P₁.map (MulAut.conj a).toMonoidHom := by
     intro p hp
@@ -144,7 +145,7 @@ theorem exists_isPGroup_not_le_centralizer_of_not_le_normalizer
     ∃ P : Subgroup G, IsPGroup s P ∧ A ≤ normalizer (P : Set G) ∧
       ¬ A ≤ centralizer (P : Set G) := by
   classical
-  obtain ⟨a, haA, haN⟩ := IsConcreteLE.not_le_iff_exists.mp hAL
+  obtain ⟨a, haA, haN⟩ := not_le_iff_exists_mem_notMem.mp hAL
   have : Fact s.Prime := ⟨hs⟩
   obtain ⟨P₁, hP₁⟩ := CFSG.ABGLocalTools.exists_isSylowOf (G := G) s L
   let Pfun : A → Subgroup G := fun x => P₁.map (MulAut.conj (x : G)).toMonoidHom
@@ -320,7 +321,7 @@ theorem false_of_inner_component_actions_of_not_dvd
       exact Subgroup.mem_top g
     exact Subgroup.mem_centralizer_singleton_iff.mp (hLcent hg)
   have hcenter_le : Subgroup.center G ≤ CFSG.solvableRadical G :=
-    CFSG.SignalizerFunctorTheorem.Nonsolvable.le_solvableRadical inferInstance inferInstance
+    Timmesfeld.Bridge.le_solvableRadical' inferInstance inferInstance
   have hcenter_bot : Subgroup.center G = ⊥ := by
     rw [eq_bot_iff]
     intro z hz

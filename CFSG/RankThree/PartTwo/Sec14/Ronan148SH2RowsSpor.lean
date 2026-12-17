@@ -37,7 +37,7 @@ theorem rowOfH2_ly : RowOfH2 (Spor .Ly) := by
     CFSG.Sporadic.Bridge.Ly.nonempty_mulEquiv
   have : Finite (Blueprint.NativeSporadic.Carrier .Ly) := Nat.finite_of_card_ne_zero (by
     show Nat.card Blueprint.NativeSporadic.Ly ≠ 0
-    rw [CFSG.Sporadic.Ly.card_Ly]
+    rw [CFSG.Sporadic.Ly.card_Ly']
     norm_num)
   have hout : ¬ 3 ∣ Nat.card (Outer (Blueprint.NativeSporadic.Carrier .Ly)) := by
     rcases CFSG.RankThree.PartOne.SPOR.card_outer_Ly with h | h <;> rw [h] <;> norm_num

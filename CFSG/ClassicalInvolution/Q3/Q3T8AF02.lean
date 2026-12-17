@@ -4,6 +4,7 @@ public import CFSG.ClassicalInvolution.Q3.Q3T8AF01
 import CFSG.ClassicalInvolution.Asc77.AscT8T12Eng
 public import CFSG.ClassicalInvolution.Q3.Q3NHMain
 public import CFSG.ClassicalInvolution.Q3.Q3T8N03
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
 
 public section
 
@@ -27,7 +28,7 @@ theorem xMem_of_omegaNbr (hΩ : HypOmegaMod Ω) (hnt : ∀ M ∈ Ω, ∀ M' ∈ 
     (ht : IsUniqueInvolution J t) : T8.XMem Ω z J := by
   have hcomm : z * t = t * z := Q3CL.T8.mul_comm_of_mem_omegaNbr hΩ hz hJ ht
   obtain ⟨hJΩ, -, T, hT, hTJ, hTN⟩ := hJ
-  have hsyl : IsSylow2In T J := Q3CL.T3.isSylow2In_of_mem_RSet_of_le hΩ hJΩ hT hTJ
+  have hsyl : IsSylow2In T J := Sec6Gen.isSylow2In_of_mem_RSet_of_le hΩ hJΩ hT hTJ
   refine ⟨hJΩ, ?_, T, hsyl, fun r hr => ?_⟩
   · exact T8.centralizer_le_normalizer_of_noTwins hΩ.conjInvariant hJΩ (hnt _ hJΩ) ht
       (Subgroup.mem_centralizer_singleton_iff.mpr hcomm)
@@ -78,7 +79,7 @@ theorem fuzzyFrame3_of_adj (hΩ : HypOmegaMod Ω) (hΩu : HypOmegaModU (.sl2 3 1
       x ∈ trivialOnQuot M := fun hM hx =>
     mem_trivialOnQuot_of_centralizes fun y hy =>
       (Subgroup.mem_centralizer_singleton_iff.mp
-        (isSubnormal_le (hcl hM hx).subnormal hy)).symm
+        (IsSubnormal.le (hcl hM hx).subnormal hy)).symm
   have hcross : ∀ {M N : Subgroup G} {x y : G}, N ∈ omegaNbr Ω M → IsUniqueInvolution M x →
       IsUniqueInvolution N y → x ∈ trivialOnQuot N := fun hN hx hy =>
     (xMem_of_omegaNbr hΩ hnt hx hN hy).trivialOnQuot3 hΩ hx.sq
@@ -109,7 +110,7 @@ theorem fuzzyFrame3_of_adj (hΩ : HypOmegaMod Ω) (hΩu : HypOmegaModU (.sl2 3 1
       · exact hcross hJA ht hu
       · exact hself hAΩ hu
   refine ⟨![K, J, A], ![z, t, u], fun i => ?_, ?_,
-    T8T.isElemAbelian_closure_three hz.sq ht.sq hu.sq hc01 hc02 hc12,
+    ConnectedA2.isElemAbelian_closure_triple hz.sq ht.sq hu.sq hc01 hc02 hc12,
     T8T.natCard_closure_three hz.sq ht.sq hu.sq hc01 hc02 hc12 hz.ne_one ht.ne_one hne1
       hu.ne_one hind, htriv⟩
   · fin_cases i
@@ -140,7 +141,7 @@ theorem exists_conj_adjacent (hΩ : HypOmegaMod Ω) (hnt : ∀ M ∈ Ω, ∀ M' 
   have hodd : Odd (Nat.card O) := oddCoreOf_odd_natCard Y
   have hOY : O ≤ Y := oddCoreOf_le_self Y
   have hYn : ∀ y ∈ Y, ∀ o ∈ O, y * o * y⁻¹ ∈ O := fun y hy o ho =>
-    T7R.conj_mem_oddCoreOf hy ho
+    PhilipHall.Frame.conj_mem_oddCoreOf hy ho
   have hJt : J ∈ Q3NL.tqMembers3 Ω z := mem_tqMembers3_of_omegaNbr hΩ hnt hz hJ htJ
   have hAt : A ∈ Q3NL.tqMembers3 Ω z := mem_tqMembers3_of_omegaNbr hΩ hnt hz hA htA
   obtain ⟨-, -, R, hR, hRz⟩ := xMem_of_omegaNbr hΩ hnt hz hJ htJ
@@ -207,7 +208,7 @@ theorem alpha_of_triangle [IsSimpleGroup G] {K₀ : Subgroup G} (hs : Q3.Disc3.A
   have hΩ : HypOmegaMod Ω := hypOmegaGenU_of_modU (MemberType.cert_sl2 3 1) hΩu
   have hfr := fuzzyFrame3_of_adj hΩ hΩu hnt hK hz ht hu hKJ hKA hJA hind
   have hnab : ∃ a b : G, a * b ≠ b * a := by
-    obtain ⟨a, -, hac⟩ := IsConcreteLE.not_le_iff_exists.mp
+    obtain ⟨a, -, hac⟩ := not_le_iff_exists_mem_notMem.mp
       (isClassicalMember3_of_uniqueInvolution hΩu hK hz).not_le_center
     rw [Subgroup.mem_center_iff] at hac
     push Not at hac
@@ -240,7 +241,7 @@ variable {G : Type} [Group G] [Finite G] {Ω : Set (Subgroup G)}
 
 theorem closure_pair_mul_left {z t : G} (hz : z * z = 1) :
     Subgroup.closure ({z * t, z} : Set G) = Subgroup.closure ({t, z} : Set G) := by
-  exact CFSG.ClassicalInvolution.Asc77.T8T.closure_pair_mul_leftE hz
+  exact CFSG.closure_pair_mul_left hz
 
 theorem oddCore_le_normalizer_alpha [IsSimpleGroup G] {K₀ : Subgroup G}
     (hs : Q3.Disc3.AscStand3 Ω K₀) (hnt : ∀ M ∈ Ω, ∀ M' ∈ twinSet Ω M, M' = M)
@@ -290,7 +291,7 @@ theorem alphaOf_eq_of_comm [IsSimpleGroup G] {K₀ : Subgroup G} (hs : Q3.Disc3.
     have hzt'' : z * (o * tA * o⁻¹) = (o * tA * o⁻¹) * z :=
       Q3CL.T8.mul_comm_of_mem_omegaNbr hΩ hz hA'K hA'inv
     by_cases hdeg : o * tA * o⁻¹ ∈ Subgroup.closure ({z, tJ} : Set G)
-    · rcases T3CII.closure_pair_cases hz.sq htJ.sq hzt hdeg with h | h | h | h
+    · rcases TypeCSetup.mem_closure_pair hz.sq htJ.sq hzt hdeg with h | h | h | h
       · exact absurd h hA'inv.ne_one
       · exact absurd (hnt K hK _ ⟨hA'Ω, z, hz, h ▸ hA'inv⟩) hA'K.2.1
       · exact absurd (hnt J hJ.1 _ ⟨hA'Ω, tJ, htJ, h ▸ hA'inv⟩) hA'J.2.1

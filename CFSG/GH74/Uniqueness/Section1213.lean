@@ -3,6 +3,8 @@ module
 public import CFSG.GH74.Uniqueness.Section1211
 public import CFSG.GH74.Uniqueness.Section1213Basic
 public import CFSG.GH74.Uniqueness.Section1213Fix
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -50,12 +52,12 @@ theorem A5.weakly_closed
   rw [← hy] at hgP ⊢
   by_contra hne
   have hyo : orderOf y = p := by
-    have := A5.orderOf_conj g⁻¹ x
+    have := Monster.GMS.orderOf_conj_aux g⁻¹ x
     rwa [inv_inv, hxp, ← hy] at this
   set R : Subgroup X := P ⊓ centralizer ({y} : Set X) with hR
   have hRc : conjugate R g⁻¹ ≤ centralizer ({x} : Set X) := by
     intro z hz
-    rw [mem_conjugate_iff, inv_inv] at hz
+    rw [Bender.mem_conjugate_iff_mul_inv, inv_inv] at hz
     have hzy : (g⁻¹ * z * g) * y = y * (g⁻¹ * z * g) :=
       mem_centralizer_singleton_iff.mp (mem_inf.mp hz).2
     rw [hy] at hzy
@@ -64,7 +66,7 @@ theorem A5.weakly_closed
       _ = g * ((g⁻¹ * x * g) * (g⁻¹ * z * g)) * g⁻¹ := by rw [hzy]
       _ = x * z := by group
   have hRp : IsPGroup p (conjugate R g⁻¹) :=
-    isPGroup_conjugate (hPD.isPGroup.to_le (inf_le_left : R ≤ P)) g⁻¹
+    GLS.C3.Layer1.Back.isPGroup_conjugate' (hPD.isPGroup.to_le (inf_le_left : R ≤ P)) g⁻¹
   have hPCx : ABGLocalTools.IsSylowOf p P (centralizer ({x} : Set X)) := hPX.of_le hPC le_top
   obtain ⟨k, hkC, hk⟩ := A5.exists_conj_le_of_isSylowOf hPCx hRp hRc
   have hkx : k * x = x * k := mem_centralizer_singleton_iff.mp hkC
@@ -75,7 +77,7 @@ theorem A5.weakly_closed
   have hg'R : ∀ r ∈ R, (k⁻¹ * g) * r * (k⁻¹ * g)⁻¹ ∈ P := by
     intro r hr
     have hz : g * r * g⁻¹ ∈ conjugate R g⁻¹ := by
-      rw [mem_conjugate_iff, show g⁻¹ * (g * r * g⁻¹) * g⁻¹⁻¹ = r by group]
+      rw [Bender.mem_conjugate_iff_mul_inv, show g⁻¹ * (g * r * g⁻¹) * g⁻¹⁻¹ = r by group]
       exact hr
     have h1 := hk _ hz
     rwa [show k⁻¹ * (g * r * g⁻¹) * k = (k⁻¹ * g) * r * (k⁻¹ * g)⁻¹ by group] at h1
@@ -87,8 +89,8 @@ theorem A5.weakly_closed
         conjugate γ (k⁻¹ * g) ∈ omegaFix M (R : Set X) := by
       intro γ hγ hfix
       refine ⟨conjugate_mem_omega hγ _, fun r hr => ?_⟩
-      rw [conjugate_conjugate, show (k⁻¹ * g) * r = ((k⁻¹ * g) * r * (k⁻¹ * g)⁻¹) * (k⁻¹ * g) by
-        group, ← conjugate_conjugate, hfix _ (hPD' (hg'R r hr))]
+      rw [Quasithin.H13.A7.conjugate_conjugate_eq_conjugate_mul, show (k⁻¹ * g) * r = ((k⁻¹ * g) * r * (k⁻¹ * g)⁻¹) * (k⁻¹ * g) by
+        group, ← Quasithin.H13.A7.conjugate_conjugate_eq_conjugate_mul, hfix _ (hPD' (hg'R r hr))]
     have hMD : ∀ d ∈ c.D, conjugate M d = M := fun d hd =>
       (S.prodDisc.conjugate_eq_iff_mem (self_mem_omega M)).mpr (mem_inf.mp hd).1
     have hMtD : ∀ d ∈ c.D, conjugate (conjugate M c.t) d = conjugate M c.t := fun d hd =>
@@ -97,20 +99,20 @@ theorem A5.weakly_closed
     have h2 := hΩR _ (hmove (conjugate M c.t) ⟨c.t, rfl⟩ hMtD)
     have hg'N : k⁻¹ * g ∈ normalizer (kGrp M c.t : Set X) := by
       rcases h1 with h1 | h1 <;> rcases h2 with h2 | h2
-      · exact absurd (conjugate_injective _ (h2.trans h1.symm)) hMt
+      · exact absurd (OddStandard.SmallF3.Omega.s888_conjugate_injective _ (h2.trans h1.symm)) hMt
       · exact A5.mem_normalizer_kGrp_of_mem_D hL (mem_inf.mpr
           ⟨(S.prodDisc.conjugate_eq_iff_mem (self_mem_omega M)).mp h1,
             (S.prodDisc.conjugate_eq_iff_mem ⟨c.t, rfl⟩).mp h2⟩)
       · have hD := (A5.mem_normalizer_of_swap S hL h1 h2).1
         have h3 := mul_mem (A5.mem_normalizer_kGrp_of_mem_D hL hD) (A5.t_mem_normalizer_kGrp hL)
         rwa [mul_assoc, S.invariant.mul_self_eq_one c.ht, mul_one] at h3
-      · exact absurd (conjugate_injective _ (h2.trans h1.symm)) hMt
+      · exact absurd (OddStandard.SmallF3.Omega.s888_conjugate_injective _ (h2.trans h1.symm)) hMt
     apply hne
     rw [← hg'y]
     have := A5.zpowers_conj_eq hL hx (inv_mem hg'N)
     rwa [inv_inv] at this
   ·
-    obtain ⟨w, hwP₀, hwR⟩ := IsConcreteLE.not_le_iff_exists.mp hP₀R
+    obtain ⟨w, hwP₀, hwR⟩ := not_le_iff_exists_mem_notMem.mp hP₀R
     have hwP : w ∈ P := hP₀P hwP₀
     have hwy : w * y ≠ y * w := fun h =>
       hwR (mem_inf.mpr ⟨hwP, mem_centralizer_singleton_iff.mpr h⟩)
@@ -241,7 +243,7 @@ theorem A5.omegaFix_subset_of_prime
     intro h hh δ hδ
     have hxδ : x ∈ δ := (S.prodDisc.conjugate_eq_iff_mem hδ.1).mp (hfixx δ hδ)
     refine hmk _ (conjugate_mem_omega hδ.1 h) ?_
-    rw [S.prodDisc.conjugate_eq_iff_mem (conjugate_mem_omega hδ.1 h), mem_conjugate_iff]
+    rw [S.prodDisc.conjugate_eq_iff_mem (conjugate_mem_omega hδ.1 h), Bender.mem_conjugate_iff_mul_inv]
     have h1 : h * x * h⁻¹ ∈ zpowers x := (mem_normalizer_iff.mp (hHN h hh) x).mp (mem_zpowers x)
     exact zpowers_le.mpr hxδ h1
   have hfree : ∀ s ∈ H, orderOf s = 2 → ∀ δ ∈ omegaFix M ({x} : Set X), conjugate δ s ≠ δ := by
@@ -265,15 +267,15 @@ theorem A5.omegaFix_subset_of_prime
     have hfix : ∀ {ε B : Subgroup X}, conjugate ε g = B → conjugate ε x = ε →
         conjugate B (g⁻¹ * x * g) = B := by
       intro ε B hεB hεx
-      rw [← hεB, conjugate_conjugate, show g * (g⁻¹ * x * g) = x * g by group,
-        ← conjugate_conjugate, hεx]
+      rw [← hεB, Quasithin.H13.A7.conjugate_conjugate_eq_conjugate_mul, show g * (g⁻¹ * x * g) = x * g by group,
+        ← Quasithin.H13.A7.conjugate_conjugate_eq_conjugate_mul, hεx]
     have hx'D : g⁻¹ * x * g ∈ c.D := mem_inf.mpr
       ⟨(S.prodDisc.conjugate_eq_iff_mem (self_mem_omega M)).mp (hfix hg1 (hfixx δ hδ)),
         (S.prodDisc.conjugate_eq_iff_mem ⟨c.t, rfl⟩).mp (hfix hg2 (hfixx ζ hζ))⟩
     have hx'p : IsPGroup p (zpowers (g⁻¹ * x * g)) :=
       IsPGroup.of_card (n := 1) (by
         rw [Nat.card_zpowers, pow_one, ← hxp]
-        have := A5.orderOf_conj g⁻¹ x
+        have := Monster.GMS.orderOf_conj_aux g⁻¹ x
         rwa [inv_inv] at this)
     obtain ⟨d, hdD, hd⟩ := A5.exists_conj_le_of_isSylowOf hPD hx'p (zpowers_le.mpr hx'D)
     have hd' := hd _ (mem_zpowers _)
@@ -287,20 +289,20 @@ theorem A5.omegaFix_subset_of_prime
         exact zpow_mem (mem_zpowers _) j
       simpa using inv_mem h1
     have hδg' : conjugate δ (g * d) = M := by
-      rw [← conjugate_conjugate, hg1]
+      rw [← Quasithin.H13.A7.conjugate_conjugate_eq_conjugate_mul, hg1]
       exact (S.prodDisc.conjugate_eq_iff_mem (self_mem_omega M)).mpr (mem_inf.mp hdD).1
     have hζg' : conjugate ζ (g * d) = conjugate M c.t := by
-      rw [← conjugate_conjugate, hg2]
+      rw [← Quasithin.H13.A7.conjugate_conjugate_eq_conjugate_mul, hg2]
       exact (S.prodDisc.conjugate_eq_iff_mem ⟨c.t, rfl⟩).mpr (mem_inf.mp hdD).2
     refine ⟨(g * d) * c.t * (g * d)⁻¹, subset_closure ⟨?_, ?_⟩, ?_, ?_⟩
     · have := S.invariant.2 c.t c.ht (g * d)⁻¹
       rwa [inv_inv] at this
     · exact mul_mem (mul_mem hg'N htN) (inv_mem hg'N)
-    · rw [A5.orderOf_conj]
+    · rw [Monster.GMS.orderOf_conj_aux]
       exact S.invariant.1 _ c.ht
     · rw [show (g * d) * c.t * (g * d)⁻¹ = (g * d) * (c.t * (g * d)⁻¹) by group,
-        ← conjugate_conjugate, hδg', ← conjugate_conjugate, ← hζg', conjugate_conjugate,
-        mul_inv_cancel, conjugate_one]
+        ← Quasithin.H13.A7.conjugate_conjugate_eq_conjugate_mul, hδg', ← Quasithin.H13.A7.conjugate_conjugate_eq_conjugate_mul, ← hζg', Quasithin.H13.A7.conjugate_conjugate_eq_conjugate_mul,
+        mul_inv_cancel, ComponentClassification.LiteratureLocal.conjugate_one']
   have hMA : M ∈ omegaFix M ({x} : Set X) :=
     hmk M (self_mem_omega M) ((S.prodDisc.conjugate_eq_iff_mem (self_mem_omega M)).mpr
       (mem_inf.mp (A5.kGrp_le_D hL hx)).1)
@@ -321,7 +323,7 @@ theorem ZDSetup.prop1213
     refine ⟨hβ.1, fun g hg => ?_⟩
     rw [Set.mem_singleton_iff.mp hg]
     have hfix : conjugate β x = β := hβ.2 x (Set.mem_singleton x)
-    exact conjugate_eq_iff_mem_normalizer.mpr (pow_mem (conjugate_eq_iff_mem_normalizer.mp hfix) _)
+    exact OddStandard.SmallF3.Omega.conjugate_eq_normalizer_iff.mpr (pow_mem (OddStandard.SmallF3.Omega.conjugate_eq_normalizer_iff.mp hfix) _)
   · have hxD := A5.kGrp_le_D hL hx
     intro β hβ
     rcases hβ with h | h

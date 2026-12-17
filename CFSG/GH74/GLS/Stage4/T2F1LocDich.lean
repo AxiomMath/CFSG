@@ -4,6 +4,7 @@ public import CFSG.GH74.GLS.Stage4.T2F1LocCoord
 public import CFSG.GH74.GLS.Stage4.T2F1LocNS
 public import CFSG.GH74.GLS.Stage4.T2F1LocTor
 public import CFSG.GH74.GLS.Stage4.T2F1LocComm
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -53,7 +54,7 @@ theorem sigma₂_eq_one_of_sigma₁_eq_one {G : Type} [Group G] [Finite G] {Gs :
   have hfH : ∀ x ∈ N.H, f * x * f⁻¹ ∈ N.H := fun x hx =>
     (Subgroup.mem_normalizer_iff.1 (hF5.F_normH hf) x).1 hx
   have hfK₂ : ∀ x ∈ N.K₂, f * x * f⁻¹ ∈ N.K₂ := by
-    have := conj_mem_sup (hF5.F_normX₂ f hf) (hF5.F_normX₂' f hf)
+    have := keyRR_fwd (hF5.F_normX₂ f hf) (hF5.F_normX₂' f hf)
     rw [← hLoc.K₂_eq] at this
     exact this
   have hfH₂ : ∀ x ∈ N.H ⊓ N.K₂, f * x * f⁻¹ ∈ N.H ⊓ N.K₂ := fun x hx =>

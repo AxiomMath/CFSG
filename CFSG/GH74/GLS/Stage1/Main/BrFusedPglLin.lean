@@ -2,6 +2,7 @@ module
 
 public import CFSG.GH74.GLS.Stage1.Main.BrFusedH4
 public import CFSG.GH74.GLS.Stage2.Final.ModelLUData
+import CFSG.Mathlib.Order.Hom.PowersetCard
 
 public section
 
@@ -24,7 +25,7 @@ theorem exists_sq_mul_pow_four_lin [Finite F] (hq8 : Nat.card F % 8 = 5) (δ : F
     rw [← pow_add, show k + 1 + (k + 1) = (2 * k + 1) + 1 by ring, pow_succ, mul_assoc,
       inv_mul_cancel, mul_one]
   rw [h1, ← pow_mul, show (2 * k + 1) * 4 = Nat.card F - 1 by omega]
-  exact pow_card_sub_one_lin _
+  exact GroupTheory.WeirSylow.units_pow_card_sub_one _
 
 theorem lin_psi4 [Finite F] (h2 : (2 : F) ≠ 0) (h5 : 5 ≤ Nat.card F) (hq8 : Nat.card F % 8 = 5) :
     ∃ (F₀ : Type) (_ : Field F₀) (_ : Finite F₀) (Ψ : ↥(H4 (ModelData.lin F)) →* PGL2 F₀),

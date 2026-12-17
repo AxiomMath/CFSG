@@ -6,6 +6,7 @@ public import CFSG.Models.PGLSimple
 public import CFSG.Models.PGLOrders
 public import CFSG.RankThree.PartTwo.Sec4.Item4ResProof429
 public import CFSG.RankThree.PartTwo.Sec4.RonanK429CfgTypes
+import CFSG.Shared.Adapters.StatedClassicalUnitaryOrders
 
 public section
 
@@ -74,7 +75,7 @@ theorem false_of_u38 {S : Type} [Group S] [Finite S] {C H Q : Subgroup S} (hHC :
   have hsimp : IsSimpleGroup (Q ⧸ CFSG.pCore 2 Q) := φ.isSimpleGroup
   have hZX : Subgroup.center (Q ⧸ CFSG.pCore 2 Q) = ⊥ :=
     center_eq_bot_of_isoLThreePi (p := 2) (e := 3) (by norm_num) (Or.inr ⟨by norm_num, ⟨φ⟩⟩)
-  rcases Res429.eq_top_or_le_center_of_isSubnormal hq (isSubnormal_subgroupOf_of_le hHC hsn) with
+  rcases Monster.B.CTIB.subnormal_eq_top_or_le_center hq (isSubnormal_subgroupOf_of_le hHC hsn) with
     htop | hcen
   ·
     have hzQ : z ∈ Q := by
@@ -288,7 +289,7 @@ theorem false_of_bs3 {Q : Subgroup SUI} (hQ : Q ≤ Subgroup.centralizer ({bs 3}
     obtain ⟨q, rfl⟩ := QuotientGroup.mk_surjective x
     exact nontrivial_of_ne q 1 (fun h => hx (by rw [h]; rfl))
   have hQeq : Q = idOutsideSU {i | ext9 (us 3) i = 3} :=
-    Res429.eq_of_le_of_isSubnormal_of_isQuasisimple hQH hq hQp hQ1
+    Sec14.Main148.eq_of_le_of_isSubnormal_of_isQuasisimple hQH hq hQp hQ1
       (isSubnormal_subgroupOf_of_le (idOutsideSU_le_centralizer (u := us 3) 3) hsn)
   have h13Q : 13 ∣ Nat.card Q := by
     rw [hQeq, card_idOutsideSU _ hf hfib (by norm_num)]

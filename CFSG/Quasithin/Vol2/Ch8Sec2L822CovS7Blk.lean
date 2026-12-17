@@ -1,6 +1,8 @@
 module
 
 public import CFSG.Quasithin.Vol2.Ch3Sec1L319SevenBlk
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Lattice_2
 
 public section
 
@@ -195,7 +197,7 @@ theorem BlkCtx.cover_dichotomy_cv (h : BlkCtx X T M 𝓗) (hX : IsRankTwoQuotien
     rcases hm35 with rfl | rfl
     · exfalso
       have hmem : x5 ∈ H₁ ⊔ H₂ := hJ ▸ hx5J
-      obtain ⟨a, ha, b, hb, rfl⟩ := mem_sup_of_commute hcomm hmem
+      obtain ⟨a, ha, b, hb, rfl⟩ := HardMathSupport.Solomon.Coordinator.i224_mem_sup_of_comm hcomm hmem
       have hc₁ : Nat.card H₁ = 6 := by rw [hcardperm 3 H₁ θ₁]; rfl
       have hc₂ : Nat.card H₂ = 6 := by rw [hcardperm 3 H₂ θ₂]; rfl
       have hpow : a ^ 5 * b ^ 5 = 1 := by

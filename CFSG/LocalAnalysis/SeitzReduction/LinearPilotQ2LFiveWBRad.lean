@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.SeitzReduction.LinearPilotQ2LFiveWBRadCore
 public import CFSG.LocalAnalysis.SeitzReduction.LinearPilotQ2Centralizer
 public import CFSG.LocalAnalysis.SeitzReduction.LinearPilotQ2LFiveWBLevi
+import CFSG.Shared.Mathlib.Order.Hom.PowersetCard
+import CFSG.Shared.Mathlib.Tactic.Group
 
 public section
 
@@ -84,7 +86,7 @@ theorem le_pointRadical_or_map_dualAut_le [CharP K 2] (hK : Nat.card K = 2)
     (hcard : Nat.card T < 2 ^ P.free.card * 2 ^ P.free.card) :
     T ≤ pointRadical (P.u 0) ∨
       T.map (LinearFlag.dualAut n K).toMonoidHom ≤ pointRadical (P.w 0) := by
-  have hinj := proj_injective_of_natCard_eq_two (n := n) hK
+  have hinj := proj_injective_of_card_two (n := n) hK
   set R' := T.comap (LinearFlag.proj n K) with hR'def
   have hTR : R'.map (LinearFlag.proj n K) = T :=
     map_comap_eq_self_of_surjective (LinearFlag.proj_surjective n K) T
@@ -122,22 +124,6 @@ theorem le_pointRadical_or_map_dualAut_le [CharP K 2] (hK : Nat.card K = 2)
 
 end InvPlacement
 
-private theorem centralizer_conj_singleton_eq_map {X : Type*} [Group X] (c y : X) :
-    centralizer ({c * y * c⁻¹} : Set X) =
-      (centralizer ({y} : Set X)).map (MulAut.conj c).toMonoidHom := by
-  ext x
-  rw [mem_map_equiv, mem_centralizer_singleton_iff, mem_centralizer_singleton_iff,
-    MulAut.conj_symm_apply]
-  constructor
-  · intro h
-    calc c⁻¹ * x * c * y = c⁻¹ * (x * (c * y * c⁻¹)) * c := by group
-      _ = c⁻¹ * ((c * y * c⁻¹) * x) * c := by rw [h]
-      _ = y * (c⁻¹ * x * c) := by group
-  · intro h
-    calc x * (c * y * c⁻¹) = c * ((c⁻¹ * x * c) * y) * c⁻¹ := by group
-      _ = c * (y * (c⁻¹ * x * c)) * c⁻¹ := by rw [h]
-      _ = c * y * c⁻¹ * x := by group
-
 theorem exists_conj_map_eq_pointRadical_or_dualAut [CharP K 2] (hK : Nat.card K = 2)
     (hn : 5 ≤ n) {z : LinearFlag.projectiveSL n K} (hz : IsInvolutionClass 1 z)
     {R : Subgroup (LinearFlag.projectiveSL n K)} (hRz : R ≤ centralizer {z})
@@ -154,7 +140,7 @@ theorem exists_conj_map_eq_pointRadical_or_dualAut [CharP K 2] (hK : Nat.card K 
     rw [hTdef, card_map_of_injective (MulAut.conj c).injective, hRc]
   have hCz : centralizer {P.elt K} = (centralizer {z}).map (MulAut.conj c).toMonoidHom := by
     rw [← hc]
-    exact centralizer_conj_singleton_eq_map c z
+    exact Assembly.Dichotomy.centralizer_conj_eq c z
   have hTC : T ≤ centralizer {P.elt K} := by
     rw [hCz]
     exact map_mono hRz

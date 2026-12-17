@@ -10,19 +10,6 @@ open CFSG Subgroup
 
 variable {J : Type*} [Group J] [Finite J]
 
-theorem not_two_dvd_card_pPrimeCore : ¬ 2 ∣ Nat.card (pPrimeCore 2 J) :=
-  (Nat.Prime.coprime_iff_not_dvd Nat.prime_two).1 pPrimeCore_coprime_card
-
-theorem eq_one_of_mem_pPrimeCore {x : J} (hx : x ∈ pPrimeCore 2 J) {k : ℕ} (hk : x ^ 2 ^ k = 1) :
-    x = 1 := by
-  obtain ⟨i, -, hix⟩ := (Nat.dvd_prime_pow Nat.prime_two).1 (orderOf_dvd_of_pow_eq_one hk)
-  have h2 : orderOf x ∣ Nat.card (pPrimeCore 2 J) := Subgroup.orderOf_dvd_natCard _ hx
-  cases i with
-  | zero => rwa [pow_zero, orderOf_eq_one_iff] at hix
-  | succ i =>
-    rw [hix] at h2
-    exact absurd ((dvd_pow_self 2 (Nat.succ_ne_zero i)).trans h2) not_two_dvd_card_pPrimeCore
-
 theorem mem_of_center_of_odd {v : J}
     (hc : QuotientGroup.mk' (pPrimeCore 2 J) v ∈ center (J ⧸ pPrimeCore 2 J))
     (hv : Odd (orderOf v)) : v ∈ pPrimeCore 2 J := by

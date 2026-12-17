@@ -3,14 +3,13 @@ module
 public import Certificates.Data.Kernel.Fi22Twist.Lv
 import CFSG.Certificates.Kernel.Spor.Loops
 import CFSG.Certificates.Kernel.Spor.RawOrbEval
+import CFSG.Init.Data.List.Basic
 
 public section
 
 namespace CFSG.KC.Fi22Twist
 
 open CFSG.KC.Enum
-
-theorem strictB_eqL (y : Nat) (k : Nat → Bool) : strictB y k = k y := by cases y <;> rfl
 
 @[expose] noncomputable def scanStep (F : Nat → Nat) (p : Nat → Bool) (q : Nat → Nat) (k s : Nat) :
     Nat :=
@@ -26,7 +25,7 @@ theorem scan_inv (F : Nat → Nat) : ∀ (n : Nat) (p : Nat → Bool) (q : Nat �
         F (t + 1) = q k
   | 0, _, _, _, _ => ⟨Nat.le_refl _, fun _ hk => absurd hk (Nat.not_lt_zero _)⟩
   | n + 1, p, q, nc, hs => by
-    rw [CFSG.KS.Raw.Orb.foldr_range_succ] at hs ⊢
+    rw [foldr_range_succ] at hs ⊢
     have e : (fun x y => scanStep F p q (Nat.succ x) y) =
         scanStep F (fun k => p (Nat.succ k)) (fun k => q (Nat.succ k)) := rfl
     rw [e] at hs ⊢
@@ -119,7 +118,7 @@ theorem nodeK_sound {T TT OF M D GF LF KF : Nat → Nat} {n : Nat}
       ∃ t < fld(LF n, 80, 255), fld(LF n, Nat.add 96 (Nat.mul 12 t), 4095) = k + 1 ∧
         childL TT LF KF (LF n) (fld(LF n, 48, 255)) (fld(LF n, 56, 255)) t = true := by
   unfold nodeK at h
-  simp only [strictB_eqL] at h
+  simp only [KS.Raw.Orb.strictB_eq] at h
   obtain ⟨hd, h⟩ := (CFSG.KS.bAnd_iff _ _).1 h
   obtain ⟨hj, h⟩ := (CFSG.KS.bAnd_iff _ _).1 h
   obtain ⟨hs, hc⟩ := (CFSG.KS.bAnd_iff _ _).1 h

@@ -12,15 +12,6 @@ open scoped Pointwise commutatorElement
 
 variable {G : Type} [Group G]
 
-theorem isSolvable_of_isAltType_three [Finite G] {K : Subgroup G} (h : IsAltType K 3) :
-    Group.IsSolvable ↥K := by
-  obtain ⟨α, -, hker, -⟩ := h
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have : Group.IsNilpotent ↥(CFSG.pCore 2 ↥K) := (CFSG.pCore_isPGroup (p := 2)).isNilpotent
-  have : Group.IsSolvable ↥(alternatingGroup (Fin 3)) := Group.isSolvable_of_comm (by decide)
-  exact Group.isSolvable_of_ker_le_range (CFSG.pCore 2 ↥K).subtype α
-    (by rw [hker, Subgroup.range_subtype])
-
 theorem commutator_sup_le {K A B N : Subgroup G} (hA : ⁅K, A⁆ ≤ N) (hB : ⁅K, B⁆ ≤ N)
     (hAN : A ≤ Subgroup.normalizer (N : Set G)) (hBN : B ≤ Subgroup.normalizer (N : Set G)) :
     ⁅K, A ⊔ B⁆ ≤ N := by
@@ -65,7 +56,7 @@ theorem false_of_isSolvable_subnormal (hyp : Hyp10 G T L I) {K : Subgroup G}
   set R := CFSG.solvableRadical ↥X with hR
   have hKR : K.subgroupOf X ≤ R := by
     rw [hR, A3.solvableRadical_eq_solvRad_top]
-    exact le_solvRad_of_subnormal (A3.subnormal_top_iff.mpr hsub) hsol'
+    exact le_solvRad_of_subnormal (IsSubnormal.top_iff.mpr hsub) hsol'
   have hTX : T ≤ X := le_sup_right
   have htop : R ⊔ T.subgroupOf X = ⊤ := by
     rw [eq_top_iff]

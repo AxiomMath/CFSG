@@ -5,6 +5,7 @@ public import CFSG.LocalAnalysis.SectionRank.QTK.FactJ4Of
 import CFSG.LocalAnalysis.SectionRank.QTK.J4Transfer
 import CFSG.Quasithin.Vol2.Ch11SecS12ZQ
 public import CFSG.Quasithin.Vol2.Ch11SecS12ZH
+import CFSG.Shared.ThirdParty.QiuzhenCFSG.GorensteinWalter.Defs
 
 public section
 
@@ -16,7 +17,7 @@ theorem factJ4Inspect_of'
     (hJ : J4ListInspect) : CFSG.Quasithin.Vol2.Ch11.SecS.FactJ4Inspect := by
   intro G _ _ hsimp hnab hqtke X₁ K Lh hX₁ hK hX₁L hLK hperf hSL3 hcomm
   have hq : CFSG.IsQuasisimple ↥K :=
-    CFSG.Quasithin.Vol2.Ch11.SecS.C11AmS.S12.cfsgQuasisimple_of_gw hK.2.2
+    Quasithin.H13.isQuasisimple_of_gw hK.2.2
   have hKt : K ≠ ⊤ := by
     intro hKt
     have hle : (⊤ : Subgroup G) ≤ normalizer (X₁ : Set G) := hKt ▸ hK.1
@@ -30,14 +31,14 @@ theorem factJ4Inspect_of'
       have hcyc : IsCyclic G := isCyclic_of_prime_card hG3
       exact hab ((IsCyclic.isMulCommutative (α := G)).is_comm.comm a b)
   have hKK : CFSG.SectionRank.IsKGroupCat ↥K :=
-    CFSG.QuasithinUnique.isKGroupCat_of_kProper hqtke.1 hKt
+    EvenSporadicStandard.HSStd.Zassenhaus.isKGroupCat_of_kProper_aux hqtke.1 hKt
   have hlist := CoverB.qtkSimpleList_of_cover hqtke.2.2 hq hKK
   have hX₁K : X₁ ≤ K := hX₁L.trans hLK
   have hn : (X₁.subgroupOf K).Normal :=
     (Subgroup.normal_subgroupOf_iff_le_normalizer hX₁K).mpr hK.1
   have hX₁Z : X₁.subgroupOf K ≤ center ↥K := by
     have hquasi : CFSG.Open.IsQuasisimple ↥K := ⟨hK.2.2.2.1, hK.2.2.2.2⟩
-    rcases CFSG.ComponentClassification.Quasisimple.normal_le_center_or_eq_top hquasi
+    rcases LieType.SeitzGeneration.ExcHigh.normal_central_or_top_of_isQuasisimple hquasi
       (X₁.subgroupOf K) with hcent | htop
     · exact hcent
     · exfalso

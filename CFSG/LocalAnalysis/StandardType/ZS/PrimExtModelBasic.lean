@@ -47,7 +47,7 @@ theorem apply_basis_of_toMatrix_eq_diagonal {n : ℕ} (f : Module.Basis (Fin n) 
   rw [h1, h, Matrix.diagonal_apply, map_smul, Module.Basis.repr_self]
   by_cases hj : j = i
   · subst hj; simp
-  · rw [ite_eq_right hj, Finsupp.smul_apply, Finsupp.single_eq_of_ne hj, smul_zero]
+  · rw [ite_eq_right hj, smul_apply, Finsupp.single_eq_of_ne hj, smul_zero]
 
 theorem ker_sub_one_of_toMatrix_eq_diagSignMat (hp : p ≠ 2) {n : ℕ}
     (f : Module.Basis (Fin n) (ZMod p) U) {t : U ≃ₗ[ZMod p] U} {i : Fin n}
@@ -160,17 +160,6 @@ theorem diagSignMat_mul_diagSignMat_mul_diagSignMat {K : Type} [Field K] {n : �
     by_cases hli : l = i <;> by_cases hlj : l = j <;> by_cases hlk : l = k <;>
       simp_all [Finset.mem_insert, Finset.mem_singleton]
   · simp [hlm]
-
-theorem reflection_mul_comm {r r' : U} {c c' : Module.Dual (ZMod p) U} (hc : c r = 2)
-    (hc' : c' r' = 2) (h₁ : c r' = 0) (h₂ : c' r = 0) :
-    Module.reflection hc * Module.reflection hc' =
-      Module.reflection hc' * Module.reflection hc := by
-  ext v
-  change Module.reflection hc (Module.reflection hc' v) =
-    Module.reflection hc' (Module.reflection hc v)
-  simp only [Module.reflection_apply]
-  simp only [map_sub, map_smul, h₁, h₂, smul_eq_mul, mul_zero, sub_zero]
-  abel
 
 theorem transvectionFree_of_isometry (hp : p ≠ 2) (B : LinearMap.BilinForm (ZMod p) U)
     (hB : B.IsSymm) (hnd : B.Nondegenerate) {G : Subgroup (U ≃ₗ[ZMod p] U)}

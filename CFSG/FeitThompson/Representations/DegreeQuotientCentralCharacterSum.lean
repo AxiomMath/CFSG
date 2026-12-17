@@ -5,6 +5,7 @@ public import Mathlib.Analysis.Complex.Polynomial.Basic
 import CFSG.FeitThompson.Representations.IrreducibleCharacterOrthogonality
 import CFSG.FeitThompson.Representations.FiniteOrderTraceCharacters
 public import CFSG.FeitThompson.Representations.ClassFunctionInnerProductNorms
+import CFSG.Mathlib.Algebra.Group.Conj
 
 public section
 
@@ -19,10 +20,6 @@ namespace Representation
 
 variable {G : Type*} [Group G] {V : Type*} [AddCommGroup V] [Module ℂ V]
   [FiniteDimensional ℂ V]
-
-theorem isConj_inv_inv {a b : G} (h : IsConj a b) : IsConj a⁻¹ b⁻¹ := by
-  obtain ⟨c, rfl⟩ := isConj_iff.1 h
-  exact isConj_iff.2 ⟨c, by group⟩
 
 theorem card_conjClassFinset_eq_card_carrier [Finite G] {x : G} {K : ConjClasses G}
     (hx : ConjClasses.mk x = K) : (conjClassFinset x).card = Nat.card K.carrier := by
@@ -63,7 +60,7 @@ theorem card_eq_sum_card_mul_character_mul_character_inv [Finite G] [Fintype (Co
     (g := fun _ => ρ.character (x K) * ρ.character (x K)⁻¹) (fun g hg => ?_),
     Finset.sum_const, nsmul_eq_mul, card_conjClassFinset_eq_card_carrier (hx K)]
   have h := mem_conjClassFinset.1 hg
-  rw [char_eq_of_isConj ρ h, char_eq_of_isConj ρ (isConj_inv_inv h)]
+  rw [char_eq_of_isConj ρ h, char_eq_of_isConj ρ (isConj_inv h)]
 
 theorem card_div_character_one_eq_sum [Finite G] [Fintype (ConjClasses G)]
     (ρ : _root_.Representation ℂ G V) [ρ.IsIrreducible] (x : ConjClasses G → G)

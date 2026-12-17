@@ -15,9 +15,8 @@ open CFSG.Open CFSG.HardMathSupport.Timmesfeld.Proving CFSG.Monster.B.Co2 CFSG.M
   CFSG.Certificates CFSG.Certificates.Native CFSG.RankThree.Native CFSG.RankThree.PartOne
   CFSG.Monster.B.Fischer CFSG.Monster.B.Mathieu CFSG.Sporadic.Schreier.Co3.Native
   CFSG.RankThree.PartTwo.Sec4.Item434SporE81
-open CFSG.Sporadic.SuzOddCore (suzM smallChain smallChain_arrays smallChain_check smallChain_valid
-  smallChain_baseCount smallChain_originalSubgroup mem_suzM_iff_siftA suzM_card_chain
-  smallStrongArrs smallBaseNat)
+open CFSG.Sporadic.SuzOddCore (suzM smallChain smallChain_arrays smallChain_valid
+  smallChain_baseCount smallChain_originalSubgroup mem_suzM_iff_siftA smallStrongArrs smallBaseNat)
 
 section Chain
 
@@ -32,8 +31,8 @@ noncomputable def Qg : Subgroup (Equiv.Perm (Fin 1782)) :=
 
 theorem factorization_card_suzM_three :
     (Nat.card suzM).factorization 3 = 7 := by
-  rw [suzM_card_chain, show (448345497600 : ℕ) = 3 ^ 7 * 205004800 by norm_num,
-    Nat.factorization_mul (by norm_num) (by norm_num), Finsupp.add_apply,
+  rw [CFSG.Sporadic.SuzOddCore.suzM_card, show (448345497600 : ℕ) = 3 ^ 7 * 205004800 by norm_num,
+    Nat.factorization_mul (by norm_num) (by norm_num), add_apply,
     Nat.Prime.factorization_pow Nat.prime_three, Finsupp.single_eq_same,
     Nat.factorization_eq_zero_of_not_dvd (by norm_num)]
 
@@ -99,8 +98,6 @@ theorem isPGroup_of_map_le {K : Subgroup ↥suzM} {X : Subgroup (Equiv.Perm (Fin
 end DCore
 
 noncomputable def yPerm : Equiv.Perm (Fin 1782) := permOfArr 1782 (yArr (levels ()))
-
-theorem cKeys_lt : ∀ q ∈ cKeys, q < 1782 := by decide
 
 section Cy
 

@@ -4,6 +4,7 @@ public import CFSG.RankThree.PartOne.S13K.KFLift
 public import CFSG.RankThree.PartOne.S13K.KF136At
 public import CFSG.RankThree.PartOne.S13K.Reinst
 public import CFSG.RankThree.PartOne.KF.U4Multiplier
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
 
 public section
 
@@ -22,7 +23,7 @@ theorem isQuasisimple_and_center_of_model_psl_two {X : Type} [Group X] {f : ℕ}
     have hf1' : f = 1 := by omega
     subst hf1'
     exact h22 rfl
-  have hch : CharP K 2 := CFSG.Timmesfeld.ClassicalOrders.charP_two_of_card_eq hcard
+  have hch : CharP K 2 := HardMathSupport.Solomon.Coordinator.YS08.LieQ.charP_two_of_card_two_pow' hcard
   obtain ⟨e'⟩ := CFSG.RankThree.PartOne.KFU.nonempty_SL2_mulEquiv_statedProj (F := K)
   have hq : 4 ≤ 2 ^ f := by
     calc 4 = 2 ^ 2 := by norm_num
@@ -36,7 +37,7 @@ theorem isQuasisimple_and_center_of_model_psl_two {X : Type} [Group X] {f : ℕ}
     exact ⟨s, hs⟩
   refine ⟨CFSG.LocalCores.isQuasisimple_of_mulEquiv (e'.trans e.symm)
     (CFSG.RankThree.Classical.isQuasisimple_SL2 h4), ?_⟩
-  rw [← Subgroup.map_center_eq (e'.trans e.symm), CFSG.RankThree.PartOne.KFU.center_SL2_eq_bot,
+  rw [← Subgroup.map_center_eq (e'.trans e.symm), center_SL2_eq_bot',
     Subgroup.map_bot]
 
 theorem isQuasisimple_of_model_psl_two {X : Type} [Group X] {f : ℕ}

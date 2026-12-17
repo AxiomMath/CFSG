@@ -5,6 +5,11 @@ public import CFSG.RankThree.PartTwo.Sec21.Star22
 public import CFSG.LocalAnalysis.ComponentInitial.OddCoreFreeInvolutionLayer
 public import CFSG.RankThree.PGroups.SolvableFittingSelfCentralizing
 public import CFSG.LocalAnalysis.SignalizerFunctor.InvariantSylowAmbient
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Shared.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Cyclic.Subgroup
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
 
 public section
 
@@ -23,11 +28,11 @@ theorem oddTwoCore_le (N : Subgroup G) : oddTwoCore N ≤ N := map_subtype_le _
 
 theorem normalizer_le_normalizer_oddCore (N : Subgroup G) :
     normalizer (N : Set G) ≤ normalizer (inSubgroup (pPrimeCore 2) N : Set G) :=
-  SignalizerFunctor.Helpers.normalizer_le_normalizer_characteristic N (pPrimeCore 2 N)
+  normalizer_le_normalizer_map_characteristic N (pPrimeCore 2 N)
 
 theorem normalizer_le_normalizer_oddTwoCore (N : Subgroup G) :
     normalizer (N : Set G) ≤ normalizer (oddTwoCore N : Set G) := by
-  refine le_normalizer_of_forall_mul_mem fun g hg y hy => ?_
+  refine le_normalizer_of_conj fun g hg y hy => ?_
   obtain ⟨x, hx, rfl⟩ := hy
   set α : MulAut N := N.normalizerMonoidHom ⟨g, hg⟩ with hα
   have hαO : (pPrimeCore 2 N).map α.toMonoidHom = pPrimeCore 2 N :=
@@ -99,15 +104,6 @@ theorem odd_card_inSubgroup_pPrimeCore [Finite G] (N : Subgroup G) :
   rw [inSubgroup, Subgroup.card_map_of_injective N.subtype_injective]
   exact Nat.coprime_two_left.mp pPrimeCore_coprime_card
 
-theorem le_normalizer_commutator {A K J : Subgroup G} (hK : A ≤ normalizer (K : Set G))
-    (hJ : A ≤ normalizer (J : Set G)) : A ≤ normalizer ((⁅K, J⁆ : Subgroup G) : Set G) := by
-  refine le_normalizer_of_forall_mul_mem fun a ha y hy => ?_
-  have hmap : ⁅K, J⁆.map (MulAut.conj a).toMonoidHom = ⁅K, J⁆ := by
-    rw [Subgroup.map_commutator, map_conj_eq_of_mem_normalizer (hK ha),
-      map_conj_eq_of_mem_normalizer (hJ ha)]
-  rw [← hmap]
-  exact ⟨y, hy, rfl⟩
-
 theorem odd_card_commutator [Finite G] {K J A : Subgroup G} [IsSimpleGroup K]
     (hK : ⁅K, K⁆ = K) (hNs : Group.IsSolvable (⁅K, J⁆ : Subgroup G)) (hA3 : IsPGroup 3 A)
     (hcop : Nat.Coprime 3 (Nat.card (⁅K, J⁆ : Subgroup G)))
@@ -121,7 +117,7 @@ theorem odd_card_commutator [Finite G] {K J A : Subgroup G} [IsSimpleGroup K]
   set O := inSubgroup (pPrimeCore 2) N with hOdef
   set P := oddTwoCore N with hPdef
   have hKN : K ≤ normalizer (N : Set G) := Subgroup.normalizer_commutator_ge_left K J
-  have hAN : A ≤ normalizer (N : Set G) := le_normalizer_commutator hAK hAJ
+  have hAN : A ≤ normalizer (N : Set G) := le_normalizer_commutator_of hAK hAJ
   have hNO : N ≤ normalizer (O : Set G) := fun n hn =>
     normalizer_le_normalizer_oddCore N (Subgroup.le_normalizer hn)
   have hKO : K ≤ normalizer (O : Set G) := hKN.trans (normalizer_le_normalizer_oddCore N)
@@ -153,7 +149,7 @@ theorem odd_card_commutator [Finite G] {K J A : Subgroup G} [IsSimpleGroup K]
     exact O.mul_mem ho ((mem_normalizer_iff.mp hzO _).mp (O.inv_mem ho))
   have hPK : ⁅P, K⁆ ≤ O := commutator_le_of_simple hKP hKO hzK hz1 hzP
   have hNKP : ⁅⁅N, K⁆, P⁆ ≤ O := by
-    refine PartOne.FTL.commutator_commutator_le_of_rotate hNO hKO hPO ?_ ?_
+    refine commutator_commutator_le_of_le_normalizer hNO hKO hPO ?_ ?_
     · rw [Subgroup.commutator_comm K P]
       exact (Subgroup.commutator_mono hPK le_rfl).trans
         (Subgroup.le_normalizer_iff_commutator_le_left.mp hNO |>.trans le_rfl)

@@ -61,7 +61,7 @@ theorem injOn_fund (hp2 : p ≠ 2) (hadm : StatedLieAdmissible t k p f)
     hD4 hR
   obtain ⟨e₂⟩ := eL
   have : Finite (modelUniv t k p f Fact.out).K := by
-    exact ModelFacts.finite_modelUniv hp2 Fact.out (ih8_isFundTag_mf hfund) hadm
+    exact ModelFacts.finite_modelUniv hp2 Fact.out (isFundTag_modelFacts hfund) hadm
   intro x hx hψ
   refine eq_one_of_map_eq_one_of_card_eq P.ψ ?_ hx hψ
   rw [← hLR]

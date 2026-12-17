@@ -10,6 +10,10 @@ import CFSG.RankThree.PartTwo.Sec13.Item13Res5ProofTools
 import CFSG.RankThree.SubgroupLists.CentralThreeLift
 import CFSG.Models.PGLSimple
 import CFSG.RankThree.PartOne.N143.HeisenbergThree
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.RingTheory.RootsOfUnity.PrimitiveRoots
+import CFSG.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
 
 public section
 
@@ -23,14 +27,6 @@ section Certs
 
 
 variable {p f : ℕ} {K : Type} [Field K] [Finite K] (h : UnitaryFieldData p f K)
-
-omit [Finite K] in
-theorem scalar_fin4_injective : Function.Injective
-    (GeneralLinearGroup.scalar (Fin 4) : Kˣ →* GL (Fin 4) K) := by
-  intro a b hab
-  have := congrArg (fun g : GL (Fin 4) K => (g : Matrix (Fin 4) (Fin 4) K) 0 0) hab
-  apply Units.ext
-  simpa [GeneralLinearGroup.coe_scalar, Matrix.scalar_apply] using this
 
 omit [Finite K] in
 theorem eq_one_of_mem_normOneScalars_of_pow_three {Z : Subgroup (gramSU h
@@ -81,7 +77,7 @@ theorem eq_bot_of_perfect_fixed_primeForm {ω : K} (hω : ω ^ 2 + ω + 1 = 0) (
         rwa [he] at this
       exact congrArg Subtype.val h1
     have hpe1 : QuotientGroup.mk' Z (e : S) = 1 :=
-      eq_one_of_pow_three_eq_one_of_not_three_dvd hY3 (hmemD _ e.2)
+      eq_one_of_pow_three_eq_one_of_mem hY3 (hmemD _ e.2)
         (by rw [← map_pow, he3, map_one])
     have heZ : (e : S) ∈ Z := (QuotientGroup.eq_one_iff _).mp hpe1
     have he1 : (e : S) = 1 := eq_one_of_mem_normOneScalars_of_pow_three h hZ heZ he3
@@ -144,8 +140,8 @@ theorem exists_cubeRoot_fixed (hp3 : p ≠ 3) (hq : p ^ f % 3 = 1) :
   have hq3 : ¬ 3 ∣ p ^ f := by omega
   have hdvd : 3 ∣ Nat.card K - 1 := by
     rw [h.card, show 2 * f = f * 2 from mul_comm _ _, pow_mul]
-    exact three_dvd_sq_sub_one hq3
-  obtain ⟨ζ, hζ⟩ := Sec4.Res417Six.exists_primitiveRoot_three hdvd
+    exact rest_three_dvd_sq_sub_one hq3
+  obtain ⟨ζ, hζ⟩ := exists_primitiveRoot_three hdvd
   set ω : K := (ζ : K) with hωdef
   have hω3 : ω ^ 3 = 1 := by
     have := hζ.pow_eq_one

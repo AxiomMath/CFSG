@@ -38,7 +38,7 @@ theorem solvable_two_core_free_FF_action_three_in_fitting {H : Subgroup (V ≃�
   have : Group.IsNilpotent Fn := Group.nilpotent_of_mulEquiv
     ((fittingSubgroup H).equivMapOfInjective H.subtype H.subtype_injective)
   have hFodd : Odd (Nat.card Fn) :=
-    hcardF ▸ CFSG.QuasithinUnique.Setup.Wreath.odd_card_fittingSubgroup hO2
+    hcardF ▸ CGT.PushingUpLit.ThmOne.odd_card_fittingSubgroup_of_pCore_two_eq_bot hO2
   have hCF : H ⊓ centralizer (Fn : Set (V ≃ₗ[k] V)) ≤ Fn := by
     intro x hx
     obtain ⟨hxH, hxC⟩ := Subgroup.mem_inf.mp hx
@@ -46,7 +46,7 @@ theorem solvable_two_core_free_FF_action_three_in_fitting {H : Subgroup (V ≃�
       rw [mem_centralizer_iff]
       intro y hy
       exact Subtype.ext (mem_centralizer_iff.mp hxC _ ⟨y, hy, rfl⟩)
-    exact ⟨_, CFSG.QuasithinUnique.Setup.Wreath.solvable_fitting_self_centralizing inferInstance
+    exact ⟨_, centralizer_fittingSubgroup_le_fittingSubgroup_of_solvable inferInstance
       hx', rfl⟩
   have hmain : ∀ A : Subgroup (V ≃ₗ[k] V), A ≤ H → CFSG.IsElementaryAbelian 2 A → A ≠ ⊥ →
       Nat.card V ≤ weight (MonoidHom.id (V ≃ₗ[k] V)) A →

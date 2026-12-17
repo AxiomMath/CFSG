@@ -43,7 +43,7 @@ theorem relIndex_le_two (h40 : Fan40 F) (h64 : Fan64 F) (h65 : Fan65 F) (h71a : 
   by_cases hle : L.calpha P ≤ ballStab Γ G 3 (P.vert 4)
   · rw [Subgroup.relIndex_eq_one.2 hle]
     norm_num
-  · obtain ⟨c₀, hc₀, hc₀N⟩ := IsConcreteLE.not_le_iff_exists.1 hle
+  · obtain ⟨c₀, hc₀, hc₀N⟩ := not_le_iff_exists_mem_notMem.1 hle
     have hc₀K : c₀ ∉ nbrStab Γ G y := fun h => hc₀N (hN _ hc₀ h)
     have h2 : (ballStab Γ G 3 (P.vert 4)).relIndex (L.calpha P) = 2 := by
       rw [Subgroup.relIndex, Subgroup.index_eq_two_iff]

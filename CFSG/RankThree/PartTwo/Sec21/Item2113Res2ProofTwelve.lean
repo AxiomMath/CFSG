@@ -5,6 +5,10 @@ public import CFSG.RankThree.PartTwo.Sec21.Item2113Res2ProofKappa
 public import CFSG.RankThree.PartTwo.Sec21.Item2113ProofNormD
 public import CFSG.RankThree.PartTwo.Sec21.Item2113ProofEleven
 public import CFSG.RankThree.PartTwo.Sec21.Item2113ProofFinal
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Mathlib.GroupTheory.GroupAction.ConjAct
+import CFSG.Shared.Mathlib.Algebra.Group.Basic
 
 public section
 
@@ -69,24 +73,6 @@ theorem unique_matrix : ∀ v : ZMod 3 × ZMod 3, v ≠ 0 →
   decide
 
 variable {G : Type} [Group G]
-
-theorem mem_zpowers_cube {y z : G} (h3 : y ^ 3 = 1) (hz : z ∈ zpowers y) :
-    z = 1 ∨ z = y ∨ z = y ^ 2 := by
-  obtain ⟨k, rfl⟩ := mem_zpowers_iff.mp hz
-  have h3' : y ^ (3 : ℤ) = 1 := by exact_mod_cast h3
-  rw [zpow_eq_zpow_emod k h3']
-  have h0 : 0 ≤ k % 3 := Int.emod_nonneg k (by norm_num)
-  have h1 : k % 3 < 3 := Int.emod_lt_of_pos k (by norm_num)
-  obtain h | h | h : k % 3 = 0 ∨ k % 3 = 1 ∨ k % 3 = 2 := by omega
-  · left; rw [h, zpow_zero]
-  · right; left; rw [h, zpow_one]
-  · right; right; rw [h]; exact zpow_natCast y 2
-
-theorem mem_normalizer_zpowers [Finite G] {x c : G} (h : x * c * x⁻¹ ∈ zpowers c) :
-    x ∈ normalizer ((zpowers c : Subgroup G) : Set G) := by
-  apply Item2113Proof.mem_normalizer_of_map_le
-  rw [MonoidHom.map_zpowers, zpowers_le]
-  exact h
 
 theorem mem_normalizer_of_inv [Finite G] {c d ℓ : G} (hℓc : ℓ * c * ℓ⁻¹ = c)
     (hℓd : ℓ * d * ℓ⁻¹ = d⁻¹) :
@@ -217,7 +203,7 @@ theorem eq_of_normalizes [Finite G] {Y : Subgroup G} (hYD : Y ≤ closure ({c, d
   rw [h.conj_ℓ] at hmem
   have hcases : lin (1, 0) (0, 2) v = 0 ∨ lin (1, 0) (0, 2) v = v ∨
       lin (1, 0) (0, 2) v = (2 * v.1, 2 * v.2) := by
-    rcases mem_zpowers_cube hy3 hmem with h1 | h1 | h1
+    rcases mem_zpowers_of_pow_three hy3 hmem with h1 | h1 | h1
     · left
       exact h.inj (h1.trans kappa_zero.symm)
     · right; left
@@ -241,7 +227,7 @@ where
       zpowers y = zpowers x := by
     apply le_antisymm (zpowers_le.mpr hy)
     rw [zpowers_le]
-    rcases mem_zpowers_cube hx3 hy with h1 | h1 | h1
+    rcases mem_zpowers_of_pow_three hx3 hy with h1 | h1 | h1
     · exact absurd h1 hy1
     · rw [h1]; exact mem_zpowers x
     · have : (x ^ 2) ^ 2 = x := by
@@ -340,15 +326,15 @@ theorem item2112ND_of (h211 : Item211) (h45 : Sec4.Item4_5) (hTG : Item2112TwoGr
     (inv_mem hdA) (inv_ne_one.mpr hd1) hdinv
   have hNF₁ : ∀ y : G, y * c * y⁻¹ ∉ zpowers d := by
     intro y hy
-    rcases mem_zpowers_cube hD.d3 hy with h1 | h1 | h1
+    rcases mem_zpowers_of_pow_three hD.d3 hy with h1 | h1 | h1
     · apply hD.c1
       have := congrArg (fun z => y⁻¹ * z * y) h1
       simpa [mul_assoc] using this
     · exact hNF₀ y h1
-    · exact hNF₀' y (h1.trans (sq_eq_inv_of_cube hD.d3))
+    · exact hNF₀' y (h1.trans (pow_two_eq_inv hD.d3))
   have hNF₂ : ∀ y : G, y * d * y⁻¹ ∉ zpowers c := by
     intro y hy
-    rcases mem_zpowers_cube hD.c3 hy with h1 | h1 | h1
+    rcases mem_zpowers_of_pow_three hD.c3 hy with h1 | h1 | h1
     · apply hD.d1
       have := congrArg (fun z => y⁻¹ * z * y) h1
       simpa [mul_assoc] using this
@@ -357,7 +343,7 @@ theorem item2112ND_of (h211 : Item211) (h45 : Sec4.Item4_5) (hTG : Item2112TwoGr
       simp only [inv_inv]
       simpa [mul_assoc] using this.symm
     · apply hNF₀' y⁻¹
-      rw [sq_eq_inv_of_cube hD.c3] at h1
+      rw [pow_two_eq_inv hD.c3] at h1
       have h2 : y * d⁻¹ * y⁻¹ = c := by
         rw [show y * d⁻¹ * y⁻¹ = (y * d * y⁻¹)⁻¹ by group, h1, inv_inv]
       have := congrArg (fun z => y⁻¹ * z * y) h2
@@ -411,7 +397,7 @@ theorem item2112TwoGroup_of_mem_W (h2 : Item2110Two) {G : Type} [Group G] [Finit
     have := mul_mem (inv_mem (mem_zpowers c)) hmem
     rwa [inv_mul_cancel_left] at this
   apply hdc
-  have h' := Item2113Proof.mem_zpowers_pow hd3 hm3
+  have h' := mem_zpowers_pow hd3 hm3
   exact (zpowers_le.mpr hdm) h'
 
 end Item2113Res2Proof

@@ -1,6 +1,7 @@
 module
 
 public import CFSG.RankThree.PartTwo.KFacts.AutPSLOrderThree
+import CFSG.Mathlib.Algebra.Group.Monoid
 
 public section
 
@@ -81,10 +82,6 @@ theorem exists_prime_dvd_cube_add_one {n : ℕ} (hn : Odd n) (hn3 : 3 ≤ n) :
       rw [hq] at h2
       exact hr2 ((Nat.prime_dvd_prime_iff_eq hrp Nat.prime_two).mp
         (hrp.dvd_of_dvd_pow h2))
-
-theorem pow_eq_self_of_pow_three {M : Type*} [Monoid M] {x : M} (hx : x ^ 3 = 1) {k : ℕ}
-    (hk : k % 3 = 1) : x ^ k = x := by
-  rw [← Nat.mod_add_div k 3, pow_add, pow_mul, hx, one_pow, mul_one, hk, pow_one]
 
 theorem fieldAut_three_facts {n : ℕ} (hn : 1 ≤ n) {F : Type} [Field F]
     (hF : Nat.card F = 2 ^ (2 * (3 * n))) {τ : F ≃+* F} (hτ : orderOf τ = 3) :

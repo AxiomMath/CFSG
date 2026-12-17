@@ -17,8 +17,8 @@ set_option maxRecDepth 400000
 namespace CertificateChecks.KernelSpor.ON8
 
 open CFSG.KC.Enum CFSG.KS CFSG.KS.ON CFSG.KS.ONLin CFSG.KS.IE CFSG.KS.TW CFSG.KS.Words
-open CertificateChecks.KernelSpor.ON (TT UU TT_lt UU_lt TT_UU perm_facts' canon_key pt_of list_eq
-  canon_of listA listB colsAK colsBK sortAll trAll mvAll)
+open CertificateChecks.KernelSpor.ON (TT UU TT_lt UU_lt TT_UU perm_facts' pt_of list_eq canon_of
+  listA listB colsAK colsBK sortAll trAll mvAll)
 open CertificateChecks.KernelSpor.ON3 (ZT QT CT CIT DT D1T D2T D3T D4T M2T M3T mG trW tab_facts
   c_CI word_pair tr_word tr_inv wordL let7 LetM letM_invW invW)
 
@@ -26,13 +26,10 @@ noncomputable abbrev KK : Nat → Nat := key CertificateChecks.KernelSpor.ONV.K
 
 abbrev L (f : Nat → Nat) : Prop := Lin 245520 KK f
 
-theorem strictB_v (y : Nat) (k : Nat → Bool) : strictB y k = k y := by
-  cases y <;> rfl
-
 theorem orbit : Orbit 245520 KK :=
-  ⟨canon_key, sort_distinct (pt_of sortAll fun _ => rfl)⟩
+  ⟨ONVec.canon_key, sort_distinct (pt_of sortAll fun _ => rfl)⟩
 
-theorem spans' : Spans 245520 KK sp := CertificateChecks.KernelSpor.ON.spans canon_key
+theorem spans' : Spans 245520 KK sp := CertificateChecks.KernelSpor.ON.spans ONVec.canon_key
 
 theorem agree {F G : Nat → Nat} (hF : L F) (hG : L G) (h : onP F G = true) :
     ∀ x < 245520, F x = G x :=
@@ -48,7 +45,7 @@ theorem mv_facts {h : Nat} (hh : h < 245520) :
       KK (tab CertificateChecks.KernelSpor.ONV.B h) = mv CertificateChecks.KernelSpor.ONV.LB (KK h) := by
   have e := pt_of mvAll (fun _ => rfl) h hh
   unfold mvAt at e
-  simp only [strictB_v, bAnd_iff, Nat.beq_eq] at e
+  simp only [CFSG.KS.Raw.strictB_eq, bAnd_iff, Nat.beq_eq] at e
   obtain ⟨-, a, b, c, d⟩ := e
   exact ⟨Nat.blt_eq.mp a, Nat.blt_eq.mp b, c, d⟩
 
@@ -189,3 +186,11 @@ theorem eH_eq (k x : Nat) : eH k x = elt hGK PH LH k x := eltR_eq _ _ _ k k x
 end CertificateChecks.KernelSpor.ON8
 
 end
+
+namespace CertificateChecks.KernelSpor.ON8
+
+public theorem lt_of_L {F : Nat → Nat} (h : L F) {x : Nat} (hx : x < 245520) : F x < 245520 := by
+  obtain ⟨M, hM⟩ := h
+  exact (hM x hx).1
+
+end CertificateChecks.KernelSpor.ON8

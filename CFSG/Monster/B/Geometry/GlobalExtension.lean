@@ -3,6 +3,7 @@ module
 public import CFSG.Monster.B.Geometry.Extension
 public import CFSG.Monster.B.Geometry.Rigidity
 public import Mathlib.Algebra.Order.Ring.Star
+import CFSG.Mathlib.Data.Set.Card
 
 public section
 
@@ -549,11 +550,6 @@ theorem exists_subset_pair_of_encard_le_two {I : Set ι} (hI : I.encard ≤ 2) (
     · exact Or.inl hmk
     · exact absurd ⟨m, hm, hmk⟩ hI1
 
-theorem encard_pair_le_two (i j : ι) : ({i, j} : Set ι).encard ≤ 2 := by
-  refine (Set.encard_insert_le _ _).trans ?_
-  rw [Set.encard_singleton]
-  norm_num
-
 section Braid
 
 variable [Finite W] (hδ : IsWeylDistanceBuilding cs δ) (hδ' : IsWeylDistanceBuilding cs δ')
@@ -604,7 +600,7 @@ theorem transport_eqOn_extGerm {u : C} {g : C → C'} (hg : IsGerm cs δ δ' c d
     · have hKf : K.Finite := Set.finite_of_ncard_ne_zero (by rw [h]; norm_num)
       rw [← hKf.cast_ncard_eq, h]
       rfl
-    · exact (encard_pair_le_two i j).trans (by norm_num)
+    · exact (pair_encard_le_two i j).trans (by norm_num)
   induction γ using List.reverseRecOn with
   | nil =>
     intro w hw
@@ -692,7 +688,7 @@ theorem transport_eqOn_extGerm {u : C} {g : C → C'} (hg : IsGerm cs δ δ' c d
         rw [residue_eq_of_mem hδ hzR]
         exact hw.2
       have hwF : w ∈ foundation cs δ 2 z :=
-        residue_subset_foundation (encard_pair_le_two i j) z hwz
+        residue_subset_foundation (pair_encard_le_two i j) z hwz
       rw [hEzg (Or.inl hwF)]
       exact IH ⟨hwF, hw.2⟩
 
@@ -712,7 +708,7 @@ theorem germ_eqOn_residue_pair (hrig' : Rig₂ cs δ') {y : C} {G₁ G₂ : C �
   have hsub' : ∀ (J : Set ι) (x : C'), J.encard ≤ 2 →
       residue cs δ' J x ⊆ foundation cs δ' 2 x ∪ {companion cs δ' c' d' x} := fun J x hJ =>
     (residue_subset_foundation (by exact_mod_cast hJ) x).trans Set.subset_union_left
-  have hkl2 := encard_pair_le_two k l
+  have hkl2 := pair_encard_le_two k l
   have hk1 : ({k} : Set ι).encard ≤ 2 := by rw [Set.encard_singleton]; norm_num
   have hl1 : ({l} : Set ι).encard ≤ 2 := by rw [Set.encard_singleton]; norm_num
   have hb₁ : Set.BijOn G₁ (residue cs δ {k, l} y) (residue cs δ' {k, l} y') :=

@@ -5,6 +5,8 @@ import CFSG.RankThree.PartTwo.Sec16.Item166StepsProofSz
 import CFSG.RankThree.PartTwo.KFacts.AutSzOrderThree
 import CFSG.RankThree.PartTwo.Sec13.Item13Sporadic
 public import CFSG.Monster.B.TwoA.Census.PermClasses
+import CFSG.Mathlib.Algebra.Group.Subgroup.Pointwise
+import CFSG.LocalAnalysis.ShultStronglyClosedTI.MinimalLocalFailureSuzukiPointGroupSetup
 
 public section
 
@@ -71,41 +73,6 @@ theorem card_le_of_isPGroup_two (hK : Nat.card K = 2 ^ (2 * a + 1))
     le_of_eq (Subgroup.eq_of_le_of_card_ge hUQ
       (by rw [card_suzukiU hK]; exact card_le_of_isPGroup_two hK hQ)).symm
 
-theorem le_suzukiU_of_le_suzukiB (hK : Nat.card K = 2 ^ (2 * a + 1))
-    {Q : Subgroup (suzukiGroup a K)} (hQ : IsPGroup 2 Q) (hQB : Q ≤ suzukiB a K) :
-    Q ≤ suzukiU a K := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  obtain ⟨-, -, hTcard, hTN, hUT, -, -, hBcard⟩ := suzuki_borel_structure hK
-  have hBN : suzukiB a K ≤ Subgroup.normalizer (suzukiU a K : Set (suzukiGroup a K)) :=
-    sup_le Subgroup.le_normalizer hTN
-  set UB := (suzukiU a K).subgroupOf (suzukiB a K) with hUB
-  have hUBn : UB.Normal :=
-    (Subgroup.normal_subgroupOf_iff_le_normalizer (suzukiU_le_suzukiB a K)).mpr hBN
-  have hcardq : Nat.card (↥(suzukiB a K) ⧸ UB) = 2 ^ (2 * a + 1) - 1 := by
-    have h := Subgroup.card_eq_card_quotient_mul_card_subgroup UB
-    rw [hBcard, hUB, Nat.card_congr (Subgroup.subgroupOfEquivOfLe (suzukiU_le_suzukiB a K)).toEquiv,
-      card_suzukiU hK, mul_comm] at h
-    exact (Nat.eq_of_mul_eq_mul_right (by positivity) h).symm
-  have hodd : Odd (Nat.card (↥(suzukiB a K) ⧸ UB)) := by
-    rw [hcardq, Nat.odd_iff]
-    exact two_pow_odd_sub_one_mod_two a
-  set QB := Q.subgroupOf (suzukiB a K) with hQBdef
-  have hQB2 : IsPGroup 2 (QB.map (QuotientGroup.mk' UB)) :=
-    (hQ.comap_of_injective _ (suzukiB a K).subtype_injective).map _
-  have hbot : QB.map (QuotientGroup.mk' UB) = ⊥ := by
-    rw [← Subgroup.card_eq_one]
-    rcases hQB2.card_eq_or_dvd with h | h
-    · exact h
-    · exfalso
-      have := h.trans (Subgroup.card_subgroup_dvd_card _)
-      exact (Nat.not_even_iff_odd.mpr hodd) (even_iff_two_dvd.mpr this)
-  intro x hx
-  have hxB : x ∈ suzukiB a K := hQB hx
-  have h1 : QuotientGroup.mk' UB (⟨x, hxB⟩ : suzukiB a K) ∈ QB.map (QuotientGroup.mk' UB) :=
-    ⟨⟨x, hxB⟩, hx, rfl⟩
-  rw [hbot, Subgroup.mem_bot, QuotientGroup.mk'_apply, QuotientGroup.eq_one_iff] at h1
-  exact h1
-
 theorem eq_of_le_stabilizer (hK : Nat.card K = 2 ^ (2 * a + 1))
     (P : Sylow 2 (suzukiGroup a K)) (h : suzukiGroup a K)
     (hP : (P : Subgroup (suzukiGroup a K)) ≤
@@ -119,7 +86,7 @@ theorem eq_of_le_stabilizer (hK : Nat.card K = 2 ^ (2 * a + 1))
     obtain ⟨b, hb, rfl⟩ := hP hy
     simpa [MulAut.conj_apply, mul_assoc] using hb
   have hP'2 : IsPGroup 2 P' := P.isPGroup.map _
-  have hP'U : P' ≤ suzukiU a K := le_suzukiU_of_le_suzukiB hK hP'2 hP'B
+  have hP'U : P' ≤ suzukiU a K := ShultStronglyClosedTI.SuzukiExclusion.le_suzukiU_of_isPGroup hK hP'2 hP'B
   have hcard : Nat.card P' = Nat.card (suzukiU a K) := by
     rw [hP', Subgroup.card_map_of_injective (MulAut.conj h⁻¹).injective,
       Sylow.card_eq_multiplicity, ← Sylow.card_eq_multiplicity (suzukiUSylow hK)]
@@ -128,12 +95,6 @@ theorem eq_of_le_stabilizer (hK : Nat.card K = 2 ^ (2 * a + 1))
   rw [← heq, hP', Subgroup.map_map]
   ext y
   simp [MulAut.conj_apply, mul_assoc]
-
-theorem conj_smul_eq_map {G : Type*} [Group G] (h : G) (S : Subgroup G) :
-    MulAut.conj h • S = S.map (MulAut.conj h).toMonoidHom := by
-  ext y
-  rw [Subgroup.mem_smul_pointwise_iff_exists]
-  rfl
 
 theorem sup_fixedSubgroupOf_sylow_eq_top (ha : 1 ≤ a)
     (hK : Nat.card K = 2 ^ (2 * a + 1)) {α : MulAut (suzukiGroup a K)} (hα : α ^ 3 = 1)

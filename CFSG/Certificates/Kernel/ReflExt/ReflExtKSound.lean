@@ -3,6 +3,9 @@ module
 public import Certificates.Data.Kernel.ReflExt.ReflExtKCan
 public import Certificates.Data.CFSGNative.ReflExt.Check
 public import CFSG.Certificates.Kernel.TwoNodeSmall.PosBKOK
+import CFSG.Mathlib.Data.Bool.Basic
+import CFSG.Init.Prelude
+import CFSG.Mathlib.Data.ZMod.Defs
 
 public section
 
@@ -73,11 +76,6 @@ theorem map_ln_self {D : Nat} {v : Vec} (hl : v.length = D) (h3 : ∀ x ∈ v, x
 
 @[expose] noncomputable def decR (D : Nat) (a : Nat × Nat) : Refl :=
   ⟨(lanes D a.2).reverse, lanes D a.1⟩
-
-theorem packR3 {P : Pt} (hp : P.p = 3) (r : Refl) : packR P r = (pk P.D r.h, pkr P.D r.f) := by
-  unfold packR
-  rw [hp]
-  rfl
 
 theorem canP_iff {D : Nat} {a : Nat × Nat} (h : canP D a = true) :
     pk D (decR D a).h = a.1 ∧ pkr D (decR D a).f = a.2 := by
@@ -215,7 +213,7 @@ theorem vec_negV {P : Pt} (hp : P.p = 3) [Fact P.p.Prime] (v : Vec) :
   simp only [Pt.vec, Pi.neg_apply, negV]
   rw [List.getD_eq_getElem _ _ (by simp), List.getElem_map, List.getElem_range]
   have e : (3 - v.getD i 0 % 3) % 3 = (0 + (P.p - v.getD i 0 % P.p)) % P.p := by rw [hp, Nat.zero_add]
-  rw [e, cast_refl _ _ _ (Fact.out : P.p.Prime).pos]
+  rw [e, tnw_cast_refl_coord _ _ _ (Fact.out : P.p.Prime).pos]
   simp
 
 variable {P : Pt}
@@ -335,7 +333,7 @@ theorem conj_real {P : Pt} (hp : P.p = 3) (hD : P.D ≤ 10) (hwf : P.WF) (e r : 
       packR (withExtra P [e]) ((withExtra P [e]).gens.getD l ⟨[], []⟩) := by
     intro l hl
     rw [List.length_map] at hl
-    rw [nthK_eq', List.getD_eq_getElem _ _ (by simpa using hl), List.getElem_map]
+    rw [LaneSound.nthK_eq, List.getD_eq_getElem _ _ (by simpa using hl), List.getElem_map]
     change _ = packR P ((P.gens ++ [e]).getD l ⟨[], []⟩)
     rw [getD_append_left _ _ _ hl, List.getD_eq_getElem _ _ hl]
   have hcw := cw_pack hL e (P.gens.map (packR P)) hG u (by simpa using hu')
@@ -436,7 +434,7 @@ theorem addC_inv (N : Nat) : ∀ (cs : List Nat) (st : Nat × Nat × Bool) (L : 
         exact Bool.false_ne_true this
       refine ⟨fun k => ?_, ?_, ?_, ?_⟩
       · change (Nat.lor st.1 (Nat.shiftLeft 1 c)).testBit k = true ↔ _
-        rw [testBit_lor_one, Bool.or_eq_true, hb, decide_eq_true_iff, List.mem_append,
+        rw [KC.PcReach.testBit_lor_shift, Bool.or_eq_true, hb, decide_eq_true_iff, List.mem_append,
           List.mem_singleton]
         exact or_congr_right eq_comm
       · rw [List.nodup_append]
@@ -669,12 +667,6 @@ theorem clo_spec [Fact P.p.Prime] {F : Fd} (hL : LaneOK F P) (clo : List (Nat ×
   refine ⟨?_, hsem⟩
   rw [hDl, List.take_of_length_le]
   simp [e1]
-
-theorem gensK_eq {P : Pt} (hp : P.p = 3) : gensK P = P.gens.map (packR P) := by
-  unfold gensK
-  apply List.map_congr_left
-  intro g _
-  rw [packR3 hp]
 
 theorem cand_mem {P : Pt} (hp : P.p = 3) (hD : P.D ≤ 10) {ys : List Refl}
     {bk : List (Nat × List Nat × List Nat)} {cd : List (Nat × Nat)}
@@ -968,15 +960,8 @@ theorem tag2_cases {F : Fd} {D n1 nC2 mx : Nat} {G1 C2 : List (Nat × Nat)}
     rw [e] at h'
     exact absurd h' (by simp)
 
-theorem nthK_map {α β : Type} (d : β) (f : α → β) {l : List α} {k : Nat} (hk : k < l.length) :
-    nthK d (l.map f) k = f l[k] := by
-  rw [nthK_eq', List.getD_eq_getElem _ _ (by simpa using hk), List.getElem_map]
-
 theorem dot_neg_neg {P : Pt} (a b : P.V) : P.dot (-a) (-b) = P.dot a b := by
   simp [Pt.dot]
-
-theorem nbeq (x y : Nat) : Nat.beq x y = (x == y) := by
-  rw [Bool.eq_iff_iff, Nat.beq_eq, beq_iff_eq]
 
 end Snd
 
@@ -1057,7 +1042,7 @@ theorem frameK_verify (P : Pt) (d : FD) (h : frameK P d = true) (hc : canK P d =
   have hgm : ∀ j (hj : j < R1.length), goodMax (nthK rep0 R1 j) = true →
       (Snd.mkRep P cd R1[j]).isGoodMax = true := by
     intro j hj hg
-    rw [nthK_eq', List.getD_eq_getElem _ _ hj] at hg
+    rw [LaneSound.nthK_eq, List.getD_eq_getElem _ _ hj] at hg
     unfold goodMax at hg
     simp only [Bool.and_eq_true, Nat.blt_eq, Nat.beq_eq] at hg
     obtain ⟨-, -, -, -, hokG⟩ := hfacts _ (List.getElem_mem hj)
@@ -1124,7 +1109,7 @@ theorem frameK_verify (P : Pt) (d : FD) (h : frameK P d = true) (hc : canK P d =
       (decR P.D R1[j].1) = true
     apply Snd.conj_real hp hD hWF _ _ hde u (by simpa using hu)
     rw [hpe, hpr]
-    rw [nthK_eq', List.getD_eq_getElem _ _ hj] at heq
+    rw [LaneSound.nthK_eq, List.getD_eq_getElem _ _ hj] at heq
     exact heq
   have hv4 : T.reps.all (verifyRep P T (candOf P T)) = true := by
     rw [List.all_eq_true]
@@ -1264,7 +1249,7 @@ theorem frameK_verify (P : Pt) (d : FD) (h : frameK P d = true) (hc : canK P d =
       apply Snd.conj_real (P := P1) hp hD hWF1 _ _ hde w (by simpa using hw)
       have hpe1 : packR P1 (decR P1.D cd[i]) = cd[i] := hpe
       rw [hpe1, hqp]
-      rw [nthK_eq', List.getD_eq_getElem _ _ hk] at heq
+      rw [LaneSound.nthK_eq, List.getD_eq_getElem _ _ hk] at heq
       exact heq
     ·
       rw [List.all_eq_true]
@@ -1304,7 +1289,7 @@ theorem frameK_verify (P : Pt) (d : FD) (h : frameK P d = true) (hc : canK P d =
         have hpr : packR P1 Dl2[k].1 = packR P (decR P.D (packR P1 Dl2[k].1)) :=
           (Snd.packR_decR hp (Snd.canP_packR (P := P1) hp _)).symm
         rw [hpr] at has
-        simp only [Snd.packR3 hp, dotK_pk hp hD, Snd.nbeq] at has
+        simp only [Snd.packR3 hp, dotK_pk hp hD, nbeq_eq] at has
         refine Or.inl (Or.inl (Or.inr ⟨(Snd.rt P1 Dl2[k]).r, List.mem_map.mpr ⟨_,
           List.mem_flatMap.mpr ⟨Dl2[k], List.getElem_mem hk, by simp [hP1]⟩, rfl⟩, ?_⟩))
         exact has

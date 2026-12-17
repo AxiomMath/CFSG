@@ -6,6 +6,8 @@ public import CFSG.Quasithin.Background.G118S3
 public import CFSG.Fischer.Classification.Recognition.SymOOrth
 public import CFSG.Fischer.Classification.Symplectic.OrthoGenSymplectic
 public import CFSG.LargeExtraspecial.S12DWCount
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
 
 public section
 
@@ -17,26 +19,12 @@ namespace CFSG.LargeExtraspecial.S12Insp4
 open Matrix CFSG.Open
 open CFSG.ComponentClassification.OuterAutomorphisms (Outer inner equivalence)
 
-theorem card_outer_eq_one {Y : Type*} [Group Y]
-    (h : ∀ ψ : MulAut Y, ∃ g : Y, ψ = MulAut.conj g) : Nat.card (Outer Y) = 1 := by
-  have htop : inner Y = ⊤ := by
-    rw [eq_top_iff]
-    rintro ψ -
-    obtain ⟨g, rfl⟩ := h ψ
-    exact ⟨g, rfl⟩
-  show (inner Y).index = 1
-  rw [htop, Subgroup.index_top]
-
-theorem card_of_perm {X : Type} [Group X] {m : ℕ} (φ : X ≃* Equiv.Perm (Fin m)) :
-    Nat.card X = m.factorial := by
-  rw [Nat.card_congr φ.toEquiv, Nat.card_perm, Nat.card_eq_fintype_card, Fintype.card_fin]
-
 theorem false_of_perm_three {X : Type} [Group X] (φ : X ≃* Equiv.Perm (Fin 3))
     (h3 : 3 ^ 4 ∣ Nat.card X * Nat.card (Outer X)) : False := by
   have hO : Nat.card (Outer X) = 1 := by
     rw [Nat.card_congr (equivalence φ).toEquiv]
     refine card_outer_eq_one fun ψ => ?_
-    obtain ⟨g, hg⟩ := CFSG.Quasithin.G11.G118.g118_perm_three_aut_inner ψ
+    obtain ⟨g, hg⟩ := perm_three_aut_inner ψ
     exact ⟨g, MulEquiv.ext fun x => (hg x).trans (MulAut.conj_apply g x).symm⟩
   rw [hO, card_of_perm φ] at h3
   exact absurd h3 (by decide)
@@ -66,10 +54,10 @@ theorem card_fischerSp {m : ℕ} {b : LinearMap.BilinForm (ZMod 2) (Fin (2 * m) 
   have hmap : (fischerMatrixGroup fun A : Matrix (Fin (2 * m)) (Fin (2 * m)) (ZMod 2) =>
       ∀ x y, b (A *ᵥ x) (A *ᵥ y) = b x y).map
         (CFSG.ClassicalGroups.Orthogonal.toLinEquiv (Fin (2 * m)) (ZMod 2)).toMonoidHom =
-      LinearMap.BilinForm.isometryGroup b := by
+      LinearMap.isometryGroup b := by
     ext L
     rw [Subgroup.mem_map_equiv, CFSG.Fischer.Classification.mem_fischerMatrixGroup_bilin_iff,
-      LinearMap.BilinForm.mem_isometryGroup_iff]
+      LinearMap.mem_isometryGroup_iff]
     refine forall₂_congr fun x y => ?_
     rw [← CFSG.ClassicalGroups.Orthogonal.toLinEquiv_apply,
       ← CFSG.ClassicalGroups.Orthogonal.toLinEquiv_apply, MulEquiv.apply_symm_apply]

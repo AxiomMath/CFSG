@@ -1,6 +1,10 @@
 module
 
 public import CFSG.GF2Type.Aschbacher1976Full.ShapeHallR2
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.Algebra.Group.Conj
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -75,7 +79,7 @@ theorem Gen.x_mem_Msub (c : CritData D E R z) (hg : Gen c a k) (hk : 1 ≤ k) {x
     rw [hg.zpow_z c hk n, ← zpow_neg, ← zpow_add]
     congr 1
     ring
-  rw [conj_zpow_eq hxτ n, h]
+  rw [szb_conj_zpow hxτ n, h]
   exact zpow_mem (mem_zpowers z) n
 
 omit [Finite P] in
@@ -89,7 +93,7 @@ theorem Gen.Msub_cases (c : CritData D E R z) (hg : Gen c a k) (hk : 2 ≤ k) {x
     exact this
   have hza : z * a = a * z := (CritData.Z_comm D c.z_mem (CritData.Z_le_D D hg.mem)).symm
   have hxinv := hg.x_act_inv c (by omega) hxτ
-  rcases eq_one_or_eq_of_mem_zpowers_two c.z_ord (hm a hg.mem) with h1 | h1
+  rcases ProperTwoGeneratedCore.involution_zpowers_elements c.z_ord (hm a hg.mem) with h1 | h1
   · left
     rw [hg.mem_D_iff c]
     exact mul_inv_eq_one.mp h1
@@ -115,7 +119,7 @@ theorem Gen.Msub_comm_C2 (c : CritData D E R z) (hg : Gen c a k) {m : P} (hm : m
     obtain ⟨n, hn⟩ := mem_zpowers_iff.mp hu
     rw [← hn]
     exact Commute.zpow_left hza n
-  have hu2 : (m * a * m⁻¹ * a⁻¹) ^ 2 = 1 := sq_eq_one_of_mem_zpowers c.z_ord hu
+  have hu2 : (m * a * m⁻¹ * a⁻¹) ^ 2 = 1 := ComponentClassification.EvenPump.sq_eq_one_of_mem_zpowers c.z_ord hu
   have h2 : m * a ^ 2 * m⁻¹ = a ^ 2 := by
     calc m * a ^ 2 * m⁻¹ = (m * a * m⁻¹) ^ 2 := by simp only [pow_two]; group
       _ = ((m * a * m⁻¹ * a⁻¹) * a) ^ 2 := by rw [← hma]

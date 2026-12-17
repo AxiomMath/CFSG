@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.RankThreeTheoremC.RelPair2_Main
 public import CFSG.LocalAnalysis.RankThreeTheoremC.RelPair2A7_Quot
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
 
 public section
 
@@ -10,33 +11,6 @@ namespace CFSG.LocalAnalysis.RankThreeTheoremC
 open CFSG.Open CFSG.RankThreeCoreUniqueness.Helpers Subgroup
 
 variable {G : Type} [Group G] [Finite G]
-
-theorem le_pRank_of_isElemAbelian' {p : ℕ} (hp : 1 < p) {H E : Subgroup G} (hEH : E ≤ H)
-    (hE : IsElemAbelian p E) {k : ℕ} (hk : Nat.card E = p ^ k) : k ≤ CFSG.Open.pRank p H :=
-  CFSG.SectionRank.le_pRank hp hEH hE hk
-
-theorem isElemAbelian_map {A B : Type} [Group A] [Group B] {p : ℕ} (f : A →* B) {E : Subgroup A}
-    (hE : IsElemAbelian p E) : IsElemAbelian p (E.map f) := CFSG.SectionRank.isElemAbelian_map hE _
-
-theorem le_of_isSylowOf_of_normalizer {Y : Type} [Group Y] [Finite Y] {p : ℕ} [Fact p.Prime]
-    {P K T : Subgroup Y} (hP : CFSG.ABGLocalTools.IsSylowOf p P K)
-    (hKP : K ≤ normalizer (P : Set Y)) (hTK : T ≤ K) (hT : IsPGroup p T) : T ≤ P := by
-  obtain ⟨Q, hQ⟩ := hP.exists_sylow_eq_subgroupOf
-  have hQn : (Q : Subgroup K).Normal := by
-    rw [hQ]
-    exact (Subgroup.normal_subgroupOf_iff_le_normalizer hP.le).mpr hKP
-  have hT' : IsPGroup p (T.subgroupOf K) := hT.comap_subtype
-  obtain ⟨Q', hTQ'⟩ := hT'.exists_le_sylow
-  obtain ⟨g, hg⟩ := MulAction.exists_smul_eq K Q Q'
-  have hQQ' : Q' = Q := by
-    have := hQn
-    rw [← hg]
-    exact Sylow.smul_eq_of_normal
-  intro x hx
-  have h1 : (⟨x, hTK hx⟩ : K) ∈ T.subgroupOf K := hx
-  have h2 := hTQ' h1
-  rw [hQQ', hQ] at h2
-  exact h2
 
 theorem IsOptimalRelPair.a7_structure {p : ℕ} {P : Sylow p G} {M D R T H V : Subgroup G}
     (hd : MaximalRelativePair p P M D R T) (hopt : IsOptimalRelPair p M D R T H V)
@@ -73,7 +47,7 @@ theorem IsOptimalRelPair.a7_structure {p : ℕ} {P : Sylow p G} {M D R T H V : S
       have := hE.2 x x.2
       exact Subtype.ext (by simpa using this)⟩
     obtain ⟨k, hk⟩ := hEp.exists_card_eq
-    have hEG : IsElemAbelian 3 (E.map H.subtype) := isElemAbelian_map H.subtype hE
+    have hEG : IsElemAbelian 3 (E.map H.subtype) := GLTheoremA.S9.l94t_isElemAbelian_map H.subtype hE
     have hcardG : Nat.card (E.map H.subtype) = 3 ^ k := by
       rw [Subgroup.card_map_of_injective H.subtype_injective, hk]
     have hk2 : k ≤ 2 := by
@@ -131,21 +105,11 @@ theorem IsOptimalRelPair.a7_structure {p : ℕ} {P : Sylow p G} {M D R T H V : S
       exact hjoin
 
 omit [Finite G] in
-theorem map_conj_map_conj_inv (K : Subgroup G) (n : G) :
-    (K.map (MulAut.conj n).toMonoidHom).map (MulAut.conj n⁻¹).toMonoidHom = K := by
-  rw [Subgroup.map_map]
-  have : (MulAut.conj n⁻¹).toMonoidHom.comp (MulAut.conj n).toMonoidHom = MonoidHom.id G := by
-    ext x
-    simp [MulAut.conj_apply]
-    group
-  rw [this, Subgroup.map_id]
-
-omit [Finite G] in
 theorem map_conj_conj_eq {S : Subgroup G} {n : G} (hn : n ∈ normalizer (S : Set G)) (g : G) :
     S.map (MulAut.conj (n⁻¹ * g * n)).toMonoidHom =
       (S.map (MulAut.conj g).toMonoidHom).map (MulAut.conj n⁻¹).toMonoidHom := by
   ext x
-  rw [mem_map_conj_iff_implicit, mem_map_conj_iff_implicit, mem_map_conj_iff_implicit]
+  rw [mem_conj_map, mem_conj_map, mem_conj_map]
   have h1 := mem_normalizer_iff.mp hn ((n⁻¹ * g * n)⁻¹ * x * (n⁻¹ * g * n))
   have h2 : n * ((n⁻¹ * g * n)⁻¹ * x * (n⁻¹ * g * n)) * n⁻¹ = g⁻¹ * (n * x * n⁻¹) * g := by
     group
@@ -162,11 +126,11 @@ theorem mem_normalizer_map_conj_iff (K : Subgroup G) (n g : G) :
   constructor
   · intro h y
     have := h (n * y * n⁻¹)
-    rw [mem_map_conj_iff_implicit, mem_map_conj_iff_implicit] at this
+    rw [mem_conj_map, mem_conj_map] at this
     simpa [mul_assoc] using this
   · intro h z
     have := h (n⁻¹ * z * n)
-    rw [mem_map_conj_iff_implicit, mem_map_conj_iff_implicit]
+    rw [mem_conj_map, mem_conj_map]
     simpa [mul_assoc] using this
 
 @[expose] def GL83RelPair2A7B (G : Type) [Group G] [Finite G] : Prop :=

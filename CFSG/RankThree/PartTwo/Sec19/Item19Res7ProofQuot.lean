@@ -2,6 +2,7 @@ module
 
 public import CFSG.RankThree.PartTwo.KFacts.KS21Mult
 public import CFSG.RankThree.PartTwo.Sec4.Item419ThetaProofTools
+import CFSG.CGT.Timmesfeld75.CentralQuotient
 
 public section
 
@@ -11,10 +12,6 @@ open CFSG CFSG.RankThree CFSG.RankThree.LocalRank CFSG.RankThree.PartTwo
 open Sec21 Sec21.Item211Proof
 
 variable {G : Type} [Group G] [Finite G] {K A L : Subgroup G}
-
-theorem isElemAbelian_map {Γ Γ' : Type*} [Group Γ] [Group Γ'] {p : ℕ} {E : Subgroup Γ}
-    (hE : CFSG.Assembly.IsElemAbelian p E) (f : Γ →* Γ') :
-    CFSG.Assembly.IsElemAbelian p (E.map f) := CFSG.SectionRank.isElemAbelian_map hE _
 
 theorem card_le_of_isElemAbelian_quotX (hKA4 : SectionFourHyp ↥(K ⊔ A))
     (hO2 : CFSG.Open.pCoreOf 2 K ≠ ⊥) (hAK : A ≤ Subgroup.normalizer (K : Set G))
@@ -73,7 +70,7 @@ theorem partTwoE_eq_partTwoF_quotX (hKA4 : SectionFourHyp ↥(K ⊔ A))
     exact hE'
 
 theorem isE27_aOne (hA : Late.IsE27 A) : Late.IsE27 (aOne K A) := by
-  refine ⟨isElemAbelian_map (isElemAbelian_subgroupOf hA.1) _, ?_⟩
+  refine ⟨CGT.Timmesfeld75.isElemAbelian_map_of_hom (LocalAnalysis.RankThreeTheoremC.isElemAbelian_subgroupOf hA.1) _, ?_⟩
   rw [← Nat.card_congr (aEquiv (L := K) hA.isPGroup).toEquiv, hA.2]
 
 theorem orderOf_piX (hAp : IsPGroup 3 A) {c : G} (hcA : c ∈ A) :

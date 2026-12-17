@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.Background.RonanE43Out
 public import CFSG.Quasithin.SteinbergCBAlternatingAut
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
 
 public section
 
@@ -36,25 +37,13 @@ theorem no_odd_involution_centralizes_klein :
       σ * q₂ = q₂ * σ → False :=
   fun q₁ h1 h2 h3 q₂ h4 h5 h6 h7 h8 => kleinP2_all q₁ h1 h2 h3 q₂ h4 h5 h6 h7 h8
 
-theorem center_eq_bot_of_A5 {N : Type*} [Group N] (e : N ≃* alternatingGroup (Fin 5)) :
-    Subgroup.center N = ⊥ := by
-  rw [Subgroup.eq_bot_iff_forall]
-  intro z hz
-  have h1 : e z ∈ Subgroup.center (alternatingGroup (Fin 5)) := by
-    rw [Subgroup.mem_center_iff]
-    intro g
-    obtain ⟨g', rfl⟩ := e.surjective g
-    rw [← map_mul, ← map_mul, Subgroup.mem_center_iff.mp hz g']
-  rw [alternatingGroup.center_eq_bot (by simp), Subgroup.mem_bot] at h1
-  exact e.injective (h1.trans (map_one e).symm)
-
 theorem card_le_four_of_A5 {K : Type} [Group K] [Finite K] (N : Subgroup K) [hN : N.Normal]
     (e : ↥N ≃* alternatingGroup (Fin 5)) (h2 : ∀ x : K, ∃ n : ℕ, x ^ 2 ^ n ∈ N)
     (hO2 : CFSG.pCore 2 K = ⊥) {E : Subgroup K} (hE : CFSG.Open.IsElemAbelian 2 E) :
     Nat.card E ≤ 4 := by
   classical
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have hZ : Subgroup.center ↥N = ⊥ := center_eq_bot_of_A5 e
+  have hZ : Subgroup.center ↥N = ⊥ := center_eq_bot_five e
   let ψ : K →* MulAut ↥N := MulAut.conjNormal
   have hψapp : ∀ (k : K) (n : ↥N), ((ψ k n : ↥N) : K) = k * (n : K) * k⁻¹ :=
     fun k n => MulAut.conjNormal_apply k n
@@ -101,7 +90,7 @@ theorem card_le_four_of_A5 {K : Type} [Group K] [Finite K] (N : Subgroup K) [hN 
       rw [hcomap] at h3
       exact h3
     have h2' : (OuterAutomorphisms.inner ↥N).index = (OuterAutomorphisms.inner (alternatingGroup (Fin 5))).index := by
-      have := card_outer_eq_of_mulEquiv e
+      have := RankThree.PartOne.card_outer_eq_of_mulEquiv e
       rw [← Subgroup.index_eq_card, ← Subgroup.index_eq_card] at this
       exact this
     rw [h1]

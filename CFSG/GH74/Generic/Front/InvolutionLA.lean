@@ -134,7 +134,7 @@ theorem exists_conj_diag4 {F : Type*} [Field F] (h2 : (2 : F) ≠ 0) (t : Matrix
   have hf : ∀ v, f (f v) = v := fun v => by
     have : f (f v) = (t * t).mulVec v := by
       show Matrix.toLin' t (Matrix.toLin' t v) = _
-      rw [Matrix.toLin'_apply, Matrix.toLin'_apply, Matrix.mulVec_mulVec]
+      rw [Matrix.toLin'_apply', Matrix.mulVecLin_apply, Matrix.mulVecLin_apply, Matrix.mulVec_mulVec]
     rw [this, ht, Matrix.one_mulVec]
   have hsum := involution_finrank_add h2 f hf
   have h4 : finrank F (Fin 4 → F) = 4 := by simp
@@ -153,22 +153,22 @@ theorem exists_conj_diag4 {F : Type*} [Field F] (h2 : (2 : F) ≠ 0) (t : Matrix
     have h := hB1 0
     have : B' 0 = B (Sum.inl 0) := by simp [B', Basis.reindex_apply, e0]
     rw [this]
-    simpa [f, Matrix.toLin'_apply] using h
+    simpa [f, Matrix.toLin'_apply', Matrix.mulVecLin_apply] using h
   have c1 : t.mulVec (B' 1) = (-1 : F) • B' 1 := by
     have h := hB1 1
     have : B' 1 = B (Sum.inl 1) := by simp [B', Basis.reindex_apply, e1]
     rw [this]
-    simpa [f, Matrix.toLin'_apply] using h
+    simpa [f, Matrix.toLin'_apply', Matrix.mulVecLin_apply] using h
   have c2 : t.mulVec (B' 2) = (1 : F) • B' 2 := by
     have h := hB2 0
     have : B' 2 = B (Sum.inr 0) := by simp [B', Basis.reindex_apply, e2]
     rw [this]
-    simpa [f, Matrix.toLin'_apply] using h
+    simpa [f, Matrix.toLin'_apply', Matrix.mulVecLin_apply] using h
   have c3 : t.mulVec (B' 3) = (1 : F) • B' 3 := by
     have h := hB2 1
     have : B' 3 = B (Sum.inr 1) := by simp [B', Basis.reindex_apply, e3]
     rw [this]
-    simpa [f, Matrix.toLin'_apply] using h
+    simpa [f, Matrix.toLin'_apply', Matrix.mulVecLin_apply] using h
   have hcol : ∀ j, t.mulVec (B' j) = ((![-1, -1, 1, 1] : Fin 4 → F) j) • B' j := by
     intro j
     have hj : j = 0 ∨ j = 1 ∨ j = 2 ∨ j = 3 := by decide +revert
@@ -194,7 +194,7 @@ theorem involution_det {F : Type*} [Field F] (h2 : (2 : F) ≠ 0) {ι : Type*} [
   have hf : ∀ v, f (f v) = v := fun v => by
     have : f (f v) = (t * t).mulVec v := by
       show Matrix.toLin' t (Matrix.toLin' t v) = _
-      rw [Matrix.toLin'_apply, Matrix.toLin'_apply, Matrix.mulVec_mulVec]
+      rw [Matrix.toLin'_apply', Matrix.mulVecLin_apply, Matrix.mulVecLin_apply, Matrix.mulVec_mulVec]
     rw [this, ht, Matrix.one_mulVec]
   obtain ⟨B, hB1, hB2⟩ := exists_basis_involution' h2 f hf _ _ rfl rfl
   have hd : LinearMap.det f = (-1) ^ finrank F (LinearMap.ker (f + LinearMap.id)) := by
@@ -214,7 +214,7 @@ theorem involution_det {F : Type*} [Field F] (h2 : (2 : F) ≠ 0) {ι : Type*} [
         · simp [Basis.repr_self, hne]
     rw [this, Matrix.det_diagonal, Fintype.prod_sum_type]
     simp
-  rw [← LinearMap.det_toLin' t]
+  rw [Matrix.toLin'_apply', ← Matrix.det_mulVecLin t]
   exact hd
 
 theorem involution_dim_two {F : Type*} [Field F] (h2 : (2 : F) ≠ 0) {ι : Type*} [Fintype ι]
@@ -226,7 +226,7 @@ theorem involution_dim_two {F : Type*} [Field F] (h2 : (2 : F) ≠ 0) {ι : Type
   have hf : ∀ v, f (f v) = v := fun v => by
     have : f (f v) = (t * t).mulVec v := by
       show Matrix.toLin' t (Matrix.toLin' t v) = _
-      rw [Matrix.toLin'_apply, Matrix.toLin'_apply, Matrix.mulVec_mulVec]
+      rw [Matrix.toLin'_apply', Matrix.mulVecLin_apply, Matrix.mulVecLin_apply, Matrix.mulVec_mulVec]
     rw [this, ht, Matrix.one_mulVec]
   have hsum := involution_finrank_add h2 f hf
   have h4 : finrank F (ι → F) = 4 := by rw [Module.finrank_fintype_fun_eq_card, hι]
@@ -256,7 +256,7 @@ theorem involution_dim_two {F : Type*} [Field F] (h2 : (2 : F) ≠ 0) {ι : Type
     have hv : v ∈ LinearMap.ker (f - LinearMap.id) := by rw [htop]; trivial
     have : f v - v = 0 := by simpa using hv
     show f v = (Matrix.toLin' (1 : Matrix ι ι F)) v
-    rw [Matrix.toLin'_apply (1 : Matrix ι ι F), Matrix.one_mulVec]
+    rw [Matrix.toLin'_apply', Matrix.mulVecLin_apply (1 : Matrix ι ι F), Matrix.one_mulVec]
     exact sub_eq_zero.1 this
   · exact h2'
   · exfalso
@@ -268,7 +268,7 @@ theorem involution_dim_two {F : Type*} [Field F] (h2 : (2 : F) ≠ 0) {ι : Type
     have hv : v ∈ LinearMap.ker (f + LinearMap.id) := by rw [htop]; trivial
     have : f v + v = 0 := by simpa using hv
     show f v = (Matrix.toLin' (-1 : Matrix ι ι F)) v
-    rw [Matrix.toLin'_apply (-1 : Matrix ι ι F), Matrix.neg_mulVec, Matrix.one_mulVec]
+    rw [Matrix.toLin'_apply', Matrix.mulVecLin_apply (-1 : Matrix ι ι F), Matrix.neg_mulVec, Matrix.one_mulVec]
     exact eq_neg_of_add_eq_zero_left this
 
 end CFSG.GH74.Generic

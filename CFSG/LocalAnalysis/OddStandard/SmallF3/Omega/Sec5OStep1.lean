@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec5Struct
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec79BA
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec4Struct
+import CFSG.Shared.LocalAnalysis.OddStandard.SmallF3.Omega.Sec4Orders
 
 public section
 
@@ -15,23 +16,6 @@ open Subgroup CFSG.Blueprint
 open scoped commutatorElement
 
 variable {G : Type} [Group G]
-
-private theorem sec5o_oddCore_ne_top_of_twoU43 [Finite G] {L : Subgroup G}
-    (h : IsTwoU43 (L ⧸ oddCore L)) : oddCore L ≠ ⊤ := by
-  intro htop
-  have : Subsingleton (↥L ⧸ oddCore ↥L) := (QuotientGroup.subsingleton_iff).mpr htop
-  have : Finite (↥L ⧸ oddCore ↥L) := inferInstance
-  have h1 : Nat.card (Subgroup.center (↥L ⧸ oddCore ↥L)) ≤ 1 :=
-    Finite.card_le_one_iff_subsingleton.mpr inferInstance
-  have h2 : Nat.card (Subgroup.center (↥L ⧸ oddCore ↥L)) = 2 := h.1
-  omega
-
-theorem sec5o_oddCoreIn_le_centerIn [Finite G] {L : Subgroup G} (hL : IsOm6Z2 L) :
-    oddCoreIn L ≤ centerIn L := by
-  have hne : oddCore L ≠ ⊤ := sec5o_oddCore_ne_top_of_twoU43 hL.2
-  have hle : oddCore L ≤ center L := oddCore_le_center_of_isQuasisimple hL.1 hne
-  unfold oddCoreIn centerIn CFSG.inSubgroup
-  exact Subgroup.map_mono hle
 
 theorem sec5_oddCore_comm_L (h36 : Asc82Lemma36) [Finite G] {t : G} {L : Subgroup G}
     (hs : Sec5Setting G t L) :
@@ -46,7 +30,7 @@ theorem sec5_oddCore_comm_L (h36 : Asc82Lemma36) [Finite G] {t : G} {L : Subgrou
   have hZ : oddCoreIn L ≤ centerIn L := sec5o_oddCoreIn_le_centerIn hΩ
   have : Group.IsPerfect ↥L := hΩ.1.1
   have hLU : L ⊓ U ≤ oddCoreIn L := by
-    have hUodd : Odd (Nat.card U) := odd_card_oddCoreIn C
+    have hUodd : Odd (Nat.card U) := s888GT3_odd_card_oddCoreIn C
     have hodd : Odd (Nat.card (L ⊓ U : Subgroup G)) :=
       hUodd.of_dvd_nat (Subgroup.card_dvd_of_le inf_le_right)
     refine le_oddCoreIn_of_normal inf_le_left ?_ hodd

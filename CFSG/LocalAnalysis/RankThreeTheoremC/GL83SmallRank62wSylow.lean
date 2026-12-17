@@ -2,6 +2,7 @@ module
 
 import CFSG.LocalAnalysis.RankThreeTheoremC.GL83SmallRank62yBasic
 public import CFSG.Open.LocalVocabulary
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -59,7 +60,7 @@ theorem sr630a_not_dvd_index {f : ℕ} (hfp : f.Prime) (hf2 : f ≠ 2) {F E : Su
     exact Q.not_dvd_index
   by_contra hne
   obtain ⟨n, hnQ, hnE, hnnE⟩ :=
-    sr628_exists_mem_normalizer_not_mem Q.isPGroup (lt_of_le_of_ne hEQ hne)
+    kx_exists_mem_normalizer_not_mem_of_lt Q.isPGroup (lt_of_le_of_ne hEQ hne)
   have hnF : n ∈ normalizer (F : Set G) := by
     have key : ∀ g ∈ normalizer (E : Set G), ∀ e ∈ F, g * e * g⁻¹ ∈ F := by
       intro g hg e he

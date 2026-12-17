@@ -6,6 +6,7 @@ public import CFSG.LocalAnalysis.StandardType.GGF4Absorption
 import CFSG.LocalAnalysis.StandardType.GGSecFiveMaxJoin
 import CFSG.LocalAnalysis.StandardType.GGSecFiveBFixLine
 import CFSG.LocalAnalysis.StandardType.GGCoxeterLabelTypeAAssembly
+import CFSG.Mathlib.GroupTheory.Coxeter.Matrix
 
 public section
 
@@ -30,11 +31,11 @@ theorem ggG0_eq_sup_of_routeCfg_F4
     e.trans (MulEquiv.subgroupCongr hJ.symm)
   have hF4W : GGIsWeylMatrix CoxeterMatrix.F₄ :=
     Or.inr (Or.inr (Or.inr (Or.inr (Or.inl
-      ⟨Equiv.refl _, (ggCoxeterMatrix_reindex_refl _).symm⟩))))
+      ⟨Equiv.refl _, (ggBCDE_reindex_refl _).symm⟩))))
   have hP : GGCoxeterPres p (ggAutomizerJoin L Bs {K}) CoxeterMatrix.F₄ e' :=
     ⟨hF4W, fun i => he i⟩
   have hF4 : GGIsWeylMatrixF4 CoxeterMatrix.F₄ :=
-    ⟨Equiv.refl _, (ggCoxeterMatrix_reindex_refl _).symm⟩
+    ⟨Equiv.refl _, (ggBCDE_reindex_refl _).symm⟩
   have hFixL : ∀ b : ↥Bs, (∀ a ∈ ggAutomizer L Bs, a b = b) →
       (b : G) ∈ Subgroup.zpowers x := fun b hb =>
     ((GGSecFiveRestHyp.fixLineComp_L hTBF hR.1 hR.2.1).fix_iff b).1 hb

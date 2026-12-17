@@ -30,7 +30,7 @@ theorem three_dvd_card_projImage {π : Bool} {p f : ℕ} {K : Type} [Field K]
   have hx3 : x ^ 3 = 1 := by
     rw [hx, ← map_pow]
     have : (⟨cycThree, cycThree_mem_slPi hπ⟩ : slPi π 3 (p ^ f) K) ^ 3 = 1 :=
-      Subtype.ext cycThree_pow_three
+      Subtype.ext Sec13.RonanItem137PGL.cycThree_cube
     rw [this, map_one]
   have hx1 : x ≠ 1 := by
     intro h

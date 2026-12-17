@@ -2,7 +2,10 @@ module
 
 public import CFSG.Sporadic.Co2Smith.Elements
 public import CFSG.Sporadic.Co2
-public import CFSG.Sporadic.Co2Smith.Check
+import Certificates.Kernel.Co2SmithS.Smith
+public import CFSG.Certificates.InvariantMerge
+public meta import CFSG.Sporadic.Co2Cert.FaithfulCheckInputs
+public meta import Certificates.Data.CFSGNative.Co2Smith.Check
 
 public section
 
@@ -118,7 +121,7 @@ theorem classRec_spec :
       ∧ ∀ l < 2, classPos (Native.conjSeed seedRowsArr l classRec.1[i]!) < 56925 ∧
         classRec.1[classPos (Native.conjSeed seedRowsArr l classRec.1[i]!)]! =
           Native.conjSeed seedRowsArr l classRec.1[i]! := by
-  have h := class_check
+  have h := CertificateChecks.KernelCo2SmithS.class_ok'
   simp only [Native.classOK, Native.classCertOK, Bool.and_eq_true, beq_iff_eq,
     List.all_eq_true, List.mem_range, Bool.or_eq_true, decide_eq_true_eq, and_assoc] at h
   obtain ⟨-, -, -, h0, h⟩ := h

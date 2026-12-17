@@ -6,6 +6,7 @@ public import CFSG.RankThree.GF2n.Tim81.Sec2.NatSumRecog
 public import CFSG.RankThree.GF2n.Tim81.Sec4.VLeW0
 public import CFSG.RankThree.GF2n.Tim81.Sec4.NAbEpsilon
 public import CFSG.RankThree.GF2n.Tim81.Sec4.NAbDelta
+import CFSG.Shared.Mathlib.Tactic.Group
 
 public section
 
@@ -25,7 +26,7 @@ private theorem xOf_le_of_le_of_le_normalizer {E : Subgroup G} (hVE : V ≤ E)
     (hN : H ≤ Subgroup.normalizer (E : Set G)) : Tim79a.xOf V H ≤ E := by
   refine iSup_le fun U => iSup_le fun hU => ?_
   obtain ⟨z, hzH, rfl⟩ := hU
-  have hzE : conjSubgroup z E = E := conjSubgroup_eq_self_iff.mpr (hN hzH)
+  have hzE : conjSubgroup z E = E := LargeExtraspecial.S9.TIX.conjSubgroup_eq_self_iff.mpr (hN hzH)
   rw [← hzE]
   exact Subgroup.map_mono hVE
 
@@ -461,7 +462,7 @@ private theorem not_mem_normalizer_secPc_of_mem_conj (h : RootHyp M V) (hPH : Pc
     rw [hw_eq] at hw
     exact hw
   have hconj : conjSubgroup (piK V H ⟨y, hyH⟩) (imgK V H (Pc M V)) =
-      imgK V H (Pc M V) := conjSubgroup_eq_self_iff.mpr hzN
+      imgK V H (Pc M V) := LargeExtraspecial.S9.TIX.conjSubgroup_eq_self_iff.mpr hzN
   have hkey := imgK_conjSubgroup (V := V) (H := H) hyH hPH
   rw [hconj] at hkey
   exact (imgK_ne_bot_and_ne_of_sup h hPH hH hnM).2 (by rw [← hkey, hPy])
@@ -731,7 +732,7 @@ theorem eq_xOf_and_card_of_isOrthModule
   have hVhW0 : conjSubgroup h₀ V ≤ W₀ := by
     rw [hVy]
     calc conjSubgroup y V ≤ conjSubgroup y W₀ := Subgroup.map_mono hVW0
-      _ = W₀ := conjSubgroup_eq_self_iff.mpr (hN hyH)
+      _ = W₀ := LargeExtraspecial.S9.TIX.conjSubgroup_eq_self_iff.mpr (hN hyH)
   have hWsup : Tim79a.xOf V H = W₀ ⊔ V ⊔ conjSubgroup h₀ V :=
     eq_sup_sup_conj_of_isNatSumModule h hPH hVH hH hnM hK hnab hL hW₀ hN hW₀ne ψ hl horth
   have hW0W : W₀ = Tim79a.xOf V H := by

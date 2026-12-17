@@ -65,7 +65,7 @@ theorem exists_inv_comm_l2odd189 (hF : ringChar F ≠ 2) (hq : 5 ≤ Fintype.car
     refine ⟨w, y, hw, hy, by rw [hyo, ← hx]; exact hdvd, Or.inl ?_⟩
     rw [hyo]
     exact card_splitTorus h2
-  · have := CFSG.QuasithinUnique.K1.nonsplitTorus_isCyclic hν
+  · have := Glauberman.Dickson.MaxStructure.nonsplitTorus_isCyclic hν
     obtain ⟨w₀, -, -, hw₀, -⟩ := exists_nonsplitWeyl hF hν
     obtain ⟨w, y, hw, hy, hyo, hdvd⟩ := exists_inv_comm_of_isConj_l2odd189 (S := nonsplitTorus ν)
       hw₀ (fun a ha b hb => nonsplitTorus_mul_comm ha hb) hx₀ hc

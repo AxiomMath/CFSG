@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.EvenBN.UnitaryFiveTwo.Sec4YAbel
 public import CFSG.LocalAnalysis.EvenBN.UnitaryFiveTwo.ModelCheckPara
+import CFSG.Mathlib.Algebra.Pointwise.Stabilizer
 
 public section
 
@@ -17,15 +18,6 @@ open scoped commutatorElement Pointwise
 
 @[expose] def Data.Y {G : Type} [Group G] (d : Data G) : Subgroup G :=
   centralizer (d.D₀ : Set G) ⊓ d.D₀
-
-theorem mem_normalizer_sup {G : Type*} [Group G] [Finite G] {H K : Subgroup G} {x : G}
-    (hH : x ∈ normalizer (H : Set G)) (hK : x ∈ normalizer (K : Set G)) :
-    x ∈ normalizer ((H ⊔ K : Subgroup G) : Set G) := by
-  refine mem_normalizer_fintype fun y hy => ?_
-  have hle : H ⊔ K ≤ (H ⊔ K).comap (MulAut.conj x).toMonoidHom :=
-    sup_le (fun h hh => mem_sup_left ((mem_normalizer_iff.1 hH h).1 hh))
-      (fun k hk => mem_sup_right ((mem_normalizer_iff.1 hK k).1 hk))
-  exact hle hy
 
 namespace Data.Hyp
 
@@ -119,13 +111,13 @@ theorem le_normalizer_A₂E₂
     have := h.Lev_le_normalizer hl
     rw [← h.normalizer_withT_F_eq] at this
     exact h.normalizer_withT_F_le this
-  refine mul_mem (mem_normalizer_sup hlA ((h.le_normalizer_E₂).1 hl))
-    (mem_normalizer_sup ((d.A₂).le_normalizer ha) (h.A₂_le_normalizer_E₂ ha))
+  refine mul_mem (conj_sup_mem hlA ((h.le_normalizer_E₂).1 hl))
+    (conj_sup_mem ((d.A₂).le_normalizer ha) (h.A₂_le_normalizer_E₂ ha))
 
 theorem t_mem_normalizer_A₂E₂
     (h : d.Hyp) :
     d.t ∈ normalizer ((d.A₂ ⊔ d.E₂ : Subgroup G) : Set G) :=
-  mem_normalizer_sup (h.C₀_le_normalizer_A₂ (U_le_C₀ h.t_mem_U)) ((h.le_normalizer_E₂).2 h.t_mem_U)
+  conj_sup_mem (h.C₀_le_normalizer_A₂ (U_le_C₀ h.t_mem_U)) ((h.le_normalizer_E₂).2 h.t_mem_U)
 
 theorem D₀_le
     (h : d.Hyp) : d.D₀ ≤ d.A₂ ⊔ d.E₂ := by
@@ -197,7 +189,7 @@ theorem A₂_le_D₀
     have e : g = ⁅e₂SU, x⁆ * (⁅e₂SU, x⁆⁻¹ * g) := by group
     rw [mem_comap, e, map_mul]
     exact mul_mem (he x (X₄sub_le_A₂sub hx)) (hF hz)
-  have hX₃ : X₃sub ≤ d.D₀.comap d.ι := fun g hg => hF (mem_sup_left (mem_sup_right hg))
+  have hX₃ : X₃sub ≤ d.D₀.comap d.ι := fun g hg => hF (Subgroup.mem_sup_left (Subgroup.mem_sup_right hg))
   have hA : A₂sub ≤ d.D₀.comap d.ι := sup_le (sup_le hX₁ hX₃) hX₄
   rintro _ ⟨α, hα, rfl⟩
   exact hA hα
@@ -238,9 +230,9 @@ theorem Y_eq_E₂
   have hdec : d.D₀ ≤ ⁅d.D₀, zpowers d.e₂⁆ ⊔ d.E₂ := by
     have hA : d.A₂ ≤ ⁅d.D₀, zpowers d.e₂⁆ ⊔ d.E₂ := by
       have hFE : Fsub ≤ (⁅d.D₀, zpowers d.e₂⁆ ⊔ d.E₂).comap d.ι := fun z hz =>
-        mem_sup_right (h.F_le_E₂ ⟨z, hz, rfl⟩)
+        Subgroup.mem_sup_right (h.F_le_E₂ ⟨z, hz, rfl⟩)
       have hcm : ∀ x ∈ A₂sub, d.ι ⁅e₂SU, x⁆ ∈ ⁅d.D₀, zpowers d.e₂⁆ ⊔ d.E₂ := fun x hx => by
-        refine mem_sup_left ?_
+        refine Subgroup.mem_sup_left ?_
         rw [map_commutatorElement, commutator_comm]
         exact commutator_mem_commutator (mem_zpowers _) (h.A₂_le_D₀ ⟨x, hx, rfl⟩)
       have hX₁ : X₁sub ≤ (⁅d.D₀, zpowers d.e₂⁆ ⊔ d.E₂).comap d.ι := fun g hg => by
@@ -254,7 +246,7 @@ theorem Y_eq_E₂
         rw [mem_comap, e, map_mul]
         exact mul_mem (hcm x (X₄sub_le_A₂sub hx)) (hFE hz)
       have hX₃ : X₃sub ≤ (⁅d.D₀, zpowers d.e₂⁆ ⊔ d.E₂).comap d.ι := fun g hg =>
-        hFE (mem_sup_left (mem_sup_right hg))
+        hFE (Subgroup.mem_sup_left (Subgroup.mem_sup_right hg))
       have hle : A₂sub ≤ (⁅d.D₀, zpowers d.e₂⁆ ⊔ d.E₂).comap d.ι := sup_le (sup_le hX₁ hX₃) hX₄
       rintro _ ⟨α, hα, rfl⟩
       exact hle hα

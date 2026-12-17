@@ -17,7 +17,6 @@ public import CFSG.CharacterTheory.Semidihedral.Principal.LargePrimeTorusSylowCe
 public import CFSG.CharacterTheory.Semidihedral.Principal.PrimeTorusBlockAlignment
 public import CFSG.CharacterTheory.Wreathed.FourPointInvolutionHexagon
 public import CFSG.CharacterTheory.Wreathed.OrderThirtyTwoWreathFusion
-public import CFSG.ClassicalGroups
 public import CFSG.ClassicalInvolution.Models.SymplecticPairs.ShortRoot
 public import CFSG.Combinatorics.AperiodicCentralInvolution
 public import CFSG.Combinatorics.AperiodicFiveOfSix
@@ -53,10 +52,8 @@ public import CFSG.LocalAnalysis.SectionRank.QTK.Exc
 public import CFSG.LocalAnalysis.SectionRank.QTK.OddOrth
 public import CFSG.LocalAnalysis.UniquenessCase.UC22S20b
 public import CFSG.Mathlib.LinearAlgebra.BilinForm.Determinant
-public import CFSG.Permutation.UnitaryThreeRecognition.Model
 public import CFSG.Quasithin.Background.A3Structure318Red
 public import CFSG.Quasithin.Background.A3Structure38Part3
-public import CFSG.Quasithin.Background.B6
 public import CFSG.Quasithin.Background.B6Example
 public import CFSG.Quasithin.Background.B6Offenders
 public import CFSG.Quasithin.Background.C2Inputs
@@ -86,16 +83,12 @@ public import CFSG.RankThree.PartOne.S9.Sylow.ExclusionBasic
 public import CFSG.Sporadic.Schreier.J4SProfileNode
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.PSL2NormalizedRootSylowCount
 public import Certificates.Kernel.J4Count.FixCE
-public import Certificates.Kernel.J4Count.FixCPairBase1
-public import Certificates.Kernel.J4Count.KFactsBase
-import CFSG.GH74.GLS.Defs
 import CFSG.GH74.GLS.Stage1.Thm3.Sec5.Closed
 import CFSG.GH74.GLS.Stage1.Thm3.Sec5.Statements
 import CFSG.GH74.GLS.Stage1.Thm6.Sec12.Defs
 import CFSG.GH74.GLS.Stage1.Thm6.Sec12.Ext
 import CFSG.GH74.GLS.Stage2.Final.LayerFDerive
 import CFSG.Holt.General.Basic
-import CFSG.LargeExtraspecial.OrthoF2
 import CFSG.LargeExtraspecial.S2Basic
 import CFSG.LargeExtraspecial.S5Defs
 import CFSG.LargeExtraspecial.S5Syl
@@ -142,10 +135,13 @@ import CFSG.Quasithin.Vol2.Ch11StatementsInputsAS
 import CFSG.Quasithin.Vol2.Ch11StatementsInputsAS2
 import CFSG.Quasithin.Vol2.Ch6Defs
 import CFSG.RankThree.PartTwo.Census.Classical.EvenUnitary
-import CFSG.SignalizerFunctorTheorem.Nonsolvable.SolComponent
 import CFSG.Sporadic.Schreier.J1QT
 import CFSG.StronglyEmbedded.UniqueCoset
 import CFSG.Walter.W67.Section5.Lemma57
+public import CFSG.ClassicalGroups.SpecialLinear.InvolutionTransvectionClass
+public import CFSG.ClassicalGroups.SpecialLinear.TransvectionConjugacy
+import CFSG.SignalizerFunctorTheorem.Nonsolvable.SolComponent.McBride
+import CFSG.Shared.LocalAnalysis.WeakClosure81.GF2RepsAsch5ASIn
 
 public section
 
@@ -197,7 +193,7 @@ theorem inFFor_of_isDiagramNontrivial {L T : Subgroup G} [hLn : L.Normal] (h : A
     by_cases hc : Nat.card A ≤ 2 ^ n
     ·
       have hQ : InCalEi n T A ⊤ := inCalEi_top_of_almostSimple h hT (hΩ'.ne_bot A hAΩ)
-        (mQuot_pCoreOf_top_le_of_card_le h (CFSG.Quasithin.B2F.isPGroup_of_isElemAbelian hA) hc)
+        (mQuot_pCoreOf_top_le_of_card_le h (G92.isPGroup_two_of_elem hA) hc)
       exact top_le_iff.mp ((hmem ⊤ hQ).trans le_sup_left)
     ·
       push Not at hc
@@ -267,7 +263,7 @@ theorem inF_top_of_swapsParabolics {L T : Subgroup G} {n : ℕ}
       group
     rw [commutatorElement_xP_yP, mul_one, wP_eq_one_iff] at h3
     exact one_ne_zero h3
-  have hC := SwapSp4.centralizer_eq_bot_of_fstar_eq hF hsimple hnab
+  have hC := centralizer_eq_bot_of_fstar_top_eq hF hsimple hnab
   have h : AlmostSimple L := almostSimple_of_normal_simple_sup_sylow hL hsimple hnab hC hT hLT
   have hTN : T ≤ Subgroup.normalizer (L : Set G) := by
     rw [Subgroup.normalizer_eq_top_iff.mpr hL]

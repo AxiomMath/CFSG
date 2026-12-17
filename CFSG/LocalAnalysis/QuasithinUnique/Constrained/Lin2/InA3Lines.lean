@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Lin2.InA3Hall
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Lin2.InA3Ord2
+import CFSG.Mathlib.GroupTheory.Coset.Card
 
 public section
 
@@ -142,7 +143,7 @@ theorem card_centerOf_R_mul :
     rwa [E.OL hcfg] at this
   have hle : conjR (blockU L) x ≤ Subgroup.normalizer (blockU L : Set G) :=
     (hRU ▸ le_sup_right : conjR (blockU L) x ≤ thompsonJ S).trans (E.R_le_normalizer_U hcfg)
-  have h1 := card_sup_mul_card_inf hle
+  have h1 := LocalAnalysis.UniquenessCase.PartTwo.s16t3_card_sup_mul_card_inf_of_le_normalizer hle
   rw [sup_comm, ← hRU, inf_comm, hUV, card_conjR, hcardR] at h1
   have hUpos : 0 < Nat.card (blockU L) := Nat.card_pos
   have : Nat.card (blockU L) * (Nat.card (centerOf (thompsonJ S)) * 2 ^ n) =
@@ -292,7 +293,7 @@ theorem exists_mem_Ls_not_mem_normalizer {s x : G} (hs : s ∈ S) (hsR : s ∉ t
     have heq : conjR (R ⊓ C) g = R ⊓ C :=
       Subgroup.eq_of_le_of_card_ge hconj (by rw [card_conjR])
     exact conjR_eq_self_iff.mp heq
-  have hle := le_pCoreOf_of_normalizes hRsL hnormRs hRs2
+  have hle := GroupTheory.le_pCoreOf_of_le_normalizer' hRsL hnormRs hRs2
   rw [hOs] at hle
   have hcardle := Subgroup.card_le_of_le hle
   obtain ⟨hA, hB⟩ := E.U_s_values hcfg hs hsR hs2 hx hxS

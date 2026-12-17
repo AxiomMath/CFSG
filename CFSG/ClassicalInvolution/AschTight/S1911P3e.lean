@@ -1,6 +1,7 @@
 module
 
 public import CFSG.ClassicalInvolution.AschTight.S1911P3d
+import CFSG.Mathlib.GroupTheory.Solvable
 
 public section
 
@@ -11,12 +12,6 @@ open CFSG.Open CFSG.ClassicalInvolution CFSG.ClassicalInvolution.Generic
 
 variable {p f : ℕ} [Fact p.Prime] {X : Type} [Group X] {Φ : Set (Subgroup X)}
 
-theorem surjective_hom_of_card_eq_one (D : LieSystemData p f X Φ) (hcard : D.card = 1)
-    (i : Fin D.card) : Function.Surjective (D.hom i) := by
-  have : Subsingleton (Fin D.card) := by rw [hcard]; infer_instance
-  rw [← MonoidHom.range_eq_top, eq_top_iff, ← D.generate]
-  exact iSup_le fun j => by rw [Subsingleton.elim j i]
-
 noncomputable def ih8Model_of_lieSystemData (D : LieSystemData p f X Φ) (hcard : D.card = 1)
     (i : Fin D.card) (hconj : ConjInvariant Φ) :
     Ih8Model p f Φ (D.tag i) (D.rank i) (D.exp i) where
@@ -25,7 +20,7 @@ noncomputable def ih8Model_of_lieSystemData (D : LieSystemData p f X Φ) (hcard 
   exp_eq := D.exp_eq i
   ψ := D.hom i
   ker_le_center := D.ker_le_center i
-  surj := surjective_hom_of_card_eq_one D hcard i
+  surj := R31.surjective_hom_of_card_eq_one D hcard i
   cls := {R | R ∈ fundamentalSubgroups (D.tag i)
     (modelUniv (D.tag i) (D.rank i) p (D.exp i) Fact.out).D ∧ R.map (D.hom i) ∈ Φ}
   cls_sub := fun _ h => h.1
@@ -49,7 +44,7 @@ theorem isSimpleGroup_of_lieSystemData [Finite X] [Nontrivial X] (hM3 : FactM3) 
     (D : LieSystemData p f X Φ) (hcard : D.card = 1) (i : Fin D.card)
     (htag : IsT6Tag (D.tag i) (D.rank i)) (hO : classicalInvolutionOddCore X = ⊥) :
     IsSimpleGroup X := by
-  have hsurj := surjective_hom_of_card_eq_one D hcard i
+  have hsurj := R31.surjective_hom_of_card_eq_one D hcard i
   have hq := (CFSG.ClassicalInvolution.ModelFacts.modelClauseZero (D.tag i) (D.rank i) p
     (D.exp i) Fact.out (D.isFundTag i) (D.admissible i)).1
   have hZ := hM3 p (D.exp i) Fact.out hp2 _ _ htag (D.admissible i)
@@ -80,7 +75,7 @@ theorem isSimpleGroup_of_lieSystemData [Finite X] [Nontrivial X] (hM3 : FactM3) 
     exact le_bot_iff.mp this
   · right
     have hMtop : M = ⊤ := by
-      refine eq_top_of_perfect_of_sup_center hq.1 ?_
+      refine eq_top_of_sup_center hq.1 ?_
       rw [eq_top_iff]
       intro x _
       have hx : (QuotientGroup.mk' _ x : _ ⧸ Subgroup.center _) ∈ M.map (QuotientGroup.mk' _) := by

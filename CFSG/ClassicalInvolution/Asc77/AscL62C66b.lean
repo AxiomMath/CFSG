@@ -4,6 +4,8 @@ public import CFSG.ClassicalInvolution.Asc77.AscL62C66a
 public import CFSG.ClassicalInvolution.Asc77.AscSix66Cyc
 public import CFSG.ClassicalInvolution.Asc77.AscSixModCent
 public import CFSG.ClassicalInvolution.Asc77.AscL62Cent
+import CFSG.Mathlib.Algebra.Group.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
 
 public section
 
@@ -83,21 +85,9 @@ theorem alg_inv (hu₁ : u₁ = x * u * x⁻¹) (hu₂ : u₂ = x * u₁ * x⁻�
     _ = u₁⁻¹ * u⁻¹ := h4.symm
     _ = (u * u₁)⁻¹ := by rw [mul_inv_rev]
 
-theorem alg_sq (h01 : u * u₁ = u₁ * u) : (u * u₁) * (u * u₁) = (u * u) * (u₁ * u₁) := by
-  calc (u * u₁) * (u * u₁) = u * (u₁ * u) * u₁ := by group
-    _ = u * (u * u₁) * u₁ := by rw [h01]
-    _ = (u * u) * (u₁ * u₁) := by group
-
 end Algebra
 
 variable {G : Type} [Group G] [Finite G] {p f : ℕ} [Fact p.Prime] {Ω : Set (Subgroup G)}
-
-omit [Finite G] in
-theorem conjSub_zpowers_eq (x g : G) :
-    conjSub x (Subgroup.zpowers g) = Subgroup.zpowers (x * g * x⁻¹) := by
-  unfold conjSub
-  rw [MonoidHom.map_zpowers]
-  rfl
 
 theorem Pair.conjSub_eq_of_comm_z {K J : Subgroup G} {z t : G} (hp : p ≠ 2) (hq : 5 ≤ p ^ f)
     (hΩ : HypOmegaMod p f Ω) (h : Pair Ω K J z t) {x : G} (hxJ : x ∈ J) (hxo : orderOf x = 4)
@@ -118,8 +108,8 @@ theorem caseII (hp : p ≠ 2) (hq : 5 ≤ p ^ f) (hΩ : HypOmegaMod p f Ω)
     (c : C66Data Ω S Δ A B K J z t) (hAt : ¬ conjSub t A = A) : False := by
   obtain ⟨u, huA, huo⟩ := exists_orderOf_four_of_cyclic c.hAc c.hA2 c.hA4
   obtain ⟨x, hxB, hxo⟩ := exists_orderOf_four_of_cyclic c.hBc c.hB2 c.hB4
-  have huu : u * u = z := sq_eq_of_orderOf_four c.pair.hz (c.hAK huA) huo
-  have hxx : x * x = t := sq_eq_of_orderOf_four c.pair.ht (c.hBJ hxB) hxo
+  have huu : u * u = z := Uniform.U4.mul_self_eq_of_orderOf_four c.pair.hz (c.hAK huA) huo
+  have hxx : x * x = t := Uniform.U4.mul_self_eq_of_orderOf_four c.pair.ht (c.hBJ hxB) hxo
   have huS : u ∈ S := c.hAS huA
   have hxS : x ∈ S := c.hBS hxB
   have hxA : ¬ conjSub x A = A := by
@@ -174,7 +164,7 @@ theorem caseII (hp : p ≠ 2) (hq : 5 ≤ p ^ f) (hΩ : HypOmegaMod p f Ω)
         (fun h => hxA h.symm)
     have := eq_of_commutes_of_natCard_eq hp hΩ c.pair.hK c.pair.hz c.hAK hA₁K c.hAc
       (isCyclic_conjSub x c.hAc) c.hA2 (isPGroup_conjSub x c.hA2) c.hA4
-      (natCard_conjSub x A).symm hcomm
+      (NDB.NDBG.card_conjSub x A).symm hcomm
     exact hxA this.symm
   have hu2conj : u₂ = (x * x) * u * (x * x)⁻¹ := by rw [hu₂, hu₁]; group
   have hzx : (x * x) * z * (x * x)⁻¹ = z := by
@@ -283,7 +273,7 @@ theorem caseII (hp : p ≠ 2) (hq : 5 ≤ p ^ f) (hΩ : HypOmegaMod p f Ω)
     have h2 := orbit_commute c.hAc c.hAorb S.one_mem hxS ha hzA
     simp only [one_mul, inv_one, mul_one] at h2
     have h3 : a * z₁ = z₁ * a := by rw [hz₁eq]; exact h2
-    have h4 : a * z = z * a := cyclic_comm c.hAc ha hzA
+    have h4 : a * z = z * a := mul_comm_of_isCyclic c.hAc ha hzA
     rw [hvt]
     calc z * z₁ * a = z * (z₁ * a) := by group
       _ = z * (a * z₁) := by rw [h3]
@@ -301,7 +291,7 @@ theorem caseII (hp : p ≠ 2) (hq : 5 ≤ p ^ f) (hΩ : HypOmegaMod p f Ω)
       (by simpa [pow_two, hvz] using hzz₁) (by simpa using hv4)
     simpa using this
   have hconjv : conjSub x (Subgroup.zpowers (u * u₁)) = Subgroup.zpowers (u * u₁) := by
-    rw [conjSub_zpowers_eq, hvinv, Subgroup.zpowers_inv]
+    rw [ExactLayer.conjSub_zpowers, hvinv, Subgroup.zpowers_inv]
   have hv2 : IsPGroup 2 ↥(Subgroup.zpowers (u * u₁)) :=
     IsPGroup.of_card (n := 2) (by rw [Nat.card_zpowers, hvo]; norm_num)
   have hcent := hpairE.centralizes_of_normalizes hp hq hΩ (c.hBJ hxB) hxx

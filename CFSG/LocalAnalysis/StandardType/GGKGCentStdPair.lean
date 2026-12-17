@@ -18,16 +18,11 @@ open scoped MatrixGroups
 
 variable {F : Type} [Field F]
 
-private theorem sl2Diag_inv' (μ : Fˣ) : (sl2Diag F μ)⁻¹ = sl2Diag F μ⁻¹ := by
-  rw [inv_eq_of_mul_eq_one_right]
-  ext i j
-  fin_cases i <;> fin_cases j <;> simp [Matrix.mul_apply, Fin.sum_univ_two]
-
 theorem blockSL_diag_conj_blockSL_01 (μ : Fˣ) (A : SL(2, F)) :
     blockSL F 3 2 0 (by omega) (sl2Diag F μ) * blockSL F 3 2 1 (by omega) A *
         (blockSL F 3 2 0 (by omega) (sl2Diag F μ))⁻¹ =
       blockSL F 3 2 1 (by omega) (dconj μ⁻¹ A) := by
-  rw [← map_inv, sl2Diag_inv']
+  rw [← map_inv, RankThree.Classical2.sl2Diag_inv_eq]
   ext a b
   fin_cases a <;> fin_cases b <;>
     simp [coe_blockSL, blockMat_apply, Matrix.mul_apply, Fin.sum_univ_three, Matrix.one_apply] <;>
@@ -37,7 +32,7 @@ theorem blockSL_diag_conj_blockSL_10 (μ : Fˣ) (A : SL(2, F)) :
     blockSL F 3 2 1 (by omega) (sl2Diag F μ) * blockSL F 3 2 0 (by omega) A *
         (blockSL F 3 2 1 (by omega) (sl2Diag F μ))⁻¹ =
       blockSL F 3 2 0 (by omega) (dconj μ⁻¹ A) := by
-  rw [← map_inv, sl2Diag_inv']
+  rw [← map_inv, RankThree.Classical2.sl2Diag_inv_eq]
   ext a b
   fin_cases a <;> fin_cases b <;>
     simp [coe_blockSL, blockMat_apply, Matrix.mul_apply, Fin.sum_univ_three, Matrix.one_apply] <;>

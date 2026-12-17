@@ -1,6 +1,10 @@
 module
 
 public import CFSG.GH74.GLS.Stage2.Local.P27.Psp4Grp
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Mathlib.GroupTheory.GroupAction.Basic
+import CFSG.Mathlib.GroupTheory.GroupAction.ConjAct
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
 
 public section
 
@@ -11,29 +15,6 @@ open Subgroup CFSG.GH74.GLS.Stage1.Thm3.Sec7.Q
 section Aux
 
 variable {G : Type} [Group G]
-
-theorem gens_mem_zpowers_iff {z x : G} (hz2 : z * z = 1) : x ∈ zpowers z ↔ x = 1 ∨ x = z := by
-  constructor
-  · intro hx
-    obtain ⟨k, rfl⟩ := mem_zpowers_iff.1 hx
-    have h2 : z ^ (2 : ℤ) = 1 := by rw [zpow_two]; exact hz2
-    have hk : z ^ k = z ^ (k % 2) := by
-      conv_lhs => rw [← Int.mul_ediv_add_emod k 2, zpow_add, zpow_mul, h2, one_zpow, one_mul]
-    rcases Int.emod_two_eq_zero_or_one k with h | h
-    · left; rw [hk, h, zpow_zero]
-    · right; rw [hk, h, zpow_one]
-  · rintro (rfl | rfl)
-    · exact one_mem _
-    · exact mem_zpowers _
-
-theorem gens_exists_pow [Finite G] {ρ x : G} (hx : x ∈ zpowers ρ) : ∃ k : ℕ, x = ρ ^ k := by
-  obtain ⟨k, hk⟩ := (Submonoid.mem_powers_iff x ρ).1 (mem_powers_iff_mem_zpowers.2 hx)
-  exact ⟨k, hk.symm⟩
-
-theorem gens_mem_sup {P₁ : Subgroup G} {w : G} (hw2 : w * w = 1)
-    (hwn : ∀ p ∈ P₁, w * p * w⁻¹ ∈ P₁) {x : G} (hx : x ∈ P₁ ⊔ zpowers w) :
-    x ∈ P₁ ∨ ∃ p ∈ P₁, x = p * w :=
-  (Psp4.mem_sup_zpowers_iff hwn (by rw [hw2]; exact one_mem _)).1 hx
 
 theorem gens_sq_mem {P₁ : Subgroup G} {w : G} (hw2 : w * w = 1)
     (hwn : ∀ p ∈ P₁, w * p * w⁻¹ ∈ P₁) {x : G} (hx : x ∈ P₁ ⊔ zpowers w) : x * x ∈ P₁ := by
@@ -85,7 +66,7 @@ theorem gens_core [Finite G] {P₁ : Subgroup G} {z w : G} {e : ℕ}
       w * c * w⁻¹ = c⁻¹ ∧ w * d * w⁻¹ = z * c⁻¹ * d := by
   have hw1 : w ≠ 1 := fun h => hwP (h ▸ one_mem P₁)
   have hwinv : w⁻¹ = w := inv_eq_of_mul_eq_one_right hw2
-  have hwQ : w ∈ P₁ ⊔ zpowers w := mem_sup_right (mem_zpowers w)
+  have hwQ : w ∈ P₁ ⊔ zpowers w := Subgroup.mem_sup_right (mem_zpowers w)
   have : NeZero (2 ^ (e + 2)) := ⟨by positivity⟩
   have hfib : ∀ x y : ↥(P₁ ⊔ zpowers w), φ x = φ y → (x : G) = y ∨ (x : G) = y * z := by
     intro x y hxy
@@ -294,7 +275,7 @@ theorem exists_adapted_gens {G : Type} [Group G] [Finite G] {P₁ : Subgroup G} 
     have h1 : (ι.toMonoidHom.comp f) x = 1 ↔ f x = 1 := by
       show ι (f x) = 1 ↔ f x = 1
       exact map_eq_one_iff ι ι.injective
-    rw [h1, ← MonoidHom.mem_ker, hfker, Subgroup.mem_subgroupOf, gens_mem_zpowers_iff hz2]
+    rw [h1, ← MonoidHom.mem_ker, hfker, Subgroup.mem_subgroupOf, mem_zpowers_sq hz2]
   exact gens_core eQ hz2 hz1 hzP hzc hzuniq hzw hw2 hwP hwn (ι.toMonoidHom.comp f)
     (ι.surjective.comp hfsurj) hker
 

@@ -4,10 +4,11 @@ public import CFSG.LocalAnalysis.ShultStronglyClosedTI.ElementaryHull
 public import CFSG.LocalAnalysis.ShultStronglyClosedTI.RankOneModelTransport
 public import CFSG.LocalAnalysis.ComponentClassification.CentralExtensions
 public import CFSG.LocalAnalysis.ShultStronglyClosedTI.NormalizerGeometry
-public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.External.Huppert.IV.theorem_5_4
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.SE.Final
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.SE.Proposition82Orbit
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.SE.Section11Lemma115Torus
+import CFSG.Mathlib.GroupTheory.IsPerfect
+import CFSG.Shared.Open.FusionDefs_4
 
 public section
 
@@ -85,7 +86,7 @@ theorem elementary_hull_perfect_of_odd_quotient (V : Subgroup G)
   let : Group.IsPerfect (G ⧸ oddCore G) := hperfect
   let q : G →* G ⧸ oddCore G := QuotientGroup.mk' (oddCore G)
   have hmap : (commutator G).map q = ⊤ :=
-    CFSG.ComponentClassification.CentralExtensions.derived_map_eq_top q
+    derived_map_eq_top q
       (QuotientGroup.mk'_surjective _)
   have hsup : commutator G ⊔ oddCore G = ⊤ := by
     have hcomap := Subgroup.comap_map_eq q (commutator G)

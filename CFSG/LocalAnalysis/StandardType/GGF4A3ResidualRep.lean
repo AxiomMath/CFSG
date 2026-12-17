@@ -4,6 +4,8 @@ public import CFSG.LocalAnalysis.StandardType.GGF4B3CoreRep
 import CFSG.LocalAnalysis.StandardType.GGF4A3StdCore
 import CFSG.LocalAnalysis.StandardType.GGF4RankFour
 import Mathlib.Tactic.Group
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -21,13 +23,13 @@ private theorem a3_classify {a0 a1 a2 : W} (h0 : R.IsRefl a0) (h1 : R.IsRefl a1)
   obtain ⟨g1, T, hT, e1⟩ := R.stage1_conj h1
   have o01' : orderOf (g1 * a0 * g1⁻¹ * R.s T) = 3 := by
     rw [← e1, show g1 * a0 * g1⁻¹ * (g1 * a1 * g1⁻¹) = g1 * (a0 * a1) * g1⁻¹ by group,
-      orderOf_conj_eq, o01]
+      ClassicalInvolution.Asc77.orderOf_conj_mul_inv_eq, o01]
   have o12' : orderOf (R.s T * (g1 * a2 * g1⁻¹)) = 3 := by
     rw [← e1, show g1 * a1 * g1⁻¹ * (g1 * a2 * g1⁻¹) = g1 * (a1 * a2) * g1⁻¹ by group,
-      orderOf_conj_eq, o12]
+      ClassicalInvolution.Asc77.orderOf_conj_mul_inv_eq, o12]
   have o02' : orderOf (g1 * a0 * g1⁻¹ * (g1 * a2 * g1⁻¹)) = 2 := by
     rw [show g1 * a0 * g1⁻¹ * (g1 * a2 * g1⁻¹) = g1 * (a0 * a2) * g1⁻¹ by group,
-      orderOf_conj_eq, o02]
+      ClassicalInvolution.Asc77.orderOf_conj_mul_inv_eq, o02]
   rcases hT with rfl | rfl
   · obtain ⟨x0, hx0, ρ0⟩ := R.refl_rep (h0.conj g1)
     obtain ⟨x2, hx2, ρ2⟩ := R.refl_rep (h2.conj g1)
@@ -96,7 +98,7 @@ private theorem a3_transport {a0 a1 a2 b0 b1 b2 : W} (g : W) (e0 : g * a0 * g⁻
   · intro t t' ht ht' hord
     have hord' : orderOf ((g * t * g⁻¹) * (g * t' * g⁻¹)) = 3 := by
       rw [show (g * t * g⁻¹) * (g * t' * g⁻¹) = g * (t * t') * g⁻¹ by group,
-        orderOf_conj_eq, hord]
+        ClassicalInvolution.Asc77.orderOf_conj_mul_inv_eq, hord]
     rcases hpair (g * t * g⁻¹) (g * t' * g⁻¹) (ht.conj g) (ht'.conj g) hord' with h | h
     · exact Or.inl fun j => ⟨mem_conjSub.2 (h j).1, mem_conjSub.2 (h j).2⟩
     · right

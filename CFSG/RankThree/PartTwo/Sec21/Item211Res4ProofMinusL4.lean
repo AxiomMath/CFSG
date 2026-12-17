@@ -6,6 +6,9 @@ import CFSG.RankThree.PartTwo.Sec21.Item211Lie3ProofSL2
 import CFSG.RankThree.GroupTheory.SteinbergBYRelativeCores
 import CFSG.Adapters.RankTwoModelTransports
 import CFSG.ClassicalInvolution.SL2Facts
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
 
 public section
 
@@ -139,7 +142,7 @@ theorem excMinus_L4_cube [Finite K] (hK : ∀ s : K, s * s + s + 1 ≠ 0) (h2 : 
   classical
   have hZ4 : ∀ s : Kˣ, GeneralLinearGroup.scalar (Fin 4) s ∈ SL₄ → s ^ 4 = 1 :=
     fun s hs => pow_four_eq_one_of_scalar_mem_ker hs
-  have hinj := Item211Lie2Proof.conj_injective' hZ
+  have hinj := conj_injective_of_center_bot hZ
   obtain ⟨hφ, hker, hdec⟩ := cube_data_L4 hK hD
   obtain ⟨-, hcomm, -⟩ := bridge _ hZ hZ4 hA3 (phiCube P) hφ hdec hDi hDe hfD
   have hTC : T ≤ (MulAut.conj : PSL₄ →* MulAut PSL₄).range ⊓
@@ -161,7 +164,7 @@ theorem excMinus_L4_cube [Finite K] (hK : ∀ s : K, s * s + s + 1 ≠ 0) (h2 : 
     rintro (rfl | rfl)
     · exact Subgroup.one_mem _
     · exact Subgroup.mem_center_iff.mpr fun g => Subtype.ext (by simp)
-  obtain ⟨t₂, ht₂T, ht₂1, ht₂u⟩ := exists_ne_one_ne hT4 u
+  obtain ⟨t₂, ht₂T, ht₂1, ht₂u⟩ := exists_mem_ne_ne hT4 u
   obtain ⟨U, hUu⟩ := hTr hu
   obtain ⟨V, hVt⟩ := hTr ht₂T
   have hTcomm : ∀ x ∈ T, ∀ y ∈ T, x * y = y * x := fun x hx y hy =>
@@ -289,7 +292,7 @@ theorem excMinus_L4_cube [Finite K] (hK : ∀ s : K, s * s + s + 1 ≠ 0) (h2 : 
   set Q := inSubgroup (CFSG.pCore 2) H with hQ
   have hQ2 : IsPGroup 2 Q := (CFSG.pCore_isPGroup).map H.subtype
   have hQN : H ≤ Subgroup.normalizer (Q : Set (MulAut PSL₄)) := fun b hb =>
-    CFSG.RankThree.GroupTheory.SteinbergBY.le_normalizer_inSubgroup_pCore 2 H hb
+    LocalAnalysis.GorensteinLyons.le_normalizer_inSubgroup_pCore 2 H hb
   have hΔInn : Δ ≤ (MulAut.conj : PSL₄ →* MulAut PSL₄).range :=
     (Subgroup.closure_le _).mpr fun x hx => (Subgroup.mem_inf.mp hx.1).1
   have hκu : ∀ B, κ B ∈ (MulAut.conj : PSL₄ →* MulAut PSL₄).range ⊓
@@ -384,7 +387,7 @@ theorem excMinusFor_L4 [Finite K] {p : ℕ} [Fact p.Prime] [CharP K p] (hp3 : 3 
   have hZ : Subgroup.center PSL₄ = ⊥ := center_projSL_four_eq_bot
   have hZ4 : ∀ s : Kˣ, GeneralLinearGroup.scalar (Fin 4) s ∈ SL₄ → s ^ 4 = 1 :=
     fun s hs => pow_four_eq_one_of_scalar_mem_ker hs
-  have hinj := Item211Lie2Proof.conj_injective' hZ
+  have hinj := conj_injective_of_center_bot hZ
   intro D T hDi hTi hDe _ hTe hT4 _ hTD u hu hu1 f hf
   obtain ⟨hfD, hfT⟩ := Subgroup.mem_inf.mp hf
   rw [Subgroup.mem_centralizer_iff]

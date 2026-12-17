@@ -26,22 +26,6 @@ open CFSG.Open CFSG.LieType.BorelTits CFSG.QuasithinUnique CFSG.Quasithin CFSG.Q
     ∃ s ∈ secCentr (pCoreOf 2 G₁) V ⊓ conjClosure V G₂, s ∉ V ∧
       ∀ a ∈ secCentr (pCoreOf 2 G₁) V ⊓ conjClosure V G₂, a ∈ V ∨ a * s⁻¹ ∈ V
 
-theorem a5CentralExists :
-    ∀ {G : Type} [Group G] [Finite G] {G₀ G₁ G₂ T V : Subgroup G} {z : G},
-      GeoCtx G₀ G₁ G₂ T V z → ∀ {U : Subgroup G}, G₁ ≤ Subgroup.normalizer (U : Set G) → V ≤ U →
-      pCoreOf 2 G₁ ≤ Subgroup.centralizer (U : Set G) → IsElemAbelian 2 U → ∀ {s₀ : G},
-      s₀ ∈ U → s₀ ∉ V → (∀ a ∈ U, a ∈ V ∨ a * s₀⁻¹ ∈ V) →
-      ∃ s ∈ U, s ∉ V ∧ ∀ x ∈ G₁, x * s = s * x := fun hC _ hUN hVU hQ hU2 _ hs₀ hs₀V hU =>
-  CFSG.Quasithin.Kleidman.VBEven.exists_central_of_index_two hC hUN hVU hQ hU2 hs₀ hs₀V hU
-
-theorem a5CaseAWitness :
-    ∀ {G : Type} [Group G] [Finite G] {G₀ G₁ G₂ T V : Subgroup G} {z : G},
-      GeoCtx G₀ G₁ G₂ T V z → A5Facts G₂ T V z → T ≤ pCoreOf 2 G₁ ⊔ pCoreOf 2 G₂ →
-      ¬ A5FixedW G₂ V z → ∀ {w : G}, w ∈ pCoreOf 2 G₁ → w * w = 1 → w ∉ pCoreOf 2 G₂ →
-      ∃ a ∈ conjClosure V G₂, a ∈ secCentr (pCoreOf 2 G₁) V ∧ w * a * w⁻¹ * a⁻¹ ≠ 1 :=
-  fun hC F hTQ hA _ hw hw2 hwQ =>
-  CFSG.Quasithin.Kleidman.VBEven.caseA_witness hC F hTQ hA hw hw2 hwQ
-
 variable {G : Type} [Group G] [Finite G] {G₀ G₁ G₂ T V : Subgroup G} {z : G}
 
 theorem a5_even_false_of_leaves (hL2c : A5CaseBModule)
@@ -70,9 +54,9 @@ theorem a5_even_false_of_leaves (hL2c : A5CaseBModule)
       rw [hUc _ _ adj_γ₀_γ₁ hβ₂]
       exact normalizer_Uc D ha hβ₂ hβ₂1
     exact false_of_caseB D hG₁ (hL2c hC F hTQ hB)
-      (fun {U} hUN hVU hQ hU2 {s₀} hs₀ hs₀V hU => a5CentralExists hC hUN hVU hQ hU2 hs₀ hs₀V hU)
+      (fun {U} hUN hVU hQ hU2 {s₀} hs₀ hs₀V hU => Kleidman.VBEven.exists_central_of_index_two hC hUN hVU hQ hU2 hs₀ hs₀V hU)
       (fun {s} hs hsV hs1 hq => hL2a hC F hs hsV hs1 hq)
-  · exact false_of_caseA D hUc (fun {w} hw hw2 hwQ => a5CaseAWitness hC F hTQ hB hw hw2 hwQ)
+  · exact false_of_caseA D hUc (fun {w} hw hw2 hwQ => Kleidman.VBEven.caseA_witness hC F hTQ hB hw hw2 hwQ)
 
 theorem vbEvenL24A5_of_leaves
     (hL2c : A5CaseBModule) (hL2a : ∀ {G : Type} [Group G] [Finite G] {G₀ G₁ G₂ T V : Subgroup G} {z

@@ -124,7 +124,7 @@ theorem Setting12Two.two_pow_le_card_quotient
     rw [← hkg]
     exact hQ k (hKM hk) w hw
   let σK : (K.map ρ) →* LGL 2 (SecMod P Q) := sectionRep (K.map ρ).subtype P Q hKP hKQ
-  obtain ⟨-, p, hpP, hpQ⟩ := IsConcreteLE.lt_iff_le_and_exists.mp hQP
+  obtain ⟨-, p, hpP, hpQ⟩ := lt_iff_le_and_exists_mem_notMem.mp hQP
   have hqne : (Submodule.Quotient.mk (⟨p, hpP⟩ : ↥P) : SecMod P Q) ≠ 0 := by
     intro h
     apply hpQ

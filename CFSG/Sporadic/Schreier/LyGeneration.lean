@@ -3,6 +3,7 @@ module
 public import CFSG.Sporadic.Schreier.LyLocalAutQ
 public import CFSG.Sporadic.SchreierLemmas.InvolutionCosetIndex
 public import CFSG.LocalAnalysis.LyonsUnitaryFour.Fusion
+import CFSG.Mathlib.Algebra.Group.Basic
 
 public noncomputable section
 
@@ -125,23 +126,17 @@ theorem fusion_parts :
   rw [localFacts.xf15] at h15
   exact ⟨h9.unique lySeed (repM_id lySeed), h15.unique lySeed (repM_id lySeed)⟩
 
-theorem lyz_sq : lyz lySeed * lyz lySeed = 1 := by
-  rw [← pow_two, ← orderOf_dvd_iff_pow_eq_one, lyz, orderOf_a]
-
 theorem lyx_sq : lyx * lyx = 1 := by
   rw [lyx]
   calc _ = evalWord (seedFam lySeed) fusionWord * (lyz lySeed * lyz lySeed) * (evalWord (seedFam lySeed) fusionWord)⁻¹ := by
         group
-    _ = 1 := by rw [lyz_sq, mul_one, mul_inv_cancel]
-
-theorem lyf_sq :
-    lyf lySeed * lyf lySeed = 1 := lyf_mul_self
+    _ = 1 := by rw [CFSG.Sporadic.LySchreier.lyz_mul_self, mul_one, mul_inv_cancel]
 
 theorem conj_z_f :
     ∃ g : J lySeed, g * lyz lySeed * g⁻¹ = lyf lySeed := by
   obtain ⟨h9, h15⟩ := fusion_parts
-  have e1 := conj_eq_of_odd_order (G := J lySeed) (by exact lyz_sq) (by exact lyx_sq) (by exact h9)
-  have e2 := conj_eq_of_odd_order (G := J lySeed) (by exact lyx_sq) (by exact lyf_sq) (by exact h15)
+  have e1 := dihedral_conj_pow (G := J lySeed) (by exact CFSG.Sporadic.LySchreier.lyz_mul_self) (by exact lyx_sq) (by exact h9)
+  have e2 := dihedral_conj_pow (G := J lySeed) (by exact lyx_sq) (by exact CFSG.Sporadic.LySchreier.lyf_mul_self) (by exact h15)
   refine ⟨(lyx * lyf lySeed) ^ 7 * (lyz lySeed * lyx) ^ 4, ?_⟩
   calc (lyx * lyf lySeed) ^ 7 * (lyz lySeed * lyx) ^ 4 * lyz lySeed * ((lyx * lyf lySeed) ^ 7 * (lyz lySeed * lyx) ^ 4)⁻¹ =
         (lyx * lyf lySeed) ^ 7 * ((lyz lySeed * lyx) ^ 4 * lyz lySeed * ((lyz lySeed * lyx) ^ 4)⁻¹) * ((lyx * lyf lySeed) ^ 7)⁻¹ := by

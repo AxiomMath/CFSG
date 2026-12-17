@@ -2,6 +2,8 @@ module
 
 public import CFSG.CharacterTheory.Wreathed.CentralSylowPowerQuotients
 public import CFSG.CharacterTheory.Wreathed.FourPointCompleteModelCharacters
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public noncomputable section
 
@@ -209,11 +211,6 @@ theorem eq_one_of_odd_of_dvd_two_pow {k d : ℕ} (hk : Odd k) (hdvd : k ∣ d) (
     (hd : d = 2 ^ j) : k = 1 :=
   Nat.Coprime.eq_one_of_dvd (Nat.Coprime.pow_right j (Nat.coprime_two_right.mpr hk)) (hd ▸ hdvd)
 
-theorem orderOf_eq_of_isConj {K : Type*} [Group K] {g h : K} (hgh : IsConj g h) :
-    orderOf g = orderOf h := by
-  obtain ⟨c, hc⟩ := hgh
-  exact SemiconjBy.orderOf_eq _ hc
-
 theorem fourPointModel_odd_classes :
     let U₀ := specialInclusion (ZMod 3) twoUnit 4 (by norm_num) (by decide)
       (CentralSL2.upperSL (ZMod 3) 1)
@@ -250,7 +247,7 @@ theorem fourPointModel_odd_classes :
       rw [← hU] at hconj
       have hcU : Commute α U₀ := hcomm α hα 1
       have hodd' : Odd (orderOf (α * U₀)) := by
-        rw [← orderOf_eq_of_isConj hconj]
+        rw [← EvenSporadicStandard.HNRecog.Section3.orderOf_eq_of_isConj_five hconj]
         exact hodd
       have hcube : (α * U₀) ^ 3 = α ^ 3 := by rw [hcU.mul_pow, hU3, mul_one]
       have hα3odd : Odd (orderOf (α ^ 3)) := by
@@ -270,7 +267,7 @@ theorem fourPointModel_odd_classes :
       exact hconj
     · exfalso
       have hodd' : Odd (orderOf t) := by
-        rw [← orderOf_eq_of_isConj hconj]
+        rw [← EvenSporadicStandard.HNRecog.Section3.orderOf_eq_of_isConj_five hconj]
         exact hodd
       have hdvd := Subgroup.orderOf_dvd_natCard _ ht
       rw [hTplus] at hdvd
@@ -278,7 +275,7 @@ theorem fourPointModel_odd_classes :
         (by norm_num))) ▸ Subgroup.one_mem _)
     · exfalso
       have hodd' : Odd (orderOf t) := by
-        rw [← orderOf_eq_of_isConj hconj]
+        rw [← EvenSporadicStandard.HNRecog.Section3.orderOf_eq_of_isConj_five hconj]
         exact hodd
       have hdvd := Subgroup.orderOf_dvd_natCard _ ht
       rw [hTminus] at hdvd
@@ -287,19 +284,6 @@ theorem fourPointModel_odd_classes :
   · have h := hcentU 1 (Subgroup.one_mem _)
     rw [one_mul] at h
     exact h
-
-theorem card_centralizer_map_equiv {K L : Type*} [Group K] [Group L] (Φ : K ≃* L) (w : K) :
-    Nat.card (Subgroup.centralizer {Φ w}) = Nat.card (Subgroup.centralizer {w}) := by
-  have h : Subgroup.centralizer {Φ w} = (Subgroup.centralizer {w}).map Φ.toMonoidHom := by
-    ext l
-    rw [Subgroup.mem_centralizer_singleton_iff, Subgroup.mem_map_equiv,
-      Subgroup.mem_centralizer_singleton_iff, commute_iff_eq, commute_iff_eq]
-    constructor
-    · intro hl
-      simpa using congrArg Φ.symm hl
-    · intro hl
-      simpa using congrArg Φ hl
-  rw [h, Subgroup.card_map_of_injective Φ.injective]
 
 theorem odd_classes_of_equiv {K : Type*} [Group K]
     (Φ : CentralExtension (ZMod 3) twoUnit 4 (by norm_num) (by decide) ≃* K) :
@@ -310,7 +294,7 @@ theorem odd_classes_of_equiv {K : Type*} [Group K]
   intro v
   obtain ⟨hord, hconj, hcent⟩ := fourPointModel_odd_classes
   refine ⟨(MulEquiv.orderOf_eq Φ _).trans hord, fun g hg hodd => ?_,
-    (card_centralizer_map_equiv Φ _).trans hcent⟩
+    (card_centralizer_equiv Φ _).trans hcent⟩
   have hg' : Φ.symm g ≠ 1 := by
     rwa [Ne, map_eq_one_iff _ Φ.symm.injective]
   have hodd' : Odd (orderOf (Φ.symm g)) := by

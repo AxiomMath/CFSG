@@ -1,6 +1,8 @@
 module
 
 public import CFSG.RankThree.PartOne.CTP.SeitzTransfer
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -37,15 +39,6 @@ theorem fixedSubgroup_subset_fixUnion {E : Subgroup (MulAut K)} {α : MulAut K} 
     rw [MulAction.mem_stabilizer_iff] at this
     exact this
 
-theorem apply_eq_of_commute_conj (hinj : Function.Injective (MulAut.conj : K →* MulAut K))
-    {σ : MulAut K} {k : K} (h : σ * MulAut.conj k = MulAut.conj k * σ) : σ k = k := by
-  have h1 : MulAut.conj (σ k) = MulAut.conj k := by
-    ext y
-    have := congrArg (fun φ : MulAut K => φ (σ.symm y)) h
-    simp only [MulAut.mul_apply, MulAut.conj_apply, map_mul, map_inv] at this ⊢
-    simpa using this
-  exact hinj h1
-
 theorem closure_fixUnion_eq_top_of_pair (hinj : Function.Injective (MulAut.conj : K →* MulAut K))
     {p : ℕ} (hp : p.Prime) (E : Subgroup (MulAut K)) {σ : MulAut K} (hσE : σ ∈ E)
     (hσinn : ∀ g : K, σ ≠ MulAut.conj g) {k : K} (hkE : MulAut.conj k ∈ E) (hk1 : k ≠ 1)
@@ -64,7 +57,7 @@ theorem closure_fixUnion_eq_top_of_pair (hinj : Function.Injective (MulAut.conj 
     apply hσinn k⁻¹
     rw [map_inv]
     exact eq_inv_of_mul_eq_one_left h
-  have hσk : σ k = k := apply_eq_of_commute_conj hinj hcomm
+  have hσk : σ k = k := apply_eq_of_commute hinj hcomm
   have hkP : k ∈ fixedSubgroup σ := hσk
   have hpdvd : p ∣ Nat.card (fixedSubgroup σ) := by
     have hord : orderOf k = p := (orderOf_eq_prime hkp hk1 : orderOf k = p)
@@ -118,7 +111,7 @@ theorem closure_fixUnion_eq_top_of_fieldAutData [IsSimpleGroup K]
     (hout : ¬ ∀ φ ∈ E, ∃ g : K, φ = MulAut.conj g) :
     Subgroup.closure (fixUnion E) = ⊤ := by
   have : Fact p.Prime := ⟨hp⟩
-  have hinj := conj_injective_of_simple hnab
+  have hinj := CFSG.conj_injective_of_simple hnab
   obtain ⟨k, hk1, hkE⟩ := hd.out_rank E hE hEc
   push Not at hout
   obtain ⟨σ, hσE, hσinn⟩ := hout
@@ -152,17 +145,6 @@ section Transport
 
 variable {K P : Type} [Group K] [Group P]
 
-theorem eq_conj_of_congr_eq_conj (e : K ≃* P) {σ : MulAut K} {g : P}
-    (h : MulAut.congr e σ = MulAut.conj g) : σ = MulAut.conj (e.symm g) := by
-  ext x
-  have h1 : e (σ x) = g * e x * g⁻¹ := by
-    have h2 := congrArg (fun φ : MulAut P => φ (e x)) h
-    simpa [MulAut.conj_apply] using h2
-  rw [MulAut.conj_apply]
-  apply e.injective
-  rw [h1]
-  simp
-
 theorem fixedSubgroup_congr (e : K ≃* P) (σ : MulAut K) :
     fixedSubgroup (MulAut.congr e σ) = (fixedSubgroup σ).map e.toMonoidHom := by
   ext y
@@ -194,7 +176,7 @@ theorem FieldAutData.of_mulEquiv (e : K ≃* P) {p : ℕ} (hp : p.Prime) (h : Fi
     obtain ⟨g, hg1, hgE⟩ := h.out_rank _ hE' hc'
     obtain ⟨φ, hφE, hφ⟩ := hgE
     refine ⟨e.symm g, fun h1 => hg1 (by simpa using congrArg e h1), ?_⟩
-    have := eq_conj_of_congr_eq_conj e (σ := φ) hφ
+    have := eq_conj_of_congr_eq_conj e (φ := φ) hφ
     rw [← this]
     exact hφE
   · intro σ hσ hdvd x hx hcomm
@@ -233,3 +215,67 @@ theorem FieldAutData.of_mulEquiv (e : K ≃* P) {p : ℕ} (hp : p.Prime) (h : Fi
 end Transport
 
 end CFSG.RankThree.PartOne.CTP
+
+end
+
+namespace CFSG.LieType.SeitzGeneration.ExcWideThree.Parrott.D4Graph
+open CFSG.RankThree.PartOne.CTP
+variable {G : Type*} [Group G]
+
+public theorem fixedSubgroup_inv (α : MulAut G) : fixedSubgroup α⁻¹ = fixedSubgroup α := by
+  ext g
+  rw [mem_fixedSubgroup, mem_fixedSubgroup]
+  constructor
+  · intro h
+    have e := congrArg α h
+    rw [MulAut.apply_inv_self G α g] at e
+    exact e.symm
+  · intro h
+    have e := congrArg (fun y => α⁻¹ y) h
+    simp only [MulAut.inv_apply_self G α g] at e
+    exact e.symm
+
+end CFSG.LieType.SeitzGeneration.ExcWideThree.Parrott.D4Graph
+
+namespace CFSG.HardMathSupport.Solomon.Coordinator.ChevQ.E68FieldFixAux
+open CFSG.RankThree.PartOne.CTP (fixedSubgroup mem_fixedSubgroup)
+
+public theorem fixed_map_conj {G : Type} [Group G] (ψ γ : MulAut G) :
+    (fixedSubgroup γ).map ψ.toMonoidHom = fixedSubgroup (ψ * γ * ψ⁻¹) := by
+  ext y
+  rw [Subgroup.mem_map]
+  constructor
+  · rintro ⟨x, hx, rfl⟩
+    rw [mem_fixedSubgroup] at hx
+    rw [mem_fixedSubgroup, MulAut.mul_apply, MulAut.mul_apply, MulEquiv.coe_toMonoidHom]
+    simp [hx]
+  · intro hy
+    rw [mem_fixedSubgroup, MulAut.mul_apply, MulAut.mul_apply] at hy
+    refine ⟨ψ⁻¹ y, ?_, by simp⟩
+    rw [mem_fixedSubgroup]
+    apply ψ.injective
+    rw [hy]
+    simp
+
+end CFSG.HardMathSupport.Solomon.Coordinator.ChevQ.E68FieldFixAux
+
+namespace CFSG.HardMathSupport.Solomon.Coordinator.ChevQ.E68FieldFixAux
+open CFSG.RankThree.PartOne.CTP (fixedSubgroup mem_fixedSubgroup)
+
+public theorem fixed_map_congr {G H : Type} [Group G] [Group H] (e : G ≃* H) (α : MulAut G) :
+    (fixedSubgroup α).map e.toMonoidHom = fixedSubgroup (MulAut.congr e α) := by
+  ext y
+  rw [Subgroup.mem_map]
+  constructor
+  · rintro ⟨x, hx, rfl⟩
+    rw [mem_fixedSubgroup] at hx ⊢
+    simp only [MulAut.congr_apply, MulEquiv.trans_apply, MulEquiv.symm_apply_apply,
+      MulEquiv.coe_toMonoidHom, hx]
+  · intro hy
+    rw [mem_fixedSubgroup] at hy
+    refine ⟨e.symm y, ?_, by simp⟩
+    rw [mem_fixedSubgroup]
+    apply e.injective
+    simpa [MulAut.congr_apply, MulEquiv.trans_apply] using hy
+
+end CFSG.HardMathSupport.Solomon.Coordinator.ChevQ.E68FieldFixAux

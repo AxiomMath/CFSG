@@ -10,6 +10,8 @@ public import CFSG.LocalAnalysis.SeitzReduction.LinearPilotFRNonalt
 public import CFSG.LocalAnalysis.SeitzReduction.LinearPilotTPGraphFieldStd
 public import CFSG.LocalAnalysis.SeitzReduction.LinearPilotGlobalNormalModel
 public import CFSG.LocalAnalysis.SeitzReduction.LinearPilotSwap
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
 
 public section
 

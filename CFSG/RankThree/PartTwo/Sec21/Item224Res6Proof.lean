@@ -9,6 +9,7 @@ import CFSG.LocalAnalysis.SignalizerFunctor.TwoStageSylowNormalizers
 public import CFSG.RankThree.PartTwo.Sec21.Item211ProofList
 public import CFSG.RankThree.PartTwo.Sec21.Item228ResProof224
 public import CFSG.RankThree.PartTwo.Sec21.Item22Tools
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
 
 public section
 
@@ -70,7 +71,7 @@ theorem item224Elliptic_of_torusElliptic (h222 : Item222) (h213 : Item213) (h45 
   set R := inSubgroup (CFSG.pCore 2) M with hR
   have hR2 : IsPGroup 2 R := CFSG.pCore_isPGroup.map _
   have hMR : M ≤ Subgroup.normalizer (R : Set G) := Subgroup.le_normalizer.trans
-    (CFSG.SignalizerFunctor.Helpers.normalizer_le_normalizer_characteristic M (CFSG.pCore 2 M))
+    (normalizer_le_normalizer_map_characteristic M (CFSG.pCore 2 M))
   have hRN : (oddFixed (lBar L) T).map MulAut.conj ≤
       Subgroup.normalizer (Sec4.autThetaQuot R L : Set (MulAut (lBar L))) := by
     rw [Subgroup.map_le_iff_le_comap, oddFixed, Subgroup.closure_le]
@@ -80,14 +81,14 @@ theorem item224Elliptic_of_torusElliptic (h222 : Item222) (h213 : Item213) (h45 
     rw [SetLike.mem_coe, Subgroup.mem_comap, ← thetaQuotMulAut_normalizerMonoidHom_of_mem l.2]
     exact mem_normalizer_autThetaQuot (L.le_normalizer l.2) (hMR hlM)
   obtain ⟨hRfix, -⟩ := hell (Sec4.autThetaQuot R L) (isPGroup_autThetaQuot L hR2) hRN
-  have hU2 : IsPGroup 2 U := Sec5.isPGroup_of_isElemAbelian hpair.mem_U.2.1
+  have hU2 : IsPGroup 2 U := LocalAnalysis.GLTheoremB.isPGroup_of_isElemAbelian' hpair.mem_U.2.1
   have hUfix : ∀ τ ∈ Sec4.autThetaQuot U L, ∀ x ∈ oddFixed (lBar L) T, τ x = x :=
     fun τ hτ x hx => hRfix τ (autThetaQuot_mono hUM hτ) x hx
   set P := inSubgroup (CFSG.pCore 2) (Subgroup.centralizer ((U : Set G) ∪ {c})) with hP
   have hP2 : IsPGroup 2 P := CFSG.pCore_isPGroup.map _
   have hCP : Subgroup.centralizer ((U : Set G) ∪ {c}) ≤ Subgroup.normalizer (P : Set G) :=
     Subgroup.le_normalizer.trans
-      (CFSG.SignalizerFunctor.Helpers.normalizer_le_normalizer_characteristic _ (CFSG.pCore 2 _))
+      (normalizer_le_normalizer_map_characteristic _ (CFSG.pCore 2 _))
   have hYN : (oddFixed (lBar L) T).map MulAut.conj ≤
       Subgroup.normalizer (Sec4.autThetaQuot P L : Set (MulAut (lBar L))) := by
     rw [Subgroup.map_le_iff_le_comap, oddFixed, Subgroup.closure_le]
@@ -117,7 +118,7 @@ theorem item224Elliptic_of_torusElliptic (h222 : Item222) (h213 : Item213) (h45 
       subst hx
       exact congrArg Subtype.val (hAe.1.is_comm.comm ⟨_, hcB.1⟩ ⟨b, hb.1⟩)
   have hBP : B ≤ Subgroup.normalizer (P : Set G) := hBC.trans hCP
-  have hB3 : IsPGroup 3 B := (Sec5.isPGroup_of_isElemAbelian hAe).to_le inf_le_left
+  have hB3 : IsPGroup 3 B := (LocalAnalysis.GLTheoremB.isPGroup_of_isElemAbelian' hAe).to_le inf_le_left
   have hcop : Nat.Coprime (Nat.card B) (Nat.card P) := by
     obtain ⟨i, hi⟩ := hB3.exists_card_eq
     obtain ⟨j, hj⟩ := hP2.exists_card_eq

@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.StandardType.GGStdSubIOneProperDefs
 public import CFSG.LocalAnalysis.StandardType.GGTableBOrthogonalEndNode
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Shared.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -50,7 +52,7 @@ theorem exists_twoSubgroup_lift {ψ : L' →* R} (hker : ψ.ker ≤ Subgroup.cen
     rwa [Sylow.coe_mapSurjective] at h
   have hmemP : ∀ h : H, ∀ k : ℕ, h ^ 2 ^ k = 1 → h ∈ (P : Subgroup H) := by
     intro h k hk
-    obtain ⟨Q, hQ⟩ := (isPGroup_two_zpowers hk).exists_le_sylow
+    obtain ⟨Q, hQ⟩ := (GH74.GLS.Stage1.Thm3.Sec6.G2Syl.IASL2.isPGroup_zpowers_two hk).exists_le_sylow
     have := Sylow.unique_of_normal P hPn
     have hQP : Q = P := Subsingleton.elim Q P
     rw [← hQP]
@@ -76,13 +78,6 @@ theorem exists_twoSubgroup_lift {ψ : L' →* R} (hker : ψ.ker ≤ Subgroup.cen
     rw [← map_pow, hqk, map_one]
 
 end Lift
-
-theorem pow_apply_comp_eq {L' R : Type} [Group L'] [Group R] {ψ : L' →* R} {φ : MulAut R}
-    {a : MulAut L'} (h : ∀ l, φ (ψ l) = ψ (a l)) (k : ℕ) (l : L') :
-    (φ ^ k) (ψ l) = ψ ((a ^ k) l) := by
-  induction k generalizing l with
-  | zero => rfl
-  | succ k ih => rw [pow_succ', pow_succ', MulAut.mul_apply, MulAut.mul_apply, ih, h]
 
 open TableBSymp in
 theorem ggEndNodeRoot_of_elt {p r : ℕ} {R : Type} [Group R] {I : Set (MulAut R)}
@@ -161,7 +156,7 @@ theorem ggEndNodeRoot_of_elt {p r : ℕ} {R : Type} [Group R] {I : Set (MulAut R
   rw [← ht'] at hcomp hcent hVK
   obtain ⟨hlayer, hcompL⟩ := layer_centralizer_lift hψ hker hcomp
   set Kb := LargeEvenLayer (Subgroup.centralizer ({ψ t'} : Set R)) with hKb
-  have hKbq : CFSG.IsQuasisimple Kb := (isQuasisimple_iff _).mp hcomp.2.2
+  have hKbq : CFSG.IsQuasisimple Kb := (ComponentClassification.AssemblyBPredicates.isQuasisimple_iff_native _).mp hcomp.2.2
   have hKbperf : ⁅Kb, Kb⁆ = Kb := Subgroup.isPerfect_iff.1 hKbq.1
   have hmapK : (⁅Kb.comap ψ, Kb.comap ψ⁆ : Subgroup L').map ψ = Kb := by
     rw [Subgroup.map_commutator, Subgroup.map_comap_eq_self_of_surjective hψ, hKbperf]

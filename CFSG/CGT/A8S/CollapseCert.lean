@@ -24,9 +24,6 @@ section Config
 
 variable {G : Type} [Group G] {T T₁ : Subgroup G}
 
-private theorem gens_five (c : T1ConfigA8 T T₁) : c.gens 5 = c.g := by
-  simp [T1ConfigA8.gens, genTupleA8]
-
 private theorem gens_castSucc (c : T1ConfigA8 T T₁) (i : Fin 5) :
     c.gens (Fin.castSucc i) = ((c.ψ (PresentedGroup.of i) :
       ↥(Subgroup.normalizer (T : Set G))) : G) := by
@@ -58,7 +55,7 @@ theorem T1ConfigA8.collapse_g_mem_normalizer
     (hw : c.g * c.gens 1 * c.g * (c.gens 1)⁻¹ * c.g = evalA8 c.gens (wrongWordA8 k)) :
     c.g ∈ Subgroup.normalizer (T : Set G) := by
   have hθ : ∀ r ∈ thetaRelsA8, evalA8 c.gens r = 1 := c.rel
-  rw [← gens_five c] at hw ⊢
+  rw [← R3.gens_five c] at hw ⊢
   exact closure_gens_le c (collapse_index_one k c.gens (fun _ hr => gens_relsN0A8 c hr) hθ hw)
 
 private theorem g_not_mem_normalizer (hyp : A8CtxHyp T T₁) (c : T1ConfigA8 T T₁) :

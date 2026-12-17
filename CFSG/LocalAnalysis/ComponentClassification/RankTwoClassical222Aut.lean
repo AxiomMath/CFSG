@@ -31,6 +31,8 @@ theorem even_commRank_sq (Q : QuadraticForm K (ι → K)) (hQ : Q.polarBilin.Non
   have h1 := natCast_finrank_commSpace_mul hQ hO hO
   rw [← map_mul, ← pow_two, CharTwo.add_self_eq_zero, hrange,
     ZMod.natCast_eq_zero_iff_even] at h1
+  unfold commRank
+  rw [← Matrix.finrank_range_mulVecLin]
   exact h1
 
 theorem sq_mem_statedOmega [Finite K] (Q : QuadraticForm K (ι → K))
@@ -70,7 +72,7 @@ theorem autAlpha_symplectic : AutAlpha .symplectic := by
   intro G _ _ A D hD _ hZ _ p hp
   cases D with
   | symplectic n m hn hm hnm K hK e =>
-    have := charP_two_of_card hK
+    have := HardMathSupport.Solomon.Coordinator.YS08.LieQ.charP_two_of_card_two_pow' hK
     have hp' : (∃ ℓ, HasSuzukiType e (fun (M : GL (Fin n ⊕ Fin n) K) v =>
         sympForm n K v ((M : Matrix (Fin n ⊕ Fin n) (Fin n ⊕ Fin n) K) *ᵥ v)) p .a ℓ) ∨
         HasSuzukiType e (fun (M : GL (Fin n ⊕ Fin n) K) v =>
@@ -155,7 +157,7 @@ theorem autAlpha_orthPlus : AutAlpha .orthPlus := by
   intro G _ _ A D hD _ hZ _ p hp
   cases D with
   | orthPlus n m hn hm K hK e =>
-    have := charP_two_of_card hK
+    have := HardMathSupport.Solomon.Coordinator.YS08.LieQ.charP_two_of_card_two_pow' hK
     obtain ⟨ℓ, hpℓ⟩ := hp
     have h := regularOn_autCyclic_of_typeA_orth (quadPlus n K) (StatedQuadPlus n K)
       (coe_quadPlus n K) (nondegenerate_polarBilin_quadPlus n K)
@@ -172,7 +174,7 @@ theorem autAlpha_orthMinus : AutAlpha .orthMinus := by
   intro G _ _ A D hD _ hZ _ p hp
   cases D with
   | orthMinus n m hn hm K hK b c hbc e =>
-    have := charP_two_of_card hK
+    have := HardMathSupport.Solomon.Coordinator.YS08.LieQ.charP_two_of_card_two_pow' hK
     obtain ⟨ℓ, hpℓ⟩ := hp
     have h := regularOn_autCyclic_of_typeA_orth (quadMinus n K b c) (StatedQuadMinus n K b c)
       (coe_quadMinus n K b c) (nondegenerate_polarBilin_quadMinus_of_finite n K hbc)

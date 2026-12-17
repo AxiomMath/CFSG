@@ -26,9 +26,6 @@ open CFSG.KC.LocalComp.ExcDeriv (fixCntK)
 
 theorem sz : szOK 182 8 = true := by quickRfl
 
-theorem permLT : allN 7 (fun j => permOK 182 8 (mask 8) (182 * 8) (LT.S j) (LT.SI j)) = true := by
-  quickRfl
-
 theorem gU : allN 6 (fun j => wordEqK 182 8 (mask 8) (pidn 182 8) LT.S LT.SI 7 (uWords.getD j [])
     (U.G j)) = true := by quickRfl
 

@@ -4,7 +4,6 @@ public import CFSG.Sporadic.Schreier.Co1SplitCheck
 public import CFSG.Sporadic.Schreier.Co1LocalExtData
 public import CFSG.Sporadic.Schreier.Co1RigidCert
 public meta import CFSG.Sporadic.Schreier.Co1SplitCheck
-public meta import CFSG.Sporadic.Schreier.Co1ElemThreeCheck
 public meta import CFSG.Sporadic.Schreier.Co1ElemData
 public meta import CFSG.Sporadic.Schreier.Co1ElemThreeData
 public meta import CFSG.Sporadic.Schreier.Co1ThreeLocal

@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.OddStandard.HigherRank.F3.Defs
 public import CFSG.LocalAnalysis.ComponentClassification.HarrisLit82T23Two
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -13,7 +14,7 @@ theorem ClassBShape.of_mulEquiv {A B : Type} [Group A] [Group B] (e : A ≃* B)
     (h : ClassBShape A) : ClassBShape B := by
   obtain ⟨eZ⟩ := ComponentClassification.FooteLit.nonempty_quotient_fusionZStar_equiv e
   obtain ⟨τ, n, hm, hs⟩ := h
-  exact ⟨τ, n, ComponentClassification.GSThmB.OddQuot.lieModel_of_equiv eZ hm, hs⟩
+  exact ⟨τ, n, Blueprint.LieModel.of_mulEquiv eZ hm, hs⟩
 
 theorem partialCentre_iff_of_mulEquiv {A B : Type} [Group A] [Group B] (e : A ≃* B) :
     PartialCentre A ↔ PartialCentre B := by
@@ -43,7 +44,7 @@ theorem IsClassBMember.map_mulEquiv {L L' : Type} [Group L] [Group L'] (e : L �
   · have := h.perfect
     exact Group.IsPerfect.ofSurjective (f := eJ.toMonoidHom) eJ.surjective
   · have := h.subnormal.map e.toMonoidHom
-    rwa [ComponentClassification.GSThmB.OddQuot.map_centralizer_singleton_equiv] at this
+    rwa [map_centralizer_singleton_eq] at this
   · exact T23.isMTypeSchur_of_mulEquiv eJ h.mtype
 
 @[expose] def HasCleanFullClassBMember (L : Type) [Group L] : Prop :=

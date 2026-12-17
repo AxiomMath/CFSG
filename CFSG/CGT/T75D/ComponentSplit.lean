@@ -2,6 +2,7 @@ module
 
 public import CFSG.Goldschmidt.Steps.Components
 public import CFSG.Goldschmidt.StrongClosure
+import CFSG.Shared.LocalAnalysis.ComponentClassification.LocalComponents
 
 public section
 
@@ -12,31 +13,11 @@ open scoped Pointwise
 
 section Types
 
-theorem goldschmidtSimpleType_of_mulEquiv {A B : Type} [Group A] [Group B] (e : A ≃* B)
-    (h : goldschmidtSimpleType A) : goldschmidtSimpleType B := by
-  rcases h with ⟨f, hf, ⟨e'⟩⟩ | ⟨n, hn, ⟨e'⟩⟩ | ⟨f, hf, ⟨e'⟩⟩ | ⟨p, f, hp, hpo, hf, h5, h8, ⟨e'⟩⟩ |
-    ⟨m, hm, hcard⟩ | hJ
-  · exact Or.inl ⟨f, hf, ⟨e.symm.trans e'⟩⟩
-  · exact Or.inr (Or.inl ⟨n, hn, ⟨e.symm.trans e'⟩⟩)
-  · exact Or.inr (Or.inr (Or.inl ⟨f, hf, ⟨e.symm.trans e'⟩⟩))
-  · exact Or.inr (Or.inr (Or.inr (Or.inl ⟨p, f, hp, hpo, hf, h5, h8, ⟨e.symm.trans e'⟩⟩)))
-  · exact Or.inr (Or.inr (Or.inr (Or.inr (Or.inl
-      ⟨m, hm, (Nat.card_congr e.symm.toEquiv).trans hcard⟩))))
-  · obtain ⟨e'⟩ := hJ
-    exact Or.inr (Or.inr (Or.inr (Or.inr (Or.inr ⟨e.symm.trans e'⟩))))
-
 end Types
 
 section Split
 
 variable {M : Type} [Group M] [Finite M]
-
-theorem comp_comm_of_ne {X Y : Subgroup M} (hX : IsComponentOf X ⊤) (hY : IsComponentOf Y ⊤)
-    (hne : X ≠ Y) : ∀ x ∈ X, ∀ y ∈ Y, x * y = y * x := by
-  have h := N8b M X Y hX hY hne
-  intro x hx y hy
-  have hle := (Subgroup.commutator_eq_bot_iff_le_centralizer).1 h
-  exact ((Subgroup.mem_centralizer_iff.1 (hle hx)) y hy).symm
 
 theorem pCore_comm_comp {X : Subgroup M} (hX : IsComponentOf X ⊤) :
     ∀ q ∈ CFSG.Open.pCore 2 M, ∀ x ∈ X, q * x = x * q := by
@@ -79,7 +60,7 @@ theorem exists_component_not_le (hO : goldschmidtOddCore M = ⊥)
       intro K₂ hK₂
       refine sSup_le fun K₁ hK₁ x hx => Subgroup.mem_centralizer_iff.2 fun y hy => ?_
       have hne : K₁ ≠ K₂ := fun h => hK₂.2 (h ▸ hK₁.2)
-      exact (comp_comm_of_ne hK₁.1 hK₂.1 hne x hx y hy).symm
+      exact (LocalAnalysis.RankThreeTheoremC.commute_of_isComponentOf_ne hK₁.1 hK₂.1 hne x hx y hy).symm
     intro x hx
     have h2 : E₂ ≤ Subgroup.centralizer ({x} : Set M) := by
       refine sSup_le fun K₂ hK₂ y hy => ?_
@@ -181,7 +162,7 @@ theorem pCore_le_centralizer (hX : IsComponentOf X ⊤) :
 
 theorem comp_le_centralizer_of_ne (hK : IsComponentOf K ⊤) (hX : IsComponentOf X ⊤)
     (hne : K ≠ X) : K ≤ Subgroup.centralizer (X : Set M) := fun k hk =>
-  Subgroup.mem_centralizer_iff.2 fun y hy => (comp_comm_of_ne hK hX hne k hk y hy).symm
+  Subgroup.mem_centralizer_iff.2 fun y hy => (LocalAnalysis.RankThreeTheoremC.commute_of_isComponentOf_ne hK hX hne k hk y hy).symm
 
 theorem comp_normal (hM : CFSG.Open.pCore 2 M ⊔ goldschmidtLayer M = ⊤)
     (hX : IsComponentOf X ⊤) : X.Normal := by

@@ -142,19 +142,6 @@ private theorem zsnb_map_le_of_movedSpace_le {W : Submodule (ZMod p) U}
   exact zsnb_apply_mem_of_movedSpace_le h hv
 
 omit [Module.Finite (ZMod p) U] in
-private theorem zsnb_movedSpace_conj (g x : U ≃ₗ[ZMod p] U) :
-    HardMathSupport.Kantor79.movedSpace (g * x * g⁻¹) =
-      (HardMathSupport.Kantor79.movedSpace x).map (g : U →ₗ[ZMod p] U) := by
-  ext y
-  constructor
-  · rintro ⟨v, rfl⟩
-    refine ⟨x (g⁻¹ v) - g⁻¹ v, ⟨g⁻¹ v, by simp⟩, ?_⟩
-    simp
-  · rintro ⟨u, ⟨v, rfl⟩, rfl⟩
-    refine ⟨g v, ?_⟩
-    simp
-
-omit [Module.Finite (ZMod p) U] in
 private theorem zsnb_exists_refl_not_map (S : ImpExtSetting G H d) :
     ∃ s ∈ G, IsRefl p s ∧
       ¬ (HardMathSupport.Kantor79.commutatorSpace H).map (s : U →ₗ[ZMod p] U) ≤
@@ -261,7 +248,7 @@ private theorem zsnb_conj_le {f : Module.Basis (Fin 4) (ZMod p) U}
       simpa [mul_assoc] using
         IsMonomialIn.mul hginvMono (IsMonomialIn.mul hmono hgMono))
   have hle := hA _ hconjG hconjRefl hconjNonMono
-  rw [zsnb_movedSpace_conj] at hle
+  rw [movedSpace_conj_eq] at hle
   rintro y ⟨w, ⟨u, hu, rfl⟩, rfl⟩
   exact hle ⟨u, hu, rfl⟩
 

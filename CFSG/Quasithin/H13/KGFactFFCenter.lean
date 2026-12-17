@@ -3,6 +3,7 @@ module
 public import CFSG.Quasithin.EmptyFaithfulMultiple.FFLinearGroup
 public import CFSG.Quasithin.EmptyFaithful.LRed5Quot
 public import CFSG.Quasithin.Background.InternalSecB56
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -75,7 +76,7 @@ theorem le_or_le_centralizer {Γ L H : Subgroup G} (hq : CFSG.IsQuasisimple ↥L
     rw [Subgroup.mem_subgroupOf] at hn ⊢
     simp only [Subgroup.coe_mul, Subgroup.coe_inv]
     exact (Subgroup.mem_normalizer_iff.mp (hLH l.2) n).mp hn
-  rcases CFSG.LieType.CurtisTits.le_center_or_eq_top_of_isQuasisimple hq (H.subgroupOf L) with
+  rcases HardMathSupport.Solomon.Coordinator.ChevQ.E6Three.shiftQs_normal_dichotomy hq (H.subgroupOf L) with
     h | h
   · right
     intro x hx
@@ -113,7 +114,7 @@ theorem centralizer_le_of_two_quotient [Finite G] {Γ L T₀ : Subgroup G} (hLΓ
   have hqs : Function.Surjective ((q.comp (T₀.subgroupOf Γ).subtype)) := by
     intro c
     obtain ⟨g, rfl⟩ := QuotientGroup.mk'_surjective L' c
-    obtain ⟨l, hl, t, ht, hlt⟩ := LRed5.exists_mul_of_mem_sup_of_le_normalizer hn hLΓ hT₀Γ
+    obtain ⟨l, hl, t, ht, hlt⟩ := s16t3_exists_mul_of_mem_sup hn hLΓ hT₀Γ
       (show (g : G) ∈ L ⊔ T₀ by rw [← hΓ]; exact g.2)
     refine ⟨⟨⟨t, hT₀Γ ht⟩, ht⟩, ?_⟩
     have hg : g = ⟨l, hLΓ hl⟩ * ⟨t, hT₀Γ ht⟩ := Subtype.ext hlt.symm
@@ -231,25 +232,6 @@ theorem centralizer_le_of_two_quotient [Finite G] {Γ L T₀ : Subgroup G} (hLΓ
 
 end Dichotomy
 
-theorem not_isSolvable_of_isQuasisimple' {Q : Type*} [Group Q] (hQ : CFSG.IsQuasisimple Q) :
-    ¬ Group.IsSolvable Q := by
-  intro hsol
-  obtain ⟨hperf, -, a, b, hab⟩ := hQ
-  obtain ⟨n, hn⟩ := hsol.solvable
-  have htop : ∀ m, Subgroup.derivedSeries Q m = ⊤ := by
-    intro m
-    induction m with
-    | zero => rfl
-    | succ m ih =>
-      rw [Subgroup.derivedSeries_succ, ih]
-      exact hperf.commutator_eq_top
-  rw [htop] at hn
-  have hall : ∀ x : Q, x = 1 := fun x => Subgroup.mem_bot.1 (hn ▸ Subgroup.mem_top x)
-  apply hab
-  induction a using QuotientGroup.induction_on with | H a => ?_
-  induction b using QuotientGroup.induction_on with | H b => ?_
-  rw [hall a, hall b]
-
 section B56
 
 variable {V : Type} [CommGroup V]
@@ -274,7 +256,7 @@ theorem b53Hyp_ffJ' [Finite V] {Γ L : Subgroup (MulAut V)} (hQ : G64.IsQuotient
     L ≤ ffJ Γ ∧ B53Hyp (ffJ Γ) := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   have hΓL := FFL.le_normalizer_of_normal hLΓ hn
-  have hJΓ := FFL.ffJ_le Γ
+  have hJΓ := QuasithinUnique.Bridge.TypeList.ffJ_le_self Γ
   have hLJ : L ≤ ffJ Γ := by
     rcases le_or_le_centralizer hq hJΓ (hLΓ.trans (FFL.le_normalizer_ffJ Γ)) (hJΓ.trans hΓL) with
       h | h
@@ -290,7 +272,7 @@ theorem b53Hyp_ffJ' [Finite V] {Γ L : Subgroup (MulAut V)} (hQ : G64.IsQuotient
     · exfalso
       have hL2 : IsPGroup 2 ↥L := (pCoreOf_isPGroup 2 (ffJ Γ)).to_le h
       have : Group.IsNilpotent ↥L := hL2.isNilpotent
-      exact not_isSolvable_of_isQuasisimple' hq inferInstance
+      exact RankThree.PartTwo.Sec11.fieldCent_not_isSolvable hq inferInstance
     · exact eq_bot_of_isPGroup_of_le_odd (pCoreOf_isPGroup 2 _) h hC
   · obtain ⟨Y, _, _, N, _, hY, ⟨e⟩⟩ := G64.isQuotientOfSQTKCat_of_le hJΓ hQ
     exact ⟨Y, inferInstance, inferInstance, N, inferInstance, G64.sqtkGroup_of_isSQTKCat hY, ⟨e⟩⟩
@@ -305,7 +287,7 @@ theorem even_card_statedSL_two {K : Type} [Field K] [Finite K] {n : ℕ} (hn : 1
 theorem even_card_statedSL_three {K : Type} [Field K] [Finite K] {m : ℕ} (hm : 1 ≤ m)
     (hK : Nat.card K = 2 ^ m) : Even (Nat.card ↥(StatedSL 3 K)) := by
   have := Fintype.ofFinite K
-  rw [FFL.card_statedSL_three, ← Nat.card_eq_fintype_card, hK, mul_assoc]
+  rw [B5.card_statedSL_three_eq, ← Nat.card_eq_fintype_card, hK, mul_assoc]
   refine Even.mul_right ?_ _
   rw [← pow_mul]
   exact Nat.even_pow.mpr ⟨even_two, by omega⟩
@@ -329,9 +311,9 @@ theorem false_of_case3' [Finite V] {G L : Subgroup (MulAut V)} (hL : L ≠ ⊥)
   obtain ⟨G₁, G₂, hsup, hinf, hcomm, h₁, h₂, -⟩ := h
   have hcomm' : ∀ a ∈ G₂, ∀ b ∈ G₁, a * b = b * a := fun a ha b hb => (hcomm b hb a ha).symm
   have hn₁ : G ≤ Subgroup.normalizer (G₁ : Set (MulAut V)) :=
-    hsup.symm.le.trans (FFL.sup_le_normalizer hcomm)
+    hsup.symm.le.trans (sup_le_normalizer_GA1 hcomm)
   have hn₂ : G ≤ Subgroup.normalizer (G₂ : Set (MulAut V)) :=
-    hsup.symm.le.trans ((sup_comm G₁ G₂).le.trans (FFL.sup_le_normalizer hcomm'))
+    hsup.symm.le.trans ((sup_comm G₁ G₂).le.trans (sup_le_normalizer_GA1 hcomm'))
   have he₁ := even_card_of_factorList h₁
   have he₂ := even_card_of_factorList h₂
   rcases hdich G₁ (le_sup_left.trans hsup.le) hn₁ with hL₁ | hc₁
@@ -348,7 +330,7 @@ theorem false_of_case4' [Finite V] {G L : Subgroup (MulAut V)} (hL : 360 < Nat.c
   have hn : G ≤ Subgroup.normalizer (G₁ : Set (MulAut V)) := by
     rw [hG]
     refine sup_le (sup_le Subgroup.le_normalizer (le_sup_right.trans
-      (FFL.sup_le_normalizer hcomm))) ?_
+      (sup_le_normalizer_GA1 hcomm))) ?_
     rw [Subgroup.zpowers_le]
     exact ht₁
   have h360 : Nat.card ↥G₁ = 360 := by
@@ -365,9 +347,9 @@ theorem false_of_case5' [Finite V] {G L : Subgroup (MulAut V)} (hL : 360 < Nat.c
     (h : B56Case5 G) : False := by
   obtain ⟨G₁, G₂, hsup, -, hcomm, -, ⟨e₁⟩, -, -, -⟩ := h
   have hn₁ : G ≤ Subgroup.normalizer (G₁ : Set (MulAut V)) :=
-    hsup.symm.le.trans (FFL.sup_le_normalizer hcomm)
+    hsup.symm.le.trans (sup_le_normalizer_GA1 hcomm)
   have h168 : Nat.card ↥G₁ = 168 := by
-    rw [Nat.card_congr e₁.toEquiv, FFL.card_statedSL_three, ← Nat.card_eq_fintype_card,
+    rw [Nat.card_congr e₁.toEquiv, B5.card_statedSL_three_eq, ← Nat.card_eq_fintype_card,
       Nat.card_zmod]
     norm_num
   rcases hdich G₁ (le_sup_left.trans hsup.le) hn₁ with hL₁ | hc
@@ -385,7 +367,7 @@ theorem false_of_ff_center (h56 : AsB56) [Finite V] (hV : ∀ v : V, v ^ 2 = 1)
   obtain ⟨hLJ, hB53⟩ := b53Hyp_ffJ' hQ hq hC hLΓ hn hoff
   have hL1 : L ≠ ⊥ := by
     intro h
-    have : Nontrivial ↥L := FFL.nontrivial_of_isQuasisimple hq
+    have : Nontrivial ↥L := LocalCores.isQuasisimple_nontrivial hq
     rw [h] at this
     exact (Subgroup.nontrivial_iff_ne_bot _).mp this rfl
   have hG1 : ffJ Γ ≠ ⊥ := fun h => hL1 (le_bot_iff.mp (h ▸ hLJ))
@@ -393,15 +375,15 @@ theorem false_of_ff_center (h56 : AsB56) [Finite V] (hV : ∀ v : V, v ^ 2 = 1)
   have hdich : ∀ H ≤ ffJ Γ, ffJ Γ ≤ Subgroup.normalizer (H : Set (MulAut V)) →
       L ≤ H ∨ Odd (Nat.card ↥H) := by
     intro H hH hGH
-    rcases le_or_le_centralizer hq (hH.trans (FFL.ffJ_le Γ)) (hLJ.trans hGH)
-      ((hH.trans (FFL.ffJ_le Γ)).trans hΓL) with h | h
+    rcases le_or_le_centralizer hq (hH.trans (QuasithinUnique.Bridge.TypeList.ffJ_le_self Γ)) (hLJ.trans hGH)
+      ((hH.trans (QuasithinUnique.Bridge.TypeList.ffJ_le_self Γ)).trans hΓL) with h | h
     · exact Or.inl h
     · exact Or.inr (Odd.of_dvd_nat hC (Subgroup.card_dvd_of_le h))
   have hcard6 : 6 < Nat.card ↥L := by omega
   rcases h56 V hV (ffJ Γ) hG1 hB53 with ⟨hqF, -, hlF⟩ | h2 | h3 | h4 | h5
   ·
     have hLn : ∀ x ∈ ffJ Γ, ∀ k ∈ L, x * k * x⁻¹ ∈ L := fun x hx k hk =>
-      (Subgroup.mem_normalizer_iff.mp (hΓL (FFL.ffJ_le Γ hx)) k).mp hk
+      (Subgroup.mem_normalizer_iff.mp (hΓL (QuasithinUnique.Bridge.TypeList.ffJ_le_self Γ hx)) k).mp hk
     have hFL : quasithinGenFitting (ffJ Γ) = L :=
       InternalSec.eq_of_le_quasisimple hLJ hLn hq hqF
     rw [hFL] at hlF

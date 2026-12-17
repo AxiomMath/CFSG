@@ -9,6 +9,7 @@ import CFSG.LocalAnalysis.UniquenessCase.PartOne.Theorem82.K5SmallONan
 import CFSG.LocalAnalysis.StronglyEmbedded.OfCentralizers
 import CFSG.GroupTheory.CharacteristicNormalizer
 import CFSG.LocalAnalysis.GLTheoremA.S9.Lemma96C
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -128,7 +129,7 @@ theorem Ctx82E3.false_of_onan
       Subgroup.normalizer (((P ⊓ c.L) ⊓
         Subgroup.centralizer ((P ⊓ c.L : Subgroup G) : Set G) : Subgroup G) : Set G) :=
     (CFSG.GroupTheory.normalizer_le_normalizer_of_characteristic inf_le_left hQchar).trans
-      (CFSG.LocalAnalysis.GLTheoremA.S9.L96.normalizer_le_normalizer_center (P ⊓ c.L))
+      (normalizer_le_normalizer_inf_centralizer (P ⊓ c.L))
   have hNZM : Subgroup.normalizer (((P ⊓ c.L) ⊓
       Subgroup.centralizer ((P ⊓ c.L : Subgroup G) : Set G) : Subgroup G) : Set G) ≤ D.M :=
     c.normalizer_inf_centralizer_le_of_onan hKF7 hON h7 hP

@@ -60,9 +60,9 @@ theorem toralAt_of_inner {G : Type} [Group G] [Finite G] {B Bs : Subgroup G} {x 
     (h3 : ¬ 3 ∣ Nat.card (Subgroup.center L)) (hC : GGTorusCentSC 3 R) :
     toralAt 3 B Bs x L D J hS R θ hN := by
   have hLperf : commutator L = ⊤ := (isQuasisimple_of_largeEvenMarking (K := L) hS.2.1).1
-  have hCR : Subgroup.center R = ⊥ := ggQ2Cent_center_eq_bot hLperf θ
+  have hCR : Subgroup.center R = ⊥ := center_eq_bot_of_marking hLperf θ
   have hinj : Function.Injective (MulAut.conj : R →* MulAut R) :=
-    fun a b h => ggQ2Cent_eq_of_conj_eq hCR h
+    fun a b h => eq_of_conj_eq_conj hCR h
   have hBsE : IsElemAbelian 3 Bs := hS.1.1.2.1.2.1
   have hBsSC : ∀ g ∈ Subgroup.centralizer (Bs : Set G), g ^ 3 = 1 → g ∈ Bs :=
     hS.1.1.2.1.2.2.2
@@ -125,7 +125,7 @@ theorem toralAt_of_inner {G : Type} [Group G] [Finite G] {B Bs : Subgroup G} {x 
       have heq : l' = l := eq_of_mk_eq_of_pow_three h3 hl'3 hl3 himg
       have hbl : b * (l : G) * b⁻¹ = l := by
         have h := congrArg Subtype.val heq
-        rwa [hl', normalizerMonoidHom_coe] at h
+        rwa [hl', nmh_coe] at h
       calc b * (l : G) = b * (l : G) * b⁻¹ * b := by group
         _ = l * b := by rw [hbl]
     have hlBs : (l : G) ∈ Bs := hBsSC _ hlC (by simpa using congrArg Subtype.val hl3)

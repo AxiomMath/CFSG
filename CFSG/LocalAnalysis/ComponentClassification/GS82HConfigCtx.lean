@@ -11,26 +11,6 @@ namespace CFSG.ComponentClassification.GSThmB
 open CFSG Subgroup
 open scoped commutatorElement MatrixGroups
 
-theorem apply_mem_fusionZStar_of_mulEquiv {A B : Type*} [Group A] [Group B] (e : A ≃* B) {a : A}
-    (ha : a ∈ Open.fusionZStar A) : e a ∈ Open.fusionZStar B := by
-  rw [OddQuot.mem_fusionZStar_iff] at ha ⊢
-  intro m
-  have h1 := Subgroup.mem_map_of_mem e.toMonoidHom (ha (e.symm m))
-  rw [pPrimeCore_map_iso 2 e] at h1
-  have h2 : e.toMonoidHom ⁅a, e.symm m⁆ = ⁅e a, m⁆ := by
-    rw [MulEquiv.coe_toMonoidHom, map_commutatorElement, MulEquiv.apply_symm_apply]
-  rwa [h2] at h1
-
-theorem map_fusionZStar_of_mulEquiv {A B : Type*} [Group A] [Group B] (e : A ≃* B) :
-    (Open.fusionZStar A).map e.toMonoidHom = Open.fusionZStar B := by
-  ext b
-  constructor
-  · rintro ⟨a, ha, rfl⟩
-    exact apply_mem_fusionZStar_of_mulEquiv e ha
-  · intro hb
-    refine ⟨e.symm b, apply_mem_fusionZStar_of_mulEquiv e.symm hb, ?_⟩
-    simp
-
 theorem gs82HConfig_of_centralizer {X : Type} [Group X] [Finite X] {t : X} (ht : orderOf t = 2)
     {q : ℕ} {K R T : Subgroup ↥(centralizer ({t} : Set X))} {w : ↥(centralizer ({t} : Set X))}
     (hK : IsPComponent 2 K) (hR : IsPGroup 2 R) (hRK : R ≤ normalizer (K : Set _))
@@ -91,21 +71,8 @@ theorem gs82HConfig_of_centralizer {X : Type} [Group X] [Finite X] {t : X} (ht :
   · obtain ⟨k, hk, rfl⟩ := hwK
     let eK := K.equivMapOfInjective (centralizer ({t} : Set X)).subtype hinj
     refine ⟨eK k, ?_, rfl⟩
-    rw [← map_fusionZStar_of_mulEquiv eK]
+    rw [← FooteLit.fusionZStar_map_mulEquiv eK]
     exact ⟨k, hk, rfl⟩
-
-theorem not_isSolvable_of_isQuasisimple {Q : Type*} [Group Q] (hQ : IsQuasisimple Q) :
-    ¬ Group.IsSolvable Q := by
-  obtain ⟨hperf, -, a, b, hab⟩ := hQ
-  have := hperf
-  have : Nontrivial Q := by
-    by_contra h
-    rw [not_nontrivial_iff_subsingleton] at h
-    apply hab
-    obtain ⟨a', rfl⟩ := QuotientGroup.mk_surjective a
-    obtain ⟨b', rfl⟩ := QuotientGroup.mk_surjective b
-    rw [Subsingleton.elim a' b']
-  exact Group.IsPerfect.not_isSolvable Q
 
 namespace Eight2
 

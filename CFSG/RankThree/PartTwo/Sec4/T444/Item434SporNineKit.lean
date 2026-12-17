@@ -2,6 +2,7 @@ module
 
 public import CFSG.RankThree.PartTwo.Sec4.T444.Item434Kit
 import CFSG.RankThree.PartTwo.Sec5.Tools
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 
@@ -17,7 +18,7 @@ variable {G : Type} [Group G] [Finite G] {A M Q : Subgroup G} {X : Type*} [Group
 theorem false_of_le_M (h : Ctx434Core G A M Q) {D : Subgroup G}
     (hD : CFSG.Assembly.IsElemAbelian 3 D) (hD81 : 81 ≤ Nat.card D) (hDM : D ≤ M) : False := by
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
-  obtain ⟨k, hk⟩ := (Sec5.isPGroup_of_isElemAbelian hD).exists_card_eq
+  obtain ⟨k, hk⟩ := (LocalAnalysis.GLTheoremB.isPGroup_of_isElemAbelian' hD).exists_card_eq
   have hk4 : 4 ≤ k := by
     by_contra hlt
     have : 3 ^ k ≤ 3 ^ 3 := Nat.pow_le_pow_right (by norm_num) (by omega)
@@ -27,7 +28,7 @@ theorem false_of_le_M (h : Ctx434Core G A M Q) {D : Subgroup G}
   have hKe : CFSG.Assembly.IsElemAbelian 3 (K.map D.subtype) :=
     Sec5.isElemAbelian_of_le hD (Subgroup.map_subtype_le K)
   have h4 : 4 ≤ CFSG.Open.pRank 3 M :=
-    le_csSup (CFSG.RankThreeEvenClassification.Helpers.pRank_bddAbove 3 Nat.prime_three M)
+    le_csSup (PreuniquenessRankFour.Helpers.pRank_bddAbove 3 Nat.prime_three M)
       ⟨_, (Subgroup.map_subtype_le K).trans hDM, hKe,
         by rw [Subgroup.card_map_of_injective D.subtype_injective, hK]⟩
   rw [h.pRank_eq] at h4
@@ -42,7 +43,7 @@ theorem coe_mem_M_of_centralizer (h : Ctx434Core G A M Q)
     (hu1 : u ≠ 1) {x : layer G} (hx : layerQuot e x ∈ Subgroup.centralizer ({u} : Set X)) :
     (x : G) ∈ M := by
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
-  have hinj := Item434Kit.conj_injective_of_center_eq_bot hcen
+  have hinj := conj_injective_of_center_bot hcen
   set Z' : Subgroup G := A ⊓ Subgroup.centralizer (layer G : Set G) with hZ'
   have hZ'e : CFSG.Assembly.IsElemAbelian 3 Z' := Sec5.isElemAbelian_of_le h.isE27.1 inf_le_left
   have hcommA : ∀ b ∈ A, ∀ c ∈ A, b * c = c * b := fun b hb c hc =>

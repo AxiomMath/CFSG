@@ -3,6 +3,7 @@ module
 public import Certificates.Data.Kernel.GMS78RuP117
 public import CFSG.Certificates.Kernel.GMS78RuGenS
 import CFSG.Certificates.Kernel.GMS78RuP.Checks
+import CFSG.Init.Data.Fin.Basic
 
 public section
 
@@ -69,7 +70,7 @@ private theorem mul_code {gA : Array (Fin 8)} {dA : Array (Nat × Fin 8)} {dct :
             (gA.getD (256 * pc + dp.1) 0).val ^^^
             (if (true && dOvf pd qd) = true then (1 : Fin 8) else 0).val) <<< 8) |||
           ((dMul pd qd).val <<< 11) := by
-      simp only [P117.pCode, Gen.pMulG, Gen.sMulFG, P117.fin8_xor_val]
+      simp only [P117.pCode, Gen.pMulG, Gen.sMulFG, fin8_xor_val]
       rfl
     refine ⟨?_, ?_⟩
     · unfold sMulK

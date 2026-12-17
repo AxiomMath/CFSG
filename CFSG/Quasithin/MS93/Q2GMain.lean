@@ -34,7 +34,7 @@ theorem evenData_of (h54 : S54) (h : PUHyp M T L) (hmin : PUMin M T L)
   simp only [pow_one] at h54'
   have hJ4 : 4 ≤ Nat.card (S5.imSp a (S5.jOffM M T L 2)) := by
     rcases h54' with ⟨-, -, h4⟩ | ⟨-, hJQ, p, hp, hTp⟩
-    · rw [hJ, S5.qv_baseA_eq h, S5.relIndex_imM h.le hJM, ← hd.card_imSp h hJT] at h4
+    · rw [hJ, S5.qv_baseA_eq h, S33.relIndex_imM h.le hJM, ← hd.card_imSp h hJT] at h4
       norm_num at h4
       exact h4
     · exfalso

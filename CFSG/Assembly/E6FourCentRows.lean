@@ -77,21 +77,10 @@ private theorem testBit_rootIdx {L : Type} [Field L] (ζ : Lˣ)
   rw [testBit_e6SolMask v (rootIdx_lt (e6Chi ζ v) x), e6RootVec_rootIdx]
   exact (e6Four_rootChar_eq_one_iff ζ hζ v x.1).1 x.2.2
 
-private theorem e6Symm (i j : Fin Tag.E6.rank) :
-    Tag.E6.symmetrizedCartan i j = Tag.E6.symmetrizedCartan j i := by
-  fin_cases i <;> fin_cases j <;> decide
-
-private theorem e6_iform_comm (u v : Fin Tag.E6.rank → ℤ) : iform u v = iform v u := by
-  simp only [iform]
-  conv_lhs => rw [Finset.sum_comm]
-  refine Finset.sum_congr rfl fun i _ => Finset.sum_congr rfl fun j _ => ?_
-  rw [e6Symm j i]
-  ring
-
 private theorem adjLit_testBit_comm {a b : ℕ} (ha : a < 72) (hb : b < 72) :
     adjLit.testBit (72 * a + b) = true ↔ adjLit.testBit (72 * b + a) = true := by
   rw [adjLit_iff ha hb, adjLit_iff hb ha, dotProduct_mulVec_eq_iform, dotProduct_mulVec_eq_iform,
-    e6_iform_comm]
+    StandardType.TablePThreeKG.lib_iform_comm]
 
 private theorem reach_end_mem {A S : ℕ} {a b : ℕ} (ha : a < 72) (haS : S.testBit a = true)
     (h : Reach A S a b) : b < 72 ∧ S.testBit b = true := by

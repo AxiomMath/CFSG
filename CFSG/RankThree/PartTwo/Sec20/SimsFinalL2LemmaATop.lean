@@ -3,6 +3,7 @@ module
 public import CFSG.RankThree.PartTwo.Sec20.SimsFinalL2Statements
 import CFSG.RankThree.PartTwo.KFacts.L34Sections
 import CFSG.RankThree.PartTwo.Sec4.T444.L34Shape
+import CFSG.Mathlib.FieldTheory.Finite.GaloisField
 
 public section
 
@@ -26,7 +27,7 @@ private theorem card_mulAut_of_mulEquiv (e : X ≃* projSL 3 (GaloisField 2 2)) 
     Nat.card (MulAut X) = 241920 := by
   rw [Nat.card_congr (MulAut.congr (e.trans
     (KFacts.L34.projSLEquivProjectiveSL 3 (GaloisField 2 2)))).toEquiv]
-  exact KFacts.L34.card_mulAut KFacts.L34.card_galoisField_two_two
+  exact KFacts.L34.card_mulAut card_galoisField_two_two
 
 private theorem injective_conj_of_mulEquiv (e : X ≃* projSL 3 (GaloisField 2 2)) :
     Function.Injective (MulAut.conj : X →* MulAut X) := by

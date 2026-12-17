@@ -49,7 +49,7 @@ theorem u3LS_pCore_subgroupOf {L1 L2 S : Subgroup G}
     CFSG.Open.pCore 2 ↥(u3LS L1 L2 S) = (Q1 L1 L2 S).subgroupOf (u3LS L1 L2 S) := by
   ext x : 1
   rw [Subgroup.mem_subgroupOf (H := Q1 L1 L2 S) (K := u3LS L1 L2 S),
-    CFSG.Quasithin.F1.mem_pCore_iff_coe (H := u3LS L1 L2 S) x,
+    A38c8.mem_pCore_iff_coe' (N := u3LS L1 L2 S) x,
     u3LS_pCoreOf (_k := k) (F := F) hF hSB hU3]
 
 theorem u3M_pCore_le_ker {L1 L2 S : Subgroup G}
@@ -136,11 +136,11 @@ theorem u3A0_eq_omegaOne {L1 L2 S : Subgroup G} {k : ℕ}
   have hQ1core : CFSG.Open.pCore 2 ↥H = (Q1 L1 L2 S).subgroupOf H := by
     ext x : 1
     rw [Subgroup.mem_subgroupOf (H := Q1 L1 L2 S) (K := H),
-      CFSG.Quasithin.F1.mem_pCore_iff_coe (H := H) x, hcoreOf]
+      A38c8.mem_pCore_iff_coe' (N := H) x, hcoreOf]
   have hQ1img : imageOTwoQuot H (Q1 L1 L2 S) = ⊥ := by
     rw [imageOTwoQuot, ← hQ1core, QuotientGroup.map_mk'_self]
   have hZ2H : Z2 L1 L2 S ≤ H :=
-    ((omegaOneCenterOf_le (Q2 L1 L2 S)).trans
+    ((RankThree.PartTwo.Sec15.SimsBaumann.sbl2triv_omega_le (Q2 L1 L2 S)).trans
       (CFSG.Quasithin.F7.isSylowTwoOf_pCoreOf_le (f112_isSylowTwoOf_P2 hF.toW))).trans
       (le_sup_right : S ≤ H)
   have hQ1H : Q1 L1 L2 S ≤ H :=

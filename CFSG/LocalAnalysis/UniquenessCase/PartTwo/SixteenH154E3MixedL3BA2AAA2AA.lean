@@ -31,7 +31,7 @@ theorem s16h_e3_l3_central_conj_comm_rank
     have hLmap : L.map (MulAut.conj g).toMonoidHom = L :=
       Subgroup.mem_normalizer_iff_map_conj_eq.mp hgN
     have hWg : (commSub ⊤ L).map g.toMonoidHom = commSub ⊤ L := by
-      rw [← Asc81c.commSub_map_conj L g, hLmap]
+      rw [← s15_Infra_commSub_top_map_conj L g, hLmap]
     rw [hWg] at hne
     exact hne (by
       rw [commSub_eq_bot_iff]

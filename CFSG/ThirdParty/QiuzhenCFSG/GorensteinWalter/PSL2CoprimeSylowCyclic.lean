@@ -4,6 +4,9 @@ public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.SE.Section11Lemma114Model
 import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.External.Huppert.II.theorem_8_27
 import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.External.Huppert.II.theorem_8_3_split
 import Mathlib.Tactic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.Data.Nat.Init
 
 namespace CFSG
 end CFSG
@@ -245,7 +248,7 @@ public theorem psl2_sylow_isCyclic_of_coprime_field_card
         exact hu
       obtain ⟨T0, huT0, hT0uniq⟩ := hpart (u : PSL2MatrixGroup K) huG
       have hU0leT0 : U0 ≤ T0 :=
-          BenderSuzuki.lemma114_cyclic_le_unique_partition_family Family
+          cyclic_le_unique_partition_family Family
           hpartitionFamily huG huT0.1 (by simpa [Family] using huT0.2)
           u.property hU0cyclic
       rcases huT0.2 with hT0P | hT0U | hT0S
@@ -255,9 +258,9 @@ public theorem psl2_sylow_isCyclic_of_coprime_field_card
           rw [hg, Subgroup.card_map_of_injective
             (MulAut.conj g).injective]
           rw [hU0card, hP0card]
-          exact (BenderSuzuki.lemma114_q_coprime_split_order
+          exact (hq_coprime_split_order
             (Nat.card K) Nat.card_pos).symm
-        exact huG (BenderSuzuki.lemma114_mem_eq_one_of_coprime_card U0 T0 hcop
+        exact huG (hmem_eq_one_of_coprime_card U0 T0 hcop
           u.property (hU0leT0 u.property))
       · rcases hT0U with ⟨a, ha⟩
         refine ⟨a, ?_⟩
@@ -272,9 +275,9 @@ public theorem psl2_sylow_isCyclic_of_coprime_field_card
           rw [hg, Subgroup.card_map_of_injective
             (MulAut.conj g).injective]
           rw [hU0card, hScard]
-          exact BenderSuzuki.lemma114_split_nonsplit_order_coprime
+          exact CFSG.BenderSuzuki.External.hsplit_nonsplit_order_coprime
             (Nat.card K) (Finite.one_lt_card (α := K))
-        exact huG (BenderSuzuki.lemma114_mem_eq_one_of_coprime_card U0 T0 hcop
+        exact huG (hmem_eq_one_of_coprime_card U0 T0 hcop
           u.property (hU0leT0 u.property))
     obtain ⟨a, ha⟩ := hU0align
     let b : PSL2MatrixGroup K := g * a⁻¹
@@ -383,7 +386,7 @@ public theorem psl2_sylow_isCyclic_of_coprime_field_card
         exact hu
       obtain ⟨T0, huT0, hT0uniq⟩ := hpart (u : PSL2MatrixGroup K) huG
       have hS0leT0 : S0 ≤ T0 :=
-          BenderSuzuki.lemma114_cyclic_le_unique_partition_family Family
+          cyclic_le_unique_partition_family Family
           hpartitionFamily huG huT0.1 (by simpa [Family] using huT0.2)
           u.property hS0cyclic
       rcases huT0.2 with hT0P | hT0U | hT0S
@@ -393,9 +396,9 @@ public theorem psl2_sylow_isCyclic_of_coprime_field_card
           rw [hg, Subgroup.card_map_of_injective
             (MulAut.conj g).injective]
           rw [hS0card, hP0card]
-          exact (BenderSuzuki.lemma114_q_coprime_nonsplit_order
+          exact (hq_coprime_nonsplit_order
             (Nat.card K) Nat.card_pos).symm
-        exact huG (BenderSuzuki.lemma114_mem_eq_one_of_coprime_card S0 T0 hcop
+        exact huG (hmem_eq_one_of_coprime_card S0 T0 hcop
           u.property (hS0leT0 u.property))
       · exfalso
         rcases hT0U with ⟨g, hg⟩
@@ -403,9 +406,9 @@ public theorem psl2_sylow_isCyclic_of_coprime_field_card
           rw [hg, Subgroup.card_map_of_injective
             (MulAut.conj g).injective]
           rw [hS0card, hUcard]
-          exact (BenderSuzuki.lemma114_split_nonsplit_order_coprime
+          exact (CFSG.BenderSuzuki.External.hsplit_nonsplit_order_coprime
             (Nat.card K) (Finite.one_lt_card (α := K))).symm
-        exact huG (BenderSuzuki.lemma114_mem_eq_one_of_coprime_card S0 T0 hcop
+        exact huG (hmem_eq_one_of_coprime_card S0 T0 hcop
           u.property (hS0leT0 u.property))
       · rcases hT0S with ⟨a, ha⟩
         refine ⟨a, ?_⟩

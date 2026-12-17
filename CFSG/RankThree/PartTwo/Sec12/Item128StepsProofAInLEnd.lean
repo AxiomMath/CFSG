@@ -5,6 +5,7 @@ import CFSG.RankThree.PartTwo.Sec13.Item137Tools
 import CFSG.RankThree.PartTwo.Sec12.KS128NotHJTools
 import CFSG.RankThree.PartTwo.Sec4.LThreePiHessian
 import CFSG.RankThree.PartTwo.Sec13.Item13Theta
+import CFSG.Shared.RankThree.PartTwo.KFacts.K72SLPiElems
 
 public section
 
@@ -194,8 +195,8 @@ theorem false_of_transitive_of_not_mem (h45 : Sec4.Item4_5) (hK2 : KFacts.KS12No
     intro hZd
     apply haC
     rw [mem_thetaQuotCentralizer_iff_thetaBarAct (hEN haE), hφa]
-    exact conj_eq_one_of_mem_center hZd
-  have hZ := card_center_eq_three_of_isSLThreePi hSL
+    exact LocalAnalysis.GLTheoremB.MovingAround.Lemma123.conj_eq_one_of_mem_center hZd
+  have hZ := Sec13.card_center_of_isSLThreePi hSL
   have haF' : a ∈ Item125Diag.fixer L db := by
     rw [Item125Diag.mem_fixer_iff]
     refine ⟨hEN haE, ?_⟩

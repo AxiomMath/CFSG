@@ -14,10 +14,10 @@ theorem support_coreImage_subset {J E : Subgroup X} {n : ℕ}
     (θ : ↥J ⧸ pPrimeCore 2 ↥J ≃* alternatingGroup (Fin n)) {D : Finset (Fin n)}
     (hsupp : ∀ x : J, (x : X) ∈ E → ∀ ω ∉ D,
       ((θ (x : J ⧸ pPrimeCore 2 J) : alternatingGroup (Fin n)) : Equiv.Perm (Fin n)) ω = ω)
-    {e : X} (he : e ∈ J) (heE : e ∈ E) : (coreImage θ he).support ⊆ D := by
+    {e : X} (he : e ∈ J) (heE : e ∈ E) : (coreImage θ he).supportFinset ⊆ D := by
   intro ω hω
   by_contra hωD
-  exact (Perm.mem_support.mp hω) (hsupp ⟨e, he⟩ heE ω hωD)
+  exact (Perm.mem_supportFinset_iff.mp hω) (hsupp ⟨e, he⟩ heE ω hωD)
 
 theorem completion_le_of_large (hbal : Sol78.BalanceTwoComponentInput)
     (hPump : Sol78.AlternatingPumpUpInput) (hN1 : TwoGroupAltCoverExclusion) [Finite X]

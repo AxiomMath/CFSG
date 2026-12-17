@@ -85,7 +85,7 @@ theorem mem_inner_g2der {K : Type} [Field K] [Finite K]
       primeFormP hu ((1 : GL (Fin 3) K') : Matrix (Fin 3) (Fin 3) K') :=
     e.trans ((unitaryPSUEquiv hu (by norm_num : 1 ≤ 3)).symm.trans e'.symm)
   have hβ : MulAut.congr E α ^ m = 1 := by rw [← map_pow, hα, map_one]
-  exact (CFSG.LocalAnalysis.ComponentInitial.FixedFourGroup.congr_mem_inner_iff E α).mp
+  exact (HardMathSupport.Dickson.Sec6.I923.congr_mem_inner_iff_of_equiv E α).mp
     (mem_inner_u33 hu hm hβ)
 
 theorem ggRawPCyclic_g2der {K : Type} [Field K] [Finite K]

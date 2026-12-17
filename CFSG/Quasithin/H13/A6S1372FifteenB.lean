@@ -69,7 +69,7 @@ theorem le_two_of_realizes {ι F : Type} [Fintype ι] [DecidableEq ι] [Field F]
 theorem restricted_of_card_le_four {G L A : Subgroup (MulAut V)} (hb4 : B4Hyp G L)
     (hA : IsFFStarOffender G A) (hc : Nat.card (commV A) ≤ 4) (h : B42Conclusion G L A) :
     B42Restricted G L A := by
-  have hAJ : A ≤ ffJ G := B6.le_ffJ hA
+  have hAJ : A ≤ ffJ G := B19.le_ffJ hA
   have hA0 : A ≠ ⊥ := hA.2.1
   rcases h with h1 | h2 | h3 | h4 | h5 | h6 | h7 | h8 | h9 | h10 | h11
   · exact Or.inl ⟨h1, B42Small.natural_two_of_case1 h1 hb4 hA0 hc⟩
@@ -127,7 +127,7 @@ theorem b42Restricted_section (h42 : AsB42) (hV : ∀ v : V, v ^ 2 = 1)
   obtain ⟨B', hB'B, hB'⟩ := exists_section_offender_of hV h hU hB
   have hb4 := B5.b4Hyp_section hV h hU hB.1 hB.2.2.1.isPGroup
   have hc' : Nat.card (commV B') ≤ 4 :=
-    (Subgroup.card_le_of_le (B19.commV_mono hB'B)).trans
+    (Subgroup.card_le_of_le (Mat.commV_mono_mat hB'B)).trans
       ((card_commV_autSec_le _ _ _).trans hc)
   have hconcl := h42 (Sec (commV L) (fixV L ⊓ commV L)) (sq_eq_one_sec hV _ _) _ _ hb4 B' hB'
   exact ⟨B', hB'B, hB', hb4, restricted_of_card_le_four hb4 hB' hc' hconcl⟩
@@ -203,8 +203,8 @@ theorem b51Hyp_J (hhat : ¬ IsHatA6 L)
         exact CFSG.LieType.BorelTits.pCore_isPGroup 2 (G := ↥H)) hSQ
     exact hrange ▸ h1
   have hSQK : SQTKGroup ↥Kp :=
-    A6Fifteen.sqtkGroup_of_mulEquiv (Subgroup.subgroupOfEquivOfLe hKX)
-      (InternalSec.sqtkGroup_subgroup hSQX (Kp.subgroupOf X))
+    SmithD37.sqtkGroup_congr (Subgroup.subgroupOfEquivOfLe hKX)
+      (SBd19F.sqtkGroup_subgroup hSQX (Kp.subgroupOf X))
   have hO2 := S.pCoreOf_plus_eq_bot hNS h13315 h1356two hH hab hNU hhat hLem
   have hb53 : B53Hyp J := by
     rw [hJ, ← hrange]
@@ -233,7 +233,7 @@ theorem card_commV_le_four
   have hAH := C.A_le_H hNS h13315 h1356two hH hab hhat
   have hF := S.hypF91 hNS h13315 h1356two hH
   have hUH : conjClosure S.V3 H ≤ H := hF.conjClosure_Vp_le_pCoreOf.trans (pCoreOf_le 2 H)
-  have hBW := (B19.commV_mono hBA).trans (C.commV_A_plus_le hUH hAH fun u hu a ha =>
+  have hBW := (Mat.commV_mono_mat hBA).trans (C.commV_A_plus_le hUH hAH fun u hu a ha =>
     C.comm_UH_A_mem hNS h13315 h1356two hH hab hhat hna h13314 hu ha)
   exact (Subgroup.card_le_of_le hBW).trans (S.card_V3_plus hNS h13315 h1356two hH h13314).le
 
@@ -277,10 +277,10 @@ theorem exists_K_b42
   have hB4 := C.card_commV_le_four hNS h13315 h1356two hH hab hhat hna h13314 hBA
   have hBJ : IsFFStarOffender (ffJ (autSec (autOn H (conjClosure S.V3 H)) ⊤
       ((Subgroup.centralizer (pCoreOf 2 H : Set G)).subgroupOf (conjClosure S.V3 H)))) B :=
-    ⟨B6.le_ffJ hB.1, hB.1.2.1, hB.1.2.2.1, hB.1.2.2.2⟩
+    ⟨B19.le_ffJ hB.1, hB.1.2.1, hB.1.2.2.1, hB.1.2.2.2⟩
   have hV' : ∀ v : ↥(conjClosure S.V3 H), v ^ 2 = 1 := fun v =>
     Subtype.ext (by simpa using hab.2 v v.2)
-  have hV := Bridge.sec_sq_eq_one hV' (⊤ : Subgroup ↥(conjClosure S.V3 H))
+  have hV := CGT.PushingUpLit.BHS.sec_sq_eq_one' hV' (⊤ : Subgroup ↥(conjClosure S.V3 H))
     ((Subgroup.centralizer (pCoreOf 2 H : Set G)).subgroupOf (conjClosure S.V3 H))
   refine ⟨B, hB, hBA, K, hKc, hKcomp, hBN, hBnot, hXN, hcomm, hFJ, hB4, ?_⟩
   rcases hcases with h1 | h2

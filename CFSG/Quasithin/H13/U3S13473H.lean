@@ -26,16 +26,16 @@ theorem Data13473.not_isSolvable (hF : F6.TheoremF618Cat) (hBig : A5.FactF618Big
   obtain ⟨hcase, hT4⟩ := solv_f618_of_triple hF hBig S D.triple D.inf hq₁ D.s3 D.inH hsolv D.ne
   have hN := pPrimeCore_eq_of_triple S D.triple D.inf D.inH hsolv D.ne hT4
   have hOT : pCoreOf 2 ((L₁Of L (fsuV1 T V) ⊔ T) ⊔ (Y₂ ⊔ T)) ≤ T :=
-    pCoreOf_two_le_of_isSylowTwoOf (A5.isSylowTwoOf_of_le S.h13.sylow D.inH.1)
+    F53Push.pCoreOf_le_of_sylow (A5.isSylowTwoOf_of_le S.h13.sylow D.inH.1)
   rcases hcase with ⟨⟨e⟩⟩ | hext
   ·
     have hc := comm_le_of_s3s3 hN e
     have hL₁ : L₁Of L (fsuV1 T V) ≤ oTwoRes (L₁Of L (fsuV1 T V) ⊔ T) :=
       calc L₁Of L (fsuV1 T V) = oTwoRes (L₁Of L (fsuV1 T V)) := (S14.oTwoRes_idem _).symm
-        _ ≤ oTwoRes (L₁Of L (fsuV1 T V) ⊔ T) := oTwoRes_mono' le_sup_left
+        _ ≤ oTwoRes (L₁Of L (fsuV1 T V) ⊔ T) := ASVolI.burnsideF4j_oTwoRes_mono le_sup_left
     have hY₂ : Y₂ ≤ oTwoRes (Y₂ ⊔ T) :=
       calc Y₂ = oTwoRes Y₂ := D.res.symm
-        _ ≤ oTwoRes (Y₂ ⊔ T) := oTwoRes_mono' le_sup_left
+        _ ≤ oTwoRes (Y₂ ⊔ T) := ASVolI.burnsideF4j_oTwoRes_mono le_sup_left
     apply D.notComm _ (pCoreOf_isPGroup 2 _) hOT
       ((le_sup_left.trans le_sup_left).trans (le_normalizer_pCoreOf 2 _))
     intro y hy l hl

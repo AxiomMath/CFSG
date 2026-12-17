@@ -5,6 +5,9 @@ public import CFSG.LocalAnalysis.ComponentClassification.HarrisLit82T1C3Bar
 public import CFSG.LocalAnalysis.ComponentClassification.HarrisLit82T1C4Props
 public import CFSG.LocalAnalysis.ComponentClassification.HarrisLit82T1C3Props
 public import CFSG.LocalAnalysis.ComponentClassification.HarrisLit82T1F3Props
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.LocalAnalysis.ComponentClassification.HarrisLit82T1S74Reduce
 
 public noncomputable section
 
@@ -36,7 +39,7 @@ theorem false_of_spinOddThree (h412 : Harris82Lemma412Three) (h4 : Harris82FourG
     exact h73 G hnonab hK hcat z hz L hL hzL 3 1 Nat.prime_three (by norm_num) hM hcov
   obtain ⟨hcomp, -, ⟨E⟩⟩ := hatIn_spec hL
   set Lh := hatIn z L with hLh
-  have hcovh : IsCoverOf .POmegaOdd m 3 1 2 ↥Lh := isCoverOf_of_mulEquiv E hcov
+  have hcovh : IsCoverOf .POmegaOdd m 3 1 2 ↥Lh := S74.isCoverOf_congr E hcov
   obtain ⟨w, hw2, hZw, t, J₁, J₂, ht2, htZ, hJ₁, hJ₂, ⟨e₁⟩, ⟨e₂⟩, hc₁, hc₂⟩ :=
     h412 ↥Lh m h4m hcovh
   have hzH : z ∈ centralizer ({z} : Set G) := mem_centralizer_singleton_iff.mpr rfl
@@ -49,7 +52,7 @@ theorem false_of_spinOddThree (h412 : Harris82Lemma412Three) (h4 : Harris82FourG
     congr 1
     exact Subtype.ext (mem_centralizer_singleton_iff.mp y₀.2)
   have hzh2 : orderOf zh = 2 :=
-    orderOf_mk_eq_two (odd_card_pPrimeCore_two ↥(centralizer ({z} : Set G)))
+    orderOf_mk_eq_two (OddStandard.ThmC.O2.A8.oc_odd_card ↥(centralizer ({z} : Set G)))
       (by rw [Subgroup.orderOf_mk]; exact hz)
   have hzh1 : zh ≠ 1 := fun h1 => by rw [h1, orderOf_one] at hzh2; exact absurd hzh2 (by norm_num)
   have hw : (w : MBar z) = zh := by
@@ -61,7 +64,7 @@ theorem false_of_spinOddThree (h412 : Harris82Lemma412Three) (h4 : Harris82FourG
     have hww : w * w = 1 := by
       have h3 := pow_orderOf_eq_one w
       rwa [hw2, sq] at h3
-    rcases T23.eq_one_or_eq_of_mem_zpowers hww h1 with h2 | h2
+    rcases eq_one_or_eq_of_mem_zpowers_of_mul_self hww h1 with h2 | h2
     · exact absurd (congrArg Subtype.val h2) hzh1
     · exact (congrArg Subtype.val h2).symm
   have ht2' : orderOf (t : MBar z) = 2 := by rw [Subgroup.orderOf_coe]; exact ht2
@@ -166,7 +169,7 @@ theorem false_of_generalThree (h54 : Harris82Lemma54Three) (h412 : Harris82Lemma
     (hq e₁)
   obtain ⟨𝒥₁, h𝒥₁, ⟨f₁⟩, hu𝒥₁⟩ : ∃ 𝒥₁ : Subgroup G, IsSolvableTwoComponentIn 𝒥₁ M ∧
       Nonempty (↥𝒥₁ ⧸ pPrimeCore 2 ↥𝒥₁ ≃* SL(2, ZMod 3)) ∧ u ∈ 𝒥₁ :=
-    ⟨_, hsat.1, hsat.2, mem_sup_left ⟨u', huJ₁, rfl⟩⟩
+    ⟨_, hsat.1, hsat.2, Subgroup.mem_sup_left ⟨u', huJ₁, rfl⟩⟩
   obtain ⟨𝒥₂, hle₂, h𝒥₂⟩ : ∃ 𝒥₂ : Subgroup G, J₂.map L.subtype ≤ 𝒥₂ ∧
       ((IsTwoComponentIn 𝒥₂ M ∧ ∃ (τ' : StatedLieTag) (n' : ℕ),
           Blueprint.LieModel (↥𝒥₂ ⧸ Open.fusionZStar ↥𝒥₂) τ' n' 3 1) ∨
@@ -176,13 +179,13 @@ theorem false_of_generalThree (h54 : Harris82Lemma54Three) (h412 : Harris82Lemma
     · let eJ₂ : ↥J₂ ≃* ↥(J₂.map L.subtype) := J₂.equivMapOfInjective _ L.subtype_injective
       have hJ₂M : IsTwoComponentIn (J₂.map L.subtype) M := by
         have h1 := L35.isTwoComponentIn_map_of_injective L.subtype L.subtype_injective hJ₂p
-        rw [map_subtype_centralizer_mem] at h1
+        rw [LocalAnalysis.GLTheoremA.H81.map_subtype_centralizer] at h1
         exact isTwoComponentIn_inf_of_subnormal hL.1 hL.2.1 (centralizer {u}) h1
       obtain ⟨eZ⟩ := GSThmB.OddQuot.nonempty_fusionZStar_equiv_of_surjective eJ₂.toMonoidHom
         eJ₂.surjective (by
           rw [(MonoidHom.ker_eq_bot_iff _).mpr eJ₂.injective, Subgroup.card_bot]
           norm_num)
-      exact ⟨_, le_rfl, .inl ⟨hJ₂M, τ', n', GSThmB.OddQuot.lieModel_of_equiv eZ hlie₂⟩⟩
+      exact ⟨_, le_rfl, .inl ⟨hJ₂M, τ', n', Blueprint.LieModel.of_mulEquiv eZ hlie₂⟩⟩
     · obtain ⟨hs, ⟨f₂⟩⟩ := F3.isSolvableTwoComponentIn_sup (hsec hJ₂s.1 hJ₂s.2.1).1
         (hsec hJ₂s.1 hJ₂s.2.1).2 (hq e₂)
       exact ⟨_, le_sup_left, .inr ⟨hs, ⟨f₂⟩⟩⟩

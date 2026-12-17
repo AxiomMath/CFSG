@@ -3,6 +3,7 @@ module
 public import CFSG.ClassicalInvolution.Q3.Q3EXOrth
 public import CFSG.ClassicalInvolution.Uniform.U8Shape
 public import CFSG.ClassicalInvolution.RouteD.ExoticD4Model
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
 
 public section
 
@@ -31,7 +32,7 @@ theorem not_commutes_self3 {L : Subgroup (V ≃ₗ[𝔽₃] V)} {i : V ≃ₗ[�
     (h : IsFundamental Q L i) : ¬ Commutes L L := by
   intro hc
   obtain ⟨e⟩ := h.nonempty_mulEquiv
-  apply Uniform.sl2_exists_not_comm (GaloisField 3 1)
+  apply sl2_not_comm (GaloisField 3 1)
   intro A B
   apply e.injective
   rw [map_mul, map_mul]
@@ -42,11 +43,6 @@ end Geometry
 section Central
 
 variable {X Y : Type} [Group X] [Finite X] [Group Y]
-
-theorem eq_of_map_eq_gen3 (π : X →* Y) (hker : π.ker ≤ Subgroup.center X)
-    (hk3 : ∀ x ∈ π.ker, x ^ 3 = 1 → x = 1) {A B : Subgroup X} (hA : ModelFacts.Gen3 A)
-    (hB : ModelFacts.Gen3 B) (h : A.map π = B.map π) : A = B :=
-  Uniform.eq_of_map_eq_of_gen3 π hker hk3 hA hB h
 
 theorem commutes_map_iff_gen3 (π : X →* Y) (hker : π.ker ≤ Subgroup.center X)
     (hk3 : ∀ x ∈ π.ker, x ^ 3 = 1 → x = 1) {A B : Subgroup X} (hA : ModelFacts.Gen3 A) :
@@ -72,7 +68,7 @@ theorem cliqueFour_of_ctx3 [Finite (spinGroup Q)] (c : SpinCtx3 Q 𝓕)
     (hdim : Module.finrank 𝔽₃ (ι → 𝔽₃) = 8) :
     CliqueFour (fun R R' : ↥𝓕 => Commutes R.1 R'.1) := by
   intro F₁ F₂ F₃ n12 n13 n23 c12 c13 c23
-  have hodd := odd_natCard_galoisField_three
+  have hodd := Quasithin.Ch3E213M.OLB.odd_card_gf3
   have hR₀ : F₁.1 ∈ 𝓕 := F₁.2
   obtain ⟨fr₀, himg⟩ := c.hframe _ hR₀
   have hperp : 2 ≤ Module.finrank 𝔽₃ fr₀.perp := by
@@ -94,7 +90,7 @@ theorem cliqueFour_of_ctx3 [Finite (spinGroup Q)] (c : SpinCtx3 Q 𝓕)
     (commutes_map_iff_gen3 _ hker hk3 (c.hG3 _ A.2)).mpr h
   have hne : ∀ {A B : ↥𝓕}, A ≠ B →
       A.1.map (spinAction Q) ≠ B.1.map (spinAction Q) := fun {A B} h e =>
-    h (Subtype.ext (eq_of_map_eq_gen3 _ hker hk3 (c.hG3 _ A.2) (c.hG3 _ B.2) e))
+    h (Subtype.ext (Uniform.eq_of_map_eq_of_gen3 _ hker hk3 (c.hG3 _ A.2) (c.hG3 _ B.2) e))
   obtain ⟨R₄', ⟨i₄, h₄⟩, d1, d2, d3, k1, k2, k3', hall⟩ := exists_k4_of_three hodd c.hQ hdim
     (hcorr.1 _ F₁.2) (hcorr.1 _ F₂.2) (hcorr.1 _ F₃.2) (hne n12) (hne n13) (hne n23) (hc c12)
     (hc c13) (hc c23)
@@ -112,11 +108,11 @@ theorem cliqueFour_of_ctx3 [Finite (spinGroup Q)] (c : SpinCtx3 Q 𝓕)
     have hcom' := (commutes_map_iff_gen3 _ hker hk3 (c.hG3 _ F₁.2)).mpr hcom
     rcases hall (R'.map (spinAction Q)) (hcorr.1 R' hR') (Or.inl hcom') with e | e | e | e
     · exact absurd (e ▸ hcom') (not_commutes_self3 (hcorr.1 _ F₁.2).choose_spec)
-    · exact Or.inl (Subtype.ext (eq_of_map_eq_gen3 _ hker hk3 (c.hG3 _ hR') (c.hG3 _ F₂.2) e))
+    · exact Or.inl (Subtype.ext (Uniform.eq_of_map_eq_of_gen3 _ hker hk3 (c.hG3 _ hR') (c.hG3 _ F₂.2) e))
     · exact Or.inr (Or.inl (Subtype.ext
-        (eq_of_map_eq_gen3 _ hker hk3 (c.hG3 _ hR') (c.hG3 _ F₃.2) e)))
+        (Uniform.eq_of_map_eq_of_gen3 _ hker hk3 (c.hG3 _ hR') (c.hG3 _ F₃.2) e)))
     · exact Or.inr (Or.inr (Subtype.ext
-        (eq_of_map_eq_gen3 _ hker hk3 (c.hG3 _ hR') (c.hG3 _ hR₄) (e.trans hR₄π.symm))))
+        (Uniform.eq_of_map_eq_of_gen3 _ hker hk3 (c.hG3 _ hR') (c.hG3 _ hR₄) (e.trans hR₄π.symm))))
 
 end Ctx
 

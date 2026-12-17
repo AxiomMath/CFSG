@@ -2,6 +2,7 @@ module
 
 public import CFSG.RankThree.PartOne.KC.OrthogonalBlockUpdate
 public import CFSG.RankThree.PartOne.KC.OrthogonalSupportedBlocks
+import CFSG.Mathlib.RingTheory.Ideal.Lattice
 
 public section
 
@@ -189,7 +190,7 @@ theorem OddOrderIsometry.exists_adjoint (hx : OddOrderIsometry Q p x) {h : K[X]}
   have h2 := LinearMap.congr_fun h1 u
   simp only [LinearMap.flip_apply] at h2
   change _ = _ at h2
-  simp only [LinearMap.comp_apply, LinearEquiv.coe_coe]
+  simp only [LinearMap.comp_apply, LinearEquiv.coe_toLinearMap]
   rw [h2]
   rfl
 

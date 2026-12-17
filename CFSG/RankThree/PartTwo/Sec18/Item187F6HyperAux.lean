@@ -2,6 +2,7 @@ module
 
 public import CFSG.RankThree.PartTwo.Sec18.Item187F6Weights
 public import CFSG.LocalAnalysis.SignalizerFunctor.CoprimeGeneration
+import CFSG.Mathlib.Algebra.Group.Basic
 
 public section
 
@@ -12,26 +13,13 @@ open scoped commutatorElement Pointwise
 variable {V : Type} [Group V] [Finite V]
 
 omit [Finite V] in
-private theorem hypComm_of_sq (hV : ∀ v : V, v * v = 1) (a b : V) : a * b = b * a := by
-  have ha : a⁻¹ = a := inv_eq_of_mul_eq_one_right (hV a)
-  have hb : b⁻¹ = b := inv_eq_of_mul_eq_one_right (hV b)
-  have hab : (a * b)⁻¹ = a * b := inv_eq_of_mul_eq_one_right (hV _)
-  rw [mul_inv_rev, ha, hb] at hab
-  exact hab.symm
-
-omit [Finite V] in
 private theorem isMulCommutative_of_sq (hV : ∀ v : V, v * v = 1) : IsMulCommutative V :=
-  ⟨⟨fun a b => hypComm_of_sq hV a b⟩⟩
+  ⟨⟨fun a b => exp_two_comm hV a b⟩⟩
 
 omit [Finite V] in
 private theorem normal_of_sq (hV : ∀ v : V, v * v = 1) (K : Subgroup V) : K.Normal := by
   have := isMulCommutative_of_sq hV
   infer_instance
-
-omit [Finite V] in
-private theorem mem_fix_iff (L : Subgroup (MulAut V)) (v : V) : v ∈ Fix L ↔ ∀ f ∈ L, f v = v :=
-  ⟨fun h f hf => (FixedPoints.mem_subgroup _ _ _).mp h ⟨f, hf⟩,
-    fun h => (FixedPoints.mem_subgroup _ _ _).mpr fun m => h m.1 m.2⟩
 
 omit [Finite V] in
 private theorem fix_anti {L₁ L₂ : Subgroup (MulAut V)} (h : L₁ ≤ L₂) : Fix L₂ ≤ Fix L₁ := by
@@ -193,8 +181,8 @@ private theorem exists_mem_not_mem_two {E H₁ H₂ H₃ : Subgroup (MulAut V)} 
     ∃ z ∈ H₃, z ∉ H₁ ∧ z ∉ H₂ := by
   have hn1 : ¬ H₃ ≤ H₁ := fun h => h31 (eq_of_le_hyper h hH₁E hH₃ hH₁)
   have hn2 : ¬ H₃ ≤ H₂ := fun h => h32 (eq_of_le_hyper h hH₂E hH₃ hH₂)
-  obtain ⟨a, ha3, ha1⟩ := IsConcreteLE.not_le_iff_exists.mp hn1
-  obtain ⟨b, hb3, hb2⟩ := IsConcreteLE.not_le_iff_exists.mp hn2
+  obtain ⟨a, ha3, ha1⟩ := not_le_iff_exists_mem_notMem.mp hn1
+  obtain ⟨b, hb3, hb2⟩ := not_le_iff_exists_mem_notMem.mp hn2
   by_contra hcon
   have key : ∀ z ∈ H₃, z ∈ H₁ ∨ z ∈ H₂ := fun z hz3 => by
     by_contra hnot
@@ -212,7 +200,7 @@ private theorem exists_mem_not_mem_two {E H₁ H₂ H₃ : Subgroup (MulAut V)} 
 omit [Finite V] in
 private theorem mul_eq_of_mul_eq (hV : ∀ v : V, v * v = 1) {p q a b : V} (h : p * q = a * b) :
     p * a = b * q := by
-  have : Std.Commutative (α := V) (· * ·) := ⟨fun x y => hypComm_of_sq hV x y⟩
+  have : Std.Commutative (α := V) (· * ·) := ⟨fun x y => exp_two_comm hV x y⟩
   have : Std.Associative (α := V) (· * ·) := ⟨mul_assoc⟩
   calc p * a = p * a * (q * q) := by rw [hV q, mul_one]
     _ = (p * q) * (a * q) := by ac_rfl

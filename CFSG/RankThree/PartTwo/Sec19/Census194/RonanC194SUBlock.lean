@@ -2,7 +2,6 @@ module
 
 public import CFSG.LocalAnalysis.SectionRank.EvenCover.Unitary
 public import CFSG.RankThree.PartTwo.Sec19.Census194.RonanC194Core
-public import CFSG.Foundations
 public import CFSG.GroupTheory.Fitting.CharacteristicP
 public import CFSG.LocalAnalysis.AGLEmbedding.BlockToralCensusDispatch
 public import CFSG.LocalAnalysis.AGLEmbedding.D1GlobalU

@@ -6,6 +6,8 @@ import CFSG.RankThree.PartTwo.Sec5.Tools
 import CFSG.RankThree.PartTwo.Source.OrderThreeMinimalTwoGroup
 import CFSG.RankThree.PartTwo.Source.MinimalFaithfulCentralProduct
 public import CFSG.RankThree.PartTwo.Sec6.Item612Local
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -15,31 +17,6 @@ open CFSG CFSG.RankThree CFSG.RankThree.LocalRank CFSG.RankThree.PartTwo CFSG.Ra
 open scoped commutatorElement Pointwise
 
 variable {G : Type} [Group G] [Finite G]
-
-theorem card_inf_centralizer_modEq {p : ℕ} [Fact p.Prime] {E Y : Subgroup G} (hE : IsPGroup p E)
-    (hEY : E ≤ Subgroup.normalizer (Y : Set G)) :
-    Nat.card (Y ⊓ Subgroup.centralizer (E : Set G) : Subgroup G) ≡ Nat.card Y [MOD p] := by
-  let : MulDistribMulAction E Y := Subgroup.conjMulDistribMulActionOfLeNormalizer E Y hEY
-  have hsmul : ∀ (e : E) (y : Y), ((e • y : Y) : G) = (e : G) * y * (e : G)⁻¹ := fun _ _ => rfl
-  have h := hE.card_modEq_card_fixedPoints Y
-  have heq : Nat.card (MulAction.fixedPoints E Y) =
-      Nat.card (Y ⊓ Subgroup.centralizer (E : Set G) : Subgroup G) := by
-    refine Nat.card_congr
-      { toFun := fun y => ⟨(y : Y), (y : Y).2, Subgroup.mem_centralizer_iff.mpr fun e he => ?_⟩
-        invFun := fun y => ⟨⟨y, y.2.1⟩, MulAction.mem_fixedPoints.mpr fun e => Subtype.ext ?_⟩
-        left_inv := fun y => rfl
-        right_inv := fun y => rfl }
-    · have h1 := MulAction.mem_fixedPoints.mp y.2 ⟨e, he⟩
-      have h2 := congrArg Subtype.val h1
-      rw [hsmul] at h2
-      calc e * (y : G) = (e * (y : G) * e⁻¹) * e := by group
-        _ = (y : G) * e := by rw [h2]
-    · rw [hsmul]
-      have h1 := Subgroup.mem_centralizer_iff.mp y.2.2 e e.2
-      calc (e : G) * y * (e : G)⁻¹ = (y : G) * e * (e : G)⁻¹ := by rw [h1]
-        _ = y := by group
-  rw [heq] at h
-  exact h.symm
 
 theorem le_centralizer_or_irreducible {E U : Subgroup G} (hE : IsPGroup 3 E)
     (hEU : E ≤ Subgroup.normalizer (U : Set G)) (hU4 : Nat.card U = 4) :
@@ -52,13 +29,13 @@ theorem le_centralizer_or_irreducible {E U : Subgroup G} (hE : IsPGroup 3 E)
     rw [hU4] at hd
     have : Nat.card X ≤ 4 := Nat.le_of_dvd (by norm_num) hd
     interval_cases h : Nat.card X <;> simp_all
-  have hC := card_inf_centralizer_modEq hE hEU
+  have hC := LocalAnalysis.UniquenessCase.PartTwo.Sixteen24.card_inf_centralizer_modEq hE hEU
   rw [hU4] at hC
   rcases hdiv4 _ (inf_le_left : U ⊓ Subgroup.centralizer (E : Set G) ≤ U) with h1 | h1 | h1
   · right
     have hbot : U ⊓ Subgroup.centralizer (E : Set G) = ⊥ := Subgroup.eq_bot_of_card_eq _ h1
     refine ⟨hbot, fun X hXU hEX => ?_⟩
-    have hCX := card_inf_centralizer_modEq hE hEX
+    have hCX := LocalAnalysis.UniquenessCase.PartTwo.Sixteen24.card_inf_centralizer_modEq hE hEX
     have hXbot : X ⊓ Subgroup.centralizer (E : Set G) = ⊥ := by
       rw [eq_bot_iff, ← hbot]
       exact inf_le_inf_right _ hXU
@@ -86,7 +63,7 @@ theorem mem_fourGroupsPlus_or_mem_fourGroupsMinus {E U : Subgroup G} (hE : IsPGr
   · obtain ⟨hbot, hirr⟩ := h
     refine Or.inr ⟨⟨hU, ?_⟩, hirr⟩
     have hle : ⁅U, E⁆ ≤ U := Subgroup.le_normalizer_iff_commutator_le_left.mp hEU
-    rcases hirr _ hle (le_normalizer_commutator_right U E) with h0 | heq
+    rcases hirr _ hle (Subgroup.normalizer_commutator_ge_right U E) with h0 | heq
     · exfalso
       have hUC : U ≤ Subgroup.centralizer (E : Set G) :=
         Subgroup.commutator_eq_bot_iff_le_centralizer.mp h0
@@ -95,11 +72,6 @@ theorem mem_fourGroupsPlus_or_mem_fourGroupsMinus {E U : Subgroup G} (hE : IsPGr
       norm_num at hU4
     · exact heq.symm
 
-
-omit [Finite G] in
-theorem pCoreOf_two_eq_inSubgroup (H : Subgroup G) :
-    CFSG.Assembly.pCoreOf 2 H = inSubgroup (CFSG.pCore 2) H := by
-  simp only [CFSG.Assembly.pCoreOf, inSubgroup]
 
 omit [Finite G] in
 theorem inf_centralizer_inSubgroup_pCore_eq_bot (hchar : CFSG.Assembly.IsCharTwoType G)
@@ -115,7 +87,7 @@ theorem inf_centralizer_inSubgroup_pCore_eq_bot (hchar : CFSG.Assembly.IsCharTwo
   have hR2 : IsPGroup 2 R := CFSG.pCore_isPGroup.map N.subtype
   have hNR : N ≤ Subgroup.normalizer (R : Set G) :=
     Subgroup.le_normalizer.trans
-      (CFSG.LieType.BorelTits.normalizer_le_normalizer_map_of_characteristic (CFSG.pCore 2 N))
+      (Holt.General.NoRelevant.normalizer_le_normalizer_map (CFSG.pCore 2 N))
   have hRN : R ≤ N := Subgroup.map_subtype_le _
   have hCN : C ≤ N := Subgroup.centralizer_le_normalizer _
   have hRC : R ⊓ C ≤ Q := by
@@ -179,7 +151,7 @@ theorem inf_centralizer_inSubgroup_pCore_eq_bot (hchar : CFSG.Assembly.IsCharTwo
           _ = 1 := mul_inv_cancel r
       rw [pow_three]
       exact h'
-    have hc1 : c = 1 := Source.eq_one_of_pow_three_eq_one hR2 hcR hc3
+    have hc1 : c = 1 := S4Free.eq_one_of_pow_three hR2 hcR hc3
     calc r * b = c⁻¹ * (b * r * b⁻¹) * b := by rw [hbrb]; group
       _ = b * r := by rw [hc1]; group
   have hB0R' : B0 ≤ R := by
@@ -188,7 +160,7 @@ theorem inf_centralizer_inSubgroup_pCore_eq_bot (hchar : CFSG.Assembly.IsCharTwo
     exact (le_inf (inf_le_left.trans (hBU.trans hCN)) hB0R).trans h
   rw [eq_bot_iff]
   intro b hb
-  exact Subgroup.mem_bot.mpr (Source.eq_one_of_pow_three_eq_one hR2 (hB0R' hb) (hB3 b hb.1))
+  exact Subgroup.mem_bot.mpr (S4Free.eq_one_of_pow_three hR2 (hB0R' hb) (hB3 b hb.1))
 
 theorem exists_commutator_inf_centralizer_ne_bot (hchar : CFSG.Assembly.IsCharTwoType G)
     {U B F : Subgroup G} (hU2 : IsPGroup 2 U) (hU1 : U ≠ ⊥)
@@ -201,7 +173,7 @@ theorem exists_commutator_inf_centralizer_ne_bot (hchar : CFSG.Assembly.IsCharTw
   have hQ2 : IsPGroup 2 Q := CFSG.pCore_isPGroup.map _
   have hBQ : B ≤ Subgroup.normalizer (Q : Set G) :=
     hBU.trans (Subgroup.le_normalizer.trans
-      (CFSG.LieType.BorelTits.normalizer_le_normalizer_map_of_characteristic
+      (Holt.General.NoRelevant.normalizer_le_normalizer_map
         (CFSG.pCore 2 (Subgroup.centralizer (U : Set G)))))
   have hcop : Nat.Coprime 3 (Nat.card Q) := by
     obtain ⟨k, hk⟩ := hQ2.exists_card_eq
@@ -218,20 +190,6 @@ theorem exists_commutator_inf_centralizer_ne_bot (hchar : CFSG.Assembly.IsCharTw
   exact le_inf hFB (Subgroup.le_centralizer_iff.mp hQF)
 
 
-theorem centralizer_ne_top_of_ne_one (hG : TheoremFourHyp G) {c : G} (hc1 : c ≠ 1) :
-    Subgroup.centralizer ({c} : Set G) ≠ ⊤ := by
-  intro hC
-  have := hG.isSimpleGroup
-  obtain ⟨x, y, hxy⟩ := hG.nonabelian
-  have hz : c ∈ Subgroup.center G := by
-    rw [Subgroup.mem_center_iff]
-    intro g
-    exact Subgroup.mem_centralizer_singleton_iff.mp (hC ▸ Subgroup.mem_top g)
-  rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal (Subgroup.center G) with h' | h'
-  · rw [h', Subgroup.mem_bot] at hz
-    exact hc1 hz
-  · exact hxy (Subgroup.mem_center_iff.1 (h' ▸ Subgroup.mem_top x) y).symm
-
 theorem exists_mem_thetaComponentsAt_moved (hG : PartTwoStanding G) (h45 : Sec4.Item4_5)
     {A E U F : Subgroup G} (hA : A ∈ partTwoS G) (hE : E ∈ collectionIn (partTwoE G) A)
     (hU : U ∈ fourGroups E) (hFE : F ≤ E) (hFU : F ≤ Subgroup.centralizer (U : Set G))
@@ -247,7 +205,7 @@ theorem exists_mem_thetaComponentsAt_moved (hG : PartTwoStanding G) (h45 : Sec4.
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
   obtain ⟨hEmem, hEA⟩ := hE
   have hEab := hEmem.1
-  have hE3 : IsPGroup 3 E := Sec5.isPGroup_of_isElemAbelian hEab
+  have hE3 : IsPGroup 3 E := LocalAnalysis.GLTheoremB.isPGroup_of_isElemAbelian' hEab
   have hAab := hA.1.1
   set Q := inSubgroup (CFSG.pCore 2) (Subgroup.centralizer (U : Set G)) with hQ
   set S := Q ⊓ Subgroup.centralizer {c} with hS
@@ -259,7 +217,7 @@ theorem exists_mem_thetaComponentsAt_moved (hG : PartTwoStanding G) (h45 : Sec4.
       (congrArg Subtype.val (hEab.1.is_comm.comm ⟨x, hx⟩ ⟨c, hcE⟩))
   obtain ⟨hEU, hUab, hU4⟩ := mem_fourGroups_iff.mp hU
   have hEQ : E ≤ Subgroup.normalizer (Q : Set G) := fun e he =>
-    CFSG.LieType.BorelTits.normalizer_le_normalizer_map_of_characteristic
+    Holt.General.NoRelevant.normalizer_le_normalizer_map
       (CFSG.pCore 2 (Subgroup.centralizer (U : Set G))) (Source.mem_normalizer_centralizer (hEU he))
   have hES : E ≤ Subgroup.normalizer (S : Set G) :=
     (le_inf hEQ (hEc.trans Subgroup.le_normalizer)).trans Subgroup.inf_normalizer_le_normalizer_inf
@@ -350,23 +308,6 @@ theorem exists_mem_thetaComponentsAt_moved (hG : PartTwoStanding G) (h45 : Sec4.
   exact inf_le_right
 
 
-omit [Finite G] in
-theorem mem_normalizer_of_mem_normalizer_map {H : Subgroup G} {K : Subgroup H} {g : H}
-    (hg : (g : G) ∈ Subgroup.normalizer ((K.map H.subtype : Subgroup G) : Set G)) :
-    g ∈ Subgroup.normalizer (K : Set H) := by
-  rw [Subgroup.mem_normalizer_iff] at hg ⊢
-  intro h
-  have h1 := hg (h : G)
-  constructor
-  · intro hh
-    obtain ⟨y, hy, hyeq⟩ := h1.mp ⟨h, hh, rfl⟩
-    have : y = g * h * g⁻¹ := Subtype.ext hyeq
-    rwa [← this]
-  · intro hh
-    obtain ⟨y, hy, hyeq⟩ := h1.mpr ⟨g * h * g⁻¹, hh, by simp⟩
-    have : y = h := Subtype.ext hyeq
-    rwa [← this]
-
 theorem map_thetaQuotCentralizer_le {H : Subgroup G} (L : Subgroup H) :
     (thetaQuotCentralizer L).map H.subtype ≤ thetaQuotCentralizer (L.map H.subtype) := by
   rintro _ ⟨x, hx, rfl⟩
@@ -390,7 +331,7 @@ theorem props_of_moved (hG : PartTwoStanding G) (h45 : Sec4.Item4_5) (h49 : Sec4
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
   obtain ⟨hEmem, hEA⟩ := hE
   have hEab := hEmem.1
-  have hE3 : IsPGroup 3 E := Sec5.isPGroup_of_isElemAbelian hEab
+  have hE3 : IsPGroup 3 E := LocalAnalysis.GLTheoremB.isPGroup_of_isElemAbelian' hEab
   have hAab := hA.1.1
   have hLp := isPerfect_of_mem_thetaComponentsAt hL
   have hLq := isQuasisimple_of_mem_thetaComponentsAt hL
@@ -410,7 +351,7 @@ theorem props_of_moved (hG : PartTwoStanding G) (h45 : Sec4.Item4_5) (h49 : Sec4
   have hEH : E ≤ H := fun x hx => Subgroup.mem_centralizer_singleton_iff.mpr
     (congrArg Subtype.val (hEab.1.is_comm.comm ⟨x, hx⟩ ⟨c, hcE⟩))
   have hH4 : SectionFourHyp H :=
-    hG.toTheoremFourHyp.sectionFourHyp (centralizer_ne_top_of_ne_one hG.toTheoremFourHyp hc1)
+    hG.toTheoremFourHyp.sectionFourHyp (Sec17.Proof1711.centralizer_ne_top hG.toTheoremFourHyp hc1)
   have h3Z : 3 ∣ Nat.card (Subgroup.center H) := by
     set c' : H := ⟨c, Subgroup.mem_centralizer_singleton_iff.mpr rfl⟩
     have hc'3 : orderOf c' = 3 := by

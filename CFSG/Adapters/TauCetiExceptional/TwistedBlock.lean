@@ -99,3 +99,26 @@ theorem commute_of_diag (blk : Fin n → Fin m) {z w : Matrix (Fin n) (Fin n) L}
 end Commutant
 
 end CFSG.TauCetiBridge.Twisted
+
+end
+
+namespace CFSG.LocalAnalysis.GLTheoremA.CanonU3
+open Matrix
+open Module
+variable {n : ℕ} {K : Type} [Field K]
+
+public theorem toLin_scalar_apply (c : Kˣ) (w : Fin n → K) :
+    (Matrix.GeneralLinearGroup.toLin (GeneralLinearGroup.scalar (Fin n) c) :
+      (Fin n → K) →ₗ[K] (Fin n → K)) w = (c : K) • w := by
+  rw [Matrix.GeneralLinearGroup.toLin_apply]
+  have hscalar : Matrix.scalar (Fin n) (c : K) =
+      (c : K) • (1 : Matrix (Fin n) (Fin n) K) := by
+    ext i j
+    by_cases hij : i = j
+    · subst hij
+      simp [Matrix.scalar_apply]
+    · simp [Matrix.scalar_apply, hij]
+  change (Matrix.scalar (Fin n) (c : K)) *ᵥ w = (c : K) • w
+  rw [hscalar, Matrix.smul_mulVec, Matrix.one_mulVec]
+
+end CFSG.LocalAnalysis.GLTheoremA.CanonU3

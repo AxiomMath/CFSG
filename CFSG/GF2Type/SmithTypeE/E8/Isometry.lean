@@ -102,11 +102,11 @@ theorem isometry8 [IsSimpleGroup G] {φ : S.Qt ≃ₗ[ZMod 2] (Fin e7Data.d →�
       have h1 := hE (ψ.symm g) (φ.symm w)
       rw [MulEquiv.apply_symm_apply, LinearEquiv.apply_symm_apply] at h1
       rw [← h1, LinearEquiv.symm_apply_apply]
-    simp only [B', LinearMap.compl₁₂_apply, LinearEquiv.coe_coe, polarBilin_apply_apply, hg]
+    simp only [B', LinearMap.compl₁₂_apply, LinearEquiv.coe_toLinearMap, polarBilin_apply_apply, hg]
     exact TauCeti.QuadraticMap.polar_apply_of_mem_orthogonalGroup (ψ.symm g : S.Mbar).1.2 _ _
   have hBu : ∀ u v : S.Qt, B' (φ u) (φ v) = polar S.q u v := by
     intro u v
-    simp only [B', LinearMap.compl₁₂_apply, LinearEquiv.coe_coe, LinearEquiv.symm_apply_apply,
+    simp only [B', LinearMap.compl₁₂_apply, LinearEquiv.coe_toLinearMap, LinearEquiv.symm_apply_apply,
       polarBilin_apply_apply]
   rcases eq_ff_or_zero B' hB with h | h
   · have h1 : B' (φ u) (φ v) = F.ff (φ u) (φ v) := by rw [h]; rfl

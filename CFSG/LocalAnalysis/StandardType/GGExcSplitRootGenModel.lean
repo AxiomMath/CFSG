@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.StandardType.GGExcSplitRootGenDefs
 public import CFSG.LieType.Chevalley.KernelComponentRoots
 public import CFSG.HardMathSupport.Timmesfeld.RootAut.Count
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -12,27 +13,6 @@ open CFSG.Blueprint.Chevalley CFSG.LieType.Chevalley
   CFSG.LocalAnalysis.ComponentInitial.FourGroupChevalley TableBExc.E6Three Multiplicative
 
 variable {τ : Tag} {K : Type} [Field K] {p : ℕ}
-
-private theorem two_ne_zero_zmod {p : ℕ} [Fact p.Prime] (hp2 : p ≠ 2) :
-    (2 : ZMod p) ≠ 0 := by
-  change ((2 : ℕ) : ZMod p) ≠ 0
-  intro h
-  exact hp2 ((Nat.prime_dvd_prime_iff_eq Fact.out Nat.prime_two).mp
-    ((ZMod.natCast_eq_zero_iff 2 p).mp h))
-
-private theorem sum_alpha_mul_corootPair
-    {τ : Tag} {α : Fin τ.rank → ℤ} (hα : IsRoot τ α) :
-    ∑ i, α i * corootPair α (Pi.single i 1) = 2 := by
-  have hv : α = ∑ i, α i • (Pi.single i 1 : Fin τ.rank → ℤ) := by
-    funext k
-    simp [Finset.sum_apply, Pi.single_apply]
-  have hlin := CFSG.HardMathSupport.Timmesfeld.RootAut.corootPair_sum hα Finset.univ α
-    (fun i => (Pi.single i 1 : Fin τ.rank → ℤ))
-  rw [← hv] at hlin
-  rw [← hlin]
-  have hpos := iform_self_pos_of_isRoot hα
-  refine mul_right_cancel₀ hpos.ne' ?_
-  rw [corootPair_mul hα α]
 
 theorem excRefl_apply
     {τ : Tag} {p : ℕ} {α : Fin τ.rank → ℤ} (hα : IsRoot τ α)
@@ -118,9 +98,9 @@ theorem excRefl_excRefl {α : Fin τ.rank → ℤ} (hα : IsRoot τ α) (t : Fin
 theorem excRefl_eq_self_iff [Fact p.Prime] (hp2 : p ≠ 2) {α : Fin τ.rank → ℤ}
     (hα : IsRoot τ α) (t : Fin τ.rank → ZMod p) :
     excRefl α t = t ↔ ∑ j, (α j : ZMod p) * t j = 0 := by
-  have h2ne : (2 : ZMod p) ≠ 0 := two_ne_zero_zmod hp2
+  have h2ne : (2 : ZMod p) ≠ 0 := two_ne_zero_of_ne_two hp2
   have hsum : (∑ i, (α i : ZMod p) * (corootPair α (Pi.single i 1) : ZMod p)) = 2 := by
-    have := congrArg (fun z : ℤ => (z : ZMod p)) (sum_alpha_mul_corootPair hα)
+    have := congrArg (fun z : ℤ => (z : ZMod p)) (StepTwoToralIndex.sum_mul_corootPair_single hα)
     simpa using this
   constructor
   · intro h
@@ -145,9 +125,9 @@ theorem excRefl_eq_self_iff [Fact p.Prime] (hp2 : p ≠ 2) {α : Fin τ.rank →
 
 theorem card_fix_excRefl [Fact p.Prime] (hp2 : p ≠ 2) {α : Fin τ.rank → ℤ} (hα : IsRoot τ α) :
     Nat.card {t // excRefl (p := p) α t = t} * p = p ^ τ.rank := by
-  have h2ne : (2 : ZMod p) ≠ 0 := two_ne_zero_zmod hp2
+  have h2ne : (2 : ZMod p) ≠ 0 := two_ne_zero_of_ne_two hp2
   have hsum : (∑ i, (α i : ZMod p) * (corootPair α (Pi.single i 1) : ZMod p)) = 2 := by
-    have := congrArg (fun z : ℤ => (z : ZMod p)) (sum_alpha_mul_corootPair hα)
+    have := congrArg (fun z : ℤ => (z : ZMod p)) (StepTwoToralIndex.sum_mul_corootPair_single hα)
     simpa using this
   have hαmod : ∃ i, (α i : ZMod p) ≠ 0 := by
     by_contra h
@@ -214,8 +194,8 @@ theorem excWeyl_mem_excComp (α : {α : Fin τ.rank → ℤ // IsRoot τ α}) :
     excWeyl (K := K) α ∈ excComp α.1 := by
   rw [excComp, Subgroup.mem_subgroupOf]
   change rootWeylOne τ K α.1 ∈ rootSpan τ K {α.1, -α.1}
-  exact (sup_le (rootSubgroup_le_rootSpan (Set.mem_insert _ _))
-    (rootSubgroup_le_rootSpan (Set.mem_insert_of_mem _ (Set.mem_singleton _))))
+  exact (sup_le (HardMathSupport.Foote.Coordinator.SplitFrame.Heis.rootSubgroup_le_rootSpan_of_mem (Set.mem_insert _ _))
+    (HardMathSupport.Foote.Coordinator.SplitFrame.Heis.rootSubgroup_le_rootSpan_of_mem (Set.mem_insert_of_mem _ (Set.mem_singleton _))))
     (rootWeylOne_spec (K := K) α.2).1
 
 end Weyl

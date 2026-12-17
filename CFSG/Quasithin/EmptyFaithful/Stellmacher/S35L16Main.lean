@@ -3,6 +3,7 @@ module
 public import CFSG.Quasithin.EmptyFaithful.Stellmacher.S35L16R
 public import CFSG.Quasithin.EmptyFaithful.Stellmacher.S35L16Rk
 public import CFSG.Quasithin.EmptyFaithful.Stellmacher.S35L16Rank
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -40,7 +41,7 @@ theorem claim16a_II (hS : Sit H M S) : Claim16a H M := by
     exact (idx_orth_eq_two_iff _).mpr hsw
   have hAb := isElemAb_bar2 ca (Vn_isElemAbelian hS β)
   have hAq := isQuad_bar2 ca hle1 (PD_quadratic hS hp).1
-  obtain ⟨v, hv, hvQ⟩ := IsConcreteLE.not_le_iff_exists.mp hp.not_le
+  obtain ⟨v, hv, hvQ⟩ := not_le_iff_exists_mem_notMem.mp hp.not_le
   have hvs : v ∈ stab α' := hle1 hv
   have hg1 : ca.θ ⟨v, hvs⟩ ≠ 1 := fun h => hvQ ((ca.ker_iff hS hp.vδ' _).mp h)
   have hgA : ca.θ ⟨v, hvs⟩ ∈ ca.bar (Vn β) := ca.mem_bar_of_mem hv hvs

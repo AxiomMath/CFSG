@@ -59,7 +59,7 @@ theorem classBSwapOne (h45 : Sec4.Item4_5) (h47 : Sec4.Inputs47ClassesD4) (h84 :
     · exact KFacts.InducesStdKind.inducesOuterTheta Y h' (by decide)
   have hJdef : sec8J X a = inSubgroup perfectResidual (X ⊓ Subgroup.centralizer ({a} : Set G)) :=
     rfl
-  have hJX : sec8J X a ≤ X := (Item87Proof.residual_le _).trans inf_le_left
+  have hJX : sec8J X a ≤ X := (PartOne.FieldFix.inSubgroup_perfectResidual_le_self _).trans inf_le_left
   have hJY : sec8J X a ≤ Y := le_sup_right.trans hIJ
   have hJb : sec8J X a ≤ Subgroup.centralizer ({b} : Set G) := hJX.trans hXb
   have hJp : Group.IsPerfect (sec8J X a) := Item87Proof.isPerfect_residual _
@@ -132,7 +132,7 @@ theorem classBSwapOne (h45 : Sec4.Item4_5) (h47 : Sec4.Inputs47ClassesD4) (h84 :
       have hNY := card_quot_theta_eq_of_isSimpleGroup hJY hM1 hS
       have h3 := card_le_three_mul_card_inSubgroup_perfectResidual_of_isoPGUThree hm2 hP
       have hle := Subgroup.card_le_of_le
-        (Item87Proof.residual_le (barCentralizer (Subgroup.zpowers b) Y))
+        (PartOne.FieldFix.inSubgroup_perfectResidual_le_self (barCentralizer (Subgroup.zpowers b) Y))
       have hcard := CFSG.HardMathSupport.Lang.E27Lie.card_isoPGUThree (by omega) hP
       rw [← hNY, hcard] at h3
       rw [← hNY, hcard] at hle

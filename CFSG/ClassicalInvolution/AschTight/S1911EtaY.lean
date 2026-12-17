@@ -2,6 +2,7 @@ module
 
 public import CFSG.ClassicalInvolution.AschTight.S1911Eta3
 public import CFSG.ClassicalInvolution.AschTight.E2StarTargets
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -79,7 +80,7 @@ theorem inf_sec19Y_eq_bot (hd : Sec19DataT p f K z S W L t V) : V ⊓ sec19Y K z
     have h1 : orderOf x ≠ 1 := fun h => hx1 (orderOf_eq_one_iff.mp h)
     omega
   have htx : t ∈ Subgroup.zpowers x :=
-    mem_of_le_member hd.invL ((Subgroup.zpowers_le.mpr hx.1).trans (le_member hd))
+    AscL62.mem_of_uniqueInvolution_of_pGroup hd.invL ((Subgroup.zpowers_le.mpr hx.1).trans (le_member hd))
       ((hΩ.isPGroup_of_mem_USet hd.tight.branch.odd hd.memV).to_le
         (Subgroup.zpowers_le.mpr hx.1)) h2
   exact not_mem_centralizer_inf hd0 hd.memL (member_ne hd) hd.invL
@@ -93,7 +94,7 @@ theorem inf_inf_sec19Y_eq_bot (hd : Sec19DataT p f K z S W L t V) :
 
 theorem card_sup_inf_sec19Y (hd : Sec19DataT p f K z S W L t V) :
     Nat.card ↥(V ⊔ (W ⊓ sec19Y K z)) = Nat.card V * Nat.card ↥(W ⊓ sec19Y K z) :=
-  card_sup_of_comm (fun a ha b hb => comm_of_mem hd.toSec19Data a (hd.leW ha) b hb.1)
+  card_sup_of_commute_of_inf (fun a ha b hb => comm_of_mem hd.toSec19Data a (hd.leW ha) b hb.1)
     (inf_inf_sec19Y_eq_bot hd)
 
 theorem sup_inf_sec19Y_eq (hd : Sec19DataT p f K z S W L t V) :

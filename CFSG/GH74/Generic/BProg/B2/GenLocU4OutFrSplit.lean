@@ -6,6 +6,7 @@ import CFSG.GH74.Generic.BProg.B2.GenLocL5Sign
 public import CFSG.GH74.Generic.BProg.B2.GenLocU4ExtFrame
 public import CFSG.GH74.Generic.BProg.B2.GenLocU4OutNF
 public import CFSG.LocalAnalysis.ComponentInitial.LinearInvolutionFixedField
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -123,7 +124,7 @@ theorem exists_sym2_nf [Finite K] (h : UnitaryFieldData p f K) (hp2 : p ≠ 2)
     exact (h.prime.odd_of_ne_two hp2).pow
   have : Finite h.fixedField := inferInstance
   obtain ⟨Q', hQ'⟩ := GenLocL5Sign.exists_orthogonal_congr
-    (GenLocU4OutFrame.ringChar_ne_two_of_odd hodd) S' hS'sym
+    (ComponentClassification.Sol76.Sig.GSYard02.ringChar_ne_two_of_odd_card hodd) S' hS'sym
   set Q : Matrix (Fin 2) (Fin 2) K :=
     (Q' : Matrix (Fin 2) (Fin 2) h.fixedField).map h.fixedField.subtype with hQdef
   have hQbar : Q.map h.bar = Q := map_fixedField_bar h _
@@ -250,11 +251,6 @@ theorem exists_sym2_nf_pm [Finite K] (hp : p.Prime) (hp2 : p ≠ 2) (hK : Nat.ca
 theorem bd_transpose (B B' : Matrix (Fin 2) (Fin 2) K) : (bd B B')ᵀ = bd Bᵀ B'ᵀ := by
   ext i j
   fin_cases i <;> fin_cases j <;> simp [bd]
-
-theorem bd_map {q : ℕ} (hq : q ≠ 0) (B B' : Matrix (Fin 2) (Fin 2) K) :
-    (bd B B').map (· ^ q) = bd (B.map (· ^ q)) (B'.map (· ^ q)) := by
-  ext i j
-  fin_cases i <;> fin_cases j <;> simp [bd, zero_pow hq]
 
 theorem bd_diag (a b : Fin 2 → K) :
     bd (Matrix.diagonal a) (Matrix.diagonal b) = Matrix.diagonal ![a 0, a 1, b 0, b 1] := by

@@ -1,21 +1,13 @@
 module
 
 public import CFSG.Timmesfeld.Orders.ExceptionalUntwisted
+import CFSG.Mathlib.Data.Nat.Factorization.Defs
 
 public section
 
 namespace CFSG.RankThree.OrdinaryECrossPrime
 
 open CFSG.Blueprint.Chevalley CFSG.Timmesfeld.ExceptionalOrders CFSG.Open
-
-theorem ordProj_list_prod (p : ℕ) :
-    ∀ L : List ℕ, (∀ x ∈ L, x ≠ 0) → ordProj[p] L.prod = (L.map fun x => ordProj[p] x).prod
-  | [], _ => by simp
-  | x :: L, h => by
-    rw [List.prod_cons, Nat.ordProj_mul p (h x List.mem_cons_self)
-      (List.prod_ne_zero fun h0 => h 0 (List.mem_cons_of_mem x h0) rfl),
-      ordProj_list_prod p L fun y hy => h y (List.mem_cons_of_mem x hy), List.map_cons,
-      List.prod_cons]
 
 theorem ordProj_div_of_not_dvd {p N e : ℕ} (hN : N ≠ 0) (he : e ∣ N) (hpe : ¬ p ∣ e) :
     ordProj[p] (N / e) = ordProj[p] N := by

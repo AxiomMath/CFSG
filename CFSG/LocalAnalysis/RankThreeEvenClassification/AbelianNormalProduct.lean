@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.RankThreeEvenClassification.NormalizedProduct
+import CFSG.Mathlib.GroupTheory.GroupAction.Basic
 
 public section
 
@@ -9,24 +10,6 @@ namespace CFSG.RankThreeEvenClassification.Helpers
 universe u
 
 open scoped commutatorElement
-
-theorem abelian_inf_le_centralizer_sup {G : Type u} [Group G]
-    (first second : Subgroup G) (hfirst : IsMulCommutative first) (hsecond : IsMulCommutative second) :
-    first ⊓ second ≤ Subgroup.centralizer ((first ⊔ second : Subgroup G) : Set G) := by
-  intro element helement
-  have hcentralizer : first ⊔ second ≤ Subgroup.centralizer ({element} : Set G) := by
-    apply sup_le
-    · intro member hmember
-      apply Subgroup.mem_centralizer_singleton_iff.mpr
-      exact congrArg (fun value : first => (value : G))
-        (isMulCommutative_iff.mp hfirst ⟨member, hmember⟩ ⟨element, helement.1⟩)
-    · intro member hmember
-      apply Subgroup.mem_centralizer_singleton_iff.mpr
-      exact congrArg (fun value : second => (value : G))
-        (isMulCommutative_iff.mp hsecond ⟨member, hmember⟩ ⟨element, helement.2⟩)
-  apply Subgroup.mem_centralizer_iff.mpr
-  intro member hmember
-  exact Subgroup.mem_centralizer_singleton_iff.mp (hcentralizer hmember)
 
 theorem abelian_inf_subgroupOf_sup_le_center {G : Type u} [Group G]
     (first second : Subgroup G) (hfirst : IsMulCommutative first) (hsecond : IsMulCommutative second) :

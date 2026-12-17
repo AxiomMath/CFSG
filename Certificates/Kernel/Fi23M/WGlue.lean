@@ -3,6 +3,7 @@ module
 
 public import CFSG.Sporadic.Fi23.SetupBase
 public import CFSG.Certificates.Kernel.Spor.ConjIndexSound
+import CFSG.Init.Data.UInt.BasicAux
 
 public section
 
@@ -27,7 +28,7 @@ theorem limb3_hi {x0 x1 x2 x3 : UInt64} (h : join x0 x1 x2 x3 >>> 253 = 0) :
     have e2 : (253 + t) % 64 = 61 + t := by omega
     rw [e1, e2] at h'
     simpa [limb] using h'
-  · exact testBit_toNat_ge x3 (by omega)
+  · exact CFSG.testBit_toNat_ge x3 (by omega)
 
 theorem W.canon_of_V {a : W}
     (h : (a.toV.wf && a.toV.p >>> 253 == 0 && a.toV.m >>> 253 == 0) = true) :

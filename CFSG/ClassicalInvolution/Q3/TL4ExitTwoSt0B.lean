@@ -14,28 +14,28 @@ variable {A B : Type} [Group A] [Group B]
 
 theorem IsL2Sq.of_mulEquiv (e : A ≃* B) (h : IsL2Sq A) : IsL2Sq B := by
   obtain ⟨p, f, hp, hp2, hf, hl⟩ := h
-  exact ⟨p, f, hp, hp2, hf, CFSG.LieType.CurtisTits.lieModel_of_mulEquiv e hl⟩
+  exact ⟨p, f, hp, hp2, hf, LieModel.of_mulEquiv e hl⟩
 
 theorem IsL3Ge5.of_mulEquiv (e : A ≃* B) (h : IsL3Ge5 A) : IsL3Ge5 B := by
   obtain ⟨p, f, hp, hp2, hq, hl⟩ := h
-  exact ⟨p, f, hp, hp2, hq, CFSG.LieType.CurtisTits.lieModel_of_mulEquiv e hl⟩
+  exact ⟨p, f, hp, hp2, hq, LieModel.of_mulEquiv e hl⟩
 
 theorem IsU3Ge5.of_mulEquiv (e : A ≃* B) (h : IsU3Ge5 A) : IsU3Ge5 B := by
   obtain ⟨p, f, hp, hp2, hq, hl⟩ := h
-  exact ⟨p, f, hp, hp2, hq, CFSG.LieType.CurtisTits.lieModel_of_mulEquiv e hl⟩
+  exact ⟨p, f, hp, hp2, hq, LieModel.of_mulEquiv e hl⟩
 
 theorem IsU33.of_mulEquiv (e : A ≃* B) (h : IsU33 A) : IsU33 B :=
-  CFSG.LieType.CurtisTits.lieModel_of_mulEquiv e h
+  LieModel.of_mulEquiv e h
 
 theorem IsM12.of_mulEquiv (e : A ≃* B) (h : IsM12 A) : IsM12 B := by
   obtain ⟨e'⟩ := h
   exact ⟨e.symm.trans e'⟩
 
 theorem IsSp62.of_mulEquiv (e : A ≃* B) (h : IsSp62 A) : IsSp62 B :=
-  CFSG.LieType.CurtisTits.lieModel_of_mulEquiv e h
+  LieModel.of_mulEquiv e h
 
 theorem IsO8p2.of_mulEquiv (e : A ≃* B) (h : IsO8p2 A) : IsO8p2 B :=
-  CFSG.LieType.CurtisTits.lieModel_of_mulEquiv e h
+  LieModel.of_mulEquiv e h
 
 end Types
 

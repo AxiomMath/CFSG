@@ -14,39 +14,6 @@ section Conj
 
 variable {G : Type} [Group G]
 
-theorem normalizer_le_normalizer_quasithinOmegaOneCenter (T : Subgroup G) :
-    Subgroup.normalizer (T : Set G) ≤
-      Subgroup.normalizer (quasithinOmegaOneCenter T : Set G) := by
-  have key : ∀ g ∈ Subgroup.normalizer (T : Set G), ∀ x ∈ quasithinOmegaOneCenter T,
-      g * x * g⁻¹ ∈ quasithinOmegaOneCenter T := by
-    intro g hg x hx
-    have hle : quasithinOmegaOneCenter T ≤
-        (quasithinOmegaOneCenter T).comap (MulAut.conj g).toMonoidHom := by
-      refine (Subgroup.closure_le _).mpr fun z hz => ?_
-      obtain ⟨⟨hzT, hzC⟩, hz2⟩ := hz
-      show (MulAut.conj g) z ∈ quasithinOmegaOneCenter T
-      rw [MulAut.conj_apply]
-      apply Subgroup.subset_closure
-      refine ⟨⟨(Subgroup.mem_normalizer_iff.mp hg z).mp hzT, ?_⟩, ?_⟩
-      · show g * z * g⁻¹ ∈ Subgroup.centralizer (T : Set G)
-        rw [Subgroup.mem_centralizer_iff]
-        intro t ht
-        have hs : g⁻¹ * t * g ∈ T := by
-          have := (Subgroup.mem_normalizer_iff.mp (inv_mem hg) t).mp ht
-          simpa using this
-        have hzs := (Subgroup.mem_centralizer_iff.mp hzC) _ hs
-        calc t * (g * z * g⁻¹) = g * ((g⁻¹ * t * g) * z) * g⁻¹ := by group
-          _ = g * (z * (g⁻¹ * t * g)) * g⁻¹ := by rw [hzs]
-          _ = g * z * g⁻¹ * t := by group
-      · rw [conj_pow, hz2, mul_one, mul_inv_cancel]
-    exact hle hx
-  intro g hg
-  rw [Subgroup.mem_normalizer_iff]
-  intro x
-  refine ⟨key g hg x, fun hx => ?_⟩
-  have := key g⁻¹ (inv_mem hg) _ hx
-  simpa [mul_assoc] using this
-
 theorem conj_mem_conjClosure {Z H : Subgroup G} {g : G}
     (hgZ : ∀ z ∈ Z, g * z * g⁻¹ ∈ Z) (hgH : ∀ h ∈ H, g * h * g⁻¹ ∈ H) {x : G}
     (hx : x ∈ conjClosure Z H) : g * x * g⁻¹ ∈ conjClosure Z H := by
@@ -82,7 +49,7 @@ theorem toQTFE14 (h : Hyp1421 G T M) :
   faithful_empty := h.faithful_empty
   mc_max := h.mc_max
   t_le_mc := Subgroup.le_centralizer_iff.mp
-    ((quasithinOmegaOneCenter_le_center T).trans inf_le_right)
+    ((SzF53B2.B2Base.zb_le_S T).trans inf_le_right)
   centralizer_le_mc := le_rfl
   mc_unique := fun M' hM' hle => h.mc_max.2 M' hM'.1 hle
   two_maximal := ⟨M, h.m_max.1.1, h.m_max.1.2, h.ne_centralizer⟩
@@ -125,7 +92,7 @@ private theorem s142_normalizer_VZ_eq {Mc : Subgroup G} (h : quasithinQTFE14Cat 
     rwa [hS] at this
   have hVne : VZ T K ≠ ⊥ := fun hb =>
     h.omegaOneCenter_ne_bot (le_bot_iff.mp (hb ▸ le_conjClosure _ _))
-  exact hK.1.2 _ ⟨_, hVne, isPGroup_of_isElemAbelian hVred.2.2.1, rfl⟩ hVred.2.1
+  exact hK.1.2 _ ⟨_, hVne, LocalAnalysis.GLTheoremB.isPGroup_of_isElemAbelian' hVred.2.2.1, rfl⟩ hVred.2.1
 
 theorem normalizer_le (h : Hyp1421 G T M) :
     Subgroup.normalizer (T : Set G) ≤

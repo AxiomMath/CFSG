@@ -11,30 +11,6 @@ namespace CFSG.Quasithin.E6
 
 open CFSG.Open CFSG.QuasithinUnique
 
-theorem exists_prime_dvd_two_pow_sub_one_ne_three {n : ℕ} (hn : 3 ≤ n) :
-    ∃ p : ℕ, p.Prime ∧ p ∣ 2 ^ n - 1 ∧ p ≠ 3 := by
-  by_contra hall
-  push Not at hall
-  have hpos : 2 ^ n - 1 ≠ 0 := by
-    have : 2 ≤ 2 ^ n := Nat.le_self_pow (by omega) 2
-    omega
-  obtain ⟨k, h3⟩ : ∃ k : ℕ, 2 ^ n - 1 = 3 ^ k :=
-    ⟨_, Nat.eq_prime_pow_of_unique_prime_dvd hpos fun hp hd => hall _ hp hd⟩
-  have h8 : (2 ^ n - 1) % 8 = 7 := by
-    have : 2 ^ n = 8 * 2 ^ (n - 3) := by
-      rw [show (8 : ℕ) = 2 ^ 3 by norm_num, ← pow_add, Nat.add_sub_cancel' hn]
-    have h1 : 1 ≤ 2 ^ (n - 3) := Nat.one_le_two_pow
-    omega
-  have h9 : ∀ j : ℕ, 3 ^ j % 8 = 1 ∨ 3 ^ j % 8 = 3 := by
-    intro j
-    induction j with
-    | zero => left; rfl
-    | succ j ih =>
-      rw [pow_succ, Nat.mul_mod]
-      rcases ih with h | h <;> rw [h] <;> simp
-  rw [h3] at h8
-  rcases h9 k with h | h <;> omega
-
 theorem padicValNat_lt_padicValNat_two_pow_sub_one {p n : ℕ} [hp : Fact p.Prime] (hp2 : p ≠ 2)
     (hn : n ≠ 0) (hpd : p ∣ 2 ^ n - 1) : padicValNat p n < padicValNat p (2 ^ n - 1) := by
   have hp1 : Odd p := hp.out.odd_of_ne_two hp2

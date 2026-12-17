@@ -15,28 +15,6 @@ section Matrices
 
 variable {L : Type} [Field L]
 
-theorem nSL_eq_uvu (c : Lˣ) :
-    nSL c = uSL (c : L) * vSL (-((c⁻¹ : Lˣ) : L)) * uSL (c : L) := by
-  have hc : (c : L) ≠ 0 := c.ne_zero
-  have hc' : ((c⁻¹ : Lˣ) : L) = (c : L)⁻¹ := by simp
-  apply Subtype.ext
-  rw [hc', Matrix.SpecialLinearGroup.coe_mul, Matrix.SpecialLinearGroup.coe_mul]
-  ext i j
-  fin_cases i <;> fin_cases j <;>
-    simp [nSL, uSL, vSL, Matrix.mul_apply, Fin.sum_univ_two]
-
-theorem WSL_eq_uvu : (WSL : SL2 L) = uSL 1 * vSL (-1) * uSL 1 := by
-  apply Subtype.ext
-  rw [Matrix.SpecialLinearGroup.coe_mul, Matrix.SpecialLinearGroup.coe_mul]
-  ext i j
-  fin_cases i <;> fin_cases j <;> simp [WSL, uSL, vSL, Matrix.mul_apply, Fin.sum_univ_two]
-
-theorem WSL_eq_vuv : (WSL : SL2 L) = vSL (-1) * uSL 1 * vSL (-1) := by
-  apply Subtype.ext
-  rw [Matrix.SpecialLinearGroup.coe_mul, Matrix.SpecialLinearGroup.coe_mul]
-  ext i j
-  fin_cases i <;> fin_cases j <;> simp [WSL, uSL, vSL, Matrix.mul_apply, Fin.sum_univ_two]
-
 theorem mul_eq_one_of_vuv_eq_uvu {a b : L} (hb : b ≠ 0)
     (h : vSL a * uSL (-b) * vSL a = uSL (-b) * vSL a * uSL (-b)) : a * b = 1 := by
   have h01 := congrArg (fun A : SL2 L => (A : Matrix (Fin 2) (Fin 2) L) 0 1) h
@@ -54,10 +32,6 @@ theorem vuv_eq_nSL (c : Lˣ) {X Y : L} (hY : Y = (c : L)) (hX : X = -(c : L)⁻�
   rw [Matrix.SpecialLinearGroup.coe_mul, Matrix.SpecialLinearGroup.coe_mul]
   ext i j
   fin_cases i <;> fin_cases j <;> simp [nSL, uSL, vSL, Matrix.mul_apply, Fin.sum_univ_two]
-
-theorem uSL_injective : Function.Injective (uSL : L → SL2 L) := fun x y h => by
-  have := congrArg (fun A : SL2 L => (A : Matrix (Fin 2) (Fin 2) L) 0 1) h
-  simpa [uSL] using this
 
 end Matrices
 
@@ -143,7 +117,7 @@ theorem QPlusModel.exists_fixed_weyl (M : QPlusModel K σ) (hdeg : Module.finran
   have hFv : ∀ c, F (ρ (vSL c)) = ρ (uSL ((b : K₂) * σ c)) := hv
   have hab : (a : K₂) * b = 1 := by
     have e1 : F (ρ WSL) = ρ (vSL (a : K₂) * uSL (-(b : K₂)) * vSL (a : K₂)) := by
-      rw [WSL_eq_uvu, map_mul, map_mul, map_mul, map_mul]
+      rw [LieType.Chevalley.WSL_eq_uSL_mul_vSL_mul_uSL, map_mul, map_mul, map_mul, map_mul]
       simp only [hFu, hFv, hσ1, hσm1, mul_one, mul_neg, map_mul]
     have e2 : F (ρ WSL) = ρ (uSL (-(b : K₂)) * vSL (a : K₂) * uSL (-(b : K₂))) := by
       rw [WSL_eq_vuv, map_mul, map_mul, map_mul, map_mul]
@@ -153,7 +127,7 @@ theorem QPlusModel.exists_fixed_weyl (M : QPlusModel K σ) (hdeg : Module.finran
   have hbσ : (b : K₂) * σ a = 1 := by
     have h1 : F (F (ρ (uSL 1))) = ρ (uSL 1) := hF2 _
     rw [hFu 1, hσ1, mul_one, hFv, ← hσ1] at h1
-    have := uSL_injective (hinj h1)
+    have := ClassicalInvolution.ModelFacts.LeviE6.uSL_injective_E6 (hinj h1)
     simpa using this
   have hσa : σ (a : K₂) = a := by
     have hb : (b : K₂) = (a : K₂)⁻¹ := eq_inv_of_mul_eq_one_right hab

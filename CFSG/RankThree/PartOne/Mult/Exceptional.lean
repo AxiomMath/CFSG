@@ -6,6 +6,7 @@ public import CFSG.Adapters.TauCetiExceptional.EvenAll
 public import CFSG.RankThree.Chevalley.SmallReeCentralExtension
 public import CFSG.LocalAnalysis.SectionRank.LargeRee.SuzukiData
 public import CFSG.LocalAnalysis.SectionRank.TitsCover
+import CFSG.Shared.Open.GriessAllModelsStatement_2
 
 public section
 
@@ -56,20 +57,6 @@ theorem exists_index_of_chevalley (hB : CFSG.TauCetiBridge.Even.ChevalleyBridges
     obtain ⟨b⟩ := hB.trialityD4 q hv K (by rw [hK, hq]) σ (fun x => by rw [hq]; exact hσ x)
     exact ⟨⟨_, hv⟩, ⟨rfl, rfl⟩, ⟨e.trans b⟩⟩
 
-theorem card_center_dvd_of_lieModel
-    (hGA : CFSG.Open.GriessAllModelsStatement)
-    {K : Type} [Group K] [Finite K] (hK : CFSG.IsQuasisimple K) {t : StatedLieTag}
-    {n ℓ f : ℕ} (hm : Models.LieModel (K ⧸ Subgroup.center K) t n ℓ f) :
-    Nat.card (Subgroup.center K) ∣ ((genericOrders t n ℓ f).1 * (genericOrders t n ℓ f).2) *
-      ((exceptionalOrders t n ℓ f).1 * (exceptionalOrders t n ℓ f).2) := by
-  have : Group.IsPerfect K := hK.1
-  obtain ⟨-, ⟨e⟩⟩ := hGA _ t n ℓ f hm
-  have h1 := ComponentClassification.FooteLit.card_center_dvd_card_hopfMultiplier (Q := K)
-    (MulEquiv.refl (K ⧸ Subgroup.center K))
-  rw [Nat.card_congr (RankThree.PerfectCover.hopfMultiplierEquivGriess _).symm.toEquiv,
-    Nat.card_congr e.toEquiv, card_generic_exceptional] at h1
-  exact h1
-
 open CFSG.SectionRank in
 theorem exceptionalCenterSmallPrimes_of_griess
     (hGA : CFSG.Open.GriessAllModelsStatement) :
@@ -82,7 +69,7 @@ theorem exceptionalCenterSmallPrimes_of_griess
       CFSG.TauCetiBridge.Even.chevalleyBridgesAll hM.1.1 ht hM
     have hm : Models.LieModel (K ⧸ Subgroup.center K) t 0 ℓ d :=
       ⟨hM.1, Or.inr ⟨rfl, dd, hdd, he⟩⟩
-    have hdvd := card_center_dvd_of_lieModel hGA hK hm
+    have hdvd := OddStandard.SmallF3.Omega.l34g_card_center_dvd_table hGA hK hm
     rcases prime_dvd_table hp hp3 (hpZ.trans hdvd) with ⟨rfl, -, -⟩ | ⟨rfl, -, -⟩ <;>
       simp [chevalleyExceptionalTags] at ht
   all_goals

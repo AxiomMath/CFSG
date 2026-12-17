@@ -53,13 +53,6 @@ private theorem eq_one_of_cube_of_three_mul {c : F} (hc : c ^ 3 = 1) (h : 3 * c 
     exact sub_eq_zero.mp (pow_eq_zero_iff (by norm_num) |>.mp this)
   · exact mul_left_cancel₀ h3 (by rw [h]; ring)
 
-private theorem std0_apply (A : GL (Fin 3) F) (δ : F ≃+* F)
-    (g : Matrix.SpecialLinearGroup (Fin 3) F) :
-    (conjAut 3 F A * fieldAut 3 F δ) (proj 3 F g) =
-      proj 3 F (CFSG.ComponentClassification.CatalogueBHigherLinearAction.slConjugation 3 F A
-        (Matrix.SpecialLinearGroup.map δ.toRingHom g)) := by
-  rw [MulAut.mul_apply, fieldAut_proj, conjAut_proj]
-
 private theorem fix0 {A : GL (Fin 3) F} {δ : F ≃+* F}
     {g : Matrix.SpecialLinearGroup (Fin 3) F}
     (h : (conjAut 3 F A * fieldAut 3 F δ) (proj 3 F g) = proj 3 F g) :
@@ -163,13 +156,6 @@ private theorem elemSL_inv (i j : Fin 3) (hij : i ≠ j) (a : F) :
   simp only [Matrix.one_mul, Matrix.mul_one, add_zero]
   rw [add_assoc, h1, add_zero]
 
-private theorem std1_apply (A : GL (Fin 3) F) (δ : F ≃+* F)
-    (g : Matrix.SpecialLinearGroup (Fin 3) F) :
-    (conjAut 3 F A * fieldAut 3 F δ * dualAut 3 F) (proj 3 F g) =
-      proj 3 F (CFSG.ComponentClassification.CatalogueBHigherLinearAction.slConjugation 3 F A
-        (Matrix.SpecialLinearGroup.map δ.toRingHom (g⁻¹).transpose)) := by
-  rw [MulAut.mul_apply, MulAut.mul_apply, dualAut_proj, fieldAut_proj, conjAut_proj]
-
 private theorem coe_map_transpose_inv_elemSL (δ : F ≃+* F) (i j : Fin 3) (hij : i ≠ j) :
     ((Matrix.SpecialLinearGroup.map δ.toRingHom ((elemSL i j hij (1 : F))⁻¹).transpose :
       Matrix.SpecialLinearGroup (Fin 3) F) : Matrix (Fin 3) (Fin 3) F) =
@@ -263,7 +249,7 @@ theorem eq_one_of_fix_fixedField [Finite F] {ψ δ : F ≃+* F} (hodd : Odd (ord
     have h := FixedPoints.finrank_eq_card (Subgroup.zpowers ψ) F
     rw [Fintype.card_eq_nat_card, Nat.card_zpowers] at h
     exact h
-  let δ' : F ≃ₐ[fixedField ψ] F := AlgEquiv.ofRingEquiv (f := δ) (fun x => hfix x x.2)
+  let δ' : F ≃ₐ[fixedField ψ] F := AlgEquiv.ofCommutes (e := δ) (fun x => hfix x x.2)
   have hpow : ∀ k : ℕ, (δ' ^ k).toRingEquiv = δ ^ k := by
     intro k
     induction k with

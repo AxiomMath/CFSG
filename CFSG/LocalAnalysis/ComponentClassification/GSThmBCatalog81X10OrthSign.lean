@@ -37,7 +37,7 @@ theorem symmDiff_pair_pair {d : ℕ} {a b c : Fin d} (hab : a ≠ b) (hac : a �
 
 theorem compl_nonempty_of_card_le {d : ℕ} {T : Finset (Fin d)} (hT : T.card ≤ 4) (hd : 5 ≤ d) :
     Tᶜ.Nonempty := by
-  rw [Finset.nonempty_iff_ne_empty]
+  rw [← Finset.ne_empty_iff_nonempty]
   intro h
   have := Finset.card_compl T
   rw [h, Finset.card_empty, Fintype.card_fin] at this

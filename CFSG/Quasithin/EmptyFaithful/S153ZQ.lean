@@ -100,7 +100,7 @@ theorem d391V_proved : D391V := by
   have hΛ : ∀ g : ↥M, ∀ l ∈ Mp.subgroupOf M, g * l * g⁻¹ ∈ Mp.subgroupOf M :=
     fun g l hl => hMn (g : MulAut W) g.2 (l : MulAut W) hl
   have hT : IsSylowTwoOf (T.subgroupOf M) (⊤ : Subgroup ↥M) :=
-    Z391.isSylowTwoOf_subgroupOf_top hD.hyp.sylow
+    isSylowTwoOf_subgroupOf_top'' hD.hyp.sylow
   have hAT₀ : A.subgroupOf M ≤ T.subgroupOf M := fun x hx => hAT hx
   have hAc : ∀ x ∈ A.subgroupOf M, ∀ y ∈ A.subgroupOf M, x * y = y * x :=
     fun x hx y hy => Subtype.ext (hA.2.2.1 _ hx _ hy)
@@ -256,7 +256,7 @@ theorem d391V_proved : D391V := by
     exact_mod_cast e3
   obtain ⟨A', hA'2, -, hA'r⟩ := kq_le_iff.1 hle
   have hFF : IsFFModule (autSec (Mp ⊔ T) V (V ⊓ fixV Mp)) :=
-    (isFFModule_iff (Bridge.sec_sq_eq_one hexp V (V ⊓ fixV Mp))).2 ⟨A', hA'2, hA'r⟩
+    (isFFModule_iff (CGT.PushingUpLit.BHS.sec_sq_eq_one' hexp V (V ⊓ fixV Mp))).2 ⟨A', hA'2, hA'r⟩
   exact Z391.isFFModule_autSec_inf hFF
 
 theorem d391L_of_deep (hD : D391Deep) : D391L :=

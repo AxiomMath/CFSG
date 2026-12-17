@@ -4,6 +4,8 @@ public import CFSG.RankThree.S4Free.Stellmacher29
 public import CFSG.Timmesfeld.Orders.Bang
 import CFSG.LocalAnalysis.SectionRank.SuzukiCover
 import CFSG.LocalAnalysis.ShultStronglyClosedTI.SuzukiModelPointStructureTransport
+import CFSG.Mathlib.GroupTheory.Index
+import CFSG.Shared.ThirdParty.QiuzhenCFSG.BenderSuzuki.External.Huppert.XI.theorem_3_3
 
 public section
 
@@ -140,7 +142,7 @@ theorem dimOn_le_dimOn_add_of_relIndex_le {A A₀ : Subgroup (MulAut V)} (hA : I
   have h1 := Subgroup.relIndex_mul_relIndex (centSub U ⊓ A₀) A₀ A inf_le_right hA₀
   rw [Subgroup.inf_relIndex_right] at h1
   have h2 : (centSub U).relIndex A ≤ (centSub U ⊓ A₀).relIndex A :=
-    Subgroup.relIndex_le_of_le_left inf_le_left (relIndex_ne_zero_of_finite _ _)
+    Subgroup.relIndex_le_of_le_left inf_le_left (relIndex_ne_zero_of_finite' _ _)
   have h3 : (centSub U).relIndex A ≤ 2 ^ (dimOn A₀ U + k) := by
     rw [pow_add]
     calc (centSub U).relIndex A ≤ (centSub U ⊓ A₀).relIndex A := h2
@@ -177,7 +179,7 @@ theorem inf_oTwo_le_quotTriv_of_sup {S M A L : Subgroup (MulAut V)} {Z₀ U : Su
     exact (fixV L).one_mem
   · rw [← hsup l hl hlM, fixV_sup_eq_inf]
     refine ⟨hq (Subgroup.subset_closure ⟨b, hbA, l z, rfl⟩), ?_⟩
-    rw [fixV_map_conj]
+    rw [CGT.PushingUpLit.BHS.Glauberman.fixV_map_conj]
     have hb' : l⁻¹ * b * l ∈ S := by
       have := conj_mem_map_oTwo (L := L) (L.inv_mem hl) hbO
       rw [inv_inv] at this
@@ -226,7 +228,7 @@ theorem false_of_szCore (hV : ∀ v : V, v ^ 2 = 1) {S M A L : Subgroup (MulAut 
   have hs1 : 1 ≤ codimOn A U := by
     by_contra h0
     have hC0 : mRel (U ⊓ fixV L) U = 0 := by omega
-    rw [mRel_eq_zero_iff (isPGroup_subgroup hV U)] at hC0
+    rw [mRel_eq_zero_iff (H47W.isPGroup_two_sub hV U)] at hC0
     exact hxM (hLM ⟨hxL, centSub_le_stabSub Z₀ fun z hz => (hC0 (hZU hz)).2 x hxL⟩)
   have hA2 : IsPGroup 2 A := fun g => ⟨1, Subtype.ext (by simpa using hAel.2 g g.2)⟩
   have hdA := dimOn_le_dimOn_add_of_relIndex_le hA2 inf_le_left hidx U
@@ -265,7 +267,7 @@ theorem false_of_szCore (hV : ∀ v : V, v ^ 2 = 1) {S M A L : Subgroup (MulAut 
     mRel_le_of_le_right (hQ2.to_le hB₀Q) hA₀B₀
   have hcB₀ : codimOn B₀ U ≤ codimOn A U := by
     have h1 : fixV A ⊓ U ≤ fixV B₀ := fun v hv b hb => hB₀F hb v ⟨hv.2, hv.1⟩
-    have h2 := mRel_le_of_le_left (isPGroup_subgroup hV U) h1
+    have h2 := mRel_le_of_le_left (H47W.isPGroup_two_sub hV U) h1
     rwa [show mRel (fixV A ⊓ U) U = codimOn A U by
       unfold codimOn mRel; rw [Subgroup.inf_relIndex_right]] at h2
   have hdB₀ : dimOn B₀ U < codimOn A U := by
@@ -290,7 +292,7 @@ theorem false_of_szCore (hV : ∀ v : V, v ^ 2 = 1) {S M A L : Subgroup (MulAut 
     rintro _ ⟨b, hb, rfl⟩
     intro w hw
     obtain ⟨hwU, hwA⟩ := hw
-    rw [fixV_map_conj] at hwA
+    rw [CGT.PushingUpLit.BHS.Glauberman.fixV_map_conj] at hwA
     obtain ⟨v, hv, rfl⟩ := hwA
     have hvU : v ∈ U := ((hLU hxL) v).1 hwU
     have hbv : b v = v := hB₀F hb v ⟨hvU, hv⟩
@@ -298,7 +300,7 @@ theorem false_of_szCore (hV : ∀ v : V, v ^ 2 = 1) {S M A L : Subgroup (MulAut 
       MulAut.inv_apply_self, hbv]
   have hdB₀x : dimOn B₀x U = dimOn B₀ U := by
     have h := dimOn_map_conj x B₀ U
-    rwa [map_eq_self_of_mem_stabSub (hLU hxL), ← hB₀x] at h
+    rwa [ASVolI.ChH.Transport.map_eq_self_of_mem_stabSub (hLU hxL), ← hB₀x] at h
   have hlow := dimOn_add_dimOn_le hQU hQ2 hB₀Q hB₀xQ hB₀F hB₀xF hsup'
   have hup := dimOn_le_two_mul_dimOn hV hQ2 hQT hQC (hLU haL) ha2 (hQN haL) (hLC a haL)
   rw [b2, ← hB₀] at hup
@@ -336,7 +338,7 @@ theorem exists_pow_eq_one_not_mem {G : Type*} [Group G] [Finite G] {L : Subgroup
       ((2 ^ (2 * a + 1)) ^ 2 + 1) * (2 ^ (2 * a + 1)) ^ 2 * (2 ^ (2 * a + 1) - 1) := by
     rw [Nat.card_congr e.toEquiv, Nat.card_congr
       (CFSG.ShultStronglyClosedTI.SuzukiModel.suzukiGroupEquivSuzukiMatrixGroup hK).toEquiv]
-    exact CFSG.SectionRank.card_suzukiMatrixGroup (m := a) (by omega)
+    exact BenderSuzuki.lemma114_suzukiMatrixGroup_card_formula (m := a) (by omega)
   have hpq : p ∣ (2 ^ (2 * a + 1)) ^ 2 + 1 := by
     rw [← pow_mul]
     refine (hp.dvd_add_one_iff (by omega) _).mpr ⟨⟨1, by ring⟩, fun h => ?_⟩
@@ -386,7 +388,7 @@ theorem false_of_szData (hV : ∀ v : V, v ^ 2 = 1) {S M A L : Subgroup (MulAut 
   obtain ⟨p, hp⟩ := exists_isPrimitivePrimeDivisor (k := 4 * (2 * a + 1)) (by omega) (by omega)
   obtain ⟨y, hyL, t, hy, hyR⟩ := exists_pow_eq_one_not_mem ha hK e hp
   have hLC : L ≤ stabSub (U ⊓ fixV L) :=
-    le_stabSub_of_forall_apply_mem fun l hl c hc => by rw [hc.2 l hl]; exact hc
+    Quasithin.le_stabSub_of_forall fun l hl c hc => by rw [hc.2 l hl]; exact hc
   have hyfpf := forall_mem_of_chief hp (by omega) hyL hy hyR inf_le_left hLC hchief hLU
   exact false_of_szCore hV hS hSM hMZ hLM hAel hq hZA hgt hAL hLnM hsup hOS hZU hLU hgen hAU
     h25a hbA h25b (by omega) hidx hp hyL hy hyfpf

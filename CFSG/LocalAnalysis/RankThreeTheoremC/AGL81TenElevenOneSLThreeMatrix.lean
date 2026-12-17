@@ -4,6 +4,7 @@ public import CFSG.RankThree.PartTwo.Sec4.LThreePiTypes
 import CFSG.RankThree.PartTwo.Sec4.LThreePiFixed
 import CFSG.RankThree.PartTwo.Sec4.LThreePiRank
 import CFSG.LocalAnalysis.RankThreeTheoremC.AGL81TenElevenOneTypeThreeGroup
+import CFSG.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
 
 public section
 
@@ -195,30 +196,6 @@ theorem mem_zpowers_of_commute_irred (hK : PiField true p f K) (hq : ModThree tr
     exact pow_dvd_pow 3 hb1 |>.trans (by norm_num)
   exact mem_zpowers_of_pow_three_eq_one hcyc ht3 htQ hkQ hk3
 
-theorem diagTau_commute_diagUnits {τ : K} (hτ : τ ^ 3 = 1) (a b c : Kˣ) :
-    diagTau hτ * diagUnits a b c = diagUnits a b c * diagTau hτ := by
-  have hτ0 : τ ≠ 0 := by
-    rintro rfl
-    simp at hτ
-  rw [diagTau_eq_diagUnits hτ hτ0, diagUnits_mul, diagUnits_mul, mul_comm a, mul_comm b,
-    mul_comm c]
-
-theorem diagTau_not_mem_statedScalars' {τ : K} (hτ : τ ^ 3 = 1) (hτ1 : τ ≠ 1) :
-    diagTau hτ ∉ StatedScalars (Fin 3) K := by
-  rintro ⟨t, ht⟩
-  have h00 := congrArg (fun M : GL (Fin 3) K => (M : Matrix (Fin 3) (Fin 3) K) 0 0) ht
-  have h22 := congrArg (fun M : GL (Fin 3) K => (M : Matrix (Fin 3) (Fin 3) K) 2 2) ht
-  simp only [coe_diagTau_eq_diagonal, GeneralLinearGroup.coe_scalar, Matrix.scalar_apply,
-    Matrix.diagonal_apply_eq] at h00 h22
-  simp at h00 h22
-  rw [h22, Units.val_one] at h00
-  exact hτ1 h00.symm
-
-theorem det_diagUnits_one_one (a : Kˣ) : GeneralLinearGroup.det (diagUnits a 1 1) = a := by
-  apply Units.ext
-  rw [GeneralLinearGroup.val_det_apply, coe_diagUnits, det_diagonal, Fin.prod_univ_three]
-  simp
-
 theorem exists_slThree_conj_diagTau (hK : PiField true p f K) (hq : ModThree true (p ^ f))
     {τ : K} (hτ : τ ^ 3 = 1) (hτ1 : τ ≠ 1) {x : GL (Fin 3) K}
     (hxL : x ∈ slPi true 3 (p ^ f) K) (hxs : x ∉ StatedScalars (Fin 3) K) (hx : orderOf x = 3) :
@@ -232,7 +209,7 @@ theorem exists_slThree_conj_diagTau (hK : PiField true p f K) (hq : ModThree tru
       mul_inv_cancel, Units.val_one]
   · calc (g * D)⁻¹ * x * (g * D) = D⁻¹ * (g⁻¹ * x * g) * D := by group
       _ = D⁻¹ * (diagTau hτ * D) := by rw [hg, mul_assoc]
-      _ = diagTau hτ := by rw [diagTau_commute_diagUnits, ← hD]; group
+      _ = diagTau hτ := by rw [RankThree.PartTwo.Sec19.Step1915WProof.diagTau_comm_diagUnits, ← hD]; group
 
 theorem exists_commute_diagTau_conj (hK : PiField true p f K) (hq : ModThree true (p ^ f))
     {τ : K} (hτ : τ ^ 3 = 1) (hτ1 : τ ≠ 1) {x : GL (Fin 3) K} {μ : Kˣ}
@@ -241,7 +218,7 @@ theorem exists_commute_diagTau_conj (hK : PiField true p f K) (hq : ModThree tru
   have hπ : true = false → UnitaryFieldData p f K := fun h => absurd h (by decide)
   have hq' : true = false → ModThree false (p ^ f) := fun h => absurd h (by decide)
   have hτL := diagTau_mem_slPi hπ hq' hτ
-  have hτs := diagTau_not_mem_statedScalars' hτ hτ1
+  have hτs := RankThree.PartTwo.Sec15.Sylow155R3.diagTau_notMem_statedScalars' hτ hτ1
   by_cases hxs : x ∈ StatedScalars (Fin 3) K
   · exact ⟨diagTau hτ, hτL, hτs, diagTau_pow_three hτ,
       commute_of_mem_statedScalars hxs (diagTau hτ)⟩
@@ -262,7 +239,7 @@ theorem exists_commute_diagTau_conj (hK : PiField true p f K) (hq : ModThree tru
         diagTau hτ * D = D * diagTau hτ := by
       rintro D (rfl | ⟨e, rfl⟩)
       · rfl
-      · exact diagTau_commute_diagUnits hτ e 1 1
+      · exact RankThree.PartTwo.Sec19.Step1915WProof.diagTau_comm_diagUnits hτ e 1 1
     have hxz : diagTau hτ * (g⁻¹ * (x * z) * g) = g⁻¹ * (x * z) * g * diagTau hτ := by
       rcases hD with hD | ⟨e, -, hD⟩
       · rw [hD]

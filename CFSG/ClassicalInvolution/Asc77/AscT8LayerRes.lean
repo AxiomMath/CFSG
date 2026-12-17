@@ -4,6 +4,10 @@ public import CFSG.ClassicalInvolution.Asc77.AscT8Min
 public import CFSG.ClassicalInvolution.Asc77.AscL62Lem33
 public import CFSG.ClassicalInvolution.Asc77.AscE184Quot
 public import CFSG.ClassicalInvolution.Asc77.AscE184Sub
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.Data.Nat.PadicValNat
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Cyclic.Subgroup
 
 public section
 
@@ -108,24 +112,15 @@ theorem XMem.axisResidual (hp : p ≠ 2) (hq : 5 ≤ p ^ f) (hΩ : HypOmegaMod p
     rw [← pow_two, ← hz.orderOf_eq_two]
     exact pow_orderOf_eq_one z
   have hzc : ∀ y ∈ K, y * z = z * y := fun y hy =>
-    Subgroup.mem_centralizer_singleton_iff.mp (isSubnormal_le hz.subnormal hy)
+    Subgroup.mem_centralizer_singleton_iff.mp (IsSubnormal.le hz.subnormal hy)
   exact axisResidual_perfectResidual hz.perfect hz.mem hz2 hzc hz.subnormal
-    (isPGroup_zpowers_of_sq hx) (h.zpowers_le_trivialOnQuot hp hq hΩ hx)
+    (isPGroup_zpowers_of_mul_self hx) (h.zpowers_le_trivialOnQuot hp hq hΩ hx)
 
 theorem XMem.isSectionMember (hp : p ≠ 2) (hq : 5 ≤ p ^ f) (hΩ : HypOmegaMod p f Ω) {x : G}
     (hx : x * x = 1) {K : Subgroup G} (h : XMem Ω x K) {z : G} (hz : IsClassicalMember p f K z) :
     IsSectionMember p f (cenZ x) (layerRes x K) z :=
   AxisResidual.isSectionMember hz (h.axisResidual hp hq hΩ hx hz)
     (finite_perfectResidualOf_isPerfect _)
-
-omit [Finite G] in
-theorem le_normalizer_of_conj_mem {J K : Subgroup G}
-    (hf : ∀ j ∈ J, ∀ k ∈ K, j * k * j⁻¹ ∈ K) : J ≤ Subgroup.normalizer (K : Set G) := by
-  intro j hj
-  refine Subgroup.mem_normalizer_iff.2 fun h => ⟨hf j hj h, fun hh => ?_⟩
-  have h2 := hf j⁻¹ (J.inv_mem hj) _ hh
-  have e : j⁻¹ * (j * h * j⁻¹) * j⁻¹⁻¹ = h := by group
-  rwa [e] at h2
 
 omit [Finite G] in
 theorem mem_normalizer_layerRes {x j : G} {K : Subgroup G}
@@ -135,12 +130,6 @@ theorem mem_normalizer_layerRes {x j : G} {K : Subgroup G}
     rw [mem_normalizer_iff_conjSub_eq] at hjK ⊢
     rw [conjSub_inf, hjK, conjSub_cenZ hjx]
   exact perfectResidualOf_normalizer_contains _ h1
-
-omit [Finite G] in
-theorem padicValNat_two_le_of_dvd {a b : ℕ} (hb : b ≠ 0) (h : a ∣ b) :
-    padicValNat 2 a ≤ padicValNat 2 b := by
-  rw [Nat.padicValNat_def, Nat.padicValNat_def]
-  exact (multiplicity_dvd_iff_le hb).1 ((pow_multiplicity_dvd 2 a).trans h)
 
 theorem layerRes_omega4 (hp : p ≠ 2) (hq : 5 ≤ p ^ f) (hΩ : HypOmegaMod p f Ω) {x : G}
     (hx : x * x = 1) {K J : Subgroup G} (hK : XMem Ω x K) (hJ : XMem Ω x J)
@@ -179,8 +168,8 @@ theorem layerRes_omega4 (hp : p ≠ 2) (hq : 5 ≤ p ^ f) (hΩ : HypOmegaMod p f
       group
     rw [← h4]
     exact J.mul_mem (oddCoreOf_le_self J (hcomm h3).2) hj
-  have hJNK := le_normalizer_of_conj_mem hcK
-  have hKNJ := le_normalizer_of_conj_mem hcJ
+  have hJNK := le_normalizer_of_conj hcK
+  have hKNJ := le_normalizer_of_conj hcJ
   have hLJN : ∀ b ∈ layerRes x J, b ∈ Subgroup.normalizer (layerRes x K : Set G) := fun b hb =>
     mem_normalizer_layerRes (hJNK (hLJ hb).1) (hLJ hb).2
   have hLKN : ∀ a ∈ layerRes x K, a ∈ Subgroup.normalizer (layerRes x J : Set G) := fun a ha =>
@@ -280,7 +269,7 @@ theorem isSylow2In_top_of_cover {H : Type} [Group H] [Finite H] {N L T : Subgrou
       Nat.factorization_eq_zero_of_not_dvd (fun h => (Nat.not_even_iff_odd.mpr hN)
         (even_iff_two_dvd.mpr h))
     have := congrArg (fun m => m.factorization 2) hmul
-    simp only [Nat.factorization_mul h0 h0', Nat.factorization_mul h0N h0L, Finsupp.add_apply,
+    simp only [Nat.factorization_mul h0 h0', Nat.factorization_mul h0N h0L, add_apply,
       hz1, hz2, zero_add, add_zero] at this
     exact this
   refine ⟨le_top, hT.2.1, fun V _ hV2 hle => ?_⟩

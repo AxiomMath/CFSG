@@ -11,6 +11,8 @@ import Mathlib.CategoryTheory.Category.Init
 import Mathlib.Combinatorics.Matroid.Init
 import Mathlib.GroupTheory.IndexNormal
 import Mathlib.NumberTheory.ArithmeticFunction.Misc
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
 
 public section
 
@@ -92,7 +94,7 @@ theorem eq_one_of_dihedral_eighteen {K : Subgroup X} [K.Normal] (hKi : K.index =
       intro a ha b hb
       exact (Subgroup.mem_centralizer_iff.mp (hQzp ha) b hb).symm
     have hsup_ab : IsMulCommutative ↥(Q ⊔ Subgroup.zpowers x) :=
-      CFSG.GroupTheory.isMulCommutative_sup_of_elementwise_commute hcomm hQab
+      isMulCommutative_sup_of_elementwise_commute hcomm hQab
         (Subgroup.zpowers_isMulCommutative x)
     rw [hsup_eq] at hsup_ab
     exact hPnab fun a ha b hb =>

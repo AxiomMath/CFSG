@@ -22,7 +22,8 @@ import CFSG.GH74.GLS.Stage2.Bender.Thm1.P67A2Sylow
 public import CFSG.GH74.GLS.IVK.Defs2
 public import CFSG.LocalAnalysis.AGLEmbedding.JStarReducedDefs
 public import CFSG.LocalAnalysis.AGLEmbedding.TwoCoreObstruction
-public import CFSG.Permutation.UnitaryThreeRecognition.Model
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.Data.Nat.Factorization.Defs
 
 public section
 
@@ -34,8 +35,8 @@ open CFSG.LocalAnalysis.RankThreeTheoremC.WeakClosureThree (isPGroup_closure_cyc
 open CFSG.Assembly.RankThreeEven (projSU statedClassicalModel_of_projSU)
 open CFSG.Assembly.LowTwoRank (StatedLieAdmissible)
 open CFSG.GH74.GLS.IVK.Proofs2.Ivk47 (Xa Xb Xr Xu Xv Xc Xa_mem Xb_mem Xr_mem Xu_mem Xv_mem Xc_mem
-  Xa_add Xb_add Xr_add Xu_add Xa_zero Xb_zero Xr_zero Xu_zero
-  rel_ab rel_ru mem_center_iff exists_mulEquiv_sylow_G2 charP_of_natCard_eq_pow)
+  Xa_add Xb_add Xr_add Xu_add Xa_zero Xb_zero Xr_zero Xu_zero rel_ab rel_ru mem_center_iff
+  exists_mulEquiv_sylow_G2)
 open CFSG.GH74.GLS.Stage2.Bender.Thm1 (exists_a2Hom_injective factorization_three_g2_eq_sl3)
 open CFSG.AGLEmbedding.KFactProofs.G2Q (baseChangeAdjoint baseChangeAdjoint_injective)
 
@@ -411,14 +412,14 @@ theorem sylowCenterLeOmegaComm_g2_char3 {X : Type} [Group X] [Finite X] {n : ℕ
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
   intro T
   obtain ⟨F, _, _, hF, ⟨e⟩⟩ := exists_mulEquiv_sylow_G2 Nat.prime_three h T
-  have hchar : CharP F 3 := charP_of_natCard_eq_pow Nat.prime_three hF
+  have hchar : CharP F 3 := PartOne.Theorem82.ModelUnpack.charP_of_card_eq_pow Nat.prime_three hF
   have h3 : (3 : F) = 0 := by exact_mod_cast CharP.cast_eq_zero F 3
   exact sylowCenterLeOmegaCommAt_of_mulEquiv_of_group T e (K332_centreLeOmega_posUnipotent h3)
 
 theorem sylowCenterLeOmegaComm_g2_of_three_dvd_sub_one {X : Type} [Group X] [Finite X] {q : ℕ}
     (h : UntwistedChevalleyModel X .G2 q) (h3 : 3 ∣ q - 1) (hq : 3 ≤ q) :
     SylowCenterLeOmegaComm X := by
-  obtain ⟨K, _, _, hK, ⟨e⟩⟩ := K332_exists_equiv_adjointG2 h
+  obtain ⟨K, _, _, hK, ⟨e⟩⟩ := RankThree.PartOne.K128.exists_equiv_adjoint_G2 h
   subst hK
   exact K332_sylowOmegaCLC_of_mulEquiv e.symm
     (K332_sylowOmegaCLC_adjointG2_of_three_dvd_sub_one K h3 (by omega))
@@ -427,7 +428,7 @@ theorem g2SylowMinusOmega :
     ∀ (X : Type) [Group X] [Finite X] (q : ℕ), UntwistedChevalleyModel X .G2 q → 3 ∣ q + 1 →
       SylowCenterLeOmegaComm X := by
   intro X _ _ q h h3
-  obtain ⟨K, _, _, hK, ⟨e⟩⟩ := K332_exists_equiv_adjointG2 h
+  obtain ⟨K, _, _, hK, ⟨e⟩⟩ := RankThree.PartOne.K128.exists_equiv_adjoint_G2 h
   subst hK
   exact K332_sylowOmegaCLC_of_mulEquiv e.symm
     (K332_sylowOmegaCLC_adjointG2_of_three_dvd_add_one K h3)

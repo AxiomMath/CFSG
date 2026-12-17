@@ -1,6 +1,8 @@
 module
 
 public import CFSG.Quasithin.Vol2.Ch12Sec6Final
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -89,7 +91,7 @@ theorem psiH_injective [Finite G] (h : HypF91 T V L V₁ Vp H) : Function.Inject
       exact ⟨QuotientGroup.mk x, rfl⟩
   have hcard : Nat.card (psiH h).range = Nat.card (S126.HStar H) := by
     rw [hrange, h.card_autOn_tilde le_rfl, inf_eq_right.2 (pCoreOf_le 2 H), Subgroup.relIndex,
-      pCoreOf, map_subtype_subgroupOf']
+      pCoreOf, map_subtype_subgroupOf_eq]
     rfl
   have hk := Subgroup.card_mul_index (psiH h).ker
   rw [Subgroup.index_ker, hcard] at hk

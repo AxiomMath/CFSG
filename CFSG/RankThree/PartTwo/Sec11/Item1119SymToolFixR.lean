@@ -1,14 +1,11 @@
 module
 
 public import CFSG.RankThree.PartTwo.Sec11.Item1119SymToolMCalc
+import CFSG.Mathlib.Algebra.Group.Defs
 
 public section
 
 namespace CFSG.RankThree.PartTwo.Sec11.Item1119Sym
-
-theorem aux_FixR_zpow_pow3 {G : Type*} [Group G] (g : G) (α : ℤ) :
-    g ^ (3 * α) = (g ^ 3) ^ α := by
-  rw [← zpow_natCast, ← zpow_mul]; norm_num
 
 theorem aux_FixR_order3 {G : Type*} [Group G] (e : G) (he3 : e ^ 3 = 1) (he1 : e ≠ 1)
     (m : ℤ) : e ^ m = 1 ↔ (3 : ℤ) ∣ m := by
@@ -54,8 +51,8 @@ theorem fix_y_cube {G : Type*} [Group G] (A : Subgroup G) (y r d f n : G)
   have hcube1 : (n * y * n⁻¹) ^ 3 = d ^ (δ * κ) := by
     rw [conj_pow, ← hκ, ← conj_zpow, hδ, ← zpow_mul]
   have hcube2 : (n * y * n⁻¹) ^ 3 = d ^ (κ * α) * f ^ β := by
-    rw [hy, cube_formula A y r hAexp hAy hAr hk α β u₁ hu₁, aux_FixR_zpow_pow3 y α,
-      aux_FixR_zpow_pow3 r β, ← hκ, hr3, ← zpow_mul]
+    rw [hy, cube_formula A y r hAexp hAy hAr hk α β u₁ hu₁, aux_GrOmega_pow_three_mul y α,
+      aux_GrOmega_pow_three_mul r β, ← hκ, hr3, ← zpow_mul]
   have hfβ : f ^ β = d ^ (κ * (δ - α)) := by
     have h := hcube1.symm.trans hcube2
     calc f ^ β = (d ^ (κ * α))⁻¹ * d ^ (δ * κ) := by rw [h, inv_mul_cancel_left]
@@ -71,7 +68,7 @@ theorem fix_y_cube {G : Type*} [Group G] (A : Subgroup G) (y r d f n : G)
     exact (Subgroup.zpowers d).zpow_mem (Subgroup.mem_zpowers d) _
   have hβ1 : f ^ β = 1 := by
     obtain ⟨b, hb⟩ := hβ3
-    rw [hb, aux_FixR_zpow_pow3 f b, hf3, one_zpow]
+    rw [hb, aux_GrOmega_pow_three_mul f b, hf3, one_zpow]
   have hκα : d ^ (κ * (δ - α)) = 1 := by
     rw [← hfβ, hβ1]
   have h3κ : (3 : ℤ) ∣ κ * (δ - α) := (aux_FixR_order3 d hd3 hd1 _).mp hκα
@@ -145,11 +142,11 @@ theorem fix_r {G : Type*} [Group G] (A : Subgroup G) (y r d f n : G)
       hu₁ hu₂ hy hr h3β h3α
   have hrβ : r ^ β ∈ A := by
     obtain ⟨b, hb⟩ := h3β
-    rw [hb, aux_FixR_zpow_pow3 r b, hr3]
+    rw [hb, aux_GrOmega_pow_three_mul r b, hr3]
     exact A.zpow_mem hfA b
   have hrε : r ^ (ε - 1) ∈ A := by
     obtain ⟨e, he⟩ := h3ε
-    rw [he, aux_FixR_zpow_pow3 r e, hr3]
+    rw [he, aux_GrOmega_pow_three_mul r e, hr3]
     exact A.zpow_mem hfA e
   refine ⟨⟨α, r ^ β * u₁, A.mul_mem hrβ hu₁, by rw [hy, mul_assoc]⟩,
     ⟨γ, r ^ (ε - 1) * u₂, A.mul_mem hrε hu₂, ?_⟩⟩

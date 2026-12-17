@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.LiftOrig
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.LiftImages
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -41,40 +42,6 @@ theorem autOn_iSup_of_le {ι : Sort*} (Y : ι → Subgroup G)
     autOn (⨆ i, Y i) V = ⨆ i, autOn (Y i) V := by
   unfold autOn
   rw [subgroupOf_iSup_of_le _ Y hY, Subgroup.map_iSup]
-
-theorem autOn_eq_bot_of_le_centralizer {A : Subgroup G}
-    (hAc : A ≤ Subgroup.centralizer (V : Set G)) : autOn A V = ⊥ :=
-  CFSG.Quasithin.AutOn.autOn_eq_bot_of_le_centralizer hAc
-
-theorem autOn_le_normalizer_autOn {X Y : Subgroup G} (_hX : X ≤ Subgroup.normalizer (V : Set G))
-    (_hY : Y ≤ Subgroup.normalizer (V : Set G)) (h : X ≤ Subgroup.normalizer (Y : Set G)) :
-    autOn X V ≤ Subgroup.normalizer (autOn Y V : Set (MulAut V)) :=
-  CFSG.Quasithin.AutOn.autOn_le_normalizer_autOn h
-
-theorem map_le_normalizer_map_of_le {A B : Type*} [Group A] [Group B] (f : A ≃* B)
-    {X Y : Subgroup A} (h : X ≤ Subgroup.normalizer (Y : Set A)) :
-    X.map f.toMonoidHom ≤ Subgroup.normalizer ((Y.map f.toMonoidHom : Subgroup B) : Set B) := by
-  rintro _ ⟨x, hx, rfl⟩
-  rw [Subgroup.mem_normalizer_iff]
-  intro b
-  constructor
-  · rintro ⟨y, hy, rfl⟩
-    exact ⟨x * y * x⁻¹, (Subgroup.mem_normalizer_iff.1 (h hx) y).1 hy, by simp⟩
-  · rintro ⟨y, hy, hyb⟩
-    refine ⟨x⁻¹ * y * x, ?_, ?_⟩
-    · have := (Subgroup.mem_normalizer_iff.1 (h (X.inv_mem hx)) y).1 hy
-      simpa using this
-    · have hyb' : f y = f x * b * (f x)⁻¹ := hyb
-      show f (x⁻¹ * y * x) = b
-      rw [map_mul, map_mul, map_inv, hyb']
-      group
-
-theorem thompsonJ_le_baum' (R : Subgroup G) : thompsonJ R ≤ baum R := by
-  refine le_inf (B6.thompsonJ_le R) ?_
-  rw [Subgroup.le_centralizer_iff]
-  refine (Subgroup.closure_le _).2 ?_
-  intro x hx
-  exact hx.1.2
 
 end Tools
 
@@ -132,13 +99,13 @@ theorem even_SL2_original_images
     refine ⟨Subgroup.map_mono (autOn_le_autOn V hA.1), ?_⟩
     by_cases hAc : A ≤ Subgroup.centralizer (V : Set G)
     · left
-      rw [autOn_eq_bot_of_le_centralizer hAc, Subgroup.map_bot]
+      rw [H13.A5.autOn_eq_bot_of_le_centralizer hAc, Subgroup.map_bot]
     · right
-      have hne : autOn A V ≠ ⊥ := autOn_ne_bot_of_not_le_centralizer hAn hAc
+      have hne : autOn A V ≠ ⊥ := AutOn.autOn_ne_bot_of_not_le_centralizer hAn hAc
       refine ⟨Subgroup.map_mono (autOn_le_autOn V (hA.1.trans hRX)), ?_, ?_, ?_⟩
       · rwa [Ne, Subgroup.map_eq_bot_iff_of_injective _ (binPsi θ).injective]
       · exact (isElemAbelian2_iff_map θ _).1 (isElemAbelian2_autOn hVe hA.2.1 hAn)
-      · rw [weight_map θ, card_autOn_eq_relIndex hAn, card_fixV_autOn_eq hVe hAn, ← natCard_eq θ]
+      · rw [weight_map θ, AutOn.card_autOn_eq_relIndex hAn, card_fixV_autOn_eq hVe hAn, ← natCard_eq θ]
         exact (hbridge.weight A hA).le
   have hDsubT : (autOn (thompsonJ R) V).map (binPsi θ).toMonoidHom ≤
       (autOn R V).map (binPsi θ).toMonoidHom :=
@@ -152,26 +119,26 @@ theorem even_SL2_original_images
     hS.thompson_ne (Subgroup.commutator_eq_bot_iff_le_centralizer.mpr hc)
   have hne : (autOn (thompsonJ R) V).map (binPsi θ).toMonoidHom ≠ ⊥ := by
     rw [Ne, Subgroup.map_eq_bot_iff_of_injective _ (binPsi θ).injective]
-    exact autOn_ne_bot_of_not_le_centralizer hJN hJc
+    exact AutOn.autOn_ne_bot_of_not_le_centralizer hJN hJc
   have hDS : (autOn (thompsonJ R) V).map (binPsi θ).toMonoidHom ≤
       (autOn (baum R) V).map (binPsi θ).toMonoidHom :=
-    Subgroup.map_mono (autOn_le_autOn V (thompsonJ_le_baum' R))
+    Subgroup.map_mono (autOn_le_autOn V (C1GN.thompsonJ_le_baum R))
   have hST : (autOn (baum R) V).map (binPsi θ).toMonoidHom ≤
       (autOn R V).map (binPsi θ).toMonoidHom :=
     Subgroup.map_mono (autOn_le_autOn V (inf_le_left : baum R ≤ R))
   have hSfix : ∀ s ∈ (autOn (baum R) V).map (binPsi θ).toMonoidHom,
       ∀ v ∈ fixGL ((autOn (thompsonJ R) V).map (binPsi θ).toMonoidHom), s v = v := by
     rintro _ ⟨σ, hσ, rfl⟩ v hv
-    obtain ⟨g, hgB, rfl⟩ := mem_autOn_iff.1 hσ
+    obtain ⟨g, hgB, rfl⟩ := CGT.PushingUpLit.BHS.mem_autOn_iff.1 hσ
     set v0 : V := θ.symm (Multiplicative.ofAdd v) with hv0
     have hv0fix : v0 ∈ fixV (autOn (thompsonJ R) V) :=
       (mem_fixGL_map θ (autOn (thompsonJ R) V) v0).1 (by simpa [hv0] using hv)
     have hvJ : ∀ j ∈ thompsonJ R, (j : G) * v0 = v0 * j := by
       intro j hj
       have hφ : conjAct V ⟨j, hJN hj⟩ ∈ autOn (thompsonJ R) V :=
-        mem_autOn_iff.2 ⟨⟨j, hJN hj⟩, hj, rfl⟩
+        CGT.PushingUpLit.BHS.mem_autOn_iff.2 ⟨⟨j, hJN hj⟩, hj, rfl⟩
       have h1 := congrArg (fun w : V => (w : G)) (hv0fix _ hφ)
-      simp only [coe_conjAct_apply] at h1
+      simp only [Quasithin.F95gens_conjAct_apply] at h1
       rw [mul_inv_eq_iff_eq_mul] at h1
       exact h1
     have hvA : ∀ A : Subgroup G, IsMaxElemAbelian R A → (v0 : G) ∈ A := by
@@ -186,7 +153,7 @@ theorem even_SL2_original_images
     have hgv : (v0 : G) * g = g * v0 := Subgroup.mem_centralizer_iff.1 hgB.2 v0 hvE
     have hfix0 : conjAct V g v0 = v0 := by
       apply Subtype.ext
-      rw [coe_conjAct_apply, mul_inv_eq_iff_eq_mul]
+      rw [Quasithin.F95gens_conjAct_apply, mul_inv_eq_iff_eq_mul]
       exact hgv.symm
     show (binPsi θ) (conjAct V g) v = v
     rw [binPsi_apply]

@@ -8,6 +8,7 @@ import CFSG.LocalAnalysis.RankThreeTheoremC.KFacts.WeakClosureThree.LieCrossRank
 import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.ONanG2QHeis
 import CFSG.LocalAnalysis.StandardType.GGFieldCaseL45FieldFixReeMark
 import CFSG.LocalAnalysis.GLTheoremA.CatA.Y10GFixGapTwF4
+import CFSG.Shared.Mathlib.GroupTheory.Index
 
 public section
 
@@ -32,19 +33,6 @@ private theorem pairwise_commute_union_singleton {G : Type*} [Group G] {E : Subg
     rcases Set.mem_or_mem_of_mem_union hb with hb | hb
     · exact ((Subgroup.mem_centralizer_iff.mp hz) b hb).symm
     · rw [Set.mem_singleton_iff.mp hb]
-
-private theorem pow_three_eq_one_of_mem_closure {G : Type*} [Group G] {s : Set G}
-    (hcomm : s.Pairwise Commute) (h3 : ∀ x ∈ s, x ^ 3 = 1) :
-    ∀ x ∈ Subgroup.closure s, x ^ 3 = 1 := by
-  have : IsMulCommutative ↥(Subgroup.closure s) := Subgroup.isMulCommutative_closure hcomm
-  intro x hx
-  induction hx using Subgroup.closure_induction with
-  | mem x hx => exact h3 x hx
-  | one => simp
-  | mul x y hx hy ihx ihy =>
-      have hc : Commute x y := setLike_mul_comm (s := Subgroup.closure s) hx hy
-      rw [hc.mul_pow 3, ihx, ihy, mul_one]
-  | inv x hx ih => rw [inv_pow, ih, inv_one]
 
 private theorem mem_of_mem_centralizer_of_pow_three {J : Type} [Group J] [Finite J]
     (E : Subgroup J) (hEc : ∀ x ∈ E, ∀ y ∈ E, x * y = y * x) (hE3 : ∀ x ∈ E, x ^ 3 = 1)
@@ -104,7 +92,7 @@ private theorem sylow_le_centralizer {J : Type} [Group J] [Finite J]
     have hnc : NormalizerCondition ↥P := Group.normalizerCondition_of_isNilpotent
     have hlt : Q.subgroupOf P < Subgroup.normalizer (Q.subgroupOf P : Set ↥P) :=
       hnc (Q.subgroupOf P) hQp_lt
-    obtain ⟨g, hgN, hgQ⟩ := IsConcreteLE.exists_of_lt hlt
+    obtain ⟨g, hgN, hgQ⟩ := exists_mem_notMem_of_lt hlt
     have hgNQ : (g : J) ∈ Subgroup.normalizer (Q : Set J) := by
       have hgsub : g ∈ (Subgroup.normalizer (Q : Set J)).subgroupOf (P : Subgroup J) := by
         rw [Subgroup.subgroupOf_normalizer_eq hQle]
@@ -363,7 +351,7 @@ theorem card_le_nine_of_elemAbelian_of_smallLabel
       norm_num at this ⊢
       exact this
     exact (ggSmallThreeRank_not_small_of_elemAbelian hlab hhas hEa hge') htag
-  obtain ⟨k, hk⟩ := IsPGroup.iff_card.mp (TableB.isPGroup_of_isElemAbelian hA)
+  obtain ⟨k, hk⟩ := IsPGroup.iff_card.mp (LocalAnalysis.GLTheoremB.isPGroup_of_isElemAbelian' hA)
   rw [hk] at hlt ⊢
   have hk3 : k < 3 := (Nat.pow_lt_pow_iff_right (by norm_num : 1 < 3)).mp hlt
   have hle : 3 ^ k ≤ 3 ^ 2 := Nat.pow_le_pow_right (by norm_num : 0 < 3) (by omega)
@@ -396,14 +384,6 @@ private theorem hasNoncommPair_graphFixedD4
   exact hJ.map (Subgroup.inclusion
     (CFSG.GH74.GLS.Stage2.Bender.Thm1.d4_trialityFieldImage_self_le Fr))
     (Subgroup.inclusion_injective _)
-
-private theorem factorization_three_eq {n k : ℕ} (hn : n ≠ 0) (h1 : 3 ^ k ∣ n)
-    (h2 : ¬ 3 ^ (k + 1) ∣ n) : n.factorization 3 = k := by
-  have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
-  rw [Nat.factorization_def n Nat.prime_three]
-  have := (multiplicity_dvd_iff_le hn).1 h1
-  have h' : ¬ k + 1 ≤ multiplicity 3 n := fun h => h2 ((multiplicity_dvd_iff_le hn).2 h)
-  omega
 
 private theorem hasNoncommPair_graphFixedD4_two
     {K₈ : Type} [Field K₈] [Finite K₈]
@@ -467,12 +447,12 @@ private theorem hasNoncommPair_graphFixedD4_two
       show Fr c = _
       rw [hFr]
       norm_num)
-  rw [hcC, hcL, factorization_three_eq (k := 4) (by norm_num [CFSG.Open.ordTrialityD4])
+  rw [hcC, hcL, LocalAnalysis.RankThreeTheoremC.WeakClosureThree.factorization_three_eq (k := 4) (by norm_num [CFSG.Open.ordTrialityD4])
       (Nat.dvd_of_mod_eq_zero (by norm_num [CFSG.Open.ordTrialityD4]))
       (fun h => by
         have := Nat.mod_eq_zero_of_dvd h
         norm_num [CFSG.Open.ordTrialityD4] at this),
-    factorization_three_eq (k := 4) (by norm_num [CFSG.Open.ordTrialityD4])
+    LocalAnalysis.RankThreeTheoremC.WeakClosureThree.factorization_three_eq (k := 4) (by norm_num [CFSG.Open.ordTrialityD4])
       (Nat.dvd_of_mod_eq_zero (by norm_num [CFSG.Open.ordTrialityD4]))
       (fun h => by
         have := Nat.mod_eq_zero_of_dvd h

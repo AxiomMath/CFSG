@@ -74,20 +74,6 @@ theorem transvection_congr {i j i' j' : Fin n} (h : i ≠ j) (h' : i' ≠ j') (h
   subst hj
   rfl
 
-theorem transvection_mem_unitriangular {i j : Fin n} (hij : i < j) (t : K) :
-    SpecialLinearGroup.transvection hij.ne t ∈ unitriangular n K := by
-  refine ⟨fun k l hlk => ?_, fun k => ?_⟩
-  · rw [SpecialLinearGroup.transvection_coe, Matrix.add_apply, single_apply,
-      one_apply_ne (ne_of_gt hlk)]
-    have : ¬ (i = k ∧ j = l) := fun ⟨h1, h2⟩ => by
-      subst h1
-      subst h2
-      exact absurd hlk (not_lt.mpr hij.le)
-    simp [this]
-  · rw [SpecialLinearGroup.transvection_coe, Matrix.add_apply, single_apply, one_apply_eq]
-    have : ¬ (i = k ∧ j = k) := fun ⟨h1, h2⟩ => hij.ne (h1.trans h2.symm)
-    simp [this]
-
 theorem transvection_mul_self_of_charTwo [CharP K 2] {i j : Fin n} (hij : i ≠ j) (t : K) :
     SpecialLinearGroup.transvection hij t * SpecialLinearGroup.transvection hij t = 1 := by
   rw [← SpecialLinearGroup.transvection_add, CharTwo.add_self_eq_zero,

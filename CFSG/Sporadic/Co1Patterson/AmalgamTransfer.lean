@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Sporadic.Co1Patterson.AmalgamGlue
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -50,8 +51,8 @@ theorem exists_isoOn_agree {A : G → X} {a w s : G} {t W g : X} (hA : IsoOn A C
     have := hA.inf_cent hwa
     rwa [hAw] at this
   have haw : a ∈ C[a] ⊓ C[w] :=
-    mem_inf.2 ⟨mem_cent_iff.2 rfl, mem_cent_iff.2 (mem_cent_iff.1 hwa).symm⟩
-  have hww : w ∈ C[a] ⊓ C[w] := mem_inf.2 ⟨hwa, mem_cent_iff.2 rfl⟩
+    mem_inf.2 ⟨mem_cent_iff'.2 rfl, mem_cent_iff'.2 (mem_cent_iff'.1 hwa).symm⟩
+  have hww : w ∈ C[a] ⊓ C[w] := mem_inf.2 ⟨hwa, mem_cent_iff'.2 rfl⟩
   have hc0 : IsoOn (fun x => s⁻¹ * x * s) (C[a] ⊓ C[w]) (C[a] ⊓ C[w]) :=
     (isoOn_conj s⁻¹ (conj_mem_inf_iff hs1 hs2)).congr fun x _ => by rw [inv_inv]
   have e1 : g⁻¹ * t * g⁻¹⁻¹ = W := by rw [inv_inv, ← hg2]; group
@@ -83,7 +84,7 @@ theorem exists_isoOn_agree {A : G → X} {a w s : G} {t W g : X} (hA : IsoOn A C
       rw [e, hAK.isoOn_inv.map_mul _ (coreOf_le _ ho) _ hy, hAK.inv_apply hk'K, mul_assoc]
       exact mul_mem (hAK.isoOn_inv.map_mem_coreOf ho) (hsO _ k.2))
   have hhw : h⁻¹ * w * h = w := by
-    have := mem_cent_iff.1 (mem_inf.1 hh).2
+    have := mem_cent_iff'.1 (mem_inf.1 hh).2
     calc h⁻¹ * w * h = h⁻¹ * (w * h) := by group
       _ = h⁻¹ * (h * w) := by rw [this]
       _ = w := by group
@@ -112,3 +113,22 @@ theorem exists_isoOn_agree {A : G → X} {a w s : G} {t W g : X} (hA : IsoOn A C
     rw [show (h * s)⁻¹ * w * (h * s) = a by simpa only [inv_inv] using hhs, hAa, hg1]
 
 end CFSG.Sporadic.Co1Patterson
+
+end
+
+namespace CFSG.Sporadic.SuzRecog.RigidL2
+open Subgroup
+open CFSG.Sporadic.Co1Patterson
+variable {Γ : Type*} [Group Γ]
+
+public theorem mem_coreOf_of_pgroup {K P : Subgroup Γ} (hP : IsPGroup 2 P)
+    (hnorm : ∀ k ∈ K, ∀ x ∈ P, k * x * k⁻¹ ∈ P) {x : Γ} (hxK : x ∈ K) (hxP : x ∈ P) :
+    x ∈ coreOf K := by
+  have hle : P.subgroupOf K ≤ CFSG.pCore 2 K := by
+    refine le_sSup ⟨⟨fun n hn k => ?_⟩, ?_⟩
+    · rw [mem_subgroupOf] at hn ⊢
+      simpa using hnorm k.1 k.2 n.1 hn
+    · exact hP.comap_of_injective K.subtype K.subtype_injective
+  exact ⟨⟨x, hxK⟩, hle (by rw [mem_subgroupOf]; exact hxP), rfl⟩
+
+end CFSG.Sporadic.SuzRecog.RigidL2

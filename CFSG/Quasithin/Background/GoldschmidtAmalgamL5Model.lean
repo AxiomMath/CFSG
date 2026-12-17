@@ -146,14 +146,14 @@ theorem m12_B_eq : m12Data.B = Subgroup.closure ({genG 0, genG 1, genG 2, genG 4
 
 theorem genN_mem_T (k : ℕ) (hk : k < 4) : genN k ∈ m12Data.T := by
   unfold genN
-  refine wordProd_mem_letters (P := fun i => i < 3) (fun i hi => ?_) (newLettersT k hk)
+  refine wordProd_mem_pred (P := fun i => i < 3) (fun i hi => ?_) (newLettersT k hk)
   show genG i ∈ Subgroup.closure ({genG 0, genG 1, genG 2} : Set M12G)
   apply Subgroup.subset_closure
   interval_cases i <;> simp
 
 theorem genN_five_mem_A : genN 5 ∈ m12Data.A := by
   unfold genN
-  refine wordProd_mem_letters (P := fun i => i < 4) (fun i hi => ?_) newLettersA
+  refine wordProd_mem_pred (P := fun i => i < 4) (fun i hi => ?_) newLettersA
   show genG i ∈ Subgroup.closure ({genG 0, genG 1, genG 2, genG 3} : Set M12G)
   apply Subgroup.subset_closure
   interval_cases i <;> simp
@@ -165,7 +165,7 @@ theorem genN_four_eq : genN 4 = genG 4 := by
 theorem genG_mem_T (k : ℕ) (hk : k < 3) :
     genG k ∈ Subgroup.closure ({genN 0, genN 1, genN 2, genN 3} : Set M12G) := by
   rw [genG_back k (by omega)]
-  refine wordProd_mem_letters (P := fun i => i < 4) (fun i hi => ?_)
+  refine wordProd_mem_pred (P := fun i => i < 4) (fun i hi => ?_)
     (backLettersT k hk)
   apply Subgroup.subset_closure
   interval_cases i <;> simp
@@ -222,7 +222,7 @@ theorem closure_A5 :
     · exact hTle (genG_mem_T 1 (by norm_num))
     · exact hTle (genG_mem_T 2 (by norm_num))
     · rw [genG_back 3 (by norm_num)]
-      refine wordProd_mem_letters (P := fun i => i < 4 ∨ i = 5) (fun i hi => ?_) backLettersA
+      refine wordProd_mem_pred (P := fun i => i < 4 ∨ i = 5) (fun i hi => ?_) backLettersA
       apply Subgroup.subset_closure
       rcases hi with hi | rfl
       · interval_cases i <;> simp

@@ -3,6 +3,7 @@ module
 public import CFSG.Quasithin.EmptyFaithful.S152UTail
 public import CFSG.Quasithin.EmptyFaithful.S152He5AutBase
 public import CFSG.Quasithin.Vol2.Ch1Sec3Basic
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
 
 public section
 
@@ -104,14 +105,6 @@ theorem card_mulAut_psl {n : ℕ} (hn : 3 ≤ n) :
   rw [← Nat.card_congr (MulAut.congr e0).toEquiv]
   exact card_mulAut_projectiveSL hn
 
-theorem card_SL_four_two : Nat.card (Matrix.SpecialLinearGroup (Fin 4) (ZMod 2)) = 20160 := by
-  rw [Matrix.card_SL_field, ZMod.card]
-  decide
-
-theorem card_SL_five_two : Nat.card (Matrix.SpecialLinearGroup (Fin 5) (ZMod 2)) = 9999360 := by
-  rw [Matrix.card_SL_field, ZMod.card]
-  decide
-
 theorem caseII_not_hasSectionIso_M22 {T Kc : Subgroup G}
     (h : ∃ n : ℕ, (n = 4 ∨ n = 5) ∧ IsAutLnTwo n (OTwoQuot (Kc ⊔ T))) :
     ¬ S152U.HasSectionIso Kc (NativeSporadic.Carrier .M22) := by
@@ -132,7 +125,7 @@ theorem caseII_not_hasSectionIso_M22 {T Kc : Subgroup G}
     rcases hn with rfl | rfl
     · rw [card_SL_four_two]
       norm_num
-    · rw [card_SL_five_two]
+    · rw [card_sl_five_zmod_two]
       norm_num
   have h11p : Nat.Prime 11 := by norm_num
   rcases (Nat.Prime.dvd_mul h11p).1 hdvd with h | h

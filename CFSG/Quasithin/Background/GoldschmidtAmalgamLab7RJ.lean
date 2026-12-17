@@ -17,21 +17,6 @@ namespace GoldAmLab7
 variable {D : Type*} [Group D] [Finite D] {A B V₂ : Subgroup D} {c : D}
 
 omit [Finite D] in
-theorem mem_normalizer_of_cjSub_eq {g : D} {X : Subgroup D} (h : cjSub g X = X) :
-    g ∈ Subgroup.normalizer (X : Set D) := by
-  rw [Subgroup.mem_normalizer_iff]
-  intro x
-  constructor
-  · intro hx
-    have : g * x * g⁻¹ ∈ cjSub g X := by
-      rw [mem_cjSub]
-      simpa [mul_assoc] using hx
-    rwa [h] at this
-  · intro hx
-    rw [← h, mem_cjSub] at hx
-    simpa [mul_assoc] using hx
-
-omit [Finite D] in
 theorem mem_normalizer_thompsonJ {S : Subgroup D} {g : D}
     (hg : g ∈ Subgroup.normalizer (S : Set D)) :
     g ∈ Subgroup.normalizer (CFSG.Quasithin.thompsonJ S : Set D) :=

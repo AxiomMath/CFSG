@@ -21,11 +21,6 @@ section Generic
 
 variable {G : Type*} [Group G] {F : G →* G} {s : ℕ} [NeZero s]
 
-theorem iterHom_eq_self_of_fixed {y : G} (hy : F y = y) (n : ℕ) : iterHom F n y = y := by
-  induction n with
-  | zero => rfl
-  | succ n ih => rw [iterHom_succ, ih, hy]
-
 theorem cycFamily_mu_conj (P : CycFamily F s) {y : G}
     (f f' : ∀ k, P.S k) (hf' : ∀ k, (f' k : G) = y * (f k : G) * y⁻¹) :
     P.mu f' = y * P.mu f * y⁻¹ := by
@@ -47,7 +42,7 @@ theorem cycFamily_norm_conj (P : CycFamily F s) {y : G} (hy : F y = y)
   have hf' : ∀ k, (P.diag w k : G) = y * (P.diag u k : G) * y⁻¹ := by
     intro k
     rw [CycFamily.coe_diag_apply, CycFamily.coe_diag_apply, hw, map_mul, map_mul, map_inv,
-      iterHom_eq_self_of_fixed hy k.val]
+      HardMathSupport.Dickson.Sec6.Up34Exc.iterHom_eq_self_of_fixed hy k.val]
   show P.mu (P.diag w) = y * P.mu (P.diag u) * y⁻¹
   exact cycFamily_mu_conj P (P.diag u) (P.diag w) hf'
 
@@ -59,7 +54,7 @@ section NormConstruction
 
 open CFSG.ComponentClassification.OuterAutomorphisms
 
-private theorem exists_norm_hom_of_hom_T
+public theorem exists_norm_hom_of_hom_T
     {τ : Tag} {L : Type} [Field L] [IsAlgClosed L] {p : ℕ} (S : LangSetup τ L p)
     {a : Fin τ.rank → Lˣ} (hT : rootDiagUnit τ a ∈ S.D.torus)
     (i : KernelComponent (rootCharHom a)) {s : ℕ} [NeZero s]

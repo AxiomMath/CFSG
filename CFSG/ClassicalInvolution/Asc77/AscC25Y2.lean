@@ -155,7 +155,7 @@ theorem not_goodFusion (hyp : Hyp25 p f Ω K K' W S R R' z t u₁ u₂) {a : G}
     apply hRne
     have h1 : conjSub t' R = R := by
       rw [← h]
-      exact T7F2.conjSub_eq_of_centralizes fun r hr => hyp.hzS r (hyp.hR.2.2 hr)
+      exact conjSub_eq_of_forall_commute fun r hr => hyp.hzS r (hyp.hR.2.2 hr)
     rw [← ht'R, h1]
   have ht'z : t' * z = z * t' := hzS t' ht'S
   have hzc : z * t' * z⁻¹ = t' := by

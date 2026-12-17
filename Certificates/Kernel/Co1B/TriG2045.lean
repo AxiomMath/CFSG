@@ -7,6 +7,7 @@ public import Certificates.Kernel.Co1B.Cent2045
 public import CFSG.Certificates.Kernel.Co1BTriKSound
 public import CFSG.Sporadic.Co1Block.TwoBTriBase
 public import CFSG.Certificates.Kernel.Co1BTriSortSound
+import CFSG.Init.Data.Nat.Basic
 
 public noncomputable section
 
@@ -22,12 +23,6 @@ open CFSG.Sporadic.Co1Block CFSG.Sporadic.Co1Schreier CFSG.Sporadic.SmallF2 Matr
   CFSG.Monster.B.Co2 CFSG.Monster.B.Co2.Native
 
 theorem twoBBray_len : twoBBray.length = 10 := rfl
-
-theorem rows_getD {N : Nat} {M : Nat → Nat} {j : Nat} (hj : j < N) :
-    ((List.range N).map fun i => unpack 24 24 (M i)).getD j CFSG.Sporadic.Co1Schreier.Native.one =
-      unpack 24 24 (M j) := by
-  rw [List.getD_eq_getElem?_getD, List.getElem?_map, List.getElem?_range hj]
-  rfl
 
 theorem bray_rows : twoBBm = (List.range 10).map fun i => unpack 24 24 (Cent2045.D2.M i) := by
   have e₁ : CFSG.Sporadic.Co1Block.Native.brayRows CFSG.Sporadic.Co1Schreier.Native.aR twoBD1 =
@@ -56,17 +51,17 @@ theorem dag2_rows : (CFSG.Sporadic.Co1Schreier.Native.dag
 
 theorem matIdx_lt {m : Nat} (hm : m < 10) : matIdx m = m := by
   unfold matIdx
-  rw [blt_of_lt hm]
+  rw [CFSG.blt_t hm]
 
 theorem hTr {m : Nat} (hm : m < 12) :
     CFSG.KC.Co1F2.trK 24 (Cent2045.D2.M (matIdx m)) = TB.T m :=
-  beq_of_true (TT.all m hm)
+  Nat.eq_of_beq_eq_true (TT.all m hm)
 
-theorem kTA' : CFSG.KC.Co1F2.trK 24 PA = TB.T 12 := beq_of_true kTA
+theorem kTA' : CFSG.KC.Co1F2.trK 24 PA = TB.T 12 := Nat.eq_of_beq_eq_true kTA
 
-theorem kTZ' : CFSG.KC.Co1F2.trK 24 (mpowK (Cent2045.D2.M 2) 14) = TB.TZ := beq_of_true kTZ
+theorem kTZ' : CFSG.KC.Co1F2.trK 24 (mpowK (Cent2045.D2.M 2) 14) = TB.TZ := Nat.eq_of_beq_eq_true kTZ
 
-theorem tris_len : twoBTris.length = 1365 := beq_of_true kLen
+theorem tris_len : twoBTris.length = 1365 := Nat.eq_of_beq_eq_true kLen
 
 theorem kBase : ∀ k < 1365, baseOneK (TB.T 12) TB.PT TB.SV TB.SG TB.ST k = true :=
   slices_all (f := baseOneK (TB.T 12) TB.PT TB.SV TB.SG TB.ST) (L := 128) (NS := 11) B.all
@@ -149,10 +144,6 @@ theorem triPres_k {PM T P : Nat} {g : GL24} (hg : MRep (unpack 24 24 PM) g)
   obtain ⟨h1, h2⟩ := tri_act hT hW hk
   exact ⟨_, (inTriN_tri h1).2 (h2 x ((inTriN_tri hk).1 hx)), MRep.mulVec hg x⟩
 
-theorem unpack_get' {n w P i : Nat} (hi : i < n) : (unpack n w P)[i]! = pg w (mask w) P i := by
-  rw [getElem!_pos (unpack n w P) i (by simp [unpack, hi])]
-  simp [unpack]
-
 theorem triOK_of {PM T P : Nat} (hT : CFSG.KC.Co1F2.trK 24 PM = T)
     (hW : ∀ k < 1365, triOneK T TB.PT P k = true) :
     CFSG.Sporadic.Co1Block.Native.triOK (CFSG.Sporadic.Co1Block.Native.triTable twoBTris)
@@ -182,21 +173,12 @@ theorem triOK_of {PM T P : Nat} (hT : CFSG.KC.Co1F2.trK 24 PM = T)
       rw [tri_get hi, key i hi _ (by simp)]
       simp [unpack]
 
-theorem rep_co3Pow {n : Nat} {t : Array Nat} {g : Equiv.Perm (Fin n)} (ht : Rep n t g) :
-    ∀ e, Rep n (CFSG.Sporadic.Schreier.Co3.co3PowA n t e) (g ^ e)
-  | 0 => by
-    simp only [CFSG.Sporadic.Schreier.Co3.co3PowA, pow_zero]
-    exact rep_idA
-  | e + 1 => by
-    simp only [CFSG.Sporadic.Schreier.Co3.co3PowA, pow_succ']
-    exact rep_compA ht (rep_co3Pow ht e)
-
 theorem idA_eq : unpack 1365 11 (pidn 1365 11) = idA 1365 := CFSG.KS.Prim.idK_sound kId
 
 theorem pow_eq_one_of {P e : Nat} {g : Equiv.Perm (Fin 1365)} (hg : Rep 1365 (unpack 1365 11 P) g)
     (h : CFSG.KS.Prim.powEqK 1365 11 (mask 11) (1365 * 11) (pidn 1365 11) P e (pidn 1365 11) =
       true) : g ^ e = 1 := by
-  have := rep_co3Pow hg e
+  have := CFSG.Sporadic.Schreier.Co3.rep_co3PowA hg e
   rw [CFSG.KS.Prim.powEqK_sound h, idA_eq] at this
   exact this.unique rep_idA
 
@@ -327,13 +309,13 @@ theorem rep_φE {g : twoBE} {m : Nat} (hm : m < 12)
     Rep 1365 (unpack 1365 11 (TB.P m)) (φE g) := by
   intro k
   rw [φE_apply, triActE_eq (k' := ⟨_, (tri_act (hTr hm) (kW hm) k.2).1⟩)
-    (triPres_k hg (hTr hm) (kW hm) k.2 _ (triV_mem k)), unpack_get' k.2]
+    (triPres_k hg (hTr hm) (kW hm) k.2 _ (triV_mem k)), SporSch.unpack_getT k.2]
 
 theorem repA : MRep (unpack 24 24 PA) A₁ := aR_u ▸ rep_A₁
 
 theorem bG3 : bG 3 = A₁ := by
   have h := bG_rep (j := 3) (by norm_num)
-  rw [beq_of_true k3] at h
+  rw [Nat.eq_of_beq_eq_true k3] at h
   exact h.eq repA
 
 abbrev aE : twoBE := ⟨A₁, bG3 ▸ bG_mem 3⟩

@@ -2,6 +2,8 @@ module
 
 public import CFSG.GH74.Generic.S1.RLevelECore
 public import CFSG.GH74.Generic.S1.SymLayer
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.FieldTheory.Normal.Defs_2
 
 public section
 
@@ -63,31 +65,6 @@ theorem exists_center_involution_of_layer {x : G} (hx : orderOf x = 2) (D : Laye
     have := LayerData.eq_ι_of_involution D hxC (by rw [← sq, ← hx]; exact pow_orderOf_eq_one x)
       (show proj x ⟨x, hxC⟩ ∈ D.K from hxK)
     exact this.symm
-
-omit [Finite G] in
-theorem mem_normalizer_sup {A B : Subgroup G} {g : G} (hA : g ∈ normalizer (A : Set G))
-    (hB : g ∈ normalizer (B : Set G)) : g ∈ normalizer ((A ⊔ B : Subgroup G) : Set G) := by
-  have key : ∀ g' : G, g' ∈ normalizer (A : Set G) → g' ∈ normalizer (B : Set G) →
-      ∀ h ∈ A ⊔ B, g' * h * g'⁻¹ ∈ A ⊔ B := by
-    intro g' hA' hB' h hh
-    have hmap : (A ⊔ B).map (MulAut.conj g').toMonoidHom =
-        A.map (MulAut.conj g').toMonoidHom ⊔ B.map (MulAut.conj g').toMonoidHom :=
-      Subgroup.map_sup A B _
-    have hle : (A ⊔ B).map (MulAut.conj g').toMonoidHom ≤ A ⊔ B := by
-      rw [hmap]
-      refine sup_le_sup ?_ ?_
-      · rintro _ ⟨a, ha, rfl⟩
-        exact (mem_normalizer_iff.1 hA' a).1 ha
-      · rintro _ ⟨b, hb, rfl⟩
-        exact (mem_normalizer_iff.1 hB' b).1 hb
-    exact hle ⟨h, hh, rfl⟩
-  rw [mem_normalizer_iff]
-  intro h
-  refine ⟨key g hA hB h, fun hh => ?_⟩
-  have hA' : g⁻¹ ∈ normalizer (A : Set G) := (normalizer (A : Set G)).inv_mem hA
-  have hB' : g⁻¹ ∈ normalizer (B : Set G) := (normalizer (B : Set G)).inv_mem hB
-  have := key g⁻¹ hA' hB' _ hh
-  simpa [mul_assoc] using this
 
 theorem LayerData.mem_normalizer_range {y : G} (D : LayerData y S) {n : G}
     (hn : n ∈ centralizer ({y} : Set G)) : n ∈ normalizer (D.ι.range : Set G) := by
@@ -285,7 +262,7 @@ theorem centralizer_xy_le_of_comp {x : G} (hx : orderOf x = 2) (D : LayerData x 
   have hmL : l⁻¹ * n ∈ normalizer ((J 0 ⊔ J 1 : Subgroup G) : Set G) := hLc hmc
   have hmG : l⁻¹ * n ∈ normalizer ((⨆ i, J i : Subgroup G) : Set G) := by
     rw [hG₁]
-    exact mem_normalizer_sup hmL hmM
+    exact mem_normalizer_sup_of_mem hmL hmM
   have hlG : l ∈ normalizer ((⨆ i, J i : Subgroup G) : Set G) :=
     le_normalizer (by rw [hG₁]; exact (le_sup_left : J 0 ⊔ J 1 ≤ (J 0 ⊔ J 1) ⊔ D.ι.range) hlL)
   have : n = l * (l⁻¹ * n) := by group

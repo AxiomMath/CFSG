@@ -131,12 +131,12 @@ variable {K : Type} [Field K] [Finite K] {f : ℕ} [CharP K 2] {n : ℕ}
     simpa only [map_inv, map_mul] using hmem)
   left_inv := by
     intro x
-    induction x using Quotient.inductionOn' with
+    induction x using Quotient.inductionOn with
     | h a =>
       rw [Quotient.map'_mk'', Quotient.map'_mk'', e.symm_apply_apply]
   right_inv := by
     intro x
-    induction x using Quotient.inductionOn' with
+    induction x using Quotient.inductionOn with
     | h a =>
       rw [Quotient.map'_mk'', Quotient.map'_mk'', e.apply_symm_apply]
 

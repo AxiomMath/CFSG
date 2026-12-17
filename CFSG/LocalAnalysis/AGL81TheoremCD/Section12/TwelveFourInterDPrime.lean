@@ -7,6 +7,7 @@ public import CFSG.LocalAnalysis.AGL81I.Section4.FourNineteen
 public import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.ONanBlockCycThreeMain
 public import CFSG.LocalAnalysis.RankThreeUC.AGL81CDefs
 public import CFSG.LocalAnalysis.RankThreeUC.AGL81CNineTenDefs
+import CFSG.Mathlib.LinearAlgebra.Projectivization.PSL.PSL2
 
 public section
 
@@ -136,7 +137,7 @@ theorem not_dvd_card_map_center_barM_inf {M H L : Subgroup G} {d : ℕ} (hd : d.
     have h1 : (Nat.card ↥(H ⊓ L)).factorization d =
         (Nat.card Φ.ker).factorization d + (Nat.card S).factorization d := by
       rw [← hcard, Nat.factorization_mul (Nat.card_pos.ne') (Nat.card_pos.ne'),
-        Finsupp.add_apply]
+        add_apply]
     omega
   rw [Nat.Prime.dvd_iff_one_le_factorization hd (Nat.card_pos.ne')]
   omega
@@ -175,7 +176,7 @@ theorem pRank_barM_le_one_of_quot_center_alternating {M L : Subgroup G}
   have : Nontrivial (↥(barM M L) ⧸ Subgroup.center ↥(barM M L)) :=
     hL.component.2.2.2.toNontrivial
   have hn : 5 ≤ n :=
-    CFSG.AGLEmbedding.BlockCyc.five_le_of_perfect_mulEquiv_alternatingGroup e
+    five_le_of_perfect_mulEquiv_alternatingGroup e
   have h := pRank_add_one_le_of_quot_center_alternating hL.component.2.2 hn ⟨e⟩ hd hd5
   have h3top : CFSG.Open.pRank 3 (⊤ : Subgroup ↥(barM M L)) ≤ 2 := by
     rwa [← CFSG.SectionRank.pRank_eq_pRank_top_subgroup (p := 3) (barM M L)]

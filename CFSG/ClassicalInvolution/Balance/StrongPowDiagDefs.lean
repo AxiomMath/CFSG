@@ -18,10 +18,6 @@ section Unitary
 
 variable {F : Type} [Field F]
 
-private theorem val_mul_val_inv' {n : ℕ} (P : GL (Fin n) F) :
-    (P : Matrix (Fin n) (Fin n) F) * ((P⁻¹ : GL (Fin n) F) : Matrix (Fin n) (Fin n) F) = 1 := by
-  rw [← Units.val_mul, mul_inv_cancel, Units.val_one]
-
 @[expose] def GUid (σ : F ≃+* F) (n : ℕ) : Subgroup (GL (Fin n) F) where
   carrier := {B | conjTr σ (B : Matrix (Fin n) (Fin n) F) * (B : Matrix (Fin n) (Fin n) F) = 1}
   mul_mem' {A B} hA hB := by

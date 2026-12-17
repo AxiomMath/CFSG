@@ -1,6 +1,8 @@
 module
 
 public import CFSG.Quasithin.EmptyFaithful.F918C1
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.LocalAnalysis.SectionRank.PRank
 
 public section
 
@@ -95,7 +97,7 @@ theorem Setting146.mem_centralizer_of_odd (S : Setting146 G T M) {x : G} (hxM : 
   have hXN : X ≤ Subgroup.normalizer (VZ T M : Set G) := inf_le_left.trans S.hyp1281.normalizer_VZ.ge
   have hXC : X ≤ Subgroup.normalizer (C : Set G) :=
     A1a.le_normalizer_inf (inf_le_left.trans Subgroup.le_normalizer)
-      (A1a.le_normalizer_centralizer hXN)
+      (le_normalizer_centralizer_of hXN)
   have hnorm : (C.subgroupOf X).Normal :=
     (Subgroup.normal_subgroupOf_iff_le_normalizer hCX).mpr hXC
   set π : ↥X →* ↥X ⧸ C.subgroupOf X := QuotientGroup.mk' (C.subgroupOf X) with hπ
@@ -150,6 +152,6 @@ theorem Setting146.pRank_three_le_one_of_le_M (S : Setting146 G T M) {H P : Subg
       have hodd : Odd (orderOf e) :=
         Odd.of_dvd_nat (by decide : Odd 3) (orderOf_dvd_of_pow_eq_one h3)
       exact ⟨hPM (hEP he), S.mem_centralizer_of_odd (hPM (hEP he)) (hPG (hEP he)) hodd⟩
-    exact (CFSG.Quasithin.le_pRank Nat.prime_three hEC hE hk).trans S.facts.m3_le
+    exact (HardMathSupport.RichardWeiss.RecognitionPresentation.StrongThree.le_pRank Nat.prime_three hEC hE hk).trans S.facts.m3_le
 
 end CFSG.Quasithin

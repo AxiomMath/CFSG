@@ -55,7 +55,7 @@ theorem card_LmodN : Nat.card (LmodN S g t) = 4 := by
   rw [S7.card_LmodN_of_omegaCase X.H X.C X.ht X.ht1 X.hΩ, X.h4]
   rfl
 
-theorem t_mem_Abar : t ∈ S.Lbar g ⊓ Nbar S g t := ⟨X.ht, self_mem_Nbar X.H X.ht⟩
+theorem t_mem_Abar : t ∈ S.Lbar g ⊓ Nbar S g t := ⟨X.ht, S5.mem_Nbar_self X.H X.ht⟩
 
 theorem card_Abar : Nat.card (S.Lbar g ⊓ Nbar S g t : Subgroup S.O) = 2 ^ (S.width - 3) := by
   have h1 := card_Lbar_eq_mul X.haQ X.ht (t := t)

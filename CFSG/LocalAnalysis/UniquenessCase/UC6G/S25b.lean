@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.UniquenessCase.UC6G.S25
 public import CFSG.LocalAnalysis.UniquenessCase.UCKInputs3
+import CFSG.Quasithin.Background.BlueprintB2Frattini
 
 public section
 
@@ -38,11 +39,11 @@ theorem c625_of_k332' (hK : UCK.K332') (h69 : R6_9 Dat)
     rw [h2] at h1
     rw [← h1]
     exact m.hk.pRank_le_three m.hr m.d.odd m.hrσ
-  obtain ⟨S', hS'syl, hZS'⟩ := exists_isSylowOf_ge (p := m.r) (K := (⊤ : Subgroup ↥m.M))
+  obtain ⟨S', hS'syl, hZS'⟩ := RankThreeTheoremC.zje_exists_isSylowOf_ge (p := m.r) (K := (⊤ : Subgroup ↥m.M))
     (Q := Z') (fun x _ => trivial) hZ'p
   have hS''p : IsPGroup m.r (S'.map m.M.subtype) := hS'syl.isPGroup.map _
   have hS''M : S'.map m.M.subtype ≤ m.M := Subgroup.map_subtype_le _
-  obtain ⟨k, hkM, hk⟩ := exists_conj_le_of_isSylowOf m.d.sylow hS''M hS''p
+  obtain ⟨k, hkM, hk⟩ := RankThree.PartTwo.Sec11.Item1120V0Bar.exists_conj_mem_of_isPGroup m.d.sylow hS''M hS''p
   have hsix := m.hZ.sixteen h69
   have hS'comm : ∀ x ∈ S', x ^ m.r = 1 → ∀ y ∈ S', x * y = y * x := by
     intro x hx hxr y hy
@@ -69,19 +70,19 @@ theorem c625_of_k332' (hK : UCK.K332') (h69 : R6_9 Dat)
     intro g hg
     have hZk : CFSG.conjugate m.Z k ≤ m.R := by
       intro y hy
-      have hz : k * y * k⁻¹ ∈ m.Z := mem_conjugate_iff_uc6.1 hy
+      have hz : k * y * k⁻¹ ∈ m.Z := GH74.Uniqueness.Bender.mem_conjugate_iff_mul_inv.1 hy
       have hzS : (⟨k * y * k⁻¹, m.Z_le_M hz⟩ : ↥m.M) ∈ S' := hZS' hz
       have := hk _ ⟨_, hzS, rfl⟩
       simpa [mul_assoc] using this
     have hZgk : CFSG.conjugate m.Z ((g : G) * k) ≤ m.R := by
       intro y hy
-      have hz : (g : G) * k * y * ((g : G) * k)⁻¹ ∈ m.Z := mem_conjugate_iff_uc6.1 hy
+      have hz : (g : G) * k * y * ((g : G) * k)⁻¹ ∈ m.Z := GH74.Uniqueness.Bender.mem_conjugate_iff_mul_inv.1 hy
       have hwM : k * y * k⁻¹ ∈ m.M := by
         have e : k * y * k⁻¹ = (g : G)⁻¹ * ((g : G) * k * y * ((g : G) * k)⁻¹) * g := by group
         rw [e]
         exact m.M.mul_mem (m.M.mul_mem (m.M.inv_mem g.2) (m.Z_le_M hz)) g.2
       have hw' : (⟨k * y * k⁻¹, hwM⟩ : ↥m.M) ∈ CFSG.conjugate Z' g := by
-        rw [mem_conjugate_iff_uc6]
+        rw [GH74.Uniqueness.Bender.mem_conjugate_iff_mul_inv]
         show (g : G) * (k * y * k⁻¹) * (g : G)⁻¹ ∈ m.Z
         have e : (g : G) * (k * y * k⁻¹) * (g : G)⁻¹ = (g : G) * k * y * ((g : G) * k)⁻¹ := by
           group
@@ -92,11 +93,11 @@ theorem c625_of_k332' (hK : UCK.K332') (h69 : R6_9 Dat)
     have hk1 := h623 k hZk
     have hk2 := h623 ((g : G) * k) hZgk
     have e1 : ∀ y : G, k * y * k⁻¹ ∈ m.Z ↔ y ∈ m.Z := fun y => by
-      rw [← mem_conjugate_iff_uc6, hk1]
+      rw [← GH74.Uniqueness.Bender.mem_conjugate_iff_mul_inv, hk1]
     have e2 : ∀ y : G, (g : G) * k * y * ((g : G) * k)⁻¹ ∈ m.Z ↔ y ∈ m.Z := fun y => by
-      rw [← mem_conjugate_iff_uc6, hk2]
+      rw [← GH74.Uniqueness.Bender.mem_conjugate_iff_mul_inv, hk2]
     ext x
-    rw [mem_conjugate_iff_uc6]
+    rw [GH74.Uniqueness.Bender.mem_conjugate_iff_mul_inv]
     show (g : G) * (x : G) * (g : G)⁻¹ ∈ m.Z ↔ (x : G) ∈ m.Z
     have h1 := e2 (k⁻¹ * (x : G) * k)
     have h2 := e1 (k⁻¹ * (x : G) * k)

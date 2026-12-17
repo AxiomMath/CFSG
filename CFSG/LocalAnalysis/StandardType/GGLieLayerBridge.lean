@@ -163,7 +163,7 @@ theorem ggLayerLieTwo_of_lieCompsExport {p : ℕ} {Y : Type}
     CFSG.Assembly.isComponentOf_iff_open.mp hcomp
   obtain ⟨X, _, _, hX, f, hf, hfk⟩ := h.comps _ hcomp'
   obtain ⟨e⟩ := nonempty_centralQuotient_mulEquiv hX.perfect f hf hfk
-  exact lieTwoModel_of_isChevSimple_two (isChevSimple_congr e hX.chev)
+  exact lieTwoModel_of_isChevSimple_two (LocalAnalysis.GLTheoremA.I141F.isChevSimple_congr' e hX.chev)
 
 section ExcThree
 
@@ -288,7 +288,7 @@ theorem ggLayerLieTwo_of_catEquiv (hres : ExcRationalLieTypes) (hout : TrialityO
       Classical.byContradiction fun hne => hna ⟨a, b, hne⟩
     have : Group.IsSolvable ↥(ggFix φ) :=
       Group.isSolvable_of_comm fun a b => Subtype.ext (hcomm a b)
-    exact not_isComponentOf_of_isSolvable (C := fixSubgroup φ) this
+    exact LocalAnalysis.GLTheoremA.HSubT.not_isComponentOf_of_solvable (X := fixSubgroup φ) this
       (CFSG.Assembly.isComponentOf_iff_open.mp hcomp)
 
 end Catalog

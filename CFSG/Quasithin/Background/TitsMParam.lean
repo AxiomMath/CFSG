@@ -61,7 +61,7 @@ theorem two_pow_twenty_le_index_sq_of_tits {W : Type} [CommGroup W] [Finite W]
           exact mul_mul_mul_comm _ _ _ _ }
     have hker : δ.ker = fixV (Subgroup.zpowers t) := by
       ext v
-      rw [MonoidHom.mem_ker, CFSG.QuasithinUnique.Setup.X5.mem_fixV_zpowers]
+      rw [MonoidHom.mem_ker, mem_fixV_zpowers_iff_apply]
       change t v * v⁻¹ = 1 ↔ t v = v
       exact mul_inv_eq_one
     have hδl : ∀ l ∈ L, ∀ w, l (δ w) = δ (l w) := by
@@ -133,7 +133,7 @@ theorem two_pow_twenty_le_index_sq_of_tits {W : Type} [CommGroup W] [Finite W]
       group
     rw [hy] at h1
     have h2 := CFSG.QuasithinUnique.Setup.X5.index_fixV_mul_le t (σ x * t * (σ x)⁻¹)
-    rw [CFSG.QuasithinUnique.Setup.X5.index_fixV_conj] at h2
+    rw [FixVLat.index_fixV_zpowers_conj] at h2
     rw [sq]
     exact h1.trans h2
 

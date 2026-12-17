@@ -54,7 +54,7 @@ theorem injective_conj_pow_of_inf_preimage_normalizer {M X : Subgroup G}
     have htbk : tb ^ (j - i) ∈ Subgroup.normalizer (Lb : Set _) := by
       rw [Subgroup.mem_normalizer_iff_map_conj_eq]
       have hj : tb ^ j = tb ^ i * tb ^ (j - i) := by rw [← pow_add]; congr 1; omega
-      rw [hj, map_conj_mul_eq] at he
+      rw [hj, RankThreeEvenClassification.Helpers.subgroup_map_conj_mul] at he
       exact (Subgroup.map_injective (MulAut.conj (tb ^ i)).injective he).symm
     have htk : t ^ (j - i) ∈ Subgroup.normalizer (NX : Set G) := by
       have hle : Subgroup.zpowers (t ^ (j - i)) ≤ Subgroup.normalizer (NX : Set G) := by
@@ -217,7 +217,7 @@ theorem stmtOneLieCompThree : StmtOneLieCompThree := by
           simp only at he
           have hg : mk ⟨z₁, hZM z₁.2⟩ =
               mk ⟨z₂, hZM z₂.2⟩ * ((mk ⟨z₂, hZM z₂.2⟩)⁻¹ * mk ⟨z₁, hZM z₁.2⟩) := by group
-          rw [hg, map_conj_mul_eq] at he
+          rw [hg, RankThreeEvenClassification.Helpers.subgroup_map_conj_mul] at he
           have hgN : (mk ⟨z₂, hZM z₂.2⟩)⁻¹ * mk ⟨z₁, hZM z₁.2⟩ ∈
               Subgroup.normalizer (Lb : Set _) := by
             rw [Subgroup.mem_normalizer_iff_map_conj_eq]

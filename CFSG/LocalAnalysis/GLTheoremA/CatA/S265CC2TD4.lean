@@ -4,6 +4,9 @@ public import CFSG.LocalAnalysis.GLTheoremA.CatA.S265CC1
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.T171ShapeDefs
 import CFSG.LocalAnalysis.GLTheoremA.CatA.S265DL28T171
 import CFSG.LocalAnalysis.GLTheoremA.CatA.T158MShLowerTwE6
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Shared.Mathlib.FieldTheory.Normal.Defs_7
+import CFSG.Shared.Mathlib.GroupTheory.Index_3
 
 public section
 
@@ -93,10 +96,10 @@ private theorem c2d_big_elem_abelian {S E₀ U : Subgroup Ω} {x : Ω} (hE₀ : 
   have hC3 : Nat.card (Subgroup.zpowers x) = 3 := by
     rw [Nat.card_zpowers]
     exact orderOf_eq_prime hx3 hx1
-  refine ⟨IsElemAbelian.sup_of_commute hE₀ (isElemAbelian_zpowers hx3)
+  refine ⟨IsElemAbelian.sup_of_commute hE₀ (Quasithin.isElemAbelian_zpowers_of_pow_eq_one hx3)
       (fun a _ b hb => Subgroup.mem_center_iff.1 (hCz hb) a),
     sup_le hE₀U (hCz.trans (Subgroup.center_le_normalizer _)), ?_⟩
-  have h2 := card_sup_mul_card_inf_of_le_normalizer hCN
+  have h2 := GH74.GLS.Stage1.Thm3.Sec4.M.card_sup_mul_card_inf hCN
   rw [hC3] at h2
   have h3 : Nat.card ↥(E₀ ⊓ Subgroup.zpowers x) ≤
       Nat.card ↥(E₀ ⊓ Subgroup.centralizer (S : Set Ω)) :=
@@ -140,9 +143,9 @@ private theorem c2d_card_le_of_le_inner {Q : Type} [Group Q] [Finite Q]
   obtain ⟨q, hv, hq, ⟨e⟩⟩ := CatB.lieIndex_isTD4two hQ
   obtain ⟨hq2, hq1⟩ := HDesc.pp_eq_of_card Nat.prime_two one_ne_zero
     (hq.trans (by norm_num : (2 : ℕ) = 2 ^ 1))
-  have hinj := mulAutConj_injective_of_center_eq_bot hZ
+  have hinj := conj_injective_of_center_bot hZ
   have hF : IsElemAbelian 3 (A.comap (MulAut.conj : Q →* MulAut Q)) :=
-    isElemAbelian_comap_of_injective _ hinj hA
+    StandardType.ExcFrames.isElemAbelian_comap_frame _ hinj hA
   have hmap : (A.comap (MulAut.conj : Q →* MulAut Q)).map (MulAut.conj : Q →* MulAut Q) = A :=
     Subgroup.map_comap_eq_self hAI
   have hFc : Nat.card ↥(A.comap (MulAut.conj : Q →* MulAut Q)) = Nat.card A := by
@@ -219,7 +222,7 @@ theorem qSFamCTD4C2_of_noAct (hNoAct : T171Sh.TwE6NoAct) : S265C.C1.QSFamCTD4C2 
   have hTB := hNoAct 3 Ω B x S D K β 1 cfg.kgroup (S265D.cfg_of_qsnl h) (S265D.maxG_of_qsnl h)
     cfg.normal cfg.std hKc (c2d_td4_data hK).1 hβB hβD hni hext hTE6 odd_one T₀
     (fun g _ => hSN g) (fun g _ => Subgroup.mem_centralizer_singleton_iff.2 (cfg.xcen g)) hT₀2 hBT₀
-  have hle : (⁅T₀, B⁆ : Subgroup Ω) ≤ T₀ := S12.comm_le_left hBT₀
+  have hle : (⁅T₀, B⁆ : Subgroup Ω) ≤ T₀ := commutator_le_left_of_le_normalizer hBT₀
   exact hne (c2d_eq_bot_of_central_two cfg.core (hle.trans hT₀S) hTB (hT₀2.to_le hle))
 
 end Main

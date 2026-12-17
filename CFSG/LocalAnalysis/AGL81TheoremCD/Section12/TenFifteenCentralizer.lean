@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.AGL81TheoremCD.Section12.Defs
 import CFSG.GroupTheory.CentralizerSup
+import CFSG.Shared.ThirdParty.QiuzhenCFSG.FeitThompson.PCore.PCore
 
 public section
 
@@ -247,7 +248,7 @@ theorem barM_twoCore_le_centralizer_of_not_mem_image {M H : Subgroup G}
     ((CFSG.RankThreeCoreUniqueness.Helpers.pCoreOf_isPGroup 2 H).comap_of_injective
       M.subtype M.subtype_injective).map _
   have hcomm : ⁅E, barM M (pCoreOf 2 H)⁆ = ⊥ :=
-    commutator_eq_bot_of_le_normalizer hE hS hLE
+    GLTheoremB.commutator_eq_bot_of_normalizes hE hS hLE
   rw [Subgroup.commutator_comm] at hcomm
   exact Subgroup.commutator_eq_bot_iff_le_centralizer.mp hcomm
 
@@ -257,7 +258,7 @@ theorem centralizer_barM_jSub_le_centralizer_barM_twoCore {M H : Subgroup G}
     Subgroup.centralizer (barM M (jSub M H) : Set (↥M ⧸ CFSG.pCore 2 ↥M)) ≤
       Subgroup.centralizer (barM M (pCoreOf 2 H) : Set (↥M ⧸ CFSG.pCore 2 ↥M)) := by
   rw [barM_jSub_eq_sSup_image]
-  refine centralizer_sSup_le_centralizer_of_isPGroup (pCore_quotient_pCore_eq_bot' 2) ?_
+  refine centralizer_sSup_le_centralizer_of_isPGroup (Quasithin.SteinbergBS.pCore_quotient_pCore_eq_bot 2) ?_
     (h.oddCore_le_centralizer hK h84 hD2) ?_
     (fun E hE hEB => barM_twoCore_le_centralizer_of_not_mem_image hE hEB)
   · exact ((CFSG.RankThreeCoreUniqueness.Helpers.pCoreOf_isPGroup 2 H).comap_of_injective

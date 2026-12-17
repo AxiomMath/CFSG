@@ -7,6 +7,7 @@ public import CFSG.FeitThompson.Local.ConstrainedCentralizerCoreCoverage
 import CFSG.FeitThompson.Local.SubnormalConstrainedTransitivity
 import CFSG.FeitThompson.Local.NormalComplementDerivedIntersection
 import CFSG.FeitThompson.Local.PrimeExtensionMaximalInvariantSubgroup
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Pointwise_2
 
 namespace CFSG.FeitThompson
 
@@ -42,7 +43,7 @@ theorem exists_mem_inf_mul_mem_constrainedCentralizerCore
       n = l * k := by
   have hQ' : (MulAut.conj n⁻¹ • Q : Subgroup G) ∈ maximalNormalizedPSubgroups P q :=
     smul_mem_maximalNormalizedPSubgroups
-      (conj_smul_eq_self_iff_mem_normalizer.2 ((normalizer (P : Set G)).inv_mem hn)) hQ
+      (conj_smul_eq_iff_mem_normalizer.2 ((normalizer (P : Set G)).inv_mem hn)) hQ
   obtain ⟨c, hc, hceq⟩ := htrans Q hQ _ hQ'
   have hfix : (MulAut.conj (n * c⁻¹) • Q : Subgroup G) = Q :=
     calc (MulAut.conj (n * c⁻¹) • Q : Subgroup G)
@@ -50,7 +51,7 @@ theorem exists_mem_inf_mul_mem_constrainedCentralizerCore
       _ = MulAut.conj n • (MulAut.conj n⁻¹ • Q : Subgroup G) := by rw [hceq]
       _ = Q := by rw [← mul_smul, ← map_mul, mul_inv_cancel, map_one, one_smul]
   refine ⟨n * c⁻¹, Subgroup.mem_inf.2 ⟨mul_mem hn (inv_mem (constrainedCentralizerCore_le_normalizer
-    P hc)), conj_smul_eq_self_iff_mem_normalizer.1 hfix⟩, c, hc, by group⟩
+    P hc)), conj_smul_eq_iff_mem_normalizer.1 hfix⟩, c, hc, by group⟩
 
 theorem coe_inf_mul_coe_constrainedCentralizerCore
     (htrans : ∀ Q₁ ∈ maximalNormalizedPSubgroups P q, ∀ Q₂ ∈ maximalNormalizedPSubgroups P q,

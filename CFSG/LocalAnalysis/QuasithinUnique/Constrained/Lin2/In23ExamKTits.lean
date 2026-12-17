@@ -6,22 +6,15 @@ public import CFSG.Sporadic.Schreier.TitsQTModel
 public meta import CFSG.Sporadic.Schreier.TitsData
 public meta import CFSG.Sporadic.Schreier.TitsArrays
 public meta import CFSG.Sporadic.Schreier.TitsBasic
-public meta import CFSG.Sporadic.Schreier.TitsCertCheck
 public meta import CFSG.Sporadic.Schreier.TitsLocalCheck
 public meta import CFSG.Sporadic.Schreier.TitsEnum
-public meta import CFSG.Sporadic.Schreier.TitsCentralCheck
-public meta import CFSG.Sporadic.Schreier.TitsQTCheck
 public meta import Certificates.Data.CFSGNative.Schreier.Check
 public meta import Certificates.Data.CFSGNative.MonsterB.Co2Chain
 public meta import Certificates.Data.CFSGNative.MonsterB.Co2Data
 public import Certificates.Certificate2264
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Lin2.In23ExamKTitsInputs
-public import Certificates.Certificate4132
-public import Certificates.Certificate4155
 public import Certificates.Certificate113
 public import Certificates.Certificate114
-public import Certificates.Certificate2263
-public import Certificates.Certificate2267
 public import Certificates.Certificate2268
 public import Certificates.Certificate45
 public import Certificates.Certificate46
@@ -57,7 +50,6 @@ public import Certificates.Certificate75
 public import Certificates.Certificate8033
 public import CFSG.Assembly.OrderReductions.InvertedSubgroup
 public import CFSG.Assembly.OrderReductions.OddInversion
-public import CFSG.Foundations
 public import CFSG.GroupTheory.PerfectResidualNodes
 public import CFSG.LieType.Chevalley.RootCommutator
 public import CFSG.LocalAnalysis.ComponentClassification.CatalogueBSymplecticTwoKernel
@@ -83,7 +75,6 @@ public import CFSG.LocalAnalysis.SectionRank.Sporadic.MathieuLocalBase
 public import CFSG.LocalAnalysis.ZStar.BrauerSylowFusion
 public import CFSG.LocalAnalysis.ZStar.PrincipalBlockTraceApplication
 public import CFSG.Quasithin.Background.A1cModuleCoprime
-public import CFSG.Quasithin.Background.A3Components
 public import CFSG.Quasithin.Background.A3Structure312
 public import CFSG.Quasithin.Background.OrderingMax
 public import CFSG.Quasithin.Vol2.Ch1Local
@@ -93,7 +84,8 @@ public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.PFchapter1section1.propos
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.SE.Proposition82
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.PSL2Contragredient
 public import CFSG.Walter.Defs
-public import Certificates.Certificate8026Base
+import Certificates.Kernel.SporSch.Tits.Exam4132
+public meta import CFSG.Sporadic.Schreier.TitsQTCheckInputs
 
 public section
 
@@ -105,13 +97,6 @@ open CFSG.Sporadic.Schreier.Tits CFSG.Sporadic.Schreier.TitsQT
 
 namespace TitsExam
 
-theorem titsW_check :
-    isInvA 1755 conjFArr conjFInvArr = true ∧
-    siftA 1755 titsSLevels (baseArr 1755 titsSBase) 0 conjWArr = true ∧
-    (compA 1755 conjWArr conjXArr)[12]! = 78 ∧ (compA 1755 conjXArr conjWArr)[12]! = 101 ∧
-    (compA 1755 conjWArr conjYArr)[12]! = 38 ∧ (compA 1755 conjYArr conjWArr)[12]! = 34 :=
-  Certificates.certificate4132
-
 @[expose] noncomputable def conjF : Equiv.Perm (Fin 1755) :=
   titsDGen 0 * titsDGen 1 * titsDGen 1 * titsDGen 1 * titsDGen 0 * titsDGen 0
 
@@ -120,7 +105,7 @@ theorem rep_conjF : Rep 1755 conjFArr conjF :=
     rep_conjD1) rep_conjD0) rep_conjD0
 
 theorem rep_conjFInv : Rep 1755 conjFInvArr conjF⁻¹ :=
-  rep_inv_of_isInvA rep_conjF titsW_check.1
+  rep_inv_of_isInvA rep_conjF CertificateChecks.KernelSporSch.TitsExam.facts.1
 
 theorem conjF_mem : conjF ∈ titsD :=
   mul_mem (mul_mem (mul_mem (mul_mem (mul_mem (titsDGen_mem_titsD (by norm_num))
@@ -132,7 +117,7 @@ theorem rep_conjW : Rep 1755 conjWArr (conjF * titsZ * conjF⁻¹) :=
   rep_compA (rep_compA rep_conjF titsZ_rep) rep_conjFInv
 
 theorem conjW_mem_titsS : conjF * titsZ * conjF⁻¹ ∈ titsS :=
-  mem_titsS_of_sift rep_conjW titsW_check.2.1
+  mem_titsS_of_sift rep_conjW CertificateChecks.KernelSporSch.TitsExam.facts.2.1
 
 theorem tits_triple :
     ∃ g h f : Equiv.Perm (Fin 1755), g ∈ titsD ∧ h ∈ titsD ∧ f ∈ titsD ∧
@@ -160,7 +145,7 @@ theorem tits_triple :
   have hY : Rep 1755 conjYArr (h * titsZ * h⁻¹) := by
     rw [eY]
     exact rep_compA (rep_compA rep_conjD0Inv titsZ_rep) rep_conjD0
-  obtain ⟨-, -, hw1, hw2, hw3, hw4⟩ := titsW_check
+  obtain ⟨-, -, hw1, hw2, hw3, hw4⟩ := CertificateChecks.KernelSporSch.TitsExam.facts
   refine ⟨g, h, conjF, hgD, hhD, conjF_mem, hxS, hyS, conjW_mem_titsS, hxy, ?_, ?_⟩
   · intro hxw
     have h1 := (rep_compA hX rep_conjW).apply (show 12 < 1755 by norm_num)

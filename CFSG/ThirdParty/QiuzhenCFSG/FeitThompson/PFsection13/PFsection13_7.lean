@@ -3,6 +3,7 @@ module
 import CFSG.ThirdParty.QiuzhenCFSG.FeitThompson.PFsection5.PFsection5_9
 public import CFSG.ThirdParty.QiuzhenCFSG.FeitThompson.PFsection13.PFsection13_6
 import CFSG.ThirdParty.QiuzhenCFSG.FeitThompson.PFsection8.PFsection8_5_a
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 namespace CFSG
 end CFSG
@@ -26,7 +27,7 @@ universe u
 /-! ## (13.7) -/
 
 
-private theorem theorem_13_7_scalarProduct_finset_sum_left
+public theorem theorem_13_7_scalarProduct_finset_sum_left
     {G : Type u} [Group G] [Finite G]
     {ι : Type*} [DecidableEq ι]
     (E : Finset ι) (φ : ι → Section1.ClassFunction G)
@@ -40,7 +41,7 @@ private theorem theorem_13_7_scalarProduct_finset_sum_left
   | insert a E ha ih =>
       simp [Finset.sum_insert ha, Section1.scalarProduct_add_left, ih]
 
-private theorem theorem_13_7_scalarProduct_neg_left
+public theorem theorem_13_7_scalarProduct_neg_left
     {G : Type u} [Group G] [Finite G]
     (φ ψ : Section1.ClassFunction G) :
     Section1.scalarProduct G (-φ) ψ = -Section1.scalarProduct G φ ψ := by
@@ -56,7 +57,7 @@ private theorem theorem_13_7_scalarProduct_neg_left
     _ = -Section1.scalarProduct G φ ψ := by
           norm_num
 
-private theorem theorem_13_7_eta_orthonormal_of_notation
+public theorem theorem_13_7_eta_orthonormal_of_notation
     {G : Type u} [Group G] [Finite G]
     (Smax Tmax W W1 W2 : Subgroup G)
     (p q : ℕ)
@@ -183,19 +184,7 @@ private theorem theorem_13_7_muSum_orthogonal_eta10_of_characterOutput
     rw [theorem_13_7_scalarProduct_neg_left, hzero]
     simp
 
-private theorem theorem_13_7_map_evalCoeff
-    {L : Type u} [Group L]
-    {G : Type u} [Group G]
-    {ι : Type*} [Fintype ι]
-    (T : Section1.ClassFunction L →ₗ[ℂ] Section1.ClassFunction G)
-    (μ : ι → Section1.ClassFunction L)
-    (v : Section1.CoeffVector ι) :
-    T (Section1.evalCoeff μ v) = Section1.evalCoeff (fun i => T (μ i)) v := by
-  classical
-  ext g
-  simp [Section1.evalCoeff, Finset.sum_apply]
-
-private theorem theorem_13_7_scalarProduct_evalCoeff_left_zero
+public theorem theorem_13_7_scalarProduct_evalCoeff_left_zero
     {G : Type*} [Finite G]
     {ι : Type*} [Fintype ι]
     (μ : ι → Section1.ClassFunction G)
@@ -213,7 +202,7 @@ private theorem theorem_13_7_scalarProduct_evalCoeff_left_zero
   simp_rw [Section1.scalarProduct_smul_left, hzero]
   simp
 
-private theorem theorem_13_7_integerSpan_orthogonal_of_generators
+public theorem theorem_13_7_integerSpan_orthogonal_of_generators
     {L : Type u} [Group L]
     {G : Type u} [Group G] [Finite G]
     (S : Finset (Section1.ClassFunction L))
@@ -226,7 +215,7 @@ private theorem theorem_13_7_integerSpan_orthogonal_of_generators
     Section1.scalarProduct G (T ζ) χ = 0 := by
   classical
   rcases hζ with ⟨v, hζeq⟩
-  rw [hζeq, theorem_13_7_map_evalCoeff T (fun X : S =>
+  rw [hζeq, Section6.theorem_6_8_map_evalCoeff T (fun X : S =>
     (X : Section1.ClassFunction L)) v]
   apply theorem_13_7_scalarProduct_evalCoeff_left_zero
   intro X
@@ -238,25 +227,6 @@ private noncomputable def theorem_13_7_irreducibleSubfamily
     (Sfam : Finset (Section1.ClassFunction Smax)) :
     Finset (Section1.ClassFunction Smax) :=
   section13_irreducibleSubfamily Smax Sfam
-
-private theorem theorem_13_7_coherentFamily_of_source
-    {G : Type u}
-    [Group G]
-    [Finite G]
-    (Smax Tmax W W1 W2 P Q U V C D : Subgroup G)
-    (Sfam : Finset (Section1.ClassFunction Smax))
-    (Tfam : Finset (Section1.ClassFunction Tmax))
-    (τS : Section1.ClassFunction Smax →ₗ[ℂ] Section1.ClassFunction G)
-    (τT : Section1.ClassFunction Tmax →ₗ[ℂ] Section1.ClassFunction G)
-    (p q u v c d : ℕ)
-    (hsource : hypothesis_13_1_sourceData Smax Tmax W W1 W2 P Q U V C D
-      Sfam Tfam τS τT p q u v c d) :
-    Section6.coherentFamily Sfam τS := by
-  rcases theorem_13_2 Smax Tmax W W1 W2 P Q U V C D Sfam Tfam τS τT
-      p q u v c d hsource with
-    ⟨_hMF, _htype, _hq_lt_p, _hUcomm, _hfrob, _hPelem, _hPcard, _hu, hcoh,
-      _hBook, _hA0, _hnormalizer⟩
-  exact hcoh
 
 
 private theorem theorem_13_7_eta10_S1_witness_source
@@ -314,7 +284,7 @@ private theorem theorem_13_7_eta10_S1_witness_source
   have hPH : P ≤ H := by
     rw [hH]
     exact le_sup_left
-  rcases theorem_13_6_exists_nonkernelInducedFamily Smax H P hHS hPH with
+  rcases exists_nonkernelInducedFamily Smax H P hHS hPH with
     ⟨S1, hS1⟩
   rcases theorem_13_6_lambda_inducedFromNonkernel_H_source
       Smax Tmax W W1 W2 P Q U V C D H Sfam Tfam τS τT
@@ -336,7 +306,7 @@ private theorem theorem_13_7_eta10_S1_witness_source
       Smax H P S1 hHnormal hoddSmax hS1 (μsum 1) hμS1
   refine ⟨S1, Section1.conjugateCharacter (μsum 1), μsum 1,
     hH, hS1, ?_, hμS1, ?_⟩
-  · exact theorem_13_6_nonkernelInducedFamily_conjugate_mem Smax H P S1 hS1 hμS1
+  · exact section13_nonkernelInducedFamily_conjugate_mem Smax H P S1 hS1 hμS1
   · exact hμne.symm
 
 
@@ -450,7 +420,7 @@ private theorem theorem_13_7_eta10_orthogonal_irreducible_generators_source
       Section1.IsIrreducibleCharacterOnGroup φ →
         Section1.scalarProduct G (τ1 φ) (η 1 0) = 0 := by
   have hcoh : Section6.coherentFamily Sfam τS :=
-    theorem_13_7_coherentFamily_of_source
+    section13_theorem_13_2_coherence_of_sourceContext
       Smax Tmax W W1 W2 P Q U V C D Sfam Tfam τS τT p q u v c d hsource
   have hpos := section13_theorem_13_10_rawSourcePositivity_of_sourceData
     Smax Tmax W W1 W2 P Q U V C D Sfam Tfam τS τT p q u v c d hsource
@@ -639,7 +609,7 @@ private theorem theorem_13_7_theorem_13_5_hypothesis_core_of_orthogonal
   refine ⟨hH, hS1, hζ0, hζ1, hζ_ne, ?_, ?_⟩
   · calc
       (0 : ℂ) = Section1.scalarProduct G (τ1 (ζ1 - ζ0)) χ := by
-        rw [map_sub, Section5.scalarProduct_sub_left,
+        rw [map_sub, Section5.scalarProduct_sub_left_pf53,
           horth ζ1 hζ1, horth ζ0 hζ0]
         simp
       _ = Section1.scalarProduct G (τS (ζ1 - ζ0)) χ := by
@@ -650,7 +620,7 @@ private theorem theorem_13_7_theorem_13_5_hypothesis_core_of_orthogonal
           Section1.scalarProduct G (τ1 (ζ - ζ0)) χ := by
         rw [hagree ζ hζ]
       _ = 0 := by
-        rw [map_sub, Section5.scalarProduct_sub_left,
+        rw [map_sub, Section5.scalarProduct_sub_left_pf53,
           horth ζ hζ, horth ζ0 hζ0]
         simp
 
@@ -807,7 +777,7 @@ private theorem theorem_13_7_theorem_13_5_hypothesis_source
       ω η μ ν μsum νsum δ δ' σ p q u v c d hsource hnotation
   exact ⟨S1, ζ0, ζ1, hH5, hS1, hζ0, hζ1, hζ_ne, hηvirt, ha, horth⟩
 
-private theorem theorem_13_7_restrictionData_of_source
+public theorem theorem_13_7_restrictionData_of_source
     {G : Type u}
     [Group G]
     [Finite G]
@@ -832,7 +802,7 @@ private theorem theorem_13_7_restrictionData_of_source
       _hW1norm, hDercomp, _hMFnotcyc, _hsecond, _hfit, _hfitDer,
       _hW2le, _hW2cyc, _hW2ne, _hcent, _hnorm⟩
   have hDerLe : ambientDerivedSubgroup Smax ≤ Smax :=
-    section12_ambientDerivedSubgroup_le (G := G) (E := Smax)
+    section15_ambientDerived_le (G := G) (M := Smax)
   have hPleS : P ≤ Smax := hDercomp.1.trans hDerLe
   have hCleU : C ≤ U := by
     rw [hCeq]
@@ -885,155 +855,6 @@ private theorem theorem_13_7_theorem_13_5_input_source
 /- Source leaf for PF `(13.7)`: choose `x ∈ W₂#`, `y ∈ W₁#`, and a
 primitive `q`th root `ε`; `(1.10)(a)`, `(3.2)(c)`, and `(13.5)(a)` give a
 nonzero value of the kernel constituent `α`. -/
-private theorem theorem_13_7_exists_Hsharp_mem_W2_of_source
-    {G : Type u}
-    [Group G]
-    [Finite G]
-    (Smax Tmax W W1 W2 P Q U V C D H : Subgroup G)
-    (Sfam : Finset (Section1.ClassFunction Smax))
-    (Tfam : Finset (Section1.ClassFunction Tmax))
-    (τS : Section1.ClassFunction Smax →ₗ[ℂ] Section1.ClassFunction G)
-    (τT : Section1.ClassFunction Tmax →ₗ[ℂ] Section1.ClassFunction G)
-    (p q u v c d : ℕ)
-    (hsource : hypothesis_13_1_sourceData Smax Tmax W W1 W2 P Q U V C D
-      Sfam Tfam τS τT p q u v c d)
-    (hH : H = P ⊔ C) :
-    ∃ x : H, (x : G) ∈ W2 ∧ (x : G) ≠ 1 := by
-  rcases hsource with
-    ⟨_hcase, hSTypeP, _hTTypeP, _hp_card, _hq_card, _hCeq, _hD, _hc_card,
-      _hd_card, _hU_card, _hV_card, _hSfam, _hTfam, _hDadeS, _hDadeT,
-      _hnotation, _hDadeDiff, _hZeroDegree, _hConjIndex, _hConjBetaTau,
-      _hChoice, _hMin, _hFourSixS, _hFourSixT⟩
-  rcases hSTypeP with
-    ⟨_hMF, _hW1cyc, _hW1ne, _hW1Hall, _hScomp, _hUleDer, _hUnil,
-      _hW1norm, _hDercomp, _hMFnotcyc, _hsecond, _hfit, _hfitDer,
-      hW2le, _hW2cyc, hW2ne, _hcent, _hnorm⟩
-  have hW2leP : W2 ≤ P := (le_inf_iff.mp hW2le).1
-  have hW2_nontrivial : ∃ x : G, x ∈ W2 ∧ x ≠ 1 := by
-    by_contra hnone
-    have hW2_le_bot : W2 ≤ ⊥ := by
-      intro x hx
-      by_cases hx1 : x = 1
-      · simp [hx1]
-      · exact False.elim (hnone ⟨x, hx, hx1⟩)
-    exact hW2ne (le_antisymm hW2_le_bot bot_le)
-  rcases hW2_nontrivial with ⟨x, hxW2, hxne⟩
-  have hxH : x ∈ H := by
-    rw [hH]
-    exact (le_sup_left : P ≤ P ⊔ C) (hW2leP hxW2)
-  exact ⟨⟨x, hxH⟩, hxW2, hxne⟩
-
-private theorem theorem_13_7_exists_W1_order_comm_of_source
-    {G : Type u}
-    [Group G]
-    [Finite G]
-    (Smax Tmax W W1 W2 P Q U V C D H : Subgroup G)
-    (Sfam : Finset (Section1.ClassFunction Smax))
-    (Tfam : Finset (Section1.ClassFunction Tmax))
-    (τS : Section1.ClassFunction Smax →ₗ[ℂ] Section1.ClassFunction G)
-    (τT : Section1.ClassFunction Tmax →ₗ[ℂ] Section1.ClassFunction G)
-    (p q u v c d : ℕ)
-    (hsource : hypothesis_13_1_sourceData Smax Tmax W W1 W2 P Q U V C D
-      Sfam Tfam τS τT p q u v c d)
-    (x : H)
-    (hxW2 : (x : G) ∈ W2) :
-    ∃ y : G, y ∈ W1 ∧ y ≠ 1 ∧ orderOf y = q ∧
-      y * (x : G) = (x : G) * y := by
-  rcases hsource with
-    ⟨_hcase, hSTypeP, _hTTypeP, _hp_card, hq_card, _hCeq, _hD, _hc_card,
-      _hd_card, _hU_card, _hV_card, _hSfam, _hTfam, _hDadeS, _hDadeT,
-      _hnotation, _hDadeDiff, _hZeroDegree, _hConjIndex, _hConjBetaTau,
-      _hChoice, _hMin, _hFourSixS, _hFourSixT⟩
-  rcases hSTypeP with
-    ⟨_hMF, hW1cyc, hW1ne, _hW1Hall, _hScomp, _hUleDer, _hUnil,
-      _hW1norm, _hDercomp, _hMFnotcyc, _hsecond, _hfit, _hfitDer,
-      _hW2le, _hW2cyc, _hW2ne, hcentW1, _hnorm⟩
-  let : IsCyclic W1 := hW1cyc
-  rcases IsCyclic.exists_generator (α := W1) with ⟨yW1, hygen⟩
-  let y : G := yW1
-  have hyW1 : y ∈ W1 := yW1.property
-  have hy_order_sub : orderOf yW1 = Nat.card W1 :=
-    orderOf_eq_card_of_forall_mem_zpowers hygen
-  have hy_order : orderOf y = q := by
-    have hy_order_card : orderOf y = Nat.card W1 := by
-      simpa [y, Subgroup.orderOf_coe] using hy_order_sub
-    exact hy_order_card.trans hq_card.symm
-  have hq_gt_one : 1 < q := by
-    have hW1card : 1 < Nat.card W1 :=
-      (Subgroup.one_lt_card_iff_ne_bot (H := W1)).2 hW1ne
-    simpa [hq_card] using hW1card
-  have hyne : y ≠ 1 := by
-    intro hy1
-    have hq_eq_one : q = 1 := by
-      have hone : orderOf y = 1 := by
-        simp [hy1]
-      exact hy_order.symm.trans hone
-    exact (Nat.ne_of_gt hq_gt_one) hq_eq_one
-  have hW2centW1 : W2 ≤ Subgroup.centralizer (W1 : Set G) := by
-    intro z hz
-    rw [Subgroup.mem_centralizer_iff]
-    intro a haW1
-    by_cases ha1 : a = 1
-    · simp [ha1]
-    · have hzCent : z ∈ elementCentralizerIn (ambientDerivedSubgroup Smax) a := by
-        simpa [hcentW1 a haW1 ha1] using hz
-      exact (Subgroup.mem_centralizer_singleton_iff.mp hzCent.2).symm
-  have hcomm : y * (x : G) = (x : G) * y :=
-    Subgroup.mem_centralizer_iff.mp (hW2centW1 hxW2) y hyW1
-  exact ⟨y, hyW1, hyne, hy_order, hcomm⟩
-
-private theorem theorem_13_7_congruentModOneSub_symm
-    {etaRoot eps z w : ℂ}
-    (hepsMem : eps ∈ Theory.Character.cyclotomicOrder etaRoot)
-    (hzMem : z ∈ Theory.Character.cyclotomicOrder etaRoot)
-    (hwMem : w ∈ Theory.Character.cyclotomicOrder etaRoot)
-    (hcong : Theory.Character.CongruentModOneSub etaRoot eps z w hepsMem hzMem hwMem) :
-    Theory.Character.CongruentModOneSub etaRoot eps w z hepsMem hwMem hzMem := by
-  let A := Theory.Character.cyclotomicOrder etaRoot
-  let oneSub : A := ⟨1 - eps, A.sub_mem A.one_mem hepsMem⟩
-  have hcongA : Theory.Character.congruentModIn A oneSub (⟨z, hzMem⟩ : A)
-      ⟨w, hwMem⟩ := by
-    simpa [Theory.Character.CongruentModOneSub, A, oneSub] using hcong
-  rw [Theory.Character.congruentModIn_iff_dvd] at hcongA
-  change Theory.Character.congruentModIn A oneSub (⟨w, hwMem⟩ : A) ⟨z, hzMem⟩
-  rw [Theory.Character.congruentModIn_iff_dvd]
-  obtain ⟨r, hr⟩ := hcongA
-  refine ⟨-r, ?_⟩
-  calc
-    (⟨w, hwMem⟩ : A) - ⟨z, hzMem⟩ = -(⟨z, hzMem⟩ - ⟨w, hwMem⟩) := by
-      ring
-    _ = -(oneSub * r) := by rw [hr]
-    _ = oneSub * (-r) := by ring
-
-private theorem theorem_13_7_congruentModOneSub_trans
-    {etaRoot eps z w v : ℂ}
-    (hepsMem : eps ∈ Theory.Character.cyclotomicOrder etaRoot)
-    (hzMem : z ∈ Theory.Character.cyclotomicOrder etaRoot)
-    (hwMem : w ∈ Theory.Character.cyclotomicOrder etaRoot)
-    (hvMem : v ∈ Theory.Character.cyclotomicOrder etaRoot)
-    (hzw : Theory.Character.CongruentModOneSub etaRoot eps z w hepsMem hzMem hwMem)
-    (hwv : Theory.Character.CongruentModOneSub etaRoot eps w v hepsMem hwMem hvMem) :
-    Theory.Character.CongruentModOneSub etaRoot eps z v hepsMem hzMem hvMem := by
-  let A := Theory.Character.cyclotomicOrder etaRoot
-  let oneSub : A := ⟨1 - eps, A.sub_mem A.one_mem hepsMem⟩
-  have hzwA : Theory.Character.congruentModIn A oneSub (⟨z, hzMem⟩ : A)
-      ⟨w, hwMem⟩ := by
-    simpa [Theory.Character.CongruentModOneSub, A, oneSub] using hzw
-  have hwvA : Theory.Character.congruentModIn A oneSub (⟨w, hwMem⟩ : A)
-      ⟨v, hvMem⟩ := by
-    simpa [Theory.Character.CongruentModOneSub, A, oneSub] using hwv
-  rw [Theory.Character.congruentModIn_iff_dvd] at hzwA hwvA
-  change Theory.Character.congruentModIn A oneSub (⟨z, hzMem⟩ : A) ⟨v, hvMem⟩
-  rw [Theory.Character.congruentModIn_iff_dvd]
-  obtain ⟨r, hr⟩ := hzwA
-  obtain ⟨s, hs⟩ := hwvA
-  refine ⟨r + s, ?_⟩
-  calc
-    (⟨z, hzMem⟩ : A) - ⟨v, hvMem⟩ =
-        (⟨z, hzMem⟩ - ⟨w, hwMem⟩) + (⟨w, hwMem⟩ - ⟨v, hvMem⟩) := by
-      ring
-    _ = oneSub * r + oneSub * s := by rw [hr, hs]
-    _ = oneSub * (r + s) := by ring
 
 private theorem theorem_13_7_eta10_one_mod_of_mul_congruence
     {etaRoot eps z x : ℂ}
@@ -1046,11 +867,11 @@ private theorem theorem_13_7_eta10_one_mod_of_mul_congruence
       (Theory.Character.cyclotomicOrder etaRoot).one_mem) :
     Theory.Character.CongruentModOneSub etaRoot eps x 1 hepsMem hxMem
       (Theory.Character.cyclotomicOrder etaRoot).one_mem := by
-  have hxz := theorem_13_7_congruentModOneSub_symm hepsMem hzMem₁ hxMem hzx
+  have hxz := theorem_13_6_congruentModOneSub_symm hepsMem hzMem₁ hxMem hzx
   have hz1' : Theory.Character.CongruentModOneSub etaRoot eps z 1 hepsMem hzMem₁
       (Theory.Character.cyclotomicOrder etaRoot).one_mem := by
     simpa [Theory.Character.CongruentModOneSub] using hz1
-  exact theorem_13_7_congruentModOneSub_trans hepsMem hxMem hzMem₁
+  exact theorem_13_6_congruentModOneSub_trans hepsMem hxMem hzMem₁
     (Theory.Character.cyclotomicOrder etaRoot).one_mem hxz hz1'
 
 private theorem theorem_13_7_eta10_mul_congruent_of_order_comm
@@ -1235,149 +1056,8 @@ private theorem theorem_13_7_omega10_value_on_W2_eq_one_of_source
   have hker := hωFin.left_kernel ⟨1, h1q⟩ ⟨⟨(x : G), hxW⟩, hxW2⟩
   simpa [hωFin.degree_one ⟨1, h1q⟩ ⟨0, hp_pos⟩] using hker
 
-private theorem theorem_13_7_virtualCharacter_congruent_at_mul_of_order_dvd
-    {K : Type*} [Group K] [Finite K]
-    {p M : ℕ} {etaRoot eps : ℂ}
-    (heps : IsPrimitiveRoot eps p) (hp : p ≠ 0)
-    (hetaRoot : IsPrimitiveRoot etaRoot M) (hM : M ≠ 0)
-    (hepsMem : eps ∈ Theory.Character.cyclotomicOrder etaRoot)
-    {χ : K → ℂ} (hχ : Theory.Character.IsVirtualCharacter χ)
-    {x y : K}
-    (hx_order : orderOf x = p)
-    (hy_order_dvd : orderOf y ∣ M)
-    (hcomm : x * y = y * x) :
-    ∃ hxy : χ (x * y) ∈ Theory.Character.cyclotomicOrder etaRoot,
-      ∃ hy : χ y ∈ Theory.Character.cyclotomicOrder etaRoot,
-        Theory.Character.CongruentModOneSub etaRoot eps (χ (x * y)) (χ y)
-          hepsMem hxy hy := by
-  classical
-  rcases hχ with ⟨r, m, n, ρ, hχeq⟩
-  let A := Theory.Character.cyclotomicOrder etaRoot
-  have hrep : ∀ i : Fin r,
-      ∃ hxy : (ρ i).character (x * y) ∈ A,
-        ∃ hy : (ρ i).character y ∈ A,
-          Theory.Character.CongruentModOneSub etaRoot eps
-            ((ρ i).character (x * y)) ((ρ i).character y) hepsMem hxy hy := by
-    intro i
-    let N := orderOf y
-    have hN : N ≠ 0 := Nat.ne_of_gt (orderOf_pos y)
-    have hNM : N ∣ M := by
-      simpa [N] using hy_order_dvd
-    have hxpow : x ^ p = 1 := by
-      rw [← hx_order]
-      exact pow_orderOf_eq_one x
-    have hf : (ρ i x) ^ p = 1 := by
-      rw [← MonoidHom.map_pow, hxpow, MonoidHom.map_one]
-    have hTpow : (ρ i y) ^ N = 1 := by
-      subst N
-      rw [← MonoidHom.map_pow, pow_orderOf_eq_one, MonoidHom.map_one]
-    have hcommEnd : ρ i x * ρ i y = ρ i y * ρ i x := by
-      calc
-        ρ i x * ρ i y = ρ i (x * y) := (map_mul (ρ i) x y).symm
-        _ = ρ i (y * x) := by rw [hcomm]
-        _ = ρ i y * ρ i x := map_mul (ρ i) y x
-    rcases Theory.Character.finite_order_commuting_trace_mul_congruent
-        (η := etaRoot) (ξ := eps) (p := p) (N := N) (M := M)
-        heps hp hetaRoot hM hNM hepsMem (f := ρ i x) (T := ρ i y)
-        hN hf hTpow hcommEnd with
-      ⟨hmul, hy, hcong⟩
-    have hxy : (ρ i).character (x * y) ∈ A := by
-      simpa [Representation.character, map_mul] using hmul
-    refine ⟨hxy, hy, ?_⟩
-    simpa [Theory.Character.CongruentModOneSub, Representation.character, map_mul] using hcong
-  choose hxyi hyi hcongi using hrep
-  have hxy_mem : χ (x * y) ∈ A := by
-    rw [hχeq]
-    exact A.sum_mem fun i _ =>
-      A.mul_mem (Theory.Character.intCast_mem_cyclotomicOrder etaRoot (m i)) (hxyi i)
-  have hy_mem : χ y ∈ A := by
-    rw [hχeq]
-    exact A.sum_mem fun i _ =>
-      A.mul_mem (Theory.Character.intCast_mem_cyclotomicOrder etaRoot (m i)) (hyi i)
-  refine ⟨hxy_mem, hy_mem, ?_⟩
-  let oneSub : A := ⟨1 - eps, A.sub_mem A.one_mem hepsMem⟩
-  change Theory.Character.congruentModIn A oneSub
-    (⟨χ (x * y), hxy_mem⟩ : A)
-    (⟨χ y, hy_mem⟩ : A)
-  let zterm : Fin r → A := fun i =>
-    ⟨(m i : ℂ) * (ρ i).character (x * y),
-      A.mul_mem (Theory.Character.intCast_mem_cyclotomicOrder etaRoot (m i)) (hxyi i)⟩
-  let wterm : Fin r → A := fun i =>
-    ⟨(m i : ℂ) * (ρ i).character y,
-      A.mul_mem (Theory.Character.intCast_mem_cyclotomicOrder etaRoot (m i)) (hyi i)⟩
-  unfold Theory.Character.congruentModIn
-  have hdiff :
-      (⟨χ (x * y), hxy_mem⟩ : A) - ⟨χ y, hy_mem⟩ =
-        ∑ i : Fin r, (zterm i - wterm i) := by
-    ext
-    change χ (x * y) - χ y = ((∑ i : Fin r, (zterm i - wterm i) : A) : ℂ)
-    rw [hχeq]
-    simp [Theory.Character.virtualCharacterOfRepresentations, zterm, wterm,
-      Finset.sum_sub_distrib]
-  rw [hdiff]
-  refine Ideal.sum_mem _ fun i _ => ?_
-  have hci : Theory.Character.congruentModIn A oneSub
-      (⟨(ρ i).character (x * y), hxyi i⟩ : A)
-      (⟨(ρ i).character y, hyi i⟩ : A) := by
-    simpa [Theory.Character.CongruentModOneSub, oneSub] using hcongi i
-  change Theory.Character.congruentModIn A oneSub (zterm i) (wterm i)
-  have hmul := Theory.Character.congruentModIn_mul_left hci
-    (⟨(m i : ℂ), Theory.Character.intCast_mem_cyclotomicOrder etaRoot (m i)⟩ : A)
-  simpa [zterm, wterm] using hmul
-
 /- Source leaf for the prime order `q` used by the post-`cycTIiso_restrict`
 primitive-root package. -/
-private theorem theorem_13_7_q_prime_of_source
-    {G : Type u}
-    [Group G]
-    [Finite G]
-    (Smax Tmax W W1 W2 P Q U V C D : Subgroup G)
-    (Sfam : Finset (Section1.ClassFunction Smax))
-    (Tfam : Finset (Section1.ClassFunction Tmax))
-    (τS : Section1.ClassFunction Smax →ₗ[ℂ] Section1.ClassFunction G)
-    (τT : Section1.ClassFunction Tmax →ₗ[ℂ] Section1.ClassFunction G)
-    (p q u v c d : ℕ)
-    (hsource : hypothesis_13_1_sourceData Smax Tmax W W1 W2 P Q U V C D
-      Sfam Tfam τS τT p q u v c d) :
-    Nat.Prime q := by
-  have hcond : Section8.typeIIToIVSourceCondition Smax U W1 :=
-    section13_theorem_13_2_case_9_7_hypothesis92SourceCondition_of_sourceContext
-      Smax Tmax W W1 W2 P Q U V C D Sfam Tfam τS τT p q u v c d
-      hsource
-  have hW1prime : Nat.Prime (Nat.card W1) := by
-    rcases hcond with ⟨_hUne, hW1primeOrder, _hTI⟩
-    rcases hW1primeOrder with ⟨r, hr⟩
-    rw [hr]
-    exact r.property
-  rcases hsource with
-    ⟨_hcase, _hptypeS, _hptypeT, _hp_card, hq_card, _hrest⟩
-  rw [hq_card]
-  exact hW1prime
-
-private theorem theorem_13_7_primitive_root_package_of_q_prime
-    {G : Type u}
-    [Group G]
-    [Finite G]
-    {q : ℕ}
-    (hqprime : Nat.Prime q)
-    (hqdvd : q ∣ Nat.card G) :
-    ∃ (etaRoot eps : ℂ),
-      Nat.Prime q ∧
-        IsPrimitiveRoot etaRoot (Nat.card G) ∧
-        IsPrimitiveRoot eps q ∧
-        eps ∈ Theory.Character.cyclotomicOrder etaRoot := by
-  let etaRoot : ℂ := Complex.exp (2 * Real.pi * Complex.I / (Nat.card G))
-  let eps : ℂ := Complex.exp (2 * Real.pi * Complex.I / q)
-  have hGne : Nat.card G ≠ 0 := (Nat.card_pos (α := G)).ne'
-  have hetaRoot : IsPrimitiveRoot etaRoot (Nat.card G) := by
-    dsimp [etaRoot]
-    exact Complex.isPrimitiveRoot_exp (Nat.card G) hGne
-  have heps : IsPrimitiveRoot eps q := by
-    dsimp [eps]
-    exact Complex.isPrimitiveRoot_exp q hqprime.ne_zero
-  refine ⟨etaRoot, eps, hqprime, hetaRoot, heps, ?_⟩
-  exact Theory.Character.primitive_root_mem_cyclotomicOrder_of_dvd
-    hetaRoot hGne heps hqdvd
 
 /- Source leaf for the primitive-root package used by the post-`cycTIiso_restrict`
 congruence. -/
@@ -1409,7 +1089,7 @@ private theorem theorem_13_7_omega10_primitive_root_package_source
         IsPrimitiveRoot eps q ∧
         eps ∈ Theory.Character.cyclotomicOrder etaRoot := by
   have hqprime : Nat.Prime q :=
-    theorem_13_7_q_prime_of_source Smax Tmax W W1 W2 P Q U V C D
+    theorem_13_6_q_prime_of_source Smax Tmax W W1 W2 P Q U V C D
       Sfam Tfam τS τT p q u v c d hsource
   have hqdvd : q ∣ Nat.card G := by
     rcases hsource with
@@ -1418,7 +1098,7 @@ private theorem theorem_13_7_omega10_primitive_root_package_source
         _hnotation⟩
     rw [hq_card]
     exact Subgroup.card_subgroup_dvd_card W1
-  exact theorem_13_7_primitive_root_package_of_q_prime hqprime hqdvd
+  exact theorem_13_6_primitive_root_package_of_q_prime hqprime hqdvd
 
 private theorem theorem_13_7_omega10_yx_congruent_omega10_x_of_root_package
     {G : Type u}
@@ -1484,7 +1164,7 @@ private theorem theorem_13_7_omega10_yx_congruent_omega10_x_of_root_package
   have hcommW : yW * xW = xW * yW := by
     ext
     simpa [yW, xW] using hcomm
-  rcases theorem_13_7_virtualCharacter_congruent_at_mul_of_order_dvd
+  rcases theorem_13_6_virtualCharacter_congruent_at_mul_of_order_dvd
       (K := W) (p := q) (M := Nat.card G) (etaRoot := etaRoot) (eps := eps)
       heps hqprime.ne_zero hetaRoot (Nat.card_pos (α := G)).ne' hepsMem
       (χ := (ω 1 0)) hωvirt (x := yW) (y := xW) hyW_order hxW_order_dvd
@@ -1715,7 +1395,7 @@ private theorem theorem_13_7_eta10_yx_one_mod_on_W2_source
         ∃ hmulMem : (η 1 0) (y * (x : G)) ∈ Theory.Character.cyclotomicOrder etaRoot,
           Theory.Character.CongruentModOneSub etaRoot eps ((η 1 0) (y * (x : G))) 1
             hepsMem hmulMem (Theory.Character.cyclotomicOrder etaRoot).one_mem := by
-  rcases theorem_13_7_exists_W1_order_comm_of_source
+  rcases theorem_13_6_exists_W1_order_comm_of_source
       Smax Tmax W W1 W2 P Q U V C D H Sfam Tfam τS τT
       p q u v c d hsource x hxW2 with
     ⟨y, hyW1, hyne, hy_order, hcomm⟩
@@ -1839,7 +1519,7 @@ private theorem theorem_13_7_eta10_nonzero_value_source
       ω η μ ν μsum νsum δ δ' σ)
     (hH : H = P ⊔ C) :
     ∃ x : H, (x : G) ≠ 1 ∧ (η 1 0) (x : G) ≠ 0 := by
-  rcases theorem_13_7_exists_Hsharp_mem_W2_of_source
+  rcases theorem_13_6_exists_Hsharp_mem_W2_of_source
       Smax Tmax W W1 W2 P Q U V C D H Sfam Tfam τS τT p q u v c d
       hsource hH with
     ⟨x, hxW2, hxne⟩
@@ -2030,79 +1710,6 @@ private theorem theorem_13_7_alpha_energy_lower_of_large_alpha_one
     simpa [one_mul] using mul_le_mul_of_nonneg_right hfactor hnonneg
   exact hlarge.trans (hmul.trans hlower)
 
-private theorem theorem_13_7_subgroupSupportEnergy_punctured_eq_card_mul_cfNormSq_sub_one
-    {G : Type u} [Group G] [Finite G]
-    (H : Subgroup G)
-    (α : Section1.ClassFunction H) :
-    Section7.subgroupSupportEnergy H (Section7.puncturedSubgroupSet H) α =
-      (Nat.card H : ℝ) * Section5.cfNormSq α - Complex.normSq (α 1) := by
-  classical
-  let : Fintype H := Fintype.ofFinite H
-  have henergy :
-      Section7.subgroupSupportEnergy H (Section7.puncturedSubgroupSet H) α =
-        ∑ x : H, if x = 1 then 0 else Complex.normSq (α x) := by
-    unfold Section7.subgroupSupportEnergy
-    refine Finset.sum_congr ?_ ?_
-    · ext x
-      simp
-    · intro x _hx
-      by_cases hx : x = 1
-      · simp [Section7.puncturedSubgroupSet, hx]
-      · have hxG : (x : G) ≠ 1 := by
-          intro h
-          exact hx (Subtype.ext h)
-        simp [Section7.puncturedSubgroupSet, hx, hxG]
-  have hsum :
-      (∑ x : H, if x = 1 then 0 else Complex.normSq (α x)) =
-        (∑ x : H, Complex.normSq (α x)) - Complex.normSq (α 1) := by
-    calc
-      (∑ x : H, if x = 1 then 0 else Complex.normSq (α x)) =
-          ∑ x : H, if x ≠ 1 then Complex.normSq (α x) else 0 := by
-        refine Finset.sum_congr rfl ?_
-        intro x _hx
-        by_cases hx : x = 1 <;> simp [hx]
-      _ = ∑ x ∈ Finset.univ.filter (fun x : H => x ≠ 1), Complex.normSq (α x) := by
-        exact (Finset.sum_filter (s := Finset.univ) (p := fun x : H => x ≠ 1)
-          (f := fun x : H => Complex.normSq (α x))).symm
-      _ = ∑ x ∈ Finset.univ.erase (1 : H), Complex.normSq (α x) := by
-        congr 1
-        ext x
-        by_cases hx : x = 1 <;> simp [hx]
-      _ = (∑ x : H, Complex.normSq (α x)) - Complex.normSq (α 1) := by
-        exact Finset.sum_erase_eq_sub (s := Finset.univ)
-          (f := fun x : H => Complex.normSq (α x)) (Finset.mem_univ (1 : H))
-  have hcf := Section5.cfNormSq_eq_inv_card_mul_sum_normSq (G := H) α
-  rw [henergy, hsum, hcf]
-  have hcardNat : 0 < Nat.card H := Nat.card_pos (α := H)
-  have hcard : (Nat.card H : ℝ) ≠ 0 := by
-    exact_mod_cast (ne_of_gt hcardNat)
-  field_simp [hcard]
-
-private theorem theorem_13_7_card_puncturedSubgroupSet_eq_sub_one
-    {G : Type u} [Group G] [Finite G]
-    (H : Subgroup G) :
-    Nat.card (Section7.puncturedSubgroupSet H) = Nat.card H - 1 := by
-  classical
-  let e : {x : H // x ≠ 1} ≃ Section7.puncturedSubgroupSet H :=
-    { toFun := fun x => ⟨((x : H) : G), ⟨x.1.property, by
-        intro hx
-        exact x.2 (Subtype.ext hx)⟩⟩
-      invFun := fun x => ⟨⟨(x : G), x.property.1⟩, by
-        intro hx
-        exact x.property.2 (congrArg (fun y : H => (y : G)) hx)⟩
-      left_inv := by
-        intro x
-        rfl
-      right_inv := by
-        intro x
-        rfl }
-  have hcardSubtype : Nat.card {x : H // x ≠ 1} = Nat.card H - 1 := by
-    have hcompl := Fintype.card_subtype_compl (fun x : H => x = 1)
-    rw [Nat.card_eq_fintype_card, Nat.card_eq_fintype_card]
-    convert hcompl using 1
-    · simp
-  exact (Nat.card_congr e.symm).trans hcardSubtype
-
 private theorem theorem_13_7_H_isMulCommutative_of_source
     {G : Type u} [Group G] [Finite G]
     (Smax Tmax W W1 W2 P Q U V C D H : Subgroup G)
@@ -2174,7 +1781,7 @@ private theorem theorem_13_7_alpha_one_normSq_large_of_energy_lt_from_integralit
     (henergy_lt : E < (N : ℝ)) :
     (N : ℝ) ≤ Complex.normSq (α 1) := by
   have hcfNorm_nat : ∃ n : ℕ, Section5.cfNormSq α = (n : ℝ) := by
-    rcases Section3.scalarProduct_isVirtualCharacter_eq_int hvirt hvirt with ⟨z, hz⟩
+    rcases Section2.scalarProduct_isVirtualCharacter_eq_int hvirt hvirt with ⟨z, hz⟩
     have hnorm : Section5.cfNormSq α = (z : ℝ) := by
       unfold Section5.cfNormSq
       rw [hz]
@@ -2205,7 +1812,7 @@ private theorem theorem_13_7_alpha_one_normSq_large_of_energy_lt_from_integralit
       Section5.cfNormSq α = 1 → Complex.normSq (α 1) = 1 := by
     intro hcf
     have hself : Section1.scalarProduct H α α = 1 := by
-      rcases Section3.scalarProduct_isVirtualCharacter_eq_int hvirt hvirt with ⟨z, hz⟩
+      rcases Section2.scalarProduct_isVirtualCharacter_eq_int hvirt hvirt with ⟨z, hz⟩
       have hnorm : Section5.cfNormSq α = (z : ℝ) := by
         unfold Section5.cfNormSq
         rw [hz]
@@ -2216,7 +1823,7 @@ private theorem theorem_13_7_alpha_one_normSq_large_of_energy_lt_from_integralit
       rw [hz, hz_one]
       simp
     have hsigned : Section3.IsSignedIrreducibleCharacter α :=
-      Section5.signed_irreducible_of_virtual_norm_one_pf59 hvirt hself
+      Section3.signed_irreducible_of_virtual_norm_one_pf39 hvirt hself
     rcases hsigned with ⟨ε, hε, μ, hμ, rfl⟩
     have hμdeg : Section1.degree μ = 1 :=
       Section1.isIrreducibleCharacterOnGroup_degree_eq_one_of_commutative hμ
@@ -2360,10 +1967,10 @@ private theorem theorem_13_7_alpha_one_normSq_large_of_energy_lt_source
   have hDsum :
       Section7.subgroupSupportEnergy H (Section7.puncturedSubgroupSet H) α =
         (Nat.card H : ℝ) * Section5.cfNormSq α - Complex.normSq (α 1) :=
-    theorem_13_7_subgroupSupportEnergy_punctured_eq_card_mul_cfNormSq_sub_one H α
+    theorem_13_5_punctured_energy_eq_card_mul_cfNormSq_sub_one H α
   have hHsharp_card :
       Nat.card (Section7.puncturedSubgroupSet H) = Nat.card H - 1 :=
-    theorem_13_7_card_puncturedSubgroupSet_eq_sub_one H
+    hypothesis_13_1_natCard_puncturedSubgroupSet H
   exact theorem_13_7_alpha_one_normSq_large_of_energy_lt_from_norm_formula_source
     Smax Tmax W W1 W2 P Q U V C D H Sfam Tfam S1 τS τT ζ0 ζ1
     eta10H α ω η μ ν μsum νsum δ δ' σ p q u v c d

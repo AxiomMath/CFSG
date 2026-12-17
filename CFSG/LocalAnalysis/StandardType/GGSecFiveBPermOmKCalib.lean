@@ -15,6 +15,7 @@ import CFSG.ClassicalInvolution.Q3.OddCoreCentral
 import CFSG.ClassicalInvolution.Q3.Q3NMM11
 import CFSG.ClassicalInvolution.Q3.Q3NMSl23
 import CFSG.ClassicalInvolution.Q3.RankThreeBootstrap
+import CFSG.Mathlib.Data.Fin.Basic
 
 public section
 
@@ -455,8 +456,8 @@ private theorem calib_single {K : Type} [Field K] {m : ℕ} (hm : 3 ≤ m) (A : 
   have hc1 : c = 1 := by
     by_contra hc
     have hzero := hzero_of_c hc
-    obtain ⟨i₁, hi₁, -⟩ := LineU.exists_not_mem_two hm k k
-    obtain ⟨i₂, hi₂, hi₂'⟩ := LineU.exists_not_mem_two hm k i₁
+    obtain ⟨i₁, hi₁, -⟩ := exists_ne_ne hm k k
+    obtain ⟨i₂, hi₂, hi₂'⟩ := exists_ne_ne hm k i₁
     by_cases hxy : (A : Matrix (Fin m) (Fin m) K) i₂ k = 0 ∧
         (A : Matrix (Fin m) (Fin m) K) i₁ k = 0
     · have hv : Matrix.vecMul ((Pi.single i₁ (1 : K) : Fin m → K))

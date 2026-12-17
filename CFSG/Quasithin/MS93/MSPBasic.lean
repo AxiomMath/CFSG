@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentInitial.SymplecticHigherSylow
+import CFSG.Shared.LocalAnalysis.ComponentInitial.SymplecticTorusWeylMatrices
 
 public section
 
@@ -391,14 +392,6 @@ theorem fixSp_map_conj (g : Sp4 F) (A : Subgroup (Sp4 F)) :
     rw [mat_mul_mulVec, mat_mul_mulVec, mat_mulVec_inv] at this
     rw [← mat_mulVec_inv g (mat b *ᵥ v), this, mat_mulVec_inv]
 
-theorem map_conj_map_conj {G : Type*} [Group G] (H : Subgroup G) (a b : G) :
-    (H.map (MulAut.conj b).toMonoidHom).map (MulAut.conj a).toMonoidHom =
-      H.map (MulAut.conj (a * b)).toMonoidHom := by
-  rw [Subgroup.map_map]
-  congr 1
-  ext x
-  simp [mul_assoc]
-
 theorem mem_normalizer_iff_map_conj {A : Subgroup (Sp4 F)} {g : Sp4 F} :
     g ∈ Subgroup.normalizer (A : Set (Sp4 F)) ↔ A.map (MulAut.conj g).toMonoidHom = A :=
   Subgroup.mem_normalizer_iff_map_conj_eq
@@ -542,3 +535,105 @@ theorem transv_injective {x : V4 F} (hx : x ≠ 0) : Function.Injective (transv 
   exact (smul_eq_zero.1 h').resolve_left (sub_ne_zero.2 hcd)
 
 end CFSG.Quasithin.MS93.MSP
+
+end
+
+namespace CFSG.Quasithin.MS93.Q2G
+open CFSG.Quasithin.MS93.MSP
+open scoped Matrix
+variable {K : Type} [Field K]
+
+public theorem mem_fixSp_zpowers {g : Sp4 K} {v : V4 K} :
+    v ∈ fixSp (Subgroup.zpowers g) ↔ mat g *ᵥ v = v := by
+  refine ⟨fun h => h g (Subgroup.mem_zpowers g), fun h => ?_⟩
+  have hle : Subgroup.zpowers g ≤ fixer (K ∙ v) := by
+    rw [Subgroup.zpowers_le]
+    intro w hw
+    obtain ⟨c, rfl⟩ := Submodule.mem_span_singleton.1 hw
+    rw [Matrix.mulVec_smul, h]
+  exact (le_fixer_iff.1 hle) (Submodule.mem_span_singleton_self v)
+
+end CFSG.Quasithin.MS93.Q2G
+
+namespace CFSG.Quasithin.MS93.S37
+open CFSG.Quasithin
+open CFSG.Quasithin.MS93
+open CFSG.Quasithin.MS93.MSP
+open CFSG.Open hiding StatedSL StatedSp StatedSU StatedOmega StatedQuadMinus StatedQuadPlus StatedQuadOdd StatedScalars StatedClassicalModel StatedLieAdmissible
+open scoped commutatorElement Matrix
+variable {F : Type} [Field F]
+
+public theorem fixSp_eq_perp_commSp (A : Subgroup (Sp4 F)) : fixSp A = perp (commSp A) := by
+  ext w
+  rw [mem_fixSp]
+  constructor
+  · intro hw
+    refine mem_perp.2 fun c hc => ?_
+    have hle : commSp A ≤ perp (F ∙ w) := commSp_le_iff.2 fun a ha v => by
+      have e : form F w (mat a *ᵥ v) = form F w v := by
+        calc form F w (mat a *ᵥ v) = form F (mat a *ᵥ w) (mat a *ᵥ v) := by rw [hw a ha]
+          _ = form F w v := form_mat a w v
+      rw [mem_perp_span, map_sub, e, sub_self]
+    rw [form_swap, mem_perp_span.1 (hle hc), neg_zero]
+  · intro hw a ha
+    have h0 : ∀ v : V4 F, form F v (mat a *ᵥ w - w) = 0 := fun v => by
+      have := mem_perp.1 hw _ (sub_mem_commSp (inv_mem ha) v)
+      rw [map_sub, LinearMap.sub_apply, ← form_mat a (mat a⁻¹ *ᵥ v) w, mat_mulVec_inv] at this
+      rw [map_sub, this]
+    have h1 := form_nondegenerate.1 (mat a *ᵥ w - w) fun v => by
+      rw [form_swap, h0 v, neg_zero]
+    exact sub_eq_zero.1 h1
+
+end CFSG.Quasithin.MS93.S37
+
+namespace CFSG.Quasithin.MS93.S36SP
+open CFSG.Quasithin
+open CFSG.Quasithin.MS93.MSP
+open CFSG.Open hiding StatedSL StatedSp StatedSU StatedOmega StatedQuadMinus StatedQuadPlus StatedQuadOdd StatedScalars StatedClassicalModel StatedLieAdmissible
+open scoped commutatorElement Matrix
+
+public theorem mat_pow_mulVec {F : Type} [Field F] {g : Sp4 F} {v : V4 F} {c : F}
+    (hg : mat g *ᵥ v = c • v) (n : ℕ) : mat (g ^ n) *ᵥ v = c ^ n • v := by
+  induction n with
+  | zero => rw [pow_zero, pow_zero, mat_one, Matrix.one_mulVec, one_smul]
+  | succ n ih =>
+    rw [pow_succ g, mat_mul_mulVec, hg, Matrix.mulVec_smul, ih, smul_smul, ← pow_succ']
+
+end CFSG.Quasithin.MS93.S36SP
+
+namespace CFSG.Quasithin.MS93.S59
+open CFSG.Quasithin.MS93.MSP
+open Matrix
+variable {F : Type} [Field F]
+
+public theorem mulVec_ne_zero (g : Sp4 F) {x : V4 F} (hx : x ≠ 0) : mat g *ᵥ x ≠ 0 := by
+  intro h
+  refine hx (mulVec_mat_injective g ?_)
+  show mat g *ᵥ x = mat g *ᵥ 0
+  rw [h, mulVec_zero]
+
+end CFSG.Quasithin.MS93.S59
+
+namespace CFSG.Quasithin.MS93.S5
+open Matrix
+open MSP
+variable {F : Type} [Field F]
+
+public theorem map_span_eq (g : Sp4 F) (v : V4 F) :
+    (F ∙ v).map (mulVecLin (mat g)) = F ∙ (mat g *ᵥ v) := by
+  rw [Submodule.map_span, Set.image_singleton]
+  rfl
+
+end CFSG.Quasithin.MS93.S5
+
+namespace CFSG.Quasithin.MS93.S5
+open Matrix
+open MSP
+variable {F : Type} [Field F]
+
+public theorem isPoint_map {p : Submodule F (V4 F)} (hp : IsPoint p) (g : Sp4 F) :
+    IsPoint (p.map (mulVecLin (mat g))) := by
+  have := (Submodule.equivMapOfInjective (mulVecLin (mat g)) (mulVec_mat_injective g) p).finrank_eq
+  exact this.symm.trans hp
+
+end CFSG.Quasithin.MS93.S5

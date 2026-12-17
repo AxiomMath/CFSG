@@ -5,6 +5,7 @@ public import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.ONanParabAutIrrXY
 public import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.ONanParabAutIrrHom
 public import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.ONanParabAutIrrQuot
 public import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.ONanParabAutIrrXGen
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -71,7 +72,7 @@ theorem irrPB_of_yLevel (hB : YLevelIrr) : KFactParabolicAutomizerIrrPB := by
     intro a x
     obtain ⟨l, rfl⟩ := QuotientGroup.mk_surjective x
     rw [hρ, CFSG.RankThree.PartOne.centerQuotientAction_mk, mk_mem_quotImage_iff hZ,
-      mk_mem_quotImage_iff hZ, CFSG.RankThree.PartOne.coe_normalizerMonoidHom_apply]
+      mk_mem_quotImage_iff hZ, normalizerMonoidHom_val]
     exact Subgroup.mem_normalizer_iff.1 a.2.2 (l : X)
   refine hB (↥L ⧸ Subgroup.center ↥L) hcl (conj_injective_of_isQuasisimple hLq) p r hp hp2 hr hr2
     hr3 hrp (barSylow hT) (quotImage L J) (normalizer_barSylow_le_quotImage hT hTJ)

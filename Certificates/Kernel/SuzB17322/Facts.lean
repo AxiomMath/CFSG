@@ -17,12 +17,18 @@ public import CFSG.Certificates.NativeValidSchreier
 public import CFSG.Sporadic.SuzOddCore.SmallChain
 import CFSG.Sporadic.SuzOddCore.ArraysCheckInputs
 import CFSG.Sporadic.SuzOddCore.SmallChainCheckInputs
-meta import CFSG.Sporadic.SuzOddCore.ArraysCheck
 meta import Certificates.Data.CFSGNative.Schreier.Check
 import Mathlib.Tactic.IntervalCases
 public import CFSG.Certificates.Kernel.Misc.ArrBind
 public import CFSG.Certificates.LiftedSchreierData
 public import CFSG.Sporadic.Th.F2Spec
+import CFSG.Init.Data.Array.Basic
+import CFSG.Init.GetElem
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import Certificates.Kernel.Sporadic.Suz.Order2306
+import CFSG.Shared.Certificates.Kernel.SuzPump.Pair
+import CFSG.Shared.Mathlib.Data.Fintype.Card
 
 public section
 
@@ -53,7 +59,7 @@ theorem prep_cj {p q : Nat} {g h : Equiv.Perm (Fin 1782)} (hp : permB 1782 11 p 
     (hg : Orb.PRep 1782 11 p g) (hh : Orb.PRep 1782 11 q h) :
     Orb.PRep 1782 11 (cj 1782 11 p q) (g * h * g⁻¹) := by
   rw [mul_assoc]
-  exact prep_cm hg (prep_cm hh (CFSG.KC.OrbGroup.prep_inv hg hp))
+  exact prep_cm hg (prep_cm hh (CFSG.KS.SporSch.MOC.prep_inv_of_permOK hg hp))
 
 theorem prep_pw {p : Nat} (hp : permB 1782 11 p = true) {g : Equiv.Perm (Fin 1782)}
     (hg : Orb.PRep 1782 11 p g) (e : Nat) : Orb.PRep 1782 11 (pw 1782 11 p e) (g ^ e) := by
@@ -62,18 +68,16 @@ theorem prep_pw {p : Nat} (hp : permB 1782 11 p = true) {g : Equiv.Perm (Fin 178
   rw [pow_unpack hw hp] at h
   exact h
 
-theorem prep_id : Orb.PRep 1782 11 (pidn 1782 11) 1 := Orb.prep_pidn (by norm_num) (by norm_num)
-
 theorem eq_of_beq {p q : Nat} {g h : Equiv.Perm (Fin 1782)} (e : Nat.beq p q = true)
     (hp : Orb.PRep 1782 11 p g) (hq : Orb.PRep 1782 11 q h) : g = h := by
   rw [Nat.eq_of_beq_eq_true e] at hp
-  exact CFSG.KC.OrbGroup.prep_eq hp hq
+  exact CFSG.KS.Suz27216.suzPrep_eq hp hq
 
 theorem code_eq {p q : Nat} (hp : permB 1782 11 p = true) (hq : permB 1782 11 q = true)
     (h : pp p = pp q) : p = q := by
   have e := (CFSG.Monster.B.Co2.eqA_iff (rep_of_validA (validA_of hp))
     (rep_of_validA (validA_of hq))).2 h
-  rw [eqA_unpack hw hp hq] at e
+  rw [CFSG.KC.Misc.ArrEnum.eqA_unpack' hw hp hq] at e
   exact Nat.eq_of_beq_eq_true e
 
 theorem comm_of {p q : Nat} (hp : permB 1782 11 p = true) (hq : permB 1782 11 q = true)
@@ -89,16 +93,12 @@ theorem bNg : BE.ng = 4 := Nat.eq_of_beq_eq_true nE.2.2.2.2.2.1
 theorem kN : KC.N = 432 := Nat.eq_of_beq_eq_true nE.2.2.2.2.2.2.1
 theorem kNg : KC.ng = 2 := Nat.eq_of_beq_eq_true nE.2.2.2.2.2.2.2
 
-theorem get_map {f : Array Nat → Array Nat} {a : Array (Array Nat)} {k : Nat} (hk : k < a.size) :
-    (a.map f)[k]! = f a[k]! := by
-  rw [getElem!_pos (a.map f) k (by simpa using hk), getElem!_pos a k hk, Array.getElem_map]
-
 theorem pXB : permB 1782 11 X = true := pXH.1
 
 theorem pH : ∀ k < 9, permB 1782 11 (H k) = true := pXH.2
 
 theorem hGet : ∀ k < 9, hGs[k]! = unpack 1782 11 (H k) := fun k hk => by
-  have e : hGs[k]! = rebuild (levels ()) hT[k]! := get_map (lt_of_lt_of_eq hk rfl)
+  have e : hGs[k]! = rebuild (levels ()) hT[k]! := CFSG.map_getElem! (lt_of_lt_of_eq hk rfl)
   rw [e]
   exact rebuild_eq (rbH k hk)
 
@@ -110,7 +110,7 @@ theorem aSize : (aGens ()).size = 4 := by
 theorem aGet : ∀ k < 4, (aGens ())[k]! = unpack 1782 11 (AE.G k) := by
   intro k hk
   obtain ⟨h1, h2⟩ := rbA k hk
-  have e : (aGens ())[k]! = rebuild (levels ()) aTuples[k]! := get_map (lt_of_lt_of_eq hk rfl)
+  have e : (aGens ())[k]! = rebuild (levels ()) aTuples[k]! := CFSG.map_getElem! (lt_of_lt_of_eq hk rfl)
   rw [e, rebuild_eq h1, Nat.eq_of_beq_eq_true h2]
 
 theorem bindA : BindA 1782 11 (aGens ()) AE.ng AE.G := by
@@ -140,21 +140,13 @@ theorem bG0 : BE.G 0 = H 4 := (Nat.eq_of_beq_eq_true bindC.2.1).symm
 theorem bG : ∀ k < 3, BE.G (k + 1) = H (k + 6) := fun k hk =>
   (Nat.eq_of_beq_eq_true (bindC.2.2.1 k hk)).symm
 
-theorem arr4_get0 {α : Type} [Inhabited α] (a b c d : α) : (#[a, b, c, d] : Array α)[0]! = a := rfl
-
-theorem arr4_get1 {α : Type} [Inhabited α] (a b c d : α) : (#[a, b, c, d] : Array α)[1]! = b := rfl
-
-theorem arr4_get2 {α : Type} [Inhabited α] (a b c d : α) : (#[a, b, c, d] : Array α)[2]! = c := rfl
-
-theorem arr4_get3 {α : Type} [Inhabited α] (a b c d : α) : (#[a, b, c, d] : Array α)[3]! = d := rfl
-
 theorem bGet : ∀ k < 4, bGs[k]! = unpack 1782 11 (BE.G k) := by
   intro k hk
   interval_cases k
-  · rw [bGs, arr4_get0, hGet 4 (by norm_num), bG0]
-  · rw [bGs, arr4_get1, hGet 6 (by norm_num), bG 0 (by norm_num)]
-  · rw [bGs, arr4_get2, hGet 7 (by norm_num), bG 1 (by norm_num)]
-  · rw [bGs, arr4_get3, hGet 8 (by norm_num), bG 2 (by norm_num)]
+  · rw [bGs, CFSG.arr4_get0, hGet 4 (by norm_num), bG0]
+  · rw [bGs, CFSG.arr4_get1, hGet 6 (by norm_num), bG 0 (by norm_num)]
+  · rw [bGs, CFSG.arr4_get2, hGet 7 (by norm_num), bG 1 (by norm_num)]
+  · rw [bGs, CFSG.arr4_get3, hGet 8 (by norm_num), bG 2 (by norm_num)]
 
 theorem bindB : BindA 1782 11 bGs BE.ng BE.G := by
   rw [bNg]
@@ -234,7 +226,7 @@ theorem memAT : ∀ j < AE.N, pp (AE.T j) ∈ A := fun j hj => by
 theorem memA' {z : Nat} {g : Equiv.Perm (Fin 1782)} (hz : Orb.PRep 1782 11 z g)
     (h : memIdxK AE.N AE.T AE.S z = true) : g ∈ A := by
   obtain ⟨j, hj, rfl⟩ := memIdxK_spec h
-  rw [CFSG.KC.OrbGroup.prep_eq hz (prep_pp (pAT j hj))]
+  rw [CFSG.KS.Suz27216.suzPrep_eq hz (prep_pp (pAT j hj))]
   exact memAT j hj
 
 theorem gensOf {gs : Array (Array Nat)} {m : Nat} {F : Nat → Nat} (hb : BindA 1782 11 gs m F)
@@ -254,21 +246,6 @@ theorem gen_mem {gs : Array (Array Nat)} {m : Nat} {F : Nat → Nat} (hb : BindA
   change permOfArr 1782 gs[k]! = pp (F k)
   rw [hb.2 k hk]
   rfl
-
-theorem conj_mem_closure {G : Type*} [Group G] {s : Set G} {h : G}
-    (hs : ∀ a ∈ s, h * a * h⁻¹ ∈ closure s) : ∀ r ∈ closure s, h * r * h⁻¹ ∈ closure s := by
-  intro r hr
-  induction hr using Subgroup.closure_induction with
-  | mem a ha => exact hs a ha
-  | one => simp
-  | mul a b _ _ iha ihb =>
-    have e : h * (a * b) * h⁻¹ = (h * a * h⁻¹) * (h * b * h⁻¹) := by group
-    rw [e]
-    exact mul_mem iha ihb
-  | inv a _ ih =>
-    have e : h * a⁻¹ * h⁻¹ = (h * a * h⁻¹)⁻¹ := by group
-    rw [e]
-    exact inv_mem ih
 
 theorem card_mul_le_of_conj {G : Type*} [Group G] [Finite G] (C : Subgroup G) (y : G) {N : Nat}
     (c : Nat → G) (hreach : ∀ i < N, ∃ h ∈ C, c i = h * y * h⁻¹)
@@ -354,7 +331,7 @@ theorem x_memA : pp X ∈ A := memA' (prep_pp pXB) memX
 
 theorem x_mem : pp X ∈ suzM := (mem_inf.1 (A_le_C x_memA)).2
 
-theorem x_cube : pp X ^ 3 = 1 := eq_of_beq cubeX (prep_pw pXB (prep_pp pXB) 3) prep_id
+theorem x_cube : pp X ^ 3 = 1 := eq_of_beq cubeX (prep_pw pXB (prep_pp pXB) 3) CFSG.KD.SuzThree13637.prep_one13637
 
 theorem x_ne : pp X ≠ 1 := by
   intro h
@@ -409,7 +386,7 @@ theorem xQ : pp X ∈ smallChain.originalSubgroup := by
 theorem cardH3 :
     Nat.card ↥(smallChain.levelSubgroup 3 ⊓ centralizer ({pp X} : Set (Equiv.Perm (Fin 1782)))) =
       108 := by
-  have h := srch_node_sound smallChain_arrays (chainCheckFacts smallChain_check.1) smallChain_valid
+  have h := srch_node_sound smallChain_arrays (chainCheckFacts Suz2306.facts.1) smallChain_valid
     Suz2306.binds Suz2306.perm SuzC.hl smallChain_baseCount hro (prep_pp pXB) (prep_pp pXB) xQ xQ
     (i := 3) (by norm_num) idPre plan dX
   rw [Set.pair_eq_singleton] at h
@@ -417,14 +394,14 @@ theorem cardH3 :
   exact Nat.eq_of_beq_eq_true tail
 
 theorem cardC_le : Nat.card C ≤ 34992 := by
-  have h := card_centralizer_le_of_head smallChain_arrays (chainCheckFacts smallChain_check.1)
+  have h := card_centralizer_le_of_head smallChain_arrays (chainCheckFacts Suz2306.facts.1)
     smallChain_valid Suz2306.binds Suz2306.perm SuzC.hl smallChain_baseCount (by norm_num) hro
     (prep_pp pXB) (prep_pw pXB (prep_pp pXB) 2) (hr1 _ _) (hr2 _ _) head
   rw [smallChain_originalSubgroup, bits_eq, Nat.eq_of_beq_eq_true headCnt.1, cardH3] at h
   exact h
 
 theorem norm_H : ∀ k < 4, ∀ r ∈ A, pp (H k) * r * (pp (H k))⁻¹ ∈ A := fun k hk =>
-  conj_mem_closure fun a ha => by
+  CFSG.EvenSporadicStandard.HNRecog.conj_mem_closure_of_gens fun a ha => by
     obtain ⟨l, hl, rfl⟩ := gensOf bindA ha
     rw [aNg] at hl
     exact memA' (prep_cj (pH k (by omega)) (prep_pp (pH k (by omega))) (prep_pp (pAG l hl)))
@@ -440,7 +417,7 @@ theorem g_notin : pp (H 0) ∉ A := by
   simp [e2] at h2
 
 theorem g_cube : pp (H 0) ^ 3 = 1 :=
-  eq_of_beq gCube (prep_pw (pH 0 (by norm_num)) (prep_pp (pH 0 (by norm_num))) 3) prep_id
+  eq_of_beq gCube (prep_pw (pH 0 (by norm_num)) (prep_pp (pH 0 (by norm_num))) 3) CFSG.KD.SuzThree13637.prep_one13637
 
 noncomputable abbrev K : Subgroup (Equiv.Perm (Fin 1782)) :=
   A ⊔ zpowers (pp (H 0)) ⊔ closure (permsA 1782 qGs)
@@ -452,10 +429,10 @@ theorem Q_gen : ∀ r ∈ permsA 1782 qGs, ∃ k < 3, r = pp (H (k + 1)) := fun 
 
 theorem K_le_N : K ≤ normalizer (A : Set (Equiv.Perm (Fin 1782))) := by
   refine sup_le (sup_le le_normalizer (zpowers_le.2
-    (CFSG.KC.SupPow.mem_normalizer_of_conj_mem (norm_H 0 (by norm_num))))) ((closure_le _).2 ?_)
+    (CFSG.StandardType.GGL48TW.Cent.mem_normalizer_of_conj_mem (norm_H 0 (by norm_num))))) ((closure_le _).2 ?_)
   intro r hr
   obtain ⟨k, hk, rfl⟩ := Q_gen r hr
-  exact CFSG.KC.SupPow.mem_normalizer_of_conj_mem (norm_H (k + 1) (by omega))
+  exact CFSG.StandardType.GGL48TW.Cent.mem_normalizer_of_conj_mem (norm_H (k + 1) (by omega))
 
 theorem K_le_C : K ≤ C := by
   refine sup_le (sup_le A_le_C (zpowers_le.2 (memCH 0 (by norm_num)))) ((closure_le _).2 ?_)

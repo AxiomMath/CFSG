@@ -65,7 +65,7 @@ theorem orth_paired_false {ℓ e : ℕ} (hℓ : ℓ.Prime) (hℓ2 : ℓ ≠ 2) (
   set eY : ((Y.comap (TauCeti.QuadraticMap.orthogonalGroup Q).subtype).subgroupOf
       (orthogonalOperatorCentralizer Q A.toLinearMap)) ≃* Y :=
     (Subgroup.subgroupOfEquivOfLe hY₂.1).trans (Subgroup.subgroupOfEquivOfLe hYO) with heY
-  have hL' := LocalAnalysis.ComponentInitial.isComponent_map_of_isComponent F hY₁
+  have hL' := LocalCores.isComponent_map_mulEquiv F hY₁
   have : Group.IsPerfect ((((Y.comap (TauCeti.QuadraticMap.orthogonalGroup Q).subtype).subgroupOf
       (orthogonalOperatorCentralizer Q A.toLinearMap))).map F.toMonoidHom) := hL'.1.1
   have : Nontrivial ((((Y.comap (TauCeti.QuadraticMap.orthogonalGroup Q).subtype).subgroupOf

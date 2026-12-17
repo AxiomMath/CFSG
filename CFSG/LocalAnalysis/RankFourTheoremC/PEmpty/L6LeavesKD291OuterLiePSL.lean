@@ -39,7 +39,7 @@ theorem psl_three_pRank_fixed {K : Type} [Group K] [Finite K] {n ℓ f : ℕ} (h
   set β := MulAut.congr θ α with hβdef
   have hβp : β ^ p = 1 := by rw [hβdef, ← map_pow, hαp, map_one]
   have hβout : β ∉ CFSG.ComponentClassification.OuterAutomorphisms.inner (projectiveSL n F) :=
-    fun hin => hαin ((congr_mem_inner_iff θ α).mp hin)
+    fun hin => hαin ((HardMathSupport.Dickson.Sec6.I923.congr_mem_inner_iff_of_equiv θ α).mp hin)
   have hβ1 : β ≠ 1 := fun h1 =>
     hβout (h1 ▸ (CFSG.ComponentClassification.OuterAutomorphisms.inner _).one_mem)
   have hβord : orderOf β = p := orderOf_eq_prime hβp hβ1
@@ -106,7 +106,7 @@ theorem psl_two_pRank_fixed {K : Type} [Group K] [Finite K] {ℓ f : ℕ}
   refine ⟨hpf, k, inferInstance, Subtype.finite, hkcard, ?_⟩
   have h1 : CFSG.Open.pRank p (fixedSubgroup α) =
       CFSG.Open.pRank p (⊤ : Subgroup ↥(fixedSubgroup α)) :=
-    CFSG.HardMathSupport.Timmesfeld.ComponentBalance.open_pRank_eq_pRank_top _
+    SectionRank.pRank_eq_pRank_top_subgroup _
   have h2 : CFSG.Open.pRank p (⊤ : Subgroup ↥(fixedSubgroup α)) =
       CFSG.Open.pRank p (⊤ : Subgroup
         (CFSG.ComponentClassification.CatalogueSchreierLinearTwo.coordinateG ↥k)) :=

@@ -3,6 +3,8 @@ module
 public import Certificates.Data.Kernel.G28.Cent
 public import CFSG.Certificates.Kernel.G28.Sound
 public import CFSG.RankThree.PartTwo.Sec4.T444.Item434G28CentCheck
+import CFSG.Init.Data.List.BasicAux
+import CFSG.Mathlib.Data.Array
 
 public section
 
@@ -48,20 +50,13 @@ theorem cond_beq (a b x y : ℕ) : cond (Nat.beq a b) x y = if a = b then x else
   · rw [ite_eq_left (Nat.eq_of_beq_eq_true hb)]
     rfl
 
-theorem gf8_add_self : ∀ c : GF8, c + c = 0 := by decide
-
 theorem gf8_pow_eight : ∀ c : GF8, c ^ 8 = c := by decide
-
-theorem mat_add_self (A : Matrix (Fin 6) (Fin 6) GF8) : A + A = 0 := by
-  ext i j
-  rw [Matrix.add_apply, Matrix.zero_apply]
-  exact gf8_add_self _
 
 theorem sq_add_of_commute {x y : Matrix (Fin 6) (Fin 6) GF8} (h : Commute x y) :
     (x + y) ^ 2 = x ^ 2 + y ^ 2 := by
   have h2 : x * y + y * x = 0 := by
     rw [h.eq]
-    exact mat_add_self _
+    exact AGLEmbedding.KFactProofs.G28.add_self_mat _
   rw [sq, sq, sq, add_mul, mul_add, mul_add]
   calc x * x + x * y + (y * x + y * y) = x * x + y * y + (x * y + y * x) := by abel
     _ = x * x + y * y := by rw [h2, add_zero]
@@ -148,19 +143,19 @@ theorem centOK_of {u z : Array ℕ} (hu : Valid u) (hz : Valid z) {v0 b binv : A
   have hVv : Valid (vecCode v0) := valid_vecCode hv0.2
   have hvP : codeP (vecCode v0) = vP := by
     refine codeP_eq_of_ent hVv (entsOK_spec hv).1 fun t ht => ?_
-    rw [(entsOK_spec hv).2 t ht, vecCode, getElem!_ofFn_nat' _ ht, vecE, cond_beq]
+    rw [(entsOK_spec hv).2 t ht, vecCode, getElem!_ofFn_lt _ ht, vecE, cond_beq]
     dsimp only
-    simp only [getElem!_nat]
+    simp only [get!_nat]
     rfl
   have hJv := valid_jCode
   have hjP : codeP jCode = jP := by
     refine codeP_eq_of_ent hJv (entsOK_spec hj).1 fun t ht => ?_
-    rw [(entsOK_spec hj).2 t ht, jCode, getElem!_ofFn_nat' _ ht, jE, cond_beq]
+    rw [(entsOK_spec hj).2 t ht, jCode, getElem!_ofFn_lt _ ht, jE, cond_beq]
     rfl
   have hcP : ∀ i < 6, codeP (cCode (e0List u z) i) = cp.getD i 0 := by
     intro i hi
     refine codeP_eq_of_ent (valid_cCode hgv hi) (entsOK_spec (hcp i hi)).1 fun t ht => ?_
-    rw [(entsOK_spec (hcp i hi)).2 t ht, cCode, getElem!_ofFn_nat' _ ht]
+    rw [(entsOK_spec (hcp i hi)).2 t ht, cCode, getElem!_ofFn_lt _ ht]
     have e := ent_codeP (hgv (t % 6) (by omega)) (by omega : 6 * (t / 6) + i < 36)
     rw [hgP _ (by omega)] at e
     exact e.symm
@@ -175,7 +170,7 @@ theorem centOK_of {u z : Array ℕ} (hu : Valid u) (hz : Valid z) {v0 b binv : A
   have hQT : ∀ i < 6, codeP (transCode (qCodes (e0List u z) binv)[i]!) = qt.getD i 0 := by
     intro i hi
     refine codeP_eq_of_ent (valid_transCode (hQv i hi)) (entsOK_spec (hqt i hi)).1 fun t ht => ?_
-    rw [(entsOK_spec (hqt i hi)).2 t ht, transCode, getElem!_ofFn_nat' _ ht]
+    rw [(entsOK_spec (hqt i hi)).2 t ht, transCode, getElem!_ofFn_lt _ ht]
     have e := ent_codeP (hQv i hi) (by omega : 6 * (t % 6) + t / 6 < 36)
     rw [hQP i hi] at e
     exact e.symm

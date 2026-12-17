@@ -8,6 +8,7 @@ public import CFSG.GH74.GLS.Stage2.Bender.Thm1.P67D4ThreeS
 public import CFSG.GH74.GLS.Stage2.Bender.Thm1.P67D4ThreeTheta
 public import CFSG.GH74.GLS.Stage2.Bender.Thm1.P67InnerTools
 public import CFSG.LieType.Chevalley.GraphFixedCenterTrivial
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 
@@ -38,7 +39,7 @@ theorem d4_false_of_good_plane {p f : ℕ} (hp : p.Prime) (hf : 1 ≤ f) (K : Ty
     center_graphFixedRootGroup_eq_bot σ.surjective
   have hinj : Function.Injective (MulAut.conj : graphFixedRootGroup TwistTag.D4 K σ.toRingHom →*
       MulAut (graphFixedRootGroup TwistTag.D4 K σ.toRingHom)) :=
-    mulAut_conj_injective_of_center_bot hcen
+    conj_injective_of_center_bot hcen
   obtain ⟨-, -, -, -, hZab, -, hZcop, hZbot, hcomm⟩ := id h2
   have hEv : ∀ e ∈ E, MulAut.conj e ∈ V := fun e he => by
     rw [← hEV]

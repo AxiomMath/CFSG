@@ -9,7 +9,7 @@ public import Certificates.Data.CFSGNative.H13.J4Elems
 public meta import Certificates.Data.CFSGNative.H13.J4Elems
 public meta import Certificates.Data.CFSGNative.J4.Cert
 public import CFSG.Quasithin.H13.J4WordsInputs
-public import Certificates.Certificate7018
+import Certificates.Kernel.J4F2.H13
 
 public noncomputable section
 
@@ -17,11 +17,8 @@ namespace CFSG.Quasithin.H13.J4
 
 open CFSG.Sporadic.J4 CFSG.Sporadic.J4.Native CFSG.Quasithin.H13.J4.Native
 
-theorem matChecks_eq : CFSG.Sporadic.J4.Native.matChecks = true :=
-  Certificates.certificate7018.1
-
 theorem famRep_base : FamRep baseGL basePairs := by
-  have hM := CFSG.Sporadic.J4.matFacts_of matChecks_eq
+  have hM := CFSG.Sporadic.J4.matFacts_of CertificateChecks.KernelJ4F2.matChecks_ok
   intro i
   rcases i with _ | _ | i
   · exact ⟨baseMats_spec hM 0, baseInvs_spec hM 0⟩
@@ -66,12 +63,9 @@ theorem prRep_rConj (i : Fin 12) :
     PrRep (rConj i) (rConjOf (uvPairsOf basePairs) (coreBasisConjugators.getD i [])) :=
   ((prRep_conjugator i).mul prRep_r).mul (prRep_conjugator i).inv
 
-theorem tChecks_eq : tChecks = true :=
-  Certificates.certificate7018.2
-
 theorem tChecks_spec :
     t * u = u * t ∧ t * v = v * t ∧ t * t = 1 ∧ t ≠ 1 := by
-  have h := tChecks_eq
+  have h := CertificateChecks.KernelJ4F2.tChecks_ok
   simp only [tChecks, Bool.and_eq_true] at h
   obtain ⟨⟨⟨h1, h2⟩, h3⟩, h4⟩ := h
   refine ⟨?_, ?_, ?_, ?_⟩

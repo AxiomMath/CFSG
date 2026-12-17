@@ -2,6 +2,10 @@ module
 
 public import CFSG.HardMathSupport.Solomon.Coordinator.LieComp.SympInnerExport
 import CFSG.LocalAnalysis.ComponentInitial.TwoPrimeSolvable
+import CFSG.Mathlib.Data.Nat.Factorial.NatCast
+import CFSG.Mathlib.Data.Nat.PrimeFin
+import CFSG.Mathlib.GroupTheory.SpecificGroups.ZGroup
+import CFSG.Shared.LocalAnalysis.ComponentInitial.TwoPrimeSolvable
 
 public section
 
@@ -30,93 +34,11 @@ open CFSG.RankThree.CentralLift CFSG.ClassicalGroups.UnitaryFlag
   ∨ (q = Nat.card K ∧ ringChar K = ℓ ∧ Nat.card K = 2 ∧
       Nonempty (X ≃* ↥(commutator (StatedSp 2 K))))
 
-private theorem i167CS_commutator_le_self' {G : Type*} [Group G] (K : Subgroup G) : ⁅K, K⁆ ≤ K := by
-  refine Subgroup.commutator_le.mpr fun a ha b hb => ?_
-  rw [commutatorElement_def]
-  exact K.mul_mem (K.mul_mem (K.mul_mem ha hb) (K.inv_mem ha)) (K.inv_mem hb)
-
-private theorem i167CS_map_commutator_mulEquiv {A B : Type*} [Group A] [Group B] (φ : A ≃* B) :
-    (commutator A).map φ.toMonoidHom = commutator B := by
-  rw [_root_.commutator_def, _root_.commutator_def, Subgroup.map_commutator,
-    ← MonoidHom.range_eq_map, MonoidHom.range_eq_top.2 φ.surjective]
-
-private theorem i167CS_range_eq_commutator_of_perfect {X B Ab : Type*} [Group X] [Group B]
-    [CommGroup Ab] (θ : X →* B) (hX : commutator X = ⊤) (D : B →* Ab) (hD : D.ker ≤ θ.range) :
-    θ.range = commutator B := by
-  refine le_antisymm ?_ ?_
-  · rw [MonoidHom.range_eq_map, ← hX, _root_.commutator_def, Subgroup.map_commutator,
-      _root_.commutator_def]
-    exact Subgroup.commutator_mono le_top le_top
-  · refine le_trans ?_ hD
-    rw [_root_.commutator_def, Subgroup.commutator_le]
-    intro a _ b _
-    rw [MonoidHom.mem_ker, map_commutatorElement]
-    exact commutatorElement_eq_one_iff_commute.mpr (Commute.all _ _)
-
-private theorem i167CS_range_comp_eq_commutator {G : Type*} [Group G] {A : Subgroup G}
-    {B X : Type*} [Group B] [Group X]
-    (φ : A ≃* B) (θ : X →* B) (hθ : θ.range = commutator B) :
-    (A.subtype.comp (φ.symm.toMonoidHom.comp θ)).range = ⁅A, A⁆ := by
-  have h1 : (φ.symm.toMonoidHom.comp θ).range = commutator ↥A := by
-    rw [MonoidHom.range_comp, hθ]
-    exact i167CS_map_commutator_mulEquiv φ.symm
-  rw [MonoidHom.range_comp, h1]
-  exact Subgroup.map_subtype_commutator A
-
-private theorem i167CS_not_isSolvable_of_isQuasisimple_commutator {G : Type*} [Group G]
-    {H : Subgroup G} (hQ : CFSG.IsQuasisimple ↥⁅H, H⁆) : ¬ Group.IsSolvable ↥H := by
-  intro hs
-  have := hs
-  have hle : ⁅H, H⁆ ≤ H := i167CS_commutator_le_self' H
-  have : Group.IsSolvable ↥⁅H, H⁆ :=
-    Group.isSolvable_of_isSolvable_injective (f := Subgroup.inclusion hle)
-      (Subgroup.inclusion_injective hle)
-  have : Group.IsPerfect ↥⁅H, H⁆ := hQ.1
-  have : Nontrivial ↥⁅H, H⁆ := by
-    obtain ⟨a, b, hab⟩ := hQ.2.2
-    obtain ⟨a, rfl⟩ := QuotientGroup.mk_surjective a
-    obtain ⟨b, rfl⟩ := QuotientGroup.mk_surjective b
-    exact ⟨a, b, fun h => hab (by rw [h])⟩
-  exact Group.IsPerfect.not_isSolvable ↥⁅H, H⁆ inferInstance
-
 private abbrev GoodOver (p : ℕ) (ℓ : ℕ) {r : ℕ} {K : Type} [Field K]
     (H : Subgroup (StatedSp r K)) : Prop :=
   IsLieFactorOf (fun X inst => by
     letI := inst
     exact LieFactorData ℓ X ∧ I167CSpFactor p ℓ (Nat.card K) K X) H
-
-private theorem i167CS_isSolvable_sl_two_of_card_lt_four {E : Type} [Field E] [Fintype E]
-    (h : Fintype.card E < 4) : Group.IsSolvable (Matrix.SpecialLinearGroup (Fin 2) E) := by
-  have hcard : Nat.card E = 2 ∨ Nat.card E = 3 := by
-    have h2 : 1 < Fintype.card E := Fintype.one_lt_card
-    rw [Nat.card_eq_fintype_card]
-    omega
-  have : Group.IsSolvable (Matrix.GeneralLinearGroup (Fin 2) E) :=
-    CFSG.ComponentClassification.CatalogueBGeneralLinear.generalLinear_two_small_solvable E hcard
-  exact Group.isSolvable_of_isSolvable_injective
-    (f := (Matrix.SpecialLinearGroup.toGL : Matrix.SpecialLinearGroup (Fin 2) E →* _))
-    Matrix.SpecialLinearGroup.toGL_injective
-
-private theorem i167CS_four_le_card_of_equiv_sl_two {G : Type*} [Group G] {E : Type} [Field E]
-    [Fintype E] {A : Subgroup G}
-    (φ : A ≃* Matrix.SpecialLinearGroup (Fin 2) E) (hQ : CFSG.IsQuasisimple ↥⁅A, A⁆) :
-    4 ≤ Fintype.card E := by
-  by_contra hlt
-  have := i167CS_isSolvable_sl_two_of_card_lt_four (not_le.1 hlt)
-  exact i167CS_not_isSolvable_of_isQuasisimple_commutator hQ
-    (Group.isSolvable_of_isSolvable_injective (f := φ.toMonoidHom) φ.injective)
-
-private theorem i167CS_ringChar_eq_two_of_card_eq_two {E : Type} [Field E] [Fintype E]
-    (h2 : Fintype.card E = 2) : ringChar E = 2 := by
-  obtain ⟨n, hp, hn⟩ := FiniteField.card E (ringChar E)
-  have hdvd : ringChar E ∣ 2 := by
-    have : ringChar E ∣ ringChar E ^ (n : ℕ) := dvd_pow_self _ n.ne_zero
-    rwa [← hn, h2] at this
-  exact (Nat.prime_dvd_prime_iff_eq hp Nat.prime_two).1 hdvd
-
-private theorem i167CS_range_equiv_eq_commutator {X B : Type*} [Group X] [Group B] (e : X ≃* B)
-    (hX : commutator X = ⊤) : e.toMonoidHom.range = commutator B := by
-  rw [MonoidHom.range_eq_map, ← i167CS_map_commutator_mulEquiv e, hX]
 
 private theorem i167CS_good_sp_one {p r : ℕ} {K : Type} [Field K] [Finite K]
     (hSL : SLFactorFacts) {A : Subgroup (StatedSp r K)} (φ : A ≃* StatedSp 1 K)
@@ -125,7 +47,7 @@ private theorem i167CS_good_sp_one {p r : ℕ} {K : Type} [Field K] [Finite K]
   have := Fintype.ofFinite K
   let e1 : Matrix.SpecialLinearGroup (Fin 2) K ≃* StatedSp 1 K :=
     CFSG.ClassicalInvolution.Models.SymplecticPairs.longBlockEquivOne K
-  have h4 : 4 ≤ Fintype.card K := i167CS_four_le_card_of_equiv_sl_two (φ.trans e1.symm) hQ
+  have h4 : 4 ≤ Fintype.card K := HardMathSupport.Solomon.Coordinator.LieComp.four_le_card_of_equiv_sl_two (φ.trans e1.symm) hQ
   have hX := hSL K 2 le_rfl (fun _ => h4)
   have hfac : I167CSpFactor p (ringChar K) (Nat.card K) K
       (Matrix.SpecialLinearGroup (Fin 2) K) := by
@@ -137,7 +59,7 @@ private theorem i167CS_good_sp_one {p r : ℕ} {K : Type} [Field K] [Finite K]
   refine ⟨Matrix.SpecialLinearGroup (Fin 2) K, inferInstance, inferInstance,
     A.subtype.comp (φ.symm.toMonoidHom.comp e1.toMonoidHom),
     Subtype.val_injective.comp (φ.symm.injective.comp e1.injective),
-    i167CS_range_comp_eq_commutator φ _ (i167CS_range_equiv_eq_commutator e1 hX.perfect),
+    HardMathSupport.Solomon.Coordinator.LieComp.range_comp_eq_commutator φ _ (HardMathSupport.Solomon.Coordinator.LieComp.range_equiv_eq_commutator e1 hX.perfect),
     ⟨hX, hfac⟩⟩
 
 private theorem i167CS_good_sp_two_two {p r : ℕ} {K : Type} [Field K] [Fintype K]
@@ -146,7 +68,7 @@ private theorem i167CS_good_sp_two_two {p r : ℕ} {K : Type} [Field K] [Fintype
     GoodOver p (ringChar K) ⁅A, A⁆ := by
   classical
   have hX := hSp42 K hc2
-  have h2 : ringChar K = 2 := i167CS_ringChar_eq_two_of_card_eq_two hc2
+  have h2 : ringChar K = 2 := ringChar_eq_two_of_card_eq_two hc2
   have hfac : I167CSpFactor p (ringChar K) (Nat.card K) K
       ↥(commutator ↥(StatedSp 2 K)) := by
     refine Or.inr (Or.inr (Or.inr ⟨rfl, rfl, ?_, ⟨MulEquiv.refl _⟩⟩))
@@ -155,7 +77,7 @@ private theorem i167CS_good_sp_two_two {p r : ℕ} {K : Type} [Field K] [Fintype
   refine ⟨↥(commutator ↥(StatedSp 2 K)), inferInstance, inferInstance,
     A.subtype.comp (φ.symm.toMonoidHom.comp (commutator ↥(StatedSp 2 K)).subtype),
     Subtype.val_injective.comp (φ.symm.injective.comp Subtype.val_injective),
-    i167CS_range_comp_eq_commutator φ _ (Subgroup.range_subtype _),
+    HardMathSupport.Solomon.Coordinator.LieComp.range_comp_eq_commutator φ _ (Subgroup.range_subtype _),
     ⟨h2 ▸ hX, hfac⟩⟩
 
 private theorem i167CS_good_sp_generic {p r s : ℕ} {K : Type} [Field K] [Fintype K]
@@ -175,7 +97,7 @@ private theorem i167CS_good_sp_generic {p r s : ℕ} {K : Type} [Field K] [Finty
   refine ⟨↥(StatedSp s K), inferInstance, inferInstance,
     A.subtype.comp (φ.symm.toMonoidHom.comp (MonoidHom.id _)),
     Subtype.val_injective.comp (φ.symm.injective.comp Function.injective_id),
-    i167CS_range_comp_eq_commutator φ _ hθ, ⟨hX, hfac⟩⟩
+    HardMathSupport.Solomon.Coordinator.LieComp.range_comp_eq_commutator φ _ hθ, ⟨hX, hfac⟩⟩
 
 private theorem i167CS_good_sp {p r : ℕ} {K : Type} [Field K] [Finite K] {ℓ : ℕ}
     (hKℓ : ringChar K = ℓ) (hSL : SLFactorFacts) (hSp : SpFactorFacts) (hSp42 : SpFourTwoFacts)
@@ -193,17 +115,6 @@ private theorem i167CS_good_sp {p r : ℕ} {K : Type} [Field K] [Finite K] {ℓ 
       exact i167CS_good_sp_two_two hSp42 hc2 φ hQ
     · exact i167CS_good_sp_generic hSp hs2 hspecial φ hQ
 
-private theorem i167CS_isSolvable_gl_of_le_one {E : Type*} [Field E] {m : ℕ} (hm : m ≤ 1) :
-    Group.IsSolvable (Matrix.GeneralLinearGroup (Fin m) E) := by
-  refine Group.isSolvable_of_comm fun a b => Units.ext ?_
-  rw [Units.val_mul, Units.val_mul]
-  rcases Nat.le_one_iff_eq_zero_or_eq_one.1 hm with rfl | rfl
-  · exact Matrix.ext fun i => i.elim0
-  · ext i j
-    rw [Matrix.mul_apply, Matrix.mul_apply, Fin.sum_univ_one, Fin.sum_univ_one,
-      Subsingleton.elim i 0, Subsingleton.elim j 0]
-    exact mul_comm _ _
-
 private theorem i167CS_good_gl {p r : ℕ} {K : Type} [Field K] {ℓ : ℕ} {E : Type} [Field E]
     [Fintype E] {j : ℕ} (hEℓ : ringChar E = ℓ) (hj : 1 ≤ j)
     (hEc : Fintype.card E = Nat.card K ^ j) (hdvd : p ∣ Fintype.card E - 1)
@@ -213,14 +124,14 @@ private theorem i167CS_good_gl {p r : ℕ} {K : Type} [Field K] {ℓ : ℕ} {E :
   classical
   have hm : 2 ≤ m := by
     by_contra hlt
-    have := i167CS_isSolvable_gl_of_le_one (E := E) (not_le.1 hlt |> Nat.lt_succ_iff.1)
-    exact i167CS_not_isSolvable_of_isQuasisimple_commutator hQ
+    have := lieSEightSp_isSolvable_gl_of_le_one (E := E) (not_le.1 hlt |> Nat.lt_succ_iff.1)
+    exact HardMathSupport.Solomon.Coordinator.LieComp.not_isSolvable_of_isQuasisimple_commutator hQ
       (Group.isSolvable_of_isSolvable_injective (f := φ.toMonoidHom) φ.injective)
   have hX := hSL E m hm (fun _ => h4)
   let θ : Matrix.SpecialLinearGroup (Fin m) E →* Matrix.GeneralLinearGroup (Fin m) E :=
     Matrix.SpecialLinearGroup.toGL
   have hθ : θ.range = commutator (Matrix.GeneralLinearGroup (Fin m) E) := by
-    refine i167CS_range_eq_commutator_of_perfect θ hX.perfect
+    refine lieSEightSp_range_eq_commutator_of_perfect θ hX.perfect
       (Matrix.GeneralLinearGroup.det : Matrix.GeneralLinearGroup (Fin m) E →* Eˣ) fun g hg => ?_
     rw [MonoidHom.mem_ker] at hg
     have hdet : (g : Matrix (Fin m) (Fin m) E).det = 1 := by
@@ -233,26 +144,7 @@ private theorem i167CS_good_gl {p r : ℕ} {K : Type} [Field K] {ℓ : ℕ} {E :
   refine ⟨Matrix.SpecialLinearGroup (Fin m) E, inferInstance, inferInstance,
     A.subtype.comp (φ.symm.toMonoidHom.comp θ),
     Subtype.val_injective.comp (φ.symm.injective.comp Matrix.SpecialLinearGroup.toGL_injective),
-    i167CS_range_comp_eq_commutator φ θ hθ, ⟨hEℓ ▸ hX, hfac⟩⟩
-
-private theorem i167CS_card_primeFactors_two_three (a b : ℕ) (ha : a ≠ 0) (hb : b ≠ 0) :
-    (2 ^ a * 3 ^ b).primeFactors.card ≤ 2 := by
-  rw [Nat.primeFactors_mul (by positivity) (by positivity),
-    Nat.primeFactors_prime_pow ha Nat.prime_two, Nat.primeFactors_prime_pow hb Nat.prime_three]
-  exact (Finset.card_union_le _ _).trans (by simp)
-
-private theorem i167CS_isSolvable_of_card_two_three {G : Type*} [Group G] [Finite G] {a b : ℕ}
-    (ha : a ≠ 0) (hb : b ≠ 0) (h : Nat.card G = 2 ^ a * 3 ^ b) : Group.IsSolvable G :=
-  isSolvable_of_card_primeFactors_le_two (h ▸ i167CS_card_primeFactors_two_three a b ha hb)
-
-private theorem i167CS_finite_generalLinearGroup {ℓ g : ℕ} {E : Type} [Field E]
-    (hE : UnitaryFieldData ℓ g E) {W : Type*} [AddCommGroup W] [Module E W]
-    [FiniteDimensional E W] : Finite (LinearMap.GeneralLinearGroup E W) := by
-  have := hE.finite
-  have : Finite W := Module.finite_of_finite E
-  have : Finite (Module.End E W) :=
-    Finite.of_injective _ (DFunLike.coe_injective (F := W →ₗ[E] W))
-  exact Finite.of_injective _ Units.val_injective
+    HardMathSupport.Solomon.Coordinator.LieComp.range_comp_eq_commutator φ θ hθ, ⟨hEℓ ▸ hX, hfac⟩⟩
 
 private theorem i167CS_isSolvable_sesqUnitaryGroup_small_large {ℓ g : ℕ} {E : Type} [Field E]
     (hE : UnitaryFieldData ℓ g E) {W : Type*} [AddCommGroup W] [Module E W]
@@ -261,7 +153,7 @@ private theorem i167CS_isSolvable_sesqUnitaryGroup_small_large {ℓ g : ℕ} {E 
     (hsmall : Module.finrank E W ≤ 1 ∨ (¬ ((Module.finrank E W = 2 → 4 ≤ ℓ ^ g) ∧
       (Module.finrank E W = 3 → 3 ≤ ℓ ^ g)))) (hq2 : 2 ≤ ℓ ^ g)
     (hm : 2 ≤ Module.finrank E W) : Group.IsSolvable ↥(sesqUnitaryGroup Hf) := by
-  have := i167CS_finite_generalLinearGroup hE (W := W)
+  have := StandardType.kitTame_finite_generalLinearGroup hE (W := W)
   have hq : ¬ ((Module.finrank E W = 2 → 4 ≤ ℓ ^ g) ∧ (Module.finrank E W = 3 → 3 ≤ ℓ ^ g)) := by
     rcases hsmall with h | h
     · omega
@@ -285,19 +177,19 @@ private theorem i167CS_isSolvable_sesqUnitaryGroup_small_large {ℓ g : ℕ} {E 
     have e : ((2 : ℕ) : ℤ) ^ (2 * (2 - 1) / 2) *
         ∏ i ∈ Finset.Icc 1 2, (((2 : ℕ) : ℤ) ^ i - (-1) ^ i) = 18 := by decide +kernel
     have h18 : Nat.card ↥(sesqUnitaryGroup Hf) = 18 := by exact_mod_cast hcard.trans e
-    exact i167CS_isSolvable_of_card_two_three (a := 1) (b := 2) (by norm_num) (by norm_num)
+    exact HardMathSupport.Solomon.Coordinator.LieComp.isSolvable_of_card_two_three (a := 1) (b := 2) (by norm_num) (by norm_num)
       (by rw [h18]; norm_num)
   · rw [hm2, hQ] at hcard
     have e : ((3 : ℕ) : ℤ) ^ (2 * (2 - 1) / 2) *
         ∏ i ∈ Finset.Icc 1 2, (((3 : ℕ) : ℤ) ^ i - (-1) ^ i) = 96 := by decide +kernel
     have h96 : Nat.card ↥(sesqUnitaryGroup Hf) = 96 := by exact_mod_cast hcard.trans e
-    exact i167CS_isSolvable_of_card_two_three (a := 5) (b := 1) (by norm_num) (by norm_num)
+    exact HardMathSupport.Solomon.Coordinator.LieComp.isSolvable_of_card_two_three (a := 5) (b := 1) (by norm_num) (by norm_num)
       (by rw [h96]; norm_num)
   · rw [hm3, hQ] at hcard
     have e : ((2 : ℕ) : ℤ) ^ (3 * (3 - 1) / 2) *
         ∏ i ∈ Finset.Icc 1 3, (((2 : ℕ) : ℤ) ^ i - (-1) ^ i) = 648 := by decide +kernel
     have h648 : Nat.card ↥(sesqUnitaryGroup Hf) = 648 := by exact_mod_cast hcard.trans e
-    exact i167CS_isSolvable_of_card_two_three (a := 3) (b := 4) (by norm_num) (by norm_num)
+    exact HardMathSupport.Solomon.Coordinator.LieComp.isSolvable_of_card_two_three (a := 3) (b := 4) (by norm_num) (by norm_num)
       (by rw [h648]; norm_num)
 
 private theorem i167CS_isSolvable_sesqUnitaryGroup_small_comm {ℓ g : ℕ} {E : Type} [Field E]
@@ -305,44 +197,12 @@ private theorem i167CS_isSolvable_sesqUnitaryGroup_small_comm {ℓ g : ℕ} {E :
     [FiniteDimensional E W] {Hf : W →ₛₗ[hE.bar] W →ₗ[E] E} (_hHf : Hf.IsSymm)
     (_hHfl : Hf.SeparatingLeft) (hm : ¬ 2 ≤ Module.finrank E W) :
     Group.IsSolvable ↥(sesqUnitaryGroup Hf) := by
-  have := i167CS_finite_generalLinearGroup hE (W := W)
+  have := StandardType.kitTame_finite_generalLinearGroup hE (W := W)
   refine Group.isSolvable_of_comm fun a b => Subtype.ext (Units.ext ?_)
   have := (CFSG.RankThree.PartOne.KCUnitary.End_commute_of_finrank_le_one (E := E) (W := W)
     (by omega) ((a : LinearMap.GeneralLinearGroup E W) : Module.End E W)
     ((b : LinearMap.GeneralLinearGroup E W) : Module.End E W)).eq
   simpa [Subgroup.coe_mul, Units.val_mul] using this
-
-private theorem i167CS_isSolvable_sesqUnitaryGroup_small {ℓ g : ℕ} {E : Type} [Field E]
-    (hE : UnitaryFieldData ℓ g E) {W : Type*} [AddCommGroup W] [Module E W]
-    [FiniteDimensional E W] {Hf : W →ₛₗ[hE.bar] W →ₗ[E] E} (hHf : Hf.IsSymm)
-    (hHfl : Hf.SeparatingLeft)
-    (hsmall : Module.finrank E W ≤ 1 ∨ (¬ ((Module.finrank E W = 2 → 4 ≤ ℓ ^ g) ∧
-      (Module.finrank E W = 3 → 3 ≤ ℓ ^ g)))) : Group.IsSolvable ↥(sesqUnitaryGroup Hf) := by
-  have hq2 : 2 ≤ ℓ ^ g := by
-    have := Nat.one_lt_pow (by have := hE.one_le; omega : g ≠ 0) hE.prime.one_lt
-    omega
-  by_cases hm : 2 ≤ Module.finrank E W
-  · exact i167CS_isSolvable_sesqUnitaryGroup_small_large hE hHf hHfl hsmall hq2 hm
-  · exact i167CS_isSolvable_sesqUnitaryGroup_small_comm hE hHf hHfl hm
-
-private theorem i167CS_exists_range_of_special_equiv {ℓ g : ℕ} {G : Type*} [Group G] {E : Type}
-    [Field E] (hE : UnitaryFieldData ℓ g E) {V : Type*} [AddCommGroup V] [Module E V]
-    [FiniteDimensional E V] {Hf : V →ₛₗ[hE.bar] V →ₗ[E] E} (hHf : Hf.IsSymm)
-    (hHfl : Hf.SeparatingLeft) (hm1 : 1 ≤ Module.finrank E V) {A : Subgroup G}
-    (φ : A ≃* sesqUnitaryGroup Hf) {X : Type} [Group X] (hXp : commutator X = ⊤)
-    (e : ↥(sesqSpecialUnitaryGroup Hf) ≃* X) :
-    ∃ ψ : X →* G, Function.Injective ψ ∧ ψ.range = ⁅A, A⁆ := by
-  obtain ⟨-, -, -, -, hker, -⟩ := CFSG.LinearGroups.unitary_full_group_order hE hHf hHfl rfl hm1
-  let θ : X →* ↥(sesqUnitaryGroup Hf) :=
-    (Subgroup.inclusion (sesqSpecialUnitaryGroup_le Hf)).comp e.symm.toMonoidHom
-  have hθi : Function.Injective θ :=
-    (Subgroup.inclusion_injective (sesqSpecialUnitaryGroup_le Hf)).comp e.symm.injective
-  have hθ : θ.range = commutator ↥(sesqUnitaryGroup Hf) := by
-    refine i167CS_range_eq_commutator_of_perfect θ hXp (CFSG.LinearGroups.unitaryDet Hf) fun u hu => ?_
-    rw [hker] at hu
-    exact ⟨e ⟨u, hu⟩, Subtype.ext (by simp [θ])⟩
-  exact ⟨A.subtype.comp (φ.symm.toMonoidHom.comp θ),
-    Subtype.val_injective.comp (φ.symm.injective.comp hθi), i167CS_range_comp_eq_commutator φ θ hθ⟩
 
 private theorem i167CS_good_gu_two {p r : ℕ} {K : Type} [Field K] {ℓ g : ℕ} {E : Type} [Field E]
     (hE : UnitaryFieldData ℓ g E) [Fintype ↥hE.fixedField] {d : ℕ} (hd : 1 ≤ d) (hSL : SLFactorFacts)
@@ -357,7 +217,7 @@ private theorem i167CS_good_gu_two {p r : ℕ} {K : Type} [Field K] {ℓ g : ℕ
   obtain rfl : m = 2 := by omega
   obtain ⟨e⟩ := nonempty_sesqSpecialUnitaryGroup_mulEquiv_SL2 hE hHf hHfl hfin
   have hX := hSL ↥hE.fixedField 2 le_rfl (fun _ => by rw [hFcard]; exact hq2 rfl)
-  obtain ⟨ψ, hψi, hψ⟩ := i167CS_exists_range_of_special_equiv hE hHf hHfl (by omega) φ hX.perfect e
+  obtain ⟨ψ, hψi, hψ⟩ := HardMathSupport.Solomon.Coordinator.LieComp.exists_range_of_special_equiv hE hHf hHfl (by omega) φ hX.perfect e
   have hX' : LieFactorData ℓ (Matrix.SpecialLinearGroup (Fin 2) ↥hE.fixedField) := by
     rw [hFℓ] at hX
     exact hX
@@ -393,7 +253,7 @@ private theorem i167CS_good_gu_three {p r : ℕ} {K : Type} [Field K] {ℓ g : �
     unitarySU_eq_gramSU hE m
   let e' : ↥(sesqSpecialUnitaryGroup Hf) ≃* ↥(StatedSU m (ℓ ^ g) E) :=
     e.trans (MulEquiv.subgroupCongr hSUeq.symm)
-  obtain ⟨ψ, hψi, hψ⟩ := i167CS_exists_range_of_special_equiv hE hHf hHfl (by omega) φ hX.perfect e'
+  obtain ⟨ψ, hψi, hψ⟩ := HardMathSupport.Solomon.Coordinator.LieComp.exists_range_of_special_equiv hE hHf hHfl (by omega) φ hX.perfect e'
   have hX' : LieFactorData ℓ ↥(StatedSU m (ℓ ^ g) E) := by
     rw [hEℓ] at hX
     exact hX
@@ -416,8 +276,8 @@ private theorem i167CS_good_gu {p r : ℕ} {K : Type} [Field K] {ℓ g : ℕ} {E
   have hfin : Module.finrank E V = m := by rw [Module.finrank_eq_card_basis b, Fintype.card_fin]
   have hsolv : ¬ (Module.finrank E V ≤ 1 ∨ ¬ ((Module.finrank E V = 2 → 4 ≤ ℓ ^ g) ∧
       (Module.finrank E V = 3 → 3 ≤ ℓ ^ g))) := fun h => by
-    have := i167CS_isSolvable_sesqUnitaryGroup_small hE hHf hHfl h
-    exact i167CS_not_isSolvable_of_isQuasisimple_commutator hQ
+    have := HardMathSupport.Solomon.Coordinator.LieComp.isSolvable_sesqUnitaryGroup_of_small hE hHf hHfl h
+    exact HardMathSupport.Solomon.Coordinator.LieComp.not_isSolvable_of_isQuasisimple_commutator hQ
       (Group.isSolvable_of_isSolvable_injective (f := φ.toMonoidHom) φ.injective)
   rw [hfin] at hsolv
   push Not at hsolv
@@ -528,61 +388,6 @@ private theorem i167CS_good_spSupported_of_factor {r : ℕ} {K : Type} [Field K]
     · exact i167CS_good_spSupported_selfDual hK hSL hSU blocks h hQ hself h1
   · exact i167CS_good_spSupported_paired hp3 hK hKℓ hSL hq blocks h hQ hself
 
-private theorem i167CS_tame_statedSp {s : ℕ} (hs : 1 ≤ s) {K : Type} [Field K] [Finite K] :
-    CFSG.IsQuasisimple ↥(commutator (StatedSp s K)) ∨ Group.IsSolvable (StatedSp s K) := by
-  by_cases hq : (Infinite K ∨ 4 ≤ Nat.card K) ∨ (Nat.card K = 3 ∧ 2 ≤ s) ∨
-      (Nat.card K = 2 ∧ 3 ≤ s)
-  · left
-    have h := CFSG.LieType.Universal.Symplectic.isQuasisimple s K hs hq
-    have h1 : commutator (StatedSp s K) = ⊤ := Group.isPerfect_def.mp h.1
-    exact CFSG.LocalCores.isQuasisimple_of_mulEquiv
-      ((MulEquiv.subgroupCongr h1).trans Subgroup.topEquiv).symm h
-  · have hK2 : 2 ≤ Nat.card K := Nat.succ_le_of_lt Finite.one_lt_card
-    have hK4 : Nat.card K < 4 := by
-      by_contra h
-      exact hq (Or.inl (Or.inr (by omega)))
-    have h3 : Nat.card K = 3 → s < 2 := fun h => by
-      by_contra h'
-      exact hq (Or.inr (Or.inl ⟨h, by omega⟩))
-    have h2 : Nat.card K = 2 → s < 3 := fun h => by
-      by_contra h'
-      exact hq (Or.inr (Or.inr ⟨h, by omega⟩))
-    have hcard := SymplecticFlag.card_statedSp (K := K) s
-    rcases (show Nat.card K = 2 ∨ Nat.card K = 3 by omega) with hK | hK
-    · rcases (show s = 1 ∨ s = 2 by have := h2 hK; omega) with rfl | rfl
-      · right
-        refine i167CS_isSolvable_of_card_two_three (a := 1) (b := 1) (by norm_num) (by norm_num) ?_
-        rw [hcard, hK]
-        norm_num [Finset.Icc_self]
-      · left
-        have hd : Module.finrank K (Fin 2 ⊕ Fin 2 → K) = 4 := by
-          rw [Module.finrank_fintype_fun_eq_card, Fintype.card_sum, Fintype.card_fin]
-        obtain ⟨E⟩ := CFSG.RankThree.PartOne.nonempty_mulEquiv_sympFour hK
-          (CFSG.RankThree.Classical.spForm_isAlt (r := 2) (K := K))
-          (CFSG.RankThree.Classical.spForm_nondegenerate (r := 2) (K := K)) hd
-        let e₀ : StatedSp 2 K ≃* sesqUnitaryGroup (CFSG.RankThree.Classical.spForm 2 K) :=
-          (MonoidHom.ofInjective
-            (CFSG.RankThree.Classical.spLin_injective (r := 2) (K := K))).trans
-            (MulEquiv.subgroupCongr (CFSG.RankThree.Classical.range_spLin (r := 2) (K := K)))
-        exact (CFSG.RankThree.PartOne.derived_of_mulEquiv_sympFour (e₀.trans E)).1
-    · have hs1 : s = 1 := by have := h3 hK; omega
-      subst hs1
-      right
-      refine i167CS_isSolvable_of_card_two_three (a := 3) (b := 1) (by norm_num) (by norm_num) ?_
-      rw [hcard, hK]
-      norm_num [Finset.Icc_self]
-
-private theorem i167CS_tame_top_statedSp {r : ℕ} (hr : 1 ≤ r) {K : Type} [Field K] [Finite K] :
-    CFSG.IsQuasisimple ↥⁅(⊤ : Subgroup ↥(StatedSp r K)), (⊤ : Subgroup ↥(StatedSp r K))⁆ ∨
-      Group.IsSolvable ↥(⊤ : Subgroup ↥(StatedSp r K)) := by
-  rcases i167CS_tame_statedSp (s := r) (K := K) hr with h | h
-  · left
-    rw [← _root_.commutator_def]
-    exact h
-  · right
-    let e : ↥(StatedSp r K) ≃* ↥(⊤ : Subgroup ↥(StatedSp r K)) := Subgroup.topEquiv.symm
-    exact Group.isSolvable_of_surjective (f := e.toMonoidHom) e.surjective
-
 private theorem i167CS_lieComps_one {p r : ℕ} {K : Type} [Field K] [Finite K]
     (hKℓ : ringChar K = 2) (hSL : SLFactorFacts) (hSp : SpFactorFacts) (hSp42 : SpFourTwoFacts)
     (hr : 1 ≤ r) (x : StatedSp r K) (hx1 : x = 1) :
@@ -597,7 +402,7 @@ private theorem i167CS_lieComps_one {p r : ℕ} {K : Type} [Field K] [Finite K]
     components_of_orbit_family_lieFactor (r := r) 1
       (fun _ : Unit => (⊤ : Subgroup (StatedSp r K)))
       (fun i j hij => absurd (Subsingleton.elim i j) hij)
-      (by ext g; simp [Subgroup.mem_centralizer_iff]) (fun _ => i167CS_tame_top_statedSp hr)
+      (by ext g; simp [Subgroup.mem_centralizer_iff]) (fun _ => HardMathSupport.Solomon.Coordinator.LieComp.tame_top_statedSp hr)
       (fun _ hQ => i167CS_good_sp hKℓ hSL hSp hSp42 hr Subgroup.topEquiv hQ) K' hK'
   exact ⟨X, _inst, hfin, hX, hfac, hf'⟩
 

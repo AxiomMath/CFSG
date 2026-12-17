@@ -5,6 +5,8 @@ public import CFSG.Quasithin.EmptyFaithful.S151ZN
 public import CFSG.Quasithin.EmptyFaithful.S151ZO
 public import CFSG.Quasithin.EmptyFaithful.S151ZQ
 public import CFSG.Quasithin.EmptyFaithful.S151ZI
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.GroupTheory.Index
 
 public section
 
@@ -26,7 +28,7 @@ theorem smin_shape [Finite A] {L S B P : Subgroup A} {n : ℕ} (hBdef : B = S �
   have hBL : B ≤ L := hBdef ▸ inf_le_right
   have hSB : ∀ s ∈ S, s ∈ Subgroup.normalizer (B : Set A) := fun s hs => by
     rw [hBdef]
-    exact zb_mem_normalizer_inf (Subgroup.le_normalizer hs) (hSN hs)
+    exact LocalAnalysis.WeakClosure81.seven_twelve_root_mem_normalizer_inf (Subgroup.le_normalizer hs) (hSN hs)
   have hdich : ∀ s ∈ S,
       (∀ K : Subgroup A, B ≤ K → K ≤ L → D.cutsOf (conjSub s K) = D.cutsOf K) ∨
       (∀ K : Subgroup A, B ≤ K → K ≤ L → D.cutsOf (conjSub s K) = flipNodes n (D.cutsOf K)) :=

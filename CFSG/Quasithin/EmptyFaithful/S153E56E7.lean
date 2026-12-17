@@ -34,7 +34,7 @@ theorem centerOf_U (cx : Ctx15350 T Mc M V₁ V₂ t)
         U_le_centralizer_Z cx g'.2
       exact Subtype.ext (Subgroup.mem_centralizer_iff.mp hu' x hx).symm
     · rw [@CFSG.IsExtraspecial.center_order_p 2 ↥(UH153 T M V₁ Mc) _ hU,
-        Nat.card_congr (Subgroup.subgroupOfEquivOfLe (Z_le_U cx)).toEquiv]
+        Nat.card_congr (Subgroup.subgroupOfEquivOfLe (S153E56a.Z_le_U cx)).toEquiv]
       exact cx.c.hyp.lemma_15_3_2_two.2.ge
   apply le_antisymm
   · intro u hu
@@ -45,16 +45,11 @@ theorem centerOf_U (cx : Ctx15350 T Mc M V₁ V₂ t)
     rw [hc, Subgroup.mem_subgroupOf] at hmem
     exact hmem
   · intro z hz
-    refine ⟨Z_le_U cx hz, Subgroup.mem_centralizer_iff.2 fun u hu => ?_⟩
+    refine ⟨S153E56a.Z_le_U cx hz, Subgroup.mem_centralizer_iff.2 fun u hu => ?_⟩
     exact (Subgroup.mem_centralizer_iff.mp (U_le_centralizer_Z cx hu) z hz).symm
 
 theorem Z_le_V (cx : Ctx15350 T Mc M V₁ V₂ t) : quasithinOmegaOneCenter T ≤ VZ T M :=
   cx.c.hyp.Z_le_VZ
-
-theorem card_Z' (cx : Ctx15350 T Mc M V₁ V₂ t) (y : G) :
-    Nat.card (conjSubgroup (quasithinOmegaOneCenter T) y) = 2 := by
-  rw [card_conjSubgroup]
-  exact S153E57.Z_card cx
 
 theorem index_F (H : Hyps56 cx N₁ N₂ g s y) :
     (Fgp153 T M V₁ Mc y).relIndex (UH153 T M V₁ Mc) = 2 := by
@@ -62,7 +57,7 @@ theorem index_F (H : Hyps56 cx N₁ N₂ g s y) :
   have hV := cx.c.hyp.elemAbelian
   have hcenter := centerOf_U cx H.c.h55.1
   have hY : IsElemAbelian 2 (conjSubgroup (quasithinOmegaOneCenter T) y) :=
-    isElemAbelian_of_card_eq_two (card_Z' cx y)
+    LocalAnalysis.WeakClosure81.isElemAbelian_of_card_two (S153E55.card_conj_Z cx y)
   have hcomm : ⁅UH153 T M V₁ Mc, conjSubgroup (quasithinOmegaOneCenter T) y⁆ ≤
       quasithinOmegaOneCenter T := by
     rw [Subgroup.commutator_le]
@@ -76,7 +71,7 @@ theorem index_F (H : Hyps56 cx N₁ N₂ g s y) :
       Subgroup.centralizer (conjSubgroup (quasithinOmegaOneCenter T) y : Set G) := by
     intro x hx
     refine Subgroup.mem_centralizer_iff.2 fun w hw => ?_
-    exact B2F.isElemAbelian_comm hV (Z'_le_V H hw) (Z_le_V cx hx)
+    exact LocalAnalysis.RankThreeTheoremC.parity_comm hV (Z'_le_V H hw) (Z_le_V cx hx)
   have h := relIndex_eq_of_commutator_le hY (S153E57.Z_card cx) hcomm hCX hCY
   rw [← F_eq cx y] at h
   rw [h]
@@ -98,7 +93,7 @@ theorem index_F (H : Hyps56 cx N₁ N₂ g s y) :
           _ = 1 := by rw [this]; group
       · exact zp_ne H hz (h1.symm.trans h2)
   rw [hbot, Subgroup.relIndex_bot_left]
-  exact card_Z' cx y
+  exact S153E55.card_conj_Z cx y
 
 theorem card_F_eq (H : Hyps56 cx N₁ N₂ g s y) :
     Nat.card (Fgp153 T M V₁ Mc y) = 2 ^ (2 * s + 4) := by
@@ -147,7 +142,7 @@ theorem cent_E_card (H : Hyps56 cx N₁ N₂ g s y) :
     intro x hx
     refine Subgroup.mem_centralizer_iff.2 fun e he => ?_
     exact (Subgroup.mem_centralizer_iff.mp (U'_le_centralizer_Z' cx y (E_le_U' H he)) x hx).symm
-  have h := relIndex_eq_of_commutator_le hEabel (card_Z' cx y) hcomm hCX hCY
+  have h := relIndex_eq_of_commutator_le hEabel (S153E55.card_conj_Z cx y) hcomm hCX hCY
   have hEC : Egp153 T M V₁ Mc y ⊓ Subgroup.centralizer (conjSubgroup (UH153 T M V₁ Mc) y : Set G) =
       conjSubgroup (quasithinOmegaOneCenter T) y := by
     apply le_antisymm
@@ -175,11 +170,11 @@ theorem cent_E_card (H : Hyps56 cx N₁ N₂ g s y) :
   have hZ'E : conjSubgroup (quasithinOmegaOneCenter T) y ≤ Egp153 T M V₁ Mc y := Z'_le_E H
   have e1 := Subgroup.relIndex_mul_card (conjSubgroup (quasithinOmegaOneCenter T) y)
     (Egp153 T M V₁ Mc y)
-  rw [inf_eq_left.2 hZ'E, card_Z' cx y] at e1
+  rw [inf_eq_left.2 hZ'E, S153E55.card_conj_Z cx y] at e1
   have e2 := Subgroup.relIndex_mul_card
     (conjSubgroup (UH153 T M V₁ Mc) y ⊓ Subgroup.centralizer (Egp153 T M V₁ Mc y : Set G))
     (conjSubgroup (UH153 T M V₁ Mc) y)
-  rw [inf_eq_left.2 inf_le_left, h, card_conjSubgroup, card_U H] at e2
+  rw [inf_eq_left.2 inf_le_left, h, H13.Sec1217.card_conj1217, card_U H] at e2
   exact ⟨_, e1, e2⟩
 
 theorem card_E_sq_le (H : Hyps56 cx N₁ N₂ g s y) :

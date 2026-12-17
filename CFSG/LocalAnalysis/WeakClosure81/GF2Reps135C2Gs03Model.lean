@@ -18,19 +18,6 @@ private theorem gs03_model_conj_mem {K G : Type} [Group K] [Group G] (M : AutMod
   rw [← hpx, ← hax, ← M.spec φ x]
   exact (M.e (φ x)).2
 
-private theorem gs03_model_Φ_conj {K G : Type} [Group K] [Group G] (M : AutModel K G)
-    (hPA : M.P ≤ M.A) (k : K) : (M.Φ (MulAut.conj k) : G) = (M.e k : G) := by
-  set a : M.A := ⟨(M.e k : G), hPA (M.e k).2⟩ with ha
-  set ψ : MulAut K := M.Φ.symm a with hψ
-  have hΦψ : M.Φ ψ = a := M.Φ.apply_symm_apply a
-  have hψ' : ψ = MulAut.conj k := by
-    ext x
-    apply M.e.injective
-    apply Subtype.ext
-    rw [M.spec ψ x, hΦψ]
-    simp [ha, MulAut.conj_apply]
-  rw [← hψ', hΦψ]
-
 theorem gs03_hgen_of_classes {K G : Type} [Group K] [Group G] (M : AutModel K G) {k : ℕ}
     (reps : List G)
     (hcov : ∀ g ∈ M.A, g * g = 1 → g ≠ 1 → ∃ r ∈ reps, ∃ h ∈ M.A, g = h * r * h⁻¹)
@@ -100,7 +87,7 @@ theorem gs03_autGenBound_of_autModel {K G : Type} [Group K] [Group G] (M : AutMo
   have hconj : ∀ i, M.ι (MulAut.conj (s' i)) = ((s i : M.P) : G) := by
     intro i
     change (M.Φ (MulAut.conj (s' i)) : G) = ((s i : M.P) : G)
-    rw [gs03_model_Φ_conj M hPA (s' i), hs'_apply i]
+    rw [OddStandard.SmallF3.Omega.autModel_phi_conj M hPA (s' i), hs'_apply i]
   have hgen_eq : ∀ i, M.ι ((MulAut.conj (s' i))⁻¹ * a * MulAut.conj (s' i)) =
       ((s i : M.P) : G)⁻¹ * g * ((s i : M.P) : G) := by
     intro i
@@ -125,7 +112,7 @@ theorem gs03_autGenBound_of_autModel {K G : Type} [Group K] [Group G] (M : AutMo
   rw [hmap]
   have hck : M.ι (MulAut.conj k) = (M.e k : G) := by
     change (M.Φ (MulAut.conj k) : G) = (M.e k : G)
-    exact gs03_model_Φ_conj M hPA k
+    exact OddStandard.SmallF3.Omega.autModel_phi_conj M hPA k
   rw [hck]
   exact hs (M.e k).2
 

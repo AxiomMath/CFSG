@@ -5,6 +5,9 @@ public import CFSG.LocalAnalysis.QuasithinUnique.Ch1.L239PairsLieD4Facts
 public import CFSG.LocalAnalysis.QuasithinUnique.Ch1.L239PairsLieFrame
 public import CFSG.Quasithin.Vol2.Ch10SecA312LB
 public import CFSG.Quasithin.Vol2.Ch10SecKRefA312
+import CFSG.Mathlib.Algebra.Group.Defs
+import CFSG.Mathlib.Order.Hom.PowersetCard
+import CFSG.Shared.LocalAnalysis.QuasithinUnique.Constrained.Setup.X6Residual
 
 public section
 
@@ -29,7 +32,7 @@ theorem eq_perfectCore_of_leviData {S : Type} [Group S] [Finite S] (hq : CFSG.Is
         (Subgroup.inclusion_injective _))
   obtain ⟨j, -, hd⟩ := hP.2.2.2.2.1 (B ⊔ U) le_sup_right hne hns
   have hN' : perfectCore (B ⊔ U) = perfectCore (P j) := by
-    rw [← Vol2Native.A312L.dInf_eq_perfectCore, ← Vol2Native.A312L.dInf_eq_perfectCore, hd]
+    rw [← A5.Kc3G2.dInf_eq_perfectCore', ← A5.Kc3G2.dInf_eq_perfectCore', hd]
   have hnb : perfectCore (P j) ≠ ⊥ := fun h =>
     hns ((isSolvable_iff_perfectCore_eq_bot _).mpr (hN'.trans h))
   rcases hLevi j with h | ⟨F, _, _, _, n, hn, hn2, g, hg, hker⟩
@@ -262,7 +265,7 @@ theorem d4_eq_one_a1
     rw [h1, orbitH_one', one_mul] at e
     rw [e]
     exact hMP ⟨HSL _, hRH _⟩
-  obtain ⟨b₀, hb₀⟩ := exists_units_ne_one' hk4
+  obtain ⟨b₀, hb₀⟩ := exists_units_ne_one_of_four_le hk4
   have hd := hzB _ (hH b₀)
   have E0 : trialityTorusHom σ (1, b₀) * (ox₅ σ e * ox₆ σ f) * (trialityTorusHom σ (1, b₀))⁻¹ =
       ox₅ σ e * ox₆ σ f := by

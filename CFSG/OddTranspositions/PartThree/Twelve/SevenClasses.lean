@@ -4,6 +4,7 @@ public import CFSG.OddTranspositions.PartThree.Twelve.SevenForm
 public import CFSG.GroupTheory.WeirSylow.OrthogonalOrders
 import CFSG.OddTranspositions.PartThree.Twelve.Five
 import CFSG.OddTranspositions.PartThree.Nine.Setup
+import CFSG.Shared.Mathlib.Algebra.Group.Equiv.Defs_2
 
 public section
 
@@ -103,7 +104,7 @@ theorem exists_conj_lineMem_of_isPlusType_iff (hC : HypothesisC D) {hα : hC.alp
     rw [MulAut.conj_apply, (commute_d_of_mem_Halpha hC hα x).eq, mul_inv_cancel_right]
   have hyd : ¬ Commute (φ w) hC.d := fun h' => hwd (by
     rw [← hxd] at h'
-    exact (commute_map_iff φ).mp h')
+    exact (RankThree.PartOne.KFOUT3.commute_map_iff φ).mp h')
   have hset : commSet D hC.d ∩ commSet D (φ w) = commSet D hC.d ∩ commSet D w' := by
     ext z
     constructor
@@ -118,7 +119,7 @@ theorem exists_conj_lineMem_of_isPlusType_iff (hC : HypothesisC D) {hα : hC.alp
         rw [← mem_commSet_map_iff φ hφD, MulEquiv.apply_symm_apply]
         exact hzy
       have h2 := (hQw _ hm).mp hzw
-      rw [hv, map_inv, hx, ← hg, spEnd_spEnd_inv_apply] at h2
+      rw [hv, map_inv, hx, ← hg, RankThree.PartOne.CTP.spEnd_spEnd_inv] at h2
       exact h2
     · rintro ⟨hzd, hzw'⟩
       refine ⟨hzd, ?_⟩
@@ -129,7 +130,7 @@ theorem exists_conj_lineMem_of_isPlusType_iff (hC : HypothesisC D) {hα : hC.alp
         simp [hφdef, MulAut.conj_symm_apply]
       rw [h1] at hm hv
       have h2 : Q (c.vec (φ.symm z)) = 1 := by
-        rw [hv, map_inv, hx, ← hg, spEnd_spEnd_inv_apply]
+        rw [hv, map_inv, hx, ← hg, RankThree.PartOne.CTP.spEnd_spEnd_inv]
         exact h0
       have h3 := (hQw _ hm).mpr h2
       rw [← MulEquiv.apply_symm_apply φ z, mem_commSet_map_iff φ hφD]
@@ -198,7 +199,7 @@ theorem twelveSeven_sp (hIH : Theorem4Below (Nat.card G)) (hC : HypothesisC D)
   have hne : ∀ w ∈ D, ¬ Commute w hC.d → (lineMem D hC.d w).ncard ≤ 2 ^ f + 1 →
       (commSet D hC.d ∩ commSet D w).Nonempty := by
     intro w hw hwd hl
-    rw [Set.nonempty_iff_ne_empty]
+    rw [← Set.ne_empty_iff_nonempty]
     intro h0
     rw [lineMem_eq_of_commSet_inter_eq_empty hwd h0] at hl
     omega

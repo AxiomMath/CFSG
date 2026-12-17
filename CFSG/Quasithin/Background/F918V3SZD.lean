@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.Background.F918V2G3
 public import CFSG.Quasithin.Background.F918P1
+import CFSG.Mathlib.Algebra.Group.Basic
 
 public section
 
@@ -9,24 +10,6 @@ namespace CFSG.Quasithin
 
 open CFSG.Open CFSG.Assembly.LowTwoRank CFSG.QuasithinUnique
 open scoped Pointwise commutatorElement
-
-private theorem szd_div_swap {G : Type*} [CommGroup G] {x y z u : G}
-    (h : x * y⁻¹ = z * u⁻¹) : x * z⁻¹ = y * u⁻¹ := by
-  calc x * z⁻¹ = (x * y⁻¹) * (y * u⁻¹) * (z * u⁻¹)⁻¹ := by
-        apply Additive.ofMul.injective
-        simp only [ofMul_mul, ofMul_inv]
-        abel
-    _ = (z * u⁻¹) * (y * u⁻¹) * (z * u⁻¹)⁻¹ := by rw [h]
-    _ = y * u⁻¹ := by
-        apply Additive.ofMul.injective
-        simp only [ofMul_mul, ofMul_inv]
-        abel
-
-private theorem szd_mul_eq {G : Type*} [CommGroup G] {p q a b u : G} :
-    p * a * (q * b)⁻¹ = (p * (b * u⁻¹)⁻¹) * (q * (a * u⁻¹)⁻¹)⁻¹ := by
-  apply Additive.ofMul.injective
-  simp only [ofMul_mul, ofMul_inv]
-  abel
 
 variable {W : Type} [CommGroup W] [Finite W]
 
@@ -93,7 +76,7 @@ private theorem szd_comm_mem {K : Subgroup (MulAut W)} {U C : Subgroup W}
     simp [commutatorElement_def, MulAut.mul_apply]
   have e₁ : k (k' u) = k (k' u * u⁻¹) * k u := by rw [← map_mul, inv_mul_cancel_right]
   have e₂ : k' (k u) = k' (k u * u⁻¹) * k' u := by rw [← map_mul, inv_mul_cancel_right]
-  rw [hκ, e₁, e₂, szd_mul_eq (u := u)]
+  rw [hκ, e₁, e₂, mul_eq_mul_inv_mul (u := u)]
   exact C.mul_mem (hKC k hk _ (hKU k' hk' u)) (C.inv_mem (hKC k' hk' _ (hKU k hk u)))
 
 theorem sz_final {M Mp T K : Subgroup (MulAut W)} {V : Subgroup W} (hD : D3Std M Mp T Mp V)

@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.MS93.S37Uniq
 public import CFSG.Quasithin.MS93.MSPRankOne
+import CFSG.Shared.Open.LocalVocabulary_7
 
 public section
 
@@ -241,7 +242,7 @@ theorem pr_mul {x y : G} (hx : x ∈ pCoreOf 2 M) (hy : y ∈ pCoreOf 2 M) :
   obtain ⟨u, hu, hd⟩ := hQUD x hx
   obtain ⟨v, hv, he⟩ := hQUD y hy
   have hvM : v⁻¹ ∈ M :=
-    M.inv_mem (pCoreOf_le' M ((C.h.Uq_le_Xq.trans (Xq_le_pCoreOf M)) hv))
+    M.inv_mem (LocalAnalysis.UniquenessCase.UC22.uc22p20b_pCoreOf_le M ((C.h.Uq_le_Xq.trans (Xq_le_pCoreOf M)) hv))
   have hconj : v⁻¹ * (u⁻¹ * x) * v⁻¹⁻¹ ∈ Dq M L :=
     (Subgroup.mem_normalizer_iff.1 (le_normalizer_Dq C.h.le_normalizer hvM) _).1 hd
   have e : (u * v)⁻¹ * (x * y) = (v⁻¹ * (u⁻¹ * x) * v⁻¹⁻¹) * (v⁻¹ * y) := by group
@@ -268,7 +269,7 @@ theorem pr_conj {g x : G} (hg : g ∈ L ⊔ pCoreOf 2 M) (hx : x ∈ pCoreOf 2 M
   have hgd : g * (u⁻¹ * x) * g⁻¹ ∈ Dq M L :=
     (Subgroup.mem_normalizer_iff.1 (le_normalizer_Dq C.h.le_normalizer hgM) _).1 hd
   have hgx : g * x * g⁻¹ ∈ pCoreOf 2 M :=
-    (Subgroup.mem_normalizer_iff.1 (le_normalizer_pCoreOf M hgM) x).1 hx
+    (Subgroup.mem_normalizer_iff.1 (AGLEmbeddingD2.le_normalizer_twoCore M hgM) x).1 hx
   have e : (g * u * g⁻¹)⁻¹ * (g * x * g⁻¹) = g * (u⁻¹ * x) * g⁻¹ := by group
   rw [C.pr_eq hQUD hgx hgu (by rw [e]; exact hgd), C.pr_eq hQUD hx hu hd]
   exact C.co_conj ⟨g, hg⟩ rfl
@@ -330,7 +331,7 @@ theorem gam_mul_left (hE : C.rhoIm (Ut M T L θ) = X₂ F) (hN : C.rhoIm (Qt M �
     simp only [commutatorElement_def]
     group
   have hc : z * ⁅z', y⁆ * z⁻¹ ∈ pCoreOf 2 M :=
-    (Subgroup.mem_normalizer_iff.1 (le_normalizer_pCoreOf M (C.sup_le_M hzK)) _).1 h2.1
+    (Subgroup.mem_normalizer_iff.1 (AGLEmbeddingD2.le_normalizer_twoCore M (C.sup_le_M hzK)) _).1 h2.1
   have hp : C.pr hQUD ⁅z * z', y⁆ = C.pr hQUD ⁅z', y⁆ + C.pr hQUD ⁅z, y⁆ := by
     rw [e, C.pr_mul hQUD hc h1.1, C.pr_conj hQUD hzK h2.1,
       (mem_fixer.1 (C.rho_mem_X₂ θ hN hz hzK)) _ (C.pr_mem_perp hQUD θ hQQ h2)]
@@ -350,7 +351,7 @@ theorem gam_mul_right (hE : C.rhoIm (Ut M T L θ) = X₂ F) (hN : C.rhoIm (Qt M 
     simp only [commutatorElement_def]
     group
   have hc : y * ⁅z, y'⁆ * y⁻¹ ∈ pCoreOf 2 M :=
-    (Subgroup.mem_normalizer_iff.1 (le_normalizer_pCoreOf M (C.sup_le_M hy)) _).1 h2.1
+    (Subgroup.mem_normalizer_iff.1 (AGLEmbeddingD2.le_normalizer_twoCore M (C.sup_le_M hy)) _).1 h2.1
   have hp : C.pr hQUD ⁅z, y * y'⁆ =
       C.pr hQUD ⁅z, y⁆ + mat (C.rho ⟨y, hy⟩) *ᵥ C.pr hQUD ⁅z, y'⁆ := by
     rw [e, C.pr_mul hQUD h1.1 hc, C.pr_conj hQUD hy h2.1]
@@ -366,7 +367,7 @@ theorem gam_of_mem_pCore (hN : C.rhoIm (Qt M θ) = X₂ F) {z x : G} (hz : z ∈
   have hc : ⁅z, x⁆ ∈ pCoreOf 2 M := by
     rw [commutatorElement_def]
     exact (pCoreOf 2 M).mul_mem ((Subgroup.mem_normalizer_iff.1
-      (le_normalizer_pCoreOf M (C.sup_le_M hzK)) x).1 hx) ((pCoreOf 2 M).inv_mem hx)
+      (AGLEmbeddingD2.le_normalizer_twoCore M (C.sup_le_M hzK)) x).1 hx) ((pCoreOf 2 M).inv_mem hx)
   obtain ⟨h1, -, h3⟩ := mem_pt₀.1 hco
   simp only [gam, C.pr_eq hQUD hc hu hd, h1, h3]
   funext i
@@ -378,7 +379,7 @@ theorem gam_of_mem_inf {x y : G} (hx : x ∈ pCoreOf 2 M ⊓ Qt M θ) (hy : y �
   have : CharP F 2 := charP_of_card_eq_prime_pow C.hF
   have hxi : x⁻¹ ∈ pCoreOf 2 M := (pCoreOf 2 M).inv_mem hx.1
   have hc : y * x⁻¹ * y⁻¹ ∈ pCoreOf 2 M :=
-    (Subgroup.mem_normalizer_iff.1 (le_normalizer_pCoreOf M (C.sup_le_M hy)) _).1 hxi
+    (Subgroup.mem_normalizer_iff.1 (AGLEmbeddingD2.le_normalizer_twoCore M (C.sup_le_M hy)) _).1 hxi
   have e : ⁅x, y⁆ = x * (y * x⁻¹ * y⁻¹) := by
     rw [commutatorElement_def]
     group
@@ -395,7 +396,7 @@ theorem pr_Dt_coord (hN : C.rhoIm (Qt M θ) = X₂ F) (hT : Q₂ F ≤ C.T0bar) 
     (hd : d ∈ Dt M L θ) : C.pr hQUD d (.inl 1) = 0 ∧ C.pr hQUD d (.inr 1) = 0 := by
   have : CharP F 2 := charP_of_card_eq_prime_pow C.hF
   have hdQ : d ∈ pCoreOf 2 M := hDtQ hd
-  have hdQt : d ∈ Qt M θ := tImage_mono' θ (inf_le_left : Dq M L ≤ pCoreOf 2 M) hd
+  have hdQt : d ∈ Qt M θ := S36.tImage_mono θ (inf_le_left : Dq M L ≤ pCoreOf 2 M) hd
   have hperp := C.pr_mem_perp hQUD θ hQQ ⟨hdQ, hdQt⟩
   have hfix : ∀ (t : G) (ht : t ∈ T1 M T L),
       mat (C.rho ⟨t, T1_le_sup ht⟩) *ᵥ C.pr hQUD d = C.pr hQUD d := by
@@ -725,7 +726,7 @@ theorem co_mem_pt₀_of_mem_Dt (hQUD : ∀ x ∈ pCoreOf 2 M, ∃ u ∈ Uq M T L
     (hT : Q₂ F ≤ C.T0bar) (θ : MulAut ↥(T1 M T L)) (hθ : C.IsGood θ) {d : G}
     (hd : d ∈ Uq M T L) (hdD : d ∈ Dt M L θ) : C.N.co ⟨d, hd⟩ ∈ pt₀ F := by
   have hdQ := hθ.Dt_le hdD
-  have hdQt : d ∈ Qt M θ := tImage_mono' θ (inf_le_left : Dq M L ≤ pCoreOf 2 M) hdD
+  have hdQt : d ∈ Qt M θ := S36.tImage_mono θ (inf_le_left : Dq M L ≤ pCoreOf 2 M) hdD
   have hpr := C.pr_eq hQUD hdQ hd (by rw [inv_mul_cancel]; exact (Dq M L).one_mem)
   obtain ⟨h1, h2⟩ := C.pr_Dt_coord hQUD θ hθ.inf_Qt hθ.Dt_le hθ.rhoIm_Qt hT hdD
   have hco := mem_pt₀_of_coord (C.pr_mem_perp hQUD θ hθ.inf_Qt ⟨hdQ, hdQt⟩) h1 h2

@@ -4,7 +4,6 @@ public import Certificates.Kernel.LocalQT.Tc.Gen
 public import Certificates.Data.Kernel.LocalQT.J2Idx
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.L246B42J2CheckInputs
 meta import CFSG.LocalAnalysis.QuasithinUnique.Constrained.L246B42J2CheckInputs
-public import CFSG.Foundations
 public import CFSG.LocalAnalysis.ComponentClassification.DisjointSolvableKernels
 public import CFSG.LocalAnalysis.ComponentClassification.LayerMultiplication
 public import CFSG.LocalAnalysis.ComponentClassification.MinimalBCenter
@@ -13,7 +12,6 @@ public import CFSG.LocalAnalysis.ComponentClassification.TwoLayer
 public import CFSG.LocalAnalysis.ComponentClassification.UniversalOrbitBlock
 public import CFSG.LocalAnalysis.SectionRank.SQT
 public import CFSG.Sporadic.SmallOddCore.J2Data
-meta import CFSG.Foundations
 meta import CFSG.LocalAnalysis.ComponentClassification.DisjointSolvableKernels
 meta import CFSG.LocalAnalysis.ComponentClassification.LayerMultiplication
 meta import CFSG.LocalAnalysis.ComponentClassification.MinimalBCenter
@@ -22,6 +20,8 @@ meta import CFSG.LocalAnalysis.ComponentClassification.TwoLayer
 meta import CFSG.LocalAnalysis.ComponentClassification.UniversalOrbitBlock
 meta import CFSG.LocalAnalysis.SectionRank.SQT
 meta import CFSG.Sporadic.SmallOddCore.J2Data
+meta import CFSG.Foundations.Catalog
+public import CFSG.Foundations.Catalog
 
 namespace CFSG.KD.LQT.C4127
 

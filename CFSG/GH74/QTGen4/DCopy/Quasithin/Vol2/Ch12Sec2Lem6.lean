@@ -21,14 +21,14 @@ theorem stmt12_2_6_of_F4 (h1222 : Stmt12_2_2_F4) (h323 : Stmt3_2_3) : Stmt12_2_6
   · rintro h ⟨hhH, hhM⟩
     refine ⟨hhH, ?_⟩
     rcases hTI h hhM with heq | hinf
-    · exact mem_normalizer_of_conjugate_eq heq
+    · exact CGT.PushingUpLit.Glue.mem_normalizer_of_conjugate_eq' heq
     · exact absurd (eq_bot_iff.mpr (hinf ▸ le_inf_conjugate hUV (hHU hhH))) hU
   ·
     have hLV : L ≤ Subgroup.normalizer (V : Set G) := hH.irrPlus.2.2.1
     have h2 : IsPGroup 2 ↥V := (CFSG.Quasithin.exists_sylow_of_quasithinIsSylowTwo hH.sylow).elim
       fun S hS => (hS ▸ S.isPGroup).to_le hVT
     obtain ⟨M', hM', hVM'⟩ :=
-      CFSG.Quasithin.exists_maxTwoLocal_ge (L := Subgroup.normalizer (V : Set G))
+      NQBlock.exists_maxTwoLocal_ge_of_isTwoLocal (L := Subgroup.normalizer (V : Set G))
         ⟨V, hH.irrPlus.2.1, h2, rfl⟩
     obtain ⟨-, ⟨-, huniq⟩, -⟩ :=
       h323 G T L hH.simple hH.nonabelian hH.qtke hH.sylow hH.maximal hH.faithful hH.quasisimple

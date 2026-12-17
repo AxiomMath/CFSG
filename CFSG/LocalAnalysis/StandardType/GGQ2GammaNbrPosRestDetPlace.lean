@@ -25,7 +25,7 @@ theorem ggQ2GammaNbrPosRestDetInput_of_placements
   ggQ2GammaNbrPosRestDet_of_cover
     (ggQ2ExtCoverInput_of_statements hLB hP ggLabelRigidInput_holds extD5Bridge_holds hplCl hplEx
       (placementInputOn_small _) extCasesLin_holds extCasesSymp_holds extCasesOrth_holds
-      extCasesUnitFull_holds extCasesUnitHeart_holds ExcRaw.extCases_excRaw)
+      CFSG.StandardType.GGQ2Frame.extCasesUnitFull_of_chain CFSG.StandardType.GGQ2Frame.extCasesUnitHeart_of_chain ExcRaw.extCases_excRaw)
     (ggQ2NbrD5Gamma_holds hLB hP h5)
 
 end CFSG.StandardType

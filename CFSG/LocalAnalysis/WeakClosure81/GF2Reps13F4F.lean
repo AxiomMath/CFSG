@@ -107,7 +107,7 @@ theorem s134b_three_summands (hW : ∀ w : W, w ^ 2 = 1) {K K' : Subgroup (MulAu
       (Subgroup.card_map_of_injective k₁.injective).symm
   have hJ₁le : M₀ ⊔ M₀.map k₁.toMonoidHom ≤ R := sup_le hM₀leR hI1leR
   have hJ₁rk : rk ↥(M₀ ⊔ M₀.map k₁.toMonoidHom) = 2 * rk ↥M₀ := by
-    rw [f4f_rk_sup_of_inf_bot hI0infI1, f4f_rk_map, two_mul]
+    rw [Inputs1719.MultSpace.rk_sup_of_disjoint hI0infI1, f4f_rk_map, two_mul]
   have hJ₁ne : M₀ ⊔ M₀.map k₁.toMonoidHom ≠ R := by
     intro hJeq
     have h29 : 2 * rk ↥M₀ = 9 := by
@@ -153,7 +153,7 @@ theorem s134b_three_summands (hW : ∀ w : W, w ^ 2 = 1) {K K' : Subgroup (MulAu
   have hJ₂le : M₀ ⊔ M₀.map k₁.toMonoidHom ⊔ M₀.map k₂.toMonoidHom ≤ R :=
     sup_le hJ₁le hI2leR
   have hJ₂rk : rk ↥(M₀ ⊔ M₀.map k₁.toMonoidHom ⊔ M₀.map k₂.toMonoidHom) = 3 * rk ↥M₀ := by
-    rw [f4f_rk_sup_of_inf_bot (A := M₀ ⊔ M₀.map k₁.toMonoidHom)
+    rw [Inputs1719.MultSpace.rk_sup_of_disjoint (A := M₀ ⊔ M₀.map k₁.toMonoidHom)
         (B := M₀.map k₂.toMonoidHom) (by rw [inf_comm]; exact hI2infJ₁),
       hJ₁rk, f4f_rk_map]
     ring

@@ -9,6 +9,8 @@ import CFSG.GroupTheory.TransvectionInversion
 import CFSG.ClassicalInvolution.LBalance.Glauberman.SylowTools
 import CFSG.SignalizerFunctorTheorem.Glauberman.Steps678.PGroup
 import CFSG.HardMathSupport.Lang.TwE6Step3.Glue
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -763,7 +765,7 @@ theorem false_of_noncentralizing_z {u : G}
     hzp_normal h.relIndex_zpowers_E h.y_mem_E hy_not_zp htE
   rcases ht_cases with ht_zp | ht_yinv | ht_y
   ·
-    have htzw := CFSG.GroupTheory.eq_or_eq_inv_of_mem_zpowers_of_orderOf_eq_three
+    have htzw := eq_or_eq_inv_of_mem_zpowers_of_orderOf_eq_three
       h.orderOf_z ht_zp ht_ne_one
     rcases htzw with htzw | htzw
     ·
@@ -949,7 +951,7 @@ theorem E_isSylow_centralizer :
     exact hnot (by rwa [← heq] at hT)
   have hlt := CFSG.SignalizerFunctorTheorem.Glauberman.Steps678.lt_inf_normalizer_of_lt
     Nat.prime_three hT.isPGroup hET hne
-  obtain ⟨u, hu, huE⟩ := IsConcreteLE.exists_of_lt hlt
+  obtain ⟨u, hu, huE⟩ := exists_mem_notMem_of_lt hlt
   have huT : u ∈ T := hu.1
   have huN : u ∈ Subgroup.normalizer (h.E : Set G) := hu.2
   have huC : u ∈ Subgroup.centralizer ({h.y} : Set G) := hT.le huT
@@ -1013,7 +1015,7 @@ theorem mul_conj_not_mem (g : G) : h.y * (g * h.y * g⁻¹) ∉ h.P ⊓ c.L := b
     rw [Subgroup.mem_normalizer_iff_map_conj_eq]
     change Subgroup.map (MulAut.conj m).toMonoidHom
       (Subgroup.centralizer ({h.y} : Set G)) = Subgroup.centralizer ({h.y} : Set G)
-    rw [CFSG.centralizer_singleton_map]
+    rw [map_centralizer_singleton_eq]
     have hm_mem : m * h.y * m⁻¹ ∈ Subgroup.zpowers h.y := by
       have hmap : Subgroup.map (MulAut.conj m).toMonoidHom (Subgroup.zpowers h.y) =
           Subgroup.zpowers h.y := Subgroup.mem_normalizer_iff_map_conj_eq.mp hm
@@ -1035,7 +1037,7 @@ theorem mul_conj_not_mem (g : G) : h.y * (g * h.y * g⁻¹) ∉ h.P ⊓ c.L := b
       rw [hm_ord] at hord1
       norm_num at hord1
     have hm_y : m * h.y * m⁻¹ = h.y ∨ m * h.y * m⁻¹ = h.y⁻¹ :=
-      CFSG.GroupTheory.eq_or_eq_inv_of_mem_zpowers_of_orderOf_eq_three
+      eq_or_eq_inv_of_mem_zpowers_of_orderOf_eq_three
         h.orderOf_y hm_mem hm_ne_one
     rcases hm_y with hm_y | hm_y
     · rw [MulAut.conj_apply, hm_y]

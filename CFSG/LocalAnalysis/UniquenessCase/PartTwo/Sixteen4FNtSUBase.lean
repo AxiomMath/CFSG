@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Sixteen4FNtSUPerm
+import CFSG.Mathlib.Order.Hom.PowersetCard
+import CFSG.Shared.Mathlib.FieldTheory.Finite.Basic_2
 
 public section
 
@@ -47,7 +49,7 @@ theorem s16nt_su_move_four {K : Type} [Field K] [Finite K] [CharP K 2] (hK : Nat
     rw [Fintype.prod_dite]
     simp only [Finset.prod_const_one, one_mul]
     rw [Finset.prod_mul_distrib, Finset.prod_const, Finset.card_univ, hA']
-    have hl3 : l ^ 3 = 1 := s16nt_su_pow_three hK hl
+    have hl3 : l ^ 3 = 1 := StandardType.QTwoFrameTorus.frame_pow_three_eq_one hK hl
     have hl4 : l ^ 4 = l := by
       change l ^ (3 + 1) = l
       rw [pow_succ, hl3, one_mul]

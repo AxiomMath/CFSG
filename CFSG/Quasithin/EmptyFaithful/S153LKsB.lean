@@ -12,6 +12,10 @@ public import CFSG.Quasithin.Background.FFC4Zmod
 public import CFSG.Quasithin.EmptyFaithful.A38c4G2Center
 public import CFSG.Quasithin.H13.NQRigidWMGroups
 public import CFSG.Quasithin.Vol2.KGNatG2Order
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating.KleinFour
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Alternating_2
+import CFSG.Shared.Quasithin.EmptyFaithful.LRed3FourA
+import CFSG.Shared.Quasithin.EmptyFaithful.S153LKsA
 
 public section
 
@@ -23,16 +27,6 @@ open CFSG.Assembly.LowTwoRank CFSG.QuasithinUnique CFSG.QuasithinUnique.Bridge
 namespace S153L
 
 section Orders
-
-private theorem ksb_ord_of_cq {L S : Type} [Group L] [Finite L]
-    [Group S] (hK : KsCover L) (e : L ⧸ Subgroup.center L ≃* S) : KsOrd (Nat.card S) := by
-  obtain ⟨N, hN, hcard⟩ := hK.card_data_eq
-  have h1 := Subgroup.card_eq_card_quotient_mul_card_subgroup (Subgroup.center L)
-  have hpos : 0 < Nat.card (Subgroup.center L) := Nat.card_pos
-  rw [Nat.card_congr e.toEquiv] at h1
-  have h2 : N * Nat.card (Subgroup.center L) = Nat.card S * Nat.card (Subgroup.center L) := by
-    rw [← hcard, h1]
-  rwa [Nat.eq_of_mul_eq_mul_right hpos h2] at hN
 
 private theorem ksb_card_ge {L : Type} [Group L] [Finite L]
     (h : KsCover L) : 504 ≤ Nat.card L := by
@@ -55,19 +49,6 @@ private theorem ksb_not_ord {N : ℕ}
   have := ksOrd_ge h
   omega
 
-private theorem ksb_ord_of_simple_surj {L Γ : Type} [Group L]
-    [Finite L] [Group Γ] (hq : CFSG.IsQuasisimple L) (hK : KsCover L) (hΓ : IsSimpleGroup Γ)
-    (π : Γ →* L) (hπ : Function.Surjective π) : KsOrd (Nat.card Γ) := by
-  obtain ⟨e⟩ := lred3_cq_simple hq hΓ π hπ
-  exact ksb_ord_of_cq hK e
-
-private theorem ksb_ord_of_isHat {L Γ₀ S : Type} [Group L]
-    [Finite L] [Group Γ₀] [Group S] (hq : CFSG.IsQuasisimple L) (hK : KsCover L)
-    (hhat : IsHat Γ₀ S) (π : Γ₀ →* L) (hπ : Function.Surjective π) : KsOrd (Nat.card S) := by
-  obtain ⟨e⟩ := lred3_cq_of_quasisimple hhat.1 hq π hπ
-  obtain ⟨f⟩ := hhat.2.2
-  exact ksb_ord_of_cq hK (e.symm.trans f)
-
 end Orders
 
 section Bad
@@ -77,7 +58,7 @@ variable {L : Type} [Group L] [Finite L]
 private theorem ksb_false_alt (hq : CFSG.IsQuasisimple L)
     (hK : KsCover L) {m : ℕ} (hm : m = 5 ∨ m = 6 ∨ m = 7)
     (π : ↥(alternatingGroup (Fin m)) →* L) (hπ : Function.Surjective π) : False := by
-  have h := ksb_ord_of_simple_surj hq hK (isSimpleGroup_alt (by omega)) π hπ
+  have h := ksb_ord_of_simple_surj hq hK (Bridge.alt_isSimple (by omega)) π hπ
   rw [card_alt m (by omega)] at h
   rcases hm with rfl | rfl | rfl
   · exact ksb_not_ord (by decide) h
@@ -91,9 +72,9 @@ private theorem ksb_false_sl_zmod (hq : CFSG.IsQuasisimple L)
   have h := ksb_ord_of_simple_surj hq hK hs π hπ
   have h2 : Nat.card (ZMod 2) = 2 := Nat.card_zmod 2
   rcases hn with rfl | rfl
-  · rw [card_statedSL, card_SL_four_of_two h2] at h
+  · rw [Open.StatedAPI.card_statedSL, card_sl_four h2] at h
     exact ksb_not_ord (by norm_num) h
-  · rw [card_statedSL, card_SL_five_of_two h2] at h
+  · rw [Open.StatedAPI.card_statedSL, card_sl_five h2] at h
     exact ksb_not_ord (by norm_num) h
 
 private theorem ksb_false_sl2 (hq : CFSG.IsQuasisimple L)
@@ -104,36 +85,13 @@ private theorem ksb_false_sl2 (hq : CFSG.IsQuasisimple L)
     rw [hcard]
     calc 4 = 2 ^ 2 := by norm_num
       _ ≤ 2 ^ (2 * m) := Nat.pow_le_pow_right (by norm_num) (by omega)
-  have hs := CFSG.Quasithin.H13.NQRigid.isSimpleGroup_statedSL_two_charTwo h4
+  have hs := H13.Ch4.CentK.isSimpleGroup_statedSL2_S3 h4
   have h := ksb_ord_of_simple_surj hq hK hs π hπ
   have h44 : (4 : ℕ) ^ (2 * m) = 2 ^ (4 * m) := by
     rw [pow_mul, pow_mul]
     norm_num
-  rw [card_statedSL, card_SL_two_pow hcard, h44] at h
+  rw [Open.StatedAPI.card_statedSL, card_SL_two_pow hcard, h44] at h
   exact ksOrd_ne_orth hm h
-
-private theorem ksb_false_g2 (hK : KsCover L) {K : Type} [Field K]
-    [Finite K] {n : ℕ} (hn : 2 ≤ n) (hcard : Nat.card K = 2 ^ n)
-    (e : ↥(CFSG.Open.quasithinG2 K) ≃* L) : False := by
-  have hcp : CharP K 2 := CFSG.Quasithin.Vol2.KGNat.charP_two_of_card (by omega) hcard
-  have h4 : 2 < Nat.card K := by
-    rw [hcard]
-    calc 2 < 2 ^ 2 := by norm_num
-      _ ≤ 2 ^ n := Nat.pow_le_pow_right (by norm_num) hn
-  obtain ⟨c, hc0, hc1⟩ := CFSG.Quasithin.Vol2.KGNat.exists_ne_zero_ne_one (K := K) h4
-  have hZ : Subgroup.center ↥(CFSG.Open.quasithinG2 K) = ⊥ := by
-    rw [Alt57Model.quasithinG2_eq_cayleyGroup]
-    exact CFSG.Quasithin.A318Excl.center_cayleyGroup_eq_bot hc0 hc1
-  have hZ1 : Nat.card (Subgroup.center L) = 1 := by
-    rw [← Nat.card_congr (Subgroup.centerCongr e).toEquiv, hZ, Subgroup.card_bot]
-  have h := ksb_ord_of_card_center hK hZ1
-  rw [← Nat.card_congr e.toEquiv] at h
-  have hc : Nat.card ↥(CFSG.Open.quasithinG2 K) =
-      2 ^ (6 * n) * ((2 ^ (6 * n) - 1) * (2 ^ (2 * n) - 1)) := by
-    rw [Alt57Model.quasithinG2_eq_cayleyGroup, CFSG.Quasithin.Vol2.KGNat.card_cayleyGroup, hcard,
-      ← pow_mul, ← pow_mul, mul_comm n 6, mul_comm n 2]
-  rw [hc] at h
-  exact ksOrd_ne_g2 hn h
 
 private theorem ksb_false_g2derived
     (hq : CFSG.IsQuasisimple L) (hK : KsCover L) {K : Type}
@@ -144,35 +102,6 @@ private theorem ksb_false_g2derived
   have h := ksb_ord_of_simple_surj hq hK hs π hπ
   rw [card_g2Two_commutator hK2] at h
   exact ksb_not_ord (by norm_num) h
-
-private theorem ksb_equiv_g2derived
-    {Y : Type} [Group Y] (hY : CFSG.IsQuasisimple Y) {K : Type} [Field K] [Finite K]
-    (hK : Nat.card K = 2) (N : Subgroup ↥(CFSG.Open.quasithinG2 K)) [N.Normal]
-    (e : Y ≃* ↥N) :
-    Nonempty (Y ≃* ↥⁅CFSG.Open.quasithinG2 K, CFSG.Open.quasithinG2 K⁆) := by
-  have hs : IsSimpleGroup ↥⁅CFSG.Open.quasithinG2 K, CFSG.Open.quasithinG2 K⁆ :=
-    CFSG.Quasithin.H13.isSimpleGroup_g2Two_commutator hK
-  have hD : (commutator ↥(CFSG.Open.quasithinG2 K)).map (CFSG.Open.quasithinG2 K).subtype =
-      ⁅CFSG.Open.quasithinG2 K, CFSG.Open.quasithinG2 K⁆ := by
-    rw [commutator_def, Subgroup.map_commutator, ← MonoidHom.range_eq_map, Subgroup.range_subtype]
-  let eD : ↥(commutator ↥(CFSG.Open.quasithinG2 K)) ≃*
-      ↥⁅CFSG.Open.quasithinG2 K, CFSG.Open.quasithinG2 K⁆ :=
-    ((commutator ↥(CFSG.Open.quasithinG2 K)).equivMapOfInjective
-      (CFSG.Open.quasithinG2 K).subtype (CFSG.Open.quasithinG2 K).subtype_injective).trans
-      (MulEquiv.subgroupCongr hD)
-  have hDs : IsSimpleGroup ↥(commutator ↥(CFSG.Open.quasithinG2 K)) := eD.isSimpleGroup
-  have hYp : Group.IsPerfect Y := hY.1
-  have : Group.IsPerfect ↥N := Group.IsPerfect.ofSurjective (f := e.toMonoidHom) e.surjective
-  have hY1 : Nontrivial Y := CFSG.LocalCores.isQuasisimple_nontrivial hY
-  have hN0 : N ≠ ⊥ := by
-    rintro rfl
-    obtain ⟨y, hy⟩ := exists_ne (1 : Y)
-    apply hy
-    have h1 : ((e y : ↥(⊥ : Subgroup ↥(CFSG.Open.quasithinG2 K))) :
-        ↥(CFSG.Open.quasithinG2 K)) = 1 := Subgroup.mem_bot.1 (e y).2
-    exact e.injective (Subtype.ext (by rw [h1]; simp))
-  have heq : N = commutator ↥(CFSG.Open.quasithinG2 K) := eq_commutator_of_isPerfect N hN0 hDs
-  exact ⟨(e.trans (MulEquiv.subgroupCongr heq)).trans eD⟩
 
 end Bad
 
@@ -197,7 +126,7 @@ private theorem ksb_case1 (hK : KsCover ↥L) (c : B42Case1 G L A) :
       omega
     subst hn1
     have h6 : Nat.card ↥L = 2 ^ 1 * (4 ^ 1 - 1) := by
-      rw [← Nat.card_congr e.toEquiv, card_statedSL, card_SL_two_pow hcard]
+      rw [← Nat.card_congr e.toEquiv, Open.StatedAPI.card_statedSL, card_SL_two_pow hcard]
     norm_num at h6
     have := ksb_card_ge hK
     omega
@@ -214,7 +143,7 @@ private theorem ksb_case2 (hK : KsCover ↥L) (c : B42Case2 G L) :
       omega
     subst hn1
     have h6 : Nat.card ↥L = 2 ^ (3 * 1) * ((2 ^ (3 * 1) - 1) * (2 ^ (2 * 1) - 1)) := by
-      rw [← Nat.card_congr e.toEquiv, card_statedSL, card_SL_three_pow hcard]
+      rw [← Nat.card_congr e.toEquiv, Open.StatedAPI.card_statedSL, Vol2.Ch11.SecC.B51.card_SL3_eq_pow hcard]
     norm_num at h6
     have := ksb_card_ge hK
     omega
@@ -240,7 +169,7 @@ private theorem ksb_case3 (hq : CFSG.IsQuasisimple ↥L)
     have hq' : CFSG.IsQuasisimple ↥(L.subgroupOf (ffJ G)) :=
       CFSG.LocalCores.isQuasisimple_of_mulEquiv (Subgroup.subgroupOfEquivOfLe hLJ).symm hq
     obtain ⟨f⟩ := TypeList.perm_perfect_normal_equiv (n := 6) (by norm_num) π hπ _ hnorm
-      hq'.1.commutator_eq_top (TypeList.exists_noncomm_of_quasisimple hq')
+      hq'.1.commutator_eq_top (HardMathSupport.Solomon.Coordinator.ChevQ.E6Three.shiftQs_exists_noncomm hq')
     let e6 : alternatingGroup (Fin 6) ≃* ↥L := f.trans (Subgroup.subgroupOfEquivOfLe hLJ)
     exact ksb_false_alt hq hK (Or.inr (Or.inl rfl)) e6.toMonoidHom e6.surjective
   · have heq : ffJ G = L := hn2 hge
@@ -264,7 +193,7 @@ private theorem ksb_case4
     obtain ⟨e'⟩ := ksb_equiv_g2derived hq hK2 _ eN
     exact ksb_false_g2derived hq hK hK2 e'.symm.toMonoidHom e'.symm.surjective
   · have heq : ffJ G = L := hn2 hge
-    exact ksb_false_g2 hK hge hcard (e.trans (MulEquiv.subgroupCongr heq))
+    exact S153M.srt_false_g2 hK hge hcard (e.trans (MulEquiv.subgroupCongr heq))
 
 private theorem ksb_case5 (hq : CFSG.IsQuasisimple ↥L)
     (hLJ : L ≤ ffJ G) (hnorm : (L.subgroupOf (ffJ G)).Normal) (hK : KsCover ↥L)
@@ -274,7 +203,7 @@ private theorem ksb_case5 (hq : CFSG.IsQuasisimple ↥L)
   have hq' : CFSG.IsQuasisimple ↥(L.subgroupOf (ffJ G)) :=
     CFSG.LocalCores.isQuasisimple_of_mulEquiv (Subgroup.subgroupOfEquivOfLe hLJ).symm hq
   obtain ⟨f⟩ := TypeList.perm_perfect_normal_equiv hn5 π hπ.1 _ hnorm hq'.1.commutator_eq_top
-    (TypeList.exists_noncomm_of_quasisimple hq')
+    (HardMathSupport.Solomon.Coordinator.ChevQ.E6Three.shiftQs_exists_noncomm hq')
   let e6 : alternatingGroup (Fin n) ≃* ↥L := f.trans (Subgroup.subgroupOfEquivOfLe hLJ)
   exact ksb_false_alt hq hK (by omega) e6.toMonoidHom e6.surjective
 
@@ -393,7 +322,7 @@ theorem typesFour_natW_of_stab
   have hqhat := lred3_qhatOf_autSec hD rfl hT
   have hqs := lred3_qOf_autSec hD rfl hT hq
   have hsv : ∀ v : Sec (⊤ : Subgroup ↥V) ((V ⊓ fixV Mp).subgroupOf V), v ^ 2 = 1 :=
-    sec_sq_eq_one hexp ⊤ _
+    CGT.PushingUpLit.BHS.sec_sq_eq_one' hexp ⊤ _
   let eL : ↥Mp ≃* ↥(autSec (autSub Mp V) ⊤ ((V ⊓ fixV Mp).subgroupOf V)) :=
     (autSubEquivOfFaithful hLs hfaith).trans
       (B5.secEquiv (autSub Mp V) (InternalSec.le_stabSub_top _) hQ.stabKC hQ.faithful)

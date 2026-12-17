@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.SeitzReduction.LinearPilotWeakCTBlocks
 public import CFSG.ClassicalInvolution.WeakCT.Coherent
 public import CFSG.LocalAnalysis.SeitzReduction.LinearPilotAlignImages
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
+import CFSG.Mathlib.Data.Finset.Card
 
 public section
 
@@ -18,11 +20,6 @@ section Pair
 variable {G : Type*} [Group G] {L : Subgroup G} {m : ℕ} {K : Type*} [Field K] {F : Type}
   [Field F] {e : L ≃* LinearFlag.projectiveSL (m + 1) K} {t : G} {ι : K →+* F} {σ : F ≃+* F}
   {X : Subgroup G} {N : Finset (Fin (m + 1))}
-
-theorem map_conj_one_inv_eq (H : Subgroup SL(3, F)) :
-    H.map (MulAut.conj (1 : SL(3, F))⁻¹).toMonoidHom = H := by
-  ext x
-  simp
 
 theorem exists_theta_of_fieldNeighbourParam [Finite G] [Finite F]
     (P : FieldNeighbourParam e t ι σ X N) (i j : Fin m) (hj : (j : ℕ) = i + 1)
@@ -153,10 +150,10 @@ theorem exists_weakCT_of_fieldNeighbourCover (hm : 3 ≤ m) {f : ℕ}
     refine ⟨θ'.range, θ', 1, rfl, ?_, Or.inl ⟨?_, ?_⟩⟩
     · rw [MonoidHom.ker_codRestrict]
       exact hθker
-    · rw [map_conj_one_inv_eq]
+    · rw [map_conj_one_inv]
       apply map_injective G₀.subtype_injective
       rw [hθ', hθ12, hUmap]
-    · rw [map_conj_one_inv_eq]
+    · rw [map_conj_one_inv]
       apply map_injective G₀.subtype_injective
       rw [hθ', hθ23, hUmap]
   have hgen : ⨆ i : Fin m,

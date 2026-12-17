@@ -4,6 +4,10 @@ public import CFSG.LocalAnalysis.OddStandard.SwapPartner.UBasic
 public import CFSG.LocalAnalysis.OddStandard.SwapPartner.UThompson
 public import CFSG.LocalAnalysis.OddStandard.SwapPartner.UD8B
 public import CFSG.LocalAnalysis.OddStandard.SwapPartner.UPerm
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -12,12 +16,6 @@ namespace CFSG.OddStandard.AltStdSec.SwapPartner
 open Subgroup Equiv Equiv.Perm CFSG.OddStandard.AltStdSec.SwapPattern
 
 variable {G : Type} [Group G] {z : G} {ι ιd : Perm (Fin 10) →* G}
-
-private theorem u_inv_zpow_cases {H : Type*} [Group H] {x : H} (hx : x * x = 1) (i : ℤ) :
-    x ^ i = 1 ∨ x ^ i = x := by
-  have h2 : x ^ (2 : ℤ) = 1 := by rw [zpow_two]; exact hx
-  rw [zpow_eq_zpow_emod i h2]
-  rcases Int.emod_two_eq_zero_or_one i with h | h <;> rw [h] <;> simp
 
 private theorem u_zpowers_inf_eq_bot {M : Type*} [Group M] {x y : M} (hx : x * x = 1)
     (hy : y * y = 1) (_hx1 : x ≠ 1) (hxy : x ≠ y) :
@@ -29,34 +27,14 @@ private theorem u_zpowers_inf_eq_bot {M : Type*} [Group M] {x y : M} (hx : x * x
   rw [Subgroup.mem_bot]
   obtain ⟨m, rfl⟩ := Subgroup.mem_zpowers_iff.mp hw1
   obtain ⟨n, hn⟩ := Subgroup.mem_zpowers_iff.mp hw2
-  rcases u_inv_zpow_cases hx m with hm | hm
+  rcases ComponentClassification.HarrisLit.Hin.zpow_eq_one_or_eq hx m with hm | hm
   · exact hm
   · rw [hm]
-    rcases u_inv_zpow_cases hy n with hn1 | hn1
+    rcases ComponentClassification.HarrisLit.Hin.zpow_eq_one_or_eq hy n with hn1 | hn1
     · rw [hn1, hm] at hn
       exact hn.symm
     · rw [hn1, hm] at hn
       exact absurd hn.symm hxy
-
-private theorem u_two_mul_card_le_of_lt {M : Type*} [Group M] [Finite M] {Q P : Subgroup M}
-    (hle : Q ≤ P) (hne : Q ≠ P) : 2 * Nat.card Q ≤ Nat.card P := by
-  have hdvd : Nat.card Q ∣ Nat.card P := Subgroup.card_dvd_of_le hle
-  obtain ⟨m, hm⟩ := hdvd
-  have : Nonempty ↥P := ⟨1⟩
-  have hPpos : 0 < Nat.card P := Nat.card_pos
-  have hm0 : m ≠ 0 := by
-    intro hm0
-    rw [hm0, mul_zero] at hm
-    omega
-  have hm1 : m ≠ 1 := by
-    intro hm1
-    apply hne
-    refine Subgroup.eq_of_le_of_card_ge hle ?_
-    rw [hm, hm1, mul_one]
-  have hm2 : 2 ≤ m := by omega
-  calc 2 * Nat.card Q = Nat.card Q * 2 := Nat.mul_comm 2 _
-    _ ≤ Nat.card Q * m := Nat.mul_le_mul_left _ hm2
-    _ = Nat.card P := hm.symm
 
 theorem four_mul_card_le_of_commute (F : UFrame z ι ιd) [Finite G] {C : Subgroup G}
     (hCx : ∀ c ∈ C, z * ι τ₀ * c = c * (z * ι τ₀))
@@ -85,8 +63,8 @@ theorem four_mul_card_le_of_commute (F : UFrame z ι ιd) [Finite G] {C : Subgro
       Subgroup.centralizer ({z * ι τ₀} : Set G) with hP
   set Q : Subgroup G := P ⊓ Subgroup.centralizer ({gElt ιd} : Set G) with hQ
   have hWcard : Nat.card W = 4 := by
-    rw [hW, card_sup_of_commute (D := Subgroup.zpowers (z * ι τ₀))
-      (Q := Subgroup.zpowers (gElt ιd)) hcomm_gen hdisj_inner,
+    rw [hW, card_sup_of_comm (K := Subgroup.zpowers (z * ι τ₀))
+      (N := Subgroup.zpowers (gElt ιd)) hcomm_gen hdisj_inner,
       Nat.card_zpowers, Nat.card_zpowers, hx2_order, hg_order]
   have hx2_d : (z * ι τ₀) * ι (swap 0 1) = ι (swap 0 1) * (z * ι τ₀) := by
     have hτd : ι τ₀ * ι (swap 0 1) = ι (swap 0 1) * ι τ₀ := by
@@ -136,18 +114,18 @@ theorem four_mul_card_le_of_commute (F : UFrame z ι ιd) [Finite G] {C : Subgro
     obtain ⟨htC, htW⟩ := ht
     rw [Subgroup.mem_bot]
     rw [hW] at htW
-    rw [mem_sup_iff_of_commute hcomm_gen] at htW
+    rw [reduce_mem_sup_of_commute hcomm_gen] at htW
     obtain ⟨a, ha, b, hb, rfl⟩ := htW
     obtain ⟨i, rfl⟩ := Subgroup.mem_zpowers_iff.mp ha
     obtain ⟨j, rfl⟩ := Subgroup.mem_zpowers_iff.mp hb
-    rcases u_inv_zpow_cases hd8.x_sq i with hi | hi
+    rcases ComponentClassification.HarrisLit.Hin.zpow_eq_one_or_eq hd8.x_sq i with hi | hi
     · rw [hi, one_mul]
-      rcases u_inv_zpow_cases hd8.g_sq j with hj | hj
+      rcases ComponentClassification.HarrisLit.Hin.zpow_eq_one_or_eq hd8.g_sq j with hj | hj
       · exact hj
       · rw [hj] at htC ⊢
         exact absurd (by simpa [hi] using htC) hg
     · rw [hi]
-      rcases u_inv_zpow_cases hd8.g_sq j with hj | hj
+      rcases ComponentClassification.HarrisLit.Hin.zpow_eq_one_or_eq hd8.g_sq j with hj | hj
       · rw [hj, mul_one] at htC ⊢
         exact absurd (by simpa [hi] using htC) hx
       · rw [hj] at htC ⊢
@@ -189,11 +167,11 @@ theorem four_mul_card_le_of_commute (F : UFrame z ι ιd) [Finite G] {C : Subgro
     rw [F.pairOrder_d_x₂]
     norm_num [N10, Nat.factorial]
   have hcardQ_le : Nat.card Q ≤ 5760 := by
-    have h := u_two_mul_card_le_of_lt hQleP hQneP
+    have h := two_mul_card_le_of_le_of_ne hQleP hQneP
     rw [hPcard] at h
     omega
   have hcard_sup : Nat.card ↥(C ⊔ W) = Nat.card C * Nat.card W :=
-    card_sup_of_commute hCWcomm hCWdisj
+    card_sup_of_comm hCWcomm hCWdisj
   calc 4 * Nat.card C = Nat.card C * 4 := Nat.mul_comm 4 _
     _ = Nat.card ↥(C ⊔ W) := by rw [hcard_sup, hWcard]
     _ ≤ Nat.card Q := Subgroup.card_le_of_le hCsupW_le_Q

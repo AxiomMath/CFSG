@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.L246A7Y
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.L246A7Block
 public import CFSG.LocalAnalysis.QuasithinUnique.RankOneRecognitionCover
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
 
 public section
 
@@ -88,11 +89,11 @@ theorem c129A7_of_inputs (hMB : MinParabolicBlocks) (h127 : L238.C127StatementCa
     ⟨(le_sup_right : T ≤ L ⊔ T) ht, hTN ht, rho_T_fix6 D hTN hstd ht⟩
   have hG7X : G7 D T ≤ X := (G7_le D).trans (sup_le hblk.2.1 hT.1)
   have hX7 : CharTwo (G7 D T) := C1GN.charTwo_of_le hX hT hTG7 hG7X
-  have hSQ7 : IsSQTKCat ↥(G7 D T) := L246A7.isSQTKCat_of_le hG7X hSQ
+  have hSQ7 : IsSQTKCat ↥(G7 D T) := IsSQTKCat.of_le hG7X hSQ
   have h387 : A38Part3 (↥(G7 D T) ⧸ CFSG.pCore 2 ↥(G7 D T)) :=
     h38 _ (Vol2Native.SQTKHypCat.quotient_pCore ↥(G7 D T) hSQ7)
   have hT7 : IsSylowTwoOf T (G7 D T) := C1GN.isSylowTwoOf_of_le hT hTG7 hG7X
-  have hcgs7 : cgsIn (G7 D T) T ≤ M := (L238.cgsIn_mono_left hG7X).trans hcgs
+  have hcgs7 : cgsIn (G7 D T) T ≤ M := (AGLEmbedding.AscEightFour.cgsIn_mono hG7X).trans hcgs
   have hG7M : G7 D T ≤ M :=
     le_of_no_chiBlock hMB h127 h123 hB42 hX7 hSQ7 h387 hT7 hT0 hcgs7
       (no_chiBlock_G7 D hTN hT2)

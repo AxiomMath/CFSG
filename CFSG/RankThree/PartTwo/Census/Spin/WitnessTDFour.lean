@@ -1,6 +1,8 @@
 module
 
 public import CFSG.RankThree.PartTwo.Census.Spin.WitnessTDFive
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.Algebra.Ring.MinimalAxioms
 
 public section
 
@@ -285,7 +287,7 @@ theorem normalizer_of_cl_smul (hchar : (2 : K) = 0) {D : Subgroup (rootData n hn
     rw [← intMap_mul, (hZ.mul hZ).eq_zero hzz, intMap_zero]
   have hZZ' : (v • intMap K MZ) * (v • intMap K MZ) = 0 := by
     rw [smul_mul_smul_comm, hZZ, smul_zero]
-  refine mem_normalizer_closure (mul_self_of_mat hchar hg hZZ') ?_
+  refine mem_normalizer_closure_of_involution (mul_self_of_mat hchar hg hZZ') ?_
   rintro s ⟨k, u, hu, hs⟩
   obtain ⟨hsw, ho⟩ := hout k
   have hZXZ : intMap K MZ * intMap K (M k) * intMap K MZ = 0 := by
@@ -334,7 +336,7 @@ theorem block_houtE : ∀ k, crD n c0 * anD n c1 * blockCl n a c0 c1 k * (crD n 
   set b := polarizationBasis n
   have hzE : Commute (crD n c0 * anD n c1) (crD n a) :=
     (show Commute (crD n a) (crD n c0 * anD n c1) from
-      commute_mul_of_anticomm₂ (cr_cr b a c0) (cr_an b na1)).symm
+      mul_comm_of_anticomm (cr_cr b a c0) (cr_an b na1)).symm
   intro k
   fin_cases k
   · exact ⟨sandwich_crm hzE (sandwich_right (an_sq b c1) (cr_an b n01) (an_an b c1 c1)),
@@ -361,7 +363,7 @@ theorem block_houtF : ∀ k, crD n c1 * anD n c0 * blockCl n a c0 c1 k * (crD n 
   have n10 : c1 ≠ c0 := n01.symm
   have hzF : Commute (crD n c1 * anD n c0) (crD n a) :=
     (show Commute (crD n a) (crD n c1 * anD n c0) from
-      commute_mul_of_anticomm₂ (cr_cr b a c1) (cr_an b na0)).symm
+      mul_comm_of_anticomm (cr_cr b a c1) (cr_an b na0)).symm
   intro k
   fin_cases k
   · exact ⟨sandwich_crm hzF (sandwich_right (an_sq b c0) (cr_an b n10) (an_an b c0 c1)),
@@ -388,7 +390,7 @@ theorem block_houtT : ∀ k, crD n c0 * crD n c1 * blockCl n a c0 c1 k * (crD n 
   have n10 : c1 ≠ c0 := n01.symm
   have hzT : Commute (crD n c0 * crD n c1) (crD n a) :=
     (show Commute (crD n a) (crD n c0 * crD n c1) from
-      commute_mul_of_anticomm₂ (cr_cr b a c0) (cr_cr b a c1)).symm
+      mul_comm_of_anticomm (cr_cr b a c0) (cr_cr b a c1)).symm
   intro k
   fin_cases k
   · exact ⟨sandwich_crm hzT (sandwich_left (cr_sq b c0) (cr_cr b c0 c1) (cr_an b n01)),
@@ -414,7 +416,7 @@ theorem block_houtT' : ∀ k, anD n c1 * anD n c0 * blockCl n a c0 c1 k * (anD n
   have n10 : c1 ≠ c0 := n01.symm
   have hzT' : Commute (anD n c1 * anD n c0) (crD n a) :=
     (show Commute (crD n a) (anD n c1 * anD n c0) from
-      commute_mul_of_anticomm₂ (cr_an b na1) (cr_an b na0)).symm
+      mul_comm_of_anticomm (cr_an b na1) (cr_an b na0)).symm
   intro k
   fin_cases k
   · exact ⟨sandwich_crm hzT' (sandwich_left (an_sq b c1) (an_an b c1 c0) (an_an b c1 c1)),
@@ -483,7 +485,7 @@ theorem commute_twTorus_block {c : Kˣ} (hc : c * Units.map (σ : K →* K) c = 
       Commute ((rootData n hn K).torus (twTorus σ c)) s := by
   have hAv : (forkA n hn).val = n - 2 := rfl
   have hBv : (forkB n hn).val = n - 1 := rfl
-  have hAB : forkA n hn ≠ forkB n hn := fin_ne (by omega)
+  have hAB : forkA n hn ≠ forkB n hn := Fin.ne_of_val_ne (by omega)
   rintro s ⟨k, u, -, hs⟩
   refine commute_twTorus_smul hc (hM k) 1 ?_ ?_ hs
   · fin_cases k
@@ -538,9 +540,9 @@ theorem tdfour_ops (hF : (rootData n hn K).IsTwistedFrobenius σ π F)
   set c1 : Fin n := ⟨n - 3, by omega⟩ with hc1
   have h0v : c0.val = n - 4 := rfl
   have h1v : c1.val = n - 3 := rfl
-  have n01 : c0 ≠ c1 := fin_ne (by omega)
-  have n0A : c0 ≠ A := fin_ne (by omega)
-  have n1A : c1 ≠ A := fin_ne (by omega)
+  have n01 : c0 ≠ c1 := Fin.ne_of_val_ne (by omega)
+  have n0A : c0 ≠ A := Fin.ne_of_val_ne (by omega)
+  have n1A : c1 ≠ A := Fin.ne_of_val_ne (by omega)
   have h01 : c0.val + 1 = c1.val := by omega
   have h1A : c1.val + 1 = A.val := by omega
   have hDj : ∀ j : Fin n, j.val < n - 2 → ∀ g ∈ ⁅fixedSubgroup F, fixedSubgroup F⁆,
@@ -556,7 +558,7 @@ theorem tdfour_ops (hF : (rootData n hn K).IsTwistedFrobenius σ π F)
   obtain ⟨M02, -, hM02, -, hM02R, -⟩ := q1
   have hM0 := isIntOp_chainF hn (j := c1) (k := A) h1A
   have hM0R : (rootData n hn K).RootOpIn ⁅fixedSubgroup F, fixedSubgroup F⁆
-      (RootData.fixedField σ) (intMap K (rootIntMatrix n hn (.inr c1))) :=
+      (RootData.fixedField σ) (intMap K (rootIntMatrix n hn (.inr c1.rev))) :=
     RootOpIn.of_y (R := rootData n hn K) c1 fun u hu =>
       (fixed_mem_commutator hF hπ hc c1 (by omega) hu).2
   have hw1 : chainWeyl (polarizationBasis n) c0 c1 * (crD n A * anD n c1) =
@@ -579,7 +581,8 @@ theorem tdfour_ops (hF : (rootData n hn K).IsTwistedFrobenius σ π F)
       (RootData.fixedField σ) (intMap K (-M02)) := by
     rw [intMap_neg']
     exact hM02R.neg
-  refine ⟨![rootIntMatrix n hn (.inr c1), wlMat hn c0 * rootIntMatrix n hn (.inr c1) * wlInv hn c0,
+  refine ⟨![rootIntMatrix n hn (.inr c1.rev),
+      wlMat hn c0 * rootIntMatrix n hn (.inr c1.rev) * wlInv hn c0,
     -MP, -M02], ?_, ?_⟩
   · intro k
     fin_cases k
@@ -610,17 +613,17 @@ theorem tdfour_commute {ω : K} {gθ gθ' : (rootData n hn K).G}
   set c1 : Fin n := ⟨n - 3, by omega⟩ with hc1
   have h0v : c0.val = n - 4 := rfl
   have h1v : c1.val = n - 3 := rfl
-  have n01 : c0 ≠ c1 := fin_ne (by omega)
-  have n0A : c0 ≠ A := fin_ne (by omega)
-  have n0B : c0 ≠ B := fin_ne (by omega)
-  have n1A : c1 ≠ A := fin_ne (by omega)
-  have n1B : c1 ≠ B := fin_ne (by omega)
+  have n01 : c0 ≠ c1 := Fin.ne_of_val_ne (by omega)
+  have n0A : c0 ≠ A := Fin.ne_of_val_ne (by omega)
+  have n0B : c0 ≠ B := Fin.ne_of_val_ne (by omega)
+  have n1A : c1 ≠ A := Fin.ne_of_val_ne (by omega)
+  have n1B : c1 ≠ B := Fin.ne_of_val_ne (by omega)
   have hE0 := isIntOp_chainE hn (j := c0) (k := c1) (by omega)
   have hF0 := isIntOp_chainF hn (j := c0) (k := c1) (by omega)
   have hmx0 : (rootData n hn K).mat ((rootData n hn K).x c0 1) =
-      1 + (1 : K) • intMap K (rootIntMatrix n hn (.inl c0)) := mat_x' c0 1
+      1 + (1 : K) • intMap K (rootIntMatrix n hn (.inl c0.rev)) := mat_x' c0 1
   have hmy0 : (rootData n hn K).mat ((rootData n hn K).y c0 ω) =
-      1 + ω • intMap K (rootIntMatrix n hn (.inr c0)) := mat_y' c0 ω
+      1 + ω • intMap K (rootIntMatrix n hn (.inr c0.rev)) := mat_y' c0 ω
   obtain ⟨d1, d2, d3, d4⟩ := block_commute (n := n) n01
   have k1 := commute_of_smul hmx0 hgθ (intMap_commute_of hE0 hMθ d1.eq)
   have k2 := commute_of_smul hmx0 hgθ' (intMap_commute_of hE0 hNθ d2.eq)
@@ -635,9 +638,9 @@ theorem tdfour_commute {ω : K} {gθ gθ' : (rootData n hn K).G}
   have hEA := isIntOp_chainE hn (j := A) (k := B) (by omega)
   have hEB := isIntOp_forkE hn
   have hmxA : (rootData n hn K).mat ((rootData n hn K).x A 1) =
-      1 + (1 : K) • intMap K (rootIntMatrix n hn (.inl A)) := mat_x' A 1
+      1 + (1 : K) • intMap K (rootIntMatrix n hn (.inl A.rev)) := mat_x' A 1
   have hmxB : (rootData n hn K).mat ((rootData n hn K).x B (σ 1)) =
-      1 + (1 : K) • intMap K (rootIntMatrix n hn (.inl B)) := by
+      1 + (1 : K) • intMap K (rootIntMatrix n hn (.inl B.rev)) := by
     rw [map_one]
     exact mat_x' B 1
   have p5 := commute_of_smul hgθ hmxA
@@ -671,10 +674,10 @@ theorem tdfour_torus {ζ : Kˣ} (hζN : ζ * Units.map (σ : K →* K) ζ = 1) {
   set c1 : Fin n := ⟨n - 3, by omega⟩ with hc1
   have h0v : c0.val = n - 4 := rfl
   have h1v : c1.val = n - 3 := rfl
-  have n0A : c0 ≠ A := fin_ne (by omega)
-  have n0B : c0 ≠ B := fin_ne (by omega)
-  have n1A : c1 ≠ A := fin_ne (by omega)
-  have n1B : c1 ≠ B := fin_ne (by omega)
+  have n0A : c0 ≠ A := Fin.ne_of_val_ne (by omega)
+  have n0B : c0 ≠ B := Fin.ne_of_val_ne (by omega)
+  have n1A : c1 ≠ A := Fin.ne_of_val_ne (by omega)
+  have n1B : c1 ≠ B := Fin.ne_of_val_ne (by omega)
   have hfar := CM_fork_of_far (hn := hn) (K := K) (j := c0) (by omega)
   have tx0 := (commute_twTorus_xy (hn := hn) hζN (Or.inl hfar) (1 : K)).1
   have ty0 := (commute_twTorus_xy (hn := hn) hζN (Or.inl hfar) ω).2
@@ -712,14 +715,14 @@ theorem tdfour_normal (hchar : (2 : K) = 0) {D : Subgroup (rootData n hn K).G} {
   set c1 : Fin n := ⟨n - 3, by omega⟩ with hc1
   have h0v : c0.val = n - 4 := rfl
   have h1v : c1.val = n - 3 := rfl
-  have n01 : c0 ≠ c1 := fin_ne (by omega)
-  have nA0 : A ≠ c0 := fin_ne (by omega)
-  have nA1 : A ≠ c1 := fin_ne (by omega)
+  have n01 : c0 ≠ c1 := Fin.ne_of_val_ne (by omega)
+  have nA0 : A ≠ c0 := Fin.ne_of_val_ne (by omega)
+  have nA1 : A ≠ c1 := Fin.ne_of_val_ne (by omega)
   have hpp := blockCl_mul (a := A) (c0 := c0) (c1 := c1) nA0 nA1
   have hmx0 : (rootData n hn K).mat ((rootData n hn K).x c0 1) =
-      1 + (1 : K) • intMap K (rootIntMatrix n hn (.inl c0)) := mat_x' c0 1
+      1 + (1 : K) • intMap K (rootIntMatrix n hn (.inl c0.rev)) := mat_x' c0 1
   have hmy0 : (rootData n hn K).mat ((rootData n hn K).y c0 ω) =
-      1 + ω • intMap K (rootIntMatrix n hn (.inr c0)) := mat_y' c0 ω
+      1 + ω • intMap K (rootIntMatrix n hn (.inr c0.rev)) := mat_y' c0 ω
   have h1 := normalizer_of_cl_smul hchar hM hMR hpp (isIntOp_chainE hn (j := c0) (k := c1)
     (by omega)) L.one_mem hmx0 (chain_E_sq n01) (block_houtE n01 nA1)
   have h2 := normalizer_of_cl_smul hchar hM hMR hpp (isIntOp_chainF hn (j := c0) (k := c1)
@@ -757,17 +760,17 @@ theorem hasWitness_tdfour_gen (hF : (rootData n hn K).IsTwistedFrobenius σ π F
   obtain ⟨g1_5, g1_nc⟩ := sl2_five hchar hω
     (pair_sqZeroPair (ne_of_lt l01) hMθ hNθ hMθR.sq hNθR.sq) (pair_ne_zero l01 hMθ) hgθ1 hgθ'
   have hpp := blockCl_mul (a := forkA n hn) (c0 := ⟨n - 4, by omega⟩) (c1 := ⟨n - 3, by omega⟩)
-    (fin_ne (by simp only; omega)) (fin_ne (by simp only; omega))
+    (Fin.ne_of_val_ne (by simp only; omega)) (Fin.ne_of_val_ne (by simp only; omega))
   have hXX : ∀ k k', intMap K (M k) * intMap K (M k') = 0 := fun k k' => by
     rw [← intMap_mul, ((hM k).mul (hM k')).eq_zero (hpp k k'), intMap_zero]
   have hPz : ∃ x ∈ Subgroup.closure ((rootData n hn K).rootElts (RootData.fixedField σ)
       fun k => intMap K (M k)), ∃ z ∈ ⁅fixedSubgroup F, fixedSubgroup F⁆, x * z ≠ z * x := by
     obtain ⟨p0, hp0⟩ := (hMR 0).mem 1
-    have hM0 : M 0 = rootIntMatrix n hn (.inr ⟨n - 3, by omega⟩) :=
+    have hM0 : M 0 = rootIntMatrix n hn (.inr (⟨n - 3, by omega⟩ : Fin n).rev) :=
       (hM 0).eq (isIntOp_chainF hn (j := ⟨n - 3, by omega⟩) (k := forkA n hn)
         (by simp only; omega))
     have hp0' : (rootData n hn K).mat p0 =
-        1 + intMap K (rootIntMatrix n hn (.inr ⟨n - 3, by omega⟩)) := by
+        1 + intMap K (rootIntMatrix n hn (.inr (⟨n - 3, by omega⟩ : Fin n).rev)) := by
       rw [hp0, one_smul, hM0]
     refine ⟨p0, Subgroup.subset_closure ⟨0, 1, h1L, hp0⟩,
       (rootData n hn K).x ⟨n - 3, by omega⟩ 1,
@@ -788,8 +791,8 @@ theorem hasWitness_tdfour_gen (hF : (rootData n hn K).IsTwistedFrobenius σ π F
     ⟨g0_nc, g1_nc, not_commute_twTorus_pairX hζ2⟩ ⟨cm2, ct2, cm3, ct4, cm4, cm5⟩
     _ (closure_rootElts_le hMR) (isPGroup_closure_rootElts hchar hXX) hPz
     ⟨n1, n2, mem_normalizer_closure_of_commute (commute_twTorus_block hζN
-      (fin_ne (by simp only; omega)) (fin_ne (by simp only; omega)) (fin_ne (by simp only; omega))
-      (fin_ne (by simp only; omega)) hM _)⟩
+      (Fin.ne_of_val_ne (by simp only; omega)) (Fin.ne_of_val_ne (by simp only; omega)) (Fin.ne_of_val_ne (by simp only; omega))
+      (Fin.ne_of_val_ne (by simp only; omega)) hM _)⟩
 
 end Four
 

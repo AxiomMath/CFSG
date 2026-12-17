@@ -116,7 +116,7 @@ theorem u3FixInner_of (hCen : U3Center) : U3FixInner := by
   intro X _ _ n hX s hs hsn r hr hrs α hαr hα q hq hq3 hqn
   have hn2 : 2 ≤ n := u3Range X n hX
   have hZ : Nat.card (center X) ∣ 3 := hCen X n hX
-  have hZ3 : ∀ z ∈ center X, z ^ 3 = 1 := fun z hz => pow_three_eq_one_of_mem_center hZ hz
+  have hZ3 : ∀ z ∈ center X, z ^ 3 = 1 := fun z hz => ggL45E67_center_pow_three hZ hz
   obtain ⟨hr3, hr3'⟩ := prime_dvd_two_pow_sub_one_odd hs hr hrs
   have hrq : 2 ^ n % r = 1 := two_pow_mod_eq_one hr hrs hsn
   have hcop : Nat.Coprime 3 r := (Nat.coprime_primes Nat.prime_three hr).2 (Ne.symm hr3')

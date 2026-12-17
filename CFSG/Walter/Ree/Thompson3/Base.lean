@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Walter.Ree.Thompson3.Action
+import CFSG.Shared.Mathlib.Algebra.CharP.Defs
 
 public section
 
@@ -26,12 +27,10 @@ theorem pglJ_mul_pglK : pglJ * pglK = pglK * pglJ := by decide
 
 variable {k : Type} [Field k] [CharP k 3]
 
-theorem three_eq_zero' : (3 : k) = 0 := ThompsonN.three_eq_zero
-
 theorem tY_sq (σ : k ≃+* k) (d : k) : tY σ d ^ 2 = pp σ (-1) 0 (1 - d) := by
   simp only [sq, tY, pp]
   rw [ThompsonN.mul_P]
-  have h3 := three_eq_zero' (k := k)
+  have h3 := Hopkins.three_eq_zero (k := k)
   ext
   · rfl
   · simp only; linear_combination h3
@@ -42,7 +41,7 @@ theorem tY_cube (σ : k ≃+* k) (d : k) : tY σ d ^ 3 = pp σ 0 0 1 := by
   rw [pow_succ, tY_sq]
   simp only [tY, pp]
   rw [ThompsonN.mul_P]
-  have h3 := three_eq_zero' (k := k)
+  have h3 := Hopkins.three_eq_zero (k := k)
   ext
   · rfl
   · simp only; ring
@@ -136,5 +135,18 @@ theorem JK_fixes_b :
   rw [e, R.pt_pres]
 
 end RType
+
+end CFSG.Walter.Ree.T2
+
+end
+
+namespace CFSG.Walter.Ree.T2
+open scoped Pointwise
+variable {k : Type} [Field k] [CharP k 3]
+
+public theorem two_ne_zero_of_charThree : (2 : k) ≠ 0 := by
+  intro h
+  have h3 := Hopkins.three_eq_zero (k := k)
+  exact one_ne_zero (by linear_combination h3 - h)
 
 end CFSG.Walter.Ree.T2

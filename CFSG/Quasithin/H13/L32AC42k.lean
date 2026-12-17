@@ -3,6 +3,9 @@ module
 public import CFSG.Quasithin.H13.L32AC42j
 public import CFSG.Quasithin.H13.L32AC42h
 public import CFSG.Quasithin.H13.L32AM50j
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Shared.Mathlib.Basic.Finite.Prod
+import CFSG.Shared.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup_2
 
 public section
 
@@ -19,7 +22,7 @@ theorem isSylowTwoOf_autSub (hcup : Vs ⊔ Vs.map a.toMonoidHom = ⊤) {P X : Su
     (hP : IsSylowTwoOf P X) (hXs : X ≤ stabSub Vs) (hXa : ∀ g ∈ X, g * a = a * g) :
     IsSylowTwoOf (autSub P Vs) (autSub X Vs) := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have : Finite (MulAut W) := B42R.finite_mulAut
+  have : Finite (MulAut W) := instFiniteMulAut_cFSG
   have hPs : P ≤ stabSub Vs := hP.1.trans hXs
   refine ⟨autSub_mono hP.1 Vs, ?_, ?_⟩
   · exact (hP.2.1.of_equiv (Subgroup.subgroupOfEquivOfLe hPs).symm).map _
@@ -45,7 +48,7 @@ include D
 theorem isSylowTwoOf_autOf_inf {K : Subgroup G} (hKH : K ≤ H)
     (hKn : H ≤ Subgroup.normalizer (K : Set G)) : IsSylowTwoOf (D.autOf (T ⊓ K)) (D.autOf K) := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have hT : IsSylowTwoOf T H := isSylowTwoOf_of_quasithinIsSylowTwo D.S.hyp.fsu.sylow D.hTH
+  have hT : IsSylowTwoOf T H := isSylowTwoOf_of_isSylowTwo D.S.hyp.fsu.sylow D.hTH
   have hKs : (K.subgroupOf H).Normal :=
     (Subgroup.normal_subgroupOf_iff_le_normalizer hKH).mpr hKn
   have hTK : IsSylowTwoOf (T ⊓ K) K := (show IsSylowIn 2 T H from hT).inf_normal hKH hKs
@@ -89,7 +92,7 @@ theorem mem_trivSub_of_szB1 (hN1 : LieSylowOver3) (h29 : Thm14_7_29) (h1222 : St
   have hl1H : l1 T L V ≤ H := Setting147.l1H' S
   have hMod := stmtL32NModule_of_inputs h1332 h1334
   have : IsMulCommutative ↥V := (hMod G T L V S.hyp.hyp S.hyp.fsu).1.1
-  obtain ⟨V₂, hV2⟩ := Hyp147.exists_V2 S.hyp (stmt13_3_2_two_of h1332) hMod h1222
+  obtain ⟨V₂, hV2⟩ := Hyp147.exists_V2 S.hyp (CFSG.Quasithin.H13.stmt13_3_2_two_of_stmt13_3_2 h1332) hMod h1222
   have S14 := Hyp147.set14 S.hyp h1222 h1332 h1334 hV2
   obtain ⟨ψ, hψ⟩ := S14.exists_rep
   obtain ⟨x, hxL, hx3, hfpf⟩ := exists_l1_fpf S.hyp hMod h1222 h1332 h1334
@@ -140,14 +143,14 @@ theorem mem_szB1_of_normalizer (h28 : Lemma14_7_28) (h1222 : Stmt12_2_2) (h1332 
   have hO2T : pCoreOf 2 H ≤ T := L32A.pCoreOf_le_of_le C.S.hyp C.hTH
   have hinj := C.actS_injective D h28 h1222 h1332 h1334 h5 hLie
   show _ ∈ Subgroup.normalizer (szS1 T H K : Set (↥H ⧸ CFSG.pCore 2 ↥H)) ⊓ modO2Image H K
-  refine Subgroup.mem_inf.mpr ⟨mem_normalizer_of_conj_mem_fin fun s hs => ?_,
+  refine Subgroup.mem_inf.mpr ⟨mem_normalizer_of_forall_conj_mem fun s hs => ?_,
     mem_modO2Image'.mpr ⟨k, hkK, rfl⟩⟩
   obtain ⟨⟨t, htH⟩, htT, rfl⟩ := mem_modO2Image'.mp (Subgroup.mem_inf.mp hs).1
   obtain ⟨⟨b, hbH⟩, hbK, hbt⟩ := mem_modO2Image'.mp (Subgroup.mem_inf.mp hs).2
   have hbT : b ∈ T := by
     have h1 : QuotientGroup.mk' (CFSG.pCore 2 ↥H) ((⟨t, htH⟩ : ↥H)⁻¹ * ⟨b, hbH⟩) = 1 := by
       rw [map_mul, map_inv, hbt, inv_mul_cancel]
-    have h2 : t⁻¹ * b ∈ T := hO2T ((mk_pCore_eq_one_iff _).mp h1)
+    have h2 : t⁻¹ * b ∈ T := hO2T ((NF314pt.yo2_mk_one_iff _).mp h1)
     have e1 : b = t * (t⁻¹ * b) := by group
     rw [e1]
     exact T.mul_mem htT h2
@@ -182,7 +185,7 @@ theorem false_of_natural (hN1 : LieSylowOver3) (h29 : Thm14_7_29) (h28 : Lemma14
     ⟨le_top, hVs.1.2⟩ hst
   obtain ⟨hinv, -⟩ := mem_irrPlus_top_iff.mp (⟨le_top, hVs.1.2⟩ : Vs ∈ IrrPlus (D.autOf K) ⊤)
   have hKs : D.autOf K ≤ stabSub Vs := fun g hg =>
-    B5.mem_stabSub_of_inv (hinv g hg) (hinv g⁻¹ (inv_mem hg))
+    LocalAnalysis.RankThreeUC.mem_stabSub_of_inv (hinv g hg) (hinv g⁻¹ (inv_mem hg))
   have hKa : ∀ g ∈ D.autOf K, g * D.actS x = D.actS x * g :=
     fun g hg => (D.actS_comm (C.hc hx) hg).symm
   have hPK : D.autOf (T ⊓ K) ≤ D.autOf K :=

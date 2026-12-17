@@ -3,6 +3,7 @@ module
 public import Certificates.Data.Kernel.Misc.GL4Klein
 public import CFSG.Certificates.Kernel.Misc.GL4F3Sound
 public import CFSG.Certificates.Kernel.Misc.GL4EltSound
+import CFSG.Shared.Mathlib.Tactic.NormNum.Pow_2
 
 public section
 
@@ -61,14 +62,9 @@ theorem mul_col (c : ℕ) {x : ℕ} (hx : ColC x) : ColC (mul4F c x) := by
   rw [mul4F_ofCode, Matrix.mul_apply]
   exact Finset.sum_eq_zero fun k _ => by rw [hx.2 k j hj, mul_zero]
 
-theorem xor_lt {x y : ℕ} (hx : x < 65536) (hy : y < 65536) : x ^^^ y < 65536 := by
-  have h : (65536 : ℕ) = 2 ^ 16 := by norm_num
-  rw [h] at hx hy ⊢
-  exact Nat.xor_lt_two_pow hx hy
-
 theorem xor_col {x y : ℕ} (hx : ColC x) (hy : ColC y) : ColC (x ^^^ y) := by
   have e : ofCode (x ^^^ y) = ofCode x + ofCode y := ofCode_xor x y
-  refine ⟨xor_lt hx.1 hy.1, fun i j hj => ?_⟩
+  refine ⟨ClassicalInvolution.PhanDn.D4Q2.xor_lt hx.1 hy.1, fun i j hj => ?_⟩
   rw [e, Matrix.add_apply, hx.2 i j hj, hy.2 i j hj, add_zero]
 
 theorem col_eq {x y : ℕ} (hx : ColC x) (hy : ColC y) (h : vc x = vc y) : x = y := by
@@ -90,7 +86,7 @@ theorem V16_col : ∀ x ∈ V16, ColC x := by
   exact colC_isCol (List.mem_range.1 hu)
 
 theorem vc_surj (v : Vec4) : ∃ x ∈ V16, vc x = v := by
-  obtain ⟨u, hu, rfl⟩ := vec_surj v
+  obtain ⟨u, hu, rfl⟩ := OddStandard.SmallF3.Omega.t84_exists_vecOfCode v
   exact ⟨colC u, List.mem_map.2 ⟨u, List.mem_range.2 hu, rfl⟩, vc_colC hu⟩
 
 theorem mem_vs {L : List ℕ} {v : Vec4} : v ∈ vs L ↔ ∃ x ∈ L, vc x = v := by

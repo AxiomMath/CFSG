@@ -5,6 +5,10 @@ public import CFSG.LocalAnalysis.ABGTheoremB.V4Hall
 public import CFSG.GroupTheory.SylowNormalIndex
 public import CFSG.GroupTheory.CoprimeCosetFixed
 public import CFSG.LocalAnalysis.GH72.Sec5DBasic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Shared.Mathlib.GroupTheory.Index_3
+import CFSG.Shared.Mathlib.GroupTheory.Index_6
 
 public section
 
@@ -47,9 +51,9 @@ theorem odd_card_comap_map (hTb : Odd (Nat.card Tb)) :
     rw [hyx']
     exact hx2)
   have hπy : QuotientGroup.mk' (CFSG.oddCore H) y = 1 :=
-    eq_one_of_mul_self_of_odd hTb hy (by rw [← map_mul, hy2, map_one])
-  have hyO : (y : G) ∈ O H := (mk_eq_one_iff y).mp hπy
-  have hy1 : (y : G) = 1 := eq_one_of_mul_self_of_odd (card_O_odd H) hyO
+    QuasithinUnique.Setup.X5.eq_one_of_involution_mem_odd hTb hy (by rw [← map_mul, hy2, map_one])
+  have hyO : (y : G) ∈ O H := (mk_eq_one_iff_mem_O y).mp hπy
+  have hy1 : (y : G) = 1 := QuasithinUnique.Setup.X5.eq_one_of_involution_mem_odd (card_O_odd H) hyO
     (congrArg Subtype.val hy2)
   have : x = 1 := Subtype.ext (by rw [← hyx]; exact hy1)
   rw [this, orderOf_one] at hx
@@ -94,7 +98,7 @@ theorem le_of_isPGroup_of_le_sup {N P R : Subgroup G} {p t : ℕ} (hp : p.Prime)
   intro hdvd
   have h1 := Subgroup.relIndex_mul_card N (N ⊔ P)
   rw [inf_eq_left.mpr le_sup_left] at h1
-  have h2 := CFSG.ABGTheoremB.card_sup_mul_card_inf_of_le_normalizer hPN
+  have h2 := GH74.GLS.Stage1.Thm3.Sec4.M.card_sup_mul_card_inf hPN
   have h3 : N.relIndex (N ⊔ P) * Nat.card (N ⊓ P : Subgroup G) = Nat.card P := by
     apply Nat.eq_of_mul_eq_mul_left (Nat.card_pos (α := N))
     calc Nat.card N * (N.relIndex (N ⊔ P) * Nat.card (N ⊓ P : Subgroup G))
@@ -126,7 +130,7 @@ theorem exists_isSylowOf_mul_comm {A L P T₀ : Subgroup G} {p t : ℕ} (hp : p.
   have hAU : A ≤ normalizer ((T₀ ⊔ P : Subgroup G) : Set G) :=
     (le_inf hAT₀ hAP).trans (CFSG.ABGTheoremB.normalizer_inf_normalizer_le_normalizer_sup _ _)
   have hUcard : Nat.card (T₀ ⊔ P : Subgroup G) ∣ Nat.card T₀ * Nat.card P :=
-    Dvd.intro _ (CFSG.ABGTheoremB.card_sup_mul_card_inf_of_le_normalizer hPT₀)
+    Dvd.intro _ (GH74.GLS.Stage1.Thm3.Sec4.M.card_sup_mul_card_inf hPT₀)
   obtain ⟨n₁, hn₁⟩ := hT₀.exists_card_eq
   obtain ⟨n₂, hn₂⟩ := hP.isPGroup.exists_card_eq
   have hUπ : ∀ q : Nat.Primes, (q : ℕ) ∣ Nat.card (T₀ ⊔ P : Subgroup G) →
@@ -164,7 +168,7 @@ theorem O_C_inf_le_O {H : Subgroup G} {x : G} (hxH : x ∈ H) (hx : x * x = 1)
   have hfix : ∀ h ∈ H, ∃ n ∈ O H, h * n ∈ C x := by
     intro h hh
     have hN : ∀ n ∈ O H, x * n * x⁻¹ ∈ O H := fun n hn =>
-      (mem_normalizer_iff.mp (le_normalizer_O H hxH) n).mp hn
+      (mem_normalizer_iff.mp (G4c.le_normalizer_O H hxH) n).mp hn
     have hg : h⁻¹ * (x * h * x⁻¹) ∈ O H := by
       have := hHx h⁻¹ (inv_mem hh)
       simpa [mul_assoc] using this
@@ -179,7 +183,7 @@ theorem O_C_inf_le_O {H : Subgroup G} {x : G} (hxH : x ∈ H) (hx : x * x = 1)
   set N : Subgroup G := O H ⊔ D with hNdef
   have hDH : D ≤ H := inf_le_right
   have hNodd : Odd (Nat.card N) :=
-    CFSG.ABGTheoremB.odd_card_sup_of_le_normalizer_of_odd (hDH.trans (le_normalizer_O H))
+    ZStar.TransferReduction.odd_card_sup_of_le_normalizer (hDH.trans (G4c.le_normalizer_O H))
       (card_O_odd H) ((card_O_odd _).of_dvd_nat (card_dvd_of_le inf_le_left))
   have hNH : N ≤ H := sup_le (O_le H) hDH
   have hHN : H ≤ normalizer (N : Set G) := by
@@ -187,11 +191,11 @@ theorem O_C_inf_le_O {H : Subgroup G} {x : G} (hxH : x ∈ H) (hx : x * x = 1)
     obtain ⟨n, hn, hc⟩ := hfix h hh
     have hcH : h * n ∈ H := mul_mem hh (O_le H hn)
     have hcD : h * n ∈ normalizer (D : Set G) :=
-      inf_normalizer_le_normalizer_inf ⟨le_normalizer_O _ hc, le_normalizer hcH⟩
+      inf_normalizer_le_normalizer_inf ⟨G4c.le_normalizer_O _ hc, le_normalizer hcH⟩
     have hcN : h * n ∈ normalizer (N : Set G) :=
       CFSG.ABGTheoremB.normalizer_inf_normalizer_le_normalizer_sup _ _
-        ⟨le_normalizer_O H hcH, hcD⟩
-    have hnN : n⁻¹ ∈ normalizer (N : Set G) := le_normalizer (inv_mem (mem_sup_left hn))
+        ⟨G4c.le_normalizer_O H hcH, hcD⟩
+    have hnN : n⁻¹ ∈ normalizer (N : Set G) := le_normalizer (inv_mem (Subgroup.mem_sup_left hn))
     have e : h = h * n * n⁻¹ := by group
     rw [e]
     exact mul_mem hcN hnN

@@ -13,7 +13,7 @@ open CFSG.RankThree.PartTwo.Sec4
 
 private theorem phi_inv_mul_mem_center {X : Type*} [Group X] {x y : X}
     (h : MulAut.conj x = MulAut.conj y) : x⁻¹ * y ∈ Subgroup.center X := by
-  apply Sec12.mem_center_of_conj_eq_one
+  apply mem_center_of_conj_eq_one
   rw [map_mul, map_inv, h, inv_mul_cancel]
 
 private theorem phi_mk'_eq_iff {X : Type*} [Group X] (Z : Subgroup X) [Z.Normal] {x y : X} :
@@ -60,7 +60,7 @@ theorem exists_hom_Phi (h45 : Sec4.Item4_5) (C : Cfg611 G A c L E T d S K)
     intro a
     have h1 : g a ∈ Subgroup.center (K ⧸ aschbacherSolvableCore 3 K) ↔ α a = 1 := by
       rw [← hg a]
-      exact ⟨Sec12.conj_eq_one_of_mem_center, Sec12.mem_center_of_conj_eq_one⟩
+      exact ⟨LocalAnalysis.GLTheoremB.MovingAround.Lemma123.conj_eq_one_of_mem_center, mem_center_of_conj_eq_one⟩
     have h2 : α a = 1 ↔ (a : G) ∈ Sec4.thetaQuotCentralizer K :=
       (Sec12.mem_thetaQuotCentralizer_iff_thetaBarAct (hAK a.2)).symm
     have h3 : (a : G) ∈ Sec4.thetaQuotCentralizer K ↔ (a : G) ∈ Subgroup.zpowers d := by

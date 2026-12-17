@@ -12,6 +12,8 @@ import CFSG.LocalAnalysis.AGLEmbeddingD2.Ambient
 import CFSG.LocalAnalysis.ComponentClassification.CatalogueBHeldSmallCoreLinear
 import CFSG.LocalAnalysis.SeitzReduction.EPilotPosition
 import CFSG.RankThree.PartTwo.Sec4.Census.Item44TwoCoverModels
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Shared.RankThree.PartTwo.Sec13.Item13Models
 
 public section
 
@@ -151,9 +153,6 @@ theorem thetaComponentsIn_map_of_injective {G G' : Type} [Group G] [Group G'] [F
   rw [← heq]
   exact Set.mem_image_of_mem (fun L : Subgroup (H.map f) => L.map (H.map f).subtype) hL''
 
-theorem finite_mulAut_of_finite (Z : Type) [Group Z] [Finite Z] : Finite (MulAut Z) :=
-  Finite.of_injective (fun _σ : MulAut Z => (_σ : Z → Z)) fun _σ _τ h => MulEquiv.ext (congrFun h)
-
 abbrev AutSemi (Z : Type) [Group Z] (α : MulAut Z) : Type :=
   SemidirectProduct Z (Subgroup.zpowers α) (Subgroup.zpowers α).subtype
 
@@ -165,7 +164,7 @@ abbrev autBase {Z : Type} [Group Z] (α : MulAut Z) : Subgroup (AutSemi Z α) :=
 
 theorem finite_autSemi {Z : Type} [Group Z] [Finite Z] (α : MulAut Z) :
     Finite (AutSemi Z α) := by
-  have := finite_mulAut_of_finite Z
+  have := quotFiniteMulAut Z
   exact Finite.of_injective (fun x : AutSemi Z α => (x.left, x.right)) fun x y h => by
     cases x
     cases y
@@ -252,26 +251,6 @@ theorem map_fixSub_eq_inf_centralizer {Z : Type} [Group Z] (α : MulAut Z) :
     rw [Subgroup.mem_centralizer_iff] at hxc
     exact (autInl_mul_gen_iff α w).mp (hxc (autGen α) (Set.mem_singleton _)).symm
 
-theorem aschbacherSolvableCore_eq_bot_of_simple_L3 {X : Type} [Group X] [IsSimpleGroup X]
-    (hns : ¬ Group.IsSolvable X) : aschbacherSolvableCore 3 X = ⊥ := by
-  have hR : CFSG.solvableRadical X = ⊥ := by
-    refine le_bot_iff.mp (sSup_le ?_)
-    rintro N ⟨hN, hsol⟩
-    have := hN
-    rcases Subgroup.Normal.eq_bot_or_eq_top N with h | h
-    · exact le_of_eq h
-    · exfalso
-      apply hns
-      rw [h] at hsol
-      exact Group.isSolvable_of_surjective (f := (⊤ : Subgroup X).subtype)
-        (fun x => ⟨⟨x, Subgroup.mem_top x⟩, rfl⟩)
-  unfold aschbacherSolvableCore inSubgroup
-  rw [hR]
-  rw [eq_bot_iff]
-  rintro _ ⟨y, -, rfl⟩
-  have : y = 1 := Subsingleton.elim _ _
-  simp [this]
-
 theorem not_isSolvable_of_perfect_simple_L3 {X : Type} [Group X] [IsSimpleGroup X]
     (hX : Group.IsPerfect X) : ¬ Group.IsSolvable X := by
   intro hs
@@ -307,7 +286,7 @@ theorem card_le_27_of_gt_two {π : Bool} {p f : ℕ} {K : Type} [Field K]
     have : IsSimpleGroup ↥(autBase α) := e1.isSimpleGroup
     have hY : Group.IsPerfect ↥(autBase α) := isPerfect_of_mulEquiv hWperf e1
     have hcore : aschbacherSolvableCore 3 ↥(autBase α) = ⊥ :=
-      aschbacherSolvableCore_eq_bot_of_simple_L3 (not_isSolvable_of_perfect_simple_L3 hY)
+      Census.Karpilovsky.Proving.aschbacherSolvableCore_eq_bot_of_simple (not_isSolvable_of_perfect_simple_L3 hY)
     let φ0 : ↥(autBase α) ⧸ aschbacherSolvableCore 3 ↥(autBase α) ≃*
         ↥(autBase α) ⧸ (⊥ : Subgroup ↥(autBase α)) :=
       QuotientGroup.congr _ _ (MulEquiv.refl _) (by rw [hcore, Subgroup.map_bot])

@@ -4,6 +4,7 @@ public import CFSG.CGT.T75M.StageA2
 public import CFSG.CGT.T75M.JHyp
 public import CFSG.CGT.T75M.KLFamily
 public import CFSG.CGT.Timmesfeld75.JLemma
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -14,16 +15,6 @@ open CFSG.CGT.Timmesfeld75 CFSG.Open
 variable {G : Type} [Group G] [Finite G] {T T₁ : Subgroup G} {a : ℕ}
 
 section Aux
-
-omit [Finite G] in
-theorem mem_normalizer_subgroupOf {Y U : Subgroup G} {z : G} (hz : z ∈ Y)
-    (hzU : z ∈ Subgroup.normalizer (U : Set G)) :
-    (⟨z, hz⟩ : ↥Y) ∈ Subgroup.normalizer ((U.subgroupOf Y : Subgroup ↥Y) : Set ↥Y) := by
-  rw [Subgroup.mem_normalizer_iff]
-  intro s
-  rw [Subgroup.mem_subgroupOf, Subgroup.mem_subgroupOf]
-  have := Subgroup.mem_normalizer_iff.1 hzU (s : G)
-  simpa using this
 
 omit [Finite G] in
 theorem mem_pCore_of_le_pCoreOf {Y N : Subgroup G} (hN : N ≤ pCoreOf 2 Y) {x : G} (hx : x ∈ N)
@@ -71,7 +62,7 @@ theorem szTriangle_main (h214 : Lemma214)
       have h2 := hnorm y hy _ h1
       have e : y * (y⁻¹ * z * y) * y⁻¹ = z := by group
       rwa [e] at h2
-  have hN2 : IsPGroup 2 N := isPGroup_two_of_isElemAbelian hel
+  have hN2 : IsPGroup 2 N := Quasithin.G92.isPGroup_two_of_elem hel
   have hNle : N ≤ pCoreOf 2 Y := CFSG.LieType.BorelTits.le_pCoreOf_of_le_normalizer 2 hNY
     (fun y hy => mem_normalizer_of_conjSubgroup_eq (hYN y hy)) hN2
   obtain ⟨x₀, hx₀X, hx₀⟩ := hS.conj
@@ -96,7 +87,7 @@ theorem szTriangle_main (h214 : Lemma214)
     normalClosure_subgroupOf_eq_top_of_le hTY hgen
   have hglob : Sec3Global T := Sec3Global.of_inputs h214 hInv hT
   have hQT : ⁅N, T⁆ ≠ ⊥ := by
-    obtain ⟨t₀, ht₀T, ht₀M⟩ := IsConcreteLE.not_le_iff_exists.1 hS.not_le_cfgM
+    obtain ⟨t₀, ht₀T, ht₀M⟩ := not_le_iff_exists_mem_notMem.1 hS.not_le_cfgM
     obtain ⟨⟨x, hx⟩, hx1⟩ := Subgroup.ne_bot_iff_exists_ne_one.1 hcfg.ne₁
     have hx1' : x ≠ 1 := fun h => hx1 (Subtype.ext h)
     have hxt : x * t₀ ≠ t₀ * x := by
@@ -130,7 +121,7 @@ theorem szTriangle_main (h214 : Lemma214)
     have ht'M : (t' : G) ∉ cfgM T T₁ := fun hM =>
       ht'O (mem_pCore_of_le_pCoreOf hNle (hMN hM) t'.2)
     obtain ⟨z, hzX, hzN, hz⟩ := hS.exists_mem_normalizer_conj htT htM ht'T ht'M
-    refine ⟨⟨z, hXY hzX⟩, mem_normalizer_subgroupOf (hXY hzX) hzN, Subtype.ext ?_⟩
+    refine ⟨⟨z, hXY hzX⟩, mem_normalizer_subgroupOf' (hXY hzX) hzN, Subtype.ext ?_⟩
     simpa using hz
   obtain ⟨hsimple, hnabK, hHyp⟩ := lemma26Hyp_jQuot h215 hWC hcl hroot h4 htrans
   have hConcl := h26.apply hHyp

@@ -129,7 +129,7 @@ theorem exists_invariant_compl [Finite F] {H : Subgroup (SpecialLinearGroup (Fin
     { toFun := fun h => Matrix.toLin' (h.1 : Matrix (Fin n) (Fin n) F)
       map_one' := LinearMap.ext fun v => by simp
       map_mul' := fun a b => LinearMap.ext fun v => by
-        simp [Matrix.toLin'_mul] }
+        simp [Matrix.toLin'_apply', Matrix.mulVecLin_mul] }
   let σ : Subrepresentation ρ := ⟨W, fun g v hv => hW g g.2 v hv⟩
   obtain ⟨σ', hσ'⟩ := exists_isCompl σ
   refine ⟨σ'.toSubmodule, ⟨?_, ?_⟩, fun x hx w hw => σ'.apply_mem_toSubmodule ⟨x, hx⟩ hw⟩
@@ -542,5 +542,20 @@ theorem closure_centralizers_psl_of_reducible [Finite F] {p : ℕ} (hp : p.Prime
 
 end Psl
 
+
+end CFSG.LieType.SeitzGeneration
+
+end
+
+namespace CFSG.LieType.SeitzGeneration
+open Matrix
+open scoped commutatorElement
+variable {F : Type*} [Field F]
+
+public theorem conjUnit_conjUnit_inv {n : ℕ} (P : GL (Fin n) F) (g : SpecialLinearGroup (Fin n) F) :
+    conjUnit P (conjUnit P⁻¹ g) = g := by
+  apply Subtype.ext
+  simp only [conjUnit_coe, Matrix.mul_assoc, inv_inv, Units.mul_inv, Matrix.mul_one]
+  rw [← Matrix.mul_assoc, Units.mul_inv, Matrix.one_mul]
 
 end CFSG.LieType.SeitzGeneration

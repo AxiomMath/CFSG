@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HSStd.Zassenhaus.OuterStructCases
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HSStd.S5Props
+public import CFSG.Mathlib.Algebra.Group.Basic
 
 public section
 

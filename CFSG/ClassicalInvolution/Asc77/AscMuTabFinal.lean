@@ -12,42 +12,6 @@ open CFSG.Assembly.LowTwoRank CFSG.ClassicalInvolution.Generic
 
 namespace MuTab
 
-theorem muKind_cases (π : Bool) (t : StatedLieTag) (k : ℕ) :
-    (t = .PSL ∧ k = 3) ∨ (t = .PSL ∧ k = 4) ∨ (t = .PSL ∧ k = 5) ∨ (t = .PSU ∧ k = 3) ∨
-      (t = .PSU ∧ k = 4) ∨ (t = .PSU ∧ k = 5) ∨ (t = .PSp ∧ k = 2) ∨ (t = .POmegaOdd ∧ k = 3) ∨
-      (t = .POmegaPlus ∧ k = 4) ∨ (t = .POmegaMinus ∧ k = 4) ∨ (t = .G2 ∧ k = 0) ∨
-      (t = .trialityD4 ∧ k = 0) ∨ muKind π t k = .large := by
-  by_cases h1 : t = .PSL ∧ k = 3
-  · exact Or.inl h1
-  by_cases h2 : t = .PSL ∧ k = 4
-  · exact Or.inr (Or.inl h2)
-  by_cases h3 : t = .PSL ∧ k = 5
-  · exact Or.inr (Or.inr (Or.inl h3))
-  by_cases h4 : t = .PSU ∧ k = 3
-  · exact Or.inr (Or.inr (Or.inr (Or.inl h4)))
-  by_cases h5 : t = .PSU ∧ k = 4
-  · exact Or.inr (Or.inr (Or.inr (Or.inr (Or.inl h5))))
-  by_cases h6 : t = .PSU ∧ k = 5
-  · exact Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inl h6)))))
-  by_cases h7 : t = .PSp ∧ k = 2
-  · exact Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inl h7))))))
-  by_cases h8 : t = .POmegaOdd ∧ k = 3
-  · exact Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inl h8)))))))
-  by_cases h9 : t = .POmegaPlus ∧ k = 4
-  · exact Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inl h9))))))))
-  by_cases h10 : t = .POmegaMinus ∧ k = 4
-  · exact Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr
-      (Or.inl h10)))))))))
-  by_cases h11 : t = .G2 ∧ k = 0
-  · exact Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr
-      (Or.inr (Or.inl h11))))))))))
-  by_cases h12 : t = .trialityD4 ∧ k = 0
-  · exact Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr
-      (Or.inr (Or.inr (Or.inl h12)))))))))))
-  refine Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr
-    (Or.inr (Or.inr ?_)))))))))))
-  simp only [muKind, h1, h2, h3, h4, h5, h6, h7, h8, h9, h10, h11, h12, ↓reduceIte]
-
 section Shapes
 
 variable (p f : ℕ) [Fact p.Prime]

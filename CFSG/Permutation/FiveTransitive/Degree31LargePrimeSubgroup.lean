@@ -26,13 +26,13 @@ private theorem order_prime_cycle_type
   obtain ⟨k,hk⟩ := Equiv.Perm.cycleType_prime_order hgprime
   have hsum := g.sum_cycleType
   rw [hk,Multiset.sum_replicate,nsmul_eq_mul,Nat.cast_id,hgorder] at hsum
-  have hle : g.support.card ≤ 31 := hcard ▸ Finset.card_le_univ g.support
+  have hle : g.supportFinset.card ≤ 31 := hcard ▸ Finset.card_le_univ g.supportFinset
   have hne : g ≠ 1 := by intro he; rw [he,orderOf_one] at hgorder; exact hp.ne_one hgorder.symm
   have hmin := HighDegreeManningSupport.degree_le_two_mul_support
     P (by omega) h5 hnotAlt u.property hne
   rw [hcard] at hmin
   have hkTwo : k + 1 = 2 := by
-    change 31 ≤ 2 * g.support.card at hmin
+    change 31 ≤ 2 * g.supportFinset.card at hmin
     rcases hcases with rfl | rfl <;> omega
   change g.cycleType = _
   rw [hk,hgorder,hkTwo]

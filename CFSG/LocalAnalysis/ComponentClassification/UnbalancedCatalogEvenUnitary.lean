@@ -14,15 +14,6 @@ open CFSG.ComponentClassification.OuterAutomorphisms (inner)
 
 namespace EvenCatalog
 
-theorem eq_one_of_mem_oddCore_of_pow_eq_one {G : Type*} [Group G] [Finite G] {x : G}
-    (hx : x ∈ CFSG.oddCore G) {k : ℕ} (hk : x ^ 2 ^ k = 1) : x = 1 := by
-  have h1 : orderOf x ∣ 2 ^ k := orderOf_dvd_of_pow_eq_one hk
-  have h2 : orderOf x ∣ Nat.card (CFSG.oddCore G) := Subgroup.orderOf_dvd_natCard _ hx
-  have hcop : Nat.Coprime (2 ^ k) (Nat.card (CFSG.oddCore G)) :=
-    Nat.Coprime.pow_left k (Nat.coprime_two_left.mpr odd_card_oddCore)
-  exact orderOf_eq_one_iff.mp
-    (Nat.Coprime.eq_one_of_dvd (Nat.Coprime.coprime_dvd_left h1 hcop) h2)
-
 theorem oddCore_eq_bot_of_two_radical {M : Type*} [Group M] [Finite M] {X R : Subgroup M}
     (hRX : R ≤ X) (hnorm : ∀ x ∈ X, x ∈ Subgroup.normalizer (R : Set M))
     (hR : ∀ r ∈ R, ∃ k : ℕ, r ^ 2 ^ k = 1)
@@ -48,14 +39,14 @@ theorem oddCore_eq_bot_of_two_radical {M : Type*} [Group M] [Finite M] {X R : Su
       simpa [c] using h2
     obtain ⟨k, hk⟩ := hR _ hcR
     have hc1 : c = 1 :=
-      eq_one_of_mem_oddCore_of_pow_eq_one hcQ (Subtype.ext (by simpa using hk))
+      eq_one_of_mem_oddCore_of_two_pow hcQ (Subtype.ext (by simpa using hk))
     have hc1' : (q : M) * r * (q : M)⁻¹ * r⁻¹ = 1 := by
       simpa [c] using congrArg Subtype.val hc1
     have := mul_inv_eq_one.mp hc1'
     rw [mul_inv_eq_iff_eq_mul] at this
     exact this.symm
   obtain ⟨k, hk⟩ := hcent _ hqR
-  exact eq_one_of_mem_oddCore_of_pow_eq_one hq (Subtype.ext (by simpa using hk))
+  exact eq_one_of_mem_oddCore_of_two_pow hq (Subtype.ext (by simpa using hk))
 
 variable {f n : ℕ} {K : Type} [Field K] (h : UnitaryFieldData 2 f K) {C : GL (Fin n) K}
   (hC : IsPrimeFormGram C)
@@ -109,8 +100,8 @@ theorem oddCore_inf_centralizer_conj_eq_bot (hn : 3 ≤ n) (hq : ¬(n = 3 ∧ 2 
     obtain ⟨v, hv⟩ : ∃ v, M *ᵥ v ≠ v := by
       by_contra hc
       push Not at hc
-      refine hs1 (Units.ext (Matrix.toLin'.injective (LinearMap.ext fun v => ?_)))
-      rw [Matrix.toLin'_apply, Matrix.toLin'_apply, Units.val_one, one_mulVec]
+      refine hs1 (Units.ext (Matrix.mulVecLin_injective (LinearMap.ext fun v => ?_)))
+      rw [Matrix.mulVecLin_apply, Matrix.mulVecLin_apply, Units.val_one, one_mulVec]
       exact hc v
     refine (Submodule.ne_bot_iff W).mpr ⟨N *ᵥ v, hmemW v, fun h0 => hv ?_⟩
     rw [hNv, sub_eq_zero] at h0
@@ -137,8 +128,8 @@ theorem oddCore_inf_centralizer_conj_eq_bot (hn : 3 ≤ n) (hq : ¬(n = 3 ∧ 2 
         M * ((g : GL (Fin n) K) : Matrix (Fin n) (Fin n) K) := by
     intro g hg
     obtain ⟨h1, -, h3⟩ := mem_isotropicRadical.mp hg
-    refine Matrix.toLin'.injective (LinearMap.ext fun v => ?_)
-    rw [Matrix.toLin'_apply, Matrix.toLin'_apply, ← mulVec_mulVec, ← mulVec_mulVec]
+    refine Matrix.mulVecLin_injective (LinearMap.ext fun v => ?_)
+    rw [Matrix.mulVecLin_apply, Matrix.mulVecLin_apply, ← mulVec_mulVec, ← mulVec_mulVec]
     have hMv : ∀ v, M *ᵥ v = v + N *ᵥ v := fun v => by rw [hNv]; abel
     have hNg : N *ᵥ (((g : GL (Fin n) K) : Matrix (Fin n) (Fin n) K) *ᵥ v) = N *ᵥ v := by
       have h4 := (hL _).mp (h3 v)

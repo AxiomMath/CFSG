@@ -98,7 +98,7 @@ theorem IsPairBasis.repr_apply {Q : QuadraticForm K V} {b : Basis (PIdx n) K V}
       · subst hqp
         simp
       · have : ¬ pdual p = pdual q := fun h => hqp (by simpa using congrArg pdual h.symm)
-        simp [this, hqp]
+        simp [this, Ne.symm hqp]
     exact congrArg (fun φ : V →ₗ[K] K => φ y) hlin
   exact (key x).symm
 

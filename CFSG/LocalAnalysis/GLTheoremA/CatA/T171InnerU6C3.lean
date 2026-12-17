@@ -5,6 +5,7 @@ public import CFSG.LocalAnalysis.GLTheoremA.CatA.T171InnerU6Defs
 import CFSG.LocalAnalysis.GLTheoremA.CatB.HU42SE27LU5
 import CFSG.GroupTheory.CentralExtensionPGroup
 import CFSG.ClassicalGroups.SpecialLinear.NaturalDualSum
+import CFSG.Init.Core
 
 public section
 
@@ -40,16 +41,6 @@ private theorem card_ZG_ge_three : 3 ≤ Nat.card ZG := by
   have hcard : Nat.card F4ˣ = 3 := by
     rw [Nat.card_eq_fintype_card, Fintype.card_units, F4.card]
   rwa [hcard] at h
-
-private theorem exists_ne_ne_fin_six (a b : Fin 6) :
-    ∃ c : Fin 6, c ≠ a ∧ c ≠ b := by
-  have hcard : ({a, b} : Finset (Fin 6)).card <
-      (Finset.univ : Finset (Fin 6)).card := by
-    rw [Finset.card_univ, Fintype.card_fin]
-    calc ({a, b} : Finset (Fin 6)).card ≤ 2 := Finset.card_le_two
-      _ < 6 := by norm_num
-  obtain ⟨c, -, hc⟩ := Finset.exists_mem_notMem_of_card_lt_card hcard
-  exact ⟨c, by simpa using hc⟩
 
 private theorem exists_two_ne_zero_of_sum_cube_eq_zero {x : Fin 6 → F4}
     (hx : x ≠ 0) (hsum : ∑ i, x i ^ 3 = 0) :
@@ -306,7 +297,7 @@ theorem prFromTwoGroup_holds :
       rfl
   obtain ⟨x, hx0, hxsum, hxeig⟩ :=
     exists_isotropic_common_eigenvector E QSU hE_QSU hcommE hexpE hU0p hU0ne
-  obtain ⟨P, hP⟩ := exists_unitary_conj_diag_m hF4 F4_omega_primitive (by norm_num)
+  obtain ⟨P, hP⟩ := exists_unitary_conj_diag_m hF4 CatB.U42Cat.primRoot_omega (by norm_num)
     Â hcomm hexp
   let M : Gu → Matrix (Fin 6) (Fin 6) F4 := fun â =>
     (((P⁻¹ * â * P : Gu) : GL (Fin 6) F4) : Matrix (Fin 6) (Fin 6) F4)

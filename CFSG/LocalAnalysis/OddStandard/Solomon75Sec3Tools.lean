@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.OddStandard.Solomon75Thm11Transport
 public import CFSG.GroupTheory.LocalCores.Components
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -14,59 +15,6 @@ open scoped commutatorElement
 section CentralProduct
 
 variable {X : Type*} [Group X]
-
-theorem comm_comm_eq_one_of_central_comm {a b t : X} (ha : ⁅a, t⁆ ∈ Subgroup.center X)
-    (hb : ⁅b, t⁆ ∈ Subgroup.center X) : ⁅⁅a, b⁆, t⁆ = 1 := by
-  set c := ⁅a, t⁆ with hc
-  set d := ⁅b, t⁆ with hd
-  have hcc : ∀ x : X, c * x = x * c := fun x => (Subgroup.mem_center_iff.mp ha x).symm
-  have hdc : ∀ x : X, d * x = x * d := fun x => (Subgroup.mem_center_iff.mp hb x).symm
-  have E1 : a * t = c * t * a := by
-    rw [hc, commutatorElement_def]; group
-  have E2 : b * t = d * t * b := by
-    rw [hd, commutatorElement_def]; group
-  have hci : c⁻¹ ∈ Subgroup.center X := inv_mem ha
-  have hdi : d⁻¹ ∈ Subgroup.center X := inv_mem hb
-  have E1' : a⁻¹ * t = c⁻¹ * t * a⁻¹ := by
-    have : a⁻¹ * (c * t) = t * a⁻¹ := by
-      calc a⁻¹ * (c * t) = a⁻¹ * (c * t * a) * a⁻¹ := by group
-        _ = a⁻¹ * (a * t) * a⁻¹ := by rw [E1]
-        _ = t * a⁻¹ := by group
-    have h2 : c * (a⁻¹ * t) = t * a⁻¹ := by rw [← this, ← mul_assoc, ← mul_assoc, hcc a⁻¹]
-    calc a⁻¹ * t = c⁻¹ * (c * (a⁻¹ * t)) := by group
-      _ = c⁻¹ * (t * a⁻¹) := by rw [h2]
-      _ = c⁻¹ * t * a⁻¹ := by group
-  have E2' : b⁻¹ * t = d⁻¹ * t * b⁻¹ := by
-    have : b⁻¹ * (d * t) = t * b⁻¹ := by
-      calc b⁻¹ * (d * t) = b⁻¹ * (d * t * b) * b⁻¹ := by group
-        _ = b⁻¹ * (b * t) * b⁻¹ := by rw [E2]
-        _ = t * b⁻¹ := by group
-    have h2 : d * (b⁻¹ * t) = t * b⁻¹ := by rw [← this, ← mul_assoc, ← mul_assoc, hdc b⁻¹]
-    calc b⁻¹ * t = d⁻¹ * (d * (b⁻¹ * t)) := by group
-      _ = d⁻¹ * (t * b⁻¹) := by rw [h2]
-      _ = d⁻¹ * t * b⁻¹ := by group
-  have hmv : ∀ (z : X), z ∈ Subgroup.center X → ∀ p q : X, p * (z * q) = z * (p * q) := by
-    intro z hz p q
-    rw [← mul_assoc, ← mul_assoc, (Subgroup.mem_center_iff.mp hz p)]
-  rw [commutatorElement_eq_one_iff_mul_comm]
-  calc ⁅a, b⁆ * t = a * (b * (a⁻¹ * (b⁻¹ * t))) := by rw [commutatorElement_def]; group
-    _ = a * (b * (a⁻¹ * (d⁻¹ * (t * b⁻¹)))) := by rw [E2', mul_assoc]
-    _ = d⁻¹ * (a * (b * (a⁻¹ * (t * b⁻¹)))) := by
-      rw [hmv d⁻¹ hdi a⁻¹ _, hmv d⁻¹ hdi b _, hmv d⁻¹ hdi a _]
-    _ = d⁻¹ * (a * (b * ((a⁻¹ * t) * b⁻¹))) := by group
-    _ = d⁻¹ * (a * (b * ((c⁻¹ * t * a⁻¹) * b⁻¹))) := by rw [E1']
-    _ = d⁻¹ * (a * (b * (c⁻¹ * (t * a⁻¹ * b⁻¹)))) := by group
-    _ = d⁻¹ * (c⁻¹ * (a * (b * (t * a⁻¹ * b⁻¹)))) := by
-      rw [hmv c⁻¹ hci b _, hmv c⁻¹ hci a _]
-    _ = d⁻¹ * (c⁻¹ * (a * ((b * t) * a⁻¹ * b⁻¹))) := by group
-    _ = d⁻¹ * (c⁻¹ * (a * ((d * t * b) * a⁻¹ * b⁻¹))) := by rw [E2]
-    _ = d⁻¹ * (c⁻¹ * (a * (d * (t * b * a⁻¹ * b⁻¹)))) := by group
-    _ = d⁻¹ * (c⁻¹ * (d * (a * (t * b * a⁻¹ * b⁻¹)))) := by rw [hmv d hb a _]
-    _ = c⁻¹ * (d⁻¹ * (d * (a * (t * b * a⁻¹ * b⁻¹)))) := by rw [hmv c⁻¹ hci d⁻¹ _]
-    _ = c⁻¹ * (a * (t * b * a⁻¹ * b⁻¹)) := by rw [inv_mul_cancel_left]
-    _ = c⁻¹ * ((a * t) * (b * a⁻¹ * b⁻¹)) := by group
-    _ = c⁻¹ * ((c * t * a) * (b * a⁻¹ * b⁻¹)) := by rw [E1]
-    _ = t * ⁅a, b⁆ := by rw [commutatorElement_def]; group
 
 theorem comm_mul_mul_eq_of_commute_pair {y k y' k' : X} (h1 : Commute y k')
     (h2 : Commute y' k) (h3 : Commute y k) (h4 : Commute y' k') :
@@ -169,11 +117,11 @@ theorem commutator_centralizer_le_of_central_product {K Y : Subgroup X} [K.Norma
   · rw [commutatorElement_def]
     exact Y.mul_mem (Y.mul_mem (Y.mul_mem hy hy') (Y.inv_mem hy)) (Y.inv_mem hy')
   · rw [Subgroup.mem_centralizer_singleton_iff]
-    exact commutatorElement_eq_one_iff_mul_comm.mp (comm_comm_eq_one_of_central_comm hyc hyc')
+    exact commutatorElement_eq_one_iff_mul_comm.mp (comm_comm_eq_one_of_mem_center hyc hyc')
   · rw [commutatorElement_def]
     exact K.mul_mem (K.mul_mem (K.mul_mem hk hk') (K.inv_mem hk)) (K.inv_mem hk')
   · rw [Subgroup.mem_centralizer_singleton_iff]
-    exact commutatorElement_eq_one_iff_mul_comm.mp (comm_comm_eq_one_of_central_comm hkc hkc')
+    exact commutatorElement_eq_one_iff_mul_comm.mp (comm_comm_eq_one_of_mem_center hkc hkc')
 
 theorem conj_mem_centralizer_of_central_comm {x δ t : X} (hx : ⁅x, t⁆ ∈ Subgroup.center X)
     (hδ : δ ∈ centralizer ({t} : Set X)) : x * δ * x⁻¹ ∈ centralizer ({t} : Set X) := by
@@ -195,19 +143,6 @@ end CentralProduct
 section Subnormal
 
 variable {G : Type*} [Group G]
-
-theorem isSubnormal_subgroupOf_of_normal_overgroup {A B C : Subgroup G} (hAB : A ≤ B)
-    (hBC : B ≤ C) (hA : (A.subgroupOf B).IsSubnormal) (hB : (B.subgroupOf C).Normal) :
-    (A.subgroupOf C).IsSubnormal := by
-  have hAC : A.subgroupOf C ≤ B.subgroupOf C := Subgroup.subgroupOf_mono C hAB
-  refine Subgroup.IsSubnormal.trans hAC ?_ hB.isSubnormal
-  let e : ↥(B.subgroupOf C) ≃* ↥B := Subgroup.subgroupOfEquivOfLe hBC
-  have : (A.subgroupOf C).subgroupOf (B.subgroupOf C) =
-      (A.subgroupOf B).comap e.toMonoidHom := by
-    ext x
-    rfl
-  rw [this]
-  exact hA.comap _
 
 end Subnormal
 

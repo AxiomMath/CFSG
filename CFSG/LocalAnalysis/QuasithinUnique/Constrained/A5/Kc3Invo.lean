@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.A5.Kc3Two
 public import CFSG.LocalAnalysis.QuasithinUnique.Ch1.A312ListPermLat
+import CFSG.Shared.LocalAnalysis.QuasithinUnique.Unconstrained.L2_5_2FinTools
 
 public section
 

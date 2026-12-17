@@ -58,3 +58,10 @@ open CFSG.KC.Ord CFSG.KC.LQT.P
 end CFSG.KC.Misc.GL4
 
 end
+
+namespace CFSG.KC.Misc.Sp4Cen
+open CFSG.KC.Misc.GL4
+
+public theorem id4_lt : id4 < 65536 := by decide
+
+end CFSG.KC.Misc.Sp4Cen

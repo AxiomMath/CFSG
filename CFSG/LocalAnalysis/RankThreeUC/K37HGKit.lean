@@ -21,21 +21,6 @@ open CFSG.LocalAnalysis.AGL81TheoremCD.Section14.K35Central
 
 variable {X : Type} [Group X] [Finite X]
 
-theorem k37G_isPGroup_center {K E S : Subgroup X} (h : K37Setting X K E S) :
-    IsPGroup 3 (Subgroup.center ↥K) :=
-  CFSG.HardMathSupport.Solomon.Coordinator.isPGroup_center_of_pPrimeCore_eq_bot Nat.prime_three
-    h.core
-
-theorem k37G_isQuasisimple_open {K E S : Subgroup X} (h : K37Setting X K E S) :
-    CFSG.Open.IsQuasisimple ↥K :=
-  (CFSG.Foundations.SteinbergCA.quasisimple_iff ↥K).2.2.1.mp h.quasi
-
-theorem k37G_le_normalizer {K E S : Subgroup X} (h : K37Setting X K E S) :
-    E ≤ Subgroup.normalizer (K : Set X) := by
-  have := h.normal
-  rw [Subgroup.normalizer_eq_top_iff.2 h.normal]
-  exact le_top
-
 theorem k37G_false_of_le_centGenI {K E S : Subgroup X} (h : K37Setting X K E S)
     (hgen : K ≤ GL83.CompFam.centGenI 3 E K) : False :=
   h.not_le (hgen.trans (centGenI_le_rankThreeGamma h.elem h.card K))
@@ -43,7 +28,7 @@ theorem k37G_false_of_le_centGenI {K E S : Subgroup X} (h : K37Setting X K E S)
 theorem k37G_false_of_forall_seitzHyperGamma {K E S : Subgroup X} (h : K37Setting X K E S)
     (hA : ∀ A : Subgroup (MulAut ↥K), CFSG.Open.IsElemAbelian 3 A → Nat.card A = 3 ^ 2 →
       CFSG.LieType.Seitz.seitzHyperGamma 3 A = ⊤) : False :=
-  h.not_le (le_rankThreeGamma_of_forall_seitzHyperGamma h.elem h.card (k37G_le_normalizer h) hA)
+  h.not_le (le_rankThreeGamma_of_forall_seitzHyperGamma h.elem h.card (K37Setting.le_normalizer_K h) hA)
 
 end CFSG.LocalAnalysis.RankThreeUC.S15.K37H
 

@@ -2,6 +2,7 @@ module
 
 public import CFSG.ClassicalInvolution.Q3.Q3TWY14
 public import CFSG.ClassicalInvolution.RouteD.GapsFrBNodes
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -47,7 +48,7 @@ theorem pair_of_adj {a b : Fin m} (h : DAdj a b) :
   rcases h with h | h
   · exact nd.pair a b h
   · obtain ⟨W, hW⟩ := nd.pair b a h
-    exact ⟨W, linearBlockStandardPair_symm hW⟩
+    exact ⟨W, Generic.linearBlockStandardPair_symm hW⟩
 
 theorem not_commutes_of_adj {a b : Fin m} (h : DAdj a b) : ¬ Commutes (nd.J a) (nd.J b) := by
   obtain ⟨W, hW⟩ := nd.pair_of_adj h
@@ -99,14 +100,14 @@ theorem exists_dnodes_of_pair_odd3_ge4 {m : ℕ} (hm : 4 ≤ m) (c : TCtx3 .POme
   have hβx : β ∈ centralizingMembers Ω {xM} :=
     mem_centralizingMembers_of_commutes hβ hxM.mem hβM
   obtain ⟨hKM', hKQ⟩ := cx.ne_and_not_le_Q₁3 hKx hβx hKne hnKβ
-  obtain ⟨hβM', hβQ⟩ := cx.ne_and_not_le_Q₁3 hβx hKx hKne.symm (fun h => hnKβ (commutes_symm h))
+  obtain ⟨hβM', hβQ⟩ := cx.ne_and_not_le_Q₁3 hβx hKx hKne.symm (fun h => hnKβ (Commutes.symm h))
   obtain ⟨RK, hRK, hKR⟩ := cx.exists_fund_of_ne hKx hKM' hKQ
   obtain ⟨Rβ, hRβ, hβR⟩ := cx.exists_fund_of_ne hβx hβM' hβQ
   have hadj : ModelAdj (Subgroup.center (modelUniv .POmegaOdd m 3 1 Nat.prime_three).K) RK Rβ :=
-    modelAdj_of_adj3 cx hKx hβx hRK hRβ hKR hβR c.hz ht hKne hnKβ hzt hnormK
+    TCtx3.modelAdj_of_adj3 cx hKx hβx hRK hRβ hKR hβR c.hz ht hKne hnKβ hzt hnormK
   obtain ⟨W', hW'⟩ := linearBlockStandardPair_locImg_of_members cx.hP1 hKx hβx hW
   rw [hKR, hβR] at hW'
-  have hlinR := exists_lin_of_map3' (not_three_dvd_card_center' cx.hY.cop) cx.d.ψ cx.d.ker_le
+  have hlinR := Q3TC.exists_lin_of_map_pow3 (not_three_dvd_card_center cx.hY.cop) cx.d.ψ cx.d.ker_le
     (cx.hY.pow3 RK hRK) (cx.hY.pow3 Rβ hRβ) ⟨W', hW'⟩
   have cq := centralQuot3_odd (m := m) hm3
   have hdim : 9 ≤ Module.finrank 𝔽₃ (Fin m ⊕ Fin m ⊕ Unit → 𝔽₃) := by

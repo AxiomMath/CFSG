@@ -11,6 +11,9 @@ import CFSG.RankThree.PartTwo.Sec12.Item128Bar
 import CFSG.RankThree.PartTwo.Sec13.Item136Pair
 import CFSG.RankThree.PartOne.K1214.Basic
 public import CFSG.RankThree.PartTwo.Sec15.HypS
+import CFSG.Mathlib.GroupTheory.Solvable
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.GroupTheory.Index_3
 
 public section
 
@@ -52,7 +55,7 @@ omit [Finite G] in
 theorem coprime_card_sup_of_le_normalizer {N R : Subgroup G} (hN : Nat.Coprime 3 (Nat.card N))
     (hR : Nat.Coprime 3 (Nat.card R)) (hRN : R ≤ Subgroup.normalizer (N : Set G)) :
     Nat.Coprime 3 (Nat.card (N ⊔ R : Subgroup G)) := by
-  have h := PartOne.K1214.card_sup_mul_card_inf_of_le_normalizer hRN
+  have h := Stage1.Thm3.Sec4.M.card_sup_mul_card_inf hRN
   have hdvd : Nat.card (N ⊔ R : Subgroup G) ∣ Nat.card N * Nat.card R := by
     rw [← h]
     exact Dvd.intro _ rfl
@@ -98,7 +101,7 @@ theorem false_of_mem_commutator148 (h422 : Sec4.Item4_22) (h45 : Sec4.Item4_5)
       not_mem_of_center_eq_bot hDb (Sec15.center_eq_bot_of_types hDb.mem_thetaComponentsAt hT)
     set H := Subgroup.normalizer (Subgroup.zpowers b : Set G) with hHdef
     have hCH : Subgroup.centralizer ({b} : Set G) ≤ H := by
-      rw [← centralizer_zpowers148]
+      rw [← centralizer_zpowers']
       exact Subgroup.centralizer_le_normalizer _
     have hWH : W ∈ invariantPiSubgroups H A (piCompl 3) :=
       ⟨hWb.trans hCH, hWinv.2.1, hWinv.2.2⟩
@@ -153,12 +156,12 @@ theorem false_of_mem_commutator148 (h422 : Sec4.Item4_22) (h45 : Sec4.Item4_5)
       have hCA : Subgroup.centralizer (A : Set G) ≤ Subgroup.centralizer ({b} : Set G) :=
         Subgroup.centralizer_le (Set.singleton_subset_iff.mpr hbA)
       have hM : A ≤ Subgroup.normalizer ((Lb ⊔ pPrimeCoreOf 3 H : Subgroup G) : Set G) :=
-        le_normalizer_sup (A := A) hLbN hAH
+        Quasithin.H13.Ch4.CentK.le_normalizer_sup_centKU5 (Bs := A) hLbN hAH
       have hCM : pPrimeCoreOf 3 (Subgroup.centralizer (A : Set G)) ≤ Subgroup.normalizer
           ((Lb ⊔ pPrimeCoreOf 3 H : Subgroup G) : Set G) := by
         have h1 : pPrimeCoreOf 3 (Subgroup.centralizer (A : Set G)) ≤
             Subgroup.centralizer ({b} : Set G) := (pPrimeCoreOf_le 3 _).trans hCA
-        exact le_normalizer_sup (A := pPrimeCoreOf 3 (Subgroup.centralizer (A : Set G)))
+        exact Quasithin.H13.Ch4.CentK.le_normalizer_sup_centKU5 (Bs := pPrimeCoreOf 3 (Subgroup.centralizer (A : Set G)))
           (h1.trans hCLb) ((h1.trans hCH).trans (le_normalizer_pPrimeCoreOf 3 H))
       have hWLb : W ≤ Lb ⊔ pPrimeCoreOf 3 H := by
         rw [hWA]
@@ -166,7 +169,7 @@ theorem false_of_mem_commutator148 (h422 : Sec4.Item4_22) (h45 : Sec4.Item4_5)
         exact commutator_sup_le148 hM hCM (pPrimeCoreOf_le 3 _)
       have hCLbR : Subgroup.centralizer ({b} : Set G) ≤
           Subgroup.normalizer ((Lb ⊔ pPrimeCoreOf 3 H : Subgroup G) : Set G) :=
-        le_normalizer_sup (A := Subgroup.centralizer ({b} : Set G)) hCLb hCO
+        Quasithin.H13.Ch4.CentK.le_normalizer_sup_centKU5 (Bs := Subgroup.centralizer ({b} : Set G)) hCLb hCO
       have hbM : b ∈ Lb ⊔ (pPrimeCoreOf 3 H ⊔ R) := by
         rw [← sup_assoc]
         exact hcomm _ hWLb hCLbR
@@ -194,7 +197,7 @@ theorem false_of_mem_commutator148 (h422 : Sec4.Item4_22) (h45 : Sec4.Item4_5)
     ·
       have hWΔ : W ≤ delta A (lB A) (Subgroup.centralizer ({b} : Set G)) := le_delta hW.1 hWb
       have hcom := commutator_sup_le_pPrimeCoreOf hAc (Subgroup.zpowers_le.mpr hbA)
-      rw [centralizer_zpowers148] at hcom
+      rw [centralizer_zpowers'] at hcom
       have hWO : W ≤ pPrimeCoreOf 3 (Subgroup.centralizer ({b} : Set G)) := by
         rw [hWA]
         exact (Subgroup.commutator_mono (hWΔ.trans h1.le) le_rfl).trans hcom

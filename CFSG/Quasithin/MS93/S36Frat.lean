@@ -4,6 +4,13 @@ public import CFSG.Quasithin.MS93.S32Cent
 public import CFSG.Quasithin.MS93.Sec2Three
 public import CFSG.LocalAnalysis.EvenBN.TwoF4.CoprimeProduct
 public import CFSG.Quasithin.MS93.SkItems
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.GroupTheory.IsPerfect
+import CFSG.Mathlib.GroupTheory.Nilpotent
+import CFSG.Shared.Mathlib.FieldTheory.Normal.Defs_7
+import CFSG.Shared.Open.LocalVocabulary_7
+import CFSG.Shared.Quasithin.MS93.SkHyp_2
 
 public section
 
@@ -32,7 +39,7 @@ theorem commutator_mem_of_odd {P X : Subgroup G} (hP : IsPGroup 2 P) (hXP : X �
     refine CFSG.LocalAnalysis.EvenBN.TwoF4.coprime_card_of_isPGroup Nat.prime_two hP ?_
     rw [hA, Nat.card_zpowers]
     exact Nat.odd_iff.mp hodd |> fun h2 => by omega
-  have hsol := CFSG.LocalAnalysis.EvenBN.TwoF4.isSolvable_of_isPGroup Nat.prime_two hP
+  have hsol := isSolvable_of_isPGroup Nat.prime_two hP
   have hcp := CFSG.LocalAnalysis.EvenBN.TwoF4.le_inf_centralizer_sup_commutator hAP hsol hcop
   set H := P ⊓ Subgroup.centralizer (A : Set G) ⊔ X with hH
   have hHP : H ≤ P := sup_le inf_le_left hXP
@@ -74,19 +81,6 @@ theorem commutator_mem_of_odd {P X : Subgroup G} (hP : IsPGroup 2 P) (hXP : X �
       _ = c * ((l * x * l⁻¹) * x⁻¹) * c⁻¹ := by group
   rw [e]
   exact (Subgroup.mem_normalizer_iff.mp hcX _).mp (X.mul_mem hlx (X.inv_mem hx))
-
-theorem eq_top_of_perfect_of_pow_mem {L : Type*} [Group L] [Finite L] [Group.IsPerfect L]
-    (D : Subgroup L) [D.Normal] (h2 : ∀ l : L, ∃ e : ℕ, l ^ 2 ^ e ∈ D) : D = ⊤ := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  refine QuotientGroup.subgroup_eq_top_of_subsingleton D ?_
-  have hp : IsPGroup 2 (L ⧸ D) := by
-    intro q
-    obtain ⟨l, rfl⟩ := QuotientGroup.mk_surjective q
-    obtain ⟨e, he⟩ := h2 l
-    exact ⟨e, by rw [← QuotientGroup.mk_pow, (QuotientGroup.eq_one_iff _).mpr he]⟩
-  rcases subsingleton_or_nontrivial (L ⧸ D) with hs | hs
-  · exact hs
-  · exact absurd hp.isNilpotent (Group.IsPerfect.not_isNilpotent (L ⧸ D))
 
 theorem commutator_le_of_le_frattini_sup {P X L : Subgroup G} (hP : IsPGroup 2 P) (hXP : X ≤ P)
     (hXn : P ≤ Subgroup.normalizer (X : Set G)) (hLP : L ≤ Subgroup.normalizer (P : Set G))
@@ -176,7 +170,7 @@ theorem le_normalClosureIn_of_not_le (h : PUHyp M T L) {Y : Subgroup G} (hYT : Y
   have hNn : M ≤ Subgroup.normalizer (N : Set G) :=
     (Subgroup.normal_subgroupOf_iff_le_normalizer hNM).1 (normalClosureIn_normal M Y)
   have hNL : ⁅N, L⁆ ≤ Q := h.commutator_le_pCoreOf_M hNM hNn hL
-  have hQn : M ≤ Subgroup.normalizer (Q : Set G) := le_normalizer_pCoreOf M
+  have hQn : M ≤ Subgroup.normalizer (Q : Set G) := AGLEmbeddingD2.le_normalizer_twoCore M
   have hconjQ : ∀ g ∈ M, ∀ q ∈ Q, g * q * g⁻¹ ∈ Q :=
     fun g hg q hq => (Subgroup.mem_normalizer_iff.mp (hQn hg) q).mp hq
   let K : Subgroup G :=
@@ -199,14 +193,14 @@ theorem le_normalClosureIn_of_not_le (h : PUHyp M T L) {Y : Subgroup G} (hYT : Y
     have := Subgroup.commutator_mem_commutator hg hn
     rw [Subgroup.commutator_comm] at this
     simpa [commutatorElement_def] using hNL this⟩
-  have hQK : Q ≤ K := fun q hq => ⟨pCoreOf_le' M hq, fun g hg =>
+  have hQK : Q ≤ K := fun q hq => ⟨LocalAnalysis.UniquenessCase.UC22.uc22p20b_pCoreOf_le M hq, fun g hg =>
     Q.mul_mem (hconjQ g (h.L_le hg) q hq) (Q.inv_mem hq)⟩
   set C := (N ⊔ Q) ⊓ T with hC
   have hCM : C ≤ M := inf_le_right.trans h.le
   have hNQn : M ≤ Subgroup.normalizer ((N ⊔ Q : Subgroup G) : Set G) :=
-    le_normalizer_sup hNn hQn
+    A1a.le_normalizer_sup hNn hQn
   have hTn : T ≤ Subgroup.normalizer (C : Set G) :=
-    le_normalizer_inf (h.le.trans hNQn) Subgroup.le_normalizer
+    le_normalizer_inf' (h.le.trans hNQn) Subgroup.le_normalizer
   have key : ∀ g ∈ L, ∀ c ∈ C, g * c * g⁻¹ ∈ C := by
     intro g hg c hc
     refine ⟨(Subgroup.mem_normalizer_iff.mp (hNQn (h.L_le hg)) c).mp hc.1, ?_⟩
@@ -272,8 +266,6 @@ theorem le_normalizer_frattiniIn {M P : Subgroup G}
   have := key m⁻¹ (M.inv_mem hm) _ hx
   simpa [mul_assoc] using this
 
-theorem frattiniIn_le (P : Subgroup G) : frattiniIn P ≤ P := Subgroup.map_subtype_le _
-
 end Frattini
 
 section TImage
@@ -316,9 +308,9 @@ theorem vq_eq_uq_of_commutator_le (h : PUHyp M T L) (hXL : ⁅Xq M, L⁆ ≤ Uq 
     (hle : ⁅Y, pCoreOf 2 M⁆ ≤ Xq M ⊔ frattiniIn (pCoreOf 2 M)) : Vq M L = Uq M T L := by
   set Q := pCoreOf 2 M with hQ
   set W := Xq M ⊔ frattiniIn Q with hW
-  have hQn : M ≤ Subgroup.normalizer (Q : Set G) := le_normalizer_pCoreOf M
+  have hQn : M ≤ Subgroup.normalizer (Q : Set G) := AGLEmbeddingD2.le_normalizer_twoCore M
   have hWn : M ≤ Subgroup.normalizer (W : Set G) :=
-    le_normalizer_sup (le_normalizer_Xq M) (le_normalizer_frattiniIn hQn)
+    A1a.le_normalizer_sup (le_normalizer_Xq M) (le_normalizer_frattiniIn hQn)
   have hconjQ : ∀ g ∈ M, ∀ q ∈ Q, g * q * g⁻¹ ∈ Q :=
     fun g hg q hq => (Subgroup.mem_normalizer_iff.mp (hQn hg) q).mp hq
   have hconjW : ∀ g ∈ M, ∀ w ∈ W, g * w * g⁻¹ ∈ W :=
@@ -369,10 +361,10 @@ theorem vq_eq_uq_of_commutator_le (h : PUHyp M T L) (hXL : ⁅Xq M, L⁆ ≤ Uq 
   have hQ2 : IsPGroup 2 ↥Q := CFSG.LieType.BorelTits.pCoreOf_isPGroup 2 M
   have hQX : ⁅Q, L⁆ ≤ Xq M :=
     commutator_le_of_le_frattini_sup hQ2 (Xq_le_pCoreOf M)
-      ((pCoreOf_le' M).trans (le_normalizer_Xq M)) (h.L_le.trans hQn)
+      ((LocalAnalysis.UniquenessCase.UC22.uc22p20b_pCoreOf_le M).trans (le_normalizer_Xq M)) (h.L_le.trans hQn)
       (h.L_le.trans (le_normalizer_Xq M)) h.perfect hQL
   have hV : Vq M L = ⁅⁅Q, L⁆, L⁆ :=
-    commutator_eq_commutator_commutator (pCoreOf_le' M) h.L_le hQn h.le_normalizer h.perfect
+    commutator_eq_commutator_commutator (LocalAnalysis.UniquenessCase.UC22.uc22p20b_pCoreOf_le M) h.L_le hQn h.le_normalizer h.perfect
   refine le_antisymm ?_ (Subgroup.commutator_mono h.Z0q_le_pCoreOf le_rfl)
   rw [hV]
   exact (Subgroup.commutator_mono hQX le_rfl).trans hXL
@@ -381,10 +373,6 @@ theorem zm_inr (h : PUHyp M T L) (ψ : MulAut ↥T) :
     ZM (puAmalgam h.le) ((puAmalgam h.le).ofB (SemidirectProduct.inr ψ) • baseA _) =
       imM h.le (tImage ψ (Z0q M T)) := by
   rw [zm_smul, puAmalgam.zm_baseA, imM_map_conj_inr h.le ψ (h.Z0q_le_pCoreOf.trans h.pCore_le)]
-
-theorem xm_baseA (h : PUHyp M T L) :
-    XM (puAmalgam h.le) (baseA _) = imM h.le (Xq M) := by
-  rw [puAmalgam.xm_baseA, h.normalCoreIn_eq]
 
 theorem s33Hyp_Q_inr (h : PUHyp M T L) (hXL : ⁅Xq M, L⁆ ≤ Uq M T L)
     (hV : Vq M L ≠ Uq M T L) (ψ : MulAut ↥T)
@@ -412,17 +400,17 @@ theorem s33Hyp_Q_inr (h : PUHyp M T L) (hXL : ⁅Xq M, L⁆ ≤ Uq M T L)
     hc'.2.2 (by rw [zm_inr h, hQα]; exact imM_mono h.le hle)
   have hQ2 : IsPGroup 2 ↥(pCoreOf 2 M) := CFSG.LieType.BorelTits.pCoreOf_isPGroup 2 M
   have key : ⁅tImage ψ (Z0q M T), pCoreOf 2 M⁆ ≤ Xq M ⊔ frattiniIn (pCoreOf 2 M) := by
-    rw [← imM_le_imM_iff h.le (commutator_le_of_le hZT (pCoreOf_le' M)),
-      imM_commutator h.le hZT (pCoreOf_le' M), ← zm_inr h, ← hQα]
+    rw [← imM_le_imM_iff h.le (commutator_le_M hZT (LocalAnalysis.UniquenessCase.UC22.uc22p20b_pCoreOf_le M)),
+      imM_commutator h.le hZT (LocalAnalysis.UniquenessCase.UC22.uc22p20b_pCoreOf_le M), ← zm_inr h, ← hQα]
     refine H.trans (sup_le ?_ ?_)
     · refine (commutator_le_left_of_le_normalizer
         (hXst.trans (stab_le_normalizer_xm X _))).trans ?_
-      rw [xm_baseA h]
+      rw [PUHyp.xm_baseA_eq h]
       exact imM_mono h.le le_sup_left
     · calc ⁅critA X (baseA X) α'', Qv X (baseA X)⁆ ≤ ⁅Qv X (baseA X), Qv X (baseA X)⁆ :=
             Subgroup.commutator_mono inf_le_right le_rfl
         _ = imM h.le ⁅pCoreOf 2 M, pCoreOf 2 M⁆ := by
-            rw [hQα, imM_commutator h.le (pCoreOf_le' M) (pCoreOf_le' M)]
+            rw [hQα, imM_commutator h.le (LocalAnalysis.UniquenessCase.UC22.uc22p20b_pCoreOf_le M) (LocalAnalysis.UniquenessCase.UC22.uc22p20b_pCoreOf_le M)]
         _ ≤ imM h.le (Xq M ⊔ frattiniIn (pCoreOf 2 M)) :=
             imM_mono h.le ((commutator_le_frattiniIn hQ2).trans le_sup_right)
   exact hV (vq_eq_uq_of_commutator_le h hXL (tImage_le ψ _) hYQ key)
@@ -458,7 +446,7 @@ theorem s33Hyp_Q_of_ne (h : PUHyp M T L) (hXL : ⁅Xq M, L⁆ ≤ Uq M T L)
   have hc' : IsCritical (puAmalgam h.le) α' (baseA _) := ms22_iii _ h20 hb0 hC hc
   refine ⟨?_, ?_, ?_⟩
   · rw [hgeo]
-    exact qv_le_qv _ h20 (isMVtx_baseA _) hadj1
+    exact qv_le_qv _ h20 (PU.isMVtx_baseA _) hadj1
   · have hZst : ZM (puAmalgam h.le) α' ≤ stab (puAmalgam h.le) (baseA _) := by
       exact (zm_le_qv_geo_one _ h20 hb0 hc).trans (qv_le_stab_of_adj _ hadj1.symm)
     have hR : critR (puAmalgam h.le) (baseA _) α' ≤ ZM (puAmalgam h.le) (baseA _) :=
@@ -466,7 +454,7 @@ theorem s33Hyp_Q_of_ne (h : PUHyp M T L) (hXL : ⁅Xq M, L⁆ ≤ Uq M T L)
     have hQZ : Qv (puAmalgam h.le) (baseA _) ≤
         Subgroup.centralizer (ZM (puAmalgam h.le) (baseA _) : Set (puAmalgam h.le).Universal) := by
       rw [← Subgroup.le_centralizer_iff, ← Subgroup.commutator_eq_bot_iff_le_centralizer]
-      exact (ms21_iv _ h20 (isMVtx_baseA _)).1
+      exact (ms21_iv _ h20 (PU.isMVtx_baseA _)).1
     exact hQZ.trans (Subgroup.centralizer_le hR)
   · obtain ⟨g, hg, hgβ⟩ := exists_mem_stab_smul _ hadj1 (adj_baseA_baseB (puAmalgam h.le))
     have hg' : g • baseA (puAmalgam h.le) = baseA _ := (mem_stab _).mp hg
@@ -502,3 +490,47 @@ theorem s33Hyp_Q_of_ne (h : PUHyp M T L) (hXL : ⁅Xq M, L⁆ ≤ Uq M T L)
 end Step2
 
 end CFSG.Quasithin.MS93
+
+end
+
+namespace CFSG.Quasithin.MS93.S36
+open CFSG.Quasithin
+open scoped commutatorElement
+variable {G : Type} [Group G] {T : Subgroup G}
+
+public theorem tImage_mono (ψ : MulAut ↥T) {K K' : Subgroup G} (h : K ≤ K') :
+    tImage ψ K ≤ tImage ψ K' :=
+  Subgroup.map_mono (Subgroup.map_mono fun _ hx => h hx)
+
+end CFSG.Quasithin.MS93.S36
+
+namespace CFSG.Quasithin.MS93.S36
+open CFSG.Quasithin
+open CFSG.Open
+open CFSG.Quasithin.Fan86.Univ
+open scoped commutatorElement
+variable {G : Type} [Group G] [Finite G] {M : Subgroup G} {T : Subgroup G} {L : Subgroup G}
+
+public theorem qv_inr (h : PUHyp M T L) (ψ : MulAut ↥T) :
+    Qv (puAmalgam h.le) ((puAmalgam h.le).ofB (SemidirectProduct.inr ψ) • baseA _) =
+      imM h.le (tImage ψ (pCoreOf 2 M)) := by
+  rw [qv_smul, puAmalgam.qv_baseA_eq_pCoreOf h.le h.isPGroup h.pCore_le,
+    imM_map_conj_inr h.le ψ h.pCore_le]
+
+end CFSG.Quasithin.MS93.S36
+
+namespace CFSG.Quasithin.MS93.S36
+open CFSG.Quasithin
+open CFSG.Open hiding StatedSL StatedSp StatedSU StatedOmega StatedQuadMinus StatedQuadPlus StatedQuadOdd StatedScalars StatedClassicalModel StatedLieAdmissible
+open scoped commutatorElement
+variable {G : Type} [Group G] {T : Subgroup G}
+
+public theorem _root_.CFSG.Quasithin.MS93.S36SP.mem_tImage {ψ : MulAut ↥T} {K : Subgroup G} {x : G} :
+    x ∈ tImage ψ K ↔ ∃ k : ↥T, (k : G) ∈ K ∧ ((ψ k : ↥T) : G) = x := by
+  constructor
+  · rintro ⟨y, ⟨k, hk, rfl⟩, rfl⟩
+    exact ⟨k, hk, rfl⟩
+  · rintro ⟨k, hk, rfl⟩
+    exact ⟨ψ k, ⟨k, hk, rfl⟩, rfl⟩
+
+end CFSG.Quasithin.MS93.S36

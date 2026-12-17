@@ -2,6 +2,7 @@ module
 
 public import CFSG.CharacterTheory.Semidihedral.SemilinearOuterQuotient
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.PGammaL2PureSemilinear
+import CFSG.Mathlib.Algebra.Order.Star.Basic
 
 public section
 

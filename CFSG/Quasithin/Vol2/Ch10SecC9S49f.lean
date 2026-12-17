@@ -4,6 +4,8 @@ public import CFSG.Quasithin.Vol2.Ch10SecC9S49e
 public import CFSG.Quasithin.Vol2.Ch10SecC9S49c
 public import CFSG.Quasithin.Vol2.Ch10SecC9S49d
 public import CFSG.Quasithin.Vol2.Ch10SecC9S4e
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -118,7 +120,7 @@ theorem isQuasisimple_autI (h36 : Vol2Native.A36CoreForSQTKCat)
   · exact isQuasisimple_autI_of_central hVe c.mem hJN hJC hcen
   exfalso
   have hJT : thompsonJ T ≤ Tw := le_inf (B6.thompsonJ_le T) c.claim.2.2.2.2.1
-  have hJeq : thompsonJ Tw = thompsonJ T := B6.thompsonJ_eq_of_le hJT inf_le_left
+  have hJeq : thompsonJ Tw = thompsonJ T := GammaExtra.thompsonJ_eq_of_le hJT inf_le_left
   have hK : autI hVe (thompsonJ T) ≤ ffJ (autI hVe (J ⊔ Tw)) :=
     hJeq ▸ autI_thompsonJ_le_ffJ hVe hred c.isSylowTwoOf_sup
   have hJTN : thompsonJ T ≤ Subgroup.normalizer (VI T L I J w : Set G) :=
@@ -147,7 +149,7 @@ theorem isQuasisimple_autI (h36 : Vol2Native.A36CoreForSQTKCat)
       show ψ (g * x * g⁻¹) ∈ Subgroup.centralizer (Rs : Set (MulAut (IntMod (VI T L I J w) hVe)))
       rw [map_mul, map_mul, map_inv]
       have hg : ψ g ∈ Is := hrange ▸ ⟨g, rfl⟩
-      exact (Subgroup.mem_normalizer_iff.mp (mem_normalizer_centralizer' (hIRN hg)) _).mp hx⟩
+      exact (Subgroup.mem_normalizer_iff.mp (mem_normalizer_centralizer_of_mem_normalizer (hIRN hg)) _).mp hx⟩
     rcases normal_eq_top_or_map_le_solvRad c.mem D with h | h
     · exfalso
       apply hcen
@@ -174,7 +176,7 @@ theorem isQuasisimple_autI (h36 : Vol2Native.A36CoreForSQTKCat)
     set A := Rs ⊓ Subgroup.centralizer (Rs : Set (MulAut (IntMod (VI T L I J w) hVe)))
     have hAodd : Odd (Nat.card ↥A) :=
       odd_card_of_comm hVe hred (inf_le_left.trans (autI_mono hVe hRX))
-        (fun x hx => mem_normalizer_inf' (hHsN hx) (mem_normalizer_centralizer' (hHsN hx)))
+        (fun x hx => LocalAnalysis.WeakClosure81.seven_twelve_root_mem_normalizer_inf (hHsN hx) (mem_normalizer_centralizer_of_mem_normalizer (hHsN hx)))
         (fun a ha b hb => Subgroup.mem_centralizer_iff.mp hb.2 a ha.1)
     intro x hx
     have hxHs : x ∈ autI hVe (J ⊔ Tw) := autI_mono hVe le_sup_left hx

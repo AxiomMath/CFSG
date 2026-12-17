@@ -1,6 +1,8 @@
 module
 
 public import CFSG.ClassicalInvolution.RouteD.TwinYR2SpinV
+import CFSG.Mathlib.Order.Hom.PowersetCard
+import CFSG.Shared.Mathlib.LinearAlgebra.QuadraticForm.Basic
 
 public section
 
@@ -41,7 +43,7 @@ theorem exists_frame_through [Finite F] [FiniteDimensional F V] (hodd : Odd (Nat
   have hyf' : polar Q P.f y = 0 := by rw [polar_comm]; exact hyf
   have hQe : Q (P.e + y - Q y • P.f) = 0 := by
     rw [sub_eq_add_neg, QuadraticMap.map_add Q, QuadraticMap.map_add Q, QuadraticMap.map_neg,
-      map_smul_eq_sq, P.Q_e, P.Q_f, hye', polar_add_left]
+      ClassicalGroups.Orthogonal.map_smul_eq_sq, P.Q_e, P.Q_f, hye', polar_add_left]
     simp only [polar_neg_right, polar_smul_right_eq, P.polar_ef, hyf]
     ring
   have hpol : polar Q (P.e + y - Q y • P.f) P.f = 1 := by
@@ -259,7 +261,7 @@ theorem spinGroup_mfNC [Finite F] [FiniteDimensional F V] (hodd : Odd (Nat.card 
     (hR''p : R'' ≤ ⁅R'', R''⁆)
     (hS : ∀ S ∈ 𝓕, Commutes S R → Commutes S R' → Commutes R'' S) : R'' = R ∨ R'' = R' := by
   have hker : (spinAction Q).ker ≤ Subgroup.center (spinGroup Q) := ker_spinAction_le_center Q
-  have h2 : (2 : F) ≠ 0 := two_ne_zero_of_odd_card hodd
+  have h2 : (2 : F) ≠ 0 := nb_two_ne_zero_of_odd_card hodd
   obtain ⟨F₁, hF₁, hF₁', -, -⟩ := exists_pair_frame hodd hrange hZ (by omega) hproj hRp hR'p hR hR'
     hnc hnc' hne hx hcx hx1 hx' hcx' hx'1 hsame
   obtain ⟨i'', F'', hF'', -⟩ := hR''
@@ -291,10 +293,10 @@ theorem spinGroup_mfNC [Finite F] [FiniteDimensional F V] (hodd : Odd (Nat.card 
   have hi := La_neg_one_eq_of_commutes_frames hodd hQ hV hcomm
   rcases Frame.La_range_eq_or_eq_swap h2 hi with h | h
   · left
-    exact CFSG.ClassicalInvolution.Asc77.ih8_eq_of_map_eq (spinAction Q) hker hR''p hRp
+    exact eq_of_map_eq_of_perfect (spinAction Q) hker hR''p hRp
       (by rw [hF'', hF₁, h])
   · right
-    exact CFSG.ClassicalInvolution.Asc77.ih8_eq_of_map_eq (spinAction Q) hker hR''p hR'p
+    exact eq_of_map_eq_of_perfect (spinAction Q) hker hR''p hR'p
       (by rw [hF'', hF₁', h])
 
 end Main

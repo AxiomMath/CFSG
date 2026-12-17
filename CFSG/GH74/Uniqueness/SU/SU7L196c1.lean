@@ -4,6 +4,9 @@ public import CFSG.GH74.Uniqueness.SU.SU9CM
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.NormalKleinFourIndexThree
 public import CFSG.Assembly.ComponentTypeDefs
 public import CFSG.LocalAnalysis.RankTwoShapes.UnitaryFour.Bridge
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.GroupTheory.NoncommCoprod
 
 public section
 
@@ -123,24 +126,6 @@ theorem exists_comm_eq_of_fpf {U : Subgroup G} [Finite U]
   obtain ⟨u, hu⟩ := hsurj ⟨v, hv⟩
   exact ⟨u, u.2, congrArg Subtype.val hu⟩
 
-theorem commutator_mul_central {y y' a b : G} (hya : Commute y a) (hyb : Commute y b)
-    (hy'a : Commute y' a) (hy'b : Commute y' b) (hyy' : Commute y y') :
-    (y * a) * (y' * b) * (y * a)⁻¹ * (y' * b)⁻¹ = a * b * a⁻¹ * b⁻¹ := by
-  have h1 : Commute y (a * b * a⁻¹) := (hya.mul_right hyb).mul_right hya.inv_right
-  have h2 : Commute y' (a * b * a⁻¹ * b⁻¹) :=
-    ((hy'a.mul_right hy'b).mul_right hy'a.inv_right).mul_right hy'b.inv_right
-  calc (y * a) * (y' * b) * (y * a)⁻¹ * (y' * b)⁻¹
-      = y * (a * y') * b * a⁻¹ * y⁻¹ * b⁻¹ * y'⁻¹ := by group
-    _ = y * (y' * a) * b * a⁻¹ * y⁻¹ * b⁻¹ * y'⁻¹ := by rw [← hy'a.eq]
-    _ = y * y' * ((a * b * a⁻¹) * y⁻¹) * b⁻¹ * y'⁻¹ := by group
-    _ = y * y' * (y⁻¹ * (a * b * a⁻¹)) * b⁻¹ * y'⁻¹ := by rw [h1.inv_left.eq.symm]
-    _ = y' * (a * b * a⁻¹ * b⁻¹) * y'⁻¹ := by
-      have : y * y' * y⁻¹ = y' := by rw [hyy'.eq]; group
-      calc y * y' * (y⁻¹ * (a * b * a⁻¹)) * b⁻¹ * y'⁻¹
-          = (y * y' * y⁻¹) * (a * b * a⁻¹) * b⁻¹ * y'⁻¹ := by group
-        _ = y' * (a * b * a⁻¹ * b⁻¹) * y'⁻¹ := by rw [this]; group
-    _ = a * b * a⁻¹ * b⁻¹ := by rw [h2.eq]; group
-
 end Generic
 
 section Config
@@ -223,7 +208,7 @@ theorem nonempty_mulEquiv_cent (hc : Ctx19 S U M V x z A B R)
       alternatingGroup (Fin 4) × (Multiplicative (ZMod 2) × Multiplicative (ZMod 2))) := by
   obtain ⟨eW⟩ := nonempty_mulEquiv_W hc hTM' hCT ha haU hwM hwa hw
   obtain ⟨eA⟩ := nonempty_mulEquiv_A1 hc hTM' hCT ha haU hwM hwa hw
-  obtain ⟨ep⟩ := Gen.nonempty_mulEquiv_prod (CM.A1_comm_W hc (w := w))
+  obtain ⟨ep⟩ := nonempty_mulEquiv_prod (CM.A1_comm_W hc (w := w))
     (CM.A1_inf_W hc hTM' hCT ha haU hwM hwa hw)
   exact ⟨(MulEquiv.subgroupCongr hce).trans (ep.trans ((MulEquiv.prodCongr eA eW).trans
     MulEquiv.prodComm))⟩
@@ -262,10 +247,10 @@ theorem commutator_cent_eq (hc : Ctx19 S U M V x z A B R)
       rw [← hce]; exact g₁.2
     have hg₂ : (g₂ : G) ∈ (A ⊓ centralizer ({w} : Set G)) ⊔ (zpowers w ⊔ U) := by
       rw [← hce]; exact g₂.2
-    obtain ⟨y₁, hy₁, ω₁, hω₁, h₁⟩ := SU5.mem_sup_of_commute (CM.A1_comm_W hc) hg₁
-    obtain ⟨y₂, hy₂, ω₂, hω₂, h₂⟩ := SU5.mem_sup_of_commute (CM.A1_comm_W hc) hg₂
+    obtain ⟨y₁, hy₁, ω₁, hω₁, h₁⟩ := mem_sup_of_comm (CM.A1_comm_W hc) hg₁
+    obtain ⟨y₂, hy₂, ω₂, hω₂, h₂⟩ := mem_sup_of_comm (CM.A1_comm_W hc) hg₂
     rw [← h₁, ← h₂]
-    rw [commutator_mul_central (CM.A1_comm_W hc y₁ hy₁ ω₁ hω₁) (CM.A1_comm_W hc y₁ hy₁ ω₂ hω₂)
+    rw [commutator_eq_of_commute (CM.A1_comm_W hc y₁ hy₁ ω₁ hω₁) (CM.A1_comm_W hc y₁ hy₁ ω₂ hω₂)
       (CM.A1_comm_W hc y₂ hy₂ ω₁ hω₁) (CM.A1_comm_W hc y₂ hy₂ ω₂ hω₂)
       (Cfg.A_comm hc y₁ hy₁.1 y₂ hy₂.1)]
     exact comm_mem_U_of_W hc hTM' hwM hω₁ hω₂

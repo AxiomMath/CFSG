@@ -103,7 +103,7 @@ theorem e9_eq_sup_of_sp4 (h35 : Lemma1435) (h36 : A36ForSQTK) (hlist : SQTKList3
   have hKzG : conjClosure (oTwoUpper H) (mcOf T) ≤ mcOf T := le_of_mem_cComp hKz
   have hTG : T ≤ mcOf T := hred.isHTM.1.1.trans (S.le_mcOf hred.isHTM)
   have : (imageOTwoQuot (mcOf T) (conjClosure (oTwoUpper H) (mcOf T))).Normal :=
-    q_normal_image_of_normal hKzG (le_normalizer_conjClosure _ _)
+    normal_image_of_normalizes hKzG (le_normalizer_conjClosure _ _)
   have hZ : ∀ n ∈ imageOTwoQuot (mcOf T) (conjClosure (oTwoUpper H) (mcOf T)),
       (∀ m ∈ imageOTwoQuot (mcOf T) (conjClosure (oTwoUpper H) (mcOf T)), n * m = m * n) →
         n = 1 := by
@@ -168,7 +168,7 @@ theorem e9_normalizer_le_of_E2 (h35 : Lemma1435) (_h36 : A36ForSQTK) (_hlist : S
     (hloc.normalizer_le (e9_hX_of_eq_sup S hG) hHU hNs
       (fun A hHA hA r hr hd => e9_primes_of_solvable S hred hmax hshape' hHA hA r hr hd)
       (fun P hPL hP3 => E9P2.Sp4.card_le_nine_of_sp4_four hcard ψ₀ hPL hP3)
-      (q_image_mono h1) (q_image_mono h2))
+      (imageOTwoQuot_mono h1) (imageOTwoQuot_mono h2))
 
 end Case
 

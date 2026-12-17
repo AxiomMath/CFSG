@@ -4,6 +4,9 @@ public import CFSG.HardMathSupport.Solomon.Coordinator.L514V
 public import CFSG.HardMathSupport.Solomon.Coordinator.L514VInnL2
 public import CFSG.HardMathSupport.Solomon.Coordinator.L514T
 public import CFSG.HardMathSupport.Solomon.Coordinator.L3NoSLInner
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 
@@ -40,10 +43,10 @@ theorem l514vinn_inn_core (hY : CFSG.Open.IsQuasisimple Y) (hK : PiField π p f 
     have hcQ : Subgroup.center
         (↥(slPi π 3 (p ^ f) K) ⧸ Subgroup.center ↥(slPi π 3 (p ^ f) K)) = ⊥ :=
       Group.IsPerfect.center_quotient_center_eq_bot _
-    have hZ : Subgroup.center Y = ⊥ := center_eq_bot_of_mulEquiv_of_center_eq_bot e hcQ
+    have hZ : Subgroup.center Y = ⊥ := GorensteinWalter.center_eq_bot_of_mulEquiv e hcQ
     apply hα1
     refine eq_one_of_inndiag_model hY pkg.good ((barEquivBot hZ).trans (e.trans pkg.η)) ?_ hf
-    rw [congr_trans', congr_barEquivBot, congr_trans']
+    rw [congr_trans_apply, congr_barEquivBot, congr_trans_apply]
     exact pkg.good.down ((mem_commutator_congr (MulAut.congr pkg.η)).2
       ((mem_commutator_congr (MulAut.congr e)).2 hcomm))
   refine ⟨hnf, ?_⟩
@@ -91,7 +94,7 @@ section Main
 theorem inputL3inn_holds : InputL3inn innAutDerivedVocab := by
   intro G _ _ K g r hY hr hg3 hInn hnot
   obtain ⟨hgN, hin⟩ := hInn
-  have hα3 := barAut_pow_three hgN hg3
+  have hα3 := LocalAnalysis.GLTheoremA.K148F.k148f_barAut_pow_three hgN hg3
   have hα1 : barAut 3 K ⟨g, hgN⟩ ≠ 1 := fun h => hnot ⟨hgN, h⟩
   have hcomm : barAut 3 K ⟨g, hgN⟩ ∈ commutator (MulAut (barOf 3 K)) :=
     innAutDerivedVocab_le_commutator hY hin

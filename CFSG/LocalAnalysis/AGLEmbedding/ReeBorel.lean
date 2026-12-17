@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.AGLEmbedding.ReeFacts
 import CFSG.LocalAnalysis.AGLEmbedding.LinTwoBorel
 import CFSG.LocalAnalysis.AGLEmbedding.LinTwoBorelAux
 import CFSG.LocalAnalysis.AGLEmbedding.LinTwoReduced
+import CFSG.Mathlib.GroupTheory.GroupAction.ConjAct
 
 public section
 
@@ -23,7 +24,7 @@ theorem stmtReeBorel_of (hKR2 : KFactReeSylowCenterTorus) (hKR3 : KFactReeCenter
   set F := GaloisField 3 d.1.fieldExponent
   set Ub : Subgroup Y := (Rb : Subgroup Y) ⊓ K with hUbdef
   set Z : Subgroup Y := Ub ⊓ Subgroup.centralizer (Ub : Set Y) with hZdef
-  obtain ⟨TK, hTK⟩ := exists_sylow_map_subtype_eq_inf K Rb
+  obtain ⟨TK, hTK⟩ := LocalAnalysis.RankThreeTheoremC.Generic41Spor.exists_sylow_inf_normal K Rb
   rw [← hUbdef] at hTK
   have hTKmem : ∀ k : K, k ∈ (TK : Subgroup K) ↔ (k : Y) ∈ Ub := fun k => by
     rw [← hTK]
@@ -106,7 +107,7 @@ theorem stmtReeBorel_of (hKR2 : KFactReeSylowCenterTorus) (hKR3 : KFactReeCenter
     simpa [ψ] using h
   have h2 : (2 : F) ≠ 0 := Ring.two_ne_zero (by rw [ringChar.eq F 3]; norm_num)
   have hinj : Function.Injective (MulAut.conjNormal (H := K) : Y →* MulAut K) := by
-    rw [← MonoidHom.ker_eq_bot_iff, ker_conjNormal_eq_centralizer, hC]
+    rw [← MonoidHom.ker_eq_bot_iff, ker_conjNormal, hC]
   refine ⟨?_, inf_le_right.trans hCZ, ⟨ψ, hψ, hψZ, hcY₀⟩, ?_, ?_⟩
   ·
     intro W hWY₀ hY₀W

@@ -2,6 +2,8 @@ module
 
 public import CFSG.Quasithin.H13.J4TypeFinal
 public import CFSG.Sporadic.J4.QTOutChar
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Center_3
 
 public section
 
@@ -9,7 +11,7 @@ namespace CFSG.Quasithin.ModJ4
 
 open CFSG.Sporadic.J4 CFSG.Sporadic.J4.Native CFSG.Sporadic.J4.QT
 open CFSG.Quasithin.H13.J4 (IsAutTripleM22 IsTypeJ4Centralizer M22 center_M22 commutator_M22
-  normal_mulAut_M22 mem_center_map_iff twoCentral_of_mulEquiv concreteJ4_typeJ4)
+  normal_mulAut_M22 twoCentral_of_mulEquiv concreteJ4_typeJ4)
 
 theorem tlc_z0_mem_center_P0 :
     eta uJ 11 1131 ∈ P0 ∧ ∀ y ∈ P0, y * eta uJ 11 1131 = eta uJ 11 1131 * y := by
@@ -37,7 +39,7 @@ theorem tlc_isTypeJ4Centralizer_z0 :
     Sylow.ofCard P0 (by rw [card_P0 j4Facts.mat j4Facts, card_J_factorization j4Facts])
   have hP : (P : Subgroup J) = P0 := rfl
   have hS : eta uJ 11 1131 ∈ (Subgroup.center (P : Subgroup J)).map (P : Subgroup J).subtype :=
-    mem_center_map_iff.2 ⟨by rw [hP]; exact hzP, by rw [hP]; exact hzc⟩
+    SteinbergBQ.mem_map_center_subtype.2 ⟨by rw [hP]; exact hzP, by rw [hP]; exact hzc⟩
   obtain ⟨z', hz'⟩ : ∃ y, (seedEquiv j4Facts.mat).symm (eta uJ 11 1131) = y := ⟨_, rfl⟩
   obtain ⟨hord, S', hS'⟩ := @twoCentral_of_mulEquiv J CFSG.Blueprint.NativeSporadic.J4
     (Subgroup.toGroup J) Units.instGroup _ _ _ _ hS (seedEquiv j4Facts.mat).symm hz'

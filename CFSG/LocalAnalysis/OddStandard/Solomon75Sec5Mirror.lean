@@ -15,15 +15,6 @@ section Equivariance
 
 variable {X : Type} [Group X]
 
-theorem normalizer_map_mulEquiv (φ : X ≃* X) (H : Subgroup X) :
-    normalizer ((H.map φ.toMonoidHom : Subgroup X) : Set X) =
-      (normalizer (H : Set X)).map φ.toMonoidHom :=
-  (Subgroup.map_normalizer_eq_of_bijective H φ.bijective).symm
-
-theorem map_inf_mulEquiv (φ : X ≃* X) (H K : Subgroup X) :
-    (H ⊓ K).map φ.toMonoidHom = H.map φ.toMonoidHom ⊓ K.map φ.toMonoidHom :=
-  Subgroup.map_inf_eq _ _ _ φ.injective
-
 theorem oddCoreOf_map_mulEquiv (φ : X ≃* X) (H : Subgroup X) :
     oddCoreOf (H.map φ.toMonoidHom) = (oddCoreOf H).map φ.toMonoidHom :=
   pPrimeCoreOf_map_mulEquiv φ H
@@ -70,45 +61,15 @@ theorem oddTwoCoreOf_map_mulEquiv (φ : X ≃* X) (H : Subgroup X) :
     rw [← hmk, ← h3]
     exact Subgroup.mem_map_of_mem _ hh
 
-theorem mem_map_mulEquiv_iff (φ : X ≃* X) (K : Subgroup X) (x : X) :
-    φ x ∈ K.map φ.toMonoidHom ↔ x ∈ K := by
-  rw [Subgroup.mem_map_equiv]
-  simp
-
-theorem mem_normalizer_map_iff (φ : X ≃* X) (K : Subgroup X) (x : X) :
-    φ x ∈ normalizer ((K.map φ.toMonoidHom : Subgroup X) : Set X) ↔
-      x ∈ normalizer (K : Set X) := by
-  rw [normalizer_map_mulEquiv, mem_map_mulEquiv_iff]
-
-theorem mem_centralizerSection_map (φ : X ≃* X) (K M : Subgroup X) (x : X) :
-    φ x ∈ centralizerSection (K.map φ.toMonoidHom) (M.map φ.toMonoidHom) ↔
-      x ∈ centralizerSection K M := by
-  show (φ x ∈ normalizer ((K.map φ.toMonoidHom : Subgroup X) : Set X) ∧
-      φ x ∈ normalizer ((M.map φ.toMonoidHom : Subgroup X) : Set X) ∧
-      ∀ k ∈ K.map φ.toMonoidHom, ⁅k, φ x⁆ ∈ M.map φ.toMonoidHom) ↔
-    (x ∈ normalizer (K : Set X) ∧ x ∈ normalizer (M : Set X) ∧ ∀ k ∈ K, ⁅k, x⁆ ∈ M)
-  rw [mem_normalizer_map_iff, mem_normalizer_map_iff]
-  refine and_congr_right fun _ => and_congr_right fun _ => ?_
-  constructor
-  · intro h k hk
-    have := h (φ k) ((mem_map_mulEquiv_iff φ K k).2 hk)
-    rw [← map_commutatorElement] at this
-    exact (mem_map_mulEquiv_iff φ M _).1 this
-  · intro h k hk
-    obtain ⟨k₀, hk₀, rfl⟩ := hk
-    have h1 : ⁅φ.toMonoidHom k₀, φ x⁆ = φ ⁅k₀, x⁆ := (map_commutatorElement φ k₀ x).symm
-    rw [h1]
-    exact (mem_map_mulEquiv_iff φ M _).2 (h k₀ hk₀)
-
 theorem zStar_map_mulEquiv (φ : X ≃* X) (H : Subgroup X) :
     zStar (H.map φ.toMonoidHom) = (zStar H).map φ.toMonoidHom := by
   ext y
   obtain ⟨x, rfl⟩ := φ.surjective y
-  rw [mem_map_mulEquiv_iff]
+  rw [mem_map_mulEquiv_iff_aux]
   show (φ x ∈ H.map φ.toMonoidHom ∧
       φ x ∈ centralizerSection (H.map φ.toMonoidHom) (pPrimeCoreOf 2 (H.map φ.toMonoidHom))) ↔
     (x ∈ H ∧ x ∈ centralizerSection H (pPrimeCoreOf 2 H))
-  rw [pPrimeCoreOf_map_mulEquiv, mem_centralizerSection_map, mem_map_mulEquiv_iff]
+  rw [pPrimeCoreOf_map_mulEquiv, mem_centralizerSection_map, mem_map_mulEquiv_iff_aux]
 
 theorem IsSylowTwoIn.map_mulEquiv {W Q : Subgroup X} (h : IsSylowTwoIn W Q) (φ : X ≃* X) :
     IsSylowTwoIn (W.map φ.toMonoidHom) (Q.map φ.toMonoidHom) := by
@@ -173,10 +134,10 @@ theorem Sec5Data.map {n : ℕ} {z : X} {Z : Subgroup X}
       have hcomm' : ∀ k ∈ K0 X n (normalizer (Z : Set X)),
           ⁅k, s⁆ ∈ pPrimeCoreOf 2 (K0 X n (normalizer (Z : Set X))) := by
         intro k hk
-        have h1 := hcomm (φ k) (by rw [hK0]; exact (mem_map_mulEquiv_iff φ _ k).2 hk)
+        have h1 := hcomm (φ k) (by rw [hK0]; exact (mem_map_mulEquiv_iff_aux φ _ k).2 hk)
         rw [hK0, pPrimeCoreOf_map_mulEquiv] at h1
         have h2 : ⁅φ k, φ s⁆ = φ ⁅k, s⁆ := (map_commutatorElement φ k s).symm
-        exact (mem_map_mulEquiv_iff φ _ _).1 (h2 ▸ h1)
+        exact (mem_map_mulEquiv_iff_aux φ _ _).1 (h2 ▸ h1)
       have hb := h.l52.b s hsN hs2 hcomm'
       have hb' := congrArg (Subgroup.map φ.toMonoidHom) hb
       have hcen : (centralizer ({s} : Set X)).map φ.toMonoidHom =
@@ -229,15 +190,15 @@ theorem Sec5Data.map {n : ℕ} {z : X} {Z : Subgroup X}
       show (x ∈ Sec5Syl S ∧ ∃ g : X, g⁻¹ * x * g ∈ Z) ↔ x ∈ Z
       constructor
       · rintro ⟨hxS, g, hg⟩
-        have hφ : φ x ∈ Z.map φ.toMonoidHom := hx.1 ⟨(mem_map_mulEquiv_iff φ _ x).2 hxS, φ g, by
+        have hφ : φ x ∈ Z.map φ.toMonoidHom := hx.1 ⟨(mem_map_mulEquiv_iff_aux φ _ x).2 hxS, φ g, by
           have : (φ g)⁻¹ * φ x * φ g = φ (g⁻¹ * x * g) := by simp
           rw [this]
-          exact (mem_map_mulEquiv_iff φ Z _).2 hg⟩
-        exact (mem_map_mulEquiv_iff φ Z x).1 hφ
+          exact (mem_map_mulEquiv_iff_aux φ Z _).2 hg⟩
+        exact (mem_map_mulEquiv_iff_aux φ Z x).1 hφ
       · intro hxZ
-        have hφ : φ x ∈ Z.map φ.toMonoidHom := (mem_map_mulEquiv_iff φ Z x).2 hxZ
+        have hφ : φ x ∈ Z.map φ.toMonoidHom := (mem_map_mulEquiv_iff_aux φ Z x).2 hxZ
         obtain ⟨hxS', -⟩ := hx.2 hφ
-        exact ⟨(mem_map_mulEquiv_iff φ _ x).1 hxS', 1, by simpa using hxZ⟩
+        exact ⟨(mem_map_mulEquiv_iff_aux φ _ x).1 hxS', 1, by simpa using hxZ⟩
 
 theorem Sec5Data.mirror {n : ℕ} {z : X} {Z : Subgroup X}
     {S : Sylow 2 ↥(normalizer (Z : Set X))} (h : Sec5Data X n z Z S) (g : X) :

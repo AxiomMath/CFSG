@@ -3,6 +3,10 @@ module
 public import CFSG.LocalAnalysis.EvenSmallLie.UnitarySix.YamadaSec3Inter
 public import CFSG.LocalAnalysis.EvenSmallLie.UnitarySix.YamadaInputsSylow
 import CFSG.Certificates.Kernel.RankThree.F2Perm
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import Certificates.Kernel.UnitarySix.Sec3.G3600
+import Certificates.Kernel.UnitarySix.Sec3.Sound.Elt3600
+import Certificates.Kernel.UnitarySix.Sec3.Sound.Glue3600
 
 public noncomputable section
 
@@ -36,7 +40,7 @@ theorem conj_mem_grp {c : ChainData} {g : Equiv.Perm (Fin 693)}
 
 theorem mem_normalizer_grp {c : ChainData} {g : Equiv.Perm (Fin 693)}
     (h : ∀ w ∈ c.gens, g * wP w * g⁻¹ ∈ c.grp) : g ∈ Subgroup.normalizer (c.grp : Set _) :=
-  YamadaInputs.mem_normalizer_of_conj_mem (conj_mem_grp h)
+  mem_normalizer_of_forall (conj_mem_grp h)
 
 theorem grp_append {c c₁ c₂ : ChainData} (h : c.gens = c₁.gens ++ c₂.gens) :
     c.grp = c₁.grp ⊔ c₂.grp := by
@@ -48,17 +52,17 @@ theorem grp_append {c c₁ c₂ : ChainData} (h : c.gens = c₁.gens ++ c₂.gen
 
 theorem rep_wA_gens {c : ChainData} (hg : c.GensOK) {w : List ℕ} (hw : w ∈ c.gens) :
     Rep 693 (wA w) (wP w) :=
-  rep_wA tabs_check w (hg w hw)
+  rep_wA CertificateChecks.KernelU6.Sec3.tabs_k w (hg w hw)
 
 theorem K1A1_fix0 : ∀ x ∈ chK1A1.grp, x 0 = 0 := by
-  have h := fix_check
+  have h := CertificateChecks.KernelU6.Sec3.fix_k
   unfold fixCheck at h
   simp only [Bool.and_eq_true] at h
   exact grp_fixO gensOK_chK1A1 (by norm_num) h.2
 
 theorem ka1_spec : ∀ a ∈ chA1.grp, a = 1 ∨ (a ∉ chK1.grp ∧ pu₁ * a * pu₁⁻¹ ∉ chK1A1.grp) := by
   intro x hx
-  obtain ⟨a, hX, h⟩ := ka1_check x hx
+  obtain ⟨a, hX, h⟩ := CertificateChecks.KernelU6.Sec3.ka1_k' x hx
   unfold ka1At at h
   simp only [Bool.and_eq_true, Bool.or_eq_true, Bool.not_eq_true', bne_iff_ne, ne_eq] at h
   rcases h with h | ⟨h1, h2⟩
@@ -71,7 +75,7 @@ theorem ka1_spec : ∀ a ∈ chA1.grp, a = 1 ∨ (a ∉ chK1.grp ∧ pu₁ * a *
 
 theorem ka2_spec : ∀ a ∈ chA2.grp, a = 1 ∨ (a ∉ chK2.grp ∧ pu₂ * a * pu₂⁻¹ ∉ chK2A2.grp) := by
   intro x hx
-  obtain ⟨a, hX, h⟩ := ka2_check x hx
+  obtain ⟨a, hX, h⟩ := CertificateChecks.KernelU6.Sec3.ka2_k' x hx
   unfold ka2At at h
   simp only [Bool.and_eq_true, Bool.or_eq_true, Bool.not_eq_true'] at h
   rcases h with h | ⟨h1, h2⟩
@@ -84,7 +88,7 @@ theorem ka2_spec : ∀ a ∈ chA2.grp, a = 1 ∨ (a ∉ chK2.grp ∧ pu₂ * a *
 
 theorem uNorm_spec : (∀ w ∈ chK1.gens, pu₁ * wP w * pu₁⁻¹ ∈ chK1.grp) ∧
     ∀ w ∈ chK2.gens, pu₂ * wP w * pu₂⁻¹ ∈ chK2.grp := by
-  have h := uNorm_check
+  have h := CertificateChecks.KernelU6.Sec3.uNorm_k'
   unfold uNormCheck at h
   simp only [Bool.and_eq_true] at h
   refine ⟨fun w hw => ?_, fun w hw => ?_⟩
@@ -95,7 +99,7 @@ theorem uNorm_spec : (∀ w ∈ chK1.gens, pu₁ * wP w * pu₁⁻¹ ∈ chK1.gr
 
 theorem kNorm_spec : (∀ k ∈ chK1.gens, ∀ a ∈ chA1.gens, wP k * wP a * (wP k)⁻¹ ∈ chA1.grp) ∧
     ∀ k ∈ chK2.gens, ∀ a ∈ chA2.gens, wP k * wP a * (wP k)⁻¹ ∈ chA2.grp := by
-  have h := kNorm_check
+  have h := CertificateChecks.KernelU6.Sec3.kNorm_k'
   unfold kNormCheck at h
   simp only [Bool.and_eq_true] at h
   refine ⟨fun k hk a ha => ?_, fun k hk a ha => ?_⟩
@@ -108,7 +112,7 @@ theorem kNorm_spec : (∀ k ∈ chK1.gens, ∀ a ∈ chA1.gens, wP k * wP a * (w
 
 theorem fix_spec : (∀ w ∈ chS.gens, wP w 0 = 0) ∧
     (∀ p : Fin 693, p ≠ 0 → ∃ w ∈ chS.gens, wP w p ≠ p) ∧ ∀ w ∈ chK1A1.gens, wP w 0 = 0 := by
-  have h := fix_check
+  have h := CertificateChecks.KernelU6.Sec3.fix_k
   unfold fixCheck at h
   simp only [Bool.and_eq_true] at h
   obtain ⟨⟨h1, h2⟩, h3⟩ := h
@@ -128,7 +132,7 @@ theorem fix_spec : (∀ w ∈ chS.gens, wP w 0 = 0) ∧
     exact Fin.ext (by rw [← (rep_wA_gens gensOK_chK1A1 hw) 0]; exact this)
 
 theorem chT1_le_chK1 : chT1.grp ≤ chK1.grp := grp_le fun w hw => by
-  have h := t1K1_check
+  have h := CertificateChecks.KernelU6.Sec3.t1K1_k'
   unfold t1K1Check at h
   exact (mem_chK1_iff (rep_wA_gens gensOK_chT1 hw)).2 (all_O_spec h w hw)
 
@@ -142,7 +146,7 @@ theorem chT1_eq_inf : chT1.grp = chS.grp ⊓ chK1.grp := by
   exact Nat.le_of_dvd (by norm_num) (Nat.dvd_gcd h1 h2)
 
 theorem labT1_inv : ∀ y ∈ chT1.grp, ∀ p : Fin 693, labT1[(y p : ℕ)]! = labT1[(p : ℕ)]! := by
-  have h := labT1_check
+  have h := CertificateChecks.KernelU6.Sec3.labT1_k
   unfold labT1Check at h
   simp only [Bool.and_eq_true] at h
   let H : Subgroup (Equiv.Perm (Fin 693)) :=
@@ -159,7 +163,7 @@ theorem labT1_inv : ∀ y ∈ chT1.grp, ∀ p : Fin 693, labT1[(y p : ℕ)]! = l
 theorem norm_spec : ∀ k ∈ chK1.grp, (∀ w ∈ chS.gens, k * wP w * k⁻¹ ∈ chS.grp) →
     k ∈ chSJ.grp := by
   intro x hx hn
-  obtain ⟨a, hX, h⟩ := norm_check x hx
+  obtain ⟨a, hX, h⟩ := CertificateChecks.KernelU6.Sec3.norm_k' x hx
   have hv := validA_of_rep hX
   unfold normAt at h
   have hT : (chT1.O.all fun s => labT1[a[s[9]!]!]! == labT1[a[9]!]!) = true := by
@@ -265,10 +269,6 @@ theorem grp_fix {c : ChainData} {p : Fin 693} (h : ∀ w ∈ c.gens, wP w p = p)
   | mul x y _ _ hx hy => rw [Equiv.Perm.mul_apply, hy, hx]
   | inv x _ hx => rw [Equiv.Perm.inv_eq_iff_eq, hx]
 
-theorem S_fix : ∀ s ∈ chS.grp, s 0 = 0 := grp_fix fix_spec.1
-
-theorem K1A1_fix : ∀ x ∈ chK1A1.grp, x 0 = 0 := grp_fix fix_spec.2.2
-
 theorem fix_unique {p : Fin 693} (h : ∀ s ∈ chS.grp, s p = p) : p = 0 := by
   by_contra hp
   obtain ⟨w, hw, hne⟩ := fix_spec.2.1 p hp
@@ -280,7 +280,7 @@ theorem normalizer_fix {x : Equiv.Perm (Fin 693)}
     have h1 : x⁻¹ * s * x ∈ chS.grp := by
       have := (Subgroup.mem_normalizer_iff.1 (inv_mem hx) s).1 hs
       simpa using this
-    have h2 := S_fix _ h1
+    have h2 := S_fix0 _ h1
     simp only [Equiv.Perm.mul_apply] at h2
     rw [Equiv.Perm.inv_eq_iff_eq] at h2
     exact h2

@@ -2,6 +2,7 @@ module
 
 public import CFSG.RankThree.PartOne.U5K.Pkg.Order
 public import CFSG.RankThree.PartOne.U5K.Model
+import CFSG.Mathlib.FieldTheory.Finite.GaloisField
 
 public section
 
@@ -10,19 +11,6 @@ namespace CFSG.RankThree.PartOne.U5K.Pkg
 open Polynomial
 open CFSG.Assembly.RankThreeEven (projSU)
 open CFSG.Open (ordTwistedA)
-
-theorem card_galoisField_two_zero : Nat.card (GaloisField 2 0) = 2 := by
-  have h0 : (X ^ 2 ^ 0 - X : (ZMod 2)[X]) = 0 := by simp
-  unfold GaloisField
-  rw [h0]
-  set L := SplittingField (0 : (ZMod 2)[X])
-  have hbt : (⊥ : Subalgebra (ZMod 2) L) = ⊤ := by
-    rw [← IsSplittingField.adjoin_rootSet L (0 : (ZMod 2)[X]), Polynomial.rootSet_zero,
-      Algebra.adjoin_empty]
-  have h1 : Module.finrank (ZMod 2) L = 1 := Subalgebra.bot_eq_top_iff_finrank_eq_one.1 hbt
-  have := FiniteField.pow_finrank_eq_natCard 2 L
-  rw [h1, pow_one] at this
-  exact this.symm
 
 theorem card_projSU_zero_dvd : Nat.card (projSU 5 2 0) ∣ 9999360 := by
   have hF : Nat.card (GaloisField 2 (2 * 0)) = 2 := card_galoisField_two_zero

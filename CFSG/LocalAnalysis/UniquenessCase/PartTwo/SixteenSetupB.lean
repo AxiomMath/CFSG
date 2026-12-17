@@ -8,6 +8,7 @@ public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenDefsB
 public import CFSG.LocalAnalysis.WeakClosure81.SixTwo
 public import CFSG.RankThree.PartTwo.Sec4.Census.Item44TwoCoverModels
 public import CFSG.Sporadic.Schreier.J4SSylowBase
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
 
 public section
 
@@ -19,32 +20,20 @@ open scoped commutatorElement Pointwise
 
 variable {G : Type} [Group G] [Finite G]
 
-omit [Finite G] in
-private theorem s16b_eq_of_mem_zpowers {w x : G} (hw2 : w ^ 2 = 1) (hx : x ∈ Subgroup.zpowers w)
-    (hx1 : x ≠ 1) : x = w := by
-  obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.1 hx
-  rcases Int.even_or_odd' k with ⟨n, rfl | rfl⟩
-  · exfalso
-    apply hx1
-    rw [zpow_mul]
-    simp [hw2]
-  · rw [zpow_add, zpow_mul]
-    simp [hw2]
-
-private theorem s16b_gamma_le_of_centralizer_le {M : Subgroup G} {w : G} (hw2 : w ^ 2 = 1)
+public theorem s16b_gamma_le_of_centralizer_le {M : Subgroup G} {w : G} (hw2 : w ^ 2 = 1)
     (hC : centralizer ({w} : Set G) ≤ M) : rankThreeGamma 1 2 (Subgroup.zpowers w) ≤ M := by
   refine rankThreeGamma_le_of_normalizer_le (V₀ := Subgroup.zpowers w) (fun X hX hX1 => ?_)
     le_rfl
   obtain ⟨x, hx1⟩ := (Subgroup.ne_bot_iff_exists_ne_one).1 hX1
   have hxw : (x : G) = w :=
-    s16b_eq_of_mem_zpowers hw2 (hX x.2) (fun h => hx1 (Subtype.ext h))
+    c23_eq_of_mem_zpowers hw2 (hX x.2) (fun h => hx1 (Subtype.ext h))
   have hwX : w ∈ X := hxw ▸ x.2
   intro n hn
   have hn' : n * w * n⁻¹ ∈ X := (Subgroup.mem_normalizer_iff.1 hn w).1 hwX
   have hne : n * w * n⁻¹ ≠ 1 := fun h => by
     have : w = 1 := by simpa using h
     exact hx1 (Subtype.ext (hxw.trans this))
-  have hnw : n * w * n⁻¹ = w := s16b_eq_of_mem_zpowers hw2 (hX hn') hne
+  have hnw : n * w * n⁻¹ = w := c23_eq_of_mem_zpowers hw2 (hX hn') hne
   apply hC
   rw [Subgroup.mem_centralizer_iff]
   intro y hy

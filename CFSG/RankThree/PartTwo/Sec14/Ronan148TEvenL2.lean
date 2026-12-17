@@ -12,6 +12,7 @@ import CFSG.GroupTheory.ABGLocalTools.PStabilityQSL2
 import CFSG.GroupTheory.PCore.SubgroupCore
 import CFSG.ThirdParty.QiuzhenCFSG.FeitThompson.PCore.PPrimeCore
 import CFSG.LocalAnalysis.ComponentInitial.LinearFlagOrder
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
 
 public section
 
@@ -21,58 +22,6 @@ open CFSG CFSG.RankThree CFSG.RankThree.PartTwo CFSG.RankThree.LocalRank CFSG.Go
   CFSG.GH74.GLS
 open CFSG.Assembly.LowTwoRank (StatedClassicalModel)
 open CFSG.RankThree.PartTwo.KFacts (IsInnerAut)
-
-theorem le_center_of_normal_of_card_eq_two {G : Type*} [Group G] {N : Subgroup G} (hN : N.Normal)
-    (h2 : Nat.card N = 2) : N ≤ Subgroup.center G := by
-  intro n hn
-  rw [Subgroup.mem_center_iff]
-  intro g
-  by_cases hn1 : n = 1
-  · rw [hn1, mul_one, one_mul]
-  have hc : g * n * g⁻¹ ∈ N := hN.conj_mem n hn g
-  have hc1 : g * n * g⁻¹ ≠ 1 := by
-    intro h
-    apply hn1
-    calc n = g⁻¹ * (g * n * g⁻¹) * g := by group
-      _ = 1 := by rw [h]; group
-  have hcn : g * n * g⁻¹ = n := by
-    by_contra hne
-    have h3 : 3 ≤ Nat.card N := by
-      have hfin : Finite N := Nat.finite_of_card_ne_zero (by rw [h2]; norm_num)
-      have := Fintype.ofFinite N
-      classical
-      have hsub : ({1, ⟨n, hn⟩, ⟨_, hc⟩} : Finset N).card = 3 := by
-        rw [Finset.card_insert_of_notMem, Finset.card_pair]
-        · intro h
-          exact hne (congrArg Subtype.val h).symm
-        · simp only [Finset.mem_insert, Finset.mem_singleton, not_or]
-          exact ⟨fun h => hn1 (congrArg Subtype.val h).symm,
-            fun h => hc1 (congrArg Subtype.val h).symm⟩
-      rw [Nat.card_eq_fintype_card, ← hsub]
-      exact Finset.card_le_univ _
-    omega
-  calc g * n = g * n * g⁻¹ * g := by group
-    _ = n * g := by rw [hcn]
-
-theorem pPrimeCore_psl2_of_card_eq_two {F : Type} [Field F] [Finite F] (hF : Nat.card F = 2) :
-    CFSG.pPrimeCore 3 (PSL2 F) = ⊥ := by
-  set N := CFSG.pPrimeCore 3 (PSL2 F) with hNdef
-  have hc := CFSG.coprime_card_pPrimeCore 3 (PSL2 F)
-  have hN : N.Normal := CFSG.pPrimeCore_normal
-  have h6 : Nat.card (PSL2 F) ∣ 6 := by
-    have h1 : Nat.card (Matrix.SpecialLinearGroup (Fin 2) F) = 6 := by
-      rw [CFSG.LocalAnalysis.ComponentInitial.LinearFlag.card_SL_eq (by norm_num), hF]
-      decide
-    rw [← h1]
-    exact Subgroup.card_quotient_dvd_card _
-  have hd : Nat.card N ∣ 2 := by
-    have h1 : Nat.card N ∣ 3 * 2 := (Subgroup.card_subgroup_dvd_card N).trans h6
-    exact hc.symm.dvd_of_dvd_mul_left h1
-  rcases (Nat.dvd_prime Nat.prime_two).mp hd with h | h
-  · exact Subgroup.card_eq_one.mp h
-  · have hle := le_center_of_normal_of_card_eq_two hN h
-    rw [psl2_center_eq_bot F] at hle
-    exact eq_bot_iff.mpr hle
 
 section Model
 

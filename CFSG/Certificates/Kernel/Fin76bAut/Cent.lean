@@ -4,6 +4,7 @@ public import CFSG.Certificates.Kernel.Fin76bAut.Dict
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Fin76b.TS8E614Def
 import CFSG.Certificates.Kernel.Spor.PcompFacts
 import CFSG.Certificates.Kernel.Spor.PK.Basic
+import CFSG.Init.Core
 
 public section
 
@@ -29,17 +30,17 @@ theorem eInvK_spec {p : ℕ} (h : eInvK p = true) : (∀ a < 32, eG p (eG p a) =
   unfold eInvK sqIdK at h
   simp only [bAnd_eq, Bool.and_eq_true] at h
   obtain ⟨⟨-, hsq⟩, hne⟩ := h
-  have e1 : eC p p = eId := beq_t.1 hsq
+  have e1 : eC p p = eId := beq_eq_true.1 hsq
   refine ⟨fun a ha => by rw [← eG_eC p p ha, e1, eG_eId ha], fun e => ?_⟩
-  rw [e, bIf_eq, ite_eq_left (beq_t.2 rfl)] at hne
+  rw [e, bIf_eq, ite_eq_left (beq_eq_true.2 rfl)] at hne
   exact Bool.false_ne_true hne
 
 theorem eInvK_of {p : ℕ} (hc : canonK 32 6 63 192 p = true) (hsq : ∀ a < 32, eG p (eG p a) = a)
     (hne : p ≠ eId) : eInvK p = true := by
   unfold eInvK sqIdK
   simp only [bAnd_eq, Bool.and_eq_true]
-  refine ⟨⟨hc, beq_t.2 (eC_eq_eId hsq)⟩, ?_⟩
-  rw [bIf_eq, ite_eq_right fun e => hne (beq_t.1 e)]
+  refine ⟨⟨hc, beq_eq_true.2 (eC_eq_eId hsq)⟩, ?_⟩
+  rw [bIf_eq, ite_eq_right fun e => hne (beq_eq_true.1 e)]
 
 theorem eClsK_spec {cnt nr nv : ℕ} {T REP IV ICL ICJ : ℕ → ℕ}
     (h : eClsK cnt T nr REP nv IV ICL ICJ = true) :
@@ -50,12 +51,12 @@ theorem eClsK_spec {cnt nr nv : ℕ} {T REP IV ICL ICJ : ℕ → ℕ}
   unfold eClsK at h
   rw [bAnd_eq, bAnd_eq, Bool.and_eq_true, Bool.and_eq_true] at h
   obtain ⟨-, hc, hq⟩ := h
-  refine ⟨beq_t.1 hc, fun q hq' => ?_⟩
+  refine ⟨beq_eq_true.1 hc, fun q hq' => ?_⟩
   have h1 := allN_iff.1 hq q hq'
   simp only [strictB_eq, bAnd_eq, Bool.and_eq_true] at h1
   obtain ⟨h1, h2, h3, h4, h5, h6⟩ := h1
   refine ⟨Nat.le_of_ble_eq_true h1, Nat.le_of_ble_eq_true h2, Nat.le_of_ble_eq_true h3, h4,
-    fun hq1 => ?_, beq_t.1 h6⟩
+    fun hq1 => ?_, beq_eq_true.1 h6⟩
   have hq1' : Nat.blt (Nat.succ q) nv = true := Nat.blt_eq.mpr hq1
   rw [bIf_eq, ite_eq_left hq1'] at h5
   exact Nat.blt_eq.mp h5
@@ -65,7 +66,7 @@ theorem e614K_spec {GN k cnt nr : ℕ} {T REP : ℕ → ℕ} (h : e614K GN k cnt
   intro r hr
   have h1 := allN_iff.1 h r hr
   rw [strictB_eq] at h1
-  exact beq_t.1 h1
+  exact beq_eq_true.1 h1
 
 theorem all_of_sorted {n m : ℕ} {f : ℕ → Bool} {V : ℕ → ℕ} (hcnt : eCnt n f = m)
     (hV : ∀ q < m, V q < n ∧ f (V q) = true ∧ (q + 1 < m → V q < V (q + 1))) :
@@ -165,7 +166,7 @@ theorem cent_dvd_of_checks {GN kg f c nr nv : ℕ} {REP IV ICL ICJ : ℕ → ℕ
       rw [allN_iff]
       intro d hd
       rw [strictB_eq]
-      apply beq_t.2
+      apply beq_eq_true.2
       rw [← hsgm i hi j hj _ (hS d hd), ← hsgm j hj i hi _ (hS d hd), h]
     · intro h
       unfold eCommG at h
@@ -174,7 +175,7 @@ theorem cent_dvd_of_checks {GN kg f c nr nv : ℕ} {REP IV ICL ICJ : ℕ → ℕ
       have h1 := h d hd
       rw [strictB_eq] at h1
       rw [hsgm i hi j hj _ (hS d hd), hsgm j hj i hi _ (hS d hd)]
-      exact beq_t.1 h1
+      exact beq_eq_true.1 h1
   have hcnt_cent : ∀ j < cnt, Nat.card ↥(Subgroup.centralizer ({Φ j} : Set (MulAut H))) =
       eCnt cnt (fun i => eCommG GN kg (T i) (T j)) := by
     intro j hj

@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.ComponentInitial.LinearModelOuterTwoPart
 public import CFSG.LocalAnalysis.ComponentInitial.UnitaryDiagonalOuterOrder
+import CFSG.Mathlib.Data.Nat.Factorization.Defs
 
 public noncomputable section
 
@@ -83,7 +84,7 @@ theorem unitary_model_outer_two_part_bound (T : Type) [Group T] (n p f : ℕ)
   have hfbounds := (lie_order_two_adic_arithmetic).2.2 f hf
   have hf2pos : 0 < ordProj[2] f := Nat.ordProj_pos f 2
   have hd2pos : 0 < ordProj[2] d := Nat.ordProj_pos d 2
-  have h2 : ordProj[2] 2 = 2 := ordProj_two_two_pow 1
+  have h2 : ordProj[2] 2 = 2 := ordProj_two_pow 1
   have ho : ordProj[2] (Nat.card (Outer T)) = 2 * ordProj[2] f * ordProj[2] d := by
     rw [hout, Nat.ordProj_mul 2 (mul_ne_zero (by norm_num) (by omega)) hd0,
       Nat.ordProj_mul 2 (by norm_num) (by omega), h2]
@@ -96,7 +97,7 @@ theorem unitary_model_outer_two_part_bound (T : Type) [Group T] (n p f : ℕ)
     have hqeven : Even q := (Nat.even_pow' (by omega)).mpr even_two
     have hP1 : ordProj[2] P = 1 := by
       rw [hPprod]
-      refine prod_eq_one fun j hj => ordProj_two_eq_one_of_odd ?_
+      refine prod_eq_one fun j hj => ordProj_two_of_odd ?_
       have hj1 : j ≠ 0 := by simp at hj; omega
       have hqje : Even (q ^ j) := (Nat.even_pow' hj1).mpr hqeven
       rcases neg_one_pow_eq_or ℤ j with h1 | h1
@@ -111,10 +112,10 @@ theorem unitary_model_outer_two_part_bound (T : Type) [Group T] (n p f : ℕ)
         rw [hcast]
         exact hqje.add_odd odd_one
     have hd1 : ordProj[2] d = 1 :=
-      ordProj_two_eq_one_of_odd (Odd.of_dvd_nat (hqeven.add_odd odd_one)
+      ordProj_two_of_odd (Odd.of_dvd_nat (hqeven.add_odd odd_one)
         (Nat.gcd_dvd_right n (q + 1)))
     have ha : ordProj[2] (Nat.card T) = 2 ^ (f * N) := by
-      rw [hd1, mul_one, hP1, mul_one, hq, ← pow_mul, ordProj_two_two_pow] at h2adic
+      rw [hd1, mul_one, hP1, mul_one, hq, ← pow_mul, ordProj_two_pow] at h2adic
       exact h2adic
     have hle : 2 ^ (3 * f) ≤ 2 ^ (f * N) :=
       Nat.pow_le_pow_right (by norm_num) (by rw [mul_comm 3 f]; exact Nat.mul_le_mul_left f hN3)
@@ -125,7 +126,7 @@ theorem unitary_model_outer_two_part_bound (T : Type) [Group T] (n p f : ℕ)
     exact ⟨by omega, by omega⟩
   ·
     have hqodd : Odd q := (hp.odd_of_ne_two hp2).pow
-    have hqN1 : ordProj[2] (q ^ N) = 1 := ordProj_two_eq_one_of_odd hqodd.pow
+    have hqN1 : ordProj[2] (q ^ N) = 1 := ordProj_two_of_odd hqodd.pow
     rw [hqN1, one_mul] at h2adic
     have h8 := ((lie_order_two_adic_arithmetic).1 p f hp hp2 hf).2
     rw [← hq] at h8
@@ -153,3 +154,38 @@ theorem unitary_model_outer_two_part_bound (T : Type) [Group T] (n p f : ℕ)
     exact hlin _ _ hfd hkey
 
 end CFSG.LocalAnalysis.ComponentInitial
+
+end
+
+namespace CFSG.OddStandard.SmallF3.Omega
+open CFSG.Blueprint
+
+public theorem aor_card_outer_dvd_of_psu_four {T : Type} [Group T] (h : LieModel T .PSU 4 3 1) :
+    Nat.card (CFSG.ComponentClassification.OuterAutomorphisms.Outer T) ∣ 2 ^ 3 := by
+  rcases h with ⟨-, hcl⟩ | ⟨-, htag, -⟩ | ⟨-, htag, -⟩ | ⟨-, htag, -⟩
+  rotate_left
+  · exact absurd htag (by decide)
+  · exact absurd htag (by decide)
+  · exact absurd htag (by decide)
+  have hcard := (CFSG.LocalAnalysis.ComponentInitial.unitary_model_outer_two_part_bound T 4 3 1
+    hcl).2.2.1
+  norm_num at hcard
+  rw [hcard]
+  norm_num
+
+end CFSG.OddStandard.SmallF3.Omega
+
+namespace CFSG.EvenSmallLie.UnitarySix
+open CFSG.ComponentClassification.OuterAutomorphisms (Outer inner equivalence centerQuotientOuterHom centerQuotient_outer_injective)
+open scoped commutatorElement
+
+public theorem card_outer_of_lieModel {Q : Type} [Group Q]
+    (hQ : CFSG.Blueprint.LieModel Q .PSU 6 2 1) : Nat.card (Outer Q) = 6 := by
+  rcases hQ with ⟨-, hM⟩ | ⟨h0, -⟩ | ⟨h0, -⟩ | ⟨h0, -⟩
+  · have := (CFSG.LocalAnalysis.ComponentInitial.unitary_model_outer_two_part_bound Q 6 2 1
+      hM).2.2.1
+    rw [this]
+    norm_num
+  all_goals exact absurd h0 (by norm_num)
+
+end CFSG.EvenSmallLie.UnitarySix

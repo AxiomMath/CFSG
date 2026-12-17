@@ -22,13 +22,6 @@ private theorem lemmaB_inf_span_eq_bot {Y : Submodule F (Fin 6 → F)} {w : Fin 
     have h := Y.smul_mem a⁻¹ hvY
     rwa [smul_smul, inv_mul_cancel₀ ha, one_smul] at h
 
-private theorem lemmaB_isTotIso_span {x : Fin 6 → F} (hx : herm σ x x = 0) :
-    IsTotIso σ (Submodule.span F {x}) := by
-  intro a ha b hb
-  obtain ⟨c, rfl⟩ := Submodule.mem_span_singleton.mp ha
-  obtain ⟨d, rfl⟩ := Submodule.mem_span_singleton.mp hb
-  simp [hx]
-
 private theorem lemmaB_isTotIso_sup {W₁ W₂ : Submodule F (Fin 6 → F)}
     (hσ : ∀ c, σ (σ c) = c) (h₁ : IsTotIso σ W₁) (h₂ : IsTotIso σ W₂)
     (h₁₂ : ∀ u ∈ W₁, ∀ v ∈ W₂, herm σ u v = 0) : IsTotIso σ (W₁ ⊔ W₂) := by

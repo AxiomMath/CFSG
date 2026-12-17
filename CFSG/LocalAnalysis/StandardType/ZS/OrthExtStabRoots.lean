@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.StandardType.ZS.OrthExtRoots
 import CFSG.LocalAnalysis.GLTheoremA.CatA.S172CRankInv
+import CFSG.Mathlib.Algebra.Module.Torsion.Field
+import CFSG.Shared.Mathlib.LinearAlgebra.QuadraticForm.Basic
 
 public section
 
@@ -54,7 +56,7 @@ private theorem sq_reflect_mul_reflect_add {a z : V} (ha : Q a ≠ 0)
     (haz : QuadraticMap.polar Q a z = 0) :
     (reflect Q a * reflect Q (a + z)) * (reflect Q a * reflect Q (a + z))
       = reflect Q (z - a) * reflect Q (a + z) := by
-  have hra_a : reflect Q a a = -a := CFSG.StandardType.ZS.reflect_apply_self ha
+  have hra_a : reflect Q a a = -a := ComponentClassification.HarrisLit.Hin.reflect_self_eq ha
   have hra_z : reflect Q a z = z := reflect_apply_of_polar_eq_zero haz
   have hra_add : reflect Q a (a + z) = z - a := by
     rw [map_add, hra_a, hra_z]
@@ -93,7 +95,7 @@ private theorem pow_four_reflect_mul_reflect_add (h2 : (2 : K) ≠ 0) {a z : V} 
 private theorem pow_two_ne_one_reflect_mul_reflect_add (h2 : (2 : K) ≠ 0) {a z : V}
     (ha : Q a ≠ 0) (hz : Q z = Q a) (haz : QuadraticMap.polar Q a z = 0) :
     (reflect Q a * reflect Q (a + z)) ^ 2 ≠ 1 := by
-  have hra_a : reflect Q a a = -a := CFSG.StandardType.ZS.reflect_apply_self ha
+  have hra_a : reflect Q a a = -a := ComponentClassification.HarrisLit.Hin.reflect_self_eq ha
   have hra_z : reflect Q a z = z := reflect_apply_of_polar_eq_zero haz
   have hrz_a : reflect Q (a + z) a = -z := reflect_add_apply_left h2 ha hz haz
   have hrz_z : reflect Q (a + z) z = -a := reflect_add_apply_right h2 ha hz haz
@@ -105,7 +107,7 @@ private theorem pow_two_ne_one_reflect_mul_reflect_add (h2 : (2 : K) ≠ 0) {a z
     rw [hga, map_neg, hgz]
   intro h1
   have hzero : a = 0 := by
-    refine CFSG.StandardType.ZS.eq_zero_of_eq_neg h2 ?_
+    refine eq_zero_of_eq_neg h2 ?_
     rw [← hg2a, ← mul_apply_eq_comp, ← pow_two, h1]
     rfl
   exact ha (by rw [hzero]; exact map_zero Q)
@@ -138,7 +140,7 @@ private theorem reflect_sub_apply_left (h2 : (2 : ZMod p) ≠ 0) {a b : U} (ha :
   have h2a : (2 : ZMod p) * Q a ≠ 0 := mul_ne_zero h2 ha
   have hQ0 : Q (a - b) ≠ 0 := by rw [hQ]; exact h2a
   have hp : QuadraticMap.polar Q (a - b) a = 2 * Q a := by
-    rw [QuadraticMap.polar_sub_left, ClassicalGroups.Orthogonal.polar_self_eq_two_mul,
+    rw [QuadraticMap.polar_sub_left, HardMathSupport.Solomon.Coordinator.LBID4.polar_self_eq,
       QuadraticMap.polar_comm Q b a, hab, sub_zero]
   rw [ClassicalGroups.Orthogonal.reflect_apply hQ0, hp, hQ, div_self h2a, one_smul]
   abel
@@ -150,7 +152,7 @@ private theorem reflect_sub_apply_right (h2 : (2 : ZMod p) ≠ 0) {a b : U} (ha 
   have h2a : (2 : ZMod p) * Q a ≠ 0 := mul_ne_zero h2 ha
   have hQ0 : Q (a - b) ≠ 0 := by rw [hQ]; exact h2a
   have hp : QuadraticMap.polar Q (a - b) b = -(2 * Q a) := by
-    rw [QuadraticMap.polar_sub_left, hab, ClassicalGroups.Orthogonal.polar_self_eq_two_mul, hb,
+    rw [QuadraticMap.polar_sub_left, hab, HardMathSupport.Solomon.Coordinator.LBID4.polar_self_eq, hb,
       zero_sub]
   have hc : -(2 * Q a) / (2 * Q a) = -1 := by rw [neg_div, div_self h2a]
   rw [ClassicalGroups.Orthogonal.reflect_apply hQ0, hp, hQ, hc, neg_one_smul, sub_neg_eq_add]
@@ -177,7 +179,7 @@ private theorem polar_root_eq_zero_of_mem_reflStab (hp : p ≠ 2) [Module.Finite
   have hb0 : b ≠ 0 := fun h0 => hb (by rw [h0]; exact map_zero Q)
   have hheq : h = ClassicalGroups.Orthogonal.reflect Q b :=
     DimThree.eq_of_isRefl_isIsom_of_apply_eq_neg hp hQ hh' hhi (isRefl_reflect hp hb)
-      (isIsom_reflect Q b) hb0 hhb (reflect_apply_self hb)
+      (isIsom_reflect Q b) hb0 hhb (ComponentClassification.HarrisLit.Hin.reflect_self_eq hb)
   have ha : a ∈ HardMathSupport.Kantor79.movedSpace t :=
     HardMathSupport.Kantor79.mem_movedSpace_of_apply_eq_neg h2 hta
   have hle : HardMathSupport.Kantor79.movedSpace t ≤
@@ -216,9 +218,9 @@ private theorem exists_roots_of_commute (hp5 : p = 5) [Module.Finite (ZMod p) U]
   have hQe₀0 : Q e₀ ≠ 0 := by rw [hQe₀]; exact hc
   have hQe₁0 : Q e₁ ≠ 0 := by rw [hQe₁]; exact hc
   have hQe₂0 : Q e₂ ≠ 0 := by rw [hQe₂]; exact hc
-  have hneg₀ : h e₀ = -e₀ := by rw [he₀]; exact reflect_apply_self hQe₀0
-  have hneg₁ : x e₁ = -e₁ := by rw [he₁]; exact reflect_apply_self hQe₁0
-  have hneg₂ : y e₂ = -e₂ := by rw [he₂]; exact reflect_apply_self hQe₂0
+  have hneg₀ : h e₀ = -e₀ := by rw [he₀]; exact ComponentClassification.HarrisLit.Hin.reflect_self_eq hQe₀0
+  have hneg₁ : x e₁ = -e₁ := by rw [he₁]; exact ComponentClassification.HarrisLit.Hin.reflect_self_eq hQe₁0
+  have hneg₂ : y e₂ = -e₂ := by rw [he₂]; exact ComponentClassification.HarrisLit.Hin.reflect_self_eq hQe₂0
   have he₀V : e₀ ∈ HardMathSupport.Kantor79.commutatorSpace X :=
     HardMathSupport.Kantor79.movedSpace_le_commutatorSpace hh
       (HardMathSupport.Kantor79.mem_movedSpace_of_apply_eq_neg h2 hneg₀)
@@ -246,9 +248,9 @@ private theorem roots_pairwise_orthogonal (hp : p ≠ 2) [Module.Finite (ZMod p)
     QuadraticMap.polar Q e₀ e₁ = 0 ∧ QuadraticMap.polar Q e₀ e₂ = 0 ∧
       QuadraticMap.polar Q e₁ e₂ = 0 := by
   have h2 : (2 : ZMod p) ≠ 0 := ZMod.prime_ne_zero p 2 hp
-  have hneg₀ : h e₀ = -e₀ := by rw [hhe₀]; exact reflect_apply_self hQe₀
-  have hneg₁ : x e₁ = -e₁ := by rw [hxe₁]; exact reflect_apply_self hQe₁
-  have hneg₂ : y e₂ = -e₂ := by rw [hye₂]; exact reflect_apply_self hQe₂
+  have hneg₀ : h e₀ = -e₀ := by rw [hhe₀]; exact ComponentClassification.HarrisLit.Hin.reflect_self_eq hQe₀
+  have hneg₁ : x e₁ = -e₁ := by rw [hxe₁]; exact ComponentClassification.HarrisLit.Hin.reflect_self_eq hQe₁
+  have hneg₂ : y e₂ = -e₂ := by rw [hye₂]; exact ComponentClassification.HarrisLit.Hin.reflect_self_eq hQe₂
   have h01 := polar_root_eq_zero_of_mem_reflStab hp hQ hh' hhi hx hQe₀ hneg₀ hneg₁
   have h02 := polar_root_eq_zero_of_mem_reflStab hp hQ hh' hhi hy hQe₀ hneg₀ hneg₂
   have he₁0 : e₁ ≠ 0 := fun h0 => hQe₁ (by rw [h0]; exact map_zero Q)
@@ -303,15 +305,15 @@ private theorem linearIndependent_roots (h2 : (2 : ZMod p) ≠ 0) {c : ZMod p} (
   · fin_cases i
     · show QuadraticMap.polarBilin Q e₀ e₀ ≠ 0
       rw [QuadraticMap.polarBilin_apply_apply,
-        ClassicalGroups.Orthogonal.polar_self_eq_two_mul, hQe₀]
+        HardMathSupport.Solomon.Coordinator.LBID4.polar_self_eq, hQe₀]
       exact mul_ne_zero h2 hc
     · show QuadraticMap.polarBilin Q e₁ e₁ ≠ 0
       rw [QuadraticMap.polarBilin_apply_apply,
-        ClassicalGroups.Orthogonal.polar_self_eq_two_mul, hQe₁]
+        HardMathSupport.Solomon.Coordinator.LBID4.polar_self_eq, hQe₁]
       exact mul_ne_zero h2 hc
     · show QuadraticMap.polarBilin Q e₂ e₂ ≠ 0
       rw [QuadraticMap.polarBilin_apply_apply,
-        ClassicalGroups.Orthogonal.polar_self_eq_two_mul, hQe₂]
+        HardMathSupport.Solomon.Coordinator.LBID4.polar_self_eq, hQe₂]
       exact mul_ne_zero h2 hc
 
 private theorem reflect_sub_mul_mem (hp : p ≠ 2) [Module.Finite (ZMod p) U]
@@ -446,9 +448,9 @@ theorem exists_isCyclicRootTriple_of_commute (hp5 : p = 5) [Module.Finite (ZMod 
   have hQe₀0 : Q e₀ ≠ 0 := by rw [hQe₀]; exact hc
   have hQe₁0 : Q e₁ ≠ 0 := by rw [hQe₁]; exact hc
   have hQe₂0 : Q e₂ ≠ 0 := by rw [hQe₂]; exact hc
-  have hneg₀ : h e₀ = -e₀ := by rw [he₀]; exact reflect_apply_self hQe₀0
-  have hneg₁ : x e₁ = -e₁ := by rw [he₁]; exact reflect_apply_self hQe₁0
-  have hneg₂ : y e₂ = -e₂ := by rw [he₂]; exact reflect_apply_self hQe₂0
+  have hneg₀ : h e₀ = -e₀ := by rw [he₀]; exact ComponentClassification.HarrisLit.Hin.reflect_self_eq hQe₀0
+  have hneg₁ : x e₁ = -e₁ := by rw [he₁]; exact ComponentClassification.HarrisLit.Hin.reflect_self_eq hQe₁0
+  have hneg₂ : y e₂ = -e₂ := by rw [he₂]; exact ComponentClassification.HarrisLit.Hin.reflect_self_eq hQe₂0
   obtain ⟨h01, h02, h12⟩ := roots_pairwise_orthogonal hp2 hQ hh' (hXiso h hh) hx' hy'
     (hXiso x hxX) (hXiso y hyX) hx hy hxy hne hQe₀0 hQe₁0 hQe₂0 he₀ he₁ he₂
   obtain ⟨s, hsX, hs₀, hs₁, hs₂⟩ := exists_swap_of_roots hp2 hQ hs hc hX hQe₀ hQe₁ hQe₂
@@ -512,7 +514,7 @@ theorem exists_three_lt_orderOf_reflStab (hp3 : p = 3) [Module.Finite (ZMod p) U
     rw [LinearMap.mem_ker] at hmem
     change h e - e = 0 at hmem
     rw [hee] at hmem
-    exact he0 (CFSG.StandardType.ZS.eq_zero_of_eq_neg h2 (sub_eq_zero.mp hmem).symm)
+    exact he0 (eq_zero_of_eq_neg h2 (sub_eq_zero.mp hmem).symm)
   have hfinE : Module.finrank (ZMod p) ↥(HardMathSupport.Kantor79.commutatorSpace X ⊓
       LinearMap.ker ((h : U →ₗ[ZMod p] U) - 1)) + 1 = m := by
     have h := IsRefl.finrank_inf_ker_sub_one_add_one (p := p) hp2 hh'
@@ -521,7 +523,7 @@ theorem exists_three_lt_orderOf_reflStab (hp3 : p = 3) [Module.Finite (ZMod p) U
   have hker : LinearMap.ker ((h : U →ₗ[ZMod p] U) - 1) =
       LinearMap.ker (QuadraticMap.polarBilin Q e) := by
     rw [DimThree.eq_of_isRefl_isIsom_of_apply_eq_neg hp2 hQ hh' (hXiso h hh)
-      (isRefl_reflect hp2 hQe) (isIsom_reflect Q e) he0 hee (reflect_apply_self hQe)]
+      (isRefl_reflect hp2 hQe) (isIsom_reflect Q e) he0 hee (ComponentClassification.HarrisLit.Hin.reflect_self_eq hQe)]
     exact ker_reflect_sub_one_eq_ker_polar hQe
   have hndE : ClassicalGroups.Orthogonal.PolarNondegOn Q
       (HardMathSupport.Kantor79.commutatorSpace X ⊓

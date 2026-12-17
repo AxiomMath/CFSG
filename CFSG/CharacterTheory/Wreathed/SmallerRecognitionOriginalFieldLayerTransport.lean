@@ -2,6 +2,8 @@ module
 
 public import CFSG.CharacterTheory.Wreathed.NormalOddIndexFullCenterLayer
 public import CFSG.CharacterTheory.Wreathed.DegreeThreeModelFullCenterLinear
+import CFSG.Mathlib.Algebra.Group.Equiv.Defs
+import CFSG.Shared.Mathlib.Algebra.Group.Equiv.Defs
 
 public noncomputable section
 
@@ -124,7 +126,7 @@ theorem injective_normal_odd_index_full_center_layer [Finite H]
     E.isSimpleGroup
   have hnonabRange : ∃ a b : CFSG.generalizedFitting
       (i.range ⧸ Subgroup.center i.range), a * b ≠ b * a :=
-    CFSG.ComponentClassification.Helpers.nonabelian_of_equiv E hnonabP
+    nonabelian_of_mulEquiv E hnonabP
   have hCRange := local_layer_centralizer M i.range hM hMD hc
   let E₀ := DegreeThreeModelFullCenter.generalizedFittingSimpleEquiv
     e.symm hnonabRange hCRange
@@ -153,7 +155,7 @@ theorem injective_normal_odd_index_full_center_layer [Finite H]
       exact ⟨a, a.property, (hcoe a).symm.trans (congrArg Subtype.val ha)⟩
   have hnonabJ : ∃ a b : CFSG.generalizedFitting (J ⧸ Subgroup.center J),
       a * b ≠ b * a :=
-    CFSG.ComponentClassification.Helpers.nonabelian_of_equiv E₁ hnonabP
+    nonabelian_of_mulEquiv E₁ hnonabP
   have hcJ : Subgroup.centralizer (CFSG.generalizedFitting (J ⧸ Subgroup.center J) :
       Set (J ⧸ Subgroup.center J)) = ⊥ := by
     apply centralizer_eq_bot_of_injective j hinj

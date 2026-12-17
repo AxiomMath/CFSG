@@ -3,6 +3,8 @@ module
 public import CFSG.HardMathSupport.Solomon.Coordinator.ChevQ.KS.F4InnerCompSU3
 public import CFSG.Timmesfeld.Orders.ClassicalUnitaryThree
 public import CFSG.HardMathSupport.Solomon.Coordinator.ChevQ.Bal209F4
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Shared.Timmesfeld.Orders.ClassicalLinear
 
 public section
 
@@ -15,18 +17,6 @@ open CFSG.Open CFSG.LocalAnalysis.GLTheoremB CFSG.HardMathSupport.Solomon.LocalB
 open scoped commutatorElement
 
 set_option linter.unusedSectionVars false
-
-theorem conj_injective {G : Type*} [Group G] (hZ : Subgroup.center G = ⊥) :
-    Function.Injective (MulAut.conj : G →* MulAut G) := by
-  rw [← MonoidHom.ker_eq_bot_iff, eq_bot_iff]
-  intro g hg
-  rw [MonoidHom.mem_ker] at hg
-  rw [← hZ, Subgroup.mem_center_iff]
-  intro x
-  have := congrArg (fun β : MulAut G => β x) hg
-  simp only [MulAut.conj_apply, MulAut.one_apply] at this
-  calc x * g = g * x * g⁻¹ * g := by rw [this]
-    _ = g * x := by group
 
 section Act
 
@@ -43,7 +33,7 @@ theorem coe_actK (hBN : B ≤ Subgroup.normalizer (K : Set X)) (b : ↥B) (y : �
 
 theorem mem_innerPart {hBN : B ≤ Subgroup.normalizer (K : Set X)} {e : ↥K} :
     e ∈ innerPart hBN ↔ ∃ b : ↥B, actK hBN b = MulAut.conj e := by
-  simp [innerPart, MonoidHom.mem_range, eq_comm]
+  simp [innerPart, eq_comm]
 
 theorem mem_innerPart' {hBN : B ≤ Subgroup.normalizer (K : Set X)} {e : ↥K} :
     e ∈ innerPart hBN ↔ ∃ b ∈ B, ∀ y : ↥K, (b : X) * (y : X) * b⁻¹ = (e : X) * (y : X) * (e : X)⁻¹ := by
@@ -59,7 +49,7 @@ theorem mem_innerPart' {hBN : B ≤ Subgroup.normalizer (K : Set X)} {e : ↥K} 
 
 theorem isElemAbelian_innerPart (hZ : Subgroup.center ↥K = ⊥) (hB : IsElemAbelian 3 B)
     (hBN : B ≤ Subgroup.normalizer (K : Set X)) : IsElemAbelian 3 (innerPart hBN) := by
-  have hinj := conj_injective hZ
+  have hinj := conj_injective_of_center_bot hZ
   refine ⟨⟨⟨fun e e' => ?_⟩⟩, fun e he => ?_⟩
   · obtain ⟨b, hb⟩ := mem_innerPart.1 e.2
     obtain ⟨b', hb'⟩ := mem_innerPart.1 e'.2
@@ -182,17 +172,6 @@ theorem innerAt_of_conj_eq {k b : X} (hk : k ∈ K)
   calc y * (k⁻¹ * b) = k⁻¹ * (k * y * k⁻¹) * b := by group
     _ = k⁻¹ * (b * y * b⁻¹) * b := by rw [h1]
     _ = (k⁻¹ * b) * y := by group
-
-theorem fixSubgroup_conj_eq' {P : Type*} [Group P] (x : P) :
-    fixSubgroup (MulAut.conj x) = Subgroup.centralizer ({x} : Set P) := by
-  ext g
-  rw [mem_fixSubgroup, Subgroup.mem_centralizer_singleton_iff, MulAut.conj_apply]
-  constructor
-  · intro h
-    calc g * x = (x * g * x⁻¹) * x := by rw [h]
-      _ = x * g := by group
-  · intro h
-    rw [← h]; group
 
 end Main
 

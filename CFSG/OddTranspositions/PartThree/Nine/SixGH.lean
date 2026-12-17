@@ -24,7 +24,6 @@ import CFSG.Combinatorics.AperiodicOppositeComponents
 import CFSG.Combinatorics.AperiodicSixteenGraphDistances
 import CFSG.Combinatorics.OuterLayerPredecessors
 import CFSG.GH74.GLS.Bg.Statements
-import CFSG.GH74.GLS.Defs
 import CFSG.GH74.QTGen4.GL4.NoNine
 import CFSG.GH74.Statements
 import CFSG.LinearAlgebra.LinearGroups.UnitaryThreeOverNine
@@ -35,8 +34,6 @@ import CFSG.LocalAnalysis.ComponentClassification.UnbalancedCorrCentralSylowMaxi
 import CFSG.LocalAnalysis.ComponentClassification.UnbalancedGSAContainedSource
 import CFSG.LocalAnalysis.ComponentClassification.UnbalancedLayerOddCoreUnbalancingTriple
 import CFSG.LocalAnalysis.OddStandard.Solomon75Consistency
-import CFSG.Permutation.AlternatingAutomorphism
-import CFSG.Permutation.UnitaryThreeRecognition.Model
 import CFSG.Quasithin.Background.A3ComponentsCore
 import CFSG.Quasithin.Background.Basic
 import CFSG.Quasithin.Background.F2Equiv
@@ -44,15 +41,18 @@ import CFSG.Sporadic.Bridge.LyData
 import CFSG.Sporadic.Bridge.TableSurj
 import CFSG.Sporadic.HN.LevelChainSpec
 import CFSG.Sporadic.Ly.ActionBase
-import CFSG.Sporadic.Ly.CertificateBase
 import CFSG.Sporadic.Ly.FaithSpec
 import CFSG.Sporadic.Ly.Simple
-import CFSG.Sporadic.LyBase
 import CFSG.Sporadic.Presentation.Common
-import CFSG.Sporadic.Presentation.Ly
 import CFSG.Sporadic.Schreier.LyFixedSet
 import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.PSL2NormalizedRootSylowCount
-import Certificates.Certificate3085Base
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Permutation.AlternatingAutomorphism.JohnsonGraphAction
+import CFSG.Permutation.AlternatingAutomorphism.JohnsonGraphIso
+import CFSG.Permutation.AlternatingAutomorphism.ThreeCycle
+import CFSG.Permutation.AlternatingAutomorphism.ThreeCyclesPreserved
+import CFSG.Sporadic.Presentation.LyInputs
+import CFSG.Shared.Mathlib.SetTheory.Cardinal.Finite_2
 
 public section
 
@@ -77,32 +77,6 @@ structure NineSixSetting (hC : HypothesisC D) (T : Sylow 2 (Halpha D hC.alpha)) 
   card : Nat.card U = 8
   psl27 : Nonempty ((cosetNormalizerPerm ((S : Set G) ∩ D)).range ≃* PSL(2, ZMod 7))
   psl28 : Nonempty (Halpha D hC.alpha ⧸ Subgroup.center (Halpha D hC.alpha) ≃* PSL2Model 3)
-
-private theorem card_sup_eq_mul {X : Type*} [Group X] {A B : Subgroup X}
-    (hAB : A ≤ Subgroup.normalizer (B : Set X)) (hinf : A ⊓ B = ⊥) :
-    Nat.card ↥(A ⊔ B) = Nat.card A * Nat.card B := by
-  have hbij : Function.Bijective (fun p : A × B => (⟨p.1 * p.2, Subgroup.mul_mem _
-      (Subgroup.mem_sup_left p.1.2) (Subgroup.mem_sup_right p.2.2)⟩ : ↥(A ⊔ B))) := by
-    constructor
-    · rintro ⟨a, b⟩ ⟨a', b'⟩ hab
-      have h : (a : X) * b = a' * b' := congrArg Subtype.val hab
-      have h1 : (a' : X)⁻¹ * a = b' * (b : X)⁻¹ := by
-        calc (a' : X)⁻¹ * a = (a' : X)⁻¹ * (a * b) * (b : X)⁻¹ := by group
-          _ = (a' : X)⁻¹ * (a' * b') * (b : X)⁻¹ := by rw [h]
-          _ = b' * (b : X)⁻¹ := by group
-      have hmem : (a' : X)⁻¹ * a ∈ A ⊓ B :=
-        ⟨A.mul_mem (A.inv_mem a'.2) a.2, by rw [h1]; exact B.mul_mem b'.2 (B.inv_mem b.2)⟩
-      rw [hinf, Subgroup.mem_bot] at hmem
-      have haa : (a : X) = a' := (inv_mul_eq_one.mp hmem).symm
-      have hbb : (b : X) = b' := by
-        rw [haa] at h
-        exact mul_left_cancel h
-      exact Prod.ext (Subtype.ext haa) (Subtype.ext hbb)
-    · rintro ⟨x, hx⟩
-      rw [← SetLike.mem_coe, Subgroup.coe_mul_of_left_le_normalizer_right _ _ hAB] at hx
-      obtain ⟨a, ha, b, hb, rfl⟩ := hx
-      exact ⟨(⟨a, ha⟩, ⟨b, hb⟩), rfl⟩
-  rw [← Nat.card_eq_of_bijective _ hbij, Nat.card_prod]
 
 namespace NineSixSetting
 
@@ -282,7 +256,7 @@ theorem twentySeven_dvd_card_centralizer_d (h : NineSixSetting hC T S U) :
     have hxu' : x⁻¹ * hC.d * x = hC.d := by
       calc x⁻¹ * hC.d * x = x⁻¹ * (x * hC.d * x⁻¹) * x := by rw [hxu]
         _ = hC.d := by group
-    refine CFSG.Timmesfeld.Bridge.OddLocal.mem_normalizer_closure (fun s hs => ?_) (fun s hs => ?_)
+    refine mem_normalizer_closure_of (fun s hs => ?_) (fun s hs => ?_)
     · obtain ⟨hsD, hsu, hs1⟩ := hs
       refine ⟨hC.setup.conj_mem x hsD, ?_, fun h' => hs1 ?_⟩
       · rw [← hxu]
@@ -389,7 +363,7 @@ theorem not_nonempty_mulEquiv_alt9 (h : NineSixSetting hC T S U) :
     have hCn : C.Normal := Subgroup.normal_centralizer
     have hnonab : ∃ a b : ↥(commutator G), a * b ≠ b * a := by
       have hLB : IsBenderGroup (CFSG.Quasithin.pResidualOf 2 (Halpha D hC.alpha)) :=
-        isBenderGroup_of_mulEquiv eL h.hyp.bender
+        CGT.Timmesfeld75.isBenderGroup_of_mulEquiv eL h.hyp.bender
       obtain ⟨a, b, hab⟩ := IsBenderGroup.exists_not_commute hLB
       refine ⟨⟨a, hLK a.2⟩, ⟨b, hLK b.2⟩, fun hab' => hab ?_⟩
       exact Subtype.ext (congrArg (fun x : ↥(commutator G) => (x : G)) hab')
@@ -457,7 +431,7 @@ theorem not_nonempty_mulEquiv_alt9 (h : NineSixSetting hC T S U) :
     exact h2
   have hσc := CFSG.CGT.PushingUpLit.CGT6.cycleType_of_orderOf_nine_perm9 hσ9
   have hcyc : σ.IsCycle := Equiv.Perm.card_cycleType_eq_one.mp (by rw [hσc]; rfl)
-  have hsupp' : σ.support = Finset.univ := by
+  have hsupp' : σ.supportFinset = Finset.univ := by
     apply Finset.eq_univ_of_card
     rw [← Equiv.Perm.sum_cycleType, hσc]
     simp

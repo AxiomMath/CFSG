@@ -2,6 +2,10 @@ module
 
 public import CFSG.LocalAnalysis.GLTheoremB.MovingAround.Proofs.Inputs2311m
 public import CFSG.GH74.GLS.Stage2.Bender.Thm1.P67D4TorusCent
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Mathlib.GroupTheory.Exponent
 
 public section
 
@@ -90,10 +94,6 @@ theorem closure_pair_eq_of_card_inputs2311q [Finite G] {p : ℕ} (hp : p.Prime) 
       rw [hCk, Nat.card_zpowers, hob]
     exact hab (heq ▸ Subgroup.subset_closure (by simp))
   · exact Subgroup.eq_of_le_of_card_ge hCE (by rw [hE, hCk])
-
-theorem conj_three_inputs2311q (x g : G) (hx3 : x ^ 3 = 1) : x * (x * (x * g * x⁻¹) * x⁻¹) * x⁻¹ = g := by
-  have e : x * (x * (x * g * x⁻¹) * x⁻¹) * x⁻¹ = (x * (x * x)) * g * (x * (x * x))⁻¹ := by group
-  rw [e, ← pow_three, hx3, one_mul, inv_one, mul_one]
 
 end Abstract
 
@@ -314,7 +314,7 @@ theorem fixedSubgroup_le_normalizer_inputs2311q [Finite K] (hK2 : ringChar K ≠
     refine Inputs2311m.mem_normalizer_uniPlaneClosure_of_map_eq _ ?_
     refine Inputs2311m.map_closure_pair_eq_inputs2311m _ (Or.inl ?_) ?_
     · simp only [MulEquiv.coe_toMonoidHom, MulAut.conj_apply]
-      rw [Inputs2311m.conj_mul_conj_inv_eq_inputs2311m, hαw, mul_inv_cancel, map_one, one_mul]
+      rw [conj_mul_mul_conj_inv, hαw, mul_inv_cancel, map_one, one_mul]
     · simp only [MulEquiv.coe_toMonoidHom, MulAut.conj_apply]
       rw [← map_inv, ← map_mul, ← map_mul, hwx, mul_inv_cancel_right]
   intro y hy
@@ -377,7 +377,7 @@ theorem uniPlaneClosure_eq_top_of_tyP [Finite K] (hK2 : ringChar K ≠ 2) (hK3 :
     intro h
     rw [h, orderOf_one] at hω
     norm_num at hω
-  have hNC := fixedSubgroup_le_normalizer_inputs2311q hK2 hK3 (HSL_pow_three hω3)
+  have hNC := fixedSubgroup_le_normalizer_inputs2311q hK2 hK3 (HardMathSupport.Timmesfeld.Tables.Census.HSL_pow_three hω3)
     (HSL_ne_one_inputs2311q hω1) hαx hx3
   have hx1 : x ≠ 1 := by
     intro h
@@ -546,14 +546,10 @@ theorem isPGroup_spanRoots_neg [Finite K] {S : List (Fin Tag.D4.rank → ℤ)}
   exact (hP.to_le hle).of_equiv
     (Subgroup.equivMapOfInjective _ _ (adjointGroup Tag.D4 K).subtype_injective).symm
 
-theorem map_eq_of_map_le_inputs2311q {G : Type*} [Group G] [Finite G] (φ : MulAut G) {U : Subgroup G}
-    (h : U.map φ.toMonoidHom ≤ U) : U.map φ.toMonoidHom = U :=
-  Subgroup.eq_of_le_of_card_ge h (by rw [Subgroup.card_map_of_injective φ.injective])
-
 theorem gammaP_HSL_map_spanRoots [Finite K] (ω : Kˣ) {S : List (Fin Tag.D4.rank → ℤ)}
     (hS : ∀ s ∈ S, IsRoot Tag.D4 s ∧ rhoL s ∈ S) :
     (spanRoots K S).map (gammaP K (HSL ω)).toMonoidHom = spanRoots K S := by
-  refine map_eq_of_map_le_inputs2311q _ ?_
+  refine map_eq_of_map_le _ ?_
   rintro _ ⟨y, hy, rfl⟩
   have hN : sl2At K ⟨2, by decide⟩ (HSL ω) ∈
       Subgroup.normalizer (spanRoots K S : Set ↥(adjointGroup Tag.D4 K)) := by
@@ -565,7 +561,7 @@ theorem conj_diag_map_spanRoots [Finite K] {t : ↥(adjointGroup Tag.D4 K)} {a :
     (ht : (t : ModGL Tag.D4 K) = rootDiagUnit Tag.D4 a) {S : List (Fin Tag.D4.rank → ℤ)}
     (hS : ∀ s ∈ S, IsRoot Tag.D4 s) :
     (spanRoots K S).map (MulAut.conj t).toMonoidHom = spanRoots K S := by
-  refine map_eq_of_map_le_inputs2311q _ ?_
+  refine map_eq_of_map_le _ ?_
   rintro _ ⟨y, hy, rfl⟩
   exact (Subgroup.mem_normalizer_iff.1 (diag_mem_normalizer_spanRoots ht hS) y).1 hy
 
@@ -684,7 +680,7 @@ theorem uniPlaneClosure_eq_top_gammaP_HSL [Finite K] (hK2 : ringChar K ≠ 2) (h
       (T3fix (ω := ω) (K := K) (Subgroup.zpowers ζ) : Set ↥(adjointGroup Tag.D4 K)) :=
     (Subgroup.zpowers_le).2 (yP_mem_normalizer_T3fix hω3 _)
   obtain ⟨t, htT, y, hy, hxty⟩ :=
-    CFSG.LieType.SeitzGeneration.ExcWideThree.Parrott.D4Graph.exists_mul_of_mem_sup hyN hcQ
+    exists_mul_of_sup hyN hcQ
   obtain ⟨⟨a, -, hat⟩, -⟩ := htT
   obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.1 hy
   rw [yP_zpow_eq] at hxty

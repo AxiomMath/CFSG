@@ -13,6 +13,7 @@ public import CFSG.RankThree.PartTwo.Sec15.Item153Claims
 public import CFSG.RankThree.PartTwo.Sec15.Item155R2Proof
 public import CFSG.RankThree.PartTwo.Sec15.Item155R2ProofSteps
 public import CFSG.RankThree.PartTwo.Sec17.RouteWire14
+import CFSG.RankThree.PartTwo.Sec16.Item162Proof
 
 public section
 
@@ -64,7 +65,7 @@ theorem le_pCoreOf_of_ctx155w (h : Sec14Std G A c L) (h1444 : Item1444 A (lB A))
     rw [hn]
     exact Nat.Coprime.pow_right _ (by norm_num)
   have hY'S : Y' ≤ Subgroup.normalizer (S : Set G) :=
-    sup_le (le_normalizer_sup hYR hYD) (le_sup_right.trans Subgroup.le_normalizer)
+    sup_le (Quasithin.H13.Ch4.CentK.le_normalizer_sup_centKU5 hYR hYD) (le_sup_right.trans Subgroup.le_normalizer)
   have hSY' : S ≤ Y' := sup_le (hRY.trans le_sup_left) le_sup_right
   have hSO : S ≤ CFSG.Open.pCoreOf 2 Y' :=
     CFSG.LieType.BorelTits.le_pCoreOf_of_le_normalizer 2 hSY' hY'S hS2
@@ -76,7 +77,7 @@ theorem le_pCoreOf_of_ctx155w (h : Sec14Std G A c L) (h1444 : Item1444 A (lB A))
     exact hM'
   obtain ⟨hY'M', -, hM'2, -⟩ := facts_of_mem_maximalTwoLocalsContaining h hM''
   have hY'top : Y' ≠ ⊤ := fun htop => hM'2.1.1 (top_le_iff.mp (htop ▸ hY'M'))
-  have hAY' : A ≤ Subgroup.normalizer (Y' : Set G) := le_normalizer_sup hAY hAD
+  have hAY' : A ≤ Subgroup.normalizer (Y' : Set G) := Quasithin.H13.Ch4.CentK.le_normalizer_sup_centKU5 hAY hAD
   have hY'K : Y' ≤ Subgroup.normalizer (K : Set G) := sup_le hC.norm_k hDK
   have hY'Δ : Y' = delta A (lB A) Y' := le_antisymm
     (sup_le (hY3.2.le.trans (delta_mono le_sup_left)) (le_delta hDQ le_sup_right))
@@ -113,7 +114,7 @@ theorem le_pCoreOf_of_ctx155w (h : Sec14Std G A c L) (h1444 : Item1444 A (lB A))
   ·
     have hlt : X < X' := lt_of_le_of_ne hXX' (Ne.symm hXeq)
     have hAX : A ≤ Subgroup.normalizer (X : Set G) := hX4.1.2
-    have hAS : A ≤ Subgroup.normalizer (S : Set G) := le_normalizer_sup (hAY.trans
+    have hAS : A ≤ Subgroup.normalizer (S : Set G) := Quasithin.H13.Ch4.CentK.le_normalizer_sup_centKU5 (hAY.trans
       (CFSG.LieType.BorelTits.normalizer_le_normalizer_pCoreOf 2 Y)) hAD
     have hAX' : A ≤ Subgroup.normalizer (X' : Set G) := le_normalizer_oPrimeResidualOf hAY'
     have hY'NX' : Y' ≤ Subgroup.normalizer (X' : Set G) :=
@@ -130,7 +131,7 @@ theorem le_pCoreOf_of_ctx155w (h : Sec14Std G A c L) (h1444 : Item1444 A (lB A))
     have hSK : S ≤ pPrimeCoreOf 3 Y' := le_pPrimeCoreOf hSY' hY'S hS3
     have hXSQ : ⁅X, S⁆ ∈ scriptQ A (lB A) :=
       mem_scriptQ_of_le (delta_mem_scriptQ hA h146 hK3)
-        ((Subgroup.commutator_mono hX0 hSK).trans h147) (le_normalizer_commutator hAX hAS)
+        ((Subgroup.commutator_mono hX0 hSK).trans h147) (le_normalizer_commutator_of hAX hAS)
     have hXSX' : ⁅X, S⁆ ≤ X' := by
       rw [Subgroup.commutator_le]
       intro x hx s hs
@@ -187,14 +188,14 @@ theorem inf_n155_le_pCoreOf_w (h : Sec14Std G A c L) (h1444 : Item1444 A (lB A))
   have hAP : A ≤ Subgroup.normalizer (P : Set G) := hP.1.2.2
   have hAJ : A ≤ Subgroup.normalizer (J : Set G) := hJ0.1.1.2
   have hAQ : A ≤ Subgroup.normalizer (Q : Set G) :=
-    (le_normalizer_sup hAP hAJ).trans (CFSG.LieType.BorelTits.normalizer_le_normalizer_pCoreOf 2 _)
+    (Quasithin.H13.Ch4.CentK.le_normalizer_sup_centKU5 hAP hAJ).trans (CFSG.LieType.BorelTits.normalizer_le_normalizer_pCoreOf 2 _)
   have hQ𝓠 : Q ∈ scriptQ A (lB A) := mem_scriptQ_of_le hP hQP hAQ
   have hAK : A ≤ NK := hC.mem_k.prop.1.1.2
   have hANK : A ≤ Subgroup.normalizer (NK : Set G) :=
-    hAK.trans (Sec6.normalizer_le_normalizer_normalizer K)
+    hAK.trans (normalizer_le_normalizer_normalizer K)
   set D' := Q ⊓ NK with hD'
   have hD'2 : IsPGroup 2 D' := hQ2.to_le inf_le_left
-  have hAD' : A ≤ Subgroup.normalizer (D' : Set G) := Late.le_normalizer_inf hAQ hANK
+  have hAD' : A ≤ Subgroup.normalizer (D' : Set G) := LocalAnalysis.SteinbergBV.ConstantRank.le_normalizer_inf hAQ hANK
   have hD'Q : D' ∈ scriptQ A (lB A) := mem_scriptQ_of_le hQ𝓠 inf_le_left hAD'
   have hYeq : Y = X ⊔ R := by
     have := hC.isY.2.2
@@ -205,10 +206,10 @@ theorem inf_n155_le_pCoreOf_w (h : Sec14Std G A c L) (h1444 : Item1444 A (lB A))
     rw [hYeq]
     exact sup_le hXQ hRQ
   have hYD' : Y ≤ Subgroup.normalizer (D' : Set G) :=
-    Late.le_normalizer_inf hYQ (hC.norm_k.trans (Sec6.normalizer_le_normalizer_normalizer K))
+    LocalAnalysis.SteinbergBV.ConstantRank.le_normalizer_inf hYQ (hC.norm_k.trans (normalizer_le_normalizer_normalizer K))
   have hT : T ∈ scriptQ A (lB A) := hC.mem_t.prop.1.1
   have hTD' : T ⊔ D' ∈ scriptQ A (lB A) :=
-    mem_scriptQ_of_le hP (sup_le hTP (inf_le_left.trans hQP)) (le_normalizer_sup hT.1.2.2 hAD')
+    mem_scriptQ_of_le hP (sup_le hTP (inf_le_left.trans hQP)) (Quasithin.H13.Ch4.CentK.le_normalizer_sup_centKU5 hT.1.2.2 hAD')
   have hM : M ∈ CFSG.maximalTwoLocalsContaining ((Y ⊔ A : Subgroup G) : Set G) := by
     rw [sup_comm]
     exact hC.mem_m
@@ -280,19 +281,19 @@ theorem step155GrowW_of (h1444 : Item1444 A (lB A)) (h146 : Item146 A (lB A))
     by_contra hnot
     have hZ𝓠 : Z ∈ scriptQ A (lB A) :=
       Sec17.Proof17Q0.commutator_pCoreOf_mem_scriptQ hA h1444 h146 hbot hK0.1
-    have hZO : Z ≤ O := commutator_pCoreOf_le K
+    have hZO : Z ≤ O := ASVolI.burnsideC6h_c63_commutator_le_pCore K
     have hZ2 : IsPGroup 2 Z := (CFSG.LieType.BorelTits.pCoreOf_isPGroup (r := 2) K).to_le hZO
     have hYK : Y ≤ Subgroup.normalizer (K : Set G) := hC.norm_k
     have hYO : Y ≤ Subgroup.normalizer (O : Set G) :=
       hYK.trans (CFSG.LieType.BorelTits.normalizer_le_normalizer_pCoreOf 2 K)
-    have hYZ : Y ≤ Subgroup.normalizer (Z : Set G) := le_normalizer_commutator hYO hYK
+    have hYZ : Y ≤ Subgroup.normalizer (Z : Set G) := le_normalizer_commutator_of hYO hYK
     set D := Z ⊓ Subgroup.normalizer (R : Set G) with hD
     have hD2 : IsPGroup 2 D := hZ2.to_le inf_le_left
     have hAD : A ≤ Subgroup.normalizer (D : Set G) :=
-      Late.le_normalizer_inf hZ𝓠.1.2.2 (hAR.trans (Sec6.normalizer_le_normalizer_normalizer R))
+      LocalAnalysis.SteinbergBV.ConstantRank.le_normalizer_inf hZ𝓠.1.2.2 (hAR.trans (normalizer_le_normalizer_normalizer R))
     have hDQ : D ∈ scriptQ A (lB A) := mem_scriptQ_of_le hZ𝓠 inf_le_left hAD
     have hYD : Y ≤ Subgroup.normalizer (D : Set G) :=
-      Late.le_normalizer_inf hYZ (hYR.trans (Sec6.normalizer_le_normalizer_normalizer R))
+      LocalAnalysis.SteinbergBV.ConstantRank.le_normalizer_inf hYZ (hYR.trans (normalizer_le_normalizer_normalizer R))
     have hDK : D ≤ Subgroup.normalizer (K : Set G) :=
       (inf_le_left.trans hZO).trans
         ((CFSG.LieType.BorelTits.pCoreOf_le 2 K).trans Subgroup.le_normalizer)
@@ -300,8 +301,8 @@ theorem step155GrowW_of (h1444 : Item1444 A (lB A)) (h146 : Item146 A (lB A))
     have hTD : T ⊔ D ∈ scriptQ A (lB A) :=
       sup_mem_scriptQ_of_item146 hA h146 hT hDQ (hC.mem_t.prop.1.2.trans hYD)
     have hNRC : Subgroup.normalizer (R : Set G) ≤ Subgroup.normalizer (C : Set G) := by
-      have h' := CFSG.LieType.BorelTits.normalizer_le_normalizer_map_of_characteristic
-        (H := R) (C.subgroupOf R)
+      have h' := Holt.General.NoRelevant.normalizer_le_normalizer_map
+        (M := R) (C.subgroupOf R)
       rwa [Subgroup.subgroupOf_map_subtype, inf_eq_left.mpr hCR] at h'
     have hC2 : IsPGroup 2 C := hR2.to_le hCR
     obtain ⟨M', hCM', hM'⟩ := CFSG.CGT.PushingUp.exists_isMaximalTwoLocal_ge
@@ -329,6 +330,6 @@ theorem step155GrowWR_of (h1444 : Item1444S14) (h146 : Item146S14) (hbot : Item1
     (h154 : Item154R) (halt : Step155GrowAltWR) : Step155GrowWR :=
   fun G _ _ A c L hR => step155GrowW_of (h1444 G A c L hR.toSec14Std)
     (h146 G A c L hR.toSec14Std) (hbot G A c L hR.toSec14Std)
-    (fun c' L' hc' hL' => h154 G A c' L' (sec15R_of_basePoint hR hc' hL')) (halt G A c L hR)
+    (fun c' L' hc' hL' => h154 G A c' L' (Sec16.sec15R_of_point hR hc' hL')) (halt G A c L hR)
 
 end CFSG.RankThree.PartTwo.Sec15

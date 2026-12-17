@@ -44,7 +44,7 @@ private lemma wcru_rank_vecMulVec_eq_one {F : Type*} [Field F] {m : ℕ} {u w : 
   obtain ⟨j, hj⟩ := Function.ne_iff.1 hw
   rw [Nat.one_le_iff_ne_zero]
   intro h0
-  rw [Matrix.rank_eq_finrank_span_cols, Submodule.finrank_eq_zero] at h0
+  rw [← Matrix.finrank_span_range_col, Submodule.finrank_eq_zero] at h0
   have hcol : (Matrix.vecMulVec u w).col j ∈
       Submodule.span F (Set.range (Matrix.vecMulVec u w).col) :=
     Submodule.subset_span ⟨j, rfl⟩

@@ -21,7 +21,7 @@ theorem specialLinear_irreducible_map_conj {n : Type*} [Fintype n] [DecidableEq 
   have hXlin : ∀ s ∈ W.map (MulAut.conj g).toMonoidHom, ∀ v ∈ X,
       Matrix.SpecialLinearGroup.toLin' s v ∈ X := by
     intro s hs v hv
-    simpa only [Matrix.SpecialLinearGroup.toLin'_apply, Matrix.toLin'_apply] using hX s hs v hv
+    simpa only [Matrix.SpecialLinearGroup.toLin'_apply, Matrix.toLin'_apply', Matrix.mulVecLin_apply] using hX s hs v hv
   have hconj : ∀ s : Matrix.SpecialLinearGroup n K,
       Matrix.SpecialLinearGroup.toLin' ((MulAut.conj g) s) * φ =
         φ * Matrix.SpecialLinearGroup.toLin' s := by
@@ -51,7 +51,7 @@ theorem specialLinear_irreducible_map_conj {n : Type*} [Fintype n] [DecidableEq 
   have hZmat : ∀ s ∈ W, ∀ v ∈ X.comap (φ : (n → K) →ₗ[K] (n → K)),
       (s : Matrix n n K) *ᵥ v ∈ X.comap (φ : (n → K) →ₗ[K] (n → K)) := by
     intro s hs v hv
-    simpa only [Matrix.SpecialLinearGroup.toLin'_apply, Matrix.toLin'_apply] using hZinv s hs v hv
+    simpa only [Matrix.SpecialLinearGroup.toLin'_apply, Matrix.toLin'_apply', Matrix.mulVecLin_apply] using hZinv s hs v hv
   rcases hirr _ hZmat with h | h
   · left
     rw [← Submodule.map_comap_eq_of_surjective φ.surjective X, h, Submodule.map_bot]

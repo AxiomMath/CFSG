@@ -4,6 +4,8 @@ public import CFSG.GH74.Filter.Statements
 public import CFSG.GH74.Filter.ElemAbelian
 public import CFSG.LocalAnalysis.SectionRank.ClassicalOdd.Basic
 public import CFSG.ClassicalGroups.Orthogonal.Simple
+import CFSG.Mathlib.Algebra.CharP.Invertible
+import CFSG.Shared.Mathlib.LinearAlgebra.QuadraticForm.Basic
 
 public section
 
@@ -17,16 +19,6 @@ section Reflections
 
 variable {K V : Type*} [Field K] [AddCommGroup V] [Module K V] {Q : QuadraticForm K V}
 
-theorem reflect_comm {v w : V} (h : polar Q v w = 0) :
-    reflect Q v * reflect Q w = reflect Q w * reflect Q v := by
-  have h1 := reflect_conj (reflect_mem_orthogonalGroup Q v) w
-  rw [reflect_apply_of_polar_eq_zero h] at h1
-  exact mul_inv_eq_iff_eq_mul.1 h1
-
-theorem reflect_apply_self {v : V} (hv : Q v ≠ 0) : reflect Q v v = -v := by
-  rw [reflect_apply hv, polar_self_eq_two_mul, mul_div_assoc, div_self hv, mul_one]
-  module
-
 theorem reflect_mul_reflect_mem_commutator (h2 : (2 : K) ≠ 0) {p q : V} (hpq : polar Q p q = 0)
     (hQ : Q p = Q q) (hq : Q q ≠ 0) :
     reflect Q p * reflect Q q ∈
@@ -36,7 +28,7 @@ theorem reflect_mul_reflect_mem_commutator (h2 : (2 : K) ≠ 0) {p q : V} (hpq :
     ring
   have hd : Q (p - q) ≠ 0 := by rw [hQd]; exact mul_ne_zero h2 hq
   have hpol : polar Q (p - q) q = -(2 * Q q) := by
-    rw [polar_sub_left, hpq, polar_self_eq_two_mul]
+    rw [polar_sub_left, hpq, HardMathSupport.Solomon.Coordinator.LBID4.polar_self_eq]
     ring
   have h3 : reflect Q (p - q) q = p := by
     rw [reflect_apply hd, hpol, hQd, neg_div, div_self (mul_ne_zero h2 hq)]
@@ -148,7 +140,7 @@ def sgn (K : Type*) [Field K] (i j : FrameIdx) : K := if i = j then -1 else 1
 
 theorem R_apply_v (i j : FrameIdx) : F.R i (F.v j) = sgn K i j • F.v j := by
   rcases eq_or_ne i j with rfl | h
-  · simp [R, sgn, reflect_apply_self (F.Q_ne_zero i)]
+  · simp [R, sgn, ComponentClassification.HarrisLit.Hin.reflect_self_eq (F.Q_ne_zero i)]
   · simp [R, sgn, h, reflect_apply_of_polar_eq_zero (F.orth i j h)]
 
 def pair : Fin 5 → FrameIdx × FrameIdx :=
@@ -379,7 +371,7 @@ theorem t_POmegaOdd : S_POmegaOdd := by
   obtain ⟨⟨hp, hf, hn3, -⟩, K, _, _, hK, ⟨e⟩⟩ := hm
   have : Fact p.Prime := ⟨hp⟩
   have : CharP K p := CFSG.SectionRank.ClassicalOdd.charP_of_card hK
-  have h2 : (2 : K) ≠ 0 := two_ne_zero_of_charP p hp2
+  have h2 : (2 : K) ≠ 0 := sl2c_two_ne_zero_of_ne_two p hp2
   let F := oddRefFrame K hn
   exact not_gen4_of_mulEquiv e.symm (not_gen4_statedProj_statedOmega (coe_quadOdd n K) F.g
     (F.g_mem h2) F.g_sq F.g_comm (F.g_not_mem_scalars h2))
@@ -390,7 +382,7 @@ theorem t_POmegaPlus_odd : S_POmegaPlus_odd := by
   have hn4 : 4 ≤ n := hn
   have : Fact p.Prime := ⟨hp⟩
   have : CharP K p := CFSG.SectionRank.ClassicalOdd.charP_of_card hK
-  have h2 : (2 : K) ≠ 0 := two_ne_zero_of_charP p hp2
+  have h2 : (2 : K) ≠ 0 := sl2c_two_ne_zero_of_ne_two p hp2
   let F := plusRefFrame K hn4
   exact not_gen4_of_mulEquiv e.symm (not_gen4_statedProj_statedOmega (coe_quadPlus n K) F.g
     (F.g_mem h2) F.g_sq F.g_comm (F.g_not_mem_scalars h2))
@@ -401,7 +393,7 @@ theorem t_POmegaMinus_odd : S_POmegaMinus_odd := by
   have hn4 : 4 ≤ n := hn
   have : Fact p.Prime := ⟨hp⟩
   have : CharP K p := CFSG.SectionRank.ClassicalOdd.charP_of_card hK
-  have h2 : (2 : K) ≠ 0 := two_ne_zero_of_charP p hp2
+  have h2 : (2 : K) ≠ 0 := sl2c_two_ne_zero_of_ne_two p hp2
   let F := minusRefFrame K b c hn4
   exact not_gen4_of_mulEquiv e.symm (not_gen4_statedProj_statedOmega (coe_quadMinus n K b c) F.g
     (F.g_mem h2) F.g_sq F.g_comm (F.g_not_mem_scalars h2))

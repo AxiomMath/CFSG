@@ -123,12 +123,6 @@ theorem eq_one_of_cyclic_decomp {F A B : Subgroup Q} (hAF : A ≤ F)
   intro b hb
   exact central_odd_eq_one hAF hAn hab hodd h2 hgen (hBA hb) (hBc b hb)
 
-theorem exists_pow_eq_zpow {A : Type*} [Group A] [Finite A] (g : A) (j : ℤ) :
-    ∃ n : ℕ, g ^ n = g ^ j := by
-  have hpos : 0 < (orderOf g : ℤ) := by exact_mod_cast orderOf_pos g
-  refine ⟨(j % (orderOf g : ℤ)).toNat, ?_⟩
-  rw [← zpow_natCast, Int.toNat_of_nonneg (Int.emod_nonneg _ hpos.ne'), zpow_mod_orderOf]
-
 end Abstract
 
 section Claim
@@ -161,7 +155,7 @@ theorem Ctr5.exists_gen_Y2 (h113 : StageLemma14113) (c : Ctr5 T Mc M M₁) (hY :
       x ∉ Subgroup.centralizer (VZ T M₁ : Set G) → orderOf (conjAct (VZ T M₁) ⟨x, hxN⟩) = 3 := by
     intro x hxY hxN hxC
     have hξY : conjAct (VZ T M₁) ⟨x, hxN⟩ ∈ autOn (Y2of T Mc M₁ Yh) (VZ T M₁) :=
-      mem_autOn_iff_exists.mpr ⟨x, hxN, hxY, rfl⟩
+      FLc.mem_autOn_iff.mpr ⟨x, hxN, hxY, rfl⟩
     have hξ1 : conjAct (VZ T M₁) ⟨x, hxN⟩ ≠ 1 := fun h => hxC (A4.conjAct_eq_one_iff.mp h)
     have hξ3 : conjAct (VZ T M₁) ⟨x, hxN⟩ ^ 3 = 1 := by
       have := pow_card_eq_one' (G := ↥(autOn (Y2of T Mc M₁ Yh) (VZ T M₁)))
@@ -207,14 +201,14 @@ theorem Ctr5.exists_gen_Y2 (h113 : StageLemma14113) (c : Ctr5 T Mc M M₁) (hY :
   set x : G := x₀ ^ m with hxdef
   set ξ : MulAut ↥(VZ T M₁) := conjAct (VZ T M₁) ⟨x, hxN⟩ with hξ
   have hξY : ξ ∈ autOn (Y2of T Mc M₁ Yh) (VZ T M₁) :=
-    mem_autOn_iff_exists.mpr ⟨x, hxN, hxY, rfl⟩
+    FLc.mem_autOn_iff.mpr ⟨x, hxN, hxY, rfl⟩
   have hord : orderOf ξ = 3 := hord3 x hxY hxN hxC
   have hzY : Subgroup.zpowers ξ = autOn (Y2of T Mc M₁ Yh) (VZ T M₁) := by
     refine Subgroup.eq_of_le_of_card_ge (Subgroup.zpowers_le.mpr hξY) ?_
     rw [hcard, Nat.card_zpowers, hord]
   have hmem : conjAct (VZ T M₁) ⟨y, hyN⟩ ∈ Subgroup.zpowers ξ := by
     rw [hzY]
-    exact mem_autOn_iff_exists.mpr ⟨y, hyN, hy, rfl⟩
+    exact FLc.mem_autOn_iff.mpr ⟨y, hyN, hy, rfl⟩
   obtain ⟨j, hj⟩ := Subgroup.mem_zpowers_iff.mp hmem
   obtain ⟨n, hn⟩ := exists_pow_eq_zpow ξ j
   refine ⟨n, ?_⟩
@@ -234,7 +228,7 @@ theorem Ctr5.Y2_inf_centralizer_le (h113 : StageLemma14113) (c : Ctr5 T Mc M M�
   have hDn : M₁ ≤ Subgroup.normalizer
       ((Y2of T Mc M₁ Yh ⊓ Subgroup.centralizer (VZ T M₁ : Set G) : Subgroup G) : Set G) :=
     fun g hg => Subgroup.inf_normalizer_le_normalizer_inf
-      ⟨c.Y2_normal hY hg, A4.mem_normalizer_centralizer (le_normalizer_VZ T M₁ hg)⟩
+      ⟨c.Y2_normal hY hg, RankThree.GF2n.mem_normalizer_centralizer (le_normalizer_VZ T M₁ hg)⟩
   obtain ⟨-, h3b⟩ := lemma_14_1_17_three c.qtfe c.hyp1 hY.Y1_le
   have hF : imageOTwoQuot M₁ (conjClosure (pCoreOf 2 (Mc ⊓ M₁)) M₁) =
       conjClosure (imageOTwoQuot M₁ (pCoreOf 2 (Mc ⊓ M₁))) ⊤ := imageOTwoQuot_conjClosure hR₁M₁
@@ -243,7 +237,7 @@ theorem Ctr5.Y2_inf_centralizer_le (h113 : StageLemma14113) (c : Ctr5 T Mc M M�
     unfold Y2of
     rw [c.W_eq hY, S152Y.imageOTwoQuot_oTwoUpper hWM, hF]
   have hRp2 : IsPGroup 2 (imageOTwoQuot M₁ (pCoreOf 2 (Mc ⊓ M₁))) :=
-    S152Y.imageOTwoQuot_isPGroup hR₁M₁ (pCoreOf_isPGroup 2 _)
+    isPGroup_image_of_le hR₁M₁ (pCoreOf_isPGroup 2 _)
   set Rp : Subgroup (OTwoQuot M₁) := imageOTwoQuot M₁ (pCoreOf 2 (Mc ⊓ M₁)) with hRp
   set F : Subgroup (OTwoQuot M₁) := conjClosure Rp ⊤ with hFdef
   set A : Subgroup (OTwoQuot M₁) := oTwoUpper F with hAdef

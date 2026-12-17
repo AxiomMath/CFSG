@@ -4,6 +4,9 @@ public import CFSG.Quasithin.Background.A1cTransfer
 public import CFSG.Adapters.Involutions
 public import CFSG.GH74.Uniqueness.SU.SU7L194
 public import CFSG.GH74.Uniqueness.SU.SU9CM
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.GroupTheory.Sylow
+import CFSG.Shared.Mathlib.Data.Fintype.Card
 
 public section
 
@@ -15,50 +18,6 @@ open Subgroup CFSG.GH74.Uniqueness.SU.SU4 CFSG.GH74.Uniqueness.SU.SU5 CFSG
 namespace L196c
 
 section Generic
-
-theorem exists_mem_normalizer_sub {X : Type*} [Group X] [Finite X] {A' P : Subgroup X}
-    (hP : IsPGroup 2 P) (hAP : A' ≤ P) (hne : A' ≠ P) :
-    ∃ n ∈ P, n ∈ normalizer (A' : Set X) ∧ n ∉ A' := by
-  have hnil : Group.IsNilpotent ↥P := hP.isNilpotent
-  have hnc := Group.normalizerCondition_of_isNilpotent (G := ↥P)
-  have hlt : A'.subgroupOf P < ⊤ := by
-    rw [lt_top_iff_ne_top]
-    intro h
-    apply hne
-    apply le_antisymm hAP
-    intro x hx
-    have : (⟨x, hx⟩ : ↥P) ∈ A'.subgroupOf P := by rw [h]; trivial
-    exact this
-  have h1 := hnc _ hlt
-  obtain ⟨n, hnN, hnS⟩ := IsConcreteLE.exists_of_lt h1
-  refine ⟨(n : X), n.2, ?_, fun h => hnS (by rw [Subgroup.mem_subgroupOf]; exact h)⟩
-  rw [mem_normalizer_iff] at hnN ⊢
-  intro y
-  by_cases hy : y ∈ P
-  · have := hnN ⟨y, hy⟩
-    simpa [Subgroup.mem_subgroupOf] using this
-  · have hy' : (n : X) * y * (n : X)⁻¹ ∉ P := fun hmem => hy (by
-      have := mul_mem (mul_mem (inv_mem n.2) hmem) n.2
-      simpa [mul_assoc] using this)
-    constructor
-    · intro hyA
-      exact absurd (hAP hyA) hy
-    · intro hA
-      exact absurd (hAP hA) hy'
-
-theorem exists_sylow_eq_of_normalizer {X : Type*} [Group X] [Finite X] {A' : Subgroup X}
-    (hA' : IsPGroup 2 A')
-    (hN : ∀ n ∈ normalizer (A' : Set X), (∃ k : ℕ, n ^ (2 ^ k) = 1) → n ∈ A') :
-    ∃ P : Sylow 2 X, (P : Subgroup X) = A' := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  obtain ⟨P, hAP⟩ := hA'.exists_le_sylow
-  refine ⟨P, ?_⟩
-  by_contra hne
-  obtain ⟨n, hnP, hnN, hnA⟩ := exists_mem_normalizer_sub P.isPGroup hAP (fun h => hne h.symm)
-  apply hnA
-  apply hN n hnN
-  obtain ⟨k, hk⟩ := P.isPGroup ⟨n, hnP⟩
-  exact ⟨k, by simpa using congrArg Subtype.val hk⟩
 
 theorem mem_of_cube_mem_of_two_pow {G : Type*} [Group G] {A : Subgroup G} {n : G}
     (h3 : n ^ 3 ∈ A) {k : ℕ} (hk : n ^ (2 ^ k) = 1) : n ∈ A := by
@@ -142,7 +101,7 @@ theorem exists_sylow_A (hc : Ctx19 S U M V x z A B R) (h194M : pPrimeCore 2 ↥M
   refine exists_sylow_eq_of_normalizer (Bar.isPGroup_subgroupOf hAp _) ?_
   rintro n hn ⟨k, hk⟩
   have hnN : (n : G) ∈ normalizer (A : Set G) := by
-    apply Gen.mem_normalizer_of_conj_le
+    apply StandardType.GGL48TW.Cent.mem_normalizer_of_conj_mem
     intro y hy
     have hyK : y ∈ centralizer ({a} : Set G) :=
       mem_centralizer_singleton_iff.2 (Cfg.A_comm hc y hy a ha)
@@ -207,7 +166,7 @@ theorem cent_comm_A1 (hKI3 : K.KI3) (hKI4 : K.KI4) (hc : Ctx19 S U M V x z A B R
     obtain ⟨n, hn, hnxy⟩ := CFSG.Quasithin.burnside_fusion_lemma_centralizer P le_rfl hW hx hy
       (g := g') rfl
     have hnN : (n : G) ∈ normalizer (A : Set G) := by
-      apply Gen.mem_normalizer_of_conj_le
+      apply StandardType.GGL48TW.Cent.mem_normalizer_of_conj_mem
       intro y hy'
       have hyK : y ∈ K := hAK hy'
       have hyP : (⟨y, hyK⟩ : ↥K) ∈ (P : Subgroup ↥K) := by rw [hP]; exact hy'
@@ -271,7 +230,7 @@ theorem cent_le_M (hKI3 : K.KI3) (hKI4 : K.KI4) (hc : Ctx19 S U M V x z A B R)
     centralizer ({a} : Set G) ≤ M := by
   intro g hg
   have hgN : g ∈ normalizer ((A ⊓ centralizer ({w} : Set G) : Subgroup G) : Set G) := by
-    apply Gen.mem_normalizer_of_conj_le
+    apply StandardType.GGL48TW.Cent.mem_normalizer_of_conj_mem
     intro y hy
     have h1 := cent_comm_A1 hKI3 hKI4 hc h194M hTM' hCT hMcard ha haU hwM hwa hw y hy g hg
     have : g * y * g⁻¹ = y := by

@@ -3,7 +3,8 @@ module
 
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.Wilson.ThreeCore.M23Base
 
-public import Certificates.Certificate12641
+import Certificates.Kernel.M23Cent3.Final
+public import CFSG.Sporadic.Schreier.M23PinnedInputs
 
 public section
 
@@ -13,22 +14,17 @@ open Subgroup CFSG.Sporadic.Th CFSG.Sporadic.Th.Native CFSG.Sporadic.Schreier
 open CFSG.Sporadic.Schreier.Native CFSG.Sporadic.SmallOddCore CFSG.Sporadic.SmallOddCore.Native
 open CFSG.RankThree.LocalRank CFSG.Blueprint
 
-theorem m23_cover (t : Equiv.Perm (Fin 23))
-    (ht : t ∈ NativeSporadic.M23) (ht3 : orderOf t = 3) :
-    ∃ g ∈ NativeSporadic.M23, t = g * wordG letG xW * g⁻¹ :=
-  Certificates.certificate12641.1 t ht ht3
-
 theorem theta_m23_rep :
     aschbacherSolvableCore 3
       ↥(NativeSporadic.M23 ⊓ centralizer ({wordG letG xW} : Set (Equiv.Perm (Fin 23)))) = ⊥ := by
-  obtain ⟨-, -, -, hcov, hwit⟩ := Certificates.certificate12641
+  obtain ⟨-, -, -, hcov, hwit⟩ := KD.M23Cent3.m23_cent3_facts
   exact theta_of_words_m23 _ [(r0W, h0W), (r1W, h1W), (r2W, h2W)] hcov hwit
 
 theorem theta_m23_perm
     (t : Equiv.Perm (Fin 23)) (ht : t ∈ NativeSporadic.M23) (ht3 : orderOf t = 3) :
     aschbacherSolvableCore 3
       ↥(NativeSporadic.M23 ⊓ centralizer ({t} : Set (Equiv.Perm (Fin 23)))) = ⊥ := by
-  obtain ⟨g, hg, rfl⟩ := m23_cover t ht ht3
+  obtain ⟨g, hg, rfl⟩ := KD.M23Cent3.m23_conj_x t ht ht3
   exact aschbacherSolvableCore_inf_centralizer_conj NativeSporadic.M23 hg theta_m23_rep
 
 theorem thetaCent_m23

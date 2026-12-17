@@ -2,6 +2,8 @@ module
 
 public import CFSG.Quasithin.MS93.S38G2Vtx
 public import CFSG.Quasithin.MS93.S38G2Step
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
 
 public section
 
@@ -51,7 +53,7 @@ theorem mem_aSub (h : PUHyp M T L) {γ ρ : Vtx (puAmalgam h.le)}
 theorem aSub_smul (h : PUHyp M T L) (g : (puAmalgam h.le).Universal)
     (γ ρ : Vtx (puAmalgam h.le)) :
     aSub h (g • γ) (g • ρ) = (aSub h γ ρ).map (MulAut.conj g).toMonoidHom := by
-  rw [aSub, aSub, puTrans_smul h.le (uq_normal h), puTrans_smul h.le (uqzq_normal h), qv_smul,
+  rw [aSub, aSub, puTrans_smul h.le (S36.Uq_normal h), puTrans_smul h.le (uqzq_normal h), qv_smul,
     cRel_map_map_conj, ← Subgroup.map_inf _ _ _ (MulAut.conj g).injective]
 
 theorem wt_le_aSub (h : PUHyp M T L) {γ ρ : Vtx (puAmalgam h.le)} (hγ : IsMVtx _ γ)
@@ -75,7 +77,7 @@ theorem qv_le_normalizer_aSub (h : PUHyp M T L) {γ ρ : Vtx (puAmalgam h.le)} (
     Qv (puAmalgam h.le) ρ ≤ Subgroup.normalizer (aSub h γ ρ : Set (puAmalgam h.le).Universal) := by
   have hQ : Qv (puAmalgam h.le) ρ ≤ stab (puAmalgam h.le) γ :=
     qv_le_stab_of_isMVtx _ h.hyp20 hγ hγρ
-  exact le_normalizer_inf' (hQ.trans (stab_le_normalizer_puTrans h.le (uq_normal h) γ))
+  exact le_normalizer_inf_of_le (hQ.trans (stab_le_normalizer_puTrans h.le (S36.Uq_normal h) γ))
     (le_normalizer_cRel Subgroup.le_normalizer
       (hQ.trans (stab_le_normalizer_puTrans h.le (uqzq_normal h) γ)))
 
@@ -160,7 +162,7 @@ theorem not_stab_le_normalizer_aSub_base (hR : G2Rep h f φ) :
   have hα := PU.isMVtx_baseA (puAmalgam h.le)
   have hαβ := adj_baseA_baseB (puAmalgam h.le)
   have hU : puTrans h.le (Uq M T L) (baseA _) = imM h.le (Uq M T L) :=
-    puTrans_baseA h.le (uq_normal h)
+    puTrans_baseA h.le (S36.Uq_normal h)
   have hW : puTrans h.le (Uq M T L ⊓ Zq M L) (baseA _) = imM h.le (Uq M T L ⊓ Zq M L) :=
     puTrans_baseA h.le (uqzq_normal h)
   have hQ := puAmalgam.qv_baseA_eq_pCoreOf h.le h.isPGroup h.pCore_le
@@ -186,7 +188,7 @@ theorem not_stab_le_normalizer_aSub_base (hR : G2Rep h f φ) :
       exact absurd ((codeQ_eq_one_iff _).mp h1) (by decide)
     obtain ⟨x, hx, hxW⟩ := exists_mem_botLayer (isPGroup_qv _ h20 hβ) hWU hUQ
       (hQs.trans (stab_le_normalizer_puTrans h.le (uqzq_normal h) _))
-      (hQs.trans (stab_le_normalizer_puTrans h.le (uq_normal h) _)) hUW
+      (hQs.trans (stab_le_normalizer_puTrans h.le (S36.Uq_normal h) _)) hUW
     exact ⟨x, (mem_aSub h).mpr ⟨hx.1, hx.2.2.2.2⟩, hxW⟩
   have hAU : aSub h (baseA _) (baseB _) ≤ imM h.le (Uq M T L) := hU ▸ inf_le_left
   set A₀ := S33.pre h.le (aSub h (baseA _) (baseB _)) with hA₀
@@ -199,7 +201,7 @@ theorem not_stab_le_normalizer_aSub_base (hR : G2Rep h f φ) :
     rw [← imM_le_imM_iff h.le (inf_le_left.trans (Uq_le h.L_le)), hA₀im, ← hW]
     exact wt_le_aSub h hα hαβ
   have hAn : L ≤ Subgroup.normalizer (A₀ : Set G) := by
-    refine le_normalizer_of_conj fun l hl a ha => ?_
+    refine le_normalizer_of_forall_conj fun l hl a ha => ?_
     obtain ⟨m, hm, rfl⟩ := (S33.mem_pre_iff' h.le).mp ha
     have hlS : (puAmalgam h.le).ofA ⟨l, h.L_le hl⟩ ∈ stab (puAmalgam h.le) (baseA _) := by
       rw [puAmalgam.stab_baseA]
@@ -221,13 +223,13 @@ theorem not_stab_le_normalizer_aSub_base (hR : G2Rep h f φ) :
     obtain ⟨t, ht, rfl⟩ := hzβ
     apply hzQ
     rw [hQ]
-    refine (S33.ofA_mem_imM_iff h.le t).mpr ((hR.eq_one_iff_mem_pCoreOf
+    refine (S512N.ofA_mem_imM_iff h.le t).mpr ((hR.eq_one_iff_mem_pCoreOf
       (Subgroup.mem_subgroupOf.mp ht)).mp ((hR.eq_one_iff t).mpr fun u hu => ?_))
     have huA : (puAmalgam h.le).ofA ⟨u, Uq_le h.L_le hu⟩ ∈ aSub h (baseA _) (baseB _) := by
       rw [← hA₀im, h1]
-      exact (S33.ofA_mem_imM_iff h.le _).mpr hu
+      exact (S512N.ofA_mem_imM_iff h.le _).mpr hu
     have h2 := ((mem_aSub h).mp huA).2 _ (by rw [hQβ]; exact ⟨t, ht, rfl⟩)
-    rw [hW, ← map_commutatorElement, S33.ofA_mem_imM_iff] at h2
+    rw [hW, ← map_commutatorElement, S512N.ofA_mem_imM_iff] at h2
     exact h2.2
 
 theorem not_stab_le_normalizer_aSub (hR : G2Rep h f φ) {γ ρ : Vtx (puAmalgam h.le)}

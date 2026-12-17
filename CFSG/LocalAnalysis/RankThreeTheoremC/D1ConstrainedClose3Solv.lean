@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.AGLEmbedding.ConstrainedRank
 public import CFSG.LocalAnalysis.SectionRank.Ccomm.ElementaryAut
 public import CFSG.LocalAnalysis.ComponentClassification.CatalogueBGeneralLinearSmall
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -22,7 +24,7 @@ theorem isSolvable_mulAut_of_card_one_or_nine {V : Type*} [Group V] [Finite V]
       ⟨fun a b => MulEquiv.ext fun x => Subsingleton.elim _ _⟩
     exact Group.isSolvable_of_isSolvable_injective
       (f := (1 : MulAut V →* Unit)) (Function.injective_of_subsingleton _)
-  · obtain ⟨e⟩ := CFSG.SectionRank.Ccomm.nonempty_mulEquiv_of_elementary hcomm hpow h9
+  · obtain ⟨e⟩ := nonempty_mulEquiv_of_elementary hcomm hpow h9
     have hGL : Group.IsSolvable (Matrix.GeneralLinearGroup (Fin 2) (ZMod 3)) :=
       CFSG.ComponentClassification.CatalogueBGeneralLinear.generalLinear_two_small_solvable
         (ZMod 3) (Or.inr (by rw [Nat.card_zmod]))

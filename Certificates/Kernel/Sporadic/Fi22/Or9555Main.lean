@@ -4,6 +4,7 @@ public import Certificates.Kernel.Sporadic.Fi22.Or9555Sound
 public import Certificates.Kernel.Sporadic.Fi22.FivePinSound
 public import CFSG.Certificates.Kernel.SetWalkPts
 public import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.Fi22FiveSetOrbit
+import CFSG.Shared.Certificates.Data.CFSGNative.MonsterB.Co2Chain
 
 public section
 
@@ -24,7 +25,7 @@ theorem rep_G {l : Int} {k : Nat} (hk : k < 2) (hl : l.toNat = k + 1) (hpos : 0 
     {A : Equiv.Perm (Fin 3510)} (h : Rep 3510 (evalW [l]) A) :
     Rep 3510 (unpack 3510 12 (Fi22W.G k)) A := by
   intro x
-  rw [← h x, evalW_cons, evalW_nil, compA_get x.2, idA_get x.2, ← Fi22W.orig_bind.2 k hk]
+  rw [← h x, evalW_cons, evalW_nil, OddCore.compA_get x.2, idA_get x.2, ← Fi22W.orig_bind.2 k hk]
   simp only [letterA, hpos, ite_true, hl, Nat.add_sub_cancel]
 
 theorem s0_len : s0List.length = 360 := rfl

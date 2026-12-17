@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.OddStandard.AltStdSecRootFivePerm
 public import CFSG.LocalAnalysis.OddStandard.AltStdSecRootConj
 public import CFSG.LocalAnalysis.OddStandard.AltStdSecRootS2
 public import CFSG.LocalAnalysis.OddStandard.AltStdSecRootS3
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
 
 public section
 
@@ -71,20 +72,20 @@ variable {G : Type} [Group G] [Finite G] {L : Subgroup G} {n : ℕ} {Q : Subgrou
 theorem exists_decomp_commute_five {c : Perm (Fin n)} (hc : c.IsCycle)
     (hcA : c ∈ alternatingGroup (Fin n)) {σ : Perm (Fin n)} (hσc : σ * c = c * σ)
     (hσA : σ ∈ alternatingGroup (Fin n)) :
-    ∃ r ∈ zpowers c, ∃ s ∈ altSub (c.support)ᶜ, σ = s * r := by
+    ∃ r ∈ zpowers c, ∃ s ∈ altSub (c.supportFinset)ᶜ, σ = s * r := by
   obtain ⟨hc', hr⟩ := (hc.commute_iff).1 hσc
   set r : Perm (Fin n) := Perm.ofSubtype (σ.subtypePerm hc') with hrdef
   have hrA : r ∈ alternatingGroup (Fin n) := (zpowers_le.2 hcA) hr
-  have hrσ : ∀ i ∈ c.support, r i = σ i := fun i hi => by
+  have hrσ : ∀ i ∈ c.supportFinset, r i = σ i := fun i hi => by
     rw [hrdef, Perm.ofSubtype_apply_of_mem _ hi]
     rfl
-  have hs : r⁻¹ * σ ∈ altSub (c.support)ᶜ := by
+  have hs : r⁻¹ * σ ∈ altSub (c.supportFinset)ᶜ := by
     refine mem_altSub.2 ⟨?_, fun i hi => ?_⟩
     · have h1 := Perm.mem_alternatingGroup.1 hrA
       have h2 := Perm.mem_alternatingGroup.1 hσA
       rw [Perm.sign_mul, Perm.sign_inv, h1, h2]
       decide
-    · have hi' : i ∈ c.support := by simpa using hi
+    · have hi' : i ∈ c.supportFinset := by simpa using hi
       simp only [Perm.mul_apply]
       rw [← hrσ i hi']
       simp
@@ -99,13 +100,13 @@ theorem exists_decomp_commute_five {c : Perm (Fin n)} (hc : c.IsCycle)
 
 theorem rootData_of_five (h : Setting G L n) (d : Cyc L Q z) (hQ2 : Nat.card Q = 2)
     (e : L ≃* alternatingGroup (Fin n)) {c : Perm (Fin n)} (hc : c.IsCycle)
-    (h5 : c.support.card = 5) (hn : 14 ≤ n) :
-    RootData L z (corr (X := G) e (zpowers c)) (corr (X := G) e (altSub (c.support)ᶜ)) (n - 5) := by
+    (h5 : c.supportFinset.card = 5) (hn : 14 ≤ n) :
+    RootData L z (corr (X := G) e (zpowers c)) (corr (X := G) e (altSub (c.supportFinset)ᶜ)) (n - 5) := by
   have hcA : c ∈ alternatingGroup (Fin n) := Perm.mem_alternatingGroup.2 (rootFive_sign hc h5)
   have hzA : zpowers c ≤ alternatingGroup (Fin n) := zpowers_le.2 hcA
-  have hSc : (c.support)ᶜ.card = n - 5 := by rw [Finset.card_compl, Fintype.card_fin, h5]
+  have hSc : (c.supportFinset)ᶜ.card = n - 5 := by rw [Finset.card_compl, Fintype.card_fin, h5]
   have hz := z_mem_centralizer_corr h d e (zpowers c)
-  have hcommB : ∀ g ∈ zpowers c, ∀ w ∈ altSub (c.support)ᶜ, g * w = w * g := by
+  have hcommB : ∀ g ∈ zpowers c, ∀ w ∈ altSub (c.supportFinset)ᶜ, g * w = w * g := by
     intro g hg w hw
     obtain ⟨k, rfl⟩ := mem_zpowers_iff.1 hg
     have hwc : w * c = c * w := rootSupp_comm_of_mem_altSub_compl hw
@@ -118,8 +119,8 @@ theorem rootData_of_five (h : Setting G L n) (d : Cyc L Q z) (hQ2 : Nat.card Q =
   have hodd : Odd (Nat.card (zpowers c)) := by
     rw [Nat.card_zpowers, rootFive_orderOf hc h5]
     exact ⟨2, rfl⟩
-  have hSc4 : 4 ≤ (c.support)ᶜ.card := by omega
-  have hfixle : ∀ σ ∈ centralizer ((altSub (c.support)ᶜ : Subgroup (Perm (Fin n))) :
+  have hSc4 : 4 ≤ (c.supportFinset)ᶜ.card := by omega
+  have hfixle : ∀ σ ∈ centralizer ((altSub (c.supportFinset)ᶜ : Subgroup (Perm (Fin n))) :
       Set (Perm (Fin n))), σ ∈ centralizer ((zpowers c : Subgroup (Perm (Fin n))) :
         Set (Perm (Fin n))) → σ ∈ zpowers c := by
     intro σ hσ1 hσ2
@@ -132,15 +133,15 @@ theorem rootData_of_five (h : Setting G L n) (d : Cyc L Q z) (hQ2 : Nat.card Q =
   refine ⟨hz, ?_, ?_⟩
   · have hn8 : 8 ≤ n := by omega
     have hex := exactShape_of_setting h d hQ2
-    have hBA : corr (X := G) e (altSub (c.support)ᶜ) ≤
+    have hBA : corr (X := G) e (altSub (c.supportFinset)ᶜ) ≤
         L ⊓ centralizer (corr (X := G) e (zpowers c) : Set G) :=
       corr_le_centralizer_corr e hcommB
-    obtain ⟨eB⟩ := exists_equiv_corr_altSub (X := G) e (c.support)ᶜ
-    have hnorm := hnorm_of_perm e hn8 hex (R' := zpowers c) (T := altSub (c.support)ᶜ) hzA
-      (fun σ hσ => mem_normalizer_altSub (T := (c.support)ᶜ) fun i => by
+    obtain ⟨eB⟩ := exists_equiv_corr_altSub (X := G) e (c.supportFinset)ᶜ
+    have hnorm := hnorm_of_perm e hn8 hex (R' := zpowers c) (T := altSub (c.supportFinset)ᶜ) hzA
+      (fun σ hσ => mem_normalizer_altSub (T := (c.supportFinset)ᶜ) fun i => by
         have hσc : σ * c = c * σ := (mem_centralizer_iff.1 hσ c (mem_zpowers c)).symm
         simp only [Finset.mem_compl]
-        exact (Perm.mem_support_iff_of_commute hσc i).not.symm)
+        exact (Perm.mem_supportFinset_iff_of_commute hσc i).not.symm)
     have hcc := (hcc_of_perm_le e hn8 hex hzA (altSub_le_alternatingGroup _) hfixle).trans
       (sup_le_sup_left hRO _)
     have := exactShape_section hex hBA ⟨eB⟩ (by omega) hnorm hcc hz
@@ -159,7 +160,7 @@ theorem rootData_of_five (h : Setting G L n) (d : Cyc L Q z) (hQ2 : Nat.card Q =
     have hecs : e cs = ⟨s, hsA⟩ := by simp [hcs]
     have hcr_mem : (cr : G) ∈ corr (X := G) e (zpowers c) :=
       mem_corr_of_mem (by rw [hecr]; exact hr)
-    have hcs_mem : (cs : G) ∈ corr (X := G) e (altSub (c.support)ᶜ) :=
+    have hcs_mem : (cs : G) ∈ corr (X := G) e (altSub (c.supportFinset)ᶜ) :=
       mem_corr_of_mem (by rw [hecs]; exact hs)
     have hceq : (⟨c', hcL⟩ : L) = cs * cr := by
       apply e.injective
@@ -189,7 +190,7 @@ theorem conjSub_conjSub_inv (g : G) (H : Subgroup G) : conjSub g (conjSub g⁻¹
 
 theorem isZStar_zpowers_of_five (h : Setting G L n) (d : Cyc L Q z)
     (e : L ≃* alternatingGroup (Fin n)) (hn : 12 ≤ n) {c c' : Perm (Fin n)} (hc : c.IsCycle)
-    (h5 : c.support.card = 5) (hc' : c'.IsCycle) (h5' : c'.support.card = 5)
+    (h5 : c.supportFinset.card = 5) (hc' : c'.IsCycle) (h5' : c'.supportFinset.card = 5)
     (hz : IsZStar (corr (X := G) e (zpowers c)) z) :
     IsZStar (corr (X := G) e (zpowers c')) z := by
   obtain ⟨σ, hσ, hσc⟩ := rootFive_exists_even_conj hn hc h5 hc' h5'
@@ -211,8 +212,8 @@ theorem false_of_zstar_five (h : Setting G L n) (d : Cyc L Q z) (hQ2 : Nat.card 
     (hE : centralizer ({z} : Set G) ≤ L ⊔ Q) (e : L ≃* alternatingGroup (Fin n)) (hn : 14 ≤ n)
     {y g : G} (hy : y ∈ L) (hy2 : orderOf y = 2) (hg : g * z * g⁻¹ = z * y)
     (hf6 : (fixFin ((e ⟨y, hy⟩ : alternatingGroup (Fin n)) : Perm (Fin n))).card = 6)
-    {c : Perm (Fin n)} (hc : c.IsCycle) (h5 : c.support.card = 5)
-    (hcF : c.support ⊆ fixFin ((e ⟨y, hy⟩ : alternatingGroup (Fin n)) : Perm (Fin n)))
+    {c : Perm (Fin n)} (hc : c.IsCycle) (h5 : c.supportFinset.card = 5)
+    (hcF : c.supportFinset ⊆ fixFin ((e ⟨y, hy⟩ : alternatingGroup (Fin n)) : Perm (Fin n)))
     (hz : IsZStar (corr (X := G) e (zpowers c)) z) : False := by
   set F : Finset (Fin n) :=
     fixFin ((e ⟨y, hy⟩ : alternatingGroup (Fin n)) : Perm (Fin n)) with hF
@@ -224,7 +225,7 @@ theorem false_of_zstar_five (h : Setting G L n) (d : Cyc L Q z) (hQ2 : Nat.card 
   set xc : G := ((e.symm ⟨c, hcA⟩ : L) : G) with hxc
   have hcF' : c ∈ altSub F := mem_altSub.2 ⟨rootFive_sign hc h5, fun i hi => by
     by_contra hne
-    exact hi (hcF (Perm.mem_support.2 hne))⟩
+    exact hi (hcF (Perm.mem_supportFinset_iff.2 hne))⟩
   have hxcN : xc ∈ corr (X := G) e (altSub F) :=
     mem_corr_of_mem (a := e.symm ⟨c, hcA⟩) (by simpa using hcF')
   have hxbar : g⁻¹ * xc * g ∈ corr (X := G) e (altSub F') := by
@@ -241,9 +242,9 @@ theorem false_of_zstar_five (h : Setting G L n) (d : Cyc L Q z) (hQ2 : Nat.card 
     have : g⁻¹ * xc * g = (MulAut.conj g⁻¹) xc := by simp
     rw [this, MulEquiv.orderOf_eq, hxc, Subgroup.orderOf_coe, MulEquiv.orderOf_eq,
       Subgroup.orderOf_mk, rootFive_orderOf hc h5]
-  have hρs : ρ.support ⊆ F' := fun i hi => by
+  have hρs : ρ.supportFinset ⊆ F' := fun i hi => by
     by_contra hiF'
-    exact (Perm.mem_support.1 hi) ((mem_altSub.1 hρ).2 i hiF')
+    exact (Perm.mem_supportFinset_iff.1 hi) ((mem_altSub.1 hρ).2 i hiF')
   obtain ⟨hρc, hρ5s⟩ := rootFive_isCycle_of_orderOf (by rw [hcard, hf6]) hρ5 hρs
   have hcorr : conjSub g⁻¹ (corr (X := G) e (zpowers c)) = corr (X := G) e (zpowers ρ) := by
     rw [corr_zpowers_eq e hcA, corr_zpowers_eq e hρA]
@@ -275,17 +276,6 @@ end Transfer
 section Near
 
 variable {G : Type} [Group G] [Finite G] {L : Subgroup G} {n : ℕ} {Q : Subgroup G} {z : G}
-
-omit [Finite G] in
-theorem comm_of_perm_comm (e : L ≃* alternatingGroup (Fin n)) {x w : G} (hx : x ∈ L) (hw : w ∈ L)
-    (hxw : ((e ⟨x, hx⟩ : alternatingGroup (Fin n)) : Perm (Fin n)) *
-      ((e ⟨w, hw⟩ : alternatingGroup (Fin n)) : Perm (Fin n)) =
-        ((e ⟨w, hw⟩ : alternatingGroup (Fin n)) : Perm (Fin n)) *
-          ((e ⟨x, hx⟩ : alternatingGroup (Fin n)) : Perm (Fin n))) : x * w = w * x := by
-  have h1 : e (⟨x, hx⟩ * ⟨w, hw⟩) = e (⟨w, hw⟩ * ⟨x, hx⟩) := by
-    rw [map_mul, map_mul]
-    exact Subtype.ext hxw
-  exact congrArg Subtype.val (e.injective h1)
 
 theorem exists_near_ne_six (hlookup : AltComponentLookup) (hHN : HNLocalComponentsInput)
     (hFour : FourExactOuterInput) (h : Setting G L n) (d : Cyc L Q z) (hQ2 : Nat.card Q = 2)

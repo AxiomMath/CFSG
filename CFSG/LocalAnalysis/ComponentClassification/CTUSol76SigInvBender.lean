@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.ComponentClassification.CTUSol76SigInvCore
 public import CFSG.Goldschmidt.Steps.G3aBorel
 public import CFSG.LocalAnalysis.QuasithinUnique.RankOneRecognitionCover
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -50,7 +51,7 @@ theorem involutionOddCore_eq_bot_of_borelSetup {T : Sylow 2 X} {D : Subgroup X}
     exact ClassicalInvolution.Balance.odd_card_oddCoreCentralizer _
   have hOC : O ≤ centralizer ({x} : Set X) := by
     rw [hO, ClassicalInvolution.Balance.involutionOddCore_eq_oddCoreCentralizer,
-      ← CFSG.ClassicalInvolution.Balance.centralizer_zpowers_eq]
+      ← centralizer_zpowers_om]
     exact ClassicalInvolution.Balance.oddCoreCentralizer_le_centralizer _
   have hOT : ∀ y ∈ O, y ∈ (T : Subgroup X) → y = 1 := by
     intro y hyO hyT
@@ -138,7 +139,7 @@ theorem isInvolutionCoreFree_of_isBenderGroup
     intro x hx2 hx1
     have hxo : orderOf x = 2 := orderOf_eq_prime (by rw [sq, hx2]) hx1
     have hxp : IsPGroup 2 (zpowers x) :=
-      ClassicalInvolution.Balance.isPGroup_zpowers_of_mul_self_eq_one hx2
+      RankThree.GF2n.Stroth80.isPGroup_two_zpowers_of_sq hx2
     obtain ⟨T, hT⟩ := hxp.exists_le_sylow
     obtain ⟨D, hD⟩ := exists_borelSetup hX T
     exact ⟨T, D, hD, hT (mem_zpowers x), hxo⟩

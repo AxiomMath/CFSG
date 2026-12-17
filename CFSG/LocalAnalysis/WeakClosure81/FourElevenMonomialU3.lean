@@ -2,12 +2,15 @@ module
 
 public import CFSG.Quasithin.EmptyFaithful.GoldschmidtAsc80U3WrCom
 public import CFSG.GH74.Generic.BProg.B2.FixFourS3
-public import CFSG.LocalAnalysis.AGLEmbeddingD2.Wilson.Proving.SylowClauseTransport
 public import CFSG.Quasithin.AppendixH.H9.H92.CoreRad.PCoreOfBasic
 public import CFSG.Blueprint.SourceClassicalTransport
 public import CFSG.ClassicalInvolution.SmallCases.UpgradeCoverClassical
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.Ambient
 public import CFSG.RankThree.PartTwo.Sec4.Census.Item44TwoCoverModels
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.LinearAlgebra.Matrix.IsDiag
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
+import CFSG.Shared.Mathlib.SetTheory.Cardinal.Finite_5
 
 public section
 
@@ -143,7 +146,7 @@ theorem commute_of_proj_commute_sign (p : ℕ) [Fact p.Prime] {F : Type} [Field 
   have hxd : matU x = Matrix.diagonal d := (Matrix.IsDiag.diagonal_diag hxdiag).symm
   have hA0 : matU A ≠ 0 := by
     intro hz
-    have hdet : (matU A).det = 1 := CFSG.LieType.Universal.Unitary.det_eq_one_of_mem_statedSU A.2
+    have hdet : (matU A).det = 1 := GF2Type.Smith1979.Case2.U43SU.det_eq_one_of_mem_stated A.2
     rw [hz, Matrix.det_zero] at hdet
     exact zero_ne_one hdet
   obtain ⟨a, b, hab⟩ : ∃ a b : Fin 3, matU A a b ≠ 0 := by
@@ -182,7 +185,7 @@ theorem commute_of_proj_commute_sign (p : ℕ) [Fact p.Prime] {F : Type} [Field 
 theorem centralizer_stdFour_eq_diagCU (p : ℕ) [Fact p.Prime] {F : Type} [Field F] [Finite F]
     (hp2 : p ≠ 2) (hF : Nat.card F = p ^ 2) (hchar : ringChar F ≠ 2) (hq : Odd (p ^ 1)) :
     Subgroup.centralizer (stdFour (F := F) p hq : Set (PSU3F p F)) = diagCU hF := by
-  have h2 : (2 : F) ≠ 0 := two_ne_zero_u hp2 hF
+  have h2 : (2 : F) ≠ 0 := A312U3.two_ne_zero_of_card_sq hp2 hF
   have hx1_diag : suOdd₁ F hq ∈ diagU hF := by
     rw [mem_diagU_iff, matU_suOdd_one]
     simp [Matrix.diagonal]
@@ -296,7 +299,7 @@ theorem suOddB0_normalizes_stdFourHat (p : ℕ) [Fact p.Prime] {F : Type} [Field
   have hcomm12 : suOdd₁ F hq * suOdd₂ F hq = suOdd₂ F hq * suOdd₁ F hq := by
     apply ext_matU
     rw [matU_mul, matU_mul]
-    exact CFSG.GH74.Generic.BProg.B2.FixFourS3.matrix_diag_comm hm1 hm2
+    exact commute_of_isDiag hm1 hm2
   have hb3 : suOddB₀ F hq * suOdd₃ F hq * (suOddB₀ F hq)⁻¹ = suOdd₃ F hq := by
     have hx3eq : suOdd₃ F hq = suOdd₁ F hq * suOdd₂ F hq := hcyc.mul_eq.symm
     rw [hx3eq]
@@ -353,7 +356,7 @@ theorem monomialFrame_map_mulEquiv {G H : Type*} [Group G] [Group H] (e : G ≃*
   have hC : (Subgroup.centralizer (W : Set G)).map e.toMonoidHom =
       Subgroup.centralizer (W.map e.toMonoidHom : Set H) := by
     rw [Subgroup.coe_map]
-    exact CFSG.AGLEmbeddingD2.Wilson.Proving.map_centralizer_eq_image e (W : Set G)
+    exact map_centralizer_set e (W : Set G)
   have hN : (Subgroup.normalizer (W : Set G)).map e.toMonoidHom =
       Subgroup.normalizer (W.map e.toMonoidHom : Set H) :=
     Subgroup.map_equiv_normalizer_eq W e
@@ -512,7 +515,7 @@ theorem monomialFrame_stdFour (p : ℕ) [Fact p.Prime] {F : Type} [Field F] [Fin
       rw [Nat.card_zpowers, Nat.card_zpowers, ha3, hb2]
       norm_num))
   have hKcard : Nat.card K = 6 := by
-    rw [hKsup, card_sup_eq_mul_of_le_normalizer hb_norm_zp hKdisj,
+    rw [hKsup, inv_card_sup hb_norm_zp hKdisj,
       Nat.card_zpowers, Nat.card_zpowers, ha3, hb2]
   have hKleN : K ≤ N := by
     rw [show K = Subgroup.closure ({xa, xb} : Set (PSU3F p F)) from rfl,
@@ -672,7 +675,7 @@ theorem monomialFrame_stdFour (p : ℕ) [Fact p.Prime] {F : Type} [Field F] [Fin
   have h6 : C.relIndex N = 6 := by
     have hcardN : Nat.card N = 6 * Nat.card C := by
       rw [← hKCeq, sup_comm,
-        card_sup_eq_mul_of_le_normalizer (N := C) (H := K) hKleNC
+        inv_card_sup (R := C) (V := K) hKleNC
           (by rw [inf_comm, hKinfC]), hKcard, Nat.mul_comm]
     have hrelmul := Subgroup.relIndex_mul_card (H := C) (K := N)
     rw [inf_eq_left.mpr hCleN] at hrelmul

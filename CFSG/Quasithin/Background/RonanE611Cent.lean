@@ -24,7 +24,7 @@ variable {A : Type} [Group A] [Finite A]
 theorem card_center_sylow_modelOf {q k : ℕ} (h : ModelOf A q k) {P : Subgroup A}
     (hP : IsSylowTwoOf P ⊤) : Nat.card (Subgroup.center ↥P) = q := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  obtain ⟨hP2, hPidx⟩ := isPGroup_and_not_dvd_index hP
+  obtain ⟨hP2, hPidx⟩ := AGLEmbedding.L28Parabolic.isPGroup_and_not_dvd_index hP
   have hB := h.fusionBenderBorel (hP2.toSylow hPidx)
   exact hB.2.2.2.1
 
@@ -40,7 +40,7 @@ theorem exists_unitriangular_iso {n : ℕ} (hA : StatedClassicalModel A .PSL 3 2
   let e₁ : A ≃* projectiveSL 3 K :=
     (e.trans (projectiveSpecialLinearGroupEquivStatedProj 3 K).symm).trans
       (LinearCover.projectiveSpecialLinearEquivProjectiveSL 3 K)
-  obtain ⟨hP2, hPidx⟩ := isPGroup_and_not_dvd_index hP
+  obtain ⟨hP2, hPidx⟩ := AGLEmbedding.L28Parabolic.isPGroup_and_not_dvd_index hP
   obtain ⟨φ, hφ⟩ := Lin3.exists_mulEquiv_map_eq_projUnitriangular e₁ hP2 hPidx
   exact ⟨K, inferInstance, inferInstance, inferInstance, φ, hK, hφ⟩
 
@@ -77,13 +77,6 @@ end Types
 section Sup
 
 variable {G : Type} [Group G] [Finite G] {L S W : Subgroup G} {n : ℕ}
-
-theorem card_map_of_injOn {G' N : Type*} [Group G'] [Group N] (f : G' →* N) (H : Subgroup G')
-    (hinj : ∀ x ∈ H, ∀ y ∈ H, f x = f y → x = y) : Nat.card (H.map f) = Nat.card H := by
-  symm
-  refine Nat.card_congr (Equiv.ofBijective (f.subgroupMap H)
-    ⟨fun a b hab => ?_, f.subgroupMap_surjective H⟩)
-  exact Subtype.ext (hinj a a.2 b b.2 (congrArg Subtype.val hab))
 
 omit [Finite G] in
 theorem mem_centerOf_iff_center {x : G} :
@@ -136,7 +129,7 @@ theorem centerOf_sylow_eq_sup (hS : IsSylowTwoOf S L) (hZ : IsPGroup 2 (Subgroup
       simpa using W.mul_mem (W.inv_mem hx') hy'
     exact inv_mul_eq_one.1 (Subtype.ext (hWZ _ h3 h2))
   have hWbcard : Nat.card Wb = 2 ^ n := by
-    rw [hWb, card_map_of_injOn π (W.subgroupOf L) hinj, ← hWcard]
+    rw [hWb, EvenSmallLie.UnitarySix.YamadaN2.card_map_of_injOn π (W.subgroupOf L) hinj, ← hWcard]
     exact Nat.card_congr (Subgroup.subgroupOfEquivOfLe hWL).toEquiv
   have hCcard : Nat.card Cb ≤ 2 ^ n := by
     refine le_trans ?_ hcardbar

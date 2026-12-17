@@ -2,6 +2,11 @@ module
 
 public import Mathlib.GroupTheory.PGroup
 public import Mathlib.Data.Rat.Floor
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Defs_2
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -10,32 +15,6 @@ namespace CFSG.GH74.GLS.Stage1.Thm3.Sec7.B
 open Subgroup
 
 variable {G : Type*} [Group G]
-
-theorem comm_of_forall_sq {E : Subgroup G} (hEx : ∀ a ∈ E, a * a = 1) {a b : G} (ha : a ∈ E)
-    (hb : b ∈ E) : a * b = b * a := by
-  have h1 := hEx (a * b) (E.mul_mem ha hb)
-  have h2 := hEx a ha
-  have h3 := hEx b hb
-  have ha' : a⁻¹ = a := inv_eq_of_mul_eq_one_right h2
-  have hb' : b⁻¹ = b := inv_eq_of_mul_eq_one_right h3
-  have hab' : (a * b)⁻¹ = a * b := inv_eq_of_mul_eq_one_right h1
-  rw [mul_inv_rev, ha', hb'] at hab'
-  exact hab'.symm
-
-theorem card_le_two_of_sq_eq_one {A : Type*} [Group A] [Finite A] [IsCyclic A] (T : Subgroup A)
-    (hT : ∀ x ∈ T, x * x = 1) : Nat.card T ≤ 2 := by
-  classical
-  have := Fintype.ofFinite A
-  have h2 := IsCyclic.card_pow_eq_one_le (α := A) (n := 2) (by norm_num)
-  have hinj : Function.Injective
-      (fun t : T => (⟨(t : A), by simpa [pow_two] using hT t t.2⟩ : {x : A // x ^ 2 = 1})) := by
-    intro a b h
-    have := congrArg Subtype.val h
-    exact Subtype.ext this
-  have h3 := Nat.card_le_card_of_injective _ hinj
-  have h4 : Nat.card {x : A // x ^ 2 = 1} = (Finset.univ.filter (fun x : A => x ^ 2 = 1)).card := by
-    rw [Nat.card_eq_fintype_card, Fintype.card_subtype]
-  omega
 
 theorem z_mem_zpowers_of_cyc [Finite G] {T : Subgroup G} (hT : IsCyclic T) (hT2 : IsPGroup 2 T)
     {z : G} (hz : z ∈ T) (hz2 : z * z = 1) (hz1 : z ≠ 1) {y : G} (hy : y ∈ T) (hy1 : y ≠ 1) :
@@ -89,22 +68,6 @@ theorem z_mem_zpowers_of_cyc [Finite G] {T : Subgroup G} (hT : IsCyclic T) (hT2 
   rw [← hwz, hw]
   exact Subgroup.pow_mem _ (mem_zpowers y) _
 
-theorem cyc_comm {T : Subgroup G} (hT : IsCyclic T) {a b : G} (ha : a ∈ T) (hb : b ∈ T) :
-    a * b = b * a := by
-  have := (hT.isMulCommutative.is_comm.comm ⟨a, ha⟩ ⟨b, hb⟩)
-  exact congrArg Subtype.val this
-
-theorem zpow_of_sq_eq_one {w : G} (hw2 : w * w = 1) (k : ℤ) : w ^ k = 1 ∨ w ^ k = w := by
-  obtain ⟨m, rfl | rfl⟩ := Int.even_or_odd' k
-  · left
-    rw [zpow_mul]
-    have : w ^ (2 : ℤ) = 1 := by rw [zpow_two]; exact hw2
-    rw [this, one_zpow]
-  · right
-    rw [zpow_add_one, zpow_mul]
-    have : w ^ (2 : ℤ) = 1 := by rw [zpow_two]; exact hw2
-    rw [this, one_zpow, one_mul]
-
 theorem mem_sup_inv {T : Subgroup G} {w : G} (hw2 : w * w = 1) (hinv : ∀ a ∈ T, w * a * w⁻¹ = a⁻¹)
     {y : G} (hy : y ∈ T ⊔ zpowers w) : y ∈ T ∨ ∃ a ∈ T, y = w * a := by
   have hwn : w ∈ normalizer (T : Set G) := by
@@ -128,7 +91,7 @@ theorem mem_sup_inv {T : Subgroup G} {w : G} (hw2 : w * w = 1) (hinv : ∀ a ∈
   rw [hset] at hy'
   obtain ⟨b, hb, a, ha, rfl⟩ := Set.mem_mul.1 hy'
   obtain ⟨k, rfl⟩ := mem_zpowers_iff.mp hb
-  rcases zpow_of_sq_eq_one hw2 k with h | h
+  rcases ComponentClassification.HarrisLit.Hin.zpow_eq_one_or_eq hw2 k with h | h
   · left; rw [h, one_mul]; exact ha
   · right; exact ⟨a, ha, by rw [h]⟩
 

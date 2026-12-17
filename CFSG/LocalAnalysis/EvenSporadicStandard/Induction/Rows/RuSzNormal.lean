@@ -2,6 +2,9 @@ module
 
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Induction.Rows.RuSzGroup
 public import CFSG.Sporadic.Schreier.RuOrbLBase
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import Certificates.Kernel.SporSch.Ru.Pair
+import CFSG.Shared.Mathlib.Data.Fintype.Card
 
 public noncomputable section
 
@@ -55,25 +58,6 @@ theorem eq_of_card_eq_of_card_le {G : Type*} [Group G] [Finite G] {K L X : Subgr
   have hKX : K ≤ X := Subgroup.subgroupOf_eq_top.1 htop
   exact (Subgroup.eq_of_le_of_card_ge hKX hX.le).symm
 
-theorem mem_normalizer_of_conj_mem {G : Type*} [Group G] {H : Subgroup G} [Finite H] {g : G}
-    (h : ∀ k ∈ H, g * k * g⁻¹ ∈ H) : g ∈ Subgroup.normalizer (H : Set G) := by
-  have hle : H.map (MulAut.conj g).toMonoidHom ≤ H := by
-    rintro _ ⟨k, hk, rfl⟩
-    exact h k hk
-  have hcard : Nat.card ↥(H.map (MulAut.conj g).toMonoidHom) = Nat.card H :=
-    Subgroup.card_map_of_injective (MulAut.conj g).injective
-  have heq : H.map (MulAut.conj g).toMonoidHom = H :=
-    Subgroup.eq_of_le_of_card_ge hle (le_of_eq hcard.symm)
-  rw [Subgroup.mem_normalizer_iff]
-  intro k
-  refine ⟨h k, fun hk => ?_⟩
-  rw [← heq] at hk
-  obtain ⟨k', hk', hkk⟩ := hk
-  have : k' = k := by
-    have h' : g * k' * g⁻¹ = g * k * g⁻¹ := hkk
-    simpa using h'
-  exact this ▸ hk'
-
 end Generic
 
 section Normal
@@ -89,7 +73,7 @@ theorem conj_normWords : ∀ c ∈ normWords,
     ggL c.1 * (if c.2.1 then tG else sG) * (ggL c.1)⁻¹ = kG c.2.2 := by
   intro c hc
   have hi : c.1 < lGens.size := by
-    rw [lGens_size]
+    rw [CertificateChecks.KernelSporSch.RuPair.lsz]
     revert c
     decide
   have hg := CFSG.EvenSporadicStandard.RuStd.lGens_rep c.1 hi
@@ -151,7 +135,7 @@ theorem ruL_le_normalizer : ruL ≤ Subgroup.normalizer (K0 : Set (Equiv.Perm (F
   rw [ruL, closure_le]
   intro g hg
   obtain ⟨i, hi, rfl⟩ := ruLGens_getD_eq hg
-  exact mem_normalizer_of_conj_mem (ggL_conj_mem hi)
+  exact StandardType.GGL48TW.Cent.mem_normalizer_of_conj_mem (ggL_conj_mem hi)
 
 theorem K0_normal : (K0.subgroupOf ruL).Normal :=
   (Subgroup.normal_subgroupOf_iff_le_normalizer K0_le_L).2 ruL_le_normalizer
@@ -182,7 +166,7 @@ theorem bG_ne_a0 : bG ≠ ruA0 := by
   intro hb
   have hrep : Rep 4060 (CFSG.EvenSporadicStandard.TwoRu.HypOne.tblOfArr ruA0A) bG :=
     hb ▸ CFSG.EvenSporadicStandard.TwoRu.HypOne.rep_tblOfArr rep_ruA0
-  have := tblEq_of_rep rep_b.1 hrep
+  have := Sporadic.Schreier.tblEq_of_rep rep_b.1 hrep
   rw [h.1.1.2] at this
   cases this
 

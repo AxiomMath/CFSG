@@ -75,3 +75,22 @@ theorem rc_le_normalizer₁ : rcOf Mc M ≤ Subgroup.normalizer (K₁ : Set G) :
 end Ctx15204
 
 end CFSG.Quasithin.He9
+
+end
+
+namespace CFSG.Quasithin.He17
+open CFSG.Open
+open CFSG.Quasithin
+open CFSG.LieType.BorelTits
+open CFSG.Quasithin.He9
+open scoped commutatorElement Pointwise
+variable {G : Type} [Group G] [Finite G]
+
+public theorem _root_.CFSG.Quasithin.He9.Ctx15204.card_Y_eq {T Mc M H K₁ K₂ : Subgroup G} {π : ↥H →* W5} (c : Ctx15204 T Mc M H K₁ K₂ π) :
+    ∃ e : ℕ, Nat.card (yOf152 T Mc M) = 5 * 2 ^ e := by
+  have hmul := Subgroup.relIndex_mul_card (H := pCoreOf 2 (yOf152 T Mc M)) (K := yOf152 T Mc M)
+  rw [c.y.relIndex_five, inf_eq_left.mpr (pCoreOf_le 2 _)] at hmul
+  obtain ⟨e, he⟩ := (IsPGroup.iff_card).1 (pCoreOf_isPGroup 2 (yOf152 T Mc M))
+  exact ⟨e, by rw [← hmul, he]⟩
+
+end CFSG.Quasithin.He17

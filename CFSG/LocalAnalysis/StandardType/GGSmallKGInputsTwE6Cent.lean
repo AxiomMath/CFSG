@@ -2,6 +2,7 @@ module
 
 public import CFSG.LieType.AlgebraicGroups.E6RationalTwistedFaithful
 public import CFSG.LocalAnalysis.StandardType.GGTableBOutdiagTwE6Torus
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
 
 public section
 
@@ -11,16 +12,6 @@ open CFSG.Blueprint CFSG.Blueprint.Chevalley CFSG.LieType.Chevalley CFSG.LieType
   CFSG.LocalAnalysis.ComponentInitial.FourGroupChevalley
 
 namespace SmallKG
-
-theorem mem_normalizer_of_map_conj_eq {G : Type*} [Group G] {U : Subgroup G} {s : G}
-    (hU : U.map (MulAut.conj s).toMonoidHom = U) : s ∈ Subgroup.normalizer (U : Set G) := by
-  refine Subgroup.mem_normalizer_iff.2 fun g => ⟨fun hg => ?_, fun hg => ?_⟩
-  · rw [← hU]
-    exact ⟨g, hg, rfl⟩
-  · rw [← hU] at hg
-    obtain ⟨g', hg', he⟩ := hg
-    have he' : (MulAut.conj s) g' = (MulAut.conj s) g := he
-    rwa [← (MulAut.conj s).injective he']
 
 variable {t : TwistTag} {K : Type} [Field K] {σ : K →+* K}
 
@@ -54,11 +45,11 @@ theorem eq_one_of_rootDiagUnit_mul_of_commute (hσ : Function.Surjective σ)
   have hsU : (rootDiagUnit t.tag b)⁻¹ ∈
       Subgroup.normalizer (graphFixedPosUnipotent t K σ : Set (ModGL t.tag K)) := by
     rw [rootDiagUnit_inv]
-    exact mem_normalizer_of_map_conj_eq (map_conj_rootDiagUnit_graphFixedPosUnipotent hb')
+    exact mem_normalizer_of_map_conj_eq' (map_conj_rootDiagUnit_graphFixedPosUnipotent hb')
   have hsV : (rootDiagUnit t.tag b)⁻¹ ∈
       Subgroup.normalizer (graphFixedNegUnipotent t K σ : Set (ModGL t.tag K)) := by
     rw [rootDiagUnit_inv]
-    exact mem_normalizer_of_map_conj_eq (map_conj_rootDiagUnit_graphFixedNegUnipotent hb')
+    exact mem_normalizer_of_map_conj_eq' (map_conj_rootDiagUnit_graphFixedNegUnipotent hb')
   have hU : h ∈ graphFixedRootBorel t K σ := by
     rw [← graphFixedRootGroup_inf_normalizer_graphFixedPosUnipotent hσ]
     exact Subgroup.mem_inf.2 ⟨hh, mem_normalizer_of_conj_eq

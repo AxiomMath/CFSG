@@ -31,7 +31,7 @@ theorem l24V_l2 {F : Type} [Field F]
   have := isCyclic_ringAut F
   refine exists_eq_zpowers_sup (SemidirectProduct.rightHom.comp (autEquiv e).toMonoidHom)
     (le_of_isSylowOf_centralizer hVc hV2 hP) fun x hxP hx1 => ?_
-  have hxl := Aut5L2.eq_inl_of_right_eq_one (x := autEquiv e x) hx1
+  have hxl := HSDihedral.Model.eq_inl_of_right (x := autEquiv e x) hx1
   have hW := isKleinFour_comap_conj hconj hV hVI
   set ι : 𝕊 →* PGL2 F :=
     (Matrix.ProjectiveSpecialLinearGroup.toPGL (n := Fin 2) (R := F)).comp e.toMonoidHom with hιdef

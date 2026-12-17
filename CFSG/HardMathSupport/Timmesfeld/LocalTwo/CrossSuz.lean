@@ -21,16 +21,16 @@ theorem isLocallyBalancedAbs_two_suzukiGroup {a : ℕ} (ha : 1 ≤ a) {F : Type}
   have hp2 : p ≠ 2 := by omega
   have : Fact p.Prime := ⟨hp⟩
   have hinj : Function.Injective (MulAut.conj : suzukiGroup a F →* MulAut (suzukiGroup a F)) :=
-    CFSG.LieType.SeitzGeneration.conj_injective_of_center_eq_bot
-      (CFSG.RankThree.PartOne.KE.suzuki_center_eq_bot ha hF)
+    LieType.Chevalley.mulAut_conj_injective_of_center_eq_bot
+      (Quasithin.Vol2.Ch10.SecD.C10P06.center_suzuki_eq_bot ha hF)
   refine isLocallyBalancedAbs_two_of_planes_and_fields hp hinj ?_ ?_
   · intro E hEin hE hEc H hH
     exact (suzuki_no_inner_plane ha hF hp hp2 hE hEc hEin).elim
   · intro D hD hDc hDin
-    have hDe := CFSG.LieType.SeitzGeneration.isElementaryAbelian_of_isElemAbelian hD
+    have hDe := IsElemAbelian.isElementaryAbelian hD
     obtain ⟨g, hg1, hgD⟩ := CFSG.RankThree.PartOne.SEITZ2.exists_conj_mem_of_plane_suzuki hp ha hF D
       hDc
-    obtain ⟨x, hxD, hxin⟩ := IsConcreteLE.not_le_iff_exists.1 hDin
+    obtain ⟨x, hxD, hxin⟩ := not_le_iff_exists_mem_notMem.1 hDin
     have hx1 : x ≠ 1 := fun h => hxin (by rw [h]; exact one_mem _)
     have hxp : x ^ p = 1 := hD.2 x hxD
     have hxord : orderOf x = p := orderOf_eq_prime hxp hx1
@@ -68,7 +68,7 @@ theorem isLocallyBalancedAbs_two_suzukiGroup {a : ℕ} (ha : 1 ≤ a) {F : Type}
       have hle : p ≤ 20 := Nat.le_of_dvd (by norm_num) hJdvd
       interval_cases p <;> omega
     obtain ⟨-, hnt, hsimple⟩ := CFSG.LieType.Ree.suzuki_simple hb1 hkc
-    have hZ := CFSG.RankThree.PartOne.KE.suzuki_center_eq_bot hb1 hkc
+    have hZ := Quasithin.Vol2.Ch10.SecD.C10P06.center_suzuki_eq_bot hb1 hkc
     have : IsSimpleGroup ↥((szFieldAut a F σ).toMonoidHom.eqLocus (MonoidHom.id _)) :=
       eH.isSimpleGroup
     have hJq : CFSG.IsQuasisimple ((szFieldAut a F σ).toMonoidHom.eqLocus (MonoidHom.id _)) :=

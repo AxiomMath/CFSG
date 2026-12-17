@@ -1,6 +1,7 @@
 module
 
 public import CFSG.RankThree.PartTwo.Sec21.FF84S3A2K
+import CFSG.Shared.Mathlib.Tactic.NormNum.Ineq
 
 public section
 

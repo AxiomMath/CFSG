@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.ComponentClassification.GSThmB82CB6
 public import CFSG.LocalAnalysis.ComponentClassification.GSThmB82A10E1Cat
 public import CFSG.LocalAnalysis.ComponentClassification.GSThmB82A10SidePgl
 public import CFSG.LocalAnalysis.ComponentClassification.GSThmB82CB3
+import CFSG.Mathlib.Algebra.Group.End
 
 public section
 
@@ -19,7 +20,7 @@ theorem index_Ct
     (hA : Nonempty (↥(generalizedFitting (s.h.subQuot s.y)) ≃* alternatingGroup (Fin 10))) :
     (s.Ct.subgroupOf s.Dt).index = 2 := by
   have h1 := s.two_mul_card_Ct hA
-  have h2 : Nat.card s.Dt = Nat.card s.h.D := Seven.card_conjugate _ _
+  have h2 : Nat.card s.Dt = Nat.card s.h.D := GH74.GLS.Stage1.Thm3.Sec8.conjugate_card _ _
   have h3 := relIndex_mul_card (H := s.Ct) (K := s.Dt)
   rw [inf_eq_left.mpr inf_le_left] at h3
   have h4 : 0 < Nat.card s.Ct := Nat.card_pos
@@ -33,7 +34,7 @@ theorem exists_mem_Dt_not_mem_P
   push Not at hcon
   have hle : s.Dt ≤ s.Ct := fun d hd => mem_inf.mpr ⟨hd, hcon d hd⟩
   have h1 := s.two_mul_card_Ct hA
-  have h2 : Nat.card s.Dt = Nat.card s.h.D := Seven.card_conjugate _ _
+  have h2 : Nat.card s.Dt = Nat.card s.h.D := GH74.GLS.Stage1.Thm3.Sec8.conjugate_card _ _
   have h3 : Nat.card s.Dt ≤ Nat.card s.Ct := card_le_of_le hle
   have h4 : 0 < Nat.card s.h.D := Nat.card_pos
   omega
@@ -116,7 +117,7 @@ theorem sign_eq_neg_one (Z : ZData s.h) (hJo : CFSec8JOrder)
   set jb := e.symm σA with hjb
   have hρd : rhoE s.h.J d = MulAut.conj jb := by
     apply (MulAut.congr e).injective
-    rw [hσ, congr_conj, hjb, MulEquiv.apply_symm_apply, ← MulAut.conjNormal_val]
+    rw [hσ, congr_conj_eq, hjb, MulEquiv.apply_symm_apply, ← MulAut.conjNormal_val]
   have hjbC : ∀ t ∈ Dbar s.h, t * jb = jb * t := by
     intro t ht
     obtain ⟨w, hwD, hwρ⟩ := exists_rhoE_of_mem_Dbar s ht
@@ -153,7 +154,7 @@ theorem sign_eq_neg_one (Z : ZData s.h) (hJo : CFSec8JOrder)
     have hT' : (T : Subgroup _) ≤ zpowers jb ⊔ Dbar s.h := hT ▸ le_sup_right
     have heq := T.maximal_isPGroup.eq_of_ge (hT ▸ hsup) hT'
     rw [← hT, ← heq]
-    exact mem_sup_left (mem_zpowers jb)
+    exact Subgroup.mem_sup_left (mem_zpowers jb)
   have hρdz : rhoE s.h.J d = rhoE s.h.J Z.z := by
     rcases Z.hZD jb hjbD (mem_centralizer_iff.mpr hjbC) with h | h
     · exact absurd (mem_P_of_rhoE_eq_one s hdS (hρd.trans h)) hdP
@@ -176,8 +177,8 @@ theorem sign_eq_neg_one (Z : ZData s.h) (hJo : CFSec8JOrder)
       intro w hw
       have hcen : ∀ w' ∈ s.h.D, w * w' = w' * w := by
         intro w' hw'
-        have h1 := hcon (s.t⁻¹ * w * s.t) (by rw [mem_conjugate_iff]; group; exact hw)
-          (s.t⁻¹ * w' * s.t) (by rw [mem_conjugate_iff]; group; exact hw')
+        have h1 := hcon (s.t⁻¹ * w * s.t) (by rw [SolAltLit.mem_conjugate_iff_conj]; group; exact hw)
+          (s.t⁻¹ * w' * s.t) (by rw [SolAltLit.mem_conjugate_iff_conj]; group; exact hw')
         have h2 : s.t⁻¹ * (w * w') * s.t = s.t⁻¹ * (w' * w) * s.t := by
           calc s.t⁻¹ * (w * w') * s.t = s.t⁻¹ * w * s.t * (s.t⁻¹ * w' * s.t) := by group
             _ = s.t⁻¹ * w' * s.t * (s.t⁻¹ * w * s.t) := h1
@@ -214,8 +215,8 @@ theorem sign_eq_neg_one (Z : ZData s.h) (hJo : CFSec8JOrder)
     exact comm_of_mul_comm (hcS c hc v (s.Dt_le_S hv)) h1.symm
   have hG0 : ∀ g ∈ s.h.D ⊔ s.Dt, g ∈ s.h.secG0 s.y := fun g hg => s.D_sup_Dt_le_G0 hg
   have hH : ∀ g ∈ s.h.D ⊔ s.Dt, g ∈ s.h.secSub s.y := fun g hg => s.D_sup_Dt_le_secSub hg
-  have hu' : u * c ∈ s.h.D ⊔ s.Dt := mul_mem (mem_sup_right hu) (mem_sup_left (hcD c hc))
-  have hv' : v * c' ∈ s.h.D ⊔ s.Dt := mul_mem (mem_sup_right hv) (mem_sup_left (hcD c' hc'))
+  have hu' : u * c ∈ s.h.D ⊔ s.Dt := mul_mem (Subgroup.mem_sup_right hu) (Subgroup.mem_sup_left (hcD c hc))
+  have hv' : v * c' ∈ s.h.D ⊔ s.Dt := mul_mem (Subgroup.mem_sup_right hv) (Subgroup.mem_sup_left (hcD c' hc'))
   have hF : ∀ g (hg : g ∈ s.h.D ⊔ s.Dt), s.h.subQ s.y ⟨g, hH g hg⟩ ∈
       generalizedFitting (s.h.subQuot s.y) := by
     intro g hg
@@ -251,7 +252,7 @@ theorem sign_eq_neg_one (Z : ZData s.h) (hJo : CFSec8JOrder)
   have hk' : (w : X) ^ 2 ^ k = 1 := by
     have := congrArg Subtype.val hk
     simpa using this
-  have hwB := secQ_eq_one_of_two (w := ⟨w, hH w hwD⟩) hk' hw1
+  have hwB := Hyp52.subQ_eq_one_of_two (w := ⟨w, hH w hwD⟩) hk' hw1
   have hw0 : w = 1 := by
     have h1 := s.D_sup_Dt_inf_B0 ▸ mem_inf.mpr ⟨hwD, hwB⟩
     exact (mem_bot.mp h1)
@@ -282,7 +283,7 @@ theorem exists_q (Z : ZData s.h) (e : ↥s.h.J ⧸ pPrimeCore 2 ↥s.h.J ≃* al
   have hconj : ∀ j : ↥s.h.J ⧸ pPrimeCore 2 ↥s.h.J,
       MulAut.conjNormal ((e j : alternatingGroup (Fin 6)) : Perm (Fin 6)) =
         MulAut.congr e (MulAut.conj j) := fun j => by
-    rw [congr_conj, MulAut.conjNormal_val]
+    rw [congr_conj_eq, MulAut.conjNormal_val]
   have htt' : MulAut.conj (t * t) = rhoE s.h.J Z.z := by
     rcases Z.hZD (t * t) (mul_mem htD htD) htC with h | h
     · exact absurd (conj_injective_Jbar s (h.trans (map_one _).symm)) htt

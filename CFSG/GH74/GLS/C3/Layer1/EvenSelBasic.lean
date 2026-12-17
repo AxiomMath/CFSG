@@ -68,7 +68,6 @@ public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.SL2ModulesBor
 public import CFSG.Quasithin.Background.A3Structure318Red
 public import CFSG.Quasithin.Background.A3Structure36A
 public import CFSG.Quasithin.Background.A3Structure36BAction
-public import CFSG.Quasithin.Background.A3Structure36BBase
 public import CFSG.Quasithin.Background.A3Structure36BCase3Base
 public import CFSG.Quasithin.Background.A3Structure36BCasesBase
 public import CFSG.Quasithin.Background.A3Structure36BCommonBase
@@ -81,7 +80,6 @@ public import CFSG.Quasithin.Background.A3Structure36Base
 public import CFSG.Quasithin.Background.A3Structure37Base
 public import CFSG.Quasithin.Background.A3Structure37Comm
 public import CFSG.Quasithin.Background.A3Structure37Frattini
-public import CFSG.Quasithin.Background.A3Structure37KeyBase
 public import CFSG.Quasithin.Background.A3Structure37Schur
 public import CFSG.Quasithin.Background.A3Structure38Part3
 public import CFSG.Quasithin.Background.B1MoreElevenE
@@ -90,7 +88,6 @@ public import CFSG.Quasithin.Background.B4ModelsAction
 public import CFSG.Quasithin.Background.B4ModelsIso
 public import CFSG.Quasithin.Background.C2Basic
 public import CFSG.Quasithin.Background.C2Inputs
-public import CFSG.Quasithin.Background.E1
 public import CFSG.Quasithin.Background.E1Sec4
 public import CFSG.Quasithin.Background.E1Sec5
 public import CFSG.Quasithin.Background.E1Sec8
@@ -102,10 +99,9 @@ public import CFSG.Quasithin.Vol2.Ch1Local
 public import CFSG.RankThree.PartTwo.KFacts.K72OmegaL2
 public import CFSG.Sporadic.J4.QT2LocProof
 public import Certificates.Certificate3953
-public import Certificates.Certificate5022
 public import Certificates.Kernel.J4Count.FixCE
-public import Certificates.Kernel.J4Count.FixCPairBase1
-public import Certificates.Kernel.J4Count.KFactsBase
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+public import Certificates.Data.CFSGNative.Filter.TitsElem
 
 public section
 
@@ -158,46 +154,9 @@ theorem card_of_lieModel_psl2' {p f : ℕ} (hL : LieModel K .PSL 2 p f) :
     Nat.card K = ordA 1 (p ^ f) := by
   simpa using card_of_lieModel_PSL (n := 2) (by norm_num) hL
 
-theorem eq_of_ordA_one_eq {q q' : ℕ} (hq : Odd q) (hq' : Odd q') (h : ordA 1 q = ordA 1 q') :
-    q = q' := by
-  obtain ⟨k, rfl⟩ := hq
-  obtain ⟨k', rfl⟩ := hq'
-  rw [PumpClass.ordA_one_odd, PumpClass.ordA_one_odd] at h
-  have hkk : k = k' := by
-    by_contra hne
-    rcases lt_or_gt_of_ne hne with hlt | hlt
-    · have h1 : 2 * k * (k + 1) * (2 * k + 1) < 2 * k' * (k' + 1) * (2 * k' + 1) := by
-        have hk1 : k + 1 ≤ k' := hlt
-        have h2 : 2 * k + 1 < 2 * k' + 1 := by omega
-        calc 2 * k * (k + 1) * (2 * k + 1) ≤ 2 * k' * (k + 1) * (2 * k + 1) := by gcongr
-          _ ≤ 2 * k' * (k' + 1) * (2 * k + 1) := by gcongr
-          _ < 2 * k' * (k' + 1) * (2 * k' + 1) := by
-            apply Nat.mul_lt_mul_of_pos_left h2
-            have : 0 < k' := by omega
-            positivity
-      omega
-    · have h1 : 2 * k' * (k' + 1) * (2 * k' + 1) < 2 * k * (k + 1) * (2 * k + 1) := by
-        have hk1 : k' + 1 ≤ k := hlt
-        have h2 : 2 * k' + 1 < 2 * k + 1 := by omega
-        calc 2 * k' * (k' + 1) * (2 * k' + 1) ≤ 2 * k * (k' + 1) * (2 * k' + 1) := by gcongr
-          _ ≤ 2 * k * (k + 1) * (2 * k' + 1) := by gcongr
-          _ < 2 * k * (k + 1) * (2 * k + 1) := by
-            apply Nat.mul_lt_mul_of_pos_left h2
-            have : 0 < k := by omega
-            positivity
-      omega
-  rw [hkk]
-
-theorem pow_eq_of_lieModel {p f p' f' : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) (hp' : p'.Prime)
-    (hp2' : p' ≠ 2) (h1 : LieModel K .PSL 2 p f) (h2 : LieModel K .PSL 2 p' f') :
-    p ^ f = p' ^ f' := by
-  have c1 := card_of_lieModel_psl2' h1
-  have c2 := card_of_lieModel_psl2' h2
-  exact eq_of_ordA_one_eq (hp.odd_of_ne_two hp2).pow (hp'.odd_of_ne_two hp2').pow (c1.symm.trans c2)
-
 theorem ordA_one_ne_20160' {q : ℕ} (hq : Odd q) : ordA 1 q ≠ 20160 := by
   obtain ⟨k, rfl⟩ := hq
-  rw [PumpClass.ordA_one_odd]
+  rw [ClassicalInvolution.Q3.PhilipHall.Thm3Step.S7G23.ordA_one_odd]
   intro h
   have hk : k ≤ 35 := by
     by_contra hk
@@ -260,7 +219,7 @@ theorem termK_of_terminalPair
   have hKc := isPCompIn_of_terminalPair h
   have hOx := hOdd x h.1
   have hKsub : (K.subgroupOf (centralizer ({x} : Set G))).IsSubnormal :=
-    Components.mathlib_subnormal_of_chain (TwoThin.isPCompIn_two_iff.mp hKc).2.1
+    Open.IsSubnormal.mathlib (TwoThin.isPCompIn_two_iff.mp hKc).2.1
       Subgroup.IsSubnormal.top
   have hOK : pPrimeCore 2 ↥K = ⊥ := pPrimeCore_eq_bot_of_subnormal hKc.1 hKsub hOx
   refine ⟨Th2.P72c.isQuasisimple_of_isPCompIn hKc hOx, ?_, h.2.2.1, h.2.2.2⟩
@@ -284,29 +243,6 @@ theorem hasL2Model_fm9 (hClass : FM9Class) {x : G} {K : Subgroup G}
       (fun hl => hno (TwoThin.isL34Quotient_of_mulEquiv eb.symm hl))
   exact TwoThin.hasL2Model_of_mulEquiv eb.symm hL2b
 
-theorem isPGroup_two_center_of_pPrimeCore_eq_bot' {X : Type*} [Group X] [Finite X]
-    (hO : pPrimeCore 2 X = ⊥) : IsPGroup 2 (center X) := by
-  intro z
-  obtain ⟨i, m, hm, him⟩ := Nat.exists_eq_two_pow_mul_odd (orderOf_pos z).ne'
-  refine ⟨i, ?_⟩
-  set w := z ^ 2 ^ i with hw
-  have hwo : orderOf w = m := by
-    rw [hw, orderOf_pow_of_dvd (by positivity) (by rw [him]; exact dvd_mul_right _ _), him,
-      Nat.mul_div_cancel_left _ (by positivity)]
-  have hwN : (zpowers ((w : center X) : X)).Normal := by
-    constructor
-    intro n hn g
-    obtain ⟨k, rfl⟩ := mem_zpowers_iff.mp hn
-    have hc := Subgroup.mem_center_iff.mp (zpow_mem w.2 k) g
-    rw [hc, mul_inv_cancel_right]
-    exact zpow_mem (mem_zpowers _) k
-  have hcop : Nat.Coprime 2 (Nat.card (zpowers ((w : center X) : X))) := by
-    rw [Nat.card_zpowers, Subgroup.orderOf_coe, hwo, Nat.coprime_two_left]
-    exact hm
-  have hle : zpowers ((w : center X) : X) ≤ CFSG.pPrimeCore 2 X := le_sSup ⟨hwN, hcop⟩
-  rw [hO] at hle
-  exact Subtype.ext (mem_bot.mp (hle (mem_zpowers _)))
-
 theorem false_of_terminal_l34
     (hG : C3Hyp G) (hE : IsEvenType G) {x : G} {K : Subgroup G} (h : IsTerminalPair 2 x K)
     (hL34 : IsL34Quotient ↥K) : False := by
@@ -316,25 +252,11 @@ theorem false_of_terminal_l34
   let e : kBar K ≃* ↥K := kBarEquiv hO
   have hL34' : IsL34Quotient (kBar K) := TwoThin.isL34Quotient_of_mulEquiv e.symm hL34
   have hZ2 : IsPGroup 2 ↥(center (kBar K)) :=
-    (isPGroup_two_center_of_pPrimeCore_eq_bot' hO).of_equiv (Subgroup.centerCongr e).symm
+    (Sol78.center_isPGroup_two hO).of_equiv (Subgroup.centerCongr e).symm
   by_cases hZ : center (kBar K) = ⊥
   · exact Bk.false_of_l34_trivial_center hG.gen4 h.1 hKc hL34' hZ
   · exact Stage1.Main.l34_cover_any (kBar K) (TwoThin.isQuasisimple_hat hKc) hZ2 hL34' hZ
       (Gen4.quotient (pPrimeCore 2 ↥K) (Gen4.subgroup K hG.gen4))
-
-theorem mem_of_isSylowOf_centralizer {x : G} (hx2 : orderOf x = 2) {T : Subgroup G}
-    (hT : IsSylowOf 2 T (centralizer ({x} : Set G))) : x ∈ T := by
-  have hxC : x ∈ centralizer ({x} : Set G) := mem_centralizer_singleton_iff.2 rfl
-  have hxel : CFSG.IsElementaryAbelian 2 ↥(zpowers x) :=
-    Th2.isElementaryAbelian_zpowers_of_orderOf_two hx2
-  have hxp : IsPGroup 2 ↥(zpowers x) := CFSG.IsElementaryAbelian.isPGroup 2 _
-  obtain ⟨g, hgC, hgW⟩ := Th2.exists_cj_le_of_isSylowOf hT (zpowers_le.2 hxC) hxp
-  have hgx : g * x = x * g := mem_centralizer_singleton_iff.1 hgC
-  have : g⁻¹ * x * g = x := by
-    calc g⁻¹ * x * g = g⁻¹ * (x * g) := by group
-      _ = g⁻¹ * (g * x) := by rw [hgx]
-      _ = x := by group
-  exact hgW ((Th2.mem_cj_iff g _ x).2 (by rw [this]; exact mem_zpowers x))
 
 theorem exists_good_x {K T' : Subgroup G} (hT' : IsSylowOf 2 T' (normalizer (K : Set G)))
     (hex : ∃ u : G, orderOf u = 2 ∧ u ∈ centralizer (K : Set G)) :
@@ -343,7 +265,7 @@ theorem exists_good_x {K T' : Subgroup G} (hT' : IsSylowOf 2 T' (normalizer (K :
   have hCN : centralizer (K : Set G) ≤ normalizer (K : Set G) :=
     Subgroup.centralizer_le_normalizer (K : Set G)
   have hQsyl : IsSylowOf 2 (T' ⊓ centralizer (K : Set G)) (centralizer (K : Set G)) :=
-    hT'.inf_of_le_normalizer hCN (normalizer_le_normalizer_centralizer' K)
+    hT'.inf_of_le_normalizer hCN (normalizer_le_normalizer_CE K)
   obtain ⟨u, hu2, huC⟩ := hex
   have h2 : 2 ∣ Nat.card ↥(T' ⊓ centralizer (K : Set G)) := by
     rw [hQsyl.card_eq]
@@ -356,14 +278,9 @@ theorem exists_good_x {K T' : Subgroup G} (hT' : IsSylowOf 2 T' (normalizer (K :
   obtain ⟨z, hzQ, hz2, hzc⟩ := Back.exists_central_involution_of_normal hT'.isPGroup
     (inf_le_left : T' ⊓ centralizer (K : Set G) ≤ T') (fun t ht p hp => by
       refine ⟨T'.mul_mem (T'.mul_mem ht hp.1) (T'.inv_mem ht), ?_⟩
-      exact (mem_normalizer_iff.1 (normalizer_le_normalizer_centralizer' K (hT'.le ht)) p).1 hp.2)
+      exact (mem_normalizer_iff.1 (normalizer_le_normalizer_CE K (hT'.le ht)) p).1 hp.2)
     h2
   exact ⟨z, hzQ.1, hzQ.2, hz2, fun t ht => (hzc t ht).symm⟩
-
-theorem isSylowOf_top' (S : Sylow 2 G) : IsSylowOf 2 (S : Subgroup G) ⊤ := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  refine isSylowOf_of_card le_top ?_
-  rw [Subgroup.card_top, Sylow.card_eq_multiplicity]
 
 end Terminal
 

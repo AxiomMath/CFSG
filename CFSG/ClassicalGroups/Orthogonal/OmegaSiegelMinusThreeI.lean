@@ -3,6 +3,10 @@ module
 public import CFSG.ClassicalGroups.Orthogonal.OmegaSiegelMinusThreeCase
 public import CFSG.ClassicalGroups.Orthogonal.OmegaSiegelGen
 public import CFSG.ClassicalGroups.Orthogonal.OmegaSiegelCopl
+import CFSG.Mathlib.LinearAlgebra.FiniteDimensional.Defs
+import CFSG.Mathlib.LinearAlgebra.LinearIndependent.Basic
+import CFSG.Mathlib.LinearAlgebra.QuadraticForm.Basic
+import CFSG.Shared.Mathlib.LinearAlgebra.QuadraticForm.Basic
 
 public section
 
@@ -20,10 +24,6 @@ variable {K' : Type*} [Field K'] [CharP K' 2] [Finite K'] {N : Type*} [AddCommGr
     (P : Submodule K V) : Prop :=
   finrank K P = 1 ∧ ∀ w : N, QN w = 0 → polar QN a w = 0 → w ∉ Submodule.span K' {a} →
     P ≤ movedSpace (rhoE ρ a w)
-
-omit [Finite K'] [FiniteDimensional K' N] in
-private theorem m3i_polar_self (x : N) : polar QN x x = 0 := by
-  rw [polar_self_eq_two_mul, CharTwo.two_eq_zero, zero_mul]
 
 omit [Finite K] in
 private theorem m3i_commute_of_inf_ne_bot
@@ -45,29 +45,12 @@ private theorem m3i_commute_of_inf_ne_bot
   · rwa [h2] at hu2
 
 omit [Finite K'] [FiniteDimensional K' N] [CharP K' 2] in
-private theorem m3i_pair_smul {u v : N} (h : LinearIndependent K' ![u, v]) {μ : K'}
-    (hμ : μ ≠ 0) : LinearIndependent K' ![u, μ • v] := by
-  rw [LinearIndependent.pair_iff] at h ⊢
-  intro s t hst
-  have h' := h s (t * μ) (by rw [mul_smul]; exact hst)
-  exact ⟨h'.1, (mul_eq_zero.mp h'.2).resolve_right hμ⟩
-
-omit [Finite K'] [FiniteDimensional K' N] [CharP K' 2] in
 private theorem m3i_smul_not_mem {u v : N} (h : LinearIndependent K' ![u, v]) {μ : K'}
     (hμ : μ ≠ 0) : μ • v ∉ Submodule.span K' {u} := by
   rw [Submodule.mem_span_singleton]
   rintro ⟨c, hc⟩
   have := (LinearIndependent.pair_iff.mp h) c (-μ) (by rw [neg_smul, hc]; exact add_neg_cancel _)
   exact hμ (neg_eq_zero.mp this.2)
-
-omit [CharP K' 2] [Finite K'] [FiniteDimensional K' N] in
-private theorem m3i_li_of_perp (hnd : ∀ x : N, (∀ y, polar QN x y = 0) → x = 0) {e f s : N}
-    (hef : polar QN e f = 1) (hsf : polar QN s f = 0) (hs0 : s ≠ 0) :
-    LinearIndependent K' ![e, s] := by
-  obtain ⟨z, hz⟩ : ∃ z, polar QN s z ≠ 0 := by
-    by_contra! h
-    exact hs0 (hnd s h)
-  exact linearIndependent_pair_of_polar (by rw [hef]; exact one_ne_zero) hsf hz
 
 omit [CharP K' 2] [Finite K'] [FiniteDimensional K' N] [CharP K 2] [Finite K]
   [FiniteDimensional K V] in
@@ -80,7 +63,7 @@ private theorem OmegaSetting.m3i_long (hs : OmegaSetting QN Qf ρ) {e f s : N}
     (he : QN e = 0) (hef : polar QN e f = 1) (hsQ : QN s = 0) (hs0 : s ≠ 0)
     (hes : polar QN e s = 0) (hfs : polar QN f s = 0) : IsLongRootElement Qf (rhoE ρ e s) :=
   hs.isLongRootElement_rhoE he hsQ hes
-    (m3i_li_of_perp hs.m3i_nd hef (by rw [polar_comm]; exact hfs) hs0)
+    (linearIndependent_pair_of_perp hs.m3i_nd hef (by rw [polar_comm]; exact hfs) hs0)
 
 private def m3iFam (ρ : ↥(elementaryGroup QN) →* (V ≃ₗ[K] V)) (e f : N) :
     Set (Submodule K V) :=
@@ -120,27 +103,15 @@ private theorem OmegaSetting.m3i_fam_inf_ne_bot (hs : OmegaSetting QN Qf ρ) {e 
       (by rw [polar_comm]; exact hfw') hw hw' hw0 hww'
     have hc0 : c ≠ 0 := fun h => hw'0 (by rw [h, zero_smul])
     have hc1 : c ≠ 1 := fun h => hne (by rw [h, one_smul])
-    have hli := m3i_li_of_perp hs.m3i_nd hF.ef (by rw [polar_comm]; exact hfw) hw0
+    have hli := linearIndependent_pair_of_perp hs.m3i_nd hF.ef (by rw [polar_comm]; exact hfw) hw0
     have hsum : w + c • w = (1 + c) • w := by rw [add_smul, one_smul]
     have hc1' : 1 + c ≠ 0 := fun h => hc1 (CharTwo.add_eq_zero.mp h).symm
     refine hs.movedSpace_rhoE_inf_ne_bot hF.e_sing hw hw' hew hew' ?_ hli
-      (m3i_pair_smul hli hc0) ?_
-    · rw [polar_smul_right_eq, m3i_polar_self, mul_zero]
+      (cpl_pair_smul hli hc0) ?_
+    · rw [polar_smul_right_eq, copl_polar_self, mul_zero]
     · rw [hsum]
-      exact m3i_pair_smul hli hc1'
+      exact cpl_pair_smul hli hc1'
   · exact hI e w w' ⟨hF.e_sing, he0, hw, hw', hew, hew', hww'⟩
-
-omit [CharP K 2] [Finite K] in
-private theorem m3i_finrank_inf_eq_one {A A' : Submodule K V} (h2 : finrank K A = 2)
-    (h2' : finrank K A' = 2) (hne : A ≠ A') (hbot : A ⊓ A' ≠ ⊥) : finrank K ↥(A ⊓ A') = 1 := by
-  have hpos : 1 ≤ finrank K ↥(A ⊓ A') := Submodule.one_le_finrank_iff.mpr hbot
-  have hle : finrank K ↥(A ⊓ A') ≤ 2 := h2 ▸ Submodule.finrank_mono inf_le_left
-  by_contra h1
-  have h22 : finrank K ↥(A ⊓ A') = 2 := by omega
-  apply hne
-  have e1 : A ⊓ A' = A := Submodule.eq_of_le_of_finrank_eq inf_le_left (by rw [h22, h2])
-  have e2 : A ⊓ A' = A' := Submodule.eq_of_le_of_finrank_eq inf_le_right (by rw [h22, h2'])
-  exact e1.symm.trans e2
 
 omit [Finite K'] [FiniteDimensional K' N] in
 private theorem m3i_reduce {e f x : N} (he : QN e = 0) (hef : polar QN e f = 1)
@@ -159,26 +130,6 @@ private theorem m3i_reduce_sing {e w : N} (he : QN e = 0) (hw : QN w = 0)
     hew]
   simp
 
-omit [CharP K' 2] [Finite K'] [FiniteDimensional K' N] in
-private theorem m3i_triple_of_polar {a d u z : N} (hli : LinearIndependent K' ![a, d])
-    (haz : polar QN a z = 0) (hdz : polar QN d z = 0) (huz : polar QN u z ≠ 0) :
-    LinearIndependent K' ![a, d, u] := by
-  rw [Fintype.linearIndependent_iff]
-  intro g hg
-  simp only [Fin.sum_univ_three, Matrix.cons_val_zero, Matrix.cons_val_one,
-    Matrix.cons_val_two, Matrix.head_cons, Matrix.tail_cons] at hg
-  have h2 : g 2 * polar QN u z = 0 := by
-    have h := congrArg (fun x => polar QN x z) hg
-    simpa [polar_add_left, polar_smul_left_eq, haz, hdz] using h
-  have hg2 : g 2 = 0 := (mul_eq_zero.mp h2).resolve_right huz
-  rw [hg2, zero_smul, add_zero] at hg
-  obtain ⟨h0, h1⟩ := LinearIndependent.pair_iff.mp hli (g 0) (g 1) hg
-  intro i
-  fin_cases i
-  · exact h0
-  · exact h1
-  · exact hg2
-
 omit [FiniteDimensional K V] in
 private theorem OmegaSetting.m3i_fam_two (hs : OmegaSetting QN Qf ρ) {e f p p' u v : N}
     (hF : MinusThreeFrame QN e f p p' u v) :
@@ -192,11 +143,11 @@ private theorem OmegaSetting.m3i_fam_two (hs : OmegaSetting QN Qf ρ) {e f p p' 
     rw [h, polar_zero_right] at this
     exact zero_ne_one this
   have hli2 : LinearIndependent K' ![e, p] :=
-    m3i_li_of_perp hs.m3i_nd hF.ef (by rw [polar_comm]; exact hF.fp) hp0
-  have hpp : polar QN p p = 0 := m3i_polar_self p
+    linearIndependent_pair_of_perp hs.m3i_nd hF.ef (by rw [polar_comm]; exact hF.fp) hp0
+  have hpp : polar QN p p = 0 := copl_polar_self p
   have hp'p : polar QN p' p = 1 := by rw [polar_comm]; exact hF.pp'
   have hli3 : LinearIndependent K' ![e, p, p'] :=
-    m3i_triple_of_polar hli2 hF.ep hpp (by rw [hp'p]; exact one_ne_zero)
+    cpl_triple_of_polar hli2 hF.ep hpp (by rw [hp'p]; exact one_ne_zero)
   by_contra hno
   push Not at hno
   have hmem : ∀ (w : N), QN w = 0 → w ≠ 0 → polar QN e w = 0 → polar QN f w = 0 →
@@ -212,18 +163,6 @@ private theorem OmegaSetting.m3i_fam_two (hs : OmegaSetting QN Qf ρ) {e f p p' 
   · exact hno _ (hsm p μ hF.p_sing hp0 hF.ep hF.fp hμ) _ h0
   · exact hno _ (hsm p' μ hF.p'_sing hp'0 hF.ep' hF.fp' hμ) _ h0
 
-omit [Finite K'] [FiniteDimensional K' N] [CharP K 2] [Finite K] [FiniteDimensional K V] in
-private theorem m3i_rhoE_mem_of_forall_singular (Y : Subgroup (V ≃ₗ[K] V)) {u e₂ f₂ : N}
-    {H : Submodule K' N} (he₂ : e₂ ∈ H) (hf₂ : f₂ ∈ H) (hQe₂ : QN e₂ = 0) (hQf₂ : QN f₂ = 0)
-    (hef₂ : polar QN e₂ f₂ = 1) (hHu : ∀ w ∈ H, polar QN u w = 0)
-    (hY : ∀ w ∈ H, QN w = 0 → rhoE ρ u w ∈ Y) {x : N} (hx : x ∈ H) : rhoE ρ u x ∈ Y := by
-  obtain ⟨g, hg, hgx⟩ := eichler_mem_of_forall_singular (Q := QN)
-    (Y := (Y.comap ρ).map (elementaryGroup QN).subtype) he₂ hf₂ hQe₂ hQf₂ hef₂ hHu
-    (fun w hw hQw => ⟨⟨eichler QN u w, eichler_mem_elementaryGroup QN u w⟩, hY w hw hQw, rfl⟩) hx
-  have : g = ⟨eichler QN u x, eichler_mem_elementaryGroup QN u x⟩ := Subtype.ext hgx
-  rw [this] at hg
-  exact hg
-
 private theorem OmegaSetting.m3i_not_totally_singular (hs : OmegaSetting QN Qf ρ)
     {e f p p' u v : N} (hF : MinusThreeFrame QN e f p p' u v) {U : Submodule K V}
     (hUs : ∀ x ∈ U, Qf x = 0) (hU3 : finrank K U = 3) (hUA : ∀ A ∈ m3iFam ρ e f, A ≤ U) :
@@ -232,7 +171,7 @@ private theorem OmegaSetting.m3i_not_totally_singular (hs : OmegaSetting QN Qf �
   have hmem : ∀ x, polar QN e x = 0 → rhoE ρ e x ∈ sigmaGroup Qf U := by
     intro x hx
     obtain ⟨h1, h2, h3⟩ := m3i_reduce hF.e_sing hF.ef hx
-    have key := m3i_rhoE_mem_of_forall_singular (ρ := ρ) (sigmaGroup Qf U) (u := e) (e₂ := p)
+    have key := rhoE_mem_of_forall_singular (ρ := ρ) (sigmaGroup Qf U) (u := e) (e₂ := p)
       (f₂ := p') (H := P₁.perp)
       (HypPair.mem_perp.mpr ⟨hF.ep, hF.fp⟩) (HypPair.mem_perp.mpr ⟨hF.ep', hF.fp'⟩)
       hF.p_sing hF.p'_sing hF.pp' (fun w hw => (HypPair.mem_perp.mp hw).1) (fun w hw hQw => ?_)
@@ -278,7 +217,7 @@ private theorem OmegaSetting.m3i_concurrent (hs : OmegaSetting QN Qf ρ) {e f p 
   obtain ⟨A₁, h₁, A₂, h₂, h12⟩ := hs.m3i_fam_two hF
   have hinf : ∀ {A A' : Submodule K V}, A ∈ m3iFam ρ e f → A' ∈ m3iFam ρ e f → A ≠ A' →
       finrank K ↥(A ⊓ A') = 1 := fun hA hA' hne =>
-    m3i_finrank_inf_eq_one (hF2 hA) (hF2 hA') hne (hs.m3i_fam_inf_ne_bot hF hI hA hA' hne)
+    finrank_inf_eq_one_of_ne (hF2 hA) (hF2 hA') hne (hs.m3i_fam_inf_ne_bot hF hI hA hA' hne)
   rcases exists_point_le_or_exists_plane_ge ⟨A₁, h₁⟩ (fun A hA => hF2 hA)
     (fun A hA A' hA' hne => hinf hA hA' hne) with hconc | ⟨U, hU3, hU⟩
   · exact hconc
@@ -316,8 +255,8 @@ private theorem OmegaSetting.m3i_concurrent (hs : OmegaSetting QN Qf ρ) {e f p 
   obtain ⟨y, hy, z, hz, rfl⟩ := Submodule.mem_sup.mp hx
   obtain ⟨z₁, hz₁, z₂, hz₂, hzz⟩ := Submodule.mem_sup.mp (h12U ▸ hU A hA hz)
   have hpol : polar Qf y z = 0 := by
-    rw [← hzz, polar_add_right, polar_eq_zero_of_totallySingular hs₁ hy.1 hz₁,
-      polar_eq_zero_of_totallySingular hs₂ hy.2 hz₂, add_zero]
+    rw [← hzz, polar_add_right, polar_eq_zero_of_totally_singular hs₁ hy.1 hz₁,
+      polar_eq_zero_of_totally_singular hs₂ hy.2 hz₂, add_zero]
   rw [QuadraticMap.map_add Qf, hs₁ y hy.1, hsA z hz, hpol, add_zero, add_zero]
 
 theorem OmegaSetting.caseI_exists_point (hs : OmegaSetting QN Qf ρ) {e f p p' u v : N}
@@ -443,7 +382,7 @@ theorem OmegaSetting.caseI_single_axis (hs : OmegaSetting QN Qf ρ) {e f p p' u 
     have hνa : QN (ν • a) = 0 := by rw [map_smul_eq_sq, ha, mul_zero]
     have hbνa : polar QN b (ν • a) = 0 := by rw [polar_smul_right_eq, hba, mul_zero]
     have hlong : IsLongRootElement Qf (rhoE ρ a (ν • b)) :=
-      hs.isLongRootElement_rhoE ha hνb haνb (m3i_pair_smul hli hν)
+      hs.isLongRootElement_rhoE ha hνb haνb (cpl_pair_smul hli hν)
     have h2 : finrank K (movedSpace (rhoE ρ a (ν • b))) = 2 := hlong.finrank_movedSpace hs.nd
     have hPa_le : Pa ≤ movedSpace (rhoE ρ a (ν • b)) :=
       hPa.2 (ν • b) hνb haνb (m3i_smul_not_mem hli hν)
@@ -473,7 +412,7 @@ private theorem MinusThreeFrame.m3i_xu {e f p p' u v : N} (hF : MinusThreeFrame 
     simp
   · rw [polar_add_right, polar_add_right, hF.fp, hfu, hF.fp']
     simp
-  · rw [polar_add_left, polar_add_left, m3i_polar_self, hup, hp'p]
+  · rw [polar_add_left, polar_add_left, copl_polar_self, hup, hp'p]
     simp
 
 omit [Finite K'] [FiniteDimensional K' N] in
@@ -494,7 +433,7 @@ private theorem MinusThreeFrame.m3i_xv {e f p p' u v : N} (hF : MinusThreeFrame 
     simp
   · rw [polar_add_right, polar_add_right, polar_smul_right_eq, hF.fp, hfv, hF.fp']
     simp
-  · rw [polar_add_left, polar_add_left, polar_smul_left_eq, m3i_polar_self, hvp, hp'p]
+  · rw [polar_add_left, polar_add_left, polar_smul_left_eq, copl_polar_self, hvp, hp'p]
     simp
 
 omit [Finite K'] [FiniteDimensional K' N] in
@@ -513,12 +452,12 @@ private theorem MinusThreeFrame.m3i_mem_span {e f p p' u v : N}
   have hfe : polar QN f e = 1 := by rw [polar_comm]; exact hF.ef
   have hE : polar QN e w = a₁ := by
     rw [hw']
-    simp only [polar_add_right, polar_smul_right_eq, m3i_polar_self, hF.ef, hF.ep, hF.ep',
+    simp only [polar_add_right, polar_smul_right_eq, copl_polar_self, hF.ef, hF.ep, hF.ep',
       polar_comm QN e u, polar_comm QN e v, hue, hve]
     ring
   have hFF : polar QN f w = a₀ := by
     rw [hw']
-    simp only [polar_add_right, polar_smul_right_eq, m3i_polar_self, hfe, hF.fp, hF.fp',
+    simp only [polar_add_right, polar_smul_right_eq, copl_polar_self, hfe, hF.fp, hF.fp',
       polar_comm QN f u, polar_comm QN f v, huf, hvf]
     ring
   rw [hE] at hwe
@@ -692,8 +631,8 @@ private theorem OmegaSetting.m3i_eight_lines (hs : OmegaSetting QN Qf ρ)
     intro k j
     obtain ⟨h1, h2, h3, h4⟩ := hT j
     fin_cases k
-    · exact ⟨hF.e_sing, h1, h3, m3i_li_of_perp hs.m3i_nd hF.ef (by rw [polar_comm]; exact h4) h2⟩
-    · exact ⟨hF.f_sing, h1, h4, m3i_li_of_perp hs.m3i_nd hfe (by rw [polar_comm]; exact h3) h2⟩
+    · exact ⟨hF.e_sing, h1, h3, linearIndependent_pair_of_perp hs.m3i_nd hF.ef (by rw [polar_comm]; exact h4) h2⟩
+    · exact ⟨hF.f_sing, h1, h4, linearIndependent_pair_of_perp hs.m3i_nd hfe (by rw [polar_comm]; exact h3) h2⟩
   refine ⟨hspec, ?_⟩
   let A : Fin 2 × Fin 4 → Submodule K V := fun i => movedSpace (rhoE ρ (![e, f] i.1) (T i.2))
   have hA : ∀ (i : Fin 2 × Fin 4) (c : K'),

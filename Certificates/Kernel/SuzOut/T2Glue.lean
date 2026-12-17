@@ -5,14 +5,10 @@ public import Certificates.Kernel.SuzOut.T2Check
 public import Certificates.Kernel.Sporadic.SuzInv.Inner2
 public import Certificates.Kernel.Sporadic.OddCore.ChainCheckGlue
 public import CFSG.Sporadic.SuzOddCore.InvArrays
-public import CFSG.Sporadic.SuzOddCore.ArraysCheck
 public import Certificates.Data.CFSGNative.Schreier.Refine
 public meta import CFSG.Sporadic.SuzOddCore.InvArrays
-public meta import CFSG.Sporadic.SuzOddCore.ArraysCheck
 public meta import Certificates.Data.CFSGNative.Schreier.Refine
-public import CFSG.Sporadic.SuzOddCore.InvArraysCheck
 public import Certificates.Data.CFSGNative.Schreier.Check
-public meta import CFSG.Sporadic.SuzOddCore.InvArraysCheck
 public meta import Certificates.Data.CFSGNative.Schreier.Check
 public import CFSG.Certificates.Kernel.Misc.SuzOutSound
 public import CFSG.Certificates.Kernel.Misc.TitsPrimSound
@@ -31,6 +27,7 @@ import Mathlib.Tactic.IntervalCases
 public import CFSG.GroupTheory.LocalCores.Fitting
 public import CFSG.LocalAnalysis.ComponentClassification.SuzOutCompSimple
 public import CFSG.Sporadic.SuzOddCore.InvCentralizerBounds
+import CFSG.Shared.Mathlib.Algebra.Group.Nat.Defs_15
 
 public section
 
@@ -42,9 +39,6 @@ open CFSG.ComponentClassification.SuzOutComp.Native CFSG.ComponentClassification
   CFSG.Monster.B.Co2 CFSG.Monster.B.Co2.Native CFSG.Certificates.Native CFSG.Sporadic.SuzOddCore
 open CFSG.KC.Enum CFSG.KS CFSG.KS.Raw CFSG.KS.Prim CFSG.KC.SuzOut CFSG.KC.TitsPrim
 open CertificateChecks.KernelSpor CertificateChecks.KernelSuzOut CertificateChecks.KernelSuzOut.T2
-
-private theorem split2 {a b : Bool} (h : (a && b) = true) : a = true ∧ b = true :=
-  Bool.and_eq_true _ _ ▸ h
 
 private theorem texts' : natsPK 9 (T2Lb 0) 1782 T2LabC.chars = true ∧
     natsPK 11 (T2Rp 0) 396 T2RepC.chars = true ∧ natsPK 4 (T2Lc 0) 396 T2LabelsC.chars = true ∧
@@ -74,10 +68,6 @@ theorem roots_get : ∀ i < 10, t2Roots[i]! = Rc i := by
   intro i hi
   rw [t2Roots, T2RootsC.eq]
   exact parseNats_get texts'.2.2.2.1 i hi
-
-private theorem toArray_get (l : List (List Int)) (i : Nat) : l.toArray[i]! = l.getD i [] := by
-  rw [List.getElem!_toArray, List.getElem!_eq_getElem?_getD, List.getD_eq_getElem?_getD]
-  rfl
 
 theorem ab_eq : t2Ab = abW.toArray := by
   rw [t2Ab, T2AbC.eq, textWords_eq texts'.2.2.2.2.1]
@@ -303,18 +293,13 @@ theorem card_le_D : Nat.card (Subgroup.closure (Set.range fun j : Fin 2 =>
   norm_num
   omega
 
-private theorem rep2 (A : Array (List Int)) {j : Nat} (hj : j < 2) :
-    (Array.replicate 2 ([] : List Int) ++ A)[j]! = [] := by
-  rw [getElem!_pos _ j (by simp; omega), Array.getElem_append_left (by simp; omega)]
-  simp
-
 theorem rawX : t2XRaw = CFSG.Sporadic.Schreier.Co3.Native.wordsArr 2 7 derivX := by
   have hl : derivX.length = 5 := by decide +kernel
   apply wordsArr_eq
   · simp [t2XRaw, xwords_eq, hl]
   · omega
   · intro j hj
-    exact rep2 _ hj
+    exact Batch8071.rep2 _ hj
   · simp [t2XRaw, xwords_eq]
 
 theorem rawD : t2DRaw = CFSG.Sporadic.Schreier.Co3.Native.wordsArr 2 6 derivD := by
@@ -323,7 +308,7 @@ theorem rawD : t2DRaw = CFSG.Sporadic.Schreier.Co3.Native.wordsArr 2 6 derivD :=
   · simp [t2DRaw, dwords_eq, hl]
   · omega
   · intro j hj
-    exact rep2 _ hj
+    exact Batch8071.rep2 _ hj
   · simp [t2DRaw, dwords_eq]
 
 theorem chainX : rawChainOK 396 (t2XStrong.extract 0 t2Gens.size) t2XStrong
@@ -351,13 +336,13 @@ theorem szOK' : szOK 396 9 = true := by decide +kernel
 theorem canon_pidn : canonK 396 9 (mask 9) (396 * 9) (pidn 396 9) = true := by decide +kernel
 
 theorem idA_eq : idA 396 = unpack 396 9 (pidn 396 9) :=
-  (CFSG.KC.LQT.Cov.T.unpack_pidn (by norm_num) (by norm_num)).symm
+  (SporSch.unpack_pidn₀ (by norm_num) (by norm_num)).symm
 
 theorem cA : canonK 396 9 (mask 9) (396 * 9) A = true :=
-  canon_of_perm szOK' (permD (j := 0) (by norm_num))
+  CFSG.KC.U6Sec3.canonK_of_permOK szOK' (permD (j := 0) (by norm_num))
 
 theorem cB : canonK 396 9 (mask 9) (396 * 9) B = true :=
-  canon_of_perm szOK' (permD (j := 1) (by norm_num))
+  CFSG.KC.U6Sec3.canonK_of_permOK szOK' (permD (j := 1) (by norm_num))
 
 theorem cAB : canonK 396 9 (mask 9) (396 * 9) (pc A B) = true := CFSG.KC.BfsPin.canonK_pcomp cA cB
 

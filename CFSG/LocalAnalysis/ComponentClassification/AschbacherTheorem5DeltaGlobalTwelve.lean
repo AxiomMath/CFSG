@@ -1,6 +1,9 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentClassification.AschbacherTheorem5DeltaGlobalEndData
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.GroupTheory.Index
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -22,15 +25,6 @@ theorem datum_mem_delta {a : Fin r} (d : DeltaDatum D Abar a) :
     rightConjugate (Subgroup.normalizer (D : Set G)) d.g ∈
       deltaConjugates (Subgroup.normalizer (D : Set G)) :=
   ⟨d.g, rfl, d.ne, d.U, d.four⟩
-
-omit [Finite G] in
-theorem card_sup_of_inf_eq_bot {M X : Subgroup G} (hX : X ≤ Subgroup.normalizer (M : Set G))
-    (h : M ⊓ X = ⊥) : Nat.card (M ⊔ X : Subgroup G) = Nat.card M * Nat.card X := by
-  have h1 := Subgroup.relIndex_mul_card M (M ⊔ X)
-  rw [inf_eq_left.mpr le_sup_left, AschbacherTheorem3.relIndex_sup_of_le_normalizer hX] at h1
-  have h2 := Subgroup.relIndex_mul_card M X
-  rw [h, Subgroup.card_bot, mul_one] at h2
-  rw [← h1, h2, mul_comm]
 
 theorem mem_normalizer_of_involution (hloc : SectionSixLocalResults)
     (hC : Counterexample G D r Abar) (hr : r = 2) {a : Fin r} (d : DeltaDatum D Abar a)
@@ -54,22 +48,6 @@ theorem rightConjugate_ne (hC : Counterexample G D r Abar) {x : G}
     (hx : x ∉ Subgroup.normalizer (D : Set G)) :
     rightConjugate (Subgroup.normalizer (D : Set G)) x ≠ Subgroup.normalizer (D : Set G) :=
   fun h => hx (mem_of_rightConjugate_eq hC h)
-
-theorem exists_ne_ne {E : Subgroup G} (hE : 4 ≤ Nat.card E) (x : G) :
-    ∃ z ∈ E, z ≠ 1 ∧ z ≠ x := by
-  by_contra h
-  push Not at h
-  have hsub : (E : Set G) ⊆ {1, x} := by
-    intro z hz
-    by_cases hz1 : z = 1
-    · exact Or.inl hz1
-    · exact Or.inr (h z hz hz1)
-  have h1 : Nat.card E ≤ 2 := by
-    calc Nat.card E = Set.ncard (E : Set G) := Nat.card_coe_set_eq _
-      _ ≤ Set.ncard ({1, x} : Set G) := Set.ncard_le_ncard hsub (Set.toFinite _)
-      _ ≤ Set.ncard ({x} : Set G) + 1 := Set.ncard_insert_le 1 {x}
-      _ = 2 := by rw [Set.ncard_singleton]
-  omega
 
 theorem conj_le_normalizer (hloc : SectionSixLocalResults) (hC : Counterexample G D r Abar)
     {a : Fin r} (d : DeltaDatum D Abar a) (hT : IsMulCommutative d.T)
@@ -98,12 +76,12 @@ theorem conj_le_normalizer (hloc : SectionSixLocalResults) (hC : Counterexample 
         AschbacherTheorem3.rightConjugate_le_rightConjugate
           (AschbacherTheorem3.rightConjugate_le_rightConjugate (preimage_le D _) d.g) c
       have h3 : rightConjugate (rightConjugate D d.g) c = rightConjugate D d.g := by
-        rw [rightConjugate_eq_self_iff, ← AschbacherTheorem3.rightConjugate_normalizer]
+        rw [rightConjugate_eq_self_iff, ← AS81.rightConjugate_normalizer]
         exact hcg
       rw [← h3]
       exact h2 h1
     have hDN : rightConjugate D d.g ≤ Subgroup.normalizer (L : Set G) := by
-      rw [hLdef, ← AschbacherTheorem3.rightConjugate_normalizer]
+      rw [hLdef, ← AS81.rightConjugate_normalizer]
       exact AschbacherTheorem3.rightConjugate_le_rightConjugate (le_normalizer_factor hC a) d.g
     exact hDN hxD
   ·
@@ -121,7 +99,7 @@ theorem conj_le_normalizer (hloc : SectionSixLocalResults) (hC : Counterexample 
     by_cases hx1 : x = 1
     · rw [hx1]
       exact Subgroup.one_mem _
-    obtain ⟨z, hz, hz1, hzx⟩ := exists_ne_ne hcard x
+    obtain ⟨z, hz, hz1, hzx⟩ := exists_mem_ne_one_ne_of_four_le_card hcard x
     have hx2 : x ^ 2 = 1 := hUc2.2 x hx
     have hz2 : z ^ 2 = 1 := hUc2.2 z hz
     have hxz : x * z = z * x := congrArg Subtype.val (hUc2.1.is_comm.comm ⟨x, hx⟩ ⟨z, hz⟩)
@@ -146,7 +124,7 @@ theorem conj_le_normalizer (hloc : SectionSixLocalResults) (hC : Counterexample 
     have hN := fourGroup_le_normalizer_conj hloc hC hne hE'A hE'H hE'el hE'4 a
     have hN' := AschbacherTheorem3.rightConjugate_le_rightConjugate hN (d.g * c)
     rw [hE'def, rightConjugate_mul, inv_mul_cancel, rightConjugate_one,
-      AschbacherTheorem3.rightConjugate_normalizer, rightConjugate_mul] at hN'
+      AS81.rightConjugate_normalizer, rightConjugate_mul] at hN'
     have hgg : d.g * c⁻¹ * d.g⁻¹ * (d.g * c) = d.g := by group
     rw [hgg] at hN'
     exact hN' (Subgroup.mem_sup_left (Subgroup.mem_zpowers x))
@@ -201,7 +179,7 @@ theorem conj_le_sup (hloc : SectionSixLocalResults) (hC : Counterexample G D r A
     have h2 : (u * s) ^ 2 = u ^ 2 * s ^ 2 := Commute.mul_pow hus 2
     rw [h2, hu2, one_mul] at h1
     exact h1
-  exact Subgroup.mul_mem_sup hu (mem_omegaOne hsW hs2)
+  exact Subgroup.mul_mem_sup hu (AschbacherTheorem3.mem_omegaOne hsW hs2)
 
 theorem card_le_of_conj (hloc : SectionSixLocalResults) (hC : Counterexample G D r Abar)
     {a : Fin r} (d : DeltaDatum D Abar a) (hT : IsMulCommutative d.T)
@@ -255,7 +233,7 @@ theorem card_le_of_conj (hloc : SectionSixLocalResults) (hC : Counterexample G D
     rw [eq_bot_iff]
     intro t ht
     rw [Subgroup.mem_bot]
-    have ht2 := twoElt_of_mem (d.sylowT.isPGroup.to_le EndHyp.U_le_T) ht.1
+    have ht2 := Quasithin.St84.Setup.exists_pow_two_of_mem (d.sylowT.isPGroup.to_le EndHyp.U_le_T) ht.1
     have hs1 : d.g * t * d.g⁻¹ ∈ A := (mem_rightConjugate_iff _ _ _).mp (EndHyp.U_le_L ht.1)
     have hs2 : d.g * t * d.g⁻¹ ∈ rightConjugate A (d.g * b * d.g⁻¹) := by
       have h1 := AschbacherTheorem3.rightConjugate_le_rightConjugate
@@ -302,7 +280,7 @@ theorem four_le_card_U (hloc : SectionSixLocalResults) (hC : Counterexample G D 
     (le_inf hU₀L hU₀A)
   have hle : rightConjugate U₀ c ≤ AschbacherTheorem3.omegaOne d.T := by
     intro x hx
-    refine mem_omegaOne (hc hx) ?_
+    refine AschbacherTheorem3.mem_omegaOne (hc hx) ?_
     exact (isElemAbelian_rightConjugate hel c).2 x hx
   calc 4 = Nat.card (rightConjugate U₀ c) := by rw [rightConjugate_card, h4]
     _ ≤ _ := Subgroup.card_le_of_le hle
@@ -333,7 +311,7 @@ theorem exists_conj_of_not_le {a : Fin r} (d : DeltaDatum D Abar a)
     exact hm
   have : Group.IsNilpotent P := hP2.isNilpotent
   obtain ⟨y, hyN, hyM⟩ :=
-    IsConcreteLE.exists_of_lt (Group.normalizerCondition_of_isNilpotent M hMtop)
+    exists_mem_notMem_of_lt (Group.normalizerCondition_of_isNilpotent M hMtop)
   have hyN' : (y : G) ∈ Subgroup.normalizer (Q₀ : Set G) := by
     rw [Subgroup.mem_normalizer_iff]
     intro z

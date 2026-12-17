@@ -4,6 +4,7 @@ public import CFSG.HardMathSupport.Foote.Coordinator.TwistedFrame.Leaf.IrredF4Au
 public import CFSG.HardMathSupport.Foote.Coordinator.TwistedFrame.Leaf.IrredF4Aux2
 public import CFSG.HardMathSupport.Foote.Coordinator.TwistedFrame.Leaf.IrredF4Aux3
 public import CFSG.HardMathSupport.Foote.Coordinator.TwistedFrame.Leaf.IrredF4Aux5
+import CFSG.Shared.HardMathSupport.Foote.Coordinator.SplitFrame.Detect.Heis.Coordinates
 
 public noncomputable section
 
@@ -71,7 +72,7 @@ theorem conj_coord (C : Ctx D W) {q : ModGL Tag.F4 K} (hq : q ∈ Qθ Tag.F4 K) 
     D.g⁻¹ * baseChangeGL (algebraMap K D.L) q * D.g ∈ Qθ Tag.F4 D.L ∧
       heisCoord Tag.F4 D.L (D.g⁻¹ * baseChangeGL (algebraMap K D.L) q * D.g) =
         C.Φ (emb (heisCoord Tag.F4 K q)) := by
-  obtain ⟨h1, h2⟩ := coord_baseChange (algebraMap K D.L) hq
+  obtain ⟨h1, h2⟩ := IrredE6Aux.coord_baseChange (algebraMap K D.L) hq
   obtain ⟨h3, h4⟩ := C.hΦ _ h1
   exact ⟨h3, by rw [h4, h2]; rfl⟩
 
@@ -120,7 +121,7 @@ theorem coord_sRoots_zero (hK : 3 ≤ Nat.card K) (hodd : ringChar K ≠ 2) (D :
     (isRoot_highRoot Tag.F4) wF_alpha1 wF_root1342 wF_theta N (fun a b => hN D.L a b) hK hodd
   obtain ⟨a₁, ha₁, a₂, ha₂, hdet⟩ := exists_two_indep (L := D.L) (Nat.card K) (by omega) e he A
     (by omega)
-  have hqh : baseChangeGL (algebraMap K D.L) q ∈ Qθ Tag.F4 D.L := (coord_baseChange _ hq).1
+  have hqh : baseChangeGL (algebraMap K D.L) q ∈ Qθ Tag.F4 D.L := (IrredE6Aux.coord_baseChange _ hq).1
   have hqb : D.g⁻¹ * baseChangeGL (algebraMap K D.L) q * D.g ∈ Qθ Tag.F4 D.L := by
     simpa using Lθ_conj_mem_Qθ (inv_mem D.g_mem) hqh
   have key : ∀ a ∈ A, ∃ c : D.L,
@@ -142,7 +143,7 @@ theorem coord_sRoots_zero (hK : 3 ≤ Nat.card K) (hodd : ringChar K ≠ 2) (D :
       · exact pinnedX_mem_rootSpan ((CoordAux.mem_radRoots_iff _).2 (Or.inl root1342_deg1)) _
     have hxS : x ∈ rootSpan Tag.F4 D.L TwClass.f4Six.S₁ := by
       refine mul_mem (mul_mem ?_ ?_) ?_
-      · exact pinnedX_mem_rootSpan (TwBasicAux.highRoot_mem_S₁ TwClass.f4Six) _
+      · exact pinnedX_mem_rootSpan (CoordsAux.highRoot_mem_S₁ TwClass.f4Six) _
       · exact pinnedX_mem_rootSpan (mem_S₁ alpha1_mem) _
       · exact pinnedX_mem_rootSpan (mem_S₁ root1342_mem) _
     obtain ⟨r, hrQ, hrb⟩ := sigma_fixed_rational_Qθ D hxQ hc

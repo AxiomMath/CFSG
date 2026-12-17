@@ -13,13 +13,6 @@ open CFSG.Open CFSG.Blueprint CFSG.Blueprint.Chevalley CFSG.LieType.Chevalley
 section Entrywise
 
 
-theorem entrywiseUnits_pinnedX {τ : Tag} {L : Type} [Field L] (Fr : L →+* L)
-    (α : Fin τ.rank → ℤ) (c : L) :
-    Units.map (entrywiseHom Fr) (pinnedX τ L α c) = pinnedX τ L α (Fr c) := by
-  rw [Units.ext_iff, Units.coe_map]
-  show entrywise Fr _ = _
-  rw [entrywise_pinnedX]
-
 end Entrywise
 
 
@@ -102,7 +95,7 @@ theorem exists_rootPair_fixed {τ : Tag} (hsym : ∀ i, τ.symmetrizer i i = 1) 
       _ = a₀ := by rw [← mul_assoc, hss, one_mul]
   have hxfix : n * Units.map (entrywiseHom Fr) (pinnedX τ L γ a₀ * pinnedX τ L δ b₀) * n⁻¹ =
       pinnedX τ L γ a₀ * pinnedX τ L δ b₀ := by
-    rw [map_mul, entrywiseUnits_pinnedX, entrywiseUnits_pinnedX]
+    rw [map_mul, RankThree.PartOne.KE.units_map_entrywiseHom_pinnedX, RankThree.PartOne.KE.units_map_entrywiseHom_pinnedX]
     have e : n * (pinnedX τ L γ (Fr a₀) * pinnedX τ L δ (Fr b₀)) * n⁻¹ =
         (n * pinnedX τ L γ (Fr a₀) * n⁻¹) * (n * pinnedX τ L δ (Fr b₀) * n⁻¹) := by group
     rw [e, hn₁, hn₂, (hc _ _).symm.eq, hFr, hFr, hb]

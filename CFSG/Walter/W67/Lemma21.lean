@@ -3,6 +3,11 @@ module
 public import CFSG.Walter.W67.Statements
 public import CFSG.Walter.W67.PSL2Aux
 public import CFSG.Walter.JRFacts
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.GroupTheory.SpecificGroups.KleinFour
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -42,7 +47,7 @@ theorem conj_mem_K {x : G} (hx : x ∈ h.H) {k : G} (hk : k ∈ h.K) : x * k * x
   (Subgroup.normal_subgroupOf_iff h.K_le_H).mp h.normal k x hk hx
 
 theorem H_le_normalizer : h.H ≤ Subgroup.normalizer (h.K : Set G) := fun _ hx =>
-  JT.mem_normalizer_of_conj_mem fun _ hk => h.conj_mem_K hx hk
+  CGT.PushingUpLit.T2KSW.mem_normalizer_of_forall_conj_mem fun _ hk => h.conj_mem_K hx hk
 
 theorem eq_one_of_mem_K {x : G} (hx : x ∈ h.K) (hc : ∀ k ∈ h.K, x * k = k * x) : x = 1 :=
   PSL2Sub.eq_one_of_commute h.iso hx hc
@@ -94,7 +99,7 @@ theorem card_zpowers_J_sup {W : Subgroup G} (hWK : W ≤ h.K) :
   have hd : Subgroup.zpowers h.J ⊓ W = ⊥ := by
     rw [eq_bot_iff]
     intro x hx
-    rcases eq_one_or_eq_of_mem_zpowers h.orderOf_J hx.1 with h1 | h1
+    rcases ProperTwoGeneratedCore.involution_zpowers_elements h.orderOf_J hx.1 with h1 | h1
     · exact h1
     · exact absurd (hWK (h1 ▸ hx.2)) h.J_not_mem_K
   obtain ⟨hcard, -⟩ := card_sup_mul_card_inf_of_commute _ _ hc
@@ -118,7 +123,7 @@ theorem Frame.nonempty : S_Frame_nonempty := by
   obtain ⟨P, hPK, hP2, hP4, hPmax⟩ := PSL2Sub.exists_sylow h.iso h.odd_p h.f_pos
   have hPN : (Subgroup.zpowers h.J) ≤ Subgroup.normalizer (P : Set G) := by
     rw [Subgroup.zpowers_le]
-    exact JT.mem_normalizer_of_conj_mem fun x hx => by
+    exact CGT.PushingUpLit.T2KSW.mem_normalizer_of_forall_conj_mem fun x hx => by
       rw [← h.commute_J (h.K_le_H (hPK hx)), mul_inv_cancel_right]
       exact hx
   have hJP2 : IsPGroup 2 (Subgroup.zpowers h.J ⊔ P : Subgroup G) :=
@@ -182,7 +187,7 @@ theorem isInternalDirectProduct_S :
   refine ⟨fr.zpowers_J_sup_T, ?_, ?_⟩
   · rw [Subgroup.disjoint_def]
     intro x hx hxT
-    rcases eq_one_or_eq_of_mem_zpowers h.orderOf_J hx with h1 | h1
+    rcases ProperTwoGeneratedCore.involution_zpowers_elements h.orderOf_J hx with h1 | h1
     · exact h1
     · exact absurd (h1 ▸ hxT) fr.J_not_mem_T
   · rw [Subgroup.zpowers_le]
@@ -192,18 +197,18 @@ theorem mul_self_of_mem_S {x : G} (hx : x ∈ (fr.S : Subgroup G)) : x * x = 1 :
   rw [← fr.zpowers_J_sup_T] at hx
   have hTN : Subgroup.zpowers h.J ≤ Subgroup.normalizer (fr.T : Set G) := by
     rw [Subgroup.zpowers_le]
-    exact JT.mem_normalizer_of_conj_mem fun y hy => by
+    exact CGT.PushingUpLit.T2KSW.mem_normalizer_of_forall_conj_mem fun y hy => by
       rw [← h.commute_J (h.K_le_H hy.2), mul_inv_cancel_right]
       exact hy
   rw [sup_comm] at hx
   obtain ⟨t, ht, j, hj, rfl⟩ := (mem_sup_iff_of_le_normalizer hTN).mp hx
-  have htt : t * t = 1 := JT.mul_self_of_isKleinFour fr.isKleinFour_T ht
+  have htt : t * t = 1 := mul_self_of_isKleinFour fr.isKleinFour_T ht
   have hjj : j * j = 1 := by
-    rcases eq_one_or_eq_of_mem_zpowers h.orderOf_J hj with rfl | rfl
+    rcases ProperTwoGeneratedCore.involution_zpowers_elements h.orderOf_J hj with rfl | rfl
     · exact mul_one 1
     · exact h.J_mul_J
   have hc : j * t = t * j := by
-    rcases eq_one_or_eq_of_mem_zpowers h.orderOf_J hj with rfl | rfl
+    rcases ProperTwoGeneratedCore.involution_zpowers_elements h.orderOf_J hj with rfl | rfl
     · rw [one_mul, mul_one]
     · exact (h.commute_J (h.K_le_H ht.2)).symm
   calc t * j * (t * j) = t * (j * t) * j := by group
@@ -263,7 +268,7 @@ theorem card_le_two_of_le_CK {W : Subgroup G} (hW : W ≤ h.CK) (hW2 : IsPGroup 
     rw [h.K_inf_CK] at this
     exact this
   have hWN : W ≤ Subgroup.normalizer (fr.T : Set G) := fun y hy =>
-    JT.mem_normalizer_of_conj_mem fun x hx => by
+    CGT.PushingUpLit.T2KSW.mem_normalizer_of_forall_conj_mem fun x hx => by
       rw [← hc x hx y hy, mul_inv_cancel_right]
       exact hx
   have h2 : IsPGroup 2 (fr.T ⊔ W : Subgroup G) :=
@@ -314,7 +319,7 @@ theorem conj_mem_F {y x : G} (hy : y ∈ h.H) (hx : x ∈ h.F) : y * x * y⁻¹ 
     calc k * (y * x * y⁻¹) = y * ((y⁻¹ * k * y⁻¹⁻¹) * x) * y⁻¹ := by group
       _ = y * (x * (y⁻¹ * k * y⁻¹⁻¹)) * y⁻¹ := by rw [hc]
       _ = y * x * y⁻¹ * k := by group
-  · rw [orderOf_conj_mul]
+  · rw [Monster.GMS.orderOf_conj_aux]
     exact odd_orderOf_of_mem_oddPart hx
 
 theorem F_le_E : h.F ≤ fr.E := by
@@ -339,7 +344,7 @@ theorem K_inf_E : h.K ⊓ fr.E = ⊥ := by
   have hxT : x ∈ h.K ⊓ Subgroup.centralizer (fr.T : Set G) :=
     ⟨hxK, fr.CS_le_centralizer_T (fr.E_le_CS hxE)⟩
   rw [PSL2Sub.inf_centralizer_eq h.iso h.odd_p h.f_pos fr.T_le_K fr.isKleinFour_T] at hxT
-  exact eq_one_of_odd_of_isPGroup fr.isPGroup_T hxT (odd_orderOf_of_mem_oddPart hxE)
+  exact eq_one_of_odd_of_mem fr.isPGroup_T hxT (odd_orderOf_of_mem_oddPart hxE)
 
 theorem CS_le_normalizer_T : fr.CS ≤ h.H ⊓ Subgroup.normalizer (fr.T : Set G) :=
   le_inf fr.CS_le_H (fr.CS_le_centralizer_T.trans (Subgroup.centralizer_le_normalizer _))
@@ -387,7 +392,7 @@ theorem index_CS_and_normalizer_T :
   have hidx : (fr.CS.subgroupOf N).index = Nat.card φ.range := by
     rw [← hker, Subgroup.index_ker]
   have hdvd6 : Nat.card φ.range ∣ 6 := by
-    rw [← JT.PSL2Facts.card_mulAut_of_isKleinFour T]
+    rw [← kleinFourAut_card T]
     exact Subgroup.card_subgroup_dvd_card _
   have hodd : ¬ 2 ∣ Nat.card φ.range := by
     rw [← hidx]
@@ -466,7 +471,7 @@ theorem H_eq_K_sup_normalizer : h.H = h.K ⊔ (h.H ⊓ Subgroup.normalizer (fr.T
     obtain ⟨k, hkK, hk⟩ := PSL2Sub.exists_conj_of_card_four h.iso h.odd_p h.f_pos h.mod_eight
       fr.T_le_K hT'K fr.card_T hT'
     have hkx : k * x ∈ h.H ⊓ Subgroup.normalizer (fr.T : Set G) := by
-      refine ⟨h.H.mul_mem (h.K_le_H hkK) hx, JT.mem_normalizer_of_conj_mem fun t ht => ?_⟩
+      refine ⟨h.H.mul_mem (h.K_le_H hkK) hx, CGT.PushingUpLit.T2KSW.mem_normalizer_of_forall_conj_mem fun t ht => ?_⟩
       have := hk (x * t * x⁻¹) ⟨t, ht, rfl⟩
       have heq : k * x * t * (k * x)⁻¹ = k * (x * t * x⁻¹) * k⁻¹ := by group
       rw [heq]
@@ -490,7 +495,7 @@ theorem isInternalDirectProduct_H :
           (le_sup_of_le_right le_sup_right)
   · rw [Subgroup.disjoint_def]
     intro x hxJ hxKE
-    rcases eq_one_or_eq_of_mem_zpowers h.orderOf_J hxJ with h1 | rfl
+    rcases ProperTwoGeneratedCore.involution_zpowers_elements h.orderOf_J hxJ with h1 | rfl
     · exact h1
     exfalso
     obtain ⟨k, hk, e, he, hke⟩ := (mem_sup_iff_of_le_normalizer hEN).mp hxKE
@@ -593,3 +598,21 @@ theorem case2_of_E_eq_bot :
     exact hH.symm
 
 end CFSG.Walter.W67
+
+end
+
+namespace CFSG.Walter.W67.Std
+open scoped MatrixGroups Pointwise
+variable {G : Type} [Group G] [Finite G]
+
+public theorem E_comm_all
+    (s : Std G) : ∀ a ∈ s.fr.E, ∀ b ∈ s.fr.E, a * b = b * a := by
+  obtain ⟨g, -, hgen⟩ := s.fr.exists_generator_E
+  rw [s.F_eq_bot, sup_bot_eq] at hgen
+  intro a ha b hb
+  rw [← hgen] at ha hb
+  obtain ⟨i, rfl⟩ := Subgroup.mem_zpowers_iff.mp ha
+  obtain ⟨j, rfl⟩ := Subgroup.mem_zpowers_iff.mp hb
+  rw [← zpow_add, ← zpow_add, add_comm]
+
+end CFSG.Walter.W67.Std

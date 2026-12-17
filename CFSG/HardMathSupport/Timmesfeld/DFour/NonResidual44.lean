@@ -3,6 +3,8 @@ module
 public import CFSG.HardMathSupport.Timmesfeld.DFour.Residual44Assembly
 public import CFSG.HardMathSupport.Timmesfeld.DFour.NonResidual44Count
 public import CFSG.RankThree.SteinbergR3ECAEvenD4Centralizer
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Shared.Mathlib.Algebra.Group.End
 
 public section
 
@@ -164,7 +166,7 @@ theorem nonResidual44_core (hp2 : p ≠ 2) {g : matrixProjectiveDerived Q₈} {g
   rw [hAf] at cP cX cXs
   have hmem := mem_pointFamilyAut_of_card_fixed_ne (c := MulAut.conj
     (matrixProjectiveProjection Q₈ f)) (by rw [cX, cP]; omega) (by rw [cXs, cP]; omega)
-    (α := α) (by rw [mul_conj_mul_inv_eq, hαf])
+    (α := α) (by rw [Fischer.mul_conj_mul_inv, hαf])
   rw [himage] at hmem
   exact hmem
 

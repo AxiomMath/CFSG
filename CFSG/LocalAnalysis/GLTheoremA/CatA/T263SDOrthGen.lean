@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.T263SDAut
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 
@@ -14,27 +15,6 @@ section Elements
 
 variable {P : Type} [Group P]
 
-theorem sdo_fixSubgroup_conj (g : P) :
-    fixSubgroup (MulAut.conj g) = Subgroup.centralizer ({g} : Set P) := by
-  ext h
-  rw [mem_fixSubgroup, MulAut.conj_apply, mul_inv_eq_iff_eq_mul,
-    Subgroup.mem_centralizer_singleton_iff]
-  exact ⟨fun h' => h'.symm, fun h' => h'.symm⟩
-
-theorem sdo_conj_injective (hZ : Subgroup.center P = ⊥) :
-    Function.Injective (MulAut.conj : P →* MulAut P) := by
-  rw [injective_iff_map_eq_one]
-  intro g hg
-  have hc : g ∈ Subgroup.center P := by
-    rw [Subgroup.mem_center_iff]
-    intro h
-    have h1 := congrArg (fun φ : MulAut P => φ h) hg
-    simp only [MulAut.conj_apply, MulAut.one_apply] at h1
-    rw [mul_inv_eq_iff_eq_mul] at h1
-    exact h1.symm
-  rw [hZ] at hc
-  exact Subgroup.mem_bot.1 hc
-
 theorem sdo_famSel_of_elements [Finite P] (p : ℕ) (hZ : Subgroup.center P = ⊥)
     (hEl : ∀ g : P, g ^ p = 1 → g ≠ 1 →
       ∀ B : Subgroup P, (∀ b ∈ B, b ^ p = 1 ∧ b * g = g * b) →
@@ -44,7 +24,7 @@ theorem sdo_famSel_of_elements [Finite P] (p : ℕ) (hZ : Subgroup.center P = �
         p ∣ Nat.card (↥J ⧸ Subgroup.center ↥J) ∧ ⁅⁅B, Y⁆, J⁆ ≠ ⊥ ∧
         ⁅B, Y⁆ ≤ J ⊔ (Subgroup.centralizer ({g} : Set P) ⊓ Subgroup.centralizer (J : Set P))) :
     FamSel p P (fun φ => φ ∈ Set.range (MulAut.conj : P →* MulAut P)) := by
-  have hinj := sdo_conj_injective hZ
+  have hinj := conj_inj_of_center_bot hZ
   intro u hu hup hu1 𝔹 h𝔹 Y hY hY2 hYB hne
   obtain ⟨g, rfl⟩ := hu
   have hgp : g ^ p = 1 := hinj (by rw [map_pow, hup, map_one])
@@ -55,7 +35,7 @@ theorem sdo_famSel_of_elements [Finite P] (p : ℕ) (hZ : Subgroup.center P = �
     obtain ⟨-, h1, h2⟩ := h𝔹 _ hb
     exact ⟨hinj (by rw [map_pow, h1, map_one]), hinj (by rw [map_mul, map_mul]; exact h2)⟩
   have hYc : Y ≤ Subgroup.centralizer ({g} : Set P) := by
-    rwa [sdo_fixSubgroup_conj] at hY
+    rwa [u42_fix_conj] at hY
   have hYB' : ∀ b ∈ B, ∀ y ∈ Y, b * y * b⁻¹ ∈ Y := by
     intro b hb y hy
     have h1 : (MulAut.conj b) y ∈ Y.map (MulAut.conj b).toMonoidHom := Subgroup.mem_map_of_mem _ hy
@@ -76,7 +56,7 @@ theorem sdo_famSel_of_elements [Finite P] (p : ℕ) (hZ : Subgroup.center P = �
       simp [commutatorElement_def, MulAut.conj_apply]
   rw [hAC] at hne ⊢
   obtain ⟨J, hJ, hpJ, hc, hle⟩ := hEl g hgp hg1 B hB Y hYc hY2 hYB' hne
-  rw [sdo_fixSubgroup_conj]
+  rw [u42_fix_conj]
   exact ⟨J, hJ, hpJ, hc, hle⟩
 
 end Elements

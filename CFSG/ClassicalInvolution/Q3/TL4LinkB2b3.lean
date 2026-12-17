@@ -18,7 +18,7 @@ theorem exists_sylow_le_of_fullyCentralized (hΩ : TypeRFam r Ω) {L : Subgroup 
     (hfc : IsSylow2In ((S : Subgroup G) ⊓ Subgroup.centralizer ({y} : Set G))
       (Subgroup.centralizer ({y} : Set G))) :
     ∃ A : Subgroup G, IsSylow2In A L ∧ A ≤ (S : Subgroup G) :=
-  ⟨_, Asc77.isSylow2In_inf_of_le_normalizer hfc (hΩ.le_centralizer hL hy) (hΩ.tight L hL y hy),
+  ⟨_, Sec7.isSylow2In_inf_of_normal hfc (hΩ.le_centralizer hL hy) (hΩ.tight L hL y hy),
     inf_le_left.trans inf_le_left⟩
 
 omit [Finite G] in

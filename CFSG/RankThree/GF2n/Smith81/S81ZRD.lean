@@ -2,6 +2,8 @@ module
 
 public import CFSG.RankThree.GF2n.Smith81.S81ZRDP
 public import CFSG.RankThree.GF2n.Smith81.S81VRoot
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.Algebra.CharP.Invertible
 
 public noncomputable section
 
@@ -64,8 +66,6 @@ theorem Ad_dN (c : Kˣ) :
 
 @[expose] def sN (K : Type) [Field K] : Gp K := e7Data_valid.nm K nodeA
 
-theorem neg_one_unit : (-1 : Kˣ) = 1 := Units.ext (by simp [CharTwo.neg_eq])
-
 theorem sN_sq : sN K * sN K = 1 := by
   have h := e7Data_valid.nm_sq K nodeA
   rw [pow_two, neg_one_unit] at h
@@ -74,13 +74,6 @@ theorem sN_sq : sN K * sN K = 1 := by
   exact e7Data_valid.hm_one K nodeA
 
 theorem sN_inv : (sN K)⁻¹ = sN K := inv_eq_of_mul_eq_one_right sN_sq
-
-omit [CharP K 2] in
-theorem hm_inv_unit (i : Fin (Tag.rank .E7)) (c : Kˣ) :
-    e7Data_valid.hm K i c⁻¹ = (e7Data_valid.hm K i c)⁻¹ := by
-  apply eq_inv_of_mul_eq_one_right
-  rw [← e7Data_valid.hm_mul K i c c⁻¹, mul_inv_cancel]
-  exact e7Data_valid.hm_one K i
 
 theorem sN_dN (c : Kˣ) :
     sN K * ((dHomN c : ↥(PN K)) : Gp K) * sN K = ((dHomN c : ↥(PN K)) : Gp K)⁻¹ := by
@@ -142,22 +135,9 @@ theorem pr_single_ne (i : Fin (Tag.rank .E7)) (hi : i ≠ nodeA) : pr a7 (Pi.sin
   unfold pr nodeA
   decide +kernel
 
-theorem pr_neg (a : Fin e7Data.d) (γ : Rt) : pr a (-γ) = - pr a γ := by
-  unfold pr
-  exact dotProduct_neg _ _
-
 theorem pr_sub (a : Fin e7Data.d) (γ δ : Rt) : pr a (γ - δ) = pr a γ - pr a δ := by
   unfold pr
   exact dotProduct_sub _ _ _
-
-theorem conj_list_prod {G : Type*} [Group G] (g : G) (l : List G) :
-    g * l.prod * g⁻¹ = (l.map fun x => g * x * g⁻¹).prod := by
-  induction l with
-  | nil => simp
-  | cons x l ih =>
-    simp only [List.prod_cons, List.map_cons]
-    rw [← ih]
-    group
 
 theorem ker_stab_N (n : NU K) (hn : tauN n = 0) :
     ∃ g : ↥(PN K), (g : Gp K) = sN K * uN n * sN K := by
@@ -183,10 +163,10 @@ theorem ker_stab_N (n : NU K) (hn : tauN n = 0) :
 
 theorem Ad_xE_neg_coord (γ : Rt) (hγ : IsRoot .E7 γ) (hpr : pr a7 γ = 0) (n : NU K)
     (δ β : ↥(Phi a7)) (hδβ : δ.1 + γ = β.1) :
-    AdN K ⟨xE (-γ) 1, xE_mem_linNorm (isRoot_neg hγ) (Or.inl (by rw [pr_neg, hpr, neg_zero])) 1⟩ n δ
+    AdN K ⟨xE (-γ) 1, xE_mem_linNorm (GF2Type.SmithTypeE.E8.F.isRoot_neg hγ) (Or.inl (by rw [pr_neg, hpr, neg_zero])) 1⟩ n δ
       = n δ + n β := by
-  have h := linAd_xE (K := K) (isRoot_neg hγ) (Or.inl (by rw [pr_neg, hpr, neg_zero])) 1 n
-  have h2 : (AdN K ⟨xE (-γ) 1, xE_mem_linNorm (isRoot_neg hγ)
+  have h := linAd_xE (K := K) (GF2Type.SmithTypeE.E8.F.isRoot_neg hγ) (Or.inl (by rw [pr_neg, hpr, neg_zero])) 1 n
+  have h2 : (AdN K ⟨xE (-γ) 1, xE_mem_linNorm (GF2Type.SmithTypeE.E8.F.isRoot_neg hγ)
       (Or.inl (by rw [pr_neg, hpr, neg_zero])) 1⟩) n = n + (1 : K) • shiftN (-γ) n := h
   rw [h2, Pi.add_apply, Pi.smul_apply, shiftN_apply, smul_eq_mul, one_mul]
   unfold shiftFun
@@ -246,9 +226,9 @@ theorem exists_translate (H : ℕ) : ∀ n : NU K, (∃ β : ↥(Phi a7), n β �
       · push Not at hnδ
         have hcoord := Ad_xE_neg_coord (K := K) (Pi.single i 1) hγroot hγpr n δ β
           (by rw [hδ]; exact sub_add_cancel _ _)
-        obtain ⟨g, hg⟩ := ih (AdN K ⟨xE (-(Pi.single i 1 : Rt)) 1, xE_mem_linNorm (isRoot_neg hγroot)
+        obtain ⟨g, hg⟩ := ih (AdN K ⟨xE (-(Pi.single i 1 : Rt)) 1, xE_mem_linNorm (GF2Type.SmithTypeE.E8.F.isRoot_neg hγroot)
           (Or.inl (by rw [pr_neg, hγpr, neg_zero])) 1⟩ n) ⟨δ, by rw [hcoord, hnδ, zero_add]; exact hβn, hhtδ⟩
-        refine ⟨g * ⟨xE (-(Pi.single i 1 : Rt)) 1, xE_mem_linNorm (isRoot_neg hγroot)
+        refine ⟨g * ⟨xE (-(Pi.single i 1 : Rt)) 1, xE_mem_linNorm (GF2Type.SmithTypeE.E8.F.isRoot_neg hγroot)
           (Or.inl (by rw [pr_neg, hγpr, neg_zero])) 1⟩, ?_⟩
         rw [map_mul, mul_apply_eq_comp]
         exact hg

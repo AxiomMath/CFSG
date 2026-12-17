@@ -4,6 +4,8 @@ public import CFSG.RankThree.PartTwo.Sec4.RonanK429RowVTools
 public import CFSG.RankThree.PartTwo.Sec4.Item426A6U43
 public import CFSG.RankThree.PartTwo.Sec4.Item47Unitary
 public import CFSG.Models.PGLOrders
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
+import CFSG.Mathlib.GroupTheory.IsSubnormal
 
 public section
 
@@ -26,7 +28,7 @@ theorem card_centralizer_u43_dvd (x : projSU 4 3 1) (hx : orderOf x = 3) :
 
 theorem noCfgS429_projSU_four_three {S : Type} [Group S] [Finite S] (hs : IsSimpleGroup S)
     (hna : ∃ a b : S, a * b ≠ b * a) (φ : S ≃* projSU 4 3 1) : NoCfgS429 S := by
-  refine noCfgS429_of_inner (N := 653184) (B := 7) (center_eq_bot_of_simple hs hna) ?_ ?_
+  refine noCfgS429_of_inner (N := 653184) (B := 7) (sd_center_eq_bot_of_simple hs hna) ?_ ?_
     (by norm_num) (by norm_num) (by decide +kernel) (by decide +kernel) (by decide +kernel)
     (by decide +kernel) (by decide +kernel) (by decide +kernel)
   · intro τ h3

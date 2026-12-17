@@ -36,7 +36,7 @@ theorem exists_fix_of_commOn [Finite W] {A : Subgroup (MulAut W)} (hA : IsElemAb
     · intro y y' h
       have := congrArg Subtype.val h
       exact Subtype.ext (mul_right_cancel this)
-  have hp : IsPGroup 2 ↥A := isPGroup_of_isElemAbelian2 hA
+  have hp : IsPGroup 2 ↥A := IsElemAbelian2.isPGroup hA
   have h2 := card_eq_two_pow_mul hp hXA
   have hpos : 0 < Nat.card X := Nat.card_pos
   have h3 : 2 ^ mQuot A X * Nat.card X ≤ 2 ^ k * Nat.card X := by

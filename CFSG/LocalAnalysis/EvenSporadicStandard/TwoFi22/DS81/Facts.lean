@@ -2,6 +2,13 @@ module
 
 public import CFSG.LocalAnalysis.EvenSporadicStandard.TwoFi22.DS81.Conj
 public import CFSG.LocalAnalysis.EvenSmallLie.UnitarySix.WeakClosure
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.GroupTheory.Index
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Lattice_2
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Cyclic
 
 public section
 
@@ -11,8 +18,6 @@ attribute [-instance] instCommGroupOfIsSimpleGroupOfIsNilpotent
 namespace CFSG.EvenSporadicStandard.TwoFi22.DS81
 
 open Subgroup CFSG.Quasithin CFSG.EvenSmallLie CFSG.EvenSmallLie.UnitarySix
-open CFSG.EvenSmallLie.UnitarySix.SolomonWong
-  (mul_comm_of_sq_eq_one card_conjSubgroup conjSubgroup_sq)
 
 structure Facts (G : Type*) [Group G] (t : G) (L E : Subgroup G) : Prop where
   le_centralizer : L ≤ centralizer {t}
@@ -37,7 +42,7 @@ namespace Facts
 variable {G : Type*} [Group G] {t : G} {L E : Subgroup G}
 
 theorem E_comm (D : Facts G t L E) : ∀ b ∈ E, ∀ c ∈ E, b * c = c * b :=
-  fun _ hb _ hc => mul_comm_of_sq_eq_one D.E_sq hb hc
+  fun _ hb _ hc => ComponentClassification.FooteLit.commute_of_sq_eq_one D.E_sq hb hc
 
 theorem conj_class [Finite G] (D : Facts G t L E) :
     ∀ B : Subgroup G, B ≤ L → (∀ b ∈ B, b ^ 2 = 1) → Nat.card B = 2 ^ 11 →
@@ -52,8 +57,8 @@ theorem conjSubgroup_le [Finite G] (D : Facts G t L E) {g : G}
 theorem sylowType [Finite G] (D : Facts G t L E) (g : G)
     (hg : conjSubgroup E g ≤ centralizer {t}) :
     ∃ h ∈ centralizer {t}, conjSubgroup E g = conjSubgroup E h := by
-  obtain ⟨l, hl, heq⟩ := D.conj_class _ (D.conjSubgroup_le hg) (conjSubgroup_sq D.E_sq g)
-    (by rw [card_conjSubgroup, D.card_E])
+  obtain ⟨l, hl, heq⟩ := D.conj_class _ (D.conjSubgroup_le hg) (OmegaEight.sq_eq_one_of_mem_conjSubgroup D.E_sq g)
+    (by rw [S153E.card_conjSubgroup153, D.card_E])
   exact ⟨l, D.le_centralizer hl, heq⟩
 
 theorem fusion [Finite G] (D : Facts G t L E) {g : G} (hg : g⁻¹ * t * g ∈ E) :
@@ -66,7 +71,7 @@ theorem exists_eq_mul [Finite G] (D : Facts G t L E) {h : G} (hh : h ∈ central
   have hEh : conjSubgroup E h ≤ L := by
     have h1 : conjSubgroup E h ≤ conjSubgroup L h := map_mono D.E_le
     rwa [conjSubgroup_eq_iff_mem_normalizer.2 (D.centralizer_le hh)] at h1
-  exact D.conj_class _ hEh (conjSubgroup_sq D.E_sq h) (by rw [card_conjSubgroup, D.card_E])
+  exact D.conj_class _ hEh (OmegaEight.sq_eq_one_of_mem_conjSubgroup D.E_sq h) (by rw [S153E.card_conjSubgroup153, D.card_E])
 
 open SolomonWong in
 theorem exists_normalizer_conj_ne [Finite G] [IsSimpleGroup G]
@@ -84,8 +89,8 @@ theorem exists_normalizer_conj_ne [Finite G] [IsSimpleGroup G]
   have hG2 : ∀ K : Subgroup G, K.index ≠ 2 :=
     index_ne_two_of_isSimpleGroup (card_ne_two_of_nonabelian hnonab)
   have hwc : ∀ g : G, conjSubgroup E g ≤ N → conjSubgroup E g = E := fun g hg =>
-    D.unique _ (le_inf hg (D.conjSubgroup_le (hg.trans hNH))) (conjSubgroup_sq D.E_sq g)
-      (by rw [card_conjSubgroup, D.card_E])
+    D.unique _ (le_inf hg (D.conjSubgroup_le (hg.trans hNH))) (OmegaEight.sq_eq_one_of_mem_conjSubgroup D.E_sq g)
+      (by rw [S153E.card_conjSubgroup153, D.card_E])
   have hsyl : ∀ g : G, conjSubgroup E g ≤ N → ∃ m ∈ N, conjSubgroup E g = conjSubgroup E m :=
     fun g hg => ⟨1, one_mem _, by rw [hwc g hg, conjSubgroup_one]⟩
   have hno2 : ∀ M₁ : Subgroup G, M₁ ≤ N → M₁.relIndex N ≠ 2 := by
@@ -93,7 +98,7 @@ theorem exists_normalizer_conj_ne [Finite G] [IsSimpleGroup G]
     refine relIndex_ne_two_of_rank hG2 D.E_sq hsyl (fun M₁ hM₁N hM₁ hEM₁ B hBN hBsq hnle => ?_)
       hM₁N
     rw [D.card_E]
-    obtain ⟨τ, hτB, hτM₁⟩ := IsConcreteLE.not_le_iff_exists.1 hnle
+    obtain ⟨τ, hτB, hτM₁⟩ := not_le_iff_exists_mem_notMem.1 hnle
     have hτ2 := hBsq τ hτB
     have hτ1 : τ ≠ 1 := fun h => hτM₁ (h ▸ M₁.one_mem)
     by_cases hτF : τ ∈ F
@@ -106,13 +111,13 @@ theorem exists_normalizer_conj_ne [Finite G] [IsSimpleGroup G]
     ·
       have hBle : B ≤ centralizer {t} ⊓ centralizer {τ} := by
         refine le_inf (hBN.trans hNH) fun b hb => mem_centralizer_singleton_iff.2 ?_
-        exact mul_comm_of_sq_eq_one hBsq hb hτB
+        exact ComponentClassification.FooteLit.commute_of_sq_eq_one hBsq hb hτB
       have h9 := D.rank τ (hNH (hBN hτB)) (orderOf_eq_prime hτ2 hτ1) hτF B hBle hBsq
       omega
   have hNF : N ≤ F := by
     have hle : F.relIndex N ≤ 2 :=
-      (relIndex_le_of_le_right hNH (relIndex_ne_zero_of_finite _ _)).trans D.outer
-    have hne0 : F.relIndex N ≠ 0 := relIndex_ne_zero_of_finite _ _
+      (relIndex_le_of_le_right hNH (relIndex_ne_zero_of_finite' _ _)).trans D.outer
+    have hne0 : F.relIndex N ≠ 0 := relIndex_ne_zero_of_finite' _ _
     have hne2 : F.relIndex N ≠ 2 := by
       have := hno2 (F ⊓ N) inf_le_right
       rwa [inf_relIndex_right] at this
@@ -120,9 +125,9 @@ theorem exists_normalizer_conj_ne [Finite G] [IsSimpleGroup G]
   have hstep4 : ∀ g : G, g⁻¹ * t * g ∈ N → g⁻¹ * t * g = t := by
     intro g hg
     have hs2 : (g⁻¹ * t * g) ^ 2 = 1 := by
-      rw [← orderOf_dvd_iff_pow_eq_one, orderOf_conj_eq, ht]
+      rw [← orderOf_dvd_iff_pow_eq_one, orderOf_conj_inv, ht]
     have hsL := D.inv _ (hNF hg) hs2
-    obtain ⟨l, hl, hlE⟩ := D.fuse _ hsL (by rw [orderOf_conj_eq, ht])
+    obtain ⟨l, hl, hlE⟩ := D.fuse _ hsL (by rw [orderOf_conj_inv, ht])
     have e : l⁻¹ * (g⁻¹ * t * g) * l = (g * l)⁻¹ * t * (g * l) := by group
     rw [e] at hlE
     obtain ⟨n, hn, hgn⟩ := D.fusion hlE
@@ -138,7 +143,7 @@ theorem exists_normalizer_conj_ne [Finite G] [IsSimpleGroup G]
   obtain ⟨c, rfl⟩ := isConj_iff.1 hconj
   have hy2 : (c * t * c⁻¹) ^ 2 = 1 := by
     rw [← orderOf_dvd_iff_pow_eq_one]
-    have := orderOf_conj_eq c⁻¹ t
+    have := orderOf_conj_inv c⁻¹ t
     rw [inv_inv] at this
     rw [this, ht]
   obtain ⟨h, hh, hhN⟩ := exists_conj_mem_of_odd_relIndex hodd hy hy2
@@ -164,7 +169,7 @@ theorem centralizer_eq_zpowers [Finite G] [IsSimpleGroup G]
     push Not at hle
     exact hne (eq_of_le_of_card_ge hzC (by rw [Nat.card_zpowers, ht]; exact hle)).symm
   obtain ⟨a, haC, ha4⟩ := exists_orderOf_eq_four_of_isCyclic hCc hC2 hcard
-  have ha2 : a ^ 2 = t := eq_of_orderOf_eq_two_of_isCyclic hCc (pow_mem haC 2) htC
+  have ha2 : a ^ 2 = t := LocalAnalysis.UniquenessCase.UC22.eq_of_orderOf_two_of_isCyclic hCc (pow_mem haC 2) htC
     (by rw [orderOf_pow_of_dvd two_ne_zero (by rw [ha4]; norm_num), ha4]) ht
   obtain ⟨n, hn, hnt⟩ := D.exists_normalizer_conj_ne hnonab ht
   apply hnt
@@ -177,7 +182,7 @@ theorem centralizer_eq_zpowers [Finite G] [IsSimpleGroup G]
     calc e * (n⁻¹ * a * n) = n⁻¹ * ((n * e * n⁻¹) * a) * n := by group
       _ = n⁻¹ * (a * (n * e * n⁻¹)) * n := by rw [hc]
       _ = n⁻¹ * a * n * e := by group
-  obtain ⟨e, he, c, hc, hec⟩ := exists_mul_of_mem_sup_of_commute
+  obtain ⟨e, he, c, hc, hec⟩ := HardMathSupport.Solomon.Coordinator.i224_mem_sup_of_comm
     (fun e he c hc => mem_centralizer_iff.1 hc e (D.E_le he)) (hCE hnaE)
   have hcomm : e * c = c * e := mem_centralizer_iff.1 hc e (D.E_le he)
   have h1 : n⁻¹ * t * n = c ^ 2 := by
@@ -186,9 +191,9 @@ theorem centralizer_eq_zpowers [Finite G] [IsSimpleGroup G]
       _ = e * (c * e) * c := by rw [hec]; group
       _ = (e * e) * (c * c) := by rw [← hcomm]; group
       _ = c ^ 2 := by rw [← sq e, D.E_sq e he, one_mul, sq]
-  have hc2 : orderOf (c ^ 2) = 2 := by rw [← h1, SolomonWong.orderOf_conj_eq, ht]
+  have hc2 : orderOf (c ^ 2) = 2 := by rw [← h1, orderOf_conj_inv, ht]
   rw [h1]
-  exact eq_of_orderOf_eq_two_of_isCyclic hCc (pow_mem hc 2) htC hc2 ht
+  exact LocalAnalysis.UniquenessCase.UC22.eq_of_orderOf_two_of_isCyclic hCc (pow_mem hc 2) htC hc2 ht
 
 end Facts
 

@@ -5,6 +5,8 @@ import CFSG.RankThree.PartTwo.KFacts.AutKindsCentral
 import CFSG.LinearAlgebra.LinearGroups.ProjectiveSimple
 import CFSG.LocalAnalysis.ComponentInitial.LinearCoverModel
 import CFSG.ClassicalGroups.Symplectic.Simple
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.Shared.ClassicalGroups.UnitaryFlag.GroupData
 
 public section
 
@@ -123,28 +125,6 @@ section UnitaryOrder
 
 variable {p f : ℕ} {K : Type} [Field K]
 
-theorem card_unitarySU_three (h : UnitaryFieldData p f K) :
-    Nat.card (unitarySU p f K 3) = (p ^ f) ^ 3 * ((p ^ f) ^ 2 - 1) * ((p ^ f) ^ 3 + 1) := by
-  have := h.finite
-  have hsymm : (gramForm h (1 : Matrix (Fin 3) (Fin 3) K)).IsSymm :=
-    gramForm_isSymm h (by simp [Matrix.map_one])
-  have hsep : (gramForm h (1 : Matrix (Fin 3) (Fin 3) K)).SeparatingLeft :=
-    gramForm_separatingLeft h (by simp)
-  have hSU := (CFSG.LinearGroups.unitary_full_group_order h hsymm hsep
-    (Module.finrank_fin_fun K) (by norm_num)).2.1
-  rw [unitarySU_eq_gramSU h, card_gramSU]
-  have hprod : ∏ i ∈ Finset.Icc 2 3, (((p ^ f : ℕ) : ℤ) ^ i - (-1) ^ i) =
-      (((p ^ f : ℕ) : ℤ) ^ 2 - 1) * (((p ^ f : ℕ) : ℤ) ^ 3 + 1) := by
-    rw [show Finset.Icc 2 3 = {2, 3} by rfl, Finset.prod_pair (by norm_num)]
-    ring
-  rw [hprod] at hSU
-  have hq : 1 ≤ p ^ f := Nat.one_le_pow _ _ h.prime.pos
-  have hq2 : 1 ≤ (p ^ f) ^ 2 := Nat.one_le_pow _ _ hq
-  zify [hq2]
-  rw [hSU]
-  norm_num
-  ring
-
 theorem su3Order_lt {x y : ℕ} (hx : 1 ≤ x) (hxy : x < y) :
     x ^ 3 * (x ^ 2 - 1) * (x ^ 3 + 1) < y ^ 3 * (y ^ 2 - 1) * (y ^ 3 + 1) := by
   have hy : 2 ≤ y := by omega
@@ -205,13 +185,6 @@ theorem lt_su3Order {Q : ℕ} (hQ : 8 ≤ Q) : (Q + 1) ^ 6 < Q ^ 3 * (Q ^ 2 - 1)
   have h0 : (0 : ℤ) < Q := by omega
   nlinarith [pow_pos h0 2, pow_pos h0 3, pow_pos h0 4, pow_pos h0 5, pow_pos h0 6, pow_pos h0 7,
     mul_le_mul_of_nonneg_left hQ' (pow_pos h0 7).le]
-
-theorem su3Order_factor {Q : ℕ} (hQ : 1 ≤ Q) :
-    (Q ^ 2 - 1) * (Q ^ 3 + 1) = (Q - 1) * ((Q + 1) ^ 2 * (Q ^ 2 - Q + 1)) := by
-  have h2 : 1 ≤ Q ^ 2 := Nat.one_le_pow _ _ hQ
-  have hQQ : Q ≤ Q ^ 2 := Nat.le_self_pow (by norm_num) Q
-  zify [h2, hQ, hQQ]
-  ring
 
 theorem card_SL_ne_su3Order {n : ℕ} (hn : 3 ≤ n) {K : Type} [Field K] [Fintype K]
     (hK3 : ringChar K ≠ 3) {Q m : ℕ} (hQ : Q = 2 ^ m) (hQ8 : 8 ≤ Q) :
@@ -481,7 +454,7 @@ theorem inducesKindSU3_of_inducesStdKind {m : ℕ} (hm : 3 ≤ m) (hm3 : 3 ∣ 2
   have hcardL : Nat.card (L ⧸ aschbacherSolvableCore 3 L) =
       (2 ^ m) ^ 3 * ((2 ^ m) ^ 2 - 1) * ((2 ^ m) ^ 3 + 1) := by
     rw [Nat.card_congr eL.toEquiv]
-    exact card_unitarySU_three h₀
+    exact GH74.GLS.Stage2.Signalizer.Odd87.card_unitarySU_three h₀
   cases hx with
   | psl2 K h =>
     obtain ⟨e, -⟩ := h
@@ -537,7 +510,7 @@ theorem inducesKindSU3_of_inducesStdKind {m : ℕ} (hm : 3 ≤ m) (hm3 : 3 ∣ 2
         := by
       obtain ⟨e, -, -⟩ := h
       rw [← Nat.card_congr e.toEquiv, hcardL]
-    rw [card_unitarySU_three hK] at hcard
+    rw [GH74.GLS.Stage2.Signalizer.Odd87.card_unitarySU_three hK] at hcard
     have hqq : p ^ f = 2 ^ m := su3Order_injective (Nat.one_le_pow _ _ hK.prime.pos)
       (Nat.one_le_two_pow) hcard
     have hp2 : p = 2 := (Nat.prime_dvd_prime_iff_eq hK.prime Nat.prime_two).mp

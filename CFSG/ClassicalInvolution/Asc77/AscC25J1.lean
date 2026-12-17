@@ -71,19 +71,6 @@ end Cross
 
 section Arith
 
-theorem eq_three_two_of_pow_eq_nine {p f : ℕ} (hp : p.Prime) (h : p ^ f = 9) :
-    p = 3 ∧ f = 2 := by
-  have hf : f ≠ 0 := by
-    rintro rfl
-    simp at h
-  have h3 : p ∣ 3 ^ 2 := by
-    have : p ∣ p ^ f := dvd_pow_self p hf
-    rw [h] at this
-    simpa using this
-  have hp3 : p = 3 := (Nat.prime_dvd_prime_iff_eq hp Nat.prime_three).mp (hp.dvd_of_dvd_pow h3)
-  subst hp3
-  exact ⟨rfl, Nat.pow_right_injective (by norm_num : 2 ≤ 3) (show 3 ^ f = 3 ^ 2 by rw [h])⟩
-
 
 end Arith
 

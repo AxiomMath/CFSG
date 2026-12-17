@@ -21,18 +21,15 @@ local notation "𝕄" g:max =>
 
 variable {J : Subgroup (GL (Fin 248) (ZMod 2))} {D : DempData} {O : OrbData}
 
-theorem mat_pow (g : J) (n : ℕ) : 𝕄 (g ^ n) = (𝕄 g) ^ n := by
-  rw [Subgroup.coe_pow, Units.val_pow_eq_pow_val]
-
 theorem chainEl_eq (e : ℕ) : chainEl D e = D.mul (D.mul (D.mul (D.mul (D.mul (D.mul D.ONE
     (D.stepY 5 (bitsN e 40 8) D.ONE)) (D.stepY 4 (bitsN e 32 8) D.ONE))
     (D.stepY 3 (bitsN e 24 8) D.ONE)) (D.stepY 2 (bitsN e 16 8) D.ONE))
     (D.stepY 1 (bitsN e 8 8) D.ONE)) (D.stepY 0 (bitsN e 0 8) D.ONE) := by
   unfold chainEl
-  simp only [strictN_eq]
+  simp only [KS.Ord.strictN_eqO]
 
 theorem codeChk_sound {e : ℕ} (h : codeChk D e = true) : ∀ l < 6, bitsN e (8 * l) 8 < D.oszL l :=
-  fun l hl => Nat.blt_eq.mp (Unfold.allBelow_spec h (by norm_num) l hl)
+  fun l hl => Nat.blt_eq.mp (allBelow_demp h (by norm_num) l hl)
 
 noncomputable def coordsOf (e : ℕ) : Coords :=
   (⟨bitsN e 0 8 % 31, Nat.mod_lt _ (by norm_num)⟩, ⟨bitsN e 8 8 % 30, Nat.mod_lt _ (by norm_num)⟩,
@@ -52,14 +49,14 @@ structure Elt1Facts (D : DempData) (O : OrbData) : Prop where
 
 theorem eltChk1_facts (h : eltChk1 D O = true) : Elt1Facts D O := by
   unfold eltChk1 at h
-  obtain ⟨hw, h⟩ := Unfold.andB_split h
-  obtain ⟨g0, h⟩ := Unfold.andB_split h
-  obtain ⟨g1, h⟩ := Unfold.andB_split h
-  obtain ⟨nd, h⟩ := Unfold.andB_split h
-  obtain ⟨o5, h⟩ := Unfold.andB_split h
-  obtain ⟨o31, h⟩ := Unfold.andB_split h
-  obtain ⟨ob, h⟩ := Unfold.andB_split h
-  obtain ⟨ga, gb⟩ := Unfold.andB_split h
+  obtain ⟨hw, h⟩ := Spec.andB_split h
+  obtain ⟨g0, h⟩ := Spec.andB_split h
+  obtain ⟨g1, h⟩ := Spec.andB_split h
+  obtain ⟨nd, h⟩ := Spec.andB_split h
+  obtain ⟨o5, h⟩ := Spec.andB_split h
+  obtain ⟨o31, h⟩ := Spec.andB_split h
+  obtain ⟨ob, h⟩ := Spec.andB_split h
+  obtain ⟨ga, gb⟩ := Spec.andB_split h
   exact ⟨hw, g0, g1, nd, o5, o31, ob, ga, gb⟩
 
 theorem orderOf_of_mat {H : Subgroup J} (x : H) {X p : ℕ} (hx : 𝕄 (x : J) = pkMat X)
@@ -69,7 +66,7 @@ theorem orderOf_of_mat {H : Subgroup J} (x : H) {X p : ℕ} (hx : 𝕄 (x : J) =
   · apply Subtype.ext
     apply FwdRel.mat_injective
     change 𝕄 ((x : J) ^ p) = 𝕄 (1 : J)
-    rw [mat_pow, hx, h.1]
+    rw [FwdRel.mat_pow, hx, h.1]
     rfl
   · intro h1
     apply h.2
@@ -183,7 +180,7 @@ private theorem powStack_eq (hrm : D.rm = 2 ^ 248 - 1) (Y : ℕ) {X : ℕ} (hX :
     show strictN (powStack D Y X n) (fun S' => S' ||| mulB (cR 5) D.rm (ptAt S' n) Y <<<
       (1280 * (n + 1))) =
       stackN 1280 (n + 1) (qPow D Y X) ||| qPow D Y X (n + 1) <<< (1280 * (n + 1))
-    simp only [strictN_eq]
+    simp only [KS.Ord.strictN_eqO]
     rw [powStack_eq hrm Y hX n, ptAt_eq,
       lane_stackN (fun k => (qFits_qPow hrm Y hX k).lt) (Nat.lt_succ_self n)]
     rfl
@@ -205,7 +202,7 @@ private theorem pkVec_qRow_qPow (hrm : D.rm = 2 ^ 248 - 1) (hbv : ∀ l < 5, D.b
       show qRow (mulB (cR 5) D.rm (qPow D Y (U0 D) m) Y) r = _
       rw [hrm, cR_eq]
       exact row_mulB hr _ _
-    rw [e, pkVec_vecB', pkVec_qRow_qPow hrm hbv Y hr m, Matrix.vecMul_vecMul, pow_succ]
+    rw [e, Spec.pkVec_vecB_rep, pkVec_qRow_qPow hrm hbv Y hr m, Matrix.vecMul_vecMul, pow_succ]
 
 private theorem pow_mod_31 {M : Matrix (Fin 248) (Fin 248) (ZMod 2)} (hM : M ^ 31 = 1) (j k : ℕ) :
     M ^ (j * k % 31) = (M ^ k) ^ j := by

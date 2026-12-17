@@ -4,6 +4,7 @@ public import CFSG.Open.StatedCenterThree
 public import CFSG.RankThree.PartTwo.Sec4.Vocabulary
 import CFSG.LocalAnalysis.RankThreeTheoremC.KFacts.CentralOmega.Linear
 import CFSG.RankThree.PartTwo.Sec4.Hering432Basic
+import CFSG.Mathlib.Data.Matrix.Mul
 
 public section
 
@@ -38,7 +39,7 @@ theorem mem_center_of_commute_diagGL_cyc3GL {H : Subgroup (GL (Fin 3) K)} {ω : 
   have h1 : M * diagonal ![(ω : K), ((ω⁻¹ : Kˣ) : K), 1] =
       diagonal ![(ω : K), ((ω⁻¹ : Kˣ) : K), 1] * M :=
     congrArg (fun y : H => ((y : GL (Fin 3) K) : Matrix (Fin 3) (Fin 3) K)) hxd
-  have hdiag := eq_diagonal_of_commute hinj h1
+  have hdiag := eq_diagonal_of_mul_diagonal_eq hinj h1
   have h2 : diagonal (fun i => M i i) * cyc3 = cyc3 * diagonal (fun i => M i i) := by
     rw [← hdiag]
     exact congrArg (fun y : H => ((y : GL (Fin 3) K) : Matrix (Fin 3) (Fin 3) K)) hxc

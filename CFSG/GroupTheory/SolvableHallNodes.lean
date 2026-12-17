@@ -2,6 +2,7 @@ module
 
 public import CFSG.ThirdParty.QiuzhenCFSG.FeitThompson.HallSubgroups.Conjugacy
 public import Mathlib.Algebra.Group.PUnit
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
 
 public section
 
@@ -134,20 +135,6 @@ theorem map_smul_eq_of_invariant [Finite H] {U : Subgroup H} (hU : ∀ a : A, �
     change a • (a⁻¹ • x) = x
     rw [smul_inv_smul]
 
-omit [MulDistribMulAction A H] in
-theorem map_conj_mul (U : Subgroup H) (a b : H) :
-    U.map (MulAut.conj (a * b)).toMonoidHom =
-      (U.map (MulAut.conj b).toMonoidHom).map (MulAut.conj a).toMonoidHom := by
-  rw [Subgroup.map_map]
-  congr 1
-  ext y
-  simp [MulAut.conj_apply, mul_assoc]
-
-omit [MulDistribMulAction A H] in
-theorem map_conj_one (U : Subgroup H) : U.map (MulAut.conj (1 : H)).toMonoidHom = U := by
-  rw [map_one]
-  exact Subgroup.map_id U
-
 theorem coprime_fixed_conjugator {p : ℕ} [Fact p.Prime] [Finite A] [Finite H]
     (hA : IsPGroup p A) (hp : ¬ p ∣ Nat.card H) {U V : Subgroup H}
     (hU : ∀ a : A, ∀ x ∈ U, a • x ∈ U) (hV : ∀ a : A, ∀ x ∈ V, a • x ∈ V)
@@ -179,10 +166,10 @@ theorem coprime_fixed_conjugator {p : ℕ} [Fact p.Prime] [Finite A] [Finite H]
       have hm : U.map (MulAut.conj (m : H)).toMonoidHom = U := by
         rw [MulEquiv.toMonoidHom_eq_coe]
         exact Subgroup.mem_normalizer_iff_map_conj_eq.mp m.2
-      rw [mul_inv_rev, inv_inv, map_conj_mul, hm, hh₀]
-    · rw [Subgroup.mem_normalizer_iff_map_conj_eq, ← MulEquiv.toMonoidHom_eq_coe, map_conj_mul]
+      rw [mul_inv_rev, inv_inv, map_conj_mul_eq, hm, hh₀]
+    · rw [Subgroup.mem_normalizer_iff_map_conj_eq, ← MulEquiv.toMonoidHom_eq_coe, map_conj_mul_eq]
       have hh : U.map (MulAut.conj (h : H)⁻¹).toMonoidHom = V := h.2
-      rw [hh, ← hh₀, ← map_conj_mul, mul_inv_cancel, map_conj_one]
+      rw [hh, ← hh₀, ← map_conj_mul_eq, mul_inv_cancel, map_conj_one']
   have hTp : ¬ p ∣ Nat.card T := by
     rw [hTcard]
     exact fun h => hp (h.trans (Subgroup.card_subgroup_dvd_card _))
@@ -266,3 +253,35 @@ theorem coprime_solvable_kernel_fixed_point_lifting {G : Type u} {A : Type v} [G
     simp
 
 end CFSG.SolvableHall
+
+end
+
+namespace CFSG.Quasithin.ModH.M24a
+
+public theorem _root_.CFSG.Quasithin.ModH.M23Excl.exists_hall_two_p' {K : Type} [Group K] [Finite K] (hK : Group.IsSolvable K) (U : Subgroup K)
+    (hU : IsPGroup 2 ↥U) (p : ℕ) (hp : p.Prime) :
+    ∃ H : Subgroup K, U ≤ H ∧ (∀ q : ℕ, q.Prime → q ∣ Nat.card ↥H → q = 2 ∨ q = p) ∧
+      ¬ 2 ∣ H.index ∧ ¬ p ∣ H.index := by
+  classical
+  let π : Set Nat.Primes := {⟨2, Nat.prime_two⟩, ⟨p, hp⟩}
+  have hU' : CFSG.IsPiSubgroup π U := by
+    intro q hq
+    obtain ⟨n, hn⟩ := (IsPGroup.iff_card).1 hU
+    have h2 : q.val ∣ 2 ^ n := hn ▸ hq
+    have : q.val = 2 :=
+      (Nat.prime_dvd_prime_iff_eq q.prop Nat.prime_two).1 (q.prop.dvd_of_dvd_pow h2)
+    left
+    exact Subtype.ext this
+  obtain ⟨H, hH, hUH⟩ := CFSG.SolvableHall.solvable_hall_containment hK π U hU'
+  refine ⟨H, hUH, fun q hq hqd => ?_, ?_, ?_⟩
+  · rcases hH.p_in_pi_of_p_dvd_card ⟨q, hq⟩ hqd with h | h
+    · left
+      exact congrArg Subtype.val h
+    · right
+      exact congrArg Subtype.val h
+  · intro h2
+    exact hH.p_in_pi_of_p_dvd_index ⟨2, Nat.prime_two⟩ h2 (Or.inl rfl)
+  · intro hpd
+    exact hH.p_in_pi_of_p_dvd_index ⟨p, hp⟩ hpd (Or.inr rfl)
+
+end CFSG.Quasithin.ModH.M24a

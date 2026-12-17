@@ -5,6 +5,9 @@ public import CFSG.LocalAnalysis.GLTheoremB.QuotientTools
 public import CFSG.LocalAnalysis.GL83PartI.I_20_1
 public import CFSG.HardMathSupport.Solomon.UniquenessMaximal.Sec7L710XA1
 public import CFSG.LocalAnalysis.GLTheoremA.Basic
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.LocalAnalysis.GLTheoremA.P55.Inputs
+import CFSG.Shared.Mathlib.GroupTheory.Index_3
 
 public section
 
@@ -23,7 +26,7 @@ private theorem stepC_exists_lift {p : ℕ} (hp : p.Prime) (N : Subgroup Z) [N.N
       S ≤ Ē.comap (QuotientGroup.mk' N) := by
   classical
   have : Fact p.Prime := ⟨hp⟩
-  obtain ⟨k, hk⟩ := (isPGroup_of_isElemAbelian hĒ).exists_card_eq
+  obtain ⟨k, hk⟩ := (RankThreeTheoremC.isPGroup_of_openIsElemAbelian hĒ).exists_card_eq
   set F : Subgroup Z := Ē.comap (QuotientGroup.mk' N) with hF
   have hFcard : Nat.card F = Nat.card N * p ^ k := by
     rw [← hk]
@@ -164,7 +167,7 @@ private theorem stepC_abstract {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) {Q R B N
     simp only [SubgroupClass.coe_pow, OneMemClass.coe_one]
     rw [← hx, ← map_pow, hn', map_one]
   have hBbel : IsElemAbelian p Bb := CFSG.SectionRank.isElemAbelian_map hB π
-  have hBbp : IsPGroup p Bb := isPGroup_of_isElemAbelian hBbel
+  have hBbp : IsPGroup p Bb := RankThreeTheoremC.isPGroup_of_openIsElemAbelian hBbel
   have hconjR : ∀ b ∈ B, ∀ r ∈ R, b * r * b⁻¹ ∈ R := fun b hb r hr =>
     (Subgroup.mem_normalizer_iff.1 (hBR hb) r).1 hr
   have hBconjRb : ∀ b ∈ B, ∀ h ∈ Rb, π b * h * (π b)⁻¹ ∈ Rb := by
@@ -215,7 +218,7 @@ private theorem stepC_abstract {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) {Q R B N
         ((le_sup_right : Bb ≤ Qb ⊔ Bb) (Subgroup.mem_map_of_mem π hb)), ?_⟩
     simp only [map_mul, map_inv]
     group
-  have hprod := card_sup_mul_card_inf_of_le_normalizer hBQ
+  have hprod := GH74.GLS.Stage1.Thm3.Sec4.M.card_sup_mul_card_inf hBQ
   have hMp : ∃ d : ℕ, Nat.card (Qb ⊔ Bb : Subgroup (Z ⧸ N)) = p ^ d := by
     obtain ⟨c, hc⟩ := (IsPGroup.to_le hBbp (inf_le_right : Qb ⊓ Bb ≤ Bb)).exists_card_eq
     obtain ⟨a, ha⟩ := hQbp.exists_card_eq
@@ -244,7 +247,7 @@ private theorem stepC_abstract {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) {Q R B N
     rw [h2, he]
     exact fun h => hp.ne_one (Nat.Coprime.eq_one_of_dvd (Nat.Coprime.pow_right e h2p') h)
   have hBN : Nat.Coprime (Nat.card B) (Nat.card N) := by
-    obtain ⟨k, hk⟩ := (isPGroup_of_isElemAbelian hB).exists_card_eq
+    obtain ⟨k, hk⟩ := (RankThreeTheoremC.isPGroup_of_openIsElemAbelian hB).exists_card_eq
     rw [hk]
     exact Nat.Coprime.pow_left k hpN
   have hBinter : B ⊓ N = ⊥ := disjoint_iff.1 (Subgroup.disjoint_of_coprime_natCard hBN)
@@ -259,7 +262,7 @@ private theorem stepC_abstract {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) {Q R B N
     exact Subtype.ext h3
   have hClaimM : ∀ E : Subgroup (Z ⧸ N), IsElemAbelian p E → Nat.card E ≤ Nat.card B := by
     intro E hE
-    obtain ⟨g, hg⟩ := stepC_conj_into hp hMpgrp hidx (isPGroup_of_isElemAbelian hE)
+    obtain ⟨g, hg⟩ := stepC_conj_into hp hMpgrp hidx (RankThreeTheoremC.isPGroup_of_openIsElemAbelian hE)
     set E' : Subgroup (Z ⧸ N) := E.map (MulAut.conj g⁻¹).toMonoidHom with hE'
     have hE'el : IsElemAbelian p E' := CFSG.SectionRank.isElemAbelian_map hE _
     have hE'card : Nat.card E' = Nat.card E :=
@@ -326,11 +329,6 @@ section Bound
 variable {G : Type} [Group G] [Finite G]
 
 omit [Finite G] in
-private theorem stepC_oPPrimeP_le (p : ℕ) (X : Subgroup G) : oPPrimeP p X ≤ X := by
-  unfold oPPrimeP
-  exact Subgroup.map_subtype_le _
-
-omit [Finite G] in
 private theorem stepC_conj_mem_oPPrimeP {p : ℕ} {X : Subgroup G} {x h : G} (hx : x ∈ X)
     (hh : h ∈ oPPrimeP p X) : x * h * x⁻¹ ∈ oPPrimeP p X := by
   unfold oPPrimeP at hh ⊢
@@ -341,49 +339,6 @@ private theorem stepC_conj_mem_oPPrimeP {p : ℕ} {X : Subgroup G} {x h : G} (hx
     have : (CFSG.pCore p (↥X ⧸ GLAPPrimeCore p ↥X)).Normal := CFSG.pCore_normal
     exact Subgroup.Normal.conj_mem _ hm _
   · simp
-
-omit [Finite G] in
-private theorem stepC_le_normalizer_oPPrimeP (p : ℕ) (X : Subgroup G) :
-    X ≤ Subgroup.normalizer (oPPrimeP p X : Set G) := by
-  intro x hx
-  rw [Subgroup.mem_normalizer_iff]
-  intro h
-  constructor
-  · intro hh
-    exact stepC_conj_mem_oPPrimeP hx hh
-  · intro hh
-    have := stepC_conj_mem_oPPrimeP (X := X) (X.inv_mem hx) hh
-    simpa [mul_assoc] using this
-
-omit [Finite G] in
-private theorem stepC_glaPPrimeCoreOf_le_oPPrimeP (p : ℕ) (X : Subgroup G) :
-    GLAPPrimeCoreOf p X ≤ oPPrimeP p X := by
-  intro o ho
-  unfold GLAPPrimeCoreOf at ho
-  obtain ⟨o', ho', rfl⟩ := Subgroup.mem_map.1 ho
-  unfold oPPrimeP
-  refine Subgroup.mem_map.2 ⟨o', ?_, rfl⟩
-  rw [Subgroup.mem_comap]
-  have h1 : QuotientGroup.mk' (GLAPPrimeCore p ↥X) o' = 1 :=
-    (QuotientGroup.eq_one_iff o').2 ho'
-  rw [h1]
-  exact Subgroup.one_mem _
-
-omit [Finite G] in
-private theorem stepC_oPPrimeP_pow_mem (p : ℕ) (X : Subgroup G) {q : G}
-    (hq : q ∈ oPPrimeP p X) : ∃ n : ℕ, q ^ (p ^ n) ∈ GLAPPrimeCoreOf p X := by
-  unfold oPPrimeP at hq
-  obtain ⟨m, hm, rfl⟩ := Subgroup.mem_map.1 hq
-  rw [Subgroup.mem_comap] at hm
-  obtain ⟨n, hn⟩ := CFSG.pCore_isPGroup (⟨_, hm⟩ : ↥(CFSG.pCore p (↥X ⧸ GLAPPrimeCore p ↥X)))
-  refine ⟨n, ?_⟩
-  have h1 : QuotientGroup.mk' (GLAPPrimeCore p ↥X) (m ^ (p ^ n)) = 1 := by
-    rw [map_pow]
-    have := congrArg Subtype.val hn
-    simpa using this
-  unfold GLAPPrimeCoreOf
-  refine Subgroup.mem_map.2 ⟨m ^ (p ^ n), (QuotientGroup.eq_one_iff _).1 h1, ?_⟩
-  simp
 
 private def stepC_rZero (p : ℕ) (X R : Subgroup G) (hRX : R ≤ X) : Subgroup G where
   carrier := {r | r ∈ R ∧ ∀ q ∈ oPPrimeP p X, ⁅q, r⁆ ∈ GLAPPrimeCoreOf p X}
@@ -400,7 +355,7 @@ private def stepC_rZero (p : ℕ) (X R : Subgroup G) (hRX : R ≤ X) : Subgroup 
   inv_mem' := by
     rintro a ⟨ha, hLa⟩
     refine ⟨R.inv_mem ha, fun q hq => ?_⟩
-    rw [commutatorElement_inv_right]
+    rw [comm_inv_right_eq]
     have := (Subgroup.mem_normalizer_iff.1
       (le_normalizer_glaPPrimeCoreOf p X (hRX (R.inv_mem ha))) ⁅q, a⁆⁻¹).1
       (Subgroup.inv_mem _ (hLa q hq))
@@ -501,7 +456,7 @@ private theorem stepC_card_le {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) {B R X : 
     exact Subgroup.mem_top x
   obtain ⟨Q, -, hQK, hQ2, hQidx, hEQN⟩ :=
     CFSG.HardMathSupport.Solomon.UniquenessMaximal.Sec7L710.exists_invariant_sylow_containing_of_pGroup
-      hp Nat.prime_two (isPGroup_of_isElemAbelian hE) hEN hcop bot_le hbot2 hbotN
+      hp Nat.prime_two (RankThreeTheoremC.isPGroup_of_openIsElemAbelian hE) hEN hcop bot_le hbot2 hbotN
   have hQne : Q ≠ ⊥ := by
     intro hQbot
     rw [hQbot, Subgroup.relIndex_bot_left] at hQidx
@@ -532,26 +487,6 @@ private theorem stepC_decomp {Q₀ R B : Subgroup G}
   obtain ⟨r, hr, b, hb, rfl⟩ := hw
   exact ⟨q, hq, r, hr, b, hb, (mul_assoc _ _ _).symm⟩
 
-omit [Finite G] in
-private theorem stepC_isPGroup_subgroupOf {q : ℕ} {H K : Subgroup G} (hH : IsPGroup q H) :
-    IsPGroup q (H.subgroupOf K) := by
-  intro g
-  obtain ⟨n, hn⟩ := hH ⟨(g : G), Subgroup.mem_subgroupOf.1 g.2⟩
-  refine ⟨n, Subtype.ext (Subtype.ext ?_)⟩
-  have := congrArg Subtype.val hn
-  simpa using this
-
-omit [Finite G] in
-private theorem stepC_isElemAbelian_subgroupOf {p : ℕ} {H K : Subgroup G}
-    (hH : IsElemAbelian p H) : IsElemAbelian p (H.subgroupOf K) := by
-  refine ⟨⟨⟨fun a b => Subtype.ext (Subtype.ext ?_)⟩⟩, fun x hx => ?_⟩
-  · have := hH.1.1.comm ⟨(a : G), Subgroup.mem_subgroupOf.1 a.2⟩
-      ⟨(b : G), Subgroup.mem_subgroupOf.1 b.2⟩
-    simpa using congrArg Subtype.val this
-  · have := hH.2 (x : G) (Subgroup.mem_subgroupOf.1 hx)
-    apply Subtype.ext
-    simpa using this
-
 end Bound
 
 variable {G : Type} [Group G] [Finite G]
@@ -570,7 +505,7 @@ theorem commutator_oPPrimeP_le_of_exists {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2
   have hRBX : R ⊔ B ≤ X := sup_le hRX hBX
   have hX₁X : X₁ ≤ X := sup_le hQX hRBX
   have hXN : X ≤ Subgroup.normalizer (O : Set G) := le_normalizer_glaPPrimeCoreOf p X
-  have hXQN : X ≤ Subgroup.normalizer (Q₀ : Set G) := stepC_le_normalizer_oPPrimeP p X
+  have hXQN : X ≤ Subgroup.normalizer (Q₀ : Set G) := hat_le_normalizer_oPPrimeP p X
   have hRBN : R ⊔ B ≤ Subgroup.normalizer (Q₀ : Set G) := sup_le (hRX.trans hXQN) (hBX.trans hXQN)
   have hOX₁ : O ≤ X₁ := (stepC_glaPPrimeCoreOf_le_oPPrimeP p X).trans le_sup_left
   have hQX₁ : Q₀ ≤ X₁ := le_sup_left
@@ -589,10 +524,10 @@ theorem commutator_oPPrimeP_le_of_exists {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2
     exact not_dvd_card_glaPPrimeCoreOf hp X
   have hQp' : ∀ x ∈ Q₀.subgroupOf X₁, ∃ n : ℕ, x ^ (p ^ n) ∈ O.subgroupOf X₁ := by
     intro x hx
-    obtain ⟨n, hn⟩ := stepC_oPPrimeP_pow_mem p X (Subgroup.mem_subgroupOf.1 hx)
+    obtain ⟨n, hn⟩ := oPPrimeP_pow_mem p X (Subgroup.mem_subgroupOf.1 hx)
     exact ⟨n, Subgroup.mem_subgroupOf.2 (by simpa using hn)⟩
   have hR' : IsPGroup 2 (R.subgroupOf X₁) := stepC_isPGroup_subgroupOf hR2
-  have hB' : IsElemAbelian p (B.subgroupOf X₁) := stepC_isElemAbelian_subgroupOf hB.1
+  have hB' : IsElemAbelian p (B.subgroupOf X₁) := RankThreeTheoremC.thg_isElemAbelian_subgroupOf hB.1
   have hBR' : B.subgroupOf X₁ ≤ Subgroup.normalizer ((R.subgroupOf X₁ : Subgroup X₁) : Set X₁) := by
     intro b hb
     rw [Subgroup.mem_normalizer_iff]

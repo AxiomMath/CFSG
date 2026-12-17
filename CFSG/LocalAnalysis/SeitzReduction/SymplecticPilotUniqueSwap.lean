@@ -3,6 +3,11 @@ module
 public import CFSG.LocalAnalysis.SeitzReduction.SymplecticPilotUniqueField
 public import CFSG.LocalAnalysis.SeitzReduction.LinearPilotSwapFactorNormal
 public import CFSG.LocalAnalysis.SeitzReduction.SymplecticPilotRecognizeRows
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Ker
+import CFSG.Shared.Mathlib.FieldTheory.Finite.Basic_2
+import CFSG.Shared.Mathlib.FieldTheory.Normal.Defs_3
 
 public section
 
@@ -157,7 +162,7 @@ theorem exists_factorAut_of_odd {L : Subgroup G} (hZL : center L = ⊥) {C : Typ
   refine ⟨θ, ?_, ?_, ?_⟩
   · rw [hθ, ← map_mul, ← LinearPilot.centerQuotientAut_mul, hτ2, LinearPilot.centerQuotientAut_one,
       map_one]
-  · rw [← hfix, card_map_of_injective A.subtype_injective, hθ, LinearPilot.card_fixedSubgroup_congr,
+  · rw [← hfix, card_map_of_injective A.subtype_injective, hθ, HardMathSupport.Lang.Coordinator.card_fixedSubgroup_congr,
       LinearPilot.card_fixedSubgroup_eq_of_odd hτ2 hodd, ← map_inf _ _ _ A.subtype_injective,
       card_map_of_injective A.subtype_injective]
   · rw [← hcore, card_map_of_injective A.subtype_injective, hθ,
@@ -182,7 +187,7 @@ theorem mul_self_eq_one_of_conj_mul_self {s : StatedSp n K}
     rw [MulAut.conj_apply, MulAut.one_apply] at h3
     calc y * (s * s) = (s * s) * y * (s * s)⁻¹ * (s * s) := by rw [h3]
       _ = (s * s) * y := by group
-  rwa [center_statedSp_eq_bot, mem_bot] at h2
+  rwa [LocalAnalysis.RankThreeTheoremC.KFactProofs.Stroth.AlmostSimple.center_statedSp_eq_bot, mem_bot] at h2
 
 omit [Finite K] [CharP K 2] in
 theorem involution_dichotomy_sp [Finite K] [CharP K 2] (hn : 3 ≤ n) (hK : Nat.card K = 2 ^ f)
@@ -196,7 +201,7 @@ theorem involution_dichotomy_sp [Finite K] [CharP K 2] (hn : 3 ≤ n) (hK : Nat.
     obtain ⟨s, rfl⟩ := hi
     have hss := mul_self_eq_one_of_conj_mul_self hθ
     have hdvd := pow_dvd_card_centralizer_statedSp (F := K) hss
-    rw [← fixedSubgroup_conj_eq_centralizer, hK, ← pow_mul] at hdvd
+    rw [← ComponentClassification.AschbacherComponentInvolution.fixed_conjugation_eq_centralizer, hK, ← pow_mul] at hdvd
     exact (Nat.Prime.pow_dvd_iff_le_factorization Nat.prime_two Nat.card_pos.ne').1 hdvd
   · right
     obtain ⟨k, hk, hcard, hperf⟩ := exists_subfield_of_not_inner hn hθ hi
@@ -208,7 +213,7 @@ theorem exists_card_subfield_of_sq [Finite K] [CharP K 2] (hn : 1 ≤ n) (hK : N
     ∃ f' : ℕ, 2 * f' = f ∧ 1 ≤ f' ∧ Nat.card k = 2 ^ f' ∧
       (Nat.card (StatedSp n k)).factorization 2 = f' * n ^ 2 := by
   have : CharP k 2 := (k.subtype).charP k.subtype_injective 2
-  obtain ⟨f', hf', hkc⟩ := F4Pilot.exists_natCard_eq_two_pow_of_charTwo (K := k)
+  obtain ⟨f', hf', hkc⟩ := spFlag_card_eq_two_pow (K := k)
   have h2 : 2 ^ (f' * 2) = 2 ^ f := by rw [pow_mul, ← hkc, hk, hK]
   have h3 : f' * 2 = f := Nat.pow_right_injective le_rfl h2
   exact ⟨f', by omega, hf', hkc, factorization_card_statedSp hn hkc hf'⟩
@@ -229,7 +234,7 @@ theorem false_of_involution_pair_sp [Finite K] [CharP K 2] (hn : 4 ≤ n)
       f * (n * (n + 1) / 2) + f' * n ^ 2 ≤ f * n ^ 2 + 1 + f.factorization 2 → False := by
     intro f' hf'2 hf'1 h
     have hvf' : f.factorization 2 = 1 + f'.factorization 2 := by
-      rw [← hf'2, Nat.factorization_mul two_ne_zero (by omega), Finsupp.add_apply,
+      rw [← hf'2, Nat.factorization_mul two_ne_zero (by omega), add_apply,
         Nat.Prime.factorization_self Nat.prime_two]
     have hvf'' : f'.factorization 2 < f' := Nat.factorization_lt 2 (by omega)
     have h5 : f * (n * (n + 1) / 2) = f' * n ^ 2 + f' * n := by
@@ -280,7 +285,7 @@ theorem odd_card_center_of_swapFactors {t : G} (ht : orderOf t = 2)
   have hLG₀ : L ≤ G₁ ⊔ G₁.map (MulAut.conj t).toMonoidHom := by
     intro y hy
     obtain ⟨x, hx, rfl⟩ := hsurj y hy
-    exact mul_mem (mem_sup_left hx) (mem_sup_right ⟨x, hx, rfl⟩)
+    exact mul_mem (Subgroup.mem_sup_left hx) (Subgroup.mem_sup_right ⟨x, hx, rfl⟩)
   have htN : t ∈ normalizer ((G₁ ⊔ G₁.map (MulAut.conj t).toMonoidHom : Subgroup G) : Set G) :=
     F4Pilot.mem_normalizer_sup_of_map_conj_eq htt rfl
   have htZ : t ∉ centralizer ((G₁ ⊔ G₁.map (MulAut.conj t).toMonoidHom : Subgroup G) : Set G) := by
@@ -288,7 +293,7 @@ theorem odd_card_center_of_swapFactors {t : G} (ht : orderOf t = 2)
     obtain ⟨hpA, hbA, -⟩ := F4Pilot.perfect_ne_bot_dichotomy_of_isQuasisimple hq
     have hfix : ∀ x ∈ G₁, t * x * t⁻¹ = x := by
       intro x hx
-      have h1 : x * t = t * x := mem_centralizer_iff.1 htZ x (mem_sup_left hx)
+      have h1 : x * t = t * x := mem_centralizer_iff.1 htZ x (Subgroup.mem_sup_left hx)
       rw [← h1]
       group
     have hG₂ : G₁.map (MulAut.conj t).toMonoidHom = G₁ := by
@@ -333,7 +338,7 @@ theorem false_of_mem_normalizer_factors (hset : SeitzSetting G L) {n f : ℕ} (h
     (htA : t ∈ normalizer (A : Set G))
     (htB : t ∈ normalizer ((A.map (MulAut.conj g).toMonoidHom : Subgroup G) : Set G)) : False := by
   have htt : t * t = 1 := by rw [← sq, ← ht, pow_orderOf_eq_one]
-  have htC := LinearPilot.mem_centralizer_of_inf_eq_zpowers hKt
+  have htC := mem_centralizer_of_inf_eq_zpowers hKt
   have hOut : Group.IsSolvable (Outer L) :=
     isSolvable_outer_of_isCyclic (isCyclic_outer_of_mulEquiv_statedSp (by omega) e)
   have hZL : center L = ⊥ := hset.center_eq_bot
@@ -364,7 +369,7 @@ theorem false_of_mem_normalizer_factors (hset : SeitzSetting G L) {n f : ℕ} (h
       (Nat.card (fixedSubgroup θB)).factorization 2 ≤ f * n ^ 2 + 1 + f.factorization 2 := by
     have h1 := (Nat.factorization_le_iff_dvd (mul_ne_zero Nat.card_pos.ne' Nat.card_pos.ne')
       Nat.card_pos.ne').2 hC1 2
-    rw [Nat.factorization_mul Nat.card_pos.ne' Nat.card_pos.ne', Finsupp.add_apply] at h1
+    rw [Nat.factorization_mul Nat.card_pos.ne' Nat.card_pos.ne', add_apply] at h1
     omega
   set PA := perfectCore CA with hPA
   set PB := perfectCore CB with hPB
@@ -402,7 +407,7 @@ theorem unique_of_spSwapRow (hset : SeitzSetting G L) {n f : ℕ} (hn : 4 ≤ n)
       g ∈ normalizer ((⨆ k : Fin n, neighbourCore e k : Subgroup G) : Set G) := by
   rw [← hsup]
   have htt : t * t = 1 := by rw [← sq, ← ht, pow_orderOf_eq_one]
-  have htC := LinearPilot.mem_centralizer_of_inf_eq_zpowers hKt
+  have htC := mem_centralizer_of_inf_eq_zpowers hKt
   have hK4 : 4 ≤ Nat.card K := (LinearPilot.four_le_card_iff_two_le hKc).2 hf
   have hOut : Group.IsSolvable (Outer L) :=
     isSolvable_outer_of_isCyclic (isCyclic_outer_of_mulEquiv_statedSp (by omega) e)
@@ -434,14 +439,14 @@ theorem unique_of_spSwapRow (hset : SeitzSetting G L) {n f : ℕ} (hn : 4 ≤ n)
       obtain ⟨φA, hφAs, hφAZ⟩ :=
         LinearPilot.exists_surjective_conjugate_of_linearSwapDiag h₁₂ hδ hsurj h
       refine false_of_mem_normalizer_factors hset hn hKc e ht hKt hφAs hφAZ hoddA (h⁻¹ * t * h)
-        ?_ (F4Pilot.mem_normalizer_iff_map_conj_toMonoidHom.2 hAA) ?_
+        ?_ (mem_normalizer_iff_map.2 hAA) ?_
       · rw [hBconj]
         exact hAB
       · rw [hBconj]
-        exact F4Pilot.mem_normalizer_iff_map_conj_toMonoidHom.2 hBB
+        exact mem_normalizer_iff_map.2 hBB
     ·
       have hAB' : CFSG.conjugate (G₁.map (MulAut.conj t).toMonoidHom) h = CFSG.conjugate G₁ h :=
-        F4Pilot.map_conj_toMonoidHom_inj.1 (hBA'.trans hAA.symm)
+        Timmesfeld.RankOne.map_conj_inj.1 (hBA'.trans hAA.symm)
       rw [hAB'] at hAB
       exact hbA (by rw [← hpA, commutator_eq_bot_iff_le_centralizer.2 hAB])
   ·
@@ -465,7 +470,7 @@ theorem unique_of_spSwapRow (hset : SeitzSetting G L) {n f : ℕ} (hn : 4 ≤ n)
           ≤ (G₁ ⊔ G₁.map (MulAut.conj t).toMonoidHom).map (MulAut.conj t).toMonoidHom :=
             map_mono hAle
         _ = G₁ ⊔ G₁.map (MulAut.conj t).toMonoidHom :=
-            F4Pilot.mem_normalizer_iff_map_conj_toMonoidHom.1 htG₀
+            mem_normalizer_iff_map.1 htG₀
     have hle : CFSG.conjugate (G₁ ⊔ G₁.map (MulAut.conj t).toMonoidHom) h ≤
         G₁ ⊔ G₁.map (MulAut.conj t).toMonoidHom := by
       rw [hM]

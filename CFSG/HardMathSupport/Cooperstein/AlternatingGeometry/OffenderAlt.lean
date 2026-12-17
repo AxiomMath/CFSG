@@ -2,6 +2,7 @@ module
 
 public import CFSG.HardMathSupport.Cooperstein.AlternatingGeometry.OffenderShape
 public import CFSG.RankThree.PartTwo.NotationBlocks
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -50,7 +51,7 @@ theorem mem_evenWeightOnes_iff (n : ℕ) (x : evenWeight n) :
   · rintro ⟨c, hc⟩
     show (x : Fin n → ZMod 2) ∈ AddSubgroup.zmultiples (allOnes n)
     rw [AddSubgroup.mem_zmultiples_iff]
-    rcases Offender.zmod2_cases c with rfl | rfl
+    rcases zmod2_cases c with rfl | rfl
     · exact ⟨0, funext fun i => by simp [hc i]⟩
     · exact ⟨1, funext fun i => by simp [hc i, allOnes]⟩
 
@@ -91,7 +92,7 @@ theorem mem_altFix_iff (n : ℕ) (E : Subgroup (Perm (Fin n))) (v : altHeart n) 
       intro i
       have := hc i
       exact zmod2_sub_aux _ _ _ (by simpa [evenWeightPerm] using this)
-    rcases Offender.zmod2_cases c with rfl | rfl
+    rcases zmod2_cases c with rfl | rfl
     · exact Or.inl fun i => by simpa using hx i
     · exact Or.inr fun i => hx i
 

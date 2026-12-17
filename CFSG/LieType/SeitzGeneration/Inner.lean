@@ -52,19 +52,6 @@ theorem range_conj_ne_bot_of_inner {K : Type*} [Group K] {p : ℕ} (hp : p.Prime
   have := hp.one_lt
   nlinarith
 
-theorem conj_injective_of_mulEquiv {K P : Type*} [Group K] [Group P] (e : K ≃* P)
-    (h : Function.Injective (MulAut.conj : P →* MulAut P)) :
-    Function.Injective (MulAut.conj : K →* MulAut K) := by
-  rw [injective_iff_map_eq_one]
-  intro g hg
-  have hP : MulAut.conj (e g) = MulAut.conj (1 : P) := by
-    rw [map_one]
-    ext y
-    have := congrArg (fun φ : MulAut K => φ (e.symm y)) hg
-    simp only [MulAut.conj_apply, MulAut.one_apply] at this ⊢
-    simpa using congrArg e this
-  exact e.injective (by rw [h hP, map_one])
-
 theorem isElemAbelian_comap_conj {K : Type*} [Group K] {p : ℕ}
     (hinj : Function.Injective (MulAut.conj : K →* MulAut K)) {E : Subgroup (MulAut K)}
     (hE : IsElemAbelian p E) :

@@ -4,6 +4,9 @@ public import Certificates.Kernel.U43Swap.Checks
 public import Certificates.Kernel.U43Swap.Bits
 public import Certificates.Kernel.U43Mod.Glue
 public import CFSG.Certificates.Kernel.U43Swap.Group
+import CFSG.Init.Data.Nat.Basic
+import CFSG.Init.Core
+import CFSG.Init.Prelude
 
 public section
 
@@ -20,24 +23,7 @@ abbrev G820 : Type := Equiv.Perm (Fin 820)
 
 theorem strictB_elim {y : ℕ} {k : ℕ → Bool} (h : CFSG.KC.Enum.strictB y k = true) :
     k y = true := by
-  rwa [CFSG.KS.U43Mod.strictB_eq] at h
-
-theorem bIf_cases {c a b : Bool} (h : Bool.rec (motive := fun _ => Bool) b a c = true) :
-    (c = true ∧ a = true) ∨ (c = false ∧ b = true) := by
-  cases c
-  · exact Or.inr ⟨rfl, h⟩
-  · exact Or.inl ⟨rfl, h⟩
-
-theorem nIf_true {c : Bool} {a b : ℕ} (h : c = true) : Bool.rec (motive := fun _ => ℕ) b a c = a := by
-  subst h
-  rfl
-
-theorem nIf_false {c : Bool} {a b : ℕ} (h : c = false) :
-    Bool.rec (motive := fun _ => ℕ) b a c = b := by
-  subst h
-  rfl
-
-theorem blt_lt {a b : ℕ} (h : Nat.blt a b = true) : a < b := Nat.blt_eq.mp h
+  rwa [CFSG.KC.C690.gcSB] at h
 
 theorem land_lt {x m : ℕ} : Nat.land x m < m + 1 := Nat.lt_succ_of_le Nat.and_le_right
 
@@ -58,13 +44,13 @@ theorem keyOK_iff {k : ℕ} {f : ℕ → ℕ} :
   change Bool.rec (motive := fun _ => Bool) false
     (Bool.rec (motive := fun _ => Bool) false (Nat.beq ((k >>> 20) &&& 1023) (f 9))
       (Nat.beq ((k >>> 10) &&& 1023) (f 1))) (Nat.beq ((k >>> 0) &&& 1023) (f 0)) = true ↔ _
-  rw [bAnd_iff, bAnd_iff, beq_iff, beq_iff, beq_iff, fld0, fld10, fld20]
+  rw [bAnd_iff, bAnd_iff, CFSG.beq_eq_true, CFSG.beq_eq_true, CFSG.beq_eq_true, fld0, fld10, fld20]
 
 theorem eqB_iff {f g : ℕ → ℕ} : eqB f g = true ↔ f 0 = g 0 ∧ f 1 = g 1 ∧ f 9 = g 9 := by
   change Bool.rec (motive := fun _ => Bool) false
     (Bool.rec (motive := fun _ => Bool) false (Nat.beq (f 9) (g 9)) (Nat.beq (f 1) (g 1)))
       (Nat.beq (f 0) (g 0)) = true ↔ _
-  rw [bAnd_iff, bAnd_iff, beq_iff, beq_iff, beq_iff]
+  rw [bAnd_iff, bAnd_iff, CFSG.beq_eq_true, CFSG.beq_eq_true, CFSG.beq_eq_true]
 
 theorem bpt_lt (p : ℕ) : bpt p < 820 := by
   have key : ∀ b c : Bool, Bool.rec (motive := fun _ => ℕ) (Bool.rec (motive := fun _ => ℕ) 9 1 c)
@@ -106,7 +92,7 @@ theorem pm_fpow {f : ℕ → ℕ} {x : G820} (hf : PM f x) : ∀ o, PM (fpow f o
     rfl
   | o + 1, q, hq => by
     change strictN (f q) (fpow f o) = _
-    rw [CFSG.KS.U43Mod.strictN_eq, hf q hq, pm_fpow hf o _ (Fin.is_lt _), Fin.eta, pow_succ,
+    rw [QMdlK.strictN_q, hf q hq, pm_fpow hf o _ (Fin.is_lt _), Fin.eta, pow_succ,
       Equiv.Perm.mul_apply]
 
 theorem eq_of_keys {k : ℕ} {f g : ℕ → ℕ} {x y : G820}
@@ -135,7 +121,7 @@ theorem comm_of_cmB {f g : ℕ → ℕ} {x y : G820} (hf : PM f x)
 theorem ne_of_ncw {f g : ℕ → ℕ} {x y : G820} {p : ℕ} (hf : PM f x) (hg : PM g y)
     (h : ncw f g p = true) : x * y ≠ y * x := by
   intro e
-  have hc := (bIf_cases (strictB_elim h))
+  have hc := (CFSG.bIf_cases (strictB_elim h))
   have hb := bpt_lt p
   have heq : f (g (bpt p)) = g (f (bpt p)) := by
     rw [hg _ hb, hf _ (Fin.is_lt _), hf _ hb, hg _ (Fin.is_lt _), Fin.eta, Fin.eta,
@@ -162,18 +148,18 @@ theorem rep_TP {e : ℕ} (he : e < 4) :
 
 theorem TP_pt {e : ℕ} (he : e < 4) (q : ℕ) (hq : q < 820) :
     pg 10 (mask 10) (PT e) q = (TP e ⟨q, hq⟩ : ℕ) := by
-  rw [← unpack_get hq]
+  rw [← SporSch.unpack_getT hq]
   exact (rep_TP he).1 ⟨q, hq⟩
 
 theorem TPi_pt {e : ℕ} (he : e < 4) (q : ℕ) (hq : q < 820) :
     pg 10 (mask 10) (PT (e + 4)) q = ((TP e)⁻¹ ⟨q, hq⟩ : ℕ) := by
-  rw [← unpack_get hq]
+  rw [← SporSch.unpack_getT hq]
   exact (rep_TP he).2 ⟨q, hq⟩
 
 theorem TP_mem {e : ℕ} (he : e < 4) : TP e ∈ P := by
   have hr : allN 820 (fun i => Nat.blt (pg 10 (mask 10) (PT e) i) 820) = true :=
     CFSG.KS.PackFld.allN_of_forall fun i hi => by
-      rw [← unpack_get hi]
+      rw [← SporSch.unpack_getT hi]
       exact Nat.blt_eq.mpr ((rep_TP he).1.lt hi)
   have hs := siftK_sound binds perm C.hl rfl hr (kP_spec he).2.1
   rw [← base_eq] at hs
@@ -218,7 +204,7 @@ theorem pm_wp (W : ℕ) : ∀ n, PM (wp PT W n) (wval W n)
   | 0, q, hq => rfl
   | n + 1, q, hq => by
     change strictN (lp PT fld(W, Nat.mul (nat_lit 3) n, nat_lit 7) q) (wp PT W n) = _
-    rw [CFSG.KS.U43Mod.strictN_eq, pm_lp land_lt q hq, pm_wp W n _ (Fin.is_lt _), Fin.eta, wval,
+    rw [QMdlK.strictN_q, pm_lp land_lt q hq, pm_wp W n _ (Fin.is_lt _), Fin.eta, wval,
       Equiv.Perm.mul_apply]
 
 theorem pm_wpI (W : ℕ) : ∀ n, PM (wpI PT W n) (wval W n)⁻¹
@@ -228,7 +214,7 @@ theorem pm_wpI (W : ℕ) : ∀ n, PM (wpI PT W n) (wval W n)⁻¹
   | n + 1, q, hq => by
     change strictN (wpI PT W n q)
       (lp PT (Nat.xor fld(W, Nat.mul (nat_lit 3) n, nat_lit 7) (nat_lit 4))) = _
-    rw [CFSG.KS.U43Mod.strictN_eq, pm_wpI W n q hq, pm_lp (xor_lt land_lt) _ (Fin.is_lt _), LE_xor land_lt,
+    rw [QMdlK.strictN_q, pm_wpI W n q hq, pm_lp (xor_lt land_lt) _ (Fin.is_lt _), LE_xor land_lt,
       Fin.eta, wval, mul_inv_rev, Equiv.Perm.mul_apply]
 
 theorem wval_mem (W : ℕ) : ∀ n, wval W n ∈ H4
@@ -262,7 +248,7 @@ theorem pm_sp (e : ℕ) : PM (sp PT e) (y9 e) := by
   have hf : sp PT e = fun q => fpow (lp PT 1) (e % 3) (lp PT 6 (fpow (lp PT 1) (e / 3)
       (lp PT 2 q))) := by
     funext q
-    simp only [sp, CFSG.KS.U43Mod.strictN_eq]; rfl
+    simp only [sp, QMdlK.strictN_q]; rfl
   rw [hf]
   refine h.congr ?_
   rw [y9_eq]
@@ -275,7 +261,7 @@ theorem pm_spI (e : ℕ) : PM (spI PT e) (y9 e)⁻¹ := by
   have hf : spI PT e = fun q => lp PT 6 (fpow (lp PT 5) (e / 3) (lp PT 2
       (fpow (lp PT 5) (e % 3) q))) := by
     funext q
-    simp only [spI, CFSG.KS.U43Mod.strictN_eq]; rfl
+    simp only [spI, QMdlK.strictN_q]; rfl
   rw [hf]
   refine h.congr ?_
   rw [y9_eq]
@@ -291,7 +277,7 @@ theorem pm_cp (r e : ℕ) : PM (cp PT r e) (cE r e) := by
   have h := pm_comp (pm_wp r (rl r)) (pm_comp (pm_sp e) (pm_wpI r (rl r)))
   have hf : cp PT r e = fun q => wp PT r (rl r) (sp PT e (wpI PT r (rl r) q)) := by
     funext q
-    simp only [cp, CFSG.KS.U43Mod.strictN_eq]
+    simp only [cp, QMdlK.strictN_q]
   rw [hf]
   exact h.congr (by rw [cE, wd, mul_assoc])
 
@@ -299,7 +285,7 @@ theorem pm_cpI (r e : ℕ) : PM (cpI PT r e) (cE r e)⁻¹ := by
   have h := pm_comp (pm_wp r (rl r)) (pm_comp (pm_spI e) (pm_wpI r (rl r)))
   have hf : cpI PT r e = fun q => wp PT r (rl r) (spI PT e (wpI PT r (rl r) q)) := by
     funext q
-    simp only [cpI, CFSG.KS.U43Mod.strictN_eq]
+    simp only [cpI, QMdlK.strictN_q]
   rw [hf]
   exact h.congr (by rw [cE, wd]; group)
 
@@ -314,7 +300,7 @@ theorem pm_oConj (r : ℕ) {f : ℕ → ℕ} {x : G820} (hf : PM f x) :
   have h := pm_comp (pm_oEl r) (pm_comp hf (pm_oElI r))
   have hf' : oConj PT r f = fun q => oEl PT r (f (oElI PT r q)) := by
     funext q
-    simp only [oConj, CFSG.KS.U43Mod.strictN_eq]
+    simp only [oConj, QMdlK.strictN_q]
   rw [hf']
   exact h.congr (by rw [mul_assoc])
 
@@ -338,8 +324,8 @@ theorem cE_mem (r e : ℕ) : cE r e ∈ H4 :=
 
 theorem yEk (k : ℕ) : CFSG.KC.U43Swap.yE k = if k < 4 then 1 else 3 := by
   split_ifs with h
-  · exact nIf_true (Nat.blt_eq.mpr h)
-  · exact nIf_false (Bool.eq_false_iff.2 fun h' => h (Nat.blt_eq.mp h'))
+  · exact CFSG.nIf_true (Nat.blt_eq.mpr h)
+  · exact CFSG.nIf_false (Bool.eq_false_iff.2 fun h' => h (Nat.blt_eq.mp h'))
 
 theorem y9_one : y9 1 = s0 := by simp [y9, CFSG.KS.U43Swap.yE]
 
@@ -370,7 +356,7 @@ theorem yRec_spec {k : ℕ} (hk : k < 8) :
       ∃ o < 81, keyOK (YR k >>> 28) (oConj PT (OD o) (sp PT (CFSG.KC.U43Swap.yE k))) = true := by
   have h := (bAnd_iff _ _).1 (strictB_elim (allN_spec kY k hk))
   have h2 := (bAnd_iff _ _).1 (strictB_elim h.2)
-  exact ⟨h.1, _, blt_lt h2.1, h2.2⟩
+  exact ⟨h.1, _, CFSG.lt_of_blt h2.1, h2.2⟩
 
 theorem key_Y {k : ℕ} (hk : k < 8) {f : ℕ → ℕ} {x : G820} (hf : PM f x) (hx : x ∈ H4)
     (h : keyOK (YR k >>> 28) f = true) : x = Yv k :=
@@ -382,7 +368,7 @@ theorem conj_mem {c x : G820} (hc : c ∈ H4) (hx : x ∈ H4) : c * x * c⁻¹ �
 theorem t2d_spec {r t h c : ℕ} (H : t2d PT YR r t h c = true) :
     (∃ k < 4, xE r * Yv (h + k) ≠ Yv (h + k) * xE r) ∨
       ∀ k < 4, u0 * xE r * u0 * Yv (c + k) = Yv (c + k) * (u0 * xE r * u0) := by
-  rcases bIf_cases H with ⟨-, h1⟩ | ⟨-, h1⟩
+  rcases CFSG.bIf_cases H with ⟨-, h1⟩ | ⟨-, h1⟩
   · exact Or.inl ⟨_, land_lt, ne_of_ncw (pm_oEl r) (pm_yEl _) h1⟩
   · refine Or.inr fun k hk => ?_
     have hm : u0 * xE r * u0 ∈ H4 := H4.mul_mem (H4.mul_mem u0_mem (cE_mem _ _)) u0_mem
@@ -407,12 +393,12 @@ theorem nRec_spec {n : ℕ} (hn : n < 64) (hm : mutS (n / 8 + 1) (n % 8 + 1) = f
   unfold CFSG.KC.U43Swap.nRec at H0
   have H1 := strictB_elim H0
   have H := strictB_elim H1
-  rcases bIf_cases H with ⟨hc, -⟩ | ⟨-, H2⟩
+  rcases CFSG.bIf_cases H with ⟨hc, -⟩ | ⟨-, H2⟩
   · exact absurd (hm.symm.trans hc) Bool.false_ne_true
   have H2' := strictB_elim H2
   have H3 := (bAnd_iff _ _).1 (strictB_elim H2')
-  refine ⟨_, blt_lt H3.1, ?_⟩
-  rcases bIf_cases H3.2 with ⟨-, h⟩ | ⟨-, h⟩
+  refine ⟨_, CFSG.lt_of_blt H3.1, ?_⟩
+  rcases CFSG.bIf_cases H3.2 with ⟨-, h⟩ | ⟨-, h⟩
   · exact Or.inl (ne_of_ncw (pm_sp (n / 8 + 1)) (pm_oConj _ (pm_sp (n % 8 + 1))) h)
   · exact Or.inr (ne_of_ncw (pm_sp (n % 8 + 1)) (pm_oConj _ (pm_sp (n / 8 + 1))) h)
 
@@ -420,17 +406,17 @@ theorem qRec_spec {i : ℕ} (hi : i < 64) : (0 < i → QR (i - 1) >>> 28 < QR i 
     keyOK (QR i >>> 28) (cp PT (QR i) 1) = true ∧ keyOK (QR i >>> 58) (cp PT (QR i) 3) = true := by
   have h := (bAnd_iff _ _).1 (strictB_elim (allN_spec kQ i hi))
   refine ⟨fun hi0 => ?_, ((bAnd_iff _ _).1 h.2).1, ((bAnd_iff _ _).1 h.2).2⟩
-  rcases bIf_cases h.1 with ⟨hc, -⟩ | ⟨-, hc⟩
+  rcases CFSG.bIf_cases h.1 with ⟨hc, -⟩ | ⟨-, hc⟩
   · exact absurd (Nat.eq_of_beq_eq_true hc) (Nat.pos_iff_ne_zero.1 hi0)
-  · exact blt_lt hc
+  · exact CFSG.lt_of_blt hc
 
 theorem kRec_spec {i : ℕ} (hi : i < 128) : (i % 16 ≠ 0 → KC (i - 1) >>> 28 < KC i >>> 28) ∧
     keyOK (KC i >>> 28) (cp PT (KC i) (i / 16 + 1)) = true := by
   have h := (bAnd_iff _ _).1 (strictB_elim (allN_spec kK i hi))
   refine ⟨fun hm => ?_, h.2⟩
-  rcases bIf_cases h.1 with ⟨hc, -⟩ | ⟨-, hc⟩
+  rcases CFSG.bIf_cases h.1 with ⟨hc, -⟩ | ⟨-, hc⟩
   · exact absurd (Nat.eq_of_beq_eq_true hc) hm
-  · exact blt_lt hc
+  · exact CFSG.lt_of_blt hc
 
 theorem keys_agree {k k' : ℕ} {f g : ℕ → ℕ} {x : G820} (hf : PM f x) (hg : PM g x)
     (h : keyOK k f = true) (h' : keyOK k' g = true) : k % 2 ^ 30 = k' % 2 ^ 30 := by
@@ -570,11 +556,11 @@ theorem xE_pow9 (r : ℕ) : xE r ^ 9 = 1 := by
   hX9 i _ := xE_pow9 _
   hZ e he := by
     have h := (bAnd_iff _ _).1 (strictB_elim (allN_spec kZ e he))
-    exact ⟨_, blt_lt h.1, key_X (blt_lt h.1) (pm_sp e) (y9_mem e) h.2⟩
+    exact ⟨_, CFSG.lt_of_blt h.1, key_X (CFSG.lt_of_blt h.1) (pm_sp e) (y9_mem e) h.2⟩
   hCl i hi j hj := by
     have h := (bAnd_iff _ _).1
       (strictB_elim (allN_spec (strictB_elim (allN_spec kOCl i hi)) j hj))
-    have hc := blt_lt h.1
+    have hc := CFSG.lt_of_blt h.1
     refine ⟨_, hc, key_X hc ((pm_comp (pm_lp (e := j) (by omega)) (pm_comp (pm_oEl (OD i))
       (pm_lp (e := j + 4) (by omega)))).congr ?_) (conj_mem (m4_mem_H4 hj) (cE_mem _ _)) h.2⟩
     simp only [LE, ite_eq_left hj, ite_eq_right (by omega : ¬ j + 4 < 4), Nat.add_sub_cancel, m4_eq hj,

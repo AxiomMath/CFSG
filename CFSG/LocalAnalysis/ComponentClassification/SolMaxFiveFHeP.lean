@@ -6,6 +6,7 @@ public import CFSG.Sporadic.HeldB.InnerClass
 public import CFSG.Sporadic.HeldB.OuterFixedCore
 public import CFSG.Sporadic.HeldB.AutModel
 public import CFSG.Sporadic.HeldB.OuterCentQS
+import CFSG.Mathlib.GroupTheory.Nilpotent.LowerCentralSeries
 
 public section
 
@@ -13,15 +14,6 @@ namespace CFSG.ComponentClassification.SolMax.FiveFHe
 
 open CFSG Subgroup CFSG.Sporadic.HeldB CFSG.Sporadic.Schreier
 open CFSG.ComponentClassification.FixedCommutingProduct (fixedSubgroup)
-
-theorem pPrimeCore_two_eq_bot_of_oddCore {Y : Type*} [Group Y] (h : CFSG.oddCore Y = ⊥) :
-    pPrimeCore 2 Y = ⊥ := by
-  have e : CFSG.oddCore Y = pPrimeCore 2 Y := by
-    unfold CFSG.oddCore CFSG.pPrimeCore
-    congr 1
-    ext L
-    simp only [Set.mem_ofPred_eq, Nat.coprime_two_left]
-  rw [← e, h]
 
 theorem false_of_normal_heInnerGrp0
     {K₀ : Subgroup heInnerGrp0} (hK₀n : K₀.Normal)
@@ -162,23 +154,6 @@ theorem not_hasOddA_fixedSubgroup_heConjR
     rw [← heOuterC_eq] at h2
     exact not_hasOddA_outer hA h2
 
-theorem map_fixedSubgroup_congr {G G' : Type*} [Group G] [Group G'] (φ : G ≃* G')
-    (s : MulAut G) :
-    (fixedSubgroup s).map φ.toMonoidHom = fixedSubgroup (MulAut.congr φ s) := by
-  ext y
-  rw [mem_map]
-  constructor
-  · rintro ⟨x, hx, rfl⟩
-    change φ (s (φ.symm (φ x))) = φ x
-    rw [MulEquiv.symm_apply_apply]
-    exact congrArg φ (show s x = x from hx)
-  · intro hy
-    refine ⟨φ.symm y, ?_, φ.apply_symm_apply y⟩
-    change s (φ.symm y) = φ.symm y
-    apply φ.injective
-    rw [MulEquiv.apply_symm_apply]
-    exact hy
-
 theorem not_hasOddA_fixedSubgroup_held
     {G : Type*} [Group G] [IsSimpleGroup A]
     (hA : Nat.card A = 60) (Θ : G ≃* heP) (s : MulAut G) (hs : s * s = 1) :
@@ -186,7 +161,7 @@ theorem not_hasOddA_fixedSubgroup_held
   intro h
   have hbij := ctbh_full_automorphism_permutation_model.1
   have h0 := h.of_mulEquiv (((fixedSubgroup s).equivMapOfInjective Θ.toMonoidHom
-    Θ.injective).trans (MulEquiv.subgroupCongr (map_fixedSubgroup_congr Θ s)))
+    Θ.injective).trans (MulEquiv.subgroupCongr (Sporadic.ONOddCore.fixedSubgroup_map_congr Θ s)))
   obtain ⟨x, hx⟩ := hbij.2 (MulAut.congr Θ s)
   have hxx : x * x = 1 := hbij.1 (by rw [map_mul, hx, map_one, ← map_mul, hs, map_one])
   rw [← hx] at h0

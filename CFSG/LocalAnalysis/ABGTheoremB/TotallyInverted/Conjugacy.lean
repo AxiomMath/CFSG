@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LocalAnalysis.ABGTheoremB.TotallyInverted.ConjugacyBasic
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -26,15 +28,15 @@ theorem conj_of_inf_ne_bot (hσ : σ.IsValid) (Δ : Data σ r) (homni : Omnibus 
   | _ n ih =>
   intro V₁ hV₁ V₂ hV₂ hn hne
   by_cases h12 : V₁ ≤ V₂
-  · exact ⟨1, σ.M.one_mem, by rw [conjSub_one]; exact (hV₁.2 V₂ hV₂.1 h12).symm⟩
+  · exact ⟨1, σ.M.one_mem, by rw [Semidihedral.AllPrime.fi_conjSub_one]; exact (hV₁.2 V₂ hV₂.1 h12).symm⟩
   by_cases h21 : V₂ ≤ V₁
-  · exact ⟨1, σ.M.one_mem, by rw [conjSub_one]; exact hV₂.2 V₁ hV₁.1 h21⟩
+  · exact ⟨1, σ.M.one_mem, by rw [Semidihedral.AllPrime.fi_conjSub_one]; exact hV₂.2 V₁ hV₁.1 h21⟩
   set Y := V₁ ⊓ V₂ with hY
   have hY₁ : Y < V₁ := lt_of_le_of_ne inf_le_left fun h => h12 (h ▸ inf_le_right)
   have hY₂ : Y < V₂ := lt_of_le_of_ne inf_le_right fun h => h21 (h ▸ inf_le_left)
   set H := Subgroup.normalizer (Y : Set G) with hH
   have hYodd : Odd (Nat.card Y) :=
-    odd_card_of_isPGroup Δ.prime Δ.ne_two (hV₁.1.2.1.to_le inf_le_left)
+    odd_card_of_pgroup_ne_two Δ.prime Δ.ne_two (hV₁.1.2.1.to_le inf_le_left)
   have hYO : Y ≤ oddCoreIn H := le_oddCoreIn Subgroup.le_normalizer le_rfl hYodd
   have hOH : oddCoreIn H ≠ ⊥ := fun h => hne (eq_bot_iff.mpr (h ▸ hYO))
   have hCH : σ.C ≤ H := fun c hc => mem_normalizer_inf (hV₁.1.2.2.1 hc) (hV₂.1.2.2.1 hc)
@@ -42,8 +44,8 @@ theorem conj_of_inf_ne_bot (hσ : σ.IsValid) (Δ : Data σ r) (homni : Omnibus 
     fun V hV => ⟨inf_le_right, hV.1.2.1.to_le inf_le_left,
       fun c hc => mem_normalizer_inf (hV.1.2.2.1 hc) (Subgroup.le_normalizer (hCH hc)),
       eq_bot_iff.mpr ((inf_le_inf_right σ.C inf_le_left).trans hV.1.2.2.2.le)⟩
-  have hlt₁ : Y < V₁ ⊓ H := lt_inf_normalizer hV₁.1.2.1 hY₁
-  have hlt₂ : Y < V₂ ⊓ H := lt_inf_normalizer hV₂.1.2.1 hY₂
+  have hlt₁ : Y < V₁ ⊓ H := fail614_lt_inf_normalizer hV₁.1.2.1 hY₁
+  have hlt₂ : Y < V₂ ⊓ H := fail614_lt_inf_normalizer hV₂.1.2.1 hY₂
   obtain ⟨X₁, hX₁, hVX₁⟩ := exists_le_mem_maximals
     (mem_signalizersPerm_of_mem_signalizers (σ.T_le_C hσ) (hsig V₁ hV₁))
   obtain ⟨X₂, hX₂, hVX₂⟩ := exists_le_mem_maximals
@@ -93,7 +95,7 @@ theorem conj_of_inf_N_le (hσ : σ.IsValid) (Δ : Data σ r) (homni : Omnibus Δ
     mem_normalizer_inf (hV.1.2.2.1 hc) (Subgroup.le_normalizer (C_le_Ns 0 hc))
   have hWR : (V₁ ⊓ σ.Ns 0) ⊔ (V₂ ⊓ σ.Ns 0) ≤ R := sup_le hR₁ hR₂
   have hW : (V₁ ⊓ σ.Ns 0) ⊔ (V₂ ⊓ σ.Ns 0) ∈ signalizers ⊤ σ.C r :=
-    ⟨le_top, hR.2.1.to_le hWR, fun c hc => mem_normalizer_sup (hCN V₁ hV₁ hc) (hCN V₂ hV₂ hc),
+    ⟨le_top, hR.2.1.to_le hWR, fun c hc => b5_mem_normalizer_sup (hCN V₁ hV₁ hc) (hCN V₂ hV₂ hc),
       eq_bot_iff.mpr ((inf_le_inf_right _ hWR).trans hR.2.2.2.le)⟩
   obtain ⟨V, hV, hWV⟩ := exists_le_mem_maximals hW
   obtain ⟨m₁, hm₁, e₁⟩ := conj_of_inf_ne_bot hσ Δ homni V₁ hV₁ V hV
@@ -120,7 +122,7 @@ theorem conj_of_inf_N_ne_bot (hσ : σ.IsValid) (Δ : Data σ r) (homni : Omnibu
   · rw [ite_eq_left hq] at h71
     rw [h71] at hR₁ hR₂
     obtain ⟨-, -, -, -, ⟨z, hz, hzQ⟩, -⟩ := Δ.Q_cases hq 0
-    have hzD : z ∈ σ.D := by simpa [conjSub_one] using hz
+    have hzD : z ∈ σ.D := by simpa [Semidihedral.AllPrime.fi_conjSub_one] using hz
     have hzM : z ∈ σ.M := D_le_M hzD
     have hzN : z ∈ σ.Ns 0 := σ.D_le_N hσ hzD
     have hzP : conjSub z (σ.Ps r 0 ⊔ Δ.Q 0) = σ.Ps r 0 ⊔ Δ.Qs 0 := by
@@ -149,14 +151,14 @@ theorem conj_of_inf_N_ne_bot (hσ : σ.IsValid) (Δ : Data σ r) (homni : Omnibu
 theorem exists_conj_inf_N_ne_bot (hσ : σ.IsValid) (Δ : Data σ r) {V : Subgroup G}
     (hV : V ∈ maximals (signalizers ⊤ σ.C r)) (hV1 : V ≠ ⊥) :
     ∃ m ∈ σ.M, conjSub m V ⊓ σ.Ns 0 ≠ ⊥ := by
-  obtain ⟨j, hj⟩ := exists_inf_Ns_ne_bot hσ (odd_card_of_isPGroup Δ.prime Δ.ne_two hV.1.2.1)
+  obtain ⟨j, hj⟩ := exists_inf_Ns_ne_bot hσ (odd_card_of_pgroup_ne_two Δ.prime Δ.ne_two hV.1.2.1)
     ((σ.T_le_C hσ).trans hV.1.2.2.1) hV1
   have step : ∀ (m : G) (i : Fin 3), conjSub m V ⊓ σ.Ns i ≠ ⊥ →
       conjSub (Δ.a * m) V ⊓ σ.Ns (i + 1) ≠ ⊥ := by
     intro m i h
     rw [← conjSub_conjSub, ← conjSub_a_Ns Δ i, ← conjSub_inf]
     exact conjSub_eq_bot_iff.not.mpr h
-  have h0 : conjSub 1 V ⊓ σ.Ns j ≠ ⊥ := by rwa [conjSub_one]
+  have h0 : conjSub 1 V ⊓ σ.Ns j ≠ ⊥ := by rwa [Semidihedral.AllPrime.fi_conjSub_one]
   have ha := Δ.a_mem
   have hcases : j = 0 ∨ j + 1 = 0 ∨ j + 1 + 1 = 0 := by
     fin_cases j <;> decide
@@ -179,7 +181,7 @@ theorem decomp_of_mem_maximals (Δ : Data σ r) (homni : Omnibus Δ) {U : Subgro
   have hVmax := hA.part_vi.1
   have hV1 : pCoreIn r (U ⊔ σ.C) ≠ ⊥ := by
     intro h
-    apply Ps_ne_bot Δ
+    apply Sec11.Ps_zero_ne_bot Δ
     exact (hVmax.2 _ (Ps_mem_signalizers Δ 0) (by rw [h]; exact bot_le)).trans h
   have hUCH : U ⊔ σ.C ≤ Subgroup.normalizer (pCoreIn r (U ⊔ σ.C) : Set G) :=
     le_normalizer_pCoreIn r _
@@ -192,7 +194,7 @@ theorem decomp_of_mem_maximals (Δ : Data σ r) (homni : Omnibus Δ) {U : Subgro
     intro h
     apply hV1
     have hVO := le_oddCoreIn Subgroup.le_normalizer le_rfl
-      (odd_card_of_isPGroup Δ.prime Δ.ne_two (isPGroup_pCoreIn r (U ⊔ σ.C)))
+      (odd_card_of_pgroup_ne_two Δ.prime Δ.ne_two (isPGroup_pCoreIn r (U ⊔ σ.C)))
     exact eq_bot_iff.mpr (h ▸ hVO)
   refine ⟨hVmax, (homni _ hCH U hUH').part_iii_a hOH, ?_⟩
   obtain ⟨R₀, hR₀, hR₀U⟩ := hA.part_ii_a
@@ -209,10 +211,10 @@ theorem conjugateMaximalC (hσ : σ.IsValid) (Δ : Data σ r) (homni : Omnibus �
   intro V₁ hV₁ V₂ hV₂
   by_cases h1 : V₁ = ⊥
   · subst h1
-    exact ⟨1, σ.M.one_mem, by rw [conjSub_one]; exact (hV₁.2 V₂ hV₂.1 bot_le).symm⟩
+    exact ⟨1, σ.M.one_mem, by rw [Semidihedral.AllPrime.fi_conjSub_one]; exact (hV₁.2 V₂ hV₂.1 bot_le).symm⟩
   by_cases h2 : V₂ = ⊥
   · subst h2
-    exact ⟨1, σ.M.one_mem, by rw [conjSub_one]; exact hV₂.2 V₁ hV₁.1 bot_le⟩
+    exact ⟨1, σ.M.one_mem, by rw [Semidihedral.AllPrime.fi_conjSub_one]; exact hV₂.2 V₁ hV₁.1 bot_le⟩
   obtain ⟨m₁, hm₁, e₁⟩ := exists_conj_inf_N_ne_bot hσ Δ hV₁ h1
   obtain ⟨m₂, hm₂, e₂⟩ := exists_conj_inf_N_ne_bot hσ Δ hV₂ h2
   obtain ⟨m, hm, e⟩ := conj_of_inf_N_ne_bot hσ Δ homni
@@ -230,10 +232,10 @@ theorem conjugateMaximalTC (hσ : σ.IsValid) (Δ : Data σ r) (homni : Omnibus 
   obtain ⟨m, hm, hmV⟩ := conjugateMaximalC hσ Δ homni _ hV₁ _ hV₂
   have hS : IsSylowOf r (conjSub m (U₁ ⊓ σ.C)) σ.C := by
     have h := isSylowOf_conjSub hS₁ m
-    rwa [conjSub_eq_self_iff.mpr hm] at h
+    rwa [DataConstruction.conjSub_eq_self_iff.mpr hm] at h
   obtain ⟨c, hc, hcS⟩ := exists_conjSub_eq_of_isSylowOf hS hS₂
   have hcV : conjSub c (pCoreIn r (U₂ ⊔ σ.C)) = pCoreIn r (U₂ ⊔ σ.C) :=
-    conjSub_eq_self_iff.mpr (hV₂.1.2.2.1 hc)
+    DataConstruction.conjSub_eq_self_iff.mpr (hV₂.1.2.2.1 hc)
   refine ⟨c * m, σ.M.mul_mem (C_le_M hc) hm, ?_⟩
   rw [← conjSub_conjSub, e₁, conjSub_sup, conjSub_sup, hmV, hcV, hcS]
   exact e₂.symm

@@ -128,45 +128,4 @@ theorem gzNo_card_le_sq {K : Type*} [Group K] [Finite K] (D : Subgroup K)
           Nat.card {d : K // d ∈ D ∧ d * y = y * d} := Nat.mul_le_mul hker.le hrange
     _ = Nat.card {d : K // d ∈ D ∧ d * y = y * d} ^ 2 := (sq _).symm
 
-theorem gzNo_card_mul_le {K : Type*} [Group K] [Finite K] {H L D : Subgroup K} (hH : H ≤ D)
-    (hL : L ≤ D) : Nat.card H * Nat.card L ≤ Nat.card D * Nat.card ↥(H ⊓ L) := by
-  have h1 : H.relIndex L * Nat.card ↥(H ⊓ L) = Nat.card L := Subgroup.relIndex_mul_card H L
-  have h2 : H.relIndex D * Nat.card ↥(H ⊓ D) = Nat.card D := Subgroup.relIndex_mul_card H D
-  rw [inf_of_le_left hH] at h2
-  have hD0 : 0 < Nat.card D := Nat.card_pos
-  have h0 : H.relIndex D ≠ 0 := by
-    intro h0
-    rw [h0, zero_mul] at h2
-    omega
-  have h3 : H.relIndex L ≤ H.relIndex D := Subgroup.relIndex_le_of_le_right hL h0
-  calc Nat.card H * Nat.card L = Nat.card H * (H.relIndex L * Nat.card ↥(H ⊓ L)) := by
-        rw [h1]
-    _ ≤ Nat.card H * (H.relIndex D * Nat.card ↥(H ⊓ L)) := by gcongr
-    _ = (H.relIndex D * Nat.card H) * Nat.card ↥(H ⊓ L) := by ring
-    _ = Nat.card D * Nat.card ↥(H ⊓ L) := by rw [h2]
-
-theorem gzNo_nonempty_centralizer_conj {Γ : Type*} [Group Γ] (b u : Γ) :
-    Nonempty (↥(Subgroup.centralizer ({u} : Set Γ)) ≃*
-      ↥(Subgroup.centralizer ({b * u * b⁻¹} : Set Γ))) := by
-  have hf : ∀ k : Γ, k ∈ Subgroup.centralizer ({u} : Set Γ) →
-      b * k * b⁻¹ ∈ Subgroup.centralizer ({b * u * b⁻¹} : Set Γ) := by
-    intro k hk
-    rw [Subgroup.mem_centralizer_singleton_iff] at hk ⊢
-    calc b * k * b⁻¹ * (b * u * b⁻¹) = b * (k * u) * b⁻¹ := by group
-      _ = b * (u * k) * b⁻¹ := by rw [hk]
-      _ = b * u * b⁻¹ * (b * k * b⁻¹) := by group
-  have hg : ∀ k : Γ, k ∈ Subgroup.centralizer ({b * u * b⁻¹} : Set Γ) →
-      b⁻¹ * k * b ∈ Subgroup.centralizer ({u} : Set Γ) := by
-    intro k hk
-    rw [Subgroup.mem_centralizer_singleton_iff] at hk ⊢
-    calc b⁻¹ * k * b * u = b⁻¹ * (k * (b * u * b⁻¹)) * b := by group
-      _ = b⁻¹ * ((b * u * b⁻¹) * k) * b := by rw [hk]
-      _ = u * (b⁻¹ * k * b) := by group
-  exact ⟨{ toFun := fun k => ⟨b * k * b⁻¹, hf k k.2⟩
-           invFun := fun k => ⟨b⁻¹ * k * b, hg k k.2⟩
-           left_inv := fun k => Subtype.ext (show b⁻¹ * (b * (k : Γ) * b⁻¹) * b = k by group)
-           right_inv := fun k => Subtype.ext (show b * (b⁻¹ * (k : Γ) * b) * b⁻¹ = k by group)
-           map_mul' := fun k l => Subtype.ext
-             (show b * ((k : Γ) * l) * b⁻¹ = b * k * b⁻¹ * (b * l * b⁻¹) by group) }⟩
-
 end CFSG.EvenSporadicStandard.HNRecog.Section3

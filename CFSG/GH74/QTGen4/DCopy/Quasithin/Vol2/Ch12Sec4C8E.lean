@@ -25,7 +25,7 @@ theorem oddCentE1248_of_F4 (h331 : Stmt3_3_1_F4) (h1222 : Stmt12_2_2_F4) (h323 :
   have h115₀ := hF.lemma115Hyp_F4 hinv hW₀
   have hinvD : ∀ d ∈ D, z⁻¹ * d * z = d⁻¹ := h115.inverts_oddCoreIn
   have hDodd : Odd (Nat.card D) := odd_card_oddCoreIn _
-  have hDC : D ≤ Subgroup.centralizer (U : Set G) := oddCoreIn_le _
+  have hDC : D ≤ Subgroup.centralizer (U : Set G) := E3.oddCoreIn_le _
   have hDH : D ≤ H := hDC.trans (Subgroup.centralizer_le hU₀U)
   have hordD : ∀ d ∈ D, Odd (orderOf d) := fun d hd =>
     Odd.of_dvd_nat hDodd (Subgroup.orderOf_dvd_natCard D hd)
@@ -55,7 +55,7 @@ theorem oddCentE1248_of_F4 (h331 : Stmt3_3_1_F4) (h1222 : Stmt12_2_2_F4) (h323 :
       rw [hCU]
       exact le_inf hK.1 fun k hk => Subgroup.mem_centralizer_singleton_iff.2
         (Subgroup.mem_centralizer_iff.1 huK k hk)
-    have hc := E6.commutator_eq_bot_of_odd hKq hDodd hDK (hKC.trans (le_normalizer_oddCoreIn _))
+    have hc := E6.commutator_eq_bot_of_odd hKq hDodd hDK (hKC.trans (E3.le_normalizer_oddCoreIn _))
     exact Subgroup.le_centralizer_iff.1 (Subgroup.commutator_eq_bot_iff_le_centralizer.1 hc)
   ·
     by_contra hDK'

@@ -6,6 +6,7 @@ import CFSG.Quasithin.Recognition.Stroth.Str83RqTrackMove
 import CFSG.Quasithin.Recognition.Stroth.Str83RqArc
 import CFSG.Quasithin.Recognition.Stroth.BenderSylow
 import CFSG.Quasithin.Recognition.Stroth.F112Tree
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
 
 public section
 
@@ -20,11 +21,6 @@ variable {G : Type} [Group G] [Finite G]
 namespace Track
 
 variable {L1 L2 S : Subgroup G} (t : Track L1 L2 S)
-
-omit [Finite G] in
-private theorem le_normalizer_inf' {H A B : Subgroup G} (hA : H ≤ normalizer (A : Set G))
-    (hB : H ≤ normalizer (B : Set G)) : H ≤ normalizer ((A ⊓ B : Subgroup G) : Set G) :=
-  fun _ hh => inf_normalizer_le_normalizer_inf (mem_inf.mpr ⟨hA hh, hB hh⟩)
 
 omit [Finite G] in
 private theorem eq_bot_of_le_Gw {b : ℤ} (hmax : ∀ u : ℤ, pCoreOf 2 (t.Gw u (u + 2 * b + 1)) = ⊥)
@@ -123,13 +119,13 @@ theorem false_of_five_le_b {a f : ℕ} (hfr : Frame L1 L2 S a f)
     rw [ite_eq_right hodd, sub_zero] at h0
     have hy1 : g⁻¹ * y * g ∈ t.Zv 1 := by
       rw [← h1] at hyZ
-      exact mem_map_conj_iff.mp hyZ
+      exact mem_map_conj_iff'.mp hyZ
     have hyC' : g⁻¹ * y * g ∈ centralizer (pCoreOf 2 (t.Gw 0 1) : Set G) := by
       rw [mem_centralizer_iff]
       intro p hp
       have hp' : g * p * g⁻¹ ∈ E := by
         rw [hE, ← hw, pCoreOf_map_mulEquiv 2 (MulAut.conj g) _]
-        exact mem_map_conj_iff.mpr (by simpa [mul_assoc] using hp)
+        exact mem_map_conj_iff'.mpr (by simpa [mul_assoc] using hp)
       have hc := mem_centralizer_iff.mp hyC _ hp'
       calc p * (g⁻¹ * y * g) = g⁻¹ * ((g * p * g⁻¹) * y) * g := by group
         _ = g⁻¹ * (y * (g * p * g⁻¹)) * g := by rw [hc]
@@ -138,7 +134,7 @@ theorem false_of_five_le_b {a f : ℕ} (hfr : Frame L1 L2 S a f)
     rw [t.Gw_zero_one hfr.hF] at hyC'
     have hbase := z2_inf_centralizer_le_z1 hfr.hF.1 ⟨hy1, hyC'⟩
     rw [← t.Zv_zero] at hbase
-    rw [← h0, mem_map_conj_iff]
+    rw [← h0, mem_map_conj_iff']
     exact hbase
   have hCZ : t.Zv (-b) ⊓ centralizer (t.Zv 0 : Set G) ≤ t.Zv (-b + 1) := by
     rintro y ⟨hyY, hyZ⟩

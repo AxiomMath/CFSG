@@ -8,6 +8,10 @@ public import CFSG.Quasithin.Background.A4V
 public import CFSG.Quasithin.Background.InternalSecB4
 public import CFSG.Quasithin.Recognition.GoldschmidtFan86Hyp
 public import CFSG.Quasithin.Recognition.GoldschmidtFan86UnivStab
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.ClassicalGroups.Symplectic.Model
+import CFSG.Shared.Mathlib.FieldTheory.Normal.Defs_7
 
 public section
 
@@ -202,7 +206,7 @@ theorem exists_pi (hsurj : Function.Surjective a) :
   have hMU : M ≤ Subgroup.normalizer (Uq M T L : Set G) := le_normalizer_Uq h.le_normalizer
   let χ : ↥M →* ↥(autOn M (Uq M T L)) :=
     ((conjAct (Uq M T L)).comp (Subgroup.inclusion hMU)).codRestrict (autOn M (Uq M T L))
-      (fun m => Setup.mem_autOn_iff.2 ⟨Subgroup.inclusion hMU m, m.2, rfl⟩)
+      (fun m => CGT.PushingUpLit.BHS.mem_autOn_iff.2 ⟨Subgroup.inclusion hMU m, m.2, rfl⟩)
   have hker : a.ker ≤ χ.ker := by
     intro m hm
     rw [MonoidHom.mem_ker]
@@ -222,7 +226,7 @@ theorem exists_pi (hsurj : Function.Surjective a) :
       ((QuotientGroup.quotientKerEquivOfSurjective a hsurj).symm (a m)) = χ m
     rw [e, QuotientGroup.lift_mk]
   refine ⟨π, fun x => ?_, fun m => by rw [hπa]; rfl⟩
-  obtain ⟨g, hgM, hgx⟩ := Setup.mem_autOn_iff.1 x.2
+  obtain ⟨g, hgM, hgx⟩ := CGT.PushingUpLit.BHS.mem_autOn_iff.1 x.2
   refine ⟨a ⟨g, hgM⟩, ?_⟩
   rw [hπa]
   apply Subtype.ext
@@ -269,7 +273,7 @@ theorem realizesVia_nat (hsurj : Function.Surjective a) [IsMulCommutative ↥(Uq
     simp [moduleAct]
   have hY : M ≤ Subgroup.normalizer
       ((Uq M T L ⊓ Subgroup.centralizer (L : Set G) : Subgroup G) : Set G) :=
-    le_normalizer_inf (le_normalizer_Uq h.le_normalizer) (le_normalizer_centralizer h.le_normalizer)
+    le_normalizer_inf' (le_normalizer_Uq h.le_normalizer) (le_normalizer_centralizer_of_le_normalizer h.le_normalizer)
   have hstab := InternalSec.autOn_le_stabSub hY
   refine ⟨hπs, le_top, bot_le, fun _ _ _ => Subgroup.mem_top _, fun x z hz => (hstab x.2 z).2 hz,
     (FFModel.nat_isActionModel _).sec_inv, (FFModel.nat_isActionModel _).ker_inv, ?_⟩
@@ -296,19 +300,19 @@ theorem realizesVia_nat (hsurj : Function.Surjective a) [IsMulCommutative ↥(Uq
     have hval : ((((π (a m₀) : ↥(autOn M (Uq M T L))) : MulAut ↥(Uq M T L)) (u : ↥(Uq M T L)) :
         ↥(Uq M T L)) : G) = (m₀ : G) * ((u : ↥(Uq M T L)) : G) * (m₀ : G)⁻¹ := by
       rw [hπa]
-      exact InternalSec.coe_conjAct_apply _ _
+      exact H13.Ch4.G2Ru.conjAct_apply_coe _ _
     exact hβ₁e m₀ (u : ↥(Uq M T L)) _ hval
 
 omit hnat in
 theorem exists_pow_mem_autOn {x : MulAut ↥(Uq M T L)} (hx : x ∈ autOn M (Uq M T L)) :
     ∃ e : ℕ, x ^ 2 ^ e ∈ autOn L (Uq M T L) := by
-  obtain ⟨g, hgM, rfl⟩ := Setup.mem_autOn_iff.1 hx
+  obtain ⟨g, hgM, rfl⟩ := CGT.PushingUpLit.BHS.mem_autOn_iff.1 hx
   obtain ⟨e, he⟩ := exists_pow_mem_L h hgM
-  exact ⟨e, Setup.mem_autOn_iff.2 ⟨g ^ 2 ^ e, by simpa using he, by rw [map_pow]⟩⟩
+  exact ⟨e, CGT.PushingUpLit.BHS.mem_autOn_iff.2 ⟨g ^ 2 ^ e, by simpa using he, by rw [map_pow]⟩⟩
 
 theorem autOn_le_of_four_le (hsurj : Function.Surjective a) [Finite F] (hF : 4 ≤ Nat.card F) :
     autOn M (Uq M T L) ≤ autOn L (Uq M T L) := by
-  have : Group.IsPerfect (StatedSp 2 F) := isPerfect_statedSp hF
+  have : Group.IsPerfect (StatedSp 2 F) := SeitzReduction.F4Pilot.isPerfect_statedSp_two hF
   have : Finite ↥(StatedSp 2 F) := Subtype.finite
   have hMU : M ≤ Subgroup.normalizer (Uq M T L : Set G) := le_normalizer_Uq h.le_normalizer
   have hLn : (L.subgroupOf M).Normal :=
@@ -319,7 +323,7 @@ theorem autOn_le_of_four_le (hsurj : Function.Surjective a) [Finite F] (hF : 4 �
     obtain ⟨e, he⟩ := exists_pow_mem_L h m.2
     exact ⟨e, ⟨m ^ 2 ^ e, Subgroup.mem_subgroupOf.2 (by simpa using he), map_pow a m _⟩⟩
   intro x hx
-  obtain ⟨g, hgM, rfl⟩ := Setup.mem_autOn_iff.1 hx
+  obtain ⟨g, hgM, rfl⟩ := CGT.PushingUpLit.BHS.mem_autOn_iff.1 hx
   have hg : a ⟨g, hgM⟩ ∈ (L.subgroupOf M).map a := htop ▸ Subgroup.mem_top _
   obtain ⟨l, hl, hla⟩ := hg
   have hk : (l : G)⁻¹ * g ∈ kerM a := by
@@ -327,9 +331,9 @@ theorem autOn_le_of_four_le (hsurj : Function.Surjective a) [Finite F] (hF : 4 �
     have e : (⟨(l : G)⁻¹ * g, M.mul_mem (M.inv_mem l.2) hgM⟩ : ↥M) = l⁻¹ * ⟨g, hgM⟩ := rfl
     rw [e, map_mul, map_inv, hla, inv_mul_cancel]
   have hc := kerM_le_centralizer h hnat hk
-  refine Setup.mem_autOn_iff.2 ⟨⟨l, hMU l.2⟩, Subgroup.mem_subgroupOf.1 hl, ?_⟩
+  refine CGT.PushingUpLit.BHS.mem_autOn_iff.2 ⟨⟨l, hMU l.2⟩, Subgroup.mem_subgroupOf.1 hl, ?_⟩
   ext u
-  rw [InternalSec.coe_conjAct_apply, InternalSec.coe_conjAct_apply]
+  rw [H13.Ch4.G2Ru.conjAct_apply_coe, H13.Ch4.G2Ru.conjAct_apply_coe]
   have hcu := Subgroup.mem_centralizer_iff.1 hc (u : G) u.2
   calc (l : G) * u * (l : G)⁻¹ =
         (l : G) * ((u : G) * ((l : G)⁻¹ * g)) * ((l : G)⁻¹ * g)⁻¹ * (l : G)⁻¹ := by group
@@ -450,17 +454,17 @@ theorem sp4Lift_of_nat (h : PUHyp M T L) {k : ℕ} {F : Type} [Field F] [Fintype
       intro m hm
       have hfix := hCM (show (⟨c, hc.1⟩ : ↥(Uq M T L)) ∈
           (Subgroup.centralizer (L : Set G)).subgroupOf (Uq M T L) from hc.2)
-        (conjAct (Uq M T L) ⟨m, hMU hm⟩) (Setup.mem_autOn_iff.2 ⟨⟨m, hMU hm⟩, hm, rfl⟩)
+        (conjAct (Uq M T L) ⟨m, hMU hm⟩) (CGT.PushingUpLit.BHS.mem_autOn_iff.2 ⟨⟨m, hMU hm⟩, hm, rfl⟩)
       have e := congrArg Subtype.val hfix
-      rw [InternalSec.coe_conjAct_apply] at e
+      rw [H13.Ch4.G2Ru.conjAct_apply_coe] at e
       calc m * c = m * c * m⁻¹ * m := by group
         _ = c * m := by rw [e]
     · exact inf_le_inf_left _ (Subgroup.centralizer_le h.L_le)
   · intro m hm u hu hmu
     have hx : conjAct (Uq M T L) ⟨m, hMU hm⟩ ∈ autOn M (Uq M T L) :=
-      Setup.mem_autOn_iff.2 ⟨⟨m, hMU hm⟩, hm, rfl⟩
+      CGT.PushingUpLit.BHS.mem_autOn_iff.2 ⟨⟨m, hMU hm⟩, hm, rfl⟩
     have hval : ((conjAct (Uq M T L) ⟨m, hMU hm⟩ ⟨u, hu⟩ : ↥(Uq M T L)) : G) = m * u * m⁻¹ :=
-      InternalSec.coe_conjAct_apply _ _
+      H13.Ch4.G2Ru.conjAct_apply_coe _ _
     have hxw : conjAct (Uq M T L) ⟨m, hMU hm⟩ ⟨u, hu⟩ * (⟨u, hu⟩ : ↥(Uq M T L))⁻¹ ∈
         (Subgroup.centralizer (L : Set G)).subgroupOf (Uq M T L) := by
       rw [Subgroup.mem_subgroupOf]

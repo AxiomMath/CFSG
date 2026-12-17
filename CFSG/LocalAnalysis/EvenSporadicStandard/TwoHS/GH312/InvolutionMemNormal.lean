@@ -2,6 +2,9 @@ module
 
 public import CFSG.GroupTheory.InvolutionCentralizerOrder
 public import CFSG.LocalAnalysis.EvenSporadicStandard.TwoHS.GH312.SwapData
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Dihedral
+import CFSG.Shared.Mathlib.SetTheory.Cardinal.Finite
 
 public section
 
@@ -87,12 +90,6 @@ private lemma map_conj_normal_in_swap {u : X}
   simp only [MulEquiv.coe_toMonoidHom, MulAut.conj_apply]
   group
 
-private lemma card_center_dihedralGroup_four :
-    Nat.card ↥(Subgroup.center (DihedralGroup 4)) = 2 := by
-  rw [DihedralGroup.center_eq_closure_of_even_ne_two (n := 4) (by decide) (by decide)]
-  rw [Nat.card_zpowers]
-  apply orderOf_eq_prime <;> decide +kernel
-
 private noncomputable def dihedralSubgroupIso :
     ↥(dihedralSubgroup : Subgroup (DihedralGroup 4 × Equiv.Perm (Fin 5))) ≃* DihedralGroup 4 where
   toFun x := x.1.1
@@ -104,11 +101,6 @@ private noncomputable def dihedralSubgroupIso :
     exact Subtype.ext (Prod.ext rfl hx2.symm)
   right_inv d := rfl
   map_mul' x y := rfl
-
-private lemma card_center_congr {G H : Type*} [Group G] [Group H] (f : G ≃* H) :
-    Nat.card ↥(Subgroup.center G) = Nat.card ↥(Subgroup.center H) :=
-  Nat.card_congr ((f.subgroupMap (Subgroup.center G)).trans
-    (MulEquiv.subgroupCongr (Subgroup.map_center_eq f))).toEquiv
 
 private lemma card_center_dihedralCentralizer {u : X}
     (e : ↥(centralizer ({u} : Set X)) ≃* DihedralGroup 4 × Equiv.Perm (Fin 5)) :
@@ -126,7 +118,7 @@ private lemma card_center_dihedralCentralizer {u : X}
       Nat.card ↥(Subgroup.center ↥dihedralSubgroup) := card_center_congr (f2.trans f1)
   have h2 : Nat.card ↥(Subgroup.center ↥dihedralSubgroup) =
       Nat.card ↥(Subgroup.center (DihedralGroup 4)) := card_center_congr dihedralSubgroupIso
-  rw [h1, h2, card_center_dihedralGroup_four]
+  rw [h1, h2, card_center]
 
 private lemma card_inf_altCentralizer_sylow [Finite X] {u : X}
     (e : ↥(centralizer ({u} : Set X)) ≃* DihedralGroup 4 × Equiv.Perm (Fin 5))
@@ -548,12 +540,6 @@ theorem mem_and_altCentralizer_le_of_inf_centralizer_ne_bot [Finite X] {u : X} (
       rintro _ ⟨k, hk, rfl⟩
       exact h hk
   exact ⟨hu, altCentralizer_le_of_mem hu1 e P hP hT hu⟩
-
-theorem card_centralizer_eq_of_mulEquiv {u : X}
-    (e : ↥(centralizer ({u} : Set X)) ≃* DihedralGroup 4 × Equiv.Perm (Fin 5)) :
-    Nat.card ↥(centralizer ({u} : Set X)) = 960 := by
-  rw [Nat.card_congr e.toEquiv, Nat.card_prod, DihedralGroup.nat_card, Nat.card_perm, Nat.card_fin]
-  norm_num [Nat.factorial]
 
 theorem mem_and_altCentralizer_le_and_card_dvd [Finite X] {u : X} (hu : u * u = 1) (hu1 : u ≠ 1)
     (e : ↥(centralizer ({u} : Set X)) ≃* DihedralGroup 4 × Equiv.Perm (Fin 5))

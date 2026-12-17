@@ -8,6 +8,7 @@ public import CFSG.GH74.Uniqueness.SU.SU13TB1Core
 public import CFSG.GH74.Uniqueness.SU.SU4Quot
 public import CFSG.LocalAnalysis.RankTwoShapes.UnitaryFour.Bridge
 public import Certificates.Data.ExceptionalSL3
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -72,7 +73,7 @@ theorem proj_ne_one {u : G} (hu : u ∈ M) (hu2 : orderOf u = 2) : proj M ⟨u, 
   intro h
   have h1 : (⟨u, hu⟩ : ↥M) ∈ pPrimeCore 2 ↥M := by rw [← ker_proj M]; exact h
   have h2 : u ∈ oc M := mem_oc.mpr ⟨hu, h1⟩
-  have := eq_one_of_mem_oc_of_sq h2 (by rw [← pow_two]; exact sq_eq_one_of_orderOf_eq_two hu2)
+  have := eq_one_of_mem_oc_of_sq h2 (by rw [← pow_two]; exact OddStandard.Solomon75.Sec6Fus.sq_eq_one_of_orderOf hu2)
   rw [this, orderOf_one] at hu2
   exact absurd hu2 (by norm_num)
 
@@ -84,7 +85,7 @@ theorem involution_cases (f : Mbar M ≃* GL23) (hzM : z ∈ M) (hz : orderOf z 
     refine ⟨?_, fun h => proj_ne_one hw hw2 (f.injective (by rw [h, map_one]))⟩
     rw [← map_mul, ← map_mul]
     have : (⟨w, hw⟩ : ↥M) * ⟨w, hw⟩ = 1 :=
-      Subtype.ext (by simp only [Subgroup.coe_one, ← pow_two]; exact sq_eq_one_of_orderOf_eq_two hw2)
+      Subtype.ext (by simp only [Subgroup.coe_one, ← pow_two]; exact OddStandard.Solomon75.Sec6Fus.sq_eq_one_of_orderOf hw2)
     rw [this, map_one, map_one]
   refine ⟨hinv hu hu2, fun hcen => huz ?_⟩
   have hzcen : IsCen23 (f (proj M ⟨z, hzM⟩)) := by
@@ -105,8 +106,8 @@ theorem involution_cases (f : Mbar M ≃* GL23) (hzM : z ∈ M) (hz : orderOf z 
   have h4 : (⟨u, hu⟩ : ↥M)⁻¹ * ⟨z, hzM⟩ ∈ pPrimeCore 2 ↥M := QuotientGroup.eq.mp e3
   have h5 : u⁻¹ * z ∈ oc M := mem_oc.mpr ⟨M.mul_mem (M.inv_mem hu) hzM, h4⟩
   have hcomm : u * z = z * u := hzc u hu
-  have hu2' : u * u = 1 := by rw [← pow_two]; exact sq_eq_one_of_orderOf_eq_two hu2
-  have hz2' : z * z = 1 := by rw [← pow_two]; exact sq_eq_one_of_orderOf_eq_two hz
+  have hu2' : u * u = 1 := by rw [← pow_two]; exact OddStandard.Solomon75.Sec6Fus.sq_eq_one_of_orderOf hu2
+  have hz2' : z * z = 1 := by rw [← pow_two]; exact OddStandard.Solomon75.Sec6Fus.sq_eq_one_of_orderOf hz
   have h6 : (u⁻¹ * z) * (u⁻¹ * z) = 1 := by
     have hcu : Commute u⁻¹ z := (Commute.inv_left (show Commute u z from hcomm))
     calc (u⁻¹ * z) * (u⁻¹ * z) = u⁻¹ * u⁻¹ * (z * z) := by rw [mul_assoc, ← mul_assoc z u⁻¹, ← hcu.eq]; group
@@ -138,7 +139,7 @@ theorem exists_conj_of_involutions (f : Mbar M ≃* GL23) (hzM : z ∈ M) (hz : 
   have h4 : v * ((m : G) * u * (m : G)⁻¹)⁻¹ ∈ oc M := by
     have := conj_mem_oc hwM h3
     simpa [mul_assoc] using this
-  have hw2 : orderOf ((m : G) * u * (m : G)⁻¹) = 2 := by rw [orderOf_conj_eq]; exact hu2
+  have hw2 : orderOf ((m : G) * u * (m : G)⁻¹) = 2 := by rw [GLS.C3.Layer1.Thm1.orderOf_conj_eq]; exact hu2
   obtain ⟨s, hs, hsw⟩ := exists_conj_of_involution_coset (odd_card_oc M) hw2 hv2 h4
   refine ⟨s * m, M.mul_mem (oc_le M hs) m.2, ?_⟩
   rw [← hsw]; group

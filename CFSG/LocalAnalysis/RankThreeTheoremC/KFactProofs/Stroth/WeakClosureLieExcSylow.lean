@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.RankThreeTheoremC.KFactProofs.Stroth.WeakClosur
 public import CFSG.Adapters.ProjectiveSpecialLinear
 public import CFSG.Assembly.RankThreeEvenDefs
 public import CFSG.LocalAnalysis.ComponentClassification.ClassicalModelStatedBridge
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -12,33 +13,6 @@ namespace CFSG.LocalAnalysis.RankThreeTheoremC.KFactProofs.Stroth.WeakClosure.Ex
 open scoped commutatorElement
 
 variable {G : Type*} [Group G]
-
-theorem mem_sylow_of_commute {p : ℕ} [Fact p.Prime] (P : Sylow p G) {x : G} {k : ℕ}
-    (hx : x ^ p ^ k = 1) (hc : ∀ s ∈ (P : Subgroup G), s * x = x * s) :
-    x ∈ (P : Subgroup G) := by
-  have hz : IsPGroup p (Subgroup.zpowers x) := by
-    refine IsPGroup.of_card_dvd_pow (n := k) ?_
-    rw [Nat.card_zpowers]
-    exact orderOf_dvd_of_pow_eq_one hx
-  have hnorm : (P : Subgroup G) ≤ Subgroup.normalizer ((Subgroup.zpowers x : Subgroup G) : Set G) := by
-    intro s hs
-    apply Subgroup.centralizer_le_normalizer
-    rw [Subgroup.mem_centralizer_iff]
-    intro z hz'
-    obtain ⟨i, rfl⟩ := Subgroup.mem_zpowers_iff.1 hz'
-    exact ((Commute.zpow_right (show Commute s x from hc s hs) i).eq).symm
-  have hQ : IsPGroup p ((P : Subgroup G) ⊔ Subgroup.zpowers x : Subgroup G) :=
-    P.isPGroup.to_sup_of_normal_right' hz hnorm
-  have hQeq : ((P : Subgroup G) ⊔ Subgroup.zpowers x : Subgroup G) = (P : Subgroup G) :=
-    (P.maximal_isPGroup.eq_of_le hQ le_sup_left).symm
-  rw [← hQeq]
-  exact Subgroup.mem_sup_right (Subgroup.mem_zpowers x)
-
-theorem pow_eq_one_of_card_eq_prime {p : ℕ} {A : Subgroup G} (hA : Nat.card A = p) {x : G}
-    (hx : x ∈ A) : x ^ p = 1 := by
-  have := pow_card_eq_one' (G := A) (x := ⟨x, hx⟩)
-  rw [hA] at this
-  exact congrArg Subtype.val this
 
 theorem exists_dc_moves_line {p : ℕ} [Fact p.Prime] {Γ S A : Subgroup G} (_hSΓ : S ≤ Γ)
     (hAS : A ≤ S) (hA : Nat.card A = p) {c₁ c₂ c₃ c₄ : G}
@@ -100,37 +74,5 @@ theorem exists_c_moves_line {p : ℕ} [Fact p.Prime] {Γ S A : Subgroup G} (hAS 
   rcases hmove with h | h
   · exact ⟨c₁, hΓ₁, h₁, h⟩
   · exact ⟨c₂, hΓ₂, h₂, h⟩
-
-theorem exists_mem_normalizer_move_of_ambient {Γ : Subgroup G} {S₀ A : Subgroup Γ} {n : G}
-    (hnΓ : n ∈ Γ) (hn : n ∈ Subgroup.normalizer ((S₀.map Γ.subtype : Subgroup G) : Set G))
-    (hmove : (A.map Γ.subtype).map (MulAut.conj n).toMonoidHom ≠ A.map Γ.subtype) :
-    ∃ m ∈ Subgroup.normalizer (S₀ : Set Γ), A.map (MulAut.conj m).toMonoidHom ≠ A := by
-  refine ⟨⟨n, hnΓ⟩, ?_, fun heq => hmove ?_⟩
-  · rw [Subgroup.mem_normalizer_iff]
-    intro x
-    have h1 := Subgroup.mem_normalizer_iff.1 hn (x : G)
-    have e1 : (x ∈ S₀) ↔ ((x : G) ∈ S₀.map Γ.subtype) :=
-      (Subgroup.mem_map_iff_mem Γ.subtype_injective).symm
-    have e2 : (⟨n, hnΓ⟩ * x * ⟨n, hnΓ⟩⁻¹ ∈ S₀) ↔
-        (((⟨n, hnΓ⟩ * x * ⟨n, hnΓ⟩⁻¹ : Γ) : G) ∈ S₀.map Γ.subtype) :=
-      (Subgroup.mem_map_iff_mem Γ.subtype_injective).symm
-    rw [e1, e2]
-    exact h1
-  · ext g
-    constructor
-    · rintro ⟨_, ⟨a, ha, rfl⟩, rfl⟩
-      have : (⟨n, hnΓ⟩ * a * ⟨n, hnΓ⟩⁻¹ : Γ) ∈ A.map (MulAut.conj (⟨n, hnΓ⟩ : Γ)).toMonoidHom :=
-        ⟨a, ha, by simp [MulAut.conj_apply]⟩
-      rw [heq] at this
-      exact ⟨_, this, by simp⟩
-    · rintro ⟨a, ha, rfl⟩
-      have hn' : (⟨n, hnΓ⟩⁻¹ * a * ⟨n, hnΓ⟩ : Γ) ∈ A := by
-        have : a ∈ A.map (MulAut.conj (⟨n, hnΓ⟩ : Γ)).toMonoidHom := by rw [heq]; exact ha
-        obtain ⟨b, hb, hba⟩ := this
-        have : b = ⟨n, hnΓ⟩⁻¹ * a * ⟨n, hnΓ⟩ := by
-          rw [← hba]; simp [MulAut.conj_apply, mul_assoc]
-        rw [← this]; exact hb
-      refine ⟨_, ⟨(⟨n, hnΓ⟩⁻¹ * a * ⟨n, hnΓ⟩ : Γ), hn', rfl⟩, ?_⟩
-      simp [MulAut.conj_apply, mul_assoc]
 
 end CFSG.LocalAnalysis.RankThreeTheoremC.KFactProofs.Stroth.WeakClosure.ExcCross.Untw

@@ -4,6 +4,8 @@ public import CFSG.RankThree.Classical.SteinbergBJOrthogonalInnerPlane
 public import CFSG.RankThree.PartOne.KC.OrthogonalInnerPlane
 public import CFSG.RankThree.PartOne.KC.OrthogonalSupportedScalar
 public import CFSG.RankThree.PartOne.KC.OrthogonalSupportedScalarFixed
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 
@@ -15,15 +17,6 @@ open Polynomial Module QuadraticMap CFSG CFSG.RankThree.Classical2
 section Conj
 
 variable {T : Type*} [Group T]
-
-theorem fix_of_commute_conj (hinj : Function.Injective (MulAut.conj : T →* MulAut T))
-    (κ : MulAut T) (t : T) (h : κ * MulAut.conj t = MulAut.conj t * κ) : κ t = t := by
-  apply hinj
-  ext s
-  have h1 := DFunLike.congr_fun h (κ⁻¹ s)
-  simp only [MulAut.mul_apply, MulAut.conj_apply, map_mul, map_inv, MulAut.apply_inv_self] at h1
-  simp only [MulAut.conj_apply]
-  rw [← h1]
 
 theorem fix_of_isComponent (hinj : Function.Injective (MulAut.conj : T →* MulAut T))
     (D : Subgroup (MulAut T)) (hD : (MulAut.conj : T →* MulAut T).range ≤ D) (a : T)
@@ -46,7 +39,7 @@ theorem fix_of_isComponent (hinj : Function.Injective (MulAut.conj : T →* MulA
       Set (MulAut T)))) ∈ (C.map (MulAut.conj : T →* MulAut T)).subgroupOf
         (D ⊓ Subgroup.centralizer ({MulAut.conj a} : Set (MulAut T))) from
       Subgroup.mem_subgroupOf.mpr ⟨j, hj, rfl⟩)
-  exact fix_of_commute_conj hinj κ j (hcent _ hlayer)
+  exact apply_eq_of_comm_conj hinj κ j (hcent _ hlayer)
 
 end Conj
 
@@ -54,46 +47,6 @@ section Reps
 
 variable {K : Type*} {V : Type*} [Field K] [AddCommGroup V] [Module K V] [FiniteDimensional K V]
   {Q : QuadraticForm K V} {p : ℕ} {x : V ≃ₗ[K] V}
-
-theorem OddOrderIsometry.exists_orbitRepresentatives_mem (hx : OddOrderIsometry Q p x) {h : K[X]}
-    (hh : h ∈ primaryFactors x.toLinearMap) :
-    ∃ Rep : Finset K[X], IsOrbitRepresentatives x Rep ∧ h ∈ Rep := by
-  classical
-  obtain ⟨Rep0, hRep0⟩ := hx.exists_orbitRepresentatives
-  obtain ⟨r, ⟨hr0, hhr⟩, -⟩ := hRep0.2 h hh
-  rcases hhr with rfl | rfl
-  · exact ⟨Rep0, hRep0, hr0⟩
-  · refine ⟨insert (reciprocalPolynomial r) (Rep0.erase r), ⟨?_, ?_⟩,
-      Finset.mem_insert_self _ _⟩
-    · intro s hs
-      rcases Finset.mem_insert.mp hs with rfl | hs
-      · exact hh
-      · exact hRep0.1 (Finset.mem_of_mem_erase hs)
-    · intro k hk
-      obtain ⟨s₀, ⟨hs₀, hks₀⟩, huniq⟩ := hRep0.2 k hk
-      have hrr : reciprocalPolynomial (reciprocalPolynomial r) = r :=
-        hx.reciprocal_reciprocal_eq (hRep0.1 hr0)
-      by_cases hs₀r : s₀ = r
-      · refine ⟨reciprocalPolynomial r, ⟨Finset.mem_insert_self _ _, ?_⟩, ?_⟩
-        · rw [hs₀r] at hks₀
-          rcases hks₀ with h1 | h1
-          · exact Or.inr (by rw [hrr]; exact h1)
-          · exact Or.inl h1
-        · rintro s ⟨hs, hks⟩
-          rcases Finset.mem_insert.mp hs with h1 | hs'
-          · exact h1
-          · obtain ⟨hsr, hs'0⟩ := Finset.mem_erase.mp hs'
-            exact absurd ((huniq s ⟨hs'0, hks⟩).trans hs₀r) hsr
-      · refine ⟨s₀, ⟨Finset.mem_insert_of_mem (Finset.mem_erase.mpr ⟨hs₀r, hs₀⟩), hks₀⟩, ?_⟩
-        rintro s ⟨hs, hks⟩
-        rcases Finset.mem_insert.mp hs with h1 | hs'
-        · exfalso
-          rw [h1] at hks
-          refine hs₀r (huniq r ⟨hr0, ?_⟩).symm
-          rcases hks with h2 | h2
-          · exact Or.inr h2
-          · exact Or.inl (by rw [h2, hrr])
-        · exact huniq s ⟨(Finset.mem_erase.mp hs').2, hks⟩
 
 end Reps
 
@@ -133,7 +86,7 @@ theorem conj_injective_projOrthDerived (hQ : (polarBilin Q).Nondegenerate)
     · exfalso
       obtain ⟨c, d, hcd⟩ := hnonab
       exact hcd (Subgroup.mem_center_iff.mp (h ▸ Subgroup.mem_top d) c)
-  exact conj_injective_of_center_eq_bot hcenterT
+  exact conj_injective_of_center_bot hcenterT
 
 variable {p : ℕ}
 

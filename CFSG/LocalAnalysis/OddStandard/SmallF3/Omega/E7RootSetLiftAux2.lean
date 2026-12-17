@@ -113,8 +113,8 @@ theorem e7LiftP11_exists_weyl_of_image_rootSet (g : OGroup qForm)
       have hb := e7LiftP11_iform_neg_self γ hγ
       rw [ha, hb]
     · have hcong : ((iform (f γ) (f δ) : ℤ) : ZMod 3) = ((iform γ δ : ℤ) : ZMod 3) := by
-        rw [← e7LiftP11_polarV_redV (f γ) (f δ), hf_red γ hγ, hf_red δ hδ,
-          CFSG.ClassicalGroups.Orthogonal.polar_map_of_mem g.2, e7LiftP11_polarV_redV γ δ]
+        rw [← e7LiftP11_polarV_redV_aux (f γ) (f δ), hf_red γ hγ, hf_red δ hδ,
+          CFSG.ClassicalGroups.Orthogonal.polar_map_of_mem g.2, e7LiftP11_polarV_redV_aux γ δ]
       have hne : γ ≠ δ := fun h => h1 h.symm
       have hne' : γ ≠ -δ := fun h => h2 (by rw [h]; simp)
       have hb1 := e7LiftP11_mem_neg_one_zero_one (a := iform γ δ) (by

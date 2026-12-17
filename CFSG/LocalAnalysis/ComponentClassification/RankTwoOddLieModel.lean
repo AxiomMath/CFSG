@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.ComponentClassification.RankTwoOddLieModelBridg
 public import CFSG.ClassicalInvolution.ModelFacts.ClassicalIsFundamentalAll
 public import CFSG.ClassicalInvolution.ModelFacts.FundNoncentralMain
 public import CFSG.ClassicalInvolution.ModelFacts.FundamentalSL2Main
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -87,7 +88,7 @@ theorem nonempty_rankOne_equiv (hp2 : p ≠ 2) (hFT : IsFundTag t)
     (hγ : IsLongestRoot (modelUniv t n p e Fact.out).D γ) :
     Nonempty (rankOneGroup (modelUniv t n p e Fact.out).D γ ≃* SL(2, GaloisField p e)) := by
   obtain ⟨eγ⟩ := ModelFacts.fundamentalSL2_of_isFundTag hp2 hFT hadm 1 γ hγ
-  exact ⟨(MulEquiv.subgroupCongr (ModelFacts.map_conj_one _)).symm.trans eγ⟩
+  exact ⟨(MulEquiv.subgroupCongr (LieType.Steinberg.map_conj_one _)).symm.trans eγ⟩
 
 theorem eq_rankOne_of_classical (hp2 : p ≠ 2) (hFT : IsFundTag t)
     (hadm : StatedLieAdmissible t n p e) (hG2 : t ≠ .G2) (hD4 : t ≠ .trialityD4) (h5 : 5 ≤ p ^ e)
@@ -192,7 +193,7 @@ theorem modelHighestRootData_of (hI : OddLieInputs) (h1 : ModelCenterPPrime) (h2
     (fun γ hγ => nonempty_rankOne_equiv hp2 hFT hadm hγ) (fun γ hγ x hx hxc => ?_)
     (exists_sl2CentralizerData hI h4 hp2 hFT hadm hne) hZ φ hφ hker
   refine ModelFacts.fundNoncentral_generic p t n e hFT hadm hne'
-    (rankOneGroup (modelUniv t n p e hp).D γ) ⟨1, γ, Or.inl hγ, (ModelFacts.map_conj_one _).symm⟩
+    (rankOneGroup (modelUniv t n p e hp).D γ) ⟨1, γ, Or.inl hγ, (LieType.Steinberg.map_conj_one _).symm⟩
     x hx fun y => ?_
   rw [← Subgroup.mem_center_iff.mp hxc y, mul_inv_cancel_right, mul_inv_cancel]
   exact one_mem _

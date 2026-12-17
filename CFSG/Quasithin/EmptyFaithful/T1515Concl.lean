@@ -262,3 +262,32 @@ structure Lemma15125Concl (T Z₁ V₁ L : Subgroup G) : Prop where
   ¬ IsNaturalUL L (uLOf1527 Z₂ L)
 
 end CFSG.Quasithin
+
+end
+
+namespace CFSG.Quasithin
+variable {G : Type} [Group G] [Finite G]
+
+public theorem s1516_le_mZ1516 {T Mc M Z₁ : Subgroup G} (h18 : Lemma15118Concl T Mc M Z₁) :
+    s1516 T Z₁ ≤ mZ1516 Mc Z₁ :=
+  le_inf (s1516_le_g1 T Z₁) ((s1516_le T Z₁).trans (le_sup_right.trans h18.seven.1.1.2))
+
+end CFSG.Quasithin
+
+namespace CFSG.Quasithin.S151TB
+
+public theorem stabilizes_conj {σ : Equiv.Perm (Fin 7)} (π : Equiv.Perm (Fin 7))
+    {P : Finset (Finset (Fin 7))} (h : StabilizesPartition σ P) :
+    StabilizesPartition (π * σ * π⁻¹) (P.image (Finset.image π)) := by
+  unfold StabilizesPartition at h ⊢
+  rw [Finset.image_image]
+  have hcomp : (Finset.image (π * σ * π⁻¹)) ∘ (Finset.image π) =
+      (Finset.image π) ∘ (Finset.image σ) := by
+    funext B
+    simp only [Function.comp_apply, Finset.image_image]
+    congr 1
+    funext b
+    simp
+  rw [hcomp, ← Finset.image_image, h]
+
+end CFSG.Quasithin.S151TB

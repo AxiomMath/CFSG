@@ -19,7 +19,7 @@ theorem admGen_facts {i : ℕ} (hi : i < 60) :
       ∃ u < 128, ∃ v < 128, (∀ g < 128, (admArr[i]!)[g]! = g → mulC u g = mulC g u) ∧
         (∀ g < 128, (admArr[i]!)[g]! = g → mulC v g = mulC g v) ∧ mulC u u = 0 ∧ mulC v v = 0 ∧
         mulC u v = y := by
-  have h := Certificates.certificate27830
+  have h := CertificateChecks.Batch27830.admGenCheck_0
   simp only [admGenCheck, List.all_eq_true, List.mem_range] at h
   have hi' := h i hi
   simp only [admGenOK, List.all_eq_true, List.any_eq_true, List.mem_filter, List.mem_range,

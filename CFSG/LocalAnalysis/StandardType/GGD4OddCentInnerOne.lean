@@ -49,15 +49,12 @@ import CFSG.LocalAnalysis.QuasithinUnique.SQTK.TypeB2
 import CFSG.LocalAnalysis.QuasithinUnique.SQTK.Unitary
 import CFSG.LocalAnalysis.QuasithinUnique.Unconstrained.L2_5_19Defs
 import CFSG.Open.SplitBNPair
-import CFSG.Permutation.UnitaryThreeRecognition.Model
 import CFSG.Quasithin.Background.A3Structure314Defs
 import CFSG.Quasithin.Background.A3Structure319
 import CFSG.Quasithin.Background.C1PackS15212C
 import CFSG.Quasithin.Background.C1PackS1531Top
 import CFSG.Quasithin.Background.C2PushThree
-import CFSG.Quasithin.Background.D2
 import CFSG.Quasithin.Background.D2Cyclic
-import CFSG.Quasithin.Background.E3
 import CFSG.Quasithin.Background.E3Nprime
 import CFSG.Quasithin.Background.E3Uniq
 import CFSG.Quasithin.Background.F918H5
@@ -77,7 +74,6 @@ import CFSG.Quasithin.EmptyFaithful.S152Y19
 import CFSG.Quasithin.EmptyFaithful.S153E59A
 import CFSG.Quasithin.EmptyFaithful.T1515Der
 import CFSG.Quasithin.EmptyFaithful.T1531Final
-import CFSG.Quasithin.H13.J4Order
 import CFSG.Quasithin.Recognition.ModelBridges
 import CFSG.Quasithin.Vol2.Ch10SecB4
 import CFSG.Quasithin.Vol2.Ch10StatementsInputsAS
@@ -102,6 +98,7 @@ import CFSG.RankThree.PartOne.S15K.FixedWitt
 import CFSG.RankThree.PartOne.S15K.LayerModel
 import CFSG.RankThree.PartTwo.KFacts.KS14SzLie
 import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.PSL2NormalizedRootSylowCount
+import Certificates.Certificate7014
 
 public section
 
@@ -114,28 +111,6 @@ namespace D4Inner
 open Polynomial CFSG.RankThree.PartOne CFSG.RankThree.Classical2
   CFSG.ComponentClassification.CatalogueBOrthogonalPointData
   CFSG.HardMathSupport.Dickson.Bal207.OrthFix
-
-private theorem ggAutFixedSubgroup_conj_eq_centralizer {R : Type*} [Group R] (s : R) :
-    ggAutFixedSubgroup (MulAut.conj s) = Subgroup.centralizer ({s} : Set R) := by
-  ext g
-  rw [mem_ggAutFixedSubgroup, MulAut.conj_apply, mul_inv_eq_iff_eq_mul,
-    Subgroup.mem_centralizer_singleton_iff]
-  exact ⟨fun h => h.symm, fun h => h.symm⟩
-
-private theorem map_centralizer_singleton_eq {A B : Type*} [Group A] [Group B] (e : A ≃* B)
-    (s : A) :
-    (Subgroup.centralizer ({s} : Set A)).map (e : A →* B) =
-      Subgroup.centralizer ({e s} : Set B) := by
-  ext b
-  simp only [Subgroup.mem_map, Subgroup.mem_centralizer_singleton_iff, _root_.MonoidHom.coe_ofClass]
-  constructor
-  · rintro ⟨a, ha, rfl⟩
-    exact ha.map (e : A →* B)
-  · intro hb
-    refine ⟨e.symm b, ?_, by simp⟩
-    apply e.injective
-    rw [map_mul, map_mul, e.apply_symm_apply]
-    exact hb
 
 private theorem lit_fixedSpace_eq {F V : Type*} [Field F] [AddCommGroup V] [Module F V]
     (x : V ≃ₗ[F] V) : LIT.fixedSpace x = KCOrthogonal.fixedSpace x := by
@@ -155,12 +130,12 @@ theorem ggD4InnerOneInput_holds : GGD4InnerOneInput := by
     omega
   have hs : orderOf s = 3 := orderOf_eq_prime hs3 hs1
   have hJ' : CFSG.Open.IsComponentOf J (Subgroup.centralizer ({s} : Set (Om8 K))) := by
-    rw [← ggAutFixedSubgroup_conj_eq_centralizer]
+    rw [← four_ggAutFixed_conj]
     exact CFSG.Assembly.isComponentOf_iff_open.1 hJ
   have hL := CFSG.SignalizerFunctorTheorem.TransportA.isComponentOf_map
     (projEquiv8.trans (KCOrthogonalAut.coordBridge (coordinateQuadPlus 4 K)
       (by norm_num : 0 < 2 * 4))) hJ'
-  rw [map_centralizer_singleton_eq, bridge_apply_eq_mk] at hL
+  rw [inv_map_centralizer, bridge_apply_eq_mk] at hL
   have hfd := OPlusEight.omFixDim_eq_finrank_fixedSpace s
   have hx3 : orderOf (KCOrthComm.matrixDerivedEquiv (coordinateQuadPlus 4 K) s) = 3 := by
     rw [MulEquiv.orderOf_eq]

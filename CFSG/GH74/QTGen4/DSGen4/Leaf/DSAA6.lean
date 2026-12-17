@@ -3,6 +3,8 @@ module
 public import CFSG.GH74.QTGen4.DSGen4.LeafWrappers
 public import CFSG.Quasithin.EmptyFaithful.S1421QA17Surv10
 public import CFSG.GH74.QTGen4.DSGen4.Leaf.FaithfulA5
+import CFSG.Mathlib.Algebra.Ring.Parity
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
 
 public section
 
@@ -86,10 +88,6 @@ private theorem dsa6_card_VA : Nat.card dsa6VA = 4 := by
   rw [e, Nat.card_eq_fintype_card]
   decide +kernel
 
-private theorem dsa6_card_alt5 : Nat.card (alternatingGroup (Fin 5)) = 60 := by
-  rw [nat_card_alternatingGroup, Nat.card_fin]
-  decide
-
 private theorem dsa6_card_sylow_of_card60 {X : Type} [Group X] [Finite X] (T : Subgroup X)
     (hT : IsSylowTwoOf T ⊤) (hX : Nat.card X = 60) : Nat.card T = 4 := by
   obtain ⟨k, hk⟩ := hT.2.1.exists_card_eq
@@ -107,16 +105,12 @@ private theorem dsa6_card_sylow_of_card60 {X : Type} [Group X] [Finite X] (T : S
   rw [hk]
   interval_cases k <;> omega
 
-private theorem dsa6_card_conjSub {X : Type} [Group X] (g : X) (H : Subgroup X) :
-    Nat.card (conjSub g H) = Nat.card H :=
-  Subgroup.card_map_of_injective (f := (MulAut.conj g).toMonoidHom) (MulAut.conj g).injective
-
 theorem dsa6_card_normalizer_sylow {X : Type} [Group X] [Finite X]
     (ψ : X ≃* alternatingGroup (Fin 5)) (T : Subgroup X) (hT : IsSylowTwoOf T ⊤) :
     Nat.card (Subgroup.normalizer (T : Set X)) = 12 := by
   set V0X : Subgroup X := dsa6VA.comap ψ.toMonoidHom with hV0X
   have hcardX : Nat.card X = 60 := by
-    rw [Nat.card_congr ψ.toEquiv, dsa6_card_alt5]
+    rw [Nat.card_congr ψ.toEquiv, card_alternatingGroup_fin_five]
   have hV0card : Nat.card V0X = 4 := by
     have := Subgroup.card_map_of_injective (f := ψ.toMonoidHom) (K := V0X) ψ.injective
     rw [hV0X, Subgroup.map_comap_eq_self_of_surjective ψ.surjective] at this
@@ -247,7 +241,7 @@ theorem dsa6_index_borel {G : Type} [Group G] [Finite G] {L S : Subgroup G}
     rw [hπ, QuotientGroup.ker_mk']
     intro x hx
     rw [Subgroup.mem_subgroupOf]
-    have h1 : (x : G) ∈ pCoreOf 2 L := (F1.mem_pCore_iff_coe x).mp hx
+    have h1 : (x : G) ∈ pCoreOf 2 L := (A38c8.mem_pCore_iff_coe' x).mp hx
     exact F1.sylow_le_borelOf L S (F7.isSylowTwoOf_pCoreOf_le hsyl h1)
   have himg : ((borelOf L S).subgroupOf L).map π = Subgroup.normalizer (Tb : Set (oTwoQuot ↥L)) :=
     hNorm
@@ -266,14 +260,10 @@ theorem dsa6_card_borel {G : Type} [Group G] [Finite G] {L S : Subgroup G}
     Nat.card_congr (Subgroup.subgroupOfEquivOfLe hle).toEquiv
   omega
 
-theorem dsa6_mem_K {G : Type} [Group G] {P L Q : Subgroup G} {p : G} :
-    p ∈ dsCentMod P L Q ↔ p ∈ P ∧ p ∈ Subgroup.normalizer (Q : Set G) ∧ ∀ l ∈ L, ⁅p, l⁆ ∈ Q :=
-  Iff.rfl
-
 theorem dsa6_K_conj {G : Type} [Group G] {P L Q : Subgroup G}
     (hPL : P ≤ Subgroup.normalizer (L : Set G)) (hPQ : P ≤ Subgroup.normalizer (Q : Set G))
     {p k : G} (hp : p ∈ P) (hk : k ∈ dsCentMod P L Q) : p * k * p⁻¹ ∈ dsCentMod P L Q := by
-  rw [dsa6_mem_K] at hk ⊢
+  rw [DSBS3.mem_centMod] at hk ⊢
   obtain ⟨hkP, hkN, hkc⟩ := hk
   refine ⟨P.mul_mem (P.mul_mem hp hkP) (P.inv_mem hp), ?_, ?_⟩
   · exact (Subgroup.normalizer (Q : Set G)).mul_mem
@@ -294,7 +284,7 @@ theorem dsa6_K_le_normalizer {G : Type} [Group G] {P L Q S : Subgroup G}
     k ∈ Subgroup.normalizer (S : Set G) := by
   have fwd : ∀ x ∈ dsCentMod P L Q, ∀ s ∈ S, x * s * x⁻¹ ∈ S := by
     intro x hx s hs
-    rw [dsa6_mem_K] at hx
+    rw [DSBS3.mem_centMod] at hx
     have hc := hx.2.2 s (hSL hs)
     have e : x * s * x⁻¹ = ⁅x, s⁆ * s := by
       simp only [commutatorElement_def]
@@ -313,7 +303,7 @@ theorem dsa6_K_le_normalizer {G : Type} [Group G] {P L Q S : Subgroup G}
 theorem dsa6_le_K {G : Type} [Group G] {P L Q : Subgroup G} (hLP : L ≤ P) (hQP : Q ≤ P)
     (hPQ : P ≤ Subgroup.normalizer (Q : Set G)) : Q ≤ dsCentMod P L Q := by
   intro q hq
-  rw [dsa6_mem_K]
+  rw [DSBS3.mem_centMod]
   refine ⟨hQP hq, hPQ (hQP hq), fun l hl => ?_⟩
   have hA : l * q⁻¹ * l⁻¹ ∈ Q :=
     (Subgroup.mem_normalizer_iff.mp (hPQ (hLP hl)) q⁻¹).mp (Q.inv_mem hq)
@@ -354,7 +344,7 @@ theorem dsa6_K_inf {G : Type} [Group G] {L Q : Subgroup G} (hq : IsL2Quot 2 (oTw
     intro y
     obtain ⟨l, rfl⟩ := hsurj y
     have hcomm_mem : ⁅(⟨k, hkL⟩ : ↥L), l⁆ ∈ pCore 2 ↥L := by
-      rw [F1.mem_pCore_iff_coe]
+      rw [A38c8.mem_pCore_iff_coe']
       have h1 : ((⁅(⟨k, hkL⟩ : ↥L), l⁆ : ↥L) : G) = ⁅k, (l : G)⁆ := by
         simp [commutatorElement_def]
       rw [h1]
@@ -367,15 +357,15 @@ theorem dsa6_K_inf {G : Type} [Group G] {L Q : Subgroup G} (hq : IsL2Quot 2 (oTw
       _ = π l * π ⟨k, hkL⟩ := by rw [h1, one_mul]
   have hx1 : π ⟨k, hkL⟩ = 1 := dsa6_central_quot hq _ hcen
   have hmem : (⟨k, hkL⟩ : ↥L) ∈ pCore 2 ↥L := (QuotientGroup.eq_one_iff _).mp hx1
-  exact (F1.mem_pCore_iff_coe _).mp hmem
+  exact (A38c8.mem_pCore_iff_coe' _).mp hmem
 
 theorem dsa6_KZ {G : Type} [Group G] {P L1 Q S : Subgroup G}
     (hLP : L1 ≤ P) (_hPL : P ≤ Subgroup.normalizer (L1 : Set G))
     (hPQ : P ≤ Subgroup.normalizer (Q : Set G)) (hQdef : pCoreOf 2 P = Q) (hCT : CharTwo P)
     (hab : ∀ x ∈ Q, ∀ y ∈ Q, x * y = y * x) (hZi : dsZi L1 S = Q)
     {c : G} (hc : c ∈ dsCentMod P L1 Q) (hcZ : ∀ z ∈ dsZ S, c * z = z * c) : c ∈ Q := by
-  have hcP : c ∈ P := ((dsa6_mem_K).mp hc).1
-  have hcc := ((dsa6_mem_K).mp hc).2.2
+  have hcP : c ∈ P := ((DSBS3.mem_centMod).mp hc).1
+  have hcc := ((DSBS3.mem_centMod).mp hc).2.2
   let C : Subgroup G := Subgroup.centralizer ({c} : Set G) ⊓ Q
   have hmemC : ∀ q, q ∈ C ↔ c * q = q * c ∧ q ∈ Q := by
     intro q
@@ -557,7 +547,7 @@ theorem dsa6_perm {G : Type} [Group G] [Finite G] {P L Q B : Subgroup G} (k : �
   set KG := dsCentMod P L Q with hKG
   have hQP : Q ≤ P := hQB.trans hBP
   have hQKG : Q ≤ KG := dsa6_le_K hLP hQP hPQ
-  have hKGP : KG ≤ P := fun x hx => ((dsa6_mem_K).mp hx).1
+  have hKGP : KG ≤ P := fun x hx => ((DSBS3.mem_centMod).mp hx).1
   have hKGconj : ∀ p ∈ P, ∀ x ∈ KG, p * x * p⁻¹ ∈ KG := fun p hp x hx => dsa6_K_conj hPL hPQ hp hx
   set H : Subgroup ↥P := B.subgroupOf P with hH
   set Ω := ↥P ⧸ H with hΩ
@@ -623,7 +613,7 @@ theorem dsa6_perm {G : Type} [Group G] [Finite G] {P L Q B : Subgroup G} (k : �
     obtain ⟨n, hn, rfl⟩ := Subgroup.mem_map.mp hx
     have := hK'norm ⟨g, hg⟩ n hn
     exact Subgroup.mem_map.mpr ⟨_, this, rfl⟩
-  have hQL : Q ≤ L := by rw [← hpc]; exact FaithfulA5.pCoreOf_le_self 2 L
+  have hQL : Q ≤ L := by rw [← hpc]; exact RankThree.PartTwo.Sec17.PropU.pu_pCoreOf_le 2 L
   have : IsSimpleGroup (oTwoQuot ↥L) := (FaithfulA5.isSimpleGroup_and_card_of_isL2Quot hq).1
   set M' : Subgroup ↥L := (KK ⊓ L).subgroupOf L with hM'
   have hM'norm : M'.Normal :=
@@ -639,7 +629,7 @@ theorem dsa6_perm {G : Type} [Group G] [Finite G] {P L Q B : Subgroup G} (k : �
       have hmem : π ⟨x, hxL⟩ ∈ N'' := Subgroup.mem_map.mpr ⟨_, hxM, rfl⟩
       rw [hbot, Subgroup.mem_bot] at hmem
       have hpc' : (⟨x, hxL⟩ : ↥L) ∈ pCore 2 ↥L := (QuotientGroup.eq_one_iff _).mp hmem
-      have h2 := (F1.mem_pCore_iff_coe _).mp hpc'
+      have h2 := (A38c8.mem_pCore_iff_coe' _).mp hpc'
       rw [hpc] at h2
       exact h2
     · exfalso
@@ -652,7 +642,7 @@ theorem dsa6_perm {G : Type} [Group G] [Finite G] {P L Q B : Subgroup G} (k : �
       have hmG : (m : G) ∈ KK ⊓ L := Subgroup.mem_subgroupOf.mp hm
       have hmeq' : (m : ↥L ⧸ pCore 2 ↥L) = ((⟨y, hy⟩ : ↥L) : ↥L ⧸ pCore 2 ↥L) := hmeq
       have hq1 := (QuotientGroup.eq.mp hmeq')
-      have hq2 := (F1.mem_pCore_iff_coe _).mp hq1
+      have hq2 := (A38c8.mem_pCore_iff_coe' _).mp hq1
       have hyeq : y = (m : G) * ((m : G)⁻¹ * y) := by group
       have hq3 : (m : G)⁻¹ * y ∈ Q := by
         have h5 : ((m⁻¹ * ⟨y, hy⟩ : ↥L) : G) = (m : G)⁻¹ * y := by simp
@@ -665,7 +655,7 @@ theorem dsa6_perm {G : Type} [Group G] [Finite G] {P L Q B : Subgroup G} (k : �
     · intro x hx
       obtain ⟨n, hn, rfl⟩ := Subgroup.mem_map.mp hx
       have hnP : (n : G) ∈ P := n.2
-      refine (dsa6_mem_K).mpr ⟨hnP, hPQ hnP, fun l hl => ?_⟩
+      refine (DSBS3.mem_centMod).mpr ⟨hnP, hPQ hnP, fun l hl => ?_⟩
       apply hMQ
       have hnK := hKKmem n hn
       have hlP : l ∈ P := hLP hl
@@ -687,7 +677,7 @@ theorem dsa6_perm {G : Type} [Group G] [Finite G] {P L Q B : Subgroup G} (k : �
         exact L.mul_mem hconj (L.inv_mem hl)
       exact Subgroup.mem_inf.mpr ⟨hcomK, hcomL⟩
     · intro x hx
-      have hxP : x ∈ P := (dsa6_mem_K.mp hx).1
+      have hxP : x ∈ P := (DSBS3.mem_centMod.mp hx).1
       exact Subgroup.mem_map.mpr ⟨⟨x, hxP⟩, hKGK' ⟨x, hxP⟩ hx, rfl⟩
   set L' : Subgroup ↥P := L.subgroupOf P with hL'
   set ψ : ↥L' →* Equiv.Perm Ω := ρ.comp L'.subtype with hψ
@@ -838,7 +828,7 @@ theorem dsa6_side {G : Type} [Group G] [Finite G] {L1 L2 S : Subgroup G}
   have hKB : ∀ x ∈ dsCentMod (L1 ⊔ bigB L1 L2 S) L1 (dsQ L1 L2 S), x ∈ bigB L1 L2 S := by
     intro x hx
     rw [← hmaxS]
-    exact ⟨((dsa6_mem_K).mp hx).1, dsa6_K_le_normalizer hS1 hQS hx⟩
+    exact ⟨((DSBS3.mem_centMod).mp hx).1, dsa6_K_le_normalizer hS1 hQS hx⟩
   have hpcQ : Nat.card (pCoreOf 2 L1) = 16 := by rw [hpc, hcQ]
   have hcL1 : Nat.card L1 = 960 := dsa6_card_L L1 hq hpcQ
   have hcBL1 : Nat.card (borelOf L1 S) = 192 := dsa6_card_borel hq h.hyp.h1.sylow hpcQ
@@ -1759,22 +1749,8 @@ theorem dsa6_k3 {G : Type} [Group G] [Finite G] {L1 L2 S Q1 Q2 K1 K2 : Subgroup 
     inf_le_right inf_le_right hBM3 (sup_le hK1B hSB) (sup_le hK2B hSB)
     hcL1B hcL2B c3 c4 c5 n12 n13 n14 n15 n23 n24 n25 n34 n35 n45
 
-theorem dsa6_comm_of_elem {G : Type} [Group G] {E : Subgroup G} (h : IsElemAbelian 2 E) :
-    ∀ x ∈ E, ∀ y ∈ E, x * y = y * x := by
-  intro x hx y hy
-  have := h.1.is_comm.comm (⟨x, hx⟩ : ↥E) ⟨y, hy⟩
-  exact congrArg Subtype.val this
-
 theorem dsa6_sq_of_elem {G : Type} [Group G] {E : Subgroup G} (h : IsElemAbelian 2 E) :
     ∀ x ∈ E, x ^ 2 = 1 := fun x hx => h.2 x hx
-
-theorem dsa6_odd_dvd24 {k : ℕ} (hk : k ∣ 24) (ho : Odd k) : k = 1 ∨ k = 3 := by
-  have hle : k ≤ 24 := Nat.le_of_dvd (by norm_num) hk
-  interval_cases k
-  all_goals first
-    | exact Or.inl rfl
-    | exact Or.inr rfl
-    | (exfalso; revert hk ho; decide)
 
 theorem dsa6_normalizes_K {G : Type} [Group G] {P L Q S : Subgroup G}
     (hPL : P ≤ Subgroup.normalizer (L : Set G)) (hPQ : P ≤ Subgroup.normalizer (Q : Set G))
@@ -1811,9 +1787,9 @@ theorem dsa6_core (hFrattiniChief : DSLeaf LeafFrattiniChief) (hDSANoField : DSL
   have hQ1c : Nat.card (dsQ L1 L2 S) = 16 := hst.2.2.1.2
   have hQ2c : Nat.card (dsQ L2 L1 S) = 16 := hst.2.2.2.2
   have hab1 : ∀ x ∈ dsQ L1 L2 S, ∀ y ∈ dsQ L1 L2 S, x * y = y * x :=
-    dsa6_comm_of_elem hst.2.2.1.1
+    SimsF5.atElem_comm hst.2.2.1.1
   have hab2 : ∀ x ∈ dsQ L2 L1 S, ∀ y ∈ dsQ L2 L1 S, x * y = y * x :=
-    dsa6_comm_of_elem hst.2.2.2.1
+    SimsF5.atElem_comm hst.2.2.2.1
   have hsq1 : ∀ x ∈ dsQ L1 L2 S, x ^ 2 = 1 := dsa6_sq_of_elem hst.2.2.1.1
   have hsq2 : ∀ x ∈ dsQ L2 L1 S, x ^ 2 = 1 := dsa6_sq_of_elem hst.2.2.2.1
   have hZ1 : dsZi L1 S = dsQ L1 L2 S := hFr.1.symm
@@ -1878,20 +1854,20 @@ theorem dsa6_core (hFrattiniChief : DSLeaf LeafFrattiniChief) (hDSANoField : DSL
       (∀ z ∈ dsQ L1 L2 S ⊓ dsQ L2 L1 S, c * z = z * c) → c ∈ dsQ L2 L1 S := fun c hc hcZ =>
     dsa6_KZ le_sup_left hP2L hP2 hQ2P.symm hCT2 hab2 hZ2 hc (fun z hz => hcZ z (hZQ hz))
   have hK1N : ∀ a ∈ dsCentMod (L1 ⊔ bigB L1 L2 S) L1 (dsQ L1 L2 S),
-      a ∈ Subgroup.normalizer (dsQ L1 L2 S : Set G) := fun a ha => (dsa6_mem_K.mp ha).2.1
+      a ∈ Subgroup.normalizer (dsQ L1 L2 S : Set G) := fun a ha => (DSBS3.mem_centMod.mp ha).2.1
   have hK1c : ∀ a ∈ dsCentMod (L1 ⊔ bigB L1 L2 S) L1 (dsQ L1 L2 S), ∀ l ∈ L1,
-      ⁅a, l⁆ ∈ dsQ L1 L2 S := fun a ha l hl => (dsa6_mem_K.mp ha).2.2 l hl
+      ⁅a, l⁆ ∈ dsQ L1 L2 S := fun a ha l hl => (DSBS3.mem_centMod.mp ha).2.2 l hl
   have hK2N : ∀ y ∈ dsCentMod (L2 ⊔ bigB L1 L2 S) L2 (dsQ L2 L1 S),
-      y ∈ Subgroup.normalizer (dsQ L2 L1 S : Set G) := fun y hy => (dsa6_mem_K.mp hy).2.1
+      y ∈ Subgroup.normalizer (dsQ L2 L1 S : Set G) := fun y hy => (DSBS3.mem_centMod.mp hy).2.1
   have hK2c : ∀ y ∈ dsCentMod (L2 ⊔ bigB L1 L2 S) L2 (dsQ L2 L1 S), ∀ l ∈ L2,
-      ⁅y, l⁆ ∈ dsQ L2 L1 S := fun y hy l hl => (dsa6_mem_K.mp hy).2.2 l hl
+      ⁅y, l⁆ ∈ dsQ L2 L1 S := fun y hy l hl => (DSBS3.mem_centMod.mp hy).2.2 l hl
   have hK1L : dsCentMod (L1 ⊔ bigB L1 L2 S) L1 (dsQ L1 L2 S) ⊓ L1 ≤ dsQ L1 L2 S := by
     intro x hx
     obtain ⟨hx1, hx2⟩ := Subgroup.mem_inf.mp hx
     have hQL : dsQ L1 L2 S ⊓ L1 ≤ pCoreOf 2 L1 := by
       rw [hpc1]
       exact inf_le_left
-    have := dsa6_K_inf hq1 hQL hx2 (fun l hl => (dsa6_mem_K.mp hx1).2.2 l hl)
+    have := dsa6_K_inf hq1 hQL hx2 (fun l hl => (DSBS3.mem_centMod.mp hx1).2.2 l hl)
     rw [hpc1] at this
     exact this
   have hK2L : dsCentMod (L2 ⊔ bigB L1 L2 S) L2 (dsQ L2 L1 S) ⊓ L2 ≤ dsQ L2 L1 S := by
@@ -1900,13 +1876,13 @@ theorem dsa6_core (hFrattiniChief : DSLeaf LeafFrattiniChief) (hDSANoField : DSL
     have hQL : dsQ L2 L1 S ⊓ L2 ≤ pCoreOf 2 L2 := by
       rw [hpc2]
       exact inf_le_left
-    have := dsa6_K_inf hq2 hQL hx2 (fun l hl => (dsa6_mem_K.mp hx1).2.2 l hl)
+    have := dsa6_K_inf hq2 hQL hx2 (fun l hl => (DSBS3.mem_centMod.mp hx1).2.2 l hl)
     rw [hpc2] at this
     exact this
   have hQK1 : dsQ L1 L2 S ≤ dsCentMod (L1 ⊔ bigB L1 L2 S) L1 (dsQ L1 L2 S) :=
-    dsa6_le_K le_sup_left (FaithfulA5.pCoreOf_le_self 2 (L1 ⊔ bigB L1 L2 S)) hP1
+    dsa6_le_K le_sup_left (RankThree.PartTwo.Sec17.PropU.pu_pCoreOf_le 2 (L1 ⊔ bigB L1 L2 S)) hP1
   have hQK2 : dsQ L2 L1 S ≤ dsCentMod (L2 ⊔ bigB L1 L2 S) L2 (dsQ L2 L1 S) :=
-    dsa6_le_K le_sup_left (by rw [hQ2P]; exact FaithfulA5.pCoreOf_le_self 2 _) hP2
+    dsa6_le_K le_sup_left (by rw [hQ2P]; exact RankThree.PartTwo.Sec17.PropU.pu_pCoreOf_le 2 _) hP2
   have hSK1 : S ≤ Subgroup.normalizer ((dsCentMod (L1 ⊔ bigB L1 L2 S) L1 (dsQ L1 L2 S) :
       Subgroup G) : Set G) :=
     dsa6_normalizes_K hP1L hP1 (hSB.trans le_sup_right)

@@ -3,6 +3,10 @@ module
 public import CFSG.LocalAnalysis.UniquenessCase.UC6S29
 public import CFSG.LocalAnalysis.UniquenessCase.UCKInputs2
 public import CFSG.LocalAnalysis.UniquenessCase.UC6C623d
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Lattice_2
 
 public section
 
@@ -196,11 +200,11 @@ theorem exists_mul [Finite G] : ∀ a ∈ A, ∃ z ∈ Z, ∃ p ∈ P, a = z * p
   have hc : ∀ x ∈ Z, ∀ k ∈ P, x * k = k * x := fun x hx k hk => h.comm x (h.Z_le hx) k (h.P_le hk)
   have hsup : Z ⊔ P = A := by
     refine Subgroup.eq_of_le_of_card_ge (sup_le h.Z_le h.P_le) ?_
-    rw [card_sup_of_commute_of_disjoint hc h.inf_eq_bot, h.card_Z, h.card_P, h.card_A]
+    rw [card_sup_of_comm hc h.inf_eq_bot, h.card_Z, h.card_P, h.card_A]
     norm_num
   intro a ha
   rw [← hsup] at ha
-  obtain ⟨z, hz, p, hp, e⟩ := exists_mul_of_mem_sup_of_commute hc ha
+  obtain ⟨z, hz, p, hp, e⟩ := HardMathSupport.Solomon.Coordinator.i224_mem_sup_of_comm hc ha
   exact ⟨z, hz, p, hp, e⟩
 
 theorem eq_Z_of_le [Finite G] {B : Subgroup G} (hBZ : B ≤ Z) (hB : B ≠ ⊥) : B = Z := by
@@ -364,7 +368,7 @@ theorem normalizes_Z_of_normalizes_P [Finite G] (hWP : W ≤ normalizer (P : Set
     calc a * g ^ 3 = (g ^ 3 * a * (g ^ 3)⁻¹) * g ^ 3 := by rw [e3]
       _ = g ^ 3 * a := by group
   have hgC : g ∈ centralizer (A : Set G) := hcop g hgW hg3
-  refine mem_normalizer_of_forward_uc6 fun z hz => ?_
+  refine mem_normalizer_of_forall fun z hz => ?_
   have haA : w * z * w⁻¹ ∈ A := h.conj_mem hw (h.Z_le hz)
   have hfix' : y' * (w * z * w⁻¹) * y'⁻¹ = w * z * w⁻¹ := by
     have hyz : y * z * y⁻¹ = z := (hxZ z (h.Z_le hz)).2 hz
@@ -386,7 +390,7 @@ theorem irreducible [Finite G] (hmove : ¬ W ≤ normalizer (Z : Set G))
   have hNB : N ≤ normalizer (B : Set G) := fun n hn => hWB (h.N_le hn)
   have hBP : N ≤ normalizer ((B ⊓ P : Subgroup G) : Set G) := by
     intro n hn
-    refine mem_normalizer_of_forward_uc6 fun b hb => ?_
+    refine mem_normalizer_of_forall fun b hb => ?_
     exact ⟨(mem_normalizer_iff.1 (hNB hn) b).1 hb.1, (mem_normalizer_iff.1 (h.N_P hn) b).1 hb.2⟩
   rcases h.irr (B ⊓ P) inf_le_right hBP with h0 | h0
   ·
@@ -481,7 +485,7 @@ theorem false_of_irreducible_triple {G : Type*} [Group G] [Finite G]
       exact this
     have hWB : W ≤ normalizer ((subOf3 S' : Subgroup G) : Set G) := by
       intro w hw
-      refine mem_normalizer_of_forward_uc6 fun b hb => ?_
+      refine mem_normalizer_of_forall fun b hb => ?_
       obtain ⟨hbA, hbS⟩ := hb
       have hwA : w * b * w⁻¹ ∈ A := htriple.conj_mem hw hbA
       exact ⟨hwA, hS' _ ⟨⟨w, hw⟩, rfl⟩ _ hbS⟩

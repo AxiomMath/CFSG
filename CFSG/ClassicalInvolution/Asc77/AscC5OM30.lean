@@ -55,8 +55,8 @@ theorem comm_conjSp_fieldSp_gen [Finite F] (M N N' : gsp 2 F) (σ τ : F ≃+* F
     conjSp 2 F M * fieldSp 2 F σ * (conjSp 2 F N * fieldSp 2 F τ) *
         (conjSp 2 F M * fieldSp 2 F σ)⁻¹ * (conjSp 2 F N' * fieldSp 2 F τ)⁻¹ =
       conjSp 2 F (M * gspFieldMap σ N * gspFieldMap τ M⁻¹ * N'⁻¹) := by
-  have h1 := fieldSp_mul_conjSp' σ N
-  have h2 := fieldSp_mul_conjSp' τ M⁻¹
+  have h1 := GH74.Generic.fieldSp_mul_conjSp σ N
+  have h2 := GH74.Generic.fieldSp_mul_conjSp τ M⁻¹
   have h3 := fieldSp_comm (F := F) σ τ
   calc conjSp 2 F M * fieldSp 2 F σ * (conjSp 2 F N * fieldSp 2 F τ) *
         (conjSp 2 F M * fieldSp 2 F σ)⁻¹ * (conjSp 2 F N' * fieldSp 2 F τ)⁻¹ =

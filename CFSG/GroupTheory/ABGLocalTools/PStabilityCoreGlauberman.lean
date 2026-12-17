@@ -8,6 +8,7 @@ public import Certificates.Certificate8
 public import Certificates.Certificate9
 public import Certificates.Certificate42
 public import Certificates.Certificate43
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -29,15 +30,6 @@ theorem HasSL2Quotient.of_surjective {p : ℕ} {X Y : Type*} [Group X] [Group Y]
 universe u
 
 variable {p : ℕ} [Fact p.Prime]
-
-omit [Fact p.Prime] in
-theorem isPGroup_zpowers_of_pow_eq_one {G : Type*} [Group G] {b : G} (hb : b ^ p = 1) :
-    IsPGroup p (zpowers b) := by
-  rintro ⟨y, hy⟩
-  obtain ⟨k, rfl⟩ := mem_zpowers_iff.mp hy
-  refine ⟨1, Subtype.ext ?_⟩
-  change (b ^ k) ^ p ^ 1 = 1
-  rw [pow_one, ← zpow_natCast, ← zpow_mul, mul_comm, zpow_mul, zpow_natCast, hb, one_zpow]
 
 theorem closure_pair_preimage_eq_top {G : Type*} [Group G] (a b : G) :
     closure ({⟨a, subset_closure (Set.mem_insert _ _)⟩,
@@ -118,7 +110,7 @@ theorem hasSL2Quotient_of_quadratic_generators
         · rw [← h, hc, Set.pair_comm, closure_insert_one, zpowers_eq_closure]
       apply hnp
       rw [hΓd]
-      exact isPGroup_zpowers_of_pow_eq_one hdp
+      exact zjr_isPGroup_zpowers hdp
     let D : CFSG.Glauberman.Lemma62Data p hp V Γ :=
       { ρ := Γ.subtype
         faithful := subtype_injective Γ

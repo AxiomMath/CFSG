@@ -3,6 +3,9 @@ module
 public import CFSG.Quasithin.Recognition.Stroth.Str83G2CaseA
 public import CFSG.Quasithin.Recognition.Stroth.Str86LinearVertexM6
 public import CFSG.Quasithin.MS93.S52iChief
+import CFSG.Mathlib.GroupTheory.GroupAction.Basic
+import CFSG.Mathlib.GroupTheory.Index
+import CFSG.Shared.Mathlib.GroupTheory.Index_3
 
 public section
 
@@ -38,32 +41,6 @@ private theorem caseA_R_eq_centralizer (F : Str83CaseAFrame L1 L2 S a) :
     _ = (S ⊓ Subgroup.centralizer (Z1 L1 L2 S : Set G)) ⊓ Q2 L1 L2 S := by rw [inf_assoc]
     _ = Q1 L1 L2 S ⊓ Q2 L1 L2 S := by rw [F.hF6]
 
-omit [Finite G] in
-private theorem conjugate_centralizer_eq (V : Subgroup G) (w : G) :
-    conjugate (Subgroup.centralizer (V : Set G)) w =
-      Subgroup.centralizer ((conjugate V w : Subgroup G) : Set G) := by
-  ext x
-  constructor
-  · intro hx y hy
-    have hx' : w * x * w⁻¹ ∈ Subgroup.centralizer (V : Set G) :=
-      (mem_conjugate_iff (Subgroup.centralizer (V : Set G)) w x).mp hx
-    have hy' : w * y * w⁻¹ ∈ V := (mem_conjugate_iff V w y).mp hy
-    have h1 := (Subgroup.mem_centralizer_iff.mp hx') (w * y * w⁻¹) hy'
-    calc y * x = w⁻¹ * ((w * y * w⁻¹) * (w * x * w⁻¹)) * w := by group
-      _ = w⁻¹ * ((w * x * w⁻¹) * (w * y * w⁻¹)) * w := by rw [h1]
-      _ = x * y := by group
-  · intro hx
-    rw [mem_conjugate_iff, Subgroup.mem_centralizer_iff]
-    intro v hv
-    have hy : w⁻¹ * v * w ∈ conjugate V w := by
-      apply (mem_conjugate_iff V w (w⁻¹ * v * w)).mpr
-      rw [show w * (w⁻¹ * v * w) * w⁻¹ = v by group]
-      exact hv
-    have h1 := hx (w⁻¹ * v * w) hy
-    exact (calc (w * x * w⁻¹) * v = w * (x * (w⁻¹ * v * w)) * w⁻¹ := by group
-      _ = w * ((w⁻¹ * v * w) * x) * w⁻¹ := by rw [← h1]
-      _ = v * (w * x * w⁻¹) := by group).symm
-
 private theorem caseA_conjugate_R_eq_centralizer
     (F : Str83CaseAFrame L1 L2 S a) (D : Str83CaseAData F) :
     conjugate (str83CaseAR L1 L2 S) D.w =
@@ -81,26 +58,11 @@ private theorem caseA_conjugate_R_eq_centralizer
       Subgroup.centralizer ((conjugate (Z1 L1 L2 S) D.w : Subgroup G) : Set G)
   rw [Subgroup.map_inf_eq _ _ _ (MulAut.conj D.w⁻¹).injective]
   rw [show Subgroup.map (MulAut.conj D.w⁻¹).toMonoidHom (Q2 L1 L2 S) = Q2 L1 L2 S from by
-        simpa [conjugate] using conjugate_eq_self_of_mem_normalizer hQ2norm,
+        simpa [conjugate] using SteinbergBS.conjugate_of_mem_normalizer hQ2norm,
       show Subgroup.map (MulAut.conj D.w⁻¹).toMonoidHom
           (Subgroup.centralizer (Z1 L1 L2 S : Set G)) =
           Subgroup.centralizer ((conjugate (Z1 L1 L2 S) D.w : Subgroup G) : Set G) from by
-        simpa [conjugate] using conjugate_centralizer_eq (Z1 L1 L2 S) D.w]
-
-omit [Finite G] in
-private theorem centralizer_sup_eq (V W : Subgroup G) :
-    Subgroup.centralizer ((V ⊔ W : Subgroup G) : Set G) =
-      Subgroup.centralizer (V : Set G) ⊓ Subgroup.centralizer (W : Set G) := by
-  rw [Subgroup.sup_eq_closure, Subgroup.centralizer_closure]
-  ext x
-  simp only [Subgroup.mem_centralizer_iff, Subgroup.mem_inf, SetLike.mem_coe,
-    Set.mem_union]
-  constructor
-  · intro h
-    exact ⟨fun v hv => h v (Or.inl hv), fun w hw => h w (Or.inr hw)⟩
-  · rintro ⟨hV, hW⟩ z (hz | hz)
-    · exact hV z hz
-    · exact hW z hz
+        simpa [conjugate] using OddStandard.ChengHeld.conjugate_centralizer (Z1 L1 L2 S) D.w]
 
 private theorem caseA_Q2_normal_u3H
     (F : Str83CaseAFrame L1 L2 S a) :
@@ -120,7 +82,7 @@ private theorem caseA_Q2_normalizes_conjugate_V
   rw [← hnormmap]
   have hQ2conj : conjugate (Q2 L1 L2 S) D.w = Q2 L1 L2 S := by
     have hH : u3H L1 L2 S = L2 ⊔ S := by rw [u3H, ← F.hsup2]
-    exact conjugate_eq_self_of_mem_normalizer (caseA_Q2_normal_u3H F (hH ▸ D.hwH2))
+    exact SteinbergBS.conjugate_of_mem_normalizer (caseA_Q2_normal_u3H F (hH ▸ D.hwH2))
   calc Q2 L1 L2 S = conjugate (Q2 L1 L2 S) D.w := hQ2conj.symm
     _ ≤ conjugate (Subgroup.normalizer (Z1 L1 L2 S : Set G)) D.w :=
         Subgroup.map_mono (F.hQ2S.trans F.hSnormV)
@@ -135,7 +97,7 @@ theorem str83_caseA_sup_conjugate_normal
   set U : Subgroup G := V ⊔ conjugate V D.w with hU
   have hH : u3H L1 L2 S = L2 ⊔ S := by rw [u3H, ← F.hsup2]
   have hQ2conj : conjugate (Q2 L1 L2 S) D.w = Q2 L1 L2 S := by
-    exact conjugate_eq_self_of_mem_normalizer (caseA_Q2_normal_u3H F (hH ▸ D.hwH2))
+    exact SteinbergBS.conjugate_of_mem_normalizer (caseA_Q2_normal_u3H F (hH ▸ D.hwH2))
   have hQ2V : Q2 L1 L2 S ≤ Subgroup.normalizer (V : Set G) :=
     F.hQ2S.trans F.hSnormV
   have hQ2U : Q2 L1 L2 S ≤ Subgroup.normalizer (U : Set G) :=
@@ -181,16 +143,16 @@ theorem str83_caseA_R0_eq_centralizer
         Subgroup.centralizer
           ((Z1 L1 L2 S ⊔ conjugate (Z1 L1 L2 S) D.w : Subgroup G) : Set G) := by
   rw [str83CaseAR0, caseA_conjugate_R_eq_centralizer F D, caseA_R_eq_centralizer F,
-    centralizer_sup_eq]
+    LocalAnalysis.UniquenessCase.UC22.InS3.UC49.centralizer_sup_eq_inf]
   ac_rfl
 
 theorem str83_caseA_R0_normal
     (F : Str83CaseAFrame L1 L2 S a) (D : Str83CaseAData F) :
     u3H L1 L2 S ≤ Subgroup.normalizer (str83CaseAR0 L1 L2 S D.w : Set G) := by
   rw [str83_caseA_R0_eq_centralizer F D]
-  refine Subgroup.le_normalizer_inf (caseA_Q2_normal_u3H F) ?_
+  refine section13_le_normalizer_inf (caseA_Q2_normal_u3H F) ?_
   exact (str83_caseA_sup_conjugate_normal F D).trans
-    (CFSG.Quasithin.normalizer_le_normalizer_centralizer
+    (normalizer_le_centralizer_normalizer
       (Z1 L1 L2 S ⊔ conjugate (Z1 L1 L2 S) D.w))
 
 omit [Finite G] in
@@ -233,7 +195,7 @@ theorem str83_caseA_fixed_point_free_mod_R0
       rw [hq'def]
       group
     exact str83_caseA_centralizer_mod_R F D hd0D hd0neG hq'Q2 (by rw [heq]; exact hR0leR hconj)
-  exact ⟨hqR, (mem_conjugate_iff (str83CaseAR L1 L2 S) D.w q).mpr (by simpa [hq'def] using hq'R)⟩
+  exact ⟨hqR, (ComponentClassification.LiteratureLocal.mem_conjugate_iff' (str83CaseAR L1 L2 S) D.w q).mpr (by simpa [hq'def] using hq'R)⟩
 
 theorem str83_caseA_chiefStep_noncentral
     (F : Str83CaseAFrame L1 L2 S a) (D : Str83CaseAData F) {L N : Subgroup G}
@@ -330,7 +292,7 @@ theorem str83_caseA_chiefStep_noncentral
   rw [htop, hbot] at hlift
   exact top_ne_bot hlift
 
-private theorem suzukiU_not_isMulCommutative
+public theorem suzukiU_not_isMulCommutative
     {K : Type} [Field K] [Finite K] {a : ℕ} (ha : 1 ≤ a)
     (hK : Nat.card K = 2 ^ (2 * a + 1)) :
     ¬ IsMulCommutative (suzukiU a K) := by
@@ -407,7 +369,7 @@ private theorem szSbar_comm_of_quotient_comm
     QuotientGroup.quotientKerEquivOfSurjective φ hφ
   let e0 : (↥S ⧸ (Q1 L1 L2 S).subgroupOf S) ≃* (↥S ⧸ φ.ker) :=
     QuotientGroup.quotientMulEquivOfEq hker.symm
-  exact CFSG.QuasiDihedralFusion.isMulCommutative_of_mulEquiv (e0.trans e1) hcomm
+  exact LocalAnalysis.WeakClosure81.fourFive_isMulCommutative_of_mulEquiv (e0.trans e1) hcomm
 
 private theorem caseA_Q1_relIndex_S
     (F : Str83CaseAFrame L1 L2 S a) :
@@ -450,7 +412,7 @@ theorem str83_caseA_R_relIndex_Q2
   rw [← CFSG.QuasithinUnique.C5.relIndex_sup_eq_of_le_normalizer hQ2NQ1]
   rw [sup_comm, F.hT2, caseA_Q1_relIndex_S F]
 
-private theorem caseA_relIndex_centralizer_le
+public theorem caseA_relIndex_centralizer_le
     (F : Str83CaseAFrame L1 L2 S a) (D : Str83CaseAData F) {t : G}
     (htV : t ∈ Z1 L1 L2 S) :
     (Subgroup.centralizer (Subgroup.zpowers t)).relIndex (Q2 L1 L2 S) ≤
@@ -473,7 +435,7 @@ private theorem caseA_relIndex_centralizer_le
       (Q2 L1 L2 S)]
     rw [Subgroup.zpowers_eq_closure, Subgroup.centralizer_closure, inf_comm]
   rw [hEq]
-  exact (Subgroup.relIndex_le_of_le_left hRleC (D15Proof.relIndex_ne_zero _ _)).trans
+  exact (Subgroup.relIndex_le_of_le_left hRleC (relIndex_ne_zero_of_finite' _ _)).trans
     (le_of_eq (str83_caseA_R_relIndex_Q2 F D))
 
 theorem str83_caseA_chiefSeries_count_le_two
@@ -521,7 +483,7 @@ theorem str83_caseA_chiefSeries_count_le_two
     F112W.isChiefSeriesFrom_unique (q2_le_u3H L1 L2 S) hserFull hserQ
   omega
 
-private theorem caseA_lt_R_Q2
+public theorem caseA_lt_R_Q2
     (F : Str83CaseAFrame L1 L2 S a) (D : Str83CaseAData F) :
     str83CaseAR L1 L2 S < Q2 L1 L2 S := by
   have ha := F.ha
@@ -534,105 +496,6 @@ private theorem caseA_lt_R_Q2
   have hq : 1 < 2 ^ (2 * a + 1) := Nat.one_lt_two_pow (by omega)
   have hq2 : 1 < (2 ^ (2 * a + 1)) ^ 2 := by nlinarith
   omega
-
-private theorem caseA_single_factor_false
-    (F : Str83CaseAFrame L1 L2 S a) (D : Str83CaseAData F)
-    (hstep : IsChiefStep (u3H L1 L2 S) (Q2 L1 L2 S) (str83CaseAR0 L1 L2 S D.w)
-      (Q2 L1 L2 S)) :
-    False := by
-  classical
-  have hR0Q : str83CaseAR0 L1 L2 S D.w ≤ Q2 L1 L2 S :=
-    (caseA_R0_le_R D.w).trans inf_le_right
-  have hR0ne : str83CaseAR0 L1 L2 S D.w ≠ Q2 L1 L2 S := by
-    intro h
-    have hlt : str83CaseAR L1 L2 S < Q2 L1 L2 S := caseA_lt_R_Q2 F D
-    exact (not_le_of_gt hlt) ((le_of_eq h.symm).trans (caseA_R0_le_R D.w))
-  have hQH : Q2 L1 L2 S ≤ u3H L1 L2 S := q2_le_u3H L1 L2 S
-  have hQ2p : IsPGroup 2 (Q2 L1 L2 S) := pCoreOf_isPGroup 2 (P2 L1 L2 S)
-  have hch : ∀ J : Subgroup G, u3H L1 L2 S ≤ Subgroup.normalizer (J : Set G) →
-      str83CaseAR0 L1 L2 S D.w ≤ J → J ≤ Q2 L1 L2 S →
-        J = str83CaseAR0 L1 L2 S D.w ∨ J = Q2 L1 L2 S := by
-    intro J hJ hR0J hJQ
-    exact hstep.2.2.2 J ⟨hJQ, fun g hg x hx =>
-      (Subgroup.mem_normalizer_iff.mp (hJ hg) x).mp hx⟩ hR0J hJQ
-  have hcommut : ⁅Q2 L1 L2 S, Q2 L1 L2 S⁆ ≤ str83CaseAR0 L1 L2 S D.w :=
-    CFSG.Quasithin.MS93.S52i.commutator_le_of_chief hQH (str83_caseA_R0_normal F D)
-      (caseA_Q2_normal_u3H F) hR0Q hR0ne hQ2p hch
-  have hcommR : ⁅Q2 L1 L2 S, Q2 L1 L2 S⁆ ≤ str83CaseAR L1 L2 S :=
-    hcommut.trans (caseA_R0_le_R D.w)
-  have hSP1 : S ≤ P1 L1 L2 S :=
-    (le_sup_right : S ≤ bigB L1 L2 S).trans le_sup_right
-  have hSNQ1 : S ≤ Subgroup.normalizer (Q1 L1 L2 S : Set G) :=
-    hSP1.trans (le_normalizer_pCoreOf 2 (P1 L1 L2 S))
-  have hQ2NQ1 : Q2 L1 L2 S ≤ Subgroup.normalizer (Q1 L1 L2 S : Set G) :=
-    F.hQ2S.trans hSNQ1
-  have hQ2NR : Q2 L1 L2 S ≤ Subgroup.normalizer (str83CaseAR L1 L2 S : Set G) :=
-    Subgroup.le_normalizer_inf hQ2NQ1 (Subgroup.le_normalizer (H := Q2 L1 L2 S))
-  have : (str83CaseAR L1 L2 S).subgroupOf (Q2 L1 L2 S) |>.Normal :=
-    Subgroup.normal_subgroupOf_of_le_normalizer hQ2NR
-  have hQcomm : IsMulCommutative
-      (↥(Q2 L1 L2 S) ⧸ (str83CaseAR L1 L2 S).subgroupOf (Q2 L1 L2 S)) := by
-    refine (Subgroup.Normal.quotient_commutative_iff_commutator_le
-      (N := (str83CaseAR L1 L2 S).subgroupOf (Q2 L1 L2 S))).mpr ?_
-    rw [commutator_def, Subgroup.commutator_le]
-    intro x hx y hy
-    rw [Subgroup.mem_subgroupOf]
-    exact hcommR (Subgroup.commutator_mem_commutator x.2 y.2)
-  have hsubEq : (Q1 L1 L2 S).subgroupOf (Q2 L1 L2 S) =
-      (str83CaseAR L1 L2 S).subgroupOf (Q2 L1 L2 S) := by
-    ext x
-    rw [Subgroup.mem_subgroupOf, Subgroup.mem_subgroupOf, str83CaseAR, Subgroup.mem_inf]
-    exact ⟨fun hx => ⟨hx, x.2⟩, fun hx => hx.1⟩
-  have : (Q1 L1 L2 S).subgroupOf (Q2 L1 L2 S) |>.Normal :=
-    Subgroup.normal_subgroupOf_of_le_normalizer hQ2NQ1
-  have : (Q1 L1 L2 S).subgroupOf S |>.Normal :=
-    Subgroup.normal_subgroupOf_of_le_normalizer hSNQ1
-  have hQ2Q1NQ1 : Q2 L1 L2 S ⊔ Q1 L1 L2 S ≤
-      Subgroup.normalizer (Q1 L1 L2 S : Set G) := by
-    rw [sup_comm, F.hT2]
-    exact hSNQ1
-  have : (Q1 L1 L2 S).subgroupOf (Q2 L1 L2 S ⊔ Q1 L1 L2 S) |>.Normal :=
-    Subgroup.normal_subgroupOf_of_le_normalizer hQ2Q1NQ1
-  let eY : ↥(Q2 L1 L2 S ⊔ Q1 L1 L2 S) ≃* ↥S :=
-    MulEquiv.subgroupCongr (by rw [sup_comm, F.hT2])
-  let e3 : (↥(Q2 L1 L2 S ⊔ Q1 L1 L2 S) ⧸
-        (Q1 L1 L2 S).subgroupOf (Q2 L1 L2 S ⊔ Q1 L1 L2 S)) ≃*
-      (↥S ⧸ (Q1 L1 L2 S).subgroupOf S) :=
-    QuotientGroup.congr ((Q1 L1 L2 S).subgroupOf (Q2 L1 L2 S ⊔ Q1 L1 L2 S))
-      ((Q1 L1 L2 S).subgroupOf S) eY (by
-        ext y
-        constructor
-        · rintro ⟨x, hx, hxy⟩
-          have hxy' : (x : G) = (y : G) := congrArg Subtype.val hxy
-          show (y : G) ∈ Q1 L1 L2 S
-          rw [← hxy']
-          exact Subgroup.mem_subgroupOf.mp hx
-        · intro hy
-          refine ⟨eY.symm y, ?_, eY.apply_symm_apply y⟩
-          have hcoe : ((eY.symm y : ↥(Q2 L1 L2 S ⊔ Q1 L1 L2 S)) : G) = (y : G) := rfl
-          show (eY.symm y : G) ∈ Q1 L1 L2 S
-          rw [hcoe]
-          exact Subgroup.mem_subgroupOf.mp hy)
-  let eQR : (↥(Q2 L1 L2 S) ⧸ (str83CaseAR L1 L2 S).subgroupOf (Q2 L1 L2 S)) ≃*
-      (↥S ⧸ (Q1 L1 L2 S).subgroupOf S) :=
-    (QuotientGroup.quotientMulEquivOfEq hsubEq.symm).trans
-      ((QuotientGroup.quotientInfEquivProdNormalizerQuotient (Q2 L1 L2 S) (Q1 L1 L2 S)
-        hQ2NQ1).trans e3)
-  have hScomm : IsMulCommutative (↥S ⧸ (Q1 L1 L2 S).subgroupOf S) :=
-    CFSG.QuasiDihedralFusion.isMulCommutative_of_mulEquiv eQR hQcomm
-  have : (Q1 L1 L2 S).subgroupOf S |>.Normal :=
-    Subgroup.normal_subgroupOf_of_le_normalizer hSNQ1
-  have hszcomm : IsMulCommutative (szSbar L1 L2 S) :=
-    szSbar_comm_of_quotient_comm F hScomm
-  obtain ⟨X0, e, -, -, -, hSmap, -⟩ := exists_equiv_z1_sylow
-    (K := GaloisField 2 (2 * a + 1)) (GaloisField.card 2 (2 * a + 1) (by omega))
-    F.hF F.hB F.ha F.hSz F.hL2 F.hII F.hJ
-  let eSU : szSbar L1 L2 S ≃* suzukiU a (GaloisField 2 (2 * a + 1)) :=
-    (e.subgroupMap (szSbar L1 L2 S)).trans (MulEquiv.subgroupCongr hSmap)
-  have hUcomm : IsMulCommutative (suzukiU a (GaloisField 2 (2 * a + 1))) :=
-    CFSG.QuasiDihedralFusion.isMulCommutative_of_mulEquiv eSU hszcomm
-  exact suzukiU_not_isMulCommutative F.ha
-    (GaloisField.card 2 (2 * a + 1) (by omega)) hUcomm
 
 end CFSG.Quasithin.Stroth
 

@@ -1,6 +1,7 @@
 module
 
 public import CFSG.RankThree.PartTwo.Sec15.F153Bridge
+import CFSG.Mathlib.GroupTheory.IsSubnormal
 
 public section
 
@@ -18,7 +19,7 @@ theorem sup_ne_top_of_pCoreOf_ne_bot (h : TheoremFourHyp G) {Y S : Subgroup G}
   intro htop
   have : IsSimpleGroup G := h.isSimpleGroup
   have hle : CFSG.Open.pCoreOf 2 Y ≤ CFSG.Open.pCoreOf 2 (Y ⊔ S) := by
-    rw [← Push153.inf_pCoreOf_sup_eq hSY]
+    rw [← Sec20.Res6.inf_pCoreOf_sup_eq hSY]
     exact inf_le_right
   have hne : CFSG.Open.pCoreOf 2 (Y ⊔ S) ≠ ⊥ := fun h0 => hO2 (le_bot_iff.mp (h0 ▸ hle))
   have hn : (CFSG.Open.pCoreOf 2 (Y ⊔ S)).Normal := by
@@ -69,7 +70,7 @@ theorem nonempty_centerQuotient_equiv_of_simple {Q T : Type} [Group Q] [Group T]
     obtain ⟨a, rfl⟩ := QuotientGroup.mk_surjective a
     obtain ⟨b, rfl⟩ := QuotientGroup.mk_surjective b
     exact ⟨a, b, fun h => hab (by rw [← QuotientGroup.mk_mul, ← QuotientGroup.mk_mul, h])⟩
-  have hc : Subgroup.center Q = ⊥ := CFSG.RankThree.PartTwo.Sec15.center_eq_bot_of_isSimpleGroup hQs hnab
+  have hc : Subgroup.center Q = ⊥ := sd_center_eq_bot_of_simple hQs hnab
   exact ⟨((QuotientGroup.quotientMulEquivOfEq hc).trans QuotientGroup.quotientBot).trans e⟩
 
 end CFSG.RankThree.PartTwo.Sec15.F153

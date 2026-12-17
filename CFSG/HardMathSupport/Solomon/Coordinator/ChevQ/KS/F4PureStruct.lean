@@ -2,6 +2,7 @@ module
 
 public import CFSG.HardMathSupport.Solomon.Coordinator.ChevQ.KS.F4StdModel
 public import CFSG.HardMathSupport.Solomon.Coordinator.ChevQ.KS.F4SU3Rank
+import CFSG.Mathlib.FieldTheory.IsAlgClosed.AlgebraicClosure
 
 public section
 
@@ -51,7 +52,7 @@ theorem frame_omega_eq_pow {a : Fin Tag.F4.rank → Lˣ} {ω : Lˣ} {k : Fin Tag
   have hb3 : ∀ i, ∃ n : ℕ, n < 3 ∧ b i = ω ^ n := by
     intro i
     have h1 := hchar (Pi.single i 1)
-    rw [rootChar_single'] at h1
+    rw [StandardType.TableBF4.rootChar_single_F4] at h1
     refine ⟨((lab1 σ κ (Pi.single i 1) + 2 * lab2 σ κ (Pi.single i 1)) % 3).toNat, ?_, ?_⟩
     · omega
     · rw [h1, ← zpow_natCast, zpow_eq_zpow_iff_mod hω3 hω1]
@@ -275,7 +276,7 @@ theorem f4EightStruct_lang {K : Type} [Group K] [Finite K]
     exists_langSetup_F4_of_orderOf_eq_three hpK (e u) hs
   have hq8 : S.D.q = 8 := by rw [hq, hcardK]; norm_num
   have hpL : ((3 : ℕ) : AlgebraicClosure (GaloisField 2 3)) ≠ 0 :=
-    LieSemisimple.natCast_ne_zero_algebraicClosure Nat.prime_three hpK
+    natCast_ne_zero_algebraicClosure Nat.prime_three hpK
   have : CharP (AlgebraicClosure (GaloisField 2 3)) 2 := inferInstance
   set ι' : K →* ModGL Tag.F4 (AlgebraicClosure (GaloisField 2 3)) := ι.comp e.toMonoidHom with hι'
   have hinj' : Function.Injective ι' := hinj.comp e.injective
@@ -300,7 +301,7 @@ theorem f4EightStruct_lang {K : Type} [Group K] [Finite K]
         CFSG.IsQuasisimple (rationalComponent S.ρ S.Γ (rootCharHom a) i) ∧
           J.map ι' = rationalComponent S.ρ S.Γ (rootCharHom a) i := fun J hJ =>
     components_of_langSetup S Nat.prime_three ι' hinj' hrange' (MulAut.conj u) hβ hT hap h1 hTame
-      (by rwa [KSF4Rank.fixSubgroup_conj_eq'])
+      (by rwa [b3Lie_fixSubgroup_conj])
   have hmap : ∀ {A B : Subgroup K}, A.map ι' = B.map ι' → A = B := fun h =>
     Subgroup.map_injective hinj' h
   have hequiv : ∀ (J : Subgroup K) (i : KernelComponent (rootCharHom a)),
@@ -313,8 +314,8 @@ theorem f4EightStruct_lang {K : Type} [Group K] [Finite K]
   have hS1 : ∀ P : Subgroup K, P ≤ Subgroup.centralizer ({u} : Set K) → ⁅P, P⁆ = P →
       P ≤ GLALayer (Subgroup.centralizer ({u} : Set K)) := by
     intro P hP hperf
-    have := hlayer P (by rwa [KSF4Rank.fixSubgroup_conj_eq']) hperf
-    rwa [KSF4Rank.fixSubgroup_conj_eq'] at this
+    have := hlayer P (by rwa [b3Lie_fixSubgroup_conj]) hperf
+    rwa [b3Lie_fixSubgroup_conj] at this
   obtain ⟨ω, k, hω3, hω1, hk3, hak⟩ := exists_omega_param hap
   have hk0 : ∃ i, k i ≠ 0 := by
     by_contra hcon
@@ -329,7 +330,7 @@ theorem f4EightStruct_lang {K : Type} [Group K] [Finite K]
       obtain ⟨i₂, -, e₂⟩ := hkey J₂ h₂
       exact Or.inl (hmap (by rw [e₁, e₂, KSF4Std.eq_of_kernelB hω3 hω1 hak hB i₁ i₂]))
     · obtain ⟨i, -, hJi⟩ := hkey J hJ
-      exact Bal209F4Aux.isLieQuot_mulEquiv (hequiv J i hJi).symm
+      exact Dickson.Bal207.Glue.isLieQuot_congr (hequiv J i hJi).symm
         (classB_isB3 S hT hap hq8 hpL hω3 hω1 hak hB i).2
   · obtain ⟨hgood, hcnt⟩ := classesA2A2_U3 S hT hap h1 hq8 hTame hω3 hω1 hk3 hk0 hak hA
     refine ⟨hS1, fun J₁ J₂ J₃ h₁ h₂ h₃ => ?_, Or.inr fun J hJ => ?_⟩
@@ -342,21 +343,13 @@ theorem f4EightStruct_lang {K : Type} [Group K] [Finite K]
       · exact Or.inr (Or.inr (hmap (by rw [e₂, e₃, h])))
     · obtain ⟨i, -, hJi⟩ := hkey J hJ
       obtain ⟨-, hU, hd⟩ := hgood i
-      refine ⟨Bal209F4Aux.isLieQuot_mulEquiv (hequiv J i hJi).symm hU, ?_⟩
+      refine ⟨Dickson.Bal207.Glue.isLieQuot_congr (hequiv J i hJi).symm hU, ?_⟩
       have hmem : ι' u ∈ J.map ι' := by
         rw [hJi]
         have : ι' u = rootDiagUnit Tag.F4 a := hxι
         rw [this]
         exact hd
       exact (Subgroup.mem_map_iff_mem hinj').1 hmem
-
-theorem map_map_symm {K G : Type*} [Group K] [Group G] (e : K ≃* G) (H : Subgroup K) :
-    (H.map (e : K →* G)).map (e.symm : G →* K) = H := by
-  rw [Subgroup.map_map]
-  have : (e.symm : G →* K).comp (e : K →* G) = MonoidHom.id K := by
-    ext x
-    simp
-  rw [this, Subgroup.map_id]
 
 theorem f4EightStruct_of_core_iso (hCore : F4LocalOneAux.F4EightOPrimeCore)
     (hIso : KSF4Std.F4IsoStatement) : F4EightStruct := by
@@ -369,12 +362,12 @@ theorem f4EightStruct_of_core_iso (hCore : F4LocalOneAux.F4EightOPrimeCore)
     hCore (GaloisField 2 3) hcardK (e u) hs
   refine ⟨fun J hJ => ?_, f4EightStruct_lang e u hu3⟩
   have h1 := glaPComponent_map_equiv e hJ
-  rw [map_centralizer_singleton_equiv e u] at h1
-  have h3 := KSF4Std.isComponentOf_of_glaPComponent_of_core_eq_bot hC h1
+  rw [ComponentClassification.HSFLit.map_centralizer_singleton e u] at h1
+  have h3 := Dickson.I271.isComponentOf_of_glaPComponent_of_core hC h1
   have h4 := CFSG.SignalizerFunctorTheorem.TransportA.isComponentOf_map e.symm h3
   have hC' : (Subgroup.centralizer ({e u} : Set _)).map (e.symm : _ →* K) =
       Subgroup.centralizer ({u} : Set K) := by
-    rw [← map_centralizer_singleton_equiv e u]
+    rw [← ComponentClassification.HSFLit.map_centralizer_singleton e u]
     exact map_map_symm e _
   have hJ' : (J.map e.toMonoidHom).map (e.symm : _ →* K) = J := map_map_symm e J
   rwa [hJ', hC'] at h4

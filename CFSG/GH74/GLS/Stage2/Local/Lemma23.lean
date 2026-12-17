@@ -52,11 +52,6 @@ section L23
 
 variable {G : Type} [Group G] [Finite G] {z : G} {k : Kind} {S : Subgroup G}
 
-omit [Finite G] in
-theorem LC_subgroupOf (z : G) :
-    (LC z).subgroupOf (Cen z) = oPrimePResidual 2 ↥(Cen z) ⊓ (InnerE z).comap (toBar z) :=
-  Subgroup.comap_map_eq_self_of_injective (Cen z).subtype_injective _
-
 theorem oPrimePResidual_Cen_normal (z : G) : (oPrimePResidual 2 ↥(Cen z)).Normal := by
   constructor
   intro n hn g
@@ -71,13 +66,13 @@ theorem mem_LC_of_toBar_mem (z : G) {s : G} (hs : s ∈ Cen z) (h2 : ∃ a : ℕ
     (h : toBar z ⟨s, hs⟩ ∈ LBar z) : s ∈ LC z := by
   have hN := oPrimePResidual_Cen_normal z
   unfold LBar barOf at h
-  rw [LC_subgroupOf] at h
+  rw [Stage1.Thm6.Prod.LC_subgroupOf] at h
   obtain ⟨c, hc, hcs⟩ := h
   have h1 : toBar z ⟨s, hs⟩ ∈ (oPrimePResidual 2 ↥(Cen z)).map (toBar z) := ⟨c, hc.1, hcs⟩
   have h3 := mem_of_twoElt_of_map_mem (toBar z) (oPrimePResidual 2 ↥(Cen z)) (x := ⟨s, hs⟩)
     (by rwa [Subgroup.orderOf_mk]) (odd_card_ker_toBar z) h1
   have h4 : (⟨s, hs⟩ : ↥(Cen z)) ∈ (LC z).subgroupOf (Cen z) := by
-    rw [LC_subgroupOf]
+    rw [Stage1.Thm6.Prod.LC_subgroupOf]
     refine ⟨h3, ?_⟩
     show toBar z ⟨s, hs⟩ ∈ InnerE z
     rw [← hcs]
@@ -90,26 +85,10 @@ theorem orderOf_mem_S (h : Stage2Ctx G z k S) {s : G} (hs : s ∈ S) :
   obtain ⟨a, ha⟩ := (IsPGroup.iff_orderOf (p := 2) (G := ↥S)).mp h.sylow.isPGroup ⟨s, hs⟩
   exact ⟨a, by rw [Subgroup.orderOf_mk] at ha; exact ha⟩
 
-theorem isPGroup_quotient_of_oResidual_le' {X : Type*} [Group X] [Finite X] {p : ℕ}
-    [hp : Fact p.Prime] (L : Subgroup X) [L.Normal] (hL : oResidual p X ≤ L) :
-    IsPGroup p (X ⧸ L) := by
-  intro q
-  obtain ⟨x, rfl⟩ := QuotientGroup.mk_surjective q
-  obtain ⟨a, m, hm, hord⟩ :=
-    Nat.exists_eq_pow_mul_and_not_dvd (orderOf_pos x).ne' p hp.out.one_lt.ne'
-  refine ⟨a, ?_⟩
-  rw [← QuotientGroup.mk_pow, QuotientGroup.eq_one_iff]
-  apply hL
-  apply Subgroup.subset_closure
-  change Nat.Coprime (orderOf (x ^ p ^ a)) p
-  rw [orderOf_pow_of_dvd (pow_ne_zero a hp.out.ne_zero) (Dvd.intro _ hord.symm), hord,
-    Nat.mul_div_cancel_left m (pow_pos hp.out.pos a)]
-  exact (Nat.coprime_comm.mp ((Nat.Prime.coprime_iff_not_dvd hp.out).mpr hm))
-
 theorem LBar_normal (z : G) : (LBar z).Normal := by
   unfold LBar barOf
   have := Stage1.Thm6.Prod.LC_normal z
-  exact Subgroup.Normal.map inferInstance (toBar z) (toBar_surjective z)
+  exact Subgroup.Normal.map inferInstance (toBar z) (Stage1.Thm6.Prod.toBar_surj z)
 
 theorem oResidual_perm3_ne_top : oResidual 2 (Equiv.Perm (Fin 3)) ≠ ⊤ := by
   intro h
@@ -172,7 +151,7 @@ theorem Stage1M12.index_facts (hM : Stage1M12 G z S) :
     exact le_sup_left
   have hdvd : (LBar z).index ∣ 6 := hW6 ▸ Subgroup.index_dvd_of_le hWle
   have hPG : IsPGroup 2 (CentralizerBar z ⧸ LBar z) :=
-    isPGroup_quotient_of_oResidual_le' (LBar z) (by rw [hLeq])
+    RankThree.Transfer.isPGroup_quotient_of_oResidual_le (LBar z) (by rw [hLeq])
   obtain ⟨n, hn⟩ := hPG.exists_card_eq
   have hcardL : Nat.card (CentralizerBar z ⧸ LBar z) ∣ 6 := hdvd
   rw [hn] at hcardL
@@ -222,7 +201,7 @@ theorem Stage2Ctx.m12_RC (h : Stage2Ctx G z k S) (hM : Stage1M12 G z S) :
     apply hne
     have htop : (S.subgroupOf (Cen z)).map (piL z) = ⊤ :=
       map_eq_top_of_isPGroup_of_odd_index (piL z)
-        ((QuotientGroup.mk'_surjective _).comp (toBar_surjective z)) hPG _ h.sylow_index_odd
+        ((QuotientGroup.mk'_surjective _).comp (Stage1.Thm6.Prod.toBar_surj z)) hPG _ h.sylow_index_odd
     have hS_le : S ≤ LC z := by
       have : RC S z ≤ LC z := inf_le_right
       rw [hRS] at this
@@ -241,14 +220,6 @@ theorem Stage2Ctx.m12_RC (h : Stage2Ctx G z k S) (hM : Stage1M12 G z S) :
       rw [Nat.card_eq_one_iff_unique]
       exact ⟨⟨fun a b => (hsub a).trans (hsub b).symm⟩, ⟨1⟩⟩
     exact Subgroup.index_eq_one.mp hcard1
-
-theorem conjugate_eq_self_of_mem_normalizer {X : Type*} [Group X] {H : Subgroup X} {g : X}
-    (hg : g ∈ normalizer (H : Set X)) : conjugate H g = H := by
-  ext x
-  show x ∈ H.map (MulAut.conj g⁻¹).toMonoidHom ↔ x ∈ H
-  rw [Subgroup.mem_map_equiv]
-  have := (Subgroup.mem_normalizer_iff.mp hg x).symm
-  simpa using this
 
 theorem Stage2Ctx.lemma23_ab (h : Stage2Ctx G z k S) :
     ((RC S z).relIndex S ≤ 4 ∧ ((RC S z).relIndex S = 4 → ∃ ε : Bool, k = Kind.l4 ε)) ∧
@@ -288,7 +259,7 @@ theorem Stage2Ctx.lemma23_ab (h : Stage2Ctx G z k S) :
       rw [Subgroup.mem_centralizer_iff]
       intro a ha
       exact hL.pair.prod.2.1 a ha b hb
-    have := conjugate_eq_self_of_mem_normalizer (hnorm hbar)
+    have := Quasithin.SteinbergBS.conjugate_of_mem_normalizer (hnorm hbar)
     rw [hc1] at this
     exact hL.pair.ne this.symm
   | mcl hS =>

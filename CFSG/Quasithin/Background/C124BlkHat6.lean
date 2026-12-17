@@ -76,7 +76,7 @@ theorem spec4cHat6_holds : Spec4cHat6 := by
       group
     rw [hker] at h1
     have h2 := Subgroup.mem_map_of_mem L.subtype h1
-    rw [← pCoreOf_eq_map_pCore] at h2
+    rw [← C2A3Orbits.pCoreOf_eq_map_pCore] at h2
     exact h2
   obtain ⟨β, hβs, hβk, hβe⟩ := exists_blockHomNat hV hL hB.VL_le hB.U_eq Γ₀ π hπ
   have hcne : c - 1 ≠ 0 := sub_ne_zero.2 hc1

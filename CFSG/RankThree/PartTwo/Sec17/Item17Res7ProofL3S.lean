@@ -2,6 +2,7 @@ module
 
 public import CFSG.RankThree.PartTwo.Sec17.Item17Res6ProofJ2
 public import CFSG.RankThree.PartTwo.Sec17.Item17Res7ProofL3Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -52,7 +53,7 @@ theorem item1717One_of_l3 (hA : KS17L3AutCent) (hT : KS17L3TwoCent) [(kerAO2 A Y
   have hS2 : IsPGroup 2 S := (isPiSubgroup_piOf_iff Nat.prime_two S).mp h.mem_qStar_two.prop.2
   have hSQ : S ∈ scriptQ A (lB A) := h.mem_qStar_two.prop.1.1
   have hAS : A ≤ Subgroup.normalizer ((S ⊓ Y₀ : Subgroup G) : Set G) :=
-    Late.le_normalizer_inf hSQ.1.2.2 h.le_normalizer_y0
+    LocalAnalysis.SteinbergBV.ConstantRank.le_normalizer_inf hSQ.1.2.2 h.le_normalizer_y0
   refine ⟨le_antisymm (le_sup_cQuot_of_l3 hA h h142 hLsurj hAnorm hSM hB9 hq3 hiso h91 h98)
     (sup_le inf_le_left inf_le_left), ?_⟩
   have hBR : B ≤ Subgroup.normalizer (R : Set _) :=

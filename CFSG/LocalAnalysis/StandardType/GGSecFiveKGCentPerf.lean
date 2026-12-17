@@ -60,7 +60,7 @@ theorem ggKGCent_commutator_eq_top {K : Type*} [Group K] {D : UniversalRootDatum
       omega
     · simp at hj
   · intro z hz
-    obtain ⟨c, rfl⟩ := ((hE.param _ (single_mem_roots i)).1 z).mp hz
+    obtain ⟨c, rfl⟩ := ((hE.param _ (AGLEmbeddingD2.Tits.GN516.CardPar.cpSingleMem i)).1 z).mp hz
     obtain ⟨φ, -, hφu, -⟩ := hE.rankOne i
     have hle : (commutator (Matrix.SpecialLinearGroup (Fin 2) F)).map φ ≤ commutator K := by
       rw [commutator_def, commutator_def, Subgroup.map_commutator]

@@ -2,12 +2,13 @@ module
 
 public import CFSG.Milestones.ASVolI.F48.Small.Trans
 public import CFSG.Quasithin.Vol2.TwoF4F48Eqv
-public import Certificates.Certificate15080
 public import CFSG.Milestones.ASVolI.F4K.Main
 import all CFSG.Milestones.ASVolI.F4
 import all CFSG.Milestones.ASVolI.F4Reductions
 public import CFSG.Milestones.ASVolI.F48.Small.Base
 public import CFSG.Quasithin.Vol2.GoldschmidtF431TwoF4Thm
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Shared.Milestones.ASVolI.F4Native
 
 public section
 
@@ -32,7 +33,7 @@ theorem burnsideF48s_twoF4_chart {E : Type} [Group E] {Gp M₁ M₂ : Subgroup E
         ∀ x : ↥(M₁ ⊔ M₂), (x : E) ∈ M₂ ↔
           ((θ x : ↥(twoF4H ⊔ twoF4N)) : Equiv.Perm (Fin 1755)) ∈ twoF4H) := by
   have := hyp.normal
-  obtain ⟨a, K, fK, finK, charK, hscope, hfa, marking, h1, h2⟩ := burnsideF4gF4Two_chart_F4tw hyp
+  obtain ⟨a, K, fK, finK, charK, hscope, hfa, marking, h1, h2⟩ := burnsideF4g_chart_F4tw hyp
   have ha : a = 0 := by omega
   subst ha
   let := fK
@@ -42,10 +43,10 @@ theorem burnsideF48s_twoF4_chart {E : Type} [Group E] {Gp M₁ M₂ : Subgroup E
   have hK : Nat.card K = 2 := by simpa using hK'
   have hcen : Subgroup.center ↥(reeGroup K 0) = ⊥ := by
     have := large_Ree_fixed_group_center_trivial 0 K hK'
-    rwa [burnsideF4gF4Two_reeGroup_eq]
-  obtain ⟨q, hq⟩ := burnsideF4gF4Two_exists_quotEquiv hcen
+    rwa [burnsideF4h_ree_reeGroup_eq]
+  obtain ⟨q, hq⟩ := burnsideF4h_ree_exists_quotEquiv hcen
   obtain ⟨Φ, hΦ⟩ := burnsideF4gF4Two_key hK
-  let e1 : ↥(reeGroup K 0) ≃* Gm K 0 := MulEquiv.subgroupCongr burnsideF4gF4Two_reeGroup_eq
+  let e1 : ↥(reeGroup K 0) ≃* Gm K 0 := MulEquiv.subgroupCongr burnsideF4h_ree_reeGroup_eq
   let Ψ0 : ↥(reeGroup K 0) ≃* ↥Gp := q.trans marking
   let Ψ : ↥Gp ≃* ↥twoF4M := Ψ0.symm.trans (e1.trans Φ)
   have hGp : Gp = ⊤ := burnsideF4gF4Two_eq_top hyp.centralizer_trivial Ψ

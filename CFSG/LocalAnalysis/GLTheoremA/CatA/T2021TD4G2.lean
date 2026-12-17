@@ -5,6 +5,10 @@ import CFSG.RankThree.PartTwo.Sec4.HeringK419G2
 import CFSG.RankThree.PartTwo.Sec4.HeringK419U33
 import CFSG.LocalAnalysis.GLTheoremB.MovingAround.Proofs.Inputs2311g
 public import CFSG.Quasithin.Recognition.CertU33DcPG
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Shared.LieType.Steinberg.G2.Perfect
+import CFSG.Shared.Mathlib.Algebra.Ring.GeomSum
+import CFSG.Shared.Quasithin.EmptyFaithfulMultiple.G2TwoUnitary
 
 public section
 
@@ -20,9 +24,6 @@ open CFSG.HardMathSupport.Dickson.DefCharOuter.TrialityChar3 (fixSubgroupFieldAc
 
 section Elementary
 
-private theorem t2021TD4G2_four_le {f : ℕ} (hf : 2 ≤ f) : 4 ≤ 2 ^ f :=
-  le_trans (by norm_num) (Nat.pow_le_pow_right (by norm_num) hf : 2 ^ 2 ≤ 2 ^ f)
-
 private theorem t2021TD4G2_ordG2_pos {f : ℕ} (hf : 1 ≤ f) : 0 < ordG2 (2 ^ f) := by
   have hq : 1 < 2 ^ f := Nat.one_lt_two_pow (by omega)
   have h6 : 1 < (2 ^ f) ^ 6 := Nat.one_lt_pow (by norm_num) hq
@@ -33,26 +34,6 @@ private theorem t2021TD4G2_ordG2_pos {f : ℕ} (hf : 1 ≤ f) : 0 < ordG2 (2 ^ f
 private theorem t2021TD4G2_two_dvd_ordG2 {f : ℕ} (hf : 1 ≤ f) : 2 ∣ ordG2 (2 ^ f) := by
   unfold ordG2
   exact Dvd.dvd.mul_right (Dvd.dvd.mul_right (dvd_pow (dvd_pow_self 2 (by omega)) (by norm_num)) _) _
-
-private theorem t2021TD4G2_three_dvd_ordG2 (f : ℕ) : 3 ∣ ordG2 (2 ^ f) := by
-  have h : 3 ∣ (2 ^ f) ^ 2 - 1 := by
-    rw [show (2 ^ f) ^ 2 = 4 ^ f by rw [← pow_mul, mul_comm, pow_mul]; norm_num]
-    exact Nat.sub_one_dvd_pow_sub_one 4 f
-  unfold ordG2
-  exact Dvd.dvd.mul_left h _
-
-private theorem t2021TD4G2_three_dvd_sub_one {f : ℕ} (hf : Even f) : 3 ∣ 2 ^ f - 1 := by
-  obtain ⟨r, rfl⟩ := hf
-  rw [show 2 ^ (r + r) = 4 ^ r by rw [← two_mul, pow_mul]; norm_num]
-  exact Nat.sub_one_dvd_pow_sub_one 4 r
-
-private theorem t2021TD4G2_two_eq_zero {k : Type} [Field k] [Finite k] {f : ℕ} (hf : 1 ≤ f)
-    (hk : Nat.card k = 2 ^ f) : (2 : k) = 0 := by
-  have : Fintype k := Fintype.ofFinite k
-  have h := card_nsmul_eq_zero (G := k) (x := 1)
-  rw [← Nat.card_eq_fintype_card, hk, nsmul_eq_mul, mul_one] at h
-  push_cast at h
-  exact (pow_eq_zero_iff (by omega)).1 h
 
 variable {X : Type*} [Group X]
 
@@ -65,12 +46,6 @@ private theorem t2021TD4G2_pow_conj_mem (U : Subgroup X) {x : X} (hx : ∀ u ∈
       simp only [mul_assoc]
     rw [e]
     exact t2021TD4G2_pow_conj_mem U hx m _ (hx u hu)
-
-private theorem t2021TD4G2_exists_ne_one {E : Subgroup X} (hE : Nat.card E = 3) : ∃ x ∈ E, x ≠ 1 := by
-  rcases E.bot_or_exists_ne_one with h | h
-  · rw [h, Subgroup.card_bot] at hE
-    omega
-  · exact h
 
 private theorem t2021TD4G2_conj_mem_of_three {E U : Subgroup X} (hE : Nat.card E = 3)
     (h3 : ∀ e ∈ E, e ^ 3 = 1) {x : X} (hxE : x ∈ E) (hx1 : x ≠ 1) (hx : ∀ u ∈ U, x * u * x⁻¹ ∈ U) :
@@ -98,7 +73,7 @@ private theorem t2021TD4G2_setup {f : ℕ} (hf : 1 ≤ f) {K : Type} [Field K] [
     Subgroup.ext fun _ => Iff.rfl
   let Φ : ↥(autFix (fieldActor (t := TwistTag.D4) σ σ)) ≃* ↥(adjointGroup Tag.G2 (fixSubfield σ)) :=
     (MulEquiv.subgroupCongr hfix).trans ((fixSubgroupFieldActorEquiv K σ (ringEquiv_cube_apply_eq hK hσ)).trans
-      (sfm6TrialityFieldImageEquivG2 σ (t2021TD4G2_two_eq_zero hf hF)))
+      (sfm6TrialityFieldImageEquivG2 σ (sfm4_two_eq_zero hf hF)))
   refine ⟨hF, ?_, ⟨Φ⟩⟩
   rw [Nat.card_congr Φ.toEquiv, CFSG.Timmesfeld.ExceptionalOrders.card_adjointGroup_G2, hF]
 
@@ -108,7 +83,7 @@ private theorem t2021TD4G2_commutator_eq_top {f : ℕ} (hf : 2 ≤ f) {K : Type}
   obtain ⟨hF, -, ⟨Φ⟩⟩ := t2021TD4G2_setup (by omega) σ hK hσ
   have hk3 : (3 : ℕ∞) ≤ ENat.card (fixSubfield σ) := by
     rw [ENat.card_eq_coe_natCard, hF]
-    exact_mod_cast (le_trans (by norm_num) (t2021TD4G2_four_le hf) : 3 ≤ 2 ^ f)
+    exact_mod_cast (le_trans (by norm_num) (four_le_two_pow hf) : 3 ≤ 2 ^ f)
   have htop := CFSG.LieType.Chevalley.generated_group_perfect_away_from_two Tag.G2 (fixSubfield σ) hk3
   have hmap : (commutator ↥(adjointGroup Tag.G2 (fixSubfield σ))).map Φ.symm.toMonoidHom =
       commutator ↥(autFix (fieldActor (t := TwistTag.D4) σ σ)) := by
@@ -129,8 +104,8 @@ theorem t2021TD4_g2Core {f : ℕ} (hf : 1 ≤ f) {K : Type} [Field K] [Finite K]
     refine ⟨(MulEquiv.commutatorCongr Φ).isSimpleGroup, ?_⟩
     rw [Nat.card_congr (MulEquiv.commutatorCongr Φ).toEquiv, hc]
     norm_num
-  · have h3 : 3 ≤ Nat.card (fixSubfield σ) := hF ▸ le_trans (by norm_num) (t2021TD4G2_four_le hf2)
-    have := CFSG.QuasithinUnique.Id2519.isSimpleGroup_adjointGroup_g2 h3
+  · have h3 : 3 ≤ Nat.card (fixSubfield σ) := hF ▸ le_trans (by norm_num) (four_le_two_pow hf2)
+    have := Quasithin.H13.isSimpleGroup_adjointGroup_G2 h3
     let e : ↥(commutator ↥(autFix (fieldActor (t := TwistTag.D4) σ σ))) ≃*
         ↥(adjointGroup Tag.G2 (fixSubfield σ)) :=
       ((MulEquiv.subgroupCongr (t2021TD4G2_commutator_eq_top hf2 σ hK hσ)).trans Subgroup.topEquiv).trans Φ
@@ -212,9 +187,9 @@ private theorem t2021TD4G2_witness_big {f : ℕ}
         ∀ u ∈ U, x * u * x⁻¹ ∈ U := by
   obtain ⟨hF, -, ⟨Φ⟩⟩ := t2021TD4G2_setup (by omega) σ hK hσ
   have : CharP (fixSubfield σ) 2 :=
-    CharTwo.of_one_ne_zero_of_two_eq_zero one_ne_zero (t2021TD4G2_two_eq_zero (by omega) hF)
+    CharTwo.of_one_ne_zero_of_two_eq_zero one_ne_zero (sfm4_two_eq_zero (by omega) hF)
   obtain ⟨s, hs2, hsx⟩ := CFSG.RankThree.PartTwo.Sec4.HeringK419G2.exists_involution_commute
-    (hF ▸ t2021TD4G2_four_le hf) (z := Φ x) (by rw [← map_pow, hx3, map_one])
+    (hF ▸ four_le_two_pow hf) (z := Φ x) (by rw [← map_pow, hx3, map_one])
     (by rw [Ne, MulEquiv.map_eq_one_iff]; exact hx1)
   have hts : orderOf (Φ.symm s) = 2 := by
     rw [MulEquiv.orderOf_eq]
@@ -250,7 +225,7 @@ private theorem t2021TD4G2_nine
   obtain ⟨hF, -, ⟨Φ⟩⟩ := t2021TD4G2_setup hf σ hK hσ
   have h3 : 3 ∣ Nat.card (fixSubfield σ) - 1 := by
     rw [hF]
-    exact t2021TD4G2_three_dvd_sub_one hfe
+    exact three_dvd_two_pow_sub_one_of_even hfe
   obtain ⟨R, hR1, hRp, hRn⟩ :=
     CFSG.LocalAnalysis.GLTheoremB.MovingAround.Inputs2311g.g2ThreeNormalizesR_minus h3
       (E₀.map Φ.toMonoidHom) (by
@@ -259,7 +234,7 @@ private theorem t2021TD4G2_nine
       (by rw [Subgroup.card_map_of_injective Φ.injective, hcard]; norm_num)
   have hchar : ringChar (fixSubfield σ) = 2 := by
     have : CharP (fixSubfield σ) 2 :=
-      CharTwo.of_one_ne_zero_of_two_eq_zero one_ne_zero (t2021TD4G2_two_eq_zero hf hF)
+      CharTwo.of_one_ne_zero_of_two_eq_zero one_ne_zero (sfm4_two_eq_zero hf hF)
     exact ringChar.eq (fixSubfield σ) 2
   rw [hchar] at hRp
   refine ⟨R.comap Φ.toMonoidHom, ?_, hRp.comap_of_injective _ Φ.injective, ?_, ?_⟩
@@ -314,7 +289,7 @@ theorem t2021TD4_g2Two {f : ℕ} (hf : 1 ≤ f) {K : Type} [Field K] [Finite K] 
         exact hu
     ·
       have hE₀ : Nat.card E₀ = 3 := by rw [hn]; norm_num
-      obtain ⟨x, hxE, hx1⟩ := t2021TD4G2_exists_ne_one hE₀
+      obtain ⟨x, hxE, hx1⟩ := exists_ne_one_of_card_three hE₀
       obtain ⟨U, hU, hU2, hU1, hUx⟩ : ∃ U : Subgroup ↥(autFix (fieldActor (t := TwistTag.D4) σ σ)),
           U ≤ commutator ↥(autFix (fieldActor (t := TwistTag.D4) σ σ)) ∧ IsPGroup 2 U ∧ U ≠ ⊥ ∧
             ∀ u ∈ U, x * u * x⁻¹ ∈ U := by

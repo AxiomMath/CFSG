@@ -3,6 +3,10 @@ module
 public import CFSG.Quasithin.EmptyFaithful.S146zFNoFF
 public import CFSG.Quasithin.EmptyFaithful.S146zRank2
 public import CFSG.Quasithin.EmptyFaithful.S146F16
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Shared.Mathlib.FieldTheory.Normal.Defs_7
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
 
 public section
 
@@ -35,7 +39,7 @@ theorem commutator_U_le (S : Setting146 G T M) (c23 : Conc14623 T M) {E : Subgro
   set P := perfectCore (mcOf T) with hP
   set W : Subgroup G := ⁅uOfL22 T M, P⁆ ⊔ Zz with hW
   have hWU : W ≤ uOfL22 T M :=
-    sup_le (S145.commutator_le_of_le_normalizer (hcperf.trans hHU)) (Z_le_conjClosure_VZ T M (mcOf T))
+    sup_le (commutator_le_left_of_le_normalizer (hcperf.trans hHU)) (Z_le_conjClosure_VZ T M (mcOf T))
   have hZW : Zz ≤ W := le_sup_right
   have hcuN : cuOf T M ≤ Subgroup.normalizer (Zz : Set G) := (cuOf_le T M).trans hUN
   have hWN : W ≤ Subgroup.normalizer (Zz : Set G) := hWU.trans hUN
@@ -55,7 +59,7 @@ theorem commutator_U_le (S : Setting146 G T M) (c23 : Conc14623 T M) {E : Subgro
     have h6 : u ∈ W ⊔ cuOf T M :=
       (secMk_mem_secImg_iff (x := ⟨u, huN⟩) (hZW.trans le_sup_left)).mp h5
     have hN : W ≤ Subgroup.normalizer ((cuOf T M : Subgroup G) : Set G) :=
-      le_normalizer_of_forall_commute fun x hx y hy => hcommU x (hWU hx) y (cuOf_le T M hy)
+      CFSG.q_normalizes_of_comm fun x hx y hy => hcommU x (hWU hx) y (cuOf_le T M hy)
     have h7 : u ∈ ((W ⊔ cuOf T M : Subgroup G) : Set G) := h6
     rw [Subgroup.coe_mul_of_left_le_normalizer_right _ _ hN] at h7
     obtain ⟨p, hp, c, hc, rfl⟩ := Set.mem_mul.mp h7
@@ -110,7 +114,7 @@ theorem input14624Geom_of (hNo : NoFaithfulFFInput) (h21 : Stage14621) (h22 : St
   have hG : IsHTM T M (mcOf T) := S.isHTM_mcOf
   obtain ⟨hF81, hF98⟩ := S.lemma_14_5_14 (S.isHz_iff.mpr hG)
   have hUab : IsElemAbelian 2 (uOfL22 T M) := S.lemma_14_5_15_two hG
-  have hUp : IsPGroup 2 (uOfL22 T M) := isPGroup_of_isElemAbelian hUab
+  have hUp : IsPGroup 2 (uOfL22 T M) := LocalAnalysis.GLTheoremB.isPGroup_of_isElemAbelian' hUab
   have hnoFF : ∀ B : Subgroup G, B ≤ mcOf T → IsElemAbelian 2 B → ¬ B ≤ pCoreOf 2 (mcOf T) →
       mIdx B (B ⊓ pCoreOf 2 (mcOf T)) <
         mIdx (uOfL22 T M) (centralizerMod (quasithinOmegaOneCenter T) (uOfL22 T M) B) :=
@@ -120,7 +124,7 @@ theorem input14624Geom_of (hNo : NoFaithfulFFInput) (h21 : Stage14621) (h22 : St
         (B ⊓ pCoreOf 2 (mcOf T)).relIndex B → False := by
     intro B hBH hBel hnt hr
     have h1 := hnoFF B hBH hBel hnt
-    have h2 := mIdx_le_of_relIndex_le hUp (isPGroup_of_isElemAbelian hBel) hr
+    have h2 := mIdx_le_of_relIndex_le hUp (LocalAnalysis.GLTheoremB.isPGroup_of_isElemAbelian' hBel) hr
     omega
   obtain ⟨γ₀, γ₀', g₀, s₀⟩ := hF98.exists_F8Setup
   have hlt₀ : F8.Dγ (VZ T M) (quasithinOmegaOneCenter T) (mcOf T) (g₀ : G) <

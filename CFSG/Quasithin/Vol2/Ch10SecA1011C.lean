@@ -12,12 +12,6 @@ open scoped IsMulCommutative commutatorElement
 
 variable {G : Type} [Group G]
 
-theorem isMulCommutative_of_le {A B : Subgroup G} (h : A ≤ B) [hB : IsMulCommutative ↥B] :
-    IsMulCommutative ↥A :=
-  ⟨⟨fun a b => Subtype.ext (by
-    have := congrArg Subtype.val (hB.is_comm.comm ⟨a, h a.2⟩ ⟨b, h b.2⟩)
-    exact this)⟩⟩
-
 variable [Finite G] {T L I : Subgroup G}
 
 theorem normalizer_le_normalizer_pCoreOf (K : Subgroup G) :

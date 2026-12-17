@@ -41,6 +41,7 @@ public import Mathlib.Tactic.Polynomial.Basic
 public import Mathlib.Tactic.ReduceModChar
 public import Mathlib.Topology.Sheaves.Init
 public import Std.Tactic.BVDecide.Normalize.Prop
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
 
 public section
 
@@ -155,13 +156,10 @@ theorem mem_kleinSet_of_sign_of_pow : ∀ g : Perm (Fin 4), Equiv.Perm.sign g = 
 theorem threeSet_conj : ∀ d ∈ threeSet, ∀ c ∈ threeSet,
     ∃ e ∈ kleinSet, c = e⁻¹ * d * e ∨ c = e⁻¹ * d⁻¹ * e := by decide
 
-theorem natCard_perm_four : Nat.card (Perm (Fin 4)) = 24 := by
-  simp [Nat.card_eq_fintype_card, Fintype.card_perm, Nat.factorial]
-
 theorem pow_three_of_odd {g : Perm (Fin 4)} (h : Odd (orderOf g)) : g ^ 3 = 1 := by
   have hdvd : orderOf g ∣ 24 := by
     have := orderOf_dvd_natCard g
-    rwa [natCard_perm_four] at this
+    rwa [card_perm_four] at this
   have hcop : Nat.Coprime (orderOf g) 8 :=
     Nat.Coprime.pow_right 3 (Nat.coprime_two_right.mpr h)
   have : orderOf g ∣ 3 := by
@@ -183,7 +181,7 @@ theorem pow_pow_two_of_mem_alt {g : Perm (Fin 4)} (hs : Equiv.Perm.sign g = 1) {
   apply mem_kleinSet_of_sign_of_pow g hs
   have hdvd : orderOf g ∣ 24 := by
     have := orderOf_dvd_natCard g
-    rwa [natCard_perm_four] at this
+    rwa [card_perm_four] at this
   have h2k : orderOf g ∣ 2 ^ k := orderOf_dvd_iff_pow_eq_one.mpr hk
   obtain ⟨j, -, hj⟩ := (Nat.dvd_prime_pow Nat.prime_two).mp h2k
   rw [hj] at hdvd
@@ -436,7 +434,7 @@ theorem Data.mul_inv_mem_A {x y : G} (hx : x ∈ P) (hy : y ∈ P) (hxA : x ∉ 
   decide
 
 theorem Data.natCard_P : Nat.card P = 24 := by
-  rw [Nat.card_congr D.φ.toEquiv, natCard_perm_four]
+  rw [Nat.card_congr D.φ.toEquiv, card_perm_four]
 
 theorem Data.card_le_of_isPGroup {X : Subgroup G} (hXP : X ≤ P) (hX : IsPGroup 2 X) :
     Nat.card X ≤ 8 := by

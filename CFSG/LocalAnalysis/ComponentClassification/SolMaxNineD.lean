@@ -2,6 +2,7 @@ module
 
 public import CFSG.RankThree.PartOne.CTP.AltGen
 public import CFSG.LocalAnalysis.ComponentClassification.SolMaxSmallA
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
 
 public section
 
@@ -10,24 +11,24 @@ namespace CFSG.ComponentClassification.SolMax
 open Equiv Equiv.Perm CFSG.RankThree.PartOne.CTP.Alt
 
 theorem eq_one_of_pow_five_of_commute {ζ π : Perm (Fin 9)} (hζ : ζ * ζ = 1) (hπ5 : π ^ 5 = 1)
-    (hπζ : π * ζ = ζ * π) (hfix : ζ.supportᶜ.card < 5) : π = 1 := by
+    (hπζ : π * ζ = ζ * π) (hfix : ζ.supportFinsetᶜ.card < 5) : π = 1 := by
   classical
   by_contra h1
   have : Fact (Nat.Prime 5) := ⟨by norm_num⟩
   have ho : orderOf π = 5 := orderOf_eq_prime hπ5 h1
   obtain ⟨k, hk⟩ := cycleType_prime_order (σ := π) (by rw [ho]; norm_num)
-  have hsupp : π.support.card = 5 * (k + 1) := by
+  have hsupp : π.supportFinset.card = 5 * (k + 1) := by
     rw [← sum_cycleType, hk, Multiset.sum_replicate, ho, smul_eq_mul]
     ring
-  have hle : π.support.card ≤ 9 := by
-    have := Finset.card_le_univ π.support
+  have hle : π.supportFinset.card ≤ 9 := by
+    have := Finset.card_le_univ π.supportFinset
     rwa [Fintype.card_fin] at this
   have hk0 : k = 0 := by omega
   subst hk0
   have hcyc : π.IsCycle := card_cycleType_eq_one.mp (by rw [hk]; simp)
-  have hζs : ∀ x, ζ x ∈ π.support ↔ x ∈ π.support := by
+  have hζs : ∀ x, ζ x ∈ π.supportFinset ↔ x ∈ π.supportFinset := by
     intro x
-    rw [mem_support, mem_support]
+    rw [mem_supportFinset_iff, mem_supportFinset_iff]
     have h2 : π (ζ x) = ζ (π x) := by rw [← Perm.mul_apply, hπζ, Perm.mul_apply]
     rw [h2]
     constructor
@@ -35,22 +36,22 @@ theorem eq_one_of_pow_five_of_commute {ζ π : Perm (Fin 9)} (hζ : ζ * ζ = 1)
       exact hx (by rw [h])
     · intro hx h
       exact hx (ζ.injective h)
-  have hodd : Odd (Nat.card {x // x ∈ π.support}) := by
+  have hodd : Odd (Nat.card {x // x ∈ π.supportFinset}) := by
     rw [Nat.card_eq_fintype_card, Fintype.card_subtype, Finset.filter_mem_eq_inter,
       Finset.univ_inter, hsupp]
     decide
-  set ζ' : Perm {x // x ∈ π.support} := ζ.subtypePerm hζs with hζ'def
+  set ζ' : Perm {x // x ∈ π.supportFinset} := ζ.subtypePerm hζs with hζ'def
   have hζ'2 : ∀ x, ζ' (ζ' x) = x := by
     intro x
     apply Subtype.ext
     change ζ (ζ x) = x
     rw [← Perm.mul_apply, hζ, Perm.one_apply]
-  obtain ⟨⟨x₀, hx₀⟩, hfx⟩ := exists_apply_eq_of_odd_card hodd ζ' hζ'2
+  obtain ⟨⟨x₀, hx₀⟩, hfx⟩ := exists_fixed_of_odd hodd ζ' hζ'2
   have hζx₀ : ζ x₀ = x₀ := congrArg Subtype.val hfx
-  have hsub : π.support ⊆ ζ.supportᶜ := by
+  have hsub : π.supportFinset ⊆ ζ.supportFinsetᶜ := by
     intro y hy
-    rw [Finset.mem_compl, mem_support, not_not]
-    obtain ⟨i, rfl⟩ := hcyc.exists_pow_eq (mem_support.mp hx₀) (mem_support.mp hy)
+    rw [Finset.mem_compl, mem_supportFinset_iff, not_not]
+    obtain ⟨i, rfl⟩ := hcyc.exists_pow_eq (mem_supportFinset_iff.mp hx₀) (mem_supportFinset_iff.mp hy)
     have hc : Commute ζ (π ^ i) := Commute.pow_right (show Commute ζ π from hπζ.symm) i
     rw [← Perm.mul_apply, hc.eq, Perm.mul_apply, hζx₀]
   have := Finset.card_le_card hsub
@@ -172,11 +173,11 @@ theorem alternatingGroup_le_of_fix_and_point {N : Subgroup (Perm (Fin 9))} {G : 
   rw [← Equiv.Perm.closure_three_cycles_eq_alternating, Subgroup.closure_le]
   intro σ hσ
   have hσ3 : σ.IsThreeCycle := hσ
-  obtain ⟨c, hc⟩ : σ.support.Nonempty := by
-    rw [← Finset.card_pos, hσ3.card_support]
+  obtain ⟨c, hc⟩ : σ.supportFinset.Nonempty := by
+    rw [← Finset.card_pos, hσ3.card_supportFinset]
     norm_num
-  have h1 := (hσ3.eq_swap_mul_swap_iff_mem_support (a := c)).mpr hc
-  obtain ⟨hc1, hc2⟩ := List.nodup_cons.mp (hσ3.nodup_iff_mem_support.mpr hc)
+  have h1 := (hσ3.eq_swap_mul_swap_iff_mem_supportFinset (a := c)).mpr hc
+  obtain ⟨hc1, hc2⟩ := List.nodup_cons.mp (hσ3.nodup_iff_mem_supportFinset.mpr hc)
   obtain ⟨hc3, -⟩ := List.nodup_cons.mp hc2
   simp only [List.mem_cons, not_or, List.not_mem_nil, or_false] at hc1 hc3
   have h4 := h3 _ _ _ hc1.1 hc3 hc1.2

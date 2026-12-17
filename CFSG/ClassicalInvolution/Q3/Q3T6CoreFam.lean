@@ -56,11 +56,6 @@ theorem le_conjSub_of_mem_sec (c : ↥C) {x : ↥C} (hx : x ∈ conjSub c ((K �
   rw [map_conjSub_sec] at h
   exact h.1
 
-omit [Finite G] in
-theorem le_oddCoreOf_of_normalizes_of_odd {M N : Subgroup G} (hNM : N ≤ M)
-    (hn : M ≤ Subgroup.normalizer (N : Set G)) (hodd : Odd (Nat.card N)) : N ≤ oddCoreOf M :=
-  CFSG.ClassicalInvolution.Asc77.AscFusion.le_oddCoreOf_of_normal_odd_gen hNM hn hodd
-
 theorem commutator_le_oddCoreOf_sec (c₁ c₂ : ↥C)
     (h : ⁅conjSub (c₁ : G) K, conjSub (c₂ : G) K⁆ ≤ oddCoreOf (conjSub (c₁ : G) K)) :
     ⁅conjSub c₁ ((K ⊓ C).subgroupOf C), conjSub c₂ ((K ⊓ C).subgroupOf C)⁆ ≤
@@ -103,7 +98,7 @@ theorem commutator_le_oddCoreOf_sec (c₁ c₂ : ↥C)
         (le_conjSub_of_mem_sec c₂ hg₂))
       rw [commutatorElement_def] at h2 ⊢
       exact h2
-  refine hcomm.trans (le_oddCoreOf_of_normalizes_of_odd inf_le_left ?_ ?_)
+  refine hcomm.trans (Disconnected.AschTight.S1911.le_oddCoreOf_of_le_of_odd inf_le_left ?_ ?_)
   · intro m hm
     have hmN : (m : G) ∈ Subgroup.normalizer ((oddCoreOf (conjSub (c₁ : G) K) : Subgroup G) :
         Set G) :=

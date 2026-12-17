@@ -15,12 +15,6 @@ variable {G : Type} [Group G] [CFSG.GH74.QTGen4.Finite4 G] {T M L V H B D L₂ :
   (Φ : (RankTwoAmalgam.ofSubgroups (fG1 M L H B) (fG2 M L H D)).Iso
     (RankTwoAmalgam.ofSubgroups N₁ N₂))
 
-theorem sec53S_le_K_F4 (h527 : Stmt5_2_7_F4) (hyp : Hyp5_2_4 G T M L V H B D L₂ n) :
-    sec53S T L ≤ oTwoUpper H := by
-  obtain ⟨-, ⟨-, -, -, hST, hSK, -⟩, -⟩ := h527 G T M L V H B D L₂ n hyp
-  rw [show sec53S T L = T ⊓ L from rfl, ← hST, hSK]
-  exact inf_le_right
-
 omit [CFSG.GH74.QTGen4.Finite4 P] in
 
 theorem mem_S_iff_F4 (h527 : Stmt5_2_7_F4) (hyp : Hyp5_2_4 G T M L V H B D L₂ n)

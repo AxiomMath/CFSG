@@ -6,6 +6,9 @@ public import CFSG.GH74.Generic.BProg.B3.S3Sec29B7Basic
 public import CFSG.GH74.Generic.BProg.B3.S3Sec29BDiag
 public import CFSG.GH74.Generic.BProg.B3.S3Boot293w
 public import CFSG.GH74.Generic.BProg.B3.S3Ctx29wFacts
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.GroupTheory.IsSubnormal
+import CFSG.Shared.GH74.Generic.BProg.B3.S3Ctx29wDefs
 
 public section
 
@@ -44,7 +47,7 @@ theorem lemma296aw_sl2 {G : Type} [Group G] [Finite G] {x y b : G} {K A B Q D J 
       exact hsub
     have hsub : ((K ⊓ centralizer ({b} : Set G)).subgroupOf
         (centralizer ({x} : Set G) ⊓ centralizer ({b} : Set G))).IsSubnormal := by
-      have h1 := TwoThin.isSubnormal_inf_subgroupOf hsubK
+      have h1 := isSubnormal_inf_subgroupOf hsubK
         (inf_le_left : centralizer ({x} : Set G) ⊓ centralizer ({b} : Set G) ≤
           centralizer ({x} : Set G))
       have h2 : (K ⊓ centralizer ({b} : Set G)).subgroupOf
@@ -120,7 +123,7 @@ theorem lemma296aw_sl2 {G : Type} [Group G] [Finite G] {x y b : G} {K A B Q D J 
     obtain ⟨e2⟩ := TwoThin.hat_equiv_map (M := JY) hsubJ
     let eJ : (↥J ⧸ pPrimeCore 2 ↥J) ≃* ↥(JY.map barM) := e1.trans e2
     have hMsl : HasSL2Model ↥(JY.map barM) (fun q => q = r) :=
-      S3Boot293w.hasSL2Model_of_mulEquiv eJ hJsl
+      Stage2.Final.ModelLUT.hasSL2Model_of_equiv eJ hJsl
     have hxb2 : orderOf (barM s) = 2 := TwoThin.orderOf_barMk hso
     set Λ : Subgroup ↥(centralizer ({b} : Set G)) := I.subgroupOf (centralizer ({b} : Set G))
       with hΛdef
@@ -133,7 +136,7 @@ theorem lemma296aw_sl2 {G : Type} [Group G] [Finite G] {x y b : G} {K A B Q D J 
       exact ⟨⟨(z : G), Subgroup.mem_subgroupOf.1 hz⟩, rfl⟩
     have hIsub : ((Λ.map barM).subgroupOf
         (centralizer ({barM s} : Set (TwoThin.barQ ↥(centralizer ({b} : Set G)))))).IsSubnormal :=
-      CFSG.ComponentClassification.Components.mathlib_subnormal_of_chain
+      Open.IsSubnormal.mathlib
         (TwoThin.isTwoComponent_map_barMk hso hΛC hΛ2).1 Subgroup.IsSubnormal.top
     obtain ⟨E, hEK, hAE, -, hEel, hE4, -⟩ := h.exists_E
     obtain ⟨hxB0, -, -, hB0r⟩ := h.B_decomp ⟨hEK, hAE, hEel, hE4⟩
@@ -141,7 +144,7 @@ theorem lemma296aw_sl2 {G : Type} [Group G] [Finite G] {x y b : G} {K A B Q D J 
     have hB₀Y : B₀ ≤ centralizer ({b} : Set G) := fun q hq =>
       Subgroup.mem_centralizer_singleton_iff.2 (hBc q (Subgroup.mem_inf.1 hq).1 b h.b_mem)
     have hB0el : CFSG.IsElementaryAbelian 2 ↥B₀ :=
-      Th2Sig6.isElementaryAbelian_of_le hBel inf_le_left
+      RankThree.PartTwo.Sec21.FF84.S4.isEA_of_le hBel inf_le_left
     have hB0card : Nat.card ↥B₀ = 4 := by
       have h2 : Nat.card ↥B₀ = 2 ^ pRank 2 ↥B₀ := C3.Layer1.Back.card_eq_two_pow_pRank hB0el
       rw [h2, hB0r]
@@ -173,7 +176,7 @@ theorem lemma296aw_sl2 {G : Type} [Group G] [Finite G] {x y b : G} {K A B Q D J 
     set D₀ : Subgroup (TwoThin.barQ ↥(centralizer ({b} : Set G))) :=
       (barM.comp (B₀.subgroupOf (centralizer ({b} : Set G))).subtype).range with hD₀
     have hD04 : Nat.card ↥D₀ = 4 := by
-      rw [← S3Sec29BLayer.card_subgroupOf_of_le hB₀Y] at hB0card
+      rw [← LocalAnalysis.UniquenessCase.PartTwo.s16c4v1_shp_card_subgroupOf hB₀Y] at hB0card
       rw [← hB0card]
       exact (Nat.card_congr (MonoidHom.ofInjective hinj).toEquiv).symm
     have hD₀mem : ∀ d ∈ D₀, ∃ (q : G) (hq : q ∈ B₀), d = barM ⟨q, hB₀Y hq⟩ := by

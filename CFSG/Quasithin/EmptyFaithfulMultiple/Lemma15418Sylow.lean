@@ -1,21 +1,18 @@
 module
 
 public import CFSG.Quasithin.EmptyFaithfulMultiple.Lemma15418Setup
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.GroupTheory.GroupAction.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
 namespace CFSG.Quasithin.EmptyFaithfulMultiple
 
 open CFSG.Open CFSG.Quasithin CFSG.QuasithinUnique
-
-theorem commutator_le_left_of_le_normalizer' {G : Type*} [Group G] {H K : Subgroup G}
-    (hK : K ≤ Subgroup.normalizer (H : Set G)) : ⁅H, K⁆ ≤ H := by
-  rw [Subgroup.commutator_le]
-  intro h hh k hk
-  have hk' : k * h⁻¹ * k⁻¹ ∈ H := (Subgroup.mem_normalizer_iff.mp (hK hk) h⁻¹).mp (H.inv_mem hh)
-  have e : h * k * h⁻¹ * k⁻¹ = h * (k * h⁻¹ * k⁻¹) := by group
-  rw [commutatorElement_def, e]
-  exact H.mul_mem hh hk'
 
 namespace Config15418
 
@@ -42,8 +39,8 @@ theorem E₃_eq : c.E₃ = (⁅VZ T c.M₂, c.X₁⁆ ⊓ Subgroup.centralizer (
   have hFN : F ≤ Subgroup.normalizer (c.EX : Set G) := by
     intro a ha
     refine Subgroup.centralizer_le_normalizer _ (Subgroup.mem_centralizer_iff.mpr fun b hb => ?_)
-    exact eOf_mul_comm hb.1 (hFE ha)
-  have hcard := card_sup_mul_card_inf hFN
+    exact eOf_comm hb.1 (hFE ha)
+  have hcard := EvenSmallLie.UnitarySix.YamadaEnd.card_sup_mul_card_inf hFN
   rw [hFX, Subgroup.card_bot, mul_one, hF2, (c.EX_eq H).2] at hcard
   have hE₃ : Nat.card c.E₃ = 4 :=
     c.card_of_relIndex_eq_two H (show c.E₃ ≤ eOf T from inf_le_left) (c.relIndex_E₃ H)
@@ -69,8 +66,8 @@ theorem E₂_eq : c.E₂ = (⁅VZ T c.M₂, c.X₂⁆ ⊓ Subgroup.centralizer (
   have hFN : F ≤ Subgroup.normalizer (c.EX : Set G) := by
     intro a ha
     refine Subgroup.centralizer_le_normalizer _ (Subgroup.mem_centralizer_iff.mpr fun b hb => ?_)
-    exact eOf_mul_comm hb.1 (hFE ha)
-  have hcard := card_sup_mul_card_inf hFN
+    exact eOf_comm hb.1 (hFE ha)
+  have hcard := EvenSmallLie.UnitarySix.YamadaEnd.card_sup_mul_card_inf hFN
   rw [hFX, Subgroup.card_bot, mul_one, hF2, (c.EX_eq H).2] at hcard
   have hE₂ : Nat.card c.E₂ = 4 :=
     c.card_of_relIndex_eq_two H (show c.E₂ ≤ eOf T from inf_le_left) (c.relIndex_E₂ H)
@@ -84,13 +81,6 @@ theorem not_E₀_le_E₃ : ¬ c.E₀ ≤ c.E₃ := by
   refine le_inf le_rfl ?_
   have h1 : c.E₀ ≤ c.EX := c.E₂_inf_E₃ ▸ le_inf inf_le_right h
   exact h1.trans ((c.EX_eq H).1.le.trans inf_le_left)
-
-omit [Finite G] H in
-private theorem map_centralizer_of_mem_normalizer {R : Subgroup G} {g : G}
-    (hg : g ∈ Subgroup.normalizer (R : Set G)) :
-    (Subgroup.centralizer (R : Set G)).map (MulAut.conj g).toMonoidHom =
-      Subgroup.centralizer (R : Set G) := by
-  rw [centralizer_map_mulEquiv, map_conj_eq_of_mem_normalizer hg]
 
 theorem mem_centralizer_eOf {g : G} (hg₁ : g ∈ c.M₁) (hg₂ : g ∈ c.M₂)
     (hgS : g ∈ Subgroup.normalizer (baum T : Set G))
@@ -109,21 +99,21 @@ theorem mem_centralizer_eOf {g : G} (hg₁ : g ∈ c.M₁) (hg₂ : g ∈ c.M₂
   obtain ⟨hX, -, -, -, -, hVX, -, h₁, h₂, -, -, -, -, -, -, hN₁, -⟩ := c.dataX
   have hW : U₁.map φ = U₁ ∨ U₁.map φ = U₂ := by
     have hmap : U₁.map φ = ⁅V, c.X₁.map φ⁆ := by
-      rw [Subgroup.map_commutator, map_conj_eq_of_mem_normalizer hgV]
+      rw [Subgroup.map_commutator, map_conj_eq_of_mem_normalizer' hgV]
     have hX₁X : c.X₁.map φ ≤ c.X := by
-      rw [← map_conj_eq_of_mem_normalizer hgX]
+      rw [← map_conj_eq_of_mem_normalizer' hgX]
       exact Subgroup.map_mono c.X₁_le
     have hXN : c.X ≤ Subgroup.normalizer ((c.X₁.map φ : Subgroup G) : Set G) := by
       intro x hx
-      refine mem_normalizer_map_conj (hN₁ ?_)
+      refine mem_normalizer_map_conj_of_mem_normalizer (hN₁ ?_)
       have := (Subgroup.mem_normalizer_iff.mp (Subgroup.inv_mem _ hgX) x).mp hx
       simpa [mul_assoc] using this
     refine eq_or_eq_of_le_sup (X₁ := c.X₁) ?_ h₁ h₂ ?_ ?_ ?_ ?_ ?_ ?_
     · intro a ha b hb
-      have hcomm := isMulCommutative_subgroup_iff.mp hV.1
-      exact hcomm a (commutator_le_left_of_le_normalizer' ((c.X₁_le).trans hXV) ha) b
-        (commutator_le_left_of_le_normalizer' ((c.X₂_le).trans hXV) hb)
-    · exact fun x hx => A4.mem_normalizer_commutator (hXV (c.X₁_le hx)) (Subgroup.le_normalizer hx)
+      have hcomm := wsup_isMulCommutative_iff.mp hV.1
+      exact hcomm a (comm_le_of_le_normalizer ((c.X₁_le).trans hXV) ha) b
+        (comm_le_of_le_normalizer ((c.X₂_le).trans hXV) hb)
+    · exact fun x hx => mem_normalizer_commutator' (hXV (c.X₁_le hx)) (Subgroup.le_normalizer hx)
     · rw [Subgroup.le_centralizer_iff]
       exact commutator_le_centralizer_of_sixTwoData c.dataX hXV
     · exact commutator_inf_centralizer_eq_bot_of_sixTwoData hV hXV c.dataX
@@ -131,12 +121,12 @@ theorem mem_centralizer_eOf {g : G} (hg₁ : g ∈ c.M₁) (hg₂ : g ∈ c.M₂
       exact Subgroup.commutator_mono le_rfl (hX ▸ hX₁X)
     · rw [Subgroup.card_map_of_injective (MulAut.conj g).injective, h₁]
     · rw [hmap]
-      exact fun x hx => A4.mem_normalizer_commutator (hXV (c.X₁_le hx)) (hXN (c.X₁_le hx))
+      exact fun x hx => mem_normalizer_commutator' (hXV (c.X₁_le hx)) (hXN (c.X₁_le hx))
   have hCS : (Subgroup.centralizer (baum T : Set G)).map φ =
-      Subgroup.centralizer (baum T : Set G) := map_centralizer_of_mem_normalizer hgS
+      Subgroup.centralizer (baum T : Set G) := LocalAnalysis.RankThreeUC.S15.gnYComponent_conj_of_mem_aux1 hgS
   have hEX : c.EX.map φ = c.EX := by
-    rw [EX, Subgroup.map_inf _ _ _ (MulAut.conj g).injective, map_conj_eq_of_mem_normalizer hgE,
-      map_centralizer_of_mem_normalizer hgX]
+    rw [EX, Subgroup.map_inf _ _ _ (MulAut.conj g).injective, map_conj_eq_of_mem_normalizer' hgE,
+      LocalAnalysis.RankThreeUC.S15.gnYComponent_conj_of_mem_aux1 hgX]
   have hgEX : g ∈ Subgroup.centralizer (c.EX : Set G) :=
     mem_centralizer_of_card_eq_two (c.EX_eq H).2 (Subgroup.mem_normalizer_iff_map_conj_eq.mpr hEX)
   rcases hW with hW | hW
@@ -151,11 +141,11 @@ theorem mem_centralizer_eOf {g : G} (hg₁ : g ∈ c.M₁) (hg₂ : g ∈ c.M₂
         ((U₁ ⊓ Subgroup.centralizer (baum T : Set G) : Subgroup G) : Set G) :=
       mem_centralizer_of_card_eq_two hF2 (Subgroup.mem_normalizer_iff_map_conj_eq.mpr hF)
     have hgE₃ : g ∈ Subgroup.centralizer (c.E₃ : Set G) := by
-      rw [c.E₃_eq H, centralizer_sup_eq]
+      rw [c.E₃_eq H, centralizer_sup_eq_inf]
       exact ⟨hgF, hgEX⟩
     have hE := sup_eq_of_relIndex_eq_two (show c.E₃ ≤ eOf T from inf_le_left) (c.relIndex_E₃ H)
       (show c.E₀ ≤ eOf T from inf_le_left.trans inf_le_left) (c.not_E₀_le_E₃ H)
-    rw [← hE, centralizer_sup_eq]
+    rw [← hE, centralizer_sup_eq_inf]
     exact ⟨hgE₃, hgE₀⟩
   ·
     exfalso
@@ -165,10 +155,10 @@ theorem mem_centralizer_eOf {g : G} (hg₁ : g ∈ c.M₁) (hg₂ : g ∈ c.M₂
     have hE₃ : c.E₃.map φ = c.E₂ := by
       rw [c.E₃_eq H, c.E₂_eq H, Subgroup.map_sup, hF, hEX]
     have hE₁ : c.E₁.map φ = c.E₁ := by
-      rw [E₁, Subgroup.map_inf _ _ _ (MulAut.conj g).injective, map_conj_eq_of_mem_normalizer hgE,
-        map_centralizer_of_mem_normalizer hgY]
+      rw [E₁, Subgroup.map_inf _ _ _ (MulAut.conj g).injective, map_conj_eq_of_mem_normalizer' hgE,
+        LocalAnalysis.RankThreeUC.S15.gnYComponent_conj_of_mem_aux1 hgY]
     have hE₀ : c.E₀.map φ = c.E₀ :=
-      map_conj_eq_of_mem_normalizer (Subgroup.centralizer_le_normalizer _ hgE₀)
+      map_conj_eq_of_mem_normalizer' (Subgroup.centralizer_le_normalizer _ hgE₀)
     have h : (c.E₁ ⊓ c.E₃).map φ = c.E₀.map φ := by
       rw [Subgroup.map_inf _ _ _ (MulAut.conj g).injective, hE₁, hE₃, hE₀]
       rfl
@@ -183,7 +173,7 @@ theorem normalizer_inf_centralizer_le :
   have hgE := c.mem_centralizer_eOf H hg₁ hg₂ hgS hgE₀
   have hgT : g ∈ T := by
     rw [← H.h8]
-    exact Subgroup.centralizer_le (SetLike.coe_subset_coe.mpr (omegaOneCenter_le_eOf' T)) hgE
+    exact Subgroup.centralizer_le (SetLike.coe_subset_coe.mpr (omegaOneCenter_le_eOf T)) hgE
   exact ⟨hgT, hgE⟩
 
 omit H in
@@ -200,7 +190,7 @@ theorem isSylowTwoOf_of_normalizer_le {S K : Subgroup G} (hSK : S ≤ K) (hS : I
     exact Subgroup.mem_subgroupOf.mp hx'
   have : Group.IsNilpotent P := hP.isNilpotent
   have hnc : NormalizerCondition P := Group.normalizerCondition_of_isNilpotent
-  obtain ⟨x, hxN, hxS⟩ := IsConcreteLE.exists_of_lt (hnc SP hlt)
+  obtain ⟨x, hxN, hxS⟩ := exists_mem_notMem_of_lt (hnc SP hlt)
   have hxNorm : (x : G) ∈ Subgroup.normalizer (S : Set G) := by
     have hxsub : x ∈ (Subgroup.normalizer (S : Set G)).subgroupOf P := by
       rw [Subgroup.subgroupOf_normalizer_eq hSP]
@@ -235,8 +225,8 @@ theorem exists_isElemAbelian_card :
   have hV := c.isElemAbelian_V₂ H
   have hXV := c.X_le_normalizer_V₂
   obtain ⟨hX, -, -, -, -, hVX, hinf, h₁, h₂, -⟩ := c.dataX
-  have hcommV := isMulCommutative_subgroup_iff.mp hV.1
-  have hUV : ⁅V, c.X⁆ ≤ V := commutator_le_left_of_le_normalizer' hXV
+  have hcommV := wsup_isMulCommutative_iff.mp hV.1
+  have hUV : ⁅V, c.X⁆ ≤ V := comm_le_of_le_normalizer hXV
   have hZV : quasithinOmegaOneCenter T ≤ V := by
     intro z hz
     have := mem_conjClosure (Z := quasithinOmegaOneCenter T) (Subgroup.one_mem c.M₂) hz
@@ -263,21 +253,21 @@ theorem exists_isElemAbelian_card :
     intro v hv
     refine ⟨hVT hv, Subgroup.mem_centralizer_iff.mpr fun e he => ?_⟩
     exact hcommV e (hEV he) v hv
-  refine ⟨A, hAV.trans hVS, isElemAbelian_of_le' hV hAV, ?_⟩
+  refine ⟨A, hAV.trans hVS, RankThree.PartTwo.Sec5.isElemAbelian_of_le hV hAV, ?_⟩
   have hU : Nat.card ↥⁅V, c.X⁆ = 16 := by
     have hN : ⁅V, c.X₁⁆ ≤ Subgroup.normalizer ((⁅V, c.X₂⁆ : Subgroup G) : Set G) := by
       intro a ha
       refine Subgroup.centralizer_le_normalizer _ (Subgroup.mem_centralizer_iff.mpr fun b hb => ?_)
-      exact hcommV b (commutator_le_left_of_le_normalizer' ((c.X₂_le).trans hXV) hb) a
-        (commutator_le_left_of_le_normalizer' ((c.X₁_le).trans hXV) ha)
-    have h := card_sup_mul_card_inf hN
+      exact hcommV b (comm_le_of_le_normalizer ((c.X₂_le).trans hXV) hb) a
+        (comm_le_of_le_normalizer ((c.X₁_le).trans hXV) ha)
+    have h := EvenSmallLie.UnitarySix.YamadaEnd.card_sup_mul_card_inf hN
     rw [hinf, Subgroup.card_bot, mul_one, h₁, h₂] at h
     rw [hVX, h]
   have hN : ⁅V, c.X⁆ ≤ Subgroup.normalizer (c.EX : Set G) := by
     intro a ha
     refine Subgroup.centralizer_le_normalizer _ (Subgroup.mem_centralizer_iff.mpr fun b hb => ?_)
     exact hcommV b (hEXV hb) a (hUV ha)
-  have h := card_sup_mul_card_inf hN
+  have h := EvenSmallLie.UnitarySix.YamadaEnd.card_sup_mul_card_inf hN
   have hbot : ⁅V, c.X⁆ ⊓ c.EX = ⊥ := by
     rw [eq_bot_iff, ← c.commutator_inf_centralizer_X H]
     exact inf_le_inf_left _ inf_le_right

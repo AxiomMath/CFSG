@@ -38,7 +38,7 @@ theorem field_section {F : Type} [Field F] [Finite F] {p f : ℕ} (hp : p.Prime)
   let e1 : ↥(subRange (fixField σ)) ≃* ↥((subRange (fixField σ)).map γ.toMonoidHom) :=
     (subRange (fixField σ)).equivMapOfInjective γ.toMonoidHom γ.injective
   have hperf : Group.IsPerfect ↥((subRange (fixField σ)).map γ.toMonoidHom) := by
-    have := isPerfect_projectiveSL3_fl3 ↥(fixField σ)
+    have := isPerfect_projectiveSL3 ↥(fixField σ)
     exact Group.IsPerfect.ofSurjective (f := ((subEquiv (fixField σ)).trans e1).toMonoidHom)
       ((subEquiv (fixField σ)).trans e1).surjective
   refine ⟨(subRange (fixField σ)).map γ.toMonoidHom, ⟨(subEquiv (fixField σ)).trans e1⟩,

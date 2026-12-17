@@ -21,6 +21,8 @@ public import CFSG.ThirdParty.QiuzhenCFSG.FeitThompson.GroupAction.Cardinalities
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.PSL2Contragredient
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.ProjectiveSemilinear
 public import CFSG.Walter.Defs
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -38,16 +40,6 @@ local notation "zS" => CFSG.Sporadic.Recognition.SuzMultiplier.suzZ
 
 @[expose] noncomputable def cf24YPerm : Equiv.Perm (Fin 1782) :=
   FreeGroup.lift (fun i : Fin gcS => suzGenP i) (FreeGroup.mk cf24Y)
-
-theorem commutatorElement_mul_mem_center {G : Type*} [Group G] {a b c d : G} (hc : c ∈ center G)
-    (hd : d ∈ center G) : ⁅a * c, b * d⁆ = ⁅a, b⁆ := by
-  have hc' : c * (b * d) = b * d * c := (mem_center_iff.mp hc (b * d)).symm
-  have hd' : d * a⁻¹ = a⁻¹ * d := (mem_center_iff.mp hd a⁻¹).symm
-  rw [commutatorElement_def, commutatorElement_def]
-  calc a * c * (b * d) * (a * c)⁻¹ * (b * d)⁻¹ =
-      a * (c * (b * d)) * c⁻¹ * a⁻¹ * (b * d)⁻¹ := by group
-    _ = a * b * (d * a⁻¹) * d⁻¹ * b⁻¹ := by rw [hc']; group
-    _ = a * b * a⁻¹ * b⁻¹ := by rw [hd']; group
 
 section Lift
 
@@ -67,7 +59,7 @@ theorem ker_le_of_doubleCover (hTab : suzTabCheck = true) (hRho0 : suzRho0Check 
   have hK6 : Nat.card π.ker = 6 := by
     have h := π.ker.card_eq_card_quotient_mul_card_subgroup
     rw [Nat.card_congr (QuotientGroup.quotientKerEquivOfSurjective _ hπs).toEquiv,
-      suzM_card_chain, hP] at h
+      CFSG.Sporadic.SuzOddCore.suzM_card, hP] at h
     omega
   have hzK : zS ∈ π.ker := suzπ_suzZ hTab
   have h3 : 3 ∣ orderOf zS := by
@@ -147,7 +139,7 @@ theorem commutator_eq_of_doubleCover (hTab : suzTabCheck = true)
   have hcomm : ⁅u, v⁆ = φ (PresentedGroup.mk _ (FreeGroup.mk cf24C)) := by
     have e1 : u = φ px * ((φ px)⁻¹ * u) := by group
     have e2 : v = φ py * ((φ py)⁻¹ * v) := by group
-    rw [e1, e2, commutatorElement_mul_mem_center hcx hcy, cf24C, mk_commWord,
+    rw [e1, e2, commutatorElement_mul_center hcx hcy, cf24C, mk_commWord,
       map_commutatorElement, map_commutatorElement]
   refine eq_of_mem_zpowers_of_ne_one ht ?_ ?_
   · rw [← hker, MonoidHom.mem_ker, map_commutatorElement, commutatorElement_eq_one_iff_mul_comm]

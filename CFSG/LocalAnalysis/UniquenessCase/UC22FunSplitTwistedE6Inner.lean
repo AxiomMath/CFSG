@@ -8,6 +8,7 @@ public import CFSG.ClassicalInvolution.ModelFacts.Models
 public import CFSG.ClassicalInvolution.Generic.Induction
 public import CFSG.LocalAnalysis.ComponentClassification.CatalogueBUnitaryBCentralizer
 public import CFSG.LocalAnalysis.ComponentClassification.ClassicalModelStatedBridge
+import CFSG.Shared.LieType.Chevalley.GraphFixedD4TorusWords
 
 public noncomputable section
 
@@ -55,7 +56,7 @@ theorem e6IsogenyFixed_nodeHom0_sl2Diag
         adjointGroup .E6 k) : ModGL .E6 k) =
       rootDiagUnit .E6 (fun j => s ^ Tag.E6.cartan a j)
     rw [hnode]
-    exact CFSG.HardMathSupport.Timmesfeld.CrossChar.e6Isogeny_hm_eq a s
+    exact StandardType.InnerDiagTwE6.e6Isogeny_hm a s
   have hR : excresTheta .E6 K β 1 (sl2Diag K t) =
       (rootDiagUnit .E6 (fun j => s ^ Tag.E6.cartan a j) : ModGL .E6 k) := by
     rw [excresTheta_apply, one_mul, inv_one, mul_one]

@@ -6,6 +6,10 @@ public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec2Pocket
 public import CFSG.GH74.GLS.Stage4.SDWLayerFieldU
 public import CFSG.GH74.GLS.Stage1.Main.BrG2AutC
 public import CFSG.ClassicalInvolution.Orders.Classical
+import CFSG.Mathlib.Algebra.Ring.Parity
+import CFSG.Mathlib.CategoryTheory.Preadditive.Mat
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.RingTheory.RegularLocalRing.Defs_13
 
 public section
 
@@ -45,7 +49,7 @@ theorem mem_ker_sdwUDet_of_central {F : Type} [Field F] (h : UnitaryFieldData 3 
     (hw2 : w * w = 1) : w ∈ (sdwUDet (3 ^ 1) F).ker := by
   let a : ↥(GU2Stated (3 ^ 1) F) := ⟨gl2OfSq !![1, 0; 0, -1] diag_mul_self,
     (Lemma41aU3.mem_GU2Stated_iff h).mpr (unitary_diag h)⟩
-  let b : ↥(GU2Stated (3 ^ 1) F) := ⟨gl2OfSq !![0, 1; 1, 0] swap_mul_self,
+  let b : ↥(GU2Stated (3 ^ 1) F) := ⟨gl2OfSq !![0, 1; 1, 0] swap2_mul_self,
     (Lemma41aU3.mem_GU2Stated_iff h).mpr (unitary_swap h)⟩
   have hca := matrix_commute (hw a).symm
   have hcb := matrix_commute (hw b).symm
@@ -82,7 +86,7 @@ theorem nonempty_centralizer_equiv_gu2_of_lieModel_psu33 {Y : Type} [Group Y] [F
     ivk_4_1a_U3 Y 3 1 Nat.prime_three (by norm_num) hLn z hz
   have hF9 : Nat.card F' = 9 := by rw [hF'card]; norm_num
   have hNbot : N = ⊥ := le_bot_iff.mp
-    ((oddCore_gu2_eq_bot hF9) ▸ le_oddCore_of_normal hN (odd_of_card_one_or_three hNcard))
+    ((oddCore_gu2_eq_bot hF9) ▸ le_oddCore_of_normal hN (odd_card_N hNcard))
   exact ⟨F', hF'field, hF'fin, hF9, ⟨e'.trans ((QuotientGroup.quotientMulEquivOfEq hNbot).trans
     QuotientGroup.quotientBot)⟩⟩
 
@@ -91,8 +95,8 @@ theorem isI4PlusIn_top_of_lieModel_psu33 {Y : Type} [Group Y] [Finite Y]
     IsI4PlusIn (⊤ : Subgroup Y) z := by
   obtain ⟨F, iF, iFin, hF9, ⟨ψ⟩⟩ := nonempty_centralizer_equiv_gu2_of_lieModel_psu33 h hz
   have hud : UnitaryFieldData 3 1 F := ⟨Nat.prime_three, le_rfl, by rw [hF9]; norm_num⟩
-  have hz0 : (⟨z, mem_centralizer_self z⟩ : ↥(centralizer ({z} : Set Y))) *
-      ⟨z, mem_centralizer_self z⟩ = 1 :=
+  have hz0 : (⟨z, self_mem_centralizer z⟩ : ↥(centralizer ({z} : Set Y))) *
+      ⟨z, self_mem_centralizer z⟩ = 1 :=
     Subtype.ext (by simpa [sq, hz] using pow_orderOf_eq_one z)
   refine isI4PlusIn_top_of_centralizer_equiv hz ψ (sdwUDet (3 ^ 1) F).ker ?_
     (isSL23Mod_ker_sdwUDet hud)

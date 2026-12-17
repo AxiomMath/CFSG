@@ -115,7 +115,7 @@ theorem exists_lift_fix (hc : P23Cfg n Y R S t K' W u e g) {v : Y}
   obtain ⟨x, rfl⟩ := piE_surjective hc q
   have hvx : v * (x : Y) * v⁻¹ ∈ rLayer (Om R) e := by
     have := conj_mem_conjSub (n := v) x.2
-    rwa [conjSub_rLayer_eq (hΩ_of hc) hvC] at this
+    rwa [TwinMu.Pf3.conjSub_rLayer (hΩ_of hc) hvC] at this
   rw [secAut_piE hc hvC x hvx] at hq
   have hvx' : (x : Y)⁻¹ * (v * (x : Y) * v⁻¹) ∈ oddCoreOf (rLayer (Om R) e) :=
     (piE_eq_iff hc x ⟨v * (x : Y) * v⁻¹, hvx⟩).mp hq.symm
@@ -213,7 +213,7 @@ theorem false_of_zv (hT : Thm4RTwinBelow 3 n) (hc : P23Cfg n Y R S t K' W u e g)
   obtain ⟨a, haC, haq⟩ := exists_lift_fix hc hvC hv2 (hfixL q₀ hq₀L)
   have hzs := t_mem_zStar hT hc hZ hc'C
   rw [← hydef, ← hyt] at hzs
-  have hκ := ((C25V.mem_zStarOf_iff' _).mp hzs).2 (a : Y) haC
+  have hκ := ((C25W.mem_zStarOf_iff _).mp hzs).2 (a : Y) haC
   have htE := (t_e_mem_rLayer hc).1
   set tE : ↥(rLayer (Om R) e) := ⟨t, htE⟩ with htEdef
   set κ : ↥(rLayer (Om R) e) := tE⁻¹ * a⁻¹ * tE * a with hκdef

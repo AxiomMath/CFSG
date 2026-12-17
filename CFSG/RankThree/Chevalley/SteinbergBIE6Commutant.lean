@@ -179,7 +179,7 @@ theorem xCoeff_E6_three (i : Fin Tag.E6.rank) : xCoeff Tag.E6 R i 3 = 0 := by
     rw [xCoeff_hVec]
     simp
   · change xCoeff Tag.E6 R i 3 (Finsupp.single (Sum.inr ⟨α, hα⟩) 1) = 0
-    rw [← C2E6Std.rootVec_eq_single hα]
+    rw [← Monster.B.Classical.E6Adjoint.rootVec_eq_single hα]
     by_cases h₁ : α = Pi.single i 1
     · subst h₁
       rw [xCoeff_rootVec_single]
@@ -199,7 +199,7 @@ theorem yCoeff_E6_three (i : Fin Tag.E6.rank) : yCoeff Tag.E6 R i 3 = 0 := by
     rw [yCoeff_hVec]
     simp
   · change yCoeff Tag.E6 R i 3 (Finsupp.single (Sum.inr ⟨α, hα⟩) 1) = 0
-    rw [← C2E6Std.rootVec_eq_single hα]
+    rw [← Monster.B.Classical.E6Adjoint.rootVec_eq_single hα]
     by_cases h₁ : α = Pi.single i 1
     · subst h₁
       rw [yCoeff_rootVec_single]

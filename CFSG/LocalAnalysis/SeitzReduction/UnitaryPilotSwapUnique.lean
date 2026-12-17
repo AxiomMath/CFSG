@@ -2,6 +2,11 @@ module
 
 public import CFSG.LocalAnalysis.SeitzReduction.UnitaryPilotEndSwap
 public import CFSG.LocalAnalysis.SeitzReduction.LinearPilotSwapUnique
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Ker
+import CFSG.Shared.Mathlib.FieldTheory.Normal.Defs_3
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -177,7 +182,7 @@ theorem conjugate_eq_of_swap_unitary (hset : SeitzSetting G L) (e : L ≃* unita
         ≤ (G₁ ⊔ G₁.map (MulAut.conj t).toMonoidHom).map (MulAut.conj t).toMonoidHom :=
           map_mono hAle
       _ = G₁ ⊔ G₁.map (MulAut.conj t).toMonoidHom :=
-          F4Pilot.mem_normalizer_iff_map_conj_toMonoidHom.1 htG₀
+          mem_normalizer_iff_map.1 htG₀
   have hle : CFSG.conjugate (G₁ ⊔ G₁.map (MulAut.conj t).toMonoidHom) g ≤
       G₁ ⊔ G₁.map (MulAut.conj t).toMonoidHom := by
     rw [CFSG.conjugate, Subgroup.map_sup]
@@ -190,17 +195,6 @@ end Swap
 section Center
 
 variable {G : Type*} [Group G] [Finite G] {L : Subgroup G}
-
-omit [Finite G] in
-theorem eq_one_or_eq_of_mem_zpowers {t z : G} (ht : orderOf t = 2) (hz : z ∈ zpowers t) :
-    z = 1 ∨ z = t := by
-  obtain ⟨k, rfl⟩ := mem_zpowers_iff.1 hz
-  rw [← zpow_mod_orderOf, ht]
-  rcases Int.emod_two_eq_zero_or_one k with hk | hk
-  · left
-    rw [show ((2 : ℕ) : ℤ) = 2 by norm_num, hk, zpow_zero]
-  · right
-    rw [show ((2 : ℕ) : ℤ) = 2 by norm_num, hk, zpow_one]
 
 theorem odd_card_center_of_swapFactors (hZL : center L = ⊥) {t : G} (ht : orderOf t = 2)
     (hKt : centralizer (L : Set G) ⊓ centralizer ({t} : Set G) = zpowers t) {G₁ : Subgroup G}
@@ -264,7 +258,7 @@ theorem odd_card_center_of_swapFactors (hZL : center L = ⊥) {t : G} (ht : orde
     calc z' * t = (t * z' * t⁻¹) * t := by rw [h1]
       _ = t * z' := by group
   have hmem : z' ∈ zpowers t := hKt ▸ mem_inf.2 ⟨hzL, hzt⟩
-  rcases eq_one_or_eq_of_mem_zpowers ht hmem with h1 | h1
+  rcases ProperTwoGeneratedCore.involution_zpowers_elements ht hmem with h1 | h1
   · rw [h1, orderOf_one] at hzo
     omega
   ·
@@ -334,8 +328,8 @@ theorem unique_of_swapFactors_unitary (hset : SeitzSetting G L) (e : L ≃* unit
           Nat.card (CFSG.conjugate (G₁.map (MulAut.conj t).toMonoidHom) g) := by
         rw [← hBconj, Subgroup.card_map_of_injective (MulAut.conj _).injective]
         exact hcardA
-      refine hnorm g (F4Pilot.mem_normalizer_iff_map_conj_toMonoidHom.2 hAA)
-        (F4Pilot.mem_normalizer_iff_map_conj_toMonoidHom.2 hBB) ?_ ?_
+      refine hnorm g (mem_normalizer_iff_map.2 hAA)
+        (mem_normalizer_iff_map.2 hBB) ?_ ?_
       · exact LinearPilot.not_mem_centralizer_of_conj_le_centralizer hset hOut htC ht hpA hcardA
           _ (hBconj ▸ hAB)
       · exact LinearPilot.not_mem_centralizer_of_conj_le_centralizer hset hOut htC ht hpB hcardB
@@ -343,7 +337,7 @@ theorem unique_of_swapFactors_unitary (hset : SeitzSetting G L) (e : L ≃* unit
     ·
       exfalso
       have hAB' : CFSG.conjugate (G₁.map (MulAut.conj t).toMonoidHom) g = CFSG.conjugate G₁ g :=
-        F4Pilot.map_conj_toMonoidHom_inj.1 (hBA'.trans hAA.symm)
+        Timmesfeld.RankOne.map_conj_inj.1 (hBA'.trans hAA.symm)
       rw [hAB'] at hAB
       exact hbA (by rw [← hpA, commutator_eq_bot_iff_le_centralizer.2 hAB])
   · exact conjugate_eq_of_swap_unitary hset e hn htC ht hq h₁₂ hsup hδ hsurj g hswap
@@ -363,7 +357,7 @@ theorem unique_of_swapFactors_of_factorNormalAt (hset : SeitzSetting G L)
     (hsup : G₁ ⊔ G₁.map (MulAut.conj t).toMonoidHom = swapNeighbourJoin e)
     (hδ : ∀ x ∈ G₁, x * (t * x * t⁻¹) ∈ L) (hsurj : ∀ y ∈ L, ∃ x ∈ G₁, x * (t * x * t⁻¹) = y) :
     UnitarySwapRowUnique e t := by
-  have htC := LinearPilot.mem_centralizer_of_inf_eq_zpowers hKt
+  have htC := mem_centralizer_of_inf_eq_zpowers hKt
   have hodd := odd_card_center_of_swapFactors hset.center_eq_bot ht hKt hq h₁₂ hδ hsurj
   refine unique_of_swapFactors_unitary hset e hn htC ht hq h₁₂ hsup hδ hsurj
     fun g htA htB hnA hnB => ?_

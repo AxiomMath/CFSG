@@ -87,7 +87,7 @@ theorem rank2_facts_F4
   have hR₀L : ⁅R ⊓ L₂, L₂⁆ ≠ ⊥ := by
     intro h0
     apply hRL
-    refine commutator_eq_bot_of_perfect hperf (eq_bot_iff.mpr ?_)
+    refine commutator_eq_bot_of_commutator_commutator_eq_bot hperf (eq_bot_iff.mpr ?_)
     rw [← h0]
     exact Subgroup.commutator_mono hRLle le_rfl
   have hPN : P ≤ Subgroup.normalizer (L₂ : Set G) := by
@@ -101,7 +101,7 @@ theorem rank2_facts_F4
     have h1 := A4.isSylowTwoOf_inf_normal hTKP (hL₂eq ▸ perfectCore_le P) hPN
     rwa [inf_assoc, inf_eq_right.mpr hL₂K] at h1
   have hcL : Nat.card ↥(T ⊓ L₂) = Nat.card ↥(pCoreOf 2 L₂) * 2 ^ k := by
-    rw [card_eq_of_isSylowTwoOf hTL, factorization_two_card_eq (Open.pCore 2 ↥L₂),
+    rw [q_card_of_isSylowTwoOf hTL, factorization_two_card_eq (Open.pCore 2 ↥L₂),
       hL₂q.card (by omega), pow_add]
     have hQ : Nat.card ↥(Open.pCore 2 ↥L₂) = Nat.card ↥(pCoreOf 2 L₂) :=
       Nat.card_congr ((Open.pCore 2 ↥L₂).equivMapOfInjective L₂.subtype
@@ -119,19 +119,19 @@ theorem rank2_facts_F4
       rw [h0]
       exact dvd_zero 2
     rw [Nat.factorization_mul (pow_ne_zero _ two_ne_zero) hne,
-      Finsupp.add_apply, Nat.factorization_eq_zero_of_not_dvd hodd, add_zero,
+      add_apply, Nat.factorization_eq_zero_of_not_dvd hodd, add_zero,
       Nat.Prime.factorization_pow Nat.prime_two]
     simp
   have hcK : Nat.card ↥(T ⊓ K) =
       Nat.card ↥R * 2 ^ (Nat.card (O2Q K)).factorization 2 := by
-    rw [card_eq_of_isSylowTwoOf hTK, factorization_two_card_eq (CFSG.pCore 2 ↥K), pow_add]
+    rw [q_card_of_isSylowTwoOf hTK, factorization_two_card_eq (CFSG.pCore 2 ↥K), pow_add]
     have hQ : Nat.card ↥(CFSG.pCore 2 ↥K) = Nat.card ↥R := by
       exact Nat.card_congr ((Open.pCore 2 ↥K).equivMapOfInjective K.subtype
         K.subtype_injective).toEquiv
     have hp : IsPGroup 2 ↥(CFSG.pCore 2 ↥K) := by
       exact CFSG.LieType.BorelTits.pCore_isPGroup (G := ↥K) 2
     rw [← hQ, ← card_eq_two_pow_factorization hp]
-  have hprod := card_sup_mul_card_inf_of_normalizes (A := T ⊓ L₂) (B := R)
+  have hprod := L32A.TJ1.card_sup_mul_card_inf (X := T ⊓ L₂) (N := R)
     ((inf_le_right.trans hL₂K).trans (le_normalizer_pCoreOf 2 K))
   have hinf : T ⊓ L₂ ⊓ R = R ⊓ L₂ := by
     rw [inf_comm, ← inf_assoc, inf_eq_left.mpr (hOS.trans inf_le_left)]

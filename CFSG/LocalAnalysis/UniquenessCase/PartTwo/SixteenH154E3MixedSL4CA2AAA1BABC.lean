@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenH154LemmaMc
+import CFSG.Shared.LocalAnalysis.UniquenessCase.PartTwo.SixteenDefs_4
 
 public section
 
@@ -44,7 +45,7 @@ theorem s16h_sl4_mixed_Z_conj
   have hZle : Z ≤ U₁.map (xbar⁻¹).toMonoidHom := by
     have hpreZ : wSub ⊥ V hV L ⊓ Subgroup.centralizer (L : Set G) =
         preTil ⊥ V hV Z := by
-      have hpre := s16h_wSub_inf_centralizer_eq_preTil D h
+      have hpre := s16h_sl28_pbb_wSub_inf_centralizer_eq_preTil D h
       simpa only [Z, U₁, Lb] using hpre
     have hpreX : conjSubgroup (wSub ⊥ V hV L) x =
         preTil ⊥ V hV (U₁.map (xbar⁻¹).toMonoidHom) := by
@@ -57,7 +58,7 @@ theorem s16h_sl4_mixed_Z_conj
     rw [← hmain]
     calc imgTil ⊥ V hV (wSub ⊥ V hV L ⊓ conjSubgroup (wSub ⊥ V hV L) x)
         ≤ imgTil ⊥ V hV (conjSubgroup (wSub ⊥ V hV L) x) :=
-          s15_LP_imgTil_mono hV inf_le_right
+          c8_imgTil_mono hV inf_le_right
       _ = U₁.map (xbar⁻¹).toMonoidHom := by rw [hpreX, imgTil_preTil]
   have hZmap : Z.map (xbar⁻¹).toMonoidHom =
       U₁.map (xbar⁻¹).toMonoidHom ⊓ fixV Lx := by

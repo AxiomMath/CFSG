@@ -1,6 +1,9 @@
 module
 
 public import CFSG.RankThree.PartTwo.Sec4.Item413Setup
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Shared.LocalAnalysis.RankThreeEvenClassification.RankTransport
 
 public section
 
@@ -190,7 +193,7 @@ theorem isPGroup_qEight : IsPGroup 2 qEight := by
 
 theorem eHom_range_le_normalizer : eHom.range ≤ Subgroup.normalizer (qEight : Set _) := by
   rintro _ ⟨v, rfl⟩
-  refine mem_normalizer_of_conj_mem fun a ha => ?_
+  refine mem_normalizer_of_forall_conj_mem fun a ha => ?_
   change ((eHom v * a * (eHom v)⁻¹ : SpecialLinearGroup (Fin 4) (ZMod 3)) :
     Matrix (Fin 4) (Fin 4) (ZMod 3)) ∈ qEightL
   rw [← map_inv, Matrix.SpecialLinearGroup.coe_mul, Matrix.SpecialLinearGroup.coe_mul]
@@ -202,18 +205,6 @@ theorem eHom_range_le_normalizer : eHom.range ≤ Subgroup.normalizer (qEight : 
 theorem tM_facts : tM.det = 1 ∧ tM ∈ qEightL ∧ (uM ![1, 0, 0, 0] * tM) 0 0 = 2 ∧
     (tM * uM ![1, 0, 0, 0]) 0 0 = 0 := by
   refine ⟨by decide, by decide, by decide, by decide⟩
-
-theorem pow_three_multiplicative {ι : Type*} (x : Multiplicative (ι → ZMod 3)) : x ^ 3 = 1 := by
-  apply Multiplicative.toAdd.injective
-  funext k
-  rw [toAdd_pow, toAdd_one, Pi.smul_apply, Pi.zero_apply, nsmul_eq_mul]
-  have h3 : ((3 : ℕ) : ZMod 3) = 0 := by decide
-  rw [h3, zero_mul]
-
-theorem isElemAbelian_range_multiplicative {ι : Type*} {Y : Type*} [Group Y]
-    (f : Multiplicative (ι → ZMod 3) →* Y) : CFSG.Assembly.IsElemAbelian 3 f.range := by
-  rw [MonoidHom.range_eq_map]
-  refine isElemAbelian_map f ⟨inferInstance, fun x _ => pow_three_multiplicative x⟩
 
 theorem eAdd_toMultiplicative_injective :
     Function.Injective (AddMonoidHom.toMultiplicative eAdd) :=
@@ -228,7 +219,7 @@ theorem backSimple_L43 (X : Type) [Group X] (e : X ≃* projSL 4 (GaloisField 3 
   have hinjE : Function.Injective (ρ.comp eHom) := hinjU.comp eAdd_toMultiplicative_injective
   have hE : (ρ.comp eHom).range = eHom.range.map ρ := MonoidHom.range_comp _ _
   refine ⟨(ρ.comp uHom).range, (ρ.comp eHom).range, qEight.map ρ,
-    isElemAbelian_range_multiplicative _, ?_, ?_, ?_, isPGroup_qEight.map ρ, ?_, ?_⟩
+    Item434RemL43.isElemAbelian_range_mult _, ?_, ?_, ?_, isPGroup_qEight.map ρ, ?_, ?_⟩
   · rw [← Nat.card_congr (MonoidHom.ofInjective hinjU).toEquiv]
     simp [Nat.card_eq_fintype_card]
   · rintro _ ⟨v, rfl⟩

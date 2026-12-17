@@ -2,6 +2,8 @@ module
 
 public import CFSG.HardMathSupport.Dickson.Sec6.Up34Chev2Aux.InnExcTwistedKinds
 public import CFSG.HardMathSupport.Dickson.Sec6.Up34OddAux.SsTwAux.ExcE6Lane
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.RankThree.PartOne.KLC.G2
 
 public section
 
@@ -78,7 +80,7 @@ theorem bad3_fixed_in (hτ : τ = .D4 ∨ τ = .E6 ∨ τ = .E7 ∨ τ = .E8) {f
       ∀ a ∈ (slHom (τ := τ) β (RingHom.id L) (frobeniusFixedField L 2 f)).range,
         (∀ b ∈ (slHom (τ := τ) β (RingHom.id L) (frobeniusFixedField L 2 f)).range,
           a * b = b * a) → a = 1 :=
-    fun β => centerless_range _ (hinj β) fun A hA => sl2_eq_one_of_forall_comm hA
+    fun β => centerless_range _ (hinj β) fun A hA => RankThree.PartOne.KLC.eq_one_of_forall_commute_sl2 hA
   refine ⟨(slHom βa (RingHom.id L) (frobeniusFixedField L 2 f)).range,
     (slHom βb (RingHom.id L) (frobeniusFixedField L 2 f)).range,
     (slHom βk (RingHom.id L) (frobeniusFixedField L 2 f)).range, ?_, ?_, ?_, ?_, ?_, ?_,
@@ -95,8 +97,8 @@ theorem bad3_fixed_in (hτ : τ = .D4 ∨ τ = .E6 ∨ τ = .E7 ∨ τ = .E8) {f
     exact (slHom_commute_gen hτ ha hk hak _ _ _ _ A B).eq
   · rintro _ ⟨A, rfl⟩ _ ⟨B, rfl⟩
     exact (slHom_commute_gen hτ hb hk hbk _ _ _ _ A B).eq
-  · rw [card_range_of_injective _ (hinj βa), card_range_of_injective _ (hinj βb),
-      card_range_of_injective _ (hinj βk), card_sl2_frobFixed (by omega : 0 < f)]
+  · rw [card_range_of_injective' _ (hinj βa), card_range_of_injective' _ (hinj βb),
+      card_range_of_injective' _ (hinj βk), card_sl2_frobFixed (by omega : 0 < f)]
     exact not_dvd_fixed hf
 
 end Fixed
@@ -142,8 +144,8 @@ theorem bad3_layer_fixed (hτ : τ = .D4 ∨ τ = .E6 ∨ τ = .E7 ∨ τ = .E8)
     Bad3 (subsystemGroup τ L (d4Set τ) ⊓
       twistedFixedPoints n₁ (Units.map (entrywiseHom (iterateFrobenius L 2 f)))) := by
   have hB := bad3_fixed_in hτ hf (isRoot_single τ a) (isRoot_single τ b) (isRoot_single τ k)
-    (by rw [iform_single_cartan hτ, hab]) (by rw [iform_single_cartan hτ, hak])
-    (by rw [iform_single_cartan hτ, hbk]) (F₁ := stdF n₁ f)
+    (by rw [I1431.excOth_iform_single hτ, hab]) (by rw [I1431.excOth_iform_single hτ, hak])
+    (by rw [I1431.excOth_iform_single hτ, hbk]) (F₁ := stdF n₁ f)
     (stdF_a (π := 1) hgen ha rfl) (stdF_a (π := 1) hgen hb rfl) (stdF_a (π := 1) hgen hk rfl)
     (subsystemGroup τ L (d4Set τ)) (slHom_single_range_le ha _ _) (slHom_single_range_le hb _ _)
     (slHom_single_range_le hk _ _)
@@ -257,7 +259,7 @@ theorem bad3_lane_e6 {τ : Tag} [M27Ok τ] [E6Sub τ] {L : Type} [Field L] [IsAl
       rw [mul_smul, mul_smul, ← hβe, inv_smul_smul]
       exact hβ
     exact ⟨(e6Layer_finite_quasisimple τ (ℓ := 2) hf hn' hmaps).2, bad3_e6_layer hf hn' hmaps⟩
-  have heq := ssTw_rationalComponent_eq_layer S i hρ hlayer.1
+  have heq := Timmesfeld.LangTorus.rationalComponent_eq_rootSpan_inf_model_of_layer S i hρ hlayer.1
   rw [heq]
   exact hlayer.2
 
@@ -317,7 +319,7 @@ theorem char2HratRank_exc_e6 (τ : Tag) : Char2HratRank τ .exc fun r n => r = 6
   intro L _ _ _ p₀ S a hT hap h1 i hk h6 hq hL34
   exfalso
   have := ssTw_finite_rationalComponent S i
-  have hTp : rootDiagUnit τ a ^ 3 = 1 := rootDiagUnit_pow_eq_one_of_forall hap
+  have hTp : rootDiagUnit τ a ^ 3 = 1 := I1431.excOth_rootDiagUnit_pow_eq_one hap
   exact Up34Chev2.not_isLThreeFour_of_bad3
     (Up34Chev2.bad3_e6class S hT hTp h1 i h6.1 h6.2) hL34
 

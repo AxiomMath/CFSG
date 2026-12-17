@@ -3,6 +3,8 @@ module
 public import CFSG.Milestones.ASVolI.C6
 public import CFSG.Milestones.ASVolI.C5Blocks
 public import CFSG.Quasithin.EmptyFaithful.S152Y22
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
+import CFSG.Shared.Mathlib.FieldTheory.Normal.Defs
 
 public section
 
@@ -22,7 +24,7 @@ variable {G : Type} [Group G]
 theorem burnsideC56_subgroupOf_eq_pCore {K P : Subgroup G} (hKP : pCoreOf 2 K = K ⊓ P) :
     P.subgroupOf K = CFSG.pCore 2 ↥K := by
   have h1 : (pCoreOf 2 K).subgroupOf K = CFSG.pCore 2 ↥K :=
-    A4.subgroupOf_map_subtype' K (CFSG.pCore 2 ↥K)
+    subgroupOf_subtype_map K (CFSG.pCore 2 ↥K)
   rw [← h1, hKP]
   ext x
   simp [Subgroup.mem_subgroupOf]
@@ -48,14 +50,6 @@ theorem burnsideC56_index_pCore_eq_card {M : Subgroup G} {Y : Type} [Group Y] (�
     (CFSG.pCore 2 ↥M).index = Nat.card Y := by
   rw [← hker, Subgroup.index_ker, MonoidHom.range_eq_top.mpr hφ, Subgroup.card_top]
 
-theorem burnsideC56_card_alt_three : Nat.card ↥(alternatingGroup (Fin 3)) = 3 := by
-  rw [Nat.card_eq_fintype_card, card_alternatingGroup, Fintype.card_fin]
-  decide
-
-theorem burnsideC56_card_alt_five : Nat.card ↥(alternatingGroup (Fin 5)) = 60 := by
-  rw [Nat.card_eq_fintype_card, card_alternatingGroup, Fintype.card_fin]
-  decide
-
 theorem burnsideC56_index_of_alt {K : Subgroup G} {m : ℕ} (h : IsAltType K m) :
     (CFSG.pCore 2 ↥K).index = Nat.card ↥(alternatingGroup (Fin m)) := by
   obtain ⟨α, hα, hker, -⟩ := h
@@ -64,7 +58,7 @@ theorem burnsideC56_index_of_alt {K : Subgroup G} {m : ℕ} (h : IsAltType K m) 
 theorem burnsideC56_index_of_lin2 {K : Subgroup G} {n : ℕ} (hn : 1 < n) (h : IsLin2Type K n) :
     60 ≤ (CFSG.pCore 2 ↥K).index := by
   obtain ⟨F, _, _, hF, α, hα, hker, -⟩ := h
-  rw [burnsideC56_index_pCore_eq_card α hα hker, burnsideC5h_p1_sl2_card F, hF]
+  rw [burnsideC56_index_pCore_eq_card α hα hker, card_sl_two_of_fintype F, hF]
   have h4 : 4 ≤ 2 ^ n := by
     calc 4 = 2 ^ 2 := by norm_num
       _ ≤ 2 ^ n := Nat.pow_le_pow_right (by norm_num) hn
@@ -76,7 +70,7 @@ theorem burnsideC56_index_of_lin2 {K : Subgroup G} {n : ℕ} (hn : 1 < n) (h : I
 
 theorem burnsideC56_three_dvd_of_alt3 {K : Subgroup G} (h : IsAltType K 3) : 3 ∣ Nat.card K := by
   have h1 := burnsideC56_index_of_alt h
-  rw [burnsideC56_card_alt_three] at h1
+  rw [CFSG.Quasithin.C1GN.alt3_card] at h1
   rw [← h1]
   exact Subgroup.index_dvd_card _
 
@@ -99,25 +93,11 @@ theorem burnsideC56_pCoreOf_block {H K : Subgroup G} (hK : IsBlock2 H K) :
     pCoreOf 2 K = K ⊓ pCoreOf 2 H :=
   C1Pack.blockQ_eq_inf_pCoreOf hK
 
-theorem burnsideC56_pCoreOf_oTwoUpper (H : Subgroup G) :
-    pCoreOf 2 (oTwoUpper H) = oTwoUpper H ⊓ pCoreOf 2 H :=
-  S152Y.pCoreOf_eq_inf_of_normalizer (oTwoUpper_le H) (le_normalizer_oTwoUpper H)
-
-theorem burnsideC56_oTwoUpper_subgroupOf (H : Subgroup G) :
-    (oTwoUpper H).subgroupOf H = oTwoUpper (⊤ : Subgroup ↥H) := by
-  have h1 := oTwoUpper_map H.subtype (⊤ : Subgroup ↥H)
-  rw [← MonoidHom.range_eq_map, Subgroup.range_subtype] at h1
-  rw [h1]
-  exact A4.subgroupOf_map_subtype' H _
-
 theorem burnsideC56_map_oTwoUpper {H : Subgroup G} {Y : Type} [Group Y] (ψ : ↥H →* Y)
     (hψ : Function.Surjective ψ) :
     ((oTwoUpper H).subgroupOf H).map ψ = oTwoUpper (⊤ : Subgroup Y) := by
   rw [burnsideC56_oTwoUpper_subgroupOf, ← oTwoUpper_map ψ ⊤, ← MonoidHom.range_eq_map,
     MonoidHom.range_eq_top.mpr hψ]
-
-theorem burnsideC56_sup_eq {H T : Subgroup G} (hT : IsSylowTwoOf T H) : oTwoUpper H ⊔ T = H :=
-  burnsideC5h_c53_sup_eq hT
 
 theorem burnsideC56_umax_of_mulEquiv {Y Z : Type} [Group Y] [Group Z] (e : Y ≃* Z)
     (hZ : ∀ S : Subgroup Z, IsPGroup 2 S → ¬ 2 ∣ S.index → burnsideC5h_p1_UMaxIn ⊤ S) :
@@ -176,7 +156,7 @@ theorem burnsideC56_minParabolic_of_quot {H T K : Subgroup G} (hT : IsSylowTwoOf
   obtain ⟨N, hN⟩ := burnsideC56_uniqueMax_of_quot hT hKH hHK hsup φ hφ hker hY
   obtain ⟨hNmax, hTN, -⟩ := isUniqueMaxOver_iff.mp hN
   exact ⟨hT, burnsideC56_not_normal_of_quot hT hKH hHK φ hφ hker hY2, N, hTN, hNmax.1,
-    fun X hTX hXH => burnsideC5h_c53_le_of_lt hN hTX hXH⟩
+    fun X hTX hXH => Vol2.Ch10.SecF.C10E4.le_of_isUniqueMaxOver' hN hTX hXH⟩
 
 end Finite
 

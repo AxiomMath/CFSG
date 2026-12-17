@@ -30,7 +30,6 @@ public import CFSG.Quasithin.Background.B69Core
 public import CFSG.Quasithin.Background.C1GNSolvConnect
 public import CFSG.Quasithin.Background.C1PackS1531Top
 public import CFSG.Quasithin.Background.E2Statements
-public import CFSG.Quasithin.Background.E3
 public import CFSG.Quasithin.Background.E3Nprime
 public import CFSG.Quasithin.Background.E3Uniq
 public import CFSG.Quasithin.Background.F6CatRecogL2
@@ -79,7 +78,6 @@ public import CFSG.Quasithin.Vol2.Ch11SecSI3
 public import CFSG.Quasithin.Vol2.Ch11SecSObl
 public import CFSG.Quasithin.Vol2.Ch9KGFFQR
 public import CFSG.Quasithin.Vol2.Ch9KGFFQRCase
-public import CFSG.Walter.J1Props
 public import Certificates.Kernel.J4Count.Prim
 
 public section
@@ -91,21 +89,6 @@ open CFSG.Assembly CFSG.Blueprint CFSG.Blueprint.Chevalley CFSG.LieType.Chevalle
   CFSG.HardMathSupport.Timmesfeld.LangTorus CFSG.HardMathSupport.Dickson.Sec6.I1431
   CFSG.HardMathSupport.Solomon.Coordinator.LieSemisimple CFSG.StandardType.LangRat
   TableB TableBExc TableBExcTwo TableBExcTwoFusion TableBExcTwoTB
-
-theorem fixSubgroup_conj_eq {G : Type*} [Group G] (x : G) :
-    CFSG.HardMathSupport.Solomon.Coordinator.fixSubgroup (MulAut.conj x) =
-      Subgroup.centralizer ({x} : Set G) := by
-  ext y
-  rw [CFSG.HardMathSupport.Solomon.Coordinator.mem_fixSubgroup, MulAut.conj_apply,
-    Subgroup.mem_centralizer_singleton_iff]
-  constructor
-  · intro h
-    have h' := congrArg (· * x) h
-    rw [commute_iff_eq]
-    simpa [mul_assoc] using h'.symm
-  · intro h
-    rw [← h]
-    group
 
 attribute [-instance] instAddCommGroupOfIsSimpleAddGroupOfIsNilpotent
 
@@ -161,7 +144,7 @@ theorem nodeCount_of_frameLang [Finite K] (hτ : τ = .E7 ∨ τ = .E8) {F : Ort
   have hT := hS.torus _ ha3
   have h1 : rootDiagUnit τ (Hchar (frameLift F (Multiplicative.toAdd u)) ω) ≠ 1 :=
     fun h => hx1 (hι (by rw [hιx, h, map_one]))
-  have hTame := langSetup_hTame_of_prime S Nat.prime_three three_ne_zero_of_charTwo
+  have hTame := HardMathSupport.Solomon.Coordinator.LieSemisimple.langSetup_tame_of_prime S Nat.prime_three three_ne_zero_of_charTwo
     (fun h => absurd h hτG2) hT ha3 h1
   have hβ : ∀ c, langEmb F hω ((MulAut.conj x) c) =
       rootDiagUnit τ (Hchar (frameLift F (Multiplicative.toAdd u)) ω) * langEmb F hω c *
@@ -170,7 +153,7 @@ theorem nodeCount_of_frameLang [Finite K] (hτ : τ = .E7 ∨ τ = .E8) {F : Ort
   have hcomp' : CFSG.Open.IsComponentOf
       (LargeEvenLayer (Subgroup.centralizer ({x} : Set (adjointGroup τ K))))
       (CFSG.HardMathSupport.Solomon.Coordinator.fixSubgroup (MulAut.conj x)) := by
-    rw [fixSubgroup_conj_eq]
+    rw [HardMathSupport.Solomon.Coordinator.b3Lie_fixSubgroup_conj]
     exact isComponentOf_iff_open.1 hcomp
   obtain ⟨i, -, hEi⟩ := excres_component_eq_rational S Nat.prime_three (langEmb F hω) hι hS.range
     (MulAut.conj x) hβ hT ha3 hTame hcomp'

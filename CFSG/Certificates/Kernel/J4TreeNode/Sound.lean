@@ -7,6 +7,7 @@ public import CFSG.Milestones.ASVolI.C31.J4NP.Is2AAffHBase
 public import CFSG.Fischer.Classification.Recognition.PSU6
 public import CFSG.LocalAnalysis.RankTwoShapes.UnitaryFour.Bridge
 public import CFSG.Sporadic.Schreier.J4SSylowBase
+import Certificates.Kernel.J4Tree.Aff7860
 
 public section
 
@@ -138,7 +139,7 @@ theorem entsOK_spec {NA AI N NI kidU : List ℕ} {es : List (ℕ × ℕ × ℕ �
   have := entsOK_gen es [] h j hj
   rwa [List.nil_append, List.length_nil, Nat.zero_add] at this
 
-private theorem incrFrom_spec : ∀ (lo : ℕ) (l : List ℕ), incrFrom lo l = true →
+public theorem incrFrom_spec : ∀ (lo : ℕ) (l : List ℕ), incrFrom lo l = true →
     l.Pairwise (· < ·) ∧ ∀ x ∈ l, lo ≤ x
   | _, [], _ => ⟨List.Pairwise.nil, by simp⟩
   | lo, x :: l, h => by
@@ -301,7 +302,7 @@ private theorem translK_lt (X : ℕ) : translK X < 2048 := by
   have : X % 2 ^ 12 < 2 ^ 12 := Nat.mod_lt _ (by positivity)
   omega
 
-private theorem codeWF_of_rc {a : Code} {X : ℕ} (ha : RC a X) : burnsideJ4NP_CodeWF a := by
+public theorem codeWF_of_rc {a : Code} {X : ℕ} (ha : RC a X) : burnsideJ4NP_CodeWF a := by
   obtain ⟨rows⟩ := a
   change rows = CFSG.KC.Co1F2.unpackR 12 X at ha
   subst ha
@@ -870,13 +871,8 @@ theorem M_lt (X Y : ℕ) : M X Y < 2 ^ 144 := by
 
 theorem oneK_lt : oneK < 2 ^ 144 := by decide
 
-theorem u_wf : uCode.toList.all Code.wf = true := by decide
-theorem k_wf : kCode.toList.all Code.wf = true := by decide
-theorem x_wf : xCode.toList.all Code.wf = true := by decide
-theorem xi_wf : xiCode.toList.all Code.wf = true := by decide
-
 theorem rc_kel (e : ℕ) : RC (kelCode e) (kelCK e) :=
-  rc_foldl _ _ (fun _ _ i h => rc_mul h (rc_get k_wf i)) _ 1 oneK rc_one
+  rc_foldl _ _ (fun _ _ i h => rc_mul h (rc_get CertificateChecks.KernelJ4Tree.k_wf i)) _ 1 oneK rc_one
 
 theorem ltr_mem (d : ℕ) : ltr d ∈ letters := by
   unfold ltr
@@ -902,14 +898,9 @@ theorem wordC_letters : ∀ (f w : ℕ), ∀ ℓ ∈ wordC f w, ℓ ∈ letters
       · exact digitsL_letters _ _ ℓ h
       · exact wordC_letters f _ ℓ h
 
-theorem wordProd_append {G : Type*} [Group G] (gs : ℕ → G) (l₁ l₂ : List ℤ) :
-    wordProd gs (l₁ ++ l₂) = wordProd gs l₁ * wordProd gs l₂ := by
-  unfold wordProd
-  rw [List.map_append, List.prod_append]
-
 theorem transl_etaCode (c : ℕ) : (etaCode c).transl = etaCK UK c % 2 ^ 12 / 2 := by
   unfold Code.transl
-  rw [rc_row (rc_etaCode u_wf c) (by norm_num : 0 < 12), Nat.shiftRight_eq_div_pow]
+  rw [rc_row (rc_etaCode CertificateChecks.KernelJ4Tree.u_wf c) (by norm_num : 0 < 12), Nat.shiftRight_eq_div_pow]
   simp only [Nat.mul_zero, Nat.pow_zero, Nat.div_one, Nat.pow_one]
   rfl
 
@@ -998,7 +989,7 @@ theorem pk_cc {T : Tabs} (hT : tabsOK T = true) {ce : ℕ × ℕ} (hce : coordOK
   rw [burnsideJ4NP_encJ_treeElt hce.2]
   unfold ccT
   rw [he, hk]
-  exact rc_mul (rc_etaCode u_wf ce.1) (rc_kel ce.2)
+  exact rc_mul (rc_etaCode CertificateChecks.KernelJ4Tree.u_wf ce.1) (rc_kel ce.2)
 
 theorem pk_word {T : Tabs} (hT : tabsOK T = true) :
     ∀ (f w : ℕ), PK (wordProd xJ (wordC f w)) (wordT T f w)
@@ -1016,7 +1007,7 @@ theorem pk_word {T : Tabs} (hT : tabsOK T = true) :
       have hl := digitsL_letters 4 (w % 4096)
       refine ⟨wordProd_mem_Hj hl, ?_⟩
       rw [burnsideJ4NP_encJ_of_mem (wordProd_mem_Hj hl), burnsideJ4NP_enc_wordProd hl, h4]
-      exact rc_codeOfWord x_wf xi_wf _
+      exact rc_codeOfWord CertificateChecks.KernelJ4Tree.x_wf CertificateChecks.KernelJ4Tree.xi_wf _
 
 theorem word_mem (f w : ℕ) : wordProd xJ (wordC f w) ∈ Hj := wordProd_mem_Hj (wordC_letters f w)
 

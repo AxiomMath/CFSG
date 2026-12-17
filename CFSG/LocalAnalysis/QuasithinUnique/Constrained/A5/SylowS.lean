@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.A5.Std
+import CFSG.Mathlib.GroupTheory.Sylow
+import CFSG.Shared.Mathlib.GroupTheory.Index
 
 public section
 
@@ -28,16 +30,6 @@ theorem blockU_le_H (C : StdCfg T M H S L) : blockU L ≤ H :=
   (blockU_le_S C.hcs C.hj).trans C.hcs.sylow.le
 
 theorem pCoreOf_le_S (C : StdCfg T M H S L) : pCoreOf 2 H ≤ S := C56.pCoreOf_le_S C.hcs
-
-theorem sylow_card_perm_five (P : Sylow 2 (Equiv.Perm (Fin 5))) : Nat.card P = 8 := by
-  rw [Sylow.card_eq_multiplicity, Nat.card_eq_fintype_card (α := Equiv.Perm (Fin 5)),
-    Fintype.card_perm]
-  have h120 : (Nat.factorial (Fintype.card (Fin 5))) = 2 ^ 3 * 15 := by
-    rw [Fintype.card_fin]; decide
-  rw [h120, Nat.factorization_mul (by norm_num) (by norm_num)]
-  simp only [Finsupp.add_apply, Nat.Prime.factorization_pow Nat.prime_two]
-  have h15 : (15 : ℕ).factorization 2 = 0 := Nat.factorization_eq_zero_of_not_dvd (by norm_num)
-  simp [h15]
 
 theorem card_piS (C : StdCfg T M H S L) : Nat.card ((S.subgroupOf H).map C.D.π) = 8 := by
   have hS := C.hcs.sylow

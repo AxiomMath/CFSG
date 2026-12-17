@@ -38,7 +38,7 @@ theorem sylow_facts {Y : Type} [Group Y] [Finite Y]
   rw [Sylow.card_eq_multiplicity P₁]
   have hcard : Nat.card Y = Nat.card (Y ⧸ Subgroup.center Y) * 3 := by
     rw [Subgroup.card_eq_card_quotient_mul_card_subgroup (Subgroup.center Y), hZ3]
-  rw [hcard, Nat.factorization_mul (Nat.card_pos).ne' (by norm_num), Finsupp.add_apply, hS,
+  rw [hcard, Nat.factorization_mul (Nat.card_pos).ne' (by norm_num), add_apply, hS,
     Nat.Prime.factorization Nat.prime_three]
   simp
 

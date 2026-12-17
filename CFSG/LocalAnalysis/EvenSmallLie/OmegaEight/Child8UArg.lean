@@ -2,19 +2,14 @@ module
 
 public import CFSG.LocalAnalysis.EvenSmallLie.OmegaEight.Child8CaseOne
 public import CFSG.LocalAnalysis.EvenSmallLie.OmegaEight.Child8Setup
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Shared.Mathlib.Algebra.Group.Basic_3
 
 public section
 
 namespace CFSG.EvenSmallLie.OmegaEight.Child8
 
 open Subgroup
-
-theorem frameVec_add_self (v : FrameVec) : v + v = 0 :=
-  funext fun i => by
-    change v i + v i = 0
-    generalize v i = x
-    revert x
-    decide
 
 theorem mul_self_of_frameVec {X : Type*} [Group X] (ι : Multiplicative FrameVec →* X)
     (v : Multiplicative FrameVec) : ι v * ι v = 1 := by
@@ -27,7 +22,7 @@ theorem mul_self_of_mem_frameRange {X : Type*} [Group X] {ι : Multiplicative Fr
 
 theorem comm_of_mem_frameRange {X : Type*} [Group X] {ι : Multiplicative FrameVec →* X}
     {a b : X} (ha : a ∈ ι.range) (hb : b ∈ ι.range) : a * b = b * a :=
-  comm_of_mul_self (mul_self_of_mem_frameRange ha) (mul_self_of_mem_frameRange hb)
+  comm_of_sq_eq_one (mul_self_of_mem_frameRange ha) (mul_self_of_mem_frameRange hb)
     (mul_self_of_mem_frameRange (mul_mem ha hb))
 
 theorem card_inf_centralizer_map {G W : Type*} [Group G] [Group W] {ψ : W →* G}
@@ -498,7 +493,7 @@ theorem not_isConj [Finite G] (hψ : Function.Injective ψ)
     intro S hS j
     induction j with
     | zero => intro u hu; simpa using hu
-    | succ j ih => intro u hu; rw [conj_pow_succ]; exact hS _ (ih u hu)
+    | succ j ih => intro u hu; rw [conj_pow_succ']; exact hS _ (ih u hu)
   exact conj_pow_two_pow_ne h1 h2 h3 hy₁ hy₂ a
     (M.conj_x₀_eq hψ (hpow (S := M.CG ψ) hnC _) (hpow hnU _) hm hdm)
 

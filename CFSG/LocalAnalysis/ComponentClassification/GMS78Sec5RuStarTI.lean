@@ -3,6 +3,10 @@ module
 public import CFSG.LocalAnalysis.ComponentClassification.GHarrisGL3
 public import CFSG.LocalAnalysis.ComponentClassification.LiteratureLocalOrder504Sylow
 public import CFSG.LocalAnalysis.ComponentClassification.GMS78Sec5Push
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Mathlib.GroupTheory.Sylow
+import CFSG.Shared.Mathlib.GroupTheory.Index_3
+import CFSG.Shared.Mathlib.GroupTheory.Sylow_2
 
 public section
 
@@ -43,7 +47,7 @@ theorem card_le_four_of_sq_eq_one_GL32 {Q : Subgroup (GL (Fin 3) (ZMod 2))}
       _ = 4 := by norm_num
   exfalso
   have hcard : ∀ P : Sylow 2 (GL (Fin 3) (ZMod 2)), Nat.card P = 8 := fun P => by
-    simpa using LiteratureLocal.Order504.card_sylow_eq_of_card_eq (p := 2) (a := 3) (m := 21)
+    simpa using sylow_card_of (p := 2) (n := 3) (m := 21)
       (by rw [GHarris.card_GL32_gh]; norm_num) (by norm_num) P
   obtain ⟨P, hP⟩ := hQp.exists_le_sylow
   have hQP : (P : Subgroup (GL (Fin 3) (ZMod 2))) = Q :=
@@ -219,11 +223,11 @@ theorem false_of_conj_mem_of_mem_centralizer (hFel : IsElemAbelian 2 F) (hF8 : N
       mem_centralizer_iff.mpr fun a'' ha'' => hcomm a'' ha'' b hb
     exact congrArg Subtype.val (hFel.1.is_comm.comm ⟨a'', ha''⟩ ⟨a', ha'⟩)
   have hcard : Nat.card (F ⊔ B : Subgroup G) = 64 := by
-    have h1 := CFSG.Walter.W67.card_sup_mul_card_inf_of_le_normalizer hBN
+    have h1 := GroupTheory.card_sup_mul_card_inf_of_normalizes hBN
     rw [hinf, card_bot, mul_one, hF8, hB8] at h1
     exact h1
   have hdecomp : ∀ z ∈ F ⊔ B, ∃ b ∈ B, ∃ a' ∈ F, b * a' = z := fun z hz =>
-    CFSG.Goldschmidt.G37.mem_sup_of_le_normalizer hBN (by rwa [sup_comm] at hz)
+    gmh_exists_mul_of_mem_sup hBN (by rwa [sup_comm] at hz)
   have hel : IsElemAbelian 2 (F ⊔ B : Subgroup G) := by
     refine ⟨⟨⟨fun z w => Subtype.ext ?_⟩⟩, fun z hz => ?_⟩
     · obtain ⟨b, hb, a', ha', hz⟩ := hdecomp z z.2

@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LieType.CurtisTits.Recognition
+import CFSG.Mathlib.GroupTheory.IsPerfect
 
 public section
 
@@ -9,31 +10,6 @@ namespace CFSG.Quasithin
 open Subgroup
 
 variable {X : Type*} [Group X]
-
-theorem s151u_mem_center_of_comm_mem_center (hperf : Group.IsPerfect X) {x : X}
-    (hx : ∀ y : X, x * y * x⁻¹ * y⁻¹ ∈ Subgroup.center X) : x ∈ Subgroup.center X := by
-  let φ : X →* Subgroup.center X :=
-    { toFun := fun y => ⟨x * y * x⁻¹ * y⁻¹, hx y⟩
-      map_one' := by apply Subtype.ext; simp
-      map_mul' := by
-        intro y z
-        apply Subtype.ext
-        have hz : x * z * x⁻¹ * z⁻¹ ∈ Subgroup.center X := hx z
-        have hc : y * (x * z * x⁻¹ * z⁻¹) = (x * z * x⁻¹ * z⁻¹) * y :=
-          (Subgroup.mem_center_iff.mp hz y)
-        show x * (y * z) * x⁻¹ * (y * z)⁻¹ = (x * y * x⁻¹ * y⁻¹) * (x * z * x⁻¹ * z⁻¹)
-        calc x * (y * z) * x⁻¹ * (y * z)⁻¹
-            = (x * y * x⁻¹ * y⁻¹) * (y * (x * z * x⁻¹ * z⁻¹)) * y⁻¹ := by group
-          _ = (x * y * x⁻¹ * y⁻¹) * ((x * z * x⁻¹ * z⁻¹) * y) * y⁻¹ := by rw [hc]
-          _ = (x * y * x⁻¹ * y⁻¹) * (x * z * x⁻¹ * z⁻¹) := by group }
-  have hker : commutator X ≤ φ.ker := Group.Abelianization.commutator_le_ker φ
-  rw [Group.isPerfect_def.mp hperf] at hker
-  rw [Subgroup.mem_center_iff]
-  intro y
-  have h1 : φ y = 1 := hker (Subgroup.mem_top y)
-  have h2 : x * y * x⁻¹ * y⁻¹ = 1 := congrArg Subtype.val h1
-  calc y * x = (x * y * x⁻¹ * y⁻¹) * (y * x) := by rw [h2, one_mul]
-    _ = x * y := by group
 
 theorem s151u_centralizer_pCore_le_or_quasisimple [Finite X]
     (hperf : Group.IsPerfect X)
@@ -49,7 +25,7 @@ theorem s151u_centralizer_pCore_le_or_quasisimple [Finite X]
   have hCn : C.Normal := inferInstance
   have hmk : Function.Surjective (QuotientGroup.mk' Q) := QuotientGroup.mk'_surjective Q
   have hN : (C.map (QuotientGroup.mk' Q)).Normal := Subgroup.Normal.map hCn _ hmk
-  rcases CFSG.LieType.CurtisTits.le_center_or_eq_top_of_isQuasisimple hq (C.map (QuotientGroup.mk' Q))
+  rcases HardMathSupport.Solomon.Coordinator.ChevQ.E6Three.shiftQs_normal_dichotomy hq (C.map (QuotientGroup.mk' Q))
     with hCen | hTop
   ·
     exfalso
@@ -123,7 +99,7 @@ theorem s151u_centralizer_pCore_le_or_quasisimple [Finite X]
     have hψ : Function.Surjective ψ := (QuotientGroup.mk'_surjective _).comp hmk
     have hker : ψ.ker ≤ Subgroup.center X := by
       intro x hx
-      apply s151u_mem_center_of_comm_mem_center hperf
+      apply mem_center_of_commutators_central hperf
       intro y
       apply hQcen
       have hx' : QuotientGroup.mk' Q x ∈ Subgroup.center (X ⧸ Q) := by

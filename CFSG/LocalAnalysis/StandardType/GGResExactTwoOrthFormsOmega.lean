@@ -340,7 +340,7 @@ theorem ggResExactTwoOrthFormsOmega_holds : GGResExactTwoOrthFormsOmega := by
     subst hCeq
     have hm4 : 4 ≤ primaryMultiplicity (Δ.τ f₀).toLinearMap h :=
       ggResX2_four_le_primaryMultiplicity hF2 hx₀ hh hhX
-        (ResU3Three.not_isSolvable_of_isQuasisimple hC.2.2)
+        (Line63.H5.isQuasisimple_not_isSolvable hC.2.2)
     have hmP := OrthTorus.ggResX2Forms_primaryMultiplicity_le hF2 hQ Δ hAΩ f₀ hh hhX
     have hle := OrthTorus.ggResX2Forms_card_le Δ hAΩ hEA
       (C := (specialBlock Q (Δ.τ f₀) h).subgroupOf (orthDerived Q))

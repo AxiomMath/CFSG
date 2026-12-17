@@ -3,6 +3,8 @@ module
 public import CFSG.Quasithin.H13.NQRigidConjugate
 public import CFSG.Quasithin.H13.NQBlockOddResidual
 public import CFSG.Quasithin.H13.NQSetupPlaneAction
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.GroupTheory.Frattini
 
 public section
 
@@ -52,7 +54,7 @@ theorem le_pCore_map_of_pCore_eq_bot {X M : Subgroup G} (hXM : X ≤ M)
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   set Q : Subgroup G := (CFSG.pCore 2 M).map M.subtype with hQ
   have hMQ : M ≤ normalizer (Q : Set G) :=
-    le_normalizer.trans (normalizer_le_normalizer_map_pCore 2 M)
+    le_normalizer.trans (GH72.G5d.normalizer_le_normalizer_pCore_map 2 M)
   have hQ2 : IsPGroup 2 Q := CFSG.pCore_isPGroup.map _
   have hXQ : X ⊓ Q = ⊥ := by
     have hle : Q.subgroupOf X ≤ CFSG.pCore 2 X := by
@@ -125,16 +127,16 @@ theorem configuration_centralizer_conjugate_rigidity_witness
     QuotientGroup.congr _ _ eX hpc with heQ
   set eW : ((X₀ ⧸ CFSG.pCore 2 X₀) ⧸ frattini (X₀ ⧸ CFSG.pCore 2 X₀)) ≃*
       ((X ⧸ CFSG.pCore 2 X) ⧸ frattini (X ⧸ CFSG.pCore 2 X)) :=
-    QuotientGroup.congr _ _ eQ (map_frattini_mulEquiv eQ) with heW
+    QuotientGroup.congr _ _ eQ (CFSG.map_frattini_mulEquiv eQ) with heW
   have hX2 : NoPQuotient 2 X := NoPQuotient.of_surjective eX.toMonoidHom eX.surjective hX2₀
   have hexp : Monoid.exponent (X ⧸ CFSG.pCore 2 X) = p := by
     rw [← Monoid.exponent_eq_of_mulEquiv eQ, hexp₀]
-  have hrk : CFSG.pRank p (X ⧸ CFSG.pCore 2 X) = 2 := by rw [← pRank_congr hp1 eQ, hrk₀]
+  have hrk : CFSG.pRank p (X ⧸ CFSG.pCore 2 X) = 2 := by rw [← RankThree.PartOne.Quotient36.pRank_congr_mulEquiv hp1 eQ, hrk₀]
   have hW : Nat.card ((X ⧸ CFSG.pCore 2 X) ⧸ frattini (X ⧸ CFSG.pCore 2 X)) = p ^ 2 := by
     rw [← Nat.card_congr eW.toEquiv, hW₀]
   have hMX : M ≤ normalizer (X : Set G) := by
     rw [h.eq_normalizer]
-    exact NQSetup.normalizer_le_normalizer_of_characteristic hXL hXchar
+    exact normalizer_le_normalizer_of_characteristic hXL hXchar
   have hXM : X ≤ M := hXL.trans h.l_le
   have hpow : ∀ w : X ⧸ CFSG.pCore 2 X, w ^ p = 1 := fun w => by
     rw [← hexp]
@@ -167,9 +169,9 @@ theorem configuration_centralizer_conjugate_rigidity_witness
   have hA2 : IsPGroup 2 A := CFSG.pCore_isPGroup.map _
   have hNA : normalizer (A : Set G) = M := by
     have hloc : IsTwoLocal (normalizer (A : Set G)) := ⟨A, hA1, hA2, rfl⟩
-    exact h.max_two_local.2 _ hloc (hMX.trans (normalizer_le_normalizer_map_pCore 2 X))
+    exact h.max_two_local.2 _ hloc (hMX.trans (GH72.G5d.normalizer_le_normalizer_pCore_map 2 X))
   have hNX : normalizer (X : Set G) = M :=
-    le_antisymm (hNA ▸ normalizer_le_normalizer_map_pCore 2 X) hMX
+    le_antisymm (hNA ▸ GH72.G5d.normalizer_le_normalizer_pCore_map 2 X) hMX
   have hLN : L ≤ normalizer (X : Set G) := h.l_le.trans hMX
   have hirrL : IsFrattiniIrreducible X L := by
     intro Y hY

@@ -6,6 +6,8 @@ public import CFSG.Monster.AxisCount.DenseNative
 public import Mathlib.Data.ZMod.Basic
 public import Mathlib.Tactic.LinearCombination
 import CFSG.Certificates.Kernel.ShortVals.Distinct
+import CFSG.Mathlib.RingTheory.FilteredAlgebra.Basic
+import CFSG.Init.Prelude
 
 public section
 
@@ -28,13 +30,6 @@ theorem bitK_eq (w k : ℕ) : bitK w k = w.testBit k := by
   | inl h0 => rw [Nat.one_and_eq_mod_two, h0]; rfl
   | inr h1 => rw [Nat.one_and_eq_mod_two, h1]; rfl
 
-theorem nIf_eq (c : Bool) (t e : ℕ) : (Bool.rec (motive := fun _ => ℕ) e t c) =
-    if c = true then t else e := by
-  cases c <;> rfl
-
-theorem bAnd_eq (a b : Bool) : (Bool.rec (motive := fun _ => Bool) false b a) = (a && b) := by
-  cases a <;> rfl
-
 theorem sumK_eq (n : ℕ) (f : ℕ → ℕ) : sumK n f = ∑ k ∈ range n, f k := by
   induction n with
   | zero => rfl
@@ -46,7 +41,7 @@ theorem allK_eq (n : ℕ) (f : ℕ → Bool) : allK n f = true ↔ ∀ k < n, f 
   induction n with
   | zero => exact ⟨fun _ k hk => absurd hk (Nat.not_lt_zero k), fun _ => rfl⟩
   | succ n ih =>
-    have e : allK (n + 1) f = (f n && allK n f) := bAnd_eq _ _
+    have e : allK (n + 1) f = (f n && allK n f) := C690.gcBA _ _
     rw [e, Bool.and_eq_true, ih]
     constructor
     · rintro ⟨h1, h2⟩ k hk
@@ -97,26 +92,11 @@ theorem wordK_eq (a : ℕ) : wordK a = wordN a := by
         rfl
   exact key 12 (Nat.le_refl _)
 
-theorem sum_range_map (f : ℕ → ℤ) (n : ℕ) :
-    ((List.range n).map f).sum = ∑ i ∈ range n, f i := by
-  induction n with
-  | zero => simp
-  | succ n ih =>
-    rw [List.range_succ, List.map_append, List.sum_append, ih, sum_range_succ]
-    simp
-
 theorem aIdx_lt : ∀ i < 24, ∀ j < 24, aIdx i j < 300 := by decide +kernel
-
-theorem aIdx_comm (i j : ℕ) : aIdx i j = aIdx j i := by
-  unfold aIdx
-  by_cases h : i = j
-  · subst h
-    rfl
-  · rw [ite_eq_right h, ite_eq_right (Ne.symm h), Nat.min_comm, Nat.max_comm]
 
 theorem Aent_comm (i j : ℕ) : Aent i j = Aent j i := by
   unfold Aent
-  rw [aIdx_comm]
+  rw [CFSG.Monster.AxisCount.Native.aIdx_comm]
 
 theorem aFull_get (i j : ℕ) (hi : i < 24) (hj : j < 24) :
     (aFull (aV ()).D)[24 * i + j]! = Aent i j := by
@@ -660,7 +640,7 @@ theorem pair_val (AP PT : ℕ) (hA : ∀ i < 24, ∀ j < 24, ((aK AP i j : ℕ) 
 theorem posOK_spec {VP RP PP p e : ℕ} (h : posOK VP RP PP p e = true) :
     rAt RP p < 98280 ∧ e = vAt VP (rAt RP p) ∧ rAt PP (rAt RP p) = p := by
   unfold posOK at h
-  simpa only [letK_eq, bAnd_eq, Bool.and_eq_true, Nat.blt_eq, Nat.beq_eq] using h
+  simpa only [letK_eq, C690.gcBA, Bool.and_eq_true, Nat.blt_eq, Nat.beq_eq] using h
 
 theorem vAt_strict {VP : ℕ} (h : ∀ k < 98279, incOK VP k = true) :
     ∀ d k, k + d + 1 < 98280 → vAt VP k < vAt VP (k + d + 1) := by
@@ -721,7 +701,7 @@ theorem shortValsOK_of_checks (AP WT OWT OC ET PT VP RP PP : ℕ)
     · have hq : p / 2 < 276 := by omega
       have hc := hPair (p / 2) hq
       unfold pairOK at hc
-      simp only [letK_eq, bAnd_eq, Bool.and_eq_true] at hc
+      simp only [letK_eq, C690.gcBA, Bool.and_eq_true] at hc
       obtain ⟨v0, v1⟩ := pair_val AP PT hA hPT hq
       rcases Nat.mod_two_eq_zero_or_one p with h | h
       · have e : 2 * (p / 2) = p := by omega

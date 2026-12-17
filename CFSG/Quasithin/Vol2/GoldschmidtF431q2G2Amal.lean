@@ -2,6 +2,9 @@ module
 
 public import CFSG.Quasithin.Vol2.GoldschmidtF431q2G2Set
 public import CFSG.Quasithin.Background.F6CatInstancesG22Shape
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -16,11 +19,6 @@ open CFSG.Quasithin CFSG.QuasithinUnique CFSG.Open CFSG.Quasithin.F6 CFSG.Quasit
 theorem coe_restr {Y N : Type} [Group Y] [Group N] (ψ : Y ≃* N) {M : Subgroup Y}
     {K : Subgroup N} (h : M.map ψ.toMonoidHom = K) (m : ↥M) :
     ((restr ψ h m : ↥K) : N) = ψ m := rfl
-
-theorem card_center_congr {X Y : Type} [Group X] [Group Y] (e : X ≃* Y) :
-    Nat.card ↥(Subgroup.center X) = Nat.card ↥(Subgroup.center Y) := by
-  rw [← Subgroup.map_center_eq e]
-  exact Nat.card_congr ((Subgroup.center X).equivMapOfInjective e.toMonoidHom e.injective).toEquiv
 
 namespace Model
 
@@ -57,7 +55,7 @@ theorem exists_psi {Y : Type} [Group Y] (ε : Y ≃* G2Group k) {T M₁ M₂ : S
   let φ : G2Group k ≃* G2Group k := (MulAut.conj g).symm
   have hTφ : (T.map ε.toMonoidHom).map φ.toMonoidHom = (lat h2 hk2).S := by
     rw [hTmap]
-    exact map_map_symm_eq (MulAut.conj g) (lat h2 hk2).S
+    exact map_symm_map_mulEquiv (MulAut.conj g) (lat h2 hk2).S
   have hpair2 := IsYAmalgamPair.map φ hp
   rw [hTφ] at hpair2
   obtain ⟨-, hne, hiff⟩ := hpair2
@@ -101,7 +99,7 @@ theorem false_of_amalgam {G : Type} [Group G] [Finite G] [IsSimpleGroup G] {H₁
       norm_num
     have hR := R1_eq_pCoreOf h2 hk2 hcard.le
     refine card_center_R1_ne h2 hk2 ?_
-    rw [card_center_congr (MulEquiv.subgroupCongr hR), card_center_congr (pCoreOfCongr e).symm]
+    rw [card_center_transfer (MulEquiv.subgroupCongr hR), card_center_transfer (pCoreOfCongr e).symm]
     exact hsp.2.2
   · have hSM : (M₁ ⊓ M₂).map ψ.toMonoidHom = (lat h2 hk2).S := by
       rw [Subgroup.map_inf _ _ _ ψ.injective, hM₁, hM₂, inf_comm, lattice_inf_eq]

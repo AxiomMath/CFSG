@@ -18,22 +18,9 @@ open CFSG.ComponentClassification.GrSLit.HeGS Certificates.GrSLitHeZStar
 open CertificateChecks.KernelLC.HeFix CertificateChecks.KernelLC.HeGS36
 open CertificateChecks.KernelLC.HeGSL CertificateChecks.KernelSpor CertificateChecks.KernelSporSch
 
-theorem sB (y : Nat) (k : Nat → Bool) : strictB y k = k y := by
-  cases y <;> rfl
-
-theorem beqN (a b : Nat) : (a == b) = Nat.beq a b := by
-  cases h : Nat.beq a b
-  · simpa using Nat.ne_of_beq_eq_false h
-  · simpa using Nat.eq_of_beq_eq_true h
-
 theorem allBelow_iff' {m : Nat} {f : Nat → Bool} :
     CFSG.PSL3Four.Native.allBelow m f = true ↔ ∀ i < m, f i = true := by
   simp [CFSG.PSL3Four.Native.allBelow, List.all_eq_true]
-
-theorem cmp32 {p q : Nat} (hp : canonK 32 6 (mask 6) (32 * 6) p = true)
-    (hq : canonK 32 6 (mask 6) (32 * 6) q = true) :
-    comp 32 (unpack 32 6 p) (unpack 32 6 q) = unpack 32 6 (pcomp 32 6 (mask 6) p q) :=
-  compA_unpack hp hq
 
 theorem comm_eq {t j : Nat} (ht : canonK 32 6 (mask 6) (32 * 6) t = true) (hj : j < 5) :
     heZCommMod (unpack 32 6 t) j = cmK t j := by
@@ -79,7 +66,7 @@ theorem trans_true : heZTransOK = true := by
   unfold heZTransOK
   rw [allBelow_iff']
   intro x hx
-  rw [(zu hx).1, CFSG.KC.HeFixK.unpack_getElem! (by decide : 0 < 105), beqN]
+  rw [(zu hx).1, CFSG.KC.HeFixK.unpack_getElem! (by decide : 0 < 105), CFSG.KC.HexaK.beq_nat]
   exact allN_spec ch22704_trans x hx
 
 theorem fix_true : heZFixOK = true := by
@@ -95,9 +82,9 @@ theorem fix_true : heZFixOK = true := by
   rw [d2, e79, e63, e94, e86]
   simp only [Bool.and_eq_true]
   refine ⟨⟨?_, ?_⟩, ?_⟩
-  · rw [CFSG.KC.HeFixK.unpack_getElem! (by decide), beqN]
+  · rw [CFSG.KC.HeFixK.unpack_getElem! (by decide), CFSG.KC.HexaK.beq_nat]
     exact h79
-  · rw [CFSG.KC.HeFixK.unpack_getElem! (by decide), beqN]
+  · rw [CFSG.KC.HeFixK.unpack_getElem! (by decide), CFSG.KC.HexaK.beq_nat]
     exact h94
   · rw [allBelow_iff']
     intro x hx
@@ -106,9 +93,10 @@ theorem fix_true : heZFixOK = true := by
       CFSG.KC.HeFixK.unpack_getElem! hx, CFSG.KC.HeFixK.unpack_getElem! hx,
       CFSG.KC.HeFixK.unpack_getElem! (HeL.canon_lt c79 hx),
       CFSG.KC.HeFixK.unpack_getElem! (HeL.canon_lt c94 hx)]
-    simp only [beqN]
+    simp only [CFSG.KC.HexaK.beq_nat]
     exact hx'
 
+set_option shiftLeft.threshold 131072 in
 theorem check22704 :
     comp 8330 heZOuterTab heZOuterTab = idTab 8330 ∧ heZOuterTab ≠ idTab 8330 ∧
       heGSFix heZOuterTab = 346 ∧
@@ -122,7 +110,7 @@ theorem check22704 :
   have hd := ch22704_d
   have hu := ch22704_u
   simp only [Bool.and_eq_true] at hc hd
-  simp only [sB, Bool.and_eq_true] at hu
+  simp only [CFSG.KS.PF.strictB_eqP, Bool.and_eq_true] at hu
   obtain ⟨⟨⟨cC, hOO⟩, hO1⟩, hOf⟩ := hc
   obtain ⟨⟨⟨⟨⟨⟨⟨c0, c2⟩, h11⟩, h22⟩, h1⟩, h2⟩, h12⟩, hcm⟩ := hd
   obtain ⟨hu1, ⟨hu2, hu3⟩, hu4⟩ := hu
@@ -148,16 +136,16 @@ theorem check22704 :
     unfold heZT0UTab heZUTab
     rw [ku.1, heGen_eq (k := 0) (by decide), cmp cnG.1 ku.2]
   refine ⟨?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, syl_true, trans_true, fix_true, ?_, ?_, ?_, ?_⟩
-  · rw [eO, cmp cO cO, Nat.eq_of_beq_eq_true hOO, hidT]
-  · rw [eO, hidT]
+  · rw [eO, cmp cO cO, Nat.eq_of_beq_eq_true hOO, HeFix2330.hidT]
+  · rw [eO, HeFix2330.hidT]
     exact ne_of cO hid hO1
   · rw [eO, fix_eq]
     exact Nat.eq_of_beq_eq_true hOf
-  · rw [eD1, cmp cD1 cD1, Nat.eq_of_beq_eq_true h11, hidT]
-  · rw [eD2, cmp cD2 cD2, Nat.eq_of_beq_eq_true h22, hidT]
-  · rw [eD1, hidT]
+  · rw [eD1, cmp cD1 cD1, Nat.eq_of_beq_eq_true h11, HeFix2330.hidT]
+  · rw [eD2, cmp cD2 cD2, Nat.eq_of_beq_eq_true h22, HeFix2330.hidT]
+  · rw [eD1, HeFix2330.hidT]
     exact ne_of cD1 hid h1
-  · rw [eD2, hidT]
+  · rw [eD2, HeFix2330.hidT]
     exact ne_of cD2 hid h2
   · rw [eD1, eD2]
     exact ne_of cD1 cD2 h12
@@ -167,8 +155,8 @@ theorem check22704 :
     exact Nat.eq_of_beq_eq_true hu1
   · rw [eT, fix_eq]
     exact Nat.eq_of_beq_eq_true hu2
-  · rw [eT, cmp cT cT, Nat.eq_of_beq_eq_true hu3, hidT]
-  · rw [eT, hidT]
+  · rw [eT, cmp cT cT, Nat.eq_of_beq_eq_true hu3, HeFix2330.hidT]
+  · rw [eT, HeFix2330.hidT]
     exact ne_of cT hid hu4
 
 end CertificateChecks.KernelLC.HeZS

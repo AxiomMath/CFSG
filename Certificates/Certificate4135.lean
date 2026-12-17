@@ -11,7 +11,6 @@ import Certificates.Kernel.LocalQT.M11.C4135
 import Certificates.Kernel.LocalQT.M11.C4054
 import CFSG.Certificates.Kernel.Common.Harness
 import CFSG.Certificates.Kernel.LocalQTM11CntProved
-import Certificates.Certificate2191
 import CFSG.Sporadic.Schreier.M11
 
 public section

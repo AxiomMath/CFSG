@@ -4,6 +4,7 @@ public import CFSG.Quasithin.Recognition.Stroth.Str83G4CaseAA1
 public import CFSG.Quasithin.Recognition.Stroth.Str83G4CaseAA3
 public import CFSG.Quasithin.Recognition.Stroth.Str83G4CaseAOmegaS
 public import CFSG.Quasithin.Recognition.Stroth.Str83G4CaseAV2
+import CFSG.Shared.Mathlib.GroupTheory.Index_3
 
 public section
 

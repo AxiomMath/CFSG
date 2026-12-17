@@ -49,8 +49,8 @@ theorem theta_rootDiagUnit {q : ℕ} (hFr : ∀ c, Fr c = c ^ q) (b : Fin Tag.E6
   refine (rootDiagUnit_eq_conj_canonicalRep_iff (K := Ω) _ _ twE6W0).2 fun v => ?_
   have hchar : rootChar ((fun i => b (e6Rho.symm i)) ^ q) v =
       rootChar b (permLattice e6Rho v) ^ q := by
-    rw [CFSG.RankThree.Chevalley.rootChar_pow_tuple, ← rootChar_permLattice, CFSG.RankThree.E6.e6Rho_symm]
-  rw [twE6W0_smul, rootChar_neg', rootChar_inv_tuple', CFSG.RankThree.Chevalley.rootChar_pow_tuple,
+    rw [CFSG.RankThree.Chevalley.rootChar_pow_tuple, ← rootChar_permLattice, RankThree.Classical2.e6Rho_symm]
+  rw [twE6W0_smul, ClassicalInvolution.ModelFacts.twistedE6_rootChar_neg, rootChar_inv_tuple', CFSG.RankThree.Chevalley.rootChar_pow_tuple,
     inv_inv, hchar]
 
 theorem theta_rootDiagUnit_eq_iff {q : ℕ} (hFr : ∀ c, Fr c = c ^ q)
@@ -128,3 +128,25 @@ theorem torus_inf_thetaFixed [IsAlgClosed Ω] {q : ℕ} (hFr : ∀ c, Fr c = c ^
 end TwistedDiag
 
 end CFSG.HardMathSupport.Lang.E6Descent
+
+end
+
+namespace CFSG.StandardType.NoOffTwE6Three
+open CFSG.Blueprint
+open CFSG.Blueprint.Chevalley
+open CFSG.LieType.Chevalley
+open CFSG.LocalAnalysis.ComponentInitial.FourGroupChevalley
+open CFSG.HardMathSupport.Lang.E6Descent
+open CFSG.HardMathSupport.Lang.E6Descent.TwistedDiag
+open CFSG.RankThree.Classical2
+
+public theorem rootDiagUnit_mem_thetaFixed_of_cube {Ω : Type} [Field Ω] [IsAlgClosed Ω]
+    (Fr : Ω →+* Ω) {q : ℕ} (hFr : ∀ c, Fr c = c ^ q) (h3 : 3 ∣ q + 1)
+    {b : Fin Tag.E6.rank → Ωˣ} (hb : ∀ i, b i ^ 3 = 1) :
+    rootDiagUnit Tag.E6 b ∈ thetaFixed Fr := by
+  rw [mem_thetaFixed]
+  refine ⟨torusGroup_le_adjointGroup_E6 (rootDiagUnit_mem_torusGroup b), ?_⟩
+  simpa [TwistedDiag.theta, TwistedDiag.n0] using
+    (conj_twistE6_rootDiagUnit_of_cube (Fr := Fr) hFr h3 b hb)
+
+end CFSG.StandardType.NoOffTwE6Three

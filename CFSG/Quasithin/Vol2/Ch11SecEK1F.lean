@@ -6,6 +6,7 @@ public import CFSG.Quasithin.Vol2.Ch11SecAKB1
 public import CFSG.Quasithin.Vol2.KGNatSL3PointB
 public import CFSG.Quasithin.Vol2.Ch11SecBK1A
 public import CFSG.Quasithin.Vol2.Ch11SecAKA2
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
 
 public section
 
@@ -40,7 +41,7 @@ theorem factTorusPointSp4_holds : FactTorusPointSp4 := by
     u hu hu1 hhu
   obtain ⟨e⟩ := KGNat.factLeviSp4_holds K n hn hK W hW H ⊥ π hπ P hP 1 U (Or.inl rfl) hU
   have hK4 := CFSG.QuasithinUnique.Vol2Native.A312L.exists_finset_card_four
-    (KGNat.four_le_card hn hK)
+    (four_le_card hn hK)
   obtain ⟨f, hf, g, -, rfl⟩ := KGNat.KA.exists_point_coords hn hK hW hπ hP hU
   have hL := SecS.C11P9A.mem_gammaW_one_of_fix hK4 hf g hh hhU fun w hw => by rw [htriv w hw]
   exact exists_pow_eq_one_of_levi e hL hc

@@ -4,6 +4,7 @@ public import CFSG.ClassicalInvolution.Q3.Q3TLTDatum
 public import CFSG.ClassicalInvolution.Q3.TL4ExitTwoM12A
 public import Certificates.Certificate55124
 public import CFSG.LocalAnalysis.ComponentClassification.M12CoverLiftClasses
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -13,16 +14,6 @@ open CFSG.Blueprint CFSG.Sporadic.Schreier CFSG.Sporadic.Mathieu
 open CFSG.ComponentClassification.M12Cover CFSG.ClassicalInvolution.Q3.TL4.ExitTwo.M12
 
 variable {Y : Type} [Group Y]
-
-theorem eq_one_or_eq_of_mem_zpowers {c x : Y} (hc : orderOf c = 2)
-    (hx : x ∈ Subgroup.zpowers c) : x = 1 ∨ x = c := by
-  obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.mp hx
-  rw [← zpow_mod_orderOf, hc]
-  rcases Int.emod_two_eq_zero_or_one k with h | h
-  · left
-    rw [show k % ((2 : ℕ) : ℤ) = 0 from h, zpow_zero]
-  · right
-    rw [show k % ((2 : ℕ) : ℤ) = 1 from h, zpow_one]
 
 theorem q8_six : (∀ w ∈ six (QuaternionGroup.a 1 : QuaternionGroup 2) (QuaternionGroup.xa 0),
     w * w = QuaternionGroup.a 2) ∧
@@ -92,7 +83,7 @@ theorem false_of_rep1 {R : Subgroup Y} {S : Sylow 2 R} {t c : Y} (hd : TightDatu
     rw [← hd.eq_of_orderOf_eq_two h hc]
     exact Subgroup.mem_zpowers c)
   have hkerc : ∀ x, π x = 1 → x = 1 ∨ x = c := fun x hx =>
-    eq_one_or_eq_of_mem_zpowers hc (hker ▸ MonoidHom.mem_ker.mpr hx)
+    eq_one_or_eq_of_mem_zpowers_two hc (hker ▸ MonoidHom.mem_ker.mpr hx)
   have hcomm_of : ∀ y w : Y, w ∈ R → y * w * y⁻¹ ∈ R → π (y * w * y⁻¹ * w⁻¹) = 1 →
       y * w = w * y := by
     intro y w hw hyw h

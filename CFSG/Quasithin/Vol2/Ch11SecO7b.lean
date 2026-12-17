@@ -44,21 +44,6 @@ theorem g2_ne {N m : ℕ} (hN : N = 10200960 ∨ N = 86775571046077562880)
   have hm' : m ≤ 3 := by omega
   interval_cases m <;> rcases hN with rfl | rfl <;> norm_num at h
 
-theorem exists_ne_zero_ne_one {K : Type} [Field K] [Finite K] (hK : 2 < Nat.card K) :
-    ∃ c : K, c ≠ 0 ∧ c ≠ 1 := by
-  classical
-  by_contra hcon
-  push Not at hcon
-  have := Fintype.ofFinite K
-  have hle : Fintype.card K ≤ ({0, 1} : Finset K).card :=
-    Finset.card_le_card fun x _ => by
-      by_cases hx : x = 0
-      · simp [hx]
-      · simp [hcon x hx]
-  have h2 : ({0, 1} : Finset K).card ≤ 2 := Finset.card_le_two
-  rw [Nat.card_eq_fintype_card] at hK
-  omega
-
 section Core
 
 
@@ -96,7 +81,7 @@ theorem not_list701Excl {Y : Type} [Group Y] {N : ℕ}
     ·
       rw [Nat.card_congr e.toEquiv] at hY
       by_cases hm2 : 2 ≤ m
-      · obtain ⟨c, hc0, hc1⟩ := C10KH.exists_ne_zero_ne_one (K := K) (by
+      · obtain ⟨c, hc0, hc1⟩ := KGNat.exists_ne_zero_ne_one (K := K) (by
           rw [hK]
           calc 2 < 2 ^ 2 := by norm_num
             _ ≤ 2 ^ m := Nat.pow_le_pow_right (by norm_num) hm2)
@@ -165,7 +150,7 @@ theorem factM23J4_holds : FactM23J4 := by
     obtain ⟨hfin, -, hs⟩ := CFSG.Sporadic.Mathieu.fam_m23_simplicity
     have : Finite (NativeSporadic.Carrier .M23) := hfin
     exact ⟨@MulEquiv.isSimpleGroup _ _ _ _ hs e, C10KH.not_list701Excl (Or.inl rfl)
-      ((Nat.card_congr e.toEquiv).trans card_nativeM23_1522)⟩
+      ((Nat.card_congr e.toEquiv).trans Sporadic.Schreier.m23_card)⟩
   · obtain ⟨e⟩ := h
     obtain ⟨-, -, hs⟩ := CFSG.Sporadic.J4.fam_j4_simplicity
     exact ⟨@MulEquiv.isSimpleGroup _ _ _ _ hs e, C10KH.not_list701Excl (Or.inr rfl)

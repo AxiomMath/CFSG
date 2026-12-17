@@ -2,6 +2,8 @@ module
 
 public import CFSG.RankThree.PartOne.K133.ProjUnip3
 public import CFSG.RankThree.PartOne.KC.CommonEigenbasis
+import CFSG.Mathlib.GroupTheory.IsPerfect
+import CFSG.Shared.Mathlib.GroupTheory.IsPerfect
 
 public section
 
@@ -37,7 +39,7 @@ theorem diag_coord_apply (b : Basis ι K V) (g : Module.End K V) (lam : ι → K
   have hAB : A = B := by
     refine b.ext fun i => ?_
     funext k
-    simp only [A, B, LinearMap.comp_apply, LinearEquiv.coe_coe, hg, map_smul, Basis.equivFun_self,
+    simp only [A, B, LinearMap.comp_apply, LinearEquiv.coe_toLinearMap, hg, map_smul, Basis.equivFun_self,
       Pi.smul_apply, LinearMap.pi_apply, LinearMap.smul_apply, LinearMap.coe_proj,
       Function.eval, smul_eq_mul]
     split_ifs with hik
@@ -321,7 +323,7 @@ theorem statedProj_three_no_klein {K : Type} [Field K] [Finite K] (h2 : (2 : K) 
     rw [StatedScalars, ← Matrix.GeneralLinearGroup.center_eq_range_scalar] at hz'
     exact Subtype.ext (Subgroup.mem_center_iff.1 hz' (m : GL (Fin 3) K))
   let mk : M →* StatedProj M := QuotientGroup.mk' Z
-  have hKperf : Group.IsPerfect Kb := isPerfect_of_simple_nonabelian hKn
+  have hKperf : Group.IsPerfect Kb := Sporadic.Fi24I301Cover.isPerfect_of_isSimpleGroup hKn
   set P₀ : Subgroup M := ⁅Kb.comap mk, Kb.comap mk⁆ with hP₀
   have hP₀perf : Group.IsPerfect P₀ :=
     CFSG.RankThree.SubgroupLists.isPerfect_commutator_comap hZc Kb
@@ -372,7 +374,7 @@ theorem statedProj_three_no_klein {K : Type} [Field K] [Finite K] (h2 : (2 : K) 
     intro y
     rw [hρ]
     show LinearMap.det (Matrix.toLin' ((σ y : GL (Fin 3) K) : Matrix (Fin 3) (Fin 3) K)) = 1
-    rw [LinearMap.det_toLin']
+    rw [Matrix.toLin'_apply', Matrix.det_mulVecLin]
     have h1 : ((Matrix.GeneralLinearGroup.det (σ y) : Kˣ) : K) = 1 := congrArg Units.val (hδ y)
     rw [Matrix.GeneralLinearGroup.val_det_apply] at h1
     exact h1

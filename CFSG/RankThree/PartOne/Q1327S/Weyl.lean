@@ -2,6 +2,8 @@ module
 
 public import CFSG.RankThree.PartOne.S12.Hyp
 public import CFSG.RankThree.PartOne.Assembly
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -13,15 +15,6 @@ section Weyl
 
 variable {Q : Type} [Group Q]
 
-theorem coe_normalizerMonoidHom_apply' {E : Subgroup Q} {g : Q}
-    (hg : g ∈ Subgroup.normalizer (E : Set Q)) (e : E) :
-    ((E.normalizerMonoidHom ⟨g, hg⟩ e : E) : Q) = g * e * g⁻¹ := rfl
-
-theorem torusImage_top_eq_range' (E : Subgroup Q) :
-    torusImage E ⊤ = E.normalizerMonoidHom.range := by
-  unfold torusImage
-  rw [Subgroup.top_subgroupOf, MonoidHom.range_eq_map]
-
 theorem card_torusImage_top_mul (E : Subgroup Q) :
     Nat.card (torusImage E ⊤) * Nat.card (Subgroup.centralizer (E : Set Q)) =
       Nat.card (Subgroup.normalizer (E : Set Q)) := by
@@ -31,7 +24,7 @@ theorem card_torusImage_top_mul (E : Subgroup Q) :
   have hc : Nat.card ((Subgroup.centralizer (E : Set Q)).subgroupOf
       (Subgroup.normalizer (E : Set Q))) = Nat.card (Subgroup.centralizer (E : Set Q)) :=
     Nat.card_congr (Subgroup.subgroupOfEquivOfLe hle).toEquiv
-  rw [hc, ← torusImage_top_eq_range', mul_comm] at h
+  rw [hc, ← Q1327T.torusImage_top_eq_range, mul_comm] at h
   exact h
 
 variable {p : ℕ} [Fact p.Prime]
@@ -41,7 +34,7 @@ theorem mem_centralizer_of_pElement {E : Subgroup Q} (hW : ¬ p ∣ Nat.card (to
     n ∈ Subgroup.centralizer (E : Set Q) := by
   set w := E.normalizerMonoidHom ⟨n, hn⟩ with hw
   have hwmem : w ∈ torusImage E ⊤ := by
-    rw [torusImage_top_eq_range']
+    rw [Q1327T.torusImage_top_eq_range]
     exact ⟨⟨n, hn⟩, rfl⟩
   have h1 : orderOf w ∣ Nat.card (torusImage E ⊤) := Subgroup.orderOf_dvd_natCard _ hwmem
   have h2 : orderOf w ∣ p ^ k := by
@@ -60,7 +53,7 @@ theorem mem_centralizer_of_pElement {E : Subgroup Q} (hW : ¬ p ∣ Nat.card (to
   intro e he
   have h3 := congrArg (fun φ : MulAut E => ((φ ⟨e, he⟩ : E) : Q)) hj
   simp only [MulAut.one_apply] at h3
-  rw [hw, coe_normalizerMonoidHom_apply'] at h3
+  rw [hw, coe_normalizerMonoidHom_apply] at h3
   calc e * n = (n * e * n⁻¹) * n := by rw [h3]
     _ = n * e := by group
 
@@ -127,24 +120,14 @@ theorem le_centralizer_of_weyl_coprime {E P : Subgroup Q} [Finite Q] [IsElementa
     exact Subgroup.mem_subgroupOf.1 this
   exact fun x hx => (hRP hx).2
 
-theorem card_eq_six_of_perm3 {W : Type*} [Group W] (φ : W ≃* Equiv.Perm (Fin 3)) :
-    Nat.card W = 6 := by
-  rw [Nat.card_congr φ.toEquiv, Nat.card_eq_fintype_card, Fintype.card_perm, Fintype.card_fin]
-  rfl
-
 theorem not_dvd_card_of_perm3 {W : Type*} [Group W] (φ : W ≃* Equiv.Perm (Fin 3)) {p : ℕ}
     (hp : p.Prime) (hp5 : 5 ≤ p) : ¬ p ∣ Nat.card W := by
-  rw [card_eq_six_of_perm3 φ]
+  rw [card_six_of_equiv φ]
   intro h
   have h1 : p ≤ 6 := Nat.le_of_dvd (by norm_num) h
   interval_cases p
   · omega
   · exact absurd hp (by norm_num)
-
-theorem pow_six_eq_one_of_perm3 {W : Type*} [Group W] (φ : W ≃* Equiv.Perm (Fin 3)) (w : W) :
-    w ^ 6 = 1 := by
-  have := pow_card_eq_one' (G := W) (x := w)
-  rwa [card_eq_six_of_perm3 φ] at this
 
 theorem not_nonempty_perm3_of_pow_six {E : Subgroup Q} {h : Q}
     (hh : h ∈ Subgroup.normalizer (E : Set Q)) {e : Q} (he : e ∈ E)
@@ -152,10 +135,10 @@ theorem not_nonempty_perm3_of_pow_six {E : Subgroup Q} {h : Q}
     ¬ Nonempty (torusImage E ⊤ ≃* Equiv.Perm (Fin 3)) := by
   rintro ⟨φ⟩
   have hw : E.normalizerMonoidHom ⟨h, hh⟩ ∈ torusImage E ⊤ := by
-    rw [torusImage_top_eq_range']
+    rw [Q1327T.torusImage_top_eq_range]
     exact ⟨⟨h, hh⟩, rfl⟩
   have h6 : (⟨E.normalizerMonoidHom ⟨h, hh⟩, hw⟩ : torusImage E ⊤) ^ 6 = 1 :=
-    pow_six_eq_one_of_perm3 φ _
+    Quasithin.S1421L2Two.pow_six_eq_one_of_equiv_perm_three φ _
   have h7 : E.normalizerMonoidHom ⟨h, hh⟩ ^ 6 = 1 := congrArg Subtype.val h6
   have h8 := congrArg (fun ψ : MulAut E => ((ψ ⟨e, he⟩ : E) : Q)) h7
   rw [← map_pow] at h8
@@ -163,7 +146,7 @@ theorem not_nonempty_perm3_of_pow_six {E : Subgroup Q} {h : Q}
       ⟨h ^ 6, pow_mem hh 6⟩ := Subtype.ext (by simp)
   rw [h9] at h8
   apply hne
-  have h10 := coe_normalizerMonoidHom_apply' (E := E) (pow_mem hh 6) ⟨e, he⟩
+  have h10 := coe_normalizerMonoidHom_apply (L := E) (pow_mem hh 6) ⟨e, he⟩
   simp only [MulAut.one_apply] at h8
   rw [h10] at h8
   exact h8

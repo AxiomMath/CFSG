@@ -5,6 +5,10 @@ public import CFSG.LocalAnalysis.ComponentClassification.GSThmB7Steps
 public import CFSG.LocalAnalysis.ComponentClassification.GSThmB7KBeta
 public import CFSG.LocalAnalysis.ComponentClassification.GSThmB5aSecCorr
 import CFSG.Adapters.LieModelSimple
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.GroupTheory.IsPerfect
+import CFSG.LocalAnalysis.ComponentClassification.StandardSubgroupAPI
+import CFSG.Shared.Adapters.LieModelSimple
 
 public section
 
@@ -14,25 +18,6 @@ open CFSG Subgroup CFSG.ComponentClassification.UnbalancedLayer
 open scoped commutatorElement
 
 namespace Seven
-
-theorem isSimpleGroup_of_lieModel_psp {Y : Type} [Group Y] {n p f : ℕ}
-    (h : Blueprint.LieModel Y .PSp n p f) : IsSimpleGroup Y :=
-  CFSG.Blueprint.LieModel.isSimpleGroup_of_mem_classicalTags (by decide) h
-
-theorem center_eq_bot_of_isPerfect {Y : Type*} [Group Y] [IsSimpleGroup Y] [Group.IsPerfect Y] :
-    center Y = ⊥ := by
-  rcases (inferInstance : (center Y).Normal).eq_bot_or_eq_top with h | h
-  · exact h
-  · exfalso
-    have hc : commutator Y = ⊥ := by
-      rw [commutator_def, commutator_eq_bot_iff_le_centralizer]
-      intro u _
-      rw [mem_centralizer_iff]
-      intro v _
-      exact mem_center_iff.mp (h ▸ mem_top u) v
-    have := Group.IsPerfect.commutator_eq_top (G := Y)
-    rw [hc] at this
-    exact bot_ne_top this
 
 variable {X : Type} [Group X] [Finite X]
 
@@ -62,14 +47,6 @@ theorem IsSylowIn.inf_of_le_normalizer {R M N : Subgroup X} (h : IsSylowIn R M) 
     · exact hw1
     · exact (e.symm w).2
 
-
-omit [Finite X] in
-theorem mem_normalizer_inf {A C : Subgroup X} {g : X} (hA : g ∈ normalizer (A : Set X))
-    (hC : g ∈ normalizer (C : Set X)) : g ∈ normalizer ((A ⊓ C : Subgroup X) : Set X) := by
-  rw [mem_normalizer_iff]
-  intro w
-  rw [mem_inf, mem_inf]
-  exact and_congr (mem_normalizer_iff.mp hA w) (mem_normalizer_iff.mp hC w)
 
 abbrev J0 (h : Hyp52 X) (y : X) : Subgroup X := GSLit.fixedLayer h.J (B0 h y)
 
@@ -143,7 +120,7 @@ theorem center_Lbar : center (↥(Lay s.h s.y) ⧸ pPrimeCore 2 ↥(Lay s.h s.y)
   have := s.isPerfect_L
   have : Group.IsPerfect (↥(Lay s.h s.y) ⧸ pPrimeCore 2 ↥(Lay s.h s.y)) :=
     Group.IsPerfect.ofSurjective (QuotientGroup.mk'_surjective _)
-  exact center_eq_bot_of_isPerfect
+  exact center_eq_bot_of_isSimpleGroup_of_isPerfect
 
 theorem B0_inf_L : B0 s.h s.y ⊓ Lay s.h s.y = ⊥ := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
@@ -207,7 +184,7 @@ theorem J0_le_L : J0 s.h s.y ≤ Lay s.h s.y := by
   have hA : IsPGroup 2 ((zpowers s.h.a).subgroupOf Y) := hza.comap_subtype
   have hcA : centralizer (((zpowers s.h.a).subgroupOf Y : Subgroup ↥Y) : Set ↥Y) =
       (centralizer ({s.h.a} : Set X) ⊓ Y).subgroupOf Y := by
-    rw [B5a.centralizer_subgroupOf (zpowers_le.mpr haY), centralizer_zpowers_eq,
+    rw [StandardSubgroupAPI.centralizer_subgroupOf (zpowers_le.mpr haY), centralizer_zpowers_eq,
       inf_subgroupOf_right]
   have hJ0Y : J0 s.h s.y ≤ Y := s.J0_le_centralizer_B0
   have hJA : (J0 s.h s.y).subgroupOf Y ≤
@@ -243,8 +220,8 @@ theorem E_le : E s.h s.y ≤ zpowers s.h.a ⊔ B0 s.h s.y := by
     rw [closure_le]
     intro w hw
     rcases hw with rfl | rfl
-    · exact mem_sup_left (mem_zpowers _)
-    · exact mem_sup_right hbB0
+    · exact Subgroup.mem_sup_left (mem_zpowers _)
+    · exact Subgroup.mem_sup_right hbB0
 
 theorem L_inf_le : Lay s.h s.y ⊓ centralizer ({s.h.a} : Set X) ≤
     normalizer (B0 s.h s.y : Set X) ⊓ centralizer (E s.h s.y : Set X) := by
@@ -265,8 +242,8 @@ theorem le_normalizer_L_inf : normalizer (B0 s.h s.y : Set X) ⊓ centralizer (E
   obtain ⟨hgN, hgE⟩ := mem_inf.mp hg
   have hgL := normalizer_le_normalizer_layerIn_centralizer _ hgN
   have hga : g ∈ centralizer ({s.h.a} : Set X) := mem_centralizer_singleton_iff.mpr
-    (mem_centralizer_iff.mp hgE _ (mem_sup_left (mem_zpowers _))).symm
-  exact mem_normalizer_inf hgL (le_normalizer hga)
+    (mem_centralizer_iff.mp hgE _ (Subgroup.mem_sup_left (mem_zpowers _))).symm
+  exact LocalAnalysis.WeakClosure81.seven_twelve_root_mem_normalizer_inf hgL (le_normalizer hga)
 
 theorem sylow_S_inf_L : IsSylowIn (s.h.S ⊓ Lay s.h s.y)
     (Lay s.h s.y ⊓ centralizer ({s.h.a} : Set X)) := by
@@ -392,7 +369,7 @@ theorem outer_of_cf (hComp : CFSp4Comp) (hOut : CFSp4Outer) (hCent : CFL2Cent) {
   refine ⟨σ, hσS, hσL, fun w hwS hwD hwσ => ?_⟩
   have hzS' : z ∈ s.h.S := s.h.D_le_S hzD
   have hzJ : z ∈ normalizer (s.h.J : Set X) := le_normalizer (s.h.D_le_J hzD)
-  have hσD : σ ∈ normalizer (s.h.D : Set X) := mem_normalizer_inf (le_normalizer hσS) hσJ
+  have hσD : σ ∈ normalizer (s.h.D : Set X) := LocalAnalysis.WeakClosure81.seven_twelve_root_mem_normalizer_inf (le_normalizer hσS) hσJ
   have h2S : ∀ u ∈ s.h.S, ∃ k : ℕ, u ^ 2 ^ k = 1 := fun u hu => by
     obtain ⟨k, hk⟩ := s.h.isPGroup_S ⟨u, hu⟩
     exact ⟨k, by simpa using congrArg Subtype.val hk⟩

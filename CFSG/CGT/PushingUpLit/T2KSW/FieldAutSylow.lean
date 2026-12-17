@@ -3,6 +3,13 @@ module
 public import CFSG.CGT.PushingUpLit.T2KSW.FieldAutWeakClosure
 public import CFSG.CGT.PushingUpLit.T2KSW.FieldAutFamily
 public import CFSG.CGT.PushingUpLit.T2KSW.WCoverChain
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.FieldTheory.Normal.Defs_2
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Cyclic.Subgroup
 
 public section
 
@@ -22,23 +29,6 @@ variable {G : Type} [Group G] [Finite G] {L M T : Subgroup G} {n : ℕ}
     Nat.card B < Nat.card A ∧ (B ⊓ Ec L T = ⊥ → 2 * Nat.card B < Nat.card A)
 
 omit [Finite G] in
-theorem mem_normalizer_of_comm_mem {B : Subgroup G} {x : G} (hx : ∀ b ∈ B, ⁅x, b⁆ ∈ B)
-    (hx' : ∀ b ∈ B, ⁅x⁻¹, b⁆ ∈ B) : x ∈ Subgroup.normalizer (B : Set G) := by
-  rw [Subgroup.mem_normalizer_iff]
-  intro y
-  have e1 : x * y * x⁻¹ = ⁅x, y⁆ * y := by simp [commutatorElement_def]
-  constructor
-  · intro hy
-    rw [e1]
-    exact B.mul_mem (hx y hy) hy
-  · intro hy
-    have e2 : y = ⁅x⁻¹, x * y * x⁻¹⁆ * (x * y * x⁻¹) := by
-      simp only [commutatorElement_def]
-      group
-    rw [e2]
-    exact B.mul_mem (hx' _ hy) hy
-
-omit [Finite G] in
 theorem le_normalizer_of_comm_mem {X B : Subgroup G} (h : ∀ x ∈ X, ∀ b ∈ B, ⁅x, b⁆ ∈ B) :
     X ≤ Subgroup.normalizer (B : Set G) :=
   fun x hx => mem_normalizer_of_comm_mem (h x hx) (h x⁻¹ (X.inv_mem hx))
@@ -49,12 +39,12 @@ theorem normalizer_map_conj_le {A M : Subgroup G} (hAN : Subgroup.normalizer (A 
     Subgroup.normalizer ((A.map (MulAut.conj g).toMonoidHom : Subgroup G) : Set G) ≤
       M.map (MulAut.conj g).toMonoidHom := by
   intro t ht
-  rw [mem_map_conj_iff]
+  rw [mem_conj_map_iff]
   apply hAN
   rw [Subgroup.mem_normalizer_iff]
   intro a
   have h1 := Subgroup.mem_normalizer_iff.1 ht (g * a * g⁻¹)
-  rw [mem_map_conj_iff, mem_map_conj_iff] at h1
+  rw [mem_conj_map_iff, mem_conj_map_iff] at h1
   have e1 : g⁻¹ * (g * a * g⁻¹) * g = a := by group
   have e2 : g⁻¹ * (t * (g * a * g⁻¹) * t⁻¹) * g = (g⁻¹ * t * g) * a * (g⁻¹ * t * g)⁻¹ := by
     group
@@ -81,7 +71,7 @@ theorem mem_of_map_conj_le_Dc (hs : Sec4 G L M T n) (hE1 : FooteNonsolvableSimpl
       simp [mul_assoc]
     rw [e2, ← h1, e1]
   have hW'2 : IsPGroup 2 ↥((oTwoIn L).map (MulAut.conj g⁻¹).toMonoidHom) :=
-    (isPGroup_oTwoIn L).map _
+    (SixThree.isPGroup_oTwoIn L).map _
   have hsylow : IsSylowOf 2 A (Subgroup.centralizer (A : Set G)) :=
     family_isSylowOf_centralizer hs hE1 hA
   have hAc : A ≤ Subgroup.centralizer (A : Set G) := fun a ha =>
@@ -95,7 +85,7 @@ theorem mem_of_map_conj_le_Dc (hs : Sec4 G L M T n) (hE1 : FooteNonsolvableSimpl
     le_sup_right.trans hsupA.le
   have hWB : oTwoIn L ≤ B := by
     intro w hw
-    rw [hB, mem_map_conj_iff]
+    rw [hB, mem_conj_map_iff]
     exact hW'A ⟨w, hw, by simp⟩
   have hLB : L ≤ Subgroup.normalizer (B : Set G) := by
     refine le_normalizer_of_comm_mem fun l hl b hb => ?_
@@ -112,23 +102,6 @@ theorem mem_of_map_conj_le_Dc (hs : Sec4 G L M T n) (hE1 : FooteNonsolvableSimpl
   rw [hs.hyp.unique] at hmem
   exact CFSG.RankThree.PartTwo.Late.mem_of_map_conj_eq_of_isMaximalTwoLocal hs.hyp.maxLocal hmem
 
-
-omit [Finite G] in
-theorem mem_normalizer_of_forall_comm {X : Subgroup G} {x : G} (h : ∀ y ∈ X, x * y = y * x) :
-    x ∈ Subgroup.normalizer (X : Set G) := by
-  rw [Subgroup.mem_normalizer_iff]
-  intro y
-  have e : ∀ z ∈ X, x * z * x⁻¹ = z := fun z hz => by rw [h z hz]; group
-  constructor
-  · intro hy
-    rw [e y hy]
-    exact hy
-  · intro hy
-    have h1 := h _ hy
-    have h2 : x * y * x⁻¹ = y := by
-      have : x * (x * y * x⁻¹) = x * y := by rw [h1]; group
-      exact mul_left_cancel this
-    rwa [h2] at hy
 
 theorem ZR_le_oTwoIn (hs : Sec4 G L M T n) (hE1 : FooteNonsolvableSimple) :
     ZR L T ≤ oTwoIn L := by
@@ -155,13 +128,13 @@ theorem comm_mem_ZR_sup_Ec (hs : Sec4 G L M T n) (hE1 : FooteNonsolvableSimple)
   have hRn : Rl L T ≤ Subgroup.normalizer (Dc L T : Set G) :=
     Rl_le_T.trans (le_normalizer_Dc hMN hT.le)
   have hRN : Rl L T ≤ Subgroup.normalizer ((ZR L T ⊔ Ec L T : Subgroup G) : Set G) := fun r hr =>
-    mem_normalizer_sup
-      (mem_normalizer_of_forall_comm fun z hz => (mem_ZR.1 hz).2 r hr)
-      (mem_normalizer_of_forall_comm fun e he => (Subgroup.mem_centralizer_iff.1 he.2 r
+    mem_normalizer_sup_of_mem
+      (normalizer_of_commute fun z hz => (mem_ZR.1 hz).2 r hr)
+      (normalizer_of_commute fun e he => (Subgroup.mem_centralizer_iff.1 he.2 r
         (Rl_le_L hr)))
   have hDN : Dc L T ≤ Subgroup.normalizer ((ZR L T ⊔ Ec L T : Subgroup G) : Set G) := fun d hd =>
-    mem_normalizer_sup
-      (mem_normalizer_of_forall_comm fun z hz => (hWD z (hZW hz) d hd).symm)
+    mem_normalizer_sup_of_mem
+      (normalizer_of_commute fun z hz => (hWD z (hZW hz) d hd).symm)
       (mem_normalizer_Ec hMN (hT.le (Dc_le_T hd)) (Subgroup.le_normalizer (Dc_le_T hd)))
   refine comm_mem_of_abelian_mod (A := Rl L T) (B := Dc L T) (N := ZR L T ⊔ Ec L T)
     (S := Rl L T ⊔ Dc L T) (sup_le (ZR_le_Rl.trans le_sup_left) (Ec_le_Dc.trans le_sup_right))
@@ -506,17 +479,6 @@ theorem count_comm (hT : IsSylowOf 2 T M) {r q : G} (hr : r ∈ Rl L T) (hq : q 
 end Count
 
 
-theorem two_mul_card_le_of_lt {X Y : Subgroup G} (hXY : X < Y) :
-    2 * Nat.card X ≤ Nat.card Y := by
-  have h1 : X.relIndex Y * Nat.card ↥(X ⊓ Y) = Nat.card Y :=
-    Subgroup.relIndex_mul_card (H := X) (K := Y)
-  rw [inf_of_le_left hXY.le] at h1
-  have h2 : X.relIndex Y ≠ 1 := fun h => hXY.not_ge (Subgroup.relIndex_eq_one.1 h)
-  have h3 : X.relIndex Y ≠ 0 := Subgroup.index_ne_zero_of_finite
-  have h4 : 2 ≤ X.relIndex Y := by omega
-  rw [← h1]
-  exact Nat.mul_le_mul_right _ h4
-
 theorem mul_inv_mem_of_card_le_two_mul {X Y : Subgroup G} (hXY : X < Y)
     (hcard : Nat.card Y ≤ 2 * Nat.card X) {a b : G} (ha : a ∈ Y) (haX : a ∉ X) (hb : b ∈ Y)
     (hbX : b ∉ X) : a * b⁻¹ ∈ X := by
@@ -559,9 +521,6 @@ structure C2Data {L M : Subgroup G} (T : Subgroup G) {n : ℕ} (H : CoordData G 
 section Normal
 
 variable {L M T : Subgroup G} {n : ℕ} {H : CoordData G L M n} {B : Subgroup G} {s : Fq n}
-
-omit [Finite G] in
-theorem Ec_le_Dc' : Ec L T ≤ Dc L T := Ec_le_Dc
 
 theorem C2Data.dec (hs : Sec4 G L M T n) (hE1 : FooteNonsolvableSimple)
     (hD : C2Data T H B s) :
@@ -644,11 +603,11 @@ theorem C2Data.comm_Dc_mem_EB (hs : Sec4 G L M T n) (hE1 : FooteNonsolvableSimpl
     blockU_le_normalizer_Ec hLM hMN hT
   refine comm_mem_of_abelian_mod (A := B ⊓ Dc L T) (B := blockU L ⊔ Ec L T)
     (N := B ⊓ Ec L T) (S := Dc L T) (inf_le_right.trans Ec_le_Dc)
-    (fun d hd => mem_normalizer_of_forall_comm fun e he => hD.centralizes_EB hs hE1 hd he)
+    (fun d hd => normalizer_of_commute fun e he => hD.centralizes_EB hs hE1 hd he)
     inf_le_right (sup_le (blockU_le_Dc h hLM hMN hT) Ec_le_Dc) (fun k hk => ?_)
     (fun d hd => ?_) (fun a ha a' ha' => ?_) (fun y hy y' hy' => ?_) (fun k hk y hy => ?_)
-  · exact mem_normalizer_sup
-      (mem_normalizer_of_forall_comm fun v hv =>
+  · exact mem_normalizer_sup_of_mem
+      (normalizer_of_commute fun v hv =>
         (Subgroup.mem_centralizer_iff.1 hk.2.2 v hv).symm)
       (le_normalizer_Ec hMN hT.le (Dc_le_T hk.2))
   · obtain ⟨k, hk, y, hy, rfl⟩ := hD.dec hs hE1 d hd
@@ -660,7 +619,7 @@ theorem C2Data.comm_Dc_mem_EB (hs : Sec4 G L M T n) (hE1 : FooteNonsolvableSimpl
       h.blockU_comm (fun b hb b' hb' => Ec_comm_of_sec4 hs hb hb') y hy y' hy'
     rw [commutatorElement_eq_one_iff_mul_comm.2 hab]
     exact one_mem _
-  · obtain ⟨v, hv, e, he, rfl⟩ := (mem_sup_iff_mul hVn).1 hy
+  · obtain ⟨v, hv, e, he, rfl⟩ := (OddStandard.HigherRank.YamadaG23.mem_sup_exists_mul_of_le_normalizer_aux hVn).1 hy
     have h1 : ⁅k, e⁆ ∈ B ⊓ Ec L T := hD.comm_mem_EB hs hE1 hk he
     have h2 : k * v = v * k := (Subgroup.mem_centralizer_iff.1 hk.2.2 v hv).symm
     have h3 : v * ⁅k, e⁆ = ⁅k, e⁆ * v := Subgroup.mem_centralizer_iff.1 h1.2.2 v (blockU_le L hv)
@@ -678,9 +637,9 @@ theorem coords_of_mem_ZR (hs : Sec4 G L M T n) (hWVE : oTwoIn L ≤ blockU L ⊔
   have hT : IsSylowOf 2 T M := hs.sylow
   rw [ZR_eq_ellTilde_sup H hT hAd hWVE] at hz
   have hℓn : ellTilde H.D ≤ Subgroup.normalizer ((Ec L T ⊓ oTwoIn L : Subgroup G) : Set G) :=
-    fun a ha => mem_normalizer_of_forall_comm fun y hy =>
+    fun a ha => normalizer_of_commute fun y hy =>
       Subgroup.mem_centralizer_iff.1 hy.1.2 a (blockU_le L ha.1)
-  obtain ⟨a, ha, b, hb, rfl⟩ := (mem_sup_iff_mul hℓn).1 hz
+  obtain ⟨a, ha, b, hb, rfl⟩ := (OddStandard.HigherRank.YamadaG23.mem_sup_exists_mul_of_le_normalizer_aux hℓn).1 hz
   have haQ : a ∈ Qc L M := H.blockU_le_Qc ha.1
   have hbQ : b ∈ Qc L M := ⟨hT.le hb.1.1, Subgroup.centralizer_le
     (SetLike.coe_subset_coe.2 (blockU_le L)) hb.1.2⟩
@@ -779,14 +738,14 @@ theorem C2Data.normalizer_le (hs : Sec4 G L M T n) (hE1 : FooteNonsolvableSimple
       (fun d hd d' hd' => Subgroup.mem_sup_right (hD.comm_Dc_mem_EB hs hE1 d hd d' hd'))
       (fun a ha d hd => ?_)
     · intro r hr
-      exact mem_normalizer_sup
-        (mem_normalizer_of_forall_comm fun z hz => (mem_ZR.1 hz).2 r hr)
-        (mem_normalizer_of_forall_comm fun e he =>
+      exact mem_normalizer_sup_of_mem
+        (normalizer_of_commute fun z hz => (mem_ZR.1 hz).2 r hr)
+        (normalizer_of_commute fun e he =>
           Subgroup.mem_centralizer_iff.1 he.2.2 r (Rl_le_L hr))
     · intro d hd
-      exact mem_normalizer_sup
-        (mem_normalizer_of_forall_comm fun z hz => (hWD z (hZW hz) d hd).symm)
-        (mem_normalizer_of_forall_comm fun e he => hD.centralizes_EB hs hE1 hd he)
+      exact mem_normalizer_sup_of_mem
+        (normalizer_of_commute fun z hz => (hWD z (hZW hz) d hd).symm)
+        (normalizer_of_commute fun e he => hD.centralizes_EB hs hE1 hd he)
     · have h2 : ⁅a, d⁆ ∈ ZR L T := by
         rw [← commutatorElement_inv]
         exact (ZR L T).inv_mem (comm_Dc_Rl_mem_ZR H hT hAd hd ha)
@@ -802,7 +761,7 @@ theorem thetaG_eq_zero_of_mem_sup (hs : Sec4 G L M T n) (hE1 : FooteNonsolvableS
   have hT : IsSylowOf 2 T M := hs.sylow
   have hVn : blockU L ≤ Subgroup.normalizer (Ec L T : Set G) :=
     blockU_le_normalizer_Ec hLM hMN hT
-  obtain ⟨v, hv, e, he, rfl⟩ := (mem_sup_iff_mul hVn).1 hy
+  obtain ⟨v, hv, e, he, rfl⟩ := (OddStandard.HigherRank.YamadaG23.mem_sup_exists_mul_of_le_normalizer_aux hVn).1 hy
   have hvQ : v ∈ Qc L M := H.blockU_le_Qc hv
   have heQ : e ∈ Qc L M := ⟨hT.le he.1, Subgroup.centralizer_le
     (SetLike.coe_subset_coe.2 (blockU_le L)) he.2⟩
@@ -894,7 +853,7 @@ theorem normal_of_le_two (hs : Sec4 G L M T n) (hE1 : FooteNonsolvableSimple)
   have hRn : Rl L T ≤ Subgroup.normalizer (Dc L T : Set G) :=
     Rl_le_T.trans (le_normalizer_Dc hMN hT.le)
   obtain ⟨x, hxB, hxD⟩ := Set.not_subset.1 hBD
-  obtain ⟨r, hr, q', hq', hxe⟩ := (mem_sup_iff_mul hRn).1 (hBT hxB)
+  obtain ⟨r, hr, q', hq', hxe⟩ := (OddStandard.HigherRank.YamadaG23.mem_sup_exists_mul_of_le_normalizer_aux hRn).1 (hBT hxB)
   obtain ⟨s, hφ⟩ := hAd r hr.2 hr.1
   have hs0 : s ≠ 0 := by
     rintro rfl
@@ -1005,7 +964,7 @@ theorem normal_of_le_two (hs : Sec4 G L M T n) (hE1 : FooteNonsolvableSimple)
       have hltsub : B ⊓ Ec L T < Ec L T := lt_of_le_of_ne inf_le_right fun h' => by
         rw [h'] at hlt
         exact lt_irrefl _ hlt
-      have h2eb := two_mul_card_le_of_lt hltsub
+      have h2eb := card_ge_of_lt hltsub
       have := arith_one hqpos hepos hθk hF1 (by rw [hkm, hc, mul_one]) h2eb
       obtain ⟨hθ, he2, hk⟩ := this
       exact ⟨hθ, hk, he2.le, fun _ => hAeq⟩
@@ -1069,7 +1028,7 @@ theorem sylow_type (hs : Sec4 G L M T n) (hE1 : FooteNonsolvableSimple)
     calc g' * a * g'⁻¹ * (g' * b * g'⁻¹) = g' * (a * b) * g'⁻¹ := by group
       _ = g' * (b * a) * g'⁻¹ := by rw [hA.1.comm a ha b hb]
       _ = g' * b * g'⁻¹ * (g' * a * g'⁻¹) := by group
-  have hcard : Nat.card B = Nat.card A := card_map_conj A g'
+  have hcard : Nat.card B = Nat.card A := card_map_mulAutConj A g'
   have hg'M : g' ∈ M := by
     by_cases hT1 : B ≤ Rl L T ⊔ Dc L T
     · by_cases hBD : B ≤ Dc L T

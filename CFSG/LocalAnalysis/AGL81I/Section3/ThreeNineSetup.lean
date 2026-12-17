@@ -5,7 +5,6 @@ public import CFSG.LocalAnalysis.SectionRank.SubgroupRank
 public import CFSG.GroupTheory.PRankZeroOfPrimeNotDvd
 public import CFSG.LocalAnalysis.RankThreeCoreUniqueness.Helpers
 public import Mathlib.GroupTheory.Nilpotent
-public import CFSG.GH74.GLS.Defs
 public import CFSG.GH74.GLS.Stage2.Local.Statements
 
 public section
@@ -106,7 +105,7 @@ theorem threeNine_gammaE_lt_K (X : Type) [Group X] [Finite X]
         hDsubne (Subgroup.card_eq_one.mp h)
     rw [CFSG.SectionRank.pRank_eq_pRank_top_subgroup (p := d)
       (D.subgroupOf (K ⊔ D))]
-    exact CFSG.one_le_pRank_of_dvd_card hdp hdvd
+    exact UniquenessCase.PartTwo.s15_Three_one_le_pRank_of_dvd hdp hdvd
   have hDleΓ : D ≤ gammaIn 1 d D (K ⊔ D) :=
     le_gammaIn_self (le_sup_right : D ≤ K ⊔ D) hDrank
   have hDleX1 : D ≤ X₁ := hDleΓ.trans hΓD
@@ -209,7 +208,7 @@ theorem threeNine_D_faithful (X : Type) [Group X] [Finite X]
     hQp.card_eq_or_dvd.resolve_left fun h => hQne (Subgroup.card_eq_one.mp h)
   have hQrank : 1 ≤ pRank d Q := by
     rw [CFSG.SectionRank.pRank_eq_pRank_top_subgroup (p := d) Q]
-    exact CFSG.one_le_pRank_of_dvd_card hdp hQdvd
+    exact UniquenessCase.PartTwo.s15_Three_one_le_pRank_of_dvd hdp hQdvd
   have hAleH : A ≤ H.subgroupOf D := by dsimp [A]; exact inf_le_left
   have hAleZ : A ≤ Subgroup.center (↥D) := by dsimp [A]; exact inf_le_right
   have hQK : Q ≤ Subgroup.centralizer (K.subgroupOf T : Set T) := by

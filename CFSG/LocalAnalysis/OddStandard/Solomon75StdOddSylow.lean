@@ -55,11 +55,11 @@ theorem StdSetup.mem_centralizer_of_centralizes_sylow' (h : StdSetup G L n z)
     have hrep := Equiv.Perm.cycleType_of_pow_prime_eq_one hpow
     have hsum := Equiv.Perm.sum_cycleType σ
     rw [hrep, Multiset.sum_replicate, smul_eq_mul] at hsum
-    have hk : σ.support.card = 2 * σ.cycleType.card := by omega
+    have hk : σ.supportFinset.card = 2 * σ.cycleType.card := by omega
     have hk1 : 1 ≤ σ.cycleType.card := by
       by_contra hcon
-      have h0 : σ.support.card = 0 := by omega
-      exact hσ1 (Equiv.Perm.card_support_eq_zero.1 h0)
+      have h0 : σ.supportFinset.card = 0 := by omega
+      exact hσ1 (Equiv.Perm.card_supportFinset_eq_zero.1 h0)
     have hfix : (Pb : Subgroup M.K) ≤ AhatData.fixSub (M.autOf y hyN) := by
       intro p hp
       obtain ⟨u, hu, rfl⟩ := hPb p hp

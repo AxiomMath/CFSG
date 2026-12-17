@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.ProperTwoGeneratedCore.LocalCriterionCosetNormalizerIndexCosetTransitivity
 public import CFSG.LocalAnalysis.ProperTwoGeneratedCore.LocalCriterionCosetNormalizerIndexUnitCoordinates
 public import CFSG.LocalAnalysis.ProperTwoGeneratedCore.LocalCriterionCosetNormalizerIndexCentralFusion
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public noncomputable section
 
@@ -13,9 +14,6 @@ open CFSG.ShultStronglyClosedTI CFSG.BenderSuzuki.PFAppendixIII
 open scoped IsMulCommutative
 
 variable {G : Type*} [Group G]
-
-theorem mul_self_eq_one_of_orderOf_eq_two {u : G} (hu : orderOf u = 2) : u * u = 1 := by
-  rw [← pow_two, ← hu, pow_orderOf_eq_one]
 
 theorem commute_of_mem_centralizer {U : Subgroup G} {u : G}
     (huC : u ∈ Subgroup.centralizer (U : Set G)) : ∀ x ∈ U, Commute u x :=
@@ -170,7 +168,7 @@ theorem involution_coset_normalizer_affine_action (U : Subgroup G) [IsElementary
       Subgroup.normalizer ((fun v : G => u * v) '' (U : Set G)) ⊓
           Subgroup.centralizer ({u} : Set G) =
         Subgroup.centralizer ({u} : Set G) ⊓ Subgroup.normalizer (U : Set G) := by
-  have hu1 := mul_self_eq_one_of_orderOf_eq_two hu
+  have hu1 := mul_self_of_orderOf_eq_two hu
   have hcentral := commute_of_mem_centralizer huC
   have hNU := involution_translate_normalizer_le_unit_normalizer U u hu1 hcentral
   have hCE : Subgroup.centralizer ({u} : Set G) ⊓ Subgroup.centralizer (U : Set G) =
@@ -200,14 +198,6 @@ theorem involution_coset_normalizer_affine_action (U : Subgroup G) [IsElementary
     · intro n hn
       exact ⟨centralizer_inf_normalizer_le_normalizer_coset U u hn, hn.1⟩
 
-theorem mem_involutionPointClass_iff {z w : G} : w ∈ involutionPointClass z ↔ IsConj z w := by
-  rw [isConj_iff]
-  constructor
-  · rintro ⟨g, rfl⟩
-    exact ⟨g⁻¹, by simp only [rightConjugateElem, inv_inv]⟩
-  · rintro ⟨c, rfl⟩
-    exact ⟨c⁻¹, by simp only [rightConjugateElem, inv_inv]⟩
-
 theorem involution_coset_normalizer_fusion_transitivity [Finite G] (U : Subgroup G)
     [IsElementaryAbelian 2 U] (hU : U ≠ ⊥) {u : G} (huC : u ∈ Subgroup.centralizer (U : Set G))
     (huU : u ∉ U) (hu : orderOf u = 2) (T : Sylow 2 (Subgroup.centralizer ({u} : Set G)))
@@ -233,7 +223,7 @@ theorem involution_coset_normalizer_fusion_transitivity [Finite G] (U : Subgroup
   set Δ : Set G := (fun v : G => u * v) '' (U : Set G) with hΔ
   set Tg : Subgroup G := (T : Subgroup (Subgroup.centralizer ({u} : Set G))).map
     (Subgroup.centralizer ({u} : Set G)).subtype with hTg
-  have hu1 := mul_self_eq_one_of_orderOf_eq_two hu
+  have hu1 := mul_self_of_orderOf_eq_two hu
   have hcentral := commute_of_mem_centralizer huC
   have huΔ : u ∈ Δ := ⟨1, U.one_mem, mul_one u⟩
   obtain ⟨S, z, hzS, hzcenter, hzU⟩ := hfusion

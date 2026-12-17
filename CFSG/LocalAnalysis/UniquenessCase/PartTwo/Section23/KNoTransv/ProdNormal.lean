@@ -3,6 +3,9 @@ module
 public import Mathlib.GroupTheory.Subgroup.Simple
 import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Section23.KNoTransv.Kernel
 public import Mathlib.Basic.Finite.Defs
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.GroupTheory.IsSubnormal
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -19,22 +22,10 @@ private theorem exists_mul_ne_mul {T : Type*} [Group T] (hT : Subgroup.center T 
   rw [hT] at hxmem
   simpa using hxmem
 
-private theorem mul_mul_inv_mul_inv_ne_one {T : Type*} [Group T] {x z : T}
-    (h : x * z ≠ z * x) : x * z * x⁻¹ * z⁻¹ ≠ 1 := by
-  intro h1
-  apply h
-  have h2 : x * z * x⁻¹ = z := by
-    have := congrArg (· * z) h1
-    simpa [mul_assoc] using this
-  have h3 : x * z = z * x := by
-    have := congrArg (· * x) h2
-    simpa [mul_assoc] using this
-  exact h3
-
 private theorem ker_snd_le_of_fst_ne_one [IsSimpleGroup S₀] (hS : ∃ a b : S₀, a * b ≠ b * a)
     {N : Subgroup (S₀ × S₀)} (hN : N.Normal) {x y : S₀} (hxy : (x, y) ∈ N) (hx : x ≠ 1) :
     (MonoidHom.snd S₀ S₀).ker ≤ N := by
-  obtain ⟨z, hz⟩ := exists_mul_ne_mul (center_eq_bot_of_isSimpleGroup hS) hx
+  obtain ⟨z, hz⟩ := exists_mul_ne_mul (GorensteinWalter.Helpers.center_eq_bot_of_noncommutative hS) hx
   have hne : z * x * z⁻¹ * x⁻¹ ≠ 1 :=
     mul_mul_inv_mul_inv_ne_one fun h => hz h.symm
   have hmem : ((z * x * z⁻¹ * x⁻¹, 1) : S₀ × S₀) ∈ N := by
@@ -71,7 +62,7 @@ private theorem ker_snd_le_of_fst_ne_one [IsSimpleGroup S₀] (hS : ∃ a b : S�
 private theorem ker_fst_le_of_snd_ne_one [IsSimpleGroup S₀] (hS : ∃ a b : S₀, a * b ≠ b * a)
     {N : Subgroup (S₀ × S₀)} (hN : N.Normal) {x y : S₀} (hxy : (x, y) ∈ N) (hy : y ≠ 1) :
     (MonoidHom.fst S₀ S₀).ker ≤ N := by
-  obtain ⟨z, hz⟩ := exists_mul_ne_mul (center_eq_bot_of_isSimpleGroup hS) hy
+  obtain ⟨z, hz⟩ := exists_mul_ne_mul (GorensteinWalter.Helpers.center_eq_bot_of_noncommutative hS) hy
   have hne : z * y * z⁻¹ * y⁻¹ ≠ 1 :=
     mul_mul_inv_mul_inv_ne_one fun h => hz h.symm
   have hmem : ((1, z * y * z⁻¹ * y⁻¹) : S₀ × S₀) ∈ N := by

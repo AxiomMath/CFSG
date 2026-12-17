@@ -12,7 +12,6 @@ namespace CFSG.Sporadic.Bridge.M23
 open CFSG.Sporadic.Th.Native CFSG.Sporadic.Bridge.TwoGen
   CFSG.Sporadic.Bridge.TwoGen.Native TauCeti
 open CFSG.Sporadic.Schreier (m23GenA m23GenB m23_eq_closure m23_card)
-open CFSG.Sporadic.Mathieu (closure_pair_eq_top)
 
 @[expose] def tabA : Table :=
   #[1, 0, 3, 2, 4, 5, 7, 6, 9, 8, 10, 11, 13, 12, 15, 14, 16, 17, 19, 18, 21, 20, 22]

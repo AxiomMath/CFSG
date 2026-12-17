@@ -17,17 +17,6 @@ open scoped commutatorElement Pointwise Matrix
 
 variable {W : Type} [CommGroup W] [Finite W]
 
-omit [Finite W] in
-private theorem w1369_stable_Wd (L : Subgroup (MulAut W)) : StableUnder L (Wd L) :=
-  stableUnder_commSub (fun _a ha _b hb => L.mul_mem (L.mul_mem ha hb) (L.inv_mem ha))
-    (fun _ _ _ _ => Subgroup.mem_top _)
-
-omit [Finite W] in
-private theorem w1369_commSub_Wd_self {L : Subgroup (MulAut W)} (hLp : ⁅L, L⁆ = L) :
-    commSub (Wd L) L = Wd L := by
-  refine le_antisymm (commSub_le_of_invariant (w1369_stable_Wd L)) ?_
-  exact s13_perfect_chain L hLp (commSub (Wd L) L) (Wd L) ⊤ le_rfl le_rfl
-
 theorem case_two_of_swap (hw2 : ∀ w : W, w ^ 2 = 1)
     {Y : Subgroup (MulAut W)} {t : MulAut W} {L : Subgroup (MulAut W)} {g : MulAut W}
     (S : Swap136 Y t L g) : ∃ L' : Subgroup (MulAut W), Conc4_136W Y t L' := by
@@ -37,7 +26,7 @@ theorem case_two_of_swap (hw2 : ∀ w : W, w ^ 2 = 1)
   have hT : SwapT Y L g := swap_T hw2 S hWdX hCd hStrong
   obtain ⟨hL3, hL3', hcard, -⟩ := swap_l3 hw2 S hWdX hCd hCdX hStrong hT
   have hLp : ⁅L, L⁆ = L :=
-    CFSG.LargeExtraspecial.S5.commutator_eq_self_of_isQuasisimple S.ctx.comp.2.2
+    AGLEmbedding.commutator_eq_self_of_open_isQuasisimple S.ctx.comp.2.2
   have hcomm : commSub (⊤ : Subgroup W) (L ⊔ Lc L g) = Wd L := by
     rw [CFSG.Quasithin.Asc81c.Pf.commSub_sup, hWdX']
     exact sup_idem (Wd L)
@@ -55,10 +44,10 @@ theorem case_two_of_swap (hw2 : ∀ w : W, w ^ 2 = 1)
     have hle : L ≤ Subgroup.centralizer (Lc L g : Set (MulAut W)) :=
       Subgroup.commutator_eq_bot_iff_le_centralizer.mp hcommLX
     exact (Subgroup.mem_centralizer_iff.mp (hle ha) b hb).symm
-  have hstabL : StableUnder L (Wd L) := w1369_stable_Wd L
+  have hstabL : StableUnder L (Wd L) := w1369_stableUnder_Wd L
   have hstabX : StableUnder (Lc L g) (Wd L) := by
     rw [← hWdX']
-    exact w1369_stable_Wd (Lc L g)
+    exact w1369_stableUnder_Wd (Lc L g)
   have hstab : StableUnder (L ⊔ Lc L g) (Wd L) := f4f_stableUnder_sup hstabL hstabX
   have hGL3 : GL3Case L (Lc L g) (Wd L) (Cd L) := hStrong.1
   have hIrr : IsIrrOn (L ⊔ Lc L g) (Wd L) ⊥ := by

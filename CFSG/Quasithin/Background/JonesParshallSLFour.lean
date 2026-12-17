@@ -23,7 +23,7 @@ theorem Z1A_eq_B1A_muSL [Finite F] [CharP F 2] {d : ℕ} (hd : 4 ≤ d) :
   have he : ∀ (M : SpecialLinearGroup (Fin d) F) (v : Fin d → F), e M v = M • v := by
     intro M v
     show Matrix.SpecialLinearGroup.toLin' M v = (M : Matrix (Fin d) (Fin d) F) *ᵥ v
-    rw [Matrix.SpecialLinearGroup.toLin'_apply, Matrix.toLin'_apply]
+    rw [Matrix.SpecialLinearGroup.toLin'_apply]
   let c : _root_.SpecialLinearGroup F (Fin d → F) → Fin d → F := fun u => f (e.symm u)
   have hc : ∀ u u' : _root_.SpecialLinearGroup F (Fin d → F), c (u * u') = c u + u (c u') := by
     intro u u'

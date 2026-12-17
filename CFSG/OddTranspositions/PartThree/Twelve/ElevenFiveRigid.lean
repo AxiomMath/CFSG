@@ -41,7 +41,7 @@ theorem exists_isometry_of_markedIso {k : ℕ} {ε π : Bool}
       (IsSquare (fiveForm k ε c c) ↔ π = true) ∧
       (θ (g i) : GL (Fin (k + 1)) (ZMod 5)) = fiveReflOf k ε c := by
     intro i
-    exact exists_fiveReflOf_of_mem_fiveReflectionsIn (hmem i)
+    exact eq_fiveReflOf_of_mem_fiveReflectionsIn (hmem i)
   choose c hcU hcQ hcπ hcr using hci
   have hci' : ∀ i, ∃ c', c' ∈ W' ∧ fiveForm k ε c' c' = fiveForm k ε (b i) (b i) ∧
       (IsSquare (fiveForm k ε c' c') ↔ π = true) ∧
@@ -235,7 +235,7 @@ theorem exists_localIso_extension_five {D : Set G} {D' : Set G'} {k : ℕ} (hk :
       rw [hMW]; exact hx
     rw [Submodule.mem_map] at hx'
     obtain ⟨y, hy, rfl⟩ := hx'
-    rw [Matrix.toLin'_apply, hMform a y]
+    rw [Matrix.toLin'_apply', Matrix.mulVecLin_apply, hMform a y]
     have h := (mem_fiveOrth (k := k) (ε := ε) (U := Submodule.span (ZMod 5) {a})).1 hy a
       (Submodule.mem_span_singleton_self a)
     exact (fiveForm_comm k ε a y).trans h

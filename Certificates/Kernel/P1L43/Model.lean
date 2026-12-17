@@ -21,7 +21,6 @@ public import CFSG.LocalAnalysis.ComponentClassification.GSThmBCatalog82L2
 public import CFSG.LocalAnalysis.ComponentClassification.GrSLitHeMax
 public import CFSG.LocalAnalysis.ComponentClassification.GrSLitHeSteps
 public import CFSG.LocalAnalysis.ComponentClassification.HarrisLitFrontier46
-public import CFSG.LocalAnalysis.ComponentClassification.HarrisLitKGFieldClass
 public import CFSG.LocalAnalysis.ComponentClassification.HarrisLitLit39b
 public import CFSG.LocalAnalysis.ComponentClassification.OutcomeLocalOddCentralizer
 public import CFSG.LocalAnalysis.ComponentClassification.UnbalancedCorrCriticalStandard
@@ -31,14 +30,30 @@ public import CFSG.LocalAnalysis.RankThreeEvenClassification.SignalizerImageComp
 public import CFSG.LocalAnalysis.RankThreeEvenClassification.SignalizerPreimages
 public import CFSG.LocalAnalysis.RankThreeEvenClassification.SignalizerRestrictionCompletion
 public import CFSG.LocalAnalysis.RankTwoShapes.UnitaryFourPresentation
-public import CFSG.LocalAnalysis.SignalizerFunctor
 public import CFSG.Open.GorensteinHaradaSectionalRankFourMilestoneDefs
 public import CFSG.Open.QuasithinDefs
-public import CFSG.Permutation.AlternatingAutomorphism
 public import CFSG.RankThree.PartOne.KC.LinearCommutantSemi
-public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.External.Huppert.IV.theorem_5_4
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.SE.Proposition82Orbit
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.SE.Section11Lemma115Torus
+import CFSG.Mathlib.Data.Nat.Factorization.Defs
+import CFSG.Mathlib.Data.Set.Defs
+import CFSG.Certificates.Kernel.Spor.RawAgree
+public import CFSG.LocalAnalysis.SignalizerFunctor.CoprimeElementaryProjectiveRank
+public import CFSG.LocalAnalysis.SignalizerFunctor.ElementaryAutomorphismEnd
+public import CFSG.LocalAnalysis.SignalizerFunctor.FrattiniQuotientActions
+public import CFSG.LocalAnalysis.SignalizerFunctor.LinearPrimeExtension
+public import CFSG.LocalAnalysis.SignalizerFunctor.LinearScalarExtension
+public import CFSG.LocalAnalysis.SignalizerFunctor.MinimalIncomplete
+public import CFSG.LocalAnalysis.SignalizerFunctor.PGroupFrattini
+public import CFSG.LocalAnalysis.SignalizerFunctor.RankTransport
+public import CFSG.LocalAnalysis.SignalizerFunctor.SolvableConjugatePairCore
+public import CFSG.LocalAnalysis.SignalizerFunctor.SurjectiveSylowLifting
+public import CFSG.LocalAnalysis.SignalizerFunctor.TwoQuadraticEigenvectorSpan
+public import CFSG.Permutation.AlternatingAutomorphism.JohnsonGraphAction
+public import CFSG.Permutation.AlternatingAutomorphism.JohnsonGraphIso
+public import CFSG.Permutation.AlternatingAutomorphism.ThreeCycle
+public import CFSG.Permutation.AlternatingAutomorphism.ThreeCyclesPreserved
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
 
 set_option maxRecDepth 400000
 
@@ -85,7 +100,7 @@ theorem gfacts {n w N ng : ℕ} {ps : List ℕ} {G GI T E D S : ℕ → ℕ} (hn
   · obtain ⟨i, hi, e⟩ := hall y hy
     have e' : c i = y := e
     exact ⟨i, hi, by rw [← e']; exact hc i hi⟩
-  · rw [prep_eq hy (hc i hi)]
+  · rw [Suz27216.suzPrep_eq hy (hc i hi)]
     exact hmem i hi
 
 theorem gf {N ng : ℕ} {G GI T E D S : ℕ → ℕ} (hh : headK 80 7 ng G GI = true)
@@ -101,19 +116,7 @@ theorem prep_gen {ng : ℕ} {G GI : ℕ → ℕ} (hh : headK 80 7 ng G GI = true
     ∀ k < ng, PRep 80 7 (G k) (pp (G k)) ∧ PRep 80 7 (GI k) (pp (G k))⁻¹ := by
   intro k hk
   have h1 := prep_pp ((headK_spec hh).2 k hk).2.2
-  exact ⟨h1, prep_inv h1 ((headK_spec hh).2 k hk).2.2⟩
-
-theorem img2 {X : Type*} (f : ℕ → X) : f '' {k | k < 2} = {f 0, f 1} := by
-  ext y
-  simp only [Set.mem_image, Set.mem_ofPred_eq, Set.mem_insert_iff, Set.mem_singleton_iff]
-  constructor
-  · rintro ⟨k, hk, rfl⟩
-    interval_cases k
-    · exact Or.inl rfl
-    · exact Or.inr rfl
-  · rintro (rfl | rfl)
-    · exact ⟨0, by norm_num, rfl⟩
-    · exact ⟨1, by norm_num, rfl⟩
+  exact ⟨h1, SporSch.MOC.prep_inv_of_permOK h1 ((headK_spec hh).2 k hk).2.2⟩
 
 theorem cent_facts {P M N ng : ℕ} {Uo : Option ℕ} {G GI : ℕ → ℕ} (hsi : selfInv P = true)
     (hrow : rowK P Uo G ng = true) (hh : headK 80 7 ng G GI = true)
@@ -194,7 +197,7 @@ theorem norm_facts {P ng N nc : ℕ} {G GI T S C CI : ℕ → ℕ} (hsi : selfIn
       rw [← e, ← mul_assoc] at hp
       exact hpts j hj _ hp
     exact hle hx
-  refine ⟨?_, CFSG.ComponentClassification.Sol76.le_normalizer_of_forall_conj_mem
+  refine ⟨?_, CFSG.LocalAnalysis.EvenBN.G2.le_normalizer_of_conj_mem
     fun c hc x hx => ?_⟩
   · rw [closure_le]
     rintro _ ⟨k, hk, rfl⟩
@@ -202,7 +205,7 @@ theorem norm_facts {P ng N nc : ℕ} {G GI T S C CI : ℕ → ℕ} (hsi : selfIn
     rw [CFSG.KS.Raw.Orb.bAnd_eq, Bool.and_eq_true] at h3
     have hG := (prep_gen hhG k hk).1
     exact mem_inf.2 ⟨mem_of_sP hG h3.1, mem_centralizer_singleton_iff.2 (comm_of_cm hG hP h3.2)⟩
-  · refine conj_closed (s := (fun c => pp (C c)) '' {c | c < nc}) (O := (L : Set _)) ?_ c hc x hx
+  · refine CFSG.conj_closed (gs := (fun c => pp (C c)) '' {c | c < nc}) (S := (L : Set _)) ?_ c hc x hx
     rintro _ ⟨c', hc', rfl⟩ y hy
     exact hgen c' hc' y hy
 
@@ -259,14 +262,6 @@ theorem outDS : tp 80 runuDS.u = pp UDS ∧ pp UDS ∉ pi.range ∧ pp UDS * pp 
     pp UDS ∈ normalizer (pi.range : Set (Equiv.Perm (Fin 80))) :=
   outer_facts runFactsDS binds.2.2.1 (si (by simp))
 
-theorem fac2 (a m : ℕ) (hm : ¬ 2 ∣ m) : (2 ^ a * m).factorization 2 = a := by
-  have hm0 : m ≠ 0 := by
-    rintro rfl
-    exact hm (dvd_zero 2)
-  rw [Nat.factorization_mul (by positivity) hm0, Finsupp.add_apply,
-    Nat.Prime.factorization_pow Nat.prime_two, Finsupp.single_eq_same,
-    Nat.factorization_eq_zero_of_not_dvd hm, add_zero]
-
 theorem config_core {P W ng N a m : ℕ} {G GI T Lp : ℕ → ℕ} {mem : ℕ → Bool}
     {L : Subgroup (Equiv.Perm (Fin 80))} {w : Equiv.Perm (Fin 80)} (hsi : selfInv P = true)
     (hLeq : Q81.oddPart (𝒞 (pp P)) = L) (hLp : ∀ l ∈ L, ∃ j < 360, PRep 80 7 (Lp j) l)
@@ -292,7 +287,7 @@ theorem config_core {P W ng N a m : ℕ} {G GI T Lp : ℕ → ℕ} {mem : ℕ �
     have hG := (prep_gen hh k hk).1
     have hgt := comm_of_cm hG hP h2.1
     rcases h2.2 with h | h
-    · exact mem_sup_left (mem_inf.2 ⟨mem_of_sP hG h, mem_centralizer_singleton_iff.2 hgt⟩)
+    · exact Subgroup.mem_sup_left (mem_inf.2 ⟨mem_of_sP hG h, mem_centralizer_singleton_iff.2 hgt⟩)
     · have hgw : pp (G k) * w ∈ 𝒞 (pp P) := by
         refine mem_inf.2 ⟨mem_of_sP (prep_pcomp hn80 hG hW) h, ?_⟩
         rw [mem_centralizer_singleton_iff]
@@ -300,7 +295,7 @@ theorem config_core {P W ng N a m : ℕ} {G GI T Lp : ℕ → ℕ} {mem : ℕ �
       have e : pp (G k) = pp (G k) * w * w⁻¹ := by group
       change pp (G k) ∈ 𝒞 (pp P) ⊔ zpowers w
       rw [e]
-      exact mul_mem (mem_sup_left hgw) (mem_sup_right (inv_mem (mem_zpowers w)))
+      exact mul_mem (Subgroup.mem_sup_left hgw) (Subgroup.mem_sup_right (inv_mem (mem_zpowers w)))
   have htest : ∀ v ∈ closure ((fun k => pp (G k)) '' {k | k < ng}), orderOf v = 2 →
       (v ∈ pi.range ↔ w ∈ pi.range) → (∃ l ∈ L, orderOf l = 2 ∧ orderOf (v * l) = 8) →
       A6Normal pi.range v := by
@@ -309,17 +304,17 @@ theorem config_core {P W ng N a m : ℕ} {G GI T Lp : ℕ → ℕ} {mem : ℕ �
     unfold configK at hconf
     rw [CFSG.KS.Raw.Orb.allN_iff] at hconf
     have h1 := hconf i hi
-    rw [strictB_eq', (isInvK_iff hn80 hPv).2 hv2, Bool.not_true, Bool.false_or,
+    rw [CFSG.KS.PF.strictB_eqP, (isInvK_iff hn80 hPv).2 hv2, Bool.not_true, Bool.false_or,
       Bool.or_eq_true] at h1
     rcases h1 with h | h
     · obtain ⟨j, hj, hPl⟩ := hLp l hlL
       have h3 := CFSG.KS.Raw.Orb.allN_iff.1 h j hj
       have hvl : PRep 80 7 (pc (T i) (Lp j)) (v * l) := prep_pcomp hn80 hPv hPl
-      rw [strictB_eq', CFSG.KS.Raw.Orb.bAnd_eq, (isInvK_iff hn80 hPl).2 hl2,
+      rw [CFSG.KS.PF.strictB_eqP, CFSG.KS.Raw.Orb.bAnd_eq, (isInvK_iff hn80 hPl).2 hl2,
         (ord8K_iff hn80 hvl).2 hl8] at h3
       exact absurd h3 (by decide)
     · exact hmem _ h v hPv
-  refine config_of_sylow hLeq hwA hwt' hTD (by rw [hTcard, hCw, fac2 a m hm]) htest hv2 hvt
+  refine config_of_sylow hLeq hwA hwt' hTD (by rw [hTcard, hCw, CFSG.factorization_two_pow_mul a m hm]) htest hv2 hvt
     hvw hl
 
 theorem config_inner {P ng N a m : ℕ} {G GI T Lp : ℕ → ℕ} {mem : ℕ → Bool}
@@ -446,11 +441,11 @@ theorem iso_of {Lng Dng Ang : ℕ} {LG LGI DG DGI AG AGI : ℕ → ℕ} (hL2 : L
   have hD : ∀ k < 2, PRep 86 7 (DG k) (ppn 86 7 (DG k)) :=
     fun k hk => prep_ppn ((headK_spec hhD).2 k hk).2.2
   have e : ∀ k < 2, ppn 86 7 (DG k) = pairHom 80 (pp (LG k), ppn 6 3 (AG k)) := fun k hk =>
-    prep_eq (hD k hk) (prep_pair (CFSG.KS.Raw.Orb.allN_iff.1 hdiag k hk) (prep_gen hhL k hk).1
+    Suz27216.suzPrep_eq (hD k hk) (prep_pair (CFSG.KS.Raw.Orb.allN_iff.1 hdiag k hk) (prep_gen hhL k hk).1
       (hA k hk))
-  rw [img2] at hLc hDc hAc
+  rw [CFSG.image_two] at hLc hDc hAc
   rw [e 0 (by norm_num), e 1 (by norm_num)] at hDc
-  rw [img2]
+  rw [CFSG.image_two]
   exact nonempty_equiv_alternating_six_of_card
     (oddK_spec (by norm_num) (hA 0 (by norm_num)) (CFSG.KS.Raw.Orb.allN_iff.1 hoddA 0 (by norm_num)))
     (oddK_spec (by norm_num) (hA 1 (by norm_num)) (CFSG.KS.Raw.Orb.allN_iff.1 hoddA 1 (by norm_num)))
@@ -769,7 +764,7 @@ theorem l43_cover : ∀ τ ∈ l43Model.T.range, orderOf τ = 2 →
     rw [e, e2]
     group
   rcases l43_cos α with h | ⟨R, hR, h⟩ | ⟨u, hu, -⟩
-  · exact hrow runuD (by simp only [l43Runs, List.mem_cons, true_or]) runFactsD (mem_sup_left h)
+  · exact hrow runuD (by simp only [l43Runs, List.mem_cons, true_or]) runFactsD (Subgroup.mem_sup_left h)
   · have hRF := l43_runFacts R hR
     refine hrow R hR hRF ((hRF.memR _).2 (Or.inr ?_))
     have hui : (tp 80 R.u)⁻¹ = tp 80 R.u :=

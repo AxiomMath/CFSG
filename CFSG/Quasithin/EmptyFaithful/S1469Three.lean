@@ -2,6 +2,8 @@ module
 
 public import CFSG.Quasithin.EmptyFaithful.S1469Six
 public import CFSG.Quasithin.EmptyFaithful.Der6AGen
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -71,81 +73,6 @@ theorem Setting146.exists_mem_not_centralizer_V (S : Setting146 G T M) {u : G}
   rw [this]
   exact Subgroup.mul_mem _ hlb (Subgroup.inv_mem _ hbC)
 
-omit [Finite G] in
-theorem exists_pow_mul_eq_of_normalizer {L : Subgroup G} {l q : G} (hl : l ∈ L)
-    (hq : q ∈ Subgroup.normalizer (L : Set G)) (n : ℕ) :
-    ∃ l' ∈ L, (l * q) ^ n = l' * q ^ n := by
-  induction n with
-  | zero => exact ⟨1, L.one_mem, by simp⟩
-  | succ n ih =>
-    obtain ⟨l', hl', h⟩ := ih
-    have hqn : q ^ n ∈ Subgroup.normalizer (L : Set G) := Subgroup.pow_mem _ hq n
-    have h1 : q ^ n * l * (q ^ n)⁻¹ ∈ L := (Subgroup.mem_normalizer_iff.mp hqn l).mp hl
-    refine ⟨l' * (q ^ n * l * (q ^ n)⁻¹), L.mul_mem hl' h1, ?_⟩
-    rw [pow_succ, h]
-    group
-
-omit [Finite G] in
-theorem mem_of_odd_orderOf_of_sup_pGroup {L Q : Subgroup G} (hQ : IsPGroup 2 Q)
-    (hQL : Q ≤ Subgroup.normalizer (L : Set G)) {y : G} (hy : y ∈ L ⊔ Q)
-    (hodd : Odd (orderOf y)) : y ∈ L := by
-  have hy' : y ∈ ((L ⊔ Q : Subgroup G) : Set G) := hy
-  rw [Subgroup.coe_mul_of_right_le_normalizer_left L Q hQL] at hy'
-  obtain ⟨l, hl, q, hq, hyq⟩ := hy'
-  have hyq' : y = l * q := hyq.symm
-  subst hyq'
-  obtain ⟨l', hl', h⟩ := exists_pow_mul_eq_of_normalizer hl (hQL hq) (orderOf (l * q))
-  rw [pow_orderOf_eq_one] at h
-  have hqm : q ^ orderOf (l * q) ∈ L := by
-    have : q ^ orderOf (l * q) = l'⁻¹ := by
-      calc q ^ orderOf (l * q) = l'⁻¹ * (l' * q ^ orderOf (l * q)) := by group
-        _ = l'⁻¹ := by rw [← h]; group
-    rw [this]; exact L.inv_mem hl'
-  obtain ⟨k, hk⟩ := (IsPGroup.iff_orderOf.mp hQ) ⟨q, hq⟩
-  have hqk : q ^ (2 ^ k) = 1 := by
-    have := pow_orderOf_eq_one (⟨q, hq⟩ : Q)
-    rw [hk] at this
-    exact congrArg Subtype.val this
-  have hcop : Nat.Coprime (orderOf (l * q)) (2 ^ k) :=
-    Nat.Coprime.pow_right k (Nat.coprime_comm.mp
-      (Nat.prime_two.coprime_iff_not_dvd.mpr hodd.not_two_dvd_nat))
-  have hbez : (orderOf (l * q) : ℤ) * Nat.gcdA (orderOf (l * q)) (2 ^ k) +
-      ((2 ^ k : ℕ) : ℤ) * Nat.gcdB (orderOf (l * q)) (2 ^ k) = 1 := by
-    have := Nat.gcd_eq_gcd_ab (orderOf (l * q)) (2 ^ k)
-    rw [hcop.gcd_eq_one] at this
-    push_cast at this ⊢
-    linarith
-  have hqL : q ∈ L := by
-    have : q = (q ^ orderOf (l * q)) ^ Nat.gcdA (orderOf (l * q)) (2 ^ k) *
-        (q ^ (2 ^ k)) ^ Nat.gcdB (orderOf (l * q)) (2 ^ k) := by
-      rw [← zpow_natCast, ← zpow_natCast, ← zpow_mul, ← zpow_mul, ← zpow_add, hbez, zpow_one]
-    rw [this, hqk, one_zpow, mul_one]
-    exact L.zpow_mem hqm _
-  exact L.mul_mem hl hqL
-
-theorem inf_pCoreOf_sup_le (L T : Subgroup G) :
-    L ⊓ pCoreOf 2 (L ⊔ T) ≤ pCoreOf 2 L := by
-  refine le_pCoreOf_of_le_normalizer 2 inf_le_left ?_
-    ((pCoreOf_isPGroup 2 (L ⊔ T)).to_le inf_le_right)
-  intro g hg
-  exact Subgroup.inf_normalizer_le_normalizer_inf ⟨Subgroup.le_normalizer hg,
-    le_normalizer_pCoreOf 2 (L ⊔ T) (Subgroup.mem_sup_left hg)⟩
-
-theorem perm3_odd_order_fact : ∀ σ τ : Equiv.Perm (Fin 3), σ ^ 3 = 1 → τ ^ 3 = 1 → τ ≠ 1 →
-    σ = 1 ∨ σ = τ ∨ σ = τ ^ 2 := by decide
-
-omit [Finite G] in
-theorem eq_one_of_mem_isPGroup_of_odd_orderOf {P : Subgroup G} (hP : IsPGroup 2 P) {y : G} (hy : y ∈ P)
-    (hodd : Odd (orderOf y)) : y = 1 := by
-  obtain ⟨k, hk⟩ := IsPGroup.iff_orderOf.mp hP ⟨y, hy⟩
-  have hk' : orderOf y = 2 ^ k := (Subgroup.orderOf_coe (⟨y, hy⟩ : P)).trans hk
-  rw [hk'] at hodd
-  have hk0 : k = 0 := by
-    by_contra h
-    exact (Nat.not_even_iff_odd.mpr hodd) (Nat.even_pow.mpr ⟨even_two, h⟩)
-  rw [hk0, pow_zero] at hk'
-  exact orderOf_eq_one_iff.mp hk'
-
 theorem Setting146.L_eq_lI_sup_of_odd (S : Setting146 G T M) {I : Subgroup G} {y : G}
     (hyL : y ∈ yOfL22 T M) (hyI : y ∈ I) (hodd : Odd (orderOf y)) (hy1 : y ≠ 1) :
     yOfL22 T M = lI T M I ⊔ pCoreOf 2 (yOfL22 T M) := by
@@ -154,7 +81,7 @@ theorem Setting146.L_eq_lI_sup_of_odd (S : Setting146 G T M) {I : Subgroup G} {y
   have hLT : ∀ x ∈ L, x ∈ L ⊔ T := fun x hx => Subgroup.mem_sup_left hx
   have hy_LT : y ∈ L ⊔ T := hLT y hyL
   have hyO : y ∉ pCoreOf 2 (L ⊔ T) := fun h =>
-    hy1 (eq_one_of_mem_isPGroup_of_odd_orderOf (pCoreOf_isPGroup 2 (L ⊔ T)) h hodd)
+    hy1 (F53Push.eq_one_of_odd_of_mem (pCoreOf_isPGroup 2 (L ⊔ T)) h hodd)
   have hc1 : Der6A.piS3 φ ⟨y, hy_LT⟩ ≠ 1 := fun h => hyO ((Der6A.piS3_eq_one_iff φ hy_LT).mp h)
   have hcube : ∀ (x : G) (hx : x ∈ L ⊔ T), Odd (orderOf x) → (Der6A.piS3 φ ⟨x, hx⟩) ^ 3 = 1 := by
     intro x hx hxodd
@@ -187,7 +114,7 @@ theorem Setting146.L_eq_lI_sup_of_odd (S : Setting146 G T M) {I : Subgroup G} {y
             (⟨y, hy_LT⟩ ^ k)⁻¹ * ⟨x, hx_LT⟩ := Subtype.ext (by simp)
         rw [e, map_mul, map_inv, map_pow, ← hk, inv_mul_cancel]
       have h2 : (y ^ k)⁻¹ * x ∈ pCoreOf 2 L :=
-        (inf_pCoreOf_sup_le L T ⟨L.mul_mem (L.inv_mem hyk) hx,
+        (SBc17.inf_pCoreOf_sup_le L T ⟨L.mul_mem (L.inv_mem hyk) hx,
           (Der6A.piS3_eq_one_iff φ hykLT).mp h1⟩)
       have e2 : x = y ^ k * ((y ^ k)⁻¹ * x) := by group
       rw [e2]
@@ -271,7 +198,7 @@ theorem Setting146.exists_odd_mem_L_inf_I (S : Setting146 G T M) {u : G} {I : Su
     (hX : ¬ I ⊓ M ≤ mcOf T) :
     ∃ y ∈ yOfL22 T M ⊓ I, Odd (orderOf y) ∧ y ≠ 1 := by
   obtain ⟨a, haB, haV⟩ := S.exists_mem_not_centralizer_V hL
-  obtain ⟨x₁, hx₁, hx₁G⟩ := IsConcreteLE.not_le_iff_exists.mp hX
+  obtain ⟨x₁, hx₁, hx₁G⟩ := not_le_iff_exists_mem_notMem.mp hX
   obtain ⟨⟨z, hzZ⟩, hz1⟩ := Subgroup.ne_bot_iff_exists_ne_one.mp S.hyp1281.omegaOneCenter_ne_bot
   have hz1' : z ≠ 1 := fun h => hz1 (Subtype.ext h)
   have hTM : T ≤ M := S.hyp1281.inM.2
@@ -353,7 +280,7 @@ theorem Setting146.exists_odd_mem_L_inf_I (S : Setting146 G T M) {u : G} {I : Su
     have hQL : pCoreOf 2 (mcOf T) ≤ Subgroup.normalizer (yOfL22 T M : Set G) := fun q hq =>
       S.hyp1281.normal (hTM (hQ1T hq))
     have hyL : (y : G) ∈ yOfL22 T M :=
-      mem_of_odd_orderOf_of_sup_pGroup (pCoreOf_isPGroup 2 (mcOf T)) hQL y.2.1 hodd
+      odd_mem_of_sup (pCoreOf_isPGroup 2 (mcOf T)) hQL y.2.1 hodd
     refine ⟨y, ⟨hyL, y.2.2⟩, hodd, fun h1 => ?_⟩
     rw [h1, orderOf_one] at hyG
     exact hp.one_lt.ne hyG

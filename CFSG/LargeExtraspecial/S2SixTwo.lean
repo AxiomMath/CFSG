@@ -2,6 +2,11 @@ module
 
 public import CFSG.LargeExtraspecial.S2SixLevi
 public import CFSG.LargeExtraspecial.S2Six
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod_5
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod_6
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod_7
 
 public section
 
@@ -37,7 +42,7 @@ theorem Realizes.conj {F : Submodule (ZMod 2) V} {N : Submodule (ZMod 2) M}
     Realizes ρ F N (fun g => x * α g * x⁻¹) ((ρ x : M →ₗ[ZMod 2] M) ∘ₗ τ) := by
   refine ⟨fun v hv => hN x hx _ (hτ.1 v hv),
     fun v hv h => hτ.2.1 v hv ((ρ x).map_eq_zero_iff.mp h), fun g hg v hv => ?_⟩
-  simp only [LinearMap.comp_apply, LinearEquiv.coe_coe]
+  simp only [LinearMap.comp_apply, LinearEquiv.coe_toLinearMap]
   rw [hτ.2.2 g hg v hv, map_mul, map_mul, mul_apply_eq_comp, mul_apply_eq_comp,
     ← mul_apply_eq_comp (ρ x⁻¹), ← map_mul, inv_mul_cancel, map_one]
   rfl
@@ -65,7 +70,7 @@ theorem eq_self_of_finrank_eq_one {W : Submodule (ZMod 2) M} (hW : finrank (ZMod
     {τ : M →ₗ[ZMod 2] M} (hτW : ∀ v ∈ W, τ v ∈ W) (hτinj : ∀ v ∈ W, τ v = 0 → v = 0) :
     ∀ v ∈ W, τ v = v := by
   obtain ⟨c, hc⟩ := exists_smul_of_finrank_eq_one hW hτW
-  rcases zmod2_eq_zero_or_eq_one c with rfl | rfl
+  rcases A2Mod.zmodTwo_eq_zero_or_one c with rfl | rfl
   · exfalso
     obtain ⟨w, hw, hw0⟩ := Submodule.exists_mem_ne_zero_of_ne_bot fun h : W = ⊥ => by
       rw [h, finrank_bot] at hW
@@ -109,7 +114,7 @@ theorem eq_self_of_finrank_two {F : Submodule (ZMod 2) V} {N : Submodule (ZMod 2
     eq_of_eichler_eq hp hpp₁ hu (Submodule.zero_mem _) (h.trans (eichler_zero_right q p).symm)
   have hφ0' : φ 0 = 0 := by
     have h := hadd 0 (Submodule.zero_mem _) 0 (Submodule.zero_mem _)
-    rwa [add_zero, vec_add_self] at h
+    rwa [add_zero, f2_add_self] at h
   have hφ0 : ∀ v ∈ perp q K, v ≠ 0 → φ v ≠ 0 := by
     intro v hv hv0 h
     refine hv0 (hE1 v hv (congrArg Subtype.val (hα.inj (E v) 1 (hEL v hv).2 (one_mem _) ?_)))
@@ -119,7 +124,7 @@ theorem eq_self_of_finrank_two {F : Submodule (ZMod 2) V} {N : Submodule (ZMod 2
     intro u hu hu0 htriv
     obtain ⟨-, hpu, -⟩ := mem_perp_sup_span_pair.mp hu
     by_contra hqu
-    have hqu1 : q u = 1 := (zmod2_eq_zero_or_eq_one _).resolve_left hqu
+    have hqu1 : q u = 1 := (A2Mod.zmodTwo_eq_zero_or_one _).resolve_left hqu
     have hup : u ≠ p := by
       rintro rfl
       rw [hp] at hqu1
@@ -142,7 +147,7 @@ theorem eq_self_of_finrank_two {F : Submodule (ZMod 2) V} {N : Submodule (ZMod 2
     intro v hv hne
     have hu : v + φ v ∈ perp q K := Submodule.add_mem _ hv (hφK v hv)
     have hu0 : v + φ v ≠ 0 := fun h => hne (by
-      rw [add_eq_zero_iff_eq_neg, vec_neg] at h
+      rw [add_eq_zero_iff_eq_neg, neg_eq_self'] at h
       exact h.symm)
     refine hKF _ hu hu0 fun w hw => ?_
     have hpv := (mem_perp_sup_span_pair.mp hv).2.1
@@ -150,7 +155,7 @@ theorem eq_self_of_finrank_two {F : Submodule (ZMod 2) V} {N : Submodule (ZMod 2
     have hEuv : E (v + φ v) = E v * α (E v) := by
       rw [hφE v hv]
       exact Subtype.ext (eichler_mul hpv hpφv).symm
-    have hvv : E v * E v = 1 := Subtype.ext (eichler_mul_self hpv)
+    have hvv : E v * E v = 1 := Subtype.ext (AS35YR.siegel_mul_self hpv)
     rw [hEuv, map_mul, mul_apply_eq_comp, hρ _ (hEL v hv).2 w hw,
       ← mul_apply_eq_comp, ← map_mul, hvv, map_one]
     rfl
@@ -195,7 +200,7 @@ theorem eq_self_of_finrank_two {F : Submodule (ZMod 2) V} {N : Submodule (ZMod 2
         · rw [polar_add_right, polar_smul_right, polar_self_eq_zero, hpv'0, smul_zero,
             add_zero]
         · simp only [polar_add_right, polar_smul_right, hp₁p, smul_eq_mul, mul_one]
-          rw [polar_comm q p₁ v', zmod2_add_self]
+          rw [polar_comm q p₁ v', Quasithin.G11.g12_add_self]
       have := eq_of_eichler_eq hp hpp₁ (hφK v hv) hv''K
         (h.trans (eichler_add_smul_self hp v' _).symm)
       rw [this, map_add_eq, map_smul_zmod2, hp, mul_zero, add_zero, polar_smul_right,
@@ -213,7 +218,7 @@ theorem eq_self_of_finrank_two {F : Submodule (ZMod 2) V} {N : Submodule (ZMod 2
     exact zero_ne_one h2
   have hall : ∀ v ∈ perp q K, φ v = v := by
     intro v hv
-    rcases zmod2_eq_zero_or_eq_one (q v) with hqv | hqv
+    rcases A2Mod.zmodTwo_eq_zero_or_one (q v) with hqv | hqv
     · exact hsing v hv hqv
     by_contra hne
     have hv0 : v ≠ 0 := by
@@ -227,7 +232,7 @@ theorem eq_self_of_finrank_two {F : Submodule (ZMod 2) V} {N : Submodule (ZMod 2
       rintro h0
       rw [h0, map_zero] at hqu
       exact absurd hqu (by rw [hu] at h0; exact fun _ => hne (by
-        rw [add_eq_zero_iff_eq_neg, vec_neg] at h0
+        rw [add_eq_zero_iff_eq_neg, neg_eq_self'] at h0
         exact h0.symm))
     have hvu : v ≠ u := by
       intro h
@@ -235,13 +240,13 @@ theorem eq_self_of_finrank_two {F : Submodule (ZMod 2) V} {N : Submodule (ZMod 2
       have : v + φ v = v + 0 := by rw [← hu, ← h, add_zero]
       exact add_left_cancel this
     have hpol := polar_eq_one_of_finrank_eq_two hq hK hK2 hv huK hv0 hu0 hvu
-    have hφv : φ v = v + u := by rw [hu, ← add_assoc, vec_add_self, zero_add]
+    have hφv : φ v = v + u := by rw [hu, ← add_assoc, f2_add_self, zero_add]
     have hqφv : q (φ v) = 0 := by
       rw [hφv, map_add_eq, hqv, hqu, hpol]
       decide
     have h1 := hsing u huK hqu
     have h2 := hsing (φ v) (hφK v hv) hqφv
-    have hv' : v = u + φ v := by rw [hu, add_assoc, vec_add_self, add_zero]
+    have hv' : v = u + φ v := by rw [hu, add_assoc, f2_add_self, add_zero]
     apply hne
     calc φ v = φ (u + φ v) := by rw [← hv']
       _ = φ u + φ (φ v) := hadd u huK (φ v) (hφK v hv)

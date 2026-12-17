@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.SeitzReduction.E6PilotAutDTwo
 public import CFSG.LocalAnalysis.SeitzReduction.E6PilotAutDHR7
 public import CFSG.LocalAnalysis.SeitzReduction.E6PilotNonsplit
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -68,8 +70,8 @@ theorem neighbour_standard_E6_of_le_highRootSL2 [Finite G] (hL : standardCompone
         Nat.card U ≤ 2) ∧
       standardComponentIsStandard ((D.subgroupOf (centralizer (X : Set G))).map
         (QuotientGroup.mk' (oddCore (centralizer (X : Set G))))) := by
-  have := F4Pilot.finite_of_natCard_eq_two_pow hKc
-  have := F4Pilot.charP_two_of_natCard_eq_two_pow hKc
+  have := finite_of_card_eq_two_pow hKc
+  have := charTwo_of_natCard_eq_two_pow hKc
   have hDq : CFSG.Open.IsQuasisimple D := hDe ▸ isQuasisimple_open_map_a5Levi e
   exact F4Pilot.standard_inheritance_of_forall_fix_eq_one hL htC ht hK htX hD hDq
     (eq_one_of_fix_map_a5Levi_of_le_highRootSL2 hf hKc e hDe hXJ hXc hYD hYodd)
@@ -97,8 +99,8 @@ theorem neighbour_standard_E6_nonsplit_of_one_le [Finite G]
         Nat.card U ≤ 2) ∧
       standardComponentIsStandard ((D.subgroupOf (centralizer (X : Set G))).map
         (QuotientGroup.mk' (oddCore (centralizer (X : Set G))))) := by
-  have := F4Pilot.finite_of_natCard_eq_two_pow hKc
-  have := F4Pilot.charP_two_of_natCard_eq_two_pow hKc
+  have := finite_of_card_eq_two_pow hKc
+  have := charTwo_of_natCard_eq_two_pow hKc
   obtain ⟨hcent, -, hAD⟩ := centralizer_nonsplit_E6 hAJ hA hcyc
   have hodd : Odd (Nat.card A) := by
     rw [hA, hKc]
@@ -108,6 +110,6 @@ theorem neighbour_standard_E6_nonsplit_of_one_le [Finite G]
   refine neighbour_standard_E6_of_le_highRootSL2 hL htC ht hK hf hKc e htX (hXA ▸ hAJ) hAD hodd
     (by rw [hXA, hcent]) hDe ?_
   rw [hX, F4Pilot.inSubgroup_layer_inf_centralizer_map_symm e hcent hAD
-    (F4Pilot.le_centralizer_self_of_isCyclic hcyc) isQuasisimple_a5Levi, hDe]
+    (le_centralizer_self_of_isCyclic hcyc) isQuasisimple_a5Levi, hDe]
 
 end CFSG.SeitzReduction.E6Pilot

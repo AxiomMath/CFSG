@@ -8,6 +8,7 @@ public import CFSG.CGT.Timmesfeld75.ListWCAlt
 public import CFSG.Timmesfeld.Orders.Bang
 public import CFSG.Timmesfeld.Orders.ClassicalLinear
 public import CFSG.SignalizerFunctorTheorem.McBride.Models.NearSolvable.Orders
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -115,28 +116,28 @@ theorem eq_top_of_card_sz [IsSimpleGroup K]
   obtain ⟨hmod, -⟩ := hconcl
   rcases hmod with ⟨n, m, hn, hm, hmodel⟩ | ⟨m, hm, hmodel⟩ | ⟨s, hs, hs3, hmodel⟩ | ⟨e⟩
   ·
-    have hmodel' := statedClassicalModel_of_mulEquiv eK.symm hmodel
+    have hmodel' := StatedAPI.statedClassicalModel_of_mulEquiv eK.symm hmodel
     obtain ⟨hadm, F, _, _, hF, ⟨e⟩⟩ := hmodel'
-    have : CharP F 2 := charP_two_of_card hF
+    have : CharP F 2 := HardMathSupport.Solomon.Coordinator.YS08.LieQ.charP_two_of_card_two_pow' hF
     have hcard : Nat.card T = 2 ^ (m * (n - 1)) := by
       rcases Nat.lt_or_ge n 3 with hn3 | hn3
       · have hn2 : n = 2 := by omega
         subst hn2
-        have := (psl2_wc (statedClassicalModel_of_mulEquiv eK.symm hmodel) hT hT1).1.1
+        have := (psl2_wc (StatedAPI.statedClassicalModel_of_mulEquiv eK.symm hmodel) hT hT1).1.1
         simpa using this
       · have := (lin_wc hn3 e hT hT1).1
         rw [this, hF, ← pow_mul]
     have hs' : 2 * a + 1 = m * (n - 1) := Nat.pow_right_injective le_rfl (hTq.symm.trans hcard)
     exact (false_of_psl hn hm hF e hs' hX).elim
   ·
-    have hmodel' := statedClassicalModel_of_mulEquiv eK.symm hmodel
+    have hmodel' := StatedAPI.statedClassicalModel_of_mulEquiv eK.symm hmodel
     have hcard := (psu3_wc hm hmodel' hT hT1).1.1
-    obtain ⟨e⟩ := exists_psu3_of_statedClassicalModel hm hmodel'
+    obtain ⟨e⟩ := ComponentClassification.GMS78.nonempty_mulEquiv_psu3_of_stated hm hmodel'
     have hs' : 2 * a + 1 = m := Nat.pow_right_injective le_rfl (hTq.symm.trans hcard)
     exact (false_of_psu3 hm e hs' hX).elim
   ·
     have hK : CFSG.Blueprint.LieModel K .twistedB2 0 2 s :=
-      lieModel_twistedB2_iff.2 (suzukiModel_of_mulEquiv eK.symm (lieModel_twistedB2_iff.1 hmodel))
+      lieModel_twistedB2_iff.2 (SectionRank.QTK.suzuki_mulEquiv eK.symm (lieModel_twistedB2_iff.1 hmodel))
     have hcard := (sz_wc hK hT hT1).1.1
     obtain ⟨a', ha', hs', ⟨e⟩⟩ := exists_sz_of_lieModel hK
     have hsa : 2 * a + 1 = s := Nat.pow_right_injective le_rfl (hTq.symm.trans hcard)

@@ -12,27 +12,6 @@ open Subgroup CFSG.Open CFSG.OddStandard.HigherRank.G2Three
 
 variable {G : Type} [Group G] [Finite G] {L : Subgroup G} (s : Setting3 G L)
 
-private lemma conj_mem_centralizer_of_mem_normalizer {G : Type} [Group G] {L : Subgroup G}
-    {h p : G} (hh : h ∈ Subgroup.normalizer (L : Set G))
-    (hp : p ∈ Subgroup.centralizer (L : Set G)) :
-    h * p * h⁻¹ ∈ Subgroup.centralizer (L : Set G) := by
-  rw [Subgroup.mem_centralizer_iff] at hp ⊢
-  intro l hl
-  have hl' : h⁻¹ * l * h ∈ L := (Subgroup.mem_normalizer_iff''.mp hh l).mp hl
-  calc l * (h * p * h⁻¹) = h * ((h⁻¹ * l * h) * p) * h⁻¹ := by group
-    _ = h * (p * (h⁻¹ * l * h)) * h⁻¹ := by rw [hp (h⁻¹ * l * h) hl']
-    _ = (h * p * h⁻¹) * l := by group
-
-private theorem isSylowIn_map_subtype {G : Type} [Group G] [Finite G] {V : Subgroup G}
-    (P : Sylow 2 ↥V) : IsSylowIn 2 V ((P : Subgroup ↥V).map V.subtype) := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  refine ⟨Subgroup.map_subtype_le _, P.isPGroup.map V.subtype, ?_⟩
-  have h := Subgroup.relIndex_map_map_of_injective (f := V.subtype)
-    (P : Subgroup ↥V) (⊤ : Subgroup ↥V) V.subtype_injective
-  rw [Subgroup.map_top V.subtype, Subgroup.range_subtype, Subgroup.relIndex_top_right] at h
-  rw [h]
-  exact P.not_dvd_index
-
 theorem s3_sylow_cent (hS : HRSetting G L)
     (hQ : s.T ⊓ centralizer (L : Set G) = zpowers s.t) :
     IsSylowIn 2 (centralizer (L : Set G)) (zpowers s.t) := by
@@ -47,7 +26,7 @@ theorem s3_sylow_cent (hS : HRSetting G L)
       s.t_order, pow_one]
   obtain ⟨P₁, hP₀P₁⟩ := hP₀pg.exists_le_sylow
   let P : Subgroup G := (P₁ : Subgroup ↥C).map C.subtype
-  have hPsylow : IsSylowIn 2 C P := isSylowIn_map_subtype (V := C) P₁
+  have hPsylow : IsSylowIn 2 C P := Setting3.isSylowIn_map_subtype (V := C) P₁
   have hPpg : IsPGroup 2 P := P₁.isPGroup.map C.subtype
   have hPC : P ≤ C := Subgroup.map_subtype_le (P₁ : Subgroup ↥C)
   have htP : s.t ∈ P := by
@@ -71,7 +50,7 @@ theorem s3_sylow_cent (hS : HRSetting G L)
     change x ∈ P.map (MulAut.conj h).toMonoidHom at hx
     rcases Subgroup.mem_map.mp hx with ⟨p, hp, rfl⟩
     change h * p * h⁻¹ ∈ centralizer (L : Set G)
-    exact conj_mem_centralizer_of_mem_normalizer hhN (hPC hp)
+    exact EvenSporadicStandard.ThStd.normalizer_conj_mem_centralizer hhN (hPC hp)
   have hconj_inf : conjSub h P ≤ s.T ⊓ C := le_inf hconjT hconjC
   have hconj_zt : conjSub h P ≤ zpowers s.t := by
     rw [← hQ]

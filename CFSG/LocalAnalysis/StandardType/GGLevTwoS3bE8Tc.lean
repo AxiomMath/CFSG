@@ -5,6 +5,8 @@ public import CFSG.LocalAnalysis.StandardType.GGLevTwoS3bE8Link
 public import CFSG.LocalAnalysis.StandardType.GGLevTwoS3bTables3
 import CFSG.LocalAnalysis.StandardType.GGLevTwoS3aDict
 import CFSG.LocalAnalysis.StandardType.GGLevTwoS3bClsK
+import CFSG.Init.Data.Nat.Bitwise.Basic
+import CFSG.Shared.Init.Data.Nat.Bitwise.Lemmas
 
 public section
 
@@ -45,7 +47,7 @@ private theorem levTwoS3b_e8_foldl_testBit_imp (inPat : List ℤ → Bool) (root
           rw [Nat.testBit_lor, Bool.or_eq_true] at h1
           rcases h1 with h1 | h1
           · exact Or.inl h1
-          · rw [levTwoS3b_testBit_one_shiftLeft] at h1
+          · rw [testBit_one_shift] at h1
             exact Or.inr ⟨by rw [h1]; exact List.mem_cons_self .., by rw [h1]; exact hj⟩
         · rw [ite_eq_right hj] at h1
           exact Or.inl h1
@@ -88,10 +90,6 @@ theorem levTwoS3b_e8_patSet_eq (m : ℕ) :
 theorem levTwoS3b_e8_hlen : ∀ l ∈ levTwoS3b_roots, l.length = Tag.rank Tag.E8 := by
   intro l hl
   simpa only [levTwoS3b_roots, Tag.rank] using length_of_mem_artifactRoots hl
-
-theorem levTwoS3b_e8_hnodup :
-    levTwoS3b_roots.Nodup := by
-  simpa only [levTwoS3b_roots] using nodup_artifactRoots (τ := Tag.E8)
 
 theorem levTwoS3b_e8_hRl :
     ∀ β : Fin (Tag.rank Tag.E8) → ℤ,

@@ -47,7 +47,7 @@ theorem ka_out_triv_of_sq_inner (hsq : ∀ σ : MulAut Y, σ * σ ∈ innSub Y) 
   rw [eq_bot_iff]
   intro e he
   rw [Subgroup.mem_bot]
-  have hodd : Odd (orderOf e) := ka_odd_of_mem_pGroup (Y := MulAut Y) hp hp2 hPp he
+  have hodd : Odd (orderOf e) := odd_orderOf_of_isPGroup (X := MulAut Y) hp hp2 hPp he
   obtain ⟨m, hm⟩ := hodd
   have h1 : e = (e * e) ^ (m + 1) := by
     calc e = e ^ (2 * m + 1) * e := by rw [← hm, pow_orderOf_eq_one, one_mul]
@@ -162,17 +162,6 @@ theorem card_eq_seven_of_pGroup [Finite Y] (hY : Nat.card Y = 6048) {X : Subgrou
     exact hX1 (Subgroup.eq_bot_of_card_eq _ (by simpa using ha))
   have : a = 1 := by omega
   rw [ha, this, pow_one]
-
-theorem not_dvd_6048 {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) (hp3 : p ≠ 3) (hp7 : p ≠ 7) :
-    ¬ p ∣ 6048 := by
-  intro hd
-  have h6048 : (6048 : ℕ) = 2 ^ 5 * 3 ^ 3 * 7 := by norm_num
-  rw [h6048] at hd
-  rcases hp.dvd_mul.mp hd with h' | h'
-  · rcases hp.dvd_mul.mp h' with h'' | h''
-    · exact hp2 ((Nat.prime_dvd_prime_iff_eq hp Nat.prime_two).mp (hp.dvd_of_dvd_pow h''))
-    · exact hp3 ((Nat.prime_dvd_prime_iff_eq hp Nat.prime_three).mp (hp.dvd_of_dvd_pow h''))
-  · exact hp7 ((Nat.prime_dvd_prime_iff_eq hp (by norm_num)).mp h')
 
 end Orders
 

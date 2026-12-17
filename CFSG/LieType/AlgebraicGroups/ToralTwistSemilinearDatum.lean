@@ -19,20 +19,15 @@ variable {τ : Tag}
     (Fin τ.rank → ℝ) →ₗ[ℝ] (Fin τ.rank → ℝ) :=
   Matrix.toLin' (Matrix.of fun i j => ((f (Pi.single j 1) i : ℤ) : ℝ))
 
-theorem sum_smul_single_eq (v : Fin τ.rank → ℤ) :
-    ∑ j, v j • (Pi.single j 1 : Fin τ.rank → ℤ) = v := by
-  ext i
-  simp [Finset.sum_apply, Pi.single_apply]
-
 theorem latticeRealExt_toReal (f : (Fin τ.rank → ℤ) →+ (Fin τ.rank → ℤ)) (v : Fin τ.rank → ℤ) :
     latticeRealExt f (toReal v) = toReal (f v) := by
   have hv : f v = ∑ j, v j • f (Pi.single j 1) := by
-    conv_lhs => rw [← sum_smul_single_eq v]
+    conv_lhs => rw [← StandardType.pnx_sum_single v]
     rw [map_sum]
     exact Finset.sum_congr rfl fun j _ => map_zsmul f (v j) _
   ext i
   rw [hv]
-  simp only [latticeRealExt, Matrix.toLin'_apply, Matrix.mulVec, dotProduct, Matrix.of_apply,
+  simp only [latticeRealExt, Matrix.toLin'_apply', Matrix.mulVecLin_apply, Matrix.mulVec, dotProduct, Matrix.of_apply,
     toReal, Finset.sum_apply, Pi.smul_apply, smul_eq_mul, Int.cast_sum, Int.cast_mul]
   exact Finset.sum_congr rfl fun j _ => mul_comm _ _
 
@@ -96,10 +91,6 @@ section Groups
 
 variable {τ : Tag} {k : Type} [Field k]
 
-theorem torusGroup_le_adjointGroup
-    : torusGroup τ k ≤ adjointGroup τ k :=
-  (Subgroup.closure_le _).2 fun _ ⟨p, hp⟩ => hp ▸ torusElt_mem_adjointGroup p.1 p.2
-
 theorem map_subgroupOf_adjointGroup {F : MulAut (adjointGroup τ k)} {f : ModGL τ k →* ModGL τ k}
     (hF : ∀ x : adjointGroup τ k, (F x : ModGL τ k) = f x) {K K' : Subgroup (ModGL τ k)}
     (hK : K ≤ adjointGroup τ k) (h : K.map f = K') :
@@ -158,7 +149,7 @@ theorem exists_datum_mulEquiv
   set c := h * Q₀ with hc_def
   set M := torusGroup τ k ⊔ rootSpan τ k (kernelRoots χ) with hM_def
   have hMG : M ≤ adjointGroup τ k :=
-    sup_le torusGroup_le_adjointGroup (iSup₂_le fun α _ => rootSubgroup_le_adjointGroup α)
+    sup_le LocalAnalysis.RankFourTheoremC.crossExc_torusGroup_le_adjointGroup (iSup₂_le fun α _ => rootSubgroup_le_adjointGroup α)
   have hcX : ∀ γ, IsRoot τ γ → ∃ μ : kˣ, ∀ z : k,
       c * pinnedX τ k γ z * c⁻¹ = pinnedX τ k (θZ γ) (μ * z) := by
     intro γ hγ
@@ -181,8 +172,8 @@ theorem exists_datum_mulEquiv
         mul_inv_rev]
       group
     rw [e1, ← Subgroup.map_map, hQ₀G]
-    exact map_conj_eq_of_mem_normalizer
-      (Subgroup.le_normalizer (torusGroup_le_adjointGroup hhT))
+    exact LocalAnalysis.RankThreeTheoremC.TenThirteen.SolvNone.map_conj_eq_of_mem_normalizer_l28
+      (Subgroup.le_normalizer (LocalAnalysis.RankFourTheoremC.crossExc_torusGroup_le_adjointGroup hhT))
   obtain ⟨S, hS⟩ := ((exceptional_Lang_root_coordinate_surjectivity p k).1 τ e he).1
   let C : MulAut (adjointGroup τ k) := ((adjointGroup τ k).equivMapOfInjective
     (MulAut.conj c).toMonoidHom (MulAut.conj c).injective).trans (MulEquiv.subgroupCongr hcG)
@@ -237,7 +228,7 @@ theorem exists_datum_mulEquiv
         rw [horbit, horbit]
         exact himg
       F := F
-      map_torusGroup := map_subgroupOf_adjointGroup hF torusGroup_le_adjointGroup
+      map_torusGroup := map_subgroupOf_adjointGroup hF LocalAnalysis.RankFourTheoremC.crossExc_torusGroup_le_adjointGroup
         (map_frobTwistGL_torusGroup p e hcT)
       map_rootSubgroup := fun α hα α' hα' => by
         have hα'' : α' = θZ α := toReal_injective (hα'.symm.trans (hθR α))

@@ -20,8 +20,8 @@ public import CFSG.LocalAnalysis.QuasithinUnique.Defs
 public import CFSG.Quasithin.Vol2.Ch12Sec5KGM24Inputs
 public import CFSG.Quasithin.H13.KGFactT3J4Inputs
 public import Certificates.Certificate4075
-public import Certificates.Certificate3017
 public meta import CFSG.LocalAnalysis.QuasithinUnique.Ch1.SporLatQuot
+import Certificates.Kernel.LocalQT.Base.C4075
 
 public section
 
@@ -42,9 +42,6 @@ theorem m24_ta : (tab 24 m24a).toArray = m24ta.toArray := by rw [m24_tab_a]
 
 theorem m24_tb : (tab 24 m24b).toArray = m24tb.toArray := by rw [m24_tab_b]
 
-theorem m24_card : Nat.card ↥CFSG.Blueprint.NativeSporadic.M24 = 2 ^ 10 * 239085 := by
-  rw [card_M24]; norm_num
-
 theorem m24_cert' : BaseCertS 24 (List.range 24)
     (slpTabsA (tab 24 m24a).toArray (tab 24 m24b).toArray m24Prog) m24Qp
     162 213 216 214 217 m24Enum.1 m24Enum.2.1 m24Enum.2.2 10 := by
@@ -59,7 +56,7 @@ theorem m24_cert' : BaseCertS 24 (List.range 24)
 theorem m24_sGens :
     genTabs 24 m24Sg = m24STabs ∧ Nat.card (Subgroup.closure {x | x ∈ m24Sg}) = 2 ^ 10 := by
   have := sGens_of_baseCertS (n := 24) (List.range 24) (fun b hb => List.mem_range.mp hb)
-    base_of_faithful m24a m24b m24Prog m24_valid m24Qp 162 213 216 214 217 m24Enum.1 m24Enum.2.1
+    base_of_faithful m24a m24b m24Prog KD.LQT.C4075.v24 m24Qp 162 213 216 214 217 m24Enum.1 m24Enum.2.1
     m24Enum.2.2 10 m24_cert'
   refine ⟨?_, this.2⟩
   rw [m24Sg, this.1, m24_ta, m24_tb]

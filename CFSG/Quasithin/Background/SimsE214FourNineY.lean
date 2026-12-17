@@ -1,6 +1,12 @@
 module
 
 public import CFSG.Quasithin.Background.SimsE214FourSz
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.Algebra.Ring.Parity
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.Mathlib.Algebra.Ring.Parity
+import CFSG.Shared.Quasithin.Background.B2FactorizationBaumannVar
 
 public section
 
@@ -11,12 +17,6 @@ open CFSG.Open CFSG.Quasithin CFSG.QuasithinUnique CFSG.Assembly.LowTwoRank
 namespace E214F
 
 variable {Y : Type} [Group Y] [Finite Y]
-
-theorem mem_of_mem_normalizer_of_pow {S : Subgroup Y} (hS : IsSylowTwoOf S ⊤) {x : Y}
-    (hxN : x ∈ Subgroup.normalizer (S : Set Y)) {n : ℕ} (hxn : x ^ 2 ^ n = 1) : x ∈ S := by
-  have hR : IsPGroup 2 ↥(Subgroup.zpowers x ⊔ S) := IsPGroup.to_sup_of_normal_right'
-    (E2.isPGroup_zpowers_of_pow hxn) hS.2.1 (Subgroup.zpowers_le.mpr hxN)
-  exact le_of_isSylowTwoOf_top hS le_sup_right hR (Subgroup.mem_sup_left (Subgroup.mem_zpowers x))
 
 omit [Finite Y] in
 theorem conj_mem_center_iff {S : Subgroup Y} {c₁ c₂ : Y}
@@ -69,7 +69,7 @@ theorem card_eq_sq_of_isSz {k : ℕ} (hSz : IsSz k Y)
   have h1 := S.card_mul_index
   rw [ha, hcard] at h1
   have hm : Odd (((2 ^ k) ^ 2 + 1) * (2 ^ k - 1)) := by
-    refine Odd.mul ?_ (Ch3E213M.odd_two_pow_sub_one (by omega))
+    refine Odd.mul ?_ (Timmesfeld.Orders.odd_two_pow_sub_one (by omega))
     exact (Nat.even_pow.mpr ⟨Nat.even_pow.mpr ⟨even_two, by omega⟩, two_ne_zero⟩).add_one
   have hc1 : Nat.Coprime (2 ^ a) (((2 ^ k) ^ 2 + 1) * (2 ^ k - 1)) :=
     Nat.Coprime.pow_left a (Nat.coprime_two_left.mpr hm)
@@ -80,31 +80,6 @@ theorem card_eq_sq_of_isSz {k : ℕ} (hSz : IsSz k Y)
   have hd2 : (2 ^ k) ^ 2 ∣ 2 ^ a := hc2.dvd_of_dvd_mul_right ⟨_, h1⟩
   rw [ha]
   exact Nat.dvd_antisymm hd1 hd2
-
-theorem card_mul_card_le {N A B : Subgroup Y} (hA : A ≤ N) (hB : B ≤ N) (hAB : A ⊓ B = ⊥) :
-    Nat.card A * Nat.card B ≤ Nat.card N := by
-  rw [← Nat.card_prod]
-  refine Nat.card_le_card_of_injective
-    (fun ab => (⟨ab.1 * ab.2, N.mul_mem (hA ab.1.2) (hB ab.2.2)⟩ : N)) ?_
-  rintro ⟨⟨a₁, ha₁⟩, ⟨b₁, hb₁⟩⟩ ⟨⟨a₂, ha₂⟩, ⟨b₂, hb₂⟩⟩ h
-  have h1 : a₁ * b₁ = a₂ * b₂ := congrArg Subtype.val h
-  have h2 : a₂⁻¹ * a₁ = b₂ * b₁⁻¹ := by
-    calc a₂⁻¹ * a₁ = a₂⁻¹ * (a₁ * b₁) * b₁⁻¹ := by group
-      _ = a₂⁻¹ * (a₂ * b₂) * b₁⁻¹ := by rw [h1]
-      _ = b₂ * b₁⁻¹ := by group
-  have h3 : a₂⁻¹ * a₁ ∈ A ⊓ B :=
-    ⟨A.mul_mem (A.inv_mem ha₂) ha₁, h2 ▸ B.mul_mem hb₂ (B.inv_mem hb₁)⟩
-  rw [hAB, Subgroup.mem_bot, inv_mul_eq_one] at h3
-  subst h3
-  have hb : b₁ = b₂ := mul_left_cancel h1
-  subst hb
-  rfl
-
-omit [Finite Y] in
-theorem eq_one_of_mem_of_odd {S : Subgroup Y} (hS : IsPGroup 2 S) {z : Y} (hz : z ∈ S)
-    (hzo : Odd (orderOf z)) : z = 1 := by
-  obtain ⟨n, hn⟩ := hS ⟨z, hz⟩
-  exact E2.eq_one_of_two_pow_of_odd (by simpa using congrArg Subtype.val hn) hzo
 
 theorem card_sylow_le_of_isSz {k : ℕ} (hSz : IsSz k Y)
     {S : Subgroup Y} (hS : IsSylowTwoOf S ⊤) {X : Subgroup Y}
@@ -118,11 +93,11 @@ theorem card_sylow_le_of_isSz {k : ℕ} (hSz : IsSz k Y)
   rw [Sylow.card_eq_index_normalizer (hS.2.1.toSylow hidx)]
   change (Subgroup.normalizer (S : Set Y)).index ≤ _
   have hSX : S ⊓ X = ⊥ := by
-    refine eq_bot_iff.mpr fun z hz => (Subgroup.mem_bot).mpr (eq_one_of_mem_of_odd hS.2.1 hz.1 ?_)
+    refine eq_bot_iff.mpr fun z hz => (Subgroup.mem_bot).mpr (F53Push.eq_one_of_odd_of_mem hS.2.1 hz.1 ?_)
     refine Odd.of_dvd_nat ?_ (Subgroup.orderOf_dvd_natCard X hz.2)
     rw [hXc]
-    exact Ch3E213M.odd_two_pow_sub_one (by omega)
-  have hN := card_mul_card_le Subgroup.le_normalizer hXN hSX
+    exact Timmesfeld.Orders.odd_two_pow_sub_one (by omega)
+  have hN := card_mul_le_of_inf_bot Subgroup.le_normalizer hXN hSX
   rw [card_eq_sq_of_isSz hSz hS, hXc] at hN
   have h1 := (Subgroup.normalizer (S : Set Y)).card_mul_index
   rw [hcard] at h1
@@ -134,14 +109,6 @@ theorem card_sylow_le_of_isSz {k : ℕ} (hSz : IsSz k Y)
       ≤ Nat.card (Subgroup.normalizer (S : Set Y)) * (Subgroup.normalizer (S : Set Y)).index :=
         Nat.mul_le_mul_right _ hN
     _ = (2 ^ k) ^ 2 * (2 ^ k - 1) * ((2 ^ k) ^ 2 + 1) := by rw [h1]; ring
-
-theorem mem_sylow_of_mem_normalizer (Q : Sylow 2 Y) {x : Y}
-    (hxN : x ∈ Subgroup.normalizer ((Q : Subgroup Y) : Set Y)) {n : ℕ} (hxn : x ^ 2 ^ n = 1) :
-    x ∈ (Q : Subgroup Y) := by
-  have hR : IsPGroup 2 ↥(Subgroup.zpowers x ⊔ (Q : Subgroup Y)) := IsPGroup.to_sup_of_normal_right'
-    (E2.isPGroup_zpowers_of_pow hxn) Q.isPGroup (Subgroup.zpowers_le.mpr hxN)
-  exact Q.maximal_isPGroup.le_of_ge hR le_sup_right
-    (Subgroup.mem_sup_left (Subgroup.mem_zpowers x))
 
 theorem exists_conj_eq_of_card {S : Subgroup Y} (hS : IsSylowTwoOf S ⊤) {h : Y}
     (hTI : ∀ z, z ∈ S → h * z * h⁻¹ ∈ S → z = 1) (hhN : h ∉ Subgroup.normalizer (S : Set Y))
@@ -273,7 +240,7 @@ theorem eq_one_of_commute_of_isSz {k : ℕ} (hSz : IsSz k Y) {S : Subgroup Y} (h
     obtain ⟨j, rfl⟩ := Subgroup.mem_zpowers_iff.mp hu
     exact (Commute.zpow_left hsx j).eq.symm
   obtain ⟨m, hm⟩ := isPGroup_centralizer_of_isSz hSz hu2' ⟨x, hux⟩
-  exact hx1 (E2.eq_one_of_two_pow_of_odd (by simpa using congrArg Subtype.val hm) hxo)
+  exact hx1 (eq_one_of_two_pow_of_odd (by simpa using congrArg Subtype.val hm) hxo)
 
 theorem exists_involution_inverting {k : ℕ} (hSz : IsSz k Y) {S : Subgroup Y}
     (hS : IsSylowTwoOf S ⊤) {h v : Y}
@@ -438,10 +405,10 @@ theorem exists_involution_inverting {k : ℕ} (hSz : IsSz k Y) {S : Subgroup Y}
         _ = r * d₁ := by group
     obtain ⟨n, hn⟩ := isPGroup_centralizer_of_isSz hSz hrord ⟨_, hd₁C⟩
     have hd₁n : (d₁ : Y) ^ 2 ^ n = 1 := by simpa using congrArg Subtype.val hn
-    have hd₁S : (d₁ : Y) ∈ S := mem_of_mem_normalizer_of_pow hS d₁.2.1 hd₁n
+    have hd₁S : (d₁ : Y) ∈ S := H13.A6.Aut20.mem_of_le_normalizer20 hS d₁.2.1 hd₁n
     have hd₁S' : h * d₁ * h⁻¹ ∈ S := by
-      refine mem_of_mem_normalizer_of_pow hS (Subgroup.mem_normalizer_iff.mpr fun y => ?_)
-        (n := n) (by rw [conj_pow, hd₁n]; group)
+      refine H13.A6.Aut20.mem_of_le_normalizer20 hS (Subgroup.mem_normalizer_iff.mpr fun y => ?_)
+        (k := n) (by rw [conj_pow, hd₁n]; group)
       have h2 := ((hNS' _).mp d₁.2.2) (h⁻¹ * y * h)
       have e1 : h * (h⁻¹ * y * h) * h⁻¹ = y := by group
       have e2 : h * ((d₁ : Y) * (h⁻¹ * y * h) * (d₁ : Y)⁻¹) * h⁻¹ =
@@ -481,7 +448,7 @@ theorem exists_conj_eq_mul_of_isSz {k : ℕ} (hSz : IsSz k Y)
       ∀ z : Y, y⁻¹ * z * y ∈ S ↔ h * (t⁻¹ * z * t) * h⁻¹ ∈ S := fun y hy =>
     exists_conj_eq_of_card hS hTI hhN hSyl hy
   have hxo : Odd (orderOf x) := Odd.of_dvd_nat
-    (by rw [hXc]; exact Ch3E213M.odd_two_pow_sub_one (by omega)) (Subgroup.orderOf_dvd_natCard X hx)
+    (by rw [hXc]; exact Timmesfeld.Orders.odd_two_pow_sub_one (by omega)) (Subgroup.orderOf_dvd_natCard X hx)
   have hxC : ∀ s ∈ S, s * x = x * s → s = 1 := fun s hs hsx =>
     eq_one_of_commute_of_isSz hSz hS.2.1 hxo hx1 hs hsx
   obtain ⟨t, htS, htd⟩ := exists_conj_mem_normalizer hb hhN (hXN hx) hxC
@@ -531,7 +498,7 @@ theorem exists_conj_eq_mul_of_isSz {k : ℕ} (hSz : IsSz k Y)
     have h2 : Odd (orderOf ((z⁻¹ * t) * x * (z⁻¹ * t)⁻¹)) := by
       rw [← MulAut.conj_apply, MulEquiv.orderOf_eq]
       exact hxo
-    have h3 := eq_one_of_mem_of_odd hS.2.1 h1 h2
+    have h3 := F53Push.eq_one_of_odd_of_mem hS.2.1 h1 h2
     apply hx1
     calc x = (z⁻¹ * t)⁻¹ * ((z⁻¹ * t) * x * (z⁻¹ * t)⁻¹) * (z⁻¹ * t) := by group
       _ = 1 := by rw [h3]; group

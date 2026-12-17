@@ -261,3 +261,21 @@ theorem orbitTree_schreier_parent_mem (hPinj : ∀ i < n, ∀ j < n, P i = P j �
 end Edges
 
 end CFSG.Perm
+
+end
+
+namespace CFSG.KC.SuzOut
+
+public theorem push_get_last {T : Array (Array Nat)} {g : Array Nat} {i : Nat} (hi : i = T.size) :
+    (T.push g)[i]! = g := by
+  subst hi
+  rw [getElem!_pos (T.push g) T.size (by simp), Array.getElem_push_eq]
+
+end CFSG.KC.SuzOut
+
+namespace CertificateChecks.KernelSporSch.HeB14
+
+public theorem get2 (a b : Array Nat) : #[a, b].size = 2 ∧ #[a, b][0]! = a ∧ #[a, b][1]! = b := by
+  simp
+
+end CertificateChecks.KernelSporSch.HeB14

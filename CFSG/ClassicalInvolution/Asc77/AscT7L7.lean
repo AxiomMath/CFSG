@@ -1,6 +1,10 @@
 module
 
 public import CFSG.ClassicalInvolution.Asc77.AscT7L2
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Pointwise
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement_4
 
 public section
 
@@ -21,7 +25,7 @@ theorem isSylow2In_sup_of_normalizes {N R : Subgroup G} (hNodd : Odd (Nat.card N
     (hR2 : IsPGroup 2 R) (hRN : R ≤ Subgroup.normalizer (N : Set G)) : IsSylow2In R (N ⊔ R) := by
   refine ⟨le_sup_right, hR2, fun V hVT hV2 hRV => ?_⟩
   refine le_antisymm (fun x hx => ?_) hRV
-  obtain ⟨n, hn, r, hr, rfl⟩ := mem_sup_normalForm hRN (hVT hx)
+  obtain ⟨n, hn, r, hr, rfl⟩ := Quasithin.SBd8.mem_sup_of_le_normalizer hRN (hVT hx)
   have hnV : n ∈ V := by
     have : n = (n * r) * r⁻¹ := by group
     rw [this]
@@ -30,14 +34,6 @@ theorem isSylow2In_sup_of_normalizes {N R : Subgroup G} (hNodd : Odd (Nat.card N
     eq_one_of_isPGroup_of_mem_odd hNodd hn (hV2.to_le (Subgroup.zpowers_le.mpr hnV))
   rw [hn1, one_mul]
   exact hr
-
-omit [Finite G] in
-theorem zpow_involution {s : G} (hs2 : s * s = 1) (k : ℤ) : s ^ k = 1 ∨ s ^ k = s := by
-  obtain ⟨m, rfl | rfl⟩ := Int.even_or_odd' k
-  · left
-    rw [zpow_mul, zpow_two, hs2, one_zpow]
-  · right
-    rw [zpow_add_one, zpow_mul, zpow_two, hs2, one_zpow, one_mul]
 
 theorem exists_conj_involution {N : Subgroup G} {s s' : G} (hNodd : Odd (Nat.card N))
     (hs2 : s * s = 1) (hs'2 : s' * s' = 1) (hs'1 : s' ≠ 1)
@@ -69,7 +65,7 @@ theorem exists_conj_involution {N : Subgroup G} {s s' : G} (hNodd : Odd (Nat.car
     rw [← hM]
     exact isSylow2In_sup_of_normalizes hNodd hP'2 hP'N
   obtain ⟨c, hc, hcP⟩ := exists_conj_sylow hS hS'
-  obtain ⟨n, hn, r, hr, rfl⟩ := mem_sup_normalForm hPN hc
+  obtain ⟨n, hn, r, hr, rfl⟩ := Quasithin.SBd8.mem_sup_of_le_normalizer hPN hc
   have hcn : conjSub (n * r) (Subgroup.zpowers s) = conjSub n (Subgroup.zpowers s) := by
     rw [conjSub_mul, conjSub_eq_self_of_mem hr]
   rw [hcn] at hcP
@@ -84,7 +80,7 @@ theorem exists_conj_involution {N : Subgroup G} {s s' : G} (hNodd : Odd (Nat.car
     have := congrArg (fun x => n * x * n⁻¹) h
     simpa [mul_assoc] using this
   have hnsn : n⁻¹ * s' * n = s := by
-    rcases zpow_involution hs2 k with h | h
+    rcases zpow_eq_one_or_eq hs2 k with h | h
     · exact absurd (hk.symm.trans h) hne1
     · exact hk.symm.trans h
   refine ⟨n, hn, ?_⟩

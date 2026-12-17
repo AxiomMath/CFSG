@@ -4,6 +4,7 @@ public import CFSG.Quasithin.EmptyFaithful.GoldschmidtNoE9Z4P2Defs
 public import CFSG.Quasithin.EmptyFaithful.S146zSWr
 public import CFSG.LieType.SteinbergBRAltFiveGL3TwoRank
 public import CFSG.Quasithin.Background.G2A5Iso
+import CFSG.Mathlib.FieldTheory.Finite.GaloisField
 
 public section
 
@@ -31,10 +32,10 @@ theorem e9_index_and_sup_sl2_four (h36 : A36ForSQTK) (hlist : SQTKList3Dvd)
   have hK₁G : K₁ ≤ mcOf T := le_of_mem_cComp hK₁
   have hK₂G : conjSub s K₁ ≤ mcOf T := le_of_mem_cComp (conjSub_mem_cComp_of_mem hK₁ hsG)
   obtain ⟨e5⟩ := CFSG.Quasithin.A5Model.sl2_four_equiv_alt5 (GaloisField 2 2)
-    CFSG.Quasithin.A5Model.card_gf4 CFSG.Quasithin.A5Model.card_sl2_gf4
+    card_galoisField_two_two card_sl2_gf4
   have hcard : Nat.card ↥(imageOTwoQuot (mcOf T) K₁) = 60 := by
     rw [← Nat.card_congr e1.toEquiv]
-    exact CFSG.Quasithin.A5Model.card_sl2_gf4
+    exact card_sl2_gf4
   have hbot : imageOTwoQuot (mcOf T) K₁ ≠ ⊥ := by
     intro h
     rw [h, Subgroup.card_bot] at hcard
@@ -51,7 +52,7 @@ theorem e9_index_and_sup_sl2_four (h36 : A36ForSQTK) (hlist : SQTKList3Dvd)
   have hidx := q_index_dvd_of_card_aut_pow hF hbot hA
   have hsup : imageOTwoQuot (mcOf T) K₁ ⊔ imageOTwoQuot (mcOf T) (conjSub s K₁) =
       imageOTwoQuot (mcOf T) (conjClosure (oTwoUpper H) (mcOf T)) := by
-    rw [hKz, q_image_sup hK₁G hK₂G]
+    rw [hKz, imageOTwoQuot_sup hK₁G hK₂G]
   rw [hsup] at hidx
   have hidx8 : (imageOTwoQuot (mcOf T) (conjClosure (oTwoUpper H) (mcOf T))).index ∣ 2 ^ 3 :=
     hidx

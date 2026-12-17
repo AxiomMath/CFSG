@@ -452,7 +452,7 @@ theorem eq_of_isElemAbelian {E : Subgroup G} (hE : E ≤ R) (hEa : IsElemAbelian
   by_contra hne
   have hnot : ¬ E ≤ S := fun hle =>
     hne (Subgroup.eq_of_le_of_card_ge hle (by rw [hE27, h.card_S]))
-  obtain ⟨e, heE, heS⟩ := IsConcreteLE.not_le_iff_exists.1 hnot
+  obtain ⟨e, heE, heS⟩ := not_le_iff_exists_mem_notMem.1 hnot
   have heR : e ∈ R := hE heE
   have hle : E ≤ R ⊓ centralizer {e} := by
     intro x hx

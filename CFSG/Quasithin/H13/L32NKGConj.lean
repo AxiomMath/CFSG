@@ -2,7 +2,9 @@ module
 
 public import CFSG.Quasithin.H13.L32NKGG22Wit
 public import CFSG.Quasithin.H13.L32NLem14331a
-public import Certificates.Certificate7129
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import Certificates.Kernel.Misc.G22C.Final
+public import CFSG.Quasithin.H13.L32NKGConjInputs
 
 public section
 
@@ -16,7 +18,7 @@ open scoped commutatorElement
 
 theorem kgG22ConjModel : KGG22ConjModel := by
   intro x hx h2 h1
-  have hcheck := Certificates.certificate7129
+  have hcheck := KD.G22C.cert7129_ok
   simp only [g22ConjCheck, List.all_eq_true, List.any_eq_true, Bool.or_eq_true,
     beq_iff_eq] at hcheck
   exact hcheck x (List.mem_filter.mpr ⟨hx, by simp [h2, h1]⟩)
@@ -202,7 +204,7 @@ theorem kgG22Closure_of (hM : KGG22ConjModel)
     rw [hX3inv, ← hpow, ← happ, ← happ, ← hpow, ← hpow, ← happ]
     exact heq _ _ c32
   have hX3E : X₃ ∈ Subgroup.normalizer (E : Set (V ≃ₗ[ZMod 2] V)) := by
-    refine L14328.mem_normalizer_of_maps fun w hw => ?_
+    refine mem_normalizer_of_forall_conj_mem fun w hw => ?_
     obtain ⟨i, j, rfl⟩ := L14331.exists_zpow_of_mem_sup h12 hw
     have e1 : X₃ * (X₂ ^ i * X₁ ^ j) * X₃⁻¹ = (X₃ * X₂ * X₃⁻¹) ^ i * (X₃ * X₁ * X₃⁻¹) ^ j := by
       rw [← MulAut.conj_apply, map_mul, map_zpow, map_zpow, MulAut.conj_apply, MulAut.conj_apply]
@@ -230,7 +232,7 @@ theorem kgG22Closure_of (hM : KGG22ConjModel)
     rw [happ, hpow, hpow]
     exact hij
   have hS : Nat.card ↥(Subgroup.zpowers X₃ ⊔ E) = 27 := by
-    have h := L32NSet14.card_sup_mul_card_inf ((Subgroup.zpowers_le).mpr hX3E)
+    have h := L32A.TJ1.card_sup_mul_card_inf ((Subgroup.zpowers_le).mpr hX3E)
     have hinf : Subgroup.zpowers X₃ ⊓ E = ⊥ := by
       have hdvd : Nat.card ↥(Subgroup.zpowers X₃ ⊓ E) ∣ 3 := by
         have := Subgroup.card_dvd_of_le (inf_le_left : Subgroup.zpowers X₃ ⊓ E ≤ _)

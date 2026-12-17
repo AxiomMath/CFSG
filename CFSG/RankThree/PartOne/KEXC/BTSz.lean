@@ -6,7 +6,6 @@ public import CFSG.LieType.BorelTits.Suzuki
 public import CFSG.LocalAnalysis.ShultStronglyClosedTI.RankOneModelTransport
 public import CFSG.GroupTheory.LocalCores.Fitting
 public import CFSG.LocalAnalysis.SectionRank.SporadicCover
-public import CFSG.Sporadic.M23.M23Group
 public import CFSG.Sporadic.Th.F2Spec
 
 public section
@@ -15,22 +14,6 @@ namespace CFSG.RankThree.PartOne.KEXC
 
 open CFSG.Open CFSG.BenderSuzuki.MatrixGroups CFSG.ProperTwoGeneratedCore.LocalCriterionDenominator
   CFSG.SignalizerFunctorTheorem.McBride.SzModel
-
-theorem card_stabilizer_ovoid' {m : ℕ} (hm : 0 < m) (a : {p // p ∈ suzukiOvoidSet m}) :
-    letI := suzukiOvoidAction m
-    Nat.card (MulAction.stabilizer (SuzukiMatrixGroup m) a) =
-      (2 ^ (2 * m + 1)) ^ 2 * (2 ^ (2 * m + 1) - 1) := by
-  let := suzukiOvoidAction m
-  have := suzuki_ovoid_two_transitive m
-  have : MulAction.IsPretransitive (SuzukiMatrixGroup m) {p // p ∈ suzukiOvoidSet m} :=
-    MulAction.isPretransitive_of_is_two_pretransitive
-  have h1 := (MulAction.stabilizer (SuzukiMatrixGroup m) a).card_mul_index
-  rw [MulAction.index_stabilizer_of_transitive, suzuki_ovoid_card,
-    CFSG.SectionRank.card_suzukiMatrixGroup m hm] at h1
-  have hpos : 0 < (2 ^ (2 * m + 1)) ^ 2 + 1 := Nat.succ_pos _
-  refine Nat.eq_of_mul_eq_mul_right hpos ?_
-  rw [h1]
-  ring
 
 theorem szMatrix_bt {m : ℕ} (hm : 0 < m) {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2)
     (hpq : ¬ p ∣ 2 ^ (2 * m + 1) - 1) {S : Subgroup (SuzukiMatrixGroup m)} (hS : S ≠ ⊥)
@@ -44,7 +27,7 @@ theorem szMatrix_bt {m : ℕ} (hm : 0 < m) {p : ℕ} (hp : p.Prime) (hp2 : p ≠
   have hord : orderOf g = p := by
     have : Fact p.Prime := ⟨hp⟩
     exact orderOf_eq_prime hg hne
-  rw [card_stabilizer_ovoid' hm a] at hdvd
+  rw [CFSG.SignalizerFunctorTheorem.McBride.SzModel.card_stabilizer_ovoid hm a] at hdvd
   have hdvd' : p ∣ (2 ^ (2 * m + 1)) ^ 2 * (2 ^ (2 * m + 1) - 1) := by
     have h1 : orderOf (g : SuzukiMatrixGroup m) ∣ _ := hdvd
     rwa [hord] at h1

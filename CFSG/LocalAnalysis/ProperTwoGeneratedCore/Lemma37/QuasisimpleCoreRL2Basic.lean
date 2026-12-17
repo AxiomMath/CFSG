@@ -83,11 +83,6 @@ theorem conj_eq_of_mem_zpowers_centralElt (hc : PartC T Q P₁ e u) {x : G}
 theorem zpowers_centralElt_le_left (hc : PartC T Q P₁ e u) : Subgroup.zpowers e ≤ Q :=
   Subgroup.zpowers_le.mpr hc.mem_left
 
-theorem comm_right_of_isCyclic (hcyc : IsCyclic P₁) {p p' : G} (hp : p ∈ P₁) (hp' : p' ∈ P₁) :
-    p * p' = p' * p := by
-  let : CommGroup P₁ := IsCyclic.commGroup
-  exact congrArg Subtype.val (mul_comm (⟨p, hp⟩ : P₁) ⟨p', hp'⟩)
-
 theorem eq_of_mem_right_of_isCyclic [Finite G] (hc : PartC T Q P₁ e u) (hcyc : IsCyclic P₁) {x : G}
     (hx : x ∈ P₁) (hxx : x * x = e) : x = u ∨ x = u * e := by
   have heq : Subgroup.zpowers (⟨x, hx⟩ : P₁) = Subgroup.zpowers ⟨u, hc.self_mem⟩ := by

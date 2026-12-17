@@ -3,6 +3,10 @@ module
 public import CFSG.Quasithin.H13.A5M12Cent
 public import Certificates.Certificate7113
 public import Certificates.Certificate7114
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.Data.Nat.Factorization.Defs
+import CFSG.Mathlib.Data.Nat.PadicValNat
+import CFSG.Shared.Mathlib.Data.Nat.Factorization.Defs
 
 public section
 
@@ -87,14 +91,14 @@ theorem psi12_phi12 (s : T12s2.Elem) {m : ℕ} (hm : m < 2 ^ 10) :
 theorem card_T12s2 :
     Nat.card T12s2.Elem = 2 ^ (Nat.card ↥m24Pair).factorization 2 := by
   rw [PT.card_elem, T12s2_ok.2.1, card_m24Pair,
-    show (190080 : ℕ) = 2 ^ 7 * 1485 by norm_num, factorization_eq Nat.prime_two (by norm_num)]
+    show (190080 : ℕ) = 2 ^ 7 * 1485 by norm_num, factorization_pow_mul Nat.prime_two (by norm_num)]
   norm_num
 
 theorem card_T12sp
     {T : PT 24} {p n b : ℕ} (hp : p.Prime) (hn : T.n = p ^ n)
     (hb : (190080 : ℕ) = p ^ n * b) (hpb : ¬ p ∣ b) :
     Nat.card T.Elem = p ^ (Nat.card ↥m24Pair).factorization p := by
-  rw [PT.card_elem, hn, card_m24Pair, hb, factorization_eq hp hpb]
+  rw [PT.card_elem, hn, card_m24Pair, hb, factorization_pow_mul hp hpb]
 
 theorem greedy12 :
     ∀ k ∈ [1, 2, 3, 4, 5], forallGreedy T12s2.invols (pred12 k) k [] = true :=
@@ -168,7 +172,7 @@ theorem m12_not_isFOneModule
     [Finite V] (hLM : IsOver L M) (h : M12Ten L ⊤ ⊥) : ¬ IsFOneModule M := by
   rintro ⟨A, ⟨hAM, hA1, hAe⟩, hoff⟩
   obtain ⟨e, he⟩ := m12_std h
-  have : Finite (MulAut V) := finite_mulAut V
+  have : Finite (MulAut V) := finite_mulAut_of_finite V
   obtain ⟨k, hk⟩ := exists_card_eq_two_pow_of_isElemAbelian (isElemAbelian2_iff.mp hAe)
   have hk4 := m12_card_le hLM h hAM hAe hk
   have hk1 : 1 ≤ k := by
@@ -229,7 +233,7 @@ theorem odd12_case
   have hX : ∀ m < 2 ^ 10,
       (MaskCoords.ofEquiv e').vm m ∈ fixV (Subgroup.zpowers z) ↔ act s m = m := by
     intro m hm
-    rw [mem_fixV_zpowers_iff, MaskCoords.ofEquiv_vm]
+    rw [mem_fixV_zpowers_iff_apply, MaskCoords.ofEquiv_vm]
     have h1 : e' (z (e'.symm (toW 10 m))) = toW 10 (act s m) := by
       rw [apply_of_congrHom_eq hgs, MulEquiv.apply_symm_apply, hact m hm]
     have h2 : z (e'.symm (toW 10 m)) = e'.symm (toW 10 (act s m)) := by
@@ -278,7 +282,7 @@ theorem m12_six_le_rkIdx_odd
 
 theorem m12_betaH
     [Finite V] (hLM : IsOver L M) (h : M12Ten L ⊤ ⊥) : (6 : ℕ∞) ≤ betaH M := by
-  have : Finite (MulAut V) := finite_mulAut V
+  have : Finite (MulAut V) := finite_mulAut_of_finite V
   refine le_betaH_iff_isPGroup.mpr fun U _ hnp => ?_
   obtain ⟨p, hp, hp2, hpdvd⟩ : ∃ p : ℕ, p.Prime ∧ p ≠ 2 ∧ p ∣ Nat.card ↥(M ⊓ centSub U) := by
     by_contra hno
@@ -292,7 +296,7 @@ theorem m12_betaH
   obtain ⟨y, hy⟩ := exists_prime_orderOf_dvd_card' (G := ↥(M ⊓ centSub U)) p hpdvd
   have hyo : orderOf (y : MulAut V) = p := by rw [Subgroup.orderOf_coe, hy]
   have hUy : U ≤ fixV (Subgroup.zpowers (y : MulAut V)) := fun u hu =>
-    mem_fixV_zpowers_iff.mpr (mem_centSub.mp y.2.2 u hu)
+    mem_fixV_zpowers_iff_apply.mpr (mem_centSub.mp y.2.2 u hu)
   have h6 := m12_six_le_rkIdx_odd hLM h y.2.1 hp hp2 hyo
   have hle : rkIdx (fixV (Subgroup.zpowers (y : MulAut V))) ≤ rkIdx U := by
     unfold rkIdx

@@ -2,6 +2,7 @@ module
 
 public import CFSG.RankThree.GF2n.Stroth80.Sec108CR
 public import CFSG.RankThree.GF2n.Stroth80.Sec85Normal
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
 
 public section
 
@@ -22,22 +23,6 @@ private theorem mem_conj_LB_of_mem_Q (hc : Ctx M Q Z B) {m w : G} (hm : m ∈ M)
   rw [inv_inv] at h
   exact Subgroup.mem_sup_left h
 
-private theorem mem_normalizer_of_conj_mem {H : Subgroup G} {g : G}
-    (h : ∀ x ∈ H, g * x * g⁻¹ ∈ H) : g ∈ Subgroup.normalizer (H : Set G) := by
-  have hle : conjSubgroup g H ≤ H := by
-    intro x hx
-    rw [mem_conjSubgroup] at hx
-    have h1 := h _ hx
-    rwa [show g * (g⁻¹ * x * g) * g⁻¹ = x by group] at h1
-  exact conjSubgroup_eq_self_iff.mp
-    (Subgroup.eq_of_le_of_card_ge hle (by rw [card_conjSubgroup]))
-
-omit [Finite G] in
-private theorem conj_inv_mem {H : Subgroup G} {g : G} (hg : g ∈ Subgroup.normalizer (H : Set G))
-    {x : G} (hx : x ∈ H) : g⁻¹ * x * g ∈ H := by
-  have h := (Subgroup.mem_normalizer_iff.mp (Subgroup.inv_mem _ hg) x).mp hx
-  rwa [inv_inv] at h
-
 theorem Sec108Data.mem_conj_LB_iff (D : Sec108Data hc t Y) {m : G} (hm : m ∈ M) :
     t ∈ conjSubgroup m (LB M Q B) ↔ conjSubgroup m B ≤ Vt M (LB M Q B) B Z t := by
   refine ⟨fun htm => ?_, fun hle => ?_⟩
@@ -54,7 +39,7 @@ theorem Sec108Data.mem_conj_LB_iff (D : Sec108Data hc t Y) {m : G} (hm : m ∈ M
   have htL : t ∈ LB M Q (conjSubgroup (w * m) B) := by
     unfold LB
     exact Subgroup.mem_sup_right ⟨hYle D.sit.mem, D.sit.memM⟩
-  rwa [hc.LB_conj hwm, CFSG.RankThree.GF2n.conjSubgroup_mul, conjSubgroup_eq_self_iff.mpr
+  rwa [hc.LB_conj hwm, CFSG.RankThree.GF2n.conjSubgroup_mul, LargeExtraspecial.S9.TIX.conjSubgroup_eq_self_iff.mpr
     (Subgroup.le_normalizer (mem_conj_LB_of_mem_Q hc hm hw))] at htL
 
 theorem Sec108Data.conj_Rt_of_conj_Vt (D : Sec108Data hc t Y) {g : G} (hg : g ∈ M)
@@ -91,7 +76,7 @@ theorem Sec108Data.Rt_le_normalizer_root (D : Sec108Data hc t Y) :
     Rt M (LB M Q B) t ≤ Subgroup.normalizer ((Y ⊔ Q : Subgroup G) : Set G) := by
   intro r hr
   have hrM : r ∈ M := hc.Rt_le_M t hr
-  refine mem_normalizer_of_conj_mem fun x hx => ?_
+  refine mem_normalizer_of_forall_conj_mem fun x hx => ?_
   have hsub : Y ⊔ Q ≤ (Y ⊔ Q).comap (MulAut.conj r).toMonoidHom := by
     refine sup_le (fun y hy => ?_) (fun w hw => ?_)
     · show r * y * r⁻¹ ∈ Y ⊔ Q
@@ -105,8 +90,8 @@ theorem Sec108Data.mem_normalizer_root_of_conj_Rt (D : Sec108Data hc t Y) {g : G
     (hR : conjSubgroup g (Rt M (LB M Q B) t) = Rt M (LB M Q B) t) :
     g ∈ Subgroup.normalizer ((Y ⊔ Q : Subgroup G) : Set G) := by
   have hRi : ∀ r ∈ Rt M (LB M Q B) t, g⁻¹ * r * g ∈ Rt M (LB M Q B) t := fun r hr =>
-    conj_inv_mem (conjSubgroup_eq_self_iff.mp hR) hr
-  refine mem_normalizer_of_conj_mem fun x hx => ?_
+    inv_conj_mem_of_mem_normalizer (LargeExtraspecial.S9.TIX.conjSubgroup_eq_self_iff.mp hR) hr
+  refine mem_normalizer_of_forall_conj_mem fun x hx => ?_
   have hsub : Y ⊔ Q ≤ (Y ⊔ Q).comap (MulAut.conj g).toMonoidHom := by
     refine sup_le (fun y hy => ?_) (fun w hw => ?_)
     · show g * y * g⁻¹ ∈ Y ⊔ Q
@@ -117,7 +102,7 @@ theorem Sec108Data.mem_normalizer_root_of_conj_Rt (D : Sec108Data hc t Y) {g : G
       obtain ⟨n, -, hn, -⟩ := hc.hyp.cp
       have hYc : Nat.card Y = 2 ^ n := by
         obtain ⟨g', hg'⟩ := D.sit.conj
-        rw [hg', card_conjSubgroup, hn]
+        rw [hg', natCard_conjSubgroup, hn]
       have h2 : (g * y * g⁻¹) ^ 2 ^ n ∈ Q := by
         rw [conj_pow, ← hYc, hy1, mul_one, mul_inv_cancel]
         exact Q.one_mem
@@ -159,20 +144,20 @@ theorem Sec108Data.conj_Vt_of_mem_normalizer_root (D : Sec108Data hc t Y) {g : G
 theorem Sec108Data.mem_normalizer_CN_of_conj_Vt (D : Sec108Data hc t Y) {g : G} (hg : g ∈ M)
     (hV : conjSubgroup g (Vt M (LB M Q B) B Z t) = Vt M (LB M Q B) B Z t) :
     g ∈ Subgroup.normalizer ((hc.CN t : Subgroup G) : Set G) :=
-  mem_normalizer_of_conj_mem fun _ hx =>
+  mem_normalizer_of_forall_conj_mem fun _ hx =>
     mem_CN_conj_of_normalizes hc hg (D.conj_Rt_of_conj_Vt hg hV) hV hx
 
 theorem Sec108Data.mem_normalizer_root_iff_Vt (D : Sec108Data hc t Y) {g : G} (hg : g ∈ M) :
     g ∈ Subgroup.normalizer ((Y ⊔ Q : Subgroup G) : Set G) ↔
       g ∈ Subgroup.normalizer ((Vt M (LB M Q B) B Z t : Subgroup G) : Set G) := by
-  rw [← conjSubgroup_eq_self_iff (T := Vt M (LB M Q B) B Z t)]
+  rw [← LargeExtraspecial.S9.TIX.conjSubgroup_eq_self_iff (T := Vt M (LB M Q B) B Z t)]
   exact ⟨D.conj_Vt_of_mem_normalizer_root hg,
     fun hV => D.mem_normalizer_root_of_conj_Rt hg (D.conj_Rt_of_conj_Vt hg hV)⟩
 
 theorem Sec108Data.mem_normalizer_root_iff_Rt (D : Sec108Data hc t Y) {g : G} (hg : g ∈ M) :
     g ∈ Subgroup.normalizer ((Y ⊔ Q : Subgroup G) : Set G) ↔
       g ∈ Subgroup.normalizer ((Rt M (LB M Q B) t : Subgroup G) : Set G) := by
-  rw [← conjSubgroup_eq_self_iff (T := Rt M (LB M Q B) t)]
+  rw [← LargeExtraspecial.S9.TIX.conjSubgroup_eq_self_iff (T := Rt M (LB M Q B) t)]
   exact ⟨fun hgY => D.conj_Rt_of_conj_Vt hg (D.conj_Vt_of_mem_normalizer_root hg hgY),
     D.mem_normalizer_root_of_conj_Rt hg⟩
 

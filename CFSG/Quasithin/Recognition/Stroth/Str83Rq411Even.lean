@@ -4,6 +4,7 @@ public import CFSG.Quasithin.Recognition.Stroth.Str83Rq411
 public import CFSG.Quasithin.Recognition.Stroth.Str83RqArcRoot
 import CFSG.Quasithin.Recognition.Stroth.Str83Rq410a
 import CFSG.Quasithin.Recognition.St84.Gen.PerfectGen
+import CFSG.Mathlib.GroupTheory.Index
 
 public section
 
@@ -123,9 +124,6 @@ theorem IsMaxArc.commutator_eq_bot_of_eq_four {a f : ℕ}
     have := r6g_comm_shift t 0 1 (k + 1) (r6g_core_odd t hfr h' h₀' h₁')
     rwa [show 0 + 2 * (k + 1) = ε + 1 by omega, show 1 + 2 * (k + 1) = ε + 2 by omega] at this
 
-private theorem r6h_relIndex_ne_zero (H K : Subgroup G) : H.relIndex K ≠ 0 :=
-  Subgroup.index_ne_zero_of_finite (G := ↥K) (H := H.subgroupOf K)
-
 omit [Finite G] in
 private theorem r6h_sq_eq_one (i : ℤ) {e : G} (he : e ∈ t.Zv i) : e ^ 2 = 1 := by
   rw [t.Zv_eq i] at he
@@ -202,7 +200,7 @@ private theorem r6h_relIndex_Qv_zero_Zv_one {a f : ℕ}
     exact ⟨hZS hx, by rw [t.r6h_sq_eq_one 1 hx]; exact one_mem _⟩
   have h := t.relIndex_rootOmega hfr 0
   rw [ite_eq_left (by decide : Even (0 : ℤ))] at h
-  exact (Subgroup.relIndex_le_of_le_right hle (r6h_relIndex_ne_zero _ _)).trans h.le
+  exact (Subgroup.relIndex_le_of_le_right hle (s1_relIndex_ne_zero _ _)).trans h.le
 
 private theorem r6h_relIndex_Qv_two_Zv_one {a f : ℕ}
     (hfr : Frame L1 L2 S a f) (h₁ : t.IsFixRadius 1 1) :
@@ -245,7 +243,7 @@ private theorem r6h_relIndex_L2_le {a f : ℕ}
     le_inf inf_le_left (t.r6h_C_le_centralizer_L2 hfr h₀)
   calc (t.Zv 1 ⊓ centralizer (L2 : Set G)).relIndex (t.Zv 1)
       ≤ (t.Zv 1 ⊓ (t.Qv 0 ⊓ t.Qv 2)).relIndex (t.Zv 1) :=
-        Subgroup.relIndex_le_of_le_left hle (r6h_relIndex_ne_zero _ _)
+        Subgroup.relIndex_le_of_le_left hle (s1_relIndex_ne_zero _ _)
     _ = (t.Qv 0 ⊓ t.Qv 2).relIndex (t.Zv 1) := by rw [inf_comm, Subgroup.inf_relIndex_right]
     _ ≤ (t.Qv 0).relIndex (t.Zv 1) * (t.Qv 2).relIndex (t.Zv 1) := Subgroup.relIndex_inf_le
     _ ≤ 2 ^ (2 * a + 1) * 2 ^ (2 * a + 1) :=
@@ -297,7 +295,7 @@ private theorem r6h_relIndex_L1_le {a f : ℕ}
     le_inf inf_le_left (t.r6h_C_le_centralizer_L1 hfr h₁)
   calc (t.Zv 0 ⊓ centralizer (L1 : Set G)).relIndex (t.Zv 0)
       ≤ (t.Zv 0 ⊓ (t.Qv 1 ⊓ t.Qv (-1))).relIndex (t.Zv 0) :=
-        Subgroup.relIndex_le_of_le_left hle (r6h_relIndex_ne_zero _ _)
+        Subgroup.relIndex_le_of_le_left hle (s1_relIndex_ne_zero _ _)
     _ = (t.Qv 1 ⊓ t.Qv (-1)).relIndex (t.Zv 0) := by rw [inf_comm, Subgroup.inf_relIndex_right]
     _ ≤ (t.Qv 1).relIndex (t.Zv 0) * (t.Qv (-1)).relIndex (t.Zv 0) := Subgroup.relIndex_inf_le
     _ ≤ 2 ^ f * 2 ^ f :=
@@ -414,19 +412,6 @@ omit [Finite G] in
 private theorem r6f_Zv_le_Gw {v : ℤ} {b : ℕ} (h : t.IsFixRadius v b) {u w : ℤ}
     (h1 : v - b ≤ u) (h2 : w ≤ v + b) : t.Zv v ≤ t.Gw u w :=
   h.le_Gw.trans (win_mono h1 h2)
-
-omit [Finite G] in
-private theorem r6f_le_normalizer_commutator {H A B : Subgroup G}
-    (hA : H ≤ normalizer (A : Set G)) (hB : H ≤ normalizer (B : Set G)) :
-    H ≤ normalizer ((⁅A, B⁆ : Subgroup G) : Set G) := by
-  intro h hh
-  have hA' : A.map (MulAut.conj h).toMonoidHom = A :=
-    Subgroup.mem_normalizer_iff_map_conj_eq.mp (hA hh)
-  have hB' : B.map (MulAut.conj h).toMonoidHom = B :=
-    Subgroup.mem_normalizer_iff_map_conj_eq.mp (hB hh)
-  rw [Subgroup.mem_normalizer_iff_map_conj_eq]
-  change (⁅A, B⁆ : Subgroup G).map (MulAut.conj h).toMonoidHom = ⁅A, B⁆
-  rw [Subgroup.map_commutator, hA', hB']
 
 omit [Finite G] in
 private theorem r6f_commutator_sup {A Q Z : Subgroup G} (hA : A ≤ normalizer (Q : Set G))
@@ -563,7 +548,7 @@ private theorem r6f_stable {a f : ℕ} (hfr : Frame L1 L2 S a f)
     hne ((Subgroup.map_eq_bot_iff_of_injective _ (MulAut.conj t.x₂).injective).mp hb)
   have hKR' : t.K ≤ normalizer ((R.map f₂ : Subgroup G) : Set G) := by
     rw [hR']
-    exact r6f_le_normalizer_commutator ((t.K_le_Gv 1).trans (t.Gv_le_normalizer_Zv 1))
+    exact le_normalizer_commutator_of ((t.K_le_Gv 1).trans (t.Gv_le_normalizer_Zv 1))
       ((t.K_le_Gv (-1)).trans (t.Gv_le_normalizer_Zv (-1)))
   have hΩ := Track.IsMaxArc.omegaOneCenterOf_le t hfr h' hR'Q hR'ne hKR'
   have hRΩ : R ≤ omegaOneCenterOf (pCoreOf 2 (t.Gw (-3) 5)) := fun x hx =>

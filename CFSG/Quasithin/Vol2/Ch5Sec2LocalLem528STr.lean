@@ -4,6 +4,8 @@ public import CFSG.Quasithin.Vol2.Ch5Sec2LocalLem528SKG
 public import CFSG.Quasithin.Vol2.Lie2ParabolicRadicalSp4
 public import CFSG.Quasithin.Vol2.KGNatLevi
 public import CFSG.Quasithin.Recognition.F112RShapes
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -30,56 +32,6 @@ theorem map_centerOf_of_injective (φ : A →* B) (hφ : Function.Injective φ) 
     rw [map_mul, map_mul]
     exact Subgroup.mem_centralizer_iff.mp hc (φ h) ⟨h, hh, rfl⟩
 
-theorem map_le_centralizer_map_iff (φ : A →* B) (hφ : Function.Injective φ)
-    (H₁ H₂ : Subgroup A) :
-    H₁.map φ ≤ Subgroup.centralizer (H₂.map φ : Set B) ↔
-      H₁ ≤ Subgroup.centralizer (H₂ : Set A) := by
-  constructor
-  · intro h x hx
-    refine Subgroup.mem_centralizer_iff.mpr fun y hy => hφ ?_
-    rw [map_mul, map_mul]
-    exact Subgroup.mem_centralizer_iff.mp (h ⟨x, hx, rfl⟩) (φ y) ⟨y, hy, rfl⟩
-  · rintro h _ ⟨x, hx, rfl⟩
-    refine Subgroup.mem_centralizer_iff.mpr ?_
-    rintro _ ⟨y, hy, rfl⟩
-    rw [← map_mul, ← map_mul, Subgroup.mem_centralizer_iff.mp (h hx) y hy]
-
-theorem map_le_normalizer_map_iff (φ : A →* B) (hφ : Function.Injective φ)
-    (H₁ H₂ : Subgroup A) :
-    H₁.map φ ≤ Subgroup.normalizer (H₂.map φ : Set B) ↔
-      H₁ ≤ Subgroup.normalizer (H₂ : Set A) := by
-  constructor
-  · intro h x hx
-    rw [Subgroup.mem_normalizer_iff]
-    intro y
-    have h1 := Subgroup.mem_normalizer_iff.mp (h ⟨x, hx, rfl⟩) (φ y)
-    constructor
-    · intro hy
-      obtain ⟨z, hz, hz'⟩ := h1.mp ⟨y, hy, rfl⟩
-      rw [← map_inv, ← map_mul, ← map_mul] at hz'
-      rw [← hφ hz']
-      exact hz
-    · intro hy
-      have h2 : φ x * φ y * (φ x)⁻¹ ∈ H₂.map φ :=
-        ⟨x * y * x⁻¹, hy, by rw [map_mul, map_mul, map_inv]⟩
-      obtain ⟨z, hz, hz'⟩ := h1.mpr h2
-      rw [← hφ hz']
-      exact hz
-  · rintro h _ ⟨x, hx, rfl⟩
-    rw [Subgroup.mem_normalizer_iff]
-    intro y
-    constructor
-    · rintro ⟨z, hz, rfl⟩
-      exact ⟨x * z * x⁻¹, (Subgroup.mem_normalizer_iff.mp (h hx) z).mp hz, by
-        rw [map_mul, map_mul, map_inv]⟩
-    · rintro ⟨z, hz, hz'⟩
-      have h3 : x⁻¹ * z * x⁻¹⁻¹ ∈ H₂ :=
-        (Subgroup.mem_normalizer_iff.mp (H₁.inv_mem hx |> h) z).mp hz
-      rw [inv_inv] at h3
-      refine ⟨x⁻¹ * z * x, h3, ?_⟩
-      rw [map_mul, map_mul, map_inv, hz']
-      group
-
 end Transport
 
 section Model
@@ -102,12 +54,12 @@ theorem model_data (e : ↥G₂ ≃* ↥M) :
     perfectCore_eq_map_perfectResidual G₂
   have hKf : perfectCore M = (CFSG.perfectResidual ↥G₂).map (M.subtype.comp e.toMonoidHom) := by
     rw [perfectCore_eq_map_perfectResidual M, ← Subgroup.map_map,
-      CFSG.Quasithin.Vol2.KGNat.map_perfectResidual_equiv e]
+      LieType.SteinbergBR.perfectResidual_map_equiv e]
   refine ⟨CFSG.perfectResidual ↥G₂, hKg, hKf, ?_, ?_, ?_, ?_⟩
-  · rw [hKg, Lie2Parabolic.pCoreOf_map_of_injective _ hg]
-  · rw [hKf, Lie2Parabolic.pCoreOf_map_of_injective _ hf]
-  · rw [hKg, Lie2Parabolic.pCoreOf_map_of_injective _ hg, map_centerOf_of_injective _ hg]
-  · rw [hKf, Lie2Parabolic.pCoreOf_map_of_injective _ hf, map_centerOf_of_injective _ hf]
+  · rw [hKg, ASVolI.burnsideB46_pCoreOf_map _ hg]
+  · rw [hKf, ASVolI.burnsideB46_pCoreOf_map _ hf]
+  · rw [hKg, ASVolI.burnsideB46_pCoreOf_map _ hg, map_centerOf_of_injective _ hg]
+  · rw [hKf, ASVolI.burnsideB46_pCoreOf_map _ hf, map_centerOf_of_injective _ hf]
 
 theorem isSpecialPow_model (e : ↥G₂ ≃* ↥M) {q w : ℕ}
     (h : IsSpecialPow 2 q w ↥(pCoreOf 2 (perfectCore G₂))) :
@@ -145,16 +97,16 @@ theorem irred_transport (e : ↥G₂ ≃* ↥M)
     exact (Subgroup.map_le_range _ _).trans (le_of_eq (Subgroup.range_subtype G₂))
   rw [hZf, hKf] at h1
   refine ⟨?_, fun W hZW hWQ hKW => ?_⟩
-  · rw [hZg, hKg, map_le_centralizer_map_iff _ hg]
-    exact (map_le_centralizer_map_iff _ hf _ _).mp h1
+  · rw [hZg, hKg, le_centralizer_map_iff _ hg]
+    exact (le_centralizer_map_iff _ hf _ _).mp h1
   obtain ⟨W', rfl⟩ := exists_map_subtype_of_le hQ₀ hWQ
   rw [hZg, Subgroup.map_le_map_iff_of_injective hg] at hZW
   rw [hQg, Subgroup.map_le_map_iff_of_injective hg] at hWQ
-  rw [hKg, map_le_normalizer_map_iff _ hg] at hKW
+  rw [hKg, SimsD1.TransGrp.le_normalizer_map_iff _ hg] at hKW
   rcases h2 (W'.map (M.subtype.comp e.toMonoidHom))
       ((le_of_eq hZf).trans (Subgroup.map_mono hZW))
       ((Subgroup.map_mono hWQ).trans (le_of_eq hQf.symm))
-      (by rw [hKf]; exact (map_le_normalizer_map_iff _ hf _ _).mpr hKW) with h | h
+      (by rw [hKf]; exact (SimsD1.TransGrp.le_normalizer_map_iff _ hf _ _).mpr hKW) with h | h
   · left
     rw [hZf] at h
     rw [hZg, Subgroup.map_injective hf h]
@@ -182,15 +134,15 @@ theorem center_transport (e : ↥G₂ ≃* ↥M)
     exact (Subgroup.map_le_range _ _).trans (le_of_eq (Subgroup.range_subtype G₂))
   rw [hZf, hKf] at h1
   refine ⟨?_, fun R hRQ hKR hRZ => ?_⟩
-  · rw [hZg, hKg, map_le_centralizer_map_iff _ hg]
-    exact (map_le_centralizer_map_iff _ hf _ _).mp h1
+  · rw [hZg, hKg, le_centralizer_map_iff _ hg]
+    exact (le_centralizer_map_iff _ hf _ _).mp h1
   obtain ⟨R', rfl⟩ := exists_map_subtype_of_le hQ₀ hRQ
   rw [hQg, Subgroup.map_le_map_iff_of_injective hg] at hRQ
-  rw [hKg, map_le_normalizer_map_iff _ hg] at hKR
+  rw [hKg, SimsD1.TransGrp.le_normalizer_map_iff _ hg] at hKR
   rw [hZg, Subgroup.map_le_map_iff_of_injective hg] at hRZ
   have h3 := h2 (R'.map (M.subtype.comp e.toMonoidHom))
     ((Subgroup.map_mono hRQ).trans (le_of_eq hQf.symm))
-    (by rw [hKf]; exact (map_le_normalizer_map_iff _ hf _ _).mpr hKR)
+    (by rw [hKf]; exact (SimsD1.TransGrp.le_normalizer_map_iff _ hf _ _).mpr hKR)
     (by rw [hZf, Subgroup.map_le_map_iff_of_injective hf]; exact hRZ)
   rw [← map_centerOf_of_injective _ hf, hZf, Subgroup.map_le_map_iff_of_injective hf] at h3
   rw [← map_centerOf_of_injective _ hg, hZg]

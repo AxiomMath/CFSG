@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.EvenBN.Tits.N.KappaLemmaADefs
 public import Certificates.Certificate561002
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -27,13 +28,9 @@ theorem kapA5_zcol (c : Fin 3) (i : Fin 5) : kapA5 c i 0 = if i = 0 then 1 else 
   revert c i
   decide
 
-theorem kapCheck_eq_true :
-    Certificates.KappaLemmaA.check () = true :=
-  Certificates.certificate561002
-
 theorem kapCheck_parts :
     modelOK () = true ∧ comboOK () = true ∧ table0OK () = true ∧ table1OK () = true := by
-  have h := kapCheck_eq_true
+  have h := CertificateChecks.Batch561002.kappa_lemma_a_check_0
   simp only [Certificates.KappaLemmaA.check, Bool.and_eq_true] at h
   exact ⟨h.1.1.1, h.1.1.2, h.1.2, h.2⟩
 
@@ -137,10 +134,6 @@ theorem kapA_zmod_eq_add {x y z : ZMod 2} (h : x + y = z) : x = z + y := by
   revert x y z
   decide
 
-theorem kapA_zmod_add_self (x : ZMod 2) : x + x = 0 := by
-  revert x
-  decide
-
 theorem kapA_list_sum_dot {ι : Type*} (l : List ι) (f : ι → Fin 64 → ZMod 2)
     (T : Fin 64 → ZMod 2) : (l.map f).sum ⬝ᵥ T = (l.map fun x => f x ⬝ᵥ T).sum := by
   induction l with
@@ -226,7 +219,7 @@ theorem kapA_eqn1_sound {T : Fin 64 → ZMod 2}
       rw [Finset.mul_sum]
       exact Finset.sum_congr rfl fun l₂ _ => by ring
   rw [hdot, e1, e2, h]
-  exact kapA_zmod_add_self _
+  exact two_add_self _
 
 theorem kapA_eqn2_sound {T : Fin 64 → ZMod 2} {s : ZMod 2}
     (h2 : ∀ a b : W4, b ⬝ᵥ betaT T a b = s * (b ⬝ᵥ a)) (a b : W4) :

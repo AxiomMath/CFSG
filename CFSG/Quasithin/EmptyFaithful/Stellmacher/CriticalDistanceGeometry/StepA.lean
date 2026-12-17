@@ -3,6 +3,7 @@ module
 public import CFSG.Quasithin.EmptyFaithful.Stellmacher.CriticalDistanceGeometry.S3Vertex
 public import CFSG.Quasithin.EmptyFaithful.Stellmacher.CriticalDistanceGeometry.Index
 public import CFSG.Quasithin.EmptyFaithful.Stellmacher.CriticalDistanceGeometry.CritPairs
+import CFSG.Mathlib.GroupTheory.Index
 
 public section
 
@@ -44,14 +45,6 @@ theorem sign_eq_one_of_central_card_eight (P : Subgroup (Perm (Fin 5))) (hP : Na
 
 
 variable {G : Type} [Group G] [Finite G]
-
-omit [Finite G] in
-theorem card_map_subgroupOf_eq {A N : Subgroup G} {n : ℕ} (ψ : ↥A →* Perm (Fin n))
-    (hker : ∀ x : ↥A, ψ x = 1 ↔ (x : G) ∈ N) {K : Subgroup G} (hK : K ≤ A) :
-    Nat.card ((K.subgroupOf A).map ψ) = N.relIndex K := by
-  have h1 : ψ.ker = N.comap A.subtype := by
-    ext x; exact (MonoidHom.mem_ker.trans (hker x))
-  rw [← Subgroup.relIndex_ker, h1, Subgroup.relIndex_comap, Subgroup.map_subgroupOf_eq_of_le hK]
 
 end F53
 

@@ -1,6 +1,7 @@
 module
 
 public import CFSG.CGT.Stroth77.Stroth2Mho
+import CFSG.Mathlib.Algebra.Group.Subgroup.Even
 
 public section
 
@@ -389,32 +390,6 @@ theorem mho_eq_closure_pow_of_closure_eq {G : Type*} [Group G] {S : Subgroup G} 
     rintro z ⟨t, ht, rfl⟩
     exact CFSG.GroupTheory.HuppertProduct.pow_mem_mho (hS ▸ Subgroup.subset_closure ht)
 
-theorem zpow_mem_iff_even_of_not_mem_of_sq_mem {G : Type*} [Group G] {H : Subgroup G} {x : G}
-    (hxH : x ∉ H) (hx2 : x ^ 2 ∈ H) (i : ℤ) :
-    x ^ i ∈ H ↔ Even i := by
-  rcases Int.even_or_odd' i with ⟨k, hk | hk⟩
-  · rw [hk]
-    have hxk : x ^ ((2 : ℤ) * k) = (x ^ (2 : ℤ)) ^ k := zpow_mul x 2 k
-    rw [hxk]
-    exact ⟨fun _ => even_two_mul k, fun _ =>
-      (by simpa [zpow_natCast] using H.zpow_mem hx2 k)⟩
-  · rw [hk]
-    have h1 : (x ^ (2 : ℤ)) ^ k * x = x ^ ((2 : ℤ) * k + 1) := by
-      calc (x ^ (2 : ℤ)) ^ k * x = x ^ ((2 : ℤ) * k) * x := by rw [← zpow_mul]
-        _ = x ^ ((2 : ℤ) * k) * x ^ (1 : ℤ) := by rw [zpow_one]
-        _ = x ^ ((2 : ℤ) * k + 1) := (zpow_add _ _ _).symm
-    constructor
-    · intro hmem
-      have hk2 : (x ^ (2 : ℤ)) ^ k ∈ H := by
-        simpa [zpow_natCast] using H.zpow_mem hx2 k
-      have hxeq : x = ((x ^ (2 : ℤ)) ^ k)⁻¹ * x ^ ((2 : ℤ) * k + 1) := by
-        rw [← h1]
-        group
-      exfalso
-      exact hxH (by rw [hxeq]; exact H.mul_mem (H.inv_mem hk2) hmem)
-    · intro hEven
-      exact absurd hEven (Int.not_even_iff_odd.mpr ⟨k, rfl⟩)
-
 theorem k_eq_of_family_one_two (Z : StrothDatum X)
     (hrel : Z.τ.m + 1 = Z.τ.n) (hm : Z.τ.m = 2) :
     Z.τ.k = ![2, 3, 3] := by
@@ -760,9 +735,9 @@ theorem A_eq_closure_sq_of_two (Z : StrothDatum X) (hk : ∀ i, 2 ≤ Z.τ.k i)
       rw [hx']
       exact B.mul_mem_cancel_right hbB
     have hparA : (Z.dataD.c : G) ^ i ∈ X.A ↔ Even i :=
-      zpow_mem_iff_even_of_not_mem_of_sq_mem hcA hc2A i
+      zpow_mem_iff_even hcA hc2A i
     have hparB : (Z.dataD.c : G) ^ i ∈ B ↔ Even i :=
-      zpow_mem_iff_even_of_not_mem_of_sq_mem hcB hc2B i
+      zpow_mem_iff_even hcB hc2B i
     exact hxB.mpr (hparB.mpr (hparA.mp (hxA.mp hxA_mem)))
   · exact hBA
 

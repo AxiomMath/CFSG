@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.ComponentClassification.AS76bSec8D4Torus
 public import CFSG.LocalAnalysis.ComponentClassification.AS76bSec8D4Classes
 public import CFSG.Timmesfeld.Orders.ClassicalLinear
+import CFSG.Mathlib.Algebra.Field.Defs
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
 
 public noncomputable section
 
@@ -44,9 +46,9 @@ theorem eq_d4x₄_of_commute_hm
       (trialityMiddleTorus K σ β)⁻¹ = d4x₁ K σ a * d4v K σ b c d e f := by
     rw [hc, mul_inv_cancel_right]
   obtain ⟨ha, hb, hc', -, he, hf⟩ := d4coord_injective σ (hconj.symm.trans hfix)
-  rw [eq_zero_of_mul_eq_self_d4 hμi ha, eq_zero_of_mul_eq_self_d4 hμ2 hb,
-    eq_zero_of_mul_eq_self_d4 hμ1 hc', eq_zero_of_mul_eq_self_d4 hμi he,
-    eq_zero_of_mul_eq_self_d4 hμ1 hf, d4x₁_zero, one_mul]
+  rw [LocalAnalysis.EvenBN.Sp4.ProductModel.eq_zero_of_mul_eq_self_of_ne_one hμi ha, LocalAnalysis.EvenBN.Sp4.ProductModel.eq_zero_of_mul_eq_self_of_ne_one hμ2 hb,
+    LocalAnalysis.EvenBN.Sp4.ProductModel.eq_zero_of_mul_eq_self_of_ne_one hμ1 hc', LocalAnalysis.EvenBN.Sp4.ProductModel.eq_zero_of_mul_eq_self_of_ne_one hμi he,
+    LocalAnalysis.EvenBN.Sp4.ProductModel.eq_zero_of_mul_eq_self_of_ne_one hμ1 hf, d4x₁_zero, one_mul]
   exact ⟨d, (d4x₄_eq_d4v σ d).symm⟩
 
 end UnipHm
@@ -100,13 +102,6 @@ theorem foldMap_alpha₂ : TwistTag.D4.foldMap g2r = Pi.single ⟨2, by decide�
 theorem d4SumBar_eq : d4SumBar = g2c := by
   funext i
   fin_cases i <;> rfl
-
-theorem smul_permLattice_of_mem
-    {w : WeylGroup TwistTag.D4.tag}
-    (hw : w ∈ relWeylTwist TwistTag.D4) (v : Fin TwistTag.D4.tag.rank → ℤ) :
-    w • permLattice TwistTag.D4.perm v = permLattice TwistTag.D4.perm (w • v) := by
-  have h := weylTwist_smul_permLattice TwistTag.D4 w v
-  rwa [(mem_relWeylTwist TwistTag.D4).1 hw] at h
 
 theorem three_mul_d4HmExp
     {w : WeylGroup TwistTag.D4.tag}
@@ -375,7 +370,7 @@ theorem d4LtHom_HSL
     have h := orbitH_mul_orbitH_eq_trialityTorusHom (σ := σ)
       (Units.map (d4OuterIncl σ hσ3).toMonoidHom u) 1 1 (by rw [map_one, Units.val_one]; rfl)
     rw [orbitH_one', mul_one] at h
-    rw [h, trialityTorusHom_apply_d4, hm_one_d4, mul_one]
+    rw [h, trialityTorusHom_apply_d4, LocalAnalysis.GLTheoremB.MovingAround.Input289c.trialityMiddleTorus_one, mul_one]
     exact congrArg _ (Units.ext rfl)
   rw [d4LtHom_apply, map_HSL, orbitRankOneHom_HSL, hH,
     show d4Nt (K := K) * trialityOuterTorus K σ u * (d4Nt (K := K))⁻¹ = trialityOuterRep K *
@@ -613,7 +608,7 @@ theorem d4_leviData_t
       rw [d4Ma, orbitRankOneGroup, ← orbitRankOneHom_range]
       exact ((triality_all_characteristic_faithful_torus_coordinates K σ hσ).2.2.2.2.1
         ⟨1, by decide⟩).1
-    exact Exc.commutator_subgroupOf_of_perfect hMaC (d4Ma_commutator σ (by rw [hk']; exact hq4))
+    exact commutator_subgroupOf_self hMaC (d4Ma_commutator σ (by rw [hk']; exact hq4))
   ·
     intro x hx
     rw [mem_centralizer_iff]

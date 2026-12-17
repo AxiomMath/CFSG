@@ -43,7 +43,7 @@ public theorem firstCase_count_data_nonempty_of_b3_zero
   classical
   have h7 := firstCase_klein_restriction_seven_data hmin c hfirst hklein
   have hvanish : ∀ n : ℕ, 5 ≤ n → cosetInvolution_b c.Hhat n = 0 :=
-    firstCase_klein_high_fiber_vanish_of_n_eq_four hmin c hfirst hklein h7
+    firstCase_klein_high_fiber_vanish_of_restrictionSeven hmin c hfirst hklein h7
   obtain ⟨K, b0, b1, b2, b3, b4, hKHall, hKne, hJn, hHcount, hHhatcount,
       hindex, htotal, hsum, h4⟩ :=
     firstCase_klein_count_equations_one_to_four hmin c hfirst hklein hvanish

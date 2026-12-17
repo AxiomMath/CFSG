@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec5C3qS59Ctx
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec5BZClass
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec5Step56
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.LocalAnalysis.OddStandard.SmallF3.Omega.Sec5Statements
 
 public section
 
@@ -15,11 +17,6 @@ open Subgroup CFSG.Blueprint
 
 variable {G : Type} [Group G] {t : G} {L S : Subgroup G} {z r : G} {B A : Subgroup G}
   {φ : (Fin 6 → ZMod 2) → G}
-
-private theorem sec5c3q_inducesTypeSome_mem_normalizer {L : Subgroup G} {s : G} {n : ℕ} {ε : ℤˣ}
-    {r : ℕ} {α : ℤˣ} (h : InducesTypeSome L s n ε r α) : s ∈ normalizer (L : Set G) := by
-  obtain ⟨V, _, _, _, Q, hQ, e, x, -, -, hind, -⟩ := h
-  exact hind.1
 
 theorem sec5c3q_s59_outer [Finite G] (hy : Sec5B59Hyp) (hZ : Asc82ZExists) (tab56 : Asc82Tab56)
     (hR : Sec5RCtx G t L S z r B A) (hm : Sec5Model58 t L z r A φ) {g₀ : G}
@@ -85,10 +82,10 @@ theorem sec5c3q_s59_outer_a [Finite G] (hy : Sec5B59Hyp) (hZ : Asc82ZExists)
       _ = (t * a₁) * z * a₁⁻¹ := by rw [hta₁]
       _ = t * (a₁ * z * a₁⁻¹) := by group
   have ha2 : orderOf (t * b) = 2 := by
-    rw [← hconj, orderOf_conjugate_eq]
+    rw [← hconj, GF2Type.CenterFour.orderOf_conj_eq']
     exact h'.involution
   have haN : t * b ∈ normalizer (CFSG.conjugate L g₀ : Set G) :=
-    sec5c3q_inducesTypeSome_mem_normalizer hβ
+    inducesTypeSome_mem_normalizer hβ
   have haL' : t * b ∉ CFSG.conjugate L g₀ := by
     intro haL
     have hk2 : Kind5 (CFSG.conjugate L g₀) (t * b) 2 := ⟨β, hβ⟩

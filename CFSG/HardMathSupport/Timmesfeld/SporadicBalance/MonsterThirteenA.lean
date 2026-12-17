@@ -31,7 +31,6 @@ public import CFSG.LocalAnalysis.RankThreeEvenClassification.ComponentCore
 public import CFSG.Quasithin.Background.A3Structure318Red
 public import CFSG.Quasithin.Background.A3Structure36A
 public import CFSG.Quasithin.Background.A3Structure36BAction
-public import CFSG.Quasithin.Background.A3Structure36BBase
 public import CFSG.Quasithin.Background.A3Structure36BCase3Base
 public import CFSG.Quasithin.Background.A3Structure36BCasesBase
 public import CFSG.Quasithin.Background.A3Structure36BCommonBase
@@ -44,7 +43,6 @@ public import CFSG.Quasithin.Background.A3Structure36Base
 public import CFSG.Quasithin.Background.A3Structure37Base
 public import CFSG.Quasithin.Background.A3Structure37Comm
 public import CFSG.Quasithin.Background.A3Structure37Frattini
-public import CFSG.Quasithin.Background.A3Structure37KeyBase
 public import CFSG.Quasithin.Background.A3Structure37Schur
 public import CFSG.Quasithin.Background.A3Structure38Part3
 public import CFSG.Quasithin.Background.B1MoreElevenE
@@ -53,7 +51,6 @@ public import CFSG.Quasithin.Background.B4ModelsAction
 public import CFSG.Quasithin.Background.B4ModelsIso
 public import CFSG.Quasithin.Background.C2Basic
 public import CFSG.Quasithin.Background.C2Inputs
-public import CFSG.Quasithin.Background.E1
 public import CFSG.Quasithin.Background.E1Sec4
 public import CFSG.Quasithin.Background.E1Sec5
 public import CFSG.Quasithin.Background.E1Sec8
@@ -70,20 +67,11 @@ public import CFSG.RankThree.PartOne.CTP.FusionSound
 public import CFSG.RankThree.PartOne.CTP.StrongPSylow
 public import CFSG.RankThree.PartOne.S10.ThetaContract
 public import CFSG.RankThree.PartOne.S12.InputsBase
-public import CFSG.Sporadic.HN.CertificateBase
-public import CFSG.Sporadic.Th
-public import CFSG.Sporadic.Th.CertificateBase
 public import CFSG.Sporadic.Th.CertificateBase1
 public import CFSG.Sporadic.ThSchreier.KernelAut
-public import CFSG.Sporadic.ThSchreier.KernelAutBase
 public import CFSG.Sporadic.ThSchreier.KernelAutBase1
-public import CFSG.YGroups.Y443.Native.Parabolic2CheckB
-public import CFSG.YGroups.Y443.Native.Parabolic2CheckW
-public import Certificates.Certificate8026Base
 public import Certificates.Data.CFSGNative.Timmesfeld.PcFus
 public import Certificates.Kernel.J4Count.FixCE
-public import Certificates.Kernel.J4Count.FixCPairBase1
-public import Certificates.Kernel.J4Count.KFactsBase
 
 public section
 
@@ -206,17 +194,6 @@ theorem sq_mul_eq_one {G : Type*} [Group G] {a b : G} (ha : a * a = 1) (hb : b *
     _ = (a * a) * (b * b) := by group
     _ = 1 := by rw [ha, hb, one_mul]
 
-theorem thirteen_a_facts :
-    gw j1W * gw j1W = 1 ∧ gw j2W * gw j2W = 1 ∧ gw j2W * gw j1W = gw j1W * gw j2W ∧
-      gw j1W * gw thirteenX = gw thirteenX * gw j1W ∧
-      gw j2W * gw thirteenX = gw thirteenX * gw j2W ∧
-      gw tj1W * gw j1W = gw tStarW * gw tj1W ∧ gw tj2W * gw j2W = gw tStarW * gw tj2W ∧
-      gw tj12W * (gw j2W * gw j1W) = gw tStarW * gw tj12W ∧
-      gw j1W ≠ 1 ∧ gw j2W ≠ 1 ∧ gw j2W * gw j1W ≠ 1 ∧
-      ∀ e ∈ censusLines, gw (lineConjW e) * gw (lineRepW e) =
-        gw (lineTargetW e) ^ e.lam * gw (lineConjW e) :=
-  Certificates.certificate16959
-
 
 theorem tGmat_mem_cent : tGmat ∈ cent tGmat := Subgroup.mem_centralizer_singleton_iff.2 rfl
 
@@ -294,7 +271,7 @@ theorem gLAPPrimeCoreOf_xE_eq_bot (hB13 : BThirteenOddCore)
     GLAPPrimeCoreOf 13 (Subgroup.centralizer ({gw thirteenX} : Set Gmat)) = ⊥ := by
   have : Finite Gmat := generated_rational_group_finite_simple.2.2
   have : Fact (Nat.Prime 13) := ⟨by norm_num⟩
-  obtain ⟨hj1, hj2, hj12, hxj1, hxj2, hT1, hT2, hT12, hj1ne, hj2ne, hj12ne, -⟩ := thirteen_a_facts
+  obtain ⟨hj1, hj2, hj12, hxj1, hxj2, hT1, hT2, hT12, hj1ne, hj2ne, hj12ne, -⟩ := Certificates.certificate16959
   set N := GLAPPrimeCoreOf 13 (Subgroup.centralizer ({gw thirteenX} : Set Gmat)) with hN
   have hxo := orderOf_xE
   have key : ∀ α T : Gmat, α * gw thirteenX = gw thirteenX * α → T * α * T⁻¹ = tGmat →

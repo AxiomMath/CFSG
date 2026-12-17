@@ -2,6 +2,7 @@ module
 
 public import CFSG.Certificates.CosetFacts
 public import Mathlib.GroupTheory.PresentedGroup
+import CFSG.Mathlib.Data.Bool.Basic
 
 public section
 
@@ -17,16 +18,6 @@ noncomputable def presLetter (rels : Set (FreeGroup (Fin m))) (c : ℕ) : Presen
 @[expose] def letterCode (x : Fin m × Bool) : ℕ := 2 * x.1.val + (if x.2 then 0 else 1)
 
 @[expose] def invCode (c : ℕ) : ℕ := cond (Nat.beq (Nat.mod c 2) 0) (Nat.succ c) (Nat.pred c)
-
-private theorem beq_mod_two_true {c : ℕ} (h : c % 2 = 0) : Nat.beq (Nat.mod c 2) 0 = true := by
-  rw [Nat.beq_eq]; exact h
-
-private theorem beq_mod_two_false {c : ℕ} (h : c % 2 = 1) : Nat.beq (Nat.mod c 2) 0 = false := by
-  cases hb : Nat.beq (Nat.mod c 2) 0 with
-  | false => rfl
-  | true =>
-    have : c % 2 = 0 := Nat.eq_of_beq_eq_true hb
-    omega
 
 theorem invCode_lt {c : ℕ} (hc : c < 2 * m) : invCode c < 2 * m := by
   unfold invCode

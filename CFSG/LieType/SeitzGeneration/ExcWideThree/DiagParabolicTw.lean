@@ -2,6 +2,10 @@ module
 
 public import CFSG.LieType.SeitzGeneration.ExcWideThree.DiagParabolic
 public import CFSG.LieType.SeitzGeneration.ExcWideThree.E6DiagGlue
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Map
 
 public noncomputable section
 
@@ -18,13 +22,6 @@ abbrev TwTag (K : Type) [Field K] (σ : K ≃+* K) (hσ : σ ^ TwistTag.E6.order
 @[expose] def TwCompat (K : Type) [Field K] (σ : K →+* K) (b : Fin TwistTag.E6.tag.rank → Kˣ) :
     Prop :=
   ∀ i, b (TwistTag.E6.perm i) = Units.map σ.toMonoidHom (b i)
-
-theorem mem_normalizer_inf_of_mem_normalizer_twE6 {G : Type*} [Group G] {H K : Subgroup G} {t : G}
-    (hH : t ∈ Subgroup.normalizer (H : Set G)) (hK : t ∈ Subgroup.normalizer (K : Set G)) :
-    t ∈ Subgroup.normalizer ((H ⊓ K : Subgroup G) : Set G) := by
-  rw [Subgroup.mem_normalizer_iff] at hH hK ⊢
-  intro g
-  rw [Subgroup.mem_inf, Subgroup.mem_inf, hH g, hK g]
 
 section Tw
 
@@ -97,10 +94,10 @@ theorem rootDiagUnit_mem_normalizer_graphFixedParabolicRadical {K : Type} [Field
   have h1 : rootDiagUnit TwistTag.E6.tag b ∈ Subgroup.normalizer
       (parabolicRadical TwistTag.E6.tag K (TwistTag.E6.orbitUnion J) :
         Set (ModGL TwistTag.E6.tag K)) := by
-    refine mem_normalizer_of_map_eq ?_
+    refine mem_normalizer_of_map_conj_eq' ?_
     unfold parabolicRadical
     exact map_rootSpan_of_forall fun α hα => map_conj_rootDiagUnit_rootSubgroup b hα.1.1
-  exact mem_normalizer_inf_of_mem_normalizer_twE6 h1
+  exact mem_normalizer_inf_of_mem h1
     (rootDiagUnit_mem_normalizer_twistedFixedGroup hb)
 
 end Tw
@@ -171,7 +168,7 @@ theorem twistedE6DiagGL_le_normalizer_opposite (K : Type) [Field K] (σ : K ≃+
         (MulAut.conj (canonicalRep (coxeterSystem TwistTag.E6.tag) K w₀)).toMonoidHom :
           Subgroup (ModGL TwistTag.E6.tag K)) : Set (ModGL TwistTag.E6.tag K)) := by
   intro t ht
-  refine mem_normalizer_of_map_eq ?_
+  refine mem_normalizer_of_map_conj_eq' ?_
   set n := canonicalRep (coxeterSystem TwistTag.E6.tag) K w₀ with hn
   set s := n⁻¹ * t * n with hs
   have hsT : s ∈ twistedE6DiagGL K σ := conj_inv_canonicalRep_twistedE6DiagGL K σ hw ht
@@ -184,7 +181,7 @@ theorem twistedE6DiagGL_le_normalizer_opposite (K : Type) [Field K] (σ : K ≃+
     show t * (n * x * n⁻¹) * t⁻¹ = n * (s * x * s⁻¹) * n⁻¹
     rw [hs]
     group
-  rw [Subgroup.map_map, hcomp, ← Subgroup.map_map, map_conj_eq_of_mem_normalizer hsN]
+  rw [Subgroup.map_map, hcomp, ← Subgroup.map_map, LocalAnalysis.RankThreeTheoremC.TenThirteen.SolvNone.map_conj_eq_of_mem_normalizer_l28 hsN]
 
 end TwTorus
 
@@ -396,11 +393,11 @@ theorem le_iSup_centralizer_of_levi_sup_torus (k : Type) [Field k] [Finite k]
   have hpos' : ∀ i, (rootSubgroup TwistTag.E6.tag k (Pi.single i 1)).map (MulAut.conj
       n⁻¹).toMonoidHom =
       rootSubgroup TwistTag.E6.tag k (-Pi.single (δ i) 1) := fun i => by
-    rw [← map_conj_inv_map_conj (rootSubgroup TwistTag.E6.tag k (-Pi.single (δ i) 1)) n, hneg, hδδ]
+    rw [← conj_conj_inv (rootSubgroup TwistTag.E6.tag k (-Pi.single (δ i) 1)) n, hneg, hδδ]
   have hneg' : ∀ i, (rootSubgroup TwistTag.E6.tag k (-Pi.single i 1)).map (MulAut.conj
       n⁻¹).toMonoidHom =
       rootSubgroup TwistTag.E6.tag k (Pi.single (δ i) 1) := fun i => by
-    rw [← map_conj_inv_map_conj (rootSubgroup TwistTag.E6.tag k (Pi.single (δ i) 1)) n, hpos, hδδ]
+    rw [← conj_conj_inv (rootSubgroup TwistTag.E6.tag k (Pi.single (δ i) 1)) n, hpos, hδδ]
   set J' := (fun i => TwistTag.E6.orbitIndex (δ i)) '' TwistTag.E6.orbitUnion J
   have hJJ' : δ '' TwistTag.E6.orbitUnion J = TwistTag.E6.orbitUnion J' := image_orbitUnion_eq
       hcomm J
@@ -461,7 +458,7 @@ theorem le_iSup_centralizer_of_levi_sup_torus (k : Type) [Field k] [Finite k]
     have hN : C ≤ Subgroup.normalizer ((Q ⊔ Q' : Subgroup (ModGL TwistTag.E6.tag k)) : Set (ModGL
       TwistTag.E6.tag k)) :=
       hgen.trans (sup_le Subgroup.le_normalizer fun m hm =>
-        mem_normalizer_sup_of_mem (hLQ hm) (hLQ' hm))
+        mem_normalizer_sup' (hLQ hm) (hLQ' hm))
     have : ((Q ⊔ Q').subgroupOf C).Normal :=
       (Subgroup.normal_subgroupOf_iff_le_normalizer hXC).2 hN
     rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal ((Q ⊔ Q').subgroupOf C) with h | h
@@ -503,7 +500,7 @@ theorem twE6InndiagCentralizerGeneration_aux (K : Type) [Field K] [Finite K] (σ
   have hperf := finite_fixed_root_group_perfect TwistTag.E6 hp hf K hcardTw σ.toRingHom hσq
   have hZ : Subgroup.center ↥(graphFixedRootGroup TwistTag.E6 K σ.toRingHom) = ⊥ :=
     center_graphFixedRootGroup_eq_bot σ.surjective
-  obtain ⟨ψ⟩ := CFSG.LieType.SeitzGeneration.nonempty_derivedCentralQuotient_equiv _ _
+  obtain ⟨ψ⟩ := LocalAnalysis.GLTheoremA.I137C3.Core3Ree.nonempty_dcqEquiv _ _
     hperf.2.2.1 hZ
   have hSimple : IsSimpleGroup ↥(graphFixedRootGroup TwistTag.E6 K σ.toRingHom) :=
     (CFSG.LieType.Simplicity.fam_2e6_simplicity
@@ -615,7 +612,7 @@ theorem twE6InndiagCentralizerGeneration_aux (K : Type) [Field K] [Finite K] (σ
   have hA0p : IsPGroup 3 (A.map (MulAut.conj g₀⁻¹).toMonoidHom) :=
     IsElementaryAbelian.isPGroup 3 _
   have hindex := not_three_dvd_index_graphFixed_sup K σ hK3 J₀
-  obtain ⟨y, hyPh, hyA⟩ := exists_conj_le_of_not_dvd_index hA0 hA0p hindex
+  obtain ⟨y, hyPh, hyA⟩ := EvenSmallLie.OmegaEight.Stage2.exists_conj_le_of_not_dvd hA0 hA0p hindex
   set A₁ := (A.map (MulAut.conj g₀⁻¹).toMonoidHom).map (MulAut.conj y).toMonoidHom with hA₁
   have hA₁e : IsElementaryAbelian 3 A₁ := IsElementaryAbelian.map _
   have hA₁card : 3 ^ 2 ≤ Nat.card A₁ := by

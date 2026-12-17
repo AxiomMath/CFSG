@@ -49,7 +49,7 @@ theorem heldKStableProper_of_centre (hLay : HeldTwoALayerFact) (hAK : HeldTwoAKF
       have hx : x ∈ Subgroup.center X := h ▸ Subgroup.mem_top x
       exact hxy (Subgroup.mem_center_iff.1 hx y).symm
   have hKG : SectionRank.IsKGroupCat ↥(centralizer ({u} : Set X)) :=
-    CFSG.QuasithinUnique.isKGroupCat_of_kProper hKP hDne
+    EvenSporadicStandard.HSStd.Zassenhaus.isKGroupCat_of_kProper_aux hKP hDne
   have hDcore : pPrimeCore 2 ↥(centralizer ({u} : Set X)) = ⊥ := by
     rw [CFSG.pPrimeCore_eq_piCore, ← CFSG.oddCore_eq_piCore]
     exact hbal u hu.2.1

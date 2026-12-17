@@ -5,6 +5,8 @@ public import CFSG.GH74.Generic.S1.FrameMono
 public import CFSG.ClassicalGroups.UnitaryFlag.GroupData
 public import CFSG.LocalAnalysis.ComponentClassification.CatalogueBHermitianMatrix
 public import CFSG.LocalAnalysis.ComponentInitial.UnitaryHigherScalarCommutantSpace
+import CFSG.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
+import CFSG.Shared.ClassicalGroups.UnitaryFlag.GroupData_2
 
 public section
 
@@ -50,18 +52,6 @@ theorem mem_S_iff {A : GL (Fin 4) F} :
     A ∈ StatedSU 4 (p ^ f) F ↔ (A : Matrix (Fin 4) (Fin 4) F).det = 1 ∧
       conjTr (frameBar h) (A : Matrix (Fin 4) (Fin 4) F) * (A : Matrix (Fin 4) (Fin 4) F) = 1 :=
   mem_unitarySU_iff h
-
-theorem det_conj_val (P k : GL (Fin 4) F) :
-    ((P⁻¹ * k * P : GL (Fin 4) F) : Matrix (Fin 4) (Fin 4) F).det =
-      (k : Matrix (Fin 4) (Fin 4) F).det := by
-  rw [Units.val_mul, Units.val_mul, Matrix.det_mul, Matrix.det_mul]
-  have h1 : (P⁻¹ : GL (Fin 4) F).val.det * (P : Matrix (Fin 4) (Fin 4) F).det = 1 := by
-    rw [← Matrix.det_mul, ← Units.val_mul, inv_mul_cancel, Units.val_one, Matrix.det_one]
-  calc (P⁻¹ : GL (Fin 4) F).val.det * (k : Matrix (Fin 4) (Fin 4) F).det *
-        (P : Matrix (Fin 4) (Fin 4) F).det
-      = ((P⁻¹ : GL (Fin 4) F).val.det * (P : Matrix (Fin 4) (Fin 4) F).det) *
-          (k : Matrix (Fin 4) (Fin 4) F).det := by ring
-    _ = _ := by rw [h1, one_mul]
 
 theorem unitary_conj_mem {U : GL (Fin 4) F}
     (hU : conjTr (frameBar h) (U : Matrix (Fin 4) (Fin 4) F) * (U : Matrix (Fin 4) (Fin 4) F) = 1)
@@ -195,54 +185,6 @@ theorem mul_apply_of_offdiag {M : Matrix (Fin 4) (Fin 4) F} (hoff : ∀ i j, i �
     · intro hb
       exact absurd (Finset.mem_univ b) hb
 
-include h in
-theorem eq_scalar_of_commute (hp2 : p ≠ 2) {M : Matrix (Fin 4) (Fin 4) F}
-    (hM : ∀ A : GL (Fin 4) F, A ∈ StatedSU 4 (p ^ f) F →
-      M * (A : Matrix (Fin 4) (Fin 4) F) = (A : Matrix (Fin 4) (Fin 4) F) * M) :
-    ∃ c : F, M = c • (1 : Matrix (Fin 4) (Fin 4) F) := by
-  obtain ⟨lam, hnorm, hnf⟩ := CFSG.LocalAnalysis.ComponentInitial.UnitaryHigher.exists_norm_one_not_fixed h hp2
-  have hlam0 : lam ≠ 0 := by
-    rintro rfl
-    rw [map_zero, zero_mul] at hnorm
-    exact zero_ne_one hnorm
-  have hbar : h.bar lam = lam⁻¹ := eq_inv_of_mul_eq_one_left hnorm
-  have hne : lam⁻¹ - lam ≠ 0 := by
-    intro h0
-    apply hnf
-    rw [UnitaryFieldData.mem_fixedField, hbar]
-    exact sub_eq_zero.1 h0
-  have hoff : ∀ i j, i ≠ j → M i j = 0 := by
-    intro i j hij
-    have h1 := congrFun (congrFun (hM (torusGL i j lam hlam0) (torusGL_mem h hij hlam0 hnorm)) i) j
-    rw [torusGL_val, Matrix.mul_diagonal, Matrix.diagonal_mul] at h1
-    simp only [torusVec, hij.symm, ite_true, ite_false] at h1
-    have h3 : M i j * (lam⁻¹ - lam) = 0 := by linear_combination h1
-    exact (mul_eq_zero.1 h3).resolve_right hne
-  have hodd : Odd (p ^ f) := by
-    have := h.prime.eq_two_or_odd'
-    rcases this with h2 | h2
-    · exact absurd h2 hp2
-    · exact h2.pow
-  have hdiag : ∀ i : Fin 4, i ≠ 3 → M i i = M 3 3 := by
-    intro i hi
-    have hi' : i = 0 ∨ i = 1 ∨ i = 2 := by
-      fin_cases i <;> simp_all
-    have h1 := congrFun (congrFun (hM (monoGL F i) (monoGL_mem_statedSU F hodd i)) 3) i
-    change (M * monoMat F i) 3 i = (monoMat F i * M) 3 i at h1
-    rw [(mul_apply_of_offdiag hoff _ 3 i).1, (mul_apply_of_offdiag hoff _ 3 i).2] at h1
-    have hm : monoMat F i 3 i = 1 := by
-      rcases hi' with rfl | rfl | rfl <;> simp [monoMat]
-    rw [hm] at h1
-    linear_combination -h1
-  refine ⟨M 3 3, ?_⟩
-  ext a b
-  by_cases hab : a = b
-  · subst hab
-    by_cases ha : a = 3
-    · subst ha; simp
-    · rw [hdiag a ha]; simp
-  · simp [hoff a b hab, hab]
-
 
 theorem scalar_eq_one_of_trace (h2 : (2 : F) ≠ 0) {R : Matrix (Fin 4) (Fin 4) F} (hR : R * R = 1)
     (htr : Matrix.trace R = 2) {c : F}
@@ -309,10 +251,10 @@ theorem exists_unitary_diag [Finite F] (hp2 : p ≠ 2) {ρ : GL (Fin 4) F}
   have hdimm : finrank F Vm = 1 := by omega
   have memp : ∀ x, x ∈ Vp ↔ R *ᵥ x = x := by
     intro x
-    simp [hVp, LinearMap.mem_ker, toLin'_apply, sub_eq_zero]
+    simp [hVp, LinearMap.mem_ker, Matrix.toLin'_apply', sub_eq_zero]
   have memm : ∀ x, x ∈ Vm ↔ R *ᵥ x = -x := by
     intro x
-    simp [hVm, LinearMap.mem_ker, toLin'_apply, add_eq_zero_iff_eq_neg]
+    simp [hVm, LinearMap.mem_ker, Matrix.toLin'_apply', add_eq_zero_iff_eq_neg]
   set B := matrixForm σ ((1 : GL (Fin 4) F) : Matrix (Fin 4) (Fin 4) F) with hB
   have hBapp : ∀ x y, B x y = herm σ x y := by
     intro x y
@@ -323,7 +265,7 @@ theorem exists_unitary_diag [Finite F] (hp2 : p ≠ 2) {ρ : GL (Fin 4) F}
   have hBnd : B.Nondegenerate := matrixForm_nondegenerate σ 1
   have hadj : ∀ x y, herm σ (R *ᵥ x) (R *ᵥ y) = herm σ x y := by
     intro x y
-    rw [herm_matrix_adjoint σ R x (R *ᵥ y), mulVec_mulVec, hu, one_mulVec]
+    rw [RankThree.PartOne.KCOrthogonal.herm_mulVec_left σ R x (R *ᵥ y), mulVec_mulVec, hu, one_mulVec]
   have hortho1 : ∀ x ∈ Vp, ∀ y ∈ Vm, B x y = 0 := by
     intro x hx y hy
     have := hadj x y
@@ -481,7 +423,7 @@ theorem exists_refl_conj_uni [Finite F] {q : ℕ} (hF : Nat.card F = q ^ 2) (hq 
     rw [Units.val_mul, Units.val_mul, Matrix.trace_mul_comm, ← Matrix.mul_assoc, ← Units.val_mul,
       mul_inv_cancel, Units.val_one, Matrix.one_mul] at h1
     exact h1
-  obtain ⟨c, hc⟩ := eq_scalar_of_commute h hp2 (fun A hA => commute_of_normalizes h hnorm' hA)
+  obtain ⟨c, hc⟩ := Uni.commutant_scalar h hp2 (fun A hA => commute_of_normalizes h hnorm' hA)
   have hc1 : c = 1 := scalar_eq_one_of_trace h h2 hρ'm htr hc
   have hu : conjTr (frameBar h) (ρ' : Matrix (Fin 4) (Fin 4) F) * (ρ' : Matrix (Fin 4) (Fin 4) F) = 1 := by
     rw [hc, hc1, one_smul]
@@ -530,7 +472,7 @@ theorem exists_refl_unitary [Finite F] {q : ℕ} (hF : Nat.card F = q ^ 2) (hq :
     rw [Units.val_mul, Units.val_mul, Matrix.trace_mul_comm, ← Matrix.mul_assoc, ← Units.val_mul,
       mul_inv_cancel, Units.val_one, Matrix.one_mul] at h1
     exact h1
-  obtain ⟨c, hc⟩ := eq_scalar_of_commute h hp2 (fun A hA => commute_of_normalizes h hnorm' hA)
+  obtain ⟨c, hc⟩ := Uni.commutant_scalar h hp2 (fun A hA => commute_of_normalizes h hnorm' hA)
   have hc1 : c = 1 := scalar_eq_one_of_trace h h2 hρ'm htr hc
   refine ⟨ρ', hρ', ?_⟩
   have hu : conjTr (frameBar h) (ρ' : Matrix (Fin 4) (Fin 4) F) * (ρ' : Matrix (Fin 4) (Fin 4) F) = 1 := by

@@ -45,6 +45,8 @@ public import Mathlib.Tactic.NormNum.RealSqrt
 public import Mathlib.Tactic.Polynomial.Basic
 public import Mathlib.Tactic.ReduceModChar
 public import Mathlib.Topology.Sheaves.Init
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
+import CFSG.Mathlib.LinearAlgebra.Matrix.ProjectiveSpecialLinearGroup
 
 public section
 
@@ -54,7 +56,7 @@ theorem natCard_ringEquiv_galoisField (ℓ : ℕ) [Fact ℓ.Prime] {n : ℕ} (hn
     Nat.card (GaloisField ℓ n ≃+* GaloisField ℓ n) = n := by
   let e : (GaloisField ℓ n ≃+* GaloisField ℓ n) ≃
       (GaloisField ℓ n ≃ₐ[ZMod ℓ] GaloisField ℓ n) :=
-    { toFun := fun σ => AlgEquiv.ofRingEquiv (f := σ) (fun x => by
+    { toFun := fun σ => AlgEquiv.ofCommutes (e := σ) (fun x => by
         have h : (σ.toRingHom.comp (algebraMap (ZMod ℓ) (GaloisField ℓ n)) :
             ZMod ℓ →+* GaloisField ℓ n) = algebraMap (ZMod ℓ) (GaloisField ℓ n) :=
           RingHom.ext_zmod _ _
@@ -69,12 +71,6 @@ section
 
 variable (K : Type*) [Field K]
 
-theorem card_center_sl2_le_two :
-    Nat.card (Subgroup.center (Matrix.SpecialLinearGroup (Fin 2) K)) ≤ 2 := by
-  rw [Nat.card_congr
-    (Matrix.SpecialLinearGroup.center_equiv_rootsOfUnity' (i := (0 : Fin 2)) (R := K)).toEquiv]
-  exact card_rootsOfUnity K 2
-
 theorem card_pgl2_eq_mul [Finite K] :
     Nat.card (Matrix.ProjGenLinGroup (Fin 2) K) =
       Nat.card (Matrix.ProjectiveSpecialLinearGroup (Fin 2) K) *
@@ -83,38 +79,11 @@ theorem card_pgl2_eq_mul [Finite K] :
     Subgroup.card_eq_card_quotient_mul_card_subgroup
       (Subgroup.center (Matrix.SpecialLinearGroup (Fin 2) K))]
 
-theorem two_dvd_natCard_psl2 [Finite K] :
-    2 ∣ Nat.card (Matrix.ProjectiveSpecialLinearGroup (Fin 2) K) := by
-  obtain ⟨w, hw0⟩ : ∃ w : Matrix.SpecialLinearGroup (Fin 2) K,
-      (w : Matrix (Fin 2) (Fin 2) K) = !![0, 1; -1, 0] :=
-    ⟨⟨!![0, 1; -1, 0], by simp [Matrix.det_fin_two]⟩, rfl⟩
-  have hw2 : w ^ 2 ∈ Subgroup.center (Matrix.SpecialLinearGroup (Fin 2) K) := by
-    rw [Matrix.SpecialLinearGroup.mem_center_iff]
-    refine ⟨-1, by simp, ?_⟩
-    rw [Matrix.SpecialLinearGroup.coe_pow, pow_two, hw0]
-    ext i j
-    fin_cases i <;> fin_cases j <;>
-      simp [Matrix.mul_apply, Fin.sum_univ_two, Matrix.scalar_apply]
-  have hw : w ∉ Subgroup.center (Matrix.SpecialLinearGroup (Fin 2) K) := by
-    rw [Matrix.SpecialLinearGroup.mem_center_iff]
-    rintro ⟨r, -, hr⟩
-    have := congrArg (fun A : Matrix (Fin 2) (Fin 2) K => A 0 1) hr
-    simp [hw0, Matrix.scalar_apply] at this
-  have h2 : (QuotientGroup.mk w : Matrix.ProjectiveSpecialLinearGroup (Fin 2) K) ^ 2 = 1 := by
-    rw [← QuotientGroup.mk_pow, QuotientGroup.eq_one_iff]
-    exact hw2
-  have h1 : (QuotientGroup.mk w : Matrix.ProjectiveSpecialLinearGroup (Fin 2) K) ≠ 1 := by
-    rw [Ne, QuotientGroup.eq_one_iff]
-    exact hw
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have h := orderOf_dvd_natCard (QuotientGroup.mk w : Matrix.ProjectiveSpecialLinearGroup (Fin 2) K)
-  rwa [orderOf_eq_prime h2 h1] at h
-
 theorem odd_of_coprime_natCard_psl2 [Finite K] {p : ℕ} (hp : p.Prime)
     (hcop : Nat.Coprime p (Nat.card (Matrix.ProjectiveSpecialLinearGroup (Fin 2) K))) :
     Odd p := by
   rcases hp.eq_two_or_odd' with rfl | h
-  · exact absurd (Nat.Coprime.coprime_dvd_right (two_dvd_natCard_psl2 K) hcop) (by decide)
+  · exact absurd (Nat.Coprime.coprime_dvd_right (two_dvd_card_PSL2 K) hcop) (by decide)
   · exact h
 
 theorem coprime_natCard_pgl2 [Finite K] {p : ℕ} (hp : p.Prime)
@@ -123,7 +92,7 @@ theorem coprime_natCard_pgl2 [Finite K] {p : ℕ} (hp : p.Prime)
   rw [card_pgl2_eq_mul]
   refine hcop.mul_right ?_
   have hodd := odd_of_coprime_natCard_psl2 K hp hcop
-  have hle := card_center_sl2_le_two K
+  have hle := card_center_SL_two_le K
   have hpos : 0 < Nat.card (Subgroup.center (Matrix.SpecialLinearGroup (Fin 2) K)) :=
     Nat.card_pos
   have hdvd : Nat.card (Subgroup.center (Matrix.SpecialLinearGroup (Fin 2) K)) ∣ 2 := by

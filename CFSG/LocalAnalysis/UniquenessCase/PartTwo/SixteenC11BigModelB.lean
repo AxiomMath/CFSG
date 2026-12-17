@@ -5,6 +5,8 @@ public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenC11BigModelBA
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenC11BigSym
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenC11BigCombB
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenC2MJoin
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Shared.Mathlib.Tactic.Group
 
 public section
 
@@ -51,7 +53,7 @@ theorem s16c11_big_le_of_mem_aSet {n : ℕ} {X L K L₀ : Subgroup (MulAut W)} {
     rw [h.dir.2.2]
     exact hE.1 hx
   obtain ⟨κ, hκ, ℓ, hℓ, hκℓ⟩ :=
-    s16c2m_exists_mul_of_mem_sup (s16c11_comm_of_isInternalDirect h.dir) hxX
+    GroupTheory.exists_mul_of_mem_sup_of_commute (s16c11_comm_of_isInternalDirect h.dir) hxX
   have hx2 : x ^ 2 = 1 := hE.2.2.1.2 x hx
   have hκℓcomm : κ * ℓ = ℓ * κ := s16c11_comm_of_isInternalDirect h.dir κ hκ ℓ hℓ
   have hκcent : κ ∈ Subgroup.centralizer (Y : Set (MulAut W)) := by

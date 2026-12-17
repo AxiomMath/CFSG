@@ -176,7 +176,7 @@ theorem le_of_invariant_two_of_j2
     have hAU : A ≤ Subgroup.normalizer (U : Set G) := hU.prop.1.1.1.2.2
     have hU2 : IsPGroup 2 U := isPGroup_of_mem_scriptQPi Nat.prime_two hU.prop
     have hle : U ⊓ L ≤ H := hH _ inf_le_right (hU2.to_le inf_le_left)
-      (Late.le_normalizer_inf hAU hD.le_normalizer)
+      (LocalAnalysis.SteinbergBV.ConstantRank.le_normalizer_inf hAU hD.le_normalizer)
     exact Subgroup.map_mono fun x hx =>
       Subgroup.mem_subgroupOf.mpr (hle (Subgroup.mem_subgroupOf.mp hx))
   obtain ⟨d, hdA, hd1, hdL, S3, hdS3, hS3d⟩ := exists_three_central_of_j2 hD hJ
@@ -277,7 +277,7 @@ theorem le_delta_of_le_of_j2
     {H' : Subgroup G} (hLH : L ≤ H') : L ≤ delta A (lB A) H' := by
   have hD := h.toSec13Data
   have hLN : L ≤ Subgroup.normalizer (Subgroup.zpowers c : Set G) :=
-    hD.le_centralizer.trans (centralizer_singleton_le_normalizer_zpowers c)
+    hD.le_centralizer.trans (ggCentralizer_le_normalizer_zpowers c)
   refine le_of_invariant_two_of_j2 h hJ fun R hRL hR2 hAR => ?_
   have hR3 : ¬ 3 ∣ Nat.card R := by
     intro h3

@@ -5,6 +5,7 @@ public import CFSG.LocalAnalysis.ComponentClassification.AschbacherToolkitBender
 public import CFSG.LocalAnalysis.ComponentClassification.AschbacherToolkitBenderAutSuzuki
 public import CFSG.LocalAnalysis.ComponentClassification.AschbacherToolkitBenderAutUnitary
 public import CFSG.ThirdParty.QiuzhenCFSG.Glauberman.Theorem5_1
+import CFSG.Shared.Open.FusionDefs_4
 
 public section
 
@@ -31,7 +32,7 @@ theorem benderData_of_isBenderGroup {X : Type*} [Group X] [Finite X]
       refine ⟨2 ^ f, 1, ?_, ?_⟩
       · calc 4 = 2 ^ 2 := by norm_num
           _ ≤ 2 ^ f := Nat.pow_le_pow_right (by norm_num) hf
-      · exact (CFSG.Milestones.ctgms_bender_1971_even_rank_one_model_and_strong_embedding_input_1
+      · exact (Open.bender_psl2_borel_full
           f hf).map_mulEquiv e.symm
     · have : Finite (PSU3 2 f) := Finite.of_surjective e e.surjective
       refine ⟨2 ^ f, 3, ?_, (bender_psu3_borel_full f hf).map_mulEquiv e.symm⟩
@@ -199,7 +200,7 @@ theorem extData_of_benderData [Finite Y] (K : Subgroup Y) [K.Normal] (hK : Bende
     by_cases ht1 : t = 1
     · rw [ht1]
       exact (sylowCenter T).one_mem
-    have hM := isStronglyEmbedded_of_fusion hSE
+    have hM := ShultStronglyClosedTI.native_strong_embedding_of_order_conditions hSE
     have hZnt : 1 < Nat.card (sylowCenter (T' : Subgroup K)) := by rw [hZcard]; omega
     obtain ⟨⟨z, hzZ⟩, hz1⟩ := (Subgroup.ne_bot_iff_exists_ne_one).mp
       ((Subgroup.one_lt_card_iff_ne_bot _).mp hZnt)

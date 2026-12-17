@@ -13,20 +13,15 @@ section
 variable {G : Type} [Group G] [Finite G] {t : G} {L S T₂ : Subgroup G}
   {x₁ x₂ lam rho tau a₁₂ a₂₂ a₃₂ : G}
 
-theorem fzFus_commute_of_mem_ctxW (hc : Ctx t L S x₁ x₂ lam rho tau) {a b : G}
-    (ha : a ∈ ctxW t x₁ x₂) (hb : b ∈ ctxW t x₁ x₂) : a * b = b * a := by
-  have := hc.abelian_W.is_comm.comm ⟨a, ha⟩ ⟨b, hb⟩
-  simpa using congrArg Subtype.val this
-
 theorem fzFus_rels (h : FzSetting7 t L S T₂ x₁ x₂ lam rho tau a₁₂ a₂₂ a₃₂) :
     t ^ 2 = 1 ∧ t * x₁ = x₁ * t ∧ t * x₂ = x₂ * t ∧ x₁ * x₂ = x₂ * x₁ := by
   have hc := h.ctx
-  have htW : t ∈ ctxW t x₁ x₂ := mem_sup_left hc.hyp.mem_twoCore
-  have hx₁W : x₁ ∈ ctxW t x₁ x₂ := mem_sup_right (subset_closure (by simp))
-  have hx₂W : x₂ ∈ ctxW t x₁ x₂ := mem_sup_right (subset_closure (by simp))
+  have htW : t ∈ ctxW t x₁ x₂ := Subgroup.mem_sup_left hc.hyp.mem_twoCore
+  have hx₁W : x₁ ∈ ctxW t x₁ x₂ := Subgroup.mem_sup_right (subset_closure (by simp))
+  have hx₂W : x₂ ∈ ctxW t x₁ x₂ := Subgroup.mem_sup_right (subset_closure (by simp))
   exact ⟨by rw [← hc.hyp.ord_t]; exact pow_orderOf_eq_one t,
-    fzFus_commute_of_mem_ctxW hc htW hx₁W, fzFus_commute_of_mem_ctxW hc htW hx₂W,
-    fzFus_commute_of_mem_ctxW hc hx₁W hx₂W⟩
+    S4A.ctxW_mul_comm hc htW hx₁W, S4A.ctxW_mul_comm hc htW hx₂W,
+    S4A.ctxW_mul_comm hc hx₁W hx₂W⟩
 
 omit [Finite G] in
 theorem fzFus_t_eq_prod {t x₁ x₂ : G} (ht2 : t * t = 1) (h2 : t * x₂ = x₂ * t) :
@@ -39,11 +34,11 @@ theorem fzFus_t_eq_prod {t x₁ x₂ : G} (ht2 : t * t = 1) (h2 : t * x₂ = x�
 theorem a32_conj_t (h : FzSetting7 t L S T₂ x₁ x₂ lam rho tau a₁₂ a₂₂ a₃₂) :
     a₃₂ * t * a₃₂⁻¹ = t * (x₁ * x₂) ^ 2 := by
   have hc := h.ctx
-  have htW : t ∈ ctxW t x₁ x₂ := mem_sup_left hc.hyp.mem_twoCore
-  have hx₁W : x₁ ∈ ctxW t x₁ x₂ := mem_sup_right (subset_closure (by simp))
-  have hx₂W : x₂ ∈ ctxW t x₁ x₂ := mem_sup_right (subset_closure (by simp))
-  have h1 : t * x₁ = x₁ * t := fzFus_commute_of_mem_ctxW hc htW hx₁W
-  have h2 : t * x₂ = x₂ * t := fzFus_commute_of_mem_ctxW hc htW hx₂W
+  have htW : t ∈ ctxW t x₁ x₂ := Subgroup.mem_sup_left hc.hyp.mem_twoCore
+  have hx₁W : x₁ ∈ ctxW t x₁ x₂ := Subgroup.mem_sup_right (subset_closure (by simp))
+  have hx₂W : x₂ ∈ ctxW t x₁ x₂ := Subgroup.mem_sup_right (subset_closure (by simp))
+  have h1 : t * x₁ = x₁ * t := S4A.ctxW_mul_comm hc htW hx₁W
+  have h2 : t * x₂ = x₂ * t := S4A.ctxW_mul_comm hc htW hx₂W
   have ht2 : t * t = 1 := by
     have := pow_orderOf_eq_one t; rw [hc.hyp.ord_t, pow_two] at this; exact this
   obtain ⟨-, -, hq3, -⟩ := h.shape.quat₃
@@ -76,10 +71,6 @@ theorem fzFus_eq_one_or_eq_t_of_mem (h : FzSetting7 t L S T₂ x₁ x₂ lam rho
   have := pow_card_eq_one' (G := ↥(twoCore t)) (x := ⟨p, hp⟩)
   rw [h.card_twoCore] at this
   simpa using congrArg Subtype.val this
-
-omit [Finite G] in
-theorem fzFus_conj_of_eq {a b g : G} (hab : g * a * g⁻¹ = b) : IsConj a b :=
-  isConj_iff.mpr ⟨g, hab⟩
 
 theorem fzProdLemma :
     ∀ (G : Type) [Group G] [Finite G] (t : G) (L S T₂ : Subgroup G)
@@ -118,10 +109,10 @@ theorem fzProdLemma :
   have cue : ∀ {X : G}, IsConj X (v * t) → IsConj X (u * (g * t * g⁻¹)) := fun hX =>
     hX.trans (fzFus_conj_of_eq (g := g) hprod.symm)
   have hzt : (x₁ * x₂) ^ 2 * t = t * (x₁ * x₂) ^ 2 := by
-    have hx₁W : x₁ ∈ ctxW t x₁ x₂ := mem_sup_right (subset_closure (by simp))
-    have hx₂W : x₂ ∈ ctxW t x₁ x₂ := mem_sup_right (subset_closure (by simp))
-    exact fzFus_commute_of_mem_ctxW h.ctx (pow_mem (mul_mem hx₁W hx₂W) 2)
-      (mem_sup_left h.ctx.hyp.mem_twoCore)
+    have hx₁W : x₁ ∈ ctxW t x₁ x₂ := Subgroup.mem_sup_right (subset_closure (by simp))
+    have hx₂W : x₂ ∈ ctxW t x₁ x₂ := Subgroup.mem_sup_right (subset_closure (by simp))
+    exact S4A.ctxW_mul_comm h.ctx (pow_mem (mul_mem hx₁W hx₂W) 2)
+      (Subgroup.mem_sup_left h.ctx.hyp.mem_twoCore)
   by_cases hPL : v ∈ twoCore t ⊔ L
   · obtain ⟨k, hk, hcase⟩ := h.ctx.invol_PL v hPL hv2 hv1
     have hkt := hcomm k hk

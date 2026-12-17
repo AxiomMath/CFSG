@@ -39,18 +39,6 @@ private theorem qH_sigma1Nine_mul_sigma2_inv_eq_spin (_h : Tim79a.ParrottHyp z)
         (⟨sigma2, sigma2_mem_A⟩ : QA45.originalSubgroup)⁻¹ := by
   rw [map_mul, map_inv, qH_sigma1Nine (z := z) D, hq₂]
 
-private theorem conjZ_sigma2_eq_one_spin (h : Tim79a.ParrottHyp z) {σ₂ : ↥(H z)}
-    (hq₂ : qH (z := z) D σ₂ = (⟨sigma2, sigma2_mem_A⟩ : QA45.originalSubgroup)) :
-    conjZ z σ₂ = 1 :=
-  conjZ_eq_one_of_qH_mem_QP45 (z := z) D h σ₂ (by rw [hq₂]; exact sigma2_mem_Q)
-
-private theorem conjZ_sigma1Nine_mul_sigma2_inv_eq_one_spin (h : Tim79a.ParrottHyp z)
-    {σ₂ : ↥(H z)}
-    (hq₂ : qH (z := z) D σ₂ = (⟨sigma2, sigma2_mem_A⟩ : QA45.originalSubgroup)) :
-    conjZ z (sigma1Nine (z := z) D * σ₂⁻¹) = 1 := by
-  rw [map_mul, map_inv, conjZ_sigma1Nine (z := z) h D,
-    conjZ_sigma2_eq_one_spin (z := z) D h hq₂, inv_one, mul_one]
-
 private theorem sigma1Nine_mul_sigma2_inv_pow_three_spin (h : Tim79a.ParrottHyp z)
     {σ₂ : ↥(H z)} (hσ₂ : orderOf σ₂ = 3)
     (hq₂ : qH (z := z) D σ₂ = (⟨sigma2, sigma2_mem_A⟩ : QA45.originalSubgroup))
@@ -87,7 +75,7 @@ theorem exists_conj_mem_isSylowOf_centralizer_sigma1Nine_mul_inv (h : Tim79a.Par
   let σ : ↥(H z) := sigma1Nine (z := z) D * σ₂⁻¹
   have hσ3 : σ ^ 3 = 1 := sigma1Nine_mul_sigma2_inv_pow_three_spin (z := z) D h hσ₂ hq₂ hc₂
   have hZσ : conjZ z σ = 1 :=
-    conjZ_sigma1Nine_mul_sigma2_inv_eq_one_spin (z := z) D h hq₂
+    conjZ_sigma1Nine_mul_inv (z := z) D h hq₂
   by_cases hZj : j ∈ centerIn (J z)
   · have hmemT : j ∈ T₂ := centerIn_J_le_of_isSylowOf_centralizer h hZσ hT₂ hZj
     exact ⟨1, (H z).one_mem, by simpa using hmemT⟩
@@ -144,7 +132,7 @@ private theorem four_le_fixDimV_sigma_mul_of_mem_centerIn_spin (h : Tim79a.Parro
   let σ : ↥(H z) := sigma1Nine (z := z) D * σ₂⁻¹
   have hσ3 : σ ^ 3 = 1 := sigma1Nine_mul_sigma2_inv_pow_three_spin (z := z) D h hσ₂ hq₂ hc₂
   have hZσ : conjZ z σ = 1 :=
-    conjZ_sigma1Nine_mul_sigma2_inv_eq_one_spin (z := z) D h hq₂
+    conjZ_sigma1Nine_mul_inv (z := z) D h hq₂
   have hfix4 : fixDimV h σ = 4 :=
     fixDimV_sigma1Nine_mul_sigma2_inv_eq_four_of_spin (z := z) D h P hP hq₂
   obtain ⟨hxT, hxcentT⟩ := Subgroup.mem_inf.mp hx
@@ -290,7 +278,7 @@ private theorem mem_centerIn_J_of_mem_centerIn_spin (h : Tim79a.ParrottHyp z)
   let σ : ↥(H z) := sigma1Nine (z := z) D * σ₂⁻¹
   have hσ3 : σ ^ 3 = 1 := sigma1Nine_mul_sigma2_inv_pow_three_spin (z := z) D h hσ₂ hq₂ hc₂
   have hZσ : conjZ z σ = 1 :=
-    conjZ_sigma1Nine_mul_sigma2_inv_eq_one_spin (z := z) D h hq₂
+    conjZ_sigma1Nine_mul_inv (z := z) D h hq₂
   obtain ⟨hxT, hxcentT⟩ := Subgroup.mem_inf.mp hx
   have hxσ : x' * σ = σ * x' := by
     apply Subtype.ext

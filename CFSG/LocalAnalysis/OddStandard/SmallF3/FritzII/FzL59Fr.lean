@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.FritzII.FzL59Dict
 
 import CFSG.LocalAnalysis.OddStandard.SmallF3.FritzII.FzL59R6
+import CFSG.Mathlib.Algebra.Group.Basic
 
 public section
 
@@ -151,19 +152,13 @@ private theorem fz59f_conj2 (h : rho * rho * rho = 1) (a : G) :
     _ = rho⁻¹ * a * (rho⁻¹ * rho⁻¹) := by rw [← e]
     _ = rho⁻¹ * a * rho := by rw [e']
 
-private theorem fz59f_conj3 (h : rho * rho * rho = 1) (a : G) :
-    rho * (rho * (rho * a * rho⁻¹) * rho⁻¹) * rho⁻¹ = a := by
-  calc rho * (rho * (rho * a * rho⁻¹) * rho⁻¹) * rho⁻¹
-      = (rho * rho * rho) * a * (rho * rho * rho)⁻¹ := by group
-    _ = a := by rw [h]; group
-
 theorem fz59f_rho_b (h : rho * rho * rho = 1) (i : Fin 3) (k : Fin 2) :
     rho * fz59fFrame rho a0 a1 i k * rho⁻¹ = fz59fFrame rho a0 a1 (i + 1) k := by
   fin_cases i <;> fin_cases k
   · rfl
   · rfl
-  · exact fz59f_conj3 h a0
-  · exact fz59f_conj3 h a1
+  · exact r10_conj3 h a0
+  · exact r10_conj3 h a1
   · rfl
   · rfl
 
@@ -249,9 +244,6 @@ theorem fz59f_grid {t s lam : G} (hq : IsQ8Pair a0 a1) (hρ : rho * rho * rho = 
     · exact hl0
     · exact hl1
 
-theorem fz59f_commute_of_comm {r y : G} (h : r * y * r⁻¹ * y⁻¹ = 1) : Commute r y :=
-  mul_inv_eq_iff_eq_mul.mp (mul_inv_eq_one.mp h)
-
 theorem fz59f_comm_one {r y : G} (h : Commute r y) : r * y * r⁻¹ * y⁻¹ = 1 := by
   rw [h.eq]
   group
@@ -332,7 +324,7 @@ theorem fz59f_F2 {R : Subgroup G} (hq : IsQ8Pair a0 a1)
     ∀ x ∈ ({a0, a1} : Set G), ∀ y ∈ ({a0, a1} : Set G), Commute (rho * x * rho⁻¹) y := by
   have hzz : a0 ^ 2 * a0 ^ 2 = 1 := hq.sq_mul_sq
   intro x hx y hy
-  apply fz59f_commute_of_comm
+  apply commute_of_comm_eq_one
   rcases hF1 _ (hR x (ha x hx)) y hy with h1 | h1
   · exact h1
   · exfalso

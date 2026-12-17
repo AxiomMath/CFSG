@@ -9,6 +9,8 @@ import CFSG.RankThree.PartTwo.Sec16.Item162Proof
 import CFSG.RankThree.PartTwo.Sec12.Item122
 import CFSG.GroupTheory.PCore.OpenTransport
 public import CFSG.RankThree.PartTwo.Sec16.Item163ResProofA7Norm
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.RankThree.PartTwo.Sec6.Item612Core
 
 public section
 
@@ -21,10 +23,6 @@ open CFSG CFSG.RankThree CFSG.RankThree.LocalRank CFSG.RankThree.PartTwo
 namespace Res3LeA7
 
 variable {G : Type} [Group G] [Finite G]
-
-omit [Finite G] in
-theorem pCoreOf_eq_map (L : Subgroup G) :
-    CFSG.Open.pCoreOf 2 L = (CFSG.pCore 2 ↥L).map L.subtype := CFSG.openPCoreOf_eq_map_pCore 2 L
 
 theorem theta_eq_pCore_two
     (h135 : Item135) {A : Subgroup G} {e : G} {Le : Subgroup G}
@@ -42,7 +40,7 @@ theorem eq_delta_of_a7 {A : Subgroup G} {e : G} {Le : Subgroup G} (he : Sec15R G
     h7).trans (sSup_le fun Q hQ => ?_)) (delta_le Le)
   obtain ⟨hQL, hQ3, hAQ⟩ := hQ
   exact le_delta (mem_scriptQ_of_concl142 h142 he.zpowers_mem_omegaA ⟨hQL.trans
-    (he.toSec13Data.le_centralizer.trans (centralizer_singleton_le_normalizer_zpowers e)),
+    (he.toSec13Data.le_centralizer.trans (ggCentralizer_le_normalizer_zpowers e)),
     hQ3, hAQ⟩) hQL
 
 theorem mem_scriptY0
@@ -52,7 +50,7 @@ theorem mem_scriptY0
     (hO : CFSG.Open.pCoreOf 2 Le ≠ ⊥) : Le ∈ scriptY0 A (lB A) := by
   have hY : Le ∈ scriptY A := by
     refine ⟨fun htop => ?_, he.toSec13Data.le_normalizer⟩
-    apply Sec12.centralizer_ne_top_of_theoremFourHyp he.toTheoremFourHyp he.toSec13Data.ne_one
+    apply Proof1711.centralizer_ne_top he.toTheoremFourHyp he.toSec13Data.ne_one
     exact top_le_iff.mp (htop ▸ he.toSec13Data.le_centralizer)
   exact ⟨⟨hY, eq_oPrimeResidualOf_of_sec15R he, eq_delta_of_a7 he h142 h7,
     h135 G A e Le he.toSec13Data he.hypS_or_hypT⟩, hY, hO⟩
@@ -91,7 +89,7 @@ theorem exists_invariant_two_subgroup {A : Subgroup G} {e : G} {Le : Subgroup G}
   have hA9 : Nat.card Ebar = 9 := Proof171Gen.card_autThetaQuot_eq_nine hD
   obtain ⟨-, hZ, hinner, -, -⟩ :=
     KFacts.KS14.a7_facts (↥Le ⧸ aschbacherSolvableCore 3 ↥Le) ⟨φ⟩
-  have hinj := Proof171Gen.conj_injective_of_center_eq_bot hZ
+  have hinj := conj_injective_of_center_bot hZ
   have hEin : Ebar ≤ (MulAut.conj : (↥Le ⧸ aschbacherSolvableCore 3 ↥Le) →*
       MulAut (↥Le ⧸ aschbacherSolvableCore 3 ↥Le)).range := by
     intro τ hτ
@@ -181,7 +179,7 @@ theorem step163LeA7Norm_of_items
   have h142' : Concl142 A (lB A) := h142 G A c L h
   have hYY : Y ∈ scriptY A := hY.prop.1.1
   have hO : CFSG.Open.pCoreOf 2 Le = (aschbacherSolvableCore 3 ↥Le).map Le.subtype := by
-    rw [Res3LeA7.pCoreOf_eq_map, hθ]
+    rw [Quasithin.C2A3Orbits.pCoreOf_eq_map_pCore, hθ]
   have hcov' : Le = (Y ⊓ Le) ⊔ CFSG.Open.pCoreOf 2 Le := by
     rw [hO]
     exact le_antisymm (hcov.le.trans (sup_le_sup_right (le_inf hKY hKLe) _))
@@ -201,7 +199,7 @@ theorem step163LeA7Norm_of_items
       omega
     have hQLe : Q ≤ Le := hQYL.trans inf_le_right
     refine ⟨Q, ⟨⟨mem_scriptQ_of_concl142 h142' he ⟨hQLe.trans
-      (he'.toSec13Data.le_centralizer.trans (centralizer_singleton_le_normalizer_zpowers e)),
+      (he'.toSec13Data.le_centralizer.trans (ggCentralizer_le_normalizer_zpowers e)),
       (isPiSubgroup_piCompl_iff Nat.prime_three Q).mpr hQ3, hAQ⟩, le_inf
       ((hQLe.trans hLYe).trans Subgroup.le_normalizer)
       ((hQYL.trans inf_le_left).trans Subgroup.le_normalizer)⟩,

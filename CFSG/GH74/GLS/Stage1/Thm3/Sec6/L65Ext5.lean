@@ -1,6 +1,8 @@
 module
 
 public import CFSG.GH74.GLS.Stage1.Thm3.Sec6.L65Ext3
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Lattice_2
 
 public section
 
@@ -180,7 +182,7 @@ include h hAB
 theorem conj_a_of_mem_P (hII : II4_4_4_center) {p : G} (hp : p ∈ Pz S z) :
     p * a * p⁻¹ = a ∨ p * a * p⁻¹ = a⁻¹ := by
   rw [h.Pz_eq_sup hII] at hp
-  obtain ⟨p₁, hp₁, p₂, hp₂, rfl⟩ := M.mem_sup_of_commute (h.P_comm hII) hp
+  obtain ⟨p₁, hp₁, p₂, hp₂, rfl⟩ := HardMathSupport.Solomon.Coordinator.i224_mem_sup_of_comm (h.P_comm hII) hp
   have hc : p₂ * a = a * p₂ := (h.P_comm hII a hAB.ha p₂ hp₂).symm
   have e : p₁ * p₂ * a * (p₁ * p₂)⁻¹ = p₁ * a * p₁⁻¹ := by
     calc p₁ * p₂ * a * (p₁ * p₂)⁻¹ = p₁ * (p₂ * a) * p₂⁻¹ * p₁⁻¹ := by group
@@ -270,7 +272,7 @@ theorem center_mem_four (hII : II4_4_4_center) (h4hij : IVK_1_4hij_outer) {c : G
       _ = uElt t a * t := by rw [h.t_u hAB hII]
   have hβ_mem : b * (t * b * t⁻¹) ∈ Pz S z := by
     rw [h.Pz_eq_sup hII]
-    exact mul_mem (mem_sup_left hAB.hb) (mem_sup_right (h.b₂_mem hAB))
+    exact mul_mem (Subgroup.mem_sup_left hAB.hb) (Subgroup.mem_sup_right (h.b₂_mem hAB))
   have hβC : (b * (t * b * t⁻¹)) * uElt t a = uElt t a * (b * (t * b * t⁻¹)) := by
     have := h.beta_u hAB hII
     calc (b * (t * b * t⁻¹)) * uElt t a
@@ -311,7 +313,7 @@ theorem center_mem_four (hII : II4_4_4_center) (h4hij : IVK_1_4hij_outer) {c : G
       rw [h5, h.std.orderOf_z] at h4
       omega
   rw [h.Pz_eq_sup hII] at hcP
-  obtain ⟨p₁, hp₁, p₂, hp₂, hcdef⟩ := M.mem_sup_of_commute (h.P_comm hII) hcP
+  obtain ⟨p₁, hp₁, p₂, hp₂, hcdef⟩ := HardMathSupport.Solomon.Coordinator.i224_mem_sup_of_comm (h.P_comm hII) hcP
   obtain ⟨hp₁a, hp₂a₂⟩ := h.decomp_mem_zpowers hAB hII hp₁ hp₂ hcdef.symm hca hca₂
   obtain ⟨i, hi⟩ := Subgroup.mem_zpowers_iff.1 hp₁a
   obtain ⟨j, hj⟩ := Subgroup.mem_zpowers_iff.1 hp₂a₂
@@ -378,7 +380,7 @@ theorem fourth_power_centre (hII : II4_4_4_center) (h4hij : IVK_1_4hij_outer) :
       _ = uElt t a * t := by rw [h.t_u hAB hII]
   have hβ_mem : b * (t * b * t⁻¹) ∈ Pz S z := by
     rw [h.Pz_eq_sup hII]
-    exact mul_mem (mem_sup_left hAB.hb) (mem_sup_right (h.b₂_mem hAB))
+    exact mul_mem (Subgroup.mem_sup_left hAB.hb) (Subgroup.mem_sup_right (h.b₂_mem hAB))
   have hβC : (b * (t * b * t⁻¹)) * uElt t a = uElt t a * (b * (t * b * t⁻¹)) := by
     have := h.beta_u hAB hII
     calc (b * (t * b * t⁻¹)) * uElt t a

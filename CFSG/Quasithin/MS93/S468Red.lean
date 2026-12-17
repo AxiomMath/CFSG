@@ -13,6 +13,8 @@ public import CFSG.Quasithin.MS93.S4A431G
 public import CFSG.Quasithin.MS93.S4A433
 public import CFSG.Quasithin.MS93.S4ABridge
 public import CFSG.Quasithin.MS93.S4AL1
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Lattice_2
 
 public section
 
@@ -250,9 +252,9 @@ theorem toSL3_mem_of_commutator_mem_zh {k : ↥(stab (puAmalgam h.le) α)}
   have hZ : ⁅(u : 𝔘), (k : 𝔘)⁆ ∈ ZH 𝔛 β := hk u (uloc_le_zm h hfull hα u.2)
   have hU : ⁅(u : 𝔘), (k : 𝔘)⁆ ∈ Usup 𝔛 α β := by
     rw [zh_eq_usup_sup_zloc h hφ h464 hsq hα hαβ] at hZ
-    obtain ⟨a, ha, ζ, hζ, he⟩ := exists_mul_of_mem_sup_of_commute
+    obtain ⟨a, ha, ζ, hζ, he⟩ := HardMathSupport.Solomon.Coordinator.i224_mem_sup_of_comm
       (fun a ha b hb => commute_zh h (h464 α β hα hαβ ha) (zloc_le_zh h hfull hα hαβ hb)) hZ
-    have haU : a ∈ Uloc h.le L α := usup_le_uloc' h hfull hα hαβ ha
+    have haU : a ∈ Uloc h.le L α := S46.usup_le_uloc h hfull hα hαβ ha
     have hζU : ζ ∈ Uloc h.le L α := by
       have e : ζ = a⁻¹ * ⁅(u : 𝔘), (k : 𝔘)⁆ := by rw [he]; group
       rw [e]

@@ -8,6 +8,7 @@ import CFSG.LocalAnalysis.RankThreeCoreUniqueness.PerfectCoprimeLifts
 import CFSG.GroupTheory.PCore.OpenTransport
 public import CFSG.LocalAnalysis.AGLEmbedding.TwoCoreObstruction
 public import CFSG.LocalAnalysis.AGLEmbedding.WeakBlockInputs
+import CFSG.Shared.Open.Defs
 
 public section
 
@@ -27,15 +28,6 @@ section General
 
 variable {G : Type} [Group G]
 
-theorem glbIsMaxTwoLocal_of_isMaximalTwoLocal {M : Subgroup G}
-    (hM : CFSG.IsMaximalTwoLocal M) : CFSG.Open.GLBIsMaxTwoLocal M :=
-  ⟨hM.1, fun X hX hMX => by
-    by_contra hne
-    exact hM.2 X (lt_of_le_of_ne hMX (Ne.symm hne)) hX⟩
-
-theorem mem_pCore_iff {K : Subgroup G} (k : K) :
-    k ∈ CFSG.pCore 2 K ↔ (k : G) ∈ CFSG.Open.pCoreOf 2 K := (CFSG.mem_openPCoreOf_iff k).symm
-
 theorem nonempty_barM_mulEquiv {M L : Subgroup G} (hLM : L ≤ M)
     (h : L ⊓ CFSG.Open.pCoreOf 2 M = CFSG.Open.pCoreOf 2 L) :
     Nonempty (↥L ⧸ CFSG.pCore 2 ↥L ≃* ↥(barM M L)) := by
@@ -44,7 +36,7 @@ theorem nonempty_barM_mulEquiv {M L : Subgroup G} (hLM : L ≤ M)
   have hker : f.ker = CFSG.pCore 2 ↥L := by
     ext l
     rw [MonoidHom.mem_ker, hf, MonoidHom.comp_apply, QuotientGroup.mk'_apply,
-      QuotientGroup.eq_one_iff, mem_pCore_iff, mem_pCore_iff, ← h, Subgroup.coe_inclusion]
+      QuotientGroup.eq_one_iff, Quasithin.szN4_mem_pCore_iff, Quasithin.szN4_mem_pCore_iff, ← h, Subgroup.coe_inclusion]
     exact ⟨fun hl => ⟨l.2, hl⟩, fun hl => hl.2⟩
   have hrange : f.range = barM M L := by
     rw [hf, MonoidHom.range_comp, Subgroup.inclusion_range]
@@ -52,68 +44,29 @@ theorem nonempty_barM_mulEquiv {M L : Subgroup G} (hLM : L ≤ M)
   exact ⟨((QuotientGroup.quotientMulEquivOfEq hker).symm.trans
     (QuotientGroup.quotientKerEquivRange f)).trans (MulEquiv.subgroupCongr hrange)⟩
 
-theorem isQuasisimple_of_open {Q : Type*} [Group Q] (h : CFSG.Open.IsQuasisimple Q) :
-    CFSG.IsQuasisimple Q := by
-  obtain ⟨h1, h2⟩ := h
-  refine ⟨⟨h1⟩, h2, ?_⟩
-  by_contra hc
-  push Not at hc
-  have hZ : commutator Q ≤ Subgroup.center Q := by
-    rw [commutator_def, Subgroup.commutator_le]
-    intro x _ y _
-    rw [← QuotientGroup.eq_one_iff]
-    change QuotientGroup.mk' (Subgroup.center Q) ⁅x, y⁆ = 1
-    rw [map_commutatorElement, commutatorElement_eq_one_iff_mul_comm]
-    exact hc _ _
-  rw [h1] at hZ
-  have hall : ∀ q : Q ⧸ Subgroup.center Q, q = 1 := fun q => by
-    obtain ⟨x, rfl⟩ := QuotientGroup.mk_surjective q
-    exact (QuotientGroup.eq_one_iff x).mpr (hZ (Subgroup.mem_top x))
-  obtain ⟨a, b, hab⟩ := exists_pair_ne (Q ⧸ Subgroup.center Q)
-  exact hab ((hall a).trans (hall b).symm)
-
-theorem open_of_isQuasisimple {Q : Type*} [Group Q] (h : CFSG.IsQuasisimple Q) :
-    CFSG.Open.IsQuasisimple Q :=
-  ⟨h.1.commutator_eq_top, h.2.1⟩
-
-theorem inf_pCoreOf_le [Finite G] {M J : Subgroup G} (hJM : J ≤ M) :
-    J ⊓ CFSG.Open.pCoreOf 2 M ≤ CFSG.Open.pCoreOf 2 J :=
-  CFSG.LieType.BorelTits.le_pCoreOf_of_le_normalizer 2 inf_le_left
-    (fun _j hj => Subgroup.inf_normalizer_le_normalizer_inf ⟨Subgroup.le_normalizer hj,
-      CFSG.LieType.BorelTits.le_normalizer_pCoreOf 2 M (hJM hj)⟩)
-    ((CFSG.LieType.BorelTits.pCoreOf_isPGroup 2 M).to_le inf_le_right)
-
-theorem isSubnormal_subgroupOf_of_open {M Y : Subgroup G} (hY : CFSG.Open.IsSubnormal Y M) :
-    (Y.subgroupOf M).IsSubnormal := by
-  have h := CFSG.RankThreeCoreUniqueness.Helpers.cfsg_isSubnormal_comap M.subtype hY
-  have hM : M.comap M.subtype = ⊤ := Subgroup.subgroupOf_self M
-  rw [hM] at h
-  exact CFSG.ComponentClassification.Components.mathlib_subnormal_of_chain h
-    Subgroup.IsSubnormal.top
-
 theorem isTwoPrimeComponent_of_mem_oTwoComponentsIn [Finite G] {M K : Subgroup G}
     (hK : K ∈ oTwoComponentsIn M) : IsTwoPrimeComponent M K := by
   obtain ⟨hKM, ⟨-, hsn, -⟩⟩ := mem_oTwoComponentsIn_iff.mp hK
   have hinf : K ⊓ CFSG.Open.pCoreOf 2 M = CFSG.Open.pCoreOf 2 K :=
-    le_antisymm (inf_pCoreOf_le hKM) (le_inf (CFSG.LieType.BorelTits.pCoreOf_le 2 K)
+    le_antisymm (Quasithin.C24Pf.inf_pCoreOf_le hKM) (le_inf (CFSG.LieType.BorelTits.pCoreOf_le 2 K)
       (Sec18.pCoreOf_le_pCoreOf_of_mem_oTwoComponentsIn hK))
   obtain ⟨e⟩ := nonempty_barM_mulEquiv hKM hinf
-  have hchain := CFSG.ComponentClassification.Components.chain_of_mathlib_subnormal hsn
+  have hchain := Open.IsSubnormal.of_mathlib hsn
   refine ⟨hKM, ?_, Sec18.commutator_eq_of_mem_oTwoComponentsIn hK, le_top, ?_, ?_⟩
-  · have h := CFSG.ComponentClassification.Components.chain_map M.subtype hchain
+  · have h := LocalAnalysis.GLTheoremA.I142N.isSubnormal_map M.subtype hchain
     rwa [Subgroup.map_subgroupOf_eq_of_le hKM, ← MonoidHom.range_eq_map,
       Subgroup.range_subtype] at h
-  · have h := CFSG.ComponentClassification.Components.chain_map
+  · have h := LocalAnalysis.GLTheoremA.I142N.isSubnormal_map
       (QuotientGroup.mk' (CFSG.pCore 2 ↥M)) hchain
     rwa [Subgroup.map_top_of_surjective _ (QuotientGroup.mk'_surjective _)] at h
-  · exact open_of_isQuasisimple (CFSG.LocalCores.isQuasisimple_of_mulEquiv e
+  · exact LocalAnalysis.GLTheoremA.T263.DX.open_of_native (CFSG.LocalCores.isQuasisimple_of_mulEquiv e
       (Sec18.isQuasisimple_of_mem_oTwoComponentsIn hK))
 
 theorem mem_oTwoComponentsIn_of_isTwoPrimeComponent {M L : Subgroup G}
     (hL : IsTwoPrimeComponent M L) : L ∈ oTwoComponentsIn M := by
   obtain ⟨e⟩ := nonempty_barM_mulEquiv hL.le hL.inf_twoCore
   exact Sec18.mem_oTwoComponentsIn_of_quasisimple hL.le hL.isSubnormal_subgroupOf hL.perfect
-    (CFSG.LocalCores.isQuasisimple_of_mulEquiv e.symm (isQuasisimple_of_open hL.component.2.2))
+    (CFSG.LocalCores.isQuasisimple_of_mulEquiv e.symm (Quasithin.C126.c126_isQuasisimple_of_open hL.component.2.2))
 
 end General
 
@@ -180,7 +133,7 @@ variable {G : Type} [Group G] [Finite G]
 theorem isScriptLBlock_of_inClassXBlock {M Y : Subgroup G} (hYM : Y ≤ M)
     (hY : CFSG.Open.IsSubnormal Y M) (hX : AGLEmbedding.InClassXBlock Y) : IsScriptLBlock M Y := by
   obtain ⟨hs, hX⟩ := hX
-  refine ⟨⟨IsShort2.isShort hs, hYM, isSubnormal_subgroupOf_of_open hY⟩, ?_⟩
+  refine ⟨⟨IsShort2.isShort hs, hYM, ClassicalInvolution.Q3.M.isSubnormal_subgroupOf_top' hY⟩, ?_⟩
   rcases hX with ⟨n, -, hlin⟩ | ⟨n, -, halt⟩
   · exact Or.inl ⟨n, hlin⟩
   · exact Or.inr (Or.inl ⟨2 * n + 1, isAltNaturalType_of_isAltType ⟨n, rfl⟩ halt⟩)
@@ -241,14 +194,14 @@ theorem ne_top (h : Setting194 G A M H) : M ≠ ⊤ := by
   exact h.mem_scriptM_H.1.2 M (lt_of_le_of_ne (hM ▸ le_top) h.ne) h.mem_scriptM.1.1
 
 theorem isKGroup (h : Setting194 G A M H) : CFSG.Open.IsKGroup ↥M :=
-  CFSG.KCore.KProperNonab.kGroupNonab CFSG.Open.isCatalogGroup_isoInvariant h.kProper M h.ne_top
+  CFSG.KCore.KProperNonab.kGroupNonab LocalAnalysis.GLTheoremA.H248.isoInvariant_isCatalogGroup h.kProper M h.ne_top
 
 theorem asc81bHyp (h : Setting194 G A M H) : Asc81bHyp M (CFSG.Open.pCoreOf 2 H) where
   twoRadical := ⟨h.twoCore_le_M, h.twoCore_ne_bot, h.twoCore_eq⟩
   charTwo := h.charTwoType M h.mem_scriptM.1.1
   cgs := by
     rw [AGLEmbedding.maxTwoLocal_cgsIn_eq_inf
-      (glbIsMaxTwoLocal_of_isMaximalTwoLocal h.mem_scriptM_H.1), h.normalizer_twoCore]
+      (CGT.Foote82.glb_of_isMaximalTwoLocal h.mem_scriptM_H.1), h.normalizer_twoCore]
 
 theorem mem_scriptJ_iff (h : Setting194 G A M H) {K : Subgroup G} :
     K ∈ scriptJ M H ↔ IsWeakSBlock M (CFSG.Open.pCoreOf 2 H) K := by
@@ -287,7 +240,7 @@ theorem scriptJ_nonempty (h : Setting194 G A M H) (h84 : Asc81bEightFour) (h316 
     intro hle
     apply h.not_twoCore_le
     intro x hx
-    exact (mem_pCore_iff (⟨x, h.twoCore_le_M hx⟩ : M)).mp
+    exact (Quasithin.szN4_mem_pCore_iff (⟨x, h.twoCore_le_M hx⟩ : M)).mp
       (hle (Subgroup.mem_subgroupOf.mpr hx))
   rcases AGLEmbedding.exists_component_not_le_normalizer_or_not_le_centralizer hS2 hSQ with
     ⟨Lbar, hLbar, hnot⟩ | hodd
@@ -306,3 +259,30 @@ end Item194Proof
 open Item194Proof
 
 end CFSG.RankThree.PartTwo.Sec19
+
+end
+
+namespace CFSG.RankThree.PartTwo.Late
+open CFSG
+variable {G : Type} [Group G] [Finite G] {K : Subgroup G} {c : G}
+
+public theorem step1923_five_orderOf_mk {K : Subgroup G} {c : G} (hcK : c ∈ K)
+    (h3 : orderOf c = 3) :
+    orderOf (QuotientGroup.mk' (CFSG.pCore 2 K) (⟨c, hcK⟩ : K)) = 3 := by
+  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
+  have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
+  have hc3 : c ^ 3 = 1 := by rw [← h3]; exact pow_orderOf_eq_one c
+  apply orderOf_eq_prime
+  · have hx3 : (⟨c, hcK⟩ : K) ^ 3 = 1 := Subtype.ext (by simpa using hc3)
+    rw [← map_pow, hx3, map_one]
+  · intro h1
+    rw [QuotientGroup.mk'_apply, QuotientGroup.eq_one_iff] at h1
+    have hcO : c ∈ CFSG.Open.pCoreOf 2 K := (Sec17.PropU.pu_mem_pCoreOf_iff _).mpr h1
+    obtain ⟨k, hk⟩ := CFSG.LieType.BorelTits.pCoreOf_isPGroup 2 K ⟨c, hcO⟩
+    have hck : c ^ 2 ^ k = 1 := by simpa using congrArg Subtype.val hk
+    have hdvd : 3 ∣ 2 ^ k := by
+      rw [← h3]; exact orderOf_dvd_of_pow_eq_one hck
+    have := Nat.Prime.dvd_of_dvd_pow Nat.prime_three hdvd
+    norm_num at this
+
+end CFSG.RankThree.PartTwo.Late

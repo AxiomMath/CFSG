@@ -201,3 +201,139 @@ end Defs
         θ.ker ≤ Subgroup.center (Su K p f (n + 1))
 
 end CFSG.ClassicalInvolution.Phan
+
+end
+
+namespace CFSG.ClassicalInvolution.Models
+open Matrix
+open CFSG.ClassicalInvolution.Phan
+open CFSG.LieType.Universal.Unitary
+open CFSG.LieType.BorelTits
+open scoped MatrixGroups
+variable {K : Type} [Field K] [Finite K] {p : ℕ} {f : ℕ} [Fact p.Prime] [CharP K p]
+
+public theorem unitaryBlockStandardPair_map {X Y : Type} [Group X] [Group Y] {W U V : Subgroup X}
+    (h : UnitaryBlockStandardPair K p f W U V) (φ : X →* Y) (hφ : Function.Injective φ) :
+    UnitaryBlockStandardPair K p f (W.map φ) (U.map φ) (V.map φ) := by
+  obtain ⟨θ, c, hrange, hker, h'⟩ := h
+  refine ⟨φ.comp θ, c, ?_, ?_, ?_⟩
+  · rw [MonoidHom.range_comp, hrange]
+  · rwa [MonoidHom.ker_comp_of_injective θ φ hφ]
+  · rcases h' with ⟨h1, h2⟩ | ⟨h1, h2⟩
+    · left
+      rw [← Subgroup.map_map, ← Subgroup.map_map, h1, h2]
+      exact ⟨rfl, rfl⟩
+    · right
+      rw [← Subgroup.map_map, ← Subgroup.map_map, h1, h2]
+      exact ⟨rfl, rfl⟩
+
+end CFSG.ClassicalInvolution.Models
+
+namespace CFSG.StandardType
+open CFSG.LieType.Universal
+open CFSG.ClassicalInvolution.Phan
+open CFSG.LieType.Universal.Unitary
+open CFSG.LieType.BorelTits
+open Matrix
+open scoped MatrixGroups
+
+public theorem ggPhanNSAGenAux_card_su_two (K : Type) [Field K] [Finite K] (p f : ℕ)
+    [Fact p.Prime] [CharP K p] (hK : Nat.card K = (p ^ f) ^ 2) :
+    Nat.card (Su K p f 2) = p ^ f * ((p ^ f) ^ 2 - 1) := by
+  obtain ⟨P, hP⟩ := exists_wittMatrix (F := K) (p := p) (f := f) hK 2
+  rw [← Nat.card_congr (conjEquiv P hP).toEquiv]
+  exact CFSG.LieType.Steinberg.card_SU_two hK
+
+end CFSG.StandardType
+
+namespace CFSG.ClassicalInvolution.Generic
+open scoped MatrixGroups
+variable {X : Type} [Group X]
+
+public theorem unitaryBlockStandardPair_symm {K : Type} [Field K] [Finite K] {p f : ℕ} [Fact p.Prime]
+    [CharP K p] {W U V : Subgroup X} (h : Phan.UnitaryBlockStandardPair K p f W U V) :
+    Phan.UnitaryBlockStandardPair K p f W V U := by
+  obtain ⟨θ, c, hr, hk, h1 | h1⟩ := h
+  · exact ⟨θ, c, hr, hk, Or.inr h1⟩
+  · exact ⟨θ, c, hr, hk, Or.inl h1⟩
+
+end CFSG.ClassicalInvolution.Generic
+
+namespace CFSG.ClassicalInvolution.PhanDn.QTwo
+open Matrix
+open CFSG.ClassicalInvolution.Phan
+open CFSG.LieType.Universal.Unitary
+open CFSG.LieType.BorelTits
+variable {K : Type} [Field K] [Finite K] [CharP K 2]
+
+public theorem _root_.CFSG.StandardType.QTwo.qTwoS34_card_Su_two (hK : Nat.card K = 4) : Nat.card (Su K 2 1 2) = 6 := by
+  have hF : Nat.card K = (2 ^ 1) ^ 2 := by rw [hK]; norm_num
+  obtain ⟨P, hP⟩ := exists_wittMatrix (F := K) (p := 2) (f := 1) hF 2
+  rw [← Nat.card_congr (conjEquiv P hP).toEquiv,
+    CFSG.LieType.Steinberg.card_SU_two hF]
+  norm_num
+
+end CFSG.ClassicalInvolution.PhanDn.QTwo
+
+namespace CFSG.ClassicalInvolution.PhanD4
+open CFSG.LieType.Universal
+open CFSG.ClassicalInvolution
+open CFSG.ClassicalInvolution.Phan (UnitaryBlockStandardPair Su B12 B23)
+open CFSG.LieType.Steinberg
+open scoped MatrixGroups commutatorElement
+variable {K : Type} [Field K] [Finite K] {p : ℕ} {f : ℕ} [Fact p.Prime] [CharP K p]
+
+public theorem B12_inf_B23 : B12 K p f ⊓ B23 K p f = ⊥ := by
+  rw [eq_bot_iff]
+  rintro g ⟨⟨A, rfl⟩, ⟨A', hA'⟩⟩
+  rw [Subgroup.mem_bot]
+  have h' := congrArg (fun g : Su K p f 3 => ((g : GL (Fin 3) K) : Matrix (Fin 3) (Fin 3) K)) hA'
+  simp only [coe_embSUid] at h'
+  have e00 := congrFun (congrFun h' 0) 0
+  have e01 := congrFun (congrFun h' 0) 1
+  have e10 := congrFun (congrFun h' 1) 0
+  simp [embPair] at e00 e01 e10
+  have hdet := A.2.1
+  rw [Matrix.det_fin_two] at hdet
+  have e11 : ((A : GL (Fin 2) K) : Matrix (Fin 2) (Fin 2) K) 1 1 = 1 := by
+    rw [← e00, ← e01, ← e10] at hdet
+    simpa using hdet
+  have hA1 : A = 1 := by
+    refine Subtype.ext (Units.ext (Matrix.ext fun i j => ?_))
+    fin_cases i <;> fin_cases j <;> simp [← e00, ← e01, ← e10, e11]
+  rw [hA1, map_one]
+
+end CFSG.ClassicalInvolution.PhanD4
+
+namespace CFSG.ClassicalInvolution.Phan.Q3G
+open CFSG.ClassicalInvolution.Phan
+open scoped Matrix
+
+public theorem _root_.CFSG.LocalAnalysis.UniquenessCase.PartOne.Section8.blockMat_map_SU {F F' : Type*} [Field F] [Field F'] (f : F →+* F') {m k i : Nat}
+    (A : Matrix (Fin k) (Fin k) F) : (blockMat m i A).map f = blockMat m i (A.map f) := by
+  have hL : (blockSel F m k i).map f = blockSel F' m k i := by
+    ext a j
+    simp only [Matrix.map_apply, blockSel_apply]
+    split_ifs <;> simp
+  have hLt : ((blockSel F m k i)ᵀ).map f = (blockSel F' m k i)ᵀ := by
+    rw [Matrix.transpose_map, hL]
+  have hN : (A - 1).map f = A.map f - 1 := by
+    rw [Matrix.map_sub _ (map_sub f), Matrix.map_one _ (map_zero f) (map_one f)]
+  unfold blockMat
+  rw [Matrix.map_add _ (map_add f), Matrix.map_one _ (map_zero f) (map_one f), Matrix.map_mul,
+    Matrix.map_mul, hL, hLt, hN]
+
+end CFSG.ClassicalInvolution.Phan.Q3G
+
+namespace CFSG.ClassicalInvolution.RouteD
+open CFSG.ClassicalInvolution.Phan
+open CFSG.LieType.Universal
+open scoped MatrixGroups
+
+public theorem typeU_standardPair_symm {K : Type} [Field K] [Finite K] {p f : ℕ} [Fact p.Prime]
+    [CharP K p] {X : Type} [Group X] {W U V : Subgroup X}
+    (h : UnitaryBlockStandardPair K p f W U V) : UnitaryBlockStandardPair K p f W V U := by
+  obtain ⟨θ, c, h1, h2, h3⟩ := h
+  exact ⟨θ, c, h1, h2, h3.symm⟩
+
+end CFSG.ClassicalInvolution.RouteD

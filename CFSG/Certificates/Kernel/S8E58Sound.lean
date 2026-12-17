@@ -3,6 +3,7 @@ module
 public import Certificates.Data.Kernel.S8E58K
 public import CFSG.Certificates.Kernel.Spor.PK.Basic
 public import CFSG.Quasithin.Vol2.Ch12Sec6S8Data
+import CFSG.Init.Data.Nat.Basic
 
 public section
 
@@ -15,8 +16,6 @@ structure TabOK (CM MT FX : Nat) : Prop where
   prod : ∀ a < 44, ∀ b < 44, cm CM a b = true → mt MT a b < 44 ∧ cmp (iv a) (iv b) = iv (mt MT a b)
   fix : ∀ a < 44, ∀ p < 8, ap (iv a) p = p ↔ (fx FX a).testBit p = true
   inj : ∀ a < 44, ∀ b < 44, iv a = iv b → a = b
-
-theorem iv43 : iv 43 = id8 := rfl
 
 theorem fx_lt (FX a : Nat) : fx FX a < 2 ^ 8 :=
   Nat.lt_of_le_of_lt Nat.and_le_right (by decide)
@@ -185,11 +184,6 @@ theorem contains_false {L : List Nat} {l : Nat} (hl : iv l ∉ L.map iv) : L.con
   intro hc
   rw [List.contains_iff_mem] at hc
   exact hl (List.mem_map_of_mem hc)
-
-omit T in
-theorem blt_t {a b : Nat} (h : a < b) : Nat.blt a b = true := by
-  rw [Nat.blt_eq]
-  exact h
 
 theorem max4_of {L : List Nat} {i j k l : Nat} (hi : i < 44) (hj : j < 44) (hk : k < 44)
     (hl : l < 44) (h : max4K CM L i j k l = true) :

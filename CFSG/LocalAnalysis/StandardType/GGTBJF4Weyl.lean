@@ -92,29 +92,6 @@ private theorem ggTBJ_conj_weylElt_rootDiagUnit_aux
     rw [h1, h2, h3]
   rw [hB']
 
-private theorem ggTBJ_corootPair_expand_aux
-    {τ : Tag}
-    {β : Fin τ.rank → ℤ} (hβ : IsRoot τ β) (v : Fin τ.rank → ℤ) :
-    corootPair β v = ∑ i : Fin τ.rank, v i * corootPair β (Pi.single i 1) := by
-  classical
-  have hv : v = ∑ i, v i • (Pi.single i 1 : Fin τ.rank → ℤ) := by
-    ext j
-    simp [Finset.sum_apply, Pi.single_apply]
-  have hlin : iform β v = ∑ i, v i * iform β (Pi.single i 1 : Fin τ.rank → ℤ) := by
-    conv_lhs => rw [hv]
-    rw [iform_finset_sum_right]
-    exact Finset.sum_congr rfl fun i _ => by rw [iform_smul_right]
-  have hpos : iform β β ≠ 0 := (iform_self_pos_of_isRoot hβ).ne'
-  apply mul_right_cancel₀ hpos
-  rw [corootPair_mul hβ v, hlin]
-  have hR : (∑ i : Fin τ.rank, v i * corootPair β (Pi.single i 1)) * iform β β =
-      ∑ i : Fin τ.rank, v i * (2 * iform β (Pi.single i 1)) := by
-    rw [Finset.sum_mul]
-    exact Finset.sum_congr rfl fun i _ => by
-      rw [mul_assoc, corootPair_mul hβ (Pi.single i 1)]
-  rw [hR, Finset.mul_sum]
-  exact Finset.sum_congr rfl fun i _ => by ring
-
 theorem ggTBJ_exists_weylElt
     (τ : Tag) {K : Type} [Field K] {β : Fin τ.rank → ℤ}
     (hβ : IsRoot τ β) :
@@ -162,7 +139,7 @@ theorem ggTBJ_corootPair_expand
     (τ : Tag) {β : Fin τ.rank → ℤ} (hβ : IsRoot τ β)
     (v : Fin τ.rank → ℤ) :
     corootPair β v = ∑ i : Fin τ.rank, v i * corootPair β (Pi.single i 1) := by
-  exact ggTBJ_corootPair_expand_aux hβ v
+  exact HardMathSupport.Timmesfeld.CrossChar.corootPair_eq_sum hβ v
 
 end CFSG.StandardType
 

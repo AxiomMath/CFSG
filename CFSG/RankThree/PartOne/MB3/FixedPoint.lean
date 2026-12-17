@@ -2,6 +2,8 @@ module
 
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.External.Huppert.V.theorem_8_14
 public import CFSG.Foundations.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 
@@ -90,28 +92,13 @@ end Holomorph
 
 section Main
 
-theorem map_center_eq_of_mulEquiv {K : Type} [Group K] (e : K ≃* K) :
-    (Subgroup.center K).map e.toMonoidHom = Subgroup.center K := by
-  have key : ∀ e : K ≃* K, ∀ z ∈ Subgroup.center K, e z ∈ Subgroup.center K := by
-    intro e z hz
-    rw [Subgroup.mem_center_iff]
-    intro w
-    have h := Subgroup.mem_center_iff.mp hz (e.symm w)
-    have := congrArg e h
-    simpa using this
-  apply le_antisymm
-  · rintro _ ⟨z, hz, rfl⟩
-    exact key e z hz
-  · intro z hz
-    exact ⟨e.symm z, key e.symm z hz, by simp⟩
-
 theorem exists_fixed_in_coset {K : Type} [Group K] [Finite K]
     (hZ : ¬ 7 ∣ Nat.card (Subgroup.center K)) (α : MulAut K) (hα7 : ∀ k : K, (α ^ 7) k = k)
     (k z₀ : K) (hz₀ : z₀ ∈ Subgroup.center K) (hk : α k = k * z₀) :
     ∃ w : K, k⁻¹ * w ∈ Subgroup.center K ∧ α w = w := by
   classical
   have hcenter : ∀ z ∈ Subgroup.center K, α z ∈ Subgroup.center K := fun z hz => by
-    have := map_center_eq_of_mulEquiv (K := K) α
+    have := KCOrthogonalDescent.map_center_equiv (G := K) α
     rw [← this]
     exact ⟨z, hz, rfl⟩
   let Ω := {w : K // k⁻¹ * w ∈ Subgroup.center K}
@@ -179,7 +166,7 @@ theorem exists_fixed_noncentral {K : Subgroup G} {c : G} (hK : CFSG.IsQuasisimpl
     rw [this, map_one]
   let ᾱ : MulAut (K ⧸ Subgroup.center K) :=
     QuotientGroup.congr (Subgroup.center K) (Subgroup.center K) α
-      (map_center_eq_of_mulEquiv (K := K) α)
+      (KCOrthogonalDescent.map_center_equiv (G := K) α)
   have hᾱ : ∀ k : K, ᾱ (k : K ⧸ Subgroup.center K) = ((α k : K) : K ⧸ Subgroup.center K) :=
     fun k => QuotientGroup.congr_mk _ _ α _ k
   have hᾱn : ∀ n : ℕ, ∀ k : K, (ᾱ ^ n) (k : K ⧸ Subgroup.center K) =

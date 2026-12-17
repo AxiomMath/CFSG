@@ -13,17 +13,11 @@ namespace CFSG.HardMathSupport.Cooperstein.Coordinator.EightFive
 
 open CFSG.Open CFSG.Quasithin CFSG.QuasithinUnique CFSG.Assembly.LowTwoRank Equiv Equiv.Perm
 
-theorem statedClassicalModel_of_alt8 {X : Type} [Group X] (e : X ≃* alternatingGroup (Fin 8)) :
-    StatedClassicalModel X .PSL 4 2 1 :=
-  ⟨⟨Nat.prime_two, le_rfl, by decide⟩, ZMod 2, inferInstance, inferInstance, by simp,
-    ⟨(e.trans CFSG.GH74.Exceptional.alternatingEightEquivGLFourTwo).trans
-      (CFSG.GH74.Exceptional.statedProjStatedSLEquivOfCardTwo (Nat.card_zmod 2) 4).symm⟩⟩
-
 theorem b42TypeL42_of_equiv {X : Type} [Group X] (hZ : Subgroup.center X = ⊥)
     (e : X ≃* alternatingGroup (Fin 8)) : B42TypeL42 X := by
   let e₁ : (X ⧸ Subgroup.center X) ≃* X :=
     (QuotientGroup.quotientMulEquivOfEq hZ).trans QuotientGroup.quotientBot
-  exact ⟨hZ, statedClassicalModel_of_alt8 (e₁.trans e), ⟨e₁.trans e⟩⟩
+  exact ⟨hZ, RankThree.PartTwo.Sec19.Census194.RonanC194.statedPSL_four_two_of_eight (e₁.trans e), ⟨e₁.trans e⟩⟩
 
 variable {V : Type} [CommGroup V] [Finite V] {H : Subgroup (MulAut V)} {ψ : ↥H →* Perm (Fin 8)}
 

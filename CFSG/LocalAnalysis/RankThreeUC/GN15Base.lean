@@ -5,6 +5,7 @@ import CFSG.LocalAnalysis.AGLEmbeddingD2.GN.Covered
 public import CFSG.Quasithin.Background.B6Basic
 public import CFSG.Quasithin.EmptyFaithful.S1412
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Section2.NormalizerLeNormalizerCentralizer
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -100,7 +101,7 @@ theorem normalizer_thompsonJ_subset_mul (hX : GNSetting X T) (h1 : T₁ ≤ omeg
     normalizer_le_normalizer_of_map_mulEquiv omegaOneCenterOf_map_mulEquiv J
   have hNK : N ≤ Subgroup.normalizer (K : Set X) := fun n hn =>
     Subgroup.inf_normalizer_le_normalizer_inf ⟨Subgroup.le_normalizer hn,
-      CFSG.GorensteinWalter.normalizer_le_normalizer_centralizer_subgroup E (hNE hn)⟩
+      normalizer_le_centralizer_normalizer E (hNE hn)⟩
   have hKN : K ≤ N := inf_le_left
   have hTsyl : IsSylowTwoOf T N := B6.isSylowTwoOf_mono hX.sylow hTN le_top
   have hKsyl : IsSylowTwoOf (T ⊓ K) K := B6.isSylowTwoOf_inf_normal hTsyl hKN hNK
@@ -141,7 +142,7 @@ theorem frattini_of_normal_thompsonJ_le (hX : GNSetting X T) {W : Subgroup X} (h
   obtain ⟨w, hw, n, hn, rfl⟩ := Subgroup.mem_sup_of_normal_left.mp hx
   refine ⟨w, hw, n, ?_, rfl⟩
   have hJTW : thompsonJ T ≤ T ⊓ W := le_inf (B6.thompsonJ_le T) hJ
-  have hEq : thompsonJ (T ⊓ W) = thompsonJ T := B6.thompsonJ_eq_of_le hJTW inf_le_left
+  have hEq : thompsonJ (T ⊓ W) = thompsonJ T := GammaExtra.thompsonJ_eq_of_le hJTW inf_le_left
   have := normalizer_le_normalizer_thompsonJ (T ⊓ W) hn.2
   rwa [hEq] at this
 

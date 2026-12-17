@@ -2,6 +2,8 @@ module
 
 public import CFSG.CGT.Foote82.T66.Proof511Core
 public import CFSG.CGT.Foote82.T66.CitedCaseI
+import CFSG.Mathlib.GroupTheory.IsSubnormal
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -100,7 +102,7 @@ theorem caseILemma511_of_inputs
         intro g
         have := congrArg Subtype.val (Subgroup.mem_center_iff.mp hcen ⟨(g : GLV V), h.le_J g.2⟩)
         exact Subtype.ext this
-      rw [center_eq_bot_of_simple hLn, Subgroup.mem_bot] at hcL
+      rw [GorensteinWalter.Helpers.center_eq_bot_of_noncommutative hLn, Subgroup.mem_bot] at hcL
       rw [hcL, orderOf_one] at hco
       exact absurd hco (by norm_num)
   ·

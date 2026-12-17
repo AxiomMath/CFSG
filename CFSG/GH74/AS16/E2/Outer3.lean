@@ -1,6 +1,7 @@
 module
 
 public import CFSG.GH74.AS16.E2.Outer2
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -9,9 +10,8 @@ namespace CFSG.GH74.AS16.E2
 open Subgroup CFSG CFSG.ComponentClassification.AschbacherTightEmbedding
   CFSG.ComponentClassification.LiteratureLocal.TightCommuting CFSG.ABGLocalTools
 open CFSG.GH74.E2 hiding Hyp
-open CFSG.GH74.AS16 (Pair LNormal InDelta lemma1642_one lemma1642_three lemma1642_four
-  lemma1652_one delta_nonempty inDelta_rightConjugate conjugate_centralizer
-  conjugate_centralizer_singleton isCompIn_conj conjugate_eq_self_iff zpow_eq_one_or_self)
+open CFSG.GH74.AS16 (Pair LNormal InDelta lemma1642_one lemma1642_three lemma1642_four lemma1652_one
+  delta_nonempty inDelta_rightConjugate conjugate_centralizer_singleton isCompIn_conj)
 open CFSG.GH74.Uniqueness (S_CorZD)
 
 section Finish
@@ -63,7 +63,7 @@ theorem Cfg.finish (h : Cfg G T z L) (hterm : GLS.IsTerminalPair 2 z L) (hZ : ce
   classical
   have hstd := h.isStandard' hterm hZ hR3
   have hN := h.lNormal
-  have hZ' := center_trivial hZ
+  have hZ' := eq_one_of_mem_centralizer_of_center_eq_bot hZ
   have hRD : R ⊓ centralizer (L : Set G) = ⊥ :=
     (lemma1642_one h.pair hN hstd hK' hR hRT).inf_eq_bot
   obtain ⟨g, hgK, hTg⟩ := lemma1642_four h.pair hN hstd hK'

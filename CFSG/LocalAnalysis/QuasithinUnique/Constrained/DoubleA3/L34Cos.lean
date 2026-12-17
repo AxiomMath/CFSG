@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.DoubleA3.L34T
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.DoubleA3.L34G2
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
 
 public section
 
@@ -24,7 +25,7 @@ theorem exists_coset_involution (hL : L27Aut Y) (hcard : Nat.card Y = 168)
   obtain ⟨k₀, hk₀⟩ := hL.out_mul t α ht hα
   have hk₀P : k₀ ∈ P := by
     have : k₀ ∈ normalizer (P : Set Y) := by
-      apply mem_normalizer_of_conj_mem
+      apply mem_normalizer_of_forall_conj_mem
       intro a ha
       rw [← hk₀]
       exact htP _ (hαP a ha)

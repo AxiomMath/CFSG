@@ -3,6 +3,8 @@ module
 public import CFSG.RankThree.PartOne.SolD3.Block
 public import CFSG.CGT.PushingUpLit.SolK.Tight
 import CFSG.LocalAnalysis.ComponentClassification.TightEmbeddingConjugate
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -43,7 +45,7 @@ theorem M_normalizes_W : ∀ m ∈ M, ∀ w ∈ pCoreOf 2 X, m * w * m⁻¹ ∈ 
 
 theorem W_le_Q : pCoreOf 2 X ≤ pCoreOf 2 M :=
   le_pCoreOf_of_normalized ((pCoreOf_le_self X).trans h.le)
-    (fun _ hm _ hw => h.W_normalized hm hw) (isPGroup_pCoreOf' X)
+    (fun _ hm _ hw => h.W_normalized hm hw) (LocalAnalysis.UniquenessCase.UC6S846.isPGroup_pCoreOf X)
 
 theorem normalizer_Q_eq (hb : Blk3 X a) :
     Subgroup.normalizer (pCoreOf 2 M : Set G) = M := by
@@ -60,7 +62,7 @@ theorem normalizer_Q_eq (hb : Blk3 X a) :
     apply hb.W_ne_bot
     exact le_bot_iff.1 (hbot ▸ h.W_le_Q)
   have hloc : IsPLocal 2 (Subgroup.normalizer (pCoreOf 2 M : Set G)) :=
-    ⟨pCoreOf 2 M, hne, isPGroup_pCoreOf' M, rfl⟩
+    ⟨pCoreOf 2 M, hne, LocalAnalysis.UniquenessCase.UC6S846.isPGroup_pCoreOf M, rfl⟩
   by_contra hne'
   exact h.maxLocal.2 _ (lt_of_le_of_ne hM (Ne.symm hne')) hloc
 
@@ -109,7 +111,7 @@ theorem centralizer_X_le_M (hb : Blk3 X a) : Subgroup.centralizer (X : Set G) �
     have := pCoreOf_normalized X (X.inv_mem hx) hy
     simpa [mul_assoc] using this
   have hloc : IsPLocal 2 (Subgroup.normalizer (pCoreOf 2 X : Set G)) :=
-    ⟨pCoreOf 2 X, hb.W_ne_bot, isPGroup_pCoreOf' X, rfl⟩
+    ⟨pCoreOf 2 X, hb.W_ne_bot, LocalAnalysis.UniquenessCase.UC6S846.isPGroup_pCoreOf X, rfl⟩
   have hle := local_le_of_unique h.unique hloc hX
   intro c hc
   have hcN : c ∈ Subgroup.normalizer (X : Set G) :=
@@ -202,12 +204,12 @@ theorem rOf_eq_pCoreOf_C (hb : Blk3 X a) :
     (Subgroup.mem_normalizer_iff.1 (h.M_le_normalizer_C hm) c).1 hc
   refine le_antisymm ?_ ?_
   · refine le_pCoreOf_of_normalized (fun r hr => hr.2) (fun c hc r hr => ?_)
-      (isPGroup_of_le (isPGroup_pCoreOf' M) inf_le_left)
+      (S36_isPGroup_mono (LocalAnalysis.UniquenessCase.UC6S846.isPGroup_pCoreOf M) inf_le_left)
     exact Subgroup.mem_inf.2 ⟨pCoreOf_normalized M (hCM hc) hr.1, hCnorm c (hCM hc) r hr.2⟩
   · intro x hx
     have hQ : pCoreOf 2 C ≤ pCoreOf 2 M :=
       le_pCoreOf_of_normalized ((pCoreOf_le_self C).trans hCM)
-        (fun m hm y hy => pCoreOf_normalized_of_normal hCnorm hm hy) (isPGroup_pCoreOf' C)
+        (fun m hm y hy => pCoreOf_normalized_of_normal hCnorm hm hy) (LocalAnalysis.UniquenessCase.UC6S846.isPGroup_pCoreOf C)
     exact ⟨hQ hx, pCoreOf_le_self C hx⟩
 
 theorem R_normalized {m r : G} (hm : m ∈ M) (hr : r ∈ rOf M X) : m * r * m⁻¹ ∈ rOf M X := by
@@ -237,7 +239,7 @@ theorem q_comm_W (hb : Blk3 X a) {q : G} (hq : q ∈ pCoreOf 2 M) :
     ∀ w ∈ pCoreOf 2 X, q * w * q⁻¹ = w := by
   have hqM : q ∈ M := pCoreOf_le_self M hq
   refine centralizes_of_commutator hb h.M_normalizes_W (h.le hb.mem) hqM ?_ ?_
-  · obtain ⟨k, hk⟩ := isPGroup_pCoreOf' M ⟨q, hq⟩
+  · obtain ⟨k, hk⟩ := LocalAnalysis.UniquenessCase.UC6S846.isPGroup_pCoreOf M ⟨q, hq⟩
     exact ⟨k, by simpa using congrArg Subtype.val hk⟩
   · have := XNorm.commutator_Q_X_le_Y h.xnorm hq hb.mem
     simpa [commutatorElement_def] using this
@@ -369,7 +371,7 @@ theorem exists_mul_centralizer (hb : Blk3 X a) {k : G} (hkM : k ∈ M)
           rw [conj_pow]
           group
       _ = y * a ^ j := by rw [hk'W y hy, hk'a]
-  exact (comm_of_conj_eq hk'X).symm
+  exact (comm_of_conj' hk'X).symm
 
 theorem q_eq_W_mul_R (hb : Blk3 X a) {q : G} (hq : q ∈ pCoreOf 2 M) :
     ∃ w ∈ pCoreOf 2 X, ∃ r ∈ rOf M X, q = w * r := by

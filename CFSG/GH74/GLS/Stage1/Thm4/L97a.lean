@@ -25,14 +25,14 @@ theorem b8_ne : b8 ≠ 1 := by decide
 
 theorem ab8_ne : a8 * b8 ≠ 1 := by decide
 
-theorem a8_supp : a8.support.card = 8 := by decide
+theorem a8_supp : a8.supportFinset.card = 8 := by decide
 
-theorem b8_supp : b8.support.card = 8 := by decide
+theorem b8_supp : b8.supportFinset.card = 8 := by decide
 
-theorem ab8_supp : (a8 * b8).support.card = 8 := by decide
+theorem ab8_supp : (a8 * b8).supportFinset.card = 8 := by decide
 
 theorem cycleType_of_sq {σ : Perm (Fin 8)} (h2 : σ * σ = 1) (h1 : σ ≠ 1)
-    (hs : σ.support.card = 8) : σ.cycleType = {2, 2, 2, 2} := by
+    (hs : σ.supportFinset.card = 8) : σ.cycleType = {2, 2, 2, 2} := by
   have hp : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   have hord : orderOf σ = 2 := orderOf_eq_prime (by rw [sq]; exact h2) h1
   obtain ⟨m, hm⟩ := Equiv.Perm.cycleType_prime_order (σ := σ) (by rw [hord]; exact Nat.prime_two)

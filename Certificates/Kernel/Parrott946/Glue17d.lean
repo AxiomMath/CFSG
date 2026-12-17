@@ -31,20 +31,20 @@ theorem eq22_of_mul17 {p q r s : ℕ} {gp gq gr gs : P45} (hp : PRep 45 6 p gp)
 
 theorem eq_of_eqP {P Q : ℕ} {g h : P45} (e : eqP 45 6 P Q = true) (hP : PRep 45 6 P g)
     (hQ : PRep 45 6 Q h) : g = h := by
-  simpa using mul_eq_of_eq22 hP prep_pid hQ prep_pid e
+  simpa using mul_eq_of_eq22 hP KernelA45.prep_pid hQ KernelA45.prep_pid e
 
 theorem b5_facts : b5 * b5 * (b5 * b5) * b5 = 1 ∧ b5 ≠ 1 ∧ b5 * (u * v) = u * v * b5 ∧
     wv17 11 * b5 = b5 * b5 * wv17 11 ∧ t * (u * v) = u * v * t := by
   have h := c17_b5
-  simp only [strictB_eq', Bool.and_eq_true, Bool.not_eq_true'] at h
+  simp only [CFSG.KS.PF.strictB_eqP, Bool.and_eq_true, Bool.not_eq_true'] at h
   obtain ⟨⟨⟨⟨h1, h2⟩, h3⟩, h4⟩, h5⟩ := h
   have hb := prep_b5
   have hb2 := prep_pc hb hb
   have hw := (prep_wE (k := 11) (by norm_num)).1
-  refine ⟨eq_of_eqP h1 (prep_pc (prep_pc hb2 hb2) hb) prep_pid, fun e => ?_,
+  refine ⟨eq_of_eqP h1 (prep_pc (prep_pc hb2 hb2) hb) KernelA45.prep_pid, fun e => ?_,
     comm_of_cmm hb prep_uv h3, mul_eq_of_eq22 hw hb hb2 hw h4, comm_of_cmm prep_t prep_uv h5⟩
   have h0 : eqP 45 6 (wE 10) (pidn 45 6) = true :=
-    eq22_of_mul17 hb prep_pid prep_pid prep_pid (by rw [e])
+    eq22_of_mul17 hb KernelA45.prep_pid KernelA45.prep_pid KernelA45.prep_pid (by rw [e])
   rw [h0] at h2
   exact absurd h2 (by decide)
 
@@ -64,17 +64,17 @@ theorem rels17 : alpha2 * (beta2 * alpha2) = beta2 * 1 ∧ alpha2 * sigma1 = sig
     u * t * (v * beta) = v * beta * (u * t) ∧
     v * beta * (sigma1 * sigma2) = sigma1 * sigma2 * (v * beta) := by
   have h := c17_rels
-  simp only [strictB_eq', Bool.and_eq_true] at h
+  simp only [CFSG.KS.PF.strictB_eqP, Bool.and_eq_true] at h
   obtain ⟨⟨⟨⟨⟨⟨⟨⟨h1, h2⟩, h3⟩, h4⟩, h5⟩, h6⟩, h7⟩, h8⟩, h9⟩ := h
   have hvb := prep_pc prep_v prep_beta
   have hs22 := prep_pc prep_sg2 prep_sg2
   have htv := prep_pc prep_t hvb
-  exact ⟨mul_eq_of_eq22 prep_a2 (prep_pc prep_b2 prep_a2) prep_b2 prep_pid h1,
+  exact ⟨mul_eq_of_eq22 prep_a2 (prep_pc prep_b2 prep_a2) prep_b2 KernelA45.prep_pid h1,
     comm_of_cmm prep_a2 prep_sg1 h2, comm_of_cmm prep_b2 prep_sg1 h3,
-    mul_eq_of_eq22 (prep_pc hs22 prep_sg2) prep_pid prep_pid prep_pid h4,
+    mul_eq_of_eq22 (prep_pc hs22 prep_sg2) KernelA45.prep_pid KernelA45.prep_pid KernelA45.prep_pid h4,
     comm_of_cmm prep_uv (prep_pc prep_sg1 hs22) h5,
-    mul_eq_of_eq22 (prep_pc hvb hvb) prep_pid prep_pid prep_pid h6,
-    mul_eq_of_eq22 (prep_pc htv htv) prep_pid prep_ut prep_pid h7,
+    mul_eq_of_eq22 (prep_pc hvb hvb) KernelA45.prep_pid KernelA45.prep_pid KernelA45.prep_pid h6,
+    mul_eq_of_eq22 (prep_pc htv htv) KernelA45.prep_pid prep_ut KernelA45.prep_pid h7,
     comm_of_cmm prep_ut hvb h8, comm_of_cmm hvb (prep_pc prep_sg1 prep_sg2) h9⟩
 
 theorem q8_conj : beta2 * alpha2 * beta2⁻¹ = alpha2⁻¹ := by

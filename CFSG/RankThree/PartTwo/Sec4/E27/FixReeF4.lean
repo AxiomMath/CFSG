@@ -4,6 +4,7 @@ public import CFSG.RankThree.PartTwo.Sec4.E27.FixG2
 public import CFSG.RankThree.PartTwo.Sec4.E27.FamilyReeF4
 public import CFSG.RankThree.PartTwo.Sec19.SeitzG2F4ReeF4Three
 public import CFSG.RankThree.PartOne.S11c.Sec66F4ReeK1
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 

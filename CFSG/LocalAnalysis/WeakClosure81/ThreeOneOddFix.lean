@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.WeakClosure81.ThreeOneEven
 public import CFSG.LocalAnalysis.WeakClosure81.ThreeOneSub
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -10,11 +11,6 @@ namespace CFSG.LocalAnalysis.WeakClosure81
 open CFSG.Quasithin Equiv
 
 namespace ThreeOne
-
-private theorem card_subgroupOf_eq {G : Type*} [Group G] (H K : Subgroup G) :
-    Nat.card ↥(K.subgroupOf H) = Nat.card ↥(H ⊓ K) := by
-  rw [← Subgroup.card_map_of_injective H.subtype_injective (K := K.subgroupOf H),
-    Subgroup.subgroupOf_map_subtype, inf_comm]
 
 theorem overgroups_of_le_stabilizer {n : ℕ} (hn : 4 < n)
     {σ : Perm (Fin n)} (hσ : ∀ x, σ (σ x) = x) {α : Fin n} (hα : σ α = α)
@@ -59,7 +55,7 @@ theorem overgroups_of_le_stabilizer {n : ℕ} (hn : 4 < n)
     have hcard_stab : Nat.card ↥(H ⊓ MulAction.stabilizer (Perm (Fin 5)) α)
         = Nat.card ↥(MulAction.stabilizer ↥H α) := by
       rw [← MulAction.stabilizer_subgroupOf H α]
-      exact (card_subgroupOf_eq H (MulAction.stabilizer (Perm (Fin 5)) α)).symm
+      exact (card_subgroupOf_eq_inf H (MulAction.stabilizer (Perm (Fin 5)) α)).symm
     have hA5 : 5 * Nat.card ↥(H ⊓ MulAction.stabilizer (Perm (Fin 5)) α) = Nat.card H := by
       have hcard_idx := Subgroup.card_mul_index (H := MulAction.stabilizer ↥H α)
       have hidx : (MulAction.stabilizer ↥H α).index = 5 := by

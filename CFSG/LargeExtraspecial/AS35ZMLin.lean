@@ -1,6 +1,8 @@
 module
 
 public import CFSG.RankThree.OrthogonalInvolutions.Basic
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -9,24 +11,6 @@ namespace CFSG.LargeExtraspecial.AS35ZM
 open Module CFSG.RankThree.OrthogonalInvolutions
 
 variable {V : Type*} [AddCommGroup V] [Module (ZMod 2) V]
-
-theorem add_self_V (v : V) : v + v = 0 := by
-  rw [← two_smul (ZMod 2) v]
-  simp [show (2 : ZMod 2) = 0 from rfl]
-
-theorem neg_V (v : V) : -v = v := neg_eq_of_add_eq_zero_left (add_self_V v)
-
-theorem eq_of_add_eq_zero_V {a b : V} (h : a + b = 0) : a = b := by
-  rw [← neg_V b]
-  exact eq_neg_of_add_eq_zero_left h
-
-theorem sub_eq_add_V (v w : V) : v - w = v + w := by
-  rw [sub_eq_add_neg, neg_V]
-
-theorem zmod2_cases (a : ZMod 2) : a = 0 ∨ a = 1 := by
-  fin_cases a
-  · exact Or.inl rfl
-  · exact Or.inr rfl
 
 theorem commSpace_apply_mem {g : V ≃ₗ[ZMod 2] V} {w : V} (hw : w ∈ commSpace g) :
     g w ∈ commSpace g := by
@@ -43,10 +27,10 @@ theorem commSpace_mem_of_commute {g u : V ≃ₗ[ZMod 2] V} (hug : ∀ v, u (g v
 theorem cube_on_commSpace {g : V ≃ₗ[ZMod 2] V} (h3 : ∀ v, g (g (g v)) = v) {w : V}
     (hw : w ∈ commSpace g) : g (g w) + g w + w = 0 := by
   obtain ⟨v, rfl⟩ := mem_commSpace.1 hw
-  simp only [sub_eq_add_V, map_add, h3]
+  simp only [e_sub, map_add, h3]
   calc v + g (g v) + (g (g v) + g v) + (g v + v)
       = (g (g v) + g (g v)) + (g v + g v) + (v + v) := by abel
-    _ = 0 := by simp [add_self_V]
+    _ = 0 := by simp [f2_add_self]
 
 section Four
 
@@ -82,15 +66,15 @@ theorem J_J (v : V) : J (J v) = J v + v :=
   eq_of_add_eq_zero_V (by rw [← add_assoc]; exact hJ v)
 
 theorem J_J_add (v : V) : J (J v) + J v = v := by
-  rw [J_J hJ, add_comm (J v) v, add_assoc, add_self_V, add_zero]
+  rw [J_J hJ, add_comm (J v) v, add_assoc, f2_add_self, add_zero]
 
 theorem eq_zero_of_J_eq (v : V) (h : J v = v) : v = 0 := by
   have := hJ v
-  rw [h, h, add_self_V, zero_add] at this
+  rw [h, h, f2_add_self, zero_add] at this
   exact this
 
 theorem J_J_J (v : V) : J (J (J v)) = v := by
-  rw [J_J hJ, J_J hJ, add_comm (J v) v, add_assoc, add_self_V, add_zero]
+  rw [J_J hJ, J_J hJ, add_comm (J v) v, add_assoc, f2_add_self, add_zero]
 
 theorem two_le_finrank_of_J [FiniteDimensional (ZMod 2) V] {P : Submodule (ZMod 2) V}
     (hPJ : ∀ v ∈ P, J v ∈ P) (hP : P ≠ ⊥) : 2 ≤ finrank (ZMod 2) P := by
@@ -228,16 +212,13 @@ section Torus
 variable {J g : V ≃ₗ[ZMod 2] V} (hgJ : ∀ v, g (J v) = J (g v))
 include hgJ
 
-theorem J_mem_commSpace {w : V} (hw : w ∈ commSpace g) : J w ∈ commSpace g :=
-  commSpace_mem_of_commute (fun v => (hgJ v).symm) hw
-
 theorem eigOne_J_mem {w : V} (hw : w ∈ eigOne J g) : J w ∈ eigOne J g := by
   rw [mem_eigOne] at hw ⊢
-  exact ⟨J_mem_commSpace hgJ hw.1, by rw [hgJ, hw.2]⟩
+  exact ⟨AS35QIx.zeta_mem_commSpace hgJ hw.1, by rw [hgJ, hw.2]⟩
 
 theorem eigTwo_J_mem {w : V} (hw : w ∈ eigTwo J g) : J w ∈ eigTwo J g := by
   rw [mem_eigTwo] at hw ⊢
-  exact ⟨J_mem_commSpace hgJ hw.1, by rw [hgJ, hw.2]⟩
+  exact ⟨AS35QIx.zeta_mem_commSpace hgJ hw.1, by rw [hgJ, hw.2]⟩
 
 omit hgJ in
 theorem eigOne_u_mem {u : V ≃ₗ[ZMod 2] V} (hu : ∀ v, u (J v) = J (u v))
@@ -257,7 +238,7 @@ include hJ h3
 theorem decomp_one_mem {w : V} (hw : w ∈ commSpace g) : g w + J (J w) ∈ eigOne J g := by
   rw [mem_eigOne]
   refine ⟨Submodule.add_mem _ (commSpace_apply_mem hw)
-    (J_mem_commSpace hgJ (J_mem_commSpace hgJ hw)), ?_⟩
+    (AS35QIx.zeta_mem_commSpace hgJ (AS35QIx.zeta_mem_commSpace hgJ hw)), ?_⟩
   have hc := cube_on_commSpace h3 hw
   have hy := J_J_add hJ (g w)
   rw [map_add, map_add, hgJ, hgJ, J_J_J hJ]
@@ -268,18 +249,18 @@ theorem decomp_one_mem {w : V} (hw : w ∈ commSpace g) : g w + J (J w) ∈ eigO
 
 theorem decomp_two_mem {w : V} (hw : w ∈ commSpace g) : g w + J w ∈ eigTwo J g := by
   rw [mem_eigTwo]
-  refine ⟨Submodule.add_mem _ (commSpace_apply_mem hw) (J_mem_commSpace hgJ hw), ?_⟩
+  refine ⟨Submodule.add_mem _ (commSpace_apply_mem hw) (AS35QIx.zeta_mem_commSpace hgJ hw), ?_⟩
   have hc := cube_on_commSpace h3 hw
   rw [map_add, map_add, map_add, hgJ, J_J hJ (g w), J_J hJ (J w), J_J hJ w]
   apply eq_of_add_eq_zero_V
   calc g (g w) + J (g w) + (J (g w) + g w + (J w + w + J w))
       = (g (g w) + g w + w) + (J (g w) + J (g w)) + (J w + J w) := by abel
-    _ = 0 := by rw [hc]; simp only [add_self_V]
+    _ = 0 := by rw [hc]; simp only [f2_add_self]
 
 omit hgJ h3 in
 theorem decomp_sum (w : V) : (g w + J (J w)) + (g w + J w) = w := by
   calc g w + J (J w) + (g w + J w) = (g w + g w) + (J (J w) + J w) := by abel
-    _ = w := by rw [add_self_V, J_J_add hJ w, zero_add]
+    _ = w := by rw [f2_add_self, J_J_add hJ w, zero_add]
 
 end Torus
 

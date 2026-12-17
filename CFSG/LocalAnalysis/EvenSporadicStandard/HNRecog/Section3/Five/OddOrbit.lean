@@ -2,20 +2,13 @@ module
 
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HNRecog.Section3.FiveLocal
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HNRecog.Section3.Five.GammaCount
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
 namespace CFSG.EvenSporadicStandard.HNRecog.Section3
 
 open CFSG.EvenSporadicStandard.HNRecog
-
-private lemma isConj_orderOf_eq {G : Type*} [Group G] {x y : G} (h : IsConj x y) :
-    orderOf x = orderOf y := by
-  obtain ⟨c, hc⟩ := isConj_iff.1 h
-  have h' := MulEquiv.orderOf_eq (MulAut.conj c) x
-  simp only [MulAut.conj_apply] at h'
-  rw [hc] at h'
-  exact h'.symm
 
 theorem not_dvd_card_Gxy_of_odd (hU : U35Facts) {G : Type} [Group G] {a z : G} (h : IsF5Type a z)
     (hGam : GammaFacts a z) (hT7 : TableVIIFacts a z) (hFive : FiveFacts a z) {x : G}
@@ -26,20 +19,20 @@ theorem not_dvd_card_Gxy_of_odd (hU : U35Facts) {G : Type} [Group G] {a z : G} (
   rcases hxmem with hxa | hx2A | hx2B | hx3A | hx4A | hx4B | hx5A | hx5E | hx6A
   · exact absurd hxa hne
   · exfalso
-    have h2 : orderOf (a * x) = 2 := by rw [← isConj_orderOf_eq hx2A.2, h.orderOf_a]
+    have h2 : orderOf (a * x) = 2 := by rw [← orderOf_eq_of_isConj_five hx2A.2, h.orderOf_a]
     exact hodd.not_two_dvd_nat (by rw [h2])
   · exfalso
-    have h2 : orderOf (a * x) = 2 := by rw [← isConj_orderOf_eq hx2B.2, h.orderOf_z]
+    have h2 : orderOf (a * x) = 2 := by rw [← orderOf_eq_of_isConj_five hx2B.2, h.orderOf_z]
     exact hodd.not_two_dvd_nat (by rw [h2])
   · rw [Gxy_eq_inf, hT7.card_3A x hx3A]
     norm_num
   · exfalso
-    have h2 : orderOf ((a * x) ^ 2) = 2 := by rw [← isConj_orderOf_eq hx4A.2, h.orderOf_z]
+    have h2 : orderOf ((a * x) ^ 2) = 2 := by rw [← orderOf_eq_of_isConj_five hx4A.2, h.orderOf_z]
     have hdvd : 2 ∣ orderOf (a * x) :=
       dvd_trans (by rw [h2]) (orderOf_pow_dvd (x := a * x) 2)
     exact hodd.not_two_dvd_nat hdvd
   · exfalso
-    have h2 : orderOf ((a * x) ^ 2) = 2 := by rw [← isConj_orderOf_eq hx4B.2, h.orderOf_a]
+    have h2 : orderOf ((a * x) ^ 2) = 2 := by rw [← orderOf_eq_of_isConj_five hx4B.2, h.orderOf_a]
     have hdvd : 2 ∣ orderOf (a * x) :=
       dvd_trans (by rw [h2]) (orderOf_pow_dvd (x := a * x) 2)
     exact hodd.not_two_dvd_nat hdvd

@@ -4,6 +4,7 @@ public import CFSG.Quasithin.Vol2.F134J1
 public import CFSG.LocalAnalysis.QuasithinUnique.K1.SporadicJ1Model
 public import CFSG.Quasithin.Background.A3StructureDefs
 public import CFSG.LocalAnalysis.QuasithinUnique.GammaFamiliesBasic
+import CFSG.Shared.Walter.J1Props.Facts
 
 public section
 
@@ -28,7 +29,7 @@ theorem autInner_of_isSporadic_J1 {Q : Type} [Group Q] [Finite Q]
     rw [h2, MulAut.conj_apply, map_inv, inv_inv]
   refine ⟨e.symm x⁻¹, hαg, ?_⟩
   rintro ⟨k, hk⟩
-  have : IsSimpleGroup CFSG.Open.walterJ1 := CFSG.Walter.J1Props.J1_simple
+  have : IsSimpleGroup CFSG.Open.walterJ1 := CFSG.Walter.J1Props.isSimpleGroup_walterJ1
   have hsimp : IsSimpleGroup Q := e.isSimpleGroup
   have hnab : ∃ a b : Q, a * b ≠ b * a := by
     by_contra hcon

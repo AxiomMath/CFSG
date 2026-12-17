@@ -5,17 +5,14 @@ public import CFSG.LocalAnalysis.StandardType.GGSecFiveCoxTripleOrder
 public import CFSG.LocalAnalysis.StandardType.GGSecFiveCoxTripleGramExtract
 public import CFSG.LocalAnalysis.StandardType.GGSecFiveCoxTripleEmbed
 public import TauCeti.GroupTheory.SpecificGroups.Dihedral.Basic
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
 namespace CFSG.StandardType.CoxTriple
 
 open CFSG.LieType.RootSystem
-
-private theorem ct_rt_conj_pow_two {G : Type*} [Group G] {g s : G} (hs : s ^ 2 = 1) :
-    (g * s * g⁻¹) ^ 2 = 1 := by
-  rw [conj_pow, hs]
-  group
 
 private theorem ct_rt_conj_mul_self {G : Type*} [Group G] {g s : G} (hs : s ^ 2 = 1) :
     (g * s * g⁻¹) * (g * s * g⁻¹) = 1 := by
@@ -35,57 +32,6 @@ private theorem ct_rt_card_closure_pair_dvd {G : Type*} [Group G] {s t : G} {n :
         (Nat.card_congr (QuotientGroup.quotientKerEquivRange f).toEquiv).symm
     _ ∣ Nat.card (DihedralGroup n) := Subgroup.card_quotient_dvd_card _
     _ = 2 * n := DihedralGroup.nat_card
-
-private theorem ct_rt_card_sup_of_central {G : Type*} [Group G] {P Q : Subgroup G}
-    (hcomm : ∀ p ∈ P, ∀ q ∈ Q, p * q = q * p) (hdisj : P ⊓ Q = ⊥) :
-    Nat.card ↥(P ⊔ Q) = Nat.card ↥P * Nat.card ↥Q := by
-  have hdecomp : ∀ y ∈ P ⊔ Q, ∃ p ∈ P, ∃ q ∈ Q, p * q = y := by
-    intro y hy
-    rw [Subgroup.sup_eq_closure] at hy
-    refine Subgroup.closure_induction (p := fun z _ => ∃ p ∈ P, ∃ q ∈ Q, p * q = z)
-      ?_ ?_ ?_ ?_ hy
-    · intro x hx
-      rcases hx with hx | hx
-      · exact ⟨x, hx, 1, Subgroup.one_mem Q, by rw [mul_one]⟩
-      · exact ⟨1, Subgroup.one_mem P, x, hx, by rw [one_mul]⟩
-    · exact ⟨1, Subgroup.one_mem P, 1, Subgroup.one_mem Q, by rw [mul_one]⟩
-    · rintro x y _ _ ⟨p1, hp1, q1, hq1, rfl⟩ ⟨p2, hp2, q2, hq2, rfl⟩
-      refine ⟨p1 * p2, Subgroup.mul_mem P hp1 hp2, q1 * q2, Subgroup.mul_mem Q hq1 hq2, ?_⟩
-      calc (p1 * p2) * (q1 * q2) = p1 * (p2 * q1) * q2 := by group
-        _ = p1 * (q1 * p2) * q2 := by rw [hcomm p2 hp2 q1 hq1]
-        _ = p1 * q1 * (p2 * q2) := by group
-    · rintro x _ ⟨p, hp, q, hq, rfl⟩
-      refine ⟨p⁻¹, Subgroup.inv_mem P hp, q⁻¹, Subgroup.inv_mem Q hq, ?_⟩
-      rw [hcomm p⁻¹ (Subgroup.inv_mem P hp) q⁻¹ (Subgroup.inv_mem Q hq), mul_inv_rev]
-  let e : ↥P × ↥Q ≃ ↥(P ⊔ Q) :=
-    Equiv.ofBijective
-      (fun x : ↥P × ↥Q => (⟨x.1.1 * x.2.1, Subgroup.mul_mem (P ⊔ Q)
-        (Subgroup.mem_sup_left x.1.2) (Subgroup.mem_sup_right x.2.2)⟩ : ↥(P ⊔ Q)))
-      ⟨by
-        rintro ⟨p1, q1⟩ ⟨p2, q2⟩ hh
-        have hh' : p1.1 * q1.1 = p2.1 * q2.1 := by simpa using congrArg Subtype.val hh
-        have h1 : (p2.1)⁻¹ * p1.1 = q2.1 * (q1.1)⁻¹ := by
-          have := congrArg (fun z => (p2.1)⁻¹ * z * (q1.1)⁻¹) hh'
-          simpa [mul_assoc] using this
-        have hmemP : (p2.1)⁻¹ * p1.1 ∈ P :=
-          Subgroup.mul_mem P (Subgroup.inv_mem P p2.2) p1.2
-        have hmemQ : q2.1 * (q1.1)⁻¹ ∈ Q :=
-          Subgroup.mul_mem Q q2.2 (Subgroup.inv_mem Q q1.2)
-        have hbot : (p2.1)⁻¹ * p1.1 ∈ P ⊓ Q := ⟨hmemP, by rw [h1]; exact hmemQ⟩
-        rw [hdisj, Subgroup.mem_bot] at hbot
-        have hp : p1.1 = p2.1 := by
-          calc p1.1 = p2.1 * ((p2.1)⁻¹ * p1.1) := by group
-            _ = p2.1 * 1 := by rw [hbot]
-            _ = p2.1 := mul_one _
-        have hq : q1.1 = q2.1 :=
-          mul_left_cancel (a := p2.1) (by simpa [hp] using hh')
-        exact Prod.ext (Subtype.ext hp) (Subtype.ext hq), by
-        intro y
-        obtain ⟨p, hp, q, hq, hpq⟩ := hdecomp y.1 y.2
-        exact ⟨(⟨p, hp⟩, ⟨q, hq⟩), Subtype.ext hpq⟩⟩
-  have he : Nat.card (↥P × ↥Q) = Nat.card ↥(P ⊔ Q) := Nat.card_congr e
-  rw [Nat.card_prod] at he
-  exact he.symm
 
 theorem coxTriple_card_dvd_48
     {I : Type} [Fintype I] [DecidableEq I] {C : Matrix I I ℤ} (hC : TauCeti.IsFiniteType C)
@@ -195,7 +141,7 @@ theorem coxTriple_card_dvd_48
           rw [hset, Subgroup.closure_union]
           dsimp only [P, Q]
           rw [Subgroup.zpowers_eq_closure]
-        rw [hHPQ, ct_rt_card_sup_of_central hcomm' hPQbot]
+        rw [hHPQ, card_sup_of_comm hcomm' hPQbot]
         exact dvd_trans (by simpa using Nat.mul_dvd_mul hPcard hQcard) (by norm_num)
     ·
       have hnc : ¬ (Commute (coxRefl hC (g 2) (i 2)) (coxRefl hC (g 0) (i 0)) ∧

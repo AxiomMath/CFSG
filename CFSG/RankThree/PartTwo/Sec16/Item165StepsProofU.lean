@@ -8,6 +8,8 @@ import CFSG.RankThree.PartTwo.Sec13.Item136Pair
 import CFSG.RankThree.PartTwo.Sec15.NoModNine
 public import CFSG.RankThree.PartTwo.Sec13.Item13Models
 public import CFSG.RankThree.PartTwo.Sec13.Item13Prod
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 
@@ -166,7 +168,7 @@ theorem isSimpleGroup_thetaQuot_of_projSU {c : G} {L : Subgroup G}
   have hQ := Sec6.isQuasisimple_of_mem_thetaComponentsAt hL
   by_cases hq2 : 2 < 2 ^ n
   · have hZ : Subgroup.center (↥L ⧸ aschbacherSolvableCore 3 ↥L) = ⊥ :=
-      center_eq_bot_of_mulEquiv φ (isPerfect_center_projSU 2 n hn hq hq2).2
+      GorensteinWalter.center_eq_bot_of_mulEquiv φ (isPerfect_center_projSU 2 n hn hq hq2).2
     have : IsSimpleGroup ((↥L ⧸ aschbacherSolvableCore 3 ↥L) ⧸
         Subgroup.center (↥L ⧸ aschbacherSolvableCore 3 ↥L)) := hQ.2.1
     have e : (↥L ⧸ aschbacherSolvableCore 3 ↥L) ⧸

@@ -2,6 +2,10 @@ module
 
 public import CFSG.RankThree.PartTwo.Sec4.LThreePiMain
 import CFSG.RankThree.PartTwo.Sec17.Item17Res7ProofL3TwoMod
+import CFSG.Mathlib.Algebra.Field.Defs
+import CFSG.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
+import CFSG.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Projective
+import CFSG.Shared.Mathlib.RingTheory.RegularLocalRing.Defs_8
 
 public section
 
@@ -37,20 +41,11 @@ theorem diagUnits_mem_glPi148 (hK : PiField π p f K) {u : Kˣ}
     · simp
   · exact mem_glPi_true _ _
 
-theorem det_diagUnits148 (u : Kˣ) : GeneralLinearGroup.det (diagUnits u 1 1) = u := by
-  apply Units.ext
-  rw [GeneralLinearGroup.val_det_apply, coe_diagUnits, Matrix.det_diagonal, Fin.prod_univ_three]
-  simp
-
-theorem diagUnits_comm148 (a b c a' b' c' : Kˣ) :
-    diagUnits a b c * diagUnits a' b' c' = diagUnits a' b' c' * diagUnits a b c := by
-  rw [diagUnits_mul, diagUnits_mul, mul_comm a, mul_comm b, mul_comm c]
-
 theorem mul_comm_of_mk_comm_of_coprime148 {y m : GL (Fin 3) K}
     (hmy : ProjGenLinGroup.mk m * ProjGenLinGroup.mk y =
       ProjGenLinGroup.mk y * ProjGenLinGroup.mk m)
     (hcop : Nat.Coprime 3 (orderOf (ProjGenLinGroup.mk m))) : m * y = y * m := by
-  obtain ⟨u, hu⟩ := Sec17.Proof17Res7.exists_conj_of_mk_comm hmy
+  obtain ⟨u, hu⟩ := exists_conj_of_mk_comm hmy
   set s := GeneralLinearGroup.scalar (Fin 3) u with hs
   have hscomm : ∀ g : GL (Fin 3) K, g * s = s * g := fun g =>
     (CFSG.ClassicalGroups.UnitaryFlag.commute_scalar u g).eq
@@ -59,7 +54,7 @@ theorem mul_comm_of_mk_comm_of_coprime148 {y m : GL (Fin 3) K}
     rw [map_mul, map_mul, map_inv, map_mul] at h1
     have h2 : GeneralLinearGroup.det s = u ^ 3 := by
       apply Units.ext
-      rw [GeneralLinearGroup.val_det_apply, hs, det_scalar, Units.val_pow_eq_pow_val]
+      rw [GeneralLinearGroup.val_det_apply, hs, det_scalar_val, Units.val_pow_eq_pow_val]
     rw [h2, mul_comm (GeneralLinearGroup.det m), mul_assoc, mul_inv_cancel, mul_one] at h1
     have h3 : u ^ 3 * GeneralLinearGroup.det y = 1 * GeneralLinearGroup.det y := by
       rw [← h1, one_mul]
@@ -175,16 +170,6 @@ theorem false_of_irreducible_slPi148 (hK : PiField π p f K) (hq : ModThree π (
     rw [hdet] at h1
     exact hcube 1 (by rw [one_pow, h1])
 
-theorem comm_of_diagonal148 {A B : GL (Fin 3) K} {a b : Fin 3 → K}
-    (hA : (A : Matrix (Fin 3) (Fin 3) K) = diagonal a)
-    (hB : (B : Matrix (Fin 3) (Fin 3) K) = diagonal b) : A * B = B * A := by
-  apply Units.ext
-  rw [Units.val_mul, Units.val_mul, hA, hB, Matrix.diagonal_mul_diagonal,
-    Matrix.diagonal_mul_diagonal]
-  congr 1
-  funext i
-  exact mul_comm _ _
-
 theorem model_kf148 (hK : PiField π p f K) (hq : ModThree π (p ^ f)) {x g : GL (Fin 3) K}
     (hxL : x ∈ slPi π 3 (p ^ f) K) (hx1 : ProjGenLinGroup.mk x ≠ 1)
     (hx3 : ProjGenLinGroup.mk x ^ 3 = 1) (hg : g ∈ glPi π 3 (p ^ f) K)
@@ -227,7 +212,7 @@ theorem model_kf148 (hK : PiField π p f K) (hq : ModThree π (p ^ f)) {x g : GL
   have hu1 : u ∈ rootsOfUnity (qSubPi π (p ^ f)) K := det_mem_rootsOfUnity hK hg
   set d := diagUnits u 1 1 with hd
   have hdH : d ∈ glPi π 3 (p ^ f) K := diagUnits_mem_glPi148 hK hu1
-  have hdet : GeneralLinearGroup.det d = u := det_diagUnits148 u
+  have hdet : GeneralLinearGroup.det d = u := LocalAnalysis.RankThreeTheoremC.SL3E27.det_diagUnits_one_one u
   have hkey : ∀ m ∈ slPi π 3 (p ^ f) K,
       ProjGenLinGroup.mk m * ProjGenLinGroup.mk x = ProjGenLinGroup.mk x * ProjGenLinGroup.mk m →
       Nat.Coprime 3 (orderOf (ProjGenLinGroup.mk m)) → m * (x * z) = (x * z) * m := by
@@ -281,13 +266,13 @@ theorem model_kf148 (hK : PiField π p f K) (hq : ModThree π (p ^ f)) {x g : GL
   rcases hcases with ⟨⟨g₀, hg₀, hD⟩, -, -⟩ | ⟨⟨g₀, hg₀, e, he, hD⟩, -, -⟩ | ⟨-, hirr, -⟩
   ·
     refine hbuild g₀ (diagTau hτ) hg₀ hD
-      (comm_of_diagonal148 (coe_diagTau_eq_diagonal hτ) (coe_diagUnits u 1 1)) ?_
+      (commute_of_coe_diagonal (coe_diagTau_eq_diagonal hτ) (coe_diagUnits u 1 1)) ?_
     intro m hm hmD
     have hmC : m ∈ slPi π 3 (p ^ f) K ⊓ Subgroup.centralizer {diagTau hτ} :=
       Subgroup.mem_inf.mpr ⟨hm, Subgroup.mem_centralizer_singleton_iff.mpr hmD⟩
     rw [centralizer_diagTau_eq hK hq hτ hτ1] at hmC
     obtain ⟨ab, rfl⟩ := hmC
-    exact comm_of_diagonal148 (coe_torusHom _) (coe_diagUnits u 1 1)
+    exact commute_of_coe_diagonal (coe_torusHom _) (coe_diagUnits u 1 1)
   ·
     have he1 : e ≠ 1 := by
       rintro rfl
@@ -300,7 +285,7 @@ theorem model_kf148 (hK : PiField π p f K) (hq : ModThree π (p ^ f)) {x g : GL
           simp at hτ
         calc τ = τ ^ 3 / τ ^ 2 := by field_simp
           _ = 1 := by rw [hτ, h2, div_one]
-    refine hbuild g₀ (diagE e) hg₀ hD (diagUnits_comm148 e 1 1 u 1 1) ?_
+    refine hbuild g₀ (diagE e) hg₀ hD (Sec12.KS128Move.diagUnits_comm e 1 1 u 1 1) ?_
     intro m hm hmD
     have hmC : m ∈ slPi π 3 (p ^ f) K ⊓ Subgroup.centralizer {diagE e} :=
       Subgroup.mem_inf.mpr ⟨hm, Subgroup.mem_centralizer_singleton_iff.mpr hmD⟩

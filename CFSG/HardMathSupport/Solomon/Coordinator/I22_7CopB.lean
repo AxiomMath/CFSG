@@ -9,10 +9,6 @@ namespace CFSG.HardMathSupport.Solomon.Coordinator
 
 open CFSG.Open CFSG.HardMathSupport.Solomon.LocalBalance.CaseThreeNs
 
-theorem i227cop_isElemAbelian_of_le {K : Type*} [Group K] {p : ℕ} {E Q : Subgroup K}
-    (hE : CFSG.Open.IsElemAbelian p E) (hQE : Q ≤ E) : CFSG.Open.IsElemAbelian p Q :=
-  CFSG.Open.IsElemAbelian.mono hE hQE
-
 theorem i227cop_normal_le_weakCore {K : Type} [Group K] [Finite K] (N : Subgroup K) [N.Normal]
     (hN : Nat.Coprime 3 (Nat.card N)) (P : Subgroup K) (hrk : 3 ≤ CFSG.Open.pRank 3 P) :
     N ≤ weakCoreIn 3 P ⊤ := by
@@ -48,7 +44,7 @@ theorem i227cop_normal_le_weakCore {K : Type} [Group K] [Finite K] (N : Subgroup
         rw [h2] at h1; exact Nat.eq_of_mul_eq_mul_right (by norm_num) h1
       rw [hQ, Subgroup.card_map_of_injective E.subtype_injective]
       exact h3'
-    have hQab : CFSG.Open.IsElemAbelian 3 Q := i227cop_isElemAbelian_of_le hE hQE
+    have hQab : CFSG.Open.IsElemAbelian 3 Q := IsElemAbelian.mono hE hQE
     have hrQ : 2 ≤ CFSG.Open.pRank 3 Q := by
       have := CFSG.SectionRank.le_pRank h3 le_rfl hQab hcardQ
       omega

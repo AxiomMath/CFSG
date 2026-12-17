@@ -39,9 +39,6 @@ namespace CFSG.GH74.QTGen4.Recog.G23.P7
 
 instance : G23Leaf LeafHR := ⟨leafHR⟩
 instance : G23Leaf LeafSylow2Cent := ⟨leafSylow2Cent⟩
-instance : G23Leaf LeafGL3Facts := ⟨leafGL3Facts⟩
-instance : G23Leaf LeafVertexLetters := ⟨leafVertexLetters⟩
-instance : G23Leaf LeafTriClassify := ⟨leafTriClassify⟩
 
 theorem g23AtInv_holds : G23AtInvStmt :=
   g23AtInv_of_leaves (leafLettersH (inferInstance : G23Leaf LeafHR)) leafHFacts leafHCharTable leafZFitting leafOneClass

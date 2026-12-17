@@ -16,6 +16,9 @@ import CFSG.RankThree.PartTwo.Sec14.Item148Solvable
 import CFSG.RankThree.PartTwo.Sec14.Item148Proof
 public import CFSG.RankThree.PartTwo.Sec14.Concl143Std
 public import CFSG.RankThree.PartTwo.Sec14.Ronan148JCore
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.RankThree.PartTwo.Sec14.Item147
 
 public section
 
@@ -104,7 +107,7 @@ theorem y1_survivorQ (h134 : Item134) (h48 : Sec4.Item4_8) (h415 : Sec4.Item4_15
       exact hJpi
     have hKJ2 : IsEmpty (↥(img148 A Y K) ≃* CFSG.Blueprint.NativeSporadic.J2) :=
       ⟨fun χ => KFacts.KS14.ks17J2NotList.1 p f
-        (isoLThreePi_of_mulEquiv148 (p := p) (e := f) χ.symm hKpi)⟩
+        (isoLThreePi_of_mulEquiv148 (p := p) (n := f) χ.symm hKpi)⟩
     exact Ronan148N.false_of_kType148_j2 hkt hKJ2 φ
       (Sec15.center_eq_bot_of_types hLx.1 (h.chosen136.2 e heΩ Lx hLx).1)
   have hY₁ : Ronan148M.centPre148 A Y J ∈ scriptY A := Ronan148M.centPre148_mem_scriptY hY hAJ
@@ -234,10 +237,10 @@ theorem y1_survivorQ (h134 : Item134) (h48 : Sec4.Item4_8) (h415 : Sec4.Item4_15
       (e := alpha148 A (Ronan148M.centPre148 A Y J) e he) ?_ (img148_mono hX1Y₁) ?_ hZJ'
       (img148_le_normalizer_of_map_normal hX1Y₁ h148₁.1)
       (fun P hPY hPN hP3 => Item148Res5.eq_bot_of_le_img148_of_coprime hPY hPN hP3)
-      (isPGroup_three_of_pow148 hAE₁.2) (img148_le_normalizer hAX) hAN'
+      (isPGroup_three_of_pow_three hAE₁.2) (img148_le_normalizer hAX) hAN'
       (fun w hwY hwA hw3 => mem_zpowers_of_commute148 hAF hY₁.2 he hAY₁ hwY hwA hw3) heJ'
     · rw [← hJ'eq]
-      exact img148_mono (hK'Δ.le.trans (deltaZero_mono148 hK'Y₁))
+      exact img148_mono (hK'Δ.le.trans (deltaZero_mono hK'Y₁))
     · exact img148_deltaZero_le_of_forall fun R hR hRY =>
         img148_le_sup_centralizer_pgl h hY₁ hkt' hK'YC he'A hJ' hAJ' hEq' hf₂ hpgl₂ hR hRY
   have hX1M : deltaZero A (lB A) (Ronan148M.centPre148 A Y J) ≤

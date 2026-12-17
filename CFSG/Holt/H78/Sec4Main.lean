@@ -57,7 +57,7 @@ theorem Sec4Setting.nonempty_finConfig_of (hS : Sec4Setting G Ω)
   have hαb : α ≠ (b : Ω) := fun h => hab (by rw [show a = b from Subtype.ext h])
   obtain ⟨hT, D, hD1, hDSE, hB⟩ := hS.prop_4_9_of h94 h95 (hS.p49Step96_of hP43 hP46) h97b
     hv hO Dv hSE i (a := a) rfl hab hab'
-  have hV := isPGroup_zpowers_of_orderOf_eq_two hv.orderOf_eq_two
+  have hV := isPGroup_zpowers_of_orderOf_two hv.orderOf_eq_two
   have hVαβ : Subgroup.zpowers v ≤ stabilizer G α ⊓ stabilizer G (b : Ω) :=
     le_inf (mem_fixSet_iff_le_stabilizer.mp hv.mem_fixSet) (mem_fixSet_iff_le_stabilizer.mp b.2)
   obtain ⟨γ, hγΔ, hγv⟩ := hS.exists_mem_holtDelta_mem_fixSet hV hVαβ

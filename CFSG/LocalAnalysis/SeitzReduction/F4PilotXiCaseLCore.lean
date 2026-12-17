@@ -7,6 +7,11 @@ public import CFSG.LocalAnalysis.ComponentClassification.ClassicalModelStatedBri
 public import CFSG.LocalAnalysis.RankTwoShapes.UnitaryFour.Bridge
 public import CFSG.LocalAnalysis.SeitzReduction.EPilotPosition
 public import CFSG.LocalAnalysis.SeitzReduction.F4PilotXiCaseLTorus
+import CFSG.Mathlib.Algebra.Ring.Parity
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Shared.Mathlib.NumberTheory.Padics.PadicVal.Basic
 
 public section
 
@@ -23,8 +28,8 @@ local instance f4PilotXiCaseLCoreNeZeroE6 : NeZero Tag.E6.rank := ⟨by decide�
 
 theorem odd_ordF4_oddPart {f : ℕ} (hf : 1 ≤ f) :
     Odd (((2 ^ f) ^ 12 - 1) * ((2 ^ f) ^ 8 - 1) * ((2 ^ f) ^ 6 - 1) * ((2 ^ f) ^ 2 - 1)) :=
-  (((odd_two_pow_pow_sub_one hf (by norm_num)).mul (odd_two_pow_pow_sub_one hf (by norm_num))).mul
-    (odd_two_pow_pow_sub_one hf (by norm_num))).mul (odd_two_pow_pow_sub_one hf (by norm_num))
+  (((odd_pow_sub_one_two_pow hf (by norm_num)).mul (odd_pow_sub_one_two_pow hf (by norm_num))).mul
+    (odd_pow_sub_one_two_pow hf (by norm_num))).mul (odd_pow_sub_one_two_pow hf (by norm_num))
 
 section Sylow
 
@@ -41,7 +46,7 @@ theorem factorization_natCard_adjointGroup_F4 [Finite k] {f : ℕ} (hf : 1 ≤ f
     (hk : Nat.card k = 2 ^ f) : (Nat.card (adjointGroup .F4 k)).factorization 2 = 24 * f := by
   rw [natCard_adjointGroup_F4_eq hk]
   have hR := odd_ordF4_oddPart hf
-  rw [Nat.factorization_mul (by positivity) hR.pos.ne', Finsupp.add_apply,
+  rw [Nat.factorization_mul (by positivity) hR.pos.ne', add_apply,
     Nat.Prime.factorization_pow Nat.prime_two, Finsupp.single_eq_same,
     Nat.factorization_eq_zero_of_not_dvd (fun h => by
       have := Nat.odd_iff.1 hR
@@ -200,15 +205,6 @@ section Bounds
 
 open CFSG.SeitzReduction.E6Pilot (corootTuple)
 
-theorem commutator_subgroupOf_eq {X : Type*} [Group X] {H J : Subgroup X} (hHJ : H ≤ J)
-    (hH : ⁅H, H⁆ = H) : ⁅H.subgroupOf J, H.subgroupOf J⁆ = H.subgroupOf J := by
-  apply map_injective J.subtype_injective
-  rw [map_commutator, subgroupOf_map_subtype, inf_of_le_left hHJ, hH]
-
-theorem commutator_map_eq {X Y : Type*} [Group X] [Group Y] (φ : X →* Y) {H : Subgroup X}
-    (hH : ⁅H, H⁆ = H) : ⁅H.map φ, H.map φ⁆ = H.map φ := by
-  rw [← map_commutator, hH]
-
 variable {k : Type} [Field k] [Finite k] [CharP k 2] {KC : Type} [Field KC] [Finite KC]
   {C J : Subgroup (ModGL TwistTag.E6.tag KC)}
 
@@ -235,8 +231,8 @@ theorem natCard_SL2_le_perfectCore_of_le_leviTorus (hq : 4 ≤ Nat.card k) (hJC 
     with hR
   have hRperf : ⁅R, R⁆ = R := by
     rw [hR, hR₁]
-    exact commutator_map_eq _ (commutator_map_eq _ (commutator_map_eq _
-      (commutator_subgroupOf_eq (fun x hx => (hR₀C hx).1) hR₀perf)))
+    exact map_perfect _ (map_perfect _ (map_perfect _
+      (perfect_subgroupOf (fun x hx => (hR₀C hx).1) hR₀perf)))
   have hRle : R ≤ C ⊓ centralizer (S : Set (ModGL TwistTag.E6.tag KC)) := by
     rintro _ ⟨_, ⟨_, ⟨ρ, hρ, rfl⟩, rfl⟩, rfl⟩
     refine mem_inf.2 ⟨hJC (eJ.symm _).2, mem_centralizer_iff.2 fun s hs => ?_⟩
@@ -261,7 +257,7 @@ theorem natCard_SL2_le_perfectCore_of_le_leviTorus (hq : 4 ≤ Nat.card k) (hJC 
   have hRcard : Nat.card R = Nat.card (SL2 k) := by
     rw [hR, card_map_of_injective J.subtype_injective, card_map_of_injective eJ.symm.injective,
       hR₁, card_map_of_injective (MulAut.conj c⁻¹).injective,
-      card_subgroupOf_of_le (fun x hx => (hR₀C hx).1), hR₀, rootSpan_amalgamRoots_singleton_F4,
+      natCard_subgroupOf_eq_natCard_of_le (fun x hx => (hR₀C hx).1), hR₀, rootSpan_amalgamRoots_singleton_F4,
       natCard_rootSubgroup_sup_neg (isRoot_single .F4 i), natCard_SL2_eq]
   rw [← hRcard]
   exact Subgroup.card_le_of_le hRcore
@@ -298,7 +294,7 @@ theorem natCard_perfectCore_le_natCard_SL2 (hq : 4 ≤ Nat.card k) (hJC : J ≤ 
     exact hs
   set H : Subgroup (ModGL TwistTag.E6.tag KC) :=
     P₀.map (MulAut.conj ((j : ModGL TwistTag.E6.tag KC)⁻¹)).toMonoidHom with hH
-  have hHperf : ⁅H, H⁆ = H := commutator_map_eq _ hP₀perf
+  have hHperf : ⁅H, H⁆ = H := map_perfect _ hP₀perf
   have hHR : H ≤ rootSpan TwistTag.E6.tag KC
       (signedSimpleRoots ({3} : Set (Fin (Tag.rank .E6)))) := by
     have h := perfectCore_le_rootSpan_alpha4_of_forall_conj_eq hA (H := H) (by
@@ -333,8 +329,8 @@ theorem natCard_perfectCore_le_natCard_SL2 (hq : 4 ≤ Nat.card k) (hJC : J ≤ 
   set P₂ : Subgroup (ModGL .F4 k) := P₁.map (adjointGroup .F4 k).subtype with hP₂
   have hP₂perf : ⁅P₂, P₂⁆ = P₂ := by
     rw [hP₂, hP₁]
-    exact commutator_map_eq _ (commutator_map_eq _ (commutator_map_eq _
-      (commutator_subgroupOf_eq hP₀J hP₀perf)))
+    exact map_perfect _ (map_perfect _ (map_perfect _
+      (perfect_subgroupOf hP₀J hP₀perf)))
   have hP₂le : P₂ ≤ adjointGroup .F4 k ⊓ centralizer (leviTorus k {1} : Set (ModGL .F4 k)) := by
     rintro _ ⟨_, ⟨_, ⟨p, hp, rfl⟩, rfl⟩, rfl⟩
     refine mem_inf.2 ⟨Subtype.prop _, mem_centralizer_iff.2 fun d hd => ?_⟩
@@ -362,7 +358,7 @@ theorem natCard_perfectCore_le_natCard_SL2 (hq : 4 ≤ Nat.card k) (hJC : J ≤ 
   have hcard : Nat.card P₂ = Nat.card P₀ := by
     rw [hP₂, card_map_of_injective (adjointGroup .F4 k).subtype_injective, hP₁,
       card_map_of_injective (MulAut.conj c).injective, card_map_of_injective eJ.injective,
-      card_subgroupOf_of_le hP₀J]
+      natCard_subgroupOf_eq_natCard_of_le hP₀J]
   rw [← hcard, natCard_SL2_eq,
     ← natCard_rootSubgroup_sup_neg (isRoot_single .F4 (1 : Fin (Tag.rank .F4)))]
   exact Subgroup.card_le_of_le hP₂core

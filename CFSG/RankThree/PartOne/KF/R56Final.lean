@@ -2,6 +2,7 @@ module
 
 public import CFSG.RankThree.PartOne.KF.R1Final
 public import CFSG.RankThree.PartOne.KF.SUSylow
+import CFSG.Mathlib.Data.Nat.Prime.Defs
 
 public section
 
@@ -52,7 +53,7 @@ theorem isCentralPQuot_suQ {K : Type} [Field K] [Finite K] [CharP K 2] {f : ℕ}
     have hq2 : 2 ≤ 2 ^ f := by
       calc 2 = 2 ^ 1 := by norm_num
         _ ≤ 2 ^ f := Nat.pow_le_pow_right (by norm_num) hf1
-    exact not_dvd_add_one_of_dvd_sub_one hp hp2 (by omega) hpq h1
+    exact not_dvd_add_one_of_dvd_sub_one' hp hp2 (by omega) hpq h1
 
 theorem exists_runitary_frame_of [Finite G] {n : ℕ} [NeZero n] (hn : n = 4 ∨ n = 5) (hc : D8Comb n)
     {p : ℕ} {L A₀ F : Subgroup G} (h : Table123Core p L A₀ F) {f : ℕ} (hf1 : 1 ≤ f)
@@ -222,7 +223,7 @@ theorem exists_runitary_ctx [Finite G] {n : ℕ} [NeZero n] (hn : n = 4 ∨ n = 
         (CFSG.LinearGroups.unitary_scalar_kernel Nat.prime_two hK hn1).2.2]
       refine (Nat.Prime.coprime_iff_not_dvd hp).mpr fun hd => ?_
       have h1 : p ∣ 2 ^ f + 1 := hd.trans (Nat.gcd_dvd_right _ _)
-      exact not_dvd_add_one_of_dvd_sub_one hp hp2 (by omega) hpq h1
+      exact not_dvd_add_one_of_dvd_sub_one' hp hp2 (by omega) hpq h1
   have hTexp : ∀ t ∈ (d8Tor p K n).subgroupOf (SU σ n), t ^ p = 1 := by
     intro t ht
     obtain ⟨v, hv⟩ := Subgroup.mem_subgroupOf.mp ht
@@ -279,3 +280,29 @@ theorem kf123NTRow6 : KF123NTRow 6 := by
   exact S.not_isAutTransvection h.prime (by have := h.five_le; omega) h.five_le hζ hpowF hyL hyF
 
 end CFSG.RankThree.PartOne
+
+end
+
+namespace CFSG.LocalAnalysis.UniquenessCase.PartOne.Section8.KTypes
+open CFSG.Open
+open Subgroup
+open CFSG.LieType.BorelTits (unitaryInvolution)
+open CFSG.LieType.Universal.Unitary (SU)
+open CFSG.RankThree.PartOne (suQ isCentralPQuot_suQ)
+variable {K : Type} [Field K] [Finite K] [CharP K 2]
+
+public theorem card_ker_suQ_five (hK : Nat.card K = (2 ^ 2) ^ 2) :
+    Nat.card (suQ 5 hK).ker = 5 := by
+  have hker : (suQ 5 hK).ker =
+      ((StatedScalars (Fin 5) K).subgroupOf (StatedSU 5 (2 ^ 2) K)).comap
+        (CFSG.LieType.Universal.Unitary.equivStatedSU hK 5).toMonoidHom := by
+    ext x
+    rw [MonoidHom.mem_ker, Subgroup.mem_comap]
+    exact QuotientGroup.eq_one_iff _
+  rw [hker, Subgroup.comap_equiv_eq_map_symm',
+    Subgroup.card_map_of_injective
+      (CFSG.LieType.Universal.Unitary.equivStatedSU hK 5).symm.injective,
+    (CFSG.LinearGroups.unitary_scalar_kernel Nat.prime_two hK (by norm_num : 1 ≤ 5)).2.2]
+  norm_num
+
+end CFSG.LocalAnalysis.UniquenessCase.PartOne.Section8.KTypes

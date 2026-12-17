@@ -67,15 +67,10 @@ theorem gl_eq_smul_of_projU_eq [Finite K] {x y : ↥(unitarySU 2 n K d)}
     rw [Subgroup.coe_mul, Subgroup.coe_inv, inv_mul_cancel_right]
   rw [hx, ← hc]
 
-theorem coe_diagHom' {d : ℕ} (σ : Fin d → Kˣ) :
-    ((diagHom d σ : GL (Fin d) K) : Matrix (Fin d) (Fin d) K) =
-      Matrix.diagonal fun k => (σ k : K) :=
-  coe_diagHom σ
-
 theorem trace_diagHom' {d : ℕ} (σ : Fin d → Kˣ) :
     Matrix.trace ((diagHom d σ : GL (Fin d) K) : Matrix (Fin d) (Fin d) K) =
       ∑ k, ((σ k : Kˣ) : K) := by
-  rw [coe_diagHom', Matrix.trace_diagonal]
+  rw [SectionRank.OddCover.coe_diagHom, Matrix.trace_diagonal]
 
 theorem exists_block_of_diag [Finite K] (h : UnitaryFieldData 2 n K) (S : Finset (Fin d))
     (σ : Fin d → Kˣ) (hnorm : ∀ k, ((σ k : Kˣ) : K) ^ (2 ^ n + 1) = 1) (hprod : ∏ k, σ k = 1)
@@ -87,7 +82,7 @@ theorem exists_block_of_diag [Finite K] (h : UnitaryFieldData 2 n K) (S : Finset
       (by rw [CFSG.SectionRank.OddCover.det_diagHom, ← Units.coe_prod, hprod, Units.val_one])
   refine ⟨⟨⟨diagHom d σ, hmem⟩, ?_⟩, rfl⟩
   intro i j hij
-  rw [coe_diagHom', Matrix.diagonal_apply]
+  rw [SectionRank.OddCover.coe_diagHom, Matrix.diagonal_apply]
   by_cases hij' : i = j
   · subst hij'
     have hi : i ∉ S := by
@@ -200,7 +195,7 @@ theorem permGL_swap_apply {K : Type} [Field K] {d : ℕ} (a z i j : Fin d) :
 theorem trace_glAut (φ : K ≃+* K) (X : GL (Fin d) K) :
     Matrix.trace ((glAut φ X : GL (Fin d) K) : Matrix (Fin d) (Fin d) K) =
       φ (Matrix.trace (X : Matrix (Fin d) (Fin d) K)) := by
-  rw [SUModel.glAut_eq_map]
+  rw [RankThree.PartTwo.Sec4.WitnessU4.glAut_eq_map]
   simp [Matrix.trace, map_sum]
 
 theorem mul_center_of_hom {G : Type} [Group G] (X : G → G) (hX : ∀ a b, X (a * b) = X a * X b)
@@ -534,7 +529,7 @@ theorem centR_of_fix [Finite K] (h : UnitaryFieldData 2 n K) (hK : Nat.card K = 
   have hDB : diagHom d (nodeDiag c ρu) =
       Matrix.GeneralLinearGroup.scalar (Fin d) g0⁻¹ * B := by
     apply Units.ext
-    rw [coe_diagHom', Units.val_mul, Matrix.GeneralLinearGroup.coe_scalar, Matrix.scalar_apply]
+    rw [SectionRank.OddCover.coe_diagHom, Units.val_mul, Matrix.GeneralLinearGroup.coe_scalar, Matrix.scalar_apply]
     ext i j
     rw [Matrix.diagonal_mul, Matrix.diagonal_apply]
     by_cases hij : i = j
@@ -619,7 +614,7 @@ theorem centR_of_fix [Finite K] (h : UnitaryFieldData 2 n K) (hK : Nat.card K = 
     have hEq2 := mul_inv_eq_iff_eq_mul.mp hEq
     rw [hDp] at hEq2
     have hcoe := congrArg (fun X : GL (Fin d) K => (X : Matrix (Fin d) (Fin d) K)) hEq2
-    simp only [Units.val_mul, coe_diagHom', Matrix.GeneralLinearGroup.coe_scalar,
+    simp only [Units.val_mul, SectionRank.OddCover.coe_diagHom, Matrix.GeneralLinearGroup.coe_scalar,
       Matrix.scalar_apply] at hcoe
     have hWsc : ((P : ↥(unitarySU 2 n K d)) : GL (Fin d) K) =
         CFSG.RankThree.Classical.permGL (Equiv.swap s0 c) := rfl

@@ -55,7 +55,7 @@ theorem kl5_map_eq_self_of_pow_eq_self {p : ℕ} (hp : p.Prime) {α : MulAut A} 
     intro m
     induction m with
     | zero => exact Subgroup.map_id F
-    | succ m ih => rw [pow_succ, map_mul_toMonoidHom, hF, ih]
+    | succ m ih => rw [pow_succ, LieType.Chevalley.map_toMonoidHom_mul_mulAut, hF, ih]
   rw [← hm]
   exact hpow m
 
@@ -74,7 +74,7 @@ theorem kl5_exists_injective_fixedPiece_ne_bot [Finite A] [Finite V] {p : ℕ} [
       rw [← pow_add]
       congr 1
       omega
-    rw [hj, map_mul_toMonoidHom] at h
+    rw [hj, LieType.Chevalley.map_toMonoidHom_mul_mulAut] at h
     exact hnoinv F₀ hF₀ hzF₀ (kl5_map_eq_self_of_pow_eq_self hp hαp (by omega) (by omega)
       (Subgroup.map_injective (α ^ i).injective h).symm)
   refine ⟨fun j => F₀.map (α ^ (j : ℕ)).toMonoidHom, ?_, fun j => ?_, fun j => ?_⟩
@@ -236,7 +236,7 @@ theorem oddCore_centralized_of_hyperplane {Y : Type} [Group Y] [Finite Y] {s p :
     exact Subtype.ext (Subgroup.mem_centralizer_iff.mp (hcl hmem).2 (w : Sg) w.2)
   have hαp : α ^ p = 1 := by
     refine MulEquiv.ext fun x => Subtype.ext ?_
-    rw [CFSG.AGLEmbedding.coe_normalizerMonoidHom_pow_apply hσX p x]
+    rw [normalizerMonoidHom_pow_apply_coe hσX p x]
     exact hσp x x.2
   have hnoinv : ∀ F : Subgroup X, F.index = p → z' ∉ F → F.map α.toMonoidHom ≠ F := by
     intro F hF hzF hmap

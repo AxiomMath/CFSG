@@ -2,6 +2,7 @@ module
 
 public import CFSG.GF2Type.SmithTypeE.LMod.UaDefs
 public import Certificates.Certificate38604
+import Certificates.Kernel.SmithL6K.GlueO
 
 public section
 
@@ -15,28 +16,6 @@ open scoped Pointwise
 
 attribute [local irreducible] stabGens elemGens planeImg meetCard dRoot tvIdxTab tvTab tvImg tvList
 
-theorem transReach_holds :
-    K.Reach 1395 1953 (· == 0) (fun k u v => planeImg k u == v) :=
-  Certificates.certificate38604.1
-
-theorem planeReach_holds :
-    K.Reach 1395 1953 (fun j => j == dRoot (meetCard 0 j))
-      (fun p u v => planeImg p 0 == 0 && meetCard 0 u == meetCard 0 v && planeImg p u == v) :=
-  Certificates.certificate38604.2.1
-
-theorem uCounts_holds :
-    (List.range 512).countP (fun v => uCls uSums v == 1) = 49 ∧
-    (List.range 512).countP (fun v => uCls uSums v == 2) = 294 ∧
-    (List.range 512).countP (fun v => uCls uSums v == 3) = 168 :=
-  ⟨Certificates.certificate38604.2.2.1, Certificates.certificate38604.2.2.2.1,
-    Certificates.certificate38604.2.2.2.2.1⟩
-
-theorem uReach_holds :
-    K.Reach 512 1953 (fun v => v == uRoot uSums (uCls uSums v))
-      (fun p u v => planeImg p 0 == 0 && uCls uSums u == uCls uSums v &&
-        CFSG.SmithE.applyCols (ucols p) u == v) :=
-  Certificates.certificate38604.2.2.2.2.2
-
 theorem mem_stabGens {p : ℕ} : p ∈ stabGens ↔ p < 1953 ∧ planeImg p 0 = 0 := by
   simp [stabGens, List.mem_filter]
 
@@ -44,7 +23,7 @@ section Orbit
 
 theorem exists_image_wPlane_zero {j : ℕ} (hj : j < 1395) :
     ∃ g ∈ T6, ⇑g '' wPlane 0 = wPlane j := by
-  refine transReach_holds (fun j => ∃ g ∈ T6, ⇑g '' wPlane 0 = wPlane j) ?_ ?_ j hj
+  refine CertificateChecks.KernelSmithL6K.trans_reach (fun j => ∃ g ∈ T6, ⇑g '' wPlane 0 = wPlane j) ?_ ?_ j hj
   · intro v _ hv
     have : v = 0 := by simpa using hv
     subst this
@@ -74,7 +53,7 @@ theorem tvP_mem_PA_zero {p : ℕ} (hp : p ∈ stabGens) :
 
 theorem exists_PA_zero_image {j : ℕ} (hj : j < 1395) :
     ∃ g ∈ PA 0, ⇑g '' wPlane (dRoot (meetCard 0 j)) = wPlane j := by
-  refine planeReach_holds
+  refine CertificateChecks.KernelSmithL6K.plane_reach
     (fun j => ∃ g ∈ PA 0, ⇑g '' wPlane (dRoot (meetCard 0 j)) = wPlane j) ?_ ?_ j hj
   · intro v _ hv
     have : v = dRoot (meetCard 0 v) := by simpa using hv

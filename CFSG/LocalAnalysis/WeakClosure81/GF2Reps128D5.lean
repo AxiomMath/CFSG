@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.WeakClosure81.GF2Reps128Defs
 public import CFSG.Quasithin.Vol2.Ch9H11Fix
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Section23.KO4PlusSwap.Transport
+import CFSG.Mathlib.Algebra.CharP.Invertible
 
 public section
 
@@ -45,8 +46,8 @@ theorem w4t_o4_swap_scalar [CharP K 2] {x : MulAut (VM K)} {c : K}
     Matrix.transpose_one, Matrix.mul_smul, Matrix.smul_mul, smul_smul,
     Matrix.det_smul, Matrix.det_mul, Matrix.det_transpose, Matrix.SpecialLinearGroup.det_coe,
     Matrix.det_one, Fintype.card_fin, mul_one] at hdet
-  have hc1 : c * c = 1 := eq_one_of_sq_eq_one hdet
-  exact eq_one_of_sq_eq_one (by rw [sq]; exact hc1)
+  have hc1 : c * c = 1 := CFSG.eq_one_of_sq_eq_one hdet
+  exact CFSG.eq_one_of_sq_eq_one (by rw [sq]; exact hc1)
 
 theorem w4t_o4_mem_commV_Lm (X : Mat K) : Multiplicative.ofAdd X ∈ commV (Lm K) := by
   have hmem : ∀ (g : SL(2, K)) (Y : Mat K),

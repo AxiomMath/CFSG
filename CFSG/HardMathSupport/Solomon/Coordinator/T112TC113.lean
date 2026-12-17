@@ -2,6 +2,7 @@ module
 
 public import CFSG.HardMathSupport.Solomon.Coordinator.T112TC113Lin
 public import CFSG.HardMathSupport.Solomon.Coordinator.T112TC113Exc
+import CFSG.Models.Transport
 
 public section
 
@@ -30,8 +31,8 @@ theorem tables112Types_T10_11_3_of_cover (hGA : CFSG.Open.GriessAllModelsStateme
   obtain ⟨d, ⟨e⟩⟩ := hLie
   obtain ⟨t, n, p, f, hm⟩ := exists_lieModel d
   have hmX : CFSG.Models.LieModel (K ⧸ Subgroup.center K) t n p f :=
-    models_lieModel_of_mulEquiv e.symm hm
-  have htab := center_dvd_table hGA (isQuasisimple_of_open' hq) (MulEquiv.refl _) hmX
+    Models.LieModel.of_mulEquiv e.symm hm
+  have htab := center_dvd_table hGA (Quasithin.B1Red.isQuasisimple_of_open hq) (MulEquiv.refl _) hmX
   rw [hZ] at htab
   have hmain : ∀ n' : ℕ, n' ≠ 0 → 3 ∣ n' → n' ≠ 3 → 6 ≤ n' := by
     intro n' h0 h3 h33
@@ -50,7 +51,7 @@ theorem tables112Types_T10_11_3_of_cover (hGA : CFSG.Open.GriessAllModelsStateme
     · exfalso
       have h6 := hmain n (by omega) h3n hn3
       have := five_le_pRank_of_lin hGA hperf hZ
-        (blueprintLieModel_of_models_lin hmX (Or.inl rfl) (by omega)) (Or.inl rfl) hg h6
+        (LocalAnalysis.UniquenessCase.UCK.blueprintLieModel_of_models_classical hmX (Or.inl rfl) (by omega)) (Or.inl rfl) hg h6
       omega
   ·
     have hn2 : 3 ≤ n := hmX.1.2.2.1
@@ -63,7 +64,7 @@ theorem tables112Types_T10_11_3_of_cover (hGA : CFSG.Open.GriessAllModelsStateme
     · exfalso
       have h6 := hmain n (by omega) h3n hn3
       have := five_le_pRank_of_lin hGA hperf hZ
-        (blueprintLieModel_of_models_lin hmX (Or.inr rfl) (by omega)) (Or.inr rfl) hg h6
+        (LocalAnalysis.UniquenessCase.UCK.blueprintLieModel_of_models_classical hmX (Or.inr rfl) (by omega)) (Or.inr rfl) hg h6
       omega
   ·
     exfalso

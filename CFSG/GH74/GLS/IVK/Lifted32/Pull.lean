@@ -59,11 +59,6 @@ theorem exists_of_mem_barOf {K : Subgroup G} {t : CentralizerBar z} (ht : t ∈ 
   obtain ⟨c, hc, rfl⟩ := Subgroup.mem_map.1 ht
   exact ⟨c, hc, c.2, rfl⟩
 
-theorem barOf_sup {K₁ K₂ : Subgroup G} (h₁ : K₁ ≤ Cen z) (h₂ : K₂ ≤ Cen z) :
-    barOf z (K₁ ⊔ K₂) = barOf z K₁ ⊔ barOf z K₂ := by
-  unfold barOf
-  rw [Subgroup.subgroupOf_sup h₁ h₂, Subgroup.map_sup]
-
 theorem pull_barOf_S (hSC : S ≤ Cen z) : pull z S (barOf z S) = S := by
   refine le_antisymm pull_le (fun s hs => mem_pull_of hs (hSC hs) ?_)
   exact mem_barOf hs (hSC hs)

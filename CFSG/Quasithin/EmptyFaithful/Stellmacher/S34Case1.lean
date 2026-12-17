@@ -23,20 +23,6 @@ namespace Case1
 variable {G : Type} [Group G] [Finite G] {H M S : Subgroup G}
 variable {δ δ' : Geo H M}
 
-omit [Finite G] in
-theorem stab_le_normalizer_Cb (δ : Geo H M) : stab δ ≤ Subgroup.normalizer (Cb δ : Set G) := by
-  intro g hg
-  rw [Subgroup.mem_normalizer_iff]
-  intro x
-  have h1 := Subgroup.mem_normalizer_iff.mp (stab_le_normalizer_Vn δ hg) x
-  have h2 := Subgroup.mem_normalizer_iff.mp
-    (normalizer_le_normalizer_centralizer _ (le_normalizer_oTwoRes _ hg)) x
-  constructor
-  · intro hx
-    exact ⟨h1.mp hx.1, h2.mp hx.2⟩
-  · intro hx
-    exact ⟨h1.mpr hx.1, h2.mpr hx.2⟩
-
 theorem relIndex_le_card (X Y : Subgroup G) : X.relIndex Y ≤ Nat.card Y := by
   have h := Subgroup.card_mul_index (X.subgroupOf Y)
   have h1 : 0 < Nat.card (X.subgroupOf Y) := Nat.card_pos
@@ -132,7 +118,7 @@ theorem case_n0 (hG : Glob H M S) (hirr : IrrSecSec) (h15 : Hss15Sec) (hng : NG 
     have h8 := NG.rk_gt hG hirr hng hp.vδ' (hAδ' hgA) ho
     have := ((hrk g hgA).trans hcard).trans (pd_relIndex hG hp).2
     omega
-  obtain ⟨x, hxA, hxQ⟩ := IsConcreteLE.not_le_iff_exists.mp hp.not_le
+  obtain ⟨x, hxA, hxQ⟩ := not_le_iff_exists_mem_notMem.mp hp.not_le
   have h4 := NG.four_le_rk hG h15 hng hp.vδ' (hAδ' hxA) hxQ
   have := ((hrk x hxA).trans hcard).trans hle2
   omega
@@ -141,7 +127,7 @@ theorem case_n1 (hG : Glob H M S) (hirr : IrrSecSec) (h15 : Hss15Sec) (hng : NG 
     (hp : PD δ δ') (h : ⁅Vn δ ⊓ Qv δ', Vn δ'⁆ = ⊥) (hBQ : ¬ Vn δ' ≤ Qv δ) : False := by
   obtain ⟨hAδ', hBδ⟩ := pd_Vn_le_stab hG hp
   have hA := isElemAbelian_Vn' hG δ
-  obtain ⟨y, hyB, hyQ⟩ := IsConcreteLE.not_le_iff_exists.mp hBQ
+  obtain ⟨y, hyB, hyQ⟩ := not_le_iff_exists_mem_notMem.mp hBQ
   have hr := pd_relIndex hG hp
   have h4 := NG.four_le_rk hG h15 hng hp.vδ (hBδ hyB) hyQ
   have hy := rk_le_relIndex hG hp h hyB

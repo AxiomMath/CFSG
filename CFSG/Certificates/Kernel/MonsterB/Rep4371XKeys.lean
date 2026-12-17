@@ -2,6 +2,10 @@ module
 
 public import CFSG.Certificates.Kernel.MonsterB.Rep4371RowEq
 public import CFSG.Certificates.Kernel.MonsterB.Rep4371XTab
+import CFSG.Mathlib.Data.Bool.Basic
+import CFSG.Mathlib.Data.Nat.Init
+import CFSG.Shared.Init.Data.Bool
+import CFSG.Shared.Init.Data.Nat.Bitwise.Lemmas
 
 public section
 
@@ -69,7 +73,7 @@ theorem sgI_not (b : Bool) (m : Int) : sgI (Nat.xor b.toNat 1) m = -(m * Model.s
 theorem one_sk (b : Bool) (κ : Nat) : one (sk b.toNat κ) = [(κ, Model.sgnI b * 64)] := by
   unfold one
   rw [strictL_eq]
-  have hb := toNat_lt b
+  have hb := Bool.toNat_lt b
   have h1 : Nat.shiftRight (sk b.toNat κ) 1 = κ := by
     change (b.toNat + 2 * κ) >>> 1 = κ
     rw [Nat.shiftRight_eq_div_pow, Nat.pow_one]
@@ -92,15 +96,15 @@ theorem keyW_eq (η : Bool) (c : Nat) : Model.Key.W η c = (2, η.toNat, c) := b
 theorem wk_enc (r : Bool × Bool × Nat) (e : Bool) :
     wk (encB r) e.toNat = sk (r.1 ^^ e).toNat (kc 2 r.2.1.toNat r.2.2) := by
   unfold wk
-  rw [strictN_eq]
+  rw [KS.Ord.strictN_eqO]
   simp only [encB]
-  rw [land1_enc _ _ _ (toNat_lt _), bit1_enc _ _ _ (toNat_lt _) (toNat_lt _),
-    shr2_enc _ _ _ (toNat_lt _) (toNat_lt _), Nat.xor_eq, ← toNat_xor]
+  rw [land1_enc _ _ _ (Bool.toNat_lt _), bit1_enc _ _ _ (Bool.toNat_lt _) (Bool.toNat_lt _),
+    shr2_enc _ _ _ (Bool.toNat_lt _) (Bool.toNat_lt _), Nat.xor_eq, ← toNat_xor]
 
 theorem one_W (r : Bool × Bool × Nat) (e : Bool) :
     (one (wk (encB r) e.toNat)).map td = [Model.signedTerm (Model.Key.W r.2.1 r.2.2) (r.1 ^^ e)] := by
   rw [wk_enc, keyW_eq]
-  exact one_map _ (by decide) (Nat.lt_of_lt_of_le (toNat_lt _) (by decide))
+  exact one_map _ (by decide) (Nat.lt_of_lt_of_le (Bool.toNat_lt _) (by decide))
 
 theorem one_W0 (r : Bool × Bool × Nat) :
     (one (wk (encB r) 0)).map td = [Model.signedTerm (Model.Key.W r.2.1 r.2.2) r.1] := by
@@ -133,17 +137,8 @@ theorem eYH_eq {TH : Nat} (h : thOK TH = true) (a : Nat) (η : Bool) (c : Nat) :
   unfold eYH eYT
   simp only [thH_eq h]
 
-theorem coeffN_lt (w : Nat) : Model.coeffN w < 4096 := KeysOKAux.packN_lt' _ 12
-
-theorem pairN_zero (x : Nat) : Model.pairN x 0 = false := by
-  unfold Model.pairN
-  rw [Nat.and_zero]
-  rfl
-
 theorem toNat_xor_one (b : Bool) : b.toNat ^^^ 1 = (!b).toNat := by
   cases b <;> rfl
-
-theorem toNat_xor_eq (a b : Bool) : Nat.xor a.toNat b.toNat = (a ^^ b).toNat := (toNat_xor a b).symm
 
 theorem toNat_and_eq (a b : Bool) : Nat.land a.toNat b.toNat = (a && b).toNat := (toNat_and a b).symm
 
@@ -155,7 +150,7 @@ theorem pT_model (c : Nat) : pT c = (Model.pN c).toNat := by
 theorem xPauliT_eq (s : Bool) (qa qd a d : Nat) :
     xPauliT qa qd a d = sk (Model.conjPauliN (s, qa, qd) (false, a, d)).1.toNat (kc 1 a d) := by
   unfold xPauliT
-  rw [pairT_eq, pairT_eq, toNat_xor_eq]
+  rw [pairT_eq, pairT_eq, xor_toNat]
   simp only [Model.conjPauliN, Model.Pauli.s, Model.Pauli.a, Model.Pauli.d, Bool.false_xor]
 
 theorem actPauli_eq (q : Model.Pauli) (κ : Nat) :
@@ -210,7 +205,7 @@ theorem xPermT_eq (a d : Nat) :
       (kc 1 (Model.conjPermN p (false, a, d)).2.1 (Model.conjPermN p (false, a, d)).2.2) := by
   have hP' : ∀ i < 24, pe P i = p[i]! := fun i _ => hP i
   unfold xPermT
-  simp only [strictN_eq, thH_eq hTH]
+  simp only [KS.Ord.strictN_eqO, thH_eq hTH]
   rw [permCT_eq hP', ← hBT, kappaT_eq hP', thetaT_eq, thetaT_eq, permDT_eq hP']
   simp only [Model.conjPermN, Model.Pauli.s, Model.Pauli.a, Model.Pauli.d, Bool.false_xor, Nat.xor_eq]
 
@@ -266,8 +261,8 @@ theorem yT_eq {TH : Nat} (hTH : thOK TH = true) {A WA TA PA : Nat} (hW : wordT A
       (kc 1 (Model.conjYN A (s, b, d)).2.1 (Model.conjYN A (s, b, d)).2.2) := by
   subst hW hT hPA
   unfold yT
-  simp only [strictN_eq, thH_eq hTH]
-  simp only [pairT_eq, thetaT_eq, wordT_eq, dualT_eq, pT_model, selB_toNat, toNat_xor_eq,
+  simp only [KS.Ord.strictN_eqO, thH_eq hTH]
+  simp only [pairT_eq, thetaT_eq, wordT_eq, dualT_eq, pT_model, selB_toNat, xor_toNat,
     toNat_and_eq, toNat_xor1_eq]
   simp only [Model.conjYN, Model.Pauli.mul, Model.conjTN, Model.conjDN, Model.Pauli.a, Model.Pauli.d,
     Model.Pauli.s, Model.thetaBit, Model.acodeN, pairN_zero, Bool.xor_false, Nat.zero_xor,
@@ -287,7 +282,7 @@ theorem actSign_eq {TH : Nat} (hTH : thOK TH = true) {A WA TA PA : Nat} (hA : A 
   generalize κ % 4 = t at ht ⊢
   rcases (by omega : t = 0 ∨ t = 1 ∨ t = 2 ∨ t = 3) with rfl | rfl | rfl | rfl
   · change _ = (one (sk (Nat.xor (bitN WA 0) (bitN WA x)) (kc 0 x 0))).map td
-    rw [← hW, bitN_eq, bitN_eq, toNat_xor_eq, one_map _ (by decide) hx, wordT_eq]
+    rw [← hW, bitN_eq, bitN_eq, xor_toNat, one_map _ (by decide) hx, wordT_eq]
     rfl
   · change _ = (one (yT TH A WA TA PA false.toNat x y)).map td
     rw [yT_eq hTH hW hT hPA, one_map _ (by decide) (conjYN_lt hA hx false y)]
@@ -299,12 +294,7 @@ theorem actSign_eq {TH : Nat} (hTH : thOK TH = true) {A WA TA PA : Nat} (hA : A 
     rw [nz_eq, eYH_eq hTH, ← hW, bitN_eq, wordT_eq, one_W]
     rfl
 
-theorem land63 (x : Nat) : Nat.land x 63 = x % 64 := Nat.and_two_pow_sub_one_eq_mod x 6
-
 theorem mod64_lt (x : Nat) : x % 64 < 64 := Nat.mod_lt _ (by decide)
-
-theorem lt64_xor {a b : Nat} (ha : a < 64) (hb : b < 64) : a ^^^ b < 64 :=
-  Nat.xor_lt_two_pow (n := 6) ha hb
 
 theorem ite63_lt (P : Prop) [Decidable P] : (if P then 63 else 0 : Nat) < 64 := by
   split <;> decide
@@ -317,13 +307,13 @@ theorem gamT_eq {x : Nat} (hx : x < 64) : gamT x = Model.gammaLowN x := by
 theorem bgT_eq {μ ν : Nat} (hμ : μ < 64) (hν : ν < 64) : bgT μ ν = (Model.bGN μ ν).toNat := by
   unfold bgT
   have hμν : Nat.land μ ν < 64 := Nat.lt_of_le_of_lt Nat.and_le_left hμ
-  rw [par6_tab μ hμ, par6_tab ν hν, par6_tab _ hμν, toNat_and_eq, toNat_xor_eq]
+  rw [par6_tab μ hμ, par6_tab ν hν, par6_tab _ hμν, toNat_and_eq, xor_toNat]
   rfl
 
 theorem xiX_lt (a d : Nat) : (Model.conjXiN (false, a, d)).2.1 < 4096 := by
   simp only [Model.conjXiN, Model.Pauli.a, Model.Pauli.d]
   have h1 : (d % 64 ^^^ (if Model.parN 6 (d % 64) = true then 63 else 0)) < 2 ^ 12 :=
-    Nat.lt_of_lt_of_le (lt64_xor (mod64_lt d) (ite63_lt _)) (by decide)
+    Nat.lt_of_lt_of_le (Certificates.Kernel.RouteCK.xor_lt64 (mod64_lt d) (ite63_lt _)) (by decide)
   have h2 : a &&& 4032 < 2 ^ 12 := Nat.lt_of_le_of_lt Nat.and_le_right (by decide)
   exact Nat.xor_lt_two_pow h1 h2
 
@@ -332,8 +322,6 @@ theorem W1_eq : wordT 1 = W1 := by decide +kernel
 theorem T1_eq : thetaT 1 = 0 := by decide +kernel
 
 theorem P1_eq : pT 1 = 0 := by decide +kernel
-
-theorem and63 (x : Nat) : x &&& 63 = x % 64 := Nat.and_two_pow_sub_one_eq_mod x 6
 
 theorem conjXiN_eq (a d : Nat) : Model.conjXiN (false, a, d) =
     (Model.qGN (d % 64 ^^^ (if Model.parN 6 (d % 64) = true then 63 else 0)) ^^
@@ -351,12 +339,12 @@ theorem xXiT_eq {TH : Nat} (hTH : thOK TH = true) (a d : Nat) :
   have hμ := mod64_lt a
   have hl := mod64_lt d
   have hν : (d % 64 ^^^ (if Model.parN 6 (d % 64) = true then 63 else 0)) < 64 :=
-    lt64_xor hl (ite63_lt _)
+    Certificates.Kernel.RouteCK.xor_lt64 hl (ite63_lt _)
   rw [conjXiN_eq]
   unfold xXiT
-  simp only [strictN_eq, Nat.xor_eq, Nat.land_eq]
-  rw [and63, and63, par6_tab _ hl, selB_toNat, qgT_tab _ hν, bgT_eq hμ hν, ← toNat_xor,
-    gamT_eq (lt64_xor hμ hν)]
+  simp only [KS.Ord.strictN_eqO, Nat.xor_eq, Nat.land_eq]
+  rw [FzUT.and63, FzUT.and63, par6_tab _ hl, selB_toNat, qgT_tab _ hν, bgT_eq hμ hν, ← toNat_xor,
+    gamT_eq (Certificates.Kernel.RouteCK.xor_lt64 hμ hν)]
   exact yT_eq hTH W1_eq T1_eq P1_eq _ _ _
 
 theorem c4_tab : ∀ r < 4, ∀ r' < 4, ∀ b : Bool,
@@ -420,7 +408,7 @@ theorem pi0_mod_and (c : Nat) {g : Nat} (hg : g < 64) :
 
 theorem gammaLowN_lt (μ : Nat) : Model.gammaLowN μ < 64 := by
   unfold Model.gammaLowN
-  exact lt64_xor (mod64_lt μ) (ite63_lt _)
+  exact Certificates.Kernel.RouteCK.xor_lt64 (mod64_lt μ) (ite63_lt _)
 
 theorem xiGamma_mod (c : Nat) (f : Bool) :
     Model.xiGammaN c f = Model.xiGammaN (Model.pi0N c % 64) f := by
@@ -445,7 +433,7 @@ theorem gT_xi (c : Nat) (f : Bool) : gT (Nat.land (Model.pi0N c) 63) f.toNat = M
 theorem enc_shr6 (f : Bool) {ν : Nat} (hν : ν < 64) :
     Nat.shiftRight (64 * f.toNat + ν) 6 = f.toNat := by
   rw [Nat.shiftRight_eq', Nat.shiftRight_eq_div_pow]
-  have := toNat_lt f
+  have := Bool.toNat_lt f
   change (64 * f.toNat + ν) / 64 = f.toNat
   omega
 
@@ -462,7 +450,7 @@ theorem xiTerm_eq {TH : Nat} (hTH : thOK TH = true) (e : Bool) (c : Nat) (f : Bo
           (Model.eYN 1 (Model.xiGTerm (e ^^ f) c ν).2.1 (Model.xiGTerm (e ^^ f) c ν).2.2).1))) := by
   unfold xiTerm
   simp only [strictP_eq]
-  rw [enc_shr6 f hν, enc_and63 f hν, toNat_xor_eq, pi0T_eq, shiftT_eq, eYH_eq hTH, gT_xi]
+  rw [enc_shr6 f hν, enc_and63 f hν, xor_toNat, pi0T_eq, shiftT_eq, eYH_eq hTH, gT_xi]
   generalize hu : Model.eYN 1 (e ^^ f) (Model.shiftN ν (Model.pi0N c)) = u
   have hxi : Model.xiGTerm (e ^^ f) c ν = (Model.qGN ν ^^ ((e ^^ f) && Model.mu0N ν), e ^^ f,
       Model.shiftN ν (Model.pi0N c)) := rfl
@@ -470,9 +458,9 @@ theorem xiTerm_eq {TH : Nat} (hTH : thOK TH = true) (e : Bool) (c : Nat) (f : Bo
   simp only [hu]
   unfold td
   simp only [encB]
-  rw [bit1_enc _ _ _ (toNat_lt _) (toNat_lt _), shr2_enc _ _ _ (toNat_lt _) (toNat_lt _),
-    kd_kc (by decide) (Nat.lt_of_lt_of_le (toNat_lt _) (by decide)), ← keyW_eq,
-    land1_enc _ _ _ (toNat_lt _), qgT_tab ν hν, bitN_eq, toNat_and_eq, toNat_xor_eq, toNat_xor_eq,
+  rw [bit1_enc _ _ _ (Bool.toNat_lt _) (Bool.toNat_lt _), shr2_enc _ _ _ (Bool.toNat_lt _) (Bool.toNat_lt _),
+    kd_kc (by decide) (Nat.lt_of_lt_of_le (Bool.toNat_lt _) (by decide)), ← keyW_eq,
+    land1_enc _ _ _ (Bool.toNat_lt _), qgT_tab ν hν, bitN_eq, toNat_and_eq, xor_toNat, xor_toNat,
     sgI_not]
   rfl
 

@@ -163,7 +163,7 @@ theorem sz32_normalizer_le_normalizer_J (hS : Setting G) (hD1 : TheoremD1 G) (hU
   have hJC : J ≤ Subgroup.centralizer ({x} : Set G) := hc.le_cent
   obtain ⟨Q, _, ψ, hψ, hker, hQ⟩ := hc.typ
   have : Finite Q := Finite.of_surjective ψ hψ
-  obtain ⟨ρ, hρ⟩ := sps_exists_action (p := 5) hc.cent_le ψ hψ hker
+  obtain ⟨ρ, hρ⟩ := spw_exists_rho (p := 5) hc.cent_le ψ hψ hker
   have hout : Nat.card (Outer Q) = 5 := hSz.outer Q hQ
   have : Group.IsSolvable (Outer Q) := by
     have : IsCyclic (Outer Q) := isCyclic_of_prime_card hout
@@ -175,7 +175,7 @@ theorem sz32_normalizer_le_normalizer_J (hS : Setting G) (hD1 : TheoremD1 G) (hU
   have hKsolv : Group.IsSolvable ↥(u3K0 5 x J) :=
     nj_solvable_of_regular_mem (p := 5)
       (O := CFSG.ABGTheoremB.pPrimeCoreIn 5 (Subgroup.centralizer ({x} : Set G)))
-      (fun k hk => CFSG.ABGTheoremB.le_normalizer_map_subtype _ (CFSG.pPrimeCore 5 _) (hKC hk))
+      (fun k hk => le_normalizer_map_subtype' _ (CFSG.pPrimeCore 5 _) (hKC hk))
       hodd hprop.2
   have hρJ : ∀ (j : ↥J), ρ ⟨j, hJC j.2⟩ = MulAut.conj (ψ j) := by
     intro j

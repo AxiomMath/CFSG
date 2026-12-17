@@ -5,6 +5,7 @@ public import CFSG.LocalAnalysis.RankThreeTheoremC.KFactProofs.Stroth.AlmostSimp
 public import CFSG.LocalAnalysis.RankThreeTheoremC.AGL81NineEightTwoEntriesReeF4
 public import CFSG.LocalAnalysis.GLTheoremA.NoSylowCard
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.T263DXKF4Two
+import CFSG.TauCeti.GroupTheory.SpecificGroups.CFSG.Index
 
 public section
 
@@ -81,13 +82,6 @@ private theorem degCount_E8_mem {e : ℕ} (h : 2 ≤ degCount Tag.E8 e) :
         ((e : ℕ) = 5 ∨ (e : ℕ) = 8 ∨ (e : ℕ) = 10 ∨ (e : ℕ) = 12)) := by decide
   exact key ⟨e, by omega⟩ h
 
-private theorem degCountTw_mem {e : ℕ} (h : 2 ≤ degCountTw e) :
-    e = 1 ∨ e = 2 ∨ e = 3 ∨ e = 4 ∨ e = 6 := by
-  have h60 : e ≤ 60 := le_sixty_of_degCountTw_pos (by omega)
-  have key : ∀ e : Fin 61, 2 ≤ degCountTw (e : ℕ) →
-      ((e : ℕ) = 1 ∨ (e : ℕ) = 2 ∨ (e : ℕ) = 3 ∨ (e : ℕ) = 4 ∨ (e : ℕ) = 6) := by decide
-  exact key ⟨e, by omega⟩ h
-
 private theorem prime_mem_of_dvd_E8 {p e : ℕ} (hp : p.Prime) (hp5 : 5 ≤ p) (hpne5 : p ≠ 5)
     (hpne7 : p ≠ 7) (he : e = 5 ∨ e = 8 ∨ e = 10 ∨ e = 12) (hdvd : p ∣ 2 ^ e - 1) :
     p = 11 ∨ p = 13 ∨ p = 17 ∨ p = 31 := by
@@ -126,7 +120,7 @@ private theorem card_le_of_noSylowNormalizesTwo {X : Type*} [Group X] [Finite X]
   have : Fact p.Prime := ⟨hp⟩
   calc Nat.card E ≤ p ^ ((Nat.card X).factorization p - 1) :=
         hN.card_le_pow_factorization_sub_one hp
-          (CFSG.LieType.SeitzGeneration.isPGroup_of_isElemAbelian hE) hU hU2 hEU
+          (GLTheoremB.isPGroup_of_isElemAbelian' hE) hU hU2 hEU
     _ ≤ p ^ 1 := Nat.pow_le_pow_right hp.pos (by omega)
     _ = p := pow_one p
 
@@ -141,7 +135,7 @@ private theorem e6_card_le {p : ℕ} (hp : p.Prime) (hp5 : 5 ≤ p) (hpne5 : p �
   let := hfield
   let := hfin
   have hqp : q.p = 2 :=
-    CFSG.HardMathSupport.Timmesfeld.CrossChar.primePower_p_eq_two_of_card_eq_two hq
+    p_eq_two_of_card_eq_two hq
   have hpK : ¬ p ∣ Nat.card K := by
     rw [hK]
     exact not_dvd_card_of_ne hp (by rw [hqp]; omega)
@@ -165,7 +159,7 @@ private theorem e7_card_le {p : ℕ} (hp : p.Prime) (hp5 : 5 ≤ p) (hpne5 : p �
   let := hfield
   let := hfin
   have hqp : q.p = 2 :=
-    CFSG.HardMathSupport.Timmesfeld.CrossChar.primePower_p_eq_two_of_card_eq_two hq
+    p_eq_two_of_card_eq_two hq
   have hpK : ¬ p ∣ Nat.card K := by
     rw [hK]
     exact not_dvd_card_of_ne hp (by rw [hqp]; omega)
@@ -189,7 +183,7 @@ private theorem e8_card_le {p : ℕ} (hp : p.Prime) (hp5 : 5 ≤ p) (hpne5 : p �
   let := hfield
   let := hfin
   have hq2 : q.p = 2 :=
-    CFSG.HardMathSupport.Timmesfeld.CrossChar.primePower_p_eq_two_of_card_eq_two hq
+    p_eq_two_of_card_eq_two hq
   have hpK : ¬ p ∣ Nat.card K := by
     rw [hK]
     exact not_dvd_card_of_ne hp (by rw [hq2]; omega)
@@ -259,14 +253,14 @@ private theorem twE6_card_le {p : ℕ} (hp : p.Prime) (hp5 : 5 ≤ p) {q : TauCe
   obtain ⟨K, hfield, σ, hK0, hσ0, ⟨eK⟩⟩ := exists_catEquiv_twistedE6 q hv
   let := hfield
   have hq2 : q.p = 2 :=
-    CFSG.HardMathSupport.Timmesfeld.CrossChar.primePower_p_eq_two_of_card_eq_two hq
+    p_eq_two_of_card_eq_two hq
   have hqcard : q.p ^ q.exponent = 2 := by
     rw [← TauCeti.PrimePower.card_def]
     exact hq
   have hK4 : Nat.card K = 2 ^ 2 := by rw [hK0, hqcard]
   have : Finite K := Nat.finite_of_card_ne_zero (by rw [hK4]; norm_num)
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have : CharP K 2 := CFSG.LieType.BorelTits.charP_of_natCard_eq (p := 2) (f := 2) hK4
+  have : CharP K 2 := SectionRank.charP_of_natCard_eq_pow (p := 2) (f := 2) hK4
   have hK : Nat.card K = (2 ^ 1) ^ 2 := by simpa using hK4
   have hσc : ∀ c, σ c = c ^ 2 ^ 1 := by
     intro c
@@ -341,7 +335,7 @@ theorem t263SelWP_hard2Vac : T263SelWP t263GHard2Vac := by
       case E6 q =>
         obtain ⟨hq, hpq, -, -⟩ : q.card = 2 ∧ ¬ p ∣ q.card ^ 2 - 1 ∧ p ≠ 5 ∧ p ≠ 7 := hi
         have hqp : q.p = 2 :=
-          CFSG.HardMathSupport.Timmesfeld.CrossChar.primePower_p_eq_two_of_card_eq_two hq
+          p_eq_two_of_card_eq_two hq
         have h3 : ¬ (p = 3 ∧ 3 ∣ q.card - 1) := by
           rintro ⟨rfl, h3⟩
           exact hpq (by rw [hq]; norm_num)
@@ -350,19 +344,19 @@ theorem t263SelWP_hard2Vac : T263SelWP t263GHard2Vac := by
       case E7 q =>
         obtain ⟨hq, -, -, -⟩ : q.card = 2 ∧ ¬ p ∣ q.card ^ 2 - 1 ∧ p ≠ 5 ∧ p ≠ 7 := hi
         have hqp : q.p = 2 :=
-          CFSG.HardMathSupport.Timmesfeld.CrossChar.primePower_p_eq_two_of_card_eq_two hq
+          p_eq_two_of_card_eq_two hq
         exact inducesInnerMod_excInner hp hp2 hSn hSq hSp
           ⟨.lie ⟨.E7 q, hv⟩, hqp, ⟨e⟩⟩ hbp hInn
       case E8 q =>
         obtain ⟨hq, -, -, -⟩ : q.card = 2 ∧ ¬ p ∣ q.card ^ 2 - 1 ∧ p ≠ 5 ∧ p ≠ 7 := hi
         have hqp : q.p = 2 :=
-          CFSG.HardMathSupport.Timmesfeld.CrossChar.primePower_p_eq_two_of_card_eq_two hq
+          p_eq_two_of_card_eq_two hq
         exact inducesInnerMod_excInner hp hp2 hSn hSq hSp
           ⟨.lie ⟨.E8 q, hv⟩, hqp, ⟨e⟩⟩ hbp hInn
       case twistedE6 q =>
         obtain ⟨hq, hpq⟩ : q.card = 2 ∧ ¬ p ∣ q.card ^ 2 - 1 := hi
         have hqp : q.p = 2 :=
-          CFSG.HardMathSupport.Timmesfeld.CrossChar.primePower_p_eq_two_of_card_eq_two hq
+          p_eq_two_of_card_eq_two hq
         have h3 : ¬ (p = 3 ∧ 3 ∣ q.card + 1) := by
           rintro ⟨rfl, h3⟩
           exact hpq (by rw [hq]; norm_num)

@@ -144,7 +144,7 @@ theorem str83G4_not_x_inf_conjugate_x_le_z2
   have hZ2le : Z2 L1 L2 S ≤ I := by
     refine le_inf (z2_le_str83X L1 L2 S) ?_
     calc Z2 L1 L2 S = CFSG.conjugate (Z2 L1 L2 S) d.w :=
-          (CFSG.conjugate_eq_self_of_mem_normalizer hwZ).symm
+          (SteinbergBS.conjugate_of_mem_normalizer hwZ).symm
       _ ≤ CFSG.conjugate (str83X L1 L2 S) d.w := Subgroup.map_mono (z2_le_str83X L1 L2 S)
   have hZ1Xle : Z1 L1 L2 S ≤ str83X L1 L2 S := str83G4_z1_le_x hfr
   have hZ1card : Nat.card (Z1 L1 L2 S) = 2 ^ (2 * a + 1) :=

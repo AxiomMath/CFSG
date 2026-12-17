@@ -93,7 +93,7 @@ theorem cent516_omega {Y : Type} [Group Y] [Finite Y] (hY : IsQuasisimple Y)
     ∃ N : Subgroup Y, (∀ y ∈ N, α y = y) ∧ ⁅N, N⁆ = N ∧
       (center Y ≤ N ∨ ((∀ t : Y, α ≠ MulAut.conj t) ∧ 4 ∣ Nat.card N)) := by
   have := hY.1
-  have hstated := GH74.statedClassicalModel_of_lieModel (by norm_num) hm
+  have hstated := Blueprint.LieModel.statedClassicalModel_of_ne_zero (by norm_num) hm
   obtain ⟨-, K, _, _, hK, b, c, hirr, ⟨φ⟩⟩ := id hstated
   obtain ⟨Φ, hΦ⟩ := exists_equiv_spinMinus hZ hirr hp hp2 hK φ
   have hQ0 := qM_ne_zero hirr

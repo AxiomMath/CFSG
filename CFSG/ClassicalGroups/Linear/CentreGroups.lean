@@ -7,7 +7,6 @@ public import CFSG.Open.StatedDefs
 public import CFSG.CGT.Timmesfeld75.Derivations
 public import CFSG.CGT.Timmesfeld75.Main
 public import CFSG.ClassicalGroups.Orthogonal.ProjectiveSimple
-public import CFSG.LargeExtraspecial.OrthoF2
 public import CFSG.LargeExtraspecial.S4FiveApp
 public import CFSG.LargeExtraspecial.S4FiveRad
 public import CFSG.LargeExtraspecial.S4OmegaTau
@@ -19,6 +18,9 @@ public import CFSG.LocalAnalysis.ZStar.BrauerSylowFusion
 public import CFSG.LocalAnalysis.ZStar.PrincipalBlockTraceApplication
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.External.Isaacs.VII.lemma_7_7
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.SE.Basic
+import CFSG.Mathlib.Data.Matrix.Basic
+import CFSG.Mathlib.Data.Matrix.Mul
+import CFSG.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
 
 public section
 
@@ -41,17 +43,6 @@ theorem apply_eq_dotProduct {n : ℕ} {K : Type} [Field K] (f : Module.Dual K (F
   congr 2
   ext j
   simp [Pi.single_apply, eq_comm]
-
-theorem exists_vec_of_notMem {n : ℕ} {K : Type} [Field K] {p : Submodule K (Fin n → K)}
-    {x : Fin n → K} (hx : x ∉ p) : ∃ a : Fin n → K, a ⬝ᵥ x = 1 ∧ ∀ y ∈ p, a ⬝ᵥ y = 0 := by
-  obtain ⟨f, hfx, hfp⟩ := Submodule.exists_dual_map_eq_bot_of_notMem hx inferInstance
-  have hfp' : ∀ y ∈ p, f y = 0 := fun y hy => by
-    have h : f y ∈ p.map f := Submodule.mem_map_of_mem hy
-    rw [hfp, Submodule.mem_bot] at h
-    exact h
-  refine ⟨(f x)⁻¹ • (fun i => f (Pi.single i 1)), ?_, fun y hy => ?_⟩
-  · rw [smul_dotProduct, ← apply_eq_dotProduct, smul_eq_mul, inv_mul_cancel₀ hfx]
-  · rw [smul_dotProduct, ← apply_eq_dotProduct, hfp' y hy, smul_zero]
 
 theorem conjSubgroup_cg (n : ℕ) (K : Type) [Field K] (c : Fin n → K) (g : StatedSL n K) :
     conjSubgroup (psl n K g) (cg n K c) =
@@ -99,7 +90,7 @@ theorem psl_transvSL_mem_cg {n : ℕ} {K : Type} [Field K] {c a : Fin n → K}
 
 theorem eq_smul_of_cg_eq (n : ℕ) (K : Type) [Field K] (hn : 3 ≤ n) (c c' : Fin n → K)
     (hc : c ≠ 0) (h : cg n K c = cg n K c') : ∃ μ : K, c' = μ • c := by
-  obtain ⟨a, ha, hac, -⟩ := exists_ne_zero_dotProduct_eq_zero hn c c
+  obtain ⟨a, ha, hac, -⟩ := exists_ne_zero_dotProduct_eq_zero_pair hn c c
   have hmem : psl n K (transvSL hac) ∈ cg n K c' := by
     rw [← h]
     exact psl_transvSL_mem_cg hac
@@ -110,11 +101,11 @@ theorem eq_smul_of_cg_eq (n : ℕ) (K : Type) [Field K] (hn : 3 ≤ n) (c c' : F
   have hscal : (1 + vecMulVec c a : Matrix (Fin n) (Fin n) K) =
       (u : K) • (1 + vecMulVec c' b) := by
     rw [← coe_transvSL hac, hu, Matrix.mul_smul, Matrix.mul_one, hYb]
-  obtain ⟨w, hw0, hwa, hwb⟩ := exists_ne_zero_dotProduct_eq_zero hn a b
+  obtain ⟨w, hw0, hwa, hwb⟩ := exists_ne_zero_dotProduct_eq_zero_pair hn a b
   have hw : (1 + vecMulVec c a : Matrix (Fin n) (Fin n) K) *ᵥ w = w := by
-    rw [one_add_vecMulVec_mulVec, dotProduct_comm, hwa, zero_smul, add_zero]
+    rw [mulVec_one_add_vecMulVec, dotProduct_comm, hwa, zero_smul, add_zero]
   have hw' : (1 + vecMulVec c' b : Matrix (Fin n) (Fin n) K) *ᵥ w = w := by
-    rw [one_add_vecMulVec_mulVec, dotProduct_comm, hwb, zero_smul, add_zero]
+    rw [mulVec_one_add_vecMulVec, dotProduct_comm, hwb, zero_smul, add_zero]
   have hsmul : (u : K) • w = w := by
     have h2 := congrArg (fun M : Matrix (Fin n) (Fin n) K => M *ᵥ w) hscal
     simp only [hw, Matrix.smul_mulVec, hw'] at h2
@@ -170,15 +161,8 @@ theorem mulVec_mem_of_transvCenter {n : ℕ} {K : Type} [Field K] {c : Fin n →
     (hh : h ∈ transvCenter n K c) {v : Fin n → K} (hv : v ∈ Pl) :
     (h : Matrix (Fin n) (Fin n) K) *ᵥ v ∈ Pl := by
   obtain ⟨a, _, ha⟩ := hh
-  rw [ha, one_add_vecMulVec_mulVec]
+  rw [ha, mulVec_one_add_vecMulVec]
   exact Submodule.add_mem _ hv (Submodule.smul_mem _ _ hc)
-
-theorem scalar_mulVec_aux {n : ℕ} {K : Type} [Field K] (u : Units K) (c : Fin n → K) :
-    ((GeneralLinearGroup.scalar (Fin n) u : GL (Fin n) K) : Matrix (Fin n) (Fin n) K) *ᵥ c =
-      (u : K) • c := by
-  rw [GeneralLinearGroup.coe_scalar]
-  ext i
-  simp [Matrix.scalar_apply, Matrix.mulVec_diagonal]
 
 theorem cg_le_planeStab (n : ℕ) (K : Type) [Field K] (Pl : Submodule K (Fin n → K))
     {c : Fin n → K} (hc : c ∈ Pl) : cg n K c ≤ planeStab n K Pl := by
@@ -213,7 +197,7 @@ theorem planeStab_ne_top (n : ℕ) (K : Type) [Field K] (Pl : Submodule K (Fin n
   have hae' : a ⬝ᵥ e = 0 := hae e (Submodule.mem_span_singleton_self e)
   obtain ⟨T, hT⟩ : ∃ T : StatedSL n K, T = transvSL hae' := ⟨_, rfl⟩
   have hTc : (((T : StatedSL n K) : GL (Fin n) K) : Matrix (Fin n) (Fin n) K) *ᵥ c = c + e := by
-    rw [hT, coe_transvSL, one_add_vecMulVec_mulVec, hac, one_smul]
+    rw [hT, coe_transvSL, mulVec_one_add_vecMulVec, hac, one_smul]
   intro htop
   have hmem : psl n K T ∈ planeStab n K Pl := by
     rw [htop]
@@ -229,7 +213,7 @@ theorem planeStab_ne_top (n : ℕ) (K : Type) [Field K] (Pl : Submodule K (Fin n
     rw [hu, mul_inv_cancel_left]
   have hTm : (((T : StatedSL n K) : GL (Fin n) K) : Matrix (Fin n) (Fin n) K) *ᵥ c =
       (((g : StatedSL n K) : GL (Fin n) K) : Matrix (Fin n) (Fin n) K) *ᵥ ((u : K) • c) := by
-    rw [hT', Units.val_mul, ← mulVec_mulVec, scalar_mulVec_aux]
+    rw [hT', Units.val_mul, ← mulVec_mulVec, glScalar_mulVec]
   have hcePl : c + e ∈ Pl := by
     rw [← hTc, hTm]
     exact (hgP _ (Submodule.smul_mem Pl (u : K) hc)).1

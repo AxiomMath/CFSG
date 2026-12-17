@@ -16,20 +16,6 @@ open scoped MatrixGroups
 
 namespace S3KG
 
-theorem not_isPerfect_sl2_zmod3 : ¬ Group.IsPerfect SL(2, ZMod 3) := by
-  intro hP
-  have : (CFSG.ClassicalInvolution.sl2ThreeQ).Normal := CFSG.ClassicalInvolution.sl2ThreeQ_normal
-  have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
-  have : IsCyclic (SL(2, ZMod 3) ⧸ CFSG.ClassicalInvolution.sl2ThreeQ) :=
-    isCyclic_of_prime_card (p := 3)
-      (by rw [← Subgroup.index_eq_card]; exact CFSG.ClassicalInvolution.sl2ThreeQ_index)
-  have hle := (Subgroup.Normal.quotient_commutative_iff_commutator_le
-    (N := CFSG.ClassicalInvolution.sl2ThreeQ)).mp inferInstance
-  rw [hP.commutator_eq_top, top_le_iff] at hle
-  have h3 := CFSG.ClassicalInvolution.sl2ThreeQ_index
-  rw [hle, Subgroup.index_top] at h3
-  omega
-
 theorem three_lt_card_of_isPerfect {F : Type} [Field F] [Finite F] (hodd : Odd (Nat.card F))
     {X : Type*} [Group X] (ι : X ≃* SL(2, F)) (hP : Group.IsPerfect X) : 3 < Nat.card F := by
   have h2 : 1 < Nat.card F := Finite.one_lt_card
@@ -38,7 +24,7 @@ theorem three_lt_card_of_isPerfect {F : Type} [Field F] [Finite F] (hodd : Odd (
     obtain ⟨k, hk⟩ := hodd
     omega
   obtain ⟨e⟩ := CFSG.ClassicalInvolution.nonempty_mulEquiv_sl2Three_of_natCard_eq_three h3'
-  exact not_isPerfect_sl2_zmod3
+  exact OddStandard.HigherRank.F3.not_isPerfect_sl2_zmod3
     (Group.IsPerfect.ofSurjective (f := (ι.trans e).toMonoidHom) (ι.trans e).surjective)
 
 theorem mem_of_pRank_eq {G : Type} [Group G] [Finite G] (hG4 : pRank 2 G ≤ 4) {B : Subgroup G}
@@ -51,10 +37,10 @@ theorem mem_of_pRank_eq {G : Type} [Group G] [Finite G] (hG4 : pRank 2 G ≤ 4) 
       exact (Commute.zpow_left (show Commute b q from (mem_centralizer_iff.mp hbc q hq).symm)
         m).eq
     · refine eq_bot_iff.2 fun z hz => ?_
-      rcases mem_zpowers_two hb2 hz.1 with h0 | h0
+      rcases eq_one_or_eq_of_mem_zpowers_two hb2 hz.1 with h0 | h0
       · simp [h0]
       · exact absurd (h0 ▸ hz.2) hbB
-  have hrk := hcd.pRank_sup (Th2.isElementaryAbelian_zpowers_of_orderOf_two hb2) hBel le_rfl
+  have hrk := hcd.pRank_sup (GLS.isElementaryAbelian_zpowers_of_orderOf_two hb2) hBel le_rfl
     le_rfl
   rw [Th2.pRank_zpowers_of_orderOf_two hb2, hB4] at hrk
   have h4 := pRank_le_top' (zpowers b ⊔ B)

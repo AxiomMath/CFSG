@@ -10,11 +10,6 @@ namespace CFSG.CGT.L5R
 
 open CFSG.CosetTable CFSG.CGT.M24R
 
-/-- The presentation `PG 10 relsN8Ten` is finite: a global instance, so that no
-declaration below has to assume it locally. -/
-instance L52Enum_finitePG10RelsN8Ten : Finite (PG 10 relsN8Ten) :=
-  finite_pg_relsN8Ten
-
 abbrev l52Presented : Type := PG 11 l52Rels
 
 noncomputable abbrev l52Sub : Subgroup l52Presented :=

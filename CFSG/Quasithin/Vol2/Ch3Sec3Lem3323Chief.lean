@@ -3,6 +3,7 @@ module
 public import CFSG.Quasithin.Vol2.Ch3Sec3Setup
 public import CFSG.Quasithin.Background.B1ChiefCount
 public import CFSG.Quasithin.Background.C4Defs
+import CFSG.Mathlib.LinearAlgebra.Matrix.Transvection
 
 public section
 
@@ -40,16 +41,6 @@ theorem hasNoncentralTwoChief_two {X A₀ B₀ A₁ B₁ : Subgroup G}
 section Irred
 
 variable {F : Type} [Field F]
-
-theorem transvection_mulVec_sub {i j : Fin 3} (c : F) (u : Fin 3 → F) :
-    (Matrix.transvection i j c).mulVec u - u = Pi.single i (c * u j) := by
-  rw [Matrix.transvection, Matrix.add_mulVec, Matrix.one_mulVec, add_sub_cancel_left,
-    Matrix.single_mulVec]
-  funext k
-  by_cases hk : k = i
-  · subst hk
-    simp
-  · simp [hk]
 
 @[expose] def tv {i j : Fin 3} (hij : i ≠ j) (c : F) : Matrix.SpecialLinearGroup (Fin 3) F :=
   ⟨Matrix.transvection i j c, Matrix.det_transvection_of_ne i j hij c⟩
@@ -127,7 +118,7 @@ theorem isTwoChiefFactor_of_coords {F : Type} [Field F] [Fintype F] (hF : Fintyp
     intro a
     rw [← MonoidHom.mem_ker, hβk, Subgroup.mem_subgroupOf]
   have h2 : (2 : F) = 0 := by
-    have := FiniteField.cast_card_eq_zero F
+    have := Nat.cast_card_eq_zero F
     rwa [hF, Nat.cast_ofNat] at this
   have hmov : ∃ (g : Matrix.SpecialLinearGroup (Fin 3) F) (w : Fin 3 → F),
       (g : Matrix (Fin 3) (Fin 3) F).mulVec w ≠ w := by

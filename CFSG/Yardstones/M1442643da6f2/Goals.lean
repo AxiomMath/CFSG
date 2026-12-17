@@ -48,6 +48,7 @@ public import CFSG.LocalAnalysis.EvenSporadicStandard.Th.Wreath.SylowWreathPair
 public import CFSG.LocalAnalysis.EvenSporadicStandard.TwoFi22.DS81.RouteP.Holds
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Induction.Fi.U62CoversFinal
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Induction.Fi.U62Odd.Hered
+import CFSG.Shared.LocalAnalysis.ComponentClassification.CatLeafProofOddInnerPSp
 
 public section
 

@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.GLTheoremA.CatC.D3ZL5
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
 
 set_option linter.unusedSectionVars false
 
@@ -31,7 +32,7 @@ theorem conj_closure_mem {G : Type*} [Group G] (S : Set G) (w : G)
 theorem normalizer_conj_of_commute {G : Type*} [Group G] (U : Subgroup G) [Finite U] {w x : G}
     (hx : x ∈ Subgroup.normalizer (U : Set G)) (hw : ∀ u ∈ U, Commute w u) :
     w⁻¹ * x * w ∈ Subgroup.normalizer (U : Set G) := by
-  refine mem_normalizer_of_forall_conj_mem U fun u hu => ?_
+  refine mem_normalizer_of_forall_mem U fun u hu => ?_
   have h1 : w * u * w⁻¹ = u := by rw [(hw u hu).eq, mul_inv_cancel_right]
   have hu' : x * u * x⁻¹ ∈ U := (Subgroup.mem_normalizer_iff.1 hx u).1 hu
   have h2 : w * (x * u * x⁻¹) * w⁻¹ = x * u * x⁻¹ := by
@@ -93,7 +94,7 @@ theorem mem_borel_of_normalizes {J : Set (Fin Tag.D4.rank)}
     rw [← posUnipotent_eq_mul_parabolic J] at hmem
     exact hmem
   have hN : w ∈ Subgroup.normalizer (posUnipotent Tag.D4 K : Set (ModGL Tag.D4 K)) :=
-    mem_normalizer_of_forall_conj_mem (posUnipotent Tag.D4 K) hU
+    mem_normalizer_of_forall_mem (posUnipotent Tag.D4 K) hU
   rw [← (borel_self_normalizers Tag.D4 K).1]
   exact ⟨hwC, hN⟩
 
@@ -157,7 +158,7 @@ theorem bar_normalizes (hJ : J = {2} ∨ J = ({0, 1, 3} : Set (Fin Tag.D4.rank))
     x ∈ Subgroup.normalizer (Uk K ((d4Rho ^ ε) k) : Set (ModGL Tag.D4 K)) := by
   have := finite_modGL (τ := Tag.D4) (K := K)
   have hS := semiDirect_levi (K := K) J
-  refine mem_normalizer_of_forall_conj_mem _ fun u hu => ?_
+  refine mem_normalizer_of_forall_mem _ fun u hu => ?_
   obtain ⟨x₀, hx₀, rfl⟩ := bar_Uk_surj hJ hg hJρ hφP hφQ hφ3 hk u hu
   have hx₀' : x * x₀ * x⁻¹ ∈ Uk K k := (Subgroup.mem_normalizer_iff.1 hxk x₀).1 hx₀
   have hx₀M : x₀ ∈ parabolicLevi Tag.D4 K J := Lk_le_levi hk (Uk_le_Lk _ hx₀)
@@ -251,7 +252,7 @@ theorem levi_key_three (hK2 : ringChar K ≠ 2) (hg : g ∈ borelGroup Tag.D4 K)
   have hn0 : (t₀ * t₁ * t₂)⁻¹ * hS.proj y * (t₀ * t₁ * t₂) ∈
       Subgroup.normalizer (Uk K k₀ : Set (ModGL Tag.D4 K)) := by
     have hme : t₀⁻¹ * hS.proj y * t₀ ∈ Subgroup.normalizer (Uk K k₀ : Set (ModGL Tag.D4 K)) := by
-      refine mem_normalizer_of_forall_conj_mem _ fun u hu => ?_
+      refine mem_normalizer_of_forall_mem _ fun u hu => ?_
       obtain ⟨c, rfl⟩ := mem_Uk.1 hu
       obtain ⟨c', hc'⟩ := he c
       rw [ht₀def, hc']

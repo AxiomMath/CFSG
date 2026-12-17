@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.SectionRank.Ccomm.PowerMap
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -9,26 +10,6 @@ namespace CFSG.GroupTheory
 open Subgroup
 
 variable {A : Type*} [Group A]
-
-theorem mulAut_eq_one_of_card_lt_of_pow_eq_one [Finite A] {p : ℕ} (hp : p.Prime)
-    (hcard : Nat.card A < p) (α : MulAut A) (hα : α ^ p = 1) : α = 1 := by
-  have hcard_aut : Nat.card (MulAut A) ∣ (Nat.card A).factorial := by
-    have hinj : Function.Injective (MulAut.toPerm A) := by
-      intro f g h
-      ext x
-      exact congrFun (congrArg (fun e : Equiv.Perm A => (e : A → A)) h) x
-    have hrange := (MulAut.toPerm A).range.card_subgroup_dvd_card
-    rw [Nat.card_perm] at hrange
-    rwa [← Nat.card_congr (MonoidHom.ofInjective hinj).toEquiv] at hrange
-  have horder_dvd_fact : orderOf α ∣ (Nat.card A).factorial :=
-    (orderOf_dvd_natCard α).trans hcard_aut
-  have horder_dvd_p : orderOf α ∣ p := orderOf_dvd_of_pow_eq_one hα
-  rcases (Nat.dvd_prime hp).1 horder_dvd_p with h1 | hp_eq
-  · exact orderOf_eq_one_iff.mp h1
-  · exfalso
-    have hp_dvd_fact : p ∣ (Nat.card A).factorial := hp_eq ▸ horder_dvd_fact
-    rw [hp.dvd_factorial] at hp_dvd_fact
-    omega
 
 @[expose]
 noncomputable def MulAut.restrictNormal (α : MulAut A) (N : Subgroup A)

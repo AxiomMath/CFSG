@@ -1,6 +1,9 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentClassification.GrSLitHeSNSetting
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -25,7 +28,7 @@ omit [Finite X] in
 theorem mem_coreActionKernel_of_mem_coreKernel {M K : Subgroup X} {x : X}
     (hx : x ∈ coreKernel M K) : x ∈ coreActionKernel K := by
   have h := mem_coreKernel.mp hx 1 (one_mem M)
-  rwa [conjugate_one] at h
+  rwa [LiteratureLocal.conjugate_one'] at h
 
 omit [Finite X] in
 theorem conj_mem_coreKernel {M K : Subgroup X} {t x : X} (ht : t ∈ M)
@@ -34,15 +37,6 @@ theorem conj_mem_coreKernel {M K : Subgroup X} {t x : X} (ht : t ∈ M)
   have h := FooteLit.mem_coreActionKernel_conjugate_iff.mp
     (mem_coreKernel.mp hx (m * t) (mul_mem hm ht))
   rwa [show m * t * x * (m * t)⁻¹ = m * (t * x * t⁻¹) * m⁻¹ by group] at h
-
-theorem le_coreActionKernel_of_ne {M J J' : Subgroup X} (hJM : J ≤ M) (hJ'M : J' ≤ M)
-    (hJ : IsPComponent 2 (J.subgroupOf M)) (hJ' : IsPComponent 2 (J'.subgroupOf M))
-    (hne : J ≠ J') : J' ≤ coreActionKernel J := by
-  have hJJ' := GrS5.commutator_le_inf_oddIn hJM hJ'M hJ hJ' hne
-  refine fun y hy => mem_coreActionKernel.mpr
-    ⟨(GrS5.commutator_le_of_ne hJM hJ'M hJ hJ' hne).2 hy, fun j hj => ?_⟩
-  have h1 := (mem_inf.mp (hJJ' (commutator_mem_commutator (inv_mem hj) (inv_mem hy)))).1
-  rwa [commutatorElement_def, inv_inv, inv_inv] at h1
 
 theorem isSylowTwoIn_conjugate {T H : Subgroup X} (hT : IsSylowTwoIn T H) {c : X}
     (hc : c ∈ H) : IsSylowTwoIn (conjugate T c) H := by
@@ -66,10 +60,6 @@ theorem exists_isSylowTwoIn_le {Q H : Subgroup X} (hQH : Q ≤ H) (hQ : IsPGroup
     fun q hq => ⟨⟨q, hQH hq⟩, hP (mem_subgroupOf.mpr hq), rfl⟩⟩
   exact (comap_map_eq_self_of_injective H.subtype_injective _).symm
 
-omit [Finite X] in
-theorem isPGroup_zpowers {x : X} (hx : orderOf x = 2) : IsPGroup 2 (zpowers x) :=
-  IsPGroup.of_card (n := 1) (by rw [Nat.card_zpowers, hx, pow_one])
-
 namespace Setting
 
 variable {a : X} {L W K : Subgroup X} (h : Setting X a L W K)
@@ -79,7 +69,7 @@ theorem normalizer_L_le : normalizer (L : Set X) ≤ normalizer (K : Set X) := b
   intro n hn
   have hnM : n ∈ normalizer (W : Set X) := h.normalizer_le hn
   by_contra hnK
-  have hne : K ≠ conjugate K n := fun e => hnK (mem_normalizer_of_conjugate_eq e.symm)
+  have hne : K ≠ conjugate K n := fun e => hnK (LocalAnalysis.SteinbergBV.ConstantRank.mem_normalizer_of_conjugate_eq e.symm)
   have hc := GrS5.commutator_le_inf_oddIn h.le_normalizer (conjugate_le_of_mem h.le_normalizer hnM)
     h.isPComponent_K (isPComponent_conjugate_subgroupOf hnM h.isPComponent_K) hne
   have hLn : L ≤ conjugate K n := by
@@ -88,8 +78,8 @@ theorem normalizer_L_le : normalizer (L : Set X) ≤ normalizer (K : Set X) := b
   have hLO : L ≤ oddIn K := by
     rw [← GrS4.commutator_eq_self_of_gsMaximalSetting h.toGSMaximalSetting]
     exact (commutator_mono h.le_K hLn).trans (hc.trans inf_le_left)
-  exact GrS4.not_odd_card_of_isPComponent h.le_centralizer h.isPComponent
-    ((odd_card_map_pPrimeCore K).of_dvd_nat (card_dvd_of_le hLO))
+  exact HeDB.not_odd_card h.le_centralizer h.isPComponent
+    ((UnbalancedGS.odd_card_map_pPrimeCore_two K).of_dvd_nat (card_dvd_of_le hLO))
 
 theorem exists_sylow (hMax : MaximalTwoComponentInputHe) :
     ∃ T : Subgroup X, IsSylowTwoIn T (normalizer (W : Set X)) ∧ a ∈ T ∧
@@ -123,11 +113,11 @@ theorem inf_coreKernel_eq_bot
   have hTn : T ≤ normalizer ((T ⊓ coreKernel (normalizer (W : Set X)) K : Subgroup X) :
       Set X) := by
     intro t ht
-    refine mem_normalizer_of_map_conj_le ?_
+    refine mem_normalizer_of_map_le ?_
     rintro _ ⟨x, hx, rfl⟩
     exact mem_inf.mpr ⟨mul_mem (mul_mem ht (mem_inf.mp hx).1) (inv_mem ht),
       conj_mem_coreKernel (hTM ht) (mem_inf.mp hx).2⟩
-  obtain ⟨z, hzQ, hz2, hzc⟩ := exists_central_involution hT2 inf_le_left hTn hne
+  obtain ⟨z, hzQ, hz2, hzc⟩ := exists_involution_center hT2 inf_le_left hTn hne
   have hzK := mem_coreActionKernel_of_mem_coreKernel (mem_inf.mp hzQ).2
   exact hTK fun t ht =>
     h.mem_normalizer_of_commute hMax hS hHN h64 hMult hz2 (hzc a haT) hzK (hTM ht) (hzc t ht)

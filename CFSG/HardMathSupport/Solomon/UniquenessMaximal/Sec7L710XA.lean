@@ -3,6 +3,9 @@ module
 public import CFSG.HardMathSupport.Solomon.UniquenessMaximal.Sec7L710XA1
 public import CFSG.HardMathSupport.Solomon.UniquenessMaximal.Sec7L710YBasic
 public import CFSG.HardMathSupport.Solomon.UniquenessMaximal.Sec7Interface2
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.GroupTheory.ElementaryAbelianTransport
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
 
 public section
 
@@ -44,8 +47,8 @@ theorem xq_centralizer_le (h : Setup710 B T I) (hf : YFacts B T I) :
     (Subgroup.normal_subgroupOf_iff_le_normalizer hSW).2 hWN
   have hCn : (C.subgroupOf W).Normal := by
     refine (Subgroup.normal_subgroupOf_iff_le_normalizer hCW).2 fun g hg => ?_
-    exact Sec7.inf_normalizer_le_normalizer_inf _ _
-      ⟨Subgroup.le_normalizer hg.2, normalizer_le_normalizer_centralizer _ hg.1⟩
+    exact normalizer_inf_le_inf _ _
+      ⟨Subgroup.le_normalizer hg.2, normalizer_le_normalizer_CE _ hg.1⟩
   have hcent : ∀ Q : Subgroup G, Q ≤ C → IsPGroup 2 ↥Q → ∀ c ∈ C, ∀ q ∈ Q, q * c = c * q := by
     intro Q hQC hQ2 c hc q hq
     have hQS : Q ≤ S :=
@@ -53,7 +56,7 @@ theorem xq_centralizer_le (h : Setup710 B T I) (hf : YFacts B T I) :
     exact Subgroup.mem_centralizer_iff.1 hc.2 q (hQS hq)
   have hSbn : ((S.subgroupOf W).map π).Normal := hSn.map π hπs
   have hSb2 : IsPGroup 2 ↥((S.subgroupOf W).map π) := hS2.comap_subtype.map π
-  have hSb := le_pCore_of_normal hSbn hSb2
+  have hSb := Assembly.Dichotomy.CentralizerContainment.le_pCore_assembly hSbn hSb2
   have hCbn : ((C.subgroupOf W).map π).Normal := hCn.map π hπs
   have hCb2 : IsPGroup 2 ↥((C.subgroupOf W).map π) := by
     rintro ⟨_, c, hc, rfl⟩
@@ -64,7 +67,7 @@ theorem xq_centralizer_le (h : Setup710 B T I) (hf : YFacts B T I) :
       exact hn
     have h1 : π (c ^ (2 ^ n)) = 1 := (QuotientGroup.eq_one_iff _).2 hz
     simpa [map_pow] using h1
-  have hCb := le_pCore_of_normal hCbn hCb2
+  have hCb := Assembly.Dichotomy.CentralizerContainment.le_pCore_assembly hCbn hCb2
   intro x hx
   have hxSb : x ∈ Subgroup.centralizer (((S.subgroupOf W).map π : Subgroup _) : Set _) :=
     Subgroup.centralizer_le hSb hx
@@ -97,7 +100,7 @@ theorem xq_centralizer_le (h : Setup710 B T I) (hf : YFacts B T I) :
 
 omit [Finite G] in
 theorem bX_elemAbelian (h : Setup710 B T I) : IsElemAbelian 3 (bX B T I) :=
-  CFSG.SectionRank.isElemAbelian_map (isElemAbelian_subgroupOf h.bElem (wOf B T I)) (piQ B T I)
+  CFSG.SectionRank.isElemAbelian_map (IsElemAbelian.subgroupOf h.bElem (wOf B T I)) (piQ B T I)
 
 theorem tX_isMax (h : Setup710 B T I) (hf : YFacts B T I) :
     IsMaxBInvariantTwo (bX B T I) (tX B T I) := by

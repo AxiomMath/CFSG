@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentClassification.RankTwoClassical222UnitaryKappa
+import CFSG.Mathlib.Algebra.CharP.Invertible
 
 public section
 
@@ -327,7 +328,7 @@ theorem eq_of_commute_unitary_conj (hσ : ∀ x, σ (σ x) = x) (hℓ0 : ℓ ≠
       (siegelP_adj hσ i _) (by rw [siegelP_conj_terms]; exact siegelP_conj_commute i k l ζ c)
     rwa [siegelP_conj_terms, siegel_expand] at h
   have hσz1 : σ z ≠ 1 := fun h => hz1 (by rw [← hσ z, h, map_one])
-  have hzσz : z ≠ σ z := fun h => mul_self_ne_one_of_ne_one hz1 (by
+  have hzσz : z ≠ σ z := fun h => mul_self_ne_one hz1 (by
     have h2 := hz
     rw [← h] at h2
     exact h2)

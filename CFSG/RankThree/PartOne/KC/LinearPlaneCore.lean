@@ -83,8 +83,9 @@ theorem exists_mem_blockImage_one_add {x : Module.End K (Fin n → K)}
       ∀ v, Matrix.toLin' (g : Matrix (Fin n) (Fin n) K) v = v + β v := by
   have hg := toLin'_oneAddGL β hββ
   have hcomm : oneAddGL β hββ * a0 = a0 * oneAddGL β hββ := by
-    refine Units.ext (Matrix.toLin'.injective ?_)
-    rw [Units.val_mul, Units.val_mul, Matrix.toLin'_mul, Matrix.toLin'_mul, hg, hax]
+    refine Units.ext (Matrix.mulVecLin_injective ?_)
+    rw [Units.val_mul, Units.val_mul, Matrix.mulVecLin_mul, Matrix.mulVecLin_mul,
+      ← Matrix.toLin'_apply', ← Matrix.toLin'_apply', hg, hax]
     have hβx : β * x = x * β := ((mem_commutant x).mp hβ).eq
     change (1 + β) * x = x * (1 + β)
     rw [add_mul, mul_add, one_mul, mul_one, hβx]
@@ -200,8 +201,8 @@ theorem fixedBlock_mem {L : Subgroup ↥E0} (hL : L ∈ lines p E0) (hLne : proj
   have hcomm : SpecialLinearGroup.toGL A *
       SpecialLinearGroup.toGL (b : SpecialLinearGroup (Fin n) K) =
       SpecialLinearGroup.toGL (b : SpecialLinearGroup (Fin n) K) * SpecialLinearGroup.toGL A := by
-    refine Units.ext (Matrix.toLin'.injective (LinearMap.ext fun v => ?_))
-    rw [Units.val_mul, Units.val_mul, Matrix.toLin'_mul, Matrix.toLin'_mul]
+    refine Units.ext (Matrix.mulVecLin_injective (LinearMap.ext fun v => ?_))
+    rw [Units.val_mul, Units.val_mul, Matrix.mulVecLin_mul, Matrix.mulVecLin_mul]
     change Matrix.toLin' (A : Matrix (Fin n) (Fin n) K)
       (act ρ₀ b v) = act ρ₀ b (Matrix.toLin' (A : Matrix (Fin n) (Fin n) K) v)
     rw [hA, hA]

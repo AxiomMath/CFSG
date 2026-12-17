@@ -6,6 +6,8 @@ public import CFSG.Quasithin.Vol2.KGFactAutSylowM22
 public import CFSG.Quasithin.Vol2.KGFactAutSylowM23
 import all CFSG.LocalAnalysis.QuasithinUnique.Ch1.SporLatHS
 import all CFSG.LocalAnalysis.QuasithinUnique.Ch1.SporLatRu
+import Certificates.Kernel.M22Dc.O2
+import Certificates.Kernel.M23Dc.O2
 
 public section
 
@@ -36,13 +38,13 @@ theorem fiveRigid_M22 :
   have hcard : Nat.card (Carrier .M22) = 2 ^ 7 * 3465 := by
     rw [hcard0]
     norm_num
-  have hZ := center_eq_bot_of_card_not_prime (W := Carrier .M22) (by rw [hcard]; norm_num)
+  have hZ := EvenSporadicStandard.HSStd.Zassenhaus.ONan.center_eq_bot_of_isSimpleGroup_of_not_prime_card (Y := Carrier .M22) (by rw [hcard]; norm_num)
   refine ⟨hZ, fiveInner_of_card_outer_le_two
-    (CFSG.Quasithin.S152W.card_outer_le_two_of_card_aut hZ
+    (HardMathSupport.Dickson.Sec6.I923.card_outer_le_two_of_center_bot hZ
       CFSG.Sporadic.Schreier.m22_mulAut_card), ?_⟩
   exact noFiveOver_of_rows CFSG.Quasithin.H13.KGSporLat.m22Mems hcard (by decide) (by decide)
     (by decide)
-    (fun S H hS hSH => CFSG.Quasithin.H13.KGSporLat.m22_overgroups ⟨MulEquiv.refl _⟩ hS hSH)
+    (fun S H hS hSH => KD.M22Dc.m22K_overgroups ⟨MulEquiv.refl _⟩ hS hSH)
 
 theorem fiveRigid_M23 :
     FiveRigid (Carrier .M23) := by
@@ -52,13 +54,13 @@ theorem fiveRigid_M23 :
   have hcard : Nat.card (Carrier .M23) = 2 ^ 7 * 79695 := by
     rw [hcard0]
     norm_num
-  have hZ := center_eq_bot_of_card_not_prime (W := Carrier .M23) (by rw [hcard]; norm_num)
+  have hZ := EvenSporadicStandard.HSStd.Zassenhaus.ONan.center_eq_bot_of_isSimpleGroup_of_not_prime_card (Y := Carrier .M23) (by rw [hcard]; norm_num)
   refine ⟨hZ, fiveInner_of_card_outer_le_two
     (CFSG.Quasithin.H13.KGAutSyl.card_outer_le_two_of_inner
       CFSG.QuasithinUnique.Ch1.m23_all_inner), ?_⟩
   exact noFiveOver_of_rows CFSG.Quasithin.H13.KGSporLat.m23Mems hcard (by decide) (by decide)
     (by decide)
-    (fun S H hS hSH => CFSG.Quasithin.H13.KGSporLat.m23_overgroups ⟨MulEquiv.refl _⟩ hS hSH)
+    (fun S H hS hSH => KD.M23Dc.m23K_overgroups ⟨MulEquiv.refl _⟩ hS hSH)
 
 theorem fiveRigid_HS :
     FiveRigid (Carrier .HS) := by
@@ -68,7 +70,7 @@ theorem fiveRigid_HS :
   have hcard : Nat.card (Carrier .HS) = 2 ^ 9 * 86625 := by
     rw [hcard0]
     norm_num
-  have hZ := center_eq_bot_of_card_not_prime (W := Carrier .HS) (by rw [hcard]; norm_num)
+  have hZ := EvenSporadicStandard.HSStd.Zassenhaus.ONan.center_eq_bot_of_isSimpleGroup_of_not_prime_card (Y := Carrier .HS) (by rw [hcard]; norm_num)
   refine ⟨hZ, fiveInner_of_card_outer_le_two
     (CFSG.Sporadic.Schreier.outer_card_le_of_equiv CFSG.Sporadic.SmallOddCore.hs_outer_card_le
       CFSG.Sporadic.Schreier.hsPermEquiv), ?_⟩
@@ -83,7 +85,7 @@ theorem fiveRigid_Ru :
   have hcard : Nat.card (Carrier .Ru) = 2 ^ 14 * 8906625 := by
     rw [hcard0]
     norm_num
-  have hZ := center_eq_bot_of_card_not_prime (W := Carrier .Ru) (by rw [hcard]; norm_num)
+  have hZ := EvenSporadicStandard.HSStd.Zassenhaus.ONan.center_eq_bot_of_isSimpleGroup_of_not_prime_card (Y := Carrier .Ru) (by rw [hcard]; norm_num)
   have h1 : Nat.card (CFSG.ComponentClassification.OuterAutomorphisms.Outer
       CFSG.Sporadic.RuSchreier.ruP) ≤ 2 := by
     rw [CFSG.Sporadic.RuSchreier.card_outer_ruP]

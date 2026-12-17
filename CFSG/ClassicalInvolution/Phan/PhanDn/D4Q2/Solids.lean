@@ -1,6 +1,10 @@
 module
 
 public import CFSG.ClassicalInvolution.Phan.PhanDn.D4Q2.Points
+import CFSG.Init.Core
+import CFSG.Init.Data.Array.Basic
+import CFSG.Shared.Init.Data.Array.Lemmas
+import CFSG.Shared.Mathlib.Tactic.NormNum.Pow_2
 
 public section
 
@@ -27,14 +31,14 @@ private theorem d4s_getElem!_eq_getElem {α : Type} [Inhabited α] (a : Array α
     (h : i < a.size) : a[i]! = a[i]'h := by
   rw [Array.getElem!_eq_getD, Array.getElem_eq_getD]
 
-private theorem d4s_size (hT : Checks F) : F.size = 4480 := by
+public theorem d4s_size (hT : Checks F) : F.size = 4480 := by
   have hpts : (mkTabs (ptCodes ()) F).pts = ptCodes () := rfl
   have hframes : (mkTabs (ptCodes ()) F).frames = F := rfl
   have h := hT.size
   rw [sizeCheck, hpts, hframes, Bool.and_eq_true, beq_iff_eq, beq_iff_eq] at h
   exact h.2
 
-private theorem d4s_pts_size (hT : Checks F) : (ptCodes ()).size = 2240 := by
+public theorem d4s_pts_size (hT : Checks F) : (ptCodes ()).size = 2240 := by
   have hpts : (mkTabs (ptCodes ()) F).pts = ptCodes () := rfl
   have hframes : (mkTabs (ptCodes ()) F).frames = F := rfl
   have h := hT.size
@@ -376,14 +380,6 @@ section Inj
 variable {K : Type} [Field K] [CharP K 2] {σ : K ≃+* K} {ω : K}
 variable {F : Array (Array ℕ)}
 
-private theorem d4s_getElem!_map {α β : Type} [Inhabited α] [Inhabited β] {f : α → β}
-    {a : Array α} {i : Nat} (h : i < a.size) : (a.map f)[i]! = f a[i]! := by
-  rw [d4s_getElem!_eq_getElem (a.map f) (by simpa using h), Array.getElem_map,
-    ← d4s_getElem!_eq_getElem a h]
-
-private theorem d4s_getElem!_range {n i : Nat} (h : i < n) : (Array.range n)[i]! = i := by
-  rw [d4s_getElem!_eq_getElem (Array.range n) (by simpa using h), Array.getElem_range]
-
 private theorem d4s_filter_congr_mem {α : Type} {p q : α → Bool} {xs : Array α}
     (h : ∀ a, a ∈ xs → p a = q a) : xs.filter p = xs.filter q := by
   apply Array.toList_inj.mp
@@ -398,17 +394,17 @@ private theorem d4s_filter_map {n : Nat} (g : Nat → Bool) :
     Array.size_map, Array.size_range]
   refine List.filter_congr fun i hi => ?_
   rw [List.mem_range] at hi
-  rw [d4s_getElem!_map (a := Array.range n) (by simpa using hi), d4s_getElem!_range hi]
+  rw [KC.M24G.map_get! (a := Array.range n) (by simpa using hi), KS.PK.getElem!_range_of_lt hi]
 
 private theorem d4s_solPts_mkTabs (P : Array Nat) (j : Nat) (hj : j < F.size) :
     (mkTabs P F).solPts[j]! = (Array.range P.size).filter (fun i => memC P F[j]! P[i]!) := by
   have hsp : (mkTabs P F).solPts =
       (F.map (fun fr => (Array.range P.size).map fun i => memC P fr P[i]!)).map
         (fun r => (Array.range r.size).filter fun i => r[i]!) := rfl
-  rw [hsp, d4s_getElem!_map
+  rw [hsp, KC.M24G.map_get!
       (a := F.map (fun fr => (Array.range P.size).map fun i => memC P fr P[i]!))
       (by simpa using hj),
-    d4s_getElem!_map (a := F) hj]
+    KC.M24G.map_get! (a := F) hj]
   exact d4s_filter_map (n := P.size) (g := fun i => memC P F[j]! P[i]!)
 
 private theorem d4s_getElem!_mem_ptCodes {i : ℕ} (hi : i < (ptCodes ()).size) :
@@ -424,21 +420,18 @@ private theorem d4s_inc_mkTabs (P : Array Nat) (j : Nat) (hj : j < F.size) :
     ((mkTabs P F).inc[j]!) = (Array.range P.size).map (fun i => memC P F[j]! P[i]!) := by
   have hinc : (mkTabs P F).inc =
       F.map (fun fr => (Array.range P.size).map fun i => memC P fr P[i]!) := rfl
-  rw [hinc, d4s_getElem!_map (a := F) hj]
+  rw [hinc, KC.M24G.map_get! (a := F) hj]
 
-private theorem d4s_inc_eval {j i : ℕ} (hj : j < F.size) (hi : i < (ptCodes ()).size) :
+public theorem d4s_inc_eval {j i : ℕ} (hj : j < F.size) (hi : i < (ptCodes ()).size) :
     ((mkTabs (ptCodes ()) F).inc[j]!)[i]! = memC (ptCodes ()) F[j]! (ptCodes ())[i]! := by
   rw [d4s_inc_mkTabs (ptCodes ()) j hj,
-    d4s_getElem!_map (a := Array.range (ptCodes ()).size) (by simpa using hi),
-    d4s_getElem!_range hi]
+    KC.M24G.map_get! (a := Array.range (ptCodes ()).size) (by simpa using hi),
+    KS.PK.getElem!_range_of_lt hi]
 
-private theorem d4s_mem_solPts_mkTabs {j i : ℕ} (hj : j < F.size) :
+public theorem d4s_mem_solPts_mkTabs {j i : ℕ} (hj : j < F.size) :
     i ∈ (mkTabs (ptCodes ()) F).solPts[j]! ↔
       i < (ptCodes ()).size ∧ memC (ptCodes ()) F[j]! (ptCodes ())[i]! = true := by
   rw [d4s_solPts_mkTabs (ptCodes ()) j hj, Array.mem_filter, Array.mem_range]
-
-private theorem d4s_bool_eq_of_iff {a b : Bool} (h : (a = true) ↔ (b = true)) : a = b := by
-  cases a <;> cases b <;> simp_all
 
 private theorem d4s_solPts_eq_of_solSub_eq [Finite K] (hσ : IsUnitaryInvolution σ)
     (hK : Nat.card K = 4) (hω : ω * ω = ω + 1) (hσω : σ ω = ω + 1) (hT : Checks F)
@@ -452,7 +445,7 @@ private theorem d4s_solPts_eq_of_solSub_eq [Finite K] (hσ : IsUnitaryInvolution
   have hb : (ptCodes ())[i]! < 65536 := by
     rw [d4s_getElem!_eq_getElem (ptCodes ()) hi]
     exact (mem_ptCodes.mp (Array.getElem_mem hi)).1
-  refine d4s_bool_eq_of_iff ?_
+  refine bool_eq_of_iff ?_
   rw [d4s_memC_iff hω hσω hσ hK hT hj hb, d4s_memC_iff hω hσω hσ hK hT hj' hb, h]
 
 private theorem d4s_solSub_injOn [Finite K] (hσ : IsUnitaryInvolution σ) (hK : Nat.card K = 4)
@@ -602,13 +595,13 @@ private theorem d4s_clique_apply (hT : Checks F) {i1 i2 i3 i4 : ℕ}
       Array.filter (fun i' => ptAdjC ((ptCodes ())[i]!)
         ((ptCodes ())[i']!)) (Array.range 2240) := by
     intro i hi
-    rw [d4s_getElem!_map (a := Array.range 2240) (by simpa using hi), d4s_getElem!_range hi]
+    rw [KC.M24G.map_get! (a := Array.range 2240) (by simpa using hi), KS.PK.getElem!_range_of_lt hi]
   have hSi : ∀ i, i < 2240 →
       (Array.map (fun i => Array.filter (fun j => ((mkTabs (ptCodes ()) F).inc[j]!)[i]!)
         (Array.range 4480)) (Array.range 2240))[i]! =
       Array.filter (fun j => ((mkTabs (ptCodes ()) F).inc[j]!)[i]!) (Array.range 4480) := by
     intro i hi
-    rw [d4s_getElem!_map (a := Array.range 2240) (by simpa using hi), d4s_getElem!_range hi]
+    rw [KC.M24G.map_get! (a := Array.range 2240) (by simpa using hi), KS.PK.getElem!_range_of_lt hi]
   have h1 := h i1 (List.mem_range.mpr hi1)
   rw [hAi i1 hi1] at h1
   have hi2mem : i2 ∈ Array.filter (fun i' =>
@@ -1119,15 +1112,6 @@ private theorem d4s_inf_solSub_eq_three_iff [Finite K] (hσ : IsUnitaryInvolutio
     omega
 
 end DimInf
-
-theorem inc_mkTabs {j i : ℕ} (hj : j < F.size) (hi : i < (ptCodes ()).size) :
-    ((mkTabs (ptCodes ()) F).inc[j]!)[i]! = memC (ptCodes ()) F[j]! (ptCodes ())[i]! :=
-  d4s_inc_eval hj hi
-
-theorem mem_solPts_mkTabs {j i : ℕ} (hj : j < F.size) :
-    i ∈ (mkTabs (ptCodes ()) F).solPts[j]! ↔
-      i < (ptCodes ()).size ∧ memC (ptCodes ()) F[j]! (ptCodes ())[i]! = true :=
-  d4s_mem_solPts_mkTabs hj
 
 section Omega
 

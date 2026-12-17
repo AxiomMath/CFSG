@@ -12,6 +12,8 @@ public import CFSG.LieType.SeitzGeneration.ExcWideThree.TwE6LongRootPsiFixed
 public import CFSG.LieType.SeitzGeneration.ExcWideThree.TwE6LongRootParEq
 public import CFSG.LieType.SeitzGeneration.ExcWideThree.TwE6LongRootField
 public import CFSG.LieType.SeitzGeneration.ExcWideThree.TwE6LongRootTransport
+import CFSG.Mathlib.Order.Hom.PowersetCard
+import CFSG.Shared.LieType.Chevalley.FoldedWeylData
 
 public noncomputable section
 
@@ -35,7 +37,7 @@ theorem mem_Qbar_of_mem_radical {z : twistedE6RootGroup K σ}
 theorem mem_stdX_of_psi_eq_zero {z : twistedE6RootGroup K σ}
     (hz : (z : ModGL TwistTag.E6.tag K) ∈ Qbar K) (h : psi K (z : ModGL TwistTag.E6.tag K) = 0) :
     z ∈ stdX σ :=
-  psi_eq_zero_imp_mem hz h
+  ker_psi hz h
 
 theorem irreducible_std (q : ℕ) (hr : ringChar K ≠ 3) (hσ : ∀ c, σ c = c ^ q)
     (hK : Nat.card K = q ^ 2) (M : Subgroup (twistedE6RootGroup K σ)) (hXM : stdX σ ≤ M)
@@ -43,7 +45,7 @@ theorem irreducible_std (q : ℕ) (hr : ringChar K ≠ 3) (hσ : ∀ c, σ c = c
     (hnorm : ∀ g ∈ twE6LongRootLevi (stdX σ) (stdXm σ) ⊔ twE6LongRootTorus (stdX σ) (stdXm σ),
       M.map (MulAut.conj g).toMonoidHom = M) :
     M = stdX σ ∨ M = twE6LongRootRadical (stdX σ) := by
-  have hσσ : ∀ c, σ (σ c) = c := fun c => by rw [hσ, hσ]; exact pow_pow_card_sq' hK c
+  have hσσ : ∀ c, σ (σ c) = c := fun c => by rw [hσ, hσ]; exact Simplicity.pow_pow_card_sq hK c
   have hσ1 : ∃ c, σ c ≠ c := by
     obtain ⟨c, hc⟩ := exists_pow_ne (two_le_of_card_sq hK) hK
     exact ⟨c, by rw [hσ]; exact hc⟩
@@ -79,7 +81,7 @@ theorem irreducible_std (q : ℕ) (hr : ringChar K ≠ 3) (hσ : ∀ c, σ c = c
     · rw [ht0, zero_smul]; exact N.zero_mem
     obtain ⟨m, hm, rfl⟩ := hv
     have htmem : t ∈ orbitField TwistTag.E6 K σ.toRingHom a2 :=
-      (mem_orbitField_of_card_eq_one σ.toRingHom card_orbit_a2 t).2 ht
+      (mem_orbitField_of_card_eq_one σ.toRingHom CFSG.LieType.SeitzGeneration.ExcWideThree.TwE6LongRoot.Psi.orbit_card_a2 t).2 ht
     let u : (orbitField TwistTag.E6 K σ.toRingHom a2)ˣ :=
       Units.mk0 ⟨t, htmem⟩ (fun h => ht0 (congrArg Subtype.val h))
     have hg : n0G σ * hG σ a2 u * (n0G σ)⁻¹ ∈
@@ -96,9 +98,9 @@ theorem irreducible_std (q : ℕ) (hr : ringChar K ≠ 3) (hσ : ∀ c, σ c = c
     have hcases : a = 0 ∨ a = 1 ∨ a = 2 := hcases3 a ha
     have hcmem : c ∈ orbitField TwistTag.E6 K σ.toRingHom a := by
       rcases hcases with rfl | rfl | rfl
-      · exact mem_orbitField_of_card_eq_two σ.toRingHom hσσ card_orbit_zero c
-      · exact mem_orbitField_of_card_eq_two σ.toRingHom hσσ card_orbit_one c
-      · exact (mem_orbitField_of_card_eq_one σ.toRingHom card_orbit_two c).2 (hc rfl)
+      · exact mem_orbitField_of_card_eq_two σ.toRingHom hσσ CFSG.LieType.SeitzGeneration.ExcWideThree.TwE6LongRoot.Psi.orbit_card_zero c
+      · exact mem_orbitField_of_card_eq_two σ.toRingHom hσσ CFSG.LieType.SeitzGeneration.ExcWideThree.TwE6LongRoot.LeviAux.card_orbit_one' c
+      · exact (mem_orbitField_of_card_eq_one σ.toRingHom LeviAux.card_orbit_two' c).2 (hc rfl)
     let c' : orbitField TwistTag.E6 K σ.toRingHom a := ⟨c, hcmem⟩
     have hg : xG σ a c' ∈
         twE6LongRootLevi (stdX σ) (stdXm σ) ⊔ twE6LongRootTorus (stdX σ) (stdXm σ) :=
@@ -112,9 +114,9 @@ theorem irreducible_std (q : ℕ) (hr : ringChar K ≠ 3) (hσ : ∀ c, σ c = c
     have hcases : a = 0 ∨ a = 1 ∨ a = 2 := hcases3 a ha
     have hcmem : c ∈ orbitField TwistTag.E6 K σ.toRingHom a := by
       rcases hcases with rfl | rfl | rfl
-      · exact mem_orbitField_of_card_eq_two σ.toRingHom hσσ card_orbit_zero c
-      · exact mem_orbitField_of_card_eq_two σ.toRingHom hσσ card_orbit_one c
-      · exact (mem_orbitField_of_card_eq_one σ.toRingHom card_orbit_two c).2 (hc rfl)
+      · exact mem_orbitField_of_card_eq_two σ.toRingHom hσσ CFSG.LieType.SeitzGeneration.ExcWideThree.TwE6LongRoot.Psi.orbit_card_zero c
+      · exact mem_orbitField_of_card_eq_two σ.toRingHom hσσ CFSG.LieType.SeitzGeneration.ExcWideThree.TwE6LongRoot.LeviAux.card_orbit_one' c
+      · exact (mem_orbitField_of_card_eq_one σ.toRingHom LeviAux.card_orbit_two' c).2 (hc rfl)
     let c' : orbitField TwistTag.E6 K σ.toRingHom a := ⟨c, hcmem⟩
     have hg : yG σ a c' ∈
         twE6LongRootLevi (stdX σ) (stdXm σ) ⊔ twE6LongRootTorus (stdX σ) (stdXm σ) :=

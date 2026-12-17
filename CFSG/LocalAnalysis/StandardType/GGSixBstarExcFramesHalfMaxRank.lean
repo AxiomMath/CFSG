@@ -8,6 +8,8 @@ public import Mathlib.FieldTheory.Finiteness
 public import Mathlib.RingTheory.Localization.Module
 public import Mathlib.RingTheory.PrincipalIdealDomain
 public import Mathlib.LinearAlgebra.Dimension.StrongRankCondition
+import CFSG.Mathlib.Data.Matrix.Mul
+import CFSG.Mathlib.LinearAlgebra.Matrix.Rank
 
 public section
 
@@ -135,12 +137,13 @@ theorem rank_map_zmod_le_rank_map_rat {p : ℕ} (hp : p.Prime) {m n : ℕ}
     calc k = Fintype.card (Fin k) := (Fintype.card_fin k).symm
       _ = Module.finrank ℚ (Submodule.span ℚ (Set.range (Xq.col ∘ σ))) := hcard.symm
       _ ≤ Module.finrank ℚ (Submodule.span ℚ (Set.range Xq.col)) := Submodule.finrank_mono hle
-  rw [Matrix.rank_eq_finrank_span_cols Xp, Matrix.rank_eq_finrank_span_cols Xq]
+  rw [← Matrix.finrank_span_range_col Xp, ← Matrix.finrank_span_range_col Xq]
   exact hk_le
 
 theorem matrix_rank_add_le {r : ℕ} {R : Type*} [Field R]
     (A B : Matrix (Fin r) (Fin r) R) : (A + B).rank ≤ A.rank + B.rank := by
-  rw [Matrix.rank, Matrix.rank, Matrix.rank, Matrix.mulVecLin_add]
+  rw [← Matrix.finrank_range_mulVecLin (A + B), ← Matrix.finrank_range_mulVecLin A,
+    ← Matrix.finrank_range_mulVecLin B, Matrix.mulVecLin_add]
   refine (Submodule.finrank_mono (LinearMap.range_add_le A.mulVecLin B.mulVecLin)).trans ?_
   rw [← Submodule.finrank_sup_add_finrank_inf_eq]
   exact Nat.le_add_right _ _
@@ -238,7 +241,7 @@ theorem exists_primitive_rank_one_of_involution {r p : ℕ} (hp : p.Prime) (hp2 
     rw [hTp_eq, ← Matrix.rank_transpose (N + 1)]
     have ht : (N + 1)ᵀ = Nᵀ + 1 := by rw [Matrix.transpose_add, Matrix.transpose_one]
     rw [ht]
-    change Module.finrank (ZMod p) (LinearMap.range L) = 1
+    rw [← Matrix.finrank_range_mulVecLin]
     exact hL_rank
   have hTp_prod : Tp * (Tp - 2) = 0 := by
     rw [hTp_eq]

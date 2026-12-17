@@ -6,6 +6,9 @@ public import CFSG.Quasithin.Background.C1PackNat
 public import CFSG.Quasithin.EmptyFaithful.S14110AuxA4
 public import CFSG.Quasithin.Background.C1PackSubnormal
 public import CFSG.GroupTheory.Fitting.CharacteristicP
+import CFSG.Mathlib.GroupTheory.IsSubnormal
+import CFSG.Mathlib.GroupTheory.Nilpotent
+import CFSG.GroupTheory.Fitting.LayerTopBot
 
 public section
 
@@ -15,48 +18,6 @@ open CFSG.Open CFSG.QuasithinUnique CFSG.Quasithin
 open scoped commutatorElement
 
 variable {G : Type} [Group G] [Finite G]
-
-theorem pCoreOf_autI_eq_bot {X V : Subgroup G} (hV : IsElemAbelian 2 V) (hred : IsTwoReducedIn X V) :
-    pCoreOf 2 (autI hV X) = ⊥ := by
-  have hXN : X ≤ Subgroup.normalizer (V : Set G) := hred.2.1
-  have hQX : pCoreOf 2 (autI hV X) ≤ autI hV X := CFSG.LieType.BorelTits.pCoreOf_le 2 _
-  have hDX : preI hV X hXN (pCoreOf 2 (autI hV X)) ≤ X := preI_le hV
-  have key : ∀ x ∈ X, ∀ d ∈ preI hV X hXN (pCoreOf 2 (autI hV X)),
-      x * d * x⁻¹ ∈ preI hV X hXN (pCoreOf 2 (autI hV X)) := by
-    intro x hx d hd
-    obtain ⟨hdX, hdQ⟩ := (mem_preI hV).1 hd
-    refine (mem_preI hV).2 ⟨X.mul_mem (X.mul_mem hx hdX) (X.inv_mem hx), ?_⟩
-    have hx' : convHom hV X hXN ⟨x, hx⟩ ∈ autI hV X := convI_mem_autI hV hx (hXN hx)
-    have hnorm := CFSG.LieType.BorelTits.le_normalizer_pCoreOf 2 (autI hV X) hx'
-    have h1 := (Subgroup.mem_normalizer_iff.1 hnorm _).1 hdQ
-    have e : convHom hV X hXN ⟨x * d * x⁻¹, X.mul_mem (X.mul_mem hx hdX) (X.inv_mem hx)⟩ =
-        convHom hV X hXN ⟨x, hx⟩ * convHom hV X hXN ⟨d, hdX⟩ * (convHom hV X hXN ⟨x, hx⟩)⁻¹ := by
-      rw [← map_inv, ← map_mul, ← map_mul]
-      rfl
-    rw [e]
-    exact h1
-  have hDn : X ≤ Subgroup.normalizer (preI hV X hXN (pCoreOf 2 (autI hV X)) : Set G) := by
-    intro x hx
-    rw [Subgroup.mem_normalizer_iff]
-    intro y
-    refine ⟨fun hy => key x hx y hy, fun hy => ?_⟩
-    have := key x⁻¹ (X.inv_mem hx) _ hy
-    simpa [mul_assoc] using this
-  have h2 : ∀ d ∈ preI hV X hXN (pCoreOf 2 (autI hV X)),
-      ∃ k : ℕ, d ^ 2 ^ k ∈ Subgroup.centralizer (V : Set G) := by
-    intro d hd
-    obtain ⟨hdX, hdQ⟩ := (mem_preI hV).1 hd
-    obtain ⟨k, hk⟩ := CFSG.LieType.BorelTits.pCoreOf_isPGroup 2 (autI hV X)
-      ⟨convHom hV X hXN ⟨d, hdX⟩, hdQ⟩
-    refine ⟨k, ?_⟩
-    have h1 : (convHom hV X hXN ⟨d, hdX⟩) ^ 2 ^ k = 1 := congrArg Subtype.val hk
-    rw [← map_pow] at h1
-    exact (convI_eq_one_iff hV ⟨d ^ 2 ^ k, hXN (X.pow_mem hdX _)⟩).1 h1
-  have hDC := hred.2.2.2 _ hDX hDn h2
-  have h3 : autI hV (preI hV X hXN (pCoreOf 2 (autI hV X))) = pCoreOf 2 (autI hV X) :=
-    autI_preI hV hQX
-  rw [← h3]
-  exact autI_eq_bot_of_le_centralizer hV hDC
 
 theorem isSolvable_autI_of_perfectCore_le {X V : Subgroup G} (hV : IsElemAbelian 2 V)
     (hXN : X ≤ Subgroup.normalizer (V : Set G))
@@ -191,12 +152,12 @@ theorem autI_le_fittingOf {X V K : Subgroup G} (hV : IsElemAbelian 2 V) (hVX : V
   have hkX : k ∈ autI hV X := autI_mono hV hKX hk
   have hF : (⟨k, hkX⟩ : ↥(autI hV X)) ∈
       Subgroup.centralizer (CFSG.generalizedFitting ↥(autI hV X) : Set ↥(autI hV X)) := by
-    rw [generalizedFitting_eq_fittingSubgroup_of_isSolvable]
+    rw [WholeGroup.generalizedFitting_eq_fittingSubgroup_of_isSolvable]
     refine Subgroup.mem_centralizer_iff.2 fun f hf => ?_
     have := Subgroup.mem_centralizer_iff.1 (h hk).2 (f : MulAut (IntMod V hV)) ⟨f, hf, rfl⟩
     exact Subtype.ext this
   have hF' := CFSG.centralizer_generalizedFitting_le ↥(autI hV X) hF
-  rw [generalizedFitting_eq_fittingSubgroup_of_isSolvable] at hF'
+  rw [WholeGroup.generalizedFitting_eq_fittingSubgroup_of_isSolvable] at hF'
   exact ⟨⟨k, hkX⟩, hF', rfl⟩
 
 theorem isSubnormal_autI_of_le_fittingOf {X V K : Subgroup G} (hV : IsElemAbelian 2 V)
@@ -205,7 +166,7 @@ theorem isSubnormal_autI_of_le_fittingOf {X V K : Subgroup G} (hV : IsElemAbelia
   have hFX : fittingOf (autI hV X) ≤ autI hV X := fittingOf_le _
   have hnil := fittingOf_nilpotent (autI hV X)
   have hB : ((autI hV K).subgroupOf (fittingOf (autI hV X))).IsSubnormal :=
-    isSubnormal_of_isNilpotent' _
+    isSubnormal_of_isNilpotent _
   have hN : ((fittingOf (autI hV X)).subgroupOf (autI hV X)).Normal := by
     have : (fittingOf (autI hV X)).subgroupOf (autI hV X) = CFSG.fittingSubgroup ↥(autI hV X) :=
       Subgroup.comap_map_eq_self_of_injective (autI hV X).subtype_injective _

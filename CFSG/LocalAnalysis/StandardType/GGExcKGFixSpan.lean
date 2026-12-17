@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.StandardType.GGExcKGSFDefs
 public import CFSG.LieType.Chevalley.IntrinsicDiagramPermutation
+import CFSG.Mathlib.Data.Nat.Prime.Defs
 
 public section
 
@@ -9,44 +10,6 @@ namespace CFSG.StandardType
 
 open CFSG.Assembly CFSG.Blueprint CFSG.Blueprint.Chevalley CFSG.LieType.Universal
   CFSG.LieType.RootSystem CFSG.Assembly.LowTwoRank
-
-private theorem fsp_not_dvd_one (p : ℕ) (hp : p.Prime) : ¬ (p : ℤ) ∣ 1 := by
-  intro h
-  exact hp.not_dvd_one (Int.natCast_dvd_natCast.mp (by simpa using h))
-
-private theorem fsp_not_dvd_two (p : ℕ) (hp : p.Prime) (hp2 : p ≠ 2) : ¬ (p : ℤ) ∣ 2 := by
-  intro h
-  have h' : p ∣ 2 := Int.natCast_dvd_natCast.mp (by simpa using h)
-  rcases (Nat.dvd_prime Nat.prime_two).mp h' with h1 | h1
-  · exact hp.ne_one h1
-  · exact hp2 h1
-
-private theorem fsp_not_dvd_three (p : ℕ) (hp : p.Prime) (hp3 : p ≠ 3) : ¬ (p : ℤ) ∣ 3 := by
-  intro h
-  have h' : p ∣ 3 := Int.natCast_dvd_natCast.mp (by simpa using h)
-  rcases (Nat.dvd_prime (by norm_num : Nat.Prime 3)).mp h' with h1 | h1
-  · exact hp.ne_one h1
-  · exact hp3 h1
-
-private theorem fsp_det_F4
-    (f : ℕ) : (ggU .F4 6 f).D.cartan.det = 1 := by
-  change (Tag.cartan .F4).det = 1
-  exact det_cartan_F4
-
-private theorem fsp_det_E6
-    (f : ℕ) : (ggU .E6 6 f).D.cartan.det = 3 := by
-  change (Tag.cartan .E6).det = 3
-  exact det_cartan_E6
-
-private theorem fsp_det_E7
-    (f : ℕ) : (ggU .E7 6 f).D.cartan.det = 2 := by
-  change (Tag.cartan .E7).det = 2
-  exact det_cartan_E7
-
-private theorem fsp_det_E8
-    (f : ℕ) : (ggU .E8 6 f).D.cartan.det = 1 := by
-  change (Tag.cartan .E8).det = 1
-  exact det_cartan_E8
 
 private theorem fsp_E6_three_expl :
     ∀ abcd : ZMod 3 × ZMod 3 × ZMod 3 × ZMod 3, ∀ i : Fin 6,

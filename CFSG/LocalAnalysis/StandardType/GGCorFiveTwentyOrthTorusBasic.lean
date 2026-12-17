@@ -184,16 +184,12 @@ theorem eq_of_aeval_eq_zero {L : Type} [Field L] [Algebra K L] (h1 : g.natDegree
   · exact absurd ((map_eq_zero_iff _ (algebraMap K L).injective).mp h3) hc
   · exact sub_eq_zero.mp h3
 
-omit [Finite K] in
-theorem aeval_root_self : aeval (AdjoinRoot.root g) g = 0 := by
-  rw [AdjoinRoot.aeval_eq, AdjoinRoot.mk_self]
-
 theorem aeval_pred_ne_zero (hp : p.Prime) (hp2 : p ≠ 2) (hpK : (p : K) ≠ 0)
     (hpq : p ∣ Nat.card K - 1) (hgd : g ∣ cyclotomic p K) :
     aeval (AdjoinRoot.root g ^ (p - 1)) g ≠ 0 := by
   intro h
   have hζ := NSFrame.root_isPrimitiveRoot (g := g) hp hpK hgd
-  have h1 := eq_of_aeval_eq_zero (natDegree_eq_one hp hp2 hpq hgd) h aeval_root_self
+  have h1 := eq_of_aeval_eq_zero (natDegree_eq_one hp hp2 hpq hgd) h CoordSpNs.aeval_root_self
   have h3 : 3 ≤ p := by
     have := hp.two_le
     omega
@@ -231,7 +227,7 @@ theorem eq_one_or_neg_one_pr (hp : p.Prime) (hp2 : p ≠ 2) (hpK : (p : K) ≠ 0
     field_simp
     ring
   have hlamE : algebraMap K (AdjoinRoot g) lam = ζ := by
-    refine eq_of_aeval_eq_zero h1 ?_ aeval_root_self
+    refine eq_of_aeval_eq_zero h1 ?_ CoordSpNs.aeval_root_self
     rw [aeval_algebraMap_apply_eq_algebraMap_eval, hlamK, map_zero]
   have hsmul : ∀ y : AdjoinRoot g, lam • y = ζ * y := fun y => by
     rw [Algebra.smul_def, hlamE]
@@ -282,3 +278,24 @@ end OrthTorus
 end CFSG.StandardType
 
 end
+
+namespace CFSG.StandardType.FrameRoute.FS81
+open CFSG.StandardType
+open Multiplicative
+
+public theorem toAdd_piMul_apply {p r : ℕ} (f : Fin r → Multiplicative (ZMod p)) (j : Fin r) :
+    toAdd (OrthTorus.piMul r p f) j = toAdd (f j) := by
+  rw [OrthTorus.piMul_apply, toAdd_ofAdd]
+
+end CFSG.StandardType.FrameRoute.FS81
+
+namespace CFSG.StandardType.OrthTorus
+open Multiplicative
+open NbrOrth
+variable {p : ℕ} {r : ℕ}
+
+public lemma tbjT_dinv_apply_self {i k : Fin r} (hik : i ≠ k)
+    (f : Fin r → Multiplicative (ZMod p)) : dinv i k f i = (f i)⁻¹ := by
+  rw [dinv, Function.update_self, Function.update_of_ne hik]
+
+end CFSG.StandardType.OrthTorus

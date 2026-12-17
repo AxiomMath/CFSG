@@ -14,18 +14,9 @@ section Layer
 
 variable {G : Type} [Group G] [Finite G]
 
-theorem isPCompIn_of_le {H H' K : Subgroup G} (h : IsPCompIn 2 H K) (hKH' : K ≤ H')
-    (hH'H : H' ≤ H) : IsPCompIn 2 H' K := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  refine ⟨hKH', ?_⟩
-  have h2 : K.subgroupOf H ≤ H'.subgroupOf H := fun x hx => hKH' hx
-  have h3 := CFSG.ComponentClassification.CatalogueBPrimeJoin.pComponent_restrict_overgroup 2 h.2 h2
-  exact (CFSG.ComponentClassification.UnbalancedCorr.isPComponent_subgroupOf_subgroupOf_iff' hH'H 2
-    Nat.prime_two).mp h3
-
 theorem pLayerOf_pLayerOf (H : Subgroup G) : pLayerOf 2 (pLayerOf 2 H) = pLayerOf 2 H := by
-  refine le_antisymm (TwoThin.pLayerOf_le 2 _) (sSup_le fun L hL => ?_)
-  exact le_sSup (isPCompIn_of_le hL (le_sSup hL) (TwoThin.pLayerOf_le 2 H))
+  refine le_antisymm (Stage2.Local.P27.pLayerOf_le_P27 2 _) (sSup_le fun L hL => ?_)
+  exact le_sSup (C3.Layer1.Iv251.isPCompIn_of_le hL (le_sSup hL) (Stage2.Local.P27.pLayerOf_le_P27 2 H))
 
 end Layer
 
@@ -73,7 +64,7 @@ theorem le_pumpUp_of_not_le_cSec {a : G} {K' J : Subgroup G}
   classical
   set Y' : Subgroup G := centralizer ({a} : Set G) with hY'
   set Λ₀ : Subgroup G := pLayerOf 2 (K' ⊓ Y') with hΛ₀
-  have hΛ₀Y : Λ₀ ≤ Y' := (TwoThin.pLayerOf_le 2 _).trans inf_le_right
+  have hΛ₀Y : Λ₀ ≤ Y' := (Stage2.Local.P27.pLayerOf_le_P27 2 _).trans inf_le_right
   set Λ : Subgroup ↥Y' := Λ₀.subgroupOf Y' with hΛdef
   have hΛE : Λ ≤ TwoLayer.subgroup ↥Y' := by
     intro y hy
@@ -90,7 +81,7 @@ theorem le_pumpUp_of_not_le_cSec {a : G} {K' J : Subgroup G}
     have hLc : CFSG.IsComponent ((J.subgroupOf Y').map (barMk ↥Y')) := isComponent_map_barMk hJ2
     have hNb : (N.map (barMk ↥Y')).IsSubnormal := hNsub.map barMk_surjective
     rcases CFSG.LocalCores.component_subnormal_subgroup hLc hNb with h | h
-    · have hchain : Open.IsSubnormal N ⊤ := Components.chain_of_mathlib_subnormal hNsub
+    · have hchain : Open.IsSubnormal N ⊤ := Open.IsSubnormal.of_mathlib hNsub
       exact TwoComponentSubnormal.le_of_odd_kernel_map_le (barMk ↥Y') barMk_surjective
         odd_card_ker_barMk (J.subgroupOf Y') N hJ2 hchain h
     · exfalso

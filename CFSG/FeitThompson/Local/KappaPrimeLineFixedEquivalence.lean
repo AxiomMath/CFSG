@@ -5,6 +5,8 @@ public import CFSG.FeitThompson.Definitions.KappaPrimes
 public import CFSG.FeitThompson.Definitions.TheThreeTauPrimeSets
 import CFSG.FeitThompson.OddOrder.PConfigCoprimeFrobeniusAction
 import CFSG.FeitThompson.Local.FittingOverlapPrimeCoreNoncyclic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 namespace CFSG.FeitThompson
 
@@ -69,10 +71,6 @@ theorem centralizer_singleton_le_centralizer_zpowers_pow (x : G) (n : ℕ) :
   intro z hz
   rw [mem_centralizer_singleton_iff] at hz ⊢
   exact ((Commute.symm hz).pow_left n).symm
-
-theorem centralizer_coe_eq_of_zpowers_eq {X : Subgroup G} {x : G} (h : zpowers x = X) :
-    centralizer (X : Set G) = centralizer ({x} : Set G) := by
-  rw [← h, Subgroup.zpowers_eq_closure, Subgroup.centralizer_closure]
 
 theorem elementaryAbelianPRank_eq_one_of_isCyclic_sylow [Finite G] (hp : p.Prime)
     (hdvd : p ∣ Nat.card M)

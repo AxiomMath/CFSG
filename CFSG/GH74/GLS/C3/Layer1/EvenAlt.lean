@@ -2,45 +2,14 @@ module
 
 public import CFSG.GH74.GLS.C3.Layer1.EvenMax
 public import CFSG.GH74.GLS.C3.Layer2.L5C20
+import CFSG.Mathlib.Algebra.Group.Conj
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
 open Subgroup CFSG
 
 namespace CFSG.GH74.GLS
-
-theorem isConj_mulEquiv_iff {A B : Type*} [Group A] [Group B] (e : A ≃* B) (a b : A) :
-    IsConj (e a) (e b) ↔ IsConj a b := by
-  rw [isConj_iff, isConj_iff]
-  constructor
-  · rintro ⟨c, hc⟩
-    refine ⟨e.symm c, ?_⟩
-    apply e.injective
-    simpa using hc
-  · rintro ⟨c, hc⟩
-    refine ⟨e c, ?_⟩
-    rw [← hc]
-    simp
-
-theorem centralizer_singleton_mulEquiv {A B : Type*} [Group A] [Group B] (e : A ≃* B) (a : A) :
-    Nonempty (↥(centralizer ({a} : Set A)) ≃* ↥(centralizer ({e a} : Set B))) := by
-  have h : (centralizer ({a} : Set A)).map e.toMonoidHom = centralizer ({e a} : Set B) := by
-    ext b
-    constructor
-    · rintro ⟨c, hc, rfl⟩
-      have hc' : c ∈ centralizer ({a} : Set A) := hc
-      rw [mem_centralizer_singleton_iff] at hc'
-      rw [MulEquiv.coe_toMonoidHom, mem_centralizer_singleton_iff]
-      show e c * e a = e a * e c
-      rw [← map_mul, ← map_mul, hc']
-    · intro hb
-      refine ⟨e.symm b, ?_, by simp⟩
-      show e.symm b ∈ centralizer ({a} : Set A)
-      rw [mem_centralizer_singleton_iff] at hb ⊢
-      apply e.injective
-      simp only [map_mul, MulEquiv.apply_symm_apply]
-      exact hb
-  exact ⟨(MulEquiv.subgroupMap e (centralizer ({a} : Set A))).trans (MulEquiv.subgroupCongr h)⟩
 
 theorem SameCentralizerOfInvolutionPattern.of_mulEquiv {G A B : Type*} [Group G] [Finite G]
     [Group A] [Finite A] [Group B] [Finite B] (h : SameCentralizerOfInvolutionPattern G A)
@@ -59,11 +28,11 @@ theorem SameCentralizerOfInvolutionPattern.of_mulEquiv {G A B : Type*} [Group G]
     have h1 := hconj u v hu hv
     have : ((φ.trans ψ) u : B) = e ((φ u : ↥(S' : Subgroup A)) : A) := rfl
     have h2 : ((φ.trans ψ) v : B) = e ((φ v : ↥(S' : Subgroup A)) : A) := rfl
-    rw [this, h2, isConj_mulEquiv_iff]
+    rw [this, h2, isConj_equiv_iff]
     exact h1
   · intro u hu
     obtain ⟨c⟩ := hcent u hu
-    obtain ⟨d⟩ := centralizer_singleton_mulEquiv e ((φ u : ↥(S' : Subgroup A)) : A)
+    obtain ⟨d⟩ := centralizer_equiv e ((φ u : ↥(S' : Subgroup A)) : A)
     exact ⟨c.trans d⟩
 
 

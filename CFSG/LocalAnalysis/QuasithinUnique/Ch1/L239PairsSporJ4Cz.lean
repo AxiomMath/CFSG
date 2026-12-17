@@ -1,10 +1,12 @@
 module
 
-public import CFSG.LocalAnalysis.QuasithinUnique.Ch1.L239PairsSporJ4CzCheck
 public import CFSG.LocalAnalysis.QuasithinUnique.Ch1.L239PairsSporJ4Syl
 public import CFSG.LocalAnalysis.QuasithinUnique.Ch1.L239PairsSporJ4Pair
 public import CFSG.Sporadic.J4.QT2ACons
 public import CFSG.Sporadic.J4.QT2LocCntMain
+import Certificates.Kernel.J4Q.C4000
+import Certificates.Kernel.J4Q.C4031
+public import CFSG.LocalAnalysis.QuasithinUnique.Ch1.L239PairsSporJ4CzCheckInputs
 
 public section
 
@@ -14,7 +16,7 @@ open CFSG.Sporadic.J4 CFSG.Sporadic.J4.QT CFSG.Sporadic.J4.Native
 open scoped commutatorElement
 
 theorem qGenW_length : QT2A.qGenW.length = 12 := by
-  have h := QT2A.chkQgens_true
+  have h := CertificateChecks.KernelJ4Q.qgens_ok
   unfold QT2A.chkQgens at h
   simp only [Bool.and_eq_true, beq_iff_eq] at h
   exact h.1
@@ -43,7 +45,7 @@ theorem noncomm_commutator_yJ
     ∃ x ∈ ⁅QT2A.Qz, Subgroup.zpowers (QT2A.yJ n)⁆,
       ∃ y ∈ ⁅QT2A.Qz, Subgroup.zpowers (QT2A.yJ n)⁆, x * y ≠ y * x := by
   have hM := j4Facts.mat
-  have h := chkHE_true
+  have h := CertificateChecks.KernelJ4Q.c4031
   unfold chkHE at h
   simp only [Bool.and_eq_true] at h
   obtain ⟨hnz, hall⟩ := h
@@ -91,7 +93,7 @@ theorem not_dvd_index_Ycl
     : ¬ 3 ∣ (QT2A.Ycl.subgroupOf QT2A.Cz).index := by
   have hM := j4Facts.mat
   have h1 := Subgroup.index_mul_card QT2A.Ycl
-  rw [QT2A.card_Ycl hM, card_J j4Facts] at h1
+  rw [QT2A.card_Ycl hM, J4Facts.cardJ j4Facts] at h1
   have h2 : QT2A.Ycl.index = 3213910038743613440 := by omega
   have h3 := Subgroup.relIndex_mul_index (QT2A.Ycl_le_Cz hM)
   intro hdvd

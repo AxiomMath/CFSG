@@ -5,6 +5,8 @@ public import CFSG.LocalAnalysis.UniquenessCase.UC22InE229R78p3
 import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Bridge13
 import CFSG.LocalAnalysis.UniquenessCase.UC22S13xo
 import CFSG.Assembly.OddCoreElimination.CentralizerContainmentKernel
+import CFSG.Mathlib.Algebra.Group.Nat.Even
+import CFSG.Shared.Mathlib.Algebra.Ring.GeomSum
 
 public section
 
@@ -34,7 +36,7 @@ theorem uc22s2121e3_false_p3 (hThin : PartTwo.ThinList13)
     rintro X hX ⟨n, hn, hXs⟩
     exact uc22s13xm_exists_elem (PartTwo.s13_le_of_mem_calC hX) (hS.hyp131.normal X hX)
       D.sylowM hBM hBo hBT hn hXs Nat.prime_three
-      (Or.inl (uc22s13xo_three_dvd_sub_one (uc22s13xg_even_center_outer hn hXs).1))
+      (Or.inl (three_dvd_two_pow_sub_one_of_even (uc22s13xg_even_center_outer hn hXs).1))
   obtain ⟨xL, hxLL, hxLB, hxL⟩ := hex L hL sL
   obtain ⟨xK, hxKK, hxKB, hxK⟩ := hex K hK sK
   have hxLM := PartTwo.s13_le_of_mem_calC hL hxLL
@@ -46,8 +48,8 @@ theorem uc22s2121e3_false_p3 (hThin : PartTwo.ThinList13)
       (QuotientGroup.mk' (CFSG.pCore 2 ↥D.M) ⟨x, hxM⟩ : Bar2 D.M) ∈ barImage D.M X :=
     fun hxX _ => Subgroup.mem_map_of_mem _ (Subgroup.mem_subgroupOf.mpr hxX)
   have hns := PartTwo.s13_normalSimple hThin D hS
-  have hCL := PartTwo.s13_barImage_isComponent hL
-  have hCK := PartTwo.s13_barImage_isComponent hK
+  have hCL := uc22p22l_barImage_isComponent hL
+  have hCK := uc22p22l_barImage_isComponent hK
   have cKL := PartTwo.s13_components_commute hns hCK hCL hne.symm
   have r1 := uc22s13xm_one_le_pRank_zpowers Nat.prime_three
     (uc22s13xm_orderOf_bar Nat.prime_three (by norm_num) hyM hy)

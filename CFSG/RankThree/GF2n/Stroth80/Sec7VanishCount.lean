@@ -190,11 +190,11 @@ theorem step71VanishBound_core (h52b : Stroth52bStatement) (h310chi : Stroth310C
   have hrM : r ∈ M := hRM hrR
   obtain ⟨hVU, hWQ1⟩ := h310chi G M Q Z B hc n t hs.toSec5 (Or.inr hs.omegaNat)
   have hZQ : Z ≤ Q := hc.hyp.Z_normal.1
-  have hZV : Z ≤ Vt M (LB M Q B) B Z t := sec39_Z_le_Vt
+  have hZV : Z ≤ Vt M (LB M Q B) B Z t := aux_Z_le_Vt
   have hVQ : Vt M (LB M Q B) B Z t ≤ Q := hc.Vt_le_Q t
   have hWQ : Wt Q (Vt M (LB M Q B) B Z t) ≤ Q := inf_le_left
   have hxVn : x ∈ Subgroup.normalizer (Vt M (LB M Q B) B Z t : Set G) :=
-    conjSubgroup_eq_self_iff.mp (endg_F0_Vt hc hxM hxt)
+    LargeExtraspecial.S9.TIX.conjSubgroup_eq_self_iff.mp (endg_F0_Vt hc hxM hxt)
   have hxQn : x ∈ Subgroup.normalizer (Q : Set G) := hc.hyp.Q_normal.2 hxM
   have hxWn : ∀ w ∈ Wt Q (Vt M (LB M Q B) B Z t), x * w * x⁻¹ ∈ Wt Q (Vt M (LB M Q B) B Z t) :=
     fun w hw => conj_mem_Wt hxQn hxVn hw
@@ -265,7 +265,7 @@ theorem step71VanishBound_core (h52b : Stroth52bStatement) (h310chi : Stroth310C
     hAP.trans (Nat.card_mono (Set.toFinite _) hPle)
   have hA2 : Nat.card ↥(conjSubgroup x ((QB B ⊓ Wt Q (Vt M (LB M Q B) B Z t)) ⊔
       Vt M (LB M Q B) B Z t)) = Nat.card ↥((QB B ⊓ Wt Q (Vt M (LB M Q B) B Z t)) ⊔
-        Vt M (LB M Q B) B Z t) := card_conjSubgroup x _
+        Vt M (LB M Q B) B Z t) := natCard_conjSubgroup x _
   rw [hsw] at hA2
   have hUt : Nat.card Q * Nat.card Z = Nat.card ↥(Q1 hc t) * Nat.card ↥(Ut Q Z t) := by
     have : (Z.subgroupOf (Ut Q Z t)).Normal :=

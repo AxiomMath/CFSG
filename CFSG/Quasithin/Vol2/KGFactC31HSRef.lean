@@ -5,6 +5,8 @@ public import CFSG.Quasithin.Vol2.KGFactC31Ident
 public import CFSG.Quasithin.Vol2.KGFactC31Hex
 public import CFSG.Quasithin.Vol2.KGFactC31Gen
 public import CFSG.Sporadic.Schreier.J4SSylowBase
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating.KleinFour
+import Certificates.Kernel.KGC31HS.Facts7220
 
 public section
 
@@ -54,11 +56,11 @@ theorem forall₂_u8 :
 
 theorem basis_u16 : EBasis vU16 :=
   EBasis.of_map (f := hs100P.subtype) Subtype.val_injective
-    (ebasis_of_ebasisOK hn100 forall₂_u16 c_eb16)
+    (ebasis_of_ebasisOK hn100 forall₂_u16 CertificateChecks.KernelKGC31HS.eb16)
 
 theorem basis_u8 : EBasis vU8 :=
   EBasis.of_map (f := hs100P.subtype) Subtype.val_injective
-    (ebasis_of_ebasisOK hn100 forall₂_u8 c_eb8)
+    (ebasis_of_ebasisOK hn100 forall₂_u8 CertificateChecks.KernelKGC31HS.eb8)
 
 theorem vU16_zero :
     ((vU16 0 : G₀) : Equiv.Perm (Fin 100)) = permA := b0_eq
@@ -87,7 +89,7 @@ theorem card_centralizer_eq_cb
       exact this.eq.symm
   · intro T g hT
     unfold commAll
-    exact all_iff_of_forall₂ hbs fun b x hb => (tblEq_iff_eq (Rep.compT hT hb) (Rep.compT hb hT))
+    exact all_iff_of_forall₂ hbs fun b x hb => (KS.Tbl.tblEq_iff_eq (Rep.compT hT hb) (Rep.compT hb hT))
   · intro g hg
     rw [← hi₀]
     exact hg i₀
@@ -95,11 +97,11 @@ theorem card_centralizer_eq_cb
 theorem cent_u16 :
     Subgroup.centralizer (eSub basis_u16 : Set G₀) ≤ eSub basis_u16 :=
   centralizer_le_of_card basis_u16 (card_centralizer_eq_cb basis_u16 forall₂_u16 0 vU16_zero
-    c_cent16)
+    CertificateChecks.KernelKGC31HS.cent16)
 
 theorem card_cent_u8 :
     Nat.card (Subgroup.centralizer (eSub basis_u8 : Set G₀)) = 64 :=
-  card_centralizer_eq_cb basis_u8 forall₂_u8 0 vU8_zero c_cent8
+  card_centralizer_eq_cb basis_u8 forall₂_u8 0 vU8_zero CertificateChecks.KernelKGC31HS.cent8
 
 theorem forall₂_tabsOf (ws : List (List ℤ)) :
     List.Forall₂ (Rep 100) (tabsOf ws) (ws.map fun w => ((elt w : G₀) : Equiv.Perm (Fin 100))) := by
@@ -138,7 +140,7 @@ theorem card_eNorm_eq {k : ℕ} {v : Fin k → G₀} (hv : EBasis v) :
     Nat.card (eNorm hv) = Nat.card {g : hs100P // (g : Equiv.Perm (Fin 100)) ∈
       eNorm (hv.map (f := hs100P.subtype) Subtype.val_injective)} := by
   refine Nat.card_congr (Equiv.subtypeEquivRight fun x => ?_)
-  rw [mem_eNorm_iff hv, mem_eNorm_iff]
+  rw [M22.mem_eNorm_iff hv, M22.mem_eNorm_iff]
   refine forall_congr' fun i => exists_congr fun c => ?_
   have hE : eElt (fun i => hs100P.subtype (v i)) c =
       ((eElt v c : G₀) : Equiv.Perm (Fin 100)) := (map_eElt hs100P.subtype c).symm
@@ -151,16 +153,16 @@ theorem card_eNorm_u16_le :
     Nat.card (eNorm basis_u16) ≤ 11520 := by
   classical
   have hvP := basis_u16.map (f := hs100P.subtype) Subtype.val_injective
-  rw [card_eNorm_eq, ← c_ccount16]
-  exact card_le_of_cosetOK hvP forall₂_u16 0 vU16_zero c_coset16 (P := fun g => g ∈ eNorm hvP)
+  rw [card_eNorm_eq, ← CertificateChecks.KernelKGC31HS.ccount16]
+  exact card_le_of_cosetOK hvP forall₂_u16 0 vU16_zero CertificateChecks.KernelKGC31HS.coset16 (P := fun g => g ∈ eNorm hvP)
     (fun T g hT => normAll_iff hn100 hvP forall₂_u16 hT) fun _ h => h
 
 theorem card_eNorm_u8_le :
     Nat.card (eNorm basis_u8) ≤ 10752 := by
   classical
   have hvP := basis_u8.map (f := hs100P.subtype) Subtype.val_injective
-  rw [card_eNorm_eq, ← c_ccount8]
-  exact card_le_of_cosetOK hvP forall₂_u8 0 vU8_zero c_coset8 (P := fun g => g ∈ eNorm hvP)
+  rw [card_eNorm_eq, ← CertificateChecks.KernelKGC31HS.ccount8]
+  exact card_le_of_cosetOK hvP forall₂_u8 0 vU8_zero CertificateChecks.KernelKGC31HS.coset8 (P := fun g => g ∈ eNorm hvP)
     (fun T g hT => normAll_iff hn100 hvP forall₂_u8 hT) fun _ h => h
 
 theorem genOf_le {ws : List (List ℤ)} {K : Subgroup G₀}
@@ -214,7 +216,7 @@ theorem conj_m16 {j : ℕ}
     (hj : j < 2) (i : Fin 4) :
     elt (m16GenW.getD j []) * vU16 i * (elt (m16GenW.getD j []))⁻¹ =
       eElt vU16 fun r => matOf 4 m16Masks j r i :=
-  conj_gen forall₂_u16 c_masks16 (by rw [m16GenW_length]; exact hj)
+  conj_gen forall₂_u16 CertificateChecks.KernelKGC31HS.masks16 (by rw [m16GenW_length]; exact hj)
     (by rw [m16Masks_length]; exact hj) i
 
 theorem m16Mat_perm : ∀ j < 2, ∀ i : Fin 6, ∃ k : Fin 6,
@@ -270,12 +272,12 @@ theorem u16_le_M16 :
     eSub basis_u16 ≤ M16 := by
   rw [eSub_eq_closure basis_u16, Subgroup.closure_le]
   rintro _ ⟨i, rfl⟩
-  have h1 := List.all_eq_true.mp c_u16InM16 i (List.mem_range.mpr i.2)
+  have h1 := List.all_eq_true.mp CertificateChecks.KernelKGC31HS.u16in i (List.mem_range.mpr i.2)
   obtain ⟨x, hx, hxe⟩ := evalCodes_mem m16GenW (u16InM16.getD i [])
   have hrep : Rep 100 (u16T.getD i (idT 100)) ((vU16 i : G₀) : Equiv.Perm (Fin 100)) := by
     have := rep_getD_tabsOf u16W i
     rwa [← basisOf_eq u16W i] at this
-  have heq := (tblEq_iff_eq hrep (rep_toTable hn100 _)).mp h1
+  have heq := (KS.Tbl.tblEq_iff_eq hrep (rep_toTable hn100 _)).mp h1
   have hxv : x = vU16 i := Subtype.ext (hxe.trans heq.symm)
   rw [SetLike.mem_coe, ← hxv]
   exact hx
@@ -293,7 +295,7 @@ theorem refData_u16 :
   simple := by
     obtain ⟨α, hα, hker, -⟩ := Hex.exists_ovAlt basis_u16 M16_le_ovStab u16_le_M16
       (inf_le_right.trans cent_u16) (by rw [card_M16])
-    have := Hex.alt6_simple
+    have := isSimpleGroup_alt6
     exact simple_of_surj α hα hker
 
 end CFSG.Quasithin.KGC31.HS

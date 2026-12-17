@@ -4,6 +4,8 @@ public import CFSG.RankThree.PartTwo.Sec12.Hering129CFam2
 public import CFSG.RankThree.PartTwo.Sec12.Hering129CFam1
 public import CFSG.RankThree.PartTwo.Sec12.Hering129CFamG2
 public import CFSG.RankThree.PartTwo.Sec12.Hering129CFamSyl
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.Shared.LieType.Ree.SuzukiOrder
 
 public section
 
@@ -28,14 +30,6 @@ namespace Hering129C
 @[expose] def KFCensus46SixF4 : Prop :=
   KFCensusOn (fun Q _ => ∃ f : ℕ, Blueprint.ReeTitsModel Q .twistedF4 2 f ∨
     Blueprint.ReeTitsModel Q .Tits 2 f)
-
-theorem four_le_two_pow {f : ℕ} (h : 3 ≤ 2 ^ f) : 4 ≤ 2 ^ f := by
-  have hf : 2 ≤ f := by
-    by_contra hlt
-    push Not at hlt
-    interval_cases f <;> simp at h
-  calc 4 = 2 ^ 2 := by norm_num
-    _ ≤ 2 ^ f := Nat.pow_le_pow_right (by norm_num) hf
 
 theorem kFCensus46Six_of
     (h1 : KFCensus46SixL3Pi) (h2 : KFCensus46SixU4) (h3 : KFCensus46SixD42)
@@ -77,7 +71,7 @@ theorem kFCensus46Six_of
       have h4r : 4 ≤ r.card := by
         rw [hrc]
         rw [hrc] at hr3
-        exact four_le_two_pow hr3
+        exact four_le_of_three_le_two_pow hr3
       exact census_concl_of_isG2D4 hD r 1 hG h4r (by omega) (fun h => absurd h (by norm_num))
     ·
       by_cases hf2 : 2 ≤ f'
@@ -94,7 +88,7 @@ theorem kFCensus46Six_of
         exact h3 Q Lb c a I X f hD4 hD
     ·
       exfalso
-      exact ThinCatalog.not_three_dvd_card_of_suzukiModel hSz
+      exact KFacts.KP7.three_not_dvd_card hSz
         (hD.orderOf_c ▸ orderOf_dvd_natCard c)
     · exact h4 Q Lb c a I X f ⟨f', Or.inl hF4⟩ hD
     · exact h4 Q Lb c a I X f ⟨f', Or.inr hTits⟩ hD

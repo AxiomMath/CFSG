@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.StandardType.GGLieKnownR2OmegaRadicalLevi
+import CFSG.Shared.Mathlib.LinearAlgebra.QuadraticForm.Basic
 
 public section
 
@@ -18,7 +19,7 @@ private theorem core_polar_span_eq_zero {K V : Type} [Field K] [AddCommGroup V] 
   rw [polar_add_left, polar_smul_left_eq, polar_smul_left_eq, he, he']
   simp
 
-private theorem core_polar_eq_zero_of_mem_siegelY {K V : Type} [Field K] [AddCommGroup V]
+public theorem core_polar_eq_zero_of_mem_siegelY {K V : Type} [Field K] [AddCommGroup V]
     [Module K V] {Q : QuadraticForm K V} {P P' : HypPair Q} (h : P.Orth P')
     {x y : V} (hx : x ∈ siegelY K P.e P'.e) (hy : y ∈ siegelY K P.e P'.e) :
     polar Q x y = 0 := by
@@ -28,7 +29,7 @@ private theorem core_polar_eq_zero_of_mem_siegelY {K V : Type} [Field K] [AddCom
     P.polar_ee, P'.polar_ee, h.ee, polar_comm Q P'.e P.e]
   ring
 
-private theorem core_Q_eq_zero_of_mem_siegelY {K V : Type} [Field K] [AddCommGroup V]
+public theorem core_Q_eq_zero_of_mem_siegelY {K V : Type} [Field K] [AddCommGroup V]
     [Module K V] {Q : QuadraticForm K V} {P P' : HypPair Q} (h : P.Orth P') {x : V}
     (hx : x ∈ siegelY K P.e P'.e) : Q x = 0 := by
   obtain ⟨c₁, c₂, rfl⟩ := Submodule.mem_span_pair.mp hx

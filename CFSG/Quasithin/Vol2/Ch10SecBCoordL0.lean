@@ -36,7 +36,7 @@ abbrev D1 (T L : Subgroup G) : Subgroup (↥L ⧸ CFSG.pCore 2 ↥L) :=
   ((T ⊓ L).subgroupOf L).map (QuotientGroup.mk' (CFSG.pCore 2 ↥L))
 
 theorem isSylowTwoOf_D1 {T L I : Subgroup G} (h : Hyp10 G T L I) : IsSylowTwoOf (D1 T L) ⊤ :=
-  isSylowTwoOf_map_of_surjective (SecA.isSylowTwoOf_inf h.fsu.maximal.1) _
+  L619.isSylowTwoOf_map_surj (SecA.isSylowTwoOf_inf h.fsu.maximal.1) _
     (QuotientGroup.mk'_surjective _)
 
 omit [Finite G] in

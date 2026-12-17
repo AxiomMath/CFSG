@@ -2,6 +2,8 @@ module
 
 public import CFSG.SignalizerFunctorTheorem.McBride.Near.Sec2.Thm210gAux
 public import CFSG.SignalizerFunctorTheorem.McBride.Near.Sec2.Thm210SetupGlobal
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
 
 public section
 
@@ -85,7 +87,7 @@ theorem SemisimpleAction.le_kJ_or_le_normalizer
 
 omit [Finite Γ] in
 theorem Thm210g.self_mem_orbSet (A J : Subgroup Γ) : J ∈ orbSet A J :=
-  ⟨1, one_mem A, (map_conj_one J).symm⟩
+  ⟨1, one_mem A, (map_conj_one' J).symm⟩
 
 omit [Finite Γ] in
 theorem Thm210g.orbSet_subset_lcal (h : SemisimpleAction p A G) (hJ : J ∈ lcal G) :
@@ -98,12 +100,6 @@ theorem Thm210g.sSup_orbSet (A J : Subgroup Γ) : sSup (orbSet A J) = orbitClosu
   refine le_antisymm (sSup_le ?_) (orbitClosure_le fun a ha => le_sSup ⟨a, ha, rfl⟩)
   rintro _ ⟨a, ha, rfl⟩
   exact map_conj_le_orbitClosure J ha
-
-omit [Finite Γ] in
-theorem Thm210g.orbitClosure_le_group (h : SemisimpleAction p A G) (hJ : J ∈ lcal G) :
-    orbitClosure J A ≤ G := by
-  rw [← sSup_orbSet]
-  exact sSup_le fun K hK => lcal_le (orbSet_subset_lcal h hJ hK)
 
 omit [Finite Γ] in
 theorem Thm210g.outOrbit_le (G A J : Subgroup Γ) : outOrbit G A J ≤ G :=
@@ -124,7 +120,7 @@ theorem Thm210g.exists_mul_orbitClosure_outOrbit (h : SemisimpleAction p A G)
     (hJ : J ∈ lcal G) {x : Γ} (hx : x ∈ G) :
     ∃ y ∈ orbitClosure J A, ∃ l ∈ outOrbit G A J, y * l = x := by
   rw [← orbitClosure_sup_outOrbit h hJ] at hx
-  exact (mem_sup_iff_of_commute (commute_orbitClosure_outOrbit h hJ)).1 hx
+  exact (OddTranspositions.PartThree.DerivedShared.mem_sup_of_commute (commute_orbitClosure_outOrbit h hJ)).1 hx
 
 omit [Finite Γ] in
 theorem Thm210g.outOrbit_le_sSup_diff (G A J : Subgroup Γ) :
@@ -144,14 +140,14 @@ theorem Thm210g.le_normalizer_outOrbit (h : SemisimpleAction p A G) :
 omit [Finite Γ] in
 theorem Thm210g.admits_outOrbit (h : SemisimpleAction p A G) :
     A ≤ Subgroup.normalizer (outOrbit G A J : Set Γ) := by
-  refine Thm210.le_normalizer_of_conj_mem fun a ha x hx => ?_
+  refine le_normalizer_of_forall_conj fun a ha x hx => ?_
   have hle : outOrbit G A J ≤ (outOrbit G A J).comap (MulAut.conj a).toMonoidHom := by
     refine sSup_le fun K hK y hy => ?_
     have hK' : K.map (MulAut.conj a).toMonoidHom ∈ lcal G \ orbSet A J := by
       refine ⟨h.permutes_lcal a ha K hK.1, ?_⟩
       rintro ⟨b, hb, hKb⟩
       refine hK.2 ⟨a⁻¹ * b, mul_mem (inv_mem ha) hb, ?_⟩
-      rw [← map_conj_map_conj, ← hKb, map_conj_map_conj, inv_mul_cancel, map_conj_one]
+      rw [← Subgroup.map_conj_map_conj, ← hKb, Subgroup.map_conj_map_conj, inv_mul_cancel, map_conj_one']
     exact le_sSup hK' ⟨y, hy, rfl⟩
   simpa using hle hx
 

@@ -47,3 +47,9 @@ open CFSG.Monster.B.Co2.Native CFSG.Certificates.Native CFSG.Sporadic.RuSchreier
 end CFSG.Quasithin.KGC31.Ru
 
 end
+
+namespace CFSG.Quasithin.KGC31.Ru
+
+public theorem m64S_size : m64S.size = 5 := by simp [m64S, strongM64W]
+
+end CFSG.Quasithin.KGC31.Ru

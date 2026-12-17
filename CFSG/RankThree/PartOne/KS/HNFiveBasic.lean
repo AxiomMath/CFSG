@@ -3,6 +3,8 @@ module
 public import CFSG.Monster.B.Pinned.Primes.Extraspecial
 public import CFSG.Open.LocalVocabulary
 public import CFSG.RankThree.CentralExtension.InvariantComplement
+import CFSG.Mathlib.Data.Nat.Prime.Defs
+import CFSG.Mathlib.Data.Nat.Choose.Cast
 
 public section
 
@@ -10,8 +12,6 @@ namespace CFSG.RankThree.PartOne.KS.HNFive
 
 open Subgroup CFSG.Monster.B.Pinned CFSG.RankThree.CentralExtension
 open scoped Matrix
-
-theorem fact5 : Fact (Nat.Prime 5) := ⟨by norm_num⟩
 
 variable {G : Type*} [Group G]
 
@@ -49,43 +49,6 @@ theorem bcomm_conj' (g a b : G) :
     bcomm (g⁻¹ * a * g) (g⁻¹ * b * g) = g⁻¹ * bcomm a b * g := by
   simp only [bcomm]
   group
-
-theorem mul_pow_class_two {a b c : G}
-    (hc : b * a = a * b * c) (hca : Commute c a) (hcb : Commute c b) (n : ℕ) :
-    (a * b) ^ n = a ^ n * b ^ n * c ^ n.choose 2 := by
-  have hbk : ∀ k : ℕ, b ^ k * a = a * b ^ k * c ^ k := by
-    intro k
-    induction k with
-    | zero => simp
-    | succ k ih =>
-      calc b ^ (k + 1) * a = b * (b ^ k * a) := by rw [pow_succ', mul_assoc]
-        _ = b * (a * b ^ k * c ^ k) := by rw [ih]
-        _ = (b * a) * b ^ k * c ^ k := by group
-        _ = a * b * c * b ^ k * c ^ k := by rw [hc]
-        _ = a * b * (c * b ^ k) * c ^ k := by group
-        _ = a * b * (b ^ k * c) * c ^ k := by rw [(hcb.pow_right k).eq]
-        _ = a * b ^ (k + 1) * c ^ (k + 1) := by rw [pow_succ' b k, pow_succ' c k]; group
-  induction n with
-  | zero => simp
-  | succ n ih =>
-    have hT : (n + 1).choose 2 = n + n.choose 2 := by
-      rw [Nat.choose_succ_succ, Nat.choose_one_right]
-    have e1 : c ^ n.choose 2 * a = a * c ^ n.choose 2 := (hca.pow_left _).eq
-    have e2 : c ^ n.choose 2 * b = b * c ^ n.choose 2 := (hcb.pow_left _).eq
-    have e3 : c ^ n * b = b * c ^ n := (hcb.pow_left _).eq
-    rw [pow_succ, ih, hT, pow_add c n (n.choose 2)]
-    calc a ^ n * b ^ n * c ^ n.choose 2 * (a * b)
-        = a ^ n * b ^ n * (c ^ n.choose 2 * a) * b := by group
-      _ = a ^ n * (b ^ n * a) * (c ^ n.choose 2 * b) := by rw [e1]; group
-      _ = a ^ n * (a * b ^ n * c ^ n) * (b * c ^ n.choose 2) := by rw [hbk, e2]
-      _ = a ^ n * a * b ^ n * (c ^ n * b) * c ^ n.choose 2 := by group
-      _ = a ^ n * a * b ^ n * (b * c ^ n) * c ^ n.choose 2 := by rw [e3]
-      _ = a ^ (n + 1) * b ^ (n + 1) * (c ^ n * c ^ n.choose 2) := by
-        rw [pow_succ a n, pow_succ b n]; group
-
-theorem bcomm_map {G' : Type*} [Group G'] (ι : G →* G') (a b : G) :
-    ι (bcomm a b) = bcomm (ι a) (ι b) := by
-  simp only [bcomm, map_mul, map_inv]
 
 theorem Rel.of_injective {G' : Type*} [Group G'] (ι : G →* G') (hι : Function.Injective ι)
     {k : ℕ} {q : Fin 4 → G} {z x : G} {r : Fin k → G} {M : Matrix (Fin 4) (Fin 4) (ZMod 5)}
@@ -310,7 +273,7 @@ theorem rho_mk [((QG q).subgroupOf (HG q x r)).Normal] (g : HG q x r) :
     hR.rho (g : HG q x r ⧸ (QG q).subgroupOf (HG q x r)) = hR.AU g := rfl
 
 theorem card_Q : Nat.card (QG q) = 5 ^ 5 := by
-  have := fact5
+  have := CFSG.instFactPrimeFive
   exact hR.commData.card_eq
 
 omit [Finite G] in
@@ -321,12 +284,12 @@ theorem x_not_mem_Q (hX : XU ≠ 1) : x ∉ QG q := fun hx => by
 
 omit [Finite G] in
 theorem orderOf_x (hX : XU ≠ 1) : orderOf x = 5 := by
-  have := fact5
+  have := CFSG.instFactPrimeFive
   have hx1 : x ≠ 1 := fun h => hR.x_not_mem_Q hX (h ▸ one_mem _)
   exact orderOf_eq_prime hR.x_pow hx1
 
 theorem card_P (hX : XU ≠ 1) : Nat.card (QG q ⊔ zpowers x : Subgroup G) = 5 ^ 6 := by
-  have := fact5
+  have := CFSG.instFactPrimeFive
   rw [card_sup_zpowers (hR.orderOf_x hX) (hR.x_not_mem_Q hX) hR.x_conj_Q, hR.card_Q]
   norm_num
 
@@ -336,18 +299,18 @@ theorem P_le_H : QG q ⊔ zpowers x ≤ HG q x r :=
 
 theorem P_sylow (hX : XU ≠ 1) (h5 : (Nat.card G).factorization 5 = 6) :
     ∃ S : Sylow 5 G, (S : Subgroup G) = QG q ⊔ zpowers x := by
-  have := fact5
+  have := CFSG.instFactPrimeFive
   have hcard : Nat.card (QG q ⊔ zpowers x : Subgroup G) = 5 ^ (Nat.card G).factorization 5 := by
     rw [hR.card_P hX, h5]
   exact ⟨Sylow.ofCard _ hcard, rfl⟩
 
 theorem card_center_Q : Nat.card (center (QG q)) = 5 := by
-  have := fact5
+  have := CFSG.instFactPrimeFive
   rw [hR.commData.center_eq]
   exact hR.commData.card_zQ
 
 theorem center_Q_eq_commutator : center (QG q) = commutator (QG q) := by
-  have := fact5
+  have := CFSG.instFactPrimeFive
   rw [hR.commData.center_eq, hR.commData.commutator_eq hR.z_eq]
 
 end ActionFinite
@@ -369,13 +332,13 @@ theorem factorization_HL_le (h5 : (Nat.card G).factorization 5 = 6) :
   have h1 : (Nat.card (HG q x r)).factorization 5 ≤ 6 := by
     have := (Nat.factorization_le_iff_dvd Nat.card_pos.ne' Nat.card_pos.ne').2 hdvd 5
     omega
-  rw [hR.card_H_eq, Nat.factorization_mul Nat.card_pos.ne' (by norm_num), Finsupp.add_apply,
+  rw [hR.card_H_eq, Nat.factorization_mul Nat.card_pos.ne' (by norm_num), add_apply,
     Nat.Prime.factorization_pow (by norm_num : Nat.Prime 5), Finsupp.single_eq_same] at h1
   omega
 
 theorem sylow_HL_cyclic (h5 : (Nat.card G).factorization 5 = 6)
     (S : Sylow 5 (HG q x r ⧸ (QG q).subgroupOf (HG q x r))) : IsCyclic S := by
-  have := fact5
+  have := CFSG.instFactPrimeFive
   have hS : Nat.card S =
       5 ^ (Nat.card (HG q x r ⧸ (QG q).subgroupOf (HG q x r))).factorization 5 :=
     Sylow.card_eq_multiplicity S
@@ -389,7 +352,7 @@ theorem sylow_HL_cyclic (h5 : (Nat.card G).factorization 5 = 6)
 
 theorem coprime_ker (hX : XU ≠ 1) (h5 : (Nat.card G).factorization 5 = 6) :
     (Nat.card hR.rho.ker).Coprime 5 := by
-  have := fact5
+  have := CFSG.instFactPrimeFive
   set xq : HG q x r ⧸ (QG q).subgroupOf (HG q x r) :=
     ((⟨x, x_mem_H⟩ : HG q x r) : HG q x r ⧸ (QG q).subgroupOf (HG q x r)) with hxq
   have hxrho : hR.rho xq = XU := hR.AU_x
@@ -411,7 +374,7 @@ theorem coprime_ker (hX : XU ≠ 1) (h5 : (Nat.card G).factorization 5 = 6) :
     rw [← index_ker]
     exact card_mul_index _
   have hle := hR.factorization_HL_le h5
-  rw [← hcard, Nat.factorization_mul Nat.card_pos.ne' Nat.card_pos.ne', Finsupp.add_apply] at hle
+  rw [← hcard, Nat.factorization_mul Nat.card_pos.ne' Nat.card_pos.ne', add_apply] at hle
   have h1 : 1 ≤ (Nat.card hR.rho.range).factorization 5 :=
     (Nat.prime_five.dvd_iff_one_le_factorization Nat.card_pos.ne').1 h5ran
   rw [Nat.coprime_comm, Nat.prime_five.coprime_iff_not_dvd]

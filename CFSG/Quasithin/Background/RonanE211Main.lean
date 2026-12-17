@@ -4,6 +4,7 @@ public import CFSG.Quasithin.Background.RonanE211Pair
 public import CFSG.Quasithin.Vol2.E2Eleven
 public import CFSG.RankThree.SteinbergR3ECASymplecticPrimeSubfield
 import CFSG.Mathlib.GroupTheory.PermCommute
+import CFSG.Shared.LocalAnalysis.QuasithinUnique.Defs
 
 public section
 
@@ -33,7 +34,7 @@ theorem e2_11_four_of_center (h : Hyp28 H T M V)
   have hWI : B6.conjSub g V ≤ I := hp.conj_le
   have hVI : V ≤ I := hp.V_le
   apply le_antisymm
-  · exact inf_le_inf_left _ ((B6.pCoreOf_two_le_of_isSylowTwoOf hsyl).trans
+  · exact inf_le_inf_left _ ((pCoreOf_le_of_isSylowTwoOf hsyl).trans
       (inf_le_left.trans h.normal_T))
   rintro u ⟨huW, huN⟩
   refine ⟨huW, ?_⟩
@@ -63,7 +64,7 @@ theorem e2_11_four_of_center (h : Hyp28 H T M V)
       exact hu2
     have hle : Subgroup.zpowers (φ ⟨u, huI⟩) ≤ star (M ⊓ I) I (T ⊓ I) :=
       le_of_normal_sylow' (B6.isSylowTwoOf_mono hS hTM le_top) (le_normalizer_star h hI)
-        (Subgroup.zpowers_le.2 hzM) (isPGroup_zpowers_of_pow hu2')
+        (Subgroup.zpowers_le.2 hzM) (B2F.isPGroup_zpowers hu2')
     exact hle (Subgroup.mem_zpowers _)
   have h2 := E2.e2_11_two h hI hVI
   have hcV : star (M ⊓ I) I V ≤
@@ -95,14 +96,6 @@ theorem e2_11_four_of_center (h : Hyp28 H T M V)
   rw [hJ]
   exact hcen
 
-
-theorem twoPrimeResidual_eq_of_normal_sylow {Y T : Subgroup G} (hT : IsSylowTwoOf T Y)
-    (hn : Y ≤ Subgroup.normalizer (T : Set G)) : T = twoPrimeResidual Y := by
-  obtain ⟨hTY, hT2, hTodd⟩ := hT
-  apply le_antisymm
-  · exact le_iInf fun N => le_iInf fun hN =>
-      B6.le_of_isPGroup_of_odd_relIndex hTY hT2 hN.1 hN.2.1 hN.2.2
-  · exact iInf₂_le T ⟨hTY, hn, hTodd⟩
 
 omit [Finite G] in
 theorem isTwoClosed_of_closed {J : Subgroup G} (h : IsSylowTwoOf (pCoreOf 2 J) J) :

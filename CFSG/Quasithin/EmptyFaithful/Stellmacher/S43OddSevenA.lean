@@ -2,6 +2,8 @@ module
 
 public import CFSG.Quasithin.EmptyFaithful.Stellmacher.S43OddTwelveH
 public import CFSG.Quasithin.EmptyFaithful.Stellmacher.S43OddCore7
+import CFSG.Mathlib.GroupTheory.Index
+import CFSG.Shared.Mathlib.GroupTheory.Index
 
 public section
 
@@ -77,7 +79,7 @@ theorem eight_le_card (hA : F53Amalgam H M S) (h26 : Hss26AAt H M) (hs : Sit43 �
 theorem commute_of_mem (hA : F53Amalgam H M S) (h26 : Hss26AAt H M) (hs : Sit43 α)
     (ho : Odd (bMin H M)) (hb5 : 5 ≤ bMin H M) (d : Data α α' ν β l) {w r : G}
     (hw : w ∈ Wn α) (hr : r ∈ ⁅Vn β, Vn α'⁆) : w * r = r * w :=
-  comm_of_elemAbelian (isElemAbelian_Wn_of_five hA hs hb5) hw (comm_le_Wn hA h26 hs ho d hr)
+  ClassicalInvolution.Generic.DeltaClosure.comm_of_mem_elemAbelian (isElemAbelian_Wn_of_five hA hs hb5) hw (comm_le_Wn hA h26 hs ho d hr)
 
 theorem Wn_le_stab (hA : F53Amalgam H M S) (h26 : Hss26AAt H M) (hs : Sit43 α)
     (ho : Odd (bMin H M)) (hb5 : 5 ≤ bMin H M) (d : Data α α' ν β l) {κ : Geo H M}
@@ -148,7 +150,7 @@ theorem card_comm_le_eight (hA : F53Amalgam H M S) (h26 : Hss26AAt H M)
 theorem relIndex_Qv_le_two (hA : F53Amalgam H M S) (h26 : Hss26AAt H M)
     (hs : Sit43 α) (ho : Odd (bMin H M)) (hb5 : 5 ≤ bMin H M) (d : Data α α' ν β l)
     (h6 : Nat.card (Vn α') = 2 ^ 6) (hWν : Wn α ≤ stab ν) : (Qv ν).relIndex (Wn α) ≤ 2 := by
-  obtain ⟨D⟩ := (hs.of_vtype_false (d.vtypes hA hs ho).2.2).exists_dict5 hA (nbrs_symm d.hν)
+  obtain ⟨D⟩ := (hs.of_vtype_false (d.vtypes hA hs ho).2.2).exists_dict5 hA (S42B1.nbrs_symm d.hν)
   have hsw : ∀ w (hw : w ∈ Wn α), w ∉ Qv ν → (D.ψ ⟨w, hWν hw⟩).IsSwap := fun w hw hwQ =>
     (D.relIndex_centralizer_eq_two_iff ⟨w, hWν hw⟩).mp
       (relIndex_centralizer_eq_two hA h26 hs ho hb5 d h6 hWν hw hwQ)
@@ -173,7 +175,7 @@ theorem card_comm_inf_Yv_le_two (hA : F53Amalgam H M S) (h26 : Hss26AAt H M) (hs
     (Core.comm_Vn_le_inf hA hs h).trans (inf_le_right.trans
       ((Core.Vn_le_stab_of_dist hA hs h.2.1 (by rw [CosetGeom.dist_self]; omega)).trans
         (hs.stab_le_normalizer_Yv hA h26 h.2.1)))
-  rw [Sit43.relIndex_sup_of_le_normalizer hRn] at h4
+  rw [relIndex_sup_right_of_le_normalizer hRn] at h4
   have hmul := Subgroup.relIndex_mul_card (Yv δ') R
   rw [inf_comm] at hmul
   have hle : 4 * Nat.card ↥(R ⊓ Yv δ') ≤ 8 := (Nat.mul_le_mul h4 le_rfl).trans (hmul.le.trans h8)

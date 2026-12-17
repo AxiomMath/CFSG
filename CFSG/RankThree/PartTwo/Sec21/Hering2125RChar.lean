@@ -24,7 +24,7 @@ theorem isCharTwoType_of_g2Model {X : Type} [Group X] {n : ℕ}
   have hBT : Holds X 2 := holds_of_chevalleyExceptionalModel h
   obtain ⟨-, K, _, _, hK, ⟨e⟩⟩ := h
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have : CharP K 2 := charP_of_natCard_eq hK
+  have : CharP K 2 := SectionRank.charP_of_natCard_eq_pow hK
   let eC : X ≃* adjointGroup .G2 K :=
     e.trans ((QuotientGroup.quotientMulEquivOfEq center_adjointGroup_eq_bot).trans
       QuotientGroup.quotientBot)
@@ -48,7 +48,7 @@ theorem isCharTwoType_of_d4Model {X : Type} [Group X] {n : ℕ}
   have hn : 1 ≤ n := hadm.2.1
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   have hK3 : Nat.card K = (2 ^ n) ^ 3 := hK
-  have : CharP K 2 := charP_of_natCard_eq (f := n * 3) (by rw [hK3, pow_mul])
+  have : CharP K 2 := SectionRank.charP_of_natCard_eq_pow (f := n * 3) (by rw [hK3, pow_mul])
   let σ' : K ≃+* K :=
     RingEquiv.ofBijective σ ⟨σ.injective, Finite.surjective_of_injective σ.injective⟩
   have hσ' : ∀ c, σ' c = c ^ (2 ^ n) := hσ

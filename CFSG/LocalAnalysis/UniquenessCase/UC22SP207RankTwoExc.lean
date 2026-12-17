@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.UniquenessCase.UC22SP207Defs
 public import CFSG.Milestones.ASVolI.F45.D4
 import CFSG.LocalAnalysis.UniquenessCase.UC22SP207RankTwo
 import CFSG.LocalAnalysis.RankFourTheoremC.PEmpty.L6LeavesKFactParabolicGenRee
+import CFSG.Mathlib.Data.Nat.Prime.Defs
 
 public section
 
@@ -73,7 +74,7 @@ theorem uc22sp207_noStrongParabolic_3D4
       ⟨RingEquiv.ofBijective sigma ⟨sigma.injective,
         Finite.surjective_of_injective sigma.injective⟩, rfl⟩
     have hσ' : ∀ c, σ.toRingHom c = c ^ (2 ^ n) := hσ
-    have hq : 2 ≤ 2 ^ n := burnsideF45_two_le_q Nat.prime_two hn
+    have hq : 2 ≤ 2 ^ n := triOdd_two_le_pow Nat.prime_two hn
     obtain ⟨f₀, hf₀, hrange, -⟩ := burnsideF4h_tri_exists_embedding Nat.prime_two hn hK σ hσ
     let e₁ : DerivedCentralQuotient (twistedFixedGroup TwistTag.D4 K σ.toRingHom) ≃*
         ↥(graphFixedRootGroup TwistTag.D4 K σ.toRingHom) :=

@@ -32,7 +32,7 @@ theorem coe_blockSL_zero (A : SL(2, F)) :
       !![(A : Matrix (Fin 2) (Fin 2) F) 0 0, (A : Matrix (Fin 2) (Fin 2) F) 0 1, 0, 0;
         (A : Matrix (Fin 2) (Fin 2) F) 1 0, (A : Matrix (Fin 2) (Fin 2) F) 1 1, 0, 0;
         0, 0, 1, 0; 0, 0, 0, 1] := by
-  rw [CFSG.ClassicalInvolution.WeakCT.coe_blockSL, OuterL4.blockMat_four_zero]
+  rw [CFSG.ClassicalInvolution.WeakCT.coe_blockSL, L6C.blockMat_four_zero]
 
 theorem twin_std_k [Finite F] (h2 : (2 : F) ≠ 0) {R R' : Subgroup SL(4, F)}
     (hR : R ∈ longRootSet (K := F) (show 2 ≤ 4 by norm_num))

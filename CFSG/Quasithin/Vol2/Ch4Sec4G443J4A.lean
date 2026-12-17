@@ -6,6 +6,8 @@ public import CFSG.Quasithin.Background.A1cRank
 public import CFSG.Quasithin.Background.A3Structure312Embed
 public import CFSG.Quasithin.Vol2.Ch4Sec1Defs
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.PFAppendixIII.Basic
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -13,16 +15,6 @@ namespace CFSG.Quasithin.H13.Ch4.G443J4
 
 open CFSG.Open CFSG.Quasithin CFSG.QuasithinUnique CFSG.Blueprint
 open scoped Pointwise
-
-theorem exists_conj_of_mulEquiv {X Γ : Type} [Group X] [Group Γ] (e : X ≃* Γ)
-    (h : ∀ φ : MulAut Γ, ∃ g : Γ, φ = MulAut.conj g) (α : MulAut X) :
-    ∃ g : X, α = MulAut.conj g := by
-  obtain ⟨g, hg⟩ := h (MulAut.congr e α)
-  refine ⟨e.symm g, MulEquiv.ext fun x => e.injective ?_⟩
-  have h1 : e (α x) = g * e x * g⁻¹ := by
-    have := congrArg (fun φ : MulAut Γ => φ (e x)) hg
-    simpa [MulAut.congr_apply] using this
-  rw [h1, MulAut.conj_apply, map_mul, map_mul, map_inv, MulEquiv.apply_symm_apply]
 
 theorem all_inner_of_maps_sylow {X : Type} [Group X] [Finite X] (P : Sylow 2 X)
     (h : ∀ α : MulAut X, (∀ x ∈ (P : Subgroup X), α x ∈ (P : Subgroup X)) →
@@ -61,14 +53,7 @@ theorem all_inner_of_isSporadic_j4
   obtain ⟨e⟩ := h
   let e' : Q ≃* CFSG.Sporadic.J4.J :=
     e.trans (CFSG.Sporadic.J4.seedEquiv CFSG.Sporadic.J4.j4Facts.mat)
-  exact @exists_conj_of_mulEquiv Q CFSG.Sporadic.J4.J _ (Subgroup.toGroup _) e' all_inner_J α
-
-theorem isSimpleGroup_of_isSporadic_j4 {Q : Type} [Group Q]
-    (h : IsSporadic .J4 Q) : IsSimpleGroup Q := by
-  obtain ⟨e⟩ := h
-  have hs0 : IsSimpleGroup (CFSG.Blueprint.NativeSporadic.Carrier .J4) :=
-    CFSG.Sporadic.J4.fam_j4_simplicity.2.2
-  exact e.isSimpleGroup
+  exact @exists_conj_of_equiv Q CFSG.Sporadic.J4.J _ (Subgroup.toGroup _) e' all_inner_J α
 
 variable {G : Type} [Group G] [Finite G]
 
@@ -104,7 +89,7 @@ theorem inf_centralizer_eq_bot {K : Subgroup G} (hK : IsSimpleGroup ↥K) (hKp :
     refine (Subgroup.normal_subgroupOf_iff_le_normalizer inf_le_left).mpr fun k hk =>
       Subgroup.inf_normalizer_le_normalizer_inf
         ⟨Subgroup.le_normalizer hk,
-          normalizer_le_normalizer_centralizer K (Subgroup.le_normalizer hk)⟩
+          normalizer_le_centralizer_normalizer K (Subgroup.le_normalizer hk)⟩
   rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal ((K ⊓ C).subgroupOf K) with h | h
   · rw [eq_bot_iff]
     intro x hx
@@ -136,7 +121,7 @@ theorem false_of_le_normalizer {T M K B X : Subgroup G} (hT : quasithinIsSylowTw
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   set C := Subgroup.centralizer (K : Set G) with hCdef
   have hTC : T ≤ Subgroup.normalizer (C : Set G) :=
-    hTK.trans (normalizer_le_normalizer_centralizer K)
+    hTK.trans (normalizer_le_centralizer_normalizer K)
   have hKC : ∀ {P : Subgroup G}, P ≤ C → K ≤ Subgroup.normalizer (P : Set G) := fun hPC =>
     (Subgroup.le_centralizer_iff.mpr hPC).trans (Subgroup.centralizer_le_normalizer _)
   have hP : T ⊓ C = ⊥ := by
@@ -153,12 +138,12 @@ theorem false_of_le_normalizer {T M K B X : Subgroup G} (hT : quasithinIsSylowTw
   have hHC : H ≤ Subgroup.normalizer ((H ⊓ C : Subgroup G) : Set G) := by
     refine sup_le (fun k hk => Subgroup.inf_normalizer_le_normalizer_inf
       ⟨Subgroup.le_normalizer (Subgroup.mem_sup_left hk),
-        normalizer_le_normalizer_centralizer K (Subgroup.le_normalizer hk)⟩)
+        normalizer_le_centralizer_normalizer K (Subgroup.le_normalizer hk)⟩)
       (fun t ht => Subgroup.inf_normalizer_le_normalizer_inf
         ⟨Subgroup.le_normalizer (Subgroup.mem_sup_right ht), hTC ht⟩)
   have hCn : ((H ⊓ C).subgroupOf H).Normal :=
     (Subgroup.normal_subgroupOf_iff_le_normalizer inf_le_left).mpr hHC
-  have hSyl := A312.isSylowTwoOf_inf_of_subnormal (A3.subnormal_of_normal inf_le_left hCn) hTH
+  have hSyl := L246C127.isSylowTwoOf_inf_of_isSubnormal' (A3.subnormal_of_normal inf_le_left hCn) hTH
   have hTHC : T ⊓ (H ⊓ C) = ⊥ := by
     rw [eq_bot_iff, ← hP]
     exact inf_le_inf_left _ inf_le_right

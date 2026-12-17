@@ -4,6 +4,8 @@ public import CFSG.Walter.W67.JR.OutHall
 public import CFSG.Walter.W67.JR.R123
 public import CFSG.Walter.W67.JR.R5
 public import CFSG.Walter.W67.Transport
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Defs
 
 public section
 
@@ -151,7 +153,7 @@ theorem eq_one_or_eq_conj_J
     rw [hH, h.centralizer_eq] at hx
     exact hle hx
   have hSH : S ≤ H := fun s hs =>
-    Subgroup.mem_centralizer_singleton_iff.mpr (mul_comm_of_mem hs fr.J_mem)
+    Subgroup.mem_centralizer_singleton_iff.mpr (suzPlane_mul_comm_of_mem hs fr.J_mem)
   have hβS : ∀ s ∈ S, β s = s := fun s hs => hβH s (hSH hs)
   have hcop : Nat.Coprime (Nat.card S)
       (S.subgroupOf (Subgroup.normalizer (S : Set L))).index := by

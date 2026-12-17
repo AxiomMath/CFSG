@@ -28,11 +28,6 @@ theorem exists_mul_of_mem_sup {A B : Subgroup G} (hcen : A ≤ CenS B) {u : G} (
   exact ⟨a, ha, c, hc, rfl⟩
 
 omit [Finite G] in
-theorem le_cenS_of_le {A B : Subgroup G} (h : A ≤ CenS B) : B ≤ CenS A := fun b hb =>
-  Subgroup.mem_centralizer_iff.mpr fun _a ha =>
-    (Subgroup.mem_centralizer_iff.mp (h ha) b hb).symm
-
-omit [Finite G] in
 theorem card_Z₁ (hext : IsExtraspecialPGroup 2 ↥T₁) : Nat.card ↥(T₁ ⊓ CenS T₁) = 2 := by
   have := hext.2.2.2
   rw [center_eq] at this
@@ -56,17 +51,6 @@ theorem comm_mem_Z₁ (hext : IsExtraspecialPGroup 2 ↥T₁) {c c' : G} (hc : c
   have := mem_center_iff'.mp (ext_commutator_mem_center hext.2.1 (⟨c, hc⟩ : ↥T₁) ⟨c', hc'⟩)
   simpa [commutatorElement_def] using this
 
-omit [Finite G] in
-theorem comm_elemAb {p k : ℕ} {B : Subgroup G} (hB : IsElemAb p k B) :
-    ∀ a ∈ B, ∀ b ∈ B, a * b = b * a := fun a ha b hb =>
-  congrArg Subtype.val (hB.1.toIsMulCommutative.is_comm.comm (⟨a, ha⟩ : B) ⟨b, hb⟩)
-
-omit [Finite G] in
-theorem pow_elemAb {p k : ℕ} {B : Subgroup G} (hB : IsElemAb p k B) :
-    ∀ a ∈ B, a ^ p = 1 := by
-  have := hB.1
-  exact fun a ha => elemPow_eq_one_of_isElementaryAbelian (A := B) a ha
-
 end Prod
 
 section Facts
@@ -80,7 +64,7 @@ omit hT1 hinf hcen [Finite G] in
 theorem comm_T₀ : ∀ a ∈ T₀, ∀ a' ∈ T₀, a * a' = a' * a := comm_elemAb hT0
 
 omit hT1 hinf hcen [Finite G] in
-theorem sq_T₀ : ∀ a ∈ T₀, a ^ 2 = 1 := pow_elemAb hT0
+theorem sq_T₀ : ∀ a ∈ T₀, a ^ 2 = 1 := F4.elemAb_pow hT0
 
 omit [Finite G] hT0 hT1 hinf in
 theorem comm_T₁T₀ : ∀ c ∈ T₁, ∀ _a ∈ T₀, c * _a = _a * c := fun c hc _a ha =>
@@ -228,7 +212,7 @@ theorem card_sq_T : Nat.card {u : G // u ∈ T₀ ⊔ T₁ ∧ u ^ 2 = 1} = 1740
   have hT1' := hT1
   obtain ⟨hext, hcard1, A, hAle, hA⟩ := hT1'
   have hA2 : ∀ a ∈ A.subgroupOf T₁, a ^ 2 = 1 := fun a ha => Subtype.ext (by
-    simpa using pow_elemAb hA (a : G) (Subgroup.mem_subgroupOf.mp ha))
+    simpa using F4.elemAb_pow hA (a : G) (Subgroup.mem_subgroupOf.mp ha))
   have hAc : ∀ a ∈ A.subgroupOf T₁, ∀ b ∈ A.subgroupOf T₁, a * b = b * a := fun a ha b hb =>
     Subtype.ext (comm_elemAb hA (a : G) (Subgroup.mem_subgroupOf.mp ha) (b : G)
       (Subgroup.mem_subgroupOf.mp hb))

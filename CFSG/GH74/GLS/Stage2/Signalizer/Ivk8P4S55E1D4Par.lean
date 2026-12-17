@@ -120,7 +120,7 @@ theorem coatom_eq_PJ {A : Subgroup ↥(graphFixedRootGroup TwistTag.D4 K σ.toRi
     subst hne
     obtain ⟨i, hi⟩ : ∃ i : Fin TwistTag.D4.foldedTag.rank, True := ⟨⟨0, by decide⟩, trivial⟩
     have hlt := PJ_lt_of_ssubset K σ (Set.empty_subset ({i} : Set (Fin TwistTag.D4.foldedTag.rank)))
-      (Set.singleton_ne_empty i).symm
+      (Set.singleton_nonempty i).ne_empty.symm
     exact (isCoatom_PJ_singleton K σ i).1 (hA.2 _ hlt)
   refine ⟨a, ?_⟩
   have hJa : J = {a} := by

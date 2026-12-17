@@ -6,6 +6,9 @@ public import CFSG.SignalizerFunctorTheorem.McBride.Models.UnitaryC1.Normal
 public import CFSG.SignalizerFunctorTheorem.McBride.Models.UnitaryHeisenberg
 import CFSG.SignalizerFunctorTheorem.McBride.Models.NearSolvable.Arith
 import CFSG.ThirdParty.QiuzhenCFSG.FeitThompson.BGsection3.Remaining
+import CFSG.Mathlib.Algebra.Ring.Parity
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Shared.CharacterTheory.Burnside
 
 public section
 
@@ -76,7 +79,7 @@ end Prime
 theorem UnitaryFrame.exists_prime_dvd_two_pow_sub_one {p : ℕ} (hp : p.Prime) (h5 : 5 ≤ p) :
     ∃ r : ℕ, r.Prime ∧ r ∣ 2 ^ p - 1 ∧ r ∣ Nat.card (PSU3 2 p) ∧ Nat.Coprime r 6 := by
   have hodd : Odd p := hp.odd_of_ne_two (by omega)
-  have h32 : 2 ^ p % 3 = 2 := two_pow_mod_three hodd
+  have h32 : 2 ^ p % 3 = 2 := two_pow_mod_three_odd hodd
   have h2p : 2 ^ 5 ≤ 2 ^ p := Nat.pow_le_pow_right (by norm_num) h5
   have heven : 2 ^ p % 2 = 0 := Nat.even_iff.mp (Nat.even_pow.mpr ⟨even_two, hp.ne_zero⟩)
   obtain ⟨r, hr, hrd⟩ := Nat.exists_prime_and_dvd (show 2 ^ p - 1 ≠ 1 by omega)
@@ -116,7 +119,7 @@ theorem UnitaryFrame.eq_top_of_overgroup_psu3
     (hy : ∃ y ∈ H, orderOf y = r) : H = ⊤ := by
   by_contra hH
   have hodd : Odd p := hp.odd_of_ne_two (by omega)
-  have h32 : 2 ^ p % 3 = 2 := two_pow_mod_three hodd
+  have h32 : 2 ^ p % 3 = 2 := two_pow_mod_three_odd hodd
   have h2p : 2 ^ 5 ≤ 2 ^ p := Nat.pow_le_pow_right (by norm_num) h5
   have heven : 2 ^ p % 2 = 0 := Nat.even_iff.mp (Nat.even_pow.mpr ⟨even_two, hp.ne_zero⟩)
   have hr2 : ¬ r ∣ 2 := by
@@ -148,11 +151,11 @@ theorem UnitaryFrame.eq_top_of_overgroup_psu3
     have h36 : Nat.Coprime (Nat.card N) (6 ^ 2) := hN6.pow_right 2
     simpa using h36.mul_right h2
   have hcop : Nat.Coprime (Nat.card C₁) (Nat.card N) := (hN72.symm).coprime_dvd_left hC72
-  have hsolv : Group.IsSolvable C₁ := isSolvable_of_card_dvd_seventy_two hC72
+  have hsolv : Group.IsSolvable C₁ := AGLEmbedding.ToralReduce.isSolvable_of_card_dvd_seventyTwo hC72
   obtain ⟨V, hVN, hV1, hVp, hVcomm, hCV⟩ :=
     exists_abelian_normalized_pGroup hr hrN hC₁N hsolv hcop
   have hPV : P ≤ Subgroup.normalizer (V : Set (PSU3 2 p)) := fun c hc =>
-    mem_normalizer_of_forall (fun x hx => hCV c (hPC₁ hc) x hx) (fun x hx => by
+    mem_normalizer_of_both (fun x hx => hCV c (hPC₁ hc) x hx) (fun x hx => by
       simpa using hCV c⁻¹ (inv_mem (hPC₁ hc)) x hx)
   have hN3 : Nat.Coprime 3 (Nat.card N) := (hN6.symm).coprime_dvd_left (by norm_num)
   have hVcop : Nat.Coprime 3 (Nat.card V) :=

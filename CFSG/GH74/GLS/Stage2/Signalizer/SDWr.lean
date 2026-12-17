@@ -5,6 +5,7 @@ import CFSG.LocalAnalysis.ComponentInitial.CyclicIndexTwoRank
 public import CFSG.CharacterTheory.Wreathed.Coordinates
 public import CFSG.GH74.GLS.Stage2.Signalizer.Stmt42
 public import CFSG.LocalAnalysis.SectionRank.PRank
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -93,7 +94,7 @@ theorem wr_card_le_four (n : ℕ) (hn : 1 ≤ n) (E : Subgroup (Wreath (2 ^ n)))
     have hg2 := hsq _ hg
     have hcm := hcomm _ ht _ hg
     simp only [Finset.coe_insert, Finset.coe_singleton, Set.mem_insert_iff, Set.mem_singleton_iff]
-    rcases swap_exponent_cases e with rfl | rfl
+    rcases zmod2_cases e with rfl | rfl
     · obtain ⟨hc2, hd2⟩ := (element_base_sq_eq_one (2 ^ n) c d).mp hg2
       rw [element_swap_mul, element_base_mul, element_eq_iff] at hcm
       have hcd : d = c := by linear_combination hcm.1
@@ -124,7 +125,7 @@ theorem wr_card_le_four (n : ℕ) (hn : 1 ≤ n) (E : Subgroup (Wreath (2 ^ n)))
     obtain ⟨c, d, e, rfl⟩ := hcoord g
     have hg2 := hsq _ hg
     simp only [Finset.coe_insert, Finset.coe_singleton, Set.mem_insert_iff, Set.mem_singleton_iff]
-    rcases swap_exponent_cases e with rfl | rfl
+    rcases zmod2_cases e with rfl | rfl
     · obtain ⟨hc2, hd2⟩ := (element_base_sq_eq_one (2 ^ n) c d).mp hg2
       rcases zmod_two_nsmul_eq_zero n hn c hc2 with rfl | hc <;>
         rcases zmod_two_nsmul_eq_zero n hn d hd2 with rfl | hd

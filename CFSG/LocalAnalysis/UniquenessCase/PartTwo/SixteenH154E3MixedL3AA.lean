@@ -20,7 +20,7 @@ theorem s16h_e3_mbar_of_rank (D : Data G) {V₀ V : Subgroup G} (h : Hyp125 D V�
     MBarGT D.M V₀ V n := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   have hV := h.isElemAbelian
-  have hpow : ∀ w : Vtil V₀ V hV, w ^ 2 = 1 := s15_Infra_vtil_sq_eq_one V₀ V hV
+  have hpow : ∀ w : Vtil V₀ V hV, w ^ 2 = 1 := s15_LP_vtil_sq_eq_one V₀ V hV
   rw [Hyp125.mBarGT_iff_lt_mBar h n]
   unfold mBar E3.mParam
   have hev : Even (Nat.card ↥(Mbar D.M V₀ V hV)) := by

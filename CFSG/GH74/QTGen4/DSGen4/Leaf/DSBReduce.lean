@@ -29,9 +29,9 @@ theorem dsbReduce_charTwo [Finite G] {Li Lj S T : Subgroup G}
   have hLiN : Li ≤ Subgroup.normalizer ((Li ⊔ T ⊔ borelOf Lj S : Subgroup G) : Set G) :=
     (le_sup_left.trans le_sup_left).trans Subgroup.le_normalizer
   have hSN : S ≤ Subgroup.normalizer ((Li ⊔ T ⊔ borelOf Lj S : Subgroup G) : Set G) :=
-    F1.le_normalizer_sup (F1.le_normalizer_sup hLi hST) (F1.le_normalizer_borelOf hLj)
+    A1a.le_normalizer_sup (A1a.le_normalizer_sup hLi hST) (F1.le_normalizer_borelOf hLj)
   have hBN : borelOf Lj S ≤ Subgroup.normalizer ((Li ⊔ T ⊔ borelOf Lj S : Subgroup G) : Set G) :=
-    F1.le_normalizer_sup (F1.le_normalizer_sup hBLi hBT) Subgroup.le_normalizer
+    A1a.le_normalizer_sup (A1a.le_normalizer_sup hBLi hBT) Subgroup.le_normalizer
   have hKN : Li ⊔ S ⊔ borelOf Lj S ≤
       Subgroup.normalizer ((Li ⊔ T ⊔ borelOf Lj S : Subgroup G) : Set G) :=
     sup_le (sup_le hLiN hSN) hBN
@@ -63,7 +63,7 @@ theorem dsbReduce_hyp111R [Finite G] {L1 L2 S T : Subgroup G} (h : Hyp111R L1 L2
       (le_sup_right.trans le_sup_left).trans
         (CFSG.LieType.BorelTits.le_normalizer_pCoreOf 2 (L1 ⊔ L2 ⊔ T))
     have hSG : S ≤ Subgroup.normalizer ((L1 ⊔ L2 ⊔ T : Subgroup G) : Set G) :=
-      F1.le_normalizer_sup (F1.le_normalizer_sup h.hyp.h1.normalizes h.hyp.h2.normalizes) hST
+      A1a.le_normalizer_sup (A1a.le_normalizer_sup h.hyp.h1.normalizes h.hyp.h2.normalizes) hST
     have hS' : S ≤ Subgroup.normalizer ((pCoreOf 2 (L1 ⊔ L2 ⊔ T) : Subgroup G) : Set G) :=
       CFSG.Quasithin.F7.le_normalizer_pCoreOf_of_le_normalizer hSG
     have hN : L1 ⊔ L2 ⊔ S ≤ Subgroup.normalizer ((pCoreOf 2 (L1 ⊔ L2 ⊔ T) : Subgroup G) : Set G) :=
@@ -123,10 +123,10 @@ theorem leafDSBReduce : LeafDSBReduce := by
     exact (F1.eq_of_isSylowTwoOf_le hR.hyp.h2.sylow inf_le_right hR2
       (le_inf le_sup_right inf_le_right)).symm
   have hST : S ≤ Subgroup.normalizer (((S ⊓ L1) ⊔ (S ⊓ L2) : Subgroup G) : Set G) :=
-    F1.le_normalizer_sup (F1.le_normalizer_inf_of_le hR.hyp.h1.normalizes)
+    A1a.le_normalizer_sup (F1.le_normalizer_inf_of_le hR.hyp.h1.normalizes)
       (F1.le_normalizer_inf_of_le hR.hyp.h2.normalizes)
   have hBT : bigB L1 L2 S ≤ Subgroup.normalizer (((S ⊓ L1) ⊔ (S ⊓ L2) : Subgroup G) : Set G) :=
-    F1.le_normalizer_sup (F1.bigB_le_normalizer_sylow hR).1 (F1.bigB_le_normalizer_sylow hR).2
+    A1a.le_normalizer_sup (F1.bigB_le_normalizer_sylow hR).1 (F1.bigB_le_normalizer_sylow hR).2
   have hR' : Hyp111R L1 L2 ((S ⊓ L1) ⊔ (S ⊓ L2)) :=
     dsbReduce_hyp111R hR hT hT1 hT2 hST hBT
   exact ⟨⟨hR', h.ns1, h.s3⟩, (by rw [hT1, hT2])⟩

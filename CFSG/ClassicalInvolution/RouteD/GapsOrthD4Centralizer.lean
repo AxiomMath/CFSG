@@ -24,10 +24,10 @@ theorem involution_ne_of_commutes_adj (hodd : Odd (Nat.card K)) (hdim : 9 ≤ Mo
   have hcl : c ≠ l := hadj.1
   have hnc : ¬ Commutes c l := hadj.2.1
   obtain ⟨hcomm, -, -⟩ := adj_data hodd hdim hc hl hadj
-  have hSc' : Commutes c S := commutes_symm hSc
-  have hSl' : Commutes l S := commutes_symm hSl
+  have hSc' : Commutes c S := Generic.Commutes.symm hSc
+  have hSl' : Commutes l S := Generic.Commutes.symm hSl
   have hSne_c : S ≠ c := fun h => hnc (h ▸ hSl)
-  have hSne_l : S ≠ l := fun h => hnc (commutes_symm (h ▸ hSc))
+  have hSne_l : S ≠ l := fun h => hnc (Generic.Commutes.symm (h ▸ hSc))
   have hSic : iS * ic = ic * iS := hSc iS hS.mem ic hc.mem
   have hSil : iS * il = il * iS := hSl iS hS.mem il hl.mem
   have hinv : ∀ {L : Subgroup (V ≃ₗ[K] V)} {i : V ≃ₗ[K] V}, IsFundamental Q L i → InvOf L i :=
@@ -40,7 +40,7 @@ theorem involution_ne_of_commutes_adj (hodd : Odd (Nat.card K)) (hdim : 9 ≤ Mo
     have hind := indist_of_eq hodd hdim hS hc hSne_c heq.symm
     have := hind.2 l ⟨il, hl⟩ hSne_l.symm hcl.symm
       ⟨il, iS, hinv hl, hinv hS, hsc hSil.symm⟩ ⟨il, ic, hinv hl, hinv hc, hsc hcomm.symm⟩
-    exact hnc (commutes_symm (this.mp hSl'))
+    exact hnc (Generic.Commutes.symm (this.mp hSl'))
   · intro heq
     have hind := indist_of_eq hodd hdim hS hl hSne_l heq.symm
     have := hind.2 c ⟨ic, hc⟩ hSne_c.symm hcl
@@ -125,9 +125,9 @@ theorem negSpace_le_orthogonal_chain (hodd : Odd (Nat.card K)) (hdim : 9 ≤ Mod
       ((posSpace ic ⊓ negSpace ia) ⊔ (posSpace ic ⊓ negSpace id))) := by
   obtain ⟨hSic, hSia⟩ := involution_ne_of_commutes_adj hodd hdim hc ha hS hca hSc hSa
   obtain ⟨-, hSid⟩ := involution_ne_of_commutes_adj hodd hdim hc hd hS hcd hSc hSd
-  have o_c := negSpace_orth_of_ne hodd hc hS hSic (commutes_symm hSc)
-  have o_a := negSpace_orth_of_ne hodd ha hS hSia (commutes_symm hSa)
-  have o_d := negSpace_orth_of_ne hodd hd hS hSid (commutes_symm hSd)
+  have o_c := negSpace_orth_of_ne hodd hc hS hSic (Generic.Commutes.symm hSc)
+  have o_a := negSpace_orth_of_ne hodd ha hS hSia (Generic.Commutes.symm hSa)
+  have o_d := negSpace_orth_of_ne hodd hd hS hSid (Generic.Commutes.symm hSd)
   intro w hw
   rw [LinearMap.BilinForm.mem_orthogonal_iff]
   intro y hy

@@ -1,6 +1,8 @@
 module
 
 public import CFSG.RankThree.PartTwo.Sec4.RonanK423Basic
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -16,22 +18,6 @@ structure CentralProductData (C : Subgroup X) : Prop where
   center3 : ∀ z ∈ Subgroup.center ↥⁅C, C⁆, ∃ k : ℕ, z ^ 3 ^ k = 1
   decomp : ∃ A : Subgroup X, (∀ a ∈ A, ∀ a' ∈ A, a * a' = a' * a) ∧
     (∀ a ∈ A, ∀ r ∈ ⁅C, C⁆, a * r = r * a) ∧ C ≤ ⁅C, C⁆ ⊔ A
-
-theorem centralizer_singleton_map (φ : X ≃* Y) (y : X) :
-    Subgroup.centralizer ({φ y} : Set Y) =
-      (Subgroup.centralizer ({y} : Set X)).map φ.toMonoidHom := by
-  ext z
-  rw [Subgroup.mem_map_equiv, Subgroup.mem_centralizer_singleton_iff,
-    Subgroup.mem_centralizer_singleton_iff]
-  constructor
-  · intro h
-    apply φ.injective
-    rw [map_mul, map_mul, MulEquiv.apply_symm_apply]
-    exact h
-  · intro h
-    have := congrArg φ h
-    rw [map_mul, map_mul, MulEquiv.apply_symm_apply] at this
-    exact this
 
 theorem CentralProductData.map {C : Subgroup X} (h : CentralProductData C) (φ : X ≃* Y) :
     CentralProductData (C.map φ.toMonoidHom) := by
@@ -63,7 +49,7 @@ theorem CentralProductData.map {C : Subgroup X} (h : CentralProductData C) (φ :
 
 theorem CentralProductData.of_map {y : X} (h : CentralProductData (Subgroup.centralizer ({y} : Set X)))
     (φ : X ≃* Y) : CentralProductData (Subgroup.centralizer ({φ y} : Set Y)) := by
-  rw [centralizer_singleton_map]
+  rw [centralizer_map]
   exact h.map φ
 
 variable [Finite X]
@@ -81,12 +67,6 @@ theorem alphaVanishes_of_centralProduct (hX : CFSG.IsQuasisimple X) (hZ : Subgro
       exact centralizer_le_derived_sup hbD hDc hA hAR hC)
     hgen
 
-theorem center_eq_bot_of_mulEquiv {A B : Type*} [Group A] [Group B] (e : A ≃* B)
-    (hB : Subgroup.center B = ⊥) : Subgroup.center A = ⊥ := by
-  have hcen := Subgroup.map_center_eq e
-  rw [hB, Subgroup.map_eq_bot_iff_of_injective _ e.injective] at hcen
-  exact hcen
-
 section Ambient
 
 variable {G : Type} [Group G]
@@ -97,7 +77,7 @@ theorem centralProductData_subgroupOf (S : Subgroup G) {C R A : Subgroup G} (hCS
     (hA : ∀ a ∈ A, ∀ a' ∈ A, a * a' = a' * a) (hAR : ∀ a ∈ A, ∀ r ∈ R, a * r = r * a)
     (hdec : ∀ g ∈ C, ∃ r ∈ R, ∃ a ∈ A, g = r * a) :
     CentralProductData (C.subgroupOf S) := by
-  have hRC : R ≤ C := hCR ▸ derived_le C
+  have hRC : R ≤ C := hCR ▸ sd_commutator_self_le C
   have hRS : R ≤ S := hRC.trans hCS
   have hmapC : (C.subgroupOf S).map S.subtype = C := by
     rw [Subgroup.subgroupOf_map_subtype, inf_eq_left.mpr hCS]
@@ -134,18 +114,6 @@ theorem centralProductData_subgroupOf (S : Subgroup G) {C R A : Subgroup G} (hCS
       have hx' : x = ⟨r, hRS hr⟩ * ⟨a, haS⟩ := Subtype.ext hxra
       rw [hx']
       exact Subgroup.mul_mem_sup (Subgroup.mem_subgroupOf.mpr hr) (Subgroup.mem_subgroupOf.mpr ha)
-
-theorem center_eq_bot_of_simple {P : Type} [Group P] [IsSimpleGroup P] (hq : CFSG.IsQuasisimple P) :
-    Subgroup.center P = ⊥ := by
-  rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal (Subgroup.center P) with h | h
-  · exact h
-  · exfalso
-    obtain ⟨-, -, a, b, hab⟩ := hq
-    obtain ⟨x, rfl⟩ := QuotientGroup.mk_surjective a
-    obtain ⟨y, rfl⟩ := QuotientGroup.mk_surjective b
-    apply hab
-    have hx : x ∈ Subgroup.center P := by rw [h]; trivial
-    rw [← QuotientGroup.mk_mul, ← QuotientGroup.mk_mul, (Subgroup.mem_center_iff.mp hx y)]
 
 end Ambient
 

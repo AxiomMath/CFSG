@@ -3,6 +3,7 @@ module
 public import Certificates.Data.Kernel.CertF8.Syl17200
 public import CFSG.Certificates.Kernel.CertF8.F64Sound
 public import CFSG.HardMathSupport.Dickson.Sec6.Gen3D4Aux.ElemCover
+import CFSG.Certificates.Kernel.LocalQTPermSound
 
 public section
 
@@ -11,13 +12,7 @@ namespace CFSG.KC.CertF8.S17200
 open CFSG.HardMathSupport.Dickson.Sec6.Gen3D4 CFSG.Open CFSG.AGLEmbedding.ChevOuter
 open CFSG.KC.CertF8 CFSG.KC.CertF8.G64
 open CFSG.KC.G28 (fld)
-open CFSG.KC.Misc.Clos (andB_eq_true letB_eq impB_eq_true allN_iff allR_iff sort_distinct treeAt
-  sortAt closedAt)
-
-theorem fld_eq (x o m : ℕ) : fld x o m = x / 2 ^ o % 2 ^ m := by
-  rw [fld, Nat.land_eq, Nat.shiftRight_eq', Nat.shiftLeft_eq', Nat.shiftLeft_eq, one_mul]
-  change x >>> o &&& 2 ^ m - 1 = _
-  rw [Nat.and_two_pow_sub_one_eq_mod, Nat.shiftRight_eq_div_pow]
+open CFSG.KC.Misc.Clos (allN_iff allR_iff sort_distinct treeAt sortAt closedAt)
 
 theorem bitB_iff (x i : ℕ) : bitB x i = true ↔ x.testBit i = true := by
   rw [bitB, Nat.beq_eq, fld_eq, pow_one, Nat.testBit_eq_decide_div_mod_eq, decide_eq_true_iff]
@@ -158,10 +153,6 @@ theorem pa_hi (p l : ℕ) (hp : p < 256) : Nat.shiftRight (Nat.add p (Nat.mul 16
   change (p + 2 ^ 24 * l) / 2 ^ 24 = l
   rw [Nat.add_mul_div_left _ _ (by positivity), Nat.div_eq_of_lt (by omega), zero_add]
 
-theorem fld_lt (x o m : ℕ) : fld x o m < 2 ^ m := by
-  rw [fld_eq]
-  exact Nat.mod_lt _ (by positivity)
-
 theorem cr_eq (T : ℕ → ℕ) (c l : ℕ) (hl : l < 4) :
     CR T (c * 4 + l) = fld (T (243 + l)) (386 + 8 * c) 8 := by
   have h1 : (c * 4 + l) % 4 = l := by omega
@@ -178,20 +169,20 @@ theorem cl_eq (T : ℕ → ℕ) (c l : ℕ) (hl : l < 4) :
 
 theorem rowFacts_of {T : ℕ → ℕ} {j : ℕ} (h : rowAt T j = true) : RowFacts T j := by
   rw [rowAt] at h
-  obtain ⟨htr, h⟩ := andB_eq_true h
-  obtain ⟨hso, h⟩ := andB_eq_true h
-  obtain ⟨hcr, h⟩ := andB_eq_true h
-  obtain ⟨hcl, h⟩ := andB_eq_true h
-  obtain ⟨hta, h⟩ := andB_eq_true h
-  obtain ⟨hcu, hcm⟩ := andB_eq_true h
+  obtain ⟨htr, h⟩ := KS.Mat3.andB_true3 h
+  obtain ⟨hso, h⟩ := KS.Mat3.andB_true3 h
+  obtain ⟨hcr, h⟩ := KS.Mat3.andB_true3 h
+  obtain ⟨hcl, h⟩ := KS.Mat3.andB_true3 h
+  obtain ⟨hta, h⟩ := KS.Mat3.andB_true3 h
+  obtain ⟨hcu, hcm⟩ := KS.Mat3.andB_true3 h
   have hclos : ∀ (M : ℕ → ℕ → ℕ) (CT : ℕ → ℕ), closedAt M (G T) 4 243 (E T) CT j = true →
       ∀ l < 4, CT (j * 4 + l) < 243 ∧ E T (CT (j * 4 + l)) = M (E T j) (G T l) := by
     intro M CT hc l hl
     have h := (allN_iff _ _).1 hc l hl
-    rw [letB_eq] at h
-    obtain ⟨h1, h2⟩ := andB_eq_true h
+    rw [Misc.E6Std.letB_eq'] at h
+    obtain ⟨h1, h2⟩ := KS.Mat3.andB_true3 h
     exact ⟨Nat.blt_eq.mp h1, Nat.eq_of_beq_eq_true h2⟩
-  have hp8 : fld (T j) 386 8 < 256 := fld_lt _ _ _
+  have hp8 : fld (T j) 386 8 < 256 := CFSG.KC.CertF8.fld_lt _ _ _
   refine ⟨fun hj => ?_, fun hj => ?_, ?_, hclos _ _ hcr, hclos _ _ hcl, fun hj => ?_,
     fun hj => ?_, ?_, ?_⟩
   · subst hj
@@ -201,20 +192,20 @@ theorem rowFacts_of {T : ℕ → ℕ} {j : ℕ} (h : rowAt T j = true) : RowFact
       fun p => CFSG.KC.LQT.P.letB (Nat.shiftRight r 24) fun l => CFSG.KC.Ord.andB (Nat.blt p (k + 1))
         (CFSG.KC.Ord.andB (Nat.blt l 4) (Nat.beq (E T (k + 1)) (mulK (E T p) (G T l))))) = true
       at htr
-    rw [letB_eq, letB_eq, letB_eq, PA, pa_lo _ _ hp8, pa_hi _ _ hp8] at htr
-    obtain ⟨h1, h⟩ := andB_eq_true htr
-    obtain ⟨-, h3⟩ := andB_eq_true h
+    rw [Misc.E6Std.letB_eq', Misc.E6Std.letB_eq', Misc.E6Std.letB_eq', PA, pa_lo _ _ hp8, pa_hi _ _ hp8] at htr
+    obtain ⟨h1, h⟩ := KS.Mat3.andB_true3 htr
+    obtain ⟨-, h3⟩ := KS.Mat3.andB_true3 h
     exact ⟨Nat.blt_eq.mp h1, Nat.eq_of_beq_eq_true h3⟩
   · exact hso
   · subst hj
     intro i hi
-    rw [tabAt, letB_eq] at hta
+    rw [tabAt, Misc.E6Std.letB_eq'] at hta
     have h := (allN_iff _ _).1 hta i hi
-    obtain ⟨h1, h2⟩ := andB_eq_true h
+    obtain ⟨h1, h2⟩ := KS.Mat3.andB_true3 h
     exact ⟨Nat.eq_of_beq_eq_true h1, Nat.eq_of_beq_eq_true h2⟩
   · obtain ⟨k, rfl⟩ : ∃ k, j = k + 1 := ⟨j - 1, by omega⟩
     intro i hi
-    rw [tabAt, letB_eq] at hta
+    rw [tabAt, Misc.E6Std.letB_eq'] at hta
     change CFSG.KC.LQT.P.letB (T (fld (T (k + 1)) 386 8)) (fun rp =>
       CFSG.KC.LQT.P.letB (T (Nat.add 243 (fld (T (k + 1)) 394 2))) fun g =>
       CFSG.KC.LQT.P.allN 243 fun i =>
@@ -222,14 +213,14 @@ theorem rowFacts_of {T : ℕ → ℕ} {j : ℕ} (h : rowAt T j = true) : RowFact
           (fld g (Nat.add 386 (Nat.mul 8 (colF rp i))) 8))
           (Nat.beq (rowF (T (k + 1)) i) (rowF rp (fld g (Nat.add 2330 (Nat.mul 8 i)) 8)))) = true
       at hta
-    rw [letB_eq, letB_eq] at hta
+    rw [Misc.E6Std.letB_eq', Misc.E6Std.letB_eq'] at hta
     have h := (allN_iff _ _).1 hta i hi
-    obtain ⟨h1, h2⟩ := andB_eq_true h
+    obtain ⟨h1, h2⟩ := KS.Mat3.andB_true3 h
     exact ⟨Nat.eq_of_beq_eq_true h1, Nat.eq_of_beq_eq_true h2⟩
-  · rw [cubeAt, letB_eq] at hcu
+  · rw [cubeAt, Misc.E6Std.letB_eq'] at hcu
     exact eqB_eq hcu
   · intro i hi
-    rw [cmAt, letB_eq, letB_eq, letB_eq] at hcm
+    rw [cmAt, Misc.E6Std.letB_eq', Misc.E6Std.letB_eq', Misc.E6Std.letB_eq'] at hcm
     exact eqB_eq ((allN_iff _ _).1 hcm i hi)
 
 variable [Finite X]
@@ -245,7 +236,7 @@ structure Hyp (T : ℕ → ℕ) : Prop where
 theorem gens_of {T : ℕ → ℕ} (h : miscOK T = true) :
     ∀ k < 4, G T k = keyQ (wordQ (sylowGenW.getD k [])) := by
   rw [miscOK] at h
-  have h1 := (andB_eq_true h).1
+  have h1 := (KS.Mat3.andB_true3 h).1
   rw [genOK] at h1
   exact fun k hk => Nat.eq_of_beq_eq_true ((allN_iff _ _).1 h1 k hk)
 
@@ -273,7 +264,7 @@ theorem exists_el {T : ℕ → ℕ} (hT : Hyp T) : ∀ n < 243, ∃ x, RK R (E T
       obtain ⟨x, hx⟩ := ih _ hp (by omega)
       refine ⟨x * gR R (fld (T n) 394 2), ?_⟩
       rw [he]
-      exact RK_mul R hx (RK_gen R hT (fld_lt _ _ _))
+      exact RK_mul R hx (RK_gen R hT (CFSG.KC.CertF8.fld_lt _ _ _))
 
 @[expose] noncomputable def el {T : ℕ → ℕ} (hT : Hyp T) (n : ℕ) : X :=
   if h : n < 243 then Classical.choose (exists_el R hT n h) else 1
@@ -302,7 +293,7 @@ theorem el_par {T : ℕ → ℕ} (hT : Hyp T) {j : ℕ} (hj : j < 243) (hpos : 0
   obtain ⟨hp, he⟩ := (hT.row j hj).tree hpos
   refine RK_ext R (el_rk R hT hj) ?_
   rw [he]
-  exact RK_mul R (el_rk R hT (by omega)) (RK_gen R hT (fld_lt _ _ _))
+  exact RK_mul R (el_rk R hT (by omega)) (RK_gen R hT (CFSG.KC.CertF8.fld_lt _ _ _))
 
 omit [Finite X] in
 theorem el_R {T : ℕ → ℕ} (hT : Hyp T) {c l : ℕ} (hc : c < 243) (hl : l < 4) :
@@ -338,7 +329,7 @@ theorem el_tab {T : ℕ → ℕ} (hT : Hyp T) : ∀ j < 243, ∀ i < 243,
       rw [h1, h2, el_zero R hT, mul_one, one_mul]
       exact ⟨⟨hi, rfl⟩, ⟨hi, rfl⟩⟩
     · obtain ⟨hp, -⟩ := (hT.row j hj).tree hpos
-      have hl : fld (T j) 394 2 < 4 := fld_lt _ _ _
+      have hl : fld (T j) 394 2 < 4 := CFSG.KC.CertF8.fld_lt _ _ _
       obtain ⟨h1, h2⟩ := (hT.row j hj).tabS hpos i hi
       have hpar := el_par R hT hj hpos
       refine ⟨?_, ?_⟩
@@ -390,7 +381,7 @@ theorem cm_iff {T : ℕ → ℕ} (hT : Hyp T) {j i : ℕ} (hj : j < 243) (hi : i
   rw [(hT.row j hj).cm i hi]
   constructor
   · intro h
-    obtain ⟨ha, hb⟩ := andB_eq_true h
+    obtain ⟨ha, hb⟩ := KS.Mat3.andB_true3 h
     refine ⟨(cube_iff R hT hi).1 ha, ?_⟩
     have e := congrArg (el R hT) (Nat.eq_of_beq_eq_true hb)
     rw [h4, h2] at e
@@ -433,18 +424,18 @@ theorem misc_parts {T : ℕ → ℕ} (h : miscOK T = true) :
     eKeyOK T = true ∧ (∀ c < 4, eAt T c = true) ∧ (∀ t < 10, mAt T t = true) ∧
       ∀ t < 10, h4At T t = true := by
   rw [miscOK] at h
-  obtain ⟨-, h⟩ := andB_eq_true h
-  obtain ⟨h1, h⟩ := andB_eq_true h
-  obtain ⟨h2, h⟩ := andB_eq_true h
-  obtain ⟨h3, h4⟩ := andB_eq_true h
+  obtain ⟨-, h⟩ := KS.Mat3.andB_true3 h
+  obtain ⟨h1, h⟩ := KS.Mat3.andB_true3 h
+  obtain ⟨h2, h⟩ := KS.Mat3.andB_true3 h
+  obtain ⟨h3, h4⟩ := KS.Mat3.andB_true3 h
   exact ⟨h1, (allN_iff _ _).1 h2, (allN_iff _ _).1 h3, (allN_iff _ _).1 h4⟩
 
 omit [Finite X] in
 theorem eI_facts {T : ℕ → ℕ} (hT : Hyp T) {c i : ℕ} (hc : c < 4) (hi : i < 3) :
     eI T (3 * c + i) < 243 ∧ el R hT (eI T (3 * c + i)) = R.ea c i := by
   have h := (allN_iff _ _).1 (misc_parts hT.misc).1 (3 * c + i) (by omega)
-  rw [letB_eq] at h
-  obtain ⟨h1, h2⟩ := andB_eq_true h
+  rw [Misc.E6Std.letB_eq'] at h
+  obtain ⟨h1, h2⟩ := KS.Mat3.andB_true3 h
   have h1' := Nat.blt_eq.mp h1
   refine ⟨h1', RK_ext R (el_rk R hT h1') ?_⟩
   rw [Nat.eq_of_beq_eq_true h2]
@@ -480,11 +471,11 @@ theorem Eg_facts {T : ℕ → ℕ} (hT : Hyp T) {c : ℕ} (hc : c < 4) :
   obtain ⟨h2, e2⟩ := eI_facts R hT hc (i := 2) (by norm_num)
   rw [Nat.add_zero] at h0 e0
   have h := (misc_parts hT.misc).2.1 c hc
-  rw [eAt, letB_eq, letB_eq, letB_eq] at h
-  obtain ⟨b01, h⟩ := andB_eq_true h
-  obtain ⟨b02, h⟩ := andB_eq_true h
-  obtain ⟨b12, h⟩ := andB_eq_true h
-  obtain ⟨b10, hind⟩ := andB_eq_true h
+  rw [eAt, Misc.E6Std.letB_eq', Misc.E6Std.letB_eq', Misc.E6Std.letB_eq'] at h
+  obtain ⟨b01, h⟩ := KS.Mat3.andB_true3 h
+  obtain ⟨b02, h⟩ := KS.Mat3.andB_true3 h
+  obtain ⟨b12, h⟩ := KS.Mat3.andB_true3 h
+  obtain ⟨b10, hind⟩ := KS.Mat3.andB_true3 h
   obtain ⟨c1, c01⟩ := (cm_iff R hT h0 h1).1 b01
   obtain ⟨c2, c02⟩ := (cm_iff R hT h0 h2).1 b02
   obtain ⟨-, c12⟩ := (cm_iff R hT h1 h2).1 b12
@@ -517,7 +508,7 @@ theorem Eg_facts {T : ℕ → ℕ} (hT : Hyp T) {c : ℕ} (hc : c < 4) :
 @[expose] noncomputable def Mt {T : ℕ → ℕ} (hT : Hyp T) (t : ℕ) : Subgroup X :=
   (R.Eg (mc T t)).map (MulAut.conj (el R hT (mg T t))).toMonoidHom
 
-theorem mc_lt (T : ℕ → ℕ) (t : ℕ) : mc T t < 4 := fld_lt _ _ _
+theorem mc_lt (T : ℕ → ℕ) (t : ℕ) : mc T t < 4 := CFSG.KC.CertF8.fld_lt _ _ _
 
 theorem card_Mt {T : ℕ → ℕ} (hT : Hyp T) (t : ℕ) : Nat.card (Mt R hT t) = 27 := by
   rw [Mt, Subgroup.card_map_of_injective (MulAut.conj _).injective]
@@ -529,10 +520,10 @@ omit [Finite X] in
 theorem mk_mem {T : ℕ → ℕ} (hT : Hyp T) {t : ℕ} (ht : t < 10) {i : ℕ}
     (hb : (mk T t).testBit i = true) : i < 243 ∧ el R hT i ∈ Mt R hT t := by
   have h := (misc_parts hT.misc).2.2.1 t ht
-  rw [mAt, letB_eq, letB_eq, letB_eq, letB_eq] at h
-  obtain ⟨hg, h⟩ := andB_eq_true h
-  obtain ⟨hgi, h⟩ := andB_eq_true h
-  obtain ⟨hinv, hm⟩ := andB_eq_true h
+  rw [mAt, Misc.E6Std.letB_eq', Misc.E6Std.letB_eq', Misc.E6Std.letB_eq', Misc.E6Std.letB_eq'] at h
+  obtain ⟨hg, h⟩ := KS.Mat3.andB_true3 h
+  obtain ⟨hgi, h⟩ := KS.Mat3.andB_true3 h
+  obtain ⟨hinv, hm⟩ := KS.Mat3.andB_true3 h
   have hg' : mg T t < 243 := Nat.blt_eq.mp hg
   have hgi' : fld (T (Nat.add 249 t)) 10 8 < 243 := Nat.blt_eq.mp hgi
   have hinv0 : mulI T (mg T t) (fld (T (Nat.add 249 t)) 10 8) = 0 := Nat.eq_of_beq_eq_true hinv
@@ -572,8 +563,8 @@ theorem sylow_H4 {T : ℕ → ℕ} (hT : Hyp T) :
       w ∈ Mt R hT t := by
   rintro ⟨t, ht⟩ _ ⟨n, hn, rfl⟩ hw hc
   have h4 := (misc_parts hT.misc).2.2.2 t ht
-  rw [h4At, letB_eq, letB_eq] at h4
-  have h := impB_eq_true ((allN_iff _ _).1 h4 n hn) ((cube_iff R hT hn).2 hw)
+  rw [h4At, Misc.E6Std.letB_eq', Misc.E6Std.letB_eq'] at h4
+  have h := LQT.PH.impB_true ((allN_iff _ _).1 h4 n hn) ((cube_iff R hT hn).2 hw)
   have hsub : Nat.beq (Nat.land (mk T t) (cmF (T n))) (mk T t) = true := by
     rw [Nat.beq_eq]
     refine Nat.eq_of_testBit_eq fun i => ?_
@@ -585,7 +576,7 @@ theorem sylow_H4 {T : ℕ → ℕ} (hT : Hyp T) :
       rw [bitB_iff] at this
       rw [this]
       rfl
-  have h' := impB_eq_true h hsub
+  have h' := LQT.PH.impB_true h hsub
   exact (mk_mem R hT ht ((bitB_iff _ _).1 h')).2
 
 theorem uni_bit {MK x y i : ℕ} (h : (uni MK x y).testBit i = true) :
@@ -604,7 +595,7 @@ theorem uni_bit {MK x y i : ℕ} (h : (uni MK x y).testBit i = true) :
   · rw [hxy] at hb
     simp at hb
   · rw [hxy] at hb
-    obtain ⟨h1, h2⟩ := andB_eq_true hxy
+    obtain ⟨h1, h2⟩ := KS.Mat3.andB_true3 hxy
     exact ⟨h1, h2, hb⟩
 
 theorem sylow_H3 {T : ℕ → ℕ} (hT : Hyp T) :
@@ -614,11 +605,11 @@ theorem sylow_H3 {T : ℕ → ℕ} (hT : Hyp T) :
   rintro _ ⟨a, ha, rfl⟩ _ ⟨b, hb, rfl⟩ _ ⟨c, hc, rfl⟩ hx hy hz hxy hxz hyz
   have h := hT.h3 a ha
   rw [h3At] at h
-  have h := impB_eq_true h ((cube_iff R hT ha).2 hx)
-  rw [letB_eq, letB_eq] at h
+  have h := LQT.PH.impB_true h ((cube_iff R hT ha).2 hx)
+  rw [Misc.E6Std.letB_eq', Misc.E6Std.letB_eq'] at h
   have hab := (cm_iff R hT ha hb).2 ⟨hy, hxy⟩
-  have h := impB_eq_true ((allN_iff _ _).1 h b hb) hab
-  rw [letB_eq] at h
+  have h := LQT.PH.impB_true ((allN_iff _ _).1 h b hb) hab
+  rw [Misc.E6Std.letB_eq'] at h
   have hw : (Nat.land (cmF (T a)) (cmF (T b))).testBit c = true := by
     rw [Nat.land_eq, Nat.testBit_and, Bool.and_eq_true]
     exact ⟨(bitB_iff _ _).1 ((cm_iff R hT ha hc).2 ⟨hz, hxz⟩),

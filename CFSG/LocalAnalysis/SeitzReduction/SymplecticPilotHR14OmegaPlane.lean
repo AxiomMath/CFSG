@@ -2,6 +2,11 @@ module
 
 public import CFSG.LocalAnalysis.SeitzReduction.SymplecticPilotHR14OmegaClasses
 public import CFSG.ClassicalGroups.Orthogonal.Derived
+import CFSG.Mathlib.Algebra.CharP.Invertible
+import CFSG.Mathlib.LinearAlgebra.DFinsupp
+import CFSG.Shared.Mathlib.Algebra.CharP.Defs
+import CFSG.Shared.Mathlib.Data.Nat.Factorial.NatCast
+import CFSG.Shared.Mathlib.LinearAlgebra.QuadraticForm.Basic
 
 public section
 
@@ -85,7 +90,7 @@ theorem omegaPlane_fpf_mul_self [CharP K 2] {P : Submodule K V} {g : V ≃ₗ[K]
   intro v hv h
   have hw : g v - v ∈ P := P.sub_mem (hgP v hv) hv
   have hgw : g (g v - v) = g v - v := by
-    rw [map_sub, ← mul_apply_eq_comp, h, omegaInv_sub_eq_add K, omegaInv_sub_eq_add K,
+    rw [map_sub, ← mul_apply_eq_comp, h, OrthogonalLagrangian.vec_sub_eq_add K, OrthogonalLagrangian.vec_sub_eq_add K,
       add_comm]
   exact hfix v hv (sub_eq_zero.1 (hfix _ hw hgw))
 
@@ -97,12 +102,6 @@ theorem omegaPlane_pow_apply_mem_of_mapsTo {P : Submodule K V} {g : V ≃ₗ[K] 
     intro v hv
     rw [pow_succ, mul_apply_eq_comp]
     exact ih _ (hgP v hv)
-
-theorem omegaPlane_pow_apply_of_apply_eq {g : V ≃ₗ[K] V} {x : V} (hx : g x = x) (m : ℕ) :
-    (g ^ m) x = x := by
-  induction m with
-  | zero => rfl
-  | succ m ih => rw [pow_succ, mul_apply_eq_comp, hx, ih]
 
 theorem omegaPlane_fpf_pow_two_pow [CharP K 2] {P : Submodule K V} {g : V ≃ₗ[K] V}
     (hgP : ∀ v ∈ P, g v ∈ P) (hfix : ∀ v ∈ P, g v = v → v = 0) (k : ℕ) :
@@ -126,9 +125,9 @@ theorem exists_odd_of_polar_eq_one [Finite K] [CharP K 2] [FiniteDimensional K V
       (∀ g ∈ TauCeti.QuadraticMap.orthogonalGroup Q, g p₁ = p₁ → g p₂ = p₂ → g * h = h * g) ∧
       (∀ x, polar Q p₁ x = 0 → polar Q p₂ x = 0 → h x = x) ∧
       ∃ α β : K, h (α • p₁ + β • p₂) - (α • p₁ + β • p₂) = p₁ := by
-  have h2 : (2 : K) = 0 := omegaInv_two_eq_zero
-  have h11 : polar Q p₁ p₁ = 0 := by rw [polar_self_eq_two_mul, h2, zero_mul]
-  have h22 : polar Q p₂ p₂ = 0 := by rw [polar_self_eq_two_mul, h2, zero_mul]
+  have h2 : (2 : K) = 0 := RankThree.GF2n.Smith81.A5Cube.two_eq_zero_K
+  have h11 : polar Q p₁ p₁ = 0 := by rw [HardMathSupport.Solomon.Coordinator.LBID4.polar_self_eq, h2, zero_mul]
+  have h22 : polar Q p₂ p₂ = 0 := by rw [HardMathSupport.Solomon.Coordinator.LBID4.polar_self_eq, h2, zero_mul]
   have h21 : polar Q p₂ p₁ = 1 := by rw [polar_comm, h12]
   obtain ⟨c₁, c₂, hc, hQ₁, hQ₂⟩ := omegaPlane_exists_two_nonzero hK (Q p₁) (Q p₂)
   have hQc : ∀ c : K, Q (p₁ + c • p₂) = Q p₁ + c + c ^ 2 * Q p₂ := fun c => by
@@ -246,7 +245,7 @@ theorem exists_odd_of_polar_eq_one [Finite K] [CharP K 2] [FiniteDimensional K V
     have h0x : h₀ x = x := by
       rw [hh₀, mul_apply_eq_comp, reflect_apply_of_polar_eq_zero hxb,
         reflect_apply_of_polar_eq_zero hxa]
-    exact omegaPlane_pow_apply_of_apply_eq h0x _
+    exact pow_apply_of_mem_fixSub h0x _
   have hhP : ∀ v ∈ P, h v ∈ P := omegaPlane_pow_apply_mem_of_mapsTo hh₀P _
   have hfixh : ∀ v ∈ P, h v = v → v = 0 := omegaPlane_fpf_pow_two_pow hh₀P hfix k
   set ψ : V →ₗ[K] V := (h : V →ₗ[K] V) - LinearMap.id with hψ

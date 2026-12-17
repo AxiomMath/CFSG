@@ -38,6 +38,6 @@ theorem TwoTheta.mem_scriptM_gamma_map_conj {A M : Subgroup G}
     (hM : M ∈ scriptM (gamma 2 A : Set G)) {x : G} (hx : x ∈ M) :
     M ∈ scriptM (gamma 2 (A.map (MulAut.conj x).toMonoidHom) : Set G) := by
   have h := map_conj_mem_scriptM_gamma hM x
-  rwa [map_conj_eq_of_mem_normalizer (Subgroup.le_normalizer hx)] at h
+  rwa [LocalAnalysis.RankThreeTheoremC.TenThirteen.SolvNone.map_conj_eq_of_mem_normalizer_l28 (Subgroup.le_normalizer hx)] at h
 
 end CFSG.RankThree.PartTwo.Sec20

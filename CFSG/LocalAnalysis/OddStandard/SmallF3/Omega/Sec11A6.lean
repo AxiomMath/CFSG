@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec10Notation
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating.KleinFour
 
 public section
 
@@ -13,32 +14,6 @@ private theorem sec11A6_fin6_exists_ne (i m : Fin 6) (h : i ≠ m) :
   revert i m
   decide
 
-theorem sec11_normal_two_alt6 {N : Subgroup ↥(alternatingGroup (Fin 6))} (hN : N.Normal)
-    (h2 : IsPGroup 2 N) : N = ⊥ := by
-  have : IsSimpleGroup ↥(alternatingGroup (Fin 6)) :=
-    alternatingGroup.isSimpleGroup (by norm_num [Nat.card_fin])
-  have : N.Normal := hN
-  rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal N with h | h
-  · exact h
-  · exfalso
-    rw [h] at h2
-    let w : Equiv.Perm (Fin 6) := Equiv.swap 0 1 * Equiv.swap 0 2
-    have hw : w.IsThreeCycle :=
-      Equiv.Perm.isThreeCycle_swap_mul_swap_same (by decide) (by decide) (by decide)
-    let g : ↥(alternatingGroup (Fin 6)) := ⟨w, hw.mem_alternatingGroup⟩
-    have hgval : (g : Equiv.Perm (Fin 6)) = w := rfl
-    obtain ⟨k, hk⟩ := (IsPGroup.iff_orderOf.mp h2) ⟨g, Subgroup.mem_top g⟩
-    have hkg : orderOf g = 2 ^ k := by
-      simpa only [Subgroup.orderOf_mk] using hk
-    have hg3 : orderOf g = 3 := by
-      rw [← Subgroup.orderOf_coe g, hgval]
-      exact hw.orderOf
-    have h3 : 3 = 2 ^ k := by
-      rw [← hg3]
-      exact hkg
-    have hdvd : 3 ∣ 2 ^ k := by rw [← h3]
-    exact absurd (Nat.Prime.dvd_of_dvd_pow Nat.prime_three hdvd) (by norm_num)
-
 theorem sec11_normal_two_perm6 {N : Subgroup (Equiv.Perm (Fin 6))} (hN : N.Normal)
     (h2 : IsPGroup 2 N) : N = ⊥ := by
   have : N.Normal := hN
@@ -48,7 +23,7 @@ theorem sec11_normal_two_perm6 {N : Subgroup (Equiv.Perm (Fin 6))} (hN : N.Norma
     exact hinf.of_equiv (Subgroup.subgroupOfEquivOfLe
       (inf_le_right : N ⊓ alternatingGroup (Fin 6) ≤ alternatingGroup (Fin 6))).symm
   have hsub : N.subgroupOf (alternatingGroup (Fin 6)) = ⊥ :=
-    sec11_normal_two_alt6 (hN.subgroupOf _) h2'
+    eq_bot_of_normal_A6 (hN.subgroupOf _) h2'
   rw [eq_bot_iff]
   intro n hn
   rw [Subgroup.mem_bot]
@@ -95,7 +70,7 @@ theorem sec11_pCore_hyp111 {t : G} {S L : Subgroup G} (h : Hyp111 t S L) :
   rcases h with he | he
   · obtain ⟨e⟩ := he
     have hmap : K.map e.toMonoidHom = ⊥ :=
-      sec11_normal_two_alt6 (hKn.map e.toMonoidHom e.surjective) (hK2.map e.toMonoidHom)
+      eq_bot_of_normal_A6 (hKn.map e.toMonoidHom e.surjective) (hK2.map e.toMonoidHom)
     exact (Subgroup.map_eq_bot_iff_of_injective K e.injective).mp hmap
   · obtain ⟨e⟩ := he
     have hmap : K.map e.toMonoidHom = ⊥ :=

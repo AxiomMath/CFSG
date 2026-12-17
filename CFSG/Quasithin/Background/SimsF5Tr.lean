@@ -3,6 +3,11 @@ module
 public import CFSG.Quasithin.Background.SimsF5Bridge
 public import CFSG.Quasithin.Background.SimsF5Model4
 public import CFSG.Quasithin.Background.SimsF5Inv
+import CFSG.Mathlib.Algebra.Group.Subgroup.Ker
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
 
 public section
 
@@ -26,15 +31,6 @@ theorem tr_mem_map_iff (hψ : Function.Injective ψ) {H : Subgroup A} {x : A} :
   · intro hx
     exact ⟨x, hx, rfl⟩
 
-theorem tr_map_inf (hψ : Function.Injective ψ) (H K : Subgroup A) :
-    (H ⊓ K).map ψ = H.map ψ ⊓ K.map ψ := by
-  ext y
-  constructor
-  · rintro ⟨x, ⟨hH, hK⟩, rfl⟩
-    exact ⟨⟨x, hH, rfl⟩, ⟨x, hK, rfl⟩⟩
-  · rintro ⟨⟨x, hx, rfl⟩, hy⟩
-    exact ⟨x, ⟨hx, (tr_mem_map_iff hψ).1 hy⟩, rfl⟩
-
 theorem tr_map_centralizer (hψ : Function.Injective ψ) (S : Set A) :
     (Subgroup.centralizer S).map ψ = ψ.range ⊓ Subgroup.centralizer (ψ '' S) := by
   ext y
@@ -47,35 +43,6 @@ theorem tr_map_centralizer (hψ : Function.Injective ψ) (S : Set A) :
     refine ⟨x, Subgroup.mem_centralizer_iff.2 fun s hs => hψ ?_, rfl⟩
     rw [map_mul, map_mul]
     exact Subgroup.mem_centralizer_iff.1 hc (ψ s) ⟨s, hs, rfl⟩
-
-theorem tr_map_centralizer_singleton (hψ : Function.Injective ψ) (a : A) :
-    (Subgroup.centralizer ({a} : Set A)).map ψ =
-      ψ.range ⊓ Subgroup.centralizer ({ψ a} : Set B) := by
-  rw [tr_map_centralizer hψ, Set.image_singleton]
-
-theorem tr_map_normalizer (hψ : Function.Injective ψ) (H : Subgroup A) :
-    (Subgroup.normalizer (H : Set A)).map ψ =
-      ψ.range ⊓ Subgroup.normalizer ((H.map ψ : Subgroup B) : Set B) := by
-  ext y
-  constructor
-  · rintro ⟨x, hx, rfl⟩
-    refine ⟨⟨x, rfl⟩, Subgroup.mem_normalizer_iff.2 fun b => ⟨?_, ?_⟩⟩
-    · rintro ⟨h, hh, rfl⟩
-      refine ⟨x * h * x⁻¹, (Subgroup.mem_normalizer_iff.1 hx h).1 hh, ?_⟩
-      simp
-    · rintro ⟨h, hh, hhb⟩
-      refine ⟨x⁻¹ * h * x, ?_, ?_⟩
-      · have := (Subgroup.mem_normalizer_iff.1 hx (x⁻¹ * h * x)).2
-        apply this
-        simpa [mul_assoc] using hh
-      · rw [map_mul, map_mul, hhb, map_inv]
-        group
-  · rintro ⟨⟨x, rfl⟩, hN⟩
-    refine ⟨x, Subgroup.mem_normalizer_iff.2 fun h => ?_, rfl⟩
-    have := Subgroup.mem_normalizer_iff.1 hN (ψ h)
-    rw [tr_mem_map_iff hψ, show ψ x * ψ h * (ψ x)⁻¹ = ψ (x * h * x⁻¹) by simp,
-      tr_mem_map_iff hψ] at this
-    exact this
 
 theorem tr_map_oTwoRes (hψ : Function.Injective ψ) (K : Subgroup A) :
     (oTwoRes K).map ψ = oTwoRes (K.map ψ) := by
@@ -191,12 +158,12 @@ theorem psiOf_symm (Φ : M ≃* ↥MDot) {g : GL6} (hg : g ∈ MDot) : psiOf Φ 
 theorem tr_cen (Φ : M ≃* ↥MDot) (a : M) :
     (Subgroup.centralizer ({a} : Set M)).map (psiOf Φ) =
       MDot ⊓ Subgroup.centralizer ({psiOf Φ a} : Set GL6) := by
-  rw [tr_map_centralizer_singleton (psiOf_injective Φ), psiOf_range]
+  rw [map_cen_eq (psiOf_injective Φ), psiOf_range]
 
 theorem tr_normalizer (Φ : M ≃* ↥MDot) (H : Subgroup M) :
     (Subgroup.normalizer (H : Set M)).map (psiOf Φ) =
       MDot ⊓ Subgroup.normalizer ((H.map (psiOf Φ) : Subgroup GL6) : Set GL6) := by
-  rw [tr_map_normalizer (psiOf_injective Φ), psiOf_range]
+  rw [map_nor_eq (psiOf_injective Φ), psiOf_range]
 
 end Psi
 
@@ -387,7 +354,7 @@ theorem tr_tInv (hμ : IsMuIso (muOfIso Θ hgen) zb fb) (hC : NmCompat Θ Gp M�
   have hmem : psiOf Φ t ∈ Subgroup.zpowers tDot := by
     rw [h1]
     exact Subgroup.mem_zpowers _
-  rcases mc_mem_zpowers_of_mul_self tDot_mul_self hmem with h | h
+  rcases mem_zpowers_involution tDot_mul_self hmem with h | h
   · exact absurd ((psiOf_injective Φ) (h.trans (map_one _).symm)) ht.1
   · exact h
 
@@ -433,7 +400,7 @@ theorem card_MDot_inf_cen_fDot :
     exact lamA_fhatA
   have hmap : (cenOf (modelCtx.iso.toG fhB)).map MDot.subtype =
       MDot ⊓ Subgroup.centralizer ({fDot} : Set GL6) := by
-    rw [cenOf, tr_map_centralizer_singleton MDot.subtype_injective, MDot.range_subtype,
+    rw [cenOf, map_cen_eq MDot.subtype_injective, MDot.range_subtype,
       Subgroup.subtype_apply, hf]
   rw [← hmap, Subgroup.card_map_of_injective MDot.subtype_injective]
   exact h55.1

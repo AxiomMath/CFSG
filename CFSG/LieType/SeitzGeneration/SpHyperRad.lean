@@ -20,13 +20,9 @@ variable {r : ℕ} {K : Type} [Field K]
 theorem mem_spPerp {W : Submodule K (Fin r ⊕ Fin r → K)} {v : Fin r ⊕ Fin r → K} :
     v ∈ spPerp W ↔ ∀ w ∈ W, spForm r K w v = 0 := Iff.rfl
 
-theorem spForm_eq_zero_comm {a b : Fin r ⊕ Fin r → K} (h : spForm r K a b = 0) :
-    spForm r K b a = 0 := by
-  rw [← spForm_isAlt.neg_eq, h, neg_zero]
-
 theorem spForm_perp_comm {W : Submodule K (Fin r ⊕ Fin r → K)} {v w : Fin r ⊕ Fin r → K}
     (hv : v ∈ spPerp W) (hw : w ∈ W) : spForm r K v w = 0 :=
-  spForm_eq_zero_comm (hv w hw)
+  ClassicalInvolution.ModelFacts.TG3.form_comm_zero (hv w hw)
 
 theorem spEnd_mem_spPerp_iff {W : Submodule K (Fin r ⊕ Fin r → K)} {g : StatedSp r K}
     (hg : ∀ x ∈ W, spEnd g x = x) {v : Fin r ⊕ Fin r → K} :
@@ -47,10 +43,6 @@ theorem spEnd_mem_spPerp {W : Submodule K (Fin r ⊕ Fin r → K)} {e : StatedSp
         rw [spEnd_spEnd_inv]
     _ = spForm r K (spEnd e⁻¹ w) v := spEnd_isometry e _ v
     _ = 0 := hv _ (he w hw)
-
-theorem spEnd_inv_spEnd (g : StatedSp r K) (y : Fin r ⊕ Fin r → K) :
-    spEnd g⁻¹ (spEnd g y) = y := by
-  rw [← mul_apply_eq_comp, ← spEnd_mul, inv_mul_cancel, spEnd_one, one_apply_eq_self]
 
 theorem spEnd_pow (g : StatedSp r K) (m : ℕ) : spEnd (g ^ m) = spEnd g ^ m := by
   induction m with
@@ -85,7 +77,7 @@ variable {W : Submodule K (Fin r ⊕ Fin r → K)}
     rintro g ⟨hg1, hg2, hg3⟩
     have hinv : ∀ x ∈ W, spEnd g⁻¹ x = x := fun x hx => by
       conv_lhs => rw [← hg3 x hx]
-      exact spEnd_inv_spEnd g x
+      exact SpF2.spEnd_inv_apply_spEnd g x
     refine ⟨fun x => ?_, fun x hx => ?_, hinv⟩
     · have := (spPerp W).neg_mem (hg1 (spEnd g⁻¹ x))
       rw [spEnd_spEnd_inv] at this
@@ -136,7 +128,7 @@ theorem spTransvection_mem_spRad {hW : ∀ x ∈ W, ∀ y ∈ W, spForm r K x y 
 theorem spEnd_spSiegel {a c : Fin r ⊕ Fin r → K} (hac : spForm r K a c = 0) (t : K)
     (x : Fin r ⊕ Fin r → K) :
     spEnd (spSiegel a c t) x = x + t • (spForm r K x a • c + spForm r K x c • a) := by
-  have hca : spForm r K c a = 0 := spForm_eq_zero_comm hac
+  have hca : spForm r K c a = 0 := ClassicalInvolution.ModelFacts.TG3.form_comm_zero hac
   have haa : spForm r K a a = 0 := spForm_isAlt.self_eq_zero a
   have hcc : spForm r K c c = 0 := spForm_isAlt.self_eq_zero c
   simp only [spSiegel, spEnd_mul, mul_apply_eq_comp, spEnd_spTransvection, map_add, map_smul,

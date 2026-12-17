@@ -10,6 +10,8 @@ import CFSG.LocalAnalysis.EvenBN.Common.Diagonal
 import CFSG.LargeExtraspecial.S5Comp
 import CFSG.LocalAnalysis.RankThreeTheoremC.AGL81TenFourteenTwoA5Lift
 import CFSG.LocalAnalysis.GLTheoremA.PartI.AltDownPerm
+import CFSG.Shared.Mathlib.Algebra.Group.End
+import CFSG.Shared.Open.Defs_4
 
 public section
 
@@ -93,7 +95,7 @@ theorem exists_swap_of_altTen (eK : ↥K ≃* alternatingGroup (Fin 10)) {Y₀ J
   have : Fact (Nat.Prime 5) := ⟨by norm_num⟩
   have hes : Function.Surjective eK.toMonoidHom := eK.surjective
   set S : Sylow 5 (alternatingGroup (Fin 10)) := T.mapSurjective hes with hS
-  obtain ⟨B, hB, hSB, ⟨g, hgN, hgB⟩, hYB⟩ := RankOneCent.kFactAltTenOvergroup_holds S
+  obtain ⟨B, hB, hSB, ⟨g, hgN, hgB⟩, hYB⟩ := RankOneCent.AltTen.holds S
   have hgswap : ∀ x, (g : Perm (Fin 10)) x ∈ B ↔ x ∉ B := swap_iff hB hgB
   have hBc : Bᶜ.card = 5 := by rw [Finset.card_compl, hB]; rfl
   set K₁ : Subgroup (alternatingGroup (Fin 10)) := (Y₀.subgroupOf K).map eK.toMonoidHom with hK₁
@@ -153,7 +155,7 @@ theorem exists_swap_of_altTen (eK : ↥K ≃* alternatingGroup (Fin 10)) {Y₀ J
     · rintro ⟨x, hx, hxσ⟩
       exact ⟨⟨x, hx⟩, Subtype.ext hxσ⟩
   have hJperf : commutator ↥J = ⊤ :=
-    ((CFSG.LocalAnalysis.EvenBN.Common.isPerfect_subgroup_iff_commutator_eq J).mpr
+    ((isPerfect_iff_commutator_eq J).mpr
       hJp).commutator_eq_top
   have hJtp : ⁅Jt, Jt⁆ = Jt := by
     rw [← hψrange, MonoidHom.range_eq_map, ← map_commutator, ← _root_.commutator_def, hJperf]
@@ -207,12 +209,12 @@ theorem exists_swap_of_altTen (eK : ↥K ≃* alternatingGroup (Fin 10)) {Y₀ J
     obtain ⟨s₀, hs₀T, rfl⟩ := hsS
     have hs₀1 : s₀ ≠ 1 := fun h => hs1 (by rw [h, map_one])
     have hsupp : Disjoint (σ : Perm (Fin 10)) ((eK s₀ : alternatingGroup (Fin 10)) : Perm (Fin 10)) := by
-      rw [Perm.disjoint_iff_disjoint_support]
+      rw [Perm.disjoint_iff_disjoint_supportFinset]
       rw [alternatingGroup.mem_range_ofSubtype_iff] at hσ
       refine Finset.disjoint_of_subset_left hσ ?_
       rw [Finset.disjoint_left]
       intro x hxB hxs
-      exact (Perm.mem_support.mp hxs) (hsB x hxB)
+      exact (Perm.mem_supportFinset_iff.mp hxs) (hsB x hxB)
     have hcommA : Commute σ (eK s₀) := by
       show σ * eK s₀ = eK s₀ * σ
       exact Subtype.ext hsupp.commute.eq
@@ -258,8 +260,8 @@ theorem exists_swap_of_altTen (eK : ↥K ≃* alternatingGroup (Fin 10)) {Y₀ J
     rw [alternatingGroup.mem_range_ofSubtype_iff] at hσ
     by_cases hx : (σ : Perm (Fin 10)) x = x
     · rw [hx]
-    · have h1 : x ∈ B := hσ (Perm.mem_support.mpr hx)
-      have h2 : (σ : Perm (Fin 10)) x ∈ B := hσ (Perm.apply_mem_support.mpr (Perm.mem_support.mpr hx))
+    · have h1 : x ∈ B := hσ (Perm.mem_supportFinset_iff.mpr hx)
+      have h2 : (σ : Perm (Fin 10)) x ∈ B := hσ (Perm.apply_mem_supportFinset.mpr (Perm.mem_supportFinset_iff.mpr hx))
       exact ⟨fun _ => h1, fun _ => h2⟩
   have hAltn : (((alternatingGroup.ofSubtype B).range).subgroupOf (K₁ ⊓ St)).Normal := by
     refine ⟨fun σ hσ d => ?_⟩
@@ -268,7 +270,7 @@ theorem exists_swap_of_altTen (eK : ↥K ≃* alternatingGroup (Fin 10)) {Y₀ J
     intro x hx
     have hdB := (d.2 : (d : alternatingGroup (Fin 10)) ∈ K₁ ⊓ St).2
     simp only [Subgroup.coe_mul, InvMemClass.coe_inv] at hx
-    rw [Perm.mem_support] at hx
+    rw [Perm.mem_supportFinset_iff] at hx
     by_contra hxB
     apply hx
     have h1 : ¬ ((d : alternatingGroup (Fin 10)) : Perm (Fin 10))⁻¹ x ∈ B := by
@@ -277,15 +279,15 @@ theorem exists_swap_of_altTen (eK : ↥K ≃* alternatingGroup (Fin 10)) {Y₀ J
     have h2 : (σ : Perm (Fin 10)) (((d : alternatingGroup (Fin 10)) : Perm (Fin 10))⁻¹ x) =
         ((d : alternatingGroup (Fin 10)) : Perm (Fin 10))⁻¹ x := by
       by_contra hne
-      exact h1 (hσ (Perm.mem_support.mpr hne))
+      exact h1 (hσ (Perm.mem_supportFinset_iff.mpr hne))
     rw [Perm.mul_apply, Perm.mul_apply, h2, perm_apply_inv]
   have hAltsub : IsSubnormal (alternatingGroup.ofSubtype B).range K₁ :=
     IsSubnormal.step (le_inf hAltK₁ hAltSt) hAltn
       (IsSubnormal.step inf_le_left hDn (IsSubnormal.refl K₁))
   obtain ⟨eB⟩ := CFSG.LocalAnalysis.GLTheoremA.AltDown.nonempty_range_ofSubtype_equiv B 5 hB
-  have hcJ : IsComponentOf Jt K₁ := ⟨hJtK₁, hJtsub, isQuasisimple_of_equiv_alt5 eJ⟩
+  have hcJ : IsComponentOf Jt K₁ := ⟨hJtK₁, hJtsub, Quasithin.G11.G118.isQuasisimple_of_mulEquiv_alt_five eJ⟩
   have hcB : IsComponentOf (alternatingGroup.ofSubtype B).range K₁ :=
-    ⟨hAltK₁, hAltsub, isQuasisimple_of_equiv_alt5 eB⟩
+    ⟨hAltK₁, hAltsub, Quasithin.G11.G118.isQuasisimple_of_mulEquiv_alt_five eB⟩
   have hcard : Nat.card Jt = 60 := by
     rw [Nat.card_congr eJ.toEquiv, nat_card_alternatingGroup, Nat.card_fin]
     rfl
@@ -294,7 +296,7 @@ theorem exists_swap_of_altTen (eK : ↥K ≃* alternatingGroup (Fin 10)) {Y₀ J
     by_cases heq : Jt = (alternatingGroup.ofSubtype B).range
     · exact Or.inl heq
     · right
-      have hc := CFSG.LargeExtraspecial.S5.commute_of_isComponentOf_ne hcJ hcB heq
+      have hc := UniquenessCase.PartTwo.s15_semiBot_commute_of_isComponentOf_ne hcJ hcB heq
       have hle : Jt ≤ (alternatingGroup.ofSubtype Bᶜ).range := by
         intro x hx
         rw [alternatingGroup.mem_range_ofSubtype_iff]
@@ -308,7 +310,7 @@ theorem exists_swap_of_altTen (eK : ↥K ≃* alternatingGroup (Fin 10)) {Y₀ J
         intro y hy
         rw [Finset.mem_compl]
         intro hyB
-        exact (Perm.mem_support.mp hy) (hfix y hyB)
+        exact (Perm.mem_supportFinset_iff.mp hy) (hfix y hyB)
       exact Subgroup.eq_of_le_of_card_ge hle (by rw [card_altB hBc, hcard])
   obtain ⟨a, m, hm, hord⟩ := Nat.exists_eq_two_pow_mul_odd (orderOf_pos g).ne'
   set g₂ := g ^ m with hg₂
@@ -342,13 +344,13 @@ theorem exists_swap_of_altTen (eK : ↥K ≃* alternatingGroup (Fin 10)) {Y₀ J
       have hσB : (⟨(rho eK) x, hJA x hx⟩ : alternatingGroup (Fin 10)) ∈
           (alternatingGroup.ofSubtype B).range := hJB ▸ (hmemJt _).2 ⟨x, hx, rfl⟩
       rw [alternatingGroup.mem_range_ofSubtype_iff] at hσB
-      have hyB : y ∈ B := hσB (Perm.mem_support.mpr hy)
+      have hyB : y ∈ B := hσB (Perm.mem_supportFinset_iff.mpr hy)
       have hc := hJB ▸ hconj
       rw [alternatingGroup.mem_range_ofSubtype_iff] at hc
       have hgy : (g₂ : Perm (Fin 10)) y ∉ B := fun h => ((hg₂swap y).1 h) hyB
       apply hgy
       apply hc
-      rw [Perm.mem_support]
+      rw [Perm.mem_supportFinset_iff]
       change (rho eK) (((eK.symm g₂ : ↥K) : Y) * x * ((eK.symm g₂ : ↥K) : Y)⁻¹) _ ≠ _
       rw [hconjEq]
       simp only [Perm.mul_apply, perm_inv_apply]
@@ -357,12 +359,12 @@ theorem exists_swap_of_altTen (eK : ↥K ≃* alternatingGroup (Fin 10)) {Y₀ J
     · have hσB : (⟨(rho eK) x, hJA x hx⟩ : alternatingGroup (Fin 10)) ∈
           (alternatingGroup.ofSubtype Bᶜ).range := hJB ▸ (hmemJt _).2 ⟨x, hx, rfl⟩
       rw [alternatingGroup.mem_range_ofSubtype_iff] at hσB
-      have hyB : y ∉ B := Finset.mem_compl.mp (hσB (Perm.mem_support.mpr hy))
+      have hyB : y ∉ B := Finset.mem_compl.mp (hσB (Perm.mem_supportFinset_iff.mpr hy))
       have hc := hJB ▸ hconj
       rw [alternatingGroup.mem_range_ofSubtype_iff] at hc
       have hgy : (g₂ : Perm (Fin 10)) y ∈ B := (hg₂swap y).2 hyB
       apply Finset.mem_compl.mp (hc ?_) hgy
-      rw [Perm.mem_support]
+      rw [Perm.mem_supportFinset_iff]
       change (rho eK) (((eK.symm g₂ : ↥K) : Y) * x * ((eK.symm g₂ : ↥K) : Y)⁻¹) _ ≠ _
       rw [hconjEq]
       simp only [Perm.mul_apply, perm_inv_apply]
@@ -396,14 +398,14 @@ theorem exists_swap_of_altTen (eK : ↥K ≃* alternatingGroup (Fin 10)) {Y₀ J
       rw [alternatingGroup.mem_range_ofSubtype_iff] at hiB
       have hiBc : ∀ x, x ∉ B → (rho eK) i x = x := fun x hx => by
         by_contra hne
-        exact hx (hiB (Perm.mem_support.mpr hne))
+        exact hx (hiB (Perm.mem_supportFinset_iff.mpr hne))
       exact false_of_sq_eq_mul hg₂swap hsg₂ hiBc hsi hcB hsq
     · have hcB := fix_of_commute_range hBc (c := c) (fun σ hσ => hcomm σ (hJB ▸ hσ))
       have hiB := hJB ▸ hiJt
       rw [alternatingGroup.mem_range_ofSubtype_iff] at hiB
       have hiBc : ∀ x, x ∉ Bᶜ → (rho eK) i x = x := fun x hx => by
         by_contra hne
-        exact hx (hiB (Perm.mem_support.mpr hne))
+        exact hx (hiB (Perm.mem_supportFinset_iff.mpr hne))
       have hswap' : ∀ x, (g₂ : Perm (Fin 10)) x ∈ Bᶜ ↔ x ∉ Bᶜ := fun x => by
         rw [Finset.mem_compl, Finset.mem_compl, not_not, hg₂swap, not_not]
       exact false_of_sq_eq_mul hswap' hsg₂ hiBc hsi hcB hsq

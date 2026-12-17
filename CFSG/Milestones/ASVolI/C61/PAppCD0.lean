@@ -51,7 +51,7 @@ theorem exists_UD {q : G} (hq : q ∈ pCoreOf 2 H) : ∃ u ∈ blockU L, ∃ d �
   exists_split' C.hcs C.hj C.h5 hq
 
 theorem U_comm_D {u d : G} (hu : u ∈ blockU L) (hd : d ∈ blockD S L) : u * d = d * u := by
-  have := blockD_comm C.hj hd (C1.blockQ_le L (C1.blockU_le_blockQ C.hL hu))
+  have := blockD_comm C.hj hd (Setup.Campbell.blockQ_le_self L (H13.Ch4.G2Ru.blockU_le_blockQ C.hL hu))
   exact this.symm
 
 theorem U_inf_D : blockU L ⊓ blockD S L = ⊥ := blockU_inf_blockD C.hcs C.hj C.h5
@@ -134,7 +134,7 @@ theorem sqSub_D : C5.sqSub (blockD S L) = ⊥ := by
 
 theorem D_elem : IsElemAbelian 2 (blockD S L) := by
   have h := C5.sqSub_eq_bot_iff.1 (Mate.sqSub_D (m := m) C)
-  exact C5.isElemAbelian_two_iff.mpr ⟨C5.comm_of_sq_eq_one h, h⟩
+  exact C5.isElemAbelian_two_iff.mpr ⟨HardMathSupport.Cooperstein.Coordinator.FFExc.comm_of_exp_two h, h⟩
 
 theorem Q_elem : IsElemAbelian 2 (pCoreOf 2 H) := by
   rw [C.Q_eq]
@@ -143,7 +143,7 @@ theorem Q_elem : IsElemAbelian 2 (pCoreOf 2 H) := by
 theorem D_le_B : blockD S L ≤ baum S := by
   intro d hd
   refine ⟨hd.1, Subgroup.mem_centralizer_iff.2 fun z hz => ?_⟩
-  exact B2F.isElemAbelian_comm (Mate.Q_elem (m := m) C) (C.omegaOneCenter_le_pCoreOf hz) (C.D_le_Q hd)
+  exact LocalAnalysis.RankThreeTheoremC.parity_comm (Mate.Q_elem (m := m) C) (C.omegaOneCenter_le_pCoreOf hz) (C.D_le_Q hd)
 
 theorem Q_le_B : pCoreOf 2 H ≤ baum S := by
   rw [C.Q_eq]

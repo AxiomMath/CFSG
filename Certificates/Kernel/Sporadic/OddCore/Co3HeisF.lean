@@ -101,7 +101,7 @@ theorem facts129004 : co3HeisCheck () = true := by
 
 theorem aEnt_eq {i : Nat} (hi : i < Co3E.cnt) : co3AEnt (fE i) = aEntK i := by
   unfold co3AEnt aEntK fE
-  rw [involOK_unpack (e_canon i hi)]
+  rw [involOK_unpack (CertificateChecks.KernelSpor.Co3Fus.e_canon0 i hi)]
   cases h : involK (Co3E.T i)
   · rfl
   · rw [anyZ hi h]
@@ -122,7 +122,7 @@ theorem aList_eq : (ER.1.filter co3AEnt).toList = aIdx.map fE := by
 theorem comm_eq {i j : Nat} (hi : i < 1024) (hj : j < 1024) :
     commTT 276 (fE i) (fE j) = commK i j := by
   unfold fE commK
-  rw [commTT_unpack (e_canon i (by rw [hcnt]; exact hi)) (e_canon j (by rw [hcnt]; exact hj))]
+  rw [commTT_unpack (CertificateChecks.KernelSpor.Co3Fus.e_canon0 i (by rw [hcnt]; exact hi)) (CertificateChecks.KernelSpor.Co3Fus.e_canon0 j (by rw [hcnt]; exact hj))]
   rfl
 
 theorem size_filter_toArray {α : Type} (L : List α) (f : α → Bool) :

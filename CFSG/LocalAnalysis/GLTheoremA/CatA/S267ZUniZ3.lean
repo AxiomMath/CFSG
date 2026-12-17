@@ -9,6 +9,7 @@ import CFSG.GH74.Uniqueness.SU.SU7Gen3
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.S267ZUniField
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.S267ZUniNine
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.S267ZUniZ3Data
+import CFSG.Shared.Mathlib.GroupTheory.Index
 
 public section
 
@@ -20,10 +21,6 @@ open CFSG.Open CFSG.Yardstones.Md0ec50421ce4 CFSG.LocalAnalysis.GLTheoremB
 open CFSG.GroupTheory.SteinbergBK (semilinearFixedSubfield)
 
 variable {ℓ f : ℕ} {K : Type} [Field K]
-
-private theorem mulAut_congr_inv_apply {M : Type} [Group M] (e γ : MulAut M) :
-    MulAut.congr e⁻¹ γ = e⁻¹ * γ * e :=
-  MulEquiv.ext fun _ => rfl
 
 private theorem z3Data_of_map {p : ℕ} (hp : p.Prime) {M : Type} [Group M] [Finite M] (e : MulAut M)
     {E : Subgroup (MulAut M)} (hE : Z3Data p M (E.map (MulAut.congr e⁻¹).toMonoidHom)) :
@@ -324,7 +321,7 @@ theorem z3Data_of_fieldUHom_mem {σ : K ≃+* K} (hσ : orderOf σ = 3)
       _ = (fieldUHom h σ a * a⁻¹) * g := by group
   have h9 := nine_le_card_inf_range h hℓ hσ hK0 hq hpQ hperf hE hσE (by rw [hcard]; norm_num)
   have hcardA : 27 ≤ Nat.card AM := by
-    have h1 := CFSG.GH74.Uniqueness.SU.SU7.Gen.card_map_mul_card_inf_ker
+    have h1 := EvenSporadicStandard.M24Std.CResH4.natCard_map_mul_natCard_inf_ker
       (MulAut.conj : SG h →* MulAut (SG h)) AM
     have hmap : AM.map (MulAut.conj : SG h →* MulAut (SG h)) =
         E ⊓ (MulAut.conj : SG h →* MulAut (SG h)).range := by
@@ -418,7 +415,7 @@ theorem z3Model_SG (hℓ3 : ℓ ≠ 3) (_h3 : 3 ∣ ℓ ^ f + 1) : Z3Model 3 (SG
   intro E hE hcard AM hAM hZ hEq
   have hinj := quotU_injective hℓ hperf
   have hE' : IsElemAbelian 3 (E.map (quotU h hℓ)) :=
-    (CFSG.LocalAnalysis.GLTheoremA.T123C.isElemAbelian_map_iff hinj 3 E).2 hE
+    (ASVolI.burnsideC56_tr_isElemAbelian hinj 3 E).2 hE
   have hcard' : Nat.card (E.map (quotU h hℓ)) = 3 ^ 3 := by
     rw [Subgroup.card_map_of_injective hinj, hcard]
   obtain ⟨_, ⟨α, hαE, rfl⟩, -, σ, hσ, -, hpf, hpQ, hK0, hbar, M, hM⟩ :=
@@ -460,7 +457,7 @@ theorem z3Model_SG (hℓ3 : ℓ ≠ 3) (_h3 : 3 ∣ ℓ ^ f + 1) : Z3Model 3 (SG
     rw [← e2]
     exact hγ
   refine z3Data_of_fieldUHom_mem h hℓ hperf hσ hK0 hbar hpf hpQ
-    ((CFSG.LocalAnalysis.GLTheoremA.T123C.isElemAbelian_map_iff hφ 3 E).2 hE)
+    ((ASVolI.burnsideC56_tr_isElemAbelian hφ 3 E).2 hE)
     (by rw [Subgroup.card_map_of_injective hφ, hcard]) (fun s t hs ht => ?_)
     ⟨α, hαE, by change MulAut.congr e⁻¹ α = _; rw [mulAut_congr_inv_apply, hα]⟩
   apply e.injective
@@ -474,7 +471,7 @@ theorem z3UniBranch_holds : Z3UniBranch := by
   obtain ⟨hp3, K, _, _, h, h3, ⟨e⟩⟩ := exists_mulEquiv_SG_of_cover hp hp2 hQ2 hM hO hZ hcat
   subst hp3
   have hperf : commutator (SG h) = ⊤ :=
-    (CFSG.ComponentClassification.Components.quasisimple_of_equiv e.symm hM).1
+    (Open.IsQuasisimple.of_mulEquiv e.symm hM).1
   exact CFSG.LocalAnalysis.GLTheoremA.S267Z.z3Model_congr Nat.prime_three e.symm
     (z3Model_SG h hQ2 hperf hQp h3)
 

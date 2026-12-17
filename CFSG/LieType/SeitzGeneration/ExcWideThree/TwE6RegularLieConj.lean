@@ -10,14 +10,10 @@ public import CFSG.Certificates.CentralKernel
 public import CFSG.Certificates.CosetTableWalkC
 public import CFSG.Certificates.FusionF2
 public import CFSG.Certificates.WordSubgroupHom
-public import CFSG.ClassicalInvolution.ModelFacts.OddCover
 public import CFSG.ClassicalInvolution.ModelFacts.PairFrameExcE8Rank1
 public import CFSG.ClassicalInvolution.ModelFacts.StandardPairDichotomyExcA2Generic
 public import CFSG.ClassicalInvolution.Models.LinearFrames
-public import CFSG.ClassicalInvolution.Models.OrthogonalPairs
-public import CFSG.ClassicalInvolution.Models.Transfer
 public import CFSG.ClassicalInvolution.Models.UnitaryFrames
-public import CFSG.ClassicalInvolution.Models.UnitaryPairs
 public import CFSG.HardMathSupport.Dickson.LocalTwoBalance.Cross.Basic
 public import CFSG.HardMathSupport.Dickson.LocalTwoBalance.Cross.D4Dichotomy
 public import CFSG.HardMathSupport.Dickson.LocalTwoBalance.Cross.E6Isotropic
@@ -79,22 +75,17 @@ public import CFSG.LocalAnalysis.SeitzReduction.LinearPilotTorus
 public import CFSG.Monster.GMS.Fi23Gen
 public import CFSG.Monster.GMS.Fi23GenIso
 public import CFSG.Monster.GMS.Fi23GenSix
-public import CFSG.Monster.GMS.LeechCoh
 public import CFSG.Monster.GMS.LeechCohGroup
 public import CFSG.Monster.GMS.S365Center
-public import CFSG.Monster.GMS.S37
 public import CFSG.Monster.GMS.S4Assembly
-public import CFSG.Monster.GMS.S4CohB
 public import CFSG.Monster.GMS.S5Inputs
 public import CFSG.Quasithin.Background.B216Quotient
-public import CFSG.Quasithin.Background.D2
 public import CFSG.Quasithin.Background.D2Dihedral
 public import CFSG.Quasithin.Background.E3OffenderB
 public import CFSG.Quasithin.Background.F9FiveStruct
 public import CFSG.Quasithin.Background.F9G2
 public import CFSG.Quasithin.Background.F9Geometry
 public import CFSG.Quasithin.EmptyFaithful.GoldschmidtF112ListC
-public import CFSG.Quasithin.EmptyFaithful.S14117
 public import CFSG.Quasithin.EmptyFaithful.S14117Coprime
 public import CFSG.Quasithin.EmptyFaithful.S14117Rank
 public import CFSG.Quasithin.EmptyFaithful.S1414Defs
@@ -155,11 +146,7 @@ public import CFSG.SignalizerFunctorTheorem.CatalogBridge.NormalFormStabilizer
 public import CFSG.SignalizerFunctorTheorem.CatalogBridge.StabilizerLift
 public import CFSG.Sporadic.Co1.Module.Co2Stab
 public import CFSG.Sporadic.J4.QT2LocProof
-public import CFSG.Sporadic.Presentation.Co2Base
-public import CFSG.Sporadic.Presentation.Co2Cover
-public import CFSG.Sporadic.Presentation.Co2Fusion
 public import CFSG.Sporadic.Presentation.Co2FusionInputs
-public import CFSG.Sporadic.Presentation.McLExactData
 public import CFSG.Sporadic.Presentation.McLExactInputs
 public import CFSG.Sporadic.SuzOddCore.GraphData
 public import CFSG.Sporadic.SuzOddCore.SmallActionData
@@ -167,13 +154,6 @@ public import Certificates.Certificate16005
 public import Certificates.Certificate16041
 public import Certificates.Certificate17002
 public import Certificates.Certificate17951
-public import Certificates.Certificate2098
-public import Certificates.Certificate2103
-public import Certificates.Certificate2108
-public import Certificates.Certificate2109
-public import Certificates.Certificate2136
-public import Certificates.Certificate2139
-public import Certificates.Certificate2140
 public import Certificates.Certificate2145
 public import Certificates.Certificate2323
 public import Certificates.Certificate3044
@@ -189,6 +169,24 @@ public import Certificates.Certificate3179
 public import Certificates.Certificate8160
 public import Certificates.Certificate9124
 public import Certificates.Data.E6DiagRegular
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.LieType.Chevalley.TwistedE6FieldTwoRelativeRoots
+public import Certificates.Certificate9102
+public import Certificates.Certificate9103
+public import CFSG.Certificates.KernelBound
+public import CFSG.ClassicalInvolution.Models.Transfer.Orthogonal.Anisotropic
+public import CFSG.ClassicalInvolution.Models.Transfer.Orthogonal.Standard
+public import CFSG.Sporadic.Schreier.Co1GenCheckInputs
+public import CFSG.Sporadic.Schreier.Co1LiftCheckInputs
+public import CFSG.Sporadic.Schreier.Co1LocalOrbitInputs
+public meta import Certificates.Certificate2097
+public meta import Certificates.Certificate2145
+public import Certificates.Kernel.SporSch.HN.Pt2108
+public meta import Certificates.Kernel.SporSch.HN.Pt2108
+public import CFSG.LocalAnalysis.ComponentClassification.AschbacherShapeExclusionTools
+public import CFSG.Monster.GMS.S46A12
+public import CFSG.Monster.GMS.S4FamilyTwoB
+import CFSG.Mathlib.Algebra.BigOperators.Group.Finset.Defs
 
 public noncomputable section
 
@@ -291,7 +289,7 @@ open CFSG.LieType.SeitzGeneration CFSG.LieType.SeitzGeneration.ExcOuterLeOne
 
 theorem rootChar_zpowFamily {L : Type} [Field L] (ζ : Lˣ) (c α : Fin TwistTag.E6.tag.rank → ℤ) :
     rootChar (zpowFamily ζ c ()) α = ζ ^ (∑ i, α i * c i) := by
-  rw [rootChar, ← prod_zpow_eq_zpow_sum_of_group]
+  rw [rootChar, ← prodZpowSum]
   refine Finset.prod_congr rfl fun i _ => ?_
   rw [zpowFamily, ← zpow_mul, mul_comm]
 
@@ -341,8 +339,6 @@ theorem exists_lang_cocycle_familyGroup {L : Type} [Field L] [IsAlgClosed L] {ι
 
 local notation "θ₀" => CFSG.LieType.Chevalley.e6HighestRoot
 
-theorem permLattice_θ₀ : permLattice TwistTag.E6.perm θ₀ = θ₀ := permLattice_e6HighestRoot
-
 theorem smul_cocycleWeyl_highRoot {w v : WeylGroup TwistTag.E6.tag}
     {γ : Fin TwistTag.E6.tag.rank → ℤ} (hw : w • θ₀ = γ)
     (hφ : v • permLattice TwistTag.E6.perm γ = -γ) :
@@ -350,7 +346,7 @@ theorem smul_cocycleWeyl_highRoot {w v : WeylGroup TwistTag.E6.tag}
   rw [mul_smul, mul_smul]
   have h1 : weylTwist TwistTag.E6 w • θ₀ = permLattice TwistTag.E6.perm γ := by
     have := weylTwist_smul_permLattice TwistTag.E6 w θ₀
-    rw [permLattice_θ₀] at this
+    rw [CFSG.LieType.Chevalley.permLattice_e6HighestRoot] at this
     rw [this, hw]
   rw [h1, hφ, smul_neg, inv_smul_eq_iff.2 hw.symm]
 
@@ -425,8 +421,8 @@ theorem image_permLattice_pair : (fun α => permLattice TwistTag.E6.perm α) '' 
   simp only [Set.image_insert_eq, Set.image_singleton, Set.mem_insert_iff, Set.mem_singleton_iff]
   have hneg : permLattice TwistTag.E6.perm (-θ₀) = -θ₀ := by
     rw [show permLattice TwistTag.E6.perm (-θ₀) = -permLattice TwistTag.E6.perm θ₀ from rfl,
-      permLattice_θ₀]
-  rw [permLattice_θ₀, hneg]
+      CFSG.LieType.Chevalley.permLattice_e6HighestRoot]
+  rw [CFSG.LieType.Chevalley.permLattice_e6HighestRoot, hneg]
 
 theorem image_permLattice_parabolicRoots :
     (fun α => permLattice TwistTag.E6.perm α) '' parabolicRoots TwistTag.E6.tag e6LeviNodes =
@@ -441,7 +437,7 @@ theorem image_permLattice_parabolicRoots :
     exact h0
   · rintro ⟨hβ, h0⟩
     refine ⟨permLattice TwistTag.E6.perm β, ⟨hβ.permLattice TwistTag.E6.cartan_perm, ?_⟩,
-      twE6_permLattice_permLattice β⟩
+      HardMathSupport.Dickson.I271.TabBThreeL1.permLattice_perm_perm β⟩
     simp only [permLattice, Function.comp_apply, hperm]
     exact h0
 
@@ -583,18 +579,6 @@ theorem exists_primitiveRoot_nine {L : Type} [Field L] [IsAlgClosed L] (p : ℕ)
   have hu : IsUnit ζ := hζ.isUnit (by norm_num)
   exact ⟨hu.unit, IsPrimitiveRoot.coe_units_iff.1 (by rwa [IsUnit.unit_spec])⟩
 
-theorem map_conj_eq_of_mem_normalizer {Γ : Type*} [Group Γ] {S : Subgroup Γ} {z : Γ}
-    (hz : z ∈ Subgroup.normalizer (S : Set Γ)) : S.map (MulAut.conj z).toMonoidHom = S := by
-  ext x
-  constructor
-  · rintro ⟨y, hy, rfl⟩
-    exact (Subgroup.mem_normalizer_iff.1 hz y).1 hy
-  · intro hx
-    refine ⟨z⁻¹ * x * z, ?_, by simp [MulAut.conj_apply, mul_assoc]⟩
-    have := (Subgroup.mem_normalizer_iff.1 hz (z⁻¹ * x * z)).2
-    apply this
-    simpa [mul_assoc] using hx
-
 theorem exists_fixed_conj_rootSL2 {L : Type} [Field L] [IsAlgClosed L] (p f : ℕ) [Fact p.Prime]
     [CharP L p] (hf : 1 ≤ f) (hp3 : p ≠ 3) {v : WeylGroup TwistTag.E6.tag}
     {g0 : ModGL TwistTag.E6.tag L} (hg0C : g0 ∈ adjointGroup TwistTag.E6.tag L)
@@ -669,7 +653,7 @@ theorem exists_fixed_conj_rootSL2 {L : Type} [Field L] [IsAlgClosed L] (p f : �
     have hconj : (MulAut.conj (h₀ * (z₁ * z₂))).toMonoidHom =
         (MulAut.conj h₀).toMonoidHom.comp (MulAut.conj (z₁ * z₂)).toMonoidHom := by
       ext x; simp [MulAut.conj_apply, mul_assoc]
-    rw [hconj, ← Subgroup.map_map, map_conj_eq_of_mem_normalizer hzN, hh₀]
+    rw [hconj, ← Subgroup.map_map, map_conj_eq_of_mem_normalizer' hzN, hh₀]
     have hconj' : (MulAut.conj (g0 * canonicalRep (coxeterSystem TwistTag.E6.tag) L w)).toMonoidHom =
         (MulAut.conj g0).toMonoidHom.comp
           (MulAut.conj (canonicalRep (coxeterSystem TwistTag.E6.tag) L w)).toMonoidHom := by

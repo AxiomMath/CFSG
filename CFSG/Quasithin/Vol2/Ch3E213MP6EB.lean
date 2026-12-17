@@ -287,7 +287,7 @@ theorem swap_word : swap (0 : Fin 6) 1 = zA' * zB' * zA * zB' * zA * zA' * zB' :
 
 theorem isCycle_c6 : c6.IsCycle := List.isCycle_formPerm (by decide) (by decide)
 
-theorem support_c6 : c6.support = Finset.univ := by decide +kernel
+theorem support_c6 : c6.supportFinset = Finset.univ := by decide +kernel
 
 theorem c6_zero : c6 0 = 1 := by decide
 
@@ -316,3 +316,16 @@ theorem sup_Z6_conj_eq_top : Z6 ⊔ CFSG.conjugate Z6 x0 = ⊤ := by
   · exact hs
 
 end CFSG.Quasithin.Ch3E213M.P6E
+
+end
+
+namespace CFSG.Quasithin.RonanE27
+open Equiv
+open CFSG.Quasithin
+open CFSG.Quasithin.Ch3E213M.P6E
+open CFSG.QuasithinUnique
+open CFSG.QuasithinUnique.Borel252.A6
+
+public theorem zA_mem_Z6 : zA ∈ Z6 := Or.inl ⟨zA_mem_VA, zA_mem_VB⟩
+
+end CFSG.Quasithin.RonanE27

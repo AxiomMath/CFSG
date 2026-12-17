@@ -4,6 +4,9 @@ public import CFSG.RankThree.PartTwo.Sec4.Item417Res3ProofIn
 public import CFSG.RankThree.PartTwo.Sec4.Item417Res5ProofTools
 public import CFSG.RankThree.Native.ONTripleRed
 import CFSG.RankThree.PartTwo.Sec13.Item134ONProof
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.RankThree.PartTwo.Sec13.Item136PGL
 
 public section
 
@@ -16,16 +19,6 @@ open CFSG CFSG.RankThree CFSG.RankThree.LocalRank CFSG.RankThree.PartTwo CFSG.Bl
 namespace Res417Five
 
 open CFSG.RankThree.Native.ONTriple
-
-theorem isElemAbelian_zpowers_of_cube {Y : Type*} [Group Y] {x : Y} (hx : x ^ 3 = 1) :
-    CFSG.Assembly.IsElemAbelian 3 (Subgroup.zpowers x) := by
-  refine ⟨⟨⟨fun a b => Subtype.ext ?_⟩⟩, fun g hg => ?_⟩
-  · obtain ⟨i, hi⟩ := Subgroup.mem_zpowers_iff.mp a.2
-    obtain ⟨j, hj⟩ := Subgroup.mem_zpowers_iff.mp b.2
-    change (a : Y) * b = b * a
-    rw [← hi, ← hj, ← zpow_add, ← zpow_add, add_comm]
-  · obtain ⟨i, rfl⟩ := Subgroup.mem_zpowers_iff.mp hg
-    rw [← zpow_natCast, ← zpow_mul, mul_comm, zpow_mul, zpow_natCast, hx, one_zpow]
 
 section Model
 
@@ -61,9 +54,9 @@ theorem exists_isE27_model : ∃ D : Subgroup GM, Late.IsE27 D := by
   set Y := Subgroup.zpowers (xG 0) ⊔ Subgroup.zpowers zG with hY
   refine ⟨Y ⊔ Subgroup.zpowers x, ?_, ?_⟩
   · have hYe : CFSG.Assembly.IsElemAbelian 3 Y :=
-      isElemAbelian_sup_zpowers_cube (isElemAbelian_zpowers_of_cube hy3) hz3
+      isElemAbelian_sup_zpowers (Quasithin.SBd19F.isElemAbelian_zpowers_of_cube hy3) hz3
         fun a _ => (zG_central a).symm
-    refine isElemAbelian_sup_zpowers_cube hYe hx3 fun a ha => ?_
+    refine isElemAbelian_sup_zpowers hYe hx3 fun a ha => ?_
     have hxC : Y ≤ Subgroup.centralizer ({x} : Set GM) := by
       refine sup_le (Subgroup.zpowers_le.mpr
         (Subgroup.mem_centralizer_singleton_iff.mpr hxy.symm)) (Subgroup.zpowers_le.mpr
@@ -144,7 +137,7 @@ theorem IsInnerInConf417.exists_centralizer_not_mem (h : IsInnerInConf417 L A E 
   have hl3 : l ^ 3 = 1 := by
     have hc : (⟨l ^ 3, L.pow_mem hl 3⟩ : L) ∈ Subgroup.center L := by
       refine mem_center_of_forall (L.pow_mem hl 3) fun x hx => ?_
-      have h1 := conj_pow_eq hl hal 3 x hx
+      have h1 := conj_pow_eq_of_forall hl hal 3 x hx
       rw [ha3] at h1
       simpa using h1.symm
     have h9 := pow_card_eq_one' (G := Subgroup.center L) (x := ⟨_, hc⟩)
@@ -205,7 +198,7 @@ theorem item417InONRank_holds :
   set ι : CFSG.RankThree.Native.ONTriple.GM →* G := L.subtype.comp ψ.symm.toMonoidHom with hι
   have hιinj : Function.Injective ι := L.subtype_injective.comp ψ.symm.injective
   have hιL : ∀ g, ι g ∈ L := fun g => (ψ.symm g).2
-  have hD : Late.IsE27 (D'.map ι) := ⟨isElemAbelian_map ι hD'.1,
+  have hD : Late.IsE27 (D'.map ι) := ⟨LocalAnalysis.RankThreeTheoremC.r1s_isElemAbelian_map ι hD'.1,
     by rw [Subgroup.card_map_of_injective hιinj, hD'.2]⟩
   have hS2 : IsPGroup 2 (S'.map ι) := hS'2.map ι
   have hS1 : S'.map ι ≠ ⊥ := fun hb =>

@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.StandardType.GGQTwoE6HeartRoots
 public import CFSG.LocalAnalysis.StandardType.GGQTwoE6HeartBfs
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
 
 public section
 
@@ -181,15 +182,6 @@ private theorem ggE6g_surjective (hroots : Certificates.E6Heart.rootsOk () = tru
   rw [SimpleGraph.ConnectedComponent.mem_supp_iff] at ha
   exact ha
 
-private theorem ggE6g_natCard_mem_list (l : List ℕ) (h : l.Nodup) :
-    Nat.card {j : ℕ // j ∈ l} = l.length := by
-  have h1 : Nat.card {j : ℕ // j ∈ l} = Nat.card {j : ℕ // j ∈ l.toFinset} :=
-    Nat.card_congr (Equiv.subtypeEquivRight (fun j => List.mem_toFinset.symm))
-  have h2 : Nat.card {j : ℕ // j ∈ l.toFinset} = l.toFinset.card := by
-    rw [Nat.card_eq_fintype_card]
-    exact Fintype.card_coe l.toFinset
-  rw [h1, h2, List.toFinset_card_of_nodup h]
-
 private noncomputable def ggE6g_suppEquiv (hroots : Certificates.E6Heart.rootsOk () = true)
     (t : Fin 243)
     (hcl : ∀ i ∈ ggE6g_pm t, Certificates.E6Heart.closedIn (ggE6g_pm t)
@@ -236,7 +228,7 @@ private theorem ggE6g_compSize_eq (hroots : Certificates.E6Heart.rootsOk () = tr
       (Certificates.E6Heart.compOf (ggE6g_pm t) i.1).length := by
   rw [compSize]
   rw [Nat.card_congr (ggE6g_suppEquiv hroots t hcl i)]
-  exact ggE6g_natCard_mem_list (Certificates.E6Heart.compOf (ggE6g_pm t) i.1)
+  exact card_mem_list (Certificates.E6Heart.compOf (ggE6g_pm t) i.1)
     (compOf_nodup (ggE6g_pm t) i.1 (phiL_nodup (Certificates.E6Heart.repL t)))
 
 private noncomputable def ggE6g_yOfEquiv : Fin 243 ≃ H :=

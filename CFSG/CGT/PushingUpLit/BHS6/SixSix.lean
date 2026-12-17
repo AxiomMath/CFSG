@@ -1,6 +1,8 @@
 module
 
 public import CFSG.CGT.PushingUpLit.BHS6.SixFour
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Shared.Open.LocalVocabulary_7
 
 public section
 
@@ -103,12 +105,12 @@ theorem six_six (hG : CharTwo G) (hT : IsSylowOf 2 T G) (hE : IsBTBlock G T E) :
   have hCG : C ≤ G := inf_le_left
   have hCz : C ≤ Subgroup.centralizer (W : Set Γ) := inf_le_right
   have hEG : E ≤ G := hE.le
-  have hEW : E ≤ Subgroup.normalizer (W : Set Γ) := le_normalizer_pCoreOf_self E
-  have hGQ : G ≤ Subgroup.normalizer (Q : Set Γ) := le_normalizer_pCoreOf_self' G
+  have hEW : E ≤ Subgroup.normalizer (W : Set Γ) := AGLEmbeddingD2.le_normalizer_twoCore E
+  have hGQ : G ≤ Subgroup.normalizer (Q : Set Γ) := AGLEmbeddingD2.le_normalizer_twoCore G
   have hWQ : W ≤ Q := by
     have := (six_four_a hG hT hE).2
     rw [blockW_eq_pCoreOf hE] at this
-    exact this.trans (C1GN.omegaOneCenterOf_le_self _)
+    exact this.trans (RankThree.PartTwo.Sec15.SimsBaumann.sbl2triv_omega_le _)
   have hBE : baum T ≤ Subgroup.normalizer (E : Set Γ) := baum_le_normalizer_of_isBTBlock hE
   have hBW : baum T ≤ Subgroup.normalizer (W : Set Γ) :=
     hBE.trans (CFSG.LieType.BorelTits.normalizer_le_normalizer_pCoreOf 2 E)
@@ -156,8 +158,8 @@ theorem six_six (hG : CharTwo G) (hT : IsSylowOf 2 T G) (hE : IsBTBlock G T E) :
     exact W.mul_mem hw3 hω₁
   have hD2 : IsPGroup 2 ↥D := (isPGroup_stabQW hG hWQ).to_le hDstab
   have hDN : baum T ⊔ E ≤ Subgroup.normalizer (D : Set Γ) :=
-    sup_le (fun g hg => mem_normalizer_commutator (hBE hg) (hBC hg))
-      (fun g hg => mem_normalizer_commutator (Subgroup.le_normalizer hg) (hEC hg))
+    sup_le (fun g hg => mem_normalizer_commutator_of_mem (hBE hg) (hBC hg))
+      (fun g hg => mem_normalizer_commutator_of_mem (Subgroup.le_normalizer hg) (hEC hg))
   have hDE : D ≤ Subgroup.normalizer (E : Set Γ) :=
     six_three hT hE (hDC.trans hCG) hD2 hDN
   have hres : opResidual 2 (E ⊔ D) = E :=
@@ -179,7 +181,7 @@ theorem six_six (hG : CharTwo G) (hT : IsSylowOf 2 T G) (hE : IsBTBlock G T E) :
       rw [opResidual_conjSub, opResidual_eq_of_isBTBlock hE]
     rwa [h2] at h1
   intro c hc
-  exact mem_normalizer_of_conjSub_le (key c hc) (key c⁻¹ (C.inv_mem hc))
+  exact FourTwoTools.mem_normalizer_of_conjSub_le (key c hc) (key c⁻¹ (C.inv_mem hc))
 
 end Finite
 

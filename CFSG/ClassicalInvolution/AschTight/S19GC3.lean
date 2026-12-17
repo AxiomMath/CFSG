@@ -4,6 +4,7 @@ public import CFSG.ClassicalInvolution.Asc77.AscS24FG0C
 public import CFSG.ClassicalInvolution.AschTight.S19GC1
 public import CFSG.ClassicalInvolution.AschTight.S19GC2
 public import CFSG.ClassicalInvolution.AschTight.S19GCore
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -18,15 +19,6 @@ section Iso
 
 variable {K E : Type*} [Group K] [Group E]
 
-theorem centralizer_map_mulEquiv (e : K ≃* E) (S : Subgroup K) :
-    Subgroup.centralizer (S.map e.toMonoidHom : Set E) =
-      (Subgroup.centralizer (S : Set K)).map e.toMonoidHom := by
-  refine le_antisymm (fun x hx => ?_) (map_centralizer_le e.toMonoidHom S)
-  refine ⟨e.symm x, Subgroup.mem_centralizer_iff.mpr fun s hs => ?_, e.apply_symm_apply x⟩
-  apply e.injective
-  rw [map_mul, map_mul, MulEquiv.apply_symm_apply]
-  exact Subgroup.mem_centralizer_iff.mp hx (e s) ⟨s, hs, rfl⟩
-
 theorem nonempty_centralizer_equiv {M : Type*} [Group M] (f : K →* E) (hf : Function.Bijective f)
     (S : Subgroup K) (g : K) (Φ' : M →* K) (hΦ' : Function.Injective Φ')
     (hC : Subgroup.centralizer (S : Set K) = Φ'.range) :
@@ -38,7 +30,7 @@ theorem nonempty_centralizer_equiv {M : Type*} [Group M] (f : K →* E) (hf : Fu
   have hinj : Function.Injective (e.toMonoidHom.comp Φ') := e.injective.comp hΦ'
   have hrange : Subgroup.centralizer (((conjSub g S).map f : Subgroup E) : Set E) =
       (e.toMonoidHom.comp Φ').range := by
-    rw [hmap, centralizer_map_mulEquiv, hC, MonoidHom.map_range]
+    rw [hmap, centralizer_map_mulEquiv_toMonoidHom, hC, MonoidHom.map_range]
   exact ⟨(MulEquiv.subgroupCongr hrange).trans (MonoidHom.ofInjective hinj).symm⟩
 
 end Iso

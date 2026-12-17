@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.Foote5HallInd
 public import CFSG.LocalAnalysis.ComponentClassification.HallQ8Fin
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -32,11 +33,11 @@ theorem exists_setup (h : Q8Cfg D c)
     rw [show (2 : ℕ) ^ 2 = 2 + 2 by rfl, pow_add, sq, hxsq]
     exact cz_mul_cz h.h4
   have hR2 : IsPGroup 2 (D ⊔ zpowers x : Subgroup G) :=
-    h.isPGroup_D.to_sup_of_normal_left' (isPGroup_zpowers_of_pow hx4) (zpowers_le.mpr hxN)
+    h.isPGroup_D.to_sup_of_normal_left' (HSFLit.Sec8.isPGroup_zpowers_of_pow hx4) (zpowers_le.mpr hxN)
   obtain ⟨S, hS, hRS⟩ :=
-    FooteLit.exists_isSylowOf_ge_of_le (le_top : (D ⊔ zpowers x : Subgroup G) ≤ ⊤) hR2
+    GH74.Generic.BProg.B2.twoSided_exists_isSylowOf_ge (le_top : (D ⊔ zpowers x : Subgroup G) ≤ ⊤) hR2
   have hDS : D ≤ S := le_sup_left.trans hRS
-  have hxS : x ∈ S := hRS (mem_sup_right (mem_zpowers x))
+  have hxS : x ∈ S := hRS (Subgroup.mem_sup_right (mem_zpowers x))
   obtain ⟨l, hl⟩ := conj_refl h hxN huD huK
   obtain ⟨hinv, hodd⟩ := struct_inv h hS hDS hxS hTh hxD huD huK hl
   exact ⟨S, x, u, l, ⟨⟨hS, hDS, huD, huK, hxS, hTh, hxD,

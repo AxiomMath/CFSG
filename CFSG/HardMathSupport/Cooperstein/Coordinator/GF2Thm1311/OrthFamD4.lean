@@ -1,6 +1,7 @@
 module
 
 public import CFSG.HardMathSupport.Cooperstein.Coordinator.GF2Thm1311.OrthKlein
+import CFSG.Mathlib.GroupTheory.Perm.DomMulAct
 
 public section
 
@@ -39,53 +40,6 @@ theorem exists_conj_mem_of_odd_index {R : Type*} [Group R] [Finite R] {H : Subgr
     rw [this] at h2
     have h3 := H.inv_mem h2
     simpa [mul_assoc] using h3
-
-theorem ncard_orbit_odd {A X : Type*} [Group A] [MulAction A X] {F y z : X}
-    (hsub : ∀ a : A, a • F = F ∨ a • F = y ∨ a • F = z) {κ : A} (hκF : κ • F = F)
-    (hκy : κ • y = z) (hκz : κ • z = y) (hyz : y ≠ z) :
-    Odd (MulAction.orbit A F).ncard := by
-  have hFy : F ≠ y := by
-    intro h
-    apply hyz
-    rw [← hκy, ← h, hκF, h]
-  have hFz : F ≠ z := by
-    intro h
-    apply hyz
-    rw [← hκz, ← h, hκF, h]
-  by_cases hy : ∃ a : A, a • F = y
-  · obtain ⟨a, ha⟩ := hy
-    have hz : (κ * a) • F = z := by rw [mul_smul, ha, hκy]
-    have : MulAction.orbit A F = {F, y, z} := by
-      ext x
-      constructor
-      · rintro ⟨b, rfl⟩
-        rcases hsub b with h | h | h <;> simp [h]
-      · intro hx
-        rcases hx with rfl | rfl | rfl
-        · exact MulAction.mem_orbit_self _
-        · exact ⟨a, ha⟩
-        · exact ⟨κ * a, hz⟩
-    rw [this, Set.ncard_eq_three.mpr ⟨F, y, z, hFy, hFz, hyz, rfl⟩]
-    exact ⟨1, rfl⟩
-  · push Not at hy
-    have hz : ∀ a : A, a • F ≠ z := by
-      intro a ha
-      apply hy (κ * a)
-      rw [mul_smul, ha, hκz]
-    have : MulAction.orbit A F = {F} := by
-      ext x
-      constructor
-      · rintro ⟨b, rfl⟩
-        rcases hsub b with h | h | h
-        · simp [h]
-        · exact absurd h (hy b)
-        · exact absurd h (hz b)
-      · intro hx
-        rw [Set.mem_singleton_iff] at hx
-        rw [hx]
-        exact MulAction.mem_orbit_self _
-    rw [this, Set.ncard_singleton]
-    exact ⟨0, rfl⟩
 
 
 theorem kleinBigInv_POmegaPlus_four {X : Type} [Group X] {m : ℕ} (hm : m ≠ 2)

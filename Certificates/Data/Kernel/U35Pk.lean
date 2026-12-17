@@ -245,12 +245,6 @@ namespace U35Pk
 theorem strictB_eq (y : Nat) (k : Nat → Bool) : strictB y k = k y := by
   cases y <;> rfl
 
-theorem strictN_eq (y : Nat) (k : Nat → Nat) : strictN y k = k y := by
-  cases y <;> rfl
-
-theorem bAnd_eq (a b : Bool) : bAnd(a, b) = (a && b) := by
-  cases a <;> rfl
-
 theorem allR_succ (f : Nat → Bool) (n lo : Nat) :
     allR f (n + 1) lo = (f lo && allR f n (lo + 1)) := by
   change bAnd(f lo, strictB (Nat.add lo 1) (allR f n)) = _
@@ -332,7 +326,7 @@ theorem covR_app (NP UP LP : Nat) (m : Nat) : ∀ (k : Nat) (L1 L2 : List Nat) (
       | cons x t =>
         change bAnd(entOK NP UP LP x k, covR NP UP LP m (k + 1) t) = true at h1
         change bAnd(entOK NP UP LP x k, covR NP UP LP (m + n) (k + 1) (t ++ L2)) = true
-        rw [bAnd_eq, Bool.and_eq_true] at h1 ⊢
+        rw [CFSG.KC.C690.gcBA, Bool.and_eq_true] at h1 ⊢
         exact ⟨h1.1, ih (k + 1) t L2 n h1.2 (by rw [e]; exact h2)⟩
 
 theorem covC_eq (n k : Nat) (L : List Nat) :

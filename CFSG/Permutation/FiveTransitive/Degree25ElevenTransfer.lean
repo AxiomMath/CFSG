@@ -2,6 +2,7 @@ module
 
 public import CFSG.Permutation.FiveTransitive.Degree25DoubleElevenLocalSupport
 public import CFSG.Permutation.FiveTransitive.Degree25StabilizerFinalFactor
+import Mathlib.Data.Fintype.CardEmbedding
 
 public section
 

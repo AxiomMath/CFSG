@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Th.SylowEndBt
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Th.SylowEndExt
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Cyclic.Subgroup
 
 public section
 
@@ -117,7 +119,7 @@ theorem ThCyc.blk_extremal
     ∀ x ∈ S ⊔ Bp A t, (g⁻¹ * t * g) * x * (g⁻¹ * t * g)⁻¹ * x⁻¹ ∈ A := by
   obtain ⟨-, hcard, hPeq, -, d₁, hd₁, hu⟩ := H.ext_extremal_of_card W W2 hD hAb hZ
     (H.isPGroup_S_sup_Bp W)
-    (sup_le le_sup_left (zpowers_le.2 (mem_sup_right (H.t_mem_Bp W W2)))) le_sup_right
+    (sup_le le_sup_left (zpowers_le.2 (Subgroup.mem_sup_right (H.t_mem_Bp W W2)))) le_sup_right
     (H.S_sup_Bp_le_normalizer W) hR huP
   set u := g⁻¹ * t * g with hu_def
   have hd₁Bp := H.D_le_Bp W W2 hD hd₁
@@ -138,7 +140,7 @@ theorem ThCyc.blk_extremal
       exact H.D_alphaTau_mem_A W W2 hD hbt (fun a ha => H.exists_comm_bt W W2 hD ha) hcard hd
   intro x hx
   have hRnorm : (S ⊔ Bp A t) ⊓ centralizer ({u} : Set G) ≤ normalizer (D : Set G) :=
-    inf_le_left.trans ((H.S_sup_Bp_le_normalizer W).trans (le_normalizer_of_conj_mem hD.norm))
+    inf_le_left.trans ((H.S_sup_Bp_le_normalizer W).trans (le_normalizer_of_conj hD.norm))
   have hx' : x ∈ D ⊔ (S ⊔ Bp A t) ⊓ centralizer ({u} : Set G) := by
     rw [sup_comm, ← hPeq]
     exact hx
@@ -183,7 +185,7 @@ theorem ThCyc.blk_cons_t {g d₁ : G} (hd₁ : d₁ ∈ D) (hu : g⁻¹ * t * g 
     calc d₁ ^ 2 = (theta t d₁)⁻¹ * (theta t d₁ * d₁ ^ 2) := by group
       _ = (theta t d₁)⁻¹ := by rw [h2, mul_one]
       _ = theta t d₁ := inv_eq_of_mul_eq_one_right hθ2
-  · have h := hBLK s (mem_sup_left hs)
+  · have h := hBLK s (Subgroup.mem_sup_left hs)
     rw [hu] at h
     have hts : t * s = s * t := H.comm_of_mem_L (W.S_le hs)
     have e : (d₁ * t) * s * (d₁ * t)⁻¹ * s⁻¹ = d₁ * (t * s * t⁻¹) * d₁⁻¹ * s⁻¹ := by group
@@ -216,7 +218,7 @@ theorem ThCyc.blk_cons_bt (hb : ∀ d ∈ D, b * d * b⁻¹ = d⁻¹) {g d₁ : 
         _ = d₁ * (theta t d₁ * d₁⁻¹) := by group
         _ = 1 := hu2
     exact (H.D_theta_eq_one_iff W W2 hD hd₁).1 hθ1
-  · have h := hBLK s (mem_sup_left hs)
+  · have h := hBLK s (Subgroup.mem_sup_left hs)
     rw [hu] at h
     have hts : t * s = s * t := H.comm_of_mem_L (W.S_le hs)
     have e : (d₁ * (b * t)) * s * (d₁ * (b * t))⁻¹ * s⁻¹ =
@@ -234,7 +236,7 @@ theorem ThCyc.not_extremal_Db
     (hR : 2 * Nat.card S ≤ Nat.card ↥((S ⊔ Bp A t) ⊓ centralizer ({g⁻¹ * t * g} : Set G)))
     (huP : g⁻¹ * t * g ∈ S ⊔ Bp A t) : False := by
   obtain ⟨hnD, hcard, -⟩ := H.ext_extremal_of_card W W2 hD hAb hZ (H.isPGroup_S_sup_Bp W)
-    (sup_le le_sup_left (zpowers_le.2 (mem_sup_right (H.t_mem_Bp W W2)))) le_sup_right
+    (sup_le le_sup_left (zpowers_le.2 (Subgroup.mem_sup_right (H.t_mem_Bp W W2)))) le_sup_right
     (H.S_sup_Bp_le_normalizer W) hR huP
   have hCeq := inf_centralizer_mul_eq hD.comm (v := b) hd₁
   refine H.false_of_card_eq W W2 hD hEl (g := g) ?_ hnD ?_

@@ -56,3 +56,41 @@ theorem le_normalizer_yamadaL₆ (d : G2Data L K) (t : G) :
 end Defs
 
 end CFSG.LocalAnalysis.EvenBN.G2
+
+end
+
+namespace CFSG.LocalAnalysis.EvenBN.G2.Setup
+open Subgroup
+open scoped commutatorElement Pointwise
+variable {G : Type} [Group G] [Finite G] {L : Subgroup G} {t : G} {K : Type} [Field K] [Finite K] [CharP K 2]
+
+omit [Finite K] in
+public theorem isPGroup_yamadaL₆ (d : G2Data L K) (t : G) : IsPGroup 2 (yamadaL₆ d t) :=
+  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
+  LieType.BorelTits.pCoreOf_isPGroup 2 _
+
+end CFSG.LocalAnalysis.EvenBN.G2.Setup
+
+namespace CFSG.LocalAnalysis.EvenBN.G2.Setup
+open Subgroup
+open scoped commutatorElement Pointwise
+variable {G : Type} [Group G] [Finite G] {L : Subgroup G} {f : ℕ} {t : G} {K : Type} [Field K] [Finite K] [CharP K 2]
+
+omit [Finite K] in
+public theorem S_le_normalizer_yamadaL₆ (h : Setup G L f t) (d : G2Data L K) :
+    d.S ≤ normalizer (yamadaL₆ d t : Set G) :=
+  (h.S_le_normalizer_yamadaL₂ d).trans (le_normalizer_yamadaL₆ d t)
+
+end CFSG.LocalAnalysis.EvenBN.G2.Setup
+
+namespace CFSG.LocalAnalysis.EvenBN.G2.Setup
+open Subgroup
+open scoped commutatorElement Pointwise
+variable {G : Type} [Group G] [Finite G] {L : Subgroup G} {f : ℕ} {t : G} {K : Type} [Field K] [Finite K] [CharP K 2]
+
+omit [Finite K] in
+public theorem yamadaR₆_le_normalizer_yamadaL₂ (h : Setup G L f t) (d : G2Data L K) :
+    yamadaR₆ d t ≤ normalizer (yamadaL₂ d t : Set G) :=
+  sup_le (yamadaL₆_le d t) (h.S_le_normalizer_yamadaL₂ d)
+
+end CFSG.LocalAnalysis.EvenBN.G2.Setup

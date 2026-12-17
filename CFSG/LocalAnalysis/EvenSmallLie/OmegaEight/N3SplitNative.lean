@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.EvenSmallLie.OmegaEight.N3SplitModel
 public import CFSG.LocalAnalysis.EvenSmallLie.OmegaEight.N3SplitFix
+import CFSG.Shared.Init.Data.Array.Lemmas
 
 public section
 
@@ -120,7 +121,7 @@ theorem zfixCount_le (hE : enumOK gs E = true) {s : GL12} {sK : ℕ} (hs : Rep s
     refine ⟨(mulVecK_iff_toVec hs hw).1 hfix, fun c hc hcs => ?_⟩
     obtain ⟨i, hi, hri⟩ := Enum.exists_key hE hc
     have hmem : E.keys.getD i 0 ∈ E.keys.toList := by
-      rw [getD_mem hi]
+      rw [KS.Prim77.getD_of_lt hi]
       exact Array.getElem_mem_toList hi
     have := hcond _ ⟨hmem, by simpa using (commute_iff_key hri hs).1 hcs⟩
     exact (mulVecK_iff_toVec hri hw).1 this
@@ -170,7 +171,7 @@ theorem not_isCand_of_avoidCheck {hs : Array (ℕ × ℕ)} {EY : Enum} (hE : enu
   have hcb := candB_of_isCand hE hri hc
   simp only [avoidCheck, Array.all_eq_true, Bool.not_eq_true'] at h
   have := h i hi
-  rw [← getD_mem hi] at this
+  rw [← KS.Prim77.getD_of_lt hi] at this
   rw [this] at hcb
   exact Bool.false_ne_true hcb
 
@@ -270,16 +271,16 @@ theorem conj_of_maxCheck (hE : enumOK gs E = true) {tK : ℕ} (h : maxCheck E tK
   simp only [maxCheck, Array.all_eq_true, Bool.or_eq_true, bne_iff_ne, ne_eq,
     Array.any_eq_true, beq_iff_eq] at h
   rcases h i hi with ((((h1 | h1) | h1) | h1) | ⟨j, hj, h1⟩)
-  · rw [← getD_mem hi] at h1
+  · rw [← KS.Prim77.getD_of_lt hi] at h1
     exact absurd ((hri.mul hri).key_unique (by rw [hs2]; exact rep_one) (mulK_lt _ _) idK_lt) h1
-  · rw [← getD_mem hi] at h1
+  · rw [← KS.Prim77.getD_of_lt hi] at h1
     exact absurd (by rw [fixCountF_eq, ← card_fixM_eq, hri, hfix]; norm_num) h1
-  · rw [← getD_mem hi] at h1
+  · rw [← KS.Prim77.getD_of_lt hi] at h1
     exact absurd (by rw [← card_inf_centralizer_eq hE hri, hcs]; norm_num) h1
-  · rw [← getD_mem hi] at h1
+  · rw [← KS.Prim77.getD_of_lt hi] at h1
     exact absurd (by rw [← card_burnSet_eq hE hri, ← card_burnSet_eq hE ht, hb]) h1
   · obtain ⟨y, hy, hry⟩ := Enum.exists_mem hE j hj
-    rw [← getD_mem hi, ← getD_mem hj] at h1
+    rw [← KS.Prim77.getD_of_lt hi, ← KS.Prim77.getD_of_lt hj] at h1
     exact ⟨y, hy, conj_of_key hri ht hry h1⟩
 
 end CFSG.EvenSmallLie.OmegaEight.N3Split

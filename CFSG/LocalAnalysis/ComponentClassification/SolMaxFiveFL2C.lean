@@ -94,6 +94,6 @@ theorem sup_pPrimeCore_eq_of_oddQuotAction_eq_one {A : Type*} [Group A] [Nontriv
       change m = (y : X) * ((y : X)⁻¹ * m)
       group
     rw [hm']
-    exact mul_mem (mem_sup_left hyJ) (mem_sup_right ⟨_, h1, rfl⟩)
+    exact mul_mem (Subgroup.mem_sup_left hyJ) (Subgroup.mem_sup_right ⟨_, h1, rfl⟩)
 
 end CFSG.ComponentClassification.SolMax.FiveFL2

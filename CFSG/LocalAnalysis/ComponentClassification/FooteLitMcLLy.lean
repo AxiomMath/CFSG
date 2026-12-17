@@ -4,6 +4,10 @@ public import CFSG.LocalAnalysis.ComponentClassification.FooteLitFooteM
 public import CFSG.ClassicalInvolution.SmallCases.Sporadic.LyAssembly
 public import CFSG.ClassicalInvolution.SmallCases.Sporadic.McL
 public import CFSG.LocalAnalysis.ComponentClassification.HSFLitSporadicBase
+import CFSG.Mathlib.GroupTheory.SpecificGroups.KleinFour
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.KleinFour
 
 public section
 
@@ -14,28 +18,12 @@ open CFSG Subgroup CFSG.ComponentClassification.UnbalancedLayer
 open CFSG.Sporadic.Schreier (centralizerIn mem_centralizerIn map_centralizer_subtype)
 open scoped commutatorElement
 
-theorem centralizer_conj_eq {Y : Type*} [Group Y] (r c : Y) :
-    (centralizer ({r} : Set Y)).map (MulAut.conj c).toMonoidHom =
-      centralizer ({c * r * c⁻¹} : Set Y) := by
-  ext x
-  simp only [mem_map, mem_centralizer_singleton_iff, MulEquiv.coe_toMonoidHom, MulAut.conj_apply]
-  constructor
-  · rintro ⟨y, hy, rfl⟩
-    calc c * y * c⁻¹ * (c * r * c⁻¹) = c * (y * r) * c⁻¹ := by group
-      _ = c * (r * y) * c⁻¹ := by rw [hy]
-      _ = c * r * c⁻¹ * (c * y * c⁻¹) := by group
-  · intro hx
-    refine ⟨c⁻¹ * x * c, ?_, by group⟩
-    calc c⁻¹ * x * c * r = c⁻¹ * (x * (c * r * c⁻¹)) * c := by group
-      _ = c⁻¹ * ((c * r * c⁻¹) * x) * c := by rw [hx]
-      _ = r * (c⁻¹ * x * c) := by group
-
 theorem isQuasisimple_centralizer_conj {Y : Type*} [Group Y] {r : Y}
     (h : Open.IsQuasisimple ↥(centralizer ({r} : Set Y))) (c : Y) :
     Open.IsQuasisimple ↥(centralizer ({c * r * c⁻¹} : Set Y)) := by
   have e := ((centralizer ({r} : Set Y)).equivMapOfInjective (MulAut.conj c).toMonoidHom
-    (MulAut.conj c).injective).trans (MulEquiv.subgroupCongr (centralizer_conj_eq r c))
-  exact ClassicalInvolution.isQuasisimple_of_mulEquiv e h
+    (MulAut.conj c).injective).trans (MulEquiv.subgroupCongr (conjugation_centralizer_singleton_eq r c))
+  exact RankThreeCoreUniqueness.Helpers.quasisimple_of_mulEquiv e h
 
 theorem isQuasisimple_centralizer_of_mulEquiv {X Y : Type*} [Group X] [Group Y] (e : X ≃* Y)
     {x : X} (h : Open.IsQuasisimple ↥(centralizer ({e x} : Set Y))) :
@@ -52,7 +40,7 @@ theorem isQuasisimple_centralizer_of_mulEquiv {X Y : Type*} [Group X] [Group Y] 
       rw [map_mul, map_mul, MulEquiv.apply_symm_apply, hy]
   have e' := ((centralizer ({x} : Set X)).equivMapOfInjective e.toMonoidHom e.injective).trans
     (MulEquiv.subgroupCongr hmap)
-  exact ClassicalInvolution.isQuasisimple_of_mulEquiv e'.symm h
+  exact RankThreeCoreUniqueness.Helpers.quasisimple_of_mulEquiv e'.symm h
 
 theorem isQuasisimple_centralizer_of_mulEquiv_all {X Y : Type} [Group X] [Group Y] (e : X ≃* Y)
     (h : ∀ y : Y, orderOf y = 2 → Open.IsQuasisimple ↥(centralizer ({y} : Set Y))) (x : X)
@@ -65,7 +53,7 @@ theorem isQuasisimple_centralizer_of_sylow_cover {M : Type} [Group M] (H : Subgr
     (hK : centralizerIn H r = K) (hq : Open.IsQuasisimple K) (y : H) (hy : orderOf y = 2) :
     Open.IsQuasisimple ↥(centralizer ({y} : Set H)) := by
   have hr' : Open.IsQuasisimple ↥(centralizer ({(⟨r, hr⟩ : H)} : Set H)) :=
-    ClassicalInvolution.isQuasisimple_of_mulEquiv (HSFLit.centralizerEquivIn H hr hK).symm hq
+    RankThreeCoreUniqueness.Helpers.quasisimple_of_mulEquiv (HSFLit.centralizerEquivIn H hr hK).symm hq
   obtain ⟨c, hc, hyc⟩ := ClassicalInvolution.cover_of_sylow H S hS hidx r hSr y y.2
     (by rw [Subgroup.orderOf_coe]; exact hy)
   have e : y = ⟨c, hc⟩ * ⟨r, hr⟩ * (⟨c, hc⟩ : H)⁻¹ := Subtype.ext (by simp [hyc])
@@ -125,7 +113,7 @@ theorem false_of_isQuasisimple_centralizer (h : FooteSec4 G L) {M : Subgroup G}
   obtain ⟨E, hE2, hE8, hEC⟩ := hM.exists_card_eight h
   obtain ⟨W, hW, hWE⟩ := exists_isKleinFour_le hE2 (by omega)
   obtain ⟨t, htW, ht1, -⟩ := exists_ne_of_isKleinFour hW 1
-  have ht : orderOf t = 2 := orderOf_eq_prime (sq_eq_one_of_isKleinFour hW htW) ht1
+  have ht : orderOf t = 2 := orderOf_eq_prime (kleinFour_sq hW htW) ht1
   have htE := hWE htW
   obtain ⟨-, -, hBmax, hBF⟩ := foote_lemma_4_5_i h hM ht (hEC htE)
   obtain ⟨-, hBt, hBpc⟩ := hBmax.1

@@ -96,19 +96,19 @@ theorem step155HostE0WRes1RPt_of_res1OpenF
     {Pt : ∀ (G : Type) [Group G] [Finite G], Subgroup G → G → Subgroup G → Prop}
     (hF : Step155HostE0WRes1TypeFPt Pt Res1OpenType) : Step155HostE0WRes1RPt Pt :=
   have h143 : Y1SecondFormExcl :=
-    y1SecondFormExcl_of_k143Excl Sec11.Close.closed_sec4Item4_1LargePrime
-      Sec11.Close.closed_sec4Item4_1ThreeCover Sec11.Close.closed_sec4Item4_3
+    y1SecondFormExcl_of_k143Excl CFSG.RankThree.PartTwo.Sec4.diag_item41LargePrime_holds
+      Sec11.Close.closed_sec4Item4_1ThreeCover CFSG.RankThree.PartTwo.Sec4.diag_item43_holds
       coverInputs46_closed
       (Sylow155L143.k143Excl_of_inputs Sec11.Close.closed_sec4Item4_1ThreeCover
-        Sec11.Close.closed_sec4Item4_3 coverInputs46_closed)
-  step155HostE0WRes1RPt_of_types (res1TypeFact_of Sec11.Close.closed_sec4Item4_1LargePrime)
+        CFSG.RankThree.PartTwo.Sec4.diag_item43_holds coverInputs46_closed)
+  step155HostE0WRes1RPt_of_types (res1TypeFact_of CFSG.RankThree.PartTwo.Sec4.diag_item41LargePrime_holds)
     step155HostE0WRes1Type_oddL2 step155HostE0WRes1Type_oddL3 step155HostE0WRes1Type_j1
     step155HostE0WRes1Type_small step155HostE0WRes1Type_l2Odd
-    (step155HostE0WRes1Type_mid Sec11.Close.closed_sec4Item4_1LargePrime
-      Sec11.Close.closed_sec4Item4_1ThreeCover Sec11.Close.closed_sec4Item4_3
+    (step155HostE0WRes1Type_mid CFSG.RankThree.PartTwo.Sec4.diag_item41LargePrime_holds
+      Sec11.Close.closed_sec4Item4_1ThreeCover CFSG.RankThree.PartTwo.Sec4.diag_item43_holds
       coverInputs46_closed h143 Ronan148M.concl142S14_holds Ronan149.item1444S14_holds)
-    (step155HostE0WRes1TypePt_open_of_field Sec11.Close.closed_sec4Item4_1LargePrime
-      Sec11.Close.closed_sec4Item4_1ThreeCover Sec11.Close.closed_sec4Item4_3
+    (step155HostE0WRes1TypePt_open_of_field CFSG.RankThree.PartTwo.Sec4.diag_item41LargePrime_holds
+      Sec11.Close.closed_sec4Item4_1ThreeCover CFSG.RankThree.PartTwo.Sec4.diag_item43_holds
       coverInputs46_closed h143 Ronan148M.concl142S14_holds Ronan149.item1444S14_holds
       KFacts.kpSz CFSG.LocalAnalysis.UniquenessCase.UCK.szOrder3Aut_holds hF)
 
@@ -123,14 +123,14 @@ theorem routeHostGood_of_res1Pt
     · exact ⟨hbL, h9⟩
     · exact ⟨hbL, h9⟩
     · exact absurd hbad.2.1 hpgl
-  exact step155HostE0W_of_y1 Sec11.Close.closed_sec4Item4_1LargePrime
-    Sec11.Close.closed_sec4Item4_1ThreeCover Sec11.Close.closed_sec4Item4_3 coverInputs46_closed
+  exact step155HostE0W_of_y1 CFSG.RankThree.PartTwo.Sec4.diag_item41LargePrime_holds
+    Sec11.Close.closed_sec4Item4_1ThreeCover CFSG.RankThree.PartTwo.Sec4.diag_item43_holds coverInputs46_closed
     Ronan148M.concl142S14_holds Ronan149.item1444S14_holds
-    (y1SecondFormExcl_of_k143Excl Sec11.Close.closed_sec4Item4_1LargePrime
-      Sec11.Close.closed_sec4Item4_1ThreeCover Sec11.Close.closed_sec4Item4_3
+    (y1SecondFormExcl_of_k143Excl CFSG.RankThree.PartTwo.Sec4.diag_item41LargePrime_holds
+      Sec11.Close.closed_sec4Item4_1ThreeCover CFSG.RankThree.PartTwo.Sec4.diag_item43_holds
       coverInputs46_closed
       (Sylow155L143.k143Excl_of_inputs Sec11.Close.closed_sec4Item4_1ThreeCover
-        Sec11.Close.closed_sec4Item4_3 coverInputs46_closed))
+        CFSG.RankThree.PartTwo.Sec4.diag_item43_holds coverInputs46_closed))
     hb hW hbL.2 hbL.1 (hres G A b Lb hb (Or.inl ⟨h9Ω, hpgl, hm12, hj2⟩) hW)
 
 theorem routeHostJ2Lt_of_res1Pt
@@ -141,14 +141,14 @@ theorem routeHostJ2Lt_of_res1Pt
   have hW := normalizer_le_of_omegaA_eq
     (Gagen155Y1.omegaA_eq_singleton_of_j2_of_ncard_lt item134_holds Sec11.Close.closed_sec4Item4_8
       hb hJb h3)
-  exact step155HostE0W_of_y1 Sec11.Close.closed_sec4Item4_1LargePrime
-    Sec11.Close.closed_sec4Item4_1ThreeCover Sec11.Close.closed_sec4Item4_3 coverInputs46_closed
+  exact step155HostE0W_of_y1 CFSG.RankThree.PartTwo.Sec4.diag_item41LargePrime_holds
+    Sec11.Close.closed_sec4Item4_1ThreeCover CFSG.RankThree.PartTwo.Sec4.diag_item43_holds coverInputs46_closed
     Ronan148M.concl142S14_holds Ronan149.item1444S14_holds
-    (y1SecondFormExcl_of_k143Excl Sec11.Close.closed_sec4Item4_1LargePrime
-      Sec11.Close.closed_sec4Item4_1ThreeCover Sec11.Close.closed_sec4Item4_3
+    (y1SecondFormExcl_of_k143Excl CFSG.RankThree.PartTwo.Sec4.diag_item41LargePrime_holds
+      Sec11.Close.closed_sec4Item4_1ThreeCover CFSG.RankThree.PartTwo.Sec4.diag_item43_holds
       coverInputs46_closed
       (Sylow155L143.k143Excl_of_inputs Sec11.Close.closed_sec4Item4_1ThreeCover
-        Sec11.Close.closed_sec4Item4_3 coverInputs46_closed))
+        CFSG.RankThree.PartTwo.Sec4.diag_item43_holds coverInputs46_closed))
     hb hW h9 hbL (hres G A b Lb hb (Or.inr ⟨h3, hJb⟩) hW)
 
 theorem item1730_of_res1OpenFPt

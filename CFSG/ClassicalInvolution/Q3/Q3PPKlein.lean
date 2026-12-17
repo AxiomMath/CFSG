@@ -1,6 +1,7 @@
 module
 
 public import CFSG.ClassicalInvolution.Q3.Q3PPEdge
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
 
 public section
 
@@ -91,34 +92,6 @@ section Klein
 
 variable {G : Type} [Group G] [Finite G]
 
-theorem mem_klein_cases {w₀ w₁ : G} (h₀ : w₀ * w₀ = 1) (h₁ : w₁ * w₁ = 1)
-    (hc : w₀ * w₁ = w₁ * w₀) {g : G} (hg : g ∈ Subgroup.closure ({w₀, w₁} : Set G)) :
-    g = 1 ∨ g = w₀ ∨ g = w₁ ∨ g = w₀ * w₁ := by
-  have e01 : w₀ * (w₀ * w₁) = w₁ := by rw [← mul_assoc, h₀, one_mul]
-  have e10 : w₁ * (w₀ * w₁) = w₀ := by rw [← mul_assoc, ← hc, mul_assoc, h₁, mul_one]
-  have e01' : (w₀ * w₁) * w₀ = w₁ := by rw [hc, mul_assoc, h₀, mul_one]
-  have e10' : (w₀ * w₁) * w₁ = w₀ := by rw [mul_assoc, h₁, mul_one]
-  have e22 : (w₀ * w₁) * (w₀ * w₁) = 1 := by
-    calc (w₀ * w₁) * (w₀ * w₁) = w₀ * (w₁ * w₀) * w₁ := by group
-      _ = w₀ * (w₀ * w₁) * w₁ := by rw [← hc]
-      _ = (w₀ * w₀) * (w₁ * w₁) := by group
-      _ = 1 := by rw [h₀, h₁, one_mul]
-  have i0 : w₀⁻¹ = w₀ := inv_eq_of_mul_eq_one_right h₀
-  have i1 : w₁⁻¹ = w₁ := inv_eq_of_mul_eq_one_right h₁
-  have i2 : (w₀ * w₁)⁻¹ = w₀ * w₁ := inv_eq_of_mul_eq_one_right e22
-  induction hg using Subgroup.closure_induction with
-  | mem u hu =>
-    rcases hu with rfl | hu
-    · exact Or.inr (Or.inl rfl)
-    · rw [Set.mem_singleton_iff.mp hu]
-      exact Or.inr (Or.inr (Or.inl rfl))
-  | one => exact Or.inl rfl
-  | mul u v _ _ hu hv =>
-    rcases hu with rfl | rfl | rfl | rfl <;> rcases hv with rfl | rfl | rfl | rfl <;>
-      simp [h₀, h₁, e01, e10, e01', e10', e22, hc.symm]
-  | inv u _ hu =>
-    rcases hu with rfl | rfl | rfl | rfl <;> simp [i0, i1, i2]
-
 theorem involutionOddCore_eq_bot_of_klein {x w₀ w₁ : G} (h₀ : w₀ * w₀ = 1) (h₁ : w₁ * w₁ = 1)
     (hc : w₀ * w₁ = w₁ * w₀) (h₀1 : w₀ ≠ 1) (h₁1 : w₁ ≠ 1) (h₀₁ : w₀ ≠ w₁)
     (hx₀ : x * w₀ = w₀ * x) (hx₁ : x * w₁ = w₁ * x)
@@ -202,7 +175,7 @@ theorem involutionOddCore_prod_eq_bot_of_klein (hOA : OddAutLayerRigidHyp)
       oddCoreIn (centralizingLayer (conjClass3 K) {z₂ * w₁})) :
     involutionOddCore (z₁ * z₂) = ⊥ := by
   have hΩ := hR.inClass.conjInvariant
-  have hw₁sq : w₁ * w₁ = 1 := Q3NT.mul_self_eq_one_of_orderOf_eq_two c₁.orderOf_eq_two
+  have hw₁sq : w₁ * w₁ = 1 := Wreathed.CompatibleFamilies.sq_eq_one_of_orderOf c₁.orderOf_eq_two
   have hz₁w₁ : z₁ * w₁ = w₁ * z₁ := Subgroup.mem_centralizer_singleton_iff.mp (hK₁ h.cls₁.mem)
   have hx₀ : z₁ * z₂ * z₂ = z₂ * (z₁ * z₂) := by
     calc z₁ * z₂ * z₂ = z₁ * (z₂ * z₂) := mul_assoc _ _ _

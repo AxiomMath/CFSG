@@ -64,7 +64,7 @@ theorem thm5IH_exists_centralizing {K J L A : Subgroup G} {z : G} (hKJ : Commute
   by_cases hzL : ∀ x ∈ L, z * x = x * z
   · exact ⟨z, hzA, hz.ne_one, hzL⟩
   obtain ⟨u, huA, hu1, huz⟩ := thm5IH_exists_ne hA4 1 z
-  obtain ⟨k, hk, j, hj, hkj⟩ := AscE186.exists_mul_of_mem_sup_of_commutes hKJ (hAKJ huA)
+  obtain ⟨k, hk, j, hj, hkj⟩ := ModelFacts.TG3.mem_sup_of_commutes hKJ (hAKJ huA)
   have huu : u * u = 1 := hA2 u huA
   have hkjc : k * j = j * k := hKJ k hk j hj
   have hkk : k * k = (j * j)⁻¹ := by

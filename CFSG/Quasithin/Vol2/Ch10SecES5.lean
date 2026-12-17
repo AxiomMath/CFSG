@@ -10,7 +10,7 @@ open CFSG.QuasithinUnique.A5.Delta5 Equiv
 
 theorem card_support_iff_card_commute : ∀ σ : Perm (Fin 5), σ * σ = 1 →
     ((Finset.univ.filter (fun g : Perm (Fin 5) => g * σ = σ * g)).card = 12 ↔
-      σ.support.card = 2) := by
+      σ.supportFinset.card = 2) := by
   decide +kernel
 
 theorem isSwap_map_mulEquiv (φ : Perm (Fin 5) ≃* Perm (Fin 5)) {τ : Perm (Fin 5)}
@@ -19,7 +19,7 @@ theorem isSwap_map_mulEquiv (φ : Perm (Fin 5) ≃* Perm (Fin 5)) {τ : Perm (Fi
     obtain ⟨x, y, -, rfl⟩ := hτ
     exact swap_mul_self x y
   have hφφ : φ τ * φ τ = 1 := by rw [← map_mul, hττ, map_one]
-  rw [← Perm.card_support_eq_two] at hτ ⊢
+  rw [← Perm.card_supportFinset_eq_two] at hτ ⊢
   rw [← card_support_iff_card_commute _ hφφ]
   rw [← (card_support_iff_card_commute _ hττ)] at hτ
   rw [← hτ]

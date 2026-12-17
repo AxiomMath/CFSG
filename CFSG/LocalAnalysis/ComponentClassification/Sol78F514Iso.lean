@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentClassification.Sol78F514Zs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public noncomputable section
 
@@ -38,7 +40,7 @@ theorem conj_z_ne_t_of_commute {a x : G} (haR : a ∈ S ⊓ L) (ha1 : a ≠ 1)
   have h2 : s * a * s⁻¹ ∈ S ⊓ L := by
     refine mem_inf.mpr ⟨(mem_normalizer_iff.mp H.s_mem_normalizer a).mp (mem_inf.mp haR).1, ?_⟩
     rw [← h1]
-    exact Foote5.conj_mem_of_mem_normalizer hgN (mem_inf.mp haR).2
+    exact conj_inv_mem_of_mem_normalizer hgN (mem_inf.mp haR).2
   have h4 : s * a * s⁻¹ ∈ S ⊓ L ⊓ conjugate (S ⊓ L) s := mem_inf.mpr ⟨h2, H.conj_s_mem_Rs haR⟩
   rw [H.R_inf_Rs, mem_bot] at h4
   apply ha1
@@ -73,8 +75,8 @@ theorem isolated_of_strongly_closed {a : G} (haR : a ∈ S ⊓ L) (ha1 : a ≠ 1
     rcases hc' with rfl | rfl
     · exact hzX
     · exact hwX
-  obtain ⟨k, hkX, hk⟩ := FooteLit.exists_conj_le_of_isSylowOf hP hcX
-    (isPGroup_closure_pair H.mul_self_z hw2 h4)
+  obtain ⟨k, hkX, hk⟩ := LocalAnalysis.EvenBN.TrialityD4.exists_conj_le_of_isSylowOf_D4 hP hcX
+    (isPGroup_two_closure_dihedral H.mul_self_z hw2 h4)
   have hka : k * a = a * k := (mem_centralizer_singleton_iff.mp (mem_inf.mp hkX).2)
   have hk1 : k⁻¹ * z * k = z := by
     rcases hcl k hkX (hk z (subset_closure (by simp))) with h1 | h1

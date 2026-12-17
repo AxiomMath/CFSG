@@ -4,6 +4,9 @@ module
 public import Certificates.Kernel.GammaU.PairOK
 public import Certificates.Kernel.GammaU.Triple
 public import CFSG.Certificates.Kernel.GammaUPairSound
+import CFSG.Init.Data.List.BasicAux
+import CFSG.Init.Data.Nat.Basic
+import CFSG.Shared.Init.Data.List.Lemmas
 
 set_option maxRecDepth 100000
 
@@ -24,7 +27,7 @@ theorem n2_le {i : Nat} (hrows : ((ResPair.n2Gens i).all fun r => rowsOK r.toLis
   rintro V ⟨r, hr, hVr⟩
   obtain ⟨q, hq, rfl⟩ := List.getElem_of_mem hr
   refine hM q hq V ?_
-  rw [nthD_map _ _ _ #[] hq, getD_of_lt _ hq]
+  rw [nthD_map _ _ _ #[] hq, KC.Mtx.getD_of_lt _ hq]
   exact (isP_packR (List.all_eq_true.1 hrows _ hr) V).2 hVr
 
 theorem rc_rows {i j : Nat} (hrows : ((ResPair.resConj i).all fun r => rowsOK r.toList) = true)
@@ -33,7 +36,7 @@ theorem rc_rows {i j : Nat} (hrows : ((ResPair.resConj i).all fun r => rowsOK r.
     ∀ v, U v = linOfRows ((ResPair.resConj i).getD j #[]) v := by
   rw [nthD_map _ _ _ #[] hj] at hU
   have hmem : (ResPair.resConj i).getD j #[] ∈ ResPair.resConj i := by
-    rw [getD_of_lt _ hj]
+    rw [KC.Mtx.getD_of_lt _ hj]
     exact List.getElem_mem hj
   exact (isP_packR (List.all_eq_true.1 hrows _ hmem) U).1 hU
 
@@ -42,7 +45,7 @@ theorem candL_same {CG FT FTi FC TH i X Y : Nat} {l : Nat} (hl : l < 11) (h : ¬
   unfold candL
   by_cases h5 : l < 5
   · rw [blt_t h5, _root_.Bool.cond_true, _root_.Bool.cond_true]
-  · rw [blt_f h5, Bool.cond_false, Bool.cond_false, blt_f (by omega : ¬ l < 10), Bool.cond_false, Bool.cond_false]
+  · rw [blt_false h5, Bool.cond_false, Bool.cond_false, blt_false (by omega : ¬ l < 10), Bool.cond_false, Bool.cond_false]
 
 theorem div_six {k d : Nat} (hd : d < 6) : Nat.div (6 * k + d) 6 = k := by
   change (6 * k + d) / 6 = k

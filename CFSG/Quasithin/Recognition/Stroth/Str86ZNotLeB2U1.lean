@@ -107,7 +107,7 @@ theorem str86_exists_X0_commutator {L1 L2 S : Subgroup G} {k : ℕ}
     rw [Subgroup.map_commutator, h]
   have hcommeq : ⁅S, S⁆ ⊔ Q1 L1 L2 S = X0 := by
     rcases str86_q1_trichotomy hF hSB hk hFc hU3 (le_sup_right : Q1 L1 L2 S ≤ ⁅S, S⁆ ⊔ _)
-      (sup_le hcommS hQ1S) (F1.le_normalizer_sup hBcomm hBQ1) with h | h | h
+      (sup_le hcommS hQ1S) (A1a.le_normalizer_sup hBcomm hBQ1) with h | h | h
     · exact absurd (le_sup_left.trans h.le) hnonab
     · have hlt := CFSG.GroupTheory.commutator_sup_lt_of_isPGroup (p := 2) (X := S) (Q := S)
         (V := Q1 L1 L2 S) le_rfl hSp Subgroup.le_normalizer hSQ1 hQ1S hQ1ne

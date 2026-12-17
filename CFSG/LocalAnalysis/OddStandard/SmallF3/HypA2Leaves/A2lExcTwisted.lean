@@ -6,6 +6,7 @@ public import CFSG.LocalAnalysis.ComponentClassification.RankTwoOddLieModel
 public import CFSG.ClassicalInvolution.SmallCases.UpgradeCover
 public import CFSG.LieType.HighestRoot.CentTwistedE6Main
 public import CFSG.GH74.GLS.IVK.Proofs2.GHInvShape
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -103,7 +104,7 @@ theorem a2l_twistedE6_datum {X : Type} [Group X] {f : ℕ} (hf : 2 ≤ f)
     hker (MonoidHom.mem_ker.2 hx1)
   refine CFSG.ClassicalInvolution.ModelFacts.fundNoncentral_generic 3 .twistedE6 0 f hFT hadm
     (by rintro ⟨h, -⟩; cases h) _
-    ⟨1, γ, Or.inl hγ, (CFSG.ClassicalInvolution.ModelFacts.map_conj_one _).symm⟩ x hx fun y => ?_
+    ⟨1, γ, Or.inl hγ, (LieType.Steinberg.map_conj_one _).symm⟩ x hx fun y => ?_
   rw [← Subgroup.mem_center_iff.mp hxc y, mul_inv_cancel_right, mul_inv_cancel]
   exact one_mem _
 

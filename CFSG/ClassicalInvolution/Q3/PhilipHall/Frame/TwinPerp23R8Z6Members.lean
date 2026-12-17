@@ -113,7 +113,7 @@ structure I1Members (R : Subgroup Y) (e : Y) (f : ↥(rLayer (Om R) e) →* Wr 6
 
 theorem tightCore_eq_self_of_mem_Om {R J : Subgroup Y} (hJ : J ∈ Om R) : tightCore J = J := by
   obtain ⟨g, rfl⟩ := hJ
-  rw [← conjSub_tightCore, tightCore_tightCore]
+  rw [← conjSub_tightCore, TwinEdge.tightCore_idem]
 
 theorem coreAt_eq_of_le_centralizer {R : Subgroup Y} {c : Y} {J : Subgroup Y} (hJ : J ∈ Om R)
     (hJc : J ≤ Subgroup.centralizer ({c} : Set Y)) : TwinADescent.coreAt c J = J := by

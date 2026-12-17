@@ -2,28 +2,13 @@ module
 
 public import CFSG.RankThree.GF2n.Stroth80.Sec7TailTIConfig
 public import CFSG.RankThree.GF2n.Stroth80.Sec7TailOddNormal
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
 namespace CFSG.RankThree.GF2n.Stroth80
 
 open Subgroup
-
-theorem eq_one_of_mem_odd_of_mem_pGroup_two {X : Type*} [Group X] {O N : Subgroup X}
-    (hOodd : Odd (Nat.card O)) (hN2 : IsPGroup 2 N) {x : X} (hxO : x ∈ O) (hxN : x ∈ N) :
-    x = 1 := by
-  have hO : x ^ Nat.card O = 1 := by
-    have h := congrArg Subtype.val (pow_card_eq_one' (G := ↥O) (x := ⟨x, hxO⟩))
-    rw [Subgroup.coe_pow, Subgroup.coe_one] at h
-    exact h
-  obtain ⟨j, hj⟩ := IsPGroup.exists_pow_pow_eq_one hN2 (⟨x, hxN⟩ : ↥N)
-  have hN : x ^ 2 ^ j = 1 := by
-    have h := congrArg Subtype.val hj
-    rw [Subgroup.coe_pow, Subgroup.coe_one] at h
-    exact h
-  have hcop : Nat.Coprime (2 ^ j) (Nat.card O) :=
-    Nat.Coprime.pow_left j (Nat.coprime_two_left.mpr hOodd)
-  exact (pow_eq_one_iff_of_coprime hcop).mp ⟨hN, hO⟩
 
 theorem odd_normal_eq_bot_of_cent {X : Type*} [Group X] [Finite X] {H V N O : Subgroup X}
     (hVH : V ≤ H) (hV2 : ∀ x ∈ V, x ^ 2 = 1) (hVab : ∀ x ∈ V, ∀ y ∈ V, x * y = y * x)
@@ -48,10 +33,10 @@ theorem odd_normal_eq_bot_of_cent {X : Type*} [Group X] [Finite X] {H V N O : Su
       have e : k * (n * k⁻¹ * n⁻¹) = k * n * k⁻¹ * n⁻¹ := by simp only [mul_assoc]
       rw [e]
       exact N.mul_mem h1 (N.inv_mem hn)
-    have hc := eq_one_of_mem_odd_of_mem_pGroup_two hOodd hN2 hc1 hc2
+    have hc := eq_one_of_mem_odd_of_mem_isPGroup hOodd hN2 hc1 hc2
     have h4 : k * n * k⁻¹ * n⁻¹ = 1 := by simpa only [mul_assoc] using hc
     exact mul_inv_eq_iff_eq_mul.mp (mul_inv_eq_one.mp h4)
   have hkN : k ∈ N := hcent k hkK hcomm
-  exact eq_one_of_mem_odd_of_mem_pGroup_two hOodd hN2 hkO hkN
+  exact eq_one_of_mem_odd_of_mem_isPGroup hOodd hN2 hkO hkN
 
 end CFSG.RankThree.GF2n.Stroth80

@@ -3,6 +3,7 @@ module
 public import CFSG.RankThree.PartTwo.Sec8.Item87Proof84
 import CFSG.RankThree.PartTwo.Sec11.Item116FusionCases
 import CFSG.RankThree.PartOne.S10.FiveSuccessorTheta
+import CFSG.RankThree.PartTwo.Sec6.Item65Tools
 
 public section
 
@@ -138,8 +139,8 @@ theorem kF88Inner_of (h48 : Sec4.Item4_8) (hS : KF88Step) : KF88Inner := by
   set K := inSubgroup perfectResidual (L ⊓ Subgroup.centralizer ({b} : Set G)) with hK
   set U := inSubgroup perfectResidual (Y ⊓ Subgroup.centralizer ({d} : Set G)) with hU
   have hKcb : K ≤ Subgroup.centralizer {c} ⊓ Subgroup.centralizer {b} :=
-    le_inf ((Item87Proof.residual_le _).trans (inf_le_left.trans hLc))
-      ((Item87Proof.residual_le _).trans inf_le_right)
+    le_inf ((PartOne.FieldFix.inSubgroup_perfectResidual_le_self _).trans (inf_le_left.trans hLc))
+      ((PartOne.FieldFix.inSubgroup_perfectResidual_le_self _).trans inf_le_right)
   have hKd : K ≤ Subgroup.centralizer ({d} : Set G) := by
     intro k hk
     have hk' : k ∈ Subgroup.centralizer ((Subgroup.closure ({c, b} : Set G) : Subgroup G) :
@@ -196,9 +197,9 @@ theorem item88_of (h418 : Item418Theta) (h84 : Pair84A) (hF : KF84Field) (hI : K
     Item87Proof.residual_of_isGammaIndex h.mem_thetaComponentsAt h.isGammaIndex
   set K := inSubgroup perfectResidual (L ⊓ Subgroup.centralizer ({b} : Set G)) with hK
   have hKb : K ≤ Subgroup.centralizer ({b} : Set G) :=
-    (Item87Proof.residual_le _).trans inf_le_right
+    (PartOne.FieldFix.inSubgroup_perfectResidual_le_self _).trans inf_le_right
   have hKc : K ≤ Subgroup.centralizer ({c} : Set G) :=
-    (Item87Proof.residual_le _).trans (inf_le_left.trans hLc)
+    (PartOne.FieldFix.inSubgroup_perfectResidual_le_self _).trans (inf_le_left.trans hLc)
   have hKa : KFacts.InducesStdKind K a .field := hF G A c L a b X n h
   have houtL : Sec4.InducesOuterTheta a L := by
     rcases h.inducesStdKind with h' | h'
@@ -251,7 +252,7 @@ theorem item88_of (h418 : Item418Theta) (h84 : Pair84A) (hF : KF84Field) (hI : K
         ((inf_le_inf_right _ hDd).trans hCdx) hK''
     set U := inSubgroup perfectResidual (Y ⊓ Subgroup.centralizer ({d} : Set G)) with hU
     have hUa : U ≤ Subgroup.centralizer ({a} : Set G) :=
-      (Item87Proof.residual_le _).trans (inf_le_left.trans hYa)
+      (PartOne.FieldFix.inSubgroup_perfectResidual_le_self _).trans (inf_le_left.trans hYa)
     have hUmem : U ∈ thetaComponentsIn (Subgroup.centralizer {a} ⊓ Subgroup.centralizer {d}) :=
       Item87Proof.mem_thetaComponentsIn_residual hY hUq
     have hUDa : U ∈ thetaComponentsIn (D ⊓ Subgroup.centralizer {a}) := by

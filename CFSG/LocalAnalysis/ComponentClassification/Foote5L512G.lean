@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.ComponentClassification.Foote5InputsF
 public import CFSG.LocalAnalysis.ComponentClassification.Foote5L511H
 public import CFSG.LocalAnalysis.ComponentClassification.Foote5L512D
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public noncomputable section
 
@@ -35,7 +36,7 @@ theorem mem_W₂_of_mem_kernel_L512 (hQd : DSDData ↥Q) {b : G} (hbQ : b ∈ Q)
   have hbW₂ : b ∈ W₂ := (hW₂ b).mpr (Or.inr (Or.inl rfl))
   have hzW₂ : z ∈ W₂ := (hW₂ z).mpr (Or.inr (Or.inr (Or.inl rfl)))
   have hD2 : IsPGroup 2 ↥(P ⊓ coreActionKernel L) := hP2.to_le inf_le_left
-  obtain ⟨c, -, hc⟩ := exists_conj_le_of_isSylowOf h.sylQ inf_le_right hD2
+  obtain ⟨c, -, hc⟩ := LocalAnalysis.EvenBN.TrialityD4.exists_conj_le_of_isSylowOf_D4 h.sylQ inf_le_right hD2
   have hbD : b ∈ P ⊓ coreActionKernel L := mem_inf.mpr ⟨hW₂P hbW₂, h.Q_le hbQ⟩
   have hzD : z ∈ P ⊓ coreActionKernel L := mem_inf.mpr ⟨hW₂P hzW₂, h.Q_le h.zQ⟩
   have hdD : d ∈ P ⊓ coreActionKernel L := mem_inf.mpr ⟨hdP, hdC⟩
@@ -131,11 +132,11 @@ theorem exists_cyclic_mod_L512 (hL24 : Foote5Lemma24iiV) (h𝕊 : FooteSimpleTyp
     · exact hca
     · exact hct
     · rw [one_mul, mul_one]
-  obtain ⟨Ps, hPs, hXPs⟩ := exists_isSylowOf_ge_of_le hXC hX2
+  obtain ⟨Ps, hPs, hXPs⟩ := GH74.Generic.BProg.B2.twoSided_exists_isSylowOf_ge hXC hX2
   obtain ⟨f, hfV⟩ := hL24 𝕊 h𝕊 V hV4 hVinn Ps hPs
   have hXle : X ≤ zpowers f ⊔ V := hXPs.trans hfV.le
   have hfC : f ∈ centralizer (V : Set (MulAut 𝕊)) :=
-    hPs.le (hfV ▸ mem_sup_left (mem_zpowers f))
+    hPs.le (hfV ▸ Subgroup.mem_sup_left (mem_zpowers f))
   have hcommFV : ∀ φ ∈ zpowers f, ∀ v ∈ V, φ * v = v * φ := by
     intro φ hφ v hv
     obtain ⟨i, rfl⟩ := mem_zpowers_iff.mp hφ
@@ -145,7 +146,7 @@ theorem exists_cyclic_mod_L512 (hL24 : Foote5Lemma24iiV) (h𝕊 : FooteSimpleTyp
   obtain ⟨p₀, hp₀P, hp₀γ⟩ := (mem_actImage ε hPN).mp (mem_inf.mp γ.2).1
   refine ⟨p₀, hp₀P, fun q hq => ?_⟩
   have hqN := hPN hq
-  obtain ⟨φ, hφ, v, hv, hφv⟩ := exists_mul_of_mem_sup_commute hcommFV
+  obtain ⟨φ, hφ, v, hv, hφv⟩ := exists_mul_of_mem_sup_of_comm hcommFV
     (hXle (actG_mem_actImage ε hPN hq))
   obtain ⟨w, hwW₁, hwv⟩ : ∃ w ∈ W₁, actG L ε w = v := by
     rcases hVmem v hv with h1 | h1 | h1 | h1
@@ -176,7 +177,7 @@ theorem exists_cyclic_mod_L512 (hL24 : Foote5Lemma24iiV) (h𝕊 : FooteSimpleTyp
     have h1 := (isOfFinOrder_of_finite p₀).mem_powers_iff_mem_zpowers.mpr
       (mem_zpowers_iff.mpr ⟨i, rfl⟩)
     exact (Submonoid.mem_powers_iff _ _).mp h1
-  refine ⟨j, w * ((p₀ ^ i * w)⁻¹ * q), mul_mem (mem_sup_left hwW₁) (mem_sup_right hdW₂), ?_⟩
+  refine ⟨j, w * ((p₀ ^ i * w)⁻¹ * q), mul_mem (Subgroup.mem_sup_left hwW₁) (Subgroup.mem_sup_right hdW₂), ?_⟩
   rw [hj]
   group
 

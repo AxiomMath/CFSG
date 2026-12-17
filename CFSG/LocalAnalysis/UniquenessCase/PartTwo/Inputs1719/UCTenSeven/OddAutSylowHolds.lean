@@ -15,6 +15,7 @@ import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Inputs1719.UCTenSeven.OddFieldF
 import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Inputs1719.UCTenSeven.OddNormSylowPSU
 import CFSG.LocalAnalysis.SeitzReduction.OmegaPilotKleinThreeMinus
 public import CFSG.LieType.Universal.Catalog
+import CFSG.Shared.LocalAnalysis.ComponentInitial.LinearCoverModel_2
 
 public section
 
@@ -94,24 +95,6 @@ theorem autSylowAt_of_statedPSU
   · exact autSylowAt_of_statedPSU_three hr2 h (hp.odd_of_ne_two (by omega))
   · exact autSylowAt_of_statedPSU_of_four_le hr2 h hn4 hp hp5
 
-theorem normSylowAt_pomega_of_lieModel
-    {X : Type} [Group X] [Finite X] (hXs : IsSimpleGroup X)
-    {t : CFSG.Open.StatedLieTag} {n r f : ℕ}
-    (ht : t = .POmegaOdd ∨ t = .POmegaPlus ∨ t = .POmegaMinus)
-    (hr2 : r ≠ 2) (hadm : CFSG.Open.StatedLieAdmissible t n r f)
-    (hX : CFSG.Blueprint.LieModel X t n r f) {p : ℕ} (hp : p.Prime) (hp5 : 5 ≤ p) :
-    NormSylowAt X p :=
-  normSylowAt_pomega hXs ht hr2 hadm hX hp hp5
-
-theorem normSylowAt_exceptional_of_lieModel
-    {X : Type} [Group X] [Finite X]
-    (hXs : IsSimpleGroup X) {t : CFSG.Open.StatedLieTag} {n r f : ℕ}
-    (ht : t = .F4 ∨ t = .E6 ∨ t = .E7 ∨ t = .E8 ∨ t = .twistedE6)
-    (hr2 : r ≠ 2) (hadm : CFSG.Open.StatedLieAdmissible t n r f)
-    (hX : CFSG.Blueprint.LieModel X t n r f) {p : ℕ} (hp : p.Prime) (hp5 : 5 ≤ p) :
-    NormSylowAt X p :=
-  normSylowAt_exceptional hXs ht hr2 hadm hX hp hp5
-
 theorem normSylowAt_of_lieModel
     {X : Type} [Group X] [Finite X] (hXs : IsSimpleGroup X)
     {t : CFSG.Open.StatedLieTag} {n r f : ℕ} (ht : t ≠ .PSL ∧ t ≠ .PSU ∧ t ≠ .twistedG2)
@@ -125,21 +108,21 @@ theorem normSylowAt_of_lieModel
   | G2 => exact normSylowAt_G2 hr2 hadm hX hp hp5
   | trialityD4 => exact normSylowAt_trialityD4 hr2 hadm hX hp hp5
   | PSp => exact normSylowAt_psp hXs hr2 hadm hX hp hp5
-  | POmegaOdd => exact normSylowAt_pomega_of_lieModel hXs (Or.inl rfl) hr2 hadm hX hp hp5
+  | POmegaOdd => exact normSylowAt_pomega hXs (Or.inl rfl) hr2 hadm hX hp hp5
   | POmegaPlus =>
-      exact normSylowAt_pomega_of_lieModel hXs (Or.inr (Or.inl rfl)) hr2 hadm hX hp hp5
+      exact normSylowAt_pomega hXs (Or.inr (Or.inl rfl)) hr2 hadm hX hp hp5
   | POmegaMinus =>
-      exact normSylowAt_pomega_of_lieModel hXs (Or.inr (Or.inr rfl)) hr2 hadm hX hp hp5
-  | F4 => exact normSylowAt_exceptional_of_lieModel hXs (Or.inl rfl) hr2 hadm hX hp hp5
-  | E6 => exact normSylowAt_exceptional_of_lieModel hXs (Or.inr (Or.inl rfl)) hr2 hadm hX hp hp5
+      exact normSylowAt_pomega hXs (Or.inr (Or.inr rfl)) hr2 hadm hX hp hp5
+  | F4 => exact normSylowAt_exceptional hXs (Or.inl rfl) hr2 hadm hX hp hp5
+  | E6 => exact normSylowAt_exceptional hXs (Or.inr (Or.inl rfl)) hr2 hadm hX hp hp5
   | E7 =>
-      exact normSylowAt_exceptional_of_lieModel hXs (Or.inr (Or.inr (Or.inl rfl))) hr2 hadm hX
+      exact normSylowAt_exceptional hXs (Or.inr (Or.inr (Or.inl rfl))) hr2 hadm hX
         hp hp5
   | E8 =>
-      exact normSylowAt_exceptional_of_lieModel hXs (Or.inr (Or.inr (Or.inr (Or.inl rfl)))) hr2
+      exact normSylowAt_exceptional hXs (Or.inr (Or.inr (Or.inr (Or.inl rfl)))) hr2
         hadm hX hp hp5
   | twistedE6 =>
-      exact normSylowAt_exceptional_of_lieModel hXs (Or.inr (Or.inr (Or.inr (Or.inr rfl)))) hr2
+      exact normSylowAt_exceptional hXs (Or.inr (Or.inr (Or.inr (Or.inr rfl)))) hr2
         hadm hX hp hp5
   | twistedB2 => exact absurd hadm.2.2.2.1 hr2
   | twistedF4 => exact absurd hadm.2.2.2.1 hr2

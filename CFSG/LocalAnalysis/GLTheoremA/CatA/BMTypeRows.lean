@@ -4,6 +4,8 @@ public import CFSG.LocalAnalysis.GLTheoremA.CatA.BMTypeM
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.K14SporRows2
 public import CFSG.HardMathSupport.Dickson.BMRows.RowsB
 public import CFSG.Sporadic.Bridge.MonsterModelsGriess
+import CFSG.Mathlib.GroupTheory.GroupAction.Iwasawa
+import CFSG.Shared.HardMathSupport.Solomon.Coordinator.LieOrderBridgeHolds
 
 public section
 
@@ -46,7 +48,7 @@ theorem typeRow_of_model {P : TauCeti.CFSGIndex → Prop} {s : TauCeti.SporadicN
     rintro rfl
     exact hβ1 (map_one MulAut.conj)
   have hxo : orderOf x = 3 := orderOf_eq_prime hxp hx1
-  rw [KDSpor.fixSubgroup_conj_eq] at hJ
+  rw [u42_fix_conj] at hJ
   have hk : orderOf (φ x) = 3 := by rw [MulEquiv.orderOf_eq, hxo]
   obtain ⟨hJ', hT'⟩ := glaPComponent_map_type φ hJ hT
   exact h _ hk _ hJ' hT'
@@ -81,7 +83,7 @@ theorem typeRow_M
   obtain ⟨-, hs, hfin⟩ := CFSG.Monster.Generated.generated_rational_group_finite_simple
   obtain ⟨b⟩ := CFSG.Blueprint.NativeSporadic.MonsterModel.iso_gmat_tauCeti
   have hnc : ∃ a c : CFSG.Monster.Generated.Gmat, a * c ≠ c * a :=
-    CFSG.LocalAnalysis.GLTheoremA.S8.HNRows.exists_noncomm_of_simple (by
+    RankThree.PartTwo.Sec4.Census.Karpilovsky.UniversalCoverMonster.PointSig.exists_noncomm_of_card (by
       rw [CFSG.YGroups.Y443.natCard_Gmat_eq_monsterOrder, CFSG.Open.monsterOrder]
       norm_num)
   exact @typeRow_of_model P .M CFSG.Monster.Generated.Gmat _ hfin hs

@@ -49,28 +49,28 @@ public theorem commutator_centralizes_fittingSubgroupOf_of_centralizes_inverts
   let B0 : Subgroup (↥F) := piCore πᶜ (↥F)
   have hFnil : Group.IsNilpotent (↥F) := by
     dsimp [F]
-    exact fittingSubgroupOf_isNilpotent M
+    exact OddStandard.HigherRank.YamadaG23.litFit_nilpotent M
   have : Group.IsNilpotent (↥F) := hFnil
   have : A0.Normal := by dsimp [A0]; exact piCore_normal_local π
   have : B0.Normal := by dsimp [B0]; exact piCore_normal_local πᶜ
   have hFtop : piCore π (↥F) ⊔ piCore πᶜ (↥F) = ⊤ :=
     piCore_sup_piCore_compl_eq_top_of_isNilpotent hFnil π
   have hA_norm_M : IsNormalIn A M := by
-    have h := fstar_characteristic_subgroupOf_map_normal_in
+    have h := characteristic_subgroupOf_map_normal_in
       (A := M) (F := F) (K := piCore π (↥F))
       (piCore_characteristic π)
       (by simpa [F] using fittingSubgroupOf_isNormalIn M)
     simpa [A, piCoreOf] using h
   have hB_norm_M : IsNormalIn B M := by
-    have h := fstar_characteristic_subgroupOf_map_normal_in
+    have h := characteristic_subgroupOf_map_normal_in
       (A := M) (F := F) (K := piCore πᶜ (↥F))
       (piCore_characteristic πᶜ)
       (by simpa [F] using fittingSubgroupOf_isNormalIn M)
     simpa [B, piCoreOf] using h
   have hM_normA : M ≤ Subgroup.normalizer (A : Set G) :=
-    le_normalizer_of_isNormalIn hA_norm_M
+    le_normalizer_of_isNormalIn_local hA_norm_M
   have hM_normB : M ≤ Subgroup.normalizer (B : Set G) :=
-    le_normalizer_of_isNormalIn hB_norm_M
+    le_normalizer_of_isNormalIn_local hB_norm_M
   have ht_sq : t * t = 1 := by simpa [pow_two] using ht.2
   have ht_inv : t⁻¹ = t := inv_eq_of_mul_eq_one_right ht_sq
   have hAcentElem : ∀ y : G, y ∈ A → t * y * t = y := by

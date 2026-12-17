@@ -17,19 +17,6 @@ section SL2
 
 variable {L : Type} [Field L]
 
-private theorem conjSL_diagUnitOne_WSL_eq (s : Lˣ) :
-    RankThree.Classical.conjSL (RankThree.Classical.diagUnitOne s) (WSL : SL2 L) = HSL s * WSL := by
-  ext i j
-  rw [RankThree.Classical.coe_conjSL, RankThree.Classical.coe_diagUnitOne,
-    RankThree.Classical.coe_diagUnitOne_inv, Matrix.SpecialLinearGroup.coe_mul, coe_HSL, coe_WSL]
-  fin_cases i <;> fin_cases j <;> simp [Matrix.mul_apply, Fin.sum_univ_two]
-
-private theorem WSL_conj_HSL_eq (z : Lˣ) : (WSL : SL2 L) * HSL z * WSL⁻¹ = (HSL z)⁻¹ := by
-  rw [← hslHom_apply, ← map_inv, hslHom_apply, hslHom_apply, mul_inv_eq_iff_eq_mul]
-  ext i j
-  simp only [Matrix.SpecialLinearGroup.coe_mul, coe_HSL, coe_WSL]
-  fin_cases i <;> fin_cases j <;> simp [Matrix.mul_apply, Fin.sum_univ_two]
-
 end SL2
 
 section Weyl
@@ -59,7 +46,7 @@ theorem rootSL2_WSL_conj_corootTuple {L : Type} [Field L] {γ : Fin TwistTag.E6.
         (rootSL2 TwistTag.E6.tag L γ WSL)⁻¹ =
       (rootDiagUnit TwistTag.E6.tag (TwE6RootAs.corootTuple γ z))⁻¹ := by
   rw [← TwE6EltSmall.rootSL2_HSL_eq_rootDiagUnit_corootTuple hγ, ← map_inv, ← map_inv,
-    ← map_mul, ← map_mul, WSL_conj_HSL_eq]
+    ← map_mul, ← map_mul, HardMathSupport.Solomon.Coordinator.ChevQ.Bal209TwoInAux.WSL_mul_HSL_mul_inv]
 
 end Weyl
 

@@ -10,6 +10,9 @@ public import CFSG.RankThree.PartOne.N1322.CaseBasic
 public import CFSG.RankThree.PartOne.N1322.CoreHyp
 public import CFSG.RankThree.PartOne.N1322.Mono
 public import Mathlib.Algebra.Algebra.Subalgebra.Rank
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Alternating_2
 
 public section
 
@@ -96,15 +99,6 @@ theorem E0_inv {x : alternatingGroup (Fin 6)} (hx : x ∈ E0) : k₀A * x * k₀
         rw [h1, h2, inv_pow, inv_pow, mul_inv_rev]
         exact (hc.inv_inv.symm.eq ▸ rfl)
 
-theorem card_A6 : Nat.card (alternatingGroup (Fin 6)) = 360 := by
-  rw [Nat.card_eq_fintype_card, card_alternatingGroup]
-  simp [Nat.factorial]
-
-theorem outer_det_check : ∀ (k : alternatingGroup (Fin 6)) (a b c d : Fin 3),
-    k * y₁A * k⁻¹ = y₀A ^ (a : ℕ) * g₂A ^ (c : ℕ) →
-    k * t₂A * k⁻¹ = y₀A ^ (b : ℕ) * g₂A ^ (d : ℕ) → ((a : ℕ) * d + 2 * b * c) % 3 = 2 :=
-  Certificates.certificate14979
-
 namespace Val
 
 variable {p : ℕ} [Fact p.Prime] (V : Val p)
@@ -121,7 +115,7 @@ theorem card_P3 : Nat.card V.P3 = 27 := by
   have hi : V.P3.index = E0.index := Subgroup.index_comap_of_surjective E0 V.E_surjective
   have h1 := Subgroup.card_mul_index V.P3
   have h2 := Subgroup.card_mul_index E0
-  rw [card_E0, card_A6] at h2
+  rw [card_E0, ComponentClassification.CatalogueSchreierAlternating.DegreeSix.card_alternating_six] at h2
   rw [V.card_H, hi] at h1
   have h3 : E0.index = 40 := by omega
   rw [h3] at h1
@@ -383,7 +377,7 @@ theorem tau_false (hp5 : 5 ≤ p) {g : G3} (hg : ∀ x ∈ V.H, g * x * g⁻¹ �
     rw [← hEx, hβ]; exact hac
   have h2 : V.E h₃ * t₂A * (V.E h₃)⁻¹ = y₀A ^ (b : ℕ) * g₂A ^ (d : ℕ) := by
     rw [← hEy, hβ]; exact hbd
-  have hcert := outer_det_check (V.E h₃) a b c d h1 h2
+  have hcert := Certificates.certificate14979 (V.E h₃) a b c d h1 h2
   have hz₁ : (x ^ (a : ℕ) * y ^ (c : ℕ))⁻¹ * β x ∈ Subgroup.center V.H := by
     rw [← V.E_eq_one_iff, map_mul, map_inv, map_mul, map_pow, map_pow, hx, hy', hEx, h1,
       inv_mul_cancel]

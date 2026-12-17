@@ -3,6 +3,10 @@ module
 public import CFSG.HardMathSupport.Solomon.Coordinator.ChevQ.E6ThreeInnerDefs
 import CFSG.HardMathSupport.Solomon.Coordinator.ChevQ.E6ThreeCenDefs
 import CFSG.HardMathSupport.Solomon.Coordinator.ChevQ.E6ThreeCenSylow
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Shared.Mathlib.Algebra.Group.End
 
 public noncomputable section
 
@@ -13,12 +17,12 @@ open CFSG.Blueprint.Chevalley CFSG.LieType.Chevalley CFSG.LocalAnalysis.Componen
   CFSG.HardMathSupport.Solomon.Coordinator.ChevQ.E6Three
 open CFSG.HardMathSupport.Timmesfeld.Torality (familyCentralizer familyKernel
   familyStabilizerSubgroup mem_familyCentralizer card_familyCentralizer
-  card_familyCentralizer_inf_monomial exists_conj_le_of_isPGroup_of_not_dvd_relIndex)
+  card_familyCentralizer_inf_monomial)
 open CFSG.HardMathSupport.Timmesfeld.Steinberg (rootCharHom3)
 open CFSG.HardMathSupport.Timmesfeld.CrossChar (e6Inndiag)
 open CFSG.StandardType.TableBExc.E6Three (hatGroup hatAut monoHat psiHat adjointGroup_le_hatGroup
   hatGroup_le_normalizer coe_hatAut_apply rootDiagUnit_mem_monoHat rootDiagUnit_mem_hatGroup
-  monomial_le_monoHat finite_hatGroup index_eq_relIndex_of_sup_eq_top)
+  monomial_le_monoHat finite_hatGroup)
 
 set_option linter.unusedSectionVars false
 
@@ -544,7 +548,7 @@ private theorem e6InS_relIndex [Finite K] (hK : 3 ∣ Nat.card K - 1) (h3 : ω ^
     rw [e, sup_comm]
     exact Subgroup.mul_mem_sup (Subgroup.mem_subgroupOf.2 ((hC₀ g).2 ⟨hg, hgc⟩))
       (Subgroup.mem_subgroupOf.2 (rootDiagUnit_mem_monoHat b))
-  have hidx := index_eq_relIndex_of_sup_eq_top hsup
+  have hidx := LocalAnalysis.RankThreeTheoremC.SmallRankE3.Parrott.P614.P614K292X.index_eq_relIndex_of_sup_eq_top hsup
   rw [Subgroup.relIndex_subgroupOf hC₀Y] at hidx
   have heq : (monoHat .E6 K).subgroupOf C₀ = (monomialSubgroup .E6 K).subgroupOf C₀ := by
     ext ⟨g, hg⟩
@@ -576,7 +580,7 @@ theorem e6InnerSylowMonoLine_holds : E6InnerSylowMonoLine := by
   have hcomm : ∀ y : hatGroup .E6 K, Commute (hatAut .E6 K y) (MulAut.conj (e6LineElt ω)) ↔
       (y : ModGL .E6 K) ∈ Subgroup.centralizer {rootDiagUnit .E6 (e6LineChar ω)} := by
     intro y
-    have key := e6Cen_mul_conj_mul_inv (hatAut .E6 K y) (e6LineElt ω)
+    have key := Fischer.mul_conj_mul_inv (hatAut .E6 K y) (e6LineElt ω)
     have hval : ((hatAut .E6 K y (e6LineElt ω) : adjointGroup .E6 K) : ModGL .E6 K) =
         (y : ModGL .E6 K) * rootDiagUnit .E6 (e6LineChar ω) * (y : ModGL .E6 K)⁻¹ := by
       rw [coe_hatAut_apply, coe_e6LineElt]
@@ -586,7 +590,7 @@ theorem e6InnerSylowMonoLine_holds : E6InnerSylowMonoLine := by
       have h2 : MulAut.conj (hatAut .E6 K y (e6LineElt ω)) = MulAut.conj (e6LineElt ω) := by
         rw [← key, hc.eq, mul_inv_cancel_right]
       have h4 := congrArg Subtype.val
-        (conj_injective_of_center_eq_bot' center_adjointGroup_eq_bot h2)
+        (conj_injective_of_center_bot center_adjointGroup_eq_bot h2)
       rw [hval, coe_e6LineElt] at h4
       exact mul_inv_eq_iff_eq_mul.1 h4
     · intro hc
@@ -637,7 +641,7 @@ theorem e6InnerSylowMonoLine_holds : E6InnerSylowMonoLine := by
   have hX : (MulAut.congr (hatAut .E6 K c)).toMonoidHom (hatAut .E6 K p) =
       hatAut .E6 K (c * p * c⁻¹) := by
     rw [map_mul, map_mul, map_inv]
-    exact cen_mulAut_congr_apply _ _
+    exact mulAut_congr_eq _ _
   rw [hX]
   exact cen_bmMono_hatAut hym
 

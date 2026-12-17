@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.StandardType.GGSpJoinEndAut
 public import CFSG.LocalAnalysis.StandardType.GGSpJoinEndSp
+import CFSG.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
+import CFSG.Mathlib.Algebra.Group.Basic
 
 public section
 
@@ -11,13 +13,6 @@ open CFSG.Assembly CFSG.LieType.Universal.Symplectic CFSG.Open CFSG.StandardType
   CFSG.LocalAnalysis.ComponentInitial.SymplecticTorusWeyl Matrix
 
 variable {F : Type} [Field F] [Finite F] [CharP F 2] {G : Type} [Group G]
-
-private lemma spEnd_endNode_mul_self {a b : G} (ha : a * a = 1) (hb : b * b = 1) :
-    (a * b * a) * (a * b * a) = 1 := by
-  calc (a * b * a) * (a * b * a) = a * (b * (a * a) * b) * a := by group
-    _ = a * (b * b) * a := by rw [ha, mul_one]
-    _ = a * a := by rw [hb, mul_one]
-    _ = 1 := ha
 
 private lemma spEnd_conj_inv_of_conj {t x y : G} (ht : t * t = 1) (h : t * x * t⁻¹ = y) :
     t * y * t⁻¹ = x := by
@@ -40,9 +35,6 @@ private lemma spEnd_mul_eq_mul_of_conj {t x y : G} (ht : t * t = 1) (h : t * x *
     _ = t * x * (t⁻¹ * t) := by rw [inv_mul_cancel]
     _ = (t * x * t⁻¹) * t := by group
     _ = y * t := by rw [h]
-
-private lemma spEnd_conj_eq_of_commute {p q : G} (h : p * q = q * p) : p * q * p⁻¹ = q := by
-  rw [h, mul_assoc, mul_inv_cancel, mul_one]
 
 private lemma spEnd_conj_chain {a b X Y Z W : G} (hT : (a * b * a) * (a * b * a) = 1)
     (h1 : a * X * a = Y) (h2 : b * Y * b = Z) (h3 : a * Z * a = W) :
@@ -93,7 +85,7 @@ private lemma spEnd_eq_one_of_commute_all {r : ℕ} [NeZero r]
         CFSG.Open.StatedAPI.statedScalars_subgroupOf_statedSp_eq_bot]
     rw [hcenter] at hcen
     exact Subgroup.mem_bot.mp hcen
-  exact lam_injective (0 : Fin r) (by rw [hbot, map_one])
+  exact LocalAnalysis.UniquenessCase.PartTwo.K330Cfg.k330c_lam_injective (0 : Fin r) (by rw [hbot, map_one])
 
 omit [Finite F] [CharP F 2] in
 private lemma spEnd_lam_one_eq_levi (k : ℕ) (x : SpecialLinearGroup (Fin 2) F) :
@@ -173,7 +165,7 @@ theorem spEnd_endNode_of_range_conj {m : ℕ} (hm : 3 ≤ m)
     rw [ha, ← map_mul, spWeylRep_mul_self (k + 2 + 1) h2 (0 : Fin (k + 2 + 1)), map_one]
   have hbb : b * b = 1 := by
     rw [hb, ← map_mul, spWeylRep_mul_self (k + 2 + 1) h2 (0 : Fin (k + 2 + 1)), map_one]
-  have hTT : (a * b * a) * (a * b * a) = 1 := spEnd_endNode_mul_self haa hbb
+  have hTT : (a * b * a) * (a * b * a) = 1 := weyl_mul_self haa hbb
   have hlam1 : ∀ x : SpecialLinearGroup (Fin 2) F,
       lam (1 : Fin (k + 2 + 1)) x = spLeviBlock (k + 2) F (lam (0 : Fin (k + 2)) x) :=
     fun x => spEnd_lam_one_eq_levi k x
@@ -265,7 +257,7 @@ theorem spEnd_endNode_of_range_conj {m : ℕ} (hm : 3 ≤ m)
             (lam (1 : Fin (k + 2 + 1)) t * spLeviBlock (k + 2) F h *
               (lam (1 : Fin (k + 2 + 1)) t)⁻¹) * (lam (0 : Fin (k + 2 + 1)) s)⁻¹ := by group
       _ = lam (1 : Fin (k + 2 + 1)) t * spLeviBlock (k + 2) F h *
-            (lam (1 : Fin (k + 2 + 1)) t)⁻¹ := spEnd_conj_eq_of_commute hprod.eq
+            (lam (1 : Fin (k + 2 + 1)) t)⁻¹ := conj_of_comm hprod.eq
       _ = spLeviBlock (k + 2) F (lam (0 : Fin (k + 2)) t * h * (lam (0 : Fin (k + 2)) t)⁻¹) := by
             simp only [hlam1, ← map_mul, ← map_inv]
   have hstep1 : ∀ h : StatedSp (k + 2) F,

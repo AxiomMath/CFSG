@@ -2,6 +2,8 @@ module
 
 public import CFSG.Quasithin.EmptyFaithful.A38c5Ctx
 public import CFSG.Quasithin.EmptyFaithful.S153GStrong
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -24,7 +26,7 @@ theorem cjSub_inf (g : G) (X Y : Subgroup G) : cjSub g (X ⊓ Y) = cjSub g X ⊓
 theorem cjSub_centralizer (g : G) (Y : Subgroup G) :
     cjSub g (Subgroup.centralizer (Y : Set G)) =
       Subgroup.centralizer ((cjSub g Y : Subgroup G) : Set G) :=
-  centralizer_map_mulEquiv (MulAut.conj g) Y
+  map_centralizer_mulAut (MulAut.conj g) Y
 
 end Conj
 
@@ -43,12 +45,12 @@ theorem countStrongD_of_finite_fact (hFM : FiniteFactS8)
   have ht'N : t' ∈ Subgroup.normalizer (Sgp153 T V₁ : Set G) :=
     Hyp153.T_le_normalizer_Sgp153 hyp.hyp hyp.decomp ht'T
   have ht'XS : t' ∈ Subgroup.normalizer ((X153 T M V₁ ⊔ Sgp153 T V₁ : Subgroup G) : Set G) :=
-    S153H.mem_normalizer_sup (S153H.T_le_normalizer_X c ht'T) ht'N
+    b5_mem_normalizer_sup (S153H.T_le_normalizer_X c ht'T) ht'N
   have ht'P : t' ∈ Subgroup.normalizer (P153 T M V₁ : Set G) :=
     normalizer_le_normalizer_pCoreOf 2 _ ht'XS
   obtain ⟨A', hA', rfl⟩ : ∃ A' : Subgroup G, IsMaxElemAbelian (Sgp153 T V₁) A' ∧ A = cjSub t' A' :=
     ⟨cjSub t'⁻¹ A, isMaxElemAbelian_cjSub (inv_mem ht'N) hA, (cjSub_cjSub_inv t' A).symm⟩
-  have hPeq : cjSub t' (P153 T M V₁) = P153 T M V₁ := map_conj_eq_of_mem_normalizer ht'P
+  have hPeq : cjSub t' (P153 T M V₁) = P153 T M V₁ := map_conj_eq_of_mem_normalizer' ht'P
   have e3 : cm3 (conjBy153 t' (UL153 T I L)) (cjSub t' A') = cm3 (UL153 T I L) A' := by
     show rk ↥(cjSub t' (UL153 T I L)) - rk ↥(cjSub t' (UL153 T I L) ⊓
       Subgroup.centralizer ((cjSub t' A' : Subgroup G) : Set G)) = _

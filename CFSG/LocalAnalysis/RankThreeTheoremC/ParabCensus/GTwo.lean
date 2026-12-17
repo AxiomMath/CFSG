@@ -5,6 +5,7 @@ public import CFSG.LocalAnalysis.AGLEmbedding.LeviBlockGTwoData
 public import CFSG.LocalAnalysis.AGLEmbedding.LeviBlockGTwoNode
 public import CFSG.LocalAnalysis.AGLEmbedding.LeviBlockGTwoBlock
 public import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.ONanParabPrimeRankOne
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
 
 public section
 
@@ -16,14 +17,6 @@ open CFSG.AGLEmbedding CFSG.AGLEmbedding.LeviBlock CFSG.AGLEmbedding.ParabHub
   CFSG.Blueprint.Chevalley Subgroup
 open scoped commutatorElement
 
-
-theorem odd_card_of_pow_eq_one {G : Type*} [Group G] [Finite G] {M : ℕ} (hM : Odd M)
-    (h : ∀ g : G, g ^ M = 1) : Odd (Nat.card G) := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  by_contra hodd
-  rw [Nat.not_odd_iff_even, even_iff_two_dvd] at hodd
-  obtain ⟨g, hg⟩ := exists_prime_orderOf_dvd_card' (G := G) 2 hodd
-  exact hM.not_two_dvd_nat (hg ▸ orderOf_dvd_of_pow_eq_one (h g))
 
 theorem not_two_dvd_relIndex_pi_oneBlock {Q : Type*} [Group Q] (U Λ : Subgroup Q) [U.Normal]
     (h : ¬ 2 ∣ (Λ ⊔ U).index) :
@@ -69,7 +62,7 @@ theorem hasLeviCensus_idxG2 (hGA : CFSG.Open.GriessAllModelsStatement) {X : Type
       _ ≤ 2 ^ f := Nat.pow_le_pow_right (by norm_num) hf
   obtain ⟨eL⟩ := nonempty_sl2_mulEquiv_rankOne_g2 (F := GaloisField 2 f) i
   have : IsSimpleGroup (Matrix.SpecialLinearGroup (Fin 2) (GaloisField 2 f)) :=
-    sl2_isSimpleGroup h4
+    Quasithin.H.Om4.sl2_isSimple h4
   have : IsSimpleGroup ↥(rankOne (g2Datum (GaloisField 2 f)).rootGroup i) :=
     eL.symm.isSimpleGroup
   have hnc : ∃ a b : ↥(rankOne (g2Datum (GaloisField 2 f)).rootGroup i), a * b ≠ b * a :=
@@ -127,7 +120,7 @@ theorem hasLeviCensus_idxG2 (hGA : CFSG.Open.GriessAllModelsStatement) {X : Type
     exact Subgroup.mem_subgroupOf.2 (commutator_mem_of_negIndices_eq hQ hBA hI a.2 b.2)
   have hn : β.range ≤
       Subgroup.normalizer (Subgroup.pi Set.univ S : Set (∀ _ : Fin 1, ↥A ⧸ U)) :=
-    le_normalizer_of_commutator_le hle (commutator_range_oneBlock_le U Λ hc)
+    le_normalizer_of_commutator_self hle (commutator_range_oneBlock_le U Λ hc)
   have hUplus : posUnipotent (g2Datum (GaloisField 2 f)) ≤ A := by
     rw [hA]
     exact (posUnipotent_le_borel (D := g2Datum (GaloisField 2 f))

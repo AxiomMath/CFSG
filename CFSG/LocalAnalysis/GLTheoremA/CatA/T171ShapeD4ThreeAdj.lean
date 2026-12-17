@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.T171ShapeD4ThreeCore
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.T171ShapeD4ThreeNeThree
+import CFSG.Mathlib.FieldTheory.IsAlgClosed.AlgebraicClosure
 
 public section
 
@@ -15,15 +16,8 @@ open CFSG.HardMathSupport.Solomon.Coordinator
 set_option linter.unusedSectionVars false
 
 
-private lemma two_pow_mod_three_eq_one_or_two (n : ℕ) : 2 ^ n % 3 = 1 ∨ 2 ^ n % 3 = 2 := by
-  induction n with
-  | zero => left; norm_num
-  | succ n ih =>
-    rw [pow_succ, Nat.mul_mod]
-    rcases ih with h1 | h1 <;> rw [h1] <;> norm_num
-
 private lemma two_pow_mod_three_of_not_dvd (n : ℕ) (h : ¬ 3 ∣ 2 ^ n - 1) : 2 ^ n % 3 = 2 := by
-  rcases two_pow_mod_three_eq_one_or_two n with h1 | h2
+  rcases two_pow_mod_three n with h1 | h2
   · exact absurd (Nat.ModEq.dvd' (by change 1 % 3 = 2 ^ n % 3; rw [h1])) h
   · exact h2
 
@@ -34,19 +28,6 @@ private lemma card_mod_three_of_not_dvd {K : Type} [Field K] [Finite K] [CharP K
   have hqK : Nat.card K = 2 ^ (n : ℕ) := by rw [Nat.card_eq_fintype_card, hn]
   rw [hqK]
   exact two_pow_mod_three_of_not_dvd (n : ℕ) (by simpa only [hqK] using h)
-
-private lemma catalogIs_isD4any_of_exists {S : Type} [Group S]
-    (h : catalogIs S (onLie fun i : TauCeti.LieTypeIndex =>
-      ∃ q : TauCeti.PrimePower, i = .D 4 q ∧ q.p = 2)) : catalogIs S isD4any := by
-  obtain ⟨j, hj, hne⟩ := h
-  refine ⟨j, ?_, hne⟩
-  cases j with
-  | cyclic _ _ => exact hj.elim
-  | alternating _ _ => exact hj.elim
-  | lie i =>
-      obtain ⟨q, hi, hqp⟩ := hj
-      simpa only [isD4any, onLie, hi] using hqp
-  | sporadic _ => exact hj.elim
 
 private lemma exists_frobenius_q_of_card {τ : Tag} {L : Type} [Field L] [IsAlgClosed L] {p₀ : ℕ}
     {S : LangSetup τ L p₀} {K : Type} [Field K] (hq : S.D.q = Nat.card K)
@@ -95,15 +76,15 @@ theorem d4ExitAt_adjoint_three {τ : Tag}
   have hKc' : CFSG.Open.IsComponentOf Kc
       (CFSG.HardMathSupport.Solomon.Coordinator.fixSubgroup (MulAut.conj x)) :=
     CFSG.Assembly.isComponentOf_iff_open.mp hKc
-  have hTame := LieSemisimple.langSetup_hTame_of_prime S Nat.prime_three
-    (LieSemisimple.natCast_ne_zero_algebraicClosure Nat.prime_three hpK)
+  have hTame := LieSemisimple.langSetup_tame_of_prime S Nat.prime_three
+    (natCast_ne_zero_algebraicClosure Nat.prime_three hpK)
     (fun h => Or.inr (by rw [hq]; exact hG2 h)) hT hap h1
   obtain ⟨i, hqs, hKR⟩ := LieComp.components_of_langSetup S Nat.prime_three ι hinj hrange
     (MulAut.conj x) hconjι hT hap h1 hTame hKc'
   let R := rationalComponent S.ρ S.Γ (rootCharHom a) i
   let eJ : ↥Kc ≃* ↥R := (Kc.equivMapOfInjective ι hinj).trans (MulEquiv.subgroupCongr hKR)
   have hD4 : catalogIs (↥R ⧸ Subgroup.center ↥R) isD4any :=
-    catalogIs_isD4any_of_exists ((CFSG.LocalAnalysis.GLTheoremA.catalogIs_congr
+    catalogIs_isD4any_of_lie_exists ((CFSG.LocalAnalysis.GLTheoremA.catalogIs_congr
       (QuotientGroup.congr (Subgroup.center ↥Kc) (Subgroup.center ↥R) eJ
         (Subgroup.map_center_eq eJ))).1 hCat)
   exact false_of_d4Rational_three_untw hτ S (exists_frobenius_q_of_card hq huntw)
@@ -131,7 +112,7 @@ theorem excAdjD4Inner_of_G2Two
         have hn2 : 2 ≤ (n : ℕ) := by have := n.pos; omega
         have h4 : 4 ≤ 2 ^ (n : ℕ) := by
           calc 4 = 2 ^ 2 := by norm_num
-            _ ≤ 2 ^ (n : ℕ) := pow_le_pow_right' (by norm_num) hn2
+            _ ≤ 2 ^ (n : ℕ) := pow_le_pow_right (by norm_num) hn2
         rw [hqK]; exact h4
       exact d4ExitAt_adjoint_three hτ K hG2le (fun h => hE6 h rfl)
   · exact d4ExitAt_of_ne_three _ hp hp2 hp3

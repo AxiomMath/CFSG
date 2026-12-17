@@ -6,6 +6,7 @@ public import CFSG.Assembly.RankThreeEvenDefs
 public import CFSG.GroupTheory.ABGLocalTools.Basic
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.Ambient
 public import CFSG.Walter.Cited.HuppertAlperin
+import CFSG.Shared.Mathlib.GroupTheory.Sylow_4
 
 public section
 

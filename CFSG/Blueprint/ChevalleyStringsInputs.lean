@@ -2,6 +2,7 @@ module
 
 public import CFSG.Blueprint.ChevalleyRoots
 public import Certificates.Certificate113
+import CFSG.Mathlib.Data.List.Basic
 
 public section
 
@@ -78,12 +79,6 @@ theorem isRoot_smul_single_iff {τ : Tag} (i : Fin τ.rank) (m : ℤ) :
   · simpa using isRoot_single τ i
   · simpa using isRoot_neg_single τ i
 
-theorem single_ne_neg_single {τ : Tag} (i : Fin τ.rank) :
-    (Pi.single i 1 : Fin τ.rank → ℤ) ≠ -Pi.single i 1 := by
-  intro h
-  have := congrFun h i
-  simp at this
-
 structure StringData (τ : Tag) where
   maxHeight : ℕ
   maxCoord : ℕ
@@ -134,15 +129,6 @@ variable {τ : Tag} (S : StringData τ) (C : RootCertificate τ)
 
 variable {S C}
 
-theorem mem_of_mem_getD {l : List (List ℕ)} {n k : ℕ} (h : k ∈ l.getD n []) :
-    ∃ x ∈ l, k ∈ x := by
-  rw [List.getD_eq_getElem?_getD] at h
-  cases hx : l[n]? with
-  | none => simp [hx] at h
-  | some x =>
-    rw [hx] at h
-    exact ⟨x, List.mem_of_getElem? hx, h⟩
-
 theorem memDec_iff (hC : C.check = true) (hS : S.check C = true) {v : Fin τ.rank → ℤ} :
     S.memDec C v = true ↔ IsRoot τ v := by
   simp only [check, Bool.and_eq_true] at hS
@@ -157,7 +143,7 @@ theorem memDec_iff (hC : C.check = true) (hS : S.check C = true) {v : Fin τ.ran
     refine RootCertificate.isRoot_root hC k ?_
     simp only [bucket] at hk
     split_ifs at hk with hr
-    · obtain ⟨x, hx, hkx⟩ := mem_of_mem_getD hk
+    · obtain ⟨x, hx, hkx⟩ := mem_of_getD hk
       exact hbb x hx k hkx
     · simp at hk
   · intro hv
@@ -354,7 +340,7 @@ theorem stringUp_single (τ : Tag) (i : Fin τ.rank) : stringUp τ i (Pi.single 
   rw [stringUp, this, sSup_setOf_le]
 
 theorem csSup_zero_two : sSup ({0, 2} : Set ℕ) = 2 := by
-  rw [csSup_pair]
+  rw [sSup_pair]
   rfl
 
 theorem stringDown_single (τ : Tag) (i : Fin τ.rank) : stringDown τ i (Pi.single i 1) = 2 := by
@@ -402,3 +388,34 @@ theorem reflect_add_smul_single (τ : Tag) (i : Fin τ.rank) (α : Fin τ.rank �
   ring
 
 end CFSG.Blueprint.Chevalley
+
+end
+
+namespace CFSG.LieType.Steinberg.Adjoint
+open CFSG.Blueprint.Chevalley
+universe u
+variable {τ : Tag}
+
+public theorem reflect_add (i : Fin τ.rank) (u v : Fin τ.rank → ℤ) :
+    reflect τ i (u + v) = reflect τ i u + reflect τ i v := by
+  rw [← reflectHom_apply, ← reflectHom_apply, ← reflectHom_apply, map_add]
+
+end CFSG.LieType.Steinberg.Adjoint
+
+namespace CFSG.LieType.Steinberg.Minuscule
+open CFSG.Blueprint.Chevalley
+open scoped commutatorElement
+variable {τ : Tag}
+
+public theorem eq_single_of_support {γ : Fin τ.rank → ℤ} (hγ : IsRoot τ γ) {i : Fin τ.rank}
+    (h : ∀ k, k ≠ i → γ k = 0) : γ = Pi.single i 1 ∨ γ = -Pi.single i 1 := by
+  have e : γ = γ i • Pi.single i 1 := by
+    ext k
+    by_cases hk : k = i
+    · subst hk; simp
+    · simp [h k hk, Pi.single_eq_of_ne hk]
+  rcases hγ.eq_one_or_neg_one_of_eq_smul e with h1 | h1
+  · left; rw [e, h1, one_smul]
+  · right; rw [e, h1, neg_one_smul]
+
+end CFSG.LieType.Steinberg.Minuscule

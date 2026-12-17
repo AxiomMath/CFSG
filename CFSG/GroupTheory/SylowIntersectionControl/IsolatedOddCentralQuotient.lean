@@ -5,6 +5,7 @@ import CFSG.GroupTheory.SylowIntersectionControl.IsolatedCoprimeMap
 import CFSG.GroupTheory.SylowIntersectionControl.IsolatedEmbedded
 import CFSG.GroupTheory.SylowIntersectionControl.GomiChevTrichotomyLocal
 import CFSG.LocalAnalysis.OddStandard.HigherRank.YamadaG23.Lit.LitSylow
+import CFSG.Shared.Mathlib.GroupTheory.Sylow_4
 
 public section
 

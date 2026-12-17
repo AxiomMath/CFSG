@@ -39,7 +39,6 @@ public import Certificates.Certificate43
 public import Certificates.Certificate110
 public import Certificates.Certificate2197
 public import Certificates.Certificate3120
-public import Certificates.Certificate9121
 public import Certificates.Certificate4086
 public import Certificates.Certificate9214
 public import Certificates.Kernel.J4Count.FixCE
@@ -61,11 +60,7 @@ public import CFSG.LocalAnalysis.RankThreeEvenClassification.SignalizerPreimages
 public import CFSG.LocalAnalysis.RankThreeEvenClassification.SignalizerRestrictionCompletion
 public import CFSG.Quasithin.EmptyFaithful.GoldschmidtJ4LocCheck
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.External.Huppert.IV.theorem_3_3
-public import Certificates.Certificate1
-public import Certificates.Certificate2
 public import Certificates.Data.CFSGNative.MonsterB.Rep4371Model
-public import Certificates.Kernel.J4Count.FixCPairBase1
-public import Certificates.Kernel.J4Count.KFactsBase
 
 public section
 

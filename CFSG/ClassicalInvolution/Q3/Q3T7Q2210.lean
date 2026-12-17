@@ -3,6 +3,7 @@ module
 public import CFSG.ClassicalInvolution.Q3.Q3T7P25V01
 public import CFSG.ClassicalInvolution.Q3.Q3T7Q2209
 public import CFSG.ClassicalInvolution.Asc77.AscC22P1
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -101,7 +102,7 @@ theorem exists_reps_of_family
     ∃ W ∈ WSet Ω, ∃ ρ : Subgroup G → Rep Ω W, ∀ M ∈ S, (ρ M).K = M := by
   have hΩ : Q3T7M.HM Ω := h.stand.modU
   obtain ⟨R, hRs, -, hRP⟩ := Q3T8.Asc77.T7V.exists_sylow_family hΩ h.hz S hS
-  obtain ⟨W, hW, hWD⟩ := Q3T8.Asc77.exists_W_of_isPGroup (Q3T7.modU_toGen3 hΩ) hRP
+  obtain ⟨W, hW, hWD⟩ := Q3T8.Asc77.exists_W_of_isPGroup (Q3T6D.hypGen_of_modU hΩ) hRP
   have hex : ∀ M ∈ S, ∃ ρ : Rep Ω W, ρ.K = M := fun M hM => by
     obtain ⟨ρ, hρK, -⟩ := Q3T8.Asc77.T7D.exists_rep (hΩ : Q3T8.Asc77.HypOmegaMod Ω) hW (hS M hM).1
         (hRs M hM)
@@ -499,7 +500,7 @@ theorem exists_commuting_sylow_exactCore
     (bot_le : ⊥ ≤ Q3T8.Asc77.ExactLayer.exactCore c J)
   have hVJ : V ≤ J := hV.1.trans (Q3T8.Asc77.ExactLayer.exactCore_le_left c J)
   have hVc : V ≤ Subgroup.centralizer ({c} : Set G) := hV.1.trans
-      (Q3T8.Asc77.ExactLayer.exactCore_le_centralizer c J)
+      (Q3T7P24.exactCore_le_centralizer c J)
   have hJN : J ≤ Subgroup.normalizer (J' : Set G) :=
     hΩ.le_normalizer_of_twin hJ.1 hJ'.1 hne hz hz'
   have hVN : V ≤ Subgroup.normalizer (Q3T8.Asc77.ExactLayer.exactCore c J' : Set G) := by
@@ -859,14 +860,14 @@ theorem layer_zStar (h : Q3T8.Asc77.Hyp22Setting Ω K K' K₃ z u₁ u₂ u₃) 
   have hu2 : (u₁ * u₂) * (u₁ * u₂) = 1 := h.sq_12
   set u : G := u₁ * u₂ with hudef
   have hcpg : IsPGroup 2 (Subgroup.zpowers u) :=
-      Q3T8.Asc77.ExactLayer.isPGroup_zpowers_of_sq_eq_one hu2
+      isPGroup_two_zpowers_of_sq hu2
   have hnc : ¬ ({u} : Set G) ⊆ Subgroup.center G := by
     intro hsub
     obtain ⟨V, hV, -⟩ := IsSylow2In.exists_ge (isPGroup_two_bot (G := G)) (bot_le : ⊥ ≤ K)
     obtain ⟨x, -, y, -, hxy⟩ :=
       (hΩ.isQuatSub_of_mem_RSet (mem_RSet_of_isSylow2In hK hV)).exists_not_commute
     have hucen : u ∈ Subgroup.center G := hsub (Set.mem_singleton _)
-    exact hu1 (T7B.eq_one_of_central ⟨x, y, hxy⟩ (fun g' => Subgroup.mem_center_iff.mp hucen g'))
+    exact hu1 (T7A.eq_one_of_central ⟨x, y, hxy⟩ (fun g' => Subgroup.mem_center_iff.mp hucen g'))
   obtain ⟨hS, hlt⟩ := Q3T8.Asc77.S22.layer_section hΩ h.stand.aEmpty hu2 hnc
   have hK₃Ω : K₃ ∈ Q3T8.Asc77.ExactLayer.tqMembers Ω u := Q3T8.Asc77.S22.mem_tqMembers_of_twin h
       h.hK₃ h.hK₃K h.hK₃K'
@@ -875,7 +876,7 @@ theorem layer_zStar (h : Q3T8.Asc77.Hyp22Setting Ω K K' K₃ z u₁ u₂ u₃) 
   have hzK₃ : IsUniqueInvolution K₃ z := h.hzK₃
   have hzK₄ : IsUniqueInvolution K₄ z := isUniqueInvolution_of_mem_twinSet h.hz hK₄
   have hzc₃ : z ∈ Q3T8.Asc77.ExactLayer.exactCore u K₃ :=
-      (Q3T8.Asc77.T7H.isUniqueInvolution_exactCore hΩ hcpg hK₃Ω hzK₃).mem
+      (ExactLayer.isUniqueInvolution_exactCore' hΩ hcpg hK₃Ω hzK₃).mem
   have hzY : z ∈ Q3T8.Asc77.ExactLayer.exactLayer Ω u :=
       Q3T8.Asc77.ExactLayer.exactCore_le_exactLayer hK₃Ω hzc₃
   set Y : Subgroup G := Q3T8.Asc77.ExactLayer.exactLayer Ω u with hY
@@ -914,7 +915,7 @@ theorem layer_zStar (h : Q3T8.Asc77.Hyp22Setting Ω K K' K₃ z u₁ u₂ u₃) 
     have := conj_mem_conjSub (n := g) hy
     rwa [Q3T8.Asc77.ExactLayer.conjSub_exactLayer hΩ.conjInvariant hg] at this
   have hOnorm : ∀ g ∈ C, g ∈ Subgroup.normalizer (oddCoreOf Y : Set G) := fun g hg =>
-    T7L.mem_normalizer_oddCoreOf
+    Asc77.mem_normalizer_oddCore_of_mem_normalizer
       (mem_normalizer_iff_conjSub_eq.mpr (Q3T8.Asc77.ExactLayer.conjSub_exactLayer hΩ.conjInvariant
           hg))
   have hu₂C : u₂ ∈ C := Subgroup.mem_centralizer_singleton_iff.mpr hu₂C'.symm
@@ -989,7 +990,7 @@ theorem layer_zStar (h : Q3T8.Asc77.Hyp22Setting Ω K K' K₃ z u₁ u₂ u₃) 
         Q3T8.Asc77.ExactLayer.conjSub_mem_tqMembers hΩ.conjInvariant hg hK₃Ω
     have hzg : IsUniqueInvolution (conjSub g K₃) (g * z * g⁻¹) := hzK₃.conj g
     have hzgc : g * z * g⁻¹ ∈ Q3T8.Asc77.ExactLayer.exactCore u (conjSub g K₃) :=
-      (Q3T8.Asc77.T7H.isUniqueInvolution_exactCore hΩ hcpg hgK₃ hzg).mem
+      (ExactLayer.isUniqueInvolution_exactCore' hΩ hcpg hgK₃ hzg).mem
     have hzgY : g * z * g⁻¹ ∈ Y := Q3T8.Asc77.ExactLayer.exactCore_le_exactLayer hgK₃ hzgc
     have hB := hall _ (Q3T8.Asc77.T7H.exactImg_mem hgK₃)
     have hB' := Q3T8.Asc77.T7H.exactImg_isUnique hΩ hcpg hgK₃ hzg hzgY
@@ -1032,15 +1033,10 @@ namespace C22G
 open CFSG.ClassicalInvolution.Asc77
 open CFSG.ClassicalInvolution.Asc77.C22G
 
-theorem c22_dstarConn_of_layerStar_proved (hE : Q3T7E.ThmEWithSylow3) (h :
-    Q3T8.Asc77.C22G.C22_layerStar) : Q3T8.Asc77.C22G.C22_dstarConn :=
-  Q3T8.Asc77.C22G.c22_dstarConn_of_layerStar
-    (Q3T8.Asc77.thmEWithSylow_of_nonToral hE G2D4Models.g2NonToralGenerate_all) h
-
 theorem c22_8Gen_of_layerStar (hE : Q3T7E.ThmEWithSylow3) (h : Q3T8.Asc77.C22G.C22_layerStar) :
     Q3T8.Asc77.C22_8Gen :=
   Q3T8.Asc77.C22G.c22_8Gen_of_dstarConn
-    (Q3T8.Asc77.C22G.c22_dstarConn_of_layerStar_proved hE h)
+    (c22_dstarConn_of_layerStar hE h)
 end C22G
 end Asc77
 

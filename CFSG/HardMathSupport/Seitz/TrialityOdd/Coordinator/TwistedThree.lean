@@ -6,6 +6,7 @@ public import CFSG.HardMathSupport.Seitz.TrialityOdd.Inner.QPlusMain
 public import CFSG.HardMathSupport.Seitz.G2Anisotropic.Coordinator.G2Family
 public import CFSG.GH74.GLS.Stage2.Bender.Thm1.P67D4MnFrame
 public import CFSG.RankThree.PartTwo.Sec21.LangTwistedProofD4Cent
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
 
 set_option linter.unusedSectionVars false
 
@@ -41,7 +42,7 @@ theorem exists_conj_map_eq_closure_std (k : Type) [Field k] [Finite k] (hk : 3 �
     rw [Nat.card_zpowers, hoz, hc] at h1
     omega
   have he1 : e ≠ 1 := fun h => hez (h ▸ one_mem _)
-  obtain ⟨x, hxz, hxe⟩ := G2Anisotropic.UnitaryEmbedding.g2SylowPairNormalForm_of_instances k hk h3 P z
+  obtain ⟨x, hxz, hxe⟩ := CFSG.HardMathSupport.Seitz.G2Anisotropic.UnitaryEmbedding.g2SylowPairNormalForm k hk h3 P z
     (hFP hzF) hzc hz1 hzp e (hFP heF) he1 (hF.2 e heF) hez
   have hle : Subgroup.closure {z, e} ≤ F := by
     rw [Subgroup.closure_le]
@@ -222,7 +223,7 @@ theorem closure_cenGen_twistedGroup_three [Finite K] (σ : K ≃+* K)
     exact this
   have hoL : orderOf L = 3 := by
     rw [orderOf_injective (Matrix.SpecialLinearGroup.map (n := Fin 2)
-      (fixedField σ.toRingHom).subtype) (sl_map_injective _) M, hM]
+      (fixedField σ.toRingHom).subtype) (sl2_map_injective _) M, hM]
   have hov : orderOf v = 3 := by
     rw [orderOf_injective (slShort σ.toRingHom hσ3') (slShort_injective hσ3') L, hoL]
   have hb₀theta : ((b₀ : twistedGroup σ.toRingHom) : adjointGroup d4 K) ∈

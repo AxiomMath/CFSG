@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.RankTwoShapes.UnitaryOvergroup.Automorphism
 public import CFSG.LocalAnalysis.RankTwoShapes.UnitaryFour.Sylow
+import CFSG.Mathlib.Algebra.CharP.Invertible
 
 public section
 

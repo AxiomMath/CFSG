@@ -17,12 +17,12 @@ theorem pushUpPerfectTwo_holds : PushUpPerfectTwo := by
   intro Γ _ _ G T V P' α β hG hT hne hVn hVT hVQ hα hαk hβ hβe hβk hP'G hSP' hVP' hSylP'
     hminP' hcharP' hαP' hnc hTSC hJS hchi hlin
   classical
-  have hVe : IsElemAbelian 2 V := isElemAbelian_of_le' hVQ (isElemAbelian_omegaOneCenterOf' _)
+  have hVe : IsElemAbelian 2 V := LocalAnalysis.WeakClosure81.b12_TwelveSubgroup_isElemAbelian_of_le hVQ (isElemAbelian_omegaOneCenterOf' _)
   have hVnP' : P' ≤ Subgroup.normalizer (V : Set Γ) := hP'G.trans hVn
   obtain ⟨hαP'', hαkP', hβeP', hβkP'⟩ := natural_data_restrict α hαk β hβe hβk hP'G hαP'
   obtain ⟨M', ρ', hρ', hset⟩ := exists_natQuotSetting_of_isMinParabolic2 hminP' hVP' hVe hVnP'
     (α.comp (Subgroup.inclusion hP'G)) hαP'' hαkP' β hβ hβeP' hβkP'
-  have hchar : CharTwo (⊤ : Subgroup ↥P') := charTwo_top_of_charTwo' hcharP'
+  have hchar : CharTwo (⊤ : Subgroup ↥P') := F112R.St84.f112_charTwo_top hcharP'
   have hnc' : NoCharNormal ((baum T).subgroupOf P') (⊤ : Subgroup ↥P') :=
     noCharNormal_top_subgroupOf' hSP' hnc
   have hJ' : ⁅elemThompsonIn 2 ((baum T).subgroupOf P'), V.subgroupOf P'⁆ ≠ ⊥ :=
@@ -38,16 +38,16 @@ theorem pushUpPerfectTwo_holds : PushUpPerfectTwo := by
     unfold baumannOvergroup
     rw [hBB]
     apply Subgroup.map_injective P'.subtype_injective
-    rw [Subgroup.map_sup, map_oddOrderSubgroup_top, Subgroup.map_subgroupOf_eq_of_le hSP',
+    rw [Subgroup.map_sup, Wreath.oddOrderSubgroup_top_map, Subgroup.map_subgroupOf_eq_of_le hSP',
       ← twoResidual_eq_oddOrderSubgroup, sup_comm, sup_twoResidual_eq hSylP']
     exact (Subgroup.range_subtype P').symm.trans (MonoidHom.range_eq_map _)
   have hQU := natural_blockQ_le_blockU hset hchar hnc' hJ' hn hcard hGb
   have hf : Function.Injective P'.subtype := P'.subtype_injective
   have hEeq : (oddOrderSubgroup (⊤ : Subgroup ↥P')).map P'.subtype = twoResidual P' := by
-    rw [map_oddOrderSubgroup_top, twoResidual_eq_oddOrderSubgroup]
+    rw [Wreath.oddOrderSubgroup_top_map, twoResidual_eq_oddOrderSubgroup]
   have hQU' : blockQ (twoResidual P') ≤ blockU (twoResidual P') := by
     have h1 := Subgroup.map_mono (f := P'.subtype) hQU
     rwa [← blockQ_map_injective P'.subtype hf, ← blockU_map_injective P'.subtype hf, hEeq] at h1
-  exact le_antisymm (CFSG.QuasithinUnique.C1.blockU_le_blockQ hchi.1.1) hQU'
+  exact le_antisymm (H13.Ch4.G2Ru.blockU_le_blockQ hchi.1.1) hQU'
 
 end CFSG.CGT.PushingUpLit.BHS7

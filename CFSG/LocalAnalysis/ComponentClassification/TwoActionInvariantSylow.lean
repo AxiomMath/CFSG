@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.CommutingComponentFamily
 public import CFSG.LocalAnalysis.ComponentClassification.CoprimeInvariantSylow
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
 
 public section
 
@@ -32,7 +33,7 @@ theorem subgroup {G : Type*} [Group G] [Finite G] (ambient acting : Subgroup G)
   obtain ⟨sylow, hinvariant⟩ := exists_invariant htwo action
   refine ⟨sylow, ?_⟩
   intro actor hactor
-  apply (CommutingComponentFamily.normalizer_iff_conjugate_eq _ actor).mpr
+  apply (mem_normalizer_iff_map_eq _ actor).mpr
   have hmap := congrArg (Subgroup.map ambient.subtype) (hinvariant (⟨actor, hactor⟩ : acting))
   rw [Subgroup.map_map]
   rw [Subgroup.map_map] at hmap

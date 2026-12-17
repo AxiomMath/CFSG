@@ -3,6 +3,7 @@ module
 import CFSG.RankThree.PartTwo.Sec19.Step1914Tri
 import CFSG.RankThree.PartTwo.KFacts.K72SylowL3
 public import CFSG.RankThree.PartTwo.Sec14.Item148MainProofLift
+import CFSG.Mathlib.GroupTheory.IsPerfect
 
 public section
 
@@ -15,30 +16,6 @@ open CFSG.Assembly.RankThreeEven (projSL projSU)
 variable {G : Type} [Group G] [Finite G]
 
 namespace Main148
-
-theorem eq_top_or_le_center_of_isSubnormal {Q : Type*} [Group Q] (hQ : IsQuasisimple Q)
-    {P : Subgroup Q} (hP : P.IsSubnormal) : P = ⊤ ∨ P ≤ Subgroup.center Q := by
-  induction hP with
-  | top => exact Or.inl rfl
-  | step H K hHK _ hN ih =>
-    rcases ih with rfl | hK
-    · have hHn : H.Normal := Subgroup.normalizer_eq_top_iff.mp
-        (top_le_iff.mp ((Subgroup.normal_subgroupOf_iff_le_normalizer le_top).mp hN))
-      exact CFSG.LocalCores.quasisimple_normal_subgroups hQ hHn
-    · exact Or.inr (hHK.trans hK)
-
-theorem eq_of_le_of_isSubnormal_of_isQuasisimple {Γ : Type*} [Group Γ] {K J : Subgroup Γ}
-    (hKJ : K ≤ J) (hJ : IsQuasisimple ↥J) (hKp : Group.IsPerfect ↥K) (hK1 : Nontrivial ↥K)
-    (hKs : (K.subgroupOf J).IsSubnormal) : K = J := by
-  rcases eq_top_or_le_center_of_isSubnormal hJ hKs with htop | hcen
-  · exact le_antisymm hKJ (Subgroup.subgroupOf_eq_top.mp htop)
-  · exfalso
-    have hcomm : ∀ a b : ↥K, a * b = b * a := by
-      intro a b
-      have ha : (⟨a, hKJ a.2⟩ : ↥J) ∈ Subgroup.center ↥J := hcen a.2
-      have h := Subgroup.mem_center_iff.mp ha ⟨b, hKJ b.2⟩
-      exact Subtype.ext (congrArg Subtype.val h).symm
-    exact Group.IsPerfect.not_isSolvable ↥K (Group.isSolvable_of_comm hcomm)
 
 theorem isSimpleGroup_of_eps {X : Type} [Group X] (hXp : Group.IsPerfect X) {p f : ℕ}
     [Fact p.Prime] (hf : 1 ≤ f)

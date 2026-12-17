@@ -8,6 +8,7 @@ import Certificates.Kernel.TcGen.F2Glue
 public import CFSG.Certificates.Kernel.OpsKSound
 public import CFSG.Certificates.Kernel.OpsHom
 import CFSG.Blueprint.NativeSporadic
+import CFSG.Init.Data.Array.Basic
 
 public section
 
@@ -25,7 +26,7 @@ open CFSG.EvenSporadicStandard.Induction.Co1Ord in
 theorem certificate27217 : co1OrdCheck () = true := by
   have hk := kOrd
   unfold checkOrd at hk
-  rw [forceB_eq, powN_eq _ _ _ _ (by norm_num), runK_eq, powN_eq _ _ _ _ (by norm_num),
+  rw [CFSG.KC.J3Rec.forceB_eq, powN_eq _ _ _ _ (by norm_num), runK_eq, powN_eq _ _ _ _ (by norm_num),
     powN_eq _ _ _ _ (by norm_num)] at hk
   have hlt : co1OrdProg.all (Instr.lt 11) = true := by decide +kernel
   have eA : (ops2 24).decode NativeSporadic.Co1Seed1 = H27217.U C1A.M := c1A
@@ -43,7 +44,7 @@ theorem certificate27217 : co1OrdCheck () = true := by
     (by unfold initRegsN; exact Array.size_ofFn)
     (H27217.initRegsN_P ⟨trivial, trivial⟩ ⟨trivial, trivial⟩)
   unfold co1OrdCheck co1OrdRegs
-  rw [hlt, Bool.true_and, hinit, hrun, get_map _ H27217.UU (by rw [hsize]; decide)]
+  rw [hlt, Bool.true_and, hinit, hrun, CFSG.getElem!_map_lt _ H27217.UU (by rw [hsize]; decide)]
   simp only [Hom.UU]
   rw [(H27217.pow_U 16 trivial).1, (H27217.pow_U 8 trivial).1, H27217.one.1,
     H27217.eq trivial trivial, (H27217.unit 0).1, (H27217.vmul trivial trivial).1,

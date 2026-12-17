@@ -5,6 +5,9 @@ public import CFSG.Quasithin.EmptyFaithful.S146F3
 public import CFSG.Quasithin.EmptyFaithful.S153E59C
 public import CFSG.Quasithin.Background.C4Defs
 public import CFSG.Quasithin.EmptyFaithful.SBd5Dec
+import CFSG.Shared.Adapters.ProjectiveSpecialLinear
+import CFSG.Shared.LocalAnalysis.QuasithinUnique.CharTwoTransport
+import CFSG.Shared.LocalAnalysis.QuasithinUnique.Defs
 
 public section
 
@@ -42,13 +45,6 @@ theorem isRankTwoLie2Derived_of_modO2 {G : Type} [Group G] {L : Subgroup G}
   refine Or.inl ⟨1, isPSL_three_two_iff.mpr ⟨?_⟩⟩
   exact (e2.trans e1).trans (CFSG.Assembly.LowTwoRank.specialLinearGroupEquivStatedSL 3 (ZMod 2)).symm
 
-theorem isSylowTwoOf_of_le_of_le' {P C A : Subgroup G} (hP : IsSylowTwoOf P A) (hPC : P ≤ C)
-    (hCA : C ≤ A) : IsSylowTwoOf P C := by
-  refine ⟨hPC, hP.2.1, fun hdvd => hP.2.2 ?_⟩
-  have h1 := Subgroup.relIndex_mul_relIndex P C A hPC hCA
-  have h2 : 2 ∣ P.relIndex A := by rw [← h1]; exact Dvd.dvd.mul_right hdvd _
-  exact h2
-
 variable [Finite G]
 
 open CFSG.Quasithin.S153D in
@@ -69,7 +65,7 @@ theorem isMSPair_sup_S {T Mc M V₁ V₂ Yp I L : Subgroup G} {t : G}
   have hSp : IsPGroup 2 ↥(Sgp153 T V₁) := hyp.qtfe.sylow.1.to_le inf_le_left
   have hcharL : CharTwo L :=
     charTwo_of_isSubnormal_of_charTwo c.ctx.charTwo (subnormal_of_mem_cComp hLI)
-  have hcomp : L ∈ cComp (L ⊔ Sgp153 T V₁) := SBd5.mem_cComp_sup' hLI hSL
+  have hcomp : L ∈ cComp (L ⊔ Sgp153 T V₁) := S151TC.mem_cComp_sup_of_normalizer hLI hSL
   have hset : ((L ⊔ Sgp153 T V₁ : Subgroup G) : Set G) = (L : Set G) * (Sgp153 T V₁ : Set G) :=
     Subgroup.coe_mul_of_right_le_normalizer_left L _ hSL
   obtain ⟨e⟩ := hq
@@ -82,7 +78,7 @@ theorem isMSPair_sup_S {T Mc M V₁ V₂ Yp I L : Subgroup G} {t : G}
       e.injective, QuotientGroup.ker_mk']
   have hLie := isRankTwoLie2Derived_of_modO2 α hαs hαk
   have hsyl : IsSylowTwoOf (Sgp153 T V₁) (L ⊔ Sgp153 T V₁) :=
-    isSylowTwoOf_of_le_of_le' c.facts.sylow le_sup_right hLSI
+    ya7_isSylowTwoOf_restrict c.facts.sylow le_sup_right hLSI
   have hV₁S : V₁ ≤ Sgp153 T V₁ :=
     le_inf (hh.decomp.le₁.trans hyp.VZ_le_T) Subgroup.le_normalizer
   have hS0 : Sgp153 T V₁ ≠ ⊥ := by
@@ -121,8 +117,8 @@ theorem isMSPair_sup_S {T Mc M V₁ V₂ Yp I L : Subgroup G} {t : G}
   have hcore : Sgp153 T V₁ = pCoreOf 2 ((L ⊔ Sgp153 T V₁) ⊓ Subgroup.normalizer (Sgp153 T V₁ : Set G)) := by
     apply le_antisymm
     · exact le_pCoreOf_of_le_normalizer 2 hSH' (fun g hg => hg.2) hSp
-    · exact pCoreOf_le_of_isSylowTwoOf (isSylowTwoOf_of_le_of_le' hsyl hSH' hH'le)
-  exact ⟨⟨B5.sqtk_of_le hsqI hLSI, charTwo_sup_of_normalizing hcharL hSp hSL, L, hcomp, hset, hLie⟩,
+    · exact pCoreOf_le_of_isSylowTwoOf (ya7_isSylowTwoOf_restrict hsyl hSH' hH'le)
+  exact ⟨⟨InternalSec.sqtkGroup_mono hsqI hLSI, A5.C25.charTwo_sup hcharL hSp hSL, L, hcomp, hset, hLie⟩,
     Or.inl ⟨_, hlt, hodd, hcore⟩, hno⟩
 
 omit [Finite G] in

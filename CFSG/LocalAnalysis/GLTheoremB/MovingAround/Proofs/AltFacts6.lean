@@ -6,6 +6,12 @@ public import CFSG.SignalizerFunctorTheorem.McBride.Prelim.Generation
 public import CFSG.LocalAnalysis.GLTheoremB.MovingAround.Proofs.AltInputs2
 public import CFSG.LocalAnalysis.GLTheoremA.S6.InputsAlt72
 public import CFSG.LocalAnalysis.GLTheoremB.MovingAround.Proofs.Claims139
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.LocalAnalysis.GLTheoremB.BarXTools
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Cyclic.Subgroup
 
 public section
 
@@ -13,8 +19,8 @@ namespace CFSG.LocalAnalysis.GLTheoremB.MovingAround.AltFacts6
 
 open CFSG.Open CFSG.LocalAnalysis.GLTheoremB CFSG.LocalAnalysis.GLTheoremB.MovingAround
 open CFSG.HardMathSupport.Solomon.LocalBalance (barOf)
-open CFSG.HardMathSupport.Solomon.LocalBalance.Lemma512Ns (le_normalizer_gLAPPrimeCoreOf
-  card_gLAPPrimeCoreOf_coprime gLAPPrimeCoreOf_le mem_gLAPPrimeCoreOf_iff)
+open CFSG.HardMathSupport.Solomon.LocalBalance.Lemma512Ns (card_gLAPPrimeCoreOf_coprime
+  mem_gLAPPrimeCoreOf_iff)
 open Equiv
 open scoped Pointwise commutatorElement
 
@@ -75,19 +81,6 @@ theorem eq_one_of_mem_core {p : ℕ} [hp : Fact p.Prime] {K : Subgroup G} {x : �
   have h1 := Nat.Coprime.eq_one_of_dvd (Nat.Coprime.coprime_dvd_left hord1 hcop) hord2
   exact congrArg Subtype.val (orderOf_eq_one_iff.1 h1)
 
-theorem card_map_eq {X Y : Type*} [Group X] [Group Y] (f : X →* Y) (H : Subgroup X)
-    (hH : ∀ x ∈ H, f x = 1 → x = 1) : Nat.card (H.map f) = Nat.card H := by
-  have hinj : Function.Injective (f.comp H.subtype) := by
-    intro a b hab
-    have h1 : f ((a : X)⁻¹ * b) = 1 := by
-      rw [map_mul, map_inv]
-      have : f a = f b := hab
-      rw [this, inv_mul_cancel]
-    have h2 := hH _ (H.mul_mem (H.inv_mem a.2) b.2) h1
-    exact Subtype.ext (inv_mul_eq_one.1 h2)
-  have h := Nat.card_congr (MonoidHom.ofInjective hinj).toEquiv
-  rw [h, MonoidHom.range_comp, Subgroup.range_subtype]
-
 theorem card_pullback {X Y : Type*} [Group X] [Group Y] (f : X →* Y) {H : Subgroup X}
     (hH : ∀ x ∈ H, f x = 1 → x = 1) {F : Subgroup Y} (hF : F ≤ H.map f) :
     Nat.card ↥(F.comap f ⊓ H) = Nat.card F := by
@@ -98,7 +91,7 @@ theorem card_pullback {X Y : Type*} [Group X] [Group Y] (f : X →* Y) {H : Subg
     · intro y hy
       obtain ⟨x, hx, rfl⟩ := hF hy
       exact ⟨x, Subgroup.mem_inf.2 ⟨hy, hx⟩, rfl⟩
-  have h := card_map_eq f (F.comap f ⊓ H) fun x hx => hH x (Subgroup.mem_inf.1 hx).2
+  have h := card_map_of_forall_eq_one f (F.comap f ⊓ H) fun x hx => hH x (Subgroup.mem_inf.1 hx).2
   rw [hmap] at h
   exact h.symm
 
@@ -137,7 +130,7 @@ theorem core_le_iSup {p : ℕ} (hp : p.Prime) {K E : Subgroup G} (hEK : E ≤ K)
     GLAPPrimeCoreOf p K ≤
       ⨆ (X : Subgroup G) (_ : X ≤ E ∧ X ≠ ⊥), Subgroup.normalizer (X : Set G) ⊓ K := by
   have hgen := CFSG.SignalizerFunctorTheorem.McBride.iSup_centralizer_nonidentity hp hE hE2
-    (hEK.trans (le_normalizer_gLAPPrimeCoreOf p K)) (card_gLAPPrimeCoreOf_coprime p K)
+    (hEK.trans (le_normalizer_glaPPrimeCoreOf p K)) (card_gLAPPrimeCoreOf_coprime p K)
   rw [← hgen]
   refine iSup_le fun a => iSup_le fun ha => iSup_le fun ha1 => ?_
   have hza : Subgroup.zpowers a ≤ E := Subgroup.zpowers_le.2 ha
@@ -150,7 +143,7 @@ theorem core_le_iSup {p : ℕ} (hp : p.Prime) {K E : Subgroup G} (hEK : E ≤ K)
   refine le_trans ?_ (le_iSup₂_of_le (Subgroup.zpowers a) ⟨hza, hz1⟩ le_rfl)
   intro x hx
   obtain ⟨hxO, hxC⟩ := Subgroup.mem_inf.1 hx
-  refine Subgroup.mem_inf.2 ⟨?_, gLAPPrimeCoreOf_le p K hxO⟩
+  refine Subgroup.mem_inf.2 ⟨?_, ComponentInitial.ProjectivePlane.GLAPPrimeCoreOf_le p K hxO⟩
   have hxC' : x ∈ Subgroup.centralizer ((Subgroup.zpowers a : Subgroup G) : Set G) := by
     rw [Subgroup.zpowers_eq_closure, Subgroup.centralizer_closure]
     exact hxC
@@ -158,7 +151,7 @@ theorem core_le_iSup {p : ℕ} (hp : p.Prime) {K E : Subgroup G} (hEK : E ≤ K)
 
 theorem succ_mul_le_pow {p m : ℕ} (hp : 3 ≤ p) (hm : 2 ≤ m) : (m + 1) * p ≤ p ^ m := by
   obtain ⟨d, rfl⟩ : ∃ d, m = d + 1 := ⟨m - 1, by omega⟩
-  have h1 : 2 * d + 1 ≤ p ^ d := (Lemma129e.three_pow_ge d).trans (Nat.pow_le_pow_left hp d)
+  have h1 : 2 * d + 1 ≤ p ^ d := (three_pow_ge d).trans (Nat.pow_le_pow_left hp d)
   rw [pow_succ]
   exact Nat.mul_le_mul_right _ (by omega)
 
@@ -171,7 +164,7 @@ theorem input24_1K_holds : Lemma118T.Input24_1K := by
   set H := ⨆ (X : Subgroup G) (_ : X ≤ E ∧ X ≠ ⊥), Subgroup.normalizer (X : Set G) ⊓ K with hH
   have hHK : H ≤ K := iSup₂_le fun _ _ => inf_le_right
   have hEcard : Nat.card E = p ^ (n / p) := by
-    rw [Lemma129.card_eq_pow_pRank hp hE, hEr]
+    rw [Claims1116.card_eq_pow_pRank' hp hE, hEr]
   have hE2 : p ^ 2 ≤ Nat.card E := by
     rw [hEcard]
     exact Nat.pow_le_pow_right hp.pos hn2
@@ -187,7 +180,7 @@ theorem input24_1K_holds : Lemma118T.Input24_1K := by
     exact eq_one_of_mem_core hxO hxp
   set R : Subgroup (Perm (Fin n)) := E'.map (permHom e) with hR
   have hRcard : Nat.card R = p ^ (n / p) := by
-    rw [hR, card_map_eq (permHom e) E' hinj, hE'card, hEcard]
+    rw [hR, card_map_of_forall_eq_one (permHom e) E' hinj, hE'card, hEcard]
   have hRp : IsPGroup p R := IsPGroup.of_card hRcard
   have hlt : n < p ^ (n / p) :=
     calc n < p * (n / p + 1) := Nat.lt_mul_div_succ n hp.pos
@@ -277,16 +270,6 @@ end I241
 
 section Local
 
-omit [Finite G] in
-theorem le_normalizer_of_conj {D T : Subgroup G} (h : ∀ d ∈ D, ∀ t ∈ T, d * t * d⁻¹ ∈ T) :
-    D ≤ Subgroup.normalizer (T : Set G) := by
-  intro d hd
-  rw [Subgroup.mem_normalizer_iff]
-  intro z
-  refine ⟨h d hd z, fun hz => ?_⟩
-  have h1 := h d⁻¹ (D.inv_mem hd) _ hz
-  simpa [mul_assoc] using h1
-
 theorem exists_two_sub_normalized {p : ℕ} [hp : Fact p.Prime] (V D : Subgroup G)
     (hDN : D ≤ Subgroup.normalizer (V : Set G)) (hD : IsPGroup p ↥D) (hV : ¬ p ∣ Nat.card V)
     (h2 : 2 ∣ Nat.card V) :
@@ -346,7 +329,7 @@ theorem conj_mem_kleinOn {α : Type} [Fintype α] [DecidableEq α] {Δ : Finset 
   obtain ⟨hga, hg1⟩ := hg
   obtain ⟨hgA, hgs⟩ := Claims126.mem_altOn.1 hga
   refine ⟨Claims126.mem_altOn.2 ⟨alternatingGroup.normal.conj_mem g hgA c, ?_⟩, ?_⟩
-  · rw [Equiv.Perm.support_conj]
+  · rw [Equiv.Perm.supportFinset_conj]
     intro i hi
     obtain ⟨j, hj, rfl⟩ := Finset.mem_map.1 hi
     exact hc j (hgs hj)
@@ -425,47 +408,18 @@ theorem card_le_of_kleinOn {p n : ℕ} [hp : Fact p.Prime] (hp2 : p ≠ 2) {K : 
     · rw [permHom_apply, Lemma118T.mk_conj_of_barAut_one hγ1 v, ← permHom_apply]
       exact (hmemV' v).1 hv
     · show ((K.normalizerMonoidHom γ v : ↥K) : G) = q * (v : G) * q⁻¹
-      rw [Lemma118T.normalizerMonoidHom_val, hγq]
+      rw [normalizerMonoidHom_val, hγq]
   obtain ⟨T, hT1, hT2, hTN⟩ :=
     exists_two_sub_normalized V (Y ⊔ Q₂) (sup_le hYN hQN) hD.isPGroup hpV h2
   exact GL83.PiGen.card_le_pow_twoLocalRank hD hT2 hT1 hTN
-
-theorem not_isSolvable_of_isQuasisimple {X : Type*} [Group X] (hX : CFSG.Open.IsQuasisimple X) :
-    ¬ Group.IsSolvable X := by
-  intro hs
-  obtain ⟨hperf, hsimp⟩ := hX
-  have htop : ∀ k, Subgroup.derivedSeries X k = ⊤ := by
-    intro k
-    induction k with
-    | zero => rfl
-    | succ k ih =>
-      rw [Subgroup.derivedSeries_succ, ih, ← _root_.commutator_def]
-      exact hperf
-  obtain ⟨k, hk⟩ := hs.solvable
-  have hbot : (⊤ : Subgroup X) = ⊥ := by rw [← htop k, hk]
-  have hall : ∀ x : X, x = 1 := fun x => by
-    have h1 : x ∈ (⊤ : Subgroup X) := Subgroup.mem_top x
-    rw [hbot] at h1
-    exact (Subgroup.mem_bot).1 h1
-  have := hsimp.toNontrivial
-  obtain ⟨u, w, huw⟩ := exists_pair_ne (X ⧸ Subgroup.center X)
-  obtain ⟨x, rfl⟩ := QuotientGroup.mk_surjective u
-  obtain ⟨y, rfl⟩ := QuotientGroup.mk_surjective w
-  rw [hall x, hall y] at huw
-  exact huw rfl
 
 theorem five_le_of_isQuasisimple {X : Type*} [Group X] {n : ℕ} (hX : CFSG.Open.IsQuasisimple X)
     (e : X ≃* alternatingGroup (Fin n)) : 5 ≤ n := by
   by_contra hn
   have : Group.IsSolvable (alternatingGroup (Fin n)) :=
     alternatingGroup.isSolvable (by rw [Nat.card_eq_fintype_card, Fintype.card_fin]; omega)
-  exact not_isSolvable_of_isQuasisimple hX
+  exact ClassicalInvolution.not_isSolvable_of_open_isQuasisimple hX
     (Group.isSolvable_of_surjective (f := e.symm.toMonoidHom) e.symm.surjective)
-
-theorem isQuasisimple_barOf_of_pComponent {p : ℕ} (hp : p.Prime) {X K : Subgroup G}
-    (hK : GLAPComponent p X K) : CFSG.Open.IsQuasisimple (barOf p K) :=
-  CFSG.SignalizerFunctorTheorem.TransportA.isQuasisimple_of_mulEquiv
-    (quotEquivBarX hp hK.1 hK.2.1).symm hK.2.2.1.2.2
 
 theorem input118Local_holds : Lemma118T.Input118Local := by
   intro G _ _ m p B M E A a K h n Q₁ Q₂ hn hpn hT
@@ -475,7 +429,7 @@ theorem input118Local_holds : Lemma118T.Input118Local := by
   classical
   have hp3 : 3 ≤ p := by have := hp.two_le; omega
   obtain ⟨e⟩ := id hn
-  have hn5 : 5 ≤ n := five_le_of_isQuasisimple (isQuasisimple_barOf_of_pComponent hp h.hK) e
+  have hn5 : 5 ≤ n := five_le_of_isQuasisimple (HardMathSupport.Timmesfeld.Coordinator.isQuasisimple_barOf hp h.hK) e
   have hn4 : 4 ≤ n := by omega
   have hQ₂K : Q₂ ⊓ K = ⊥ := Lemma118T.inf_eq_bot_of_elemAb_le_centBar hn hn4 hT.Q₂C hT.Q₂ab
   have hdisj : ∀ Y : Subgroup G, Y ≤ Q₁ → Y ⊓ Q₂ = ⊥ := by
@@ -486,10 +440,10 @@ theorem input118Local_holds : Lemma118T.Input118Local := by
     have h1 : z ∈ Q₂ ⊓ K := Subgroup.mem_inf.2 ⟨hzQ, hT.Q₁K (hY hzY)⟩
     rwa [hQ₂K] at h1
   have hcard : ∀ Y : Subgroup G, Y ≤ Q₁ → Nat.card ↥(Y ⊔ Q₂) = Nat.card Y * Nat.card Q₂ :=
-    fun Y hY => CFSG.HardMathSupport.Solomon.LocalBalance.card_sup_eq_mul_of_commute
+    fun Y hY => card_sup_of_comm
       (fun y hy q hq => hT.comm y (hY hy) q hq) (hdisj Y hY)
   have hQab : IsElemAbelian p (Q₁ ⊔ Q₂) := by
-    refine isElemAbelian_sup_of_commute hT.Q₁ab hT.Q₂ab ?_
+    refine AGLEmbedding.d1_isElemAbelian_sup_of_le_centralizer hT.Q₁ab hT.Q₂ab ?_
     exact fun x hx => Subgroup.mem_centralizer_iff.2 fun y hy => (hT.comm x hx y hy).symm
   have key : ∀ (Y : Subgroup G) (hYQ : Y ≤ Q₁) (Δ : Finset (Fin n)), Δ.card = 4 →
       (∀ y (hy : y ∈ Y), ∀ i ∈ Δ, permHom e ⟨y, hT.Q₁K (hYQ hy)⟩ i ∈ Δ) →
@@ -500,10 +454,10 @@ theorem input118Local_holds : Lemma118T.Input118Local := by
       (hQab.mono (sup_le_sup_right hYQ _))
   have hrank : ∀ s : ℕ, Nat.card ↥(Q₁ ⊔ Q₂) ≤ p ^ s → CFSG.Open.pRank p (Q₁ ⊔ Q₂) ≤ s := by
     intro s hs
-    rw [Lemma129.card_eq_pow_pRank hp hQab] at hs
+    rw [Claims1116.card_eq_pow_pRank' hp hQab] at hs
     exact (Nat.pow_le_pow_iff_right hp.one_lt).1 hs
   have hQ1card : Nat.card Q₁ = p ^ (n / p) := by
-    rw [Lemma129.card_eq_pow_pRank hp hT.Q₁ab, hT.Q₁rk]
+    rw [Claims1116.card_eq_pow_pRank' hp hT.Q₁ab, hT.Q₁rk]
   have hinj : ∀ x ∈ Q₁.subgroupOf K, permHom e x = 1 → x = 1 := by
     intro x hx h1
     have hxO : x ∈ GLAPPrimeCore p ↥K := (permHom_eq_one_iff e x).1 h1
@@ -511,10 +465,10 @@ theorem input118Local_holds : Lemma118T.Input118Local := by
       Subtype.ext (by simpa using hT.Q₁ab.2 _ (Subgroup.mem_subgroupOf.1 hx))
     exact eq_one_of_mem_core hxO hxp
   have hRcard : Nat.card ((Q₁.subgroupOf K).map (permHom e)) = p ^ (n / p) := by
-    rw [card_map_eq _ _ hinj, Nat.card_congr (Subgroup.subgroupOfEquivOfLe hT.Q₁K).toEquiv,
+    rw [card_map_of_forall_eq_one _ _ hinj, Nat.card_congr (Subgroup.subgroupOfEquivOfLe hT.Q₁K).toEquiv,
       hQ1card]
   have hRab : IsElemAbelian p ((Q₁.subgroupOf K).map (permHom e)) :=
-    AltInputs2.isElemAbelian_map_hom _ (hT.Q₁ab.subgroupOf K)
+    GLTheoremA.S9.l94t_isElemAbelian_map _ (hT.Q₁ab.subgroupOf K)
   obtain ⟨k, x, hk, hxR, hxc, hxd⟩ :=
     AltInputs2.exists_pcyc hp3 hRab (by rw [hRcard, Fintype.card_fin])
   rw [Fintype.card_fin] at hk
@@ -544,12 +498,12 @@ theorem input118Local_holds : Lemma118T.Input118Local := by
       apply Subgroup.eq_of_le_of_card_ge
       · exact (Subgroup.closure_le _).2 (by rintro _ ⟨i, rfl⟩; exact hxR i)
       · rw [hRcard, hcl.1, hk]
-    have hsupp : ∀ i, (x i).support.card = p := fun i => (hxc i).2
+    have hsupp : ∀ i, (x i).supportFinset.card = p := fun i => (hxc i).2
     have hdisjS : ∀ i ∈ (Finset.univ : Finset (Fin (k' + 1))),
         ∀ j ∈ (Finset.univ : Finset (Fin (k' + 1))), i ≠ j →
-          Disjoint (x i).support (x j).support := fun i _ j _ hij =>
-      Equiv.Perm.disjoint_iff_disjoint_support.1 (hxd i j hij)
-    have hU : (Finset.univ.biUnion fun i => (x i).support).card = (k' + 1) * p := by
+          Disjoint (x i).supportFinset (x j).supportFinset := fun i _ j _ hij =>
+      Equiv.Perm.disjoint_iff_disjoint_supportFinset.1 (hxd i j hij)
+    have hU : (Finset.univ.biUnion fun i => (x i).supportFinset).card = (k' + 1) * p := by
       rw [Finset.card_biUnion hdisjS]
       simp [hsupp]
     have hlt : (k' + 1) * p < n := by
@@ -561,11 +515,11 @@ theorem input118Local_holds : Lemma118T.Input118Local := by
         exact Dvd.intro_left _ rfl
       omega
     obtain ⟨ω, -, hω⟩ := Finset.exists_mem_notMem_of_card_lt_card
-      (s := Finset.univ.biUnion fun i => (x i).support) (t := (Finset.univ : Finset (Fin n)))
+      (s := Finset.univ.biUnion fun i => (x i).supportFinset) (t := (Finset.univ : Finset (Fin n)))
       (by rw [hU, Finset.card_univ, Fintype.card_fin]; exact hlt)
-    have hωi : ∀ i, ω ∉ (x i).support := fun i hi =>
+    have hωi : ∀ i, ω ∉ (x i).supportFinset := fun i hi =>
       hω (Finset.mem_biUnion.2 ⟨i, Finset.mem_univ _, hi⟩)
-    set S₀ : Finset (Fin n) := insert ω (x 0).support with hS₀
+    set S₀ : Finset (Fin n) := insert ω (x 0).supportFinset with hS₀
     have hS₀card : S₀.card = p + 1 := by
       rw [hS₀, Finset.card_insert_of_notMem (hωi 0), hsupp 0]
     have hcl' := AltInputs2.closure_pcyc (x := fun j : Fin k' => x j.succ) (fun j => hxc _)
@@ -582,9 +536,9 @@ theorem input118Local_holds : Lemma118T.Input118Local := by
       have hzS : z ∈ S₀ := by simpa using hz
       rw [hS₀, Finset.mem_insert] at hzS
       rcases hzS with rfl | hz0
-      · exact Equiv.Perm.notMem_support.1 (hωi _)
+      · exact Equiv.Perm.notMem_supportFinset_iff.1 (hωi _)
       · rcases hxd 0 j.succ (Fin.succ_ne_zero j).symm z with h | h
-        · exact absurd h (Equiv.Perm.mem_support.1 hz0)
+        · exact absurd h (Equiv.Perm.mem_supportFinset_iff.1 hz0)
         · exact h
     obtain ⟨W', hW'⟩ : ∃ W' : Subgroup ↥K, W' =
         (Subgroup.closure (Set.range fun j : Fin k' => x j.succ)).comap (permHom e) ⊓
@@ -624,13 +578,13 @@ theorem input118Local_holds : Lemma118T.Input118Local := by
       rw [hS₀, Finset.mem_insert] at hz ⊢
       rcases hz with rfl | hz
       · left
-        exact Equiv.Perm.notMem_support.1 (hωi i)
+        exact Equiv.Perm.notMem_supportFinset_iff.1 (hωi i)
       · right
         by_cases hi : i = 0
         · subst hi
-          exact Equiv.Perm.apply_mem_support.2 hz
+          exact Equiv.Perm.apply_mem_supportFinset.2 hz
         · rcases hxd 0 i (Ne.symm hi) z with h | h
-          · exact absurd h (Equiv.Perm.mem_support.1 hz)
+          · exact absurd h (Equiv.Perm.mem_supportFinset_iff.1 hz)
           · rw [h]
             exact hz
     have hsecond : p = 3 → Nat.card ↥(Q₁ ⊔ Q₂) ≤ p ^ GLATwoLocalRank p G := by
@@ -655,7 +609,7 @@ section Balance
 theorem ne_bot_of_pComponent {p : ℕ} (hp : p.Prime) {X J : Subgroup G}
     (hJ : GLAPComponent p X J) : J ≠ ⊥ := by
   intro hbot
-  have hq := isQuasisimple_barOf_of_pComponent hp hJ
+  have hq := HardMathSupport.Timmesfeld.Coordinator.isQuasisimple_barOf hp hJ
   have := hq.2.toNontrivial
   obtain ⟨u, w, huw⟩ := exists_pair_ne (barOf p J ⧸ Subgroup.center (barOf p J))
   obtain ⟨u', rfl⟩ := QuotientGroup.mk_surjective u
@@ -724,14 +678,14 @@ theorem diag_iso_of_family {p : ℕ} (hp : p.Prime) {X : Subgroup G} {t : G} (ht
   have hKbar : barX p X K = sSup (Set.range fun i => barX p X (F i)) := by
     rw [sSup_range]
     refine le_antisymm (barX_iSup_le_iSup F hFX) (iSup_le fun i => ?_)
-    exact Lemma1311.barX_mono' p (le_iSup F i)
+    exact barX_mono_of_le p (le_iSup F i)
   have hxbK : xb ∈ Subgroup.normalizer ((barX p X K : Subgroup (↥X ⧸ GLAPPrimeCore p ↥X)) :
       Set (↥X ⧸ GLAPPrimeCore p ↥X)) := by
-    rw [mem_normalizer_iff_gLBConj_eq, hxb, ← barX_gLBConj_eq p htX K, hxK]
+    rw [mem_normalizer_iff_gLBConj_eq, hxb, ← HardMathSupport.Timmesfeld.ComponentBalance.i113g_barX_gLBConj_eq p htX K, hxK]
   have hcomp : ∀ Y ∈ Set.range fun i => barX p X (F i), IsComponentOf Y (barX p X K) := by
     rintro Y ⟨a, rfl⟩
-    have hle : barX p X (F a) ≤ barX p X K := Lemma1311.barX_mono' p (le_iSup F a)
-    exact ⟨hle, isSubnormal_of_le_of_le (hLc a).2.1 hle le_top, (hLc a).2.2⟩
+    have hle : barX p X (F a) ≤ barX p X K := barX_mono_of_le p (le_iSup F a)
+    exact ⟨hle, Quasithin.A3.subnormal_of_le_of_le (hLc a).2.1 hle le_top, (hLc a).2.2⟩
   have hcomm : ∀ Y ∈ Set.range (fun i => barX p X (F i)),
       ∀ Y' ∈ Set.range (fun i => barX p X (F i)), Y ≠ Y' → ∀ u ∈ Y, ∀ v ∈ Y', u * v = v * u := by
     rintro Y ⟨a, rfl⟩ Y' ⟨b, rfl⟩ hne u hu v hv
@@ -748,7 +702,7 @@ theorem diag_iso_of_family {p : ℕ} (hp : p.Prime) {X : Subgroup G} {t : G} (ht
       right
       rintro Y ⟨i, rfl⟩ hn
       have h1 : GLBConj xb (barX p X (F i)) = barX p X (F i) := gLBConj_eq_of_mem_normalizer hn
-      rw [hxb, ← barX_gLBConj_eq p htX (F i)] at h1
+      rw [hxb, ← HardMathSupport.Timmesfeld.ComponentBalance.i113g_barX_gLBConj_eq p htX (F i)] at h1
       have h2 : GLBConj t i.1 = i.1 :=
         glaPComponent_unique (h𝒞 _ (hstab i.1 i.2 t (Subgroup.mem_zpowers t))) (h𝒞 i.1 i.2) h1
       obtain ⟨e, he, heL⟩ := htr i.1 i.2 L hL
@@ -767,7 +721,7 @@ theorem diag_iso_of_family {p : ℕ} (hp : p.Prime) {X : Subgroup G} {t : G} (ht
       have hKL : K ≤ L := iSup_le fun i => (hall i).le
       rw [Subgroup.mem_centralizer_iff]
       intro y hy
-      have hyL : y ∈ barX p X L := Lemma1311.barX_mono' p hKL hy
+      have hyL : y ∈ barX p X L := barX_mono_of_le p hKL hy
       obtain ⟨⟨k, hkX⟩, hk, rfl⟩ := hyL
       have hkL : k ∈ L := Subgroup.mem_subgroupOf.1 hk
       have h1 : ⁅k, t⁆ ∈ (⁅L, Subgroup.zpowers t⁆ : Subgroup G) :=
@@ -829,7 +783,7 @@ theorem altBalanceInput_of_inputs
     rw [Subgroup.zpowers_eq_closure, Subgroup.centralizer_closure]
   obtain ⟨𝒞, h𝒞, h𝒞eq, h𝒞st, h𝒞tr⟩ :=
     CFSG.HardMathSupport.Solomon.Coordinator.input18_3_4_of_schreier hS G M hMK p hp
-      (Subgroup.zpowers t) (Subgroup.zpowers_le.2 htM) (CFSG.Open.isElemAbelian_zpowers htp) J
+      (Subgroup.zpowers t) (Subgroup.zpowers_le.2 htM) (Quasithin.isElemAbelian_zpowers_of_pow_eq_one htp) J
       (by rw [hcent]; exact hJM')
   have hJle : J ≤ ⨆ L ∈ 𝒞, L := by
     rw [h𝒞eq]

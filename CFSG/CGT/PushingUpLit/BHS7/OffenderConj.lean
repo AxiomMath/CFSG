@@ -34,9 +34,6 @@ theorem autOn_conjSub_of_mem {V : Subgroup Γ} {t : Γ} (ht : t ∈ Subgroup.nor
     group
 
 
-theorem conjSub_inv_conjSub_self (g : Γ) (X : Subgroup Γ) : conjSub g⁻¹ (conjSub g X) = X := by
-  rw [← conjSub_mul, inv_mul_cancel, conjSub_one]
-
 theorem conjSub_conjSub_inv_self (g : Γ) (X : Subgroup Γ) : conjSub g (conjSub g⁻¹ X) = X := by
   rw [← conjSub_mul, mul_inv_cancel, conjSub_one]
 

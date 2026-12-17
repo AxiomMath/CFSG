@@ -2,6 +2,10 @@ module
 
 public import CFSG.LocalAnalysis.StandardType.GGQTwoXInLFrameFTorus4
 public import CFSG.LocalAnalysis.StandardType.GGCorFiveTwentyAut
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.Order.Hom.PowersetCard
+import CFSG.Shared.Mathlib.Algebra.CharP.CharAndCard
+import CFSG.Shared.Mathlib.FieldTheory.Finite.Basic_2
 
 public section
 
@@ -12,14 +16,6 @@ open CFSG.Assembly CFSG.LieType.SemisimpleCentralizers.Held
 attribute [-instance] instAddCommGroupOfIsSimpleAddGroupOfIsNilpotent
 
 variable {R : Type} [Group R]
-
-private lemma frame_charP_two {M : Type} [Field M] [Finite M] (hM : Nat.card M = 4) :
-    CharP M 2 := by
-  let _ : Fintype M := Fintype.ofFinite M
-  have h : Fintype.card M = 2 ^ 2 := by
-    rw [← Nat.card_eq_fintype_card, hM]
-    norm_num
-  exact charP_of_card_eq_prime_pow h
 
 private noncomputable def framePermGL {n : ℕ} {M : Type} [Field M]
     (σ : Equiv.Perm (Fin n)) : GL (Fin n) M :=
@@ -54,7 +50,7 @@ private lemma framePermGL_mem_heldGU {n : ℕ} {M : Type} [Field M] [Finite M]
 private lemma framePermGL_mem_heldSU {n : ℕ} {M : Type} [Field M] [Finite M]
     (hM : Nat.card M = 4) {τ : M ≃+* M} {hτ : ∀ y, τ (τ y) = y}
     (σ : Equiv.Perm (Fin n)) : framePermGL σ ∈ heldSU n M τ hτ := by
-  have hchar : CharP M 2 := frame_charP_two hM
+  have hchar : CharP M 2 := LocalAnalysis.ComponentInitial.FieldFourCover.charP_two_of_card hM
   refine Subgroup.mem_inf.mpr ⟨framePermGL_mem_heldGU σ, ?_⟩
   rw [CFSG.Open.StatedAPI.mem_statedSL_iff, framePermGL_val, Matrix.det_permutation]
   rcases Int.units_eq_one_or (Equiv.Perm.sign σ) with h | h
@@ -307,11 +303,11 @@ private lemma frame_scalar_generator {n : ℕ} {M : Type} [Field M] [Finite M]
   have hgen : ∀ u : Mˣ, u ∈ Subgroup.zpowers cunit := by
     have htop : Subgroup.zpowers cunit = ⊤ :=
       Subgroup.eq_top_of_card_eq _
-        (by rw [Nat.card_zpowers, horder, frame_card_units hM])
+        (by rw [Nat.card_zpowers, horder, card_units_three hM])
     intro u
     rw [htop]
     exact Subgroup.mem_top u
-  exact ⟨cunit, hc0pow, rfl, hgen, frame_card_units hM⟩
+  exact ⟨cunit, hc0pow, rfl, hgen, card_units_three hM⟩
 
 theorem frame_exists_frameIota {E : Subgroup R} {x : R} {L D J : Subgroup R}
     (hC : GGQTwoFRCfg E x L D J) {n : ℕ} {M : Type} [Field M] [Finite M] (hM : Nat.card M = 4)

@@ -4,6 +4,8 @@ public import CFSG.ClassicalGroups.Orthogonal.RootCenters
 public import CFSG.ClassicalGroups.Orthogonal.Derived
 public import Mathlib.Algebra.Field.ZMod
 public import CFSG.ClassicalGroups.Orthogonal.ProjectiveSimple
+import CFSG.Shared.Mathlib.LinearAlgebra.QuadraticForm.Basic
+public import Mathlib.Algebra.Module.ZMod
 
 public section
 
@@ -24,7 +26,7 @@ theorem reflect_mul_reflect_add_smul {K V : Type*} [Field K] [AddCommGroup V] [M
   have hQw'' : Q (w + t • u) ≠ 0 := by rw [hQw']; exact hw
   rw [mul_apply_eq_comp, reflect_apply hQw'', reflect_apply hw,
     eichler_apply hu hp, hQw', polar_sub_right, polar_smul_right_eq, polar_add_right,
-    polar_smul_right_eq, polar_self_eq_two_mul, hwu, polar_add_left, polar_smul_left_eq,
+    polar_smul_right_eq, HardMathSupport.Solomon.Coordinator.LBID4.polar_self_eq, hwu, polar_add_left, polar_smul_left_eq,
     polar_smul_right_eq, map_smul_eq_sq, polar_comm Q x u, polar_comm Q x w]
   match_scalars <;> field_simp; ring
 

@@ -2,16 +2,13 @@ module
 
 public import CFSG.RankThree.OddKernel.SporadicKernelRestriction
 public import CFSG.Monster.Existence.BabyOrder
+import CFSG.Shared.Monster.Existence.DLevelRank
 
 public section
 
 namespace CFSG.RankThree.OddKernel
 
 open CFSG.SectionRank CFSG.Blueprint
-
-theorem card_B_eq : Nat.card NativeSporadic.B = 4154781481226426191177580544000000 := by
-  rw [CFSG.Monster.Existence.card_nativeB]
-  decide
 
 variable {E : Type*} [Group E] [Finite E] [Group.IsPerfect E] {S : Type} [Group S]
 
@@ -27,7 +24,7 @@ theorem twenty_five_sporadic_central_prime_to_six_kernel_restriction (π : E →
       (NativeSporadic.IsSporadic S .ONan → ∀ r : ℕ, r.Prime → r ∣ Nat.card π.ker → r = 7) ∧
       ∀ s : TauCeti.SporadicName, s ≠ .M → NativeSporadic.IsSporadic S s → ∀ p : ℕ, p.Prime →
         7 < p → IsPGroup p π.ker → π.ker = ⊥ :=
-  twenty_five_sporadic_central_prime_to_six_kernel_restriction_of_card_B card_B_eq π hπ hC h6
+  twenty_five_sporadic_central_prime_to_six_kernel_restriction_of_card_B ComponentClassification.CatLeaf.card_nativeB' π hπ hC h6
 
 theorem perfect_central_large_prime_extension_sporadic_ker_eq_bot (π : E →* S)
     (hπ : Function.Surjective π) (hC : π.ker ≤ Subgroup.center E) {p : ℕ} (hp : p.Prime)

@@ -3,6 +3,7 @@ module
 public import CFSG.HardMathSupport.Timmesfeld.Proving.GLAPPrimeCoreBasics
 public import CFSG.Monster.Existence.StdOdd.Cert.Base
 public import CFSG.HardMathSupport.Timmesfeld.Coordinator.LocalThreeReduction
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -74,7 +75,7 @@ theorem centralizerProp_of_isConj {G : Type*} [Group G] (p : ℕ) {a b : G} (h :
     (MulAut.conj c : G ≃* G).injective
   have hmap := CFSG.HardMathSupport.Timmesfeld.Coordinator.map_glaPPrimeCoreOf_of_injective p
     (MulAut.conj c : G ≃* G).toMonoidHom hψ (Subgroup.centralizer ({a} : Set G))
-  have hc := CFSG.HardMathSupport.Timmesfeld.Coordinator.map_inf_centralizer_of_injective
+  have hc := map_inf_centralizer_singleton
     (MulAut.conj c : G ≃* G).toMonoidHom hψ ⊤ a
   rw [top_inf_eq, Subgroup.map_top_of_surjective _ (MulAut.conj c : G ≃* G).surjective,
     top_inf_eq] at hc
@@ -97,6 +98,6 @@ theorem centralizerProp_of_zpowers_eq {G : Type*} [Group G] (p : ℕ) {a b : G}
       ∀ r ∈ Subgroup.centralizer ({a} : Set G), orderOf r ≠ 6) :
     GLAPPrimeCoreOf p (Subgroup.centralizer ({b} : Set G)) = ⊥ ∧
       ∀ r ∈ Subgroup.centralizer ({b} : Set G), orderOf r ≠ 6 := by
-  rwa [← centralizer_singleton_eq_of_zpowers_eq h]
+  rwa [← centralizer_eq_of_zpowers_eq h]
 
 end CFSG.HardMathSupport.Timmesfeld.SporadicBalance.BSeven

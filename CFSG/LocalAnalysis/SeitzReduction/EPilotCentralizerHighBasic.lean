@@ -166,7 +166,7 @@ theorem mem_parabolicRadical_sup_rootSpan_of_commute {J : Set (Fin τ.rank)} {z 
     have e : h = q⁻¹ * (q * (h * l)) * l⁻¹ := by group
     rw [e]
     exact (hcq.inv_left.mul_left hcg).mul_left hcl.inv_left
-  exact mul_mem (mem_sup_left hq) (mem_sup_right (mul_mem (hH h hh hch.eq) hl))
+  exact mul_mem (Subgroup.mem_sup_left hq) (Subgroup.mem_sup_right (mul_mem (hH h hh hch.eq) hl))
 
 theorem mem_perpLevi_of_mem_torusGroup_of_commute (hτ : τ = .E6 ∨ τ = .E7 ∨ τ = .E8)
     {h : ModGL τ K} (hh : h ∈ torusGroup τ K) {c : K} (hc : c ≠ 0)

@@ -4,6 +4,9 @@ public import CFSG.GH74.Uniqueness.Section7Lemma711Quot
 public import CFSG.GH74.Uniqueness.Section7Lemma711Bender
 public import CFSG.GH74.Uniqueness.Section7Theta
 public import CFSG.GH74.Uniqueness.Section7Stage2Defs
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Shared.Mathlib.FieldTheory.Normal.Defs_2
 
 public section
 
@@ -12,22 +15,6 @@ namespace CFSG.GH74.Uniqueness
 open Subgroup
 
 variable {X : Type} [Group X] [Finite X] {Z : Set X} {M : Subgroup X}
-
-omit [Finite X] in
-theorem mem_normalizer_sup_of_mem_normalizer {A B : Subgroup X} {g : X}
-    (hA : g ∈ normalizer (A : Set X)) (hB : g ∈ normalizer (B : Set X)) :
-    g ∈ normalizer ((A ⊔ B : Subgroup X) : Set X) := by
-  rw [← conjugate_eq_iff_mem_normalizer] at hA hB ⊢
-  have hc : ∀ C : Subgroup X, conjugate C g = C.map (MulAut.conj g⁻¹).toMonoidHom :=
-    fun C => rfl
-  rw [hc, Subgroup.map_sup, ← hc, ← hc, hA, hB]
-
-omit [Finite X] in
-theorem mem_normalizer_inf_of_mem_normalizer {A B : Subgroup X} {g : X}
-    (hA : g ∈ normalizer (A : Set X)) (hB : g ∈ normalizer (B : Set X)) :
-    g ∈ normalizer ((A ⊓ B : Subgroup X) : Set X) := by
-  rw [← conjugate_eq_iff_mem_normalizer] at hA hB ⊢
-  rw [conjugate_inf, hA, hB]
 
 omit [Finite X] in
 theorem le_of_isSylowOf_of_isPGroup_normal {p : ℕ} [Fact p.Prime] {Q R K : Subgroup X}
@@ -111,16 +98,16 @@ theorem ZDSetup.lemma711
     Subgroup.mem_sup_right (Subgroup.subset_closure ⟨hzZ, Subgroup.mem_inf.mpr ⟨hzM, hzL⟩⟩)
   have hM₁n : ∀ g ∈ M ⊓ L, g ∈ normalizer (M₂ : Set X) := by
     intro g hg
-    refine mem_normalizer_sup_of_mem_normalizer (hLO (Subgroup.mem_inf.mp hg).2) ?_
+    refine mem_normalizer_sup_of_mem (hLO (Subgroup.mem_inf.mp hg).2) ?_
     exact mem_normalizer_zHull_of_mem_normalizer hZ (Subgroup.le_normalizer hg)
   have hRN : R ≤ N := hd.R_syl.le.trans inf_le_right
   have hRM : R ≤ M := hd.R_syl.le.trans (inf_le_left.trans inf_le_left)
   have hRnL : R ≤ normalizer (L : Set X) := hRN.trans (le_normalizer_zHull hZ N)
   have hRnO : R ≤ normalizer (O₁ : Set X) := fun g hg => mem_normalizer_pPrimeCoreIn (hRnL hg)
   have hRnML : R ≤ normalizer ((M ⊓ L : Subgroup X) : Set X) := fun g hg =>
-    mem_normalizer_inf_of_mem_normalizer (Subgroup.le_normalizer (hRM hg)) (hRnL hg)
+    LocalAnalysis.WeakClosure81.seven_twelve_root_mem_normalizer_inf (Subgroup.le_normalizer (hRM hg)) (hRnL hg)
   have hRnM₂ : R ≤ normalizer (M₂ : Set X) := fun g hg =>
-    mem_normalizer_sup_of_mem_normalizer (hRnO hg)
+    mem_normalizer_sup_of_mem (hRnO hg)
       (mem_normalizer_zHull_of_mem_normalizer hZ (hRnML hg))
   have hRp : IsPGroup p R := hd.R_syl.isPGroup
   have hP₁n : P₁ ≤ normalizer (O₁ : Set X) := fun g hg =>
@@ -157,7 +144,7 @@ theorem ZDSetup.lemma711
     rw [← Subgroup.map_subgroupOf_eq_of_le hQH, hle, Subgroup.map_bot]
   set A : Subgroup X := (pPrimeCore p ↥M₂).map M₂.subtype with hA
   have hAeq : (pPrimeCore p ↥(M₂ ⊔ R)).map (M₂ ⊔ R).subtype = A :=
-    pPrimeCore_map_sup_eq_of_le_normalizer M₂ R hRnM₂ hRp
+    BenderSuzuki.theorem4b_section7_pPrimeCore_sup_eq M₂ R hRnM₂ hRp
   have hAM₂ : A ≤ M₂ := Subgroup.map_subtype_le _
   have hMn : M₂ ≤ normalizer (A : Set X) :=
     Subgroup.le_normalizer.trans

@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec5GClause
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec5GSetup
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -41,7 +42,7 @@ theorem sec5g_trichotomy
       ((S : Subgroup X).subgroupOf M).map (sec5g_pi A) := by
     rw [Sylow.coe_mapSurjective, hQs]
   have hcardSM : Nat.card ↥((S : Subgroup X) ⊓ M) = Nat.card (Ts : Subgroup (Sec5GBar A)) := by
-    rw [hTs, card_map_eq_of_injOn (sec5g_pi A) _
+    rw [hTs, EvenSmallLie.UnitarySix.YamadaN2.card_map_of_injOn (sec5g_pi A) _
       (fun x hx y hy hxy => sec5g_inj_of_pgroup A hQsP hx hy hxy)]
     exact (Nat.card_congr (Subgroup.subgroupOfEquivOfLe inf_le_right).toEquiv).symm.trans
       (by rw [Subgroup.inf_subgroupOf_right])
@@ -65,7 +66,7 @@ theorem sec5g_trichotomy
       rw [← hbar']
       have : IsMulCommutative (A.subgroupOf M) :=
         ⟨⟨fun a b => Subtype.ext (Subtype.ext (hAcomm _ a.2 _ b.2))⟩⟩
-      exact isMulCommutative_map this (sec5g_pi A)
+      exact isMulCommutative_map_conjSub this (sec5g_pi A)
     have hV : Nat.card (Omega1 (Ts : Subgroup (Sec5GBar A))) = 4 := by
       rw [← hbar']; exact hAbcard
     have hO' : goldschmidtOddCore (Sec5GBar A) = ⊥ := goldschmidtOddCore_quotient_eq_bot (↥M)

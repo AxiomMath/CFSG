@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Quasithin.Vol2.Ch12Sec2Lem25G
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -110,7 +111,7 @@ theorem comm_of_yNormal
     exact h1.1⟩
   have hVhK : CFSG.conjugate V h ≤ K := fun x hx => by
     refine ⟨hIN (hVhI hx), fun y hy => ?_⟩
-    have hxv : h * x * h⁻¹ ∈ V := BlueprintB2.mem_conjugate_iff.mp hx
+    have hxv : h * x * h⁻¹ ∈ V := GH74.Uniqueness.Bender.mem_conjugate_iff_mul_inv.mp hx
     have hy' : h * y * h⁻¹ ∈ Y := (Subgroup.mem_normalizer_iff.mp hhY y).mp hy
     have h1 := (hVK hxv).2 _ hy'
     have h2 := (Subgroup.mem_normalizer_iff.mp (N.inv_mem hhN) _).mp h1
@@ -180,11 +181,11 @@ theorem prime_eq_three_of_fix [Finite G] {U V : Subgroup G} {h a : G} {p : ℕ} 
     · rw [Subgroup.zpowers_le]
       exact ⟨(hmemF _).mpr ⟨haA.1, haX⟩, haA⟩
   have hBA : ∀ g ∈ B, h * g * h⁻¹ ∈ U ⊓ V := fun g hg =>
-    ⟨(Subgroup.mem_normalizer_iff.mp hhU g).mp hg.1, BlueprintB2.mem_conjugate_iff.mp hg.2⟩
+    ⟨(Subgroup.mem_normalizer_iff.mp hhU g).mp hg.1, GH74.Uniqueness.Bender.mem_conjugate_iff_mul_inv.mp hg.2⟩
   have hxB : ∀ x ∈ X, ∀ g ∈ B, x * g * x⁻¹ ∈ B := by
     intro x hx g hg
     refine Subgroup.mem_inf.mpr ⟨(Subgroup.mem_normalizer_iff.mp (hXU x hx) g).mp hg.1,
-      BlueprintB2.mem_conjugate_iff.mpr ?_⟩
+      GH74.Uniqueness.Bender.mem_conjugate_iff_mul_inv.mpr ?_⟩
     rw [hcomm x hx g hg.1]
     exact (Subgroup.mem_normalizer_iff.mp (hXV x hx) _).mp (hBA g hg).2
   set b : G := h⁻¹ * a * h with hbdef
@@ -197,7 +198,7 @@ theorem prime_eq_three_of_fix [Finite G] {U V : Subgroup G} {h a : G} {p : ℕ} 
       _ = 1 := by rw [h1, mul_one, mul_inv_cancel]
   have hhb : h * b * h⁻¹ = a := by rw [hbdef]; group
   have hbF : b ∈ F := hhF' b (by rw [hhb]; exact (hmemF _).mpr ⟨haA.1, haX⟩)
-  have hbB : b ∈ B := ⟨((hmemF b).mp hbF).1, BlueprintB2.mem_conjugate_iff.mpr (by
+  have hbB : b ∈ B := ⟨((hmemF b).mp hbF).1, GH74.Uniqueness.Bender.mem_conjugate_iff_mul_inv.mpr (by
     rw [hhb]; exact haA.2)⟩
   have ha2' : a ^ 2 = 1 := by rw [pow_two]; exact ha2
   have hord2 : orderOf a = 2 := orderOf_eq_prime ha2' ha1

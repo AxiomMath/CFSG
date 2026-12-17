@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.HarrisLitLemma46b
 import CFSG.GroupTheory.Fitting.LayerTopBot
+import CFSG.Shared.GroupTheory.Fitting.LayerTopBot
 
 public noncomputable section
 
@@ -9,11 +10,6 @@ namespace CFSG.ComponentClassification.HarrisLit
 
 open CFSG Subgroup CFSG.ComponentClassification.UnbalancedLayer CFSG.ABGLocalTools
 open scoped commutatorElement
-
-theorem pCore_le_centralizer_layer {G : Type*} [Group G] [Finite G] :
-    pCore 2 G ≤ centralizer (layer G : Set G) := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  exact CFSG.WholeGroup.pCore_le_centralizer_layer 2
 
 variable {X : Type} [Group X] [Finite X] {t : X} {L : Subgroup X} {p f : ℕ}
 
@@ -101,7 +97,7 @@ theorem lemma46f [IsSimpleGroup X] (hnonab : ∃ a b : X, a * b ≠ b * a)
     have := pCore_normal (p := 2) (G := MBar (w ^ (orderOf w / 2) * t ^ i * z ^ j))
     exact IsPGroup.to_sup_of_normal_left pCore_isPGroup ht2
   obtain ⟨hshape, hcen⟩ := hσ.shape_of_le_centralizer_K hFC hKC i j _ hQ2 hQK
-    (mem_sup_right (mem_zpowers _)) (mem_sup_left hβO)
+    (Subgroup.mem_sup_right (mem_zpowers _)) (Subgroup.mem_sup_left hβO)
   refine ⟨hQK, hshape, ⟨hβO, mem_centralizer_singleton_iff.mpr ?_⟩,
     (inf_le_inf_right _ le_sup_left).trans hcen⟩
   exact (mem_center_iff.mp (betaBar_mem_center _) _).symm

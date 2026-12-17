@@ -26,7 +26,7 @@ private theorem weylMat_mul (w w' : WeylGroup TwistTag.E6.tag) :
   change ((w * w')⁻¹ • (Pi.single i 1 : Fin TwistTag.E6.tag.rank → ℤ)) l =
     ∑ j, (w⁻¹ • (Pi.single i 1 : Fin TwistTag.E6.tag.rank → ℤ)) j *
       (w'⁻¹ • (Pi.single j 1 : Fin TwistTag.E6.tag.rank → ℤ)) l
-  rw [mul_inv_rev, mul_smul, smul_eq_sum_single w'⁻¹]
+  rw [mul_inv_rev, mul_smul, LieType.Chevalley.smul_eq_sum_smul_single w'⁻¹]
   simp [Finset.sum_apply]
 
 private theorem weylMat_one : weylMat 1 = 1 := by
@@ -216,7 +216,7 @@ private theorem e6_conjParams_mem_fixed {K L : Type} [Field K] [Finite K] [Field
   refine ⟨?_, ?_⟩
   · change g * rootDiagUnit TwistTag.E6.tag a * g⁻¹ ∈ adjointGroup TwistTag.E6.tag L
     exact mul_mem (mul_mem hg
-      (rootDiagUnit_mem_adjointGroup_of_isAlgClosed (τ := TwistTag.E6.tag) a)) (inv_mem hg)
+      (ExcFrames.rootDiagUnit_mem_adjointGroup (τ := TwistTag.E6.tag) a)) (inv_mem hg)
   · change Units.map (entrywiseHom Fr) (g * rootDiagUnit TwistTag.E6.tag a * g⁻¹) =
       g * rootDiagUnit TwistTag.E6.tag a * g⁻¹
     rw [map_mul, map_mul, map_inv, hlang, frobD Fr q hFr]
@@ -279,7 +279,7 @@ private theorem twE6_conjParams_mem_fixed {K L : Type} [Field K] [Field L]
   refine (mem_twistedFixedGroup_iff_twistHom TwistTag.E6 L Fr).2 ⟨?_, ?_⟩
   · change g * rootDiagUnit TwistTag.E6.tag a * g⁻¹ ∈ adjointGroup TwistTag.E6.tag L
     exact mul_mem (mul_mem hg
-      (rootDiagUnit_mem_adjointGroup_of_isAlgClosed (τ := TwistTag.E6.tag) a)) (inv_mem hg)
+      (ExcFrames.rootDiagUnit_mem_adjointGroup (τ := TwistTag.E6.tag) a)) (inv_mem hg)
   · change twistHom TwistTag.E6 L Fr (g * rootDiagUnit TwistTag.E6.tag a * g⁻¹) =
       g * rootDiagUnit TwistTag.E6.tag a * g⁻¹
     rw [twistHom_apply, map_mul, map_mul, map_inv, hlang, frobD Fr q hFr]

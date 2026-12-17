@@ -9,6 +9,7 @@ public import CFSG.LocalAnalysis.RankTwoShapes.UnitaryFour.Bridge
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenDefs
 public import CFSG.RankThree.PartOne.S11d.OutAbstract
 public import CFSG.RankThree.PartTwo.Sec4.Census.Item44TwoCoverModels
+import CFSG.Shared.LocalAnalysis.ComponentClassification.SimpleEvenOrder
 
 public section
 
@@ -45,7 +46,7 @@ theorem su3NatModule_of_irr
   have hYN : Y ≤ Subgroup.normalizer (L : Set (MulAut W)) :=
     (Subgroup.normal_subgroupOf_iff_le_normalizer hLY).mp hLn
   have hevenL : Even (Nat.card ↥L) :=
-    CFSG.ComponentClassification.Burgoyne.even_card_of_isQuasisimple hLq
+    GH74.GLS.Prop27.even_card_of_quasisimple hLq
   have hevenY : Even (Nat.card ↥Y) :=
     even_iff_two_dvd.mpr ((even_iff_two_dvd.mp hevenL).trans (Subgroup.card_dvd_of_le hLY))
   obtain ⟨t, htY, ht2, htrk⟩ := CFSG.Quasithin.E3.exists_involution_rkIdx_fixV_eq_mParam Y hevenY

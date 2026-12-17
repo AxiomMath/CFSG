@@ -189,7 +189,7 @@ theorem data148_of_not_le
     have hEV : ⁅E, V⁆ = ⊥ := by rw [Subgroup.commutator_comm]; exact hVE
     obtain ⟨-, hVtype, -⟩ := prod148_facts hrank hT hEsub hEq hVsub hVq.1 hVne hEV
     have hXq : CFSG.IsQuasisimple (↥X ⧸ aschbacherSolvableCore 3 ↥X) :=
-      isQuasisimple_theta_of_mem_thetaComponentsIn hX
+      Sec18.quasisimple_of_mem_thetaComponentsIn hX
     obtain ⟨-, hθc, hθ3, -, -, -, -⟩ :=
       solvable_prime_complement_core_characterization (H := ↥X) Nat.prime_three
     have : (aschbacherSolvableCore 3 ↥X).Characteristic := hθc
@@ -215,7 +215,7 @@ theorem data148_of_not_le
       · obtain ⟨φ⟩ := hV5
         exact Or.inl ⟨eXθ.trans φ⟩
       · obtain ⟨htc, -⟩ := hV6
-        exact Or.inr ⟨Proof15Res8Diag.isTripleCover_congr eXθ.symm htc, hXq.1⟩
+        exact Or.inr ⟨KFacts.KS14.isTripleCover_congr eXθ.symm htc, hXq.1⟩
     ·
       obtain ⟨hNn, hN3, -⟩ := inf_pPrimeCoreOf_facts hf.le_xm
       have hN3' : Nat.Coprime 3 (Nat.card ((X ⊓ pPrimeCoreOf 3 M).subgroupOf X)) := by

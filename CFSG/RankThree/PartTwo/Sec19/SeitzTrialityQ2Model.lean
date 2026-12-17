@@ -5,6 +5,8 @@ public import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.ONanChevOuterD42Link
 public import CFSG.RankThree.PartTwo.Sec4.T444.Item434D42Outer
 public import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.JStarElimOrders
 public import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.ONanChevOuterD42Data
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Shared.LocalAnalysis.SectionRank.SQT
 
 public section
 
@@ -34,7 +36,7 @@ theorem closure_fixUnion_eq_top_of_equiv {K : Type*} [Group K] (e : K ≃* lineG
     (h : TrialityTwoPlanes) {E : Subgroup (MulAut K)} (hE : CFSG.IsElementaryAbelian 3 E)
     (hcard : Nat.card E = 3 ^ 2) : Subgroup.closure (fixUnion E) = ⊤ := by
   have hE' : CFSG.IsElementaryAbelian 3 (E.map (MulAut.congr e).toMonoidHom) :=
-    isElementaryAbelian_of_isElemAbelian
+    Open.IsElemAbelian.isElementaryAbelian
       (isElemAbelian_map_congr e (CFSG.Open.isElemAbelian_iff_isElementaryAbelian.mpr hE))
   have hcard' : Nat.card (E.map (MulAut.congr e).toMonoidHom) = 3 ^ 2 :=
     (card_map_congr e E).trans hcard
@@ -87,7 +89,7 @@ theorem lineGroup_facts_of_isoLie (q : TauCeti.PrimePower) (hq : q.p = 2) (hq1 :
       Nat.card lineGroup := by
     show Nat.card (MulAut.conj : lineGroup →* MulAut lineGroup).range = _
     rw [← Nat.card_congr (MonoidHom.ofInjective
-      (CFSG.RankThree.PartTwo.Sec4.Item434Kit.conj_injective_of_center_eq_bot hZ)).toEquiv]
+      (conj_injective_of_center_bot hZ)).toEquiv]
   rw [Subgroup.card_eq_card_quotient_mul_card_subgroup
     (CFSG.ComponentClassification.OuterAutomorphisms.inner lineGroup), hinnCard, hcardT]
   have hOut' : Nat.card (MulAut lineGroup ⧸

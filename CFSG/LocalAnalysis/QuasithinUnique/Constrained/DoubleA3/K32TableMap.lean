@@ -81,19 +81,6 @@ theorem k32_isSylowTwoOf_map {H T : Subgroup G} (α : ↥H →* D) (hT : IsSylow
     intro hdvd
     exact hT.2.2 (hdvd.trans (Subgroup.index_map_dvd _ α.rangeRestrict_surjective))
 
-theorem k32_relIndex_map_dvd (f : G →* D) {H K : Subgroup G} (hHK : H ≤ K) :
-    (H.map f).relIndex (K.map f) ∣ H.relIndex K := by
-  have heq : (H.map f).subgroupOf (K.map f) = (H.subgroupOf K).map (f.subgroupMap K) := by
-    ext y
-    simp only [Subgroup.mem_subgroupOf, Subgroup.mem_map]
-    constructor
-    · rintro ⟨h, hh, hhy⟩
-      exact ⟨⟨h, hHK hh⟩, hh, Subtype.ext hhy⟩
-    · rintro ⟨k, hk, hky⟩
-      exact ⟨k, hk, congrArg Subtype.val hky⟩
-  rw [Subgroup.relIndex, heq]
-  exact Subgroup.index_map_dvd _ (f.subgroupMap_surjective K)
-
 theorem k32_isA4Block_top {L U : Subgroup G} (h : IsA4Block L U) :
     IsA4Block (⊤ : Subgroup ↥L) (U.subgroupOf L) := by
   have hUL : U ≤ L := h.le

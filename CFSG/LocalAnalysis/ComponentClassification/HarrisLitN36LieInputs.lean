@@ -10,15 +10,6 @@ namespace CFSG.ComponentClassification.HarrisLit.N36
 
 open CFSG Subgroup GrSLit.L34Facts CFSG.Assembly.LowTwoRank
 
-theorem admissible_of_lieModel' {X : Type} [Group X] {t : StatedLieTag} {n p f : ℕ}
-    (h : Blueprint.LieModel X t n p f) : StatedLieAdmissible t n p f :=
-  CFSG.Blueprint.LieModel.admissible h
-
-theorem statedClassicalModel_of_lieModel' {X : Type} [Group X] {t : StatedLieTag} {n p f : ℕ}
-    (ht : t = .PSL ∨ t = .PSU) (h : Blueprint.LieModel X t n p f) :
-    StatedClassicalModel X t n p f :=
-  CFSG.Blueprint.LieModel.statedClassicalModel h (by rcases ht with rfl | rfl <;> decide)
-
 @[expose] def EvenLieInvolutionOddCoreFact : Prop :=
   ∀ (J : Type) [Group J] [Finite J] (t : StatedLieTag) (n f : ℕ), Blueprint.LieModel J t n 2 f →
     ∀ x : J, orderOf x = 2 → pPrimeCore 2 ↥(centralizer ({x} : Set J)) = ⊥

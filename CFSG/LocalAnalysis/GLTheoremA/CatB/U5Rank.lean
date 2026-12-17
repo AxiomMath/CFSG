@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.GLTheoremA.S11.Inputs119
 public import CFSG.LocalAnalysis.StandardType.Marking
 public import CFSG.RankThree.Native.DerivedGenerators
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.Data.ZMod.Defs
 
 public section
 
@@ -406,8 +408,6 @@ section Gens
 
 variable {F : Type} [Field F] {d : ℕ} [NeZero d]
 
-theorem u5_pow5_chi (x : Multiplicative (ZMod 5)) : x ^ 5 = 1 := by revert x; decide
-
 theorem u5_val2 (hd : 8 ≤ d) : ((2 : Fin d) : ℕ) = 2 := by
   show (2 : ℕ) % d = 2
   exact Nat.mod_eq_of_lt (by omega)
@@ -503,7 +503,7 @@ theorem u5Gen_swap01 (hd : 8 ≤ d) (j : Fin 5) :
 
 theorem u5Gen_pow5 (_hd : 8 ≤ d) (j : Fin 5) : u5Gen (d := d) j ^ 5 = 1 := by
   funext i
-  simp [u5Gen, u5_pow5_chi]
+  simp [u5Gen, zmod5_pow_five]
 
 end Gens
 
@@ -615,19 +615,6 @@ section Assembly
 
 variable {K R : Type} [Group K] [Group R] [Finite K]
 
-omit [Finite K] in
-theorem u5_comm_closure (S : Set K) (hS : ∀ a ∈ S, ∀ b ∈ S, a * b = b * a) :
-    ∀ x ∈ Subgroup.closure S, ∀ y ∈ Subgroup.closure S, x * y = y * x := by
-  have h1 : Subgroup.closure S ≤ Subgroup.centralizer S :=
-    (Subgroup.closure_le _).2 fun s hs => Subgroup.mem_centralizer_iff.2 fun h hh => hS h hh s hs
-  intro x hx y hy
-  have hxS : ∀ s ∈ S, s * x = x * s := fun s hs => Subgroup.mem_centralizer_iff.1 (h1 hx) s hs
-  have h2 : Subgroup.closure S ≤ Subgroup.centralizer ({x} : Set K) :=
-    (Subgroup.closure_le _).2 fun s hs => Subgroup.mem_centralizer_iff.2 fun h hh => by
-      rw [Set.mem_singleton_iff.1 hh]
-      exact (hxS s hs).symm
-  exact Subgroup.mem_centralizer_iff.1 (h2 hy) x rfl
-
 theorem u5_exp_le (E : Subgroup K) (k : ℕ) (hk : Nat.card E = 5 ^ k) : k ≤ Nat.card K := by
   have h1 : k < 5 ^ k := Nat.lt_pow_self (by norm_num)
   have h2 := Subgroup.card_le_card_group E
@@ -682,7 +669,7 @@ theorem u5_main_abstract (φ : K →* R)
     · exact (Subgroup.mem_center_iff.1 ha (g j')).symm
     · exact Subgroup.mem_center_iff.1 hb a
   set P : Subgroup K := Subgroup.closure S with hP_def
-  have hPc : ∀ x ∈ P, ∀ y ∈ P, x * y = y * x := u5_comm_closure S hSc
+  have hPc : ∀ x ∈ P, ∀ y ∈ P, x * y = y * x := comm_of_gens S hSc
   have hPz : Subgroup.center K ≤ P := fun z hz => Subgroup.subset_closure (Or.inr hz)
   have hP5 : ∀ x ∈ P, φ x ^ 5 = 1 := by
     intro x hx
@@ -861,7 +848,8 @@ theorem u5RankAt_holds : U5RankAt := by
   have hg5 : ∀ j, φ (g j) ^ 5 = 1 := by
     intro j
     rw [hg j, ← map_pow]
-    have h1 : u5G ζ h5 j ^ 5 = 1 := Subtype.ext (by simpa [u5G] using u5Gen_pow5 hd8 j)
+    have h1 : u5G ζ h5 j ^ 5 = 1 :=
+      Subtype.ext ((SubmonoidClass.coe_pow (u5G ζ h5 j) 5).trans (u5Gen_pow5 hd8 j))
     rw [h1, map_one]
   have hsw : ∀ j j', j ≠ j' → ∃ n : K, φ (n * g j * n⁻¹) = φ (g j') ∧
       φ (n * g j' * n⁻¹) = φ (g j) := by

@@ -10,7 +10,4 @@ public section
 
 #kb_family_close "data/XC3V.json" 1758 15891411337695890883
 
-theorem CertificateChecks.KernelMiscCoset.XC3V.t1 : CFSG.KBRoute.XC3V.T1.ok = true :=
-  CFSG.KBRoute.XC3V.t1
-
 end

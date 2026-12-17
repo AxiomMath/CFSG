@@ -137,7 +137,7 @@ theorem kFactBlockPlaneIb_of_odd (h : KFactBlockPlaneIbOdd) : KFactBlockPlaneIb 
     ·
       refine ⟨(V.subgroupOf (Subgroup.normalizer (L : Set Y))).map (twoCenterMk L), ?_, ?_, ?_,
         ⟨⟨x, Subgroup.le_normalizer hxL⟩, hxV, rfl⟩⟩
-      · rw [← Subgroup.map_commutator, commutator_subgroupOf_eq hVL hVp]
+      · rw [← Subgroup.map_commutator, commutator_subgroupOf_eq_of_commutator_eq hVL hVp]
       · intro y _
         rw [Subgroup.normalizer_eq_top (twoCenterHom L).range]
         exact Subgroup.mem_top y

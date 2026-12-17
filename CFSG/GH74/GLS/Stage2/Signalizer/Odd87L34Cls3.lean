@@ -1,6 +1,9 @@
 module
 
 public import CFSG.GH74.GLS.Stage2.Signalizer.Odd87L34Facts
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -27,11 +30,11 @@ theorem l34Concl_of_equiv {Y : Type} [Group Y] [Finite Y] {G : Type} [Group G] (
     rw [Transport.map_sup, hI]
   have hJ : (I ⊓ centralizer ({a} : Set G)).map e.toMonoidHom =
       innSub Y ⊓ centralizer ({e a} : Set (MulAut Y)) := by
-    rw [Transport.map_inf, hI, Transport.map_centralizer_singleton]
+    rw [map_equiv_inf, hI, map_centralizer_singleton_eq]
   refine ⟨?_, ?_, ?_, ?_, ?_, ?_, ?_⟩
   · rw [Subgroup.card_map_of_injective hinj]
     exact c1
-  · rw [← hI, ← Transport.map_inf, c2, Subgroup.map_bot]
+  · rw [← hI, ← map_equiv_inf, c2, Subgroup.map_bot]
   · intro hmem
     apply c3
     rw [← hsup] at hmem
@@ -39,11 +42,11 @@ theorem l34Concl_of_equiv {Y : Type} [Group Y] [Finite Y] {G : Type} [Group G] (
     have hba' : b = a := e.injective hba
     rwa [hba'] at hb
   · exact Transport.isPGL3Four_of_mulEquiv (Transport.subEquiv e hsup) c4
-  · rw [← hJ, c5, Transport.map_inf, hI, Transport.map_centralizer]
-  · exact Transport.isL2_of_mulEquiv (Transport.subEquiv e hJ) c6
+  · rw [← hJ, c5, map_equiv_inf, hI, map_centralizer_of_equiv]
+  · exact P27.QId.isL2_of_mulEquiv (Transport.subEquiv e hJ) c6
   · have h7 := congrArg (Subgroup.map e.toMonoidHom) c7
-    rw [Transport.map_inf, Transport.map_sup, Transport.map_sup, Transport.map_sup,
-      Transport.map_zpowers, hI, Transport.map_centralizer, hJ] at h7
+    rw [map_equiv_inf, Transport.map_sup, Transport.map_sup, Transport.map_sup,
+      map_zpowers_mulEquiv, hI, map_centralizer_of_equiv, hJ] at h7
     exact h7
 
 theorem eq_one_or_eq_or_eq_inv_of_mem_zpowers {G : Type*} [Group G] {g : G} (h : g ^ 3 = 1)
@@ -179,7 +182,7 @@ theorem map_cent_subtype :
 
 theorem isL2_cent (hL2 : IVK.IsL2 ↥C₃ (fun q => q = 4)) :
     IVK.IsL2 ↥(S.subgroupOf R ⊓ centralizer ({r₃R} : Set ↥R)) (fun q => q = 4) :=
-  Transport.isL2_of_mulEquiv (equivOfMap map_cent_subtype).symm hL2
+  P27.QId.isL2_of_mulEquiv (equivOfMap map_cent_subtype).symm hL2
 
 theorem centralizer_cent_le (F : L34Facts (ζ : Equiv.Perm (Fin 42))) :
     centralizer ((S.subgroupOf R ⊓ centralizer ({r₃R} : Set ↥R) : Subgroup ↥R) : Set ↥R) ≤
@@ -259,7 +262,7 @@ theorem class3_concl {z : Equiv.Perm (Fin 42)} (F : L34Facts z)
       (Subgroup.zpowers (conjAutS ⟨z, F.z_mem⟩)) := by
   have h := Cls3.l34Concl_of_equiv Cls3.conjIso Cls3.map_SR_eq_innSub
     (Cls3.conclG_class3 (ζ := ⟨z, F.z_mem⟩) F hPGL hL2)
-  rw [Transport.map_zpowers] at h
+  rw [map_zpowers_mulEquiv] at h
   exact h
 
 end CFSG.GH74.GLS.Stage2.Signalizer.Odd87

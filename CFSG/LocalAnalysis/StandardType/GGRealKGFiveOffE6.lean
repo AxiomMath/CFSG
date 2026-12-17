@@ -52,7 +52,7 @@ private theorem ggInnerDiagOnLabel_realRoot_of_five {G : Type} [Group G] [Finite
     rcases hX with rfl | ⟨y, hnb⟩
     · have hmarkL := hcfg.1.2.2.2.2.2.2.2.1
       obtain ⟨lab, hlab, hhas, R, _, I, F, θ, hH⟩ := largeEvenMarking_exists_hasLabel hmarkL
-      have hlat := ggForkLatticeLabel_of_split' hlab hp5 hH.1
+      have hlat := ggForkLatticeLabel_of_split hlab hp5 hH.1
       refine largeEvenMarking_mono ?_ (ggInnerDiagOn_relabel hRig hInn.1 hlab hhas)
       rintro lab' R' _ I' F' θ' ⟨h1, h2, h3⟩
       subst h1

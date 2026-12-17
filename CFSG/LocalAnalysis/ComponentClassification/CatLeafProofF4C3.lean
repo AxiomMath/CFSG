@@ -111,20 +111,13 @@ theorem exists_psi_C3_F4
 
 @[expose] def f4LeviC3 : Set (Fin (Tag.rank .F4)) := Set.range c3Node
 
-theorem map_subtype_rootGroup
-    {τ : Tag} {K : Type} [Field K]
-    (F : RootOperatorFamily τ) {δ : Fin τ.rank → ℤ} (hδ : IsRoot τ δ) :
-    (rootGroup F K δ).map (adjointGroup τ K).subtype = rootSubgroup τ K δ := by
-  rw [rootGroup_of_isRoot hδ, ← F.subgroupOf_rootSubgroup_eq K ⟨δ, hδ⟩,
-    Subgroup.subgroupOf_map_subtype, inf_of_le_left (rootSubgroup_le_adjointGroup δ)]
-
 theorem map_subtype_rankOne_rootGroup
     {τ : Tag} {K : Type} [Field K] (F : RootOperatorFamily τ)
     (i : Fin τ.rank) :
     (rankOne (rootGroup F K) i).map (adjointGroup τ K).subtype =
       Subgroup.closure (Set.range (xUnit τ K i) ∪ Set.range (yUnit τ K i)) := by
-  rw [closure_xUnit_yUnit_eq_rootSubgroup_sup, ← map_subtype_rootGroup F (isRoot_single τ i),
-    ← map_subtype_rootGroup F (isRoot_neg_single τ i), ← Subgroup.map_sup]
+  rw [closure_xUnit_yUnit_eq_rootSubgroup_sup, ← StandardType.LieKnownR2.TriD4.Bridge.tbridge_map_subtype_rootGroup F (isRoot_single τ i),
+    ← StandardType.LieKnownR2.TriD4.Bridge.tbridge_map_subtype_rootGroup F (isRoot_neg_single τ i), ← Subgroup.map_sup]
   rfl
 
 theorem map_subtype_iSup_c3
@@ -156,9 +149,90 @@ theorem f4_levi_C3_recognition
       (MulEquiv.subgroupCongr map_subtype_iSup_c3)
   refine ⟨(adjointGroup .F4 K).subtype.comp Ψ, ?_, ?_,
     LocalCores.isQuasisimple_of_mulEquiv e hqs,
-    lieModel_of_mulEquiv (QuotientGroup.congr _ _ e (Subgroup.map_center_eq e)) hlie⟩
+    Blueprint.LieModel.of_mulEquiv (QuotientGroup.congr _ _ e (Subgroup.map_center_eq e)) hlie⟩
   · intro x hx
     exact hker (Subtype.ext (MonoidHom.mem_ker.mp hx))
   · rw [MonoidHom.range_comp, hrange, map_subtype_iSup_c3]
+
+end CFSG.ComponentClassification.CatLeafProof
+
+end
+
+namespace CFSG.ClassicalInvolution.Q3.Q3V
+open CFSG.Blueprint.Chevalley
+open CFSG.ComponentClassification.CatLeafProof
+open scoped MatrixGroups
+set_option linter.unusedSectionVars false
+
+public theorem f4_sl3_witness_01 :
+    ¬ (3 : ℤ) ∣ Tag.cartan .F4 (f4Node 0) (f4Node 2) +
+      2 * Tag.cartan .F4 (f4Node 1) (f4Node 2) := by
+  decide
+
+end CFSG.ClassicalInvolution.Q3.Q3V
+
+namespace CFSG.ClassicalInvolution.Q3.Q3V
+open CFSG.Blueprint.Chevalley
+open CFSG.ComponentClassification.CatLeafProof
+open scoped MatrixGroups
+set_option linter.unusedSectionVars false
+
+public theorem f4Node_zero_ne_one : f4Node 0 ≠ f4Node 1 := by decide
+
+end CFSG.ClassicalInvolution.Q3.Q3V
+
+namespace CFSG.ClassicalInvolution.Q3.Q3V
+open CFSG.Blueprint.Chevalley
+open CFSG.ComponentClassification.CatLeafProof
+open scoped MatrixGroups
+set_option linter.unusedSectionVars false
+
+public theorem f4_cartan_10 : Tag.cartan .F4 (f4Node 1) (f4Node 0) = -1 := by decide
+
+end CFSG.ClassicalInvolution.Q3.Q3V
+
+namespace CFSG.ClassicalInvolution.Q3.Q3V
+open CFSG.Blueprint.Chevalley
+open CFSG.ComponentClassification.CatLeafProof
+open scoped MatrixGroups
+set_option linter.unusedSectionVars false
+
+public theorem f4_cartan_01 : Tag.cartan .F4 (f4Node 0) (f4Node 1) = -1 := by decide
+
+end CFSG.ClassicalInvolution.Q3.Q3V
+
+namespace CFSG.ComponentClassification.CatLeafProof
+open CFSG
+open CFSG.Blueprint.Chevalley
+open scoped MatrixGroups
+
+public theorem f4_sl3_witness_10 :
+    ¬ (3 : ℤ) ∣ Tag.cartan .F4 (f4Node 1) (f4Node 2) +
+      2 * Tag.cartan .F4 (f4Node 0) (f4Node 2) := by
+  decide
+
+end CFSG.ComponentClassification.CatLeafProof
+
+namespace CFSG.ComponentClassification.CatLeafProof
+open CFSG
+open CFSG.LieType
+open CFSG.LieType.Steinberg
+open CFSG.LieType.Chevalley
+open CFSG.Timmesfeld
+open CFSG.Timmesfeld.LevisExtras (tv01_eq_sl2Upper tv10_eq_sl2Lower)
+open scoped MatrixGroups Matrix
+variable {K : Type} [Field K]
+
+end CFSG.ComponentClassification.CatLeafProof
+
+namespace CFSG.ComponentClassification.CatLeafProof
+open CFSG
+open CFSG.LieType
+open CFSG.LieType.Steinberg
+open CFSG.LieType.Chevalley
+open CFSG.Timmesfeld
+open CFSG.Timmesfeld.LevisExtras (tv01_eq_sl2Upper tv10_eq_sl2Lower)
+open scoped MatrixGroups Matrix
+variable {K : Type} [Field K]
 
 end CFSG.ComponentClassification.CatLeafProof

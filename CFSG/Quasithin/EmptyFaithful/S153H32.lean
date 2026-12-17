@@ -2,6 +2,9 @@ module
 
 public import CFSG.Quasithin.EmptyFaithful.S153D32
 public import CFSG.LocalAnalysis.QuasithinUnique.Ch1.Hypotheses
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -112,51 +115,12 @@ theorem mem_normalizer_conjBy {t g : G} {X : Subgroup G}
   rw [e2] at this
   exact this
 
-omit [Finite G] in
-theorem mem_normalizer_sup {g : G} {A B : Subgroup G}
-    (hA : g ∈ Subgroup.normalizer (A : Set G)) (hB : g ∈ Subgroup.normalizer (B : Set G)) :
-    g ∈ Subgroup.normalizer ((A ⊔ B : Subgroup G) : Set G) := by
-  rw [Subgroup.mem_normalizer_iff_map_conj_eq] at hA hB ⊢
-  rw [Subgroup.map_sup, hA, hB]
-
-omit [Finite G] in
-theorem mem_normalizer_commutator {g : G} {A B : Subgroup G}
-    (hA : g ∈ Subgroup.normalizer (A : Set G)) (hB : g ∈ Subgroup.normalizer (B : Set G)) :
-    g ∈ Subgroup.normalizer ((⁅A, B⁆ : Subgroup G) : Set G) := by
-  rw [Subgroup.mem_normalizer_iff_map_conj_eq] at hA hB ⊢
-  rw [Subgroup.map_commutator, hA, hB]
-
-omit [Finite G] in
-theorem normalizer_le_normalizer_oPrimeResidualOf' (p : ℕ) (X : Subgroup G) :
-    Subgroup.normalizer (X : Set G) ≤ Subgroup.normalizer (oPrimeResidualOf p X : Set G) := by
-  have key : ∀ g ∈ Subgroup.normalizer (X : Set G), ∀ y ∈ oPrimeResidualOf p X,
-      g * y * g⁻¹ ∈ oPrimeResidualOf p X := by
-    intro g hg y hy
-    induction hy using Subgroup.closure_induction with
-    | mem x hx =>
-      obtain ⟨hxX, k, hk⟩ := hx
-      refine Subgroup.subset_closure ⟨(Subgroup.mem_normalizer_iff.mp hg x).mp hxX, k, ?_⟩
-      rw [← MulAut.conj_apply, MulEquiv.orderOf_eq]
-      exact hk
-    | one => simp
-    | mul x y _ _ ihx ihy => simpa [mul_assoc] using (oPrimeResidualOf p X).mul_mem ihx ihy
-    | inv x _ ih =>
-      have e : g * x⁻¹ * g⁻¹ = (g * x * g⁻¹)⁻¹ := by group
-      rw [e]
-      exact (oPrimeResidualOf p X).inv_mem ih
-  intro g hg
-  rw [Subgroup.mem_normalizer_iff]
-  intro y
-  exact ⟨fun hy => key g hg y hy, fun hy => by
-    have := key g⁻¹ (inv_mem hg) _ hy
-    simpa [mul_assoc] using this⟩
-
 theorem Sgp153_le_I (c : Ctx15332 T Mc M V₁ V₂ Yp I L t) : Sgp153 T V₁ ≤ I :=
   le_sup_right.trans c.ctx.inH.1.1
 
 theorem I_le_normalizer_UL (c : Ctx15332 T Mc M V₁ V₂ Yp I L t) :
     I ≤ Subgroup.normalizer (UL153 T I L : Set G) :=
-  fun _ hg => mem_normalizer_commutator (le_normalizer_conjClosure _ I hg) (c.c27.normal hg)
+  fun _ hg => cf_mem_normalizer_commutator (le_normalizer_conjClosure _ I hg) (c.c27.normal hg)
 
 theorem UI_le_pCoreOf (c : Ctx15332 T Mc M V₁ V₂ Yp I L t) : UI153 T I ≤ pCoreOf 2 I := by
   have hS : Sgp153 T V₁ ≤ I := Sgp153_le_I c
@@ -190,27 +154,9 @@ theorem T_le_normalizer_X (c : Ctx15332 T Mc M V₁ V₂ Yp I L t) :
     Hyp153.T_le_normalizer_Sgp153 hh.hyp hh.decomp
   have hTV : T ≤ Subgroup.normalizer (VZ T M : Set G) := hh.hyp.T_le.trans hh.hyp.le_normalizer
   have hTZ : T ≤ Subgroup.normalizer (ZS153 T M V₁ : Set G) := fun g hg =>
-    Subgroup.inf_normalizer_le_normalizer_inf ⟨hTV hg, normalizer_le_normalizer_centralizer _ (hTS hg)⟩
-  exact fun g hg => normalizer_le_normalizer_oPrimeResidualOf' 3 _
-    (normalizer_le_normalizer_centralizer _ (hTZ hg))
-
-omit [Finite G] in
-theorem mem_centralizer_sup {x : G} {A B : Subgroup G}
-    (hA : x ∈ Subgroup.centralizer (A : Set G)) (hB : x ∈ Subgroup.centralizer (B : Set G)) :
-    x ∈ Subgroup.centralizer ((A ⊔ B : Subgroup G) : Set G) := by
-  have h : A ⊔ B ≤ Subgroup.centralizer ({x} : Set G) := by
-    refine sup_le (fun a ha => ?_) (fun b hb => ?_)
-    · rw [Subgroup.mem_centralizer_iff]
-      intro h hh
-      rw [Set.mem_singleton_iff.mp hh]
-      exact (Subgroup.mem_centralizer_iff.mp hA a ha).symm
-    · rw [Subgroup.mem_centralizer_iff]
-      intro h hh
-      rw [Set.mem_singleton_iff.mp hh]
-      exact (Subgroup.mem_centralizer_iff.mp hB b hb).symm
-  rw [Subgroup.mem_centralizer_iff]
-  intro y hy
-  exact (Subgroup.mem_centralizer_iff.mp (h hy) x rfl).symm
+    Subgroup.inf_normalizer_le_normalizer_inf ⟨hTV hg, normalizer_le_centralizer_normalizer _ (hTS hg)⟩
+  exact fun g hg => normalizer_le_normalizer_oPrimeResidualOf1516 3 _
+    (normalizer_le_centralizer_normalizer _ (hTZ hg))
 
 omit [Finite G] in
 theorem commutator_mem_centralizer_of_left {a b : G} {U : Subgroup G}
@@ -276,7 +222,7 @@ theorem clause32Six_of_P (c : Ctx15332 T Mc M V₁ V₂ Yp I L t) (hP : Clause32
   have hSULt := Sgp153_le_normalizer_ULt c ht'
   rw [Subgroup.commutator_le]
   rintro a ⟨haS, haC⟩ b ⟨hbS, hbC⟩
-  exact mem_centralizer_sup (commutator_mem_centralizer_of_left haC (hSUL hbS))
+  exact ABGTheoremB.TotallyInverted.Sec11.mem_centralizer_sup (commutator_mem_centralizer_of_left haC (hSUL hbS))
     (commutator_mem_centralizer_of_right (hSULt haS) hbC)
 
 theorem clause32Five_of_inter (c : Ctx15332 T Mc M V₁ V₂ Yp I L t) (h4 : Clause32Four T M V₁ I L)
@@ -303,7 +249,7 @@ theorem clause32Five_of_inter (c : Ctx15332 T Mc M V₁ V₂ Yp I L t) (h4 : Cla
       exact Subgroup.le_normalizer_iff_commutator_le_left.mp (hULS.trans hSULt)
   · have hTX := T_le_normalizer_X c
     have hTXS : T ≤ Subgroup.normalizer ((X153 T M V₁ ⊔ Sgp153 T V₁ : Subgroup G) : Set G) :=
-      fun g hg => mem_normalizer_sup (hTX hg) (hTS hg)
+      fun g hg => b5_mem_normalizer_sup (hTX hg) (hTS hg)
     intro g hg
     have hgI : g ∈ I := (sup_le (hXL.trans (L_le_I c)) (Sgp153_le_I c)) hg
     have hN1 : g ∈ Subgroup.normalizer (UL153 T I L : Set G) := I_le_normalizer_UL c hgI
@@ -313,7 +259,7 @@ theorem clause32Five_of_inter (c : Ctx15332 T Mc M V₁ V₂ Yp I L t) (h4 : Cla
         have := (Subgroup.mem_normalizer_iff.mp (hTXS (inv_mem ht')) g).mp hg
         simpa using this
       exact I_le_normalizer_UL c ((sup_le (hXL.trans (L_le_I c)) (Sgp153_le_I c)) h1)
-    exact mem_normalizer_sup hN1 hN2
+    exact b5_mem_normalizer_sup hN1 hN2
 
 end Routine
 

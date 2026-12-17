@@ -33,6 +33,11 @@ import CFSG.RankThree.PartOne.S12.InputsBase
 import CFSG.RankThree.PartOne.TAIL.KSideCen
 import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.External.Huppert.IV.theorem_3_3
 import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.External.Isaacs.VII.lemma_7_7
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.FieldTheory.Finite.Basic
+import CFSG.Shared.Mathlib.Algebra.Group.End
 
 attribute [-instance] instAddCommGroupOfIsSimpleAddGroupOfIsNilpotent
 
@@ -47,18 +52,6 @@ open CFSG.RankThree.PartOne.TAIL
 open CFSG.Quasithin.Vol2.Ch11.SecA
 open CFSG.RankThree.PartTwo.Sec4.Item434Kit (vecElt)
 open Matrix
-
-private theorem mat_add_self {n : ℕ} (X : Matrix (Fin n) (Fin n) (ZMod 2)) : X + X = 0 := by
-  ext i j
-  exact CharTwo.add_self_eq_zero (X i j)
-
-private theorem det_eq_one_of_sq {n : ℕ} {A : Matrix (Fin n) (Fin n) (ZMod 2)}
-    (h : A * A = 1) : A.det = 1 := by
-  have h1 : A.det * A.det = 1 := by
-    have := congrArg Matrix.det h
-    rwa [Matrix.det_mul, Matrix.det_one] at this
-  have h2 : ∀ x : ZMod 2, x * x = 1 → x = 1 := by decide
-  exact h2 A.det h1
 
 private theorem vecMulVec_mul {n : ℕ} (A : Matrix (Fin n) (Fin n) (ZMod 2))
     (c d : Fin n → ZMod 2) :
@@ -196,7 +189,7 @@ private theorem A6_transpose : A6ᵀ = A6 := by decide +kernel
 
 private theorem A6_mul_self : A6 * A6 = 1 := by decide +kernel
 
-private theorem A6_det : A6.det = 1 := det_eq_one_of_sq A6_mul_self
+private theorem A6_det : A6.det = 1 := det_eq_one_of_mul_self A6_mul_self
 
 private theorem bl_e6_A6 :
     bl e6 A6 = fromBlocks (fromBlocks J2 0 0 J2) 0 0 J2 := by decide +kernel
@@ -404,22 +397,10 @@ private theorem eq_A6 {A : Matrix (Fin 6) (Fin 6) (ZMod 2)} (hsym : Aᵀ = A) (h
   apply bl_injective e6
   rw [hXeq, hX4J, hX2J, bl_e6_A6]
 
-private theorem center_eq_bot_of_simple {G : Type*} [Group G] [IsSimpleGroup G]
-    (hnc : ¬ IsMulCommutative G) : Subgroup.center G = ⊥ := by
-  rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal (Subgroup.center G) with h | h
-  · exact h
-  · exact absurd (Subgroup.center_eq_top_iff.mp h) hnc
-
 private theorem eq_one_of_mem_center {G : Type*} [Group G] {H : Subgroup G} (h : H = ⊥)
     {x : G} (hx : x ∈ H) : x = 1 := by
   rw [h] at hx
   exact Subgroup.mem_bot.mp hx
-
-private theorem conj_mulAut_conj {G : Type*} [Group G] (δ : MulAut G) (g : G) :
-    δ * MulAut.conj g * δ⁻¹ = MulAut.conj (δ g) := by
-  ext y
-  change δ (g * δ.symm y * g⁻¹) = δ g * y * (δ g)⁻¹
-  rw [map_mul, map_mul, map_inv, δ.apply_symm_apply]
 
 private theorem slGraphAut_mul_self (n : ℕ) :
     slGraphAut n (ZMod 2) * slGraphAut n (ZMod 2) = 1 :=
@@ -458,18 +439,11 @@ private theorem orderOf_T0_SL7 : orderOf (W7.T 0) = 3 := by
   rw [Matrix.SpecialLinearGroup.coe_one, W7.coe_T] at h'
   exact absurd h' (by decide +kernel)
 
-private theorem inv_eq_pow_two_of_cube {G : Type*} [Group G] {x : G} (h : x ^ 3 = 1) :
-    x⁻¹ = x ^ 2 :=
-  inv_eq_of_mul_eq_one_left (by rw [← pow_succ, h])
-
 private theorem inv_T0_SL6 : ((W6.T 0)⁻¹ : SL(6, ZMod 2)) = W6.T 0 ^ 2 :=
-  inv_eq_pow_two_of_cube (x := W6.T 0) (W6.pow_T 0)
-
-private theorem inv_T1_SL6 : ((W6.T 1)⁻¹ : SL(6, ZMod 2)) = W6.T 1 ^ 2 :=
-  inv_eq_pow_two_of_cube (x := W6.T 1) (W6.pow_T 1)
+  inv_eq_sq (x := W6.T 0) (W6.pow_T 0)
 
 private theorem inv_T2_SL6 : ((W6.T 2)⁻¹ : SL(6, ZMod 2)) = W6.T 2 ^ 2 :=
-  inv_eq_pow_two_of_cube (x := W6.T 2) (W6.pow_T 2)
+  inv_eq_sq (x := W6.T 2) (W6.pow_T 2)
 
 private theorem t1M_sq_transpose : (W6.t1M ^ 2)ᵀ = W6.t1Mi := by decide +kernel
 
@@ -642,23 +616,6 @@ private theorem transElem6_fixed {σ : MulAut SL(6, ZMod 2)} {g : SL(6, ZMod 2)}
   · rw [hG]; exact A6_transpose
   · rw [coe_transElem6, hG]
     exact tmat_isometry A6 A6_mul_self A6_transpose c hc
-
-private theorem mem_normalizer_of_conj_le {G : Type*} [Group G] {H : Subgroup G} {t : G}
-    (ht : t * t = 1) (h : ∀ x ∈ H, t * x * t⁻¹ ∈ H) :
-    t ∈ Subgroup.normalizer (H : Set G) := by
-  rw [Subgroup.mem_normalizer_iff]
-  intro x
-  constructor
-  · exact h x
-  · intro hx
-    have ht' : t⁻¹ = t := inv_eq_of_mul_eq_one_right ht
-    have hx' : t * (t * x * t) * t ∈ H := by
-      have h0 := h (t * x * t⁻¹) hx
-      rwa [ht'] at h0
-    rw [show x = t * (t * x * t) * t from by
-      calc x = (t * t) * x * (t * t) := by rw [ht, one_mul, mul_one]
-        _ = t * (t * x * t) * t := by noncomm_ring]
-    exact hx'
 
 private def fixedVecs (M : Subgroup SL(6, ZMod 2)) : Set (Fin 6 → ZMod 2) :=
   {w | ∀ m ∈ M, (m : SL(6, ZMod 2)) • w = w}
@@ -931,13 +888,10 @@ private theorem BD6_mul_inv (P : SL(6, ZMod 2)) :
     Matrix.SpecialLinearGroup.coe_one, BD6_one]
 
 private theorem inv_T0_SL7 : ((W7.T 0)⁻¹ : SL(7, ZMod 2)) = W7.T 0 ^ 2 :=
-  inv_eq_pow_two_of_cube (x := W7.T 0) (W7.pow_T 0)
-
-private theorem inv_T1_SL7 : ((W7.T 1)⁻¹ : SL(7, ZMod 2)) = W7.T 1 ^ 2 :=
-  inv_eq_pow_two_of_cube (x := W7.T 1) (W7.pow_T 1)
+  inv_eq_sq (x := W7.T 0) (W7.pow_T 0)
 
 private theorem inv_T2_SL7 : ((W7.T 2)⁻¹ : SL(7, ZMod 2)) = W7.T 2 ^ 2 :=
-  inv_eq_pow_two_of_cube (x := W7.T 2) (W7.pow_T 2)
+  inv_eq_sq (x := W7.T 2) (W7.pow_T 2)
 
 private theorem t1M7_sq_transpose : (W7.t1M ^ 2)ᵀ = W7.t1Mi := by decide +kernel
 
@@ -1146,7 +1100,7 @@ theorem o2_SL6_of_cen
       exact (mul_inv_eq_iff_eq_mul).mp hy
     have hg2 : g * g = 1 := by
       have : IsSimpleGroup SL(6, ZMod 2) := isSimpleGroup_SL_zmod_two (n := 6) (by norm_num)
-      apply eq_one_of_mem_center (center_eq_bot_of_simple not_comm_SL6)
+      apply eq_one_of_mem_center (TauCeti.IsSimpleGroup.center_eq_bot_of_not_isMulCommutative not_comm_SL6)
       exact Subgroup.mem_center_iff.mpr (fun y => (hg2comm y).symm)
     have hg1 : g = 1 := by
       have h3 : g ^ 2 * g = 1 := by
@@ -1181,7 +1135,7 @@ theorem o2_SL6_of_cen
         MulAut.conj g * (slGraphAut 6 (ZMod 2) * MulAut.conj g *
           slGraphAut 6 (ZMod 2)) := by group
     have hconj : slGraphAut 6 (ZMod 2) * MulAut.conj g * (slGraphAut 6 (ZMod 2))⁻¹ =
-        MulAut.conj (slGraphAut 6 (ZMod 2) g) := conj_mulAut_conj _ g
+        MulAut.conj (slGraphAut 6 (ZMod 2) g) := Fischer.mul_conj_mul_inv _ g
     rw [hδinv] at hconj
     have hσ2conj : MulAut.conj (g * slGraphAut 6 (ZMod 2) g) = 1 := by
       have h := hσ2
@@ -1195,7 +1149,7 @@ theorem o2_SL6_of_cen
       exact (mul_inv_eq_iff_eq_mul).mp h
     have : IsSimpleGroup SL(6, ZMod 2) := isSimpleGroup_SL_zmod_two (n := 6) (by norm_num)
     have hgδ1 : g * slGraphAut 6 (ZMod 2) g = 1 := by
-      apply eq_one_of_mem_center (center_eq_bot_of_simple not_comm_SL6)
+      apply eq_one_of_mem_center (TauCeti.IsSimpleGroup.center_eq_bot_of_not_isMulCommutative not_comm_SL6)
       exact Subgroup.mem_center_iff.mpr (fun y => (hgδcomm y).symm)
     have hGG' : (g : Matrix (Fin 6) (Fin 6) (ZMod 2)) *
         (((g⁻¹ : SL(6, ZMod 2)) : Matrix (Fin 6) (Fin 6) (ZMod 2))) = 1 := by
@@ -1237,7 +1191,7 @@ theorem o2_SL6_of_cen
       exact t1M_sq_transpose
     have hinv1 : ((((W6.T 1)⁻¹ : SL(6, ZMod 2)) : Matrix (Fin 6) (Fin 6) (ZMod 2)))ᵀ =
         W6.t2Mi := by
-      rw [inv_T1_SL6, Matrix.SpecialLinearGroup.coe_pow, W6.coe_T]
+      rw [CFSG.StandardType.GGFF.T1_inv6, Matrix.SpecialLinearGroup.coe_pow, W6.coe_T]
       exact t2M_sq_transpose
     have hinv2 : ((((W6.T 2)⁻¹ : SL(6, ZMod 2)) : Matrix (Fin 6) (Fin 6) (ZMod 2)))ᵀ =
         W6.t3Mi := by
@@ -1267,7 +1221,7 @@ theorem o2_SL6_of_cen
     have hnorm' : ∀ (c : Fin 6 → ZMod 2) (hc : c ⬝ᵥ (A6 *ᵥ c) = 0),
         transElem6 c hc ∈ Subgroup.normalizer (N : Set (SL(6, ZMod 2))) := by
       intro c hc
-      exact mem_normalizer_of_conj_le (transElem6_mul_self c hc)
+      exact mem_normalizer_of_involution (transElem6_mul_self c hc)
         (fun n hn => hnorm (transElem6 c hc) (transElem6_fixed hσ1 hG c hc) n hn)
     exact eq_bot_of_transvection_normalized N hP hnorm'
 
@@ -1299,7 +1253,7 @@ theorem o2_SL7_of_cen
       exact (mul_inv_eq_iff_eq_mul).mp hy
     have hg2 : g * g = 1 := by
       have : IsSimpleGroup SL(7, ZMod 2) := isSimpleGroup_SL_zmod_two (n := 7) (by norm_num)
-      apply eq_one_of_mem_center (center_eq_bot_of_simple not_comm_SL7)
+      apply eq_one_of_mem_center (TauCeti.IsSimpleGroup.center_eq_bot_of_not_isMulCommutative not_comm_SL7)
       exact Subgroup.mem_center_iff.mpr (fun y => (hg2comm y).symm)
     have hg1 : g = 1 := by
       have h3 : g ^ 2 * g = 1 := by
@@ -1334,7 +1288,7 @@ theorem o2_SL7_of_cen
         MulAut.conj g * (slGraphAut 7 (ZMod 2) * MulAut.conj g *
           slGraphAut 7 (ZMod 2)) := by group
     have hconj : slGraphAut 7 (ZMod 2) * MulAut.conj g * (slGraphAut 7 (ZMod 2))⁻¹ =
-        MulAut.conj (slGraphAut 7 (ZMod 2) g) := conj_mulAut_conj _ g
+        MulAut.conj (slGraphAut 7 (ZMod 2) g) := Fischer.mul_conj_mul_inv _ g
     rw [hδinv] at hconj
     have hσ2conj : MulAut.conj (g * slGraphAut 7 (ZMod 2) g) = 1 := by
       have h := hσ2
@@ -1348,7 +1302,7 @@ theorem o2_SL7_of_cen
       exact (mul_inv_eq_iff_eq_mul).mp h
     have : IsSimpleGroup SL(7, ZMod 2) := isSimpleGroup_SL_zmod_two (n := 7) (by norm_num)
     have hgδ1 : g * slGraphAut 7 (ZMod 2) g = 1 := by
-      apply eq_one_of_mem_center (center_eq_bot_of_simple not_comm_SL7)
+      apply eq_one_of_mem_center (TauCeti.IsSimpleGroup.center_eq_bot_of_not_isMulCommutative not_comm_SL7)
       exact Subgroup.mem_center_iff.mpr (fun y => (hgδcomm y).symm)
     have hGG' : (g : Matrix (Fin 7) (Fin 7) (ZMod 2)) *
         (((g⁻¹ : SL(7, ZMod 2)) : Matrix (Fin 7) (Fin 7) (ZMod 2))) = 1 := by
@@ -1390,7 +1344,7 @@ theorem o2_SL7_of_cen
       exact t1M7_sq_transpose
     have hinv1 : ((((W7.T 1)⁻¹ : SL(7, ZMod 2)) : Matrix (Fin 7) (Fin 7) (ZMod 2)))ᵀ =
         W7.t2Mi := by
-      rw [inv_T1_SL7, Matrix.SpecialLinearGroup.coe_pow, W7.coe_T]
+      rw [CFSG.StandardType.GGFF.T1_inv7, Matrix.SpecialLinearGroup.coe_pow, W7.coe_T]
       exact t2M7_sq_transpose
     have hinv2 : ((((W7.T 2)⁻¹ : SL(7, ZMod 2)) : Matrix (Fin 7) (Fin 7) (ZMod 2)))ᵀ =
         W7.t3Mi := by
@@ -1481,7 +1435,7 @@ theorem o2_SL7_of_cen
         transElem6 c hc ∈ Subgroup.normalizer
           ((blockSubgroup N : Subgroup SL(6, ZMod 2)) : Set (SL(6, ZMod 2))) := by
       intro c hc
-      apply mem_normalizer_of_conj_le (transElem6_mul_self c hc)
+      apply mem_normalizer_of_involution (transElem6_mul_self c hc)
       intro P hP
       obtain ⟨n, hn⟩ := hP
       let c7 : Fin 7 → ZMod 2 := fun i => Sum.elim c 0 (e7 i)

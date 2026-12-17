@@ -13,6 +13,7 @@ public import CFSG.RankThree.PartTwo.Sec15.Gagen155Y1Defs
 public import CFSG.RankThree.PartTwo.Sec15.Sylow155F1
 public import CFSG.RankThree.PartTwo.Sec4.Census.Open46
 public import CFSG.RankThree.PartTwo.Sec4.Item41Narrow
+import CFSG.Shared.GH74.GLS.Basic
 
 public section
 

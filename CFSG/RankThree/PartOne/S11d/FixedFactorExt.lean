@@ -1,6 +1,7 @@
 module
 
 public import CFSG.RankThree.PartOne.KC.UnitaryPrimaryDet
+import CFSG.Mathlib.RingTheory.Ideal.Lattice
 
 public section
 
@@ -12,12 +13,6 @@ section Ext
 
 variable {K : Type} [Field K] {V : Type} [AddCommGroup V] [Module K V]
   {V₁ W : Submodule K V}
-
-theorem exists_decomp_of_isCompl (hc : IsCompl V₁ W) (v : V) :
-    ∃ v₁ ∈ V₁, ∃ w ∈ W, v₁ + w = v := by
-  have h1 : v ∈ V₁ ⊔ W := by rw [hc.sup_eq_top]; trivial
-  obtain ⟨a, ha, b, hb, hab⟩ := Submodule.mem_sup.mp h1
-  exact ⟨a, ha, b, hb, hab⟩
 
 variable (hc : IsCompl V₁ W)
 

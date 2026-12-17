@@ -89,8 +89,8 @@ theorem ext_minus_component {ℓ e : ℕ} (hℓ : ℓ.Prime) (hℓ2 : ℓ ≠ 2)
         have h3 : (2 : K) * Q x = 0 := by rw [two_mul]; exact hpp
         exact (mul_eq_zero.mp h3).resolve_left h2)
   obtain ⟨hle, hY₁, ⟨eY⟩⟩ := isComponent_operatorCentralizer hY
-  have hY' := LocalAnalysis.ComponentInitial.isComponent_map_of_isComponent eO hY₁
-  have hYeq := LocalAnalysis.ComponentInitial.eq_commutator_of_isComponent hY' hquasi
+  have hY' := LocalCores.isComponent_map_mulEquiv eO hY₁
+  have hYeq := SeitzReduction.LinearPilot.eq_commutator_of_isComponent_of_isQuasisimple hY' hquasi
   have hEcard : Nat.card E' = Nat.card K ^ 4 := by
     rw [hE', hcard, hK]
     ring
@@ -168,7 +168,7 @@ theorem orth_core_minus8 {ℓ e : ℕ} (hℓ : ℓ.Prime) (hℓ2 : ℓ ≠ 2) (h
     have hc0 : c' ≠ 0 := by
       rintro rfl
       have h0 := LinearMap.congr_fun h (Pi.single ⟨0, by omega⟩ 1)
-      rw [zero_smul, LinearMap.zero_apply, LinearEquiv.coe_coe,
+      rw [zero_smul, LinearMap.zero_apply, LinearEquiv.coe_toLinearMap,
         LinearEquiv.map_eq_zero_iff] at h0
       simpa using congrFun h0 ⟨0, by omega⟩
     apply hlin hσ1 (Units.mk0 c' hc0)
@@ -177,7 +177,7 @@ theorem orth_core_minus8 {ℓ e : ℕ} (hℓ : ℓ.Prime) (hℓ2 : ℓ ≠ 2) (h
     change matrixLinearEquiv (GeneralLinearGroup.scalar (Fin d) (Units.mk0 c' hc0)) v = Aₗ v
     rw [LocalAnalysis.ComponentInitial.OddOrthogonal.matrixLinearEquiv_scalar]
     have := LinearMap.congr_fun h v
-    rw [LinearEquiv.coe_coe] at this
+    rw [LinearEquiv.coe_toLinearMap] at this
     rw [this]
     rfl
   obtain ⟨hpm, -, -, -⟩ :=

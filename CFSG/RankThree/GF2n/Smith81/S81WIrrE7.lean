@@ -101,7 +101,7 @@ theorem exists_single_of_ne_bot_all
     have hs'0 : e7Data.rootOp K β s ≠ 0 := by
       intro h0
       apply Finsupp.mem_support_iff.mp hx
-      rw [← hval, h0, Finsupp.zero_apply]
+      rw [← hval, h0, zero_apply]
     have hsub : (e7Data.rootOp K β s).support ⊆ (s.support.erase y).image (shift β) := by
       intro b hb
       rw [Finsupp.mem_support_iff, rootOp_apply (K := K) hβ s b] at hb
@@ -155,7 +155,7 @@ theorem exists_single_of_ne_bot_all
         have hbm : b ∈ s.support := Finsupp.mem_support_iff.mpr hne2
         rw [hsupp, Finset.mem_singleton] at hbm
         exact hb hbm
-      rw [hb0, Finsupp.smul_apply, Finsupp.single_apply, ite_eq_right (Ne.symm hb), smul_zero]
+      rw [hb0, smul_apply, Finsupp.single_apply, ite_eq_right hb, smul_zero]
   refine ⟨a, s a, hsa, ?_⟩
   rw [← hseq]
   exact hs
@@ -182,10 +182,10 @@ theorem EGrp_irreducible_V (hE : ∀ g ∈ EGrp K, ∀ s ∈ S, (g : Module.End 
     intro b c''
     obtain ⟨β, hβ, hpa⟩ := exists_root_neg b
     have hb' : pr (shift β b) (-β) = -1 := by rw [pr_neg, pr_shift_self hβ hpa]
-    have h1 := scalar_closure_all S hE (isRoot_neg hβ) (c'' / c) (hmult (shift β b))
+    have h1 := scalar_closure_all S hE (GF2Type.SmithTypeE.E8.F.isRoot_neg hβ) (c'' / c) (hmult (shift β b))
     have h2 : e7Data.rootOp K (-β) (c • Finsupp.single (shift β b) (1 : K)) =
         c • Finsupp.single b (1 : K) := by
-      rw [map_smul, rootOp_single (K := K) (isRoot_neg hβ) (shift β b), ite_eq_left hb',
+      rw [map_smul, rootOp_single (K := K) (GF2Type.SmithTypeE.E8.F.isRoot_neg hβ) (shift β b), ite_eq_left hb',
         shift_neg_shift hβ hpa]
     have hcc : c'' / c * c = c'' := by field_simp
     rw [h2, smul_smul, hcc] at h1

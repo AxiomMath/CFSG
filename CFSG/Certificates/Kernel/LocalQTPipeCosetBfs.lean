@@ -4,6 +4,9 @@ public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.X1Coset
 public import Certificates.Data.Kernel.LocalQT.Pipe
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.X1PipeNative
 import Mathlib.Data.Fintype.Pigeonhole
+import CFSG.Mathlib.Data.Nat.Init
+import CFSG.Mathlib.Data.List.Basic
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
 
 public section
 
@@ -324,13 +327,9 @@ theorem reach_mono {ts us : List (Array Nat)} (h : ∀ t ∈ ts, t ∈ us) {s i 
   | base => exact Reach.base
   | step t ht _ ih => exact Reach.step t (h t ht) ih
 
-theorem shiftLeft_one (i : Nat) : Nat.shiftLeft 1 i = 2 ^ i := by
-  change 1 <<< i = 2 ^ i
-  rw [Nat.shiftLeft_eq, Nat.one_mul]
-
 theorem bitK_eq (m i : Nat) : bitK m i = m.testBit i := by
   unfold bitK
-  rw [shiftLeft_one]
+  rw [shl_one]
   change Nat.blt 0 (m &&& 2 ^ i) = _
   apply Bool.eq_iff_iff.2
   rw [Nat.blt_eq]
@@ -358,7 +357,7 @@ theorem maskL_testBit (l : List Nat) (i : Nat) : (maskL l).testBit i = true ↔ 
   | nil => simp [maskL]
   | cons x t ih =>
     have e : maskL (x :: t) = Nat.shiftLeft 1 x ||| maskL t := rfl
-    rw [e, Nat.testBit_or, shiftLeft_one, Nat.testBit_two_pow, Bool.or_eq_true, ih]
+    rw [e, Nat.testBit_or, shl_one, Nat.testBit_two_pow, Bool.or_eq_true, ih]
     simp [eq_comm]
 
 theorem sumL_eq (l : List Nat) : sumL l = l.sum := by
@@ -368,24 +367,6 @@ theorem sumL_eq (l : List Nat) : sumL l = l.sum := by
     have e : sumL (x :: t) = Nat.add x (sumL t) := rfl
     rw [e, ih, List.sum_cons]
     rfl
-
-theorem foldl_count (l : List Nat) (p : Nat → Bool) (c : Nat) :
-    l.foldl (fun c i => if p i then c + 1 else c) c = c + (l.filter p).length := by
-  induction l generalizing c with
-  | nil => simp
-  | cons x l ih =>
-    simp only [List.foldl_cons, List.filter_cons]
-    by_cases h : p x = true
-    · simp only [h, ite_true, ih, List.length_cons]
-      omega
-    · simp only [h, ih]
-      simp
-
-theorem blkSize_eq' (N : Nat) (b : Array Bool) :
-    blkSize N b = ((List.range N).filter fun i => b.getD i false).length := by
-  unfold blkSize
-  rw [foldl_count]
-  simp
 
 theorem popK_eq (N m : Nat) :
     popK N m = ((List.range N).filter fun i => m.testBit i).length := by
@@ -397,38 +378,6 @@ theorem popK_eq (N m : Nat) :
     have e2 : Nat.blt 0 (Nat.land m (Nat.shiftLeft 1 n)) = m.testBit n := bitK_eq m n
     rw [e, e2, ih, List.range_succ, List.filter_append]
     cases h : m.testBit n <;> simp [h]
-
-theorem add_eq_or_add_and (a b : Nat) : a + b = (a ||| b) + (a &&& b) := by
-  induction a using Nat.strong_induction_on generalizing b with
-  | _ a ih =>
-    rcases Nat.eq_zero_or_pos a with rfl | ha
-    · simp
-    · have ih' := ih (a / 2) (by omega) (b / 2)
-      have h1 : (a ||| b) / 2 = a / 2 ||| b / 2 := Nat.or_div_two
-      have h2 : (a &&& b) / 2 = a / 2 &&& b / 2 := Nat.and_div_two
-      have h3 : (a ||| b) % 2 = 1 ↔ a % 2 = 1 ∨ b % 2 = 1 := Nat.or_mod_two_eq_one
-      have h4 : (a &&& b) % 2 = 1 ↔ a % 2 = 1 ∧ b % 2 = 1 := Nat.and_mod_two_eq_one
-      have e1 := Nat.div_add_mod (a ||| b) 2
-      have e2 := Nat.div_add_mod (a &&& b) 2
-      have e3 := Nat.div_add_mod a 2
-      have e4 := Nat.div_add_mod b 2
-      have p1 := Nat.mod_lt (a ||| b) (by decide : 2 > 0)
-      have p2 := Nat.mod_lt (a &&& b) (by decide : 2 > 0)
-      have p3 := Nat.mod_lt a (by decide : 2 > 0)
-      have p4 := Nat.mod_lt b (by decide : 2 > 0)
-      by_cases ha2 : a % 2 = 1 <;> by_cases hb2 : b % 2 = 1
-      · have x1 := h3.2 (Or.inl ha2)
-        have x2 := h4.2 ⟨ha2, hb2⟩
-        omega
-      · have x1 := h3.2 (Or.inl ha2)
-        have x2 : (a &&& b) % 2 ≠ 1 := fun h => hb2 (h4.1 h).2
-        omega
-      · have x1 := h3.2 (Or.inr hb2)
-        have x2 : (a &&& b) % 2 ≠ 1 := fun h => ha2 (h4.1 h).1
-        omega
-      · have x1 : (a ||| b) % 2 ≠ 1 := fun h => by rcases h3.1 h with h | h <;> contradiction
-        have x2 : (a &&& b) % 2 ≠ 1 := fun h => ha2 (h4.1 h).1
-        omega
 
 def orL (ms : List Nat) : Nat := ms.foldr (· ||| ·) 0
 
@@ -447,7 +396,7 @@ theorem orL_le_sum (ms : List Nat) : orL ms ≤ ms.sum := by
   | cons x t ih =>
     have e : orL (x :: t) = x ||| orL t := rfl
     rw [e, List.sum_cons]
-    have := add_eq_or_add_and x (orL t)
+    have := add_eq_lor_add_land x (orL t)
     omega
 
 theorem pairwise_of_sum_eq_or (ms : List Nat) (h : ms.sum = orL ms) :
@@ -457,7 +406,7 @@ theorem pairwise_of_sum_eq_or (ms : List Nat) (h : ms.sum = orL ms) :
   | cons x t ih =>
     have e : orL (x :: t) = x ||| orL t := rfl
     rw [e, List.sum_cons] at h
-    have h1 := add_eq_or_add_and x (orL t)
+    have h1 := add_eq_lor_add_land x (orL t)
     have h2 := orL_le_sum t
     have h3 : t.sum = orL t := by omega
     have h4 : x &&& orL t = 0 := by omega

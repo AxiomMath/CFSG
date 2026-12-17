@@ -39,15 +39,12 @@ public import Mathlib.Tactic.NormNum.RealSqrt
 public import Mathlib.Tactic.Polynomial.Basic
 public import Mathlib.Tactic.ReduceModChar
 public import Mathlib.Topology.Sheaves.Init
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Shared.Mathlib.Algebra.Group.End
 
 public section
 
 namespace CFSG.RankThree.PartOne.KCUnitaryDefining
-
-theorem conj_apply_mulAut {G : Type*} [Group G] (s : MulAut G) (x : G) :
-    MulAut.conj (s x) = s * MulAut.conj x * s⁻¹ := by
-  ext y
-  simp only [MulAut.conj_apply, MulAut.mul_apply, map_mul, map_inv, MulAut.apply_inv_self]
 
 theorem eq_bot_of_pointwise_centralizer_of_pCore {T : Type*} [Group T] [Finite T]
     (hinj : Function.Injective (MulAut.conj : T →* MulAut T)) {p : ℕ} (hp : p.Prime) {x : T}
@@ -80,7 +77,7 @@ theorem eq_bot_of_pointwise_centralizer_of_pCore {T : Type*} [Group T] [Finite T
   have hfix : ∀ s ∈ L, s x = x := by
     intro s hs
     apply hinj
-    rw [conj_apply_mulAut, Subgroup.mem_centralizer_singleton_iff.1 (Subgroup.mem_inf.1 hs).2,
+    rw [conj_apply_eq, Subgroup.mem_centralizer_singleton_iff.1 (Subgroup.mem_inf.1 hs).2,
       mul_inv_cancel_right]
   have hres : ∀ t : MulAut T, t x = x → ∀ c ∈ C, t c ∈ C := by
     intro t ht c hc
@@ -114,7 +111,7 @@ theorem eq_bot_of_pointwise_centralizer_of_pCore {T : Type*} [Group T] [Finite T
     exact (Subgroup.mem_centralizer_singleton_iff.1 hyC).map MulAut.conj
   have hWnorm : ∀ s ∈ L, ∀ w ∈ W, s * w * s⁻¹ ∈ W := by
     rintro s hs _ ⟨y, hy, rfl⟩
-    exact ⟨s y, hP₀inv s hs y hy, conj_apply_mulAut s y⟩
+    exact ⟨s y, hP₀inv s hs y hy, conj_apply_eq s y⟩
   have hSnorm : ∀ y ∈ L, ∀ s ∈ S, y * s * y⁻¹ ∈ S := by
     intro y hy s hs
     exact Subgroup.mem_subgroupOf.1
@@ -138,7 +135,7 @@ theorem eq_bot_of_pointwise_centralizer_of_pCore {T : Type*} [Group T] [Finite T
     have hpt' : ∀ z ∈ U, s z = z := by
       intro z hz
       apply hinj
-      rw [conj_apply_mulAut, hcomm s hs _ ⟨z, hUP₀ hz, rfl⟩, mul_inv_cancel_right]
+      rw [conj_apply_eq, hcomm s hs _ ⟨z, hUP₀ hz, rfl⟩, mul_inv_cancel_right]
     obtain ⟨z, hz, rfl⟩ := hpt s hpt'
     exact ⟨z, hUP₀ hz, rfl⟩
   exact hdisj.eq_bot_of_le hSW

@@ -2,18 +2,13 @@ module
 
 public import CFSG.RankThree.PartTwo.Sec21.FF81HL32Core
 public import CFSG.Open.StatedZModTwo
+import CFSG.Shared.RankThree.PartTwo.Sec21.FF79Vocab_3
 
 public section
 
 namespace CFSG.RankThree.PartTwo.Sec21.FF81
 
 open CFSG.RankThree.PartTwo.Sec21.FF79 Subgroup
-
-theorem isLnq_of_mulEquiv_gl_three_two {G : Type} [Group G] {K : Subgroup G}
-    (e : K ≃* GL (Fin 3) (ZMod 2)) : IsLnq 3 2 1 K :=
-  CFSG.Open.StatedAPI.statedClassicalModel_psl_of_mulEquiv_statedSL_zmod_two le_rfl
-    (e.trans (Subgroup.topEquiv.symm.trans (MulEquiv.subgroupCongr
-      (CFSG.Open.StatedAPI.statedSL_eq_top_of_card_two (K := ZMod 2) (by simp) 3).symm)))
 
 @[expose] def KF_L32Recognition : Prop :=
   ∀ (X : Type) [Group X] [Finite X] (b t : X), orderOf b = 3 → Cen b = Subgroup.zpowers b →

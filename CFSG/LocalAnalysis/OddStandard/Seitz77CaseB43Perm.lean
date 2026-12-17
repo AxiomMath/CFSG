@@ -201,7 +201,7 @@ theorem CaseB.Factors.part₂ {U : Subgroup G} (hU : MinInv c.Ninf U)
     have hz2 : (m * f₂ * m⁻¹) * f₂⁻¹ ∈ c.W ⊓ M₂ :=
       (c.W ⊓ M₂).mul_mem (hF₂.inv m hmN f₂ hf₂) ((c.W ⊓ M₂).inv_mem hf₂)
     have hcommz : f₁ * ((m * f₂ * m⁻¹) * f₂⁻¹) = ((m * f₂ * m⁻¹) * f₂⁻¹) * f₁ :=
-      comm_of_isElemAbelian_two c.W_elem hf₁.1 hz2.1
+      LocalAnalysis.RankThreeTheoremC.parity_comm c.W_elem hf₁.1 hz2.1
     have hzU : (m * f₂ * m⁻¹) * f₂⁻¹ ∈ U := by
       have h2 := U.mul_mem h1 (U.inv_mem hu)
       have e : m * (f₁ * f₂) * m⁻¹ * (f₁ * f₂)⁻¹ = (m * f₂ * m⁻¹) * f₂⁻¹ := by
@@ -248,11 +248,11 @@ theorem CaseB.Factors.eq_F₁_or_F₂ {U : Subgroup G} (hU : MinInv c.Ninf U) (h
         exact hU.ne_bot (eq_bot_iff.mpr fun x hx => by rw [hcon x hx]; exact one_mem _)
       have huW := hUW hu
       rw [← F.W_eq] at huW
-      obtain ⟨f₁, hf₁, f₂, hf₂, rfl⟩ := mem_sup_of_forall_comm (O := c.W ⊓ M₁) (E := c.W ⊓ M₂)
-        (fun x hx y hy => comm_of_isElemAbelian_two c.W_elem hx.1 hy.1) huW
+      obtain ⟨f₁, hf₁, f₂, hf₂, rfl⟩ := LocalAnalysis.RankThreeTheoremC.u3l42_decomp (B := c.W ⊓ M₁) (C := c.W ⊓ M₂)
+        (fun x hx y hy => LocalAnalysis.RankThreeTheoremC.parity_comm c.W_elem hx.1 hy.1) huW
       have hf₂1 := F.part₂ hU h2' hf₁ hf₂ hu
       have hu' : f₂ * f₁ ∈ U := by
-        rwa [comm_of_isElemAbelian_two c.W_elem hf₂.1 hf₁.1]
+        rwa [LocalAnalysis.RankThreeTheoremC.parity_comm c.W_elem hf₂.1 hf₁.1]
       have hf₁1 := F.symm.part₂ hU h1' hf₂ hf₁ hu'
       exact hu1 (by rw [hf₁1, hf₂1, one_mul])
 
@@ -304,9 +304,9 @@ theorem CaseB.Factors.comm_mem_M₁ (hZ : c.OddCoreCentral) {p p' : G} (hp : p �
     (hp' : p' ∈ c.Ninf) (hpC : ∀ f ∈ c.W ⊓ M₂, p * f = f * p)
     (hpC' : ∀ f ∈ c.W ⊓ M₂, p' * f = f * p') : ⁅p, p'⁆ ∈ M₁ := by
   have hcomm : ∀ x ∈ M₁, ∀ y ∈ M₂, x * y = y * x := fun x hx y hy => F.comm_elem hZ hx hy
-  obtain ⟨m, hm, a, ha, rfl⟩ := mem_sup_of_forall_comm (O := M₁) (E := M₂) hcomm
+  obtain ⟨m, hm, a, ha, rfl⟩ := LocalAnalysis.RankThreeTheoremC.u3l42_decomp (B := M₁) (C := M₂) hcomm
     (F.ninf_eq ▸ hp)
-  obtain ⟨m', hm', a', ha', rfl⟩ := mem_sup_of_forall_comm (O := M₁) (E := M₂) hcomm
+  obtain ⟨m', hm', a', ha', rfl⟩ := LocalAnalysis.RankThreeTheoremC.u3l42_decomp (B := M₁) (C := M₂) hcomm
     (F.ninf_eq ▸ hp')
   have hcen : ∀ (m a : G), m ∈ M₁ → a ∈ M₂ → (∀ f ∈ c.W ⊓ M₂, (m * a) * f = f * (m * a)) →
       a ∈ centralizer (c.W : Set G) := by
@@ -342,7 +342,7 @@ theorem CaseB.Factors.comm_mem_M₁ (hZ : c.OddCoreCentral) {p p' : G} (hp : p �
       hZ (O₁ ⊓ c.Ninf) inf_le_right (fun n hn q hq =>
         ⟨hO₁norm n hn q hq.1, c.Ninf.mul_mem (c.Ninf.mul_mem hn hq.2) (c.Ninf.inv_mem hn)⟩)
         hodd o ⟨ho, hoN⟩ o' ho'N
-    have hww' : w * w' = w' * w := comm_of_isElemAbelian_two c.W_elem hw hw'
+    have hww' : w * w' = w' * w := LocalAnalysis.RankThreeTheoremC.parity_comm c.W_elem hw hw'
     have how' : o * w' = w' * o := (mem_centralizer_iff.mp (hO₁C ho) w' hw').symm
     have ho'w : o' * w = w * o' := (mem_centralizer_iff.mp (hO₁C ho') w hw).symm
     calc w * o * (w' * o') = w * (o * w') * o' := by group

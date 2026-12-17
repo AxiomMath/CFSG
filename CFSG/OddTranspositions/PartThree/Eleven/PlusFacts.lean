@@ -10,6 +10,8 @@ import Mathlib.Algebra.Group.Subgroup.Map
 import Mathlib.GroupTheory.Commutator.Basic
 import Mathlib.GroupTheory.Index
 import Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
 
 public section
 
@@ -127,7 +129,7 @@ theorem O4PlusFrame.map {X Y : Type} [Group X] [Group Y] {Θ : Set X} {Θ' : Set
 
 theorem O4PlusFacts.of_mulEquiv {X Y : Type} [Group X] [Group Y] {Θ : Set X} {Θ' : Set Y}
     (e : X ≃* Y) (he : e '' Θ = Θ') (h : O4PlusFacts X Θ) : O4PlusFacts Y Θ' := by
-  have hmap := map_commutator e
+  have hmap := commutator_map_equiv e
   refine ⟨?_, ?_, ?_, ?_, ?_, ?_, ?_⟩
   · rw [← Nat.card_congr e.toEquiv, h.card]
   · intro a ha

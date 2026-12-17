@@ -6,6 +6,7 @@ public import CFSG.LocalAnalysis.ComponentClassification.ClassicalModelStatedBri
 public import CFSG.LocalAnalysis.ComponentInitial.SymplecticTorusWeylMatrices
 public import CFSG.LocalAnalysis.SeitzReduction.OmegaPilotLeviFactBlock
 public import CFSG.LocalAnalysis.SeitzReduction.OmegaPilotSetup
+import CFSG.Init.Data.Fin.Basic
 
 public section
 
@@ -51,9 +52,6 @@ theorem omegaPlusVec_inr (i : Fin 4) : omegaPlusVec k (Sum.inr i) = if i = 3 the
   · subst hi
     simp [omegaPlusVec]
   · simp [omegaPlusVec, hi]
-
-theorem castSucc_ne_three (j : Fin 3) : Fin.castSucc j ≠ (3 : Fin 4) := by
-  fin_cases j <;> decide
 
 theorem omegaPlusVec_plusEmb (j : Fin 3 ⊕ Fin 3) : omegaPlusVec k (plusEmb j) = 0 := by
   rcases j with j | j

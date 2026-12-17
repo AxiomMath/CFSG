@@ -4,6 +4,8 @@ public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenC4V1Parity
 public import CFSG.LocalAnalysis.UniquenessCase.UC22R8100BFrat
 public import CFSG.Quasithin.Vol2.Ch11SecDGroup
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.TwelveTen
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -16,7 +18,7 @@ open CFSG.LieType.Universal.Unitary (SUid)
 variable {G : Type} [Group G] [Finite G]
 variable {D : Data G} {V L : Subgroup G} {hV : IsElemAbelian 2 V}
 
-private theorem s16c4v1_enh_actTil_eq_one_of_centralizes (S : s16c4v1_Sit D V L hV)
+public theorem s16c4v1_enh_actTil_eq_one_of_centralizes (S : s16c4v1_Sit D V L hV)
     {k : G} (hk : k ∈ Subgroup.centralizer (V : Set G)) (hkM : k ∈ D.M) :
     actTil (v1Sub D.M ⊥ V hV L) V hV ⟨k, s16c4v1_mem_stabTil S hkM⟩ = 1 := by
   rw [actTil_eq_one_iff]
@@ -75,7 +77,7 @@ theorem s16c4v1_frattini_three (S : s16c4v1_Sit D V L hV) (_hstd : s16c4v1_Std D
     exact S.F.π.injective h1
   let E : Subgroup (MulAut (Vtil V1 V hV)) := E₀.map πR
   have hEp : IsPGroup 3 E := hE₀p.map πR
-  have hEnc : ¬ IsCyclic E := SpLift.not_isCyclic_map πR hπRinj hE₀c
+  have hEnc : ¬ IsCyclic E := not_isCyclic_map πR hπRinj hE₀c
   have hElBar : E ≤ lBar V1 V hV L := by
     rintro φ ⟨γ, -, rfl⟩
     exact (S.F.π γ).2
@@ -141,7 +143,7 @@ theorem s16c4v1_frattini_three (S : s16c4v1_Sit D V L hV) (_hstd : s16c4v1_Std D
     rintro _ ⟨x, -, rfl⟩
     exact ((mem_preBarSub N V1 V hV E).1 x.2).1
   refine ⟨X', hX'N.trans inf_le_left, hX'N.trans inf_le_right, hXp.map C.subtype, ?_⟩
-  exact SpLift.not_isCyclic_map C.subtype (Subgroup.subtype_injective C) hXc
+  exact not_isCyclic_map C.subtype (Subgroup.subtype_injective C) hXc
 
 theorem s16c4v1_wClos_normalized (hV : IsElemAbelian 2 V) {T : Subgroup G}
     (hcomm : ∀ g : G, conjSubgroup V g ≤ T → ⁅V, conjSubgroup V g⁆ = ⊥) {n : G}
@@ -171,7 +173,7 @@ theorem s16c4v1_normalizer_wClos_le (S : s16c4v1_Sit D V L hV) (hstd : s16c4v1_S
     rw [S.case4.2.2]
     exact Set.mem_singleton 3
   have hyp125 := S.sect.setting.hyp16.hyp125
-  have hVT : V ≤ D.T := TwelveTwentyTwo.le_T_of_hyp125 hyp125
+  have hVT : V ≤ D.T := s15_13A_le_T hyp125
   have hWT : E3.wClos V 0 D.T ≤ D.T := E3.wClos_le_of_forall fun B hB => hB.1
   have hc1 : conjSubgroup V 1 = V := by
     ext x
@@ -189,11 +191,11 @@ theorem s16c4v1_normalizer_wClos_le (S : s16c4v1_Sit D V L hV) (hstd : s16c4v1_S
 theorem s16c4v1_centralizer_cClos_le (S : s16c4v1_Sit D V L hV) (hstd : s16c4v1_Std D) :
     Subgroup.centralizer ((E3.cClos V 1 D.T : Subgroup G) : Set G) ≤ D.M := by
   have hyp125 := S.sect.setting.hyp16.hyp125
-  have hVT : V ≤ D.T := TwelveTwentyTwo.le_T_of_hyp125 hyp125
+  have hVT : V ≤ D.T := s15_13A_le_T hyp125
   have h1T : v1Sub D.M ⊥ V hV L ≤ D.T := (s16c4v1_v1_le S).trans hVT
   have hTn : D.T ≤ Subgroup.normalizer ((v1Sub D.M ⊥ V hV L : Subgroup G) : Set G) :=
-    fun t ht => s15_Infra_le_normalizer_v1Sub hyp125 hV (D.sylowM.le ht)
-  obtain ⟨z, hz1, hz, hzc⟩ := CFSG.Quasithin.Vol2.Ch11.SecD.exists_mem_centralizer_ne_one
+    fun t ht => s15_LP_le_normalizer_v1Sub hyp125 hV (D.sylowM.le ht)
+  obtain ⟨z, hz1, hz, hzc⟩ := exists_ne_one_mem_centralizer
     D.sylowM.isPGroup h1T hTn S.ne_bot
   have hzW : z ∈ E3.cClos V 1 D.T :=
     ⟨h1T hz1, Subgroup.centralizer_le (SetLike.coe_subset_coe.2 (E3.wClos_le 1 D.T)) hzc⟩
@@ -209,7 +211,7 @@ theorem s16c4v1_ending (S : s16c4v1_Sit D V L hV) (hstd : s16c4v1_Std D)
     rw [S.case4.2.2]
     exact Set.mem_singleton 3
   have h1219 : D.sig = D.sig1 := hstd.h1219 ⊥ V hyp125
-  have hk : D.k = 1 := Data.k_eq_one_of_three_mem D hstd.sigmaStd h1219 h3
+  have hk : D.k = 1 := s16c13beta_main_k_eq_one D hstd.sigmaStd h1219 h3
   have hmb : MBarGT D.M ⊥ V (D.k + 0) := by
     rw [hk]
     exact Sixteen24.mBarGT_one_of_case4 D hstd.r1217 S.sect S.case4

@@ -4,6 +4,8 @@ public import CFSG.GroupTheory.OddInversion
 public import CFSG.ThirdParty.QiuzhenCFSG.FeitThompson.Fitting.Centralizer
 public import CFSG.ThirdParty.QiuzhenCFSG.FeitThompson.ChiefFactors.Core
 public import CFSG.FeitThompson.OddOrderTheorem
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Cyclic.Subgroup
 
 public section
 
@@ -13,12 +15,6 @@ open Subgroup CFSG.OddInversion
 open scoped commutatorElement
 
 variable {Γ : Type*} [Group Γ]
-
-theorem litFit_nilpotent [Finite Γ] (N : Subgroup Γ) :
-    Group.IsNilpotent ↥(CFSG.fittingSubgroupOf N) := by
-  have : Group.IsNilpotent (CFSG.fittingSubgroup ↥N) := inferInstance
-  exact Group.nilpotent_of_mulEquiv
-    (Subgroup.equivMapOfInjective _ N.subtype N.subtype_injective)
 
 theorem litFit_le (N : Subgroup Γ) : CFSG.fittingSubgroupOf N ≤ N :=
   Subgroup.map_subtype_le _
@@ -65,7 +61,7 @@ theorem litU_conj {N B : Subgroup Γ} {g u : Γ} (hgN : g ∈ normalizer (N : Se
   rw [mem_centralizer_iff]
   intro b hb
   have hb' : g⁻¹ * b * g ∈ B := by
-    have := conj_mem_of_mem_normalizer ((normalizer (B : Set Γ)).inv_mem hgB) hb
+    have := uq_conj_mem ((normalizer (B : Set Γ)).inv_mem hgB) hb
     simpa using this
   have hcomm := mem_centralizer_iff.mp (Subgroup.mem_inf.mp hu).2 _ hb'
   calc b * (g * u * g⁻¹) = g * ((g⁻¹ * b * g) * u) * g⁻¹ := by group

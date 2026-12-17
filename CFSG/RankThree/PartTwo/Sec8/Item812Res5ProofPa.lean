@@ -5,6 +5,12 @@ import CFSG.RankThree.PartTwo.Sec8.Item812Res3ProofFrattini
 import CFSG.RankThree.PartTwo.Sec4.T444.Item434SmallTwoIIISp62
 import CFSG.RankThree.PartTwo.KFacts.K71SU3AutFacts
 import CFSG.RankThree.PartTwo.Sec21.Item223CensusResProofSp62
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.RankThree.PartTwo.Sec19.Step198DProof
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Shared.Mathlib.GroupTheory.Sylow_2
+import CFSG.Shared.Models.PGLOrders
 
 public section
 
@@ -23,25 +29,11 @@ theorem card_mulAut_alt9 :
     (CFSG.GroupTheory.AutAlternating.aut_alternatingGroup_bijective_conj 9 (by norm_num)
       (by norm_num)))).symm
 
-theorem conj_injective_of_center_eq_bot {M : Type*} [Group M] (hZ : Subgroup.center M = ⊥) :
-    Function.Injective (MulAut.conj : M →* MulAut M) := by
-  intro g h hgh
-  have hc : h⁻¹ * g ∈ Subgroup.center M := by
-    rw [Subgroup.mem_center_iff]
-    intro x
-    have h1 := congrArg (fun φ : MulAut M => φ x) hgh
-    simp only [MulAut.conj_apply] at h1
-    calc x * (h⁻¹ * g) = h⁻¹ * (h * x * h⁻¹) * g := by group
-      _ = h⁻¹ * (g * x * g⁻¹) * g := by rw [h1]
-      _ = h⁻¹ * g * x := by group
-  rw [hZ, Subgroup.mem_bot, inv_mul_eq_one] at hc
-  exact hc.symm
-
 theorem card_mulAut_sp62 :
     Nat.card (MulAut (projSp 3 (GaloisField 2 1))) = Nat.card (projSp 3 (GaloisField 2 1)) := by
   set M := projSp 3 (GaloisField 2 1)
   set e := Sec4.Item434SmallTwoIII.sp62Equiv
-  have hinj := conj_injective_of_center_eq_bot Item812Res3.isYModel_projSp_three_two.1
+  have hinj := conj_injective_of_center_bot Item812Res3.isYModel_projSp_three_two.1
   have hsurj : Function.Surjective (MulAut.conj : M →* MulAut M) := by
     intro β
     obtain ⟨h, hh⟩ := Sec4.Item434SmallTwoIII.mem_range_conj_H6 (MulAut.congr e β)
@@ -63,7 +55,7 @@ theorem factorization_card_mulAut {M : Type} [Group M]
     exact Sec4.Item434AltPerm.factorization_nine
   · obtain ⟨e⟩ := h6
     rw [Nat.card_congr (MulAut.congr e).toEquiv, card_mulAut_sp62,
-      Sec21.Item223CensusResProof.card_projSp_three_two,
+      PGLModel.card_projSp_three_two,
       show (1451520 : ℕ) = 3 ^ 4 * 17920 by norm_num,
       Sec4.Item434AltPerm.factorization_three_pow_mul 4 (by norm_num)]
 
@@ -171,7 +163,7 @@ theorem exists_mem_inf_of_mem_pa {A : Subgroup G} {c : G} {L : Subgroup G} {a b 
   set NY := Subgroup.normalizer (Y : Set G) with hNYdef
   have hNY := h.normalizer_zpowers_le_normalizer_Y
   have hHN : H ≤ NY := fun x hx =>
-    hNY (Item812Res2.mem_normalizer_zpowers_of_commute
+    hNY (LocalAnalysis.UniquenessCase.UC22.R847O3.mem_normalizer_zpowers_of_mul_comm
       (Subgroup.mem_centralizer_singleton_iff.mp hx))
   have hYH : Y ≤ H := le_centralizer_of_mem_thetaComponentsAt_three h.mem_thetaComponentsAt_Y
   have hPaH : Pa ≤ H := hPa.1
@@ -181,9 +173,9 @@ theorem exists_mem_inf_of_mem_pa {A : Subgroup G} {c : G} {L : Subgroup G} {a b 
     have hc := Subgroup.card_eq_card_quotient_mul_card_subgroup (aschbacherSolvableCore 3 Y)
     have hq0 : Nat.card (Y ⧸ aschbacherSolvableCore 3 Y) ≠ 0 := Nat.card_pos.ne'
     have hθ0 : Nat.card (aschbacherSolvableCore 3 Y) ≠ 0 := Nat.card_pos.ne'
-    rw [hc, Nat.factorization_mul hq0 hθ0, Finsupp.add_apply,
+    rw [hc, Nat.factorization_mul hq0 hθ0, add_apply,
       factorization_card_of_isYGroup hYq,
-      Nat.factorization_eq_zero_of_not_dvd (Item812Res4.not_dvd_card_core Y)]
+      Nat.factorization_eq_zero_of_not_dvd (KFacts.not_three_dvd_card_aschbacherSolvableCore Y)]
   have hcardPY : Nat.card (Pa ⊓ Y : Subgroup G) = 81 := by
     rw [card_inf_of_isMaxPSub hPa hYH hHN, hYfact]
     norm_num
@@ -228,11 +220,11 @@ theorem exists_mem_inf_of_mem_pa {A : Subgroup G} {c : G} {L : Subgroup G} {a b 
     obtain ⟨k, hk⟩ := hPa.2.1 ⟨_, hwPa⟩
     have hk' : (⟨_, hwY⟩ : Y) ^ 3 ^ k = 1 :=
       Subtype.ext (by simpa using congrArg Subtype.val hk)
-    have h3 := KFacts.eq_one_of_pow_three_pow_eq_one (Item812Res4.not_dvd_card_core Y) h2 hk'
+    have h3 := KFacts.eq_one_of_pow_three_pow_eq_one (KFacts.not_three_dvd_card_aschbacherSolvableCore Y) h2 hk'
     have h4 : u⁻¹ * v = 1 := Subtype.ext (by simpa using congrArg Subtype.val h3)
     exact inv_mul_eq_one.mp h4
   have hI1 : Nat.card (PYN.map Ψ) = 81 := by
-    rw [Item812Res4.card_map_of_injOn Ψ hinj, hPYNdef,
+    rw [Sec13.card_map_eq_of_injOn Ψ hinj, hPYNdef,
       Nat.card_congr (Subgroup.subgroupOfEquivOfLe (inf_le_left.trans hPaN)).toEquiv, hcardPY]
   have heq : PYN.map Ψ = PaN.map Ψ := Subgroup.eq_of_le_of_card_ge hle (by omega)
   have hpmem : Ψ ⟨p, hPaN hp⟩ ∈ PaN.map Ψ :=

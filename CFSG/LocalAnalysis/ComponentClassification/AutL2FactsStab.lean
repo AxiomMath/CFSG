@@ -5,6 +5,8 @@ public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.PSL2InvolutionFusion
 public import CFSG.LocalAnalysis.ComponentClassification.AutL2FactsGal
 public import CFSG.LocalAnalysis.ComponentClassification.AutL2FactsTransport
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.PGL2DeterminantSquare
+public import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.ThirdParty.QiuzhenCFSG.GorensteinWalter.Classification_2
 
 public noncomputable section
 
@@ -129,27 +131,9 @@ theorem exists_psl2_tor_neg_one [Finite F] (hsq : IsSquare (-1 : F)) :
   obtain ⟨z, hz⟩ := hmem
   exact ⟨z, by rw [incl_apply, hz]⟩
 
-theorem map_conj_centralizer {G : Type*} [Group G] (k x : G) :
-    (centralizer ({x} : Set G)).map (MulAut.conj k).toMonoidHom =
-      centralizer ({k * x * k⁻¹} : Set G) := by
-  ext y
-  rw [Subgroup.mem_map_equiv, mem_centralizer_iff, mem_centralizer_iff]
-  simp only [Set.mem_singleton_iff, forall_eq, MulAut.conj_symm_apply]
-  constructor
-  · intro h
-    have h' : k * (x * (k⁻¹ * y * k)) * k⁻¹ = k * ((k⁻¹ * y * k) * x) * k⁻¹ := by rw [h]
-    simp only [mul_assoc, mul_inv_cancel_left] at h'
-    calc k * x * k⁻¹ * y = k * (x * (k⁻¹ * (y * (k * k⁻¹)))) := by group
-      _ = y * (k * (x * k⁻¹)) := h'
-      _ = y * (k * x * k⁻¹) := by group
-  · intro h
-    calc x * (k⁻¹ * y * k) = k⁻¹ * (k * x * k⁻¹ * y) * k := by group
-      _ = k⁻¹ * (y * (k * x * k⁻¹)) * k := by rw [h]
-      _ = k⁻¹ * y * k * x := by group
-
 @[expose] def centralizerConjEquiv {G : Type*} [Group G] (k x : G) :
     centralizer ({x} : Set G) ≃* centralizer ({k * x * k⁻¹} : Set G) :=
-  ((MulAut.conj k).subgroupMap _).trans (MulEquiv.subgroupCongr (map_conj_centralizer k x))
+  ((MulAut.conj k).subgroupMap _).trans (MulEquiv.subgroupCongr (map_conj_cen k x))
 
 theorem map_stabilizer_eq {Y : Type*} [Group Y] [Finite F] (e : Y ≃* PSL2 F) (y : Y) :
     (MulAction.stabilizer (MulAut Y) y).map (autEquiv e).toMonoidHom =
@@ -167,23 +151,6 @@ theorem map_stabilizer_eq {Y : Type*} [Group Y] [Finite F] (e : Y ≃* PSL2 F) (
     MulAction.stabilizer (MulAut Y) y ≃* centralizer ({incl F (e y)} : Set (PGammaL2 F)) :=
   ((autEquiv e).subgroupMap _).trans (MulEquiv.subgroupCongr (map_stabilizer_eq e y))
 
-theorem two_ne_zero_of_isOddPrimePower [Finite F] (hodd : IsOddPrimePower (Nat.card F)) :
-    (2 : F) ≠ 0 := by
-  obtain ⟨p, n, hp, hpodd, -, hcard⟩ := hodd
-  have : Fintype F := Fintype.ofFinite F
-  have hc : Fintype.card F = p ^ n := by rw [← Nat.card_eq_fintype_card, hcard]
-  have : Fact p.Prime := ⟨hp⟩
-  have : CharP F p := charP_of_card_eq_prime_pow hc
-  intro h
-  have h2p : p ∣ 2 := by
-    rw [← CharP.cast_eq_zero_iff F p]
-    exact_mod_cast h
-  have := Nat.le_of_dvd (by norm_num) h2p
-  have := hp.two_le
-  have hp2 : p = 2 := by omega
-  rw [hp2] at hpodd
-  exact absurd hpodd (by decide)
-
 theorem tor_neg_one_ne_one (h2 : (2 : F) ≠ 0) : tor F (-1) ≠ 1 := by
   intro h
   have h1 := pGammaL2FullSplitTorus_injective F (h.trans (map_one _).symm)
@@ -198,7 +165,7 @@ theorem nonempty_stabilizer_equiv {Y : Type*} [Group Y] [Finite F] (e : Y ≃* P
     Nonempty (MulAction.stabilizer (MulAut Y) t ≃*
       centralizer ({SemidirectProduct.inl (tor F (-1))} : Set (PGammaL2 F))) := by
   obtain ⟨z, hz⟩ := exists_psl2_tor_neg_one hsq
-  have h2 := two_ne_zero_of_isOddPrimePower hodd
+  have h2 := GorensteinWalter.two_ne_zero_of_isOddPrimePower_card hodd
   have hz2 : BenderSuzuki.PFAppendixIII.IsInvolution z := by
     refine ⟨fun h1 => tor_neg_one_ne_one h2 ?_, ?_⟩
     · have : incl F z = 1 := by rw [h1, map_one]
@@ -234,7 +201,7 @@ theorem autL2Stab_conclusions {Y : Type} [Group Y] [Finite Y] {p f : ℕ} (hp : 
   obtain ⟨-, -, -, -, F, _, _, hF, ⟨e⟩⟩ := lieModel_psl2_data hY
   have hodd := isOddPrimePower_of hp hp2 (by omega : 1 ≤ 2 * f) hF
   obtain ⟨φ⟩ := nonempty_stabilizer_equiv e hodd (isSquare_neg_one_of_card_sq hp hp2 hF) t ht
-  have h2 := two_ne_zero_of_isOddPrimePower hodd
+  have h2 := GorensteinWalter.two_ne_zero_of_isOddPrimePower_card hodd
   refine ⟨?_, fun h3 => ?_⟩
   · have := isSolvable_centralizer_tor_neg_one h2
     exact Group.isSolvable_of_surjective (f := φ.symm.toMonoidHom) φ.symm.surjective

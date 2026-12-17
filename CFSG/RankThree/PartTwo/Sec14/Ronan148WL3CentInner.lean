@@ -6,6 +6,7 @@ import CFSG.RankThree.PartTwo.Sec4.LThreePiMain
 import CFSG.RankThree.PartTwo.Sec4.LThreePiTypes
 import CFSG.RankThree.PartTwo.Sec4.RonanK432L3HardMat
 import CFSG.LinearAlgebra.LinearGroups.UnitaryScalarKernel
+import CFSG.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
 
 public section
 
@@ -29,7 +30,7 @@ theorem exists_slPi_mk_eq (hK : PiField π p f K) (hq : ModThree π (p ^ f))
   have hN0 := qSubPi_ne_zero hK hq
   have : NeZero (qSubPi π (p ^ f)) := ⟨hN0⟩
   have hdetsc : GeneralLinearGroup.det (GeneralLinearGroup.scalar (Fin 3) c) = c ^ 3 :=
-    Units.ext (by rw [GeneralLinearGroup.val_det_apply, det_scalar, Units.val_pow_eq_pow_val])
+    Units.ext (by rw [GeneralLinearGroup.val_det_apply, det_scalar_val, Units.val_pow_eq_pow_val])
   set δ := GeneralLinearGroup.det Y * (a ^ 3)⁻¹ with hδ
   have hδ3 : δ ^ 3 = 1 := by
     have h1 : GeneralLinearGroup.det Y ^ 3 = c ^ 3 := by rw [← map_pow, hY3, hdetsc]
@@ -58,7 +59,7 @@ theorem exists_slPi_mk_eq (hK : PiField π p f K) (hq : ModThree π (p ^ f))
   · have h1 : GeneralLinearGroup.det (GeneralLinearGroup.scalar (Fin 3) ν⁻¹ * Y) = 1 := by
       have hdet' : GeneralLinearGroup.det (GeneralLinearGroup.scalar (Fin 3) ν⁻¹) = ν⁻¹ ^ 3 :=
         Units.ext (by
-          rw [GeneralLinearGroup.val_det_apply, det_scalar, Units.val_pow_eq_pow_val])
+          rw [GeneralLinearGroup.val_det_apply, det_scalar_val, Units.val_pow_eq_pow_val])
       rw [map_mul, hdet', inv_pow, hν3, inv_mul_cancel]
     rw [← GeneralLinearGroup.val_det_apply, h1, Units.val_one]
   · rw [map_mul, ProjGenLinGroup.mk_scalar, one_mul]

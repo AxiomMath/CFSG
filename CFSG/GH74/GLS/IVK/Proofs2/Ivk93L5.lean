@@ -3,6 +3,8 @@ module
 public import CFSG.GH74.GLS.IVK.Proofs2.Ivk93PGLType
 public import CFSG.GH74.GLS.IVK.Proofs2.Ivk93Field
 public import CFSG.GH74.GLS.IVK.Proofs2.Ivk93Leaves
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
+import CFSG.Mathlib.Order.Hom.PowersetCard
 
 public section
 
@@ -19,7 +21,7 @@ theorem Ivk93Cfg.false_of_equiv_sl2_sl3 {J : Type} [Group J] [Finite J] {x : J} 
   have hc2 := h.card₂
   have hc3 : Nat.card ↥L₂ = Nat.card F ^ 3 * (Nat.card F ^ 2 - 1) * (Nat.card F ^ 3 - 1) := by
     rw [← Nat.card_congr e₂.toEquiv]
-    exact CFSG.GH74.KGroups.L3Eps.card_specialLinear_three
+    exact card_specialLinear_three
   have hcop : Nat.Coprime 2 (Nat.card ↥(pPrimeCore 2 ↥L₂)) :=
     CFSG.pPrimeCore_coprime_card (p := 2) (G := ↥L₂)
   rw [← hq] at hc2
@@ -41,9 +43,9 @@ theorem Ivk93Cfg.false_of_equiv_sl2_sl3 {J : Type} [Group J] [Finite J] {x : J} 
 theorem ivk93_l5 : ∀ p f : ℕ, p.Prime → 1 ≤ f → p ^ f % 4 = 3 →
     Ivk93Empty (fun X _ => LieModel X .PSL 5 p f) := by
   intro p f hp hf hmod J _ _ hJ x hx q L₁ L₂ h
-  obtain ⟨⟨-, -, -⟩, F, _, _, hF, ⟨e⟩⟩ := CFSG.GH74.Generic.stated_of_lieModel_PSL hJ
+  obtain ⟨⟨-, -, -⟩, F, _, _, hF, ⟨e⟩⟩ := Generic.BProg.B2.T4.T4OutCore.stated_PSL hJ
   have hodd : Odd (Nat.card F) := by rw [hF]; exact Nat.odd_iff.mpr (by omega)
-  have h2 : (2 : F) ≠ 0 := two_ne_zero_of_odd_natCard hodd
+  have h2 : (2 : F) ≠ 0 := nb_two_ne_zero_of_odd_card hodd
   have : Finite (StatedProj (StatedSL 5 F)) := Finite.of_equiv _ e.toEquiv
   have h' := h.of_equiv e
   obtain ⟨a, b, ha, hb, hab, ⟨e₁⟩, ⟨e₂⟩⟩ := h'.two_blocks h2 (by norm_num)

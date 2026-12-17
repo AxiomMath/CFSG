@@ -32,7 +32,7 @@ theorem kvM_alpha
     kvM ⟨alpha i, alpha_mem_Kv i⟩ = rowsMatrix 22 (quotRows i) := by
   ext t s
   have hs : (t : ℕ) < (quotRows i).size := by
-    rw [(bridge_check.2.2.2.2.2.2.2.1 i i.2).1]
+    rw [(CertificateChecks.Bridge3114.facts.2.2.2.2.2.2.2.1 i i.2).1]
     exact t.2
   rw [kvM, kvMat_apply, qbWBasis_apply, wAct_alpha_qbW, repr_decW, rowsMatrix_apply,
     Array.getElem?_eq_getElem hs, Option.getD_some, ← getElem!_pos (quotRows i) (t : ℕ) hs]
@@ -48,7 +48,7 @@ theorem kvM_alpha_inv
       rowsMatrix 22 (CFSG.Monster.B.Max2.Native.inv22 (quotRows i)) := by
   have hr : rowsMatrix 22 (quotRows i) *
       rowsMatrix 22 (CFSG.Monster.B.Max2.Native.inv22 (quotRows i)) = 1 := by
-    have h := congrArg (rowsMatrix 22) (bridge_check.2.2.2.2.2.2.2.1 i i.2).2
+    have h := congrArg (rowsMatrix 22) (CertificateChecks.Bridge3114.facts.2.2.2.2.2.2.2.1 i i.2).2
     rwa [rowsMatrix_mulRows, rowsMatrix_idRows] at h
   have hl := kvM_inv ⟨alpha i, alpha_mem_Kv i⟩
   rw [kvM_alpha] at hl
@@ -88,17 +88,17 @@ theorem kvM_word :
 theorem kvM_U1 :
     kvM ⟨bridgeU1, bridgeU1_mem⟩ = bridgeNativeMat 0 := by
   have hw : ∀ l ∈ bridgeRec.nativeAWord, l ≠ 0 ∧ l.natAbs ≤ 24 := by
-    rw [bridge_check.1]
+    rw [CertificateChecks.Bridge3114.facts.1]
     decide
   rw [show (⟨bridgeU1, bridgeU1_mem⟩ : Kstab v0) =
       ⟨alphaWord bridgeRec.nativeAWord, alphaWord_mem _⟩ from rfl, kvM_word _ hw,
-    bridge_check.2.2.2.2.2.2.2.2.1, bridgeNativeMat]
+    CertificateChecks.Bridge3114.facts.2.2.2.2.2.2.2.2.1, bridgeNativeMat]
 
 theorem kvM_U2 :
     kvM ⟨bridgeU2, bridgeU2_mem⟩ = bridgeNativeMat 1 := by
   rw [show (⟨bridgeU2, bridgeU2_mem⟩ : Kstab v0) =
       ⟨alphaWord bridgeRec.nativeBWord, alphaWord_mem _⟩ from rfl,
-    kvM_word _ bridge_check.2.2.1, bridge_check.2.2.2.2.2.2.2.2.2.1, bridgeNativeMat]
+    kvM_word _ CertificateChecks.Bridge3114.facts.2.2.1, CertificateChecks.Bridge3114.facts.2.2.2.2.2.2.2.2.2.1, bridgeNativeMat]
 
 theorem catalogRows_zero : rowsMatrix 22 (catalogRows 0) = co2A1 := by
   rw [catalogRows, ite_eq_left rfl, rowsMatrix_rowsOfPayload, co2SeedA_eq]
@@ -107,16 +107,16 @@ theorem catalogRows_one : rowsMatrix 22 (catalogRows 1) = co2A2 := by
   rw [catalogRows, ite_eq_right one_ne_zero, rowsMatrix_rowsOfPayload, co2SeedB_eq]
 
 theorem co2A1_transpose : co2A1ᵀ = bridgeCatalogMat 0 := by
-  rw [bridgeCatalogMat, ← bridge_check.2.2.2.2.2.2.2.2.2.2.1, rowsMatrix_transposeRows,
+  rw [bridgeCatalogMat, ← CertificateChecks.Bridge3114.facts.2.2.2.2.2.2.2.2.2.2.1, rowsMatrix_transposeRows,
     catalogRows_zero]
 
 theorem co2A2_transpose : co2A2ᵀ = bridgeCatalogMat 1 := by
-  rw [bridgeCatalogMat, ← bridge_check.2.2.2.2.2.2.2.2.2.2.2.1, rowsMatrix_transposeRows,
+  rw [bridgeCatalogMat, ← CertificateChecks.Bridge3114.facts.2.2.2.2.2.2.2.2.2.2.2.1, rowsMatrix_transposeRows,
     catalogRows_one]
 
 theorem bridgeC_mul_inv :
     bridgeC * rowsMatrix 22 (CFSG.Monster.B.Max2.Native.inv22 bridgeCRows) = 1 := by
-  have h := congrArg (rowsMatrix 22) bridge_check.2.2.2.2.2.2.2.2.2.2.2.2.1
+  have h := congrArg (rowsMatrix 22) CertificateChecks.Bridge3114.facts.2.2.2.2.2.2.2.2.2.2.2.2.1
   rwa [rowsMatrix_mulRows, rowsMatrix_idRows] at h
 
 theorem isUnit_bridgeC :
@@ -127,14 +127,14 @@ theorem det_bridgeC_ne_zero : bridgeC.det ≠ 0 :=
 
 theorem kvM_U1_mul_C :
     kvM ⟨bridgeU1, bridgeU1_mem⟩ * bridgeC = bridgeC * co2A1ᵀ := by
-  have h := congrArg (rowsMatrix 22) bridge_check.2.2.2.2.2.2.2.2.2.2.2.2.2.1
+  have h := congrArg (rowsMatrix 22) CertificateChecks.Bridge3114.facts.2.2.2.2.2.2.2.2.2.2.2.2.2.1
   rw [rowsMatrix_mulRows, rowsMatrix_mulRows] at h
   rw [kvM_U1, co2A1_transpose]
   exact h
 
 theorem kvM_U2_mul_C :
     kvM ⟨bridgeU2, bridgeU2_mem⟩ * bridgeC = bridgeC * co2A2ᵀ := by
-  have h := congrArg (rowsMatrix 22) bridge_check.2.2.2.2.2.2.2.2.2.2.2.2.2.2
+  have h := congrArg (rowsMatrix 22) CertificateChecks.Bridge3114.facts.2.2.2.2.2.2.2.2.2.2.2.2.2.2
   rw [rowsMatrix_mulRows, rowsMatrix_mulRows] at h
   rw [kvM_U2, co2A2_transpose]
   exact h

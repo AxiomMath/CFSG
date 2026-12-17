@@ -11,18 +11,6 @@ namespace CFSG.StandardType.TCResidual
 
 open CFSG.Assembly CFSG.Blueprint CFSG.Assembly.LowTwoRank
 
-private theorem ggU62_isElemAbelian_range {A J : Type*} [Group A] [Group J] (Φ : A →* J)
-    (hcomm : ∀ x y : A, x * y = y * x) (hexp : ∀ x : A, x ^ 3 = 1) :
-    CFSG.Open.IsElemAbelian 3 Φ.range := by
-  refine ⟨⟨⟨fun a b => ?_⟩⟩, ?_⟩
-  · obtain ⟨x, hx⟩ := MonoidHom.mem_range.mp a.2
-    obtain ⟨y, hy⟩ := MonoidHom.mem_range.mp b.2
-    apply Subtype.ext
-    rw [Subgroup.coe_mul, Subgroup.coe_mul, ← hx, ← hy, ← map_mul, ← map_mul, hcomm x y]
-  · intro z hz
-    obtain ⟨x, rfl⟩ := MonoidHom.mem_range.mp hz
-    rw [← map_pow, hexp x, map_one]
-
 private theorem ggU62_mu3_pow_three (K : Type) [Field K]
     (x : Fin 4 → CFSG.LocalAnalysis.GLTheoremA.KD264Lie.kdY1Mu3 K) : x ^ 3 = 1 := by
   funext i

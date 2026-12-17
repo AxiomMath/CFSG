@@ -80,8 +80,8 @@ theorem disjChk_spec {Ra Rb Qb : ℕ → ℕ} {oa ℓb ob sb t : ℕ}
     ∀ t' < sb, ptAt Ra oa t ≠ ptAt Rb ob t' := by
   intro t' ht' e
   unfold disjChk at h
-  rw [tree_strictB] at h
-  rw [tree_strictB] at h
+  rw [C690.gcSB] at h
+  rw [C690.gcSB] at h
   rw [e, hpos t' ht', Nat.blt_eq.mpr ht', Nat.beq_refl] at h
   exact absurd h (by decide)
 
@@ -111,8 +111,8 @@ theorem memChk_spec {R Q : ℕ → ℕ} {ℓ o s q : ℕ}
     (h : CFSG.KC.Enum.strictB (posAt Q ℓ q)
       (fun u => Bool.rec (motive := fun _ => Bool) false (Nat.beq (ptAt R o u) q) (Nat.blt u s)) =
         true) : ∃ t < s, ptAt R o t = q := by
-  rw [tree_strictB] at h
-  obtain ⟨h1, h2⟩ := tree_bAnd h
+  rw [C690.gcSB] at h
+  obtain ⟨h1, h2⟩ := KS.SporSch.Pf.band_t h
   exact ⟨_, Nat.le_of_ble_eq_true h1, Nat.eq_of_beq_eq_true h2⟩
 
 end Trees
@@ -124,8 +124,8 @@ variable {G : Type*} [Group G] [MulAction G (Fin 26572)]
 theorem movesB_spec {F W : ℕ → ℕ} {γ : ℕ → G} (hγ : TabRep F γ) {j : ℕ} {p : Fin 26572}
     (h : movesB F W j p = true) : lG γ W j • p ≠ p := by
   unfold movesB at h
-  rw [tree_strictB] at h
-  obtain ⟨h1, h2⟩ := tree_bAnd h
+  rw [C690.gcSB] at h
+  obtain ⟨h1, h2⟩ := KS.SporSch.Pf.band_t h
   have hlt : lAp F W j p < 26572 := Nat.le_of_ble_eq_true h1
   intro e
   have hs := lAp_spec hγ hlt
@@ -175,15 +175,15 @@ theorem lineAll_spec {F W : ℕ → ℕ} {γ : ℕ → G} (hγ : TabRep F γ) (h
   beta_reduce at hc
   have e : (nat_lit 1) + (j - 1) = j := by change 1 + (j - 1) = j; omega
   rw [e] at hc
-  obtain ⟨h0, hc⟩ := tree_bAnd hc
-  obtain ⟨h1, hc⟩ := tree_bAnd hc
-  obtain ⟨h2, h6⟩ := tree_bAnd hc
+  obtain ⟨h0, hc⟩ := KS.SporSch.Pf.band_t hc
+  obtain ⟨h1, hc⟩ := KS.SporSch.Pf.band_t hc
+  obtain ⟨h2, h6⟩ := KS.SporSch.Pf.band_t hc
   have key : ∀ q : Fin 26572, lineChk F W j q = true →
       lineB ((lG γ W j • q : Fin 26572) : ℕ) = true := by
     intro q hq
     unfold lineChk at hq
-    rw [tree_strictB] at hq
-    obtain ⟨hq1, hq2⟩ := tree_bAnd hq
+    rw [C690.gcSB] at hq
+    obtain ⟨hq1, hq2⟩ := KS.SporSch.Pf.band_t hq
     rw [← lAp_spec hγ (Nat.le_of_ble_eq_true hq1)]
     exact hq2
   rcases lineB_cases hp with e | e | e | e
@@ -255,7 +255,7 @@ theorem wInvF_encW : ∀ (w : List (Fin 8 × Bool)) (f acc : ℕ), w.length ≤ 
         omega
     rw [h0]
     dsimp only
-    rw [tree_strictN]
+    rw [KS.QMdlK.strictN_q]
     have h31 : Nat.land (encW w * 32 + digW l) 31 = digW l := by
       rw [show Nat.land (encW w * 32 + digW l) 31 = (encW w * 32 + digW l) % 32 from
         Nat.and_two_pow_sub_one_eq_mod _ 5]
@@ -299,8 +299,8 @@ theorem le_boolRec {n a b : ℕ} (c : Bool) (ha : n ≤ a) (hb : n ≤ b) :
 
 theorem letAp_ge (F W : ℕ → ℕ) (d p : ℕ) (hp : 26572 ≤ p) : 26572 ≤ letAp F W d p := by
   unfold letAp
-  rw [tree_strictN]
-  rw [tree_strictN]
+  rw [KS.QMdlK.strictN_q]
+  rw [KS.QMdlK.strictN_q]
   exact le_boolRec _ (wAp_ge F _ _ _ hp) (wAp_ge F _ _ _ hp)
 
 theorem evRF_ge (F W : ℕ → ℕ) : ∀ (f w p : ℕ), 26572 ≤ p → 26572 ≤ evRF F W f w p
@@ -309,13 +309,13 @@ theorem evRF_ge (F W : ℕ → ℕ) : ∀ (f w p : ℕ), 26572 ≤ p → 26572 �
     change 26572 ≤ Bool.rec (motive := fun _ => ℕ) (CFSG.KC.Enum.strictN
       (letAp F W (Nat.land w 63) p) fun q => evRF F W f (Nat.shiftRight w 6) q) p (Nat.beq w 0)
     refine le_boolRec _ ?_ hp
-    rw [tree_strictN]
+    rw [KS.QMdlK.strictN_q]
     exact evRF_ge F W f _ _ (letAp_ge F W _ _ hp)
 
 theorem letAp_pos (F W : ℕ → ℕ) (j p : ℕ) : letAp F W (2 * j + 1) p = lAp F W j p := by
   unfold letAp
-  rw [tree_strictN]
-  rw [tree_strictN]
+  rw [KS.QMdlK.strictN_q]
+  rw [KS.QMdlK.strictN_q]
   have e1 : Nat.sub (2 * j + 1) (nat_lit 1) = 2 * j := Nat.add_sub_cancel (2 * j) 1
   rw [e1]
   have e2 : Nat.shiftRight (2 * j) (nat_lit 1) = j :=
@@ -327,8 +327,8 @@ theorem letAp_pos (F W : ℕ → ℕ) (j p : ℕ) : letAp F W (2 * j + 1) p = lA
 theorem letAp_neg (F W : ℕ → ℕ) (j p : ℕ) :
     letAp F W (2 * j + 2) p = wAp F 24 (wInv (W j)) p := by
   unfold letAp
-  rw [tree_strictN]
-  rw [tree_strictN]
+  rw [KS.QMdlK.strictN_q]
+  rw [KS.QMdlK.strictN_q]
   have e1 : Nat.sub (2 * j + 2) (nat_lit 1) = 2 * j + 1 := by
     change 2 * j + 2 - 1 = 2 * j + 1
     omega
@@ -395,7 +395,7 @@ theorem evRF_enc3 {F W : ℕ → ℕ} {γ : ℕ → G} (hγ : TabRep F γ) {LW :
           evRF F W f (Nat.shiftRight (enc3 w * 64 + d) 6) q) p (Nat.beq (enc3 w * 64 + d) 0) = _
       rw [h0]
       dsimp only
-      rw [tree_strictN, h63, h6]
+      rw [KS.QMdlK.strictN_q, h63, h6]
     rw [eR] at h ⊢
     have hq : letAp F W d p < 26572 := by
       by_contra hc
@@ -422,7 +422,7 @@ theorem brelChunks_spec {F W : ℕ → ℕ} {B : ℕ} {R : ℕ → ℕ} {n C : �
   rw [e, Nat.blt_eq.mpr hi] at hc
   change relChk F W B (R i) = true at hc
   unfold relChk at hc
-  obtain ⟨h1, hc⟩ := tree_bAnd hc
+  obtain ⟨h1, hc⟩ := KS.SporSch.Pf.band_t hc
   refine ⟨?_, fun u hu => ?_⟩
   · have h1' := Nat.le_of_ble_eq_true h1
     change R i + 1 ≤ 1 <<< 240 at h1'
@@ -430,14 +430,14 @@ theorem brelChunks_spec {F W : ℕ → ℕ} {B : ℕ} {R : ℕ → ℕ} {n C : �
     omega
   · have hu' := tree_allBlk hc u hu
     beta_reduce at hu'
-    rw [tree_strictB] at hu'
+    rw [C690.gcSB] at hu'
     rw [Nat.zero_add] at hu'
     exact Nat.eq_of_beq_eq_true hu'
 
 theorem valid8_spec {F W : ℕ → ℕ} {B r : ℕ} (h : valid8 F W B r = true) :
     r < 2 ^ 240 ∧ ∀ u < 8, evR F W r (bAt B u) < 26572 := by
   unfold valid8 at h
-  obtain ⟨h1, hc⟩ := tree_bAnd h
+  obtain ⟨h1, hc⟩ := KS.SporSch.Pf.band_t h
   refine ⟨?_, fun u hu => ?_⟩
   · have h1' := Nat.le_of_ble_eq_true h1
     change r + 1 ≤ 1 <<< 240 at h1'
@@ -456,7 +456,7 @@ theorem bkeyChunks_spec {F W : ℕ → ℕ} {B : ℕ} {KW KK : ℕ → ℕ} {n C
   beta_reduce at hc
   have e : Nat.mul (nat_lit 13) (i / 13) + i % 13 = i := Nat.div_add_mod i 13
   rw [e, Nat.blt_eq.mpr hi] at hc
-  obtain ⟨h1, h2⟩ := tree_bAnd hc
+  obtain ⟨h1, h2⟩ := KS.SporSch.Pf.band_t hc
   exact ⟨h1, Nat.eq_of_beq_eq_true h2⟩
 
 theorem neqChunks_spec {F W : ℕ → ℕ} {B : ℕ} {X Y : ℕ → ℕ} {n C : ℕ} (hn : n ≤ 17 * C)
@@ -468,8 +468,8 @@ theorem neqChunks_spec {F W : ℕ → ℕ} {B : ℕ} {X Y : ℕ → ℕ} {n C : 
   beta_reduce at hc
   have e : Nat.mul (nat_lit 17) (i / 17) + i % 17 = i := Nat.div_add_mod i 17
   rw [e, Nat.blt_eq.mpr hi] at hc
-  obtain ⟨h1, hc⟩ := tree_bAnd hc
-  obtain ⟨h2, h3⟩ := tree_bAnd hc
+  obtain ⟨h1, hc⟩ := KS.SporSch.Pf.band_t hc
+  obtain ⟨h2, h3⟩ := KS.SporSch.Pf.band_t hc
   refine ⟨h1, h2, fun he => ?_⟩
   rw [he, Nat.beq_refl] at h3
   exact absurd h3 (by decide)
@@ -479,7 +479,7 @@ theorem distinctAll_lt {KK : ℕ → ℕ} {n : ℕ} (h : distinctAll KK n = true
   intro e
   have hi := tree_allBlk h i (by omega)
   beta_reduce at hi
-  rw [Nat.zero_add, tree_strictB] at hi
+  rw [Nat.zero_add, C690.gcSB] at hi
   have hj' := tree_allBlk hi (j - (i + 1)) (by omega)
   beta_reduce at hj'
   have e2 : Nat.add i (nat_lit 1) + (j - (i + 1)) = j := by change i + 1 + (j - (i + 1)) = j; omega
@@ -503,7 +503,7 @@ theorem key8F_congr {F W : ℕ → ℕ} {B r r' : ℕ} :
         Nat.lor a (Nat.shiftLeft (evR F W r (bAt B n)) (Nat.mul 16 n))) =
       CFSG.KC.Enum.strictN (key8F F W B r' n) (fun a =>
         Nat.lor a (Nat.shiftLeft (evR F W r' (bAt B n)) (Nat.mul 16 n)))
-    rw [tree_strictN, tree_strictN, key8F_congr n (fun u hu => h u (by omega)), h n (by omega)]
+    rw [KS.QMdlK.strictN_q, KS.QMdlK.strictN_q, key8F_congr n (fun u hu => h u (by omega)), h n (by omega)]
 
 end Rels
 

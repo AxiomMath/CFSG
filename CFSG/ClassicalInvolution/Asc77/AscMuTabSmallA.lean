@@ -41,10 +41,6 @@ section Datum
 
 variable {p f : ℕ} [Fact p.Prime]
 
-theorem exists_datum {X : Type} [Group X] {Φ : Set (Subgroup X)} (hS : TransSection p f Φ)
-    {t : StatedLieTag} {k : ℕ} (hL : HasLieType p f Φ t k) :
-    ∃ e, Nonempty (Ih8Model p f Φ t k e) := exists_datum_of_hasLieType hS hL
-
 end Datum
 
 section Sp

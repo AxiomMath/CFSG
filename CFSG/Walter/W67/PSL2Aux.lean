@@ -5,6 +5,12 @@ public import CFSG.Walter.PSL2Facts.FieldAut
 public import CFSG.Walter.Cited.PSL2Small
 public import CFSG.Walter.ReeOrder.JT.Section2
 public import Certificates.Data.ExceptionalSL3
+import CFSG.Mathlib.Data.Nat.Factorization.Defs
+import CFSG.Mathlib.Algebra.Ring.Parity
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.GroupTheory.SpecificGroups.KleinFour
+import CFSG.Shared.Mathlib.Algebra.Ring.Parity_2
+import CFSG.Shared.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -59,7 +65,7 @@ theorem eq_psl2FieldAut_of_odd
         Suzuki.card_centralizer_of_card_three K hK hp hf hq hu
     have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
     have hV0S : Nat.card V0 = 2 ^ (Nat.card PSL(2, K)).factorization 2 := by
-      rw [hV0.card_four, hcard12, Suzuki.factorization_two_twelve]
+      rw [hV0.card_four, hcard12, factorization_two_twelve]
       norm_num
     let P : Sylow 2 PSL(2, K) := Sylow.ofCard V0 hV0S
     have hPn : (P : Subgroup PSL(2, K)).Normal := Sylow.normal_of_subsingleton P
@@ -80,7 +86,7 @@ theorem eq_psl2FieldAut_of_odd
     have hα2 : α ^ 2 = 1 := by
       ext x
       have hcx := hc x
-      have hcc : (x⁻¹ * α x) * (x⁻¹ * α x) = 1 := JT.mul_self_of_isKleinFour hV0 hcx
+      have hcc : (x⁻¹ * α x) * (x⁻¹ * α x) = 1 := mul_self_of_isKleinFour hV0 hcx
       have hαc : α (x⁻¹ * α x) = x⁻¹ * α x := hαV _ hcx
       rw [pow_two, MulAut.mul_apply, MulAut.one_apply]
       have hax : α x = x * (x⁻¹ * α x) := by group
@@ -131,7 +137,7 @@ theorem eq_psl2FieldAut_of_odd
     simp only [MulAut.mul_apply, MulAut.conj_apply, map_mul, map_inv, hfix0]
   have hg02 : g0 ^ 2 = 1 := by
     rw [pow_two]
-    exact JT.mul_self_of_isKleinFour hV0 hg0V
+    exact mul_self_of_isKleinFour hV0 hg0V
   set n := orderOf α
   have hg0n : g0 ^ n = g0 := by
     obtain ⟨j, hj⟩ := hα
@@ -195,7 +201,7 @@ theorem eq_conj_of_sq_eq_one
     simp only [MulAut.mul_apply, MulAut.conj_apply, map_mul, map_inv, hfix0]
   have hg02 : g0 ^ 2 = 1 := by
     rw [pow_two]
-    exact JT.mul_self_of_isKleinFour hV0 hg0V
+    exact mul_self_of_isKleinFour hV0 hg0V
   have hpow := hα
   rw [hα2, hcomm.mul_pow, ← map_pow, hg02, map_one, one_mul, ← map_pow] at hpow
   have hσ2 : σ ^ 2 = 1 :=
@@ -215,7 +221,7 @@ theorem isCyclic_ringEquiv_galoisField : IsCyclic (GaloisField p f ≃+* GaloisF
   set F := GaloisField p f
   let e : (F ≃+* F) ≃* (F ≃ₐ[ZMod p] F) :=
     { toFun := fun σ =>
-        AlgEquiv.ofRingEquiv (f := σ) (by
+        AlgEquiv.ofCommutes (e := σ) (by
           intro x
           have h : (σ.toRingHom.comp (algebraMap (ZMod p) F) : ZMod p →+* F) =
               algebraMap (ZMod p) F := RingHom.ext_zmod _ _
@@ -305,7 +311,7 @@ theorem card_normalizer_kleinFour_psl2
       hV.card_four] at h1
     exact h1.symm
   have hdvd6 : Nat.card φ.range ∣ 6 := by
-    rw [← JT.PSL2Facts.card_mulAut_of_isKleinFour V]
+    rw [← kleinFourAut_card V]
     exact Subgroup.card_subgroup_dvd_card _
   have hodd : ¬ 2 ∣ Nat.card φ.range := by
     rintro ⟨k, hk⟩
@@ -598,12 +604,12 @@ theorem eq_bot_of_odd (e : K ≃* PSL(2, GaloisField p f)) (hp : Odd p) (hf : 0 
     obtain ⟨P⟩ : Nonempty (Sylow 2 X) := inferInstance
     have hPn : (P : Subgroup X).Normal := Sylow.normal_of_subsingleton P
     have hP4 : Nat.card (P : Subgroup X) = 4 := by
-      rw [P.card_eq_multiplicity, hcard12, Suzuki.factorization_two_twelve]
+      rw [P.card_eq_multiplicity, hcard12, factorization_two_twelve]
       norm_num
     have hdisj : W₀ ⊓ P = ⊥ := by
       rw [eq_bot_iff]
       intro x hx
-      exact eq_one_of_odd_of_isPGroup P.isPGroup hx.2
+      exact eq_one_of_odd_of_mem P.isPGroup hx.2
         (Odd.of_dvd_nat (hW₀card ▸ hW) (Subgroup.orderOf_dvd_natCard _ hx.1))
     have hcomm : ∀ w ∈ W₀, ∀ t ∈ (P : Subgroup X), w * t = t * w := by
       intro w hw t ht
@@ -774,7 +780,7 @@ theorem exists_coords (e : K ≃* PSL(2, GaloisField p f)) (hp : Odd p) (hf : 0 
   set F := GaloisField p f
   set ι0 := psl2Map (algebraMap (ZMod p) F)
   have hp8 : p ^ 1 % 8 = 3 ∨ p ^ 1 % 8 = 5 := by
-    rw [pow_one, ← pow_mod_eight_of_odd hp (odd_of_pow_mod_eight hp h8)]
+    rw [pow_one, ← Semidihedral.FixedFieldData.odd_power_mod_eight hp (odd_of_pow_mod_eight hp h8)]
     exact h8
   have hZ : Nat.card (ZMod p) = p ^ 1 := by rw [Nat.card_zmod, pow_one]
   obtain ⟨P₀⟩ : Nonempty (Sylow 2 PSL(2, ZMod p)) := inferInstance
@@ -839,7 +845,7 @@ theorem conj_eq_fieldAut
   set ι0 := psl2Map (algebraMap (ZMod p) F)
   set V₀ := (P₀ : Subgroup PSL(2, ZMod p)).map ι0
   have hp8 : p ^ 1 % 8 = 3 ∨ p ^ 1 % 8 = 5 := by
-    rw [pow_one, ← pow_mod_eight_of_odd hp (odd_of_pow_mod_eight hp h8)]
+    rw [pow_one, ← Semidihedral.FixedFieldData.odd_power_mod_eight hp (odd_of_pow_mod_eight hp h8)]
     exact h8
   have hZ : Nat.card (ZMod p) = p ^ 1 := by rw [Nat.card_zmod, pow_one]
   have hV₀ : IsKleinFour V₀ := isKleinFour_map_of_injective _
@@ -878,7 +884,7 @@ theorem exists_fixed_three
   set F := GaloisField p f
   set ι0 := psl2Map (algebraMap (ZMod p) F)
   have hp8 : p ^ 1 % 8 = 3 ∨ p ^ 1 % 8 = 5 := by
-    rw [pow_one, ← pow_mod_eight_of_odd hp (odd_of_pow_mod_eight hp h8)]
+    rw [pow_one, ← Semidihedral.FixedFieldData.odd_power_mod_eight hp (odd_of_pow_mod_eight hp h8)]
     exact h8
   have hZ : Nat.card (ZMod p) = p ^ 1 := by rw [Nat.card_zmod, pow_one]
   have hP₀ := psl2_sylow_two_isKleinFour (ZMod p) hZ hp one_pos hp8 P₀

@@ -15,12 +15,6 @@ open CFSG.Quasithin.G11 CFSG.Quasithin.G11.P4InspSp CFSG.Assembly.LowTwoRank
 
 variable {V : Type} [AddCommGroup V] [Module (ZMod 2) V]
 
-theorem commutator_le_self_of {G : Type*} [Group G] (H : Subgroup G) : ⁅H, H⁆ ≤ H := by
-  rw [Subgroup.commutator_le]
-  intro a ha b hb
-  rw [commutatorElement_def]
-  exact H.mul_mem (H.mul_mem (H.mul_mem ha hb) (H.inv_mem ha)) (H.inv_mem hb)
-
 @[expose] noncomputable def zmod2Equiv : ZMod 2 ≃ₐ[ZMod 2] GaloisField 2 1 := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   refine AlgEquiv.ofBijective (Algebra.ofId (ZMod 2) (GaloisField 2 1)) ?_
@@ -48,7 +42,7 @@ theorem isNatural_of_symplectic [Finite V] {B : LinearMap.BilinForm (ZMod 2) V} 
   let ψ : V ≃ₗ[ZMod 2] (Fin 2 ⊕ Fin 2 → GaloisField 2 1) :=
     b.equivFun.trans (LinearEquiv.piCongrRight fun _ => zmod2Equiv.toLinearEquiv)
   refine ⟨φ, ψ, fun l v => ?_⟩
-  have hl : (l : GLV V) ∈ spSub B := (hL ▸ commutator_le_self_of (spSub B)) l.2
+  have hl : (l : GLV V) ∈ spSub B := (hL ▸ Subgroup.commutator_le_self (spSub B)) l.2
   have h1 := hφ l hl
   have h2 : (((c2 ⟨l, hl⟩ : ↥(StatedSp 2 (GaloisField 2 1))) :
       GL (Fin 2 ⊕ Fin 2) (GaloisField 2 1)) : Matrix (Fin 2 ⊕ Fin 2) (Fin 2 ⊕ Fin 2)
@@ -70,7 +64,7 @@ theorem permCore_of_symplectic [Finite V] {B : LinearMap.BilinForm (ZMod 2) V} (
     (hirr : IsIrr L ⊤) (hperf : Group.IsPerfect ↥L) (hcard : Nat.card L = 360) :
     IsPermCoreModule L (alternatingGroup (Fin 6)) := by
   obtain ⟨-, hnorm⟩ := eq_commutator_spSub h hd hL (Subgroup.isPerfect_iff.1 hperf) hcard
-  exact (p4inspsp_a6_case h hd (M := spSub B) (K := L) (commutator_le_self_of _) le_rfl hL hnorm
+  exact (p4inspsp_a6_case h hd (M := spSub B) (K := L) (Subgroup.commutator_le_self _) le_rfl hL hnorm
     hirr hperf).2
 
 end CFSG.Quasithin.G11.Harris.Alt6

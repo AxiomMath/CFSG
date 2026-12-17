@@ -7,6 +7,10 @@ public import CFSG.LocalAnalysis.StandardType.GGSpJoinBstarSplit
 public import CFSG.LocalAnalysis.StandardType.GGSpJoinNbrInner
 public import CFSG.LocalAnalysis.StandardType.GGRoundFourSmallASpLift
 public import CFSG.LocalAnalysis.StandardType.GGTypeANbrKappaBase
+import CFSG.Mathlib.Data.ZMod.Basic
+import CFSG.Mathlib.FieldTheory.Finite.GaloisField
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.GroupTheory.Perm.Cycle.Type_2
 
 public section
 
@@ -15,13 +19,9 @@ namespace CFSG.StandardType.A8Coord
 open CFSG.Assembly CFSG.Open CFSG.StandardType
 open CFSG.LieType.Universal
 
-private theorem a8jf_card_units : Nat.card (GaloisField 2 3)ˣ = 7 := by
-  rw [Nat.card_units, GaloisField.card 2 3 (by norm_num)]
-  norm_num
-
 private theorem a8jf_units_pow_seven (u : (GaloisField 2 3)ˣ) : u ^ 7 = 1 := by
   have h := orderOf_dvd_natCard u
-  rw [a8jf_card_units] at h
+  rw [card_units_ggSL9] at h
   exact orderOf_dvd_iff_pow_eq_one.mp h
 
 private theorem a8jf_exists_zeta_pow {ζ : (GaloisField 2 3)ˣ} (hζ : ζ ^ 7 = 1)
@@ -37,34 +37,6 @@ private theorem a8jf_exists_zeta_pow {ζ : (GaloisField 2 3)ˣ} (hζ : ζ ^ 7 = 
   apply Units.ext
   rw [Units.val_pow_eq_pow_val]
   rw [← hk, ZMod.val_natCast, ← pow_eq_pow_mod _ hζ']
-
-private theorem a8jf_pow_val_add {M : Type*} [Monoid M] {x : M} (hx : x ^ 7 = 1)
-    (a b : ZMod 7) : x ^ (a + b).val = x ^ a.val * x ^ b.val := by
-  rw [← pow_add, ZMod.val_add, ← pow_eq_pow_mod _ hx]
-
-private theorem a8jf_exists_nat_pow {G : Type*} [Group G] {x : G} (hord : orderOf x = 7)
-    {c : G} (hc : c ∈ Subgroup.zpowers x) : ∃ k : ℕ, x ^ k = c := by
-  obtain ⟨n, hn⟩ := Subgroup.mem_zpowers_iff.mp hc
-  refine ⟨(n % 7).toNat, ?_⟩
-  rw [← zpow_natCast,
-    Int.toNat_of_nonneg (Int.emod_nonneg n (by norm_num : (7 : ℤ) ≠ 0))]
-  have h1 : x ^ (n % (7 : ℤ)) = x ^ n := by
-    have h := zpow_mod_orderOf x n
-    rwa [hord] at h
-  rw [h1, hn]
-
-private lemma a8jf_eq_one_of_mem_centralizer_of_center_eq_bot {G : Type*} [Group G]
-    {X : Subgroup G} (hX : Subgroup.center X = ⊥) {z : G} (hzX : z ∈ X)
-    (hzC : z ∈ Subgroup.centralizer (X : Set G)) : z = 1 := by
-  have hz : (⟨z, hzX⟩ : X) ∈ Subgroup.center X := by
-    rw [Subgroup.mem_center_iff]
-    intro w
-    apply Subtype.ext
-    exact Subgroup.mem_centralizer_iff.mp hzC (w : G) w.2
-  have hz1 : (⟨z, hzX⟩ : X) ∈ (⊥ : Subgroup X) := by
-    rw [← hX]
-    exact hz
-  simpa using Subgroup.mem_bot.mp hz1
 
 theorem ggA8Nbr_spFrame
     (hMp : GGInnerDiagMpInput) {G : Type} [Group G] [Finite G] {B Bs : Subgroup G} {x : G}
@@ -147,7 +119,7 @@ theorem ggA8Nbr_spFrame
     obtain ⟨e, he, c, hc, hbc⟩ := hsplit0 b hb
     have hcz : c ∈ Subgroup.zpowers x := by
       rw [← hcfg.bstar_inf_centralizer_L]; exact hc
-    obtain ⟨k, hk⟩ := a8jf_exists_nat_pow hordx hcz
+    obtain ⟨k, hk⟩ := om3_exists_nat_pow hordx hcz
     exact ⟨e, he, k, by rw [hbc, hk]⟩
   let E' : Subgroup (StatedSp 3 (GaloisField 2 3)) := E.comap ψ
   have hE'ab : IsElemAbelian 7 E' := IsElemAbelian.comap hEab hinj
@@ -263,7 +235,7 @@ theorem ggA8Nbr_spFrame
       rw [Subgroup.eq_bot_iff_forall]
       intro y hy
       obtain ⟨hyx, hyL⟩ := Subgroup.mem_inf.mp hy
-      exact a8jf_eq_one_of_mem_centralizer_of_center_eq_bot hZL hyL
+      exact cKind_eq_one_of_mem_centralizer hZL hyL
         ((Subgroup.zpowers_le.mpr hxcent) hyx)
     rw [hbot, Subgroup.mem_bot] at h1
     have hx1 : x = 1 := h1
@@ -306,7 +278,7 @@ theorem ggA8Nbr_spFrame
     simp only [ΦFun, Subgroup.coe_mul]
     have hpv : x ^ ((v + w) 0).val = x ^ (v 0).val * x ^ (w 0).val := by
       rw [show (v + w) 0 = v 0 + w 0 from rfl]
-      exact a8jf_pow_val_add hx7 (v 0) (w 0)
+      exact ggSL9_pow_val_add hx7 (v 0) (w 0)
     have htv : Fin.tail (v + w) = Fin.tail v + Fin.tail w := by funext i; rfl
     rw [hpv, htv, hιT_add]
     have hcomm : Commute (x ^ (w 0).val) (ιT (Fin.tail v)) :=
@@ -334,7 +306,7 @@ theorem ggA8Nbr_spFrame
     obtain ⟨u, hu⟩ := he_range
     have hc' : c ∈ Subgroup.zpowers x := by
       rw [← hcfg.bstar_inf_centralizer_L]; exact hc
-    obtain ⟨k, hk⟩ := a8jf_exists_nat_pow hordx hc'
+    obtain ⟨k, hk⟩ := om3_exists_nat_pow hordx hc'
     refine ⟨Fin.cons (k : ZMod 7) (Multiplicative.toAdd u), ?_⟩
     change ΦFun (Fin.cons (k : ZMod 7) (Multiplicative.toAdd u)) = b'
     apply Subtype.ext
@@ -376,7 +348,7 @@ theorem ggA8Nbr_spFrame
         rw [Subgroup.eq_bot_iff_forall]
         intro y hy
         obtain ⟨hyx, hyL⟩ := Subgroup.mem_inf.mp hy
-        exact a8jf_eq_one_of_mem_centralizer_of_center_eq_bot hZL hyL
+        exact cKind_eq_one_of_mem_centralizer hZL hyL
           ((Subgroup.zpowers_le.mpr hxcent) hyx)
       rw [hbot, Subgroup.mem_bot] at hmem
       exact hmem

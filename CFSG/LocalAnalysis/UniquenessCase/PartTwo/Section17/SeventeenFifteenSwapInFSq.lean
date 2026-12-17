@@ -11,6 +11,11 @@ public import CFSG.Adapters.QiuzhenLegacy.Glauberman.RelIndexSup
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.LiftMax
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Section17.SeventeenFifteenOuter
 public import CFSG.LocalAnalysis.WeakClosure81.GF2RepsAsch5Bar
+import CFSG.Mathlib.GroupTheory.QuotientGroup.Defs
+import CFSG.Shared.Adapters.StatedPSLTwo
+import CFSG.Shared.LocalAnalysis.QuasithinUnique.Defs
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Shared.Mathlib.FieldTheory.Normal.Defs
 
 public section
 
@@ -55,7 +60,7 @@ theorem map_conj_ne_of_mem_calC {D : Data G} {L : Subgroup G} {X : Subgroup G} {
     rw [← hXcard]
     exact Subgroup.card_dvd_of_le hle
   have h3 : ¬ 3 ∣ Nat.card ↥(pCoreOf 2 L) := by
-    rw [CFSG.Quasithin.Fan86.Model.card_pCoreOf]
+    rw [Quasithin.card_pCoreOf_eq_card_pCore]
     exact CFSG.LocalAnalysis.SQTKTwoCoreQuotient.not_dvd_card_pCore_two Nat.prime_three
       (by norm_num)
   exact h3 hdvd
@@ -75,7 +80,7 @@ theorem ntl17_le_sup_pCoreOf {D : Data G} {L : Subgroup G} {r q : ℕ}
   have hS0 : CFSG.QuasithinUnique.IsSylowTwoOf (D.T ⊓ L) L :=
     CFSG.QuasithinUnique.RankOneRecog.isSylowTwoOf_inf_of_subnormal
       (CFSG.QuasithinUnique.Setup.Lift.isSylowTwoOf_of_isSylowOf D.sylowM) hLM
-      ((CFSG.Quasithin.isSubnormal_iff_subgroupOf hLM).mp hC.memL.1)
+      ((IsSubnormal.iff_subgroupOf hLM).mp hC.memL.1)
   have hLnormal : (L.subgroupOf N).Normal :=
     (Subgroup.normal_subgroupOf_iff_le_normalizer hLN).mpr
       (sup_le Subgroup.le_normalizer hSNL)
@@ -96,7 +101,7 @@ theorem ntl17_le_sup_pCoreOf {D : Data G} {L : Subgroup G} {r q : ℕ}
             Subgroup.mem_map_of_mem πN (Subgroup.mem_subgroupOf.mpr hl)
           rw [h] at h2
           exact Subgroup.mem_bot.mp h2
-        exact (CFSG.mem_openPCoreOf_iff (⟨l, hLN hl⟩ : ↥N)).mpr
+        exact (RankThree.PartTwo.Sec17.PropU.pu_mem_pCoreOf_iff (⟨l, hLN hl⟩ : ↥N)).mpr
           ((QuotientGroup.eq_one_iff (⟨l, hLN hl⟩ : ↥N)).mp hmem)
       have hL2 : IsPGroup 2 ↥L :=
         (CFSG.LieType.BorelTits.pCoreOf_isPGroup 2 N).to_le hLbot
@@ -179,7 +184,7 @@ theorem ntl17_le_normalizer_P1 {D : Data G} {V₀ V L : Subgroup G} {r q : ℕ}
   have hS0syl : CFSG.QuasithinUnique.IsSylowTwoOf S0 L :=
     CFSG.QuasithinUnique.RankOneRecog.isSylowTwoOf_inf_of_subnormal
       (CFSG.QuasithinUnique.Setup.Lift.isSylowTwoOf_of_isSylowOf D.sylowM) hLM
-      ((CFSG.Quasithin.isSubnormal_iff_subgroupOf hLM).mp hC.memL.1)
+      ((IsSubnormal.iff_subgroupOf hLM).mp hC.memL.1)
   have hS_sylN : CFSG.QuasithinUnique.IsSylowTwoOf S N := by
     refine ⟨hSN, hS2, ?_⟩
     show ¬ 2 ∣ (S.subgroupOf N).index
@@ -588,7 +593,7 @@ theorem exists_inverting_of_permutes {D : Data G} {V₀ V L : Subgroup G} {r q :
   have hS0syl2 : CFSG.QuasithinUnique.IsSylowTwoOf S0 L :=
     CFSG.QuasithinUnique.RankOneRecog.isSylowTwoOf_inf_of_subnormal
       (CFSG.QuasithinUnique.Setup.Lift.isSylowTwoOf_of_isSylowOf D.sylowM) hLM
-      ((CFSG.Quasithin.isSubnormal_iff_subgroupOf hLM).mp hC.memL.1)
+      ((IsSubnormal.iff_subgroupOf hLM).mp hC.memL.1)
   have hS0sylIn : IsSylowIn 2 S0 L :=
     (CFSG.ABGLocalTools.isSylowOf_iff).mp
       ((CFSG.QuasithinUnique.Setup.X6.isSylowTwoOf_iff_isSylowOf).mp hS0syl2)
@@ -644,7 +649,7 @@ theorem exists_inverting_of_permutes {D : Data G} {V₀ V L : Subgroup G} {r q :
       exact ⟨x', hx', s', ⟨hs'.1, hs'L⟩, hxs⟩
     exact Set.Subset.antisymm hsub hsub'
   have hpermSub : Permutes (X.subgroupOf L) (S0.subgroupOf L) :=
-    CFSG.Quasithin.H.Tri.subgroupOf_mul_comm hXL hS0L hpermS0
+    subgroupOf_mul_comm hXL hS0L hpermS0
   have hpermbar : Permutes Xbar S0bar := CFSG.GroupTheory.map_permutes_map πL hpermSub
   have hL2odd : IsL2Odd (Bar2 L) 7 := isL2Odd_seven_of_isL2Over17_seven h7
   obtain ⟨-, -, ⟨eS3⟩, dbar, hdbar_mem, hdbar_notin, hdbar_inv⟩ :=
@@ -660,7 +665,7 @@ theorem exists_inverting_of_permutes {D : Data G} {V₀ V L : Subgroup G} {r q :
       rw [Subgroup.subgroupOf_sup (sup_le hXL hS0L) (CFSG.LieType.BorelTits.pCoreOf_le 2 L),
         Subgroup.subgroupOf_sup hXL hS0L]
       congr 1
-      exact CFSG.Quasithin.A4.subgroupOf_map_subtype' L (CFSG.pCore 2 ↥L)
+      exact subgroupOf_subtype_map L (CFSG.pCore 2 ↥L)
     rw [hsub, Subgroup.map_sup, Subgroup.map_sup]
     have hbot : (CFSG.pCore 2 ↥L).map πL = ⊥ :=
       (Subgroup.map_eq_bot_iff (H := CFSG.pCore 2 ↥L) (f := πL)).mpr
@@ -685,11 +690,11 @@ theorem exists_inverting_of_permutes {D : Data G} {V₀ V L : Subgroup G} {r q :
       rw [show (φ z : Bar2 L) = πL ⟨(z : G), hP1L z.2⟩ from rfl,
         show πL ⟨(z : G), hP1L z.2⟩ = QuotientGroup.mk ⟨(z : G), hP1L z.2⟩ from rfl,
         QuotientGroup.eq_one_iff] at h1
-      exact (CFSG.mem_openPCoreOf_iff (⟨(z : G), hP1L z.2⟩ : ↥L)).mpr h1
+      exact (RankThree.PartTwo.Sec17.PropU.pu_mem_pCoreOf_iff (⟨(z : G), hP1L z.2⟩ : ↥L)).mpr h1
     · intro hz
       have h1 : πL ⟨(z : G), hP1L z.2⟩ = 1 := by
         rw [show πL ⟨(z : G), hP1L z.2⟩ = QuotientGroup.mk ⟨(z : G), hP1L z.2⟩ from rfl]
-        exact (QuotientGroup.eq_one_iff _).mpr ((CFSG.mem_openPCoreOf_iff _).mp hz)
+        exact (QuotientGroup.eq_one_iff _).mpr ((RankThree.PartTwo.Sec17.PropU.pu_mem_pCoreOf_iff _).mp hz)
       apply Subtype.ext
       change (φ z : Bar2 L) = 1
       rwa [show (φ z : Bar2 L) = πL ⟨(z : G), hP1L z.2⟩ from rfl]
@@ -746,10 +751,10 @@ theorem exists_inverting_of_permutes {D : Data G} {V₀ V L : Subgroup G} {r q :
     exact hdbar_inv (πL ⟨x, hxL⟩) hxbar
   have hzO' : φ ⟨(y : G) * x * (y : G)⁻¹ * x, hzP1⟩ ∈
       CFSG.pCore 2 ↥(Xbar ⊔ S0bar) :=
-    (CFSG.mem_openPCoreOf_iff (φ ⟨(y : G) * x * (y : G)⁻¹ * x, hzP1⟩)).mp hzO
+    (RankThree.PartTwo.Sec17.PropU.pu_mem_pCoreOf_iff (φ ⟨(y : G) * x * (y : G)⁻¹ * x, hzP1⟩)).mp hzO
   have hzcore : (⟨(y : G) * x * (y : G)⁻¹ * x, hzP1⟩ : ↥P1) ∈ CFSG.pCore 2 ↥P1 :=
     (hUpre ⟨(y : G) * x * (y : G)⁻¹ * x, hzP1⟩).mpr hzO'
-  exact (CFSG.mem_openPCoreOf_iff
+  exact (RankThree.PartTwo.Sec17.PropU.pu_mem_pCoreOf_iff
     (⟨(y : G) * x * (y : G)⁻¹ * x, hzP1⟩ : ↥P1)).mpr hzcore
 
 @[expose] def Gap17_15_swapStep1 (D : Data G) (V₀ V L : Subgroup G) (r q : ℕ)

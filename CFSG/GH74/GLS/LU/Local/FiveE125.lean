@@ -1,6 +1,8 @@
 module
 
 public import CFSG.GH74.GLS.LU.Local.FiveSL3
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Pointwise
 
 public section
 
@@ -264,23 +266,6 @@ theorem rho_shape (hF : Frame E x) (i : Fin 3) (r : Nrm E)
   · simp only [hb, ite_false, ZMod.val_natCast, hc b]
     rw [← pow_eq_pow_mod _ (hF.pow_five i)]
 
-private theorem mem_sup_mul {E L : Subgroup G} (h : ∀ l ∈ L, ∀ e ∈ E, l * e * l⁻¹ ∈ E) {y : G}
-    (hy : y ∈ E ⊔ L) : ∃ e ∈ E, ∃ l ∈ L, y = e * l := by
-  let S : Subgroup G :=
-    { carrier := {y | ∃ e ∈ E, ∃ l ∈ L, y = e * l}
-      one_mem' := ⟨1, E.one_mem, 1, L.one_mem, by simp⟩
-      mul_mem' := by
-        rintro _ _ ⟨e, he, l, hl, rfl⟩ ⟨e', he', l', hl', rfl⟩
-        refine ⟨e * (l * e' * l⁻¹), E.mul_mem he (h l hl e' he'), l * l', L.mul_mem hl hl', ?_⟩
-        group
-      inv_mem' := by
-        rintro _ ⟨e, he, l, hl, rfl⟩
-        refine ⟨l⁻¹ * e⁻¹ * l⁻¹⁻¹, h l⁻¹ (L.inv_mem hl) e⁻¹ (E.inv_mem he), l⁻¹, L.inv_mem hl, ?_⟩
-        group }
-  have hE : E ≤ S := fun e he => ⟨e, he, 1, L.one_mem, by simp⟩
-  have hL : L ≤ S := fun l hl => ⟨1, E.one_mem, l, hl, by simp⟩
-  exact sup_le hE hL hy
-
 theorem shape_of_mem_sup (hF : Frame E x)
     (hC : ∀ m ∈ Nrm E, (∀ e ∈ E, m * e = e * m) → m ∈ E) {i : Fin 3} {R' : Subgroup G}
     (hRN : R' ≤ Nrm E) (hRx : ∀ r ∈ R', r * x i * r⁻¹ = x i)
@@ -289,7 +274,7 @@ theorem shape_of_mem_sup (hF : Frame E x)
     ∃ γ : Fin 3 → ZMod 5, γ i = 0 ∧
       (rho hF y : Matrix (Fin 3) (Fin 3) (ZMod 5)) = tr i γ := by
   rw [sup_comm] at hy
-  obtain ⟨e, he, r, hr, hyer⟩ := mem_sup_mul (fun l hl e he => conj_mem (hRN hl) he) hy
+  obtain ⟨e, he, r, hr, hyer⟩ := mem_sup_of_normalizes (fun l hl e he => conj_mem (hRN hl) he) hy
   have hy' : y = (⟨e, Subgroup.le_normalizer he⟩ : Nrm E) * ⟨r, hRN hr⟩ := Subtype.ext hyer
   obtain ⟨γ, h0, hγ⟩ := rho_shape hF i ⟨r, hRN hr⟩ (hRx r hr) (hRc r hr)
   refine ⟨γ, h0, ?_⟩

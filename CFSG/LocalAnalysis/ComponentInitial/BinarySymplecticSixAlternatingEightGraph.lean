@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentInitial.BinaryOddQuadraticFiveCommon
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod
 
 public noncomputable section
 
@@ -27,15 +29,12 @@ theorem zmod_two_four_identity :
 theorem grV_add_four (hQ : QuadraticMap.polarBilin Q = b) (w₁ w₂ w₃ : E) :
     grV Q w₁ + grV Q w₂ + grV Q w₃ + grV Q (w₁ + w₂ + w₃) =
       ((0, b w₁ w₂ + b w₁ w₃ + b w₂ w₃), 0) := by
-  have h1 : w₁ + w₂ + w₃ + (w₁ + w₂ + w₃) = 0 := add_self_eq_zero_zmod_two _
+  have h1 : w₁ + w₂ + w₃ + (w₁ + w₂ + w₃) = 0 := f2_add_self _
   have h2 : Q w₁ + Q w₂ + Q w₃ + Q (w₁ + w₂ + w₃) = b w₁ w₂ + b w₁ w₃ + b w₂ w₃ := by
     rw [Q_add hQ, Q_add hQ, map_add, LinearMap.add_apply]
     exact zmod_two_four_identity _ _ _ _ _ _
   simp only [grV, Prod.mk_add_mk]
   exact Prod.ext (Prod.ext h1 h2) (show (1 + 1 + 1 + 1 : ZMod 2) = 0 by decide)
-
-theorem zmod_two_decomp_identity : ∀ q t : ZMod 2, q + (t + q) = t := by
-  decide
 
 theorem zmod_two_decomp_identity' : ∀ s : ZMod 2, 1 + (s + 1) = s := by
   decide
@@ -62,7 +61,7 @@ theorem hom_ext_grV {M : Type*} [Group M] (hQ : QuadraticMap.polarBilin Q = b) {
   have hsmul : ∀ x, Multiplicative.ofAdd x ∈ MonoidHom.eqLocus ψ₁ ψ₂ → ∀ c : ZMod 2,
       Multiplicative.ofAdd (c • x) ∈ MonoidHom.eqLocus ψ₁ ψ₂ := by
     intro x hx c
-    rcases BinarySymplecticTransvection.zmod_two_cases c with rfl | rfl
+    rcases zmod2_cases c with rfl | rfl
     · rw [zero_smul, ofAdd_zero]
       exact one_mem _
     · rw [one_smul]
@@ -138,7 +137,7 @@ theorem exists_isometry_of_graph (hQ : QuadraticMap.polarBilin Q = b) (hb : b.Is
     have h1 := hmiss y
     rw [zero_add, QuadraticMap.map_zero, zero_add] at h0
     rw [Q_add hQ, BinarySymplecticTransvection.symm_apply hb] at h1
-    rcases BinarySymplecticTransvection.zmod_two_cases (b P y) with h | h
+    rcases zmod2_cases (b P y) with h | h
     · exact hy h
     · rw [h] at h1
       apply h1
@@ -146,7 +145,7 @@ theorem exists_isometry_of_graph (hQ : QuadraticMap.polarBilin Q = b) (hb : b.Is
   have hT1 : T = 1 := by
     have h0 := hmiss 0
     rw [hP0, zero_add, QuadraticMap.map_zero, zero_add] at h0
-    rcases BinarySymplecticTransvection.zmod_two_cases T with h | h
+    rcases zmod2_cases T with h | h
     · exact absurd h.symm h0
     · exact h
   have hαr' : α ((0, 1), 0) = ((0, 1), 0) := by
@@ -166,15 +165,15 @@ theorem exists_isometry_of_graph (hQ : QuadraticMap.polarBilin Q = b) (hb : b.Is
     obtain ⟨h1, h2⟩ := Prod.mk.inj (Prod.mk.inj h).1
     refine ⟨?_, h2⟩
     have h3 : f w₁ + f w₂ + f 0 + f (w₁ + w₂) = 0 := h1
-    exact (eq_of_add_eq_zero_zmod2 h3).symm
+    exact (eq_of_add_eq_zero_V h3).symm
   set a := f 0 with ha
   have hS : ∀ w₁ w₂ : E, f (w₁ + w₂) + a = (f w₁ + a) + (f w₂ + a) := fun w₁ w₂ => by
-    rw [(hfour w₁ w₂).1, add_assoc (f w₁ + f w₂) a a, add_self_eq_zero_zmod_two a, add_zero,
-      add_add_add_comm, add_self_eq_zero_zmod_two a, add_zero]
+    rw [(hfour w₁ w₂).1, add_assoc (f w₁ + f w₂) a a, f2_add_self a, add_zero,
+      add_add_add_comm, f2_add_self a, add_zero]
   set S : E →+ E := AddMonoidHom.mk' (fun w => f w + a) hS with hSdef
   have hSa : ∀ w, S w + a = f w := fun w => by
     change f w + a + a = f w
-    rw [add_assoc, add_self_eq_zero_zmod_two, add_zero]
+    rw [add_assoc, f2_add_self, add_zero]
   refine ⟨hαr', S, a, fun x y => ?_, fun w => by rw [hf, hSa]⟩
   have h := (hfour x y).2
   rw [← hSa x, ← hSa y, ← hSa (x + y), map_add S x y, Q_add hQ (S x + S y) a,

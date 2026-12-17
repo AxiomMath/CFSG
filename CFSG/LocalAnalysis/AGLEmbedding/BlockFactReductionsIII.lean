@@ -4,6 +4,8 @@ public import CFSG.LocalAnalysis.AGLEmbedding.BlockFactReductionsII
 public import CFSG.LocalAnalysis.AGLEmbedding.ChevTwoSurvivorBlocks
 import CFSG.LocalAnalysis.AGLEmbedding.AscEightFourAux
 import CFSG.LocalAnalysis.AGLEmbedding.BlockInnerNormalizer
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Mathlib.LinearAlgebra.Projectivization.PSL.PSL2
 
 public section
 
@@ -72,11 +74,11 @@ theorem exists_sylowTwo_parabolic_of_nineThreeTwo {G : Type} [Group G] [Finite G
   have hT₁ := isSylowTwoOf_subgroupOf_top_of_isSylowTwoOf hT
   have hN : Subgroup.normalizer ((T.subgroupOf Lb : Subgroup ↥Lb) : Set ↥Lb) ≤
       Jb.subgroupOf Lb := fun z hz =>
-    Subgroup.mem_subgroupOf.mpr (hNT ⟨z.2, coe_mem_normalizer_of_subgroupOf hT.1 hz⟩)
+    Subgroup.mem_subgroupOf.mpr (hNT ⟨z.2, GorensteinWalter.normalizer_mem_of_normalizer_subgroupOf hT.1 hz⟩)
   refine ⟨T.subgroupOf Lb, hT₁, hN, ?_⟩
   intro heq
   have hJN : Jb ≤ Subgroup.normalizer (T : Set _) := fun j hj => by
-    refine coe_mem_normalizer_of_subgroupOf (x := ⟨j, hJL hj⟩) hT.1 ?_
+    refine GorensteinWalter.normalizer_mem_of_normalizer_subgroupOf (n := ⟨j, hJL hj⟩) hT.1 ?_
     rw [← heq]
     exact Subgroup.mem_subgroupOf.mpr hj
   have hTJ : T ≤ Jb := fun t ht => hNT ⟨hT.1 ht, Subgroup.le_normalizer ht⟩
@@ -146,7 +148,7 @@ theorem not_nine_dvd_of_center_alt {X : Type*} [Group X] [Group.IsPerfect X]
     (e : X ⧸ Subgroup.center X ≃* alternatingGroup (Fin n)) : ¬ 9 ∣ Nat.card (Outer X) := by
   intro h9
   exact not_nine_dvd_of_mulEquiv e (not_nine_dvd_card_outer_alt
-    (five_le_of_isPerfect_mulEquiv_alternatingGroup e))
+    (five_le_of_perfect_mulEquiv_alternatingGroup e))
     (h9.trans (card_outer_dvd_card_outer_centerQuotient X))
 
 theorem kFactBlockThreeOut_of_parabolic (h : KFactOutNineParabolic) : KFactBlockThreeOut := by
@@ -180,9 +182,9 @@ theorem kFactBlockThreeOut_of_parabolic (h : KFactOutNineParabolic) : KFactBlock
     exact not_nine_dvd_of_center_alt e
   · obtain ⟨-, n, ⟨e⟩, -⟩ := h7
     exact not_nine_dvd_of_mulEquiv e (not_nine_dvd_card_outer_alt
-      (five_le_of_isPerfect_mulEquiv_alternatingGroup e))
+      (five_le_of_perfect_mulEquiv_alternatingGroup e))
   · obtain ⟨-, N, r, -, -, -, -, -, ⟨e⟩, -⟩ := h8
     exact not_nine_dvd_of_mulEquiv e (not_nine_dvd_card_outer_alt
-      (five_le_of_isPerfect_mulEquiv_alternatingGroup e))
+      (five_le_of_perfect_mulEquiv_alternatingGroup e))
 
 end CFSG.AGLEmbedding

@@ -2,6 +2,7 @@ module
 
 public import CFSG.LargeExtraspecial.AS35WBasic
 public import CFSG.LocalAnalysis.ComponentClassification.CatFactsL4U4HBlocks
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -303,12 +304,6 @@ theorem conj_mem_Qt {h g : SpecialLinearGroup (Fin 4) (ZMod 3)}
     · exact conj_mem_q8List k1 k2 hD
     · exact conj_mem_q8List k3 k4 hA
 
-public theorem conj_mem_Qt_of_comm_or_anticomm {h g : SpecialLinearGroup (Fin 4) (ZMod 3)}
-    (hh : (dSL : Matrix (Fin 4) (Fin 4) (ZMod 3)) * h = h * dSL ∨
-      (dSL : Matrix (Fin 4) (Fin 4) (ZMod 3)) * h = -((h : Matrix (Fin 4) (Fin 4) (ZMod 3)) * dSL))
-    (hg : g ∈ Qt) : h * g * h⁻¹ ∈ Qt :=
-  conj_mem_Qt hh hg
-
 public theorem comm_dSL_of_mem_Qt {g : SpecialLinearGroup (Fin 4) (ZMod 3)} (hg : g ∈ Qt) :
     g * dSL = dSL * g := by
   obtain ⟨hB, hC, hA, hD⟩ := hg
@@ -359,8 +354,6 @@ theorem mat_facts : (blkB (tSL : Matrix (Fin 4) (Fin 4) (ZMod 3)) = 0 ∧
     (tSL : Matrix (Fin 4) (Fin 4) (ZMod 3)) 0 1 ≠ 0 ∧
     (cSL : Matrix (Fin 4) (Fin 4) (ZMod 3)) 2 0 ≠ 0 ∧ (-1 : (ZMod 3)ˣ) ^ 4 = 1 := by
   decide
-
-theorem units_three : ∀ u : (ZMod 3)ˣ, u = 1 ∨ u = -1 := by decide
 
 theorem entry_of_scalar {M : Matrix (Fin 4) (Fin 4) (ZMod 3)} {c : ZMod 3}
     (h : M = scalar (Fin 4) c) : M 0 1 = 0 ∧ M 2 0 = 0 := by

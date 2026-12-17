@@ -6,6 +6,8 @@ import CFSG.FeitThompson.Local.MinimalPrimeCentralizerCounterexample
 import CFSG.FeitThompson.Local.MixedFittingCentralizerPrimeSupport
 import CFSG.FeitThompson.Local.PSubgroupNormalizingFullPSubgroup
 import CFSG.FeitThompson.Local.FrattiniQuotientPPowerElementaryAbelian
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.GroupTheory.Index_3
 
 public section
 
@@ -38,7 +40,7 @@ theorem le_normalizer_inf_centralizer :
     P ⊔ R ≤ normalizer (((P ⊔ R) ⊓ centralizer (K : Set G) : Subgroup G) : Set G) := fun _ hg =>
   Subgroup.inf_normalizer_le_normalizer_inf
     ⟨Subgroup.le_normalizer hg,
-      normalizer_le_normalizer_centralizer K (hc.sup_le_normalizer_K hg)⟩
+      normalizer_le_centralizer_normalizer K (hc.sup_le_normalizer_K hg)⟩
 
 theorem inf_P_centralizer_eq_bot : P ⊓ centralizer (K : Set G) = ⊥ := by
   have hPH : P ≤ H := hc.P_le_N.trans hc.isPrimeCentralizerKernelSetup.N_le_H
@@ -77,13 +79,13 @@ theorem sup_inf_centralizer_eq_bot : (P ⊔ R) ⊓ centralizer (K : Set G) = ⊥
     exact le_inf inf_le_right (inf_le_left.trans inf_le_right)
   have hEdvd : Nat.card ↥(P ⊔ R) ∣ Nat.card ↥P * Nat.card ↥R :=
     ⟨Nat.card ↥(P ⊓ R),
-      (natCard_sup_mul_natCard_inf_of_le_normalizer hc.R_le_normalizer_P).symm⟩
+      (GH74.GLS.Stage1.Thm3.Sec4.M.card_sup_mul_card_inf hc.R_le_normalizer_P).symm⟩
   have hCPcard : Nat.card ↥(C ⊔ P) = Nat.card ↥C * Nat.card ↥P := by
-    have h := natCard_sup_mul_natCard_inf_of_le_normalizer (S := C) (T := P)
+    have h := GH74.GLS.Stage1.Thm3.Sec4.M.card_sup_mul_card_inf (A := C) (B := P)
       (le_sup_left.trans hnorm)
     rw [hCP] at h; simpa using h
   have hCRcard : Nat.card ↥(C ⊔ R) = Nat.card ↥C * Nat.card ↥R := by
-    have h := natCard_sup_mul_natCard_inf_of_le_normalizer (S := C) (T := R)
+    have h := GH74.GLS.Stage1.Thm3.Sec4.M.card_sup_mul_card_inf (A := C) (B := R)
       (le_sup_right.trans hnorm)
     rw [hCR] at h; simpa using h
   have hdvdR : Nat.card ↥C ∣ Nat.card ↥R := by

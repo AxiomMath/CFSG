@@ -2,6 +2,8 @@ module
 
 public import CFSG.Quasithin.Vol2.Ch10SecQ6WrS5b
 public import CFSG.Quasithin.Vol2.Ch10SecDWreathD
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod_2
 
 public section
 
@@ -52,21 +54,13 @@ theorem card_S0 : Nat.card S0 = 128 := by
   rw [card_wrSub, card_D8]
   norm_num
 
-theorem card_wreath : Nat.card SymFiveWrTwo = 28800 := by
-  rw [RegularWreathProduct.card, card_perm_five]
-  have h2 : Nat.card (Multiplicative (ZMod 2)) = 2 := by
-    rw [Nat.card_eq_fintype_card]
-    rfl
-  rw [h2]
-  norm_num
-
 theorem isPGroup_S0 : IsPGroup 2 S0 := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   exact IsPGroup.of_card (n := 7) (by rw [card_S0]; norm_num)
 
 theorem not_two_dvd_index_S0 : ¬ 2 ∣ S0.index := by
   have h := S0.card_mul_index
-  rw [card_S0, card_wreath] at h
+  rw [card_S0, card_symFiveWrTwo] at h
   have h225 : S0.index = 225 := by omega
   rw [h225]
   norm_num
@@ -97,7 +91,7 @@ theorem coordSub_zs_mul {H : Subgroup SymFiveWrTwo} (hT : wrT ∈ H) (q : Multip
 
 theorem exists_base {H : Subgroup SymFiveWrTwo} (hT : wrT ∈ H) {h : SymFiveWrTwo} (hh : h ∈ H) :
     ∃ h' ∈ H, h'.right = 1 ∧ h'.left = h.left := by
-  rcases zmod2_cases h.right with hr | hr
+  rcases zmodTwo_cases h.right with hr | hr
   · exact ⟨h, hh, hr, rfl⟩
   · refine ⟨h * wrT, H.mul_mem hh hT, ?_, rfl⟩
     rw [RegularWreathProduct.mul_right, hr]

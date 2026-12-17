@@ -65,7 +65,7 @@ theorem R891D4Layer.map {X Y : Type} [Group X] [Group Y] {n : ℕ} {z : X} {R : 
       Subgroup.mem_centralizer_singleton_iff.mp (h.le_centralizer hr)
     simpa only [MulEquiv.coe_toMonoidHom] using hrz.map e.toMonoidHom
   · intro a ha b hb
-    have hC := CFSG.centralizer_singleton_map e z
+    have hC := map_centralizer_singleton_eq e z
     have ha' : e.symm a ∈ Subgroup.centralizer ({z} : Set X) := by
       rw [← hC] at ha
       exact Subgroup.mem_map_equiv.mp ha
@@ -85,7 +85,7 @@ theorem R891D4Layer.map {X Y : Type} [Group X] [Group Y] {n : ℕ} {z : X} {R : 
     · exact Or.inr ⟨hcard, hmod,
         ⟨(Subgroup.equivMapOfInjective R e.toMonoidHom e.injective).symm.trans eK⟩⟩
   · intro hn
-    rw [← h.opp_eq hn, ← CFSG.centralizer_singleton_map e z, r891_Opp_map_mulEquiv]
+    rw [← h.opp_eq hn, ← map_centralizer_singleton_eq e z, r891_Opp_map_mulEquiv]
 
 theorem R891D4Setup.map {X Y : Type} [Group X] [Group Y] {n : ℕ} {S B : Subgroup X}
     (h : R891D4Setup n S B) (e : X ≃* Y) :
@@ -114,7 +114,7 @@ theorem R891D4Setup.map {X Y : Type} [Group X] [Group Y] {n : ℕ} {S B : Subgro
     exact ⟨L, hLf, hLfin, hLcard,
       ⟨(Subgroup.equivMapOfInjective B e.toMonoidHom e.injective).symm.trans eL⟩⟩
   · rw [h.cent]
-    exact CFSG.LocalAnalysis.UniquenessCase.PartOne.Section8.K328.map_centralizer_eq e S
+    exact map_centralizer_subgroup e S
   · rw [← Nat.card_congr e.toEquiv]
     exact h.card
   · intro z hz3 hz1
@@ -135,7 +135,7 @@ theorem R891D4Setup.map {X Y : Type} [Group X] [Group Y] {n : ℕ} {S B : Subgro
     have ht₀1 : t₀ ≠ 1 := fun h1 => ht1 (by rw [h1, map_one])
     have hC : (Subgroup.centralizer ({t₀} : Set X)).map e.toMonoidHom =
         Subgroup.centralizer ({e.toMonoidHom t₀} : Set Y) := by
-      simpa only [MulEquiv.coe_toMonoidHom] using CFSG.centralizer_singleton_map e t₀
+      simpa only [MulEquiv.coe_toMonoidHom] using map_centralizer_singleton_eq e t₀
     have ha' : e.symm a ∈ Subgroup.centralizer ({t₀} : Set X) := by
       rw [← hC] at ha
       exact Subgroup.mem_map_equiv.mp ha
@@ -158,7 +158,7 @@ theorem R891D4Setup.map {X Y : Type} [Group X] [Group Y] {n : ℕ} {S B : Subgro
     have hxP : e x ∈ P := Subgroup.mem_map_equiv.mp hx
     have hxe : e x ∈ Subgroup.centralizer ({e t₀} : Set Y) := hle hxP
     have hC : (Subgroup.centralizer ({t₀} : Set X)).map e.toMonoidHom =
-        Subgroup.centralizer ({e t₀} : Set Y) := CFSG.centralizer_singleton_map e t₀
+        Subgroup.centralizer ({e t₀} : Set Y) := map_centralizer_singleton_eq e t₀
     rw [← hC] at hxe
     simpa using Subgroup.mem_map_equiv.mp hxe
   · intro y hy hyodd hy3 g hg
@@ -382,7 +382,7 @@ theorem map_zpowers_ne (h : R891D4Setup n S B) {s t : X} (hs : s ∈ S) (hs3 : s
       rw [Subgroup.zpowers_eq_closure, Subgroup.centralizer_closure]
     rw [h1, h2, hzp]
   have hCmap : (Subgroup.centralizer ({s} : Set X)).map φ.toMonoidHom =
-      Subgroup.centralizer ({φ s} : Set X) := CFSG.centralizer_singleton_map φ s
+      Subgroup.centralizer ({φ s} : Set X) := map_centralizer_singleton_eq φ s
   obtain ⟨R, hR⟩ := h.layer s hs hs3 hs1
   have hcomm_le : ⁅Subgroup.centralizer ({t} : Set X),
       Subgroup.centralizer ({t} : Set X)⁆ ≤ R.map φ.toMonoidHom := by

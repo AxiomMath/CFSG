@@ -1,6 +1,8 @@
 module
 
 public import CFSG.Quasithin.EmptyFaithful.S151XC
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.GroupTheory.ElementaryAbelianTransport_2
 
 public section
 
@@ -20,7 +22,7 @@ theorem exists_x0 [Finite G] {T M V : Subgroup G} {hVe : IsElemAbelian 2 V}
   let _ : CommGroup ↥V := commGroupOfElemAbelian hVe
   have hzP : d.z ∈ oTwoUpper (autOn M V) := d.ctx.Z_le_P d.gen.zZ
   have hzA : d.z ∈ autOn M V := oTwoUpper_le _ hzP
-  obtain ⟨m, hmN, hmM, hmz⟩ := mem_autOn_iff_exists.mp hzA
+  obtain ⟨m, hmN, hmM, hmz⟩ := FLc.mem_autOn_iff.mp hzA
   have hord : orderOf m ≠ 0 := (orderOf_pos m).ne'
   obtain ⟨e, n', hn', hN⟩ := Nat.exists_eq_pow_mul_and_not_dvd hord 3 (by norm_num)
   have hn'0 : n' ≠ 0 := fun h => by
@@ -103,15 +105,15 @@ theorem normalizes_L_of_odd [Finite G] {T Mc M Z₁ Z₂ V₁ V₂ L : Subgroup 
   have hsub : IsSubnormal (g1_1516 Z₁) H :=
     A3.subnormal_of_normal hCH
       ((Subgroup.normal_subgroupOf_iff_le_normalizer hCH).mpr
-        (normalizer_le_normalizer_centralizer Z₁))
+        (normalizer_le_centralizer_normalizer Z₁))
   have hLcH : L ∈ cComp H := cComp_mem_of_subnormal hsub hc.hL.comp
   have hLG : L ≤ g1_1516 Z₁ := le_of_mem_cComp hc.hL.comp
   have hZ1ab : IsElemAbelian 2 Z₁ :=
-    isElemAbelian_mono151 (hS.z1_le.trans inf_le_left) (hS.V_isElemAbelian hc.ctx.qtfe hc.ctx.mf)
+    HardMathSupport.Solomon.Proving.isElemAbelian_two_of_le (hS.z1_le.trans inf_le_left) (hS.V_isElemAbelian hc.ctx.qtfe hc.ctx.mf)
   have hpc : pCoreOf 2 H ≠ ⊥ := by
     intro h0
     have := CFSG.LieType.BorelTits.le_pCoreOf_of_le_normalizer 2
-      (Subgroup.le_normalizer : Z₁ ≤ H) le_rfl (isPGroup_of_isElemAbelian hZ1ab)
+      (Subgroup.le_normalizer : Z₁ ≤ H) le_rfl (LocalAnalysis.GLTheoremB.isPGroup_of_isElemAbelian' hZ1ab)
     rw [h0] at this
     exact hS.z1_ne (le_bot_iff.mp this)
   have h123 := lemma_1_2_1_three hc.ctx.qtfe.qtke hc.ctx.qtfe.simple hc.ctx.qtfe.nonabelian

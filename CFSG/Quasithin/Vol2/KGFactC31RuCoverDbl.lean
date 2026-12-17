@@ -2,9 +2,12 @@ module
 
 public import CFSG.Quasithin.Vol2.KGFactC31RuCoverLift
 public import Certificates.Certificate15024
-public import Certificates.Certificate15026
-public import Certificates.Certificate7257
 public import CFSG.LocalAnalysis.EvenSporadicStandard.TwoRu.Faithful
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import Certificates.Kernel.CosetJ.RhoRu
+import Certificates.Kernel.CosetJ.Ru
+import Certificates.Kernel.Misc.RuCover.Final
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -15,12 +18,6 @@ open CFSG.CosetTable CFSG.LieType.Multipliers CFSG.Sporadic.Presentation.Ru.Exac
   CFSG.Monster.B.Co2.Native CFSG.LieType.Multipliers.Tits CFSG.Sporadic.Recognition.RuMultiplier
   CFSG.Sporadic.RuSchreier CFSG.EvenSporadicStandard.TwoRu CFSG.Sporadic.J4.QT
   CFSG.Sporadic.SmallF2
-
-theorem eta_congr {G : Type*} [Group G] {u u' : ℕ → G} (c : ℕ) :
-    ∀ m, (∀ j < m, u j = u' j) → eta u m c = eta u' m c
-  | 0, _ => by simp [eta]
-  | m + 1, h => by
-    rw [eta_succ, eta_succ, eta_congr c m fun j hj => h j (by omega), h m (by omega)]
 
 theorem exists_lifts
     {L : Type} [Group L] [Finite L] [Group.IsPerfect L] {q : L →* ruP}
@@ -33,9 +30,9 @@ theorem exists_lifts
       ((q (n 0) : ruP) : Equiv.Perm (Fin 4060)) = ruNs0 ∧
       ((q (n 1) : ruP) : Equiv.Perm (Fin 4060)) = ruNs1 := by
   have hTab : RuTabFact := Certificates.certificate15024
-  have hRho : ruRhoCheck = true := Certificates.certificate15025
-  have hL0 := Certificates.certificate15026
-  have hc : coverChk () = true := Certificates.certificate7257
+  have hRho : ruRhoCheck = true := CertificateChecks.KernelCosetJ.RhoRu.check
+  have hL0 := CertificateChecks.KernelCosetJ.Ru.index_le
+  have hc : coverChk () = true := CertificateChecks.KernelMisc.RuCover.coverChk_true
   have : IsSimpleGroup ruP := isSimpleGroup_ruP
   obtain ⟨qJ, hqJx⟩ : ∃ qJ : L →* J ruVec, ∀ x, qJ x = ruJEquivP.symm (q x) :=
     ⟨MonoidHom.comp (MulEquiv.toMonoidHom ruJEquivP.symm) q, fun _ => rfl⟩
@@ -51,7 +48,7 @@ theorem exists_lifts
   have hcardL : Nat.card L = 291852288000 := by
     rw [qJ.ker.card_eq_card_quotient_mul_card_subgroup,
       Nat.card_congr (QuotientGroup.quotientKerEquivOfSurjective _ hqJs).toEquiv,
-      CFSG.Sporadic.Bridge.Ru.card_J, hkerJ, Nat.card_zpowers, ht]
+      H13.LocDbl.RuCert.ru_card, hkerJ, Nat.card_zpowers, ht]
   obtain ⟨φ, hφ, hcomp⟩ := CFSG.Sporadic.Recognition.CoverTransfer.exists_bijective_of_card_le
     isPresentation_ruGen ruCommW_mem_commutator (lift_ruCommW hTab) qJ hqJs hkerc (hcardL ▸ hle)
   let eqv : RuCover ≃* L := MulEquiv.ofBijective φ hφ
@@ -77,7 +74,7 @@ theorem exists_lifts
       rw [MonoidHom.mem_ker, ← MonoidHom.comp_apply, hcomp]
       exact hzPker
     rw [hkerJ] at hmem
-    rcases eq_one_or_eq_of_mem_zpowers ht hmem with h1 | h1
+    rcases GH72.eq_one_or_eq_of_mem_zpowers ht hmem with h1 | h1
     · exact absurd (hφ.1 (h1.trans (map_one φ).symm)) hzP1
     · exact h1
   obtain ⟨-, -, -, -, -, h6, h7, h8, h9, h10⟩ := chk16240_parts hc
@@ -122,7 +119,7 @@ theorem exists_lifts
   · intro k hk
     refine ⟨eCode.getD k 0, ?_⟩
     rw [ruEElt_eq_eta hc k hk, map_eta, ← Subgroup.coe_subtype, map_eta]
-    refine eta_congr _ 3 fun j hj => ?_
+    refine CertificateChecks.KernelMisc.RuCover.eta_congr' _ 3 fun j hj => ?_
     simp only [Subgroup.coe_subtype]
     rw [hqφ]
     exact ruJtoP_eW hc hTab j hj

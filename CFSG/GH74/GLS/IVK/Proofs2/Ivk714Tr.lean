@@ -3,6 +3,7 @@ module
 public import CFSG.GH74.GLS.IVK.Proofs2.Ivk714A7
 public import CFSG.LocalAnalysis.ComponentClassification.CatFactsSp4LayerA
 public import CFSG.GH74.GLS.IVK.Proofs2.Ivk714Comp
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
 
 public section
 

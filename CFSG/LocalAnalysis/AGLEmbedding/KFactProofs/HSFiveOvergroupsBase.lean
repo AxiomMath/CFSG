@@ -4,9 +4,9 @@ module
 public import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.HSFiveLocalBase
 public import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.HSOverDefs
 public import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.OverD2PermSound
-public import Certificates.Certificate19842
-public import Certificates.Certificate19843
 public import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.MaxD2HeisSound
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+public import Certificates.Kernel.MaxD2.HSW0.Glue
 
 @[expose] public section
 
@@ -114,7 +114,7 @@ theorem hsON0_le_UB2 : hsON0 ≤ hsOUB2 :=
 
 theorem card_hsOUA2 :
     Nat.card hsOUA2 = 252000 := by
-  have h := Certificates.certificate19842
+  have h := CertificateChecks.KernelMaxD2.HSP.hsOverP_closed
   simp only [checkClosedPair, Bool.and_eq_true] at h
   obtain ⟨⟨⟨hInv, hN⟩, h1⟩, -⟩ := h
   have hgi := giT_rep (S := [hs100A, hs100B]) (D := hsOverDataP) hsFiveDataP_hS hInv
@@ -127,7 +127,7 @@ theorem card_hsOUA2 :
 
 theorem card_hsOUB2 :
     Nat.card hsOUB2 = 252000 := by
-  have h := Certificates.certificate19842
+  have h := CertificateChecks.KernelMaxD2.HSP.hsOverP_closed
   simp only [checkClosedPair, Bool.and_eq_true] at h
   obtain ⟨⟨⟨hInv, hN⟩, -⟩, h2⟩ := h
   have hgi := giT_rep (S := [hs100A, hs100B]) (D := hsOverDataP) hsFiveDataP_hS hInv
@@ -143,9 +143,9 @@ theorem w0_facts :
       (∀ x ∈ ({hsOU0, hsOV0, hsOT0, hsOS0} : Set (Equiv.Perm (Fin 100))),
         hsOW0 * x * hsOW0⁻¹ ∈ hsON0) ∧
       hsOW0 * hsOGA * hsOW0⁻¹ ∈ dcoset hsON0 hsOGB := by
-  have h := Certificates.certificate19843
-  simp only [checkW0, Bool.and_eq_true, beq_iff_eq, Bool.not_eq_true', allBelow_eq_true,
-    anyBelow_eq_true] at h
+  have h := CertificateChecks.KernelMaxD2.HSW0.hs_w0
+  simp only [checkW0, Bool.and_eq_true, beq_iff_eq, Bool.not_eq_true', KS.BfsReplay.allBelow_iff,
+    KS.MaxD2.anyBelow_iff] at h
   obtain ⟨⟨⟨⟨⟨⟨⟨⟨⟨⟨⟨⟨hInvP, hInvR⟩, hN⟩, hR⟩, -⟩, hwsz⟩, hwcomp⟩, hBsz⟩, hBcomp⟩, hRconj⟩, hnotN⟩,
     hNconj⟩, hAB⟩ := h
   have hgiP := giT_rep (S := [hs100A, hs100B]) (D := hsFiveDataP) hsFiveDataP_hS hInvP
@@ -176,7 +176,7 @@ theorem w0_facts :
       Rsub_hsFiveDataP)
   refine ⟨?_, ?_, ?_, ?_⟩
   ·
-    refine mem_normalizer_of_conj_gens (A := {hsOU0, hsOV0}) ?_
+    refine mem_normalizer_closure (A := {hsOU0, hsOV0}) ?_
     have hu := (found_iff_mem hRok hR' (hwT.conjTab (rep_u (S := [hs100A, hs100B])
       (D := hsFiveDataP) hsFiveDataP_hS hgiP) hwi)).1 (hRconj 0 (by simp [rGens, rWs]))
     have hv := (found_iff_mem hRok hR' (hwT.conjTab (rep_v (S := [hs100A, hs100B])

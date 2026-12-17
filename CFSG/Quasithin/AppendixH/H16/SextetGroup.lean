@@ -3,6 +3,7 @@ module
 public import CFSG.Quasithin.Background.HLUCode24
 public import CFSG.Quasithin.AppendixH.H16.Sextet24
 public import CFSG.Quasithin.AppendixH.H16.SextetData
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
 
 public section
 
@@ -21,7 +22,7 @@ private theorem conj_ks6_gen {g : Equiv.Perm (Fin 24)} {a b : Array ℕ} (hga : 
   have h1 : HasArr (g * ks6P i * g⁻¹) (cArr (cArr a (ks6Arr i)) b) :=
     hasArr_mul (hasArr_mul hga (hasArr_ks6 i)) hgb
   rw [hc i hi] at h1
-  rw [perm_eq_of_hasArr h1 (hasArr_wPerm hasArr_ksList _)]
+  rw [CFSG.Quasithin.H.Mathieu.eq_of_hasArr h1 (hasArr_wPerm hasArr_ksList _)]
   exact wPerm_ksList_mem _
 
 theorem sxGen_le_AutPerm : sxGen ≤ AutPerm := by
@@ -54,7 +55,7 @@ theorem sxGen_le_normalizer_KS : sxGen ≤ Subgroup.normalizer (sxKS : Set S24) 
 
 theorem card_sxP0 :
     Nat.card ↥sxP0 = 69120 := by
-  have : Finite (MulAut W11) := CFSG.Quasithin.H.ZTrans.finite_mulAut_z (V := W11)
+  have : Finite (MulAut W11) := finite_mulAut_z (W := W11)
   have hP0 : Nat.card ↥(imgCd sxP0) = Nat.card ↥sxP0 := card_imgCd sxP0_le
   have hQ : 69120 ≤ Nat.card ↥sxP0 := by
     rw [← hP0]
@@ -99,7 +100,7 @@ theorem perfectCore_sxGen :
 
 theorem card_imgCd_sxKS :
     Nat.card ↥(imgCd sxKS) = 64 := by
-  have : Finite (MulAut W11) := CFSG.Quasithin.H.ZTrans.finite_mulAut_z (V := W11)
+  have : Finite (MulAut W11) := finite_mulAut_z (W := W11)
   have hP0 : Nat.card ↥(imgCd sxP0) = Nat.card ↥sxP0 := card_imgCd sxP0_le
   obtain ⟨-, -, -, -, -, -, -, hlast⟩ := lu_code_std (hS := card_stab_US_le)
   have hCK := card_centUS_mul_le

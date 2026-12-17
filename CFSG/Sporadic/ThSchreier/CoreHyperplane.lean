@@ -19,6 +19,8 @@ public import CFSG.Sporadic.Th.Max3.QuotientInputs
 public import CFSG.Sporadic.Th.Max3.Data
 public import CFSG.Sporadic.ThSchreier.NoTransvectionInputs
 public meta import CFSG.Sporadic.ThSchreier.Rigidity
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -35,12 +37,12 @@ theorem perp_perp {a b : Fin 8 → ZMod 2} (ha : a ≠ 0) (h : ∀ v, a ⬝ᵥ v
     · rw [hij, hj, one_mul]
     · have hv := h (Pi.single i 1 + a i • Pi.single j 1) (by
         rw [dotProduct_add, dotProduct_smul, dotProduct_single_one, dotProduct_single_one, hj,
-          smul_eq_mul, mul_one, zmod2_add_self])
+          smul_eq_mul, mul_one, two_add_self])
       rw [dotProduct_add, dotProduct_smul, dotProduct_single_one, dotProduct_single_one,
         smul_eq_mul] at hv
       calc b i = b i + (b i + a i * b j) := by rw [hv, add_zero]
-        _ = a i * b j := by rw [← add_assoc, zmod2_add_self, zero_add]
-  rcases ExtraspecialNF.zmod_two_cases (b j) with h0 | h1
+        _ = a i * b j := by rw [← add_assoc, two_add_self, zero_add]
+  rcases LargeExtraspecial.A2Mod.zmodTwo_eq_zero_or_one (b j) with h0 | h1
   · left
     funext i
     rw [key, h0, mul_zero]
@@ -77,7 +79,7 @@ theorem comm_iff
     v w
   rw [← nf_eq_generic, ← nf_eq_generic] at hc
   rw [← commutatorElement_eq_one_iff_mul_comm, hc]
-  rcases ExtraspecialNF.zmod_two_cases (ExtraspecialNF.bil c v w) with h0 | h1
+  rcases LargeExtraspecial.A2Mod.zmodTwo_eq_zero_or_one (ExtraspecialNF.bil c v w) with h0 | h1
   · rw [h0, ZMod.val_zero, pow_zero]
     exact ⟨fun _ => rfl, fun _ => rfl⟩
   · rw [h1, ExtraspecialNF.val_one_two, pow_one]

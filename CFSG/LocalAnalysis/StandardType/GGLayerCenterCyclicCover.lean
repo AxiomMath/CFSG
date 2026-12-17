@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.StandardType.GGRoundFourSmallBCenter
 public import CFSG.LocalAnalysis.StandardType.GGLayerCenterCyclicTransfer
 public import CFSG.LieType.Steinberg.CentralExt.CoprimeSplit
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -199,8 +201,8 @@ theorem ggLayerCenterCyclic_of_model {p : ℕ} (hp : p.Prime) {R : Type} [Group 
       rw [map_commutatorElement]
       have e₁ : y₁ = ρ h₁ * ((ρ h₁)⁻¹ * y₁) := (mul_inv_cancel_left _ _).symm
       have e₂ : y₂ = ρ h₂ * ((ρ h₂)⁻¹ * y₂) := (mul_inv_cancel_left _ _).symm
-      rw [e₁, e₂, CFSG.RankThree.PartOne.S15K.commutator_mul_central_left hh₁,
-        CFSG.RankThree.PartOne.S15K.commutator_mul_central_right hh₂]
+      rw [e₁, e₂, commutatorElement_mul_center_left hh₁,
+        commutator_mul_central_right hh₂]
     exact fun y => htop (Subgroup.mem_top y)
   have hHP : Group.IsPerfect H := ⟨hH⟩
   have hρα : ∀ h, ρ (α h) = a'' (ρ h) :=
@@ -223,7 +225,7 @@ theorem ggLayerCenterCyclic_of_model {p : ℕ} (hp : p.Prime) {R : Type} [Group 
   have hρY : (LargeEvenLayer (ggFix α)).map ρ = LargeEvenLayer (ggFix a'') :=
     map_largeEvenLayer_ggFix hρs hρker hρα
   have hKq : CFSG.IsQuasisimple (LargeEvenLayer (ggFix a)) :=
-    (TableBSymp.isQuasisimple_iff _).mp hcomp.2.2
+    (ComponentClassification.AssemblyBPredicates.isQuasisimple_iff_native _).mp hcomp.2.2
   have hqKq : CFSG.IsQuasisimple ((LargeEvenLayer (ggFix a)).map q) := by
     refine CFSG.LocalCores.isQuasisimple_map hKq q fun hle => ?_
     obtain ⟨-, -, x, y, hxy⟩ := hKq

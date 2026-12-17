@@ -96,7 +96,7 @@ theorem mem_baseGroup_of_mem_cycleFactorsFinset {c : Perm α} (hc : c ∈ σ.cyc
   obtain ⟨q, -, rfl⟩ := exists_swap_eq_of_mem_cycleFactorsFinset hσ hc
   exact swap_mem_baseGroup
 
-theorem mul_mem_oddCentGen_of_mem_cycleFactorsFinset (hσ : σ * σ = 1) (h6 : 6 ≤ σ.support.card)
+theorem mul_mem_oddCentGen_of_mem_cycleFactorsFinset (hσ : σ * σ = 1) (h6 : 6 ≤ σ.supportFinset.card)
     {c d : Perm α}
     (hc : c ∈ σ.cycleFactorsFinset) (hd : d ∈ σ.cycleFactorsFinset) : c * d ∈ oddCentGen σ := by
   classical
@@ -108,13 +108,13 @@ theorem mul_mem_oddCentGen_of_mem_cycleFactorsFinset (hσ : σ * σ = 1) (h6 : 6
   obtain ⟨q, hq, rfl⟩ := exists_swap_eq_of_mem_cycleFactorsFinset hσ hc
   obtain ⟨r, hr, rfl⟩ := exists_swap_eq_of_mem_cycleFactorsFinset hσ hd
   obtain ⟨p, hp, hpn⟩ := Finset.exists_mem_notMem_of_card_lt_card
-    (s := ({q, σ q, r, σ r} : Finset α)) (t := σ.support)
+    (s := ({q, σ q, r, σ r} : Finset α)) (t := σ.supportFinset)
     (lt_of_le_of_lt Finset.card_le_four (by omega))
   simp only [Finset.mem_insert, Finset.mem_singleton, not_or] at hpn
   have hrq : r ≠ q := fun h => hcd (by rw [h])
   have hrσq : r ≠ σ q := fun h => hcd (by rw [h, hσσ, swap_comm])
-  exact pair_mem_oddCentGen hσ (Perm.mem_support.mp hp) (Perm.mem_support.mp hq)
-    (Perm.mem_support.mp hr) (Ne.symm hpn.1) (fun h => hpn.2.1 (by rw [h, hσσ]))
+  exact pair_mem_oddCentGen hσ (Perm.mem_supportFinset_iff.mp hp) (Perm.mem_supportFinset_iff.mp hq)
+    (Perm.mem_supportFinset_iff.mp hr) (Ne.symm hpn.1) (fun h => hpn.2.1 (by rw [h, hσσ]))
     (Ne.symm hpn.2.2.1) (fun h => hpn.2.2.2 (by rw [h, hσσ])) hrq hrσq
 
 end CFSG.ComponentClassification.SolMax.NFOrb

@@ -42,7 +42,7 @@ theorem X_abelian_of_qH_eq (h : Tim79a.ParrottHyp z) (hZ : centerIn (J z) = cent
       rw [this, map_one]
     rw [h1] at hxv
     have h2 : vA = 1 := isConj_one_right.mp hxv
-    exact v_ne_one (by simpa using congrArg Subtype.val h2)
+    exact CertificateChecks.Parrott946.Alg.v_ne_one (by simpa using congrArg Subtype.val h2)
   have hx2 : orderOf x = 2 := orderOf_eq_prime (by rw [pow_two]; exact hxx) hx1
   have hxX : x ∈ X := mem_isSylowOf_centralizer_inf_of_orderOf_two hxρ hxH hx2 hX
   have hXH : X ≤ H z := hX.le.trans (inf_le_left.trans inf_le_right)

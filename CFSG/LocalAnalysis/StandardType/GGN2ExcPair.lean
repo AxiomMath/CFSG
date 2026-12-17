@@ -41,23 +41,6 @@ private local instance (priority := high) ltrn2cDecidableEqGGKacDatum : Decidabl
         else isFalse (by intro h; injection h with _ h2' _; exact h2 h2')
       else isFalse (by intro h; injection h with h1' _ _; exact h1 h1')
 
-private theorem ltrn2c_fixSub_eq {X : Type*} [Group X] (σ : MulAut X) :
-    ggFixSub σ = ggAutFixedSubgroup σ := by
-  ext x; simp [ggFixSub, ggAutFixedSubgroup]
-
-private theorem ltrn2c_iso_twA31 {l : LargeEvenLabel} (h : GGLabelIso ⟨.twA, 3, 1⟩ l) :
-    l = ⟨.twA, 3, 1⟩ ∨ l = ⟨.twD, 3, 1⟩ := by
-  unfold GGLabelIso at h
-  rcases h with h | h | h | h | h | h | h | h
-  · exact Or.inl h.symm
-  · exact absurd h.1 (by decide)
-  · exact absurd h.1 (by decide)
-  · exact absurd h.1 (by decide)
-  · exact absurd h.1 (by decide)
-  · exact Or.inr h.2
-  · exact absurd h.1 (by decide)
-  · exact absurd (congrArg LargeEvenLabel.tag h.2) (by simp)
-
 private abbrev ltrn2c_N2Check (T : GGKacType) (tw : Bool) : Prop :=
   ∀ D ∈ ggKacTable T tw 3 1, ∀ o ∈ D.orbits, o.lab ≠ ⟨.twA, 3, 1⟩ ∧ o.lab ≠ ⟨.twD, 3, 1⟩
 
@@ -73,12 +56,6 @@ private theorem ltrn2c_not_label {o : GGKacOrbit}
   rcases h' with h' | h'
   · exact h.1 h'
   · exact h.2 h'
-
-private theorem ltrn2c_type_eq {labX : LargeEvenLabel} {T : GGKacType} {tw : Bool}
-    {T0 : GGKacType} {tw0 : Bool} (h : ggKacTypeOfLabel labX = some (T, tw))
-    (h0 : ggKacTypeOfLabel labX = some (T0, tw0)) : T = T0 ∧ tw = tw0 := by
-  have h' := Option.some.inj (h.symm.trans h0)
-  exact ⟨congrArg Prod.fst h', congrArg Prod.snd h'⟩
 
 private theorem ltrn2c_excKacDatum
     (hB : GGK0ExcB) {p n : ℕ} {X : Type} [Group X] [Finite X]
@@ -142,7 +119,7 @@ theorem ggN2ExcPairRK_holds
   obtain ⟨o, ho, hoq, hdvd, hΛo, hlabo⟩ := ha J hJfix
   have hiso : GGLabelIso ⟨.twA, 3, 1⟩ o.lab :=
     ggLabelRigidInput_holds ⟨.twA, 3, 1⟩ o.lab (↥J ⧸ Subgroup.center ↥J) hΛJ hΛo hhJ hlabo
-  have hlabo' : o.lab = ⟨.twA, 3, 1⟩ ∨ o.lab = ⟨.twD, 3, 1⟩ := ltrn2c_iso_twA31 hiso
+  have hlabo' : o.lab = ⟨.twA, 3, 1⟩ ∨ o.lab = ⟨.twD, 3, 1⟩ := ltrn2a4_labelIso_twA hiso
   have hnX : labX.n = 1 := by
     rcases hlabo' with h' | h' <;> rw [h'] at hdvd <;> exact Nat.dvd_one.mp hdvd
   obtain ⟨T, tw, hty, hDmem⟩ := hDval

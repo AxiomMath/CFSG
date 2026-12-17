@@ -285,7 +285,7 @@ theorem exists_natCoord (hB : D321Base M Mp T L V t) (h3 : D321Three Mp L) :
     exact h1
   choose E hE using hcoord
   have hπ : Function.Bijective π :=
-    ⟨G64.RealizesVia.injective_of_faithful' (FFModel.nat_faithful _) (hreal 0), (hreal 0).1⟩
+    ⟨FFModel.RealizesVia.injective_of_faithful_on (FFModel.nat_faithful _) (hreal 0), (hreal 0).1⟩
   refine ⟨n, K, hKf, hKfin, S, ψ.comp π, E, hpsl, hK, hψ.comp hπ, hSinv, hE, ?_, ?_⟩
   · have hZb : Z.map κ = ⊥ := by
       rw [eq_bot_iff]

@@ -23,7 +23,7 @@ theorem node14 (h49 : d.Thm49Statement) (hd : d.Hyp) (h10 : Node10 d z₀) (h11 
     obtain ⟨g, -, hg⟩ := exists_P1_conj_t_mul_pv7 h13
     have hs : d.t * d.pv 7 ∈ d.tG := ⟨g, hg⟩
     have hsH : d.t * d.pv 7 ∈ Hg d :=
-      M_le_Hg h49 hd (mul_mem t_mem_M (pv7_mem_M hd))
+      M_le_Hg h49 hd (mul_mem t_mem_M (Data.Hyp.s56_pv7_mem_M hd))
     rcases six_five hd h10 h12 h13 hs hsH with h | ⟨hP1a, -, k, hkt, hDB, hVP⟩
     · exact h
     · exact (six_six_false h49 hd h11 h13 hP1a hkt hDB hVP).elim

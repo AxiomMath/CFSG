@@ -3,6 +3,8 @@ module
 public import CFSG.Quasithin.H13.L32NItems144CTL9
 public import CFSG.GH74.QTGen4.DCopy.Quasithin.H13.StatementsFSU
 public import CFSG.GH74.QTGen4.DCopy.Quasithin.H13.Stmt331F4
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -27,17 +29,17 @@ theorem mem_M_of_conj_F4 (h331 : Stmt3_3_1_F4) (h13322 : Stmt13_3_2_two_F4) {h :
     h ∈ Subgroup.normalizer (L : Set G) := by
   have hT'N : T.map (MulAut.conj h⁻¹).toMonoidHom ≤ Subgroup.normalizer (V : Set G) := by
     have := conj_T_le_normalizer hT h⁻¹
-    rwa [map_conj_inv_map_conj] at this
+    rwa [StandardType.ggQ2s08t1c_map_conj_map_conj_inv] at this
   have hTN : T ≤ Subgroup.normalizer (V : Set G) := le_sup_right.trans S.normV
   have hidx : (T.map (MulAut.conj h⁻¹).toMonoidHom).index = T.index := by
     have h1 := Subgroup.card_mul_index (T.map (MulAut.conj h⁻¹).toMonoidHom)
-    rw [card_map_conj] at h1
+    rw [card_map_mulAutConj] at h1
     exact Nat.eq_of_mul_eq_mul_left Nat.card_pos (h1.trans (Subgroup.card_mul_index T).symm)
   have hT'syl : quasithinIsSylowTwo (T.map (MulAut.conj h⁻¹).toMonoidHom) :=
     ⟨S.hyp.fsu.sylow.1.map _, by rw [hidx]; exact S.hyp.fsu.sylow.2⟩
   obtain ⟨n, hn, hconj⟩ := A4.exists_conj_of_isSylowTwoOf
-    (isSylowTwoOf_of_quasithinIsSylowTwo S.hyp.fsu.sylow hTN)
-    (isSylowTwoOf_of_quasithinIsSylowTwo hT'syl hT'N)
+    (isSylowTwoOf_of_isSylowTwo S.hyp.fsu.sylow hTN)
+    (isSylowTwoOf_of_isSylowTwo hT'syl hT'N)
   have hmem : ∀ x, x ∈ T ↔ h⁻¹ * x * h ∈ T.map (MulAut.conj h⁻¹).toMonoidHom := fun x => by
     constructor
     · intro hx

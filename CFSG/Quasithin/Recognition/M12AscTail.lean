@@ -3,6 +3,7 @@ module
 public import Mathlib.GroupTheory.SpecificGroups.Quaternion
 public import Mathlib.Data.Fin.VecNotation
 public import Mathlib.Tactic.Group
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
 
 public section
 
@@ -553,22 +554,6 @@ theorem faithful [IsSimpleGroup G] : FaithfulSMul G (G ⧸ h.M) := by
 
 end TailCore
 
-theorem exists_third {X : Type*} [Finite X] (hX : 3 ≤ Nat.card X) (p q : X) :
-    ∃ t, t ≠ p ∧ t ≠ q := by
-  by_contra hcon
-  have hcon' : ∀ t, t ≠ p → t = q := fun t hp => by_contra fun hq => hcon ⟨t, hp, hq⟩
-  have hsub : (Set.univ : Set X) ⊆ {p, q} := fun t _ => by
-    by_cases hp : t = p
-    · simp [hp]
-    · simp [hcon' t hp]
-  have h1 := Set.ncard_le_ncard hsub (Set.toFinite _)
-  rw [Set.ncard_univ] at h1
-  have h2 : ({p, q} : Set X).ncard ≤ 2 := by
-    have := Set.ncard_insert_le p ({q} : Set X)
-    rw [Set.ncard_singleton] at this
-    exact this
-  omega
-
 theorem exists_double_coset {G : Type*} [Group G] (L K : Subgroup G)
     (hpts : 3 ≤ Nat.card (↥L ⧸ K.subgroupOf L)) [Finite (↥L ⧸ K.subgroupOf L)]
     (hL3 : ∀ a b : Fin 3 → (↥L ⧸ K.subgroupOf L), Function.Injective a → Function.Injective b →
@@ -586,8 +571,8 @@ theorem exists_double_coset {G : Type*} [Group G] (L K : Subgroup G)
     intro e
     rw [hp₁', hp₀, QuotientGroup.eq, Subgroup.mem_subgroupOf] at e
     exact hlK (by simpa using e)
-  obtain ⟨t, ht0, ht1⟩ := exists_third hpts p₀ p₁
-  obtain ⟨t', ht0', ht1'⟩ := exists_third hpts p₀ p₁'
+  obtain ⟨t, ht0, ht1⟩ := exists_ne_ne_of_three_le_card hpts p₀ p₁
+  obtain ⟨t', ht0', ht1'⟩ := exists_ne_ne_of_three_le_card hpts p₀ p₁'
   have inj3 : ∀ a b c : ↥L ⧸ K.subgroupOf L, a ≠ b → a ≠ c → b ≠ c →
       Function.Injective ![a, b, c] := by
     intro a b c hab hac hbc i j hij

@@ -30,24 +30,6 @@ section Layer
 
 variable {G : Type} [Group G]
 
-theorem pLayerOf_eq_map_P34 (p : ℕ) (H : Subgroup G) :
-    pLayerOf p H = (pLayer ↥H p).map H.subtype := by
-  apply le_antisymm
-  · refine sSup_le fun L hL => ?_
-    obtain ⟨hLH, hL2⟩ := hL
-    rw [← Subgroup.map_subgroupOf_eq_of_le hLH]
-    exact Subgroup.map_mono (le_sSup hL2)
-  · rw [Subgroup.map_le_iff_le_comap]
-    refine sSup_le fun M hM => ?_
-    rw [← Subgroup.map_le_iff_le_comap]
-    refine le_sSup ⟨?_, ?_⟩
-    · rintro _ ⟨m, -, rfl⟩
-      exact m.2
-    · have : (M.map H.subtype).subgroupOf H = M :=
-        Subgroup.comap_map_eq_self_of_injective H.subtype_injective M
-      rw [this]
-      exact hM
-
 end Layer
 
 

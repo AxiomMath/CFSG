@@ -3,6 +3,8 @@ module
 public import CFSG.Quasithin.H13.L32A726j
 public import CFSG.Quasithin.H13.L32A726R
 public import CFSG.LocalAnalysis.QuasithinUnique.Unconstrained.L2_5_19IdComp
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -20,20 +22,6 @@ theorem not_isCyclic_of_elem_726 {E : Subgroup G} (he : IsElemAbelian 3 E)
   have h := orderOf_dvd_of_pow_eq_one h3
   rw [hg, hc] at h
   norm_num at h
-
-omit [Finite G] in
-theorem conj_mem_centralizer_726 {M : Subgroup G} {g c : G}
-    (hg : g ∈ Subgroup.normalizer (M : Set G)) (hc : c ∈ Subgroup.centralizer (M : Set G)) :
-    g * c * g⁻¹ ∈ Subgroup.centralizer (M : Set G) := by
-  rw [Subgroup.mem_centralizer_iff] at hc ⊢
-  intro m hm
-  have hm' : g⁻¹ * m * g ∈ M := by
-    have := (Subgroup.mem_normalizer_iff.mp (Subgroup.inv_mem _ hg) m).mp hm
-    simpa using this
-  have h := hc _ hm'
-  calc m * (g * c * g⁻¹) = g * ((g⁻¹ * m * g) * c) * g⁻¹ := by group
-    _ = g * (c * (g⁻¹ * m * g)) * g⁻¹ := by rw [h]
-    _ = g * c * g⁻¹ * m := by group
 
 section Ctx
 
@@ -73,7 +61,7 @@ theorem three_dvd_card_of_isComponentIn_726 (h121 : Id2519.Prop121Three)
       (isCyclic_of_surjective (Subgroup.subgroupOfEquivOfLe hX.e₁_le)
         (Subgroup.subgroupOfEquivOfLe hX.e₁_le).surjective)
   obtain ⟨y, hyk, hyx⟩ := mem_of_normal_y_726 hc hX (Subgroup.map_subtype_le f.ker)
-    (le_normalizer_map_726 f.normal_ker)
+    (le_normalizer_map_subtype_of_normal f.normal_ker)
     (fun h => hker ((Subgroup.map_eq_bot_iff_of_injective f.ker Y.subtype_injective).mp h))
   have hxC : x ∈ Subgroup.centralizer (Ld : Set G) := by
     rw [Subgroup.mem_centralizer_iff]
@@ -90,7 +78,7 @@ theorem three_dvd_card_of_isComponentIn_726 (h121 : Id2519.Prop121Three)
   have hL1C : L32A.l1 T L V ≤ Subgroup.centralizer (Ld : Set G) := by
     refine (l1_le_conjClosure_726 hc hX.x_mem hX.x_order).trans
       (conjClosure_le fun p hp w hw => ?_)
-    exact conj_mem_centralizer_726 (hKN ((l1_le_k_726 hc) (pCoreOf_le 2 _ hp)))
+    exact EvenSporadicStandard.ThStd.normalizer_conj_mem_centralizer (hKN ((l1_le_k_726 hc) (pCoreOf_le 2 _ hp)))
       ((Subgroup.zpowers_le.mpr hxC) hw)
   exact hnotle ((Subgroup.le_centralizer_iff.mp hL1C).trans
     ((Subgroup.centralizer_le_normalizer _).trans (normalizer_l1_le_726 hc)))
@@ -118,7 +106,7 @@ theorem exists_normal_component_726 (hC129 : ASC129Statement G) (h121 : Id2519.P
     rw [show Nat.card (CFSG.conjugate Ld h) = Nat.card Ld from
       Subgroup.card_map_of_injective (MulAut.conj h⁻¹).injective]
     exact h3
-  exact conjugate_eq_self_iff_726.mp (eq_of_mem_cComp_726 hodd hc' hLdc hX.x_order
+  exact OddStandard.SmallF3.Omega.sec63P_conjugate_eq_iff.mp (eq_of_mem_cComp_726 hodd hc' hLdc hX.x_order
     (mem_of_mem_cComp_of_three_dvd_726 h121 hc hdD hdV hd2 inf_le_right le_rfl hX hc' h3') hxLd)
 
 end Ctx

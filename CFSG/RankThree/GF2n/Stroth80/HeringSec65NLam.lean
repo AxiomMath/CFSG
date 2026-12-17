@@ -18,13 +18,6 @@ section Basic2
 
 variable {G : Type} [Group G] [Finite G] {M Q Z B : Subgroup G}
 
-theorem conj_Z_of_mem_Q (hc : Ctx M Q Z B) {y z : G} (hy : y ∈ Q) (hz : z ∈ Z) :
-    y * z * y⁻¹ = z := by
-  have h : z ∈ Subgroup.centralizer (Q : Set G) := by rw [hc.hyp.centralizer_Q]; exact hz
-  have := Subgroup.mem_centralizer_iff.mp h y hy
-  rw [mul_inv_eq_iff_eq_mul]
-  exact this
-
 theorem comm_comm_eq_one (hc : Ctx M Q Z B) {V : Subgroup G} (hVQ : V ≤ Q) {h x v : G}
     (hhZ : ∀ z ∈ Z, h * z * h⁻¹ = z) (hx : x ∈ Q) (hv : v ∈ V) (hhv : ⁅h, v⁆ ∈ Z)
     (hhM : h ∈ M) : ⁅⁅h, x⁆, v⁆ = 1 := by
@@ -40,7 +33,7 @@ theorem comm_comm_eq_one (hc : Ctx M Q Z B) {V : Subgroup G} (hVQ : V ≤ Q) {h 
   have hB : h * v * h⁻¹ = ⁅h, v⁆ * v := by simp only [commutatorElement_def]; group
   have hC : ⁅h * x * h⁻¹, ⁅h, v⁆ * v⁆ = ⁅h, v⁆ * ⁅h * x * h⁻¹, v⁆ * ⁅h, v⁆⁻¹ := by
     have haz : (h * x * h⁻¹) * ⁅h, v⁆ = ⁅h, v⁆ * (h * x * h⁻¹) := by
-      have := conj_Z_of_mem_Q hc haQ hhv
+      have := Ctx.conj_Z_of_mem_Q hc haQ hhv
       rw [mul_inv_eq_iff_eq_mul] at this
       exact this
     generalize ⁅h, v⁆ = z at haz ⊢
@@ -50,7 +43,7 @@ theorem comm_comm_eq_one (hc : Ctx M Q Z B) {V : Subgroup G} (hVQ : V ≤ Q) {h 
       _ = (z * a) * v * a⁻¹ * v⁻¹ * z⁻¹ := by rw [haz]
       _ = z * (a * v * a⁻¹ * v⁻¹) * z⁻¹ := by group
   have hD : ⁅h * x * h⁻¹, v⁆ = ⁅x, v⁆ := by
-    rw [hB, hC, conj_Z_of_mem_Q hc (hZQ hhv) hz3] at hA
+    rw [hB, hC, Ctx.conj_Z_of_mem_Q hc (hZQ hhv) hz3] at hA
     exact hA
   have hE : ⁅h * x * h⁻¹ * x⁻¹, v⁆ =
       (h * x * h⁻¹) * ⁅x⁻¹, v⁆ * (h * x * h⁻¹)⁻¹ * ⁅h * x * h⁻¹, v⁆ := by
@@ -58,11 +51,11 @@ theorem comm_comm_eq_one (hc : Ctx M Q Z B) {V : Subgroup G} (hVQ : V ≤ Q) {h 
   have hF : ⁅x⁻¹, v⁆ = ⁅x, v⁆⁻¹ := by
     have e : ⁅x⁻¹, v⁆ = x⁻¹ * ⁅x, v⁆⁻¹ * x := by simp only [commutatorElement_def]; group
     rw [e]
-    have := conj_Z_of_mem_Q hc (Q.inv_mem hx) (Z.inv_mem hz1)
+    have := Ctx.conj_Z_of_mem_Q hc (Q.inv_mem hx) (Z.inv_mem hz1)
     rwa [inv_inv] at this
   have hG : ⁅h * x * h⁻¹ * x⁻¹, v⁆ = 1 := by
     rw [hE, hF, show (h * x * h⁻¹) * ⁅x, v⁆⁻¹ * (h * x * h⁻¹)⁻¹ = ⁅x, v⁆⁻¹ from
-      conj_Z_of_mem_Q hc haQ (Z.inv_mem hz1), hD]
+      Ctx.conj_Z_of_mem_Q hc haQ (Z.inv_mem hz1), hD]
     exact inv_mul_cancel _
   have e0 : ⁅h, x⁆ = h * x * h⁻¹ * x⁻¹ := rfl
   rw [e0]
@@ -112,7 +105,7 @@ theorem OmegaModel.exists_lambda (e : Env hc n t m X) (hX : AddCommutantScalar X
     ∃ lam : K, ∀ v ∈ Vt M (LB M Q B) B Z t, vecOf ψ (h * v * h⁻¹) = lam • vecOf ψ v := by
   classical
   have ht := e.hs.toSec5.mem
-  have hZV : Z ≤ Vt M (LB M Q B) B Z t := sec39_Z_le_Vt
+  have hZV : Z ≤ Vt M (LB M Q B) B Z t := aux_Z_le_Vt
   have hVQ : Vt M (LB M Q B) B Z t ≤ Q := hc.Vt_le_Q t
   have hVR := hc.Rt_normalizes_Vt ht
   let lift : (ι → K) → ↥(Vt M (LB M Q B) B Z t) := fun w =>
@@ -197,8 +190,8 @@ theorem vecOf_conj_triv {a g : G} (hg : g ∈ Vt M (LB M Q B) B Z t) (hz : ⁅a,
     a * g * a⁻¹ ∈ Vt M (LB M Q B) B Z t ∧ vecOf ψ (a * g * a⁻¹) = vecOf ψ g := by
   have hxg : a * g * a⁻¹ = ⁅a, g⁆ * g := by simp only [commutatorElement_def]; group
   rw [hxg]
-  exact ⟨(Vt M (LB M Q B) B Z t).mul_mem (sec39_Z_le_Vt hz) hg, by
-    rw [vecOf_mul ψ (sec39_Z_le_Vt hz) hg, vecOf_of_mem_Z ψ hz sec39_Z_le_Vt, zero_add]⟩
+  exact ⟨(Vt M (LB M Q B) B Z t).mul_mem (aux_Z_le_Vt hz) hg, by
+    rw [vecOf_mul ψ (aux_Z_le_Vt hz) hg, vecOf_of_mem_Z ψ hz aux_Z_le_Vt, zero_add]⟩
 
 omit [CharP K 2] in
 theorem OmegaModel.mem_CN_of_trivial (I : Inputs) (e : Env hc n t m X)
@@ -208,7 +201,7 @@ theorem OmegaModel.mem_CN_of_trivial (I : Inputs) (e : Env hc n t m X)
     (hhV : ∀ v ∈ Vt M (LB M Q B) B Z t, ⁅h, v⁆ ∈ Z) : h ∈ hc.CN t := by
   classical
   have ht := e.hs.toSec5.mem
-  have hZV : Z ≤ Vt M (LB M Q B) B Z t := sec39_Z_le_Vt
+  have hZV : Z ≤ Vt M (LB M Q B) B Z t := aux_Z_le_Vt
   have hVQ : Vt M (LB M Q B) B Z t ≤ Q := hc.Vt_le_Q t
   have hVR := hc.Rt_normalizes_Vt ht
   have hQN : Q ≤ hc.CN t := hc.Q_le_CN ht
@@ -316,7 +309,7 @@ theorem Env.CN_le_H0 (I : Inputs) (e : Env hc n t m X) : hc.CN t ≤ H0 M Z := b
     have : LB M Q B ≤ Lgen M (LB M Q B) :=
       le_iSup₂_of_le (1 : G) M.one_mem (by rw [conjSubgroup_one])
     exact this h1
-  exact ActionData.Lgen_le_H0 hc h2
+  exact Lgen_le_H0 hc h2
 
 omit [CharP K 2] in
 theorem OmegaModel.card_le_of_lambda (I : Inputs) (e : Env hc n t m X)

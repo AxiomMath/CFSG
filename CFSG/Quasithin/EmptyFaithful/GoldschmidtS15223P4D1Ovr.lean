@@ -14,7 +14,7 @@ theorem card_eq_of_overgroup (ψ : OTwoQuot X ≃* SL3F2) (hA : IsSylowTwoOf A X
     (hPX : P ≤ X) (hne : P ≠ X) (h3 : 3 ∣ Nat.card P) : Nat.card P = 3 * Nat.card A := by
   have hρ := rhoOf_surjective ψ
   have hk := rhoOf_ker_isPGroup ψ
-  have hA' := sylow_subgroupOf_top hA
+  have hA' := isSylowTwoOf_top_subgroupOf' hA
   have hkA : (rhoOf ψ).ker ≤ A.subgroupOf X := SzN2.ker_le_of_isSylowTwoOf hk hA'
   have hAP' : A.subgroupOf X ≤ P.subgroupOf X := fun a ha => hAP ha
   have hkP : (rhoOf ψ).ker ≤ P.subgroupOf X := hkA.trans hAP'

@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.FritzII.FzJtDict
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.FritzII.FzJtMod
 public import Certificates.Data.FzJtCheck
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
 
 public section
 

@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.OddStandard.ONan76Fus
 public import CFSG.LocalAnalysis.OddStandard.ONan76Split
 import Mathlib.Tactic.LinearCombination
+import CFSG.Mathlib.Data.ZMod.Defs
 
 public section
 

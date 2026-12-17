@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.Vol2.Ch3Sec3NFa2LLam
 public import CFSG.Quasithin.Vol2.Ch3Sec3NFa2WedgeP2
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -31,18 +32,15 @@ structure VMod (V L Z : Subgroup G) where
 private theorem vmod_vec_neg : ∀ a : Fin 6 → ZMod 2, -a = a := by
   decide +kernel
 
-private theorem vmod_vec_add_self : ∀ a : Fin 6 → ZMod 2, a + a = 0 := by
-  decide +kernel
-
 private theorem vmod_vec_cancel (A B C D : Fin 6 → ZMod 2) (h : A + B = C + D) :
     A = C + (D + B) := by
-  calc A = A + (B + B) := by rw [vmod_vec_add_self, add_zero]
+  calc A = A + (B + B) := by rw [w6_add_self, add_zero]
     _ = (A + B) + B := by rw [add_assoc]
     _ = (C + D) + B := by rw [h]
     _ = C + (D + B) := by rw [add_assoc]
 
 private theorem vmod_vec_sum_zero (D B : Fin 6 → ZMod 2) (h : D + B = 0) : B = D := by
-  calc B = (D + D) + B := by rw [vmod_vec_add_self, zero_add]
+  calc B = (D + D) + B := by rw [w6_add_self, zero_add]
     _ = D + (D + B) := by rw [add_assoc]
     _ = D := by rw [h, add_zero]
 
@@ -298,7 +296,7 @@ theorem VMod.centralizes {V L Z Yb : Subgroup G} (m : VMod V L Z) {x : G}
     rw [hw]
     exact h
   have hw0 : w = 0 :=
-    no_transvection w (fun i => by
+    no_transvection_aux w (fun i => by
       rw [← hform i]
       exact hpl i)
   have h00 : vmodPhi m (s 0) + vmodPhi m (vmodXconj hxV (s 0)) = 0 := by

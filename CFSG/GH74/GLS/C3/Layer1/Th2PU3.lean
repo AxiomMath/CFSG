@@ -3,6 +3,7 @@ module
 public import CFSG.GH74.GLS.C3.Layer1.Th2CaseI
 public import CFSG.GH74.GLS.C3.Layer1.Th2CaseISyl
 public import CFSG.GH74.GLS.Stage1.Thm3.Sec4.Equiv
+import CFSG.Mathlib.GroupTheory.IsPerfect
 
 public section
 
@@ -14,39 +15,21 @@ open scoped commutatorElement
 
 variable {G : Type} [Group G] [Finite G]
 
-omit [Finite G] in
-theorem cmap_eq_self_iff (L : Subgroup G) (m : G) :
-    cmap m L = L ↔ m ∈ normalizer (L : Set G) := by
-  constructor
-  · intro h
-    rw [Subgroup.mem_normalizer_iff]
-    intro l
-    have : m * l * m⁻¹ ∈ cmap m L ↔ l ∈ L := by
-      rw [mem_cmap, show m⁻¹ * (m * l * m⁻¹) * m = l by group]
-    rw [h] at this
-    exact this.symm
-  · intro hm
-    ext g
-    rw [mem_cmap]
-    have := Subgroup.mem_normalizer_iff.mp hm (m⁻¹ * g * m)
-    rw [show m * (m⁻¹ * g * m) * m⁻¹ = g by group] at this
-    exact this
-
 theorem mem_normalizer_L_of_normalizes_K {K L M : Subgroup G} (hK : CFSG.IsQuasisimple ↥K)
     (hLM : IsPCompIn 2 M L) (hKL : K ≤ L) {m : G} (hm : m ∈ M)
     (hmK : m ∈ normalizer (K : Set G)) : m ∈ normalizer (L : Set G) := by
   by_contra hmL
-  have hne : cmap m L ≠ L := fun h => hmL ((cmap_eq_self_iff L m).1 h)
-  have hcM : cmap m M = M := (cmap_eq_self_iff M m).2 (Subgroup.le_normalizer hm)
+  have hne : cmap m L ≠ L := fun h => hmL ((IVK.Lifted.cmap_eq_iff_normalizer L m).1 h)
+  have hcM : cmap m M = M := (IVK.Lifted.cmap_eq_iff_normalizer M m).2 (Subgroup.le_normalizer hm)
   have hL' : IsPCompIn 2 M (cmap m L) := by
     have := isPCompIn_cmap hLM m
     rwa [hcM] at this
   have hcs : cmap m L ≤ cSec L := le_cSec_of_ne hL' hLM hne
   have hKL' : K ≤ cmap m L := by
     have h1 : cmap m K ≤ cmap m L := Subgroup.map_mono hKL
-    rwa [(cmap_eq_self_iff K m).2 hmK] at h1
+    rwa [(IVK.Lifted.cmap_eq_iff_normalizer K m).2 hmK] at h1
   have hKc : K ≤ cSec L := hKL'.trans hcs
-  have hperf : ⁅K, K⁆ = K := Th2.commutator_self_of_perfect' K hK.1
+  have hperf : ⁅K, K⁆ = K := LocalAnalysis.UniquenessCase.PartTwo.Seven.ksu3s_commutator_eq_self K hK.1
   have hKK : ⁅K, K⁆ ≤ pPrimeCoreOf 2 K := by
     rw [Subgroup.commutator_le]
     intro a ha b hb
@@ -112,7 +95,7 @@ theorem normal_of_caseI {x y : G} {K T S M : Subgroup G} (h : Th2M1 x y K T S M)
     have : m * l * m⁻¹ ∈ cmap m L := by
       rw [mem_cmap, show m⁻¹ * (m * l * m⁻¹) * m = l by group]; exact hl
     rwa [hcm] at this
-  have hcM : cmap m M = M := (cmap_eq_self_iff M m).2 (Subgroup.le_normalizer hm)
+  have hcM : cmap m M = M := (IVK.Lifted.cmap_eq_iff_normalizer M m).2 (Subgroup.le_normalizer hm)
   have hL' : IsPCompIn 2 M (cmap m L) := by
     have := isPCompIn_cmap hLM m
     rwa [hcM] at this

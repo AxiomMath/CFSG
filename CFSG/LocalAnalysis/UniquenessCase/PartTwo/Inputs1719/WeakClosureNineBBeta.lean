@@ -4,6 +4,8 @@ public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Inputs1719.WeakClosureNi
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Inputs1719.WeakClosureNineBSetting
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Section17.SeventeenFifteenOuterPGL
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Inputs1719.WeakClosureNineNA6Gen
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 
@@ -23,20 +25,6 @@ structure IsBeta {X : Type} [Group X] (L S : Subgroup X) (β : MulAut L →* Equ
 section
 
 variable {L : Type} [Group L]
-
-theorem conj_injective_of_center (h : center L = ⊥) :
-    Function.Injective (MulAut.conj : L →* MulAut L) := by
-  rw [injective_iff_map_eq_one]
-  intro l hl
-  have hc : l ∈ center L := by
-    rw [mem_center_iff]
-    intro g
-    have h1 := congrArg (fun φ : MulAut L => φ g) hl
-    simp only [MulAut.conj_apply, MulAut.one_apply] at h1
-    calc g * l = l * g * l⁻¹ * l := by rw [h1]
-      _ = l * g := by group
-  rw [h, mem_bot] at hc
-  exact hc
 
 theorem conj_conj_inv (l m : L) :
     MulAut.conj (MulAut.conj l⁻¹) (MulAut.conj m) = MulAut.conj (l⁻¹ * m * l) := by
@@ -102,7 +90,7 @@ theorem exists_beta0 {X : Type} [Group X] {L : Subgroup X}
     obtain ⟨y, rfl⟩ := hg
     exact ⟨ψ.symm y, by simp⟩
   have hcard : Nat.card ↥L = 168 :=
-    CFSG.SeitzReduction.LinearPilot.card_of_lieModel_PSL_three_two hL
+    Blueprint.LieModel.card_psl_three_two hL
   have hsimp : IsSimpleGroup ↥L := (CFSG.LieType.Simplicity.fam_PSL_simplicity _ 3 2 1
     (CFSG.Blueprint.LieModel.statedClassicalModel hL (by decide))).2
   have hnc : ¬ IsMulCommutative ↥L := by
@@ -111,7 +99,7 @@ theorem exists_beta0 {X : Type} [Group X] {L : Subgroup X}
     rw [hcard] at hp
     norm_num at hp
   have hcj : Function.Injective (MulAut.conj : ↥L →* MulAut ↥L) :=
-    conj_injective_of_center (TauCeti.IsSimpleGroup.center_eq_bot_of_not_isMulCommutative hnc)
+    conj_inj_of_center_bot (TauCeti.IsSimpleGroup.center_eq_bot_of_not_isMulCommutative hnc)
   have : Finite ↥L := Nat.finite_of_card_ne_zero (by rw [hcard]; norm_num)
   exact ⟨_, hβ₀, fun φ => NFF7.rho_range ▸ ⟨ψ φ, rfl⟩, hcj, range_eq_H0 hβ₀ hβ₀s hcj hcard
     (CFSG.SeitzReduction.LinearPilot.card_mulAut_of_lieModel_PSL_three_two hL)⟩
@@ -123,7 +111,7 @@ theorem exists_isBeta {X : Type} [Group X] {L S : Subgroup X}
   set α₀ := β₀.comp (MulAut.conj : ↥L →* MulAut ↥L) with hα₀def
   have hα₀ : Function.Injective α₀ := hβ₀.comp hcj
   have hcard : Nat.card ↥L = 168 :=
-    CFSG.SeitzReduction.LinearPilot.card_of_lieModel_PSL_three_two hL
+    Blueprint.LieModel.card_psl_three_two hL
   have : Finite ↥L := Nat.finite_of_card_ne_zero (by rw [hcard]; norm_num)
   set Q : Subgroup ↥L := D.comap α₀ with hQ
   have hQcard : Nat.card Q = 8 := by
@@ -151,14 +139,14 @@ theorem exists_isBeta {X : Type} [Group X] {L S : Subgroup X}
     obtain ⟨m₀, rfl⟩ := hh
     exact ⟨l * m₀ * l⁻¹, by rw [hβc]; congr 1; group⟩
   · have hm' : m ∈ S.subgroupOf L := hm
-    rw [hl, mem_map_conj_iff] at hm'
+    rw [hl, burnsideJ27_mem_map_conj] at hm'
     rw [hβc]
     exact hm'
   · obtain ⟨q, rfl⟩ : d ∈ α₀.range := hrange ▸ D_le_H0 hd
     have hq : q ∈ Q := hd
     refine ⟨l * q * l⁻¹, ?_, ?_⟩
     · have h1 : l * q * l⁻¹ ∈ S.subgroupOf L := by
-        rw [hl, mem_map_conj_iff]
+        rw [hl, burnsideJ27_mem_map_conj]
         simpa [mul_assoc] using hq
       exact h1
     · rw [hβc]

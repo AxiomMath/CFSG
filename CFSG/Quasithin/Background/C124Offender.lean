@@ -45,7 +45,7 @@ theorem mem_offenderImagesConjIn_iff {X R : Subgroup G}
     have hA'N : A' ≤ Subgroup.normalizer (V : Set G) := hA'.1.trans (hRX.trans hXN)
     have hnb : autI hV A' ≠ ⊥ := fun h => hA'C ((autI_eq_bot_iff hV hA'N).1 h)
     refine ⟨?_, cjSub g A', autI_cjSub hV (hXN hg) A', g, hg, ?_⟩
-    · rw [← conjAut_eq_map]
+    · rw [← B3.conjAut_eq_map_conj]
       exact B1.conjAut_ne_bot hnb
     · rw [cjSub_inv_cjSub]
       exact hA'
@@ -62,7 +62,7 @@ theorem B2_10_1_stable_in {X R : Subgroup G} (hXN : X ≤ Subgroup.normalizer (V
     obtain ⟨g, hg, B', hB', rfl⟩ := (mem_offenderImagesConjIn_iff hV hXN hRX).1 hB
     have h1 : IsFFStarOffender (autI hV X) B' :=
       isFFStarOffender_mono (autI_mono hV hRX) (offenderImages_isFFStarOffender hV hVR hRN hB')
-    rw [← conjAut_eq_map]
+    rw [← B3.conjAut_eq_map_conj]
     exact B1.isFFStarOffender_conjAut h1 (convI_mem_autI hV hg (hXN hg))
   refine ⟨⟨?_, hoff, ?_, ?_⟩, ?_⟩
   · obtain ⟨B', hB'⟩ := hne
@@ -79,7 +79,7 @@ theorem B2_10_1_stable_in {X R : Subgroup G} (hXN : X ≤ Subgroup.normalizer (V
     set a : MulAut (IntMod V hV) := convI hV ⟨g, hXN hg⟩ with ha
     have haG : a ∈ autI hV X := convI_mem_autI hV hg (hXN hg)
     have hle : FFLe (autI hV X) (B1.conjAut a⁻¹ B₁) B' := by
-      rw [← conjAut_eq_map] at hB₁
+      rw [← B3.conjAut_eq_map_conj] at hB₁
       have := B1.ffLe_conjAut hB₁ ((autI hV X).inv_mem haG)
       rwa [B1.conjAut_inv_conjAut] at this
     have hB'off := offenderImages_isFFStarOffender hV hVR hRN hB'
@@ -87,7 +87,7 @@ theorem B2_10_1_stable_in {X R : Subgroup G} (hXN : X ≤ Subgroup.normalizer (V
       ⟨⟨hle.2.2.1.trans hB'off.1, hle.1.2.1, hle.1.2.2⟩, hB'off.isA2, hle.2.2.1, hle.2.2.2⟩
     obtain ⟨D, hD, hDeq⟩ : B1.conjAut a⁻¹ B₁ ∈ offenderImages hV R := hRst.2.2.2 B' hB' _ hle'
     refine (mem_offenderImagesConjIn_iff hV hXN hRX).2 ⟨g, hg, autI hV D, ⟨D, hD, rfl⟩, ?_⟩
-    rw [← hDeq, ← conjAut_eq_map]
+    rw [← hDeq, ← B3.conjAut_eq_map_conj]
     exact (B1.conjAut_conjAut_inv a B₁).symm
   · exact iSup_le fun B => iSup_le fun hB => iSup_le fun _ => le_iSup₂_of_le B (hoff B hB) le_rfl
 

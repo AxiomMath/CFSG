@@ -4,6 +4,9 @@ public import CFSG.RankThree.PartTwo.Sec21.Holder214ThetaGen
 public import CFSG.RankThree.PartTwo.KFacts.ONanKS152J2InvolNine
 public import CFSG.RankThree.PartTwo.KFacts.KS17J2AutOuter
 public import CFSG.RankThree.PartTwo.KFacts.KS14HJNative
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Shared.Sporadic.J2
 
 public section
 
@@ -37,7 +40,7 @@ theorem evenThetaFacts_of_j2 {X : Type} [Group X] [Finite X]
     (hX : Nonempty (X ≃* NativeSporadic.J2)) : EvenThetaFacts X := by
   obtain ⟨e⟩ := hX
   exact evenThetaFacts_of_fixNine
-    (KS14.center_eq_bot_of_mulEquiv e KS14.Native.center_nativeJ2_eq_bot)
+    (GorensteinWalter.center_eq_bot_of_mulEquiv e Sec13.RonanStep131b.j2_center_eq_bot)
     (fun σ hσ => ks17J2AutThree_of_outer
       CFSG.ComponentClassification.J2Cover.ctuc_j2_full_automorphism_permutation_model.2.2.2.2.2
       X ⟨e⟩ σ hσ)

@@ -4,6 +4,9 @@ public import CFSG.GH74.GLS.C3.Prop121.CentralQuot
 public import CFSG.GH74.GLS.C3.Prop121.GW5Three
 public import CFSG.GH74.GLS.C3.Prop121.A6Cover
 public import CFSG.GH74.GLS.C3.Prop121.Fin6Clause
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
 
 public section
 
@@ -31,7 +34,7 @@ theorem exists_hom_alt6
     intro m hm
     obtain ⟨i, rfl⟩ := mem_zpowers_iff.1 hm
     rw [← zpow_natCast, ← zpow_mul, Int.mul_comm, zpow_mul, zpow_natCast, ht₃, one_zpow]
-  have hN3 : Nat.card ↥(zpowers t₀) = 3 := card_zpowers_three ht₃ ht₁
+  have hN3 : Nat.card ↥(zpowers t₀) = 3 := card_zpowers_of_cube_one ht₃ ht₁
   have hO : CFSG.pPrimeCore 2 (M ⧸ zpowers t₀) = ⊥ := pPrimeCore_eq_bot_of_forall _ hN hodd
   have hPcard : Nat.card ↥(P : Subgroup M) = 8 := by
     rw [Nat.card_congr eP.toEquiv, DihedralGroup.nat_card]
@@ -99,7 +102,7 @@ theorem exists_complement_five {t₀ : M} (hc : ∀ m : M, m * t₀ = t₀ * m) 
     exact ((show Commute m' t₀ from hc m').zpow_right i).eq
   have hk3 : IsPGroup 3 ↥η.ker := by
     rw [hker]
-    exact IsPGroup.of_card (n := 1) (by rw [card_zpowers_three ht₃ ht₁]; norm_num)
+    exact IsPGroup.of_card (n := 1) (by rw [card_zpowers_of_cube_one ht₃ ht₁]; norm_num)
   have hηa3 : η ea ^ 3 = 1 := by
     rw [← map_pow]
     exact MonoidHom.mem_ker.1 (hker ▸ hea3)

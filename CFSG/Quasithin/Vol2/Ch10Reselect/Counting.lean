@@ -39,6 +39,7 @@ public import Mathlib.Tactic.Polynomial.Basic
 public import Mathlib.Tactic.ReduceModChar
 public import Mathlib.Topology.Sheaves.Init
 public import Std.Tactic.BVDecide.Normalize.Prop
+import CFSG.Mathlib.Data.ZMod.Basic
 
 public section
 
@@ -54,12 +55,6 @@ private theorem rearr_three {G : Type*} [Group G] {A B C A' B' C' : G}
     _ = A * A' * B * (C * B') * C' := by simp only [mul_assoc]
     _ = A * A' * B * (B' * C) * C' := by rw [h3]
     _ = A * A' * (B * B') * (C * C') := by simp only [mul_assoc]
-
-private theorem pow_val_add' {G : Type*} [Group G] {r : ℕ} [NeZero r] {g : G}
-    (hg : orderOf g = r) (x y : ZMod r) : g ^ (x + y).val = g ^ x.val * g ^ y.val := by
-  have key := pow_mod_orderOf g (x.val + y.val)
-  rw [hg] at key
-  rw [ZMod.val_add, key, pow_add]
 
 theorem exists_orderOf_eq_mem_centralizer {G : Type*} [Group G] [Finite G] {r : ℕ} [Fact r.Prime]
     {P H : Subgroup G} (hP : IsPGroup r P) (hPH : P ≤ Subgroup.normalizer (H : Set G))
@@ -122,7 +117,7 @@ theorem exists_elemAbelian_card_pow_three {G : Type*} [Group G] [Finite G] {r : 
       a ^ (x + x').val * b ^ (y + y').val * c ^ (z + z').val =
         a ^ x.val * b ^ y.val * c ^ z.val * (a ^ x'.val * b ^ y'.val * c ^ z'.val) := by
     intro x y z x' y' z'
-    rw [pow_val_add' ha, pow_val_add' hb, pow_val_add' hc]
+    rw [pow_val_add_zmod ha, pow_val_add_zmod hb, pow_val_add_zmod hc]
     exact (rearr_three (hab'.pow_pow x'.val y.val).symm.eq (hac'.pow_pow x'.val z.val).symm.eq
       (hbc'.pow_pow y'.val z.val).symm.eq).symm
   let φ : Multiplicative (ZMod r × ZMod r × ZMod r) →* G :=

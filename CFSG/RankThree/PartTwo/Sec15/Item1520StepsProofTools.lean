@@ -17,22 +17,6 @@ open CFSG CFSG.RankThree CFSG.RankThree.PartTwo CFSG.RankThree.PartTwo.Sec13
 
 variable {G : Type} [Group G] [Finite G]
 
-omit [Finite G] in
-theorem isElemAbelian_subgroupOf {p : ℕ} {E : Subgroup G} (K : Subgroup G)
-    (hE : CFSG.Assembly.IsElemAbelian p E) : CFSG.Assembly.IsElemAbelian p (E.subgroupOf K) :=
-  CFSG.Open.IsElemAbelian.subgroupOf hE K
-
-omit [Finite G] in
-theorem card_subgroupOf_inf (H K : Subgroup G) :
-    Nat.card ↥((H ⊓ K).subgroupOf K) = Nat.card ↥(H ⊓ K) :=
-  Nat.card_congr (Subgroup.subgroupOfEquivOfLe inf_le_right).toEquiv
-
-theorem isoLThreePi_of_mulEquiv {S T : Type} [Group S] [Group T] (e : S ≃* T) {p n : ℕ}
-    [Fact p.Prime] (h : Sec4.IsoLThreePi T p n) : Sec4.IsoLThreePi S p n := by
-  rcases h with ⟨h1, ⟨f⟩⟩ | ⟨h2, ⟨f⟩⟩
-  · exact Or.inl ⟨h1, ⟨e.trans f⟩⟩
-  · exact Or.inr ⟨h2, ⟨e.trans f⟩⟩
-
 theorem theta_eq_bot_of_isSimpleGroup {L : Subgroup G} {c : G}
     (hL : L ∈ thetaComponentsAt 3 c) (hs : IsSimpleGroup ↥L) :
     aschbacherSolvableCore 3 ↥L = ⊥ := by
@@ -72,7 +56,7 @@ omit [Finite G] in
 theorem isoLThreePi_of_theta_eq_bot {K : Subgroup G} (hθ : aschbacherSolvableCore 3 ↥K = ⊥)
     {p e : ℕ} [Fact p.Prime] (h : Sec4.IsoLThreePi (↥K ⧸ aschbacherSolvableCore 3 ↥K) p e) :
     Sec4.IsoLThreePi ↥K p e :=
-  isoLThreePi_of_mulEquiv
+  Sec14.isoLThreePi_of_mulEquiv148
     (QuotientGroup.quotientBot.symm.trans (QuotientGroup.quotientMulEquivOfEq hθ.symm)) h
 
 theorem iso_of (h1517 : Step1517R) {A : Subgroup G} {c : G} {L Y : Subgroup G}

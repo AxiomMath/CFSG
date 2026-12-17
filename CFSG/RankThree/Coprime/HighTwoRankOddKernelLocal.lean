@@ -1,6 +1,7 @@
 module
 
 public import CFSG.RankThree.Coprime.HighTwoRankOddKernel
+import CFSG.Mathlib.GroupTheory.IsPerfect
 
 public section
 

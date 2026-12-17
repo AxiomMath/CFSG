@@ -2,6 +2,12 @@ module
 
 public import CFSG.LocalAnalysis.SeitzReduction.LinearPilotQ2LFiveCMatch
 public import CFSG.LocalAnalysis.SeitzReduction.LinearPilotQ2LFiveEEnd
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
+import CFSG.Shared.Blueprint.Catalog
+import CFSG.Shared.LocalAnalysis.ComponentInitial.LinearCoverModel_2
+import CFSG.Shared.Mathlib.SetTheory.Cardinal.Finite_2
 
 public section
 
@@ -55,12 +61,6 @@ theorem card_specialLinearGroup_three_of_card_four {F : Type} [Field F] (hF : Na
   classical
   rw [Matrix.card_SL_field, hq]
   decide
-
-theorem card_dvd_of_lieModel_PSL_three_four {X : Type} [Group X] (hX : LieModel X .PSL 3 2 2) :
-    Nat.card X ∣ 60480 := by
-  obtain ⟨F, _, _, hF, ⟨ψ⟩⟩ := LinearCover.exists_mulEquiv_projectiveSL_of_lieModel hX
-  rw [Nat.card_congr ψ.toEquiv, ← card_specialLinearGroup_three_of_card_four (by rw [hF]; norm_num)]
-  exact Subgroup.card_quotient_dvd_card _
 
 end Helpers
 
@@ -151,7 +151,7 @@ theorem false_of_fieldKind_of_gOne_five
   have hCG₁ : C ≤ G₁ := map_subtype_le _
   have hTDmap : TD.map π = D.subgroupOf L := Subgroup.map_comap_eq_self_of_surjective hπs _
   have hDsub : ⁅D.subgroupOf L, D.subgroupOf L⁆ = D.subgroupOf L :=
-    CFSG.SeitzReduction.commutator_subgroupOf_eq_self hDL hDperf
+    commutator_subgroupOf_self hDL hDperf
   have hTDperf : ⁅TD, TD⁆ = TD := by
     apply Subgroup.map_injective hπinj
     rw [Subgroup.map_commutator, hTDmap, hDsub]
@@ -164,14 +164,14 @@ theorem false_of_fieldKind_of_gOne_five
       ((TD.equivMapOfInjective π hπinj).trans (MulEquiv.subgroupCongr hTDmap))).trans
       ((subgroupOfEquivOfLe hDL).trans φD)
   have hcardSL : Nat.card (Matrix.SpecialLinearGroup (Fin 3) K) = 168 :=
-    card_specialLinearGroup_three_of_card_two hK
+    card_specialLinearGroup_fin_three_eq hK
   have hcardC : Nat.card C = 168 := by rw [Nat.card_congr φC.toEquiv, hcardSL]
   have hcardD : Nat.card D = 168 := by rw [Nat.card_congr φD.toEquiv]; exact hcardSL
   have hZSL : center (Matrix.SpecialLinearGroup (Fin 3) K) = ⊥ := by
     rw [eq_bot_iff]
     intro z hz
     exact (mem_bot).2 (eq_one_of_mem_center_specialLinearGroup_of_card_two hK hz)
-  have hZC : center C = ⊥ := F4Pilot.center_eq_bot_congr φC.symm hZSL
+  have hZC : center C = ⊥ := center_eq_bot_congr φC.symm hZSL
   have hCX : C ≤ centralizer (modelToG e X₀ : Set G) := by
     rintro _ ⟨c, hc, rfl⟩
     rw [mem_centralizer_iff]
@@ -288,7 +288,7 @@ theorem false_of_fieldKind_of_gOne_five
       Nat.card_congr (subgroupOfEquivOfLe hCtX).toEquiv,
       Subgroup.card_map_of_injective (f := (MulAut.conj t).toMonoidHom) (MulAut.conj t).injective,
       hcardC]
-  have hZCb : center Cb = ⊥ := F4Pilot.center_eq_bot_congr
+  have hZCb : center Cb = ⊥ := center_eq_bot_congr
     ((subgroupOfEquivOfLe hCX).symm.trans (F4Pilot.mapMkEquivOfInfEqBot _ _ hCO)) hZC
   have hcomm' : Cb' ≤ centralizer (Cb : Set (centralizer (modelToG e X₀ : Set G) ⧸
       oddCore (centralizer (modelToG e X₀ : Set G)))) := by
@@ -313,16 +313,16 @@ theorem false_of_fieldKind_of_gOne_five
   have hCbK : Cb ≤ Kc := by
     rw [← hcore]
     refine CFSG.Quasithin.le_perfectCore_of_perfect le_top ?_
-    rw [hCbdef, ← map_commutator, CFSG.SeitzReduction.commutator_subgroupOf_eq_self hCX hCperf]
+    rw [hCbdef, ← map_commutator, commutator_subgroupOf_self hCX hCperf]
   have hCb'K : Cb' ≤ Kc := by
     rw [← hcore]
     refine CFSG.Quasithin.le_perfectCore_of_perfect le_top ?_
     rw [hCb'def, ← map_commutator,
-      CFSG.SeitzReduction.commutator_subgroupOf_eq_self hCtX hCtperf]
-  have hsup := card_sup_eq_mul_of_le_centralizer_of_inf_eq_bot hcomm' hinf
+      commutator_subgroupOf_self hCtX hCtperf]
+  have hsup := card_sup_of_commute hcomm' hinf
   rw [hcardCb, hcardCb'] at hsup
   have hdvd : 168 * 168 ∣ Nat.card Kc := hsup ▸ Subgroup.card_dvd_of_le (sup_le hCbK hCb'K)
-  have h60 := hdvd.trans (card_dvd_of_lieModel_PSL_three_four hmodel)
+  have h60 := hdvd.trans (OddStandard.HigherRank.YamadaG23.l2_card_dvd_L34 hmodel)
   omega
 
 end KMTwo

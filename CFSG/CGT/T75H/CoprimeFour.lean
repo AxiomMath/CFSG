@@ -3,6 +3,7 @@ module
 public import CFSG.Dihedral.DisconnectedInvolutionGraph.OddFourActorFixedGeneration
 public import CFSG.Dihedral.DisconnectedInvolutionGraph.CommutingInvolutionClosure
 public import CFSG.Dihedral.DisconnectedInvolutionGraph.SubgroupConjugationAction
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
 
 public section
 

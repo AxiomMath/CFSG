@@ -1,6 +1,8 @@
 module
 
 public import CFSG.ClassicalGroups.Symplectic.StatedSpTransport
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -25,21 +27,6 @@ open Matrix
       Nat.card M = Nat.card (fixedSub M (L₁ : Set X)) ^ 2
 
 section Lemmas
-
-theorem a2_Ssp_mul {K V : Type*} [Field K] [AddCommGroup V] [Module K V]
-    {B : LinearMap.BilinForm K V} (hB : B.IsAlt) {v w w' : V} (hw : B v w = 0)
-    (hw' : B v w' = 0) (c c' : K) :
-    Ssp hB v w c * Ssp hB v w' c' = Ssp hB v (w + w') (c + c' + B w' w) :=
-  Subtype.ext (siegel_mul hB hw hw' c c')
-
-theorem a2_Ssp_conj {K V : Type*} [Field K] [AddCommGroup V] [Module K V]
-    {B : LinearMap.BilinForm K V} (hB : B.IsAlt) (T : Gsp B) (v w : V) (c : K) :
-    T * Ssp hB v w c * T⁻¹ = Ssp hB (T.app v) (T.app w) c :=
-  Subtype.ext (siegel_conj hB T.2 v w c)
-
-theorem a2_Tsp_zero {K V : Type*} [Field K] [AddCommGroup V] [Module K V]
-    {B : LinearMap.BilinForm K V} (hB : B.IsAlt) (v : V) : Tsp hB v 0 = 1 :=
-  Subtype.ext (symplecticTransvection_zero hB v)
 
 theorem a2_form_Ssp_app {K V : Type*} [Field K] [AddCommGroup V] [Module K V]
     {B : LinearMap.BilinForm K V} (h2 : (2 : K) = 0) (hB : B.IsAlt) {u w : V}
@@ -85,16 +72,6 @@ theorem a2_comm_mul_apply {X M : Type*} [Group X] [AddCommGroup M] [DistribMulAc
     (x y : X) (m : M) : comm M (x * y) m = comm M x (y • m) + comm M y m := by
   simp only [comm_apply, mul_smul]
   abel
-
-theorem a2_card_sup_le {M : Type*} [AddCommGroup M] [Finite M] (A B : AddSubgroup M) :
-    Nat.card (A ⊔ B : AddSubgroup M) ≤ Nat.card A * Nat.card B := by
-  rw [← Nat.card_prod]
-  refine Nat.card_le_card_of_surjective
-    (fun p : A × B => (⟨p.1.1 + p.2.1, AddSubgroup.add_mem_sup p.1.2 p.2.2⟩ :
-      (A ⊔ B : AddSubgroup M))) ?_
-  rintro ⟨z, hz⟩
-  obtain ⟨a, ha, b, hb, rfl⟩ := AddSubgroup.mem_sup.mp hz
-  exact ⟨(⟨a, ha⟩, ⟨b, hb⟩), rfl⟩
 
 theorem a2_card_range_comm_mul_le {X M : Type*} [Group X] [AddCommGroup M] [Finite M]
     [DistribMulAction X M] (x y : X) :
@@ -186,7 +163,7 @@ theorem stroth_2_1_a2_of_fixed (H : FixedNonA2Fact) {m : ℕ} {K : Type} [Field 
   have hψx' : toGsp φ hφ x' = Ssp hB u (w + T.app w) (spForm m K (T.app w) w) := by
     rw [hx']
     simp only [map_mul, map_inv]
-    rw [ht, ← hgeq, a2_Ssp_conj, hTu, a2_Ssp_mul hB hw hBuw' 0 0]
+    rw [ht, ← hgeq, Alternating.Ssp_conj, hTu, Alternating.Ssp_mul_Ssp hB hw hBuw' 0 0]
     simp only [zero_add]
   have hwu'' : spForm m K u (w + T.app w) = 0 := by
     rw [map_add, hw, hBuw', add_zero]

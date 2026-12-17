@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.SeitzReduction.SymplecticPilotQ2OmegaCT
+import CFSG.Shared.LieType.Universal.SpinOmega.Center
 
 public section
 
@@ -264,12 +265,12 @@ variable {n : ℕ} {K : Type} [Field K] (hn : 3 ≤ n)
 theorem rootD_mem_rankOne (k : Fin n) (c : Multiplicative K) :
     rootD K hn k c ∈ CFSG.LieType.CurtisTits.rankOne (plusRootGroup n K hn) k := by
   rw [CFSG.LieType.CurtisTits.rankOne, plusRootGroup_single]
-  exact mem_sup_left ⟨c, rfl⟩
+  exact Subgroup.mem_sup_left ⟨c, rfl⟩
 
 theorem negRootD_mem_rankOne (k : Fin n) (c : Multiplicative K) :
     negRootD K hn k c ∈ CFSG.LieType.CurtisTits.rankOne (plusRootGroup n K hn) k := by
   rw [CFSG.LieType.CurtisTits.rankOne, plusRootGroup_neg_single]
-  exact mem_sup_right ⟨c, rfl⟩
+  exact Subgroup.mem_sup_right ⟨c, rfl⟩
 
 theorem peTorusWord_mem_levi {a b : Fin n} {J : Finset (Fin n)} (hJa : a ∈ J) (hJb : b ∈ J) :
     peTorusWord K hn a b ∈ CFSG.LieType.CurtisTits.levi (plusRootGroup n K hn) J := by

@@ -8,6 +8,7 @@ public import CFSG.LocalAnalysis.UniquenessCase.Lie.BorelSU
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Facts13
 public import CFSG.Quasithin.Vol2.Ch12Sec6P31WXU3P
 public import CFSG.Blueprint.LieModelAPI
+import CFSG.Shared.Mathlib.GroupTheory.Sylow_4
 
 public section
 
@@ -100,7 +101,7 @@ private theorem exists_permuting_of_odd_prime_card {W U T : Subgroup G} {q : ℕ
     rw [show A = Subgroup.zpowers (a : G) from rfl, Subgroup.zpowers_le]
     exact a.2
   have hdisj : Disjoint U A :=
-    UC22.uc22pw_disjoint_of_odd (N := U) (A := A) hU2 (by rw [hAcard]; exact hqodd)
+    burnsideAut_disjoint_of_odd (S := U) (H := A) hU2 (by rw [hAcard]; exact hqodd)
   have hUA : (U : Set G) * (A : Set G) = (W : Set G) :=
     CFSG.AGLEmbeddingD2.Tits.OrdinaryProofs.SylowAltSix.set_mul_eq_of_card U A W
       hUW hAW (disjoint_iff.mp hdisj)
@@ -156,7 +157,7 @@ private theorem transfer_preimage
   have hWXcard : Nat.card WX = q * Nat.card S := by
     rw [show WX = (C.comap (QuotientGroup.mk' SN)).map NX.subtype from rfl,
       Subgroup.card_map_of_injective NX.subtype_injective,
-      CFSG.Timmesfeld.Bridge.card_comap_mk'_eq (H := ↥NX) (J := SN) C, hCcard,
+      HardMathSupport.Timmesfeld.Balance.Alt.card_comap_mk (M := ↥NX) (O := SN) C, hCcard,
       Nat.card_congr (Subgroup.subgroupOfEquivOfLe (Subgroup.le_normalizer (H := S))).toEquiv,
       Nat.mul_comm]
   let WL : Subgroup Lg := WX.comap π
@@ -170,11 +171,11 @@ private theorem transfer_preimage
   have hWLcard : Nat.card WL = q * Nat.card U₁ := by
     have h1 : Nat.card WL = Nat.card (CFSG.pCore 2 Lg) * Nat.card WX := by
       rw [show WL = WX.comap π from rfl,
-        CFSG.Timmesfeld.Bridge.card_comap_mk'_eq (J := CFSG.pCore 2 Lg) WX]
+        HardMathSupport.Timmesfeld.Balance.Alt.card_comap_mk (O := CFSG.pCore 2 Lg) WX]
     have h2 : Nat.card U₁ = Nat.card (CFSG.pCore 2 Lg) * Nat.card S := by
       calc Nat.card U₁ = Nat.card (S.comap π) := by rw [hcompS]
         _ = Nat.card (CFSG.pCore 2 Lg) * Nat.card S := by
-          rw [CFSG.Timmesfeld.Bridge.card_comap_mk'_eq (J := CFSG.pCore 2 Lg) S]
+          rw [HardMathSupport.Timmesfeld.Balance.Alt.card_comap_mk (O := CFSG.pCore 2 Lg) S]
     rw [h1, hWXcard, h2]; ring
   have hWLmem : ∀ y : Lg, y ∈ WL ↔ π y ∈ NX ∧ y ^ q ∈ U₁ := by
     intro y
@@ -232,8 +233,8 @@ private theorem transfer_preimage
       have hyN : y ∈ Subgroup.normalizer (U₁ : Set Lg) := hcomapNX_le hyW.1
       have hxN : ((y : Lg) : G) ∈
           Subgroup.normalizer ((T ⊓ L : Subgroup G) : Set G) :=
-        CFSG.RankThree.PartTwo.Sec10.Sec10XProof.mem_normalizer_of_mem_normalizer_subgroupOf
-          (K := (T ⊓ L : Subgroup G)) (H := L) inf_le_right hyN
+        ggMem_normalizer_of_mem_normalizer_subgroupOf
+          (U := (T ⊓ L : Subgroup G)) (H := L) inf_le_right hyN
       have hq : ((y ^ q : Lg) : G) ∈ (T ⊓ L : Subgroup G) :=
         (Subgroup.mem_subgroupOf (H := (T ⊓ L : Subgroup G)) (K := L)).1 hyW.2
       exact ⟨hxN, y.2, by simpa using hq⟩

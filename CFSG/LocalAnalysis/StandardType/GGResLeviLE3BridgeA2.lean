@@ -21,6 +21,7 @@ public import CFSG.LocalAnalysis.StandardType.GGRemTableBLExcReduction
 public import CFSG.LocalAnalysis.StandardType.GGTableBThreeTBE6
 public import CFSG.LocalAnalysis.StandardType.GGTableBThreeTBTwE6
 public import CFSG.LocalAnalysis.StandardType.GGTableBUnitTvSixQ2
+import CFSG.Mathlib.Logic.Relation
 
 public section
 
@@ -31,29 +32,6 @@ open CFSG.ClassicalGroups.UnitaryFlag
 
 attribute [-instance] instAddCommGroupOfIsSimpleAddGroupOfIsNilpotent
 
-theorem l05nBL_isTree {Jn Λa : Type} [Fintype Jn] [DecidableEq Jn] [Fintype Λa]
-    [DecidableEq Λa] {M : CoxeterMatrix (Jn ⊕ Λa)} {C : Matrix (Jn ⊕ Λa) (Jn ⊕ Λa) ℤ}
-    (hW : GGIsWeylMatrix M) (hC : GGIntCartan M C) :
-    (TauCeti.diagramGraph C).IsTree := by
-  classical
-  have hadj := l05nBL_graph_adj (M := M) (C := C) hW hC
-  have hFT : TauCeti.IsFiniteType C :=
-    isFiniteType_of_ggIsWeylMatrixFixed (l05nBL_weylFixed hW) hC
-  have hpre : (TauCeti.diagramGraph C).Preconnected := by
-    intro i j
-    rw [SimpleGraph.reachable_iff_reflTransGen]
-    exact l05nBL_rtg_mono (fun u v huv => (hadj u v).2 huv) (ggRC_weyl_connected hW i j)
-  have hconn : (TauCeti.diagramGraph C).Connected :=
-    (SimpleGraph.connected_iff _).2 ⟨hpre, l05nBL_nonempty hW⟩
-  exact TauCeti.IsFiniteType.isTree_diagramGraph hFT hconn
-
-theorem l05nBL_rtg_map {α β : Type} {r : α → α → Prop} {p : β → β → Prop}
-    (f : α → β) (h : ∀ a b, r a b → p (f a) (f b)) {a b : α}
-    (hab : Relation.ReflTransGen r a b) : Relation.ReflTransGen p (f a) (f b) := by
-  induction hab with
-  | refl => exact Relation.ReflTransGen.refl
-  | tail _ hbc ih => exact ih.tail (h _ _ hbc)
-
 theorem l05nBL_reach_J {Jn Λa : Type} [Fintype Jn] [DecidableEq Jn] [Fintype Λa]
     [DecidableEq Λa] {M : CoxeterMatrix (Jn ⊕ Λa)} {C : Matrix (Jn ⊕ Λa) (Jn ⊕ Λa) ℤ}
     (hW : GGIsWeylMatrix M) (hC : GGIntCartan M C) (a : Λa) {i j : Jn}
@@ -61,42 +39,13 @@ theorem l05nBL_reach_J {Jn Λa : Type} [Fintype Jn] [DecidableEq Jn] [Fintype Λ
     ((TauCeti.diagramGraph C).induce ({Sum.inr a}ᶜ : Set (Jn ⊕ Λa))).Reachable
       ⟨Sum.inl i, by simp⟩ ⟨Sum.inl j, by simp⟩ := by
   rw [SimpleGraph.reachable_iff_reflTransGen]
-  refine l05nBL_rtg_map
+  refine tenLinAux_reflTransGen_lift
     (fun u : Jn => (⟨Sum.inl u, by simp⟩ :
       {x : Jn ⊕ Λa // x ∈ ({Sum.inr a}ᶜ : Set (Jn ⊕ Λa))})) ?_ h
   intro u v huv
   rw [SimpleGraph.induce_adj]
-  exact (l05nBL_graph_adj (M := M) (C := C) hW hC (Sum.inl u) (Sum.inl v)).2
+  exact (l05nTn_graph_adj (M := M) (C := C) hW hC (Sum.inl u) (Sum.inl v)).2
     ⟨fun h => huv.1 (Sum.inl.inj h), huv.2⟩
-
-theorem l05nBL_J_unique {Jn Λa : Type} [Fintype Jn] [DecidableEq Jn] [Fintype Λa]
-    [DecidableEq Λa] {M : CoxeterMatrix (Jn ⊕ Λa)} {C : Matrix (Jn ⊕ Λa) (Jn ⊕ Λa) ℤ}
-    (hW : GGIsWeylMatrix M) (hC : GGIntCartan M C)
-    (hJ : ∀ i j : Jn, Relation.ReflTransGen
-      (fun u v : Jn => u ≠ v ∧ M.M (Sum.inl u) (Sum.inl v) ≠ 2) i j)
-    (a : Λa) (j j' : Jn) (hj : M.M (Sum.inr a) (Sum.inl j) ≠ 2)
-    (hj' : M.M (Sum.inr a) (Sum.inl j') ≠ 2) : j = j' := by
-  classical
-  have htree := l05nBL_isTree (M := M) (C := C) hW hC
-  have hadj := l05nBL_graph_adj (M := M) (C := C) hW hC
-  have hnb1 : (TauCeti.diagramGraph C).Adj (Sum.inr a) (Sum.inl j) :=
-    (hadj _ _).2 ⟨Sum.inr_ne_inl, hj⟩
-  have hnb2 : (TauCeti.diagramGraph C).Adj (Sum.inr a) (Sum.inl j') :=
-    (hadj _ _).2 ⟨Sum.inr_ne_inl, hj'⟩
-  let x : ↥((TauCeti.diagramGraph C).neighborSet (Sum.inr a)) :=
-    ⟨Sum.inl j, (SimpleGraph.mem_neighborSet _ _ _).2 hnb1⟩
-  let y : ↥((TauCeti.diagramGraph C).neighborSet (Sum.inr a)) :=
-    ⟨Sum.inl j', (SimpleGraph.mem_neighborSet _ _ _).2 hnb2⟩
-  have heq : (TauCeti.IsTree.neighborSetEquivConnectedComponentCompl htree (Sum.inr a)) x =
-      (TauCeti.IsTree.neighborSetEquivConnectedComponentCompl htree (Sum.inr a)) y := by
-    rw [TauCeti.IsTree.neighborSetEquivConnectedComponentCompl_apply,
-      TauCeti.IsTree.neighborSetEquivConnectedComponentCompl_apply]
-    exact SimpleGraph.ConnectedComponent.sound
-      (l05nBL_reach_J (M := M) (C := C) hW hC a (hJ j j'))
-  have hval : (x : Jn ⊕ Λa) = (y : Jn ⊕ Λa) :=
-    congrArg Subtype.val ((TauCeti.IsTree.neighborSetEquivConnectedComponentCompl htree
-      (Sum.inr a)).injective heq)
-  exact Sum.inl.inj hval
 
 theorem l05nBL_attach_unique {Jn Λa : Type} [Fintype Jn] [DecidableEq Jn] [Fintype Λa]
     [DecidableEq Λa] {M : CoxeterMatrix (Jn ⊕ Λa)} {C : Matrix (Jn ⊕ Λa) (Jn ⊕ Λa) ℤ}
@@ -110,18 +59,18 @@ theorem l05nBL_attach_unique {Jn Λa : Type} [Fintype Jn] [DecidableEq Jn] [Fint
       (fun u v : Λa => u ≠ v ∧ M.M (Sum.inr u) (Sum.inr v) ≠ 2) v0 v1) :
     v0 = v1 ∧ j0 = j1 := by
   classical
-  have htree := l05nBL_isTree (M := M) (C := C) hW hC
-  have hadj := l05nBL_graph_adj (M := M) (C := C) hW hC
+  have htree := l05nTB_isTree (M := M) (C := C) hW hC
+  have hadj := l05nTn_graph_adj (M := M) (C := C) hW hC
   by_cases hv : v0 = v1
   · subst v1
-    exact ⟨rfl, l05nBL_J_unique (M := M) (C := C) hW hC hJ v0 j0 j1 hj0 hj1⟩
+    exact ⟨rfl, l05nTB_J_unique (M := M) (C := C) hW hC hJ v0 j0 j1 hj0 hj1⟩
   · exfalso
     let G := TauCeti.diagramGraph C
     let sAdd : Set (Jn ⊕ Λa) := Set.range (Sum.inr : Λa → Jn ⊕ Λa)
     have hpathH : Relation.ReflTransGen (G.induce sAdd).Adj
         (⟨Sum.inr v0, ⟨v0, rfl⟩⟩ : {x : Jn ⊕ Λa // x ∈ sAdd})
         (⟨Sum.inr v1, ⟨v1, rfl⟩⟩ : {x : Jn ⊕ Λa // x ∈ sAdd}) :=
-      l05nBL_rtg_map (fun u : Λa => (⟨Sum.inr u, ⟨u, rfl⟩⟩ : {x : Jn ⊕ Λa // x ∈ sAdd}))
+      tenLinAux_reflTransGen_lift (fun u : Λa => (⟨Sum.inr u, ⟨u, rfl⟩⟩ : {x : Jn ⊕ Λa // x ∈ sAdd}))
         (fun a b hab => by
           rw [SimpleGraph.induce_adj]
           exact (hadj _ _).2 ⟨fun h => hab.1 (Sum.inr.inj h), hab.2⟩) hpath
@@ -377,7 +326,7 @@ theorem exists_theta_center_of_unitary {G : Type} [Group G] {L : Subgroup G}
       obtain ⟨c, hc⟩ :=
         (UnitTB.projMk_eq_one_iff (n := n) (d := d) (K := F)
           (by omega : 0 < d)).mp hs
-      have hcenter : s ∈ Subgroup.center SU := SmallU.mem_center_of_scalar hc
+      have hcenter : s ∈ Subgroup.center SU := ggQTUf_scalar_mem_center hc
       have hφcenter : φ s ∈ Z := by
         rw [Subgroup.mem_center_iff]
         intro l
@@ -450,7 +399,7 @@ theorem ggHasLabel_of_unitaryModel {G : Type} [Group G] {X : Subgroup G}
       CFSG.ComponentClassification.PerfectCentralQuotient.equivalence φ hM.surj (by
         intro g hg
         obtain ⟨c, hc⟩ := hM.ker g (MonoidHom.mem_ker.mp hg)
-        exact CFSG.StandardType.SmallU.mem_center_of_scalar hc)
+        exact ggQTUf_scalar_mem_center hc)
     let eC : (unitarySU 2 n F 3 ⧸ Subgroup.center (unitarySU 2 n F 3)) ≃*
         unitaryPSU hM.field 3 :=
       QuotientGroup.quotientMulEquivOfEq hcenter
@@ -697,7 +646,7 @@ theorem GGResHyp.centralizer_J_le_D_of_unitary
     CFSG.Open.IsElemAbelian.comm hBs (hBBs he) hcBs
   obtain ⟨k, hk⟩ := IsPGroup.iff_card.mp (CFSG.Open.IsElemAbelian.isPGroup
     (CFSG.Open.IsElemAbelian.mono hBs hBBs : IsElemAbelian p B))
-  have hsupcard := isElemAbelian_sup_zpowers_of_card hp
+  have hsupcard := LocalAnalysis.GLTheoremA.isElemAbelian_sup_zpowers_of_card hp
     (CFSG.Open.IsElemAbelian.mono hBs hBBs) hk hcp hcB hcomm
   have hsup_eq : B ⊔ Subgroup.zpowers c = Bs := by
     refine Subgroup.eq_of_le_of_card_ge (sup_le hBBs (Subgroup.zpowers_le.mpr hcBs)) ?_

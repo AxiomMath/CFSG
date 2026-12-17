@@ -119,3 +119,62 @@ theorem ggCartanFaithful_of_isFiniteType [Fact p.Prime] (hp2 : p ≠ 2) {M : Cox
 end Faithful
 
 end CFSG.StandardType
+
+end
+
+namespace CFSG.StandardType.F4Model
+open CFSG.LieType.Chevalley
+open CFSG.Blueprint.Chevalley
+open CFSG.LieType.RootSystem
+
+public theorem _root_.CFSG.StandardType.OrthF3.ct_od_coxeterMatrix_F4 : coxeterMatrix (isFiniteType_cartan Tag.F4) = CoxeterMatrix.F₄ := by
+  have hC : GGIntCartan CoxeterMatrix.F₄ (Tag.cartan .F4) := by
+    refine ⟨by decide, fun i j hij => ?_⟩
+    fin_cases i <;> fin_cases j <;> first | exact absurd rfl hij | decide
+  exact coxeterMatrix_eq_of_ggIntCartan (isFiniteType_cartan Tag.F4) hC
+
+end CFSG.StandardType.F4Model
+
+namespace CFSG.StandardType
+open CFSG.Blueprint.Chevalley
+open CFSG.LieType.Chevalley
+open CFSG.LieType.RootSystem
+
+public theorem pnx_hmat_F4 :
+    CoxeterMatrix.F₄ = coxeterMatrix (isFiniteType_cartan .F4) :=
+  (coxeterMatrix_eq_of_ggIntCartan (isFiniteType_cartan .F4) pnx_ggIntCartan_F4).symm
+
+end CFSG.StandardType
+
+namespace CFSG.StandardType
+open CFSG.Blueprint.Chevalley
+open CFSG.LieType.Chevalley
+open CFSG.LieType.RootSystem
+
+public theorem pnx_hmat_E6 :
+    CoxeterMatrix.E₆ = coxeterMatrix (isFiniteType_cartan .E6) :=
+  (coxeterMatrix_eq_of_ggIntCartan (isFiniteType_cartan .E6) pnx_ggIntCartan_E6).symm
+
+end CFSG.StandardType
+
+namespace CFSG.StandardType
+open CFSG.Blueprint.Chevalley
+open CFSG.LieType.Chevalley
+open CFSG.LieType.RootSystem
+
+public theorem pnx_hmat_E8 :
+    CoxeterMatrix.E₈ = coxeterMatrix (isFiniteType_cartan .E8) :=
+  (coxeterMatrix_eq_of_ggIntCartan (isFiniteType_cartan .E8) pnx_ggIntCartan_E8).symm
+
+end CFSG.StandardType
+
+namespace CFSG.StandardType
+open CFSG.Blueprint.Chevalley
+open CFSG.LieType.Chevalley
+open CFSG.LieType.RootSystem
+
+public theorem pnx_hmat_E7 :
+    CoxeterMatrix.E₇ = coxeterMatrix (isFiniteType_cartan .E7) :=
+  (coxeterMatrix_eq_of_ggIntCartan (isFiniteType_cartan .E7) pnx_ggIntCartan_E7).symm
+
+end CFSG.StandardType

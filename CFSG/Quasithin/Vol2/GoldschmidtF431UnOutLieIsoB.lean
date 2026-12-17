@@ -37,7 +37,7 @@ theorem F431UnOut.map (D : F431UnOut T S f N N' z t V) :
   z_two := (orderOf_injective θ.toMonoidHom θ.injective z).trans D.z_two
   t_mem := Subgroup.mem_map_of_mem _ D.t_mem
   t_two := (orderOf_injective θ.toMonoidHom θ.injective t).trans D.t_two
-  zt_not_conj := fun h => D.zt_not_conj ((isConj_map_iff θ).1 h)
+  zt_not_conj := fun h => D.zt_not_conj ((OddTranspositions.PartThree.WreathEndgame.isConj_map_iff θ).1 h)
   z_ZN := by
     rw [unOut_centerOf_perfectCore_map]
     exact Subgroup.mem_map_of_mem _ D.z_ZN
@@ -100,15 +100,15 @@ theorem F431UnOut.map (D : F431UnOut T S f N N' z t V) :
   f_not := fun h => D.f_not (by simpa using (Subgroup.mem_map_iff_mem θ.injective).1 h)
   f_sq := by rw [← map_pow, D.f_sq, map_one]
   Tf_lt_z := by
-    rw [spTf_map, map_centralizer_singleton θ z, ← Subgroup.map_inf_eq _ _ _ θ.injective,
+    rw [spTf_map, StandardType.RootCentExc.centralizer_map_mulEquiv θ z, ← Subgroup.map_inf_eq _ _ _ θ.injective,
       card_map_eq, card_map_eq]
     exact D.Tf_lt_z
   Tf_lt_t := by
-    rw [spTf_map, map_centralizer_singleton θ t, ← Subgroup.map_inf_eq _ _ _ θ.injective,
+    rw [spTf_map, StandardType.RootCentExc.centralizer_map_mulEquiv θ t, ← Subgroup.map_inf_eq _ _ _ θ.injective,
       card_map_eq, card_map_eq]
     exact D.Tf_lt_t
   Sylow_Tf := by
-    rw [spTf_map, map_centralizer_singleton θ f, ← Subgroup.map_inf_eq _ _ _ θ.injective]
+    rw [spTf_map, StandardType.RootCentExc.centralizer_map_mulEquiv θ f, ← Subgroup.map_inf_eq _ _ _ θ.injective]
     exact (isSylowTwoOf_map_mulEquiv θ).2 D.Sylow_Tf
   W_le := by
     rw [spWf_map]
@@ -124,6 +124,6 @@ theorem F431UnOut.map (D : F431UnOut T S f N N' z t V) :
     rw [spWf_map] at hy
     obtain ⟨y₀, hy₀, rfl⟩ := Subgroup.mem_map.1 hy
     rw [unOut_centerOf_perfectCore_map]
-    exact Subgroup.mem_map_of_mem _ (D.W_cls y₀ hy₀ ((isConj_map_iff θ).1 hc))
+    exact Subgroup.mem_map_of_mem _ (D.W_cls y₀ hy₀ ((OddTranspositions.PartThree.WreathEndgame.isConj_map_iff θ).1 hc))
 
 end CFSG.Quasithin.H13.F431.Un

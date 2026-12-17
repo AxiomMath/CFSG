@@ -10,6 +10,7 @@ public import CFSG.RankThree.Asc83Table.E9
 public import CFSG.LocalAnalysis.QuasithinUnique.GammaFamiliesConfining
 public import CFSG.HardMathSupport.Lang.E6Descent.SylowNormal
 public import CFSG.HardMathSupport.Lang.E6Descent.FixedElementary
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -111,7 +112,7 @@ theorem U9gen_le_mclP :
 
 theorem U9_card :
     Nat.card U9 = 128 := by
-  rw [U9, card_subgroupOf_of_le U9gen_le_mclP]
+  rw [U9, CFSG.natCard_subgroupOf U9gen_le_mclP]
   exact facts.1
 
 theorem XY_mem_fix :
@@ -158,7 +159,7 @@ theorem Q9_card :
     rintro _ (rfl | rfl)
     · exact (inf_le_left : mclCt ≤ mclP) hxmem
     · exact (inf_le_left : mclCt ≤ mclP) hymem
-  rw [Q9, card_subgroupOf_of_le hle]
+  rw [Q9, CFSG.natCard_subgroupOf hle]
   exact hcard
 
 theorem Q9_pow_three : ∀ q ∈ Q9, q ^ 3 = 1 := by
@@ -257,7 +258,7 @@ theorem P9_card :
     rintro _ ⟨a, _, rfl⟩
     exact (inf_le_left : mclCt ≤ mclP) a.2
   have hP_card : Nat.card P9 = Nat.card (MulAction.stabilizer mclCt P0) := by
-    rw [P9, card_subgroupOf_of_le hle]
+    rw [P9, CFSG.natCard_subgroupOf hle]
     rw [Subgroup.card_map_of_injective (fun a b h => Subtype.ext h)]
   have hP_le : Nat.card P9 ≤ 1152 := by
     rw [hP_card]
@@ -291,9 +292,9 @@ theorem U9_isSylow_C :
   refine ⟨hle, ?_, ?_⟩
   · exact IsPGroup.of_card (n := 7) (by rw [U9_card]; norm_num)
   · have hcard_C : Nat.card (mclCt.subgroupOf mclP) = 40320 := by
-      rw [card_subgroupOf_of_le (inf_le_left : mclCt ≤ mclP), mclT0_facts.2.2.2.1]
+      rw [CFSG.natCard_subgroupOf (inf_le_left : mclCt ≤ mclP), mclT0_facts.2.2.2.1]
     have hcard_U : Nat.card (U9.subgroupOf (mclCt.subgroupOf mclP)) = 128 := by
-      rw [card_subgroupOf_of_le hle, U9_card]
+      rw [CFSG.natCard_subgroupOf hle, U9_card]
     have h_mul := Subgroup.card_mul_index (H := U9.subgroupOf (mclCt.subgroupOf mclP))
     rw [hcard_C] at h_mul
     have h_idx : (U9.subgroupOf (mclCt.subgroupOf mclP)).index = 315 := by
@@ -577,7 +578,7 @@ theorem package744101 :
     have h_mul : Nat.card U9 * (U9.subgroupOf ⊤).index = 898128000 := by
       have := Subgroup.card_mul_index (H := U9.subgroupOf ⊤)
       rw [h_top] at this
-      simpa [card_subgroupOf_of_le (le_top : U9 ≤ ⊤)] using this
+      simpa [CFSG.natCard_subgroupOf (le_top : U9 ≤ ⊤)] using this
     have h_index : (U9.subgroupOf ⊤).index = 7016625 := by
       rw [h_card] at h_mul
       omega

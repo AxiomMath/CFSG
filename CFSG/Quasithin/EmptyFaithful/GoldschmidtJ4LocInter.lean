@@ -3,7 +3,7 @@ module
 public import CFSG.Quasithin.EmptyFaithful.GoldschmidtJ4LocConj
 public import CFSG.Sporadic.J4.QT2LocCntMainBase
 public import CFSG.Sporadic.J4.QT2LocProof
-public import CFSG.Sporadic.J4.QT2LocUniqCheck
+import Certificates.Kernel.J4Q.C4010
 
 public section
 
@@ -58,7 +58,7 @@ theorem conj_i5Pairs :
       u * eta uJ 11 b * u⁻¹ = eta uJ 11 b' → u * eta uJ 11 (a ^^^ b) * u⁻¹ =
         eta uJ 11 (a' ^^^ b') := by
     intro a a' b b' ha hb
-    rw [← eta_mul_eta hM, ← eta_mul_eta hM, ← ha, ← hb]
+    rw [← J4Seven.eta_mul_eta' hM, ← J4Seven.eta_mul_eta' hM, ← ha, ← hb]
     group
   have g0 : u * eta uJ 11 965 * u⁻¹ = eta uJ 11 1243 := hg (965, 1243) (by simp)
   have g1 : u * eta uJ 11 1979 * u⁻¹ = eta uJ 11 1979 := hg (1979, 1979) (by simp)
@@ -96,7 +96,7 @@ theorem inter_trio
     (hF : J4Facts) {g : J} (hg : g ∉ Hj) :
     (Ig g).ncard ≤ 2 ∨ ∃ W ∈ trioL, ∀ c < 2048, (eta uJ 11 c ∈ Ig g ↔ c ∈ W) := by
   have hM := hF.mat
-  obtain ⟨ℓ, hℓ, h, hh, h', hh', rfl⟩ := exists_rep hF g
+  obtain ⟨ℓ, hℓ, h, hh, h', hh', rfl⟩ := J4Facts.cosets hF g
   have hℓ0 : ℓ ≠ 0 := by
     rintro rfl
     apply hg
@@ -138,7 +138,7 @@ theorem inter_trio
     · left
       rw [hc0, eta_zero]
     · right
-      rcases mask_cover c hcl with h0 | hT | hZ
+      rcases CertificateChecks.KernelJ4Q.c4010 c hcl with h0 | hT | hZ
       · exact absurd h0 hc0
       · exfalso
         rw [hu] at hy'

@@ -2,6 +2,8 @@ module
 
 public import CFSG.Quasithin.MS93.S46Qj
 public import CFSG.Quasithin.MS93.S4AVtx
+import CFSG.Shared.Open.LocalVocabulary_7
+import CFSG.Shared.Quasithin.MS93.SkHyp
 
 public section
 
@@ -25,7 +27,7 @@ theorem stab_inf_centralizer_uloc_le_qv {δ : Vtx (puAmalgam h.le)} (hδ : IsMVt
   rintro x ⟨hxs, hxc⟩
   rw [stab_eq_map_vEmb h.le g] at hxs
   obtain ⟨m, -, rfl⟩ := hxs
-  have hU := puTrans_eq_map_vEmb h.le (S4A.Uq_normal h) g
+  have hU := puTrans_eq_map_vEmb h.le (S36.Uq_normal h) g
   have hmc : (m : G) ∈ Subgroup.centralizer (Uq M T L : Set G) := by
     rw [Subgroup.mem_centralizer_iff]
     intro u hu
@@ -40,7 +42,7 @@ theorem stab_inf_centralizer_uloc_le_qv {δ : Vtx (puAmalgam h.le)} (hδ : IsMVt
     rw [← QjAux.inf_centralizer_Uq_eq h hφ]
     exact ⟨m.2, hmc⟩
   have hPn : ((pCoreOf 2 M).subgroupOf M).Normal :=
-    (Subgroup.normal_subgroupOf_iff_le_normalizer (pCoreOf_le' M)).2 (le_normalizer_pCoreOf M)
+    (Subgroup.normal_subgroupOf_iff_le_normalizer (LocalAnalysis.UniquenessCase.UC22.uc22p20b_pCoreOf_le M)).2 (AGLEmbeddingD2.le_normalizer_twoCore M)
   rw [h.qv_eq hδ, puTrans_eq_map_vEmb h.le hPn g]
   exact ⟨m, Subgroup.mem_subgroupOf.mpr hmQ, rfl⟩
 
@@ -91,7 +93,7 @@ theorem card_natImage_eq_relIndex {δ : Vtx (puAmalgam h.le)} (hδ : IsMVtx _ δ
     {A : Subgroup (puAmalgam h.le).Universal} (hA : A ≤ stab _ δ) :
     Nat.card ↥(natImage ψ A) = (Qv _ δ).relIndex A := by
   have hfull : IsSL3Full M T L := isSL3Full_iff_exists_via.mpr ⟨F, _, _, φ, hφ⟩
-  have hfinS := finite_stab h hδ
+  have hfinS := S310.finite_stab_of_isMVtx h hδ
   have hfinA : Finite ↥A := Finite.of_injective _ (Subgroup.inclusion_injective hA)
   have h1 := card_natImage_mul hψ hA
   have hinf : A ⊓ Subgroup.centralizer (Uloc h.le L δ : Set (puAmalgam h.le).Universal) =
@@ -104,7 +106,7 @@ theorem card_natImage_eq_relIndex {δ : Vtx (puAmalgam h.le)} (hδ : IsMVtx _ δ
       exact Subgroup.centralizer_le (uloc_le_zm h hfull hδ)
         (Subgroup.le_centralizer_iff.mp (zm_le_centralizer_qv _ h.hyp20 hδ) hx.1)
   rw [hinf] at h1
-  have h2 := relIndex_mul_card_inf (Qv (puAmalgam h.le) δ) A
+  have h2 := Subgroup.relIndex_mul_card (Qv (puAmalgam h.le) δ) A
   have : Finite ↥(Qv (puAmalgam h.le) δ ⊓ A) :=
     Finite.of_injective _ (Subgroup.inclusion_injective (inf_le_right : Qv _ δ ⊓ A ≤ A))
   have hpos : 0 < Nat.card ↥(Qv (puAmalgam h.le) δ ⊓ A) := Nat.card_pos
@@ -113,3 +115,32 @@ theorem card_natImage_eq_relIndex {δ : Vtx (puAmalgam h.le)} (hδ : IsMVtx _ δ
 end Ker
 
 end CFSG.Quasithin.MS93.S46
+
+end
+
+namespace CFSG.Quasithin.MS93.S4A
+open CFSG.Quasithin
+open CFSG.QuasithinUnique
+open CFSG.Assembly.LowTwoRank
+open CFSG.Quasithin.Fan86.Univ
+open CFSG.Open hiding StatedSL StatedSp StatedSU StatedOmega StatedQuadMinus StatedQuadPlus StatedQuadOdd StatedScalars StatedClassicalModel StatedLieAdmissible
+open scoped commutatorElement Matrix
+variable {G : Type} [Group G] [Finite G] {M : Subgroup G} {T : Subgroup G} {L : Subgroup G} (h : PUHyp M T L) (hfull : IsSL3Full M T L)
+
+omit hfull in
+public theorem le_card_commutator_uloc_of_not_le {F : Type} [Field F] [Fintype F]
+    {φ : ↥M →* ↥(StatedSL 3 F)} (hφ : IsSL3FullVia M T L φ) {μ : Vtx (puAmalgam h.le)}
+    (hμ : IsMVtx _ μ) {X : Subgroup (puAmalgam h.le).Universal}
+    (hXs : X ≤ stab (puAmalgam h.le) μ) (hXQ : ¬ X ≤ Qv (puAmalgam h.le) μ) :
+    Fintype.card F ≤ Nat.card ↥⁅Uloc h.le L μ, X⁆ := by
+  obtain ⟨ψ, -, hψ⟩ := exists_natural_Uloc h hφ hμ
+  rw [card_commutator_eq hψ hXs, ← Nat.card_eq_fintype_card]
+  refine card_le_of_ne_bot (commN_ne_bot ?_)
+  intro hbot
+  apply hXQ
+  intro x hx
+  have hmem : toSL3 ψ ⟨x, hXs hx⟩ ∈ natImage ψ X := mem_natImage.mpr ⟨_, hx, rfl⟩
+  rw [hbot, Subgroup.mem_bot] at hmem
+  exact (S46.toSL3_eq_one_iff_mem_qv h hφ hμ hψ ⟨x, hXs hx⟩).mp hmem
+
+end CFSG.Quasithin.MS93.S4A

@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.GLTheoremA.CatA.T171ShapeSetup
 public import CFSG.LocalAnalysis.GLTheoremA.CatC.KD264LieOuter
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.T171Facts
 import CFSG.RankThree.PartTwo.Census.Classical.EvenPrimes
+import CFSG.Mathlib.Algebra.Ring.Parity
 
 public section
 
@@ -237,7 +238,7 @@ theorem t171ShapeFact_of_conditional (hS : Shape15On fun _ => True) (hAmb : Ambi
       subst n
       have hpdvd3 : 3 ∣ q.card + 1 := hp3' ▸ hpdvd
       have hodd : Odd q.exponent := by
-        refine CFSG.RankThree.PartTwo.Census.odd_of_three_dvd_two_pow_add_one ?_
+        refine odd_of_three_dvd_two_pow_add_one ?_
         have hqcard : q.card = 2 ^ q.exponent := by
           rw [TauCeti.PrimePower.card_def, hq2]
         rwa [hqcard] at hpdvd3
@@ -275,7 +276,7 @@ theorem t171ShapeFact_of_conditional (hS : Shape15On fun _ => True) (hAmb : Ambi
     | twistedE6 q =>
       obtain ⟨hp3', hq2, hdvd⟩ := hi
       have hodd : Odd q.exponent := by
-        refine CFSG.RankThree.PartTwo.Census.odd_of_three_dvd_two_pow_add_one ?_
+        refine odd_of_three_dvd_two_pow_add_one ?_
         have hqcard : q.card = 2 ^ q.exponent := by
           rw [TauCeti.PrimePower.card_def, hq2]
         rwa [hqcard] at hdvd

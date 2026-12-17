@@ -113,7 +113,7 @@ theorem s9c_chain_exists {E : Type} [Field E] {d : ℕ} (N : Subgroup (GL (Fin d
 theorem s9c_rank_one_vec {E : Type} [Field E] {d : ℕ} {t : Matrix (Fin d) (Fin d) E}
     (hr : (t - 1).rank = 1) :
     ∃ u : Fin d → E, u ≠ 0 ∧ ∀ v : Fin d → E, ∃ c : E, (t - 1) *ᵥ v = c • u := by
-  rw [Matrix.rank] at hr
+  rw [← Matrix.finrank_range_mulVecLin] at hr
   obtain ⟨v, hv0, hvall⟩ := finrank_eq_one_iff'.mp hr
   refine ⟨(v : Fin d → E), fun h => hv0 (Subtype.ext h), fun x => ?_⟩
   obtain ⟨c, hc⟩ := hvall ⟨(t - 1) *ᵥ x, LinearMap.mem_range_self _ x⟩

@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HNRecog.Compat.CpFig20Uniq
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HNRecog.Compat.CpFig20Prod
+import CFSG.Mathlib.Algebra.Group.Conj
 
 public section
 
@@ -33,7 +34,7 @@ theorem theta_clique_two (hC : Cover4A) (hW : Wit20) (hG : Gen2A) (h : F5Std a z
   obtain ⟨hyyb, hybxy, hybsq⟩ := cp_dihedral_yb hbb hyy (cp_mul_self_eq_one h (Or.inr hyb.2))
   obtain ⟨yb, hyb_def⟩ : ∃ yb, b * y * b⁻¹ = yb := ⟨_, rfl⟩
   rw [hyb_def] at hyyb hybxy hybsq
-  have hybA : IsConj a yb := hyb_def ▸ cp_isConj_conj hyA b
+  have hybA : IsConj a yb := hyb_def ▸ isConj_conj_of hyA b
   have hcxyb : Commute x yb := by
     rw [← hyb_def]
     exact (hcxb.mul_right hcxy).mul_right hcxb.inv_right
@@ -42,7 +43,7 @@ theorem theta_clique_two (hC : Cover4A) (hW : Wit20) (hG : Gen2A) (h : F5Std a z
     calc b * (x * y) * b⁻¹ = (b * x) * (y * b⁻¹) := by group
       _ = (x * b) * (y * b⁻¹) := by rw [hxb]
       _ = x * (b * y * b⁻¹) := by group
-  have hxyb2A : IsConj a (x * yb) := by rw [← hconj]; exact cp_isConj_conj hy.2 b
+  have hxyb2A : IsConj a (x * yb) := by rw [← hconj]; exact isConj_conj_of hy.2 b
   have hxGx : x ∈ Gx x := self_mem_Gx x
   have hyGx : y ∈ Gx x := mem_Gx.2 hxy
   have hxyGx : x * y ∈ Gx x := (Gx x).mul_mem hxGx hyGx

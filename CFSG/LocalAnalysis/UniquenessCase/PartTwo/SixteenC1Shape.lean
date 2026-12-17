@@ -42,7 +42,7 @@ theorem mBar_le_normalizer_lBar (D : Data G) {V₀ V L : Subgroup G} {hV : IsEle
     intro y hy
     rw [Subgroup.mem_bot]
     exact natOmegaMinus_centralizer_eq_one hc.2.1 fun x hx =>
-      (s15_Three_mul_comm_of_commutator_eq_bot hcomm x hx y hy).symm
+      (mul_comm_of_commutator_bot hcomm x hx y hy).symm
   have hmapbot : (barSub V₀ V hV L).map
       (MulAut.conj (actTil V₀ V hV ⟨(g : G), g.2⟩)⁻¹).toMonoidHom = ⊥ := by
     rw [← s15_Infra_barSub_conjSubgroup V₀ V hV g.2 L]
@@ -104,7 +104,7 @@ private theorem s16c1_lBar_commutator_eq_self (D : Data G) {V₀ V L : Subgroup 
     have : Group.IsPerfect (StatedProj (StatedOmega (StatedQuadMinus (6 / 2) K b c))) :=
       inferInstance
     refine Group.isPerfect_def.2 ?_
-    exact CFSG.ComponentClassification.RankTwoClassical.commutator_eq_top_of_mulEquiv e
+    exact commutator_eq_top_of_mulEquiv' e
       Group.IsPerfect.commutator_eq_top
   exact Subgroup.commutator_eq_self
 

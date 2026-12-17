@@ -2,6 +2,8 @@ module
 
 public import CFSG.RankThree.PartOne.AUTSL.Interface
 public import CFSG.LocalAnalysis.UniquenessCase.UC6AutEbar
+import CFSG.Shared.LocalAnalysis.ComponentInitial.LinearCoverModel_2
+import CFSG.Shared.Mathlib.Algebra.Group.End
 
 public section
 
@@ -29,7 +31,7 @@ theorem absKC_eZero (hk : Nat.card k = 4) : AbsKC (projectiveSL 3 k) 3 (eZero k)
   · exfalso
     set β : MulAut (projectiveSL 3 k) := betaAut (frobeniusEquiv k 2) with hβdef
     have hb : β * MulAut.conj e * β⁻¹ = MulAut.conj e := by
-      rw [CFSG.RankThree.PartTwo.KFacts.mul_mulAutConj_mul_inv, betaAut_fixed hk hσ he]
+      rw [Fischer.mul_conj_mul_inv, betaAut_fixed hk hσ he]
     have hcomm : Commute (MulAut.conj e) β := by
       show _ * _ = _ * _
       calc MulAut.conj e * β = β * MulAut.conj e * β⁻¹ * β := by rw [hb]
@@ -112,7 +114,7 @@ variable {G : Type} [Group G] [Finite G] (m : Mz614 G)
 
 theorem kc633_of_l34 (h620 : m.C620) (hr3 : m.r = 3) (hL : LieModel m.Lbar .PSL 3 2 2) :
     m.KC633 := by
-  obtain ⟨K, _, _, hK, ⟨φ⟩⟩ := CFSG.RankThree.PartOne.AUTSL.exists_projectiveSL_equiv_of_lieModel hL
+  obtain ⟨K, _, _, hK, ⟨φ⟩⟩ := LinearCover.exists_mulEquiv_projectiveSL_of_lieModel hL
   have hK4 : Nat.card K = 4 := by rw [hK]; norm_num
   have := LinearFieldFour.finite_of_card_eq_four hK4
   have : Finite (projectiveSL 3 K) := by
@@ -125,7 +127,7 @@ theorem kc633_of_l34 (h620 : m.C620) (hr3 : m.r = 3) (hL : LieModel m.Lbar .PSL 
 
 theorem kn633_of_l34 (h620 : m.C620) (hr3 : m.r = 3) (hL : LieModel m.Lbar .PSL 3 2 2) :
     m.KN633 := by
-  obtain ⟨K, _, _, hK, ⟨φ⟩⟩ := CFSG.RankThree.PartOne.AUTSL.exists_projectiveSL_equiv_of_lieModel hL
+  obtain ⟨K, _, _, hK, ⟨φ⟩⟩ := LinearCover.exists_mulEquiv_projectiveSL_of_lieModel hL
   have hK4 : Nat.card K = 4 := by rw [hK]; norm_num
   have := LinearFieldFour.finite_of_card_eq_four hK4
   have : Finite (projectiveSL 3 K) := by
@@ -143,7 +145,7 @@ theorem kn633_of_l34 (h620 : m.C620) (hr3 : m.r = 3) (hL : LieModel m.Lbar .PSL 
 
 theorem kinv633_of_l34 (h620 : m.C620) (hr3 : m.r = 3) (hL : LieModel m.Lbar .PSL 3 2 2) :
     m.KInv633 := by
-  obtain ⟨K, _, _, hK, ⟨φ⟩⟩ := CFSG.RankThree.PartOne.AUTSL.exists_projectiveSL_equiv_of_lieModel hL
+  obtain ⟨K, _, _, hK, ⟨φ⟩⟩ := LinearCover.exists_mulEquiv_projectiveSL_of_lieModel hL
   have hK4 : Nat.card K = 4 := by rw [hK]; norm_num
   have := LinearFieldFour.finite_of_card_eq_four hK4
   have : Finite (projectiveSL 3 K) := by

@@ -6,6 +6,7 @@ import CFSG.Timmesfeld.Bridge.Asc72Bender
 import CFSG.Goldschmidt.Steps.G3aAut
 import CFSG.LocalAnalysis.ComponentClassification.AschbacherToolkitBenderExtensionData
 import CFSG.LocalAnalysis.WeakClosure81.SuzukiGen
+import CFSG.Shared.Open.Catalog
 
 public section
 
@@ -19,7 +20,6 @@ open CFSG.ComponentClassification.Asc76X (inf_eq_bot_of_fusionBenderBorel
 open CFSG.ComponentClassification.AschbacherToolkit.Bender (sylowCenter mem_sylowCenter
   sylowCenter_le conj_mem_sylowCenter normalizer_transitive_center benderBorel_sylowCenter
   map_center_eq_sylowCenter)
-open CFSG.ComponentClassification.AschbacherToolkit.Bender.Omega (mem_conj_smul_iff)
 
 @[expose] def IsBenderL2Sz (K : Type*) [Group K] : Prop :=
   (∃ n : ℕ, 2 ≤ n ∧ Nonempty (K ≃* PSL2Model n)) ∨ (∃ n : ℕ, 1 ≤ n ∧ Nonempty (K ≃* SzModel n))
@@ -105,7 +105,7 @@ theorem not_mem_normalizer_of_mem_conj (hK : IsBenderGroup K)
   intro haN
   obtain ⟨q, k, hB, -⟩ := IsBenderGroup.exists_fusionBenderBorel hK
   have haw : a ∈ ((w • S : Sylow 2 K) : Subgroup K) := by
-    rw [mem_conj_smul_iff]
+    rw [CGT.T75B.mem_smul_sylow]
     exact sylowCenter_le _ (hES (mem_conjSubgroup.mp ha))
   have haS : a ∈ (S : Subgroup K) := by
     have hp : IsPGroup 2 (Subgroup.zpowers a) :=
@@ -156,16 +156,16 @@ omit [Finite K] in
 private theorem mem_sylowCenter_smul_iff {S : Sylow 2 K} {g x : K} :
     x ∈ sylowCenter ((g • S : Sylow 2 K) : Subgroup K) ↔
       g⁻¹ * x * g ∈ sylowCenter (S : Subgroup K) := by
-  rw [mem_sylowCenter, mem_sylowCenter, mem_conj_smul_iff]
+  rw [mem_sylowCenter, mem_sylowCenter, CGT.T75B.mem_smul_sylow]
   refine and_congr_right fun _ => ⟨fun h t ht => ?_, fun h t ht => ?_⟩
   · have hgt : g * t * g⁻¹ ∈ ((g • S : Sylow 2 K) : Subgroup K) := by
-      rw [mem_conj_smul_iff]
+      rw [CGT.T75B.mem_smul_sylow]
       simpa [mul_assoc] using ht
     have h1 := h _ hgt
     calc t * (g⁻¹ * x * g) = g⁻¹ * ((g * t * g⁻¹) * x) * g := by group
       _ = g⁻¹ * (x * (g * t * g⁻¹)) * g := by rw [h1]
       _ = g⁻¹ * x * g * t := by group
-  · rw [mem_conj_smul_iff] at ht
+  · rw [CGT.T75B.mem_smul_sylow] at ht
     have h1 := h _ ht
     calc t * x = g * ((g⁻¹ * t * g) * (g⁻¹ * x * g)) * g⁻¹ := by group
       _ = g * ((g⁻¹ * x * g) * (g⁻¹ * t * g)) * g⁻¹ := by rw [h1]

@@ -7,6 +7,8 @@ public import CFSG.HardMathSupport.Timmesfeld.CrossChar.ExcInnerFiveTwRigidLang
 public import CFSG.HardMathSupport.Timmesfeld.CrossChar.ExcInnerTwRigidModels
 public import CFSG.HardMathSupport.Timmesfeld.LocalTwo.LangFrame
 public import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.ONanDiagOuterE6Adj
+import CFSG.Mathlib.Algebra.CharP.Invertible
+import CFSG.Shared.Mathlib.RingTheory.SimpleRing.Principal
 
 public section
 
@@ -24,7 +26,7 @@ theorem rootSL2_HSL_eq_rootDiagUnit_corootTuple
     {γ : Fin TwistTag.E6.tag.rank → ℤ} (hγ : IsRoot TwistTag.E6.tag γ) (t : Lˣ) :
     rootSL2 TwistTag.E6.tag L γ (HSL t) =
       rootDiagUnit TwistTag.E6.tag (TwE6RootAs.corootTuple γ t) := by
-  have h2 : iform γ γ = 2 := SimplyLacedCover.iform_self_eq_two (τ := TwistTag.E6.tag)
+  have h2 : iform γ γ = 2 := TableBExcTwo.iform_self_eq_two_of_isRoot (τ := TwistTag.E6.tag)
     (fun i => Matrix.one_apply_eq i) hγ
   refine CFSG.RankThree.PartOne.rootSL2_HSL_eq_rootDiagUnit hγ _ (fun δ _ => ?_) t
   rw [h2, Int.mul_ediv_cancel_left _ two_ne_zero, iform_comm]
@@ -108,7 +110,7 @@ theorem ennola_step_pinnedX (hK : Nat.card K = (2 ^ n) ^ 2) {γ : Fin TwistTag.E
       (canonicalRep (coxeterSystem TwistTag.E6.tag) (AlgebraicClosure K) D.v)⁻¹ = _
   rw [CFSG.SeitzReduction.twistHom_pinnedX_eq_of_charTwo (t := TwistTag.E6)
     (CharTwo.two_eq_zero (R := AlgebraicClosure K)) D.Fr hγ, hconj, hv,
-    eq_one_of_mul_self_eq_one_of_charTwo he, one_mul]
+    RankThree.PartTwo.Census.eq_one_of_mul_self_eq_one he, one_mul]
 
 include hv hSD in
 theorem ennola_rootSL2_WSL_mem_Γ (hn : 1 ≤ n) (hK : Nat.card K = (2 ^ n) ^ 2)

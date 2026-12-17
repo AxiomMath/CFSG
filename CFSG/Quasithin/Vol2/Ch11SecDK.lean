@@ -2,6 +2,8 @@ module
 
 public import CFSG.Quasithin.Vol2.Ch11SecDGroup
 public import CFSG.Quasithin.Vol2.Ch11SecDFacts
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -27,7 +29,7 @@ theorem normalizer_le_normalizer_kOf (L V₁ V₀ : Subgroup G) :
 theorem mem_normalizer_lOf {L U : Subgroup G} {x : G} (hxL : x ∈ Subgroup.normalizer (L : Set G))
     (hxU : x ∈ Subgroup.normalizer (U : Set G)) :
     x ∈ Subgroup.normalizer (LOf L U : Set G) :=
-  normalizer_le_normalizer_perfectCore _ (mem_normalizer_inf hxL (Subgroup.le_normalizer hxU))
+  normalizer_le_normalizer_perfectCore _ (LocalAnalysis.WeakClosure81.seven_twelve_root_mem_normalizer_inf hxL (Subgroup.le_normalizer hxU))
 
 variable [Finite G]
 
@@ -47,7 +49,7 @@ theorem kOf_eq_of_cComp {L V₁ K₁ : Subgroup G} (hLK : LOf L V₁ ≤ K₁)
     hL₁ (le_bot_iff.mp (h ▸ le_conjClosure _ _))
   have hK'eq : conjClosure (LOf L V₁) K₁ = K₁ := by
     by_contra hne
-    exact hK₁.2.2.2 _ (lt_of_le_of_ne hK'le hne) hK'1 (conjClosure_perfect (perfectCore_perfect _))
+    exact hK₁.2.2.2 _ (lt_of_le_of_ne hK'le hne) hK'1 (L827X.LBCaseBGlue2.conjClosure_commutator_glue2 (perfectCore_perfect _))
       hsub
   rw [← hK'eq]
   exact conjClosure_mono le_rfl hK₁G
@@ -101,7 +103,7 @@ theorem kOf_cComp (h1110 : Stmt11_1_0) (h1112 : Stmt11_1_2) (h : Hyp11 G T L I n
 
 theorem exists_z (h : Hyp11 G T L I n) {V₁ : Subgroup G} (hV₁ : IsVi T L I n 1 V₁) :
     ∃ z ∈ V₁, z ≠ 1 ∧ z ∈ Subgroup.centralizer (T : Set G) :=
-  exists_mem_centralizer_ne_one h.fsu.sylow.1 ((SecA.IsVi.le_fsuV hV₁).trans (SecA.fsuV_le_T h))
+  exists_ne_one_mem_centralizer h.fsu.sylow.1 ((SecA.IsVi.le_fsuV hV₁).trans (SecA.fsuV_le_T h))
     (SecA.IsVi.le_normalizer hV₁) (SecA.IsVi.ne_bot h hV₁ le_rfl)
 
 theorem kOf_le_centralizer_z (h1143 : Stmt11_4_3) (h : Hyp11 G T L I n) {V₁ : Subgroup G}

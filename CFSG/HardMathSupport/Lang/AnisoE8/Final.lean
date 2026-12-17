@@ -4,6 +4,7 @@ public import CFSG.HardMathSupport.Lang.AnisoE8.D8Family
 public import CFSG.HardMathSupport.Lang.AnisoE8.ElementE1
 public import CFSG.HardMathSupport.Lang.AnisoE8.D8Planes
 public import CFSG.HardMathSupport.Lang.AnisoF4.Final
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
 
 public noncomputable section
 
@@ -59,7 +60,7 @@ theorem closure_centralizers_eq_top_E8_eight {K : Type} [Field K] [Finite K] {p 
     intro h
     rw [h, orderOf_one] at heo
     exact hpF.out.one_lt.ne heo
-  apply AnisoF4.closure_centralizers_eq_top_of_map_conj g E₀
+  apply closure_centralizers_eq_top_of_map_conj g E₀
   apply eq_top_of_d8Chain_le_of_delta_le
   · exact iSup_d8Chain_le_closure_centralizers hpF.out he Ψ hker hrange _ hgX hE₁p hE₁c
   · intro y hy

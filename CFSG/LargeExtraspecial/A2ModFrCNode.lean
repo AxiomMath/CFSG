@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LargeExtraspecial.A2ModFrCGen
+import CFSG.Mathlib.FieldTheory.Finite.Basic
 
 public section
 
@@ -32,20 +33,20 @@ theorem single_add_single_ne_zero {j l : Fin k} (hjl : j ≠ l) :
 
 theorem elemTv_mul_elemTv_mem_left {i j l : Fin k} (hij : i ≠ j) (hil : i ≠ l) (hjl : j ≠ l) :
     elemTv i j * elemTv i l ∈ transvectionSet k (ZMod 2) := by
-  rw [elemTv, elemTv, tv_mul_tv_left (single_dotProduct_single_of_ne hij)
-    (single_dotProduct_single_of_ne hil)]
+  rw [elemTv, elemTv, tv_mul_tv_left (single_dot_single_ne hij)
+    (single_dot_single_ne hil)]
   refine tv_mem_transvectionSet (Pi.single_ne_zero_iff.mpr one_ne_zero)
     (single_add_single_ne_zero hjl) ?_
-  rw [add_dotProduct, single_dotProduct_single_of_ne hij, single_dotProduct_single_of_ne hil,
+  rw [add_dotProduct, single_dot_single_ne hij, single_dot_single_ne hil,
     add_zero]
 
 theorem elemTv_mul_elemTv_mem_right {i j l : Fin k} (hij : i ≠ j) (hlj : l ≠ j) (hil : i ≠ l) :
     elemTv i j * elemTv l j ∈ transvectionSet k (ZMod 2) := by
-  rw [elemTv, elemTv, tv_mul_tv_right (single_dotProduct_single_of_ne hij)
-    (single_dotProduct_single_of_ne hlj)]
+  rw [elemTv, elemTv, tv_mul_tv_right (single_dot_single_ne hij)
+    (single_dot_single_ne hlj)]
   refine tv_mem_transvectionSet (single_add_single_ne_zero hil)
     (Pi.single_ne_zero_iff.mpr one_ne_zero) ?_
-  rw [dotProduct_add, single_dotProduct_single_of_ne hij, single_dotProduct_single_of_ne hlj,
+  rw [dotProduct_add, single_dot_single_ne hij, single_dot_single_ne hlj,
     add_zero]
 
 theorem conj_mul_of_commute {w u v : X} (h : Commute w v) :

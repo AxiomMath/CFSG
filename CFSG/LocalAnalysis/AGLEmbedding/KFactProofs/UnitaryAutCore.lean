@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.UnitaryUnipotentCentralizer
 import CFSG.LocalAnalysis.ComponentInitial.UnitaryHigherLargeTorus
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -10,29 +11,6 @@ namespace CFSG.AGLEmbedding.UnitaryModel
 open CFSG.BenderSuzuki.MatrixGroups CFSG.BenderSuzuki.External CFSG.UnitaryThreeRecognition.Model
 
 section Counting
-
-theorem card_modEq_card_fixedPoints_iterate {X : Type*} [Finite X] (g : X → X) {r m : ℕ}
-    [Fact r.Prime] (hg : ∀ x, g^[r ^ m] x = x) :
-    Nat.card X ≡ Nat.card {x // g x = x} [MOD r] := by
-  classical
-  have := Fintype.ofFinite X
-  let g' : Function.End X := g
-  have hpow : ∀ (n : ℕ) (x : X), (g' ^ n) x = g^[n] x := by
-    intro n
-    induction n with
-    | zero => intro x; rw [pow_zero]; rfl
-    | succ n ih =>
-      intro x
-      rw [pow_succ]
-      show (g' ^ n) (g x) = _
-      rw [ih, Function.iterate_succ_apply]
-  have hg' : g' ^ r ^ m = 1 := by
-    funext x
-    rw [hpow]
-    exact hg x
-  have h1 := Equiv.Perm.card_fixedPoints_modEq hg'
-  rw [Fintype.card_eq_nat_card, Fintype.card_eq_nat_card] at h1
-  exact h1
 
 theorem exists_fixedPoint_ne {X : Type*} [Finite X] (g : X → X) {r m n : ℕ} [Fact r.Prime]
     (hg : ∀ x, g^[r ^ m] x = x) (hX : Nat.card X = r ^ (n + 1)) (x₀ : X) (h₀ : g x₀ = x₀) :

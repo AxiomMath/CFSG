@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LocalAnalysis.StandardType.FS81.N7MainBasic
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Mathlib.GroupTheory.Nilpotent
 
 public section
 
@@ -141,7 +143,7 @@ theorem prod_support_mul_self {n : ℕ} {v : Fin (n + 1) → ZMod 3}
   refine Finset.prod_eq_one fun x _ => ?_
   by_cases hx : x ∈ S
   · rw [ite_eq_left hx]
-    exact mul_self_of_ne_zero ((hmemS x).mp hx).2
+    exact sign_sq ((hmemS x).mp hx).2
   · rw [ite_eq_right hx]
     rfl
 
@@ -211,7 +213,7 @@ theorem sign_mul_apply_of_ne_zero {n : ℕ} {v : Fin (n + 1) → ZMod 3}
     have hv : v x ≠ 0 := ((hmemS x).mp hxS).2
     calc (v x * (if x = j₀ then P else 1)) * v x
         = (v x * v x) * (if x = j₀ then P else 1) := by ring
-      _ = 1 * (if x = j₀ then P else 1) := by rw [mul_self_of_ne_zero hv]
+      _ = 1 * (if x = j₀ then P else 1) := by rw [sign_sq hv]
       _ = _ := one_mul _
   · rw [ite_eq_right hxS, ite_eq_right hxS]
     have hv : v x = 0 := by
@@ -227,7 +229,7 @@ theorem sign_mul_apply_zero {n : ℕ} {v : Fin (n + 1) → ZMod 3}
   by_cases hv : v 0 = 0
   · rw [ite_eq_left hv, hv, mul_zero, ite_eq_left (by simp)]
   · rw [ite_eq_right hv, ite_eq_right (by simpa using hv)]
-    exact mul_self_of_ne_zero hv
+    exact sign_sq hv
 
 theorem sign_mul_apply_eq_rep_of_ne_zero {n k : ℕ} (hkle : k ≤ n)
     {v : Fin (n + 1) → ZMod 3} {ε P : ZMod 3} {S T : Finset (Fin (n + 1))}
@@ -293,7 +295,7 @@ theorem exists_mulVec_eq_rep_zero (v : Fin 1 → ZMod 3) :
     · rw [ite_eq_left hv, hv, mul_zero]
       unfold evenN0Rep
       simp
-    · rw [ite_eq_right hv, mul_self_of_ne_zero hv]
+    · rw [ite_eq_right hv, sign_sq hv]
       unfold evenN0Rep
       simp [hv]
 

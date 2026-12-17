@@ -4,6 +4,15 @@ public import CFSG.Quasithin.EmptyFaithful.E111L2B
 public import CFSG.Quasithin.EmptyFaithful.E111RMain
 public import CFSG.RankThree.GroupTheory.SteinbergCEMutualSupplementResidual
 public import CFSG.LocalAnalysis.QuasithinUnique.Ch1.A312ListAlt
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.GroupTheory.Solvable
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.CharacterTheory.Burnside
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Pointwise
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
 
 public section
 
@@ -32,12 +41,12 @@ theorem isSolvable_iSup {ι : Type*} [DecidableEq ι] (F : ι → Subgroup G)
     infer_instance
   | insert a s _ ih =>
     rw [Finset.iSup_insert, sup_comm]
-    refine CFSG.RankThree.GroupTheory.isSolvable_sup_of_le_normalizer ?_ ih (hs a)
+    refine RankThree.PartTwo.Sec6.isSolvable_sup_of_le_normalizer ?_ ih (hs a)
     refine le_normalizer_iSup F s fun i _ => ?_
     rcases hF a i with h | h
     · rw [← h]
       exact Subgroup.le_normalizer
-    · exact le_normalizer_of_comm h
+    · exact CFSG.q_normalizes_of_comm h
 
 theorem top_of_comp_le {X T S H : Subgroup G} (hR : E111Reduced G X T) (hS : IsComp X S)
     (hTH : T ≤ H) (hSH : S ≤ H) : H = ⊤ := by
@@ -49,28 +58,6 @@ theorem top_of_comp_le {X T S H : Subgroup G} (hR : E111Reduced G X T) (hS : IsC
   refine le_antisymm le_top ?_
   rw [← hR.2.2.2.2.2.2]
   exact sup_le hXH hTH
-
-theorem normalizer_le_normalizer_centralizer (S : Subgroup G) :
-    Subgroup.normalizer (S : Set G) ≤
-      Subgroup.normalizer (Subgroup.centralizer (S : Set G) : Set G) := by
-  intro y hy
-  have key : ∀ y ∈ Subgroup.normalizer (S : Set G), ∀ c ∈ Subgroup.centralizer (S : Set G),
-      y * c * y⁻¹ ∈ Subgroup.centralizer (S : Set G) := by
-    intro y hy c hc
-    rw [Subgroup.mem_centralizer_iff]
-    intro s hs
-    have hs' : y⁻¹ * s * y ∈ S := by
-      have := (Subgroup.mem_normalizer_iff.mp (Subgroup.inv_mem _ hy) s).mp hs
-      simpa using this
-    have h1 := Subgroup.mem_centralizer_iff.mp hc _ hs'
-    calc s * (y * c * y⁻¹) = y * ((y⁻¹ * s * y) * c) * y⁻¹ := by group
-      _ = y * (c * (y⁻¹ * s * y)) * y⁻¹ := by rw [h1]
-      _ = y * c * y⁻¹ * s := by group
-  rw [Subgroup.mem_normalizer_iff]
-  intro c
-  refine ⟨key y hy c, fun hc => ?_⟩
-  have := key y⁻¹ (Subgroup.inv_mem _ hy) _ hc
-  simpa [mul_assoc] using this
 
 private def d4A : Subgroup (DihedralGroup 4) where
   carrier := ({1, r 2, sr 0, sr 2} : Finset (DihedralGroup 4))
@@ -177,7 +164,7 @@ theorem eq_of_comm_sylow [Finite G] {D T : Subgroup G} (hTD : IsSylowIn 2 (T ⊓
   have hQ : IsPGroup 2 ↥(T ⊓ D ⊔ Subgroup.zpowers z') := by
     refine IsPGroup.to_sup_of_normal_right' hTD.isPGroup ?_ ?_
     · exact IsPGroup.of_card (n := 1) (by rw [Nat.card_zpowers, hz'2, pow_one])
-    · refine le_normalizer_of_comm fun x hx y hy => ?_
+    · refine CFSG.q_normalizes_of_comm fun x hx y hy => ?_
       obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.mp hy
       exact ((Commute.zpow_right (hz'c x hx).symm k))
   have hle : T ⊓ D ⊔ Subgroup.zpowers z' ≤ D :=
@@ -188,27 +175,9 @@ theorem eq_of_comm_sylow [Finite G] {D T : Subgroup G} (hTD : IsSylowIn 2 (T ⊓
   have hz'1 : z' ≠ 1 := fun h => by rw [h, orderOf_one] at hz'2; omega
   exact central_unique hm eP hz'P hz hz'1 hz1 hz'c hzc
 
-theorem conjSub_inf (g : G) (H K : Subgroup G) :
-    A1b.conjSub g (H ⊓ K) = A1b.conjSub g H ⊓ A1b.conjSub g K :=
-  Subgroup.map_inf H K _ (MulAut.conj g).injective
-
-theorem conjSub_sup (g : G) (H K : Subgroup G) :
-    A1b.conjSub g (H ⊔ K) = A1b.conjSub g H ⊔ A1b.conjSub g K :=
-  Subgroup.map_sup H K _
-
-theorem mem_normalizer_sup {g : G} {H K : Subgroup G} (hH : g ∈ Subgroup.normalizer (H : Set G))
-    (hK : g ∈ Subgroup.normalizer (K : Set G)) :
-    g ∈ Subgroup.normalizer ((H ⊔ K : Subgroup G) : Set G) := by
-  apply mem_normalizer_of_conjSub_eq
-  rw [conjSub_sup, conjSub_eq_of_mem_normalizer hH, conjSub_eq_of_mem_normalizer hK]
-
 theorem isKleinFour_conjSub (g : G) {V : Subgroup G} (hV : IsKleinFour ↥V) :
     IsKleinFour ↥(A1b.conjSub g V) :=
   isKleinFour_of_equiv (V.equivMapOfInjective _ (MulAut.conj g).injective).symm hV
-
-theorem orderOf_conj' (g z : G) : orderOf (g * z * g⁻¹) = orderOf z := by
-  have : g * z * g⁻¹ = MulAut.conj g z := rfl
-  rw [this, MulEquiv.orderOf_eq]
 
 theorem le_gOne {T : Subgroup G} {Ω : Set (Subgroup G)} [Finite G] (hΩ : E1.IsInvColl ⊤ Ω) :
     T ≤ E1.eGen 1 ⊤ T Ω ⊔ (⊤ ⊓ Subgroup.normalizer (E1.weakClosure T Ω : Set G)) :=
@@ -233,7 +202,7 @@ theorem normalizer_inf_le (hp7 : 7 ≤ p) (hp8 : p % 8 = 1 ∨ p % 8 = 7) {X T S
   have hconj : ∀ u : G, A1b.conjSub u S = S → A1b.conjSub u W = W →
       A1b.conjSub u L₀ = L₀ := by
     intro u hu hw
-    rw [hL₀, conjSub_inf, A1b.conjSub_normalizer, hw, hu]
+    rw [hL₀, plumb_conj_inf, A1b.conjSub_normalizer, hw, hu]
   have hF2 : ∀ i j, F i = F j ∨ ∀ x ∈ F i, ∀ y ∈ F j, x * y = y * x := by
     intro i j
     rcases (hS.conj hR.1 i).eq_or_commute (hS.conj hR.1 j) with h | h
@@ -252,7 +221,7 @@ theorem normalizer_inf_le (hp7 : 7 ≤ p) (hp8 : p % 8 = 1 ∨ p % 8 = 7) {X T S
   have hs : ∀ i, Group.IsSolvable ↥(F i) := by
     intro i
     have h24 : Nat.card ↥(F i) = 2 ^ 3 * 3 ^ 1 := by
-      rw [hF, card_conjSub, sub_card_normalizer hp7 hp8 hSp hWS hW]
+      rw [hF, CGT.PushingUpLit.BHS7.OMS.card_conjSub_eq, sub_card_normalizer hp7 hp8 hSp hWS hW]
       norm_num
     exact CFSG.QuasithinUnique.Vol2Native.A312L.isSolvable_of_card_two_three h24
   have hM := isSolvable_iSup F hF2 hs Finset.univ
@@ -271,7 +240,7 @@ theorem normalizer_inf_le (hp7 : 7 ≤ p) (hp8 : p % 8 = 1 ∨ p % 8 = 7) {X T S
   have hTs : Group.IsSolvable ↥T := by
     have := hT2.isNilpotent
     infer_instance
-  have hH := CFSG.RankThree.GroupTheory.isSolvable_sup_of_le_normalizer hTM hM hTs
+  have hH := RankThree.PartTwo.Sec6.isSolvable_sup_of_le_normalizer hTM hM hTs
   have hHG := E1.le_eGen_sup_normalizer_of_isSolvable hR.2.2.2.2.2.1 le_sup_right hH hΩ
   have hL₀M : L₀ ≤ ⨆ i, F i := by
     have h1 : F 1 ≤ ⨆ i, F i := le_iSup F 1
@@ -327,7 +296,7 @@ theorem caseNU (hp7 : 7 ≤ p) (hp8 : p % 8 = 1 ∨ p % 8 = 7) {X T S : Subgroup
     have hsup := sup_eq_of_ne h8 hW₀ hW₂ hK₀ hK₂ hne
     have hg2 : g ∈ Subgroup.normalizer (W₂ : Set G) ⊓ S := e₂ ▸ e₀ ▸ hg
     have hgP : g ∈ Subgroup.normalizer ((T ⊓ S : Subgroup G) : Set G) :=
-      hsup ▸ mem_normalizer_sup hg.1 hg2.1
+      hsup ▸ b5_mem_normalizer_sup hg.1 hg2.1
     have hfz := conj_eq_of_mem_normalizer hm eP hzP hz2 hzc hgP
     apply hgz
     calc g * z = g * z * g⁻¹ * g := by group
@@ -347,10 +316,10 @@ theorem le_of_moves (hp7 : 7 ≤ p) (hp8 : p % 8 = 1 ∨ p % 8 = 7) {X T S H : S
   set L := S ⊓ M with hL
   have hMN : H ⊓ Subgroup.normalizer (S : Set G) ≤
       Subgroup.normalizer (Subgroup.centralizer (S : Set G) : Set G) :=
-    inf_le_right.trans (normalizer_le_normalizer_centralizer S)
+    inf_le_right.trans (normalizer_le_normalizer_CE S)
   have hLn : ∀ y ∈ H ⊓ Subgroup.normalizer (S : Set G), A1b.conjSub y L = L := by
     intro y hy
-    rw [hL, hM, conjSub_inf, conjSub_sup, conjSub_eq_of_mem_normalizer hy.2,
+    rw [hL, hM, plumb_conj_inf, RonanE111.wr_conjSub_sup, conjSub_eq_of_mem_normalizer hy.2,
       conjSub_eq_of_mem_normalizer (Subgroup.le_normalizer hy),
       conjSub_eq_of_mem_normalizer (hMN hy)]
   have hTL : T ⊓ S ≤ L := fun x hx =>
@@ -371,7 +340,7 @@ theorem le_of_moves (hp7 : 7 ≤ p) (hp8 : p % 8 = 1 ∨ p % 8 = 7) {X T S H : S
         _ = g * ((g⁻¹ * x * g) * z) * g⁻¹ := by rw [h1]
         _ = x * (g * z * g⁻¹) := by group
     have hz'S : g * z * g⁻¹ ∈ S := (Subgroup.mem_normalizer_iff.mp hgS z).mp hz.2
-    have hfz := eq_of_comm_sylow hTS hm eP hz hz2 hzc hz'S (by rw [orderOf_conj']; exact hz2)
+    have hfz := eq_of_comm_sylow hTS hm eP hz hz2 hzc hz'S (by rw [ClassicalInvolution.Asc77.orderOf_conj_mul_inv_eq]; exact hz2)
       fun x hx => hz'c x (hTL hx)
     calc g * z = g * z * g⁻¹ * g := by group
       _ = z * g := by rw [hfz]
@@ -381,7 +350,7 @@ theorem le_of_moves (hp7 : 7 ≤ p) (hp8 : p % 8 = 1 ∨ p % 8 = 7) {X T S H : S
     have hxM : x ∈ Subgroup.centralizer (S : Set G) ⊔ (H ⊓ Subgroup.normalizer (S : Set G)) := by
       rw [sup_comm]
       exact (h.symm ▸ hx : x ∈ L).2
-    obtain ⟨c, hc, y, hy, rfl⟩ := exists_mul_of_mem_sup hMN hxM
+    obtain ⟨c, hc, y, hy, rfl⟩ := SBd8.mem_sup_of_le_normalizer hMN hxM
     refine ⟨y, hy.1, ?_⟩
     have hc' : y⁻¹ * c⁻¹ * y ∈ Subgroup.centralizer (S : Set G) := by
       have := (Subgroup.mem_normalizer_iff.mp (hMN (inv_mem hy)) c⁻¹).mp (inv_mem hc)
@@ -415,7 +384,7 @@ theorem le_of_moves (hp7 : 7 ≤ p) (hp8 : p % 8 = 1 ∨ p % 8 = 7) {X T S H : S
       exact hU ⟨h8, fun t ht W hW hWK => hc t ht W hW hWK⟩
     have htN : t ∈ H ⊓ Subgroup.normalizer (S : Set G) := ⟨hTH ht.1, ht.2⟩
     have htP : A1b.conjSub t (T ⊓ S) = T ⊓ S := by
-      rw [conjSub_inf, conjSub_eq_of_mem_normalizer (Subgroup.le_normalizer ht.1),
+      rw [plumb_conj_inf, conjSub_eq_of_mem_normalizer (Subgroup.le_normalizer ht.1),
         conjSub_eq_of_mem_normalizer ht.2]
     have hconjle : ∀ U : Subgroup G, U ≤ T ⊓ S → A1b.conjSub t U ≤ T ⊓ S := fun U hU =>
       htP ▸ A1b.conjSub_mono t hU
@@ -423,7 +392,7 @@ theorem le_of_moves (hp7 : 7 ≤ p) (hp8 : p % 8 = 1 ∨ p % 8 = 7) {X T S H : S
       by_contra hne
       apply hkey
       have hLW' : L = Subgroup.normalizer (A1b.conjSub t W : Set G) ⊓ S := by
-        rw [← hLn t htN, hLW, conjSub_inf, A1b.conjSub_normalizer,
+        rw [← hLn t htN, hLW, plumb_conj_inf, A1b.conjSub_normalizer,
           conjSub_eq_of_mem_normalizer ht.2]
       have hsup := sup_eq_of_ne h8 hWT (hconjle W hWT) hWK (isKleinFour_conjSub t hWK)
         (Ne.symm hne)
@@ -431,7 +400,7 @@ theorem le_of_moves (hp7 : 7 ≤ p) (hp8 : p % 8 = 1 ∨ p % 8 = 7) {X T S H : S
       have hx1 : x ∈ Subgroup.normalizer (W : Set G) := (hLW ▸ hx : x ∈ _ ⊓ S).1
       have hx2 : x ∈ Subgroup.normalizer (A1b.conjSub t W : Set G) := (hLW' ▸ hx : x ∈ _ ⊓ S).1
       have hxP : x ∈ Subgroup.normalizer ((T ⊓ S : Subgroup G) : Set G) :=
-        hsup ▸ mem_normalizer_sup hx1 hx2
+        hsup ▸ b5_mem_normalizer_sup hx1 hx2
       have hfz := conj_eq_of_mem_normalizer hm eP hz hz2 hzc hxP
       rw [Subgroup.mem_centralizer_singleton_iff]
       calc x * z = x * z * x⁻¹ * x := by group

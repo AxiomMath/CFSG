@@ -11,6 +11,7 @@ import CFSG.Certificates.Kernel.Misc.PermClosProof
 import CFSG.Certificates.Kernel.LocalQTPermSound
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Inputs1719.SporadicPermutesPackage
 public import Certificates.Data.ExceptionalSL3
+import CFSG.Mathlib.Data.List.Basic
 
 set_option maxRecDepth 400000
 
@@ -55,13 +56,6 @@ theorem mcols_ok : ∀ m ∈ MCols ++ UCols, m.length = 8 ∧ ∀ x ∈ m, x < 2
   simp only [List.all_eq_true, Bool.and_eq_true, beq_iff_eq, decide_eq_true_eq] at h
   exact h
 
-theorem getD_lt {m : List Nat} (h : ∀ x ∈ m, x < 256) (k : Nat) : m.getD k 0 < 256 := by
-  by_cases hk : k < m.length
-  · rw [List.getD_eq_getElem _ _ hk]
-    exact h _ (List.getElem_mem hk)
-  · rw [List.getD_eq_default _ _ (by omega)]
-    norm_num
-
 theorem nthL_eq : ∀ (l : List Nat) (i : Nat), CFSG.KC.Misc.M22.nthL l i = l.getD i 0
   | [], _ => rfl
   | _ :: _, 0 => rfl
@@ -73,7 +67,7 @@ theorem cols_bray (i : Fin 8) : co1Cols (co1BrayGens i) = MCols.getD i idCols :=
     rw [List.getD_eq_getElem _ _ hlt]
     exact List.mem_append_left UCols (List.getElem_mem hlt)
   have hm := mcols_ok _ hmem
-  exact co1Cols_eq_of_hasCols hm.1 (getD_lt hm.2) (hasCols_M i i.isLt)
+  exact co1Cols_eq_of_hasCols hm.1 (CFSG.getD_lt_256 hm.2) (hasCols_M i i.isLt)
 
 theorem cols_U (j : Fin 4) : co1Cols (co1UGens j) = co1WordC MCols (co1UWords.get j) :=
   co1Cols_eq_of_hasCols (co1WordC_length _ _) (co1WordC_getD_lt _ _)
@@ -119,7 +113,7 @@ theorem card_Ubar : Nat.card co1Ubar = 4096 := by
     rw [List.length_ofFn] at hj
     rw [List.getD_eq_getElem _ _ (by simpa using hj), List.getElem_ofFn]
     exact UG_eq hj
-  have clos := clos_card_proved encU (List.ofFn co1UGens) hG (by norm_num)
+  have clos := CFSG.KC.Misc.Clos.clos_card encU (List.ofFn co1UGens) hG (by norm_num)
     (by rw [List.length_ofFn]; exact (P.allN_iff _ _).1 u_tree) ((P.allN_iff _ _).1 u_sort)
   rw [← ugens_closure]
   exact (clos.2.2 (by rw [List.length_ofFn]; exact (P.allN_iff _ _).1 u_closed)).1

@@ -198,7 +198,7 @@ theorem exists_lambda
   refine ⟨hzZ, hze, ?_⟩
   have hyn : ∀ k ∈ W, y * k * y⁻¹ ∈ W := fun k hk => conj_mem_W y hyN k hk
   have hW₁N : W ⊔ zpowers y ≤ normalizer (W : Set X) :=
-    sup_le le_normalizer_self (zpowers_le.mpr hyN)
+    sup_le Subgroup.le_normalizer (zpowers_le.mpr hyN)
   have hyz' : y * z = z * y := by
     calc y * z = (y * z * y⁻¹) * y := by group
       _ = z * y := by rw [hyz]
@@ -290,7 +290,7 @@ theorem exists_lambda
     exact h2
   ·
     rw [← hze] at h
-    refine ⟨l₀ * β, mul_mem hl₀W₁ (mem_sup_left hβW), fun hW' => hl₀W ?_, ?_, fun a ha => ?_, ?_,
+    refine ⟨l₀ * β, mul_mem hl₀W₁ (Subgroup.mem_sup_left hβW), fun hW' => hl₀W ?_, ?_, fun a ha => ?_, ?_,
       ?_⟩
     · rw [show l₀ = (l₀ * β) * β⁻¹ by group]
       exact mul_mem hW' (inv_mem hβW)

@@ -4,6 +4,7 @@ public import CFSG.GH74.Generic.BProg.B2.GenLocU4GenBase
 public import CFSG.GH74.Generic.BProg.B2.GenLocU4ExtCore
 public import CFSG.GH74.Generic.BProg.B2.GenLocU4ExtBd
 public import CFSG.GH74.Generic.BProg.B2.GenLocU4QSu4
+import CFSG.Mathlib.Algebra.Field.MinimalAxioms
 
 public section
 
@@ -111,7 +112,7 @@ theorem link10_core (hp2 : p ≠ 2) (hK : Nat.card K = (p ^ f) ^ 2) (hq : p ^ f 
     have hneg : s * s = -1 := by
       have := (mul_eq_zero.1 h4).resolve_left (mul_ne_zero h4' hss)
       linear_combination this
-    have h5 := GenLocU4ExtBd.pow_eq_self_of_sq_neg_one hq hneg
+    have h5 := pow_eq_self_of_sq_neg_one hq hneg
     rw [hsq] at h5
     apply hs0
     have : (2 : K) * s = 0 := by linear_combination -h5

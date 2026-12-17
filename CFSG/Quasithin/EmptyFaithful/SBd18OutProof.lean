@@ -3,6 +3,8 @@ module
 public import CFSG.Quasithin.EmptyFaithful.SBd18Out
 public import CFSG.RankThree.PartTwo.KFacts.L34Centralizers
 public import CFSG.ClassicalInvolution.Models.SymplecticPairs.RootSp2
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement_3
 
 public section
 
@@ -40,12 +42,6 @@ private theorem right_cases (r : Multiplicative (ZMod 2) × Multiplicative (ZMod
   revert r
   decide
 
-private theorem isSimpleGroup_projectiveSL_three {F : Type} [Field F] :
-    IsSimpleGroup (projectiveSL 3 F) := by
-  have := (CFSG.LinearGroups.linear_projective_simple (K := F) (n := 3) (by norm_num)
-    (Or.inl le_rfl)).2.1
-  exact (LinearCover.projectiveSpecialLinearEquivProjectiveSL 3 F).symm.isSimpleGroup
-
 private theorem isSimpleGroup_statedSp_one {F : Type} [Field F] [CharP F 2] (h4 : 4 ≤ Nat.card F) :
     IsSimpleGroup (CFSG.Assembly.LowTwoRank.StatedSp 1 F) := by
   have : IsSimpleGroup (Matrix.ProjectiveSpecialLinearGroup (Fin 2) F) :=
@@ -65,14 +61,6 @@ end General
 section Classes
 
 variable {σ : K ≃+* K}
-
-private theorem isSimpleGroup_autFixed_fieldAut (hK : Nat.card K = 4) (hσ : ∀ a, σ a = a ^ 2) :
-    IsSimpleGroup (autFixed (fieldAut 3 K σ)) := by
-  obtain ⟨e⟩ := nonempty_autFixed_fieldAut_equiv hK hσ
-  have : IsSimpleGroup (projectiveSL 3
-      ↥(CFSG.ComponentClassification.CatalogueBHigherLinearField.fixedField K σ)) :=
-    isSimpleGroup_projectiveSL_three
-  exact e.isSimpleGroup
 
 private theorem isSimpleGroup_autFixed_dualAut [CharP K 2] (hK : Nat.card K = 4) :
     IsSimpleGroup (autFixed (dualAut 3 K)) := by
@@ -192,7 +180,7 @@ private theorem det_eq_of_psi_eq (hK : Nat.card K = 4) {g : MulAut (projectiveSL
     (h : Ψ (conjAut 3 K H₁ * g * (conjAut 3 K H₁)⁻¹) =
       Ψ (conjAut 3 K H₂ * g * (conjAut 3 K H₂)⁻¹)) :
     Matrix.GeneralLinearGroup.det H₁ = Matrix.GeneralLinearGroup.det H₂ :=
-  eq_of_mul_self_eq (LinearThreeFourOuter.units_pow_three hK)
+  eq_of_mul_self_eq (units_pow_three_of_card_four hK)
     ((left_psi_conj hΨ hab hg H₁).symm.trans
       ((congrArg SemidirectProduct.left h).trans (left_psi_conj hΨ hab hg H₂)))
 
@@ -251,7 +239,7 @@ theorem outFacts {K : Type} [Field K] [Finite K] [CharP K 2] (hK : Nat.card K = 
     refine ⟨h0, fun hr => ?_, fun hr => ?_, fun hr => ?_⟩
     · obtain ⟨⟨H, rfl⟩, hc⟩ := hf hr
       rw [fixedSub_eq_autFixed]
-      exact ⟨hc, isSimpleGroup_autFixed_conj (isSimpleGroup_autFixed_fieldAut hK hσ)⟩
+      exact ⟨hc, isSimpleGroup_autFixed_conj (LocalAnalysis.WeakClosure81.wccl_isSimpleGroup_fieldAut hK hσ)⟩
     · obtain ⟨⟨H, rfl⟩, hc⟩ := hd hr
       rw [fixedSub_eq_autFixed]
       exact ⟨hc, isSimpleGroup_autFixed_conj (isSimpleGroup_autFixed_dualAut hK)⟩

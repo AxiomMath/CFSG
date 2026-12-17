@@ -7,6 +7,9 @@ public import CFSG.Assembly.OrderReductions.StrongEmbeddingInheritance
 public import CFSG.Fischer.Classification.Recognition.PSU6
 public import CFSG.LocalAnalysis.RankTwoShapes.UnitaryFour.Bridge
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.PFAppendixIII.Basic
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -16,45 +19,20 @@ open CFSG.Blueprint CFSG.LieType.Ree Subgroup
 
 variable {a : ℕ} {K : Type} [Field K] [Finite K]
 
-private theorem uc22r3e5c_map_conj_map {G : Type*} [Group G] (H : Subgroup G) (x y : G) :
-    (H.map (MulAut.conj x).toMonoidHom).map (MulAut.conj y).toMonoidHom =
-      H.map (MulAut.conj (y * x)).toMonoidHom := by
-  rw [Subgroup.map_map]
-  congr 1
-  refine MonoidHom.ext fun z => ?_
-  change (MulAut.conj y) ((MulAut.conj x) z) = (MulAut.conj (y * x)) z
-  rw [MulAut.conj_apply, MulAut.conj_apply, MulAut.conj_apply]
-  group
-
-private theorem uc22r3e5c_conj_mul_hom {G : Type*} [Group G] (x y : G) :
-    (MulAut.conj (x * y)).toMonoidHom =
-      (MulAut.conj x).toMonoidHom.comp (MulAut.conj y).toMonoidHom := by
-  refine MonoidHom.ext fun z => ?_
-  change (MulAut.conj (x * y)) z = (MulAut.conj x) ((MulAut.conj y) z)
-  rw [MulAut.conj_apply, MulAut.conj_apply, MulAut.conj_apply]
-  group
-
-private theorem uc22r3e5c_conj_inv_comp {G : Type*} [Group G] (x : G) :
-    (MulAut.conj x).toMonoidHom.comp (MulAut.conj x⁻¹).toMonoidHom = MonoidHom.id G := by
-  refine MonoidHom.ext fun z => ?_
-  change (MulAut.conj x) ((MulAut.conj x⁻¹) z) = z
-  rw [MulAut.conj_apply, MulAut.conj_apply]
-  group
-
 private theorem uc22r3e5c_map_conj_inv {G : Type*} [Group G] {U U₀ : Subgroup G} {s : G}
     (h : U = U₀.map (MulAut.conj s).toMonoidHom) :
     U.map (MulAut.conj s⁻¹).toMonoidHom = U₀ := by
   rw [h, Subgroup.map_map]
   have hid : (MulAut.conj s⁻¹).toMonoidHom.comp (MulAut.conj s).toMonoidHom =
       MonoidHom.id G := by
-    simpa using uc22r3e5c_conj_inv_comp (G := G) s⁻¹
+    simpa using ggLieY5_conj_inv_comp (G := G) s⁻¹
   rw [hid, Subgroup.map_id]
 
 private theorem uc22r3e5c_map_conj_apply {G : Type*} [Group G] {α : MulAut G}
     {H K : Subgroup G} {y : G} (hHK : K = H.map (MulAut.conj y).toMonoidHom)
     (hαH : H.map α.toMonoidHom = H) (hαK : K.map α.toMonoidHom = K) :
     H.map (MulAut.conj (α y)).toMonoidHom = K := by
-  have h := CFSG.OrderReductions.StrongEmbeddingInheritance.map_conjugate α.toMonoidHom H y
+  have h := Timmesfeld.RankOne.map_map_conj α.toMonoidHom H y
   rw [← hHK, hαK, hαH] at h
   exact h.symm
 
@@ -62,7 +40,7 @@ private theorem uc22r3e5c_map_conj_inv_mul {G : Type*} [Group G] {H K : Subgroup
     {α : MulAut G} {s : G} (hαs : H.map (MulAut.conj (α s)).toMonoidHom = K)
     (hs : K.map (MulAut.conj s⁻¹).toMonoidHom = H) :
     H.map (MulAut.conj (s⁻¹ * α s)).toMonoidHom = H := by
-  rw [uc22r3e5c_conj_mul_hom s⁻¹ (α s), ← Subgroup.map_map, hαs, hs]
+  rw [conj_mul_toMonoidHom s⁻¹ (α s), ← Subgroup.map_map, hαs, hs]
 
 private theorem uc22r3e5c_exists_unit_ne_one (ha : 1 ≤ a)
     (hK : Nat.card K = 2 ^ (2 * a + 1)) : ∃ l : Kˣ, l ≠ 1 := by
@@ -237,15 +215,15 @@ theorem uc22r3e5c_exists_conj_pair_sylow (ha : 1 ≤ a) (hK : Nat.card K = 2 ^ (
     Subgroup.mem_normalizer_iff_map_conj_eq.1 (by
       rw [uc22pwr1_sz_normalizer hK]; exact hbB)
   refine ⟨s * b, ?_, ?_⟩
-  · rw [hU, ← uc22r3e5c_map_conj_map (suzukiU a K) b s, hbU]
+  · rw [hU, ← Subgroup.map_conj_map_conj (suzukiU a K) b s, hbU]
   · calc C = (C.map (MulAut.conj s⁻¹).toMonoidHom).map (MulAut.conj s).toMonoidHom := by
-          rw [Subgroup.map_map, uc22r3e5c_conj_inv_comp, Subgroup.map_id]
+          rw [Subgroup.map_map, ggLieY5_conj_inv_comp, Subgroup.map_id]
       _ = ((suzukiT a K).map (MulAut.conj b).toMonoidHom).map
             (MulAut.conj s).toMonoidHom := by rw [hb]
       _ = (suzukiT a K).map ((MulAut.conj s).toMonoidHom.comp
             (MulAut.conj b).toMonoidHom) := by rw [Subgroup.map_map]
       _ = (suzukiT a K).map (MulAut.conj (s * b)).toMonoidHom := by
-            rw [← uc22r3e5c_conj_mul_hom s b]
+            rw [← conj_mul_toMonoidHom s b]
 
 private theorem uc22r3e5c_normalizer_inf_of_conj (ha : 1 ≤ a)
     (hK : Nat.card K = 2 ^ (2 * a + 1)) {U C : Subgroup (suzukiGroup a K)}
@@ -266,7 +244,7 @@ private theorem uc22r3e5c_normalizer_inf_of_conj (ha : 1 ≤ a)
       = ((Subgroup.normalizer (U : Set (suzukiGroup a K)) ⊓
           Subgroup.normalizer (C : Set (suzukiGroup a K))).map
           (MulAut.conj t⁻¹).toMonoidHom).map (MulAut.conj t).toMonoidHom := by
-        rw [Subgroup.map_map, uc22r3e5c_conj_inv_comp, Subgroup.map_id]
+        rw [Subgroup.map_map, ggLieY5_conj_inv_comp, Subgroup.map_id]
     _ = (suzukiT a K).map (MulAut.conj t).toMonoidHom := by rw [hmap]
     _ = C := hC.symm
 
@@ -318,9 +296,9 @@ theorem uc22r3e5c_torusExp_eq_suzuki (ha : 1 ≤ a) (hK : Nat.card K = 2 ^ (2 * 
   have hst : s * t₁ = t₂ := by rw [hs]; group
   have hsU : (U₂ : Subgroup (suzukiGroup a K)) =
       (U₁ : Subgroup (suzukiGroup a K)).map (MulAut.conj s).toMonoidHom := by
-    rw [hU₂, hU₁, uc22r3e5c_map_conj_map (suzukiU a K) t₁ s, hst]
+    rw [hU₂, hU₁, Subgroup.map_conj_map_conj (suzukiU a K) t₁ s, hst]
   have hsC : C₂ = C₁.map (MulAut.conj s).toMonoidHom := by
-    rw [hC₂', hC₁', uc22r3e5c_map_conj_map (suzukiT a K) t₁ s, hst]
+    rw [hC₂', hC₁', Subgroup.map_conj_map_conj (suzukiT a K) t₁ s, hst]
   have hUs := uc22r3e5c_map_conj_apply hsU hαU₁ hαU₂
   have hCs := uc22r3e5c_map_conj_apply hsC hαC₁ hαC₂
   have hN : Subgroup.normalizer ((U₁ : Subgroup (suzukiGroup a K)) :

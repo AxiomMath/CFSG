@@ -4,7 +4,7 @@ public import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.CoreD2Normalizer
 public import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.SporadicCarrierFinite
 public import CFSG.Sporadic.Schreier.PairJ2Faithful
 public import CFSG.Sporadic.J2
-public import Certificates.Certificate19756
+import Certificates.Kernel.CoreD2K.J2.Glue
 
 public section
 
@@ -14,7 +14,7 @@ open CFSG.PSL3Four.Native CFSG.ComponentClassification.PSL3Four Certificates.Cor
   CFSG.Blueprint CFSG.Open CFSG.Sporadic.Schreier CFSG.Sporadic.Schreier.PairNative
 
 theorem j2_normalizer_gens : CoreD2.NormalizerGens ↥j2P 3 :=
-  Certificates.certificate19756
+  CertificateChecks.KernelCoreD2K.J2.exists_normalizer_gens_j2P
 
 theorem coreGenerationVOf_J2 :
     CoreD2.CoreGenerationVOf (NativeSporadic.Carrier .J2) 3 :=

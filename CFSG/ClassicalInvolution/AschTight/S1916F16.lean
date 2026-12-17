@@ -5,6 +5,9 @@ public import CFSG.ClassicalInvolution.AschTight.S1916Tr
 public import CFSG.ClassicalInvolution.AschTight.Hall196Idx2
 public import CFSG.ClassicalInvolution.AschTight.S1916Sec
 public import CFSG.ClassicalInvolution.AschTight.Sec19Targets5
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.FieldTheory.Normal.Defs_2
 
 public section
 
@@ -18,17 +21,12 @@ open scoped commutatorElement
 variable {G : Type} [Group G] [Finite G] {p f : ℕ} [Fact p.Prime] {K : Subgroup G} {z : G}
   {S : Sylow 2 G} {W : Subgroup G}
 
-omit [Finite G] in
-theorem conjSub_top (c : G) : conjSub c (⊤ : Subgroup G) = ⊤ := by
-  ext x
-  simp [mem_conjSub_iff]
-
 theorem mem_normalizer_sup_cStar (hd : Sec19Data p f K z S W) {c : G}
     (hc : c ∈ Subgroup.centralizer ({z} : Set G)) :
     c ∈ Subgroup.normalizer ((sec19X K z ⊔ centralizerModOdd ⊤ K : Subgroup G) : Set G) := by
-  refine mem_normalizer_sup (mem_normalizer_iff_conjSub_eq.mpr (conjSub_sec19X K hc)) ?_
+  refine mem_normalizer_sup_of_mem (mem_normalizer_iff_conjSub_eq.mpr (conjSub_sec19X K hc)) ?_
   refine mem_normalizer_iff_conjSub_eq.mpr ?_
-  exact Hall196.conjSub_centralizerModOdd ((sd_normalizer_eq hd).ge hc) (conjSub_top c)
+  exact Hall196.conjSub_centralizerModOdd ((sd_normalizer_eq hd).ge hc) (T3CII.conjSub_top c)
 
 theorem commutator_mem_sup_cStar [IsSimpleGroup G] (hd : Sec19Data p f K z S W) {c d : G}
     (hc : c ∈ Subgroup.centralizer ({z} : Set G)) (hd' : d ∈ Subgroup.centralizer ({z} : Set G)) :
@@ -76,7 +74,7 @@ theorem c19_16FNe9_of (hInv : C19_16InvTmp p f) (hFus : C19_16FusTmp p f) :
   have hCz := hd.hSz
   refine false_of_transfer hd.tight.branch.nonabelian S
     (P := (S : Subgroup G) ⊓ (sec19X K z ⊔ centralizerModOdd ⊤ K))
-    (fun s hs => mem_normalizer_inf (Subgroup.le_normalizer hs)
+    (fun s hs => LocalAnalysis.WeakClosure81.seven_twelve_root_mem_normalizer_inf (Subgroup.le_normalizer hs)
       (mem_normalizer_sup_cStar hd (hCz hs)))
     (fun x hx y hy => ⟨S.mul_mem (S.mul_mem (S.mul_mem hx hy) (S.inv_mem hx)) (S.inv_mem hy),
       commutator_mem_sup_cStar hd (hCz hx) (hCz hy)⟩) haS (fun h => haT h.2) ha2 ?_

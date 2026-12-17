@@ -64,12 +64,6 @@ theorem g2Act_g2T_q6 (s : Fˣ × Fˣ) (a b c d e f : F) :
   rw [g2Act_g2T]
   rfl
 
-omit [CharP F 2] in
-theorem smul_q6 (t a b c d e f : F) :
-    t • q6 a b c d e f = q6 (t * a) (t * b) (t * c) (t * d) (t * e) (t * f) := by
-  funext j
-  rcases j with j | j <;> fin_cases j <;> rfl
-
 @[expose] def diagQ (δ : Ix3 → F) (w : Ix3 → F) : Ix3 → F := fun j => δ j * w j
 
 omit [CharP F 2] in
@@ -163,7 +157,7 @@ theorem exists_eq_smul_g2T_of_diag [Finite F] {δ : Ix3 → F} (hδ : ∀ j, δ 
     linear_combination -h5
   refine ⟨c, (Units.mk0 (δ (.inl 0) / c) (div_ne_zero ha0 hc0),
     Units.mk0 (δ (.inl 1) / c) (div_ne_zero ha1 hc0)), hc0, fun w => ?_⟩
-  rw [q6_eta w, diagQ_q6, g2Act_g2T_q6, smul_q6]
+  rw [q6_eta w, diagQ_q6, g2Act_g2T_q6, JonesParshall.q6_smul]
   simp only [Units.val_mk0]
   refine q6_congr ?_ ?_ ?_ ?_ ?_ ?_
   · field_simp

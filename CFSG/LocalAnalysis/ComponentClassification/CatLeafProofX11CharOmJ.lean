@@ -81,7 +81,7 @@ theorem false_of_conf_pomegaMinus_three {G : Type} [Group G] [Finite G] {N : Sub
     obtain ⟨hq, hLM⟩ := hT _ hMε
     obtain ⟨hqJ, ⟨eJ⟩⟩ := centerQuotient_equiv Da ι M hq
     have h3 := pow_eq_of_lieModel_psl_two hp hp2 hp hp2 (lieModel_center_of_pPrimeCore hqJ hJm)
-      (LieType.CurtisTits.lieModel_of_mulEquiv eJ.symm hLM)
+      (LieModel.of_mulEquiv eJ.symm hLM)
     norm_num at h3
   obtain ⟨β', hβ'⟩ := hsq
   have hβ0 : β' ≠ 0 := by
@@ -97,7 +97,7 @@ theorem false_of_conf_pomegaMinus_three {G : Type} [Group G] [Finite G] {N : Sub
   have hLc := isComponent_of_pComponent hodd hndU hL
   obtain ⟨hJq, ⟨eJ⟩⟩ := quotient_of_left Da ψ M L hLc.1 hML
   have hLZ : LieModel (L ⧸ center L) .PSL 2 3 2 :=
-    LieType.CurtisTits.lieModel_of_mulEquiv eJ (lieModel_center_of_pPrimeCore hJq hJm)
+    LieModel.of_mulEquiv eJ (lieModel_center_of_pPrimeCore hJq hJm)
   have hmis : LieModel (L ⧸ center L) .PSL 2 3 1 → False := fun h1 => by
     have h3 := pow_eq_of_lieModel_psl_two hp hp2 hp hp2 hLZ h1
     norm_num at h3

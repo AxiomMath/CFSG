@@ -3,6 +3,8 @@ module
 public import CFSG.HardMathSupport.Cooperstein.AlternatingGeometry.EightTwoExcluded
 public import CFSG.HardMathSupport.Cooperstein.AlternatingGeometry.EightTenSplit
 public import CFSG.HardMathSupport.Cooperstein.Proving.TwoPrimeSup
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.GroupTheory.Solvable
 
 public section
 
@@ -296,19 +298,6 @@ theorem TQA_le_sup : TQA ≤ KQ ⊔ WQ := by
 
 theorem KQ_sup_WQ_eq : KQ ⊔ WQ = TQA := le_antisymm (sup_le KQ_le_TQA WQ_le_TQA) TQA_le_sup
 
-theorem isSolvable_pi_const' {ι T : Type*} [Group T] (hT : Group.IsSolvable T) :
-    Group.IsSolvable (ι → T) := by
-  obtain ⟨n, hn⟩ := hT.solvable
-  refine ⟨n, ?_⟩
-  rw [eq_bot_iff]
-  intro g hg
-  rw [Subgroup.mem_bot]
-  funext i
-  have := Subgroup.map_derivedSeries_le_derivedSeries (Pi.evalMonoidHom (fun _ : ι => T) i) n
-    (Subgroup.mem_map_of_mem _ hg)
-  rw [hn, Subgroup.mem_bot] at this
-  exact this
-
 theorem wFix_alt_le_alt : wFix (alternatingGroup (Fin 4)) (Fin 4) ≤ alternatingGroup QΩ := by
   rintro σ hσ
   obtain ⟨g, hg, rfl⟩ := mem_wFix.1 hσ
@@ -316,7 +305,7 @@ theorem wFix_alt_le_alt : wFix (alternatingGroup (Fin 4)) (Fin 4) ≤ alternatin
   exact Finset.prod_eq_one fun i _ => mem_alternatingGroup.1 (hg i)
 
 theorem solvable_KQ : Group.IsSolvable ↥KQ := by
-  have h1 : Group.IsSolvable (Fin 4 → alternatingGroup (Fin 4)) := isSolvable_pi_const' a4_solvable
+  have h1 : Group.IsSolvable (Fin 4 → alternatingGroup (Fin 4)) := isSolvable_pi_const CFSG.OrderReductions.PermutationReduction.alternating_four_solvable
   let f : (Fin 4 → alternatingGroup (Fin 4)) →* Perm QΩ :=
     (wPermHom (Fin 4) (Fin 4)).comp
       (MonoidHom.pi fun i => (alternatingGroup (Fin 4)).subtype.comp (Pi.evalMonoidHom _ i))
@@ -443,11 +432,6 @@ theorem odd_index_WQ : ¬ 2 ∣ (WQ.subgroupOf TQA).index := by
   have := Nat.dvd_trans h2 hd
   omega
 
-theorem eq_one_of_pow_two_three {H : Type*} [Group H] {x : H} (h2 : x ^ 2 = 1) (h3 : x ^ 3 = 1) :
-    x = 1 := by
-  have : x = x ^ 3 * (x ^ 2)⁻¹ := by group
-  rw [this, h3, h2]; simp
-
 theorem eq_one_of_sq_pow_three {H : Type*} [Group H] {x : H} (h2 : x ^ 2 = 1) {m : ℕ}
     (hm : x ^ (3 ^ m) = 1) : x = 1 := by
   have hmod : 3 ^ m % 2 = 1 := by rw [Nat.pow_mod]; simp
@@ -475,7 +459,7 @@ theorem noNormalThree_TQA : ∀ R : Subgroup (AltW (Fin 4) (Fin 4)), R ≤ TQA �
         have := congrArg (fun y : AltW (Fin 4) (Fin 4) => (y : Perm QΩ)) hc3
         simpa using this
       rw [this, map_one]
-    exact eq_one_of_pow_two_three h2 h3'
+    exact eq_one_of_sq_of_cube h2 h3'
   have hfix : ∀ p : QΩ, ((c : Perm QΩ) p).1 = p.1 := by
     intro p
     have := qBlk_apply ⟨(c : Perm QΩ), hcs⟩ p
@@ -599,7 +583,7 @@ theorem quadFour_false {G : Type} [Group G] [Finite G] {X S L : Subgroup G} (hA 
   obtain ⟨ψ, hψN, hact⟩ := D
   set T : Subgroup ↥(barM X L) := TQA.comap ψ.toMonoidHom with hT
   set eT := comapEquiv ψ TQA with heT
-  have hNL : barM X (Subgroup.normalizer (S : Set G) ⊓ L) ≤ barM X L := barM_mono inf_le_right
+  have hNL : barM X (Subgroup.normalizer (S : Set G) ⊓ L) ≤ barM X L := AGLEmbedding.barM_mono inf_le_right
   have hSbar : ∀ y ∈ barM X S, y ∈ barM X (Subgroup.normalizer (S : Set G) ⊓
       Subgroup.normalizer (L : Set G)) := by
     intro y hy
@@ -635,7 +619,7 @@ theorem quadFour_false {G : Type} [Group G] [Finite G] {X S L : Subgroup G} (hA 
       rw [hpc]
       have hApG : IsPGroup 2 (VT.map (barM X L).subtype) :=
         (isPGroup_WQ.comap_of_injective ψ.toMonoidHom ψ.injective).map _
-      refine le_pCoreOf_of_normalized (A := VT.map (barM X L).subtype) ?_ ?_ hApG ⟨v, hv, rfl⟩
+      refine OddStandard.SmallF3.FritzII.fzc_le_pCoreOf_two (N := VT.map (barM X L).subtype) ?_ ?_ hApG ⟨v, hv, rfl⟩
       · rintro _ ⟨v', hv', rfl⟩
         exact hVN v' hv'
       · rintro k hk _ ⟨v', hv', rfl⟩

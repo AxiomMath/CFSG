@@ -13,7 +13,6 @@ import CFSG.LargeExtraspecial.DWFldLinear
 import CFSG.Open.StatedAPI
 public import Certificates.Kernel.ThCent.Leaves
 public import CFSG.Assembly.QuasithinDefs
-public import CFSG.Foundations
 public import CFSG.GroupTheory.Fitting.CharacteristicP
 public import CFSG.LocalAnalysis.AGLEmbedding.D1GlobalU
 public import CFSG.LocalAnalysis.AGLEmbedding.Reduction
@@ -43,6 +42,7 @@ import CFSG.RankThree.PartTwo.Sec4.Census.Interface
 import CFSG.Timmesfeld.Outcome
 import TauCeti.GroupTheory.SpecificGroups.CFSG.TypeC.Agreement
 import TauCeti.LinearAlgebra.QuadraticForm.OrthogonalBasis
+public import CFSG.Foundations.Catalog
 
 public section
 
@@ -119,7 +119,7 @@ theorem pRank_chev_B (hG : CFSG.Open.GriessAllModelsStatement) {K : Type} [Group
   have : Fintype K' := Fintype.ofFinite K'
   have hKc : Fintype.card K' = 2 ^ Q.exponent := by
     rw [Fintype.card_eq_nat_card, hcard, hQ]
-  have : CharP K' 2 := CFSG.LargeExtraspecial.DW.charP_two_of_card_eq (f := Q.exponent)
+  have : CharP K' 2 := HardMathSupport.Solomon.Coordinator.YS08.LieQ.charP_two_of_card_two_pow' (f := Q.exponent)
     (by rw [hcard, hQ])
   have hpK : ¬ r ∣ Fintype.card K' := by
     rw [hKc]

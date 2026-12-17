@@ -15,7 +15,8 @@ public import CFSG.Timmesfeld.LieEmbed.UnitaryIsometry
 public import CFSG.LocalAnalysis.ZStar.BrauerSylowFusion
 public import CFSG.LocalAnalysis.ZStar.PrincipalBlockTraceApplication
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.External.Isaacs.VII.lemma_7_7
-public import CFSG.Timmesfeld.RankOne
+import CFSG.Mathlib.Algebra.CharP.Invertible
+import CFSG.Shared.Timmesfeld.LieEmbed.UnitaryIsometry
 
 public section
 
@@ -26,16 +27,6 @@ open CFSG.Assembly CFSG.Blueprint CFSG.LieType.Universal CFSG.LieType.RootSystem
   CFSG.LieType.Universal.Unitary CFSG.LieType.Universal.Unitary.SUExtras
   CFSG.Timmesfeld.Transvection.Pres
 
-private theorem gPSUr_traceZero_iff {F : Type} [Field F] [CharP F 2] (σ : F →+* F)
-    (c : F) : c + σ c = 0 ↔ σ c = c := by
-  constructor
-  · intro h
-    have h2 : σ c = -c := eq_neg_of_add_eq_zero_right h
-    rw [h2, CharTwo.neg_eq]
-  · intro h
-    rw [h, ← two_mul]
-    exact mul_eq_zero_of_left (CharP.cast_eq_zero F 2) c
-
 theorem isUTransGroup_map_subtype_eq_unitTransvGroup {F : Type} [Field F] [CharP F 2]
     {n : ℕ} (σ : F ≃+* F) {v : Fin n → F} {X : Subgroup (Unitary.SU σ n)}
     (hX : CFSG.Timmesfeld.LieEmbed.IsUTransGroup σ v X) :
@@ -44,7 +35,7 @@ theorem isUTransGroup_map_subtype_eq_unitTransvGroup {F : Type} [Field F] [CharP
   apply le_antisymm
   · rintro g ⟨x, hx, rfl⟩
     obtain ⟨c, hc, hx'⟩ := (hX.1 x).1 hx
-    have hc' : σ c = c := (gPSUr_traceZero_iff σ.toRingHom c).1 hc
+    have hc' : σ c = c := (bmSDU_traceZero_iff σ.toRingHom c).1 hc
     refine Subgroup.subset_closure ⟨c, hc', ?_⟩
     change CFSG.Timmesfeld.LieEmbed.suMat σ n x = _
     rw [hx']
@@ -53,7 +44,7 @@ theorem isUTransGroup_map_subtype_eq_unitTransvGroup {F : Type} [Field F] [CharP
     rfl
   · refine Subgroup.closure_le _ |>.mpr ?_
     rintro g ⟨c, hc, hg⟩
-    have hc' : c + σ c = 0 := (gPSUr_traceZero_iff σ.toRingHom c).2 hc
+    have hc' : c + σ c = 0 := (bmSDU_traceZero_iff σ.toRingHom c).2 hc
     obtain ⟨x, hx⟩ := hX.2 c hc'
     refine Subgroup.mem_map.2 ⟨x, ?_, ?_⟩
     · rw [hX.1 x]
@@ -65,20 +56,6 @@ theorem isUTransGroup_map_subtype_eq_unitTransvGroup {F : Type} [Field F] [CharP
       simp only [CFSG.Timmesfeld.LieEmbed.uTrans, CFSG.Timmesfeld.LieEmbed.uNil,
         CFSG.Timmesfeld.LieEmbed.uRow]
       rfl
-
-private theorem gPSUr_weight_lowIdx {n : ℕ} (a : Fin (n / 2)) :
-    weight n (lowIdx a) = Pi.single a 1 := by
-  funext c
-  rw [weight_apply', val_lowIdx, Pi.single_apply]
-  by_cases h : c = a
-  · subst h
-    simp
-  · have h' : a.val ≠ c.val := fun e => h (Fin.ext e.symm)
-    have h2 : a.val + c.val + 1 ≠ n := by
-      have ha := a.isLt
-      have hc := c.isLt
-      omega
-    simp [h, h', h2]
 
 private theorem gPSUr_toStd_apply_of_even {n : ℕ} (he : Even n) (v : Fin (n / 2) → ℤ)
     (a : Fin (n / 2)) :
@@ -94,7 +71,7 @@ private theorem gPSUr_exists_highest {n : ℕ} (hn : 2 ≤ n) :
   by_cases he : Even n
   · refine ⟨fun a => if a.val + 1 = n / 2 then 1 else 2, ?_⟩
     funext a
-    rw [gPSUr_toStd_apply_of_even he, gPSUr_weight_lowIdx, Pi.smul_apply,
+    rw [gPSUr_toStd_apply_of_even he, Unitary.weight_lowIdx, Pi.smul_apply,
       Pi.single_apply, nsmul_eq_mul]
     by_cases h0 : a.val = 0
     · have : a = ⟨0, hm⟩ := Fin.ext h0
@@ -107,7 +84,7 @@ private theorem gPSUr_exists_highest {n : ℕ} (hn : 2 ≤ n) :
       split_ifs <;> simp_all <;> omega
   · refine ⟨fun _ => 2, ?_⟩
     funext a
-    rw [gPSUr_weight_lowIdx, Pi.smul_apply, Pi.single_apply, nsmul_eq_mul]
+    rw [Unitary.weight_lowIdx, Pi.smul_apply, Pi.single_apply, nsmul_eq_mul]
     simp only [toStd, ite_eq_right he]
     by_cases h0 : a.val = 0
     · have : a = ⟨0, hm⟩ := Fin.ext h0
@@ -195,16 +172,6 @@ private theorem gPSUr_unitTransvGroup_smul {F : Type} [Field F] {n : ℕ} (σ : 
     · rw [map_mul, map_inv₀, map_mul, hσ, hc, mul_comm (σ α) α]
     · rw [hg, hx, smul_smul]
 
-private theorem gPSUr_toStd_neg (n : ℕ) (v : Fin (n / 2) → ℤ) :
-    toStd n (-v) = -toStd n v := by
-  by_cases he : Even n
-  · funext a
-    simp only [toStd, ite_eq_left he, CFSG.LieType.Universal.Symplectic.toStd, Pi.neg_apply]
-    split_ifs <;> ring
-  · funext a
-    simp only [toStd, ite_eq_right he, Pi.neg_apply]
-    split_ifs <;> ring
-
 theorem toStd_neg_eq_two_weight_rev {n : ℕ} {γ : Fin (n / 2) → ℤ} {i : Fin n}
     (hγ : toStd n γ = 2 • weight n i) :
     toStd n (-γ) = 2 • weight n (Fin.rev i) := by
@@ -257,7 +224,7 @@ theorem exists_conj_rootGroup_eq_unitTransvGroup_PSU_of_toStd
     exact hmap
 
 
-private theorem gPSUr_long {F : Type} [Field F] [Finite F] [CharP F 2]
+public theorem gPSUr_long {F : Type} [Field F] [Finite F] [CharP F 2]
     {f : ℕ} (hc : Nat.card F = (2 ^ f) ^ 2) (n : ℕ) (hn : 2 ≤ n) (v w : Fin n → F)
     (hv : Matrix.vecMul (fun i => (CFSG.LieType.BorelTits.unitaryInvolution F 2 f) (v i))
       (Unitary.antidiag n) ⬝ᵥ v = 0)
@@ -287,39 +254,6 @@ private theorem gPSUr_long {F : Type} [Field F] [Finite F] [CharP F 2]
   obtain ⟨u, hpos, hneg⟩ :=
     exists_conj_rootGroup_eq_unitTransvGroup_PSU_of_toStd hc n hn i hi γ hβi v w hv hw hvw
   exact ⟨γ, hγ, hlong, u, hpos, hneg⟩
-
-theorem exists_conj_rootGroup_eq_unitTransvGroup_PSU {F : Type} [Field F] [Finite F] [CharP F 2]
-    {f : ℕ} (hc : Nat.card F = (2 ^ f) ^ 2) (n : ℕ) (hn : 2 ≤ n) (v w : Fin n → F)
-    (hv : Matrix.vecMul (fun i => (CFSG.LieType.BorelTits.unitaryInvolution F 2 f) (v i))
-      (Unitary.antidiag n) ⬝ᵥ v = 0)
-    (hw : Matrix.vecMul (fun i => (CFSG.LieType.BorelTits.unitaryInvolution F 2 f) (w i))
-      (Unitary.antidiag n) ⬝ᵥ w = 0)
-    (hvw : Matrix.vecMul (fun i => (CFSG.LieType.BorelTits.unitaryInvolution F 2 f) (v i))
-      (Unitary.antidiag n) ⬝ᵥ w = 1) :
-    ∃ β, β ∈ (Unitary.rootDatum hc n).roots ∧ GGLongRoot (Unitary.rootDatum hc n) β ∧ ∃ u :
-      ↥(Unitary.SU (CFSG.LieType.BorelTits.unitaryInvolution F 2 f) n),
-      (((Unitary.rootDatum hc n).rootGroup β).map (MulAut.conj u).toMonoidHom).map
-      (Unitary.SU (CFSG.LieType.BorelTits.unitaryInvolution F 2 f) n).subtype =
-          unitTransvGroup (CFSG.LieType.BorelTits.unitaryInvolution F 2 f).toRingHom
-            (Unitary.antidiag n) v ∧
-        (((Unitary.rootDatum hc n).rootGroup (-β)).map (MulAut.conj u).toMonoidHom).map
-        (Unitary.SU (CFSG.LieType.BorelTits.unitaryInvolution F 2 f) n).subtype =
-          unitTransvGroup (CFSG.LieType.BorelTits.unitaryInvolution F 2 f).toRingHom
-            (Unitary.antidiag n) w := by
-  exact gPSUr_long hc n hn v w hv hw hvw
-
-private theorem gPSUr_mem_rootGroup_short {F : Type} [Field F] {n : ℕ}
-    (σ : F ≃+* F) (hσ : ∀ c, σ (σ c) = c) {A B : Fin (n / 2) ⊕ Fin (n / 2)}
-    (hAB : idx A ≠ idx B) {γ : Fin (n / 2) → ℤ} (hγ : toStd n γ = rt A B) (g : SU σ n) :
-    g ∈ rootGroup σ hσ n γ ↔ ∃ c : F, suElt σ hσ A B c = g := by
-  by_cases he : Even n
-  · exact mem_rootGroup_iff_suElt (m := n) hσ he hAB hγ g
-  · exact mem_rootGroup_iff_suElt_odd (m := n) hσ hAB hγ g
-
-private theorem gPSUr_vecMul_single_rev {F : Type} [Field F] {n : ℕ} (a : Fin n) :
-    Matrix.vecMul (Pi.single (Fin.rev a) (1 : F)) (Unitary.antidiag n) = Pi.single a 1 := by
-  funext i
-  simp only [CFSG.Timmesfeld.LieEmbed.vecMul_antidiag, Pi.single_apply, Fin.rev_inj]
 
 private theorem gPSUr_pairGen {F : Type} [Field F] {n : ℕ} (σ : F ≃+* F) (a b : Fin n) (c : F) :
     1 + c • Matrix.vecMulVec (Pi.single a 1)
@@ -409,14 +343,14 @@ private theorem gPSUr_two_nsmul_single_notMem_roots {n : ℕ} {k : Fin (n / 2)}
     have h : k.val = k.val + 1 := by simpa using congrArg Fin.val e
     omega
   have ha1 : weight n (lowIdx k) k = 1 := by
-    rw [gPSUr_weight_lowIdx]
+    rw [Unitary.weight_lowIdx]
     simp
   have ha2 : weight n (lowIdx k) ⟨k.val + 1, hk⟩ = 0 := by
-    rw [gPSUr_weight_lowIdx, Pi.single_apply, ite_eq_right (Ne.symm hne)]
+    rw [Unitary.weight_lowIdx, Pi.single_apply, ite_eq_right (Ne.symm hne)]
   have hb1 : weight n (lowIdx ⟨k.val + 1, hk⟩) k = 0 := by
-    rw [gPSUr_weight_lowIdx, Pi.single_apply, ite_eq_right hne]
+    rw [Unitary.weight_lowIdx, Pi.single_apply, ite_eq_right hne]
   have hb2 : weight n (lowIdx ⟨k.val + 1, hk⟩) ⟨k.val + 1, hk⟩ = 1 := by
-    rw [gPSUr_weight_lowIdx]
+    rw [Unitary.weight_lowIdx]
     simp
   rw [roots_eq]
   rintro (⟨i, j, hij, hi, hj, hji, h⟩ | ⟨i, hi, h⟩ | ⟨he, i, hi, h⟩)
@@ -523,155 +457,7 @@ private theorem gPSUr_unitPairGroup_smul {F : Type} [Field F] {n : ℕ} (σ : F 
       field_simp [hσβ]
     rw [hg, gPSUr_pairGen_smul σ hσ α β x y (c * (α * σ β)⁻¹), h1]
 
-private theorem gPSUr_pairGen_conj {F : Type} [Field F] {n : ℕ} (σ : F ≃+* F)
-    (u : Unitary.SU σ n) (x y : Fin n → F) (c : F) :
-    ((u : GL (Fin n) F) : Matrix (Fin n) (Fin n) F) *
-        (1 + c • Matrix.vecMulVec x
-              (Matrix.vecMul (fun i => σ.toRingHom (y i)) (Unitary.antidiag n)) -
-          σ.toRingHom c • Matrix.vecMulVec y
-              (Matrix.vecMul (fun i => σ.toRingHom (x i)) (Unitary.antidiag n))) *
-        ((((u : GL (Fin n) F))⁻¹ : GL (Fin n) F) : Matrix (Fin n) (Fin n) F) =
-      1 + c • Matrix.vecMulVec
-            (Matrix.mulVec (((u : GL (Fin n) F) : Matrix (Fin n) (Fin n) F)) x)
-            (Matrix.vecMul (fun i =>
-              σ.toRingHom (Matrix.mulVec (((u : GL (Fin n) F) : Matrix (Fin n) (Fin n) F)) y i))
-              (Unitary.antidiag n)) -
-        σ.toRingHom c • Matrix.vecMulVec
-            (Matrix.mulVec (((u : GL (Fin n) F) : Matrix (Fin n) (Fin n) F)) y)
-            (Matrix.vecMul (fun i =>
-              σ.toRingHom (Matrix.mulVec (((u : GL (Fin n) F) : Matrix (Fin n) (Fin n) F)) x i))
-              (Unitary.antidiag n)) := by
-  let U : Matrix (Fin n) (Fin n) F := ((u : GL (Fin n) F) : Matrix (Fin n) (Fin n) F)
-  let V : Matrix (Fin n) (Fin n) F :=
-    ((((u : GL (Fin n) F))⁻¹ : GL (Fin n) F) : Matrix (Fin n) (Fin n) F)
-  change U * (1 + c • Matrix.vecMulVec x
-            (Matrix.vecMul (fun i => σ.toRingHom (y i)) (Unitary.antidiag n)) -
-        σ.toRingHom c • Matrix.vecMulVec y
-            (Matrix.vecMul (fun i => σ.toRingHom (x i)) (Unitary.antidiag n))) * V =
-      1 + c • Matrix.vecMulVec (Matrix.mulVec U x)
-            (Matrix.vecMul (fun i => σ.toRingHom (Matrix.mulVec U y i)) (Unitary.antidiag n)) -
-        σ.toRingHom c • Matrix.vecMulVec (Matrix.mulVec U y)
-            (Matrix.vecMul (fun i => σ.toRingHom (Matrix.mulVec U x i)) (Unitary.antidiag n))
-  have hUV : U * V = 1 := by
-    change (((u : GL (Fin n) F)) : Matrix (Fin n) (Fin n) F) *
-      ((((u : GL (Fin n) F))⁻¹ : GL (Fin n) F) : Matrix (Fin n) (Fin n) F) = 1
-    rw [← Units.val_mul, mul_inv_cancel, Units.val_one]
-  have hiso : conjTr σ U * Unitary.antidiag n * U = Unitary.antidiag n := by
-    have h := CFSG.Timmesfeld.LieEmbed.suMat_isometry σ u
-    rwa [CFSG.Timmesfeld.LieEmbed.suMat_apply] at h
-  have hrow : ∀ v : Fin n → F,
-      Matrix.vecMul (Timmesfeld.LieEmbed.uRow σ v) V =
-        Timmesfeld.LieEmbed.uRow σ (Matrix.mulVec U v) := by
-    intro v
-    have h := CFSG.Timmesfeld.LieEmbed.uRow_mulVec_vecMul_of_isometry hiso v
-    rw [← h, Matrix.vecMul_vecMul, hUV, Matrix.vecMul_one]
-  have hN1 : U * Matrix.vecMulVec x
-        (Matrix.vecMul (fun i => σ.toRingHom (y i)) (Unitary.antidiag n)) * V =
-      Matrix.vecMulVec (Matrix.mulVec U x)
-        (Matrix.vecMul (fun i => σ.toRingHom (Matrix.mulVec U y i)) (Unitary.antidiag n)) := by
-    rw [Matrix.mul_vecMulVec, Matrix.vecMulVec_mul]
-    rw [show Matrix.vecMul (fun i => σ.toRingHom (y i)) (Unitary.antidiag n) =
-        Timmesfeld.LieEmbed.uRow σ y from rfl]
-    rw [hrow y]
-    rfl
-  have hN2 : U * Matrix.vecMulVec y
-        (Matrix.vecMul (fun i => σ.toRingHom (x i)) (Unitary.antidiag n)) * V =
-      Matrix.vecMulVec (Matrix.mulVec U y)
-        (Matrix.vecMul (fun i => σ.toRingHom (Matrix.mulVec U x i)) (Unitary.antidiag n)) := by
-    rw [Matrix.mul_vecMulVec, Matrix.vecMulVec_mul]
-    rw [show Matrix.vecMul (fun i => σ.toRingHom (x i)) (Unitary.antidiag n) =
-        Timmesfeld.LieEmbed.uRow σ x from rfl]
-    rw [hrow x]
-    rfl
-  simp only [Matrix.mul_add, Matrix.mul_sub, Matrix.mul_smul, Matrix.mul_one, Matrix.add_mul,
-    Matrix.sub_mul, Matrix.smul_mul, hUV, hN1, hN2]
-
-private theorem gPSUr_unitPairGroup_conj {F : Type} [Field F] {n : ℕ} (σ : F ≃+* F)
-    (u : Unitary.SU σ n) (x y : Fin n → F) :
-    (unitPairGroup σ.toRingHom (Unitary.antidiag n) x y).map
-        (MulAut.conj ((u : GL (Fin n) F)) : MulAut (GL (Fin n) F)).toMonoidHom =
-      unitPairGroup σ.toRingHom (Unitary.antidiag n)
-        (Matrix.mulVec (((u : GL (Fin n) F) : Matrix (Fin n) (Fin n) F)) x)
-        (Matrix.mulVec (((u : GL (Fin n) F) : Matrix (Fin n) (Fin n) F)) y) := by
-  apply le_antisymm
-  · show (unitPairGroup σ.toRingHom (Unitary.antidiag n) x y).map
-        (MulAut.conj ((u : GL (Fin n) F)) : MulAut (GL (Fin n) F)).toMonoidHom ≤
-      unitPairGroup σ.toRingHom (Unitary.antidiag n)
-        (Matrix.mulVec (((u : GL (Fin n) F) : Matrix (Fin n) (Fin n) F)) x)
-        (Matrix.mulVec (((u : GL (Fin n) F) : Matrix (Fin n) (Fin n) F)) y)
-    rw [Subgroup.map_le_iff_le_comap]
-    refine Subgroup.closure_le _ |>.mpr ?_
-    rintro g ⟨c, hg⟩
-    refine Subgroup.mem_comap.mpr (Subgroup.subset_closure ⟨c, ?_⟩)
-    change ((MulAut.conj ((u : GL (Fin n) F)) g : GL (Fin n) F) :
-      Matrix (Fin n) (Fin n) F) = _
-    rw [MulAut.conj_apply]
-    simp only [Units.val_mul]
-    rw [show ((g : GL (Fin n) F) : Matrix (Fin n) (Fin n) F) =
-        1 + c • Matrix.vecMulVec x
-              (Matrix.vecMul (fun i => σ.toRingHom (y i)) (Unitary.antidiag n)) -
-          σ.toRingHom c • Matrix.vecMulVec y
-              (Matrix.vecMul (fun i => σ.toRingHom (x i)) (Unitary.antidiag n)) from hg]
-    exact gPSUr_pairGen_conj σ u x y c
-  · refine Subgroup.closure_le _ |>.mpr ?_
-    rintro g ⟨c, hg⟩
-    refine Subgroup.mem_map.2 ⟨(MulAut.conj (((u : GL (Fin n) F))⁻¹)) g, ?_, ?_⟩
-    · refine Subgroup.subset_closure ⟨c, ?_⟩
-      show (((MulAut.conj (((u : GL (Fin n) F))⁻¹)) (g : GL (Fin n) F) :
-        GL (Fin n) F) : Matrix (Fin n) (Fin n) F) = _
-      rw [MulAut.conj_apply]
-      simp only [Units.val_mul]
-      rw [show ((g : GL (Fin n) F) : Matrix (Fin n) (Fin n) F) =
-          1 + c • Matrix.vecMulVec
-                (Matrix.mulVec (((u : GL (Fin n) F) : Matrix (Fin n) (Fin n) F)) x)
-                (Matrix.vecMul (fun i => σ.toRingHom (Matrix.mulVec
-                    (((u : GL (Fin n) F) : Matrix (Fin n) (Fin n) F)) y i))
-                  (Unitary.antidiag n)) -
-            σ.toRingHom c • Matrix.vecMulVec
-                (Matrix.mulVec (((u : GL (Fin n) F) : Matrix (Fin n) (Fin n) F)) y)
-                (Matrix.vecMul (fun i => σ.toRingHom (Matrix.mulVec
-                    (((u : GL (Fin n) F) : Matrix (Fin n) (Fin n) F)) x i))
-                  (Unitary.antidiag n)) from hg]
-      have hux : ((((u : GL (Fin n) F)) : Matrix (Fin n) (Fin n) F))⁻¹ *
-          (((u : GL (Fin n) F) : Matrix (Fin n) (Fin n) F)) = 1 := by
-        have h : ((u : GL (Fin n) F))⁻¹ * (u : GL (Fin n) F) = 1 := inv_mul_cancel _
-        simp
-      have hx : Matrix.mulVec ((((u : GL (Fin n) F)) : Matrix (Fin n) (Fin n) F))⁻¹
-          (Matrix.mulVec (((u : GL (Fin n) F) : Matrix (Fin n) (Fin n) F)) x) = x := by
-        rw [Matrix.mulVec_mulVec, hux, Matrix.one_mulVec]
-      have hy : Matrix.mulVec ((((u : GL (Fin n) F)) : Matrix (Fin n) (Fin n) F))⁻¹
-          (Matrix.mulVec (((u : GL (Fin n) F) : Matrix (Fin n) (Fin n) F)) y) = y := by
-        rw [Matrix.mulVec_mulVec, hux, Matrix.one_mulVec]
-      simpa [hx, hy, CFSG.Timmesfeld.LieEmbed.uRow] using
-        gPSUr_pairGen_conj σ u⁻¹
-          (x := Matrix.mulVec (((u : GL (Fin n) F) : Matrix (Fin n) (Fin n) F)) x)
-          (y := Matrix.mulVec (((u : GL (Fin n) F) : Matrix (Fin n) (Fin n) F)) y) c
-    · change ((MulAut.conj ((u : GL (Fin n) F))) *
-          (MulAut.conj (((u : GL (Fin n) F))⁻¹))) g = g
-      rw [← map_mul, mul_inv_cancel, map_one, MulAut.one_apply]
-
-private theorem gPSUr_map_conj_subtype {F : Type} [Field F] {n : ℕ} (σ : F ≃+* F)
-    (u : Unitary.SU σ n) (H : Subgroup (Unitary.SU σ n)) :
-    (H.map (MulAut.conj u).toMonoidHom).map (Unitary.SU σ n).subtype =
-      (H.map (Unitary.SU σ n).subtype).map
-        (MulAut.conj ((u : GL (Fin n) F)) : MulAut (GL (Fin n) F)).toMonoidHom := by
-  apply le_antisymm
-  · rintro g ⟨y, hy, rfl⟩
-    obtain ⟨x, hx, rfl⟩ := hy
-    refine Subgroup.mem_map.2 ⟨(x : GL (Fin n) F),
-      Subgroup.mem_map.2 ⟨x, hx, rfl⟩, ?_⟩
-    change MulAut.conj ((u : GL (Fin n) F)) ((x : GL (Fin n) F)) =
-      (Unitary.SU σ n).subtype ((MulAut.conj u) x)
-    simp [MulAut.conj_apply]
-  · rintro g ⟨y, hy, rfl⟩
-    obtain ⟨x, hx, rfl⟩ := hy
-    refine Subgroup.mem_map.2 ⟨(MulAut.conj u) x, ?_, ?_⟩
-    · exact Subgroup.mem_map.2 ⟨x, hx, rfl⟩
-    · change (Unitary.SU σ n).subtype ((MulAut.conj u) x) =
-        MulAut.conj ((u : GL (Fin n) F)) ((x : GL (Fin n) F))
-      simp [MulAut.conj_apply]
-
-private theorem gPSUr_short {F : Type} [Field F] [Finite F] [CharP F 2]
+public theorem gPSUr_short {F : Type} [Field F] [Finite F] [CharP F 2]
     {f : ℕ} (hc : Nat.card F = (2 ^ f) ^ 2) (n : ℕ) (hn : 4 ≤ n) (v₁ w₁ v₂ w₂ : Fin n → F)
     (h₁ : Matrix.vecMul (fun i => (CFSG.LieType.BorelTits.unitaryInvolution F 2 f) (v₁ i))
       (Unitary.antidiag n) ⬝ᵥ w₂ = 1)
@@ -730,13 +516,13 @@ private theorem gPSUr_short {F : Type} [Field F] [Finite F] [CharP F 2]
   have hγ : toStd n β =
       rt (Sum.inl k) (Sum.inr j) := by
     rw [toStd_short (k := k) hk,
-      gPSUr_weight_lowIdx (n := n) (a := k),
-      gPSUr_weight_lowIdx (n := n) (a := j), rt_inl_inr]
+      Unitary.weight_lowIdx (n := n) (a := k),
+      Unitary.weight_lowIdx (n := n) (a := j), rt_inl_inr]
   have hγ' : toStd n (-β) =
       rt (Sum.inl j) (Sum.inr k) := by
     rw [toStd_short_neg (k := k) hk,
-      gPSUr_weight_lowIdx (n := n) (a := j),
-      gPSUr_weight_lowIdx (n := n) (a := k), rt_inl_inr]
+      Unitary.weight_lowIdx (n := n) (a := j),
+      Unitary.weight_lowIdx (n := n) (a := k), rt_inl_inr]
   have hroot : (rootGroup σ hσ n β).map (Unitary.SU σ n).subtype =
       unitPairGroup σ.toRingHom (Unitary.antidiag n) (Pi.single a 1)
         (Pi.single (Fin.rev b) 1) := by
@@ -762,7 +548,7 @@ private theorem gPSUr_short {F : Type} [Field F] [Finite F] [CharP F 2]
     rw [roots_eq]
     left
     refine ⟨a, b, hab, ha, hb, hba, ?_⟩
-    rw [hγ, rt_inl_inr, gPSUr_weight_lowIdx, gPSUr_weight_lowIdx]
+    rw [hγ, rt_inl_inr, Unitary.weight_lowIdx, Unitary.weight_lowIdx]
   · change 2 • β ∉ roots (isFiniteType_cartan n) (divisible n)
     exact gPSUr_two_nsmul_single_notMem_roots hk
   · change ((rootGroup σ hσ n β).map
@@ -779,39 +565,5 @@ private theorem gPSUr_short {F : Type} [Field F] [Finite F] [CharP F 2]
     rw [gPSUr_unitPairGroup_conj σ u (Pi.single b 1) (Pi.single (Fin.rev a) 1)]
     rw [hu3, hu4]
     exact gPSUr_unitPairGroup_smul σ.toRingHom hσ hα₂ hβ₂ v₂ w₂
-
-theorem exists_conj_rootGroup_eq_unitPairGroup_PSU {F : Type} [Field F] [Finite F] [CharP F 2]
-    {f : ℕ} (hc : Nat.card F = (2 ^ f) ^ 2) (n : ℕ) (hn : 4 ≤ n) (v₁ w₁ v₂ w₂ : Fin n → F)
-    (h₁ : Matrix.vecMul (fun i => (CFSG.LieType.BorelTits.unitaryInvolution F 2 f) (v₁ i))
-      (Unitary.antidiag n) ⬝ᵥ w₂ = 1)
-      (h₂ : Matrix.vecMul (fun i => (CFSG.LieType.BorelTits.unitaryInvolution F 2 f) (w₁ i))
-      (Unitary.antidiag n) ⬝ᵥ v₂ = 1)
-    (h₀ : Matrix.vecMul (fun i => (CFSG.LieType.BorelTits.unitaryInvolution F 2 f) (v₁ i))
-      (Unitary.antidiag n) ⬝ᵥ v₁ = 0 ∧
-      Matrix.vecMul (fun i => (CFSG.LieType.BorelTits.unitaryInvolution F 2 f) (w₁ i))
-        (Unitary.antidiag n) ⬝ᵥ w₁ = 0 ∧
-      Matrix.vecMul (fun i => (CFSG.LieType.BorelTits.unitaryInvolution F 2 f) (v₂ i))
-        (Unitary.antidiag n) ⬝ᵥ v₂ = 0 ∧
-      Matrix.vecMul (fun i => (CFSG.LieType.BorelTits.unitaryInvolution F 2 f) (w₂ i))
-        (Unitary.antidiag n) ⬝ᵥ w₂ = 0 ∧
-      Matrix.vecMul (fun i => (CFSG.LieType.BorelTits.unitaryInvolution F 2 f) (v₁ i))
-        (Unitary.antidiag n) ⬝ᵥ w₁ = 0 ∧
-      Matrix.vecMul (fun i => (CFSG.LieType.BorelTits.unitaryInvolution F 2 f) (v₁ i))
-        (Unitary.antidiag n) ⬝ᵥ v₂ = 0 ∧
-      Matrix.vecMul (fun i => (CFSG.LieType.BorelTits.unitaryInvolution F 2 f) (w₁ i))
-        (Unitary.antidiag n) ⬝ᵥ w₂ = 0 ∧
-      Matrix.vecMul (fun i => (CFSG.LieType.BorelTits.unitaryInvolution F 2 f) (v₂ i))
-        (Unitary.antidiag n) ⬝ᵥ w₂ = 0) :
-    ∃ β ∈ (Unitary.rootDatum hc n).roots, 2 • β ∉ (Unitary.rootDatum hc n).roots ∧ ∃ u :
-      ↥(Unitary.SU (CFSG.LieType.BorelTits.unitaryInvolution F 2 f) n),
-      (((Unitary.rootDatum hc n).rootGroup β).map (MulAut.conj u).toMonoidHom).map
-      (Unitary.SU (CFSG.LieType.BorelTits.unitaryInvolution F 2 f) n).subtype =
-          unitPairGroup (CFSG.LieType.BorelTits.unitaryInvolution F 2 f).toRingHom
-            (Unitary.antidiag n) v₁ w₁ ∧
-        (((Unitary.rootDatum hc n).rootGroup (-β)).map (MulAut.conj u).toMonoidHom).map
-        (Unitary.SU (CFSG.LieType.BorelTits.unitaryInvolution F 2 f) n).subtype =
-          unitPairGroup (CFSG.LieType.BorelTits.unitaryInvolution F 2 f).toRingHom
-            (Unitary.antidiag n) v₂ w₂ := by
-  exact gPSUr_short hc n hn v₁ w₁ v₂ w₂ h₁ h₂ h₀
 
 end CFSG.StandardType.ClassicalPosition

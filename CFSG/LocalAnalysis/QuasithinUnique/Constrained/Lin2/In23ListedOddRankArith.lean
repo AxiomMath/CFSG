@@ -40,22 +40,10 @@ public section
 
 namespace CFSG.QuasithinUnique.Lin2.OddRank
 
-theorem exists_prime_dvd_of_two_le {g : ℕ} (hg : 2 ≤ g) :
-    ∃ p : ℕ, p.Prime ∧ p ∣ 2 ^ g - 1 := by
-  refine Nat.exists_prime_and_dvd ?_
-  have : 2 ^ 2 ≤ 2 ^ g := Nat.pow_le_pow_right (by norm_num) hg
-  omega
-
 theorem pow_sub_one_dvd {g a : ℕ} (h : g ∣ a) : 2 ^ g - 1 ∣ 2 ^ a - 1 := by
   obtain ⟨k, rfl⟩ := h
   rw [pow_mul]
   exact Nat.sub_one_dvd_pow_sub_one _ _
-
-theorem ne_two_of_dvd_two_pow_sub_one {g p : ℕ} (hg : 1 ≤ g) (h : p ∣ 2 ^ g - 1) : p ≠ 2 := by
-  rintro rfl
-  have h2 : 2 ∣ 2 ^ g := dvd_pow_self 2 (by omega)
-  have h3 : 0 < 2 ^ g := Nat.two_pow_pos g
-  omega
 
 theorem exists_prime_ne_three_dvd {n : ℕ} (hn : 2 ≤ n) :
     ∃ ℓ : ℕ, ℓ.Prime ∧ ℓ ≠ 3 ∧ ℓ ∣ 2 ^ (2 * n) - 1 := by

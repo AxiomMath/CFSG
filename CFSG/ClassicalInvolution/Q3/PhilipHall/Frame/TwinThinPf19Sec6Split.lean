@@ -2,6 +2,7 @@ module
 
 public import CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.TwinThinPf19Sec6Model
 public import CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.TwinThinPf18CrossSetting
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
 
 public section
 
@@ -35,7 +36,7 @@ theorem InducedBy.pow (I : AEIdent P m) {u : G} (hu : u ∈ Subgroup.normalizer 
     have huj : u ^ j ∈ Subgroup.normalizer (pSpan P : Set G) :=
       (Subgroup.normalizer (pSpan P : Set G)).pow_mem hu j
     have hx' : u ^ j * (x : G) * (u ^ j)⁻¹ ∈ pSpan P :=
-      TwinThinPf.conj_mem_of_normalizer huj x.2
+      conj_mem_of_normalizer huj x.2
     have h1 := ih x ⟨u ^ j * (x : G) * (u ^ j)⁻¹, hx'⟩ rfl
     have h2 := hw ⟨u ^ j * (x : G) * (u ^ j)⁻¹, hx'⟩ y (by
       rw [hxy, pow_succ']

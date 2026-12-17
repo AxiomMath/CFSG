@@ -3,6 +3,7 @@ module
 public import CFSG.RankThree.PartTwo.Sec14.Item1446
 import CFSG.RankThree.PartTwo.Sec5.Tools
 import CFSG.LocalAnalysis.RankThreeEvenClassification.CoprimeFactorization
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
 
 public section
 
@@ -22,20 +23,6 @@ theorem deltaZero_mono {Y Z : Subgroup G} (h : Y ≤ Z) : deltaZero A LB Y ≤ d
   sSup_le fun _ hQ => le_deltaZero hQ.1 (hQ.2.trans h)
 
 omit [Finite G] in
-theorem card_sup_dvd_card_mul {H K : Subgroup G} (hHK : H ≤ Subgroup.normalizer (K : Set G)) :
-    Nat.card ↥(H ⊔ K) ∣ Nat.card H * Nat.card K := by
-  have h1 := Subgroup.normal_subgroupOf_of_le_normalizer hHK
-  have h2 := Subgroup.normal_subgroupOf_sup_of_le_normalizer hHK
-  let e := QuotientGroup.quotientInfEquivProdNormalizerQuotient H K hHK
-  have hq : Nat.card (↥(H ⊔ K) ⧸ K.subgroupOf (H ⊔ K)) ∣ Nat.card H := by
-    rw [← Nat.card_congr e.toEquiv]
-    exact Subgroup.card_quotient_dvd_card _
-  have hs : Nat.card (K.subgroupOf (H ⊔ K)) = Nat.card K :=
-    Nat.card_congr (Subgroup.subgroupOfEquivOfLe (show K ≤ H ⊔ K from le_sup_right)).toEquiv
-  rw [Subgroup.card_eq_card_quotient_mul_card_subgroup (K.subgroupOf (H ⊔ K)), hs]
-  exact mul_dvd_mul_right hq _
-
-omit [Finite G] in
 theorem isPiSubgroup_piCompl_sup {H K : Subgroup G} (hH : IsPiSubgroup (piCompl 3) H)
     (hK : IsPiSubgroup (piCompl 3) K) (hHK : H ≤ Subgroup.normalizer (K : Set G)) :
     IsPiSubgroup (piCompl 3) (H ⊔ K) := by
@@ -44,14 +31,6 @@ theorem isPiSubgroup_piCompl_sup {H K : Subgroup G} (hH : IsPiSubgroup (piCompl 
   refine (isPiSubgroup_piCompl_iff Nat.prime_three (H ⊔ K)).mpr fun h3 => ?_
   rcases (Nat.Prime.dvd_mul Nat.prime_three).mp (h3.trans (card_sup_dvd_card_mul hHK)) with h | h
   exacts [hH3 h, hK3 h]
-
-omit [Finite G] in
-theorem le_normalizer_sup {H K : Subgroup G} (hH : A ≤ Subgroup.normalizer (H : Set G))
-    (hK : A ≤ Subgroup.normalizer (K : Set G)) :
-    A ≤ Subgroup.normalizer ((H ⊔ K : Subgroup G) : Set G) := fun x hx =>
-  mem_normalizer_of_map_conj_eq (by
-    rw [Subgroup.map_sup, Late.map_conj_eq_of_mem_normalizer (hH hx),
-      Late.map_conj_eq_of_mem_normalizer (hK hx)])
 
 omit [Finite G] in
 @[expose] def commutatorInSubgroup (Q N : Subgroup G) : Subgroup G where
@@ -83,7 +62,7 @@ omit [Finite G] in
 theorem le_normalizer_inf_centralizer (hAab : IsMulCommutative A) {Q B : Subgroup G}
     (hAQ : A ≤ Subgroup.normalizer (Q : Set G)) (hB : B ≤ A) :
     A ≤ Subgroup.normalizer ((Q ⊓ Subgroup.centralizer (B : Set G) : Subgroup G) : Set G) :=
-  le_normalizer_inf hAQ (((Subgroup.le_centralizer_iff_isMulCommutative.mpr hAab).trans
+  LocalAnalysis.SteinbergBV.ConstantRank.le_normalizer_inf hAQ (((Subgroup.le_centralizer_iff_isMulCommutative.mpr hAab).trans
     (Subgroup.centralizer_le hB)).trans Subgroup.le_normalizer)
 
 omit [Finite G] in
@@ -122,27 +101,27 @@ theorem le_iSup_commutator_centralizer (hA : IsE27 A) {Q : Subgroup G}
     fun B hB => le_normalizer_inf_centralizer hA.1.1 hAQ hB
   have hAJ : A ≤ Subgroup.normalizer (J : Set G) := by
     intro x hx
-    refine mem_normalizer_of_map_conj_eq ?_
+    refine mem_normalizer_of_map_conj_eq_self ?_
     rw [hJ, Subgroup.map_iSup]
     refine iSup_congr fun B => ?_
     rw [Subgroup.map_iSup]
     refine iSup_congr fun hB => ?_
-    rw [Subgroup.map_commutator, Late.map_conj_eq_of_mem_normalizer (hAQB B hB.1 hx),
-      Late.map_conj_eq_of_mem_normalizer (Subgroup.le_normalizer hx)]
+    rw [Subgroup.map_commutator, LocalAnalysis.RankThreeTheoremC.TenThirteen.SolvNone.map_conj_eq_of_mem_normalizer_l28 (hAQB B hB.1 hx),
+      LocalAnalysis.RankThreeTheoremC.TenThirteen.SolvNone.map_conj_eq_of_mem_normalizer_l28 (Subgroup.le_normalizer hx)]
   have hCJ : C ≤ Subgroup.normalizer (J : Set G) := by
     intro c hc
     have hcA : c ∈ Subgroup.centralizer (A : Set G) := (Subgroup.mem_inf.mp hc).2
-    refine mem_normalizer_of_map_conj_eq ?_
+    refine mem_normalizer_of_map_conj_eq_self ?_
     rw [hJ, Subgroup.map_iSup]
     refine iSup_congr fun B => ?_
     rw [Subgroup.map_iSup]
     refine iSup_congr fun hB => ?_
     have hcB : c ∈ Subgroup.normalizer
         ((Q ⊓ Subgroup.centralizer (B : Set G) : Subgroup G) : Set G) :=
-      le_normalizer_inf (inf_le_left.trans Subgroup.le_normalizer)
+      LocalAnalysis.SteinbergBV.ConstantRank.le_normalizer_inf (inf_le_left.trans Subgroup.le_normalizer)
         (inf_le_right.trans ((Subgroup.centralizer_le hB.1).trans Subgroup.le_normalizer)) hc
-    rw [Subgroup.map_commutator, Late.map_conj_eq_of_mem_normalizer hcB,
-      Late.map_conj_eq_of_mem_normalizer (Subgroup.centralizer_le_normalizer (A : Set G) hcA)]
+    rw [Subgroup.map_commutator, LocalAnalysis.RankThreeTheoremC.TenThirteen.SolvNone.map_conj_eq_of_mem_normalizer_l28 hcB,
+      LocalAnalysis.RankThreeTheoremC.TenThirteen.SolvNone.map_conj_eq_of_mem_normalizer_l28 (Subgroup.centralizer_le_normalizer (A : Set G) hcA)]
   have hQJC : Q ≤ J ⊔ C := by
     refine Sec5.le_of_forall_inf_centralizer_sub_le (k := 2) Nat.prime_three hA.1
       (by rw [hA.2]; norm_num) hAQ ((Nat.Prime.coprime_iff_not_dvd Nat.prime_three).mpr hQ3)
@@ -199,8 +178,8 @@ theorem commutator_inf_centralizer_le_delta (h444 : Item1444 A LB) (hAab : IsMul
   have hS : K ⊓ Subgroup.centralizer {a} ∈
       invariantPiSubgroups (Subgroup.centralizer {a}) (A ⊔ Q) (piCompl 3) :=
     ⟨inf_le_right, isPiSubgroup_piCompl_of_le hK3 inf_le_left,
-      sup_le (le_normalizer_inf hAK hAa)
-        (le_normalizer_inf hQK (hQ.2.trans Subgroup.le_normalizer))⟩
+      sup_le (LocalAnalysis.SteinbergBV.ConstantRank.le_normalizer_inf hAK hAa)
+        (LocalAnalysis.SteinbergBV.ConstantRank.le_normalizer_inf hQK (hQ.2.trans Subgroup.le_normalizer))⟩
   obtain ⟨hle, -⟩ := commutator_mem_invariantPiSubgroups ⟨hQ.1.1, hQ.2⟩ hS
   exact le_delta (h444 a ha ha1 Q hQ _ hS).1 (hle.trans inf_le_left)
 
@@ -290,14 +269,14 @@ theorem delta_le_normalizer_delta
   have hQK : Q ≤ Subgroup.normalizer (K : Set G) := hQ.2.trans hYK
   have hZ : Q ⊔ K ∈ invariantPiSubgroups ⊤ A (piCompl 3) :=
     ⟨le_top, isPiSubgroup_piCompl_sup hQ.1.1.2.1 hK.2.1 hQK,
-      le_normalizer_sup hQ.1.1.2.2 hK.2.2⟩
+      Quasithin.H13.Ch4.CentK.le_normalizer_sup_centKU5 hQ.1.1.2.2 hK.2.2⟩
   have hDZ := hΔ _ hZ
   have hDK : delta A LB K = delta A LB (Q ⊔ K) ⊓ K := by
     refine le_antisymm (le_inf (delta_mono le_sup_right) (delta_le K)) ?_
-    exact le_delta (mem_scriptQ_of_le hDZ inf_le_left (le_normalizer_inf hDZ.1.2.2 hK.2.2))
+    exact le_delta (mem_scriptQ_of_le hDZ inf_le_left (LocalAnalysis.SteinbergBV.ConstantRank.le_normalizer_inf hDZ.1.2.2 hK.2.2))
       inf_le_right
   rw [hDK]
-  exact le_normalizer_inf ((le_delta hQ.1 le_sup_left).trans Subgroup.le_normalizer) hQK
+  exact LocalAnalysis.SteinbergBV.ConstantRank.le_normalizer_inf ((le_delta hQ.1 le_sup_left).trans Subgroup.le_normalizer) hQK
 
 theorem rank3II_14_7_reduction (hA : IsE27 A) (h444 : Item1444 A LB) (h146 : Item146 A LB)
     {Y : Subgroup G} (hY : A ≤ Subgroup.normalizer (Y : Set G))

@@ -2,6 +2,12 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.AS81Step17
 public import CFSG.GroupTheory.ABGLocalTools.CoreLemmas
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.LocalAnalysis.ComponentClassification.StandardSubgroupAPI
+import CFSG.Shared.LocalAnalysis.ComponentClassification.AS76bInputs
+import CFSG.Shared.LocalAnalysis.ComponentClassification.AschbacherTightEmbeddingData
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -11,36 +17,6 @@ open Subgroup CFSG.Open CFSG.ABGLocalTools CFSG.ComponentClassification.Aschbach
 open CFSG.ComponentClassification.RankTwoStandard CFSG.ComponentClassification.RankTwoL3Four
 
 variable {G : Type} [Group G] [Finite G]
-
-theorem quasisimple_normal_le_center_or_eq_top {H : Type*} [Group H]
-    (hH : CFSG.Open.IsQuasisimple H) {N : Subgroup H} (hN : N.Normal) :
-    N ≤ center H ∨ N = ⊤ := by
-  obtain ⟨hp, hs⟩ := hH
-  have := hN.map (QuotientGroup.mk' (center H)) (QuotientGroup.mk'_surjective _)
-  rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal (N.map (QuotientGroup.mk' (center H))) with
-    h | h
-  · left
-    rwa [Subgroup.map_eq_bot_iff, QuotientGroup.ker_mk'] at h
-  · right
-    have hsup : N ⊔ center H = ⊤ := by
-      have := Subgroup.comap_map_eq (QuotientGroup.mk' (center H)) N
-      rw [h, Subgroup.comap_top, QuotientGroup.ker_mk'] at this
-      exact this.symm
-    have hZ : ⁅center H, center H⁆ = ⊥ :=
-      Subgroup.commutator_eq_bot_iff_le_centralizer.mpr (Subgroup.center_le_centralizer _)
-    have hmap : (⊤ : Subgroup H).map (QuotientGroup.mk' N) =
-        (center H).map (QuotientGroup.mk' N) := by
-      rw [← hsup, Subgroup.map_sup, QuotientGroup.map_mk'_self, bot_sup_eq]
-    have hcomm : commutator H ≤ N := by
-      rw [_root_.commutator_def, ← QuotientGroup.ker_mk' N, ← Subgroup.map_eq_bot_iff,
-        Subgroup.map_commutator, hmap, ← Subgroup.map_commutator, hZ, Subgroup.map_bot]
-    exact eq_top_iff.mpr (hp ▸ hcomm)
-
-omit [Finite G] in
-theorem commutator_self_eq_of_perfect {A : Subgroup G} (hA : commutator ↥A = ⊤) : ⁅A, A⁆ = A := by
-  have h := Subgroup.map_commutator (⊤ : Subgroup ↥A) ⊤ A.subtype
-  rw [← commutator_def, hA, ← MonoidHom.range_eq_map, range_subtype] at h
-  exact h.symm
 
 theorem rightConjugate_eq_of_le_normalizer {A : Subgroup G}
     (hstd : standardComponentIsStandard A) {n : G}
@@ -63,7 +39,7 @@ theorem rightConjugate_eq_of_le_normalizer {A : Subgroup G}
       rw [e]
       exact A.mul_mem ha ((mem_normalizer_iff.mp (h₁ hb) _).mp (A.inv_mem ha))
     · exact B.mul_mem ((mem_normalizer_iff.mp (h₂ ha) b).mp hb) (B.inv_mem hb)
-  rcases quasisimple_normal_le_center_or_eq_top hq hIA with hZ | hZ
+  rcases ClassicalInvolution.Q3.Q3T.normal_le_center_or_eq_top_qs hq hIA with hZ | hZ
   · exfalso
     have hC : A ⊓ B ≤ centralizer (A : Set G) := by
       intro x hx
@@ -89,7 +65,7 @@ theorem mem_normalizer_of_rightConjugate_le {A M : Subgroup G}
     (h₁ : rightConjugate A n ≤ M) (h₂ : rightConjugate A n⁻¹ ≤ M) :
     n ∈ normalizer (A : Set G) := by
   have hA : A ≤ normalizer (rightConjugate A n : Set G) := by
-    have := rightConjugate_le_normalizer_rightConjugate (h₂.trans hM) n
+    have := AschbacherTheorem3.rightConjugate_le_normalizer (h₂.trans hM) n
     rwa [rightConjugate_mul, inv_mul_cancel, rightConjugate_one] at this
   exact (rightConjugate_eq_self_iff A n).mp
     (rightConjugate_eq_of_le_normalizer hstd (h₁.trans hM) hA)
@@ -149,7 +125,7 @@ theorem rankTwoHyp_normalizer_of_frame (h4 : AS76b.Asc75Theorem4) (h34 : AS76b.A
   have hX1 : X ≠ ⊥ := fun h => hW (le_bot_iff.mp (h ▸ hWX))
   obtain ⟨-, -, hAX, hH⟩ := step17a_of_frame h4 h34 hE16 hF hL X hX hX1
   obtain ⟨n, hnX, hnA⟩ := exists_not_mem_normalizer hH.not_normal
-  have hXK : X ≤ K := AS76b.oddCoreIn_le K
+  have hXK : X ≤ K := Asc76X.oddCoreIn_le K
   have hACX : A ≤ centralizer (X : Set G) := le_centralizer_iff.mp hXK
   have hACW : A ≤ centralizer (W : Set G) := hACX.trans (centralizer_le hWX)
   have hCzW : centralizer ({z} : Set G) ≤ normalizer (W : Set G) :=
@@ -174,7 +150,7 @@ theorem rankTwoHyp_normalizer_of_frame (h4 : AS76b.Asc75Theorem4) (h34 : AS76b.A
   have hnn : ¬ (A.subgroupOf N).Normal := by
     intro hn
     have hNA : N ≤ normalizer (A : Set G) := fun m hm => by
-      refine AS76b.mem_normalizer_of_map_conj_le ?_
+      refine mem_normalizer_of_map_le ?_
       rintro _ ⟨a, ha, rfl⟩
       have h1 := hn.conj_mem ⟨a, hAN ha⟩ (mem_subgroupOf.mpr ha) ⟨m, hm⟩
       rw [mem_subgroupOf] at h1
@@ -188,7 +164,7 @@ theorem rankTwoHyp_normalizer_of_frame (h4 : AS76b.Asc75Theorem4) (h34 : AS76b.A
     exact hnA (mem_normalizer_of_rightConjugate_le hstd hCN (hXn n hnX) (hXn n⁻¹ (inv_mem hnX)))
   have hrank : 2 ≤ Open.pRank 2 (centralizer ((A.subgroupOf N : Subgroup ↥N) : Set ↥N)) := by
     refine CFSG.SectionRank.le_pRank one_lt_two (E := R.subgroupOf N) ?_
-      (isElemAbelian_subgroupOf hF.elemR N) ?_
+      (LocalAnalysis.UniquenessCase.PartTwo.Inputs1719.r1fo_isElemAbelian_subgroupOf hF.elemR N) ?_
     · intro x hx
       rw [mem_centralizer_iff]
       intro y hy
@@ -230,7 +206,7 @@ theorem odd_card_centralizer_closureIn {A : Subgroup G} (hstd : standardComponen
     (hAN : A ≤ N) (hnn : ¬ (A.subgroupOf N).Normal) :
     Odd (Nat.card (centralizer (closureIn A N : Set G))) := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have hK := AS76b.tightlyEmbedded_centralizer hstd
+  have hK := standardComponentIsStandard.tightlyEmbedded_centralizer hstd
   have hNK := AS76b.normalizer_centralizer_eq hstd
   obtain ⟨n, hn, hnA⟩ := exists_not_mem_normalizer hnn
   refine Nat.odd_iff.mpr (Nat.two_dvd_ne_zero.mp fun h2 => ?_)
@@ -325,9 +301,9 @@ theorem rightConjugate_eq_of_sylow_le {L : Subgroup G} {z : G} (hz : orderOf z =
   have hSL : S' ≤ normalizer (L : Set G) := hSz.trans hzL
   have h1 : IsSylowOf 2 S' (normalizer (L' : Set G)) := hS'.of_le hSL' le_top
   have h2 : IsSylowOf 2 (rightConjugate S' g) (normalizer (L' : Set G)) := by
-    have h := AschbacherTheorem3.isSylowOf_rightConjugate hS' g
+    have h := RankTwoSporadic.J2End.isSylowOf_conj hS' g
     rw [rightConjugate_top] at h
-    exact h.of_le (rightConjugate_le_normalizer_rightConjugate hSL g) le_top
+    exact h.of_le (AschbacherTheorem3.rightConjugate_le_normalizer hSL g) le_top
   obtain ⟨k, hkL, hk⟩ := IsSylowOf.exists_mem_conj h1 h2
   have hgk : g * k ∈ normalizer (S' : Set G) := by
     rw [← rightConjugate_eq_self_iff, ← rightConjugate_mul]
@@ -375,7 +351,7 @@ theorem false_of_pElement {L : Subgroup G} {z : G}
   have hCt : Ct = rightConjugate (centralizer ({z} : Set G)) c := centralizer_singleton_conj z c
   have hCtL : Ct ≤ normalizer (L'' : Set G) := by
     rw [hCt]
-    exact rightConjugate_le_normalizer_rightConjugate hzL c
+    exact AschbacherTheorem3.rightConjugate_le_normalizer hzL c
   have hCL'' : centralizer (L'' : Set G) = rightConjugate (centralizer (L : Set G)) c :=
     AS76b.centralizer_rightConjugate L c
   set D := L ⊓ Ct with hD

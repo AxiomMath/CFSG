@@ -10,6 +10,7 @@ public import CFSG.LocalAnalysis.GLTheoremA.CatA.Rk2Tab.ExcE6
 public import CFSG.RankThree.PartOne.KA5L.Frame
 public import CFSG.LocalAnalysis.ComponentClassification.BurgoyneE2E7Levi
 public import CFSG.Quasithin.EmptyFaithful.R3c2Types
+import CFSG.Mathlib.Order.Hom.PowersetCard
 
 public section
 
@@ -23,7 +24,7 @@ theorem card_le_pow_six_subsystemGroup_e7a6 {K : Type} [Field K] [Finite K] [Cha
     {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) (hpq : ¬ p ∣ Nat.card K - 1)
     {E : Subgroup (ModGL Tag.E7 K)} (hE : E ≤ subsystemGroup Tag.E7 K e7a6support)
     (hEel : IsElemAbelian p E) : Nat.card E ≤ p ^ 6 := by
-  have hpK : (p : K) ≠ 0 := natCast_ne_zero_of_charTwo (K := K) hp hp2
+  have hpK : (p : K) ≠ 0 := RankThree.PartOne.LIT.natCast_ne_zero_of_charTwo (F := K) hp hp2
   let e : subsystemGroup Tag.E7 K e7a6support ≃* SL(7, K) :=
     MulEquiv.ofBijective (e7a6Rep K) (e7a6Rep_bijective (K := K))
   have hE' : IsElemAbelian p (E.subgroupOf (subsystemGroup Tag.E7 K e7a6support)) :=
@@ -148,7 +149,7 @@ theorem lieModel_e7LeviE6 {K : Type} [Field K] [Finite K] [CharP K 2] {n : ℕ}
     CFSG.Blueprint.LieModel
       (CFSG.ComponentClassification.Burgoyne.E2.e7LeviE6 K ⧸
         Subgroup.center (CFSG.ComponentClassification.Burgoyne.E2.e7LeviE6 K)) .E6 0 2 n := by
-  have hn : 1 ≤ n := CFSG.Quasithin.R3c2.one_le_of_natCard_eq_two_pow hK
+  have hn : 1 ≤ n := one_le_of_card_field hK
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   have hadm : StatedLieAdmissible .E6 0 2 n := ⟨Nat.prime_two, hn, rfl⟩
   obtain ⟨O, C, hE⟩ := CFSG.ComponentClassification.CatLeafProof.exists_e7_chevalleyExtras K
@@ -161,7 +162,7 @@ theorem lieModel_e7LeviE6 {K : Type} [Field K] [Finite K] [CharP K 2] {n : ℕ}
 theorem isQuasisimple_e7LeviE6_two {K : Type} [Field K] [Finite K] [CharP K 2] {n : ℕ}
     (hK : Nat.card K = 2 ^ n) :
     CFSG.IsQuasisimple (CFSG.ComponentClassification.Burgoyne.E2.e7LeviE6 K) := by
-  have hn : 1 ≤ n := CFSG.Quasithin.R3c2.one_le_of_natCard_eq_two_pow hK
+  have hn : 1 ≤ n := one_le_of_card_field hK
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   have hadm : StatedLieAdmissible .E6 0 2 n := ⟨Nat.prime_two, hn, rfl⟩
   obtain ⟨O, C, hE⟩ := CFSG.ComponentClassification.CatLeafProof.exists_e7_chevalleyExtras K
@@ -300,7 +301,7 @@ theorem card_le_pow_three_subsystemGroup_e7a6 {K : Type} [Field K] [Finite K] [C
     {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) (hpq : ¬ p ∣ Nat.card K - 1)
     {E : Subgroup (ModGL Tag.E7 K)} (hE : E ≤ subsystemGroup Tag.E7 K e7a6support)
     (hEel : IsElemAbelian p E) : Nat.card E ≤ p ^ 3 := by
-  have hpK : (p : K) ≠ 0 := natCast_ne_zero_of_charTwo (K := K) hp hp2
+  have hpK : (p : K) ≠ 0 := RankThree.PartOne.LIT.natCast_ne_zero_of_charTwo (F := K) hp hp2
   let e : subsystemGroup Tag.E7 K e7a6support ≃* SL(7, K) :=
     MulEquiv.ofBijective (e7a6Rep K) (e7a6Rep_bijective (K := K))
   have hE' : IsElemAbelian p (E.subgroupOf (subsystemGroup Tag.E7 K e7a6support)) :=
@@ -328,7 +329,7 @@ theorem card_le_pow_one_subsystemGroup_e7node {K : Type} [Field K] [Finite K] [C
     (i : Fin Tag.E7.rank) {E : Subgroup (ModGL Tag.E7 K)}
     (hE : E ≤ subsystemGroup Tag.E7 K {i}) (hEel : IsElemAbelian p E) :
     Nat.card E ≤ p ^ 1 := by
-  have hpK : (p : K) ≠ 0 := natCast_ne_zero_of_charTwo (K := K) hp hp2
+  have hpK : (p : K) ≠ 0 := RankThree.PartOne.LIT.natCast_ne_zero_of_charTwo (F := K) hp hp2
   have h2 : (2 : K) = 0 := CharP.cast_eq_zero K 2
   have hinj : Function.Injective (simpleRootSL2 Tag.E7 K i) :=
     CFSG.LieType.Chevalley.E6GraphRadical.simpleRootSL2_injective_of_two h2 i
@@ -371,7 +372,7 @@ theorem card_le_pow_three_subsystemGroup_e7a5 {K : Type} [Field K] [Finite K] [C
     {E : Subgroup (ModGL Tag.E7 K)} (hE : E ≤ subsystemGroup Tag.E7 K (a5Nodes Tag.E7))
     (hEel : IsElemAbelian p E) : Nat.card E ≤ p ^ 3 := by
   have : Fact p.Prime := ⟨hp⟩
-  have hpK : (p : K) ≠ 0 := natCast_ne_zero_of_charTwo (K := K) hp hp2
+  have hpK : (p : K) ≠ 0 := RankThree.PartOne.LIT.natCast_ne_zero_of_charTwo (F := K) hp hp2
   have hpker : ¬ p ∣ Nat.card (CFSG.RankThree.PartOne.KA5L.a5Frame K).ker := by
     intro hd
     have hcenter : Nat.card (Subgroup.center (SL(6, K))) ∣ Nat.card K - 1 :=
@@ -426,7 +427,7 @@ theorem card_le_pow_one_subsystemGroup_e7a2_56 {K : Type} [Field K] [Finite K] [
         Set (Fin Tag.E7.rank)))
     (hEel : IsElemAbelian p E) : Nat.card E ≤ p ^ 1 := by
   have : Fact p.Prime := ⟨hp⟩
-  have hpK : (p : K) ≠ 0 := natCast_ne_zero_of_charTwo (K := K) hp hp2
+  have hpK : (p : K) ≠ 0 := RankThree.PartOne.LIT.natCast_ne_zero_of_charTwo (F := K) hp hp2
   let θ : SL(3, K) →* ModGL Tag.E7 K :=
     (CFSG.RankThree.PartOne.KA5L.a5Frame K).comp (CFSG.ClassicalInvolution.WeakCT.blockSL K 6 3 3 (by omega))
   have hθinj : Function.Injective θ :=
@@ -543,31 +544,5 @@ theorem card_le_pow_four_subsystemGroup_e7D5 {K : Type} [Field K] [Finite K] [Ch
   have hval : (j : ℕ) = 6 := congrArg Fin.val h
   rcases hj with rfl | rfl | rfl | rfl | rfl <;>
     norm_num [CFSG.RankThree.PartOne.KE.e7Index] at hval
-
-theorem bound_subgroup_of_ambient {τ : Tag} {K : Type} [Field K] {p k : ℕ}
-    {J : Set (Fin τ.rank)}
-    (h : ∀ E : Subgroup (ModGL τ K), E ≤ subsystemGroup τ K J → IsElemAbelian p E →
-      Nat.card E ≤ p ^ k) :
-    ∀ F : Subgroup (subsystemGroup τ K J), IsElemAbelian p F → Nat.card F ≤ p ^ k := by
-  intro F hF
-  have hF' : IsElemAbelian p (F.map (subsystemGroup τ K J).subtype) := hF.map _
-  have hcard : Nat.card (F.map (subsystemGroup τ K J).subtype) = Nat.card F :=
-    Subgroup.card_map_of_injective (subsystemGroup τ K J).subtype_injective
-  have hle : F.map (subsystemGroup τ K J).subtype ≤ subsystemGroup τ K J := by
-    simpa [Subgroup.range_subtype] using
-      Subgroup.map_le_range (subsystemGroup τ K J).subtype F
-  rw [← hcard]
-  exact h _ hle hF'
-
-theorem twoLocalRank_le_of_elemAbelian_bound {G : Type} [Group G] [Finite G] {p k : ℕ}
-    (hp : p.Prime)
-    (h : ∀ R E : Subgroup G, R ≠ ⊥ → IsPGroup 2 R →
-      E ≤ Subgroup.normalizer (R : Set G) → IsElemAbelian p E → Nat.card E ≤ p ^ k) :
-    GLATwoLocalRank p G ≤ k := by
-  show sSup {k' | ∃ H : Subgroup G, IsTwoLocal H ∧ CFSG.Open.pRank p H = k'} ≤ k
-  refine csSup_le' ?_
-  rintro k' ⟨H, hH, rfl⟩
-  obtain ⟨R, hR, hR2, rfl⟩ := hH
-  exact CFSG.SectionRank.pRank_le hp.one_lt fun E hE hEel => h R E hR hR2 hE hEel
 
 end CFSG.LocalAnalysis.GLTheoremA

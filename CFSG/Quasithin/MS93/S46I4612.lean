@@ -8,6 +8,8 @@ public import CFSG.Quasithin.MS93.S4A431G
 public import CFSG.Quasithin.MS93.S4A433
 public import CFSG.Quasithin.MS93.S4ABridge
 public import CFSG.Quasithin.MS93.S4AL1
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Shared.Quasithin.MS93.SkHyp
 
 public section
 
@@ -98,22 +100,12 @@ section Orbit
 
 variable {G : Type} [Group G] {M T : Subgroup G} (hTM : T ≤ M)
 
-private theorem le_normalizer_of_map_le {𝔾 : Type} [Group 𝔾] {K N : Subgroup 𝔾}
-    (h : ∀ k ∈ K, N.map (MulAut.conj k).toMonoidHom ≤ N) :
-    K ≤ Subgroup.normalizer (N : Set 𝔾) := by
-  intro k hk
-  rw [Subgroup.mem_normalizer_iff]
-  intro n
-  refine ⟨fun hn => h k hk ⟨n, hn, rfl⟩, fun hn => ?_⟩
-  have := h k⁻¹ (K.inv_mem hk) ⟨k * n * k⁻¹, hn, rfl⟩
-  simpa [mul_assoc] using this
-
 private noncomputable def nOrb (α γ : Vtx (puAmalgam hTM)) : Subgroup (puAmalgam hTM).Universal :=
   (⨆ g ∈ stab (puAmalgam hTM) α, ZM (puAmalgam hTM) (g • γ)) ⊔ ZM _ α
 
 private theorem nOrb_normal (α γ : Vtx (puAmalgam hTM)) :
     stab (puAmalgam hTM) α ≤ Subgroup.normalizer (nOrb hTM α γ : Set _) := by
-  refine le_normalizer_of_map_le fun k hk => ?_
+  refine StandardType.le_normalizer_of_map_conj_le fun k hk => ?_
   rw [Subgroup.map_le_iff_le_comap]
   refine sup_le (iSup₂_le fun g hg => ?_) ?_
   · rw [← Subgroup.map_le_iff_le_comap, ← zm_smul, smul_smul]
@@ -150,8 +142,8 @@ private theorem nOrb_le_vv {α γ : Vtx (puAmalgam hTM)} (hγ : IsMVtx _ γ)
       ZM (puAmalgam hTM) δ ≤ Vv _ α := fun δ hδ hdδ =>
     le_iSup₂_of_le (f := fun x (_ : x ∈ {x : Vtx (puAmalgam hTM) |
       (puAmalgam hTM).treeGraph.dist α x ≤ 2}) => Zv _ x) δ hdδ (zv_of_isMVtx _ hδ).ge
-  refine nOrb_le hTM (fun g hg => key _ ((isMVtx_smul _ g γ).mpr hγ) ?_) (key α hα (by simp))
-  rw [← (mem_stab _).mp hg, dist_smul]
+  refine nOrb_le hTM (fun g hg => key _ ((PU.isMVtx_smul _ g γ).mpr hγ) ?_) (key α hα (by simp))
+  rw [← (mem_stab _).mp hg, PU.dist_smul]
   exact hd
 
 end Orbit
@@ -180,7 +172,7 @@ theorem zm_le_of_normal_cfg (h14 : MS14AS) (hSQ : SQTKQuot) (h465 : I465) (h467 
   obtain ⟨h, hmin, hb4, hφ⟩ := c
   have h20 := h.hyp20
   have hb : 2 < critDist (puAmalgam h.le) := by omega
-  have hKα := finite_stab h hα
+  have hKα := S310.finite_stab_of_isMVtx h hα
   have hγ : IsMVtx (puAmalgam h.le) γ := by
     have h1 := isMVtx_iff_of_adj _ hαβ
     have h2 := isMVtx_iff_of_adj _ hβγ
@@ -376,15 +368,6 @@ theorem exists_isCritical_geo_two (h467 : I467) (c : Hyp46 M T L φ)
       (zv_of_isMVtx _ hα).ge
   exact le_inf hZV ((zm_le_centralizer_qv _ h20 hα).trans (Subgroup.centralizer_le hVQ))
 
-private theorem le_normalizer_inf {𝔾 : Type} [Group 𝔾] {K N₁ N₂ : Subgroup 𝔾}
-    (h₁ : K ≤ Subgroup.normalizer (N₁ : Set 𝔾)) (h₂ : K ≤ Subgroup.normalizer (N₂ : Set 𝔾)) :
-    K ≤ Subgroup.normalizer ((N₁ ⊓ N₂ : Subgroup 𝔾) : Set 𝔾) := by
-  intro k hk
-  rw [Subgroup.mem_normalizer_iff]
-  intro n
-  simp only [Subgroup.mem_inf]
-  rw [Subgroup.mem_normalizer_iff.mp (h₁ hk) n, Subgroup.mem_normalizer_iff.mp (h₂ hk) n]
-
 theorem i4612Cfg_of (hKC : KC4612Cfg M T L φ) (hIdx : Idx4612Cfg M T L φ) (h14 : MS14AS)
     (hSQ : SQTKQuot) (h43 : S43) (h463 : I463) (h464 : I464) (h465 : I465) (h466a : I466a)
     (h466b : I466b) (h467 : I467) (h469 : I469Cfg M T L φ) : I4612Cfg M T L φ := by
@@ -438,7 +421,7 @@ theorem i4612Cfg_of (hKC : KC4612Cfg M T L φ) (hIdx : Idx4612Cfg M T L φ) (h14
   obtain ⟨ψ, hψs, hψU, hT⟩ := exists_coord_qv h464 h465 h466a c hα hαβ
   have hLH := lastHyp_of h463 h465 h466b h467 c hα hψs hψU hQL
   have hZN := zm_le_of_normal_cfg h14 hSQ h465 h467 h469 c hα hαβ hβγ hZγ hLH hT
-    (le_normalizer_inf hNγn hNρn) (le_inf le_sup_right le_sup_right)
+    (le_normalizer_inf' hNγn hNρn) (le_inf le_sup_right le_sup_right)
     ((inf_le_left).trans (le_inf hNγV hNγQ)) hcon
   have hle : nOrb c.pu.le α γ ≤ nOrb c.pu.le α ρ :=
     nOrb_le_of_normal c.pu.le hNρn (hZN.trans inf_le_right) le_sup_right

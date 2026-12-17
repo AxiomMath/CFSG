@@ -10,6 +10,7 @@ public import CFSG.LocalAnalysis.ComponentClassification.RankTwoClassical222Orth
 public import CFSG.LocalAnalysis.ComponentClassification.RankTwoClassical222Large
 public import CFSG.LocalAnalysis.ComponentClassification.RankTwoClassical222OrthATwo
 public import CFSG.LocalAnalysis.ComponentClassification.RankTwoClassicalAS76aProofSpSplitTorus
+import CFSG.Mathlib.Order.Hom.PowersetCard
 
 public section
 
@@ -18,16 +19,6 @@ namespace CFSG.StandardType
 open Module CFSG.Assembly CFSG.StandardType.NoOffOm CFSG.StandardType.Triality
   CFSG.ComponentClassification.CatalogueBOrthogonalSemilinear
   CFSG.ComponentClassification.CatalogueBOrthogonalPointData
-
-private theorem card_two_eq_one {K : Type} [Field K] [Finite K] (hK : Nat.card K = 2)
-    {x : K} (hx : x ≠ 0) : x = 1 := by
-  classical
-  have : Fintype K := Fintype.ofFinite K
-  have hcard : Fintype.card K = 2 := by rw [← Nat.card_eq_fintype_card]; exact hK
-  have hunit : Fintype.card Kˣ = 1 := by rw [Fintype.card_units, hcard]
-  have : Subsingleton Kˣ := Fintype.card_le_one_iff_subsingleton.mp (le_of_eq hunit)
-  have h1 : Units.mk0 x hx = 1 := Subsingleton.elim _ _
-  simpa using congrArg (fun u : Kˣ => (u : K)) h1
 
 theorem genMax_card_ne_27 {K : Type} [Field K] [Finite K] [CharP K 2] (hK : Nat.card K = 2)
     {A : Subgroup (GL (Fin (2 * 4)) K)}
@@ -81,16 +72,16 @@ theorem genMax_card_ne_27 {K : Type} [Field K] [Finite K] [CharP K 2] (hK : Nat.
     rw [h, finrank_bot] at hV0finrank
     omega
   obtain ⟨a, ha, ha0⟩ := Submodule.exists_mem_ne_zero_of_ne_bot hV0ne
-  have haQ : Q a = 1 := card_two_eq_one hK (hAniso a ha ha0)
+  have haQ : Q a = 1 := eq_one_of_ne_zero_of_card_two hK (hAniso a ha ha0)
   have hbex : ∃ b ∈ V0, B b a ≠ 0 := by
     by_contra h
     simp only [not_exists, not_and, not_not] at h
     exact ha0 (hV0nd a ha h)
   obtain ⟨b, hb, hba⟩ := hbex
   have hb0 : b ≠ 0 := fun h => hba (by rw [h]; simp)
-  have hbQ : Q b = 1 := card_two_eq_one hK (hAniso b hb hb0)
+  have hbQ : Q b = 1 := eq_one_of_ne_zero_of_card_two hK (hAniso b hb hb0)
   have hab : B a b ≠ 0 := fun h => hba ((hA.symm.eq a b).symm.trans h)
-  have hab1 : B a b = 1 := card_two_eq_one hK hab
+  have hab1 : B a b = 1 := eq_one_of_ne_zero_of_card_two hK hab
   have haa : Q.polarBilin a a = 0 := by
     rw [QuadraticMap.polarBilin_apply_apply, QuadraticMap.polar_self, CharTwo.two_nsmul]
   let u : GL (Fin (2 * 4)) K :=

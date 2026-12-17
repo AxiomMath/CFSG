@@ -5,6 +5,7 @@ public import CFSG.LocalAnalysis.UniquenessCase.UC22P21k
 public import CFSG.LocalAnalysis.UniquenessCase.UC22P22g
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Cert13
 public import CFSG.LocalAnalysis.EvenBN.GMSK.SzFacts
+import CFSG.Shared.Open.LocalVocabulary
 
 public section
 
@@ -36,7 +37,7 @@ theorem r899_sp_of_pair_centralizing {D : Data G}
     rcases h1S with hX | hX
     · exact uc22p22g_center_bot hX
     · have := CFSG.LocalAnalysis.EvenBN.GMSK.isSimpleGroup_of_lieModel_twistedB2 hX
-      exact uc22p21k_center_eq_bot h1C.2.2
+      exact GLTheoremA.HSubT.gu4_center_eq_bot_of_simple h1C.2.2
   have hdvd₁ : r ∣ Nat.card K₁ :=
     (PartTwo.s13_dvd_card_of_isL2_or_isSz h1S hs₁ hr hrs).trans
       (Subgroup.card_quotient_dvd_card (CFSG.pCore 2 ↥K₁))
@@ -102,7 +103,7 @@ theorem r899_sp_of_pair_centralizing {D : Data G}
       (zpowers_le.2 (Subgroup.mem_inf.1 ha₂).2)
   have hEM : E ≤ D.M := hEZ.trans (inf_le_left.trans hRM)
   have hMO : D.M ≤ normalizer (pCoreOf 2 D.M : Set G) :=
-    Subgroup.le_normalizer.trans (UC6S846.normalizer_le_normalizer_pCoreOf D.M)
+    Subgroup.le_normalizer.trans (RankThree.PartTwo.Sec19.SimsTheoremC.normalizer_le_normalizer_pCoreOf D.M)
   obtain ⟨A', hA'C, hA'le, ⟨eA⟩⟩ := UC6S846.exists_centralizing_copy hr hr2 hp hp2
     (pCoreOf 2 D.M) A E (UC6S846.isPGroup_pCoreOf D.M) (hAM.trans hMO) (hEM.trans hMO)
     hAel.isPGroup hEel.isPGroup (fun e he a ha =>
@@ -111,8 +112,8 @@ theorem r899_sp_of_pair_centralizing {D : Data G}
   have hA'el : IsElemAbelian p A' := UC6S846.isElemAbelian_of_mulEquiv eA hAel
   have hA'c : Nat.card A' = p ^ 2 := by rw [Nat.card_congr eA.toEquiv, hAc]
   have hΓ := h76p r hr E hEM hEel hEc
-    (lt_of_lt_of_le (by norm_num) (UC6S846.le_pRank' hp (le_inf hA'M hA'C) hA'el hA'c))
-    (fun X hXE _ => lt_of_lt_of_le (by norm_num) (UC6S846.le_pRank' hp
+    (lt_of_lt_of_le (by norm_num) (GLTheoremA.S11.y10xE_le_pRank hp (le_inf hA'M hA'C) hA'el hA'c))
+    (fun X hXE _ => lt_of_lt_of_le (by norm_num) (GLTheoremA.S11.y10xE_le_pRank hp
       (le_inf hA'M (hA'C.trans ((Subgroup.centralizer_le hXE).trans
         (Subgroup.centralizer_le_normalizer _)))) hA'el hA'c))
   exact h614 (UC6S846.sig_subset_sig1 hSg hns) r hr hr2 hrσ R hR E hEZ hEel hEc hΓ

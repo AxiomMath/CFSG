@@ -1,24 +1,15 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentClassification.SolMaxFiveP
+import CFSG.Mathlib.Algebra.Ring.Parity
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
 namespace CFSG.ComponentClassification.SolMax
 
 open CFSG Subgroup Equiv
-
-theorem exists_odd_pow_two_pow {G : Type*} [Group G] [Finite G] (z : G) :
-    ∃ m : ℕ, Odd m ∧ ∃ k : ℕ, orderOf (z ^ m) = 2 ^ k := by
-  obtain ⟨k, m, hm, hkm⟩ := Nat.exists_eq_two_pow_mul_odd (orderOf_pos z).ne'
-  refine ⟨m, hm, k, ?_⟩
-  rw [orderOf_pow_of_dvd hm.pos.ne' ⟨2 ^ k, by rw [hkm, mul_comm]⟩, hkm,
-    Nat.mul_div_cancel _ hm.pos]
-
-theorem pow_odd_of_mul_self {G : Type*} [Monoid G] {z : G} (hz : z * z = 1) {m : ℕ}
-    (hm : Odd m) : z ^ m = z := by
-  obtain ⟨j, rfl⟩ := hm
-  rw [pow_succ, pow_mul, sq, hz, one_pow, one_mul]
 
 variable {X : Type} [Group X]
 
@@ -33,24 +24,24 @@ theorem exists_beta_of_four (hPump : Sol78.AlternatingPumpUpInput)
     {ρJ : ↥(normalizer (J : Set X)) →* Perm (Fin 9)} (hρJ : IsPermAction θ ρJ)
     {c e₀ a : X} (he₀ : e₀ ∈ J) (hc2 : c * c = 1) (htc : t * c = c * t)
     (hcN : c ∈ normalizer (J : Set X)) (hce : c * e₀⁻¹ ∈ UnbalancedLayer.coreActionKernel J)
-    (hs4 : (coreImage θ he₀).support.card = 4)
+    (hs4 : (coreImage θ he₀).supportFinset.card = 4)
     (hCtN : centralizer ({t} : Set X) ≤ normalizer (J : Set X))
     (hJcJ : Jc ≤ J ⊓ centralizer ({c} : Set X))
     (hres : CatalogueBPrimeJoin.primeResidual 2 ↥Jc = ⊤)
     (hinv : ∀ (x : X) (hx : x ∈ J), x * c = c * x → (∃ k : ℕ, x ^ 2 ^ k = 1) →
-      (coreImage θ hx).support ⊆ (coreImage θ he₀).supportᶜ → x ∈ Jc)
-    (hsubP : ∀ x ∈ Jc, ∃ hx : x ∈ J, (coreImage θ hx).support ⊆ (coreImage θ he₀).supportᶜ)
+      (coreImage θ hx).supportFinset ⊆ (coreImage θ he₀).supportFinsetᶜ → x ∈ Jc)
+    (hsubP : ∀ x ∈ Jc, ∃ hx : x ∈ J, (coreImage θ hx).supportFinset ⊆ (coreImage θ he₀).supportFinsetᶜ)
     (χ : ↥Jc ⧸ pPrimeCore 2 ↥Jc ≃*
-      alternatingGroup ↥((coreImage θ he₀).supportᶜ : Finset (Fin 9)))
+      alternatingGroup ↥((coreImage θ he₀).supportFinsetᶜ : Finset (Fin 9)))
     (hχ : ∀ (x : ↥Jc) (hx : (x : X) ∈ J),
       Perm.ofSubtype ((χ (x : ↥Jc ⧸ pPrimeCore 2 ↥Jc) : alternatingGroup _) :
-        Perm ↥((coreImage θ he₀).supportᶜ : Finset (Fin 9))) = coreImage θ hx)
+        Perm ↥((coreImage θ he₀).supportFinsetᶜ : Finset (Fin 9))) = coreImage θ hx)
     (hMC : M ≤ centralizer ({c} : Set X))
     (hMpc : IsPComponent 2 (M.subgroupOf (centralizer ({c} : Set X)))) (hJcM : Jc ≤ M)
     (hJcperf : ⁅Jc, Jc⁆ = Jc) (hJcq : Nontrivial (↥Jc ⧸ pPrimeCore 2 ↥Jc))
     {θM : ↥M ⧸ pPrimeCore 2 ↥M ≃* alternatingGroup (Fin 7)}
     {ρ : ↥(normalizer (M : Set X)) →* Perm (Fin 7)} (hρ : IsPermAction θM ρ)
-    {τ : Perm (Fin 7)} (hτ5 : 7 - τ.support.card = 5)
+    {τ : Perm (Fin 7)} (hτ5 : 7 - τ.supportFinset.card = 5)
     (hJcτ : ∀ (z : X) (hz : z ∈ Jc), ρ ⟨z, le_normalizer (hJcM hz)⟩ ∈
       (fixAlt τ).map (alternatingGroup (Fin 7)).subtype)
     (hsurj : ∀ b ∈ fixAlt τ, ∃ (z : X) (hz : z ∈ Jc),
@@ -58,14 +49,14 @@ theorem exists_beta_of_four (hPump : Sol78.AlternatingPumpUpInput)
     (hO : ∀ (z : X) (hz : z ∈ Jc), z ∈ coreNOf Jc → ρ ⟨z, le_normalizer (hJcM hz)⟩ = 1)
     (htM : t ∈ normalizer (M : Set X)) (htJc : Jc ≤ centralizer ({t} : Set X))
     (hρt1 : ρ ⟨t, htM⟩ ≠ 1) (haJc : a ∈ Jc) (ha2 : a * a = 1) (hat : a * t = t * a)
-    (haM : a ∈ normalizer (M : Set X)) (h3 : (ρ ⟨a, haM⟩).supportᶜ.card = 3)
+    (haM : a ∈ normalizer (M : Set X)) (h3 : (ρ ⟨a, haM⟩).supportFinsetᶜ.card = 3)
     (hE₀ : E₀ ≤ J ⊓ centralizer ({c} : Set X) ⊓ centralizer ({a} : Set X))
     (hE₀k : Nonempty (E₀ ≃* Multiplicative (ZMod 2) × Multiplicative (ZMod 2)))
     (hE₀s : ∀ (x : X) (hx : x ∈ J), x ∈ E₀ →
-      (coreImage θ hx).support ⊆ (coreImage θ he₀).support) :
+      (coreImage θ hx).supportFinset ⊆ (coreImage θ he₀).supportFinset) :
     ∃ β : X, orderOf β = 2 ∧ β * c = c * β ∧ β * a = a * β ∧ β * t = t * β ∧
-      (∃ hβJ : β ∈ normalizer (J : Set X), (ρJ ⟨β, hβJ⟩).support.card = 2 ∧
-        (ρJ ⟨β, hβJ⟩).support ⊆ (coreImage θ he₀).support) ∧
+      (∃ hβJ : β ∈ normalizer (J : Set X), (ρJ ⟨β, hβJ⟩).supportFinset.card = 2 ∧
+        (ρJ ⟨β, hβJ⟩).supportFinset ⊆ (coreImage θ he₀).supportFinset) ∧
       ∃ hβM : β ∈ normalizer (M : Set X), ρ ⟨β, hβM⟩ = 1 := by
   classical
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
@@ -85,35 +76,35 @@ theorem exists_beta_of_four (hPump : Sol78.AlternatingPumpUpInput)
   have hρJa : ρJ ⟨a, le_normalizer haJ⟩ = coreImage θ haJ :=
     hρJ.apply_of_mem (by norm_num) ⟨a, haJ⟩
   obtain ⟨haJ', haF'⟩ := hsubP a haJc
-  have haF : (coreImage θ haJ).support ⊆ (coreImage θ he₀).supportᶜ := haF'
+  have haF : (coreImage θ haJ).supportFinset ⊆ (coreImage θ he₀).supportFinsetᶜ := haF'
   have hσ2 : (coreImage θ he₀) * (coreImage θ he₀) = 1 := by
     rw [← hρJc, ← map_mul]
     convert map_one ρJ
     exact Subtype.ext hc2
-  obtain ⟨d₁, hd₁⟩ : (coreImage θ he₀).support.Nonempty := by
+  obtain ⟨d₁, hd₁⟩ : (coreImage θ he₀).supportFinset.Nonempty := by
     rw [← Finset.card_pos, hs4]
     norm_num
-  have hd₁ne : d₁ ≠ (coreImage θ he₀) d₁ := fun h => (Perm.mem_support.mp hd₁) h.symm
+  have hd₁ne : d₁ ≠ (coreImage θ he₀) d₁ := fun h => (Perm.mem_supportFinset_iff.mp hd₁) h.symm
   set δ : Perm (Fin 9) := swap d₁ ((coreImage θ he₀) d₁) with hδdef
-  have hδsupp : δ.support ⊆ (coreImage θ he₀).support := by
-    rw [hδdef, Perm.support_swap hd₁ne]
+  have hδsupp : δ.supportFinset ⊆ (coreImage θ he₀).supportFinset := by
+    rw [hδdef, Perm.supportFinset_swap hd₁ne]
     intro v hv
     simp only [Finset.mem_insert, Finset.mem_singleton] at hv
     rcases hv with h | h
     · rw [h]
       exact hd₁
     · rw [h]
-      exact Perm.apply_mem_support.mpr hd₁
-  have hδcard : δ.support.card = 2 := Perm.card_support_swap hd₁ne
+      exact Perm.apply_mem_supportFinset.mpr hd₁
+  have hδcard : δ.supportFinset.card = 2 := Perm.card_supportFinset_swap hd₁ne
   have hδsign : Perm.sign δ = -1 := Perm.sign_swap hd₁ne
   have hδ2 : δ * δ = 1 := swap_mul_self _ _
   have hδ1 : δ ≠ 1 := fun h => by
-    rw [h, Perm.support_one, Finset.card_empty] at hδcard
+    rw [h, Perm.supportFinset_one, Finset.card_empty] at hδcard
     omega
   have hδσ : δ * coreImage θ he₀ = coreImage θ he₀ * δ := swap_apply_commute hσ2 d₁
   have hδa : δ * coreImage θ haJ = coreImage θ haJ * δ := by
     refine (Perm.Disjoint.commute ?_).eq
-    rw [Perm.disjoint_iff_disjoint_support]
+    rw [Perm.disjoint_iff_disjoint_supportFinset]
     exact Finset.disjoint_of_subset_left hδsupp
       (Finset.disjoint_of_subset_right haF disjoint_compl_right)
   set π := ρJ ⟨g, hgJ⟩ with hπdef
@@ -145,7 +136,7 @@ theorem exists_beta_of_four (hPump : Sol78.AlternatingPumpUpInput)
     change π⁻¹ * δ * coreImage θ haJ = coreImage θ haJ * (π⁻¹ * δ)
     rw [mul_assoc, hδa, ← mul_assoc, hπinv _ hπa, mul_assoc]
   obtain ⟨x, hxc, hxa, hxw⟩ := hρJ.exists_lift_of_two_two hcN
-    (isPGroup_zpowers_of_mul_self hc2) (le_normalizer haJ) ha2 hac.symm hwc hwa
+    (isPGroup_two_zpowers_of_mul_self hc2) (le_normalizer haJ) ha2 hac.symm hwc hwa
   have hxc' : (x : X) * c = c * x := mem_centralizer_singleton_iff.mp hxc
   have hxa' : (x : X) * a = a * x := mem_centralizer_singleton_iff.mp hxa
   have hxt : (x : X) * t = t * x := mem_centralizer_singleton_iff.mp (hJCt x.2)
@@ -166,15 +157,15 @@ theorem exists_beta_of_four (hPump : Sol78.AlternatingPumpUpInput)
   have hβ₀M : g * (x : X) ∈ normalizer (M : Set X) :=
     mem_normalizer_of_mem_normalizer_Jc hMC hMpc hJcM hJcperf hJcq
       (mem_centralizer_singleton_iff.mpr hβ₀c) hβ₀Jc
-  have hτle : τ.support.card ≤ 7 := by
-    have := Finset.card_le_univ τ.support
+  have hτle : τ.supportFinset.card ≤ 7 := by
+    have := Finset.card_le_univ τ.supportFinset
     rwa [Fintype.card_fin] at this
-  have hτ2 : τ.support.card = 2 := by omega
+  have hτ2 : τ.supportFinset.card = 2 := by omega
   have hfix : ∀ {u : X} (huN : u ∈ normalizer (M : Set X)),
-      u ∈ UnbalancedLayer.coreActionKernel Jc → (ρ ⟨u, huN⟩).support ⊆ τ.support := by
+      u ∈ UnbalancedLayer.coreActionKernel Jc → (ρ ⟨u, huN⟩).supportFinset ⊆ τ.supportFinset := by
     intro u huN huK v hv
     by_contra hvτ
-    exact (Perm.mem_support.mp hv)
+    exact (Perm.mem_supportFinset_iff.mp hv)
       (apply_eq_of_mem_cak_of_onto hJcN (by omega) hsurj hO huN huK hvτ)
   have htK : t ∈ UnbalancedLayer.coreActionKernel Jc := mem_cak_of_forall_commute
     fun z hz => (mem_centralizer_singleton_iff.mp (htJc hz)).symm
@@ -209,7 +200,7 @@ theorem exists_beta_of_four (hPump : Sol78.AlternatingPumpUpInput)
   have hβ₂M : β₁ ^ m ∈ normalizer (M : Set X) := pow_mem hβ₁M m
   have hρJβ₂ : ρJ ⟨β₁ ^ m, hβ₂J⟩ = δ := by
     have h1 : (⟨β₁ ^ m, hβ₂J⟩ : ↥(normalizer (J : Set X))) = ⟨β₁, hβ₁J⟩ ^ m := rfl
-    rw [h1, map_pow, hρJβ₁, pow_odd_of_mul_self hδ2 hmodd]
+    rw [h1, map_pow, hρJβ₁, cbtPow_odd hδ2 hmodd]
   have hρβ₂ : ρ ⟨β₁ ^ m, hβ₂M⟩ = 1 := by
     have h1 : (⟨β₁ ^ m, hβ₂M⟩ : ↥(normalizer (M : Set X))) = ⟨β₁, hβ₁M⟩ ^ m := rfl
     rw [h1, map_pow, hρβ₁, one_pow]
@@ -272,13 +263,13 @@ theorem exists_beta_of_four (hPump : Sol78.AlternatingPumpUpInput)
       have h6 : ρ ⟨a, haM⟩ = 1 := by
         have : (⟨a, haM⟩ : ↥(normalizer (M : Set X))) = 1 := Subtype.ext ha1'
         rw [this, map_one]
-      rw [h6, Perm.support_one, Finset.compl_empty, Finset.card_univ, Fintype.card_fin] at h3
+      rw [h6, Perm.supportFinset_one, Finset.compl_empty, Finset.card_univ, Fintype.card_fin] at h3
       omega
     · rw [h5] at hodd
       exact absurd hodd (Nat.not_odd_iff_even.mpr even_two)
   exact false_of_kernel_involution hPump hN1 h13 hML hSch hnab hKP hunb hnU hpair θ he₀ hc2 hcN
     hce hs4 hMC hρ le_rfl hyo hyt hyc hyK hyM
-    (by rw [hρy, Perm.support_one, Finset.card_empty, Nat.sub_zero]) haJ (hJcM haJc) ha2 hya
-    ha1 (by rw [hρy, Perm.support_one, Finset.compl_empty]; exact Finset.subset_univ _)
+    (by rw [hρy, Perm.supportFinset_one, Finset.card_empty, Nat.sub_zero]) haJ (hJcM haJc) ha2 hya
+    ha1 (by rw [hρy, Perm.supportFinset_one, Finset.compl_empty]; exact Finset.subset_univ _)
 
 end CFSG.ComponentClassification.SolMax

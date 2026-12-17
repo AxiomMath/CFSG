@@ -4,6 +4,7 @@ public import CFSG.Quasithin.Background.GoldschmidtAmalgamSTypeB
 public import CFSG.Quasithin.Background.GoldschmidtAmalgamSTwoLocal
 public import CFSG.Quasithin.Background.GoldschmidtAmalgamSSixCoatom
 import CFSG.Quasithin.Background.GoldschmidtAmalgamSModelSixPack
+import CFSG.Mathlib.Data.Nat.Init
 
 public section
 
@@ -70,14 +71,14 @@ theorem card_S6K1 : Nat.card S6K1 = 24 := by
   have he1 : enc s6e1 = 4534800 := by decide +kernel
   rw [Nat.card_eq_fintype_card, Fintype.card_subtype,
     card_filter_of_iff (· ∈ S6K1) k1K fun g => by
-      rw [mem_S6K1, cent_iff he1, sign_eq_one_iff_evenK h6, k1K, Bool.and_eq_true]]
+      rw [mem_S6K1, cent_iff he1, sign_eq_one_iff_evenK six_le, k1K, Bool.and_eq_true]]
   decide +kernel
 
 theorem card_S6K2 : Nat.card S6K2 = 24 := by
   have he2 : enc s6e2 = 4530945 := by decide +kernel
   rw [Nat.card_eq_fintype_card, Fintype.card_subtype,
     card_filter_of_iff (· ∈ S6K2) k2K fun g => by
-      rw [mem_S6K2, cent_iff he2, sign_eq_one_iff_evenK h6, k2K, Bool.and_eq_true]]
+      rw [mem_S6K2, cent_iff he2, sign_eq_one_iff_evenK six_le, k2K, Bool.and_eq_true]]
   decide +kernel
 
 theorem card_S6T : Nat.card ↥(S6G1 ⊓ S6G2) = 16 := by
@@ -95,7 +96,7 @@ theorem card_S6H : Nat.card ↥(S6K1 ⊓ S6K2) = 8 := by
   rw [Nat.card_eq_fintype_card, Fintype.card_subtype,
     card_filter_of_iff (· ∈ S6K1 ⊓ S6K2) hK fun g => by
       rw [Subgroup.mem_inf, mem_S6K1, mem_S6K2, cent_iff he1, cent_iff he2,
-        sign_eq_one_iff_evenK h6, hK, k1K, k2K, Bool.and_eq_true, Bool.and_eq_true,
+        sign_eq_one_iff_evenK six_le, hK, k1K, k2K, Bool.and_eq_true, Bool.and_eq_true,
         Bool.and_eq_true]]
   decide +kernel
 
@@ -117,7 +118,7 @@ def S6N1 : Subgroup S6 where
       have hpc : enc s6pc = 5505315 := by decide +kernel
       intro a ha b hb
       rw [mem4_iff hpa hpb hpc] at ha hb ⊢
-      rw [enc_mul h6]
+      rw [enc_mul six_le]
       exact allK_iff.1 (allK_iff.1 n1_mul_ok _ (memK_iff.1 ha)) _ (memK_iff.1 hb)
     exact fun {a b} ha hb => h a ha b hb
   inv_mem' := by
@@ -128,7 +129,7 @@ def S6N1 : Subgroup S6 where
       have hpc : enc s6pc = 5505315 := by decide +kernel
       intro a ha
       rw [mem4_iff hpa hpb hpc] at ha ⊢
-      rw [enc_inv_invCK h6]
+      rw [enc_inv_invCK six_le]
       exact allK_iff.1 n1_inv_ok _ (memK_iff.1 ha)
     exact fun {a} ha => h a ha
 
@@ -144,7 +145,7 @@ def S6N2 : Subgroup S6 where
       have hpf : enc s6pf = 4534785 := by decide +kernel
       intro a ha b hb
       rw [mem4_iff hpa hpd hpf] at ha hb ⊢
-      rw [enc_mul h6]
+      rw [enc_mul six_le]
       exact allK_iff.1 (allK_iff.1 n2_mul_ok _ (memK_iff.1 ha)) _ (memK_iff.1 hb)
     exact fun {a b} ha hb => h a ha b hb
   inv_mem' := by
@@ -155,7 +156,7 @@ def S6N2 : Subgroup S6 where
       have hpf : enc s6pf = 4534785 := by decide +kernel
       intro a ha
       rw [mem4_iff hpa hpd hpf] at ha ⊢
-      rw [enc_inv_invCK h6]
+      rw [enc_inv_invCK six_le]
       exact allK_iff.1 n2_inv_ok _ (memK_iff.1 ha)
     exact fun {a} ha => h a ha
 
@@ -190,7 +191,7 @@ theorem s6_N1_le_K1 : ∀ g : S6, g ∈ S6N1 → g ∈ S6K1 := by
   intro g hg
   have h := allK_iff.1 n1_ok _ (memK_iff.1 ((mem4_iff hpa hpb hpc).1 hg))
   rw [k1K, Bool.and_eq_true, Bool.and_eq_true, Bool.and_eq_true] at h
-  rw [mem_S6K1, cent_iff he1, sign_eq_one_iff_evenK h6]
+  rw [mem_S6K1, cent_iff he1, sign_eq_one_iff_evenK six_le]
   exact h.1.1
 
 theorem s6_N2_le_K2 : ∀ g : S6, g ∈ S6N2 → g ∈ S6K2 := by
@@ -201,7 +202,7 @@ theorem s6_N2_le_K2 : ∀ g : S6, g ∈ S6N2 → g ∈ S6K2 := by
   intro g hg
   have h := allK_iff.1 n2_ok _ (memK_iff.1 ((mem4_iff hpa hpd hpf).1 hg))
   rw [k2K, Bool.and_eq_true, Bool.and_eq_true] at h
-  rw [mem_S6K2, cent_iff he2, sign_eq_one_iff_evenK h6]
+  rw [mem_S6K2, cent_iff he2, sign_eq_one_iff_evenK six_le]
   exact h.1
 
 theorem s6_N1_le_K2 : ∀ g : S6, g ∈ S6N1 → g ∈ S6K2 := by
@@ -212,7 +213,7 @@ theorem s6_N1_le_K2 : ∀ g : S6, g ∈ S6N1 → g ∈ S6K2 := by
   intro g hg
   have h := allK_iff.1 n1_ok _ (memK_iff.1 ((mem4_iff hpa hpb hpc).1 hg))
   rw [k2K, Bool.and_eq_true, Bool.and_eq_true, Bool.and_eq_true] at h
-  rw [mem_S6K2, cent_iff he2, sign_eq_one_iff_evenK h6]
+  rw [mem_S6K2, cent_iff he2, sign_eq_one_iff_evenK six_le]
   exact h.1.2
 
 theorem s6_K1_normalizes_N1 :
@@ -223,7 +224,7 @@ theorem s6_K1_normalizes_N1 :
   have he1 : enc s6e1 = 4534800 := by decide +kernel
   intro g hg q hq
   have hk : k1K (enc g) = true := by
-    rw [mem_S6K1, cent_iff he1, sign_eq_one_iff_evenK h6] at hg
+    rw [mem_S6K1, cent_iff he1, sign_eq_one_iff_evenK six_le] at hg
     rw [k1K, Bool.and_eq_true]
     exact hg
   have h := walkK_sound k1_norm_ok g
@@ -240,7 +241,7 @@ theorem s6_K2_normalizes_N2 :
   have he2 : enc s6e2 = 4530945 := by decide +kernel
   intro g hg q hq
   have hk : k2K (enc g) = true := by
-    rw [mem_S6K2, cent_iff he2, sign_eq_one_iff_evenK h6] at hg
+    rw [mem_S6K2, cent_iff he2, sign_eq_one_iff_evenK six_le] at hg
     rw [k2K, Bool.and_eq_true]
     exact hg
   have h := walkK_sound k2_norm_ok g
@@ -255,7 +256,7 @@ theorem s6_N1_exp : ∀ q : S6, q ∈ S6N1 → q * q = 1 := by
   have hpc : enc s6pc = 5505315 := by decide +kernel
   intro g hg
   have h := allK_iff.1 n1_ok _ (memK_iff.1 ((mem4_iff hpa hpb hpc).1 hg))
-  rw [Bool.and_eq_true, ← enc_mul h6, ← enc_oneS, beq_enc_iff h6] at h
+  rw [Bool.and_eq_true, ← enc_mul six_le, ← enc_oneS, beq_enc_iff six_le] at h
   exact h.2
 
 theorem s6_N2_exp : ∀ q : S6, q ∈ S6N2 → q * q = 1 := by
@@ -264,7 +265,7 @@ theorem s6_N2_exp : ∀ q : S6, q ∈ S6N2 → q * q = 1 := by
   have hpf : enc s6pf = 4534785 := by decide +kernel
   intro g hg
   have h := allK_iff.1 n2_ok _ (memK_iff.1 ((mem4_iff hpa hpd hpf).1 hg))
-  rw [Bool.and_eq_true, ← enc_mul h6, ← enc_oneS, beq_enc_iff h6] at h
+  rw [Bool.and_eq_true, ← enc_mul six_le, ← enc_oneS, beq_enc_iff six_le] at h
   exact h.2
 
 theorem s6_K1_cent :
@@ -275,7 +276,7 @@ theorem s6_K1_cent :
   have he1 : enc s6e1 = 4534800 := by decide +kernel
   intro g hg hc
   have hk : k1K (enc g) = true := by
-    rw [mem_S6K1, cent_iff he1, sign_eq_one_iff_evenK h6] at hg
+    rw [mem_S6K1, cent_iff he1, sign_eq_one_iff_evenK six_le] at hg
     rw [k1K, Bool.and_eq_true]
     exact hg
   have hq : allK (fun q => gK q (enc g)) [oneS, 5513985, 5509170, 5505315] = true := by
@@ -299,7 +300,7 @@ theorem s6_K2_cent :
   have he2 : enc s6e2 = 4530945 := by decide +kernel
   intro g hg hc
   have hk : k2K (enc g) = true := by
-    rw [mem_S6K2, cent_iff he2, sign_eq_one_iff_evenK h6] at hg
+    rw [mem_S6K2, cent_iff he2, sign_eq_one_iff_evenK six_le] at hg
     rw [k2K, Bool.and_eq_true]
     exact hg
   have hq : allK (fun q => gK q (enc g)) [oneS, 5513985, 4530960, 4534785] = true := by
@@ -365,12 +366,12 @@ theorem s6_inf_split :
   have he2 : enc s6e2 = 4530945 := by decide +kernel
   have hH : ∀ g : S6, g ∈ S6K1 ⊓ S6K2 ↔ hK (enc g) = true := fun g => by
     rw [Subgroup.mem_inf, mem_S6K1, mem_S6K2, cent_iff he1, cent_iff he2,
-      sign_eq_one_iff_evenK h6, hK, k1K, k2K, Bool.and_eq_true, Bool.and_eq_true,
+      sign_eq_one_iff_evenK six_le, hK, k1K, k2K, Bool.and_eq_true, Bool.and_eq_true,
       Bool.and_eq_true]
   intro t ht
   rw [Subgroup.mem_inf, mem_S6G1, mem_S6G2, cent_iff he1, cent_iff he2] at ht
   have h := walkK_sound split_ok t
-  rw [tK, ht.1, ht.2, Bool.and_true, Bool.not_true, Bool.false_or, ← he1, ← enc_mul h6,
+  rw [tK, ht.1, ht.2, Bool.and_true, Bool.not_true, Bool.false_or, ← he1, ← enc_mul six_le,
     Bool.or_eq_true, ← hH, ← hH] at h
   exact h
 
@@ -386,11 +387,11 @@ theorem s6_prod₁ : ProdStr S6G1 S6K1 s6e1 where
     have h : ∀ g : S6, g ∈ S6G1 → g ∈ S6K1 ∨ s6e1 * g ∈ S6K1 := by
       have he1 : enc s6e1 = 4534800 := by decide +kernel
       have hK1 : ∀ g : S6, g ∈ S6K1 ↔ k1K (enc g) = true := fun g => by
-        rw [mem_S6K1, cent_iff he1, sign_eq_one_iff_evenK h6, k1K, Bool.and_eq_true]
+        rw [mem_S6K1, cent_iff he1, sign_eq_one_iff_evenK six_le, k1K, Bool.and_eq_true]
       intro g hg
       rw [mem_S6G1, cent_iff he1] at hg
       have h := walkK_sound split1_ok g
-      rw [hg, Bool.not_true, Bool.false_or, ← he1, ← enc_mul h6, Bool.or_eq_true, ← hK1,
+      rw [hg, Bool.not_true, Bool.false_or, ← he1, ← enc_mul six_le, Bool.or_eq_true, ← hK1,
         ← hK1] at h
       exact h
     exact h
@@ -407,11 +408,11 @@ theorem s6_prod₂ : ProdStr S6G2 S6K2 s6e2 where
     have h : ∀ g : S6, g ∈ S6G2 → g ∈ S6K2 ∨ s6e2 * g ∈ S6K2 := by
       have he2 : enc s6e2 = 4530945 := by decide +kernel
       have hK2 : ∀ g : S6, g ∈ S6K2 ↔ k2K (enc g) = true := fun g => by
-        rw [mem_S6K2, cent_iff he2, sign_eq_one_iff_evenK h6, k2K, Bool.and_eq_true]
+        rw [mem_S6K2, cent_iff he2, sign_eq_one_iff_evenK six_le, k2K, Bool.and_eq_true]
       intro g hg
       rw [mem_S6G2, cent_iff he2] at hg
       have h := walkK_sound split2_ok g
-      rw [hg, Bool.not_true, Bool.false_or, ← he2, ← enc_mul h6, Bool.or_eq_true, ← hK2,
+      rw [hg, Bool.not_true, Bool.false_or, ← he2, ← enc_mul six_le, Bool.or_eq_true, ← hK2,
         ← hK2] at h
       exact h
     exact h
@@ -440,7 +441,7 @@ theorem S6T_moved :
   have h := walkK_sound moved_ok x
   have hx1 : Nat.beq (enc x) oneS = false := by
     rw [← enc_oneS]
-    exact beq_enc_false h6 h1
+    exact beq_enc_false six_le h1
   rw [(hT x).1 hx, hx1, Bool.not_false, Bool.and_true, Bool.not_true, Bool.false_or] at h
   obtain ⟨g, hg⟩ := exists_of_walkK (P := fun d => !tK (conjK6 d (enc x)))
     (by simpa using h)

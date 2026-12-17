@@ -4,6 +4,8 @@ public import CFSG.LocalAnalysis.AGLEmbedding.WeakBlockDefs
 public import CFSG.LocalAnalysis.AGLEmbedding.WeakBlockBasicAux
 import CFSG.LocalAnalysis.RankThreeCoreUniqueness.CanonicalCoprimePreimages
 public import CFSG.LocalAnalysis.AGLEmbedding.TwoCoreObstruction
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Shared.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -24,7 +26,7 @@ theorem IsTwoPrimeComponent.inf_twoCore {M L : Subgroup G} (hL : IsTwoPrimeCompo
   · refine normal_pGroup_le_pCoreOf 2 _ L inf_le_left ?_
       ((pCoreOf_isPGroup 2 M).to_le inf_le_right)
     rw [Subgroup.normal_subgroupOf_iff_le_normalizer inf_le_left]
-    exact common_normalizer_le_normalizer_inf L L _ Subgroup.le_normalizer
+    exact SignalizerFunctor.Helpers.normalizer_inf_of_le L L _ Subgroup.le_normalizer
       (hL.le.trans (localGroup_le_normalizer_pCoreOf 2 M))
   · exact le_inf (pCoreOf_le 2 L) (cfsg_subnormal_pCoreOf_le 2 hL.subnormal)
 
@@ -43,7 +45,7 @@ theorem exists_isTwoPrimeComponent {M : Subgroup G} {Lbar : Subgroup (↥M ⧸ C
     rw [barM_map_subtype]
     exact finite_canonical_perfect_preimage_image_eq mk (QuotientGroup.mk'_surjective _) Lbar hperf
   refine ⟨L₀.map M.subtype, ⟨Subgroup.map_subtype_le _, ?_, ?_, by rw [hbar]; exact hL⟩, hbar⟩
-  · have h := cfsg_isSubnormal_map M.subtype (canonical_perfect_preimage_subnormal mk Lbar hL.2.1)
+  · have h := IsSubnormal.map M.subtype (canonical_perfect_preimage_subnormal mk Lbar hL.2.1)
     rwa [← MonoidHom.range_eq_map, Subgroup.range_subtype] at h
   · rw [← Subgroup.map_commutator,
       Subgroup.isPerfect_iff.mp (finite_perfectResidualOf_isPerfect (Lbar.comap mk))]
@@ -51,10 +53,10 @@ theorem exists_isTwoPrimeComponent {M : Subgroup G} {Lbar : Subgroup (↥M ⧸ C
 omit [Finite G] in
 theorem IsTwoPrimeComponent.isSubnormal_subgroupOf {M L : Subgroup G}
     (hL : IsTwoPrimeComponent M L) : (L.subgroupOf M).IsSubnormal := by
-  have h := cfsg_isSubnormal_comap M.subtype hL.subnormal
+  have h := IsSubnormal.comap M.subtype hL.subnormal
   have hM : M.comap M.subtype = ⊤ := Subgroup.subgroupOf_self M
   rw [hM] at h
-  exact CFSG.ComponentClassification.Components.mathlib_subnormal_of_chain h
+  exact IsSubnormal.mathlib h
     Subgroup.IsSubnormal.top
 
 omit [Finite G] in
@@ -107,7 +109,7 @@ theorem IsTwoPrimeComponent.map_conj {M L : Subgroup G} {g : G} (hg : g ∈ M)
   have hM : M.map (MulAut.conj g).toMonoidHom = M :=
     Subgroup.mem_normalizer_iff_map_conj_eq.mp (Subgroup.le_normalizer hg)
   refine ⟨(Subgroup.map_mono hL.le).trans hM.le, ?_, ?_, ?_⟩
-  · have h := cfsg_isSubnormal_map (MulAut.conj g).toMonoidHom hL.subnormal
+  · have h := IsSubnormal.map (MulAut.conj g).toMonoidHom hL.subnormal
     rwa [hM] at h
   · rw [← Subgroup.map_commutator, hL.perfect]
   · rw [barM_map_conj hg]
@@ -180,7 +182,7 @@ theorem IsShort2.hasIrreducibleCommutatorQuotient {L V : Subgroup G} (hL : IsSho
     have hW : ⁅V, L⁆ = ⊥ := le_bot_iff.mp (hWK.trans hK.le)
     exact Subgroup.le_centralizer_iff.mp (Subgroup.commutator_eq_bot_iff_le_centralizer.mp hW)
   have hLZ : L ≤ Subgroup.normalizer (blockZ L : Set G) :=
-    common_normalizer_le_normalizer_inf L _ _
+    SignalizerFunctor.Helpers.normalizer_inf_of_le L _ _
       (le_normalizer_commutator_of_le_normalizer (localGroup_le_normalizer_pCoreOf 2 L))
       (Subgroup.le_normalizer.trans (normalizer_le_normalizer_centralizer L))
   have hLY : L ≤ Subgroup.normalizer ((X ⊔ blockZ L : Subgroup G) : Set G) := by
@@ -206,7 +208,7 @@ theorem IsShort2.hasIrreducibleCommutatorQuotient {L V : Subgroup G} (hL : IsSho
           _ = x * (l * z) * z⁻¹ * x⁻¹ * l⁻¹ := by rw [hzl]
           _ = ⁅x, l⁆ := by rw [commutatorElement_def]; group
       rw [e]
-      exact commutator_le_left_of_le_normalizer hX₃ (Subgroup.commutator_mem_commutator hx hl)
+      exact comm_le_of_le_normalizer hX₃ (Subgroup.commutator_mem_commutator hx hl)
     calc ⁅V, L⁆ ≤ ⁅⁅V, L⁆, L⁆ := hWK
       _ ≤ ⁅blockU L, L⁆ := Subgroup.commutator_mono hWU le_rfl
       _ = ⁅X ⊔ blockZ L, L⁆ := by rw [hY]
@@ -251,3 +253,19 @@ theorem D1PhaseThree.exists_weakSBlock_or_oddCore {p : ℕ} {P : Sylow p G} {M H
 end PhaseThree
 
 end CFSG.AGLEmbedding
+
+end
+
+namespace CFSG.AGLEmbedding.BlockCyc
+open CFSG.Open
+open CFSG.RankThreeCoreUniqueness.Helpers
+open CFSG.AGLEmbedding
+variable {G : Type} [Group G] [Finite G]
+
+public theorem twoCore_le_of_hyp {M S : Subgroup G} (hA : Asc81bHyp M S) : pCoreOf 2 M ≤ S :=
+  le_of_two_radical hA.twoRadical.1 hA.twoRadical.2.2
+    (CFSG.RankThreeCoreUniqueness.Helpers.pCoreOf_le 2 M)
+    (CFSG.RankThreeCoreUniqueness.Helpers.pCoreOf_isPGroup 2 M)
+    (inf_le_left.trans (CFSG.RankThreeCoreUniqueness.Helpers.localGroup_le_normalizer_pCoreOf 2 M))
+
+end CFSG.AGLEmbedding.BlockCyc

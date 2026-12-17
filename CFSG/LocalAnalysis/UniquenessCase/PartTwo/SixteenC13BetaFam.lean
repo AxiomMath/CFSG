@@ -10,16 +10,6 @@ namespace CFSG.LocalAnalysis.UniquenessCase.PartTwo
 
 open CFSG.Quasithin CFSG.Open Subgroup
 
-private theorem s16c13beta_fam_dParam_three : dParam 3 = 2 := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  unfold dParam
-  exact orderOf_eq_prime (by decide) (by decide)
-
-private theorem s16c13beta_fam_dParam_seven : dParam 7 = 3 := by
-  have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
-  unfold dParam
-  exact orderOf_eq_prime (by decide) (by decide)
-
 private theorem s16c13beta_fam_close {T : Type} [CommGroup T] [Finite T]
     (hT : ∀ t : T, t ^ 2 = 1) {X F : Subgroup (MulAut T)} {p r : ℕ} (hp : p = 3 ∨ p = 7)
     (hr : 3 < r) {ι : Type} [Fintype ι] {Y : ι → Subgroup T}
@@ -54,15 +44,15 @@ theorem s16c13beta_fam_good {T : Type} [CommGroup T] [Finite T] (hT : ∀ t : T,
   intro φ hφX h2 hC U hU hUφ
   have hC_lt : rkIdx (fixV (Subgroup.zpowers φ)) < 2 * dParam p := by
     rcases hp with hp3 | hp7
-    · rw [hp3, s16c13beta_fam_dParam_three] at hk ⊢
+    · rw [hp3, s16n9b_dParam_three] at hk ⊢
       omega
-    · rw [hp7, s16c13beta_fam_dParam_seven] at hk ⊢
+    · rw [hp7, s16n9b_dParam_seven] at hk ⊢
       omega
   rcases s16n9b_case4_rank_moved hT hind hinj hrk (hperm φ hφX) hC_lt with
     hid | ⟨a, b, hab, hφa, hφb, -⟩
   · rcases hp with hp3 | hp7
     · have hk1 : k ≤ 1 := by
-        rw [hp3, s16c13beta_fam_dParam_three] at hk
+        rw [hp3, s16n9b_dParam_three] at hk
         omega
       obtain ⟨a, b, z, hz, hz1, hzab⟩ :=
         s16n9b_case4_rank_id hT hind hsup hk1 hid hU hUφ
@@ -111,7 +101,7 @@ theorem s16c13beta_fam_good {T : Type} [CommGroup T] [Finite T] (hT : ∀ t : T,
         intro v hv
         rw [mem_fixV_zpowers_iff_apply]
         have hrki : rk ↥(Y i) = 3 := by
-          rw [hrk i, hp7, s16c13beta_fam_dParam_seven]
+          rw [hrk i, hp7, s16n9b_dParam_seven]
         have hphi1 : ∃ y ∈ Y i, φ y ≠ y := by
           by_contra hcon
           apply hi

@@ -1,14 +1,11 @@
 module
 
 public import CFSG.Quasithin.H13.LocDblOddRu
-public import Certificates.Certificate589230
-public import Certificates.Certificate589231
-public import Certificates.Certificate589232
-public import Certificates.Certificate589233
-public import Certificates.Certificate589234
-public import Certificates.Certificate589235
-public import Certificates.Certificate589236
 import all CFSG.Blueprint.NativeSporadic
+import Certificates.Kernel.Ru7032.Cover
+import Certificates.Kernel.RuIdx2.Prov
+public import CFSG.Quasithin.Vol2.Ch12Sec6L12TwoRuPGroup
+public import CFSG.Quasithin.Vol2.Ch12Sec6L12TwoRuPT
 
 public section
 
@@ -20,59 +17,10 @@ open CFSG.QuasithinUnique.K1.SporadicPerm CFSG.Sporadic.SmallF2
 open CFSG.Quasithin.H13.LocDbl
 open CFSG.Sporadic.Ru.Native (ruData)
 
-theorem ru_card : Nat.card ↥(J ruData) = 145926144000 := by
-  have hF : Facts ruData 3 := CFSG.Sporadic.Ru.ruFacts
-  exact (Nat.card_congr (seedEquiv hF.toBaseFacts).toEquiv).symm.trans CFSG.Sporadic.Ru.card_Ru
-
-theorem noBig_100 :
-    NoBig (Subgroup.closure {x | x ∈ [ruT2 (a ruData) (b ruData),
-      ruT1 (a ruData) (b ruData) * ruT2 (a ruData) (b ruData) * ruT1 (a ruData) (b ruData),
-      ruT3 (a ruData) (b ruData),
-      ruT1 (a ruData) (b ruData) * ruT3 (a ruData) (b ruData) * ruT1 (a ruData) (b ruData)]}) :=
-  Certificates.certificate589230
-
-theorem noBig_010 :
-    NoBig (Subgroup.closure {x | x ∈ [ruT1 (a ruData) (b ruData),
-      ruT2 (a ruData) (b ruData) * ruT1 (a ruData) (b ruData) * ruT2 (a ruData) (b ruData),
-      ruT3 (a ruData) (b ruData),
-      ruT2 (a ruData) (b ruData) * ruT3 (a ruData) (b ruData) * ruT2 (a ruData) (b ruData)]}) :=
-  Certificates.certificate589231
-
-theorem noBig_001 :
-    NoBig (Subgroup.closure {x | x ∈ [ruT1 (a ruData) (b ruData),
-      ruT3 (a ruData) (b ruData) * ruT1 (a ruData) (b ruData) * ruT3 (a ruData) (b ruData),
-      ruT2 (a ruData) (b ruData),
-      ruT3 (a ruData) (b ruData) * ruT2 (a ruData) (b ruData) * ruT3 (a ruData) (b ruData)]}) :=
-  Certificates.certificate589232
-
-theorem noBig_110 :
-    NoBig (Subgroup.closure {x | x ∈ [
-      ruT2 (a ruData) (b ruData) * ruT1 (a ruData) (b ruData), ruT3 (a ruData) (b ruData),
-      ruT1 (a ruData) (b ruData) * ruT3 (a ruData) (b ruData) * ruT1 (a ruData) (b ruData)]}) :=
-  Certificates.certificate589233
-
-theorem noBig_101 :
-    NoBig (Subgroup.closure {x | x ∈ [ruT2 (a ruData) (b ruData),
-      ruT1 (a ruData) (b ruData) * ruT2 (a ruData) (b ruData) * ruT1 (a ruData) (b ruData),
-      ruT3 (a ruData) (b ruData) * ruT1 (a ruData) (b ruData)]}) :=
-  Certificates.certificate589234
-
-theorem noBig_011 :
-    NoBig (Subgroup.closure {x | x ∈ [ruT1 (a ruData) (b ruData),
-      ruT2 (a ruData) (b ruData) * ruT1 (a ruData) (b ruData) * ruT2 (a ruData) (b ruData),
-      ruT3 (a ruData) (b ruData) * ruT2 (a ruData) (b ruData)]}) :=
-  Certificates.certificate589235
-
-theorem noBig_111 :
-    NoBig (Subgroup.closure {x | x ∈ [
-      ruT2 (a ruData) (b ruData) * ruT1 (a ruData) (b ruData),
-      ruT3 (a ruData) (b ruData) * ruT1 (a ruData) (b ruData)]}) :=
-  Certificates.certificate589236
-
 theorem ru_covers :
     Covers (ruT1 (a ruData) (b ruData)) (ruT2 (a ruData) (b ruData))
       (ruT3 (a ruData) (b ruData)) :=
-  ⟨noBig_100, noBig_010, noBig_001, noBig_110, noBig_101, noBig_011, noBig_111⟩
+  ⟨KD.RuIdx2.Prov.noBig_100, KD.RuIdx2.Prov.noBig_010, KD.RuIdx2.Prov.noBig_001, KD.RuIdx2.Prov.noBig_110, KD.RuIdx2.Prov.noBig_101, KD.RuIdx2.Prov.noBig_011, KD.RuIdx2.Prov.noBig_111⟩
 
 theorem ru_T_card :
     Nat.card (Subgroup.closure {x | x ∈ [ruT1 (a ruData) (b ruData), ruT2 (a ruData) (b ruData),
@@ -82,12 +30,12 @@ theorem ru_T_card :
     simp only [CFSG.QuasithinUnique.Ch1.SporLat.RuCert.ruSgK, ruQp, List.map_cons, List.map_nil,
       ruT1, ruT2, ruT3]
   rw [← h]
-  exact RuCert.ru_S_card
+  exact KD.Ru7032.card_S
 
 theorem noBigGroup_Ru
     (H : Subgroup ↥(J ruData)) (hH : H ≠ ⊤) (h13 : 2 ^ 13 ∣ Nat.card H) (h9 : 9 ∣ Nat.card H)
     (h5 : 5 ∣ Nat.card H) : False := by
-  have hcard := ru_card
+  have hcard := CFSG.Quasithin.H13.LocDbl.RuCert.ru_card
   by_cases h14 : 2 ^ 14 ∣ Nat.card H
   ·
     obtain ⟨d, hd⟩ := h14

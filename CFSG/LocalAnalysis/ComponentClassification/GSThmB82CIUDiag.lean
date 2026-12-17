@@ -9,9 +9,8 @@ public import CFSG.LocalAnalysis.ComponentClassification.AschbacherToolkitOddQuo
 public import CFSG.LocalAnalysis.ComponentClassification.FittingNilpotence
 public import CFSG.LocalAnalysis.ComponentClassification.GSThmB82CA6
 public import CFSG.LocalAnalysis.ComponentClassification.GSThmB82CB10
-public import CFSG.LocalAnalysis.ComponentClassification.GSThmB82Final
 public import CFSG.LocalAnalysis.ComponentClassification.GSThmB82FinalA
-public import CFSG.LocalAnalysis.ComponentClassification.GSThmB82FinalB
+import CFSG.LocalAnalysis.ComponentClassification.StandardSubgroupAPI
 
 public section
 
@@ -55,7 +54,7 @@ theorem zpowers_b_le_coreActionKernel : zpowers c.b ≤ coreActionKernel c.s.h.J
   (zpowers_le.mpr c.hbB).trans ((Hyp52.secB0_le_P (h := c.s.h) (y := c.s.y)).trans inf_le_right)
 
 theorem isPGroup_zpowers_b : IsPGroup 2 (zpowers c.b) :=
-  Pump516.isPGroup_zpowers_of_pow ⟨1, by rw [pow_one, pow_two, c.hbb]⟩
+  LocalAnalysis.GLTheoremB.MovingAround.AltFacts2.isPGroup_zpowers_two ⟨1, by rw [pow_one, pow_two, c.hbb]⟩
 
 theorem Jb_le : GSLit.fixedLayer c.s.h.J (zpowers c.b) ≤
     centralizer ({c.s.h.a} : Set X) ⊓ centralizer ({c.b} : Set X) := by
@@ -94,7 +93,7 @@ theorem exists_pComponent_le_sup (hS : SchreierFor Blueprint.Catalog) :
     exact mul_mem (mul_mem (inv_mem c.htL) hzL) c.htL
   set Y := centralizer ({c.b} : Set X) with hYdef
   have hYS := schreierSections_of_isKGroupCat hS
-    (isKGroupCat_of_ne_top' c.s.kProper c.centralizer_b_ne_top)
+    (EvenSporadicStandard.HSStd.Zassenhaus.isKGroupCat_of_kProper_aux c.s.kProper c.centralizer_b_ne_top)
   have hB0Y : c.s.h.secB0 c.s.y ≤ Y := c.secB0_le_centralizer_b
   have hCB0Y : centralizer (c.s.h.secB0 c.s.y : Set X) ≤ Y :=
     centralizer_le (Set.singleton_subset_iff.mpr hbB0)
@@ -120,7 +119,7 @@ theorem exists_pComponent_le_sup (hS : SchreierFor Blueprint.Catalog) :
   set P : Subgroup Y := (c.s.h.secB0 c.s.y).subgroupOf Y with hPdef
   have hP : IsPGroup 2 P := (c.s.h.isPGroup_secB0 c.s.y).comap_subtype
   have hCP : centralizer (P : Set Y) = (centralizer (c.s.h.secB0 c.s.y : Set X)).subgroupOf Y :=
-    B5a.centralizer_subgroupOf hB0Y
+    StandardSubgroupAPI.centralizer_subgroupOf hB0Y
   set K : Subgroup Y := (Seven.Lay c.s.h c.s.y).subgroupOf Y with hKdef
   have hKC : K ≤ centralizer (P : Set Y) := by
     rw [hCP]

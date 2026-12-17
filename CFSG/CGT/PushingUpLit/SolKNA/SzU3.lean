@@ -11,7 +11,6 @@ import CFSG.LocalAnalysis.ShultStronglyClosedTI.RankOneModelTransport
 public import CFSG.CGT.PushingUpLit.SolK.Inputs
 public import CFSG.CGT.PushingUpLit.Statements
 public import CFSG.CGT.Timmesfeld75.Statements
-public import CFSG.Foundations
 public import CFSG.Goldschmidt.StatementsG4
 public import CFSG.Goldschmidt.StatementsH
 public import CFSG.LieType.Chevalley.RootCommutator
@@ -36,16 +35,12 @@ public import CFSG.LocalAnalysis.ProperTwoGeneratedCore.ExceptionalEightPlaneCen
 public import CFSG.LocalAnalysis.SectionRank.Framework.SylowRank
 public import CFSG.LocalAnalysis.ShultStronglyClosedTI.UnitaryRootAutomorphism
 public import CFSG.Milestones.CL_LIT_Goldschmidt_strongly_closed_abelian_models
-public import CFSG.Permutation.BurnsideSchur
 public import CFSG.Quasithin.Background.Basic
 public import CFSG.RankThree.GroupTheory.SteinbergBYSectionNineResidual
 public import CFSG.RankThree.LocalRank.SelectorCases
 public import CFSG.RankThree.PartOne.S10.Defs
-public import CFSG.Sporadic.Bridge.M11CheckInputs
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Section4.SecondCasePSL2S0LeQuotientTorus
-public import CFSG.Walter.J1Recog
 public import CFSG.Walter.Ree.Thompson2.BaseFin
-public import CFSG.Walter.ReeOrder.WardLocal
 public import CFSG.Walter.W67.Section8.Prop83
 public import Certificates.Certificate110
 public import Certificates.Certificate7000
@@ -232,7 +227,7 @@ theorem sylowImg_eq_pCoreOf_of_isSzOrU3 (S : STSetting G K)
   have hPKO : (P : Subgroup G) ⊓ K ≤ pCoreOf 2 K := by
     refine le_pCoreOf_of_le_normalizer 2 inf_le_right ?_ (P.isPGroup.to_inf_left)
     intro k hk
-    exact CFSG.RankThree.GF2n.mem_normalizer_inf (hPM ▸ hKM hk) (Subgroup.le_normalizer hk)
+    exact ABGLocalTools.mem_normalizer_inf (hPM ▸ hKM hk) (Subgroup.le_normalizer hk)
   have hOR : pCoreOf 2 K ≤ sylowImg R := by
     have hnorm : (CFSG.Open.pCore 2 K).Normal := CFSG.LieType.BorelTits.pCore_normal 2
     have hle : CFSG.Open.pCore 2 K ≤ (R : Subgroup K) :=

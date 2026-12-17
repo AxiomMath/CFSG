@@ -3,6 +3,7 @@ module
 public import CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.TwinDiscPf11Twin
 public import CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.TightRefute
 public import CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.FrameAEmptyPf17Inst
+import CFSG.Shared.ClassicalInvolution.AschTight.Sec6GenAPI2_2
 
 public section
 
@@ -97,7 +98,7 @@ theorem omegaStarNbr_secImg (hΩ : HypOmegaGen Ω) (hc2 : IsPGroup 2 (Subgroup.z
   have hJ'X : J'.subgroupOf (Subgroup.centralizer ({c} : Set G)) ≤ coreHull Ω c := by
     have := le_coreHull hJ'
     rwa [hcJ'] at this
-  have h2 := FrameAEmptyPf.omegaStarNbr_subgroupOf_gen hΛ1 hJX hJ'X h1
+  have h2 := T3CII.omegaStarNbr_subgroupOf_gen hΛ1 hJX hJ'X h1
   have hne' : (((J'.subgroupOf (Subgroup.centralizer ({c} : Set G))).subgroupOf (coreHull Ω c)).map
       (T3.oddQuot ↥(coreHull Ω c))) ≠
       (((J.subgroupOf (Subgroup.centralizer ({c} : Set G))).subgroupOf (coreHull Ω c)).map

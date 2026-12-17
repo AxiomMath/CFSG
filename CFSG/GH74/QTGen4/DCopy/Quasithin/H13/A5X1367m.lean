@@ -77,7 +77,7 @@ theorem exists_goodComp_F4 (h1222 : Stmt12_2_2_F4) (h517 : Stmt5_1_7_one_F4)
       rw [hJt]
       refine sup_le (sup_le Subgroup.le_normalizer fun b hb => ?_)
         ((Subgroup.zpowers_le).mpr ht₁)
-      refine B6.mem_normalizer_of_forall_mem (fun x hx => ?_) fun x hx => ?_
+      refine r5e_mem_normalizer_of_conj (fun x hx => ?_) fun x hx => ?_
       · rw [← hc x hx b hb, mul_inv_cancel_right]; exact hx
       · have h := hc x hx b hb
         have e : b⁻¹ * x * b = x := by rw [mul_assoc, h, ← mul_assoc, inv_mul_cancel, one_mul]
@@ -98,7 +98,7 @@ theorem exists_goodComp_F4 (h1222 : Stmt12_2_2_F4) (h517 : Stmt5_1_7_one_F4)
         (NQRigid.isSimpleGroup_statedSL_three_odd (F := ZMod 2) (m := 1)
           (by rw [Nat.card_zmod]; norm_num) (by decide)) e₁
     have hcard : Nat.card ↥G₁ = 168 := by
-      rw [Nat.card_congr e₁.toEquiv, card_statedSL_three_eq, Nat.card_zmod]
+      rw [Nat.card_congr e₁.toEquiv, card_statedSL_three1527d, Nat.card_zmod]
       norm_num
     exact hfalse hG₁J (hdirect hsup hc)
       (S153L.comp_quasisimple_of_simple hs (by rw [hcard]; norm_num))

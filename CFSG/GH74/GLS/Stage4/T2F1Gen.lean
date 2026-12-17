@@ -5,6 +5,10 @@ public import CFSG.GH74.GLS.Stage4.T2Leaves
 public import CFSG.GH74.GLS.Stage4.T2HOdd9
 public import CFSG.GH74.GLS.Stage4.T2P51
 public import CFSG.GH74.GLS.Stage4.T2P52Done
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Mathlib.Data.Nat.Prime.Defs
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.FieldTheory.Normal.Defs
 
 public section
 
@@ -208,7 +212,7 @@ theorem t2_C_eq_C₁_smooth
       refine t2C_R_odd_trivial hSet hRem ctx (f ^ (3 ^ b)) (Subgroup.pow_mem _ hfC' _)
         (Odd.of_dvd_nat hodd (orderOf_pow_dvd _)) ?_
       intro k hk
-      obtain ⟨a', ha, b', hb, rfl⟩ := (mem_sup_iff_of_comm hSet.comm k).1 hk
+      obtain ⟨a', ha, b', hb, rfl⟩ := (mem_sup_iff_of_comm' hSet.comm k).1 hk
       have e1 := hc₁ a' ha
       have e2 := hc₂ b' hb
       calc f ^ (3 ^ b) * (a' * b')
@@ -218,7 +222,7 @@ theorem t2_C_eq_C₁_smooth
     have hfK : f ∈ N.K₁ ⊔ N.K₂ :=
       t2G_three_elt_mem hSet.le_centralizer (fun c hc x hx => ctx.Kn c hc x hx) P₀ hP₀ hfC' hfk
     have hfzp := t2C_cent_K hSet hRem ctx.Sctx f hfK hfS
-    rcases t2C_zpowers_cases (t2C_zz hSet) hfzp with h1 | h1
+    rcases zpowers_cases (t2C_zz hSet) hfzp with h1 | h1
     · exact h1
     · exfalso
       rw [h1, hSet.central.1] at hodd
@@ -235,28 +239,6 @@ theorem t2_C_eq_C₁_smooth
 end Main
 
 section Leaf
-
-theorem t2_smooth_23 {n : ℕ} (hn : n ≠ 0) (h : ∀ r : ℕ, r.Prime → r ∣ n → r = 2 ∨ r = 3) :
-    ∃ a b : ℕ, n = 2 ^ a * 3 ^ b := by
-  obtain ⟨a, m, hm2, hnm⟩ := Nat.exists_eq_pow_mul_and_not_dvd hn 2 (by norm_num)
-  have hm0 : m ≠ 0 := by
-    rintro rfl
-    simp at hnm
-    exact hn hnm
-  obtain ⟨b, m', hm3, hmm⟩ := Nat.exists_eq_pow_mul_and_not_dvd hm0 3 (by norm_num)
-  have hm1 : m' = 1 := by
-    by_contra hne
-    have hp : (Nat.minFac m').Prime := Nat.minFac_prime hne
-    have hdvd : Nat.minFac m' ∣ n := by
-      rw [hnm, hmm]
-      exact Dvd.dvd.mul_left (Dvd.dvd.mul_left (Nat.minFac_dvd m') _) _
-    rcases h _ hp hdvd with h2 | h3
-    · apply hm2
-      rw [hmm]
-      exact Dvd.dvd.mul_left (h2 ▸ Nat.minFac_dvd m') _
-    · apply hm3
-      exact h3 ▸ Nat.minFac_dvd m'
-  exact ⟨a, b, by rw [hnm, hmm, hm1, mul_one]⟩
 
 @[expose] def Ch6T2F1PrimeGe5 : Prop :=
   ∀ (G : Type) [Group G] [Finite G], Std G → pRank 2 G = 3 →
@@ -283,7 +265,7 @@ theorem ch6T2F1Gt9_of_leaf
         have := hrp.two_le
         omega
       exact absurd hrn (hr5 r hrp h5)
-    obtain ⟨a, b, hab⟩ := t2_smooth_23 (by omega) h23
+    obtain ⟨a, b, hab⟩ := factor_exponents (by omega) h23
     obtain ⟨t, hRem⟩ := hRemL G hStd hr Gs (3 ^ n) (3 ^ n) z K₁ K₂ F₁ F₂ hSet
     exact t2_C_eq_C₁_smooth hab hSet hRem hBad
 

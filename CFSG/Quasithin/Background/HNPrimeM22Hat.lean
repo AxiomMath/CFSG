@@ -3,6 +3,7 @@ module
 public import CFSG.Quasithin.H13.A5M22HatRow
 public import CFSG.Quasithin.Background.HSporLatMathieu
 public import CFSG.Quasithin.Background.HMathieuM21
+import CFSG.Mathlib.GroupTheory.Solvable
 
 public section
 
@@ -16,8 +17,8 @@ variable {K : Type} [Field K] [Finite K] {Γ₀ : Subgroup (GL (Fin 6) K)}
 omit [Finite K] in
 theorem card_fixV_eq (y : MulAut (StdMod (Fin 6) K)) :
     Nat.card ↥(fixV (Subgroup.zpowers y)) = Nat.card {w // y w = w} :=
-  Nat.card_congr ⟨fun w => ⟨w.1, mem_fixV_zpowers_iff.mp w.2⟩,
-    fun w => ⟨w.1, mem_fixV_zpowers_iff.mpr w.2⟩, fun _ => rfl, fun _ => rfl⟩
+  Nat.card_congr ⟨fun w => ⟨w.1, mem_fixV_zpowers_iff_apply.mp w.2⟩,
+    fun w => ⟨w.1, mem_fixV_zpowers_iff_apply.mpr w.2⟩, fun _ => rfl, fun _ => rfl⟩
 
 theorem card_subgroup_stdMod (hK : Nat.card K = 4) (U : Subgroup (StdMod (Fin 6) K)) :
     ∃ j ≤ 12, Nat.card U = 2 ^ j := by
@@ -41,7 +42,7 @@ theorem card_fixV_eleven (hK : Nat.card K = 4) {g : ↥Γ₀} (hg : orderOf g = 
       rw [hjc, card_stdMod_six hK]
     have h1 : natAut Γ₀ g = 1 := MulEquiv.ext fun w => by
       have : w ∈ fixV (Subgroup.zpowers (natAut Γ₀ g)) := by rw [htop]; trivial
-      exact mem_fixV_zpowers_iff.mp this
+      exact mem_fixV_zpowers_iff_apply.mp this
     have h2 : g = 1 := natAut_injective Γ₀ (h1.trans (map_one _).symm)
     rw [h2, orderOf_one] at hg
     omega
@@ -65,7 +66,7 @@ theorem eq_one_of_commute_fix {d : MulAut (StdMod (Fin 6) K)}
     fun γ w => congrArg (fun φ : MulAut (StdMod (Fin 6) K) => φ w) (hd γ)
   have hinv : ∀ (γ : ↥Γ₀), ∀ u ∈ U, natAut Γ₀ γ u ∈ U := by
     intro γ u hu
-    rw [mem_fixV_zpowers_iff] at hu ⊢
+    rw [mem_fixV_zpowers_iff_apply] at hu ⊢
     rw [hcomm, hu]
   have hmove : ∃ u ∈ U, natAut Γ₀ g u ≠ u := by
     by_contra hall
@@ -92,7 +93,7 @@ theorem eq_one_of_commute_fix {d : MulAut (StdMod (Fin 6) K)}
     have hzN : z ∈ N := by rw [hNtop]; trivial
     have hfix := fixV_natAut_eq_bot hK hperf hz hz3 hz1 hg
     have hw : w₀ ∈ fixV (Subgroup.zpowers (natAut Γ₀ z)) :=
-      mem_fixV_zpowers_iff.mpr (hzN w₀ (mem_fixV_zpowers_iff.mpr hdw))
+      mem_fixV_zpowers_iff_apply.mpr (hzN w₀ (mem_fixV_zpowers_iff_apply.mpr hdw))
     rw [hfix, Subgroup.mem_bot] at hw
     exact hw₀ hw
   obtain ⟨m, hm, hmc⟩ := card_subgroup_stdMod hK U
@@ -116,7 +117,7 @@ theorem eq_one_of_commute_fix {d : MulAut (StdMod (Fin 6) K)}
   have hmod := CFSG.Quasithin.H13.A5.M22Hat.card_modEq_fix σ hσ
   have hfixle : Nat.card {u // σ u = u} ≤ 4 := by
     rw [← card_fixV_eleven hK hg]
-    refine Nat.card_le_card_of_injective (fun u => ⟨u.1.1, mem_fixV_zpowers_iff.mpr
+    refine Nat.card_le_card_of_injective (fun u => ⟨u.1.1, mem_fixV_zpowers_iff_apply.mpr
       (congrArg Subtype.val u.2)⟩) fun a b h => ?_
     have h' : (a.1.1 : StdMod (Fin 6) K) = b.1.1 := by
       simpa using congrArg Subtype.val h
@@ -137,9 +138,9 @@ theorem eq_one_of_commute_fix {d : MulAut (StdMod (Fin 6) K)}
     obtain ⟨j, hj, hjc⟩ := card_subgroup_stdMod hK (U ⊓ fixV (Subgroup.zpowers (natAut Γ₀ g)))
     refine ⟨j, hj, ?_⟩
     rw [← hjc]
-    exact Nat.card_congr ⟨fun u => ⟨u.1.1, u.1.2, mem_fixV_zpowers_iff.mpr
+    exact Nat.card_congr ⟨fun u => ⟨u.1.1, u.1.2, mem_fixV_zpowers_iff_apply.mpr
         (congrArg Subtype.val u.2)⟩,
-      fun u => ⟨⟨u.1, u.2.1⟩, Subtype.ext (mem_fixV_zpowers_iff.mp u.2.2)⟩,
+      fun u => ⟨⟨u.1, u.2.1⟩, Subtype.ext (mem_fixV_zpowers_iff_apply.mp u.2.2)⟩,
       fun _ => rfl, fun _ => rfl⟩
   obtain ⟨j, hj, hjc⟩ := hfixcard
   rw [hmc, hjc] at hmod
@@ -180,13 +181,13 @@ theorem mem_center_of_commute {c : MulAut (StdMod (Fin 6) K)}
   have hpres : ∀ y : MulAut (StdMod (Fin 6) K), y * natAut Γ₀ g = natAut Γ₀ g * y →
       ∀ w ∈ W, y w ∈ W := by
     intro y hy w hw
-    rw [mem_fixV_zpowers_iff] at hw ⊢
+    rw [mem_fixV_zpowers_iff_apply] at hw ⊢
     have := congrArg (fun φ : MulAut (StdMod (Fin 6) K) => φ w) hy
     simp only [MulAut.mul_apply, hw] at this
     exact this.symm
   have hfix := fixV_natAut_eq_bot hK hperf hz hz3 hz1 hg
   have hζfix : ∀ w : StdMod (Fin 6) K, ζ w = w → w = 1 := fun w hw => by
-    have : w ∈ fixV (Subgroup.zpowers ζ) := mem_fixV_zpowers_iff.mpr hw
+    have : w ∈ fixV (Subgroup.zpowers ζ) := mem_fixV_zpowers_iff_apply.mpr hw
     rwa [hfix, Subgroup.mem_bot] at this
   have hζ3 : ζ ^ 3 = 1 := by rw [hζ, ← map_pow, hz3, map_one]
   have : Nontrivial W := Finite.one_lt_card_iff_nontrivial.mp (by omega)
@@ -294,7 +295,7 @@ theorem sq_mem_natImage
   have hcard : Nat.card ↥Γ₀ = 3 * 443520 := by
     have h1 := (Subgroup.center ↥Γ₀).card_eq_card_quotient_mul_card_subgroup
     rw [Nat.card_congr e.toEquiv, hZ3] at h1
-    have h2 : Nat.card ↥CFSG.Open.quasithinM22 = 443520 := CFSG.Sporadic.Schreier.m22_card
+    have h2 : Nat.card ↥CFSG.Open.quasithinM22 = 443520 := CFSG.Sporadic.Mathieu.card_M22
     rw [h2] at h1
     omega
   have : Fact (Nat.Prime 11) := ⟨by norm_num⟩

@@ -89,28 +89,6 @@ private theorem isSolvable_oTwoPCore {p : ℕ} (hp : p.Prime) (O : Subgroup G) :
   exact Group.isSolvable_of_surjective (O.subtype.subgroupMap_surjective W₀)
 
 omit [Finite G] in
-private theorem relIndex_sup_eq_of_le_normalizer {W R : Subgroup G}
-    (hR : R ≤ Subgroup.normalizer (W : Set G)) : W.relIndex (W ⊔ R) = W.relIndex R := by
-  have hW : W ≤ Subgroup.normalizer (W : Set G) := Subgroup.le_normalizer
-  have h := Subgroup.relIndex_sup_left (R.subgroupOf (Subgroup.normalizer (W : Set G)))
-    (W.subgroupOf (Subgroup.normalizer (W : Set G)))
-  rwa [← Subgroup.subgroupOf_sup hW hR, Subgroup.relIndex_subgroupOf (sup_le hW hR),
-    Subgroup.relIndex_subgroupOf hR] at h
-
-private theorem relIndex_sup_right_eq {W R : Subgroup G}
-    (hR : R ≤ Subgroup.normalizer (W : Set G)) :
-    R.relIndex (W ⊔ R) = (W ⊓ R).relIndex W := by
-  have hI1 := relIndex_sup_eq_of_le_normalizer hR
-  have h1 := Subgroup.relIndex_mul_relIndex (W ⊓ R) R (W ⊔ R) inf_le_right le_sup_right
-  have h2 := Subgroup.relIndex_mul_relIndex (W ⊓ R) W (W ⊔ R) inf_le_left le_sup_left
-  have h3 : (W ⊓ R).relIndex R = W.relIndex R := Subgroup.inf_relIndex_right W R
-  have hpos : 0 < (W ⊓ R).relIndex R :=
-    Nat.pos_of_dvd_of_pos (Subgroup.relIndex_dvd_card _ _) Nat.card_pos
-  rw [hI1, ← h3] at h2
-  refine Nat.eq_of_mul_eq_mul_left hpos ?_
-  rw [h1, ← h2, mul_comm]
-
-omit [Finite G] in
 private theorem card_sup_eq {W R : Subgroup G} :
     Nat.card ↥(W ⊔ R) = R.relIndex (W ⊔ R) * Nat.card R := by
   have h := Subgroup.relIndex_mul_card R (W ⊔ R)
@@ -126,13 +104,6 @@ private theorem eq_one_of_mem_of_isPGroup {Z N : Subgroup G} (hZ : IsPGroup 2 Z)
   · exact orderOf_eq_one_iff.mp (by simpa using hk)
   · exact absurd ((dvd_pow_self 2 k.succ_ne_zero).trans (hk ▸ Subgroup.orderOf_dvd_natCard N hgN))
       hN
-
-omit [Finite G] in
-private theorem pCoreOf_conj_mem {X : Subgroup G} {x z : G} (hx : x ∈ X)
-    (hz : z ∈ CFSG.Open.pCoreOf 2 X) : x * z * x⁻¹ ∈ CFSG.Open.pCoreOf 2 X := by
-  obtain ⟨z', hz', rfl⟩ := hz
-  exact ⟨⟨x, hx⟩ * z' * ⟨x, hx⟩⁻¹,
-    (inferInstance : (CFSG.pCore 2 X).Normal).conj_mem z' hz' ⟨x, hx⟩, rfl⟩
 
 theorem oTwoPCore_sup_package {X O R : Subgroup G} {p : ℕ} (hp : p.Prime) (hp5 : 5 ≤ p)
     (hOX : O ≤ X) (hXO : X ≤ Subgroup.normalizer (O : Set G)) (h3 : Nat.Coprime 3 (Nat.card O))
@@ -156,7 +127,7 @@ theorem oTwoPCore_sup_package {X O R : Subgroup G} {p : ℕ} (hp : p.Prime) (hp5
   obtain ⟨a, ha⟩ := exists_relIndex_oTwoPCore hp O
   obtain ⟨k, hk⟩ := hR2.exists_card_eq
   have hrel : R.relIndex (oTwoPCore p O ⊔ R) = (oTwoPCore p O ⊓ R).relIndex (oTwoPCore p O) :=
-    relIndex_sup_right_eq hRN
+    burnsideF429_relIndex_sup hRN
   have hdvdP : (oTwoPCore p O ⊓ R).relIndex (oTwoPCore p O) ∣ p ^ a := by
     rw [← ha]
     exact Dvd.intro_left _ (Subgroup.relIndex_mul_relIndex (CFSG.Open.pCoreOf 2 O)
@@ -175,7 +146,7 @@ theorem oTwoPCore_sup_package {X O R : Subgroup G} {p : ℕ} (hp : p.Prime) (hp5
         (↥(oTwoPCore p O ⊔ R) ⧸ (oTwoPCore p O).subgroupOf (oTwoPCore p O ⊔ R)) := by
       refine IsPGroup.of_card_dvd_pow (n := k) ?_
       have h : (oTwoPCore p O).relIndex (oTwoPCore p O ⊔ R) ∣ 2 ^ k := by
-        rw [relIndex_sup_eq_of_le_normalizer hRN, ← hk]
+        rw [zb_relIndex_sup hRN, ← hk]
         exact Subgroup.relIndex_dvd_card _ _
       exact h
     have : Group.IsSolvable
@@ -213,7 +184,7 @@ theorem oTwoPCore_sup_package {X O R : Subgroup G} {p : ℕ} (hp : p.Prime) (hp5
     have hcomm : ∀ n ∈ N, ∀ z ∈ CFSG.Open.pCoreOf 2 X, z * n = n * z := by
       intro n hn z hz
       have h1 : n * z * n⁻¹ * z⁻¹ ∈ CFSG.Open.pCoreOf 2 X :=
-        Subgroup.mul_mem _ (pCoreOf_conj_mem (hNX hn) hz) (Subgroup.inv_mem _ hz)
+        Subgroup.mul_mem _ (Quasithin.H13.kzPCoreOfConj_kz3 (hNX hn) hz) (Subgroup.inv_mem _ hz)
       have h2 : n * z * n⁻¹ * z⁻¹ ∈ N := by
         have := Subgroup.mul_mem N hn
           (Subgroup.le_normalizer_iff.mp hHN' z (hZH hz) n⁻¹ (Subgroup.inv_mem _ hn))

@@ -39,7 +39,7 @@ theorem bar_mem_pCoreOf {H : Subgroup G} {Y : Subgroup (OTwoQuot H)} {g : G}
     obtain ⟨h, hhH, rfl⟩ := bar_surjective H ŷ
     have hhX : h ∈ X := mem_preimBar.mpr ⟨hhH, hŷ⟩
     have hhX' : h⁻¹ ∈ X := X.inv_mem hhX
-    refine B6.mem_normalizer_of_forall_mem (fun x hx => ?_) (fun x hx => ?_)
+    refine r5e_mem_normalizer_of_conj (fun x hx => ?_) (fun x hx => ?_)
     · obtain ⟨w, hwH, hwP, rfl⟩ := mem_imBar.mp hx
       refine mem_imBar.mpr ⟨h * w * h⁻¹, ?_, hconj h hhX w hwP, ?_⟩
       · exact H.mul_mem (H.mul_mem hhH hwH) (H.inv_mem hhH)
@@ -89,7 +89,7 @@ theorem mem_pCoreOf_of_bar_mem {H : Subgroup G} {Y : Subgroup (OTwoQuot H)} {g :
       refine mem_preimBar.mpr ⟨H.mul_mem (H.mul_mem hkH hwH) (H.inv_mem hkH), ?_⟩
       rw [bar_mul (H.mul_mem hkH hwH) (H.inv_mem hkH), bar_mul hkH hwH, bar_inv hkH]
       exact (Subgroup.mem_normalizer_iff.mp (hnormY hkY) _).mp hwb
-    refine B6.mem_normalizer_of_forall_mem (key h hh) (fun x hx => ?_)
+    refine r5e_mem_normalizer_of_conj (key h hh) (fun x hx => ?_)
     simpa using key h⁻¹ (X.inv_mem hh) x hx
   have hle : W ≤ pCoreOf 2 X := le_pCoreOf_of_le_normalizer 2 hWX hWn hWp
   exact hle (mem_preimBar.mpr ⟨hgH, hb⟩)

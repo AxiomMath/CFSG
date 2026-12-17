@@ -2,6 +2,10 @@ module
 
 public import CFSG.GH74.GLS.IVK.Lifted.Rnormal4
 public import CFSG.GH74.GLS.Stage1.Thm3.Sec4.Lem45
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -28,8 +32,8 @@ theorem exists_sq_eq_z_of_quat {z : G} {S K : Subgroup G}
   have husqo : orderOf (u * u) = 2 := by
     rw [← pow_two, orderOf_pow_of_dvd (by norm_num) (by rw [huo]; norm_num), huo]
   refine ⟨u, huP, ?_⟩
-  rcases hinv (u * u) (K.mul_mem huP.2 huP.2) (mul_self_eq_one_of_orderOf_eq_two husqo) with h1 | h1
-  · exact absurd h1 (ne_one_of_orderOf_eq_two husqo)
+  rcases hinv (u * u) (K.mul_mem huP.2 huP.2) (mul_self_of_orderOf_eq_two husqo) with h1 | h1
+  · exact absurd h1 (fendel_ne_one husqo)
   · exact h1
 
 theorem z_central_inv {z : G} {S : Subgroup G} (hz2 : z * z = 1) (hz1 : z ≠ 1) (hzS : z ∈ S)
@@ -59,13 +63,13 @@ theorem z_central_inv {z : G} {S : Subgroup G} (hz2 : z * z = 1) (hz1 : z ≠ 1)
         _ = c⁻¹ * (y * y) * c := by group
         _ = 1 := by rw [hy2]; group
   have hcz : c⁻¹ * z * c = z := by
-    rcases (M.mem_zpowers_of_sq hz2).1 (key z hzS hzc hz2) with e | e
+    rcases (mem_zpowers_iff_of_mul_self hz2).1 (key z hzS hzc hz2) with e | e
     · exfalso
       apply hz1
       calc z = c * (c⁻¹ * z * c) * c⁻¹ := by group
         _ = 1 := by rw [e]; group
     · exact e
-  rcases (M.mem_zpowers_of_sq hz2).1 (key x hxS hxc hx2) with e | e
+  rcases (mem_zpowers_iff_of_mul_self hz2).1 (key x hxS hxc hx2) with e | e
   · left
     calc x = c * (c⁻¹ * x * c) * c⁻¹ := by group
       _ = 1 := by rw [e]; group
@@ -111,14 +115,6 @@ theorem exists_central_of_normal {S E : Subgroup G} (hS2 : IsPGroup 2 ↥S) (hES
     exact (congrArg Subtype.val this).symm
 
 omit [Finite G] in
-theorem isFourSubgroup_sq_eq_one {E : Subgroup G} (hE : IVK.IsFourSubgroup E) {y : G} (hy : y ∈ E) :
-    y * y = 1 := by
-  obtain ⟨hel, -⟩ := hE
-  have hexp : ∀ v : ↥E, v ^ 2 = 1 :=
-    Monoid.exponent_dvd_iff_forall_pow_eq_one.1 (IsElementaryAbelian.exponent_dvd_p 2 ↥E)
-  simpa [pow_two] using congrArg Subtype.val (hexp ⟨y, hy⟩)
-
-omit [Finite G] in
 theorem exists_x_of_normal_four {S E : Subgroup G} {z : G} (hE : IVK.IsFourSubgroup E)
     (hEn : ∀ s ∈ S, ∀ v ∈ E, s * v * s⁻¹ ∈ E) (hz2 : z * z = 1) (hz1 : z ≠ 1) (hzE : z ∈ E)
     (hzc : ∀ s ∈ S, z * s = s * z) :
@@ -136,9 +132,9 @@ theorem exists_x_of_normal_four {S E : Subgroup G} {z : G} (hE : IVK.IsFourSubgr
     refine lt_of_le_of_ne hzle ?_
     intro h
     have h' : Nat.card ↥(zpowers z) = Nat.card ↥E := by rw [h]
-    rw [M.card_zpowers_of_sq hz2 hz1, hE4] at h'
+    rw [card_zpowers_of_sq hz2 hz1, hE4] at h'
     omega
-  obtain ⟨x, hxE, hxz⟩ := IsConcreteLE.exists_of_lt hlt
+  obtain ⟨x, hxE, hxz⟩ := exists_mem_notMem_of_lt hlt
   have hx1 : x ≠ 1 := fun h => hxz (h ▸ one_mem _)
   have hxz' : x ≠ z := fun h => hxz (h ▸ mem_zpowers z)
   have hx2 : x * x = 1 := hsq x hxE
@@ -148,7 +144,7 @@ theorem exists_x_of_normal_four {S E : Subgroup G} {z : G} (hE : IVK.IsFourSubgr
     have h1 := Subgroup.index_mul_card H
     have h2 : Nat.card ↥H = 2 := by
       rw [Nat.card_congr (Subgroup.subgroupOfEquivOfLe hzle).toEquiv]
-      exact M.card_zpowers_of_sq hz2 hz1
+      exact card_zpowers_of_sq hz2 hz1
     rw [h2, hE4] at h1
     omega
   have hxH : (⟨x, hxE⟩ : ↥E) ∉ H := by
@@ -173,14 +169,14 @@ theorem exists_x_of_normal_four {S E : Subgroup G} {z : G} (hE : IVK.IsFourSubgr
   by_cases hyH : (⟨y, hyE⟩ : ↥E) ∈ H
   · exfalso
     have : y ∈ zpowers z := by simpa [hH, Subgroup.mem_subgroupOf] using hyH
-    rcases (M.mem_zpowers_of_sq hz2).1 this with h | h
+    rcases (mem_zpowers_iff_of_mul_self hz2).1 this with h | h
     · exact hy1 h
     · exact hyz h
   · have hmem : (⟨x, hxE⟩ : ↥E) * ⟨y, hyE⟩ ∈ H := by
       rw [Subgroup.mul_mem_iff_of_index_two hHidx]
       exact iff_of_false hxH hyH
     have hmem' : x * y ∈ zpowers z := by simpa [hH, Subgroup.mem_subgroupOf] using hmem
-    rcases (M.mem_zpowers_of_sq hz2).1 hmem' with h | h
+    rcases (mem_zpowers_iff_of_mul_self hz2).1 hmem' with h | h
     · left
       have : y = x⁻¹ := eq_inv_of_mul_eq_one_right h
       rw [this, inv_eq_of_mul_eq_one_right hx2]
@@ -209,7 +205,7 @@ theorem exists_normal_four_of_central_prod {S R P₀ : Subgroup G} (hS2 : IsPGro
     exact hRn (g : G) g.2 (n : G) hn
   rcases CFSG.GH74.Uniqueness.SU.SU1.b_normal_Ep2 2 Nat.prime_two ↥S hS2 _ hnormal hrank' with
     ⟨E, hEn, hER, hEel, hE4⟩ | ⟨-, hD | hSD⟩
-  · refine ⟨E.map S.subtype, ?_, isFourSubgroup_map S.subtype S.subtype_injective hEel hE4, ?_⟩
+  · refine ⟨E.map S.subtype, ?_, Stage2.Bender.Thm2.isFour_map_of_inj S.subtype S.subtype_injective hEel hE4, ?_⟩
     · intro x hx
       obtain ⟨e, he, rfl⟩ := Subgroup.mem_map.1 hx
       exact Subgroup.mem_subgroupOf.1 (hER he)
@@ -281,10 +277,10 @@ theorem p_normal_four_of_II4
   obtain ⟨hv2, hv1, hvz⟩ := hM.prod_facts hu₁.1 hu₂.1 hu₁.2 hu₂.2 hu₁sq hu₂sq
   have hPeq : Pz S z = S ⊓ (K₁ ⊔ K₂) := by rw [Pz, hstd.rigidProduct_eq]
   have hzS : z ∈ S := hM.z_mem_S
-  have hzK : z ∈ K₁ ⊔ K₂ := mem_sup_left (hM.z_mem_comp (Or.inl rfl))
-  have hzc : ∀ s ∈ S, z * s = s * z := fun s hs => (M.centralizer_comm (hM.S_syl.1 hs)).symm
+  have hzK : z ∈ K₁ ⊔ K₂ := Subgroup.mem_sup_left (hM.z_mem_comp (Or.inl rfl))
+  have hzc : ∀ s ∈ S, z * s = s * z := fun s hs => (commute_t_of_mem_C (hM.S_syl.1 hs)).symm
   have hvS : u₁ * u₂ ∈ S := S.mul_mem hu₁.1 hu₂.1
-  have hvK : u₁ * u₂ ∈ K₁ ⊔ K₂ := mul_mem (mem_sup_left hu₁.2) (mem_sup_right hu₂.2)
+  have hvK : u₁ * u₂ ∈ K₁ ⊔ K₂ := mul_mem (Subgroup.mem_sup_left hu₁.2) (Subgroup.mem_sup_right hu₂.2)
   have hRS : S ⊓ (K₁ ⊔ K₂) ≤ S := inf_le_left
   have hrank : 2 ≤ CFSG.Open.pRank 2 (S ⊓ (K₁ ⊔ K₂)) :=
     two_le_pRank_of_pair hM.z_sq hv2 (hzc _ hvS) hM.z_ne hv1 (Ne.symm hvz) ⟨hzS, hzK⟩ ⟨hvS, hvK⟩
@@ -302,8 +298,8 @@ theorem p_normal_four_of_II4
       _ = 1 := hM.z_sq
   obtain ⟨E, hER, hE4, hEn⟩ := exists_normal_four_of_central_prod hM.S_pgroup hRS hRn hrank
     (P₀ := S ⊓ K₁) (inf_le_inf_left S le_sup_left) (hquat K₁ (Or.inl rfl)) (z := z) (q := u₂)
-    hM.z_sq hM.z_ne ⟨hzS, hzK⟩ (fun g hg => M.centralizer_comm (hM.S_syl.1 hg.1))
-    ⟨hu₂.1, mem_sup_right hu₂.2⟩ hu₂1 hu₂z
+    hM.z_sq hM.z_ne ⟨hzS, hzK⟩ (fun g hg => commute_t_of_mem_C (hM.S_syl.1 hg.1))
+    ⟨hu₂.1, Subgroup.mem_sup_right hu₂.2⟩ hu₂1 hu₂z
     (fun p hp => hM.comm_of_S hp.2 hu₂.2 hp.1 hu₂.1)
   have hES : E ≤ S := hER.trans hRS
   have hE1 : E ≠ ⊥ := by
@@ -316,7 +312,7 @@ theorem p_normal_four_of_II4
   have hcl := hstd.classical.2 t₀ ht₀C ht₀z ht₀n
   have hzE : z ∈ E := by
     have hyz := z_central_inv hM.z_sq hM.z_ne hzS hzc hM.S_top hcl.2.2.2.1 (hES hyE) hyc
-      (isFourSubgroup_sq_eq_one hE4 hyE)
+      (Stage1.Thm3.Sec6.P49T.sq_of_four hE4 hyE)
     rcases hyz with h1 | h1
     · exact absurd h1 hy1
     · exact h1 ▸ hyE

@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HNRecog.Compat.Clique
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -104,7 +105,7 @@ theorem theta_five_E (hC : Cover4A) (hW : Wit20) (hG : Gen2A) (h29 : Segev29) (h
     (h' : F5Std a' z') (hα : IsIsoOn (Gx a) (Gx a') α) (hθ : IsTheta a F θ) {x y : G}
     (hx : x ∈ orb5E a a)
     (hy : y ∈ orb2A a x) : θ y ∈ orb2A a' (θ x) := by
-  have hc : a' ≠ 1 := cp_ne_one_of_orderOf_eq_two h'.typ.orderOf_a
+  have hc : a' ≠ 1 := fendel_ne_one h'.typ.orderOf_a
   have hx2 : orderOf x = 2 := h.orderOf_eq_two (Or.inl hx.1.1)
   have hy2 : orderOf y = 2 := h.orderOf_eq_two (Or.inl hy.1)
   have hcomm : x * y = y * x := h.mul_comm (Or.inl hx.1.1) (Or.inl hy.1) (Or.inl hy.2)
@@ -172,7 +173,7 @@ theorem theta_five_E (hC : Cover4A) (hW : Wit20) (hG : Gen2A) (h29 : Segev29) (h
         have htx : (t : G) ∈ Gxyz a x y := mem_Gxyz.mpr ⟨htGxa, htGxx, htGy⟩
         exact IsLine.isClique3 hc (theta_line h h' hα hθ hx.1.1 hy ⟨htx, htG2⟩)
       ·
-        have hxx : x * x = 1 := cp_mul_self_eq_one_of_orderOf_eq_two hx2
+        have hxx : x * x = 1 := mul_self_of_orderOf_eq_two hx2
         have hmul : (x * y) * x = y := by
           calc (x * y) * x = (y * x) * x := by rw [hcomm]
             _ = y * (x * x) := by group

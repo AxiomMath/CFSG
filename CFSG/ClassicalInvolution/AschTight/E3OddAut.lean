@@ -1,6 +1,9 @@
 module
 
 public import CFSG.ClassicalInvolution.AschTight.CSM
+import CFSG.Mathlib.GroupTheory.IsPerfect
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 
@@ -30,13 +33,6 @@ theorem mem_center_of_commutator_mem_center {L : Type} [Group L] [Group.IsPerfec
   calc y * x = y * x * y⁻¹ * x⁻¹ * (x * y) := by group
     _ = x * y := by rw [h1, one_mul]
 
-theorem map_mem_center_of_mulEquiv {L M : Type*} [Group L] [Group M] (e : L ≃* M) {x : L}
-    (hx : x ∈ Subgroup.center L) : e x ∈ Subgroup.center M := by
-  rw [Subgroup.mem_center_iff] at hx ⊢
-  intro y
-  obtain ⟨y, rfl⟩ := e.surjective y
-  rw [← map_mul, ← map_mul, hx y]
-
 section PSL2
 
 variable {L : Type} [Group L] {F : Type} [Field F]
@@ -60,7 +56,7 @@ theorem ker_psl2Quotient_eq_center [Group.IsPerfect L]
       (QuotientGroup.eq_one_iff _).mp hx
     have hx2 : (QuotientGroup.mk x : L ⧸ classicalInvolutionOddCore L) ∈
         Subgroup.center (L ⧸ classicalInvolutionOddCore L) := by
-      have := map_mem_center_of_mulEquiv e.symm hx1
+      have := mem_center_map e.symm hx1
       simpa using this
     refine mem_center_of_commutator_mem_center fun y => hP1 ?_
     have h := Subgroup.mem_center_iff.mp hx2 (QuotientGroup.mk y⁻¹)
@@ -71,7 +67,7 @@ theorem ker_psl2Quotient_eq_center [Group.IsPerfect L]
   · intro x hx
     rw [MonoidHom.mem_ker]
     apply (QuotientGroup.eq_one_iff _).mpr
-    apply map_mem_center_of_mulEquiv e
+    apply mem_center_map e
     rw [Subgroup.mem_center_iff]
     intro y
     obtain ⟨y, rfl⟩ := QuotientGroup.mk_surjective y

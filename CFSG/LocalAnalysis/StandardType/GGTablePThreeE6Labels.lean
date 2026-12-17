@@ -10,21 +10,6 @@ namespace CFSG.StandardType.TablePThreeKG
 
 open CFSG CFSG.Assembly
 
-private theorem rawDatum_elim_const' {lab : LargeEvenLabel} {Q : Prop}
-    (h : LargeEvenRawDatum lab (fun _ _ _ _ => Q)) : Q := by
-  obtain ⟨t, l, n⟩ := lab
-  cases t
-  all_goals dsimp only [LargeEvenRawDatum, LargeEvenRecipeLinear, LargeEvenRecipeUnitary,
-    LargeEvenRecipeSymplectic, LargeEvenRecipeOmegaPlus, LargeEvenRecipeOmegaMinus,
-    LargeEvenRecipeChevalley, LargeEvenRecipeTwisted, LargeEvenRecipeSuzuki,
-    LargeEvenRecipeG2Derived, LargeEvenRecipeTwF4Inherited] at h
-  all_goals try split_ifs at h
-  all_goals first
-    | (obtain ⟨K, i1, i2, hK, b, c, hbc, hq⟩ := h
-       exact hq)
-    | (obtain ⟨K, i1, i2, hK, hq⟩ := h
-       exact hq)
-
 theorem eq_of_ggLabelIso_of_e6Tag {labJ lab : LargeEvenLabel}
     (h : GGLabelIso labJ lab) (hP : labJ.tag = .E6 ∨ labJ.tag = .twE6) : labJ = lab := by
   obtain ⟨t, l, n⟩ := labJ
@@ -52,7 +37,7 @@ theorem eq_of_ggLabelIso_of_e6Tag {labJ lab : LargeEvenLabel}
     have ht : t = .A := congrArg LargeEvenLabel.tag h1
     rcases hP with h5 | h5 <;> simp_all
 
-private theorem e6_split_concl {lab : LargeEvenLabel} (hsplit : LargeEvenSplit 3 lab)
+public theorem e6_split_concl {lab : LargeEvenLabel} (hsplit : LargeEvenSplit 3 lab)
     (htag : lab.tag = .E6 ∨ lab.tag = .twE6) (hn : lab.tag = .E6 → 2 ≤ lab.n) :
     (lab.tag = .E6 ∧ 3 ∣ 2 ^ lab.n - 1) ∨ (lab.tag = .twE6 ∧ 3 ∣ 2 ^ lab.n + 1) := by
   obtain ⟨t, l, n⟩ := lab
@@ -80,13 +65,13 @@ theorem e6eps_marking_labels
       (lab.tag = .E6 ∧ 3 ∣ 2 ^ lab.n - 1) ∨ (lab.tag = .twE6 ∧ 3 ∣ 2 ^ lab.n + 1) := by
   obtain ⟨-, lab0, hlab0, hraw0⟩ := hD.2.2.2
   have htag0 : lab0.tag = .E6 ∨ lab0.tag = .twE6 :=
-    rawDatum_elim_const'
+    GGDichotomy.rawDatum_elim_const
       (largeEvenRawDatum_mono (fun R _ I F h => h.2.2.elim fun _ hh => hh.1) hraw0)
   have hHas0 : GGHasLabel lab0 (X ⧸ Subgroup.center X) :=
     largeEvenRawDatum_mono (fun R _ I F h => ⟨h.2.2.choose⟩) hraw0
   obtain ⟨-, lab1, hlab1, hraw1⟩ := hq
   have hqprop1 : lab1.tag = .E6 → 2 ≤ lab1.n :=
-    rawDatum_elim_const'
+    GGDichotomy.rawDatum_elim_const
       (largeEvenRawDatum_mono (fun R _ I F h => h.2.2.elim fun _ hh => hh) hraw1)
   have hHas1 : GGHasLabel lab1 (X ⧸ Subgroup.center X) :=
     largeEvenRawDatum_mono (fun R _ I F h => ⟨h.2.2.choose⟩) hraw1

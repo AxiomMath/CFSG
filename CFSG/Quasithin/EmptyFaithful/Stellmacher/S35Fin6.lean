@@ -2,6 +2,8 @@ module
 
 public import CFSG.Quasithin.EmptyFaithful.Stellmacher.S35Fin2
 public import CFSG.Quasithin.EmptyFaithful.Stellmacher.S35Fin3
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
 
 public section
 
@@ -15,7 +17,7 @@ open Equiv CFSG.Quasithin CFSG.Quasithin.F53Mod
 
 theorem mem_zpowers_zStd (x : Perm (Fin 5)) : x ∈ Subgroup.zpowers zStd ↔ x ∈ ZstdF := by
   have h : zStd * zStd = 1 := by unfold zStd; decide +kernel
-  rw [mem_zpowers_iff_of_mul_self h]
+  rw [mem_zpowers_sq h]
   simp [ZstdF]
 
 theorem mem_zpowers_S5g (x : Perm (Fin 5)) : x ∈ Subgroup.zpowers S5g ↔ x ∈ C4F := by
@@ -31,11 +33,6 @@ theorem mem_zpowers_S5g (x : Perm (Fin 5)) : x ∈ Subgroup.zpowers S5g ↔ x �
     · exact ⟨1, by norm_num, pow_one _⟩
     · exact ⟨2, by norm_num, rfl⟩
     · exact ⟨3, by norm_num, rfl⟩
-
-theorem cj_cj_inv (g : Perm (Fin 5)) (B : Subgroup (Perm (Fin 5))) : cj g (cj g⁻¹ B) = B := by
-  ext x
-  rw [mem_cj, mem_cj]
-  simp [mul_assoc]
 
 theorem le_cj_iff {g : Perm (Fin 5)} {B C : Subgroup (Perm (Fin 5))} :
     B ≤ cj g C ↔ cj g⁻¹ B ≤ C := by

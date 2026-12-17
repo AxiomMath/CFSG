@@ -2,7 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HSStd.Zassenhaus.OuterAbstract
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HSStd.Zassenhaus.OuterFusion
-public import CFSG.LocalAnalysis.EvenSporadicStandard.HSStd.Zassenhaus.OuterSylow
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -21,7 +22,7 @@ theorem mem_vSub_iff (hv2 : v * v = 1) (y : ↥(centralizer ({v} : Set G))) :
   constructor
   · intro hy
     obtain ⟨k, hk⟩ := mem_zpowers_iff.1 hy
-    rcases zpow_eq_one_or_self_aux hz2 k with h1 | h1
+    rcases ComponentClassification.HarrisLit.Hin.zpow_eq_one_or_eq hz2 k with h1 | h1
     · left
       rw [← hk, h1]
       rfl
@@ -170,8 +171,8 @@ theorem commutator_mem_derived (h : HSOuterSetup G L t S z n v s) {x x' : G} (hx
     rintro ⟨d, hd1, hd2⟩
     apply Subtype.ext
     exact bp_comm a b (mem_centralizer_singleton_iff.1 hd1) (mem_centralizer_singleton_iff.1 hd2)
-  have key := commutator_mul_central_mul
-    (a := (⟨β, hmemD β hβ⟩ : ↥D)) (b := (⟨β', hmemD β' hβ'⟩ : ↥D)) (hcen a b) (hcen a' b')
+  have key := commutatorElement_mul_center
+    (d := (⟨β, hmemD β hβ⟩ : ↥D)) (d' := (⟨β', hmemD β' hβ'⟩ : ↥D)) (hcen a b) (hcen a' b')
   have key' := congrArg Subtype.val key
   have : ⁅β * (bp t a * bp v b), β' * (bp t a' * bp v b')⁆ = ⁅β, β'⁆ := by
     simpa [commutatorElement_def] using key'

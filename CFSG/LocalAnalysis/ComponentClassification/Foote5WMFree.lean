@@ -7,6 +7,10 @@ public import CFSG.LocalAnalysis.ComponentClassification.GSThmB5aOddQuotTools
 public import Certificates.Kernel.ThCent.Leaves
 public import CFSG.LocalAnalysis.ComponentClassification.Foote5SolForward
 public import CFSG.LocalAnalysis.ComponentClassification.HSFLitWeakMaximal
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
 
 public section
 
@@ -52,7 +56,7 @@ theorem swap_fusionZStar_equiv_and_oddCore {H : Type*} [Group H] [Finite H] {t :
       have hsub : K ≤ K.comap (MulAut.conj t).toMonoidHom := by
         rw [← hK]
         refine sup_le (fun m hm => ?_) (fun m hm => ?_)
-        · apply mem_sup_right
+        · apply Subgroup.mem_sup_right
           rw [hconjM]
           change t * (t * m * t⁻¹) * t⁻¹ ∈ M
           have h1 : t * (t * m * t⁻¹) * t⁻¹ = m := by
@@ -60,7 +64,7 @@ theorem swap_fusionZStar_equiv_and_oddCore {H : Type*} [Group H] [Finite H] {t :
               _ = m := by rw [htt]; group
           rw [h1]
           exact hm
-        · apply mem_sup_left
+        · apply Subgroup.mem_sup_left
           exact (hconjM m).mp hm
       exact hsub hx
     intro x
@@ -122,13 +126,13 @@ theorem swap_fusionZStar_equiv_and_oddCore {H : Type*} [Group H] [Finite H] {t :
     apply le_antisymm
     · rintro _ ⟨x, hx, rfl⟩
       have hsub : A ⊔ B ≤ (A ⊔ B).comap (MulAut.conj tb).toMonoidHom :=
-        sup_le (fun a ha => mem_sup_right ((hBA_conj a).mp ha))
-          (fun b hb => mem_sup_left ((hAB_conj b).mp hb))
+        sup_le (fun a ha => Subgroup.mem_sup_right ((hBA_conj a).mp ha))
+          (fun b hb => Subgroup.mem_sup_left ((hAB_conj b).mp hb))
       exact hsub hx
     · intro x hx
       have hsub : A ⊔ B ≤ (A ⊔ B).comap (MulAut.conj tb).toMonoidHom :=
-        sup_le (fun a ha => mem_sup_right ((hBA_conj a).mp ha))
-          (fun b hb => mem_sup_left ((hAB_conj b).mp hb))
+        sup_le (fun a ha => Subgroup.mem_sup_right ((hBA_conj a).mp ha))
+          (fun b hb => Subgroup.mem_sup_left ((hAB_conj b).mp hb))
       refine ⟨tb * x * tb⁻¹, hsub hx, ?_⟩
       change tb * (tb * x * tb⁻¹) * tb⁻¹ = x
       calc tb * (tb * x * tb⁻¹) * tb⁻¹ = (tb * tb) * x * (tb * tb)⁻¹ := by group
@@ -157,7 +161,7 @@ theorem swap_fusionZStar_equiv_and_oddCore {H : Type*} [Group H] [Finite H] {t :
     · intro hk
       have hkB : (k : H ⧸ N) ∈ B := hk
       have hk' : tb * (k : H ⧸ N) * tb⁻¹ ∈ A := (hAB_conj _).mp hkB
-      refine ⟨⟨_, mem_sup_left hk'⟩, hk', Subtype.ext ?_⟩
+      refine ⟨⟨_, Subgroup.mem_sup_left hk'⟩, hk', Subtype.ext ?_⟩
       change tb * (tb * (k : H ⧸ N) * tb⁻¹) * tb⁻¹ = k
       calc tb * (tb * (k : H ⧸ N) * tb⁻¹) * tb⁻¹ = (tb * tb) * k * (tb * tb)⁻¹ := by group
         _ = k := by rw [htb]; group
@@ -221,7 +225,7 @@ theorem swap_fusionZStar_equiv_and_oddCore {H : Type*} [Group H] [Finite H] {t :
     exact (Nat.Prime.coprime_iff_not_dvd Nat.prime_two).mp
       (hNcop.coprime_dvd_right (Subgroup.card_dvd_of_injective ι hι))
   have hzp : ∀ c ∈ zpowers t, c = 1 ∨ c = t := fun c hc =>
-    UnbalancedGS.OrbitFixedComponent.eq_one_or_eq_of_mem_zpowers htt hc
+    mem_zpowers_involution htt hc
   have htN : zpowers t ≤ normalizer (K : Set H) := by
     rw [zpowers_le, mem_normalizer_iff]
     exact htK
@@ -358,7 +362,7 @@ theorem diagonal_fusionZStar_equiv_and_oddCore {z s : G} (hs : orderOf s = 2)
   have hYsC : conjugate Y s ≤ C := UnbalancedCorr.conjugate_le_of_mem hY.1 hsC
   have hMt : conjugate (Y.subgroupOf C) ⟨s, hsC⟩ = (conjugate Y s).subgroupOf C := by
     apply map_injective C.subtype_injective
-    rw [map_subtype_conjugate, map_subgroupOf_eq_of_le hY.1, map_subgroupOf_eq_of_le hYsC]
+    rw [CGT.PushingUpLit.CGT6.Nine7.map_subtype_conjugate, map_subgroupOf_eq_of_le hY.1, map_subgroupOf_eq_of_le hYsC]
   have hne : Y.subgroupOf C ≠ conjugate (Y.subgroupOf C) ⟨s, hsC⟩ := by
     intro h
     apply hYs
@@ -429,7 +433,7 @@ theorem mirror_fusionZStar_equiv_of_free {z s : G} (hz : orderOf z = 2) (hs : or
     have hXq : IsQuasisimple (↥X ⧸ pPrimeCore 2 ↥X) :=
       isQuasisimple_quotient_of_isPComponent hX.1 hX.2
     obtain ⟨hJc, hJr, -, ⟨eJ⟩⟩ := Sol76.cover_facts hXq inf_le_left
-      (Sol76.inf_centralizer_sup_oddCoreIn_eq (isPGroup_zpowers_of_orderOf hz)
+      (Sol76.inf_centralizer_sup_oddCoreIn_eq (isPGroup_zpowers_of_two hz)
         (zpowers_le.mpr hzX))
     rw [centralizer_zpowers'] at hJc hJr eJ
     have hXzC : X ⊓ centralizer ({z} : Set G) ≤
@@ -467,7 +471,7 @@ theorem gsFixedLayer_eq_of_common_component {a b : G} {X D : Subgroup G}
   have hXq : IsQuasisimple (X ⧸ pPrimeCore 2 X) :=
     isQuasisimple_quotient_of_isPComponent hX.1 hX.2
   have haN : a ∈ Subgroup.normalizer (X : Set G) :=
-    UnbalancedLayer.mem_normalizer_of_conjugate_eq hXa
+    LocalAnalysis.SteinbergBV.ConstantRank.mem_normalizer_of_conjugate_eq hXa
   have hpc := UnbalancedCorr.gsFixedLayer_isPComponent (X := Subgroup.centralizer ({b} : Set G))
     hX.1 hXsub haCb ha haN hXq (mem_coreActionKernel.mp haK).2
   have hTle : gsFixedLayer X a ≤

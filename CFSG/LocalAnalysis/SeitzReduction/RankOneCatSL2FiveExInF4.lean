@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.SeitzReduction.RankOneCatSL2FiveExInTorus
 public import CFSG.LocalAnalysis.SeitzReduction.RankOneCatSL2FiveExTwoPart
 public import CFSG.LieType.AlgebraicGroups.RationalInnerInvolutionReduction
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.Order.Hom.PowersetCard
 
 public noncomputable section
 
@@ -58,12 +60,6 @@ theorem card_fourDiagGroup
 end FourDiag
 
 end FiveExIn
-
-theorem FiveExIn.rootChar_neg_single {τ : Tag} {K : Type} [Field K] (c : Fin τ.rank → Kˣ)
-    (i : Fin τ.rank) : rootChar c (-Pi.single i 1) = (c i)⁻¹ := by
-  rw [rootChar, Finset.prod_eq_single i (fun j _ hj => by simp [hj])
-    (fun h => absurd (Finset.mem_univ i) h)]
-  simp
 
 theorem FiveExIn.inv_pow_eq_self_of_mod_four {G : Type*} [Group G] {u : G} (hu : u ^ 4 = 1)
     {n : ℕ} (hn : n % 4 = 3) : (u ^ n)⁻¹ = u := by
@@ -132,7 +128,7 @@ theorem two_pow_eight_dvd_card_toralCentralizer_F4
   have := isSolvable_quotient_commutator_subgroupOf R
   have ht : F t = t := by
     rw [hFdef, frobTwistGL_apply, one_mul, inv_one, mul_one]
-    exact entrywiseFrobGL_rootDiagUnit_of_sign p e hb'
+    exact LieType.AlgebraicGroups.entrywiseFrobGL_rootDiagUnit p e hb'
   set w₀ : WeylGroup Tag.F4 := LieType.Ree.ReeTag.negOne .F4 with hw₀def
   have hw₀ : ∀ u : Fin Tag.F4.rank → ℤ, w₀ • u = -u := LieType.Ree.ReeTag.negOne_smul .F4
   have hb'2 : ∀ i, b' i ^ 2 = 1 := fun i => by
@@ -192,7 +188,7 @@ theorem two_pow_eight_dvd_card_toralCentralizer_F4
       weylTuple w₀ (c ^ (p ^ e)) = c := fun c hc => by
     funext i
     change rootChar (c ^ (p ^ e)) (w₀⁻¹ • (Pi.single i 1 : Fin Tag.F4.rank → ℤ)) = c i
-    rw [hw₀inv i, rootChar_neg_single, Pi.pow_apply]
+    rw [hw₀inv i, LieType.SeitzGeneration.ExcHighThree.rootChar_neg_single_apply, Pi.pow_apply]
     exact inv_pow_eq_self_of_mod_four (hc i) hq3
   have hSA : ∀ y ∈ A, S y = y := fun y hy => by
     change v * F y * v⁻¹ = y
@@ -226,9 +222,9 @@ theorem excTwoPartInput_F4_all
   · exact excTwoPartInput_F4 (s := 2) hp hp2 (by norm_num; omega) (by omega) hk
   · refine excTwoPartInput_of_adjointGroup (τ := .F4) (by decide) (fun _ _ _ _ h => h.2)
       fun K _ _ hK => ?_
-    have hKodd := FiveExIn.odd_card hp hp2 hK
+    have hKodd := odd_card hp hp2 hK
     refine involutionTwoPart_F4_E8_G2_of_innerDiag (Or.inl rfl) hp hp2
-      (fun h => absurd h (by decide)) (FiveExIn.one_le_of_card hK) hK hk fun α g a hαg hα => ?_
+      (fun h => absurd h (by decide)) (one_le_of_card_eq_pow hK) hK hk fun α g a hαg hα => ?_
     have hα2 : α ^ 2 = 1 := hα ▸ pow_orderOf_eq_one α
     obtain ⟨b, hb, -, ⟨Θ⟩⟩ :=
       ComponentClassification.CatLeafProof.exists_toralCentralizer_equiv_of_innerDiag

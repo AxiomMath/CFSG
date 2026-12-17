@@ -23,7 +23,7 @@ theorem harris82Lemma58bCover_of_rows
   have hno : ∀ {τ' : StatedLieTag} {n' : ℕ}, LieModel (X ⧸ center X) τ' n' p f →
       Harris82Lemma58bNoConfig τ' n' → Lemma58bConclusion X p k L :=
     fun hm' h => (h X hX hO p f hp hp2 hm' k c t Q hcfg).elim
-  have hadm := admissible_of_lieModel hm
+  have hadm := LieModel.admissible hm
   cases τ with
   | PSL =>
     have hn : 2 ≤ n := hadm.2.2.1

@@ -2,6 +2,7 @@ module
 
 public import CFSG.Sporadic.Schreier.Co3CertBase
 public import CFSG.Sporadic.Schreier.Co3CertCheck
+import Certificates.Kernel.SporSch.Co3.Cert2152
 
 public noncomputable section
 
@@ -213,7 +214,7 @@ theorem AT_Co3_outer_certificate_data :
     co3ItNat.length = 12 ∧ co3ItNat.Pairwise (· < ·) ∧ (∀ p ∈ co3ItNat, p < 276) ∧
     co3MCommPairs = [(2, 5), (2, 6), (2, 7), (3, 4)] ∧ co3M1CommPairs = [(2, 5), (2, 6), (3, 6)] ∧
     co3A.length = 36 ∧ (∀ a ∈ co3A, a < 64) ∧ co3OrbitBounds = (170775, 2608200) := by
-  obtain ⟨h1, h2, h3, h4, h5, h6, h7, h8, h9, h10, h11⟩ := co3Words_check
+  obtain ⟨h1, h2, h3, h4, h5, h6, h7, h8, h9, h10, h11⟩ := CertificateChecks.KernelSporSch.Co3Cert.words
   refine ⟨rfl, rfl, rfl, co3Field276_size' 5 rfl, co3Field276_size' 6 rfl,
     co3Field276_size' 7 rfl, co3Field276_size' 8 rfl, co3Field276_size' 9 rfl,
     co3Field276_size' 10 rfl, co3Field36_size' 0 rfl, co3Field36_size' 1 rfl,

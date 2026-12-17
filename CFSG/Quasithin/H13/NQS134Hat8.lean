@@ -19,8 +19,6 @@ variable {G : Type} [Group G] [Finite G] {T L V : Subgroup G}
       thompsonJ (pCoreOf 2 (L₁Of L (fsuV1 T V) ⊔ T)) = thompsonJ (pCoreOf 2 (L ⊔ T)) ∧
         baum (pCoreOf 2 (L₁Of L (fsuV1 T V) ⊔ T)) = baum (pCoreOf 2 (L ⊔ T))
 
-theorem k4x_even : ∀ σ ∈ U3.K4xList, Perm.sign σ = 1 → σ ∈ U3.K4List := by decide +kernel
-
 @[expose] noncomputable def rhoL (S : A6.Setting134 G T L V) :
     ↥L →* ↥(alternatingGroup (Fin 6)) :=
   (S.frame.ρ.comp (Subgroup.inclusion S.frame.L_le)).codRestrict _ fun l =>
@@ -35,7 +33,7 @@ theorem rhoL_apply (S : A6.Setting134 G T L V) (l : ↥L) :
     rw [MonoidHom.mem_ker]
     apply Subtype.ext
     rw [rhoL_apply, Subgroup.coe_one]
-    exact (U3.s134_rho_eq_one_iff S _).2 (U3.s134_pCoreOf_L_le S ((A6.mem_pCore_iff x).1 hx))
+    exact (U3.s134_rho_eq_one_iff S _).2 (U3.s134_pCoreOf_L_le S ((szN4_mem_pCore_iff x).1 hx))
 
 theorem rhoQ_mk (S : A6.Setting134 G T L V) (l : ↥L) :
     rhoQ S (l : ↥L ⧸ CFSG.pCore 2 ↥L) = rhoL S l := rfl
@@ -106,7 +104,7 @@ theorem rho_sign_of_mem_R (hInv : HatA6OddInverts)
       rw [hα, conjQuot_mk, hatEquiv_mk, hatEquiv_mk]
       have e : (⟨((conjAct L ⟨r, hrL⟩ l : ↥L) : G), S.frame.L_le (conjAct L ⟨r, hrL⟩ l).2⟩ :
           ↥(normalizer (V : Set G))) = r * ⟨l, S.frame.L_le l.2⟩ * r⁻¹ :=
-        Subtype.ext (A5.conjAct_val L ⟨r, hrL⟩ l)
+        Subtype.ext (M22F.conjAct_apply_m22f L ⟨r, hrL⟩ l)
       rw [e, map_mul, map_mul, map_inv]
   have hinv := hInv X hhat.1 hhat.2.1 (hatEquiv S) α (S.frame.ρ r) hs' hcompat
   obtain ⟨c, hcL0, hc3, hcO, -⟩ := A6.exists_l0_c hhat.2.1
@@ -118,7 +116,7 @@ theorem rho_sign_of_mem_R (hInv : HatA6OddInverts)
   have hc'Z' : (c' : X) ∈ center X := hc'Z
   have h1 : α (c' : X) = (c' : X)⁻¹ := hinv _ hc'Z'
   have hcR : (c' : G) ∈ normalizer (pCoreOf 2 (L₁Of L (fsuV1 T V) ⊔ T) : Set G) :=
-    LieType.BorelTits.le_normalizer_pCoreOf 2 _ (mem_sup_left hcL1)
+    LieType.BorelTits.le_normalizer_pCoreOf 2 _ (Subgroup.mem_sup_left hcL1)
   have hcomm : (r : G) * c' * (r : G)⁻¹ * (c' : G)⁻¹ ∈ pCoreOf 2 (L₁Of L (fsuV1 T V) ⊔ T) := by
     have h2 : (c' : G) * (r : G)⁻¹ * (c' : G)⁻¹ ∈ pCoreOf 2 (L₁Of L (fsuV1 T V) ⊔ T) :=
       (mem_normalizer_iff.mp hcR _).mp (inv_mem hr)
@@ -133,7 +131,7 @@ theorem rho_sign_of_mem_R (hInv : HatA6OddInverts)
     exact h2
   set d : ↥L := conjAct L ⟨r, hrL⟩ c' * c'⁻¹ with hd
   have hdG : (d : G) = (r : G) * c' * (r : G)⁻¹ * (c' : G)⁻¹ := by
-    rw [hd, Subgroup.coe_mul, A5.conjAct_val, Subgroup.coe_inv]
+    rw [hd, Subgroup.coe_mul, M22F.conjAct_apply_m22f, Subgroup.coe_inv]
   have hd2 : d ^ 2 ^ k = 1 := Subtype.ext (by rw [Subgroup.coe_pow, hdG, hk', Subgroup.coe_one])
   have hdX : (d : X) = (c' : X)⁻¹ * (c' : X)⁻¹ := by
     rw [hd, QuotientGroup.mk_mul, QuotientGroup.mk_inv, ← conjQuot_mk, ← hα, h1]
@@ -152,7 +150,7 @@ theorem rho_sign_of_mem_R (hInv : HatA6OddInverts)
     have h3 : orderOf (c' : X) ∣ 3 := orderOf_dvd_of_pow_eq_one hc3'
     have h4 : Nat.Coprime (2 ^ k) 3 := Nat.Coprime.pow_left k (by norm_num)
     exact orderOf_eq_one_iff.mp (Nat.eq_one_of_dvd_coprimes h4 h2 h3)
-  exact hcO ((A6.mem_pCore_iff c').1 ((QuotientGroup.eq_one_iff _).1 hc1))
+  exact hcO ((szN4_mem_pCore_iff c').1 ((QuotientGroup.eq_one_iff _).1 hc1))
 
 theorem rho_mem_K4_of_mem_R (hInv : HatA6OddInverts)
     (S : A6.Setting134 G T L V) (hhat : A6.IsHatA6 L) (r : ↥(normalizer (V : Set G)))
@@ -166,7 +164,7 @@ theorem rho_mem_K4_of_mem_R (hInv : HatA6OddInverts)
       (LieType.BorelTits.pCoreOf_isPGroup 2 _)
   have hR1 : (r : G) ∈ U3.r1Of T L V := P.pCoreOf_eq_r1Of ▸ hle hr
   have hK := ((U3.s134_mem_r1Of_iff S).1 hR1).2 r.2
-  exact k4x_even _ (U3.mem_K4xsub.1 hK) (rho_sign_of_mem_R hInv S hhat r hr)
+  exact CFSG.Quasithin.H13.U3.K4x_sign _ (U3.mem_K4xsub.1 hK) (rho_sign_of_mem_R hInv S hhat r hr)
 
 theorem stmt13_2_2_8Hat_of (hInv : HatA6OddInverts) :
     Stmt13_2_2_8Hat := by
@@ -201,7 +199,7 @@ theorem stmt13_2_2_8Hat_of (hInv : HatA6OddInverts) :
     refine le_antisymm (fun x hx => ?_) (le_inf hQR (hQ ▸ inf_le_right))
     rw [← hQ]
     exact mem_inf.2 ⟨hRT (mem_inf.1 hx).1, (mem_inf.1 hx).2⟩
-  refine ⟨(B6.thompsonJ_eq_of_le (S := R) (R := Q) (hJ.trans hRC.le) hQR).symm, ?_⟩
+  refine ⟨(GammaExtra.thompsonJ_eq_of_le (S := R) (R := Q) (hJ.trans hRC.le) hQR).symm, ?_⟩
   rw [baum_eq_baum_centralizer hVab hVR hJ, hRC]
 
 end CFSG.Quasithin.H13.NQS134

@@ -2,6 +2,7 @@ module
 
 public import CFSG.Monster.B.Fischer.HexadAffine
 public import CFSG.Monster.B.Fischer.InducedData
+import CFSG.Mathlib.Data.Fintype.Perm
 
 public section
 

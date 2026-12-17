@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.ComponentClassification.BurgoyneE2Glue
 public import CFSG.LocalAnalysis.ComponentClassification.BurgoynePOmegaPlus4
 public import CFSG.LocalAnalysis.ComponentClassification.HarrisLit82T1F3ThetaPSU
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Shared.LocalAnalysis.ComponentClassification.SimpleEvenOrder
 
 public noncomputable section
 
@@ -48,10 +50,10 @@ theorem fix_of_mem_oddCoreIn [Finite T] (hZ : center T = ⊥) {B : Subgroup (Mul
     (hQN : fixedSubgroup α ≤ normalizer (Q : Set T)) {β : MulAut T}
     (hβO : β ∈ oddCoreIn B α) {x : T} (hx : x ∈ Q) : β x = x := by
   set c : T →* MulAut T := MulAut.conj with hcdef
-  have hci : Function.Injective c := conj_injective hZ
+  have hci : Function.Injective c := conj_inj_of_center_bot hZ
   let eQ : Q ≃* Q.map c := Q.equivMapOfInjective c hci
   have hQq' : IsQuasisimple (Q.map c) := LocalCores.isQuasisimple_of_mulEquiv eQ hQq
-  have hQe : Even (Nat.card (Q.map c)) := even_card_of_isQuasisimple hQq'
+  have hQe : Even (Nat.card (Q.map c)) := GH74.GLS.Prop27.even_card_of_quasisimple hQq'
   obtain ⟨hFH, hFn⟩ := normal_map_fixedSubgroup hB α
   have hQH : Q.map c ≤ B ⊓ centralizer ({α} : Set (MulAut T)) := (map_mono hQα).trans hFH
   have hQs : ((Q.map c).subgroupOf (B ⊓ centralizer ({α} : Set (MulAut T)))).IsSubnormal :=

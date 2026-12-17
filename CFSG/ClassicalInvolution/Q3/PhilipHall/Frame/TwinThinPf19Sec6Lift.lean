@@ -2,6 +2,8 @@ module
 
 public import CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.TwinThinPf19Sec6Split
 public import CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.TwinThinPf19Sec6Yu
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
+import CFSG.Shared.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
 
 public section
 
@@ -27,7 +29,7 @@ theorem mem_iff_pow_four_of_card_eight (S : Subgroup SL(2, ZMod 3)) (hS : Nat.ca
     intro g hg
     have h1 : (⟨g, hg⟩ : S) ^ Nat.card S = 1 := pow_card_eq_one'
     rw [hS] at h1
-    apply TwinSecXg.sl2_pow_eight_imp_pow_four
+    apply Q3T6.exponent_aux
     simpa using congrArg Subtype.val h1
   refine ⟨hsub g, fun hg => ?_⟩
   have hle : (Set.toFinset (S : Set SL(2, ZMod 3))) ⊆
@@ -37,7 +39,7 @@ theorem mem_iff_pow_four_of_card_eight (S : Subgroup SL(2, ZMod 3)) (hS : Nat.ca
     simp [hsub x hx]
   have hcard : (Finset.univ.filter (fun g : SL(2, ZMod 3) => g ^ 4 = 1)).card ≤
       (Set.toFinset (S : Set SL(2, ZMod 3))).card := by
-    rw [TwinSecXg.sl2_card_pow_four, Set.toFinset_card, ← Nat.card_eq_fintype_card]
+    rw [Q3T6.q8_card_aux, Set.toFinset_card, ← Nat.card_eq_fintype_card]
     exact hS.ge
   have := Finset.eq_of_subset_of_card_le hle hcard
   have hg' : g ∈ Finset.univ.filter (fun g : SL(2, ZMod 3) => g ^ 4 = 1) := by simp [hg]
@@ -70,7 +72,7 @@ theorem exists_split_of_exact {R R' L L' : Subgroup Y} {t : Y} (hR8 : Nat.card R
   have hRmem : ∀ (r : Y) (hr : r ∈ R), (⟨r, hRL hr⟩ : ↥L) ∈ RL := fun r hr =>
     Subgroup.mem_subgroupOf.mpr hr
   refine ⟨(w₀ : Y), w₀.2, ?_, ?_, ?_, ?_, ?_⟩
-  · exact CFSG.RankThreeEvenClassification.Helpers.subnormal_le hL.subnormal w₀.2
+  · exact IsSubnormal.le hL.subnormal w₀.2
   · have : w₀ ^ 3 = 1 := by
       apply e.injective
       rw [map_pow, hw₀, MulEquiv.apply_symm_apply, hg₀, map_one]
@@ -155,13 +157,6 @@ end Balance
 section Conj
 
 variable {G : Type} [Group G] [Finite G]
-
-theorem conjSub_eq_of_le_fin {n : G} {H : Subgroup G} (h : conjSub n H ≤ H) :
-    conjSub n H = H := by
-  refine Subgroup.eq_of_le_of_card_ge h ?_
-  have : Nat.card ↥(conjSub n H) = Nat.card ↥H :=
-    Subgroup.card_map_of_injective (f := (MulAut.conj n).toMonoidHom) (MulAut.conj n).injective
-  exact this.ge
 
 end Conj
 
@@ -282,7 +277,7 @@ theorem false_of_longFundSetE3 {m : ℕ} (hm : 5 ≤ m) (hAut : TwinThinPf8.AEAu
   set R : Subgroup ↥Yu := (conjSub g K).subgroupOf Yu with hR
   set R' : Subgroup ↥Yu := (conjSub g K').subgroupOf Yu with hR'
   have hR2 : IsPGroup 2 ↥R := (S.hs.two _ hKgΩ).comap_subtype
-  have htc : tightCore R = R := tightCore_eq_self_of_isPGroup hR2
+  have htc : tightCore R = R := TA3.tightCore_eq_of_pGroup hR2
   have ht : IsUniqueInvolution R (⟨g * z * g⁻¹, hzY⟩ : ↥Yu) :=
     isUniqueInvolution_subgroupOf (S.hz.conj g) hKgY
   have ht' : IsUniqueInvolution R' (⟨g * z * g⁻¹, hzY⟩ : ↥Yu) :=

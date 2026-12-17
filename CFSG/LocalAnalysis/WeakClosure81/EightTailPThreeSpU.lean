@@ -6,6 +6,7 @@ import CFSG.LocalAnalysis.WeakClosure81.EightTailPThreeSpUExists
 import CFSG.LocalAnalysis.WeakClosure81.EightTailPThreeSpUFix
 import CFSG.LocalAnalysis.WeakClosure81.EightTailPThreeSpUFrattini
 public import CFSG.LocalAnalysis.WeakClosure81.EightTailPShape
+import CFSG.Shared.Open.LocalVocabulary_4
 
 public section
 
@@ -26,7 +27,7 @@ omit [Finite G] in
 theorem rootData_card_U (D : RootData V H T S ψ ρ R Sy e) {U : Subgroup G}
     (hU : ∃ g : G, U = conjSubgroup V g) : (Nat.card R) ^ e < Nat.card U := by
   obtain ⟨g, rfl⟩ := hU
-  rw [E3.card_conjSubgroup]
+  rw [S153E.card_conjSubgroup153]
   exact D.card_V
 
 end RootData
@@ -112,7 +113,7 @@ theorem threeFirst_spu (hLie : SpPSULieFacts) (hRU : UnitaryRootCommutatorRank)
       intro u
       obtain ⟨g, rfl⟩ := hU
       have hu2 : ((u : G)) ^ 2 = 1 :=
-        (isElemAbelian_conjSubgroup' D.hyp.elemAbelian g).2 (u : G) u.2
+        (Quasithin.conjSubgroup_isElemAbelian D.hyp.elemAbelian g).2 (u : G) u.2
       apply Subtype.ext
       simpa [pow_two] using hu2
     have hSy : ∀ u : ↥U, Subgroup.map (α u).toMonoidHom Sy = Sy := by

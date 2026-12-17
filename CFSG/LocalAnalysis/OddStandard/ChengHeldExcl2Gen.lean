@@ -150,20 +150,6 @@ theorem no_fixed_of_orderOf_seven {V : Type} [Group V] (hcard : Nat.card V = 8) 
   rw [hall] at hja hjb
   exact hab (hja.symm.trans hjb)
 
-theorem mul_inv_mem_of_relIndex_two {G : Type*} [Group G] {W P : Subgroup G}
-    (h : W.relIndex P = 2) {a b : G} (ha : a ∈ P) (hb : b ∈ P) (haW : a ∉ W) (hbW : b ∉ W) :
-    a * b⁻¹ ∈ W := by
-  have h2 : (W.subgroupOf P).index = 2 := h
-  have := (Subgroup.mul_mem_iff_of_index_two h2 (a := (⟨a, ha⟩ : P)) (b := (⟨b, hb⟩ : P)⁻¹)).2
-  have h3 : (⟨a, ha⟩ : P) * (⟨b, hb⟩ : P)⁻¹ ∈ W.subgroupOf P := by
-    apply this
-    constructor
-    · intro h4
-      exact absurd (mem_subgroupOf.1 h4) haW
-    · intro h4
-      exact absurd (mem_subgroupOf.1 (by simpa using h4)) hbW
-  exact mem_subgroupOf.1 h3
-
 theorem exists_pow_orderOf_two {G : Type*} [Group G] {a : G} (ha : a ≠ 1)
     (h2 : ∃ j : ℕ, orderOf a = 2 ^ j) : ∃ k : ℕ, orderOf (a ^ k) = 2 := by
   obtain ⟨j, hj⟩ := h2

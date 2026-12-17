@@ -4,6 +4,7 @@ public import CFSG.ClassicalGroups.Orthogonal.UnitaryOmega.QTwoRootBlocks
 import CFSG.ClassicalGroups.Orthogonal.UnitaryOmega.BlockCast
 import CFSG.ClassicalGroups.Orthogonal.OmegaSiegelRoot
 import CFSG.LocalAnalysis.GLTheoremA.CatA.S172CRankSiegel
+import CFSG.Shared.Mathlib.LinearAlgebra.QuadraticForm.Basic
 
 public section
 
@@ -32,7 +33,7 @@ private theorem polar_normQuad_self (x : K) : polar (normQuad E) x x = 0 := by
     apply (algebraMap F K).injective
     rw [map_ofNat, map_zero]
     exact CharP.cast_eq_zero K 2
-  rw [polar_self_eq_two_mul, h2, zero_mul]
+  rw [HardMathSupport.Solomon.Coordinator.LBID4.polar_self_eq, h2, zero_mul]
 
 private theorem polar_Qn_pi_single {m : ℕ} (i j : Fin m) (x y : K) :
     polar (Qn E m) (Pi.single i x) (Pi.single j y) =
@@ -53,36 +54,11 @@ private theorem polar_Qn_pi_single {m : ℕ} (i j : Fin m) (x y : K) :
       simp [Pi.single_eq_of_ne h]
     · simp [Pi.single_eq_of_ne hb]
 
-private theorem polar_normPlaneVec_normPlaneVec {m : ℕ} (i j : Fin m) (x y : K) :
-    polar (normHypForm E m) (normPlaneVec F i x) (normPlaneVec F j y) =
-      if i = j then polar (normQuad E) x y else 0 := by
-  rw [normHypForm, polar_hypSum]
-  simp only [normPlaneVec]
-  rw [polar_Qn_pi_single]
-  simp
-
-private theorem normHypForm_normPlaneVec {m : ℕ} (i : Fin m) (x : K) :
-    normHypForm E m (normPlaneVec F i x) = normQuad E x := by
-  rw [normHypForm, hypSum_apply, Qn_apply, Finset.sum_eq_single i]
-  · simp [normPlaneVec]
-  · intro b _ hb
-    simp [normPlaneVec, Pi.single_eq_of_ne hb]
-  · intro hmem
-    exact absurd (Finset.mem_univ i) hmem
-
-private theorem normHypForm_normWVec {m : ℕ} (s : Bool) :
-    normHypForm E m (normWVec K m s) = 0 := by
-  cases s <;> simp [normHypForm, normWVec, hypSum_apply, Qn_apply]
-
 private theorem polar_normWVec_normWVec {m : ℕ} (s t : Bool) :
     polar (normHypForm E m) (normWVec K m s) (normWVec K m t) =
       if s = t then 0 else 1 := by
   cases s <;> cases t <;>
     simp [normHypForm, normWVec, polar_hypSum, hypSum_apply, Qn_apply]
-
-private theorem polar_normWVec_normPlaneVec {m : ℕ} (s : Bool) (i : Fin m) (x : K) :
-    polar (normHypForm E m) (normWVec K m s) (normPlaneVec F i x) = 0 := by
-  cases s <;> simp [normHypForm, normWVec, normPlaneVec, polar_hypSum]
 
 omit [Finite K] [CharP K 2] in
 private theorem castLin_apply_eq_self {k m : ℕ} (h : k ≤ m)
@@ -115,10 +91,10 @@ private theorem qTwoYLin_e1 :
   have hone : (1 : F) + 1 = 0 := by rw [← two_mul, h2, zero_mul]
   rw [qTwoYLin]
   refine eichler_apply_of_polar_eq_zero ?_ ?_
-  · simp only [polar_add_left, polar_add_right, polar_normPlaneVec_normPlaneVec,
+  · simp only [polar_add_left, polar_add_right, polar_normHypForm_planeVec_planeVec,
       h1ω, h11]
     simp [hone]
-  · simp only [polar_add_left, polar_add_right, polar_normPlaneVec_normPlaneVec,
+  · simp only [polar_add_left, polar_add_right, polar_normHypForm_planeVec_planeVec,
       hω1, h1ω, h11]
     simp [hone]
 
@@ -139,10 +115,10 @@ private theorem qTwoYLin_f1 :
   have hone : (1 : F) + 1 = 0 := by rw [← two_mul, h2, zero_mul]
   rw [qTwoYLin]
   refine eichler_apply_of_polar_eq_zero ?_ ?_
-  · simp only [polar_add_left, polar_add_right, polar_normPlaneVec_normPlaneVec,
+  · simp only [polar_add_left, polar_add_right, polar_normHypForm_planeVec_planeVec,
       h1ω, h11]
     simp [hone]
-  · simp only [polar_add_left, polar_add_right, polar_normPlaneVec_normPlaneVec,
+  · simp only [polar_add_left, polar_add_right, polar_normHypForm_planeVec_planeVec,
       h1ω, h11]
     simp [hone]
 
@@ -237,7 +213,7 @@ private theorem q4_polar_qTwoVec_of_ne {i j : Fin 5} (hij : i ≠ j) (s t : Bool
 
 private theorem polar_qTwoVec_two_normPlaneVec (s : Bool) (i : Fin 4) (x : K) :
     polar (normHypForm E 4) (qTwoVec F ω 2 s) (normPlaneVec F i x) = 0 := by
-  cases s <;> simp [qTwoVec, polar_normWVec_normPlaneVec]
+  cases s <;> simp [qTwoVec, polar_normHypForm_wVec_planeVec]
 
 include hω in
 private theorem eichler_f3_c_e2 (c : F) :
@@ -340,16 +316,16 @@ private theorem exists_mem_normBlock_eichler {k : Fin 4} {s : Bool} {x y : K} {c
       exact hj (by simp [h])
     simp [normPlaneVec, Pi.single_eq_of_ne hjk]
   have hQa : normHypForm E 4 (c • normPlaneVec F k x) ≠ 0 := by
-    rw [map_smul_eq_sq, normHypForm_normPlaneVec]
+    rw [map_smul_eq_sq, normHypForm_planeVec]
     exact mul_ne_zero (pow_ne_zero 2 hc) hQx
   have heA : polar (normHypForm E 4) (normWVec K 4 s) (c • normPlaneVec F k x) = 0 := by
-    rw [polar_smul_right_eq, polar_normWVec_normPlaneVec, mul_zero]
+    rw [polar_smul_right_eq, polar_normHypForm_wVec_planeVec, mul_zero]
   have heB : polar (normHypForm E 4) (normWVec K 4 s) (c • normPlaneVec F k y) = 0 := by
-    rw [polar_smul_right_eq, polar_normWVec_normPlaneVec, mul_zero]
+    rw [polar_smul_right_eq, polar_normHypForm_wVec_planeVec, mul_zero]
   have hTxy : polar (normHypForm E 4) (c • normPlaneVec F k x) (c • normPlaneVec F k y) =
       normHypForm E 4 (c • normPlaneVec F k x) := by
-    rw [polar_smul_left_eq, polar_smul_right_eq, polar_normPlaneVec_normPlaneVec,
-      ite_eq_left rfl, hxy, map_smul_eq_sq, normHypForm_normPlaneVec]
+    rw [polar_smul_left_eq, polar_smul_right_eq, polar_normHypForm_planeVec_planeVec,
+      ite_eq_left rfl, hxy, map_smul_eq_sq, normHypForm_planeVec]
     ring_nf
   have hmemΩ : eichler (normHypForm E 4) (normWVec K 4 s) (c • normPlaneVec F k x) ∈
       normOmega E 4 :=
@@ -379,7 +355,7 @@ private theorem exists_mem_normBlock_eichler {k : Fin 4} {s : Bool} {x y : K} {c
   have hmemSD : eichler (normHypForm E 4) (normWVec K 4 s) (c • normPlaneVec F k x) ∈
       supportedDerived (normHypForm E 4)
         (coordSupport (LinearEquiv.refl F ((F × F) × (Fin 4 → K))) {k}) :=
-    eichler_mem_supportedDerived hW hA (normHypForm_normWVec (E := E) s) heA hrel
+    eichler_mem_supportedDerived hW hA (normHypForm_wVec (E := E) s) heA hrel
   refine ⟨⟨eichler (normHypForm E 4) (normWVec K 4 s) (c • normPlaneVec F k x), hmemΩ⟩,
     ?_, rfl⟩
   rw [normBlock, Subgroup.mem_subgroupOf]

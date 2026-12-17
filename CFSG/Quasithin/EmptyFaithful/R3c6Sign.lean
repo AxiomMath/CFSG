@@ -4,6 +4,7 @@ public import CFSG.Quasithin.Background.A4Four
 public import CFSG.GroupTheory.HyperplaneGeneration
 public import CFSG.LocalAnalysis.SectionRank.DerivedQuotient
 import CFSG.GroupTheory.ElemAbelianClosure
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
 
 public section
 
@@ -28,10 +29,6 @@ section Transport
 
 variable {A : Type} [Group A]
 
-theorem mem_map_subtype_iff {P : Subgroup A} {X : Subgroup ↥P} {y : ↥P} :
-    (y : A) ∈ X.map P.subtype ↔ y ∈ X :=
-  ⟨fun ⟨z, hz, hzy⟩ => by rwa [← Subtype.ext hzy], fun hy => ⟨y, hy, rfl⟩⟩
-
 theorem mem_normalizer_map_subtype {P : Subgroup A} {X : Subgroup ↥P} {x : ↥P} :
     (x : A) ∈ Subgroup.normalizer ((X.map P.subtype : Subgroup A) : Set A) ↔
       x ∈ Subgroup.normalizer (X : Set ↥P) := by
@@ -40,15 +37,15 @@ theorem mem_normalizer_map_subtype {P : Subgroup A} {X : Subgroup ↥P} {x : ↥
   · intro h y
     have h1 := h (y : A)
     have e : (x : A) * y * (x : A)⁻¹ = ((x * y * x⁻¹ : ↥P) : A) := rfl
-    rw [e, mem_map_subtype_iff, mem_map_subtype_iff] at h1
+    rw [e, CGT.PushingUpLit.SolK.mem_map_subtype_iff, CGT.PushingUpLit.SolK.mem_map_subtype_iff] at h1
     exact h1
   · intro h a
     by_cases ha : a ∈ P
     · have h1 := h ⟨a, ha⟩
       have e : (x : A) * a * (x : A)⁻¹ = ((x * ⟨a, ha⟩ * x⁻¹ : ↥P) : A) := rfl
       rw [e]
-      exact (mem_map_subtype_iff (y := ⟨a, ha⟩)).trans
-        (h1.trans (mem_map_subtype_iff (y := x * ⟨a, ha⟩ * x⁻¹)).symm)
+      exact (CGT.PushingUpLit.SolK.mem_map_subtype_iff (x := ⟨a, ha⟩)).trans
+        (h1.trans (CGT.PushingUpLit.SolK.mem_map_subtype_iff (x := x * ⟨a, ha⟩ * x⁻¹)).symm)
     · have h1 : a ∉ X.map P.subtype := fun hm => ha (by obtain ⟨y, -, rfl⟩ := hm; exact y.2)
       have h2 : (x : A) * a * (x : A)⁻¹ ∉ X.map P.subtype := fun hm => by
         obtain ⟨y, -, hy⟩ := hm
@@ -85,7 +82,7 @@ theorem borelData_of_components {A : Type} [Group A] {P : Subgroup A} {Q' : Subg
     have hUQ' : U' ≤ Q' := by
       intro u hu
       have : (u : A) ∈ Q'.map P.subtype := hUQ hu
-      exact mem_map_subtype_iff.1 this
+      exact CGT.PushingUpLit.SolK.mem_map_subtype_iff.1 this
     have hU'ne : U' ≠ ⊥ := by
       intro h
       apply hU
@@ -127,13 +124,6 @@ end Conv
 section Core
 
 variable {A : Type} [Group A] [Finite A]
-
-omit [Finite A] in
-theorem exists_sylow_of_isSylowTwoOf' {Q P : Subgroup A} (h : IsSylowTwoOf Q P) :
-    ∃ S : Sylow 2 ↥P, (S : Subgroup ↥P) = Q.subgroupOf P := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have hp : IsPGroup 2 (Q.subgroupOf P) := h.2.1.of_equiv (Subgroup.subgroupOfEquivOfLe h.1).symm
-  exact ⟨hp.toSylow h.2.2, rfl⟩
 
 omit [Finite A] in
 theorem le_of_isSylowTwoOf {Q P X : Subgroup A} (hQ : IsSylowTwoOf Q P) (hXP : X ≤ P)
@@ -189,15 +179,6 @@ theorem le_of_forall_inf_centralizer_le' [Finite A] {p : ℕ} [Fact p.Prime] {B 
     exact Subgroup.mem_top _
   exact hle' hmem
 
-omit [Finite A] in
-theorem mem_normalizer_zpowers_of_commute {b x : A} (h : x * b = b * x) :
-    x ∈ Subgroup.normalizer ((Subgroup.zpowers b : Subgroup A) : Set A) := by
-  have hcomm : Commute x b := h
-  refine Subgroup.centralizer_le_normalizer ((Subgroup.zpowers b : Subgroup A) : Set A)
-    (Subgroup.mem_centralizer_iff.2 fun y hy => ?_)
-  obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.1 hy
-  exact (hcomm.zpow_right k).symm.eq
-
 theorem sign_of_borelData {P Q Y : Subgroup A} (hQ : IsSylowTwoOf Q P) (hB : BorelData P Q)
     (hYP : Y ≤ P) (hQY : Q ≤ Subgroup.normalizer (Y : Set A))
     (hY3 : IsPGroup 3 (OTwoQuot Y)) (hr : 2 ≤ CFSG.Open.pRank 3 Y) : False := by
@@ -226,7 +207,7 @@ theorem sign_of_borelData {P Q Y : Subgroup A} (hQ : IsSylowTwoOf Q P) (hB : Bor
       have hxc : x * b = b * x := by
         have := Subgroup.mem_centralizer_iff.1 hxC b (Set.mem_singleton b)
         exact this.symm
-      exact hB.strong _ hUQ hU1 ⟨mem_normalizer_zpowers_of_commute hxc, hYP hxY⟩
+      exact hB.strong _ hUQ hU1 ⟨LocalAnalysis.UniquenessCase.UC22.R847O3.mem_normalizer_zpowers_of_mul_comm hxc, hYP hxY⟩
     · set U := pCoreOf 2 Y with hUdef
       have hU2 : IsPGroup 2 ↥U := CFSG.LieType.BorelTits.pCoreOf_isPGroup 2 Y
       have hQU : Q ≤ Subgroup.normalizer (U : Set A) :=

@@ -6,8 +6,8 @@ public import CFSG.LocalAnalysis.StandardType.GGLieCoreA3Datum
 public import CFSG.LocalAnalysis.StandardType.GGLieCoreA3DatumNo
 public import CFSG.LocalAnalysis.StandardType.GGLieCoreA3Lattice
 public import CFSG.LocalAnalysis.StandardType.GGLieCoreA3F4Sound
-public import CFSG.LocalAnalysis.StandardType.GGLieCoreA3E6Sound
 import CFSG.LocalAnalysis.EvenSporadicStandard.Induction.Fi.Prelim
+import Certificates.Kernel.A3E6.Wire
 
 public section
 
@@ -21,6 +21,6 @@ theorem ggSixA3ConjKnownTags_of_lieCore
   ggSixA3ConjKnownTags_of_alg hB <| ggLieA3Alg_of_toral hN <|
     ggLieA3AlgToral_of_datum hC6 hCF hA6 hAF
       (ggLieA3DatumNo_of_lattice
-        (ggLieA3LatticeNo_of_spec a3SpecF4_of_certificate a3SpecTwE6_of_certificate)) hE6
+        (ggLieA3LatticeNo_of_spec a3SpecF4_of_certificate CertificateChecks.KernelA3E6.a3SpecTwE6_kernel)) hE6
 
 end CFSG.StandardType.LieCore

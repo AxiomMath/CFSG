@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.CampbellJ.JLocal
 public import CFSG.Quasithin.Background.C118PartnerB
+import CFSG.Shared.Open.LocalVocabulary
 
 public section
 
@@ -33,13 +34,13 @@ theorem BoneP_normalized (hp : PartnerCoreJ (S : Subgroup G) Fp Zp) {A : Subgrou
     (hb : b ∈ CFSG.Quasithin.BoneP Fp A) : a * b * a⁻¹ ∈ CFSG.Quasithin.BoneP Fp A := by
   have : CFSG.Quasithin.BoneP Fp A ≤ cj (CFSG.Quasithin.BoneP Fp A) a := by
     refine sup_le (fun x hx => mem_cj.mpr ?_) (fun x hx => mem_cj.mpr ?_)
-    · exact Subgroup.mem_sup_left (hp.normal a (maxElem_le_thompsonJ hA ha) x hx)
+    · exact Subgroup.mem_sup_left (hp.normal a (Quasithin.B6.le_thompsonJ hA ha) x hx)
     · obtain ⟨hxB0, hxc⟩ := hx
       apply Subgroup.mem_sup_right
       refine ⟨IsSeed.Bzero_normalized hA ha hxB0, Subgroup.mem_centralizer_iff.mpr fun w hw => ?_⟩
       have hw' : a⁻¹ * w * a⁻¹⁻¹ ∈ Fp :=
         hp.normal a⁻¹ ((CFSG.Quasithin.thompsonJ (S : Subgroup G)).inv_mem
-          (maxElem_le_thompsonJ hA ha)) w hw
+          (Quasithin.B6.le_thompsonJ hA ha)) w hw
       have hcomm := Subgroup.mem_centralizer_iff.mp hxc _ hw'
       calc w * (a * x * a⁻¹) = a * ((a⁻¹ * w * a⁻¹⁻¹) * x) * a⁻¹ := by group
         _ = a * (x * (a⁻¹ * w * a⁻¹⁻¹)) * a⁻¹ := by rw [hcomm]
@@ -64,17 +65,17 @@ theorem commutator_A_BoneP_le (h : IsSeed S ρ (Ecore G) ψ)
     mem_of_central_conj (fun z hz => Subgroup.mem_centralizer_iff.mpr fun j hj =>
       IsSeed.Zfix_central hz (thompsonJ_le_self' _ hj)) hn hv
   have hB0 : ⁅A, Bzero A⁆ ≤ Zfix S := by
-    refine commutator_sup_le hNV' (inf_le_left.trans (maxElem_le_thompsonJ hA))
+    refine commutator_sup_le hNV' (inf_le_left.trans (Quasithin.B6.le_thompsonJ hA))
       (Fcore_le_thompsonJ.trans h.thompsonJ_core_le_thompsonJ_sylow) ?_ ?_
     · rw [Subgroup.commutator_le]
       intro a ha x hx
-      have hc : a * x = x * a := (isElemAbelian_iff.mp hA.2.1).1 a ha x hx.1
+      have hc : a * x = x * a := (Quasithin.B6.isElemAbelian_iff.mp hA.2.1).1 a ha x hx.1
       have : ⁅a, x⁆ = 1 := by
         simp only [commutatorElement_def]; rw [hc]; group
       rw [this]; exact one_mem _
     · rw [h.commutator_A_Fcore hA hAQ]
   have hB0J : Bzero A ≤ CFSG.Quasithin.thompsonJ (S : Subgroup G) :=
-    sup_le (inf_le_left.trans (maxElem_le_thompsonJ hA))
+    sup_le (inf_le_left.trans (Quasithin.B6.le_thompsonJ hA))
       (Fcore_le_thompsonJ.trans h.thompsonJ_core_le_thompsonJ_sylow)
   refine commutator_sup_le hNV hp.fp_le_thompsonJ (inf_le_left.trans hB0J) ?_ ?_
   · exact (hp.commA_le hA).trans le_sup_right
@@ -243,12 +244,12 @@ private theorem cj_conj_le_supJ (h : IsSeed S ρ (Ecore G) ψ)
     intro a ha w hw y hy
     by_cases haQ : a ∈ CFSG.pCore 2 G
     · have haJ : a ∈ CFSG.Quasithin.thompsonJ (CFSG.pCore 2 G) :=
-        maxElem_le_thompsonJ (h.Bzero_isMax hA).1 (Subgroup.mem_sup_left ⟨ha, haQ⟩)
+        Quasithin.B6.le_thompsonJ (h.Bzero_isMax hA).1 (Subgroup.mem_sup_left ⟨ha, haQ⟩)
       have hcjX : cj (cj Fp g) a = cj Fp g :=
         cj_eq_of_forall_mem fun z hz => cj_mem_of_mem_thompsonJ_coreJ h hp g haJ hz
       rw [hcjX] at hy
-      exact (isElemAbelian_iff.mp hXel).1 w hw y hy
-    · exact mul_comm_of_commutator_eq_bot
+      exact (Quasithin.B6.isElemAbelian_iff.mp hXel).1 w hw y hy
+    · exact RankThree.PartTwo.Sec14.Item148PtRes.commute_of_commutator_eq_bot
         (commutator_cj_eq_bot h hp hFQ hA hAQ hgM hN ha haQ) hw hy
   intro a ha
   refine maxElem_le_of_commute hXC ?_ (isElemAbelian_cj hXel a) ?_
@@ -302,10 +303,10 @@ private theorem boneP_commutator_cj_eq_botJ (h : IsSeed S ρ (Ecore G) ψ)
             Subgroup.commutator_comm _ _
         _ ≤ ⁅cj Fp g, CFSG.Quasithin.BoneP Fp A⁆ :=
             commutator_sup_of_commute (fun p hp c hc => (hCX c hc p hp).symm)
-              (fun c hc b hb => (isElemAbelian_iff.mp hBS.2.1).1 c (hCle hc) b hb)
+              (fun c hc b hb => (Quasithin.B6.isElemAbelian_iff.mp hBS.2.1).1 c (hCle hc) b hb)
         _ = ⁅CFSG.Quasithin.BoneP Fp A, cj Fp g⁆ := Subgroup.commutator_comm _ _
     exact cj_eq_of_le hle
-  obtain ⟨a, ha, haQ⟩ := IsConcreteLE.not_le_iff_exists.mp hAQ
+  obtain ⟨a, ha, haQ⟩ := not_le_iff_exists_mem_notMem.mp hAQ
   have hcj : cj (cj Zp g) a = cj Zp g := by
     have := hinv a ha
     rw [e] at this
@@ -328,7 +329,7 @@ theorem cj_fp_le_BoneP (h : IsSeed S ρ (Ecore G) ψ) (hp : PartnerCoreJ (S : Su
   have hXa := cj_conj_le_supJ h hp hFQ hA hAQ hgM hN
   have hNbot := boneP_commutator_cj_eq_botJ h hp hA hAQ hgM hN hBS hBQmax hCle hCX hXa
   exact maxElem_le_of_commute hBQmax hXQ hXel fun y hy b hb =>
-    (mul_comm_of_commutator_eq_bot hNbot hb hy).symm
+    (RankThree.PartTwo.Sec14.Item148PtRes.commute_of_commutator_eq_bot hNbot hb hy).symm
 
 end PartnerCoreJ
 

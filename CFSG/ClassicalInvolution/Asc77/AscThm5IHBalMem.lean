@@ -26,7 +26,7 @@ theorem thm5IH_isClassicalMember_map_normal {K Y : Type} [Group K] [Finite K] [G
     have := h.perfect
     exact Group.IsPerfect.map θ
   subnormal := by
-    have hA := isSubnormal_map θ h.subnormal
+    have hA := IsSubnormal.map θ h.subnormal
     set B := Subgroup.centralizer ({θ z} : Set Y) with hB
     set B' := θ.range ⊓ B with hB'
     set A := (Subgroup.centralizer ({z} : Set K)).map θ with hA'
@@ -55,7 +55,7 @@ theorem thm5IH_isClassicalMember_map_normal {K Y : Type} [Group K] [Finite K] [G
       have : ((x * a * x⁻¹ : B) : Y) = (x : Y) * (a : Y) * (x : Y)⁻¹ := rfl
       rw [this]
       exact hnorm.conj_mem _ ha.1 _
-    exact isSubnormal_trans hA (IsSubnormal.step hle hnormA
+    exact IsSubnormal.trans hA (IsSubnormal.step hle hnormA
       (IsSubnormal.step hB'B hnormB (IsSubnormal.refl B)))
   nonempty_equiv := by
     obtain ⟨e⟩ := h.nonempty_equiv

@@ -24,7 +24,7 @@ theorem exists_mul_ne_of_isStronglyEmbedded (hM : IsStronglyEmbedded M) :
     exact hne (eq_top_iff.mpr fun x _ => hall x)
   have hconj : conjugate M g = M := by
     ext x
-    rw [mem_conjugate_iff, hcomm g x, mul_assoc, mul_inv_cancel, mul_one]
+    rw [Bender.mem_conjugate_iff_mul_inv, hcomm g x, mul_assoc, mul_inv_cancel, mul_one]
   have h := hodd g hg
   rw [hconj, inf_idem] at h
   exact (Nat.not_even_iff_odd.mpr h) heven
@@ -95,7 +95,7 @@ theorem ZDSetup.isStronglyEmbedded_of_odd_card
     obtain ⟨h, h1, h2⟩ := S.theorem4.1 M hMω (conjugate M t) (conjugate_mem_omega hMω t) hne_t
       M hMω (conjugate M g) (conjugate_mem_omega hMω g) hne_g
     have key : M ⊓ conjugate M g = conjugate (M ⊓ conjugate M t) h := by
-      rw [conjugate_inf, h1, h2]
+      rw [LocalAnalysis.GorensteinLyons.conjugate_inf_wc, h1, h2]
     rw [key]
     have hcard : Nat.card ↥(conjugate (M ⊓ conjugate M t) h) = Nat.card ↥(M ⊓ conjugate M t) :=
       Subgroup.card_map_of_injective (MulAut.conj h⁻¹).injective

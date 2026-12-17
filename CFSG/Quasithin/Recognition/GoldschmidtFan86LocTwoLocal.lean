@@ -2,6 +2,8 @@ module
 
 public import CFSG.Quasithin.Recognition.GoldschmidtFan86LocTwoLocalFin
 public import CFSG.Open.LocalVocabulary
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -86,7 +88,7 @@ theorem exists_mulEquiv_prod_of_facts [Finite S] [Finite C] (hC : IsPGroup 2 C) 
   obtain ⟨ξ, c, hxy⟩ : ∃ (ξ : S) (c : C), (y : S × C) = (ξ, c) := ⟨_, _, rfl⟩
   rw [hxy] at hx hx3
   have hcube : ξ ^ 3 = 1 ∧ c ^ 3 = 1 := by simpa [Prod.ext_iff] using hx3
-  have hc : c = 1 := eq_one_of_pow_three_eq_one hC hcube.2
+  have hc : c = 1 := eq_one_of_pow_three_of_isPGroup hC hcube.2
   have hξ1 : ξ ≠ 1 := by
     intro h
     have h1 : orderOf ((ξ, c) : S × C) = 1 := by

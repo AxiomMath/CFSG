@@ -141,7 +141,7 @@ theorem f4_field_two_root_pair_relations
   have hconj : ∀ (w : WeylGroup .F4) (t : Fin Tag.F4.rank → ℤ), IsRoot .F4 t → ∀ c : K,
       canonicalRep (coxeterSystem .F4) K w * pinnedX .F4 K t c *
         (canonicalRep (coxeterSystem .F4) K w)⁻¹ = pinnedX .F4 K (w • t) c :=
-    fun w t ht c => canonicalRep_mul_pinnedX_mul_inv_of_two h2 w ht c
+    fun w t ht c => StandardType.RootCentExc.canonicalRep_mul_pinnedX_mul_inv_of_two h2 w ht c
   refine ⟨ringChar.eq K 2, f4Euclid_injective, f4Euclid_image_roots,
     fun x hx => dotProduct_self_of_mem_f4LongEuclid hx,
     fun x hx => dotProduct_self_of_mem_f4ShortEuclid hx, f4Euclid_image_posRoots,

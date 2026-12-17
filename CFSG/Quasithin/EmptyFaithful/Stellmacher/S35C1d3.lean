@@ -6,6 +6,7 @@ public import CFSG.LocalAnalysis.QuasithinUnique.Ch1.Hypotheses
 public import CFSG.Quasithin.EmptyFaithful.S1422Basic
 public import CFSG.Quasithin.EmptyFaithful.Stellmacher.PushingUpAndModuleTheory.ModToolBase
 public import CFSG.Quasithin.EmptyFaithful.SzF53BasC
+import CFSG.Mathlib.Algebra.Star.Basic
 
 public section
 
@@ -22,20 +23,6 @@ open scoped commutatorElement
 namespace S35.C1
 
 variable {G : Type} [Group G] [Finite G] {H M S : Subgroup G}
-
-theorem perm3_sq_eq_one_of_pow {σ : Equiv.Perm (Fin 3)} {k : ℕ} (h : σ ^ 2 ^ k = 1) :
-    σ * σ = 1 := by
-  have h4 : ∀ σ : Equiv.Perm (Fin 3), σ ^ 4 = 1 → σ * σ = 1 := by decide
-  induction k generalizing σ with
-  | zero =>
-    have : σ = 1 := by simpa using h
-    rw [this, mul_one]
-  | succ k ih =>
-    have h2 : (σ ^ 2) ^ 2 ^ k = 1 := by rw [← pow_mul, ← pow_succ']; exact h
-    have := ih h2
-    apply h4
-    rw [show (4 : ℕ) = 2 * 2 by rfl, pow_mul, pow_two σ, pow_two (σ * σ)]
-    simpa [pow_two] using this
 
 theorem perm3_eq_of_two_group {σ τ : Equiv.Perm (Fin 3)} (hτ : τ ≠ 1) (hτ2 : τ * τ = 1)
     (hσ : σ * σ = 1) (hστ : (σ * τ) * (σ * τ) = 1) : σ = 1 ∨ σ = τ := by
@@ -54,7 +41,7 @@ theorem exists_sylow_centralizes {L : Subgroup G} (π : ↥L →* Equiv.Perm (Fi
   have hP : IsPGroup 2 (Subgroup.zpowers (t : G)) := by
     obtain ⟨j, -, hj⟩ := (Nat.dvd_prime_pow Nat.prime_two).mp (orderOf_dvd_of_pow_eq_one htm)
     exact IsPGroup.of_card (n := j) (by rw [Nat.card_zpowers, hj])
-  obtain ⟨T, hT, hzT⟩ := CFSG.QuasithinUnique.EscapingLocal.exists_isSylowTwoOf_ge
+  obtain ⟨T, hT, hzT⟩ := Loc442Q.exists_sylowTwo_ge
     ((Subgroup.zpowers_le (g := (t : G)) (H := L)).mpr t.2) hP
   have hQT : pCoreOf 2 L ≤ T :=
     CFSG.QuasithinUnique.EscapingLocal.pCoreOf_le_of_isSylowTwoOf hT
@@ -64,7 +51,7 @@ theorem exists_sylow_centralizes {L : Subgroup G} (π : ↥L →* Equiv.Perm (Fi
     obtain ⟨k, hk⟩ := hT.2.1 ⟨x, hx⟩
     have hk' := congrArg (fun z : T => (z : G)) hk
     have : x ^ 2 ^ k = 1 := Subtype.ext (by simpa using hk')
-    exact perm3_sq_eq_one_of_pow (by rw [← map_pow, this, map_one])
+    exact perm3_sq_of_pow (by rw [← map_pow, this, map_one])
   refine ⟨T, hT, mem_quasithinOmegaOneCenter_iff.mpr ⟨hQT huY.1, ?_, huY.2.1⟩⟩
   rw [Subgroup.mem_centralizer_iff]
   intro p hp

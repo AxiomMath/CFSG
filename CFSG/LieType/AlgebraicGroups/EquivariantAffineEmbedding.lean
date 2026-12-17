@@ -256,7 +256,7 @@ theorem coordinateActor_conj (g : WithConv (H →ₐ[k] k)) :
   apply (coordinateActorEquiv σ hσ D hD).injective
   have h := LinearMap.congr_fun (coordinateActor_intertwines σ D hD g) x
   simp only [LinearMap.comp_apply] at h ⊢
-  simp only [LinearEquiv.coe_coe]
+  simp only [LinearEquiv.coe_toLinearMap]
   rw [LinearEquiv.apply_symm_apply]
   change coordinateActor σ D hD
       (TauCeti.Comodule.basePointsRepresentation (H := H) D.toRegularSubcomodule

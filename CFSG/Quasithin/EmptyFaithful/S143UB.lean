@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Quasithin.EmptyFaithful.S143RB
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
 
 public section
 
@@ -51,7 +52,7 @@ theorem Counter.exists_setup_of_x (c18a : Concl18a T M g) {x z : G} (hxL : x ∈
   have hxinvN : x⁻¹ ∈ Subgroup.normalizer (VZ T M : Set G) := (Subgroup.normalizer _).inv_mem hxN
   refine ⟨hxL, hx3, hfpf, hzZ, hz1, rfl, rfl, ?_, hV4⟩
   refine isBasis_of_conditions hzA haA hrA hr1A
-    (fun a ha b hb => mul_comm_of_sq_eq_one (fun y hy => c.sq_Ac hrW hrV hr2 hy) ha hb)
+    (fun a ha b hb => comm_of_sq (fun y hy => c.sq_Ac hrW hrV hr2 hy) ha hb)
     (fun y hy => c.sq_Ac hrW hrV hr2 hy) (c.card_Ac hrW hrV hr2) hz1 ?_ ?_ ?_
   · intro b0
     cases b0

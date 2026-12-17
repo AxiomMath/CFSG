@@ -3,6 +3,7 @@ module
 public import CFSG.Adapters.ProjectiveSpecialLinear
 public import CFSG.Quasithin.MS93.S46SL2
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.PFAppendixIII.Basic
+import CFSG.Mathlib.RingTheory.Polynomial.Dickson
 
 public section
 
@@ -67,11 +68,6 @@ theorem card_mul_card_dualAnnihilator (W : Submodule (ZMod 2) V) :
     Module.natCard_eq_pow_finrank (K := ZMod 2) (V := W.dualAnnihilator),
     Module.natCard_eq_pow_finrank (K := ZMod 2) (V := V), ← pow_add,
     Subspace.finrank_add_finrank_dualAnnihilator_eq]
-
-theorem card_dual_eq : Nat.card (Module.Dual (ZMod 2) V) = Nat.card V := by
-  have : Module.Finite (ZMod 2) V := Module.Finite.of_finite
-  rw [Module.natCard_eq_pow_finrank (K := ZMod 2),
-    Module.natCard_eq_pow_finrank (K := ZMod 2) (V := V), Subspace.dual_finrank_eq]
 
 end Count
 
@@ -149,7 +145,7 @@ theorem natural_of_sl2Comm {n : ℕ} (hF : Fintype.card F = 2 ^ n) (X : Subgroup
     rw [map_sub, h f, sub_self]
   have hoff' : Nat.card (Module.Dual (ZMod 2) V) ≤
       Nat.card F * Nat.card (sl2Fix ρ.dual (X : Set SL(2, F))) := by
-    rw [sl2Fix_dual_eq ρ hXinv, card_dual_eq, ← card_mul_card_dualAnnihilator]
+    rw [sl2Fix_dual_eq ρ hXinv, card_dual, ← card_mul_card_dualAnnihilator]
     exact Nat.mul_le_mul_right _ hoff
   rcases natural_of_sl2Fix ρ.dual hF X hX hXc hoff' with htop | ⟨φ, hφs, hφeq, hφker⟩
   · left
@@ -204,7 +200,7 @@ theorem natural_of_sl2Comm {n : ℕ} (hF : Fintype.card F = 2 ^ n) (X : Subgroup
     have h1 := card_mul_card_dualAnnihilator (sl2OddComm ρ)
     have h2 := φ.ker.card_mul_index
     rw [AddSubgroup.index_ker, AddMonoidHom.range_eq_top.mpr hφs, AddSubgroup.card_top,
-      card_dual_eq] at h2
+      card_dual] at h2
     have hpos : 0 < Nat.card φ.ker := Nat.card_pos
     have hW : Nat.card (sl2OddComm ρ) = Nat.card (Fin 2 → F) := by
       rw [hker] at h1

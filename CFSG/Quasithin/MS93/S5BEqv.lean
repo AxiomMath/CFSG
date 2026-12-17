@@ -2,6 +2,8 @@ module
 
 public import CFSG.Quasithin.MS93.S5Stmt
 public import CFSG.Quasithin.MS93.Sec2Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -21,10 +23,10 @@ section RConj
 variable {Γ : Type*} [Group Γ]
 
 theorem mem_rconj {g x : Γ} {K : Subgroup Γ} : x ∈ rconj g K ↔ g * x * g⁻¹ ∈ K := by
-  rw [rconj, mem_map_conj, inv_inv]
+  rw [rconj, mem_map_conj_iff', inv_inv]
 
 theorem rconj_mul (g h : Γ) (K : Subgroup Γ) : rconj (g * h) K = rconj h (rconj g K) := by
-  rw [rconj, rconj, rconj, map_conj_map_conj, mul_inv_rev]
+  rw [rconj, rconj, rconj, Subgroup.map_conj_map_conj, mul_inv_rev]
 
 theorem rconj_one (K : Subgroup Γ) : rconj (1 : Γ) K = K := by
   rw [rconj, inv_one, map_conj_one]
@@ -66,20 +68,20 @@ theorem nclStab_smul (g : X.Universal) (δ : Vtx X) (K : Subgroup X.Universal) :
   apply le_antisymm
   · refine iSup_le fun k => ?_
     have h1 : (k : X.Universal) ∈ (stab X δ).map (MulAut.conj g).toMonoidHom := by
-      rw [← stab_smul]
+      rw [← PU.stab_smul]
       exact k.2
-    have hk : g⁻¹ * (k : X.Universal) * g ∈ stab X δ := mem_map_conj.1 h1
+    have hk : g⁻¹ * (k : X.Universal) * g ∈ stab X δ := mem_map_conj_iff'.1 h1
     refine le_iSup_of_le ⟨_, hk⟩ ?_
-    rw [map_conj_map_conj, map_conj_map_conj]
+    rw [Subgroup.map_conj_map_conj, Subgroup.map_conj_map_conj]
     apply le_of_eq
     congr 2
     simp [mul_assoc]
   · refine iSup_le fun s => ?_
     have hs : g * (s : X.Universal) * g⁻¹ ∈ stab X (g • δ) := by
-      rw [stab_smul]
-      exact conj_mem_map_conj s.2
+      rw [PU.stab_smul]
+      exact conj_mem_map s.2
     refine le_iSup_of_le ⟨_, hs⟩ ?_
-    rw [map_conj_map_conj, map_conj_map_conj]
+    rw [Subgroup.map_conj_map_conj, Subgroup.map_conj_map_conj]
     apply le_of_eq
     congr 2
     simp [mul_assoc]
@@ -88,7 +90,7 @@ theorem centralizer_conj_singleton (g t : X.Universal) :
     Subgroup.centralizer ({g * t * g⁻¹} : Set X.Universal) =
       (Subgroup.centralizer ({t} : Set X.Universal)).map (MulAut.conj g).toMonoidHom := by
   ext x
-  rw [mem_map_conj, Subgroup.mem_centralizer_singleton_iff,
+  rw [mem_map_conj_iff', Subgroup.mem_centralizer_singleton_iff,
     Subgroup.mem_centralizer_singleton_iff]
   constructor
   · intro hx
@@ -105,7 +107,7 @@ theorem isHatTriple_smul (g : X.Universal) (α α' : Vtx X) (t₁ t₂ t₃ : X.
       IsHatTriple X α α' t₁ t₂ t₃ := by
   have hmem : ∀ (K : Subgroup X.Universal) (t : X.Universal),
       g * t * g⁻¹ ∈ K.map (MulAut.conj g).toMonoidHom ↔ t ∈ K := fun K t => by
-    rw [mem_map_conj]
+    rw [mem_map_conj_iff']
     simp [mul_assoc]
   have hcl : ∀ s : Set X.Universal, Subgroup.closure ((fun t => g * t * g⁻¹) '' s) =
       (Subgroup.closure s).map (MulAut.conj g).toMonoidHom := fun s => by
@@ -130,7 +132,7 @@ theorem isHatTriple_smul (g : X.Universal) (α α' : Vtx X) (t₁ t₂ t₃ : X.
   have hR : critR X (g • α) (g • α') = (critR X α α').map (MulAut.conj g).toMonoidHom := by
     rw [critR, critR, zm_smul, zm_smul, Subgroup.map_commutator]
   rw [IsHatTriple, IsHatTriple, hgeo, qv_smul, zm_smul, zm_smul, qv_smul, ← himg2, ← himg3,
-    hcl, hcl, hR, PU.centralizer_map_mulEquiv, ← Subgroup.map_inf _ _ _ (MulAut.conj g).injective,
+    hcl, hcl, hR, centralizer_map_mulEquiv_toMonoidHom, ← Subgroup.map_inf _ _ _ (MulAut.conj g).injective,
     ← Subgroup.map_sup, ← Subgroup.map_sup, ← Subgroup.map_sup, ← Subgroup.map_sup, hinj, hinj,
     hmem, hmem, hmem, hri, hri, hri]
   have h12 : g * t₁ * g⁻¹ * (g * t₂ * g⁻¹)⁻¹ = g * (t₁ * t₂⁻¹) * g⁻¹ := by group
@@ -160,7 +162,7 @@ theorem zHat_smul (g : X.Universal) (α α' : Vtx X) :
         (Subgroup.closure ({t.1, t.2.1} : Set X.Universal)).map (MulAut.conj g).toMonoidHom := by
       rw [MonoidHom.map_closure]
       simp [he, Set.image_insert_eq, Set.image_singleton]
-    rw [hcl, qv_smul, ← Subgroup.map_sup, mem_map_conj]
+    rw [hcl, qv_smul, ← Subgroup.map_sup, mem_map_conj_iff']
     simp [he, mul_assoc]
   refine iInf_congr_Prop h2 fun _ => ?_
   exact centralizer_conj_singleton X g t.2.2
@@ -180,7 +182,7 @@ theorem uSub_smul (g : (puAmalgam hTM).Universal) (δ : Vtx (puAmalgam hTM)) :
 
 theorem dSub_smul (g : (puAmalgam hTM).Universal) (δ : Vtx (puAmalgam hTM)) :
     dSub hTM L (g • δ) = (dSub hTM L δ).map (MulAut.conj g).toMonoidHom := by
-  rw [dSub, dSub, qv_smul, puTrans_smul hTM hL, PU.centralizer_map_mulEquiv,
+  rw [dSub, dSub, qv_smul, puTrans_smul hTM hL, centralizer_map_mulEquiv_toMonoidHom,
     Subgroup.map_inf _ _ _ (MulAut.conj g).injective]
 
 theorem voSub_smul (g : (puAmalgam hTM).Universal) (δ : Vtx (puAmalgam hTM)) :
@@ -196,13 +198,13 @@ theorem bSub_smul (g : (puAmalgam hTM).Universal) (δ : Vtx (puAmalgam hTM)) :
   constructor
   · rintro ⟨hv, hvL⟩
     refine ⟨g⁻¹ * v * g, ⟨?_, fun y hy => ?_⟩, by group⟩
-    · rw [Vv, vi_smul, mem_map_conj] at hv
+    · rw [Vv, vi_smul, mem_map_conj_iff'] at hv
       exact hv
     · have hy' : g * y * g⁻¹ ∈ puTrans hTM L (g • δ) := by
         rw [puTrans_smul hTM hL]
-        exact conj_mem_map_conj hy
+        exact conj_mem_map hy
       have h1 := hvL _ hy'
-      rw [zm_smul, mem_map_conj] at h1
+      rw [zm_smul, mem_map_conj_iff'] at h1
       have h2 : g⁻¹ * ⁅v, g * y * g⁻¹⁆ * g = ⁅g⁻¹ * v * g, y⁆ := by
         simp only [commutatorElement_def]
         group
@@ -210,26 +212,21 @@ theorem bSub_smul (g : (puAmalgam hTM).Universal) (δ : Vtx (puAmalgam hTM)) :
   · rintro ⟨w, ⟨hw, hwL⟩, rfl⟩
     refine ⟨?_, fun y hy => ?_⟩
     · rw [Vv, vi_smul]
-      exact conj_mem_map_conj hw
-    · rw [puTrans_smul hTM hL, mem_map_conj] at hy
+      exact conj_mem_map hw
+    · rw [puTrans_smul hTM hL, mem_map_conj_iff'] at hy
       have h1 := hwL _ hy
       rw [zm_smul]
       have h2 : ⁅g * w * g⁻¹, y⁆ = g * ⁅w, g⁻¹ * y * g⁆ * g⁻¹ := by
         simp only [commutatorElement_def]
         group
       rw [h2]
-      exact conj_mem_map_conj h1
-
-omit hL in
-theorem card_map_conj (g : (puAmalgam hTM).Universal) (E : Subgroup (puAmalgam hTM).Universal) :
-    Nat.card (E.map (MulAut.conj g).toMonoidHom) = Nat.card E :=
-  Subgroup.card_map_of_injective (MulAut.conj g).injective
+      exact conj_mem_map h1
 
 theorem isOffCand_smul (q : ℕ) (g : (puAmalgam hTM).Universal) (γ ε : Vtx (puAmalgam hTM))
     (E : Subgroup (puAmalgam hTM).Universal) :
     IsOffCand hTM L q (g • γ) (g • ε) (E.map (MulAut.conj g).toMonoidHom) ↔
       IsOffCand hTM L q γ ε E := by
-  rw [IsOffCand, IsOffCand, qv_smul, qv_smul, uSub_smul hTM hL, PU.centralizer_map_mulEquiv,
+  rw [IsOffCand, IsOffCand, qv_smul, qv_smul, uSub_smul hTM hL, centralizer_map_mulEquiv_toMonoidHom,
     Subgroup.relIndex_map_map_of_injective _ _ (MulAut.conj g).injective,
     Subgroup.relIndex_map_map_of_injective _ _ (MulAut.conj g).injective,
     map_conj_le_map_conj_iff]
@@ -239,15 +236,15 @@ theorem map_mem_offSet_smul (q : ℕ) (g : (puAmalgam hTM).Universal) (γ ε : V
     E.map (MulAut.conj g).toMonoidHom ∈ offSet hTM L q (g • γ) (g • ε) ↔
       E ∈ offSet hTM L q γ ε := by
   simp only [offSet, Set.mem_ofPred_eq]
-  rw [isOffCand_smul hTM hL, card_map_conj]
+  rw [isOffCand_smul hTM hL, S5.card_map_conj]
   refine and_congr_right fun _ => ⟨fun h E' hE' => ?_, fun h E' hE' => ?_⟩
   · have := h (E'.map (MulAut.conj g).toMonoidHom) ((isOffCand_smul hTM hL q g γ ε E').2 hE')
-    rwa [card_map_conj] at this
+    rwa [S5.card_map_conj] at this
   · have hE'' : E' = (E'.map (MulAut.conj g⁻¹).toMonoidHom).map (MulAut.conj g).toMonoidHom :=
-      (map_conj_map_conj_inv E' g).symm
+      (conj_inv_conj E' g).symm
     rw [hE'', isOffCand_smul hTM hL] at hE'
     have := h _ hE'
-    simpa only [card_map_conj] using this
+    simpa only [S5.card_map_conj] using this
 
 theorem jOff_smul (q : ℕ) (g : (puAmalgam hTM).Universal) (γ ε : Vtx (puAmalgam hTM)) :
     jOff hTM L q (g • γ) (g • ε) = (jOff hTM L q γ ε).map (MulAut.conj g).toMonoidHom := by
@@ -255,11 +252,11 @@ theorem jOff_smul (q : ℕ) (g : (puAmalgam hTM).Universal) (γ ε : Vtx (puAmal
   apply le_antisymm
   · refine iSup₂_le fun E hE => ?_
     have hE' : E.map (MulAut.conj g⁻¹).toMonoidHom ∈ offSet hTM L q γ ε := by
-      rw [← map_mem_offSet_smul hTM hL, map_conj_map_conj_inv]
+      rw [← map_mem_offSet_smul hTM hL, conj_inv_conj]
       exact hE
     refine le_iSup_of_le (E.map (MulAut.conj g⁻¹).toMonoidHom) ?_
     rw [Subgroup.map_iSup]
-    exact le_iSup_of_le hE' (le_of_eq (map_conj_map_conj_inv E g).symm)
+    exact le_iSup_of_le hE' (le_of_eq (conj_inv_conj E g).symm)
   · refine iSup_le fun E => ?_
     rw [Subgroup.map_iSup]
     exact iSup_le fun hE => le_iSup₂_of_le _ ((map_mem_offSet_smul hTM hL q g γ ε E).2 hE) le_rfl
@@ -270,105 +267,69 @@ section Base
 
 variable {G : Type} [Group G] {M T : Subgroup G} (hTM : T ≤ M)
 
-theorem imM_le_iff {K : Subgroup G} (hK : K ≤ M) {J : Subgroup (puAmalgam hTM).Universal} :
-    imM hTM K ≤ J ↔ K ≤ (J.comap (puAmalgam hTM).ofA).map M.subtype := by
-  constructor
-  · intro hJ x hx
-    exact ⟨⟨x, hK hx⟩, hJ ⟨⟨x, hK hx⟩, hx, rfl⟩, rfl⟩
-  · rintro hJ _ ⟨m, hm, rfl⟩
-    obtain ⟨m', hm', he⟩ := hJ hm
-    have : m' = m := Subtype.ext he
-    subst this
-    exact hm'
-
-theorem exists_eq_imM {K : Subgroup G} {E : Subgroup (puAmalgam hTM).Universal}
-    (hE : E ≤ imM hTM K) : ∃ E₀ : Subgroup G, E₀ ≤ K ∧ E₀ ≤ M ∧ E = imM hTM E₀ := by
-  refine ⟨(E.comap (puAmalgam hTM).ofA).map M.subtype, ?_, Subgroup.map_subtype_le _, ?_⟩
-  · rintro _ ⟨m, hm, rfl⟩
-    obtain ⟨m', hm', he⟩ := hE hm
-    have : m' = m := (puAmalgam hTM).ofA_injective he
-    subst this
-    exact hm'
-  · apply le_antisymm
-    · intro x hx
-      obtain ⟨m, -, rfl⟩ := hE hx
-      exact ⟨m, ⟨m, hx, rfl⟩, rfl⟩
-    · rw [imM_le_iff hTM (Subgroup.map_subtype_le _)]
-
-theorem card_imM {E : Subgroup G} (hE : E ≤ M) : Nat.card (imM hTM E) = Nat.card E := by
-  rw [imM, Subgroup.card_map_of_injective (puAmalgam hTM).ofA_injective]
-  exact Nat.card_congr (Subgroup.subgroupOfEquivOfLe hE).toEquiv
-
-theorem relIndex_imM {K E : Subgroup G} (hE : E ≤ M) :
-    (imM hTM K).relIndex (imM hTM E) = K.relIndex E := by
-  rw [imM, imM, Subgroup.relIndex_map_map_of_injective _ _ (puAmalgam hTM).ofA_injective,
-    Subgroup.relIndex_subgroupOf hE]
-
-theorem relIndex_centralizer_imM {U E : Subgroup G} (hU : U ≤ M) (hE : E ≤ M) :
-    (Subgroup.centralizer (imM hTM E : Set (puAmalgam hTM).Universal)).relIndex (imM hTM U) =
-      (Subgroup.centralizer (E : Set G)).relIndex U := by
-  rw [← Subgroup.inf_relIndex_right, inf_comm, ← imM_inf_centralizer hTM U hE,
-    relIndex_imM hTM hU, inf_comm, Subgroup.inf_relIndex_right]
-
 variable {L : Subgroup G}
-
-theorem puTrans_L_baseA [Finite G] (h : PUHyp M T L) :
-    puTrans h.le L (baseA (puAmalgam h.le)) = imM h.le L :=
-  puTrans_baseA h.le ((Subgroup.normal_subgroupOf_iff_le_normalizer h.L_le).2 h.le_normalizer)
-
-theorem qv_baseA_eq [Finite G] (h : PUHyp M T L) :
-    Qv (puAmalgam h.le) (baseA _) = imM h.le (pCoreOf 2 M) :=
-  puAmalgam.qv_baseA_eq_pCoreOf h.le h.isPGroup h.pCore_le
 
 theorem uSub_baseA [Finite G] (h : PUHyp M T L) :
     uSub h.le L (baseA (puAmalgam h.le)) = imM h.le (Uq M T L) := by
-  rw [uSub, puAmalgam.zm_baseA, puTrans_L_baseA h, Uq,
+  rw [uSub, puAmalgam.zm_baseA, S5.puTrans_L_baseA h, Uq,
     imM_commutator h.le (Z0q_le M T) h.L_le]
 
 theorem dSub_baseA [Finite G] (h : PUHyp M T L) :
     dSub h.le L (baseA (puAmalgam h.le)) = imM h.le (Dq M L) := by
-  rw [dSub, qv_baseA_eq h, puTrans_L_baseA h, Dq, imM_inf_centralizer h.le _ h.L_le]
-
-theorem xm_baseA_eq [Finite G] (h : PUHyp M T L) :
-    XM (puAmalgam h.le) (baseA _) = imM h.le (Xq M) := by
-  rw [puAmalgam.xm_baseA, h.normalCoreIn_eq]
-
-theorem stabCenter_baseA :
-    stabCenter (puAmalgam hTM) (baseA _) = imM hTM (M ⊓ Subgroup.centralizer (M : Set G)) := by
-  have hst := puAmalgam.stab_baseA hTM
-  ext x
-  constructor
-  · rintro ⟨y, hy, rfl⟩
-    have hyA : (y : (puAmalgam hTM).Universal) ∈ imM hTM M := hst ▸ y.2
-    obtain ⟨m, -, hm⟩ := hyA
-    refine ⟨m, ⟨m.2, Subgroup.mem_centralizer_iff.2 fun n hn => ?_⟩, hm⟩
-    have hn' : (puAmalgam hTM).ofA ⟨n, hn⟩ ∈ stab (puAmalgam hTM) (baseA _) := by
-      rw [hst]
-      exact ⟨⟨n, hn⟩, by simp, rfl⟩
-    have hc := Subgroup.mem_center_iff.1 hy ⟨_, hn'⟩
-    have hc' : (puAmalgam hTM).ofA ⟨n, hn⟩ * (puAmalgam hTM).ofA m =
-        (puAmalgam hTM).ofA m * (puAmalgam hTM).ofA ⟨n, hn⟩ := by
-      rw [hm]
-      exact congrArg Subtype.val hc
-    rw [← map_mul, ← map_mul] at hc'
-    exact congrArg Subtype.val ((puAmalgam hTM).ofA_injective hc')
-  · rintro ⟨m, ⟨-, hmC⟩, rfl⟩
-    have hmA : (puAmalgam hTM).ofA m ∈ stab (puAmalgam hTM) (baseA _) := by
-      rw [hst]
-      exact ⟨m, by simp, rfl⟩
-    refine ⟨⟨_, hmA⟩, Subgroup.mem_center_iff.2 fun y => ?_, rfl⟩
-    have hyA : (y : (puAmalgam hTM).Universal) ∈ imM hTM M := hst ▸ y.2
-    obtain ⟨n, -, hn⟩ := hyA
-    apply Subtype.ext
-    show (y : (puAmalgam hTM).Universal) * (puAmalgam hTM).ofA m =
-      (puAmalgam hTM).ofA m * (y : (puAmalgam hTM).Universal)
-    rw [← hn, ← map_mul, ← map_mul]
-    congr 1
-    apply Subtype.ext
-    exact (Subgroup.mem_centralizer_iff.1 hmC n n.2)
+  rw [dSub, S5.qv_baseA_eq h, S5.puTrans_L_baseA h, Dq, imM_inf_centralizer h.le _ h.L_le]
 
 end Base
 
 end S5B
 
 end CFSG.Quasithin.MS93
+
+end
+
+namespace CFSG.Quasithin.MS93.S310Q
+open CFSG.Quasithin
+open CFSG.Quasithin.Fan86.Univ
+open CFSG.Open hiding StatedSL StatedSp StatedSU StatedOmega StatedQuadMinus StatedQuadPlus StatedQuadOdd StatedScalars StatedClassicalModel StatedLieAdmissible
+open scoped commutatorElement
+variable {G : Type} [Group G] [Finite G] {M : Subgroup G} {T : Subgroup G} {L : Subgroup G}
+
+public theorem puTrans_perfect (h : PUHyp M T L) {ρ : Vtx (puAmalgam h.le)} (hρ : IsMVtx _ ρ) :
+    ⁅puTrans h.le L ρ, puTrans h.le L ρ⁆ = puTrans h.le L ρ := by
+  have hLn : (L.subgroupOf M).Normal :=
+    (Subgroup.normal_subgroupOf_iff_le_normalizer h.L_le).2 h.le_normalizer
+  obtain ⟨g, rfl⟩ := exists_smul_eq_of_isMVtx _ (PU.isMVtx_baseA _) hρ
+  rw [puTrans_smul h.le hLn, ← Subgroup.map_commutator, S5.puTrans_L_baseA h,
+    ← imM_commutator h.le h.L_le h.L_le, h.perfect]
+
+end CFSG.Quasithin.MS93.S310Q
+
+namespace CFSG.Quasithin.MS93.S510
+open CFSG.Quasithin
+open CFSG.Quasithin.Fan86.Univ
+open CFSG.Open hiding StatedSL StatedSp StatedSU StatedOmega StatedQuadMinus StatedQuadPlus StatedQuadOdd StatedScalars StatedClassicalModel StatedLieAdmissible
+variable {G : Type} [Group G] [Finite G] {M : Subgroup G} {T : Subgroup G} {L : Subgroup G} {F : Type} [Field F]
+
+public theorem stab_le_normalizer_uSub (h : PUHyp M T L) (δ : Vtx (puAmalgam h.le)) :
+    stab _ δ ≤ Subgroup.normalizer (S5.uSub h.le L δ : Set (puAmalgam h.le).Universal) := by
+  have hLn : (L.subgroupOf M).Normal :=
+    (Subgroup.normal_subgroupOf_iff_le_normalizer h.L_le).2 h.le_normalizer
+  exact stab_le_normalizer_of_smul _ (F := fun ρ => S5.uSub h.le L ρ)
+    (fun g ρ => S5B.uSub_smul h.le hLn g ρ) δ
+
+end CFSG.Quasithin.MS93.S510
+
+namespace CFSG.Quasithin.MS93.S310
+open CFSG.Quasithin
+open CFSG.Quasithin.Fan86.Univ
+open CFSG.Open hiding StatedSL StatedSp StatedSU StatedOmega StatedQuadMinus StatedQuadPlus StatedQuadOdd StatedScalars StatedClassicalModel StatedLieAdmissible
+open scoped commutatorElement
+variable {G : Type} [Group G] [Finite G] {M : Subgroup G} {T : Subgroup G} {L : Subgroup G}
+
+public theorem stab_le_normalizer_bSub (h : PUHyp M T L) (δ : Vtx (puAmalgam h.le)) :
+    stab _ δ ≤ Subgroup.normalizer (S5.bSub h.le L δ : Set (puAmalgam h.le).Universal) := by
+  have hLn : (L.subgroupOf M).Normal :=
+    (Subgroup.normal_subgroupOf_iff_le_normalizer h.L_le).2 h.le_normalizer
+  refine AGLEmbedding.le_normalizer_of_forall_map_conj_le fun g hg => ?_
+  rw [← S5B.bSub_smul h.le hLn, (mem_stab _).1 hg]
+
+end CFSG.Quasithin.MS93.S310

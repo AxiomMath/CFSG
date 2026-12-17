@@ -30,8 +30,8 @@ theorem tightlyEmbedded_of_isTI {B : Subgroup G} (hB2 : IsPGroup 2 B) (hB1 : B �
       apply hh
       have hle' : B ≤ conjSubgroup h⁻¹ B := h0.symm.le.trans inf_le_right
       have heq : conjSubgroup h⁻¹ B = B := (Subgroup.eq_of_le_of_card_ge hle'
-        (card_conjSubgroup h⁻¹ B).le).symm
-      have := conjSubgroup_eq_self_iff.mp heq
+        (Stroth80.natCard_conjSubgroup h⁻¹ B).le).symm
+      have := LargeExtraspecial.S9.TIX.conjSubgroup_eq_self_iff.mp heq
       simpa using (Subgroup.normalizer _).inv_mem this
 
 omit [Finite G] in

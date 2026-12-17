@@ -1,6 +1,8 @@
 module
 
 public import CFSG.HardMathSupport.Dickson.Sec6.I923Fam.TriD4Aux.G2Class
+import CFSG.Mathlib.Algebra.Divisibility.Finite
+import CFSG.Mathlib.Combinatorics.SimpleGraph.AdjMatrix
 
 public section
 
@@ -11,80 +13,12 @@ open CFSG.LieType.Chevalley (graphFixedRootGroup fieldActor fieldActor_one field
 open CFSG.Blueprint.Chevalley (TwistTag)
 
 
-theorem sfm4_cube_eq_one {p f : ℕ} {K : Type} [Field K] [Finite K]
-    (hK : Nat.card K = (p ^ f) ^ 3) {σ : K ≃+* K} (hσ : ∀ c, σ c = c ^ (p ^ f)) : σ ^ 3 = 1 := by
-  refine RingEquiv.ext fun c => ?_
-  simpa [pow_succ] using ringEquiv_cube_apply_eq hK hσ c
-
-theorem sfm4_frob_ne_one {p f : ℕ} (hp : p.Prime) (hf : 1 ≤ f) {K : Type} [Field K] [Finite K]
-    (hK : Nat.card K = (p ^ f) ^ 3) {σ : K ≃+* K} (hσ : ∀ c, σ c = c ^ (p ^ f)) : σ ≠ 1 := by
-  intro h1
-  have hroot : ∀ c : K, c ^ (p ^ f) = c := fun c => by
-    have := congrArg (fun τ : K ≃+* K => τ c) h1
-    simpa [hσ] using this
-  classical
-  have := Fintype.ofFinite K
-  have hQ : 1 < p ^ f := Nat.one_lt_pow (by omega) hp.one_lt
-  have hdeg : (Polynomial.X ^ (p ^ f) - Polynomial.X : Polynomial K).natDegree = p ^ f :=
-    Polynomial.natDegree_X_pow_sub_X hQ
-  have hne : (Polynomial.X ^ (p ^ f) - Polynomial.X : Polynomial K) ≠ 0 := by
-    intro h
-    rw [h, Polynomial.natDegree_zero] at hdeg
-    omega
-  have hsub : (Finset.univ : Finset K).val ⊆
-      (Polynomial.X ^ (p ^ f) - Polynomial.X : Polynomial K).roots := by
-    intro c _
-    rw [Polynomial.mem_roots hne, Polynomial.IsRoot.def, Polynomial.eval_sub, Polynomial.eval_pow,
-      Polynomial.eval_X, hroot c, sub_self]
-  have hle := Polynomial.card_le_degree_of_subset_roots hsub
-  rw [hdeg, Finset.card_univ, ← Nat.card_eq_fintype_card, hK] at hle
-  generalize p ^ f = x at hle hQ
-  have h2 : 2 ≤ x := hQ
-  nlinarith [Nat.mul_le_mul_left x h2, Nat.mul_le_mul_left (x * x) h2]
-
 theorem sfm4_fieldActor_pow {K : Type} [Field K] [Finite K] (σ δ : K ≃+* K) (n : ℕ) :
     fieldActor (t := TwistTag.D4) σ (δ ^ n) = fieldActor (t := TwistTag.D4) σ δ ^ n := by
   induction n with
   | zero => rw [pow_zero, pow_zero, fieldActor_one]
   | succ n ih =>
     rw [pow_succ δ n, fieldActor_mul, ih, pow_succ (fieldActor (t := TwistTag.D4) σ δ) n]
-
-theorem sfm4_cube_roots_cyclic {G : Type} [Group G] [Finite G] [IsCyclic G] {σ x : G}
-    (hσ3 : σ ^ 3 = 1) (hσ1 : σ ≠ 1) (hx : x ^ 3 = 1) : x = 1 ∨ x = σ ∨ x = σ ^ 2 := by
-  classical
-  have := Fintype.ofFinite G
-  have hσ2 : σ ^ 2 ≠ 1 := by
-    intro h
-    apply hσ1
-    have h4 : σ ^ 4 = σ := by rw [show (4 : ℕ) = 3 + 1 from rfl, pow_succ, hσ3, one_mul]
-    have h4' : σ ^ 4 = 1 := by rw [show (4 : ℕ) = 2 * 2 from rfl, pow_mul, h, one_pow]
-    exact h4.symm.trans h4'
-  have hss : σ ≠ σ ^ 2 := by
-    intro h
-    apply hσ1
-    have h' : σ * σ = σ * 1 := by rw [mul_one, ← pow_two]; exact h.symm
-    exact mul_left_cancel h'
-  have hne : (1 : G) ≠ σ := fun h => hσ1 h.symm
-  have hne' : (1 : G) ≠ σ ^ 2 := fun h => hσ2 h.symm
-  have hcard : ({1, σ, σ ^ 2} : Finset G).card = 3 :=
-    Finset.card_eq_three.2 ⟨1, σ, σ ^ 2, hne, hne', hss, rfl⟩
-  have hle : (Finset.univ.filter fun a : G => a ^ 3 = 1).card ≤ 3 :=
-    IsCyclic.card_pow_eq_one_le (by norm_num)
-  have hsub : ({1, σ, σ ^ 2} : Finset G) ⊆ Finset.univ.filter fun a : G => a ^ 3 = 1 := by
-    intro a ha
-    simp only [Finset.mem_insert, Finset.mem_singleton] at ha
-    rw [Finset.mem_filter]
-    refine ⟨Finset.mem_univ _, ?_⟩
-    rcases ha with rfl | rfl | rfl
-    · exact one_pow 3
-    · exact hσ3
-    · rw [← pow_mul, mul_comm, pow_mul, hσ3, one_pow]
-  have heq := Finset.eq_of_subset_of_card_le hsub (by rw [hcard]; exact hle)
-  have hxS : x ∈ Finset.univ.filter fun a : G => a ^ 3 = 1 := by
-    rw [Finset.mem_filter]
-    exact ⟨Finset.mem_univ _, hx⟩
-  rw [← heq] at hxS
-  simpa only [Finset.mem_insert, Finset.mem_singleton] using hxS
 
 theorem sfm4_fixSubgroup_sq {X : Type} [Group X] (α : MulAut X) (h : α ^ 3 = 1) :
     CFSG.HardMathSupport.Solomon.Coordinator.fixSubgroup (α ^ 2) =
@@ -174,7 +108,7 @@ theorem sfm4_factorization_two {n : ℕ} (hn : 1 ≤ n) :
     intro h
     have := Nat.odd_iff.1 hodd
     omega
-  rw [Nat.factorization_mul (by positivity) hne, Finsupp.add_apply,
+  rw [Nat.factorization_mul (by positivity) hne, add_apply,
     Nat.factorization_eq_zero_of_not_dvd hnd, add_zero, ← pow_mul,
     Nat.Prime.factorization_pow Nat.prime_two]
   simp [mul_comm]

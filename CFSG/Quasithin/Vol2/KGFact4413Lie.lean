@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.Vol2.Ch4Sec4W4413
 public import CFSG.Quasithin.Background.E2TwoCLie
+import CFSG.Shared.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -93,9 +94,9 @@ theorem stmt4_4_13Lie_of (hE : E22BorelFactsLie) (hNA : Lemma4413NALie) : Stmt4_
     have h444 := eq_commutator_sup_of_wielandt wielandtCoprimeProduct_holds hS2 hBo hBS
     have hBN : B ≤ Subgroup.normalizer ((pCoreOf 2 (S ⊔ B) : Subgroup G) : Set G) :=
       le_sup_right.trans (le_normalizer_pCoreOf 2 (S ⊔ B))
-    refine coe_mul_comm_of_eq_sup h444 (fun d hd => mem_normalizer_commutator
+    refine coe_mul_comm_of_eq_sup h444 (fun d hd => mem_normalizer_commutator'
         (hBN hd.1) (Subgroup.le_normalizer hd.1)) (fun x hx => ?_)
-      (fun x hx => mem_normalizer_commutator
+      (fun x hx => mem_normalizer_commutator'
         (le_sup_left.trans (le_normalizer_pCoreOf 2 (S ⊔ B)) hx.1) hx.2)
     exact mem_normalizer_inf hx.2
       (le_normalizer_centralizerSection' hMN (hSM hx.1))

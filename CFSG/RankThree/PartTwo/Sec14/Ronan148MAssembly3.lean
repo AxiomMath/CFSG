@@ -21,10 +21,7 @@ public import CFSG.RankThree.PartTwo.Sec4.Item426A6
 public import CFSG.RankThree.PartTwo.Sec4.Ronan148COpenLie
 public import CFSG.RankThree.PartTwo.Sec14.Ronan148DInvSyl
 public import CFSG.RankThree.PartTwo.Sec14.Ronan148DTwoON
-public import Certificates.Certificate2212
 public import Certificates.Certificate2217
-public import Certificates.Certificate3171
-public import Certificates.Certificate8136
 public import Certificates.Certificate8137
 public import Certificates.Certificate8138
 public import Certificates.Certificate8139
@@ -35,7 +32,6 @@ public import Certificates.Certificate8143
 public import Certificates.Certificate8144
 public import Certificates.Certificate8146
 public import Certificates.Certificate9127
-public import Certificates.Certificate9217
 public import Certificates.Certificate8166
 import CFSG.RankThree.PartTwo.Sec6.Item68
 import CFSG.RankThree.PartTwo.Sec6.Item612Local
@@ -64,9 +60,6 @@ public import CFSG.RankThree.PartTwo.Sec14.Ronan148APGLConj
 public import CFSG.RankThree.PartTwo.Sec14.Item148Res6ProofFieldTop
 public import CFSG.RankThree.PartTwo.Sec17.RouteForms
 public import CFSG.RankThree.PartTwo.Sec14.Item148StepPoint
-public import Certificates.Certificate3029
-public import Certificates.Certificate3086
-public import Certificates.Certificate3139
 import CFSG.RankThree.PartTwo.Sec14.Ronan148JGen
 import CFSG.RankThree.PartTwo.Sec14.Concl142Item
 import CFSG.RankThree.PartTwo.Sec14.Item148StepQuot
@@ -190,9 +183,7 @@ public import CFSG.RankThree.PartOne.Q1327T.Defs
 public import CFSG.RankThree.PartOne.Q1327T.ThetaLift
 public import CFSG.RankThree.PartOne.S15K.FixedWitt
 public import CFSG.RankThree.PartOne.S15K.LayerModel
-public import CFSG.RankThree.PartTwo.KFacts.KS116Proof
 public import CFSG.RankThree.PartTwo.Sec10.KS1012GL34.Maximal
-public import CFSG.RankThree.PartTwo.Sec11.Final1128Item1129
 public import CFSG.RankThree.PartTwo.Sec11.Final1128Item1130
 public import CFSG.RankThree.PartTwo.Sec11.Item1117ResProofSAlt
 public import CFSG.RankThree.PartTwo.Sec11.Item1118StepsProofChooseG
@@ -428,13 +419,7 @@ theorem item148NHJS14_of_frontier
   exact lB_eq_bot_of_not_allPointsHJ h134 CFSG.Sporadic.J2.isSimpleGroup_J2 h48 h415
     (KFacts.KS14.center_nativeJ2_eq_bot h415) h hNHJ hB
 
-theorem item148S14_holds
-    : Item148S14 := item148S14_of_frontier
-
-theorem item148NHJS14_holds
-    : Item148NHJS14 := item148NHJS14_of_frontier
-
 theorem item148R_holds
-    : Item148R := item148R_of_item148S14 item148S14_holds
+    : Item148R := item148R_of_item148S14 CFSG.RankThree.PartTwo.Sec14.Ronan148M.item148S14_of_frontier
 
 end CFSG.RankThree.PartTwo.Sec14.Ronan148M

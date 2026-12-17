@@ -1,6 +1,7 @@
 module
 
 public import Mathlib.GroupTheory.Sylow
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -19,30 +20,6 @@ theorem eq_one_or_eq_of_natCard_eq_two
   · exact Or.inl hq
   · right
     exact (hyuniq q hq).trans (hyuniq a ha).symm
-
-private theorem eq_generator_of_mem_zpowers_of_orderOf_eq_two
-    {L : Type*} [Group L] {v x : L}
-    (hv : orderOf v = 2)
-    (hxmem : x ∈ Subgroup.zpowers v) (hx : x ≠ 1) :
-    x = v := by
-  let oneZ : Subgroup.zpowers v := ⟨1, (Subgroup.zpowers v).one_mem⟩
-  let xZ : Subgroup.zpowers v := ⟨x, hxmem⟩
-  let vZ : Subgroup.zpowers v := ⟨v, Subgroup.mem_zpowers v⟩
-  have hcard : Nat.card (Subgroup.zpowers v) = 2 := by
-    rw [Nat.card_zpowers, hv]
-  obtain ⟨y, hy, hyuniq⟩ :=
-    (Nat.card_eq_two_iff' oneZ).mp hcard
-  have hxZ : xZ ≠ oneZ := by
-    intro h
-    exact hx (congrArg Subtype.val h)
-  have hvne : v ≠ 1 := by
-    intro hvone
-    rw [hvone, orderOf_one] at hv
-    norm_num at hv
-  have hvZ : vZ ≠ oneZ := by
-    intro h
-    exact hvne (congrArg Subtype.val h)
-  exact congrArg Subtype.val ((hyuniq xZ hxZ).trans (hyuniq vZ hvZ).symm)
 
 private theorem involutions_conjugate_of_card_eq_two_mul_odd
     {L : Type*} [Group L] [Finite L]
@@ -99,7 +76,7 @@ private theorem involutions_conjugate_of_card_eq_two_mul_odd
     have h := (MulAut.conj g).injective.ne huNe
     simpa using h
   exact ⟨g,
-    eq_generator_of_mem_zpowers_of_orderOf_eq_two hvOrder hug' hne⟩
+    eq_of_mem_zpowers_of_ne_one hvOrder hug' hne⟩
 
 theorem exists_ker_conjugator_of_odd_kernel_card_two
     {L Q : Type*} [Group L] [Group Q] [Finite L]

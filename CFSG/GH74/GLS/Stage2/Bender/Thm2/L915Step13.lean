@@ -3,6 +3,9 @@ module
 public import CFSG.GH74.GLS.Stage2.Bender.Thm2.L915Basic
 public import CFSG.GH74.GLS.Stage2.Bender.Thm1.Der613
 public import CFSG.GH74.GLS.Stage2.Bender.Thm2.L915Steps
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Shared.Mathlib.FieldTheory.Normal.Defs_7
 
 public section
 
@@ -34,7 +37,7 @@ theorem step9_13_of (h94 : Prop9_4) (h916 : Lemma9_16) (h611 : Step9_11) (h612 :
   have hXQ : X ≤ Q := hmin.X_le
   obtain ⟨⟨hXcard, hXinv⟩, -, -, -, he, -⟩ := h611 G z k S M p hC Q X hmin
   have hE : ExtraG p Q := extraG_of_isExtraspecial (h612 G z k S M p hC Q X hmin)
-  have hRQ : ⁅Q, zpowers z⁆ ≤ Q := commutator_le_left_of_normalizes (Subgroup.zpowers_le.mpr hzQ)
+  have hRQ : ⁅Q, zpowers z⁆ ≤ Q := commutator_le_left_of_le_normalizer (Subgroup.zpowers_le.mpr hzQ)
   have hR0 : ⁅Q, zpowers z⁆ ≠ ⊥ := fun h =>
     hmin.Q_mem.2.2.2.2.2 (commutator_zpowers_eq_bot_iff.mp h)
   have hRc : ⁅⁅Q, zpowers z⁆, zpowers z⁆ = ⁅Q, zpowers z⁆ :=
@@ -86,7 +89,7 @@ theorem step9_13_of (h94 : Prop9_4) (h916 : Lemma9_16) (h611 : Step9_11) (h612 :
     rw [h] at this
     exact Subgroup.mem_bot.mp this
   exact h916 G z k S M p hC (zpowers v) ⁅Q, zpowers z⁆
-    (Subgroup.zpowers_le.mpr ((hVQ.trans hQP) hvV)) hv0 (mem_normalizer_zpowers_of_comm hvz) hnot
+    (Subgroup.zpowers_le.mpr ((hVQ.trans hQP) hvV)) hv0 (LocalAnalysis.UniquenessCase.UC22.R847O3.mem_normalizer_zpowers_of_mul_comm hvz) hnot
     (le_inf (hRQ.trans hQP) ((le_centralizer_zpowers_of_mem hvR).trans
       (Subgroup.centralizer_le_normalizer _))) hR0 hRc hRN
 

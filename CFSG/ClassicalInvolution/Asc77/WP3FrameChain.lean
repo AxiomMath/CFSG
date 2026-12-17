@@ -3,6 +3,7 @@ module
 public import CFSG.ClassicalInvolution.Asc77.WP3FrameVertex
 public import CFSG.ClassicalInvolution.Asc77.WP3FrameOrbit
 import CFSG.ClassicalInvolution.Asc77.AscE187Img
+import CFSG.Mathlib.GroupTheory.IsSubnormal
 
 public section
 
@@ -56,7 +57,7 @@ theorem chainFrameHyp51z : ChainFrameHyp51z p f := by
     ExactLayer.mem_tqMembers_iff.mpr ⟨hd.memJ, hd.tq_z_J hp hq hΩ⟩
   refine FrameVertex.hyp51At_of_system_lin hp hq hΩ.conjInvariant hΩ.classical hs.below
     (ExactLayer.isPGroup_zpowers_of_sq_eq_one hd.hz.sq)
-    (Balance.not_subset_center_of_ne_one hs.nonabelian hd.hz.ne_one)
+    (not_subset_center_of_ne_one hs.nonabelian hd.hz.ne_one)
     (hd.isElemAbelian hp hΩ) (hd.natCard_eight hp hq hΩ) (Subgroup.subset_closure (by simp))
     hd.hz.ne_one (Subgroup.subset_closure (by simp)) hd.ht.ne_one (hd.t_ne_z hp hq hΩ) hzJ
     (isClassicalMember_of_twin hΩ hd.memJ hd.ht) hs.toral

@@ -179,7 +179,7 @@ theorem two_le_kap_U (hV : ∀ v : V, v ^ 2 = 1) (h : D214Hyp X A r) :
   obtain ⟨a, b, k⟩ := h.exists_klein hV
   obtain ⟨t, u, kt, h1, h2⟩ := exists_nontrivial_pair hV h k
   refine (two_le_kap_pair hV h kt h1 h2).trans (kap_mono A ?_)
-  exact sup_le (commV_mono (centR_le_pCoreOf X t)) (commV_mono (centR_le_pCoreOf X u))
+  exact sup_le (H13.Mat.commV_mono_mat (centR_le_pCoreOf X t)) (H13.Mat.commV_mono_mat (centR_le_pCoreOf X u))
 
 omit [Finite V] in
 theorem odd_card_of_isPGroup_odd {G : Type*} [Group G] [Finite G] {p : ℕ} (hp : p ≠ 2) [Fact p.Prime]
@@ -200,9 +200,9 @@ theorem D2_14_5 (hV : ∀ v : V, v ^ 2 = 1) (h : D214Hyp X A r) :
   rw [← commV_eq_commSub, top_inf_eq] at hsup hinf
   have hdir : IsDirectSum ⊤ (commV P) W₀ := ⟨hsup, hinf⟩
   have hAU : ∀ g ∈ A, ∀ w ∈ commV P, g w ∈ commV P := fun g hg w hw =>
-    commV_smul_mem (fun p hp => h.conj_mem hg hp) hw
+    commV_apply_mem_of_normalizes (fun p hp => h.conj_mem hg hp) hw
   have hAW : ∀ g ∈ A, ∀ w ∈ W₀, g w ∈ W₀ := fun g hg w hw =>
-    fixV_smul_mem (fun p hp => by
+    B69.mem_fixV_of_conj (fun p hp => by
       have := h.conj_mem (A.inv_mem hg) hp
       simpa using this) hw
   have hkap := kap_add hdir hAU hAW
@@ -259,7 +259,7 @@ theorem D2_14_5 (hV : ∀ v : V, v ^ 2 = 1) (h : D214Hyp X A r) :
     have hCcomm : ∀ g ∈ C, g * t = t * g := fun g hg =>
       (D2_14_1 hV h g (hCle hg) t htA).symm
     have hCW : ∀ g ∈ C, ∀ w ∈ W₀, g w ∈ W₀ := fun g hg w hw =>
-      fixV_smul_mem (fun q hq => by
+      B69.mem_fixV_of_conj (fun q hq => by
         have hgX : g⁻¹ ∈ X := X.inv_mem (hCX hg)
         have := (Subgroup.mem_normalizer_iff.mp (le_normalizer_pCoreOf 3 X hgX) q).mp hq
         simpa using this) hw

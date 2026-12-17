@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Quasithin.H13.L32A511Qc
+import CFSG.Mathlib.Algebra.Group.Basic
 
 public section
 
@@ -15,9 +16,6 @@ variable {G : Type*} [Group G]
 
 theorem coe_conjRes (D : Subgroup G) (g : G) (h : ∀ d ∈ D, g * d * g⁻¹ ∈ D) (d : ↥D) :
     ((conjRes D g h d : ↥D) : G) = g * d * g⁻¹ := rfl
-
-theorem pow_conj (g d : G) (n : ℕ) : g * d ^ n * g⁻¹ = (g * d * g⁻¹) ^ n := by
-  rw [← MulAut.conj_apply, map_pow, MulAut.conj_apply]
 
 theorem exists_good_elt [Finite G] {p : ℕ} (hp : p.Prime) (hp5 : 5 ≤ p) {D₁ Z₁ : Subgroup G}
     (hZD : Z₁ ≤ D₁) (hZc : ∀ z ∈ Z₁, ∀ d ∈ D₁, z * d = d * z)
@@ -238,7 +236,7 @@ theorem exists_good_elt [Finite G] {p : ℕ} (hp : p.Prime) (hp5 : 5 ≤ p) {D�
   have hd₄b : b₀ * d₄ * b₀⁻¹ = d₄ := by
     have e1 : b₀ * d₃ * b₀⁻¹ = ζ * d₃ := by rw [hζ]; group
     calc b₀ * d₄ * b₀⁻¹ = (b₀ * ζ ^ k₁ * b₀⁻¹) * (b₀ * d₃ * b₀⁻¹) := by rw [hd₄]; group
-      _ = (b₀ * ζ * b₀⁻¹) ^ k₁ * (ζ * d₃) := by rw [pow_conj, e1]
+      _ = (b₀ * ζ * b₀⁻¹) ^ k₁ * (ζ * d₃) := by rw [mul_pow_mul_inv, e1]
       _ = (ζ⁻¹) ^ k₁ * ζ * d₃ := by rw [hζb, mul_assoc]
       _ = d₄ := by rw [hζk, hd₄]
   obtain ⟨r₀, hr₀⟩ : ∃ r₀ : G, r₀ = d₄ * (s * d₄ * s⁻¹)⁻¹ := ⟨_, rfl⟩
@@ -255,8 +253,8 @@ theorem exists_good_elt [Finite G] {p : ℕ} (hp : p.Prime) (hp5 : 5 ≤ p) {D�
       _ = r₀ := by rw [hd₄b, hr₀]
   obtain ⟨r, hr⟩ : ∃ r : G, r = r₀ ^ k₁ := ⟨_, rfl⟩
   have hrD : r ∈ D₁ := hr ▸ D₁.pow_mem hr₀D k₁
-  have hrs : s * r * s⁻¹ = r⁻¹ := by rw [hr, pow_conj, hr₀s, inv_pow]
-  have hrb : b₀ * r * b₀⁻¹ = r := by rw [hr, pow_conj, hr₀b]
+  have hrs : s * r * s⁻¹ = r⁻¹ := by rw [hr, mul_pow_mul_inv, hr₀s, inv_pow]
+  have hrb : b₀ * r * b₀⁻¹ = r := by rw [hr, mul_pow_mul_inv, hr₀b]
   have himg : ((⟨r, hrD⟩ : ↥D₁) : ↥D₁ ⧸ N) = m' := by
     have h4 : ((⟨d₄, hd₄D⟩ : ↥D₁) : ↥D₁ ⧸ N) = m' := by
       rw [← hd₃, hmk]

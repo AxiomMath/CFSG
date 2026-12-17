@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Fin76b.Lemma69Def
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
 
 public section
 
@@ -119,7 +121,7 @@ theorem t_mem_S : t ∈ S := by
   have hR2 : IsPGroup 2 (S ⊔ zpowers t : Subgroup G) := h.S2.to_sup_of_normal_right' hZ2 hSn
   have := h.Smax _ hR2 (sup_le h.SC hzpC) le_sup_left
   rw [← this]
-  exact mem_sup_right (mem_zpowers t)
+  exact Subgroup.mem_sup_right (mem_zpowers t)
 
 theorem tD8 : ∃ eS : S ≃* DihedralGroup 4, (∀ x, x * eS ⟨t, h.t_mem_S⟩ = eS ⟨t, h.t_mem_S⟩ * x) ∧
     eS ⟨t, h.t_mem_S⟩ * eS ⟨t, h.t_mem_S⟩ = 1 ∧ eS ⟨t, h.t_mem_S⟩ ≠ 1 := by
@@ -295,7 +297,7 @@ theorem odd_mem_L {n : G} (hn : n ∈ centralizer ({z} : Set G)) (hodd : Odd (or
   rw [hcfg.cent_eq] at hn
   obtain ⟨a, ha, c, hc, rfl⟩ := exists_mul_of_mem_sup_of_le_centralizer
     (zpowers_le.2 hcfg.z_cent) hn
-  rcases mem_zpowers_sq_eq_one hcfg.z_sq hc with hc1 | hc1
+  rcases RankThree.GF2n.Smith81.LinCount.mem_zpowers_cases hcfg.z_sq hc with hc1 | hc1
   · subst hc1
     simpa using ha
   · subst hc1
@@ -328,7 +330,7 @@ theorem center_S {c : G} (hcS : c ∈ S) (hc : ∀ s ∈ S, c * s = s * c) : c =
 theorem cent_U {c : G} (hc : ∀ u ∈ S ⊔ E, c * u = u * c) : c = 1 ∨ c = t := by
   obtain ⟨N, hNn, hNodd, hNS, hNprod⟩ := h.odd
   have hcCE : c ∈ centralizer (E : Set G) :=
-    mem_centralizer_iff.2 fun e he => (hc e (mem_sup_right he)).symm
+    mem_centralizer_iff.2 fun e he => (hc e (Subgroup.mem_sup_right he)).symm
   have hmem : (⟨c, hcCE⟩ : ↥(centralizer (E : Set G))) ∈
       (N : Set ↥(centralizer (E : Set G))) *
         (S.subgroupOf (centralizer (E : Set G)) : Set ↥(centralizer (E : Set G))) := by
@@ -341,7 +343,7 @@ theorem cent_U {c : G} (hc : ∀ u ∈ S ⊔ E, c * u = u * c) : c = 1 ∨ c = t
   set n : G := (n' : G) with hn_def
   set s : G := (s' : G) with hs_def
   let zc : ↥(centralizer (E : Set G)) := ⟨z, h.SC h.zS⟩
-  have hcz : c * z = z * c := hc z (mem_sup_left h.zS)
+  have hcz : c * z = z * c := hc z (Subgroup.mem_sup_left h.zS)
   have hm1 : (zc⁻¹ * n'⁻¹ * zc⁻¹⁻¹) * n' ∈ N :=
     mul_mem (hNn.conj_mem _ (inv_mem hn') _) hn'
   have hmG : z⁻¹ * n⁻¹ * z * n = z⁻¹ * s * z * s⁻¹ := by
@@ -386,7 +388,7 @@ theorem cent_U {c : G} (hc : ∀ u ∈ S ⊔ E, c * u = u * c) : c = 1 ∨ c = t
       exact absurd hn_odd (by decide)
   have hcs : c = s := by rw [← hcns, hn1, one_mul]
   have hcS : c ∈ S := hcs ▸ hs
-  exact h.center_S hcS (fun u hu => hc u (mem_sup_left hu))
+  exact h.center_S hcS (fun u hu => hc u (Subgroup.mem_sup_left hu))
 
 
 

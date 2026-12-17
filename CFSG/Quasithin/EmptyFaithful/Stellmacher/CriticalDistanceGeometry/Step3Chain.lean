@@ -4,6 +4,9 @@ public import CFSG.Quasithin.EmptyFaithful.Stellmacher.CriticalDistanceGeometry.
 public import CFSG.Quasithin.EmptyFaithful.Stellmacher.CriticalDistanceGeometry.Step3Off15
 public import CFSG.Quasithin.EmptyFaithful.Stellmacher.CriticalDistanceGeometry.Step3Graph
 public import CFSG.Quasithin.EmptyFaithful.SzF53MDict
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.GroupTheory.Index
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Cyclic.Subgroup
 
 public section
 
@@ -24,7 +27,7 @@ theorem eq_of_le_of_relIndex_eq_fin {A B K : Subgroup G} (h : A ≤ B) (hBK : B 
     (he : A.relIndex K = B.relIndex K) : A = B := by
   have h1 := Subgroup.relIndex_mul_relIndex A B K h hBK
   have h2 : A.relIndex B = 1 := by
-    have hne := relIndex_ne_zero' B K
+    have hne := Stroth.s1_relIndex_ne_zero B K
     rw [he] at h1
     exact (Nat.mul_eq_right hne).mp h1
   exact le_antisymm h (Subgroup.relIndex_eq_one.mp h2)
@@ -86,48 +89,11 @@ theorem VhatData.map_conj_img {γ : Geo H M} (V : VhatData γ) (X : Subgroup G) 
   ext z
   simp [MulAut.conj_apply]
 
-theorem alt_le_img_oTwoRes {F : Subgroup G} {θ : ↥F →* Perm (Fin 5)}
-    (hθs : Function.Surjective θ) :
-    alternatingGroup (Fin 5) ≤ ((oTwoRes F).subgroupOf F).map θ := by
-  have hthree : ∀ τ : Perm (Fin 5), τ.IsThreeCycle →
-      ∃ o : G, o ∈ F ∧ (∃ m : ℕ, Odd m ∧ o ^ m = 1) ∧ ∃ ho : o ∈ F, θ ⟨o, ho⟩ = τ := by
-    intro τ hτ
-    obtain ⟨g, rfl⟩ := hθs τ
-    have hg : IsOfFinOrder (g : G) := (isOfFinOrder_of_finite g.1)
-    obtain ⟨j, m', hm', hm⟩ := Nat.exists_eq_two_pow_mul_odd (orderOf_pos (g : G)).ne'
-    have hτ3 : θ g ^ 3 = 1 := by
-      rw [← pow_orderOf_eq_one (θ g), hτ.orderOf]
-    refine ⟨(g : G) ^ (4 ^ j), F.pow_mem g.2 _, ⟨m', hm', ?_⟩, F.pow_mem g.2 _, ?_⟩
-    · rw [← pow_mul]
-      have : 4 ^ j * m' = 2 ^ j * m' * 2 ^ j := by
-        rw [show (4 : ℕ) = 2 * 2 by norm_num, mul_pow]; ring
-      rw [this, pow_mul, ← hm, pow_orderOf_eq_one, one_pow]
-    · show θ (g ^ 4 ^ j) = θ g
-      rw [map_pow]
-      have h4 : ∀ t : ℕ, θ g ^ (4 ^ t) = θ g := by
-        intro t
-        induction t with
-        | zero => simp
-        | succ t ih =>
-          rw [pow_succ, pow_mul, ih]
-          have : θ g ^ 4 = θ g := by
-            rw [show 4 = 3 + 1 by norm_num, pow_add, hτ3, one_mul, pow_one]
-          exact this
-      exact h4 j
-  rw [← Equiv.Perm.closure_three_cycles_eq_alternating, Subgroup.closure_le]
-  intro τ hτ
-  obtain ⟨o, hoF, hodd, ho, hθo⟩ := hthree τ hτ
-  exact ⟨⟨o, hoF⟩, Subgroup.mem_subgroupOf.mpr (Subgroup.subset_closure ⟨hoF, hodd⟩), hθo⟩
-
-omit [Finite G] in
-theorem fixSecIn_le_sec (A L N : Subgroup G) : fixSecIn A L N ≤ N :=
-  (Subgroup.closure_le _).mpr fun _ hx => hx.1
-
 @[expose] def Ctilde (γ : Geo H M) : Subgroup G := fixSecIn (oTwoRes (stab γ)) (Zv γ) (Vn γ)
 
 theorem VhatData.img_oTwoRes {γ : Geo H M} (V : VhatData γ) :
     V.img (oTwoRes (stab γ)) = alternatingGroup (Fin 5) := by
-  refine le_antisymm ?_ (alt_le_img_oTwoRes V.surj)
+  refine le_antisymm ?_ (S43.alt_le_map_oTwoRes V.surj)
   rintro _ ⟨z, hz, rfl⟩
   obtain ⟨hzF, hzA⟩ := psi_mem_alt_of_mem_oTwoRes V.ψ (Subgroup.mem_subgroupOf.mp hz)
   exact hzA
@@ -148,7 +114,7 @@ theorem index_Wv_le_card (P : CritPath α β α') (V : VhatData P.γ) :
   have hb := C.hb6
   rw [V.card_img (C.Wv_le_stab_γ P), Subgroup.inf_relIndex_left]
   exact Subgroup.relIndex_le_of_le_left
-    (Qv_le_stab_of_mem_nbrs C.hA (P.γ_adj (by omega))) (relIndex_ne_zero' _ _)
+    (Qv_le_stab_of_mem_nbrs C.hA (P.γ_adj (by omega))) (Stroth.s1_relIndex_ne_zero _ _)
 
 theorem chain_aux (P : CritPath α β α') (V : VhatData P.γ) :
     (fixW V.M5 (V.img (Wv α))).index = Nat.card (V.img (Wv α)) ∧
@@ -186,10 +152,10 @@ theorem chain_aux (P : CritPath α β α') (V : VhatData P.γ) :
   have e1 := V.secData.relIndex_fixSecIn hLX hWγ
   have i1 : (fixSecIn (Wv α) (Zv P.γ) (Vn P.γ)).relIndex (Vn P.γ) ≤
       (Vn P.γ ⊓ Subgroup.centralizer (Wv α : Set G)).relIndex (Vn P.γ) :=
-    Subgroup.relIndex_le_of_le_left hCF (relIndex_ne_zero' _ _)
+    Subgroup.relIndex_le_of_le_left hCF (Stroth.s1_relIndex_ne_zero _ _)
   have i2 : (Vn P.γ ⊓ Subgroup.centralizer (Wv α : Set G)).relIndex (Vn P.γ) ≤
       (Vn P.γ ⊓ Vn P.ε).relIndex (Vn P.γ) :=
-    Subgroup.relIndex_le_of_le_left hDC (relIndex_ne_zero' _ _)
+    Subgroup.relIndex_le_of_le_left hDC (Stroth.s1_relIndex_ne_zero _ _)
   have hne : V.img (Wv α) ≠ ⊥ := by
     intro h
     rw [h, Subgroup.card_bot] at ha
@@ -208,7 +174,7 @@ theorem card_img_edge (P : CritPath α β α') (V : VhatData P.γ) :
     Nat.card (V.img (stab P.γ ⊓ stab P.δ)) = 8 := by
   have hb := C.hb6
   rw [V.card_img inf_le_left]
-  exact relIndex_Qv_inf_false C.hA (mem_nbrs_comm (P.δ_adj (by omega)) : P.δ ∈ nbrs P.γ)
+  exact relIndex_Qv_inf_false C.hA (S42B1.nbrs_symm (P.δ_adj (by omega)) : P.δ ∈ nbrs P.γ)
     (C.vtype_γ P)
 
 theorem img_Wv_le_img_edge (P : CritPath α β α') (V : VhatData P.γ) :
@@ -312,7 +278,7 @@ theorem Zv_le_Ctilde (γ : Geo H M) : Zv γ ≤ Ctilde γ := by
 theorem Ctilde_normal (γ : Geo H M) : stab γ ≤ Subgroup.normalizer (Ctilde γ : Set G) := by
   have := (C.isSec_Vn γ).normal_subgroupOf
   have hLX := Zv_le_Vn_self C.hA γ
-  refine le_normalizer_of_conj_mem fun x hx c hc => ?_
+  refine CFSG.le_normalizer_of_conj fun x hx c hc => ?_
   rw [Ctilde, X1512.mem_fixSecIn hLX] at hc ⊢
   refine ⟨(Subgroup.mem_normalizer_iff.mp (stab_le_normalizer_Vn γ hx) c).mp hc.1,
     fun a ha => ?_⟩
@@ -365,7 +331,7 @@ theorem Ctilde_le_inter (P : CritPath α β α') (V : VhatData P.γ) :
   obtain ⟨-, hAB, -, -⟩ := C.off15_Wv P V
   obtain ⟨-, -, -, -, hFD, -⟩ := C.chain_aux P V
   intro x hx
-  have hxV : x ∈ Vn P.γ := fixSecIn_le_sec _ _ _ hx
+  have hxV : x ∈ Vn P.γ := S43.Even.EvenMod.fixSecIn_le _ _ _ hx
   obtain ⟨u, hu⟩ := V.secData.surj (QuotientGroup.mk (⟨x, hxV⟩ : ↥(Vn P.γ)))
   have h1 : u ∈ fixW V.M5 (alternatingGroup (Fin 5)) :=
     (V.mem_fixW_alt_iff hLX hu).mpr hx

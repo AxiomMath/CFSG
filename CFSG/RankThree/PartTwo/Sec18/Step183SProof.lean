@@ -4,6 +4,8 @@ public import CFSG.RankThree.PartTwo.Sec18.Item183NMProofStatements
 import CFSG.RankThree.PartTwo.Sec18.Item183NMProofTools
 import CFSG.RankThree.PartTwo.Sec18.Item181b
 public import CFSG.RankThree.PartTwo.Sec18.Statements
+import CFSG.Shared.GroupTheory.Fitting.CharacteristicP
+import CFSG.Shared.LocalAnalysis.RankThreeCoreUniqueness.LocalCore
 
 public section
 
@@ -62,7 +64,7 @@ theorem false_of_step183S (h1811 : Item181_1) (h1813 : Item181_3) (hS : Step183S
   have hO : inSubgroup (CFSG.pPrimeCore 3) N ≠ inSubgroup (CFSG.pPrimeCore 3) (N ⊓ M) :=
     fun heq => hne (le_antisymm (pCoreOf_inf_le_of_pPrimeCore_eq heq) hle)
   have hNtop : N ≠ ⊤ :=
-    ne_top_of_pCoreOf_ne_bot h.nonabelian (pCoreOf_ne_bot_of_isMaximalTwoLocal hN)
+    QuasithinUnique.ne_top_of_pCoreOf_ne_bot_of_simple h.nonabelian (pCoreOf_ne_bot_of_isMaximalTwoLocal hN)
   obtain ⟨L, hL, S₀, hS₀, hH⟩ := h1811 G A M h N hAN hNtop hO
   set H := L ⊔ A ⊔ S₀ with hHdef
   have hHN : H ≤ N := sup_le (sup_le (le_of_mem_oTwoComponentsIn hL) hAN)
@@ -93,7 +95,7 @@ theorem false_of_step183S (h1811 : Item181_1) (h1813 : Item181_3) (hS : Step183S
   have hON : CFSG.Open.pCoreOf 2 N ≤ H := hle.trans (by rw [hNM']; exact hTH)
   obtain ⟨P, hP1, hP2, hNP⟩ := hN.1
   have hF : CFSG.generalizedFitting H = CFSG.pCore 2 H :=
-    Item183NMProof.generalizedFitting_eq_of_pCoreOf_le h.charTwoType ⟨P, hP1, hP2, hNP⟩ hHN
+    Sec20.generalizedFitting_eq_of_pCoreOf_le h.charTwoType ⟨P, hP1, hP2, hNP⟩ hHN
       hON
   obtain ⟨⟨C, hCchar, hC1, hHC⟩, -⟩ := h1813 G A M h H hH hF
   set C' := C.map (CFSG.Open.pCoreOf 2 (H ⊓ M)).subtype with hC'
@@ -102,7 +104,7 @@ theorem false_of_step183S (h1811 : Item181_1) (h1813 : Item181_3) (hS : Step183S
     have hMO : M ≤ Subgroup.normalizer (CFSG.Open.pCoreOf 2 (H ⊓ M) : Set G) := by
       rw [hSeq]
       exact CFSG.LieType.BorelTits.le_normalizer_pCoreOf 2 M
-    exact hMO.trans (CFSG.LieType.BorelTits.normalizer_le_normalizer_map_of_characteristic C)
+    exact hMO.trans (Holt.General.NoRelevant.normalizer_le_normalizer_map C)
   have hC'1 : C' ≠ ⊥ := fun hb =>
     hC1 ((Subgroup.map_eq_bot_iff_of_injective C (Subgroup.subtype_injective _)).mp hb)
   have hC'2 : IsPGroup 2 C' :=

@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentInitial.BinarySymplecticSixAlternatingEightNextNormalizerJordan
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
 
 public noncomputable section
 
@@ -32,7 +33,7 @@ theorem card_tauSet_alt (φ : L ≃* bilinIsometryGroup b) {e : Basis (Fin 3 ⊕
       beta_reduce
       rw [← eq_altLabel_of_diag_eq_zero (B := Multiplicative.toAdd B) (funext hB), ofAdd_toAdd]
     · rintro ⟨v, rfl⟩
-      exact ⟨_, fun i => congrFun (symThreeDiag_altLabel v) i, rfl⟩
+      exact ⟨_, fun i => congrFun (CFSG.LocalAnalysis.ComponentInitial.BinarySymplecticSix.AlternatingEight.diag_altLabel v) i, rfl⟩
   rw [hset, Nat.card_range_of_injective fun v w h => DegreeEight.altLabel_injective
     (Multiplicative.ofAdd.injective (tauHom_injective φ he h)), natCard_vecThree]
 
@@ -119,10 +120,10 @@ theorem standard_binary_symplectic_six_alternating_eight_next_normalizer {G : Ty
     rw [← hKimg] at hj
     obtain ⟨k, hk, hkc⟩ := hj
     exact isElementaryAbelian_C₂ hzC hsup hinf hz hb hnd hV φ he halt' hC₂D hC₂ab hC₂R hC₂N
-      hC₂z hk.2 hkc (mul_self_of_isElementaryAbelian hKe hk)
+      hC₂z hk.2 hkc (Sporadic.LySchreier.ea_sq hKe hk)
   refine ⟨C₂, ?_⟩
   intro X K
-  have hzN : z ∈ N₂ := le_normalizer (mem_sup_right (mem_zpowers z))
+  have hzN : z ∈ N₂ := le_normalizer (Subgroup.mem_sup_right (mem_zpowers z))
   have hzX : z ∈ X := by
     change z ∈ normalizer (C₂ : Set G)
     rw [mem_normalizer_iff]
@@ -158,7 +159,7 @@ theorem standard_binary_symplectic_six_alternating_eight_next_normalizer {G : Ty
       pCore_eq_bot hzC hsup hinf hz hb hnd hV φ he halt' hC₂D hC₂c hC₂R hC₂z' hC₂z hC₂e hC₂N
         hC₂comm hzX⟩,
     hYeq, hbot, hKodd,
-    fun x hx y hy => hYab x (hYeq ▸ mem_sup_right hx) y (hYeq ▸ mem_sup_right hy),
+    fun x hx y hy => hYab x (hYeq ▸ Subgroup.mem_sup_right hx) y (hYeq ▸ Subgroup.mem_sup_right hy),
     hKn, hKinv, ⟨conjAutOf C₂, coe_conjAutOf_apply C₂, hκker⟩, hC₂z, hAc,
     hC₂comm.trans (tauSet_alt_eq_radI hzC hinf hz φ he).symm, card_tauSet_alt φ he,
     ⟨Ψ, hΨz, hΨA, hΨI⟩, fun hsimp hnab hXtop => ?_⟩

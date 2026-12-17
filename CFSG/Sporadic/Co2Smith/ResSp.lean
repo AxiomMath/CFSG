@@ -13,14 +13,6 @@ open scoped Matrix
 
 attribute [local irreducible] Matrix.instHMulOfFintypeOfMulOfAddCommMonoid
 
-theorem colsA_sp :
-    (colsMat Native.colsA)ᵀ * spJ * colsMat Native.colsA = spJ :=
-  Certificates.certificate16032.1
-
-theorem colsB_sp :
-    (colsMat Native.colsB)ᵀ * spJ * colsMat Native.colsB = spJ :=
-  Certificates.certificate16032.2
-
 theorem zetaB_apply
     (y : Fin 3 ⊕ Fin 3) : (zetaB y : V) = zetaV (finSumFinEquiv y) := by
   rw [zetaB, Module.Basis.reindex_apply, Equiv.symm_symm, zetaB6_apply]
@@ -60,10 +52,10 @@ theorem res_mem_of_colsMat
 
 theorem res_aE_mem :
     res ⟨aE, aE_mem_Cz⟩ ∈ StatedSp 3 (ZMod 2) :=
-  res_mem_of_colsMat res_aE colsA_sp
+  res_mem_of_colsMat res_aE CertificateChecks.Batch16032.colsA_sp_0
 
 theorem res_bE_mem :
     res ⟨bE, bE_mem_Cz⟩ ∈ StatedSp 3 (ZMod 2) :=
-  res_mem_of_colsMat res_bE colsB_sp
+  res_mem_of_colsMat res_bE CertificateChecks.Batch16032.colsB_sp_1
 
 end CFSG.Sporadic.Co2Smith

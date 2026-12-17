@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.UniquenessCase.UC1K45K22pNonA
 public import CFSG.HardMathSupport.Solomon.Coordinator.B0TSylow
 public import CFSG.LocalAnalysis.ComponentInitial.TwoPrimeSolvable
+import CFSG.Mathlib.GroupTheory.Sylow
+import CFSG.Shared.Mathlib.GroupTheory.Sylow_4
 
 public section
 
@@ -81,7 +83,7 @@ theorem exists_sylow_map_eq_inf {M : Type*} [Group M] [Finite M] {ℓ : ℕ} [Fa
     (Q : Sylow ℓ M) {N S : Subgroup M} [N.Normal] (hSN : (S.subgroupOf N).Normal)
     (hSle : S ≤ N) :
     ∃ P : Sylow ℓ ↥S, (P : Subgroup ↥S).map S.subtype = (Q : Subgroup M) ⊓ S := by
-  obtain ⟨QN, hQN⟩ := CFSG.HardMathSupport.Solomon.Coordinator.exists_sylow_inf_normal Q N
+  obtain ⟨QN, hQN⟩ := exists_sylow_inf_normal Q N
   have := hSN
   have hnorm : N ≤ Subgroup.normalizer (S : Set M) :=
     Subgroup.le_normalizer_of_normal_subgroupOf hSle

@@ -4,6 +4,7 @@ public import CFSG.CGT.PushingUpLit.CGT6K1.InnerBase
 public import CFSG.LocalAnalysis.SteinbergBMOddG2InnerFixedNoSimple
 import CFSG.LocalAnalysis.SteinbergBMEvenG2FixedNoNormalSL2
 import CFSG.Blueprint.LieModelAPI
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -14,12 +15,6 @@ open CFSG.Blueprint CFSG.Blueprint.Chevalley CFSG.Assembly.LowTwoRank
 theorem chevalleyG2Model_of_lieModel {D : Type} [Group D] {m p f : ℕ}
     (h : LieModel D .G2 m p f) : m = 0 ∧ ChevalleyExceptionalModel D .G2 p f :=
   (CFSG.Blueprint.LieModel.chevalleyExceptional_iff (by decide)).1 h
-
-theorem congr_ne_one_and_sq_eq_one_of_orderOf {G H : Type*} [Group G] [Group H] (ψ : G ≃* H)
-    {α : MulAut G} (hα : orderOf α = 2) :
-    MulAut.congr ψ α ≠ 1 ∧ MulAut.congr ψ α ^ 2 = 1 := by
-  rw [← MulEquiv.orderOf_eq (MulAut.congr ψ) α] at hα
-  exact ⟨fun h => by rw [h, orderOf_one] at hα; omega, hα ▸ pow_orderOf_eq_one _⟩
 
 theorem exists_normal_simple_fixed_congr {A B : Type*} [Group A] [Group B] (φ : A ≃* B)
     (α : MulAut A) (S : Subgroup (α.toMonoidHom.eqLocus (MonoidHom.id A))) (hSn : S.Normal)
@@ -45,7 +40,7 @@ theorem inner_G2_fixed_root_exclusion
     e.trans ((QuotientGroup.quotientMulEquivOfEq
       CFSG.LieType.Chevalley.center_adjointGroup_eq_bot).trans QuotientGroup.quotientBot)
   obtain ⟨x, rfl⟩ := hin
-  obtain ⟨hβ1, hβ2⟩ := congr_ne_one_and_sq_eq_one_of_orderOf ψ hα
+  obtain ⟨hβ1, hβ2⟩ := congr_ne_one_and_sq_eq_one ψ hα
   obtain ⟨hSs, hSnab, -⟩ := fixedRoot_simple hn hK hSα hSK
   obtain ⟨S', hS'n, hS's, hS'nab⟩ := exists_normal_simple_fixed_congr ψ _ _ hSn hSs hSnab
   refine CFSG.LocalAnalysis.SteinbergBM.not_normal_simple_of_inner_diagonal (g := ψ x) (a := 1)

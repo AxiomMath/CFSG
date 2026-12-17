@@ -1,6 +1,7 @@
 module
 
 public import CFSG.RankThree.GF2n.Stroth80.Sec108Phi
+import CFSG.Shared.Mathlib.GroupTheory.Index_3
 
 public section
 
@@ -51,7 +52,7 @@ private theorem phiMat_eq_zero_of_mem_Q (D : Sec108Data hc t Y)
   · rw [hφ]
     rfl
 
-private theorem sup_root_Q_le_ker (D : Sec108Data hc t Y)
+public theorem sup_root_Q_le_ker (D : Sec108Data hc t Y)
     (AM : Smith81.Smith23E1.ActionModel M Q Z) :
     (Y ⊔ Q).subgroupOf (hc.CN t) ≤ (D.phiHom AM).ker := by
   rw [Subgroup.subgroupOf_sup
@@ -106,21 +107,21 @@ private theorem card_subgroupOf_LB (D : Sec108Data hc t Y) :
   exact (Nat.card_congr (Subgroup.subgroupOfEquivOfLe
     (show LB M Q B ⊓ hc.CN t ≤ hc.CN t from inf_le_right)).toEquiv).trans D.card_LB_inf_CN
 
-private theorem card_sup_root_Q (D : Sec108Data hc t Y) :
+public theorem card_sup_root_Q (D : Sec108Data hc t Y) :
     Nat.card ↥(Y ⊔ Q) = Nat.card Z * Nat.card Q := by
   have hYcard : Nat.card Y = Nat.card Z := by
     obtain ⟨g, hg⟩ := D.sit.conj
-    rw [hg, card_conjSubgroup]
+    rw [hg, natCard_conjSubgroup]
   have hYN : Y ≤ Subgroup.normalizer (Q : Set G) :=
     ((smith_1_12 D.sit).1.trans inf_le_left).trans hc.hyp.Q_normal.2
-  have hprod := card_sup_mul_card_inf_of_normalizer (A := Q) (C := Y) hYN
+  have hprod := GroupTheory.card_sup_mul_card_inf_of_normalizes (A := Q) (B := Y) hYN
   have hbot : Q ⊓ Y = ⊥ := by
     rw [inf_comm]
     exact (smith_1_12 D.sit).2
   rw [hbot, hYcard, Subgroup.card_bot, mul_one] at hprod
   rw [sup_comm, hprod, Nat.mul_comm]
 
-private theorem card_subgroupOf_sup_root_Q (D : Sec108Data hc t Y) :
+public theorem card_subgroupOf_sup_root_Q (D : Sec108Data hc t Y) :
     Nat.card ((Y ⊔ Q).subgroupOf (hc.CN t)) = Nat.card Z * Nat.card Q :=
   (Nat.card_congr (Subgroup.subgroupOfEquivOfLe (sup_root_Q_le_CN D)).toEquiv).trans
     (card_sup_root_Q D)
@@ -130,7 +131,7 @@ theorem Sec108Data.card_range_phiHom_le (D : Sec108Data hc t Y)
     Nat.card (D.phiHom AM).range ≤ Nat.card Z ^ 3 := by
   have := hc.normal_Q_in_M
   have hNcard : Nat.card ↥(hc.CN t) = Nat.card Z ^ 4 * Nat.card Q := by
-    have h := bar_card_mul_card_of_le (M := M) (S := hc.CN t)
+    have h := Tim37.card_bar_mul_card_of_le (M := M) (S := hc.CN t)
       (Ctx.Q_le_CN hc D.good.1.mem_LB)
       (fun x hx => hc.Rt_le_M t (Ctx.mem_CN.mp hx).1)
     rw [D.card_bar_CN] at h

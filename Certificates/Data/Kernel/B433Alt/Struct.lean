@@ -336,3 +336,27 @@ end
 end CFSG.KC.B4A
 
 end
+
+namespace CFSG.KC.B4A
+
+public theorem sN_eq (v : Nat) (k : Nat → Nat) : sN v k = k v := by cases v <;> rfl
+
+end CFSG.KC.B4A
+
+namespace CFSG.KC.B4A
+
+public theorem ar_andB (a b : Bool) : andB a b = (a && b) := by cases a <;> rfl
+
+end CFSG.KC.B4A
+
+namespace CFSG.KC.B4A
+
+public theorem ar_orB (a b : Bool) : orB a b = (a || b) := by cases a <;> rfl
+
+end CFSG.KC.B4A
+
+namespace CFSG.KC.B4A
+
+public theorem ar_notB (a : Bool) : notB a = !a := by cases a <;> rfl
+
+end CFSG.KC.B4A

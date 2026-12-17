@@ -4,6 +4,7 @@ public import CFSG.Sporadic.HNSchreier.MaskCheck
 public import CFSG.Sporadic.HN.Local.Partitions
 public import CFSG.Sporadic.HN.F5Simple
 public import CFSG.Sporadic.Th.F2Spec
+import CFSG.Mathlib.Data.Bool.Basic
 
 public section
 
@@ -16,12 +17,6 @@ open CFSG.Sporadic.HNSchreier.Native CFSG.Sporadic.HN.Local Finset
 theorem mem_maskSet12 {m : ℕ} {i : Fin 12} : i ∈ maskSet12 m ↔ m.testBit i.val = true := by
   simp [maskSet12]
 
-theorem testBit_one_shiftLeft (s i : ℕ) : (1 <<< s).testBit i = decide (i = s) := by
-  rw [Nat.one_shiftLeft, Nat.testBit_two_pow]
-  by_cases h : i = s
-  · subst h; simp
-  · simp [h, Ne.symm h]
-
 theorem testBit_maskOfList (l : List ℕ) (i : ℕ) : (maskOfList l).testBit i = decide (i ∈ l) := by
   have key : ∀ (l : List ℕ) (m : ℕ), (l.foldl (fun m s => m ||| (1 <<< s)) m).testBit i =
       (m.testBit i || decide (i ∈ l)) := by
@@ -30,7 +25,7 @@ theorem testBit_maskOfList (l : List ℕ) (i : ℕ) : (maskOfList l).testBit i =
     | nil => intro m; simp
     | cons s l ih =>
       intro m
-      rw [List.foldl_cons, ih, Nat.testBit_or, testBit_one_shiftLeft]
+      rw [List.foldl_cons, ih, Nat.testBit_or, pow_testBit]
       by_cases h1 : i = s <;> by_cases h2 : i ∈ l <;> simp [h1, h2]
   rw [maskOfList, key]
   simp
@@ -47,7 +42,7 @@ theorem testBit_permMask (p : Array ℕ) (m j : ℕ) :
       intro acc
       rw [List.foldl_cons, ih]
       by_cases ha : m.testBit a = true
-      · rw [ite_eq_left ha, Nat.testBit_or, testBit_one_shiftLeft]
+      · rw [ite_eq_left ha, Nat.testBit_or, pow_testBit]
         constructor
         · rintro (h | h)
           · rcases Bool.or_eq_true_iff.1 h with h | h

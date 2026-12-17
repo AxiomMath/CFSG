@@ -7,6 +7,10 @@ public import CFSG.Quasithin.Vol2.KGFactLem1211G2
 public import CFSG.Quasithin.EmptyFaithful.LRed3FourB
 public import CFSG.Quasithin.EmptyFaithful.R3c2Types
 public import CFSG.Quasithin.Vol2.Ch4Sec3L436InspFFL3
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating.KleinFour
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Shared.Quasithin.Background.A3StructureDefs_11
+import CFSG.Shared.Quasithin.Background.A3StructureDefs_4
 
 public section
 
@@ -32,8 +36,8 @@ theorem exists_orderOf_nine {K : Type} [Group K] [Finite K] (hK : IsPSL 2 2 3 K)
   let P : Sylow 3 K := default
   have hP : Nat.card (P : Subgroup K) = 9 := by
     rw [P.card_eq_multiplicity, hcard, show (504 : ℕ) = 3 ^ 2 * 56 by norm_num,
-      Nat.factorization_mul (by norm_num) (by norm_num), Finsupp.add_apply,
-      Nat.factorization_pow, Finsupp.smul_apply, Nat.Prime.factorization_self Nat.prime_three,
+      Nat.factorization_mul (by norm_num) (by norm_num), add_apply,
+      Nat.factorization_pow, smul_apply, Nat.Prime.factorization_self Nat.prime_three,
       Nat.factorization_eq_zero_of_not_dvd (by norm_num : ¬ 3 ∣ 56)]
     norm_num
   by_contra hne
@@ -193,7 +197,7 @@ theorem false_of_alt {m : ℕ} (hm : m = 6 ∨ m = 7) (hn : 2 ≤ n)
   have hrank : 2 ≤ CFSG.Open.pRank 3 (⊤ : Subgroup ↥L) :=
     CFSG.Quasithin.R3c3.two_le_pRank_three_alt (by omega) e
   have : IsSimpleGroup (alternatingGroup (Fin m)) :=
-    CFSG.Quasithin.Vol2.Ch10.SecA.isSimpleGroup_alt (by omega)
+    QuasithinUnique.Bridge.alt_isSimple (by omega)
   have : IsSimpleGroup ↥L := isSimpleGroup_of_mulEquiv e
   have hlist : CFSG.Quasithin.H13.L34.ListOrd (Nat.card ↥L) := by
     rw [hcardL, CFSG.Quasithin.H13.L34.ListOrd]
@@ -270,7 +274,7 @@ theorem false_of_sl4 (hn : 2 ≤ n)
         ∃ (s : Bool) (q : ℕ), Int.ModEq 3 (q : ℤ) (if s then 1 else -1) ∧
           IsPSLEps3q s q S)) : False := by
   have hcardL : Nat.card ↥L = 20160 := by
-    rw [Nat.card_congr e.toEquiv, CFSG.Quasithin.R3c.card_statedSL_four_two]
+    rw [Nat.card_congr e.toEquiv, Open.StatedAPI.card_statedSL_four_zmod_two]
   have hcardK : Nat.card ↥K = 2 ^ n * (4 ^ n - 1) :=
     CFSG.Quasithin.F420.card_of_statedPSL_two_two hK
   have hdvd : 2 ^ n * (4 ^ n - 1) ∣ 2 ^ 6 * 315 := by
@@ -307,7 +311,7 @@ theorem false_of_sl5 (hn : 2 ≤ n)
         ∃ (s : Bool) (q : ℕ), Int.ModEq 3 (q : ℤ) (if s then 1 else -1) ∧
           IsPSLEps3q s q S)) : False := by
   have hcardL : Nat.card ↥L = 9999360 := by
-    rw [Nat.card_congr e.toEquiv, CFSG.Quasithin.R3c.card_statedSL_five_two]
+    rw [Nat.card_congr e.toEquiv, Open.StatedAPI.card_statedSL_five_zmod_two]
   have hcardK : Nat.card ↥K = 2 ^ n * (4 ^ n - 1) :=
     CFSG.Quasithin.F420.card_of_statedPSL_two_two hK
   have hdvd : 2 ^ n * (4 ^ n - 1) ∣ 2 ^ 10 * 9765 := by
@@ -366,7 +370,7 @@ theorem false_of_g2Two
   have hne : ((3 : ℕ), 3 ^ 1) ≠ (3, 2) := fun h => absurd (congrArg Prod.snd h) (by norm_num)
   have hPSU : IsPSU 3 3 1 ↥L := ⟨⟨Nat.prime_three, le_rfl, le_rfl, hne⟩, GaloisField 3 (2 * 1),
     inferInstance, inferInstance, hK9, ⟨e.trans eP.symm⟩⟩
-  have hcardL : Nat.card ↥L = 6048 := CFSG.Quasithin.SBc11.card_of_isPSU_three_three hPSU
+  have hcardL : Nat.card ↥L = 6048 := Vol2.Ch11.SecA.card_of_isPSU_three hPSU
   obtain ⟨eQ⟩ := CFSG.GH74.KGroups.U33.equiv_of_lieModel (K := ↥L) (Or.inl ⟨by decide, hPSU⟩)
   have hcardK : Nat.card ↥K = 2 ^ n * (4 ^ n - 1) :=
     CFSG.Quasithin.F420.card_of_statedPSL_two_two hK
@@ -396,7 +400,7 @@ theorem false_of_g2Two
     rw [hy, orderOf_injective θ hθ, orderOf_injective _ FFL3.diagHom_injective, hμ]
   let Q : Sylow 7 ↥L := Sylow.ofCard (Subgroup.zpowers y) (by
     rw [Nat.card_zpowers, hy7, hcardL, show (6048 : ℕ) = 7 * 864 by norm_num,
-      Nat.factorization_mul (by norm_num) (by norm_num), Finsupp.add_apply,
+      Nat.factorization_mul (by norm_num) (by norm_num), add_apply,
       Nat.Prime.factorization_self (by norm_num : Nat.Prime 7),
       Nat.factorization_eq_zero_of_not_dvd (by norm_num : ¬ 7 ∣ 864)]
     norm_num)

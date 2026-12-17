@@ -34,29 +34,8 @@ theorem swapL_rels : ∀ w ∈ yRels 4 3 3, w.map swapL ∈ yRels 4 3 3 ∨
 
 theorem swSpider_lt : ∀ c ∈ swSpider, c < 10 := by decide
 
-theorem evalWord_reverse {G : Type*} [Group G] {g : ℕ → G} (hg : ∀ c, g c * g c = 1)
-    (w : List ℕ) : evalWord g w.reverse = (evalWord g w)⁻¹ := by
-  induction w with
-  | nil => simp [evalWord]
-  | cons c w ih =>
-    rw [List.reverse_cons, evalWord, List.map_append, List.prod_append, ← evalWord, ih,
-      evalWord_cons, mul_inv_rev]
-    simp [inv_eq_of_mul_eq_one_right (hg c)]
-
 @[expose] noncomputable def T432 : Subgroup (YGroup 4 3 2) :=
   Subgroup.closure (yGen 4 3 2 '' {c | c < 10 ∧ c ≠ 7})
-
-theorem evalWord_comp {G : Type*} [Group G] (g : ℕ → G) (f : ℕ → ℕ) (w : List ℕ) :
-    evalWord (fun c => g (f c)) w = evalWord g (w.map f) := by
-  induction w with
-  | nil => rfl
-  | cons c w ih => rw [evalWord_cons, List.map_cons, evalWord_cons, ih]
-
-theorem evalWord_map_hom {G K : Type*} [Group G] [Group K] (f : G →* K) (g : ℕ → G)
-    (w : List ℕ) : f (evalWord g w) = evalWord (fun c => f (g c)) w := by
-  induction w with
-  | nil => simp
-  | cons c w ih => rw [evalWord_cons, map_mul, ih, evalWord_cons]
 
 @[expose] noncomputable def swGen (c : ℕ) : B433 := qB (yGen 4 3 3 (swapL c))
 
@@ -67,22 +46,22 @@ include hsw
 theorem swGen_rels : ∀ w ∈ yRels 4 3 3, evalWord swGen w = 1 := by
   intro w hw
   have h1 : evalWord swGen w = qB (evalWord (yGen 4 3 3) (w.map swapL)) := by
-    rw [← evalWord_comp, evalWord_map_hom]
+    rw [← evalWord_comp, omS_map_evalWord]
     rfl
   rw [h1]
   rcases swapL_rels w hw with h | h | h
   · rw [evalWord_yGen_of_mem h, map_one]
-  · rw [← List.reverse_reverse (w.map swapL), evalWord_reverse (yGen_mul_self 4 3 3),
+  · rw [← List.reverse_reverse (w.map swapL), Monster.GMS.R433Cover.evalWord_reverse_inv (yGen_mul_self 4 3 3),
       evalWord_yGen_of_mem h, inv_one, map_one]
-  · rw [h, ← hsw, psi, MonoidHom.comp_apply, evalWord_map_hom psiU, evalWord_map_hom qB,
-      evalWord_map_hom qB]
-    refine evalWord_congr fun c hc => ?_
+  · rw [h, ← hsw, psi, MonoidHom.comp_apply, omS_map_evalWord psiU, omS_map_evalWord qB,
+      omS_map_evalWord qB]
+    refine omS_evalWord_congr fun c hc => ?_
     rw [psiU_yGen (swSpider_lt c hc)]
 
 @[expose] noncomputable def sigmaU : U433 →* B433 :=
   PresentedGroup.toGroup (f := fun c : Fin (ngen 4 3 3) => swGen c) (by
     rintro x ⟨w, hw, rfl⟩
-    rw [lift_wordFG, evalWord_congr (g' := swGen)]
+    rw [lift_wordFG, omS_evalWord_congr (gen' := swGen)]
     · exact swGen_rels hsw w hw
     · intro c hc
       simp [lt_ngen_of_mem_yRels hw c hc])

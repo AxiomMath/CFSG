@@ -154,7 +154,7 @@ theorem perfAt_of {i : ℕ}
   simp only [Bool.and_eq_true] at hok
   obtain ⟨⟨hw, hwj⟩, hwk⟩ := hok
   unfold perf7At at hK
-  rw [strictF_eq, Bool.and_eq_true] at hK
+  rw [ThCent.L.strictF_eq7, Bool.and_eq_true] at hK
   obtain ⟨hc, he⟩ := hK
   have mw := mem_of_okReg hw
   have mc : ∀ r ∈ sWords[(sIdx[i]!).1]! ++ sWords[(sIdx[i]!).2]! ++ invW sWords[(sIdx[i]!).1]! ++

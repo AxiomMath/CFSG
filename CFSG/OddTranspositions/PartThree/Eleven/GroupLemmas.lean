@@ -7,19 +7,13 @@ public import Mathlib.GroupTheory.QuotientGroup.Basic
 
 import CFSG.Quasithin.Recognition.M12AscTrans
 import Mathlib.Tactic.Group
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
 namespace CFSG.OddTranspositions.PartThree
 
 open scoped commutatorElement
-
-private theorem s11g_isPGroup_zpowers_of_mul_self {X : Type*} [Group X] {a : X}
-    (ha : a * a = 1) : IsPGroup 2 (Subgroup.zpowers a) := by
-  have hdvd : orderOf a ∣ 2 := orderOf_dvd_of_pow_eq_one (by rw [pow_two]; exact ha)
-  rcases (Nat.dvd_prime Nat.prime_two).mp hdvd with h | h
-  · exact IsPGroup.of_card (n := 0) (by rw [Nat.card_zpowers, h, pow_zero])
-  · exact IsPGroup.of_card (n := 1) (by rw [Nat.card_zpowers, h, pow_one])
 
 theorem le_commutator_of_index_commutator_quotient {X : Type*} [Group X] [Finite X]
     (N : Subgroup X) [N.Normal] (hX : (commutator X).index ≤ 2)
@@ -103,7 +97,7 @@ theorem false_of_transfer {X : Type*} [Group X] [Finite X] (d₀ : X) (hd₀ : d
     refine ⟨fun _ => hSD g hgS hg, fun _ => hSD (a⁻¹ * g * a) ha ?_⟩
     exact hg.trans (isConj_iff.mpr ⟨a⁻¹, by rw [inv_inv]⟩)
   obtain ⟨a, ha⟩ : ∃ a : X, a⁻¹ * d₀ * a ∈ (S : Subgroup X) := by
-    have hP : IsPGroup 2 (Subgroup.zpowers d₀) := s11g_isPGroup_zpowers_of_mul_self hd₀
+    have hP : IsPGroup 2 (Subgroup.zpowers d₀) := isPGroup_two_zpowers_of_mul_self hd₀
     obtain ⟨Q₀, hQ₀⟩ := hP.exists_le_sylow
     obtain ⟨g, hg⟩ := MulAction.exists_smul_eq X Q₀ S
     refine ⟨g⁻¹, ?_⟩

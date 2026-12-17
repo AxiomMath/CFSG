@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.OddStandard.HigherRank.YamadaG23.YF3A1
 public import CFSG.LocalAnalysis.OddStandard.HigherRank.YamadaG23.YTdict2
+import CFSG.Mathlib.GroupTheory.GroupAction.Basic
 
 public section
 
@@ -52,26 +53,6 @@ theorem y5_T_cosets {s : Setting3 G L} {e : Setting3.Ext s} (hH : F33Hyp s e) :
   · exact Or.inl ⟨ha, hM⟩
   · exact Or.inr (Or.inl ⟨hb, hM⟩)
   · exact Or.inr (Or.inr ⟨Subgroup.mul_mem s.T (Subgroup.inv_mem s.T ha) hb, hM⟩)
-
-private theorem y5_mem_sup_zpowers_normal {H : Type*} [Group H] {c : H} {Z : Subgroup H}
-    (hZ : Subgroup.zpowers c ⊔ Z ≤ Subgroup.normalizer (Z : Set H)) {x : H}
-    (hx : x ∈ Subgroup.zpowers c ⊔ Z) :
-    ∃ k : ℤ, ∃ z ∈ Z, c ^ k * z = x := by
-  let M : Subgroup H := Subgroup.zpowers c ⊔ Z
-  have : (Z.subgroupOf M).Normal := Subgroup.normal_subgroupOf_of_le_normalizer hZ
-  have htop : (⊤ : Subgroup ↥M) = (Subgroup.zpowers c).subgroupOf M ⊔ Z.subgroupOf M := by
-    rw [← Subgroup.subgroupOf_sup (show Subgroup.zpowers c ≤ M from le_sup_left)
-      (show Z ≤ M from le_sup_right), Subgroup.subgroupOf_self]
-  have hxtop : (⟨x, hx⟩ : ↥M) ∈ (⊤ : Subgroup ↥M) := trivial
-  rw [htop] at hxtop
-  obtain ⟨y, hy, z, hz, hyz⟩ :=
-    (Subgroup.mem_sup_of_normal_right (s := (Subgroup.zpowers c).subgroupOf M)
-      (t := Z.subgroupOf M) (x := (⟨x, hx⟩ : ↥M))).mp hxtop
-  have hy' : (y : H) ∈ Subgroup.zpowers c := hy
-  obtain ⟨k, hk⟩ := Subgroup.mem_zpowers_iff.mp hy'
-  refine ⟨k, (z : H), hz, ?_⟩
-  rw [hk]
-  exact congrArg Subtype.val hyz
 
 theorem y5_mem_L_sup_t (s : Setting3 G L) {x : G} (hx : x ∈ L ⊔ zpowers s.t) :
     ∃ ℓ ∈ L, ∃ i : ℤ, x = ℓ * s.t ^ i := by

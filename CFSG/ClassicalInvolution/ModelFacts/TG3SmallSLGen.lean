@@ -3,6 +3,7 @@ module
 public import CFSG.LinearAlgebra.LinearGroups.Generation
 public import CFSG.ClassicalInvolution.Models.LinearPairs.Intrinsic
 public import CFSG.LocalAnalysis.ComponentClassification.CatalogueBHigherLinearAction
+import CFSG.Mathlib.Algebra.Group.Commutator
 
 public section
 
@@ -76,14 +77,6 @@ theorem sl4_T2_comm :
     sl4CxSL * (SpecialLinearGroup.transvection (show (2 : Fin 4) ≠ 0 by decide) (1 : K) *
       SpecialLinearGroup.transvection (show (3 : Fin 4) ≠ 1 by decide) (1 : K)) :=
   Matrix.SpecialLinearGroup.ext _ _ fun a b => congrFun (congrFun sl4_T2_mat a) b
-
-theorem commutatorElement_mul_of_commute {G : Type*} [Group G] {x y z : G} (hxz : Commute x z) :
-    ⁅x, y * z⁆ = ⁅x, y⁆ := by
-  simp only [commutatorElement_def]
-  have h : z * x⁻¹ = x⁻¹ * z := hxz.inv_left.eq.symm
-  calc x * (y * z) * x⁻¹ * (y * z)⁻¹ = x * y * (z * x⁻¹) * z⁻¹ * y⁻¹ := by group
-    _ = x * y * (x⁻¹ * z) * z⁻¹ * y⁻¹ := by rw [h]
-    _ = x * y * x⁻¹ * y⁻¹ := by group
 
 theorem sl4_std_gen (hK : ∀ c : K, c = 0 ∨ c = 1 ∨ c = -1) :
     Subgroup.centralizer ({sl4NegDiagSL} : Set SL(4, K)) ⊔
@@ -258,7 +251,7 @@ theorem sl4_gen (hK : ∀ c : K, c = 0 ∨ c = 1 ∨ c = -1) (hno : ∀ a : K, a
     obtain ⟨x, hx⟩ := Module.finrank_pos_iff_exists_ne_zero.mp this
     exact ⟨x, x.2, fun h => hx (Subtype.ext h)⟩
   have hf : ∀ v, Matrix.toLin' Jm (Matrix.toLin' Jm v) = -v := fun v => by
-    simp only [Matrix.toLin'_apply]
+    simp only [Matrix.toLin'_apply', Matrix.mulVecLin_apply]
     exact hJJ v
   have hind₁ : LinearIndependent K ![u, Jm *ᵥ u] :=
     linearIndependent_pair_of_end_sq_neg_one (Matrix.toLin' Jm) hf hno hu0

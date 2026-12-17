@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HNRecog.Section3.Orbits
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HNRecog.Section3.LocalGz
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -9,18 +10,13 @@ namespace CFSG.EvenSporadicStandard.HNRecog.Section3
 
 open CFSG.EvenSporadicStandard.HNRecog
 
-private theorem orderOf_eq_of_isConj {G : Type} [Group G] {u v : G} (h : IsConj u v) :
-    orderOf u = orderOf v := by
-  obtain ⟨c, hc⟩ := h
-  exact SemiconjBy.orderOf_eq (c : G) hc
-
 theorem isShapeCentralizerFiveB_of_orb5E {G : Type} [Group G] [Finite G] {a z : G} (h : IsF5Type a z)
     (hPar : ParityFacts a z) (hCls : GzClassFacts a z) (hT4 : TableIVFacts a z)
     (hT6 : TableVIFacts a z) {x : G} (hx : x ∈ orb5E a a) {s : G} (hs : IsConj a s)
     (hsx : s ∈ Gxy a x) : IsShapeCentralizerFiveB ↥(Gxy s (a * x)) := by
   have ha2 : a * a = 1 := by rw [← pow_two, ← h.orderOf_a, pow_orderOf_eq_one]
-  have hs_order : orderOf s = 2 := (orderOf_eq_of_isConj hs).symm.trans h.orderOf_a
-  have hx_order : orderOf x = 2 := (orderOf_eq_of_isConj hx.1.1).symm.trans h.orderOf_a
+  have hs_order : orderOf s = 2 := (orderOf_eq_of_isConj_class hs).symm.trans h.orderOf_a
+  have hx_order : orderOf x = 2 := (orderOf_eq_of_isConj_class hx.1.1).symm.trans h.orderOf_a
   have hs2 : s * s = 1 := by rw [← pow_two, ← hs_order, pow_orderOf_eq_one]
   have hx2 : x * x = 1 := by rw [← pow_two, ← hx_order, pow_orderOf_eq_one]
   have hax5 : orderOf (a * x) = 5 := hx.2.1
@@ -82,10 +78,10 @@ theorem isShapeCentralizerFiveB_of_orb5E {G : Type} [Group G] [Finite G] {a z : 
     fin_cases i
     · exfalso
       simp only [sSet] at hi
-      exact absurd ((orderOf_eq_of_isConj hi.2).symm.trans h.orderOf_a) (by rw [hax5]; norm_num)
+      exact absurd ((orderOf_eq_of_isConj_class hi.2).symm.trans h.orderOf_a) (by rw [hax5]; norm_num)
     · exfalso
       simp only [sSet] at hi
-      exact absurd ((orderOf_eq_of_isConj hi.2).symm.trans h.orderOf_z) (by rw [hax5]; norm_num)
+      exact absurd ((orderOf_eq_of_isConj_class hi.2).symm.trans h.orderOf_z) (by rw [hax5]; norm_num)
     · exfalso
       simp only [sSet] at hi
       have hcontra : orderOf ((a * x) ^ 2) = 2 := by rw [hi.2, hs_order]
@@ -94,7 +90,7 @@ theorem isShapeCentralizerFiveB_of_orb5E {G : Type} [Group G] [Finite G] {a z : 
     · exfalso
       simp only [sSet] at hi
       have hcontra : orderOf ((a * x) ^ 2) = 2 :=
-        (orderOf_eq_of_isConj hi.2).symm.trans h.orderOf_z
+        (orderOf_eq_of_isConj_class hi.2).symm.trans h.orderOf_z
       rw [h2ord] at hcontra
       norm_num at hcontra
     · exfalso
@@ -113,10 +109,10 @@ theorem isShapeCentralizerFiveB_of_orb5E {G : Type} [Group G] [Finite G] {a z : 
     fin_cases i
     · exfalso
       simp only [tSet] at hi
-      exact absurd ((orderOf_eq_of_isConj hi.2).symm.trans h.orderOf_a) (by rw [hax5]; norm_num)
+      exact absurd ((orderOf_eq_of_isConj_class hi.2).symm.trans h.orderOf_a) (by rw [hax5]; norm_num)
     · exfalso
       simp only [tSet] at hi
-      exact absurd ((orderOf_eq_of_isConj hi.2).symm.trans h.orderOf_z) (by rw [hax5]; norm_num)
+      exact absurd ((orderOf_eq_of_isConj_class hi.2).symm.trans h.orderOf_z) (by rw [hax5]; norm_num)
     · exfalso
       simp only [tSet] at hi
       exact absurd (hi.2.symm.trans hax5) (by norm_num)

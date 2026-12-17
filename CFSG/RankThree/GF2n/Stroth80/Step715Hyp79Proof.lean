@@ -137,7 +137,7 @@ theorem sec715_comm_CN_mem_Z0 [(Q.subgroupOf M).Normal] (h51 : Stroth51Statement
   have hcomm : ∀ x ∈ hc.CN t, ∀ y ∈ hc.CN t, ⁅x, y⁆ ∈ Z0 := fun x hx y hy =>
     hCommN G M Q Z B hc n t hs Z0 hZ0 (Subgroup.commutator_mem_commutator hx hy)
   have hKN : ∀ k ∈ NormH0 M Z Z0, ∀ x ∈ hc.CN t, k * x * k⁻¹ ∈ hc.CN t := fun k hk x hx =>
-    (Subgroup.mem_normalizer_iff.mp (conjSubgroup_eq_self_iff.mp
+    (Subgroup.mem_normalizer_iff.mp (LargeExtraspecial.S9.TIX.conjSubgroup_eq_self_iff.mp
       (sec7_conj_CN_eq hZt hZcard hc hs hZ0 hk)) x).mp hx
   have hKZ : ∀ k ∈ NormH0 M Z Z0, ∀ z ∈ Z0, k * z * k⁻¹ ∈ Z0 := fun k hk z hz =>
     (Subgroup.mem_normalizer_iff.mp hk.2 z).mp hz
@@ -165,7 +165,7 @@ theorem sec715_comm_CN_mem_Z0 [(Q.subgroupOf M).Normal] (h51 : Stroth51Statement
     simpa [mul_assoc] using h1
   have hCinv : ∀ k ∈ NormH0 M Z Z0, conjSubgroup k (secCentPre (O2NormPre M Q Z Z0) (hc.CN t)
       Z0 hNZ) = secCentPre (O2NormPre M Q Z Z0) (hc.CN t) Z0 hNZ := fun k hk =>
-    Subgroup.eq_of_le_of_card_ge (hle k hk) (by rw [card_conjSubgroup])
+    Subgroup.eq_of_le_of_card_ge (hle k hk) (by rw [natCard_conjSubgroup])
   rcases hIrr _ hZC (fun x hx => hx.1) hCinv with h | h
   · exfalso
     have hyC : y ∈ secCentPre (O2NormPre M Q Z Z0) (hc.CN t) Z0 hNZ := ⟨hyN, hyD⟩
@@ -209,7 +209,7 @@ theorem sec715_comm_Z0_mem_Q [(Q.subgroupOf M).Normal] (h34 : Stroth34Statement)
       c • ψ ((ρ (QuotientGroup.mk' (Q.subgroupOf M) dm)).toAdd e) := by
     intro e
     have h1 := hc' ((ρ (QuotientGroup.mk' (Q.subgroupOf M) dm)).toAdd e)
-    rw [act_mul_apply, act_mul_apply, ← act_mul_apply ρ _ (QuotientGroup.mk' (Q.subgroupOf M) dm),
+    rw [toAdd_mul_apply, toAdd_mul_apply, ← toAdd_mul_apply ρ _ (QuotientGroup.mk' (Q.subgroupOf M) dm),
       inv_mul_cancel, map_one] at h1
     have h2 : (ρ (QuotientGroup.mk' (Q.subgroupOf M) tm)).toAdd e = e + ψ e := by
       rw [hψ]
@@ -225,7 +225,7 @@ theorem sec715_comm_Z0_mem_Q [(Q.subgroupOf M).Normal] (h34 : Stroth34Statement)
     | zero => intro e; simp
     | succ j ih =>
       intro e
-      rw [pow_succ, act_mul_apply, act_mul_apply, hkey, hS.lin _ (hdH j), ih, smul_smul,
+      rw [pow_succ, toAdd_mul_apply, toAdd_mul_apply, hkey, hS.lin _ (hdH j), ih, smul_smul,
         pow_succ']
   have hdk : QuotientGroup.mk' (Q.subgroupOf M) dm ^ 2 ^ k = 1 := by
     rw [← map_pow]
@@ -257,31 +257,9 @@ theorem sec715_comm_Z0_mem_Q [(Q.subgroupOf M).Normal] (h34 : Stroth34Statement)
   have hcomm : QuotientGroup.mk' (Q.subgroupOf M) zm * QuotientGroup.mk' (Q.subgroupOf M) dm =
       QuotientGroup.mk' (Q.subgroupOf M) dm * QuotientGroup.mk' (Q.subgroupOf M) zm := by
     refine hρinj _ _ fun e => ?_
-    rw [act_mul_apply, act_mul_apply, hcz, hcz, map_add, hS.lin _ (by simpa using hdH 1),
+    rw [toAdd_mul_apply, toAdd_mul_apply, hcz, hcz, map_add, hS.lin _ (by simpa using hdH 1),
       hkey, hc1, one_smul]
-  exact (mk_commute_iff zm dm).mp hcomm
-
-theorem sec715_CN_le_O2NormPre [(Q.subgroupOf M).Normal] (h34 : Stroth34Statement)
-    (h51 : Stroth51Statement) (hA : Sec7AExistsStatement) (hZt : Sec7ZtStatement)
-    (hZcard : Sec7ZCardStatement) (hc : Ctx M Q Z B) {n : ℕ} {t : G} (hs : Sec7Hyp hc n t)
-    {Z0 : Subgroup G} (hZ0 : IsCentrePre Z0 (Rt M (LB M Q B) t) Q) :
-    hc.CN t ≤ O2NormPre M Q Z Z0 := by
-  intro m hm
-  have hmR : m ∈ Rt M (LB M Q B) t := (Ctx.mem_CN.mp hm).1
-  have hmM : m ∈ M := hc.Rt_le_M t hmR
-  have hmK : m ∈ NormH0 M Z Z0 := sec8_Rt_le_NormH0 hc hZ0 hmR
-  let mm : ↥M := ⟨m, hmM⟩
-  have hH : QuotientGroup.mk' (Q.subgroupOf M) mm ∈ bar M Q (H0 M Z) :=
-    Subgroup.mem_map.mpr ⟨mm, Subgroup.mem_subgroupOf.mpr hmK.1, rfl⟩
-  have hK : (⟨QuotientGroup.mk' (Q.subgroupOf M) mm, hH⟩ : Hbar M Q Z) ∈ MbarPrime M Q Z Z0 :=
-    Subgroup.mem_subgroupOf.mpr
-      (Subgroup.mem_map.mpr ⟨mm, Subgroup.mem_subgroupOf.mpr hmK, rfl⟩)
-  have hmem : (⟨⟨QuotientGroup.mk' (Q.subgroupOf M) mm, hH⟩, hK⟩ : ↥(MbarPrime M Q Z Z0)) ∈
-      pCore 2 ↥(MbarPrime M Q Z Z0) :=
-    CN_le_pCore_two_MbarPrime h34 h51 hA hZt hZcard hc hs hZ0
-      (Subgroup.mem_subgroupOf.mpr (Subgroup.mem_subgroupOf.mpr
-        (Subgroup.mem_map.mpr ⟨mm, Subgroup.mem_subgroupOf.mpr hm, rfl⟩)))
-  exact mem_O2NormPre.mpr ⟨hmM, _, hmem, rfl⟩
+  exact (caseA2_commute_iff zm dm).mp hcomm
 
 theorem sec715_O2NormPre_le_CN [(Q.subgroupOf M).Normal] (h34 : Stroth34Statement)
     (h310chi : Stroth310ChiStatement) (h51 : Stroth51Statement) (hA : Sec7AExistsStatement)
@@ -301,7 +279,7 @@ theorem sec715_O2NormPre_le_CN [(Q.subgroupOf M).Normal] (h34 : Stroth34Statemen
   have hQN : Q ≤ hc.CN t := hc.Q_le_CN' ht
   have hNR : ∀ m ∈ hc.CN t, m ∈ Rt M (LB M Q B) t := fun m hm => (Ctx.mem_CN.mp hm).1
   have hND : hc.CN t ≤ O2NormPre M Q Z Z0 :=
-    sec715_CN_le_O2NormPre h34 h51 hA hZt hZcard hc hs hZ0
+    sec713_CN_le_O2NormPre h34 h51 hA hZt hZcard hc hs hZ0
   have hxM : x ∈ M := (hDK hx).1.1
   have hxN := sec715_comm_CN_mem_Z0 h51 hA hZt hZcard hCommN hc hs hZ0 hIrr x hx
   have hx2 : ∃ k : ℕ, x ^ 2 ^ k ∈ Q := by
@@ -327,7 +305,7 @@ theorem sec715_O2NormPre_le_CN [(Q.subgroupOf M).Normal] (h34 : Stroth34Statemen
     intro a ha b hb
     obtain ⟨a', ha', rfl⟩ := mem_bar_iff_exists_lift.mp ha
     obtain ⟨b', hb', rfl⟩ := mem_bar_iff_exists_lift.mp hb
-    exact (mk_commute_iff a' b').mpr (hZ0.comm_mem ha' (hNR _ hb'))
+    exact (caseA2_commute_iff a' b').mpr (hZ0.comm_mem ha' (hNR _ hb'))
   have hZ2' : ∀ a ∈ bar M Q Z0, a * a = 1 := by
     intro a ha
     obtain ⟨a', ha', rfl⟩ := mem_bar_iff_exists_lift.mp ha
@@ -347,7 +325,7 @@ theorem sec715_O2NormPre_le_CN [(Q.subgroupOf M).Normal] (h34 : Stroth34Statemen
   have hxZ' : ∀ a ∈ bar M Q Z0, Commute a (QuotientGroup.mk' (Q.subgroupOf M) xm) := by
     intro a ha
     obtain ⟨a', ha', rfl⟩ := mem_bar_iff_exists_lift.mp ha
-    exact (mk_commute_iff a' xm).mpr (hxZ _ ha')
+    exact (caseA2_commute_iff a' xm).mpr (hxZ _ ha')
   have hy3' : QuotientGroup.mk' (Q.subgroupOf M) ym ^ 3 = 1 := by
     rw [← map_pow]
     exact (QuotientGroup.eq_one_iff _).mpr (Subgroup.mem_subgroupOf.mpr (by simpa using hy3))
@@ -360,12 +338,12 @@ theorem sec715_O2NormPre_le_CN [(Q.subgroupOf M).Normal] (h34 : Stroth34Statemen
   have hyZ' : ∀ a ∈ bar M Q Z0, Commute (QuotientGroup.mk' (Q.subgroupOf M) ym) a := by
     intro a ha
     obtain ⟨a', ha', rfl⟩ := mem_bar_iff_exists_lift.mp ha
-    exact ((mk_commute_iff a' ym).mpr (hZ0.comm_mem ha' hyR)).symm
+    exact ((caseA2_commute_iff a' ym).mpr (hZ0.comm_mem ha' hyR)).symm
   have hyC' : ∀ m ∈ bar M Q (hc.CN t), Commute (QuotientGroup.mk' (Q.subgroupOf M) ym) m →
       m ∈ bar M Q Z0 := by
     intro m hm hcm
     obtain ⟨m', hm', rfl⟩ := mem_bar_iff_exists_lift.mp hm
-    exact mem_bar_iff_exists_lift.mpr ⟨m', hyC _ hm' ((mk_commute_iff ym m').mp hcm), rfl⟩
+    exact mem_bar_iff_exists_lift.mpr ⟨m', hyC _ hm' ((caseA2_commute_iff ym m').mp hcm), rfl⟩
   have hxy' : ⁅(QuotientGroup.mk' (Q.subgroupOf M) xm)⁻¹,
       (QuotientGroup.mk' (Q.subgroupOf M) ym)⁻¹⁆ ∈ bar M Q (hc.CN t) := by
     rw [← map_inv, ← map_inv, ← map_commutatorElement]
@@ -388,7 +366,7 @@ theorem sec715_O2NormPre_le_CN [(Q.subgroupOf M).Normal] (h34 : Stroth34Statemen
         QuotientGroup.mk' (Q.subgroupOf M) xm * dbar⁻¹ * dbar := by group
     rw [e]
     exact (bar M Q (hc.CN t)).mul_mem (hZN' hkZ) hdN
-  exact (mk_mem_bar_iff_sec4 hQN xm).mp hxbar
+  exact (mk_mem_bar_iff hQN xm).mp hxbar
 
 theorem sec715_fstar_eq_CN [(Q.subgroupOf M).Normal] (h34 : Stroth34Statement)
     (h51 : Stroth51Statement) (hA : Sec7AExistsStatement) (hZt : Sec7ZtStatement)
@@ -444,7 +422,7 @@ theorem sec715_isMaxAbNormalMod [(Q.subgroupOf M).Normal] (hc : Ctx M Q Z B) {t 
   have hKM : NormH0 M Z Z0 ≤ M := fun x hx => hx.1.1
   have hQN : Q ≤ hc.CN t := hc.Q_le_CN' ht
   refine ⟨hZK, fun x hx y hy => hZ0.comm_mem hx (hZ0.le hy),
-    fun k hk => conjSubgroup_eq_self_iff.mpr hk.2, ?_⟩
+    fun k hk => LargeExtraspecial.S9.TIX.conjSubgroup_eq_self_iff.mpr hk.2, ?_⟩
   intro A hZA hAK hAn hAab
   have hAN : A ≤ hc.CN t := step716_le_of_fstar hKM hQN hAK hAn hAab hF
   rcases hIrr A hZA hAN hAn with h | h
@@ -510,21 +488,21 @@ theorem step7HypSub_of_irr [(Q.subgroupOf M).Normal] (h34 : Stroth34Statement)
       have h1 : QuotientGroup.mk' (Q.subgroupOf (H0 M Z)) ⟨u, hZ0H0 hu⟩ ∈ A :=
         hVA (Subgroup.mem_map_of_mem _ (Subgroup.mem_subgroupOf.mpr hu))
       rw [← hbarA] at h1
-      exact (mk_mem_bar_iff_sec4 hQA' _).mp h1
+      exact (mk_mem_bar_iff hQA' _).mp h1
     have hA'N : A' ≤ hc.CN t := by
       intro u hu
       have h1 : QuotientGroup.mk' (Q.subgroupOf (H0 M Z)) ⟨u, hA'H0 hu⟩ ∈
           bar (H0 M Z) Q (hc.CN t) :=
         hAN (hbarA ▸ Subgroup.mem_map_of_mem _ (Subgroup.mem_subgroupOf.mpr hu))
-      exact (mk_mem_bar_iff_sec4 hQCN _).mp h1
+      exact (mk_mem_bar_iff hQCN _).mp h1
     have hA'ne : A' ≠ hc.CN t := fun h => hANe (by rw [← hbarA, h])
     have hKinv : ∀ k ∈ NormH0 M Z Z0, conjSubgroup k A' = A' := by
       intro k hk
       have h1 := mk_mem_normalizer_bar_of_normalizer (M := H0 M Z) hQZ0 ⟨k, hk.1⟩ hk.2
       have h2 := hAinv _ (mem_NormIn.mpr ⟨Subgroup.mem_top _, h1⟩)
       rw [← hbarA] at h2
-      exact conjSubgroup_eq_self_iff.mpr
-        (mem_normalizer_of_mk_mem_normalizer_bar (M := H0 M Z) hQA' hA'H0 ⟨k, hk.1⟩ h2)
+      exact LargeExtraspecial.S9.TIX.conjSubgroup_eq_self_iff.mpr
+        (mem_normalizer_of_mk_mem_normalizer (M := H0 M Z) hQA' hA'H0 ⟨k, hk.1⟩ h2)
     have hA'Z0 : A' = Z0 := (hIrr A' hZ0A hA'N hKinv).resolve_right hA'ne
     have hab : ∀ x ∈ A', ∀ y ∈ A', ⁅x, y⁆ ∈ Q := by
       rw [hA'Z0]

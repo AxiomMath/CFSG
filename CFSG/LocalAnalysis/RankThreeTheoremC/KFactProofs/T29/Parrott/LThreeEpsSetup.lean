@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LocalAnalysis.RankThreeTheoremC.KFactProofs.T29.Parrott.LThreeEpsGroup
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 
@@ -31,7 +33,7 @@ theorem T29Setup.centralizer_le_of_card_pCore (h : T29Setup X L x)
   · rw [h.centralizer_eq_bot hZ]
     exact bot_le
   set Z : Subgroup X := (center ↥L).map L.subtype with hZdef
-  have hZn : Z.Normal := normal_map_center_subtype L
+  have hZn : Z.Normal := map_center_normal L
   have hZp : IsPGroup 3 Z := h.center_isPGroup.map L.subtype
   have hZO : Z ≤ CFSG.pCore 3 X := normal_pGroup_le_pCore 3 Z hZn hZp
   have hZL : Z ≤ L := Subgroup.map_subtype_le _
@@ -145,7 +147,7 @@ theorem three_le_of_mem_normal_E9 (hX : CFSG.Open.pRank 3 (⊤ : Subgroup X) = 3
     rw [h2]
     exact inv_mem h1
   have huV : u ∈ normalizer (V : Set X) := by
-    refine mem_normalizer_of_conj_mem fun v hv => ?_
+    refine mem_normalizer_of_forall fun v hv => ?_
     have h1 : u * v * u⁻¹ = (u * v * u⁻¹ * v⁻¹) * v := by group
     rw [h1]
     refine mul_mem ?_ hv

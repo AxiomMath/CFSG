@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.U33.Sec4B.SbZ4SK
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
 
 public section
 
@@ -45,7 +46,7 @@ theorem tau_ttau_not_conj : (∀ g : G, g * t * g⁻¹ ≠ tau) ∧ ∀ g : G, g
     exact hp.tau_not_mem_Q (hp.V_le_Q hv)
 
 theorem conj_t_eq {g : G} (hg : g * t * g⁻¹ ∈ closure ({t, tau} : Set G)) : g * t * g⁻¹ = t := by
-  rcases (S4B.mem_closure_pair_of_invol hp.t_mul_self hp.tau_mul_self hp.t_comm_tau).mp hg with
+  rcases (mem_closure_pair_of_invol hp.t_mul_self hp.tau_mul_self hp.t_comm_tau).mp hg with
     h | h | h | h
   · exfalso
     have ht1 : t = 1 := by
@@ -79,7 +80,7 @@ theorem conj_cent_Y {n a : G} (hn : n ∈ normalizer ((ctxQ t tau x₁ x₂ rho 
 
 theorem conj_tau_eq {n : G} (hn : n ∈ normalizer ((ctxQ t tau x₁ x₂ rho : Subgroup G) : Set G))
     (h : n * tau * n⁻¹ ∈ closure ({t, tau} : Set G)) : n * tau * n⁻¹ = tau := by
-  rcases (S4B.mem_closure_pair_of_invol hg.t_mul_self hg.tau_mul_self hg.t_comm_tau).mp h with
+  rcases (mem_closure_pair_of_invol hg.t_mul_self hg.tau_mul_self hg.t_comm_tau).mp h with
     h1 | h1 | h1 | h1
   · exfalso
     have htau : tau = 1 := by

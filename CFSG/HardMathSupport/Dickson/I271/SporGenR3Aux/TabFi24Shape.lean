@@ -47,10 +47,10 @@ theorem shapeRkAt_of_simple_pindex {Q : Type} [Group Q] [Finite Q] {p : ℕ} (hp
     exact IsPGroup.of_card (n := k) hidx
   have hZE : Subgroup.center ↥(E.map C.subtype) = ⊥ := by
     have := hsE
-    exact center_eq_bot_of_simple_nonab hnabE
+    exact center_eq_bot_of_nonabelian hnabE
   have hcoreE : GLAPPrimeCore p ↥(E.map C.subtype) = ⊥ := by
     have := hsE
-    exact glaPPrimeCore_eq_bot_of_simple hp hpE
+    exact MovingAround.OmegaFacts.pPrimeCore_eq_bot_of_simple hp hpE
   refine shapeRkAt_of_normal_pindex hp E hsE hnabE hpE hq ?_ ?_
   · exact hGood ↥L _ ((pSimpleEquivSelf (E.map C.subtype) hcoreE hZE).trans eE).symm hG
   · exact hRk ↥L _ ((pQuotEquivSelf (E.map C.subtype) hcoreE).trans eE).symm hR

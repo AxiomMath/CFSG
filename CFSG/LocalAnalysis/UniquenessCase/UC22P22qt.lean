@@ -74,8 +74,4 @@ theorem uc22p22q_inftyOf_conj {K : Subgroup G} {n x : G} (hn : n ∈ normalizer 
   have h := Subgroup.map_derivedSeries_le_derivedSeries (UC6.conjOn K hn).toMonoidHom (Nat.card K)
   exact h ⟨y, hy, rfl⟩
 
-omit [Finite G] in
-theorem uc22p22q_layer_le (H : Subgroup G) : rankThreeLayer H ≤ H :=
-  sSup_le fun _ hL => hL.1
-
 end CFSG.LocalAnalysis.UniquenessCase.UC22

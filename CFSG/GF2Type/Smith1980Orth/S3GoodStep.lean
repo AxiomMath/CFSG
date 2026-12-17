@@ -10,6 +10,9 @@ public import CFSG.LargeExtraspecial.S14SMIDefs
 public import CFSG.LargeExtraspecial.S14SMKDelta32
 public import CFSG.LargeExtraspecial.S14SMKDivMain
 public import CFSG.Sporadic.ThSchreier.Max3Aut
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod_6
 
 public section
 
@@ -233,7 +236,7 @@ theorem psi_mem_Cbar (hw6 : 6 ≤ S.width) (τ : T.P.perp) : T.psi τ ∈ D.Cbar
         rw [T.psi_zero]
         exact one_mem _
       smul_mem' := fun c a ha => by
-        rcases OrthoF2.zmod2_eq_zero_or_eq_one c with rfl | rfl
+        rcases A2Mod.zmodTwo_eq_zero_or_one c with rfl | rfl
         · rw [zero_smul]
           show T.psi 0 ∈ D.Cbar
           rw [T.psi_zero]
@@ -288,7 +291,7 @@ theorem psi_mem_Cbar (hw6 : 6 ≤ S.width) (τ : T.P.perp) : T.psi τ ∈ D.Cbar
       exact mul_mem hc₁.2 hc₂.2
     have h3 : τ₁ + τ₂ ∈ Z₁ := hmul
     rw [h, Submodule.mem_bot] at h3
-    exact hτ₂1 (by rw [eq_neg_of_add_eq_zero_right h3, OrthoF2.vec_neg])
+    exact hτ₂1 (by rw [eq_neg_of_add_eq_zero_right h3, neg_eq_self'])
   · have : τ ∈ Z₁ := by
       rw [h]
       exact Submodule.mem_top
@@ -342,7 +345,7 @@ theorem Phi_f_eq_t (hw6 : 6 ≤ S.width) : T.Phi (D.coord (T.P.f, 0)) = D.t := b
   rw [hwt] at key
   set τ₀ := HypPerp.projZ T.P v with hτ₀
   have hb : polar D.QV u T.P.e = 1 := by
-    rcases OrthoF2.zmod2_eq_zero_or_eq_one (polar D.QV u T.P.e) with h0 | h1
+    rcases A2Mod.zmodTwo_eq_zero_or_one (polar D.QV u T.P.e) with h0 | h1
     · exfalso
       rw [h0, zero_smul, show D.coord ((0 : Vt S D.g D.t), (0 : Vt S D.g D.t)) = 0 by
         rw [Prod.mk_zero_zero, map_zero], T.Phi_zero, one_mul] at key

@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Fin76b.TS16RYT2
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Fin76b.TC3Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
 
 public section
 
@@ -34,7 +36,7 @@ theorem ThetaData.exists_sigma (hTD : ThetaData G L z) (hz2 : z * z = 1) (hzL : 
   · have h1 : hTD.theta (g * g) = 1 := by rw [map_mul, hg, hr2]
     have h2 : ((g * g : ↥(centralizer ({z} : Set G))) : G) ∈ zpowers z := hTD.theta_eq_one h1
     have h3 : (g : G) * g ∈ L := hsq g g.2
-    rcases mem_zpowers_sq_eq_one hz2 h2 with h | h
+    rcases RankThree.GF2n.Smith81.LinCount.mem_zpowers_cases hz2 h2 with h | h
     · exact h
     · exact absurd (h ▸ h3) hzL
   · intro hmem

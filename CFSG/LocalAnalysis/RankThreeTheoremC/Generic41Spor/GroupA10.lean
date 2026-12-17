@@ -23,9 +23,9 @@ theorem a10Sylow_perm_orderOf_dvd (σ : Equiv.Perm (Fin 10)) : orderOf σ ∣ 25
   rw [← Equiv.Perm.lcm_cycleType, Multiset.lcm_dvd]
   intro b hb
   have h2 : 2 ≤ b := Equiv.Perm.two_le_of_mem_cycleType hb
-  have hle : b ≤ σ.support.card := Equiv.Perm.le_card_support_of_mem_cycleType hb
-  have hcard : σ.support.card ≤ 10 := by
-    simpa using Finset.card_le_univ σ.support
+  have hle : b ≤ σ.supportFinset.card := Equiv.Perm.le_card_supportFinset_of_mem_cycleType hb
+  have hcard : σ.supportFinset.card ≤ 10 := by
+    simpa using Finset.card_le_univ σ.supportFinset
   have hb10 : b ≤ 10 := le_trans hle hcard
   interval_cases b <;> norm_num
 

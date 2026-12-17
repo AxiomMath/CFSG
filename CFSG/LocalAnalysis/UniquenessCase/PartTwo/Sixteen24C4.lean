@@ -56,7 +56,7 @@ theorem centralizesMod_v1Sub_iff (D : Data G) (h1217 : R1217 D) {V₀ V L : Subg
     unfold F11.CTilde
     simp only [Subgroup.mem_iInf]
     exact ⟨fun hc v hv => (hc v hv).2.2, fun hc v hv => ⟨hm, hX, hc v hv⟩⟩
-  rw [← key _ (s15_Infra_le_normalizer_v1Sub h.hyp125 hV hm),
+  rw [← key _ (s15_LP_le_normalizer_v1Sub h.hyp125 hV hm),
     ← key _ (h.hyp125.pairFacts.le_normalizer₀ hm), fifteen_two_cent D h1217 h hV]
 
 theorem barSub_v1Sub_le_of_le (D : Data G) (h1217 : R1217 D) {V₀ V L : Subgroup G}
@@ -65,7 +65,7 @@ theorem barSub_v1Sub_le_of_le (D : Data G) (h1217 : R1217 D) {V₀ V L : Subgrou
     barSub (v1Sub D.M V₀ V hV L) V hV Y ≤ barSub (v1Sub D.M V₀ V hV L) V hV Y' := by
   have hMs₀ : D.M ≤ stabTil V₀ V :=
     le_stabTil h.hyp125.pairFacts.le_normalizer h.hyp125.pairFacts.le_normalizer₀
-  have hMs₁ : D.M ≤ stabTil (v1Sub D.M V₀ V hV L) V := s15_T7_le_stabTil_v1Sub h
+  have hMs₁ : D.M ≤ stabTil (v1Sub D.M V₀ V hV L) V := s15_Three_M_le_stabTil_star h
   intro φ hφ
   obtain ⟨y, hyY, rfl⟩ := (mem_barSub _ V hV Y φ).1 hφ
   have hyM : (y : G) ∈ D.M := hY hyY
@@ -117,11 +117,11 @@ theorem mBarGT_one_of_case4 (D : Data G) (h1217 : R1217 D) {V₀ V L : Subgroup 
     MBarGT D.M V₀ V 1 := by
   have h : Hyp151 D V₀ V L := hS.setting.hyp151
   obtain ⟨F⟩ := exists_uFrame_v1Sub_of_case4 h4
-  have hle : v1Sub D.M V₀ V hV L ≤ V := s15_Infra_v1Sub_le h.hyp125 hV
+  have hle : v1Sub D.M V₀ V hV L ≤ V := s15_LP_v1Sub_le h.hyp125 hV
   have h01 : V₀ ≤ v1Sub D.M V₀ V hV L := s15_Infra_le_v1Sub D.M V₀ V hV L
   have hN : nBar D.M V₀ V hV L = D.M := nBar_eq_of_uFrame D h hV F
   refine ⟨fun m hm hnot _ => ?_, fun _ => ?_⟩
-  · have hms₁ : m ∈ stabTil (v1Sub D.M V₀ V hV L) V := s15_T7_le_stabTil_v1Sub h hm
+  · have hms₁ : m ∈ stabTil (v1Sub D.M V₀ V hV L) V := s15_Three_M_le_stabTil_star h hm
     have hnot₁ : ¬ CentralizesMod (v1Sub D.M V₀ V hV L) V m :=
       fun hc => hnot ((centralizesMod_v1Sub_iff D h1217 h hV hm).1 hc)
     have hmN : m ∈ nBar D.M V₀ V hV L := by rw [hN]; exact hm
@@ -145,7 +145,7 @@ theorem k_lt_betaN_of_case4 (D : Data G) (hSg : UC6S846.SigmaStd D) (h1219 : D.s
     (h1217 : R1217 D) {V₀ V L : Subgroup G} {hV : IsElemAbelian 2 V} (hS : Sect16 D V₀ V L hV)
     (h4 : Case167_4 D V₀ V hV L) : (D.k : ℕ∞) < betaN 0 D.M V := by
   have hk : D.k = 1 :=
-    Data.k_eq_one_of_three_mem D hSg h1219 (by rw [h4.2.2]; exact Set.mem_singleton 3)
+    s16c13beta_main_k_eq_one D hSg h1219 (by rw [h4.2.2]; exact Set.mem_singleton 3)
   rw [hk]
   exact lt_betaN_zero_of_mBarGT D hS.setting.hyp16.hyp125 (mBarGT_one_of_case4 D h1217 hS h4)
 

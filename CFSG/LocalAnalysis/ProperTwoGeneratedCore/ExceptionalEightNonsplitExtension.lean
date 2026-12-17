@@ -1,6 +1,9 @@
 module
 
 public import CFSG.LocalAnalysis.ProperTwoGeneratedCore.ExceptionalEightNonsplitCentralizers
+import CFSG.Mathlib.GroupTheory.QuotientGroup.Finite
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
+import CFSG.Shared.Mathlib.RingTheory.Flat.TorsionFree
 
 public section
 
@@ -19,9 +22,9 @@ theorem exists_independent_with_first (hU8 : Nat.card U = 8) {x0 : U} (h0 : x0 �
     ∃ e : Fin 3 → U, Independent e ∧ e 0 = x0 := by
   classical
   have : Finite U := Nat.finite_of_card_ne_zero (by omega)
-  obtain ⟨x1, hx1⟩ := exists_not_mem_finset_of_card_lt ({1, x0} : Finset U) (by
+  obtain ⟨x1, hx1⟩ := exists_avoid ({1, x0} : Finset U) (by
     rw [hU8]; exact (Finset.card_le_two).trans_lt (by omega))
-  obtain ⟨x2, hx2⟩ := exists_not_mem_finset_of_card_lt ({1, x0, x1, x0 * x1} : Finset U) (by
+  obtain ⟨x2, hx2⟩ := exists_avoid ({1, x0, x1, x0 * x1} : Finset U) (by
     rw [hU8]; exact (Finset.card_le_four).trans_lt (by omega))
   simp only [Finset.mem_insert, Finset.mem_singleton, not_or] at hx1 hx2
   refine ⟨![x0, x1, x2], independent_of_ne ?_ ?_ ?_ ?_ ?_ ?_ ?_, rfl⟩ <;>
@@ -188,7 +191,7 @@ theorem nonsplit_eight_linear_three_extension_involutions_and_four_centralizers
   have hsq_of : ∀ x : Y, orderOf x = 2 → x * x = 1 := fun x hx => by
     rw [← pow_two, ← hx, pow_orderOf_eq_one]
   have hU2 : ∀ x ∈ U, x ≠ 1 → orderOf x = 2 := fun x hx hx1 =>
-    orderOf_eq_prime (by rw [pow_two]; exact mul_self_eq_one_of_mem hx) hx1
+    orderOf_eq_prime (by rw [pow_two]; exact QuasithinUnique.Setup.X7Sec.sq_of_mem hx) hx1
   have hUconj : ∀ x ∈ U, ∀ y ∈ U, x ≠ 1 → y ≠ 1 → ∃ g : Y, g * x * g⁻¹ = y := by
     intro x hx y hy hx1 hy1
     obtain ⟨e, he, he0⟩ := exists_independent_with_first hU8 (x0 := ⟨x, hx⟩)
@@ -255,13 +258,13 @@ theorem nonsplit_eight_linear_three_extension_involutions_and_four_centralizers
       (hsq_of y hy) hyU, hnofuse, ?_, ?_, ?_, ?_, ?_⟩
   · rw [← h7]
     exact Nat.card_coe_set_eq ({y | y ∈ U ∧ y ≠ 1} : Set Y)
-  · have horb := ncard_subgroup_conj_mul_card_inf_centralizer ⊤ x₀
+  · have horb := ncard_uClass_mul_card ⊤ x₀
     rw [hout x₀ hx₀ord hx₀U, top_inf_eq, hcard₀, Subgroup.card_top, hcardY] at horb
     have h84 : ({y | orderOf y = 2 ∧ y ∉ U} : Set Y).ncard = 84 := by omega
     rw [← h84]
     exact Nat.card_coe_set_eq ({y | orderOf y = 2 ∧ y ∉ U} : Set Y)
   · intro x hx hx1
-    have horb := ncard_subgroup_conj_mul_card_inf_centralizer ⊤ x
+    have horb := ncard_uClass_mul_card ⊤ x
     rw [hUclass x hx hx1, h7, top_inf_eq, Subgroup.card_top, hcardY] at horb
     omega
   · intro x hx hxU
@@ -317,7 +320,7 @@ theorem nonsplit_eight_linear_three_extension_natural_or_dual [Finite Y] {U : Su
         apply Matrix.toLin'.injective
         apply LinearMap.ext
         intro v
-        rw [Matrix.toLin'_apply, Matrix.toLin'_apply, hM, Matrix.one_mulVec]
+        rw [Matrix.toLin'_apply', Matrix.toLin'_apply', Matrix.mulVecLin_apply, Matrix.mulVecLin_apply, hM, Matrix.one_mulVec]
       have hall : ∀ M : Matrix (Fin 3) (Fin 3) (ZMod 2),
           (∀ u : U, (ι u).toAdd = Matrix.mulVec M (ι u).toAdd) → M = 1 := by
         intro M hM
@@ -355,7 +358,7 @@ theorem nonsplit_eight_linear_three_extension_natural_or_dual [Finite Y] {U : Su
         Nat.card_congr (QuotientGroup.quotientKerEquivOfSurjective π hπ).toEquiv, hGL]
     have : Finite (MulAut U) := Finite.of_injective (fun σ : MulAut U => (σ : U → U))
       (fun σ τ h => MulEquiv.ext (congrFun h))
-    have htop := Subgroup.eq_top_of_card_eq ρ.range (by rw [hrange, card_mulAut_eq_168 hU8])
+    have htop := Subgroup.eq_top_of_card_eq ρ.range (by rw [hrange, BenderSuzuki.ii1Hering31_mulAut_card_eq_168 hU8])
     intro σ
     obtain ⟨y, hy⟩ := MonoidHom.range_eq_top.mp htop σ
     refine ⟨y, fun x => ?_⟩

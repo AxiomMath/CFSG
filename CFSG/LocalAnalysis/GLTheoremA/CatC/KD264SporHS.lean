@@ -8,7 +8,9 @@ public import CFSG.Sporadic.SchreierLemmas.MoorePresentation
 public import CFSG.HardMathSupport.Timmesfeld.Tables.Census.Sporadic
 public import CFSG.RankThree.Native.HSMcLFiveCentralizers
 public import CFSG.RankThree.Native.HSMcLSmall
-public import Certificates.Certificate10139
+import CFSG.Mathlib.GroupTheory.GroupAction.Iwasawa
+import Certificates.Kernel.HS100.KDGlue
+public import Certificates.Data.HSThreeKD
 
 public section
 
@@ -27,7 +29,7 @@ theorem rep_imgArr (g : Equiv.Perm (Fin 100)) : CFSG.Monster.B.Co2.Rep 100 (imgA
   rw [imgArr, CFSG.Monster.B.Co2.getElem!_ofFn_nat _ x.2]
 
 theorem hsA_mem_hsB_mem : hsA ∈ hs100P ∧ hsB ∈ hs100P := by
-  have h := Certificates.certificate10139
+  have h := CertificateChecks.KernelHS100.hsThreeKD
   unfold hsThreeOK hsGensOK at h
   simp only [Bool.and_eq_true] at h
   exact ⟨mem_hs100P_of_sift (rep_imgArr hsA) h.1.1.1, mem_hs100P_of_sift (rep_imgArr hsB) h.1.1.2⟩
@@ -56,7 +58,7 @@ theorem hs_three_facts :
       (∀ j, mooreHS j * evalCodes hsS zW = evalCodes hsS zW * mooreHS j) ∧
       123200 ≤ (conjClass hs100P (evalCodes hsS zW)).ncard := by
   have hn : (100 : ℕ) < 2 ^ 32 := by norm_num
-  have h := Certificates.certificate10139
+  have h := CertificateChecks.KernelHS100.hsThreeKD
   unfold hsThreeOK hsMooreOK hsClassOK at h
   simp only [Bool.and_eq_true, decide_eq_true_eq, beq_iff_eq] at h
   obtain ⟨⟨-, ⟨⟨⟨⟨⟨⟨⟨⟨⟨⟨⟨hz3, hz1⟩, h13⟩, h22⟩, h32⟩, h123⟩, h233⟩, h132⟩, hm1⟩, hc1⟩, hc2⟩, hc3⟩⟩,
@@ -182,7 +184,7 @@ theorem kd264SporAt_HS_three
   have hs : IsSimpleGroup ↥hs100P := @MulEquiv.isSimpleGroup _ _ _ _ hfs e.symm
   have hnp : ¬ (Nat.card ↥hs100P).Prime := by
     rw [card_hs100P]; norm_num
-  have hnc := CFSG.HardMathSupport.Dickson.Sec6.I1431.exists_not_comm_of_simple_not_prime hnp
+  have hnc := RankThree.PartTwo.Sec4.Census.Karpilovsky.UniversalCoverMonster.PointSig.exists_noncomm_of_card hnp
   have b : ↥hs100P ≃* (TauCeti.CFSGIndex.sporadic .HS).Group := e.symm.trans (hbr .HS).some
   exact @KD264Gen.kd264SporAt_of_model hOut 3 Nat.prime_three (by norm_num) .HS ↥hs100P _ hfin hs
     hnc b fun _ _ _ => kd264RowData_HS_three

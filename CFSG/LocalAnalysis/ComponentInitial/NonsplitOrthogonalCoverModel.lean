@@ -5,6 +5,8 @@ public import CFSG.LocalAnalysis.ComponentInitial.OrthogonalSplitCoverLevi
 public import CFSG.ClassicalGroups.Orthogonal.Simple
 public import CFSG.LocalAnalysis.ComponentInitial.OrthogonalTailModelCoordinates
 public import CFSG.LocalAnalysis.ComponentInitial.OrthogonalTailModelTransport
+import CFSG.Mathlib.FieldTheory.Finite.Basic
+import CFSG.Shared.Mathlib.LinearAlgebra.QuadraticForm.Basic
 
 public noncomputable section
 

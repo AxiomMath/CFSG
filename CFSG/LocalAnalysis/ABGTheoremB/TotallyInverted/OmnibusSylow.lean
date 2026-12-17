@@ -2,6 +2,13 @@ module
 
 public import CFSG.LocalAnalysis.ABGTheoremB.TotallyInverted.OmnibusBasic
 public import CFSG.LocalAnalysis.ABGTheoremB.TotallyInverted.OmnibusInputs
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.GroupTheory.Coset.Defs
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.LocalAnalysis.ABGTheoremB.Setting
+import CFSG.Shared.LocalAnalysis.ABGTheoremB.TotallyInverted.Data
 
 public section
 
@@ -38,8 +45,8 @@ theorem subset_inf_mul_of_comp (hσ : σ.IsValid) {V W : Subgroup G} (hV : Odd (
     (hTV : σ.T ≤ Subgroup.normalizer (V : Set G)) (hW : ∀ i : Fin 3, comp σ V i ⊆ W) :
     (V : Set G) ⊆ ((V ⊓ σ.C : Subgroup G) : Set G) * W := by
   have := T_isKleinFour hσ
-  obtain ⟨-, hdec⟩ := four_group_T_decomposition hV hTV σ.x_mem_T σ.x₂_mem_T (x_ne_one hσ)
-    (x₂_ne_one hσ) hσ.x_ne_x₂
+  obtain ⟨-, hdec⟩ := four_group_T_decomposition hV hTV σ.x_mem_T σ.x₂_mem_T (DataConstruction.x_ne_one hσ)
+    (DataConstruction.x₂_ne_one hσ) hσ.x_ne_x₂
   obtain ⟨h0, h1, h2⟩ := fourInverted_subset_comp (σ := σ) V
   intro u hu
   rw [hdec] at hu
@@ -67,7 +74,7 @@ theorem mul_comm_of_isSylowOf (hσ : σ.IsValid) (Δ : Data σ r) (hN : ABG_II_4
   have hXK : X ≤ Subgroup.normalizer (K : Set G) := le_normalizer_oddCoreIn X
   have hTK : σ.T ≤ Subgroup.normalizer (K : Set G) := ((σ.T_le_C hσ).trans hCX).trans hXK
   have hVp := hV.isPGroup
-  have hVodd : Odd (Nat.card V) := odd_card_of_isPGroup Δ.prime Δ.ne_two hVp
+  have hVodd : Odd (Nat.card V) := odd_card_of_pgroup_ne_two Δ.prime Δ.ne_two hVp
   have hVK : V ≤ K := le_oddCoreIn_of_hasNormalPComplement hX hV.le hVodd
   have hVsylK : IsSylowOf r V K := hV.of_le hVK (oddCoreIn_le X)
   have hcomp : ∀ i : Fin 3, ∃ W : Subgroup G, W ≤ V ∧ (W : Set G) = comp σ V i ∧
@@ -95,9 +102,9 @@ theorem mul_comm_of_isSylowOf (hσ : σ.IsValid) (Δ : Data σ r) (hN : ABG_II_4
         obtain ⟨c, hc, p, hp, hcp⟩ := hZP ⟨hVK hvV, hvN⟩
         have hcp' : c * p = v := hcp
         set x := σ.xs (i + 1) with hx
-        have hxC : x ∈ σ.C := (σ.T_le_C hσ) (xs_mem_T (i + 1))
+        have hxC : x ∈ σ.C := (σ.T_le_C hσ) (Conjugacy.xs_mem_T (i + 1))
         have hxc : x * c * x⁻¹ = c := by
-          rw [hx, comm_of_mem_C hc (xs_mem_T (i + 1))]
+          rw [hx, comm_of_mem_C hc (Conjugacy.xs_mem_T (i + 1))]
           group
         have hp' : x * p * x⁻¹ ∈ P := (Subgroup.mem_normalizer_iff.mp (hCP hxC) p).mp hp
         set p' := x * p * x⁻¹ with hp'def
@@ -117,7 +124,7 @@ theorem mul_comm_of_isSylowOf (hσ : σ.IsValid) (Δ : Data σ r) (hN : ABG_II_4
         have hv2 : v ^ 2 ∈ P := by
           rw [← hcp', pow_two, show c * p * (c * p) = c * c * (c⁻¹ * p * c) * p by group]
           exact P.mul_mem (P.mul_mem hc2 hcpc') hp
-        have hvP : v ∈ P := mem_of_sq_mem (odd_orderOf_of_mem hVodd hvV) hv2
+        have hvP : v ∈ P := mem_of_sq_mem (odd_orderOf_of_odd_card hVodd hvV) hv2
         obtain ⟨k, hk⟩ := hVp ⟨v, hvV⟩
         have hvY : v ∈ Yi := hPY v hvP ⟨k, congrArg Subtype.val hk⟩
         exact ⟨⟨hvV, hvN⟩, hvY⟩
@@ -127,11 +134,11 @@ theorem mul_comm_of_isSylowOf (hσ : σ.IsValid) (Δ : Data σ r) (hN : ABG_II_4
       rw [conjSub_le_iff, conjSub_eq_self (Subgroup.inv_mem _ (hYb.normalized c.2))]
       exact inf_le_right
     have hAX : A ≤ X := iSup_le fun c => by
-      rw [conjSub_le_iff, conjSub_eq_self_of_mem (X.inv_mem (hCX c.2))]
+      rw [conjSub_le_iff, Conjugacy.conjSub_eq_self_of_mem (X.inv_mem (hCX c.2))]
       exact inf_le_left.trans (inf_le_left.trans hV.le)
     have hCA : σ.C ≤ Subgroup.normalizer (A : Set G) := by
       intro c hc
-      apply mem_normalizer_of_conj_le
+      apply od_mem_normalizer_of_conj_subset
       intro a ha
       have hle : conjSub c A ≤ A := by
         rw [hAdef, conjSub, Subgroup.map_iSup]
@@ -139,7 +146,7 @@ theorem mul_comm_of_isSylowOf (hσ : σ.IsValid) (Δ : Data σ r) (hN : ABG_II_4
           (by rw [← conjSub, ← conjSub_mul])
       exact hle (conj_mem_conjSub ha)
     have hAp : IsPGroup r A := hYb.isPGroup.to_le hAY
-    have hAodd : Odd (Nat.card A) := odd_card_of_isPGroup Δ.prime Δ.ne_two hAp
+    have hAodd : Odd (Nat.card A) := odd_card_of_pgroup_ne_two Δ.prime Δ.ne_two hAp
     have hAK : A ≤ K := le_oddCoreIn_of_hasNormalPComplement hX hAX hAodd
     have hTA : σ.T ≤ Subgroup.normalizer (A : Set G) := (σ.T_le_C hσ).trans hCA
     obtain ⟨Vs, hVs, hAVs, hTVs⟩ :=
@@ -156,7 +163,7 @@ theorem mul_comm_of_isSylowOf (hσ : σ.IsValid) (Δ : Data σ r) (hN : ABG_II_4
       exact (σ.Ns i).mul_mem ((σ.Ns i).mul_mem ((σ.Ns i).inv_mem (C_le_Ns i hcC))
         (hYb.le_Ns haY)) (C_le_Ns i hcC)
     have hWAeq : W = A := Subgroup.eq_of_le_of_card_ge hWA
-      (by rw [← card_conjSub c W]; exact Subgroup.card_le_of_le hAW)
+      (by rw [← Conjugacy.card_conjSub c W]; exact Subgroup.card_le_of_le hAW)
     refine ⟨W, inf_le_left.trans inf_le_left, hWcomp, ?_⟩
     rw [hWAeq]
     exact hCA
@@ -164,7 +171,7 @@ theorem mul_comm_of_isSylowOf (hσ : σ.IsValid) (Δ : Data σ r) (hN : ABG_II_4
   apply mul_comm_of_subset_mul (W := W 0 ⊔ W 1 ⊔ W 2)
   · exact sup_le (sup_le (hWV 0) (hWV 1)) (hWV 2)
   · intro c hc
-    exact mem_normalizer_sup (mem_normalizer_sup (hCW 0 hc) (hCW 1 hc)) (hCW 2 hc)
+    exact b5_mem_normalizer_sup (b5_mem_normalizer_sup (hCW 0 hc) (hCW 1 hc)) (hCW 2 hc)
   · apply subset_inf_mul_of_comp hσ hVodd hTV
     intro i
     rw [← hWcomp i]
@@ -198,10 +205,10 @@ theorem oddCoreIn_sup_props (hσ : σ.IsValid) (Δ : Data σ r) {H U : Subgroup 
     rw [inf_eq_left.mpr le_sup_left, sup_comm,
       relIndex_sup_of_mul_comm (mul_comm_of_le_normalizer hUO), sup_comm] at h1
     rw [← h1]
-    exact (((odd_card_of_isPGroup Δ.prime Δ.ne_two hUp).of_dvd_nat
+    exact (((odd_card_of_pgroup_ne_two Δ.prime Δ.ne_two hUp).of_dvd_nat
       (Subgroup.relIndex_dvd_card _ _))).mul (odd_card_oddCoreIn H)
   · intro t ht
-    exact mem_normalizer_sup (hHO (hCH ((σ.T_le_C hσ) ht))) (hTU ht)
+    exact b5_mem_normalizer_sup (hHO (hCH ((σ.T_le_C hσ) ht))) (hTU ht)
   · rw [hcoe, mul_assoc, hperm, ← mul_assoc, ← mul_comm_of_le_normalizer hCO, mul_assoc]
 
 theorem exists_isSylowOf_oddCoreIn_le (hσ : σ.IsValid) (Δ : Data σ r)
@@ -232,7 +239,7 @@ theorem exists_conj_of_le (hσ : σ.IsValid) (Δ : Data σ r) (hN : ABG_II_4_11_
   have hsyl' := isSylowOf_sup_of_le hσ Δ hN hCH hYH hY hTY hperm hU' hU'Y
   have hK : ∀ {V : Subgroup G}, IsSylowOf r V X → IsSylowOf r V (oddCoreIn X) := fun {V} hV =>
     hV.of_le (le_oddCoreIn_of_hasNormalPComplement hX hV.le
-      (odd_card_of_isPGroup Δ.prime Δ.ne_two hV.isPGroup)) (oddCoreIn_le X)
+      (odd_card_of_pgroup_ne_two Δ.prime Δ.ne_two hV.isPGroup)) (oddCoreIn_le X)
   obtain ⟨c, ⟨hcK, hcT⟩, hc⟩ := exists_conj_of_isSylowOf_le_normalizer (T_isPGroup hσ) hKodd
     hTK (hK hsyl') (hK hsyl) hU'.1.1.2.2.1 hU.1.1.2.2.1
   exact ⟨c, ⟨hcT, (oddCoreIn_le X).trans (sup_le hYH hCH) hcK⟩, hc⟩

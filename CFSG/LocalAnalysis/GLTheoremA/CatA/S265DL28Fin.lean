@@ -62,7 +62,7 @@ theorem qsFamDL28_of_t171 (hShape : T171.T171ShapeFact) (hNoAct : T171.T171NoAct
         hni hext T (fun g _ => hSN g)
         (fun g _ => Subgroup.mem_centralizer_singleton_iff.2 (cfg.xcen g)) cfg.two cfg.bnorm
       have hc : ⁅t, b⁆ ∈ Subgroup.centralizer (S : Set Ω) := hTB (Subgroup.commutator_mem_commutator ht hb)
-      exact hnc (centMod_iff.1 (centMod_of_mem_centralizer hc))
+      exact hnc (centMod_iff.1 (Yardstones.Md0ec50421ce4.centMod_of_mem_centralizer hc))
   · have := hmaxE E hEel
     omega
 

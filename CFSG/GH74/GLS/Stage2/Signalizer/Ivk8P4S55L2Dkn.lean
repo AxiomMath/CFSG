@@ -2,6 +2,8 @@ module
 
 public import CFSG.GH74.GLS.Stage2.Signalizer.Ivk8P4S55L2DickMain
 public import CFSG.Dihedral.Glauberman.DicksonMaxCases
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -52,7 +54,7 @@ theorem dickson_orders {J : Type} [Group J] {F F' : Type}
     have := (IsCyclic.commGroup (α := ι.range)).mul_comm (⟨ι x, hmem x⟩ : ι.range) ⟨ι y, hmem y⟩
     exact congrArg Subtype.val this
   ·
-    exact (false_of_exp_two_hom ι e (dihSign z) mult_zmod_two_sq (dihSign_nontrivial z) hgen
+    exact (false_of_exp_two_hom ι e (dihSign z) multiplicative_zmod_two_sq (dihSign_nontrivial z) hgen
       hS').elim
   ·
     refine ⟨fun x => ?_, fun ⟨x, h5, hne⟩ => ?_⟩

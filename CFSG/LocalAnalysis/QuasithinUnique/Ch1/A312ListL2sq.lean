@@ -185,7 +185,7 @@ theorem l2psq_psl2
     A312For (PSL2MatrixGroup F) := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   obtain ⟨P₀⟩ := (Sylow.nonempty : Nonempty (Sylow 2 (PSL2MatrixGroup F)))
-  have hTsyl := CFSG.QuasithinUnique.isSylowTwoOf_top_of_sylow P₀
+  have hTsyl := H13.L32A.C.SkPf.isSylowTwoOf_sylow P₀
   generalize (P₀ : Subgroup (PSL2MatrixGroup F)) = T at hTsyl
   refine A312For.of_sylow T hTsyl fun B hB hBtop => ?_
   have hB' : B ∈ cComp (B ⊔ T) := hB

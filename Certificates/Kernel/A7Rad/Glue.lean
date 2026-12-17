@@ -5,6 +5,7 @@ public import Certificates.Kernel.A7Rad.Checks
 public import CFSG.Certificates.Kernel.A7Rad.Sound
 public import CFSG.HardMathSupport.RichardWeiss.RecognitionPresentation.EightTenFour.A7RadicalBase
 public import CFSG.Assembly.QuasithinDefs
+import CFSG.Init.Core
 
 public section
 
@@ -96,7 +97,7 @@ theorem good_le_D8 (hA7 : IsSimpleGroup A7) {Q : Subgroup A7} (hrad : IsTwoRadic
     obtain ⟨k, hk, e⟩ := memP_iff.1 ((hQ x).1 hx)
     obtain rfl : k = 0 := by omega
     rw [Subgroup.mem_bot]
-    exact cd_inj (by rw [cd_one, ← e]; exact beq_iff.1 ch134003_one_E1)
+    exact cd_inj (by rw [cd_one, ← e]; exact CFSG.beq_eq_true.1 ch134003_one_E1)
   · exact (not_rad (mk ch134003_le_Z1 hb) ch134003_closed_V4 ch134003_valid_Z1 ch134003_valid_V4
       ch134003_pow4_V4 ch134003_conj_Z1 ch134003_norm_Z1 ch134003_ex_Z1 hrad).elim
   · exact (not_rad (mk ch134003_le_Z2 hb) ch134003_closed_Tf ch134003_valid_Z2 ch134003_valid_Tf

@@ -118,3 +118,27 @@ end Sub
     ¬ FFChevConclusion (Matrix.ProjectiveSpecialLinearGroup (Fin 2) (GaloisField 3 p))
 
 end CFSG.LocalAnalysis.GLTheoremB.Prop95Parts
+
+end
+
+namespace CFSG.LocalAnalysis.GLTheoremB.Prop95Parts.L97
+open CFSG.LocalAnalysis.GLTheoremB
+variable {G : Type} [Group G] [Finite G]
+
+omit [Finite G] in
+public theorem tl_mono {M X Y : Subgroup G} (h : X ≤ Y) : tl M X ≤ tl M Y :=
+  Subgroup.map_mono (Subgroup.comap_mono h)
+
+end CFSG.LocalAnalysis.GLTheoremB.Prop95Parts.L97
+
+namespace CFSG.LocalAnalysis.GLTheoremB.Prop95Parts.L97
+open CFSG.LocalAnalysis.GLTheoremB
+variable {G : Type} [Group G] [Finite G]
+
+omit [Finite G] in
+public theorem tl_commutator {M A B : Subgroup G} (hA : A ≤ M) (hB : B ≤ M) :
+    tl M ⁅A, B⁆ = ⁅tl M A, tl M B⁆ := by
+  unfold tl
+  rw [commutator_subgroupOf_insp hA hB, Subgroup.map_commutator]
+
+end CFSG.LocalAnalysis.GLTheoremB.Prop95Parts.L97

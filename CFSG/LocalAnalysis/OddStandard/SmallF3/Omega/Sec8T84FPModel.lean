@@ -11,14 +11,6 @@ open Subgroup Matrix Certificates.Asc82NormA6
 open Certificates.A5GL42 (Mat4 Vec4)
 open Certificates.T84P (Elt mulE oneE M0l Vl)
 
-private lemma t84_exists_vecOfCode (w : Vec4) :
-    ∃ c < 16, Certificates.A5GL42.vecOfCode c = w := by
-  have h : ∃ c ∈ Finset.range 16, Certificates.A5GL42.vecOfCode c = w := by
-    revert w
-    decide
-  obtain ⟨c, hc, hcw⟩ := h
-  exact ⟨c, Finset.mem_range.mp hc, hcw⟩
-
 private lemma t84_mem_codesS0 {k : ℕ} :
     k ∈ codesS0 ↔ ∃ a : Equiv.Perm (Fin 6), a.sign = 1 ∧ rhoCode a = k := by
   simp [codesS0, Finset.mem_sort, Finset.mem_image, Finset.mem_filter]

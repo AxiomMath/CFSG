@@ -10,21 +10,6 @@ open CFSG CFSG.Assembly Module QTwoLin
 
 attribute [-instance] instAddCommGroupOfIsSimpleAddGroupOfIsNilpotent
 
-lemma ggBCDE_reindex_refl {ι : Type*} (M : CoxeterMatrix ι) :
-    M.reindex (Equiv.refl ι) = M :=
-  CoxeterMatrix.ext (Matrix.ext fun _ _ => rfl)
-
-lemma ggBCDE_sum_nat_indicator (p m : ℕ) (k : ℕ) (hk : k < m)
-    (c : ZMod p) (g : Fin m → ZMod p) :
-    ∑ l : Fin m, (if (l : ℕ) = k then c else 0) * g l = c * g ⟨k, hk⟩ := by
-  rw [Finset.sum_eq_single ⟨k, hk⟩]
-  · simp
-  · intro b _ hb
-    have hb' : (b : ℕ) ≠ k := fun h => hb (Fin.ext h)
-    simp [hb']
-  · intro h
-    exact absurd (Finset.mem_univ _) h
-
 lemma ggBCDE_no_eichler_of_monomial {U : Type} [AddCommGroup U] [Module (ZMod 3) U]
     {n : ℕ} (τ : U ≃ₗ[ZMod 3] GGBCV n) (g : U ≃ₗ[ZMod 3] U)
     (Tm : (U ≃ₗ[ZMod 3] U) →* (GGBCV n ≃ₗ[ZMod 3] GGBCV n))

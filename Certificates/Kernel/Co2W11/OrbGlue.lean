@@ -6,6 +6,9 @@ public import CFSG.Certificates.Kernel.F2PtSetSound
 import CFSG.Certificates.Kernel.Co1FixCount
 import CFSG.LocalAnalysis.ComponentInitial.OrthogonalSplitSubspaceCount
 import all CFSG.Blueprint.NativeSporadic
+import CFSG.Init.Data.Nat.Basic
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -46,13 +49,6 @@ theorem ob_fget_lt (X i : Nat) : fget X i 22 < 2 ^ 22 := by
 theorem ob_tv_xor (x y : Nat) : toVecD 22 (Nat.xor x y) = toVecD 22 x + toVecD 22 y :=
   toVecD_xor 22 x y
 
-theorem ob_notB {b : Bool} (h : notB b = true) : b = false := by
-  cases b
-  · rfl
-  · exact absurd h (by decide)
-
-theorem ob_blt {a b : Nat} (h : Nat.blt a b = true) : a < b := Nat.blt_eq.mp h
-
 theorem eqL_eq : ∀ L M : List Nat, eqL L M = true → L = M
   | [], [], _ => rfl
   | [], _ :: _, h => by
@@ -63,7 +59,7 @@ theorem eqL_eq : ∀ L M : List Nat, eqL L M = true → L = M
     exact absurd h (by decide)
   | x :: L, y :: M, h => by
     change andB (Nat.beq x y) (eqL L M) = true at h
-    rw [andB_eq, Bool.and_eq_true] at h
+    rw [KernelCo1B.andB_eq_and, Bool.and_eq_true] at h
     rw [Nat.eq_of_beq_eq_true h.1, eqL_eq L M h.2]
 
 theorem mem_trL {G : List Nat} {h : Nat} (hh : h ∈ trL 22 G) : ∃ g ∈ G, h = trK 22 g := by
@@ -93,11 +89,6 @@ theorem word_mem {v : Nat} {P : List (Nat × List Bool)}
   obtain ⟨x, hx⟩ := exists_word_elt p.2
   exact ⟨x, by rw [hx, mat_mulVec, wordsToK_mem h p hp]⟩
 
-theorem orb_act (i : ℕ) (g : NativeSporadic.Co2) {v : Vec22} (hv : v ∈ co2Orbit i) :
-    co2Act g v ∈ co2Orbit i := by
-  obtain ⟨h, rfl⟩ := hv
-  exact ⟨g * h, co2Act_mul g h _⟩
-
 theorem orb_act_iff (i : ℕ) (g : NativeSporadic.Co2) (v : Vec22) :
     co2Act g v ∈ co2Orbit i ↔ v ∈ co2Orbit i := by
   refine ⟨fun h => ?_, orb_act i g⟩
@@ -115,17 +106,14 @@ theorem q_orb {i : ℕ} (hi : i < 3) {v : Vec22} (hv : v ∈ co2Orbit i) : q₀�
   rw [forms_q]
   exact (forms_reps i hi).2
 
-theorem co2Act_inv' (g : NativeSporadic.Co2) (v : Vec22) : co2Act g (co2Act g⁻¹ v) = v := by
-  rw [← co2Act_mul, mul_inv_cancel, co2Act_one]
-
 theorem ob_fib (j : ℕ) (g : NativeSporadic.Co2) (a : Vec22) :
     {y | y ∈ co2Orbit j ∧ y + co2Act g a ∈ co2Orbit 0} =
       (co2Act g) '' {y | y ∈ co2Orbit j ∧ y + a ∈ co2Orbit 0} := by
   ext y
   constructor
   · rintro ⟨h1, h2⟩
-    refine ⟨co2Act g⁻¹ y, ⟨(orb_act_iff j g⁻¹ y).2 h1, ?_⟩, co2Act_inv' g y⟩
-    rw [← orb_act_iff 0 g, co2Act_add, co2Act_inv']
+    refine ⟨co2Act g⁻¹ y, ⟨(orb_act_iff j g⁻¹ y).2 h1, ?_⟩, CFSG.GF2Type.Widths1112.co2Act_apply_inv g y⟩
+    rw [← orb_act_iff 0 g, co2Act_add, CFSG.GF2Type.Widths1112.co2Act_apply_inv]
     exact h2
   · rintro ⟨x, ⟨h1, h2⟩, rfl⟩
     refine ⟨orb_act j g h1, ?_⟩
@@ -138,8 +126,8 @@ theorem ob_fib' (i : ℕ) (g : NativeSporadic.Co2) (a : Vec22) :
   ext y
   constructor
   · rintro ⟨h1, h2⟩
-    refine ⟨co2Act g⁻¹ y, ⟨(orb_act_iff i g⁻¹ y).2 h1, ?_⟩, co2Act_inv' g y⟩
-    rw [← orb_act_iff 0 g, co2Act_add, co2Act_inv']
+    refine ⟨co2Act g⁻¹ y, ⟨(orb_act_iff i g⁻¹ y).2 h1, ?_⟩, CFSG.GF2Type.Widths1112.co2Act_apply_inv g y⟩
+    rw [← orb_act_iff 0 g, co2Act_add, CFSG.GF2Type.Widths1112.co2Act_apply_inv]
     exact h2
   · rintro ⟨x, ⟨h1, h2⟩, rfl⟩
     refine ⟨orb_act i g h1, ?_⟩
@@ -313,8 +301,8 @@ theorem rel_parts : Ob.iu0 < 2300 ∧ fget Ob.P0 Ob.iu0 22 = Ob.u0 ∧
   have h := rel_ok
   simp only [Bool.and_eq_true] at h
   obtain ⟨⟨⟨⟨⟨⟨⟨⟨⟨h1, h2⟩, h3⟩, h4⟩, h5⟩, h6⟩, h7⟩, h8⟩, h9⟩, -⟩ := h
-  refine ⟨ob_blt h1, Nat.eq_of_beq_eq_true h2, ob_blt h3, Nat.eq_of_beq_eq_true h4,
-    eqL_eq _ _ h5, eqL_eq _ _ h6, fun k hk => ob_blt (List.all_eq_true.1 h7 k hk), ?_, ?_⟩
+  refine ⟨CFSG.lt_of_blt h1, Nat.eq_of_beq_eq_true h2, CFSG.lt_of_blt h3, Nat.eq_of_beq_eq_true h4,
+    eqL_eq _ _ h5, eqL_eq _ _ h6, fun k hk => CFSG.lt_of_blt (List.all_eq_true.1 h7 k hk), ?_, ?_⟩
   · exact fun e => absurd (ob_notB h8) (by rw [e]; decide)
   · exact fun e => absurd (ob_notB h9) (by rw [e]; decide)
 
@@ -347,8 +335,8 @@ theorem b_orb1 {z : Vec22} (hz : z ∈ co2Orbit 1) :
     ext x
     constructor
     · rintro ⟨h1, h2⟩
-      refine ⟨co2Act g⁻¹ x, ⟨(orb_act_iff 0 g⁻¹ x).2 h1, ?_⟩, co2Act_inv' g x⟩
-      rw [← orb_act_iff 0 g, co2Act_add, co2Act_inv']
+      refine ⟨co2Act g⁻¹ x, ⟨(orb_act_iff 0 g⁻¹ x).2 h1, ?_⟩, CFSG.GF2Type.Widths1112.co2Act_apply_inv g x⟩
+      rw [← orb_act_iff 0 g, co2Act_add, CFSG.GF2Type.Widths1112.co2Act_apply_inv]
       exact h2
     · rintro ⟨y, ⟨h1, h2⟩, rfl⟩
       refine ⟨orb_act 0 g h1, ?_⟩
@@ -409,7 +397,7 @@ theorem z1_low :
     rw [Bool.and_eq_true] at hw
     obtain ⟨x, hx⟩ := word_mem hw.2 hp
     refine ⟨⟨x, by beta_reduce; rw [ob_rep1, hx, hp1]⟩, ?_⟩
-    rw [ob_tv_xor, ob_rep0, add_comm (toVecD 22 40) (toVecD 22 Ob.u0), add_assoc, add_self_vec,
+    rw [ob_tv_xor, ob_rep0, add_comm (toVecD 22 40) (toVecD 22 Ob.u0), add_assoc, CFSG.inv_add_self_fin,
       add_zero, ← hu]
     exact o0_sub _ hiu
   · intro g hg x hx
@@ -502,7 +490,7 @@ theorem c2_hb :
   · rintro x ⟨hx1, hx0⟩
     obtain ⟨i, hi, e⟩ := (mem_O0 _).1 hx0
     have hxe : x = toVecD 22 (fget Ob.P0 i 22) + toVecD 22 (w12Co2Rep 2) := by
-      rw [e, add_comm (toVecD 22 (w12Co2Rep 2)), add_assoc, add_self_vec, add_zero]
+      rw [e, add_comm (toVecD 22 (w12Co2Rep 2)), add_assoc, CFSG.inv_add_self_fin, add_zero]
     refine ⟨i, Finset.mem_coe.2 (Finset.mem_filter.2 ⟨Finset.mem_range.2 hi, ?_, ?_⟩), e⟩
     · have hb : bil₀₂ (toVecD 22 (fget Ob.P0 i 22)) (toVecD 22 (w12Co2Rep 2)) = 0 := by
         have hp := polar_q₀₂ (toVecD 22 (fget Ob.P0 i 22)) (toVecD 22 (w12Co2Rep 2))
@@ -614,7 +602,7 @@ theorem hyp_q (z : Vec22) : q₀₂ (rowsMatrix 22 (unpackR 22 Ob.Pm) *ᵥ z) =
   rw [e1] at h0
   generalize q₀₂ (rowsMatrix 22 (unpackR 22 Ob.Pm) *ᵥ z) = a at h0 ⊢
   generalize ∑ i : Fin 11, z (Fin.castAdd 11 i) * z (Fin.natAdd 11 i) = b at h0 ⊢
-  calc a = a + (b + b) := by rw [zmod2_add_self, add_zero]
+  calc a = a + (b + b) := by rw [CFSG.two_add_self, add_zero]
     _ = (a + b) + b := by rw [add_assoc]
     _ = b := by rw [h0, zero_add]
 

@@ -41,11 +41,11 @@ theorem mc_gen_mem_pi {d : Y} (hd : d ∈ mcGen K E) : d ∈ mcPi K E := by
   have h1 : k ∈ mcPi K E := mc_le_pi he hk
   have h2 : g⁻¹ * k * g ∈ mcPi K E := by
     have : g⁻¹ * k * g ∈ GLBConj (e * g) K := by
-      rw [← mc_conj_conj]; exact mc_mem_conj hk
+      rw [← LocalAnalysis.GLTheoremB.gLBConj_gLBConj]; exact mc_mem_conj hk
     exact mc_le_pi (E.mul_mem he hg) this
   have h3 : g * k * g⁻¹ ∈ mcPi K E := by
     have : g * k * g⁻¹ ∈ GLBConj (e * g⁻¹) K := by
-      rw [← mc_conj_conj]; exact mc_mem_conj_inv hk
+      rw [← LocalAnalysis.GLTheoremB.gLBConj_gLBConj]; exact mc_mem_conj_inv hk
     exact mc_le_pi (E.mul_mem he (E.inv_mem hg)) this
   exact (mcPi K E).mul_mem ((mcPi K E).mul_mem h1 h2) h3
 
@@ -82,7 +82,7 @@ theorem mc_exists_not_mem (hK : IsComponentOf K ⊤) (hE1 : (1 : Y) ∈ E) {g : 
     (hg3 : g ^ 3 = 1) (hgK : GLBConj g K ≠ K) :
     ∃ t ∈ (mcT K E).subgroupOf (mcPi K E), t ∉ mcA K E 1 := by
   have hK1 : GLBConj 1 K = K := gLBConj_one K
-  obtain ⟨u, v, huv⟩ := mc_exists_noncomm hK.2.2
+  obtain ⟨u, v, huv⟩ := b3Lie_exists_noncomm_of_isQuasisimple hK.2.2
   have hu : (u : Y) ∈ GLBConj 1 K := by rw [hK1]; exact u.2
   have hv : (v : Y) ∈ GLBConj 1 K := by rw [hK1]; exact v.2
   have hgen : mcD g (u : Y) ∈ mcGen K E := ⟨1, hE1, g, hg, hg3, hgK, u, hu, rfl⟩

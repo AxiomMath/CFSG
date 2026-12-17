@@ -53,7 +53,7 @@ theorem conj_mem_fixedFactor_of_fix_range (a : StatedSp n K) {t g : StatedSp n K
       _ = (a * t * a⁻¹) * (a * g * a⁻¹) := by group
   · intro w hw
     obtain ⟨v, hv⟩ := hw
-    apply spEnd_injective' a⁻¹
+    apply LocalAnalysis.WeakClosure81.spUCited_spEnd_injective a⁻¹
     have hconj : spEnd a⁻¹ (spEnd (a * g * a⁻¹) w) = spEnd g (spEnd a⁻¹ w) := by
       rw [← mul_apply_eq_comp, ← spEnd_mul,
         show a⁻¹ * (a * g * a⁻¹) = g * a⁻¹ by group, spEnd_mul, mul_apply_eq_comp]

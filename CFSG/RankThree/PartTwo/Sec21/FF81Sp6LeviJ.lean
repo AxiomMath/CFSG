@@ -69,34 +69,16 @@ theorem zH_notMem_levJ (p : Fin 3) : zH p ∉ levJ p := by
     ((Subgroup.disjoint_def.mp (disjoint_suppGroup_compl (K := ZMod 2) (coords (n := 3) p)))
       (zH_mem_suppGroup p) h)
 
-private theorem aElt_zero : aElt 0 = zH 0 := by
-  simp only [aElt, aVec, vecElt, Matrix.cons_val_zero, Matrix.cons_val_one,
-    Matrix.cons_val_two, Matrix.head_cons, Matrix.tail_cons]
-  rw [show (1 : ZMod 3).val = 1 from rfl, show (0 : ZMod 3).val = 0 from rfl, pow_one, pow_zero,
-    pow_zero, mul_one, mul_one]
-
-private theorem aElt_one : aElt 1 = zH 1 := by
-  simp only [aElt, aVec, vecElt, Matrix.cons_val_zero, Matrix.cons_val_one,
-    Matrix.cons_val_two, Matrix.head_cons, Matrix.tail_cons]
-  rw [show (1 : ZMod 3).val = 1 from rfl, show (0 : ZMod 3).val = 0 from rfl, pow_one, pow_zero,
-    pow_zero, one_mul, mul_one]
-
-private theorem aElt_two : aElt 2 = zH 2 := by
-  simp only [aElt, aVec, vecElt, Matrix.cons_val_zero, Matrix.cons_val_one,
-    Matrix.cons_val_two, Matrix.head_cons, Matrix.tail_cons]
-  rw [show (1 : ZMod 3).val = 1 from rfl, show (0 : ZMod 3).val = 0 from rfl, pow_one, pow_zero,
-    pow_zero, one_mul, one_mul]
-
 theorem card_cen_zH (p : Fin 3) : Nat.card (Cen (zH p)) = 2160 := by
   fin_cases p
   · show Nat.card (Subgroup.centralizer {zH 0}) = 2160
-    rw [← aElt_zero, ← centSub_eq, card_centSub]
+    rw [← KD.Sp62.T899102.aElt_zero, ← centSub_eq, card_centSub]
     rfl
   · show Nat.card (Subgroup.centralizer {zH 1}) = 2160
-    rw [← aElt_one, ← centSub_eq, card_centSub]
+    rw [← Sp6Transv.aElt_one, ← centSub_eq, card_centSub]
     rfl
   · show Nat.card (Subgroup.centralizer {zH 2}) = 2160
-    rw [← aElt_two, ← centSub_eq, card_centSub]
+    rw [← Sp6Transv.aElt_two, ← centSub_eq, card_centSub]
     rfl
 
 theorem exists_mul_of_mem_cen (p : Fin 3) {y : H6} (hy : y ∈ Cen (zH p)) :

@@ -3,6 +3,7 @@ module
 public import CFSG.ClassicalInvolution.AschTight.S19BFus
 public import CFSG.ClassicalInvolution.AschTight.S1911FusC
 public import CFSG.ClassicalInvolution.AschTight.S19BEnd
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -13,18 +14,6 @@ open CFSG.Open CFSG.ClassicalInvolution CFSG.ClassicalInvolution.Generic
 open scoped MatrixGroups
 
 section OddKernel
-
-theorem isPGroup_zpowers_iff {X : Type} [Group X] (x : X) :
-    IsPGroup 2 (Subgroup.zpowers x) ↔ ∃ n : ℕ, x ^ (2 ^ n) = 1 := by
-  constructor
-  · intro h
-    obtain ⟨n, hn⟩ := h ⟨x, Subgroup.mem_zpowers x⟩
-    exact ⟨n, congrArg Subtype.val hn⟩
-  · rintro ⟨n, hn⟩
-    have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-    have hdvd : orderOf x ∣ 2 ^ n := orderOf_dvd_of_pow_eq_one hn
-    obtain ⟨k, -, hk⟩ := (Nat.dvd_prime_pow Nat.prime_two).mp hdvd
-    exact IsPGroup.of_card (n := k) (by rw [Nat.card_zpowers, hk])
 
 variable {H Q : Type} [Group H] [Group Q]
 

@@ -32,7 +32,7 @@ include C
 theorem comm : ∀ a ∈ conjSub x (fsuU T V), ∀ b ∈ conjSub x (fsuU T V), a * b = b * a := by
   intro a ha b hb
   rw [mem_conjSub] at ha hb
-  have h1 := F7.isElemAbelian_comm (isElemAbelian_fsuU_of C.hyp C.hMod) ha hb
+  have h1 := StandardType.a8nr_comm_of_mem (isElemAbelian_fsuU_of C.hyp C.hMod) ha hb
   calc a * b = x * ((x⁻¹ * a * x) * (x⁻¹ * b * x)) * x⁻¹ := by group
     _ = x * ((x⁻¹ * b * x) * (x⁻¹ * a * x)) * x⁻¹ := by rw [h1]
     _ = b * a := by group

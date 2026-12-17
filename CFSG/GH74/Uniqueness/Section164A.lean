@@ -1,6 +1,8 @@
 module
 
 public import CFSG.GH74.Uniqueness.Section164Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -58,43 +60,6 @@ theorem fZero_eq_Bzero (c : Conf16 Z M) {w : X}
     closure ((zHull Z (c.B ⊓ M) : Set X) ∪ {c.t})
   rw [h']
 
-omit [Finite X] in
-theorem mem_normalizer_centralizer {t w : X} (htw : t * w = w * t) :
-    t ∈ normalizer ((centralizer ({w} : Set X) : Subgroup X) : Set X) := by
-  rw [mem_normalizer_iff]
-  intro g
-  simp only [mem_centralizer_singleton_iff]
-  constructor
-  · intro hg
-    calc t * g * t⁻¹ * w = t * g * (t⁻¹ * w * t) * t⁻¹ := by group
-      _ = t * g * w * t⁻¹ := by
-          rw [show t⁻¹ * w * t = w by
-            calc t⁻¹ * w * t = t⁻¹ * (w * t) := by group
-              _ = t⁻¹ * (t * w) := by rw [htw]
-              _ = w := by group]
-      _ = t * (w * g) * t⁻¹ := by rw [mul_assoc t g w, hg]
-      _ = (t * w) * g * t⁻¹ := by group
-      _ = (w * t) * g * t⁻¹ := by rw [htw]
-      _ = w * (t * g * t⁻¹) := by group
-  · intro hg
-    have hw : t⁻¹ * w * t = w := by
-      calc t⁻¹ * w * t = t⁻¹ * (w * t) := by group
-        _ = t⁻¹ * (t * w) := by rw [htw]
-        _ = w := by group
-    calc g * w = t⁻¹ * (t * g * t⁻¹ * w) * t := by rw [show t⁻¹ * (t * g * t⁻¹ * w) * t =
-            g * (t⁻¹ * w * t) by group, hw]
-      _ = t⁻¹ * (w * (t * g * t⁻¹)) * t := by rw [hg]
-      _ = (t⁻¹ * w * t) * g := by group
-      _ = w * g := by rw [hw]
-
-omit [Finite X] in
-theorem mem_normalizer_inf {A B : Subgroup X} {t : X} (hA : t ∈ normalizer (A : Set X))
-    (hB : t ∈ normalizer (B : Set X)) : t ∈ normalizer ((A ⊓ B : Subgroup X) : Set X) := by
-  rw [mem_normalizer_iff]
-  intro g
-  simp only [mem_inf]
-  rw [mem_normalizer_iff.mp hA g, mem_normalizer_iff.mp hB g]
-
 end Sec164
 
 theorem ZDSetup.lemma164a
@@ -142,7 +107,7 @@ theorem ZDSetup.lemma164a
       Odd.of_dvd_nat hKodd (card_dvd_of_le inf_le_right)
     have htA : c.t ∈ normalizer
         ((centralizer ({w} : Set X) ⊓ kGrp M c.t : Subgroup X) : Set X) :=
-      Sec164.mem_normalizer_inf (Sec164.mem_normalizer_centralizer htw) htK
+      LocalAnalysis.WeakClosure81.seven_twelve_root_mem_normalizer_inf (mem_normalizer_centralizer_singleton htw) htK
     have h := Sec164.commutator_le_fZero S h162 c.toCtx16 hw2 hzw htw hne hA inf_le_left hAodd htA
     rwa [Sec164.fZero_eq_Bzero c hΓ] at h
   have hKB : kGrp M c.t ≤ c.Bzero := by

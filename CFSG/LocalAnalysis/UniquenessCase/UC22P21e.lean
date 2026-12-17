@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.UniquenessCase.UC22P20a
 public import CFSG.LocalAnalysis.UniquenessCase.UC22S21a
 public import CFSG.LocalAnalysis.UniquenessCase.UC6R2
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Shared.LocalAnalysis.UniquenessCase.UC22Defs
 
 public section
 
@@ -23,15 +25,15 @@ theorem uc22p21e_s21_1_notN_of (D : Data G) (h640 : UC6.R6_40_2 D) (X : Subgroup
       ⟨C, hC1, D.sylowM.isPGroup.to_le hCT, rfl⟩
     have hTC : D.T ≤ normalizer (C : Set G) :=
       Subgroup.le_normalizer.trans
-        (CFSG.RankThree.PartOne.Sec15Final.normalizer_le_normalizer_of_characteristic hCT hchar)
+        (normalizer_le_normalizer_of_characteristic_subgroupOf hCT hchar)
     have hxC : X ≤ normalizer (C : Set G) := fun x hx =>
-      CFSG.RankThree.PartOne.Sec15Final.normalizer_le_normalizer_of_characteristic hCT hchar (hXN hx)
+      normalizer_le_normalizer_of_characteristic_subgroupOf hCT hchar (hXN hx)
     have hKC : X ⊔ D.T ≤ normalizer (C : Set G) := sup_le hxC hTC
-    obtain ⟨N, hN, hge⟩ := uc22p20a_exists_max_ge hloc
+    obtain ⟨N, hN, hge⟩ := Section12.NonTI.exists_max_above hloc
     have hmem : N ∈ calMOf (X ⊔ D.T) := ⟨hN, hKC.trans hge⟩
     rw [hY] at hmem
     exact (Set.mem_singleton_iff.1 hmem) ▸ hge
-  exact uc22p20a_M_ne_top D (top_le_iff.mp (h640.1 ▸ hcalC))
+  exact uc22br4_M_ne_top D (top_le_iff.mp (h640.1 ▸ hcalC))
 
 @[expose] def S21_1Hyp (D : Data G) (X : Subgroup G) : Prop :=
   (Nat.card X).Prime ∧ Nat.card X ≠ 2 ∧ Group.IsSolvable ↥(X ⊔ D.T) ∧

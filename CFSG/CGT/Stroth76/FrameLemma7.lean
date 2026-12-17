@@ -43,7 +43,7 @@ theorem frame_centralizer_inf_ne_A
       rw [hy, inv_inv, show s⁻¹ * (F.dA.b : G)⁻¹ * s = (s⁻¹ * (F.dA.b : G) * s)⁻¹ by group, hsb,
         inv_inv]
     rcases hcase with ⟨huv, ht, hu⟩ | ⟨huv, ht, hu⟩
-    · refine arch76Lemma7_self_centralizing (K := K) (frame_nonab F) hfusE huw hwu hAnn1 F.S hS'
+    · refine arch76Lemma7_self_centralizing (K := K) (Stroth42.frame_exists_mul_ne F) hfusE huw hwu hAnn1 F.S hS'
         (by rw [pow_two]; exact hs2) hsw hsx hsy ?_ ?_ hu
       · show s⁻¹ * F.dA.uv * s = (F.dA.a : G)⁻¹ * (F.dA.b : G)⁻¹ * F.dA.uv
         exact huv
@@ -69,7 +69,7 @@ theorem frame_arch76Lemma7_index_two
     False := by
   have := F.simple
   obtain ⟨hfusE, huw, hwu, -, -, -⟩ := frame_fusion F
-  exact arch76Lemma7_index_two F.dA.toConfig (frame_nonab F) hfusE huw hwu hAnn1 F.S hS hcx hcy
+  exact arch76Lemma7_index_two F.dA.toConfig (Stroth42.frame_exists_mul_ne F) hfusE huw hwu hAnn1 F.S hS hcx hcy
     hc2 hcase
 
 end CFSG.CGT.Stroth76

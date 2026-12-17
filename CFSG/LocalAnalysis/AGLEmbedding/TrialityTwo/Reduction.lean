@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.ComponentClassification.CatalogueBOrthogonalPointPlusFamilyOrbitModel
 import CFSG.LocalAnalysis.ComponentInitial.OrthogonalModelOuterTwoPart
 import CFSG.LocalAnalysis.AGLEmbedding.TrialityTwo.ReductionFixed
+import CFSG.Mathlib.LinearAlgebra.QuadraticForm.Basic
 
 public noncomputable section
 

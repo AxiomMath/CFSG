@@ -27,7 +27,7 @@ theorem not_two_dvd_index_of_normalizer_le [Finite G] {T H : Subgroup G} (hT : I
       rw [lt_top_iff_ne_top]
       intro h
       exact hTPeq (le_antisymm hTP (Subgroup.subgroupOf_eq_top.mp h))
-    obtain ⟨x, hxN, hxT⟩ := _root_.IsConcreteLE.exists_of_lt (hNC (T.subgroupOf (P : Subgroup G)) hproper)
+    obtain ⟨x, hxN, hxT⟩ := _root_.exists_mem_notMem_of_lt (hNC (T.subgroupOf (P : Subgroup G)) hproper)
     have hxN' : (x : G) ∈ normalizer (T : Set G) := by
       have hEq := Subgroup.subgroupOf_normalizer_eq hTP
       rw [← hEq] at hxN

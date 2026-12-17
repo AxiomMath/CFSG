@@ -2,6 +2,7 @@ module
 
 public import CFSG.LieType.Chevalley.EvenCanonicalFieldCentralizer
 public import CFSG.LieType.Chevalley.EvenF4AutomorphismNormalForm
+import CFSG.Shared.Mathlib.Algebra.Group.End
 
 public noncomputable section
 
@@ -179,7 +180,7 @@ theorem even_F4_canonical_field_full_centralizer
   have hconjδ : ∀ (g : C) (j : ℕ), δ * (MulAut.conj g * φ ^ j) =
       MulAut.conj (δ g) * φ ^ j * δ := fun g j => by
     have hcomm : δ * φ ^ j = φ ^ j * δ := (Commute.pow_pow_self φ (2 * e) j).eq
-    rw [← mul_assoc, mulAut_mul_conj, mul_assoc, hcomm, ← mul_assoc]
+    rw [← mul_assoc, aut_mul_conj, mul_assoc, hcomm, ← mul_assoc]
   have hcentJ : ∀ (g : C) (j : ℕ), MulAut.conj g * φ ^ j ∈ Subgroup.centralizer {δ} ↔
       (g : ModGL ReeTag.F4.tag K) ∈ J := by
     intro g j
@@ -192,7 +193,7 @@ theorem even_F4_canonical_field_full_centralizer
   have hNδ : ((J.subgroupOf C).map MulAut.conj) ≤ Subgroup.centralizer {δ} := by
     rintro _ ⟨j, hj, rfl⟩
     refine Subgroup.mem_centralizer_iff.2 fun h hh => ?_
-    rw [Set.mem_singleton_iff.1 hh, mulAut_mul_conj,
+    rw [Set.mem_singleton_iff.1 hh, aut_mul_conj,
       (hmemJ j).1 (Subgroup.mem_subgroupOf.1 hj)]
   have hZk : Subgroup.center (adjointGroup ReeTag.F4.tag (fixSubfield σ)) = ⊥ :=
     center_adjointGroup_eq_bot
@@ -234,7 +235,7 @@ theorem even_F4_canonical_field_full_centralizer
         _ = (g : MulAut C) (δ j) := rfl
         _ = (g : MulAut C) j := by rw [(hmemJ j).1 (Subgroup.mem_subgroupOf.1 hj)]
     · simp only [Subgroup.coe_mul, Subgroup.coe_inv, ← hjn]
-      exact (mulAut_mul_conj_mul_inv _ _).symm
+      exact (Fischer.mul_conj_mul_inv _ _).symm
   ·
     obtain ⟨hβδ, hβN⟩ := Subgroup.mem_inf.1 hβ
     obtain ⟨⟨g, j⟩, hgj, -⟩ := hNF β
@@ -247,7 +248,7 @@ theorem even_F4_canonical_field_full_centralizer
       have h1 : MulAut.conj x * β = β * MulAut.conj x :=
         Subgroup.mem_centralizer_iff.1 hβN _ hn
       have h2 : MulAut.conj (β x) = MulAut.conj x := by
-        rw [← mulAut_mul_conj_mul_inv, ← h1, mul_inv_cancel_right]
+        rw [← Fischer.mul_conj_mul_inv, ← h1, mul_inv_cancel_right]
       exact hinj h2
     obtain ⟨g', rfl⟩ := (mem_fixedFieldImage_iff_exists σ g).1 hgJ
     set φk := ReeTag.F4.finiteExceptionalAut (fixSubfield σ)

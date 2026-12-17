@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.OddStandard.ONanFusNW
 public import CFSG.LocalAnalysis.OddStandard.ONanSylowCert
 public import CFSG.LocalAnalysis.OddStandard.ONanFusModel
 public import CFSG.LocalAnalysis.OddStandard.ONanFusThompson
+import CFSG.Shared.Certificates.Kernel.ONanF2.Glue
 
 public section
 
@@ -70,7 +71,7 @@ noncomputable def FusCtx.ofStage
     (P : Sylow 2 G) (hP : (P : Subgroup G) = alpP v1 v2 v3 s t) : FusCtx G v1 v2 v3 s t where
   fr := hfr
   E := hfr.emb' hz alpBound_cert
-  hF := f2Check_cert
+  hF := KC.ONanF2.Glue.f2Check_true
   P := P
   hP := hP
   noIdx := no_normal_index_two_of_simple hna

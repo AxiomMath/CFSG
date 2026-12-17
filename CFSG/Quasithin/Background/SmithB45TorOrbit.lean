@@ -5,6 +5,10 @@ public import CFSG.RankThree.PartOne.KC.UnitaryPlaneLines
 public import Mathlib.Algebra.Module.Torsion.Prod
 public import Mathlib.RingTheory.Etale.Weakly
 public import Mathlib.RingTheory.TotallySplit
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.Data.List.Basic
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Defs
 
 public section
 
@@ -28,15 +32,6 @@ abbrev conjSub (g : G) (K : Subgroup G) : Subgroup G := K.map (MulAut.conj g).to
 
 variable {R}
 
-theorem conj_mem_of_mem_normalizer {g : G} (hg : g ∈ Subgroup.normalizer (R : Set G)) {r : G}
-    (hr : r ∈ R) : g * r * g⁻¹ ∈ R :=
-  (Subgroup.mem_normalizer_iff.1 hg r).1 hr
-
-theorem conj_inv_mem_of_mem_normalizer {g : G} (hg : g ∈ Subgroup.normalizer (R : Set G))
-    {r : G} (hr : r ∈ R) : g⁻¹ * r * g ∈ R := by
-  have := conj_mem_of_mem_normalizer (inv_mem hg) hr
-  rwa [inv_inv] at this
-
 theorem AgreeOn.refl (a : G) : AgreeOn R a a := fun _ _ => rfl
 
 theorem AgreeOn.symm {a b : G} (h : AgreeOn R a b) : AgreeOn R b a := fun r hr => (h r hr).symm
@@ -47,7 +42,7 @@ theorem AgreeOn.trans {a b c : G} (h : AgreeOn R a b) (h' : AgreeOn R b c) : Agr
 theorem AgreeOn.mul {a a' b b' : G} (ha : AgreeOn R a a') (hb : AgreeOn R b b')
     (hb' : b' ∈ Subgroup.normalizer (R : Set G)) : AgreeOn R (a * b) (a' * b') := by
   intro r hr
-  have hm : b' * r * b'⁻¹ ∈ R := conj_mem_of_mem_normalizer hb' hr
+  have hm : b' * r * b'⁻¹ ∈ R := conj_mem_of_norm hb' hr
   calc a * b * r * (a * b)⁻¹ = a * (b * r * b⁻¹) * a⁻¹ := by group
     _ = a * (b' * r * b'⁻¹) * a⁻¹ := by rw [hb r hr]
     _ = a' * (b' * r * b'⁻¹) * a'⁻¹ := ha _ hm
@@ -56,7 +51,7 @@ theorem AgreeOn.mul {a a' b b' : G} (ha : AgreeOn R a a') (hb : AgreeOn R b b')
 theorem AgreeOn.inv {a a' : G} (ha : AgreeOn R a a') (ha' : a' ∈ Subgroup.normalizer (R : Set G)) :
     AgreeOn R a⁻¹ a'⁻¹ := by
   intro r hr
-  have hs : a'⁻¹ * r * a' ∈ R := conj_inv_mem_of_mem_normalizer ha' hr
+  have hs : a'⁻¹ * r * a' ∈ R := Asc94.conj_mem_of_normalizer ha' hr
   have h2 : a * (a'⁻¹ * r * a') * a⁻¹ = r := by rw [ha _ hs]; group
   calc a⁻¹ * r * a⁻¹⁻¹ = a⁻¹ * (a * (a'⁻¹ * r * a') * a⁻¹) * a⁻¹⁻¹ := by rw [h2]
     _ = a'⁻¹ * r * a'⁻¹⁻¹ := by group
@@ -124,7 +119,7 @@ theorem card_conjSub (a : G) (K : Subgroup G) : Nat.card (conjSub a K) = Nat.car
 theorem conjSub_le {a : G} (ha : a ∈ Subgroup.normalizer (R : Set G)) {K : Subgroup G}
     (hK : K ≤ R) : conjSub a K ≤ R := by
   rintro _ ⟨k, hk, rfl⟩
-  exact conj_mem_of_mem_normalizer ha (hK hk)
+  exact conj_mem_of_norm ha (hK hk)
 
 theorem conjSub_eq_of_agreeOn {a b : G} (h : AgreeOn R a b) {K : Subgroup G} (hK : K ≤ R) :
     conjSub a K = conjSub b K := by
@@ -193,23 +188,6 @@ theorem conj_commutator_eq_of_conjSub_eq {K : Subgroup G} {k₀ : G} (hK : K = S
   have : m₄ * (m₃ * (m₂ * m₁)) = (m₃ * m₁) * (m₄ * m₂) := by ring
   rw [this, zpow_mul, e₁ k hk, e₂ k hk]
 
-theorem eq_zpowers_of_card_eq_prime {p : ℕ} [Fact p.Prime] {K : Subgroup G}
-    (hK : Nat.card K = p) {k₀ : G} (hk₀ : k₀ ∈ K) (hk₁ : k₀ ≠ 1) : K = Subgroup.zpowers k₀ := by
-  have : Finite K := Nat.finite_of_card_ne_zero (by rw [hK]; exact (Fact.out : p.Prime).ne_zero)
-  have hdvd : orderOf k₀ ∣ p := hK ▸ Subgroup.orderOf_dvd_natCard K hk₀
-  have ho : orderOf k₀ = p :=
-    ((Nat.dvd_prime Fact.out).1 hdvd).resolve_left fun h => hk₁ (orderOf_eq_one_iff.1 h)
-  exact (Subgroup.eq_of_le_of_card_ge (Subgroup.zpowers_le.2 hk₀)
-    (by rw [hK, Nat.card_zpowers, ho])).symm
-
-theorem exists_ne_one_of_card_eq_prime {p : ℕ} [Fact p.Prime] {K : Subgroup G}
-    (hK : Nat.card K = p) : ∃ k₀ ∈ K, k₀ ≠ 1 := by
-  by_contra hcon
-  push Not at hcon
-  have hbot : K = ⊥ := (Subgroup.eq_bot_iff_forall K).2 hcon
-  rw [hbot, Subgroup.card_bot] at hK
-  exact (Fact.out : p.Prime).one_lt.ne hK
-
 theorem not_fix_and_fix {p : ℕ} [Fact p.Prime] (hp2 : p ≠ 2) (hRp : ∀ r ∈ R, r ^ p = 1)
     {a b : G} (hab : InvOn R ⁅a, b⁆) {K : Subgroup G} (hKR : K ≤ R) (hK : Nat.card K = p)
     (ha : conjSub a K = K) (hb : conjSub b K = K) : False := by
@@ -249,11 +227,11 @@ theorem commutator_centralizes_of_fix {R : Subgroup G}
     rw [hcdef, commutatorElement_def]
     exact mul_mem (mul_mem (mul_mem ha hb) (inv_mem ha)) (inv_mem hb)
   obtain ⟨γa, hab, haadd, hak, hac⟩ :=
-    exists_coord_conj hadd hinj hmem hsurj fun r hr => conj_mem_of_mem_normalizer ha hr
+    exists_coord_conj hadd hinj hmem hsurj fun r hr => conj_mem_of_norm ha hr
   obtain ⟨γb, hbb, hbadd, hbk, hbc⟩ :=
-    exists_coord_conj hadd hinj hmem hsurj fun r hr => conj_mem_of_mem_normalizer hb hr
+    exists_coord_conj hadd hinj hmem hsurj fun r hr => conj_mem_of_norm hb hr
   obtain ⟨γc, hcb, hcadd, hck, hcc⟩ :=
-    exists_coord_conj hadd hinj hmem hsurj fun r hr => conj_mem_of_mem_normalizer hcN hr
+    exists_coord_conj hadd hinj hmem hsurj fun r hr => conj_mem_of_norm hcN hr
   have hcomp : ∀ x, γc (γb (γa x)) = γa (γb x) := by
     intro x
     apply hinj
@@ -470,16 +448,6 @@ theorem fix_j_of_fix_ij {L : Subgroup G} (hL : L ≤ R) (hij : conjSub i (conjSu
     _ = conjSub h⁻¹ L := by rw [h1]
 
 end IsQ8Data
-
-theorem nodup_four {α : Type*} {a b c d : α} (h1 : a ≠ b) (h2 : a ≠ c) (h3 : a ≠ d) (h4 : b ≠ c)
-    (h5 : b ≠ d) (h6 : c ≠ d) : [a, b, c, d].Nodup := by
-  simp [h1, h2, h3, h4, h5, h6]
-
-theorem nodup_six {α : Type*} {a b c d e f : α} (h1 : a ≠ b) (h2 : a ≠ c) (h3 : a ≠ d)
-    (h4 : a ≠ e) (h5 : a ≠ f) (h6 : b ≠ c) (h7 : b ≠ d) (h8 : b ≠ e) (h9 : b ≠ f) (h10 : c ≠ d)
-    (h11 : c ≠ e) (h12 : c ≠ f) (h13 : d ≠ e) (h14 : d ≠ f) (h15 : e ≠ f) :
-    [a, b, c, d, e, f].Nodup := by
-  simp [h1, h2, h3, h4, h5, h6, h7, h8, h9, h10, h11, h12, h13, h14, h15]
 
 theorem ne_of_excl {P Q : Subgroup G → Prop} (hPQ : ∀ L, P L → Q L → False) {X Y : Subgroup G}
     (hX : P X) (hY : Q Y) : X ≠ Y := fun h => hPQ X hX (h ▸ hY)

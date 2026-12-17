@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.Vol2.Ch5Sec2M23Norm3Facts
 public import CFSG.Quasithin.Vol2.Ch5Sec2M23Zeta
+import Certificates.Kernel.M23Norm3.Checks
 
 public section
 
@@ -133,10 +134,10 @@ theorem uB_mem_Ubar :
     uB ∈ Ubar := (mem_ker_πbar_iff _).mpr uBar_mem_es
 
 theorem πbar_yB :
-    πbar yB = c33 := πbar_eq_iff.mpr yBar_facts.1
+    πbar yB = c33 := πbar_eq_iff.mpr CertificateChecks.KernelM23Norm3.yBar_check.1
 
 theorem πbar_y1B :
-    πbar y1B = c123 := πbar_eq_iff.mpr yBar_facts.2.1
+    πbar y1B = c123 := πbar_eq_iff.mpr CertificateChecks.KernelM23Norm3.yBar_check.2.1
 
 theorem mem_of_commute_yB_uB
     {m : ↥M2bar} (h1 : m * yB = yB * m) (h2 : m * uB = uB * m) :
@@ -174,7 +175,7 @@ theorem mem_of_commute_yB_uB
     have := congrArg Subtype.val h2
     rw [Subgroup.coe_mul, Subgroup.coe_mul, hmw] at this
     exact this
-  obtain ⟨hb0, hecomm⟩ := coset_facts ⟨i, hi16⟩ a b h1' h2'
+  obtain ⟨hb0, hecomm⟩ := CertificateChecks.KernelM23Norm3.coset_check ⟨i, hi16⟩ a b h1' h2'
   refine ⟨m * w⁻¹, he, ?_, a, ?_⟩
   · apply Subtype.ext
     show ((m * w⁻¹ : ↥M2bar) : ↥NativeSporadic.M23) * yBar =
@@ -206,7 +207,7 @@ theorem card_Ubar_commute_yB :
     refine Nat.card_congr (Equiv.subtypeEquivRight fun x => ?_)
     simp [List.mem_toFinset]
   rw [e2, List.toFinset_card_of_nodup (M23Insp.valid.Es_nodup.filter _)]
-  exact yBar_facts.2.2.2.2.2.2.2.2.2
+  exact CertificateChecks.KernelM23Norm3.yBar_check.2.2.2.2.2.2.2.2.2
 
 theorem exists_y_u_of_setting
     (h526 : Stmt5_2_6) (h1284 : Lemma128Four) (hSz : Stmt5_2_8_Sz) (hU4 : Stmt5_2_8_U4)
@@ -220,7 +221,7 @@ theorem exists_y_u_of_setting
         ∃ e ∈ pCoreOf 2 M2, e * y = y * e ∧ ∃ a : ℕ, g = e * y ^ a) ∧
       Nat.card ↥(pCoreOf 2 M2 ⊓ Subgroup.centralizer ({y} : Set G)) = 4 := by
   obtain ⟨ι, ζ, hι, hιH, hζ⟩ := exists_permEquiv_of_setting h526 h1284 hSz hU4 hsp hQ hyp hM23 hS
-  obtain ⟨hy1, hy2, hy3, hy4, -, huy, hu1, hru, hry, -⟩ := yBar_facts
+  obtain ⟨hy1, hy2, hy3, hy4, -, huy, hu1, hru, hry, -⟩ := CertificateChecks.KernelM23Norm3.yBar_check
   set y' : ↥M2 := ζ.symm yB with hy'
   set u' : ↥M2 := ζ.symm uB with hu'
   set r' : ↥M2 := ζ.symm rB with hr'

@@ -19,11 +19,6 @@ open CFSG.Blueprint.Fischer (K)
 
 variable {m : ℕ} {A : GL (Fin m) K} {φ : K ≃+* K}
 
-theorem exists_add_frob_eq {b : K} (hb : b = 0 ∨ b = 1) : ∃ c : K, c + frob c = b := by
-  rcases hb with rfl | rfl
-  · exact ⟨0, by rw [map_zero, add_zero]⟩
-  · exact ⟨ω, omega_add_frob⟩
-
 theorem semi_e (hm : 3 ≤ m) {e f : Fin m → K} (he0 : e ≠ 0) (he : herm frob e e = 0)
     (hef : herm frob e f = 1)
     (hcomm : ∀ a ∈ Rhat m e, ∀ x, semi A φ (a • x) = a • semi A φ x) :

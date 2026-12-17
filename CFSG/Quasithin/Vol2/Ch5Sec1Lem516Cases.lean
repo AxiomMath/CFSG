@@ -8,6 +8,7 @@ public import CFSG.Quasithin.Vol2.Ch5ModulesOrth
 public import CFSG.Quasithin.Vol2.Ch5Sec1L34OrthFix
 public import CFSG.Quasithin.Vol2.Ch5Sec1Lem516Facts
 public import CFSG.Quasithin.Vol2.Ch5Sec1Lem516R
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -65,7 +66,7 @@ theorem setting516 (hD : Lin2.IsHallTwoPrimeOf D (borelL T L)) (hV : IsCh5Module
 theorem omega_le_inf_centralizer :
     quasithinOmegaOneCenter T ≤
       reducedAggregate (L ⊔ T) ⊓ Subgroup.centralizer ((T ⊓ L : Subgroup G) : Set G) :=
-  le_inf h.omega_le_reducedAggregate ((quasithinOmegaOneCenter_le_inf T).trans
+  le_inf h.omega_le_reducedAggregate ((SzF53B2.B2Base.zb_le_S T).trans
     (inf_le_right.trans (Subgroup.centralizer_le (SetLike.coe_subset_coe.mpr inf_le_left))))
 
 theorem centerOf_eq_bot_of_borel (hH : IsHStar T M H) (hD : Lin2.IsHallTwoPrimeOf D (borelL T L))
@@ -233,7 +234,7 @@ theorem case_quot (h331 : Stmt3_3_1) (hC58 : TheoremC58) (h316 : Theorem316State
     Subgroup.le_normalizer_iff_commutator_le_left.mp (le_sup_left.trans hLTR)
   have hLTRL : L ⊔ T ≤ Subgroup.normalizer
       ((⁅reducedAggregate (L ⊔ T), L⁆ : Subgroup G) : Set G) :=
-    le_normalizer_commutator_of hLTR (sup_le Subgroup.le_normalizer h.T_le_normalizer)
+    A5.le_normalizer_commutator hLTR (sup_le Subgroup.le_normalizer h.T_le_normalizer)
   obtain ⟨hZH, hCR, hn4⟩ :=
     h.natQuot h331 hC58 h316 h317 hR1 hQuot hV hH hD hO hRLR hLTRL hnat
   have hnat' : IsNatModCh5 L ⁅reducedAggregate (L ⊔ T), L⁆ n :=
@@ -283,8 +284,8 @@ theorem eq_of_isOrthCh5 {m : ℕ} (hV : IsCh5Module T L V)
     exact Subgroup.commutator_bot_left L
   have htop := horth.eq_top_of_invariant h.isSylowTwoOf_inf (V.subgroupOf _) hne
     (fun x hx v hv => by
-      obtain ⟨l, hl, rfl⟩ := mem_autOn_iff.mp hx
-      rw [Subgroup.mem_subgroupOf, conjAct_apply_coe]
+      obtain ⟨l, hl, rfl⟩ := Vol2.Ch10.SecA.mem_autOn_iff'.mp hx
+      rw [Subgroup.mem_subgroupOf, Ch4.G2Ru.conjAct_apply_coe]
       exact (Subgroup.mem_normalizer_iff.mp (hLV hl) _).mp hv)
   refine le_antisymm hVR fun r hr => ?_
   have : (⟨r, hr⟩ : ↥(reducedAggregate (L ⊔ T))) ∈ V.subgroupOf _ := by

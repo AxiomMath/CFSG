@@ -3,6 +3,7 @@ module
 public import CFSG.Quasithin.H13.L32NO3Model2
 public import CFSG.Quasithin.H13.L32NS7Model3
 public import CFSG.Quasithin.H13.L32NMatNGen
+import CFSG.Mathlib.Data.List.Basic
 
 public section
 

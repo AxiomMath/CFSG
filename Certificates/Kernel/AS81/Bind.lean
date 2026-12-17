@@ -7,6 +7,8 @@ import CFSG.Certificates.Kernel.Common.Harness
 public import CFSG.Sporadic.Co2Schreier.ThirdCheck
 public import CFSG.Sporadic.Schreier.Co1ThreeLocal
 public import CFSG.Sporadic.Schreier.TitsChain
+import CFSG.Init.Core
+import CFSG.Init.Data.Nat.Bitwise.Basic
 
 public section
 
@@ -33,9 +35,6 @@ theorem kLine : lineK LT PR = true := by quickRfl
 
 theorem pg_lt (w m p i : Nat) : pg w m p i ≤ m := Nat.and_le_right
 
-theorem xor_lt8 {a b : Nat} (ha : a < 256) (hb : b < 256) : a ^^^ b < 256 :=
-  Nat.xor_lt_two_pow (n := 8) ha hb
-
 theorem toNat_mul_lt {c : Bool} {w : Nat} (hw : w < 256) : c.toNat * w < 256 := by
   cases c <;> simp; omega
 
@@ -46,7 +45,7 @@ theorem eichK_lt {u w x : Nat} (hu : u < 256) (hw : w < 256) (hx : x < 256) :
   have e : ∀ a b : Bool, Nat.land a.toNat b.toNat = (a && b).toNat := fun a b => by
     cases a <;> cases b <;> rfl
   rw [e]
-  exact xor_lt8 (xor_lt8 hx (toNat_mul_lt hw)) (xor_lt8 (toNat_mul_lt hu) (toNat_mul_lt hu))
+  exact CFSG.xor_lt_256 (CFSG.xor_lt_256 hx (toNat_mul_lt hw)) (CFSG.xor_lt_256 (toNat_mul_lt hu) (toNat_mul_lt hu))
 
 theorem ns_lt (p : Nat) : pg 8 255 NSP p < 256 := Nat.lt_succ_of_le (pg_lt _ _ _ _)
 
@@ -78,7 +77,7 @@ theorem o_bind : ∀ i < 8, ∀ j < 120, (omega1Gens[i]!)[j]! = pg 7 127 (O i) j
       (ns_lt j))]
   have h := allN_spec (allN_spec kPts i hi) j hj
   rw [CFSG.KC.Pack.strictB_eq] at h
-  obtain ⟨-, h2⟩ := CFSG.KC.Pack.band_iff.1 h
+  obtain ⟨-, h2⟩ := CFSG.band_true.1 h
   rw [Nat.eq_of_beq_eq_true h2, Nat.mul_zero, Nat.zero_add]
   rfl
 
@@ -87,8 +86,8 @@ theorem lineHead_eq {a b : Nat} (ha : a < 120) (hb : b < 120) :
   unfold lineHead thirdPt headK thirdK nsK
   have hx : nsIdx[pg 8 255 NSP a ^^^ pg 8 255 NSP b]! =
       pg 8 255 NIP (Nat.xor (pg 8 255 NSP a) (pg 8 255 NSP b)) :=
-    ni_bind _ (xor_lt8 (ns_lt a) (ns_lt b))
-  rw [ns_bind a ha, ns_bind b hb, bNat_eq, hx, CFSG.KC.MergeR.band_eq, CFSG.KC.MergeR.band_eq,
+    ni_bind _ (CFSG.xor_lt_256 (ns_lt a) (ns_lt b))
+  rw [ns_bind a ha, ns_bind b hb, bNat_eq, hx, Raw.Orb.bAnd_eq, Raw.Orb.bAnd_eq,
     Bool.and_assoc]
   congr 1
 
@@ -96,7 +95,7 @@ theorem thirdPt_eq {a b : Nat} (ha : a < 120) (hb : b < 120) :
     thirdPt a b = thirdK NSP NIP a b := by
   unfold thirdPt thirdK nsK
   rw [ns_bind a ha, ns_bind b hb]
-  exact ni_bind _ (xor_lt8 (ns_lt a) (ns_lt b))
+  exact ni_bind _ (CFSG.xor_lt_256 (ns_lt a) (ns_lt b))
 
 theorem line_facts {t : Nat} (ht : t < 1120) :
     ltK LT 0 t < ltK LT 1 t ∧ ltK LT 1 t < ltK LT 2 t ∧ ltK LT 2 t < 120 ∧
@@ -104,7 +103,7 @@ theorem line_facts {t : Nat} (ht : t < 1120) :
       plK PR (ltK LT 0 t) (ltK LT 2 t) = t ∧ plK PR (ltK LT 2 t) (ltK LT 0 t) = t ∧
       plK PR (ltK LT 1 t) (ltK LT 2 t) = t ∧ plK PR (ltK LT 2 t) (ltK LT 1 t) = t := by
   have hl := allN_spec kLine t ht
-  simp only [CFSG.KC.Pack.strictB_eq, CFSG.KC.Pack.band_iff, Nat.blt_eq] at hl
+  simp only [CFSG.KC.Pack.strictB_eq, CFSG.band_true, Nat.blt_eq] at hl
   obtain ⟨h1, h2, h3, h4, h5, h6, h7, h8, h9⟩ := hl
   exact ⟨h1, h2, h3, Nat.eq_of_beq_eq_true h4, Nat.eq_of_beq_eq_true h5, Nat.eq_of_beq_eq_true h6,
     Nat.eq_of_beq_eq_true h7, Nat.eq_of_beq_eq_true h8, Nat.eq_of_beq_eq_true h9⟩
@@ -114,7 +113,7 @@ theorem lineList_eq : lineList = (List.range 1120).map fun t => (ltK LT 0 t, ltK
   unfold lineList
   rw [e]
   have kL := kLines
-  simp only [linesK, CFSG.KC.Pack.band_iff] at kL
+  simp only [linesK, CFSG.band_true] at kL
   obtain ⟨hf, hc⟩ := kL
   have hk : (List.range (120 * 120)).filter (fun i => lineHead (i / 120) (i % 120)) =
       (List.range 14400).filter (keyHeadK NSP NIP) := by

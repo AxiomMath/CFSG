@@ -1,6 +1,7 @@
 module
 
 public import Certificates.Data.Kernel.J2Max76Pack
+import CFSG.Init.Data.List.BasicAux
 
 public section
 
@@ -71,11 +72,6 @@ theorem pinT_rdT (PK W m : ℕ) (rows : List (List ℕ)) (h : pinT PK W m rows =
       omega
     · rw [List.getD_eq_default _ _ (by omega)]
       simp
-
-theorem arr_getD {α : Type} [Inhabited α] (a : Array α) (i : ℕ) :
-    a[i]! = a.toList.getD i default := by
-  rw [List.getD_eq_getElem?_getD, Array.getElem?_toList, getElem!_def]
-  cases a[i]? <;> rfl
 
 theorem arr2_getD (a : Array (Array ℕ)) (i k : ℕ) :
     (a[i]!)[k]! = ((a.toList.map Array.toList).getD i []).getD k 0 := by

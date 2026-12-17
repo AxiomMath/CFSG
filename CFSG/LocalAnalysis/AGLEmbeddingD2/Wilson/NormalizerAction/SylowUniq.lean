@@ -3,6 +3,7 @@ module
 public import Mathlib.GroupTheory.SpecificGroups.Cyclic.Subgroup
 public import Mathlib.Tactic.Group
 public import Mathlib.Tactic.NormNum.Prime
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
 
 public section
 
@@ -14,17 +15,6 @@ open scoped commutatorElement
 section Aux
 
 variable {G : Type*} [Group G]
-
-private lemma comm_of_mem_zpowers {z q w : G} (hq : q * z = z * q) (hw : w ∈ zpowers z) :
-    q * w = w * q := by
-  obtain ⟨k, rfl⟩ := mem_zpowers_iff.mp hw
-  exact (Commute.zpow_right (show Commute q z from hq) k).eq
-
-private lemma comm_zpowers {z a b : G} (ha : a ∈ zpowers z) (hb : b ∈ zpowers z) :
-    a * b = b * a := by
-  obtain ⟨k, rfl⟩ := mem_zpowers_iff.mp ha
-  obtain ⟨l, rfl⟩ := mem_zpowers_iff.mp hb
-  rw [← zpow_add, ← zpow_add, add_comm]
 
 lemma exists_commHom (Q : Subgroup G) (z u : G)
     (hcQ : ∀ a ∈ Q, ∀ b ∈ Q, ⁅a, b⁆ ∈ zpowers z) (hzc : ∀ q ∈ Q, q * z = z * q)
@@ -39,10 +29,10 @@ lemma exists_commHom (Q : Subgroup G) (z u : G)
       (q : G) * ⁅(q' : G), u⁆ * (q : G)⁻¹ * ⁅(q : G), u⁆ := by
     simp only [commutatorElement_def, Subgroup.coe_mul]; group
   have h2 : (q : G) * ⁅(q' : G), u⁆ * (q : G)⁻¹ = ⁅(q' : G), u⁆ := by
-    rw [comm_of_mem_zpowers (hzc _ q.2) hw', mul_inv_cancel_right]
+    rw [comm_of_mem_zpowers' (hzc _ q.2) hw', mul_inv_cancel_right]
   change ⁅((q * q' : Q) : G), u⁆ = ⁅(q : G), u⁆ * ⁅(q' : G), u⁆
   rw [h1, h2]
-  exact comm_zpowers hw' (hcQ _ q.2 _ huQ)
+  exact comm_of_zpowers hw' (hcQ _ q.2 _ huQ)
 
 lemma exists_commHom_surjective [Finite G] (Q : Subgroup G) (z u : G) (hz : orderOf z = 11)
     (hcQ : ∀ a ∈ Q, ∀ b ∈ Q, ⁅a, b⁆ ∈ zpowers z) (hzc : ∀ q ∈ Q, q * z = z * q)
@@ -158,7 +148,7 @@ private lemma conj_mem_centralizer_pair {Q : Subgroup G} {z u : G}
   obtain ⟨w, hwdef⟩ : ∃ w, w = ⁅q⁻¹, u⁆ := ⟨_, rfl⟩
   rw [← hwdef] at hw
   have hwu : w * u = q⁻¹ * u * q := by rw [hwdef, commutatorElement_def]; group
-  have hrw : r * w = w * r := comm_of_mem_zpowers hrz.symm hw
+  have hrw : r * w = w * r := comm_of_mem_zpowers' hrz.symm hw
   have hqz : q * z = z * q := hzc q hq
   have hqz' : q⁻¹ * z = z * q⁻¹ := hzc q⁻¹ (inv_mem hq)
   have hzq : z * (q * r * q⁻¹) = q * r * q⁻¹ * z := by

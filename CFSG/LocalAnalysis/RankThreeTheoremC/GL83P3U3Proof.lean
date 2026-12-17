@@ -13,6 +13,12 @@ public import CFSG.LocalAnalysis.RankThreeTheoremC.Generic49U3.Case1Rank
 public import CFSG.LocalAnalysis.RankThreeTheoremC.Generic49U3.Case1Solv
 public import CFSG.LocalAnalysis.RankThreeTheoremC.Generic49U3.Case1Thompson
 public import CFSG.LocalAnalysis.RankThreeTheoremC.KFacts.Glauberman281.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Shared.Mathlib.GroupTheory.Index_4
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Cyclic.Subgroup
 
 public section
 
@@ -599,45 +605,33 @@ variable {G : Type} [Group G]
 
 variable {H Y T E : Subgroup G}
 
-theorem mem_normalizer_of_forall_mem [Finite G] {L : Subgroup G} {g : G}
-    (h : ∀ x ∈ L, g * x * g⁻¹ ∈ L) : g ∈ normalizer (L : Set G) := by
-  have hle : L.map (MulAut.conj g).toMonoidHom ≤ L := by
-    rintro _ ⟨x, hx, rfl⟩
-    simpa using h x hx
-  have heq : L.map (MulAut.conj g).toMonoidHom = L :=
-    Subgroup.eq_of_le_of_card_ge hle (Subgroup.card_map_of_injective (MulAut.conj g).injective).ge
-  exact Subgroup.mem_normalizer_iff_map_conj_eq.mpr heq
-
-theorem le_thompsonJ' {S A : Subgroup G} (hA : IsMaxElemAbelian S A) : A ≤ thompsonJ S :=
-  le_iSup₂_of_le A hA le_rfl
-
 theorem thompsonJ_le_sup_Ktr (hy : YData H Y T E) {j₀ : G} (hj₀J : j₀ ∈ thompsonJ Y)
     (hneg : ∀ t ∈ T, act T E j₀ t * t ∈ zc T) [Finite G] :
     thompsonJ Y ≤ (thompsonJ Y ⊓ Ktr hy) ⊔ zpowers j₀ := by
   refine iSup₂_le fun A hA => ?_
   intro a ha
   have haY : a ∈ Y := hA.1 ha
-  have haJ : a ∈ thompsonJ Y := le_thompsonJ' hA ha
+  have haJ : a ∈ thompsonJ Y := CGT.PushingUpLit.T2K.le_thompsonJ' hA ha
   have ha2 : a * a = 1 := by
     have := hA.2.1.2 a ha
     rwa [pow_two] at this
-  have hj₀Y : j₀ ∈ Y := Generic49U3.thompsonJ_le_self Y hj₀J
+  have hj₀Y : j₀ ∈ Y := S152Fin.thompsonJ_le_left Y hj₀J
   rcases hy.act_dichotomy haY ha2 with hT | hN
-  · exact mem_sup_left ⟨haJ, mem_Ktr.2 ⟨haY, hT⟩⟩
+  · exact Subgroup.mem_sup_left ⟨haJ, mem_Ktr.2 ⟨haY, hT⟩⟩
   · have hmul := hy.neg_mul_neg haY hj₀Y hN hneg
     have hK : a * j₀ ∈ Ktr hy :=
       mem_Ktr.2 ⟨Y.mul_mem haY hj₀Y, hy.triv_of_quot (Y.mul_mem haY hj₀Y) hmul⟩
     have hJ : a * j₀ ∈ thompsonJ Y := (thompsonJ Y).mul_mem haJ hj₀J
     have hae : a = (a * j₀) * j₀⁻¹ := by group
     rw [hae]
-    exact Subgroup.mul_mem _ (mem_sup_left ⟨hJ, hK⟩)
-      (mem_sup_right (Subgroup.inv_mem _ (mem_zpowers j₀)))
+    exact Subgroup.mul_mem _ (Subgroup.mem_sup_left ⟨hJ, hK⟩)
+      (Subgroup.mem_sup_right (Subgroup.inv_mem _ (mem_zpowers j₀)))
 
 theorem T_le_sup [Finite G] (hy : YData H Y T E) (hYsyl : IsSylowTwoOf Y H) {j₀ : G}
     (hj₀J : j₀ ∈ thompsonJ Y) (hneg : ∀ t ∈ T, act T E j₀ t * t ∈ zc T) :
     T ≤ thompsonJ H ⊔ E := by
   have hj₀H : j₀ ∈ thompsonJ H := thompsonJ_le_thompsonJ_of_isSylowTwoOf hYsyl hj₀J
-  have hj₀Y : j₀ ∈ Y := Generic49U3.thompsonJ_le_self Y hj₀J
+  have hj₀Y : j₀ ∈ Y := S152Fin.thompsonJ_le_left Y hj₀J
   have hj₀Hm : j₀ ∈ H := hy.YH hj₀Y
   have hJN : H ≤ normalizer (thompsonJ H : Set G) := B2F.R_le_normalizer_thompsonJ H
   have key : ∀ u ∈ T, u * (act T E j₀ u)⁻¹ ∈ thompsonJ H ⊔ E := by
@@ -654,7 +648,7 @@ theorem T_le_sup [Finite G] (hy : YData H Y T E) (hYsyl : IsSylowTwoOf Y H) {j�
         _ = u * (j₀ * u⁻¹ * j₀⁻¹) * e⁻¹ := by rw [← this]
         _ = (u * j₀ * u⁻¹ * j₀⁻¹) * e⁻¹ := by group
     rw [h3]
-    exact Subgroup.mul_mem _ (mem_sup_left hc) (mem_sup_right (E.inv_mem he))
+    exact Subgroup.mul_mem _ (Subgroup.mem_sup_left hc) (Subgroup.mem_sup_right (E.inv_mem he))
   have hX : (T ⊓ (thompsonJ H ⊔ E)) = T := by
     refine eq_of_sup_zc hy.Tc hy.Tnc inf_le_left ?_
     intro t ht
@@ -704,14 +698,14 @@ theorem autI_inf_Ktr_eq_bot [Finite G] (hy : YData H Y T E) {V : Subgroup G}
         _ = y * (e * k) * y⁻¹ := by rw [hte]
         _ = (y * e * y⁻¹) * (y * k * y⁻¹) := by group
     rw [h1]
-    refine Subgroup.mul_mem _ (mem_sup_left (hy.En y (hy.YH hyY) e he)) (mem_sup_right ?_)
+    refine Subgroup.mul_mem _ (Subgroup.mem_sup_left (hy.En y (hy.YH hyY) e he)) (Subgroup.mem_sup_right ?_)
     refine ⟨?_, Ktr_conj hy hyY hk.2⟩
     exact (Subgroup.mem_normalizer_iff.1 (B2F.R_le_normalizer_thompsonJ Y hyY) k).1 hk.1
   have hQle : autI hU K₁ ≤ autI hU H := autI_mono hU (hK₁Y.trans hy.YH)
   have hQn : autI hU H ≤ normalizer (autI hU K₁ : Set (MulAut (IntMod V hU))) := by
     intro φ hφ
     obtain ⟨g, hgH, rfl⟩ := (mem_autI hU).1 hφ
-    apply mem_normalizer_of_forall_mem
+    apply mem_normalizer_of_forall_conj_mem
     intro ψ hψ
     obtain ⟨k, hkK, rfl⟩ := (mem_autI hU).1 hψ
     have hmul : convI hU g * convI hU k * (convI hU g)⁻¹ = convI hU (g * k * g⁻¹) := by
@@ -779,7 +773,7 @@ theorem exists_neg_involution [Finite G] (hy : YData H Y T E) {V : Subgroup G}
     refine iSup₂_le fun A hA => ?_
     intro a ha
     have haY : a ∈ Y := hA.1 ha
-    have haJ : a ∈ thompsonJ Y := le_thompsonJ' hA ha
+    have haJ : a ∈ thompsonJ Y := CGT.PushingUpLit.T2K.le_thompsonJ' hA ha
     have ha2 : a * a = 1 := by
       have := hA.2.1.2 a ha
       rwa [pow_two] at this
@@ -788,7 +782,7 @@ theorem exists_neg_involution [Finite G] (hy : YData H Y T E) {V : Subgroup G}
     · exact (hcon ⟨a, haJ, ha2, hN⟩).elim
   have hHN : H ≤ normalizer (V : Set G) := hred.2.1
   have hJYN : thompsonJ Y ≤ normalizer (V : Set G) :=
-    (Generic49U3.thompsonJ_le_self Y).trans (hy.YH.trans hHN)
+    (S152Fin.thompsonJ_le_left Y).trans (hy.YH.trans hHN)
   have hbot : autI hU (thompsonJ Y) = ⊥ := by
     have h1 := autI_inf_Ktr_eq_bot hy hU hred hEV
     rwa [inf_eq_left.2 hJK] at h1
@@ -801,7 +795,7 @@ theorem card_autI_thompsonJ_le [Finite G] (hy : YData H Y T E) {V : Subgroup G}
     Nat.card (autI hU (thompsonJ Y)) ≤ 2 := by
   have hHN : H ≤ normalizer (V : Set G) := hred.2.1
   have hYN : Y ≤ normalizer (V : Set G) := hy.YH.trans hHN
-  have hj₀Y : j₀ ∈ Y := Generic49U3.thompsonJ_le_self Y hj₀J
+  have hj₀Y : j₀ ∈ Y := S152Fin.thompsonJ_le_left Y hj₀J
   have hj₀N : j₀ ∈ normalizer (V : Set G) := hYN hj₀Y
   have hK₁N : (thompsonJ Y ⊓ Ktr hy) ≤ normalizer (V : Set G) :=
     inf_le_right.trans ((Ktr_le_Y hy).trans hYN)
@@ -812,13 +806,6 @@ theorem card_autI_thompsonJ_le [Finite G] (hy : YData H Y T E) {V : Subgroup G}
       _ = autI hU (thompsonJ Y ⊓ Ktr hy) ⊔ autI hU (zpowers j₀) := autI_sup hU hK₁N hzN
       _ = autI hU (zpowers j₀) := by rw [autI_inf_Ktr_eq_bot hy hU hred hEV, bot_sup_eq]
   exact (Subgroup.card_le_of_le hle).trans (card_autI_zpowers_le hU hj₀N hj₀2)
-
-theorem card_eq_six_of_actsAsNaturalL2 {W : Type*} [CommGroup W] {L : Subgroup (MulAut W)}
-    {U : Subgroup W} (h : ActsAsNaturalL2 L U) : Nat.card L = 6 := by
-  obtain ⟨e, -, -⟩ := h
-  rw [Nat.card_congr e.toEquiv]
-  rw [Nat.card_eq_fintype_card]
-  decide +kernel
 
 end CaseTwoPrelim
 
@@ -867,10 +854,10 @@ theorem caseTwo_card [Finite G] (hy : YData H Y T E) (hYsyl : IsSylowTwoOf Y H) 
     subst hne
     have hbot : autI hU (thompsonJ H) = ⊥ := by simpa using hEq
     have hle : autI hU (thompsonJ Y) ≤ ⊥ := hbot ▸ autI_mono hU hJYH
-    exact hJ ((autI_eq_bot_iff hU ((Generic49U3.thompsonJ_le_self Y).trans (hYH.trans hHN))).1
+    exact hJ ((autI_eq_bot_iff hU ((S152Fin.thompsonJ_le_left Y).trans (hYH.trans hHN))).1
       (le_bot_iff.1 hle))
   obtain ⟨L, hL⟩ := hIne
-  have hL6 : ∀ L' ∈ I, Nat.card L' = 6 := fun L' hL' => card_eq_six_of_actsAsNaturalL2 (hNat L' hL')
+  have hL6 : ∀ L' ∈ I, Nat.card L' = 6 := fun L' hL' => Ch3x.card_eq_six_of_actsAsNaturalL2 (hNat L' hL')
   have hI1 : ∀ L' ∈ I, L' = L := by
     intro L' hL'
     by_contra hne
@@ -914,7 +901,7 @@ theorem caseTwo_card [Finite G] (hy : YData H Y T E) (hYsyl : IsSylowTwoOf Y H) 
             inf_le_inf (zpowers_le.2 a.2) (zpowers_le.2 b.2)
         _ = ⊥ := hLL'
         _ ≤ ⊥ := le_rfl
-    have hP := B2F.card_sup_mul_card_inf_of_commute hzcomm
+    have hP := card_sup_mul_card_inf_of_comm hzcomm
     rw [hzinf, hza, hzb, Subgroup.card_bot] at hP
     have hP4 : Nat.card ↥(zpowers (a : MulAut (IntMod V hU)) ⊔
         zpowers (b : MulAut (IntMod V hU))) = 4 := by omega
@@ -976,13 +963,6 @@ variable {G : Type} [Group G]
 
 variable {H Y T E : Subgroup G}
 
-theorem le_centralizer_omegaOneCenter (Y : Subgroup G) :
-    Y ≤ centralizer (quasithinOmegaOneCenter Y : Set G) := by
-  have hZ : quasithinOmegaOneCenter Y ≤ centralizer (Y : Set G) := by
-    refine (Subgroup.closure_le _).2 fun z hz => ?_
-    exact hz.1.2
-  exact Subgroup.le_centralizer_iff.2 hZ
-
 theorem le_centralizer_conjClosure [Finite G] (hy : YData H Y T E) :
     E ≤ centralizer ((conjClosure (quasithinOmegaOneCenter Y) H : Subgroup G) : Set G) := by
   have hZ : quasithinOmegaOneCenter Y ≤ centralizer (Y : Set G) := by
@@ -1013,7 +993,7 @@ theorem exists_noncentral_normalizing [Finite G] (hy : YData H Y T E) (hYsyl : I
   have hEV := le_centralizer_conjClosure hy
   have hHle : H ≤ Y ⊔ T := fun h hh => by
     obtain ⟨y, hyY, t, htT, rfl⟩ := hy.perm h hh
-    exact Subgroup.mul_mem _ (mem_sup_left hyY) (mem_sup_right htT)
+    exact Subgroup.mul_mem _ (Subgroup.mem_sup_left hyY) (Subgroup.mem_sup_right htT)
   have hSup : Y ⊔ T ≤ H := sup_le hy.YH hy.TH
   have hperm : ∀ w ∈ Y ⊔ T, ∃ y ∈ Y, ∃ t ∈ T, w = y * t := fun w hw => hy.perm w (hSup hw)
   rcases hcase with ⟨-, hfac⟩ | ⟨hJ, I, hSyl, hEq, hcomm, hind, hNat, -⟩
@@ -1021,7 +1001,7 @@ theorem exists_noncentral_normalizing [Finite G] (hy : YData H Y T E) (hYsyl : I
     have hY₁ : Y ≤ H ⊓ normalizer (thompsonJ Y : Set G) :=
       le_inf hy.YH (B2F.R_le_normalizer_thompsonJ Y)
     have hY₂ : Y ≤ H ⊓ centralizer (quasithinOmegaOneCenter Y : Set G) :=
-      le_inf hy.YH (le_centralizer_omegaOneCenter Y)
+      le_inf hy.YH (H13.A5.T_le_centralizer_omegaOneCenter Y)
     have hprod := Glauberman281.exists_mul_of_factorization hperm hY₁ hY₂
       (inf_le_left.trans hHle) (fun w hw => hfac w (hSup hw))
     by_contra hcon
@@ -1060,7 +1040,7 @@ theorem exists_noncentral_normalizing [Finite G] (hy : YData H Y T E) (hYsyl : I
       have := Subgroup.card_le_of_le hle
       rw [zc_card hy.Tc hy.Tnc] at this
       omega
-    obtain ⟨t, htC, htz⟩ := IsConcreteLE.not_le_iff_exists.1 hnle
+    obtain ⟨t, htC, htz⟩ := not_le_iff_exists_mem_notMem.1 hnle
     refine ⟨t, htC.1, htz, Or.inr ?_⟩
     have hZV : quasithinOmegaOneCenter Y ≤ conjClosure (quasithinOmegaOneCenter Y) H :=
       le_conjClosure _ _
@@ -1072,47 +1052,23 @@ end NoncentralNormalizing
 section CaseOneLemmas
 
 open Subgroup CFSG.Quasithin CFSG.Open CFSG.QuasithinUnique CFSG.ABGLocalTools
-open CFSG.LocalAnalysis.RankThreeTheoremC.Generic49U3
-  (three_le_pRank_of_not_le normalizer_le_normalizer_thompsonJ'
-    normalizer_le_normalizer_omegaOneCenter thompsonJ_ne_bot_of_two_group
-    omegaOneCenter_ne_bot_of_two_group case1_mem_normalizer_of_comm)
+open CFSG.LocalAnalysis.RankThreeTheoremC.Generic49U3 (three_le_pRank_of_not_le
+  normalizer_le_normalizer_thompsonJ' thompsonJ_ne_bot_of_two_group
+  omegaOneCenter_ne_bot_of_two_group)
 
 variable {G : Type} [Group G] [Finite G]
-
-omit [Finite G] in
-theorem exists_mul_of_mem_sup {A B : Subgroup G} (hAB : A ≤ normalizer (B : Set G)) :
-    ∀ v ∈ A ⊔ B, ∃ a ∈ A, ∃ b ∈ B, v = a * b := by
-  let D : Subgroup G :=
-    { carrier := {v | ∃ a ∈ A, ∃ b ∈ B, v = a * b}
-      mul_mem' := by
-        rintro _ _ ⟨a, ha, b, hb, rfl⟩ ⟨a', ha', b', hb', rfl⟩
-        have h1 : a'⁻¹ * b * a' ∈ B := by
-          have := (Subgroup.mem_normalizer_iff.1 (hAB (A.inv_mem ha')) b).1 hb
-          simpa using this
-        refine ⟨a * a', A.mul_mem ha ha', (a'⁻¹ * b * a') * b', B.mul_mem h1 hb', ?_⟩
-        group
-      one_mem' := ⟨1, A.one_mem, 1, B.one_mem, by simp⟩
-      inv_mem' := by
-        rintro _ ⟨a, ha, b, hb, rfl⟩
-        have h1 : a * b⁻¹ * a⁻¹ ∈ B :=
-          (Subgroup.mem_normalizer_iff.1 (hAB ha) b⁻¹).1 (B.inv_mem hb)
-        refine ⟨a⁻¹, A.inv_mem ha, a * b⁻¹ * a⁻¹, h1, ?_⟩
-        group }
-  have hA : A ≤ D := fun a ha => ⟨a, ha, 1, B.one_mem, by simp⟩
-  have hB : B ≤ D := fun b hb => ⟨1, A.one_mem, b, hb, by simp⟩
-  exact fun v hv => (sup_le hA hB) hv
 
 omit [Finite G] in
 theorem central_le_sup_zpowers {T : Subgroup G} {x : G} (hxcT : ∀ t ∈ T, x * t = t * x)
     {z : G} (hz : z ∈ T ⊔ zpowers x) (hc : ∀ s ∈ T ⊔ zpowers x, z * s = s * z) :
     z ∈ zc T ⊔ zpowers x := by
   have hxN : zpowers x ≤ normalizer (T : Set G) :=
-    zpowers_le.2 (case1_mem_normalizer_of_comm hxcT)
-  obtain ⟨b, hb, t, ht, rfl⟩ := exists_mul_of_mem_sup hxN z (by rwa [sup_comm] at hz)
+    zpowers_le.2 (normalizer_of_commute hxcT)
+  obtain ⟨b, hb, t, ht, rfl⟩ := GLTheoremA.S10.y9x_mem_sup_of_normalizes hxN z (by rwa [sup_comm] at hz)
   obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.1 hb
   have htz : t ∈ zc T := by
     refine mem_zc.2 ⟨ht, fun g hg => ?_⟩
-    have hgs : g ∈ T ⊔ zpowers x := mem_sup_left hg
+    have hgs : g ∈ T ⊔ zpowers x := Subgroup.mem_sup_left hg
     have h1 := hc g hgs
     have h2 : x ^ k * g = g * x ^ k := (Commute.zpow_left (hxcT g hg : Commute x g) k).eq
     have h3 : x ^ k * (t * g) = x ^ k * (g * t) := by
@@ -1122,7 +1078,7 @@ theorem central_le_sup_zpowers {T : Subgroup G} {x : G} (hxcT : ∀ t ∈ T, x *
         _ = (x ^ k * g) * t := by rw [h2]
         _ = x ^ k * (g * t) := by group
     exact (mul_left_cancel h3).symm
-  exact Subgroup.mul_mem _ (mem_sup_right hb) (mem_sup_left htz)
+  exact Subgroup.mul_mem _ (Subgroup.mem_sup_right hb) (Subgroup.mem_sup_left htz)
 
 theorem case1_final_p3 {M Y S U : Subgroup G} {t : G}
     (hD1' : ∀ H : Subgroup G, IsTwoLocal H → 3 ≤ CFSG.Open.pRank 3 (H ⊓ M) → H ≤ M)
@@ -1139,7 +1095,7 @@ theorem case1_final_p3 {M Y S U : Subgroup G} {t : G}
       le_inf hUS (hUY.trans (normalizer_le_normalizer_thompsonJ' Y))
     have hA3 : 3 ≤ CFSG.Open.pRank 3 (S ⊓ normalizer (thompsonJ Y : Set G)) :=
       three_le_pRank_of_not_le hexp hUS hUc hUcard hUA inf_le_left (fun h => htU (h ⟨htS, htJ⟩))
-    have hJ2 : IsPGroup 2 (thompsonJ Y) := hY2.to_le (Generic49U3.thompsonJ_le_self Y)
+    have hJ2 : IsPGroup 2 (thompsonJ Y) := hY2.to_le (S152Fin.thompsonJ_le_left Y)
     have hloc : IsTwoLocal (normalizer (thompsonJ Y : Set G)) :=
       ⟨thompsonJ Y, thompsonJ_ne_bot_of_two_group hY2 hY1, hJ2, rfl⟩
     have hAle : S ⊓ normalizer (thompsonJ Y : Set G) ≤ normalizer (thompsonJ Y : Set G) ⊓ M :=
@@ -1147,17 +1103,17 @@ theorem case1_final_p3 {M Y S U : Subgroup G} {t : G}
     exact (normalizer_le_normalizer_thompsonJ' Y).trans
       (hD1' _ hloc (hA3.trans (CFSG.SectionRank.pRank_mono Nat.prime_three.one_lt hAle)))
   · have hUB : U ≤ S ⊓ normalizer (quasithinOmegaOneCenter Y : Set G) :=
-      le_inf hUS (hUY.trans (normalizer_le_normalizer_omegaOneCenter Y))
+      le_inf hUS (hUY.trans (Quasithin.normalizer_le_normalizer_quasithinOmegaOneCenter Y))
     have hB3 : 3 ≤ CFSG.Open.pRank 3 (S ⊓ normalizer (quasithinOmegaOneCenter Y : Set G)) :=
       three_le_pRank_of_not_le hexp hUS hUc hUcard hUB inf_le_left (fun h => htU (h ⟨htS, htZ⟩))
     have hZ2 : IsPGroup 2 (quasithinOmegaOneCenter Y) :=
-      hY2.to_le (Generic49U3.omegaOneCenter_le_self Y)
+      hY2.to_le (H13.quasithinOmegaOneCenter_le_self Y)
     have hloc : IsTwoLocal (normalizer (quasithinOmegaOneCenter Y : Set G)) :=
       ⟨quasithinOmegaOneCenter Y, omegaOneCenter_ne_bot_of_two_group hY2 hY1, hZ2, rfl⟩
     have hBle : S ⊓ normalizer (quasithinOmegaOneCenter Y : Set G) ≤
         normalizer (quasithinOmegaOneCenter Y : Set G) ⊓ M :=
       le_inf inf_le_right (inf_le_left.trans hSM)
-    exact (normalizer_le_normalizer_omegaOneCenter Y).trans
+    exact (Quasithin.normalizer_le_normalizer_quasithinOmegaOneCenter Y).trans
       (hD1' _ hloc (hB3.trans (CFSG.SectionRank.pRank_mono Nat.prime_three.one_lt hBle)))
 
 end CaseOneLemmas
@@ -1279,15 +1235,15 @@ theorem yData_of_case1 {M R T S Y : Subgroup G}
   have hEn : ∀ h ∈ Y ⊔ T, ∀ e ∈ Y ⊓ R, h * e * h⁻¹ ∈ Y ⊓ R := by
     intro h hh e he
     have hhW : h ∈ Y ⊔ S := hYTW hh
-    refine hWR' _ ((Y ⊔ S).mul_mem ((Y ⊔ S).mul_mem hhW (mem_sup_left he.1))
+    refine hWR' _ ((Y ⊔ S).mul_mem ((Y ⊔ S).mul_mem hhW (Subgroup.mem_sup_left he.1))
       ((Y ⊔ S).inv_mem hhW)) (hconjR h (hWM hhW) e he.2)
   have hTEh : ∀ h ∈ Y ⊔ T, ∀ t ∈ T, ∃ t' ∈ T, ∃ e ∈ Y ⊓ R, h * t * h⁻¹ = t' * e := by
     intro h hh t ht
     have hhW : h ∈ Y ⊔ S := hYTW hh
     have hnW : h * t * h⁻¹ ∈ Y ⊔ S :=
       (Y ⊔ S).mul_mem ((Y ⊔ S).mul_mem hhW (hTW ht)) ((Y ⊔ S).inv_mem hhW)
-    have hnN : h * t * h⁻¹ ∈ T ⊔ R := hconjN h (hWM hhW) t (mem_sup_left ht)
-    obtain ⟨t', ht', r, hr, hn⟩ := exists_mul_of_mem_sup hTn _ hnN
+    have hnN : h * t * h⁻¹ ∈ T ⊔ R := hconjN h (hWM hhW) t (Subgroup.mem_sup_left ht)
+    obtain ⟨t', ht', r, hr, hn⟩ := GLTheoremA.S10.y9x_mem_sup_of_normalizes hTn _ hnN
     have hrW : r ∈ Y ⊔ S := by
       have : r = t'⁻¹ * (h * t * h⁻¹) := by rw [hn]; group
       rw [this]
@@ -1298,7 +1254,7 @@ theorem yData_of_case1 {M R T S Y : Subgroup G}
       { carrier := {h | ∃ y ∈ Y, ∃ n ∈ (Y ⊔ S) ⊓ (T ⊔ R), h = y * n}
         mul_mem' := by
           rintro _ _ ⟨y, hy, n, hn, rfl⟩ ⟨y', hy', n', hn', rfl⟩
-          have hy'W : y'⁻¹ ∈ Y ⊔ S := (Y ⊔ S).inv_mem (mem_sup_left hy')
+          have hy'W : y'⁻¹ ∈ Y ⊔ S := (Y ⊔ S).inv_mem (Subgroup.mem_sup_left hy')
           have hy'M : y'⁻¹ ∈ M := hYM (Y.inv_mem hy')
           have h1 : y'⁻¹ * n * y' ∈ (Y ⊔ S) ⊓ (T ⊔ R) := by
             refine ⟨?_, ?_⟩
@@ -1312,7 +1268,7 @@ theorem yData_of_case1 {M R T S Y : Subgroup G}
         one_mem' := ⟨1, Y.one_mem, 1, ((Y ⊔ S) ⊓ (T ⊔ R)).one_mem, by simp⟩
         inv_mem' := by
           rintro _ ⟨y, hy, n, hn, rfl⟩
-          have hyW : y ∈ Y ⊔ S := mem_sup_left hy
+          have hyW : y ∈ Y ⊔ S := Subgroup.mem_sup_left hy
           have hyM : y ∈ M := hYM hy
           have h1 : y * n⁻¹ * y⁻¹ ∈ (Y ⊔ S) ⊓ (T ⊔ R) := by
             refine ⟨(Y ⊔ S).mul_mem ((Y ⊔ S).mul_mem hyW ((Y ⊔ S).inv_mem hn.1))
@@ -1322,10 +1278,10 @@ theorem yData_of_case1 {M R T S Y : Subgroup G}
           group }
     have hYX : Y ≤ X := fun y hy => ⟨y, hy, 1, ((Y ⊔ S) ⊓ (T ⊔ R)).one_mem, by simp⟩
     have hTX : T ≤ X := fun t ht =>
-      ⟨1, Y.one_mem, t, ⟨hTW ht, mem_sup_left ht⟩, by simp⟩
+      ⟨1, Y.one_mem, t, ⟨hTW ht, Subgroup.mem_sup_left ht⟩, by simp⟩
     intro h hh
     obtain ⟨y, hy, n, hn, rfl⟩ := (sup_le hYX hTX) hh
-    obtain ⟨t, ht, r, hr, hnr⟩ := exists_mul_of_mem_sup hTn _ hn.2
+    obtain ⟨t, ht, r, hr, hnr⟩ := GLTheoremA.S10.y9x_mem_sup_of_normalizes hTn _ hn.2
     have hrW : r ∈ Y ⊔ S := by
       have : r = t⁻¹ * n := by rw [hnr]; group
       rw [this]
@@ -1357,12 +1313,10 @@ end CaseOneYData
 section CaseOneCore
 
 open Subgroup CFSG.Quasithin CFSG.Open CFSG.QuasithinUnique CFSG.ABGLocalTools
-open CFSG.LocalAnalysis.RankThreeTheoremC.Generic49U3
-  (exists_conj_normalizes_inf case1_orders_gen solvable_normalizer_inf_of_sylow
-    exists_permutable_conj_sylow conj_commutes_of_mem_normalizer pow_eq_one_of_mem_sup_zpowers
-    map_conj_le_of_mem mem_map_conj_iff mem_normalizer_map_conj_of_commute
-    normalizer_le_of_normalizer_map_conj_le le_normalizer_inf_of_le_normalizer
-    le_of_normal_isPGroup_of_isSylowOf case1_mem_normalizer_of_comm)
+open CFSG.LocalAnalysis.RankThreeTheoremC.Generic49U3 (exists_conj_normalizes_inf case1_orders_gen
+  solvable_normalizer_inf_of_sylow exists_permutable_conj_sylow conj_commutes_of_mem_normalizer
+  pow_eq_one_of_mem_sup_zpowers mem_normalizer_map_conj_of_commute
+  le_of_normal_isPGroup_of_isSylowOf)
 
 variable {G : Type} [Group G] [Finite G]
 
@@ -1395,7 +1349,7 @@ theorem case1_core_p3 {M R T Y U : Subgroup G} {x : G}
     exists_conj_normalizes_inf hVp hRcop (hVM.trans hRn) hUV (hYM.trans hRn) hUY hYB
   set Y' : Subgroup G := Y.map (MulAut.conj c).toMonoidHom with hY'
   have hcM : c ∈ M := hRM hcR
-  have hY'M : Y' ≤ M := map_conj_le_of_mem hcM hYM
+  have hY'M : Y' ≤ M := covtwob_map_conj_le hcM hYM
   have hY'2 : IsPGroup 2 Y' := hY2.map _
   have hUY' : U ≤ normalizer (Y' : Set G) := fun u hu =>
     mem_normalizer_map_conj_of_commute (hcU u hu) (hUY hu)
@@ -1421,12 +1375,12 @@ theorem case1_core_p3 {M R T Y U : Subgroup G} {x : G}
     exists_permutable_conj_sylow hp2 hsolv hYsylL hVsylL hUL (hVp.to_le hUV) hUY'
   set S : Subgroup G := (T ⊔ zpowers x).map (MulAut.conj l).toMonoidHom with hS
   have hlM : l ∈ M := hH₁M (Subgroup.mem_inf.1 hlL).1
-  have hSM : S ≤ M := map_conj_le_of_mem hlM hVM
+  have hSM : S ≤ M := covtwob_map_conj_le hlM hVM
   have hSp : IsPGroup 3 S := hVp.map _
   have hexpV := pow_eq_one_of_mem_sup_zpowers hTexp hxp hxcT
   have hexp : ∀ s ∈ S, s ^ 3 = 1 := by
     intro s hs
-    have h1 := hexpV (l⁻¹ * s * l) (mem_map_conj_iff.1 hs)
+    have h1 := hexpV (l⁻¹ * s * l) (mem_conj_map.1 hs)
     have h2 : (l⁻¹ * s * l) ^ 3 = l⁻¹ * s ^ 3 * l := by
       simpa using conj_pow (a := l⁻¹) (b := s) (i := 3)
     rw [h2] at h1
@@ -1435,11 +1389,11 @@ theorem case1_core_p3 {M R T Y U : Subgroup G} {x : G}
   have hUc : ∀ u ∈ U, ∀ s ∈ S, u * s = s * u := by
     intro u hu s hs
     have huM : u ∈ M := hVM (hUV hu)
-    have hw : l⁻¹ * u * l ∈ T ⊔ zpowers x := mem_map_conj_iff.1 (hUS hu)
+    have hw : l⁻¹ * u * l ∈ T ⊔ zpowers x := mem_conj_map.1 (hUS hu)
     have hlN : l ∈ normalizer ((T ⊔ R : Subgroup G) : Set G) := hNn hlM
     have hcomm := conj_commutes_of_mem_normalizer hTn (hRn hlM) (hRn huM) hlN hTR hxcT
       (hUcT u hu) (hUcx u hu) hw
-    have hv : l⁻¹ * s * l ∈ T ⊔ zpowers x := mem_map_conj_iff.1 hs
+    have hv : l⁻¹ * s * l ∈ T ⊔ zpowers x := mem_conj_map.1 hs
     have h := hcomm _ hv
     calc u * s = l * ((l⁻¹ * u * l) * (l⁻¹ * s * l)) * l⁻¹ := by group
       _ = l * ((l⁻¹ * s * l) * (l⁻¹ * u * l)) * l⁻¹ := by rw [h]
@@ -1477,7 +1431,7 @@ theorem case1_core_p3 {M R T Y U : Subgroup G} {x : G}
     rfl
   have hx₁cT : ∀ t ∈ T₁, x₁ * t = t * x₁ := by
     intro t ht
-    have h := hxcT (l⁻¹ * t * l) (mem_map_conj_iff.1 (hT₁ ▸ ht))
+    have h := hxcT (l⁻¹ * t * l) (mem_conj_map.1 (hT₁ ▸ ht))
     calc x₁ * t = l * (x * (l⁻¹ * t * l)) * l⁻¹ := by rw [hx₁]; group
       _ = l * ((l⁻¹ * t * l) * x) * l⁻¹ := by rw [h]
       _ = t * x₁ := by rw [hx₁]; group
@@ -1494,7 +1448,7 @@ theorem case1_core_p3 {M R T Y U : Subgroup G} {x : G}
       obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.1 hb
       have hc : Commute x₁ a := hx₁cT a (zc_le ha)
       exact (hc.zpow_left k).symm.eq
-    have h := B2F.card_sup_mul_card_inf_of_commute hcomm
+    have h := card_sup_mul_card_inf_of_comm hcomm
     have h1 : Nat.card (zc T₁) = 3 := zc_card hT₁card hT₁nc
     have h2 : Nat.card (zpowers x₁) ≤ 3 := by
       rw [Nat.card_zpowers]
@@ -1527,7 +1481,7 @@ theorem case1_core_p3 {M R T Y U : Subgroup G} {x : G}
     intro htU
     exact htz (mem_zc.2 ⟨htT, fun g hg => (hUc t htU g (hT₁S hg)).symm⟩)
   have hfin := case1_final_p3 hD1' hY'2 hY'1 hSM hexp hUS hUc hUcard hUY' (hT₁S htT) htU htN
-  exact normalizer_le_of_normalizer_map_conj_le hcM hfin
+  exact normalizer_le_of_map_conj_le hcM hfin
 
 end CaseOneCore
 
@@ -1611,7 +1565,7 @@ theorem u3PointLemma43_of_remark (hS : Setting G) (hD1 : TheoremD1 G)
       have h2 : x ∈ A ⊓ zpowers x := by rw [heq]; exact Subgroup.mem_zpowers x
       exact hxT (hAT h2.1)
   have hUcard : Nat.card ↥(A ⊔ zpowers x) = 3 ^ 2 := by
-    have h := CFSG.Quasithin.B2F.card_sup_mul_card_inf_of_commute hAB
+    have h := card_sup_mul_card_inf_of_comm hAB
     rw [hABinf, hAcard, hxord, mul_one] at h
     rw [h]
     norm_num
@@ -1640,7 +1594,7 @@ theorem u3PointLemma43_of_remark (hS : Setting G) (hD1 : TheoremD1 G)
     exact (Subgroup.mem_centralizer_iff.1 (hle hu) x rfl).symm
   exact case1_core_p3 (R := GLBPrimeCore 3 M) hD1' hM2 hCharM hRM hRn hRcop hO2R hnorm hTM hTcard
     hTexp hTnc hxM hxp hx1 hxT hxcT hVp (sup_le_sup_right hAT _)
-    (mem_sup_right (Subgroup.mem_zpowers x)) hUcard hUcT hUcx hY2 hYM hUY hYB
+    (Subgroup.mem_sup_right (Subgroup.mem_zpowers x)) hUcard hUcT hUcx hY2 hYM hUY hYB
 
 @[expose] def GL83GenericPrimeThreeU3RemarkCond (G : Type) [Group G] [Finite G] : Prop :=
   GenericU3At G fun p P M x J => U3Prop34 p P J x →

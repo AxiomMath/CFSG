@@ -4,6 +4,7 @@ public import CFSG.Quasithin.H13.StatementsVocab
 public import CFSG.Quasithin.Background.SimsD1TransMod
 public import CFSG.Quasithin.Background.HLUBase
 public import CFSG.GroupTheory.QuasiDihedralFusion.Transport
+import CFSG.Mathlib.Algebra.Group.End
 
 public section
 
@@ -44,8 +45,8 @@ private theorem mulAut_congr_conjAct_eq (f : A →* G) {V : Subgroup A} {W : Sub
   have hstep : MulAut.congr e (conjAct V ⟨h, hh⟩) (e v) = e (conjAct V ⟨h, hh⟩ v) := by
     simp only [MulAut.congr_apply, MulEquiv.trans_apply, MulEquiv.symm_apply_apply]
   rw [hstep, he (conjAct V ⟨h, hh⟩ v),
-    CFSG.Quasithin.SimsD1.TransMod.coe_conjAct_apply,
-    CFSG.Quasithin.SimsD1.TransMod.coe_conjAct_apply,
+    AutOn.coe_conjAct_apply,
+    AutOn.coe_conjAct_apply,
     he v, hy, map_mul, map_mul, map_inv]
 
 private theorem autOn_map_of_equiv_aux (f : A →* G) {H V : Subgroup A} {W : Subgroup G}
@@ -230,7 +231,7 @@ theorem IsNaturalSumUnder.of_map {n : ℕ} {L V : Subgroup A} (f : A →* G)
     obtain ⟨hcomm, hBNi⟩ := (hW i).2.2
     have : IsMulCommutative ↥(W i) := hcomm
     have hcomm' : IsMulCommutative ↥(W' i) :=
-      CFSG.QuasiDihedralFusion.isMulCommutative_of_mulEquiv (e i).symm hcomm
+      LocalAnalysis.WeakClosure81.fourFive_isMulCommutative_of_mulEquiv (e i).symm hcomm
     have : IsMulCommutative ↥(W' i) := hcomm'
     let : CommGroup ↥(W i) := IsMulCommutative.instCommGroup
     let : CommGroup ↥(W' i) := IsMulCommutative.instCommGroup
@@ -244,7 +245,7 @@ theorem IsNaturalSumUnder.of_map {n : ℕ} {L V : Subgroup A} (f : A →* G)
       rwa [← haut]
     have hReal'' := CFSG.Quasithin.H.LU.realizes_map
       (FFModel.nat (CFSG.Assembly.LowTwoRank.StatedSL n K)) (e i).symm hReal'
-    rw [Subgroup.map_map, CFSG.Quasithin.SimsD1.TransMod.congr_symm_comp_congr,
+    rw [Subgroup.map_map, congr_symm_comp_congr,
       Subgroup.map_id] at hReal''
     exact ⟨K, hKfield, hKfinite, hKcard, hReal''⟩
   · intro i j

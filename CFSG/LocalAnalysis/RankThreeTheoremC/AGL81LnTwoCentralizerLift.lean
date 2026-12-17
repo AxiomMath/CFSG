@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.RankThreeTheoremC.AGL81ElevenTwelveOneOf
 import CFSG.HardMathSupport.Cooperstein.Proving.PCoreSup
+import CFSG.LocalAnalysis.AGLEmbedding.OneSmallGEVNormalThreeDiag
 
 public section
 
@@ -13,40 +14,6 @@ open CFSG.Open CFSG.Quasithin CFSG.RankThreeCoreUniqueness.Helpers
 namespace LnTwoLift
 
 section Abstract
-
-theorem isQuasisimple_of_surjective {E Q : Type*} [Group E] [Group Q]
-    (hE : CFSG.Open.IsQuasisimple E) (f : E →* Q) (hf : Function.Surjective f) [Nontrivial Q] :
-    CFSG.Open.IsQuasisimple Q := by
-  have : Group.IsPerfect E := ⟨hE.1⟩
-  have : IsSimpleGroup (E ⧸ Subgroup.center E) := hE.2
-  have hperf : Group.IsPerfect Q := Group.IsPerfect.ofSurjective hf
-  have hcenter : ∀ z ∈ Subgroup.center E, f z ∈ Subgroup.center Q := by
-    intro z hz
-    rw [Subgroup.mem_center_iff] at hz ⊢
-    intro g
-    obtain ⟨e, rfl⟩ := hf g
-    rw [← map_mul, ← map_mul, hz e]
-  let g : E ⧸ Subgroup.center E →* Q ⧸ Subgroup.center Q :=
-    QuotientGroup.map _ _ f (fun z hz => hcenter z hz)
-  have hg : Function.Surjective g := by
-    intro y
-    obtain ⟨q, rfl⟩ := QuotientGroup.mk'_surjective (Subgroup.center Q) y
-    obtain ⟨e, rfl⟩ := hf q
-    exact ⟨QuotientGroup.mk' (Subgroup.center E) e, rfl⟩
-  have hnt : Nontrivial (Q ⧸ Subgroup.center Q) := by
-    by_contra hne
-    rw [not_nontrivial_iff_subsingleton] at hne
-    have hcomm : ∀ x : Q, x ∈ Subgroup.center Q := fun x => by
-      have : (QuotientGroup.mk x : Q ⧸ Subgroup.center Q) = 1 := Subsingleton.elim _ _
-      exact (QuotientGroup.eq_one_iff x).1 this
-    have hle : commutator Q ≤ ⊥ := by
-      refine Subgroup.commutator_le.2 fun x _ y _ => ?_
-      rw [Subgroup.mem_bot, commutatorElement_eq_one_iff_mul_comm]
-      exact Subgroup.mem_center_iff.1 (hcomm y) x
-    obtain ⟨x, hx⟩ := exists_ne (1 : Q)
-    have hx' : x ∈ commutator Q := by rw [hperf.commutator_eq_top]; exact Subgroup.mem_top x
-    exact hx (Subgroup.mem_bot.1 (hle hx'))
-  exact ⟨hperf.commutator_eq_top, IsSimpleGroup.isSimpleGroup_of_surjective g hg⟩
 
 theorem isQuasisimple_quotient_pCore_of_surjective {J E : Type*} [Group J] [Finite J] [Group E]
     (hE : CFSG.Open.IsQuasisimple E) (θ : J →* E) (hθ : Function.Surjective θ)
@@ -70,7 +37,7 @@ theorem isQuasisimple_quotient_pCore_of_surjective {J E : Type*} [Group J] [Fini
       exact hker⟩
   have hfθ : ∀ x, f (θ x) = QuotientGroup.mk' (CFSG.pCore 2 J) x := fun x =>
     MonoidHom.liftOfRightInverse_comp_apply θ _ (Function.rightInverse_surjInv hθ) _ x
-  refine isQuasisimple_of_surjective hE f fun y => ?_
+  refine UniquenessCase.UC22.uc22br4_isQuasisimple_of_surjective hE f fun y => ?_
   obtain ⟨x, rfl⟩ := QuotientGroup.mk'_surjective (CFSG.pCore 2 J) y
   exact ⟨θ x, hfθ x⟩
 
@@ -107,11 +74,6 @@ section Lift
 variable {G : Type} [Group G] [Finite G]
 
 omit [Finite G] in
-theorem mul_mul_inv_mem_pCoreOf_of_mem {M : Subgroup G} {g x : G} (hg : g ∈ M)
-    (hx : x ∈ pCoreOf 2 M) : g * x * g⁻¹ ∈ pCoreOf 2 M :=
-  CFSG.HardMathSupport.Cooperstein.Proving.conj_mem_pCoreOf (Subgroup.le_normalizer hg) hx
-
-omit [Finite G] in
 theorem mk'_eq_of_inv_mul_mem {M : Subgroup G} {x y : G} (hx : x ∈ M) (hy : y ∈ M)
     (h : x⁻¹ * y ∈ pCoreOf 2 M) :
     QuotientGroup.mk' (CFSG.pCore 2 ↥M) ⟨x, hx⟩ = QuotientGroup.mk' (CFSG.pCore 2 ↥M) ⟨y, hy⟩ := by
@@ -145,7 +107,7 @@ theorem exists_centralizer_lift {M L : Subgroup G} (hLM : L ≤ M) {b : G} (hbM 
     sup_le Subgroup.le_normalizer ((Subgroup.zpowers_le).2 hbn)
   have hnormN : ∀ n g : G, n ∈ N → g ∈ T → g * n * g⁻¹ ∈ N := fun n g hn hg =>
     ⟨(Subgroup.mem_normalizer_iff.1 (hTL hg) n).1 hn.1,
-      mul_mul_inv_mem_pCoreOf_of_mem (hTM hg) hn.2⟩
+      H13.kzPCoreOfConj_kz3 (hTM hg) hn.2⟩
   have : (N.subgroupOf T).Normal := (Subgroup.normal_subgroupOf_iff hNT).2 hnormN
   have hNp : IsPGroup 2 N := by
     have h2 : IsPGroup 2 (pCoreOf 2 M) :=
@@ -213,7 +175,7 @@ theorem exists_centralizer_lift {M L : Subgroup G} (hLM : L ≤ M) {b : G} (hbM 
     exact congrArg Subtype.val this
   · refine mk'_eq_of_inv_mul_mem hgM (hLM hl) ?_
     rw [hgv, mul_inv_rev, inv_inv]
-    have := mul_mul_inv_mem_pCoreOf_of_mem (M := M) (g := (hLM hl) |> fun _ => l⁻¹) (x := (m : G))
+    have := H13.kzPCoreOfConj_kz3 (N := M) (g := (hLM hl) |> fun _ => l⁻¹) (x := (m : G))
       (inv_mem (hLM hl)) hmN.2
     simpa [mul_assoc] using this
 
@@ -228,13 +190,6 @@ theorem mem_barM_iff {M L : Subgroup G} {y : ↥M ⧸ CFSG.pCore 2 ↥M} :
     exact ⟨x.1, x.2, Subgroup.mem_subgroupOf.1 hx, rfl⟩
   · rintro ⟨l, hl, hlL, rfl⟩
     exact ⟨⟨l, hl⟩, Subgroup.mem_subgroupOf.2 hlL, rfl⟩
-
-omit [Finite G] in
-theorem barM_self_eq_top' (X : Subgroup G) : barM X X = ⊤ := by
-  rw [eq_top_iff]
-  intro y _
-  obtain ⟨x, rfl⟩ := QuotientGroup.mk'_surjective (CFSG.pCore 2 ↥X) y
-  exact mem_barM_iff.2 ⟨x.1, x.2, x.2, rfl⟩
 
 omit [Finite G] in
 theorem conj_mem_barM {M L : Subgroup G} {g : G} (hgM : g ∈ M)
@@ -424,8 +379,8 @@ theorem exists_twoPrimeComponent_of_isComponentOf {M L : Subgroup G}
     { le := le_rfl
       subnormal := .refl I
       perfect := hIperf
-      component := ⟨le_top, by rw [LnTwoLift.barM_self_eq_top']; exact .refl _, by
-        rw [LnTwoLift.barM_self_eq_top']
+      component := ⟨le_top, by rw [AGLEmbeddingD2.McLaughlin.barM_self_eq_top]; exact .refl _, by
+        rw [AGLEmbeddingD2.McLaughlin.barM_self_eq_top]
         exact CFSG.Open.IsQuasisimple.of_mulEquiv Subgroup.topEquiv hqsI⟩ }
   exact ⟨I, isTwoPrimeComponent_of_self hII hIC hIsub, h3I⟩
 

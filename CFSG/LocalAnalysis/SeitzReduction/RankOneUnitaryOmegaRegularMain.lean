@@ -1,6 +1,10 @@
 module
 
 public import CFSG.LocalAnalysis.SeitzReduction.RankOneUnitaryOmegaRegular
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Mathlib.GroupTheory.Index
 
 public section
 
@@ -68,7 +72,7 @@ theorem hasRegularNormalSubgroup_of_even_of_card_sylow (h : U3Start G L f t T)
     · rintro ⟨z, hz, hzx⟩
       have h1 := (hmkeq z x).mp hzx
       have h2 : ((z : G) * ((z : G)⁻¹ * x)) ∈ szT₁ L T ⊔ R₂ :=
-        mul_mem (mem_subgroupOf.mp hz) (mem_sup_right h1)
+        mul_mem (mem_subgroupOf.mp hz) (Subgroup.mem_sup_right h1)
       simpa using h2
     · intro hx
       exact ⟨x, mem_subgroupOf.mpr hx, rfl⟩
@@ -82,7 +86,7 @@ theorem hasRegularNormalSubgroup_of_even_of_card_sylow (h : U3Start G L f t T)
     simpa [this] using hr
   have hUcard : Nat.card U = 2 ^ (2 * f) := by
     rw [hU, ← relIndex_ker, QuotientGroup.ker_mk', relIndex_subgroupOf hHR₁]
-    have h1 := StrongClosureMod.relIndex_mul_card_of_le (le_sup_right : R₂ ≤ szT₁ L T ⊔ R₂)
+    have h1 := relIndex_mul_natCard (le_sup_right : R₂ ≤ szT₁ L T ⊔ R₂)
     have h2 := hR.card_sup_mul
     rw [← h1, hT₁card, hA₁card, hR.card] at h2
     have hq : 0 < (2 ^ f) ^ 2 * 2 ^ f := by positivity
@@ -97,7 +101,7 @@ theorem hasRegularNormalSubgroup_of_even_of_card_sylow (h : U3Start G L f t T)
     · rw [disjoint_iff, eq_bot_iff]
       intro x hx
       obtain ⟨hxU, hxt⟩ := mem_inf.mp hx
-      rcases mem_zpowers_involution_eq_one_or_eq (hV t') hxt with rfl | rfl
+      rcases mem_zpowers_of_sq (hV t') hxt with rfl | rfl
       · exact one_mem _
       · exact absurd hxU ht'U
     · rw [codisjoint_iff, eq_top_iff]
@@ -108,7 +112,7 @@ theorem hasRegularNormalSubgroup_of_even_of_card_sylow (h : U3Start G L f t T)
       have hx : x = ⟨w, hHR₁ hw⟩ * ⟨z, hzR⟩ := Subtype.ext hwz.symm
       rw [hx, QuotientGroup.mk_mul]
       refine mul_mem_sup ((memU _).mpr hw) ?_
-      rcases mem_zpowers_involution_eq_one_or_eq hR.t_sq hz with h1 | h1
+      rcases mem_zpowers_of_sq hR.t_sq hz with h1 | h1
       · have : (⟨z, hzR⟩ : R₁) = 1 := Subtype.ext h1
         rw [this, QuotientGroup.mk_one]
         exact one_mem _
@@ -119,7 +123,7 @@ theorem hasRegularNormalSubgroup_of_even_of_card_sylow (h : U3Start G L f t T)
     rintro _ ⟨y, rfl⟩ u hu
     obtain ⟨w, hw, rfl⟩ := hUrep u hu
     rw [hρ, memU]
-    exact (mem_normalizer_iff.mp (hYH y.2) w).mp (mem_sup_left hw)
+    exact (mem_normalizer_iff.mp (hYH y.2) w).mp (Subgroup.mem_sup_left hw)
   have hρtriv : ∀ y : Y, (y : G) ∈ R₁ → ρ y = 1 := by
     intro y hy
     refine MulEquiv.ext fun v => ?_
@@ -163,7 +167,7 @@ theorem hasRegularNormalSubgroup_of_even_of_card_sylow (h : U3Start G L f t T)
     have hrA := hR.mem_szA_of_sq_eq_one hc hr hr2
     have hyA₁ := h.normalizer_sup_le_normalizer_szA₁_of_card_sylow hS2 hR (hYH y.2)
     have hyNA := h.mem_normalizer_szA_of_conj_mem_of_card_sylow hS2 hR hc y.2 hyA₁
-      (by rw [hyt']; exact mul_mem (mem_sup_left hr) (mem_sup_right (mem_zpowers t)))
+      (by rw [hyt']; exact mul_mem (Subgroup.mem_sup_left hr) (Subgroup.mem_sup_right (mem_zpowers t)))
     have hyT₁ := hNAT₁ hyNA
     obtain ⟨r₀, hr₀, hr₀t⟩ := hR.rho_onto r hrA
     have hr₀R₁ : r₀ ∈ R₁ := le_szR_mid _ _ _ hr₀
@@ -340,16 +344,16 @@ theorem hasRegularNormalSubgroup_of_even_of_card_sylow (h : U3Start G L f t T)
         ((R₂ ⊔ zpowers ((y : G) * t * (y : G)⁻¹) : Subgroup G) : Set G) := by
       change _ ∈ R₂ ⊔ zpowers ((y : G) * t * (y : G)⁻¹)
       rw [h1]
-      exact mem_sup_right (mem_zpowers _)
+      exact Subgroup.mem_sup_right (mem_zpowers _)
     rw [coe_mul_of_right_le_normalizer_left _ _ (zpowers_le.mpr hxN)] at hmem
     obtain ⟨r, hr, z, hz, hrz⟩ := Set.mem_mul.mp hmem
-    rcases mem_zpowers_involution_eq_one_or_eq hx2 hz with hz1 | hz1
+    rcases mem_zpowers_of_sq hx2 hz with hz1 | hz1
     · exfalso
       rw [hz1, mul_one] at hrz
       have h2 : (y' : G)⁻¹ * ((y' : G) * t * (y' : G)⁻¹) * (y' : G) ∈ R₂ :=
         (mem_normalizer_iff''.mp (hYK y'.2) _).mp (hrz ▸ hr)
       rw [show (y' : G)⁻¹ * ((y' : G) * t * (y' : G)⁻¹) * (y' : G) = t by group] at h2
-      exact htH (mem_sup_right h2)
+      exact htH (Subgroup.mem_sup_right h2)
     · rw [hz1] at hrz
       change ((y : G) * t * (y : G)⁻¹)⁻¹ * ((y' : G) * t * (y' : G)⁻¹) ∈ R₂
       rw [← hrz]

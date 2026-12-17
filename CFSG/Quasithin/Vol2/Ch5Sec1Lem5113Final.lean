@@ -17,6 +17,7 @@ public import CFSG.Quasithin.Background.A318PFacts2
 public import CFSG.Quasithin.Background.A318PQR2
 public import CFSG.Quasithin.EmptyFaithful.R3c18WD4
 public import CFSG.Quasithin.Vol2.Ch5Sec1Lem5113F5113
+import CFSG.Shared.LocalAnalysis.QuasithinUnique.Ch1.A134Final
 
 public section
 

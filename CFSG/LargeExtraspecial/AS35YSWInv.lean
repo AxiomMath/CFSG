@@ -3,6 +3,7 @@ module
 public import CFSG.LargeExtraspecial.AS35QCoCent
 public import CFSG.LargeExtraspecial.AS35TPbar
 public import CFSG.LargeExtraspecial.AS35YRU33
+import CFSG.Shared.LargeExtraspecial.AS35EFiveOne
 
 public section
 
@@ -164,8 +165,8 @@ theorem mem_DbarAsc_of_inv_u33_YS
       have h2 : θ ⟨y, hy⟩ = 1 := Subtype.ext h
       exact congrArg Subtype.val (θ.injective (h2.trans (map_one θ).symm))
   obtain ⟨c₁, hc₁, hb⟩ := hinvP b hbL hbb hb1
-  obtain ⟨c₂, hc₂, ht⟩ := hinvP t htL (mul_self_of_mem_DbarAsc_YL htD)
-    (fun h => (isTypeA_of_mem_DbarAsc_YL hS htD).2.1 (by rw [h]; rfl))
+  obtain ⟨c₂, hc₂, ht⟩ := hinvP t htL (asc_mul_self_of_mem htD)
+    (fun h => (AS35V.isTypeA_of_mem_DbarAsc hS htD).2.1 (by rw [h]; rfl))
   set k : S.LbarAsc := θ.symm ⟨c₁⁻¹ * c₂, QP.originalSubgroup.mul_mem
     (QP.originalSubgroup.inv_mem hc₁) hc₂⟩ with hk
   have hkt : k * ⟨t, htL⟩ * k⁻¹ = ⟨b, hbL⟩ := by
@@ -201,8 +202,8 @@ theorem exists_dbar_mem_pbar_YS
   have hPM : S.PbarAsc g ≤ S.Mbar := map_le_range _ _
   have h16 := AS35YS.sixteen_le_card_inf LbarAsc_le_Mbar_YL hPM hM hLcard hPcard
   have htD : S.ρ ⟨_, htM⟩ ∈ S.DbarAsc := ⟨_, ht, htM, rfl⟩
-  have htt : S.ρ ⟨_, htM⟩ * S.ρ ⟨_, htM⟩ = 1 := mul_self_of_mem_DbarAsc_YL htD
-  have ht1 : S.ρ ⟨_, htM⟩ ≠ 1 := fun h => (isTypeA_of_mem_DbarAsc_YL hS htD).2.1 (by rw [h]; rfl)
+  have htt : S.ρ ⟨_, htM⟩ * S.ρ ⟨_, htM⟩ = 1 := asc_mul_self_of_mem htD
+  have ht1 : S.ρ ⟨_, htM⟩ ≠ 1 := fun h => (AS35V.isTypeA_of_mem_DbarAsc hS htD).2.1 (by rw [h]; rfl)
   obtain ⟨b, hbX, hbb, hb1, hbt⟩ := AS35YS.exists_involution_of_card (S.LbarAsc ⊓ S.PbarAsc g)
     htt ht1 (fun x hx => pbar_comm_t_YS htM (mem_inf.mp hx).2)
     (fun x hx => pbar_sq_YS htM (mem_inf.mp hx).2) h16

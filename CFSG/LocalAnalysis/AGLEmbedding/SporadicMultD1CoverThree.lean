@@ -13,6 +13,10 @@ import CFSG.RankThree.PartTwo.Sec4.Census.Item43Narrow
 public import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.ONanCoverE6RankMain
 public import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.ONanCoverThreeCases
 public import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.ONanCoverThreeRank
+import CFSG.TauCeti.GroupTheory.SpecificGroups.CFSG.Index
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Shared.LocalAnalysis.SectionRank.PRank_2
+import CFSG.Shared.Open.Defs
 
 public section
 
@@ -33,7 +37,7 @@ theorem four_le_pRank_three_or_residual_of_multD1 (hGA : GriessMultipliersAllMod
       ∃ i : CFSGIndex, IsCoverThreeResidualIndex i ∧
         Nonempty (K ⧸ Subgroup.center K ≃* i.Group) := by
   obtain ⟨i, ⟨e⟩⟩ := hcat
-  have hq' : CFSG.IsQuasisimple K := isQuasisimple_of_open hq
+  have hq' : CFSG.IsQuasisimple K := Quasithin.E2.isQuasisimple_of_open hq
   have h3 : 3 ∣ Nat.card (Subgroup.center K) :=
     dvd_card_center_of_isPGroup Nat.prime_three hZ hZp
   have hodd : Odd (Nat.card (Subgroup.center K)) :=
@@ -96,7 +100,7 @@ theorem four_le_pRank_three_or_residual_of_multD1 (hGA : GriessMultipliersAllMod
     | B r q =>
       exfalso
       obtain ⟨rfl, hq3⟩ := hidx
-      obtain ⟨hp3, -⟩ := CFSG.RankThree.PartOne.N143.primePower_eq_three hq3
+      obtain ⟨hp3, -⟩ := primePower_eq_three hq3
       have hp2 : q.p ≠ 2 := by omega
       obtain ⟨-, F, _, _, hF3, ⟨eF⟩⟩ :=
         CFSG.RankThree.PartTwo.Census.statedClassicalModel_typeB_odd 3 q hv hp2 le_rfl
@@ -111,7 +115,7 @@ theorem four_le_pRank_three_or_residual_of_multD1 (hGA : GriessMultipliersAllMod
         CFSG.RankThree.PartOne.K159.ker_comp_mk'_eq_center e'
       have h4 := CFSG.RankThree.PartOne.N143.O7.four_le_localRank_of_cover φ' hφ' hker.le
         (by rw [hker]; exact h3)
-      have := h4.trans (localRank_le_pRank Nat.prime_three)
+      have := h4.trans (RankThree.PartTwo.Sec19.Census194.RonanC194.OmegaEven.localRank_le_pRank_top Nat.prime_three)
       omega
     | G2 q =>
       exfalso
@@ -141,7 +145,7 @@ theorem smallCover_M22_of_multD1
     (e : K ⧸ Subgroup.center K ≃* (CFSGIndex.sporadic .M22).Group) :
     KGenTwoModAb 3 K ∧ Nat.card (Subgroup.center K) = 3 ∧ KOutNormalSylow 3 K := by
   have hdvd : Nat.card (Subgroup.center K) ∣ 3 :=
-    hD.card_center_dvd_three_of_mem (isQuasisimple_of_open hK) hZp (by decide) e
+    hD.card_center_dvd_three_of_mem (Quasithin.E2.isQuasisimple_of_open hK) hZp (by decide) e
   obtain ⟨b⟩ := CFSG.Sporadic.Bridge.M22.nonempty_mulEquiv
   have hcard : Nat.card (CFSGIndex.sporadic .M22).Group = 443520 := by
     rw [← Nat.card_congr b.toEquiv]
@@ -178,7 +182,7 @@ theorem weakCore_rank_onan
     fun [_] => coverWeakGen_ONan_three
   have h3 : 3 ^ 3 ∣ Nat.card (NativeSporadic.Carrier .ONan) := by
     show 3 ^ 3 ∣ Nat.card NativeSporadic.ON
-    rw [CFSG.Sporadic.ON.card_ON]
+    rw [CFSG.Sporadic.ON.card_ON_eq]
     norm_num
   exact weakCore_and_rank_of_data hK hZ hZp hZc hZ3 e' hcw hD h3 T
 

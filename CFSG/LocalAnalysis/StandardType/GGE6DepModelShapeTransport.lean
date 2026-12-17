@@ -19,9 +19,6 @@ private theorem wd_spec :
     ∀ c < 36, (∀ t ∈ wd.getD c [], t < 36) ∧ actI (wd.getD c []) c = 0 := by
   decide +kernel
 
-private theorem cjN_lt : ∀ t < 36, ∀ a < 36, cjN t a < 36 := by
-  decide +kernel
-
 private theorem cjN_invol : ∀ t < 36, ∀ a < 36, cjN t (cjN t a) = a := by
   decide +kernel
 

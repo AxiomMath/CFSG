@@ -73,12 +73,6 @@ section Split
 namespace OrdPInnerExc
 
 
-theorem isElemAbelian_torusPow (τ : Tag) (K : Type) [Field K] (p : ℕ) :
-    IsElemAbelian p (TableBExc.torusPow τ K p) :=
-  ⟨⟨⟨fun a b => Subtype.ext (Subtype.ext (mul_comm_of_mem_diagonalGroup
-    (torusGroup_le_diagonalGroup a.2.1) (torusGroup_le_diagonalGroup b.2.1)))⟩⟩,
-    fun _ hx => hx.2⟩
-
 theorem ggOrdPToralMax_adj {τ : Tag} {K : Type} [Field K] [Finite K] {p : ℕ} (hp : p.Prime)
     (hidx : ¬ p ∣ ((torusGroup τ K).subgroupOf (adjointGroup τ K)).index) :
     GGOrdPToralMax (adjointGroup τ K) p := by
@@ -153,7 +147,7 @@ theorem ggOrdPToralUnivAt_E7_of_rest (h : GGOrdPToralE7Rest) : GGOrdPToralUnivAt
   · have hK : Nat.card (GaloisField 2 f) = 2 ^ f := GaloisField.card 2 f (by omega)
     exact OrdPInnerExc.ggOrdPToralMax_E7_split hp hs.1 (hK ▸ hs.2)
   · obtain ⟨A, hAel, hAc⟩ := hA
-    refine h f p hf hp hp2 hs ⟨A.map e.toMonoidHom, OrdPInnerExc.isElemAbelian_map _ hAel, ?_⟩
+    refine h f p hf hp hp2 hs ⟨A.map e.toMonoidHom, ExcFrames.isElemAbelian_map_frame _ hAel, ?_⟩
     rw [Subgroup.card_map_of_injective (f := e.toMonoidHom) e.injective]
     exact hAc
 

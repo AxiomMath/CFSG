@@ -3,6 +3,8 @@ module
 public import CFSG.Quasithin.MS93.S46SL2
 public import CFSG.Adapters.ProjectiveSpecialLinear
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.PFAppendixIII.Basic
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -11,32 +13,7 @@ namespace CFSG.Quasithin.MS93.S46
 open CFSG.QuasithinUnique.Setup.SL2Modules
 open scoped MatrixGroups Matrix commutatorElement
 
-theorem exists_odd_preimage_of_surjective {A B : Type*} [Group A] [Group B] [Finite A]
-    {f : A →* B} (hf : Function.Surjective f) {g : B} (hg : Odd (orderOf g)) :
-    ∃ a : A, f a = g ∧ Odd (orderOf a) := by
-  obtain ⟨q, rfl⟩ := hf g
-  obtain ⟨k, m, hm, hkm⟩ := Nat.exists_eq_two_pow_mul_odd (orderOf_pos q).ne'
-  have hr : orderOf (q ^ 2 ^ k) = m := by
-    rw [orderOf_pow_of_dvd (by positivity) (by rw [hkm]; exact dvd_mul_right _ _), hkm,
-      Nat.mul_div_cancel_left _ (by positivity)]
-  have hcop : (2 ^ k).Coprime (orderOf (f q)) :=
-    Nat.Coprime.pow_left k ((Nat.Prime.coprime_iff_not_dvd Nat.prime_two).2 hg.not_two_dvd_nat)
-  obtain ⟨t, ht⟩ := exists_pow_eq_self_of_coprime hcop
-  refine ⟨(q ^ 2 ^ k) ^ t, by rw [map_pow, map_pow, ht], ?_⟩
-  have hdvd : orderOf ((q ^ 2 ^ k) ^ t) ∣ m := hr ▸ orderOf_pow_dvd t
-  exact Odd.of_dvd_nat hm hdvd
-
 variable {G : Type*} [Group G] {K V Z : Subgroup G}
-
-theorem subgroupOf_normal_of_comm (hZV : Z ≤ V) (hVc : ∀ v ∈ V, ∀ w ∈ V, ⁅v, w⁆ ∈ Z) :
-    (Z.subgroupOf V).Normal := ⟨fun z hz v => by
-  rw [Subgroup.mem_subgroupOf] at hz ⊢
-  have h := hVc v v.2 z (hZV hz)
-  have he : ((v * z * v⁻¹ : ↥V) : G) = ⁅(v : G), (z : G)⁆ * z := by
-    simp only [Subgroup.coe_mul, Subgroup.coe_inv, commutatorElement_def]
-    group
-  rw [he]
-  exact Z.mul_mem h hz⟩
 
 theorem natural_sec_of_ff [Finite K] [Finite V] {F : Type*} [Field F] [Fintype F] {n : ℕ}
     (hF : Fintype.card F = 2 ^ n) (θ : ↥K →* SL(2, F)) (hθ : Function.Surjective θ)
@@ -54,7 +31,7 @@ theorem natural_sec_of_ff [Finite K] [Finite V] {F : Type*} [Field F] [Fintype F
         Multiplicative.toAdd (β v) =
           (θ k : Matrix (Fin 2) (Fin 2) F) *ᵥ Multiplicative.toAdd (β u) := by
   classical
-  have hN : (Z.subgroupOf V).Normal := subgroupOf_normal_of_comm hZV hVc
+  have hN : (Z.subgroupOf V).Normal := normal_subgroupOf_of_commutator hZV hVc
   let _ : CommGroup (V ⧸ Z.subgroupOf V) :=
     { (QuotientGroup.Quotient.group (Z.subgroupOf V)) with
       mul_comm := fun a b => by

@@ -108,17 +108,12 @@ section Transport
 
 variable {G : Type} [Group G]
 
-private theorem mem_normalizer_subgroupOf_iff' {X U : Subgroup G} (hUX : U ≤ X) (y : ↥X) :
-    y ∈ Subgroup.normalizer ((U.subgroupOf X : Subgroup ↥X) : Set ↥X) ↔
-      (y : G) ∈ Subgroup.normalizer (U : Set G) := by
-  rw [← Subgroup.subgroupOf_normalizer_eq hUX, Subgroup.mem_subgroupOf]
-
-private theorem mem_normalizer_map_subtype_iff {X : Subgroup G} (P : Subgroup ↥X) (y : ↥X) :
+public theorem mem_normalizer_map_subtype_iff {X : Subgroup G} (P : Subgroup ↥X) (y : ↥X) :
     (y : G) ∈ Subgroup.normalizer ((P.map X.subtype : Subgroup G) : Set G) ↔
       y ∈ Subgroup.normalizer (P : Set ↥X) := by
   have hP : (P.map X.subtype).subgroupOf X = P :=
     Subgroup.comap_map_eq_self_of_injective X.subtype_injective P
-  rw [← mem_normalizer_subgroupOf_iff' (Subgroup.map_subtype_le P), hP]
+  rw [← kg7One_mem_normalizer_iff (Subgroup.map_subtype_le P), hP]
 
 theorem isMaxParabolic2_map_subtype {X K : Subgroup G} (hKX : K ≤ X) {P : Subgroup ↥X}
     (hP : IsMaxParabolic2 (K.subgroupOf X) P) : IsMaxParabolic2 K (P.map X.subtype) := by
@@ -150,7 +145,7 @@ theorem isMaxParabolic2_map_subtype {X K : Subgroup G} (hKX : K ≤ X) {P : Subg
       · intro y hy
         obtain ⟨hyK, hyN⟩ := Subgroup.mem_inf.mp hy
         rw [Subgroup.mem_subgroupOf] at hyK ⊢
-        exact hRQ ⟨hyK, (mem_normalizer_subgroupOf_iff' (hRK.trans hKX) y).mp hyN⟩
+        exact hRQ ⟨hyK, (kg7One_mem_normalizer_iff (hRK.trans hKX) y).mp hyN⟩
     have hQne' : Q.subgroupOf X ≠ K.subgroupOf X := by
       intro h
       apply hQne
@@ -190,7 +185,7 @@ theorem kgL3Even_holds : KGL3Even := by
     rw [hC, Subgroup.mem_bot] at h1
     exact Subtype.ext h1
   have hPSL : IsPSL 3 2 n ↥(K.subgroupOf X) :=
-    CFSG.LieType.CurtisTits.statedClassicalModel_of_mulEquiv
+    StatedAPI.statedClassicalModel_of_mulEquiv
       (Subgroup.subgroupOfEquivOfLe hKX).symm hK
   have hSK : (T ⊓ K).subgroupOf X = T.subgroupOf X ⊓ K.subgroupOf X := by
     ext y
@@ -204,7 +199,7 @@ theorem kgL3Even_holds : KGL3Even := by
     · rintro g ⟨hgK, hgN⟩
       refine ⟨⟨g, hKX hgK⟩, hPB ⟨Subgroup.mem_subgroupOf.mpr hgK, ?_⟩, rfl⟩
       rw [← hSK]
-      exact (mem_normalizer_subgroupOf_iff' (inf_le_right.trans hKX) ⟨g, hKX hgK⟩).mpr hgN
+      exact (kg7One_mem_normalizer_iff (inf_le_right.trans hKX) ⟨g, hKX hgK⟩).mpr hgN
     · intro t ht
       exact (mem_normalizer_map_subtype_iff P ⟨t, hTX ht⟩).mpr
         (hSP (Subgroup.mem_subgroupOf.mpr ht))
@@ -216,7 +211,7 @@ theorem kgL3Even_holds : KGL3Even := by
         (A4.isSylowTwoOf_inf_normal hP.isSylow hKX hXN)
     · ext y
       simp only [Subgroup.mem_inf, Subgroup.mem_subgroupOf]
-      rw [mem_normalizer_subgroupOf_iff' (inf_le_right.trans hKX)]
+      rw [kg7One_mem_normalizer_iff (inf_le_right.trans hKX)]
       have h := SetLike.ext_iff.mp hMK (y : G)
       simp only [Subgroup.mem_inf] at h
       exact h
@@ -225,7 +220,7 @@ theorem kgL3Even_holds : KGL3Even := by
   have hES : V.subgroupOf X ≤ T.subgroupOf X := fun y hy =>
     Subgroup.mem_subgroupOf.mpr (hVT (Subgroup.mem_subgroupOf.mp hy))
   have hSE : T.subgroupOf X ≤ Subgroup.normalizer ((V.subgroupOf X : Subgroup ↥X) : Set ↥X) :=
-    fun s hs => (mem_normalizer_subgroupOf_iff' (hVT.trans hTX) s).mpr
+    fun s hs => (kg7One_mem_normalizer_iff (hVT.trans hTX) s).mpr
       (hTV (Subgroup.mem_subgroupOf.mp hs))
   have hE2 : ∀ x ∈ V.subgroupOf X, x * x = 1 := by
     intro x hx

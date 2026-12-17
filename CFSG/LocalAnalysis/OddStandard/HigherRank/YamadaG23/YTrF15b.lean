@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.OddStandard.HigherRank.YamadaG23.YTrMap
 public import CFSG.LocalAnalysis.OddStandard.HigherRank.YamadaG23.YTrVocA
 public import CFSG.LocalAnalysis.OddStandard.HigherRank.YamadaG23.YTrVocB
 public import CFSG.LocalAnalysis.OddStandard.HigherRank.YamadaG23.YTrVocC
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 

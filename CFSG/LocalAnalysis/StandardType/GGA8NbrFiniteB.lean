@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.StandardType.GGA8NbrFinite
 public import CFSG.LocalAnalysis.StandardType.GGA8NbrInfDataB
 public import CFSG.LocalAnalysis.StandardType.GGA8NbrCoordDefsB
+import CFSG.Mathlib.Data.ZMod.Defs
 
 public section
 
@@ -55,19 +56,12 @@ theorem a8B_genL_zero_one {a β μ : ZMod 7} (hμ : μ ≠ 0) (hab : a * β ≠ 
     genL (false, a, β, μ) 0 = genK 0 ∧ genL (false, a, β, μ) 1 = genK 1 :=
   a8bf_genL_zero_one a β μ hμ hab
 
-private lemma a8bf_basInf_conj_zero_one :
-    ∀ a : ZMod 7, a ≠ 0 →
-      basInfInv a * blk !![6, 0, 0; 1, 1, 0; 0, 0, 1] * basInf a = genK 0 ∧
-        basInfInv a * blk !![1, 1, 0; 0, 6, 0; 0, 0, 1] * basInf a = genK 1 := by
-  simp only [a8bf_mul_four]
-  decide +kernel
-
 private lemma a8bf_genLInfB_zero_one :
     ∀ a μ : ZMod 7, a ≠ 0 → μ ≠ 0 →
       genLInfB a μ 0 = genK 0 ∧ genLInfB a μ 1 = genK 1 := by
   intro a μ ha hμ
   obtain ⟨h0, h1⟩ := a8bf_psi_wgen_zero_one μ hμ
-  obtain ⟨k0, k1⟩ := a8bf_basInf_conj_zero_one a ha
+  obtain ⟨k0, k1⟩ := a8fin_genLInf01_core a ha
   exact ⟨(congrArg (fun Y => basInfInv a * blk Y * basInf a) h0).trans k0,
     (congrArg (fun Y => basInfInv a * blk Y * basInf a) h1).trans k1⟩
 
@@ -75,15 +69,12 @@ theorem a8B_genLInfB_zero_one {a μ : ZMod 7} (ha : a ≠ 0) (hμ : μ ≠ 0) :
     genLInfB a μ 0 = genK 0 ∧ genLInfB a μ 1 = genK 1 :=
   a8bf_genLInfB_zero_one a μ ha hμ
 
-private lemma a8bf_mem_vals : ∀ x : ZMod 7, x ∈ vals := by
-  decide
-
 private lemma a8bf_mem_allCases :
     ∀ a β μ : ZMod 7, μ ≠ 0 → a * β ≠ 1 → ((false, a, β, μ) : Case) ∈ allCases := by
   intro a β μ hμ hab
   simp only [allCases, List.mem_flatMap, List.mem_map, List.mem_filter]
-  exact ⟨false, by simp, a, a8bf_mem_vals a, β, a8bf_mem_vals β, μ,
-    ⟨a8bf_mem_vals μ, by simp [hμ, hab]⟩, rfl⟩
+  exact ⟨false, by simp, a, KC.A8N476.mem_vals a, β, KC.A8N476.mem_vals β, μ,
+    ⟨KC.A8N476.mem_vals μ, by simp [hμ, hab]⟩, rfl⟩
 
 theorem a8B_mem_allCases {a β μ : ZMod 7} (hμ : μ ≠ 0) (hab : a * β ≠ 1) :
     ((false, a, β, μ) : Case) ∈ allCases :=
@@ -108,18 +99,6 @@ private lemma a8bf_genLInfB2_inline_eq (a μ : ZMod 7) :
         basInf a) =
       genLInfB a μ 2 := by
   simp [genLInfB, a8bf_wgen2_eq]
-
-private lemma a8bf_zmod7_cases : ∀ a : ZMod 7,
-    a = 0 ∨ a = 1 ∨ a = 2 ∨ a = 3 ∨ a = 4 ∨ a = 5 ∨ a = 6 := by
-  decide +kernel
-
-private lemma a8bf_det_a8P (p₁ p₂ u₀ u₁ u₂ : ZMod 7) :
-    (a8P p₁ p₂ u₀ u₁ u₂).det = (u₁ - u₂) ^ 2 * (p₁ * (u₁ + 2 * u₂) - 3 * p₂ * u₀) := by
-  rw [Matrix.det_succ_row_zero, Fin.sum_univ_succ, Fin.sum_univ_succ, Fin.sum_univ_succ,
-    Fin.sum_univ_one]
-  simp only [Matrix.det_fin_three, Matrix.submatrix_apply, Fin.succAbove, Fin.castSucc, Fin.succ]
-  simp [a8P]
-  ring
 
 private lemma a8bf_inv_three : ∀ x u : ZMod 7, x + 3 * u = 1 → u = 5 * (1 - x) := by
   decide
@@ -148,7 +127,7 @@ private lemma a8bf_match_key :
                 psiInv (false, 0, 0, μ)) *
               basInf a) * a8P p₁ p₂ (5 * (1 - a * p₁)) (-(a * p₂) - 2 * u₂) u₂ =
             a8P p₁ p₂ (5 * (1 - a * p₁)) (-(a * p₂) - 2 * u₂) u₂ * a8SignThree) := by
-  simp only [a8bf_det_a8P, a8bf_mul_signThree]
+  simp only [a8fin_det_a8P, a8bf_mul_signThree]
   simp only [a8bf_mul_four, a8bf_mul_three]
   decide +kernel
 
@@ -306,7 +285,7 @@ theorem a8B_match {a p₁ p₂ u₀ u₁ u₂ : ZMod 7}
         genL (false, a, β, μ) 2 * a8P p₁ p₂ u₀ u₁ u₂ = a8P p₁ p₂ u₀ u₁ u₂ * a8SignThree) ∨
       (∃ μ : ZMod 7, μ ≠ 0 ∧ a ≠ 0 ∧
         genLInfB a μ 2 * a8P p₁ p₂ u₀ u₁ u₂ = a8P p₁ p₂ u₀ u₁ u₂ * a8SignThree) := by
-  rcases a8bf_zmod7_cases a with rfl | rfl | rfl | rfl | rfl | rfl | rfl
+  rcases zmod_seven_cases a with rfl | rfl | rfl | rfl | rfl | rfl | rfl
   · simpa [a8bf_genL2_inline_eq, a8bf_genLInfB2_inline_eq] using
       a8bf_match_aux0 p₁ p₂ u₀ u₁ u₂ ⟨hx, hdet⟩
   · simpa [a8bf_genL2_inline_eq, a8bf_genLInfB2_inline_eq] using

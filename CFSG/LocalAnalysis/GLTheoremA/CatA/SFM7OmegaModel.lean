@@ -87,7 +87,7 @@ theorem exists_ne_zero_fixed_of_alternatingGroup {V : Type} [AddCommGroup V] [Mo
   by_cases hd3 : d = 3
   · have hU3 : Module.finrank (ZMod 2) U = 3 := by simpa [d] using hd3
     have hcardU3 : Nat.card (U ≃ₗ[ZMod 2] U) = 168 :=
-      CFSG.GF2Type.Smith1979W3.CaseD.card_linearEquiv_of_finrank_three (W := U) hU3
+      natCard_linearEquiv (W := U) hU3
     have : Finite (U ≃ₗ[ZMod 2] U) :=
       Finite.of_injective (fun e : U ≃ₗ[ZMod 2] U => (e : U → U))
         (fun e₁ e₂ h => LinearEquiv.ext (congrFun h))

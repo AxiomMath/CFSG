@@ -3,6 +3,7 @@ module
 public import CFSG.Quasithin.EmptyFaithful.Stellmacher.S35Ch2That
 public import CFSG.Quasithin.EmptyFaithful.Stellmacher.S35F2aQ1
 public import CFSG.Quasithin.EmptyFaithful.Stellmacher.S35ColGrp2
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
 
 public section
 
@@ -54,7 +55,7 @@ theorem relIndex_preθ_mul_card (hS : Sit H M S) (hδ : vtype δ = false) (c : C
   have h2 := c.card_bar hS hδ (c.preθ_le_stab E) (c.Qv_le_preθ hS hδ E)
   have h3 := c.card_bar hS hδ (le_refl (stab δ)) (pCoreOf_le 2 _)
   rw [c.bar_preθ] at h2
-  rw [c.bar_stab, Subgroup.card_top, F2a.card_perm_five] at h3
+  rw [c.bar_stab, Subgroup.card_top, card_perm_five] at h3
   rw [← h2, ← h3] at h1
   rw [mul_comm] at h1
   exact h1
@@ -79,7 +80,7 @@ theorem suborbitDich (hS : Sit H M S) : SuborbitDich H M := by
     exact Subgroup.relIndex_self _
   · right
     have h12 := Subgroup.card_mul_index (That (c.Dl la) ⊔ That (c.Dl lb))
-    rw [h, F2a.card_perm_five] at h12
+    rw [h, card_perm_five] at h12
     have hE : Nat.card ↥(That (c.Dl la) ⊔ That (c.Dl lb)) = 12 := by omega
     rw [hE] at hmul
     omega

@@ -3,6 +3,8 @@ module
 public import CFSG.Quasithin.Vol2.Ch7Sec77Weyl
 public import CFSG.Quasithin.EmptyFaithful.SBc17Cases
 public import CFSG.Quasithin.EmptyFaithful.SBc5BorelLift
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Mathlib.Algebra.Quandle
 
 public section
 
@@ -47,18 +49,6 @@ theorem exists_sylow_of_isBorelIn {K B V : Subgroup G}
     rw [hrange, ← hBS, Setup.mem_autOn_iff_rho hKV hBK]
   · intro x hx
     exact hCB ⟨x.2, (Setup.rho_eq_one_iff hKV x).1 hx⟩
-
-private theorem two_eq_zero_of_card {F : Type} [Field F] [Fintype F] {n : ℕ}
-    (h : Fintype.card F = 2 ^ n) : (2 : F) = 0 := by
-  obtain ⟨p, hpc, m, hprime, hm⟩ := FiniteField.card' F
-  have hdvd : p ∣ 2 ^ n := by
-    rw [← h, hm]
-    exact dvd_pow_self p m.pos.ne'
-  have hp2 : p = 2 :=
-    (Nat.prime_dvd_prime_iff_eq hprime Nat.prime_two).mp (hprime.dvd_of_dvd_pow hdvd)
-  subst hp2
-  have := hpc
-  exact_mod_cast CharP.cast_eq_zero F 2
 
 private theorem eq_one_of_mem_center_sl2 {F : Type} [Field F] (h2 : (2 : F) = 0)
     {A : Matrix.SpecialLinearGroup (Fin 2) F}
@@ -107,7 +97,7 @@ theorem inf_centralizer_le_pCoreOf_of_c27 {K R V : Subgroup G}
   have hZK : oTwoZIn K ≤ K := hZ.trans (pCoreOf_le 2 K)
   have hnorm : oTwoZIn K ≤ Subgroup.normalizer (pCoreOf 2 (K ⊔ R) : Set G) :=
     hZK.trans (le_sup_left.trans (le_normalizer_pCoreOf 2 (K ⊔ R)))
-  obtain ⟨o, ho, z, hz, rfl⟩ := (Lin2.mem_sup_iff_of_le_normalizer hnorm).1 hx'
+  obtain ⟨o, ho, z, hz, rfl⟩ := (SignalizerFunctorTheorem.McBride.Near.mem_sup_iff_mul_of_le_normalizer' hnorm).1 hx'
   have hzK : z ∈ K := hZK hz
   have hoK : o ∈ K := by
     have e : o = o * z * z⁻¹ := by group
@@ -119,12 +109,6 @@ theorem inf_centralizer_le_pCoreOf_of_c27 {K R V : Subgroup G}
         ⟨Subgroup.le_normalizer hk, le_normalizer_pCoreOf 2 (K ⊔ R) (Subgroup.mem_sup_left hk)⟩)
       ((pCoreOf_isPGroup 2 (K ⊔ R)).to_le inf_le_right)
   exact (pCoreOf 2 K).mul_mem (hOK ⟨hoK, ho⟩) (hZ hz)
-
-omit [Finite G] in
-theorem le_normalizer_omegaOneCenterOf_sup (K R : Subgroup G) :
-    K ≤ Subgroup.normalizer (omegaOneCenterOf (pCoreOf 2 (K ⊔ R)) : Set G) :=
-  (le_sup_left.trans (le_normalizer_pCoreOf 2 (K ⊔ R))).trans
-    (A4.normalizer_le_normalizer_omegaOneCenterOf _)
 
 namespace Setup
 
@@ -164,7 +148,7 @@ theorem not_inf_le_pCoreOf {K : Subgroup G} (hK : K ∈ cComp H)
   set X := T ⊓ Subgroup.centralizer (Vp : Set G) ⊓ K with hXdef
   have hXK : X ≤ K := inf_le_right
   have hXS : IsSylowTwoOf X K :=
-    CFSG.Quasithin.A312.isSylowTwoOf_inf_of_subnormal (subnormal_of_mem_cComp hK) C.conf.sylH
+    L246C127.isSylowTwoOf_inf_of_isSubnormal' (subnormal_of_mem_cComp hK) C.conf.sylH
   obtain ⟨R, hRX, hR2, hRQ⟩ := C.exists_index_two_Q (inf_le_left : X ≤ _)
   have hRO : ∀ r ∈ R, r ∈ pCoreOf 2 K := fun r hr => hle ⟨hRQ hr, hXK (hRX hr)⟩
   rcases htype with ⟨n, hn, hlin⟩ | h5
@@ -195,7 +179,7 @@ theorem not_inf_le_Q (h443 : Stmt4_4_3Orbit') (hC24a : ASC24One G) (hF : CharTwo
   intro hle
   apply C.false_of_sylow h443 hC24a hF hK hKq hKM
   have hXS : IsSylowTwoOf (T ⊓ Subgroup.centralizer (Vp : Set G) ⊓ K) K :=
-    CFSG.Quasithin.A312.isSylowTwoOf_inf_of_subnormal (subnormal_of_mem_cComp hK) C.conf.sylH
+    L246C127.isSylowTwoOf_inf_of_isSubnormal' (subnormal_of_mem_cComp hK) C.conf.sylH
   have heq : T ⊓ Subgroup.centralizer (fsuV T I : Set G) ⊓ K =
       T ⊓ Subgroup.centralizer (Vp : Set G) ⊓ K :=
     le_antisymm (inf_le_inf_right _ (inf_le_inf_left _
@@ -223,8 +207,8 @@ theorem false_of_c27A5 (h443 : Stmt4_4_3Orbit') (hC24a : ASC24One G) (hF : CharT
   have hKn : (K.subgroupOf (K ⊔ T ⊓ Subgroup.centralizer (fsuV T I : Set G))).Normal :=
     (Subgroup.normal_subgroupOf_iff_le_normalizer le_sup_left).mpr
       (sup_le Subgroup.le_normalizer hQN)
-  exact CFSG.Quasithin.A312.isSylowTwoOf_inf_of_subnormal
-    (CFSG.Quasithin.A4.subnormal_of_normal le_sup_left hKn) hQs
+  exact L246C127.isSylowTwoOf_inf_of_isSubnormal'
+    (A3.subnormal_of_normal le_sup_left hKn) hQs
 
 theorem false_of_c27L2 (h443 : Stmt4_4_3Orbit') (hF : CharTwo H) {K : Subgroup G}
     (hK : K ∈ cComp H)

@@ -3,6 +3,8 @@ module
 public import CFSG.Quasithin.H13.L32AC40c
 public import CFSG.GH74.QTGen4.DCopy.Quasithin.H13.L32AC40b
 public import CFSG.GH74.QTGen4.DCopy.Quasithin.H13.L32AC30b
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
 
 public section
 
@@ -62,12 +64,12 @@ theorem s5_of_F4 (h1222 : Stmt12_2_2_F4) (h1332 : Stmt13_3_2_F4) (h1334 : A6.Stm
   obtain ⟨eL⟩ := nonempty_cStar_equiv_map Φ hker hF.K_cComp
   obtain ⟨eA⟩ := hA5
   let e : ↥Lb ≃* alternatingGroup (Fin 5) := eL.symm.trans eA
-  obtain ⟨π, hπL, hπC⟩ := CFSG.RankThree.PartOne.TerminalPerm.exists_pi_of_equiv e hLX
+  obtain ⟨π, hπL, hπC⟩ := OddStandard.Seitz77.exists_perm_hom_of_equiv_alt e hLX
     (fun g hg y hy => (Subgroup.mem_normalizer_iff.mp (hXN hg) y).mp hy)
 
   have hZ : ∀ y : ↥Lb, (∀ y' : ↥Lb, y * y' = y' * y) → y = 1 := by
     intro y hy
-    have := alt5_center (e y) (fun g => by
+    have := alternatingGroup_five_center (e y) (fun g => by
       obtain ⟨y', rfl⟩ := e.surjective g
       rw [← map_mul, ← map_mul, hy y'])
     exact e.injective (this.trans (map_one e).symm)
@@ -167,7 +169,7 @@ theorem s5_of_F4 (h1222 : Stmt12_2_2_F4) (h1332 : Stmt13_3_2_F4) (h1334 : A6.Stm
   let φ : ↥H →* Equiv.Perm (Fin 5) := π.comp Φ.rangeRestrict
   have hφker : φ.ker = CFSG.pCore 2 ↥H := by
     ext x
-    rw [MonoidHom.mem_ker, ← subgroupOf_pCoreOf_eq_pCore H, Subgroup.mem_subgroupOf, ← hker]
+    rw [MonoidHom.mem_ker, ← subgroupOf_pCoreOf_eq H, Subgroup.mem_subgroupOf, ← hker]
     constructor
     · intro h
       exact congrArg Subtype.val (hπinj (h.trans (map_one π).symm))

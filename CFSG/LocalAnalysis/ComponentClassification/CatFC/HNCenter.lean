@@ -59,40 +59,32 @@ public import CFSG.Sporadic.Bridge.BOrder
 public import CFSG.Sporadic.Bridge.BSurjInputs
 public import CFSG.Sporadic.Bridge.LyData
 public import CFSG.Sporadic.Ly.ActionBase
-public import CFSG.Sporadic.Ly.CertificateBase
 public import CFSG.Sporadic.Ly.FaithSpec
 public import CFSG.Sporadic.Ly.Simple
-public import CFSG.Sporadic.LyBase
-public import CFSG.Sporadic.ON.SimpleBase
-public import CFSG.Sporadic.Presentation.Ly
 public import CFSG.Sporadic.Schreier.LyFixedSet
 public import CFSG.Sporadic.Schreier.TitsOther
-public import CFSG.Sporadic.Th.CertificateBase
 public import CFSG.Sporadic.Th.CertificateBase1
-public import CFSG.Sporadic.ThSchreier.KernelAutBase
 public import CFSG.Sporadic.ThSchreier.KernelAutBase1
 public import Certificates.Certificate10027
 public import Certificates.Certificate10095
-public import Certificates.Certificate10095Base
 public import Certificates.Certificate10100
 public import Certificates.Certificate10101
 public import Certificates.Certificate10102
-public import Certificates.Certificate10104
-public import Certificates.Certificate10107
-public import Certificates.Certificate10108
-public import Certificates.Certificate10110
-public import Certificates.Certificate10111
 public import Certificates.Certificate2130
 public import Certificates.Certificate2135
-public import Certificates.Certificate2136
-public import Certificates.Certificate2139
-public import Certificates.Certificate2140
 public import Certificates.Certificate2145
 public import Certificates.Certificate2323
-public import Certificates.Certificate3085Base
 public import Certificates.Certificate9201
 public import TauCeti.LinearAlgebra.Dimension.IsQuadraticExtension
 public import TauCeti.LinearAlgebra.QuadraticForm.OrthogonalBasis
+import Certificates.Kernel.HN25550.Sign
+public import CFSG.YGroups.Y443.Native.BrayWords
+public import CFSG.Sporadic.Presentation.LyInputs
+public import CFSG.Sporadic.Schreier.Co1GenCheckInputs
+public import CFSG.Sporadic.Schreier.Co1LiftCheckInputs
+public import CFSG.Sporadic.Schreier.Co1LocalOrbitInputs
+public meta import Certificates.Certificate2145
+import CFSG.Mathlib.GroupTheory.IsPerfect
 
 public noncomputable section
 
@@ -120,7 +112,7 @@ theorem eq_top_of_perfect_of_card_le_two_mul {E : Type} [Group E] [Finite E]
     · rw [Subgroup.index_eq_one.1 h1]
       infer_instance
     · exact Subgroup.normal_of_index_eq_two h2
-  exact top_le_iff.1 (EvenSporadicStandard.Induction.Hyp.le_of_perfect_of_index_le_two hle
+  exact top_le_iff.1 (le_of_perfect_of_index_le_two hle
     inferInstance)
 
 section HNCentre
@@ -129,11 +121,11 @@ section HNCentre
 theorem hn_six_component_center (B : Subgroup (Subgroup.centralizer {aJ} : Subgroup JH))
     (hB : CFSG.IsComponent B) : Nat.card (center B) = 2 := by
   have hd := coverData_aux t6C t6C_mem_ker t6C_ne_one t6C_central
-  have hE := hd.isHSCover sign_core.2
+  have hE := hd.isHSCover CertificateChecks.KernelHN25550.sign_facts.2
   set E : Subgroup C6 := Dsub.comap phi6 with hEdef
   have hEn : E.Normal := hE.normal
   have hidx : E.index ≤ 2 := Nat.le_of_dvd (by norm_num) hE.index_dvd_two
-  have hBE : B ≤ E := EvenSporadicStandard.Induction.Hyp.le_of_perfect_of_index_le_two hidx hB.1.1
+  have hBE : B ≤ E := le_of_perfect_of_index_le_two hidx hB.1.1
   have hBq := cti_hn_six_pair_centralizer_component_simple_quotient_order B hB
   have hEq : Nat.card (E ⧸ center E) = 44352000 := by
     obtain ⟨f⟩ := hE.quotient
@@ -163,8 +155,8 @@ theorem exists_component_centralizer_of_conj_center {S : Type} [Group S] (u : S)
     {D : Subgroup ↥(fixedSubgroup (MulAut.conj u))} (hD : IsComponent D) :
     ∃ B : Subgroup ↥(centralizer ({u} : Set S)), IsComponent B ∧
       Nat.card (center B) = Nat.card (center D) := by
-  let φ := MulEquiv.subgroupCongr (SeitzReduction.F4Pilot.fixedSubgroup_conj u)
-  exact ⟨D.map φ.toMonoidHom, ComponentClassification.CatLeaf.isComponent_map_mulEquiv φ hD,
+  let φ := MulEquiv.subgroupCongr (AschbacherComponentInvolution.fixed_conjugation_eq_centralizer u)
+  exact ⟨D.map φ.toMonoidHom, Quasithin.E6.Spor.isComponent_map_mulEquiv' φ hD,
     (Nat.card_congr (Subgroup.centerCongr
       (D.equivMapOfInjective φ.toMonoidHom φ.injective)).toEquiv).symm⟩
 
@@ -186,7 +178,7 @@ theorem hn_inner_component_center {S : Type} [Group S] [Finite S] (hS : IsSimple
     (hσ : orderOf σ = 2) (hin : σ ∈ (MulAut.conj : S →* MulAut S).range)
     {D : Subgroup ↥(fixedSubgroup σ)} (hD : IsComponent D) : Nat.card (center ↥D) = 2 := by
   obtain ⟨u, rfl⟩ := hin
-  have hu : orderOf u = 2 := SeitzReduction.OmegaPilot.orderOf_eq_two_of_conj hS hna hσ
+  have hu : orderOf u = 2 := SeitzReduction.SporadicRefine.orderOf_eq_two_of_conj_of_simple hS hna hσ
   obtain ⟨B, hB, hZ⟩ := exists_component_centralizer_of_conj_center u hD
   rw [← hZ]
   set f : S ≃* JH := e.trans hnEquivJ

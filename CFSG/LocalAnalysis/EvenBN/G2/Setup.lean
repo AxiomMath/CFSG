@@ -18,8 +18,6 @@ public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.X6Containment
 public import CFSG.Quasithin.Background.A3Structure312
 public import CFSG.Quasithin.Background.SmithB42G2FNat
 public import CFSG.Quasithin.Background.SmithB42G2FOff
-public import CFSG.Quasithin.H13.J4Order
-public import CFSG.Quasithin.H13.J4OrderBase
 public import CFSG.Quasithin.Vol2.Ch11G2Q8LineGen
 public import CFSG.Quasithin.Vol2.Ch11SecBFacts22
 public import CFSG.Quasithin.Vol2.Ch11SecBFacts22G
@@ -31,7 +29,14 @@ public import CFSG.RankThree.PartTwo.Sec12.Notation
 public import CFSG.RankThree.PartTwo.Sec8.Pairs
 public import CFSG.RankThree.PartTwo.Sec8.Statements
 public import CFSG.Sporadic.Schreier.J4SProfileNode
-public import Certificates.Certificate8026Base
+import CFSG.Mathlib.Algebra.Group.Commutator
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
+public import Certificates.Certificate7014
+public import Certificates.Data.CFSGNative.H13.J4Data
+import CFSG.Shared.Open.LocalVocabulary_6
 
 public section
 
@@ -42,50 +47,6 @@ open CFSG.ComponentClassification.UnbalancedCatalog CFSG.ComponentClassification
 open CFSG.ComponentClassification.OuterAutomorphisms (inner)
 open CFSG.ABGLocalTools (IsSylowOf isSylowOf_of_card)
 open scoped commutatorElement Pointwise
-
-theorem commutatorElement_mul_mul_of_commute {G : Type*} [Group G] {a b c d : G}
-    (hcb : c * b = b * c) (hcd : c * d = d * c) (hda : d * a = a * d) :
-    ⁅a * c, b * d⁆ = ⁅a, b⁆ := by
-  have hda' : d * a⁻¹ = a⁻¹ * d := (Commute.inv_right (hda : Commute d a)).eq
-  calc ⁅a * c, b * d⁆ = a * (c * b) * d * c⁻¹ * a⁻¹ * d⁻¹ * b⁻¹ := by
-        rw [commutatorElement_def]; group
-    _ = a * b * (c * d) * c⁻¹ * a⁻¹ * d⁻¹ * b⁻¹ := by rw [hcb]; group
-    _ = a * b * (d * a⁻¹) * d⁻¹ * b⁻¹ := by rw [hcd]; group
-    _ = ⁅a, b⁆ := by rw [hda', commutatorElement_def]; group
-
-theorem isElementaryAbelian_of_isElemAbelian {G : Type*} [Group G] {E : Subgroup G}
-    (hE : IsElemAbelian 2 E) : CFSG.IsElementaryAbelian 2 E :=
-  CFSG.Open.isElemAbelian_iff_isElementaryAbelian.mp hE
-
-theorem isElemAbelian_range {G M : Type*} [Group G] [Group M] {E : Subgroup G}
-    (hE : IsElemAbelian 2 E) (ψ : E →* M) : IsElemAbelian 2 ψ.range := by
-  have := hE.1
-  refine ⟨⟨⟨fun a b => ?_⟩⟩, fun y hy => ?_⟩
-  · obtain ⟨x, hx⟩ := a.2
-    obtain ⟨z, hz⟩ := b.2
-    refine Subtype.ext ?_
-    change (a : M) * b = b * a
-    rw [← hx, ← hz, ← map_mul, ← map_mul, mul_comm' x z]
-  · obtain ⟨x, rfl⟩ := hy
-    rw [← map_pow]
-    have : x ^ 2 = 1 := Subtype.ext (by rw [Subgroup.coe_pow, Subgroup.coe_one]; exact hE.2 _ x.2)
-    rw [this, map_one]
-
-theorem isMulCommutative_sup {G : Type*} [Group G] {A B : Subgroup G} [IsMulCommutative A]
-    [IsMulCommutative B] (hAB : ∀ a ∈ A, ∀ b ∈ B, a * b = b * a) :
-    IsMulCommutative (A ⊔ B : Subgroup G) := by
-  rw [Subgroup.sup_eq_closure]
-  refine Subgroup.isMulCommutative_closure fun x hx y hy _ => ?_
-  rcases hx with hx | hx <;> rcases hy with hy | hy
-  · exact congrArg Subtype.val (mul_comm' (⟨x, hx⟩ : A) ⟨y, hy⟩)
-  · exact hAB x hx y hy
-  · exact (hAB y hy x hx).symm
-  · exact congrArg Subtype.val (mul_comm' (⟨x, hx⟩ : B) ⟨y, hy⟩)
-
-theorem card_le_two_of_isCyclic {H : Type*} [Group H] [Finite H] [IsCyclic H]
-    (h : ∀ x : H, x ^ 2 = 1) : Nat.card H ≤ 2 := by
-  rw [← IsCyclic.exponent_eq_card]
-  exact Nat.le_of_dvd two_pos (Monoid.exponent_dvd_of_forall_pow_eq_one h)
 
 theorem ringEquiv_mul_comm {K : Type} [Field K] [Finite K] [CharP K 2] {n : ℕ}
     (hK : Nat.card K = 2 ^ n) (hn : 1 ≤ n) (σ τ : K ≃+* K) : σ * τ = τ * σ := by
@@ -233,9 +194,9 @@ theorem map_conj_W_ne_X {n : ℕ} (hK : Nat.card K = 2 ^ n)
       _ ≤ 2 ^ n := Nat.pow_le_pow_right two_pos hn
   obtain ⟨-, -, hXW, -⟩ := Model.yamada_3_17_1 hK4
   refine hXW _ (inv_mem g.2) (le_antisymm (fun y hy => ?_) fun y hy => ?_)
-  · rw [mem_map_conj_iff, inv_inv, ← heq, mem_map_conj_iff] at hy
+  · rw [mem_map_conj_iff', inv_inv, ← heq, mem_map_conj_iff'] at hy
     simpa [mul_assoc] using hy
-  · rw [mem_map_conj_iff, inv_inv, ← heq, mem_map_conj_iff]
+  · rw [mem_map_conj_iff', inv_inv, ← heq, mem_map_conj_iff']
     simpa [mul_assoc] using hy
 
 end Facts
@@ -402,7 +363,7 @@ theorem isElemAbelian_sup_zpowers (h : Setup G L f t) {E : Subgroup G} (hEL : E 
     intro x hx y hy
     obtain ⟨k, rfl⟩ := mem_zpowers_iff.1 hy
     exact (Commute.zpow_right (mem_centralizer_iff.1 h.htL x (hEL hx) : Commute x t) k).eq
-  have : CFSG.IsElementaryAbelian 2 E := isElementaryAbelian_of_isElemAbelian hE
+  have : CFSG.IsElementaryAbelian 2 E := LargeExtraspecial.S12Insp5.isElementaryAbelian_of_isElemAbelian hE
   have : CFSG.IsElementaryAbelian 2 (zpowers t) :=
     CFSG.IsElementaryAbelian.zpowers_of_pow_eq_one (by rw [sq]; exact h.t_mul_t)
   have hEt : zpowers t ≤ centralizer (E : Set G) := by
@@ -454,7 +415,7 @@ theorem act_mem_inner_iff (h : Setup G L f t) (d : G2Data L K) (x : centralizer 
     have := mul_mem (inv_mem (h.L_le_centralizer hl)) x.2
     rwa [← hlc, inv_mul_cancel_left] at this
   rw [← hlc]
-  exact mul_mem (mem_sup_left hl) (mem_sup_right ⟨hc, hcC⟩)
+  exact mul_mem (Subgroup.mem_sup_left hl) (Subgroup.mem_sup_right ⟨hc, hcC⟩)
 
 theorem act_emb (h : Setup G L f t) (d : G2Data L K) (g : adjointGroup .G2 K) :
     h.act d ⟨d.emb g, h.L_le_centralizer (d.emb_mem g)⟩ = MulAut.conj g :=
@@ -485,7 +446,7 @@ theorem perfect_le (h : Setup G L f t) {P : Subgroup G} (hP : ⁅P, P⁆ = P)
   intro a ha b hb
   obtain ⟨l, hl, c, hc, rfl⟩ := hdec a ha
   obtain ⟨l', hl', c', hc', rfl⟩ := hdec b hb
-  rw [commutatorElement_mul_mul_of_commute (mem_centralizer_iff.1 hc.1 l' hl').symm
+  rw [commutatorElement_mul_mul_eq (mem_centralizer_iff.1 hc.1 l' hl').symm
     (h.kernel_comm hc hc') (mem_centralizer_iff.1 hc'.1 l hl).symm]
   have hll := commutator_mem_commutator hl hl'
   rwa [h.commutator_L] at hll
@@ -544,7 +505,7 @@ theorem isSylowOf_yamadaR (h : Setup G L f t) (d : G2Data L K) :
     rw [hn, Nat.Prime.factorization_pow Nat.prime_two, Finsupp.single_eq_same]
   refine isSylowOf_of_card (sup_le_sup_right (d.image_le _) _) ?_
   rw [h.card_yamadaR d, d.isSylowOf_S.card_eq, hcardLT,
-    Nat.factorization_mul Nat.card_pos.ne' Nat.card_pos.ne', Finsupp.add_apply, pow_add, ← hT]
+    Nat.factorization_mul Nat.card_pos.ne' Nat.card_pos.ne', add_apply, pow_add, ← hT]
 
 theorem card_le_of_isElemAbelian (h : Setup G L f t) (d : G2Data L K) (hK : Nat.card K = 2 ^ f)
     {E : Subgroup G} (hEC : E ≤ centralizer ({t} : Set G)) (hE : IsElemAbelian 2 E) :
@@ -617,7 +578,7 @@ theorem rankThompson_eq (h : Setup G L f t) (d : G2Data L K) (hK : Nat.card K = 
     have hSQ' : Model.inn (Model.S K) ≤ ψQ.range := by
       intro α hα
       obtain ⟨g, hg, rfl⟩ := Model.mem_inn.1 hα
-      exact ⟨⟨d.emb g, hRQ (mem_sup_left (d.emb_mem_image hg))⟩, h.act_emb d g⟩
+      exact ⟨⟨d.emb g, hRQ (Subgroup.mem_sup_left (d.emb_mem_image hg))⟩, h.act_emb d g⟩
     refine iSup₂_le fun V ⟨hVQ, hV, hrV⟩ => ?_
     have hVC := hVQ.trans hQC
     set ψV := (h.act d).comp (inclusion hVC) with hψV
@@ -657,7 +618,7 @@ theorem rankThompson_eq (h : Setup G L f t) (d : G2Data L K) (hK : Nat.card K = 
             ⟨v, hVC hv⟩ := rfl
       rw [e, map_mul, map_inv, h.act_emb d g, hge', inv_mul_cancel]
     rw [show v = d.emb g * ((d.emb g)⁻¹ * v) by group]
-    exact mul_mem (mem_sup_left (d.emb_mem_image hg)) (mem_sup_right hc)
+    exact mul_mem (Subgroup.mem_sup_left (d.emb_mem_image hg)) (Subgroup.mem_sup_right hc)
   · have := h.kernel.1
     have hfam : ∀ A : Subgroup G, A ≤ d.S → IsMulCommutative A →
         CFSG.Open.pRank 2 A = CFSG.Open.pRank 2 d.S →
@@ -666,7 +627,7 @@ theorem rankThompson_eq (h : Setup G L f t) (d : G2Data L K) (hK : Nat.card K = 
       have hAQ : A ⊔ (centralizer (L : Set G) ⊓ centralizer ({t} : Set G)) ≤ Q :=
         (sup_le_sup_right hAS _).trans hRQ
       refine le_iSup₂_of_le (A ⊔ (centralizer (L : Set G) ⊓ centralizer ({t} : Set G)))
-        ⟨hAQ, isMulCommutative_sup fun a ha c hc => S_commute_kernel d t a (hAS ha) c hc, ?_⟩ le_rfl
+        ⟨hAQ, isMulCommutative_sup' fun a ha c hc => S_commute_kernel d t a (hAS ha) c hc, ?_⟩ le_rfl
       refine le_antisymm (SectionRank.pRank_mono one_lt_two hAQ) ?_
       obtain ⟨E, hEA, hE, hcardE⟩ := SectionRank.exists_pRank one_lt_two A
       rw [hrA, (d.pRank_S hK hf1).1] at hcardE
@@ -702,7 +663,7 @@ theorem conj_not_mem_Y (h : Setup G L f t) (d : G2Data L K) (hK : Nat.card K = 2
     group
   have hperf : ⁅d.D ⊔ d.leviA, d.D ⊔ d.leviA⁆ = d.D ⊔ d.leviA := (d.yamada_3_13_4_G hK4).2.1
   have hcent := d.D_sup_leviA_le_centralizer_U
-  have huP : u ∈ d.D ⊔ d.leviA := mem_sup_left (hFD (hXF (hYX (hUY hu))))
+  have huP : u ∈ d.D ⊔ d.leviA := Subgroup.mem_sup_left (hFD (hXF (hYX (hUY hu))))
   have hPC : (d.D ⊔ d.leviA).map (MulAut.conj m).toMonoidHom ≤ centralizer ({t} : Set G) := by
     rintro _ ⟨p, hp, rfl⟩
     have hpu : u * p = p * u := mem_centralizer_iff.1 (hcent hp) u hu
@@ -722,7 +683,7 @@ theorem normalizer_S_le_normalizer_W (h : Setup G L f t) (d : G2Data L K)
   have hK4 : 4 ≤ Nat.card K := hK ▸ h.four_le
   have hSx : d.S.map (MulAut.conj x).toMonoidHom = d.S := by
     ext y
-    rw [mem_map_conj_iff]
+    rw [mem_map_conj_iff']
     constructor
     · intro hy
       have := (mem_normalizer_iff.1 hxS (x⁻¹ * y * x)).1 hy
@@ -749,7 +710,7 @@ theorem normalizer_S_le_normalizer_W (h : Setup G L f t) (d : G2Data L K)
       rw [← heq]
       exact ⟨y, hy, rfl⟩
     · intro hy
-      rw [← heq, mem_map_conj_iff] at hy
+      rw [← heq, mem_map_conj_iff'] at hy
       simpa [mul_assoc] using hy
   · exact absurd (Subgroup.eq_of_le_of_card_ge h1 (by
       rw [card_map_conj, d.cards.2.2.2.1, d.cards.2.2.1])) (d.map_conj_W_ne_X hK h.two_le hxN)
@@ -759,3 +720,18 @@ end Yamada42
 end Setup
 
 end CFSG.LocalAnalysis.EvenBN.G2
+
+end
+
+namespace CFSG.LocalAnalysis.EvenBN.G2.Setup
+open Subgroup
+open scoped commutatorElement Pointwise MatrixGroups
+variable {G : Type} [Group G] [Finite G] {L : Subgroup G} {f : ℕ} {t : G} {K : Type} [Field K] [Finite K] [CharP K 2]
+
+omit [Finite K] [CharP K 2] in
+public theorem t_mem_normalizer_S (h : Setup G L f t) (d : G2Data L K) :
+    t ∈ normalizer (d.S : Set G) :=
+  Subgroup.centralizer_le_normalizer _
+    (mem_centralizer_iff.2 fun _s hs => mem_centralizer_singleton_iff.1 (h.S_le_centralizer d hs))
+
+end CFSG.LocalAnalysis.EvenBN.G2.Setup

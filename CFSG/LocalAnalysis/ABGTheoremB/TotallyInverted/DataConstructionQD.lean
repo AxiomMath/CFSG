@@ -1,6 +1,11 @@
 module
 
 public import CFSG.LocalAnalysis.ABGTheoremB.TotallyInverted.DataConstruction
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.Algebra.Pointwise.Stabilizer
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.Mathlib.GroupTheory.Index_3
 
 public section
 
@@ -101,7 +106,7 @@ theorem exists_pGroup_le_J_le_sup_ON [Finite G] (hσ : σ.IsValid) {J : Subgroup
     exact hdvd.mul_left _
   have h3 : B.relIndex (U ⊔ σ.ON) ∣ Nat.card U := by
     have h4 := Subgroup.relIndex_mul_relIndex σ.ON B (U ⊔ σ.ON) le_sup_right hBA
-    rw [relIndex_sup_right_of_le_normalizer (hUN.trans σ.N_le_normalizer_ON)] at h4
+    rw [QuasithinUnique.C5.relIndex_sup_eq_of_le_normalizer (hUN.trans σ.N_le_normalizer_ON)] at h4
     exact (Dvd.intro_left _ h4).trans (Subgroup.relIndex_dvd_card _ _)
   have h5 : B.relIndex (U ⊔ σ.ON) = 1 := by
     obtain ⟨k, hk⟩ := IsPGroup.iff_card.mp hU
@@ -120,11 +125,11 @@ theorem exists_pGroup_le_J_le_sup_ON [Finite G] (hσ : σ.IsValid) {J : Subgroup
     exact Subgroup.mul_mem _ (Subgroup.le_normalizer hρ)
       (Subgroup.centralizer_le_normalizer _ (Subgroup.centralizer_le (hRK.trans hKJ) (hONJ ho)))
   have hCK : σ.C ≤ Subgroup.normalizer (K : Set G) :=
-    le_normalizer_inf (le_normalizer_sup hCU (σ.C_le_N.trans σ.N_le_normalizer_ON))
+    le_normalizer_inf' (Quasithin.H13.Ch4.CentK.le_normalizer_sup_centKU5 hCU (σ.C_le_N.trans σ.N_le_normalizer_ON))
       (σ.C_le_N.trans hnorm)
-  refine ⟨pCoreIn r K, (pCoreIn_le r K).trans hKJ, isPGroup_pCoreIn r K,
+  refine ⟨pCoreIn r K, (pCoreIn_le r K).trans hKJ, Conjugacy.isPGroup_pCoreIn r K,
     hCK.trans (normalizer_le_normalizer_pCoreIn r K), ?_⟩
-  exact le_sup_left.trans (hUB.trans (sup_le_sup_right (le_pCoreIn hRK hKR hR.isPGroup) _))
+  exact le_sup_left.trans (hUB.trans (sup_le_sup_right (Conjugacy.le_pCoreIn hRK hKR hR.isPGroup) _))
 
 variable [Finite G] {r : ℕ} {J : Subgroup G}
 
@@ -143,8 +148,8 @@ theorem lemma71_zero_qd (hσ : σ.IsValid) (hT : σ.TIFacts) (hT9 : TIFactsQ9 σ
     maximals (signalizers σ.N σ.C r) = {σ.Ps r 0} := by
   have : Fact r.Prime := ⟨hr⟩
   have hmem : σ.Ps r 0 ∈ signalizers σ.N σ.C r :=
-    ⟨pCoreIn_le r _, isPGroup_pCoreIn r _, σ.C_le_N.trans (N_le_normalizer_Ps_zero σ r),
-      inf_C_eq_bot hr hti (isPGroup_pCoreIn r _) (hP₀.le.trans (ON_le_L hσ))⟩
+    ⟨pCoreIn_le r _, Conjugacy.isPGroup_pCoreIn r _, σ.C_le_N.trans (N_le_normalizer_Ps_zero σ r),
+      inf_C_eq_bot hr hti (Conjugacy.isPGroup_pCoreIn r _) (hP₀.le.trans (ON_le_L hσ))⟩
   have hcov : ∀ U ∈ signalizers σ.N σ.C r, U ≤ σ.Ps r 0 := fun U hU =>
     le_of_isSylowOf_of_le_normalizer hP₀ (le_ON_of_mem_signalizers_qd hσ hT hT9 hJ hr hr2 hti hU)
       hU.2.1 (hU.1.trans (N_le_normalizer_Ps_zero σ r))
@@ -166,14 +171,14 @@ theorem lemma72_zero_qd (hσ : σ.IsValid) (hT9 : TIFactsQ9 σ) (hJ : IsExceptio
   have hmem : R ⊔ σ.Ps r 0 ∈ signalizersPerm σ.N σ.T σ.C r := by
     have hp := hsyl.isPGroup
     refine ⟨⟨sup_le (hRC.trans σ.C_le_N) (pCoreIn_le r _), hp, ?_,
-      inf_eq_bot_of_isPGroup hr Nat.prime_two hr2 hp (isPGroup_T hσ)⟩,
-      sup_mul_comm_of_le hRC hCP⟩
-    exact le_normalizer_sup ((Subgroup.le_centralizer_iff.mp hRC).trans
+      inf_eq_bot_of_isPGroup hr Nat.prime_two hr2 hp (Omnibus.T_isPGroup hσ)⟩,
+      mul_comm_sup_of_le hRC hCP⟩
+    exact Quasithin.H13.Ch4.CentK.le_normalizer_sup_centKU5 ((Subgroup.le_centralizer_iff.mp hRC).trans
       (Subgroup.centralizer_le_normalizer _)) ((σ.T_le_N hσ).trans (N_le_normalizer_Ps_zero σ r))
   have hcov : ∀ U ∈ signalizersPerm σ.N σ.T σ.C r, R ≤ U → U ≤ R ⊔ σ.Ps r 0 := by
     rintro U ⟨⟨hUN, hU, -, -⟩, hperm⟩ hRU
-    exact le_sup_of_isSylowOf_sup hsyl (isPGroup_pCoreIn r _)
-      (hT9.permutable_le J hJ U hUN (odd_card_of_isPGroup hr hr2 hU) hperm) hU hRU
+    exact le_sup_of_isSylowOf_sup hsyl (Conjugacy.isPGroup_pCoreIn r _)
+      (hT9.permutable_le J hJ U hUN (odd_card_of_pgroup_ne_two hr hr2 hU) hperm) hU hRU
       (hUN.trans (N_le_normalizer_Ps_zero σ r))
   rw [← Set.pair_eq_singleton]
   exact setOf_maximals_ge_eq_pair hmem hmem le_sup_left le_sup_left
@@ -199,14 +204,14 @@ theorem lemma72_all_qd (hσ : σ.IsValid) (hT9 : TIFactsQ9 σ) (hJ : IsException
     {U | U ∈ maximals (signalizersPerm (σ.Ns i) σ.T σ.C r) ∧ R ≤ U} = {R ⊔ σ.Ps r i} := by
   have : Fact r.Prime := ⟨hr⟩
   have hR' : IsSylowOf r (conjSub (a ^ (i : ℕ))⁻¹ R) σ.C := by
-    have := isSylowOf_conjSub hR (a ^ (i : ℕ))⁻¹
+    have := Conjugacy.isSylowOf_conjSub hR (a ^ (i : ℕ))⁻¹
     rwa [conjSub_pow_inv_C haN] at this
   have h := setOf_image_conjSub_ge (a ^ (i : ℕ)) (maximals (signalizersPerm σ.N σ.T σ.C r))
     (conjSub (a ^ (i : ℕ))⁻¹ R)
   rw [conjSub_conjSub_inv, ← maximals_image_conjSub, ← signalizersPerm_conjSub,
     conjSub_pow_N hcyc, conjSub_pow_T haN, conjSub_pow_C haN,
     lemma72_zero_qd hσ hT9 hJ hr hr2 hti hP₀ hR', Set.image_singleton] at h
-  rw [h, conjSub_sup, conjSub_conjSub_inv, conjSub_pow_Ps hcyc]
+  rw [h, Conjugacy.conjSub_sup, conjSub_conjSub_inv, conjSub_pow_Ps hcyc]
 
 theorem isCyclic_W_qd (hT9 : TIFactsQ9 σ) (hJ : IsExceptionalLayer σ J) :
     IsCyclic (oddCoreIn (σ.C ⊓ J)) :=
@@ -223,14 +228,14 @@ theorem pCoreIn_C_eq_bot_qd (hT9 : TIFactsQ9 σ) (hr : r.Prime) (hti : σ.Totall
     (hJ : IsExceptionalLayer σ J) : pCoreIn r σ.C = ⊥ := by
   set X := pCoreIn r σ.C
   have hXC : X ≤ σ.C := pCoreIn_le r σ.C
-  have hXL : X ⊓ σ.L = ⊥ := inf_L_eq_bot hr hti (isPGroup_pCoreIn r σ.C) hXC
+  have hXL : X ⊓ σ.L = ⊥ := inf_L_eq_bot hr hti (Conjugacy.isPGroup_pCoreIn r σ.C) hXC
   have hCJ : σ.C ≤ Subgroup.normalizer ((σ.C ⊓ J : Subgroup G) : Set G) :=
-    le_normalizer_inf Subgroup.le_normalizer (σ.C_le_N.trans hJ.normal)
+    le_normalizer_inf' Subgroup.le_normalizer (σ.C_le_N.trans hJ.normal)
   have hinf : X ⊓ (σ.C ⊓ J) = ⊥ :=
     eq_bot_iff.mpr (hXL ▸ inf_le_inf_left X (inf_le_right.trans (hJ.le.trans L₀_le_L)))
   have hcent : X ≤ Subgroup.centralizer ((σ.C ⊓ J : Subgroup G) : Set G) :=
     le_centralizer_of_inf_eq_bot (hXC.trans hCJ)
-      (inf_le_left.trans (le_normalizer_pCoreIn r σ.C)) hinf
+      (inf_le_left.trans (Conjugacy.le_normalizer_pCoreIn r σ.C)) hinf
   have hXL' : X ≤ σ.L := fun g hg => hT9.centralizer_le J hJ g (hXC hg) (hcent hg)
   rw [← inf_eq_left.mpr hXL', hXL]
 
@@ -290,7 +295,7 @@ theorem nonempty_data_of_exceptionalLayer (hσ : σ.IsValid)
     Q_le := fun _ => ⟨bot_le, bot_le⟩
     Q_pgroup := fun _ => ⟨IsPGroup.of_bot, IsPGroup.of_bot⟩
     Q_C := fun _ => ⟨le_normalizer_bot _, le_normalizer_bot _⟩
-    Q_conj := fun _ => ⟨conjSub_bot a, conjSub_bot a⟩
+    Q_conj := fun _ => ⟨Conjugacy.conjSub_bot a, Conjugacy.conjSub_bot a⟩
     Q_cases := fun h => absurd h hc
     P := P
     P_sylowC := hPsyl

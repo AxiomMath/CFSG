@@ -4,6 +4,7 @@ public import CFSG.LargeExtraspecial.AS35QIxLift
 public import CFSG.LargeExtraspecial.AS35QThGrp
 public import CFSG.LargeExtraspecial.AS35QThTheta
 public import CFSG.Sporadic.Schreier.J4SSylowBase
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -135,7 +136,7 @@ theorem exists_not_commute (hS : S.SixHyp) :
     have h0 : (T.ζ : S.Qt ≃ₗ[ZMod 2] S.Qt) v + v = 0 := congrArg Subtype.val hv
     have h1 : (T.ζ : S.Qt ≃ₗ[ZMod 2] S.Qt) v = v := by
       calc (T.ζ : S.Qt ≃ₗ[ZMod 2] S.Qt) v = (T.ζ : S.Qt ≃ₗ[ZMod 2] S.Qt) v + v + v := by
-            rw [add_assoc, AS35QTh.add_self_V, add_zero]
+            rw [add_assoc, f2_add_self, add_zero]
         _ = v := by rw [h0, zero_add]
     exact Subtype.ext (T.zeta_fix h1)
   have := LinearMap.finrank_le_finrank_of_injective hfi

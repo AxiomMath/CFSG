@@ -33,7 +33,7 @@ theorem unOut_chain_map {i j : Mb} (h : Relation.ReflTransGen (fun a b : Mb => a
 
 theorem unOut_centerOf_pCoreOf_map (X : Subgroup Mb) :
     centerOf (pCoreOf 2 (X.map θ.toMonoidHom)) = (centerOf (pCoreOf 2 X)).map θ.toMonoidHom := by
-  rw [pCoreOf_map_of_injective θ.toMonoidHom θ.injective, centerOf_map_eq]
+  rw [ASVolI.burnsideB46_pCoreOf_map θ.toMonoidHom θ.injective, centerOf_map_eq]
 
 theorem unOut_centerOf_perfectCore_map (X : Subgroup Mb) :
     centerOf (perfectCore (X.map θ.toMonoidHom)) =

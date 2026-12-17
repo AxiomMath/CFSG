@@ -3,6 +3,7 @@ module
 public import CFSG.Quasithin.H13.L32A770m
 public import CFSG.Quasithin.EmptyFaithful.S1422Basic
 public import CFSG.Quasithin.H13.L32A770j
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -37,7 +38,7 @@ theorem exists_r (h : Hyp147 G T L V) (hMod : StmtL32NModule) (h63 : Thm14_7_63)
       pCoreOf 2 (hz T V)) = 2) {zα : G} (hzα : zα ∈ conjSub ((k : G) * g) (fsuV1 T V))
     (hzα1 : zα ≠ 1) :
     ∃ r ∈ pCoreOf 2 (L₁Of L (fsuV1 T V)), r * zα * r⁻¹ ≠ zα := by
-  have h13322 := stmt13_3_2_two_of h1332
+  have h13322 := CFSG.Quasithin.H13.stmt13_3_2_two_of_stmt13_3_2 h1332
   obtain ⟨V₂, hV2⟩ := h.exists_V2 h13322 hMod h1222
   have : IsMulCommutative ↥V := (hMod G T L V h.hyp h.fsu).1.1
   have S14 := h.set14 h1222 h1332 h1334 hV2
@@ -80,7 +81,7 @@ theorem exists_not_mem_normalizer_L (h : Hyp147 G T L V) (hMod : StmtL32NModule)
     ∃ y ∈ Subgroup.normalizer
       ((fsuV1 T V ⊔ conjSub ((k : G) * g) (fsuV1 T V) : Subgroup G) : Set G),
       y ∉ Subgroup.normalizer (L : Set G) := by
-  have h13322 := stmt13_3_2_two_of h1332
+  have h13322 := CFSG.Quasithin.H13.stmt13_3_2_two_of_stmt13_3_2 h1332
   obtain ⟨V₂, hV2⟩ := h.exists_V2 h13322 hMod h1222
   have : IsMulCommutative ↥V := (hMod G T L V h.hyp h.fsu).1.1
   have S14 := h.set14 h1222 h1332 h1334 hV2
@@ -92,7 +93,7 @@ theorem exists_not_mem_normalizer_L (h : Hyp147 G T L V) (hMod : StmtL32NModule)
   have hne : zα ≠ z := fun e => hzαu (e ▸ hzu)
   have hZU := N.zα_le_U h hMod h63 hF h1222 h1332 h1334 h2
   have hzU : z ∈ fsuU T V := centralizerMod_le_left _ _ _ hzu
-  obtain ⟨hUc, hUe⟩ := F7.isElemAbelian_iff.mp (isElemAbelian_fsuU_of h hMod)
+  obtain ⟨hUc, hUe⟩ := EvenSporadicStandard.Solomon78.wsup_isElemAbelian_iff.mp (isElemAbelian_fsuU_of h hMod)
   have hzz : z * z = 1 := by rw [← sq]; exact hUe z hzU
   have hcom : z * zα = zα * z := hUc z hzU zα (hZU hzα)
   have hFV := N.inf_V_eq h hMod h63 hF h1222 h1332 h1334 h64 h69 h2 h8
@@ -103,7 +104,7 @@ theorem exists_not_mem_normalizer_L (h : Hyp147 G T L V) (hMod : StmtL32NModule)
       rw [show zα = z⁻¹ * (z * zα) by group]
       exact mul_mem (inv_mem (hF.V₁_le_Vp hz0)) hm
     have : zα ∈ fsuV1 T V := by rw [← hFV]; exact Subgroup.mem_inf.mpr ⟨hzαF, hzαV⟩
-    rcases eq_one_or_eq_of_card_two hF.card_V₁ hz0 hz1 zα this with e | e
+    rcases card_two_cases hF.card_V₁ hz0 hz1 zα this with e | e
     · exact hzα1 e
     · exact hne e
   obtain ⟨q, hqQ, hqzα⟩ := N.exists_q h hMod h63 hF h1222 h1332 h1334 h13314 h68 h2 hz0 hz1
@@ -208,7 +209,7 @@ theorem false_of_normal (h : Hyp147 G T L V) (hMod : StmtL32NModule)
         Subgroup.normalizer (P : Set G)) : False := by
   obtain ⟨y, hyX, hyL⟩ := N.exists_not_mem_normalizer_L h hMod h63 hF h1222 h1332 h1334 h13314
     h64 h68 h69 h2 h8 hTE
-  exact hyL (normalizer_le_normalizer_L h (stmt13_3_2_two_of h1332) hP1
+  exact hyL (normalizer_le_normalizer_L h (CFSG.Quasithin.H13.stmt13_3_2_two_of_stmt13_3_2 h1332) hP1
     (h.fsu.sylow.1.to_le hPT) hLT (hX hyX))
 
 end Not1471

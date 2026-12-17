@@ -6,6 +6,12 @@ public import CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.TwinThmEW189a
 public import CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.TwinThmEPf4Cent
 public import CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.TwinThmQ8CentEng
 public import CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.TwinThmEWPf16Orbit
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.ClassicalInvolution.Q3.TL4ExitTwoSt0C
+import CFSG.Mathlib.GroupTheory.Index
+import CFSG.Mathlib.GroupTheory.PresentedGroup
 
 public section
 
@@ -26,14 +32,6 @@ section QuotCentPf
 
 variable {G : Type} [Group G] [Finite G] {Ω : Set (Subgroup G)} {N : Subgroup G} [N.Normal]
 
-private theorem relIndex_two_of_card' {U R : Subgroup G} (hUR : U ≤ R)
-    (hcard : Nat.card R = 2 * Nat.card U) : U.relIndex R = 2 := by
-  have h := Subgroup.relIndex_mul_card (H := U) (K := R)
-  rw [inf_eq_left.mpr hUR] at h
-  have hpos : 0 < Nat.card U := Nat.card_pos
-  have : (U.relIndex R) * Nat.card U = 2 * Nat.card U := by rw [hcard] at h; rw [h]
-  exact Nat.eq_of_mul_eq_mul_right hpos this
-
 private theorem natCard_map_of_inf_eq_bot {A : Subgroup G} (h : A ⊓ N = ⊥) :
     Nat.card ↥(A.map (QuotientGroup.mk' N)) = Nat.card A :=
   (Nat.card_congr (AscQuot.quotRestrictEquiv h).toEquiv).symm
@@ -41,11 +39,6 @@ private theorem natCard_map_of_inf_eq_bot {A : Subgroup G} (h : A ⊓ N = ⊥) :
 private theorem inf_eq_bot_of_le_member (c : CentQuotGen Ω N) {A J : Subgroup G} (hJ : J ∈ Ω)
     (hAJ : A ≤ J) : A ⊓ N = ⊥ :=
   eq_bot_iff.mpr ((inf_le_inf_right N hAJ).trans (c.meet J hJ).le)
-
-private theorem mem_of_map_mem_of_le {T : Subgroup G} (hNT : N ≤ T) {x : G}
-    (hx : QuotientGroup.mk' N x ∈ T.map (QuotientGroup.mk' N)) : x ∈ T := by
-  have h2 := (Subgroup.mem_comap).mpr hx
-  rwa [Subgroup.comap_map_eq, QuotientGroup.ker_mk', sup_eq_left.mpr hNT] at h2
 
 theorem quotCent_map_mem_USet (c : CentQuotGen Ω N) {U : Subgroup G} (hU : U ∈ USet Ω) :
     U.map (QuotientGroup.mk' N) ∈ USet (quotFamily Ω N) := by
@@ -62,7 +55,7 @@ theorem quotCent_map_mem_USet (c : CentQuotGen Ω N) {U : Subgroup G} (hU : U �
   refine ⟨R.map (QuotientGroup.mk' N), mem_RSet_of_isSylow2In (map_mem_quotFamily hJ)
     (CentEng.isSylow2In_map_cent c hJ hRJ), Subgroup.map_mono hUR, ?_, ?_⟩
   · exact ((AscQuot.quotRestrictEquiv hUN).isCyclic).mp hcyc
-  · refine relIndex_two_of_card' (Subgroup.map_mono hUR) ?_
+  · refine relIndex_eq_two_of_card (Subgroup.map_mono hUR) ?_
     rw [natCard_map_of_inf_eq_bot hRN, natCard_map_of_inf_eq_bot hUN, hcard]
 
 theorem quotCent_lift_USet (c : CentQuotGen Ω N) {T : Subgroup G} (hNT : N ≤ T)
@@ -72,7 +65,7 @@ theorem quotCent_lift_USet (c : CentQuotGen Ω N) {T : Subgroup G} (hNT : N ≤ 
     ∃ U ∈ USet Ω, U ≤ J ∧ U ≤ T ∧ U.map (QuotientGroup.mk' N) = Ub := by
   obtain ⟨U, hU, hUJ, hUmap⟩ := c.exists_lift_USet hJ hUb hUbJ
   refine ⟨U, hU, hUJ, fun x hx => ?_, hUmap⟩
-  refine mem_of_map_mem_of_le hNT ?_
+  refine quotCent_mem_of_map_mem_of_le hNT ?_
   exact hle (hUmap ▸ Subgroup.mem_map_of_mem _ hx)
 
 theorem quotCent_exists_member_of_map_le (c : CentQuotGen Ω N) {U : Subgroup G} (hU : U ∈ USet Ω)
@@ -125,8 +118,8 @@ theorem quotCent_mem_of_commutes (hΩ : HypOmegaGen Ω) {M R' U : Subgroup G} (h
     (hcomm : ∀ u ∈ U, a * u = u * a) : a ∈ U := by
   have hq := Sec6Gen.isQuatSub_of_mem_RSet hΩ (mem_RSet_of_isSylow2In hM hR')
   have hUC : U ≤ Subgroup.centralizer (U : Set G) ⊓ R' := fun u hu =>
-    ⟨Subgroup.mem_centralizer_iff.mpr fun v hv => AscL62.cyclic_comm hUc hv hu, hUR hu⟩
-  rcases eq_or_eq_of_natCard_eq_two_mul hUC (inf_le_right : _ ≤ R') hcard with h | h
+    ⟨Subgroup.mem_centralizer_iff.mpr fun v hv => mul_comm_of_isCyclic hUc hv hu, hUR hu⟩
+  rcases eq_or_eq_of_between hUC (inf_le_right : _ ≤ R') hcard with h | h
   · rw [← h]
     exact ⟨Subgroup.mem_centralizer_iff.mpr fun v hv => (hcomm v hv).symm, ha⟩
   · exfalso
@@ -143,7 +136,7 @@ theorem quotCent_mem_of_commutes (hΩ : HypOmegaGen Ω) {M R' U : Subgroup G} (h
     rw [Subgroup.orderOf_coe, hgord] at h3
     omega
 
-private theorem inf_sylow_eq {S : Sylow 2 G} {M R' : Subgroup G} (hR' : IsSylow2In R' M)
+public theorem inf_sylow_eq {S : Sylow 2 G} {M R' : Subgroup G} (hR' : IsSylow2In R' M)
     (hR'S : R' ≤ (S : Subgroup G)) : M ⊓ (S : Subgroup G) = R' :=
   hR'.eq_of_le (S.isPGroup.to_le inf_le_right) inf_le_left (le_inf hR'.1 hR'S)
 
@@ -189,7 +182,7 @@ theorem quotCent_central_involution_cases (hΩ : HypOmegaGen Ω) {M J R' T' : Su
     (hz : IsUniqueInvolution M z) (ht : IsUniqueInvolution J t) {e : G} (he : e ∈ R' ⊔ T')
     (he1 : e ≠ 1) (he2 : e * e = 1) (hcen : ∀ g : G, g * e = e * g) :
     e = z ∨ e = t ∨ e = z * t := by
-  obtain ⟨a, ha, b, hb, rfl⟩ := AscE186.exists_mul_of_mem_sup_of_commutes hcomm he
+  obtain ⟨a, ha, b, hb, rfl⟩ := ModelFacts.TG3.mem_sup_of_commutes hcomm he
   have hqR := Sec6Gen.isQuatSub_of_mem_RSet hΩ (mem_RSet_of_isSylow2In hM hR')
   have hqT := Sec6Gen.isQuatSub_of_mem_RSet hΩ (mem_RSet_of_isSylow2In hJ hT')
   have haa : a * a = 1 := by
@@ -235,7 +228,7 @@ theorem quotCent_sup_inf_eq_bot (c : MinCexQ8 Ω K S R W H) (hN2 : IsPGroup 2 �
   by_contra hne
   have hΩ := c.stand.hyp
   have hMΩ : M ∈ Ω := quotCent_mem_of_mem_dstarComp c.stand.mem hM
-  obtain ⟨e, he, he1, he2⟩ := AscE186.exists_involution_of_ne_bot (hN2.to_le inf_le_right) hne
+  obtain ⟨e, he, he1, he2⟩ := exists_involution_of_isPGroup (hN2.to_le inf_le_right) hne
   have hcen : ∀ g : G, g * e = e * g := Subgroup.mem_center_iff.mp (hNc he.2)
   obtain ⟨z, hz⟩ := Sec6Gen.exists_uniqueInvolution hΩ hMΩ
   rcases hJ with hJM | hJn
@@ -320,7 +313,7 @@ theorem quotCent_exists_lift (c : MinCexQ8 Ω K S R W H)
     rwa [hbot, Subgroup.mem_bot] at h
   have hyW : y ∈ W := by
     rcases hcomm with hcm | hR₂R₁
-    · obtain ⟨a, ha, b, hb, hyab⟩ := AscE186.exists_mul_of_mem_sup_of_commutes hcm hy
+    · obtain ⟨a, ha, b, hb, hyab⟩ := ModelFacts.TG3.mem_sup_of_commutes hcm hy
       have hUR₁ : M ⊓ W ≤ R₁ := fun x hx => by
         have : x ∈ M ⊓ (S : Subgroup G) := ⟨hx.1, hWS hx.2⟩
         rwa [inf_sylow_eq hR₁syl hR₁S] at this
@@ -389,7 +382,7 @@ theorem quotCent_exists_W (c : MinCexQ8 Ω K S R W H)
   obtain ⟨hWmem, hWS, hWn⟩ := c.stand.hW
   obtain ⟨hRR, hRK, hRS⟩ := c.stand.hR
   have hK := c.stand.mem
-  have cq : CentQuotGen Ω N := TwinThmE.centQuotGen hΩ c.stand.q8 hNc hmeet
+  have cq : CentQuotGen Ω N := TL4.ExitTwo.centQuotGen hΩ c.stand.q8 hNc hmeet
   have hNS : N ≤ (S : Subgroup G) := hN2.le_sylow_of_normal S
   refine ⟨W.map (QuotientGroup.mk' N), quotCent_map_mem_WSet cq hN2 hWmem, Subgroup.map_mono hWS,
     ?_, ?_⟩
@@ -408,9 +401,9 @@ theorem quotCent_exists_W (c : MinCexQ8 Ω K S R W H)
   obtain ⟨R₁, R₂, hR₁, hR₁M, hR₂, hR₂J, rfl, rfl, hcomm⟩ :=
     CentEng.exists_lift_sylow_pair_cent hN2 cq hMΩ hJ hRb₁ hRb₁M hRb₂ hRb₂J hcb
   have hR₁S : R₁ ≤ (S : Subgroup G) := fun x hx =>
-    mem_of_map_mem_of_le hNS (hRb₁S (Subgroup.mem_map_of_mem _ hx))
+    quotCent_mem_of_map_mem_of_le hNS (hRb₁S (Subgroup.mem_map_of_mem _ hx))
   have hR₂S : R₂ ≤ (S : Subgroup G) := fun x hx =>
-    mem_of_map_mem_of_le hNS (hRb₂S (Subgroup.mem_map_of_mem _ hx))
+    quotCent_mem_of_map_mem_of_le hNS (hRb₂S (Subgroup.mem_map_of_mem _ hx))
   have habX : ab ∈ (R₁ ⊔ R₂).map (QuotientGroup.mk' N) := by rwa [Subgroup.map_sup]
   obtain ⟨y, hy, rfl⟩ := habX
   obtain ⟨w, hw, hwy⟩ := habW

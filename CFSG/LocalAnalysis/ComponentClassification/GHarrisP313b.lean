@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.ComponentClassification.GHarrisP313a
 public import CFSG.LocalAnalysis.ComponentClassification.GHarrisL310a
 public import CFSG.LocalAnalysis.ComponentClassification.GHarrisL312a
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public noncomputable section
 
@@ -138,10 +139,10 @@ theorem fusion_B (hC : GorensteinHaradaThmCInput)
       ⟨m, hmM, hm⟩, h3, g * s, hsa, hst, hsz, ?_⟩
     obtain ⟨s₁, hs₁, s₂, hs₂, h | h⟩ := hedge
     · refine ⟨s₁, hs₁, s₂ * s, mul_mem hs₂ hsS, Or.inl ?_⟩
-      rw [conj_conj, h]
+      rw [OddTranspositions.PartThree.Wong.SplitData.conj_mul_eq, h]
       group
     · refine ⟨s₁, hs₁, s₂ * s, mul_mem hs₂ hsS, Or.inr ?_⟩
-      rw [conj_conj, h]
+      rw [OddTranspositions.PartThree.Wong.SplitData.conj_mul_eq, h]
       group
 
 end GHSylow

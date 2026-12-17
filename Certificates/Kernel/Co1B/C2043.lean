@@ -4,7 +4,6 @@ module
 public import CFSG.Sporadic.Co1Block.PermCheckInputs
 public meta import CFSG.Sporadic.Co1Block.PermData
 public meta import CFSG.Sporadic.Schreier.Co1StabFix
-public meta import CFSG.Sporadic.Schreier.Co1StabCheck
 public meta import CFSG.Sporadic.Schreier.Co1ThreeLocal
 public meta import Certificates.Data.CFSGNative.Co1Schreier.Base
 public meta import Certificates.Data.CFSGNative.Co1.Data
@@ -182,7 +181,7 @@ theorem isInvA_of_inj {n : Nat} {t : Array Nat} (hlt : ∀ i < n, t[i]! < n)
     (Finite.injective_iff_bijective.1 fun i j hij =>
       Fin.ext (hinj i i.2 j j.2 (congrArg Fin.val hij)))
   have hg : Rep n t g := fun _ => rfl
-  have hr := CFSG.Sporadic.SuzRecog.ModelGroups.rep_invCand hg
+  have hr := CFSG.KS.Raw.rep_invCand hg
   unfold isInvA
   rw [CFSG.Monster.B.Co2.allLt_iff]
   intro i hi
@@ -206,7 +205,7 @@ theorem basisRows_eq : certBasisRows certVecs = unpackR 24 BR := by
     rw [← getElem!_pos (certBasisRows certVecs) t h1, certBasisRows_get _ ht]
     have hv := vecs_get (j := 0) (by norm_num) hl
     rw [Nat.mul_zero, Nat.zero_add] at hv
-    rw [hv, ← getL_eq, ← Nat.eq_of_beq_eq_true (hb t ht), CFSG.KC.F2W.rowF_eq]
+    rw [hv, ← CFSG.Sporadic.Co1.Module.Odd.getL73, ← Nat.eq_of_beq_eq_true (hb t ht), CFSG.KC.F2W.rowF_eq]
     simp [unpackR]
 
 theorem basis_inv : mulRows 24 (Native.inv (certBasisRows certVecs)) (certBasisRows certVecs) =
@@ -228,12 +227,6 @@ theorem perm_check_kernel :
       (by rw [certVecs_size]; norm_num) (by rw [certVecs_size]; exact hi)
   · exact isInvA_of_inj (fun i hi => (act_facts hi).2.2.1) fun i hi j hj => act0_inj hi hj
   · exact isInvA_of_inj (fun i hi => (act_facts hi).2.2.2.1) fun i hi j hj => act1_inj hi hj
-
-open Certificates in
-open CFSG CFSG.Sporadic CFSG.Sporadic.Co1Block CFSG.Sporadic.SmallF2.Native in
-open CFSG.Monster.B.Co2.Native in
-theorem c2043 : permCheckOf certVecs (certAct 0) (certAct 1)
-    CFSG.Sporadic.Co1Schreier.Native.aR CFSG.Sporadic.Co1Schreier.Native.bR = true := perm_check_kernel
 
 end CertificateChecks.KernelCo1B
 

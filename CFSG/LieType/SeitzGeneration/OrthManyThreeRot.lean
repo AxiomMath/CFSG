@@ -106,7 +106,7 @@ theorem exists_mixed_vector_rot {H : Subgroup (V ≃ₗ[K] V)}
     rw [map_add]
     exact Submodule.add_mem_sup (hg₁ u₁ hu₁) (hg₂ u₂ hu₂)
   have hXr : ∀ u ∈ P₁ ⊔ P₂, g (g u) = τ • g u - u := manyTwo_sqRel_sup hr₁ hr₂
-  have hXP₃ : OrthSep Q (P₁ ⊔ P₂) P₃ := manyTwo_orthSep_sup_left h13 h23
+  have hXP₃ : OrthSep Q (P₁ ⊔ P₂) P₃ := manyBig_orthSep_sup_left h13 h23
   have hUg : ∀ u ∈ P₁ ⊔ P₂ ⊔ P₃, g u ∈ P₁ ⊔ P₂ ⊔ P₃ := fun u hu => by
     obtain ⟨u₁, hu₁, u₂, hu₂, rfl⟩ := Submodule.mem_sup.mp hu
     rw [map_add]

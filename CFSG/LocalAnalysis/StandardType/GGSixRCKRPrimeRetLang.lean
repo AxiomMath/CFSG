@@ -13,7 +13,6 @@ import CFSG.LieType.Chevalley.LangFiniteRootCentralizer
 import CFSG.RankThree.Chevalley.SteinbergBNG2QPlusLocalCore
 import CFSG.RankThree.PartOne.KE.CTLang
 import CFSG.LieType.Chevalley.LangStronglyOrthogonalCommute
-import CFSG.HardMathSupport.Timmesfeld.LangTorus.CentralizerTrivialQ3T
 
 public section
 
@@ -107,7 +106,7 @@ theorem rckRet_theta_step
     refine ⟨hmem, ?_⟩
     rw [hgen (S.ρ α) hρα (c ^ S.D.q) hmem, hgen α hα c hm,
       CFSG.RankThree.PartOne.KE.units_map_entrywiseHom_pinnedX, hFr, ← hw' α hα]
-    exact (canonicalRep_conj_pinnedX_two w' (hι.1.mapsTo hα) _).symm
+    exact (QuasithinUnique.K1.canonicalRep_conj_charTwo w' (hι.1.mapsTo hα) _).symm
   · have h1 : S.D.step (1 : ModGL τ GGL) = 1 := map_one _
     have hmem1 : S.D.step (1 : ModGL τ GGL) ∈ RetH τ β := by rw [h1]; exact one_mem _
     refine ⟨hmem1, ?_⟩
@@ -188,19 +187,6 @@ theorem rckRet_theta_torus
     have e' : (⟨y * z, mul_mem hy hz⟩ : ↥(RetH τ β)) = ⟨y, hy⟩ * ⟨z, hz⟩ := rfl
     rw [e, map_mul, hθy, hθz, e', map_mul]
     group
-
-theorem rckRet_not_isRoot_add_of_orth
-    {τ : Tag} (hτ : SimplyLacedTag τ) {γ δ : Fin τ.rank → ℤ}
-    (hγ : IsRoot τ γ) (hδ : IsRoot τ δ) (h0 : iform γ δ = 0) : ¬ IsRoot τ (γ + δ) := by
-  intro h
-  have h1 := iform_self_eq_two_of_simplyLaced hτ hγ
-  have h2 := iform_self_eq_two_of_simplyLaced hτ hδ
-  have h3 := iform_self_eq_two_of_simplyLaced hτ h
-  have h4 : iform (γ + δ) (γ + δ) = iform γ γ + iform γ δ + iform δ γ + iform δ δ := by
-    rw [iform_add_left, iform_add_right, iform_add_right]
-    ring
-  have h5 : iform δ γ = 0 := by rw [iform_comm]; exact h0
-  omega
 
 theorem rckRet_frobGL_symm {τ : Tag} (σ : GGL ≃+* GGL) (y : ModGL τ GGL) :
     frobGL σ (frobGL σ.symm y) = y := by
@@ -324,7 +310,7 @@ theorem rckRet_zhat_compat
       have e : b⁻¹ * (b * x * b⁻¹) * b⁻¹⁻¹ = x := by group
       rw [e] at hx2
       exact hx2
-    · exact CFSG.RankThree.PartOne.KE.torusGroup_le_adjointGroup'
+    · exact LocalAnalysis.RankFourTheoremC.crossExc_torusGroup_le_adjointGroup
         (rootDiagUnit_mem_torusGroup _)
   · rw [rootSubgroup, Subgroup.closure_le]
     rintro _ ⟨c, rfl⟩
@@ -353,11 +339,11 @@ theorem rckRet_zhat_compat
           refine Subgroup.mem_centralizer_singleton_iff.2 ?_
           have hδj : δ ∈ componentRoots (rootCharHom a) i := hΨ ▸ hδ
           have h0 : iform γ δ = 0 :=
-            iform_eq_zero_of_mem_componentRoots hj (⟨hγ, rfl⟩ : γ ∈ componentRoots (rootCharHom a)
+            LieType.Chevalley.iform_eq_zero_of_ne_class hj (⟨hγ, rfl⟩ : γ ∈ componentRoots (rootCharHom a)
               ⟦⟨γ, hγ⟩⟧) hδj
           have hδr : IsRoot τ δ := hδ.1
           exact (pinnedX_commute_of_iform_eq_zero GGL hγr hδr h0
-            (rckRet_not_isRoot_add_of_orth hτ hγr hδr h0) c d).symm
+            (OuterQ2Three.not_isRoot_add_of_orthogonal hτ hγr hδr h0) c d).symm
         intro x hx
         exact (Subgroup.mem_centralizer_singleton_iff.1 (hle hx)).symm
       have hcomm' : ∀ x ∈ RetH τ β, (pinnedX τ GGL γ c) * x * (pinnedX τ GGL γ c)⁻¹ = x := by
@@ -515,7 +501,7 @@ theorem rckRet_SK
           S.D.n * S.D.Φ (pinnedX Tag.E6 GGL γ' 1) * S.D.n⁻¹ := by
         simp [LangDatum.step, MulAut.conj_apply]
       rw [hs, hΦ, hn, CFSG.RankThree.PartOne.KE.units_map_entrywiseHom_pinnedX, map_one,
-        canonicalRep_conj_pinnedX_two w' hγ']
+        QuasithinUnique.K1.canonicalRep_conj_charTwo w' hγ']
     have h3 : pinnedX Tag.E6 GGL (w' • γ') 1 ∈ rootSubgroup Tag.E6 GGL (S.ρ γ') := by
       rw [← h2, h1, one_pow]
       exact mem_rootSubgroup.2 ⟨1, rfl⟩

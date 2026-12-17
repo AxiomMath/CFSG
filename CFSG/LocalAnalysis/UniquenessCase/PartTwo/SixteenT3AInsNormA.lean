@@ -11,22 +11,6 @@ namespace CFSG.LocalAnalysis.UniquenessCase.PartTwo
 open CFSG.Quasithin CFSG.Open Subgroup
 open scoped Pointwise
 
-private theorem s16t_a_card {p n : ℕ} {P : Type} [Group P] (h : IsElemAbelianOfRank p n P) :
-    Nat.card P = p ^ n := by
-  obtain ⟨e⟩ := h
-  rw [Nat.card_congr e.toEquiv, Nat.card_congr Multiplicative.toAdd, Nat.card_fun,
-    Nat.card_zmod, Nat.card_eq_fintype_card, Fintype.card_fin]
-
-private theorem s16t_a_rank_comm_pow {p n : ℕ} {P : Type} [Group P]
-    (h : IsElemAbelianOfRank p n P) :
-    (∀ a b : P, a * b = b * a) ∧ ∀ a : P, a ^ p = 1 := by
-  obtain ⟨e⟩ := h
-  refine ⟨fun a b => e.injective ?_, fun a => e.injective ?_⟩
-  · rw [map_mul, map_mul, mul_comm]
-  · rw [map_pow, map_one]
-    ext i
-    simp
-
 theorem s16t_a_exists_stable_line {Γ : Type} [Group Γ] {Λ Λ₀ B : Subgroup Γ}
     (hΛ : IsElemAbelianOfRank 3 2 ↥Λ) (hΛ₀ : Λ₀ ≤ Λ) (hcard₀ : Nat.card Λ₀ = 3)
     (hB : IsPGroup 2 ↥B) (hBΛ : ∀ b ∈ B, ∀ f ∈ Λ, b * f * b⁻¹ ∈ Λ)

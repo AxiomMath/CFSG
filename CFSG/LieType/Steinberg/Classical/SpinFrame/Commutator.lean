@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LieType.Steinberg.Classical.SpinFrame.Basic
+import CFSG.Mathlib.Algebra.Ring.Int.Units
 
 public noncomputable section
 
@@ -141,8 +142,8 @@ theorem exists_isRep_or_commute {a b : Fin n → ℤ} (ha : IsLong a) (hb : IsLo
         · subst htv
           right
           refine ⟨not_isLong_of_apply_eq_add_self (m := j) (s := v) ?_, fun c d => ?_⟩
-          · rw [hsum, ha', hb', single_add_single_apply_right hmj,
-              single_add_single_apply_right hml]
+          · rw [hsum, ha', hb', ggDPair_apply_right hmj,
+              ggDPair_apply_right hml]
           · rw [rootElt_eq F hmj ha', rootElt_eq F hml hb']
             exact F.commute_longRoot_longRoot_right hmj hml s v (!s) _ _
         · have hv : v = !t := by cases v <;> cases t <;> simp_all
@@ -167,9 +168,9 @@ theorem exists_isRep_or_commute {a b : Fin n → ℤ} (ha : IsLong a) (hb : IsLo
     obtain ⟨i, j, hij, s, t, ha'⟩ := ha
     obtain ⟨k, l, hkl, u, v, hb'⟩ := hb
     have hai : a i ≠ 0 := by rw [ha', single_add_single_apply_left hij]; exact boolSign_ne_zero s
-    have haj : a j ≠ 0 := by rw [ha', single_add_single_apply_right hij]; exact boolSign_ne_zero t
+    have haj : a j ≠ 0 := by rw [ha', ggDPair_apply_right hij]; exact boolSign_ne_zero t
     have hbk : b k ≠ 0 := by rw [hb', single_add_single_apply_left hkl]; exact boolSign_ne_zero u
-    have hbl : b l ≠ 0 := by rw [hb', single_add_single_apply_right hkl]; exact boolSign_ne_zero v
+    have hbl : b l ≠ 0 := by rw [hb', ggDPair_apply_right hkl]; exact boolSign_ne_zero v
     have hik : i ≠ k := fun h => hbk (h ▸ hov i hai)
     have hil : i ≠ l := fun h => hbl (h ▸ hov i hai)
     have hjk : j ≠ k := fun h => hbk (h ▸ hov j haj)

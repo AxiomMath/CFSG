@@ -4,6 +4,7 @@ module
 public import CFSG.LocalAnalysis.SectionRank.Sporadic.TitsLocal
 public import CFSG.LocalAnalysis.SectionRank.SporadicCatalogBase
 public import CFSG.LocalAnalysis.SectionRank.ExceptionalEvenCatalog
+import CFSG.Mathlib.Data.Nat.Prime.Defs
 
 public section
 
@@ -13,45 +14,6 @@ open CFSG.Open CFSG.Blueprint CFSG.Blueprint.Chevalley CFSG.LieType.Chevalley CF
   CFSG.LieType.Simplicity
 
 variable {K : Type} [Field K] [Finite K] [CharP K ReeTag.F4.prime]
-
-theorem center_titsGroup_eq_bot
-    (hK : Nat.card K = 2) :
-    Subgroup.center (commutator (reeFixed ReeTag.F4 K 0)) = ⊥ := by
-  set D := commutator (reeFixed ReeTag.F4 K 0)
-  set N : Subgroup (reeFixed ReeTag.F4 K 0) := (Subgroup.center D).map D.subtype
-  have hN : N.Normal := by
-    refine ⟨fun n hn g => ?_⟩
-    obtain ⟨z, hz, rfl⟩ := hn
-    have hgz : g * (z : reeFixed ReeTag.F4 K 0) * g⁻¹ ∈ D :=
-      (Subgroup.commutator_normal ⊤ ⊤).conj_mem _ z.2 g
-    refine ⟨⟨_, hgz⟩, Subgroup.mem_center_iff.2 fun d => ?_, rfl⟩
-    have hd : g⁻¹ * (d : reeFixed ReeTag.F4 K 0) * g ∈ D := by
-      have := (Subgroup.commutator_normal ⊤ ⊤).conj_mem _ d.2 g⁻¹
-      rwa [inv_inv] at this
-    have hc := Subgroup.mem_center_iff.1 hz ⟨_, hd⟩
-    have hc' := congrArg Subtype.val hc
-    simp only [Subgroup.coe_mul] at hc'
-    apply Subtype.ext
-    simp only [Subgroup.coe_mul]
-    calc (d : reeFixed ReeTag.F4 K 0) * (g * z * g⁻¹) =
-        g * ((g⁻¹ * d * g) * z) * g⁻¹ := by group
-      _ = g * (z * (g⁻¹ * d * g)) * g⁻¹ := by rw [hc']
-      _ = g * z * g⁻¹ * d := by group
-  rcases (titsData K hK).le_of_normal hK N with h | h
-  · rw [eq_bot_iff]
-    intro z hz
-    have : (z : reeFixed ReeTag.F4 K 0) ∈ N := ⟨z, hz, rfl⟩
-    rw [h, Subgroup.mem_bot] at this
-    exact (Subgroup.mem_bot).2 (Subtype.ext this)
-  · exfalso
-    obtain ⟨x, y, -, -, -, hxy, -⟩ := Tits_sylow3_cubic_witness (K := K) hK
-    have hx : (x : reeFixed ReeTag.F4 K 0) ∈ N := h x.2
-    obtain ⟨z, hz, hzx⟩ := hx
-    have hzx' : z = x := Subtype.ext hzx
-    rw [hzx'] at hz
-    apply hxy
-    rw [commutatorElement_eq_one_iff_mul_comm]
-    exact (Subgroup.mem_center_iff.1 hz y).symm
 
 omit [Finite K] [CharP K ReeTag.F4.prime] in
 theorem exists_mulEquiv_titsGroup_of_model
@@ -74,7 +36,7 @@ theorem exists_mulEquiv_titsGroup_of_model
     ((MulEquiv.subgroupCongr (reeFixedGroup_eq_map_reeFixed ReeTag.F4 K 0)).trans
       ((reeFixed ReeTag.F4 K 0).equivMapOfInjective _ Subtype.val_injective).symm))
   exact ⟨K, inferInstance, inferInstance, hc', hK2, ⟨e'.trans
-    ((QuotientGroup.quotientMulEquivOfEq (center_titsGroup_eq_bot hK2)).trans
+    ((QuotientGroup.quotientMulEquivOfEq (LocalAnalysis.ComponentInitial.center_commutator_reeFixed_eq_bot hK2)).trans
       QuotientGroup.quotientBot)⟩⟩
 
 theorem Tits_perfect_odd_cover_trivial

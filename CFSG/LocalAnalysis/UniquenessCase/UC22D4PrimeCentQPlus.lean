@@ -106,7 +106,7 @@ theorem uc22d4_centShape_qplus {ℓ f : ℕ} (hℓ : ℓ.Prime) (hf : 1 ≤ f) (
       have hcard : Nat.card (orbitFieldFixed σ₂.toRingHom τ.toRingHom ⟨0, by decide⟩) =
           ℓ ^ (3 * f) := by
         rw [natCard_orbitFieldFixed_zero hℓ hK hK₂ hσ₂ hτ, ← pow_mul, mul_comm]
-      have hle : ⁅C, C⁆ ≤ C := commutator_le_self' C
+      have hle : ⁅C, C⁆ ≤ C := Subgroup.commutator_le_self C
       refine Or.inr (Or.inr (Or.inr ?_))
       have h3 := uc22d4_le_pRank_of_sl2 (m := 3 * f) hℓ hcard hle (eD.trans eR.symm)
       omega

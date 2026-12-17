@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.RankThreeUC.AGL81S15K542Holds
+import CFSG.Mathlib.GroupTheory.IsPerfect
 
 public section
 
@@ -54,7 +55,7 @@ theorem secW_fixed_eq_zero (ρ : Representation (ZMod 2) H V) (K : Subgroup H)
         calc ρ a (ρ b u) - u = (ρ a (ρ b u) - ρ a u) + (ρ a u - u) := by abel
           _ = (ρ a u - u) + (ρ b u - u) := by rw [hb, add_comm] }
   have h1 : ∀ k : ↥K, ρ k u = u := fun k =>
-    sub_eq_zero.mp (ofAdd_eq_one.mp (K542Proof.perfect_hom_eq_one f k))
+    sub_eq_zero.mp (ofAdd_eq_one.mp (ext_perfect_hom_eq_one f k))
   exact (secW_mk_eq_zero ρ K u).2 (mem_fixOn.mpr ⟨u.2, fun k hk => h1 ⟨k, hk⟩⟩)
 
 theorem card_secW [Finite V] (ρ : Representation (ZMod 2) H V) (K : Subgroup H) {n : ℕ}

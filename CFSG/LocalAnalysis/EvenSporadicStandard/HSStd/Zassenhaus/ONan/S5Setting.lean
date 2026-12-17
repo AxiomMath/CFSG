@@ -4,29 +4,14 @@ public import CFSG.LocalAnalysis.EvenSporadicStandard.HSStd.Zassenhaus.ONan.S5Z3
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HSStd.Zassenhaus.ONan.InspectionBasic
 public import CFSG.SignalizerFunctorTheorem.McBride.Prelim.Generation
 public import CFSG.SignalizerFunctorTheorem.McBride.Defs
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.Tactic.Group
 
 public section
 
 namespace CFSG.EvenSporadicStandard.HSStd.Zassenhaus.ONan.S5
 
 open Subgroup CFSG.SignalizerFunctorTheorem.McBride
-
-private lemma centralizer_conj' {G : Type*} [Group G] (c x : G) :
-    Subgroup.centralizer ({c * x * c⁻¹} : Set G) =
-      (Subgroup.centralizer ({x} : Set G)).map (MulAut.conj c).toMonoidHom := by
-  ext g
-  simp only [Subgroup.mem_map, Subgroup.mem_centralizer_singleton_iff,
-    MulEquiv.coe_toMonoidHom, MulAut.conj_apply]
-  constructor
-  · intro hg
-    refine ⟨c⁻¹ * g * c, ?_, by group⟩
-    calc c⁻¹ * g * c * x = c⁻¹ * (g * (c * x * c⁻¹)) * c := by group
-      _ = c⁻¹ * ((c * x * c⁻¹) * g) * c := by rw [hg]
-      _ = x * (c⁻¹ * g * c) := by group
-  · rintro ⟨h, hh, rfl⟩
-    calc c * h * c⁻¹ * (c * x * c⁻¹) = c * (h * x) * c⁻¹ := by group
-      _ = c * (x * h) * c⁻¹ := by rw [hh]
-      _ = c * x * c⁻¹ * (c * h * c⁻¹) := by group
 
 structure Setting (Y : Type*) [Group Y] (P : Subgroup Y) : Prop where
   abelian_normal : ∀ A : Subgroup Y, A.Normal → (∀ a ∈ A, ∀ b ∈ A, a * b = b * a) → A = ⊥
@@ -116,7 +101,7 @@ theorem centralizer_equiv (h : Setting Y P) {x : Y} (hx : orderOf x = 3) :
   have hmap : (Subgroup.centralizer ({x} : Set Y)).map (MulAut.conj g).toMonoidHom =
       Subgroup.centralizer ({a} : Set Y) := by
     rw [ha_def]
-    exact (centralizer_conj' g x).symm
+    exact (Assembly.Dichotomy.centralizer_conj_eq g x).symm
   exact ⟨(Subgroup.equivMapOfInjective (Subgroup.centralizer ({x} : Set Y))
       (MulAut.conj g).toMonoidHom (MulAut.conj g).injective).trans
     ((MulEquiv.subgroupCongr hmap).trans (h.cent a ha ha1).some)⟩

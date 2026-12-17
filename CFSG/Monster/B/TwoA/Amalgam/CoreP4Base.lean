@@ -4,6 +4,7 @@ module
 public import CFSG.Monster.B.TwoA.Sp8.QuadForm
 public import CFSG.Monster.B.TwoA.Sp8.Orth8PairsBase
 public import TauCeti.LinearAlgebra.QuadraticForm.OrthogonalGroup.Basic
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 @[expose] public noncomputable section
 
@@ -48,6 +49,6 @@ theorem singAction_faithful :
   rcases zmod2_cases x with rfl | rfl
   · rw [Pi.single_zero, map_zero, map_zero]
   · obtain ⟨a, b, ha, hb, hab⟩ := zeros_span i
-    rw [LinearEquiv.coe_coe, LinearEquiv.coe_coe, ← hab, map_add, map_add, hs a ha, hs b hb]
+    rw [LinearEquiv.coe_toLinearMap, LinearEquiv.coe_toLinearMap, ← hab, map_add, map_add, hs a ha, hs b hb]
 
 end CFSG.Monster.B.TwoA.Sp8

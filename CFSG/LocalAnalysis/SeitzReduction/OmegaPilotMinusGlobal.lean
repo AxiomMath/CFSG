@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LocalAnalysis.SeitzReduction.OmegaPilotMinusCoverNodes
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.Topology.EMetricSpace.PairReduction
 
 public section
 
@@ -17,13 +19,6 @@ open CFSG.SeitzReduction.F4Pilot (centralizerPerfectCore commutator_centralizerP
 open CFSG.SeitzReduction.UnitaryPilot (modelToG)
 open CFSG.SeitzReduction.LinearPilot (consecutiveBlock mem_consecutiveBlock)
 open CFSG.Timmesfeld (edgeD)
-
-theorem subgroupOf_iSup_of_le_minus {M : Type*} [Group M] {ι' : Sort*} {A : ι' → Subgroup M}
-    {B : Subgroup M} (hA : ∀ j, A j ≤ B) :
-    (⨆ j, A j).subgroupOf B = ⨆ j, (A j).subgroupOf B := by
-  apply Subgroup.map_injective B.subtype_injective
-  rw [subgroupOf_map_subtype, Subgroup.map_iSup, inf_eq_left.2 (iSup_le hA)]
-  exact iSup_congr fun j => by rw [subgroupOf_map_subtype, inf_eq_left.2 (hA j)]
 
 theorem commutator_iSup_of_perfect {M : Type*} [Group M] {ι' : Sort*} {A : ι' → Subgroup M}
     (hA : ∀ j, ⁅A j, A j⁆ = A j) : ⁅⨆ j, A j, ⨆ j, A j⁆ = ⨆ j, A j :=
@@ -74,7 +69,7 @@ theorem map_minusNode_succ (hr : 2 ≤ r) (hC : ∀ k, MinusFieldCover e ι k)
       rw [mem_plusNodeSet, mem_consecutiveBlock, Fin.val_succ]
       have := x.isLt
       omega
-    rw [hflip, flipGL_empty, map_conj_one_eq, hset]
+    rw [hflip, flipGL_empty, map_conj_one', hset]
   · have hj : j.succ.val = r := by rw [Fin.val_succ]; omega
     rw [minusNode_of_eq _ hj, (hC 0).map_lift (forkBlock_le_statedOmega hF (by omega) ∅)
       (commutator_forkBlock hF (by omega) ∅), forkBlock, siegelNode]
@@ -123,10 +118,10 @@ theorem minusNeighbourCore_zero_le_iSup (hr : 3 ≤ r) (hC : ∀ k, MinusFieldCo
     rw [← MonoidHom.range_eq_map, hπ', MonoidHom.range_comp,
       MonoidHom.range_eq_top.2 (hC 0).surjective, ← MonoidHom.range_eq_map, range_subtype]
   have hA : ⁅(⊤ : Subgroup E), (⊤ : Subgroup E)⁆ = (⊤ : Subgroup E) := by
-    have h := commutator_subgroupOf_eq_of_le_perfect (le_refl E)
+    have h := commutator_subgroupOf_self (le_refl E)
       (commutator_centralizerPerfectCore (modelToG e (minusPairTorus hn b c (0 : Fin (r + 1)))))
     rwa [Subgroup.subgroupOf_self] at h
-  have hB := commutator_subgroupOf_eq_of_le_perfect (iSup_le hXE) hXp
+  have hB := commutator_subgroupOf_self (iSup_le hXE) hXp
   have hle := le_of_map_le_of_perfect (hC 0).ker_comp_subtype_le hA hB (by rw [hrange, himg])
   intro x hx
   exact hle (Subgroup.mem_top (⟨x, hx⟩ : E))

@@ -13,13 +13,6 @@ open Matrix CFSG.StandardType.LayerCores
 open CFSG.Assembly CFSG.Blueprint CFSG.Assembly.LowTwoRank
 open CFSG.LocalAnalysis.ComponentInitial CFSG.ClassicalGroups.UnitaryFlag
 
-private theorem hasCoreLie_of_isSolvable {G : Type} [Group G] {U : Subgroup G}
-    (hU : Group.IsSolvable U) : HasCoreLie U := by
-  obtain ⟨k, hk⟩ := exists_ggDer_eq_bot hU
-  refine ⟨⊥, bot_le, fun u _ s hs => ?_, ⟨k, hk.le⟩, Or.inl rfl⟩
-  rw [Subgroup.mem_bot.mp hs, mul_one, mul_inv_cancel]
-  exact Subgroup.one_mem _
-
 private theorem gga6_gramSU {D : Type} [Field D] [Finite D] [CharP D 2] {f d : ℕ}
     (hE : UnitaryFieldData 2 f D) (G : Matrix (Fin d) (Fin d) D)
     (hG : (G.map hE.bar)ᵀ = G) (hGdet : G.det ≠ 0)

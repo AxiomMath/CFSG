@@ -50,7 +50,7 @@ theorem commutator_le_coreActionKernel {L Y E : Subgroup X} (hY : Y ≤ normaliz
   rw [commutator_le]
   intro y hy e he
   rw [commutatorElement_def]
-  exact mul_mem (conj_mem_coreActionKernel (hY hy) (hE he)) (inv_mem (hE he))
+  exact mul_mem (FooteLit.conj_mem_coreActionKernel (hY hy) (hE he)) (inv_mem (hE he))
 
 theorem le_core_of_forall_commutator (hbal : Sol78.BalanceTwoComponentInput) [Finite X]
     {S T : Subgroup X} (hS : S ≠ ⊥) (hT : T ≠ ⊥) (hSel : IsElementaryAbelian 2 S)

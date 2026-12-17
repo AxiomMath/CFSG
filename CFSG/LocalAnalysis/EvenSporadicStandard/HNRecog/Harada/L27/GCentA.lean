@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HNRecog.Harada.L27.GFpf
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HNRecog.Harada.L27.GLaC
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HNRecog.Harada.L27.A5Basic
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
 
 public section
 
@@ -31,7 +32,7 @@ theorem ker_vbar_eq_A0W (h : Setting25 G t z z₁ ι zv R0 F) (hn : n ∈ normal
       LinearMap.id) = A0W h := by
   have hfin : FiniteDimensional (ZMod 2) (Wsp h) := Module.Finite.of_finite
   obtain ⟨e⟩ := Fbar_iso h hn hnz
-  obtain ⟨x, hx⟩ := exists_orderOf_eq_five_a5
+  obtain ⟨x, hx⟩ := exists_orderOf_five_alternatingGroup_five
   let fbar : ↥(Fbar h n) := e.symm x
   have hfbar5 : orderOf fbar = 5 := by
     have h1 : orderOf (e fbar) = orderOf fbar := e.orderOf_eq fbar

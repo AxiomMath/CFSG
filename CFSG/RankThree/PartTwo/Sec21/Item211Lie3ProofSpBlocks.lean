@@ -2,6 +2,7 @@ module
 
 public import CFSG.RankThree.SubgroupLists.SymplecticPlusBlock
 public import CFSG.LocalAnalysis.ComponentInitial.SymplecticTorusWeylMatrices
+import CFSG.Mathlib.Algebra.Field.MinimalAxioms
 
 public section
 
@@ -11,8 +12,8 @@ namespace Item211Lie3Proof
 
 open Matrix CFSG.Assembly.LowTwoRank
 open CFSG.RankThree.SubgroupLists (plusBlock minusBlock tStdMat stdSign
-  entry_eq_zero_of_commute_tStd one_ne_neg_one_of_two stdSign_inl_zero stdSign_inr_zero
-  stdSign_inl_one stdSign_inr_one spGram transpose_mul_spGram_mul)
+  entry_eq_zero_of_commute_tStd stdSign_inl_zero stdSign_inr_zero stdSign_inl_one stdSign_inr_one
+  spGram transpose_mul_spGram_mul)
 open CFSG.LocalAnalysis.ComponentInitial.SymplecticTorusWeyl (pairMat)
 
 local notation "V₄" => Fin 2 ⊕ Fin 2

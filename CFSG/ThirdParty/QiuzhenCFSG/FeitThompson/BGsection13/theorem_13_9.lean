@@ -4,6 +4,9 @@ public import CFSG.ThirdParty.QiuzhenCFSG.FeitThompson.BGsection13.lemma_13_8
 import CFSG.ThirdParty.QiuzhenCFSG.FeitThompson.HallSubgroups.Conjugacy
 import Mathlib.Data.Finset.NatDivisors
 import Mathlib.GroupTheory.Schreier
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 namespace CFSG
 end CFSG
@@ -26,7 +29,7 @@ private theorem CFSG.section13_exists_EData
   have hbotπ : IsPiSubgroup (G := G) (section10SigmaPrimes M)ᶜ (⊥ : Subgroup G) := by
     intro q hq
     exact False.elim (q.property.not_dvd_one (by simpa using hq))
-  rcases section13_exists_EData_containing_sigma_compl_piSubgroup
+  rcases CFSG.section12_exists_EData_containing_sigma_compl_piSubgroup
       (G := G) (M := M) (A := ⊥) hM bot_le hbotπ with
     ⟨E, E₁₂, E₁, E₂, E₃, hE, _hbot_le_E⟩
   exact ⟨E, E₁₂, E₁, E₂, E₃, hE⟩
@@ -82,14 +85,6 @@ private theorem CFSG.section13_theorem_13_9_tau1_prime_order_choice
       (E₁ := E₁) (E₂ := E₂) (E₃ := E₃) hE hP,
     hP⟩
 
-omit [IsMinCE G] in
-private theorem CFSG.section13_conjBy_inv (H : Subgroup G) (a : G) :
-    (H.conjBy a).conjBy a⁻¹ = H := by
-  calc
-    (H.conjBy a).conjBy a⁻¹ = H.conjBy (a⁻¹ * a) :=
-      section8_conjBy_conjBy H a a⁻¹
-    _ = H := by simpa using section8_conjBy_one (G := G) H
-
 
 omit [IsMinCE G] in
 private theorem CFSG.section13_mem_normalizer_of_conjBy_eq
@@ -107,99 +102,13 @@ private theorem CFSG.section13_mem_normalizer_of_conjBy_eq
     have hginv : H.conjBy g⁻¹ = H := by
       calc
         H.conjBy g⁻¹ = (H.conjBy g).conjBy g⁻¹ := by rw [hg]
-        _ = H := section13_conjBy_inv (G := G) H g
+        _ = H := CFSG.section12_conjBy_inv_local (G := G) H g
     have hx_inv_conj : x ∈ H.conjBy g⁻¹ := by
       rw [Subgroup.conjBy, Subgroup.mem_map]
       refine ⟨g * x * g⁻¹, hx, ?_⟩
       simp [mul_assoc]
     simpa [hginv] using hx_inv_conj
 
-
-omit [Finite G] [IsMinCE G] in
-private theorem CFSG.section13_maximal_conjBy
-    {M : Subgroup G} (hM : M ∈ section9MaximalSubgroups G) (a : G) :
-    M.conjBy a ∈ section9MaximalSubgroups G := by
-  have h_map : M.conjBy a = Subgroup.map ((MulAut.conj a : G ≃* G) : G →* G) M := rfl
-  rw [h_map]
-  exact ((MulAut.conj a : G ≃* G).mapSubgroup.isCoatom_iff M).mpr hM
-
-omit [IsMinCE G] in
-private theorem CFSG.section13_sigma_conjBy
-    {M : Subgroup G} {p : Nat.Primes}
-    (hpσ : p ∈ section10SigmaPrimes M) (a : G) :
-    p ∈ section10SigmaPrimes (M.conjBy a) := by
-  classical
-  let _ : Fact p.val.Prime := ⟨p.property⟩
-  rcases hpσ with ⟨hpM, P, hN⟩
-  let PG : Subgroup G := section10AmbientSylowSubgroup M P
-  let PGa : Subgroup G := PG.conjBy a
-  have hPG_le_M : PG ≤ M := by
-    intro x hx
-    rcases Subgroup.mem_map.mp hx with ⟨y, _hy, rfl⟩
-    exact y.property
-  have hPGa_le_Ma : PGa ≤ M.conjBy a := by
-    intro x hx
-    change x ∈ PG.conjBy a at hx
-    rw [Subgroup.conjBy, Subgroup.mem_map] at hx
-    rw [Subgroup.conjBy, Subgroup.mem_map]
-    rcases hx with ⟨y, hy, rfl⟩
-    exact ⟨y, hPG_le_M hy, rfl⟩
-  have hPG_card : Nat.card PG = Nat.card (P : Subgroup M) := by
-    simpa [PG, section10AmbientSylowSubgroup] using
-      (Subgroup.card_map_of_injective
-        (K := (P : Subgroup M)) (f := M.subtype) M.subtype_injective)
-  let Psub : Subgroup (M.conjBy a) := PGa.subgroupOf (M.conjBy a)
-  have hPsub_card :
-      Nat.card Psub = p.val ^ (Nat.card (M.conjBy a)).factorization p.val := by
-    calc
-      Nat.card Psub = Nat.card PGa := by
-        simpa [Psub] using natCard_subgroupOf_eq PGa (M.conjBy a) hPGa_le_Ma
-      _ = Nat.card PG := by
-        simpa [PGa] using section13_card_conjBy (G := G) PG a
-      _ = Nat.card (P : Subgroup M) := by
-        exact hPG_card
-      _ = p.val ^ (Nat.card M).factorization p.val := Sylow.card_eq_multiplicity P
-      _ = p.val ^ (Nat.card (M.conjBy a)).factorization p.val := by
-        rw [section13_card_conjBy (G := G) M a]
-  let P' : Sylow p.val (M.conjBy a) := Sylow.ofCard Psub hPsub_card
-  have hP'_ambient : section10AmbientSylowSubgroup (M.conjBy a) P' = PGa := by
-    calc
-      section10AmbientSylowSubgroup (M.conjBy a) P' =
-          (Psub.map (M.conjBy a).subtype : Subgroup G) := by
-            simp [section10AmbientSylowSubgroup, P']
-      _ = PGa ⊓ M.conjBy a := Subgroup.subgroupOf_map_subtype PGa (M.conjBy a)
-      _ = PGa := inf_eq_left.mpr hPGa_le_Ma
-  refine ⟨?_, P', ?_⟩
-  · change p.val ∣ Nat.card (M.conjBy a)
-    rw [section13_card_conjBy (G := G) M a]
-    exact hpM
-  · intro n hn
-    have hnPGa : n ∈ Subgroup.normalizer (PGa : Set G) := by
-      simpa [hP'_ambient] using hn
-    have hPG_fix :
-        PG.conjBy (a⁻¹ * n * a) = PG := by
-      have hn_eq : PGa.conjBy n = PGa :=
-        section13_conjBy_eq_of_mem_normalizer (G := G) (H := PGa) hnPGa
-      have hna :
-          PG.conjBy (n * a) = (PG.conjBy a).conjBy n := by
-        exact (section8_conjBy_conjBy (G := G) PG a n).symm
-      calc
-        PG.conjBy (a⁻¹ * n * a) =
-            (PG.conjBy (n * a)).conjBy a⁻¹ := by
-              simpa [mul_assoc] using
-                (section8_conjBy_conjBy (G := G) PG (n * a) a⁻¹).symm
-        _ = ((PG.conjBy a).conjBy n).conjBy a⁻¹ := by
-              rw [hna]
-        _ = (PG.conjBy a).conjBy a⁻¹ := by
-              rw [show (PG.conjBy a).conjBy n = PG.conjBy a by
-                simpa [PGa] using hn_eq]
-        _ = PG := section13_conjBy_inv (G := G) PG a
-    have hconj :
-        a⁻¹ * n * a ∈ Subgroup.normalizer (PG : Set G) :=
-      section13_mem_normalizer_of_conjBy_eq (G := G) (H := PG) hPG_fix
-    have hM : a⁻¹ * n * a ∈ M := hN hconj
-    rw [Subgroup.conjBy, Subgroup.mem_map]
-    exact ⟨a⁻¹ * n * a, hM, by simp [mul_assoc]⟩
 
 omit [IsMinCE G] in
 private theorem CFSG.section13_notConjugate_conjBy_left
@@ -228,7 +137,7 @@ private theorem CFSG.section13_exists_E_invariant_msigma_sylow
   have hE_le_M : E ≤ M := hE.1.2.1
   have hE_norm_msigma :
       E ≤ Subgroup.normalizer (section10Msigma M : Set G) :=
-    hE_le_M.trans section13_le_normalizer_msigma
+    hE_le_M.trans CFSG.section12_le_normalizer_msigma
   have hEσ : Subgroup.Normalizes E (section10Msigma M) := ⟨hE_norm_msigma⟩
   refine ⟨hEσ, ?_⟩
   let _ : Subgroup.Normalizes E (section10Msigma M) := hEσ
@@ -240,7 +149,7 @@ private theorem CFSG.section13_exists_E_invariant_msigma_sylow
   have hEπsub : IsPiSubgroup (G := G) (section10SigmaPrimes M)ᶜ E := by
     intro r hrE
     have hcard : Nat.card (E.subgroupOf M) = Nat.card E :=
-      natCard_subgroupOf_eq E M hE_le_M
+      CFSG.rankThree_card_subgroupOf_eq E M hE_le_M
     have hrEsub : r.val ∣ Nat.card (E.subgroupOf M) := by
       simpa [hcard] using hrE
     exact (section12_msigma_complement_isHall_sigma_compl
@@ -286,10 +195,10 @@ public theorem CFSG.section13_exists_E_invariant_msigma_centralizer_sylow
   have hE_le_M : E ≤ M := hE.1.2.1
   have hE_norm_msigma :
       E ≤ Subgroup.normalizer (section10Msigma M : Set G) :=
-    hE_le_M.trans section13_le_normalizer_msigma
+    hE_le_M.trans CFSG.section12_le_normalizer_msigma
   have hE_norm_centQ :
       E ≤ Subgroup.normalizer (Subgroup.centralizer (Q : Set G) : Set G) :=
-    hE_norm_Q.trans (section13_normalizer_le_normalizer_centralizer (G := G) Q)
+    hE_norm_Q.trans (CFSG.normalizer_le_centralizer_normalizer (G := G) Q)
   have hE_norm_C : E ≤ Subgroup.normalizer (C : Set G) := by
     simpa [C, subgroupCentralizerIn] using
       section13_le_normalizer_inf
@@ -310,7 +219,7 @@ public theorem CFSG.section13_exists_E_invariant_msigma_centralizer_sylow
   have hEπsub : IsPiSubgroup (G := G) (section10SigmaPrimes M)ᶜ E := by
     intro r hrE
     have hcard : Nat.card (E.subgroupOf M) = Nat.card E :=
-      natCard_subgroupOf_eq E M hE_le_M
+      CFSG.rankThree_card_subgroupOf_eq E M hE_le_M
     have hrEsub : r.val ∣ Nat.card (E.subgroupOf M) := by
       simpa [hcard] using hrE
     exact (section12_msigma_complement_isHall_sigma_compl
@@ -340,7 +249,7 @@ public theorem CFSG.section13_exists_E_invariant_msigma_centralizer_sylow
       hCπ hEπ hCsolv (by rw [hq_eq]; exact hqσ)
 
 omit [IsMinCE G] in
-private theorem CFSG.section13_hall_sylow_map_to_overgroup_sylow
+public theorem CFSG.section13_hall_sylow_map_to_overgroup_sylow
     {H : Type*} [Group H] [Finite H] {π : Set Nat.Primes} {K : Subgroup H}
     (hKHall : IsHallSubgroup π K) {p : Nat.Primes} (hpπ : p ∈ π)
     (P : Sylow p.val K) :
@@ -449,7 +358,7 @@ public theorem CFSG.section13_normalizer_sylowSubgroupIn_le_of_sigma
   rcases hQ with ⟨S, hS⟩
   intro g hg
   refine theorem_10_1_d (G := G) (M := M) (p := q) hM hqσ S ?_
-  rw [hS, section13_conjBy_eq_of_mem_normalizer (G := G) (H := Q) hg, ← hS]
+  rw [hS, CFSG.conjBy_eq_of_mem_normalizer_local (G := G) (H := Q) hg, ← hS]
   exact section13_ambient_sylow_le_base (G := G) M S
 
 omit [IsMinCE G] in
@@ -471,9 +380,9 @@ public theorem CFSG.section13_commutator_eq_left_of_fixedpoint_free_pgroup
   have hPp : IsPGroup p.val P :=
     section13_primeOrderSubgroupsIn_isPGroup (G := G) hP
   have hPπ : IsPiSubgroup (G := G) ({p} : Set Nat.Primes) P :=
-    section8_isPiSubgroup_singleton_of_isPGroup hPp
+    CFSG.isPiSubgroup_singleton_of_isPGroup hPp
   have hQπ : IsPiSubgroup (G := G) ({q} : Set Nat.Primes) Q :=
-    section8_isPiSubgroup_singleton_of_isPGroup hQq
+    CFSG.isPiSubgroup_singleton_of_isPGroup hQq
   have hdis_pq : Disjoint ({p} : Set Nat.Primes) ({q} : Set Nat.Primes) := by
     rw [Set.disjoint_left]
     intro r hrp hrq
@@ -481,7 +390,7 @@ public theorem CFSG.section13_commutator_eq_left_of_fixedpoint_free_pgroup
     have hrq_eq : r = q := by simpa using hrq
     exact hq_ne_p (hrq_eq.symm.trans hrp_eq)
   have hcop : Nat.Coprime (Nat.card P) (Nat.card Q) :=
-    section13_coprime_card_of_isPiSubgroup_disjoint_primes
+    CFSG.section10_coprime_card_of_isPiSubgroup_disjoint_primes
       (G := G) hPπ hQπ hdis_pq
   let _ : Subgroup.Normalizes P Q := ⟨hPinvQ⟩
   have hfixed_eq :
@@ -554,11 +463,11 @@ private theorem CFSG.section13_theorem_13_9_exists_lemma_13_8_data
   let Q : Subgroup G := section10AmbientSylowSubgroup (section10Msigma M) S
   have hE_norm_msigma :
       E ≤ Subgroup.normalizer (section10Msigma M : Set G) :=
-    hE_le_M.trans section13_le_normalizer_msigma
+    hE_le_M.trans CFSG.section12_le_normalizer_msigma
   let _ : Subgroup.Normalizes E (section10Msigma M) := hEσ
   have hE_norm_Q : E ≤ Subgroup.normalizer (Q : Set G) := by
     simpa [Q, section10AmbientSylowSubgroup] using
-      section13_le_normalizer_map_of_isInvariant
+      CFSG.section11_le_normalizer_map_of_isInvariant
         (G := G) (A := E) (H := section10Msigma M)
         (K := (S : Subgroup (section10Msigma M))) hE_norm_msigma hSinv
   have hPnormQ : P ≤ Subgroup.normalizer (Q : Set G) :=
@@ -574,11 +483,11 @@ private theorem CFSG.section13_theorem_13_9_exists_lemma_13_8_data
     ⟨a, hQ_le_Msharp⟩
   let Msharp : Subgroup G := Mstar.conjBy a
   have hMsharp : Msharp ∈ section9MaximalSubgroups G := by
-    simpa [Msharp] using section13_maximal_conjBy (G := G) hMstar a
+    simpa [Msharp] using CFSG.section10_maximal_conjBy (G := G) hMstar a
   have hnotconj_sharp : section12NotConjugate Msharp M := by
     simpa [Msharp] using section13_notConjugate_conjBy_left (G := G) hnotconj a
   have hqMsharp : q ∈ section10SigmaPrimes Msharp := by
-    simpa [Msharp] using section13_sigma_conjBy (G := G) hqMstar a
+    simpa [Msharp] using CFSG.section10_sigma_conjBy (G := G) hqMstar a
   rcases hQ_M with ⟨SM, hSM⟩
   rcases section8SubgroupInAmbient_sylow_of_normalizer_le
       (G := G) (p := q.val) (M := M) SM (by
@@ -809,3 +718,37 @@ public theorem CFSG.theorem_13_9
       hM hMstar hnotconj hqM hqMstar
 
 end Section13
+
+namespace CFSG.Section13
+
+/-- A cyclic Hall subgroup forces every prime in its Hall set to have rank at
+most one in the ambient group. -/
+public theorem primeRank_le_one_of_cyclic_hall_subgroup_for_final
+    {R : Type*} [Group R] [Finite R]
+    {π : Set Nat.Primes} {K : Subgroup R} {p : Nat.Primes}
+    (hKHall : IsHallSubgroup π K)
+    (hpπ : p ∈ π)
+    (hKcyc : IsCyclic K) :
+    primeRank p.val R ≤ 1 := by
+  classical
+  have : Fact p.val.Prime := ⟨p.property⟩
+  let PK : Sylow p.val K := Classical.choice (Sylow.nonempty (p := p.val) (G := K))
+  rcases section13_hall_sylow_map_to_overgroup_sylow
+      (H := R) (K := K) hKHall hpπ PK with
+    ⟨PR, hPReq⟩
+  have hPKcyclic : IsCyclic (PK : Subgroup K) := by
+    let : IsCyclic K := hKcyc
+    exact Subgroup.isCyclic_of_le (show (PK : Subgroup K) ≤ ⊤ from le_top)
+  let Pmap : Subgroup R := (PK : Subgroup K).map K.subtype
+  have hPmapCyclic : IsCyclic Pmap := by
+    let e :
+        (PK : Subgroup K) ≃* Pmap :=
+      Subgroup.equivMapOfInjective
+        (f := K.subtype) (PK : Subgroup K) K.subtype_injective
+    exact e.isCyclic.mp hPKcyclic
+  have hPRcyclic : IsCyclic (PR : Subgroup R) := by
+    rw [hPReq]
+    simpa [Pmap] using hPmapCyclic
+  exact section12_primeRank_le_one_of_cyclic_sylow PR hPRcyclic
+
+end CFSG.Section13

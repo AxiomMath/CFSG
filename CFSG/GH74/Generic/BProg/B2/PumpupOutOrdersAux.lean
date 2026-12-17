@@ -2,6 +2,7 @@ module
 
 public import CFSG.Open.Defs
 import CFSG.GH74.Generic.S3.L3ClassC2T2
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
 
 public section
 
@@ -9,16 +10,8 @@ namespace CFSG.GH74.Generic.BProg.B2.PumpupOutOrders
 
 open CFSG.Open
 
-theorem eight_dvd_sq_sub_one {q : ℕ} (hq : Odd q) : 8 ∣ q ^ 2 - 1 := by
-  have h : q % 8 = 1 ∨ q % 8 = 3 ∨ q % 8 = 5 ∨ q % 8 = 7 := by
-    obtain ⟨m, rfl⟩ := hq; omega
-  have h1 : q ^ 2 % 8 = 1 := by
-    rcases h with h | h | h | h <;> simp [Nat.pow_mod, h]
-  have h2 : 1 ≤ q ^ 2 := Nat.one_le_pow _ _ (by obtain ⟨m, rfl⟩ := hq; omega)
-  omega
-
 theorem sixteen_dvd_sub_one_mul {q : ℕ} (hq : Odd q) : 16 ∣ (q ^ 6 - 1) * (q ^ 2 - 1) := by
-  have h8 := eight_dvd_sq_sub_one hq
+  have h8 := Nat.eight_dvd_sq_sub_one_of_odd hq
   have h6 : q ^ 2 - 1 ∣ q ^ 6 - 1 := by
     have := Nat.sub_dvd_pow_sub_pow (q ^ 2) 1 3
     rwa [one_pow, ← pow_mul] at this
@@ -33,28 +26,6 @@ theorem sixteen_dvd_ordTrialityD4 {q : ℕ} (hq : Odd q) : 16 ∣ ordTrialityD4 
   unfold ordTrialityD4
   rw [mul_assoc, mul_assoc]
   exact ((sixteen_dvd_sub_one_mul hq).mul_left _).mul_left _
-
-theorem three_pow_odd_mod_sixteen (k : ℕ) :
-    3 ^ (2 * k + 1) % 16 = 3 ∨ 3 ^ (2 * k + 1) % 16 = 11 := by
-  induction k with
-  | zero => left; norm_num
-  | succ k ih =>
-    have : 3 ^ (2 * (k + 1) + 1) = 9 * 3 ^ (2 * k + 1) := by ring
-    omega
-
-theorem ordRee_mod_sixteen {a : ℕ} (ha : a % 16 = 3 ∨ a % 16 = 11) :
-    (a ^ 3 * (a ^ 3 + 1) * (a - 1)) % 16 = 8 := by
-  rcases ha with ha | ha
-  · have h1 : (a - 1) % 16 = 2 := by omega
-    simp [Nat.mul_mod, Nat.pow_mod, Nat.add_mod, ha, h1]
-  · have h1 : (a - 1) % 16 = 10 := by omega
-    simp [Nat.mul_mod, Nat.pow_mod, Nat.add_mod, ha, h1]
-
-theorem not_sixteen_dvd_ordRee (k : ℕ) : ¬ 16 ∣ ordRee (3 ^ (2 * k + 1)) := by
-  intro hd
-  have h := ordRee_mod_sixteen (three_pow_odd_mod_sixteen k)
-  unfold ordRee at hd
-  omega
 
 theorem not_sixteen_dvd_J1 : ¬ 16 ∣ 175560 := by decide
 
@@ -265,12 +236,6 @@ theorem shape3_bounds {p m N r : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) (hr : 2 ≤
         _ ≤ 4 * (ordTwistedA 2 r * 3) := Nat.mul_le_mul_left _ (Nat.mul_le_mul_left _ hg)
         _ = 12 * ordTwistedA 2 r := by ring
 
-theorem ordG2_le (q : ℕ) : ordG2 q ≤ q ^ 14 := by
-  unfold ordG2
-  calc q ^ 6 * (q ^ 6 - 1) * (q ^ 2 - 1) ≤ q ^ 6 * q ^ 6 * q ^ 2 :=
-        Nat.mul_le_mul (Nat.mul_le_mul le_rfl (Nat.sub_le _ _)) (Nat.sub_le _ _)
-    _ = q ^ 14 := by ring
-
 theorem ordTrialityD4_le {q : ℕ} (hq : 2 ≤ q) : ordTrialityD4 q ≤ 2 * q ^ 28 := by
   unfold ordTrialityD4
   have h4 : 1 ≤ q ^ 4 := Nat.one_le_pow _ _ (by omega)
@@ -290,7 +255,7 @@ theorem g2_not_shape3 {p e r : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) (hq : 5 ≤ p
     rw [mul_comm 6 e, pow_mul]
     exact ((dvd_refl _).mul_right _).mul_right _
   obtain ⟨h1, h2⟩ := shape3_bounds hp hp2 (by omega) hdvd hN
-  have hup := ordG2_le (p ^ e)
+  have hup := HardMathSupport.Meierfrankenfeld.LieOdd.ordG2_le' (p ^ e)
   rw [mul_comm 6 e, pow_mul] at h1
   generalize p ^ e = q at *
   have hq0 : 0 < q ^ 14 := by positivity

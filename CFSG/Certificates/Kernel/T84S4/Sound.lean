@@ -1,23 +1,12 @@
 module
 
 public import Certificates.Data.Kernel.T84S4.Check
+import CFSG.Init.Data.List.Basic
+import CFSG.Init.Prelude
 
 public section
 
 namespace CFSG.KD.T84S4
-
-theorem recB_all (P : Nat → Bool) : ∀ n : Nat,
-    Nat.rec (motive := fun _ => Bool) true (fun t ih => Bool.and ih (P t)) n = true →
-      ∀ t < n, P t = true
-  | 0, _, t, ht => absurd ht (Nat.not_lt_zero t)
-  | n + 1, h, t, ht => by
-    have h' : Bool.and (Nat.rec (motive := fun _ => Bool) true (fun t ih => Bool.and ih (P t)) n)
-        (P n) = true := h
-    rw [Bool.and_eq_true] at h'
-    rcases Nat.lt_succ_iff_lt_or_eq.1 ht with ht | ht
-    · exact recB_all P n h'.1 t ht
-    · rw [ht]
-      exact h'.2
 
 theorem recB_any (P : Nat → Bool) : ∀ n : Nat,
     Nat.rec (motive := fun _ => Bool) false (fun t ih => Bool.or ih (P t)) n = true →
@@ -31,19 +20,6 @@ theorem recB_any (P : Nat → Bool) : ∀ n : Nat,
     · obtain ⟨t, ht, hp⟩ := recB_any P n h'
       exact ⟨t, Nat.lt_succ_of_lt ht, hp⟩
     · exact ⟨n, Nat.lt_succ_self n, h'⟩
-
-theorem recL_all (P : Nat → Bool) : ∀ l : List Nat,
-    List.rec (motive := fun _ => Bool) true (fun y _ ih => Bool.and (P y) ih) l = true →
-      ∀ y ∈ l, P y = true
-  | [], _, y, hy => absurd hy List.not_mem_nil
-  | x :: l, h, y, hy => by
-    have h' : Bool.and (P x)
-        (List.rec (motive := fun _ => Bool) true (fun y _ ih => Bool.and (P y) ih) l) = true := h
-    rw [Bool.and_eq_true] at h'
-    rcases List.mem_cons.1 hy with hy | hy
-    · rw [hy]
-      exact h'.1
-    · exact recL_all P l h'.2 y hy
 
 theorem recL_all' (P : Nat → Bool) : ∀ l : List Nat,
     List.rec (motive := fun _ => Bool) true (fun y _ ih => Bool.and ih (P y)) l = true →
@@ -256,10 +232,6 @@ theorem ev2_hom {ACT TM a b c : Nat} {f : Nat → Nat} (hb : boundB ACT TM = tru
   rw [hf0] at h
   exact h
 
-theorem natRec_succ_t84 {α : Sort _} (h0 : α) (h : Nat → α → α) (n : Nat) :
-    Nat.rec (motive := fun _ => α) h0 h (n + 1) = h n (Nat.rec (motive := fun _ => α) h0 h n) :=
-  rfl
-
 theorem fixR_sound (Q P : Nat → Bool) (X : Nat → Nat) : ∀ n,
     (Nat.rec (motive := fun _ => Nat × Bool) (0, true)
       (fun t ih => (fun x => Bool.rec ih (Nat.succ ih.1, Bool.and ih.2 (P x)) (Q x)) (X t)) n).1 =
@@ -292,11 +264,6 @@ theorem jB_count (g : Nat → Bool) : ((List.range 192).filter fun x => jB x && 
     exact List.filter_congr fun x _ => Bool.and_comm _ _
   rw [e2, e, List.filter_map, List.length_map]
   rfl
-
-theorem nbeq_eq (a b : Nat) : Nat.beq a b = (a == b) :=
-  Bool.eq_iff_iff.2 ⟨fun h => beq_iff_eq.2 (Nat.eq_of_beq_eq_true h), fun h => by
-    rw [beq_iff_eq.1 h]
-    exact Nat.beq_refl b⟩
 
 theorem sOf_mem {ACT TM a c : Nat} (h0 : ev2 ACT TM a 0 c 3549 = 0) :
     ∀ l : List Nat, c ∈ l → c ∈ sOf ACT TM a l

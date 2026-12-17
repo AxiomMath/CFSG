@@ -2,6 +2,8 @@ module
 
 public import CFSG.LargeExtraspecial.DWTransQ
 public import CFSG.LargeExtraspecial.S3Qa
+import CFSG.Mathlib.RingTheory.ZMod.LocalRing
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -29,7 +31,7 @@ variable {E : Type*} [AddCommGroup E] [Module (ZMod 2) E]
     · subst hvw
       exact ⟨1, T.one_mem, fun x => by rw [two_add_self, smul_zero, add_zero]; rfl⟩
     have hind : v ∉ (ZMod 2) ∙ w := by
-      rw [mem_span_singleton_iff_two]
+      rw [mem_span_singleton_iff]
       rintro (h | h)
       · exact hv0 h
       · exact hvw h
@@ -43,12 +45,12 @@ variable {E : Type*} [AddCommGroup E] [Module (ZMod 2) E]
       rw [LinearEquiv.symm_apply_eq, ht₁t₁]
     have ht₁v : t₁ v = v + w := by rw [ht₁x, hgv, one_smul]
     obtain ⟨t₂, ht₂, ht₂x⟩ := hv (f ∘ₗ (t₁ : E →ₗ[ZMod 2] E))
-      (by rw [LinearMap.comp_apply, LinearEquiv.coe_coe, ht₁v, hf])
+      (by rw [LinearMap.comp_apply, LinearEquiv.coe_toLinearMap, ht₁v, hf])
     refine ⟨t₁ * t₂ * t₁⁻¹, T.mul_mem (T.mul_mem ht₁ ht₂) (T.inv_mem ht₁), fun x => ?_⟩
     rw [mul_apply_eq_comp, mul_apply_eq_comp, ht₁inv, ht₂x, map_add, map_smul, ht₁t₁,
-      ht₁v, LinearMap.comp_apply, LinearEquiv.coe_coe, ht₁t₁]
+      ht₁v, LinearMap.comp_apply, LinearEquiv.coe_toLinearMap, ht₁t₁]
   smul_mem' c v hv f hf := by
-    rcases zmod_two_eq_zero_or_one c with rfl | rfl
+    rcases A2Mod.zmodTwo_eq_zero_or_one c with rfl | rfl
     · exact ⟨1, T.one_mem, fun x => by rw [zero_smul, smul_zero, add_zero]; rfl⟩
     · rw [one_smul] at hf ⊢
       exact hv f hf

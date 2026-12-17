@@ -73,10 +73,13 @@ public import CFSG.Quasithin.Vol2.Ch7WProp773
 public import CFSG.Quasithin.Vol2.Ch8Sec2L822CovMain
 public import CFSG.Quasithin.Vol2.Ch8Sec2L829NKFinal
 public import CFSG.Quasithin.H13.OverSylowHeB
-public import CFSG.Quasithin.H13.OverSylowM24
 public import CFSG.Quasithin.H13.OverSylowHe
 public import CFSG.Quasithin.H13.HeAutInnerHolds
 public import CFSG.Milestones.ASVolI.C31.J4KWHolds
+public import Certificates.Certificate589201
+import CFSG.Shared.LocalAnalysis.QuasithinUnique.Ch1.A134Final
+import CFSG.Shared.LocalAnalysis.QuasithinUnique.Ch1.A134Final_2
+import CFSG.Shared.Quasithin.H13.VolII16SL3
 
 public section
 
@@ -116,8 +119,8 @@ theorem ys06_of_leaves_big4
   have pStmt7_1_1 := CFSG.Quasithin.H13.Prop711.stmt7_1_1_of pStmt3_2_5 pStmt3_2_6Lt pStmt3_2_9C h331 pfTheoremC58 pfAS317Sylow pfA37ForSQTK pfA38ForSQTK pfA39ForSQTK pfStmt3_2_2_eight
   have pfStmtFSUModule := CFSG.ASVolI.e3_20_fsu_module
   have pfAS_E_6_12 := Quasithin.E6.as_E_6_12_proved Quasithin.H13.KG68.e68ComponentFacts_holds
-  have pfA38ForSQTKCat := CFSG.Quasithin.H13.a38ForSQTKCat_holds
-  have pfA39ForSQTKCat := CFSG.QuasithinUnique.a39_proved
+  have pfA38ForSQTKCat := Quasithin.H13.A7.a38ForSQTKCat_holds
+  have pfA39ForSQTKCat := QuasithinUnique.Vol2Native.a39ForSQTKCat_proved
   have pStmt3_2_10_four := CFSG.Quasithin.H13.stmt3_2_10_four_holds pfA38ForSQTKCat pfA39ForSQTKCat
   have pStmt3_2_10_eight := CFSG.Quasithin.H13.stmt3_2_10_eight_of pfStmt3_2_3 pfStmt3_2_2_eight
   have pfA37ForSQTKCat := CFSG.QuasithinUnique.Vol2Native.a37ForSQTKCat_proved
@@ -208,7 +211,7 @@ theorem ys06_of_leaves_big4
     pfD15AsPrintedSQTK pAS316SylowNonsolvable pfD125NonsolvableSQTK pB69Struct pfB69One
     pM22Facts822 pA318Facts pfA36ForSQTK pA312Cat CFSG.Quasithin.H13.kzM22Cover17280_kz3_proved
     CFSG.Quasithin.H13.kzCodeHexad5760_kz3_proved
-    CFSG.Quasithin.H13.LocDbl.OverM24.overSylow2M24Cov_holds
+    Certificates.certificate589201
     CFSG.Quasithin.H13.LocDbl.OverHe.overSylow2HeCov_holds hJ4CoverFacts
   have pfProp134E9He := CFSG.Quasithin.prop134E9He_holds
   have pfM11Sub144O2_kz := CFSG.Quasithin.H13.m11Sub144O2_kz_holds

@@ -2,6 +2,7 @@ module
 
 public import CFSG.RankThree.PartTwo.Sec13.KF135Chev2ClassicalRank
 public import CFSG.LocalAnalysis.StandardType.GGSixOrderPAutNonsplitSU
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
 
 public section
 
@@ -34,7 +35,7 @@ theorem exists_maxElemAb_le {f m : ℕ} {K : Type} [Field K] (h : UnitaryFieldDa
   obtain ⟨E, hE, hEN⟩ : P N := Nat.findGreatest_spec (hbound _ hP0) hP0
   refine ⟨E, ⟨hr, hr2, hrq, hE.2.1, hE.2.2, fun g hg hgE => ?_⟩, hE.1⟩
   set E' := Subgroup.closure ((E : Set ↥(unitarySU 2 f K m)) ∪ {g}) with hE'
-  have h1 := CFSG.StandardType.OrdPNsU.closure_comm_pow
+  have h1 := closure_comm_pow
     (S := (E : Set ↥(unitarySU 2 f K m)) ∪ {g}) (p := r)
     (by
       rintro x (hx | hx) y (hy | hy)

@@ -12,11 +12,6 @@ namespace CFSG.SectionRank
 open CFSG.Open CFSG.Blueprint CFSG.Blueprint.Chevalley CFSG.LieType.Chevalley
   CFSG.LieType.BorelTits
 
-theorem charP_of_natCard_eq_pow {K : Type} [Field K] [Finite K] {p f : ℕ} [Fact p.Prime]
-    (h : Nat.card K = p ^ f) : CharP K p := by
-  have := Fintype.ofFinite K
-  exact charP_of_card_eq_prime_pow (by rw [← Nat.card_eq_fintype_card, h])
-
 theorem four_mul_le_pRank_adjointQuotient
     {τ : Tag}
     (hτ : τ = .F4 ∨ τ = .E6 ∨ τ = .E7 ∨ τ = .E8) {K : Type} [Field K] [Finite K] {p f : ℕ}

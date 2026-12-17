@@ -14,9 +14,6 @@ private theorem he42v_inv_invol :
     ∀ g a : GL2, g ^ 3 = 1 → g ≠ 1 → a * g * a⁻¹ = g⁻¹ → a * a = 1 := by
   decide +kernel
 
-private theorem he42v_fix : ∀ g : GL2, g ^ 3 = 1 → g ≠ 1 → ∀ M : M2, (g : M2) * M = M → M = 0 := by
-  decide +kernel
-
 private theorem he42v_pow_inj : ∀ g : GL2, g ^ 3 = 1 → g ≠ 1 → ∀ i j : Fin 3,
     g ^ (i : ℕ) = g ^ (j : ℕ) → i = j := by
   decide +kernel
@@ -147,27 +144,16 @@ private theorem he42v_rhoG_one (S : HeSetup G) : S.rhoG 1 = 1 := by
   rw [S.rhoG_of_mem S.N.one_mem]
   exact map_one S.rho
 
-private theorem he42v_rhoG_mul (S : HeSetup G) {a b : G} (ha : a ∈ S.N) (hb : b ∈ S.N) :
-    S.rhoG (a * b) = S.rhoG a * S.rhoG b := by
-  rw [S.rhoG_of_mem ha, S.rhoG_of_mem hb, S.rhoG_of_mem (S.N.mul_mem ha hb)]
-  exact map_mul S.rho ⟨a, ha⟩ ⟨b, hb⟩
-
-private theorem he42v_rhoG_inv (S : HeSetup G) {a : G} (ha : a ∈ S.N) :
-    S.rhoG a⁻¹ = (S.rhoG a)⁻¹ := by
-  have h := he42v_rhoG_mul S ha (S.N.inv_mem ha)
-  rw [mul_inv_cancel, he42v_rhoG_one] at h
-  exact eq_inv_of_mul_eq_one_right h.symm
-
 private theorem he42v_rhoG_pow (S : HeSetup G) {a : G} (ha : a ∈ S.N) (i : ℕ) :
     S.rhoG (a ^ i) = S.rhoG a ^ i := by
   induction i with
   | zero => simp [he42v_rhoG_one]
   | succ i ih =>
-    rw [pow_succ, pow_succ, he42v_rhoG_mul S (S.N.pow_mem ha i) ha, ih]
+    rw [pow_succ, pow_succ, HeSetup.he42yf_rhoG_mul S (S.N.pow_mem ha i) ha, ih]
 
 private theorem he42v_rhoG_closure (S : HeSetup G) {y₁ y₂ : G} (hY : YSpec S y₁ y₂) (i j : ℕ) :
     S.rhoG (y₁ ^ i * y₂ ^ j) = (S.g ^ i, S.g ^ j) := by
-  rw [he42v_rhoG_mul S (S.N.pow_mem hY.mem₁ i) (S.N.pow_mem hY.mem₂ j),
+  rw [HeSetup.he42yf_rhoG_mul S (S.N.pow_mem hY.mem₁ i) (S.N.pow_mem hY.mem₂ j),
     he42v_rhoG_pow S hY.mem₁ i, he42v_rhoG_pow S hY.mem₂ j, hY.rho₁, hY.rho₂]
   simp
 
@@ -424,7 +410,7 @@ theorem HeSetup.stepV (S : HeSetup G) (hB : S.BaseFacts) {y₁ y₂ : G} (hY : Y
   set v : G := p * (d : G) with hvdef
   have hvN : v ∈ S.N := S.N.mul_mem hpN d.2
   have hRv : S.rhoG v = S.rhoG p * (s, s) := by
-    rw [hvdef, he42v_rhoG_mul S hpN d.2, hrd]
+    rw [hvdef, HeSetup.he42yf_rhoG_mul S hpN d.2, hrd]
   have hRa : (S.rhoG v).1 = (S.rhoG p).1 * s := by
     rw [hRv]; rfl
   have hRc : (S.rhoG v).2 = (S.rhoG p).2 * s := by
@@ -437,7 +423,7 @@ theorem HeSetup.stepV (S : HeSetup G) (hB : S.BaseFacts) {y₁ y₂ : G} (hY : Y
   have hc2 : (S.rhoG v).2 * (S.rhoG v).2 = 1 := he42v_inv_invol S.g _ hg3 hg1 hc
   have hvvN : v * v ∈ S.N := S.N.mul_mem hvN hvN
   have hvv_rho : S.rhoG (v * v) = 1 := by
-    rw [he42v_rhoG_mul S hvN hvN]
+    rw [HeSetup.he42yf_rhoG_mul S hvN hvN]
     refine Prod.ext ?_ ?_
     · simp only [Prod.fst_mul, Prod.fst_one]
       exact ha2
@@ -456,14 +442,14 @@ theorem HeSetup.stepV (S : HeSetup G) (hB : S.BaseFacts) {y₁ y₂ : G} (hY : Y
   have hyc1 : v * y₁ * v⁻¹ = y₁⁻¹ := by
     have hmem : v * y₁ * v⁻¹ ∈ Y := hconjY y₁ hY1
     refine he42v_rhoG_inj_Y S hY hmem (Y.inv_mem hY1) ?_
-    rw [he42v_rhoG_mul S (S.N.mul_mem hvN hY.mem₁) (S.N.inv_mem hvN),
-      he42v_rhoG_mul S hvN hY.mem₁, he42v_rhoG_inv S hvN, he42v_rhoG_inv S hY.mem₁, hY.rho₁]
+    rw [HeSetup.he42yf_rhoG_mul S (S.N.mul_mem hvN hY.mem₁) (S.N.inv_mem hvN),
+      HeSetup.he42yf_rhoG_mul S hvN hY.mem₁, HeSetup.he42yf_rhoG_inv S hvN, HeSetup.he42yf_rhoG_inv S hY.mem₁, hY.rho₁]
     exact he42v_conj_pair _ _ ha
   have hyc2 : v * y₂ * v⁻¹ = y₂⁻¹ := by
     have hmem : v * y₂ * v⁻¹ ∈ Y := hconjY y₂ hY2
     refine he42v_rhoG_inj_Y S hY hmem (Y.inv_mem hY2) ?_
-    rw [he42v_rhoG_mul S (S.N.mul_mem hvN hY.mem₂) (S.N.inv_mem hvN),
-      he42v_rhoG_mul S hvN hY.mem₂, he42v_rhoG_inv S hvN, he42v_rhoG_inv S hY.mem₂, hY.rho₂]
+    rw [HeSetup.he42yf_rhoG_mul S (S.N.mul_mem hvN hY.mem₂) (S.N.inv_mem hvN),
+      HeSetup.he42yf_rhoG_mul S hvN hY.mem₂, HeSetup.he42yf_rhoG_inv S hvN, HeSetup.he42yf_rhoG_inv S hY.mem₂, hY.rho₂]
     exact he42v_conj_pair' _ _ hc
   have hvv : v * v = 1 := by
     have hcomm1 : v * v * y₁ = y₁ * (v * v) := by

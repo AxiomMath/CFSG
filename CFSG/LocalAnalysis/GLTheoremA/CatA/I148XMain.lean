@@ -5,6 +5,7 @@ public import CFSG.HardMathSupport.Timmesfeld.CrossChar.ExcVacuousTriality
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.I148XOdd
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.MIAut2
 public import CFSG.LocalAnalysis.GLTheoremA.S10.Lemma102
+import CFSG.Shared.Adapters.TauCetiExceptional.EvenAll
 
 public section
 

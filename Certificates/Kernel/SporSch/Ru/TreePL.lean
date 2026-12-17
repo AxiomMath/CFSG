@@ -1,6 +1,7 @@
 module
 
 public import Certificates.Kernel.SporSch.Ru.Tree2247
+import CFSG.Certificates.Kernel.Spor.RawOrbEval
 
 public section
 
@@ -38,10 +39,6 @@ theorem rec_at {pre cs post : List Char} {K : Nat} {E : Nat → Nat}
   rw [ruTreeParent, ruTreeGen, ruHexAt, ruHexAt, hb, e]
   exact ⟨A, B⟩
 
-theorem bnat' (c : Bool) (t e : Nat) :
-    Bool.rec (motive := fun _ => Nat) e t c = if c = true then t else e := by
-  cases c <;> rfl
-
 theorem pl_spec {c : Nat} (h1 : 1 ≤ c) (h2 : c < 593775) :
     ruTreeParent c = plK c / 16 ∧ ruTreeGen c = plK c % 16 := by
   have hb := bytes_eq
@@ -57,7 +54,7 @@ theorem pl_spec {c : Nat} (h1 : 1 ≤ c) (h2 : c < 593775) :
   have a4 := ch4.2.1
   have a5 := ch5.2.1
   unfold plK
-  simp only [bnat']
+  simp only [CFSG.KC.SlpM.chk_nIf]
   by_cases c1 : c < 1366
   · simp only [Nat.blt_eq.mpr c1, ↓reduceIte]
     refine rec_at (pre := []) (post := RuTreeC1.chars ++ RuTreeC2.chars ++ RuTreeC3.chars ++

@@ -3,6 +3,7 @@ module
 public import CFSG.CGT.Stroth77.StrothFrameD
 public import CFSG.CGT.Stroth77.Arch76Frame
 public import CFSG.CGT.Stroth77.StrothAmbient
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -40,22 +41,6 @@ theorem le_of_isSylowIn_centralizer {E Q : Subgroup G}
     exact Dvd.dvd.mul_right (dvd_pow_self 2 h0) _
   rw [hk0, pow_zero, Subgroup.relIndex_eq_one] at hk
   exact le_sup_right.trans hk
-
-private theorem card_le_sixteen_of_isPGroup_perm_six {P : Subgroup (Equiv.Perm (Fin 6))}
-    (hP : IsPGroup 2 P) : Nat.card P ≤ 16 := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  obtain ⟨n, hn⟩ := hP.exists_card_eq
-  have hd : Nat.card P ∣ Nat.card (Equiv.Perm (Fin 6)) := Subgroup.card_subgroup_dvd_card P
-  rw [hn, Nat.card_perm, Nat.card_eq_fintype_card, Fintype.card_fin] at hd
-  rw [hn]
-  have hn4 : n ≤ 4 := by
-    by_contra h
-    have h5 : 2 ^ 5 ∣ 2 ^ n := pow_dvd_pow 2 (by omega)
-    have := h5.trans hd
-    revert this
-    decide
-  calc 2 ^ n ≤ 2 ^ 4 := Nat.pow_le_pow_right (by norm_num) hn4
-    _ = 16 := by norm_num
 
 theorem card_inf_centralizer_mul_le_of_conj {N : Subgroup G} {Z : Set G} {m : ℕ} (p : Fin m → G)
     (hpN : ∀ i, p i ∈ N)
@@ -123,7 +108,7 @@ theorem card_sylow_inf_normalizer_E_le :
   have hHp : IsPGroup 2 H :=
     (F.S.isPGroup.to_le inf_le_left).of_equiv (Subgroup.subgroupOfEquivOfLe hle).symm
   have hrange : Nat.card ψ.range ≤ 16 :=
-    card_le_sixteen_of_isPGroup_perm_six (hHp.of_surjective ψ.rangeRestrict
+    card_le_of_perm_six (hHp.of_surjective ψ.rangeRestrict
       ψ.rangeRestrict_surjective)
   have hE16 : Nat.card F.E = 16 := F.E_isE.2
   have hkerle : Nat.card ψ.ker ≤ 16 := by

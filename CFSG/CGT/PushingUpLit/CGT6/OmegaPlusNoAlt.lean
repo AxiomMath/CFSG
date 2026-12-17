@@ -20,20 +20,20 @@ theorem noAlt_exists_unit : ∃ ω : (Fq 2)ˣ, ω ≠ 1 ∧ ω ^ 3 = 1 := by
 
 theorem noAlt_card_support_le {N : ℕ} (σ : Equiv.Perm (Fin N)) (h3 : σ ^ 3 = 1)
     (F : Finset (Fin N)) (hF : ∀ i ∈ F, σ i = i) (hcard : N ≤ F.card + 5) :
-    σ.support.card ≤ 3 := by
+    σ.supportFinset.card ≤ 3 := by
   classical
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
-  have h1 := Equiv.Perm.card_compl_support_modEq (p := 3) (n := 1) (σ := σ) (by simpa using h3)
+  have h1 := Equiv.Perm.card_compl_supportFinset_modEq (p := 3) (n := 1) (σ := σ) (by simpa using h3)
   rw [Finset.card_compl, Fintype.card_fin] at h1
-  have h2 : σ.support ⊆ Fᶜ := by
+  have h2 : σ.supportFinset ⊆ Fᶜ := by
     intro i hi
-    rw [Equiv.Perm.mem_support] at hi
+    rw [Equiv.Perm.mem_supportFinset_iff] at hi
     rw [Finset.mem_compl]
     exact fun hiF => hi (hF i hiF)
   have h3' := Finset.card_le_card h2
   rw [Finset.card_compl, Fintype.card_fin] at h3'
-  have h4 : σ.support.card ≤ N := by
-    simpa using Finset.card_le_univ σ.support
+  have h4 : σ.supportFinset.card ≤ N := by
+    simpa using Finset.card_le_univ σ.supportFinset
   unfold Nat.ModEq at h1
   omega
 
@@ -119,7 +119,7 @@ theorem arrowNat_eq_of_natSL (hV : ∀ v : V, v ^ 2 = 1) {n : ℕ} (hn : 2 ≤ n
       (Group.isSolvable_of_surjective (f := e1.toMonoidHom) e1.surjective)
   obtain ⟨hb5, hn2⟩ := alt_sl2_iso hm5 hn e1
   subst hn2
-  let yI : ↥(commV D) →* ↥(yuHol X₁) := (yuInc X₁).comp (Subgroup.inclusion (commV_mono hDX))
+  let yI : ↥(commV D) →* ↥(yuHol X₁) := (yuInc X₁).comp (Subgroup.inclusion (GroupTheory.commV_mono_g7m hDX))
   have hyI : ∀ e : ↥(commV D), yI e ∈ shortU ↥(yuHol X₁) := by
     intro e
     have h1 : yuInc D e ∈ shortU ↥(yuHol D) := by
@@ -139,9 +139,9 @@ theorem arrowNat_eq_of_natSL (hV : ∀ v : V, v ^ 2 = 1) {n : ℕ} (hn : 2 ≤ n
     have hc : yI e ∈ Subgroup.center ↥(yuHol X₁) := h1.2
     have hfix : (e : V) ∈ fixV D := by
       refine mem_fixV.mpr fun g hg => ?_
-      have h2 := conj_yuInc X₁ (yuSec X₁ ⟨g, hDX hg⟩) ⟨e, commV_mono hDX e.2⟩
-      have h3 : yuSec X₁ ⟨g, hDX hg⟩ * yuInc X₁ ⟨e, commV_mono hDX e.2⟩ *
-          (yuSec X₁ ⟨g, hDX hg⟩)⁻¹ = yuInc X₁ ⟨e, commV_mono hDX e.2⟩ := by
+      have h2 := conj_yuInc X₁ (yuSec X₁ ⟨g, hDX hg⟩) ⟨e, GroupTheory.commV_mono_g7m hDX e.2⟩
+      have h3 : yuSec X₁ ⟨g, hDX hg⟩ * yuInc X₁ ⟨e, GroupTheory.commV_mono_g7m hDX e.2⟩ *
+          (yuSec X₁ ⟨g, hDX hg⟩)⁻¹ = yuInc X₁ ⟨e, GroupTheory.commV_mono_g7m hDX e.2⟩ := by
         rw [mul_inv_eq_iff_eq_mul]
         exact Subgroup.mem_center_iff.mp hc _
       rw [h3] at h2
@@ -166,7 +166,7 @@ theorem arrowNat_eq_of_natSL (hV : ∀ v : V, v ^ 2 = 1) {n : ℕ} (hn : 2 ≤ n
     intro d e
     set l : ↥(yuHol X₁) := yuSec X₁ (Subgroup.inclusion hDX d) with hl
     have hc : l * yI e * l⁻¹ = yI (resHom D d e) :=
-      conj_yuInc X₁ l ⟨e, commV_mono hDX e.2⟩
+      conj_yuInc X₁ l ⟨e, GroupTheory.commV_mono_g7m hDX e.2⟩
     have hu' : l * yI e * l⁻¹ ∈ shortU ↥(yuHol X₁) := by
       rw [hc]
       exact hyI _
@@ -221,11 +221,11 @@ theorem arrowNat_eq_of_natSL (hV : ∀ v : V, v ^ 2 = 1) {n : ℕ} (hn : 2 ≤ n
     fun e i hi => noAlt_supported ψE (resHom D d3) (σh d3) hf3 hfree (hequiv d3) e hi
   have hσ3 : σh d3 ^ 3 = 1 := by rw [← map_pow, hd3, map_one]
   have hcardF : 2 * a + 1 ≤ F.card + 5 := by omega
-  have hS : (σh d3).support.card ≤ 3 := noAlt_card_support_le (σh d3) hσ3 F (hstab d3) hcardF
-  have hle := noAlt_card_le ψE hψEi (σh d3).support fun e i hi =>
-    hsupp e i (by simpa [Equiv.Perm.mem_support] using hi)
+  have hS : (σh d3).supportFinset.card ≤ 3 := noAlt_card_support_le (σh d3) hσ3 F (hstab d3) hcardF
+  have hle := noAlt_card_le ψE hψEi (σh d3).supportFinset fun e i hi =>
+    hsupp e i (by simpa [Equiv.Perm.mem_supportFinset_iff] using hi)
   rw [noAlt_card_commV hnat0] at hle
-  have h8 : 2 ^ (σh d3).support.card ≤ 2 ^ 3 := Nat.pow_le_pow_right (by norm_num) hS
+  have h8 : 2 ^ (σh d3).supportFinset.card ≤ 2 ^ 3 := Nat.pow_le_pow_right (by norm_num) hS
   omega
 
 end Main

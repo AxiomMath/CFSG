@@ -58,7 +58,7 @@ private theorem mem_pCoreOf_of_mul_pow {K O : Subgroup G}
   have hzp_normal : (Subgroup.zpowers (f cK)).Normal :=
     Subgroup.normal_of_le_center (Subgroup.zpowers_le.mpr hcenter)
   have hbot : CFSG.pCore 2 (↥K ⧸ OK) = ⊥ :=
-    CFSG.HardMathSupport.Cooperstein.Coordinator.StarAux.pCore_quotient_pCore_eq_bot
+    RankThree.PartTwo.Sec15.SimsBaumann.sbl2cyc_pCore_quotient
   have hle : Subgroup.zpowers (f cK) ≤ CFSG.pCore 2 (↥K ⧸ OK) :=
     CFSG.LieType.BorelTits.le_pCore 2 hzp_normal hzp
   have hfc : f cK = 1 := by

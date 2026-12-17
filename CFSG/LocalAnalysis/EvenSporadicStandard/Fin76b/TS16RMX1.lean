@@ -2,6 +2,7 @@ module
 
 public import CFSG.Sporadic.SmallOddCore.J2
 public import CFSG.Sporadic.SmallOddCore.J3
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
 
 public section
 
@@ -26,20 +27,6 @@ theorem card_inf_cent_eq {G : Type*} [Group G] {L : Subgroup G} {x : G} (hxL : x
   rw [← h1]
   exact (Nat.card_congr (Subgroup.subgroupOfEquivOfLe (inf_le_left : L ⊓ centralizer ({x} : Set G) ≤ L)).toEquiv).symm
 
-theorem card_cent_mulEquiv {X Y : Type*} [Group X] [Group Y] (e : X ≃* Y) (a : X) :
-    Nat.card ↥(centralizer ({a} : Set X)) = Nat.card ↥(centralizer ({e a} : Set Y)) := by
-  have h1 : (centralizer ({a} : Set X)).map e.toMonoidHom = centralizer ({e a} : Set Y) := by
-    ext y
-    simp only [Subgroup.mem_map, mem_centralizer_singleton_iff, MulEquiv.coe_toMonoidHom]
-    constructor
-    · rintro ⟨x, hx, rfl⟩
-      exact hx.map e.toMonoidHom
-    · intro hy
-      refine ⟨e.symm y, ?_, by simp⟩
-      simpa using hy.map e.symm.toMonoidHom
-  rw [← h1]
-  exact Nat.card_congr (e.subgroupMap (centralizer ({a} : Set X))).toEquiv
-
 theorem not_dvd_nine_transport {G M : Type*} [Group G] [Group M] {L : Subgroup G}
     {P : Subgroup M} (e : ↥L ≃* ↥P)
     (hP : ∀ y ∈ P, y * y = 1 → y ≠ 1 → ¬ 9 ∣ Nat.card ↥(P ⊓ centralizer ({y} : Set M)))
@@ -58,7 +45,7 @@ theorem not_dvd_nine_transport {G M : Type*} [Group G] [Group M] {L : Subgroup G
     exact congrArg Subtype.val this
   have h1 := hP (y : M) y.2 (congrArg Subtype.val hy2) (fun h => hy1 (Subtype.ext h))
   rw [card_inf_cent_eq y.2] at h1
-  rw [card_inf_cent_eq hxL, card_cent_mulEquiv e a]
+  rw [card_inf_cent_eq hxL, card_centralizer_congr e a]
   exact h1
 
 theorem j2P_invol_not_dvd_nine :

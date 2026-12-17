@@ -1,6 +1,8 @@
 module
 
 public import CFSG.Certificates.Kernel.PermCent.OrbGroup
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -13,14 +15,9 @@ variable {G : Type*} [Group G]
 theorem pow_factorization_eq {p k m : ℕ} (hp : p.Prime) (hm : ¬ p ∣ m) :
     p ^ (p ^ k * m).factorization p = p ^ k := by
   have hm0 : m ≠ 0 := fun h => hm (h ▸ dvd_zero p)
-  rw [Nat.factorization_mul (pow_ne_zero k hp.ne_zero) hm0, Finsupp.add_apply,
-    Nat.factorization_pow, Finsupp.smul_apply, hp.factorization_self,
+  rw [Nat.factorization_mul (pow_ne_zero k hp.ne_zero) hm0, add_apply,
+    Nat.factorization_pow, smul_apply, hp.factorization_self,
     Nat.factorization_eq_zero_of_not_dvd hm, smul_eq_mul, mul_one, add_zero]
-
-theorem isPGroup_zpowers {X : Type*} [Group X] {p k : ℕ} (hp : p.Prime) {x : X}
-    (hx : x ^ (p ^ k) = 1) : IsPGroup p (zpowers x) := by
-  obtain ⟨j, -, hj⟩ := (Nat.dvd_prime_pow hp).1 (orderOf_dvd_of_pow_eq_one hx)
-  exact IsPGroup.of_card (by rw [Nat.card_zpowers, hj])
 
 theorem forall_of_sylow (A T : Subgroup G) [Finite A] {p k m : ℕ} (hp : p.Prime) (hTA : T ≤ A)
     (hT : Nat.card T = p ^ k) (hA : Nat.card A = p ^ k * m) (hm : ¬ p ∣ m) (Φ : G → Prop)
@@ -33,7 +30,7 @@ theorem forall_of_sylow (A T : Subgroup G) [Finite A] {p k m : ℕ} (hp : p.Prim
     rw [hA, pow_factorization_eq hp hm, ← hT]
     exact Nat.card_congr (subgroupOfEquivOfLe hTA).toEquiv
   have hx' : (⟨x, hxA⟩ : A) ^ (p ^ k) = 1 := Subtype.ext (by simpa using hx)
-  obtain ⟨g, hg⟩ := CFSG.KC.OrbGroup.exists_conj_mem_of_card S hS (isPGroup_zpowers hp hx')
+  obtain ⟨g, hg⟩ := exists_conj_mem_of_card_eq S hS (isPGroup_zpowers hp hx')
   have hmem : (g : G)⁻¹ * x * (g : G) ∈ T := by
     have := Subgroup.mem_subgroupOf.1 hg
     simpa using this

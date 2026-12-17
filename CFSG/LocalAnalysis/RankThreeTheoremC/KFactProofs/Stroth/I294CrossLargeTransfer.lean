@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.RankThreeTheoremC.KFactProofs.Stroth.I294CrossLargeSigma
 public import CFSG.LocalAnalysis.RankThreeTheoremC.KFacts.WeakClosureHeis.AbelianTransfer
 import CFSG.GroupTheory.ElementaryAbelianTransport
+import CFSG.Shared.Open.LocalVocabulary_9
 
 public section
 

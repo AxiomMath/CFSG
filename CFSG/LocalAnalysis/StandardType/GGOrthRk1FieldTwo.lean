@@ -7,6 +7,7 @@ import CFSG.LocalAnalysis.StandardType.GGOrthRk1Theta
 import CFSG.LocalAnalysis.StandardType.GGOrthFrameModel
 import CFSG.LocalAnalysis.StandardType.GGTBJOmBlockGTwo
 import Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Card
+import CFSG.Mathlib.Algebra.Category.Grp.FiniteGrp
 
 public section
 
@@ -73,7 +74,7 @@ theorem TBJOmData.card_rankOne_of_card_two {Q : QuadraticForm K V} {p : ℕ} [Fa
   have : Finite (V ≃ₗ[K] V) :=
     Finite.of_injective (fun e : V ≃ₗ[K] V => (e : V → V)) DFunLike.coe_injective
   obtain ⟨w, hwΩ, -, hw⟩ := Δ.swapMove i j hij
-  obtain ⟨N, hN, e, he⟩ := exists_odd_pow_pow_two_eq_one w
+  obtain ⟨N, hN, e, he⟩ := exists_odd_pow_two_elt w
   have hw₂ : ∀ f, w ^ N * Δ.τ f * (w ^ N)⁻¹ = Δ.τ (permAut (Equiv.swap i j) f) :=
     pow_odd_conj_eq Δ.τ hw (permAut_swap_swap i j) hN
   have hw₂R : w ^ N ∈ Δ.rankOne i j := hmem _ e ((orthDerived Q).pow_mem hwΩ N) he hw₂

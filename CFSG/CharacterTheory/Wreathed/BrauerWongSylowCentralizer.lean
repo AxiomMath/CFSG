@@ -1,6 +1,7 @@
 module
 
 public import CFSG.CharacterTheory.Wreathed.BrauerWongModel
+import CFSG.Mathlib.GroupTheory.Sylow
 
 public noncomputable section
 
@@ -194,7 +195,7 @@ theorem exists_sylow_mul_mem_centralizer [Finite G] (n : ℕ) (hn : 2 ≤ n) (S 
   set N := Subgroup.normalizer ((S : Subgroup G) : Set G)
   have haut : IsPGroup 2 (MulAut (S : Subgroup G)) :=
     (wreath_automorphism_isPGroup n hn).of_equiv (MulAut.congr e).symm
-  obtain ⟨q, hq, hqg⟩ := CFSG.GorensteinWalter.hom_to_pGroup_image_on_sylow haut
+  obtain ⟨q, hq, hqg⟩ := image_on_sylow_of_pGroup haut
     (S : Subgroup G).normalizerMonoidHom (S.subtype (Subgroup.le_normalizer)) ⟨g, hg⟩
   rw [Sylow.coe_subtype] at hq
   refine ⟨q, hq, ?_⟩

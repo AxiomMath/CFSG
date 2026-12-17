@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.WeakClosure81.W15ElevenS4B
 public import CFSG.LocalAnalysis.WeakClosure81.W15ElevenSeven
 public import CFSG.LocalAnalysis.WeakClosure81.W15ElevenDichAut
+import CFSG.Mathlib.GroupTheory.Index
+import CFSG.Shared.LocalAnalysis.SectionRank.SQT
 
 public section
 
@@ -23,25 +25,6 @@ theorem comm_sq_of_mem_elemFamilyIn_two {A T : Subgroup G} (hA : A ∈ elemFamil
   refine ⟨hAT, fun a a' => mul_comm' a a', fun a => ?_⟩
   have h := elemPow_eq_one_of_isElementaryAbelian (p := 2) (A := A) (a : G) a.2
   exact Subtype.ext (by simpa [pow_two] using h)
-
-omit [Finite G] in
-private theorem b15_DichAct_relIndex_sup {A B : Subgroup G}
-    (h : B ≤ normalizer (A : Set G)) : B.relIndex (A ⊔ B) = B.relIndex A := by
-  unfold Subgroup.relIndex Subgroup.index
-  symm
-  apply Nat.card_congr
-  refine Equiv.ofBijective (Subgroup.quotientSubgroupOfEmbeddingOfLE B
-    (le_sup_left : A ≤ A ⊔ B)) ⟨(Subgroup.quotientSubgroupOfEmbeddingOfLE B
-    (le_sup_left : A ≤ A ⊔ B)).injective, ?_⟩
-  intro q
-  obtain ⟨⟨y, hy⟩, rfl⟩ := QuotientGroup.mk_surjective q
-  have hy' : y ∈ (A : Set G) * (B : Set G) :=
-    (Subgroup.coe_mul_of_right_le_normalizer_left A B h) ▸ hy
-  obtain ⟨a, ha, b, hb, rfl⟩ := hy'
-  refine ⟨QuotientGroup.mk ⟨a, ha⟩, ?_⟩
-  rw [Subgroup.quotientSubgroupOfEmbeddingOfLE_apply_mk, QuotientGroup.eq,
-    Subgroup.mem_subgroupOf]
-  simpa using hb
 
 private def b15_DichAct_conjAut {X : Subgroup G} {v : G} (hv : v ∈ normalizer (X : Set G))
     (hvv : v * v = 1) : MulAut ↥X where
@@ -184,35 +167,6 @@ theorem not_mem_qSub15 (c : Cfg1511 M V₀ V U S H P Q₀ p)
   have h : v ∈ qSub15 M V₀ V U H P ⊓ kHull15 V₀ H := ⟨hv, Hyp1510.V₀_le_kHull15 V₀ H hX.mem⟩
   rw [c.qSub15_inf_kHull15] at h
   exact hX.not_mem h
-
-theorem exists_equiv_quot [((iHull15 V₀ U H).subgroupOf Q₀).Normal]
-    (c : Cfg1511 M V₀ V U S H P Q₀ p) (hX : XData15 V₀ U H Q₀ p X v) :
-    ∃ φ : ↥X →* (↥Q₀ ⧸ (iHull15 V₀ U H).subgroupOf Q₀), Function.Bijective φ ∧
-      ∀ x : ↥X, φ x = QuotientGroup.mk ⟨(x : G), hX.le x.2⟩ := by
-  refine ⟨(QuotientGroup.mk' ((iHull15 V₀ U H).subgroupOf Q₀)).comp (Subgroup.inclusion hX.le),
-    ⟨?_, ?_⟩, fun x => rfl⟩
-  · refine (injective_iff_map_eq_one _).2 fun x hx => ?_
-    have h1 : (Subgroup.inclusion hX.le x : ↥Q₀) ∈ (iHull15 V₀ U H).subgroupOf Q₀ :=
-      (QuotientGroup.eq_one_iff _).1 hx
-    have h2 : (x : G) ∈ X ⊓ iHull15 V₀ U H := ⟨x.2, Subgroup.mem_subgroupOf.1 h1⟩
-    rw [hX.inf_eq] at h2
-    exact Subtype.ext (Subgroup.mem_bot.1 h2)
-  · intro n
-    induction n using QuotientGroup.induction_on with
-    | H q =>
-      have hXN : X ≤ normalizer (iHull15 V₀ U H : Set G) :=
-        (hX.le_H c).trans (Hyp1510.le_normalizer_iHull15 V₀ U H)
-      have hq : (q : G) ∈ (↑(X ⊔ iHull15 V₀ U H) : Set G) := by
-        rw [hX.sup_eq]
-        exact q.2
-      rw [Subgroup.coe_mul_of_left_le_normalizer_right X (iHull15 V₀ U H) hXN] at hq
-      obtain ⟨x, hx, i, hi, hxi⟩ := hq
-      refine ⟨⟨x, hx⟩, ?_⟩
-      change (QuotientGroup.mk (Subgroup.inclusion hX.le ⟨x, hx⟩) :
-        ↥Q₀ ⧸ (iHull15 V₀ U H).subgroupOf Q₀) = QuotientGroup.mk q
-      rw [QuotientGroup.eq, Subgroup.mem_subgroupOf]
-      have h3 : x⁻¹ * (q : G) = i := by rw [← hxi]; group
-      simpa [h3] using hi
 
 theorem card_quot_eq_card_X [((iHull15 V₀ U H).subgroupOf Q₀).Normal]
     (c : Cfg1511 M V₀ V U S H P Q₀ p) (hX : XData15 V₀ U H Q₀ p X v) :
@@ -426,7 +380,7 @@ theorem card_mul_card_inf_qSub15_le
     exact card_le_pow_pRank_of_le hBT (isElemAbelian_iff_isElementaryAbelian.1 hBe)
   have hSN : A ⊓ qSub15 M V₀ V U H P ≤ normalizer (iHull15 V₀ U H : Set G) :=
     inf_le_left.trans (hAT.trans c.tSub15_le_normalizer_iHull15)
-  have hrel := b15_DichAct_relIndex_sup hSN
+  have hrel := relIndex_sup_eq_relIndex_of_le_normalizer hSN
   have h1 := Subgroup.relIndex_mul_card (A ⊓ qSub15 M V₀ V U H P)
     (iHull15 V₀ U H ⊔ A ⊓ qSub15 M V₀ V U H P)
   have hSB : A ⊓ qSub15 M V₀ V U H P ≤ iHull15 V₀ U H ⊔ A ⊓ qSub15 M V₀ V U H P := le_sup_right

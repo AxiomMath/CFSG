@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.Background.GoldschmidtAmalgamL4G2Main
 public import CFSG.Quasithin.Background.GoldschmidtAmalgamL5Tr
+import CFSG.Mathlib.GroupTheory.Index
 
 public section
 
@@ -36,10 +37,10 @@ theorem exists_A_tuple5 (h : GoldHyp G₁ G₂) {G₁' : Subgroup D} (hle₁ : G
     omega
   have hT'card : Nat.card ↥(G₁' ⊓ G₂) = 32 := card_of_shape hv₁ ε'
   have hTcard : Nat.card ↥(G₁ ⊓ G₂) = 64 := by
-    have := card_eq_of_relIndex_two hT'T hidxT
+    have := card_of_relIndex_two hT'T hidxT
     omega
   have hQ₁card : Nat.card ↥(pCoreOf 2 G₁) = 32 := by
-    have := card_eq_of_relIndex_two h.pCoreOf_left_le h.relIndex_pCoreOf_T_left
+    have := card_of_relIndex_two h.pCoreOf_left_le h.relIndex_pCoreOf_T_left
     omega
   have hEcard : Nat.card ↥(pCoreOf 2 G₁') = 16 := by
     rw [Nat.card_congr ε'.toEquiv, Nat.card_congr (Multiplicative.toAdd (α := V4)),
@@ -106,7 +107,7 @@ theorem exists_A_tuple5 (h : GoldHyp G₁ G₂) {G₁' : Subgroup D} (hle₁ : G
   have c2 : ρ₀ * ρ₀ ∈ Subgroup.closure ({a, b} : Set D) := by
     rw [hEeq]
     apply hQ₁E
-    exact ⟨(pCoreOf 2 G₁).mul_mem hρ₀Q hρ₀Q, mul_self_mem_of_relIndex_two hi₁ hρ₀G₁⟩
+    exact ⟨(pCoreOf 2 G₁).mul_mem hρ₀Q hρ₀Q, mul_self_mem_of_relIndex_eq_two hi₁ hρ₀G₁⟩
   obtain ⟨r, hrE, hρ2, hρx, hρs, hcase⟩ := exists_rho_A hA hcard' n1 n2 n3 c1 c2
   have hrE' : r ∈ pCoreOf 2 G₁' := hEeq ▸ hrE
   obtain ⟨ρ, hρdef⟩ : ∃ ρ, ρ = ρ₀ * r := ⟨_, rfl⟩

@@ -188,10 +188,6 @@ private instance : DecidableEq (WreathedTwoGroup 2) := fun x y =>
     · rintro rfl
       exact ⟨rfl, rfl⟩)
 
-theorem wreathedTwoGroup_natCard_two : Nat.card (WreathedTwoGroup 2) = 32 := by
-  rw [Nat.card_eq_fintype_card]
-  decide
-
 theorem wreathedTwoGroup_natCard_involutions_two :
     Nat.card {x : WreathedTwoGroup 2 // x * x = 1 ∧ x ≠ 1} = 7 := by
   rw [Nat.card_eq_fintype_card]
@@ -199,7 +195,7 @@ theorem wreathedTwoGroup_natCard_involutions_two :
 
 theorem wreathedTwoGroup_natCard_of_equiv {P : Type*} [Group P] (e : P ≃* WreathedTwoGroup 2) :
     Nat.card P = 32 := by
-  rw [Nat.card_congr e.toEquiv, wreathedTwoGroup_natCard_two]
+  rw [Nat.card_congr e.toEquiv, card_wreathed_two]
 
 theorem wreathedTwoGroup_natCard_involutions_of_equiv {P : Type*} [Group P]
     (e : P ≃* WreathedTwoGroup 2) : Nat.card {x : P // x * x = 1 ∧ x ≠ 1} = 7 := by

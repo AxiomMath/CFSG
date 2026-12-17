@@ -11,7 +11,7 @@ namespace CFSG.StandardType.SCFourCover
 
 open CFSG.Blueprint.Chevalley CFSG.LieType.Chevalley CFSG.HardMathSupport.Timmesfeld.Steinberg
   CFSG.HardMathSupport.Timmesfeld.CrossChar WeylFix
-open CFSG.LieType.SeitzGeneration.ExcWideThree.E6Order3 (exists_root72 reflIdx reflIdx_spec len72
+open CFSG.LieType.SeitzGeneration.ExcWideThree.E6Order3 (exists_root72 reflIdx reflIdx_spec
   isRoot_root72)
 
 attribute [-instance] instAddCommGroupOfIsSimpleAddGroupOfIsNilpotent
@@ -81,7 +81,7 @@ private theorem sum_six {M : Type*} [AddCommMonoid M] (g : Fin Tag.E6.rank → M
 private theorem represents_tupleOf : ∀ {rs : List ℕ}, (∀ b ∈ rs, b < 72) →
     e6Certificate.Represents (tupleOf rs)
       (rs.map fun b => rootReflection (e6Certificate.root b)).prod
-  | [], _ => RootCertificate.represents_one e6Certificate_check
+  | [], _ => RootCertificate.represents_one CertificateChecks.Batch113.e6Certificate_check
   | b :: rs, h => by
     have ih := represents_tupleOf fun b' hb' => h b' (List.mem_cons_of_mem _ hb')
     have hb : b < 72 := h b (List.mem_cons.2 (Or.inl rfl))
@@ -92,8 +92,8 @@ private theorem represents_tupleOf : ∀ {rs : List ℕ}, (∀ b ∈ rs, b < 72)
     rw [List.getD_eq_getElem _ _ (by rw [List.length_map]; exact hj), List.getElem_map,
       ← List.getD_eq_getElem _ 0 hj]
     have hc := ih.2 j
-    obtain ⟨h1, h2⟩ := reflIdx_spec 72 b hb hb _ (len72 ▸ hc.1)
-    refine ⟨len72.symm ▸ h1, ?_⟩
+    obtain ⟨h1, h2⟩ := reflIdx_spec 72 b hb hb _ (C2E6Std.length_e6Certificate ▸ hc.1)
+    refine ⟨C2E6Std.length_e6Certificate.symm ▸ h1, ?_⟩
     rw [h2, hc.2, mul_smul]
 
 variable {u : WeylGroup Tag.E6} {f : Fin Tag.E6.rank → ℕ}
@@ -101,7 +101,7 @@ variable {u : WeylGroup Tag.E6} {f : Fin Tag.E6.rank → ℕ}
 private theorem represents_tuple (hf72 : ∀ j, f j < 72)
     (hf : ∀ j, e6Certificate.root (f j) = u • Pi.single j 1) :
     e6Certificate.Represents [f 0, f 1, f 2, f 3, f 4, f 5] u :=
-  ⟨rfl, fun j => by rw [getD_tuple, len72]; exact ⟨hf72 j, hf j⟩⟩
+  ⟨rfl, fun j => by rw [getD_tuple, C2E6Std.length_e6Certificate]; exact ⟨hf72 j, hf j⟩⟩
 
 private theorem wTest_tuple (hf72 : ∀ j, f j < 72)
     (hf : ∀ j, e6Certificate.root (f j) = u • Pi.single j 1) :

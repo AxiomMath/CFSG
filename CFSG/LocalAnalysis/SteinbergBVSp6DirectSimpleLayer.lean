@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.SteinbergBVSp6NonnormalLayer
 public import CFSG.LocalAnalysis.SteinbergBKOddNormalQuotientStandard
 import CFSG.LocalAnalysis.ComponentClassification.StandardSubgroupAPI
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -104,7 +106,7 @@ theorem odd_core_inverted [Finite F] {J : Subgroup F} [IsSimpleGroup J]
     have hj1 : j = 1 := congrArg Subtype.val hjZ
     subst hj1
     simp only [mul_one] at hxR ⊢
-    rcases eq_one_or_eq_of_mem_zpowers ha hk with h | h
+    rcases ProperTwoGeneratedCore.involution_zpowers_elements ha hk with h | h
     · exact mem_bot.2 h
     · exfalso
       rw [h] at hxR
@@ -152,7 +154,7 @@ theorem eq_top_of_card_sylow_eq_two [Finite F] (hF : CFSG.pPrimeCore 2 F = ⊥) 
       rw [Nat.card_zpowers, hord, hS]
     have ht' : (⟨t, ht⟩ : (S : Subgroup F)) ∈ zpowers (⟨s, hs⟩ : (S : Subgroup F)) :=
       htop ▸ mem_top _
-    rcases eq_one_or_eq_of_mem_zpowers hord ht' with h | h
+    rcases ProperTwoGeneratedCore.involution_zpowers_elements hord ht' with h | h
     · exact absurd (congrArg Subtype.val h) ht1
     · exact (congrArg Subtype.val h).symm
   have hP : normalizer ((S : Subgroup F) : Set F) ≤ centralizer ((S : Subgroup F) : Set F) := by
@@ -439,7 +441,7 @@ theorem direct_simple_involution_centralizer_layer_of
     rw [← MonoidHom.map_zpowers] at hx₁
     obtain ⟨y, hy, rfl⟩ := hx₁
     obtain ⟨j, hj, hjy⟩ := hx₂
-    have hyC : y ∈ centralizer ({a} : Set F) := hprod ▸ mem_sup_left hy
+    have hyC : y ∈ centralizer ({a} : Set F) := hprod ▸ Subgroup.mem_sup_left hy
     have hjC : j ∈ centralizer ({a} : Set F) := hJa hj
     have hyj : j = y := hinjC hjC hyC hjy
     have hy1 : y ∈ zpowers a ⊓ J := ⟨hy, hyj ▸ hj⟩
@@ -478,7 +480,7 @@ theorem direct_simple_involution_centralizer_layer_of
       have hmB : θ a ∈ B := hBeq ▸ mem_zpowers _
       have hm : g * θ a * g⁻¹ ∈ B := (inferInstance : B.Normal).conj_mem _ hmB g
       rw [hBeq] at hm
-      rcases eq_one_or_eq_of_mem_zpowers hθa2 hm with h | h
+      rcases ProperTwoGeneratedCore.involution_zpowers_elements hθa2 hm with h | h
       · exfalso
         have h1 : θ a = 1 := by
           calc θ a = g⁻¹ * (g * θ a * g⁻¹) * g := by group
@@ -541,7 +543,7 @@ theorem direct_simple_involution_centralizer_layer_of
     refine ⟨normalClosure_normal, ?_, hQmap, ?_, ?_, ?_, ?_⟩
     · apply le_antisymm (commutator_le_left Q Q)
       refine normalClosure_le_normal fun j hj => ?_
-      have hJperf : ⁅J, J⁆ = J := Subgroup.isPerfect_iff.1 (isQuasisimple_of_simple hJna).1
+      have hJperf : ⁅J, J⁆ = J := Subgroup.isPerfect_iff.1 (RankThreeTheoremC.zja_isQuasisimple_of_simple hJna).1
       exact Subgroup.commutator_mono hJQ hJQ (hJperf.symm ▸ hj : j ∈ ⁅J, J⁆)
     · rw [← hQmap, comap_map_eq, QuotientGroup.ker_mk', sup_comm]
     · apply le_antisymm

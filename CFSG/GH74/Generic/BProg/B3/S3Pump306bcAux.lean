@@ -115,13 +115,6 @@ theorem bar_comm_of_mem_cSec {J : Subgroup G} (hJ : IsPCompIn 2 (centralizer ({y
   rw [e, map_commutatorElement] at h1
   exact (commutatorElement_eq_one_iff_mul_comm.1 h1).symm
 
-theorem comm_of_commutator_eq_bot {Z : Type} [Group Z] {A B : Subgroup Z} (h : ⁅A, B⁆ = ⊥) :
-    ∀ a ∈ A, ∀ b ∈ B, a * b = b * a := by
-  intro a ha b hb
-  have := Subgroup.commutator_mem_commutator ha hb
-  rw [h, Subgroup.mem_bot, commutatorElement_eq_one_iff_mul_comm] at this
-  exact this
-
 end S3Pump306
 
 end CFSG.GH74.Generic.BProg.B3

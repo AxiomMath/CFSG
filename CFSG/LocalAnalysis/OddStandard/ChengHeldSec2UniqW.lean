@@ -366,7 +366,7 @@ theorem Chart4.unique_W
     have hx0 : u₀ * s₀ * y ∈ d.QS := by
       have : u₀ * s₀ * y = w * x⁻¹ := by rw [hw]; group
       rw [this]
-      exact mul_mem (mem_sup_right hwS) (d.QS.inv_mem hx.2)
+      exact mul_mem (Subgroup.mem_sup_right hwS) (d.QS.inv_mem hx.2)
     exact hx₀QS hx0
 
 end CFSG.OddStandard.ChengHeld

@@ -3,6 +3,8 @@ module
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.BrauerSuzukiWallCardH
 import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.PGroupExtension
 import Mathlib.Tactic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Shared.Mathlib.SetTheory.Cardinal.Finite_2
 
 namespace CFSG
 end CFSG
@@ -23,30 +25,6 @@ open scoped Pointwise
 namespace CFSG.GorensteinWalter
 
 universe u
-
-private theorem card_sup_eq_mul_of_disjoint_of_le_normalizer_card_four
-    {G : Type u} [Group G]
-    (A B : Subgroup G)
-    (hnormal : B ≤ Subgroup.normalizer (A : Set G))
-    (hdisjoint : Disjoint A B) :
-    Nat.card (A ⊔ B : Subgroup G) = Nat.card A * Nat.card B := by
-  let toSup : A × B → ↥(A ⊔ B) := fun z =>
-    ⟨(z.1 : G) * (z.2 : G), Subgroup.mul_mem_sup z.1.2 z.2.2⟩
-  have hinjective : Function.Injective toSup := by
-    intro x y hxy
-    apply Subgroup.mul_injective_of_disjoint hdisjoint
-    exact congrArg Subtype.val hxy
-  have hsurjective : Function.Surjective toSup := by
-    intro z
-    have hz : (z : G) ∈ (A : Set G) * (B : Set G) := by
-      rw [← Subgroup.coe_mul_of_right_le_normalizer_left A B hnormal]
-      exact z.2
-    rcases hz with ⟨a, ha, b, hb, hab⟩
-    exact ⟨(⟨a, ha⟩, ⟨b, hb⟩), Subtype.ext hab⟩
-  calc
-    Nat.card (A ⊔ B : Subgroup G) = Nat.card (A × B) :=
-      Nat.card_congr (Equiv.ofBijective toSup ⟨hinjective, hsurjective⟩).symm
-    _ = Nat.card A * Nat.card B := Nat.card_prod A B
 
 private noncomputable def centralizerSingletonMulEquivOfConjEqCardFour
     {G : Type u} [Group G] {a b g : G}
@@ -162,7 +140,7 @@ private theorem BrauerSuzukiWallHypotheses.standardKleinFour
     exact Subgroup.centralizer_le_normalizer (T : Set G) hsCentT
   have hVcard : Nat.card V = 4 := by
     dsimp [V]
-    rw [card_sup_eq_mul_of_disjoint_of_le_normalizer_card_four T S hSNormT hdisjoint,
+    rw [lemma101_natCard_sup_eq_mul T S hSNormT hdisjoint,
       hTcard, hScard]
   have hAllSq : ∀ x : V, x ^ 2 = 1 := by
     intro x
@@ -359,7 +337,7 @@ public theorem
       exact congrArg Subtype.val hcomm
   have hVsubHindex : (V.subgroupOf h.H).index = 2 := by
     have hmul := (V.subgroupOf h.H).card_mul_index
-    rw [natCard_subgroupOf_eq V h.H hVleH, hVcard, hHcard] at hmul
+    rw [rankThree_card_subgroupOf_eq V h.H hVleH, hVcard, hHcard] at hmul
     omega
   have hHleN : h.H ≤ N := by
     have hnormal : (V.subgroupOf h.H).Normal :=
@@ -367,7 +345,7 @@ public theorem
     exact (Subgroup.normal_subgroupOf_iff_le_normalizer hVleH).mp hnormal
   have hVsubCsindex : (V.subgroupOf Cs).index = 2 := by
     have hmul := (V.subgroupOf Cs).card_mul_index
-    rw [natCard_subgroupOf_eq V Cs hVleCs, hVcard, hCscard] at hmul
+    rw [rankThree_card_subgroupOf_eq V Cs hVleCs, hVcard, hCscard] at hmul
     omega
   have hCsleN : Cs ≤ N := by
     have hnormal : (V.subgroupOf Cs).Normal :=
@@ -385,7 +363,7 @@ public theorem
     simpa [N] using (Subgroup.le_normalizer (H := V))
   let VN : Subgroup N := V.subgroupOf N
   have hVNcard : Nat.card VN = 4 := by
-    rw [natCard_subgroupOf_eq V N hVleN, hVcard]
+    rw [rankThree_card_subgroupOf_eq V N hVleN, hVcard]
   have hVNnormal : VN.Normal := by
     apply (Subgroup.normal_subgroupOf_iff_le_normalizer hVleN).mpr
     exact le_rfl

@@ -5,6 +5,9 @@ public import CFSG.LocalAnalysis.SeitzReduction.UnitaryPilotHR8FieldNormal
 public import CFSG.LocalAnalysis.SeitzReduction.F4PilotHR8Instances
 public import CFSG.LocalAnalysis.SeitzReduction.OmegaPilotNeighbourCore
 public import CFSG.LocalAnalysis.SeitzReduction.UnitaryPilotHR8Field
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
+import CFSG.Mathlib.GroupTheory.IsSubnormal
 
 public section
 
@@ -40,7 +43,7 @@ theorem neighbour_overgroup_minusPairTorus_four (hset : SeitzSetting G L)
         SUmNeighbourAlternative (QuotientGroup.mk' (oddCore (centralizer (X : Set G))) ⟨t, htX⟩)
           ((D.subgroupOf (centralizer (X : Set G))).map
             (QuotientGroup.mk' (oddCore (centralizer (X : Set G))))) Lc 4 f := by
-  have := LinearPilot.finite_of_card_eq_two_pow hKc
+  have := finite_of_card_eq_two_pow hKc
   have := LinearPilot.charP_two_of_card_eq_two_pow hKc
   obtain ⟨hcomp, hsyl, hstd⟩ := neighbour_standard_minusPairTorus_of_seitzSetting_of_four_le hset
     hKc hq le_rfl hirr k e htC ht hX htX hDe
@@ -49,7 +52,7 @@ theorem neighbour_overgroup_minusPairTorus_four (hset : SeitzSetting G L)
   obtain ⟨-, -, -, hcardX, -, -, hDC, hDq, hZ, -⟩ :=
     neighbour_data_minusPairTorus_of_four_le hKc hq le_rfl hirr k e htC hX hDe
   have hDm : LieModel (D ⧸ center D) .PSU 4 2 f :=
-    LieType.CurtisTits.lieModel_of_mulEquiv
+    LieModel.of_mulEquiv
       ((QuotientGroup.quotientMulEquivOfEq hZ).trans QuotientGroup.quotientBot).symm
       (lieModel_map_minusPairPerp_four hKc hirr k e hDe)
   have hZD : Odd (Nat.card (center D)) := by
@@ -65,7 +68,7 @@ theorem neighbour_overgroup_minusPairTorus_four (hset : SeitzSetting G L)
     rw [Prod.mk.injEq] at h'
     omega
   exact UnitaryPilot.neighbour_overgroup_sum le_rfl hmf hcat hset.standardSetting.kProper
-    (F4Pilot.centralizer_ne_top_of_ne_bot hset.standardSetting.simple hset.standardSetting.nonab
+    (centralizer_ne_top_of_ne_bot hset.standardSetting.simple hset.standardSetting.nonab
       hXne) htX ht (hDC.trans inf_le_left) hDq hDm hZD hcomp hsyl hstd hnn
 
 end HR8
@@ -98,14 +101,14 @@ theorem graphField_neighbour_minusPairTorus_four (hset : SeitzSetting G L)
           (∀ x, φ x = x ^ 2 ^ f) ∧
           MulAut.congr eK (Kc.normalizerMonoidHom ⟨_, hsN⟩) =
             LinearFlag.fieldAut 4 K' φ * LinearFlag.dualAut 4 K' := by
-  have := LinearPilot.finite_of_card_eq_two_pow hKc
+  have := finite_of_card_eq_two_pow hKc
   have := LinearPilot.charP_two_of_card_eq_two_pow hKc
   obtain ⟨hcomp, -, -⟩ := neighbour_standard_minusPairTorus_of_seitzSetting_of_four_le hset
     hKc hq le_rfl hirr k e htC ht hX htX hDe
   obtain ⟨-, -, -, -, -, -, hDC, hDq, hZ, -⟩ :=
     neighbour_data_minusPairTorus_of_four_le hKc hq le_rfl hirr k e htC hX hDe
   have hDm : LieModel (D ⧸ center D) .PSU 4 2 f :=
-    LieType.CurtisTits.lieModel_of_mulEquiv
+    LieModel.of_mulEquiv
       ((QuotientGroup.quotientMulEquivOfEq hZ).trans QuotientGroup.quotientBot).symm
       (lieModel_map_minusPairPerp_four hKc hirr k e hDe)
   have hDm' := UnitaryPilot.lieModel_quotient_center_map_oddCore_of_isQuasisimple
@@ -163,14 +166,14 @@ theorem neighbourCore_minusPairTorus_four (hset : SeitzSetting G L)
             (q.comp (Subgroup.inclusion hDE)).range =
               ((D.subgroupOf (centralizer (X : Set G))).map
                 (QuotientGroup.mk' (oddCore (centralizer (X : Set G))))).subgroupOf Kc := by
-  have := LinearPilot.finite_of_card_eq_two_pow hKc
+  have := finite_of_card_eq_two_pow hKc
   have := LinearPilot.charP_two_of_card_eq_two_pow hKc
   obtain ⟨hcomp, hsyl, -⟩ := neighbour_standard_minusPairTorus_of_seitzSetting_of_four_le hset
     hKc hq le_rfl hirr k e htC ht hX htX hDe
   obtain ⟨-, -, -, -, -, -, hDC, hDq, hZ, -⟩ :=
     neighbour_data_minusPairTorus_of_four_le hKc hq le_rfl hirr k e htC hX hDe
   have hDm : LieModel (D ⧸ center D) .PSU 4 2 f :=
-    LieType.CurtisTits.lieModel_of_mulEquiv
+    LieModel.of_mulEquiv
       ((QuotientGroup.quotientMulEquivOfEq hZ).trans QuotientGroup.quotientBot).symm
       (lieModel_map_minusPairPerp_four hKc hirr k e hDe)
   have hDm' := UnitaryPilot.lieModel_quotient_center_map_oddCore_of_isQuasisimple
@@ -197,7 +200,7 @@ theorem neighbourCore_minusPairTorus_four (hset : SeitzSetting G L)
     obtain ⟨-, -, q, hqs, hqker, hkodd, hqapp⟩ := exists_surjective_neighbourCore_of_field htC ht
       hLt htX hD hDq hXo hsyl hKcomp hDK'.le hsN hout hOut
     refine ⟨hsN, hout, hZK, ⟨K', inferInstance, inferInstance, hK', eK, φ, hφ, hτ⟩, q, hqs,
-      LinearPilot.ker_eq_center_of_surjective_of_center_eq_bot hqs hqker hZK, hkodd, hqapp,
+      ker_eq_center_of_surjective_of_center_eq_bot hqs hqker hZK, hkodd, hqapp,
       exists_mem_normalizer_neighbourCore_comm htX hsN q hqapp, ?_⟩
     exact exists_injective_neighbourCore_restrict (hDC.trans inf_le_left) hDq hZ q hqker hqapp
   · exact absurd hKt hKt'

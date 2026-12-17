@@ -27,7 +27,6 @@ public import CFSG.LocalAnalysis.GLTheoremA.S12.Bridge
 public import CFSG.LocalAnalysis.GLTheoremA.S12.Prop123
 public import CFSG.LocalAnalysis.GLTheoremA.Sec5Setup
 public import CFSG.LocalAnalysis.GLTheoremB.Lemma911Proof
-public import CFSG.LocalAnalysis.SignalizerFunctor
 public import CFSG.Quasithin.Background.A3ComponentsAmbient
 public import CFSG.RankThree.PartTwo.Sec12.Notation
 public import CFSG.RankThree.PartTwo.Sec4.Item47Diag
@@ -35,9 +34,9 @@ public import CFSG.RankThree.PartTwo.Sec4.Item47Statement
 public import CFSG.RankThree.PartTwo.Sec4.Item47Witness
 public import CFSG.RankThree.PartTwo.Sec4.LThreePiItem411
 public import CFSG.RankThree.PartTwo.Sec4.ProjSLEquiv
-public import CFSG.SignalizerFunctorTheorem.Nonsolvable.SolComponent
 import CFSG.LocalAnalysis.ComponentClassification.BurgoynePSLInner
 import CFSG.LocalAnalysis.ComponentClassification.BurgoyneProjSlice
+public import CFSG.SignalizerFunctorTheorem.Nonsolvable.SolComponent.McBride
 
 public section
 
@@ -83,7 +82,7 @@ theorem canonLabel_of_quot_heldSU (hRig : GGLabelRigidInput) {J : Type} [Group J
       obtain ⟨b, rfl⟩ : ∃ b, a = b + 1 := ⟨a - 1, by omega⟩
       have hiso : GGLabelIso labJ ⟨.twA, b, m⟩ :=
         hRig labJ ⟨.twA, b, m⟩ (J ⧸ Subgroup.center J) hlab
-          (largeEvenInLambda2_twA hm (by omega) fun hb => by omega) hhas
+          (StandardType.ggTUClA_lambda2_twA hm (by omega) fun hb => by omega) hhas
           (ggHasLabel_twA hE (φ.trans ψ))
       refine Or.inr ?_
       rw [Y10GInnLin.canonLabel_eq_of_ggLabelIso hiso, Nat.add_sub_cancel]

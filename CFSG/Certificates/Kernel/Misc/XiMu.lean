@@ -3,6 +3,8 @@ module
 public import CFSG.Certificates.Kernel.Misc.XiBits
 public import CFSG.Certificates.Kernel.J4Q.BfsOrder
 public import Certificates.Data.CFSGNative.Fischer.Xi22
+import CFSG.Init.GetElem
+import CFSG.Shared.Init.Data.Array.Lemmas_2
 
 public section
 
@@ -146,13 +148,13 @@ theorem muStep_base {A : Array Flags} {v : Nat} {st : MSt} (hB : MBase A v st) {
     have hposne : ∀ x, x ≠ y → (st.1.set! y st.2.1.size)[x]! = st.1[x]! := fun x hx =>
       Array.getElem!_set!_ne _ _ _ _ (fun h => hx h.symm)
     have hptsne : ∀ i < st.2.1.size, (st.2.1.push y)[i]! = st.2.1[i]! := fun i hi =>
-      push_getElem!_lt _ _ hi
-    have hptsy : (st.2.1.push y)[st.2.1.size]! = y := push_getElem!_size _ _
+      get!_push_lt _ _ hi
+    have hptsy : (st.2.1.push y)[st.2.1.size]! = y := get!_push_eq _ _
     have hparne : ∀ i < st.2.1.size, (st.2.2.push h)[i]! = st.2.2[i]! := fun i hi =>
-      push_getElem!_lt _ _ (by rw [hB.parsz]; exact hi)
+      get!_push_lt _ _ (by rw [hB.parsz]; exact hi)
     have hparh : (st.2.2.push h)[st.2.1.size]! = h := by
       rw [← hB.parsz]
-      exact push_getElem!_size _ _
+      exact get!_push_eq _ _
     refine ⟨⟨?_, ?_, ?_, ?_, ?_, ?_, ?_⟩, ?_, ?_, ?_, ?_⟩
     · show (st.1.set! y st.2.1.size).size = 1408
       rw [Array.size_set!, hB.possz]
@@ -404,7 +406,7 @@ theorem muTreeOK_of {A : Array Flags} {v m : Nat} {E : Nat → Nat}
     obtain ⟨i, hi, rfl⟩ := (hC x).1 ⟨hx, h0, hv⟩
     exact hallV i hi
   unfold muTreeOK
-  simp only [Bool.and_eq_true, beq_iff_eq, decide_eq_true_eq, allIn_iff', Bool.or_eq_true,
+  simp only [Bool.and_eq_true, beq_iff_eq, decide_eq_true_eq, KS.PK.mth_allIn_iff, Bool.or_eq_true,
     Bool.not_eq_true']
   refine ⟨⟨⟨hB.sizePos, hB.parsz⟩, fun i _ hi => ?_⟩, fun i _ hi => ?_⟩
   · obtain ⟨a1, a2, a3, a4⟩ := hB.ptsC i hi

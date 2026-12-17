@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.OddStandard.HigherRank.YamadaG23.Y7NTr
 public import CFSG.LocalAnalysis.OddStandard.HigherRank.G2Three.FactsS
+import CFSG.Shared.Open.LocalVocabulary
 
 public section
 
@@ -20,26 +21,6 @@ structure SgFacts (S F : Subgroup G) (g : G) : Prop where
   g_norm : ∀ x ∈ S, g * x * g⁻¹ ∈ S
   cent_eq : centEl S g = F
   invol : ∀ y ∈ S, (y * g) ^ 2 = 1 → y ∈ centEl S g
-
-omit [Finite G] in
-private lemma isElemAbelian_top_iff {X : Subgroup G} :
-    IsElemAbelian 2 (⊤ : Subgroup X) ↔ IsElemAbelian 2 X := by
-  constructor
-  · intro h
-    refine ⟨IsMulCommutative.of_comm ?_, ?_⟩
-    · intro a b
-      exact congrArg Subtype.val
-        (h.1.is_comm.comm (⟨a, trivial⟩ : ↥(⊤ : Subgroup X)) ⟨b, trivial⟩)
-    · intro x hx
-      have hx2 := h.2 ⟨x, hx⟩ trivial
-      simpa using congrArg (fun z : X => (z : G)) hx2
-  · intro h
-    have := h.1
-    refine ⟨IsMulCommutative.of_comm ?_, ?_⟩
-    · intro a b
-      exact Subtype.ext (mul_comm' a.1 b.1)
-    · intro x _
-      exact Subtype.ext (h.2 (x : G) x.2)
 
 omit [Finite G] in
 private lemma isE_toSub {X : Subgroup G} (h : IsE 3 ↥X) :
@@ -101,7 +82,7 @@ theorem SgFacts.elemCover {S F : Subgroup G} {g : G} (h : SgFacts S F g) :
     · refine sup_le ?_ le_sup_right
       rw [← h.cent_eq]
       exact (show centEl S g ≤ S from inf_le_left).trans le_sup_left
-    · refine IsElemAbelian.sup_of_commute h.F_elem (isElemAbelian_zpowers h.g_sq) ?_
+    · refine IsElemAbelian.sup_of_commute h.F_elem (Quasithin.isElemAbelian_zpowers_of_pow_eq_one h.g_sq) ?_
       intro a ha b hb
       have haC : a ∈ Subgroup.centralizer ({g} : Set G) := by
         rw [← h.cent_eq] at ha

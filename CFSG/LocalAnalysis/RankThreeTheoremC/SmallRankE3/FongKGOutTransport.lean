@@ -1,25 +1,12 @@
 module
 
 public import CFSG.LocalAnalysis.RankThreeTheoremC.SmallRankE3.FongKGOutDefs
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
 namespace CFSG.LocalAnalysis.RankThreeTheoremC.SmallRankE3.FongOut
-
-theorem kg_congr_conj {G H : Type} [Group G] [Group H] (e : G ≃* H) (g : G) :
-    MulAut.congr e (MulAut.conj g) = MulAut.conj (e g) := by
-  apply MulEquiv.ext
-  intro x
-  change e (g * e.symm x * g⁻¹) = e g * x * (e g)⁻¹
-  rw [map_mul, map_mul, map_inv, e.apply_symm_apply]
-
-theorem kg_symm_apply {K K' : Type} [Group K] [Group K'] (e : K ≃* K') (σ' : MulAut K')
-    (k : K) : (MulAut.congr e).symm σ' k = e.symm (σ' (e k)) := by
-  obtain ⟨g, rfl⟩ : ∃ g : MulAut K, σ' = MulAut.congr e g :=
-    ⟨(MulAut.congr e).symm σ', ((MulAut.congr e).apply_symm_apply σ').symm⟩
-  rw [MulEquiv.symm_apply_apply]
-  change g k = e.symm (e (g (e.symm (e k))))
-  simp only [MulEquiv.symm_apply_apply]
 
 theorem kg_fix_eq {K K' : Type} [Group K] [Group K'] (e : K ≃* K') (σ' : MulAut K') :
     {k : K | (MulAut.congr e).symm σ' k = k} = e.symm '' {k' : K' | σ' k' = k'} := by
@@ -30,17 +17,6 @@ theorem kg_fix_eq {K K' : Type} [Group K] [Group K'] (e : K ≃* K') (σ' : MulA
     exact ⟨e k, e.symm_apply_eq.mp hk, e.symm_apply_apply k⟩
   · rintro ⟨k', hk', rfl⟩
     rw [e.apply_symm_apply, hk']
-
-theorem kg_normalizer_map {G H : Type} [Group G] [Group H] (φ : G ≃* H) (S : Subgroup G) {g : G}
-    (hg : g ∈ Subgroup.normalizer (S : Set G)) :
-    φ g ∈ Subgroup.normalizer ((S.map φ.toMonoidHom : Subgroup H) : Set H) := by
-  rw [Subgroup.mem_normalizer_iff] at hg ⊢
-  intro x
-  rw [Subgroup.mem_map_equiv, Subgroup.mem_map_equiv]
-  have key : φ.symm (φ g * x * (φ g)⁻¹) = g * φ.symm x * g⁻¹ := by
-    simp only [map_mul, map_inv, MulEquiv.symm_apply_apply]
-  rw [key]
-  exact hg (φ.symm x)
 
 theorem kgConcl_of_mulEquiv {K K' : Type} [Group K] [Group K'] (e : K ≃* K') {p : ℕ}
     (h : KGConcl K' p) : KGConcl K p := by
@@ -58,7 +34,7 @@ theorem kgConcl_of_mulEquiv {K K' : Type} [Group K] [Group K'] (e : K ≃* K') {
     rintro _ ⟨⟨s, hs, rfl⟩, y, hy⟩
     have hs' : s = MulAut.conj (e.symm y) := by
       apply (MulAut.congr e).injective
-      rw [kg_congr_conj, MulEquiv.apply_symm_apply]
+      rw [congr_conj', MulEquiv.apply_symm_apply]
       exact hy.symm
     have hmem : s ∈ S ⊓ (MulAut.conj : K →* MulAut K).range := ⟨hs, e.symm y, hs'.symm⟩
     rw [hSI, Subgroup.mem_bot] at hmem

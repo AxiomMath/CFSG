@@ -1,6 +1,8 @@
 module
 
 public import CFSG.HardMathSupport.Solomon.Coordinator.I28_14ClassNOrth
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.NumberTheory.NumberField.InfinitePlace.TotallyRealComplex
 
 public section
 
@@ -38,12 +40,12 @@ theorem s15k_norm_orth_span {V : Type} [AddCommGroup V] [Module (ZMod 2) V] [Fin
     by_contra hcon
     have h0 : ∀ x, QuadraticMap.polar Q x w = 0 := by
       intro x
-      rcases zmod2_eq_zero_or_one (QuadraticMap.polar Q x w) with h | h
+      rcases zmod2_cases (QuadraticMap.polar Q x w) with h | h
       · exact h
       · exact absurd ⟨x, h⟩ hcon
     exact hw0 (hQ.2 w (fun x => by simpa [hB, QuadraticMap.polarBilin_apply_apply] using h0 x))
   have hQx₀ : Q x₀ = 0 := by
-    rcases zmod2_eq_zero_or_one (Q x₀) with h | h
+    rcases zmod2_cases (Q x₀) with h | h
     · exact h
     · have := hw1 x₀ h
       rw [hx₀] at this
@@ -51,12 +53,12 @@ theorem s15k_norm_orth_span {V : Type} [AddCommGroup V] [Module (ZMod 2) V] [Fin
   have hT : ∀ z, QuadraticMap.polar Q z w = 0 → Q z = QuadraticMap.polar Q x₀ z := by
     intro z hz
     have h1 : Q (x₀ + z) = 0 := by
-      rcases zmod2_eq_zero_or_one (Q (x₀ + z)) with h | h
+      rcases zmod2_cases (Q (x₀ + z)) with h | h
       · exact h
       · have := hw1 _ h
         rw [QuadraticMap.polar_add_left, hx₀, hz] at this
         exact absurd this (by decide)
-    have h2 := i28_14_N_Q_add Q x₀ z
+    have h2 := q_add Q x₀ z
     rw [h1, hQx₀] at h2
     generalize Q z = a at h2 ⊢
     generalize QuadraticMap.polar Q x₀ z = b at h2 ⊢
@@ -66,7 +68,7 @@ theorem s15k_norm_orth_span {V : Type} [AddCommGroup V] [Module (ZMod 2) V] [Fin
       QuadraticMap.polar Q z z' = 0 := by
     intro z z' hz hz'
     have h1 := hT (z + z') (by rw [QuadraticMap.polar_add_left, hz, hz', add_zero])
-    have h2 := i28_14_N_Q_add Q z z'
+    have h2 := q_add Q z z'
     have h3 : QuadraticMap.polar Q x₀ (z + z') =
         QuadraticMap.polar Q x₀ (z + z') + QuadraticMap.polar Q z z' :=
       calc QuadraticMap.polar Q x₀ (z + z') = Q (z + z') := h1.symm
@@ -88,7 +90,7 @@ theorem s15k_norm_orth_span {V : Type} [AddCommGroup V] [Module (ZMod 2) V] [Fin
   have hrange : LinearMap.range φ = ⊤ := by
     rw [LinearMap.range_eq_top]
     intro c
-    rcases zmod2_eq_zero_or_one c with rfl | rfl
+    rcases zmod2_cases c with rfl | rfl
     · exact ⟨0, map_zero φ⟩
     · exact ⟨x₀, by rw [hφ, hx₀]⟩
   have hrn := LinearMap.finrank_range_add_finrank_ker φ
@@ -121,9 +123,9 @@ theorem s15k_norm_orth_abs {V : Type} [AddCommGroup V] [Module (ZMod 2) V] [Fini
   | mem v hv => rw [(key hv).1, hv]
   | zero => rw [map_zero, QuadraticMap.map_zero]
   | add x y _ _ h1 h2 =>
-    rw [map_add, i28_14_N_Q_add, i28_14_N_Q_add, h1, h2, hB]
+    rw [map_add, q_add, q_add, h1, h2, hB]
   | smul c x _ h1 =>
-    rcases zmod2_eq_zero_or_one c with rfl | rfl
+    rcases zmod2_cases c with rfl | rfl
     · rw [zero_smul, map_zero, QuadraticMap.map_zero]
     · rw [one_smul]
       exact h1

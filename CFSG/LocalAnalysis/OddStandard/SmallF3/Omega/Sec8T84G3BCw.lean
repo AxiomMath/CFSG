@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec8T84G3BRg
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -37,7 +38,7 @@ theorem sec8t84g3b_cent_sup {A B : Subgroup G} {y : G} (hAB : A ⊓ B = ⊥)
       (A ⊓ centralizer ({y} : Set G)) ⊔ (B ⊓ centralizer ({y} : Set G)) := by
   apply le_antisymm
   · rintro x ⟨hx, hxc⟩
-    obtain ⟨a, ha, b, hb, rfl⟩ := sec8t84g3b_mem_sup_comm hc hx
+    obtain ⟨a, ha, b, hb, rfl⟩ := exists_mul_of_mem_sup_of_comm hc hx
     have hxy : y * (a * b) = a * b * y := Subgroup.mem_centralizer_iff.mp hxc y rfl
     have h1 : (y * a * y⁻¹) * (y * b * y⁻¹) = a * b := by
       calc (y * a * y⁻¹) * (y * b * y⁻¹) = y * (a * b) * y⁻¹ := by group
@@ -74,7 +75,7 @@ theorem W_inf_Y (S : Sec8T84G3BSide G E E0 Y Y' V V' F F' P H)
     (hW : E ⊔ E0 = (V ⊔ F) ⊔ (V' ⊔ F')) : (E ⊔ E0) ⊓ Y ≤ V ⊔ F := by
   intro w hw
   have hw1 : w ∈ (V ⊔ F) ⊔ (V' ⊔ F') := hW ▸ hw.1
-  obtain ⟨u, hu, u', hu', rfl⟩ := sec8t84g3b_mem_sup_comm S.UU'_comm hw1
+  obtain ⟨u, hu, u', hu', rfl⟩ := exists_mul_of_mem_sup_of_comm S.UU'_comm hw1
   have hu'Y : u' ∈ Y := by
     have h1 := Y.mul_mem (Y.inv_mem (S.U_le_Y hu)) hw.2
     simpa using h1

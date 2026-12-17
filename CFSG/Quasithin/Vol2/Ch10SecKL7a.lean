@@ -40,11 +40,8 @@ theorem act_inv_act (γ : SL32) (x : M3) : act γ⁻¹ (act γ x) = x := by
 theorem act_injective (γ : SL32) : Function.Injective (act γ) := fun x y h => by
   rw [← act_inv_act γ x, h, act_inv_act]
 
-theorem mem_statedSL (g : GL (Fin 3) (ZMod 2)) : g ∈ StatedSL 3 (ZMod 2) :=
-  CFSG.Open.StatedAPI.mem_statedSL_zmod_two g
-
 @[expose] noncomputable def mkSL (A : Matrix (Fin 3) (Fin 3) (ZMod 2)) (h : A.det ≠ 0) : SL32 :=
-  ⟨Matrix.GeneralLinearGroup.mkOfDetNeZero A h, mem_statedSL _⟩
+  ⟨Matrix.GeneralLinearGroup.mkOfDetNeZero A h, S153E58.mem_statedSL_three_two _⟩
 
 theorem mat_mkSL (A : Matrix (Fin 3) (Fin 3) (ZMod 2)) (h : A.det ≠ 0) : mat (mkSL A h) = A :=
   rfl
@@ -157,11 +154,8 @@ theorem invariant_eq_bot_or_top (U : Subgroup M3) (hU : ∀ γ : SL32, ∀ u ∈
     · obtain ⟨γ, hγ⟩ := exists_act_eq (u : M3) y (fun h1 => hu1 (Subtype.ext h1)) hy
       exact hγ ▸ hU γ u u.2
 
-theorem statedSL_eq_top : StatedSL 3 (ZMod 2) = ⊤ :=
-  eq_top_iff.2 fun g _ => mem_statedSL g
-
 theorem card_SL32 : Nat.card SL32 = 168 := by
-  rw [Nat.card_congr ((MulEquiv.subgroupCongr statedSL_eq_top).trans Subgroup.topEquiv).toEquiv,
+  rw [Nat.card_congr ((MulEquiv.subgroupCongr LocalAnalysis.UniquenessCase.PartTwo.s16t3_special_statedSL_three_zmod_two_eq_top).trans Subgroup.topEquiv).toEquiv,
     Matrix.card_GL_field, ZMod.card]
   decide
 

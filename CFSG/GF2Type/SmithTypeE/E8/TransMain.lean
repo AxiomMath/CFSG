@@ -42,11 +42,11 @@ theorem commSp_eq_map_commQt {φ : S.Qt ≃ₗ[ZMod 2] (Fin e7Data.d →₀ ZMod
       CFSG.RankThree.OrthogonalInvolutions.mem_commSpace.2 ⟨φ.symm y, rfl⟩, ?_⟩
     have h := hint (φ.symm y)
     rw [LinearEquiv.apply_symm_apply] at h
-    rw [LinearEquiv.coe_coe, map_sub, ← h, LinearEquiv.apply_symm_apply]
+    rw [LinearEquiv.coe_toLinearMap, map_sub, ← h, LinearEquiv.apply_symm_apply]
   · rintro ⟨w, hw, rfl⟩
     obtain ⟨y, rfl⟩ := CFSG.RankThree.OrthogonalInvolutions.mem_commSpace.1 hw
     refine ⟨φ y, ?_⟩
-    rw [hint, LinearEquiv.coe_coe, map_sub]
+    rw [hint, LinearEquiv.coe_toLinearMap, map_sub]
 
 theorem smithE8E33_of_model (hrank : TwoRankMbar8 S) (hw : S.width = 28)
     {φ : S.Qt ≃ₗ[ZMod 2] (Fin e7Data.d →₀ ZMod 2)} {ψ : S.Mbar ≃* ↥(adjointGroup .E7 (ZMod 2))}
@@ -93,7 +93,7 @@ theorem smithE8E33_of_model (hrank : TwoRankMbar8 S) (hw : S.width = 28)
         (S.q.comp (φ.symm : (Fin e7Data.d →₀ ZMod 2) →ₗ[ZMod 2] S.Qt)) w = 0 := by
       intro w hw'
       obtain ⟨c, hc, hcQ, hcw⟩ := hcl2 w hw'
-      rw [comp_apply, LinearEquiv.coe_coe, ← hcw, LinearEquiv.symm_apply_apply,
+      rw [comp_apply, LinearEquiv.coe_toLinearMap, ← hcw, LinearEquiv.symm_apply_apply,
         S.q_cl_eq_zero_iff hcQ]
       obtain ⟨h, rfl⟩ := isConj_iff.mp hc
       rw [conj_pow, S.z_sq, mul_one, mul_inv_cancel]
@@ -102,7 +102,7 @@ theorem smithE8E33_of_model (hrank : TwoRankMbar8 S) (hw : S.width = 28)
       intro v hv
       rw [hcs] at hv
       obtain ⟨w, hw', rfl⟩ := hv
-      rw [comp_apply, LinearEquiv.coe_coe, LinearEquiv.coe_coe, LinearEquiv.symm_apply_apply]
+      rw [comp_apply, LinearEquiv.coe_toLinearMap, LinearEquiv.coe_toLinearMap, LinearEquiv.symm_apply_apply]
       exact hsing w hw'
     have hsoc := hconc.socle_of_ts _ hiso hwt hsing'
     refine exists_isConj_mem_Dl_of_socle hrank hw hxM hxQ hxz φ weightVec

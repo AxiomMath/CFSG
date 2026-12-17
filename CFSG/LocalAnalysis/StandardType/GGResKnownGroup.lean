@@ -61,3 +61,13 @@ theorem GGResCaseIQTwoInput.of_rest (h : GGResCaseIQTwoRestInput) (hFF : GGResFF
   · exact h G p B Bs x L D J y K hH hF hS hE ⟨hP.1, hP.2, hsh⟩
 
 end CFSG.StandardType
+
+end
+
+namespace CFSG.StandardType.ZS
+variable {p : ℕ} [Fact p.Prime] {U : Type} [AddCommGroup U] [Module (ZMod p) U]
+
+public theorem isRefl_iff_ggLinRefl (t : U ≃ₗ[ZMod p] U) : IsRefl p t ↔ GGLinRefl t :=
+  Iff.rfl
+
+end CFSG.StandardType.ZS

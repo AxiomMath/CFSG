@@ -174,7 +174,7 @@ theorem exists_commute_isometry_orderOf_seven [Finite E] (hE3 : ∀ e : E, e ^ 3
     (hb : b.Nondegenerate) (hbalt : b.IsAlt) (ρ : E →* Module.End (ZMod 2) V)
     (hρ : ∀ e : E, (∀ v, ρ e v = v) → e = 1) (hiso : ∀ e u v, b (ρ e u) (ρ e v) = b u v)
     (hE : Nat.card E = 3 ^ 4) :
-    ∃ a : E, a ≠ 1 ∧ ∃ T : V ≃ₗ[ZMod 2] V, T ∈ LinearMap.BilinForm.isometryGroup b ∧
+    ∃ a : E, a ≠ 1 ∧ ∃ T : V ≃ₗ[ZMod 2] V, T ∈ LinearMap.isometryGroup b ∧
       orderOf T = 7 ∧ ∀ x, T (ρ a x) = ρ a (T x) := by
   obtain ⟨a, ha, h6⟩ := exists_ne_one_six_le_finrank_Csub hE3 ρ hρ hE
   obtain ⟨e, f, hea, hfa, hee, hff, hef⟩ :=

@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.SeitzReduction.RankOneUnitaryCentralizerAut
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
 
 public section
 
@@ -56,7 +57,7 @@ theorem mem_sup_of_forall_conj_eq_of_card_sylow (h : U3Start G L f t T)
       _ = y⁻¹ * c * x := by group
   have e : c = y * (y⁻¹ * c) := by group
   rw [e]
-  exact mul_mem (mem_sup_left hy) (mem_sup_right hk)
+  exact mul_mem (Subgroup.mem_sup_left hy) (Subgroup.mem_sup_right hk)
 
 theorem exists_aut_of_card_sylow (h : U3Start G L f t T)
     (hS2 : ∀ S : Sylow 2 (centralizer (L : Set G)), Nat.card S = 2) :
@@ -113,7 +114,7 @@ theorem sq_mul_eq_of_card_sylow (h : U3Start G L f t T)
     have hbz : Commute b z :=
       commute_of_mem_zpowers hz (mem_centralizer_iff.mp h.mem_centralizer_szT₁ b hb)
     have hz2 : z ^ 2 = 1 := by
-      rcases mem_zpowers_involution_eq_one_or_eq h.sq_eq_one hz with rfl | rfl
+      rcases mem_zpowers_of_sq h.sq_eq_one hz with rfl | rfl
       · exact one_pow 2
       · exact h.sq_eq_one
     rw [hbz.mul_pow, hz2, mul_one]

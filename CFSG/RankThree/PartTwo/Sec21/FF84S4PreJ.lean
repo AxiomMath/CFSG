@@ -2,6 +2,7 @@ module
 
 public import CFSG.RankThree.PartTwo.Sec21.FF84S4PreSC
 public import CFSG.RankThree.PartTwo.Sec21.FF84S3B
+import CFSG.Mathlib.GroupTheory.GroupAction.Basic
 
 public section
 
@@ -50,17 +51,6 @@ theorem P₁_inf_P₂ (h : FF84Sec4 b L B K b₁ b₂) :
       Subgroup.eq_of_le_of_card_ge hC (by rw [h3, hc2])
     have hb : b₂ ∈ C := heq ▸ Subgroup.mem_zpowers b₂
     exact b₂_notin_E h ((Subgroup.zpowers_le.2 (bb₁sq_mem_E h)) hb.1)
-
-omit [Finite G] in
-theorem zpowers_sup_eq (x y : G) :
-    Subgroup.zpowers x ⊔ Subgroup.zpowers y = Subgroup.closure ({x, y} : Set G) := by
-  apply le_antisymm
-  · exact sup_le (Subgroup.zpowers_le.2 (Subgroup.subset_closure (by simp)))
-      (Subgroup.zpowers_le.2 (Subgroup.subset_closure (by simp)))
-  · refine (Subgroup.closure_le _).2 ?_
-    rintro z (rfl | hz)
-    · exact Subgroup.mem_sup_left (Subgroup.mem_zpowers _)
-    · rw [Set.mem_singleton_iff.1 hz]; exact Subgroup.mem_sup_right (Subgroup.mem_zpowers _)
 
 theorem S41_J (h23 : FF84_2_3) (h : FF84Sec4 b L B K b₁ b₂) {D₀ : Subgroup G}
     (hDD : D₀ ≤ Cen (b * b₁)) (hne : D₀ ≠ ⊤)

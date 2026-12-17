@@ -2,6 +2,14 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.CTUSol76SigPairs
 public import CFSG.LocalAnalysis.ComponentClassification.CTUSol76SigL39G
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating.KleinFour
+import CFSG.Mathlib.GroupTheory.SpecificGroups.KleinFour
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Pointwise
 
 public section
 
@@ -18,7 +26,7 @@ theorem exists_conj_le_of_sup_odd {M₀ M O : Subgroup G} (hM₀M : M₀ ≤ M)
     ∃ m ∈ M, A.map (MulAut.conj m).toMonoidHom ≤ M₀ := by
   classical
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have hprod := AS81.card_sup_mul_card_inf_of_le_normalizer_left hM₀O
+  have hprod := nfCard_sup_mul_card_inf hM₀O
   rw [hsup] at hprod
   set T := M₀.subgroupOf M with hT
   have hTcard : Nat.card T = Nat.card M₀ := by
@@ -46,38 +54,6 @@ theorem exists_conj_le_of_sup_odd {M₀ M O : Subgroup G} (hM₀M : M₀ ≤ M)
   rw [hT, mem_subgroupOf] at hmem
   simpa [MulAut.conj_apply] using hmem
 
-omit [Finite G] in
-theorem isKleinFour_map_conj {A : Subgroup G} (hA : IsKleinFour A) (g : G) :
-    IsKleinFour (A.map (MulAut.conj g).toMonoidHom) := by
-  refine isKleinFour_of_card_eq_four ?_ fun x hx => ?_
-  · rw [Subgroup.card_map_of_injective (MulAut.conj g).injective, hA.card_four]
-  · obtain ⟨v, hv, rfl⟩ := hx
-    rw [← map_pow, sq_eq_one_of_isKleinFour hA hv, map_one]
-
-omit [Finite G] in
-theorem map_conj_map_conj_inv (A : Subgroup G) (g : G) :
-    (A.map (MulAut.conj g⁻¹).toMonoidHom).map (MulAut.conj g).toMonoidHom = A := by
-  have h : (MulAut.conj g).toMonoidHom.comp (MulAut.conj g⁻¹).toMonoidHom = MonoidHom.id G := by
-    ext x
-    simp [MulAut.conj_apply, mul_assoc]
-  rw [Subgroup.map_map, h, Subgroup.map_id]
-
-omit [Finite G] in
-theorem map_conj_eq_of_mem_centralizer {U : Subgroup G} {g : G}
-    (hg : g ∈ centralizer (U : Set G)) : U.map (MulAut.conj g).toMonoidHom = U := by
-  ext x
-  constructor
-  · rintro ⟨y, hy, rfl⟩
-    show g * y * g⁻¹ ∈ U
-    have hgy : g * y = y * g := ((mem_centralizer_iff.mp hg) y hy).symm
-    rw [hgy, mul_inv_cancel_right]
-    exact hy
-  · intro hx
-    refine ⟨x, hx, ?_⟩
-    show g * x * g⁻¹ = x
-    have hgx : g * x = x * g := ((mem_centralizer_iff.mp hg) x hx).symm
-    rw [hgx, mul_inv_cancel_right]
-
 theorem exists_conj_le_inf_centralizer {K'' S U : Subgroup G} (hS2 : IsPGroup 2 S)
     (hU2 : IsPGroup 2 U) (hSU : S ≤ centralizer (U : Set G))
     (hSUQ : S ⊔ U ≤ coreActionKernel K'') {T : Subgroup G}
@@ -91,19 +67,19 @@ theorem exists_conj_le_inf_centralizer {K'' S U : Subgroup G} (hS2 : IsPGroup 2 
     centralizer_le (by exact_mod_cast le_sup_right)
   have hM₀M : M₀ ≤ K'' ⊓ centralizer (U : Set G) := inf_le_inf_left _ hCU
   have hM₀O : M₀ ≤ normalizer (O : Set G) := fun x hx =>
-    mem_normalizer_inf (le_normalizer_oddCoreIn K'' hx.1) (le_normalizer (hCU hx.2))
+    LocalAnalysis.WeakClosure81.seven_twelve_root_mem_normalizer_inf (le_normalizer_oddCoreIn K'' hx.1) (le_normalizer (hCU hx.2))
   have hOodd : Odd (Nat.card O) := Nat.coprime_two_left.mp
     (Nat.Coprime.coprime_dvd_right (card_dvd_of_le inf_le_left) (coprime_card_oddCoreIn K''))
   have hsup : M₀ ⊔ O = K'' ⊓ centralizer (U : Set G) := by
     refine le_antisymm (sup_le hM₀M (inf_le_inf_right _ (map_subtype_le _))) fun x hx => ?_
     have hxK : x ∈ oddCoreIn K'' ⊔ M₀ := by rw [sup_comm, hcov]; exact hx.1
-    obtain ⟨o, ho, k, hk, rfl⟩ := exists_mul_of_mem_sup_normalizer
+    obtain ⟨o, ho, k, hk, rfl⟩ := Quasithin.SBd8.mem_sup_of_le_normalizer
       (inf_le_left.trans (le_normalizer_oddCoreIn K'')) hxK
     have hoU : o ∈ centralizer (U : Set G) := by
       have e : o = o * k * k⁻¹ := by group
       rw [e]
       exact mul_mem hx.2 (inv_mem (hCU hk.2))
-    exact mul_mem (mem_sup_right ⟨ho, hoU⟩) (mem_sup_left hk)
+    exact mul_mem (Subgroup.mem_sup_right ⟨ho, hoU⟩) (Subgroup.mem_sup_left hk)
   exact exists_conj_le_of_sup_odd hM₀M hM₀O hOodd hsup hT hT2
 
 theorem wGroup_eq_of_hub (hq : QuasisimpleTwoPartInput)
@@ -126,7 +102,7 @@ theorem wGroup_eq_of_hub (hq : QuasisimpleTwoPartInput)
       (hS₀X.trans inf_le_right) (sup_le (hS₀X.trans (inf_le_left.trans hKQ'')) hUQ'') hTX
       (isPGroup_of_isKleinFour hT)
     set Tm := T.map (MulAut.conj m).toMonoidHom with hTm
-    have hTm4 := isKleinFour_map_conj hT m
+    have hTm4 := isKleinFour_map_conj_aux hT m
     have hCU : centralizer ((S₀ ⊔ U : Subgroup G) : Set G) ≤ centralizer (U : Set G) :=
       centralizer_le (by exact_mod_cast le_sup_right)
     have hCS : centralizer ((S₀ ⊔ U : Subgroup G) : Set G) ≤ centralizer (S₀ : Set G) :=
@@ -143,7 +119,7 @@ theorem wGroup_eq_of_hub (hq : QuasisimpleTwoPartInput)
         (wGroup S₀ U).map (MulAut.conj m⁻¹).toMonoidHom := by rw [h1]
     rw [map_wGroup, hUm, hW, hWm, hTm] at h2
     have h3 : (T.map (MulAut.conj m).toMonoidHom).map (MulAut.conj m⁻¹).toMonoidHom = T := by
-      have := map_conj_map_conj_inv T m⁻¹
+      have := map_conj_cancel T m⁻¹
       rwa [inv_inv] at this
     rwa [h3] at h2
   refine ⟨hT, fun S hS hSX => ?_⟩
@@ -205,8 +181,8 @@ theorem exists_isKleinFour_mem_center {P X : Subgroup G} (hX : IsKleinFour X) (h
     ∃ Z : Subgroup G, IsKleinFour Z ∧ Z ≤ P ∧ z ∈ Z ∧ ∃ x ∈ X, x ∈ Z ∧ x ≠ 1 := by
   by_cases hzX : z ∈ X
   · exact ⟨X, hX, hXP, hzX, z, hzX, hzX, fun h => by rw [h, orderOf_one] at hz2; norm_num at hz2⟩
-  · obtain ⟨x, hxX, hx1⟩ := exists_mem_ne_one_of_isKleinFour hX
-    have hx2 := orderOf_eq_two_of_isKleinFour hX hxX hx1
+  · obtain ⟨x, hxX, hx1⟩ := exists_ne_one_of_isKleinFour hX
+    have hx2 := Walter.Bender44.orderOf_eq_two_of_isKleinFour hX hxX hx1
     have hxz : x ≠ z := fun h => hzX (h ▸ hxX)
     refine ⟨closure {x, z}, UnbalancedGS.ReciprocalFusion.isKleinFour_closure_pair hx2 hz2
       (hzc x (hXP hxX)).symm hxz, ?_, subset_closure (Set.mem_insert_of_mem x rfl), x, hxX,
@@ -215,23 +191,6 @@ theorem exists_isKleinFour_mem_center {P X : Subgroup G} (hX : IsKleinFour X) (h
     rintro y (rfl | rfl)
     · exact hXP hxX
     · exact hzP
-
-theorem exists_central_involution_of_isPGroup {Q : Subgroup G} (hQ : IsPGroup 2 Q)
-    (hne : Q ≠ ⊥) : ∃ q ∈ Q, orderOf q = 2 ∧ ∀ q' ∈ Q, q * q' = q' * q := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have hnt : Nontrivial Q := (Subgroup.nontrivial_iff_ne_bot Q).2 hne
-  have hZ := hQ.center_nontrivial
-  have hZ2 : IsPGroup 2 (Subgroup.center Q) := hQ.to_subgroup _
-  obtain ⟨n, hn, hcard⟩ := hZ2.nontrivial_iff_card.1 hZ
-  have hdvd : 2 ∣ Nat.card (Subgroup.center Q) := by
-    rw [hcard]
-    exact dvd_pow_self 2 (by omega)
-  obtain ⟨x, hx⟩ := exists_prime_orderOf_dvd_card' 2 hdvd
-  refine ⟨((x : Q) : G), (x : Q).2, ?_, ?_⟩
-  · rw [Subgroup.orderOf_coe, Subgroup.orderOf_coe, hx]
-  · intro q' hq'
-    have := Subgroup.mem_center_iff.1 x.2 ⟨q', hq'⟩
-    exact congrArg Subtype.val this.symm
 
 theorem goodFour_of_le_pGroup (hq : QuasisimpleTwoPartInput)
     (hR1 : Lemma32ConditionTwoInputFor simpleAmbient) (hG : SimpleAmbient G)
@@ -270,14 +229,14 @@ theorem goodFour_map_conj {K K' : Subgroup G} (hK : K ∈ kStarComponents N)
   have hKk : K.map (MulAut.conj k⁻¹).toMonoidHom = K := mem_normalizer_iff_map_conj_eq.mp hkN
   have hCk : (centralizer ((U.map (MulAut.conj k).toMonoidHom : Subgroup G) : Set G)).map
       (MulAut.conj k⁻¹).toMonoidHom = centralizer (U : Set G) := by
-    rw [← map_centralizer (MulAut.conj k) U]
-    have := map_conj_map_conj_inv (centralizer (U : Set G)) k⁻¹
+    rw [← map_centralizer_subgroup (MulAut.conj k) U]
+    have := map_conj_cancel (centralizer (U : Set G)) k⁻¹
     rwa [inv_inv] at this
   have hSX : S ≤ K ⊓ centralizer (U : Set G) := le_inf
     (by rw [← hKk]; exact map_mono (hS'X.trans inf_le_left))
     (by rw [← hCk]; exact map_mono (hS'X.trans inf_le_right))
-  have h1 := hgood S (isKleinFour_map_conj hS' k⁻¹) hSX
-  have hSS' : S.map (MulAut.conj k).toMonoidHom = S' := map_conj_map_conj_inv S' k
+  have h1 := hgood S (isKleinFour_map_conj_aux hS' k⁻¹) hSX
+  have hSS' : S.map (MulAut.conj k).toMonoidHom = S' := map_conj_cancel S' k
   have hWk : W.map (MulAut.conj k).toMonoidHom = W := mem_normalizer_iff_map_conj_eq.mp hkW
   rw [← hSS', ← map_wGroup, h1, hWk]
 
@@ -308,10 +267,10 @@ theorem goodFour_of_le (hq : QuasisimpleTwoPartInput)
   obtain ⟨P, hPK', hP2, hVP, k, hkK', hUk⟩ :=
     exists_pGroup_conj_le hVK' (isPGroup_of_isKleinFour hV) hUK' (isPGroup_of_isKleinFour hU)
   have h1 := goodFour_of_le_pGroup hq hR1 hG hN hK hK' hne hK'' hK''K hK''K' hK''W hP2 hPK' hV
-    hVP (isKleinFour_map_conj hU k) hUk hgood
+    hVP (isKleinFour_map_conj_aux hU k) hUk hgood
   have h2 := goodFour_map_conj hK hK' hne h1 (inv_mem hkK') (inv_mem (hK'W hkK'))
   have h3 : (U.map (MulAut.conj k).toMonoidHom).map (MulAut.conj k⁻¹).toMonoidHom = U := by
-    have := map_conj_map_conj_inv U k⁻¹
+    have := map_conj_cancel U k⁻¹
     rwa [inv_inv] at this
   rwa [h3] at h2
 
@@ -337,7 +296,7 @@ theorem exists_sigPair_of_le_of_third (hq : QuasisimpleTwoPartInput)
   have htS : t ∈ centralizer ((X ⊔ U : Subgroup G) : Set G) := htY.2
   have htcX : t ∈ centralizer (X : Set G) := centralizer_le (by exact_mod_cast le_sup_left) htS
   have htU : t ∈ centralizer (U : Set G) := centralizer_le (by exact_mod_cast le_sup_right) htS
-  obtain ⟨hAe, hA8⟩ := isElemAbelian_sup_zpowers_two (isElemAbelian_of_isKleinFour hX) ht2 htX htcX
+  obtain ⟨hAe, hA8⟩ := isElemAbelian_sup_zpowers_two (GH74.GLS.Stage2.Signalizer.Odd87.isElemAbelian_of_isKleinFour hX) ht2 htX htcX
   have hAQ : X ⊔ zpowers t ≤ coreActionKernel Kb :=
     sup_le (hXK.trans (le_coreActionKernel_of_ne hKb hKa (Ne.symm hab)))
       (zpowers_le.mpr (mem_coreActionKernel_of_ne hKc hKb hcb htK))
@@ -385,7 +344,7 @@ theorem isGoodFor_of_third (hq : QuasisimpleTwoPartInput)
   have hUK' : U ≤ K' := hUY.trans inf_le_left
   have hUx : U ≤ centralizer ({x} : Set G) := by
     have h := hUY.trans inf_le_right
-    rwa [centralizer_zpowers_eq] at h
+    rwa [centralizer_zpowers'] at h
   have hxY : x ∈ K'' ⊓ centralizer (U : Set G) := mem_inf.mpr ⟨hx, mem_centralizer_iff.mpr
     fun u hu => mem_centralizer_singleton_iff.mp (hUx hu)⟩
   have hUQ'' : U ≤ coreActionKernel K'' := hUK'.trans (le_coreActionKernel_of_ne hK'' hK' hK''K')
@@ -474,9 +433,9 @@ theorem le_normalizer_wGroup_of_third (hq : QuasisimpleTwoPartInput)
       exact mul_mem (mul_mem hg (hEX he)) (inv_mem hg)
     have key : (wGroup B V).map (MulAut.conj g).toMonoidHom = wGroup B V := by
       rw [← hWE, map_wGroup, hVg, hWE]
-      exact hfree _ (isKleinFour_map_conj hE g) hEgX
+      exact hfree _ (isKleinFour_map_conj_aux hE g) hEgX
     exact mem_normalizer_iff_map_conj_eq.mpr key
-  · exact (oddCoreIn_le_of_isTwoComponentIn hK.1).trans
+  · exact (FooteLit.oddCoreIn_le_of_isTwoComponentIn hK.1).trans
       (oddCoreIn_le_normalizer_wGroup_of_mem hq hR1 hG hN hK hK' hne hV hVK' hBQ hBV hB hB8 hE hEB
         hEK hBN)
 

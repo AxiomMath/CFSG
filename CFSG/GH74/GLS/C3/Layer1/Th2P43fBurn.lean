@@ -3,6 +3,9 @@ module
 public import CFSG.GH74.GLS.C3.Layer1.Th2P43fCaseB
 public import CFSG.GH74.GLS.C3.Layer2.L5C7
 public import Certificates.Kernel.ThCent.Leaves
+import CFSG.Mathlib.Algebra.Group.Conj
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -14,35 +17,14 @@ open Subgroup CFSG CFSG.ABGLocalTools CFSG.GH74.GLS CFSG.GH74.GLS.C3.Layer1.Bk
 
 variable {G : Type} [Group G]
 
-omit [Group G] in
-theorem subgroup_le_or_le_of_forall {G : Type} [Group G] {H V V' : Subgroup G}
-    (h : ∀ y ∈ H, y ∈ V ∨ y ∈ V') : H ≤ V ∨ H ≤ V' := by
-  by_contra hcon
-  rw [not_or] at hcon
-  obtain ⟨h1, h2⟩ := hcon
-  obtain ⟨y₁, hy₁H, hy₁V⟩ := IsConcreteLE.not_le_iff_exists.1 h1
-  obtain ⟨y₂, hy₂H, hy₂V'⟩ := IsConcreteLE.not_le_iff_exists.1 h2
-  have hy₁V' : y₁ ∈ V' := (h y₁ hy₁H).resolve_left hy₁V
-  have hy₂V : y₂ ∈ V := (h y₂ hy₂H).resolve_right hy₂V'
-  rcases h (y₁ * y₂) (H.mul_mem hy₁H hy₂H) with hV | hV'
-  · apply hy₁V
-    have := V.mul_mem hV (V.inv_mem hy₂V)
-    simpa using this
-  · apply hy₂V'
-    have := V'.mul_mem (V'.inv_mem hy₁V') hV'
-    simpa using this
-
 theorem dichotomy_perm {g g' τ : Perm (Fin 7)} (hg : g = a7P 2 ∨ g = a7P 3)
     (hg' : g' = a7P 6 ∨ g' = a7P 7) (hτ : τ = swap 5 6 ∨ τ = a7P 1 * swap 5 6) :
-    (g * τ).support.card = τ.support.card ∨ (g' * τ).support.card = τ.support.card := by
+    (g * τ).supportFinset.card = τ.supportFinset.card ∨ (g' * τ).supportFinset.card = τ.supportFinset.card := by
   rcases hg with rfl | rfl <;> rcases hg' with rfl | rfl
   · exact a7P_dichotomy (Or.inl rfl) (Or.inl rfl) hτ
   · exact a7P_dichotomy (Or.inl rfl) (Or.inr rfl) hτ
   · exact a7P_dichotomy (Or.inr rfl) (Or.inl rfl) hτ
   · exact a7P_dichotomy (Or.inr rfl) (Or.inr rfl) hτ
-
-theorem isConj_conj_of {x t : G} (h : IsConj x t) (g : G) : IsConj x (g * t * g⁻¹) :=
-  h.trans (isConj_iff.2 ⟨g, rfl⟩)
 
 variable {x : G} {K T S : Subgroup G} {a z : G} {psi : G → Perm (Fin 7)}
 
@@ -65,24 +47,24 @@ theorem B_props [Finite G] {D : Subgroup G} (hD : IsFourSub (T ⊓ K) D) :
     rw [F.core.P_inf_conj] at this
     exact this
   refine ⟨sup_le (hD.1.trans inf_le_left) ((hDaP.trans (F.core.conj_le F.core.P_le))),
-    isElementaryAbelian_sup_of_commute hD.2.1 (isElementaryAbelian_conjugate hD.2.1 a) hcomm, ?_⟩
-  rw [card_sup_of_commute_of_disjoint hcomm hdisj, card_conjugate', hD.2.2]
+    isElementaryAbelian_sup_of_commute hD.2.1 (Generic.BProg.B2.T4.T4Basic.isElementaryAbelian_conjugate hD.2.1 a) hcomm, ?_⟩
+  rw [card_sup_of_commute_of_inf hcomm hdisj, Stage1.Thm3.Sec8.conjugate_card, hD.2.2]
 
 theorem R_four [Finite G] (hG : C3Hyp G) {y : G} (hs : Th2Std x y K T S)
     (e7 : kBar K ≃* alternatingGroup (Fin 7)) (hP2 : 2 ≤ pRank 2 ↥(T ⊓ K))
     (hQ4 : Nat.card ↥(T ⊓ CxK x K) = 4) :
     IsFourSub (T ⊓ K) (conjugate (T ⊓ CxK x K) a⁻¹) := by
   have hQP' := F.Q_le_conj hG hs e7 hP2 hQ4
-  refine ⟨?_, isElementaryAbelian_conjugate F.Q_el a⁻¹, by rw [card_conjugate', hQ4]⟩
+  refine ⟨?_, Generic.BProg.B2.T4.T4Basic.isElementaryAbelian_conjugate F.Q_el a⁻¹, by rw [Stage1.Thm3.Sec8.conjugate_card, hQ4]⟩
   intro r hr
-  rw [mem_conjugate_iff'] at hr
-  have := mem_conjugate_iff'.1 (hQP' hr)
+  rw [ASVolI.ChIJK.burnsideI2BN_mem_conjugate] at hr
+  have := ASVolI.ChIJK.burnsideI2BN_mem_conjugate.1 (hQP' hr)
   have e : a * (a⁻¹ * r * a⁻¹⁻¹) * a⁻¹ = r := by group
   rwa [e] at this
 
 omit F in
 theorem mem_R_iff {r : G} : r ∈ conjugate (T ⊓ CxK x K) a⁻¹ ↔ a⁻¹ * r * a ∈ T ⊓ CxK x K := by
-  rw [mem_conjugate_iff']
+  rw [ASVolI.ChIJK.burnsideI2BN_mem_conjugate]
   simp
 
 theorem psi_R [Finite G] {r : G} (hr : r ∈ conjugate (T ⊓ CxK x K) a⁻¹) : psi (a⁻¹ * r * a) = 1 := by
@@ -152,8 +134,8 @@ theorem exists_mixed_x [Finite G] (hG : C3Hyp G) {y : G} (hs : Th2Std x y K T S)
     · exact Or.inl h1
     · exact Or.inr h1
   have hsides := F.klein_sides hD hR hRD.symm hsD hs1 hsz hrR hr1 hrz
-  have hdich : (psi s * psi (a⁻¹ * s * a)).support.card = (psi (a⁻¹ * s * a)).support.card ∨
-      (psi r * psi (a⁻¹ * s * a)).support.card = (psi (a⁻¹ * s * a)).support.card := by
+  have hdich : (psi s * psi (a⁻¹ * s * a)).supportFinset.card = (psi (a⁻¹ * s * a)).supportFinset.card ∨
+      (psi r * psi (a⁻¹ * s * a)).supportFinset.card = (psi (a⁻¹ * s * a)).supportFinset.card := by
     rcases hsides with ⟨h1, h2⟩ | ⟨h1, h2⟩
     · exact dichotomy_perm h1 h2 hτ
     · exact (dichotomy_perm h2 h1 hτ).symm
@@ -187,8 +169,8 @@ theorem weakly_closed [Finite G] (hG : C3Hyp G) {y : G} (hs : Th2Std x y K T S)
     rw [hE]
     unfold conjugate
     simp only [inv_inv]
-  have hEel : CFSG.IsElementaryAbelian 2 ↥E := hEconj ▸ isElementaryAbelian_conjugate hBel g⁻¹
-  have hE16 : Nat.card ↥E = 16 := by rw [hEconj, card_conjugate', hB16]
+  have hEel : CFSG.IsElementaryAbelian 2 ↥E := hEconj ▸ Generic.BProg.B2.T4.T4Basic.isElementaryAbelian_conjugate hBel g⁻¹
+  have hE16 : Nat.card ↥E = 16 := by rw [hEconj, Stage1.Thm3.Sec8.conjugate_card, hB16]
   have hET : E ≤ T := F.core.le_T_of_elementary F.T_eq (fun n hn _ => F.S_cases n hn)
     (fun e he => ⟨hgS he, F.S_le_normalizer_T e (hgS he)⟩) hEel (by omega)
   obtain ⟨V, V₂, hV, hV₂, hEVV⟩ := F.E24 hET hEel hE16
@@ -206,7 +188,7 @@ theorem weakly_closed [Finite G] (hG : C3Hyp G) {y : G} (hs : Th2Std x y K T S)
     intro e heE hxe
     have he' : e ∈ V ⊔ conjugate V₂ a := hEVV ▸ heE
     obtain ⟨u, hu, q, hq, rfl⟩ :=
-      CFSG.GH74.GLS.C3.Layer1.Bk.mem_sup_of_commute hcommVV he'
+      LocalAnalysis.RankThreeTheoremC.u3l42_decomp hcommVV he'
     by_cases hu1 : u = 1
     · right
       rw [hu1, one_mul]
@@ -219,7 +201,7 @@ theorem weakly_closed [Finite G] (hG : C3Hyp G) {y : G} (hs : Th2Std x y K T S)
       rw [hq1, mul_one]
       exact hu
     · exfalso
-      have hwV₂ : a * q * a⁻¹ ∈ V₂ := mem_conjugate_iff'.1 hq
+      have hwV₂ : a * q * a⁻¹ ∈ V₂ := ASVolI.ChIJK.burnsideI2BN_mem_conjugate.1 hq
       have hmix := F.mixed_conj_v hD hR hRd hRD hV hV₂ hne hu hwV₂ hu1 hw1
       have e : tt a u (a * q * a⁻¹) = u * q := by
         unfold tt
@@ -249,7 +231,7 @@ theorem weakly_closed [Finite G] (hG : C3Hyp G) {y : G} (hs : Th2Std x y K T S)
       rw [hq1]
       simp [MulAut.conj_apply]
     · right
-      have hwD : a * q * a⁻¹ ∈ D := mem_conjugate_iff'.1 hq
+      have hwD : a * q * a⁻¹ ∈ D := ASVolI.ChIJK.burnsideI2BN_mem_conjugate.1 hq
       have hw1 : a * q * a⁻¹ ≠ 1 := by
         intro h
         apply hq1
@@ -261,14 +243,14 @@ theorem weakly_closed [Finite G] (hG : C3Hyp G) {y : G} (hs : Th2Std x y K T S)
         rwa [e] at this
       simpa [MulAut.conj_apply] using isConj_conj_of hqx g
   have hD₁V : D₁ ≤ V ∨ D₁ ≤ conjugate V₂ a := by
-    refine subgroup_le_or_le_of_forall (fun e he => ?_)
+    refine le_or_le_of_forall (fun e he => ?_)
     rcases hD₁x e he with h1 | h1
     · left
       rw [h1]
       exact one_mem _
     · exact hxcl e (hD₁E he) h1
   have hD₂V : D₂ ≤ V ∨ D₂ ≤ conjugate V₂ a := by
-    refine subgroup_le_or_le_of_forall (fun e he => ?_)
+    refine le_or_le_of_forall (fun e he => ?_)
     rcases hD₂x e he with h1 | h1
     · left
       rw [h1]
@@ -307,11 +289,11 @@ theorem weakly_closed [Finite G] (hG : C3Hyp G) {y : G} (hs : Th2Std x y K T S)
     have := Subgroup.card_le_of_le hEW
     omega
   have hVc : Nat.card ↥V = 4 := hV.2.2
-  have hV₂c : Nat.card ↥(conjugate V₂ a) = 4 := by rw [card_conjugate', hV₂.2.2]
+  have hV₂c : Nat.card ↥(conjugate V₂ a) = 4 := by rw [Stage1.Thm3.Sec8.conjugate_card, hV₂.2.2]
   rcases hD₁V with h1 | h1 <;> rcases hD₂V with h2 | h2
   · exact hE16' V hVc (by rw [hEsup]; exact sup_le h1 h2)
   ·
-    have hwV₂ : a * e₂ * a⁻¹ ∈ V₂ := mem_conjugate_iff'.1 (h2 he₂D)
+    have hwV₂ : a * e₂ * a⁻¹ ∈ V₂ := ASVolI.ChIJK.burnsideI2BN_mem_conjugate.1 (h2 he₂D)
     have hmix := F.mixed_conj_v hD hR hRd hRD hV hV₂ hne (h1 he₁D) hwV₂ hs1' (by
       intro h
       apply hs2'
@@ -324,7 +306,7 @@ theorem weakly_closed [Finite G] (hG : C3Hyp G) {y : G} (hs : Th2Std x y K T S)
     rw [e] at hmix
     exact hxv (hmx.trans hmix)
   ·
-    have hwV₂ : a * e₁ * a⁻¹ ∈ V₂ := mem_conjugate_iff'.1 (h1 he₁D)
+    have hwV₂ : a * e₁ * a⁻¹ ∈ V₂ := ASVolI.ChIJK.burnsideI2BN_mem_conjugate.1 (h1 he₁D)
     have hmix := F.mixed_conj_v hD hR hRd hRD hV hV₂ hne (h2 he₂D) hwV₂ hs2' (by
       intro h
       apply hs1'
@@ -350,7 +332,7 @@ theorem fuses_case_a [Finite G] (hG : C3Hyp G) {y : G} (hs : Th2Std x y K T S)
   have hBS : D ⊔ conjugate D a ≤ S := hBT.trans F.core.T_le_S
   have hxB : x ∈ D ⊔ conjugate D a := by
     refine Subgroup.mem_sup_right ?_
-    rw [mem_conjugate_iff', F.a_x]
+    rw [ASVolI.ChIJK.burnsideI2BN_mem_conjugate, F.a_x]
     exact F.z_mem_four hD
   obtain ⟨n, hn, hnx⟩ := C3.Layer2.L5.burnside_weak S (D ⊔ conjugate D a) F.core.S_pgroup hSyl hBS
     (forall_of_isElementaryAbelian hBel).1

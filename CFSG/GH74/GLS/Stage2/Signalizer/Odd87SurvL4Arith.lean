@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentInitial.LinearHigherGraphFieldInvolution
+import CFSG.Mathlib.Algebra.Star.Rat
 
 public section
 
@@ -17,7 +18,7 @@ theorem exists_pow_frob {F : Type} [Field F] [Finite F] {p f : ℕ} (hp : p.Prim
   rw [← hφfin.mem_powers_iff_mem_zpowers] at hmem
   obtain ⟨k, hk⟩ := hmem
   refine ⟨k, fun x => ?_⟩
-  rw [← hk, pow_apply_of_frobenius hφ]
+  rw [← hk, frob_pow_apply hφ]
 
 theorem exists_pow_four_of_frob {F : Type} [Field F] [Finite F] {p f : ℕ} (hp : p.Prime)
     (hp2 : p ≠ 2) (hfodd : Odd f) (hcard : Nat.card F = p ^ f) (k : ℕ) (a : Fˣ) :

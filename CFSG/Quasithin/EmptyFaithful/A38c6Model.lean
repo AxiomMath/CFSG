@@ -6,6 +6,9 @@ public import CFSG.Quasithin.EmptyFaithful.A38c6VSub
 public import CFSG.Quasithin.EmptyFaithful.A38c6Classes
 public import CFSG.Quasithin.EmptyFaithful.A38c6B3Classes
 public import CFSG.Quasithin.EmptyFaithful.A38c6TStruct
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Shared.LocalAnalysis.QuasithinUnique.Defs_3
+import CFSG.Shared.Quasithin.Background.B3Named
 
 public section
 
@@ -14,29 +17,6 @@ open CFSG.Open CFSG.QuasithinUnique CFSG.Quasithin CFSG.Quasithin.A38c5 CFSG.Qua
 namespace CFSG.Quasithin.A38c6
 
 open CFSG.Quasithin.B3
-
-private theorem exists_conj_of_isSylowTwoOf_top {X : Type} [Group X] [Finite X] {S₁ S₂ : Subgroup X}
-    (h₁ : IsSylowTwoOf S₁ ⊤) (h₂ : IsSylowTwoOf S₂ ⊤) :
-    ∃ g : X, S₁.map (MulAut.conj g).toMonoidHom = S₂ := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have hidx : ∀ S : Subgroup X, IsSylowTwoOf S ⊤ → ¬ 2 ∣ S.index := by
-    intro S hS
-    have := hS.2.2
-    rwa [show (S.subgroupOf ⊤).index = S.index from Subgroup.relIndex_top_right S] at this
-  let P₁ : Sylow 2 X := h₁.2.1.toSylow (hidx S₁ h₁)
-  let P₂ : Sylow 2 X := h₂.2.1.toSylow (hidx S₂ h₂)
-  obtain ⟨g, hg⟩ := MulAction.exists_smul_eq X P₁ P₂
-  refine ⟨g, ?_⟩
-  have h := congrArg (fun T : Sylow 2 X => (T : Subgroup X)) hg
-  rw [Sylow.coe_subgroup_smul, Subgroup.pointwise_smul_def] at h
-  exact h
-
-private theorem isSylowTwoOf_top_of_sylow {X : Type} [Group X] [Finite X] (T : Sylow 2 X) :
-    IsSylowTwoOf (T : Subgroup X) ⊤ := by
-  refine ⟨le_top, T.isPGroup, ?_⟩
-  show ¬ 2 ∣ (T : Subgroup X).relIndex ⊤
-  rw [Subgroup.relIndex_top_right]
-  exact T.not_dvd_index
 
 theorem exists_s8_model
     {W : Type} [CommGroup W] [Finite W] (hW : ∀ w : W, w ^ 2 = 1) (q : W → ZMod 2)
@@ -67,14 +47,14 @@ theorem exists_s8_model
     rw [this, Subgroup.map_id]
   obtain ⟨-, ⟨T, hTm, -, -, hTs⟩, -⟩ := B3.B3_2_6
   have hTD : B3.Dsub 8 ≤ (T : Subgroup (B3.Gp 8)) := hTm 4 (by norm_num)
-  have hTsyl : IsSylowTwoOf (T : Subgroup (B3.Gp 8)) ⊤ := isSylowTwoOf_top_of_sylow T
+  have hTsyl : IsSylowTwoOf (T : Subgroup (B3.Gp 8)) ⊤ := H13.L32A.C.SkPf.isSylowTwoOf_sylow T
   have hS₀le : S₀ ≤ ψ₀.range := hψ₀range ▸ hS.1
   have hT₀ : IsSylowTwoOf (S₀.comap ψ₀) ⊤ := by
     have h1 : IsSylowTwoOf ((S₀.comap ψ₀).map ψ₀) ((⊤ : Subgroup (B3.Gp 8)).map ψ₀) := by
       rw [Subgroup.map_comap_eq_self hS₀le, ← MonoidHom.range_eq_map, hψ₀range]
       exact hS
     exact (isSylowTwoOf_map_iff ψ₀ hψ₀inj _ _).1 h1
-  obtain ⟨g, hg⟩ := exists_conj_of_isSylowTwoOf_top hTsyl hT₀
+  obtain ⟨g, hg⟩ := H13.L32A.C.SkPf.exists_map_conj_eq hTsyl hT₀
   set cj : B3.Gp 8 →* B3.Gp 8 := (MulAut.conj g).toMonoidHom with hcj
   have hcjinj : Function.Injective cj := (MulAut.conj g).injective
   set ψ : B3.Gp 8 →* MulAut W := ψ₀.comp cj with hψ
@@ -119,7 +99,7 @@ theorem exists_s8_model
     exact hK
   have hTN : (T : Subgroup (B3.Gp 8)) ≤ Subgroup.normalizer ((K₀.comap ψ : Subgroup (B3.Gp 8)) :
       Set (B3.Gp 8)) := by
-    refine (map_le_normalizer_map_iff ψ hψinj _ _).1 ?_
+    refine (SimsD1.TransGrp.le_normalizer_map_iff ψ hψinj _ _).1 ?_
     rw [hK₀e, hSψ]
     exact hSK
   refine ⟨ψ, η, T, K₀.comap ψ, hψinj, hψη, hψrange, hTsyl, hTD, hSψ, hL₈, hK₈.1.1, hK₈, hTN,
@@ -174,7 +154,7 @@ theorem nonstrong_data
     have h2 := hmin (B.map ψ) h1 ((htr B hBT).2 hB)
     rw [← hA₀eq] at h2
     exact Subgroup.map_injective hψinj h2
-  obtain ⟨B, hB, hKeq, hTB⟩ := parabolic_classification hTsyl (dsub_eq_D8 ▸ hTD) hK₈A hK₈max hTN
+  obtain ⟨B, hB, hKeq, hTB⟩ := parabolic_classification hTsyl (b3c_dsub_eq ▸ hTD) hK₈A hK₈max hTN
   have hAB : A ≤ PStab B := hAT.trans hTB
   have hsw : ∀ a b : Fin 8, a ≠ b → IsOffG 8 Mod.ut0 (Subgroup.zpowers (Equiv.swap a b)) :=
     fun a b hab => ((B3.B3_2_6).1 _).2
@@ -253,7 +233,7 @@ theorem strong_data'
   · rw [hD, hL₈]
     intro hle
     have h := (Subgroup.map_le_map_iff_of_injective hψinj).1 hle
-    rw [dsub_eq_D8] at h
+    rw [b3c_dsub_eq] at h
     exact swap01_mem_D8_not_alt.2 (h swap01_mem_D8_not_alt.1)
 
 
@@ -274,13 +254,13 @@ theorem hat_facts
       (∃ g ∈ S₀, ∃ h ∈ S₀, g * h * g⁻¹ * h⁻¹ ∉ pCoreOf 2 (oPrimeResidualOf 3 K₀ ⊔ S₀)) := by
   obtain ⟨ψ, η, T, K₈, hψinj, hψη, hψrange, hTsyl, hTD, hSψ, hL₈, hK₈A, hK₈max, hTN, hK₀e, -⟩ :=
     exists_s8_model hW q hq hnd E hE hEq hcard hS hLΩ hLn hLp hL1 hK hSK
-  have hD8 : D8 ≤ T := dsub_eq_D8 ▸ hTD
+  have hD8 : D8 ≤ T := b3c_dsub_eq ▸ hTD
   obtain ⟨B, hB, hKeq, hTB⟩ := parabolic_classification hTsyl hD8 hK₈A hK₈max hTN
   have hTSmu : T ≤ Smu := le_Smu_of_D8_le hTsyl.2.1 hD8
   have hTSP : T ≤ Smu ⊓ PStab B := le_inf hTSmu hTB
   have hP : pCoreOf 2 (oPrimeResidualOf 3 K₀ ⊔ S₀) = (Vsub B).map ψ := by
     rw [← hSψ, hK₀e, ← map_oPrimeResidualOf ψ 3 Nat.prime_three, ← Subgroup.map_sup,
-      pCoreOf_map_of_injective 2 ψ hψinj, hKeq, pCoreOf_eq_Vsub hB hTB]
+      LocalAnalysis.RankThreeTheoremC.SmallRankE3.FongLevi.pCoreOf_map_injective 2 ψ hψinj, hKeq, pCoreOf_eq_Vsub hB hTB]
   have hcardT : Nat.card ↥T = 2 ^ 7 := card_isSylowTwoOf hTsyl
   have hcardS : Nat.card ↥S₀ = 2 ^ 7 := by
     rw [← hSψ, Subgroup.card_map_of_injective hψinj]

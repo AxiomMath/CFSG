@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Lin2.Derived
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Lin2.Module
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Shared.GroupTheory.ElementaryAbelianTransport_2
 
 public section
 
@@ -26,12 +28,12 @@ theorem lemma2_4_16 (h8 : Lemma2_4_8) (h11 : Lemma2_4_11) (h244 : Lemma244) : Le
     · right; exact ⟨hc, by simp [hZ, lin2Z, hc]⟩
   have hRL : thompsonJ S ≤ L := hRsyl.1
   have hUL : blockU L ≤ L := blockU_le L
-  have hRS : thompsonJ S ≤ S := thompsonJ_le_self S
+  have hRS : thompsonJ S ≤ S := Setup.Campbell.thompsonJ_le_self' S
   have hRH : thompsonJ S ≤ H := hRS.trans hcfg.S_le_H
   have hUnH : H ≤ Subgroup.normalizer ((blockU L : Subgroup G) : Set G) := by
     rw [hUQ]; exact hcfg.H_le_normalizer_Q
   have hZLeq : blockZ L = centerOf L := blockZ_eq_centerOf hcfg.charTwo_L hOL
-  have hZLU : centerOf L ≤ blockU L := hZLeq ▸ blockZ_le_blockU L
+  have hZLU : centerOf L ≤ blockU L := hZLeq ▸ H13.Ch4.G2Ru.blockZ_le_blockU L
   have hlin := hcfg.lin2
   have hcardR : Nat.card (thompsonJ S) = Nat.card (blockU L) * 2 ^ n := by
     have := lin2_card_sylow hlin hRsyl
@@ -49,7 +51,7 @@ theorem lemma2_4_16 (h8 : Lemma2_4_8) (h11 : Lemma2_4_11) (h244 : Lemma244) : Le
     have hle : conjR (blockU L) x ≤ Subgroup.normalizer ((blockU L : Subgroup G) : Set G) := by
       refine le_trans ?_ (hRH.trans hUnH)
       rw [hRsup]; exact le_sup_right
-    have h1 := card_sup_mul_card_inf hle
+    have h1 := LocalAnalysis.UniquenessCase.PartTwo.s16t3_card_sup_mul_card_inf_of_le_normalizer hle
     rw [sup_comm, ← hRsup, inf_comm, ← hZR x hx hxS, card_conjR, hcardR] at h1
     have : Nat.card (blockU L) * (Nat.card (centerOf (thompsonJ S)) * 2 ^ n) =
         Nat.card (blockU L) * Nat.card (blockU L) := by
@@ -64,7 +66,7 @@ theorem lemma2_4_16 (h8 : Lemma2_4_8) (h11 : Lemma2_4_11) (h244 : Lemma244) : Le
       S ≤ Subgroup.normalizer (Z : Set G) := by
     rcases hZcases with ⟨hc, hZe⟩ | ⟨hc, hZe⟩
     · have hel : IsElemAbelian 2 (centerOf (thompsonJ S)) := by
-        refine IsElemAbelian.mono ?_ (h7 x₀ hx₀T hx₀S).1
+        refine Fan86.Sigma3.elem_mono ?_ (h7 x₀ hx₀T hx₀S).1
         rw [hZR x₀ hx₀T hx₀S]; exact inf_le_left
       have hcZ : Nat.card (centerOf (thompsonJ S)) = 2 ^ n := by
         have h1 := hcardZR x₀ hx₀T hx₀S
@@ -134,7 +136,7 @@ theorem lemma2_4_16 (h8 : Lemma2_4_8) (h11 : Lemma2_4_11) (h244 : Lemma244) : Le
         intro y hy
         exact Subgroup.mem_centralizer_iff.1 hzc.2 y (hZR' hy).1
       have hinf : conjR Z x ⊓ Z = ⊥ := by rw [inf_comm]; exact hTI
-      have h1 := card_sup_mul_card_inf hnorm
+      have h1 := LocalAnalysis.UniquenessCase.PartTwo.s16t3_card_sup_mul_card_inf_of_le_normalizer hnorm
       rw [hinf, Subgroup.card_bot, mul_one, card_conjR, hZcard] at h1
       have hcR : Nat.card (centerOf (thompsonJ S)) = 2 ^ (2 * n) := by
         have h2 := hcardZR x hx hxS
@@ -173,7 +175,7 @@ theorem lemma2_4_16 (h8 : Lemma2_4_8) (h11 : Lemma2_4_11) (h244 : Lemma244) : Le
     have h1 := hWconj g⁻¹ (L.inv_mem hg)
     rw [conjR_le_iff, inv_inv] at h1
     exact mem_conjR.1 (h1 hy)
-  have hWnormL := le_normalizer_of_conj_mem hWnorm
+  have hWnormL := le_normalizer_of_forall_conj hWnorm
   have hirr := hcfg.short.2.2.2.2
   have hZLcentral : L ≤ Subgroup.normalizer ((blockZ L : Subgroup G) : Set G) := by
     intro g hg
@@ -182,7 +184,7 @@ theorem lemma2_4_16 (h8 : Lemma2_4_8) (h11 : Lemma2_4_11) (h244 : Lemma244) : Le
     intro z hz
     exact (Subgroup.mem_centralizer_iff.1 hz.2 g hg).symm
   have hW' := hirr.2 ((⨆ ℓ : L, conjR (conjR Z x) (ℓ : G)) ⊔ blockZ L) le_sup_right
-    (sup_le hWU (blockZ_le_blockU L)) (fun g hg => Subgroup.inf_normalizer_le_normalizer_sup _ _
+    (sup_le hWU (H13.Ch4.G2Ru.blockZ_le_blockU L)) (fun g hg => Subgroup.inf_normalizer_le_normalizer_sup _ _
       ⟨hWnormL hg, hZLcentral hg⟩)
   have hZxW : conjR Z x ≤ ⨆ ℓ : L, conjR (conjR Z x) (ℓ : G) := by
     have := le_iSup (fun ℓ : L => conjR (conjR Z x) (ℓ : G)) ⟨1, L.one_mem⟩

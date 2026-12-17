@@ -2,6 +2,10 @@ module
 
 public import CFSG.GH74.Uniqueness.SU.KI6BCent
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.External.Hall.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.GroupTheory.LocalCores.Components
+import CFSG.Shared.LocalAnalysis.SectionRank.PRank
+import CFSG.Shared.Mathlib.GroupTheory.NoncommCoprod
 
 public section
 
@@ -30,21 +34,6 @@ theorem Cfg.normal_of_unique (h : Cfg H T H₀) (hFH : generalizedFitting H ⊔ 
   rw [heq] at hmem
   exact hmem
 
-omit [Finite H] in
-theorem centralizer_normal_of_normal {K : Subgroup H} (hK : K.Normal) :
-    (centralizer (K : Set H)).Normal := by
-  constructor
-  intro n hn g
-  rw [Subgroup.mem_centralizer_iff] at hn ⊢
-  intro k hk
-  have hk' : g⁻¹ * k * g ∈ K := by
-    have := hK.conj_mem k hk g⁻¹
-    simpa using this
-  have h1 := hn _ hk'
-  calc k * (g * n * g⁻¹) = g * ((g⁻¹ * k * g) * n) * g⁻¹ := by group
-    _ = g * (n * (g⁻¹ * k * g)) * g⁻¹ := by rw [h1]
-    _ = (g * n * g⁻¹) * k := by group
-
 
 theorem Cfg.cent_inf_fitting_le (F : KI6BFacts) (h : Cfg H T H₀)
     (hr : ∀ L : Subgroup H, IsComponent L → Open.pRank 2 L ≤ 1) {t : H} (htc : t ∈ center H)
@@ -60,7 +49,7 @@ theorem Cfg.cent_inf_fitting_le (F : KI6BFacts) (h : Cfg H T H₀)
     refine sSup_le fun K' hK' x hx => ?_
     rw [Subgroup.mem_centralizer_iff]
     intro k hk
-    exact components_commute hK₁ hK'.1 (fun h' => hK'.2 h'.symm) k hk x hx
+    exact RankThree.GF2n.Stroth80.comm_of_ne_component hK₁ hK'.1 (fun h' => hK'.2 h'.symm) k hk x hx
   have hlayer : layer H = K₁ ⊔ E' := by
     apply le_antisymm
     · refine sSup_le fun L hL => ?_
@@ -74,12 +63,12 @@ theorem Cfg.cent_inf_fitting_le (F : KI6BFacts) (h : Cfg H T H₀)
     intro x hx
     exact (h.pCore_comm_layer hq (component_le_layer hK₁ hx)).symm
   have hAC : pCore 2 H ⊔ E' ≤ centralizer (K₁ : Set H) := sup_le hQC hE'C
-  have hAH : pCore 2 H ⊔ E' ≤ H₀ := sup_le ((Cfg.pCore_le_T T).trans h.sylow_le) hE'H
+  have hAH : pCore 2 H ⊔ E' ≤ H₀ := sup_le ((Lemma37.QuasisimpleCore.BaseConfig.twoCore_le_sylow T).trans h.sylow_le) hE'H
   have hF : generalizedFitting H = (pCore 2 H ⊔ E') ⊔ K₁ := by
     rw [generalizedFitting, hfit, hlayer, sup_comm K₁ E', ← sup_assoc]
   intro n ⟨hnC, hnF⟩
   rw [hF] at hnF
-  obtain ⟨a, ha, b, hb, rfl⟩ := SU1.mem_sup_of_commute
+  obtain ⟨a, ha, b, hb, rfl⟩ := mem_sup_of_comm
     (fun a ha b hb => (Subgroup.mem_centralizer_iff.mp (hAC ha) b hb).symm) hnF
   have hbC : b ∈ centralizer (K₁ : Set H) := by
     have h1 : b = a⁻¹ * (a * b) := by group
@@ -121,7 +110,7 @@ theorem Cfg.centralizer_component_le (F : KI6BFacts) (h : Cfg H T H₀)
     exact hne (huniq K₂ h2 hnot)
   have hNH := h.cent_inf_fitting_le F hr htc ht2 hK₁ hoth
   have hCn : (centralizer (K₁ : Set H)).Normal := centralizer_normal_of_normal hKn
-  have hFn : (generalizedFitting H).Normal := generalizedFitting_normal
+  have hFn : (generalizedFitting H).Normal := ComponentClassification.AS76b.generalizedFitting_normal
   set N : Subgroup H := centralizer (K₁ : Set H) ⊓ generalizedFitting H with hNdef
   have hNn : N.Normal := inferInstance
   let P : Sylow 2 ↥N := CFSG.BenderSuzuki.External.hallSylowSubgroupOfNormal T N

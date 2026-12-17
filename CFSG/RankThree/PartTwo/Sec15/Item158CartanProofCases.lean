@@ -18,6 +18,7 @@ import CFSG.RankThree.PartTwo.Sec6.Item612Plus
 import CFSG.RankThree.PartTwo.KFacts.KS14Orders
 import CFSG.RankThree.PartTwo.Sec13.Item13K410
 import CFSG.LocalAnalysis.ComponentInitial.QuasisimpleRankOne
+import CFSG.Shared.RankThree.PartTwo.Sec13.Item13Models
 
 public section
 
@@ -55,7 +56,7 @@ theorem exists_model {c : G} {L : Subgroup G} (hL : L ∈ thetaComponentsAt 3 c)
     ∃ (π : Bool) (K : Type) (_ : Field K), Sec4.PiField π p e K ∧ Sec4.ModThree π (p ^ e) ∧
       2 < p ^ e ∧ Nonempty (↥L ⧸ aschbacherSolvableCore 3 ↥L ≃*
         projImage (Sec4.slPi π 3 (p ^ e) K)) := by
-  obtain ⟨π, K, _, hK, hq, ⟨φ⟩⟩ := exists_projImage_model he hL3
+  obtain ⟨π, K, _, hK, hq, ⟨φ⟩⟩ := L3Proof.exists_model_of_isoLThreePi he hL3
   refine ⟨π, K, inferInstance, hK, hq, ?_, ⟨φ⟩⟩
   have hp : p.Prime := Fact.out
   have h2 : 2 ≤ p ^ e := hp.two_le.trans (Nat.le_self_pow (by omega) p)
@@ -72,7 +73,7 @@ theorem exists_model {c : G} {L : Subgroup G} (hL : L ∈ thetaComponentsAt 3 c)
       Group.isSolvable_of_isSolvable_injective (Subgroup.inclusion_injective hle)
     have hsolL : Group.IsSolvable (↥L ⧸ aschbacherSolvableCore 3 ↥L) :=
       Group.isSolvable_of_isSolvable_injective (f := φ.toMonoidHom) φ.injective
-    exact CFSG.LocalAnalysis.ComponentInitial.not_isSolvable_of_isQuasisimple
+    exact Sec11.fieldCent_not_isSolvable
       (Sec6.isQuasisimple_of_mem_thetaComponentsAt hL) hsolL
   · change p ^ e % 3 = 1 at hq
     omega
@@ -230,13 +231,13 @@ theorem cartanP_pgl
     have hkN : k ∈ Subgroup.normalizer (L : Set G) :=
       Sec16.normalizer_zpowers_le_normalizer_L hR h3L hkK.1
     exact (Subgroup.mem_normalizer_iff.mp hkN b).mp (hXLY (hBX hb)).1
-  have hDe : CFSG.Assembly.IsElemAbelian 3 D := isElemAbelian_map hB _
+  have hDe : CFSG.Assembly.IsElemAbelian 3 D := Quasithin.H.ZTrans.isElemAbelian_map_hom hB _
   have hD9 : Nat.card D = 9 := by
     rw [hDdef, Subgroup.card_map_of_injective (MulAut.conj k).injective, hB9]
   have hDP : D ≤ P := hBk
   have hDc : ∀ d ∈ D, d * c = c * d := fun d hd => hLc d (hDL hd)
   set F := D ⊔ Subgroup.zpowers c with hFdef
-  have hF : CFSG.Assembly.IsElemAbelian 3 F := isElemAbelian_sup_zpowers hDe hc3 hDc
+  have hF : CFSG.Assembly.IsElemAbelian 3 F := LocalAnalysis.GLTheoremA.rk2_isElemAbelian_sup_zpowers hDe hc3 hDc
   have hcF : c ∈ F := Subgroup.mem_sup_right (Subgroup.mem_zpowers c)
   have hFP : F ≤ P := sup_le hDP (Subgroup.zpowers_le.mpr (hAP hcA))
   have hF27 : Nat.card F = 27 := by
@@ -258,7 +259,7 @@ theorem cartanP_pgl
             _ = c * d * c⁻¹ := by group
         rw [h3]
         exact hd
-    have h1 := Sec6.card_sup_mul_card_inf hcN
+    have h1 := Quasithin.H13.L32A.TJ1.card_sup_mul_card_inf hcN
     have hinf : Subgroup.zpowers c ⊓ D = ⊥ := by
       rw [eq_bot_iff]
       intro g hg

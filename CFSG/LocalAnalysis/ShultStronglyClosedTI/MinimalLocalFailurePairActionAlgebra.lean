@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.ShultStronglyClosedTI.MinimalLocalFailurePairActionQuotient
 public import CFSG.LocalAnalysis.ProperTwoGeneratedCore.LocalCriterionTripleSylowGeometry
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public noncomputable section
 
@@ -15,19 +16,6 @@ open CFSG.ProperTwoGeneratedCore.LocalCriterionTripleSylow
 universe u
 
 variable {G : Type u} [Group G]
-
-theorem minimalLocalFailurePairAction_normalizer_preserves_oddCore (B : Subgroup G) :
-    Subgroup.normalizer (B : Set G) ≤
-      Subgroup.normalizer (((oddCore B).map B.subtype : Subgroup G) : Set G) := by
-  intro g hg
-  let e : B ≃* B := B.normalizerMonoidHom ⟨g, hg⟩
-  have hchar := CFSG.ComponentClassification.OddCore.char_invariant e
-  change (oddCore B).map e.toMonoidHom = oddCore B at hchar
-  apply Subgroup.mem_normalizer_iff_map_conj_eq.mpr
-  have hhom : (MulAut.conj g : G →* G).comp B.subtype = B.subtype.comp e.toMonoidHom := by
-    ext b
-    exact (B.normalizerMonoidHom_apply_apply_coe ⟨g, hg⟩ b).symm
-  rw [Subgroup.map_map, hhom, ← Subgroup.map_map, hchar]
 
 theorem minimalLocalFailurePairAction_join_normalized_of_commutators
     (P W : Subgroup G) (z : G) (hz : orderOf z = 2)
@@ -80,7 +68,7 @@ theorem minimalLocalFailurePairAction_triple_ne_pair [Finite G]
     rw [← hEB]
     exact triple_stabilizer_normalized_by_distinguished h.local_datum beta
   have hzJ : z ∈ Subgroup.normalizer (J : Set G) :=
-    minimalLocalFailurePairAction_normalizer_preserves_oddCore _ hzB
+    ProperTwoGeneratedCore.LocalCriterionDenominator.normalizer_normalizes_oddCore_image _ hzB
   obtain ⟨S, hzS, hzcenter⟩ := h.central_sylow
   have hfactor := point_subgroup_eq_centralizer_mul_inverted_set
     h.local_datum S hzS hzcenter hbeta ht

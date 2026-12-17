@@ -45,7 +45,7 @@ theorem exists_visible_equiv_D8_3 (c : ETCtx3 .E7 0 Ω K z) {w₁ w₂ : G}
       (Subgroup.mem_centralizer_singleton_iff.mp (hK₁ hk) : Commute k w₁)
       (Subgroup.mem_centralizer_singleton_iff.mp (hK₂ hk) : Commute k w₂)).eq
   have hKvis : K ∈ centralizingMembers Ω {w₁ * w₂, z} :=
-    mem_centralizingMembers_pair.mpr ⟨⟨c.hK, hKmul⟩, isSubnormal_le c.hz.subnormal⟩
+    mem_centralizingMembers_pair.mpr ⟨⟨c.hK, hKmul⟩, Open.IsSubnormal.le c.hz.subnormal⟩
   have hρvis : Nρ ∈ centralizingMembers Ω {w₁ * w₂, z} :=
     mem_centralizingMembers_pair.mpr ⟨⟨hNρ.1,
       (c.le_centralizer_mul_iff hNρ hT hNρimg hw₁ hw₂ hr₁ hr₂).mpr hTvis⟩, hNρ.2⟩
@@ -104,7 +104,7 @@ theorem exists_visible_equiv_D8_3 (c : ETCtx3 .E7 0 Ω K z) {w₁ w₂ : G}
       have hNz : N ∈ centralizingMembers Ω {z} := ⟨hNΩ, hNz'⟩
       obtain ⟨A, hA, hNA⟩ := c.exists_fund_of_ne hNz hNK
       have hAT : Commutes A T :=
-        commutes_symm ((c.commutes_iff_fund hNρ hNz hT hNρimg hNA).mp hcomm)
+        Commutes.symm ((c.commutes_iff_fund hNρ hNz hT hNρimg hNA).mp hcomm)
       refine ⟨some (some (e ⟨A, hA, hAT⟩)), Subtype.ext ?_⟩
       show Lof (e.symm (e ⟨A, hA, hAT⟩)) = N
       rw [Equiv.symm_apply_apply]
@@ -116,10 +116,10 @@ theorem exists_visible_equiv_D8_3 (c : ETCtx3 .E7 0 Ω K z) {w₁ w₂ : G}
     · exact iff_false_intro (not_commutes_self3 c.hz)
     · exact iff_true_intro (c.commutes_K_of_ne hNρ hNρK)
     · exact iff_true_intro (c.commutes_K_of_ne (hLz _) (hLK _))
-    · exact iff_true_intro (commutes_symm (c.commutes_K_of_ne hNρ hNρK))
+    · exact iff_true_intro (Commutes.symm (c.commutes_K_of_ne hNρ hNρK))
     · exact iff_false_intro hNρself
-    · exact iff_true_intro (commutes_symm (hLρ _))
-    · exact iff_true_intro (commutes_symm (c.commutes_K_of_ne (hLz _) (hLK _)))
+    · exact iff_true_intro (Commutes.symm (hLρ _))
+    · exact iff_true_intro (Commutes.symm (c.commutes_K_of_ne (hLz _) (hLK _)))
     · exact iff_true_intro (hLρ _)
     · refine (c.commutes_iff_fund (hLz _) (hLz _) (e.symm R).2.1 (hLimg _) (hLimg _)).trans ?_
       have := he (e.symm R) (e.symm R')
@@ -201,7 +201,7 @@ theorem linked_of_visible_D8_3 (c : ETCtx3 .E7 0 Ω K z) {w₁ w₂ : G}
     exact hKρ
   · obtain ⟨B, hB, hRB⟩ := c.exists_fund_of_ne hRz hRK
     have hBT : Commutes B T :=
-      commutes_symm ((c.commutes_iff_fund hNρ hRz hT hNρimg hRB).mp hcomm)
+      Commutes.symm ((c.commutes_iff_fund hNρ hRz hT hNρimg hRB).mp hcomm)
     have hRδ : Linked Ω (w₁ * w₂) R N₀ :=
       chain ⟨B, hB, hBT⟩ ⟨A₀, hA₀, hA₀T⟩ (hconn _ _) R N₀ hRz hN₀ hRB hN₀img
     have hKδ : Linked Ω (w₁ * w₂) K N₀ := hKβ.trans (Relation.ReflTransGen.single

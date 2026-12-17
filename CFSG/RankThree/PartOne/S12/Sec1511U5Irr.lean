@@ -2,6 +2,7 @@ module
 
 public import CFSG.RankThree.PartOne.S12.Sec1511U5Core
 public import CFSG.RankThree.PartOne.S12.Sec1511U5Cyc
+import CFSG.Mathlib.LinearAlgebra.GeneralLinearGroup.Basic
 
 public section
 
@@ -144,13 +145,6 @@ theorem unit_apply_ne_zero {a : LinearMap.GeneralLinearGroup K V} {w : V} (hw : 
   have h1 : ((a⁻¹ : LinearMap.GeneralLinearGroup K V) : End K V) ((a : End K V) w) = w := by
     rw [← mul_apply_eq_comp, ← Units.val_mul, inv_mul_cancel, Units.val_one, one_apply_eq_self]
   rw [← h1, h, map_zero]
-
-omit [FiniteDimensional K V] in
-theorem unit_injective (a : LinearMap.GeneralLinearGroup K V) : Function.Injective (a : End K V) := by
-  intro v w h
-  have h1 : ∀ x, ((a⁻¹ : LinearMap.GeneralLinearGroup K V) : End K V) ((a : End K V) x) = x := fun x => by
-    rw [← mul_apply_eq_comp, ← Units.val_mul, inv_mul_cancel, Units.val_one, one_apply_eq_self]
-  rw [← h1 v, ← h1 w, h]
 
 omit [FiniteDimensional K V] in
 theorem comm_pow {A B : End K V} {c : K} (h : A * B = c • (B * A)) (n : ℕ) :

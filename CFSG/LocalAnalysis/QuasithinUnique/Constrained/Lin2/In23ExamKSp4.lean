@@ -65,7 +65,7 @@ theorem examSp4 (hodd : Sp4OddMultiplierTrivial) : ExamSp4 := by
   obtain ⟨-, ⟨S, hSU⟩, hUcard, -⟩ :=
     SymplecticFour.unique_symplectic_four_Sylow_center (K := F) (Nat.card F) rfl
   have hU : CFSG.QuasithinUnique.IsSylowTwoOf (unipotent 2 F) ⊤ :=
-    hSU ▸ CFSG.QuasithinUnique.isSylowTwoOf_top_of_sylow S
+    hSU ▸ Quasithin.H13.L32A.C.SkPf.isSylowTwoOf_sylow S
   obtain ⟨R₀, A₀, hR₀U, hnorm, hcardR, hnea, -, -, -⟩ :=
     habs.exists_Rprime θ hθsurj hθker.le (unipotent 2 F) hU
   have hReq : R₀ = unipotent 2 F := Sp4Core.eq_unipotent_of_normalized hF4 hR₀U hnorm hnea

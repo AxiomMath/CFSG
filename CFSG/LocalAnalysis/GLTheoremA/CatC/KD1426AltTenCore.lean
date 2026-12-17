@@ -94,7 +94,7 @@ theorem layer_ne_bot_of_three_cycle {K B : Subgroup Y} (hK : K.Normal)
     (hB : CFSG.Open.IsElemAbelian 3 B) (π : ↥K ≃* alternatingGroup (Fin 10))
     (ψ : ↥B →* alternatingGroup (Fin 10))
     (hψequiv : ∀ (b : ↥B) (k : ↥K), π (KD264Inner.conjKequiv K hK (b : Y) k) = ψ b * π k * (ψ b)⁻¹)
-    (a : ↥B) (ha : ((ψ a : alternatingGroup (Fin 10)) : Equiv.Perm (Fin 10)).support.card = 3) :
+    (a : ↥B) (ha : ((ψ a : alternatingGroup (Fin 10)) : Equiv.Perm (Fin 10)).supportFinset.card = 3) :
     GLAPLayer 3 (K ⊓ Subgroup.centralizer
       ((Subgroup.zpowers (a : Y) ⊔ (B ⊓ Subgroup.centralizer (K : Set Y)) : Subgroup Y) : Set Y)) ≠ ⊥ := by
   classical
@@ -145,19 +145,19 @@ theorem alt10_core {K B : Subgroup Y} (hK : K.Normal) (hq : CFSG.Open.IsQuasisim
   have hψker : ∀ b : ↥B, ψ b = 1 ↔ (b : Y) ∈ Subgroup.centralizer (K : Set Y) :=
     fun b => KD264Inner.psiHom_eq_one_iff K hK π Nat.prime_three (by norm_num) (by norm_num) B hK3 b
   have hCel : CFSG.Open.IsElemAbelian 3 (B ⊓ Subgroup.centralizer (K : Set Y)) :=
-    isElemAbelian_of_le inf_le_left hB
+    MovingAround.l119_isElemAbelian_of_le inf_le_left hB
   have hkerC : Nat.card ↥(B ⊓ Subgroup.centralizer (K : Set Y)) = Nat.card ψ.ker :=
     KD264Rank.card_inf_centralizer_eq_ker Nat.prime_three (by norm_num) (by norm_num) K hK π B hB
   have hsplit : Nat.card ψ.ker * Nat.card ψ.range = Nat.card B :=
     Subgroup.card_ker_mul_card_range ψ
-  have hPel : CFSG.Open.IsElemAbelian 3 ψ.range := isElemAbelian_range hB ψ
+  have hPel : CFSG.Open.IsElemAbelian 3 ψ.range := H1017.elemAbelian_range hB ψ
   have hCp : IsPGroup 3 ↥(B ⊓ Subgroup.centralizer (K : Set Y)) :=
     fun g => ⟨1, Subtype.ext (by simpa using hCel.2 g.1 g.2)⟩
   have hPp : IsPGroup 3 ↥ψ.range := fun g => ⟨1, Subtype.ext (by simpa using hPel.2 g.1 g.2)⟩
   obtain ⟨c, hc⟩ := hCp.exists_card_eq
   obtain ⟨m, hm⟩ := hPp.exists_card_eq
   have hP'el : CFSG.Open.IsElemAbelian 3 (ψ.range.map (alternatingGroup (Fin 10)).subtype) :=
-    KD264Util.isElemAbelian_map_of_hom hPel _
+    MovingAround.Lemma1112b.isElemAbelian_map hPel _
   have hP'card : Nat.card ↥(ψ.range.map (alternatingGroup (Fin 10)).subtype) =
       Nat.card ψ.range :=
     Subgroup.card_map_of_injective (Subgroup.subtype_injective _)
@@ -180,7 +180,7 @@ theorem alt10_core {K B : Subgroup Y} (hK : K.Normal) (hq : CFSG.Open.IsQuasisim
       (H := (⊥ : Subgroup Y)) (L := B ⊓ Subgroup.centralizer (K : Set Y)) (n := 3) (by simp)
       (by rw [hc]; exact pow_dvd_pow 3 (by omega)) bot_le
     have hEB : E ≤ B := hEC.trans inf_le_left
-    have hEel : CFSG.Open.IsElemAbelian 3 E := isElemAbelian_of_le hEB hB
+    have hEel : CFSG.Open.IsElemAbelian 3 E := MovingAround.l119_isElemAbelian_of_le hEB hB
     have hKE : K ⊓ Subgroup.centralizer (E : Set Y) = K := by
       apply inf_eq_left.2
       intro k hk
@@ -214,7 +214,7 @@ theorem alt10_core {K B : Subgroup Y} (hK : K.Normal) (hq : CFSG.Open.IsQuasisim
     obtain ⟨a', ha'P, ha'supp⟩ := hPex (le_of_eq hPc.symm)
     obtain ⟨y, hyP, hya⟩ := Subgroup.mem_map.1 ha'P
     obtain ⟨a0, ha0⟩ := MonoidHom.mem_range.1 hyP
-    have ha0supp : ((ψ a0 : alternatingGroup (Fin 10)) : Equiv.Perm (Fin 10)).support.card = 3 := by
+    have ha0supp : ((ψ a0 : alternatingGroup (Fin 10)) : Equiv.Perm (Fin 10)).supportFinset.card = 3 := by
       have hval : ((ψ a0 : alternatingGroup (Fin 10)) : Equiv.Perm (Fin 10)) = a' := by
         rw [ha0]
         exact hya
@@ -230,7 +230,7 @@ theorem alt10_core {K B : Subgroup Y} (hK : K.Normal) (hq : CFSG.Open.IsQuasisim
     let f : alternatingGroup (Fin 10) →* Y := K.subtype.comp π.symm.toMonoidHom
     have hf : Function.Injective f := K.subtype_injective.comp π.symm.injective
     have hHel : CFSG.Open.IsElemAbelian 3 (KD1426E27.W10.map f) :=
-      KD264Rank.isElemAbelian_map hf KD1426E27.W10_elemAbelian
+      KD264Gen.isElemAbelian_map hf KD1426E27.W10_elemAbelian
     have hHcard : 27 ≤ Nat.card ↥(KD1426E27.W10.map f) := by
       rw [Subgroup.card_map_of_injective hf]
       exact KD1426E27.card_W10_ge
@@ -267,7 +267,7 @@ theorem alt10_core {K B : Subgroup Y} (hK : K.Normal) (hq : CFSG.Open.IsQuasisim
     obtain ⟨a', ha'P, ha'supp⟩ := hPex (le_of_eq hPc.symm)
     obtain ⟨y, hyP, hya⟩ := Subgroup.mem_map.1 ha'P
     obtain ⟨a0, ha0⟩ := MonoidHom.mem_range.1 hyP
-    have ha0supp : ((ψ a0 : alternatingGroup (Fin 10)) : Equiv.Perm (Fin 10)).support.card = 3 := by
+    have ha0supp : ((ψ a0 : alternatingGroup (Fin 10)) : Equiv.Perm (Fin 10)).supportFinset.card = 3 := by
       have hval : ((ψ a0 : alternatingGroup (Fin 10)) : Equiv.Perm (Fin 10)) = a' := by
         rw [ha0]
         exact hya
@@ -282,7 +282,7 @@ theorem alt10_core {K B : Subgroup Y} (hK : K.Normal) (hq : CFSG.Open.IsQuasisim
       sup_le (Subgroup.zpowers_le.2 a0.2) inf_le_left
     have hEel : CFSG.Open.IsElemAbelian 3
         (Subgroup.zpowers (a0 : Y) ⊔ (B ⊓ Subgroup.centralizer (K : Set Y))) :=
-      isElemAbelian_of_le hEB hB
+      MovingAround.l119_isElemAbelian_of_le hEB hB
     have hEcard : Nat.card ↥(Subgroup.zpowers (a0 : Y) ⊔ (B ⊓ Subgroup.centralizer (K : Set Y))) =
         3 ^ 3 := by
       rw [hE, hB0c9]; norm_num

@@ -9,32 +9,6 @@ namespace CFSG.Quasithin.H13.Ch9
 
 open CFSG.Open CFSG.Quasithin CFSG.QuasithinUnique CFSG.Quasithin.H Matrix
 
-theorem sl2_four_equiv_alt_five {K : Type} [Field K] [Finite K]
-    (hK : Nat.card K = 4) :
-    Nonempty (Matrix.SpecialLinearGroup (Fin 2) K ≃* alternatingGroup (Fin 5)) := by
-  have : Fintype K := Fintype.ofFinite K
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have hc : CharP K 2 := charP_of_card_eq_prime_pow (p := 2) (f := 2)
-    (by rw [← Nat.card_eq_fintype_card, hK]; norm_num)
-  have hcenter : Subgroup.center (Matrix.SpecialLinearGroup (Fin 2) K) = ⊥ := by
-    rw [eq_bot_iff]
-    intro A hA
-    obtain ⟨r, hr, hAr⟩ := Matrix.SpecialLinearGroup.mem_center_iff.1 hA
-    rw [Subgroup.mem_bot]
-    have h2 : (2 : K) = 0 := by exact_mod_cast CharP.cast_eq_zero K 2
-    have hr2 : r ^ 2 = 1 := by simpa using hr
-    have hr1 : r = 1 := by
-      have h3 : (r - 1) ^ 2 = 0 := by linear_combination hr2 - (r - 1) * h2
-      exact sub_eq_zero.1 ((pow_eq_zero_iff two_ne_zero).1 h3)
-    rw [hr1, map_one] at hAr
-    exact Subtype.ext hAr.symm
-  obtain ⟨e⟩ := CFSG.ClassicalModels.nonempty_statedLinearModel_equiv_alternating_five K
-    (Or.inl hK)
-  let e1 : Matrix.SpecialLinearGroup (Fin 2) K ≃* Matrix.ProjectiveSpecialLinearGroup (Fin 2) K :=
-    ((QuotientGroup.quotientMulEquivOfEq hcenter).trans QuotientGroup.quotientBot).symm
-  exact ⟨e1.trans ((CFSG.Assembly.LowTwoRank.projectiveSpecialLinearGroupEquivStatedProj 2 K).trans
-    e)⟩
-
 theorem isL2Quot_two_of_alt_five {G : Type} [Group G]
     {K : Subgroup G} (hKA : Nonempty (↥K ⧸ CFSG.pCore 2 ↥K ≃* alternatingGroup (Fin 5))) :
     IsL2Quot 2 (oTwoQuot ↥K) := by
@@ -80,7 +54,7 @@ theorem oTwoQuot_L_facts (h37c : Vol2Native.A37ForSQTKCat)
     Nonempty (↥L ⧸ CFSG.pCore 2 ↥L ≃* alternatingGroup (Fin 5)) := by
   obtain ⟨F, _, _, hF, ⟨e⟩⟩ := S.exists_quot_equiv_sl2 h37c h38c
   rw [h2] at hF
-  obtain ⟨e5⟩ := sl2_four_equiv_alt_five (K := F) (by rw [hF]; norm_num)
+  obtain ⟨e5⟩ := S153D.nonempty_SL_two_four_equiv_alt_five (K := F) (by rw [hF]; norm_num)
   exact ⟨e.trans e5⟩
 
 namespace IsCoord

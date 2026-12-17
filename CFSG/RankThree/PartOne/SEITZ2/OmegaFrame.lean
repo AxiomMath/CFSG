@@ -1,6 +1,8 @@
 module
 
 public import CFSG.ClassicalGroups.Orthogonal.Basic
+import CFSG.Shared.Mathlib.LinearAlgebra.QuadraticForm.Basic
+import Mathlib.Tactic.LinearCombination
 
 public section
 
@@ -141,7 +143,7 @@ theorem OmegaFrame.IsRat.smul {x : V} (hx : F.IsRat k x) {a : K} (ha : a ∈ k) 
 
 theorem OmegaFrame.polar_t_self [CharP K 2] (s : Fin 2) : polar Q (F.t s) (F.t s) = 0 := by
   have h2 : (2 : K) = 0 := CharTwo.two_eq_zero
-  rw [polar_self_eq_two_mul, h2, zero_mul]
+  rw [HardMathSupport.Solomon.Coordinator.LBID4.polar_self_eq, h2, zero_mul]
 
 theorem OmegaFrame.isRat_e [CharP K 2] (j : Fin 3) : F.IsRat k (F.e j) := by
   intro α

@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Lin2.InS2C5
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.L238FourNative
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Basic245C61Base
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Cyclic.Subgroup
 
 public section
 
@@ -97,7 +99,7 @@ theorem hall_conj_eq {B' : Subgroup G} (hH : S2Hall S L D x₀ B') {D₁ D₂ : 
   have hX2 : pCoreOf 2 (Subgroup.normalizer (thompsonJ S : Set G)) ≠ ⊥ := by
     intro h
     have h1 : thompsonJ S ≤ pCoreOf 2 (Subgroup.normalizer (thompsonJ S : Set G)) :=
-      le_pCoreOf_of_normalizes Subgroup.le_normalizer le_rfl B.R_isPGroup
+      GroupTheory.le_pCoreOf_of_le_normalizer' Subgroup.le_normalizer le_rfl B.R_isPGroup
     rw [h] at h1
     exact C56.pCoreOf_ne_bot B.cs (le_bot_iff.1 (B.Q_le_R.trans h1))
   have hSQ : IsSQTKCat ↥(Subgroup.normalizer (thompsonJ S : Set G)) :=
@@ -120,9 +122,9 @@ theorem hall_conj_eq {B' : Subgroup G} (hH : S2Hall S L D x₀ B') {D₁ D₂ : 
       exact hH.le_R a.1.2
   have hTors := card_torsion_le hrank (2 ^ n - 1) he₀pos dvd_rfl
   have hN : D₂ ≤ Subgroup.normalizer (D₁ : Set G) :=
-    le_normalizer_of_commute fun a ha b hb => B.comm_elem a (hD₁L ha) b (hD₂L hb)
+    le_normalizer_of_elementwise_commute fun a ha b hb => B.comm_elem a (hD₁L ha) b (hD₂L hb)
   have hcardD : Nat.card D = (2 ^ n - 1) ^ 2 := by
-    have h := card_sup_mul_card_inf hN
+    have h := LocalAnalysis.UniquenessCase.PartTwo.s16t3_card_sup_mul_card_inf_of_le_normalizer hN
     have hbot : D₂ ⊓ D₁ = ⊥ := by
       rw [eq_bot_iff, ← B.L_inf_L₂, inf_comm]
       exact inf_le_inf hD₁L hD₂L
@@ -131,7 +133,7 @@ theorem hall_conj_eq {B' : Subgroup G} (hH : S2Hall S L D x₀ B') {D₁ D₂ : 
   have hDexp : ∀ x ∈ D, x ^ (2 ^ n - 1) = 1 := by
     intro x hx
     rw [hD] at hx
-    obtain ⟨d₁, hd₁, d₂, hd₂, rfl⟩ := (mem_sup_iff_of_le_normalizer hN).1 hx
+    obtain ⟨d₁, hd₁, d₂, hd₂, rfl⟩ := (SignalizerFunctorTheorem.McBride.Near.mem_sup_iff_mul_of_le_normalizer' hN).1 hx
     have h1 : d₁ ^ (2 ^ n - 1) = 1 := by
       have := orderOf_dvd_natCard (⟨d₁, hd₁⟩ : D₁)
       rw [Subgroup.orderOf_mk, hT₁.card] at this

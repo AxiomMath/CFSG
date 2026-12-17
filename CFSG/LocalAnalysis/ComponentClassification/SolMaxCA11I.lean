@@ -116,7 +116,7 @@ theorem centralizer_le_of_four_of_oddCore
     {θ : ↥M ⧸ pPrimeCore 2 ↥M ≃* alternatingGroup (Fin 11)}
     {ρ : ↥(normalizer (M : Set X)) →* Perm (Fin 11)} (hρ : IsPermAction θ ρ) {c : X}
     (hcH : c ∈ normalizer (Sol78.signalizerCompletion E E : Set X)) (hc2 : c * c = 1)
-    (hct : c ∈ centralizer ({t} : Set X)) (hc4 : (ρ ⟨c, hHN hcH⟩).support.card = 4)
+    (hct : c ∈ centralizer ({t} : Set X)) (hc4 : (ρ ⟨c, hHN hcH⟩).supportFinset.card = 4)
     (hOC : (pPrimeCore 2 ↥(centralizer ({c} : Set X))).map (centralizer ({c} : Set X)).subtype ≤
       normalizer (Sol78.signalizerCompletion E E : Set X)) :
     centralizer ({c} : Set X) ≤ normalizer (Sol78.signalizerCompletion E E : Set X) := by
@@ -133,11 +133,11 @@ theorem centralizer_le_of_four_of_oddCore
   have hc1 : c ≠ 1 := by
     rintro rfl
     have h1 : ρ ⟨1, hHN hcH⟩ = 1 := map_one ρ
-    rw [h1, Perm.support_one, Finset.card_empty] at hc4
+    rw [h1, Perm.supportFinset_one, Finset.card_empty] at hc4
     omega
   have hco : orderOf c = 2 := orderOf_eq_prime (by rw [sq]; exact hc2) hc1
   obtain ⟨ρJ, hρJ⟩ := exists_isPermAction (M := J) (by norm_num) (by norm_num) e
-  have hcJ4 : (ρJ ⟨c, hcJ⟩).support.card = 4 := by
+  have hcJ4 : (ρJ ⟨c, hcJ⟩).supportFinset.card = 4 := by
     rw [← card_support_rho_eq_rhoJ (by norm_num) hJM hsup hρ hρJ hcJ (hHN hcH)]
     exact hc4
   obtain ⟨L₀, F, χ, DY, hL₀J, hL₀C, hL₀pc, hFL₀, hFJ, hF4, hFsq, hFD, hDY4, hFY⟩ :=
@@ -165,7 +165,7 @@ theorem centralizer_le_of_four_of_oddCore
       have h1 := hL₀N
       rwa [hfix, sup_idem] at h1
     have htN : t ∈ normalizer (N : Set X) := mem_normalizer_iff_map_conj_eq.2 hfix
-    have hNperf : ⁅N, N⁆ = N := UnbalancedCorr.commutator_eq_of_isPComponent hNC hNpc
+    have hNperf : ⁅N, N⁆ = N := GH74.GLS.Stage2.Final.Thm6.L2011.perfect_of_pCompIn hNC hNpc
     have hOH : coreNOf N ≤ H := (pPrimeCore_le_of_isPComponent hNC hNpc).trans hOC
     have hL₀t : L₀ ≤ N ⊓ centralizer ({t} : Set X) := le_inf hL₀N' (hL₀C.trans inf_le_left)
     have hNH := He9.le_of_held_pump ht2 htN hNperf (inf_le_right.trans hCt) hOH hL₀t hpc χ

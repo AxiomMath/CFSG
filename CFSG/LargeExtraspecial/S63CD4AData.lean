@@ -1,7 +1,9 @@
 module
 
 public import CFSG.LargeExtraspecial.S63CD4Class
-public import Certificates.Certificate21112
+import Certificates.Kernel.S63K.A21112
+public import CFSG.LargeExtraspecial.S63CD4InputsA
+import CFSG.Shared.Certificates.Kernel.D4.Card8078
 
 public section
 
@@ -9,8 +11,6 @@ namespace CFSG.LargeExtraspecial.S63
 
 open Subgroup CFSG.Quasithin CFSG.Sporadic.SmallF2.Native
 open CFSG.Monster.B.Co2 (allLt_spec)
-
-theorem d4ACheck_eq_true : d4ACheck = true := Certificates.certificate21112
 
 theorem parts_of_d4ACheckOn {Q L : EnumData} {irr : ℕ → List ℕ} {comms : List (ℕ × ℕ)}
     (h : d4ACheckOn Q L irr comms = true) :
@@ -57,7 +57,7 @@ theorem parts_of_d4ACheckOn {Q L : EnumData} {irr : ℕ → List ℕ} {comms : L
 
 
 theorem exists_d4ACheckOn : ∃ Q L irr comms, d4ACheckOn Q L irr comms = true :=
-  ⟨_, _, _, _, d4ACheck_eq_true⟩
+  ⟨_, _, _, _, CertificateChecks.KernelS63.A21112.c21112⟩
 
 theorem qGens_hyp : ∀ k < qGens.size, RepE d4E qGens[k]! (qGH k) ∧ qGH k * qGH k = 1 := by
   obtain ⟨Q, L, irr, comms, h⟩ := exists_d4ACheckOn
@@ -165,7 +165,7 @@ theorem exists_of_mem_centralizer_d4z
     (hc : c ∈ centralizer ({d4z} : Set trialityGroup8)) :
     ∃ q ∈ d4Q, ∃ l ∈ d4L, c = q * l := by
   classical
-  have : Finite trialityGroup8 := Nat.finite_of_card_ne_zero (by rw [card_trialityGroup8]; norm_num)
+  have : Finite trialityGroup8 := Nat.finite_of_card_ne_zero (by rw [CertificateChecks.KernelD4.card8078]; norm_num)
   let f : d4Q × d4L → trialityGroup8 := fun p => (p.1 : trialityGroup8) * p.2
   have hf : Function.Injective f := by
     rintro ⟨q₁, l₁⟩ ⟨q₂, l₂⟩ h
@@ -198,3 +198,15 @@ theorem exists_of_mem_centralizer_d4z
   exact ⟨q, q.2, l, l.2, rfl⟩
 
 end CFSG.LargeExtraspecial.S63
+
+end
+
+namespace CFSG.LocalAnalysis.GLTheoremA.CatB.TD4Model
+open CFSG.LargeExtraspecial.S63
+open CFSG.Quasithin
+open Subgroup
+
+public theorem qGH_mem {k : ℕ} (hk : k < qGens.size) : qGH k ∈ d4Q :=
+  subset_closure ⟨k, hk, rfl⟩
+
+end CFSG.LocalAnalysis.GLTheoremA.CatB.TD4Model

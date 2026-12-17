@@ -59,7 +59,7 @@ theorem noDatum4R_of_lie_good {r : ℕ} (hr : 4 ≤ r) {tag : StatedLieTag} {n p
     obtain ⟨a, b, hab⟩ := hnab
     exact ⟨e'.symm a, e'.symm b, fun h => hab (by simpa using congrArg e' h)⟩
   exact not_goodThreeElement_of_four_le hr hd hq
-    (hgood G hnab' (CFSG.LieType.CurtisTits.lieModel_of_mulEquiv e'.symm hm) hd)
+    (hgood G hnab' (LieModel.of_mulEquiv e'.symm hm) hd)
 
 section Vac
 

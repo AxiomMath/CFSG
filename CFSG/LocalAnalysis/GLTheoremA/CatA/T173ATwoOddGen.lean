@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.T173ATwoOddBlock
 import CFSG.ClassicalGroups.SpecialLinear.CyclicRootGroups
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.FieldTheory.PrimeField
 
 public section
 
@@ -9,7 +11,7 @@ namespace CFSG.LocalAnalysis.GLTheoremA.T173A
 
 open CFSG.LocalAnalysis.GLTheoremA
 open CFSG.LocalAnalysis.GLTheoremA.S172A.GL (fixSp comSp glue glueHom glue_apply_left
-  glue_apply_right exists_decomp isCompl_fixSp_comSp)
+  glue_apply_right isCompl_fixSp_comSp)
 open Module (Basis)
 open scoped commutatorElement
 
@@ -59,14 +61,6 @@ private theorem isInternal_comap_subtype {r : ℕ} {P : Fin r → Submodule (ZMo
     rw [comap_subtype_iSup W (fun j => by rw [hW]; exact le_iSup P j), Submodule.mem_comap]
     exact hW ▸ x.2
 
-private theorem commutator_mem {G : Type*} [Group G] (N : Subgroup G) {x y : G}
-    (hx : x ∈ N) (hy : y ∈ N) : ⁅x, y⁆ ∈ N := by
-  simp only [commutatorElement_def]
-  exact N.mul_mem (N.mul_mem (N.mul_mem hx hy) (N.inv_mem hx)) (N.inv_mem hy)
-
-private theorem zmod_two_eq_zero_or_one' (a : ZMod 2) : a = 0 ∨ a = 1 := by
-  revert a; decide
-
 omit [FiniteDimensional (ZMod 2) V] in
 private theorem glueHom_transvection {U Uc : Submodule (ZMod 2) V} (hc : IsCompl U Uc)
     (f : Module.Dual (ZMod 2) U) (d : U) (h : f d = 0) :
@@ -76,7 +70,7 @@ private theorem glueHom_transvection {U Uc : Submodule (ZMod 2) V} (hc : IsCompl
         (by rw [LinearMap.comp_apply, Submodule.projectionOnto_apply_of_mem_left hc d.2, h]) := by
   apply LinearEquiv.ext
   intro x
-  obtain ⟨w, u, hx⟩ := exists_decomp hc x
+  obtain ⟨w, u, hx⟩ := exists_decomp_glue hc x
   rw [hx, map_add, map_add]
   rw [show glueHom hc (LinearEquiv.transvection h) (w : V) =
         ((LinearEquiv.transvection h w : U) : V) from glue_apply_left hc _ w,
@@ -112,7 +106,7 @@ private theorem toLin'_transvection {r : ℕ} {U : Submodule (ZMod 2) V}
     rw [Matrix.SpecialLinearGroup.coe_GL_coe_matrix,
       Matrix.SpecialLinearGroup.transvection_coe]
   rw [hM, Matrix.add_mulVec, Matrix.one_mulVec, Matrix.single_mulVec_eq, one_mul,
-    Finsupp.single_eq_pi_single, map_add, map_smul, Fintype.linearCombination_apply_single,
+    Finsupp.coe_single, map_add, map_smul, Fintype.linearCombination_apply_single,
     Fintype.linearCombination_apply_single, one_smul]
   by_cases hkb : k = b
   · subst hkb
@@ -202,13 +196,13 @@ theorem lin_two_cross_transv_generate {E : Subgroup (V ≃ₗ[ZMod 2] V)} {r : �
       (R := ZMod 2) (i := a) (j := m) (k := b) ham hmb hab 1 1
     rw [show (1 : ZMod 2) * 1 = 1 from one_mul 1] at hcomm
     rw [← hcomm]
-    refine commutator_mem N (hNcross a m ham ?_) (hNcross m b hmb ?_)
+    refine commutator_mem_of_mem N (hNcross a m ham ?_) (hNcross m b hmb ?_)
     · exact fun h => hk h.symm
     · exact fun h => hk (h.trans hplane.symm)
   have hN : ∀ (i j : Σ i : Fin r, Fin 2) (hij : i ≠ j) (c : ZMod 2),
       Matrix.SpecialLinearGroup.transvection hij c ∈ N := by
     intro i j hij c
-    rcases zmod_two_eq_zero_or_one' c with rfl | rfl
+    rcases zmod2_cases c with rfl | rfl
     · rw [Matrix.SpecialLinearGroup.transvection_coeff_zero]
       exact N.one_mem
     · by_cases hp : i.1 = j.1

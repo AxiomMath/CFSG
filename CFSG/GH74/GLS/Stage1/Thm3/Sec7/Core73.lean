@@ -2,6 +2,10 @@ module
 
 public import CFSG.GH74.GLS.Stage1.Thm3.Sec7.GrpA
 public import CFSG.GH74.GLS.Stage1.Thm3.Sec7.Quat2
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.GroupTheory.Index
+import CFSG.Shared.Mathlib.GroupTheory.Index_3
+import CFSG.Shared.Mathlib.GroupTheory.Index_4
 
 public section
 
@@ -10,13 +14,6 @@ namespace CFSG.GH74.GLS.Stage1.Thm3.Sec7.C73
 open Subgroup CFSG.GH74.GLS.Stage1.Thm3.Sec7
 
 variable {G : Type*} [Group G]
-
-theorem relIndex_pos [Finite G] (H K : Subgroup G) : 0 < H.relIndex K := by
-  have h := Subgroup.relIndex_mul_card H K
-  have hK : 0 < Nat.card ↥K := Nat.card_pos
-  rcases Nat.eq_zero_or_pos (H.relIndex K) with h0 | h0
-  · rw [h0] at h; omega
-  · exact h0
 
 structure Ctx73 (z t : G) (S P₁ P₂ Q₁ Q₂ S₁ : Subgroup G) : Prop where
   S2 : IsPGroup 2 ↥S
@@ -153,7 +150,7 @@ theorem P₁₂_eq : P₁ ⊓ P₂ = zpowers z :=
   le_antisymm c.P₁₂ (le_inf (zpowers_le.2 c.zP₁) (zpowers_le.2 c.zP₂))
 
 theorem card_P [Finite G] : Nat.card ↥(P₁ ⊔ P₂) * 2 = Nat.card ↥P₁ * Nat.card ↥P₂ := by
-  have h := A.card_sup_mul_card_inf_of_commute c.P₁P₂
+  have h := card_sup_mul_card_inf_of_comm c.P₁P₂
   rwa [c.P₁₂_eq, c.card_zpowers_z] at h
 
 theorem Q₂_normalizes_Q₁ : Q₂ ≤ normalizer (Q₁ : Set G) := by
@@ -168,7 +165,7 @@ theorem Q₂_normalizes_Q₁ : Q₂ ≤ normalizer (Q₁ : Set G) := by
     simpa [mul_assoc] using this
 
 theorem card_Q [Finite G] : Nat.card ↥(Q₁ ⊔ Q₂) * 2 = Nat.card ↥Q₁ * Nat.card ↥Q₂ := by
-  have h := A.card_sup_mul_card_inf c.Q₂_normalizes_Q₁
+  have h := Sec4.M.card_sup_mul_card_inf c.Q₂_normalizes_Q₁
   rwa [c.Q₁Q₂, c.card_zpowers_z] at h
 
 theorem not_concl73 [Finite G] (hn : ¬ ((P₁ ⊔ P₂).relIndex S₁ ≤ 2 ∧ Q₁ = P₂ ∧ Q₂ = P₁)) :
@@ -189,18 +186,18 @@ theorem not_concl73 [Finite G] (hn : ¬ ((P₁ ⊔ P₂).relIndex S₁ ≤ 2 ∧
   have idx₁ : P₂.relIndex Q₁ = 2 := by
     have h1 : P₂.relIndex Q₁ ≠ 1 := fun h =>
       hQ₁ (le_antisymm (Subgroup.relIndex_eq_one.1 h) c.P₂Q₁)
-    have h0 := relIndex_pos P₂ Q₁
+    have h0 := relIndex_pos_of_finite P₂ Q₁
     have := c.Q₁idx
     omega
   have idx₂ : P₁.relIndex Q₂ = 2 := by
     have h1 : P₁.relIndex Q₂ ≠ 1 := fun h =>
       hQ₂ (le_antisymm (Subgroup.relIndex_eq_one.1 h) c.P₁Q₂)
-    have h0 := relIndex_pos P₁ Q₂
+    have h0 := relIndex_pos_of_finite P₁ Q₂
     have := c.Q₂idx
     omega
   refine ⟨?_, hQ₁, hQ₂, idx₁, idx₂⟩
-  have cQ₁ := A.card_eq_two_mul_of_relIndex_two c.P₂Q₁ idx₁
-  have cQ₂ := A.card_eq_two_mul_of_relIndex_two c.P₁Q₂ idx₂
+  have cQ₁ := card_of_relIndex_two c.P₂Q₁ idx₁
+  have cQ₂ := card_of_relIndex_two c.P₁Q₂ idx₂
   have hP := c.card_P
   have hQ := c.card_Q
   have hle : Nat.card ↥(Q₁ ⊔ Q₂) ≤ Nat.card ↥S₁ := Subgroup.card_le_of_le (sup_le c.Q₁S₁ c.Q₂S₁)

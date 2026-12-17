@@ -3,6 +3,9 @@ module
 public import CFSG.LocalAnalysis.RankFourTheoremC.PEmpty.S622Defs
 public import CFSG.LieType.Chevalley.EvenTorusRank
 public import CFSG.RankThree.Chevalley.SteinbergCFEvenF4StandardQuasisimple
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Mathlib.Algebra.CharP.Invertible
+import CFSG.Shared.Mathlib.RingTheory.SimpleRing.Principal
 
 public section
 
@@ -14,16 +17,12 @@ section General
 
 variable {X : Type} [Group X]
 
-theorem subgroupOf_map_subtype_eq_self (Y : Subgroup X) (Z : Subgroup ↥Y) :
-    (Z.map Y.subtype).subgroupOf Y = Z :=
-  Subgroup.comap_map_eq_self_of_injective Subtype.val_injective Z
-
 theorem s622IsSimpleSection_center_of_isQuasisimple {Y : Subgroup X}
     (hY : CFSG.IsQuasisimple ↥Y) :
     S622IsSimpleSection Y ((Subgroup.center ↥Y).map Y.subtype) := by
   obtain ⟨-, hsimple, a, b, hab⟩ := hY
   have := hsimple
-  have hsub := subgroupOf_map_subtype_eq_self Y (Subgroup.center ↥Y)
+  have hsub := TS16RYPG_subgroupOf_map Y (Subgroup.center ↥Y)
   refine ⟨Subgroup.map_subtype_le _, ?_, ?_, ?_, ?_⟩
   · rw [hsub]
     infer_instance
@@ -68,7 +67,7 @@ theorem s622IsSimpleSection_center_of_isQuasisimple {Y : Subgroup X}
 
 theorem relIndex_center_map (Y : Subgroup X) :
     ((Subgroup.center ↥Y).map Y.subtype).relIndex Y = Nat.card (↥Y ⧸ Subgroup.center ↥Y) := by
-  rw [Subgroup.relIndex, subgroupOf_map_subtype_eq_self, Subgroup.index_eq_card]
+  rw [Subgroup.relIndex, TS16RYPG_subgroupOf_map, Subgroup.index_eq_card]
 
 end General
 
@@ -120,7 +119,7 @@ theorem card_sl2_dvd_card_quotient_center [Finite K] [CharP K 2] {C : Set (Fin �
     exact Subgroup.mem_center_iff.1 hcent (ψ B)
   obtain ⟨r, hr, hrA⟩ := Matrix.SpecialLinearGroup.mem_center_iff.1 hAc
   rw [Fintype.card_fin, pow_two] at hr
-  rw [eq_one_of_mul_self_eq_one_of_charTwo hr, map_one] at hrA
+  rw [RankThree.PartTwo.Census.eq_one_of_mul_self_eq_one hr, map_one] at hrA
   exact Subtype.ext hrA.symm
 
 end Chevalley

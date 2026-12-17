@@ -79,10 +79,6 @@ theorem commute_of_isUniqueInvolution {L : Subgroup G} {a : G} (hU : IsUniqueInv
   · calc a * q = (q * a * q⁻¹) * q := by rw [h]
       _ = q * a := by group
 
-omit [Finite G] in
-theorem comm_of_isElemAbelian {B : Subgroup G} (hB : IsElemAbelian 2 B) :
-    ∀ x ∈ B, ∀ y ∈ B, x * y = y * x := fun _ ha _ hb => CFSG.Open.IsElemAbelian.comm hB ha hb
-
 
 theorem mem_modOdd_of_commutes (C : XCtx p f Ω z) {B : Subgroup G}
     (hBY : B ≤ exactLayer Ω z) (hzB : z ∈ B) (hsq : ∀ x ∈ B, x * x = 1)
@@ -270,7 +266,7 @@ theorem generation_z (C : XCtx p f Ω z) (hall : ∀ i, C.D.tag i = .PSL ∧ C.D
   have hTeq : exactCore z T = T :=
     exactCore_eq_self hTz.perfect (le_centralizer_of_isClassicalMember hTz)
   refine generation_of_pair C hall hBY (Subgroup.subset_closure (by simp))
-    (fun w hw => Lemma52Proof.mul_self_eq_one_of_mem hBab hw) (comm_of_isElemAbelian hBab)
+    (fun w hw => Q3.PhilipHall.Frame.FrameAEmptyPf.elem_sq hBab hw) (Quasithin.SimsF5.atElem_comm hBab)
     C.K_tq hT (Subgroup.subset_closure (by simp)) hn.isCentralInvolution.ne_one hnz
     (commute_of_ne_involution C hall C.K_tq C.K_cl hN hn hnz)
     (commute_of_ne_involution C hall hT hTz hN hn hnz)
@@ -302,12 +298,12 @@ theorem generation_vertex (C : XCtx p f Ω z) (hall : ∀ i, C.D.tag i = .PSL �
   have hzB' : z ∈ conjSub g⁻¹ B := (hmem z).mpr (by rw [hgz]; exact hcB)
   have hsq' : ∀ w ∈ conjSub g⁻¹ B, w * w = 1 := by
     intro w hw
-    have h := Lemma52Proof.mul_self_eq_one_of_mem hBab ((hmem w).mp hw)
+    have h := Q3.PhilipHall.Frame.FrameAEmptyPf.elem_sq hBab ((hmem w).mp hw)
     calc w * w = g⁻¹ * ((g * w * g⁻¹) * (g * w * g⁻¹)) * g := by group
       _ = 1 := by rw [h]; group
   have hcm' : ∀ v ∈ conjSub g⁻¹ B, ∀ w ∈ conjSub g⁻¹ B, v * w = w * v := by
     intro v hv w hw
-    have h := comm_of_isElemAbelian hBab _ ((hmem v).mp hv) _ ((hmem w).mp hw)
+    have h := Quasithin.SimsF5.atElem_comm hBab _ ((hmem v).mp hv) _ ((hmem w).mp hw)
     calc v * w = g⁻¹ * ((g * v * g⁻¹) * (g * w * g⁻¹)) * g := by group
       _ = g⁻¹ * ((g * w * g⁻¹) * (g * v * g⁻¹)) * g := by rw [h]
       _ = w * v := by group

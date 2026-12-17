@@ -1,6 +1,7 @@
 module
 
 public import CFSG.CGT.PushingUpLit.A78T2.M
+import CFSG.Shared.LieType.BorelTits.Basic_2
 
 public section
 

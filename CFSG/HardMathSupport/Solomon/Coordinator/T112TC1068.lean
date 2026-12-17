@@ -70,7 +70,7 @@ theorem tables112Types_T10_6_8_of_cover (hSpM : Tables.Multiplier.SporadicMultip
     have hperf : Group.IsPerfect K := ⟨hq.1⟩
     have h3Z : 3 ∣ Nat.card (Subgroup.center K) := by rw [hZ]
     have hs := eq_of_three_dvd_sporadicMultiplierOrder
-      (h3Z.trans (card_center_dvd_sporadicMultiplierOrder hSpM hq s e))
+      (h3Z.trans (card_center_dvd_mult hSpM hq s e))
     rcases hs with rfl | rfl | rfl | rfl | rfl | rfl | rfl
     · exfalso
       obtain ⟨b⟩ := CFSG.Sporadic.Bridge.M22.nonempty_mulEquiv

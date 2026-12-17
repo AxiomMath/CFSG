@@ -6,6 +6,7 @@ public import CFSG.LocalAnalysis.QuasithinUnique.Ch1.Lemma115EvenL2
 public import CFSG.Walter.PSL2Facts.Even
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.PGL2KleinFourSelfCentralizer
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.KleinFourMapInjective
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -72,21 +73,6 @@ theorem eq_one_of_fix_sylow_of_statedPSL_two_two {X : Type} [Group X] {n : ℕ}
 section Odd
 
 variable {K : Type} [Field K] [Finite K]
-
-theorem ringEquiv_eq_refl_of_card_prime {q : ℕ} (hq : q.Prime) (hK : Nat.card K = q)
-    (σ : K ≃+* K) : σ = RingEquiv.refl K := by
-  have : Fact q.Prime := ⟨hq⟩
-  have : Fintype K := Fintype.ofFinite K
-  have hcard : Fintype.card K = q := by rw [← Nat.card_eq_fintype_card, hK]
-  have : CharP K q := charP_of_card_eq_prime hcard
-  let f : ZMod q →+* K := ZMod.castHom (dvd_refl q) K
-  have hf : Function.Bijective f := by
-    refine (Fintype.bijective_iff_injective_and_card f).mpr ⟨f.injective, ?_⟩
-    rw [ZMod.card, hcard]
-  have hσf : σ.toRingHom.comp f = f := RingHom.ext_zmod _ _
-  ext a
-  obtain ⟨b, rfl⟩ := hf.2 a
-  exact DFunLike.congr_fun hσf b
 
 theorem exists_pgl2_of_card_prime {q : ℕ} (hq : q.Prime) (hK : Nat.card K = q)
     (hKodd : IsOddPrimePower (Nat.card K)) (hcard : 3 < Nat.card K) (α : MulAut (PSL2 K)) :

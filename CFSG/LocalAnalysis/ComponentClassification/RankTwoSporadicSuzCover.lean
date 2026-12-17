@@ -21,7 +21,7 @@ theorem suzCentralTwoGroupOrderBound_of_checks
   have hperf : Group.IsPerfect L := (Group.isPerfect_def).2 hLq.1
   have f := suzEquivM
   have e' : L ⧸ center L ≃* suzM := e.trans f
-  have h := CFSG.Sporadic.Recognition.HeMultiplier.card_center_dvd_griess (S := suzM) hperf e'
+  have h := AGLEmbedding.KlingenSpFour.card_center_dvd_griess (S := suzM) hperf e'
   have h6 : Nat.card (center L) ∣ 6 := by
     rcases card_griessHopfMultiplier_M hTab hRho0 hL0 hL1 hL2 with h36 | h36 <;> rw [h36] at h
     · exact h.trans (by norm_num)
@@ -47,7 +47,7 @@ theorem exists_conj_suzInv_zero
   · by_cases hcM : c ∈ suzM
     · exact ⟨c, hcM, h0⟩
     · obtain ⟨x, hxD, hxM⟩ :=
-        IsConcreteLE.not_le_iff_exists.1 (invD_not_le_M (i := 0) (by norm_num))
+        not_le_iff_exists_mem_notMem.1 (invD_not_le_M (i := 0) (by norm_num))
       obtain ⟨hxC, hxT⟩ := invD_le_centT (i := 0) (by norm_num) hxD
       have hcomm : x * suzInv 0 = suzInv 0 * x := Subgroup.mem_centralizer_singleton_iff.1 hxC
       have hab : (⟨c, hcT⟩ * ⟨x, hxT⟩ : suzT) ∈ suzM.subgroupOf suzT :=

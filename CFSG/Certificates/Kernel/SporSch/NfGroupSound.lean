@@ -97,10 +97,10 @@ theorem lgOK_parts (h : lgOK ev vld bs L T I m = true) :
   obtain ⟨h1, h2, h3, h4, h5⟩ := h
   refine ⟨allN_spec h1, h2, fun i hi j hj => ?_, fun i hi => ?_, fun i hi j hj => ?_⟩
   · have := allN_spec (allN_spec h3 i hi) j hj
-    rw [strictB_val, bAnd_iff, Nat.blt_eq] at this
+    rw [CFSG.KS.PF.strictB_eqP, bAnd_iff, Nat.blt_eq] at this
     exact this
   · have := allN_spec h4 i hi
-    rw [strictB_val, bAnd_iff, Nat.blt_eq] at this
+    rw [CFSG.KS.PF.strictB_eqP, bAnd_iff, Nat.blt_eq] at this
     exact this
   · have := allN_spec (allN_spec h5 i hi) j hj
     exact (bNot_iff _).1 this
@@ -178,7 +178,7 @@ theorem gcOK_parts (h : gcOK n ev vld bs L G T m k z = true) :
   rw [Nat.blt_eq] at hz
   refine ⟨allN_spec h1, allN_spec h2, ⟨hz, h3⟩, fun i hi t ht => ?_, fun i hi => ?_⟩
   · have := allN_spec (allN_spec h4 i hi) t ht
-    rw [strictB_val, bAnd_iff, Nat.blt_eq] at this
+    rw [CFSG.KS.PF.strictB_eqP, bAnd_iff, Nat.blt_eq] at this
     exact this
   · have := allN_spec h5 i hi
     rw [Nat.blt_eq] at this

@@ -1,6 +1,7 @@
 module
 
 public import CFSG.ClassicalInvolution.Asc77.AscT3TypedExactComm
+import CFSG.Mathlib.Algebra.Group.Subgroup.Ker
 
 public section
 
@@ -20,7 +21,7 @@ theorem isSimpleGroup_model_of_g2d4 (hp : p ≠ 2) {t : CFSG.Assembly.LowTwoRank
     IsSimpleGroup (modelUniv t n p e Fact.out).K := by
   have hfund : Generic.IsFundTag t := by rcases ht with rfl | rfl <;> trivial
   obtain ⟨-, hs⟩ := ModelFacts.isQuasisimple_modelUniv t n p e Fact.out
-    (ih8_isFundTag_mf hfund) hadm
+    (isFundTag_modelFacts hfund) hadm
   have hbot := RouteD.G2D4.center_modelUniv_g2d4_eq_bot hp ht n hadm.2.1
   have e' : ((modelUniv t n p e Fact.out).K ⧸ Subgroup.center (modelUniv t n p e Fact.out).K) ≃*
       (modelUniv t n p e Fact.out).K :=
@@ -69,17 +70,6 @@ end Gen
 section Section
 
 variable {X : Type} [Group X] [Finite X] {p f : ℕ} [Fact p.Prime] {Φ : Set (Subgroup X)}
-
-omit [Finite X] in
-theorem subgroupOf_range_map {M : Type} [Group M] (ψ : M →* X) (R : Subgroup M) :
-    (R.map ψ).subgroupOf ψ.range = R.map ψ.rangeRestrict := by
-  ext x
-  rw [Subgroup.mem_subgroupOf]
-  constructor
-  · rintro ⟨r, hr, hrx⟩
-    exact ⟨r, hr, Subtype.ext hrx⟩
-  · rintro ⟨r, hr, rfl⟩
-    exact ⟨r, hr, rfl⟩
 
 @[expose] noncomputable def sectionLieData (D : OmegaLie p f Φ) (i : Fin D.card)
     (hO : classicalInvolutionOddCore ↥(D.hom i).range = ⊥) (hinj : Function.Injective (D.hom i))
@@ -149,7 +139,7 @@ theorem sectionLieType_of_violation (hgen : G2CentralizersGenerate p) (hG2 : D.t
   have hO : classicalInvolutionOddCore ↥(D.hom i).range = ⊥ := by
     have hz := hQ.hz
     have := hsimple
-    exact ih8_oddCore_eq_bot_of_simple (G := ↥(D.hom i).range)
+    exact Generic.oddCore_eq_bot_of_simple (G := ↥(D.hom i).range)
       (z := ⟨z, Subgroup.map_le_range _ _ hz.mem⟩) (by
         rw [Subgroup.orderOf_mk]
         exact orderOf_eq_prime (by rw [pow_two]; exact hz.sq) hz.ne_one)

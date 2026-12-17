@@ -6,6 +6,7 @@ import CFSG.LocalAnalysis.StandardType.FS81.S7E7InclRange
 import CFSG.LocalAnalysis.SeitzReduction.EPilotHeisIrr
 import CFSG.LocalAnalysis.SeitzReduction.EnKLHeis
 import CFSG.Mathlib.Decide.Bounded
+import CFSG.Mathlib.FieldTheory.Finite.GaloisField
 
 public section
 
@@ -164,21 +165,6 @@ private theorem tθ_mem_QT : tθ ∈ QT := by
   rw [show (tθ : E8M) = pinnedX .E8 (GaloisField 2 1) (highRoot .E8) 1 from rfl]
   exact congrFun ((heisCoord_spec .E8 (GaloisField 2 1)).pinnedX_highRoot 1) ν
 
-private theorem mem_zpowers_of_orderOf_eq_two {G : Type*} [Group G] {t x : G}
-    (ht : orderOf t = 2) : x ∈ Subgroup.zpowers t ↔ x = 1 ∨ x = t := by
-  constructor
-  · intro hx
-    obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.mp hx
-    rw [← zpow_mod_orderOf, ht, Nat.cast_ofNat]
-    rcases Int.emod_two_eq_zero_or_one k with h | h
-    · left
-      rw [h, zpow_zero]
-    · right
-      rw [h, zpow_one]
-  · rintro (rfl | rfl)
-    · exact Subgroup.one_mem _
-    · exact Subgroup.mem_zpowers _
-
 private theorem e7Incl_s7_eq :
     e7Incl s₇ = EPilot.pinnedElt .E8 e7Theta (1 : GaloisField 2 1) := by
   rw [e7Incl_pinnedElt (isRoot_highRoot .E7) 1, map_one]
@@ -263,7 +249,7 @@ private theorem commutator_e7Incl_s7_mem_QT {q : E8G} (hq : q ∈ Qθ) :
 private theorem modW_le_QT : modW Qθ tθ (e7Incl s₇) ≤ QT := by
   refine sup_le ?_ (Subgroup.zpowers_le.2 tθ_mem_QT)
   refine Subgroup.commutator_le.2 fun q hq z hz => ?_
-  rcases (mem_zpowers_of_orderOf_eq_two orderOf_e7Incl_s7).1 hz with rfl | rfl
+  rcases (Subgroup.mem_zpowers_iff_of_orderOf_eq_two orderOf_e7Incl_s7).1 hz with rfl | rfl
   · simp
   · exact commutator_e7Incl_s7_mem_QT hq
 
@@ -302,7 +288,7 @@ private theorem commutator_pinnedElt_mem_zpowers (β : Fin (Tag.rank .E8) → �
   have hconj_mem : (EPilot.pinnedElt .E8 β s * w *
       (EPilot.pinnedElt .E8 β s)⁻¹ : E8G) ∈ Qθ :=
     Subgroup.mem_subgroupOf.2 hform.1
-  exact EPilot.HeisIrr.mem_zpowers_of_heisCoord_eq_zero rfl natCard_galoisField_two_one
+  exact EPilot.HeisIrr.mem_zpowers_of_heisCoord_eq_zero rfl card_galoisField_two_one
     (mul_mem hconj_mem (inv_mem hwQ)) hcoord
 
 private theorem mem_centralizer_tθ_of_mem_Dθ {x : E8G} (hx : x ∈ Dθ) :

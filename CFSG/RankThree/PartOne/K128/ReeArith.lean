@@ -231,10 +231,6 @@ theorem not_dvd_cofactor_12m {p q t : ℕ} (hp : p.Prime) (hp5 : 5 ≤ p) (hq : 
     push_cast [Nat.cast_sub hq, Nat.cast_sub hq2, m12p] at this
     exact this
 
-theorem tsq (a : ℕ) : (2 ^ (a + 1)) ^ 2 = 2 * 2 ^ (2 * a + 1) := by
-  rw [← pow_mul, show (a + 1) * 2 = (2 * a + 1) + 1 by ring, pow_succ]
-  ring
-
 end Nat
 
 section PhiF4

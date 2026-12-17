@@ -104,7 +104,7 @@ theorem theta_cE_central (hF : J4Facts)
         Odd (Nat.card A) ∧ (∀ a ∈ A, ∀ b ∈ A, a * b = b * a) ∧ A.relIndex N ≤ 2) :
     aschbacherSolvableCore 3 (Subgroup.centralizer ({cE} : Set J)) ≤
       Subgroup.center (Subgroup.centralizer ({cE} : Set J)) := by
-  have hcard : Nat.card J = 86775571046077562880 := card_J hF
+  have hcard : Nat.card J = 86775571046077562880 := J4Facts.cardJ hF
   refine theta_central_core (z0_mul_self hF.mat) (z0_ne_one hF.mat) (orderOf_cE hF.mat)
     (Subgroup.mem_centralizer_singleton_iff.1 (cE_mem_M2 hF.mat)) Kgrp
     hK (hP_of_rho hF hprim hρ) ?_ ?_ ?_ h7 h11 H3 ?_

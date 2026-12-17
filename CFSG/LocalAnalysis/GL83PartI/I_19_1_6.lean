@@ -63,7 +63,7 @@ theorem pCoreOf_le_sol (q : ℕ) [Fact q.Prime] (B : Subgroup G) : pCoreOf q B �
   unfold CFSG.Open.pCoreOf sol
   refine Subgroup.map_mono ?_
   have := CFSG.pCore_isNilpotent (p := q) (G := ↥B)
-  exact CFSG.SignalizerFunctorTheorem.Nonsolvable.le_solvableRadical CFSG.pCore_normal inferInstance
+  exact CFSG.Timmesfeld.Bridge.le_solvableRadical' CFSG.pCore_normal inferInstance
 
 theorem pCoreOf_inf_le_pCoreOf (q : ℕ) [Fact q.Prime] {A B : Subgroup G} (hBA : B ≤ A) :
     pCoreOf q A ⊓ B ≤ pCoreOf q B := by

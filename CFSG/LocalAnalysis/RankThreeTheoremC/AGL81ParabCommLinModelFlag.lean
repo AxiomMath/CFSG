@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.RankThreeTheoremC.AGL81ParabCommLinModelMat
 public import CFSG.LocalAnalysis.RankThreeTheoremC.AGL81ParabCommLinDefs
 public import CFSG.LocalAnalysis.ComponentInitial.LinearHigherAutomorphismData
+import CFSG.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
 
 public section
 
@@ -14,13 +15,6 @@ open Matrix CFSG.LocalAnalysis.ComponentInitial LinearFlag CFSG.AGLEmbedding.Lev
 section Flag
 
 variable {K : Type*} [Field K] {n : ℕ} {I : Set ℕ}
-
-theorem finrank_map_mulVecLin_gl (A : GL (Fin n) K) (W : Submodule K (Fin n → K)) :
-    Module.finrank K (W.map (mulVecLin (A : Matrix (Fin n) (Fin n) K))) =
-      Module.finrank K W := by
-  have hinj : Function.Injective (mulVecLin (A : Matrix (Fin n) (Fin n) K)) :=
-    Matrix.mulVec_injective_iff_isUnit.2 A.isUnit
-  exact (Submodule.equivMapOfInjective _ hinj W).finrank_eq.symm
 
 theorem blockPat_of_mulVec_mem {M : Matrix (Fin n) (Fin n) K}
     (hM : ∀ c ∈ I, ∀ v ∈ flagSpace n K c, M *ᵥ v ∈ flagSpace n K c) : BlockPat I M := by

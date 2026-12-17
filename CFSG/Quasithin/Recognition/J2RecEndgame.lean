@@ -16,8 +16,6 @@ private theorem genL_wf_fin : ∀ i : Fin 7, wfM (genL i.val) = true := by decid
 private theorem genL_sq_fin : ∀ i : Fin 7, mulL (genL i.val) (genL i.val) = idL := by
   decide +kernel
 
-private theorem mulL_idL_idL' : mulL idL idL = idL := by decide +kernel
-
 theorem genL_wf_all (i : ℕ) : wfM (genL i) = true := by
   by_cases hi : i < 7
   · exact genL_wf_fin ⟨i, hi⟩

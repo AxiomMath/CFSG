@@ -10,6 +10,14 @@ public import CFSG.Quasithin.Background.A4Bridge
 public import CFSG.Quasithin.Background.F6Basic
 public import CFSG.LocalAnalysis.RankThreeCoreUniqueness.SubnormalPrimeCores
 public import CFSG.Quasithin.Background.C124B2102
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Shared.GroupTheory.ElementaryAbelianTransport
+import CFSG.Shared.LocalAnalysis.SectionRank.SQT_2
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Shared.Quasithin.Background.A4Defs
 
 public section
 
@@ -85,7 +93,7 @@ section BurnsideB2a
 open CFSG.Quasithin CFSG.QuasithinUnique CFSG.ASVolI.ChB in
 private theorem burnsideB2a_pRank_eq {G : Type} [Group G] [Finite G] (H : Subgroup G) :
     CFSG.pRank 2 ↥H = CFSG.Open.pRank 2 H :=
-  CFSG.Quasithin.BlueprintB2.pRank_eq_open_pRank 2 H
+  SectionRank.pRank_coe_eq_openPRank 2 H
 
 open CFSG.Quasithin CFSG.QuasithinUnique CFSG.ASVolI.ChB in
 private theorem burnsideB2a_le_pRank_of_corank {G : Type} [Group G] [Finite G] {H A : Subgroup G}
@@ -102,7 +110,7 @@ private theorem burnsideB2a_corank_map {G : Type} [Group G] [Finite G] (H : Subg
     (hA' : A' ∈ CFSG.higherElemThompsonFamily ↥H j) :
     CFSG.Quasithin.IsElemAbelianCorank H j (A'.map H.subtype) := by
   obtain ⟨hE, hc⟩ := (CFSG.mem_higherElemThompsonFamily_iff j A').1 hA'
-  refine ⟨BlueprintB2.map_subtype_le_self A', ?_, ?_⟩
+  refine ⟨Subgroup.map_subtype_le A', ?_, ?_⟩
   · exact (BlueprintB2.isElemAbelian_iff_isElementaryAbelian 2).mpr
       (BlueprintB2.isElementaryAbelian_map hE H.subtype)
   · rw [Subgroup.card_map_of_injective H.subtype_injective, hc, ← burnsideB2a_pRank_eq H,
@@ -117,7 +125,7 @@ private theorem burnsideB2a_family_of_corank {G : Type} [Group G] [Finite G] {H 
   refine (CFSG.mem_higherElemThompsonFamily_iff j (A.subgroupOf H)).2 ⟨?_, ?_⟩
   · exact BlueprintB2.isElementaryAbelian_subgroupOf
       ((BlueprintB2.isElemAbelian_iff_isElementaryAbelian 2).mp hA.2.1)
-  · rw [BlueprintB2.card_subgroupOf_eq hA.1]
+  · rw [LocalAnalysis.UniquenessCase.PartTwo.card_subgroupOf_of_le hA.1]
     apply Nat.eq_of_mul_eq_mul_right (pow_pos (by norm_num : (0 : ℕ) < 2) j)
     rw [hA.2.2, ← pow_add, Nat.sub_add_cancel hj, burnsideB2a_pRank_eq H]
 
@@ -158,19 +166,19 @@ private theorem burnsideB2a_Jj_eq_thompsonJi {G : Type} [Group G] [Finite G] (H 
     rw [ite_eq_right hj]
 
 open CFSG.Quasithin CFSG.QuasithinUnique CFSG.ASVolI.ChB in
-private theorem burnsideB2a_Jj_zero {G : Type} [Group G] [Finite G] (H : Subgroup G) :
+public theorem burnsideB2a_Jj_zero {G : Type} [Group G] [Finite G] (H : Subgroup G) :
     Jj H 0 = thompsonJ H := by
   rw [Jj_eq_higherElemThompson_of_le H 0 (Nat.zero_le _), CFSG.higherElemThompson_zero ↥H]
   exact elemThompson_map_subtype_eq_thompsonJ H
 
 open CFSG.Quasithin CFSG.QuasithinUnique CFSG.ASVolI.ChB in
-private theorem burnsideB2a_baumOf_eq_baum {G : Type} [Group G] [Finite G] (H : Subgroup G) :
+public theorem burnsideB2a_baumOf_eq_baum {G : Type} [Group G] [Finite G] (H : Subgroup G) :
     baumOf H = baum H := by
   unfold baumOf baum
   rw [burnsideB2a_Jj_zero H]
 
 open CFSG.Quasithin CFSG.QuasithinUnique CFSG.ASVolI.ChB in
-private theorem burnsideB2a_mem_Aj_zero_iff {G : Type} [Group G] [Finite G] (H A : Subgroup G) :
+public theorem burnsideB2a_mem_Aj_zero_iff {G : Type} [Group G] [Finite G] (H A : Subgroup G) :
     A ∈ Aj H 0 ↔ CFSG.Quasithin.IsMaxElemAbelian H A := by
   rw [burnsideB2a_mem_Aj_iff, CFSG.Quasithin.isMaxElemAbelian_iff_corank_zero]
 
@@ -181,11 +189,6 @@ private theorem burnsideB2a_card_eq_two_pow {W : Type} [Group W] [Finite W] (h :
     intro w
     exact ⟨1, by simpa using h w⟩
   exact IsPGroup.iff_card.mp hp
-
-private theorem burnsideB2a_rk_eq {W : Type} [Group W] {k : ℕ} (hk : Nat.card W = 2 ^ k) :
-    CFSG.Quasithin.rk W = k := by
-  unfold CFSG.Quasithin.rk
-  rw [hk, Nat.padicValNat_def, Nat.multiplicity_prime_pow]
 
 private theorem burnsideB2a_index_eq_pow_rkIdx {W : Type} [Group W] [Finite W] {k : ℕ}
     (hk : Nat.card W = 2 ^ k) (H : Subgroup W) :
@@ -205,7 +208,7 @@ theorem as_B_2_2 : B_2_2 := by
   refine ⟨?_, fun _ => ?_⟩
   · by_cases hi : i ≤ CFSG.pRank 2 ↥H
     · rw [Jj_eq_higherElemThompson_of_le H i hi,
-        CFSG.Quasithin.BlueprintB2.subgroupOf_map_subtype_self]
+        map_subtype_subgroupOf_eq]
       exact CFSG.Quasithin.SteinbergBK.higherElemThompson_characteristic i
     · have hbot : Jj H i = ⊥ := by
         unfold Jj
@@ -295,7 +298,7 @@ theorem as_B_2_4 : B_2_4 := by
     Subtype.ext ((isElemAbelian2_autI hV hcorank.2.1 hAN).2 w w.2)
   obtain ⟨ka, hka⟩ := burnsideB2a_card_eq_two_pow hsqA
   have hNa : Nat.card (autI hV A) = 2 ^ CFSG.Quasithin.rk (autI hV A) := by
-    rw [burnsideB2a_rk_eq hka]
+    rw [H13.rk_of_card_lu hka]
     exact hka
   obtain ⟨kW, hkW⟩ := burnsideB2a_card_eq_two_pow (W := IntMod V hV) (fun w => IntMod.sq_eq_one w)
   have hFindex : (fixV (autI hV A)).index = 2 ^ CFSG.Quasithin.rkIdx (fixV (autI hV A)) :=
@@ -369,35 +372,6 @@ theorem as_B_2_4 : B_2_4 := by
 
 section BurnsideB2b
 
-private theorem burnsideB2b_top_le_normalizer {G : Type} [Group G] (V : Subgroup G) [V.Normal] :
-    (⊤ : Subgroup G) ≤ Subgroup.normalizer (V : Set G) :=
-  (Subgroup.normalizer_eq_top_iff.mpr inferInstance : Subgroup.normalizer (V : Set G) = ⊤).ge
-
-open CFSG.Quasithin CFSG.QuasithinUnique CFSG.ASVolI.ChB in
-private theorem burnsideB2b_mem_Aj_zero_iff {G : Type} [Group G] [Finite G] (H A : Subgroup G) :
-    A ∈ Aj H 0 ↔ IsMaxElemAbelian H A := by
-  constructor
-  · rintro ⟨-, A', hA', rfl⟩
-    have hA'e : A' ∈ CFSG.elemThompsonFamily ↥H 2 := by
-      have h := (CFSG.mem_higherElemThompsonFamily_iff 0 A').1 hA'
-      rw [Nat.sub_zero] at h
-      exact h
-    rw [BlueprintB2.isMaxElemAbelian_iff_mem_elemThompsonFamily, BlueprintB2.subgroupOf_map_subtype_self]
-    exact ⟨BlueprintB2.map_subtype_le_self A', hA'e⟩
-  · intro hmax
-    have h := BlueprintB2.isMaxElemAbelian_iff_mem_elemThompsonFamily.1 hmax
-    show 0 ≤ CFSG.pRank 2 ↥H ∧ ∃ A' ∈ CFSG.higherElemThompsonFamily ↥H 0, A = A'.map H.subtype
-    refine ⟨Nat.zero_le _, A.subgroupOf H, ?_, (Subgroup.map_subgroupOf_eq_of_le h.1).symm⟩
-    rw [CFSG.mem_higherElemThompsonFamily_iff, Nat.sub_zero]
-    exact h.2
-
-open CFSG.Quasithin CFSG.QuasithinUnique CFSG.ASVolI.ChB in
-private theorem burnsideB2b_Jj_zero_eq {G : Type} [Group G] [Finite G] (H : Subgroup G) :
-    Jj H 0 = CFSG.Quasithin.thompsonJ H := by
-  unfold Jj
-  rw [ite_eq_left (Nat.zero_le _), CFSG.higherElemThompson_zero,
-    CFSG.Quasithin.elemThompson_map_subtype_eq_thompsonJ]
-
 open CFSG.Quasithin CFSG.QuasithinUnique CFSG.ASVolI.ChB in
 private theorem burnsideB2b_isFFOffenderRel_iff {G : Type} [Group G] [Finite G] {V : Subgroup G}
     (hV : IsElemAbelian 2 V) {H : Subgroup G} (hHN : H ≤ Subgroup.normalizer (V : Set G))
@@ -405,10 +379,10 @@ private theorem burnsideB2b_isFFOffenderRel_iff {G : Type} [Group G] [Finite G] 
     IsFFOffenderRel hV H A ↔ CFSG.Quasithin.IsFFOffender H V A := by
   constructor
   · rintro ⟨hA, hne⟩
-    exact ⟨(burnsideB2b_mem_Aj_zero_iff H A).1 hA,
+    exact ⟨(burnsideB2a_mem_Aj_zero_iff H A).1 hA,
       fun h => hne (CFSG.Quasithin.autI_eq_bot_of_le_centralizer hV h)⟩
   · rintro ⟨hmax, hnot⟩
-    exact ⟨(burnsideB2b_mem_Aj_zero_iff H A).2 hmax,
+    exact ⟨(burnsideB2a_mem_Aj_zero_iff H A).2 hmax,
       fun h => hnot ((CFSG.Quasithin.autI_eq_bot_iff hV (hmax.1.trans hHN)).1 h)⟩
 
 open CFSG.Quasithin CFSG.QuasithinUnique CFSG.ASVolI.ChB in
@@ -474,7 +448,7 @@ open CFSG.Quasithin CFSG.QuasithinUnique CFSG.ASVolI.ChB in
 theorem as_B_2_5 : B_2_5 := by
   intro G _ _ V hV _
   have hHN : (⊤ : Subgroup G) ≤ Subgroup.normalizer (V : Set G) :=
-    burnsideB2b_top_le_normalizer V
+    top_le_normalizer_of_normal V
   rw [burnsideB2b_starOffenders_eq hV hHN]
   refine ⟨?_, fun B hB => CFSG.Quasithin.offenderImages_isFFStarOffender hV le_top hHN hB,
     fun B hB g hg => CFSG.Quasithin.offenderImages_conj hV hB hg, ?_⟩
@@ -519,10 +493,10 @@ open CFSG.Quasithin CFSG.QuasithinUnique CFSG.ASVolI.ChB in
 theorem as_B_2_7 : B_2_7 := by
   intro G _ _ V hV _ T hT
   have hHN : (⊤ : Subgroup G) ≤ Subgroup.normalizer (V : Set G) :=
-    burnsideB2b_top_le_normalizer V
+    top_le_normalizer_of_normal V
   rw [burnsideB2b_starOffenders_eq hV hHN]
-  have hJtop : Jj (⊤ : Subgroup G) 0 = CFSG.Quasithin.thompsonJ ⊤ := burnsideB2b_Jj_zero_eq ⊤
-  have hJT : Jj T 0 = CFSG.Quasithin.thompsonJ T := burnsideB2b_Jj_zero_eq T
+  have hJtop : Jj (⊤ : Subgroup G) 0 = CFSG.Quasithin.thompsonJ ⊤ := burnsideB2a_Jj_zero ⊤
+  have hJT : Jj T 0 = CFSG.Quasithin.thompsonJ T := burnsideB2a_Jj_zero T
   have hauto : CFSG.Quasithin.autI hV (Jj (⊤ : Subgroup G) 0) =
       CFSG.Quasithin.ffJP (CFSG.Quasithin.offenderImages hV ⊤) (CFSG.Quasithin.autI hV ⊤) := by
     rw [hJtop]
@@ -570,7 +544,7 @@ open CFSG.Quasithin CFSG.QuasithinUnique CFSG.ASVolI.ChB in
 theorem as_B_2_8 : B_2_8 := by
   intro G _ _ V hV _ A hA
   have hHN : (⊤ : Subgroup G) ≤ Subgroup.normalizer (V : Set G) :=
-    burnsideB2b_top_le_normalizer V
+    top_le_normalizer_of_normal V
   have hAN : A ≤ Subgroup.normalizer (V : Set G) := le_top.trans hHN
   have hbg : CFSG.Quasithin.IsFFOffender ⊤ V A :=
     (burnsideB2b_isFFOffenderRel_iff hV hHN A).1 hA
@@ -581,7 +555,7 @@ theorem as_B_2_8 : B_2_8 := by
       (CFSG.Quasithin.offender_core hV le_top hHN hbg.1 hBA).2 hB.2.2.2
     refine ⟨CFSG.Quasithin.preI hV A hAN B ⊔
         (V ⊓ Subgroup.centralizer ((CFSG.Quasithin.preI hV A hAN B : Subgroup G) : Set G)),
-      (burnsideB2b_mem_Aj_zero_iff ⊤ _).2 hD, hDB, ?_⟩
+      (burnsideB2a_mem_Aj_zero_iff ⊤ _).2 hD, hDB, ?_⟩
     clear hD hDB hB hBA hbg hA
     have hkey : A ⊓ preimI hV B = CFSG.Quasithin.preI hV A hAN B :=
       burnsideB2b_inf_preimI_eq hV hAN B
@@ -610,7 +584,7 @@ open CFSG.Quasithin CFSG.QuasithinUnique CFSG.ASVolI.ChB in
 theorem as_B_2_9 : B_2_9 := by
   intro G _ _ V hV _ A hA hnot
   have hHN : (⊤ : Subgroup G) ≤ Subgroup.normalizer (V : Set G) :=
-    burnsideB2b_top_le_normalizer V
+    top_le_normalizer_of_normal V
   have hbg : CFSG.Quasithin.IsFFOffender ⊤ V A :=
     (burnsideB2b_isFFOffenderRel_iff hV hHN A).1 hA
   have hnot' : ¬ CFSG.Quasithin.IsStrongFFOffender hV ⊤ A := fun h => hnot h.2
@@ -644,38 +618,6 @@ theorem as_B_2_9 : B_2_9 := by
 section BurnsideB2f
 
 open CFSG.Quasithin CFSG.QuasithinUnique CFSG.ASVolI.ChB in
-private theorem burnsideB2f_mem_Aj_zero_iff {G : Type} [Group G] [Finite G] (H A : Subgroup G) :
-    A ∈ Aj H 0 ↔ IsMaxElemAbelian H A := by
-  constructor
-  · rintro ⟨-, A', hA', rfl⟩
-    have hA'e : A' ∈ CFSG.elemThompsonFamily ↥H 2 := by
-      have h := (CFSG.mem_higherElemThompsonFamily_iff 0 A').1 hA'
-      rw [Nat.sub_zero] at h
-      exact h
-    rw [BlueprintB2.isMaxElemAbelian_iff_mem_elemThompsonFamily,
-      BlueprintB2.subgroupOf_map_subtype_self]
-    exact ⟨BlueprintB2.map_subtype_le_self A', hA'e⟩
-  · intro hmax
-    have h := BlueprintB2.isMaxElemAbelian_iff_mem_elemThompsonFamily.1 hmax
-    show 0 ≤ CFSG.pRank 2 ↥H ∧ ∃ A' ∈ CFSG.higherElemThompsonFamily ↥H 0, A = A'.map H.subtype
-    refine ⟨Nat.zero_le _, A.subgroupOf H, ?_, (Subgroup.map_subgroupOf_eq_of_le h.1).symm⟩
-    rw [CFSG.mem_higherElemThompsonFamily_iff, Nat.sub_zero]
-    exact h.2
-
-open CFSG.Quasithin CFSG.QuasithinUnique CFSG.ASVolI.ChB in
-private theorem burnsideB2f_Jj_zero_eq {G : Type} [Group G] [Finite G] (H : Subgroup G) :
-    Jj H 0 = CFSG.Quasithin.thompsonJ H := by
-  unfold Jj
-  rw [ite_eq_left (Nat.zero_le _), CFSG.higherElemThompson_zero,
-    CFSG.Quasithin.elemThompson_map_subtype_eq_thompsonJ]
-
-open CFSG.Quasithin CFSG.QuasithinUnique CFSG.ASVolI.ChB in
-private theorem burnsideB2f_baumOf_eq {G : Type} [Group G] [Finite G] (H : Subgroup G) :
-    baumOf H = CFSG.Quasithin.baum H := by
-  unfold baumOf CFSG.Quasithin.baum
-  rw [burnsideB2f_Jj_zero_eq H]
-
-open CFSG.Quasithin CFSG.QuasithinUnique CFSG.ASVolI.ChB in
 private theorem burnsideB2f_starOffendersR_eq_in {G : Type} [Group G] [Finite G] {V : Subgroup G}
     (hV : IsElemAbelian 2 V) (R : Subgroup G) :
     starOffendersR hV R = CFSG.Quasithin.C124.offenderImagesConjIn hV ⊤ R := by
@@ -683,10 +625,10 @@ private theorem burnsideB2f_starOffendersR_eq_in {G : Type} [Group G] [Finite G]
   constructor
   · rintro ⟨A, ⟨g, hg⟩, hne, rfl⟩
     refine ⟨hne, A, rfl, g⁻¹, Subgroup.mem_top _, ?_⟩
-    have := (burnsideB2f_mem_Aj_zero_iff R _).1 hg
+    have := (burnsideB2a_mem_Aj_zero_iff R _).1 hg
     rwa [← inv_inv g] at this
   · rintro ⟨hne, A, rfl, g, -, hg⟩
-    exact ⟨A, ⟨g⁻¹, (burnsideB2f_mem_Aj_zero_iff R _).2 hg⟩, hne, rfl⟩
+    exact ⟨A, ⟨g⁻¹, (burnsideB2a_mem_Aj_zero_iff R _).2 hg⟩, hne, rfl⟩
 
 open CFSG.Quasithin CFSG.QuasithinUnique CFSG.ASVolI.ChB in
 private theorem burnsideB2f_starOffendersR_eq {G : Type} [Group G] [Finite G] {V : Subgroup G}
@@ -696,10 +638,10 @@ private theorem burnsideB2f_starOffendersR_eq {G : Type} [Group G] [Finite G] {V
   constructor
   · rintro ⟨A, ⟨g, hg⟩, hne, rfl⟩
     refine ⟨hne, A, rfl, g⁻¹, ?_⟩
-    have := (burnsideB2f_mem_Aj_zero_iff R _).1 hg
+    have := (burnsideB2a_mem_Aj_zero_iff R _).1 hg
     rwa [← inv_inv g] at this
   · rintro ⟨hne, A, rfl, g, hg⟩
-    exact ⟨A, ⟨g⁻¹, (burnsideB2f_mem_Aj_zero_iff R _).2 hg⟩, hne, rfl⟩
+    exact ⟨A, ⟨g⁻¹, (burnsideB2a_mem_Aj_zero_iff R _).2 hg⟩, hne, rfl⟩
 
 
 open CFSG.Quasithin CFSG.QuasithinUnique CFSG.ASVolI.ChB CFSG.LieType.BorelTits in
@@ -754,7 +696,7 @@ private theorem burnsideB2f_core {G : Type} [Group G] [Finite G] {V : Subgroup G
   refine ⟨by simpa using h1, h2, h3.symm, ?_⟩
   rcases h4 with h | ⟨-, -, h⟩
   · left
-    rw [burnsideB2f_baumOf_eq, burnsideB2f_baumOf_eq]
+    rw [burnsideB2a_baumOf_eq_baum, burnsideB2a_baumOf_eq_baum]
     exact h
   · right
     rw [burnsideB2f_starOffendersR_eq_in]
@@ -900,10 +842,6 @@ private theorem burnsideB2f_exists_phi {G : Type} [Group G] {V : Subgroup G} (hV
     · rintro ⟨g, hg, rfl⟩
       exact ⟨g, hg, rfl⟩
 
-private theorem burnsideB2f_card_pCoreOf {G : Type*} [Group G] (L : Subgroup G) :
-    Nat.card (pCoreOf 2 L) = Nat.card (CFSG.pCore 2 ↥L) :=
-  Subgroup.card_map_of_injective L.subtype_injective
-
 open CFSG.Quasithin CFSG.QuasithinUnique CFSG.LieType.BorelTits in
 private theorem burnsideB2f_z3_struct {G : Type} [Group G] [Finite G] {V : Subgroup G}
     (hV : IsElemAbelian 2 V) [V.Normal] {T L : Subgroup G} (hT : IsSylowTwoOf T ⊤)
@@ -920,7 +858,7 @@ private theorem burnsideB2f_z3_struct {G : Type} [Group G] [Finite G] {V : Subgr
     exact Subgroup.mem_top g
   have hLcard : Nat.card L = 3 * Nat.card (pCoreOf 2 L) := by
     rw [Subgroup.card_eq_card_quotient_mul_card_subgroup (CFSG.pCore 2 ↥L), h3,
-      burnsideB2f_card_pCoreOf]
+      Quasithin.card_pCoreOf_eq_card_pCore]
   obtain ⟨a, ha⟩ := IsPGroup.iff_card.1 (pCoreOf_isPGroup 2 L)
   have hTodd : ¬ 2 ∣ T.index := by
     have h0 : ¬ 2 ∣ T.relIndex ⊤ := hT.2.2
@@ -1065,7 +1003,7 @@ private theorem burnsideB2f_z3_normal {G : Type} [Group G] [Finite G] {V : Subgr
       (CFSG.LieType.BorelTits.pCore_isPGroup (G := ↥L') 2)
     have hdecomp := Subgroup.card_eq_card_quotient_mul_card_subgroup (CFSG.pCore 2 ↥L')
     obtain ⟨j, hj⟩ := Subgroup.card_dvd_of_le hCO
-    rw [burnsideB2f_card_pCoreOf] at hj
+    rw [Quasithin.card_pCoreOf_eq_card_pCore] at hj
     have hCpos : 0 < Nat.card ↥(Subgroup.centralizer (V : Set G)) := Nat.card_pos
     have hij : Nat.card (↥L' ⧸ CFSG.pCore 2 ↥L') * j = 3 := by
       apply Nat.eq_of_mul_eq_mul_left hCpos
@@ -1090,7 +1028,7 @@ theorem as_B_2_10 : B_2_10 := by
   refine ⟨fun hC => ?_, fun hO L hLT hLV hL => ?_⟩
   · rcases CFSG.Quasithin.B2_10_1 hV inferInstance hOR hC with ⟨⟨hJ, hB⟩, hJn, hBn⟩ | ⟨hst, hle⟩
     · left
-      simp only [burnsideB2f_Jj_zero_eq, burnsideB2f_baumOf_eq]
+      simp only [burnsideB2a_Jj_zero, burnsideB2a_baumOf_eq_baum]
       exact ⟨hJ, hB, hJn, hBn⟩
     · right
       rw [burnsideB2f_starOffendersR_eq]
@@ -1124,17 +1062,6 @@ theorem as_B_2_10 : B_2_10 := by
 
 section BurnsideB2c
 
-private theorem burnsideB2c_pCoreOf_top {G : Type*} [Group G] (p : ℕ) :
-    CFSG.Open.pCoreOf p (⊤ : Subgroup G) = CFSG.pCore p G := by
-  unfold CFSG.Open.pCoreOf
-  rw [← CFSG.LieType.BorelTits.map_pCore_mulEquiv p (Subgroup.topEquiv (G := G)).symm,
-    Subgroup.map_map]
-  have hid : (Subgroup.subtype ⊤).comp (Subgroup.topEquiv (G := G)).symm.toMonoidHom =
-      MonoidHom.id G := by
-    ext x
-    rfl
-  rw [hid, Subgroup.map_id]
-
 private theorem burnsideB2c_mem_fam_zero_iff {G : Type*} [Group G] [Finite G] (H : Subgroup G)
     (A : Subgroup ↥H) :
     A ∈ CFSG.higherElemThompsonFamily ↥H 0 ↔ A ∈ CFSG.elemThompsonFamily ↥H 2 := by
@@ -1147,8 +1074,8 @@ private theorem burnsideB2c_mem_Aj_zero_iff {G : Type*} [Group G] [Finite G] {H 
   constructor
   · rintro ⟨-, A', hA', rfl⟩
     refine CFSG.Quasithin.BlueprintB2.isMaxElemAbelian_iff_mem_elemThompsonFamily.2
-      ⟨CFSG.Quasithin.BlueprintB2.map_subtype_le_self A', ?_⟩
-    rw [CFSG.Quasithin.BlueprintB2.subgroupOf_map_subtype_self]
+      ⟨Subgroup.map_subtype_le A', ?_⟩
+    rw [map_subtype_subgroupOf_eq]
     exact (burnsideB2c_mem_fam_zero_iff H A').1 hA'
   · intro hA
     obtain ⟨hAH, hfam⟩ :=
@@ -1168,18 +1095,12 @@ private theorem burnsideB2c_baumOf {G : Type*} [Group G] [Finite G] (H : Subgrou
   unfold CFSG.ASVolI.ChB.baumOf CFSG.Quasithin.baum
   rw [burnsideB2c_Jj_zero]
 
-private theorem burnsideB2c_isPGroup_of_isElemAbelian {G : Type*} [Group G] {V : Subgroup G}
-    (hV : CFSG.Open.IsElemAbelian 2 V) : IsPGroup 2 V := by
-  have : CFSG.IsElementaryAbelian 2 V :=
-    (CFSG.Quasithin.BlueprintB2.isElemAbelian_iff_isElementaryAbelian 2).1 hV
-  exact CFSG.IsElementaryAbelian.isPGroup 2 V
-
 end BurnsideB2c
 
 theorem as_B_2_11 : B_2_11 := by
   intro G _ _ V hV
   have hVp : CFSG.Quasithin.IsPrimeReduced 2 V := hV
-  rw [burnsideB2c_pCoreOf_top, CFSG.Quasithin.BlueprintB2.omegaOneCenterOf_eq_centerTorsion]
+  rw [RankThreeCoreUniqueness.Helpers.pCoreOf_top_eq_pCore, CFSG.Quasithin.BlueprintB2.omegaOneCenterOf_eq_centerTorsion]
   exact ⟨CFSG.Quasithin.pCore_le_centralizer_of_isPrimeReduced hVp,
     CFSG.Quasithin.isPrimeReduced_le_centerTorsion_pCore hVp⟩
 
@@ -1208,11 +1129,6 @@ theorem as_B_2_12 : B_2_12 := by
 
 section BurnsideB2d
 
-private theorem burnsideB2d_pCoreOf_top (G : Type) [Group G] :
-    pCoreOf 2 (⊤ : Subgroup G) = pCore 2 G := by
-  unfold pCoreOf
-  exact CFSG.pCore_map_iso 2 (Subgroup.topEquiv (G := G))
-
 private theorem burnsideB2d_charTwo_top (G : Type) [Group G] [Finite G]
     (hF : CFSG.Open.genFittingFStar G = pCore 2 G) :
     CFSG.QuasithinUnique.CharTwo (⊤ : Subgroup G) := by
@@ -1238,12 +1154,6 @@ private theorem burnsideB2d_conjClosure_top (G : Type) [Group G] (Z : Subgroup G
     exact ⟨z, hz, h, rfl⟩
   · rintro ⟨z, hz, h, rfl⟩
     exact ⟨h, z, hz, rfl⟩
-
-open CFSG.ASVolI.ChB CFSG.Quasithin in
-private theorem burnsideB2d_Jj_zero {G : Type} [Group G] [Finite G] (T : Subgroup G) :
-    Jj T 0 = CFSG.Quasithin.thompsonJ T := by
-  rw [Jj_eq_higherElemThompson_of_le T 0 (Nat.zero_le _), CFSG.higherElemThompson_zero,
-    elemThompson_map_subtype_eq_thompsonJ]
 
 open CFSG.Quasithin in
 private theorem burnsideB2d_pCoreOf_autI_eq_bot {G : Type} [Group G] {V : Subgroup G}
@@ -1348,7 +1258,7 @@ private theorem burnsideB2d_le_sup_center {G : Type} [Group G] [Finite G] {T U Z
   have hel : IsElemAbelian 2 U := hU.2.2.1
   have hTN : T ≤ Subgroup.normalizer (U : Set G) := le_trans le_top hU.2.1
   have hS : IsSylowTwoOf (autI hel T) (autI hel (⊤ : Subgroup G)) :=
-    CFSG.QuasithinUnique.Setup.isSylowTwoOf_autOn hT hU.2.1
+    AutOn.isSylowTwoOf_autOn hT hU.2.1
   have hfixsub := CFSG.Quasithin.S1549D.fixV_le_commV_sup_fixV (V := IntMod U hel)
     (fun x => IntMod.sq_eq_one x) hS
   obtain ⟨ι, hι⟩ : ∃ ι : IntMod U hel →* G, ∀ x, ι x = x.val :=
@@ -1463,7 +1373,7 @@ open CFSG.Quasithin in
 theorem as_B_2_15 : B_2_15 := by
   intro G _ _ hF T hT Z hZ
   subst hZ
-  rw [← burnsideB2d_conjClosure_top G (omegaOneCenterOf T), burnsideB2d_Jj_zero T]
+  rw [← burnsideB2d_conjClosure_top G (omegaOneCenterOf T), burnsideB2a_Jj_zero T]
   obtain ⟨hU, h⟩ := CFSG.Quasithin.B2_15 (burnsideB2d_charTwo_top G hF) hT
   rcases h with ⟨hnot, hFF, hred⟩ | ⟨hJ, hfac⟩
   · exact Or.inl ⟨hnot, hU, hFF, burnsideB2d_pCoreOf_autI_eq_bot hU hred⟩
@@ -1495,21 +1405,9 @@ theorem as_B_2_15 : B_2_15 := by
 section BurnsideB2e
 
 open CFSG.Quasithin CFSG.QuasithinUnique CFSG.ASVolI.ChB in
-private theorem burnsideB2e_Jj_zero {G : Type} [Group G] [Finite G] (H : Subgroup G) :
-    ChB.Jj H 0 = CFSG.Quasithin.thompsonJ H := by
-  rw [ChB.Jj, ite_eq_left (Nat.zero_le _), CFSG.higherElemThompson_zero ↥H,
-    CFSG.Quasithin.elemThompson_map_subtype_eq_thompsonJ H]
-
-open CFSG.Quasithin CFSG.QuasithinUnique CFSG.ASVolI.ChB in
-private theorem burnsideB2e_baumOf {G : Type} [Group G] [Finite G] (H : Subgroup G) :
-    ChB.baumOf H = CFSG.Quasithin.baum H := by
-  unfold ChB.baumOf CFSG.Quasithin.baum
-  rw [burnsideB2e_Jj_zero]
-
-open CFSG.Quasithin CFSG.QuasithinUnique CFSG.ASVolI.ChB in
 private theorem burnsideB2e_twoResidual_top {G : Type} [Group G] [Finite G] :
     CFSG.Quasithin.twoResidual (⊤ : Subgroup G) = CFSG.Quasithin.pResidualOf 2 (⊤ : Subgroup G) := by
-  rw [CFSG.Quasithin.F6.twoResidual_eq_oTwoUpper, CFSG.Quasithin.oTwoUpper_eq_pResidualOf]
+  rw [H13.twoResidual_eq_oTwoUpper_bridge, CFSG.Quasithin.oTwoUpper_eq_pResidualOf]
 
 open CFSG.Quasithin CFSG.QuasithinUnique CFSG.ASVolI.ChB in
 private theorem burnsideB2e_starPre_eq {G : Type} [Group G] {V : Subgroup G}
@@ -1573,9 +1471,9 @@ private theorem burnsideB2e_offenders {G : Type} [Group G] [Finite G] {V : Subgr
   refine ⟨r, Bs, hAeq, fun k => ?_⟩
   obtain ⟨hk1, j, g, hg, hk2, hk3⟩ := hBs k
   refine ⟨⟨hk2.trans hk3, hk1.2.1, hk1.2.2.1, hk1.2.2.2⟩, j, g, hg, ?_, ?_⟩
-  · rw [CFSG.Quasithin.conjAut_eq_map]
+  · rw [B3.conjAut_eq_map_conj]
     exact hk2
-  · rw [CFSG.Quasithin.conjAut_eq_map]
+  · rw [B3.conjAut_eq_map_conj]
     exact hk3
 
 
@@ -1703,7 +1601,7 @@ theorem as_B_2_16 : B_2_16 := by
     rfl
   obtain ⟨hU, hred, hcase, hrank, hJ⟩ := CFSG.Quasithin.B2_16 (H := ⊤) (T := T)
     inferInstance (burnsideB2e_charTwo_top hgen) hT hcc
-  simp only [burnsideB2e_Jj_zero]
+  simp only [burnsideB2a_Jj_zero]
   refine ⟨burnsideB2e_isPrimeReduced_of_twoReduced hred, ?_, hrank, hJ⟩
   rcases hcase with ⟨hJC, hall⟩ | ⟨hJn, I, hSyl, hI_eq, hcomm, hind, hnat, hfix_sup, hfix_inf,
     hind_c, hconj⟩
@@ -1750,7 +1648,7 @@ theorem as_B_2_16 : B_2_16 := by
       exact ⟨⟨e'⟩, hnat _ (I.equivFin.symm i).2⟩
     · intro g hg i
       obtain ⟨hmem, hcm⟩ := hconj g hg (I.equivFin.symm i).1 (I.equivFin.symm i).2
-      rw [CFSG.Quasithin.conjAut_eq_map] at hmem hcm
+      rw [B3.conjAut_eq_map_conj] at hmem hcm
       refine ⟨I.equivFin ⟨_, hmem⟩, ?_, ?_⟩
       · simp only [Equiv.symm_apply_apply]
       · simp only [Equiv.symm_apply_apply]
@@ -1807,14 +1705,14 @@ theorem as_B_2_18 : B_2_18 := by
           (CFSG.Quasithin.autI hV (CFSG.Quasithin.twoResidual (⊤ : Subgroup G)))) ∧
       CFSG.Quasithin.thompsonJ R ≤ ⨆ i, X i :=
     ⟨n, X, fun i => (hd i).1, fun i => by
-        rw [← burnsideB2e_Jj_zero (X i)]
+        rw [← burnsideB2a_Jj_zero (X i)]
         exact (hd i).2.1.symm,
       fun i => (hd i).2.2, hLX, hsum, by
-        rw [← burnsideB2e_Jj_zero R]
+        rw [← burnsideB2a_Jj_zero R]
         exact hJ⟩
   have hbg := CFSG.Quasithin.B2_18 (L := CFSG.Quasithin.twoResidual (⊤ : Subgroup G)) hV hVN
     burnsideB2e_twoResidual_top hR hVR ha₁ ha₂ hb (burnsideB2e_noStrong hV R hc) hde
-  rw [burnsideB2e_Jj_zero R, burnsideB2e_baumOf R]
+  rw [burnsideB2a_Jj_zero R, burnsideB2a_baumOf_eq_baum R]
   exact hbg
 
 @[expose] def B_2_19 : Prop :=
@@ -1869,17 +1767,17 @@ theorem as_B_2_19 : B_2_19 := by
     burnsideB2e_twoResidual_top hR hVR hA₁ hA₂ hA₃ hB (burnsideB2e_noStrong hV R hC)
     ⟨n, Y, Rs, fun i => by
         obtain ⟨l, hl, hle⟩ := (hD i).1
-        exact ⟨l, hl, by rw [CFSG.Quasithin.conjAut_eq_map]; exact hle⟩,
+        exact ⟨l, hl, by rw [B3.conjAut_eq_map_conj]; exact hle⟩,
       hRs,
       fun i => by
-        rw [← burnsideB2e_Jj_zero (Rs i)]
+        rw [← burnsideB2a_Jj_zero (Rs i)]
         exact ((hD i).2 (Rs i) (hRs' i)).1,
       fun i => ((hD i).2 (Rs i) (hRs' i)).2,
       hLY, hsum, burnsideB2e_offenders hV R (CFSG.Quasithin.twoResidual (⊤ : Subgroup G)) n Y hE⟩
   obtain ⟨b1, b2, b3, b4⟩ := hbg
   have e : CFSG.Quasithin.baum R ⊔ CFSG.Quasithin.twoResidual (⊤ : Subgroup G) =
       CFSG.Quasithin.twoResidual (⊤ : Subgroup G) ⊔ CFSG.Quasithin.baum R := sup_comm _ _
-  rw [burnsideB2e_Jj_zero R, burnsideB2e_baumOf R, e]
+  rw [burnsideB2a_Jj_zero R, burnsideB2a_baumOf_eq_baum R, e]
   exact ⟨b1, b2, b3, b4⟩
 
 @[expose] def B_2_20 : Prop :=
@@ -1896,8 +1794,8 @@ theorem as_B_2_19 : B_2_19 := by
 theorem as_B_2_20 : B_2_20 := by
   intro G _ _ V hV _ R T _ hpc _ hJ _ Astar _ hu hAC
   have hVpc : V ≤ CFSG.pCore 2 G :=
-    le_sSup ⟨inferInstance, burnsideB2c_isPGroup_of_isElemAbelian hV⟩
-  rw [burnsideB2c_pCoreOf_top] at hpc
+    le_sSup ⟨inferInstance, G92.isPGroup_two_of_elem hV⟩
+  rw [RankThreeCoreUniqueness.Helpers.pCoreOf_top_eq_pCore] at hpc
   have hVR : V ≤ R := hVpc.trans hpc
   have hRN : R ≤ Subgroup.normalizer (V : Set G) :=
     le_top.trans (Subgroup.normalizer_eq_top_iff.mpr inferInstance).symm.le

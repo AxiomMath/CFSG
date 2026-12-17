@@ -3,6 +3,8 @@ module
 public import CFSG.RankThree.GF2n.Tim81.Sec6.M0Basic
 import CFSG.RankThree.GF2n.Tim81.Sec5.S53S55
 import CFSG.RankThree.GroupTheory.SteinbergBMCoprimeGeneration
+import CFSG.Shared.CGT.Timmesfeld75.Defs
+import CFSG.Shared.LocalAnalysis.SectionRank.SQT
 
 public section
 
@@ -101,7 +103,7 @@ theorem Sec6Hyp.card_imgQ_of_mem_sigmaSet (hS : Sec6Hyp M V) {B : Subgroup G}
   rw [hS.card_imgQ_of_inf_Pc_eq_bot (hS.sec5.le_M_of_mem_sigmaSet hB).1
     (hS.sec5.inf_Pc_eq_bot hB)]
   obtain ⟨g, rfl, -⟩ := hB
-  exact card_conjSubgroup g V
+  exact Stroth80.natCard_conjSubgroup g V
 
 private theorem Sec6Hyp.oddCore_inf_imgQ_eq_bot (hS : Sec6Hyp M V) {B : Subgroup G}
     (hB : B ∈ sigmaSet M V) :
@@ -130,7 +132,7 @@ theorem Sec6Hyp.oddCore_le_centralizer_imgQ (hS : Sec6Hyp M V) {B : Subgroup G}
   have hBcard := hS.card_imgQ_of_mem_sigmaSet hB
   have hOcard : Nat.card O = Nat.card (pPrimeCore 2 ↥X) := Subgroup.card_subtype X _
   have hXO : X ≤ Subgroup.normalizer (O : Set (MBar M)) :=
-    le_normalizer_map_subtype X (pPrimeCore 2 ↥X)
+    le_normalizer_map_subtype' X (pPrimeCore 2 ↥X)
   have hdisj : O ⊓ imgQ M B = ⊥ := hS.oddCore_inf_imgQ_eq_bot hB
   refine CFSG.RankThree.GroupTheory.SteinbergBM.le_of_forall_inf_centralizer_le
     (p := 2) (B := imgQ M B) (V := O)

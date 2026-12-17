@@ -2,6 +2,8 @@ module
 
 public import CFSG.Quasithin.EmptyFaithful.GoldschmidtH23P4Five2cSN
 public import CFSG.Quasithin.EmptyFaithful.GoldschmidtH23P4Main
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.Quasithin.Background.A4Defs
 
 public section
 
@@ -16,28 +18,13 @@ theorem le_of_odd_of_isSylowTwoOf {P S K : Subgroup G} (hS : IsSylowTwoOf S P) (
     (hodd : ∀ x ∈ P, Odd (orderOf x) → x ∈ K) : P ≤ K := by
   have h : S ⊔ oTwoUpper P = P := by
     have := sup_twoResidual_eq hS
-    rwa [F6.twoResidual_eq_oTwoUpper] at this
+    rwa [H13.twoResidual_eq_oTwoUpper_bridge] at this
   rw [← h]
   refine sup_le hSK ?_
   unfold oTwoUpper
   refine (Subgroup.closure_le _).2 ?_
   rintro x ⟨hxP, hxo⟩
   exact hodd x hxP hxo
-
-omit [Finite G] in
-theorem mem_normalizer_inf_of_mem {A B : Subgroup G} {x : G} (hxA : x ∈ A)
-    (hxB : x ∈ Subgroup.normalizer (B : Set G)) :
-    x ∈ Subgroup.normalizer ((A ⊓ B : Subgroup G) : Set G) := by
-  rw [Subgroup.mem_normalizer_iff] at hxB ⊢
-  intro h
-  rw [Subgroup.mem_inf, Subgroup.mem_inf, hxB h]
-  refine and_congr_left fun _ => ?_
-  constructor
-  · intro hh
-    exact A.mul_mem (A.mul_mem hxA hh) (A.inv_mem hxA)
-  · intro hh
-    have := A.mul_mem (A.mul_mem (A.inv_mem hxA) hh) hxA
-    simpa [mul_assoc] using this
 
 omit [Finite G] in
 theorem mem_normalizer_inf_of_mem_cMod {L K : Subgroup G} (hQK : pCoreOf 2 L ≤ K) {y : G}
@@ -59,19 +46,6 @@ theorem mem_normalizer_inf_of_mem_cMod {L K : Subgroup G} (hQK : pCoreOf 2 L ≤
   refine ⟨fun hh => key y hy h hh, fun hh => ?_⟩
   have := key y⁻¹ ((SBc17.cMod L).inv_mem hy) _ hh
   simpa [mul_assoc] using this
-
-omit [Finite G] in
-theorem conjAct_mem_autOn_of_mem {X V : Subgroup G} {x : G}
-    (hx : x ∈ Subgroup.normalizer (V : Set G)) (hxX : x ∈ X) :
-    conjAct V ⟨x, hx⟩ ∈ autOn X V :=
-  mem_autOn_iff_exists.mpr ⟨x, hx, hxX, rfl⟩
-
-omit [Finite G] in
-theorem odd_orderOf_conjAct {V : Subgroup G} {x : G} (hx : x ∈ Subgroup.normalizer (V : Set G))
-    (ho : Odd (orderOf x)) : Odd (orderOf (conjAct V ⟨x, hx⟩)) := by
-  have h1 := orderOf_map_dvd (conjAct V) (⟨x, hx⟩ : Subgroup.normalizer (V : Set G))
-  rw [Subgroup.orderOf_mk] at h1
-  exact ho.of_dvd_nat h1
 
 theorem five2c_false_of_factor {T Mc M Z₁ Z₂ V₁ V₂ L Y : Subgroup G}
     (hC : Ctx15122 T Mc M Z₁ Z₂ V₁ V₂ L) (h3 : Case15122Three M Mc Z₁ L)
@@ -124,15 +98,15 @@ theorem factor_of_prime_o2 {T Mc M Z₁ Z₂ V₁ V₂ Y : Subgroup G}
   have hYle : autOn Y (V154 T Mc M) ≤
       oTwoUpper (autOn (M ⊓ g1_1516 Z₁) (V154 T Mc M)) := by
     intro φ hφ
-    obtain ⟨y, hyN, hyY, rfl⟩ := mem_autOn_iff_exists.mp hφ
-    exact mem_oTwoUpper_of_odd (conjAct_mem_autOn_of_mem hyN (hYM hyY))
+    obtain ⟨y, hyN, hyY, rfl⟩ := FLc.mem_autOn_iff.mp hφ
+    exact mem_oTwoUpper_of_odd (mem_autOn_of_mem hyN (hYM hyY))
       (odd_orderOf_conjAct hyN (odd_orderOf_of_isPGroup_five hY5 y hyY))
   have hYne : autOn Y (V154 T Mc M) ≠ ⊥ := by
     intro hbot
     have hYcent : Y ≤ Subgroup.centralizer (V154 T Mc M : Set G) := by
       intro y hy
       have hyN := hMN (hYM hy).1
-      have h1 := conjAct_mem_autOn_of_mem (X := Y) hyN hy
+      have h1 := mem_autOn_of_mem (X := Y) hyN hy
       rw [hbot, Subgroup.mem_bot] at h1
       exact A4.conjAct_eq_one_iff.mp h1
     have hV2c : V₂ ≤ Subgroup.centralizer (Y : Set G) := by
@@ -160,9 +134,9 @@ theorem factor_of_prime_o2 {T Mc M Z₁ Z₂ V₁ V₂ Y : Subgroup G}
   have hnN : n ∈ Subgroup.normalizer (V154 T Mc M : Set G) := hMN hn.1
   have hbar : conjAct (V154 T Mc M) ⟨n, hnN⟩ ∈
       oTwoUpper (autOn (M ⊓ g1_1516 Z₁) (V154 T Mc M)) :=
-    mem_oTwoUpper_of_odd (conjAct_mem_autOn_of_mem hnN hn) (odd_orderOf_conjAct hnN hno)
+    mem_oTwoUpper_of_odd (mem_autOn_of_mem hnN hn) (odd_orderOf_conjAct hnN hno)
   rw [← hYeq] at hbar
-  obtain ⟨y, hyN, hyY, hyeq⟩ := mem_autOn_iff_exists.mp hbar
+  obtain ⟨y, hyN, hyY, hyeq⟩ := FLc.mem_autOn_iff.mp hbar
   refine ⟨y, hyY, ?_⟩
   have hcN : y⁻¹ * n ∈ Subgroup.normalizer (V154 T Mc M : Set G) :=
     Subgroup.mul_mem _ (Subgroup.inv_mem _ hyN) hnN

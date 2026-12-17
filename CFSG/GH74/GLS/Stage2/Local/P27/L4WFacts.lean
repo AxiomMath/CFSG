@@ -16,8 +16,8 @@ theorem normalizer_of_pglOver {X : Type} [Group X] [Finite X] {L : Subgroup X} {
     (hL : HasSL2Model ↥L (fun s => s = q)) (hyL : y ∉ L) (h : PGLOver L (zpowers y) q) :
     y ∈ normalizer (L : Set X) := by
   classical
-  have hLcard : Nat.card ↥L = q * (q ^ 2 - 1) := L4Pgl.card_hasSL2Model hL
-  have hZle : Nat.card ↥(center ↥L) ≤ 2 := L4Pgl.card_center_le_two hL
+  have hLcard : Nat.card ↥L = q * (q ^ 2 - 1) := IVK.Proofs2.Ivk93Adapt.card_eq_of_hasSL2Model hL
+  have hZle : Nat.card ↥(center ↥L) ≤ 2 := Final.L26.card_center_le_two_of_hasSL2Model hL
   obtain ⟨hZn, F, iF, fF, hFq, ⟨φ⟩⟩ := h
   set Z : Subgroup X := (center ↥L).map L.subtype with hZdef
   set N : Subgroup X := L ⊔ zpowers y with hNdef

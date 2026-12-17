@@ -22,12 +22,6 @@ theorem dot_permAct {n : ℕ} (σ : Equiv.Perm (Fin n)) (u w : Fin n → ZMod 2)
   unfold permAct dotProduct
   exact Equiv.sum_comp σ⁻¹ (fun i => u i * w i)
 
-theorem permAct_mem {n : ℕ} (σ : Equiv.Perm (Fin n)) {u : Fin n → ZMod 2} (hu : u ∈ permCore n) :
-    permAct σ u ∈ permCore n := by
-  change ∑ i, permAct σ u i = 0
-  rw [sum_permAct]
-  exact hu
-
 theorem dot_ones_left {n : ℕ} (w : Fin n → ZMod 2) :
     (fun _ => (1 : ZMod 2)) ⬝ᵥ w = ∑ i : Fin n, w i := by
   simp [dotProduct]
@@ -114,14 +108,14 @@ theorem selfDual_of_isPermCoreModule {n : ℕ} (hn : Even n) {H : Subgroup (GLV 
   let γ : ↥H := ⟨k, hk⟩
   have hp : ∀ x x' : ↥(⊤ : Submodule (ZMod 2) V), k (x : V) = (x' : V) →
       β ⟨permAct ((φ γ : ↥G₀) : Equiv.Perm (Fin n)) (s x.1 : Fin n → ZMod 2),
-        permAct_mem _ (s x.1).2⟩ = β (s x'.1) := by
+        G112A2.permAct_mem_permCore_nine _ (s x.1).2⟩ = β (s x'.1) := by
     intro x x' hxx
-    rw [hequiv γ (s x.1) ⟨_, permAct_mem _ (s x.1).2⟩ rfl, hβs, hβs]
+    rw [hequiv γ (s x.1) ⟨_, G112A2.permAct_mem_permCore_nine _ (s x.1).2⟩ rfl, hβs, hβs]
     exact hxx
   rw [hf, hf]
   have h1 := hdot _ _ (s j'.1) (hp i i' hki)
   have h2 := hdot _ _ ⟨permAct ((φ γ : ↥G₀) : Equiv.Perm (Fin n)) (s i.1 : Fin n → ZMod 2),
-    permAct_mem _ (s i.1).2⟩ (hp j j' hkj)
+    G112A2.permAct_mem_permCore_nine _ (s i.1).2⟩ (hp j j' hkj)
   calc ((s i'.1 : ↥(permCore n)) : Fin n → ZMod 2) ⬝ᵥ ((s j'.1 : ↥(permCore n)) : Fin n → ZMod 2)
       = permAct ((φ γ : ↥G₀) : Equiv.Perm (Fin n)) (s i.1 : Fin n → ZMod 2) ⬝ᵥ
           ((s j'.1 : ↥(permCore n)) : Fin n → ZMod 2) := h1.symm

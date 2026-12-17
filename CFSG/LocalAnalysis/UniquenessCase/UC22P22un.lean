@@ -40,13 +40,13 @@ theorem uc22p22u_layer_quotient_eq_top {Y : Type*} [Group Y] [Finite Y] (K P : S
     (hlayer : CFSG.layer (Y ⧸ K) = ⊤) : CFSG.layer (Y ⧸ P) = ⊤ := by
   have hπ : Function.Surjective (QuotientGroup.mk' P) := QuotientGroup.mk'_surjective P
   let g : Y ⧸ K →* Y ⧸ (K ⊔ P) :=
-    QuotientGroup.map K (K ⊔ P) (MonoidHom.id Y) fun x hx => mem_sup_left hx
+    QuotientGroup.map K (K ⊔ P) (MonoidHom.id Y) fun x hx => Subgroup.mem_sup_left hx
   have hg : Function.Surjective g := fun x => by
     obtain ⟨y, rfl⟩ := QuotientGroup.mk_surjective x
     exact ⟨(y : Y ⧸ K), rfl⟩
   have hA : CFSG.layer (Y ⧸ (K ⊔ P)) = ⊤ := CFSG.LocalCores.layer_eq_top_of_surjective hlayer g hg
   let f : Y ⧸ P →* Y ⧸ (K ⊔ P) :=
-    QuotientGroup.map P (K ⊔ P) (MonoidHom.id Y) fun x hx => mem_sup_right hx
+    QuotientGroup.map P (K ⊔ P) (MonoidHom.id Y) fun x hx => Subgroup.mem_sup_right hx
   have hf : Function.Surjective f := fun x => by
     obtain ⟨y, rfl⟩ := QuotientGroup.mk_surjective x
     exact ⟨(y : Y ⧸ P), rfl⟩

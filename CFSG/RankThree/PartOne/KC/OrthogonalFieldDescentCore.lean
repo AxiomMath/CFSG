@@ -6,6 +6,7 @@ public import CFSG.RankThree.PartOne.KC.OrthogonalFieldDescentFixed
 public import CFSG.RankThree.PartOne.KC.OrthogonalFieldDescentAssemble
 public import CFSG.RankThree.PartOne.KC.OrthogonalFieldDescentOdd
 public import CFSG.RankThree.Classical.SteinbergBYOrthogonalGates
+import CFSG.Shared.Mathlib.LinearAlgebra.QuadraticForm.Basic
 
 public section
 
@@ -30,18 +31,10 @@ structure DescentSplitting {K : Type} [Field K] {d : ℕ} (Q : QuadraticForm K (
 
 variable {K : Type} [Field K] {d : ℕ}
 
-theorem iterate_coordinateSemilinearMap (U : coordinateSemilinearGroup d K) (m : ℕ)
-    (v : Fin d → K) :
-    (⇑(coordinateSemilinearMap U))^[m] v = coordinateSemilinearMap (U ^ m) v := by
-  induction m generalizing v with
-  | zero => simp [coordinateSemilinearMap_one]
-  | succ m ih =>
-    rw [Function.iterate_succ_apply, ih, pow_succ, coordinateSemilinearMap_mul]
-
 theorem polarBilin_smul_nondegenerate {V : Type} [AddCommGroup V] [Module K V]
     (Q : QuadraticForm K V) (hnd : (QuadraticMap.polarBilin Q).Nondegenerate) (c : Kˣ) :
     (QuadraticMap.polarBilin ((c : K) • Q)).Nondegenerate := by
-  refine CFSG.LieType.Universal.Spin.nondegenerate_polarBilin_of_forall fun v hv => ?_
+  refine nondegenerate_polarBilin fun v hv => ?_
   refine CFSG.ClassicalGroups.Orthogonal.eq_zero_of_polar_eq_zero hnd fun w => ?_
   have h := hv w
   simp only [FunLike.coe_smul, QuadraticMap.polar_smul, smul_eq_mul] at h
@@ -127,7 +120,7 @@ theorem descent_core_aux {ℓ f p : ℕ} [Finite K] (hℓ : ℓ.Prime) (hf : 1 �
   obtain ⟨U, hUr, hUp, hUκ⟩ := exists_normalized_pair Q hd g hσord hb'
   have hσ : orderOf U.val.right = p := by rw [hUr]; exact hσord
   have hap' : ∀ v, (⇑(coordinateSemilinearMap U.val))^[p] v = v := fun v => by
-    rw [iterate_coordinateSemilinearMap, hUp, coordinateSemilinearMap_one]
+    rw [StandardType.RecipeFieldOmega.coordinateSemilinearMap_iterate, hUp, coordinateSemilinearMap_one]
   have hQa : ∀ v, Q (coordinateSemilinearMap U.val v) =
       (multiplier Q U : K) * U.val.right (Q v) := fun v => multiplier_spec Q U v
   have : Nonempty (Fin d) := ⟨⟨0, hd⟩⟩

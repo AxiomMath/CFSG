@@ -5,6 +5,9 @@ public import CFSG.RankThree.PartTwo.Sec16.KSL3TwoProofFusX
 import CFSG.RankThree.PartTwo.Sec16.Item16Tail
 import CFSG.RankThree.PartTwo.Sec19.Step1914Tri
 public import CFSG.RankThree.PartTwo.Sec16.Item16Tail17
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.GroupTheory.GroupAction.Basic
+import CFSG.Shared.Mathlib.GroupTheory.Coset.Card
 
 public section
 
@@ -42,7 +45,7 @@ theorem ks1617E_of_steps_two (h1614 : Step1614) (h1616 : Step1616) (h138 : Item1
   refine ⟨⟨2, n, inferInstance, hz.1, hz.2.1⟩, ?_⟩
   set D := A ⊓ L with hDdef
   have hDab : CFSG.Assembly.IsElemAbelian 3 D :=
-    Proof169.isElemAbelian_of_le h.isElemAbelian inf_le_left
+    LocalAnalysis.GLTheoremB.MovingAround.l1110_isElemAbelian_of_le h.isElemAbelian inf_le_left
   have hDc : ∀ a ∈ D, ∀ b ∈ D, a * b = b * a := fun a ha b hb => h.commute ha.1 hb.1
   have hDe : ∀ a ∈ D, a ^ 3 = 1 := fun a ha => h.isElemAbelian.2 a ha.1
   have hc3 : c ^ 3 = 1 := h.isElemAbelian.2 c h.mem_A
@@ -157,7 +160,7 @@ theorem ks1617E_of_steps_two (h1614 : Step1614) (h1616 : Step1616) (h138 : Item1
     have : ρY.ker = (Subgroup.zpowers c).subgroupOf Y := by
       ext y
       rw [MonoidHom.mem_ker, hkerY, Subgroup.mem_subgroupOf]
-    rw [this, card_subgroupOf_of_le (Subgroup.zpowers_le.mpr hcY), h.card_zpowers]
+    rw [this, natCard_subgroupOf (Subgroup.zpowers_le.mpr hcY), h.card_zpowers]
   have hx1 : x ≠ 1 := fun h1 => hxA (h1 ▸ A.one_mem)
   have hxord : Nat.card (Subgroup.zpowers x) = 3 := by
     rw [Nat.card_zpowers]
@@ -189,7 +192,7 @@ theorem ks1617E_of_steps_two (h1614 : Step1614) (h1616 : Step1616) (h138 : Item1
     · rintro ⟨y, rfl⟩
       exact ⟨y, hYN y.2, y.2, rfl⟩
   have hP27 : Nat.card P = 27 := by
-    have h1 := card_eq_card_range_mul_card_ker ρY
+    have h1 := card_eq_range_mul_ker ρY
     rw [hY81, hkercard, ← hPrange] at h1
     omega
   have hP3 : IsPGroup 3 P := IsPGroup.of_card (n := 3) (by rw [hP27]; norm_num)
@@ -224,7 +227,7 @@ theorem ks1617E_of_steps_two (h1614 : Step1614) (h1616 : Step1616) (h138 : Item1
   have hP₀n : (P₀.subgroupOf P).Normal := by
     refine Subgroup.normal_of_index_eq_minFac_card ?_
     have hidx := Subgroup.index_mul_card (P₀.subgroupOf P)
-    rw [card_subgroupOf_of_le hP₀P, hP₀9, hP27] at hidx
+    rw [natCard_subgroupOf hP₀P, hP₀9, hP27] at hidx
     rw [hP27, show Nat.minFac 27 = 3 by norm_num]
     omega
   have hAE : A ≤ Subgroup.normalizer (E : Set G) := by
@@ -313,7 +316,7 @@ theorem ks1617E_of_steps_two (h1614 : Step1614) (h1616 : Step1616) (h138 : Item1
       exact Subtype.ext (hcentral g g.2 a ⟨ha'.2, ha'.1⟩)
     have hZ9 : 9 ≤ Nat.card Z := by
       have h1 := Subgroup.card_le_of_le hZ
-      rw [card_subgroupOf_of_le inf_le_right] at h1
+      rw [natCard_subgroupOf inf_le_right] at h1
       omega
     have hZdvd : Nat.card Z ∣ 27 := hE27 ▸ Subgroup.card_subgroup_dvd_card Z
     have hq := Subgroup.card_eq_card_quotient_mul_card_subgroup Z

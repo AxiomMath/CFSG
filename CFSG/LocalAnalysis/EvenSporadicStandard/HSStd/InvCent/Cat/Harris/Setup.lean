@@ -9,6 +9,15 @@ import CFSG.LocalAnalysis.EvenSporadicStandard.HSStd.InvCent.LemmaR.Fixed
 import CFSG.LocalAnalysis.EvenSporadicStandard.SolomonRed.A6
 import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.X3AutIso
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HSStd.S5Props
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating.KleinFour
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.GroupTheory.IsPerfect
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod_2
+import CFSG.Shared.Mathlib.GroupTheory.IsPerfect
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Alternating_2
 
 public section
 
@@ -17,23 +26,6 @@ namespace CFSG.EvenSporadicStandard.HSStd.InvCent.Harris
 open Subgroup CFSG.Open CFSG.EvenSporadicStandard.SolomonRed
 open scoped commutatorElement
 open CFSG.ComponentClassification.FixedCommutingProduct (fixedSubgroup)
-
-theorem alt6IsSimple : IsSimpleGroup (alternatingGroup (Fin 6)) :=
-  alternatingGroup.isSimpleGroup (by simp)
-
-theorem alt6NonAb : ∃ a b : alternatingGroup (Fin 6), a * b ≠ b * a :=
-  exists_noncommute_of_center_eq_bot (alternatingGroup.center_eq_bot (by simp))
-
-theorem alt6_card : Nat.card (alternatingGroup (Fin 6)) = 360 := by
-  rw [nat_card_alternatingGroup, Nat.card_fin]
-  rfl
-
-theorem natCard_mult_zmod_two : Nat.card (Multiplicative (ZMod 2)) = 2 := by
-  rw [Nat.card_congr (Multiplicative.toAdd : Multiplicative (ZMod 2) ≃ ZMod 2), Nat.card_zmod]
-
-theorem mul_self_mult_zmod_two (x : Multiplicative (ZMod 2)) : x * x = 1 := by
-  revert x
-  decide
 
 structure Cfg (G : Type) [Group G] [Finite G] (S : Subgroup G) [S.Normal] (t : G) : Prop where
   simple : IsSimpleGroup ↥S
@@ -61,10 +53,10 @@ theorem harris_setting (h : Cfg G S t)
       Multiplicative (ZMod 2) × MulAut (alternatingGroup (Fin 6))) :
     Setting G t ((MulAut.conj : alternatingGroup (Fin 6) →*
       MulAut (alternatingGroup (Fin 6))).range.map (embA ζ)) := by
-  have := alt6IsSimple
+  have := isSimpleGroup_alt6
   have := h.simple
   have hO : fusionOddCore G = ⊥ := fusionOddCore_eq_bot S h.nonab h.cent
-  exact setting_of_RHyp (rhyp_mulAut alt6NonAb) hO h.ord ζ (not_mem_center h)
+  exact setting_of_RHyp (rhyp_mulAut LocalAnalysis.GLTheoremB.Prop95Iv.alt_six_nonabelian) hO h.ord ζ (not_mem_center h)
 
 omit [Finite G] in
 theorem harris_derived_eq
@@ -91,8 +83,8 @@ theorem harris_derived_equiv
     (ζ : ↥(centralizer ({t} : Set G)) ≃*
       Multiplicative (ZMod 2) × MulAut (alternatingGroup (Fin 6))) :
     Nonempty (↥(centralizerDerived t) ≃* alternatingGroup (Fin 6)) := by
-  have := alt6IsSimple
-  obtain ⟨hiso⟩ := nonempty_mulEquiv_range_conj alt6NonAb
+  have := isSimpleGroup_alt6
+  obtain ⟨hiso⟩ := nonempty_mulEquiv_range_conj LocalAnalysis.GLTheoremB.Prop95Iv.alt_six_nonabelian
   exact ⟨(MulEquiv.subgroupCongr (harris_derived_eq ζ)).trans
     ((Subgroup.equivMapOfInjective _ (embA ζ) (embA_injective ζ)).symm.trans hiso)⟩
 
@@ -102,18 +94,18 @@ theorem card_derived
       Multiplicative (ZMod 2) × MulAut (alternatingGroup (Fin 6))) :
     Nat.card ↥(centralizerDerived t) = 360 := by
   obtain ⟨e⟩ := harris_derived_equiv ζ
-  rw [Nat.card_congr e.toEquiv, alt6_card]
+  rw [Nat.card_congr e.toEquiv, CFSG.ComponentClassification.CatalogueSchreierAlternating.DegreeSix.card_alternating_six]
 
 omit [Finite G] in
 theorem derived_isPerfect
     (ζ : ↥(centralizer ({t} : Set G)) ≃*
       Multiplicative (ZMod 2) × MulAut (alternatingGroup (Fin 6))) :
     Group.IsPerfect ↥(centralizerDerived t) := by
-  have := alt6IsSimple
+  have := isSimpleGroup_alt6
   obtain ⟨e⟩ := harris_derived_equiv ζ
   have : IsSimpleGroup ↥(centralizerDerived t) := e.isSimpleGroup
-  refine isPerfect_of_simple_of_nonab' ?_
-  obtain ⟨a, b, hab⟩ := alt6NonAb
+  refine Sporadic.Fi24I301Cover.isPerfect_of_isSimpleGroup ?_
+  obtain ⟨a, b, hab⟩ := LocalAnalysis.GLTheoremB.Prop95Iv.alt_six_nonabelian
   exact ⟨e.symm a, e.symm b, fun h => hab (by simpa using congrArg e h)⟩
 
 omit [Finite G] in
@@ -125,7 +117,7 @@ theorem card_centralizer_eq
     (ζ : ↥(centralizer ({t} : Set G)) ≃*
       Multiplicative (ZMod 2) × MulAut (alternatingGroup (Fin 6))) :
     Nat.card ↥(centralizer ({t} : Set G)) = 2880 := by
-  rw [Nat.card_congr ζ.toEquiv, Nat.card_prod, natCard_mult_zmod_two,
+  rw [Nat.card_congr ζ.toEquiv, Nat.card_prod, card_multiplicative_zmod_two,
     CFSG.QuasithinUnique.Setup.X3Aut.card_mulAut_alt6]
 
 omit [Finite G] in
@@ -146,7 +138,7 @@ theorem sq_mem_derived
   have hsq : ζ (⟨c, hc⟩ * ⟨c, hc⟩) = (1, (ζ ⟨c, hc⟩).2 * (ζ ⟨c, hc⟩).2) := by
     rw [map_mul]
     ext
-    · exact mul_self_mult_zmod_two _
+    · exact z2_mul_self _
     · rfl
   refine ⟨(ζ ⟨c, hc⟩).2 * (ζ ⟨c, hc⟩).2, MonoidHom.mem_range.mpr ⟨a, ?_⟩, ?_⟩
   · refine MulEquiv.ext fun x => ?_
@@ -222,15 +214,9 @@ theorem commutator_fixed_equiv (h : Cfg G S t)
   exact ⟨((commutator ↥(fixedSubgroup (MulAut.conjNormal t : MulAut ↥S))).equivMapOfInjective
     _ hφ).trans ((MulEquiv.subgroupCongr hmap).trans e)⟩
 
-omit [Finite G] in
-theorem card_subgroupOf_eq (A B : Subgroup G) :
-    Nat.card ↥(A.subgroupOf B) = Nat.card ↥(A ⊓ B) := by
-  rw [← Subgroup.subgroupOf_map_subtype A B]
-  exact (Subgroup.card_map_of_injective B.subtype_injective).symm
-
 theorem card_centralizer_le_mul (t : G) {k : ℕ} (hk : Nat.card G ≤ k * Nat.card ↥S) :
     Nat.card ↥(centralizer ({t} : Set G)) ≤ k * Nat.card ↥(S ⊓ centralizer ({t} : Set G)) := by
-  have hKC := card_subgroupOf_eq S (centralizer ({t} : Set G))
+  have hKC := natCard_subgroupOf_eq_inf S (centralizer ({t} : Set G))
   have h1 := Subgroup.card_mul_index (S.subgroupOf (centralizer ({t} : Set G)))
   have h2 : (S.subgroupOf (centralizer ({t} : Set G))).index ∣ S.index :=
     Subgroup.relIndex_dvd_index_of_normal S (centralizer ({t} : Set G))
@@ -259,7 +245,7 @@ theorem outerKlein_of_card_le (h : Cfg G S t)
   have : (S.subgroupOf (centralizer ({t} : Set G))).Normal :=
     Subgroup.Normal.comap inferInstance (centralizer ({t} : Set G)).subtype
   have hKcard : Nat.card ↥(S.subgroupOf (centralizer ({t} : Set G))) ≤ 720 := by
-    rw [card_subgroupOf_eq, ← card_fixedSubgroup_eq]
+    rw [natCard_subgroupOf_eq_inf, ← card_fixedSubgroup_eq]
     exact hF
   have hidx : 2 < (S.subgroupOf (centralizer ({t} : Set G))).index := by
     by_contra hle
@@ -304,7 +290,7 @@ theorem t_not_mem_derived (h : Cfg G S t)
     (ζ : ↥(centralizer ({t} : Set G)) ≃*
       Multiplicative (ZMod 2) × MulAut (alternatingGroup (Fin 6))) :
     t ∉ centralizerDerived t := by
-  have := alt6IsSimple
+  have := isSimpleGroup_alt6
   rw [harris_derived_eq ζ]
   rintro ⟨b, -, hbt⟩
   have htC : t ∈ centralizer ({t} : Set G) := Subgroup.mem_centralizer_singleton_iff.mpr rfl
@@ -319,7 +305,7 @@ theorem t_not_mem_derived (h : Cfg G S t)
     have := congrArg ζ hcomm
     rw [map_mul, map_mul, h2, MulEquiv.apply_symm_apply] at this
     exact congrArg Prod.snd this
-  have hb1 : b = 1 := (rhyp_mulAut alt6NonAb).center b fun y => hcentral y
+  have hb1 : b = 1 := (rhyp_mulAut LocalAnalysis.GLTheoremB.Prop95Iv.alt_six_nonabelian).center b fun y => hcentral y
   have h3 : (⟨t, htC⟩ : ↥(centralizer ({t} : Set G))) = 1 := by
     apply ζ.injective
     rw [h2, hb1, map_one]

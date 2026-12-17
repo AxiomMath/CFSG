@@ -7,6 +7,7 @@ import CFSG.HardMathSupport.Solomon.Coordinator.LieSemisimple.ExcLang.Family
 public import CFSG.ClassicalInvolution.SmallCases.UpgradeCoverClassical
 public import CFSG.HardMathSupport.Solomon.Coordinator.LieComp.Export
 public import CFSG.HardMathSupport.Solomon.Coordinator.LieSemisimple.LayerBridge
+import CFSG.Shared.Open.Defs
 
 public section
 
@@ -104,28 +105,7 @@ theorem isComponentOf_comap_of_injective {S G : Type*} [Group S] [Group G] (ι :
   have e : ↥(L.comap ι) ≃* ↥L :=
     (Subgroup.equivMapOfInjective (L.comap ι) ι hι).trans (MulEquiv.subgroupCongr hLmap)
   exact ⟨Subgroup.comap_mono hLK, isSubnormal_comap_of_injective ι hι hK hsub,
-    CFSG.SignalizerFunctorTheorem.TransportA.isQuasisimple_of_mulEquiv e.symm hq⟩
-
-theorem map_fixSubgroup_eq_of_conj {S G : Type*} [Group S] [Group G] (ι : S →* G)
-    (hι : Function.Injective ι) (β : MulAut S) (y : G) (hy : ∀ s, ι (β s) = y * ι s * y⁻¹) :
-    (fixSubgroup β).map ι = ι.range ⊓ Subgroup.centralizer {y} := by
-  apply le_antisymm
-  · rintro _ ⟨s, hs, rfl⟩
-    have hβs : β s = s := mem_fixSubgroup.1 hs
-    have h1 : ι s = y * ι s * y⁻¹ := by rw [← hy s, hβs]
-    have hcomm : ι s * y = y * ι s := by
-      calc ι s * y = (y * ι s * y⁻¹) * y := by rw [← h1]
-        _ = y * ι s := inv_mul_cancel_right _ _
-    exact Subgroup.mem_inf.2
-      ⟨MonoidHom.mem_range.2 ⟨s, rfl⟩, Subgroup.mem_centralizer_singleton_iff.2 hcomm⟩
-  · intro x hx
-    obtain ⟨hr, hc⟩ := Subgroup.mem_inf.1 hx
-    obtain ⟨s, rfl⟩ := MonoidHom.mem_range.1 hr
-    have hcomm : ι s * y = y * ι s := Subgroup.mem_centralizer_singleton_iff.1 hc
-    refine Subgroup.mem_map.2 ⟨s, ?_, rfl⟩
-    rw [mem_fixSubgroup]
-    apply hι
-    rw [hy s, ← hcomm, mul_inv_cancel_right]
+    RankThreeCoreUniqueness.Helpers.quasisimple_of_mulEquiv e.symm hq⟩
 
 theorem components_of_langSetup {τ : Tag} {L : Type} [Field L] [IsAlgClosed L] {p₀ p : ℕ}
     (S : LangSetup τ L p₀) (hp : p.Prime) {C : Type} [Group C] [Finite C]
@@ -145,7 +125,7 @@ theorem components_of_langSetup {τ : Tag} {L : Type} [Field L] [IsAlgClosed L] 
   set R : KernelComponent (rootCharHom a) → Subgroup (ModGL τ L) :=
     fun i => rationalComponent S.ρ S.Γ (rootCharHom a) i with hR
   have hfix : (fixSubgroup β).map ι = S.Γ ⊓ Subgroup.centralizer {d} := by
-    rw [map_fixSubgroup_eq_of_conj ι hι β d hβ, hrange]
+    rw [LocalAnalysis.GLTheoremA.S267.Gen.map_fixSubgroup_eq_of_embedding ι hι β d hβ, hrange]
   have hcomapfix : (S.Γ ⊓ Subgroup.centralizer {d}).comap ι = fixSubgroup β := by
     rw [← hfix]
     exact Subgroup.comap_map_eq_self_of_injective hι _
@@ -159,7 +139,7 @@ theorem components_of_langSetup {τ : Tag} {L : Type} [Field L] [IsAlgClosed L] 
   have hcompR : ∀ i : Q, IsComponentOf (R i.1) (S.Γ ⊓ Subgroup.centralizer {d}) := by
     intro i
     obtain ⟨hle, hsub⟩ := langSubnormal_of_mem_torus S hT i.1
-    exact ⟨hle, (CFSG.Open.IsSubnormal.iff_subgroupOf hle).2 hsub, open_isQuasisimple i.2⟩
+    exact ⟨hle, (CFSG.Open.IsSubnormal.iff_subgroupOf hle).2 hsub, LocalAnalysis.GLTheoremA.T263.DX.open_of_native i.2⟩
   have hRrange : ∀ i : Q, R i.1 ≤ ι.range := fun i => (hcompR i).1.trans hCdrange
   let F : Q → Subgroup C := fun i => (R i.1).comap ι
   have hF : ∀ i : Q, IsComponentOf (F i) (fixSubgroup β) := by

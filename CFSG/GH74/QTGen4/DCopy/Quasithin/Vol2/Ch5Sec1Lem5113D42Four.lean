@@ -3,6 +3,7 @@ module
 public import CFSG.GH74.QTGen4.DCopy.Quasithin.Vol2.Ch5Sec1Lem5113FourA7
 public import CFSG.Quasithin.Vol2.Ch5Sec1Lem5113D42FF
 public import CFSG.Quasithin.Vol2.Ch5Sec1Lem5113D42Type
+import CFSG.Shared.Quasithin.Background.A4Defs
 
 public section
 
@@ -39,7 +40,7 @@ theorem residual_at_F4
       have c : ∀ {f : ℕ}, LieModel (O2Q (oTwoUpper H)) .PSL 2 2 f →
           Nat.card (O2Q (oTwoUpper H)) = ordA (2 - 1) (2 ^ f) := fun hf =>
         (CFSG.Timmesfeld.card_statedClassicalModel_two
-          (CFSG.LieType.Steinberg.statedClassicalModel_of_lieModel (by decide) hf)).1 rfl
+          (ComponentClassification.HarrisLit.T1.F3FG.lieModel_classical (by decide) hf)).1 rfl
       have h8 := c hL8
       rw [c h5.1] at h8
       exact absurd h8 (by decide)
@@ -72,16 +73,16 @@ theorem atMaximal_d42_F4
     intro t ht
     have hKts : Kt.map (MulAut.conj t).toMonoidHom ∈ cComp X' := map_conj_mem_cComp hKtc (hTX' ht)
     have hKh : Kh₁ ≤ Kt.map (MulAut.conj t).toMonoidHom :=
-      calc Kh₁ = Kh₁.map (MulAut.conj t).toMonoidHom := (A38.map_conj_eq_iff.mpr (hTKh ht)).symm
+      calc Kh₁ = Kh₁.map (MulAut.conj t).toMonoidHom := (LocalAnalysis.WeakClosure81.NGM.map_conj_eq_self_iff.mpr (hTKh ht)).symm
         _ ≤ Kt.map (MulAut.conj t).toMonoidHom := Subgroup.map_mono hKhKt
-    exact A38.map_conj_eq_iff.mp
+    exact LocalAnalysis.WeakClosure81.NGM.map_conj_eq_self_iff.mp
       (Vol2Native.lemma_1_2_4_unique hloc h37 hX'O hKhL hKts hKtc hKh hKhKt)
-  have hclt : conjClosure Kt T = Kt := Emb512.conjClosure_hat_eq hTKt
+  have hclt : conjClosure Kt T = Kt := SBc2.conjClosure_eq_of_normalizes hTKt
 
   have hKX' : oTwoUpper H ≤ X' := (heq ▸ e.K₁_le_hat).trans (hKhKt.trans le_sup_left)
   have hHX' : H ≤ X' := by
     have hTK : T ⊔ oTwoUpper H = H := by
-      rw [← F6.twoResidual_eq_oTwoUpper]
+      rw [← twoResidual_eq_oTwoUpper_bridge]
       exact sup_twoResidual_eq e.sylowH
     rw [← hTK]
     exact sup_le hTX' hKX'
@@ -123,9 +124,9 @@ theorem hat_le_centralizer_d42_F4
   have hloc : LocalSQTK G := (qtkeCore_of_cat h.nonabelian h.qtke).1
   have e := m.toEmb512 hk
   have hcl : conjClosure Kh₁ T = Kh₁ := e.conjClosure_hat_eq_of_eq heq
-  obtain ⟨Kt, hKhKt, hKt⟩ := exists_maximalLocal_ge e.isLocalHat
+  obtain ⟨Kt, hKhKt, hKt⟩ := NQCore.exists_isMaximalLocal_ge e.isLocalHat
   obtain ⟨hTKt, m', hD4t⟩ := m.atMaximal_d42_F4 h37 h38 hF h5112 hk heq hL8 ty hKt hKhKt
-  have hclt : conjClosure Kt T = Kt := Emb512.conjClosure_hat_eq hTKt
+  have hclt : conjClosure Kt T = Kt := SBc2.conjClosure_eq_of_normalizes hTKt
   rw [hcl]
   refine hKhKt.trans ?_
   by_contra hZ

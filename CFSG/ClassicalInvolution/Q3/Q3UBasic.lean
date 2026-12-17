@@ -22,7 +22,7 @@ variable {Y : Type} [Group Y] [Finite Y] {L : Subgroup Y} {z : Y}
 omit [Finite Y] in
 theorem IsClassicalMember3.commute_involution (h : IsClassicalMember3 L z) {l : Y} (hl : l ∈ L) :
     l * z = z * l := by
-  have h1 : l ∈ Subgroup.centralizer ({z} : Set Y) := isSubnormal_le h.subnormal hl
+  have h1 : l ∈ Subgroup.centralizer ({z} : Set Y) := IsSubnormal.le h.subnormal hl
   exact (Subgroup.mem_centralizer_iff.mp h1 z (Set.mem_singleton z)).symm
 
 omit [Finite Y] in
@@ -93,9 +93,9 @@ theorem IsClassicalMember3.le_centralizer_of_isComponentOf_centralizer
     (hDC : IsComponentOf (D.subgroupOf (Subgroup.centralizer ({z} : Set Y))) ⊤) :
     L ≤ Subgroup.centralizer (D : Set Y) := by
   set C : Subgroup Y := Subgroup.centralizer ({z} : Set Y) with hC
-  have hLC : L ≤ C := isSubnormal_le hL.subnormal
+  have hLC : L ≤ C := IsSubnormal.le hL.subnormal
   have hLsub : IsSubnormal (L.subgroupOf C) ⊤ := by
-    have h := isSubnormal_subgroupOf hL.subnormal C
+    have h := LBalance.subnormal_subgroupOf hL.subnormal C
     rwa [Subgroup.subgroupOf_self] at h
   have hsolv : Group.IsSolvable (L.subgroupOf C) :=
     have := hL.isSolvable

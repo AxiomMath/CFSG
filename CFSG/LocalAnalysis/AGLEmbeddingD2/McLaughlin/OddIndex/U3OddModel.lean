@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.McLaughlin.OddIndex.U3OddMod4
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.McLaughlin.OddIndex.U3OddDefs
+import CFSG.Models.Blueprint
 
 public section
 
@@ -51,7 +52,7 @@ theorem overgroupL32Odd_of_u3OddCore
   have hf : ValidLieTypeIndex.fieldExponent ⟨.twistedA 2 q, hv⟩ = q.exponent :=
     LieTypeIndex.fieldExponent_twistedA 2 q
   have hmodel : StatedClassicalModel K .PSU 3 q.p q.exponent := by
-    have := statedClassicalModel_of_lieModel' (by omega) (lieModel_twistedA 2 q hv e)
+    have := LieModel.statedClassicalModel_of_ne_zero (by omega) (lieModel_twistedA 2 q hv e)
     rwa [hc, hf] at this
   have hq : q.card = q.p ^ q.exponent := TauCeti.PrimePower.card_def q
   obtain ⟨F, _, _, _, _, hF, ⟨e'⟩⟩ := exists_mulEquiv_SU3 hmodel (hq ▸ hq3)

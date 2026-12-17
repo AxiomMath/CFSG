@@ -6,6 +6,7 @@ public import CFSG.LocalAnalysis.ComponentInitial.LinearInvolutionFixedGraphAlt
 public import CFSG.LocalAnalysis.ComponentInitial.LinearInvolutionFixedGraphSymm
 public import CFSG.LocalAnalysis.ComponentInitial.LinearHigherAutomorphismGeneration
 public import CFSG.LocalAnalysis.ComponentInitial.LinearCoverModel
+import CFSG.Shared.LocalAnalysis.ComponentInitial.LinearCoverModel_2
 
 public section
 

@@ -1,6 +1,10 @@
 module
 
 public import CFSG.RankThree.PartTwo.Sec11.RFactsK
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.Algebra.Group.Monoid
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -115,7 +119,7 @@ theorem coordMat_apply_of_conj {A : Subgroup G} {f : Multiplicative (Fin 3 → Z
     {w : Subgroup.normalizer (A : Set G)} {j : Fin 3} {u : Fin 3 → ZMod 3}
     (h : (w : G) * (f (Multiplicative.ofAdd (Pi.single j 1)) : G) * (w : G)⁻¹ =
       (f (Multiplicative.ofAdd u) : G)) (i : Fin 3) : coordMat f w i j = u i := by
-  rw [coordMat, LinearMap.toMatrix'_apply, LinearEquiv.coe_coe, wAction_eq_of_conj h]
+  rw [coordMat, LinearMap.toMatrix'_apply, LinearEquiv.coe_toLinearMap, wAction_eq_of_conj h]
 
 omit [Finite G] in
 theorem conj_eq_coordMat {A : Subgroup G} (f : Multiplicative (Fin 3 → ZMod 3) ≃* A)
@@ -124,7 +128,7 @@ theorem conj_eq_coordMat {A : Subgroup G} (f : Multiplicative (Fin 3 → ZMod 3)
       (f (Multiplicative.ofAdd (fun i => coordMat f w i j)) : G) := by
   have e : (fun i => coordMat f w i j) = Sec12.wAction f w (Pi.single j 1) := by
     funext i
-    rw [coordMat, LinearMap.toMatrix'_apply, LinearEquiv.coe_coe]
+    rw [coordMat, LinearMap.toMatrix'_apply, LinearEquiv.coe_toLinearMap]
   rw [e, Sec12.wAction_apply]
 
 omit [Finite G] in
@@ -186,25 +190,19 @@ theorem closure_le_innerPreimage (h : Sec11Std G A c L a R Y) {d : G}
     refine mem_innerPreimage_iff.mpr ⟨hcN, ⟨1, ?_⟩⟩
     have h1 : Sec4.compAction L ⟨c, hcN⟩ = 1 := by
       ext x
-      rw [Sec4.compAction, Sec4.normalizerMonoidHom_apply_coe, MulAut.one_apply,
+      rw [Sec4.compAction, StandardType.GGRootNorm.coe_normalizerMonoidHom, MulAut.one_apply,
         ← (Subgroup.mem_centralizer_iff.mp hcCL x x.2), mul_inv_cancel_right]
     rw [h1, map_one, map_one]
   · refine mem_innerPreimage_iff.mpr ⟨Subgroup.le_normalizer hdLL, ?_⟩
-    rw [thetaQuotMulAut_compAction_of_mem L hdLL]
+    rw [AGLEmbeddingD2.Wilson.Coordinator.KF418.thetaQuot_eq_conj L hdLL]
     exact ⟨_, rfl⟩
-
-theorem not_mem_innerPreimage (h : Sec11Std G A c L a R Y) : a ∉ innerPreimage L := by
-  intro ha
-  obtain ⟨haN, hinn⟩ := mem_innerPreimage_iff.mp ha
-  obtain ⟨haN', hout⟩ := h.toHyp81.inducesOuterTheta
-  exact hout hinn
 
 theorem closure_cda_eq (h : Sec11Std G A c L a R Y) {d : G}
     (hdL : A ⊓ L = Subgroup.zpowers d) (hdc : d ∉ Subgroup.zpowers c) :
     Subgroup.closure ({c, d, a} : Set G) = A := by
   have hdA : d ∈ A := (show d ∈ A ⊓ L by rw [hdL]; exact Subgroup.mem_zpowers d).1
   exact closure_triple_eq h.mem_partTwoF.1.2 h.card_eq h.mem_A hdA h.a_mem h.ne_one hdc
-    (fun ha => not_mem_innerPreimage h (closure_le_innerPreimage h hdL ha))
+    (fun ha => Sec11Std.a_not_mem_innerPreimage h (closure_le_innerPreimage h hdL ha))
 
 theorem le_normalizer_L (h : Sec11Std G A c L a R Y) {d : G}
     (hdL : A ⊓ L = Subgroup.zpowers d) (hdc : d ∉ Subgroup.zpowers c) :
@@ -338,7 +336,7 @@ theorem threeElement_centralizes (h : Sec11Std G A c L a R Y) {d : G}
       refine ⟨k, Subtype.ext ?_⟩
       simp only [SubmonoidClass.coe_pow, OneMemClass.coe_one]
       rw [← zpow_natCast, ← zpow_mul, mul_comm, zpow_mul, zpow_natCast, hk, one_zpow]
-    obtain ⟨S', hS', hwS'⟩ := exists_isSylowOf_ge hP (Subgroup.zpowers_le.mpr hwW)
+    obtain ⟨S', hS', hwS'⟩ := Late.exists_sylow_three_ge hP (Subgroup.zpowers_le.mpr hwW)
     obtain ⟨g, hgW, hg⟩ := hSW.exists_mem_conj hS'
     have hgw : g⁻¹ * w * g ∈ S := (hg w).mp (hwS' (Subgroup.mem_zpowers w))
     have hgb : g⁻¹ * b * g ∈ Subgroup.closure ({c, d} : Set G) := by
@@ -395,7 +393,7 @@ theorem conj_mem_of_mem_normalizer_zpowers (h : Sec11Std G A c L a R Y) {d : G}
       exact Subgroup.mul_mem _ (Subgroup.inv_mem _ (closure_le_innerPreimage h hdL hb)) hU
     have hk0 : k = 0 := by
       by_contra hk0
-      apply not_mem_innerPreimage h
+      apply Sec11Std.a_not_mem_innerPreimage h
       rcases (by omega : k = 1 ∨ k = 2) with rfl | rfl
       · rwa [pow_one] at hak
       · have h2 := Subgroup.pow_mem _ hak 2
@@ -509,7 +507,7 @@ theorem mem_sd16 (h : Sec11Std G A c L a R Y) {d : G} (hdL : A ⊓ L = Subgroup.
   have hl₁c := conj_eq_of_mem_inf_normalizer h.toHyp91 hl₁L hl₁W
   have h3 := threeElement_centralizes h hdL hWB hirr
   have haB : a ∉ Subgroup.closure ({c, d} : Set G) :=
-    fun ha => not_mem_innerPreimage h (closure_le_innerPreimage h hdL ha)
+    fun ha => Sec11Std.a_not_mem_innerPreimage h (closure_le_innerPreimage h hdL ha)
   have hd3 : d ^ 3 = 1 := hexp d hdA
   have hvB : ∀ v : Fin 3 → ZMod 3,
       (f (Multiplicative.ofAdd v) : G) ∈ Subgroup.closure ({c, d} : Set G) → v 2 = 0 := by
@@ -766,7 +764,7 @@ theorem exists_transvection_eq (h : Sec11Std G A c L a R Y) {d : G}
     rcases hy with hy | hy <;> rw [hy]
     · exact h.mem_A
     · exact hdAL.1
-  have haB : a ∉ B := fun ha => not_mem_innerPreimage h (closure_le_innerPreimage h hdL ha)
+  have haB : a ∉ B := fun ha => Sec11Std.a_not_mem_innerPreimage h (closure_le_innerPreimage h hdL ha)
   have hconjB : ∀ g ∈ W, ∀ y ∈ B, g * y * g⁻¹ ∈ B := fun g hg y hy =>
     (Subgroup.mem_normalizer_iff.mp (hWB hg) y).mp hy
   have hconjA : ∀ g ∈ W, ∀ y ∈ A, g * y * g⁻¹ ∈ A := fun g hg y hy =>
@@ -845,7 +843,7 @@ theorem exists_transvection_eq (h : Sec11Std G A c L a R Y) {d : G}
   have hTN : ∀ g ∈ W, g ∈ Subgroup.normalizer (B : Set G) →
       g ∈ Subgroup.normalizer (T : Set G) := by
     intro g hg _
-    apply mem_normalizer_of_forall_conj_mem
+    apply uc611_fus_mem_normalizer_of_conj_le
     intro u hu
     have := hTW g⁻¹ (W.inv_mem hg) u hu
     rwa [inv_inv] at this
@@ -934,7 +932,7 @@ theorem not_mem_zpowers_of_item45 (h45 : Sec4.Item4_5) (h : Sec11Std G A c L a R
   have huC : u ∈ Sec4.thetaQuotCentralizer L := Subgroup.zpowers_le.mpr hcC huc
   have h1 := mem_theta_of_mem_thetaQuotCentralizer (center_eq_bot_of_isList1016 h.isList1016)
     huL huC
-  have h2 := eq_one_of_mem_theta_of_pow_eq_one h1 (k := 1) (Subtype.ext (by simpa using hu3'))
+  have h2 := eq_one_of_mem_theta_of_pow_eq_one h1 (e := 1) (Subtype.ext (by simpa using hu3'))
   exact hu1 (congrArg Subtype.val h2)
 
 end Certified

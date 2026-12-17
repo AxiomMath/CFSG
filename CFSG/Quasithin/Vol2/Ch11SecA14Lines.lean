@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Quasithin.Vol2.Ch11SecA14Delta2
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
 
 public section
 
@@ -16,11 +17,8 @@ theorem subgroupOf_map_conj {V U : Subgroup G} {x : G}
     (U.map (MulAut.conj x).toMonoidHom).subgroupOf V =
       (U.subgroupOf V).map (conjV V x hx).toMonoidHom := by
   ext v
-  rw [Subgroup.mem_subgroupOf, mem_map_conj, mem_map_mulAut, Subgroup.mem_subgroupOf,
+  rw [Subgroup.mem_subgroupOf, mem_conj_map, mem_map_mulAut, Subgroup.mem_subgroupOf,
     ← conjV_inv, conjV_apply_coe, inv_inv]
-
-theorem autOn_mono {A B V : Subgroup G} (h : A ≤ B) : autOn A V ≤ autOn B V :=
-  Subgroup.map_mono fun _ hx => h hx
 
 variable [Finite G] {T L I : Subgroup G} {n : ℕ}
 
@@ -41,7 +39,7 @@ theorem eq_V₂_of_between (hD : FactDeltaSp4) (hD' : FactDeltaG2) (h1102 : Stmt
   have hR := isSylowTwoOf_autOn hX (isSylowTwoOf_inf_lOf h (IsVi.le_normalizer hU₁))
   rw [autOn_lOf hL (IsVi.le_fsuV hU₁)] at hR
   have hRP : autOn (T ⊓ LOf L U₁) (fsuV T I) ≤ autOn (T ⊓ L) (fsuV T I) :=
-    autOn_mono (inf_le_inf_left T (lOf_le L U₁))
+    SBc17.autOn_mono_left (inf_le_inf_left T (lOf_le L U₁))
   have hRs : autOn (T ⊓ LOf L U₁) (fsuV T I) ≤ stabW (U.subgroupOf (fsuV T I)) := by
     intro g hg
     obtain ⟨x, hx, hxV, rfl⟩ := mem_autOn_iff.mp hg

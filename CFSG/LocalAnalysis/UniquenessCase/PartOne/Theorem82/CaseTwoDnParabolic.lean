@@ -53,7 +53,7 @@ theorem false_of_parabolic (hKF2 : L3EvenParabolic)
   have hKhat_perf : ⁅Khat, Khat⁆ = Khat := by
     dsimp only [Khat]
     rw [← Subgroup.map_commutator,
-      CFSG.GroupTheory.commutator_subgroupOf_eq hKyD hKyD, t.commutator_Ky]
+      qd46_commutator_subgroupOf hKyD hKyD, t.commutator_Ky]
   have hKhat_ne_bot : Khat ≠ ⊥ := by
     intro hbot
     have hZhat_le : (t.Z.subgroupOf (t.Dn N)).map π ≤ Khat := by

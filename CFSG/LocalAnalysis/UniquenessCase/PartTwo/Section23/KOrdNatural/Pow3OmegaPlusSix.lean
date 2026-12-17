@@ -5,7 +5,6 @@ import CFSG.LocalAnalysis.SeitzReduction.F4PilotQ2OverlapOmMinus
 import CFSG.LocalAnalysis.SeitzReduction.F4PilotMismatchTables
 import CFSG.ClassicalInvolution.ModelFacts.ClassicalIsFundamentalAdjoint
 import CFSG.ClassicalInvolution.ModelFacts.PairFrameExcLevi
-import CFSG.Foundations
 import CFSG.LieType.Ree.LargeReeInvolutionTwoCentralizers
 import CFSG.LocalAnalysis.ComponentClassification.CatLeafOddB
 import CFSG.LocalAnalysis.ComponentClassification.CatalogueBOrthogonalSixStructure
@@ -18,7 +17,6 @@ import CFSG.LocalAnalysis.SeitzReduction.E6PilotLeviPerp
 import CFSG.LocalAnalysis.SeitzReduction.E7PilotFieldNormalizeAutMain
 import CFSG.LocalAnalysis.SeitzReduction.E8PilotQ2PositionWork
 import CFSG.LocalAnalysis.SeitzReduction.E8PilotSwapLift
-import CFSG.LocalAnalysis.SeitzReduction.F4PilotCTGraphRange
 import CFSG.LocalAnalysis.SeitzReduction.F4PilotGraphParamFinal
 import CFSG.LocalAnalysis.SeitzReduction.F4PilotGraphParamSpinCover
 import CFSG.LocalAnalysis.SeitzReduction.F4PilotGraphRowRange
@@ -58,19 +56,13 @@ import CFSG.RankThree.SteinbergR3EOrthogonalCoprimeCyclic
 import CFSG.Sporadic.Bridge.LyData
 import CFSG.Sporadic.Fi24.Faithful
 import CFSG.Sporadic.Fi24.SepSpec
-import CFSG.Sporadic.HN.CertificateBase
 import CFSG.Sporadic.Ly.ActionBase
-import CFSG.Sporadic.Ly.CertificateBase
 import CFSG.Sporadic.Ly.FaithSpec
 import CFSG.Sporadic.Ly.OrbitSpec
 import CFSG.Sporadic.Ly.Simple
-import CFSG.Sporadic.LyBase
-import CFSG.Sporadic.ON.SimpleBase
-import CFSG.Sporadic.Presentation.Ly
 import CFSG.Sporadic.Schreier.LyChain11
-import Certificates.Certificate1016Base
 import Certificates.Certificate1021
-import Certificates.Certificate3085Base
+import CFSG.Sporadic.Presentation.LyInputs
 
 public section
 

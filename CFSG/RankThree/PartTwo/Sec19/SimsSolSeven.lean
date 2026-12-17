@@ -2,6 +2,7 @@ module
 
 public import CFSG.RankThree.PartTwo.Sec19.SimsSolSevenTI
 public import CFSG.RankThree.PartTwo.Sec19.SimsSolSevenTight
+import CFSG.Shared.CGT.Timmesfeld75.FinalNodeRest
 
 public section
 

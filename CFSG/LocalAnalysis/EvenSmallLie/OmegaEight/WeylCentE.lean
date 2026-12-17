@@ -38,17 +38,13 @@ theorem frameRefl_spec (i : Fin 8) :
   obtain ⟨b, hb, h⟩ := h
   exact ⟨a, List.mem_range.1 ha, b, List.mem_range.1 hb, by simpa using h⟩
 
-theorem decode_mem_evenSub {m : ℕ} (hm : m < 256) (he : framePop m % 2 = 0) :
-    frameDecode m ∈ evenSub :=
-  mem_evenSub.2 ((evenSub_iff_frameDecode m hm).2 he)
-
 theorem signPerm_decode_apply {m : ℕ} (hm : m < 256) (he : framePop m % 2 = 0) (r : Fin 240) :
     ((signPerm (frameDecode m) r : Fin 240) : ℕ) = (signArrs[m]!)[(r : ℕ)]! := by
-  rw [signArrs_get hm, (rep_signArr (decode_mem_evenSub hm he)) r]
+  rw [signArrs_get hm, (rep_signArr (ClassicalInvolution.Q3.PhilipHall.Frame.Twin1711.Om1.evenSub_mask hm he)) r]
 
 theorem signPerm_decode_mem {m : ℕ} (hm : m < 256) (he : framePop m % 2 = 0) :
     signPerm (frameDecode m) ∈ eSub :=
-  mem_eSub.2 ⟨_, decode_mem_evenSub hm he, rfl⟩
+  mem_eSub.2 ⟨_, ClassicalInvolution.Q3.PhilipHall.Frame.Twin1711.Om1.evenSub_mask hm he, rfl⟩
 
 @[expose] def rS : Fin 240 := ⟨112, by norm_num⟩
 

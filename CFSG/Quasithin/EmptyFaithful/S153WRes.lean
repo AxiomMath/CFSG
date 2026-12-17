@@ -3,6 +3,7 @@ module
 public import CFSG.Quasithin.EmptyFaithful.S153WSeven
 public import CFSG.Quasithin.EmptyFaithful.ModFA5Cfg
 public import CFSG.Quasithin.EmptyFaithful.S153WCent2
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -68,7 +69,7 @@ omit [Finite G] in
 theorem ne_of_comm (h : K₂ = K₁) : False := by
   have hL := c.blk₁.1
   have hlt : blockZ K₁ < blockU K₁ := hL.2.2.2.2.1
-  have hU : blockU K₁ ≤ K₁ := (C1.blockQ_le K₁).trans' (C1.blockU_le_blockQ hL)
+  have hU : blockU K₁ ≤ K₁ := (Setup.Campbell.blockQ_le_self K₁).trans' (H13.Ch4.G2Ru.blockU_le_blockQ hL)
   refine hlt.not_ge fun u hu => ?_
   refine ⟨hu, Subgroup.mem_centralizer_iff.2 fun k hk => ?_⟩
   exact c.comm k hk u (h ▸ hU hu)
@@ -86,7 +87,7 @@ theorem exists_wdbl (ht : ∃ t ∈ S, B6.conjSub t K₁ = K₂) (hJ : ⁅K₁, 
       · exact (le_of_eq h).trans le_sup_left
       · exact (le_of_eq h).trans le_sup_right
     · rw [← hconj]
-      exact DoubleA3.conjR_le_conjJoin' (S.inv_mem htS)
+      exact YG.DoubleA3.conjR_le_conjJoin' (S.inv_mem htS)
   have hcomm : ⁅K₁, K₂⁆ = ⊥ := by
     rw [Subgroup.commutator_eq_bot_iff_le_centralizer]
     intro a ha
@@ -125,7 +126,7 @@ theorem elemAbelian_and_le_centerOf_baum {Λ : Subgroup G} (ht : ∃ t ∈ S, B6
         rw [inv_inv]
         exact htK₀
       rw [← this]
-      exact DoubleA3.conjR_le_conjJoin' (S.inv_mem ht₀)
+      exact YG.DoubleA3.conjR_le_conjJoin' (S.inv_mem ht₀)
   have hD : S ⊓ Subgroup.centralizer ((K₁ ⊔ K₂ : Subgroup G) : Set G) = blockD S K₁ := by
     rw [blockD, hjoin]
   rw [hD]

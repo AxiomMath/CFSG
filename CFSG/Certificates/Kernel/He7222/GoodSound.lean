@@ -9,6 +9,7 @@ import Mathlib.Data.Nat.Totient
 import Mathlib.Data.Rat.Floor
 import Mathlib.Data.Sym.Sym2.Init
 import Mathlib.Tactic.NormNum.GCD
+import CFSG.Init.Core
 
 public section
 

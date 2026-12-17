@@ -1,6 +1,7 @@
 module
 public import Mathlib.GroupTheory.Perm.Cycle.Type
 import Mathlib.GroupTheory.Perm.Cycle.Concrete
+import CFSG.Mathlib.GroupTheory.Perm.List
 
 public section
 
@@ -10,26 +11,6 @@ namespace FiveTransitive.FiniteChecks
 
 open Equiv
 
-private theorem permCongr_formPerm
-    {α β : Type} [DecidableEq α] [DecidableEq β]
-    (e : α ≃ β) (l : List α) :
-    e.permCongr (List.formPerm l) = List.formPerm (l.map e) := by
-  induction l with
-  | nil =>
-      exact e.permCongrHom.map_one
-  | cons x l ih =>
-      cases l with
-      | nil =>
-          exact e.permCongrHom.map_one
-      | cons y l =>
-          simp only [List.formPerm_cons_cons, List.map_cons, e.permCongr_mul, ih]
-          congr 1
-          ext z
-          simp only [Equiv.permCongr_apply, Equiv.swap_apply_def]
-          split_ifs <;>
-            have hz := e.apply_symm_apply z <;>
-            simp_all
-
 @[expose] def sevenCycle : Perm (Fin 10) :=
   List.formPerm [0, 1, 2, 3, 4, 5, 6]
 
@@ -38,7 +19,7 @@ theorem sevenCycle_isCycle : sevenCycle.IsCycle := by
   · decide
   · norm_num
 
-theorem sevenCycle_card_support : sevenCycle.support.card = 7 := by
+theorem sevenCycle_card_support : sevenCycle.supportFinset.card = 7 := by
   decide
 
 @[expose] def sourceTuple : Fin 5 → Fin 10 :=
@@ -69,7 +50,7 @@ private def candidateWords (x y z : Fin 10) : List (Perm (Fin 10)) :=
 namespace NormalForm10
 
 private def HasSmallCandidate (x y z : Fin 10) : Prop :=
-  ∃ w ∈ candidateWords x y z, w ≠ 1 ∧ w.support.card ≤ 5
+  ∃ w ∈ candidateWords x y z, w ≠ 1 ∧ w.supportFinset.card ≤ 5
 
 private theorem smallCandidate_5_6_7 : HasSmallCandidate 5 6 7 := by
   refine ⟨sevenCycle * (comparisonCycle 5 6 7)⁻¹, ?_, by decide +kernel, by decide +kernel⟩
@@ -217,11 +198,11 @@ private theorem exists_relabel
         _ = triple x' y' z' i := (hint i hilow).symm
 
 private theorem card_support_permCongr (e : Perm (Fin 10)) (w : Perm (Fin 10)) :
-    (e.permCongr w).support.card = w.support.card := by
+    (e.permCongr w).supportFinset.card = w.supportFinset.card := by
   have hsupport :
-      (e.permCongr w).support = w.support.map e.toEmbedding := by
+      (e.permCongr w).supportFinset = w.supportFinset.map e.toEmbedding := by
     ext a
-    simp [Perm.mem_support]
+    simp [Perm.mem_supportFinset_iff]
   rw [hsupport, Finset.card_map]
 
 private theorem smallCandidate_of_relabel
@@ -291,7 +272,7 @@ private theorem smallCandidate_of_relabel
     apply hwne
     apply F.injective
     simpa only [map_one] using hwone
-  · change (e.symm.permCongr w).support.card ≤ 5
+  · change (e.symm.permCongr w).supportFinset.card ≤ 5
     rwa [card_support_permCongr]
 
 private theorem triple_injective
@@ -441,7 +422,7 @@ private theorem exists_small_candidate :
     ∀ x y z : Fin 10,
       5 ≤ x.val → 5 ≤ y.val → 5 ≤ z.val →
       x ≠ y → x ≠ z → y ≠ z →
-      ∃ w ∈ candidateWords x y z, w ≠ 1 ∧ w.support.card ≤ 5 := by
+      ∃ w ∈ candidateWords x y z, w ≠ 1 ∧ w.supportFinset.card ≤ 5 := by
   intro x y z hx hy hz hxy hxz hyz
   exact NormalForm10.exists_small_candidate x y z hx hy hz hxy hxz hyz
 
@@ -469,7 +450,7 @@ theorem exists_small_mem_closure
     (hxy : x ≠ y) (hxz : x ≠ z) (hyz : y ≠ z) :
     ∃ w ∈ Subgroup.closure
         ({sevenCycle, comparisonCycle x y z} : Set (Perm (Fin 10))),
-      w ≠ 1 ∧ w.support.card ≤ 5 := by
+      w ≠ 1 ∧ w.supportFinset.card ≤ 5 := by
   obtain ⟨w, hw, hsmall⟩ :=
     exists_small_candidate x y z hx hy hz hxy hxz hyz
   exact ⟨w, candidates_mem_closure x y z w hw, hsmall⟩
@@ -482,7 +463,7 @@ theorem sevenCycle11_isCycle : sevenCycle11.IsCycle := by
   · decide
   · norm_num
 
-theorem sevenCycle11_card_support : sevenCycle11.support.card = 7 := by
+theorem sevenCycle11_card_support : sevenCycle11.supportFinset.card = 7 := by
   decide
 
 @[expose] def sourceTuple11 : Fin 5 → Fin 11 :=
@@ -513,7 +494,7 @@ private def candidateWords11 (x y z : Fin 11) : List (Perm (Fin 11)) :=
 namespace NormalForm11
 
 private def HasSmallCandidate (x y z : Fin 11) : Prop :=
-  ∃ w ∈ candidateWords11 x y z, w ≠ 1 ∧ w.support.card ≤ 5
+  ∃ w ∈ candidateWords11 x y z, w ≠ 1 ∧ w.supportFinset.card ≤ 5
 
 private theorem smallCandidate_5_6_7 : HasSmallCandidate 5 6 7 := by
   refine ⟨sevenCycle11 * (comparisonCycle11 5 6 7)⁻¹, ?_, by decide +kernel, by decide +kernel⟩
@@ -661,11 +642,11 @@ private theorem exists_relabel
         _ = triple x' y' z' i := (hint i hilow).symm
 
 private theorem card_support_permCongr (e : Perm (Fin 11)) (w : Perm (Fin 11)) :
-    (e.permCongr w).support.card = w.support.card := by
+    (e.permCongr w).supportFinset.card = w.supportFinset.card := by
   have hsupport :
-      (e.permCongr w).support = w.support.map e.toEmbedding := by
+      (e.permCongr w).supportFinset = w.supportFinset.map e.toEmbedding := by
     ext a
-    simp [Perm.mem_support]
+    simp [Perm.mem_supportFinset_iff]
   rw [hsupport, Finset.card_map]
 
 private theorem smallCandidate_of_relabel
@@ -735,7 +716,7 @@ private theorem smallCandidate_of_relabel
     apply hwne
     apply F.injective
     simpa only [map_one] using hwone
-  · change (e.symm.permCongr w).support.card ≤ 5
+  · change (e.symm.permCongr w).supportFinset.card ≤ 5
     rwa [card_support_permCongr]
 
 private theorem triple_injective
@@ -885,7 +866,7 @@ private theorem exists_small_candidate11 :
     ∀ x y z : Fin 11,
       5 ≤ x.val → 5 ≤ y.val → 5 ≤ z.val →
       x ≠ y → x ≠ z → y ≠ z →
-      ∃ w ∈ candidateWords11 x y z, w ≠ 1 ∧ w.support.card ≤ 5 := by
+      ∃ w ∈ candidateWords11 x y z, w ≠ 1 ∧ w.supportFinset.card ≤ 5 := by
   intro x y z hx hy hz hxy hxz hyz
   exact NormalForm11.exists_small_candidate x y z hx hy hz hxy hxz hyz
 
@@ -913,7 +894,7 @@ theorem exists_small_mem_closure11
     (hxy : x ≠ y) (hxz : x ≠ z) (hyz : y ≠ z) :
     ∃ w ∈ Subgroup.closure
         ({sevenCycle11, comparisonCycle11 x y z} : Set (Perm (Fin 11))),
-      w ≠ 1 ∧ w.support.card ≤ 5 := by
+      w ≠ 1 ∧ w.supportFinset.card ≤ 5 := by
   obtain ⟨w, hw, hsmall⟩ :=
     exists_small_candidate11 x y z hx hy hz hxy hxz hyz
   exact ⟨w, candidates11_mem_closure x y z w hw, hsmall⟩
@@ -926,7 +907,7 @@ theorem sevenCycle12_isCycle : sevenCycle12.IsCycle := by
   · decide
   · norm_num
 
-theorem sevenCycle12_card_support : sevenCycle12.support.card = 7 := by
+theorem sevenCycle12_card_support : sevenCycle12.supportFinset.card = 7 := by
   decide
 
 @[expose] def sourceTuple12 : Fin 5 → Fin 12 :=
@@ -957,7 +938,7 @@ private def candidateWords12 (x y z : Fin 12) : List (Perm (Fin 12)) :=
 namespace NormalForm12
 
 private def HasSmallCandidate (x y z : Fin 12) : Prop :=
-  ∃ w ∈ candidateWords12 x y z, w ≠ 1 ∧ w.support.card ≤ 5
+  ∃ w ∈ candidateWords12 x y z, w ≠ 1 ∧ w.supportFinset.card ≤ 5
 
 private theorem smallCandidate_5_6_7 : HasSmallCandidate 5 6 7 := by
   refine ⟨sevenCycle12 * (comparisonCycle12 5 6 7)⁻¹, ?_, by decide +kernel, by decide +kernel⟩
@@ -1105,11 +1086,11 @@ private theorem exists_relabel
         _ = triple x' y' z' i := (hint i hilow).symm
 
 private theorem card_support_permCongr (e : Perm (Fin 12)) (w : Perm (Fin 12)) :
-    (e.permCongr w).support.card = w.support.card := by
+    (e.permCongr w).supportFinset.card = w.supportFinset.card := by
   have hsupport :
-      (e.permCongr w).support = w.support.map e.toEmbedding := by
+      (e.permCongr w).supportFinset = w.supportFinset.map e.toEmbedding := by
     ext a
-    simp [Perm.mem_support]
+    simp [Perm.mem_supportFinset_iff]
   rw [hsupport, Finset.card_map]
 
 private theorem smallCandidate_of_relabel
@@ -1179,7 +1160,7 @@ private theorem smallCandidate_of_relabel
     apply hwne
     apply F.injective
     simpa only [map_one] using hwone
-  · change (e.symm.permCongr w).support.card ≤ 5
+  · change (e.symm.permCongr w).supportFinset.card ≤ 5
     rwa [card_support_permCongr]
 
 private theorem triple_injective
@@ -1329,7 +1310,7 @@ private theorem exists_small_candidate12 :
     ∀ x y z : Fin 12,
       5 ≤ x.val → 5 ≤ y.val → 5 ≤ z.val →
       x ≠ y → x ≠ z → y ≠ z →
-      ∃ w ∈ candidateWords12 x y z, w ≠ 1 ∧ w.support.card ≤ 5 := by
+      ∃ w ∈ candidateWords12 x y z, w ≠ 1 ∧ w.supportFinset.card ≤ 5 := by
   intro x y z hx hy hz hxy hxz hyz
   exact NormalForm12.exists_small_candidate x y z hx hy hz hxy hxz hyz
 
@@ -1357,7 +1338,7 @@ theorem exists_small_mem_closure12
     (hxy : x ≠ y) (hxz : x ≠ z) (hyz : y ≠ z) :
     ∃ w ∈ Subgroup.closure
         ({sevenCycle12, comparisonCycle12 x y z} : Set (Perm (Fin 12))),
-      w ≠ 1 ∧ w.support.card ≤ 5 := by
+      w ≠ 1 ∧ w.supportFinset.card ≤ 5 := by
   obtain ⟨w, hw, hsmall⟩ :=
     exists_small_candidate12 x y z hx hy hz hxy hxz hyz
   exact ⟨w, candidates12_mem_closure x y z w hw, hsmall⟩
@@ -1381,7 +1362,7 @@ theorem tripleSwap12_cycleType :
 theorem tripleSwap12_difference_small :
     ∀ x y : Fin 12, 5 ≤ x.val → 5 ≤ y.val → x ≠ y →
       let w := tripleSwap12 * (comparisonTripleSwap12 x y)⁻¹
-      w ≠ 1 ∧ w.support.card ≤ 5 := by
+      w ≠ 1 ∧ w.supportFinset.card ≤ 5 := by
   decide
 
 @[expose] def doubleThreeCycle12 : Perm (Fin 12) :=
@@ -1401,7 +1382,7 @@ theorem doubleThreeCycle12_cycleType :
 theorem doubleThreeCycle12_difference_small :
     ∀ x y : Fin 12, 5 ≤ x.val → 5 ≤ y.val → x ≠ y →
       let w := doubleThreeCycle12 * (comparisonDoubleThreeCycle12 x y)⁻¹
-      w ≠ 1 ∧ w.support.card ≤ 5 := by
+      w ≠ 1 ∧ w.supportFinset.card ≤ 5 := by
   decide
 
 @[expose] def sevenCycle13 : Perm (Fin 13) :=
@@ -1412,7 +1393,7 @@ theorem sevenCycle13_isCycle : sevenCycle13.IsCycle := by
   · decide
   · norm_num
 
-theorem sevenCycle13_card_support : sevenCycle13.support.card = 7 := by
+theorem sevenCycle13_card_support : sevenCycle13.supportFinset.card = 7 := by
   decide
 
 @[expose] def sourceTuple13 : Fin 5 → Fin 13 :=
@@ -1443,7 +1424,7 @@ private def candidateWords13 (x y z : Fin 13) : List (Perm (Fin 13)) :=
 namespace NormalForm13
 
 private def HasSmallCandidate (x y z : Fin 13) : Prop :=
-  ∃ w ∈ candidateWords13 x y z, w ≠ 1 ∧ w.support.card ≤ 5
+  ∃ w ∈ candidateWords13 x y z, w ≠ 1 ∧ w.supportFinset.card ≤ 5
 
 private theorem smallCandidate_5_6_7 : HasSmallCandidate 5 6 7 := by
   refine ⟨sevenCycle13 * (comparisonCycle13 5 6 7)⁻¹, ?_, by decide +kernel, by decide +kernel⟩
@@ -1591,11 +1572,11 @@ private theorem exists_relabel
         _ = triple x' y' z' i := (hint i hilow).symm
 
 private theorem card_support_permCongr (e : Perm (Fin 13)) (w : Perm (Fin 13)) :
-    (e.permCongr w).support.card = w.support.card := by
+    (e.permCongr w).supportFinset.card = w.supportFinset.card := by
   have hsupport :
-      (e.permCongr w).support = w.support.map e.toEmbedding := by
+      (e.permCongr w).supportFinset = w.supportFinset.map e.toEmbedding := by
     ext a
-    simp [Perm.mem_support]
+    simp [Perm.mem_supportFinset_iff]
   rw [hsupport, Finset.card_map]
 
 private theorem smallCandidate_of_relabel
@@ -1665,7 +1646,7 @@ private theorem smallCandidate_of_relabel
     apply hwne
     apply F.injective
     simpa only [map_one] using hwone
-  · change (e.symm.permCongr w).support.card ≤ 5
+  · change (e.symm.permCongr w).supportFinset.card ≤ 5
     rwa [card_support_permCongr]
 
 private theorem triple_injective
@@ -1815,7 +1796,7 @@ private theorem exists_small_candidate13 :
     ∀ x y z : Fin 13,
       5 ≤ x.val → 5 ≤ y.val → 5 ≤ z.val →
       x ≠ y → x ≠ z → y ≠ z →
-      ∃ w ∈ candidateWords13 x y z, w ≠ 1 ∧ w.support.card ≤ 5 := by
+      ∃ w ∈ candidateWords13 x y z, w ≠ 1 ∧ w.supportFinset.card ≤ 5 := by
   intro x y z hx hy hz hxy hxz hyz
   exact NormalForm13.exists_small_candidate x y z hx hy hz hxy hxz hyz
 
@@ -1843,7 +1824,7 @@ theorem exists_small_mem_closure13
     (hxy : x ≠ y) (hxz : x ≠ z) (hyz : y ≠ z) :
     ∃ w ∈ Subgroup.closure
         ({sevenCycle13, comparisonCycle13 x y z} : Set (Perm (Fin 13))),
-      w ≠ 1 ∧ w.support.card ≤ 5 := by
+      w ≠ 1 ∧ w.supportFinset.card ≤ 5 := by
   obtain ⟨w, hw, hsmall⟩ :=
     exists_small_candidate13 x y z hx hy hz hxy hxz hyz
   exact ⟨w, candidates13_mem_closure x y z w hw, hsmall⟩
@@ -1867,7 +1848,7 @@ theorem tripleSwap13_cycleType :
 theorem tripleSwap13_difference_small :
     ∀ x y : Fin 13, 5 ≤ x.val → 5 ≤ y.val → x ≠ y →
       let w := tripleSwap13 * (comparisonTripleSwap13 x y)⁻¹
-      w ≠ 1 ∧ w.support.card ≤ 5 := by
+      w ≠ 1 ∧ w.supportFinset.card ≤ 5 := by
   decide
 
 @[expose] def doubleThreeCycle13 : Perm (Fin 13) :=
@@ -1887,7 +1868,7 @@ theorem doubleThreeCycle13_cycleType :
 theorem doubleThreeCycle13_difference_small :
     ∀ x y : Fin 13, 5 ≤ x.val → 5 ≤ y.val → x ≠ y →
       let w := doubleThreeCycle13 * (comparisonDoubleThreeCycle13 x y)⁻¹
-      w ≠ 1 ∧ w.support.card ≤ 5 := by
+      w ≠ 1 ∧ w.supportFinset.card ≤ 5 := by
   decide
 
 @[expose] def sevenCycle14 : Perm (Fin 14) :=
@@ -1898,7 +1879,7 @@ theorem sevenCycle14_isCycle : sevenCycle14.IsCycle := by
   · decide
   · norm_num
 
-theorem sevenCycle14_card_support : sevenCycle14.support.card = 7 := by
+theorem sevenCycle14_card_support : sevenCycle14.supportFinset.card = 7 := by
   decide
 
 @[expose] def sourceTuple14 : Fin 5 → Fin 14 :=
@@ -1929,7 +1910,7 @@ private def candidateWords14 (x y z : Fin 14) : List (Perm (Fin 14)) :=
 namespace NormalForm14
 
 private def HasSmallCandidate (x y z : Fin 14) : Prop :=
-  ∃ w ∈ candidateWords14 x y z, w ≠ 1 ∧ w.support.card ≤ 5
+  ∃ w ∈ candidateWords14 x y z, w ≠ 1 ∧ w.supportFinset.card ≤ 5
 
 private theorem smallCandidate_5_6_7 : HasSmallCandidate 5 6 7 := by
   refine ⟨sevenCycle14 * (comparisonCycle14 5 6 7)⁻¹, ?_, by decide +kernel, by decide +kernel⟩
@@ -2077,11 +2058,11 @@ private theorem exists_relabel
         _ = triple x' y' z' i := (hint i hilow).symm
 
 private theorem card_support_permCongr (e : Perm (Fin 14)) (w : Perm (Fin 14)) :
-    (e.permCongr w).support.card = w.support.card := by
+    (e.permCongr w).supportFinset.card = w.supportFinset.card := by
   have hsupport :
-      (e.permCongr w).support = w.support.map e.toEmbedding := by
+      (e.permCongr w).supportFinset = w.supportFinset.map e.toEmbedding := by
     ext a
-    simp [Perm.mem_support]
+    simp [Perm.mem_supportFinset_iff]
   rw [hsupport, Finset.card_map]
 
 private theorem smallCandidate_of_relabel
@@ -2151,7 +2132,7 @@ private theorem smallCandidate_of_relabel
     apply hwne
     apply F.injective
     simpa only [map_one] using hwone
-  · change (e.symm.permCongr w).support.card ≤ 5
+  · change (e.symm.permCongr w).supportFinset.card ≤ 5
     rwa [card_support_permCongr]
 
 private theorem triple_injective
@@ -2301,7 +2282,7 @@ private theorem exists_small_candidate14 :
     ∀ x y z : Fin 14,
       5 ≤ x.val → 5 ≤ y.val → 5 ≤ z.val →
       x ≠ y → x ≠ z → y ≠ z →
-      ∃ w ∈ candidateWords14 x y z, w ≠ 1 ∧ w.support.card ≤ 5 := by
+      ∃ w ∈ candidateWords14 x y z, w ≠ 1 ∧ w.supportFinset.card ≤ 5 := by
   intro x y z hx hy hz hxy hxz hyz
   exact NormalForm14.exists_small_candidate x y z hx hy hz hxy hxz hyz
 
@@ -2329,7 +2310,7 @@ theorem exists_small_mem_closure14
     (hxy : x ≠ y) (hxz : x ≠ z) (hyz : y ≠ z) :
     ∃ w ∈ Subgroup.closure
         ({sevenCycle14, comparisonCycle14 x y z} : Set (Perm (Fin 14))),
-      w ≠ 1 ∧ w.support.card ≤ 5 := by
+      w ≠ 1 ∧ w.supportFinset.card ≤ 5 := by
   obtain ⟨w, hw, hsmall⟩ :=
     exists_small_candidate14 x y z hx hy hz hxy hxz hyz
   exact ⟨w, candidates14_mem_closure x y z w hw, hsmall⟩
@@ -2353,7 +2334,7 @@ theorem tripleSwap14_cycleType :
 theorem tripleSwap14_difference_small :
     ∀ x y : Fin 14, 5 ≤ x.val → 5 ≤ y.val → x ≠ y →
       let w := tripleSwap14 * (comparisonTripleSwap14 x y)⁻¹
-      w ≠ 1 ∧ w.support.card ≤ 5 := by
+      w ≠ 1 ∧ w.supportFinset.card ≤ 5 := by
   decide
 
 @[expose] def doubleThreeCycle14 : Perm (Fin 14) :=
@@ -2374,7 +2355,7 @@ theorem doubleThreeCycle14_difference_small :
     ∀ x y : Fin 14, 5 ≤ x.val → 5 ≤ y.val → x ≠ y →
       let w := doubleThreeCycle14 *
         (comparisonDoubleThreeCycle14 x y)⁻¹
-      w ≠ 1 ∧ w.support.card ≤ 5 := by
+      w ≠ 1 ∧ w.supportFinset.card ≤ 5 := by
   decide
 
 @[expose] def sevenCycle15 : Perm (Fin 15) :=
@@ -2385,7 +2366,7 @@ theorem sevenCycle15_isCycle : sevenCycle15.IsCycle := by
   · decide
   · norm_num
 
-theorem sevenCycle15_card_support : sevenCycle15.support.card = 7 := by
+theorem sevenCycle15_card_support : sevenCycle15.supportFinset.card = 7 := by
   decide
 
 @[expose] def sourceTuple15 : Fin 5 → Fin 15 :=
@@ -2416,7 +2397,7 @@ private def candidateWords15 (x y z : Fin 15) : List (Perm (Fin 15)) :=
 namespace NormalForm15
 
 private def HasSmallCandidate (x y z : Fin 15) : Prop :=
-  ∃ w ∈ candidateWords15 x y z, w ≠ 1 ∧ w.support.card ≤ 5
+  ∃ w ∈ candidateWords15 x y z, w ≠ 1 ∧ w.supportFinset.card ≤ 5
 
 private theorem smallCandidate_5_6_7 : HasSmallCandidate 5 6 7 := by
   refine ⟨sevenCycle15 * (comparisonCycle15 5 6 7)⁻¹, ?_, by decide +kernel, by decide +kernel⟩
@@ -2564,11 +2545,11 @@ private theorem exists_relabel
         _ = triple x' y' z' i := (hint i hilow).symm
 
 private theorem card_support_permCongr (e : Perm (Fin 15)) (w : Perm (Fin 15)) :
-    (e.permCongr w).support.card = w.support.card := by
+    (e.permCongr w).supportFinset.card = w.supportFinset.card := by
   have hsupport :
-      (e.permCongr w).support = w.support.map e.toEmbedding := by
+      (e.permCongr w).supportFinset = w.supportFinset.map e.toEmbedding := by
     ext a
-    simp [Perm.mem_support]
+    simp [Perm.mem_supportFinset_iff]
   rw [hsupport, Finset.card_map]
 
 private theorem smallCandidate_of_relabel
@@ -2638,7 +2619,7 @@ private theorem smallCandidate_of_relabel
     apply hwne
     apply F.injective
     simpa only [map_one] using hwone
-  · change (e.symm.permCongr w).support.card ≤ 5
+  · change (e.symm.permCongr w).supportFinset.card ≤ 5
     rwa [card_support_permCongr]
 
 private theorem triple_injective
@@ -2788,7 +2769,7 @@ private theorem exists_small_candidate15 :
     ∀ x y z : Fin 15,
       5 ≤ x.val → 5 ≤ y.val → 5 ≤ z.val →
       x ≠ y → x ≠ z → y ≠ z →
-      ∃ w ∈ candidateWords15 x y z, w ≠ 1 ∧ w.support.card ≤ 5 := by
+      ∃ w ∈ candidateWords15 x y z, w ≠ 1 ∧ w.supportFinset.card ≤ 5 := by
   intro x y z hx hy hz hxy hxz hyz
   exact NormalForm15.exists_small_candidate x y z hx hy hz hxy hxz hyz
 
@@ -2816,7 +2797,7 @@ theorem exists_small_mem_closure15
     (hxy : x ≠ y) (hxz : x ≠ z) (hyz : y ≠ z) :
     ∃ w ∈ Subgroup.closure
         ({sevenCycle15, comparisonCycle15 x y z} : Set (Perm (Fin 15))),
-      w ≠ 1 ∧ w.support.card ≤ 5 := by
+      w ≠ 1 ∧ w.supportFinset.card ≤ 5 := by
   obtain ⟨w, hw, hsmall⟩ :=
     exists_small_candidate15 x y z hx hy hz hxy hxz hyz
   exact ⟨w, candidates15_mem_closure x y z w hw, hsmall⟩
@@ -2840,7 +2821,7 @@ theorem tripleSwap15_cycleType :
 theorem tripleSwap15_difference_small :
     ∀ x y : Fin 15, 5 ≤ x.val → 5 ≤ y.val → x ≠ y →
       let w := tripleSwap15 * (comparisonTripleSwap15 x y)⁻¹
-      w ≠ 1 ∧ w.support.card ≤ 5 := by
+      w ≠ 1 ∧ w.supportFinset.card ≤ 5 := by
   decide
 
 @[expose] def doubleThreeCycle15 : Perm (Fin 15) :=
@@ -2861,7 +2842,7 @@ theorem doubleThreeCycle15_difference_small :
     ∀ x y : Fin 15, 5 ≤ x.val → 5 ≤ y.val → x ≠ y →
       let w := doubleThreeCycle15 *
         (comparisonDoubleThreeCycle15 x y)⁻¹
-      w ≠ 1 ∧ w.support.card ≤ 5 := by
+      w ≠ 1 ∧ w.supportFinset.card ≤ 5 := by
   decide
 
 end FiveTransitive.FiniteChecks

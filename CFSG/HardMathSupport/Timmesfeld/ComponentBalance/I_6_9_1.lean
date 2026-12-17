@@ -19,15 +19,6 @@ theorem glaPPrimeCoreOf_eq_self_of_coprime {G : Type*} [Group G] {p : ℕ} {H : 
   unfold GLAPPrimeCoreOf
   rw [htop, Subgroup.map_top, Subgroup.range_subtype]
 
-theorem glaPPrimeCoreOf_top_eq_bot_of_eq_bot {Q : Type*} [Group Q] {p : ℕ}
-    (h : GLAPPrimeCore p Q = ⊥) : GLAPPrimeCoreOf p (⊤ : Subgroup Q) = ⊥ := by
-  have h1 := glaPPrimeCore_map_iso p (Subgroup.topEquiv (G := Q))
-  rw [h] at h1
-  have hsub : (⊤ : Subgroup Q).subtype = (Subgroup.topEquiv (G := Q)).toMonoidHom :=
-    MonoidHom.ext fun _ => rfl
-  unfold GLAPPrimeCoreOf
-  rw [hsub, h1]
-
 theorem not_barX_le_centralizer_of_isSCp {X : Type*} [Group X] [Finite X] {p : ℕ}
     (hp : p.Prime) (hodd : p ≠ 2) {B L : Subgroup X} (hB : IsSCp p ⊤ B)
     (hL : GLAPComponent p ⊤ L) :
@@ -67,3 +58,26 @@ theorem not_barX_le_centralizer_of_isSCp {X : Type*} [Group X] [Finite X] {p : �
   exact (Subgroup.mem_centralizer_iff.1 (hc hxB) y y.2)
 
 end CFSG.HardMathSupport.Timmesfeld.ComponentBalance
+
+end
+
+namespace CFSG.LocalAnalysis.GLTheoremB.MovingAround.Claims1110k
+open CFSG.Open
+open Subgroup
+open CFSG.LocalAnalysis.GLTheoremB
+open scoped commutatorElement
+variable {K : Type} [Group K] [Finite K]
+
+public theorem three_dvd_card_of_component (hcore : GLAPPrimeCore 3 K = ⊥) {L : Subgroup K}
+    (hL : IsComponentOf L ⊤) : 3 ∣ Nat.card L := by
+  by_contra hnd
+  have hcop : Nat.Coprime 3 (Nat.card L) := (Nat.Prime.coprime_iff_not_dvd Nat.prime_three).2 hnd
+  have h1 : L ≤ GLAPPrimeCoreOf 3 (⊤ : Subgroup K) := by
+    rw [← CFSG.HardMathSupport.Timmesfeld.ComponentBalance.glaPPrimeCoreOf_eq_self_of_coprime hcop]
+    exact glaPPrimeCoreOf_le_of_isSubnormal Nat.prime_three hL.2.1
+  rw [CFSG.HardMathSupport.Timmesfeld.ComponentBalance.glaPPrimeCoreOf_top_eq_bot_of_eq_bot hcore,
+    le_bot_iff] at h1
+  have hnt : Nontrivial L := CFSG.ComponentClassification.Quasisimple.nontrivial hL.2.2
+  exact (Subgroup.nontrivial_iff_ne_bot _).1 hnt h1
+
+end CFSG.LocalAnalysis.GLTheoremB.MovingAround.Claims1110k

@@ -1,6 +1,11 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentInitial.UnitaryOddCoverRadical
+import CFSG.Mathlib.Algebra.Field.Basic
+import CFSG.Mathlib.Data.Matrix.Basis
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.Algebra.Field.MinimalAxioms
 
 public noncomputable section
 
@@ -82,7 +87,7 @@ theorem skew_decomp {B : Matrix (Fin r) (Fin r) K} (hB : IsRad h 0 B) :
     B = ∑ k, single k k (B k k) + ∑ p ∈ binaryUpperPairs r, offS h p.1 p.2 (B p.1 p.2) := by
   have hB' := isRad_zero_iff_apply.mp hB
   ext x y
-  rw [Matrix.add_apply, MatrixExtension.sum_single_diag_apply, upperSum_offS_apply]
+  rw [Matrix.add_apply, sum_single_diag_apply, upperSum_offS_apply]
   rcases lt_trichotomy x y with hxy | rfl | hxy
   · rw [ite_eq_right hxy.ne, ite_eq_left hxy, zero_add]
   · rw [ite_eq_left rfl, ite_eq_right (lt_irrefl x), ite_eq_right (lt_irrefl x), add_zero]
@@ -157,7 +162,7 @@ theorem mul_comm_commutatorElement_of_mem_preV {z m m' : E} (hz : z ∈ preV θ)
     rw [conjugate_commutatorElement,
       show z * m * z⁻¹ = ⁅z, m⁆ * m by rw [commutatorElement_def]; group,
       show z * m' * z⁻¹ = ⁅z, m'⁆ * m' by rw [commutatorElement_def]; group,
-      commutatorElement_central_mul (commutatorElement_mem_center hC hz hm)
+      ggCommutatorElement_center_mul (commutatorElement_mem_center hC hz hm)
         (commutatorElement_mem_center hC hz hm')]
   calc z * ⁅m, m'⁆ = z * ⁅m, m'⁆ * z⁻¹ * z := by group
     _ = ⁅m, m'⁆ * z := by rw [h1]
@@ -189,7 +194,7 @@ theorem mul_comm_of_mem_preV {t z : E} (ht : t ∈ preV θ) (hz : z ∈ preV θ)
 include hC in
 theorem commutatorElement_mul_preV {t t' m : E} (ht : t ∈ preV θ) (ht' : t' ∈ preV θ)
     (hm : m ∈ preN θ) : ⁅t * t', m⁆ = ⁅t, m⁆ * ⁅t', m⁆ := by
-  rw [commutatorElement_mul_left', conj_central (commutatorElement_mem_center hC ht' hm)]
+  rw [commutatorElement_mul_left_eq_conj_mul, conj_central (commutatorElement_mem_center hC ht' hm)]
   exact Subgroup.mem_center_iff.mp (commutatorElement_mem_center hC ht hm) _
 
 include hC in
@@ -223,7 +228,7 @@ theorem commutatorElement_eq_one_of_weight_N {L : Type*} [Field L] {t : E}
     (hgψ : ∀ s m, IsN θ (ψ s) m → IsN θ (ψ (ζ * s)) (g * m * g⁻¹)) {s : L} {m : E}
     (hm : IsN θ (ψ s) m) : ⁅t, m⁆ = 1 := by
   choose ℓ hℓ using fun s => exists_isN hθ (ψ s)
-  have hF := SymplecticCoverFour.eq_one_of_add_of_mul_invariant (ψ := fun s => ⁅t, ℓ s⁆)
+  have hF := eq_one_of_map_add_of_map_mul (c := fun s => ⁅t, ℓ s⁆)
     (fun s s' => by
       rw [commutatorElement_eq_of_isN hθ hC ht (hℓ (s + s'))
         (((hℓ s).mul (hℓ s')).congr (hψ s s').symm),
@@ -245,7 +250,7 @@ theorem commutatorElement_eq_one_of_weight_V {L : Type*} [Field L] {m : E}
     (hgφ : ∀ s t, IsV θ (φ s) t → IsV θ (φ (ζ * s)) (g * t * g⁻¹)) {s : L} {t : E}
     (ht : IsV θ (φ s) t) : ⁅t, m⁆ = 1 := by
   choose ℓ hℓ using fun s => exists_isV hθ (hφV s)
-  have hG := SymplecticCoverFour.eq_one_of_add_of_mul_invariant (ψ := fun s => ⁅ℓ s, m⁆)
+  have hG := eq_one_of_map_add_of_map_mul (c := fun s => ⁅ℓ s, m⁆)
     (fun s s' => by
       rw [commutatorElement_eq_of_map_eq_left hC (isV_map_eq (hℓ (s + s'))
         (((hℓ s).mul (hℓ s')).congr (hφ s s').symm)),
@@ -342,11 +347,6 @@ theorem diagonal_congr_single (d : Fin r → K) (k : Fin r) (a : K) :
     diagonal d * single k k a * ((diagonal d).map h.bar)ᵀ = single k k (d k * a * h.bar (d k)) := by
   rw [diagonal_map (map_zero _), diagonal_transpose, diagonal_mul_single', single_mul_diagonal']
 
-theorem mulSingle_val (m k : Fin r) (s : Kˣ) :
-    (((Pi.mulSingle m s : Fin r → Kˣ) k : Kˣ) : K) = if k = m then (s : K) else 1 := by
-  rw [Pi.mulSingle_apply]
-  split_ifs <;> simp
-
 theorem mulSingle_fixed {s : Kˣ} (hs : h.bar (s : K) = s) (m : Fin r) :
     ∀ k, h.bar ((Pi.mulSingle m s : Fin r → Kˣ) k : K) = (Pi.mulSingle m s : Fin r → Kˣ) k := by
   intro k
@@ -372,9 +372,9 @@ theorem fixed_congr_offS (d : Fin r → Kˣ) (hd : ∀ k, h.bar (d k : K) = d k)
     congr 1
     funext k
     exact hd k
-  rw [hdiag, offS, Matrix.mul_sub, Matrix.sub_mul, MatrixExtension.diagonal_mul_single',
-    MatrixExtension.diagonal_mul_single', MatrixExtension.single_mul_diagonal',
-    MatrixExtension.single_mul_diagonal', offS, map_mul, map_mul, hd i, hd j]
+  rw [hdiag, offS, Matrix.mul_sub, Matrix.sub_mul, diagonal_mul_single',
+    diagonal_mul_single', single_mul_diagonal',
+    single_mul_diagonal', offS, map_mul, map_mul, hd i, hd j]
   congr 1 <;> congr 1 <;> ring
 
 theorem exists_fixed_unit_sq_ne_one (hq : 5 ≤ p ^ f) :

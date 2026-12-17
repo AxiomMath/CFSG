@@ -13,10 +13,8 @@ import CFSG.Blueprint.NativeSporadic
 public meta import CFSG.Sporadic.Schreier.PairJ2Cert
 public meta import Certificates.Data.CFSGNative.J1.Vec
 public meta import Certificates.Data.CFSGNative.J2.Certificate
-public import Certificates.Certificate2233
 public import CFSG.Sporadic.Schreier.PairJ2FaithfulInputs
-public import Certificates.Certificate2235
-public import Certificates.Certificate3139
+import Certificates.Kernel.SporSch.Pair.J2Faith
 
 public noncomputable section
 
@@ -27,9 +25,6 @@ open CFSG.Certificates CFSG.Monster.B.Co2 CFSG.Monster.B.Co2.Native
 
 local instance fact_prime_five : Fact (Nat.Prime 5) := ⟨by norm_num⟩
 
-theorem j2FaithfulOK_eq : j2FaithfulOK = true :=
-  Certificates.certificate2235
-
 theorem j2FaithfulOK_parts :
     (∀ i < 315, j2Vectors[i]!.any (· != 0) = true) ∧
     (∀ i < 315, ∀ j < i, j2Vectors[i]! ≠ j2Vectors[j]!) ∧
@@ -38,7 +33,7 @@ theorem j2FaithfulOK_parts :
     (∀ i < 315, mvL 5 CFSG.Sporadic.J2.Native.mB j2Vectors[i]! =
       j2Vectors[(j2StrongArrs[1]!)[i]!]!) ∧
     wfM 14 j2BasisInv = true ∧ mulL 5 14 j2BasisInv j2BasisMat = idL 14 := by
-  have h := j2FaithfulOK_eq
+  have h := CertificateChecks.KernelSporSch.PJ2Faith.facts
   simp only [j2FaithfulOK, Bool.and_eq_true, beq_iff_eq] at h
   obtain ⟨⟨⟨⟨h1, h2⟩, h3⟩, h4⟩, h5⟩ := h
   refine ⟨fun i hi => allLt_spec h1 hi, fun i hi j hj => ?_, fun i hi => ?_, fun i hi => ?_, h4,
@@ -154,7 +149,7 @@ theorem j2C_col (k : Fin 14) : (fun i => j2C i k) = j2Vec (j2BasisIdx.getD k 0) 
 theorem j2Basis_apply (k : Fin 14) : j2Basis k = j2Vec (j2BasisIdx.getD k 0) := by
   rw [j2Basis, Module.Basis.map_apply, Pi.basisFun_apply, ← j2C_col]
   show Matrix.toLin' j2C (Pi.single k 1) = _
-  rw [Matrix.toLin'_apply, mulVec_single_one]
+  rw [Matrix.toLin'_apply', Matrix.mulVecLin_apply, mulVec_single_one]
   rfl
 
 @[expose] def j2Fam (i : Fin 315) : Fin 14 → ZMod 5 := j2Vec i

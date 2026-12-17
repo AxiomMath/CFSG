@@ -16,6 +16,7 @@ public import CFSG.RankThree.PartOne.KC.LinearSubfieldInclusion
 public import CFSG.RankThree.PartOne.S11c.Sec66TDefs
 public import CFSG.RankThree.PartTwo.Sec4.Census.Item44TwoCoverModels
 public import CFSG.RankThree.PartTwo.Sec4.RonanK432Defs
+import CFSG.Shared.ClassicalGroups.Symplectic.Simple
 
 public section
 
@@ -39,7 +40,7 @@ theorem outerRow_statedProj_sp_two_odd {K : Type} [Field K] [Finite K] {p e : �
   have hK4 : 4 ≤ Nat.card K := by
     rw [hK]
     exact le_trans (by omega) (Nat.le_self_pow (by omega) p)
-  refine outerRow_of_fixed_card_dvd (CFSG.RankThree.PartOne.Sec66T.sp4_center_eq_bot hK4)
+  refine outerRow_of_fixed_card_dvd (Sec21.Item211Lie3Proof.center_statedProj_statedSp_eq_bot hK4)
     fun β hβ hout => ?_
   obtain ⟨σ, hσ, ⟨eF⟩⟩ := CFSG.RankThree.PartOne.FOC.fixedGroup_equiv hp he hK le_rfl
     Nat.prime_three (by norm_num) hβ hout
@@ -49,9 +50,9 @@ theorem outerRow_statedProj_sp_two_odd {K : Type} [Field K] [Finite K] {p e : �
     CFSG.RankThree.PartOne.card_semilinearFixedSubfield hp he hK (rfl : orderOf σ = orderOf σ)
   have hk : Nat.card (descentField σ) = p ^ (e / orderOf σ) := hkcard
   have hT := CFSG.ComponentClassification.CatFactsSp4.two_mul_card_P
-    (CFSG.ClassicalInvolution.two_ne_zero_of_card_eq_prime_pow hp hp2 hK)
+    (two_ne_zero_of_card_eq hp hp2 hK)
   have hA := CFSG.ComponentClassification.CatFactsSp4.two_mul_card_P
-    (CFSG.ClassicalInvolution.two_ne_zero_of_card_eq_prime_pow hp hp2 hk)
+    (two_ne_zero_of_card_eq hp hp2 hk)
   rcases (Nat.dvd_prime Nat.prime_three).mp (orderOf_dvd_of_pow_eq_one hσ) with h1 | h3
   ·
     exfalso

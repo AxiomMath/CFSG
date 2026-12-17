@@ -4,7 +4,6 @@ public import CFSG.Quasithin.Background.HSp4M
 public import CFSG.Quasithin.Background.HPairNPrime
 public import CFSG.Quasithin.Background.HTriSp4
 public import CFSG.Quasithin.Background.HSL3PairNPrime
-public import CFSG.Foundations
 public import CFSG.GroupTheory.Fitting.CharacteristicP
 public import CFSG.LocalAnalysis.ComponentClassification.DisjointSolvableKernels
 public import CFSG.LocalAnalysis.ComponentClassification.LayerMultiplication
@@ -18,6 +17,7 @@ public import CFSG.LocalAnalysis.RankThreeEvenClassification.SignalizerPrimeComp
 public import CFSG.LocalAnalysis.RankThreeEvenClassification.SignalizerRestrictionCompletion
 public import CFSG.Quasithin.Background.HFF
 public import CFSG.Quasithin.Background.HSL3Inner
+import CFSG.Mathlib.GroupTheory.QuotientGroup.Defs
 
 public section
 
@@ -132,7 +132,7 @@ theorem eq_natAut_of_pow_two_pow {x : MulAut (StdMod (Fin 2 ⊕ Fin 2) K)} {B : 
     ring
   rw [spForm_spE_left, Pi.single_eq_same, mul_one] at hform
   have hD : D = 1 := by
-    refine SL3Pair.eq_one_of_pow_two_pow (j := j + 1) ?_
+    refine SL3Pair.eq_one_of_pow_two_pow (k := j + 1) ?_
     rw [pow_succ, pow_mul]
     exact hform.symm
   exact toAddMap_injective fun v => by rw [hx, hD, one_smul, toAddMap_natAut]
@@ -417,7 +417,7 @@ theorem le_of_permutes {n : ℕ} (hn : 2 ≤ n) (hK : Nat.card K = 2 ^ n)
   have hB₂U : (B₂ : Set (GL (Fin 4) K)) * (U₂ : Set (GL (Fin 4) K)) =
       (U₂ : Set (GL (Fin 4) K)) * B₂ := by
     rw [hU₂, hB₂, Subgroup.coe_map, Subgroup.coe_map, ← Set.image_mul, ← Set.image_mul,
-      Tri.subgroupOf_mul_comm hB₁L hU₁L hperm₁]
+      subgroupOf_mul_comm hB₁L hU₁L hperm₁]
   have htri : B₂ ≤ Tri.borGL 4 K := Tri.triangular_sp4 hK4 hU₂U hU₂N hB₂ab hB₂odd hB₂U
   have hz : ∀ z ∈ B₁, z ^ (Nat.card K - 1) = 1 := by
     intro z hz

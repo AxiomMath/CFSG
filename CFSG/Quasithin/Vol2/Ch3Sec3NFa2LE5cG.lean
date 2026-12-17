@@ -4,6 +4,10 @@ public import CFSG.Quasithin.Vol2.Ch3Sec3NFa2LModel
 public import CFSG.Quasithin.Vol2.Ch3Sec3NFa2Fx
 public import CFSG.Quasithin.Vol2.Ch3Sec3NFa2Core
 public import CFSG.Quasithin.Vol2.Ch3Sec3NFa2LC1
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Shared.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Shared.Open.LocalVocabulary_7
 
 public section
 
@@ -38,10 +42,10 @@ theorem A2Cfg.not_K_le_normalizer_Vp (hG1 : Leaf_G1)
   have hVe := c.V_elemAbelian
   obtain ⟨-, hLV, hTV, -, -, -, -⟩ := L3321.setting_facts c.nf.hyp c.TL
   have hVp : a2Vp L T H ≤ a2V L T :=
-    commutator_le_left_of_le_normalizer'
+    comm_le_of_le_normalizer
       ((CFSG.Quasithin.oTwoUpper_le H).trans (c.nf.HLT.trans (sup_le hLV hTV)))
-  have hAab : IsElemAbelian 2 (a2Vp L T H) := F7.isElemAbelian_mono hVe hVp
-  have hA2 : IsPGroup 2 ↥(a2Vp L T H) := F7.isPGroup_of_isElemAbelian hAab
+  have hAab : IsElemAbelian 2 (a2Vp L T H) := RankThree.PartTwo.Sec5.isElemAbelian_of_le hVe hVp
+  have hA2 : IsPGroup 2 ↥(a2Vp L T H) := G92.isPGroup_two_of_elem hAab
   have hnc := c.not_comm_le_Z (leaf_LSCV_of h7 h9 hGA) hxY hx3
   have hx : ∃ a ∈ a2Vp L T H, x * a * x⁻¹ * a⁻¹ ∉ (⊥ : Subgroup G) := by
     by_contra hcon
@@ -66,10 +70,10 @@ theorem A2Cfg.not_K_le_normalizer_Vp (hG1 : Leaf_G1)
       a2Vp L T H ≤ Subgroup.normalizer (N : Set G) := by
     intro N hN _ a ha
     refine Subgroup.centralizer_le_normalizer _ (Subgroup.mem_centralizer_iff.mpr fun n hn => ?_)
-    exact (F7.isElemAbelian_comm hAab (hN hn) ha)
+    exact (StandardType.a8nr_comm_of_mem hAab (hN hn) ha)
   obtain ⟨N₀, N₁, hc, hZN₀, hN₁A, n, hn, hnn⟩ :=
     exists_chiefPair (X := K) (A := a2Vp L T H) (Z₀ := ⊥) hA2 hKN
-      (fun _ _ => mem_normalizer_bot' _) (fun _ _ => mem_normalizer_bot' _) bot_le hAX hxK
+      (fun _ _ => F112R.St84.mem_normalizer_bot_U4qExt _) (fun _ _ => F112R.St84.mem_normalizer_bot_U4qExt _) bot_le hAX hxK
       (by rw [hx3]; decide) hx
   have hN₁2 : IsPGroup 2 ↥N₁ := hA2.to_le hN₁A
   have hh : SecHyp K N₀ N₁ := hc.secHyp hN₁2
@@ -77,7 +81,7 @@ theorem A2Cfg.not_K_le_normalizer_Vp (hG1 : Leaf_G1)
   have hρ : ∀ k : ↥K, (k : G) ∈ pCoreOf 2 K → s.ρ k = 1 :=
     SecRep.ρ_eq_one_of_normal_pgroup hc hh s (CFSG.LieType.BorelTits.pCoreOf_le 2 K)
       (CFSG.LieType.BorelTits.pCoreOf_isPGroup 2 K)
-      (fun y hy p hp => conj_mem_pCoreOf_of_mem_normalizer (Subgroup.le_normalizer hy) hp)
+      (fun y hy p hp => EvenSporadicStandard.HNRecog.Section3.mem_pCoreOf_conj (Subgroup.le_normalizer hy) hp)
   have hker : CFSG.pCore 2 ↥K ≤ s.ρ.ker := by
     intro k hk
     rw [MonoidHom.mem_ker]

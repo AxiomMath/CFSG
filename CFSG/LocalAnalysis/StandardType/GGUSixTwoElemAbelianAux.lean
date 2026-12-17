@@ -1,6 +1,9 @@
 module
 
 public import CFSG.LocalAnalysis.StandardType.GGUSixTwoTorus
+import CFSG.Mathlib.Algebra.EuclideanDomain.Field
+import CFSG.Mathlib.Order.Hom.PowersetCard
+import CFSG.Shared.Mathlib.RingTheory.SimpleRing.Principal
 
 public section
 
@@ -15,24 +18,11 @@ section Dim
 variable [Finite K] (hK : Nat.card K = 4)
 
 omit [Finite K] in
-theorem cube_sum_of_unit_ne_one {lam : Kˣ} (hlam3 : lam ^ 3 = 1) (hlamne : lam ≠ 1) :
-    (lam : K) ^ 2 + (lam : K) + 1 = 0 := by
-  have hval : (lam : K) ^ 3 = 1 := by
-    rw [← Units.val_pow_eq_pow_val, hlam3]; rfl
-  have hfac : ((lam : K) - 1) * ((lam : K) ^ 2 + (lam : K) + 1) = 0 := by
-    linear_combination hval
-  rcases mul_eq_zero.mp hfac with h | h
-  · exfalso
-    apply hlamne
-    exact Units.ext (sub_eq_zero.mp h)
-  · exact h
-
-omit [Finite K] in
 theorem lam_sq_ne_one (hK : Nat.card K = 4) {lam : Kˣ}
     (hlamsum : (lam : K) ^ 2 + (lam : K) + 1 = 0) :
     (lam : K) ^ 2 ≠ 1 := by
   intro h
-  have htwo := two_eq_zero hK
+  have htwo := two_eq_zero_of_natCard hK
   have hzero : (lam : K) = 0 := by
     linear_combination hlamsum - h - htwo
   exact lam.ne_zero hzero
@@ -63,13 +53,13 @@ theorem cube_eigen_decomposition (hK : Nat.card K = 4)
   have hlamval3 : (lam : K) ^ 3 = 1 := by
     rw [← Units.val_pow_eq_pow_val, hlam3]; rfl
   have hlamsum : (lam : K) ^ 2 + (lam : K) + 1 = 0 :=
-    cube_sum_of_unit_ne_one hlam3 hlamne
+    sq_add_add_one_eq_zero hlam3 hlamne
   let f : Module.End K (Fin 6 → K) := Matrix.toLin' M
   let e : Fin 3 → K := ![1, (lam : K), (lam : K) ^ 2]
   have he2 : e 2 = (lam : K) ^ 2 := by simp [e]
   have hf3 : f ^ 3 = 1 := by
     dsimp [f]
-    rw [← Matrix.toLin'_pow, hM3, Matrix.toLin'_one]
+    rw [← Matrix.mulVecLin_pow, hM3, Matrix.mulVecLin_one]
     exact Module.End.one_eq_id.symm
   have hf3v : ∀ v : (Fin 6 → K), f (f (f v)) = v := by
     intro v
@@ -166,7 +156,7 @@ theorem dim_eigenspace_one_eq_two (hK : Nat.card K = 4)
   have hlamval3 : (lam : K) ^ 3 = 1 := by
     rw [← Units.val_pow_eq_pow_val, hlam3]; rfl
   have hlamsum : (lam : K) ^ 2 + (lam : K) + 1 = 0 :=
-    cube_sum_of_unit_ne_one hlam3 hlamne
+    sq_add_add_one_eq_zero hlam3 hlamne
   have hlam2ne1 : (lam : K) ^ 2 ≠ 1 := lam_sq_ne_one hK hlamsum
   have hlamnesq : (lam : K) ≠ (lam : K) ^ 2 := lam_ne_sq hlamne
   have hlam_inv : lam⁻¹ = lam ^ 2 := by
@@ -184,7 +174,7 @@ theorem dim_eigenspace_one_eq_two (hK : Nat.card K = 4)
   let V : Fin 3 → Submodule K (Fin 6 → K) := fun i => f.eigenspace (e i)
   have hf3 : f ^ 3 = 1 := by
     dsimp [f]
-    rw [← Matrix.toLin'_pow, hM3, Matrix.toLin'_one]
+    rw [← Matrix.mulVecLin_pow, hM3, Matrix.mulVecLin_one]
     exact Module.End.one_eq_id.symm
   have hf3v : ∀ v : (Fin 6 → K), f (f (f v)) = v := by
     intro v
@@ -310,12 +300,12 @@ theorem dim_eigenspace_one_eq_two (hK : Nat.card K = 4)
       invFun := Matrix.toLin' C⁻¹
       left_inv := by
         intro v
-        rw [← Matrix.toLin'_mul_apply, Matrix.nonsing_inv_mul C hCdet, Matrix.toLin'_one]
-        rfl
+        simp only [Matrix.toLin'_apply', Matrix.mulVecLin_apply]
+        rw [Matrix.mulVec_mulVec, Matrix.nonsing_inv_mul C hCdet, Matrix.one_mulVec]
       right_inv := by
         intro v
-        rw [← Matrix.toLin'_mul_apply, Matrix.mul_nonsing_inv C hCdet, Matrix.toLin'_one]
-        rfl }
+        simp only [Matrix.toLin'_apply', Matrix.mulVecLin_apply]
+        rw [Matrix.mulVec_mulVec, Matrix.mul_nonsing_inv C hCdet, Matrix.one_mulVec] }
   have htoLin_scalar : ∀ a : K,
       Matrix.toLin' (Matrix.scalar (Fin 6) a) = a • (1 : Module.End K (Fin 6 → K)) := by
     intro a
@@ -328,8 +318,13 @@ theorem dim_eigenspace_one_eq_two (hK : Nat.card K = 4)
     intro mu w hw
     change (Matrix.toLin' M) (Matrix.toLin' C w) =
       ((lam : K)⁻¹ * mu) • Matrix.toLin' C w
-    rw [← Matrix.toLin'_mul_apply, hrel]
-    rw [Matrix.toLin'_mul_apply, Matrix.toLin'_mul_apply]
+    have hw' : Matrix.toLin' M (Matrix.toLin' C w) =
+        Matrix.toLin' (Matrix.scalar (Fin 6) (((lam⁻¹ : Kˣ) : K)))
+          (Matrix.toLin' C (Matrix.toLin' M w)) := by
+      simp only [Matrix.toLin'_apply', Matrix.mulVecLin_apply]
+      rw [Matrix.mulVec_mulVec w M C, hrel, Matrix.mul_assoc, ← Matrix.mulVec_mulVec,
+        ← Matrix.mulVec_mulVec]
+    rw [hw']
     rw [htoLin_scalar]
     simp only [LinearMap.smul_apply, one_apply_eq_self]
     rw [hw]
@@ -404,7 +399,7 @@ theorem card_le_nine_of_matrix_data (hK : Nat.card K = 4)
   have hlamval3 : (lam : K) ^ 3 = 1 := by
     rw [← Units.val_pow_eq_pow_val, hlam3]; rfl
   have hlamsum : (lam : K) ^ 2 + (lam : K) + 1 = 0 :=
-    cube_sum_of_unit_ne_one hlam3 hlamne
+    sq_add_add_one_eq_zero hlam3 hlamne
   have hlam_inv : lam⁻¹ = lam ^ 2 := by
     apply inv_eq_of_mul_eq_one_right
     calc lam * lam ^ 2 = lam ^ (1 + 2) := by simpa using (pow_add lam 1 2).symm
@@ -425,12 +420,12 @@ theorem card_le_nine_of_matrix_data (hK : Nat.card K = 4)
       invFun := Matrix.toLin' C⁻¹
       left_inv := by
         intro v
-        rw [← Matrix.toLin'_mul_apply, Matrix.nonsing_inv_mul C hCdet, Matrix.toLin'_one]
-        rfl
+        simp only [Matrix.toLin'_apply', Matrix.mulVecLin_apply]
+        rw [Matrix.mulVec_mulVec, Matrix.nonsing_inv_mul C hCdet, Matrix.one_mulVec]
       right_inv := by
         intro v
-        rw [← Matrix.toLin'_mul_apply, Matrix.mul_nonsing_inv C hCdet, Matrix.toLin'_one]
-        rfl }
+        simp only [Matrix.toLin'_apply', Matrix.mulVecLin_apply]
+        rw [Matrix.mulVec_mulVec, Matrix.mul_nonsing_inv C hCdet, Matrix.one_mulVec] }
   have htoLin_scalar : ∀ a : K,
       Matrix.toLin' (Matrix.scalar (Fin 6) a) = a • (1 : Module.End K (Fin 6 → K)) := by
     intro a
@@ -443,8 +438,13 @@ theorem card_le_nine_of_matrix_data (hK : Nat.card K = 4)
     intro mu w hw
     change (Matrix.toLin' M) (Matrix.toLin' C w) =
       ((lam : K)⁻¹ * mu) • Matrix.toLin' C w
-    rw [← Matrix.toLin'_mul_apply, hrel]
-    rw [Matrix.toLin'_mul_apply, Matrix.toLin'_mul_apply]
+    have hw' : Matrix.toLin' M (Matrix.toLin' C w) =
+        Matrix.toLin' (Matrix.scalar (Fin 6) (((lam⁻¹ : Kˣ) : K)))
+          (Matrix.toLin' C (Matrix.toLin' M w)) := by
+      simp only [Matrix.toLin'_apply', Matrix.mulVecLin_apply]
+      rw [Matrix.mulVec_mulVec w M C, hrel, Matrix.mul_assoc, ← Matrix.mulVec_mulVec,
+        ← Matrix.mulVec_mulVec]
+    rw [hw']
     rw [htoLin_scalar]
     simp only [LinearMap.smul_apply, one_apply_eq_self]
     rw [hw]
@@ -495,7 +495,9 @@ theorem card_le_nine_of_matrix_data (hK : Nat.card K = 4)
     change (Matrix.toLin' M) (Matrix.toLin' (((g : GL (Fin 6) K) :
       Matrix (Fin 6) (Fin 6) K)) (c : Fin 6 → K)) = 1 • (Matrix.toLin' (((g : GL (Fin 6) K) :
       Matrix (Fin 6) (Fin 6) K)) (c : Fin 6 → K))
-    rw [← Matrix.toLin'_mul_apply, hg.symm, Matrix.toLin'_mul_apply, hc]
+    have hc' : M *ᵥ (c : Fin 6 → K) = 1 • (c : Fin 6 → K) := hc
+    simp only [Matrix.toLin'_apply', Matrix.mulVecLin_apply]
+    rw [Matrix.mulVec_mulVec, hg.symm, ← Matrix.mulVec_mulVec, hc']
     simp
   let restrMap (g : GL (Fin 6) K)
       (hg : (((g : GL (Fin 6) K) : Matrix (Fin 6) (Fin 6) K)) * M =
@@ -517,22 +519,24 @@ theorem card_le_nine_of_matrix_data (hK : Nat.card K = 4)
         intro v
         apply Subtype.ext
         simp only [restrMap_coe]
-        rw [← Matrix.toLin'_mul_apply]
+        simp only [Matrix.toLin'_apply', Matrix.mulVecLin_apply]
+        rw [Matrix.mulVec_mulVec]
         have hmul : ((((r⁻¹ : R) : GL (Fin 6) K) : Matrix (Fin 6) (Fin 6) K)) *
             (((r : R) : GL (Fin 6) K) : Matrix (Fin 6) (Fin 6) K) = 1 := by
           rw [Subgroup.coe_inv]
           simp
-        rw [hmul, Matrix.toLin'_one]; rfl
+        rw [hmul, Matrix.one_mulVec]
       right_inv := by
         intro v
         apply Subtype.ext
         simp only [restrMap_coe]
-        rw [← Matrix.toLin'_mul_apply]
+        simp only [Matrix.toLin'_apply', Matrix.mulVecLin_apply]
+        rw [Matrix.mulVec_mulVec]
         have hmul : ((((r : R) : GL (Fin 6) K) : Matrix (Fin 6) (Fin 6) K)) *
             ((((r⁻¹ : R) : GL (Fin 6) K) : Matrix (Fin 6) (Fin 6) K)) = 1 := by
           rw [Subgroup.coe_inv]
           simp
-        rw [hmul, Matrix.toLin'_one]; rfl }
+        rw [hmul, Matrix.one_mulVec] }
   have restrEquiv_coe (r : R) (v : V0) :
       ((restrEquiv r v : V0) : Fin 6 → K) =
         Matrix.toLin' (((r : R) : GL (Fin 6) K) : Matrix (Fin 6) (Fin 6) K) (v : Fin 6 → K) := rfl
@@ -548,7 +552,7 @@ theorem card_le_nine_of_matrix_data (hK : Nat.card K = 4)
         change Matrix.toLin' ((((1 : R) : GL (Fin 6) K) : Matrix (Fin 6) (Fin 6) K))
           (v : Fin 6 → K) = (v : Fin 6 → K)
         rw [show (((1 : R) : GL (Fin 6) K) : Matrix (Fin 6) (Fin 6) K) = 1 by
-          rw [Subgroup.coe_one]; rfl, Matrix.toLin'_one]
+          rw [Subgroup.coe_one]; rfl, Matrix.toLin'_apply', Matrix.mulVecLin_one]
         rfl
       map_mul' := by
         intro r s
@@ -562,8 +566,9 @@ theorem card_le_nine_of_matrix_data (hK : Nat.card K = 4)
             (v : Fin 6 → K) =
           Matrix.toLin' (((r : R) : GL (Fin 6) K) : Matrix (Fin 6) (Fin 6) K)
             (Matrix.toLin' (((s : R) : GL (Fin 6) K) : Matrix (Fin 6) (Fin 6) K) (v : Fin 6 → K))
-        rw [Subgroup.coe_mul, ← Matrix.toLin'_mul_apply]
-        rfl }
+        rw [Subgroup.coe_mul, Units.val_mul]
+        simp only [Matrix.toLin'_apply', Matrix.mulVecLin_apply]
+        rw [Matrix.mulVec_mulVec] }
   have hρinj : Function.Injective ρ := by
     intro r s hrs
     have hsuff : ρ (s⁻¹ * r) = 1 := by
@@ -597,13 +602,13 @@ theorem card_le_nine_of_matrix_data (hK : Nat.card K = 4)
             (Matrix.toLin' C w)
             = Matrix.toLin' (((((s⁻¹ * r : R) : GL (Fin 6) K) :
               Matrix (Fin 6) (Fin 6) K)) * C) w := by
-              rw [← Matrix.toLin'_mul_apply]
+              simp only [Matrix.toLin'_apply', Matrix.mulVecLin_apply, Matrix.mulVec_mulVec]
         _ = Matrix.toLin' ((C * ((((s⁻¹ * r : R) : GL (Fin 6) K) :
               Matrix (Fin 6) (Fin 6) K)))) w := by
               rw [hUC]
         _ = Matrix.toLin' C (Matrix.toLin' ((((s⁻¹ * r : R) : GL (Fin 6) K) :
               Matrix (Fin 6) (Fin 6) K)) w) := by
-              rw [Matrix.toLin'_mul_apply]
+              simp only [Matrix.toLin'_apply', Matrix.mulVecLin_apply, Matrix.mulVec_mulVec]
     have hfix_all : ∀ v : Fin 6 → K,
         Matrix.toLin' ((((s⁻¹ * r : R) : GL (Fin 6) K) : Matrix (Fin 6) (Fin 6) K)) v = v := by
       intro v

@@ -8,6 +8,11 @@ public import CFSG.Quasithin.Background.FFC11D
 public import CFSG.Quasithin.Background.FFC11F
 public import CFSG.Quasithin.Background.GoldschmidtB69DeepSp4
 public import CFSG.Quasithin.Background.GoldschmidtB69DeepN2c
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Alternating_2
+import CFSG.Shared.Open.Defs
 
 public section
 
@@ -48,13 +53,13 @@ theorem noRankTwoSL3K_of {V : Type} [CommGroup V] [Finite V] (hV : ∀ v : V, v 
     (proj_surjective 3 K).comp ((slEquiv K).symm.surjective.comp hr)
   have : Nontrivial (projectiveSL 3 K) := nontrivial_projectiveSL_three h2K
   have hker₀ : π₀.ker = Subgroup.center ↥L :=
-    ker_eq_center_of_surj hLq center_projectiveSL_three π₀ hπ₀
+    ker_eq_center_of_surj hLq QuasithinUnique.Setup.X7Sec.center_projectiveSL_eq_bot π₀ hπ₀
   have hLhat : CFSG.Open.IsComponentOf (L.subgroupOf X) ⊤ := isComponentOf_subgroupOf hL
   let e0 : ↥(L.subgroupOf X) ≃* ↥L := Subgroup.subgroupOfEquivOfLe hLX
   let πh : ↥(L.subgroupOf X) →* projectiveSL 3 K := π₀.comp e0.toMonoidHom
   have hπh : Function.Surjective πh := hπ₀.comp e0.surjective
   have hkerh : πh.ker = Subgroup.center ↥(L.subgroupOf X) :=
-    ker_eq_center_of_surj hLhat.2.2 center_projectiveSL_three πh hπh
+    ker_eq_center_of_surj hLhat.2.2 QuasithinUnique.Setup.X7Sec.center_projectiveSL_eq_bot πh hπh
   obtain ⟨t, -, htN, hall⟩ := exists_swap swapGeo_sl3 (even_card_projectiveSL_three h2K)
     hmp.subgroupOf hLhat πh hπh hkerh
   have ht : ∀ x ∈ L, (t : MulAut V) * x * (t : MulAut V)⁻¹ ∈ L := by
@@ -68,11 +73,11 @@ theorem noRankTwoSL3K_of {V : Type} [CommGroup V] [Finite V] (hV : ∀ v : V, v 
     have := (Subgroup.mem_normalizer_iff.mp (inv_mem htN) ⟨x, hLX hx⟩).mp hx'
     exact this
   have htV : (t : MulAut V) ∈ Subgroup.normalizer (L : Set (MulAut V)) :=
-    mem_normalizer_of_forall_mem ht ht'
-  obtain ⟨thb, hthb⟩ := exists_aut_of_ker_eq π₀ hπ₀ (indAut L (t : MulAut V)) (by
+    r5e_mem_normalizer_of_conj ht ht'
+  obtain ⟨thb, hthb⟩ := exists_induced_aut π₀ hπ₀ (indAut L (t : MulAut V)) (by
     intro l
     rw [← MonoidHom.mem_ker, ← MonoidHom.mem_ker, hker₀]
-    exact mem_center_map_iff _ l)
+    exact mulAut_mem_center_iff _ l)
   have hind : ∀ l l' : ↥L, (l' : MulAut V) = (t : MulAut V) * l * (t : MulAut V)⁻¹ →
       indAut L (t : MulAut V) l = l' := by
     intro l l' hl'
@@ -125,9 +130,9 @@ theorem noRankTwoSp4K :
     have hAn : ∀ a ∈ A, ∀ l ∈ L, a * l * a⁻¹ ∈ L := fun a ha l hl =>
       B19Aux.conj_mem_of_le_normalizer hAnL ha hl
     have hA₁ := a_stab_irr hV hA hLq hLA hW
-    have hAW : A ≤ stabSub W := B1.le_stabSub_of_invariant hA₁
+    have hAW : A ≤ stabSub W := le_stabSub_of_forall hA₁
     have hAZ : A ≤ stabSub (W ⊓ fixV L) :=
-      B1.le_stabSub_of_invariant (isInv_inf hA₁ (B1Red.fixV_inv_of_normalizes hAn))
+      le_stabSub_of_forall (isInv_inf hA₁ (B1Red.fixV_inv_of_normalizes hAn))
     obtain ⟨hLW, hLZ⟩ := stab_of_irr hW
     have hGJ : wtLA A L W ≤ ffJ (wtLA A L W) :=
       FFC.le_of_binaryNaturalSp4_one
@@ -163,7 +168,7 @@ theorem noRankTwoA6K :
   obtain ⟨π, hπ⟩ : ∃ π : ↥(alternatingGroup (Fin 6)) →* ↥(wtL L W),
       (FFModel.altDn 6).RealizesVia (wtL L W) ⊤ ⊥ π := hAlt
   have hLq : CFSG.Open.IsQuasisimple ↥L := hL.2.2
-  obtain ⟨Θ, hΘ⟩ := exists_n6Equiv_of_altDn hπ
+  obtain ⟨Θ, hΘ⟩ := B42Alt6.exists_n6Equiv_alt hπ
   have hρπ : ∀ (γ : ↥(alternatingGroup (Fin 6))) (w : Sec W (W ⊓ fixV L)),
       rhoOf Θ (γ : Equiv.Perm (Fin 6)) w = ((π γ : ↥(wtL L W)) : MulAut _) w := by
     intro γ w
@@ -236,13 +241,13 @@ theorem sectionFittingDataK (hV : ∀ v : V, v ^ 2 = 1) {X T M A L : Subgroup (M
   have hAW := a_stab_irr hV hA hLq hLA hW
   have hAZ : ∀ b ∈ A, ∀ w ∈ W ⊓ fixV L, b w ∈ W ⊓ fixV L :=
     isInv_inf hAW (B1Red.fixV_inv_of_normalizes hAn)
-  have hAWs : A ≤ stabSub W := B1.le_stabSub_of_invariant hAW
-  have hAZs : A ≤ stabSub (W ⊓ fixV L) := B1.le_stabSub_of_invariant hAZ
+  have hAWs : A ≤ stabSub W := le_stabSub_of_forall hAW
+  have hAZs : A ≤ stabSub (W ⊓ fixV L) := le_stabSub_of_forall hAZ
   have hMW : L ⊔ A ≤ stabSub W := sup_le hLW hAWs
   have hMZ : L ⊔ A ≤ stabSub (W ⊓ fixV L) := sup_le hLZ hAZs
   have hsupn : ∀ y ∈ L ⊔ A, ∀ l ∈ L, y * l * y⁻¹ ∈ L := by
     intro y hy l hl
-    obtain ⟨l', hl', a, ha, rfl⟩ := (B19Aux.mem_sup_iff_of_le_normalizer hAnL).1 hy
+    obtain ⟨l', hl', a, ha, rfl⟩ := (SignalizerFunctorTheorem.McBride.Near.mem_sup_iff_mul_of_le_normalizer' hAnL).1 hy
     have e : l' * a * l * (l' * a)⁻¹ = l' * (a * l * a⁻¹) * l'⁻¹ := by group
     rw [e]
     exact L.mul_mem (L.mul_mem hl' (hAn a ha l hl)) (L.inv_mem hl')
@@ -302,7 +307,7 @@ theorem sectionFittingDataK (hV : ∀ v : V, v ^ 2 = 1) {X T M A L : Subgroup (M
     B5.isIrrSec_autSec hlt hirr hLW hLZ
   have hO2G : pCoreOf 2 (autSec (L ⊔ A) W (W ⊓ fixV L)) = ⊥ := n1_pCoreOf_eq_bot hS2 hLG hIrr
   have hFstar : quasithinGenFitting (autSec (L ⊔ A) W (W ⊓ fixV L)) = autSec L W (W ⊓ fixV L) :=
-    B1Red.quasithinGenFitting_eq_of_two_quot hLG hLbn (B1Red.isQuasisimple_to_open hLbq) hHb2 hO2G
+    B1Red.quasithinGenFitting_eq_of_two_quot hLG hLbn (LocalAnalysis.GLTheoremA.T263.DX.open_of_native hLbq) hHb2 hO2G
   exact ⟨ℓ, hℓs, hcent, hLbq, hIrr, hFstar, hLbn, fun _ _ l => hℓa l⟩
 
 end SecDataK
@@ -338,7 +343,7 @@ theorem noRankTwoTripleA6K :
       ↥(alternatingGroup (Fin 6)) :=
     (QuotientGroup.congr _ _ eπ hcenter).symm.trans hhat.2.2.some
   obtain ⟨ρ, hρr, hρx⟩ := Hyp.exists_hyperoval hS2 hcard hperf hZ e
-    (CFSG.QuasithinUnique.Bridge.TypeList.irr_of_isIrrSec hIrr)
+    (B42Ln.irr_of_isIrrSec hIrr)
   have hmem : ∀ l : ↥L, ρ (ℓ l) ∈ alternatingGroup (Fin 6) := fun l => by
     rw [← hρr]
     exact ⟨ℓ l, rfl⟩
@@ -355,7 +360,7 @@ theorem noRankTwoTripleA6K :
   have hcenter6 : Subgroup.center ↥(alternatingGroup (Fin 6)) = ⊥ :=
     alternatingGroup.center_eq_bot (by simp)
   have hev : Even (Nat.card ↥(alternatingGroup (Fin 6))) := by
-    rw [Sp4Inf.card_alt_six']
+    rw [ComponentClassification.CatalogueSchreierAlternating.DegreeSix.card_alternating_six]
     exact ⟨180, by norm_num⟩
   obtain ⟨t, ht, ht', thb, hthb, hnot⟩ :=
     exists_twist_element hmp hL Sp4Inf.swapGeo_alt6 hev hcenter6 π₀ hπ₀
@@ -370,7 +375,7 @@ theorem noRankTwoTripleA6K :
       rw [← h1, ← heq]
     have hfixt : ∀ w ∈ fixV L, t w ∈ fixV L := fun w hw => mem_fixV_of_conj ht' hw
     have hfixt' : ∀ w ∈ fixV L, t⁻¹ w ∈ fixV L := fun w hw =>
-      mem_fixV_of_conj (t := t⁻¹) (fun x hx => by rw [inv_inv]; exact ht x hx) hw
+      mem_fixV_of_conj (g := t⁻¹) (fun x hx => by rw [inv_inv]; exact ht x hx) hw
     have hUt : ∀ w, w ∈ W ⊓ fixV L ↔ t w ∈ W ⊓ fixV L := fun w => by
       rw [Subgroup.mem_inf, Subgroup.mem_inf, hWt w]
       refine and_congr_right fun _ => ⟨hfixt w, fun h => ?_⟩

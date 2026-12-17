@@ -4,6 +4,8 @@ public import CFSG.Fischer.Classification.Recognition.PSU6
 public import CFSG.LocalAnalysis.ComponentClassification.BurgoynePSLBlocks
 public import CFSG.LocalAnalysis.ComponentClassification.CatalogueBHigherLinearAction
 public import CFSG.LocalAnalysis.ComponentClassification.ClassicalModelStatedBridge
+import CFSG.Mathlib.LinearAlgebra.Matrix.Determinant.Basic
+import CFSG.Mathlib.Order.Hom.PowersetCard
 
 public noncomputable section
 
@@ -14,56 +16,22 @@ open scoped MatrixGroups
 
 variable {n : ℕ} {K : Type} [Field K]
 
-theorem three_elements [Finite K] (h3 : Nat.card K = 3) (x : K) : x = 0 ∨ x = 1 ∨ x = -1 := by
-  classical
-  have : Fintype K := Fintype.ofFinite K
-  have h2 : (2 : K) ≠ 0 := by
-    intro h
-    have hdvd : ringChar K ∣ 2 := ringChar.dvd (by exact_mod_cast h)
-    have hp : (ringChar K).Prime := CharP.char_is_prime K _
-    have hc2 : ringChar K = 2 := (Nat.prime_dvd_prime_iff_eq hp Nat.prime_two).1 hdvd
-    obtain ⟨f, -, hcard⟩ := FiniteField.card K (ringChar K)
-    rw [← Nat.card_eq_fintype_card, h3, hc2] at hcard
-    have : Even (2 ^ (f : ℕ)) := (Nat.even_pow' f.ne_zero).2 even_two
-    rw [← hcard] at this
-    exact absurd this (by decide)
-  have h01 : (0 : K) ≠ 1 := zero_ne_one
-  have h0m : (0 : K) ≠ -1 := by intro h; exact h01 (by linear_combination -h)
-  have h1m : (1 : K) ≠ -1 := by intro h; exact h2 (by linear_combination h)
-  have hcard : ({0, 1, -1} : Finset K).card = Fintype.card K := by
-    rw [← Nat.card_eq_fintype_card, h3, Finset.card_insert_of_notMem (by simp [h01, h0m]),
-      Finset.card_pair h1m]
-  have huniv : ({0, 1, -1} : Finset K) = Finset.univ :=
-    Finset.eq_univ_of_card _ hcard
-  have hx : x ∈ ({0, 1, -1} : Finset K) := huniv ▸ Finset.mem_univ x
-  simpa using hx
-
 theorem two_eq_neg_one_of_three [Finite K] (h3 : Nat.card K = 3) : (2 : K) = -1 := by
   have : Fintype K := Fintype.ofFinite K
   have h3' : (3 : K) = 0 := by
-    have := FiniteField.cast_card_eq_zero K
+    have := Nat.cast_card_eq_zero K
     rw [← Nat.card_eq_fintype_card, h3] at this
     exact_mod_cast this
   linear_combination h3'
 
-theorem two_ne_zero_of_three [Finite K] (h3 : Nat.card K = 3) : (2 : K) ≠ 0 := by
-  rw [two_eq_neg_one_of_three h3]
-  exact neg_ne_zero.2 one_ne_zero
-
-theorem sq_fin_two (z : Matrix (Fin 2) (Fin 2) K) :
-    z * z = (z 0 0 + z 1 1) • z - z.det • (1 : Matrix (Fin 2) (Fin 2) K) := by
-  ext a b
-  fin_cases a <;> fin_cases b <;>
-    simp [Matrix.mul_apply, Fin.sum_univ_two, det_fin_two, Matrix.sub_apply] <;> ring
-
 theorem trace_eq_two_of_odd [Finite K] (h3 : Nat.card K = 3) {z : Matrix (Fin 2) (Fin 2) K}
     (hdet : z.det = 1) {m : ℕ} (hm : Odd m) (hz : z ^ m = 1) : z 0 0 + z 1 1 = 2 := by
-  have h2 := two_ne_zero_of_three h3
+  have h2 := two_ne_zero_of_card_three h3
   have hCH := sq_fin_two z
   rw [hdet, one_smul] at hCH
   set t := z 0 0 + z 1 1 with ht
   obtain ⟨k, rfl⟩ := hm
-  rcases three_elements h3 t with h | h | h
+  rcases eq_zero_or_one_or_neg_one h3 t with h | h | h
   ·
     exfalso
     rw [h, zero_smul, zero_sub] at hCH

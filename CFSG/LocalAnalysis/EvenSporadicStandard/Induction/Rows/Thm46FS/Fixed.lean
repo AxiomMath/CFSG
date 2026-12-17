@@ -5,6 +5,9 @@ public import CFSG.LocalAnalysis.ComponentClassification.CatLeafBasic
 public import CFSG.RankThree.OddKernel.SimpleQuotient
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Induction.Hyp.Basic
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Induction.Setting
+import CFSG.Mathlib.GroupTheory.IsPerfect
+import CFSG.Shared.LocalAnalysis.ComponentClassification.SimpleEvenOrder
+import CFSG.Shared.LocalAnalysis.ComponentInitial.EmptyLayerCharTwo
 
 public section
 
@@ -23,7 +26,7 @@ theorem fixedComponent_of_solStd {Y : Type} [Group Y] [Finite Y] {N' : Subgroup 
       Open.fusionZStar ↥Q = center ↥Q ∧ Nonempty (↥Q ≃* ↥P) := by
   obtain ⟨-, t, ht2, hcomp⟩ := hP
   have := hF.normal
-  have hPN : P ≤ N' := Hyp.le_of_perfect_of_index_le_two hidx hPq.1
+  have hPN : P ≤ N' := le_of_perfect_of_index_le_two hidx hPq.1
   obtain ⟨σ, D, hσ, hD, -, ⟨e⟩⟩ := exists_fixedComponent hF ht2 hcomp hPN
   have hσσ : σ * σ = 1 := by rw [← pow_two, ← hσ, pow_orderOf_eq_one]
   have hσ1 : σ ≠ 1 := by
@@ -37,7 +40,7 @@ theorem fixedComponent_of_solStd {Y : Type} [Group Y] [Finite Y] {N' : Subgroup 
     exact Subgroup.comap_map_eq_self_of_injective K.subtype_injective D
   have hle : Q ≤ K := Subgroup.map_subtype_le D
   have hPc : CFSG.IsPComponent 2 D :=
-    CFSG.LocalAnalysis.ComponentInitial.isPComponent_two_of_isComponent hD
+    GH74.E2.isPComponent_two_of_component hD
   have eQD : ↥Q ≃* ↥D := (D.equivMapOfInjective K.subtype K.subtype_injective).symm
   have eQP : ↥Q ≃* ↥P := eQD.trans e
   have hQq : CFSG.IsQuasisimple ↥Q := CFSG.LocalCores.isQuasisimple_of_mulEquiv eQP.symm hPq
@@ -47,7 +50,7 @@ theorem fixedComponent_of_solStd {Y : Type} [Group Y] [Finite Y] {N' : Subgroup 
     have h1 : Odd (Nat.card (CFSG.pPrimeCore 2 ↥Q)) :=
       Nat.coprime_two_left.1 CFSG.pPrimeCore_coprime_card
     rw [htop, Subgroup.card_top] at h1
-    exact (Nat.not_even_iff_odd.2 h1) (CFSG.RankThree.OddKernel.even_card_of_isQuasisimple hQq)
+    exact (Nat.not_even_iff_odd.2 h1) (GH74.GLS.Prop27.even_card_of_quasisimple hQq)
   refine ⟨σ, Q, hσ, fun y => ?_, hle, hQD ▸ hD, hQD ▸ hPc, ?_,
     CatLeaf.fusionZStar_eq_center_of_quasisimple hQq hO, ⟨eQP⟩⟩
   · have := congrArg (fun φ : MulAut ↥N' => φ y) hσσ
@@ -63,7 +66,7 @@ theorem lieModel_fusionZStar_of_solStd {P Q : Type} [Group P] [Group Q] (e : Q �
     (hZ : Open.fusionZStar Q = center Q) {t : CFSG.Assembly.LowTwoRank.StatedLieTag}
     {n p f : ℕ} (h : Blueprint.LieModel (P ⧸ center P) t n p f) :
     Blueprint.LieModel (Q ⧸ Open.fusionZStar Q) t n p f :=
-  CFSG.LieType.CurtisTits.lieModel_of_mulEquiv
+  Blueprint.LieModel.of_mulEquiv
     ((QuotientGroup.quotientMulEquivOfEq hZ).trans (quotientCenterEquiv e)).symm h
 
 theorem isSporadic_fusionZStar_of_solStd {P Q : Type} [Group P] [Group Q] (e : Q ≃* P)

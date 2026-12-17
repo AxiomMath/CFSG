@@ -6,6 +6,9 @@ public import CFSG.RankThree.PartOne.AUTSL.Interface
 public import CFSG.GH74.QTGen4.DSGen4.Leaf.L34DCStdIso
 public import CFSG.LocalAnalysis.UniquenessCase.UC6AutEbar
 public import CFSG.LocalAnalysis.UniquenessCase.UC6C636a
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.FieldTheory.Finite.GaloisField
+import CFSG.Shared.LocalAnalysis.ComponentInitial.LinearCoverModel_2
 
 public section
 
@@ -65,7 +68,7 @@ theorem normalizer_sup_zpowers_eq_top
     {x : X} (hx : orderOf x = 5 ∨ orderOf x = 7) :
     Subgroup.normalizer (E : Set X) ⊔ Subgroup.zpowers x = ⊤ := by
   by_contra hne
-  obtain ⟨K, _, _, hK, ⟨e⟩⟩ := CFSG.RankThree.PartOne.AUTSL.exists_projectiveSL_equiv_of_lieModel h
+  obtain ⟨K, _, _, hK, ⟨e⟩⟩ := LinearCover.exists_mulEquiv_projectiveSL_of_lieModel h
   have hK4 : Nat.card K = 4 := by rw [hK]; norm_num
   have hfin := LinearFieldFour.finite_of_card_eq_four hK4
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
@@ -90,7 +93,7 @@ theorem normalizer_sup_zpowers_eq_top
 theorem lieModel_aut_inner {X : Type} [Group X] (h : LieModel X .PSL 3 2 2) {α : MulAut X} {p : ℕ}
     (hp : p.Prime) (hp5 : 5 ≤ p) (hα : orderOf α = p) :
     ∃ x : X, α = MulAut.conj x ∧ orderOf x = p := by
-  obtain ⟨K, _, _, hK, ⟨e⟩⟩ := CFSG.RankThree.PartOne.AUTSL.exists_projectiveSL_equiv_of_lieModel h
+  obtain ⟨K, _, _, hK, ⟨e⟩⟩ := LinearCover.exists_mulEquiv_projectiveSL_of_lieModel h
   have hK4 : Nat.card K = 4 := by rw [hK]; norm_num
   obtain ⟨x, hx, hxo⟩ := prime_order_aut_inner hK4 hp hp5 (α := MulAut.congr e α)
     (by rw [MulEquiv.orderOf_eq]; exact hα)
@@ -103,7 +106,7 @@ theorem lieModel_aut_inner {X : Type} [Group X] (h : LieModel X .PSL 3 2 2) {α 
 
 theorem lieModel_card_mulAut {X : Type} [Group X] (h : LieModel X .PSL 3 2 2) :
     Nat.card (MulAut X) = 241920 := by
-  obtain ⟨K, _, _, hK, ⟨e⟩⟩ := CFSG.RankThree.PartOne.AUTSL.exists_projectiveSL_equiv_of_lieModel h
+  obtain ⟨K, _, _, hK, ⟨e⟩⟩ := LinearCover.exists_mulEquiv_projectiveSL_of_lieModel h
   have hK4 : Nat.card K = 4 := by rw [hK]; norm_num
   rw [← card_mulAut hK4]
   exact Nat.card_congr (MulAut.congr e).toEquiv
@@ -156,7 +159,7 @@ theorem c626gen_of_l34
     have h1 : y = 1 := Subgroup.zpowers_eq_bot.1 h
     rw [h1, orderOf_one] at hyo
     exact hpp.one_lt.ne hyo
-  have hpr : 1 ≤ CFSG.Open.pRank p Q := one_le_pRank_of_ne_bot hpp hQp hQne
+  have hpr : 1 ≤ CFSG.Open.pRank p Q := RankThreeTheoremC.SmallRankE3.n4_one_le_pRank_of_ne_bot hpp hQp hQne
   have hWle : m.L ⊓ normalizer (Q : Set G) ≤ gammaL m.L p P := fun x hx =>
     Subgroup.mem_iSup_of_mem Q (Subgroup.mem_iSup_of_mem hQP (Subgroup.mem_iSup_of_mem hpr hx))
   set J : Subgroup G := gammaL m.L p P ⊔ gammaL m.L m.r m.E with hJ
@@ -170,7 +173,7 @@ theorem c626gen_of_l34
       have := Nat.one_lt_pow (two_ne_zero) m.hr.one_lt (n := 2)
       omega
     have hpr' : 1 ≤ CFSG.Open.pRank m.r m.E :=
-      one_le_pRank_of_ne_bot m.hr (IsElemAbelian.isPGroup m.d.E_el) hEne
+      RankThreeTheoremC.SmallRankE3.n4_one_le_pRank_of_ne_bot m.hr (IsElemAbelian.isPGroup m.d.E_el) hEne
     exact Subgroup.mem_sup_right (Subgroup.mem_iSup_of_mem m.E (Subgroup.mem_iSup_of_mem le_rfl
       (Subgroup.mem_iSup_of_mem hpr' hx)))
   set π : ↥m.L →* m.Lbar := QuotientGroup.mk' (CFSG.pPrimeCore m.r ↥m.L) with hπ
@@ -188,7 +191,7 @@ theorem c626gen_of_l34
     have hfix' := (m.actLbar_fix_iff ⟨y, hyNL⟩ l₀).1 hfix
     obtain ⟨l, hlC, hll⟩ := m.exists_mem_centralizer_L_mod_OL hpO hyNL hQp l₀ hfix'
     have hlJ : (l : G) ∈ J :=
-      Subgroup.mem_sup_left (hWle ⟨l.2, centralizer_singleton_le_normalizer_zpowers y hlC⟩)
+      Subgroup.mem_sup_left (hWle ⟨l.2, ggCentralizer_le_normalizer_zpowers y hlC⟩)
     have h1 := hJbar_mem l hlJ
     have heq : π l = π l₀ := (m.mk_eq_iff l l₀).2 hll
     rwa [heq] at h1

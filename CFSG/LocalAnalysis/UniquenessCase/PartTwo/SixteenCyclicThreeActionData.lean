@@ -6,6 +6,8 @@ public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenNormalExtraspecia
 public import CFSG.LinearAlgebra.CoordinateMatrixSubgroupTransport
 public import CFSG.LinearAlgebra.MatrixPlanes
 public import CFSG.LocalAnalysis.GorensteinLyons.SteinbergBLOrderThreeHermitian
+import CFSG.Shared.LinearAlgebra.FixedPointFreeOrderThreeField
+import CFSG.Shared.Mathlib.RingTheory.RegularLocalRing.Defs_3
 
 public section
 

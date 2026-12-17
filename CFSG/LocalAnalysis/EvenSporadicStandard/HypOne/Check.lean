@@ -35,7 +35,7 @@ theorem hasElemAbelianEight_of_e8Check {n : ℕ} (hn : n < 2 ^ 32) {a b c : Equi
   have order2 : ∀ {T : Table} {g : Equiv.Perm (Fin n)}, Rep n T g → ordTest n 2 T = true →
       orderOf g = 2 := fun hT hT2 => (ordTest_iff perm_faithful hT (by norm_num)).1 hT2
   obtain ⟨E, hE, hEe, hEc⟩ := exists_elemAbelian_eight a b c
-    ((commT_iff rA rB).1 hab) ((commT_iff rA rC).1 hac) ((commT_iff rB rC).1 hbc)
+    ((OddStandard.commT_iff rA rB).1 hab) ((OddStandard.commT_iff rA rC).1 hac) ((OddStandard.commT_iff rB rC).1 hbc)
     (order2 rA ha2) (order2 rB hb2) (order2 rC hc2)
     (order2 (Rep.compT rA rB) hab2) (order2 (Rep.compT rA rC) hac2)
     (order2 (Rep.compT rB rC) hbc2) (order2 (Rep.compT (Rep.compT rA rB) rC) habc2)

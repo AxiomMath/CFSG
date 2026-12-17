@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.SeitzReduction.LinearPilotRootSL2Aut
 public import CFSG.Assembly.ComponentTypeDefs
 public import CFSG.LocalAnalysis.SeitzReduction.LinearPilotInvolutionCentralizerLevi
+import CFSG.Mathlib.GroupTheory.Solvable
 
 public section
 
@@ -211,7 +212,7 @@ theorem mem_sup_of_blockDetHom_eq_one {I : Finset (Fin n)} (M : blockDiagSL (K :
     rw [Matrix.SpecialLinearGroup.coe_mul]
     exact hsplit)
   rw [← hXY]
-  exact mul_mem (mem_sup_left hXI) (mem_sup_right hYI)
+  exact mul_mem (Subgroup.mem_sup_left hXI) (Subgroup.mem_sup_right hYI)
 
 theorem commutator_blockDiagSL_le (I : Finset (Fin n)) :
     ⁅blockDiagSL (K := K) I, blockDiagSL (K := K) I⁆ ≤
@@ -374,13 +375,6 @@ theorem commutator_blockSL_eq_of_two_le [Finite K] {I : Finset (Fin n)} (hI : 2 
   rcases Nat.lt_or_ge I.card 3 with h | h
   · exact commutator_blockSL_eq_of_card_two (by omega) hK
   · exact commutator_blockSL_eq_of_three_le h
-
-theorem commutator_sup_eq_of_perfect {H : Type*} [Group H] {A B : Subgroup H}
-    (hA : ⁅A, A⁆ = A) (hB : ⁅B, B⁆ = B) : ⁅A ⊔ B, A ⊔ B⁆ = A ⊔ B := by
-  refine le_antisymm (CFSG.Quasithin.A3.commutator_self_le _) ?_
-  calc A ⊔ B = ⁅A, A⁆ ⊔ ⁅B, B⁆ := by rw [hA, hB]
-    _ ≤ ⁅A ⊔ B, A ⊔ B⁆ := sup_le (Subgroup.commutator_mono le_sup_left le_sup_left)
-        (Subgroup.commutator_mono le_sup_right le_sup_right)
 
 theorem perfectCore_fixAut_conjAut_eq [Finite K] [CharP K 2] {I : Finset (Fin n)}
     (hI : 2 ≤ I.card) (hIc : 2 ≤ Iᶜ.card) (hK : 4 ≤ Nat.card K) (D : GL (Fin n) K) {l ν : K}

@@ -45,13 +45,6 @@ theorem yBar_not_inner {n : ℕ} (hn : 5 ≤ n) (α : Finset (Fin n)) (h : α.ca
   apply embed_injective (emb α h)
   simpa [yOf, map_mul, map_inv] using h2
 
-theorem comm_memBar_twin' {n : ℕ} (α : Finset (Fin n)) (h : α.card = 4) :
-    ∀ x ∈ memBar α h true, ∀ y ∈ memBar α h false, x * y = y * x := by
-  rintro _ ⟨a, ha, rfl⟩ _ ⟨b, hb, rfl⟩
-  rw [← map_mul, ← map_mul]
-  congr 1
-  exact comm_memK_memKStar (emb α h) a ha b hb
-
 theorem yBar_mul_self {n : ℕ} (α : Finset (Fin n)) (h : α.card = 4) :
     yBar α h * yBar α h = (yBar α h)⁻¹ := by
   have h3 := yBar_pow_three α h
@@ -101,7 +94,7 @@ theorem exists_conj_yBar {n : ℕ} (hn : 5 ≤ n) (hC : AEChar n) (α : Finset (
         (g * yBar α h * g⁻¹) * (g * m * g⁻¹) * (g * yBar α h * g⁻¹)⁻¹ := by group
     rw [hK m hm, hj, h1] at h2
     have hu := yBar_pow_conj_mem α h (j % 3) (Nat.mod_lt _ (by norm_num)) hm
-    have hc := comm_memBar_twin' α h _ hu k₂ hk₂
+    have hc := TwinThin.comm_memBar_twin α h _ hu k₂ hk₂
     rw [h2]
     calc k₁ * k₂ * yBar α h ^ (j % 3) * m * (k₁ * k₂ * yBar α h ^ (j % 3))⁻¹
         = k₁ * (k₂ * (yBar α h ^ (j % 3) * m * (yBar α h ^ (j % 3))⁻¹) * k₂⁻¹) * k₁⁻¹ := by group

@@ -20,7 +20,7 @@ include C
 theorem conj_z_mem' {z : G} (hz : z ∈ fsuV1 T V) (hz1 : z ≠ 1) :
     g⁻¹ * z * g ∈ V₂ ∧ g⁻¹ * z * g ∉ fsuV1 T V := by
   have h1 : g⁻¹ * z * g ∈ CFSG.conjugate (fsuV1 T V) g :=
-    mem_conj.mpr (by simpa [mul_assoc] using hz)
+    ASVolI.ChIJK.burnsideI2BN_mem_conjugate.mpr (by simpa [mul_assoc] using hz)
   refine ⟨C.V1g_le_V2 h1, fun h => hz1 ?_⟩
   have h2 := C.eq_one_of_mem_V1_V1g h h1
   have := congrArg (fun y => g * y * g⁻¹) h2
@@ -119,7 +119,7 @@ theorem exists_transv' {z x y : G} (hz : z ∈ fsuV1 T V) (hz1 : z ≠ 1) (hx : 
 theorem mem_Hg_of_fix {z l : G} (hz : z ∈ fsuV1 T V) (hz1 : z ≠ 1)
     (hl : l * (g⁻¹ * z * g) * l⁻¹ = g⁻¹ * z * g) : l ∈ CFSG.conjugate (l32nH T V) g := by
   obtain ⟨_, S⟩ := C.set14
-  rw [mem_conj]
+  rw [ASVolI.ChIJK.burnsideI2BN_mem_conjugate]
   refine S.mem_g1 hz hz1 ?_
   calc g * l * g⁻¹ * z * (g * l * g⁻¹)⁻¹ = g * (l * (g⁻¹ * z * g) * l⁻¹) * g⁻¹ := by group
     _ = z := by rw [hl]; group
@@ -133,7 +133,7 @@ theorem rconj_U_eq {z g₁ : G} (hz : z ∈ fsuV1 T V) (hz1 : z ≠ 1)
     calc g * g₁⁻¹ * z * (g * g₁⁻¹)⁻¹ = g * (g₁⁻¹ * z * g₁) * g⁻¹ := by group
       _ = z := by rw [hg₁]; group
   ext y
-  rw [mem_rconj, mem_conj]
+  rw [mem_rconj, ASVolI.ChIJK.burnsideI2BN_mem_conjugate]
   have e : g * y * g⁻¹ = (g * g₁⁻¹) * (g₁ * y * g₁⁻¹) * (g * g₁⁻¹)⁻¹ := by group
   rw [e]
   exact Subgroup.mem_normalizer_iff.mp hc _

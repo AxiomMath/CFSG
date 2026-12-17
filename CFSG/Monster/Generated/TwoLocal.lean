@@ -26,14 +26,6 @@ theorem rhoEquiv_zpow (r : Q) (k : ℤ) : rhoEquiv (r ^ k) = rhoEquiv r ^ k := b
   rw [MulOpposite.unop_zpow] at h
   exact h
 
-theorem rhoEquiv_inv (r : Q) : rhoEquiv r⁻¹ = (rhoEquiv r)⁻¹ := by
-  have h := rhoEquiv_zpow r (-1)
-  rwa [zpow_neg_one, zpow_neg_one] at h
-
-theorem rhoEquiv_one : rhoEquiv 1 = 1 := by
-  have h := rhoEquiv_zpow 1 0
-  rwa [zpow_zero, zpow_zero] at h
-
 theorem rhoEquiv_mem_zpowers_iff (r : Q) :
     rhoEquiv r ∈ Subgroup.zpowers xmat ↔ r ∈ Subgroup.zpowers zQ := by
   rw [Subgroup.mem_zpowers_iff, Subgroup.mem_zpowers_iff]
@@ -45,12 +37,9 @@ theorem rhoEquiv_mem_zpowers_iff (r : Q) :
   · rintro ⟨k, rfl⟩
     exact ⟨k, (rhoEquiv_zpow zQ k).symm⟩
 
-theorem coordOf_one' : coordOf (1 : Q) = 0 :=
-  (mem_zpowers_zQ_iff 1).1 (Subgroup.one_mem _)
-
 theorem coordOf_inv' (r : Q) : coordOf r⁻¹ = coordOf r := by
   have h := coordOf_mul r⁻¹ r
-  rw [inv_mul_cancel, coordOf_one'] at h
+  rw [inv_mul_cancel, CFSG.Monster.Parity.coordOf_one'] at h
   exact (eq_of_add_eq_zero' h.symm).symm
 
 theorem inv_mul_mem_zpowers_zQ_iff (t t' : Q) :
@@ -95,7 +84,7 @@ theorem comm_Qmat : ∀ x ∈ Qmat, ∀ y ∈ Qmat, x * y * x⁻¹ * y⁻¹ ∈ 
   obtain ⟨t, rfl⟩ := mem_rhoQ.1 hy
   have e : rhoEquiv s * rhoEquiv t * (rhoEquiv s)⁻¹ * (rhoEquiv t)⁻¹ =
       rhoEquiv (t⁻¹ * s⁻¹ * t * s) := by
-    rw [← rhoEquiv_inv, ← rhoEquiv_inv, rhoEquiv_mul, rhoEquiv_mul, rhoEquiv_mul]
+    rw [← AxisCount.rhoEquiv_inv', ← AxisCount.rhoEquiv_inv', rhoEquiv_mul, rhoEquiv_mul, rhoEquiv_mul]
     simp only [mul_assoc]
   rw [e, rhoEquiv_mem_zpowers_iff, inv_mul_inv_mul_eq_commutator s t]
   exact (le_of_eq commutator_Q)
@@ -122,7 +111,7 @@ theorem faithful_Hmat : ∀ f ∈ Hmat,
     obtain ⟨t, rfl⟩ := rhoN_surjective x
     rw [conjNormal_thetaEquiv_rhoN, mk_rhoN_eq_iff]
     have h := hc (rhoEquiv t) (rhoEquiv_mem_rhoQ t)
-    rw [thetaEquiv_conj_rhoEquiv, ← rhoEquiv_inv, ← rhoEquiv_mul, rhoEquiv_mem_zpowers_iff,
+    rw [thetaEquiv_conj_rhoEquiv, ← AxisCount.rhoEquiv_inv', ← rhoEquiv_mul, rhoEquiv_mem_zpowers_iff,
       inv_mul_mem_zpowers_zQ_iff] at h
     exact h.symm
   have h2 : (⟨thetaEquiv p, thetaEquiv_mem_Gvis p⟩ : Gvis) ∈ rhoQvis := by
@@ -146,12 +135,12 @@ theorem irreducible_Qmat
         · rw [rhoEquiv_mul]
           exact R.mul_mem h₂ h₁
         · rw [coordOf_mul, map_add]
-      zero_mem' := ⟨1, by rw [rhoEquiv_one]; exact R.one_mem, by rw [coordOf_one', map_zero]⟩
+      zero_mem' := ⟨1, by rw [B.Short.rhoEquiv_one]; exact R.one_mem, by rw [CFSG.Monster.Parity.coordOf_one', map_zero]⟩
       smul_mem' := by
         rintro c _ ⟨t, ht, rfl⟩
         rcases (show ∀ t : ZMod 2, t = 0 ∨ t = 1 by decide) c with rfl | rfl
-        · refine ⟨1, by rw [rhoEquiv_one]; exact R.one_mem, ?_⟩
-          rw [zero_smul, coordOf_one', map_zero]
+        · refine ⟨1, by rw [B.Short.rhoEquiv_one]; exact R.one_mem, ?_⟩
+          rw [zero_smul, CFSG.Monster.Parity.coordOf_one', map_zero]
         · rw [one_smul]
           exact ⟨t, ht, rfl⟩ }
   let W : Submodule (ZMod 2) (Additive VisMod) :=
@@ -176,7 +165,7 @@ theorem irreducible_Qmat
       rw [visModLat_repVis]
       obtain ⟨t, ht, he⟩ := hw
       change modTwoEnd p.1.2 (visModLat w) ∈ W₂
-      rw [LinearEquiv.coe_coe] at he
+      rw [LinearEquiv.coe_toLinearMap] at he
       rw [he, hconj]
       refine ⟨conjQ p t, ?_, rfl⟩
       rw [← thetaEquiv_conj_rhoEquiv]
@@ -195,7 +184,7 @@ theorem irreducible_Qmat
     have hmem := (hmemW t).2 ⟨t, hr, rfl⟩
     rw [h, Submodule.mem_bot] at hmem
     have h0 : phi0 (coordOf t) = phi0 (coordOf (1 : Q)) := by
-      rw [← hlat, hmem, coordOf_one', map_zero, map_zero]
+      rw [← hlat, hmem, CFSG.Monster.Parity.coordOf_one', map_zero, map_zero]
     have h1 := hmk t 1 h0
     rw [mul_one] at h1
     rw [rhoEquiv_mem_zpowers_iff]

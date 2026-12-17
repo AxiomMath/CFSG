@@ -4,10 +4,10 @@ public import CFSG.LocalAnalysis.StandardType.GGSecFivePhanNSPosDefs
 public import CFSG.ClassicalInvolution.Balance.StrongPowSuBlocks
 public import CFSG.ClassicalInvolution.Balance.PassTwoFinal
 public import CFSG.ClassicalInvolution.Models.LinearFrames
-public import CFSG.ClassicalInvolution.Models.LinearPairs
 public import CFSG.LieType.Ree.SmallReeModelSchreier
 public import CFSG.LocalAnalysis.ComponentClassification.CatalogueBOddLieClassical
 public import CFSG.LocalAnalysis.ComponentClassification.CatalogueBOddLieE6E7Triality
+import CFSG.Mathlib.Algebra.Field.Defs
 
 public section
 
@@ -17,28 +17,6 @@ open CFSG.ClassicalInvolution.Phan CFSG.ClassicalInvolution.Balance.StrongBalanc
 open CFSG.LieType.Universal CFSG.LieType.Universal.Unitary CFSG.LieType.BorelTits
 
 variable {K : Type} [Field K] [Finite K] [CharP K 2]
-
-omit [CharP K 2] in
-lemma p9uUMat_pow_three (hK : Nat.card K = 4) {x : K} (hx : x ≠ 0) : x ^ 3 = 1 := by
-  classical
-  let := Fintype.ofFinite K
-  have hcard : Fintype.card K = 4 := by rw [← Nat.card_eq_fintype_card]; exact hK
-  have h := FiniteField.pow_card (K := K) x
-  rw [hcard] at h
-  rw [pow_succ'] at h
-  exact mul_left_cancel₀ hx (by rw [h, mul_one])
-
-omit [CharP K 2] in
-lemma p9uUMat_exists_omega (hK : Nat.card K = 4) :
-    ∃ ω : K, ω ^ 3 = 1 ∧ ω ≠ 1 := by
-  classical
-  let := Fintype.ofFinite K
-  have hcard : Fintype.card K = 4 := by rw [← Nat.card_eq_fintype_card]; exact hK
-  have hcu : Fintype.card Kˣ = 3 := by
-    rw [Fintype.card_units, hcard]
-  obtain ⟨u, hu⟩ :=
-    Fintype.exists_ne_of_one_lt_card (α := Kˣ) (by rw [hcu]; norm_num) (1 : Kˣ)
-  exact ⟨(u : K), p9uUMat_pow_three hK (Units.ne_zero u), fun h => hu (Units.ext h)⟩
 
 omit [Finite K] [CharP K 2] in
 lemma p9uUMat_omega_sq_add (_hK : Nat.card K = 4) {ω : K}
@@ -179,12 +157,6 @@ lemma p9uUMat_two_allowed {n : ℕ} {J : Finset (Fin n)} {i j : Fin n} (hij : i 
     rw [p9uUMat_two_apply_of_ne hai haj, p9uUMat_two_apply_of_ne hbi hbj]
 
 omit [Finite K] [CharP K 2] in
-lemma p9uUMat_omega_ne_zero {ω : K} (hω3 : ω ^ 3 = 1) : ω ≠ 0 := by
-  intro h
-  rw [h, zero_pow (by norm_num : 3 ≠ 0)] at hω3
-  exact one_ne_zero hω3.symm
-
-omit [Finite K] [CharP K 2] in
 lemma p9uUMat_omega_sq_ne_one {ω : K} (hω3 : ω ^ 3 = 1) (hω1 : ω ≠ 1) :
     ω * ω ≠ 1 := by
   intro h
@@ -225,7 +197,7 @@ lemma p9uUMat_coeff_one {n : ℕ} (hK : Nat.card K = 4) (hn : 4 ≤ n)
     {τ : K ≃+* K} {π : Equiv.Perm (Fin n)} {c : K} (hc3 : c ^ 3 = 1)
     (hrel : ∀ m, τ (p9uUMat_two i j ω (ω * ω) m) =
       c * p9uUMat_two i j ω (ω * ω) (π m)) : c = 1 := by
-  have hω0 : ω ≠ 0 := p9uUMat_omega_ne_zero hω3
+  have hω0 : ω ≠ 0 := ω_ne_zero hω3
   have hω2_0 : ω * ω ≠ 0 := mul_ne_zero hω0 hω0
   have hω_mul : ω * (ω * ω) = 1 := by
     calc ω * (ω * ω) = ω ^ 3 := by ring
@@ -310,30 +282,6 @@ lemma p9uUMat_exists_perm {n : ℕ} (g : GL (Fin n) K) :
       (g : Matrix (Fin n) (Fin n) K) (π i) i ≠ 0 := by simpa using hprod
   exact (Finset.prod_ne_zero_iff.mp hprod') a (Finset.mem_univ a)
 
-lemma p9uUMat_isUnitary_mul {n : ℕ} {g₁ g₂ : GL (Fin n) K}
-    (h₁ : ggIsUnitaryMat (p := 2) (f := 1) g₁) (h₂ : ggIsUnitaryMat (p := 2) (f := 1) g₂) :
-    ggIsUnitaryMat (p := 2) (f := 1) (g₁ * g₂) := by
-  unfold ggIsUnitaryMat at h₁ h₂ ⊢
-  rw [Units.val_mul, conjTr_mul]
-  calc conjTr (unitaryInvolution K 2 1) (g₂ : Matrix (Fin n) (Fin n) K) *
-        conjTr (unitaryInvolution K 2 1) (g₁ : Matrix (Fin n) (Fin n) K) *
-          ((g₁ : Matrix (Fin n) (Fin n) K) * (g₂ : Matrix (Fin n) (Fin n) K))
-      = conjTr (unitaryInvolution K 2 1) (g₂ : Matrix (Fin n) (Fin n) K) *
-          (conjTr (unitaryInvolution K 2 1) (g₁ : Matrix (Fin n) (Fin n) K) *
-            (g₁ : Matrix (Fin n) (Fin n) K)) *
-          (g₂ : Matrix (Fin n) (Fin n) K) := by
-        simp only [Matrix.mul_assoc]
-    _ = 1 := by rw [h₁, Matrix.mul_one, h₂]
-
-lemma p9uUMat_isUnitary_pow {n : ℕ} {g : GL (Fin n) K}
-    (hg : ggIsUnitaryMat (p := 2) (f := 1) g) (m : ℕ) :
-    ggIsUnitaryMat (p := 2) (f := 1) (g ^ m) := by
-  induction m with
-  | zero =>
-      unfold ggIsUnitaryMat
-      rw [pow_zero, Units.val_one, conjTr_one, Matrix.one_mul]
-  | succ m ih => rw [pow_succ]; exact p9uUMat_isUnitary_mul ih hg
-
 lemma p9uUMat_unitary_scalar_cube {n : ℕ} (hn : 0 < n) {c : K}
     (h : conjTr (unitaryInvolution K 2 1) (c • (1 : Matrix (Fin n) (Fin n) K)) *
       (c • (1 : Matrix (Fin n) (Fin n) K)) = 1) : c ^ 3 = 1 := by
@@ -370,29 +318,10 @@ lemma p9uUMat_scalar_root {c₀ : K} (hc0 : c₀ ^ 3 = 1) (k : ℕ) :
     · rw [inv_pow, p9uUMat_pow_two_pow h0 hc0 k, ite_eq_left hk]
     · rw [p9uUMat_pow_two_pow h0 hc0 k, ite_eq_right hk]
 
-omit [Finite K] [CharP K 2] in
-lemma p9uUMat_smul_pow {n : ℕ} (c : K) (G : Matrix (Fin n) (Fin n) K) (m : ℕ) :
-    (c • G) ^ m = c ^ m • G ^ m := by
-  induction m with
-  | zero => simp
-  | succ m ih =>
-    rw [pow_succ, ih, pow_succ, Matrix.smul_mul, Matrix.mul_smul, smul_smul, pow_succ]
-
 lemma p9uUMat_det_conjTr {n : ℕ} (A : Matrix (Fin n) (Fin n) K) :
     (conjTr (unitaryInvolution K 2 1) A).det = unitaryInvolution K 2 1 A.det := by
   rw [conjTr, Matrix.det_transpose]
   exact (RingEquiv.map_det (unitaryInvolution K 2 1) A).symm
-
-omit [Finite K] [CharP K 2] in
-lemma p9uUMat_diag_of_col_zero {n : ℕ} {A : Matrix (Fin n) (Fin n) K} {i : Fin n}
-    (h : ∀ k, k ≠ i → A k i = 0) (m : ℕ) : (A ^ m) i i = (A i i) ^ m := by
-  induction m with
-  | zero => simp
-  | succ m ih =>
-    rw [pow_succ, Matrix.mul_apply, Finset.sum_eq_single i]
-    · rw [ih, pow_succ]
-    · intro k _ hk; rw [h k hk, mul_zero]
-    · intro hi; exact absurd (Finset.mem_univ i) hi
 
 lemma p9uUMat_entry_diag_of_col_zero {n : ℕ} {A : Matrix (Fin n) (Fin n) K} {i : Fin n}
     (h : ∀ k, k ≠ i → A k i = 0) :

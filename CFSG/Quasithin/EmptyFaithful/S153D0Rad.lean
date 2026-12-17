@@ -1,6 +1,10 @@
 module
 
 public import CFSG.Quasithin.EmptyFaithful.S153D16
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Cyclic.Subgroup
 
 public section
 
@@ -12,14 +16,6 @@ open scoped commutatorElement
 namespace S153D
 
 variable {G : Type} [Group G] [Finite G] {Yp S I M : Subgroup G}
-
-omit [Finite G] in
-theorem conj_mem_sup_of_conj_mem {A B D : Subgroup G} {g : G}
-    (hA : ∀ a ∈ A, g * a * g⁻¹ ∈ D) (hB : ∀ b ∈ B, g * b * g⁻¹ ∈ D) :
-    ∀ x ∈ A ⊔ B, g * x * g⁻¹ ∈ D := by
-  intro x hx
-  have : A ⊔ B ≤ D.comap (MulAut.conj g).toMonoidHom := sup_le hA hB
-  exact this hx
 
 theorem pCoreOf_sup_eq_inf_centralizerSection (hYI : Yp ≤ I) (hSI : IsSylowTwoOf S I)
     (hSM : S ≤ M) (hnorm : I ⊓ Subgroup.normalizer (Yp : Set G) = M ⊓ I) :
@@ -66,7 +62,7 @@ theorem pCoreOf_sup_eq_inf_centralizerSection (hYI : Yp ≤ I) (hSI : IsSylowTwo
     have hPle : C₀ ⊔ pCoreOf 2 Yp ≤ Yp ⊔ S :=
       sup_le (hC₀S.trans le_sup_right) ((pCoreOf_le 2 Yp).trans le_sup_left)
     have hYnorm : Yp ≤ Subgroup.normalizer ((C₀ ⊔ pCoreOf 2 Yp : Subgroup G) : Set G) :=
-      le_normalizer_of_conj_mem fun g hg x hx => by
+      CFSG.le_normalizer_of_conj fun g hg x hx => by
         refine conj_mem_sup_of_conj_mem (fun c hc => ?_) (fun o ho => ?_) x hx
         · have h1 : g * c * g⁻¹ * c⁻¹ ∈ pCoreOf 2 Yp := (hC₀cs hc).2.2.2 g hg
           have e : g * c * g⁻¹ = (g * c * g⁻¹ * c⁻¹) * c := by group
@@ -75,7 +71,7 @@ theorem pCoreOf_sup_eq_inf_centralizerSection (hYI : Yp ≤ I) (hSI : IsSylowTwo
         · exact Subgroup.mem_sup_right
             ((Subgroup.mem_normalizer_iff.mp (le_normalizer_pCoreOf 2 Yp hg) o).mp ho)
     have hSnorm : S ≤ Subgroup.normalizer ((C₀ ⊔ pCoreOf 2 Yp : Subgroup G) : Set G) :=
-      le_normalizer_of_conj_mem fun g hg x hx => by
+      CFSG.le_normalizer_of_conj fun g hg x hx => by
         refine conj_mem_sup_of_conj_mem (fun c hc => ?_) (fun o ho => ?_) x hx
         · refine Subgroup.mem_sup_left ⟨?_, ?_⟩
           · exact S.mul_mem (S.mul_mem hg (hC₀S hc)) (S.inv_mem hg)

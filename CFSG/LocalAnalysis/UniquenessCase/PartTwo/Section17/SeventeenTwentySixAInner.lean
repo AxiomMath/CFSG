@@ -30,7 +30,7 @@ theorem isPGroup_H17_25_one_inf_normalizer {D : Data G} {V₀ V L : Subgroup G}
   have hH₁M : H₁ ≤ D.M := H17_25_one_le_M c.hyp125 c.mem_calC.1.le
   obtain ⟨-, g, hAgle, hquot⟩ := hA
   have hV0p : IsPGroup 2 V₀ :=
-    CFSG.Quasithin.B2F.isPGroup_of_isElemAbelian c.hyp125.pairFacts.elemAbelian₀
+    G92.isPGroup_two_of_elem c.hyp125.pairFacts.elemAbelian₀
   have hAg : A = conjSubgroup V₀ g :=
     (E3.mQuot_eq_zero_iff (E3.isPGroup_conjSubgroup hV0p g) hAgle).mp hquot
   have hV0cal : InCalV D.M V₀ := by
@@ -60,8 +60,8 @@ theorem isPGroup_H17_25_one_inf_normalizer {D : Data G} {V₀ V L : Subgroup G}
       IsSylowIn.le_of_normal (TwelveShort.isSylowIn_of_le D D.sylowM.le) c.hyp125.inCalV.2.1
         ((Subgroup.normal_subgroupOf_iff_le_normalizer c.hyp125.inCalV.2.1).2
           c.hyp125.inCalV.2.2.1)
-        (CFSG.Quasithin.B2F.isPGroup_of_isElemAbelian c.hyp125.isElemAbelian)
-    refine CFSG.ClassicalGroups.PCoreSection.le_pCoreOf
+        (G92.isPGroup_two_of_elem c.hyp125.isElemAbelian)
+    refine ASVolI.ChH.le_pCoreOf_of_isPGroup_normal
       ((c.hyp125.pairFacts.le.trans hVT).trans (T_le_H17_25_one c.hyp125)) ?_ hV0p
     intro x hx y hy
     exact (c.hyp125.pairFacts.le_normalizer₀
@@ -116,7 +116,7 @@ theorem rankThreeGamma_le_of_inU {D : Data G} {X : Subgroup G} (hX : UC6.InU D.M
     (hX3 : Nat.card X = 3) : rankThreeGamma 1 3 X ≤ D.M := by
   have hMn : normalizer (D.M : Set G) = D.M := UC6.normalizer_eq_of_isMaxTwoLocal D.maxLocal
   rw [rankThreeGamma]
-  refine CFSG.HardMathSupport.Solomon.Proving.GLBCore_le_of_forall ?_
+  refine UniqueFourCatalog.glbCore_le_of ?_
   intro Q hQX hQ3
   have hQne : Q ≠ ⊥ := by
     intro hbot

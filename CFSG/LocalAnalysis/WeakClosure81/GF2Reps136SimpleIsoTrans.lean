@@ -113,7 +113,7 @@ lemma w1369_ta_hisoAll_three {Λ N : Subgroup (MulAut Q)}
     by_contra hnac
     exact w1369_ta_mixed_contra hnorm P hstab hIsimple hind hab hac hbc hcover hsecab hnac hirr
   have hsecbc : SecIsoOn Λ (I b) ⊥ (I c) ⊥ :=
-    secIsoOn_trans (w1369_ta_SecIsoOn_symm hsecab) hsecac
+    secIsoOn_trans (w16g_secIsoOn_symm hsecab) hsecac
   intro i j hij
   rcases hcover i with hi | hi | hi <;> subst i <;>
     rcases hcover j with hj | hj | hj <;> subst j
@@ -122,8 +122,8 @@ lemma w1369_ta_hisoAll_three {Λ N : Subgroup (MulAut Q)}
     | exact hsecab
     | exact hsecac
     | exact hsecbc
-    | exact w1369_ta_SecIsoOn_symm hsecab
-    | exact w1369_ta_SecIsoOn_symm hsecac
-    | exact w1369_ta_SecIsoOn_symm hsecbc
+    | exact w16g_secIsoOn_symm hsecab
+    | exact w16g_secIsoOn_symm hsecac
+    | exact w16g_secIsoOn_symm hsecbc
 
 end CFSG.LocalAnalysis.WeakClosure81.GF2Reps136

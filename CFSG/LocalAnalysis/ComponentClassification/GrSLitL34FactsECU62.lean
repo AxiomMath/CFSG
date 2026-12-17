@@ -48,13 +48,13 @@ theorem not_psl2_of_statedSp_three {X : Type} [Group X] [Finite X] {k : Type} [F
 theorem noOddPSL2_U62 {J : Type} [Group J] (hm : Blueprint.LieModel J .PSU 6 2 1) :
     NoOddPSL2 J := by
   intro α hα hαo P hP p m hp2 hL
-  have hadm : StatedLieAdmissible .PSU 6 2 1 := admissible_of_lieModel hm
+  have hadm : StatedLieAdmissible .PSU 6 2 1 := Blueprint.LieModel.admissible hm
   have : Finite J := by
     obtain ⟨K, _, h, ⟨ψ⟩⟩ := nonempty_mulEquiv_primeFormP_of_lieModel hadm hm
     have : Finite K := h.finite
     exact Finite.of_equiv _ ψ.symm.toEquiv
   rcases even_unitary_outer_fixed_cases hadm hm α hα hαo with hch | ⟨k, _, _, hk, r, -, hr, ⟨Φ⟩⟩
-  · exact not_isPComponent_of_isCharacteristicP hch P hP
+  · exact Foote5.OddLieCore.Exc.not_isPComponent_two_of_isCharacteristicP hch P hP
   · obtain rfl : r = 3 := by omega
     exact not_psl2_of_statedSp_three (by rw [hk, pow_one]) Φ hP hp2 hL
 

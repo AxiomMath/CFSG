@@ -2,25 +2,13 @@ module
 
 public import CFSG.CGT.M24S.NSTypeA3
 public import CFSG.CGT.M24S.NSTypeA
+import CFSG.Shared.Mathlib.GroupTheory.Index
 
 public section
 
 namespace CFSG.CGT.M24S.NSB
 
 open Matrix GL4 CFSG.CGT.M24S.NSSecond CFSG.CGT.Timmesfeld75
-
-theorem card_comap_of_surjective {A B : Type} [Group A] [Group B] [Finite A] [Finite B]
-    {f : A →* B} (hf : Function.Surjective f) (S : Subgroup B) :
-    Nat.card (S.comap f) = Nat.card f.ker * Nat.card S := by
-  have h1 := (S.comap f).card_mul_index
-  have h2 := S.card_mul_index
-  have h3 := Subgroup.card_eq_card_quotient_mul_card_subgroup f.ker
-  rw [Nat.card_congr (QuotientGroup.quotientKerEquivOfSurjective f hf).toEquiv] at h3
-  rw [Subgroup.index_comap_of_surjective S hf] at h1
-  have hpos : 0 < S.index := Nat.pos_of_ne_zero Subgroup.index_ne_zero_of_finite
-  refine Nat.eq_of_mul_eq_mul_right hpos ?_
-  rw [h1, h3, ← h2]
-  ring
 
 theorem card_le_of_dvd_384 {G : Type} [Group G] [Finite G] {Q C : Subgroup G}
     (hQ : IsPGroup 2 Q) (hQC : Q ≤ C) (hC : Nat.card C = 384) : Nat.card Q ≤ 2 ^ 7 := by
@@ -80,7 +68,7 @@ theorem caseA_coord [Finite G] (hN : NaturalSL T H 4 1) (hns : ¬ HasComplement 
     rw [hker, Nat.card_congr (Subgroup.subgroupOfEquivOfLe hle).toEquiv,
       card_centralizer_E c hx hxv]
   have hP₀ : Nat.card ((Subgroup.zpowers uτ).comap (psi c hx hxv)) = 128 := by
-    rw [card_comap_of_surjective hsurj, hkcard, hord]
+    rw [LocalAnalysis.GLTheoremA.CatB.InnU6.card_comap_of_surjective hsurj, hkcard, hord]
   have hPcard : Nat.card (((Subgroup.zpowers uτ).comap (psi c hx hxv)).map
       (H ⊓ Subgroup.centralizer ({x} : Set G)).subtype) = 128 := by
     rw [Subgroup.card_map_of_injective (Subgroup.subtype_injective _), hP₀]

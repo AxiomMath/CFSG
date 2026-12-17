@@ -3,6 +3,7 @@ module
 public import CFSG.Quasithin.Background.GoldschmidtAmalgamL4Main
 public import CFSG.Quasithin.Background.GoldschmidtAmalgamL4G2Rho
 public import CFSG.Quasithin.Background.GoldschmidtAmalgamL4G2Model
+import CFSG.Mathlib.GroupTheory.Index
 
 public section
 
@@ -14,12 +15,6 @@ open CFSG.Open CFSG.LieType.BorelTits CFSG.QuasithinUnique CFSG.Quasithin.F7
 variable {D : Type*} [Group D] [Finite D] {G₁ G₂ : Subgroup D}
 
 omit [Finite D] in
-theorem le_normalizer_of_relIndex_two {H K : Subgroup D} (hHK : H ≤ K) (h : H.relIndex K = 2) :
-    K ≤ Subgroup.normalizer (H : Set D) := by
-  have hN : (H.subgroupOf K).Normal := Subgroup.normal_of_index_eq_two h
-  exact (Subgroup.normal_subgroupOf_iff_le_normalizer hHK).mp hN
-
-omit [Finite D] in
 theorem mem_or_mul_mem_of_relIndex_two {H K : Subgroup D} (h : H.relIndex K = 2) {ρ g : D}
     (hρK : ρ ∈ K) (hρ : ρ ∉ H) (hg : g ∈ K) : g ∈ H ∨ g * ρ ∈ H := by
   by_cases hgH : g ∈ H
@@ -28,12 +23,6 @@ theorem mem_or_mul_mem_of_relIndex_two {H K : Subgroup D} (h : H.relIndex K = 2)
     have := Subgroup.mul_mem_iff_of_index_two (show (H.subgroupOf K).index = 2 from h)
       (a := ⟨g, hg⟩) (b := ⟨ρ, hρK⟩)
     simpa [Subgroup.mem_subgroupOf, hgH, hρ] using this
-
-omit [Finite D] in
-theorem mul_self_mem_of_relIndex_two {H K : Subgroup D} (h : H.relIndex K = 2) {g : D}
-    (hg : g ∈ K) : g * g ∈ H := by
-  have := Subgroup.sq_mem_of_index_two (show (H.subgroupOf K).index = 2 from h) ⟨g, hg⟩
-  simpa [pow_two, Subgroup.mem_subgroupOf] using this
 
 omit [Finite D] in
 theorem inf_eq_of_relIndex_two {T T' K : Subgroup D} (hT'T : T' ≤ T) (hidx : T'.relIndex T = 2)
@@ -105,8 +94,8 @@ theorem exists_rho_tuple (h : GoldHyp G₁ G₂) {G₁' G₂' : Subgroup D} (hle
     rw [h.vertex_left.index_eq] at h2
     omega
   have hQ₁card : Nat.card ↥(pCoreOf 2 G₁) = 32 := by
-    have h1 := card_eq_of_relIndex_two h.pCoreOf_left_le h.relIndex_pCoreOf_T_left
-    have h2 := card_eq_of_relIndex_two hT'T hidxT
+    have h1 := card_of_relIndex_two h.pCoreOf_left_le h.relIndex_pCoreOf_T_left
+    have h2 := card_of_relIndex_two hT'T hidxT
     have h3 := card_of_shape hv₁ ε'
     omega
   have hEcard : Nat.card ↥(pCoreOf 2 G₁') = 16 := by
@@ -176,7 +165,7 @@ theorem exists_rho_tuple (h : GoldHyp G₁ G₂) {G₁' G₂' : Subgroup D} (hle
   have c2 : ρ₀ * ρ₀ ∈ Subgroup.closure ({a, b} : Set D) := by
     rw [hEeq]
     apply hQ₁E
-    exact ⟨(pCoreOf 2 G₁).mul_mem hρ₀Q hρ₀Q, mul_self_mem_of_relIndex_two hi₁ hρ₀G₁⟩
+    exact ⟨(pCoreOf 2 G₁).mul_mem hρ₀Q hρ₀Q, mul_self_mem_of_relIndex_eq_two hi₁ hρ₀G₁⟩
   obtain ⟨r, hrE, hρ2, hρx, hρs, hcase⟩ := exists_rho_A hA hcard n1 n2 n3 c1 c2
   have hrE' : r ∈ pCoreOf 2 G₁' := hEeq ▸ hrE
   obtain ⟨ρ, hρdef⟩ : ∃ ρ, ρ = ρ₀ * r := ⟨_, rfl⟩

@@ -26,15 +26,6 @@ open CFSG.RankThree.PartTwo.KFacts
 open CFSG.Adapters.RankTwoModelTransports
   (glCongr glCongr_statedScalars glCongr_statedSU statedProjCongr statedProjEquivMapMk)
 
-theorem statedSL_eq_det_ker' (n : ℕ) (K : Type) [Field K] :
-    StatedSL n K = (GeneralLinearGroup.det : GL (Fin n) K →* Kˣ).ker :=
-  CFSG.Open.StatedAPI.statedSL_eq_ker_det n K
-
-theorem statedSU_eq_closure_det' (n q : ℕ) (K : Type) [Field K] :
-    StatedSU n q K = Subgroup.closure {A : GL (Fin n) K | GeneralLinearGroup.det A = 1 ∧
-      ((A : Matrix (Fin n) (Fin n) K).map (· ^ q))ᵀ * (A : Matrix (Fin n) (Fin n) K) = 1} :=
-  CFSG.PGLModel.statedSU_eq_closure_det n q K
-
 theorem projSL_of_statedClassicalModel_gen {G : Type} [Group G] {n p f : ℕ}
     (h : StatedClassicalModel G .PSL n p f) :
     ∃ (K : Type) (_ : Field K) (_ : Finite K), Nat.card K = p ^ f ∧
@@ -42,7 +33,7 @@ theorem projSL_of_statedClassicalModel_gen {G : Type} [Group G] {n p f : ℕ}
   obtain ⟨-, K, hK, hKf, hcard, ⟨e⟩⟩ := h
   refine ⟨K, hK, hKf, hcard, ⟨e.trans ((statedProjEquivMapMk (StatedSL n K)).trans
     (MulEquiv.subgroupCongr ?_))⟩⟩
-  rw [statedSL_eq_det_ker']
+  rw [Open.StatedAPI.statedSL_eq_ker_det]
   rfl
 
 theorem projSU_of_statedClassicalModel_gen {G : Type} [Group G] {n p f : ℕ} [Fact p.Prime]
@@ -56,7 +47,7 @@ theorem projSU_of_statedClassicalModel_gen {G : Type} [Group G] {n p f : ℕ} [F
   refine ⟨e.trans ((statedProjCongr (glCongr φ) (glCongr_statedSU φ n (p ^ f))
     (glCongr_statedScalars φ)).trans ((statedProjEquivMapMk _).trans
       (MulEquiv.subgroupCongr ?_)))⟩
-  rw [statedSU_eq_closure_det']
+  rw [PGLModel.statedSU_eq_closure_det]
   rfl
 
 theorem pRank_three_le_one_linear {S : Type} [Group S] [Finite S] {p₀ e₀ : ℕ}
@@ -64,7 +55,7 @@ theorem pRank_three_le_one_linear {S : Type} [Group S] [Finite S] {p₀ e₀ : �
     CFSG.Open.pRank 3 (⊤ : Subgroup S) ≤ 1 := by
   obtain ⟨K, _, _, hK, ⟨e1⟩⟩ := projSL_of_statedClassicalModel_gen hS
   have hKmod : Nat.card K % 3 = 2 := by rw [hK]; exact hq
-  exact CFSG.QuasithinUnique.Id2519.pRank_le_one_of_sylow_cyclic Nat.prime_three
+  exact LocalAnalysis.RankFourTheoremC.pRank_le_one_of_sylow_isCyclic Nat.prime_three
     (fun Q => isCyclic_sylow_three_of_mulEquiv_projSL hKmod e1 Q)
 
 theorem pRank_three_le_one_unitary {S : Type} [Group S] [Finite S] {p₀ e₀ : ℕ}
@@ -73,7 +64,7 @@ theorem pRank_three_le_one_unitary {S : Type} [Group S] [Finite S] {p₀ e₀ : 
   have : Fact p₀.Prime := ⟨hS.1.1⟩
   obtain ⟨φ⟩ := projSU_of_statedClassicalModel_gen hS
   have hf : e₀ ≠ 0 := by have := hS.1.2.1; omega
-  exact CFSG.QuasithinUnique.Id2519.pRank_le_one_of_sylow_cyclic Nat.prime_three
+  exact LocalAnalysis.RankFourTheoremC.pRank_le_one_of_sylow_isCyclic Nat.prime_three
     (fun Q => isCyclic_sylow_three_of_mulEquiv_projSU hf hq φ Q)
 
 theorem outer_dvd_linear {S : Type} [Group S] [Finite S] {p₀ e₀ : ℕ}
@@ -95,13 +86,6 @@ theorem dvd_of_dvd_two_mul_gcd {r e₀ g : ℕ} (hr : r.Prime) (hr2 : r ≠ 2) (
     · exact absurd ((Nat.prime_dvd_prime_iff_eq hr Nat.prime_two).1 h2) hr2
     · exact h2
   · exact absurd ((Nat.prime_dvd_prime_iff_eq hr Nat.prime_three).1 (h1.trans hg)) hr3
-
-theorem five_le_of_prime {r : ℕ} (hr : r.Prime) (hr2 : r ≠ 2) (hr3 : r ≠ 3) : 5 ≤ r := by
-  have h2 := hr.two_le
-  by_contra h
-  have : r = 4 := by omega
-  subst this
-  exact absurd hr (by norm_num)
 
 theorem aut_L3_linear (ql : QLiePRank) {r : ℕ} (hr : r.Prime) (hr2 : r ≠ 2) {X : Type} [Group X]
     [Finite X] {S : Subgroup X} [S.Normal] (hC : ∀ c : X, (∀ s ∈ S, c * s = s * c) → c = 1)
@@ -168,7 +152,7 @@ theorem aut_L3_linear (ql : QLiePRank) {r : ℕ} (hr : r.Prime) (hr2 : r ≠ 2) 
       have h1' := pRank_three_le_one_linear hS hq
       rw [CFSG.SectionRank.pRank_eq_pRank_top_subgroup S] at hrS
       omega
-  · have hr5 := five_le_of_prime hr hr2 hr3
+  · have hr5 := Nat.Prime.five_le_of_ne_two_of_ne_three hr hr2 hr3
     have hdvd : r ∣ e₀ := dvd_of_dvd_two_mul_gcd hr hr2 hr3 (Nat.gcd_dvd_left 3 _) h1
     have he5 : 5 ≤ e₀ := hr5.trans (Nat.le_of_dvd (by omega) hdvd)
     have hp2 : p₀ = 2 := by
@@ -250,7 +234,7 @@ theorem aut_L3_unitary (ql : QLiePRank) {r : ℕ} (hr : r.Prime) (hr2 : r ≠ 2)
         omega
       exact (a318Case2_of_frame hC hrdvd F hX hmod ⟨p₀, e₀, hp₀, he₀, rfl, hS⟩ hPGL hcirc).imp_right
         (fun h => ⟨rfl, h⟩)
-  · have hr5 := five_le_of_prime hr hr2 hr3
+  · have hr5 := Nat.Prime.five_le_of_ne_two_of_ne_three hr hr2 hr3
     have hdvd : r ∣ e₀ := dvd_of_dvd_two_mul_gcd hr hr2 hr3 (Nat.gcd_dvd_left 3 _) h1
     have he5 : 5 ≤ e₀ := hr5.trans (Nat.le_of_dvd (by omega) hdvd)
     have hp2 : p₀ = 2 := by

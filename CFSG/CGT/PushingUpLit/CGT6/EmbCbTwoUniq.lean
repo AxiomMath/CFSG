@@ -1,6 +1,10 @@
 module
 
 public import CFSG.CGT.PushingUpLit.CGT6.EmbCbTwoPair
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.Algebra.Ring.Parity
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Shared.Mathlib.Algebra.Group.End
 
 public section
 
@@ -132,7 +136,7 @@ theorem xPerm_jq : (swap (L.j p) L.D.a * swap (L.j q) L.D.b) (L.j q) = L.D.b := 
 theorem xElt_sq : (L.xElt hpq : MulAut V) * (L.xElt hpq : MulAut V) = 1 := by
   have hc : swap (L.j p) L.D.a * swap (L.j q) L.D.b =
       swap (L.j q) L.D.b * swap (L.j p) L.D.a :=
-    cbtSwap_comm (fun h => hpq (L.hjinj h)) (fun h => L.hjb p h) (fun h => L.hja q h.symm)
+    Permutation.SymmetricCoxeter.swap_mul_swap_comm (fun h => hpq (L.hjinj h)) (fun h => L.hjb p h) (fun h => L.hja q h.symm)
       L.D.hab
   have h : L.xElt hpq * L.xElt hpq = 1 := by
     apply L.D.θ.injective
@@ -257,7 +261,7 @@ theorem cb_beta_aux {G Y : Subgroup (MulAut V)} {m : ℕ} {t : MulAut V}
       simp [r₁, p, q, Fin.ext_iff]
     have hr₂ : r₂ ∉ ({p, q} : Finset (Fin m)) := by
       simp [r₂, p, q, Fin.ext_iff]
-    obtain ⟨σ, hσF, hσ⟩ := cbtExists_alt_perm (n := m) (by omega) (F := {p, q})
+    obtain ⟨σ, hσF, hσ⟩ := cbtExists_alt_perm (m := m) (by omega) (F := {p, q})
       (by
         have := Finset.card_le_two (a := p) (b := q)
         omega) hr₁ hr₂
@@ -320,7 +324,7 @@ theorem cb_beta_aux {G Y : Subgroup (MulAut V)} {m : ℕ} {t : MulAut V}
   let p' : Fin m := ⟨2, by omega⟩
   have hp'q : p' ∉ ({q} : Finset (Fin m)) := by simp [p', q, Fin.ext_iff]
   have hpq' : p ∉ ({q} : Finset (Fin m)) := by simp [p, q, Fin.ext_iff]
-  obtain ⟨σ, hσq, hσp⟩ := cbtExists_alt_perm (n := m) (by omega) (F := {q}) (by simp) hpq' hp'q
+  obtain ⟨σ, hσq, hσp⟩ := cbtExists_alt_perm (m := m) (by omega) (F := {q}) (by simp) hpq' hp'q
   let y : MulAut V := ((C.θ.symm σ : ↥Y) : MulAut V)
   have hyY : y ∈ Y := (C.θ.symm σ).2
   have hθy : C.θ ⟨y, hyY⟩ = σ := C.θ.apply_symm_apply σ

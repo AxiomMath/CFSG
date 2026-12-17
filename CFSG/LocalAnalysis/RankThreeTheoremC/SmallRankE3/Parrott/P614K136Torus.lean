@@ -59,22 +59,13 @@ theorem center_SL3_eq_bot (hF3 : ∀ a : F, a ^ 3 = 1 → a = 1) :
     (by ext g i j; simp)
     (by ext g i j; simp)
 
-theorem bijective_toGL_three_two :
-    Function.Bijective (Matrix.SpecialLinearGroup.toGL : SL(3, ZMod 2) →* GL (Fin 3) (ZMod 2)) := by
-  refine ⟨Matrix.SpecialLinearGroup.toGL_injective, fun g => ?_⟩
-  have hdet : (g : Matrix (Fin 3) (Fin 3) (ZMod 2)).det = 1 := by
-    obtain ⟨u, hu⟩ := g.isUnit.map Matrix.detMonoidHom
-    have hu' : (g : Matrix (Fin 3) (Fin 3) (ZMod 2)).det = u := hu.symm
-    rw [hu', Subsingleton.elim u 1, Units.val_one]
-  exact ⟨mkSL (ZMod 2) (g : Matrix (Fin 3) (Fin 3) (ZMod 2)) hdet, Units.ext rfl⟩
-
 @[expose] noncomputable def pslThreeTwoEquivGL32 :
     PSL(3, GaloisField 2 1) ≃* GL (Fin 3) (ZMod 2) := by
   haveI : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   have hF3 : ∀ a : GaloisField 2 1, a ^ 3 = 1 → a = 1 := fun a ha =>
     eq_one_of_pow_three (by decide : Odd 1) (by rw [GaloisField.card 2 1 one_ne_zero, pow_one]) ha
   exact (pslEquivSL hF3).trans ((slFieldEquiv (GaloisField.equivZmodP 2).toRingEquiv).trans
-    (MulEquiv.ofBijective _ bijective_toGL_three_two))
+    (MulEquiv.ofBijective _ ComponentInitial.bijective_toGL_three_zmod_two))
 
 @[expose] noncomputable def torusDiag : Fˣ × Fˣ →* SL(3, F) where
   toFun st := mkSL F (Matrix.diagonal ![(st.1 : F), (st.2 : F), (((st.1 * st.2)⁻¹ : Fˣ) : F)])

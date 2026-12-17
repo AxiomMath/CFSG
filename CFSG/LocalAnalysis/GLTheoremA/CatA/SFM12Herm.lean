@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.SFM12Eig
+import CFSG.Mathlib.Algebra.CharP.Invertible
 
 public section
 
@@ -16,29 +17,20 @@ section Basics
 
 variable [CharP F 2]
 
-theorem sq_add_char2 (a b : F) : (a + b) ^ 2 = a ^ 2 + b ^ 2 := by
-  have h := add_pow_char (p := 2) a b
-  simpa using h
-
-theorem pow4_add (a b : F) : (a + b) ^ 4 = a ^ 4 + b ^ 4 := by
-  have h : (a + b) ^ 4 = ((a + b) ^ 2) ^ 2 := by ring
-  rw [h, sq_add_char2, sq_add_char2]
-  ring
-
 theorem pow4_sum {ι : Type} (s : Finset ι) (f : ι → F) :
     (∑ i ∈ s, f i) ^ 4 = ∑ i ∈ s, f i ^ 4 := by
   classical
   induction s using Finset.induction_on with
   | empty => simp
   | insert a s ha ih =>
-    rw [Finset.sum_insert ha, Finset.sum_insert ha, pow4_add, ih]
+    rw [Finset.sum_insert ha, Finset.sum_insert ha, add_pow_four_of_charTwo, ih]
 
 theorem herm_add_left (u u' v : Fin 6 → F) : herm (u + u') v = herm u v + herm u' v := by
   unfold herm
   rw [← Finset.sum_add_distrib]
   refine Finset.sum_congr rfl fun i _ => ?_
   simp only [Pi.add_apply]
-  rw [pow4_add]
+  rw [add_pow_four_of_charTwo]
   ring
 
 omit [CharP F 2] in
@@ -123,36 +115,6 @@ end Basics
 section Eigen
 
 variable [CharP F 2]
-
-theorem four_eq_zero : (4 : F) = 0 := by
-  have h : ((4 : ℕ) : F) = 0 := (CharP.cast_eq_zero_iff F 2 4).2 (by norm_num)
-  simpa using h
-
-theorem five_eq_one : (5 : F) = 1 := by
-  have h4 := four_eq_zero (F := F)
-  calc (5 : F) = 4 + 1 := by norm_num
-    _ = 1 := by rw [h4, zero_add]
-
-omit [CharP F 2] in
-theorem exists_zeta [Finite F] (hF : Nat.card F = 16) : ∃ ζ : F, ζ ^ 5 = 1 ∧ ζ ≠ 1 := by
-  classical
-  have : Fintype F := Fintype.ofFinite F
-  have hcard : Fintype.card F = 16 := by rw [← Nat.card_eq_fintype_card, hF]
-  have : Fact (Nat.Prime 5) := ⟨by norm_num⟩
-  have h5card : 5 ∣ Fintype.card Fˣ := by
-    rw [Fintype.card_units, hcard]
-    norm_num
-  obtain ⟨ζ, hζ⟩ := exists_prime_orderOf_dvd_card 5 h5card
-  have h5 : (ζ : Fˣ) ^ 5 = 1 := by
-    rw [← hζ]
-    exact pow_orderOf_eq_one ζ
-  refine ⟨(ζ : F), ?_, ?_⟩
-  · have := congrArg Units.val h5
-    simpa using this
-  · intro h
-    have h1 : (ζ : Fˣ) = 1 := Units.ext h
-    rw [h1, orderOf_one] at hζ
-    norm_num at hζ
 
 variable {ζ : F}
 

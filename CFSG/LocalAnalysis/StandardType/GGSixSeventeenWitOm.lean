@@ -57,17 +57,6 @@ theorem witness_of_spinModel (htL : t ≠ .PSL) (htU : t ≠ .PSU) (hf : 1 ≤ f
 
 end Spin
 
-theorem card_bstar_ge {G : Type} [Group G] [Finite G] {U : Type} [Group U] {p : ℕ}
-    {B Bs : Subgroup G} {x : G} {L D J : Subgroup G} {Δ : UniversalRootDatum U}
-    {t : StatedLieTag} {n f : ℕ} {ψ : U →* G} (hctx : GGSixCtxV2 p B Bs x L D J Δ t n f ψ) :
-    p ^ 4 ≤ Nat.card Bs := by
-  have hBcard : Nat.card B = p ^ LargeEvenTwoLocalRank p G := hctx.sstar.1.2.1
-  have hBBs : Nat.card B ≤ Nat.card Bs := Subgroup.card_le_of_le hctx.bstar.1
-  calc p ^ 4 ≤ p ^ LargeEvenTwoLocalRank p G :=
-        Nat.pow_le_pow_right hctx.prime.pos hctx.beta.2.2.2
-    _ = Nat.card B := hBcard.symm
-    _ ≤ Nat.card Bs := hBBs
-
 end SevOm
 
 section Inputs
@@ -84,7 +73,7 @@ theorem ggSixSeventeenWitnessDvdOn_POmegaPlus_of_small (hsmall : GGSixSeventeenO
   · exact hsmall G p B Bs x L D J _ n f ψ ⟨Or.inl rfl, hres⟩
   revert ψ
   by_cases hn : 3 ≤ n
-  · rw [ggU_POmegaPlus_eq hn]
+  · rw [ggU_pOmegaPlus hn]
     intro ψ hctx s1 b L₁ hpair hpL
     obtain ⟨hb, hb1, hL₁, -⟩ := hpair
     have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
@@ -104,7 +93,7 @@ theorem ggSixSeventeenWitnessDvdOn_POmegaPlus_of_small (hsmall : GGSixSeventeenO
       hf hnd hT ψ hψinj hrange (AutOm.spinModelPlus hn)
       ⟨AutOm.spinModelPlus_injective hn, AutOm.spinModelPlus_surjective hn⟩ hCψ
       (fun b hb => PsiDiag.SpinP.exists_mem_centralizer hn ψ hker (hctx.2.2.2.2.2.2.1.2 b hb))
-      hp hp2 hctx.bstar (SevOm.card_bstar_ge hctx) hres hb hb1 hL₁ hpL
+      hp hp2 hctx.bstar (GGSixCtxV2.pow_four_le_card_bstar hctx) hres hb hb1 hL₁ hpL
     exact Or.inr ⟨e, he, h⟩
   · intro ψ hctx
     exact absurd hctx.2.2.2.1.1.2.2 (by omega)
@@ -139,7 +128,7 @@ theorem ggSixSeventeenWitnessDvdOn_POmegaMinus_of_small (hsmall : GGSixSeventeen
     ⟨AutOm.spinModelMinus_injective hn hirr, AutOm.spinModelMinus_surjective hn hirr⟩ hCψ
     (fun b hb => PsiDiag.SpinM.exists_mem_centralizer hirr hn ψ hker
       (hctx.2.2.2.2.2.2.1.2 b hb))
-    hp hp2 hctx.bstar (SevOm.card_bstar_ge hctx) hres hb hb1 hL₁ hpL
+    hp hp2 hctx.bstar (GGSixCtxV2.pow_four_le_card_bstar hctx) hres hb hb1 hL₁ hpL
   exact Or.inr ⟨e, he, h⟩
 
 @[expose] def GGSixSeventeenWitnessRest11 : Prop :=

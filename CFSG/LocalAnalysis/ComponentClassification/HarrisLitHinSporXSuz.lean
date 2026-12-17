@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.ComponentClassification.HarrisLitHinSporXElem
 public import CFSG.RankThree.PartOne.KS.Suz
 public import Certificates.Certificate22616
+import CFSG.Shared.Sporadic.SuzOddCore.SmallAut
 
 public section
 
@@ -14,12 +15,12 @@ theorem suz_elem {i : ℕ} (hi : i < 4) :
     ∃ E : Subgroup (Equiv.Perm (Fin 1782)), E ≤ suzM ⊓ centralizer {suzInv i} ∧
       (∀ a ∈ E, ∀ b ∈ E, a * b = b * a) ∧ (∀ a ∈ E, a ^ 2 = 1) ∧
       (suzInv i ∈ suzM → 2 ^ 4 ≤ Nat.card E) ∧ 2 ^ 3 ≤ Nat.card E :=
-  Certificates.certificate22616 i hi
+  CertificateChecks.Batch22616.elem_all i hi
 
 theorem hinFor_spor_Suz :
     HinFor fun Y _ => Blueprint.NativeSporadic.IsSporadic Y .Suz := by
   intro Y _ _ _ ⟨e₀⟩ _ p m _ _ _ _ _ τ hτ _
-  refine hinConcl_of_autModel CFSG.RankThree.PartOne.suz_autModel
+  refine hinConcl_of_autModel HardMathSupport.Dickson.LocalTwoBalance.suz_autModel
     (Rp := fun ρ => ∃ i < 4, ρ = suzInv i) ?_ ?_ (e₀.trans suzEquivM) p m τ hτ
   · intro t ht ht2
     obtain ⟨i, ⟨hi, c, hc, hct⟩, -⟩ := suzT_involution_class ht ht2

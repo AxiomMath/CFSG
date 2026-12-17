@@ -58,7 +58,7 @@ theorem sig_eq_three_of_mbar_card_dvd_362880
       · norm_num at hsq
       · norm_num at hsq
     have hle : CFSG.Open.pRank q (Mbar D.M V₀ V hV) ≤ 1 :=
-      CFSG.LocalAnalysis.RankThreeUC.S15.pRank_le_one_of_not_sq_dvd hqprime hnotsq
+      RankThreeUC.S15.pRank_centre_barO2_normalClosure_le_one_aux_rank hqprime hnotsq
     omega
   refine Set.eq_singleton_iff_unique_mem.2 ⟨?_, hmem⟩
   obtain ⟨q, hq⟩ := hx.sig_nonempty

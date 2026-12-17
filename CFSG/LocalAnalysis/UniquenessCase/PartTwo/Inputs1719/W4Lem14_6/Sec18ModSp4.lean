@@ -6,6 +6,7 @@ public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Inputs1719.W4Lem14_6.Odd
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Inputs1719.W4Thm14_5.SmallSp4
 public import CFSG.Quasithin.Background.E3MParamAttained
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Inputs1719.W4Lem14_6.Sec18ModSp4Outer
+import CFSG.Shared.Mathlib.RepresentationTheory.Irreducible
 
 public section
 
@@ -49,7 +50,7 @@ theorem k146ModSp4_holds : K146ModSp4 := by
     have h := hV (e ⟨l, hl⟩) u hu
     rwa [hπ, MulEquiv.symm_apply_apply] at h
   have hntW : Nontrivial (Additive U) := by
-    obtain ⟨x, -, hx1⟩ := _root_.IsConcreteLE.exists_of_lt hirr.1
+    obtain ⟨x, -, hx1⟩ := _root_.exists_mem_notMem_of_lt hirr.1
     exact ⟨Additive.ofMul x, 0, fun h => hx1 (by simpa using congrArg Additive.toMul h)⟩
   have hntπ : ∃ g, CFSG.Quasithin.B42Sp4.repOf π g ≠ 1 := by
     refine ⟨CFSG.QuasithinUnique.Setup.X7b.invX K, fun h => ?_⟩
@@ -62,7 +63,7 @@ theorem k146ModSp4_holds : K146ModSp4 := by
       rw [← e.apply_symm_apply (CFSG.QuasithinUnique.Setup.X7b.invX K), h4, map_one]
     exact CFSG.QuasithinUnique.Setup.X7b.invX_ne_one (F := K) h5
   have hFact : Fact (CFSG.Quasithin.B42Sp4.repOf π).IsIrreducible :=
-    ⟨(CFSG.QuasithinUnique.Setup.X7.isIrreducible_iff
+    ⟨(QuasithinUnique.Setup.SL2Modules.isIrreducible_iff
       (CFSG.Quasithin.B42Sp4.repOf π)).mpr ⟨hntW, hirrW⟩⟩
   let := hFact
   have hinvS : ∃ l : ↥S, orderOf l = 2 := by

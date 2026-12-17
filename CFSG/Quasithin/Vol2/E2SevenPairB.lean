@@ -1,6 +1,13 @@
 module
 
 public import CFSG.Quasithin.Vol2.E2SevenPair
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Cyclic.Subgroup
+import CFSG.Shared.Quasithin.Background.A3StructureDefs_2
 
 public section
 
@@ -11,28 +18,6 @@ open CFSG.Open CFSG.QuasithinUnique B6
 namespace E2
 
 variable {G : Type} [Group G] [Finite G]
-
-omit [Finite G] in
-theorem le_normalizer_of_commutator_eq_bot {A B : Subgroup G} (h : ⁅A, B⁆ = ⊥) :
-    A ≤ Subgroup.normalizer (B : Set G) := fun _ ha =>
-  mem_normalizer_of_forall_commute fun _ hb => commute_of_commutator_eq_bot h ha hb
-
-omit [Finite G] in
-theorem exists_mul_of_mem_sup_of_le_normalizer {A B : Subgroup G}
-    (hAB : A ≤ Subgroup.normalizer (B : Set G)) {x : G} (hx : x ∈ A ⊔ B) :
-    ∃ a ∈ A, ∃ b ∈ B, x = a * b := by
-  have hx' : x ∈ ((A ⊔ B : Subgroup G) : Set G) := hx
-  rw [Subgroup.coe_mul_of_left_le_normalizer_right A B hAB] at hx'
-  obtain ⟨a, ha, b, hb, hab⟩ := hx'
-  exact ⟨a, ha, b, hb, hab.symm⟩
-
-omit [Finite G] in
-theorem mem_normalizer_inf_of_mem {A B : Subgroup G} {x : G}
-    (hA : x ∈ Subgroup.normalizer (A : Set G)) (hB : x ∈ Subgroup.normalizer (B : Set G)) :
-    x ∈ Subgroup.normalizer ((A ⊓ B : Subgroup G) : Set G) := by
-  rw [Subgroup.mem_normalizer_iff] at hA hB ⊢
-  intro z
-  exact and_congr (hA z) (hB z)
 
 theorem proj_le_inf_centralizer {A B T V : Subgroup G} (hAB : ⁅A, B⁆ = ⊥) (hinf : A ⊓ B = ⊥)
     (hVN : V ≤ A ⊔ B) (hV2 : ∀ v ∈ V, v ^ 2 = 1)
@@ -45,17 +30,17 @@ theorem proj_le_inf_centralizer {A B T V : Subgroup G} (hAB : ⁅A, B⁆ = ⊥) 
     sup_le (le_normalizer_of_commutator_eq_bot hAB) Subgroup.le_normalizer
   have key : ∀ a ∈ A ⊓ (V ⊔ B), (∀ x ∈ T ⊓ A, x * a = a * x) ∧ a ^ 2 = 1 := by
     rintro a ⟨haA, haV⟩
-    obtain ⟨v, hv, b, hb, rfl⟩ := exists_mul_of_mem_sup_of_le_normalizer (hVN.trans hBN) haV
+    obtain ⟨v, hv, b, hb, rfl⟩ := mem_sup_decomp (hVN.trans hBN) haV
     refine ⟨fun x hx => ?_, ?_⟩
     · have h1 := hVc v hv x hx
-      have h2 : x * b = b * x := commute_of_commutator_eq_bot hAB hx.2 hb
+      have h2 : x * b = b * x := comm_of_commutator_eq_bot hAB hx.2 hb
       calc x * (v * b) = (x * v) * b := by group
         _ = (v * x) * b := by rw [← h1]
         _ = v * (x * b) := by group
         _ = v * (b * x) := by rw [h2]
         _ = v * b * x := by group
     · have hc : (v * b) * b⁻¹ = b⁻¹ * (v * b) :=
-        commute_of_commutator_eq_bot hAB haA (B.inv_mem hb)
+        comm_of_commutator_eq_bot hAB haA (B.inv_mem hb)
       have hv' : v = (v * b) * b⁻¹ := by group
       have h1 : (v * b) ^ 2 * (b⁻¹) ^ 2 = 1 := by
         rw [← Commute.mul_pow hc 2, ← hv']
@@ -72,7 +57,7 @@ theorem proj_le_inf_centralizer {A B T V : Subgroup G} (hAB : ⁅A, B⁆ = ⊥) 
   have hza : IsPGroup 2 (Subgroup.zpowers a) := fun g => ⟨1, Subtype.ext (by
     simpa using orderOf_dvd_iff_pow_eq_one.mp ((orderOf_dvd_of_mem_zpowers g.2).trans hoa))⟩
   have hN : Subgroup.zpowers a ≤ Subgroup.normalizer ((T ⊓ A : Subgroup G) : Set G) :=
-    Subgroup.zpowers_le.mpr (mem_normalizer_of_forall_commute fun u hu => (hc u hu).symm)
+    Subgroup.zpowers_le.mpr (normalizer_of_commute fun u hu => (hc u hu).symm)
   have hsup := IsPGroup.to_sup_of_normal_right' hza hS.2.1 hN
   have hle : Subgroup.zpowers a ⊔ (T ⊓ A) ≤ A := sup_le (Subgroup.zpowers_le.mpr ha.1) inf_le_right
   exact (A4.isSylowTwoOf_iff_maximal.mp hS).2.2 _ hle hsup le_sup_right
@@ -93,14 +78,14 @@ theorem sup_conjSub_eq_sup_proj {K L V I₁ : Subgroup G} (hKL : ⁅K, L⁆ = �
   have hNK : K ⊔ L ≤ Subgroup.normalizer (K : Set G) := sup_le Subgroup.le_normalizer hLNK
   have hNL : K ⊔ L ≤ Subgroup.normalizer (L : Set G) := sup_le hKNL Subgroup.le_normalizer
   have hhN : ∀ X : Subgroup G, X ≤ L → conjSub h X = X := fun X hX =>
-    conjSub_eq_self (mem_normalizer_of_forall_commute fun x hx =>
-      commute_of_commutator_eq_bot hKL hhK (hX hx))
+    conjSub_eq_self (normalizer_of_commute fun x hx =>
+      comm_of_commutator_eq_bot hKL hhK (hX hx))
   have hhK' : conjSub h K = K := conjSub_eq_self (Subgroup.le_normalizer hhK)
   have hhKL : conjSub h (K ⊔ L) = K ⊔ L :=
     conjSub_eq_self (Subgroup.le_normalizer (Subgroup.mem_sup_left hhK))
   have hF1 : V ≤ V₁ ⊔ V₂ := by
     intro v hv
-    obtain ⟨a, ha, b, hb, rfl⟩ := exists_mul_of_mem_sup_of_le_normalizer hKNL (hVN hv)
+    obtain ⟨a, ha, b, hb, rfl⟩ := mem_sup_decomp hKNL (hVN hv)
     refine Subgroup.mul_mem _ (Subgroup.mem_sup_left ⟨ha, ?_⟩) (Subgroup.mem_sup_right ⟨hb, ?_⟩)
     · have := (V ⊔ L).mul_mem (Subgroup.mem_sup_left hv) (Subgroup.mem_sup_right (L.inv_mem hb))
       simpa using this
@@ -130,9 +115,9 @@ theorem sup_conjSub_eq_sup_proj {K L V I₁ : Subgroup G} (hKL : ⁅K, L⁆ = �
     rintro x ⟨hxI, hxK⟩
     have hxI' := hle hxI
     have hI₁NV₂ : I₁ ≤ Subgroup.normalizer (V₂ : Set G) := fun y hy =>
-      mem_normalizer_of_forall_commute fun w hw =>
-        commute_of_commutator_eq_bot hKL (hI₁K hy) (hV₂L hw)
-    obtain ⟨y, hy, w, hw, rfl⟩ := exists_mul_of_mem_sup_of_le_normalizer hI₁NV₂ hxI'
+      normalizer_of_commute fun w hw =>
+        comm_of_commutator_eq_bot hKL (hI₁K hy) (hV₂L hw)
+    obtain ⟨y, hy, w, hw, rfl⟩ := mem_sup_decomp hI₁NV₂ hxI'
     have hwK : w ∈ K := by
       have := K.mul_mem (K.inv_mem (hI₁K hy)) hxK
       simpa using this
@@ -148,9 +133,9 @@ theorem sup_conjSub_eq_sup_proj {K L V I₁ : Subgroup G} (hKL : ⁅K, L⁆ = �
       _ = conjSub h V ⊔ L := by rw [hhN L le_rfl]
       _ ≤ I ⊔ L := sup_le_sup_right le_sup_right _
   have hILN : I ⊔ L ≤ Subgroup.normalizer (D : Set G) := by
-    refine sup_le (fun y hy => mem_normalizer_inf_of_mem (Subgroup.le_normalizer hy)
-      (hNK (hIKL hy))) (fun y hy => mem_normalizer_of_forall_commute fun x hx =>
-        (commute_of_commutator_eq_bot hKL hx.2 hy).symm)
+    refine sup_le (fun y hy => LocalAnalysis.WeakClosure81.seven_twelve_root_mem_normalizer_inf (Subgroup.le_normalizer hy)
+      (hNK (hIKL hy))) (fun y hy => normalizer_of_commute fun x hx =>
+        (comm_of_commutator_eq_bot hKL hx.2 hy).symm)
   have hDn : (D.subgroupOf I₁).Normal :=
     (Subgroup.normal_subgroupOf_iff_le_normalizer hDI₁).mpr (hI₁IL.trans hILN)
   have hDne : D ≠ ⊥ := by
@@ -160,8 +145,8 @@ theorem sup_conjSub_eq_sup_proj {K L V I₁ : Subgroup G} (hKL : ⁅K, L⁆ = �
     have hcomm : ∀ a ∈ V₁, h * a = a * h := by
       intro a ha
       obtain ⟨v, hv, b, hb, hab⟩ :=
-        exists_mul_of_mem_sup_of_le_normalizer (hVN.trans hNL) ha.2
-      have hbh : h * b = b * h := commute_of_commutator_eq_bot hKL hhK hb
+        mem_sup_decomp (hVN.trans hNL) ha.2
+      have hbh : h * b = b * h := comm_of_commutator_eq_bot hKL hhK hb
       have hvI : v ∈ I := Subgroup.mem_sup_left hv
       have hvhI : h * v * h⁻¹ ∈ I := Subgroup.mem_sup_right (by
         rw [mem_conjSub]
@@ -178,7 +163,7 @@ theorem sup_conjSub_eq_sup_proj {K L V I₁ : Subgroup G} (hKL : ⁅K, L⁆ = �
       rw [hD0, Subgroup.mem_bot, hd, mul_inv_eq_one] at hdK
       calc h * a = h * a * h⁻¹ * h := by group
         _ = a * h := by rw [← hdK]
-    have hV₁h : conjSub h V₁ = V₁ := conjSub_eq_self (mem_normalizer_of_forall_commute hcomm)
+    have hV₁h : conjSub h V₁ = V₁ := conjSub_eq_self (normalizer_of_commute hcomm)
     have hI₁V₁ : I₁ = V₁ := by rw [hI₁, hV₁h, sup_idem]
     have hx : (x : G) ∈ V₁ := hI₁V₁ ▸ x.2
     have hy : (y : G) ∈ V₁ := hI₁V₁ ▸ y.2
@@ -194,7 +179,7 @@ theorem sup_conjSub_eq_sup_proj {K L V I₁ : Subgroup G} (hKL : ⁅K, L⁆ = �
       exact h0.trans inf_le_left
   have hV₂I : V₂ ≤ I := by
     rintro b ⟨hbL, hbV⟩
-    obtain ⟨v, hv, k, hk, rfl⟩ := exists_mul_of_mem_sup_of_le_normalizer (hVN.trans hNK) hbV
+    obtain ⟨v, hv, k, hk, rfl⟩ := mem_sup_decomp (hVN.trans hNK) hbV
     have hkV₁ : k ∈ V₁ := ⟨hk, by
       have := (V ⊔ L).mul_mem (Subgroup.mem_sup_left (V.inv_mem hv)) (Subgroup.mem_sup_right hbL)
       simpa using this⟩
@@ -250,9 +235,9 @@ theorem isInIHTVC_of_simple_mul {H T M V I I₁ U : Subgroup G} (hT2 : IsPGroup 
   have hI₁I : I₁ ≤ I := by rw [hIU]; exact le_sup_left
   have hUI : U ≤ I := by rw [hIU]; exact le_sup_right
   have hI₁NU : I₁ ≤ Subgroup.normalizer (U : Set G) := fun x hx =>
-    mem_normalizer_of_forall_commute fun u hu => hUc x hx u hu
+    normalizer_of_commute fun u hu => hUc x hx u hu
   have hUNI₁ : U ≤ Subgroup.normalizer (I₁ : Set G) := fun u hu =>
-    mem_normalizer_of_forall_commute fun x hx => (hUc x hx u hu).symm
+    normalizer_of_commute fun x hx => (hUc x hx u hu).symm
   have hINU : I ≤ Subgroup.normalizer (U : Set G) := by
     rw [hIU]
     exact sup_le hI₁NU Subgroup.le_normalizer
@@ -260,14 +245,14 @@ theorem isInIHTVC_of_simple_mul {H T M V I I₁ U : Subgroup G} (hT2 : IsPGroup 
     rw [hIU]
     exact sup_le Subgroup.le_normalizer hUNI₁
   have hdec : ∀ x ∈ I, ∃ y ∈ I₁, ∃ u ∈ U, x = y * u := fun x hx =>
-    exists_mul_of_mem_sup_of_le_normalizer hI₁NU (by rw [← hIU]; exact hx)
+    mem_sup_decomp hI₁NU (by rw [← hIU]; exact hx)
   have hUker : U ≤ kerIn (M ⊓ I) I := le_kerIn_of_le_normalizer (le_inf (hUT.trans hTM) hUI) hINU
   have hkerI : kerIn (M ⊓ I) I ≤ I := kerIn_le.trans inf_le_right
   have hkerN : I ≤ Subgroup.normalizer (kerIn (M ⊓ I) I : Set G) := le_normalizer_kerIn (M ⊓ I) I
   have hkerI₁ : kerIn (M ⊓ I) I ⊓ I₁ = ⊥ := by
     have hnorm : ((kerIn (M ⊓ I) I ⊓ I₁).subgroupOf I₁).Normal :=
       (Subgroup.normal_subgroupOf_iff_le_normalizer inf_le_right).mpr fun x hx =>
-        mem_normalizer_inf_of_mem (hkerN (hI₁I hx)) (Subgroup.le_normalizer hx)
+        LocalAnalysis.WeakClosure81.seven_twelve_root_mem_normalizer_inf (hkerN (hI₁I hx)) (Subgroup.le_normalizer hx)
     rcases hs.eq_bot_or_eq_top_of_normal ((kerIn (M ⊓ I) I ⊓ I₁).subgroupOf I₁) with h0 | h0
     · rw [Subgroup.subgroupOf_eq_bot] at h0
       exact eq_bot_iff.mpr fun x hx => (Subgroup.mem_bot).mpr
@@ -411,7 +396,7 @@ theorem exists_isInIHTVC_of_bender_two (hKG1 : KGBenderInnerTwo) (hKG2L2 : KGBen
   have hKNL := le_normalizer_of_commutator_eq_bot hP.comm
   have hF1 : V ≤ V₁ ⊔ V₂ := by
     intro v hv
-    obtain ⟨a, ha, b, hb, rfl⟩ := exists_mul_of_mem_sup_of_le_normalizer hKNL (hVN hv)
+    obtain ⟨a, ha, b, hb, rfl⟩ := mem_sup_decomp hKNL (hVN hv)
     refine Subgroup.mul_mem _ (Subgroup.mem_sup_left ⟨ha, ?_⟩) (Subgroup.mem_sup_right ⟨hb, ?_⟩)
     · have := (V ⊔ L).mul_mem (Subgroup.mem_sup_left hv) (Subgroup.mem_sup_right (L.inv_mem hb))
       simpa using this
@@ -426,8 +411,8 @@ theorem exists_isInIHTVC_of_bender_two (hKG1 : KGBenderInnerTwo) (hKG2L2 : KGBen
     rwa [hP.inf] at this
   have hcard12 : Nat.card ↥(V₁ ⊔ V₂) = Nat.card V₁ * Nat.card V₂ :=
     CFSG.GorensteinWalter.card_sup_eq_mul_of_disjoint_of_le_normalizer V₁ V₂
-      (fun b hb => mem_normalizer_of_forall_commute fun a ha =>
-        (commute_of_commutator_eq_bot hP.comm ha.1 hb.1).symm)
+      (fun b hb => normalizer_of_commute fun a ha =>
+        (comm_of_commutator_eq_bot hP.comm ha.1 hb.1).symm)
       (by rw [disjoint_iff]; exact hdisj)
   obtain ⟨m, hm⟩ := IsPGroup.iff_card.mp hV₁p
   rcases Nat.lt_or_ge m 2 with hm2 | hm2
@@ -497,7 +482,7 @@ theorem exists_isInIHTVC_of_bender_two (hKG1 : KGBenderInnerTwo) (hKG2L2 : KGBen
       h.minParabolic.le (hIeq ▸ hIH) (hIeq ▸ Subgroup.mem_sup_left hh') rfl hIeq ?_ hV₂p
       (hV₂S.trans inf_le_left) (by rw [← hTI₁]; exact hsyl) ?_ (by omega) hYk hMI
       ⟨m', by rw [hnH, hm']⟩⟩
-    · exact fun x hx u hu => commute_of_commutator_eq_bot hP.comm (hI₁K hx) hu.1
+    · exact fun x hx u hu => comm_of_commutator_eq_bot hP.comm (hI₁K hx) hu.1
     · intro h0
       apply hV₁ne
       exact le_bot_iff.mp (h0 ▸ le_inf (hV₁S.trans inf_le_left) hV₁I₁)

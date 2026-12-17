@@ -48,8 +48,8 @@ theorem mem_Cbar_of_fixed [Finite G] {p : ℕ} [hp : Fact p.Prime] {K E : Subgro
     simpa [mul_assoc] using h2
   obtain ⟨c, hc, m, hm, hkcm⟩ := CFSG.LocalAnalysis.GLTheoremA.S10.mem_centralizer_mul_of_coprime
     (D := E) (H := K)
-    (M := GLAPPrimeCoreOf p K) (isPGroup_of_isElemAbelian hE)
-    (coprime_card_glaPPrimeCoreOf p K).symm (Subgroup.map_subtype_le _)
+    (M := GLAPPrimeCoreOf p K) (RankThreeTheoremC.isPGroup_of_openIsElemAbelian hE)
+    (S9.basic_coprime_glaPPrimeCoreOf p K).symm (Subgroup.map_subtype_le _)
     (normal_glaPPrimeCoreOf_subgroupOf p K) hEN
     (fun d hd => normalizer_le_normalizer_glaPPrimeCoreOf p K (hEN hd))
     k.2 (fun d hd => hfix d hd)

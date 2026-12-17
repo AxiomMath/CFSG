@@ -6,6 +6,7 @@ public import CFSG.GH74.Uniqueness.Section4Lift
 public import CFSG.LargeExtraspecial.S111SJSet
 public import CFSG.LargeExtraspecial.S111SJLay
 public import CFSG.LargeExtraspecial.S12Basic
+import CFSG.Shared.Open.TimmesfeldLargeExtraspecialMilestoneDefs_2
 
 public section
 
@@ -282,7 +283,7 @@ variable {G : Type} [Group G] [Finite G] {S : Setting G} {g : G}
 
 variable (S) in
 theorem odd_card_center_timmesfeldLayer : Odd (Nat.card (center (timmesfeldLayer S.Mbar))) :=
-  Odd.of_dvd_nat (S5.odd_card_timmesfeldOddCore S.Mbar)
+  Odd.of_dvd_nat (W4O83.odd_card_timmesfeldOddCore S.Mbar)
     ((card_subtype _ _).symm.dvd.trans (card_dvd_of_le (Case25.center_layer_le_oddCore S)))
 
 theorem exists_layerData (hw : S.width = 4) (H : Hyp4 S g) (C : Cons311 S g) {t : S.O}

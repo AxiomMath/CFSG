@@ -8,6 +8,9 @@ public import CFSG.LocalAnalysis.ComponentClassification.BMCaseGeneric
 public import CFSG.LocalAnalysis.SeitzReduction.TwistedE6PilotCatU6Sporadic
 public import CFSG.Monster.B.CTIB.ComponentsSeventeen
 public import CFSG.RankThree.PartOne.SPOR.OuterB
+import CFSG.Mathlib.Algebra.Ring.Parity
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -18,7 +21,7 @@ namespace CFSG.SeitzReduction.OmegaPilot
 open CFSG Subgroup CFSG.Blueprint
 open CFSG.ComponentClassification.FixedCommutingProduct (fixedSubgroup)
 open CFSG.ComponentClassification.CatLeaf (MonsterInnerInput MonsterLocalComponentsInput
-  isComponent_map_mulEquiv mulAut_conj_injective_of_simple exists_conj_or_not_mem_range)
+  exists_conj_or_not_mem_range)
 
 theorem card_quotient_center_dvd_card_of_fixed {S : Type} [Group S] [Finite S] {σ : MulAut S}
     (D : Subgroup (fixedSubgroup σ)) : Nat.card (D ⧸ center D) ∣ Nat.card S := by
@@ -26,20 +29,13 @@ theorem card_quotient_center_dvd_card_of_fixed {S : Type} [Group S] [Finite S] {
     card_map_of_injective (fixedSubgroup σ).subtype_injective
   exact (card_quotient_dvd_card _).trans (h1 ▸ card_subgroup_dvd_card _)
 
-theorem orderOf_eq_two_of_conj {S : Type} [Group S] (hS : IsSimpleGroup S)
-    (hna : ∃ a b : S, a * b ≠ b * a) {u : S} (hσ : orderOf (MulAut.conj u) = 2) :
-    orderOf u = 2 := by
-  have := hS
-  rw [← orderOf_injective _ (mulAut_conj_injective_of_simple hna) u]
-  exact hσ
-
 theorem exists_component_centralizer_of_conj {S : Type} [Group S] (u : S)
     {D : Subgroup (fixedSubgroup (MulAut.conj u))} (hD : IsComponent D) :
     ∃ B : Subgroup (centralizer ({u} : Set S)), IsComponent B ∧
       Nat.card (B ⧸ center B) = Nat.card (D ⧸ center D) := by
-  let φ := MulEquiv.subgroupCongr (F4Pilot.fixedSubgroup_conj u)
-  exact ⟨D.map φ.toMonoidHom, isComponent_map_mulEquiv φ hD,
-    (TwistedE6Pilot.card_quotient_center_eq_of_mulEquiv
+  let φ := MulEquiv.subgroupCongr (ComponentClassification.AschbacherComponentInvolution.fixed_conjugation_eq_centralizer u)
+  exact ⟨D.map φ.toMonoidHom, Quasithin.E6.Spor.isComponent_map_mulEquiv' φ hD,
+    (card_quotient_center_congr
       (D.equivMapOfInjective φ.toMonoidHom φ.injective)).symm⟩
 
 theorem exists_component_fixSub {S : Type} [Group S] (σ : MulAut S)
@@ -50,14 +46,14 @@ theorem exists_component_fixSub {S : Type} [Group S] (σ : MulAut S)
     ext x
     exact Iff.rfl
   let φ := MulEquiv.subgroupCongr hfix
-  exact ⟨D.map φ.toMonoidHom, isComponent_map_mulEquiv φ hD,
-    (TwistedE6Pilot.card_quotient_center_eq_of_mulEquiv
+  exact ⟨D.map φ.toMonoidHom, Quasithin.E6.Spor.isComponent_map_mulEquiv' φ hD,
+    (card_quotient_center_congr
       (D.equivMapOfInjective φ.toMonoidHom φ.injective)).symm⟩
 
 theorem eq_forty_one_of_two_part {N r X : ℕ} (hr : Odd r) (hX : X = 2 ^ N * r)
     (h41 : 2 ^ 41 ∣ X) (h42 : ¬ 2 ^ 42 ∣ X) : N = 41 := by
   subst hX
-  have h1 := F4Pilot.le_of_two_pow_dvd_two_pow_mul_odd hr h41
+  have h1 := StandardType.ggAKFG_le_of_two_pow_dvd hr h41
   have h2 : N < 42 := by
     by_contra h
     exact h42 ((pow_dvd_pow 2 (by omega)).trans (dvd_mul_right _ _))
@@ -71,7 +67,7 @@ theorem monster_two_part_card_quotient_center (hMinn : MonsterInnerInput)
   obtain ⟨u, rfl⟩ := hMinn S hS ⟨e⟩ σ
   obtain ⟨B, hB, hcard⟩ := exists_component_centralizer_of_conj u hD
   rw [← hcard]
-  exact hMcomp S hS ⟨e⟩ u (orderOf_eq_two_of_conj hS hna hσ) B hB
+  exact hMcomp S hS ⟨e⟩ u (SporadicRefine.orderOf_eq_two_of_conj_of_simple hS hna hσ) B hB
 
 section Baby
 
@@ -86,7 +82,7 @@ theorem baby_card_quotient_center {S : Type} [Group S] [Finite S] (hS : IsSimple
   obtain ⟨B, hB, hcard⟩ := exists_component_centralizer_of_conj u hD
   obtain ⟨-, hty, -⟩ :=
     Monster.B.CTIB.involution_local_components_simple_quotient_divisible_by_seventeen
-      (T := S) ⟨e⟩ u (orderOf_eq_two_of_conj hS hna hσ) B hB
+      (T := S) ⟨e⟩ u (SporadicRefine.orderOf_eq_two_of_conj_of_simple hS hna hσ) B hB
   rw [← hcard]
   rcases hty with hθ | hθ
   · obtain ⟨θ⟩ := hθ
@@ -113,7 +109,7 @@ theorem fi23_eleven_dvd_card_quotient_center {S : Type} [Group S] [Finite S]
   obtain ⟨B, hB, hcard⟩ := exists_component_centralizer_of_conj u hD
   rw [← hcard]
   exact CTI_Fi23_involution_local_components_simple_quotient_divisible_by_eleven e u
-    (orderOf_eq_two_of_conj hS hna hσ) B hB
+    (SporadicRefine.orderOf_eq_two_of_conj_of_simple hS hna hσ) B hB
 
 end Fi23
 
@@ -133,7 +129,7 @@ theorem fi24_card_quotient_center {S : Type} [Group S] [Finite S] (hS : IsSimple
   · obtain ⟨B, hB, hcard⟩ := exists_component_centralizer_of_conj u hD
     rw [← hcard]
     exact .inl (CTI_Fi24prime_involution_local_components_simple_quotient_divisible_by_eleven e u
-      (orderOf_eq_two_of_conj hS hna hσ) B hB).1
+      (SporadicRefine.orderOf_eq_two_of_conj_of_simple hS hna hσ) B hB).1
   · obtain ⟨B, hB, hcard⟩ := exists_component_fixSub σ hD
     have hσ2 : σ * σ = 1 := by rw [← sq, ← hσ, pow_orderOf_eq_one]
     rw [← hcard]
@@ -150,7 +146,7 @@ theorem false_of_j4_component {S : Type} [Group S] [Finite S] (hS : IsSimpleGrou
   obtain ⟨u, rfl⟩ := ComponentClassification.RestrictedStd.Spor.mem_inner_of_J4 e σ hσ
   obtain ⟨B, hB, -⟩ := exists_component_centralizer_of_conj u hD
   exact ComponentClassification.RestrictedStd.Spor.j4NoComponentsInput S ⟨e⟩ u
-    (orderOf_eq_two_of_conj hS hna hσ) B hB
+    (SporadicRefine.orderOf_eq_two_of_conj_of_simple hS hna hσ) B hB
 
 end J4
 

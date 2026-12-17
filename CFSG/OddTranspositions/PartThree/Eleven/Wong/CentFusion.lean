@@ -19,8 +19,8 @@ theorem mem_closure_pair {G : Type*} [Group G] {a b g : G} (ha : orderOf a = 2)
     ← Subgroup.zpowers_eq_closure, ← SetLike.mem_coe,
     coe_mul_of_left_le_normalizer_right _ _ hle, Set.mem_mul] at hg
   obtain ⟨x, hx, y, hy, rfl⟩ := hg
-  rcases (mem_zpowers_of_orderOf_eq_two ha).mp hx with rfl | rfl <;>
-    rcases (mem_zpowers_of_orderOf_eq_two hb).mp hy with rfl | rfl
+  rcases (ComponentClassification.UnbalancedAltSeven.mem_zpowers_of_orderOf_eq_two ha).mp hx with rfl | rfl <;>
+    rcases (ComponentClassification.UnbalancedAltSeven.mem_zpowers_of_orderOf_eq_two hb).mp hy with rfl | rfl
   · exact Or.inl (one_mul 1)
   · exact Or.inr (Or.inr (Or.inl (one_mul _)))
   · exact Or.inr (Or.inl (mul_one _))
@@ -227,7 +227,7 @@ theorem center_S [Finite G] : center D.S = (zpowers D.t).subgroupOf D.S := by
     change (s : G) * g = g * s
     have hst : (s : G) ∈ centralizer {D.t} := D.S_le_centralizer_t s.2
     have ht' : g ∈ zpowers D.t := ht
-    rcases (mem_zpowers_of_orderOf_eq_two D.orderOf_t).mp ht' with rfl | rfl
+    rcases (ComponentClassification.UnbalancedAltSeven.mem_zpowers_of_orderOf_eq_two D.orderOf_t).mp ht' with rfl | rfl
     · rw [mul_one, one_mul]
     · exact mem_centralizer_singleton_iff.mp hst
 

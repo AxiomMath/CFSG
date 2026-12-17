@@ -6,6 +6,8 @@ public import CFSG.Quasithin.EmptyFaithful.S151S9THeCen
 public import CFSG.LocalAnalysis.QuasithinUnique.Ch1.SporLatRu
 public import Certificates.Certificate4215
 import all CFSG.LocalAnalysis.QuasithinUnique.Ch1.SporLatRu
+import Certificates.Kernel.LocalQT.Base.C4143H
+import Certificates.Kernel.RuDc.Facts
 
 public section
 
@@ -22,18 +24,18 @@ theorem ruCtx_centre :
   have hk : 0 < ruCtx.k := by
     have : ruCtx.k = 14 := rfl
     omega
-  obtain ⟨z₀, hz2, hZ, hzT⟩ := centre_of_baseCertS_base ruCtx hk ruB (base_lt ru_facts)
-    (base_property ru_facts) (a ruData) (b ruData) ruProg ru_valid ruQp 154 187 191 189 193
-    ruEnum.1 ruEnum.2.1 ruEnum.2.2 14 ru_cert' ru_ctx_sg
+  obtain ⟨z₀, hz2, hZ, hzT⟩ := centre_of_baseCertS_base ruCtx hk ruB (base_lt CFSG.Sporadic.Ru.ruFacts)
+    (base_property CFSG.Sporadic.Ru.ruFacts) (a ruData) (b ruData) ruProg KD.LQT.C4143.valid ruQp 154 187 191 189 193
+    ruEnum.1 ruEnum.2.1 ruEnum.2.2 14 RuK.ru_cert' ru_ctx_sg
   refine ⟨z₀, hz2, hZ, ?_⟩
-  rw [hzT, ru_ta, ru_tb]
+  rw [hzT, A5.Kc3SporRu.ru_ta, A5.Kc3SporRu.ru_tb]
   rfl
 
 theorem cent2NoComp_ru_model :
     Cent2NoComp (J ruData) := by
   obtain ⟨z₀, hz2, hZ, hzT⟩ := ruCtx_centre
   have : FaithfulSMul (J ruData) (Fin ruData.n) :=
-    faithfulSMul_of_base (base_lt ru_facts) (base_property ru_facts)
+    faithfulSMul_of_base (base_lt CFSG.Sporadic.Ru.ruFacts) (base_property CFSG.Sporadic.Ru.ruFacts)
   have hsT : ruCtx.D.sTabs = ruSTabsL := ru_D_sTabs
   obtain ⟨-, hr, hnc⟩ := Certificates.certificate4215
   have hnc2 : ncChk ruData.n ruCtx.ta ruSLPL[154]! = true := hnc
@@ -52,6 +54,6 @@ theorem cent2NoComp_ru_model :
 theorem cent2NoComp_ru :
     Cent2NoComp (NativeSporadic.Carrier .Ru) :=
   @Cent2NoComp.of_mulEquiv (NativeSporadic.Carrier .Ru) (J ruData) _ _
-    (seedEquiv ru_facts.toBaseFacts) cent2NoComp_ru_model
+    (seedEquiv CFSG.Sporadic.Ru.ruFacts.toBaseFacts) cent2NoComp_ru_model
 
 end CFSG.Quasithin.E6.Spor

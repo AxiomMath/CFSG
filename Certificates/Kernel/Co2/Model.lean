@@ -11,12 +11,6 @@ namespace CertificateChecks.KernelCo2
 
 open CFSG.KC CFSG.KC.LceS CFSG.KC.HOrb CFSG.KC.Co2K CFSG.Certificates.Co2Kill
 
-theorem dec7_one : dec7 ONE7 = 1 := by
-  ext i j
-  fin_cases i <;> fin_cases j <;> simp only [Matrix.one_apply] <;> decide
-
-theorem wf7_one : wf7 ONE7 = true := by quickRfl
-
 theorem wf7_neg : wf7 NEG7 = true := by quickRfl
 
 theorem evalE_dec (FS : ℕ → ℕ) (w : ℕ)
@@ -32,7 +26,7 @@ theorem evalE_dec (FS : ℕ → ℕ) (w : ℕ)
         n) = ((List.range n).map fun q => dec7 (FS (Nat.shiftRight (byte (wWord w) q) 1))).prod := by
     intro n
     induction n with
-    | zero => exact fun _ => ⟨wf7_one, dec7_one⟩
+    | zero => exact fun _ => ⟨CFSG.Certificates.Co2Kill.wf7_ONE7, CFSG.Certificates.Co2Kill.dec7_ONE7⟩
     | succ n ih =>
       intro hn
       obtain ⟨h1, h2⟩ := ih (by omega)
@@ -49,7 +43,7 @@ theorem evalE_dec (FS : ℕ → ℕ) (w : ℕ)
 @[expose] noncomputable def unit7 (X : ℕ) (h : invol7 X = true) : (Matrix (Fin 10) (Fin 10) (ZMod 7))ˣ :=
   have hw : wf7 X = true := (CFSG.Certificates.KB.andB_true h).1
   have hm : dec7 X * dec7 X = 1 := by
-    rw [← (mul7_sound hw hw).2, Nat.eq_of_beq_eq_true (CFSG.Certificates.KB.andB_true h).2, dec7_one]
+    rw [← (mul7_sound hw hw).2, Nat.eq_of_beq_eq_true (CFSG.Certificates.KB.andB_true h).2, CFSG.Certificates.Co2Kill.dec7_ONE7]
   ⟨dec7 X, dec7 X, hm, hm⟩
 
 end CertificateChecks.KernelCo2

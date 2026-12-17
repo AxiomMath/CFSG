@@ -2,11 +2,11 @@
 module
 
 public import CFSG.Sporadic.FischerOddCore.Fi22ExtData
-public import CFSG.Monster.B.Fischer.Fi22OuterCheckBase
 public import Certificates.Data.CFSGNative.MonsterB.Co2Chain
 public meta import CFSG.Sporadic.FischerOddCore.Fi22ExtData
-public meta import CFSG.Monster.B.Fischer.Fi22OuterCheckBase
 public meta import Certificates.Data.CFSGNative.MonsterB.Co2Chain
+public import CFSG.Monster.B.Fischer.Fi22OuterCheckInputs
+public meta import CFSG.Monster.B.Fischer.Fi22OuterCheckInputs
 
 public section
 

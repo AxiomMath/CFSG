@@ -2,6 +2,8 @@ module
 
 public import CFSG.GH74.GLS.Stage1.Thm6.Sec13.S3Phase1
 public import CFSG.GH74.GLS.Stage1.Thm6.Sec13.L2Grp
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.GroupTheory.GroupAction.Basic
 
 public section
 
@@ -340,7 +342,7 @@ theorem conj_coset [Finite G] (h10 : IG_10_31) (hy : IsFreeConj x (Hzero H f) y)
   have hy2 := hy.sq c
   have hyP := hy.notin c
   have hyN : y ∈ normalizer ((Hzero H f : Subgroup G) : Set G) :=
-    mem_normalizer_of_involution hy2 hy.2
+    normalizes_of_sq_one hy2 hy.2
   exact h10 G (Hzero H f) y 1 (fun i => if i = 0 then ⊥ else Hzero H f) hy2 hyN hyP (by simp)
     (by simp) (by
       intro i hi

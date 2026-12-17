@@ -4,6 +4,7 @@ public import CFSG.Open.GeneratedCore
 import CFSG.GroupTheory.HyperplaneGeneration
 import CFSG.GroupTheory.ElementaryAbelianTransport
 import CFSG.LocalAnalysis.SectionRank.PRank
+import CFSG.Shared.LocalAnalysis.SectionRank.SQT
 
 public section
 
@@ -44,7 +45,7 @@ theorem le_glbCore_of_coprime {p k : ℕ} [Fact p.Prime] {E K : Subgroup G}
     CFSG.Open.isElemAbelian_iff_isElementaryAbelian.mp hE
   have hnt : Nontrivial E := by
     rw [← Finite.one_lt_card_iff_nontrivial]
-    exact lt_of_lt_of_le (one_lt_pow' hp1 (by omega)) hcard
+    exact lt_of_lt_of_le (one_lt_pow hp1 (by omega)) hcard
   let : IsElementaryAbelian p E := hEel
   let : Nontrivial E := hnt
   have hgen := CFSG.SolvableHall.coprime_hyperplane_generation (A := E) (H := K) (p := p) hK

@@ -13,22 +13,13 @@ open CFSG.Assembly
 
 open scoped commutatorElement
 
-private theorem r4k_coprime_card_pPrimeCore (p : ℕ) (Y : Type*) [Group Y] [Finite Y] :
-    Nat.Coprime p (Nat.card (CFSG.pPrimeCore p Y)) := by
-  refine Nat.coprime_of_dvd fun q hq hqp hqn => ?_
-  have : Fact q.Prime := ⟨hq⟩
-  have hle : CFSG.pPrimeCore p Y ≤ CFSG.pPrimeCore q Y :=
-    sSup_le_sSup fun K hK => ⟨hK.1, Nat.Coprime.coprime_dvd_left hqp hK.2⟩
-  exact (Nat.Prime.coprime_iff_not_dvd hq).1 CFSG.pPrimeCore_coprime_card
-    (hqn.trans (Subgroup.card_dvd_of_le hle))
-
 private theorem r4k_eq_one_of_mem_largeEvenPPrimeCoreOf {G : Type} [Group G] [Finite G]
     {p : ℕ} {X : Subgroup G} {u : G}
     (hu : u ∈ LargeEvenPPrimeCoreOf p X) (hup : u ^ p = 1) : u = 1 := by
   rw [LargeEvenPPrimeCoreOf, LargeEvenPPrimeCore] at hu
   obtain ⟨v, hv, hvu⟩ := Subgroup.mem_map.mp hu
   have hcop : Nat.Coprime p (Nat.card (CFSG.pPrimeCore p ↥X)) :=
-    r4k_coprime_card_pPrimeCore p ↥X
+    LocalAnalysis.GLTheoremA.MI.pPrimeCore_coprime_card_any p ↥X
   have hvpow : v ^ p = 1 := by
     apply Subtype.ext
     show ((v ^ p : ↥X) : G) = ((1 : ↥X) : G)

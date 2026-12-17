@@ -2,6 +2,9 @@ module
 
 public import CFSG.GH74.QTGen4.DCopy.Quasithin.Vol2.Ch6Sec1Lem5FG
 public import CFSG.GH74.QTGen4.DCopy.Quasithin.Vol2.Ch6Sec1Lem5FJS432
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
 
 public section
 namespace CFSG.Quasithin.H13
@@ -51,11 +54,11 @@ theorem false_of_b56Case3_ch615_F4 (h331 : Stmt3_3_1_F4) (h432 : Stmt4_3_2_F4)
       hGsn.isSubnormal
   have hn₁ : (G₁.subgroupOf (G₁ ⊔ G₂)).Normal :=
     (Subgroup.normal_subgroupOf_iff_le_normalizer le_sup_left).mpr
-      (sup_le_normalizer_ch615 hcomm)
+      (sup_le_normalizer_of_commute hcomm)
   have hn₂ : (G₂.subgroupOf (G₁ ⊔ G₂)).Normal := by
     refine (Subgroup.normal_subgroupOf_iff_le_normalizer le_sup_right).mpr ?_
     rw [sup_comm]
-    exact sup_le_normalizer_ch615 hc'
+    exact sup_le_normalizer_of_commute hc'
   have hS : ∀ Gi : Subgroup (MulAut (IntMod (UX615 T L H) hU)), Gi ≤ G₁ ⊔ G₂ →
       (Gi.subgroupOf (G₁ ⊔ G₂)).Normal → IsSylowTwoOf (autI hU T ⊓ Gi) Gi := by
     intro Gi hGi hn
@@ -97,7 +100,7 @@ theorem false_of_b56Case3_ch615_F4 (h331 : Stmt3_3_1_F4) (h432 : Stmt4_3_2_F4)
       intro w hw g hg
       have h1 : g w * w⁻¹ ∈ commV Gi := Subgroup.subset_closure ⟨g, hg, w, rfl⟩
       have h2 : g w * w⁻¹ ∈ commV Gj :=
-        (commV Gj).mul_mem (mem_commV_of_conj_ch615 (fun x hx => by
+        (commV Gj).mul_mem (commV_apply_mem_of_normalizes (fun x hx => by
           rw [hcij g hg x hx, mul_inv_cancel_right]; exact hx) hw) ((commV Gj).inv_mem hw)
       have h3 : g w * w⁻¹ ∈ Wi ⊓ Wj := ⟨hWi h1, hWj h2⟩
       rw [hWij, h0, Subgroup.mem_bot, mul_inv_eq_one] at h3
@@ -117,12 +120,12 @@ theorem false_of_b56Case3_ch615_F4 (h331 : Stmt3_3_1_F4) (h432 : Stmt4_3_2_F4)
         x ∈ Subgroup.normalizer (G₂ : Set (MulAut _)) := by
     intro x hx hxo
     rcases hperm x hx with ⟨h1, h2⟩ | ⟨h1, h2⟩
-    · exact ⟨mem_normalizer_of_map_eq_ch615 h1, mem_normalizer_of_map_eq_ch615 h2⟩
+    · exact ⟨LocalAnalysis.RankThreeTheoremC.TenThirteen.SolvNone.mem_normalizer_of_map_conj_eq h1, LocalAnalysis.RankThreeTheoremC.TenThirteen.SolvNone.mem_normalizer_of_map_conj_eq h2⟩
     · have hx2 : ∀ (Gi Gj : Subgroup (MulAut (IntMod (UX615 T L H) hU))),
           Gi.map (MulAut.conj x).toMonoidHom = Gj → Gj.map (MulAut.conj x).toMonoidHom = Gi →
           x ^ 2 ∈ Subgroup.normalizer (Gi : Set (MulAut _)) := by
         intro Gi Gj hij hji
-        refine mem_normalizer_of_conj_mem_l32_ch615 fun g hg => ?_
+        refine mem_normalizer_of_forall fun g hg => ?_
         have h1' : x * g * x⁻¹ ∈ Gj := by rw [← hij]; exact ⟨g, hg, rfl⟩
         have h2' : x * (x * g * x⁻¹) * x⁻¹ ∈ Gi := by rw [← hji]; exact ⟨_, h1', rfl⟩
         have e2 : x ^ 2 * g * (x ^ 2)⁻¹ = x * (x * g * x⁻¹) * x⁻¹ := by
@@ -144,14 +147,14 @@ theorem false_of_b56Case3_ch615_F4 (h331 : Stmt3_3_1_F4) (h432 : Stmt4_3_2_F4)
   by_cases hsw : ∀ t ∈ autI hU T, G₁.map (MulAut.conj t).toMonoidHom = G₁
   ·
     have hTs₁ : autI hU T ≤ Subgroup.normalizer (G₁ : Set (MulAut _)) := fun t ht =>
-      mem_normalizer_of_map_eq_ch615 (hsw t ht)
+      LocalAnalysis.RankThreeTheoremC.TenThirteen.SolvNone.mem_normalizer_of_map_conj_eq (hsw t ht)
     have hTs₂ : autI hU T ≤ Subgroup.normalizer (G₂ : Set (MulAut _)) := fun t ht =>
       mem_normalizer_right_ch615 hcomm hf₁.center (hnorm t (hTsX ht)) (hTs₁ ht)
     have hor := c.le_or_le_ch615_F4 h331 hU (A := autI hU (oTwoUpper H) ⊓ G₁)
       (B := autI hU (oTwoUpper H) ⊓ G₂) inf_le_left inf_le_left
       (fun t ht => Subgroup.inf_normalizer_le_normalizer_inf ⟨hTK ht, hTs₁ ht⟩)
       (fun t ht => Subgroup.inf_normalizer_le_normalizer_inf ⟨hTK ht, hTs₂ ht⟩)
-      (fun k hk => (mem_sup_iff_of_commute_ch615 (fun a ha b hb =>
+      (fun k hk => (mem_sup_iff_of_comm (fun a ha b hb =>
         hcomm a (Subgroup.mem_inf.mp ha).2 b (Subgroup.mem_inf.mp hb).2)).mp (hsplit hk))
     have hKJ : ∀ (Gi Gj : Subgroup (MulAut (IntMod (UX615 T L H) hU))),
         (∀ a ∈ Gi, ∀ b ∈ Gj, a * b = b * a) →
@@ -160,7 +163,7 @@ theorem false_of_b56Case3_ch615_F4 (h331 : Stmt3_3_1_F4) (h432 : Stmt4_3_2_F4)
         autI hU (oTwoUpper H) ≤ ⁅autI hU (oTwoUpper H), autI hU T ⊓ Gi⁆ := by
       intro Gi Gj hcij hJij hKi
       refine (c.le_commutator_ch615 hU).trans (Subgroup.commutator_le.mpr fun k hk j hj => ?_)
-      obtain ⟨s₁, hs₁, s₂, hs₂, rfl⟩ := (mem_sup_iff_of_commute_ch615 (fun a ha b hb =>
+      obtain ⟨s₁, hs₁, s₂, hs₂, rfl⟩ := (mem_sup_iff_of_comm (fun a ha b hb =>
         hcij a (Subgroup.mem_inf.mp ha).2 b (Subgroup.mem_inf.mp hb).2)).mp (hJij hj)
       have hks : ⁅k, s₂⁆ = 1 := by
         rw [commutatorElement_def, hcij k (hKi hk) s₂ (Subgroup.mem_inf.mp hs₂).2]

@@ -2,6 +2,8 @@ module
 
 public import CFSG.Quasithin.H13.AS91Sec4DefsB
 public import CFSG.Quasithin.Background.HatM22DoubleCover
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -9,17 +11,6 @@ namespace CFSG.Quasithin.H13.AS91
 
 open Subgroup CFSG.Open CFSG.LargeExtraspecial CFSG.Quasithin.HatM22
 open CFSG.CharacterTheory.SteinbergBY (FieldFour)
-
-theorem eq_one_or_of_mem_zpowers_of_orderOf_eq_two {H : Type*} [Group H] {t : H}
-    (ht : orderOf t = 2) {x : H} (hx : x ∈ Subgroup.zpowers t) : x = 1 ∨ x = t := by
-  obtain ⟨n, rfl⟩ := Subgroup.mem_zpowers_iff.mp hx
-  have ht2 : t ^ ((2 : ℕ) : ℤ) = 1 := by
-    rw [zpow_natCast, ← ht, pow_orderOf_eq_one]
-  have hmod := zpow_eq_zpow_emod (x := t) (m := n) (n := ((2 : ℕ) : ℤ)) ht2
-  norm_num at hmod
-  rcases Int.emod_two_eq_zero_or_one n with h | h
-  · left; rw [hmod, h]; simp
-  · right; rw [hmod, h]; simp
 
 namespace Loc41
 
@@ -78,11 +69,11 @@ theorem piCMat_spec (c : Loc41 G z) (h : ↥c.CX) (v : c.S.Qt) :
 theorem eq_of_mulVec_ψ_eq (c : Loc41 G z)
     {A B : Matrix (Fin 6) (Fin 6) FieldFour}
     (h : ∀ v : c.S.Qt, A.mulVec (c.ψ v) = B.mulVec (c.ψ v)) : A = B := by
-  apply Matrix.toLin'.injective
+  apply Matrix.mulVecLin_injective
   apply LinearMap.ext
   intro w
   obtain ⟨v, rfl⟩ := c.ψ.surjective w
-  rw [Matrix.toLin'_apply, Matrix.toLin'_apply]
+  rw [Matrix.mulVecLin_apply, Matrix.mulVecLin_apply]
   exact h v
 
 noncomputable def piC (c : Loc41 G z) : ↥c.CX →* ↥hatM22Γ₀ where
@@ -172,7 +163,7 @@ theorem mem_ker_piC_iff (c : Loc41 G z) (h : ↥c.CX) :
     have hQz : (h : G) ∈ Q z := by rwa [c.S_QG] at hQG
     have hmem : (h : G) ∈ Q z ⊓ centralizer (c.X : Set G) := ⟨hQz, h.2.2⟩
     rw [c.inf_centralizer] at hmem
-    exact eq_one_or_of_mem_zpowers_of_orderOf_eq_two c.z_orderOf hmem
+    exact GH72.eq_one_or_eq_of_mem_zpowers c.z_orderOf hmem
   · rintro (h1 | hz)
     · have hh : h = 1 := Subtype.ext h1
       rw [hh, MonoidHom.mem_ker, map_one]
@@ -209,7 +200,7 @@ theorem card_ker_piC (c : Loc41 G z) : Nat.card c.piC.ker = 2 := by
         exact Subgroup.mem_zpowers g
     · intro h hh
       rw [MonoidHom.mem_ker]
-      rcases eq_one_or_of_mem_zpowers_of_orderOf_eq_two hg2 hh with h1 | hgz
+      rcases GH72.eq_one_or_eq_of_mem_zpowers hg2 hh with h1 | hgz
       · rw [h1, map_one]
       · rw [hgz]
         apply c.piC_eq_one_of_mem_Q
@@ -500,7 +491,7 @@ theorem exists_t (c : Loc49 G z) :
     have hmem : c.conjNX ⟨g, hg⟩ ∈ Subgroup.zpowers (c.conjNX tNX) := by
       rw [hzp_top]
       exact Subgroup.mem_top _
-    rcases eq_one_or_of_mem_zpowers_of_orderOf_eq_two horder hmem with hφg | hφg
+    rcases GH72.eq_one_or_eq_of_mem_zpowers horder hmem with hφg | hφg
     · have hgcent : g ∈ centralizer (c.X : Set G) := (c.conjNX_eq_one_iff ⟨g, hg⟩).1 hφg
       exact Subgroup.mem_sup_left ⟨hg.1, hgcent⟩
     · have hgt : (g * t⁻¹) ∈ c.NX := c.NX.mul_mem hg (c.NX.inv_mem htN)

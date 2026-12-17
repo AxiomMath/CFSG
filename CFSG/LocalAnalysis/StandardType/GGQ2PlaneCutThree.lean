@@ -18,12 +18,6 @@ noncomputable section
 @[expose] def equivLabels {t : ℕ} (k : PlaneKind) (c : Code t) : Set LargeEvenLabel :=
   {lab | GGLabelIso (label k c) lab}
 
-private lemma l02qfrp_sq_eq_one (a : F) (ha : a ≠ 0) : a * a = 1 := by
-  fin_cases a
-  · exact (ha rfl).elim
-  · decide
-  · decide
-
 private noncomputable def l02qfrp_centToProd {t : ℕ} (k : PlaneKind) (e : V t) (i₀ : Fin t) :
     cent k (Code.extension e) →ₗ[F] (F × ({i : Fin t // i ∉ Code.extSupport e} → F)) where
   toFun w := (e i₀ * (w : V t) i₀,
@@ -52,7 +46,7 @@ private lemma l02qfrp_centToProd_injective {t : ℕ} (k : PlaneKind) (e : V t) (
     have hw2 := (mem_cent_extension k e (w₂ : V t)).mp w₂.2
     have hc1 : e i * (w₁ : V t) i = e i₀ * (w₁ : V t) i₀ := hw1 i hi i₀ hi₀
     have hc2 : e i * (w₂ : V t) i = e i₀ * (w₂ : V t) i₀ := hw2 i hi i₀ hi₀
-    have hsq : e i * e i = 1 := l02qfrp_sq_eq_one (e i) (by simpa using hi)
+    have hsq : e i * e i = 1 := pls_sq_eq_one (e i) (by simpa using hi)
     calc (w₁ : V t) i = (e i * e i) * (w₁ : V t) i := by rw [hsq, one_mul]
       _ = e i * (e i * (w₁ : V t) i) := by ring
       _ = e i * (e i₀ * (w₁ : V t) i₀) := by rw [hc1]
@@ -72,14 +66,14 @@ private lemma l02qfrp_centToProd_surjective {t : ℕ} (k : PlaneKind) (e : V t) 
     intro i hi j hj
     simp only [dite_eq_left hi, dite_eq_left hj]
     calc e i * (p.1 * e i) = p.1 * (e i * e i) := by ring
-      _ = p.1 * 1 := by rw [l02qfrp_sq_eq_one (e i) (by simpa using hi)]
-      _ = p.1 * (e j * e j) := by rw [l02qfrp_sq_eq_one (e j) (by simpa using hj)]
+      _ = p.1 * 1 := by rw [pls_sq_eq_one (e i) (by simpa using hi)]
+      _ = p.1 * (e j * e j) := by rw [pls_sq_eq_one (e j) (by simpa using hj)]
       _ = e j * (p.1 * e j) := by ring
   · apply Prod.ext
     · dsimp [l02qfrp_centToProd]
       rw [dite_eq_left hi₀]
       calc e i₀ * (p.1 * e i₀) = p.1 * (e i₀ * e i₀) := by ring
-        _ = p.1 * 1 := by rw [l02qfrp_sq_eq_one (e i₀) (by simpa using hi₀)]
+        _ = p.1 * 1 := by rw [pls_sq_eq_one (e i₀) (by simpa using hi₀)]
         _ = p.1 := mul_one p.1
     · funext i
       dsimp [l02qfrp_centToProd]
@@ -153,15 +147,15 @@ theorem occurs_le_cent {t : ℕ} (k : PlaneKind) (W : Submodule F (V t)) (c : Co
         have h1 := congrArg (fun f => f ⟨w, hw⟩) (hsupp j hj')
         simpa [evalRestr] using h1
       have hχi : e i * (w : V t) i = χ ⟨w, hw⟩ := by
-        rw [hwi, ← mul_assoc, l02qfrp_sq_eq_one (e i) hi', one_mul]
+        rw [hwi, ← mul_assoc, pls_sq_eq_one (e i) hi', one_mul]
       have hχj : e j * (w : V t) j = χ ⟨w, hw⟩ := by
-        rw [hwj, ← mul_assoc, l02qfrp_sq_eq_one (e j) hj', one_mul]
+        rw [hwj, ← mul_assoc, pls_sq_eq_one (e j) hj', one_mul]
       rw [hχi, hχj]
 
 theorem finrank_cent_extension {t : ℕ} (k : PlaneKind) (e : V t) (he : e ≠ 0) :
     finrank F (cent k (Code.extension e)) = 1 + (t - (Code.extSupport e).card) := by
   have hSne : (Code.extSupport e).Nonempty := by
-    rw [Finset.nonempty_iff_ne_empty]
+    rw [← Finset.ne_empty_iff_nonempty]
     intro h
     apply he
     funext i
@@ -201,7 +195,7 @@ theorem plane_noInternalTwoNode {t : ℕ} (ht : 4 ≤ t) (k : PlaneKind) (v : V 
         have hv_zero : ∀ i ∈ S, v i = 0 := (mem_cent_zero k S v).mp hv_cent
         have hv_supp : vSupport v ⊆ S := (mem_inside_zero k S v).mp hin
         have hne : (vSupport v).Nonempty := by
-          rw [Finset.nonempty_iff_ne_empty]
+          rw [← Finset.ne_empty_iff_nonempty]
           intro h
           apply hv
           funext i
@@ -231,7 +225,7 @@ theorem plane_noInternalTwoNode {t : ℕ} (ht : 4 ≤ t) (k : PlaneKind) (v : V 
   have he_cent : e ∈ cent k (Code.extension e) := by
     rw [mem_cent_extension]
     intro i hi j hj
-    rw [l02qfrp_sq_eq_one (e i) (hei i), l02qfrp_sq_eq_one (e j) (hei j)]
+    rw [pls_sq_eq_one (e i) (hei i), pls_sq_eq_one (e j) (hei j)]
   have he_span : e ∈ Submodule.span F {v} := by
     rw [← hcent_c]
     exact he_cent
@@ -243,7 +237,7 @@ theorem plane_noInternalTwoNode {t : ℕ} (ht : 4 ≤ t) (k : PlaneKind) (v : V 
   have ha0 : a ≠ 0 := by
     rintro rfl
     exact he (by rw [← ha_span]; simp)
-  have hsq_a : a * a = 1 := l02qfrp_sq_eq_one a ha0
+  have hsq_a : a * a = 1 := pls_sq_eq_one a ha0
   have hv_e : ∀ i, v i = a * e i := by
     intro i
     calc v i = (a * a) * v i := by rw [hsq_a, one_mul]
@@ -262,7 +256,7 @@ theorem plane_noInternalTwoNode {t : ℕ} (ht : 4 ≤ t) (k : PlaneKind) (v : V 
     apply Finset.sum_congr rfl
     intro i _
     calc a = a * 1 := (mul_one a).symm
-      _ = a * (e i * e i) := by rw [l02qfrp_sq_eq_one (e i) (hei i)]
+      _ = a * (e i * e i) := by rw [pls_sq_eq_one (e i) (hei i)]
       _ = e i * (a * e i) := by ring
       _ = e i * v i := by rw [← hv_e i]
   have hta : (t : F) * a = 0 := by
@@ -324,3 +318,82 @@ theorem plane_noInternalTwoNode {t : ℕ} (ht : 4 ≤ t) (k : PlaneKind) (v : V 
 end
 
 end CFSG.StandardType.GGQ2Frame.PlaneRaw
+
+end
+
+namespace CFSG.StandardType.GGQ2Frame
+
+public lemma cpl_span_singleton_eq_of_mem {t : ℕ} {v w : PlaneRaw.V t} (hv : v ≠ 0)
+    (hw : w ∈ Submodule.span PlaneRaw.F {v}) (hw0 : w ≠ 0) :
+    Submodule.span PlaneRaw.F {v} = Submodule.span PlaneRaw.F {w} :=
+  eq_span_singleton_of_mem_of_finrank_eq_one (by rw [finrank_span_singleton hv]) hw hw0
+
+end CFSG.StandardType.GGQ2Frame
+
+namespace CFSG.StandardType.GGQ2Frame
+
+public lemma cpl_zero_cent {t : ℕ} {k : PlaneRaw.PlaneKind} {S : Finset (Fin t)}
+    {z : PlaneRaw.V t} (hz : z ≠ 0)
+    (h : PlaneRaw.cent k (PlaneRaw.Code.zero S) = Submodule.span PlaneRaw.F {z}) :
+    ∃ i₁ : Fin t, S = Finset.univ.erase i₁ ∧
+      Submodule.span PlaneRaw.F {z} =
+        Submodule.span PlaneRaw.F {Pi.single i₁ (1 : PlaneRaw.F)} := by
+  have hdelta : ∀ i, i ∉ S → Pi.single i (1 : PlaneRaw.F) ∈ Submodule.span PlaneRaw.F {z} := by
+    intro i hi
+    rw [← h, PlaneRaw.mem_cent_zero]
+    intro j hj
+    exact Pi.single_eq_of_ne (fun hji : j = i => hi (hji ▸ hj)) 1
+  have hex : ∃ i, i ∉ S := by
+    by_contra hall
+    have hall' : ∀ i, i ∈ S := by
+      intro i
+      by_contra hmem
+      exact hall ⟨i, hmem⟩
+    have hSup : S = Finset.univ := Finset.eq_univ_of_forall hall'
+    have hzmem : z ∈ PlaneRaw.cent k (PlaneRaw.Code.zero S) := by
+      rw [h]
+      exact Submodule.mem_span_singleton_self z
+    have hzero : ∀ i ∈ S, z i = 0 := (PlaneRaw.mem_cent_zero k S z).mp hzmem
+    refine hz (funext fun i => ?_)
+    exact hzero i (by simp [hSup])
+  obtain ⟨i₁, hi₁⟩ := hex
+  have huniq : ∀ i, i ∉ S → i = i₁ := by
+    intro i hi
+    by_contra hne
+    obtain ⟨a, ha⟩ := Submodule.mem_span_singleton.mp (hdelta i hi)
+    obtain ⟨b, hb⟩ := Submodule.mem_span_singleton.mp (hdelta i₁ hi₁)
+    have hai : a * z i = 1 := by
+      have hh := congrFun ha i
+      simpa [Pi.single_eq_same] using hh
+    have ha1 : a * z i₁ = 0 := by
+      have hh := congrFun ha i₁
+      rw [Pi.single_eq_of_ne (Ne.symm hne) 1] at hh
+      simpa using hh
+    have hb1 : b * z i₁ = 1 := by
+      have hh := congrFun hb i₁
+      simpa [Pi.single_eq_same] using hh
+    have hz1 : z i₁ ≠ 0 := by
+      intro h0
+      rw [h0, mul_zero] at hb1
+      exact zero_ne_one hb1
+    rcases mul_eq_zero.mp ha1 with h0 | h0
+    · rw [h0, zero_mul] at hai
+      exact zero_ne_one hai
+    · exact hz1 h0
+  refine ⟨i₁, ?_, ?_⟩
+  · ext i
+    rw [Finset.mem_erase]
+    simp only [Finset.mem_univ, and_true]
+    constructor
+    · intro hi
+      exact fun h => hi₁ (h ▸ hi)
+    · intro hi
+      by_contra hmem
+      exact hi (huniq i hmem)
+  · apply eq_span_singleton_of_mem_of_finrank_eq_one
+      (by rw [finrank_span_singleton hz]) (hdelta i₁ hi₁)
+    intro hzero
+    have := congrFun hzero i₁
+    simp at this
+
+end CFSG.StandardType.GGQ2Frame

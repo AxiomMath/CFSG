@@ -10,6 +10,9 @@ import CFSG.Sporadic.Bridge.J3Surj
 import CFSG.Sporadic.Bridge.M12
 public import CFSG.LocalAnalysis.AGLEmbedding.ReeFacts
 public import CFSG.Sporadic.J3
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Shared.LocalAnalysis.AGLEmbedding.KFactProofs.L34Local
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Alternating_2
 
 public section
 
@@ -44,26 +47,17 @@ theorem not_isSLThreeFour_of_isSimple {X : Type} [Group X] (hs : IsSimpleGroup X
     rw [← QuotientGroup.mk_mul, ← QuotientGroup.mk_mul, QuotientGroup.eq, hz]
     exact Subgroup.mem_top _
 
-theorem card_alt (n : ℕ) (hn : 2 ≤ n) :
-    Nat.card (alternatingGroup (Fin n)) = n.factorial / 2 := by
-  have : Nontrivial (Fin n) := Fin.nontrivial_iff_two_le.2 hn
-  rw [Nat.card_eq_fintype_card, card_alternatingGroup, Fintype.card_fin]
-
-theorem card_alt_eleven : Nat.card (alternatingGroup (Fin 11)) = 19958400 := by
-  rw [card_alt 11 (by norm_num)]
-  decide
-
 theorem card_cases {Y : Type} [Group Y] {L : Subgroup Y}
     (h : IsLinThreeFour ↥L ∨ IsSLThreeFour ↥L ∨ Nonempty (↥L ≃* alternatingGroup (Fin 11))) :
     Nat.card ↥L = 20160 ∨ Nat.card ↥L = 60480 ∨ Nat.card ↥L = 19958400 := by
   rcases h with h | h | h
-  · exact Or.inl (card_of_isLinThreeFour h)
+  · exact Or.inl (AGLEmbedding.card_of_isLinThreeFour h)
   · refine Or.inr (Or.inl ?_)
     obtain ⟨-, hc, hl⟩ := h
     rw [Subgroup.card_eq_card_quotient_mul_card_subgroup (Subgroup.center ↥L), hc,
-      card_of_isLinThreeFour hl]
+      AGLEmbedding.card_of_isLinThreeFour hl]
   · obtain ⟨f⟩ := h
-    exact Or.inr (Or.inr ((Nat.card_congr f.toEquiv).trans card_alt_eleven))
+    exact Or.inr (Or.inr ((Nat.card_congr f.toEquiv).trans card_alternatingGroup_eleven))
 
 theorem sporadic_orders :
     Nat.card TauCeti.SporadicName.M11.Group ≤ 7920 ∧
@@ -242,7 +236,7 @@ theorem kFactNineThreeComponentL34_holds :
       rintro ⟨f⟩
       have h1 : Nat.card ↥K = Nat.card (alternatingGroup (Fin n)) := Nat.card_congr e.toEquiv
       have h2 : Nat.card ↥K = Nat.card (alternatingGroup (Fin 11)) := Nat.card_congr f.toEquiv
-      rw [h1, KFC34.card_alt n (by omega), KFC34.card_alt_eleven] at h2
+      rw [h1, Quasithin.Vol2.Ch10.SecA.card_alt n (by omega), card_alternatingGroup_eleven] at h2
       rcases hn' with rfl | rfl <;> revert h2 <;> decide
     | lie d =>
       have : IsSimpleGroup (TauCeti.CFSGIndex.lie d).Group := by
@@ -254,7 +248,7 @@ theorem kFactNineThreeComponentL34_holds :
       exact KFC34.card_ne_alt_eleven hi e card_catGroup_G2_even kFactReeOrder
         (fun hd => CFSG.AGLEmbedding.KFactProofs.SmallIdent.card_of_isTitsGroup
           ⟨_, hd, ⟨MulEquiv.refl _⟩⟩)
-        ((Nat.card_congr f.toEquiv).trans KFC34.card_alt_eleven)
+        ((Nat.card_congr f.toEquiv).trans card_alternatingGroup_eleven)
     | sporadic s =>
       exfalso
       have hs3 : s = .M11 ∨ s = .M12 ∨ s = .J3 := by

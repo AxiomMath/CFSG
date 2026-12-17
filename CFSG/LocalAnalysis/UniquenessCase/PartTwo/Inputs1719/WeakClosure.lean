@@ -13,6 +13,7 @@ public import CFSG.Quasithin.Background.E3ClosedTwo
 public import CFSG.Quasithin.Background.E3Weak
 public import CFSG.RankThree.PartTwo.Sec4.Census.Item44TwoCoverModels
 public import CFSG.SignalizerFunctorTheorem.Nonsolvable.SolComponent.Radical
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Basic_3
 
 public section
 
@@ -40,7 +41,7 @@ theorem isE_not_le_pCoreOf {H S A : Subgroup G} {k : ℕ} (hK : E1.IsE k H S A H
     exact hAle
   have hbarRad : E1.barRad ↥H (A.subgroupOf H) = ⊥ := by
     rw [E1.barRad, Subgroup.map_eq_bot_iff, QuotientGroup.ker_mk']
-    exact hAle.trans E3.pCore_two_le_solvableRadical
+    exact hAle.trans Timmesfeld.Bridge.pCore_le_solvableRadical
   have hcard_bot : Nat.card (⊥ : Subgroup (↥H ⧸ CFSG.Open.pCore 2 ↥H)) = 1 := Subgroup.card_bot
   have hcard_bot' : Nat.card (⊥ : Subgroup (↥H ⧸ CFSG.solvableRadical ↥H)) = 1 := Subgroup.card_bot
   rcases hK.2.2.2 with ⟨h1, -⟩ | ⟨h2, -⟩
@@ -56,17 +57,12 @@ theorem isE_not_le_pCoreOf {H S A : Subgroup G} {k : ℕ} (hK : E1.IsE k H S A H
     · rw [hbarRad, hcard_bot'] at hcard
       exact absurd hcard (by norm_num)
 
-omit [Finite G] in
-private theorem map_conj_eq_conjSubgroup (X : Subgroup G) (x : G) :
-    X.map (MulAut.conj x).toMonoidHom = conjSubgroup X x⁻¹ := by
-  rw [CFSG.Quasithin.conjSubgroup, inv_inv]
-
 private theorem twoResidual_map_conj (H : Subgroup G) (x : G) :
     twoResidual (conjSubgroup H x⁻¹) = conjSubgroup (twoResidual H) x⁻¹ := by
   have h1 : H.map (MulAut.conj x).toMonoidHom = conjSubgroup H x⁻¹ :=
-    map_conj_eq_conjSubgroup H x
+    Vol2.Ch11.SecB.map_conj_eq_conjSubgroup H x
   have h2 : (twoResidual H).map (MulAut.conj x).toMonoidHom = conjSubgroup (twoResidual H) x⁻¹ :=
-    map_conj_eq_conjSubgroup (twoResidual H) x
+    Vol2.Ch11.SecB.map_conj_eq_conjSubgroup (twoResidual H) x
   have h := E1.twoResidual_map_mulEquiv (e := MulAut.conj x) H
   rw [h1, h2] at h
   exact h.symm
@@ -75,13 +71,13 @@ private theorem isE_conj' {x : G} {i : ℕ} {H S A K : Subgroup G} :
     E1.IsE i (conjSubgroup H x⁻¹) (conjSubgroup S x⁻¹) (conjSubgroup A x⁻¹)
       (conjSubgroup K x⁻¹) ↔ E1.IsE i H S A K := by
   have h := E1.isE_map_mulEquiv (e := MulAut.conj x) (i := i) (H := H) (T := S) (A := A) (K := K)
-  simpa only [map_conj_eq_conjSubgroup] using h
+  simpa only [Vol2.Ch11.SecB.map_conj_eq_conjSubgroup] using h
 
 omit [Finite G] in
 private theorem isSylowIn_conj' {x : G} {p : ℕ} {P H : Subgroup G} :
     IsSylowIn p (conjSubgroup P x⁻¹) (conjSubgroup H x⁻¹) ↔ IsSylowIn p P H := by
   have h := E1.isSylowIn_conj_iff (g := x) (p := p) (P := P) (H := H)
-  simpa only [A1b.conjSub, map_conj_eq_conjSubgroup] using h
+  simpa only [A1b.conjSub, Vol2.Ch11.SecB.map_conj_eq_conjSubgroup] using h
 
 theorem conj_reduction {V H S A : Subgroup G} {i k n : ℕ}
     (hS : IsSylowIn 2 S H) (hA : A ∈ E3.gammaSet V i S) (hK : E1.IsE k H S A H)
@@ -105,10 +101,10 @@ theorem conj_reduction {V H S A : Subgroup G} {i k n : ℕ}
     rw [twoResidual_map_conj, E3.cClos_conj]
     rw [show conjSubgroup (twoResidual H) x⁻¹ =
         (twoResidual H).map (MulAut.conj x).toMonoidHom from
-        (map_conj_eq_conjSubgroup _ _).symm,
+        (Vol2.Ch11.SecB.map_conj_eq_conjSubgroup _ _).symm,
       show conjSubgroup (E3.cClos V n S) x⁻¹ =
         (E3.cClos V n S).map (MulAut.conj x).toMonoidHom from
-        (map_conj_eq_conjSubgroup _ _).symm,
+        (Vol2.Ch11.SecB.map_conj_eq_conjSubgroup _ _).symm,
       ← Subgroup.map_commutator]
     intro hbot
     obtain ⟨⟨z, hz⟩, hz1⟩ := Subgroup.ne_bot_iff_exists_ne_one.1 hne

@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.DoubleA3.Lemma27
 public import CFSG.LocalAnalysis.RankTwoShapes.UnitaryFour.Bridge
+import CFSG.Mathlib.GroupTheory.Index
+import CFSG.Shared.Mathlib.GroupTheory.Index
 
 public section
 
@@ -22,7 +24,7 @@ theorem lemma2_4_30_core (hD : AppC.C56DoubleA3) (h27_1 : Lemma2_4_27_1A3)
   have h3 := hcfg.a3
   have hne : conjJoin S L ≠ L := hcfg.conjJoin_ne
   obtain ⟨hidx, hbJ, hJT⟩ := h27_1 G T M H S L hcs h3 hne
-  have hTN : T ≤ normalizer (S : Set G) := normalizer_of_relIndex_two hcs.le_T hidx
+  have hTN : T ≤ normalizer (S : Set G) := le_normalizer_of_relIndex_two hcs.le_T hidx
   obtain ⟨hU0, hDab, hbD, hQ, hQmax, -, hx⟩ := hD G T M H S L hcs h3 hne T hcs.le_T le_rfl hidx
   have hQ' : pCoreOf 2 H = blockD S L ⊔ blockU0 S L := by rw [← hbD]; exact hQ
   have hHN : H ≤ normalizer (pCoreOf 2 H : Set G) :=
@@ -90,7 +92,7 @@ theorem lemma2_4_30_four (hD : AppC.C56DoubleA3) (h27_1 : Lemma2_4_27_1A3) (hcfg
   have h3 := hcfg.a3
   have hne : conjJoin S L ≠ L := hcfg.conjJoin_ne
   obtain ⟨hidx, hbJ, hJT⟩ := h27_1 G T M H S L hcs h3 hne
-  have hTN : T ≤ normalizer (S : Set G) := normalizer_of_relIndex_two hcs.le_T hidx
+  have hTN : T ≤ normalizer (S : Set G) := le_normalizer_of_relIndex_two hcs.le_T hidx
   obtain ⟨hU0, hDab, hbD, hQ, -, -, hx⟩ := hD G T M H S L hcs h3 hne T hcs.le_T le_rfl hidx
   have hQ' : pCoreOf 2 H = blockD S L ⊔ blockU0 S L := by rw [← hbD]; exact hQ
   obtain ⟨-, hbaum, -⟩ := hx x hxT hxS
@@ -132,7 +134,7 @@ theorem lemma2_4_30_four (hD : AppC.C56DoubleA3) (h27_1 : Lemma2_4_27_1A3) (hcfg
     rw [hcfg.inf_S_L0 hU0 hU0S] at hlS
     have htY2 : t ∈ blockU0 S L ⊔ conjR (blockU0 S L) x := by
       rw [← hal]
-      exact mul_mem (mem_sup_right ha) (mem_sup_left hlS)
+      exact mul_mem (Subgroup.mem_sup_right ha) (Subgroup.mem_sup_left hlS)
     have : t ∈ blockD S L ⊓ (blockU0 S L ⊔ conjR (blockU0 S L) x) := ⟨htD, htY2⟩
     rw [hinf.1] at this
     exact this
@@ -146,7 +148,7 @@ theorem lemma2_4_30_four (hD : AppC.C56DoubleA3) (h27_1 : Lemma2_4_27_1A3) (hcfg
       · exact Subgroup.mem_centralizer_iff.mpr fun h hh => by
           rw [Set.mem_singleton_iff] at hh
           rw [hh]
-          exact hinf.2 d hd a (mem_sup_right ha)
+          exact hinf.2 d hd a (Subgroup.mem_sup_right ha)
     exact Subgroup.mem_centralizer_iff.mp (hle hy) d (Set.mem_singleton d)
 
 @[expose] def Lemma2_4_30Iso : Prop :=

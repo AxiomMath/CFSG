@@ -10,6 +10,7 @@ public import CFSG.CGT.PushingUpLit.CGT6.EmbHolTop
 public import CFSG.GroupTheory.ABGLocalTools.RelativeStability
 public import CFSG.GroupTheory.PCore.OpenTransport
 public import CFSG.Quasithin.EmptyFaithful.S1422Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
 
 public section
 
@@ -44,7 +45,7 @@ private theorem barM_independent_left
     sup_le (barM_le_centralizer_barM_of_ne hd.mem₂ hd.mem₁ hne.1.symm)
       (barM_le_centralizer_barM_of_ne hd.mem₃ hd.mem₁ hne.2.1.symm)
   have h := inf_le_inf_left (c := barM M L₁) hle
-  rw [inf_centralizer_eq_bot_of_center hcenter] at h
+  rw [inf_centralizer_eq_bot_of_center_eq_bot hcenter] at h
   exact le_bot_iff.mp h
 
 private theorem barM_independent_middle
@@ -61,7 +62,7 @@ private theorem barM_independent_middle
     sup_le (barM_le_centralizer_barM_of_ne hd.mem₁ hd.mem₂ hne.1)
       (barM_le_centralizer_barM_of_ne hd.mem₃ hd.mem₂ hne.2.2.symm)
   have h := inf_le_inf_left (c := barM M L₂) hle
-  rw [inf_centralizer_eq_bot_of_center hcenter] at h
+  rw [inf_centralizer_eq_bot_of_center_eq_bot hcenter] at h
   exact le_bot_iff.mp h
 
 private theorem barM_independent_right
@@ -78,7 +79,7 @@ private theorem barM_independent_right
     sup_le (barM_le_centralizer_barM_of_ne hd.mem₁ hd.mem₃ hne.2.1)
       (barM_le_centralizer_barM_of_ne hd.mem₂ hd.mem₃ hne.2.2)
   have h := inf_le_inf_left (c := barM M L₃) hle
-  rw [inf_centralizer_eq_bot_of_center hcenter] at h
+  rw [inf_centralizer_eq_bot_of_center_eq_bot hcenter] at h
   exact le_bot_iff.mp h
 
 private theorem nonempty_barM_centralizer_mulEquiv
@@ -136,7 +137,7 @@ private theorem commutator_mem_jSub_inf_pCoreOf
   have hcore : ⟨b, hbM⟩ * m * ⟨b, hbM⟩⁻¹ * m⁻¹ ∈ CFSG.pCore 2 ↥M :=
     (QuotientGroup.eq_one_iff _).mp hqmk
   have hcommCore : b * (m : G) * b⁻¹ * (m : G)⁻¹ ∈ CFSG.Open.pCoreOf 2 M := by
-    have h := (CFSG.mem_openPCoreOf_iff (⟨b, hbM⟩ * m * ⟨b, hbM⟩⁻¹ * m⁻¹)).mpr hcore
+    have h := (RankThree.PartTwo.Sec17.PropU.pu_mem_pCoreOf_iff (⟨b, hbM⟩ * m * ⟨b, hbM⟩⁻¹ * m⁻¹)).mpr hcore
     simpa using h
   have hbNJ : b ∈ Subgroup.normalizer (jSub M H : Set G) := TwelveFiveData.le_normalizer_jSub hd hbM
   have hcommJ : b * (m : G) * b⁻¹ * (m : G)⁻¹ ∈ jSub M H := by
@@ -173,7 +174,7 @@ private theorem exists_coprime_mul_mem_centralizer
   have hbNO : b ∈ Subgroup.normalizer (CFSG.Open.pCoreOf 2 M : Set G) :=
     CFSG.LieType.BorelTits.le_normalizer_pCoreOf 2 M hbM
   have hbNQ : b ∈ Subgroup.normalizer (Q : Set G) :=
-    CFSG.RankThreeCoreUniqueness.Helpers.common_normalizer_le_normalizer_inf (Subgroup.zpowers b)
+    SignalizerFunctor.Helpers.normalizer_inf_of_le (Subgroup.zpowers b)
       (jSub M H) (CFSG.Open.pCoreOf 2 M) (Subgroup.zpowers_le.mpr hbNJ)
       (Subgroup.zpowers_le.mpr hbNO) (Subgroup.mem_zpowers b)
   exact CFSG.LocalAnalysis.RankThreeTheoremC.exists_mul_mem_centralizer_of_coprime hb hbNQ hcop hq
@@ -208,7 +209,7 @@ private theorem exists_mem_centralizerInJ_of_mem_barM_centralizer
     exact hqC
   have hcJ : q * (m : G) ∈ jSub M H := (jSub M H).mul_mem hqJ hmJ'
   have hqcore : (⟨q, hqM⟩ : ↥M) ∈ CFSG.pCore 2 ↥M :=
-    (CFSG.mem_openPCoreOf_iff (⟨q, hqM⟩ : ↥M)).mp hqQ.2
+    (RankThree.PartTwo.Sec17.PropU.pu_mem_pCoreOf_iff (⟨q, hqM⟩ : ↥M)).mp hqQ.2
   have hq1 : QuotientGroup.mk' (CFSG.pCore 2 ↥M) (⟨q, hqM⟩ : ↥M) = 1 :=
     (QuotientGroup.eq_one_iff _).mpr hqcore
   refine ⟨⟨q * (m : G), hcB, hcJ⟩, ?_⟩

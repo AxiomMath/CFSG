@@ -16,9 +16,9 @@ public import CFSG.LocalAnalysis.ComponentInitial.CommutingBlock
 public import CFSG.LocalAnalysis.SectionRank.Framework.SylowRank
 public import CFSG.Quasithin.Background.B15P4LayerDict
 public import CFSG.Quasithin.Background.B1MoreNineG
-public import CFSG.Sporadic.M23.M23Group
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.PFchapter1section1.proposition_4_c
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.SE.Proposition82
+import CFSG.Mathlib.Algebra.Group.Monoid
 
 public section
 
@@ -27,11 +27,6 @@ namespace CertificateChecks.KernelSlpRel
 open CFSG.KC.Enum CFSG.KS.SlpRel CFSG.KS.Mat3 CFSG.KD.Fi23M CFSG.Sporadic.Fi23
 open CFSG.HardMathSupport.Cooperstein.Coordinator.FFSporadic
 open CFSG.HardMathSupport.Meierfrankenfeld.FFToolkit
-
-theorem pow_three_of_word' {G : Type*} [Monoid G] {g : G} (h : g * (g * g) = 1) :
-    g ^ 3 = 1 := by
-  rw [← h]
-  simp only [pow_succ, pow_zero, one_mul, mul_assoc]
 
 theorem mem_fiRelsK_I {i : ℕ} (hi : i < 4) {q : List ℕ × List ℕ} (hq : q ∈ fiRelsI i) :
     q ∈ fiRelsK := by
@@ -58,12 +53,12 @@ theorem fi23_cfg_of_rels {G : Type*} [Group G] (r : ℕ → G)
   have hyp : ∀ i : Fin 4, r (fiHeisY i) ^ 3 = 1 := fun i => by
     have := hI i (u := [fiHeisY i, fiHeisY i, fiHeisY i]) (v := []) (by simp [fiRelsI])
     simp only [List.map_cons, List.map_nil, List.prod_cons, List.prod_nil, mul_one] at this
-    exact pow_three_of_word' this
-  refine ⟨⟨fun i => ?_, pow_three_of_word' hz3, fun i => ?_, fun i => ?_, fun i => ?_,
+    exact CFSG.pow_three_of_word this
+  refine ⟨⟨fun i => ?_, CFSG.pow_three_of_word hz3, fun i => ?_, fun i => ?_, fun i => ?_,
     fun i j => ?_, fun i j hij => ?_, fun i j hij => ?_, hz⟩, hyp⟩
   · have := hI i (u := [fiHeisX i, fiHeisX i, fiHeisX i]) (v := []) (by simp [fiRelsI])
     simp only [List.map_cons, List.map_nil, List.prod_cons, List.prod_nil, mul_one] at this
-    exact pow_three_of_word' this
+    exact CFSG.pow_three_of_word this
   · have := hI i (u := [fiHeisX i, fiHeisZ]) (v := [fiHeisZ, fiHeisX i]) (by simp [fiRelsI])
     simp only [List.map_cons, List.map_nil, List.prod_cons, List.prod_nil, mul_one] at this
     exact this
@@ -116,7 +111,7 @@ theorem fiSlpK_conj {m3 : Nat → Nat → Nat → Nat → Nat → Nat → Nat �
           [a, b] prog ps ne) = true) :
     CFSG.KC.SlpRel.slpRelK strictB (m3 (nat_lit 253) (nat_lit 64009) lo₀ ci₀ rm₀) one₀ Nat.beq nz
       [mt (nat_lit 0), mt (nat_lit 1)] prog ps ne = true := by
-  simp only [strictB_eq] at h
+  simp only [CFSG.KC.C690.gcSB] at h
   exact h
 
 section Model
@@ -182,7 +177,7 @@ theorem fi23_heis_of_seeds {H : Type*} [Group H] (hφ : Function.Injective φ) {
   have hs := slpRelK_sound (Rep := Fi23Rep φ) (frc := strictB)
     (mul := CFSG.KC.Ord.mul3s (nat_lit 253) (nat_lit 64009) LO CI RM) (one := ONE) (eq := Nat.beq)
     (nz := fiNZ) (init := [MT 0, MT 1]) (gens := [gA, gB])
-    (fun _ _ _ _ hX hY => fi23Rep_mul hX hY) fi23Rep_one strictB_eq
+    (fun _ _ _ _ hX hY => fi23Rep_mul hX hY) fi23Rep_one CFSG.KC.C690.gcSB
     (fun _ _ _ _ hX hY e => hφ (by rw [← hX.2, ← hY.2, Nat.eq_of_beq_eq_true e]))
     (fun _ _ hX hz => fiNZ_spec hX hz) (fi23_hinit hA hB) hc
   exact fi23_cfg_exists_of_rels f hf _ hs.1 (hs.2 _ List.mem_cons_self)

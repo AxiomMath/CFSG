@@ -3,6 +3,9 @@ module
 public import CFSG.LocalAnalysis.ComponentClassification.Asc75T4Layer
 public import CFSG.LocalAnalysis.SectionRank.PRank
 public import CFSG.LocalAnalysis.ComponentClassification.Asc75T4Basic
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.FeitThompson.OddOrderTheorem
+import CFSG.Shared.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -28,10 +31,6 @@ theorem HasFourGroup.even_card {X : Subgroup G} (h : HasFourGroup X) : Even (Nat
   obtain ⟨E, hEX, -, hE4⟩ := h
   exact even_iff_two_dvd.mpr ((show 2 ∣ Nat.card E by rw [hE4]; norm_num).trans
     (card_dvd_of_le hEX))
-
-omit [Finite G] in
-theorem isPGroup_of_sq_eq_one {E : Subgroup G} (hE : ∀ e ∈ E, e ^ 2 = 1) : IsPGroup 2 E :=
-  fun e => ⟨1, Subtype.ext (by simpa using hE e e.2)⟩
 
 theorem hasFourGroup_of_one_lt_pRank {X : Subgroup G} (h : 1 < CFSG.Open.pRank 2 X) :
     HasFourGroup X := by
@@ -64,7 +63,7 @@ theorem mem_of_two_element_of_le_sup {B Y O : Subgroup G} (hYB : Y ≤ B) (hO : 
       rw [← coe_mul_of_left_le_normalizer_right Y O hYO]
       exact v.2
     obtain ⟨y, hy, o, ho, hyo⟩ := Set.mem_mul.mp hv
-    have hyV : y ∈ V := mem_sup_left hy
+    have hyV : y ∈ V := Subgroup.mem_sup_left hy
     have hveq : v = ⟨y, hyV⟩ * ⟨o, hOV ho⟩ := Subtype.ext hyo.symm
     have hy1 : QuotientGroup.mk' W ⟨y, hyV⟩ = 1 := by
       rw [QuotientGroup.mk'_apply, QuotientGroup.eq_one_iff]
@@ -161,9 +160,9 @@ theorem le_normalizer_sup_oddCoreIn {M U Y : Subgroup G} (hUM : U ≤ M)
       have h : (MulAut.conj u).toMonoidHom y = (u * y * u⁻¹ * y⁻¹) * y := by
         simp [mul_assoc]
       rw [h]
-      exact mul_mem (mem_sup_right (hc u hu y hy)) (mem_sup_left hy)
+      exact mul_mem (Subgroup.mem_sup_right (hc u hu y hy)) (Subgroup.mem_sup_left hy)
     · rintro _ ⟨o, ho, rfl⟩
-      refine mem_sup_right ?_
+      refine Subgroup.mem_sup_right ?_
       have := normalIn_le_normalizer (oddCoreIn_normalIn M) (hUM hu)
       simpa using (mem_normalizer_iff.mp this o).mp ho
   have heq : V.map (MulAut.conj u).toMonoidHom = V :=
@@ -215,7 +214,7 @@ theorem mem_sup_oddCoreIn_of_mk_mem {X : Subgroup G} {m : M}
   have h2 : (m : G) = (x : G) * ((x⁻¹ * m : M) : G) := by
     simp
   rw [h2]
-  exact mul_mem (mem_sup_left hx) (mem_sup_right ⟨_, h1, rfl⟩)
+  exact mul_mem (Subgroup.mem_sup_left hx) (Subgroup.mem_sup_right ⟨_, h1, rfl⟩)
 
 omit [Finite G] in
 theorem commutator_mem_oddCoreIn {X Y : Subgroup G} (hXM : X ≤ M) (hYM : Y ≤ M)
@@ -244,14 +243,6 @@ theorem exists_involution_mk_mem {C : Subgroup (M ⧸ CFSG.Assembly.oddCore M)}
   exact ⟨m, by rwa [Subgroup.orderOf_mk] at hm2, hm⟩
 
 end Image
-
-theorem even_card_of_isComponent {A : Type*} [Group A] [Finite A] {C : Subgroup A}
-    (hC : CFSG.IsComponent C) : Even (Nat.card C) := by
-  by_contra hodd
-  have hs : Group.IsSolvable C := CFSG.FeitThompson.isSolvable_of_odd_natCard _ (Nat.not_even_iff_odd.mp hodd)
-  have : Nontrivial C := CFSG.LocalCores.isQuasisimple_nontrivial hC.1
-  have : Group.IsPerfect C := hC.1.1
-  exact Group.IsPerfect.not_isSolvable C hs
 
 theorem exists_component_or_commutator_eq_bot {A : Type*} [Group A] [Finite A]
     {M₁ M₂ : Subgroup A} (h₁ : M₁.IsSubnormal) (hs : CFSG.layer M₁ = ⊤) (h₂ : M₂.IsSubnormal) :
@@ -309,12 +300,12 @@ theorem eq_or_normalizes_of_quotImage {A B M X Y : Subgroup G} (hA : TightlyEmbe
     obtain ⟨F, hFY, hF, hF4⟩ := hY4
     have hEB : E ≤ normalizer (B : Set G) :=
       le_normalizer_of_le_normalizer_sup hB hYB hYe hOodd (hYM.trans hOn) hOB
-        (isPGroup_of_sq_eq_one hE)
+        (AGLEmbeddingD2.Tits.GN516.isPGroup_two_of_sq hE)
         (le_normalizer_sup_oddCoreIn (hEX.trans hXM) fun u hu y hy =>
           commutator_mem_oddCoreIn hXM hYM hcomm u (hEX hu) y hy)
     have hFA : F ≤ normalizer (A : Set G) :=
       le_normalizer_of_le_normalizer_sup hA hXA hXe hOodd (hXM.trans hOn) hOA
-        (isPGroup_of_sq_eq_one hF)
+        (AGLEmbeddingD2.Tits.GN516.isPGroup_two_of_sq hF)
         (le_normalizer_sup_oddCoreIn (hFY.trans hYM) fun u hu x hx =>
           commutator_mem_oddCoreIn hYM hXM (by rw [commutator_comm]; exact hcomm) u (hFY hu) x hx)
     exact ⟨hIBA ⟨E, le_inf (hEX.trans hXA) hEB, hE, hE4⟩,

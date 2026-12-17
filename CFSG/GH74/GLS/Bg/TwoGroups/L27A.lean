@@ -2,6 +2,8 @@ module
 
 public import CFSG.GH74.GLS.Bg.TwoGroups.L23T
 public import CFSG.GH74.GLS.Bg.TwoGroups.L26Cop
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.FieldTheory.Normal.Defs_2
 
 public section
 
@@ -46,11 +48,6 @@ theorem aut_pow_three {C : Type} [Group C] [Finite C] (hC : Nat.card C ≤ 8) (�
 variable {T : Type} [Group T] [Finite T]
 
 omit [Finite T] in
-theorem mem_cent {t g : T} : g ∈ Subgroup.centralizer ({t} : Set T) ↔ t * g = g * t := by
-  rw [Subgroup.mem_centralizer_singleton_iff]
-  exact eq_comm
-
-omit [Finite T] in
 theorem conj_comm_of_fix (t : T) (α : MulAut T) (hαt : α t = t) :
     α * MulAut.conj t = MulAut.conj t * α := by
   refine MulEquiv.ext fun g => ?_
@@ -61,7 +58,7 @@ omit [Finite T] in
 theorem cent_inv (t : T) (α : MulAut T) (hαt : α t = t) :
     ∀ c ∈ Subgroup.centralizer ({t} : Set T), α c ∈ Subgroup.centralizer ({t} : Set T) := by
   intro c hc
-  rw [mem_cent] at hc ⊢
+  rw [sixK_mem_cent_iff] at hc ⊢
   have := congrArg α hc
   rw [map_mul, map_mul, hαt] at this
   exact this
@@ -80,7 +77,7 @@ theorem alpha_cube (hp : IsPGroup 2 T) (t : T) (ht2 : t * t = 1)
   have h3 : ∀ g : T, MulAut.conj t g = g → (α ^ 3) g = g := by
     intro g hg
     have hgC : g ∈ C := by
-      rw [hCdef, mem_cent]
+      rw [hCdef, sixK_mem_cent_iff]
       rw [MulAut.conj_apply] at hg
       calc t * g = (t * g * t⁻¹) * t := by group
         _ = g * t := by rw [hg]
@@ -120,10 +117,10 @@ theorem exists_E (h : Hyp7 T t α) : ∃ E : Subgroup T, Cfg7 T t α E := by
   classical
   have hp := h.p2
   set C := Subgroup.centralizer ({t} : Set T) with hCdef
-  have htC : t ∈ C := mem_cent.mpr rfl
+  have htC : t ∈ C := sixK_mem_cent_iff.mpr rfl
   have hinv : ∀ c ∈ C, α c ∈ C := cent_inv t α h.αt
   have hcomm : ∀ a ∈ C, ∀ b ∈ C, a * b = b * a := fun a ha b hb =>
-    h.Cab a b (mem_cent.mp ha) (mem_cent.mp hb)
+    h.Cab a b (sixK_mem_cent_iff.mp ha) (sixK_mem_cent_iff.mp hb)
   let _ : CommGroup ↥C :=
     { (inferInstance : Group ↥C) with mul_comm := fun a b => Subtype.ext (hcomm a a.2 b b.2) }
   let β : MulAut ↥C := L23.xRes α C hinv
@@ -137,7 +134,7 @@ theorem exists_E (h : Hyp7 T t α) : ∃ E : Subgroup T, Cfg7 T t α E := by
     have h1 := congrArg (fun s : MulAut ↥C => s c) hβ3
     rw [pow_three] at h1
     exact h1
-  have hsq : ∀ c : ↥C, c * c = 1 := fun c => Subtype.ext (h.C2 c (mem_cent.mp c.2))
+  have hsq : ∀ c : ↥C, c * c = 1 := fun c => Subtype.ext (h.C2 c (sixK_mem_cent_iff.mp c.2))
   let ν : ↥C →* ↥C :=
     { toFun := fun c => c * β c * β (β c)
       map_one' := by simp
@@ -190,7 +187,7 @@ theorem exists_E (h : Hyp7 T t α) : ∃ E : Subgroup T, Cfg7 T t α E := by
     · exact conj_comm_of_fix t α h.αt
     · intro g hg
       have hgC : g ∈ C := by
-        rw [hCdef, mem_cent]
+        rw [hCdef, sixK_mem_cent_iff]
         rw [MulAut.conj_apply] at hg
         calc t * g = (t * g * t⁻¹) * t := by group
           _ = g * t := by rw [hg]
@@ -236,7 +233,7 @@ theorem exists_E (h : Hyp7 T t α) : ∃ E : Subgroup T, Cfg7 T t α E := by
       CE := ?_ }
   · intro e he
     obtain ⟨c, -, rfl⟩ := (hmemE e).mp he
-    exact mem_cent.mp c.2
+    exact sixK_mem_cent_iff.mp c.2
   · rw [Subgroup.card_map_of_injective C.subtype_injective]
     exact hker4
   · intro e he
@@ -255,7 +252,7 @@ theorem exists_E (h : Hyp7 T t α) : ∃ E : Subgroup T, Cfg7 T t α E := by
     rw [hc', hνt] at hc
     exact htC1 hc
   · intro c hc
-    have hcC : c ∈ C := mem_cent.mpr hc
+    have hcC : c ∈ C := sixK_mem_cent_iff.mpr hc
     let c' : ↥C := ⟨c, hcC⟩
     have hν_mem : ν c' ∈ fixSub β := by rw [← hrange]; exact ⟨c', rfl⟩
     have hcases : ∀ w ∈ fixSub β, w = 1 ∨ w = tC := by

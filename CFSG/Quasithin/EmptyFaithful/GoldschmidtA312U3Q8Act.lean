@@ -2,6 +2,8 @@ module
 
 public import CFSG.Quasithin.EmptyFaithful.GoldschmidtA312U3Q8Sub
 public import CFSG.Quasithin.EmptyFaithful.GoldschmidtA312U3Quasi
+import CFSG.Mathlib.GroupTheory.IsPerfect
+import CFSG.Shared.Mathlib.GroupTheory.IsPerfect
 
 public section
 
@@ -12,27 +14,6 @@ open Matrix CFSG.Assembly.LowTwoRank CFSG.Quasithin.A38c15 CFSG.ClassicalGroups.
 
 variable {p : ℕ} {K : Type} [Field K] {M : Subgroup ↥(StatedSU 3 (p ^ 1) K)}
   {H : Subgroup (GL (Fin 3) K)}
-
-theorem aut_eq_one_of_central_perfect' {H : Type*} [Group H] [hperf : Group.IsPerfect H]
-    (α : MulAut H) (hα : ∀ h : H, h⁻¹ * α h ∈ Subgroup.center H) : α = 1 := by
-  let φ : H →* Subgroup.center H :=
-    { toFun := fun h => ⟨h⁻¹ * α h, hα h⟩
-      map_one' := by ext; simp
-      map_mul' := fun h k => by
-        ext
-        have hz : h⁻¹ * α h ∈ Subgroup.center H := hα h
-        have := Subgroup.mem_center_iff.mp hz (k⁻¹)
-        simp only [Subgroup.coe_mul, _root_.mul_inv_rev, map_mul]
-        calc k⁻¹ * h⁻¹ * (α h * α k) = k⁻¹ * (h⁻¹ * α h) * α k := by group
-          _ = (h⁻¹ * α h) * k⁻¹ * α k := by rw [this]
-          _ = h⁻¹ * α h * (k⁻¹ * α k) := by group }
-  have hker : φ.ker = ⊤ := by
-    rw [eq_top_iff, ← hperf.commutator_eq_top]
-    exact Group.Abelianization.commutator_le_ker φ
-  ext h
-  have : φ h = 1 := (MonoidHom.mem_ker.mp (by rw [hker]; trivial))
-  have h2 : h⁻¹ * α h = 1 := congrArg Subtype.val this
-  exact (inv_mul_eq_one.mp h2).symm
 
 @[expose] noncomputable def qAct (h : QCtx p K M H) : ↥M →* MulAut (H ⧸ Subgroup.center H) :=
   (hessK_act h.norm).comp (M.equivMapOfInjective (StatedSU 3 (p ^ 1) K).subtype
@@ -52,7 +33,7 @@ theorem qAct_ker_comm (h : QCtx p K M H) {g : ↥M} (hg : qAct h g = 1) {x : GL 
   have hker : ĝ ∈ (hessK_act h.norm).ker := hg
   set α : MulAut ↥H := hessK_conj h.norm ĝ with hα
   have hα1 : α = 1 := by
-    apply aut_eq_one_of_central_perfect'
+    apply RankThree.PartTwo.Sec15.Sylow155R1.mulAut_eq_one_of_central
     intro y
     rw [Subgroup.mem_center_iff]
     intro z

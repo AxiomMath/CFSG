@@ -6,6 +6,7 @@ public import CFSG.LocalAnalysis.ComponentClassification.GrSLitSol25
 public import CFSG.LocalAnalysis.ComponentClassification.GS82P10Centre
 import CFSG.GroupTheory.CommuteOfSqEqOne
 import CFSG.GroupTheory.CoprimeActionSupport.NormalSubgroupSylowJoin
+import CFSG.Shared.Mathlib.Algebra.Group.Basic
 
 public section
 
@@ -43,7 +44,7 @@ private theorem l34SuzOddPair_E1_isElemAbelian
   have ht2 : t * t = 1 := by rw [← sq, ← hS.orderOf_t, pow_orderOf_eq_one]
   have hVea : Open.IsElemAbelian 2 V := by
     have h := Open.IsElemAbelian.closure_of_commute (p := 2) (s := (V : Set G))
-      (fun x hx y hy => CFSG.commute_of_sq_eq_one
+      (fun x hx y hy => mul_comm_of_sq
         (by rw [pow_two]; exact hD.mul_self x hx)
         (by rw [pow_two]; exact hD.mul_self y hy)
         (by rw [pow_two]; exact hD.mul_self (x * y) (V.mul_mem hx hy)))
@@ -55,7 +56,7 @@ private theorem l34SuzOddPair_E1_isElemAbelian
     exact Subgroup.mem_centralizer_iff.mp hS.t_mem v (hD.le_A hv)
   have hVt_ea : Open.IsElemAbelian 2 (V ⊔ zpowers t) :=
     Open.IsElemAbelian.sup_of_commute hVea
-      (Open.isElemAbelian_zpowers (by rw [pow_two]; exact ht2)) fun v hv w hw =>
+      (Quasithin.isElemAbelian_zpowers_of_pow_eq_one (by rw [pow_two]; exact ht2)) fun v hv w hw =>
         Subgroup.mem_centralizer_iff.mp ((Subgroup.zpowers_le.mpr htV) hw) v hv
   have hE1_ea : Open.IsElemAbelian 2 E₁ := hVt_ea.mono hP.le_sup
   have hE1t : E₁ ≤ Subgroup.centralizer ({t} : Set G) := by
@@ -97,7 +98,7 @@ private theorem l34SuzOddPair_F_elemAbelian
       _ = (t * a * t) * x := by group
   have hF_ea : Open.IsElemAbelian 2 (E₁ ⊔ Subgroup.zpowers (t * a * t⁻¹)) := by
     refine Open.IsElemAbelian.sup_of_commute hE1_ea
-      (Open.isElemAbelian_zpowers (by rw [pow_two]; exact ha'2)) ?_
+      (Quasithin.isElemAbelian_zpowers_of_pow_eq_one (by rw [pow_two]; exact ha'2)) ?_
     intro x hx y hy
     exact Subgroup.mem_centralizer_iff.mp
       ((Subgroup.zpowers_le.mpr (Subgroup.mem_centralizer_iff.mpr
@@ -335,8 +336,8 @@ private theorem l34SuzOddPair_closure_data
   have hpair_ea : Open.IsElemAbelian 2 (Subgroup.closure ({a, a'} : Set G)) := by
     rw [hpair_eq]
     refine Open.IsElemAbelian.sup_of_commute
-      (Open.isElemAbelian_zpowers (by rw [pow_two]; exact ha2))
-      (Open.isElemAbelian_zpowers (by rw [pow_two]; exact ha'2)) ?_
+      (Quasithin.isElemAbelian_zpowers_of_pow_eq_one (by rw [pow_two]; exact ha2))
+      (Quasithin.isElemAbelian_zpowers_of_pow_eq_one (by rw [pow_two]; exact ha'2)) ?_
     intro x hx y hy
     obtain ⟨m, hm⟩ := Subgroup.mem_zpowers_iff.mp hx
     obtain ⟨n, hn⟩ := Subgroup.mem_zpowers_iff.mp hy
@@ -500,7 +501,7 @@ private theorem l34SuzOddPair_J_data
   have haa'_notin : a * a' ∉ E₁ := l34SuzOddPair_aa'_notin hP haa' ha'
   have hJ_ea : Open.IsElemAbelian 2 (E₁ ⊔ Subgroup.zpowers (a * a')) := by
     refine Open.IsElemAbelian.sup_of_commute hE1_ea
-      (Open.isElemAbelian_zpowers (by rw [pow_two]; exact hd2)) ?_
+      (Quasithin.isElemAbelian_zpowers_of_pow_eq_one (by rw [pow_two]; exact hd2)) ?_
     intro x hx y hy
     exact Subgroup.mem_centralizer_iff.mp
       ((Subgroup.zpowers_le.mpr
@@ -554,7 +555,7 @@ private theorem l34SuzOddPair_step0
   have hVX : V ≤ Subgroup.centralizer ({u} : Set G) := by
     intro v hv
     rw [Subgroup.mem_centralizer_singleton_iff]
-    exact CFSG.commute_of_sq_eq_one
+    exact mul_comm_of_sq
       (by rw [pow_two]; exact hD.mul_self v hv)
       (by rw [pow_two]; exact hD.mul_self u hu)
       (by rw [pow_two]; exact hD.mul_self (v * u) (V.mul_mem hv hu))
@@ -631,7 +632,7 @@ private theorem l34SuzOddPair_OP_le_ZP
     have hnotmem : e ∉ Subgroup.center G :=
       CFSG.ComponentClassification.GrSLit.GrS5.not_mem_center_of_ne_one hnonab he1
     have htop : Subgroup.centralizer ({e} : Set G) ≠ ⊤ :=
-      CFSG.ComponentClassification.GrSLit.GrS5.centralizer_ne_top_of_not_mem_center hnotmem
+      centralizer_ne_top_of_not_mem_center hnotmem
     exact CFSG.ComponentClassification.GrSLit.GrS5.commutator_oddCore_pLayer_le
       hSch hU hheld hKproper hu2 hP.le_centralizer hP.isPComponent
       (Subgroup.mem_centralizer_singleton_iff.mp (hFX he)).symm htop

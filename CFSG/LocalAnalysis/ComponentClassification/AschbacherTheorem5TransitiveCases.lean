@@ -2,6 +2,9 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.AschbacherTheorem5TransitiveFactor
 public import CFSG.LocalAnalysis.ComponentClassification.AschbacherKnownGroupLemma39
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
 
 public section
 
@@ -27,7 +30,7 @@ theorem normalizer_le_normalizer_centralizing {x : Fin r}
     Subgroup.normalizer (D : Set G) ≤
       Subgroup.normalizer (centralizing D (Abar x) : Set G) := by
   intro h hh
-  apply AschbacherToolkit.mem_normalizer_of_conj_le
+  apply mem_normalizer_of_forall
   intro y hy
   obtain ⟨hyD, hyc⟩ := (mem_centralizing_iff _ y).mp hy
   refine (mem_centralizing_iff _ _).mpr ⟨(Subgroup.mem_normalizer_iff.mp hh y).mp hyD, ?_⟩
@@ -83,7 +86,7 @@ theorem not_central_outside (hC : Counterexample G D r Abar)
   have hzb1 : zb ≠ 1 := fun h => hzbY (h ▸ (bar D Ay).one_mem)
   have hzb2 : zb ^ 2 = 1 := by
     rw [hzbdef, ← map_pow, show (⟨z, hzH⟩ : H) ^ 2 = 1 from
-      Subtype.ext (TwoGroups.sq_eq_one_of_orderOf hz), map_one]
+      Subtype.ext (sq_eq_one_of_orderOf hz), map_one]
   have hzbAy : zb ∈ Subgroup.centralizer (bar D Ay : Set (Bar D)) :=
     (centralizes_iff_mem_centralizer D Ay (preimage_le D _) ⟨z, hzH⟩).mp
       (centralizes_of_mem_centralizing (factor_le_centralizing hC.hyp.hcomm (Ne.symm hxy) hzx))
@@ -122,9 +125,9 @@ theorem not_central_outside (hC : Counterexample G D r Abar)
       · exact Or.inr (Or.inl h)
     have hzbR : zb ∈ R := by
       have hz2 : IsPGroup 2 (Subgroup.zpowers zb) :=
-        AschbacherToolkit.isPGroup_zpowers_of_orderOf_eq_two (orderOf_eq_prime hzb2 hzb1)
+        isPGroup_zpowers_of_orderOf_two (orderOf_eq_prime hzb2 hzb1)
       have hsup : IsPGroup 2 (R ⊔ Subgroup.zpowers zb : Subgroup (Bar D)) := by
-        refine isPGroup_sup_of_commute hR.isPGroup hz2 fun u hu v hv => ?_
+        refine isPGroup_sup_of_commutes hR.isPGroup hz2 fun u hu v hv => ?_
         obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.mp hv
         have hc : u * zb = zb * u := (Subgroup.mem_centralizer_iff.mp hzbC) u (hR.le hu)
         exact ((Commute.zpow_right hc k)).eq
@@ -148,7 +151,7 @@ theorem not_central_outside (hC : Counterexample G D r Abar)
     have : IsSimpleGroup PSL(2, GaloisField 2 n) := Exclusion.psl_simple hn
     have : IsSimpleGroup M := e.isSimpleGroup
     have hzbM : zb ∈ M := Linear.le_oTwoPrime (Subgroup.zpowers_le.mpr hzbQ)
-      (AschbacherToolkit.isPGroup_zpowers_of_orderOf_eq_two (orderOf_eq_prime hzb2 hzb1))
+      (isPGroup_zpowers_of_orderOf_two (orderOf_eq_prime hzb2 hzb1))
       (Subgroup.mem_zpowers zb)
     have hMQ : M ≤ bar D Q := Linear.oTwoPrime_le _
     have hzZ : (⟨zb, hzbM⟩ : M) ∈ Subgroup.center M := by
@@ -193,15 +196,15 @@ theorem not_dihedral (hC : Counterexample G D r Abar)
   obtain ⟨g, hg, T, hT, hT1⟩ := exists_nontrivial_overlap hC hin le_rfl hAb hHa
   have hTH : T ≤ H := hT.le.trans inf_le_right
   have hTAg : T ≤ rightConjugate A g := hT.le.trans inf_le_left
-  obtain ⟨t, htT, ht⟩ := exists_orderOf_eq_two hT.isPGroup hT1
+  obtain ⟨t, htT, ht⟩ := exists_orderOf_eq_two_of_isPGroup hT.isPGroup hT1
   have htH : t ∈ H := hTH htT
-  have hzt := AschbacherToolkit.isPGroup_zpowers_of_orderOf_eq_two ht
+  have hzt := isPGroup_zpowers_of_orderOf_two ht
   obtain ⟨xa, hxaA, hxa, hxat⟩ := exists_involution_centralized hzt
     (Subgroup.zpowers_le.mpr (hHa htH)) (factor_even hC.hyp a)
   have hcta : t * xa = xa * t := hxat t (Subgroup.mem_zpowers t)
-  have hzxa := AschbacherToolkit.isPGroup_zpowers_of_orderOf_eq_two hxa
+  have hzxa := isPGroup_zpowers_of_orderOf_two hxa
   have hW : IsPGroup 2 (Subgroup.zpowers t ⊔ Subgroup.zpowers xa : Subgroup G) := by
-    refine isPGroup_sup_of_commute hzt hzxa fun u hu v hv => ?_
+    refine isPGroup_sup_of_commutes hzt hzxa fun u hu v hv => ?_
     obtain ⟨m, rfl⟩ := Subgroup.mem_zpowers_iff.mp hu
     obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.mp hv
     exact (Commute.zpow_zpow hcta m k).eq
@@ -215,19 +218,19 @@ theorem not_dihedral (hC : Counterexample G D r Abar)
   have hxaH : xa ∈ H := hAH hxaA
   have hxbH : xb ∈ H := hBH hxbB
   have hCa : Subgroup.centralizer ({xa} : Set G) ≤ H :=
-    centralizer_le hC b ⟨1, by rw [pow_one]; exact TwoGroups.sq_eq_one_of_orderOf hxa⟩
-      (TwoGroups.ne_one_of_orderOf hxa) (centralizes_of_mem_centralizing (hAb hxaA))
+    centralizer_le hC b ⟨1, by rw [pow_one]; exact sq_eq_one_of_orderOf hxa⟩
+      (fendel_ne_one hxa) (centralizes_of_mem_centralizing (hAb hxaA))
   have hCb : Subgroup.centralizer ({xb} : Set G) ≤ H :=
-    centralizer_le hC a ⟨1, by rw [pow_one]; exact TwoGroups.sq_eq_one_of_orderOf hxb⟩
-      (TwoGroups.ne_one_of_orderOf hxb) (centralizes_of_mem_centralizing (hBa hxbB))
+    centralizer_le hC a ⟨1, by rw [pow_one]; exact sq_eq_one_of_orderOf hxb⟩
+      (fendel_ne_one hxb) (centralizes_of_mem_centralizing (hBa hxbB))
   have hxab1 : toBar D ⟨xa, hxaH⟩ ≠ 1 := by
     intro h
     have hO := (toBar_eq_one_iff D _).mp h
-    exact TwoGroups.ne_one_of_orderOf hxa
-      (Strong.eq_one_of_mem_core_of_sq hO (TwoGroups.sq_eq_one_of_orderOf hxa))
+    exact fendel_ne_one hxa
+      (Strong.eq_one_of_mem_core_of_sq hO (sq_eq_one_of_orderOf hxa))
   have hxab2 : toBar D ⟨xa, hxaH⟩ ^ 2 = 1 := by
     rw [← map_pow, show (⟨xa, hxaH⟩ : H) ^ 2 = 1 from
-      Subtype.ext (TwoGroups.sq_eq_one_of_orderOf hxa), map_one]
+      Subtype.ext (sq_eq_one_of_orderOf hxa), map_one]
   have hxbC : toBar D ⟨xb, hxbH⟩ ∈ Subgroup.centralizer (bar D A : Set (Bar D)) :=
     (centralizes_iff_mem_centralizer D A (preimage_le D _) ⟨xb, hxbH⟩).mp
       (centralizes_of_mem_centralizing (hBa hxbB))
@@ -242,7 +245,7 @@ theorem not_dihedral (hC : Counterexample G D r Abar)
     (preimage_le D' _).trans Subgroup.le_normalizer
   have hA'b : A' ≤ centralizing D' (Abar' b) := factor_le_centralizing hC'.hyp.hcomm (Ne.symm hab)
   have hHa' : Subgroup.normalizer (D' : Set G) ≤ Subgroup.normalizer (A' : Set G) := by
-    rw [hH'eq, hA'eq, ← AschbacherTheorem3.rightConjugate_normalizer]
+    rw [hH'eq, hA'eq, ← AS81.rightConjugate_normalizer]
     exact AschbacherTheorem3.rightConjugate_le_rightConjugate hHa g
   have hg' : g⁻¹ ∉ Subgroup.normalizer (D' : Set G) := by
     rw [hH'eq, mem_rightConjugate_iff, show g * g⁻¹ * g⁻¹ = g⁻¹ by group]
@@ -252,8 +255,8 @@ theorem not_dihedral (hC : Counterexample G D r Abar)
     rw [hA'eq]
     exact hTAg htT
   have hCt : Subgroup.centralizer ({t} : Set G) ≤ Subgroup.normalizer (D' : Set G) :=
-    centralizer_le hC' b ⟨1, by rw [pow_one]; exact TwoGroups.sq_eq_one_of_orderOf ht⟩
-      (TwoGroups.ne_one_of_orderOf ht) (centralizes_of_mem_centralizing (hA'b htA'))
+    centralizer_le hC' b ⟨1, by rw [pow_one]; exact sq_eq_one_of_orderOf ht⟩
+      (fendel_ne_one ht) (centralizes_of_mem_centralizing (hA'b htA'))
   have hxaH' : xa ∈ Subgroup.normalizer (D' : Set G) :=
     hCt (Subgroup.mem_centralizer_singleton_iff.mpr hcta.symm)
   have hxbH' : xb ∈ Subgroup.normalizer (D' : Set G) :=
@@ -304,7 +307,7 @@ theorem not_dihedral (hC : Counterexample G D r Abar)
       toBar D' ⟨x, hxH'⟩ ^ 2 = 1 := by
     intro x hxH' hx
     rw [← map_pow, show (⟨x, hxH'⟩ : Subgroup.normalizer (D' : Set G)) ^ 2 = 1 from
-      Subtype.ext (TwoGroups.sq_eq_one_of_orderOf hx), map_one]
+      Subtype.ext (sq_eq_one_of_orderOf hx), map_one]
   have hcomm' : toBar D' ⟨xa, hxaH'⟩ * toBar D' ⟨xb, hxbH'⟩ =
       toBar D' ⟨xb, hxbH'⟩ * toBar D' ⟨xa, hxaH'⟩ := by
     rw [← map_mul, ← map_mul]
@@ -319,8 +322,8 @@ theorem not_dihedral (hC : Counterexample G D r Abar)
       calc xa * xb * (xa * xb) = xa * (xb * xa) * xb := by group
         _ = xa * (xa * xb) * xb := by rw [← hcab]
         _ = (xa * xa) * (xb * xb) := by group
-    rw [hydef, pow_two, hid, ← pow_two, ← pow_two, TwoGroups.sq_eq_one_of_orderOf hxa,
-      TwoGroups.sq_eq_one_of_orderOf hxb, one_mul]
+    rw [hydef, pow_two, hid, ← pow_two, ← pow_two, sq_eq_one_of_orderOf hxa,
+      sq_eq_one_of_orderOf hxb, one_mul]
   have hy1 : y ≠ 1 := by
     intro h
     have hxab : xb = xa := by
@@ -328,7 +331,7 @@ theorem not_dihedral (hC : Counterexample G D r Abar)
       have h1 : xb = xa⁻¹ := eq_inv_of_mul_eq_one_right h'
       have hxa1 : xa * xa = 1 := by
         rw [← pow_two]
-        exact TwoGroups.sq_eq_one_of_orderOf hxa
+        exact sq_eq_one_of_orderOf hxa
       rw [h1, inv_eq_of_mul_eq_one_left hxa1]
     apply hxab1
     refine Factor.no_central_involution hC.hyp a hR hRd (toBar_mem_bar D hxaA) ?_ hxab2
@@ -351,7 +354,7 @@ theorem not_dihedral (hC : Counterexample G D r Abar)
   set xab := toBar D ⟨xa, hxaH⟩ with hxabdef
   have hxabo : orderOf xab = 2 := orderOf_eq_prime hxab2 hxab1
   obtain ⟨R'', hR'', hxR''⟩ := AschbacherTheorem3.exists_isSylowOf_le
-    (AschbacherToolkit.isPGroup_zpowers_of_orderOf_eq_two hxabo)
+    (isPGroup_zpowers_of_orderOf_two hxabo)
     (Subgroup.zpowers_le.mpr (toBar_mem_bar D (h := ⟨xa, hxaH⟩) hxaA))
   obtain ⟨f⟩ := sylow_equiv hR hR''
   have hR''d : AschbacherTheorem3.IsDihedralTwoGroup R'' := isDihedral_of_equiv f.symm hRd

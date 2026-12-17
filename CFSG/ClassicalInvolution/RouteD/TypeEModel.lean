@@ -5,6 +5,7 @@ public import CFSG.ClassicalInvolution.RouteD.TypeERecog
 public import CFSG.ClassicalInvolution.RouteD.Perp
 public import CFSG.ClassicalInvolution.ModelFacts.StandardPairChevalley
 public import CFSG.ClassicalInvolution.WeakCT.DLDiagrams
+import CFSG.Mathlib.GroupTheory.IsPerfect
 
 public section
 

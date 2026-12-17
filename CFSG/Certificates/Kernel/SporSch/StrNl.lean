@@ -4,6 +4,7 @@ public import Init
 import all Init.Data.String.Search
 import all Init.Data.String.Slice
 import all Init.Data.String.Basic
+import all Init.Data.String.Slice.Pattern
 
 public section
 

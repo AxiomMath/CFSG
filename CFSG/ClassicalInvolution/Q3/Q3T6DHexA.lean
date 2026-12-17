@@ -47,15 +47,6 @@ section Pair
 
 variable {Ω : Set (Subgroup G)} {W : Subgroup G}
 
-theorem exists_zpowers_eq_inf_WGen (hΩ : HypOmegaGen Ω) (hW : W ∈ WSet Ω) {R : Subgroup G}
-    (hR : R ∈ DSet Ω W) : ∃ u : G, Subgroup.zpowers u = R ⊓ W := by
-  obtain ⟨K, hK, hRK⟩ := exists_isSylow2In_of_mem_RSet hR.1
-  have hcyc := (Q3CL.Thompson.inf_W_of_mem_D hΩ hW hR hK hRK).2.2.1
-  obtain ⟨g, hg⟩ := IsCyclic.exists_generator (α := ↥(R ⊓ W))
-  refine ⟨g, le_antisymm (Subgroup.zpowers_le.mpr g.2) fun x hx => ?_⟩
-  obtain ⟨k, hk⟩ := Subgroup.mem_zpowers_iff.mp (hg ⟨x, hx⟩)
-  exact ⟨k, congrArg Subtype.val hk⟩
-
 theorem eq_closure_pairGen (hΩ : HypOmegaGen Ω) (hW : W ∈ WSet Ω) {R : Subgroup G}
     (hR : R ∈ DSet Ω W) {u r : G} (hu : Subgroup.zpowers u = R ⊓ W) (hr : r ∈ R) (hrW : r ∉ W) :
     R = Subgroup.closure {u, r} := by

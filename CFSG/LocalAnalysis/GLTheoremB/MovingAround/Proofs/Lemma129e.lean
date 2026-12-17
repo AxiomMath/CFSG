@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.GLTheoremB.MovingAround.Proofs.Lemma116
 public import CFSG.LocalAnalysis.GLTheoremB.MovingAround.Proofs.Lemma129
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
 
 public section
 
@@ -11,13 +12,6 @@ open CFSG.LocalAnalysis.GLTheoremB.MovingAround.Lemma129
 open CFSG.HardMathSupport.Solomon.Coordinator (IsEkIn)
 open CFSG.HardMathSupport.Solomon.LocalBalance (barOf autBar barAut innerAut)
 open CFSG.HardMathSupport.Solomon.UniquenessMaximal (centralizer_barX_eq card_barX_of_isPGroup elemAbelian_barX)
-
-theorem three_pow_ge (u : ℕ) : 2 * u + 1 ≤ 3 ^ u := by
-  induction u with
-  | zero => simp
-  | succ k ih =>
-    rw [pow_succ]
-    omega
 
 theorem arith_big {p r t n : ℕ} (hp : 3 ≤ p) (hr : 2 ≤ r) (ht1 : 1 ≤ t) (ht : t < r)
     (hn : p ^ r ≤ n) : r + 1 ≤ t * (n / p ^ t) := by
@@ -291,7 +285,7 @@ theorem acl_cover (h23 : Input23_5) (h : Cex127 G m p B M E A N D)
     Subgroup.mem_centralizer_iff.1 (hPc hy) x hx
   have hPrank : CFSG.Open.pRank p Pb = CFSG.Open.pRank p P := by
     have h1 := card_barX_of_isPGroup hp hPN hPp
-    rw [hPbar, card_eq_pow_pRank hp hPbel, card_eq_pow_pRank hp hPel] at h1
+    rw [hPbar, Claims1116.card_eq_pow_pRank' hp hPbel, Claims1116.card_eq_pow_pRank' hp hPel] at h1
     exact (Nat.pow_right_injective hp.two_le) h1
   refine ⟨P, hPN, hPel, hPcomm, hPrank ▸ hrank, hPbar ▸ hPbK, fun hr => ?_⟩
   have hgen := glbCore_barX_le_barX_M h hPN hPel hPcomm hr

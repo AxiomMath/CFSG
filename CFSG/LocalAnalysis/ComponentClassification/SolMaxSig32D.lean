@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentClassification.SolMaxSigBoundA
+import CFSG.Mathlib.Data.Nat.Factorial.Basic
 
 public section
 
@@ -20,7 +21,7 @@ theorem exists_perm_of_fixed_component [Finite X] {M T : Subgroup X} {t : X}
     (θ : ↥M ⧸ pPrimeCore 2 ↥M ≃* alternatingGroup (Fin m)) :
     ∃ τ : Perm (Fin m),
       (T.subgroupOf M).map (θ.toMonoidHom.comp (QuotientGroup.mk' (pPrimeCore 2 ↥M))) ≤
-        fixAlt τ ∧ m - τ.support.card = k := by
+        fixAlt τ ∧ m - τ.supportFinset.card = k := by
   classical
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   set O := pPrimeCore 2 ↥M with hOdef
@@ -37,7 +38,7 @@ theorem exists_perm_of_fixed_component [Finite X] {M T : Subgroup X} {t : X}
   have hTMC : T ≤ M ⊓ centralizer ({t} : Set X) := le_inf hTM hTC
   have hT'perf : Group.IsPerfect ↥T' := by
     have : Group.IsPerfect ↥T :=
-      (Subgroup.isPerfect_iff).mpr (UnbalancedCorr.commutator_eq_of_isPComponent hTMC hTpc)
+      (Subgroup.isPerfect_iff).mpr (GH74.GLS.Stage2.Final.Thm6.L2011.perfect_of_pCompIn hTMC hTpc)
     exact Group.IsPerfect.ofSurjective (f := (subgroupOfEquivOfLe hTM).symm.toMonoidHom)
       (subgroupOfEquivOfLe hTM).symm.surjective
   have : IsSimpleGroup (alternatingGroup (Fin k)) :=
@@ -87,7 +88,7 @@ theorem exists_perm_of_fixed_component [Finite X] {M T : Subgroup X} {t : X}
     have h2 : Nontrivial (↥T' ⧸ pPrimeCore 2 ↥T') := LocalCores.isQuasisimple_nontrivial hT'q
     exact false_of_nontrivial_of_subsingleton (↥T' ⧸ pPrimeCore 2 ↥T')
   obtain ⟨eZ⟩ := GrSLit.nonempty_fusionZStar_equiv_of_surjective' fP hfP hT'q hPO
-  have hZT' := fusionZStar_eq_of_alt (by omega) eT'
+  have hZT' := EvenPump.fusionZStar_eq_of_alt (by omega) eT'
   let eTZ : ↥T' ⧸ Open.fusionZStar ↥T' ≃* alternatingGroup (Fin k) :=
     (QuotientGroup.quotientMulEquivOfEq hZT').trans eT'
   let ePk : ↥P ⧸ Open.fusionZStar ↥P ≃* alternatingGroup (Fin k) := eZ.symm.trans eTZ
@@ -117,8 +118,8 @@ theorem exists_perm_of_fixed_component [Finite X] {M T : Subgroup X} {t : X}
         rw [h1, nat_card_alternatingGroup, Nat.card_fin]
       have hcardm : Nat.card ↥P = m.factorial / 2 := by
         rw [hPtop, Subgroup.card_top, nat_card_alternatingGroup, Nat.card_fin]
-      have := eq_of_factorial_div_two_eq' (by omega) (by omega) (hcardm.symm.trans hcardP)
-      simp only [Perm.support_one, Finset.card_empty, Nat.sub_zero]
+      have := factorial_div_two_inj (by omega) (by omega) (hcardm.symm.trans hcardP)
+      simp only [Perm.supportFinset_one, Finset.card_empty, Nat.sub_zero]
       exact this
   ·
     set c : MulAut ↥M := M.normalizerMonoidHom ⟨t, htM⟩ with hcdef
@@ -146,7 +147,7 @@ theorem exists_perm_of_fixed_component [Finite X] {M T : Subgroup X} {t : X}
     set Fβ := fixedSubgroup β with hFβdef
     have hmemF : ∀ x : ↥M, x ∈ F ↔ (x : X) ∈ centralizer ({t} : Set X) := by
       intro x
-      rw [LocalAnalysis.ComponentInitial.mem_fixedSubgroup_iff, mem_centralizer_singleton_iff]
+      rw [CatFC.nfdc_mem_fixedSubgroup, mem_centralizer_singleton_iff]
       constructor
       · intro hx
         have h1 := congrArg Subtype.val hx
@@ -225,7 +226,7 @@ theorem exists_perm_of_fixed_component [Finite X] {M T : Subgroup X} {t : X}
       intro ω hω
       rw [Finset.mem_compl]
       intro hωτ
-      exact (Perm.mem_support.mp hω) (hsupp x hx ω (Perm.mem_support.mp hωτ))
+      exact (Perm.mem_supportFinset_iff.mp hω) (hsupp x hx ω (Perm.mem_supportFinset_iff.mp hωτ))
     ·
       set Φ := Finset.univ.filter fun x => τ x = x with hΦ
       have hΦ5 : 5 ≤ Nat.card ↥Φ := by
@@ -237,10 +238,10 @@ theorem exists_perm_of_fixed_component [Finite X] {M T : Subgroup X} {t : X}
       have eA : alternatingGroup ↥Φ ≃* alternatingGroup (Fin k) := eP.symm.trans ePk
       have h1 := card_of_mulEquiv_alt (by omega) eA
       rw [nat_card_alternatingGroup] at h1
-      have h2 := eq_of_factorial_div_two_eq' (by omega) (by omega) h1
+      have h2 := factorial_div_two_inj (by omega) (by omega) h1
       rw [Nat.card_eq_fintype_card, Fintype.card_coe] at h2
-      have hsupp' : τ.support = Finset.univ.filter fun x => ¬ τ x = x := rfl
-      have h3 : Φ.card + τ.support.card = m := by
+      have hsupp' : τ.supportFinset = Finset.univ.filter fun x => ¬ τ x = x := rfl
+      have h3 : Φ.card + τ.supportFinset.card = m := by
         rw [hsupp', hΦ, Finset.card_filter_add_card_filter_not, Finset.card_univ,
           Fintype.card_fin]
       omega

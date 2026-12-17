@@ -11,9 +11,6 @@ open Matrix CFSG.Open CFSG.Timmesfeld.ARS CFSG.Timmesfeld.ARS.CaseM CFSG.Timmesf
 
 variable {n : ℕ} {F : Type} [Field F]
 
-theorem tor_spForm_swap [CharP F 2] (u v : Fin n ⊕ Fin n → F) : spForm v u = spForm u v := by
-  rw [spForm_comm u v, CharTwo.neg_eq]
-
 theorem tor_spTrans_ne_one {a : Fin n ⊕ Fin n → F} (ha : a ≠ 0) {s : F} (hs : s ≠ 0) :
     spTrans a s ≠ 1 := by
   intro h

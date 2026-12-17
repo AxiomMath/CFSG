@@ -123,7 +123,7 @@ theorem burnsideF4m_genByTwoRest : burnsideF4j_GenByTwoInputRest := by
   intro κ f E _ Gp M₁ M₂ hyp hκ hf
   subst hf
   have := hyp.finite
-  obtain ⟨⟨S, hS, hB⟩, -⟩ := burnsideF4jb_parabolics ChF.nativeChartCompatibility hyp
+  obtain ⟨⟨S, hS, hB⟩, -⟩ := burnsideF4j_parabolics ChF.nativeChartCompatibility hyp
   have h2 := burnsideF4m_isPGroup_borel hyp hκ
   rw [hB] at h2
   exact burnsideF4m_oPPrime_eq_of_borel hS h2

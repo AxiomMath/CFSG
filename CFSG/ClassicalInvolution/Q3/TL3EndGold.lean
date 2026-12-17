@@ -67,69 +67,8 @@ theorem TightSylowStd.mem_commutator_centralizer (h : TightSylowStd R S t T) {B 
   rw [← hxy]
   exact Subgroup.commutator_mem_commutator (hS₀ x hx) (hS₀ y hy)
 
-theorem genFittingFStar_le_commutator [IsSimpleGroup (genFittingFStar G)]
-    (hnab : ∃ a b : genFittingFStar G, a * b ≠ b * a) :
-    genFittingFStar G ≤ ⁅genFittingFStar G, genFittingFStar G⁆ := by
-  have hFn : (genFittingFStar G).Normal := genFittingFStar_normal G
-  obtain ⟨a, b, hab⟩ := hnab
-  refine genFittingFStar_le_of_normal ⟨a, b, hab⟩ (by infer_instance)
-    (Subgroup.commutator_mem_commutator a.2 b.2) fun h1 => hab ?_
-  rw [commutatorElement_eq_one_iff_mul_comm] at h1
-  exact Subtype.ext h1
-
 section Gold
 
-
-theorem mem_of_stronglyClosed_abelian_fstar [IsSimpleGroup (genFittingFStar G)]
-    (hnab : ∃ a b : genFittingFStar G, a * b ≠ b * a) (hO : classicalInvolutionOddCore G = ⊥)
-    (T : Sylow 2 G) {A : Subgroup G} (hAT : A ≤ (T : Subgroup G)) (hAab : IsMulCommutative A)
-    (hcl : fusionStronglyClosed (A : Set G) (T : Subgroup G))
-    (hFA : genFittingFStar G ≤ Subgroup.normalClosure (A : Set G)) {x : G}
-    (hxT : x ∈ (T : Subgroup G)) (hxF : x ∈ genFittingFStar G) (hx2 : x * x = 1) : x ∈ A := by
-  obtain ⟨-, hb, -⟩ := CFSG.Milestones.cl_lit_goldschmidt_strongly_closed_abelian G T A hAT hAab hcl
-  set M : Subgroup G := Subgroup.normalClosure (A : Set G) with hM
-  set F : Subgroup G := genFittingFStar G with hFdef
-  have hMn : M.Normal := Subgroup.normalClosure_normal
-  have hFn : F.Normal := genFittingFStar_normal G
-  have hO' : goldschmidtOddCore G = ⊥ := hO
-  have hodd : goldschmidtOddCore ↥M = ⊥ :=
-    CFSG.Goldschmidt.G310.goldschmidtOddCore_eq_bot_of_isSubnormal hO' hMn.isSubnormal
-  set π := QuotientGroup.mk' (goldschmidtOddCore ↥M) with hπ
-  have hπinj : Function.Injective π := by
-    rw [← MonoidHom.ker_eq_bot_iff, QuotientGroup.ker_mk']
-    exact hodd
-  set K : Subgroup (↥M ⧸ goldschmidtOddCore ↥M) := (F.subgroupOf M).map π with hK
-  have hKn : K.Normal := (Subgroup.normal_subgroupOf).map π (QuotientGroup.mk'_surjective _)
-  let e : ↥K ≃* ↥F :=
-    (Subgroup.equivMapOfInjective (F.subgroupOf M) π hπinj).symm.trans
-      (Subgroup.subgroupOfEquivOfLe hFA)
-  have hKs : IsSimpleGroup ↥K := e.isSimpleGroup
-  have hKnab : ∃ a b : ↥K, a * b ≠ b * a := by
-    obtain ⟨a, b, hab⟩ := hnab
-    refine ⟨e.symm a, e.symm b, fun h' => hab (e.symm.injective ?_)⟩
-    rw [map_mul, map_mul, h']
-  obtain ⟨hquasi, -⟩ := CFSG.LocalCores.isQuasisimple_of_isSimpleGroup hKnab
-  have hcomp : IsComponentOf K ⊤ :=
-    ⟨le_top, IsSubnormal.step le_top inferInstance (IsSubnormal.refl ⊤),
-      Group.isPerfect_def.mp hquasi.1, hquasi.2.1⟩
-  have hKE : K ≤ goldschmidtLayer (↥M ⧸ goldschmidtOddCore ↥M) := le_sSup hcomp
-  set xm : ↥M := ⟨x, hFA hxF⟩ with hxm
-  have hxK : π xm ∈ K := Subgroup.mem_map.mpr ⟨xm, Subgroup.mem_subgroupOf.mpr hxF, rfl⟩
-  have hxsub : xm ∈ (T : Subgroup G).subgroupOf M := Subgroup.mem_subgroupOf.mpr hxT
-  have hy2 : π xm ^ 2 = 1 := by
-    have : xm ^ 2 = 1 := Subtype.ext (by simpa [sq] using hx2)
-    rw [← map_pow, this, map_one]
-  have hyc : π xm ∈ Subgroup.closure {u | u ∈ ((T : Subgroup G).subgroupOf M).map π ⊓
-      goldschmidtLayer (↥M ⧸ goldschmidtOddCore ↥M) ∧ u ^ 2 = 1} :=
-    Subgroup.subset_closure ⟨⟨Subgroup.mem_map.mpr ⟨xm, hxsub, rfl⟩, hKE hxK⟩, hy2⟩
-  have hyA : π xm ∈ (A.subgroupOf M).map π := by
-    rw [hb]
-    exact Subgroup.mem_sup_right hyc
-  obtain ⟨a, haA, hae⟩ := Subgroup.mem_map.1 hyA
-  have hax : a = xm := hπinj hae
-  have haA' : (a : G) ∈ A := Subgroup.mem_subgroupOf.1 haA
-  rw [hax] at haA'
-  exact haA'
 
 theorem TightSylowStd.mem_of_stronglyClosed_cStar [IsSimpleGroup (genFittingFStar G)]
     (hnab : ∃ a b : genFittingFStar G, a * b ≠ b * a) (hF : TightFStarOK G t)
@@ -159,12 +98,12 @@ theorem TightSylowStd.mem_of_stronglyClosed_cStar [IsSimpleGroup (genFittingFSta
     genFittingFStar_le_of_normal hnab Subgroup.normalClosure_normal
       (Subgroup.subset_normalClosure htS₂) ht1
   have hFA : genFittingFStar G ≤ Subgroup.normalClosure ((B ⊓ S₂ : Subgroup G) : Set G) :=
-    (genFittingFStar_le_commutator hnab).trans ((Subgroup.commutator_mono hFB hFS₂).trans hA2)
+    (CGT.PushingUpLit.SolKNA.R4.Gold.genFittingFStar_le_commutator hnab).trans ((Subgroup.commutator_mono hFB hFS₂).trans hA2)
   have hAab : IsMulCommutative ↥(B ⊓ S₂) :=
     ⟨⟨fun x y => Subtype.ext (Subgroup.mem_centralizer_iff.mp (hS₂C y.2.2) x x.2.1)⟩⟩
   have hAcl : fusionStronglyClosed ((B ⊓ S₂ : Subgroup G) : Set G) (T : Subgroup G) :=
     fun a ha g hg => ⟨hsc a ha.1 g hg, hS₂sc a ha.2 g hg⟩
-  exact (mem_of_stronglyClosed_abelian_fstar hnab hF.oddCore T (inf_le_left.trans hBT) hAab hAcl
+  exact (CGT.PushingUpLit.SolKNA.R4.Gold.mem_of_stronglyClosed_abelian_fstar hnab hF.oddCore T (inf_le_left.trans hBT) hAab hAcl
     hFA htT (h.datum.mem_genFittingFStar hF.oddCore) (t_mul_t h.datum)).1
 
 theorem TightSylowStd.false_of_stronglyClosed_cStar [IsSimpleGroup (genFittingFStar G)]

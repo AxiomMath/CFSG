@@ -10,7 +10,6 @@ import CFSG.OddTranspositions.PartThree.EightEight.SecondKind
 import CFSG.Timmesfeld.Bridge.OddTranspSecondKind
 import CFSG.OddTranspositions.PartThree.SixThreeGlobal
 import CFSG.GroupTheory.Commutator.ZPowersInvolution
-import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.External.Huppert.IV.theorem_5_4
 import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.SE.Proposition82Orbit
 import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.SE.Section11Lemma115Torus
 
@@ -92,7 +91,7 @@ theorem commute_conj_of_mk_ne (hS : Setup X E) {y y' c : X} (hy : y ∈ E) (hy' 
     have hsq : ((t * c * t⁻¹) * c) * ((t * c * t⁻¹) * c) = 1 := by
       rw [huc, ← hpow4, ← h4, pow_orderOf_eq_one]
     have hsq' : (t * c * t⁻¹ * c) ^ 2 = 1 := by simpa [pow_two] using hsq
-    simpa [t] using (commute_iff_mul_sq_eq_one hu2 hc2).mpr hsq'
+    simpa [t] using (commute_iff_sq_eq_one hu2 hc2).mpr hsq'
 
 theorem exists_conj_eq_of_mk_ne (h86 : Lemma8_6) (hS : Setup X E) {y y' c : X} (hy : y ∈ E)
     (hy' : y' ∈ E) (hc : c ∈ E) (hyy' : Commute y y') (hne : y ≠ y')

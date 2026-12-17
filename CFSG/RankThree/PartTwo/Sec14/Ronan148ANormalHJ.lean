@@ -15,6 +15,8 @@ import CFSG.RankThree.PartTwo.Sec14.Ronan148JHJTypes
 import CFSG.RankThree.PartTwo.Sec14.Ronan148VHJOver
 import CFSG.RankThree.PartTwo.Sec4.Ronan148VL37
 import CFSG.RankThree.PartTwo.Sec4.Ronan148VON
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -287,15 +289,15 @@ theorem hj_frame148
   have hYdC : img148 A Y Yd ≤ Subgroup.centralizer {dα} := hYdeq ▸ inf_le_right
   have h3YB : 3 ∣ Nat.card YB := by
     rw [Subgroup.card_eq_card_quotient_mul_card_subgroup (aschbacherSolvableCore 3 ↥YB),
-      HJRes2.card_of_isTripleCover_six hYB6]
+      Res7DescFix.card_eq_of_isTripleCover_a6 hYB6]
     exact Dvd.dvd.mul_right (by norm_num) _
   have hYBα : img148 A Y YB = img148 A Y Yd := by
     refine Subgroup.eq_of_le_of_card_ge (img148_mono hYBYd) ?_
     have h1 := card_theta_quot_le_card_img148 (A := A) (Y := Y) hYBM
-      (isPerfect_of_mem_thetaComponentsIn hYB) (Sec6.isQuasisimple_of_mem_thetaComponentsIn hYB)
+      (isPerfect_of_mem_thetaComponentsIn hYB) (Sec18.quasisimple_of_mem_thetaComponentsIn hYB)
       h3YB
-    rw [HJRes2.card_of_isTripleCover_six hYB6] at h1
-    rw [HJRes2.card_of_isTripleCover_six hYd6]
+    rw [Res7DescFix.card_eq_of_isTripleCover_a6 hYB6] at h1
+    rw [Res7DescFix.card_eq_of_isTripleCover_a6 hYd6]
     exact h1
   have hYdb : img148 A Y Yd ≤ img148 A Y (Y ⊓ Subgroup.centralizer ({b} : Set G)) := by
     rw [← hYBα]
@@ -415,7 +417,7 @@ theorem hj_frame148
       have hRX : img148 A Y R ≤ img148 A Y (deltaZero A (lB A) Y) :=
         img148_mono (le_deltaZero hR hRY)
       have hReq : img148 A Y R = ⁅img148 A Y R, img148 A Y A⁆ := by
-        rw [← HJRes2.img148_commutator_eq hRM le_sup_right, ← hR.2]
+        rw [← Item148PtRes.img148_commutator hRM le_sup_right, ← hR.2]
       rw [hReq, Subgroup.commutator_le]
       intro q hq a ha
       obtain ⟨h, hh, z, hz, rfl⟩ := exists_mul_of_mem_sup_of_commute (U := H)
@@ -490,7 +492,7 @@ theorem hj_frame148
           (img148 A Y J).subtype) =
           Nat.card (Subgroup.centralizer ({z'} : Set ↥(img148 A Y J))) :=
         Subgroup.card_map_of_injective (img148 A Y J).subtype_injective
-      rw [hCmap, HJRes2.card_of_isTripleCover_six hYd6] at h1
+      rw [hCmap, Res7DescFix.card_eq_of_isTripleCover_a6 hYd6] at h1
       rw [← h1]
       norm_num
     have := hHp
@@ -514,9 +516,9 @@ theorem hj_frame148
           (img148 A Y A ⊓ img148 A Y J) = ⊥ := by
       rw [eq_bot_iff, ← hJZ']
       exact fun x hx => ⟨hx.2.2, hx.1.2⟩
-    have h1 := card_sup_eq_mul_of_commute
-      (U := img148 A Y A ⊓ Subgroup.centralizer (img148 A Y J : Set (↥(Y ⊔ A) ⧸ ker148 A Y)))
-      (V := img148 A Y A ⊓ img148 A Y J) (fun u hu v hv => hAab u hu.1 v hv.1) hCJ
+    have h1 := card_sup_of_comm
+      (K := img148 A Y A ⊓ Subgroup.centralizer (img148 A Y J : Set (↥(Y ⊔ A) ⧸ ker148 A Y)))
+      (N := img148 A Y A ⊓ img148 A Y J) (fun u hu v hv => hAab u hu.1 v hv.1) hCJ
     rw [hCD, hAE.2, hAJeq, h9] at h1
     omega
   have hAZC : img148 A Y A ⊓ img148 A Y (deltaZero A (lB A) (centPre148 A Y J)) ≤
@@ -568,7 +570,7 @@ theorem hj_frame148
         obtain ⟨V, hVZ, ⟨ψV⟩, hVN⟩ := exists_j2_factor_le_normalizer (e.symm.trans χ)
         exact false_of_j2_of_le hAab hA3 hF3 hC3 (fun x hx => hAZC ⟨hx.1, hVZ hx.2⟩)
           (fun a ha => hVN a (hAN ha)) ψV
-  refine ⟨hJc, hCD, hC3, by rw [hAJeq, h9], hYdeq, HJRes2.card_of_isTripleCover_six hYd6,
+  refine ⟨hJc, hCD, hC3, by rw [hAJeq, h9], hYdeq, Res7DescFix.card_eq_of_isTripleCover_a6 hYd6,
     hYdX, hXeqH, hHcase, hZtype⟩
 
 theorem step148HJJLeX_of_point
@@ -772,7 +774,7 @@ theorem step148NormalHJHJ_of_jle
     · rw [hZ1, Subgroup.mem_normalizer_iff_map_conj_eq, Subgroup.map_bot]
     · obtain ⟨ψ⟩ := hZ5
       have hYn := Item148Res5.img148_normal (A := A) hY.2
-      have hCn := KFacts.KS14.normalizer_le_normalizer_centralizer (img148 A Y J)
+      have hCn := normalizer_le_normalizer_CE (img148 A Y J)
       have hconj : ∀ x ∈ img148 A Y Y, ∀ c ∈ img148 A Y (centPre148 A Y J),
           x * c * x⁻¹ ∈ img148 A Y (centPre148 A Y J) := by
         intro x hx c hc

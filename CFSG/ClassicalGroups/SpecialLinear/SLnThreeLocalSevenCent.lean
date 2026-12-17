@@ -13,16 +13,6 @@ open scoped MatrixGroups
 
 variable {K : Type} [Field K]
 
-private theorem blockDiagonal_mul_apply_blk {γ : Type} (M : Fin 3 → Matrix (Fin 2) (Fin 2) K)
-    (N : Matrix Blk γ K) (p : Fin 2) (i : Fin 3) (c : γ) :
-    (blockDiagonal M * N) (p, i) c = ∑ p', M i p p' * N (p', i) c := by
-  simp [Matrix.mul_apply, Fintype.sum_prod_type, Matrix.blockDiagonal_apply, ite_mul]
-
-private theorem mul_blockDiagonal_apply_blk {γ : Type} (M : Fin 3 → Matrix (Fin 2) (Fin 2) K)
-    (N : Matrix γ Blk K) (r : γ) (q : Fin 2) (j : Fin 3) :
-    (N * blockDiagonal M) r (q, j) = ∑ q', N r (q', j) * M j q' q := by
-  simp [Matrix.mul_apply, Fintype.sum_prod_type, Matrix.blockDiagonal_apply, mul_ite]
-
 private theorem eq_fromBlocks_of_commute_blockPowGL [Finite K] (h3 : (3 : K) ≠ 0) {ι : Type}
     [Fintype ι] [DecidableEq ι] (G : Matrix (Blk ⊕ ι) (Blk ⊕ ι) K)
     (hG : ∀ v : Multiplicative (Fin 3 → ZMod 3),

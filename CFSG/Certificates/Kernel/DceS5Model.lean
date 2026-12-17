@@ -13,15 +13,12 @@ open scoped Classical
 
 set_option exponentiation.threshold 400
 
-theorem notL_eq (b : Bool) : notB b = true ↔ b = false := by
-  cases b <;> decide
-
 theorem orL_iff {a b : Bool} : CFSG.KC.LyA.DceS.orB a b = true ↔ a = true ∨ b = true := by
   cases a <;> cases b <;> decide
 
 theorem isN_iff {TL VL NL c : ℕ} : isN TL VL NL c = true ↔ c < NL ∧ c ≠ TL ∧ c ≠ VL := by
   unfold isN
-  rw [andL_iff, andL_iff, notL_eq, notL_eq, Nat.blt_eq]
+  rw [andL_iff, andL_iff, CFSG.Certificates.DS5.notL_iff, CFSG.Certificates.DS5.notL_iff, Nat.blt_eq]
   refine and_congr_right fun _ => and_congr ⟨fun h e => ?_, fun h => ?_⟩ ⟨fun h e => ?_, fun h => ?_⟩
   · rw [e] at h
     exact absurd h (by simp)
@@ -60,7 +57,7 @@ theorem lettersOK_spec {LT LI TL VL NL : ℕ} (h : lettersOK LT LI TL VL NL = tr
     obtain ⟨e2, e3⟩ := andL_iff.1 r
     exact ⟨Nat.eq_of_beq_eq_true e1, Nat.blt_eq.mp e2, e3⟩
   have hTL : TL < NL := Nat.blt_eq.mp h2
-  refine ⟨Nat.blt_eq.mp h1, hTL, Nat.blt_eq.mp h3, Nat.ne_of_beq_eq_false ((notL_eq _).1 h4),
+  refine ⟨Nat.blt_eq.mp h1, hTL, Nat.blt_eq.mp h3, Nat.ne_of_beq_eq_false ((CFSG.Certificates.DS5.notL_iff _).1 h4),
     fun c hc' => ⟨(hc c hc').1, (hc c hc').2.1⟩, ?_, fun c hN => ?_⟩
   · have e := (hc TL hTL).2.2
     have hN : isN TL VL NL TL = false := by

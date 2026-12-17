@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.ComponentClassification.BurgoyneOOddSlice
 public import CFSG.LocalAnalysis.ComponentClassification.BurgoyneOOddInner
 public import CFSG.LocalAnalysis.ComponentClassification.BurgoyneOSliceNF
 public import CFSG.LocalAnalysis.ComponentClassification.BurgoyneOSplitCases
+import CFSG.Mathlib.Data.Matrix.Mul
 
 public noncomputable section
 

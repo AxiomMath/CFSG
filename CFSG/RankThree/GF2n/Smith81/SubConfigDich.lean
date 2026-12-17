@@ -3,6 +3,8 @@ module
 import CFSG.RankThree.GF2n.Smith81.OrthTensorModel
 public import CFSG.Assembly.LowTwoRankDefs
 public import CFSG.Open.Defs
+import CFSG.Mathlib.Algebra.BigOperators.Group.Finset.Defs
+import CFSG.Shared.Mathlib.NumberTheory.Padics.PadicVal.Basic
 
 public section
 
@@ -103,12 +105,12 @@ theorem card_omegaPlus_eq_ordD {K : Type} [Field K] [Finite K] [CharP K 2] {m f 
     (hm : 3 ≤ m) (hf : 1 ≤ f) (hK : Nat.card K = 2 ^ f) :
     Nat.card ↥(StatedOmega (StatedQuadPlus m K)) = ordD m (2 ^ f) := by
   rw [ordD, Timmesfeld.ClassicalOrders.gcd_four_eq_one
-    (Timmesfeld.ClassicalOrders.odd_two_pow_pow_sub_one hf (by omega)), Nat.div_one]
+    (odd_pow_sub_one_two_pow hf (by omega)), Nat.div_one]
   apply Nat.cast_injective (R := ℤ)
-  rw [card_statedOmega_plus_eq hm, hK]
+  rw [Stroth80.endgJ_card_plus hm, hK]
   have hq : 1 ≤ (2 ^ f) ^ m := Nat.one_le_pow _ _ (by positivity)
   push_cast [hq,
-    Timmesfeld.ClassicalOrders.cast_prod_pow_sub_one (Nat.one_le_pow f 2 (by norm_num))]
+    cast_prod_pow_sub_one (Nat.one_le_pow f 2 (by norm_num))]
   rfl
 
 end CFSG.RankThree.GF2n.Smith81.SubCfg

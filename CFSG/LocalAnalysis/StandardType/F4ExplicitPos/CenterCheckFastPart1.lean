@@ -10,9 +10,6 @@ namespace CFSG.StandardType.F4ExplicitPos.CenterCheckFast
 
 open CFSG.Blueprint.Chevalley CFSG.LieType.Chevalley CFSG.LieType.Chevalley.RootOps
 
-theorem dim_F4 : dim Tag.F4 = 52 :=
-  rfl
-
 def f4GenY (g : ℕ) : Bool :=
   g % 2 == 1
 

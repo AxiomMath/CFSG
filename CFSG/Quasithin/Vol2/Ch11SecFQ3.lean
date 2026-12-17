@@ -3,6 +3,10 @@ module
 public import CFSG.Quasithin.Vol2.Ch11SecFQ2
 public import CFSG.Quasithin.Vol2.Ch11SecD557B
 public import CFSG.Quasithin.Vol2.Ch11SecFOblCX
+import CFSG.Mathlib.GroupTheory.Nilpotent
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.ThirdParty.QiuzhenCFSG.FeitThompson.SubgroupConj
 
 public section
 
@@ -11,19 +15,6 @@ namespace CFSG.Quasithin.Vol2.Ch11.SecF
 open CFSG.Open CFSG.Blueprint CFSG.Quasithin CFSG.Quasithin.H13
 
 variable {G : Type} [Group G] [Finite G] {T L I : Subgroup G} {n : ℕ} {V₁ V₂ V₃ : Subgroup G}
-
-theorem coprime_card_of_odd' {X P : Subgroup G} (hX : Odd (Nat.card X)) (hP : IsPGroup 2 P) :
-    Nat.Coprime (Nat.card X) (Nat.card P) := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  obtain ⟨k, hk⟩ := IsPGroup.iff_card.mp hP
-  rw [hk]
-  exact Nat.Coprime.pow_right k (Nat.coprime_two_right.mpr hX)
-
-theorem isSolvable_of_isPGroup_two' {P : Subgroup G} (hP : IsPGroup 2 P) :
-    Group.IsSolvable ↥P := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have := hP.isNilpotent
-  infer_instance
 
 theorem qOf_le_pCoreOf_normalizer (hF : Sp4Facts) (hTr : FactSp4Trans)
     (hCX : Obl11_5_7Sp4CX) (hN : SecA.NatFacts) (h1102 : Stmt11_0_2) (h1103 : Stmt11_0_3)
@@ -44,15 +35,15 @@ theorem qOf_le_pCoreOf_normalizer (hF : Sp4Facts) (hTr : FactSp4Trans)
   have hQT : qOf T I V₁ y ≤ T := hQO.trans (pCoreOf_le_of_sylow h.fsu.sylow le_sup_right)
   have hSQ := inf_le_normalizer_qOf h1103 h hV₁ y
   have hXQ := (cartan_le_inf hN h1102 h hV₁ hX hyX).trans hSQ
-  have hcop := coprime_card_of_odd' hX.2.1 hQ2
-  have hdec := SecD.le_commutator_sup_centralizer hXQ (isSolvable_of_isPGroup_two' hQ2) hcop
+  have hcop := coprime_card_of_odd hX.2.1 hQ2
+  have hdec := S126Cop.le_comm_sup_inf hXQ (isSolvable_of_isPGroup_two hQ2) hcop
   have hCQ : qOf T I V₁ y ⊓ Subgroup.centralizer (X : Set G) ≤
       pCoreOf 2 (Subgroup.normalizer (V₁ : Set G)) :=
     (hCX G T L I n V₁ V₃ X y h hV₁ hV₃ hk hW hR hX hy hyX hopp).trans (inf_le_left.trans hWQ₁)
   have hPQ : ⁅qOf T I V₁ y, X⁆ ≤ qOf T I V₁ y :=
     Subgroup.le_normalizer_iff_commutator_le_left.mp hXQ
   have hPX : ⁅qOf T I V₁ y, X⁆ = ⁅⁅qOf T I V₁ y, X⁆, X⁆ :=
-    (SecD.commutator_commutator_eq hXQ hcop).symm
+    (H13.coprime_commutator_commutator_eq hXQ hcop).symm
   have hΦ := (frattini_le_of_le_qOf hF h1102 h1103 h1113 h1141 h1143 h1154 h1156 h hV₁ hV₂ hV₃
     hk hV₁₃ hy hPQ (hQ2.to_le hPQ)).trans (inf_le_left.trans hWQ₁)
   have hPKY := commutator_kY_le_of h1154 h1156 h hV₁ hX hPX (hPQ.trans hQT) hΦ (hPQ.trans hQO)
@@ -61,7 +52,7 @@ theorem qOf_le_pCoreOf_normalizer (hF : Sp4Facts) (hTr : FactSp4Trans)
       sectionCentralizer (KOf L V₁ V₁) (pCoreOf 2 (KOf L V₁ V₁))) ≤
       Subgroup.normalizer (V₁ : Set G) :=
     sup_le (kOf_le_normalizer_V₁ L V₁) (Y_le_normalizer_V₁ L V₁)
-  have hG₁KY := SecD.le_normalizer_sup (SecD.normalizer_le_normalizer_kOf L V₁ V₁)
+  have hG₁KY := Ch4.CentK.le_normalizer_sup_centKU5 (SecD.normalizer_le_normalizer_kOf L V₁ V₁)
     (SecD.normalizer_le_normalizer_Y L V₁)
   have hG₁O := hG₁KY.trans (CFSG.LieType.BorelTits.normalizer_le_normalizer_pCoreOf 2 _)
   have hQG₁ : qOf T I V₁ y ≤ Subgroup.normalizer (V₁ : Set G) :=

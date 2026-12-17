@@ -91,7 +91,7 @@ theorem exists_pure_of_isConj {x : G} (hxQ : x ∈ S.QG) (hx : IsConj S.z x) (hx
     have h0 : (c : S.Qt ≃ₗ[ZMod 2] S.Qt) (S.cl (D.g * S.z * D.g⁻¹)) = 0 := by
       rw [← hσ]
       exact congrArg Subtype.val h
-    exact cl_conj_z_ne_zero S D.good.H.conj_mem D.good.H.conj_ne
+    exact Setting.cl_conj_z_ne_zero S D.good.H.conj_mem D.good.H.conj_ne
       ((LinearEquiv.map_eq_zero_iff _).mp h0)
   have hx' : S.cl x = (s : S.Qt ≃ₗ[ZMod 2] S.Qt) (D.coord (σ, 0)) := by
     rw [hcl, hsc, coe_mul_apply, D.coord_apply_zero_right, hσ]
@@ -257,7 +257,7 @@ theorem isConj_of_mem_V (hP : PGL25Case D.good.H D.good.C D.good.ht D.good.ht1 D
     conj_mem_QG' S m.2 D.good.H.conj_mem
   have hbz : (m : G) * D.g * S.z * ((m : G) * D.g)⁻¹ ≠ S.z :=
     conj_ne_z' S m.2 D.good.H.conj_ne
-  have hb1 : (m : G) * D.g * S.z * ((m : G) * D.g)⁻¹ ≠ 1 := conj_z_ne_one S _
+  have hb1 : (m : G) * D.g * S.z * ((m : G) * D.g)⁻¹ ≠ 1 := Setting.s12_conj_z_ne_one S _
   rcases (S.cl_eq_cl_iff hbQ hv.1).mp hcl.symm with h | h
   · exact isConj_iff.mpr ⟨(m : G) * D.g, h.symm⟩
   · obtain ⟨u, -, hu⟩ := S.exists_conj_eq_mul_z hbQ hb1 hbz

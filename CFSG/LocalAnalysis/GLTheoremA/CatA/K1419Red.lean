@@ -17,9 +17,6 @@ open scoped commutatorElement
 
 variable {G : Type} [Group G]
 
-theorem glaPPrimeCoreOf_eq_map' (p : ℕ) (X : Subgroup G) :
-    GLAPPrimeCoreOf p X = (GLAPPrimeCore p ↥X).map X.subtype := rfl
-
 theorem conjAut'_zpow_apply [Finite G] (K : Subgroup G) {y : G} (hy : y ∈ Subgroup.normalizer (K : Set G)) (k : ℤ) (l : K) :
     (((conjAut' K y hy) ^ k) l : G) = y ^ k * (l : G) * (y ^ k)⁻¹ := by
   have hyk : y ^ k ∈ Subgroup.normalizer (K : Set G) := Subgroup.zpow_mem _ hy k

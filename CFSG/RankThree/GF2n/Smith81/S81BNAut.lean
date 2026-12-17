@@ -32,19 +32,6 @@ private theorem schur6_gap (I : Set.powersetCard (Fin 6) 3) (hI : I ≠ schur6_I
   rw [hIxyz]
   exact schur6_gap_decide x y z hxy hxz hyz hne
 
-private theorem schur6_eq_smul (ξ : Cube K) (I : Set.powersetCard (Fin 6) 3)
-    (h : ∀ J : Set.powersetCard (Fin 6) 3, J ≠ I → coord K ξ J = 0) :
-    ξ = coord K ξ I • cubeBasis K I := by
-  apply (cubeBasis K).repr.injective
-  refine Finsupp.ext fun J => ?_
-  show coord K ξ J = coord K (coord K ξ I • cubeBasis K I) J
-  rw [coord_smul, coord_cubeBasis]
-  by_cases hJ : I = J
-  · subst hJ
-    simp
-  · rw [ite_eq_right hJ, mul_zero]
-    exact h J (fun h' => hJ h'.symm)
-
 private theorem schur6_step (T : Cube K →ₗ[K] Cube K) (c : K)
     (hT' : ∀ {a b : Fin 6} (hne : a ≠ b) (ξ : Cube K),
       T (rho K (transvGL K a b hne 1) ξ) = rho K (transvGL K a b hne 1) (T ξ))
@@ -175,17 +162,6 @@ theorem innerType_mul_of_graphType {T₁ T₂ : Cube K ≃ₗ[K] Cube K} (h₁ :
     simp only [_root_.mul_inv_rev, _root_.mul_assoc]
   show T₁ (T₂ (rho K g ξ)) = rho K (P₁ * invTransp P₂ * g * (P₁ * invTransp P₂)⁻¹) (T₁ (T₂ ξ))
   rw [hP₂ g hg ξ, hP₁ (P₂ * invTransp g * P₂⁻¹) hdet (T₂ ξ), hconj]
-
-private theorem qn_rho_mul (g h : GL (Fin 6) K) (ξ : Cube K) :
-    rho K (g * h) ξ = rho K g (rho K h ξ) := by
-  rw [rho_mul, mul_apply_eq_comp]
-
-private theorem qn_rho_one : rho K (1 : GL (Fin 6) K) = 1 :=
-  map_one (TauCeti.extPowerRep K 6 3)
-
-private theorem qn_rho_inv_apply (P : GL (Fin 6) K) (x : Cube K) :
-    rho K P (rho K P⁻¹ x) = x := by
-  rw [← qn_rho_mul, mul_inv_cancel, qn_rho_one, one_apply_eq_self]
 
 private theorem qn_scalar (P : GL (Fin 6) K) (T : Cube K ≃ₗ[K] Cube K)
     (hT : ∀ g : GL (Fin 6) K, (g : Matrix (Fin 6) (Fin 6) K).det = 1 →

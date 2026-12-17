@@ -1,47 +1,16 @@
 module
 
 public import CFSG.Open.LocalVocabulary
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.GroupTheory.NoncommCoprod
 
 public section
 
 namespace CFSG.HardMathSupport.Dickson.Sec6.I1431
 
 open CFSG CFSG.Open
-
-theorem mem_sup_of_commute' {G : Type*} [Group G] {A B : Subgroup G}
-    (hc : ∀ a ∈ A, ∀ b ∈ B, a * b = b * a) {x : G} (hx : x ∈ A ⊔ B) :
-    ∃ a ∈ A, ∃ b ∈ B, a * b = x := by
-  have hcomm : ∀ (a : ↥A) (b : ↥B), Commute (A.subtype a) (B.subtype b) :=
-    fun a b => hc a a.2 b b.2
-  have hrange : (MonoidHom.noncommCoprod A.subtype B.subtype hcomm).range = A ⊔ B := by
-    rw [MonoidHom.noncommCoprod_range, Subgroup.range_subtype, Subgroup.range_subtype]
-  rw [← hrange] at hx
-  obtain ⟨⟨a, b⟩, rfl⟩ := hx
-  exact ⟨a, a.2, b, b.2, rfl⟩
-
-theorem card_sup_of_commute' {G : Type*} [Group G] {A B : Subgroup G}
-    (hc : ∀ a ∈ A, ∀ b ∈ B, a * b = b * a) (hd : A ⊓ B = ⊥) :
-    Nat.card ↥(A ⊔ B) = Nat.card A * Nat.card B := by
-  have hcomm : ∀ (a : ↥A) (b : ↥B), Commute (A.subtype a) (B.subtype b) :=
-    fun a b => hc a a.2 b b.2
-  have hinj : Function.Injective (MonoidHom.noncommCoprod A.subtype B.subtype hcomm) := by
-    refine (MonoidHom.noncommCoprod_injective A.subtype B.subtype hcomm).2 ?_
-    refine ⟨A.subtype_injective, B.subtype_injective, ?_⟩
-    rw [Subgroup.range_subtype, Subgroup.range_subtype, disjoint_iff]
-    exact hd
-  have hrange : (MonoidHom.noncommCoprod A.subtype B.subtype hcomm).range = A ⊔ B := by
-    rw [MonoidHom.noncommCoprod_range, Subgroup.range_subtype, Subgroup.range_subtype]
-  calc Nat.card ↥(A ⊔ B) = Nat.card (MonoidHom.noncommCoprod A.subtype B.subtype hcomm).range := by
-        rw [hrange]
-    _ = Nat.card (↥A × ↥B) := (Nat.card_congr (Equiv.ofInjective _ hinj)).symm
-    _ = Nat.card A * Nat.card B := Nat.card_prod _ _
-
-theorem zpow_eq_one_of_dvd_three {G : Type*} [Group G] {g : G} (hg : g ^ 3 = 1) {j : ℤ}
-    (h : (3 : ℤ) ∣ j) : g ^ j = 1 := by
-  obtain ⟨m, rfl⟩ := h
-  have : g ^ (3 : ℤ) = 1 := by
-    rw [show (3 : ℤ) = ((3 : ℕ) : ℤ) by norm_num, zpow_natCast, hg]
-  rw [zpow_mul, this, one_zpow]
 
 theorem exists_elemAbelian_27_of_indep {G : Type*} [Group G] {a b c : G}
     (hab : a * b = b * a) (hac : a * c = c * a) (hbc : b * c = c * b)
@@ -80,14 +49,14 @@ theorem exists_elemAbelian_27_of_indep {G : Type*} [Group G] {a b c : G}
     have h1 : a ^ (0 : ℤ) * b ^ j * c ^ (-k) = 1 := by
       rw [zpow_zero, one_mul, hj, zpow_neg, ← hk, mul_inv_cancel]
     rw [← hj]
-    exact zpow_eq_one_of_dvd_three hb (hind 0 j (-k) h1).2.1
+    exact zpow_eq_one_of_three_dvd hb (hind 0 j (-k) h1).2.1
   have hBCcard : Nat.card ↥(Subgroup.zpowers b ⊔ Subgroup.zpowers c) = 9 := by
-    rw [card_sup_of_commute' hBC hBCd, hcard b hb hb1, hcard c hc hc1]
+    rw [card_sup_of_comm hBC hBCd, hcard b hb hb1, hcard c hc hc1]
   have hA : ∀ x ∈ Subgroup.zpowers a, ∀ y ∈ Subgroup.zpowers b ⊔ Subgroup.zpowers c,
       x * y = y * x := by
     intro x hx y hy
     obtain ⟨m, rfl⟩ := Subgroup.mem_zpowers_iff.1 hx
-    obtain ⟨u, hu, v, hv, rfl⟩ := mem_sup_of_commute' hBC hy
+    obtain ⟨u, hu, v, hv, rfl⟩ := mem_sup_of_comm hBC hy
     obtain ⟨p, rfl⟩ := Subgroup.mem_zpowers_iff.1 hu
     obtain ⟨r, rfl⟩ := Subgroup.mem_zpowers_iff.1 hv
     calc a ^ m * (b ^ p * c ^ r) = (a ^ m * b ^ p) * c ^ r := by rw [mul_assoc]
@@ -99,7 +68,7 @@ theorem exists_elemAbelian_27_of_indep {G : Type*} [Group G] {a b c : G}
     rw [Subgroup.eq_bot_iff_forall]
     intro g hg
     obtain ⟨i, hi⟩ := Subgroup.mem_zpowers_iff.1 hg.1
-    obtain ⟨u, hu, v, hv, huv⟩ := mem_sup_of_commute' hBC hg.2
+    obtain ⟨u, hu, v, hv, huv⟩ := mem_sup_of_comm hBC hg.2
     obtain ⟨j, rfl⟩ := Subgroup.mem_zpowers_iff.1 hu
     obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.1 hv
     have h1 : a ^ i * b ^ (-j) * c ^ (-k) = 1 := by
@@ -109,15 +78,15 @@ theorem exists_elemAbelian_27_of_indep {G : Type*} [Group G] {a b c : G}
         exact hcomm_bc (-j) (-k)
       rw [mul_assoc, e2, e1, mul_inv_cancel]
     rw [← hi]
-    exact zpow_eq_one_of_dvd_three ha (hind i (-j) (-k) h1).1
+    exact zpow_eq_one_of_three_dvd ha (hind i (-j) (-k) h1).1
   refine ⟨Subgroup.zpowers a ⊔ (Subgroup.zpowers b ⊔ Subgroup.zpowers c), ?_, ?_⟩
   ·
     have hform : ∀ x ∈ Subgroup.zpowers a ⊔ (Subgroup.zpowers b ⊔ Subgroup.zpowers c),
         ∃ i j k : ℤ, x = a ^ i * b ^ j * c ^ k := by
       intro x hx
-      obtain ⟨u, hu, w, hw, rfl⟩ := mem_sup_of_commute' hA hx
+      obtain ⟨u, hu, w, hw, rfl⟩ := mem_sup_of_comm hA hx
       obtain ⟨i, rfl⟩ := Subgroup.mem_zpowers_iff.1 hu
-      obtain ⟨v, hv, y, hy, rfl⟩ := mem_sup_of_commute' hBC hw
+      obtain ⟨v, hv, y, hy, rfl⟩ := mem_sup_of_comm hBC hw
       obtain ⟨j, rfl⟩ := Subgroup.mem_zpowers_iff.1 hv
       obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.1 hy
       exact ⟨i, j, k, by rw [mul_assoc]⟩
@@ -154,29 +123,8 @@ theorem exists_elemAbelian_27_of_indep {G : Type*} [Group G] {a b c : G}
   · calc Nat.card ↥(Subgroup.zpowers a ⊔ (Subgroup.zpowers b ⊔ Subgroup.zpowers c))
         = Nat.card (Subgroup.zpowers a) *
             Nat.card ↥(Subgroup.zpowers b ⊔ Subgroup.zpowers c) :=
-          card_sup_of_commute' hA hAd
+          card_sup_of_comm hA hAd
       _ = 3 * 9 := by rw [hcard a ha ha1, hBCcard]
       _ = 27 := by norm_num
-
-theorem exists_fixedPoint_perm_of_coprime {T : Type*} [Finite T] (f : Equiv.Perm T)
-    (hf : f ^ 3 = 1) (hT : ¬ 3 ∣ Nat.card T) : ∃ t : T, f t = t := by
-  by_contra hcon
-  push Not at hcon
-  have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
-  have hp : IsPGroup 3 (Subgroup.zpowers f) := by
-    intro g
-    refine ⟨1, ?_⟩
-    obtain ⟨m, hm⟩ := Subgroup.mem_zpowers_iff.1 g.2
-    apply Subtype.ext
-    rw [Subgroup.coe_pow, Subgroup.coe_one, ← hm, pow_one, ← zpow_natCast, ← zpow_mul, mul_comm,
-      zpow_mul, zpow_natCast, hf, one_zpow]
-  have hmod := hp.card_modEq_card_fixedPoints T
-  have hfix : Nat.card (MulAction.fixedPoints (Subgroup.zpowers f) T) = 0 := by
-    have : IsEmpty (MulAction.fixedPoints (Subgroup.zpowers f) T) := by
-      refine ⟨fun ⟨t, ht⟩ => hcon t ?_⟩
-      exact ht ⟨f, Subgroup.mem_zpowers f⟩
-    exact Nat.card_of_isEmpty
-  rw [hfix] at hmod
-  exact hT ((Nat.modEq_zero_iff_dvd).1 hmod)
 
 end CFSG.HardMathSupport.Dickson.Sec6.I1431

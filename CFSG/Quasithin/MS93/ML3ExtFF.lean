@@ -117,3 +117,64 @@ theorem ffConclusion [Finite V] (h14 : MS14AS) {n : ℕ} (hF : Nat.card F = 2 ^ 
 end NatNatExt
 
 end CFSG.Quasithin.MS93
+
+end
+
+namespace CFSG.Quasithin.MS93.S4A.D432
+open CFSG.Quasithin
+open CFSG.Open hiding StatedSL StatedSp StatedSU StatedOmega StatedQuadMinus StatedQuadPlus StatedQuadOdd StatedScalars StatedClassicalModel StatedLieAdmissible
+open scoped commutatorElement Matrix
+variable {F : Type} [Field F]
+
+public theorem mulVec_mem_of_mem_stabilizer' {P : Submodule F (Fin 3 → F)} {s : SL3 F}
+    (hs : s ∈ CFSG.LocalAnalysis.ComponentInitial.LinearFlag.stabilizer P) {v : Fin 3 → F}
+    (hv : v ∈ P) : ((s : SL3 F) : Matrix (Fin 3) (Fin 3) F) *ᵥ v ∈ P := by
+  have hs' : P.map (Matrix.mulVecLin ((s : SL3 F) : Matrix (Fin 3) (Fin 3) F)) = P := hs
+  rw [← hs']
+  exact ⟨v, hv, rfl⟩
+
+end CFSG.Quasithin.MS93.S4A.D432
+
+namespace CFSG.Quasithin.MS93.S4A.D432
+open CFSG.Quasithin
+open CFSG.Open hiding StatedSL StatedSp StatedSU StatedOmega StatedQuadMinus StatedQuadPlus StatedQuadOdd StatedScalars StatedClassicalModel StatedLieAdmissible
+open scoped commutatorElement Matrix
+variable {F : Type} [Field F]
+
+public theorem eq_top_of_stabilizer_le' {P : Submodule F (Fin 3 → F)} (hP : Module.finrank F P = 2)
+    {A : Subgroup (SL3 F)}
+    (hA : CFSG.LocalAnalysis.ComponentInitial.LinearFlag.stabilizer P ≤ A)
+    (hne : ¬ A ≤ CFSG.LocalAnalysis.ComponentInitial.LinearFlag.stabilizer P) : A = ⊤ := by
+  obtain ⟨g₀, hg₀⟩ := CFSG.LocalAnalysis.ComponentInitial.LinearFlag.exists_map_flagSpace_eq P
+  rw [hP] at hg₀
+  have hconj := CFSG.LocalAnalysis.ComponentInitial.LinearFlag.stabilizer_map_conj g₀
+    (CFSG.LocalAnalysis.ComponentInitial.LinearFlag.flagSpace 3 F 2)
+  rw [hg₀] at hconj
+  set A' := A.map (MulAut.conj g₀⁻¹ : SL3 F →* SL3 F) with hA'
+  have hle : CFSG.LocalAnalysis.ComponentInitial.LinearFlag.stabilizer
+      (CFSG.LocalAnalysis.ComponentInitial.LinearFlag.flagSpace 3 F 2) ≤ A' := by
+    intro x hx
+    refine ⟨g₀ * x * g₀⁻¹, hA ?_, ?_⟩
+    · rw [← hconj]
+      exact ⟨x, hx, rfl⟩
+    · simp [mul_assoc]
+  rcases CFSG.LocalAnalysis.ComponentInitial.LinearFlag.eq_of_stabilizer_flagSpace_le A' hle with
+    h1 | h1
+  · exfalso
+    apply hne
+    intro a ha
+    have : g₀⁻¹ * a * g₀ ∈ A' := ⟨a, ha, by simp⟩
+    rw [h1] at this
+    rw [← hconj]
+    exact ⟨_, this, by simp [mul_assoc]⟩
+  · rw [eq_top_iff]
+    intro a _
+    have : g₀⁻¹ * a * g₀ ∈ A' := by rw [h1]; exact Subgroup.mem_top _
+    obtain ⟨b, hb, hbe⟩ := this
+    have : b = a := by
+      have := congrArg (fun y => g₀ * y * g₀⁻¹) hbe
+      simpa [mul_assoc] using this
+    rw [← this]
+    exact hb
+
+end CFSG.Quasithin.MS93.S4A.D432

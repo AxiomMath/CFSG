@@ -90,13 +90,13 @@ theorem oTwoIn_inf_eq {X M H : Subgroup G} (hX : InClassX X) (hXM : X ≤ M)
     (hsub : (X.subgroupOf M).IsSubnormal) (hXH : X ≤ H)
     (hCH : M ⊓ Subgroup.centralizer (blockU X : Set G) ≤ H) : oTwoIn (H ⊓ M) = oTwoIn M := by
   have hNP := SixThree.le_normalizer_oTwoIn (H ⊓ M)
-  refine le_antisymm (le_oTwoIn_of_le_normalizer hX hXM hsub (isPGroup_oTwoIn _)
-    ((oTwoIn_le _).trans inf_le_right) ((le_inf hXH hXM).trans hNP)
+  refine le_antisymm (le_oTwoIn_of_le_normalizer hX hXM hsub (SixThree.isPGroup_oTwoIn _)
+    ((SixThree.oTwoIn_le _).trans inf_le_right) ((le_inf hXH hXM).trans hNP)
     ((le_inf hCH inf_le_left).trans hNP)) ?_
   have hQU : oTwoIn M ≤ Subgroup.centralizer (blockU X : Set G) :=
-    le_centralizer_blockU_of_le_centralizerModCore hX.1 (isPGroup_oTwoIn M)
+    le_centralizer_blockU_of_le_centralizerModCore hX.1 (SixThree.isPGroup_oTwoIn M)
       (oTwoIn_le_centralizerModCore_of_isSubnormal hX.1.residual_eq hXM hsub)
-  exact SixThree.le_oTwoIn_of_isPGroup (le_inf ((le_inf (oTwoIn_le M) hQU).trans hCH) (oTwoIn_le M))
-    (isPGroup_oTwoIn M) (inf_le_right.trans (SixThree.le_normalizer_oTwoIn M))
+  exact SixThree.le_oTwoIn_of_isPGroup (le_inf ((le_inf (SixThree.oTwoIn_le M) hQU).trans hCH) (SixThree.oTwoIn_le M))
+    (SixThree.isPGroup_oTwoIn M) (inf_le_right.trans (SixThree.le_normalizer_oTwoIn M))
 
 end CFSG.CGT.PushingUpLit.ThmOne

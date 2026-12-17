@@ -5,9 +5,10 @@ public import CFSG.Sporadic.Co1.Module.FormsBase1
 
 public import CFSG.Sporadic.Co1.Module.Orbits
 public import CFSG.Sporadic.Co1.Module.FormsInputs
-public import Certificates.Certificate10069
 public meta import CFSG.Sporadic.Co1.Module.Orbits
 public meta import Certificates.Data.CFSGNative.Co1.Data
+import CFSG.Mathlib.Algebra.Field.ZMod
+import Certificates.Kernel.Co1M.O10075
 
 public section
 
@@ -65,7 +66,7 @@ theorem co1_q₀_eq_one_iff
 
 theorem orbit_v₂_eq :
     MulAction.orbit Jmat v₂ = orbitVec 2 98280 '' {i | i < 98280} := by
-  have := (orbit_spec orbitCheck_v₂).1
+  have := (orbit_spec CertificateChecks.KernelCo1M.orbitCheck_v₂_k).1
   rwa [toVecD_v₂] at this
 
 theorem basis_row_mem_orbit
@@ -124,9 +125,9 @@ theorem commutant_linearMap
       LinearMap.toMatrix'_mulVec, hM]
   rcases commutant_matrix (hN _ hA) (hN _ hB) with h | h
   · left
-    rw [← Matrix.toLin'_toMatrix' f, h, map_zero]
+    rw [← LinearMap.mulVecLin_toMatrix' f, h, Matrix.mulVecLin_zero]
   · right
-    rw [← Matrix.toLin'_toMatrix' f, h, Matrix.toLin'_one]
+    rw [← LinearMap.mulVecLin_toMatrix' f, h, Matrix.mulVecLin_one]
 
 theorem invariant_form_matrix
     (F : Matrix (Fin 24) (Fin 24) (ZMod 2)) :

@@ -2,24 +2,23 @@ module
 
 public import CFSG.YGroups.Y443.CentralProjection
 public import CFSG.YGroups.DCE.B433Maximal
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import Certificates.Kernel.B433Alt.MaxB
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
 
 public section
 
 namespace CFSG.YGroups.Y443Edge
 
 open CFSG.Open (MonsterY443Derived)
-open CFSG.YGroups.DCE.B433 (psi psi_range_maximal)
+open CFSG.YGroups.DCE.B433 (psi)
 
 @[expose] noncomputable def qc : Q343 := Q343.π (Y343.F 1 2 3)
-
-theorem y443Q343Hom_gen
-    {c : ℕ} (hc : c < 11) :
-    y443Q343Hom (Q343.π (yGen 3 4 3 c)) = y443Tl (shiftAt 3 c) := y443Q343Hom_π hc
 
 theorem y443Q343Hom_qc :
     y443Q343Hom qc = y443C := by
   have e : ∀ c < 11, y443Q343Hom (Q343.π (yGen 3 4 3 c)) = y443Tl (shiftAt 3 c) :=
-    fun c hc => y443Q343Hom_gen hc
+    fun c hc => CFSG.YGroups.y443Q343Hom_π hc
   have hF : Y343.F 1 2 3 = (yGen 3 4 3 0 * yGen 3 4 3 1 * yGen 3 4 3 2 * yGen 3 4 3 3 *
       yGen 3 4 3 4 * yGen 3 4 3 5 * yGen 3 4 3 8) ^ 9 := rfl
   have hF0 : y443F0 = (y443Gen 0 * y443Gen 1 * y443Gen 2 * y443Gen 3 * y443Gen 5 * y443Gen 6 *
@@ -93,7 +92,7 @@ theorem map_eta_Kq_le :
   rw [Kq, MonoidHom.map_closure, Subgroup.closure_le]
   rintro _ ⟨_, ⟨c, ⟨hc, hc3⟩, rfl⟩, rfl⟩
   show y443Q343Hom (Q343.π (yGen 3 4 3 c)) ∈ y443K
-  rw [y443Q343Hom_gen hc]
+  rw [CFSG.YGroups.y443Q343Hom_π hc]
   have hl : shiftAt 3 c < 12 := by unfold shiftAt; split_ifs <;> omega
   have h4 : shiftAt 3 c ≠ 4 := by unfold shiftAt; split_ifs <;> omega
   have h3 : shiftAt 3 c ≠ 3 := by unfold shiftAt; split_ifs <;> omega
@@ -264,7 +263,7 @@ theorem S_le_Kq
   have hle : psi.range ≤ (S f).map beta := by
     rw [← map_beta_Kq]
     exact Subgroup.map_mono (Kq_le_S f)
-  rcases psi_range_maximal (card_B433_ge f hN) _ hle with h | h
+  rcases CertificateChecks.KernelB433.psi_range_maximal (card_B433_ge f hN) _ hle with h | h
   ·
     intro s hs
     have hs' : s ∈ (Kq.map beta).comap beta := by

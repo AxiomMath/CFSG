@@ -42,8 +42,14 @@ theorem maskSub_nil : maskSub 11 ([] : List ℕ) = (⊥ : Subgroup W11) := by
     rw [Subgroup.mem_bot] at hv
     exact ⟨0, zero_mem_combos [], by rw [hv, toW_zero]⟩
 
-theorem octFullBasis_reduce : ∀ m < 2 ^ 11, reduceBy (echelon octFullBasis) m = 0 := by
+private theorem octFullBasis_reduce_chunk :
+    ∀ k < 16, ∀ m < 128, reduceBy (echelon octFullBasis) (128 * k + m) = 0 := by
   decide +kernel
+
+theorem octFullBasis_reduce : ∀ m < 2 ^ 11, reduceBy (echelon octFullBasis) m = 0 := by
+  intro m hm
+  have h := octFullBasis_reduce_chunk (m / 128) (by omega) (m % 128) (by omega)
+  rwa [Nat.div_add_mod] at h
 
 theorem maskSub_octFullBasis : maskSub 11 octFullBasis = (⊤ : Subgroup W11) := by
   refine eq_top_iff.2 fun v _ => ?_

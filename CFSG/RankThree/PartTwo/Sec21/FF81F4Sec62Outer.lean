@@ -7,6 +7,10 @@ import CFSG.RankThree.PartTwo.Sec21.FF81Sec43T
 import CFSG.RankThree.PartTwo.Sec21.FF81J
 public import CFSG.Adapters.ProjectiveSpecialLinear
 public import CFSG.RankThree.PartTwo.Sec21.FF79Vocab
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.Mathlib.GroupTheory.Sylow_2
 
 @[expose] public section
 
@@ -217,8 +221,8 @@ theorem no_outer_involution (hchar : CFSG.Open.IsCharTwoType G)
       rintro _ ⟨x, hx, rfl⟩
       have hx' : x ∈ Subgroup.closure {u | u ∈ U ∧ orderOf u = 2 ∧
           Nat.card ↥(Y ⊓ Cen u) = 2 ^ 24 * 3 ^ 4 * 5 * 7} := (K5 U hU) ▸ hx
-      exact conj_mem_of_closure hgen hx'
-    exact Subgroup.eq_of_le_of_card_ge hle (by rw [card_conjBy])
+      exact StandardType.GGFF.Setting.conj_mem_closure hgen hx'
+    exact Subgroup.eq_of_le_of_card_ge hle (by rw [L41.card_conjBy])
   have hNS : Nor S ≤ Nor ZU := by
     intro g hg
     have hle : conjBy g U ≤ S := by
@@ -233,7 +237,7 @@ theorem no_outer_involution (hchar : CFSG.Open.IsCharTwoType G)
   set P := Op 2 (Cen τ) with hP
   have hPp : IsPGroup 2 P := op_two_isPGroup τ
   have hτP : τ ∈ P := mem_op_two_self hτ
-  have hPn : ∀ g ∈ Cen τ, ∀ s ∈ P, g * s * g⁻¹ ∈ P := fun g hg s hs => op_two_conj hg hs
+  have hPn : ∀ g ∈ Cen τ, ∀ s ∈ P, g * s * g⁻¹ ∈ P := fun g hg s hs => FF79.op2_conj_mem hg hs
   have : Fact (Nat.Prime 13) := ⟨by decide⟩
   obtain ⟨r', hr'⟩ := exists_prime_orderOf_dvd_card' 13 G13
   set r : G := (r' : G) with hrdef
@@ -275,7 +279,7 @@ theorem no_outer_involution (hchar : CFSG.Open.IsCharTwoType G)
     rwa [hRb] at this
   have hPVp : IsPGroup 2 ↥(P ⊔ V) := hPp.to_sup_of_normal_left' hVp hVN
   have hlow : Nat.card S ≤ Nat.card ↥(P ⊔ V) := by
-    have := card_mul_le_card_sup hPV
+    have := sa_card_mul_le_sup hPV
     rw [hV2] at this
     calc Nat.card S = 2 ^ 13 * 2 ^ 12 := by rw [hScard]; norm_num
       _ ≤ Nat.card P * 2 ^ 12 := Nat.mul_le_mul_right _ hP13
@@ -302,7 +306,7 @@ theorem no_outer_involution (hchar : CFSG.Open.IsCharTwoType G)
         exact ⟨e, he.1, rfl⟩
       · rw [show g * e * g⁻¹ = MulAut.conj g e from rfl, MulEquiv.orderOf_eq]
         exact he.2
-    exact conj_mem_of_closure key hs'
+    exact StandardType.GGFF.Setting.conj_mem_closure key hs'
   set Ω := Subgroup.closure {x | x ∈ V ∧ orderOf x = 2} with hΩ
   have hΩV : Ω ≤ V := (Subgroup.closure_le V).mpr fun x hx => hx.1
   have hinv : E' ⊆ ((P ⊔ Ω : Subgroup G) : Set G) := by
@@ -337,7 +341,7 @@ theorem no_outer_involution (hchar : CFSG.Open.IsCharTwoType G)
           ⟨hv, orderOf_eq_prime (by rwa [← pow_two] at hv21) hv1⟩)
     exact Subgroup.mul_mem _ (Subgroup.mem_sup_right hvΩ) (Subgroup.mem_sup_left hp)
   have hle : P ⊔ V ≤ P ⊔ Ω := hPVE.trans ((Subgroup.closure_le _).mpr hinv)
-  have h1 := card_mul_le_card_sup hPV
+  have h1 := sa_card_mul_le_sup hPV
   have h2 : Nat.card ↥(P ⊔ V) ≤ Nat.card ↥(P ⊔ Ω) := Subgroup.card_le_of_le hle
   have h3 : Nat.card ↥(P ⊔ Ω) ≤ Nat.card Ω * Nat.card P := by
     have := card_sup_le_mul Ω P (hΩV.trans hVN)

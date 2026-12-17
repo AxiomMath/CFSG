@@ -8,6 +8,8 @@ public import Mathlib.CategoryTheory.Category.Init
 public import Mathlib.Combinatorics.Matroid.Init
 public import Mathlib.LinearAlgebra.FreeModule.PID
 public import Mathlib.NumberTheory.ArithmeticFunction.Misc
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Mathlib.GroupTheory.Abelianization.Defs
 
 public section
 
@@ -23,10 +25,6 @@ section Extraspecial
 
 variable {Q : Type*} [Group Q] (hQ : IsExtraspecialPGroup 2 Q)
 include hQ
-
-theorem commutatorElement_mem_center (x y : Q) : ⁅x, y⁆ ∈ center Q := by
-  rw [← hQ.2.1, _root_.commutator_def]
-  exact commutator_mem_commutator (mem_top x) (mem_top y)
 
 theorem sq_eq_one_of_mem_center {c : Q} (hc : c ∈ center Q) : c ^ 2 = 1 := by
   have h := pow_card_eq_one' (G := center Q) (x := ⟨c, hc⟩)
@@ -47,7 +45,7 @@ theorem sq_mem_center [Finite Q] (x : Q) : x ^ 2 ∈ center Q := by
   exact pth_power_mem_frattini_of_isPGroup x
 
 theorem mul_sq_eq [Finite Q] (x y : Q) : (x * y) ^ 2 = ⁅y, x⁆ * x ^ 2 * y ^ 2 := by
-  have hc := mem_center_iff.mp (commutatorElement_mem_center hQ y x)
+  have hc := mem_center_iff.mp (LocalAnalysis.GorensteinLyons.extraspecial_two_commutatorElement_mem_center hQ y x)
   have hyx : y * x = ⁅y, x⁆ * x * y := by simp only [commutatorElement_def]; group
   calc (x * y) ^ 2 = x * (y * x) * y := by rw [pow_two]; group
     _ = x * ⁅y, x⁆ * x * y * y := by rw [hyx]; group
@@ -65,20 +63,10 @@ section Indicator
 
 variable {Q : Type*} [Group Q]
 
-theorem exists_ofMul_of (v : Additive (Group.Abelianization Q)) :
-    ∃ q : Q, Additive.ofMul (Group.Abelianization.of q) = v := by
-  obtain ⟨q, hq⟩ := QuotientGroup.mk_surjective (Additive.toMul v)
-  exact ⟨q, hq⟩
-
 theorem ofMul_of_mul (x y : Q) :
     Additive.ofMul (Group.Abelianization.of (x * y)) =
       Additive.ofMul (Group.Abelianization.of x) + Additive.ofMul (Group.Abelianization.of y) := by
   rw [map_mul, ofMul_mul]
-
-theorem zmod2_cases (a : ZMod 2) : a = 0 ∨ a = 1 := by
-  fin_cases a
-  · exact Or.inl rfl
-  · exact Or.inr rfl
 
 @[expose] noncomputable def ind (c : Q) : ZMod 2 :=
   open _root_.Classical in if c = 1 then 0 else 1
@@ -138,11 +126,11 @@ theorem polar_sqInd (x y : Q) :
   change sqInd hQ (Group.Abelianization.of (x * y)) - sqInd hQ (Group.Abelianization.of x) -
     sqInd hQ (Group.Abelianization.of y) = ind ⁅x, y⁆
   rw [sqInd_of, sqInd_of, sqInd_of, mul_sq_eq hQ,
-    ind_mul hQ (mul_mem (commutatorElement_mem_center hQ y x) (sq_mem_center hQ x))
+    ind_mul hQ (mul_mem (LocalAnalysis.GorensteinLyons.extraspecial_two_commutatorElement_mem_center hQ y x) (sq_mem_center hQ x))
       (sq_mem_center hQ y),
-    ind_mul hQ (commutatorElement_mem_center hQ y x) (sq_mem_center hQ x)]
+    ind_mul hQ (LocalAnalysis.GorensteinLyons.extraspecial_two_commutatorElement_mem_center hQ y x) (sq_mem_center hQ x)]
   have h : ind ⁅y, x⁆ = ind ⁅x, y⁆ := by
-    rw [← commutatorElement_inv, ind_inv hQ (commutatorElement_mem_center hQ x y)]
+    rw [← commutatorElement_inv, ind_inv hQ (LocalAnalysis.GorensteinLyons.extraspecial_two_commutatorElement_mem_center hQ x y)]
   rw [h]
   ring
 
@@ -165,8 +153,8 @@ variable [Module (ZMod 2) (Additive (Group.Abelianization Q))]
       rw [← ofMul_of_mul, polar_sqInd, polar_sqInd, polar_sqInd,
         commutatorElement_mul_left_eq_conj_mul,
         show x * ⁅x', y⁆ * x⁻¹ = ⁅x', y⁆ by
-          rw [mem_center_iff.mp (commutatorElement_mem_center hQ x' y) x]; group,
-        ind_mul hQ (commutatorElement_mem_center hQ x' y) (commutatorElement_mem_center hQ x y),
+          rw [mem_center_iff.mp (LocalAnalysis.GorensteinLyons.extraspecial_two_commutatorElement_mem_center hQ x' y) x]; group,
+        ind_mul hQ (LocalAnalysis.GorensteinLyons.extraspecial_two_commutatorElement_mem_center hQ x' y) (LocalAnalysis.GorensteinLyons.extraspecial_two_commutatorElement_mem_center hQ x y),
         add_comm])
     (fun a u v => by
       rcases zmod2_cases a with rfl | rfl
@@ -323,7 +311,7 @@ theorem mem_of_extraspecialConjOrth_eq_one (hCQ : centralizer (Q : Set H) ≤ Q)
       polar_extraspecialQuadForm_apply] at h
     have h' : ind ⁅q₀, x⁆ = ind (conjAut hQn g x * x⁻¹) := h
     by_contra hne
-    have hc1 := commutatorElement_mem_center hQ q₀ x
+    have hc1 := LocalAnalysis.GorensteinLyons.extraspecial_two_commutatorElement_mem_center hQ q₀ x
     by_cases ha : conjAut hQn g x * x⁻¹ = 1
     · rw [ha, ind_one, ind_eq_zero_iff] at h'
       exact hne (ha.trans h'.symm)

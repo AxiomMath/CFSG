@@ -9,6 +9,7 @@ import CFSG.LocalAnalysis.UniquenessCase.UC22InE229NSE
 import CFSG.LocalAnalysis.UniquenessCase.UC22BarImagePreimage
 import CFSG.LocalAnalysis.UniquenessCase.UC6Syl
 import CFSG.LocalAnalysis.EvenBN.GMSK.SzFacts
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
 
 public section
 
@@ -68,13 +69,13 @@ theorem u4x_mem_uniqueSet {D : Data G} {L : Subgroup G} (hLM : L ≤ D.M)
     zpowers z ∈ uniqueSet D.M := by
   have : Fact r.Prime := ⟨hr⟩
   refine ⟨zpowers_le.2 hzM, fun g hg => ?_⟩
-  have hz'M : g⁻¹ * z * g ∈ D.M := uc22p21c_mem_map_conj.1 (hg (mem_zpowers z))
+  have hz'M : g⁻¹ * z * g ∈ D.M := mem_conj_map.1 (hg (mem_zpowers z))
   have hsc : SemiconjBy g (g⁻¹ * z * g) z := by
     show g * (g⁻¹ * z * g) = z * g
     group
   have hP : IsPGroup r (zpowers (g⁻¹ * z * g)) := IsPGroup.of_card (n := 1)
     (by rw [Nat.card_zpowers, SemiconjBy.orderOf_eq g hsc, hzo, pow_one])
-  obtain ⟨R, hR, hzR⟩ := UC6.exists_isSylowOf_ge (zpowers_le.2 hz'M) hP
+  obtain ⟨R, hR, hzR⟩ := RankThreeTheoremC.zje_exists_isSylowOf_ge (zpowers_le.2 hz'M) hP
   have hRp := hR.isPGroup
   obtain ⟨k, hk⟩ := hRp.exists_card_eq
   have hRN : R ≤ normalizer (L : Set G) := fun x hx =>
@@ -154,7 +155,7 @@ theorem false_of_ne_one (u : U4X D L K n) {Ch : Choice2011 G}
       Subtype.ext (by simpa using hbq), map_one]
   have hcq := u4x_pow_eq_one hcomm hx₀ hx₁ hc₀ hc₁ hβq hx₀q hx₁q
   have hxX : x₀ * x₁ ∈ barImage D.M L ⊔ barImage D.M K :=
-    mul_mem (mem_sup_left hx₀) (mem_sup_right hx₁)
+    mul_mem (Subgroup.mem_sup_left hx₀) (Subgroup.mem_sup_right hx₁)
   have := hXn
   have hcN : uc22p21cPi D.M ⟨b, c.hBM hb⟩ * (x₀ * x₁)⁻¹ ∈
       normalizer (barImage D.M D.T : Set (Bar2 D.M)) := by

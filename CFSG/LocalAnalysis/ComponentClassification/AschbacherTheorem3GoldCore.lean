@@ -12,29 +12,13 @@ namespace CFSG.ComponentClassification.AschbacherTheorem3
 
 open CFSG.Open
 
-theorem goldschmidtLayer_eq_layer (Y : Type*) [Group Y] : goldschmidtLayer Y = CFSG.layer Y :=
-  CFSG.Adapters.goldschmidtLayer_eq_foundations Y
-
 theorem goldschmidtLayer_map_mulEquiv {Y Z : Type*} [Group Y] [Group Z] (φ : Y ≃* Z) :
     (goldschmidtLayer Y).map φ.toMonoidHom = goldschmidtLayer Z := by
-  rw [goldschmidtLayer_eq_layer, goldschmidtLayer_eq_layer]
+  rw [Adapters.goldschmidtLayer_eq_foundations, Adapters.goldschmidtLayer_eq_foundations]
   have hbij := (CFSG.LocalCores.component_isomorphism φ).2
   change MulEquiv.mapSubgroup φ (sSup {K : Subgroup Y | CFSG.IsComponent K}) = CFSG.layer Z
   rw [OrderIso.map_sSup, ← sSup_image]
   exact congrArg sSup hbij.image_eq
-
-theorem goldschmidtSimpleType_of_mulEquiv {L L' : Type} [Group L] [Group L'] (e : L ≃* L')
-    (h : goldschmidtSimpleType L') : goldschmidtSimpleType L := by
-  unfold goldschmidtSimpleType at h ⊢
-  rcases h with ⟨f, hf, ⟨e'⟩⟩ | ⟨n, hn, ⟨e'⟩⟩ | ⟨f, hf, ⟨e'⟩⟩ |
-      ⟨p, f, hp, hodd, hf, h5, h8, ⟨e'⟩⟩ | ⟨k, hk, hcard⟩ | ⟨⟨e'⟩⟩
-  · exact Or.inl ⟨f, hf, ⟨e.trans e'⟩⟩
-  · exact Or.inr (Or.inl ⟨n, hn, ⟨e.trans e'⟩⟩)
-  · exact Or.inr (Or.inr (Or.inl ⟨f, hf, ⟨e.trans e'⟩⟩))
-  · exact Or.inr (Or.inr (Or.inr (Or.inl ⟨p, f, hp, hodd, hf, h5, h8, ⟨e.trans e'⟩⟩)))
-  · exact Or.inr (Or.inr (Or.inr (Or.inr (Or.inl
-      ⟨k, hk, (Nat.card_congr e.toEquiv).trans hcard⟩))))
-  · exact Or.inr (Or.inr (Or.inr (Or.inr (Or.inr ⟨e.trans e'⟩))))
 
 theorem goldschmidt_core (h : CFSG.Goldschmidt.TopStatement) (Y : Type) [Group Y] [Finite Y]
     (S : Sylow 2 Y) (A : Subgroup Y) (hAS : A ≤ S) (hAab : IsMulCommutative A)
@@ -95,7 +79,7 @@ theorem goldschmidt_core (h : CFSG.Goldschmidt.TopStatement) (Y : Type) [Group Y
     have htype := h3 _ hK'
     set e : K ≃* K.map φ.symm.toMonoidHom :=
       K.equivMapOfInjective φ.symm.toMonoidHom φ.symm.injective with he
-    exact goldschmidtSimpleType_of_mulEquiv
+    exact AschbacherTheorem5.DeltaGlobal.goldschmidtSimpleType_of_equiv
       (QuotientGroup.congr (Subgroup.center K) (Subgroup.center _) e
         (Subgroup.map_center_eq e)) htype
 

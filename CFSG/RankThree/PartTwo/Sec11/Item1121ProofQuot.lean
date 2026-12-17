@@ -8,6 +8,8 @@ import CFSG.RankThree.PartTwo.Sec11.Item1119Proof
 import CFSG.RankThree.PartTwo.Sec11.Item1116NoFifteen
 import CFSG.RankThree.PartTwo.Sec11.Item1123Proof
 import CFSG.RankThree.PartTwo.Sec11.Item1125Proof
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
 
 public section
 
@@ -140,19 +142,12 @@ theorem normal_of_commutator_le {M : Subgroup W33} (hM : ⁅(⊤ : Subgroup W33)
 
 end Image
 
-theorem mul_comm_of_mem_closure {W : Type*} [Group W] {T : Set W}
-    (hT : ∀ u ∈ T, ∀ v ∈ T, u * v = v * u) {u v : W} (hu : u ∈ Subgroup.closure T)
-    (hv : v ∈ Subgroup.closure T) : u * v = v * u := by
-  have hc : IsMulCommutative (Subgroup.closure T) :=
-    Subgroup.isMulCommutative_closure (fun a ha b hb _ => hT a ha b hb)
-  exact congrArg Subtype.val (hc.is_comm.comm ⟨u, hu⟩ ⟨v, hv⟩)
-
 theorem mul_comm_of_mem_closure_triple {W : Type*} [Group W] {u v w : W} (huv : u * v = v * u)
     (huw : u * w = w * u) (hvw : v * w = w * v) {y z : W}
     (hy : y ∈ Subgroup.closure ({u, v, w} : Set W))
     (hz : z ∈ Subgroup.closure ({u, v, w} : Set W)) :
     y * z = z * y := by
-  refine mul_comm_of_mem_closure ?_ hy hz
+  refine closure_comm ?_ hy hz
   simp only [Set.mem_insert_iff, Set.mem_singleton_iff]
   rintro p (rfl | rfl | rfl) q (rfl | rfl | rfl)
   · rfl
@@ -199,7 +194,7 @@ theorem mem_P_facts (h : Sec11Data G A c L a R Y d x s r g) :
     r ∈ sec11P R g ∧ x ∈ sec11P R g ∧ s ∈ sec11P R g ∧ a ∈ sec11P R g ∧ c ∈ sec11P R g ∧
       d ∈ sec11P R g := by
   obtain ⟨hrR, hxR, hsR⟩ := Item1116Proof.mem_R h
-  have hAR := Item1115Proof.A_le_R h.toHyp91
+  have hAR := le_R_of_hyp91 h.toHyp91
   exact ⟨Item1119Proof.R_le_P R g hrR, Item1119Proof.R_le_P R g hxR,
     Item1119Proof.R_le_P R g hsR, Item1119Proof.R_le_P R g (hAR h.a_mem),
     Item1119Proof.R_le_P R g (hAR h.mem_A),
@@ -290,19 +285,6 @@ theorem mul_comm_of_mem_mapR (h45 : Sec4.Item4_5) (h1115 : Item1115) (h1120 : It
   intro u hu v hv
   exact mul_comm_of_mem_closure_triple hrx hrs hxs (hle hu) (hle hv)
 
-theorem exists_mul_zpow_of_mem_P (h : Sec11Data G A c L a R Y d x s r g) {y : G}
-    (hy : y ∈ sec11P R g) : ∃ u ∈ R, ∃ k : ℤ, y = u * g ^ k := by
-  have hle : Subgroup.zpowers g ≤ Subgroup.normalizer (R : Set G) :=
-    Subgroup.zpowers_le.mpr h.g_mem_normalizer
-  have hy' : y ∈ ((R ⊔ Subgroup.zpowers g : Subgroup G) : Set G) := hy
-  rw [Subgroup.coe_mul_of_right_le_normalizer_left _ _ hle] at hy'
-  obtain ⟨u, hu, w, hw, rfl⟩ := Set.mem_mul.mp hy'
-  obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.mp hw
-  exact ⟨u, hu, k, rfl⟩
-
-theorem g_pow_three (hbig : Sec11Big G A c L a R Y d x s r g) : g ^ 3 = 1 :=
-  hbig.orderOf_g ▸ pow_orderOf_eq_one g
-
 theorem piG_g_pow_three (hbig : Sec11Big G A c L a R Y d x s r g) (π : sec11P R g →* W33) :
     piG π g ^ 3 = 1 := by
   rw [← piG_pow π (Item1119Proof.g_mem_P R g), g_pow_three hbig, piG_one]
@@ -352,7 +334,7 @@ theorem orderOf_right_piG_g (h45 : Sec4.Item4_5) (h1115 : Item1115) (h1120 : Ite
     (hbig : Sec11Big G A c L a R Y d x s r g) (π : sec11P R g →* W33)
     (hπ : Function.Surjective π) : orderOf (piG π g).right = 3 := by
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
-  exact orderOf_eq_prime (pow_three_zmod _) (right_piG_g_ne_one h45 h1115 h1120 hbig π hπ)
+  exact orderOf_eq_prime (pow_three_eq_one_of_multiplicative_zmod _) (right_piG_g_ne_one h45 h1115 h1120 hbig π hπ)
 
 theorem mem_R_of_right_eq_one (h45 : Sec4.Item4_5) (h1115 : Item1115) (h1120 : Item1120)
     (hbig : Sec11Big G A c L a R Y d x s r g) (π : sec11P R g →* W33)
@@ -386,7 +368,7 @@ theorem false_of_closure_eq (h45 : Sec4.Item4_5) (h1115 : Item1115) (h1120 : Ite
   have h := hbig.toSec11Data
   obtain ⟨-, hxP, hsP, haP, -, -⟩ := mem_P_facts h
   obtain ⟨-, hxR, hsR⟩ := Item1116Proof.mem_R h
-  have haR : a ∈ R := Item1115Proof.A_le_R h.toHyp91 h.a_mem
+  have haR : a ∈ R := le_R_of_hyp91 h.toHyp91 h.a_mem
   have hRP : R ≤ sec11P R g := Item1119Proof.R_le_P R g
   have hgP := Item1119Proof.g_mem_P R g
   have hR : R = Subgroup.closure {a, x, s} := Item1116NoFifteen.R_eq_of_closure_eq h hrs
@@ -454,7 +436,7 @@ theorem false_of_closure_eq (h45 : Sec4.Item4_5) (h1115 : Item1115) (h1120 : Ite
       Subgroup.zpowers_le.mpr (Subgroup.mem_centralizer_singleton_iff.mpr hax)
     exact Subgroup.mem_centralizer_singleton_iff.mp (hC hamem)
   rw [hak, one_mul] at hzv
-  obtain ⟨m, n, hmn⟩ := Sec12.exists_zpow_mul_zpow_of_mem_closure_pair hsx hv
+  obtain ⟨m, n, hmn⟩ := exists_zpow_mul_zpow_of_mem_closure_pair hsx hv
   have hxn : x ^ n * a = a * x ^ n := by
     have h1 := hzC a haR
     rw [hzv, hmn] at h1
@@ -571,7 +553,7 @@ theorem card_mapR_le (h45 : Sec4.Item4_5) (h1115 : Item1115) (h1120 : Item1120)
   have hsxV : Subgroup.closure ({s, x} : Set G) ≤ V := by
     rw [hV]
     exact Subgroup.closure_mono (by intro t ht; rcases ht with rfl | rfl <;> simp)
-  have haR : a ∈ R := Item1115Proof.A_le_R h.toHyp91 h.a_mem
+  have haR : a ∈ R := le_R_of_hyp91 h.toHyp91 h.a_mem
   obtain ⟨-, hxR, hsR⟩ := Item1116Proof.mem_R h
   have hVR : V ≤ R := by
     rw [hV, Subgroup.closure_le]
@@ -660,7 +642,7 @@ theorem mem_mapV_of_mem_sup (h45 : Sec4.Item4_5) (h1115 : Item1115) (h1120 : Ite
   have hNB : ∀ v ∈ N, v.right = 1 := by
     intro v hv
     obtain ⟨y, hy, rfl⟩ := exists_of_mem_mapP π hv
-    have haR : a ∈ R := Item1115Proof.A_le_R h.toHyp91 h.a_mem
+    have haR : a ∈ R := le_R_of_hyp91 h.toHyp91 h.a_mem
     obtain ⟨-, hxR, hsR⟩ := Item1116Proof.mem_R h
     have hVR : Subgroup.closure ({s, x, a} : Set G) ≤ R := by
       rw [Subgroup.closure_le]
@@ -832,7 +814,7 @@ theorem r_mul_a_ne (h45 : Sec4.Item4_5) (h113 : Item113) (h117 : Item117) (h1115
     have hyR : y ∈ Subgroup.closure ({r, x, s} : Set G) := h.R_eq ▸ hy.1
     obtain ⟨α, v, hv, rfl⟩ :=
       Item1123Proof.exists_zpow_mul_of_mem_closure (h.R_le_normalizer_V h45 hrR) hyR
-    obtain ⟨γ', β, rfl⟩ := Sec12.exists_zpow_mul_zpow_of_mem_closure_pair hsx hv
+    obtain ⟨γ', β, rfl⟩ := exists_zpow_mul_zpow_of_mem_closure_pair hsx hv
     have hra' : r ^ α * a = a * r ^ α := (Commute.zpow_left (hra : Commute r a) α).eq
     have hsa' : s ^ γ' * a = a * s ^ γ' := (Commute.zpow_left (hsa : Commute s a) γ').eq
     have hxa : x ^ β * a = a * x ^ β := by

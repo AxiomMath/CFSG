@@ -6,14 +6,11 @@ public import CFSG.HardMathSupport.Dickson.I271.SporGenR3Aux.TabMThreeAFi24Inv
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Solomon78.Fi24RowEdge
 public import CFSG.Sporadic.Fi22.InvFix
 public import Certificates.Certificate1007
-public import Certificates.Certificate431005
 public import CFSG.Sporadic.Bridge.Catalogue
-public import Certificates.Certificate431006
 public import Certificates.Certificate6001
 public import Certificates.Certificate6002
 public import Certificates.Certificate6003
 public import Certificates.Certificate6004
-public import Certificates.Certificate6005
 public import Certificates.Certificate6007
 public import Certificates.Certificate16026
 public import CFSG.Certificates.CentralKernel
@@ -63,7 +60,6 @@ public import CFSG.Quasithin.Background.A3Structure319
 public import CFSG.Quasithin.Background.B15P4LayerDict
 public import CFSG.Quasithin.EmptyFaithful.S146zYFacts
 public import CFSG.Quasithin.EmptyFaithful.S146zYRes
-public import CFSG.Quasithin.H13.J4Order
 public import CFSG.Quasithin.H13.NQCoreP134Main
 public import CFSG.Quasithin.Vol2.Ch11SecAFacts02
 public import CFSG.Quasithin.Vol2.Ch11SecAFacts03
@@ -75,11 +71,7 @@ public import CFSG.RankThree.PartTwo.KFacts.KS14SzLie
 public import CFSG.RankThree.PartTwo.Sec4.Census.Interface
 public import CFSG.Sporadic.Co1Block.Iota
 public import CFSG.Sporadic.Co2Smith.Defs
-public import CFSG.Sporadic.Presentation.Co2Base
-public import CFSG.Sporadic.Presentation.Co2Cover
-public import CFSG.Sporadic.Presentation.Co2Fusion
 public import CFSG.Sporadic.Presentation.Co2FusionInputs
-public import CFSG.Sporadic.Presentation.McLExactData
 public import CFSG.Sporadic.Presentation.McLExactInputs
 public import CFSG.Sporadic.Recognition.LyonsSimsEndgame
 public import CFSG.Sporadic.Schreier.J1QT
@@ -87,6 +79,15 @@ public import CFSG.Sporadic.Schreier.LyFixedSet
 public import CFSG.YGroups.DCE.B433Check
 public import Certificates.Certificate2323
 public import Certificates.Certificate9124
+import Certificates.Kernel.Fi22Rk.A431005
+import Certificates.Kernel.Fi24Rk.A431006
+public import Certificates.Certificate7014
+public import Certificates.Certificate9102
+public import Certificates.Certificate9103
+public import Certificates.Data.Fi24Rank.Fi22Check
+public import Certificates.Data.Fi24Rank.KCheck
+public import CFSG.Certificates.KernelBound
+import CFSG.Shared.Sporadic.Bridge.BBound
 
 public section
 
@@ -114,8 +115,8 @@ theorem involution_data_of_hom {Y X' : Type} [Group Y] [Group X'] {k : ℕ} {t :
       IsElemAbelian 3 ((F.subgroupOf (Subgroup.centralizer ({t} : Set Y))).map Φ) ∧
         Nat.card ((F.subgroupOf (Subgroup.centralizer ({t} : Set Y))).map Φ) = Nat.card F := by
     intro F hF hE
-    have hE' := isElemAbelian_subgroupOf hE (Subgroup.centralizer ({t} : Set Y))
-    refine ⟨isElemAbelian_map' Φ hE', ?_⟩
+    have hE' := IsElemAbelian.subgroupOf hE (Subgroup.centralizer ({t} : Set Y))
+    refine ⟨HardMathSupport.Solomon.Coordinator.i196_isElemAbelian_map Φ hE', ?_⟩
     have hinj : Function.Injective
         (Φ.comp (F.subgroupOf (Subgroup.centralizer ({t} : Set Y))).subtype) := by
       rw [injective_iff_map_eq_one]
@@ -168,15 +169,12 @@ section Fi22
 theorem fi22Rank_parts :
     sideOK 3510 (fi22RA ()) (fi22RG ()) (fi22RMu ()) fi22RP0 81 = true ∧
       nonabOK (fi22RMu ()) 81 = true ∧ fi22TauOK () = true ∧ fi22PosOK () = true := by
-  have h := Certificates.certificate431005
+  have h := CertificateChecks.KernelFi22Rk.A.rank
   rw [fi22RankOK, Bool.and_eq_true, Bool.and_eq_true, Bool.and_eq_true] at h
   exact ⟨h.1.1.1, h.1.1.2, h.1.2, h.2⟩
 
-theorem fi22_hside : sideOK 3510 (fi22RA ()) (fi22RG ()) (fi22RMu ()) fi22RP0 81 = true :=
-  fi22Rank_parts.1
-
 theorem fi22_sizes : (fi22RA ()).size = 5 ∧ (fi22RG ()).size = 2 := by
-  have h := (sideOK_parts fi22_hside).1
+  have h := (sideOK_parts CertificateChecks.KernelFi22Rk.A.side).1
   unfold permsOK at h
   simp only [Bool.and_eq_true, beq_iff_eq] at h
   exact ⟨h.1.1.1.1.1, h.1.1.1.1.2⟩
@@ -252,7 +250,7 @@ theorem fi22_tau_base {k : ℕ} (hk : k < 7)
   rw [Equiv.Perm.mul_apply, Equiv.Perm.mul_apply, h1, tabOf_ap]
 
 theorem fi22_A_mem {k : ℕ} (hk : k < 5) : permOfArr 3510 (fi22RA ())[k]! ∈ CFSG.Sporadic.Fi22.tauAut := by
-  have hinv := (permsOK_parts (sideOK_parts fi22_hside).1).1 k hk
+  have hinv := (permsOK_parts (sideOK_parts CertificateChecks.KernelFi22Rk.A.side).1).1 k hk
   have e : (fi22RA () ++ fi22RG ())[k]! = (fi22RA ())[k]! :=
     getElem!_append_left' (by rw [fi22_sizes.1]; exact hk)
   have hinv' : isInvA 3510 (fi22RA () ++ fi22RG ())[k]! (invCand 3510 (fi22RA () ++ fi22RG ())[k]!) =
@@ -261,7 +259,7 @@ theorem fi22_A_mem {k : ℕ} (hk : k < 5) : permOfArr 3510 (fi22RA ())[k]! ∈ C
   rwa [e] at this
 
 theorem fi22_G_mem {l : ℕ} (hl : l < 2) : permOfArr 3510 (fi22RG ())[l]! ∈ CFSG.Sporadic.Fi22.tauAut := by
-  have hinv := (permsOK_parts (sideOK_parts fi22_hside).1).2.1 l hl
+  have hinv := (permsOK_parts (sideOK_parts CertificateChecks.KernelFi22Rk.A.side).1).2.1 l hl
   have e : (fi22RA () ++ fi22RG ())[5 + l]! = (fi22RG ())[l]! := by
     have := getElem!_append_right' (a := fi22RA ()) (b := fi22RG ()) (l := l)
       (by rw [fi22_sizes.2]; exact hl)
@@ -285,7 +283,7 @@ theorem fi22_hfix : ∀ σ ∈ CFSG.Sporadic.Fi22.tauAut, σ * σ = 1 →
       intro q hqc
       have hqq := hq' q q.2
       split_ifs at hqq with h0
-      · exact apply_eq_of_uniqAt fi22_hside q.2 hqq hσA hσ2
+      · exact apply_eq_of_uniqAt CertificateChecks.KernelFi22Rk.A.side q.2 hqq hσA hσ2
       · simp only [Bool.and_eq_true, decide_eq_true_eq, beq_iff_eq] at hqq
         obtain ⟨⟨⟨⟨⟨⟨-, hz⟩, hx⟩, hy⟩, hpx⟩, hpy⟩, hzq⟩ := hqq
         set c' := (fi22RPos ())[q.val]! - 1 with hc'
@@ -305,7 +303,7 @@ theorem fi22_side :
     (∀ E : Subgroup CFSG.Sporadic.Fi22.tauAut, IsElemAbelian 3 E → Nat.card E ≤ 3 ^ 5) ∧
       (∀ E : Subgroup CFSG.Sporadic.Fi22.tauAut, IsElemAbelian 3 E → Nat.card E = 3 ^ 5 →
         ∀ σ : CFSG.Sporadic.Fi22.tauAut, σ * σ = 1 → (∀ e ∈ E, σ * e = e * σ) → σ = 1) :=
-  side_facts (m := 4) CFSG.Sporadic.Fi22.tauAut fi22_hside (fun k hk => fi22_A_mem hk)
+  side_facts (m := 4) CFSG.Sporadic.Fi22.tauAut CertificateChecks.KernelFi22Rk.A.side (fun k hk => fi22_A_mem hk)
     (fun l hl => fi22_G_mem hl) (by norm_num)
     (by rw [CFSG.Sporadic.Fi22.card_tauAut]; norm_num) (Or.inr ⟨rfl, fi22Rank_parts.2.1⟩)
     fi22_hfix
@@ -320,7 +318,7 @@ open CFSG.Sporadic.FischerOddCore CFSG.Certificates.Native
 
 theorem kRank_parts :
     sideOK 504 (kRA ()) (kRG ()) (kRMu ()) kRP0 9 = true ∧ kMemOK () = true ∧ kUniqOK () = true := by
-  have h := Certificates.certificate431006
+  have h := CertificateChecks.KernelFi24Rk.A.rank
   rw [kRankOK, Bool.and_eq_true, Bool.and_eq_true] at h
   exact ⟨h.1.1, h.1.2, h.2⟩
 
@@ -521,11 +519,11 @@ theorem i1016Fi24Fact_holds :
   obtain ⟨i, hi, ⟨e⟩⟩ := hcat
   simp only [S8.sporIs] at hi
   subst hi
-  obtain ⟨b⟩ := CFSG.Sporadic.Bridge.nonempty_carrier_mulEquiv_group .Fi24Prime
+  obtain ⟨b⟩ := RankThree.PartOne.TCB.nonempty_carrier_mulEquiv_group .Fi24Prime
   have f : K ≃* ↥J := (e.trans b.symm).trans fi24EquivJ
   have hK : TwoLocalBoundPow 5 K :=
     @twoLocalBoundPow_of_mulEquiv 5 K ↥J _ (Subgroup.toGroup J) f twoLocalBoundPow_fi24
-  exact CFSG.LocalAnalysis.GLTheoremA.glaTwoLocalRank_le_of_card_le Nat.prime_three
+  exact twoLocalRank_le_of_elemAbelian_bound Nat.prime_three
     fun R₀ E hR hR2 hEN hE => hK R₀ E hR hR2 hEN hE
 
 end Final

@@ -7,6 +7,8 @@ public import CFSG.RankThree.PartTwo.Sec8.Item82OneProofTransport
 public import CFSG.LinearAlgebra.SL2MinimalFaithfulMatrix
 public import CFSG.RankThree.PartTwo.Sec21.Item22Tools
 public import CFSG.RankThree.PartTwo.Sec6.Item612Core
+import CFSG.Models.PGL
+import CFSG.Shared.Models.Transport
 
 public section
 
@@ -52,7 +54,7 @@ theorem center_eq_bot_of_quotient_projSU_four
     change 3 ≤ 4 ∧ (4, 2 ^ m) ≠ (3, 2)
     exact ⟨by norm_num, by simp⟩
   refine KFacts.KS21Mult.center_eq_bot_of_table hGA hY
-    (KFacts.KS21Mult.lieModel_of_mulEquiv e (KFacts.KS21Mult.lieModel_projSU hadm)) ?_
+    (KFacts.KS21Mult.lieModel_of_mulEquiv e (PGLModel.lieModel_projSU hadm)) ?_
     (exceptionalOrders_PSU_four (by omega))
   change (Nat.gcd 4 (2 ^ m + 1), 1) = (1, 1)
   have hodd : Odd (2 ^ m + 1) := (Nat.even_pow.mpr ⟨even_two, by omega⟩).add_one
@@ -108,7 +110,7 @@ theorem exists_sub_of_mem_thetaComponentsAt {G : Type} [Group G] [Finite G]
       X'.map (Subgroup.centralizer ({a} : Set G)).subtype = X := by
   set C := Subgroup.centralizer ({a} : Set G) with hC
   obtain ⟨X', hX', rfl⟩ := hX
-  have hC4 : SectionFourHyp C := hG.sectionFourHyp (Sec6.centralizer_ne_top_of_ne_one hG ha1)
+  have hC4 : SectionFourHyp C := hG.sectionFourHyp (Sec17.Proof1711.centralizer_ne_top hG ha1)
   set a' : C := ⟨a, Subgroup.mem_centralizer_singleton_iff.mpr rfl⟩ with ha'
   have ha'Z : a' ∈ Subgroup.center C := by
     rw [Subgroup.mem_center_iff]

@@ -4,6 +4,7 @@ public import CFSG.GH74.Generic.BProg.B3.S3T2L291A
 public import CFSG.GH74.Generic.BProg.B3.DictS3Adm
 public import CFSG.GH74.GLS.Balance.OResidual
 public import CFSG.GH74.Generic.BProg.B1.PilotS3
+import CFSG.Shared.GH74.Generic.S3.Defs
 
 public section
 

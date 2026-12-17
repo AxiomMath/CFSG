@@ -2,7 +2,9 @@ module
 
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Inputs1719.W4RowInvPack
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.L246B42RuPerm
-public import Certificates.Certificate725003
+import Certificates.Kernel.W4Row.RuE25
+public import Certificates.Data.W4RowRuE25
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
 
 public section
 
@@ -10,29 +12,6 @@ namespace CFSG.LocalAnalysis.UniquenessCase.PartTwo.Inputs1719.W4Row
 
 open CFSG.QuasithinUnique.Setup.X1 CFSG.QuasithinUnique.Bridge.RuExcl CFSG.Sporadic.RuSchreier
   CFSG.Monster.B.Co2 CFSG.Monster.B.Co2.Native
-
-private theorem ne_of_eqA_eq_false {n : ℕ} {t u : Array ℕ} {g h : Equiv.Perm (Fin n)}
-    (ht : Rep n t g) (hu : Rep n u h) (he : eqA n t u = false) : g ≠ h := by
-  intro hgh
-  have htrue : eqA n t u = true := (eqA_iff ht hu).2 hgh
-  rw [htrue] at he
-  exact Bool.false_ne_true he.symm
-
-private theorem not_mem_zpowers_of_forall_ne_pow {G : Type*} [Group G] {x y : G} {p : ℕ}
-    (hp : 0 < p) (hx : x ^ p = 1) (h : ∀ k < p, y ≠ x ^ k) : y ∉ Subgroup.zpowers x := by
-  intro hy
-  obtain ⟨i, hi⟩ := Subgroup.mem_zpowers_iff.1 hy
-  have hpos : 0 < (p : ℤ) := by exact_mod_cast hp
-  have hnonneg : 0 ≤ i % (p : ℤ) := Int.emod_nonneg i hpos.ne'
-  have hlt : i % (p : ℤ) < (p : ℤ) := Int.emod_lt_of_pos i hpos
-  have hlt' : (i % (p : ℤ)).toNat < p := by
-    rw [Int.toNat_lt hnonneg]
-    exact hlt
-  have hpow : x ^ i = x ^ (i % (p : ℤ)).toNat := by
-    calc x ^ i = x ^ (i % (p : ℤ)) := zpow_eq_zpow_emod i (by rw [zpow_natCast]; exact hx)
-      _ = x ^ (((i % (p : ℤ)).toNat) : ℤ) := by rw [Int.toNat_of_nonneg hnonneg]
-      _ = x ^ (i % (p : ℤ)).toNat := zpow_natCast x _
-  exact h _ hlt' (hi.symm.trans hpow)
 
 private theorem e25_pair_inj {G : Type*} [Group G] {p : ℕ} (hp : p.Prime) {y w : G}
     (hy : y ^ p = 1) (hw : w ^ p = 1) (hne : y ≠ 1) (hnm : w ∉ Subgroup.zpowers y)
@@ -112,12 +91,12 @@ theorem invPack_of_check {n p m : ℕ} (hp : p.Prime) {τ y w h : PArr} {cs : Li
     (eqA_iff (rep_powA hy.1 p) (rep_idA (n := n))).1 hpowl
   have hpowr' : gw ^ p = 1 :=
     (eqA_iff (rep_powA hw.1 p) (rep_idA (n := n))).1 hpowr
-  have hne' : gy ≠ 1 := ne_of_eqA_eq_false hy.1 (rep_idA (n := n)) hne
+  have hne' : gy ≠ 1 := CFSG.LocalAnalysis.UniquenessCase.PartTwo.Inputs1719.W4Row.ne_of_eqA_eq_false hy.1 (rep_idA (n := n)) hne
   have hcomm' : gy * gw = gw * gy :=
     (eqA_iff (rep_compA hy.1 hw.1) (rep_compA hw.1 hy.1)).1 hcomm
   have hnotmem' : gw ∉ Subgroup.zpowers gy := by
-    refine not_mem_zpowers_of_forall_ne_pow hp.pos hpowl' fun k hk => ?_
-    exact ne_of_eqA_eq_false hw.1 (rep_powA hy.1 k)
+    refine not_mem_zpowers_of_forall_ne_pow_lt hp.pos hpowl' fun k hk => ?_
+    exact CFSG.LocalAnalysis.UniquenessCase.PartTwo.Inputs1719.W4Row.ne_of_eqA_eq_false hw.1 (rep_powA hy.1 k)
       (by simpa only [Bool.not_eq_true'] using allLt_iff.1 hnotmem k hk)
   have hcl' : gh * gy * gh⁻¹ = gy ^ (cs.getD 0 (0, 0)).1 * gw ^ (cs.getD 0 (0, 0)).2 :=
     (eqA_iff (rep_compA (rep_compA hh.1 hy.1) hh.2)
@@ -161,7 +140,7 @@ theorem ruE25_invPack :
   obtain ⟨w, hwP, hw⟩ := regIn_ruP.word ruE25WW
   obtain ⟨h, hhP, hh⟩ := regIn_ruP.word ruE25WH
   exact ⟨y, hyP, w, hwP, h, hhP,
-    invPack_of_check (by norm_num) pRep_ruZtP hy hw hh Certificates.certificate725003⟩
+    invPack_of_check (by norm_num) pRep_ruZtP hy hw hh KD.W4E.RuE25.check⟩
 
 end CFSG.LocalAnalysis.UniquenessCase.PartTwo.Inputs1719.W4Row
 

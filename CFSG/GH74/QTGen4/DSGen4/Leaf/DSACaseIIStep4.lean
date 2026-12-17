@@ -3,6 +3,10 @@ module
 public import CFSG.GH74.QTGen4.DSGen4.LeafWrappers
 public import CFSG.LocalAnalysis.QuasithinUnique.Ch1.CharTwo
 public import CFSG.Quasithin.Background.G2A5Iso
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.FieldTheory.Finite.GaloisField
+import CFSG.Mathlib.GroupTheory.Index
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
 
 public section
 
@@ -63,14 +67,10 @@ private theorem dss24a5_card_normalizer_V0 :
   rw [e, Nat.card_eq_fintype_card, Fintype.card_subtype]
   decide +kernel
 
-private theorem dss24a5_card : Nat.card (alternatingGroup (Fin 5)) = 60 := by
-  rw [nat_card_alternatingGroup]
-  simp [Nat.factorial]
-
 private theorem dss24a5_index_odd (W : Subgroup (alternatingGroup (Fin 5)))
     (hW : Nat.card W = 4) : ¬ 2 ∣ W.index := by
   have h := Subgroup.card_mul_index W
-  rw [hW, dss24a5_card] at h
+  rw [hW, card_alternatingGroup_fin_five] at h
   omega
 
 private def dss24a5_sylow (W : Subgroup (alternatingGroup (Fin 5))) (hW : Nat.card W = 4) :
@@ -156,7 +156,7 @@ theorem dss24_relIndex_normalizer_sylow_five {G : Type} [Group G] [Finite G] {L 
   have hkerT : (QuotientGroup.mk' (pCore 2 ↥L)).ker ≤ T.subgroupOf L := by
     rw [QuotientGroup.ker_mk']
     intro x hx
-    have h1 : (x : G) ∈ pCoreOf 2 L := (CFSG.Quasithin.F1.mem_pCore_iff_coe x).mp hx
+    have h1 : (x : G) ∈ pCoreOf 2 L := (A38c8.mem_pCore_iff_coe' x).mp hx
     rw [Subgroup.mem_subgroupOf]
     exact CFSG.Quasithin.F7.isSylowTwoOf_pCoreOf_le hT h1
   have hker : (QuotientGroup.mk' (pCore 2 ↥L)).ker ≤
@@ -192,7 +192,7 @@ theorem dss24_relIndex_normalizer_sylow_five {G : Type} [Group G] [Finite G] {L 
     omega
   obtain ⟨e⟩ := hq
   obtain ⟨e₀⟩ := CFSG.Quasithin.A5Model.sl2_four_equiv_alt5 (GaloisField 2 2)
-    CFSG.Quasithin.A5Model.card_gf4 CFSG.Quasithin.A5Model.card_sl2_gf4
+    card_galoisField_two_two card_sl2_gf4
   let ψ : oTwoQuot ↥L ≃* alternatingGroup (Fin 5) :=
     e.trans ((CFSG.Quasithin.pslTwoGf2EquivSl 2).trans e₀)
   have hK : Nat.card (Tb.map ψ.toMonoidHom) = 4 := by
@@ -573,25 +573,10 @@ private theorem dss24_isElemAbelian_of_comm {G : Type} [Group G] (V : Subgroup G
     (hc : ∀ a ∈ V, ∀ b ∈ V, a * b = b * a) (hs : ∀ a ∈ V, a ^ 2 = 1) : IsElemAbelian 2 V :=
   ⟨⟨⟨fun a b => Subtype.ext (hc a.1 a.2 b.1 b.2)⟩⟩, fun x hx => hs x hx⟩
 
-private theorem dss24_comm_of_elemAbelian {G : Type} [Group G] {E : Subgroup G}
-    (hE : IsElemAbelian 2 E) {x y : G} (hx : x ∈ E) (hy : y ∈ E) : x * y = y * x :=
-  congrArg Subtype.val (hE.1.is_comm.comm ⟨x, hx⟩ ⟨y, hy⟩)
-
 private theorem dss24_isPGroup_of_sq {G : Type} [Group G] (V : Subgroup G)
     (hs : ∀ a ∈ V, a ^ 2 = 1) : IsPGroup 2 V := by
   intro g
   exact ⟨1, Subtype.ext (by simpa using hs g.1 g.2)⟩
-
-private theorem dss24_comm_of_sq {G : Type} [Group G] {a b : G} (ha : a ^ 2 = 1)
-    (hb : b ^ 2 = 1) (hab : (a * b) ^ 2 = 1) : a * b = b * a := by
-  have ha2 : a * a = 1 := by rw [← sq]; exact ha
-  have hb2 : b * b = 1 := by rw [← sq]; exact hb
-  have hab2 : (a * b) * (a * b) = 1 := by rw [← sq]; exact hab
-  have ha' : a⁻¹ = a := inv_eq_of_mul_eq_one_right ha2
-  have hb' : b⁻¹ = b := inv_eq_of_mul_eq_one_right hb2
-  have hab' : (a * b)⁻¹ = a * b := inv_eq_of_mul_eq_one_right hab2
-  rw [mul_inv_rev, ha', hb'] at hab'
-  exact hab'.symm
 
 private theorem dss24_transport {G : Type} [Group G] {g g' : G} {H K Z : Subgroup G}
     (h : ∀ e ∈ H, ∀ f ∈ cj (g⁻¹ * g') K, ⁅e, f⁆ ∈ Z) :
@@ -624,22 +609,6 @@ private theorem dss24_comm_sup {G : Type} [Group G] (y : G) (A B : Subgroup G)
   intro x hx
   exact Subgroup.mem_centralizer_iff.mp (hle hx) y (Set.mem_singleton y)
 
-private theorem dss24_relIndex_sup {G : Type} [Group G] [Finite G] {L B : Subgroup G}
-    (hB : B ≤ Subgroup.normalizer (L : Set G)) :
-    B.relIndex (L ⊔ B) = (L ⊓ B).relIndex L := by
-  have h1 : L.relIndex (B ⊔ L) = L.relIndex B :=
-    CFSG.Quasithin.F1.relIndex_sup_eq_of_le_normalizer hB
-  rw [sup_comm] at h1
-  have hm1 := Subgroup.relIndex_mul_relIndex (L ⊓ B) L (L ⊔ B) inf_le_left le_sup_left
-  have hm2 := Subgroup.relIndex_mul_relIndex (L ⊓ B) B (L ⊔ B) inf_le_right le_sup_right
-  rw [Subgroup.inf_relIndex_right] at hm2
-  have hpos : 0 < L.relIndex B := Nat.pos_of_ne_zero Subgroup.index_ne_zero_of_finite
-  rw [h1] at hm1
-  have key : L.relIndex B * B.relIndex (L ⊔ B) = L.relIndex B * (L ⊓ B).relIndex L := by
-    rw [hm2, ← hm1]
-    ring
-  exact Nat.eq_of_mul_eq_mul_left hpos key
-
 private theorem dss24_eq_of_commute {G : Type} [Group G] [Finite G]
     (hR : ∀ E : Subgroup G, IsElemAbelian 2 E → Nat.card E ≤ 16) {E W : Subgroup G}
     (hE : IsElemAbelian 2 E) (hW : IsElemAbelian 2 W) (hEc : Nat.card E = 16)
@@ -657,8 +626,8 @@ private theorem dss24_eq_of_commute {G : Type} [Group G] [Finite G]
     ({E, W} : Set (Subgroup G)) rfl
     (fun X hX x hx y hy => by
       rcases hmemEW X hX with rfl | rfl
-      · exact commutatorElement_eq_one_iff_mul_comm.mpr (dss24_comm_of_elemAbelian hE hx hy)
-      · exact commutatorElement_eq_one_iff_mul_comm.mpr (dss24_comm_of_elemAbelian hW hx hy))
+      · exact commutatorElement_eq_one_iff_mul_comm.mpr (ClassicalInvolution.Generic.DeltaClosure.comm_of_mem_elemAbelian hE hx hy)
+      · exact commutatorElement_eq_one_iff_mul_comm.mpr (ClassicalInvolution.Generic.DeltaClosure.comm_of_mem_elemAbelian hW hx hy))
     (fun X hX x hx => by
       rcases hmemEW X hX with rfl | rfl
       · exact hE.2 x hx
@@ -667,12 +636,12 @@ private theorem dss24_eq_of_commute {G : Type} [Group G] [Finite G]
     (fun X hX Y hY x hx y hy => by
       rcases hmemEW X hX with rfl | rfl <;> rcases hmemEW Y hY with rfl | rfl
       · exact Subgroup.mem_bot.mpr
-          (commutatorElement_eq_one_iff_mul_comm.mpr (dss24_comm_of_elemAbelian hE hx hy))
+          (commutatorElement_eq_one_iff_mul_comm.mpr (ClassicalInvolution.Generic.DeltaClosure.comm_of_mem_elemAbelian hE hx hy))
       · exact Subgroup.mem_bot.mpr (commutatorElement_eq_one_iff_mul_comm.mpr (hcomm x hx y hy))
       · exact Subgroup.mem_bot.mpr
           (commutatorElement_eq_one_iff_mul_comm.mpr (hcomm y hy x hx).symm)
       · exact Subgroup.mem_bot.mpr
-          (commutatorElement_eq_one_iff_mul_comm.mpr (dss24_comm_of_elemAbelian hW hx hy)))
+          (commutatorElement_eq_one_iff_mul_comm.mpr (ClassicalInvolution.Generic.DeltaClosure.comm_of_mem_elemAbelian hW hx hy)))
   have hVel : IsElemAbelian 2 (⨆ X ∈ ({E, W} : Set (Subgroup G)), X) :=
     dss24_isElemAbelian_of_comm _
       (fun a ha b hb => commutatorElement_eq_one_iff_mul_comm.mp (Subgroup.mem_bot.mp (hVc a ha b hb)))
@@ -712,7 +681,7 @@ private theorem dss24_cj_centralizer {G : Type} [Group G] {S : Subgroup G} {b : 
 private theorem cj_elemAbelian {G : Type} [Group G] (g : G) {A : Subgroup G}
     (hA : IsElemAbelian 2 A) : IsElemAbelian 2 (cj g A) :=
   dss24_isElemAbelian_of_comm _
-    (fun a ha b hb => cj_comm (fun _e he _f hf => dss24_comm_of_elemAbelian hA he hf) a ha b hb)
+    (fun a ha b hb => cj_comm (fun _e he _f hf => ClassicalInvolution.Generic.DeltaClosure.comm_of_mem_elemAbelian hA he hf) a ha b hb)
     (fun a ha => cj_sq (fun _e he => hA.2 _e he) a ha)
 
 private theorem dss24_endgame {G : Type} [Group G] [Finite G]
@@ -729,7 +698,7 @@ private theorem dss24_endgame {G : Type} [Group G] [Finite G]
     (hWnc : ∃ e ∈ Z1, ∃ f ∈ cj x Z1, e * f ≠ f * e)
     (hcount : Set.ncard {X : Subgroup G | ∃ g ∈ P2, X = cj g Z1} = 5) : False := by
   have hZ1ab : ∀ e ∈ Z1, ∀ f ∈ Z1, e * f = f * e :=
-    fun e he f hf => dss24_comm_of_elemAbelian hZ1el he hf
+    fun e he f hf => ClassicalInvolution.Generic.DeltaClosure.comm_of_mem_elemAbelian hZ1el he hf
   have hBZ1 : ∀ b ∈ B, cj b Z1 = Z1 := by
     intro b hb
     have hb' : b ∈ P2 ⊓ Subgroup.normalizer (Z1 : Set G) := by
@@ -832,7 +801,7 @@ private theorem dss24_endgame {G : Type} [Group G] [Finite G]
     obtain ⟨X, hX, hvX⟩ := hcover v hv
     exact hX_sq X ((hmemf X).mp hX) v hvX
   have hVcomm : ∀ a ∈ V, ∀ b ∈ V, a * b = b * a :=
-    fun a ha b hb => dss24_comm_of_sq (hVsq a ha) (hVsq b hb) (hVsq _ (V.mul_mem ha hb))
+    fun a ha b hb => EvenSporadicStandard.HNRecog.Section3.comm_of_sq_mul (hVsq a ha) (hVsq b hb) (hVsq _ (V.mul_mem ha hb))
   obtain ⟨e, he, f, hf, hne⟩ := hWnc
   have hWV : cj x Z1 ≤ V := hXV _ ((hmem _).mpr ⟨x, hxP, rfl⟩)
   exact hne (hVcomm e (hZ1V he) f (hWV hf))
@@ -927,7 +896,7 @@ theorem leafDSACaseIIStep4 (hDSANoField : DSLeaf LeafDSANoField)
     rw [h0, Subgroup.card_bot] at hZ1c
     norm_num at hZ1c
   have hZ1ab : ∀ e ∈ Z1, ∀ f ∈ Z1, e * f = f * e :=
-    fun e he f hf => dss24_comm_of_elemAbelian hZ1el he hf
+    fun e he f hf => ClassicalInvolution.Generic.DeltaClosure.comm_of_mem_elemAbelian hZ1el he hf
   have hZ1pg : IsPGroup 2 Z1 := dss24_isPGroup_of_sq Z1 (fun a ha => hZ1el.2 a ha)
   have hBZ1 : ∀ b ∈ B, cj b Z1 = Z1 := fun b hb => cj_eq_of_mem_normalizer (hP1Z1 (hBP1 hb))
   have hZ1le : Z1 ≤ L1 ⊔ L2 ⊔ S := hZ1Q1.trans (hQ1S'.trans le_sup_right)
@@ -956,7 +925,7 @@ theorem leafDSACaseIIStep4 (hDSANoField : DSLeaf LeafDSANoField)
       have := dss24_ncard_conj_orbit P2 Z1
       rw [hPB] at this
       exact this
-    have h2 : B.relIndex P2 = (L2 ⊓ B).relIndex L2 := dss24_relIndex_sup hBN2
+    have h2 : B.relIndex P2 = (L2 ⊓ B).relIndex L2 := burnsideF429_relIndex_sup hBN2
     have h5 : (L2 ⊓ Subgroup.normalizer ((S ⊓ L2 : Subgroup G) : Set G)).relIndex L2 = 5 :=
       dss24_relIndex_normalizer_sylow_five dss24_a5_normalizer_card hqL2 hS2Syl
     rw [h1, h2, hinfB2, h5]
@@ -1079,7 +1048,7 @@ theorem leafDSACaseIIStep4 (hDSANoField : DSLeaf LeafDSANoField)
     have hQT : Q1 ⊓ S1 = pCoreOf 2 L1 := by
       rw [hS1d, ← inf_assoc, inf_eq_left.mpr hQ1S', hQL1]
     calc Q1.relIndex S = Q1.relIndex (S1 ⊔ Q1) := congrArg (fun T => Q1.relIndex T) hS1eq
-      _ = Q1.relIndex S1 := F1.relIndex_sup_eq_of_le_normalizer hTN
+      _ = Q1.relIndex S1 := Lin2.relIndex_sup_of_le_normalizer hTN
       _ = (Q1 ⊓ S1).relIndex S1 := (Subgroup.inf_relIndex_right Q1 S1).symm
       _ = (pCoreOf 2 L1).relIndex S1 := by rw [hQT]
       _ = 4 := hT
@@ -1127,7 +1096,7 @@ theorem leafDSACaseIIStep4 (hDSANoField : DSLeaf LeafDSANoField)
     rw [← htr]
     change (cj x⁻¹ (Z1 ⊓ cj x Q1)).relIndex (cj x⁻¹ Z1) = _
     rw [e1, inf_comm (cj x⁻¹ Z1) Q1, Subgroup.inf_relIndex_right,
-      F1.relIndex_sup_eq_of_le_normalizer hZ1'N]
+      Lin2.relIndex_sup_of_le_normalizer hZ1'N]
   have hOff : Y.relIndex Z1 ≤ Q1.relIndex (cj x⁻¹ Z1 ⊔ Q1) := by
     rw [← hTZ1]
     have hYZ1 : Y ≤ Z1 := by
@@ -1257,7 +1226,7 @@ theorem leafDSACaseIIStep4 (hDSANoField : DSLeaf LeafDSANoField)
           have hzY : z ∈ Y := by
             rw [hYdef]
             exact Subgroup.mem_inf.mpr ⟨hz1, Subgroup.mem_centralizer_iff.mpr
-              (fun h hh => dss24_comm_of_elemAbelian hWel hh hzW)⟩
+              (fun h hh => ClassicalInvolution.Generic.DeltaClosure.comm_of_mem_elemAbelian hWel hh hzW)⟩
           rw [← hYZ]
           exact hzY
         · intro z hz

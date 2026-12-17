@@ -4,6 +4,8 @@ public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.DoubleA3.Lemma27
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.DoubleA3.L27ReentryA5
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.A5.Kc3Irr
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.AppDA5C61
+import CFSG.Mathlib.GroupTheory.Index
+import CFSG.Mathlib.GroupTheory.Perm.Sign
 
 public section
 
@@ -263,7 +265,7 @@ theorem A5.commutator_eq (C : AppC.Cfg T M H S L) (hQU : blockQ L = blockU L) {x
       intro l hl u hu
       obtain ⟨n, hn, hw⟩ := hLUN l hl
       have hl' : l = (l * n⁻¹) * n := by group
-      have h1 : (l * n⁻¹) * u = u * (l * n⁻¹) := B2F.isElemAbelian_comm hUab hw hu
+      have h1 : (l * n⁻¹) * u = u * (l * n⁻¹) := LocalAnalysis.RankThreeTheoremC.parity_comm hUab hw hu
       calc l * u = ((l * n⁻¹) * n) * u := by rw [← hl']
         _ = (l * n⁻¹) * (n * u) := by group
         _ = (l * n⁻¹) * (u * n) := by rw [hNU n hn u hu]
@@ -336,7 +338,7 @@ theorem lemma2_4_27A5_of
   intro G _ _ T M H S L hcs h5 hj
   obtain ⟨C⟩ := AppC.nonempty_cfg hcs hj h5
   obtain ⟨hidx, hbJ, hJT⟩ := h27_1 G T M H S L hcs h5 hj
-  have hTN : T ≤ Subgroup.normalizer (S : Set G) := normalizer_of_relIndex_two hcs.le_T hidx
+  have hTN : T ≤ Subgroup.normalizer (S : Set G) := le_normalizer_of_relIndex_two hcs.le_T hidx
   obtain ⟨hU0, hDab, hbD, hQ, -, -, hx⟩ :=
     AppC.c56A5Case G T M H S L hcs h5 hj T hcs.le_T le_rfl hidx
   have hQ' : pCoreOf 2 H = blockD S L ⊔ blockU0 S L := by rw [← hbD]; exact hQ
@@ -359,7 +361,7 @@ theorem lemma2_4_27A5_of
     have hxN : x ∈ normT T S := ⟨hxT, hTN hxT⟩
     obtain ⟨A₁, hA₁, hAmax⟩ := hC4 (Or.inl ⟨h5, hj⟩) x hxN hxS r hrS (by rw [← hbJ]; exact hrB)
     refine ⟨A₁, hA₁, fun B => ?_⟩
-    have hJle : thompsonJ T ≤ S := hJT ▸ thompsonJ_le_self S
+    have hJle : thompsonJ T ≤ S := hJT ▸ S152Fin.thompsonJ_le_left S
     exact (isMaxElemAbelian_iff_of_thompsonJ_le hcs.le_T hJle).symm.trans (hAmax B)
   ·
     rw [hTC]

@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.L33.Fritz.KD8cSplit
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
 
 public section
 
@@ -51,7 +53,7 @@ theorem ki_ne_one : V.ki ≠ 1 := V.F.kF_ne_one
 theorem ki_ne_z : V.ki ≠ S.z := fun h => V.F.kF_not_mem_z (h ▸ mem_zpowers _)
 
 theorem ki_comm {g : X} (hg : g ∈ S.TE) : V.ki * g = g * V.ki :=
-  central_of_mem_B S V.ki_mem_B hg
+  KD46.comm_B_TE S V.ki_mem_B hg
 
 theorem yi_sq : V.yi * V.yi = 1 := V.F.yF_yF
 
@@ -95,9 +97,9 @@ theorem u_sq : V.D.u * V.D.u = 1 := by
 theorem u_inv : V.D.u⁻¹ = V.D.u := inv_eq_of_mul_eq_one_right V.u_sq
 
 theorem u_conj_B {b : X} (hb : b ∈ S.B) : V.D.u * b * V.D.u⁻¹ = b := by
-  rw [← central_of_mem_B S hb V.u_mem_TE, mul_inv_cancel_right]
+  rw [← KD46.comm_B_TE S hb V.u_mem_TE, mul_inv_cancel_right]
 
-theorem B_u {b : X} (hb : b ∈ S.B) : b * V.D.u = V.D.u * b := central_of_mem_B S hb V.u_mem_TE
+theorem B_u {b : X} (hb : b ∈ S.B) : b * V.D.u = V.D.u * b := KD46.comm_B_TE S hb V.u_mem_TE
 
 theorem u_conj_t : V.D.u * t * V.D.u⁻¹ = t := V.u_conj_B Frame.t_mem_B
 
@@ -107,7 +109,7 @@ theorem u_conj_ki : V.D.u * V.ki * V.D.u⁻¹ = V.ki := V.u_conj_B V.ki_mem_B
 
 theorem u_conj_yi : V.D.u * V.yi * V.D.u⁻¹ = S.z * V.yi := by
   rw [V.u_eq']
-  have hzy : S.z * V.yi ∈ A.T := mul_mem (z_mem_T S) V.yi_mem_T
+  have hzy : S.z * V.yi ∈ A.T := mul_mem (KD46.z_mem_T S) V.yi_mem_T
   calc t * (S.x * V.yi) * V.yi * (t * (S.x * V.yi))⁻¹ =
       t * (S.x * (V.yi * V.yi * V.yi⁻¹) * S.x⁻¹) * t⁻¹ := by group
     _ = t * (S.z * V.yi) * t⁻¹ := by rw [mul_inv_cancel_right, V.x_conj_yi]
@@ -117,7 +119,7 @@ theorem u_comm_v : V.D.u * V.D.v = V.D.v * V.D.u :=
   V.D.u_comm_C V.D.v (V.D.C_eq ▸ subset_closure (by simp))
 
 theorem u_mem_S₁ : V.D.u ∈ V.D.S₁ := by
-  rw [V.D.S₁_eq]; exact mem_sup_right (mem_zpowers _)
+  rw [V.D.S₁_eq]; exact Subgroup.mem_sup_right (mem_zpowers _)
 
 theorem w₂_mem_S₁ : V.D.w₂ ∈ V.D.S₁ := KD7.w₂_mem_S₁ (F := V.F) V.D
 
@@ -132,9 +134,9 @@ theorem E_le_S₁ : S.E V.yi ≤ V.D.S₁ := by
 theorem t_mem_S₁ : t ∈ V.D.S₁ := V.E_le_S₁ (Frame.t_mem_E _)
 
 theorem v_mem_T₁ : V.D.v ∈ T₁ :=
-  V.D.T₁_eq.symm.le (mem_sup_left (mem_sup_right (mem_zpowers _)))
+  V.D.T₁_eq.symm.le (Subgroup.mem_sup_left (Subgroup.mem_sup_right (mem_zpowers _)))
 
-theorem w₁_mem_T₁ : V.D.w₁ ∈ T₁ := V.D.T₁_eq.symm.le (mem_sup_right (mem_zpowers _))
+theorem w₁_mem_T₁ : V.D.w₁ ∈ T₁ := V.D.T₁_eq.symm.le (Subgroup.mem_sup_right (mem_zpowers _))
 
 include V in
 theorem T_le_T₁ : A.T ≤ T₁ := V.h4.le
@@ -171,10 +173,10 @@ theorem eq_of_mem_zk {c : X} (hc : c ∈ (zpowers S.z ⊔ zpowers V.ki : Subgrou
     c = 1 ∨ c = S.z ∨ c = V.ki ∨ c = S.z * V.ki := by
   rcases Sec7.mem_or_of_mem_sup (elemAbelianTwo_z S) V.ki_sq'
     (fun a ha => comm_zpowers_z S V.ki_mem_T ha) hc with h | h
-  · rcases eq_one_or_eq_of_mem_zpowers (z_sq S) h with h | h
+  · rcases mem_zpowers_of_sq (z_sq S) h with h | h
     · exact Or.inl h
     · exact Or.inr (Or.inl h)
-  · rcases eq_one_or_eq_of_mem_zpowers (z_sq S) h with h | h
+  · rcases mem_zpowers_of_sq (z_sq S) h with h | h
     · right; right; left
       calc c = c * V.ki * V.ki := by rw [mul_assoc, V.ki_sq, mul_one]
         _ = V.ki := by rw [h, one_mul]
@@ -183,10 +185,10 @@ theorem eq_of_mem_zk {c : X} (hc : c ∈ (zpowers S.z ⊔ zpowers V.ki : Subgrou
         _ = S.z * V.ki := by rw [h]
 
 theorem z_mem_zk : S.z ∈ (zpowers S.z ⊔ zpowers V.ki : Subgroup X) :=
-  mem_sup_left (mem_zpowers _)
+  Subgroup.mem_sup_left (mem_zpowers _)
 
 theorem ki_mem_zk : V.ki ∈ (zpowers S.z ⊔ zpowers V.ki : Subgroup X) :=
-  mem_sup_right (mem_zpowers _)
+  Subgroup.mem_sup_right (mem_zpowers _)
 
 theorem zk_le_E0 : (zpowers S.z ⊔ zpowers V.ki : Subgroup X) ≤ S.E0 V.yi V.ki := V.F.zk_le_E0
 
@@ -206,14 +208,14 @@ theorem t_not_mem_zk : t ∉ (zpowers S.z ⊔ zpowers V.ki : Subgroup X) := fun 
 
 theorem k_mem_zk : S.k ∈ (zpowers S.z ⊔ zpowers V.ki : Subgroup X) := by
   rcases V.F.k_eq with h | h <;> rw [h]
-  · exact mem_sup_right (mem_zpowers _)
-  · exact mul_mem (mem_sup_left (mem_zpowers _)) (mem_sup_right (mem_zpowers _))
+  · exact Subgroup.mem_sup_right (mem_zpowers _)
+  · exact mul_mem (Subgroup.mem_sup_left (mem_zpowers _)) (Subgroup.mem_sup_right (mem_zpowers _))
 
 theorem B_eq' : S.B = (zpowers S.z ⊔ zpowers V.ki) ⊔ zpowers t := by
   apply le_antisymm
   · rw [B_eq]
-    exact sup_le (sup_le (zpowers_le.mpr (mem_sup_left (mem_sup_left (mem_zpowers _))))
-      (zpowers_le.mpr (mem_sup_right (mem_zpowers _)))) (zpowers_le.mpr (mem_sup_left V.k_mem_zk))
+    exact sup_le (sup_le (zpowers_le.mpr (Subgroup.mem_sup_left (Subgroup.mem_sup_left (mem_zpowers _))))
+      (zpowers_le.mpr (Subgroup.mem_sup_right (mem_zpowers _)))) (zpowers_le.mpr (Subgroup.mem_sup_left V.k_mem_zk))
   · exact sup_le V.zk_le_B (zpowers_le.mpr Frame.t_mem_B)
 
 theorem mem_B_cases {b : X} (hb : b ∈ S.B) :
@@ -245,7 +247,7 @@ theorem yi_not_mem_B : V.yi ∉ S.B := by
       have h2 : V.ki = S.z * (V.yi * t) := by
         rw [h1, ← mul_assoc, zz S, one_mul]
       rw [show V.F.kF = V.ki from rfl, h2, show t * (S.z * (V.yi * t)) = S.z * (t * V.yi * t) by
-        rw [← mul_assoc, ← mul_assoc, (A.commute_t (z_mem_T S)).symm]; group, htc, mul_assoc,
+        rw [← mul_assoc, ← mul_assoc, (A.commute_t (KD46.z_mem_T S)).symm]; group, htc, mul_assoc,
         tt (A := A), mul_one]
       exact mul_mem (z_mem_L S) hyL
 
@@ -264,7 +266,7 @@ theorem mem_E0_of_comm_v {e : X} (he : e ∈ S.E V.yi) (hv : V.D.v * e * V.D.v�
 theorem conj_mem_E0 {n : X} (hn : n ∈ normalizer (S.E V.yi : Set X)) {e : X}
     (he : e ∈ S.E0 V.yi V.ki) : n * e * n⁻¹ ∈ S.E0 V.yi V.ki := by
   have heE : e ∈ S.E V.yi := V.E0_le_E he
-  refine V.mem_E0_of_comm_v (Sec7.conj_mem_of_mem_normalizer hn heE) ?_
+  refine V.mem_E0_of_comm_v (conj_mem_of_normalizer hn heE) ?_
   have hc := V.D.v_central n⁻¹ (inv_mem hn)
   rw [inv_inv] at hc
   set c := n⁻¹ * V.D.v * n * V.D.v⁻¹ with hcdef

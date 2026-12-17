@@ -78,12 +78,12 @@ theorem conclusion_of_b42 [Finite V] (hV2 : ∀ v : V, v ^ 2 = 1) (h : Hyp61 G a
     exfalso
     obtain ⟨γ, hγ⟩ := exists_preimage hπ haK
     have hF2 : Nat.card F ≤ 2 := card_le_two_of_rankOne hV2 hπ (hγ ▸ hts.1) (hγ ▸ hts.2)
-    have hF : Nat.card F = 2 := le_antisymm hF2 (two_le_card_field F)
-    have e := MulEquiv.ofBijective π ⟨RealizesVia.injective_of_faithful'
+    have hF : Nat.card F = 2 := le_antisymm hF2 (HardMathSupport.Foote.Coordinator.TwistedFrame.E8TenAux.card_ge_two F)
+    have e := MulEquiv.ofBijective π ⟨FFModel.RealizesVia.injective_of_faithful_on
       (FFModel.nat_faithful _) hπ, hπ.1⟩
     have h6 : Nat.card ↥(conjClosure (Subgroup.zpowers a) G) = 6 := by
       rw [← Nat.card_congr e.toEquiv]
-      exact card_statedSL_two hF
+      exact GroupTheory.card_statedSL_two_eq_six_ba3s hF
     exact not_isQuasisimple_of_card_six h6 hq
   ·
     obtain ⟨π, hπ⟩ := exists_zmod_of_transvection hV2 h3.choose_spec haK ha1 htr
@@ -94,17 +94,17 @@ theorem conclusion_of_b42 [Finite V] (hV2 : ∀ v : V, v ^ 2 = 1) (h : Hyp61 G a
     exfalso
     obtain ⟨γ, hγ⟩ := exists_preimage hπ haK
     have hF2 : Nat.card F ≤ 2 := card_le_two_of_rankOne hV2 hπ (hγ ▸ hts.1) (hγ ▸ hts.2)
-    have hF : Nat.card F = 2 := le_antisymm hF2 (two_le_card_field F)
+    have hF : Nat.card F = 2 := le_antisymm hF2 (HardMathSupport.Foote.Coordinator.TwistedFrame.E8TenAux.card_ge_two F)
     have hsp : BinaryNaturalSp4 K ⊤ C 1 := ⟨F, inferInstance, inferInstance, by simp [hF], π, hπ⟩
     obtain ⟨π', hπ'⟩ := asSp4S6 V K ⊤ C hsp
-    have e := MulEquiv.ofBijective π' ⟨RealizesVia.injective_of_faithful'
+    have e := MulEquiv.ofBijective π' ⟨FFModel.RealizesVia.injective_of_faithful_on
       (symDn_faithful (by norm_num)) hπ', hπ'.1⟩
     exact not_isQuasisimple_of_perm (by norm_num) e.symm hq
   ·
     exfalso
     obtain ⟨γ, hγ⟩ := exists_preimage hπ haK
     have ht := RealizesVia.isTransvecOn hV2 hπ (hγ ▸ hts)
-    have hF : Nat.card F = 2 := le_antisymm (card_le_two_of_zornQ ht) (two_le_card_field F)
+    have hF : Nat.card F = 2 := le_antisymm (card_le_two_of_zornQ ht) (HardMathSupport.Foote.Coordinator.TwistedFrame.E8TenAux.card_ge_two F)
     exact hG2 F hF γ ht
   ·
     exfalso
@@ -114,21 +114,21 @@ theorem conclusion_of_b42 [Finite V] (hV2 : ∀ v : V, v ^ 2 = 1) (h : Hyp61 G a
   ·
     exfalso
     exact false_of_alt_transvection hV2 (Or.inl rfl) (MulEquiv.ofBijective π
-      ⟨RealizesVia.injective_of_faithful' (altDn_faithful le_rfl) hπ, hπ.1⟩) haK ha2 ha1 htr
+      ⟨FFModel.RealizesVia.injective_of_faithful_on (H13.altDn_faithful_of_five_le le_rfl) hπ, hπ.1⟩) haK ha2 ha1 htr
   ·
     exfalso
     exact false_of_alt_transvection hV2 (Or.inr (Or.inl rfl)) (MulEquiv.ofBijective π
-      ⟨RealizesVia.injective_of_faithful' (altDn_faithful (by norm_num)) hπ, hπ.1⟩) haK ha2 ha1
+      ⟨FFModel.RealizesVia.injective_of_faithful_on (H13.altDn_faithful_of_five_le (by norm_num)) hπ, hπ.1⟩) haK ha2 ha1
       htr
   ·
     exfalso
     exact false_of_alt_transvection hV2 (Or.inr (Or.inr rfl)) (MulEquiv.ofBijective π
-      ⟨RealizesVia.injective_of_faithful' (altDn_faithful (by norm_num)) hπ, hπ.1⟩) haK ha2 ha1
+      ⟨FFModel.RealizesVia.injective_of_faithful_on (H13.altDn_faithful_of_five_le (by norm_num)) hπ, hπ.1⟩) haK ha2 ha1
       htr
   ·
     exfalso
     exact false_of_alt_transvection hV2 (Or.inr (Or.inr rfl)) (MulEquiv.ofBijective π
-      ⟨RealizesVia.injective_of_faithful' (a7Four_faithful α) hπ, hπ.1⟩) haK ha2 ha1 htr
+      ⟨FFModel.RealizesVia.injective_of_faithful_on (FFC.a7Four_faithful α) hπ, hπ.1⟩) haK ha2 ha1 htr
   ·
     exfalso
     obtain ⟨γ, hγ⟩ := exists_preimage hπ haK

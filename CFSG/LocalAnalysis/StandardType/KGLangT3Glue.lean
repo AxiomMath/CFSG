@@ -6,6 +6,7 @@ public import CFSG.LocalAnalysis.StandardType.KGLangT3ModelDiag
 public import CFSG.LocalAnalysis.StandardType.GGTriD4LineWeylOuter
 public import CFSG.LocalAnalysis.StandardType.GGTriD4LineWeylStruct
 import CFSG.LocalAnalysis.GLTheoremA.S12.CanonTriHolds
+import CFSG.Shared.Mathlib.Algebra.Group.End
 
 public section
 
@@ -13,58 +14,6 @@ namespace CFSG.StandardType
 
 open CFSG CFSG.Assembly
 
-
-private lemma l02qj4_conj_injective_of_center_bot {G : Type*} [Group G]
-    (hZ : Subgroup.center G = ⊥) :
-    Function.Injective (MulAut.conj : G →* MulAut G) := by
-  intro g h hgh
-  have hmem : h⁻¹ * g ∈ Subgroup.center G := by
-    rw [Subgroup.mem_center_iff]
-    intro z
-    have hz := congrArg (fun φ : MulAut G => φ z) hgh
-    simp only [MulAut.conj_apply] at hz
-    calc z * (h⁻¹ * g) = h⁻¹ * (h * z * h⁻¹) * g := by group
-      _ = h⁻¹ * (g * z * g⁻¹) * g := by rw [← hz]
-      _ = (h⁻¹ * g) * z := by group
-  have h1 : h⁻¹ * g = 1 := Subgroup.mem_bot.mp (hZ ▸ hmem)
-  calc g = h * (h⁻¹ * g) := by group
-    _ = h * 1 := by rw [h1]
-    _ = h := by rw [mul_one]
-
-private lemma l02qj4_conj_mul_conj {G : Type*} [Group G] (φ : MulAut G) (y : G) :
-    MulAut.conj (φ y) = φ * MulAut.conj y * φ⁻¹ := by
-  ext z
-  simp [MulAut.mul_apply, MulAut.conj_apply, map_mul, map_inv, mul_assoc]
-
-private lemma l02qj4_conj_cube {G : Type*} [Group G] (β : MulAut G) (hβ3 : β ^ 3 = 1)
-    (x : G) : (MulAut.conj x * β) ^ 3 = MulAut.conj (x * β x * β (β x)) := by
-  ext y
-  simp only [pow_succ, pow_zero, MulAut.mul_apply, MulAut.one_apply, MulAut.conj_apply, map_mul,
-    map_inv, mul_assoc]
-  have h3y : β (β (β y)) = y := by
-    have := congrArg (fun φ : MulAut G => φ y) hβ3
-    simpa [pow_succ, MulAut.mul_apply] using this
-  rw [h3y]
-
-private lemma l02qj4_alpha_mem_centralizer {n : ℕ} {K : Type} [Field K] {k : Type} [Field k]
-    [Algebra k K] (D : TriD4LineKGXData n K k) (y : GGTriD4R n K)
-    (hy : y ∈ Subgroup.centralizer ({D.z₀} : Set (GGTriD4R n K))) :
-    D.α y ∈ Subgroup.centralizer ({D.z₀} : Set (GGTriD4R n K)) := by
-  rw [Subgroup.mem_centralizer_singleton_iff] at hy ⊢
-  calc D.α y * D.z₀ = D.α (y * D.z₀) := by rw [map_mul, D.α_z₀]
-    _ = D.α (D.z₀ * y) := by rw [hy]
-    _ = D.z₀ * D.α y := by rw [map_mul, D.α_z₀]
-
-private lemma l02qj4_alpha_inv_mem_centralizer {n : ℕ} {K : Type} [Field K] {k : Type}
-    [Field k] [Algebra k K] (D : TriD4LineKGXData n K k) (y : GGTriD4R n K)
-    (hy : y ∈ Subgroup.centralizer ({D.z₀} : Set (GGTriD4R n K))) :
-    D.α⁻¹ y ∈ Subgroup.centralizer ({D.z₀} : Set (GGTriD4R n K)) := by
-  rw [Subgroup.mem_centralizer_singleton_iff] at hy ⊢
-  apply D.α.injective
-  rw [map_mul, map_mul, D.α_z₀]
-  have hαinv : D.α (D.α⁻¹ y) = y := by simp [MulAut.inv_apply]
-  rw [hαinv]
-  exact hy
 
 private lemma l02qj4_sigma_inv (k K : Type) [Field k] [Field K] [Algebra k K]
     (σ : K ≃ₐ[k] K) :
@@ -78,10 +27,10 @@ private lemma l02qj4_sigma_inv (k K : Type) [Field k] [Field K] [Algebra k K]
 private lemma l02qj4_Theta_alpha_inv {n : ℕ} {K : Type} [Field K] {k : Type} [Field k]
     [Algebra k K] (D : TriD4LineKGXData n K k) (y : GGTriD4R n K)
     (hy : y ∈ Subgroup.centralizer ({D.z₀} : Set (GGTriD4R n K))) :
-    D.Θ ⟨D.α⁻¹ y, l02qj4_alpha_inv_mem_centralizer D y hy⟩ =
+    D.Θ ⟨D.α⁻¹ y, triD4Line_alpha_inv_mem_centralizer D y hy⟩ =
       triD4LineSigma k K D.σ⁻¹ (D.Θ ⟨y, hy⟩) := by
   have hy' : D.α⁻¹ y ∈ Subgroup.centralizer ({D.z₀} : Set (GGTriD4R n K)) :=
-    l02qj4_alpha_inv_mem_centralizer D y hy
+    triD4Line_alpha_inv_mem_centralizer D y hy
   have hαinv : D.α (D.α⁻¹ y) = y := by simp [MulAut.inv_apply]
   have hαy' : D.α (D.α⁻¹ y) ∈ Subgroup.centralizer ({D.z₀} : Set (GGTriD4R n K)) := by
     rw [hαinv]; exact hy
@@ -215,8 +164,8 @@ private lemma l02qj4_lang_glue
     intro e he
     have hce : MulAut.conj e ∈ A := (hEAmem e).mp he
     have hcomm' : α₀ * MulAut.conj e = MulAut.conj e * α₀ := hcomm α₀ hα₀A _ hce
-    apply l02qj4_conj_injective_of_center_bot hZ
-    calc MulAut.conj (α₀ e) = α₀ * MulAut.conj e * α₀⁻¹ := l02qj4_conj_mul_conj α₀ e
+    apply conj_injective_of_center_bot hZ
+    calc MulAut.conj (α₀ e) = α₀ * MulAut.conj e * α₀⁻¹ := conj_apply_eq α₀ e
       _ = MulAut.conj e * α₀ * α₀⁻¹ := by rw [hcomm']
       _ = MulAut.conj e := by group
   have hx : ∀ e ∈ E, xX * triD4LineSigma k K σ' e * xX⁻¹ = e := by
@@ -232,8 +181,8 @@ private lemma l02qj4_lang_glue
   have hx3 : xX * triD4LineSigma k K σ' xX * triD4LineSigma k K (σ' ^ 2) xX = 1 := by
     have hcube : (MulAut.conj xR * β) ^ 3 = 1 := by rw [← hfx]; exact hA.2 α₀ hα₀A
     have h3R : xR * β xR * β (β xR) = 1 := by
-      apply l02qj4_conj_injective_of_center_bot hZ
-      rw [← l02qj4_conj_cube β hβ3 xR, hcube, map_one]
+      apply conj_injective_of_center_bot hZ
+      rw [← triD4Line_conj_alpha_cube β hβ3 xR, hcube, map_one]
     have hmem : xR * β xR * β (β xR) ∈ X₀ :=
       X₀.mul_mem (X₀.mul_mem hxX (hβc xR hxX)) (hβc (β xR) (hβc xR hxX))
     have h1 : D.Θ ⟨xR * β xR * β (β xR), hmem⟩ = 1 := by
@@ -332,12 +281,12 @@ theorem kgLangT3_core_z0 {n : ℕ} (hn : 2 ≤ n) (hev : Even n) (K : Type) [Fie
   rcases hcase with hfx | hfx
   · refine l02qj4_lang_glue D hZ A hA hz hcomm α₀ hα₀A J₀ hJ.1 hEJ hcomp hdeg h3 hn1 hK
       xR hxX₀ D.α (by simpa [D.orderOf_α] using pow_orderOf_eq_one D.α)
-      (fun y hy => l02qj4_alpha_mem_centralizer D y hy) D.σ D.orderOf_σ
-      (fun y => D.Θ_α y (l02qj4_alpha_mem_centralizer D y.val y.2)) hfx
+      (fun y hy => triD4Line_alpha_mem_centralizer D y hy) D.σ D.orderOf_σ
+      (fun y => D.Θ_α y (triD4Line_alpha_mem_centralizer D y.val y.2)) hfx
   · have hα3 : D.α ^ 3 = 1 := by simpa [D.orderOf_α] using pow_orderOf_eq_one D.α
     refine l02qj4_lang_glue D hZ A hA hz hcomm α₀ hα₀A J₀ hJ.1 hEJ hcomp hdeg h3 hn1 hK
       xR hxX₀ D.α⁻¹ (by rw [inv_pow, hα3, inv_one])
-      (fun y hy => l02qj4_alpha_inv_mem_centralizer D y hy) D.σ⁻¹
+      (fun y hy => triD4Line_alpha_inv_mem_centralizer D y hy) D.σ⁻¹
       (by rw [orderOf_inv]; exact D.orderOf_σ)
       (fun y => l02qj4_Theta_alpha_inv D y.val y.2) hfx
 

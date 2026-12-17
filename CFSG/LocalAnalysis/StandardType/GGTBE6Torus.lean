@@ -7,6 +7,7 @@ public import CFSG.LieType.Steinberg.CentralExt.MinusculeCenter
 public import CFSG.HardMathSupport.Timmesfeld.CrossChar.E6ThreeScLift
 public import CFSG.LocalAnalysis.StandardType.GGE6ThreeModelClassify
 public import CFSG.LieType.Steinberg.CentralExt.FieldFourMultiplier
+import CFSG.Shared.LieType.Chevalley.GraphFixedD4TorusWords
 
 public noncomputable section
 
@@ -92,7 +93,7 @@ theorem coroot_injective
   have hst' := congrArg (fun l => (ψ l : ModGL .E6 K)) hst
   change (ψ (φ (e6Data_valid.hm K i (e.symm s))) : ModGL .E6 K) =
     (ψ (φ (e6Data_valid.hm K i (e.symm t))) : ModGL .E6 K) at hst'
-  rw [hφ, hφ, e6Isogeny_hm_eq, e6Isogeny_hm_eq] at hst'
+  rw [hφ, hφ, InnerDiagTwE6.e6Isogeny_hm, InnerDiagTwE6.e6Isogeny_hm] at hst'
   have hu := (CFSG.LieType.Chevalley.rootDiagUnit_injective (K := K)) hst'
   obtain ⟨j, hj⟩ := neighbour_E6 i
   have hij : Tag.E6.cartan i j = -1 := by
@@ -122,7 +123,7 @@ theorem coroot_desc
       (rootDiagUnit .E6 (fun j => e.symm s ^ Tag.E6.cartan i j))⁻¹
   change (ψ (φ (e6Data_valid.hm K i (e.symm s))) : ModGL .E6 K) * g *
       (ψ (φ (e6Data_valid.hm K i (e.symm s))) : ModGL .E6 K)⁻¹ = _
-  rw [hφ, e6Isogeny_hm_eq]
+  rw [hφ, InnerDiagTwE6.e6Isogeny_hm]
 
 theorem coroot_mem_torus
     (ρ : MulAut L →* MulAut (adjointGroup .E6 K))
@@ -152,7 +153,7 @@ theorem torusGroup_le_map_minTorus :
   refine ⟨e6Data_valid.hm K i s,
     ⟨Pi.mulSingle i s, minTorus_mulSingle e6Data_valid K i s⟩, ?_⟩
   change (e6Isogeny K (e6Data_valid.hm K i s) : ModGL .E6 K) = torusElt .E6 K i s
-  rw [e6Isogeny_hm_eq, torusElt_eq_rootDiagUnit]
+  rw [InnerDiagTwE6.e6Isogeny_hm, torusElt_eq_rootDiagUnit]
 
 omit hφ in
 theorem mem_minTorus_range_of_isogeny_mem_torus {x : e6Data_valid.minGroup K}

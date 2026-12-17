@@ -2,6 +2,7 @@ module
 
 public import Mathlib.LinearAlgebra.FiniteDimensional.Defs
 import Mathlib.LinearAlgebra.FiniteDimensional.Lemmas
+import Mathlib.Algebra.Ring.Semiconj
 
 public section
 
@@ -157,7 +158,7 @@ theorem lin_ringHom_eq_one_of_finrank_lt_eight [FiniteDimensional 𝕜 V] {A : T
       H * φ (1 + x + x ^ 2) = φ (1 + y + y ^ 2) * H := by
     intro H x y h
     rw [map_add, map_add, map_one, map_pow, map_add, map_add, map_one, map_pow]
-    exact ((SemiconjBy.one_right H).add_right h).add_right (SemiconjBy.pow_right h 2)
+    exact SemiconjBy.add_right (SemiconjBy.add_right (SemiconjBy.one_right H) h) (SemiconjBy.pow_right h 2)
   have s23 : H₂ * φ (p * r) = φ p * H₂ := by
     calc H₂ * φ (p * r) = H₂ * (φ p * φ r) := by rw [map_mul]
       _ = φ (p ^ 2 * r ^ 2) * φ (p ^ 2 * r) * H₂ := SemiconjBy.mul_right s21 s22

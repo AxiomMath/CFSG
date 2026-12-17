@@ -1,18 +1,14 @@
 module
 
 public import CFSG.Quasithin.Vol2.Ch4Sec2NSBFBase
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod
 
 public section
 
 namespace CFSG.Quasithin.H13.Ch4.NSB
 
 open Matrix
-
-private theorem zmod2_one_of_ne_nsbfa : ∀ c : ZMod 2, c ≠ 0 → c = 1 := by decide
-
-private theorem char2_eq_nsbfa : ∀ x y : ZMod 2, x + y = 0 → x = y := by decide
-
-private theorem two_eq_zero_nsbfa : (2 : ZMod 2) = 0 := by decide
 
 private theorem coef_zero_nsbfa {ι : Type*} {x₁ x₂ : ι → ZMod 2} (h1 : x₁ ≠ 0) (h2 : x₂ ≠ 0)
     (h12 : x₁ ≠ x₂) (c₁ c₂ : ZMod 2) (h : ∀ i, x₁ i * c₁ + x₂ i * c₂ = 0) :
@@ -35,7 +31,7 @@ private theorem coef_zero_nsbfa {ι : Type*} {x₁ x₂ : ι → ZMod 2} (h1 : x
     funext i
     have hi := h i
     simp only [mul_one] at hi
-    exact char2_eq_nsbfa _ _ hi
+    exact zmod_two_eq_of_add _ _ hi
 
 theorem eq_zero_of_actM_eq_zero {j n : ℕ} (hj : 0 < j) {B : Matrix (Fin n) (Fin n) (ZMod 2)}
     (h : ∀ Y : Fin j → Fin n → ZMod 2, actM B Y = 0) : B = 0 := by
@@ -54,7 +50,7 @@ theorem tens_right_injective {j n : ℕ} {a : Fin n → ZMod 2} (ha : a ≠ 0) :
     by_contra hcon
     push Not at hcon
     exact ha (funext hcon)
-  have hb1 : a b = 1 := zmod2_one_of_ne_nsbfa _ hb
+  have hb1 : a b = 1 := zmod2_eq_one _ hb
   funext i
   have hi := congrFun (congrFun hxx i) b
   simp only [tens_apply_apply] at hi
@@ -68,7 +64,7 @@ theorem tens_left_injective {j n : ℕ} {x : Fin j → ZMod 2} (hx : x ≠ 0) :
     by_contra hcon
     push Not at hcon
     exact hx (funext hcon)
-  have hi1 : x i = 1 := zmod2_one_of_ne_nsbfa _ hi
+  have hi1 : x i = 1 := zmod2_eq_one _ hi
   have he := congrFun haa i
   simp only [tens_apply, hi1, one_smul] at he
   exact he
@@ -101,7 +97,7 @@ theorem rank_one_sum {j n : ℕ} {a₁ a₂ a₃ : Fin n → ZMod 2} {t₁ t₂ 
     by_contra hcon
     push Not at hcon
     exact ht₃ (funext hcon)
-  have hi₃' : t₃ i₃ = 1 := zmod2_one_of_ne_nsbfa _ hi₃
+  have hi₃' : t₃ i₃ = 1 := zmod2_eq_one _ hi₃
   have ha₃ : a₃ = t₁ i₃ • a₁ + t₂ i₃ • a₂ := by
     funext b
     have hb := hpt i₃ b
@@ -116,17 +112,17 @@ theorem rank_one_sum {j n : ℕ} {a₁ a₂ a₃ : Fin n → ZMod 2} {t₁ t₂ 
       have hb2 := congrFun ha₃ b
       simp only [Pi.add_apply, Pi.smul_apply, smul_eq_mul] at hb2
       linear_combination hb1 + t₃ i * hb2 +
-        (t₃ i * t₁ i₃ * a₁ b + t₃ i * t₂ i₃ * a₂ b) * two_eq_zero_nsbfa
+        (t₃ i * t₁ i₃ * a₁ b + t₃ i * t₂ i₃ * a₂ b) * zmod_two_two
     obtain ⟨c₁, c₂⟩ := coef_zero_nsbfa h₁ h₂ h₁₂ _ _ hv
-    exact ⟨char2_eq_nsbfa _ _ c₁, char2_eq_nsbfa _ _ c₂⟩
+    exact ⟨zmod_two_eq_of_add _ _ c₁, zmod_two_eq_of_add _ _ c₂⟩
   have hp : t₁ i₃ = 1 := by
-    apply zmod2_one_of_ne_nsbfa
+    apply zmod2_eq_one
     intro hz
     apply ht₁
     funext i
     rw [Pi.zero_apply, (hkey i).1, hz, mul_zero]
   have hq : t₂ i₃ = 1 := by
-    apply zmod2_one_of_ne_nsbfa
+    apply zmod2_eq_one
     intro hz
     apply ht₂
     funext i

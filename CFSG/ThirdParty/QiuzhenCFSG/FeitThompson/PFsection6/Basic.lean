@@ -5,6 +5,7 @@ public import CFSG.ThirdParty.QiuzhenCFSG.FeitThompson.PFsection5.PFsection5_2
 public import CFSG.ThirdParty.QiuzhenCFSG.FeitThompson.PFsection4.PFsection4_9
 public import CFSG.ThirdParty.QiuzhenCFSG.FeitThompson.ChiefFactors.Core
 import CFSG.ThirdParty.QiuzhenCFSG.Theory.Representation.SolvableDimension
+import CFSG.Mathlib.NumberTheory.MulChar.Duality
 
 namespace CFSG
 end CFSG
@@ -139,62 +140,6 @@ public theorem inducedKernelFamilyOf_eq_of_family
     inducedKernelFamilyOf K A S = SA :=
   inducedKernelFamily_unique (inducedKernelFamilyOf_isFamily hS hSA.1) hSA
 
-set_option backward.isDefEq.respectTransparency false in
-public theorem characterInflationByHom_isIrreducibleCharacterOnGroup
-    {T Q : Type u} [Group T] [Finite T] [Group Q]
-    (π : T →* Q) (χ : Q →* ℂˣ) :
-    Section1.IsIrreducibleCharacterOnGroup
-      (Section1.characterInflationByHom π χ) := by
-  let lambda : T →* ℂˣ := χ.comp π
-  let ρ0 : Representation ℂ T (Fin 1 → ℂ) := Representation.trivial ℂ T (Fin 1 → ℂ)
-  have hρ0irr : Representation.IsIrreducible ρ0 := by
-    rw [Representation.irreducible_iff_isSimpleModule_asModule, isSimpleModule_iff]
-    exact is_simple_module_of_finrank_eq_one
-      (K := ℂ) (A := MonoidAlgebra ℂ T) (V := ρ0.asModule) (by
-        change Module.finrank ℂ (Fin 1 → ℂ) = 1
-        simp)
-  let ρ : Representation ℂ T (Fin 1 → ℂ) :=
-    Section1.representationTwistByCharacter lambda ρ0
-  have hρirr : Representation.IsIrreducible ρ :=
-    Section1.irreducible_twistByCharacter lambda ρ0 hρ0irr
-  have hρ0char : ρ0.character = Section1.principalCharacter T := by
-    ext t
-    simp [ρ0, Section1.principalCharacter, Representation.character, Representation.trivial]
-  have hchar :
-      Section1.characterInflationByHom π χ = ρ.character := by
-    calc
-      Section1.characterInflationByHom π χ =
-          (fun t : T => (lambda t : ℂ)) * Section1.principalCharacter T := by
-            ext t
-            simp [lambda, Section1.characterInflationByHom, Section1.principalCharacter]
-      _ = (fun t : T => (lambda t : ℂ)) * ρ0.character := by rw [hρ0char]
-      _ = ρ.character := by
-            simpa [ρ] using
-              (Section1.representationTwistByCharacter_character lambda ρ0).symm
-  exact ⟨1, ρ, hρirr, hchar⟩
-
-public theorem quotientCharacterInflation_isIrreducibleCharacterOnGroup
-    {G : Type u} [Group G] (H T : Subgroup G) [Finite T] [(H.subgroupOf T).Normal]
-    (χ : (T ⧸ H.subgroupOf T) →* ℂˣ) :
-    Section1.IsIrreducibleCharacterOnGroup
-      (Section1.quotientCharacterInflation H T χ) := by
-  change Section1.IsIrreducibleCharacterOnGroup
-    (Section1.characterInflationByHom (QuotientGroup.mk' (H.subgroupOf T)) χ)
-  exact
-    characterInflationByHom_isIrreducibleCharacterOnGroup
-      (QuotientGroup.mk' (H.subgroupOf T)) χ
-
-public theorem quotientCharacterInflation_injective
-    {G : Type u} [Group G] (H T : Subgroup G) [(H.subgroupOf T).Normal] :
-    Function.Injective
-      (fun χ : (T ⧸ H.subgroupOf T) →* ℂˣ =>
-        Section1.quotientCharacterInflation H T χ) := by
-  intro χ η hEq
-  ext q
-  obtain ⟨t, ht⟩ := QuotientGroup.mk'_surjective (H.subgroupOf T) q
-  have hval := congrFun hEq t
-  simpa [Section1.quotientCharacterInflation, ← ht] using hval
-
 public theorem quotientCharacterInflation_ne_principal_of_ne_one
     {G : Type u} [Group G] (H T : Subgroup G) [(H.subgroupOf T).Normal]
     {χ : (T ⧸ H.subgroupOf T) →* ℂˣ} (hχ : χ ≠ 1) :
@@ -206,16 +151,7 @@ public theorem quotientCharacterInflation_ne_principal_of_ne_one
         Section1.principalCharacter T := by
     ext t
     simp [Section1.quotientCharacterInflation, Section1.principalCharacter]
-  exact quotientCharacterInflation_injective H T (hprin.trans hone.symm)
-
-public theorem subgroupInKernel'_quotientCharacterInflation
-    {G : Type u} [Group G] (H T : Subgroup G) [(H.subgroupOf T).Normal]
-    (χ : (T ⧸ H.subgroupOf T) →* ℂˣ) :
-    Section1.subgroupInKernel'
-      (Section1.quotientCharacterInflation H T χ) (H.subgroupOf T) := by
-  intro h
-  rw [Section1.quotientCharacterInflation_one_on_subgroup H T χ h]
-  rw [Section1.quotientCharacterInflation_degree]
+  exact Section1.quotientCharacterInflation_injective H T (hprin.trans hone.symm)
 
 public theorem exists_nontrivial_linear_character_of_solvable
     (G : Type u) [Group G] [Finite G] [Group.IsSolvable G] [Nontrivial G] :
@@ -238,7 +174,7 @@ public theorem exists_nontrivial_linear_character_of_solvable
   obtain ⟨q, hq⟩ := exists_ne (1 : Q)
   have : HasEnoughRootsOfUnity ℂ (Monoid.exponent Q) := by
     have : NeZero (Monoid.exponent Q) := by infer_instance
-    exact Section1.complex_hasEnoughRootsOfUnity (Monoid.exponent Q)
+    exact complex_hasEnoughRootsOfUnity (Monoid.exponent Q)
   rcases CommGroup.exists_apply_ne_one_of_hasEnoughRootsOfUnity Q ℂ hq with
     ⟨η, hη⟩
   exact ⟨η.comp (QuotientGroup.mk' H), by
@@ -272,8 +208,8 @@ public theorem inducedKernelFamily_exists_degree_relIndex_of_lt
   refine ⟨Section1.inducedCF K θ, ?_, ?_⟩
   · refine (hSA.2 (Section1.inducedCF K θ)).mpr ?_
     exact ⟨θ,
-      quotientCharacterInflation_isIrreducibleCharacterOnGroup A K χ,
-      subgroupInKernel'_quotientCharacterInflation A K χ,
+      Section1.quotientCharacterInflation_isIrreducibleCharacterOnGroup A K χ,
+      Section1.subgroupInKernel'_quotientCharacterInflation A K χ,
       quotientCharacterInflation_ne_principal_of_ne_one A K hχne,
       rfl⟩
   · rw [Section1.degree_inducedClassFunction K θ]
@@ -722,31 +658,6 @@ public theorem nilpotent_normal_inf_center_ne_bot
       exact hxy.symm
     simpa [hbot] using (show x ∈ N ⊓ Subgroup.center G from ⟨hxN, hxcenter⟩)
 
-public theorem nilpotent_commutator_lt_self_of_normal
-    {G : Type*} [Group G] [Group.IsNilpotent G]
-    (N : Subgroup G) [N.Normal] (hN : N ≠ ⊥) :
-    ⁅N, (⊤ : Subgroup G)⁆ < N := by
-  have hle : ⁅N, (⊤ : Subgroup G)⁆ ≤ N :=
-    Subgroup.commutator_le_left (H₁ := N) (H₂ := (⊤ : Subgroup G))
-  refine lt_of_le_of_ne hle ?_
-  intro hEq
-  have hEq' : N = ⁅N, (⊤ : Subgroup G)⁆ := hEq.symm
-  have hN_le_lcs : ∀ n, N ≤ (⊤ : Subgroup G).lowerCentralSeries n := by
-    intro n
-    induction n with
-    | zero =>
-        simp [Subgroup.lowerCentralSeries_zero]
-    | succ n ih =>
-        calc
-          N = ⁅N, (⊤ : Subgroup G)⁆ := hEq'
-          _ ≤ ⁅(⊤ : Subgroup G).lowerCentralSeries n, (⊤ : Subgroup G)⁆ :=
-            Subgroup.commutator_mono ih le_rfl
-          _ = (⊤ : Subgroup G).lowerCentralSeries (n + 1) := rfl
-  rcases (Subgroup.nilpotent_iff_lowerCentralSeries (G := G)).1
-      (show Group.IsNilpotent G from inferInstance) with ⟨n, hn⟩
-  apply hN
-  exact le_bot_iff.mp (by simpa [hn] using hN_le_lcs n)
-
 public theorem nilpotentQuotient_of_le_right
     {L : Type u} [Group L] [Finite L]
     {M B H : Subgroup L}
@@ -1102,3 +1013,446 @@ public structure caseC2FullData
                 X - (Z.relIndex H : ℂ) • Ycf
 
 end CFSG.Section6
+
+end
+
+namespace CFSG.BenderSuzuki.PFAppendixIV
+open CFSG
+open scoped IsMulCommutative
+open Section6
+
+public theorem step7_congr_symm
+    {n : Nat} {alpha beta : Complex}
+    (h : algebraicIntegerCongruentModNat n alpha beta) :
+    algebraicIntegerCongruentModNat n beta alpha := by
+  rcases h with ⟨halpha, hbeta, hq⟩
+  unfold algebraicIntegerCongruentModNat
+  refine ⟨hbeta, halpha, ?_⟩
+  convert hq.neg using 1
+  ring
+
+end CFSG.BenderSuzuki.PFAppendixIV
+
+namespace CFSG.BenderSuzuki.PFAppendixIV
+universe u
+open CFSG
+open scoped IsMulCommutative
+open Section6
+
+public theorem step7_conjClass_disjoint_of_not_one_not_meets
+    {G : Type u} [Group G] (Z : Subgroup G) {s : ConjClasses G}
+    (hsone : s ≠ ConjClasses.mk (1 : G))
+    (hsnot : ¬ conjugacyClassMeetsPuncturedSubgroup s Z) :
+    conjugacyClassDisjointFromSubgroup s Z := by
+  intro z hzclass hzZ
+  by_cases hz1 : z = 1
+  · have hmk : ConjClasses.mk z = s :=
+      (ConjClasses.mem_carrier_iff_mk_eq).1 hzclass
+    apply hsone
+    rw [← hmk, hz1]
+  · exact hsnot ⟨z, hzclass, hzZ, hz1⟩
+
+end CFSG.BenderSuzuki.PFAppendixIV
+
+namespace CFSG.BenderSuzuki.PFAppendixIV
+open CFSG
+open scoped IsMulCommutative
+open Section6
+
+public theorem step7_congr_mul_right
+    {n : Nat} {alpha beta gamma : Complex}
+    (h : algebraicIntegerCongruentModNat n alpha beta)
+    (hgamma : IsIntegral Int gamma) :
+    algebraicIntegerCongruentModNat n (alpha * gamma) (beta * gamma) := by
+  rcases h with ⟨halpha, hbeta, hq⟩
+  unfold algebraicIntegerCongruentModNat
+  refine ⟨halpha.mul hgamma, hbeta.mul hgamma, ?_⟩
+  have hqgamma : IsIntegral Int (((alpha - beta) / (n : Complex)) * gamma) :=
+    hq.mul hgamma
+  convert hqgamma using 1
+  ring
+
+end CFSG.BenderSuzuki.PFAppendixIV
+
+namespace CFSG.BenderSuzuki.PFAppendixIV
+open CFSG
+open scoped IsMulCommutative
+open Section6
+
+public theorem step7_congr_refl
+    {n : Nat} {alpha : Complex} (halpha : IsIntegral Int alpha) :
+    algebraicIntegerCongruentModNat n alpha alpha := by
+  unfold algebraicIntegerCongruentModNat
+  exact ⟨halpha, halpha, by simpa using (isIntegral_zero : IsIntegral Int (0 : Complex))⟩
+
+end CFSG.BenderSuzuki.PFAppendixIV
+
+namespace CFSG.BenderSuzuki.PFAppendixIV
+open CFSG
+open scoped IsMulCommutative
+open Section6
+
+public theorem step7_congr_sum
+    {n : Nat} {ι : Type*} (s : Finset ι) (alpha beta : ι → Complex)
+    (h : ∀ i ∈ s, algebraicIntegerCongruentModNat n (alpha i) (beta i)) :
+    algebraicIntegerCongruentModNat n (s.sum alpha) (s.sum beta) := by
+  classical
+  unfold algebraicIntegerCongruentModNat
+  constructor
+  · exact IsIntegral.sum (s := s) (fun i => alpha i) (fun i hi => (h i hi).1)
+  constructor
+  · exact IsIntegral.sum (s := s) (fun i => beta i) (fun i hi => (h i hi).2.1)
+  · have hq : IsIntegral Int
+        (s.sum fun i => (alpha i - beta i) / (n : Complex)) :=
+      IsIntegral.sum (s := s) (fun i => (alpha i - beta i) / (n : Complex))
+        (fun i hi => (h i hi).2.2)
+    convert hq using 1
+    rw [← Finset.sum_sub_distrib, Finset.sum_div]
+
+end CFSG.BenderSuzuki.PFAppendixIV
+
+namespace CFSG.BenderSuzuki.PFAppendixIV
+open CFSG
+open scoped IsMulCommutative
+open Section6
+
+public theorem step7_congr_cancel_add_right
+    {n : Nat} {alpha beta gamma : Complex}
+    (halpha : IsIntegral Int alpha) (hbeta : IsIntegral Int beta)
+    (h : algebraicIntegerCongruentModNat n
+      (alpha + gamma) (beta + gamma)) :
+    algebraicIntegerCongruentModNat n alpha beta := by
+  rcases h with ⟨_halphagamma, _hbetagamma, hq⟩
+  unfold algebraicIntegerCongruentModNat
+  refine ⟨halpha, hbeta, ?_⟩
+  convert hq using 1
+  ring
+
+end CFSG.BenderSuzuki.PFAppendixIV
+
+namespace CFSG.BenderSuzuki.PFAppendixIV
+universe u
+open CFSG
+open scoped IsMulCommutative
+open Section6
+
+public theorem step7_congr_cancel_nat_mul_left
+    {n C : Nat} (hn : n ≠ 0) (hcop : Nat.Coprime C n)
+    {alpha beta : Complex} (halpha : IsIntegral Int alpha)
+    (hbeta : IsIntegral Int beta)
+    (h : algebraicIntegerCongruentModNat n
+      ((C : Complex) * alpha) ((C : Complex) * beta)) :
+    algebraicIntegerCongruentModNat n alpha beta := by
+  rcases h with ⟨_hCalpha, _hCbeta, hq⟩
+  rcases hcop.isCoprime with ⟨u, v, huv⟩
+  have hbez : (u : Complex) * (C : Complex) + (v : Complex) * (n : Complex) = 1 := by
+    exact_mod_cast huv
+  unfold algebraicIntegerCongruentModNat
+  refine ⟨halpha, hbeta, ?_⟩
+  have huInt : IsIntegral Int (u : Complex) := by
+    exact_mod_cast (isIntegral_algebraMap (R := Int) (A := Complex) (x := u))
+  have hvInt : IsIntegral Int (v : Complex) := by
+    exact_mod_cast (isIntegral_algebraMap (R := Int) (A := Complex) (x := v))
+  have hlin : IsIntegral Int
+      ((u : Complex) * (((C : Complex) * alpha - (C : Complex) * beta) /
+          (n : Complex)) + (v : Complex) * (alpha - beta)) :=
+    (huInt.mul hq).add (hvInt.mul (halpha.sub hbeta))
+  have hrewrite : (alpha - beta) / (n : Complex) =
+      (u : Complex) * (((C : Complex) * alpha - (C : Complex) * beta) /
+          (n : Complex)) + (v : Complex) * (alpha - beta) := by
+    have hnC : (n : Complex) ≠ 0 := by exact_mod_cast hn
+    field_simp [hnC]
+    nth_rewrite 1 [← one_mul (alpha - beta)]
+    rw [← hbez]
+    ring
+  rw [hrewrite]
+  exact hlin
+
+end CFSG.BenderSuzuki.PFAppendixIV
+
+namespace CFSG.BenderSuzuki.PFAppendixIV
+open CFSG
+open scoped IsMulCommutative
+open Section6
+
+public theorem step7_congr_trans
+    {n : Nat} {alpha beta gamma : Complex}
+    (h1 : algebraicIntegerCongruentModNat n alpha beta)
+    (h2 : algebraicIntegerCongruentModNat n beta gamma) :
+    algebraicIntegerCongruentModNat n alpha gamma := by
+  rcases h1 with ⟨halpha, _hbeta, hq1⟩
+  rcases h2 with ⟨_hbeta', hgamma, hq2⟩
+  unfold algebraicIntegerCongruentModNat
+  refine ⟨halpha, hgamma, ?_⟩
+  have hq : IsIntegral Int
+      (((alpha - beta) / (n : Complex)) + ((beta - gamma) / (n : Complex))) :=
+    hq1.add hq2
+  convert hq using 1
+  ring
+
+end CFSG.BenderSuzuki.PFAppendixIV
+
+namespace CFSG.BenderSuzuki.PFAppendixIV
+open CFSG
+open scoped IsMulCommutative
+open Section6
+
+public theorem step7_congr_zero_of_dvd
+    {n m : Nat} (hdiv : n ∣ m) :
+    algebraicIntegerCongruentModNat n (m : Complex) 0 := by
+  rcases hdiv with ⟨k, rfl⟩
+  unfold algebraicIntegerCongruentModNat
+  constructor
+  · exact_mod_cast
+      (isIntegral_algebraMap (R := Int) (A := Complex) (x := ((n * k : Nat) : Int)))
+  constructor
+  · exact_mod_cast
+      (isIntegral_algebraMap (R := Int) (A := Complex) (x := (0 : Int)))
+  · by_cases hn : n = 0
+    · subst n
+      simp
+      exact_mod_cast
+        (isIntegral_algebraMap (R := Int) (A := Complex) (x := (0 : Int)))
+    · have hnC : (n : Complex) ≠ 0 := by exact_mod_cast hn
+      convert (isIntegral_algebraMap (R := Int) (A := Complex) (x := (k : Int))) using 1
+      field_simp [hnC]
+      norm_num [Nat.cast_mul]
+
+end CFSG.BenderSuzuki.PFAppendixIV
+
+namespace CFSG.Section9
+universe u
+
+public theorem quotientInflatedCharacter_irreducible_sec9
+    {L : Type u} [Group L] [Finite L]
+    {H Z : Subgroup L} [Z.Normal]
+    {θbar : Section1.ClassFunction (H.map (QuotientGroup.mk' Z))}
+    (hθbar : Section1.IsIrreducibleCharacterOnGroup θbar) :
+    Section1.IsIrreducibleCharacterOnGroup
+      (fun h : H => θbar (((QuotientGroup.mk' Z).subgroupMap H) h)) := by
+  classical
+  rcases hθbar with ⟨n, ρ, hρirr, hθeq⟩
+  let qH : H →* H.map (QuotientGroup.mk' Z) := (QuotientGroup.mk' Z).subgroupMap H
+  refine ⟨n, ρ.comp qH, ?_, ?_⟩
+  · exact Section6.representation_isIrreducible_comp_surjective ρ qH
+      (MonoidHom.subgroupMap_surjective (QuotientGroup.mk' Z) H) hρirr
+  · ext h
+    simp [qH, hθeq, Representation.character]
+
+end CFSG.Section9
+
+namespace CFSG.Section12
+universe u
+
+/-- An irreducible character whose kernel contains a normal subgroup with
+abelian quotient has degree one. -/
+public theorem degree_eq_one_of_irreducible_subgroupInKernel'_quotient_abelian
+    {T : Type u} [Group T] [Finite T]
+    (K : Subgroup T) [K.Normal]
+    [IsMulCommutative (T ⧸ K)]
+    (θ : Section1.ClassFunction T)
+    (hθirr : Section1.IsIrreducibleCharacterOnGroup θ)
+    (hker : Section1.subgroupInKernel' θ K) :
+    Section1.degree θ = 1 := by
+  classical
+  rcases hθirr with ⟨n, ρ, hρirr, hθeq⟩
+  have hθkerρ : Section1.subgroupInKernel' ρ.character K := by
+    simpa [hθeq] using hker
+  have hkerρ : Section1.subgroupInRepresentationKernel ρ K :=
+    (Section1.subgroupInKernel'_character_iff_subgroupInRepresentationKernel
+      ρ K).mp hθkerρ
+  let q : T →* T ⧸ K := QuotientGroup.mk' K
+  let ρq : Representation ℂ (T ⧸ K) (Fin n → ℂ) :=
+    Section1.quotientRepresentationOfKernelSubgroup ρ K hkerρ
+  have hcomp_eq : ρq.comp q = ρ := by
+    apply MonoidHom.ext
+    intro t
+    exact Section1.quotientRepresentationOfKernelSubgroup_mk ρ K hkerρ t
+  have hρqirr : Representation.IsIrreducible ρq := by
+    apply Section6.representation_isIrreducible_of_comp_surjective ρq q
+      (QuotientGroup.mk'_surjective K)
+    simpa [hcomp_eq] using hρirr
+  have hn : n = 1 := by
+    have : Representation.IsIrreducible ρq := hρqirr
+    simpa using
+      (Representation.IsIrreducible.finrank_eq_one_of_isMulCommutative (ρ := ρq))
+  rw [hθeq, Section1.degree_representation_character]
+  simp [hn]
+
+end CFSG.Section12
+
+namespace CFSG.BenderSuzuki.PFAppendixIV
+universe u
+open CFSG
+open scoped IsMulCommutative
+open Section1
+open Section6
+
+public theorem step7_classSumScalar_eq_alpha
+    {G : Type u} {V : Type*} [Group G] [Finite G]
+    [AddCommGroup V] [Module Complex V] [FiniteDimensional Complex V]
+    (rho : Representation Complex G V) [Representation.IsIrreducible rho]
+    {Z : Subgroup G} {psi : ClassFunction G} {alpha : Complex}
+    (hpsiEq : psi = rho.character)
+    (halpha : theorem_6_7_alphaData Z psi alpha)
+    {s : ConjClasses G} (hs : conjugacyClassMeetsPuncturedSubgroup s Z) :
+    Theory.Character.classSumScalar (ρ := rho) s = alpha := by
+  rcases halpha s hs with ⟨z, hzs, _hzZ, _hzne, halpha⟩
+  have hscalar := Theory.Character.classSumScalar_eq_card_mul_character_div
+    (ρ := rho) s hzs
+  rw [hpsiEq] at halpha
+  exact hscalar.trans halpha.symm
+
+end CFSG.BenderSuzuki.PFAppendixIV
+
+namespace CFSG.Section9
+universe u
+
+public theorem isIrreducible_pullback_mulEquiv_sec9
+    {H K : Type u} [Group H] [Finite H] [Group K] [Finite K]
+    (e : H ≃* K)
+    {θ : Section1.ClassFunction K}
+    (hθirr : Section1.IsIrreducibleCharacterOnGroup θ) :
+    Section1.IsIrreducibleCharacterOnGroup (fun h : H => θ (e h)) := by
+  classical
+  rcases hθirr with ⟨n, ρ, hρirr, hθeq⟩
+  let ρH : Representation ℂ H (Fin n → ℂ) := ρ.comp e.toMonoidHom
+  refine ⟨n, ρH, ?_, ?_⟩
+  · exact Section6.representation_isIrreducible_comp_surjective
+      ρ e.toMonoidHom e.surjective hρirr
+  · ext h
+    simp [ρH, hθeq, Representation.character]
+
+end CFSG.Section9
+
+namespace CFSG.Section9
+universe u
+
+public theorem quotientInflatedInducedCF_not_irreducible_of_quotient_sec9
+    {L : Type u} [Group L] [Finite L]
+    {H Z : Subgroup L} [H.Normal] [Z.Normal]
+    (hZH : Z ≤ H)
+    {θbar : Section1.ClassFunction (H.map (QuotientGroup.mk' Z))}
+    (hθbar : Section1.IsIrreducibleCharacterOnGroup θbar)
+    (hquotRed : ¬ Section1.IsIrreducibleCharacterOnGroup
+      (Section1.inducedCF (H.map (QuotientGroup.mk' Z)) θbar)) :
+    ¬ Section1.IsIrreducibleCharacterOnGroup
+      (Section1.inducedCF H
+        (fun h : H => θbar (((QuotientGroup.mk' Z).subgroupMap H) h))) := by
+  classical
+  intro horig
+  let qH : H →* H.map (QuotientGroup.mk' Z) :=
+    (QuotientGroup.mk' Z).subgroupMap H
+  rcases hθbar with ⟨m, θρ, hθρirr, hθeq⟩
+  let θrep : Representation ℂ H (Fin m → ℂ) := θρ.comp qH
+  have hθrep_char :
+      θrep.character = fun h : H => θbar (qH h) := by
+    ext h
+    simp [θrep, qH, hθeq, Representation.character]
+  have hθker : Section1.subgroupInKernel' θrep.character (Z.subgroupOf H) := by
+    rw [hθrep_char]
+    exact quotientInflatedCharacter_subgroupInKernel_sec9 θbar
+  have hindKer : Section1.subgroupInKernel'
+      (Section1.inducedCF H θrep.character) Z :=
+    (Section1.proposition_1_6_a H Z hZH θrep).mp hθker
+  have hindKer' : Section1.subgroupInKernel'
+      (Section1.inducedCF H (fun h : H => θbar (qH h))) Z := by
+    simpa [hθrep_char] using hindKer
+  rcases horig with ⟨n, ρ, hρirr, hρeq⟩
+  have hρkerCF : Section1.subgroupInKernel' ρ.character Z := by
+    simpa [← hρeq, qH] using hindKer'
+  have hρkerRep : Section1.subgroupInRepresentationKernel ρ Z :=
+    (Section1.subgroupInKernel'_character_iff_subgroupInRepresentationKernel ρ Z).mp hρkerCF
+  let q : L →* L ⧸ Z := QuotientGroup.mk' Z
+  let ρq : Representation ℂ (L ⧸ Z) (Fin n → ℂ) :=
+    Section1.quotientRepresentationOfKernelSubgroup ρ Z hρkerRep
+  have hcomp_eq : ρq.comp q = ρ := by
+    apply MonoidHom.ext
+    intro g
+    exact Section1.quotientRepresentationOfKernelSubgroup_mk ρ Z hρkerRep g
+  have hρqirr : Representation.IsIrreducible ρq := by
+    apply Section6.representation_isIrreducible_of_comp_surjective ρq q
+      (QuotientGroup.mk'_surjective Z)
+    simpa [hcomp_eq] using hρirr
+  have hquotIrr : Section1.IsIrreducibleCharacterOnGroup
+      (Section1.quotientInducedCF H Z (fun h : H => θbar (qH h))) := by
+    refine ⟨n, ρq, hρqirr, ?_⟩
+    symm
+    ext y
+    rcases QuotientGroup.mk'_surjective Z y with ⟨g, rfl⟩
+    calc
+      ρq.character (QuotientGroup.mk' Z g) = ρ.character g := by
+        simpa [ρq, Representation.character] using
+          congrArg (LinearMap.trace ℂ (Fin n → ℂ))
+            (Section1.quotientRepresentationOfKernelSubgroup_mk ρ Z hρkerRep g)
+      _ = Section1.inducedCF H (fun h : H => θbar (qH h)) g := by
+        change ρ.character g =
+          Section1.inducedCF H
+            (fun h : H => θbar (((QuotientGroup.mk' Z).subgroupMap H) h)) g
+        exact (congrFun hρeq g).symm
+      _ = Section1.quotientInducedCF H Z (fun h : H => θbar (qH h))
+            (QuotientGroup.mk' Z g) := by
+        rw [← hθrep_char]
+        exact (Section1.quotientInducedCF_mk H Z hZH θrep
+          ((Section1.subgroupInKernel'_character_iff_subgroupInRepresentationKernel θrep
+            (Z.subgroupOf H)).mp hθker) g).symm
+  have hqeq := Section6.theorem_6_8_quotientInducedCF_inflated_eq_inducedCF
+    (H := H) (Z := Z) hZH (θbar := θbar) ⟨m, θρ, hθρirr, hθeq⟩
+  have hquotIrr' : Section1.IsIrreducibleCharacterOnGroup
+      (Section1.inducedCF (H.map (QuotientGroup.mk' Z)) θbar) := by
+    simpa [qH, hqeq] using hquotIrr
+  exact hquotRed hquotIrr'
+
+end CFSG.Section9
+
+namespace CFSG.Section9
+universe u
+
+public theorem quotientInflatedInducedCF_irreducible_of_quotient_sec9
+    {L : Type u} [Group L] [Finite L]
+    {H Z : Subgroup L} [H.Normal] [Z.Normal]
+    (hZH : Z ≤ H)
+    {θbar : Section1.ClassFunction (H.map (QuotientGroup.mk' Z))}
+    (hθbar : Section1.IsIrreducibleCharacterOnGroup θbar)
+    (hquotIrr : Section1.IsIrreducibleCharacterOnGroup
+      (Section1.inducedCF (H.map (QuotientGroup.mk' Z)) θbar)) :
+    Section1.IsIrreducibleCharacterOnGroup
+      (Section1.inducedCF H
+        (fun h : H => θbar (((QuotientGroup.mk' Z).subgroupMap H) h))) := by
+  classical
+  let qH : H →* H.map (QuotientGroup.mk' Z) :=
+    (QuotientGroup.mk' Z).subgroupMap H
+  rcases hθbar with ⟨m, θρ, hθρirr, hθeq⟩
+  let θrep : Representation ℂ H (Fin m → ℂ) := θρ.comp qH
+  have hθrep_char :
+      θrep.character = fun h : H => θbar (qH h) := by
+    ext h
+    simp [θrep, qH, hθeq, Representation.character]
+  have hθker : Section1.subgroupInKernel' θrep.character (Z.subgroupOf H) := by
+    rw [hθrep_char]
+    exact quotientInflatedCharacter_subgroupInKernel_sec9 θbar
+  have hqeq := Section6.theorem_6_8_quotientInducedCF_inflated_eq_inducedCF
+    (H := H) (Z := Z) hZH (θbar := θbar) ⟨m, θρ, hθρirr, hθeq⟩
+  have hquotIrr' : Section1.IsIrreducibleCharacterOnGroup
+      (Section1.quotientInducedCF H Z (fun h : H => θbar (qH h))) := by
+    simpa [qH, hqeq] using hquotIrr
+  rcases hquotIrr' with ⟨n, ρq, hρqirr, hρqeq⟩
+  let q : L →* L ⧸ Z := QuotientGroup.mk' Z
+  let ρorig : Representation ℂ L (Fin n → ℂ) := ρq.comp q
+  refine ⟨n, ρorig, ?_, ?_⟩
+  · exact Section6.representation_isIrreducible_comp_surjective ρq q
+      (QuotientGroup.mk'_surjective Z) hρqirr
+  · ext g
+    calc
+      Section1.inducedCF H (fun h : H => θbar (qH h)) g =
+          Section1.quotientInducedCF H Z (fun h : H => θbar (qH h)) (q g) := by
+            rw [← hθrep_char]
+            exact (Section1.quotientInducedCF_mk H Z hZH θrep
+              ((Section1.subgroupInKernel'_character_iff_subgroupInRepresentationKernel θrep
+                (Z.subgroupOf H)).mp hθker) g).symm
+      _ = ρq.character (q g) := by
+            exact congrFun hρqeq (q g)
+      _ = ρorig.character g := by
+            simp [ρorig, q, Representation.character]
+
+end CFSG.Section9

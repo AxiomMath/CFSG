@@ -84,7 +84,7 @@ theorem c_mem_perfectResidual (hInf : KS1012GL34Inf) (h : Sec10Std G A c L a R)
   set φ := S.normalizerMonoidHom with hφ
   have hφapp : ∀ {g : G} (hg : g ∈ Subgroup.normalizer (S : Set G)) (s : S),
       ((φ ⟨g, hg⟩ s : S) : G) = g * s * g⁻¹ := fun hg s =>
-    Sec4.normalizerMonoidHom_apply_coe hg s
+    StandardType.GGRootNorm.coe_normalizerMonoidHom hg s
   have hdN : d ∈ Subgroup.normalizer (S : Set G) := hSA hdA
   have hcN : c ∈ Subgroup.normalizer (S : Set G) := hSA h.mem_A
   have hdCB : d ∈ CB :=

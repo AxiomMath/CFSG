@@ -1,6 +1,5 @@
 module
 
-public import CFSG.Certificates.Kernel.LocalQTRankFSound
 public import Certificates.Kernel.LocalQT.Base.C4142
 public import Certificates.Kernel.SporSch.Ru.RowsGen
 import CFSG.Certificates.Kernel.Common.Harness
@@ -21,7 +20,6 @@ public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Lin2.InA3Five
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.X6Containment
 public import CFSG.LocalAnalysis.SectionRank.Sporadic.MathieuLocalBase
 public import CFSG.Quasithin.Background.A1cModuleCoprime
-public import CFSG.Quasithin.Background.A3Components
 public import CFSG.Quasithin.Background.A3Structure312
 public import CFSG.Quasithin.Background.OrderingMax
 public import CFSG.Quasithin.Vol2.Ch1Local
@@ -30,7 +28,7 @@ public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.PFchapter1section1.propos
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.SE.Proposition82
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.PSL2Contragredient
 public import CFSG.Walter.Defs
-public import Certificates.Certificate8026Base
+public import CFSG.Certificates.Kernel.LocalQTRankFProved
 
 set_option maxRecDepth 100000
 set_option maxHeartbeats 0
@@ -58,7 +56,7 @@ open CFSG.KC.LQT.RF CFSG.QuasithinUnique.K1.SporadicPerm CFSG.QuasithinUnique.Li
 
 theorem cert : RankCert.RankCertS 315 (List.range 315) (slpTabsA j2ta.toArray j2tb.toArray j2Prog)
     j2Qp 4 j2Enum.1 j2Enum.2.1 j2Enum.2.2 7 := by
-  have h := rankF_sound (by norm_num) _ _ _ _ _ 3 _ _ _ _ _ _ hd P.all
+  have h := CFSG.KC.LQT.RF.rankF_sound_proved (by norm_num) _ _ _ _ _ 3 _ _ _ _ _ _ hd P.all
   rw [← C4142.ta_eq, ← C4142.tb_eq] at h
   exact h
 

@@ -98,7 +98,7 @@ private theorem card_spinStab_spinSingBase_le : Nat.card (spinStab spinSingBase)
       exact mul_left_cancel hpq
     exact Prod.ext hij (Subtype.ext hs)
   have hcard := Nat.card_le_card_of_injective _ hinj
-  rw [Nat.card_prod, Nat.card_fin, card_A45, orbWords_length] at hcard
+  rw [Nat.card_prod, Nat.card_fin, card_QA45, orbWords_length] at hcard
   omega
 
 theorem card_spinStab_spinSingBase : Nat.card (spinStab spinSingBase) = 384 := by
@@ -193,7 +193,7 @@ end Spin
 
 theorem eq_zero_or_eq_spinSingBase_of_perp (v : V)
     (h : ∀ w : V, b w spinSingBase = 0 → b v w = 0) : v = 0 ∨ v = spinSingBase := by
-  have hm : bitmask v ∈ List.range 256 := List.mem_range.2 (bitmask_lt v)
+  have hm : bitmask v ∈ List.range 256 := List.mem_range.2 (SpinFaithful.bitmask_lt v)
   have hbq : ∀ n ∈ perpList, bq (bitmask v) n = 0 := by
     intro n hn
     have hn256 : n < 256 := perpList_lt n hn
@@ -290,7 +290,7 @@ theorem false_of_spinStab_config (W : Set V) (ℬ : Set Mat8)
     have hqtab : qTab.getD (bitmask v) 0 = 0 := (q_eq_zero_iff v).1 hqv
     have hmperp : bitmask v ∈ perpList := by
       rw [perpList, List.mem_filter]
-      refine ⟨List.mem_range.2 (bitmask_lt v), ?_⟩
+      refine ⟨List.mem_range.2 (SpinFaithful.bitmask_lt v), ?_⟩
       have hbq : bq (bitmask v) w0m = 0 := by
         have := (b_eq_zero_iff v spinSingBase).1 hbv
         simpa [bitmask_spinSingBase, w0m] using this
@@ -431,7 +431,7 @@ theorem false_of_spinStab_config (W : Set V) (ℬ : Set Mat8)
         have hb : b v (vecOfNat n) = 0 := hvperp _ (hvW_of_bit n hn)
         have := (b_eq_zero_iff v (vecOfNat n)).1 hb
         rwa [bitmask_vecOfNat n (w4_lt n hn)] at this
-      have hmemw4 : bitmask v ∈ w4List := fin7 (bitmask v) (List.mem_range.2 (bitmask_lt v)) hbq
+      have hmemw4 : bitmask v ∈ w4List := fin7 (bitmask v) (List.mem_range.2 (SpinFaithful.bitmask_lt v)) hbq
       have hmem : bitmask v ∈ WB := by rw [hWB_eq]; exact List.mem_toFinset.2 hmemw4
       obtain ⟨w, hw, hwm⟩ := (Set.mem_image bitmask W (bitmask v)).1 hmem
       have hEq : v = w := bitmask_injective (by rw [hwm])

@@ -3,6 +3,8 @@ module
 public import CFSG.Quasithin.H13.A6S1372L74l
 public import CFSG.Quasithin.H13.A6S1372L74o
 public import CFSG.Quasithin.EmptyFaithful.T1515C4Mod
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -20,9 +22,9 @@ theorem mem_normalizer_sup {A B : Subgroup G} (hBA : B ≤ Subgroup.normalizer (
     {g : G} (hgA : g ∈ Subgroup.normalizer (A : Set G))
     (hgB : g ∈ Subgroup.normalizer (B : Set G)) :
     g ∈ Subgroup.normalizer ((A ⊔ B : Subgroup G) : Set G) := by
-  refine A6L19.mem_normalizer_of_conj fun y hy => ?_
+  refine mem_normalizer_of_forall_conj_mem fun y hy => ?_
   rw [sup_comm] at hy ⊢
-  obtain ⟨b, hb, a, ha, rfl⟩ := (A6L19.mem_sup_iff hBA).1 hy
+  obtain ⟨b, hb, a, ha, rfl⟩ := (mem_sup_iff_mul_of_le_normalizer hBA).1 hy
   have e : g * (b * a) * g⁻¹ = (g * b * g⁻¹) * (g * a * g⁻¹) := by group
   rw [e]
   exact Subgroup.mul_mem _ (Subgroup.mem_sup_left ((Subgroup.mem_normalizer_iff.mp hgB b).mp hb))
@@ -50,18 +52,18 @@ theorem mem_autI_of_cube {U K R : Subgroup G} (hU : IsElemAbelian 2 U) (hR : IsP
   have hQN : autI hU R ≤ Subgroup.normalizer (autI hU K : Set (MulAut (IntMod U hU))) := by
     intro ψ hψ
     obtain ⟨r, hr, rfl⟩ := (mem_autI hU).1 hψ
-    refine A6L19.mem_normalizer_of_conj fun φ hφ => ?_
+    refine mem_normalizer_of_forall_conj_mem fun φ hφ => ?_
     have h := convI_conj_mem hU r.2 (hRK hr) hφ
     exact h
   have hsup : y ∈ autI hU K ⊔ autI hU R := by
     obtain ⟨g, hg, rfl⟩ := (mem_autI hU).1 hy
     rw [sup_comm] at hg
-    obtain ⟨r, hr, k, hk, hrk⟩ := (A6L19.mem_sup_iff hRK).1 hg
+    obtain ⟨r, hr, k, hk, hrk⟩ := (mem_sup_iff_mul_of_le_normalizer hRK).1 hg
     have e : g = ⟨r, hRU hr⟩ * ⟨k, hKU hk⟩ := Subtype.ext hrk.symm
     rw [e, map_mul, sup_comm]
     exact Subgroup.mul_mem _ (Subgroup.mem_sup_left (convI_mem_autI hU hr (hRU hr)))
       (Subgroup.mem_sup_right (convI_mem_autI hU hk (hKU hk)))
-  exact mem_of_odd_of_mem_sup hQ hQN hsup (by decide) hy3
+  exact A5.mem_of_odd_of_mem_sup hQ hQN hsup (by decide) hy3
 
 end A6L74
 
@@ -107,7 +109,7 @@ theorem comm_L1_of_card_nine (h1227 : U3.Stmt13_2_2_7) (hhat : ¬ IsHatA6 L)
   obtain ⟨I, -, hJX, hcI, hindI, hnat, -⟩ :=
     B2F.structure_of_not_le_of_quot hUe hred hsolv hsyl hJ
   have hI : I.Nonempty := by
-    rw [Finset.nonempty_iff_ne_empty]
+    rw [← Finset.ne_empty_iff_nonempty]
     intro hI
     subst hI
     have hbot : autI hUe (thompsonJ X) = ⊥ := by
@@ -136,7 +138,7 @@ theorem comm_L1_of_card_nine (h1227 : U3.Stmt13_2_2_7) (hhat : ¬ IsHatA6 L)
     have e : (pCoreOf 2 K).subgroupOf K = CFSG.pCore 2 ↥K := by
       ext k
       rw [Subgroup.mem_subgroupOf]
-      exact A6L74.mem_pCoreOf_iff k
+      exact RankThree.PartTwo.Sec15.mem_pCoreOf_iff1523 k
     rw [Subgroup.relIndex, e]
     rfl
   have hYK : ∀ y ∈ autI hUe (thompsonJ X), y ^ 3 = 1 → y ∈ autI hUe K := fun y hy hy3 =>

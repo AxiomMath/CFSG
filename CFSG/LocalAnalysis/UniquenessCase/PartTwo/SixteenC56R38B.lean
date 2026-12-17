@@ -135,14 +135,6 @@ theorem r38_mQuot_UOf_eq (D : Data G) (hSg : UC6S846.SigmaStd D) (h1219 : D.sig 
   have hk1 : k = 1 := by omega
   rw [hmQuot, hk1, mul_one]
 
-private theorem fixV_barSub_BOf_eq_imgTil_NOf {n : ℕ} {M V₀ V : Subgroup G} {g : G}
-    (h : Hyp64 n M V₀ V g) (hgen : GenHyp M V g) :
-    fixV (barSub V₀ V h.elemAbelian (BOf M V g)) = imgTil V₀ V h.elemAbelian (NOf M V g) := by
-  have hNV : NOf M V g ≤ V := inf_le_left.trans inf_le_left
-  have h1 := imgTil_preTil V₀ V h.elemAbelian (fixV (barSub V₀ V h.elemAbelian (BOf M V g)))
-  rw [preTil_fixV_barSub_BOf h hgen, imgTil_sup_V₀ h.elemAbelian hNV h.le] at h1
-  exact h1.symm
-
 theorem r38_fixV_line (D : Data G) (hSg : UC6S846.SigmaStd D) (h1219 : D.sig = D.sig1)
     (h21 : R1621 D) (h22 : R1622 D) (h61 : UC6.R6_1 D) (hext : DataExt D) (h5 : R16_5 D)
     {V₀ V L : Subgroup G} {hV : IsElemAbelian 2 V} (hS : Sect16 D V₀ V L hV) {m : ℕ}
@@ -176,12 +168,12 @@ theorem r38_fixV_line (D : Data G) (hSg : UC6S846.SigmaStd D) (h1219 : D.sig = D
     · exact ⟨5, hc.2.2⟩
     · exact ⟨3, hc.2.2⟩
   have hFE : fixV (barSub V₀ V hV (BOf D.M V g)) = imgTil V₀ V hV (NOf D.M V g) :=
-    fixV_barSub_BOf_eq_imgTil_NOf h64' hgen
+    WeakClosure81.fixV_barSub_BOf_eq_imgTil_NOf h64' hgen
   have hVgC : conjSubgroup V g ≤ Subgroup.centralizer (NOf D.M V g : Set G) := by
     intro x hx
     rw [Subgroup.mem_centralizer_iff]
     intro y hy
-    exact B2F.isElemAbelian_comm (E3.isElemAbelian_conjSubgroup hV g) hy.2.1 hx
+    exact RankThreeTheoremC.parity_comm (E3.isElemAbelian_conjSubgroup hV g) hy.2.1 hx
   have hUC : ¬ Subgroup.centralizer (NOf D.M V g : Set G) ≤ D.M := fun hle =>
     hO.1.1.1 (hVgC.trans hle)
   have hsing : ∀ x ∈ fixV (barSub V₀ V hV (BOf D.M V g)), S.Q x = 0 := by

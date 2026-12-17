@@ -36,7 +36,7 @@ theorem MulAut.exists_sylow_inner_or_two_fixed (θ : MulAut SL(2, F)) (hθ : θ 
     rw [← pow_two]
     exact (isElemAbelian_conjSubgroup isElemAbelian_utri h).2 a ha
   have hcard : ∀ h : SL(2, F), Nat.card (conjSubgroup h (utri F)) = Fintype.card F := fun h => by
-    rw [card_conjSubgroup, card_utri, Nat.card_eq_fintype_card]
+    rw [Stroth80.natCard_conjSubgroup, card_utri, Nat.card_eq_fintype_card]
   have hpair : IsL2Pair SL(2, F) (conjSubgroup g (utri F)) (Nat.card F) := by
     refine ⟨F, inferInstance, inferInstance, inferInstance, MulAut.conj g⁻¹, rfl, ?_⟩
     change conjSubgroup g⁻¹ (conjSubgroup g (utri F)) = utri F

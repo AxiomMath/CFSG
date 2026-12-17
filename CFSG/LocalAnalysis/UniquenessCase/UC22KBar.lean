@@ -50,7 +50,7 @@ theorem uc22k_natPFactBar_of (D : Data G) (Ch : Choice2011 G) (h2 : S22_3_2 D Ch
     rw [hQdef, fixSub_mbarImage hV e ρ hc hJM] at hvfix
     have hz : iota e v ∈ centralizer ((jOf D.T : Subgroup G) : Set G) := mem_bsub.1 hvfix
     have hzE : iota e v ∈ proofE D :=
-      uc22p22e_mem_omegaZJ'.2 ⟨uc22p22xf_UleT D (iota_mem e v),
+      uc22p22e_mem_omegaZJ'.2 ⟨Data.u_le_T D (iota_mem e v),
         fun j hj => Subgroup.mem_centralizer_iff.1 hz j hj,
         (uc22p22xf_hel D).2 _ (iota_mem e v)⟩
     apply iota_injective e
@@ -108,7 +108,7 @@ theorem uc22k_exists_p_normalizing_jOf_bar (D : Data G) {p : ℕ} (hp : p.Prime)
   have hMN := uc22p22t_M_le_normalizer_jOf D
   have hTN : CFSG.ABGLocalTools.IsSylowOf 2 (D.T ⊓ proofN D) (proofN D) :=
     D.sylowM.inf_of_le_normalizer hNM hMN
-  have hFr := uc22p22t_frattini_sup hNM hMN hTN
+  have hFr := AGL81C.frattini_le_sup_normalizer hNM hMN hTN
   set Hn : Subgroup G := D.M ⊓ normalizer ((D.T ⊓ proofN D : Subgroup G) : Set G) with hHn
   have hHnM : Hn ≤ D.M := inf_le_left
   have hMeq : proofN D ⊔ Hn = D.M := le_antisymm (sup_le hNM hHnM) hFr
@@ -130,7 +130,7 @@ theorem uc22k_exists_p_normalizing_jOf_bar (D : Data G) {p : ℕ} (hp : p.Prime)
   have hHbN : Hb ≤ normalizer (Nb : Set (MBar D.M D.U)) := fun g _ =>
     Subgroup.mem_normalizer_iff.2 fun n =>
       ⟨fun h => hNbn.conj_mem n h g, fun h => by simpa [mul_assoc] using hNbn.conj_mem _ h g⁻¹⟩
-  have hcard := CFSG.LocalAnalysis.EvenBN.Tits.N.card_sup_mul_card_inf' hHbN
+  have hcard := EvenSmallLie.UnitarySix.YamadaEnd.card_sup_mul_card_inf hHbN
   rw [sup_comm, hsup] at hcard
   have hN0 : (Nat.card Nb).factorization p = 0 := Nat.factorization_eq_zero_of_not_dvd hpN
   have hI0 : (Nat.card ↥(Hb ⊓ Nb)).factorization p = 0 :=
@@ -138,7 +138,7 @@ theorem uc22k_exists_p_normalizing_jOf_bar (D : Data G) {p : ℕ} (hp : p.Prime)
   have hfac := congrArg (fun n => n.factorization p) hcard
   rw [Nat.factorization_mul Nat.card_pos.ne' Nat.card_pos.ne',
     Nat.factorization_mul Nat.card_pos.ne' Nat.card_pos.ne'] at hfac
-  simp only [Finsupp.add_apply, hN0, hI0, add_zero] at hfac
+  simp only [add_apply, hN0, hI0, add_zero] at hfac
   set f : ↥Hn →* MBar D.M D.U := π.comp (Subgroup.inclusion hHnM) with hfdef
   have hfr : f.range = Hb := by
     rw [hfdef, MonoidHom.range_comp, Subgroup.inclusion_range, hHbdef, mbarImage]

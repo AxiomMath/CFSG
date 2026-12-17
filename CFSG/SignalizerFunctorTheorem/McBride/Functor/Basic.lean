@@ -3,6 +3,9 @@ module
 public import CFSG.SignalizerFunctorTheorem.McBride.Defs
 public import CFSG.LocalAnalysis.SignalizerFunctor.Maximality
 public import CFSG.SignalizerFunctorTheorem.ElementaryAbelian
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.Topology.EMetricSpace.PairReduction
 
 public section
 
@@ -11,15 +14,6 @@ open CFSG.Open
 namespace CFSG.SignalizerFunctorTheorem.McBride
 
 variable {G : Type*} [Group G] {p : ℕ} {A : Subgroup G} {θ : G → Subgroup G}
-
-theorem centralizer_zpowers_eq_singleton (a : G) :
-    Subgroup.centralizer (Subgroup.zpowers a : Set G) = Subgroup.centralizer {a} := by
-  rw [Subgroup.zpowers_eq_closure, Subgroup.centralizer_closure]
-
-theorem comm_of_mem_of_isMulCommutative {B : Subgroup G} (hB : IsMulCommutative B) {x y : G}
-    (hx : x ∈ B) (hy : y ∈ B) : x * y = y * x := by
-  have := hB
-  exact congrArg Subtype.val (mul_comm' (⟨x, hx⟩ : B) ⟨y, hy⟩)
 
 theorem zpowers_mem_signalizerFunctorEk_one (hp : p.Prime) (hA : IsElemAbelian p A) {a : G}
     (ha : a ∈ A) (ha1 : a ≠ 1) : Subgroup.zpowers a ∈ signalizerFunctorEk p 1 A := by
@@ -52,7 +46,7 @@ theorem IsFunctor.le_of_mem_zpowers (hθ : IsFunctor p A θ) {a b : G} (ha : a �
   intro x hx
   refine hθ.balance a ha ha1 b (Subgroup.zpowers_le.mpr ha hb) hb1 ⟨hx, ?_⟩
   have hxa : x ∈ Subgroup.centralizer (Subgroup.zpowers a : Set G) := by
-    rw [centralizer_zpowers_eq_singleton]
+    rw [centralizer_zpowers_om]
     exact hθ.le_centralizer a ha ha1 hx
   exact Subgroup.centralizer_le (Set.singleton_subset_iff.mpr hb) hxa
 
@@ -118,7 +112,7 @@ theorem IsFunctor.disjoint_thetaOf [Finite G] (hp : p.Prime) (hA : IsElemAbelian
     (hθ : IsFunctor p A θ) {B : Subgroup G} (hB : B ≤ A) (hB1 : B ≠ ⊥) :
     Disjoint (thetaOf θ B) B := by
   have : Fact p.Prime := ⟨hp⟩
-  have hBp : IsPGroup p B := CFSG.SignalizerFunctor.Helpers.elementary_abelian_isPGroup p B
+  have hBp : IsPGroup p B := RankThreeCoreUniqueness.Helpers.elementary_isPGroup p B
     (CFSG.SignalizerFunctor.Helpers.elementary_abelian_of_le p hA hB)
   obtain ⟨n, hn⟩ := hBp.exists_card_eq
   apply Subgroup.disjoint_of_coprime_natCard
@@ -140,7 +134,7 @@ theorem IsFunctor.inf_centralizer_eq_thetaOf (hθ : IsFunctor p A θ) {a : G} (h
     intro y hy hy1
     refine hθ.balance a ha ha1 y (hsup hy) hy1 ⟨hx.1, ?_⟩
     have hxa : x ∈ Subgroup.centralizer (Subgroup.zpowers a : Set G) := by
-      rw [centralizer_zpowers_eq_singleton]
+      rw [centralizer_zpowers_om]
       exact hθ.le_centralizer a ha ha1 hx.1
     have hxs : x ∈ Subgroup.centralizer ((Subgroup.zpowers a ⊔ B : Subgroup G) : Set G) := by
       rw [centralizer_sup]
@@ -210,7 +204,7 @@ theorem inf_centralizer_mem_signalizers (hX : X ∈ signalizers p A θ P) {B : S
     refine Subgroup.mem_inf.mpr ⟨Subgroup.le_normalizer_iff.mp hX.1 x hx y hy.1, ?_⟩
     rw [Subgroup.mem_centralizer_iff]
     intro b hb
-    have hbx : Commute b x := comm_of_mem_of_isMulCommutative hA (hB hb) hx
+    have hbx : Commute b x := szb_comm_of_isMulComm hA (hB hb) hx
     have hby : Commute b y := Subgroup.mem_centralizer_iff.mp (Subgroup.mem_inf.mp hy).2 b hb
     exact (hbx.mul_right hby).mul_right hbx.inv_right
   exact ⟨hAY, hX.2.1.of_dvd_right (Subgroup.card_dvd_of_le inf_le_left),
@@ -231,9 +225,9 @@ theorem thetaSup_mono {B : Subgroup G} (h : B ≤ A) : thetaSup B θ ≤ thetaSu
 
 theorem IsFunctor.normalizes_thetaSup (hθ : IsFunctor p A θ) :
     A ≤ Subgroup.normalizer (thetaSup A θ : Set G) := by
-  refine CFSG.SignalizerFunctor.Helpers.normalizer_iSup_of_le A _ fun a => ?_
-  refine CFSG.SignalizerFunctor.Helpers.normalizer_iSup_of_le A _ fun ha => ?_
-  refine CFSG.SignalizerFunctor.Helpers.normalizer_iSup_of_le A _ fun ha1 => ?_
+  refine normalizes_iSup A _ fun a => ?_
+  refine normalizes_iSup A _ fun ha => ?_
+  refine normalizes_iSup A _ fun ha1 => ?_
   exact hθ.normalized a ha ha1
 
 theorem iSup_inf_centralizer [Finite G] (hp : p.Prime) {B : Subgroup G} (hB : IsElemAbelian p B)
@@ -248,7 +242,7 @@ theorem iSup_inf_centralizer [Finite G] (hp : p.Prime) {B : Subgroup G} (hB : Is
       _ ≤ _ := by
         refine iSup_le fun S => iSup_le fun hS => ?_
         obtain ⟨b, hb, hb1, rfl⟩ := exists_zpowers_eq_of_mem_signalizerFunctorEk_one hp hS
-        rw [centralizer_zpowers_eq_singleton]
+        rw [centralizer_zpowers_om]
         exact le_iSup_of_le b (le_iSup_of_le hb (le_iSup_of_le hb1 le_rfl))
 
 theorem iSup_inf_centralizer_sdiff [Finite G] (hp : p.Prime) (hA : IsElemAbelian p A)
@@ -336,7 +330,7 @@ theorem IsFunctor.apply_eq_iSup_thetaOf [Finite G] (hp : p.Prime) (hA : IsElemAb
             intro x hx
             refine ⟨hx.1, ?_⟩
             have hxa : x ∈ Subgroup.centralizer (Subgroup.zpowers a : Set G) := by
-              rw [centralizer_zpowers_eq_singleton]
+              rw [centralizer_zpowers_om]
               exact hθ.le_centralizer a ha ha1 hx.1
             have hxs : x ∈ Subgroup.centralizer (Subgroup.zpowers s : Set G) :=
               Subgroup.centralizer_le (SetLike.coe_subset_coe.mpr (Subgroup.zpowers_le.mpr hsS))

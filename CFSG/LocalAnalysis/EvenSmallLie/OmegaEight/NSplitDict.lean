@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.EvenSmallLie.OmegaEight.NSplitSylowCheck
 public import CFSG.LocalAnalysis.EvenSmallLie.OmegaEight.NSplitFox
 public import CFSG.LocalAnalysis.EvenSmallLie.OmegaEight.SpBranchSModel
+public import Certificates.Kernel.OmegaEight.SM3870
 
 public section
 
@@ -88,7 +89,7 @@ theorem vecBits_phiFun (ε : Eps) {i : ℕ} (hi : i < 512) (v : V6) :
     rw [phiFun, vecBits_phiFun ε i.2, ((dictFacts ε).1.2.1 i i.2 _ (vecBits_lt v)).2.2.1,
       toVec_vecBits]
   right_inv v := by
-    rw [phiFun, vecBits_phiFun ε (sGinv_lt i.2),
+    rw [phiFun, vecBits_phiFun ε (CertificateChecks.KernelO8.SM3870.sGinv_lt' i.2),
       ((dictFacts ε).1.2.1 i i.2 _ (vecBits_lt v)).2.2.2.1,
       toVec_vecBits]
 
@@ -105,7 +106,7 @@ theorem phiFun_add (ε : Eps) {i : ℕ} (hi : i < 512) (v w : V6) :
     phiFun ε i (v + w) = phiFun ε i v + phiFun ε i w + phiFun ε i 0 := by
   have h := phiCode_xor ε hi (vecBits_lt v) (vecBits_lt w)
   rw [← vecBits_add] at h
-  simp only [phiFun, h, toVec_xor, vecBits_zero]
+  simp only [phiFun, h, KC.O8.DickPf.dtoVec_xor, vecBits_zero]
 
 theorem phiPerm_mem (ε : Eps) (i : Fin 512) : phiPerm ε i ∈ affGroup ε := by
   refine ⟨fun v => qfV_phiFun ε i.2 v, fun a b c => ?_⟩
@@ -142,7 +143,7 @@ theorem toVec_actGen {f : ℕ → ℕ} (hf : ∀ v < 64, f v < 64) {σ : Equiv.P
   · simp only [hb, Bool.false_eq_true, ite_false]
     have hlt := Nat.xor_lt_two_pow (n := 6) h1 h2
     rw [toVec7_eq]
-    rw [Nat.mod_eq_of_lt hlt, Nat.testBit_lt_two_pow hlt, toVec_xor, ← hs 0 (by norm_num)]
+    rw [Nat.mod_eq_of_lt hlt, Nat.testBit_lt_two_pow hlt, KC.O8.DickPf.dtoVec_xor, ← hs 0 (by norm_num)]
     simp [bz, show toVec 6 0 = 0 from toVec_zero 6]
 
 theorem kV_sA (ε : Eps) (i : Fin 512) {e : ℕ} (he : e < 128) :
@@ -172,12 +173,12 @@ theorem rhoE_ext_kV (ε : Eps) {σ τ : affGroup ε}
   exact h e he
 
 theorem phiG_sM (ε : Eps) (i j : Fin 512) :
-    phiG ε ⟨sM i j, sM_lt i.2 j.2⟩ = phiG ε i * phiG ε j := by
+    phiG ε ⟨sM i j, CertificateChecks.KernelO8.SM3870.sM_lt' i.2 j.2⟩ = phiG ε i * phiG ε j := by
   apply rhoE_ext_kV ε
   intro e he
   rw [← kV_sA ε _ he, map_mul]
   change kV ε (sA (sM i j) e) = rhoE ε (phiG ε i) (rhoE ε (phiG ε j) (kV ε e))
-  rw [sA_mul i.2 j.2 he, ← kV_sA ε j he, ← kV_sA ε i (sA_lt j.2 he)]
+  rw [sA_mul i.2 j.2 he, ← kV_sA ε j he, ← kV_sA ε i (CertificateChecks.KernelO8.SM3870.sA_lt' j.2 he)]
 
 theorem phiG_zero (ε : Eps) : phiG ε ⟨0, by norm_num⟩ = 1 := by
   apply rhoE_ext_kV ε
@@ -191,7 +192,7 @@ theorem phiG_eq_one (ε : Eps) {i : Fin 512} (h : phiG ε i = 1) : (i : ℕ) = 0
   · exact h0
   · exfalso
     apply hne
-    apply kV_injective ε (sA_lt i.2 he) he
+    apply kV_injective ε (CertificateChecks.KernelO8.SM3870.sA_lt' i.2 he) he
     rw [kV_sA ε i he, h, map_one]
     rfl
 

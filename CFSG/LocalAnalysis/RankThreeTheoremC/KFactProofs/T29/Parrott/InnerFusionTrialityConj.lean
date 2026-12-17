@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.RankThreeTheoremC.KFactProofs.T29.Parrott.InnerFusionTrialityJ
 public import CFSG.RankThree.PartTwo.Sec11.KS11Lie6Proof
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -63,7 +64,7 @@ theorem fieldActor_d4S0 (σ : K ≃+* K) :
   rw [coe_fieldActor]
   show Units.map (entrywiseHom σ.toRingHom) (d4S0 σ) = d4S0 σ
   rw [d4S0_eq, map_mul, map_mul]
-  simp only [units_map_entrywiseHom_eq_baseChangeGL_self, baseChangeGL_rankOneHom,
+  simp only [HardMathSupport.Curtis.NaturalModuleCensus.ExcCross.entrywise_eq_baseChangeGL, baseChangeGL_rankOneHom,
     CFSG.RankThree.PartTwo.Sec11.KS11Lie5Proof.map_sl2Three]
 
 theorem fieldActor_d4T0 (σ : K ≃+* K) :
@@ -73,7 +74,7 @@ theorem fieldActor_d4T0 (σ : K ≃+* K) :
   show Units.map (entrywiseHom σ.toRingHom) (d4T0 σ) = d4T0 σ
   rw [d4T0, orbitRankOneHom_middle_sl2Three, map_mul, map_mul, map_inv,
     units_map_entrywiseHom_d4HT,
-    units_map_entrywiseHom_eq_baseChangeGL_self (g := rankOneHom _ _ _ _), baseChangeGL_rankOneHom,
+    HardMathSupport.Curtis.NaturalModuleCensus.ExcCross.entrywise_eq_baseChangeGL (x := rankOneHom _ _ _ _), baseChangeGL_rankOneHom,
     CFSG.RankThree.PartTwo.Sec11.KS11Lie5Proof.map_sl2Three]
 
 end Reps
@@ -94,7 +95,7 @@ theorem exists_conj_eq_d4S0_or_d4T0 {ℓ f : ℕ} (hℓ : ℓ.Prime) (hℓ3 : �
   have : CharP (AlgebraicClosure K) ℓ :=
     charP_of_injective_algebraMap (algebraMap K (AlgebraicClosure K)).injective ℓ
   have hz3' : (z : ModGL TwistTag.D4.tag K) ^ 3 = 1 := by
-    rw [← Subgroup.coe_pow, pow_three_eq_one_of_orderOf hz, Subgroup.coe_one]
+    rw [← Subgroup.coe_pow, pow_three_of_orderOf hz, Subgroup.coe_one]
   have hz1' : (z : ModGL TwistTag.D4.tag K) ≠ 1 := fun h =>
     ne_one_of_orderOf_three hz (Subtype.ext h)
   obtain ⟨ζ, x, hζ, hx, hcase⟩ :=

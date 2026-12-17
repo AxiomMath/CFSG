@@ -28,13 +28,6 @@ variable {G : Type*} [Group G]
 theorem conjAutOf_apply {P : Subgroup G} {g : G} (hg : g ∈ Subgroup.normalizer (P : Set G))
     (y : P) : (conjAutOf hg y : G) = g * y * g⁻¹ := rfl
 
-theorem normal_subgroupOf_of_le_normalizer {P F : Subgroup G}
-    (hPF : P ≤ Subgroup.normalizer (F : Set G)) : (F.subgroupOf P).Normal := by
-  refine ⟨fun x hx g => ?_⟩
-  rw [Subgroup.mem_subgroupOf] at hx ⊢
-  have := (Subgroup.mem_normalizer_iff.mp (hPF g.2) x).mp hx
-  simpa using this
-
 @[expose] noncomputable def quotAut {P F : Subgroup G} [(F.subgroupOf P).Normal] {g : G}
     (hgP : g ∈ Subgroup.normalizer (P : Set G)) (hgF : g ∈ Subgroup.normalizer (F : Set G)) :
     MulAut (↥P ⧸ F.subgroupOf P) :=

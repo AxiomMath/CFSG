@@ -24,7 +24,6 @@ public import CFSG.Quasithin.Background.B5FinSpCore
 public import CFSG.Quasithin.Background.B4ModelsAction
 public import CFSG.CGT.Timmesfeld75.L2Pair
 public import CFSG.CGT.Timmesfeld75.ListWCBasic
-public import CFSG.ClassicalGroups
 public import CFSG.LieType.SteinbergBRSemidirectSL2
 public import CFSG.LocalAnalysis.QuasithinUnique.Ch1.A3NativeBasic
 public import CFSG.LocalAnalysis.QuasithinUnique.Ch1.Lemma115Native
@@ -44,7 +43,6 @@ public import CFSG.Quasithin.Background.B1MoreEleven
 public import CFSG.Quasithin.Background.B5CompA
 public import CFSG.Quasithin.Background.B5CompB
 public import CFSG.Quasithin.Background.B5FinOut
-public import CFSG.Quasithin.Background.B6
 public import CFSG.Quasithin.Background.B6Example
 public import CFSG.Quasithin.Background.E2Hyp
 public import CFSG.Quasithin.Background.E2SolvTwo
@@ -86,8 +84,17 @@ public import CFSG.Quasithin.Vol2.Ch3B513NC1Nat
 public import CFSG.Quasithin.Vol2.KGNatSL2Borel
 public import CFSG.Quasithin.Vol2.KGNatSL2H
 public import CFSG.Quasithin.Vol2.KGNatSp4Sim
-public import CFSG.Timmesfeld.RankOne
 public import CFSG.Timmesfeld.Transvection.Statement
+import CFSG.Mathlib.Algebra.CharP.Invertible
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.Order.Hom.PowersetCard
+public import CFSG.ClassicalGroups.SpecialLinear.InvolutionTransvectionClass
+public import CFSG.ClassicalGroups.SpecialLinear.TransvectionConjugacy
+import CFSG.Shared.Mathlib.Algebra.CharP.Two
+import CFSG.Shared.Mathlib.RingTheory.RegularLocalRing.Defs
+import CFSG.Shared.Open.LocalVocabulary
+import CFSG.Shared.Open.LocalVocabulary_7
 
 public section
 namespace CFSG.ASVolI
@@ -502,7 +509,7 @@ theorem burnsideI23x_sec3 (F : Type) [Field F] :
 open CFSG.Quasithin CFSG.Quasithin.JonesParshall in
 theorem burnsideI23x_zornO0_smul (F : Type) [Field F] (c : F) (x : Multiplicative (quasithinZorn F))
     (hx : x ∈ zornO0 F) : Multiplicative.ofAdd (c • Multiplicative.toAdd x) ∈ zornO0 F := by
-  rw [mem_zornO0] at hx ⊢
+  rw [ASInputs.C10KH.mem_zornO0] at hx ⊢
   show Explicit.cayleyTr (c • Multiplicative.toAdd x) = 0
   have h : Explicit.cayleyTr (c • Multiplicative.toAdd x) = c * Explicit.cayleyTr (Multiplicative.toAdd x) := by
     simp only [Explicit.cayleyTr, Prod.smul_fst, Prod.smul_snd, smul_eq_mul]
@@ -542,7 +549,7 @@ theorem burnsideI23x_marked_flags_m3 {n : ℕ} (hn : 2 ≤ n) {F : Type} [Field 
       (∀ U : Subgroup V, IsI23MarkedSubspace 3 n 1 F T W0 U β → U = V1) ∧
       (∀ U : Subgroup V, IsI23MarkedSubspace 3 n 2 F T W0 U β → U = V2) := by
   have hchar : CharP F 2 := charP_two_of_card (by omega) hF
-  obtain ⟨c₀, hc0, hc1⟩ := exists_ne_zero_ne_one_of_card hn hF
+  obtain ⟨c₀, hc0, hc1⟩ := LocalAnalysis.UniquenessCase.PartTwo.s16h_exists_ne_zero_ne_one hn hF
   have hflag := factFlagG2_holds F n hn hF V hV L W0 π (burnsideI23x_realizesVia h hW0)
     (T ⊓ L) hP
   exact burnsideI23x_marked_flags (burnsideI23x_scalarAgree3 F) hV h
@@ -599,7 +606,7 @@ theorem burnsideI23x_marked_flags_m2 {n : ℕ} (hn : 2 ≤ n) {F : Type} [Field 
       (∀ U : Subgroup V, IsI23MarkedSubspace 2 n 1 F T W0 U β → U = V1) ∧
       (∀ U : Subgroup V, IsI23MarkedSubspace 2 n 2 F T W0 U β → U = V2) := by
   have hchar : CharP F 2 := charP_two_of_card (by omega) hF
-  obtain ⟨c₀, hc0, hc1⟩ := exists_ne_zero_ne_one_of_card hn hF
+  obtain ⟨c₀, hc0, hc1⟩ := LocalAnalysis.UniquenessCase.PartTwo.s16h_exists_ne_zero_ne_one hn hF
   have hperf := burnsideI23x_sp_perfect hc0 hc1
   have hR := burnsideI23x_realizesVia h hW0
   obtain ⟨π', hπ'⟩ := burnsideI23x_realizes_nat_congr hperf (π := π) hR
@@ -1334,12 +1341,6 @@ theorem burnsideI23x_sqrt_of_sq {F : Type} [Field F] [Finite F] [CharP F 2] (a :
   have h := (frobeniusEquiv F 2).symm_apply_apply a
   rwa [frobeniusEquiv_apply] at h
 
-theorem burnsideI23x_sq_injective {F : Type} [Field F] [CharP F 2] {a b : F} (h : a ^ 2 = b ^ 2) :
-    a = b := by
-  apply frobenius_inj F 2
-  rw [frobenius_def, frobenius_def]
-  exact h
-
 namespace burnsideI23x_SD
 
 variable {F : Type} [Field F] [Finite F] [CharP F 2] {N : Type} [AddCommGroup N] [Module F N]
@@ -1353,20 +1354,13 @@ variable {F : Type} [Field F] [Finite F] [CharP F 2] {N : Type} [AddCommGroup N]
 theorem lf_sq (M : N ≃ₗ[F] N) (x : N) : (S.lf M x) ^ 2 = S.Q0 x + S.Q0 (M x) :=
   burnsideI23x_sqrt_sq _
 
-omit [Finite F] in
-theorem two_eq_zero_F : (2 : F) = 0 := CharP.cast_eq_zero F 2
-
-omit [Finite F] in
-theorem add_self_F (a : F) : a + a = 0 := by
-  rw [← two_mul, two_eq_zero_F, zero_mul]
-
 theorem lf_add {M : N ≃ₗ[F] N} (hM : S.Symp M) (x y : N) :
     S.lf M (x + y) = S.lf M x + S.lf M y := by
   unfold lf
   rw [← map_add]
   congr 1
   rw [S.Q0_add, map_add, S.Q0_add, hM x y]
-  have h := add_self_F (S.B x y)
+  have h := add_self_K (S.B x y)
   linear_combination h
 
 theorem lf_smul (M : N ≃ₗ[F] N) (c : F) (x : N) : S.lf M (c • x) = c * S.lf M x := by
@@ -1406,13 +1400,13 @@ theorem lf_apply_symm {M : N ≃ₗ[F] N} (x : N) : S.lf M (M.symm x) = S.lf M.s
     refine Prod.ext (M.symm_apply_apply _) ?_
     show w.2 + S.lf M w.1 + S.lf M.symm (M w.1) = w.2
     rw [S.lf_symm]
-    have := add_self_F (S.lf M w.1)
+    have := add_self_K (S.lf M w.1)
     linear_combination this
   right_inv w := by
     refine Prod.ext (M.apply_symm_apply _) ?_
     show w.2 + S.lf M.symm w.1 + S.lf M (M.symm w.1) = w.2
     rw [S.lf_apply_symm]
-    have := add_self_F (S.lf M.symm w.1)
+    have := add_self_K (S.lf M.symm w.1)
     linear_combination this
 
 theorem lift_apply {M : N ≃ₗ[F] N} (hM : S.Symp M) (w : N × F) :
@@ -1421,7 +1415,7 @@ theorem lift_apply {M : N ≃ₗ[F] N} (hM : S.Symp M) (w : N × F) :
 theorem Qw_lift {M : N ≃ₗ[F] N} (hM : S.Symp M) (w : N × F) : S.Qw (S.lift hM w) = S.Qw w := by
   show S.Q0 (M w.1) + (w.2 + S.lf M w.1) ^ 2 = S.Q0 w.1 + w.2 ^ 2
   have h := S.lf_sq M w.1
-  have h3 : (2 : F) = 0 := two_eq_zero_F
+  have h3 : (2 : F) = 0 := RankThree.GF2n.Smith81.seg_two
   linear_combination h + (S.Q0 (M w.1) + w.2 * S.lf M w.1) * h3
 
 end burnsideI23x_SD
@@ -1436,10 +1430,10 @@ theorem lift_unique {M : N ≃ₗ[F] N} (hM : S.Symp M) (g : N × F → N × F)
     g w = S.lift hM w := by
   refine Prod.ext (hg1 w) ?_
   show (g w).2 = w.2 + S.lf M w.1
-  apply burnsideI23x_sq_injective
+  apply eq_of_sq_eq_sq
   have h1 := hgQ w
   have h2 := S.lf_sq M w.1
-  have h3 := two_eq_zero_F (F := F)
+  have h3 := RankThree.GF2n.Smith81.seg_two (K := F)
   have h4 : S.Q0 (g w).1 + (g w).2 ^ 2 = S.Q0 w.1 + w.2 ^ 2 := h1
   rw [hg1 w] at h4
   linear_combination h4 - h2 - (S.Q0 (M w.1) + w.2 * S.lf M w.1) * h3
@@ -1551,7 +1545,7 @@ theorem projHom_ker : (projHom (F := F) (N := N)).ker = S.radSub := by
 omit [Finite F] in
 theorem sq_eq_one_W (w : Multiplicative (N × F)) : w ^ 2 = 1 := by
   apply Multiplicative.toAdd.injective
-  rw [toAdd_pow, toAdd_one, ← Nat.cast_smul_eq_nsmul F, Nat.cast_ofNat, two_eq_zero_F, zero_smul]
+  rw [toAdd_pow, toAdd_one, ← Nat.cast_smul_eq_nsmul F, Nat.cast_ofNat, RankThree.GF2n.Smith81.seg_two, zero_smul]
 
 end burnsideI23x_SD
 
@@ -1857,7 +1851,7 @@ omit [Finite F] in
 theorem Qw_add (w w' : N × F) : S.Qw (w + w') = S.Qw w + S.Qw w' + S.Bw w w' := by
   show S.Q0 (w + w').1 + (w + w').2 ^ 2 = S.Q0 w.1 + w.2 ^ 2 + (S.Q0 w'.1 + w'.2 ^ 2) + S.B w.1 w'.1
   rw [Prod.fst_add, Prod.snd_add, S.Q0_add]
-  have h := two_eq_zero_F (F := F)
+  have h := RankThree.GF2n.Smith81.seg_two (K := F)
   linear_combination (w.2 * w'.2) * h
 
 omit [Finite F] [CharP F 2] in
@@ -2004,7 +1998,7 @@ theorem nondegenerate (S : burnsideI23x_SD F N) : S.B.Nondegenerate := by
   have hsymm : ∀ x y, S.B x y = S.B y x := fun x y => by
     have h := S.alt (x + y)
     simp only [map_add, LinearMap.add_apply, S.alt, zero_add, add_zero] at h
-    have h2 := add_self_F (S.B y x)
+    have h2 := add_self_K (S.B y x)
     linear_combination h - h2
   refine ⟨fun x hx => S.nondeg x hx, fun y hy => S.nondeg y (fun x => ?_)⟩
   rw [hsymm]
@@ -2159,7 +2153,7 @@ theorem NormW.exists_semilinear_isometry [Nontrivial N] [Finite N] {g : (N × F)
       map_add' := fun w w' => by
         have h1 : c • g (w + w') = c • g w + c • g w' := by rw [map_add, smul_add]
         rw [h1, S.Qw_add, S.Qw_add, map_add, map_add, hBΦ]
-        have := add_self_F (σ (S.Bw w w'))
+        have := add_self_K (σ (S.Bw w w'))
         linear_combination this }
   have hD : ∀ w, S.Qw (c • g w) + σ (S.Qw w) = 0 := by
     have hv : ∀ (γ : Γ) (x : N × F), D (S.lift (hA γ) x - x) = 0 := by
@@ -2173,7 +2167,7 @@ theorem NormW.exists_semilinear_isometry [Nontrivial N] [Finite N] {g : (N × F)
     intro w
     exact S.vanish_of_gen A hA hgen D hv w
   intro w
-  have := add_self_F (σ (S.Qw w))
+  have := add_self_K (σ (S.Qw w))
   have hDw := hD w
   linear_combination hDw - this
 
@@ -2250,30 +2244,7 @@ theorem normW_gW (ψ : U ≃* Multiplicative (N × F)) {L : Subgroup (MulAut U)}
 end GW
 
 end burnsideI23x_SD
-theorem burnsideI23x_pCoreOf_isPGroup {X : Type*} [Group X] (H : Subgroup X) :
-    IsPGroup 2 (pCoreOf 2 H) := by
-  have h : IsPGroup 2 (CFSG.pCore 2 ↥H) := CFSG.pCore_isPGroup
-  exact h.map H.subtype
 
-theorem burnsideI23x_pCoreOf_le {X : Type*} [Group X] (H : Subgroup X) : pCoreOf 2 H ≤ H := by
-  rintro _ ⟨h, _, rfl⟩
-  exact h.2
-
-theorem burnsideI23x_pCoreOf_conj {X : Type*} [Group X] {H : Subgroup X} {h x : X} (hh : h ∈ H)
-    (hx : x ∈ pCoreOf 2 H) : h * x * h⁻¹ ∈ pCoreOf 2 H := by
-  obtain ⟨y, hy, rfl⟩ := hx
-  refine ⟨⟨h, hh⟩ * y * ⟨h, hh⟩⁻¹, ?_, rfl⟩
-  exact (CFSG.pCore_normal (p := 2) (G := ↥H)).conj_mem y hy ⟨h, hh⟩
-
-theorem burnsideI23x_pow_two_pow_eq_one {F : Type} [Field F] [CharP F 2] {c : F} {k : ℕ}
-    (h : c ^ 2 ^ k = 1) : c = 1 := by
-  induction k with
-  | zero => simpa using h
-  | succ k ih =>
-    apply ih
-    apply burnsideI23x_sq_injective
-    rw [← pow_mul, ← pow_succ]
-    simpa using h
 namespace burnsideI23x_SD
 
 section CC
@@ -2341,7 +2312,7 @@ theorem trivial_of_tau_trivial (ψ : U ≃* Multiplicative (N × F)) {L : Subgro
       show S.Q0 0 + z ^ 2 = z ^ 2
       rw [S.Q0_zero, zero_add]
     rw [e6, e7] at this
-    have e8 : c * ζ = z := burnsideI23x_sq_injective this
+    have e8 : c * ζ = z := eq_of_sq_eq_sq this
     rw [hζ]
     congr 1
     rw [← e8]
@@ -2360,7 +2331,7 @@ theorem trivial_of_tau_trivial (ψ : U ≃* Multiplicative (N × F)) {L : Subgro
     have h5 : c ^ 2 ^ k = 1 := by
       have h6 : (c ^ 2 ^ k)⁻¹ = 1 := by rw [← inv_pow]; exact h4
       simpa using h6
-    exact burnsideI23x_pow_two_pow_eq_one h5
+    exact eq_one_of_pow_two_pow h5
   have hQ1 : S.Qw (gW ψ x w) = S.Qw w := by
     have := hQ w
     rwa [hc1, one_smul] at this
@@ -2372,7 +2343,7 @@ theorem trivial_of_tau_trivial (ψ : U ≃* Multiplicative (N × F)) {L : Subgro
     have e9 : S.Q0 (gW ψ x w).1 + (gW ψ x w).2 ^ 2 = S.Q0 w.1 + w.2 ^ 2 := hQ1
     rw [hw1] at e9
     linear_combination e9
-  exact burnsideI23x_sq_injective h6
+  exact eq_of_sq_eq_sq h6
 
 end CC
 
@@ -2410,7 +2381,7 @@ theorem tau_trivial_of_pCore (ψ : U ≃* Multiplicative (N × F)) {L : Subgroup
     rw [hUi] at hyu
     exact hyu
   have hXp : IsPGroup 2 (pCoreOf 2 H) := burnsideI23x_pCoreOf_isPGroup H
-  have hXH : pCoreOf 2 H ≤ H := burnsideI23x_pCoreOf_le H
+  have hXH : pCoreOf 2 H ≤ H := StandardType.RCKC1.rckGL1_pCoreOf_le H
   let act : MulAction (pCoreOf 2 H) ℓ :=
     { smul := fun y e => ⟨tauOf (gW ψ (y : MulAut U)) (e : N), hmem y (hXH y.2) e e.2⟩
       one_smul := fun e => Subtype.ext (tauOf_gW_one ψ (e : N))
@@ -2422,7 +2393,7 @@ theorem tau_trivial_of_pCore (ψ : U ≃* Multiplicative (N × F)) {L : Subgroup
       apply addOrderOf_eq_prime
       · apply Subtype.ext
         have h2 : e₀ + e₀ = 0 := by
-          have := two_eq_zero_F (F := F)
+          have := RankThree.GF2n.Smith81.seg_two (K := F)
           calc e₀ + e₀ = (2 : F) • e₀ := by rw [two_smul]
             _ = 0 := by rw [this, zero_smul]
         simp only [two_nsmul, AddSubgroup.coe_add, AddSubgroup.coe_zero]
@@ -2463,7 +2434,7 @@ theorem tau_trivial_of_pCore (ψ : U ≃* Multiplicative (N × F)) {L : Subgroup
       rw [S.lift_fst A hA]
       exact hγ _
     have hy' : (π γ : MulAut U)⁻¹ * y * (π γ : MulAut U) ∈ pCoreOf 2 H := by
-      have := burnsideI23x_pCoreOf_conj (H := H) (H.inv_mem hl) hy
+      have := EvenSporadicStandard.HSStd.Zassenhaus.PartA.s6_pCoreOf_conj (P := H) (H.inv_mem hl) hy
       simpa using this
     have hy2 : y * (π γ : MulAut U) = (π γ : MulAut U) * ((π γ : MulAut U)⁻¹ * y * (π γ : MulAut U)) := by
       group
@@ -2477,26 +2448,6 @@ theorem tau_trivial_of_pCore (ψ : U ≃* Multiplicative (N × F)) {L : Subgroup
 end CC2
 
 end burnsideI23x_SD
-theorem burnsideI23x_exists_fixed_of_isPGroup {W : Type*} [CommGroup W] [Finite W]
-    {S : Subgroup (MulAut W)} (hS : IsPGroup 2 S) {U : Subgroup W}
-    (hU : ∀ s ∈ S, ∀ u ∈ U, s u ∈ U) (hUne : U ≠ ⊥) (hU2 : IsPGroup 2 U) :
-    ∃ u ∈ U, u ≠ 1 ∧ ∀ s ∈ S, s u = u := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  let act : MulAction S U :=
-    { smul := fun s u => ⟨(s : MulAut W) u, hU s s.2 u u.2⟩
-      one_smul := fun u => Subtype.ext rfl
-      mul_smul := fun s t u => Subtype.ext rfl }
-  have hdvd : 2 ∣ Nat.card U := by
-    obtain ⟨n, hn⟩ := hU2.exists_card_eq
-    rcases n with _ | n
-    · exact absurd (Subgroup.card_eq_one.mp (by simpa using hn)) hUne
-    · rw [hn]
-      exact dvd_pow_self 2 (Nat.succ_ne_zero n)
-  have h1 : (1 : U) ∈ MulAction.fixedPoints S U := fun s =>
-    Subtype.ext (map_one (s : MulAut W))
-  obtain ⟨b, hb, hb1⟩ := hS.exists_fixed_point_of_prime_dvd_card_of_fixed_point U hdvd h1
-  refine ⟨b, b.2, fun h => hb1 (Subtype.ext h.symm), fun s hs => ?_⟩
-  exact congrArg Subtype.val (hb ⟨s, hs⟩)
 
 namespace burnsideI23x_SD
 
@@ -2522,7 +2473,7 @@ theorem central_core (ψ : U ≃* Multiplicative (N × F)) {L : Subgroup (MulAut
   intro x hx
   rw [mem_centSub]
   intro u hu
-  have hxG : x ∈ G := (burnsideI23x_pCoreOf_le _ hx).1
+  have hxG : x ∈ G := (StandardType.RCKC1.rckGL1_pCoreOf_le _ hx).1
   have htau := tau_trivial_of_pCore ψ π hπs hψ hgen hLG hnormG hUi he₀ he₀0 hirr x hx
   obtain ⟨k, hk⟩ : ∃ k : ℕ, x ^ 2 ^ k = 1 := by
     obtain ⟨k, hk⟩ := burnsideI23x_pCoreOf_isPGroup (G ⊓ stabSub Ui) ⟨x, hx⟩
@@ -2554,7 +2505,7 @@ theorem exists_T_fixed (ψ : U ≃* Multiplicative (N × F)) {L : Subgroup (MulA
   have hQs₀ : S.Qw s₀ = 0 := by
     show S.Q0 e₀ + z₀ ^ 2 = 0
     rw [hz₀sq]
-    exact add_self_F _
+    exact add_self_K _
   let P : Subgroup U :=
     { carrier := {u | ∃ a : F, Multiplicative.toAdd (ψ u) = a • s₀}
       one_mem' := ⟨0, by simp⟩
@@ -2614,17 +2565,17 @@ theorem exists_T_fixed (ψ : U ≃* Multiplicative (N × F)) {L : Subgroup (MulA
       have hsq : (gW ψ t s₀).2 ^ 2 = (b * z₀) ^ 2 := by
         have e1 : S.Q0 (gW ψ t s₀).1 + (gW ψ t s₀).2 ^ 2 = 0 := hq
         rw [hfst, S.Q0_smul] at e1
-        have e2 := add_self_F (b ^ 2 * S.Q0 e₀)
+        have e2 := add_self_K (b ^ 2 * S.Q0 e₀)
         rw [mul_pow, hz₀sq]
         linear_combination e1 - e2
-      have hsnd : (gW ψ t s₀).2 = b * z₀ := burnsideI23x_sq_injective hsq
+      have hsnd : (gW ψ t s₀).2 = b * z₀ := eq_of_sq_eq_sq hsq
       exact Prod.ext (by rw [hfst]; rfl) (by rw [hsnd]; rfl)
     obtain ⟨b, hb⟩ := hgs₀
     refine ⟨σ a * b, ?_⟩
     have h3 : Multiplicative.toAdd (ψ (t p)) = gW ψ t (Multiplicative.toAdd (ψ p)) := by
       rw [gW_apply, ofAdd_toAdd, MulEquiv.symm_apply_apply]
     rw [h3, ha, hsemi, hb, smul_smul]
-  obtain ⟨p, hpP, hp1, hpT⟩ := burnsideI23x_exists_fixed_of_isPGroup hT2 hTP hPne hP2
+  obtain ⟨p, hpP, hp1, hpT⟩ := S153E57.exists_fixed_of_isPGroup hT2 hTP hPne hP2
   refine ⟨p, ?_, fun t ht => hpT t ht, fun hpL => ?_⟩
   · obtain ⟨a, ha⟩ := hpP
     rw [hU1, ha]
@@ -2663,7 +2614,7 @@ omit [Finite F] in
 theorem B_comm (x y : N) : S.B x y = S.B y x := by
   have h := S.alt (x + y)
   simp only [map_add, LinearMap.add_apply, S.alt, zero_add, add_zero] at h
-  have h2 := add_self_F (S.B y x)
+  have h2 := add_self_K (S.B y x)
   linear_combination h - h2
 
 omit [Finite F] [CharP F 2] in
@@ -2692,7 +2643,7 @@ theorem tvLin_invol (e : N) (c : F) (x : N) : S.tvLin e c (S.tvLin e c x) = x :=
   rw [tvLin_apply, tvLin_apply]
   simp only [map_add, LinearMap.add_apply, map_smul, LinearMap.smul_apply, smul_eq_mul, S.alt,
     mul_zero, add_zero]
-  have h := add_self_F (c * S.B x e)
+  have h := add_self_K (c * S.B x e)
   have : x + (c * S.B x e) • e + (c * S.B x e) • e = x := by
     rw [add_assoc, ← add_smul, h, zero_smul, add_zero]
   exact this
@@ -2710,7 +2661,7 @@ theorem tvEquiv_symp (e : N) (c : F) : S.Symp (S.tvEquiv e c) := by
   simp only [map_add, LinearMap.add_apply, map_smul, LinearMap.smul_apply, smul_eq_mul, S.alt,
     mul_zero, add_zero]
   have h1 := S.B_comm e y
-  have h2 := add_self_F (c * S.B x e * S.B y e)
+  have h2 := add_self_K (c * S.B x e * S.B y e)
   rw [h1]
   linear_combination h2
 
@@ -2736,7 +2687,7 @@ theorem lf_tv (e : N) (c : F) (x : N) :
   rw [tvEquiv_apply, Q0_add_smul]
   have h : S.Q0 x + (S.Q0 x + (c * S.B x e) ^ 2 * S.Q0 e + c * S.B x e * S.B x e) =
       (S.B x e) ^ 2 * (c + c ^ 2 * S.Q0 e) := by
-    have h2 := add_self_F (S.Q0 x)
+    have h2 := add_self_K (S.Q0 x)
     linear_combination h2
   rw [h, map_mul, burnsideI23x_sqrt_of_sq]
 
@@ -2891,11 +2842,11 @@ theorem hEnd_of_tv (htv : ∀ (e : N) (c : F), e ≠ 0 → ∃ γ, ∀ x, lin γ
       have : e' = e := by
         have h2 : e' = -e := eq_neg_of_add_eq_zero_right h
         rw [h2]
-        have := add_self_F (1 : F)
+        have := add_self_K (1 : F)
         calc -e = (-1 : F) • e := by rw [neg_one_smul]
           _ = e := by
             have h3 : (-1 : F) = 1 := by
-              have := two_eq_zero_F (F := F)
+              have := RankThree.GF2n.Smith81.seg_two (K := F)
               linear_combination -this
             rw [h3, one_smul]
       apply hB
@@ -3081,7 +3032,7 @@ theorem burnsideI23x_plumb {m : ℕ} {F : Type} [Field F] [Finite F] [CharP F 2]
       refine Prod.ext (hx γ) ?_
       show 0 + S.lf (A γ) x = 0
       unfold burnsideI23x_SD.lf
-      rw [hAlin, hx γ, burnsideI23x_SD.add_self_F, map_zero, zero_add])
+      rw [hAlin, hx γ, add_self_K, map_zero, zero_add])
     exact this
   have hfixV : fixV L = K := burnsideI23x_fixV_eq LM hsec hKfix hnofix
   have hinj : Function.Injective marking := by
@@ -3444,7 +3395,7 @@ theorem lift_eq_self_of_fix (γ : Γ) {x : N} (hx : A γ x = x) (z : F) :
   refine Prod.ext hx ?_
   show z + S.lf (A γ) x = z
   unfold lf
-  rw [hx, add_self_F, map_zero, add_zero]
+  rw [hx, add_self_K, map_zero, add_zero]
 
 theorem lift_eq_of_tv (γ : Γ) {e : N} {c : F} (h : ∀ x, A γ x = S.tvEquiv e c x) (w : N × F) :
     S.lift (hA γ) w = (w.1 + (c * S.B w.1 e) • e, w.2 + S.B w.1 e * S.tvκ e c) := by
@@ -3603,25 +3554,6 @@ theorem root_generation (ψ : U ≃* Multiplicative (N × F)) {L : Subgroup (Mul
 end UCg3
 
 end burnsideI23x_SD
-theorem burnsideI23x_exists_ne_zero_one {F : Type} [Field F] [Finite F] {n : ℕ}
-    (hF : Nat.card F = 2 ^ n) (hn : 2 ≤ n) : ∃ a : F, a ≠ 0 ∧ a ≠ 1 := by
-  by_contra hcon
-  have hall : ∀ a : F, a = 0 ∨ a = 1 := fun a => by
-    by_cases h0 : a = 0
-    · exact Or.inl h0
-    · by_cases h1 : a = 1
-      · exact Or.inr h1
-      · exact absurd ⟨a, h0, h1⟩ hcon
-  have h2 : Nat.card F ≤ 2 := by
-    classical
-    have : Fintype F := Fintype.ofFinite F
-    rw [Nat.card_eq_fintype_card]
-    calc Fintype.card F ≤ Fintype.card Bool :=
-          Fintype.card_le_of_injective (fun a => decide (a = 1)) (fun a b h => by
-            rcases hall a with rfl | rfl <;> rcases hall b with rfl | rfl <;> simp_all)
-      _ = 2 := rfl
-  have h4 : 2 ^ 2 ≤ 2 ^ n := Nat.pow_le_pow_right (by norm_num) hn
-  omega
 
 theorem burnsideI23x_line_of_card {F : Type} [Field F] [Finite F] {M : Type} [AddCommGroup M]
     [Module F M] [Finite M] (ℓ : AddSubgroup M) (hF : ∀ (a : F) (x : M), x ∈ ℓ → a • x ∈ ℓ)
@@ -3656,8 +3588,8 @@ theorem burnsideI23x_hsurj1 (F : Type) [Field F] [Finite F] [CharP F 2]
   set Mat := LinearMap.toMatrix' (M : (Fin 2 → F) →ₗ[F] (Fin 2 → F)) with hMat
   have hMx : ∀ x, M x = Mat *ᵥ x := fun x => by
     have := congrArg (fun f => f x)
-      (Matrix.toLin'_toMatrix' (M : (Fin 2 → F) →ₗ[F] (Fin 2 → F)))
-    exact this.symm.trans (Matrix.toLin'_apply _ _)
+      (LinearMap.mulVecLin_toMatrix' (M : (Fin 2 → F) →ₗ[F] (Fin 2 → F)))
+    exact this.symm.trans (Matrix.mulVecLin_apply _ _)
   have hB := hM (Pi.single 0 1) (Pi.single 1 1)
   rw [burnsideI23x_sd1_B, burnsideI23x_sd1_B, hMx, hMx] at hB
   have hdet : Mat.det = 1 := by
@@ -3863,7 +3795,7 @@ theorem orth_point (ψ : U ≃* Multiplicative (N × F)) {K : Subgroup U}
   have hmemP : ∀ u, u ∈ P ↔ Multiplicative.toAdd (ψ u) ∈ Sp := fun u => Iff.rfl
   have hQs₀ : S.Qw s₀ = 0 := by
     show S.Q0 e₀ + z₀ ^ 2 = 0
-    rw [hz₀sq]; exact add_self_F _
+    rw [hz₀sq]; exact add_self_K _
   have hPline : IsFSubspaceVia (F := F) ψ P 1 :=
     ⟨Sp, finrank_span_singleton hs₀ne, fun v => Iff.rfl⟩
   have hPsing : ∀ v ∈ P, S.Qw (Multiplicative.toAdd (ψ v)) = 0 := by
@@ -3936,11 +3868,11 @@ theorem orth_point (ψ : U ≃* Multiplicative (N × F)) {K : Subgroup U}
     refine Prod.ext (by rw [ht]; rfl) ?_
     have e1 : S.Q0 w'.1 + w'.2 ^ 2 = 0 := hq
     rw [ht, S.Q0_smul] at e1
-    have e2 := add_self_F (t ^ 2 * S.Q0 e₀)
+    have e2 := add_self_K (t ^ 2 * S.Q0 e₀)
     have hsq : w'.2 ^ 2 = (t * z₀) ^ 2 := by
       rw [mul_pow, hz₀sq]
       linear_combination e1 - e2
-    exact burnsideI23x_sq_injective hsq
+    exact eq_of_sq_eq_sq hsq
   apply Subgroup.ext
   intro v
   rw [hS' v, hmemP]
@@ -3996,7 +3928,7 @@ theorem fixes_line_of_two_elt (ψ : U ≃* Multiplicative (N × F)) {L : Subgrou
   rw [hpow] at h1
   have h5 : (lam ^ 2 ^ k - 1) • e₀ = 0 := by rw [sub_smul, h1, one_smul, sub_self]
   have h6 : lam ^ 2 ^ k = 1 := sub_eq_zero.1 ((smul_eq_zero.1 h5).resolve_right he₀)
-  have h7 : lam = 1 := burnsideI23x_pow_two_pow_eq_one h6
+  have h7 : lam = 1 := eq_one_of_pow_two_pow h6
   rw [hlam, h7, one_smul]
 
 end UCoFix
@@ -4144,7 +4076,7 @@ theorem tv_char {e₀ : N} (he₀ : e₀ ≠ 0) {M : N ≃ₗ[F] N} (hM : S.Symp
   have h2 : S.B e₀ x₁ = 1 := by rw [S.B_comm]; exact hx₁
   rw [h2] at h1
   have h3 : a = c * S.B x e₀ := by
-    have h2' := two_eq_zero_F (F := F)
+    have h2' := RankThree.GF2n.Smith81.seg_two (K := F)
     linear_combination h1 - (c * S.B x e₀) * h2'
   rw [ha, tvEquiv_apply, h3]
 
@@ -4200,7 +4132,7 @@ theorem root_classify (ψ : U ≃* Multiplicative (N × F)) {L : Subgroup (MulAu
           (show A γ * A γ⁻¹ = 1 by rw [← map_mul, mul_inv_cancel, map_one])
         simp
       have h2 : S.tvEquiv e₀ c (S.tvEquiv e₀ c (A γ⁻¹ x)) = A γ⁻¹ x := by
-        rw [← S.tvEquiv_add, ← two_mul, two_eq_zero_F, zero_mul, S.tvEquiv_zero]
+        rw [← S.tvEquiv_add, ← two_mul, RankThree.GF2n.Smith81.seg_two, zero_mul, S.tvEquiv_zero]
       rw [← h2, h1]
 
 end RootClassify2
@@ -4279,7 +4211,7 @@ theorem commV_zpowers_tv (ψ : U ≃* Multiplicative (N × F)) {L : Subgroup (Mu
       apply lifted_tv_zero ψ π hψ
       intro x
       rw [pow_two, map_mul, mul_apply_eq_comp, hγ, hγ, ← S.tvEquiv_add, ← two_mul,
-        two_eq_zero_F, zero_mul, S.tvEquiv_zero]
+        RankThree.GF2n.Smith81.seg_two, zero_mul, S.tvEquiv_zero]
     rw [map_pow] at h1
     exact h1
   let H2 : Subgroup (MulAut U) :=
@@ -4412,7 +4344,7 @@ theorem orth_roots (ψ : U ≃* Multiplicative (N × F)) {L : Subgroup (MulAut U
     rw [MulEquiv.apply_symm_apply, toAdd_ofAdd]
     show S.Q0 (c • e₀) + S.tvκ e₀ c ^ 2 ≠ 0
     rw [S.Q0_smul, S.tvκ_sq]
-    have h2 := add_self_F (c ^ 2 * S.Q0 e₀)
+    have h2 := add_self_K (c ^ 2 * S.Q0 e₀)
     intro h
     apply hc0
     linear_combination h - h2
@@ -4896,7 +4828,7 @@ theorem burnsideI23x_statedSL2_perfect {F : Type} [Field F] [CharP F 2] {a : F} 
   have hsq : a ^ 2 ≠ 1 := by
     intro h
     apply ha1
-    apply burnsideI23x_sq_injective
+    apply eq_of_sq_eq_sq
     rw [h, one_pow]
   have hcomm := Matrix.SL2.commutator_eq_top ha0 hsq
   let e := specialLinearGroupEquivStatedSL 2 F
@@ -5248,8 +5180,8 @@ theorem burnsideI23x_hsurj2 (F : Type) [Field F] [Finite F] [CharP F 2] {c : F} 
   set Mat := LinearMap.toMatrix' (M : (Fin 2 ⊕ Fin 2 → F) →ₗ[F] (Fin 2 ⊕ Fin 2 → F)) with hMat
   have hMx : ∀ x, M x = Mat *ᵥ x := fun x => by
     have := congrArg (fun f => f x)
-      (Matrix.toLin'_toMatrix' (M : (Fin 2 ⊕ Fin 2 → F) →ₗ[F] (Fin 2 ⊕ Fin 2 → F)))
-    exact this.symm.trans (Matrix.toLin'_apply _ _)
+      (LinearMap.mulVecLin_toMatrix' (M : (Fin 2 ⊕ Fin 2 → F) →ₗ[F] (Fin 2 ⊕ Fin 2 → F)))
+    exact this.symm.trans (Matrix.mulVecLin_apply _ _)
   have hgram : Matᵀ * CFSG.Quasithin.Explicit.spJ F * Mat = CFSG.Quasithin.Explicit.spJ F := by
     apply burnsideI23x_gram_of_bil
     intro x y
@@ -5287,7 +5219,7 @@ theorem sieLin_invol {u v : N} (huv : S.B u v = 0) (z : N) :
   rw [sieLin_apply, sieLin_apply]
   simp only [map_add, LinearMap.add_apply, map_smul, LinearMap.smul_apply, smul_eq_mul, S.alt,
     huv, hvu, mul_zero, add_zero]
-  have h2 := two_eq_zero_F (F := F)
+  have h2 := RankThree.GF2n.Smith81.seg_two (K := F)
   have e1 : z + S.B z u • v + S.B z v • u + S.B z u • v + S.B z v • u =
       z + ((2 : F) * S.B z u) • v + ((2 : F) * S.B z v) • u := by module
   rw [e1, h2]
@@ -5307,8 +5239,8 @@ theorem sieEquiv_symp {u v : N} (huv : S.B u v = 0) : S.Symp (S.sieEquiv huv) :=
   rw [sieEquiv_apply, sieEquiv_apply]
   have h1 := S.B_comm v y
   have h2 := S.B_comm u y
-  have h3 := add_self_F (S.B y u * S.B x v)
-  have h4 := add_self_F (S.B y v * S.B x u)
+  have h3 := add_self_K (S.B y u * S.B x v)
+  have h4 := add_self_K (S.B y v * S.B x u)
   simp only [map_add, LinearMap.add_apply, map_smul, LinearMap.smul_apply, smul_eq_mul, S.alt,
     huv, hvu, mul_zero, add_zero, h1, h2]
   linear_combination h3 + h4
@@ -5520,7 +5452,7 @@ theorem burnsideI23x_marked_flags_m2' {n : ℕ} (hn : 2 ≤ n) {F : Type} [Field
       (∀ U, CFSG.Quasithin.Vol2.Ch11.SecA.IsFlagW L (T ⊓ L) W0 (2 ^ n) 1 U → U = V1) ∧
       (∀ U, CFSG.Quasithin.Vol2.Ch11.SecA.IsFlagW L (T ⊓ L) W0 (2 ^ n) 2 U → U = V2) := by
   have hchar : CharP F 2 := charP_two_of_card (by omega) hF
-  obtain ⟨c₀, hc0, hc1⟩ := exists_ne_zero_ne_one_of_card hn hF
+  obtain ⟨c₀, hc0, hc1⟩ := LocalAnalysis.UniquenessCase.PartTwo.s16h_exists_ne_zero_ne_one hn hF
   have hperf := burnsideI23x_sp_perfect hc0 hc1
   have hR := burnsideI23x_realizesVia h hW0
   obtain ⟨π', hπ'⟩ := burnsideI23x_realizes_nat_congr hperf (π := π) hR
@@ -5547,7 +5479,7 @@ theorem burnsideI23x_marked_flags_m3' {n : ℕ} (hn : 2 ≤ n) {F : Type} [Field
       (∀ U, CFSG.Quasithin.Vol2.Ch11.SecA.IsFlagW L (T ⊓ L) W0 (2 ^ n) 1 U → U = V1) ∧
       (∀ U, CFSG.Quasithin.Vol2.Ch11.SecA.IsFlagW L (T ⊓ L) W0 (2 ^ n) 2 U → U = V2) := by
   have hchar : CharP F 2 := charP_two_of_card (by omega) hF
-  obtain ⟨c₀, hc0, hc1⟩ := exists_ne_zero_ne_one_of_card hn hF
+  obtain ⟨c₀, hc0, hc1⟩ := LocalAnalysis.UniquenessCase.PartTwo.s16h_exists_ne_zero_ne_one hn hF
   have hflag := factFlagG2_holds F n hn hF V hV L W0 π (burnsideI23x_realizesVia h hW0)
     (T ⊓ L) hP
   exact burnsideI23x_marked_flags' (burnsideI23x_scalarAgree3 F) hV h
@@ -5699,15 +5631,6 @@ theorem burnsideI23x_kappa2_Q (F : Type) [Field F] [CharP F 2] (w : (Fin 2 ⊕ F
   show ∑ i : Fin 2, w.1 (Sum.inl i) * w.1 (Sum.inr i) + w.2 ^ 2 = sp4Quad F w.1 + w.2 ^ 2
   simp [Fin.sum_univ_two, sp4Quad]
 
-theorem burnsideI23x_top_perfect_of_perfect {X : Type*} [Group X] {H : Subgroup X}
-    (h : ⁅H, H⁆ = H) : ⁅(⊤ : Subgroup ↥H), (⊤ : Subgroup ↥H)⁆ = (⊤ : Subgroup ↥H) := by
-  apply Subgroup.map_injective H.subtype_injective
-  rw [Subgroup.map_commutator]
-  have htop : Subgroup.map H.subtype (⊤ : Subgroup ↥H) = H := by
-    rw [← MonoidHom.range_eq_map]
-    exact H.range_subtype
-  rw [htop, h]
-
 open CFSG.Quasithin CFSG.Quasithin.JonesParshall CFSG.Quasithin.MS93 CFSG.ASVolI.ChIJK
   CFSG.Quasithin.Vol2.KGNat CFSG.Quasithin.Vol2.Ch11.SecA CFSG.Assembly.LowTwoRank in
 theorem burnsideI23x_part1_m2 {n : ℕ} (hn : 2 ≤ n) {F : Type} [Field F] [Finite F]
@@ -5771,7 +5694,7 @@ theorem burnsideI23x_part1_m2 {n : ℕ} (hn : 2 ≤ n) {F : Type} [Field F] [Fin
     hψK hfixV he₀ hℓ₁ hU1' hfixP hroot S' (U2 := V2)
   have hperf : ⁅(⊤ : Subgroup ↥⁅StatedSp 2 F, StatedSp 2 F⁆),
       (⊤ : Subgroup ↥⁅StatedSp 2 F, StatedSp 2 F⁆)⁆ = ⊤ :=
-    burnsideI23x_top_perfect_of_perfect (by
+    top_perfect (by
       have h := burnsideI23x_sp_perfect ha0 ha1
       rw [h, h])
   have hrange := burnsideI23x_SD.phiHom_range (burnsideI23x_kappa2 F) (StatedQuadOdd 2 F)
@@ -6022,7 +5945,7 @@ theorem burnsideI23x_genW'3 (F : Type) [Field F] [Finite F] [CharP F 2] {c₀ : 
     rw [AddSubgroup.closure_le]
     rintro d ⟨γ, y, hy, rfl⟩
     have hγ : (γ : quasithinZorn F ≃ₗ[F] quasithinZorn F) ∈ ⁅quasithinG2 F, quasithinG2 F⁆ := by
-      rw [g2Derived_eq hc0 hc1, ← CFSG.QuasithinUnique.Bridge.Alt57Model.quasithinG2_eq_cayleyGroup]
+      rw [Quasithin.Vol2.KGNat.commutator_quasithinG2_eq hc0 hc1, ← CFSG.QuasithinUnique.Bridge.Alt57Model.quasithinG2_eq_cayleyGroup]
       exact γ.2
     set γ' : ↥⁅quasithinG2 F, quasithinG2 F⁆ := ⟨(γ : quasithinZorn F ≃ₗ[F] quasithinZorn F), hγ⟩
       with hγ'
@@ -6076,12 +5999,12 @@ theorem burnsideI23x_hbound3 {n : ℕ} (hn : 2 ≤ n) {F : Type} [Field F] [Fini
         Nat.card W0 ≤ Nat.card F := by
   intro V _ _ hV L W0 π hreal hW0 hcomm
   subst hW0
-  obtain ⟨c₀, hc0, hc1⟩ := exists_ne_zero_ne_one_of_card hn hF
+  obtain ⟨c₀, hc0, hc1⟩ := LocalAnalysis.UniquenessCase.PartTwo.s16h_exists_ne_zero_ne_one hn hF
   have hcommOf : XMod.commOf ↥L (⊤ : Subgroup V) = ⊤ := by
     rw [CFSG.Quasithin.MS93.xmodCommOf_top_eq]
     exact hcomm
   have heq : ⁅quasithinG2 F, quasithinG2 F⁆ = quasithinG2 F := by
-    rw [g2Derived_eq hc0 hc1,
+    rw [Quasithin.Vol2.KGNat.commutator_quasithinG2_eq hc0 hc1,
       ← CFSG.QuasithinUnique.Bridge.Alt57Model.quasithinG2_eq_cayleyGroup]
   obtain ⟨π', hπ'⟩ := burnsideI23x_realizes_zorn_congr heq (π := π) hreal
   have h := card_le_of_zornQ_realizesVia hV L ⊤ (fixV L) le_top
@@ -6092,7 +6015,7 @@ open CFSG.Quasithin CFSG.Quasithin.Explicit CFSG.Quasithin.JonesParshall CFSG.Qu
   CFSG.ASVolI.ChIJK in
 @[expose] def burnsideI23x_ofCayley {F : Type} [Field F] [CharP F 2] {c : F} (hc0 : c ≠ 0)
     (hc1 : c ≠ 1) (u : ↥(cayleyGroup F)) : ↥⁅quasithinG2 F, quasithinG2 F⁆ :=
-  ⟨(u : quasithinZorn F ≃ₗ[F] quasithinZorn F), (g2Derived_eq hc0 hc1).ge u.2⟩
+  ⟨(u : quasithinZorn F ≃ₗ[F] quasithinZorn F), (Quasithin.Vol2.KGNat.commutator_quasithinG2_eq hc0 hc1).ge u.2⟩
 
 open CFSG.Quasithin CFSG.Quasithin.Explicit CFSG.Quasithin.JonesParshall CFSG.Quasithin.Vol2.Ch11.G2Q8
   CFSG.ASVolI.ChIJK in
@@ -6435,13 +6358,13 @@ theorem burnsideI23x_center_U0 {F : Type} [Field F] [Finite F] [CharP F 2] {n : 
       linear_combination -h
     subst hα
     refine ⟨b, ?_⟩
-    apply cayley_ext
+    apply Quasithin.Vol2.Ch11.G2Q8.cayley_ext_Q
     intro w
     rw [q6_eta w, burnsideI23x_g2Act_u0_q6, g2Act_tL]
     refine q6_congr ?_ ?_ ?_ ?_ ?_ ?_ <;> ring
   · rintro ⟨s, rfl⟩ u hu
     obtain ⟨α, β, γ, a, b, c, hu'⟩ := burnsideI23x_U0_decomp hF u hu
-    apply cayley_ext
+    apply Quasithin.Vol2.Ch11.G2Q8.cayley_ext_Q
     intro w
     rw [g2Act_mul_apply, g2Act_mul_apply, hu', q6_eta w, g2Act_tL, burnsideI23x_g2Act_u0_q6,
       burnsideI23x_g2Act_u0_q6, g2Act_tL]
@@ -6451,7 +6374,7 @@ open CFSG.Quasithin CFSG.Quasithin.Explicit CFSG.Quasithin.JonesParshall CFSG.Qu
   CFSG.Quasithin.Vol2.KGNat CFSG.ASVolI.ChIJK in
 theorem burnsideI23x_tL_eq {F : Type} [Field F] [CharP F 2] (s : F) :
     tL s = g2A (uSL 0 s 0) := by
-  apply cayley_ext
+  apply Quasithin.Vol2.Ch11.G2Q8.cayley_ext_Q
   intro w
   rw [q6_eta w, g2Act_tL, g2Act_g2A_uSL]
   refine q6_congr ?_ ?_ ?_ ?_ ?_ ?_ <;> simp [q6]
@@ -6467,7 +6390,7 @@ open CFSG.Quasithin CFSG.Quasithin.Explicit CFSG.Quasithin.JonesParshall CFSG.Qu
   CFSG.ClassicalInvolution.ModelFacts.OddCover CFSG.QuasithinUnique.Bridge.Alt57Model
   CFSG.Quasithin.Vol2.KGNat CFSG.ASVolI.ChIJK in
 theorem burnsideI23x_tL_zero {F : Type} [Field F] [CharP F 2] : tL (0 : F) = 1 := by
-  apply cayley_ext
+  apply Quasithin.Vol2.Ch11.G2Q8.cayley_ext_Q
   intro w
   rw [q6_eta w, g2Act_tL, map_one]
   simp [q6]
@@ -7191,13 +7114,6 @@ noncomputable def burnsideI23x_cF (F : Type) [Field F] [Finite F] (hF : Nat.card
   have : Fintype F := Fintype.ofFinite F
   ZMod.ringEquivOfPrime F Nat.prime_two (by rw [← Nat.card_eq_fintype_card, hF])
 
-theorem burnsideI23x_h01 {F : Type} [Field F] [Finite F] (hF : Nat.card F = 2) (a : F) :
-    a = 0 ∨ a = 1 := by
-  obtain ⟨x, rfl⟩ := (burnsideI23x_cF F hF).surjective a
-  rcases (by decide : ∀ x : ZMod 2, x = 0 ∨ x = 1) x with rfl | rfl
-  · exact Or.inl (map_zero _)
-  · exact Or.inr (map_one _)
-
 open CFSG.Quasithin CFSG.Quasithin.Explicit CFSG.Quasithin.JonesParshall CFSG.Quasithin.Vol2.Ch11.G2Q8
   CFSG.ASVolI.ChIJK in
 @[expose] def burnsideI23x_emb {F : Type} [Field F] (c : ZMod 2 ≃+* F) (w : Ix3 → ZMod 2) :
@@ -7356,7 +7272,7 @@ theorem burnsideI23x_id_x0y1 {F : Type} [Field F] [Finite F] [CharP F 2] (hF : N
       (g2X (![1, 0, 0] : Fin 3 → F) * g2Y (![0, 1, 0] : Fin 3 → F)) *
         (g2X (![1, 0, 0] : Fin 3 → F) * g2A (tv 0 2 (by decide) 1)) *
         g2X (![0, 0, 1] : Fin 3 → F) := by
-  apply cayley_ext
+  apply Quasithin.Vol2.Ch11.G2Q8.cayley_ext_Q
   intro w
   obtain ⟨w', rfl⟩ := (burnsideI23x_emb_bij (burnsideI23x_cF F hF)).2 w
   simp only [g2Act_mul_apply, burnsideI23x_g2Act_rx0, burnsideI23x_g2Act_rx2,
@@ -7454,7 +7370,7 @@ theorem burnsideI23x_id_E01 {F : Type} [Field F] [Finite F] [CharP F 2] (hF : Na
     burnsideI23x_eE (F := F) 0 2 (by decide) * burnsideI23x_eE 2 1 (by decide) =
       burnsideI23x_eE 0 1 (by decide) * burnsideI23x_eE 2 1 (by decide) *
         burnsideI23x_eE 0 2 (by decide) := by
-  apply cayley_ext
+  apply Quasithin.Vol2.Ch11.G2Q8.cayley_ext_Q
   intro w
   obtain ⟨w', rfl⟩ := (burnsideI23x_emb_bij (burnsideI23x_cF F hF)).2 w
   simp only [burnsideI23x_eE, g2Act_mul_apply, burnsideI23x_g2Act_rtv, burnsideI23x_emb_rtv]
@@ -7468,7 +7384,7 @@ theorem burnsideI23x_id_E12 {F : Type} [Field F] [Finite F] [CharP F 2] (hF : Na
     burnsideI23x_eE (F := F) 1 0 (by decide) * burnsideI23x_eE 0 2 (by decide) =
       burnsideI23x_eE 1 2 (by decide) * burnsideI23x_eE 0 2 (by decide) *
         burnsideI23x_eE 1 0 (by decide) := by
-  apply cayley_ext
+  apply Quasithin.Vol2.Ch11.G2Q8.cayley_ext_Q
   intro w
   obtain ⟨w', rfl⟩ := (burnsideI23x_emb_bij (burnsideI23x_cF F hF)).2 w
   simp only [burnsideI23x_eE, g2Act_mul_apply, burnsideI23x_g2Act_rtv, burnsideI23x_emb_rtv]
@@ -7482,7 +7398,7 @@ theorem burnsideI23x_id_E02 {F : Type} [Field F] [Finite F] [CharP F 2] (hF : Na
     burnsideI23x_eE (F := F) 0 1 (by decide) * burnsideI23x_eE 1 2 (by decide) =
       burnsideI23x_eE 0 2 (by decide) * burnsideI23x_eE 1 2 (by decide) *
         burnsideI23x_eE 0 1 (by decide) := by
-  apply cayley_ext
+  apply Quasithin.Vol2.Ch11.G2Q8.cayley_ext_Q
   intro w
   obtain ⟨w', rfl⟩ := (burnsideI23x_emb_bij (burnsideI23x_cF F hF)).2 w
   simp only [burnsideI23x_eE, g2Act_mul_apply, burnsideI23x_g2Act_rtv, burnsideI23x_emb_rtv]
@@ -7496,7 +7412,7 @@ theorem burnsideI23x_id_E10 {F : Type} [Field F] [Finite F] [CharP F 2] (hF : Na
     burnsideI23x_eE (F := F) 1 2 (by decide) * burnsideI23x_eE 2 0 (by decide) =
       burnsideI23x_eE 1 0 (by decide) * burnsideI23x_eE 2 0 (by decide) *
         burnsideI23x_eE 1 2 (by decide) := by
-  apply cayley_ext
+  apply Quasithin.Vol2.Ch11.G2Q8.cayley_ext_Q
   intro w
   obtain ⟨w', rfl⟩ := (burnsideI23x_emb_bij (burnsideI23x_cF F hF)).2 w
   simp only [burnsideI23x_eE, g2Act_mul_apply, burnsideI23x_g2Act_rtv, burnsideI23x_emb_rtv]
@@ -7510,7 +7426,7 @@ theorem burnsideI23x_id_E20 {F : Type} [Field F] [Finite F] [CharP F 2] (hF : Na
     burnsideI23x_eE (F := F) 2 1 (by decide) * burnsideI23x_eE 1 0 (by decide) =
       burnsideI23x_eE 2 0 (by decide) * burnsideI23x_eE 1 0 (by decide) *
         burnsideI23x_eE 2 1 (by decide) := by
-  apply cayley_ext
+  apply Quasithin.Vol2.Ch11.G2Q8.cayley_ext_Q
   intro w
   obtain ⟨w', rfl⟩ := (burnsideI23x_emb_bij (burnsideI23x_cF F hF)).2 w
   simp only [burnsideI23x_eE, g2Act_mul_apply, burnsideI23x_g2Act_rtv, burnsideI23x_emb_rtv]
@@ -7526,7 +7442,7 @@ theorem burnsideI23x_id_x0x1 {F : Type} [Field F] [Finite F] [CharP F 2] (hF : N
       (g2X (![1, 0, 0] : Fin 3 → F) * g2X (![0, 1, 0] : Fin 3 → F)) *
         (burnsideI23x_eE 0 1 (by decide) * burnsideI23x_eE 1 0 (by decide)) *
         g2X (![1, 0, 0] : Fin 3 → F) := by
-  apply cayley_ext
+  apply Quasithin.Vol2.Ch11.G2Q8.cayley_ext_Q
   intro w
   obtain ⟨w', rfl⟩ := (burnsideI23x_emb_bij (burnsideI23x_cF F hF)).2 w
   simp only [burnsideI23x_eE, g2Act_mul_apply, burnsideI23x_g2Act_rx0, burnsideI23x_g2Act_rx1,
@@ -7543,7 +7459,7 @@ theorem burnsideI23x_id_x0x2 {F : Type} [Field F] [Finite F] [CharP F 2] (hF : N
       (g2X (![1, 0, 0] : Fin 3 → F) * g2X (![0, 0, 1] : Fin 3 → F)) *
         (burnsideI23x_eE 0 2 (by decide) * burnsideI23x_eE 2 0 (by decide)) *
         g2X (![1, 0, 0] : Fin 3 → F) := by
-  apply cayley_ext
+  apply Quasithin.Vol2.Ch11.G2Q8.cayley_ext_Q
   intro w
   obtain ⟨w', rfl⟩ := (burnsideI23x_emb_bij (burnsideI23x_cF F hF)).2 w
   simp only [burnsideI23x_eE, g2Act_mul_apply, burnsideI23x_g2Act_rx0, burnsideI23x_g2Act_rx2,
@@ -7559,7 +7475,7 @@ theorem burnsideI23x_id_x0y0 {F : Type} [Field F] [Finite F] [CharP F 2] (hF : N
       (g2X (![1, 0, 0] : Fin 3 → F) * g2Y (![1, 0, 0] : Fin 3 → F)) *
         (g2X (![1, 0, 0] : Fin 3 → F) * g2Y (![1, 0, 0] : Fin 3 → F)) *
         g2X (![1, 0, 0] : Fin 3 → F) := by
-  apply cayley_ext
+  apply Quasithin.Vol2.Ch11.G2Q8.cayley_ext_Q
   intro w
   obtain ⟨w', rfl⟩ := (burnsideI23x_emb_bij (burnsideI23x_cF F hF)).2 w
   simp only [g2Act_mul_apply, burnsideI23x_g2Act_rx0, burnsideI23x_g2Act_ry0,
@@ -7575,7 +7491,7 @@ theorem burnsideI23x_id_x1y1 {F : Type} [Field F] [Finite F] [CharP F 2] (hF : N
       (g2X (![0, 1, 0] : Fin 3 → F) * g2Y (![0, 1, 0] : Fin 3 → F)) *
         (g2X (![0, 1, 0] : Fin 3 → F) * g2Y (![0, 1, 0] : Fin 3 → F)) *
         g2X (![0, 1, 0] : Fin 3 → F) := by
-  apply cayley_ext
+  apply Quasithin.Vol2.Ch11.G2Q8.cayley_ext_Q
   intro w
   obtain ⟨w', rfl⟩ := (burnsideI23x_emb_bij (burnsideI23x_cF F hF)).2 w
   simp only [g2Act_mul_apply, burnsideI23x_g2Act_rx1, burnsideI23x_g2Act_ry1,
@@ -7858,7 +7774,7 @@ theorem g_eq_iff {F : Type} [Field F] [CharP F 2] {c : ZMod 2 ≃+* F} (A B : bu
     rw [B.hf] at h1
     exact ((burnsideI23x_emb_bij c).1 h1).symm
   · intro h
-    apply cayley_ext
+    apply Quasithin.Vol2.Ch11.G2Q8.cayley_ext_Q
     intro w
     obtain ⟨w', rfl⟩ := (burnsideI23x_emb_bij c).2 w
     rw [A.hf, B.hf, h]
@@ -7981,7 +7897,7 @@ theorem burnsideI23x_gam_tvE {F : Type} [Field F] [CharP F 2] (c : ZMod 2 ≃+* 
     (hij : i ≠ j) :
     ((burnsideI23x_ZE.tvE c i j hij).g : quasithinZorn F ≃ₗ[F] quasithinZorn F) ∈
       ⁅quasithinG2 F, quasithinG2 F⁆ := by
-  obtain ⟨k, hki, hkj⟩ := exists_third i j
+  obtain ⟨k, hki, hkj⟩ := Wreathed.ConditionalFirstFourierRows.exists_third i j
   apply burnsideI23x_ZE.gam (burnsideI23x_ZE.tvE c i k (Ne.symm hki))
     (burnsideI23x_ZE.tvE c k j hkj)
   intro w
@@ -8421,7 +8337,7 @@ theorem burnsideI23x_eq_std1 {F : Type} [Field F] [Finite F] [CharP F 2] (hF : N
       rintro rfl
       rw [zero_smul] at ha
       exact he₀ (hp0 e₀ ha)
-    rcases burnsideI23x_h01 hF a with rfl | rfl
+    rcases eq_zero_or_one_of_card_two hF a with rfl | rfl
     · exact absurd rfl ha0
     · rw [ha, one_smul]
   have hinj : ∀ (u : ↥⁅quasithinG2 F, quasithinG2 F⁆) (x : Ix3 → F),
@@ -8769,9 +8685,9 @@ theorem burnsideI23x_irred3_one_one {F : Type} [Field F] [Finite F] [CharP F 2]
   obtain ⟨t, ht⟩ := mem_gmapG_stdF_one_iff.1 (hCℓ hx₀C)
   intro x hx
   obtain ⟨s, hs⟩ := mem_gmapG_stdF_one_iff.1 hx
-  rcases burnsideI23x_h01 hF t with rfl | rfl
+  rcases eq_zero_or_one_of_card_two hF t with rfl | rfl
   · exact absurd (by rw [ht, zero_smul]) hx₀ne'
-  · rcases burnsideI23x_h01 hF s with rfl | rfl
+  · rcases eq_zero_or_one_of_card_two hF s with rfl | rfl
     · rw [hs, zero_smul]; exact C.zero_mem
     · rw [hs, one_smul]
       rw [ht, one_smul] at hx₀C
@@ -8849,7 +8765,7 @@ theorem burnsideI23x_irred3_two_one {F : Type} [Field F] [Finite F] [CharP F 2]
     rw [hrs, hh] at h1
     rw [hrs] at hx₀C
     have h11 : (1 : F) + 1 = 0 := CharTwo.add_self_eq_zero 1
-    rcases burnsideI23x_h01 hF r₀ with rfl | rfl <;> rcases burnsideI23x_h01 hF s₀ with rfl | rfl
+    rcases eq_zero_or_one_of_card_two hF r₀ with rfl | rfl <;> rcases eq_zero_or_one_of_card_two hF s₀ with rfl | rfl
     · exact absurd (by rw [hrs, he0]) hx₀ne'
     · have hq : e 1 0 ∈ C := by simpa using h1
       have hs : e 1 1 ∈ C := by
@@ -8868,7 +8784,7 @@ theorem burnsideI23x_irred3_two_one {F : Type} [Field F] [Finite F] [CharP F 2]
       exact ⟨h0, hq, hx₀C⟩
   intro x hx
   obtain ⟨r', s', rfl⟩ := hrep x hx
-  rcases burnsideI23x_h01 hF r' with rfl | rfl <;> rcases burnsideI23x_h01 hF s' with rfl | rfl
+  rcases eq_zero_or_one_of_card_two hF r' with rfl | rfl <;> rcases eq_zero_or_one_of_card_two hF s' with rfl | rfl
   · rw [he0]; exact C.zero_mem
   · exact hall.2.1
   · exact hall.1
@@ -8998,13 +8914,13 @@ theorem burnsideI23x_cent_P1 {F : Type} [Field F] [Finite F] [CharP F 2] (hF : N
   subst hα hβ hγ ha hd
   rcases (by decide : ∀ x : ZMod 2, x = 0 ∨ x = 1) b' with rfl | rfl
   · left
-    apply cayley_ext
+    apply Quasithin.Vol2.Ch11.G2Q8.cayley_ext_Q
     intro w
     rw [q6_eta w, burnsideI23x_g2Act_u0_q6, map_one]
     simp only [map_zero]
     refine q6_congr ?_ ?_ ?_ ?_ ?_ ?_ <;> simp
   · right
-    apply cayley_ext
+    apply Quasithin.Vol2.Ch11.G2Q8.cayley_ext_Q
     intro w
     rw [q6_eta w, burnsideI23x_g2Act_u0_q6, g2Act_tL]
     simp only [map_zero, map_one]
@@ -9228,7 +9144,7 @@ theorem burnsideI23x_mem_highestLongRoot_one {F : Type} [Field F] [Finite F] [Ch
     induction hy using Subgroup.closure_induction with
     | mem y hy =>
       obtain ⟨c, hc⟩ := hy
-      rcases burnsideI23x_h01 hF c with rfl | rfl
+      rcases eq_zero_or_one_of_card_two hF c with rfl | rfl
       · left
         apply Subtype.ext
         apply LinearEquiv.ext
@@ -10503,7 +10419,7 @@ theorem burnsideI23x_eq_aL1_a6 {F : Type} [Field F] [Finite F] [CharP F 2] (hF :
     have h1 := (hS ⟨σ, hσ⟩ hP1 (B5FinSp.lfun c w)).2 ((hℓ _).2 ⟨1, (one_smul F _).symm⟩)
     obtain ⟨a, ha⟩ := (hℓ _).1 h1
     rw [burnsideI23x_a6ι_lin] at ha
-    rcases burnsideI23x_h01 hF a with rfl | rfl
+    rcases eq_zero_or_one_of_card_two hF a with rfl | rfl
     · rw [zero_smul] at ha
       exfalso
       apply he₀
@@ -10531,7 +10447,7 @@ theorem burnsideI23x_eq_aL1_a6 {F : Type} [Field F] [Finite F] [CharP F 2] (hF :
   constructor
   · intro hx
     obtain ⟨a, rfl⟩ := (hℓ x).1 hx
-    rcases burnsideI23x_h01 hF a with rfl | rfl
+    rcases eq_zero_or_one_of_card_two hF a with rfl | rfl
     · rw [zero_smul]; exact (burnsideI23x_aL1 F).zero_mem
     · rw [one_smul]
       exact (burnsideI23x_mem_aL1_lfun c _).2 (by unfold burnsideI23x_pv1; decide)
@@ -10683,9 +10599,9 @@ theorem burnsideI23x_irred_line_two {F : Type} [Field F] [Finite F] (hF : Nat.ca
   obtain ⟨t, ht⟩ := (hℓ x₀).1 (hCℓ hx₀C)
   intro x hx
   obtain ⟨s, hs⟩ := (hℓ x).1 hx
-  rcases burnsideI23x_h01 hF t with rfl | rfl
+  rcases eq_zero_or_one_of_card_two hF t with rfl | rfl
   · exact absurd (by rw [ht, zero_smul]) hx₀ne'
-  · rcases burnsideI23x_h01 hF s with rfl | rfl
+  · rcases eq_zero_or_one_of_card_two hF s with rfl | rfl
     · rw [hs, zero_smul]; exact C.zero_mem
     · rw [hs, one_smul]
       rw [ht, one_smul] at hx₀C
@@ -10891,7 +10807,7 @@ theorem burnsideI23x_root_bot_a6 {F : Type} [Field F] [Finite F] [CharP F 2] (hF
       have h2 : B5FinSp.lfun c (burnsideI23x_a6act (σ : Equiv.Perm (Fin 6)) v' + v') =
           B5FinSp.lfun c (burnsideI23x_a6act (σ : Equiv.Perm (Fin 6)) v') - B5FinSp.lfun c v' := by
         rw [CharTwo.sub_eq_add]; exact B5FinSp.lfun_add c _ _
-      rcases burnsideI23x_h01 hF a with rfl | rfl
+      rcases eq_zero_or_one_of_card_two hF a with rfl | rfl
       · left
         rw [zero_smul] at ha
         exact B5FinSp.lfun_injective c (by rw [h2, ha]; funext i; simp [B5FinSp.lfun])
@@ -11213,7 +11129,7 @@ theorem burnsideI23x_smallSymp_std {F : Type} [Field F] [Finite F] [CharP F 2]
         (Multiplicative.toAdd (Ψ u)).2
       have h0 : S.lf M (Multiplicative.toAdd (Ψ u)).1 = 0 := by
         unfold burnsideI23x_SD.lf
-        rw [hM1 _ hu, burnsideI23x_SD.add_self_F, map_zero]
+        rw [hM1 _ hu, add_self_K, map_zero]
       rw [h0, add_zero]
   refine ⟨?_, fun z hz hz1 => ?_⟩
   · rw [Nat.card_eq_two_iff]
@@ -11430,8 +11346,8 @@ theorem burnsideI23x_hsurjAf (F : Type) [Field F] [CharP F 2]
   set Mat := LinearMap.toMatrix' (M : (Fin 2 ⊕ Fin 2 → F) →ₗ[F] (Fin 2 ⊕ Fin 2 → F)) with hMat
   have hMx : ∀ x, M x = Mat *ᵥ x := fun x => by
     have := congrArg (fun f => f x)
-      (Matrix.toLin'_toMatrix' (M : (Fin 2 ⊕ Fin 2 → F) →ₗ[F] (Fin 2 ⊕ Fin 2 → F)))
-    exact this.symm.trans (Matrix.toLin'_apply _ _)
+      (LinearMap.mulVecLin_toMatrix' (M : (Fin 2 ⊕ Fin 2 → F) →ₗ[F] (Fin 2 ⊕ Fin 2 → F)))
+    exact this.symm.trans (Matrix.mulVecLin_apply _ _)
   have hgram : Matᵀ * CFSG.Quasithin.Explicit.spJ F * Mat = CFSG.Quasithin.Explicit.spJ F := by
     apply burnsideI23x_gram_of_bil
     intro x y
@@ -12012,14 +11928,6 @@ theorem burnsideI23x_map_derivedSp {K F : Type} [Field K] [Field F] [CharP K 2] 
       ⁅StatedSp 2 F, StatedSp 2 F⁆ := by
   rw [Subgroup.map_commutator, burnsideI23x_map_statedSp]
 
-open CFSG.Quasithin in
-theorem burnsideI23x_g2D_le (F : Type) [Field F] :
-    ⁅quasithinG2 F, quasithinG2 F⁆ ≤ quasithinG2 F :=
-  Subgroup.commutator_le.mpr fun g hg h hh => by
-    rw [commutatorElement_def]
-    exact Subgroup.mul_mem _ (Subgroup.mul_mem _ (Subgroup.mul_mem _ hg hh)
-      (Subgroup.inv_mem _ hg)) (Subgroup.inv_mem _ hh)
-
 open CFSG.Quasithin CFSG.Quasithin.JonesParshall CFSG.Quasithin.H13.VolI
   CFSG.Quasithin.Vol2.KGNat in
 theorem burnsideI23x_hlin3 {K F : Type} [Field K] [Field F] [CharP K 2] [CharP F 2]
@@ -12031,9 +11939,9 @@ theorem burnsideI23x_hlin3 {K F : Type} [Field K] [Field F] [CharP K 2] [CharP F
     ((zornSecEquiv ⁅quasithinG2 K, quasithinG2 K⁆).symm (Multiplicative.ofAdd x))
   obtain ⟨m', hm'⟩ := QuotientGroup.mk_surjective
     (zornQSecEquiv e (QuotientGroup.mk m : (FFModel.zornQ ⁅quasithinG2 K, quasithinG2 K⁆).Sec))
-  have hm0 : zornAct _ γ m.1 ∈ zornO0 K := zornAct_mem_O0 _ (burnsideI23x_g2D_le K) γ m.2
+  have hm0 : zornAct _ γ m.1 ∈ zornO0 K := zornAct_mem_O0 _ (Quasithin.Vol2.Ch11.SecA.C10KH.g2D_le K) γ m.2
   have hm1 : zornAct _ (g2DerivedFieldEquiv e γ) m'.1 ∈ zornO0 F :=
-    zornAct_mem_O0 _ (burnsideI23x_g2D_le F) _ m'.2
+    zornAct_mem_O0 _ (Quasithin.Vol2.Ch11.SecA.C10KH.g2D_le F) _ m'.2
   have key := zornQSecEquiv_act e γ _ rfl m m' hm'.symm hm0 hm1
   have hcoord : ∀ s : (FFModel.zornQ ⁅quasithinG2 K, quasithinG2 K⁆).Sec,
       Multiplicative.toAdd (zornSecEquiv ⁅quasithinG2 F, quasithinG2 F⁆ (zornQSecEquiv e s)) =
@@ -12059,14 +11967,6 @@ theorem burnsideI23x_hlin3 {K F : Type} [Field K] [Field F] [CharP K 2] [CharP F
   congr 1
   rw [← hx]
   exact h2
-
-theorem burnsideI23x_one_le_of_card {F : Type} [Field F] [Finite F] {n : ℕ}
-    (hF : Nat.card F = 2 ^ n) : 1 ≤ n := by
-  by_contra h
-  have h0 : n = 0 := by omega
-  subst h0
-  have := Finite.one_lt_card (α := F)
-  simp [hF] at this
 
 noncomputable def burnsideI23x_fieldEquiv {K F : Type} [Field K] [Finite K] [Field F] [Finite F]
     (h : Nat.card K = Nat.card F) : K ≃+* F :=
@@ -12103,8 +12003,8 @@ theorem burnsideI23x_hasSec_m2 {V : Type} [CommGroup V] {L : Subgroup (MulAut V)
         (i23NaturalModel 2 F).ker.subgroupOf (i23NaturalModel 2 F).sec),
       I23SectionMap (i23NaturalModel 2 F) L W0 marking β := by
   obtain ⟨K, _, _, hK, π, hπ⟩ := h
-  have : CharP K 2 := charP_two_of_card (by have := burnsideI23x_one_le_of_card hK; omega) hK
-  have : CharP F 2 := charP_two_of_card (by have := burnsideI23x_one_le_of_card hF; omega) hF
+  have : CharP K 2 := charP_two_of_card (by have := one_le_of_card_field hK; omega) hK
+  have : CharP F 2 := charP_two_of_card (by have := one_le_of_card_field hF; omega) hF
   obtain ⟨f, hf⟩ := exists_isCoord (burnsideI23x_LM2 K) hπ
   let e : K ≃+* F := burnsideI23x_fieldEquiv (hK.trans hF.symm)
   have hf' := burnsideI23x_isCoord_map (LM' := burnsideI23x_LM2 F) hf
@@ -12125,15 +12025,15 @@ theorem burnsideI23x_hasSec_m3 {V : Type} [CommGroup V] {L : Subgroup (MulAut V)
         (i23NaturalModel 3 F).ker.subgroupOf (i23NaturalModel 3 F).sec),
       I23SectionMap (i23NaturalModel 3 F) L W0 marking β := by
   obtain ⟨K, _, _, hK, π, hπ⟩ := h
-  have : CharP K 2 := charP_two_of_card (by have := burnsideI23x_one_le_of_card hK; omega) hK
-  have : CharP F 2 := charP_two_of_card (by have := burnsideI23x_one_le_of_card hF; omega) hF
+  have : CharP K 2 := charP_two_of_card (by have := one_le_of_card_field hK; omega) hK
+  have : CharP F 2 := charP_two_of_card (by have := one_le_of_card_field hF; omega) hF
   obtain ⟨f, hf⟩ := exists_isCoord (burnsideI23x_LM3 K) hπ
   let e : K ≃+* F := burnsideI23x_fieldEquiv (hK.trans hF.symm)
   have hf' := burnsideI23x_isCoord_map (LM' := burnsideI23x_LM3 F) hf
     (g2DerivedFieldEquiv e) (AddEquiv.piCongrRight fun _ : Ix3 => e.toAddEquiv)
     (fun γ x => burnsideI23x_hlin3 e γ x)
   obtain ⟨β, hβ⟩ := burnsideI23x_secMap_of_isCoord (LM := burnsideI23x_LM3 F)
-    (FFModel.zornQ_isActionModel _ (burnsideI23x_g2D_le F)) hf'
+    (FFModel.zornQ_isActionModel _ (Quasithin.Vol2.Ch11.SecA.C10KH.g2D_le F)) hf'
   exact ⟨_, β, hβ⟩
 
 open CFSG.Quasithin CFSG.ASVolI.ChIJK in
@@ -12264,7 +12164,7 @@ theorem burnsideI23x_legacy_key (h123 : burnsideI23x_MarkedStmt) {V : Type} [Com
       (¬ (fixV T ⊓ V1 ≤ fixV L) ∧
         pCoreOf 2 (G ⊓ stabSub V1) ≤ centSub V1 ∧ pCoreOf 2 (G ⊓ stabSub V2) ≤ centSub V2) ∧
       (1 < n → fixV L ≤ V1 ∧ (m ≠ 3 → V1 = commV R ∧ commV R ≤ fixV R)) := by
-  have hn1 : 1 ≤ n := burnsideI23x_one_le_of_card hF
+  have hn1 : 1 ≤ n := one_le_of_card_field hF
   have : CharP F 2 := charP_two_of_card (by omega) hF
   rcases hcase with ⟨rfl, hn, hnat⟩ | ⟨rfl, hnat⟩ | ⟨rfl, hnat⟩
   · obtain ⟨marking, β, hsec⟩ := burnsideI23x_hasSec_m1 hnat F hF

@@ -1,6 +1,9 @@
 module
 
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Fin76b.TS8I13R
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
 
 public section
 
@@ -8,21 +11,6 @@ namespace CFSG.EvenSporadicStandard.Fin76b
 
 open Subgroup CFSG.Open CFSG.Blueprint CFSG.Blueprint.NativeSporadic
 open scoped Pointwise
-
-theorem mem_zpowers_iff_one_or_self {G : Type} [Group G] {t g : G} (ht : t * t = 1) :
-    g ∈ zpowers t ↔ g = 1 ∨ g = t := by
-  constructor
-  · intro hg
-    obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.1 hg
-    have h2 : t ^ (2 : ℤ) = 1 := by rw [zpow_two, ht]
-    obtain ⟨m, rfl | rfl⟩ := Int.even_or_odd' k
-    · left
-      rw [zpow_mul, h2, one_zpow]
-    · right
-      rw [zpow_add_one, zpow_mul, h2, one_zpow, one_mul]
-  · rintro (rfl | rfl)
-    · exact one_mem _
-    · exact mem_zpowers _
 
 namespace OI13Ctx
 
@@ -111,7 +99,7 @@ theorem Zs_comm_mem {x s : G} (hx : x ∈ c.Zs) (hs : s ∈ c.Nc) :
           _ = α * s * α⁻¹ * s⁻¹ := by group
       rw [e]
       exact c.comm_alpha_mem hs
-  rw [mem_zpowers_iff_one_or_self c.h.t_sq]
+  rw [mem_zpowers_sq c.h.t_sq]
   exact hdisj
 
 namespace IsRs
@@ -120,13 +108,6 @@ variable {c}
 variable {Rs : Subgroup G} (hR : c.IsRs Rs)
 
 include hR
-
-omit [Finite G] hR in
-theorem conj_inv_mem {n s : G} (hn : n ∈ normalizer (Rs : Set G)) (hs : s ∈ Rs) :
-    n⁻¹ * s * n ∈ Rs := by
-  apply (mem_normalizer_iff.1 hn (n⁻¹ * s * n)).2
-  rw [show n * (n⁻¹ * s * n) * n⁻¹ = s by group]
-  exact hs
 
 theorem rho_eq_one_of_comm {n : G} (hn : n ∈ Rs ⊓ c.N1)
     (hcomm : ∀ s ∈ Rs, n * s * n⁻¹ * s⁻¹ = 1 ∨ n * s * n⁻¹ * s⁻¹ = t) :
@@ -184,7 +165,7 @@ theorem rho_eq_one_of_comm {n : G} (hn : n ∈ Rs ⊓ c.N1)
 theorem Z2_le {n : G} (hn : n ∈ Rs) (hcomm : ∀ s ∈ Rs, n * s * n⁻¹ * s⁻¹ ∈ zpowers t) :
     n ∈ c.Zs := by
   have hcomm' : ∀ s ∈ Rs, n * s * n⁻¹ * s⁻¹ = 1 ∨ n * s * n⁻¹ * s⁻¹ = t :=
-    fun s hs => (mem_zpowers_iff_one_or_self c.h.t_sq).1 (hcomm s hs)
+    fun s hs => (mem_zpowers_sq c.h.t_sq).1 (hcomm s hs)
   by_cases hnN : n ∈ c.N1
   · have hnR : n ∈ Rs ⊓ c.N1 := ⟨hn, hnN⟩
     have hρ := hR.rho_eq_one_of_comm hnR hcomm'
@@ -223,7 +204,7 @@ theorem normalizer_t {n : G} (hn : n ∈ normalizer (Rs : Set G)) : n * t * n⁻
   have huR : n * t * n⁻¹ ∈ Rs := (mem_normalizer_iff.1 hn t).1 ht
   have hcomm_u : ∀ s ∈ Rs, (n * t * n⁻¹) * s * (n * t * n⁻¹)⁻¹ = s := by
     intro s hs
-    have hs' : n⁻¹ * s * n ∈ Rs := IsRs.conj_inv_mem hn hs
+    have hs' : n⁻¹ * s * n ∈ Rs := conj_inv_mem_of_mem_normalizer hn hs
     have hts' : (n⁻¹ * s * n) * t = t * (n⁻¹ * s * n) := by
       have h := c.Nc_t (hR.le_Nc hs')
       calc (n⁻¹ * s * n) * t = ((n⁻¹ * s * n) * t * (n⁻¹ * s * n)⁻¹) * (n⁻¹ * s * n) := by group
@@ -256,12 +237,12 @@ theorem normalizer_Zs {n x : G} (hn : n ∈ normalizer (Rs : Set G)) (hx : x ∈
     n * x * n⁻¹ ∈ c.Zs := by
   obtain ⟨hxR, hcomm⟩ := (hR.mem_Zs_iff).1 hx
   refine (hR.mem_Zs_iff).2 ⟨(mem_normalizer_iff.1 hn x).1 hxR, fun s hs => ?_⟩
-  have hs' : n⁻¹ * s * n ∈ Rs := IsRs.conj_inv_mem hn hs
+  have hs' : n⁻¹ * s * n ∈ Rs := conj_inv_mem_of_mem_normalizer hn hs
   have key : n * x * n⁻¹ * s * (n * x * n⁻¹)⁻¹ * s⁻¹ =
       n * (x * (n⁻¹ * s * n) * x⁻¹ * (n⁻¹ * s * n)⁻¹) * n⁻¹ := by
     group
   rw [key]
-  rcases (mem_zpowers_iff_one_or_self c.h.t_sq).1 (hcomm _ hs') with h | h
+  rcases (mem_zpowers_sq c.h.t_sq).1 (hcomm _ hs') with h | h
   · rw [h, mul_one, mul_inv_cancel]
     exact one_mem _
   · rw [h, hR.normalizer_t hn]

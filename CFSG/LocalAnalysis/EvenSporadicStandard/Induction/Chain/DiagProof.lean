@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Induction.Chain.DiagSetup
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Induction.Chain.DiagT
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Induction.Chain.DiagDef
+import CFSG.Mathlib.GroupTheory.IsPerfect
 
 public section
 
@@ -37,7 +38,7 @@ theorem diagData_all (H : Type) [Group H] [Finite H] : DiagData H := by
     refine Subgroup.mem_center_iff.2 fun g => Subtype.ext ?_
     exact Subgroup.mem_centralizer_iff.1 hxC g g.2
   refine ⟨ν.range, Group.IsPerfect.range ν, hDN, ?_, ?_⟩
-  · obtain ⟨e₁⟩ := cqEquiv_of_central_cover ν.rangeRestrict ν.rangeRestrict_surjective hker
+  · obtain ⟨e₁⟩ := cqEquiv_of_cover ν.rangeRestrict ν.rangeRestrict_surjective hker
     obtain ⟨e₂⟩ := hAiso
     exact ⟨e₁.symm.trans e₂⟩
   · by_cases hAt : A.map (MulAut.conj t).toMonoidHom ∈ orbitSet N₀ A

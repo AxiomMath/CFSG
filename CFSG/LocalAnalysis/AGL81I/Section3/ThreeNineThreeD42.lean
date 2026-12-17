@@ -22,7 +22,7 @@ theorem D42Over.exists_conj_kA_kB
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
   have ht3 : t ^ 3 = 1 := ht ▸ pow_orderOf_eq_one t
   have ht1 : t ≠ 1 := fun h => by rw [h, orderOf_one] at ht; omega
-  obtain ⟨g, hg⟩ := exists_conj_le_sylow hG (Subgroup.zpowers t) (isElemAbelian_zpowers ht3)
+  obtain ⟨g, hg⟩ := exists_conj_le_sylow hG (Subgroup.zpowers t) (Quasithin.isElemAbelian_zpowers_of_pow_eq_one ht3)
   have hmem := hg (g * t * g⁻¹) ⟨t, Subgroup.mem_zpowers t, rfl⟩
   obtain ⟨a, ha, hga⟩ := exists_sylowElems_eq _ hmem
   have hchk : d42ConjCheck = true := Certificates.certificate1322031

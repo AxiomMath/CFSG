@@ -5,6 +5,7 @@ public import CFSG.RankThree.PartOne.SRC.ModelSp4Two
 public import CFSG.RankThree.PartOne.S11c.PlaneSp
 public import CFSG.RankThree.Classical.SteinbergBJSymplecticOrbitGate
 import CFSG.RankThree.PartTwo.Sec13.KF135Fam4L4
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
 
 public section
 
@@ -16,7 +17,7 @@ open CFSG.Assembly.RankThreeEven (projSp)
 open CFSG.Assembly.LowTwoRank (StatedProj StatedSp)
 open CFSG.ComponentClassification.OuterAutomorphisms (inner Outer inner_map_congr)
 open CFSG.RankThree.PartOne.SRC (sp4Emb sp4Emb0 sp4Invol0 sp4Emb_injective sp4Emb0_injective
-  sp4Emb_comm_sp4Emb0 orderOf_sp4Invol0 sp4Emb_comm0 sp4Emb0_comm sq_eq_one_of_mem_center_SL2)
+  sp4Emb_comm_sp4Emb0 orderOf_sp4Invol0 sp4Emb_comm0 sp4Emb0_comm)
 
 variable {S : Type} [Group S] [Finite S] {p : ℕ} {P : Subgroup (MulAut S)} {x u : MulAut S}
   {V : Subgroup (MulAut S)}
@@ -55,7 +56,7 @@ theorem psp4_hyp_false {r : ℕ} [Fact r.Prime] (hr3 : 3 < r)
   by_cases hpq : p ∣ r * (r ^ 2 - 1)
   ·
     refine false_of_two_blocks h (H := Matrix.SpecialLinearGroup (Fin 2) K)
-      (fun c hc => sq_eq_one_of_mem_center_SL2 hc)
+      (fun c hc => sq_eq_one_of_mem_center_SL hc)
       (ψ.symm.toMonoidHom.comp sp4Emb) (ψ.symm.toMonoidHom.comp sp4Emb0)
       (ψ.symm.injective.comp sp4Emb_injective) (ψ.symm.injective.comp sp4Emb0_injective) ?_
       (by rw [card_SL_two, hKf]; exact hpq) (z := ψ.symm sp4Invol0) ?_ ?_ ?_ ?_

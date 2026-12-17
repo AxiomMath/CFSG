@@ -5,6 +5,7 @@ import CFSG.StronglyEmbedded.BenderUnitaryBorel
 import CFSG.SignalizerFunctorTheorem.McBride.Models.NearSolvable.Arith
 import CFSG.Models.BenderSuzuki
 public import CFSG.Adapters.QiuzhenLegacy.BenderSuzuki.Models
+import CFSG.Mathlib.GroupTheory.Sylow
 
 public section
 
@@ -110,7 +111,7 @@ private theorem exists_sylow_card_normalizer_psu {K : Type u} [Field K] [Finite 
     rw [hPU, hstab]
     exact hnormalizer.le
   obtain ⟨S, hSmap⟩ :=
-    exists_sylow_map_eq_of_normalizer_le PU hnormalizer_le
+    exists_sylow_eq_map_of_normalizer_le PU hnormalizer_le
   have hSR : (S : Subgroup G) = R := hSmap.trans hPU
   refine ⟨S, ?_⟩
   rw [hSR, hnormalizer, ← hstab]

@@ -105,17 +105,6 @@ theorem dvd_card_of_nontrivial_pSimple {p : ℕ} (hp : p.Prime) {X : Subgroup G}
   rw [hq]
 
 omit [Finite G] in
-theorem exists_pComponent_of_layer_ne_bot {p : ℕ} {X : Subgroup G} (hne : GLAPLayer p X ≠ ⊥) :
-    ∃ P : Subgroup G, GLAPComponent p X P := by
-  by_contra hcon
-  push Not at hcon
-  apply hne
-  have : {L' | GLAPComponent p X L'} = (∅ : Set (Subgroup G)) :=
-    Set.eq_empty_iff_forall_notMem.2 fun J hJ => hcon J hJ
-  unfold GLAPLayer
-  rw [this, sSup_empty]
-
-omit [Finite G] in
 theorem cs_sup_eq (D D₁ : Subgroup G) : cs (D ⊔ D₁) = cs D₁ ⊓ cs D := by
   apply le_antisymm
   · intro g hg
@@ -146,15 +135,15 @@ theorem exists_pComponent_L₁_cs_D {m p : ℕ} {B : Subgroup G} {x : G} {L D K 
   have hsub : IsSubnormal (L ⊓ (cs D₁ ⊓ cs D)) (cs D₁ ⊓ cs D) := h.tri.comp.2.1.inf_of_le hxD₁
   have hQ' : GLAPComponent p (cs D₁ ⊓ cs D) Q := glaPComponent_of_isSubnormal' hp hsub hQ
   have hQle : Q ≤ GLAPLayer p (cs D₁ ⊓ cs D) := le_sSup hQ'
-  have hbal := hcom.bal hp h.ctx.ctx.ctx.kProper D₁ D (isPGroup_of_isElemAbelian h₁.elem)
-    (isPGroup_of_isElemAbelian h.elem)
-    (fun d hd e he => isElemAbelian_commute h.tri.bmax.1 (h₁.DB hd) (h.DB he))
+  have hbal := hcom.bal hp h.ctx.ctx.ctx.kProper D₁ D (RankThreeTheoremC.isPGroup_of_openIsElemAbelian h₁.elem)
+    (RankThreeTheoremC.isPGroup_of_openIsElemAbelian h.elem)
+    (fun d hd e he => RankThreeUC.S15.tiPair_comm h.tri.bmax.1 (h₁.DB hd) (h.DB he))
   rw [S12.std_layer h₁ hcom] at hbal
   have hne : GLAPLayer p (K₁ ⊓ cs D) ≠ ⊥ := by
     rw [hbal]
     intro h0
     exact glaPComponent_ne_bot' hQ' (le_bot_iff.1 (h0 ▸ hQle))
-  obtain ⟨P, hP⟩ := exists_pComponent_of_layer_ne_bot hne
+  obtain ⟨P, hP⟩ := MovingAround.Inputs2711.exists_glaPComponent_of_ne_bot hne
   have hcsx : cs D ≤ cx x := Subgroup.centralizer_le (Set.singleton_subset_iff.2 h.xD)
   have hle : L₁ ⊓ cs D ≤ L₁ ⊓ cx x := inf_le_inf_left L₁ hcsx
   have hsub2 := hK₁.2.1.inf_of_le hle

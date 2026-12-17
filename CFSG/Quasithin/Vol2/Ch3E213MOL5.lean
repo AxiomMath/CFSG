@@ -4,6 +4,7 @@ public import CFSG.GroupTheory.FrattiniQuotient
 public import CFSG.Quasithin.Background.E2TwoProofDefs
 public import CFSG.Quasithin.Background.E2TwoProofY
 public import CFSG.Quasithin.Vol2.Ch3E213MDefs
+import CFSG.Shared.LocalAnalysis.QuasithinUnique.Defs
 
 public section
 

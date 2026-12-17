@@ -41,16 +41,4 @@ theorem noL2Layer_of_simpleCore {P : Type} [Group P] [Finite P] (ψ : MulAut P) 
   obtain ⟨S, hSn, hsol, hs, hnab, hxS, hSC⟩ := h
   exact noL2Layer_of_simple_normal ψ e S hsol hs hnab hx hxS hSC hkey
 
-theorem exists_noncomm_of_perfect_sub {G : Type*} [Group G] (S : Subgroup G) (hS : S ≠ ⊥)
-    (hperf : ⁅S, S⁆ = S) : ∃ a b : ↥S, a * b ≠ b * a := by
-  by_contra hcon
-  push Not at hcon
-  apply hS
-  rw [← hperf, eq_bot_iff]
-  refine Subgroup.commutator_le.2 fun a ha b hb => ?_
-  have := hcon ⟨a, ha⟩ ⟨b, hb⟩
-  have h1 : a * b = b * a := congrArg Subtype.val this
-  rw [Subgroup.mem_bot]
-  exact commutatorElement_eq_one_iff_mul_comm.2 h1
-
 end CFSG.HardMathSupport.Dickson.Sec6.I923.TriD4A2

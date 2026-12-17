@@ -2,6 +2,9 @@ module
 
 public import CFSG.LocalAnalysis.ComponentInitial.SteinbergCBShearAxis
 public import CFSG.LocalAnalysis.ComponentInitial.PerfectFixedCentralQuotient
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Center_3
 
 public section
 
@@ -218,7 +221,7 @@ theorem central_fusion [Finite G] {g : G} (hg : g⁻¹ * t * g ∈ ({1, t, v, t 
       _ = g⁻¹ * t * g * u := by group
   obtain ⟨c, hc⟩ := MulAction.exists_smul_eq C ((g⁻¹ • Q).subtype hQ'C) (Q.subtype hQC)
   have hk : (c : G) * g⁻¹ ∈ Subgroup.normalizer ((Q : Subgroup G) : Set G) := by
-    refine mem_normalizer_of_forall_conj_mem fun q hq => ?_
+    refine mem_normalizer_of_forall fun q hq => ?_
     have hq' : g⁻¹ * q * g ∈ ((g⁻¹ • Q : Sylow 2 G) : Subgroup G) := by
       rw [Sylow.coe_subgroup_smul, Subgroup.mem_pointwise_smul_iff_inv_smul_mem,
         MulAut.smul_def, MulAut.conj_inv_apply, inv_inv]
@@ -381,7 +384,7 @@ theorem mem_normalizer_of_translation [Finite G] (hDQ : D ≤ (Q : Subgroup G))
     (hkA : k ∈ A) (hf₁ : f₁ ∈ ({1, t, v, t * v} : Set G))
     (hk : ∀ f ∈ ({1, t, v, t * v} : Set G), k * (y * f) * k⁻¹ = y * (f₁ * f)) :
     k ∈ Subgroup.normalizer (D : Set G) := by
-  refine mem_normalizer_of_forall_conj_mem fun d hd => ?_
+  refine mem_normalizer_of_forall fun d hd => ?_
   rcases h.mem_cases_of_small hDQ hyD hyA hB hd with hdF | ⟨f, hf, rfl⟩
   · rw [h.comm k hkA d (h.F_mem_A hdF), mul_inv_cancel_right]
     exact hd
@@ -614,7 +617,7 @@ theorem centric_conclusions [Finite G] {D : Subgroup G} (hDQ : D ≤ (Q : Subgro
         _ = n * (t * (n⁻¹ * d * n)) * n⁻¹ := by rw [hcomm]
         _ = n * t * n⁻¹ * d := by group
     · ext z
-      rw [mem_map_center_iff, hcenter, ← SetLike.mem_coe, hFset]
+      rw [Quasithin.SteinbergBQ.mem_map_center_subtype, hcenter, ← SetLike.mem_coe, hFset]
 
 end CyclicFourInversionConfig
 

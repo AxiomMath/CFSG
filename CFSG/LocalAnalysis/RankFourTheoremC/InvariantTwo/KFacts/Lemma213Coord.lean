@@ -2,6 +2,7 @@ module
 
 public import CFSG.GroupTheory.LocalCores.Layer
 public import CFSG.GroupTheory.LocalCores.PrimeSetCore
+import CFSG.Shared.GroupTheory.LocalCores.Components
 
 public section
 
@@ -210,12 +211,8 @@ theorem cjComp_inj (g : K) {C C' : ComponentIndex K} (h : cjComp g C = cjComp g 
     rw [← h] at h1
     simpa [mem_cjComp_iff, mul_assoc] using h1
 
-theorem layer_normal (K : Type*) [Group K] [Finite K] : (layer K).Normal := by
-  have : (layer K).Characteristic := LocalCores.layer_characteristic
-  infer_instance
-
 theorem conj_mem_layer (g : K) {x : K} (hx : x ∈ layer K) : g * x * g⁻¹ ∈ layer K :=
-  (layer_normal K).conj_mem x hx g
+  (ComponentClassification.Asc75T4.layer_normal K).conj_mem x hx g
 
 theorem π_conj (g : K) (C : ComponentIndex K) {x : K} (hx : x ∈ layer K) :
     π hZ (cjComp g C) (g * x * g⁻¹) (conj_mem_layer g hx) = g * π hZ C x hx * g⁻¹ := by

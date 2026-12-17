@@ -2,6 +2,8 @@ module
 
 public import CFSG.Quasithin.EmptyFaithful.Der6CSec
 public import CFSG.Quasithin.EmptyFaithful.S146C7
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Shared.Mathlib.FieldTheory.Normal.Defs_7
 
 public section
 
@@ -59,7 +61,7 @@ theorem exists_fixed_not_centralized_of_irred
         rwa [e] at this⟩
     rw [hW] at hu₀W
     exact wOf_eq_one hUN hu₀W hu₀
-  obtain ⟨u₁, hu₁, hu₁Z⟩ := IsConcreteLE.exists_of_lt hirr.1
+  obtain ⟨u₁, hu₁, hu₁Z⟩ := exists_mem_notMem_of_lt hirr.1
   have hntw : wOf hUN hu₁ ≠ 1 := fun h => hu₁Z (secMk_eq_one_iff.mp (congrArg Subtype.val h))
   have hP2' : IsPGroup 2 ↥ψP.range := hP2.of_surjective ψP.rangeRestrict ψP.rangeRestrict_surjective
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
@@ -131,7 +133,7 @@ theorem stage146D4A6_of (hI : AsI231A6) : Stage146D4A6 := by
     have hKU : K ≤ Subgroup.normalizer (conjClosure (VZ T M) (mcOf T) : Set G) :=
       hKG.trans (le_normalizer_conjClosure _ _)
     have h1 : ⁅conjClosure (VZ T M) (mcOf T), K⁆ ≤ conjClosure (VZ T M) (mcOf T) :=
-      S145.commutator_le_of_le_normalizer hKU
+      commutator_le_left_of_le_normalizer hKU
     have h2 : U₁ ⊔ U₂ ≤ conjClosure (VZ T M) (mcOf T) := by
       rw [← hsup]
       exact sup_le h1 hZU
@@ -143,7 +145,7 @@ theorem stage146D4A6_of (hI : AsI231A6) : Stage146D4A6 := by
   have hcomm : ∀ a ∈ U₁, ∀ b ∈ U₁, a * b * a⁻¹ * b⁻¹ ∈ quasithinOmegaOneCenter T :=
     fun a ha b hb => by
       have e : a * b * a⁻¹ * b⁻¹ = 1 := by
-        rw [isElemAbelian_comm hUab (hU₁U ha) (hU₁U hb)]
+        rw [StandardType.a8nr_comm_of_mem hUab (hU₁U ha) (hU₁U hb)]
         group
       rw [e]
       exact Subgroup.one_mem _

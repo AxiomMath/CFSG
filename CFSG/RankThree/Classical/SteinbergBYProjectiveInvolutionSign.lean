@@ -5,8 +5,7 @@ public import Mathlib.GroupTheory.SpecificGroups.Quaternion
 public import CFSG.CharacterTheory.Semidihedral.DihedralQuaternion
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.External.Huppert.IV.Basic
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.External.Huppert.IV.theorem_3_3
-public import Certificates.Certificate1
-public import Certificates.Certificate2
+import CFSG.Mathlib.Data.Matrix.Basic
 
 public section
 
@@ -24,12 +23,12 @@ theorem exists_cyclic_vector {Z : Matrix (Fin 2) (Fin 2) F}
   by_contra h
   push Not at h
   obtain ⟨a, ha⟩ := LinearMap.exists_eq_smul_id_of_forall_notLinearIndependent
-    (f := Matrix.toLin' Z) (fun v => by simpa [Matrix.toLin'_apply] using h v)
+    (f := Matrix.toLin' Z) (fun v => by simpa [Matrix.toLin'_apply', Matrix.mulVecLin_apply] using h v)
   apply hZ a
   apply Matrix.toLin'.injective
   rw [ha]
   ext v i
-  simp [Matrix.toLin'_apply, Matrix.scalar_apply, Pi.single_apply]
+  simp [Matrix.toLin'_apply', Matrix.scalar_apply, Pi.single_apply]
 
 theorem eq_zero_of_mulVec_cyclic {Z C : Matrix (Fin 2) (Fin 2) F} {v : Fin 2 → F}
     (hv : LinearIndependent F ![v, Z *ᵥ v]) (h1 : C *ᵥ v = 0) (h2 : C *ᵥ (Z *ᵥ v) = 0) :
@@ -41,8 +40,8 @@ theorem eq_zero_of_mulVec_cyclic {Z C : Matrix (Fin 2) (Fin 2) F} {v : Fin 2 →
   apply LinearMap.ext_on_range hspan
   intro i
   fin_cases i
-  · simpa [Matrix.toLin'_apply] using h1
-  · simpa [Matrix.toLin'_apply] using h2
+  · simpa [Matrix.toLin'_apply', Matrix.mulVecLin_apply] using h1
+  · simpa [Matrix.toLin'_apply', Matrix.mulVecLin_apply] using h2
 
 theorem exists_eq_add_of_cyclic {Z : Matrix (Fin 2) (Fin 2) F} {v : Fin 2 → F}
     (hv : LinearIndependent F ![v, Z *ᵥ v]) (w : Fin 2 → F) :
@@ -57,10 +56,6 @@ theorem exists_eq_add_of_cyclic {Z : Matrix (Fin 2) (Fin 2) F} {v : Fin 2 → F}
     exact Submodule.mem_top
   obtain ⟨a, b, hab⟩ := Submodule.mem_span_pair.mp hw
   exact ⟨a, b, hab.symm⟩
-
-theorem scalar_two_mulVec (c : F) (w : Fin 2 → F) : Matrix.scalar (Fin 2) c *ᵥ w = c • w := by
-  ext i
-  fin_cases i <;> simp [Matrix.mulVec, dotProduct, Matrix.scalar_apply, Matrix.diagonal]
 
 theorem exists_eq_scalar_add_smul_of_commute {Z B : Matrix (Fin 2) (Fin 2) F}
     (hZ : ∀ c : F, Z ≠ Matrix.scalar (Fin 2) c) (hBZ : B * Z = Z * B) :
@@ -100,10 +95,6 @@ theorem exists_sq_eq_scalar_of_anticommute {Z A : Matrix (Fin 2) (Fin 2) F} {c :
         Matrix.mulVec_smul, Matrix.mulVec_smul, hAZv, hab, scalar_two_mulVec]
       module
   exact sub_eq_zero.mp hC
-
-theorem mul_scalar_two (M : Matrix (Fin 2) (Fin 2) F) (a : F) :
-    M * Matrix.scalar (Fin 2) a = a • M := by
-  rw [Matrix.scalar_apply, ← Matrix.smul_one_eq_diagonal, Matrix.mul_smul, Matrix.mul_one]
 
 theorem scalar_two_mul (M : Matrix (Fin 2) (Fin 2) F) (a : F) :
     Matrix.scalar (Fin 2) a * M = a • M := by
@@ -257,12 +248,6 @@ theorem projInvolutionSign_spec (hF : ringChar F ≠ 2) {A Z : GL (Fin 2) F}
     simp
 
 omit [Finite F] in
-theorem exists_lift_of_mem_coordinateD {d : Equiv.Perm (Omega F)} (hd : d ∈ coordinateD F) :
-    ∃ A : GL (Fin 2) F, coordinateGLAction F A = d := by
-  rw [← (linear_two_projective_identification F).2.2.2.2.1] at hd
-  exact hd
-
-omit [Finite F] in
 theorem coordinateGLAction_mem_coordinateD (A : GL (Fin 2) F) :
     coordinateGLAction F A ∈ coordinateD F := by
   rw [← (linear_two_projective_identification F).2.2.2.2.1]
@@ -284,7 +269,7 @@ theorem lift_conditions_of_involution {z : coordinateD F} (hz : orderOf z = 2) {
   toFun d := projInvolutionSign (z : Equiv.Perm (Omega F)) ((d : coordinateD F) :
     Equiv.Perm (Omega F))
   map_one' := by
-    obtain ⟨Z, hZ⟩ := exists_lift_of_mem_coordinateD z.2
+    obtain ⟨Z, hZ⟩ := Semidihedral.Principal.exists_coordinateGLAction_eq z.2
     obtain ⟨h1, h2⟩ := lift_conditions_of_involution hz hZ
     have hspec := projInvolutionSign_spec hF (A := 1) h1 h2 (by rw [map_one, one_mul, mul_one])
     rw [hZ, map_one] at hspec
@@ -293,10 +278,10 @@ theorem lift_conditions_of_involution {z : coordinateD F} (hz : orderOf z = 2) {
     rw [← hspec]
     simp
   map_mul' d₁ d₂ := by
-    obtain ⟨Z, hZ⟩ := exists_lift_of_mem_coordinateD z.2
+    obtain ⟨Z, hZ⟩ := Semidihedral.Principal.exists_coordinateGLAction_eq z.2
     obtain ⟨h1, h2⟩ := lift_conditions_of_involution hz hZ
-    obtain ⟨A₁, hA₁⟩ := exists_lift_of_mem_coordinateD ((d₁ : coordinateD F)).2
-    obtain ⟨A₂, hA₂⟩ := exists_lift_of_mem_coordinateD ((d₂ : coordinateD F)).2
+    obtain ⟨A₁, hA₁⟩ := Semidihedral.Principal.exists_coordinateGLAction_eq ((d₁ : coordinateD F)).2
+    obtain ⟨A₂, hA₂⟩ := Semidihedral.Principal.exists_coordinateGLAction_eq ((d₂ : coordinateD F)).2
     have hc : ∀ (d : Subgroup.centralizer ({z} : Set (coordinateD F))) (A : GL (Fin 2) F),
         coordinateGLAction F A = ((d : coordinateD F) : Equiv.Perm (Omega F)) →
         coordinateGLAction F A * coordinateGLAction F Z =
@@ -366,7 +351,7 @@ theorem mem_ker_projInvolutionSignHom_iff (hF : ringChar F ≠ 2) {z : coordinat
     (d : Subgroup.centralizer ({z} : Set (coordinateD F))) :
     d ∈ (projInvolutionSignHom hF z hz).ker ↔ ∃ A : GL (Fin 2) F,
       coordinateGLAction F A = ((d : coordinateD F) : Equiv.Perm (Omega F)) ∧ A * Z = Z * A := by
-  obtain ⟨A, hA⟩ := exists_lift_of_mem_coordinateD (d : coordinateD F).2
+  obtain ⟨A, hA⟩ := Semidihedral.Principal.exists_coordinateGLAction_eq (d : coordinateD F).2
   have hspec := projInvolutionSignHom_spec hF hz d hA hZ
   rw [MonoidHom.mem_ker]
   constructor
@@ -393,7 +378,7 @@ theorem ker_projInvolutionSignHom_commute (hF : ringChar F ≠ 2) {z : coordinat
     (hz : orderOf z = 2) {d₁ d₂ : Subgroup.centralizer ({z} : Set (coordinateD F))}
     (h₁ : d₁ ∈ (projInvolutionSignHom hF z hz).ker)
     (h₂ : d₂ ∈ (projInvolutionSignHom hF z hz).ker) : d₁ * d₂ = d₂ * d₁ := by
-  obtain ⟨Z, hZ⟩ := exists_lift_of_mem_coordinateD z.2
+  obtain ⟨Z, hZ⟩ := Semidihedral.Principal.exists_coordinateGLAction_eq z.2
   obtain ⟨h1, h2⟩ := lift_conditions_of_involution hz hZ
   have hZs := ne_scalar_of_not_mem_center (lift_of_projective_involution h1 h2).2
   obtain ⟨A₁, hA₁, c₁⟩ := (mem_ker_projInvolutionSignHom_iff hF hz hZ d₁).mp h₁
@@ -417,11 +402,11 @@ theorem ker_projInvolutionSignHom_commute (hF : ringChar F ≠ 2) {z : coordinat
 theorem orderOf_eq_two_of_not_mem_ker (hF : ringChar F ≠ 2) {z : coordinateD F}
     (hz : orderOf z = 2) {d : Subgroup.centralizer ({z} : Set (coordinateD F))}
     (hd : d ∉ (projInvolutionSignHom hF z hz).ker) : orderOf d = 2 := by
-  obtain ⟨Z, hZ⟩ := exists_lift_of_mem_coordinateD z.2
+  obtain ⟨Z, hZ⟩ := Semidihedral.Principal.exists_coordinateGLAction_eq z.2
   obtain ⟨h1, h2⟩ := lift_conditions_of_involution hz hZ
   obtain ⟨⟨c, hc⟩, hZc⟩ := lift_of_projective_involution h1 h2
   have hZs := ne_scalar_of_not_mem_center hZc
-  obtain ⟨A, hA⟩ := exists_lift_of_mem_coordinateD (d : coordinateD F).2
+  obtain ⟨A, hA⟩ := Semidihedral.Principal.exists_coordinateGLAction_eq (d : coordinateD F).2
   have hspec := projInvolutionSignHom_spec hF hz d hA hZ
   have hneg : projInvolutionSignHom hF z hz d = -1 := by
     rcases Int.units_eq_one_or (projInvolutionSignHom hF z hz d) with h | h

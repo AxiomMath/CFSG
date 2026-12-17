@@ -3,6 +3,8 @@ module
 public import CFSG.ClassicalInvolution.Q3.Q3PlanParamsComp
 public import CFSG.ClassicalInvolution.Q3.ModelOddCentralizerPSLDiag
 public import CFSG.ClassicalInvolution.Q3.Q3PlanParams
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -75,7 +77,7 @@ theorem sl_commute_of_isSubnormal_std (h4 : 4 ≤ Nat.card F) (h2 : (2 : F) ≠ 
     intro x
     rw [Matrix.mul_neg, Matrix.neg_mul, neg_inj]
   have hNC : N ≤ Subgroup.centralizer ({g} : Set SL(n, F)) :=
-    CFSG.ClassicalInvolution.isSubnormal_le hNs
+    Open.IsSubnormal.le hNs
   have key : ∀ (A : Subgroup SL(n, F)) (k : ℕ) (e : SL(k, F) ≃* A),
       A ≤ Subgroup.centralizer ({g} : Set SL(n, F)) →
       (∀ c ∈ Subgroup.centralizer ({g} : Set SL(n, F)), ∀ x ∈ A, c * x * c⁻¹ ∈ A) →
@@ -83,9 +85,9 @@ theorem sl_commute_of_isSubnormal_std (h4 : 4 ≤ Nat.card F) (h2 : (2 : F) ≠ 
     intro A k e hAC hAn x hx a ha
     by_cases hk : 2 ≤ k
     · have hq : CFSG.Open.IsQuasisimple ↥A :=
-        CFSG.ComponentClassification.Components.quasisimple_of_equiv e.symm
+        Open.IsQuasisimple.of_mulEquiv e.symm
           (open_isQuasisimple_sl (F := F) hk h4)
-      exact commute_of_isSubnormal_of_isSolvable hq hAC (le_normalizer_of_forall_conj_mem hAn)
+      exact commute_of_isSubnormal_of_isSolvable hq hAC (le_normalizer_of_forall_conj hAn)
         hNs hsolv x hx a ha
     · have : Subsingleton SL(k, F) := subsingleton_sl_of_le_one (by omega)
       obtain ⟨u, hu⟩ := e.surjective ⟨a, ha⟩
@@ -182,7 +184,7 @@ theorem sl_commute_of_isSubnormal (h4 : 4 ≤ Nat.card F) (h2 : (2 : F) ≠ 0) {
   have hNs' : IsSubnormal (N.map (MulAut.conj P⁻¹).toMonoidHom)
       (Subgroup.centralizer ({g} : Set SL(n, F))) := by
     have h1 := CFSG.ClassicalInvolution.isSubnormal_map_conj hNs P⁻¹
-    rwa [map_centralizer_singleton_mulEquiv₃ (MulAut.conj P⁻¹) w, hconj] at h1
+    rwa [lmap_centralizer (MulAut.conj P⁻¹) w, hconj] at h1
   have hsolv' : Group.IsSolvable ↥(N.map (MulAut.conj P⁻¹).toMonoidHom) :=
     Group.isSolvable_of_surjective (f := (Subgroup.equivMapOfInjective N _ hinj).toMonoidHom)
       (Subgroup.equivMapOfInjective N _ hinj).surjective

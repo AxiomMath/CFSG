@@ -99,3 +99,35 @@ theorem inf_eq_inf_normalizer_of_isTISetIn {H M V U : Subgroup G} (hVM : IsTISet
   exact this.2
 
 end CFSG.Quasithin
+
+end
+
+namespace CFSG.Quasithin.H13.Lem3313F
+open CFSG.Quasithin
+open scoped IsMulCommutative Pointwise commutatorElement
+variable {G : Type} [Group G] [Finite G]
+
+public theorem _root_.CFSG.Quasithin.exists_isHStar_of_inH {T M H : Subgroup G} (hH : InH T H) (hHM : ¬ H ≤ M) :
+    ∃ H' : Subgroup G, IsHStar T M H' := by
+  obtain ⟨H', ⟨hH1, hH2⟩, hmin⟩ := WellFounded.has_min wellFounded_lt
+    {X : Subgroup G | InH T X ∧ ¬ X ≤ M} ⟨H, hH, hHM⟩
+  refine ⟨H', hH1, hH2, fun Y hY hYH hYM => ?_⟩
+  by_contra hne
+  exact hmin Y ⟨hY, hYM⟩ (lt_of_le_of_ne hYH hne)
+
+end CFSG.Quasithin.H13.Lem3313F
+
+namespace CFSG.Quasithin.H13.L1295
+open CFSG.Quasithin
+open scoped IsMulCommutative commutatorElement
+variable {G : Type} [Group G] [Finite G]
+
+public theorem _root_.CFSG.Quasithin.H13.A5.exists_isHStar_le' {T M X : Subgroup G} (hX : InH T X) (hXM : ¬ X ≤ M) :
+    ∃ H₁ : Subgroup G, IsHStar T M H₁ ∧ H₁ ≤ X := by
+  obtain ⟨H₁, hH₁⟩ := (Set.toFinite {Y : Subgroup G | InH T Y ∧ Y ≤ X ∧ ¬ Y ≤ M}).exists_minimal
+    ⟨X, hX, le_rfl, hXM⟩
+  obtain ⟨hin, hle, hnM⟩ := hH₁.prop
+  refine ⟨H₁, ⟨hin, hnM, fun Y hY hYH hYM => ?_⟩, hle⟩
+  exact hH₁.eq_of_le ⟨hY, hYH.trans hle, hYM⟩ hYH
+
+end CFSG.Quasithin.H13.L1295

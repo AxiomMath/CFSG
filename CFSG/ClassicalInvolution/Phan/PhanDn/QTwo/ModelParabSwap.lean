@@ -6,9 +6,9 @@ public import CFSG.ClassicalInvolution.Phan.PhanDn.StdFamilyGood
 public import CFSG.LocalAnalysis.StandardType.GGQTwoDModelDefs
 public import CFSG.LocalAnalysis.StandardType.GGQTwoDModelCommute
 public import CFSG.LieType.Universal.Spin.Roots.TypeD
-public import CFSG.ClassicalInvolution.Models.LinearPairs
 public import CFSG.ClassicalInvolution.Phan.PhanDn.ChamberMoves
 public import CFSG.LocalAnalysis.StandardType.PhanEBridgeGeom
+public import CFSG.ClassicalInvolution.Models.LinearPairs.Intrinsic
 
 public section
 
@@ -79,7 +79,7 @@ theorem qTwoForkSwap_coxeter (m : ℕ) (hm : 3 ≤ m) (i j : Fin (m + 1)) :
     rw [qtwoLabel_self (m + 1) (qTwoForkSwap m hm i), qtwoLabel_self (m + 1) i]
   · have hsij : qTwoForkSwap m hm i ≠ qTwoForkSwap m hm j := fun h =>
       hij ((qTwoForkSwap m hm).injective h)
-    rcases ggCoxeterMatrixD_two_or_three i j hij with h2 | h3
+    rcases ggCoxeterMatrixD_simplyLaced i j hij with h2 | h3
     · have h2' : CFSG.StandardType.ggCoxeterMatrixD (m + 1)
           (qTwoForkSwap m hm i) (qTwoForkSwap m hm j) = 2 := by
         rw [qtwoLabel_two_iff hm _ _ hsij, qTwoForkSwap_edge_iff]

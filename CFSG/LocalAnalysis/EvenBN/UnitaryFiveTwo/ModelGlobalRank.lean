@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.EvenBN.UnitaryFiveTwo.ModelGlobalAut
 public import CFSG.RankThree.PartOne.U5K.Hyp.Coord
 import all CFSG.Fischer.F4
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -105,13 +107,10 @@ theorem exists_conj_le_Ssub {E : Subgroup SU52} (hE : IsPGroup 2 E) :
   rw [← hP₀, ← hg, Sylow.coe_subgroup_smul]
   exact (Subgroup.mem_smul_pointwise_iff_exists _ _ _).2 ⟨x, hP hx, rfl⟩
 
-theorem isPGroup_two_of_sq {X : Type*} [Group X] {E : Subgroup X} (hs : ∀ x ∈ E, x * x = 1) :
-    IsPGroup 2 E := fun x => ⟨1, Subtype.ext (by rw [pow_one, coe_pow, sq, hs x x.2, coe_one])⟩
-
 theorem card_le_of_elemAb_SU52 {E : Subgroup SU52} (hc : ∀ x ∈ E, ∀ y ∈ E, x * y = y * x)
     (hs : ∀ x ∈ E, x * x = 1) :
     Nat.card E ≤ 16 ∧ (16 ≤ Nat.card E → ∃ g : SU52, E.map (MulAut.conj g).toMonoidHom = Fsub) := by
-  obtain ⟨g, hg⟩ := exists_conj_le_Ssub (isPGroup_two_of_sq hs)
+  obtain ⟨g, hg⟩ := exists_conj_le_Ssub (isPGroup_of_mul_self hs)
   have hcard : Nat.card (E.map (MulAut.conj g).toMonoidHom) = Nat.card E :=
     Subgroup.card_map_of_injective (MulAut.conj g).injective
   have hc' : ∀ x ∈ E.map (MulAut.conj g).toMonoidHom, ∀ y ∈ E.map (MulAut.conj g).toMonoidHom,
@@ -127,9 +126,9 @@ theorem card_le_of_elemAb_SU52 {E : Subgroup SU52} (hc : ∀ x ∈ E, ∀ y ∈ 
   exact eq_Fsub_of_elemAb_Ssub hg hc' hs' (by rw [hcard]; exact h16)
 
 theorem x₄SU_zero_one_mem_Fsub (h : (0 : F4) * bar 0 = 1 + bar 1) : x₄SU 0 1 h ∈ Fsub :=
-  mem_sup_right ⟨0, 1, rfl, rfl⟩
+  Subgroup.mem_sup_right ⟨0, 1, rfl, rfl⟩
 
-theorem x₃SU_mem_Fsub (a : F4) : x₃SU a ∈ Fsub := mem_sup_left (mem_sup_right (x₃SU_mem a))
+theorem x₃SU_mem_Fsub (a : F4) : x₃SU a ∈ Fsub := Subgroup.mem_sup_left (Subgroup.mem_sup_right (x₃SU_mem a))
 
 theorem zero_one_rel : (0 : F4) * bar 0 = 1 + bar 1 := by
   rw [bar_apply, bar_apply]
@@ -218,7 +217,7 @@ theorem card_le_of_elemAb_mulAut {E : Subgroup (MulAut SU52)}
   by_cases h8 : Nat.card E₁ ≤ 8
   · omega
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  obtain ⟨k, hk⟩ := (isPGroup_two_of_sq hE₁s).exists_card_eq
+  obtain ⟨k, hk⟩ := (isPGroup_of_mul_self hE₁s).exists_card_eq
   have hk4 : k = 4 := by
     rw [hk] at h16 h8
     have h1 : k ≤ 4 := by

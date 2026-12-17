@@ -44,7 +44,7 @@ theorem hdt_six3 (c : TCtx3 .POmegaOdd (1 + 5) Ω K z) (nd : DNodes3 (1 + 5) Ω 
     (hN5 : ∃ W, LinearBlockStandardPair 𝔽₃ W (nd.J ⟨1 + 4, by omega⟩) N) : ChainDT3 1 Rz := by
   classical
   have h2 : (2 : 𝔽₃) ≠ 0 := two_ne_zero_gf3
-  have hodd : Odd (Nat.card 𝔽₃) := odd_gf3
+  have hodd : Odd (Nat.card 𝔽₃) := Quasithin.Ch3E213M.OLB.odd_card_gf3
   have cq := centralQuot3_odd (m := 1 + 5) (by omega)
   have hdimV : 9 ≤ Module.finrank 𝔽₃ (Fin (1 + 5) ⊕ Fin (1 + 5) ⊕ Unit → 𝔽₃) := by
     rw [finrank_odd]
@@ -57,10 +57,10 @@ theorem hdt_six3 (c : TCtx3 .POmegaOdd (1 + 5) Ω K z) (nd : DNodes3 (1 + 5) Ω 
   obtain ⟨W4, hW4⟩ := hN4
   obtain ⟨W5, hW5⟩ := hN5
   have hn4N : ¬ Commutes N (nd.J ⟨4, by omega⟩) := fun h =>
-    not_commutes_of_linearBlockStandardPair hW4 (commutes_symm h)
+    not_commutes_of_linearBlockStandardPair hW4 (Commutes.symm h)
   have hN4ne : N ≠ nd.J ⟨4, by omega⟩ := fun h => ne_of_linearBlockStandardPair hW4 h.symm
   have hn5N : ¬ Commutes N (nd.J ⟨5, by omega⟩) := fun h =>
-    not_commutes_of_linearBlockStandardPair hW5 (commutes_symm h)
+    not_commutes_of_linearBlockStandardPair hW5 (Commutes.symm h)
   have hN5ne : N ≠ nd.J ⟨5, by omega⟩ := fun h => ne_of_linearBlockStandardPair hW5 h.symm
   have hN2ne : N ≠ nd.J ⟨2, by omega⟩ := fun h => by
     have := hNc ⟨2, by omega⟩ (by norm_num)

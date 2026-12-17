@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.RankThreeTheoremC.Bal3Lemma2_1Defs
 public import CFSG.LocalAnalysis.RankThreeTheoremC.ReducedLayer
 public import CFSG.LocalAnalysis.AGLEmbedding.CentralComponent
 public import CFSG.LocalAnalysis.AGLEmbedding.ConstrainedSL
+import CFSG.Shared.LocalAnalysis.SectionRank.PRank
 
 public section
 

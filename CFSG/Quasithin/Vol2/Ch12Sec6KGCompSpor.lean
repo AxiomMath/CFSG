@@ -3,6 +3,8 @@ module
 public import CFSG.Quasithin.Vol2.Ch12Sec6KGCompL3Small
 public import CFSG.Quasithin.Vol2.Ch12Sec6KGCompHatA6
 public import CFSG.LocalAnalysis.QuasithinUnique.Ch1.Lemma115Sporadic
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 
@@ -19,46 +21,9 @@ section Transport
 
 variable {M M' : Type} [Group M] [Group M']
 
-theorem center_eq_bot_of_mulEquiv (e : M ≃* M') (h : Subgroup.center M' = ⊥) :
-    Subgroup.center M = ⊥ := by
-  rw [eq_bot_iff]
-  intro z hz
-  have hz' : e z ∈ Subgroup.center M' := Subgroup.mem_center_iff.mpr fun g => by
-    obtain ⟨x, rfl⟩ := e.surjective g
-    rw [← map_mul, ← map_mul, Subgroup.mem_center_iff.mp hz x]
-  rw [h, Subgroup.mem_bot] at hz'
-  rw [Subgroup.mem_bot]
-  exact e.injective (hz'.trans (map_one e).symm)
-
-theorem exists_elemAbelian_nine_of_mulEquiv (e : M ≃* M')
-    (h : ∃ E : Subgroup M', IsElemAbelian 3 E ∧ Nat.card E = 9) :
-    ∃ E : Subgroup M, IsElemAbelian 3 E ∧ Nat.card E = 9 := by
-  obtain ⟨E, hE, h9⟩ := h
-  exact ⟨E.map e.symm.toMonoidHom, isElemAbelian_map _ hE,
-    by rw [Subgroup.card_map_of_injective e.symm.injective, h9]⟩
-
-theorem card_map_mulAut_congr (e : M ≃* M') (Pb : Subgroup (MulAut M)) :
-    Nat.card (Pb.map (MulAut.congr e).toMonoidHom) = Nat.card Pb :=
-  Subgroup.card_map_of_injective (MulAut.congr e).injective
-
 end Transport
 
 section Generic
-
-theorem card_centralizer_subtype_inf {G : Type*} [Group G] (H : Subgroup G) (t : H) :
-    Nat.card (Subgroup.centralizer ({t} : Set H)) =
-      Nat.card ↥(H ⊓ Subgroup.centralizer ({(t : G)} : Set G)) := by
-  have hmap : (Subgroup.centralizer ({t} : Set H)).map H.subtype =
-      H ⊓ Subgroup.centralizer ({(t : G)} : Set G) := by
-    ext x
-    simp only [Subgroup.mem_map, Subgroup.mem_inf, Subgroup.mem_centralizer_singleton_iff,
-      Subgroup.coe_subtype]
-    constructor
-    · rintro ⟨y, hy, rfl⟩
-      exact ⟨y.2, congrArg Subtype.val hy⟩
-    · rintro ⟨hx, hxt⟩
-      exact ⟨⟨x, hx⟩, Subtype.ext hxt, rfl⟩
-  rw [← hmap, Subgroup.card_map_of_injective H.subtype_injective]
 
 theorem card_inf_centralizer_conj {G : Type*} [Group G] (H : Subgroup G) {g : G} (hg : g ∈ H)
     (t : G) : Nat.card ↥(H ⊓ Subgroup.centralizer ({g * t * g⁻¹} : Set G)) =
@@ -81,38 +46,6 @@ theorem card_inf_centralizer_conj {G : Type*} [Group G] (H : Subgroup G) {g : G}
         _ = t * (g⁻¹ * x * g) := by group
   rw [← hmap, Subgroup.card_map_of_injective (f := (MulAut.conj g).toMonoidHom)
     (MulAut.conj g).injective]
-
-theorem isElemAbelian_closure_pair {G : Type*} [Group G] {a b : G} (ha : a ^ 3 = 1)
-    (hb : b ^ 3 = 1) (hab : Commute a b) :
-    IsElemAbelian 3 (Subgroup.closure ({a, b} : Set G)) := by
-  have hpw : ({a, b} : Set G).Pairwise Commute := by
-    intro x hx y hy _
-    rcases hx with rfl | rfl <;> rcases hy with rfl | rfl
-    · exact Commute.refl _
-    · exact hab
-    · exact hab.symm
-    · exact Commute.refl _
-  have hc := Subgroup.isMulCommutative_closure hpw
-  refine ⟨hc, fun x hx => ?_⟩
-  induction hx using Subgroup.closure_induction with
-  | mem y hy =>
-    rcases hy with rfl | rfl
-    · exact ha
-    · exact hb
-  | one => exact one_pow 3
-  | mul x y hx hy ihx ihy =>
-    have hxy : Commute x y := congrArg Subtype.val (hc.is_comm.comm ⟨x, hx⟩ ⟨y, hy⟩)
-    rw [hxy.mul_pow, ihx, ihy, one_mul]
-  | inv x hx ihx => rw [inv_pow, ihx, inv_one]
-
-theorem center_eq_bot_of_simple_of_not_prime {M : Type*} [Group M] [IsSimpleGroup M]
-    (hM : ¬ (Nat.card M).Prime) : Subgroup.center M = ⊥ := by
-  rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal (Subgroup.center M) with h | h
-  · exact h
-  · exfalso
-    have : IsMulCommutative M :=
-      ⟨⟨fun a b => (Subgroup.mem_center_iff.mp (h ▸ Subgroup.mem_top b : b ∈ _) a)⟩⟩
-    exact hM (Group.is_simple_iff_prime_card.mp inferInstance)
 
 variable {M : Type} [Group M]
 
@@ -140,7 +73,7 @@ theorem noTwoCentralNine_of_reps {G : Type} [Group G] {P R : Subgroup G} (hPR : 
   intro t ht hi h9
   obtain ⟨r, hr, g, hg, htr⟩ := hcov t (hPR t.2) (by rw [Subgroup.orderOf_coe]; exact ht)
   have hC : Nat.card (Subgroup.centralizer ({t} : Set ↥P)) = c r := by
-    rw [card_centralizer_subtype_inf, htr, card_inf_centralizer_conj P hg, hcard r hr]
+    rw [card_centralizer_subgroup, htr, card_inf_centralizer_conj P hg, hcard r hr]
   have hmul := Subgroup.card_mul_index (Subgroup.centralizer ({t} : Set ↥P))
   rw [hC, hN] at hmul
   exact hchk r hr _ hmul hi (hC ▸ h9)
@@ -148,7 +81,7 @@ theorem noTwoCentralNine_of_reps {G : Type} [Group G] {P R : Subgroup G} (hPR : 
 theorem not_three_dvd_card_outer_of_le [Finite M] (hZ : Subgroup.center M = ⊥)
     (h : Nat.card (MulAut M) ≤ 2 * Nat.card M) : ¬ 3 ∣ Nat.card (Outer M) := by
   have hInn : Nat.card (inner M) = Nat.card M :=
-    (Nat.card_congr (MonoidHom.ofInjective (conj_injective_of_center_eq_bot hZ)).toEquiv).symm
+    (Nat.card_congr (MonoidHom.ofInjective (conj_inj_of_center_bot hZ)).toEquiv).symm
   have hcard := (inner M).card_eq_card_quotient_mul_card_subgroup
   rw [hInn] at hcard
   have hpos : 0 < Nat.card M := Nat.card_pos
@@ -178,7 +111,7 @@ theorem not_autConf_of_noTwoCentralNine [Finite M] (h : AutConf M ν Lb Pb)
     (hν : ∃ l : M, ∀ x, ν x = l⁻¹ * x * l) (hnc : NoTwoCentralNine M) : False := by
   obtain ⟨l, hl⟩ := hν
   obtain ⟨hl2, hfix⟩ := h.involution_of_inner hZ hl
-  have hinj := conj_injective_of_center_eq_bot hZ
+  have hinj := conj_inj_of_center_bot hZ
   have hPin : Pb ≤ (MulAut.conj : M →* MulAut M).range := fun π hπ =>
     mem_range_conj_of_pow_three hout π (h.elem.2 π hπ)
   have hE9 : Nat.card (Pb.comap (MulAut.conj : M →* MulAut M)) = 9 := by

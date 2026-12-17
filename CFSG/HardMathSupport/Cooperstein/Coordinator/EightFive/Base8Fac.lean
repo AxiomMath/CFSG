@@ -84,7 +84,7 @@ theorem exists_splitFac {Y₀ Y₁ : Subgroup V} (hY : IsChiefFac H Y₀ Y₁)
     push Not at hZne
     exact hmin Z ⟨hZ, lt_of_le_of_ne h0 (Ne.symm hZne.1),
       (lt_of_le_of_ne h1 hZne.2).trans hY'1⟩ (lt_of_le_of_ne h1 hZne.2)
-  have hLY' : L ≤ stabSub Y' := B1.le_stabSub_of_invariant hY'inv
+  have hLY' : L ≤ stabSub Y' := Quasithin.le_stabSub_of_forall hY'inv
   obtain ⟨g, hgH, hgL⟩ : ∃ g ∈ H, g ∉ L := by
     by_contra hall
     push Not at hall

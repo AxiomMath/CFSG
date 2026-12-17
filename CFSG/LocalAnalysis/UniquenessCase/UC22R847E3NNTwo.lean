@@ -28,6 +28,7 @@ import CFSG.Blueprint.LieModelAPI
 public import CFSG.LocalAnalysis.UniquenessCase.UC6S846b
 public import CFSG.LocalAnalysis.UniquenessCase.UC6S846c
 public import CFSG.LocalAnalysis.UniquenessCase.UC6S846e
+import CFSG.Shared.Foundations.Catalog
 
 public section
 
@@ -196,7 +197,7 @@ theorem r847E3ThinNNTwo_dataOfSetup
       (IsPGroup.of_card (n := 1) (by rw [hXc, pow_one]))
   have hqp : q ≠ p := fun h => hqs (h ▸ hp)
   have hKY : CFSG.IsKGroup (Bar2 Y) :=
-    uc22br4_isKGroup_catalog_of_open ((hK.of_le hYM).quotient (CFSG.pCore 2 ↥Y))
+    AGLEmbeddingD2.McLaughlin.cfsgIsKGroup_of_open ((hK.of_le hYM).quotient (CFSG.pCore 2 ↥Y))
   obtain ⟨hs, ht⟩ := hThin (Bar2 Y) hKY hY.2.2 (PartTwo.s13_pCore_bar_eq_bot Y)
     fun r hr hr2 => PartTwo.s13_pRank_bar_le_one hthin hr hr2
   have := hs

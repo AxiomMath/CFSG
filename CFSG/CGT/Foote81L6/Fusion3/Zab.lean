@@ -1,6 +1,9 @@
 module
 
 public import CFSG.CGT.Foote81L6.TStruct.Transvect
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Cyclic.Subgroup
 
 public section
 
@@ -10,30 +13,13 @@ open Subgroup
 
 variable {G : Type*} [Group G] {T : Subgroup G} {m n : ℕ} (D : FooteCore G T m n)
 
-private theorem mem_zpowers_of_mul_self {z x : G} (hz : z * z = 1) :
-    x ∈ zpowers z ↔ x = 1 ∨ x = z := by
-  constructor
-  · intro hx
-    obtain ⟨j, rfl⟩ := mem_zpowers_iff.1 hx
-    rw [zpow_eq_zpow_emod' j (show z ^ 2 = 1 by rw [sq]; exact hz)]
-    rcases Int.emod_two_eq_zero_or_one j with h0 | h1
-    · left; rw [show ((2 : ℕ) : ℤ) = 2 from rfl, h0, zpow_zero]
-    · right; rw [show ((2 : ℕ) : ℤ) = 2 from rfl, h1, zpow_one]
-  · rintro (rfl | rfl)
-    · exact one_mem _
-    · exact mem_zpowers _
-
-theorem comm_of_conj_eq {v z : G} (h : v * z * v⁻¹ = z) : z * v = v * z := by
-  calc z * v = v * z * v⁻¹ * v := by rw [h]
-    _ = v * z := by group
-
 theorem Zab_eq : D.Zab = zpowers D.a ⊔ (zpowers D.b₀ ⊔ zpowers D.b₁) := by
   apply le_antisymm
   · rw [FooteCore.Zab, closure_le]
     rintro x (rfl | rfl | rfl)
-    · exact mem_sup_left (mem_zpowers _)
-    · exact mem_sup_right (mem_sup_left (mem_zpowers _))
-    · exact mem_sup_right (mem_sup_right (mem_zpowers _))
+    · exact Subgroup.mem_sup_left (mem_zpowers _)
+    · exact Subgroup.mem_sup_right (Subgroup.mem_sup_left (mem_zpowers _))
+    · exact Subgroup.mem_sup_right (Subgroup.mem_sup_right (mem_zpowers _))
   · exact sup_le (zpowers_le.2 (subset_closure (Set.mem_insert _ _)))
       (sup_le (zpowers_le.2 (subset_closure (Set.mem_insert_of_mem _ (Set.mem_insert _ _))))
         (zpowers_le.2 (subset_closure (Set.mem_insert_of_mem _ (Set.mem_insert_of_mem _ rfl)))))
@@ -45,14 +31,14 @@ theorem mem_Zab_iff {x : G} : x ∈ D.Zab ↔ ∃ α w : G, (α = 1 ∨ α = D.a
   rw [Zab_eq]
   constructor
   · intro hx
-    obtain ⟨α, hα, w, hw, rfl⟩ := (mem_sup_iff_of_le_normalizer (le_normalizer_of_comm
+    obtain ⟨α, hα, w, hw, rfl⟩ := (SignalizerFunctorTheorem.McBride.Near.mem_sup_iff_mul_of_le_normalizer' (le_normalizer_of_elementwise_commute
       fun x hx y hy => D.A_comm_B x (zpowers_le.2 D.a_mem hx) y (hBle hy))).1 hx
-    obtain ⟨w₀, hw₀, w₁, hw₁, rfl⟩ := (mem_sup_iff_of_le_normalizer (le_normalizer_of_comm
+    obtain ⟨w₀, hw₀, w₁, hw₁, rfl⟩ := (SignalizerFunctorTheorem.McBride.Near.mem_sup_iff_mul_of_le_normalizer' (le_normalizer_of_elementwise_commute
       fun x hx y hy => D.B₀_comm_B₁ x (zpowers_le.2 D.b₀_mem hx) y
         (zpowers_le.2 D.b₁_mem hy))).1 hw
-    refine ⟨α, w₀ * w₁, (mem_zpowers_of_mul_self D.a_mul_a).1 hα, ?_, rfl⟩
-    rcases (mem_zpowers_of_mul_self D.b₀_mul_b₀).1 hw₀ with rfl | rfl <;>
-      rcases (mem_zpowers_of_mul_self D.b₁_mul_b₁).1 hw₁ with rfl | rfl
+    refine ⟨α, w₀ * w₁, (mem_zpowers_iff_of_mul_self D.a_mul_a).1 hα, ?_, rfl⟩
+    rcases (mem_zpowers_iff_of_mul_self D.b₀_mul_b₀).1 hw₀ with rfl | rfl <;>
+      rcases (mem_zpowers_iff_of_mul_self D.b₁_mul_b₁).1 hw₁ with rfl | rfl
     · left; group
     · right; right; left; group
     · right; left; group
@@ -61,12 +47,12 @@ theorem mem_Zab_iff {x : G} : x ∈ D.Zab ↔ ∃ α w : G, (α = 1 ∨ α = D.a
     refine mul_mem ?_ ?_
     · rcases hα with rfl | rfl
       · exact one_mem _
-      · exact mem_sup_left (mem_zpowers _)
+      · exact Subgroup.mem_sup_left (mem_zpowers _)
     · rcases hw with rfl | rfl | rfl | rfl
       · exact one_mem _
-      · exact mem_sup_right (mem_sup_left (mem_zpowers _))
-      · exact mem_sup_right (mem_sup_right (mem_zpowers _))
-      · exact mem_sup_right (mul_mem (mem_sup_left (mem_zpowers _)) (mem_sup_right (mem_zpowers _)))
+      · exact Subgroup.mem_sup_right (Subgroup.mem_sup_left (mem_zpowers _))
+      · exact Subgroup.mem_sup_right (Subgroup.mem_sup_right (mem_zpowers _))
+      · exact Subgroup.mem_sup_right (mul_mem (Subgroup.mem_sup_left (mem_zpowers _)) (Subgroup.mem_sup_right (mem_zpowers _)))
 
 theorem Zab_le_T₁ : D.Zab ≤ D.T₁ := by
   rw [FooteCore.Zab, closure_le]
@@ -80,7 +66,7 @@ theorem comm_of_mem_Zab {z : G} (hz : z ∈ D.Zab) {w : G} (hw : w ∈ D.T₁) :
     rw [FooteCore.Zab, closure_le]
     rintro y (rfl | rfl | rfl) <;> rw [SetLike.mem_coe, mem_centralizer_iff] <;> intro v hv
     · obtain ⟨α, hα, u, hu, rfl⟩ := D.mem_T₁_iff.1 hv
-      have h1 : α * D.a = D.a * α := D.a_comm α (mem_sup_left hα)
+      have h1 : α * D.a = D.a * α := D.a_comm α (Subgroup.mem_sup_left hα)
       have h2 : u * D.a = D.a * u := (D.A_comm_B D.a D.a_mem u (D.B₀B₁_le_B hu)).symm
       calc α * u * D.a = α * (u * D.a) := mul_assoc _ _ _
         _ = α * (D.a * u) := by rw [h2]
@@ -96,9 +82,9 @@ theorem conj_eq_of_fix {v : G} (ha : v * D.a * v⁻¹ = D.a) (hb₀ : v * D.b₀
   have hle : D.Zab ≤ centralizer ({v} : Set G) := by
     rw [FooteCore.Zab, closure_le]
     rintro y (rfl | rfl | rfl) <;> rw [SetLike.mem_coe, mem_centralizer_singleton_iff]
-    · exact comm_of_conj_eq ha
-    · exact comm_of_conj_eq hb₀
-    · exact comm_of_conj_eq hb₁
+    · exact eq_of_conj_eq ha
+    · exact eq_of_conj_eq hb₀
+    · exact eq_of_conj_eq hb₁
   have h := mem_centralizer_singleton_iff.1 (hle hz)
   rw [← h, mul_inv_cancel_right]
 
@@ -118,7 +104,7 @@ theorem conj_mem_Zab_of_gen {v : G} (ha : v * D.a * v⁻¹ ∈ D.Zab) (hb₀ : v
 theorem conj_b₀_cases {u : G} (hu : u ∈ T) :
     (u * D.b₀ * u⁻¹ = D.b₀ ∧ u * D.b₁ * u⁻¹ = D.b₁) ∨
       (u * D.b₀ * u⁻¹ = D.b₁ ∧ u * D.b₁ * u⁻¹ = D.b₀) := by
-  have hmem : u * D.b₀ * u⁻¹ ∈ D.B₀ ⊔ D.B₁ := D.conj_mem_B₀B₁ hu (mem_sup_left D.b₀_mem)
+  have hmem : u * D.b₀ * u⁻¹ ∈ D.B₀ ⊔ D.B₁ := D.conj_mem_B₀B₁ hu (Subgroup.mem_sup_left D.b₀_mem)
   have hcomm : ∀ w ∈ D.B₀ ⊔ D.B₁, w * (u * D.b₀ * u⁻¹) = (u * D.b₀ * u⁻¹) * w := by
     intro w hw
     have hw' : u⁻¹ * w * u ∈ D.B₀ ⊔ D.B₁ := by

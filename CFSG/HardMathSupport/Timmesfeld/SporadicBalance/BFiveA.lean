@@ -4,6 +4,9 @@ public import CFSG.HardMathSupport.Timmesfeld.SporadicBalance.BFiveAOdd
 public import CFSG.HardMathSupport.Timmesfeld.SporadicBalance.BFiveAClasses
 public import CFSG.HardMathSupport.Timmesfeld.SporadicBalance.BFiveAWitness
 public import CFSG.HardMathSupport.Timmesfeld.SporadicBalance.BFiveCentral
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Monster.Existence.DLevelRank
 
 public section
 
@@ -20,23 +23,6 @@ attribute [-instance] instCommGroupOfIsSimpleGroupOfIsNilpotent
 section Generic
 
 variable {G : Type*} [Group G]
-
-theorem card_gLAPPrimeCoreOf_centralizer_conj (p : ℕ) (g s : G) :
-    Nat.card (GLAPPrimeCoreOf p (Subgroup.centralizer ({g * s * g⁻¹} : Set G))) =
-      Nat.card (GLAPPrimeCoreOf p (Subgroup.centralizer ({s} : Set G))) := by
-  have hψ : Function.Injective (MulAut.conj g : G ≃* G).toMonoidHom :=
-    (MulAut.conj g : G ≃* G).injective
-  have hmap := CFSG.HardMathSupport.Timmesfeld.Coordinator.map_glaPPrimeCoreOf_of_injective p
-    (MulAut.conj g : G ≃* G).toMonoidHom hψ (Subgroup.centralizer ({s} : Set G))
-  have hc := CFSG.HardMathSupport.Timmesfeld.Coordinator.map_inf_centralizer_of_injective
-    (MulAut.conj g : G ≃* G).toMonoidHom hψ ⊤ s
-  rw [top_inf_eq, Subgroup.map_top_of_surjective _ (MulAut.conj g : G ≃* G).surjective,
-    top_inf_eq] at hc
-  rw [hc] at hmap
-  have hs : (MulAut.conj g : G ≃* G).toMonoidHom s = g * s * g⁻¹ := by
-    simp [MulAut.conj_apply]
-  rw [hs] at hmap
-  rw [← hmap, Subgroup.card_map_of_injective hψ]
 
 theorem zpowers_pow_eq_of_five [Finite G] {y : G} (hy : orderOf y = 5) {c : ℕ} (hc : ¬ 5 ∣ c) :
     Subgroup.zpowers (y ^ c) = Subgroup.zpowers y := by
@@ -223,7 +209,7 @@ theorem exists_conj_pow_of_same_line {y₁ y₂ : B} (h₁ : orderOf y₁ = 5) (
     (e₂ : k₂ * fiveHom ⟨y₂, hx₂⟩ * k₂⁻¹ = co2LineElt (co2FiveRepLine r) ^ b) :
     ∃ c : ℕ, ¬ 5 ∣ c ∧ ∃ g : B, g * y₂ ^ c * g⁻¹ = y₁ := by
   have hfin : Finite B :=
-    Nat.finite_of_card_ne_zero (by rw [CFSG.RankThree.OddKernel.card_B_eq]; norm_num)
+    Nat.finite_of_card_ne_zero (by rw [ComponentClassification.CatLeaf.card_nativeB']; norm_num)
   obtain ⟨c, hc, k, hk⟩ := exists_conj_pow_of_conj_pow (orderOf_co2LineElt _) ha hb e₁ e₂
   have hN : ¬ 5 ∣ Nat.card fiveHom.ker := by
     rw [card_ker_fiveHom]
@@ -305,20 +291,20 @@ theorem exists_conj_sFiveA_pow_eq_yAFive :
 theorem odd_card_gLAPPrimeCoreOf_sFiveA :
     Odd (Nat.card (GLAPPrimeCoreOf 5 (Subgroup.centralizer ({sFiveA} : Set B)))) := by
   have hfin : Finite B :=
-    Nat.finite_of_card_ne_zero (by rw [CFSG.RankThree.OddKernel.card_B_eq]; norm_num)
+    Nat.finite_of_card_ne_zero (by rw [ComponentClassification.CatLeaf.card_nativeB']; norm_num)
   have hR := bFiveRel
   obtain ⟨c, hc, g, hg⟩ := exists_conj_sFiveA_pow_eq_yAFive
   have hodd := odd_card_gLAPPrimeCoreOf_B_five orderOf_yAFive
     (hR.isPGroup_Q.to_le inf_le_left) (five_pow_four_le_card_centralizer_Q hR yAFive_mem_Q)
     inf_le_right (Subgroup.mem_inf.2 ⟨yAFive_mem_Q, Subgroup.mem_centralizer_singleton_iff.2 rfl⟩)
     babyInv_one_tFive tFive_mem_centralizer_yAFive
-  rw [← hg, card_gLAPPrimeCoreOf_centralizer_conj] at hodd
+  rw [← hg, BSeven.card_gLAPPrimeCoreOf_centralizer_conj] at hodd
   rwa [centralizer_eq_of_zpowers_eq (zpowers_pow_eq_of_five orderOf_sFiveA hc)] at hodd
 
 theorem gLAPPrimeCoreOf_centralizer_sFiveA_eq_bot :
     GLAPPrimeCoreOf 5 (Subgroup.centralizer ({sFiveA} : Set B)) = ⊥ := by
   have hfin : Finite B :=
-    Nat.finite_of_card_ne_zero (by rw [CFSG.RankThree.OddKernel.card_B_eq]; norm_num)
+    Nat.finite_of_card_ne_zero (by rw [ComponentClassification.CatLeaf.card_nativeB']; norm_num)
   have hodd := odd_card_gLAPPrimeCoreOf_sFiveA
   set C := Subgroup.centralizer ({sFiveA} : Set B) with hC
   set O := GLAPPrimeCoreOf 5 C with hO
@@ -328,7 +314,7 @@ theorem gLAPPrimeCoreOf_centralizer_sFiveA_eq_bot :
       rw [Subgroup.mem_centralizer_singleton_iff]
       calc q * w = (w * q * w⁻¹) * w := by rw [hqw]
         _ = w * q := by group
-    exact eq_one_of_pow_two_pow_of_odd hodd hq (pow_two_pow_eq_one_of_babyInv_one Nat.prime_five
+    exact eq_one_of_two_elem hodd hq (pow_two_pow_eq_one_of_babyInv_one Nat.prime_five
       (by norm_num) oPrimeCoreTrivialAt_Co2_five orderOf_sFiveA hw hwC hq hqw')
   have hinv : ∀ w : B, BabyInv 1 w → w ∈ C → ∀ q ∈ O, w * q * w⁻¹ = q⁻¹ := by
     intro w hw hwC
@@ -355,7 +341,7 @@ theorem gLAPPrimeCoreOf_centralizer_sFiveA_eq_bot :
 theorem oPrimeCoreTrivialAt_B_five_of_twoBCover (h : BFiveTwoBCover) :
     OPrimeCoreTrivialAt 5 B := by
   have hfin : Finite B :=
-    Nat.finite_of_card_ne_zero (by rw [CFSG.RankThree.OddKernel.card_B_eq]; norm_num)
+    Nat.finite_of_card_ne_zero (by rw [ComponentClassification.CatLeaf.card_nativeB']; norm_num)
   intro s hs
   obtain ⟨t, ht, hts⟩ := h s hs
   obtain ⟨c, hc, g, hg | hg⟩ := exists_conj_pow_zFive_or_sFiveA hs ht hts

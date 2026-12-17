@@ -48,6 +48,7 @@ public import CFSG.ClassicalInvolution.RouteD.LocalTwinBAdapt
 public import CFSG.ClassicalInvolution.RouteD.LocalTwinBWeakNodes
 public import CFSG.ClassicalInvolution.RouteD.TypeDAdapt
 public import CFSG.ClassicalInvolution.RouteD.TypeEAdapt
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -67,7 +68,7 @@ variable {X Y : Type} [Group X] [Group Y]
 
 theorem map_eq_map_iff_of_central (π : X →* Y) (hker : π.ker ≤ Subgroup.center X)
     {R S : Subgroup X} (hR : ⁅R, R⁆ = R) (hS : ⁅S, S⁆ = S) : R.map π = S.map π ↔ R = S :=
-  ⟨fun h => ModelFacts.eq_of_map_eq_of_isPerfect π hker hR hS h, fun h => by rw [h]⟩
+  ⟨fun h => StandardType.TableCRes.tcPerfect_eq_of_map_eq π hker hR hS h, fun h => by rw [h]⟩
 
 theorem IsFundTwin.of_map (π : X →* Y) (hker : π.ker ≤ Subgroup.center X)
     {𝓕 : Set (Subgroup X)} {𝓖 : Set (Subgroup Y)} (hperf : ∀ R ∈ 𝓕, ⁅R, R⁆ = R)
@@ -170,7 +171,7 @@ theorem exists_aniso_perp₃ (hQ : (polarBilin Q).Nondegenerate) (hdim : 13 ≤ 
     (F₀ F₁ F₂ : OFrame Q) (h01 : F₁.span ≤ F₀.perp) (h02 : F₂.span ≤ F₀.perp)
     (h12 : F₂.span ≤ F₁.perp) : ∃ r ∈ (F₀.perp ⊓ F₁.perp) ⊓ F₂.perp, Q r ≠ 0 := by
   have hF1 : ∀ x ∈ F₁.perp, x ∈ F₁.P.perp ∧ x ∈ F₁.P'.perp := fun x hx => by
-    have h := (mem_perp_iff_four F₁).mp hx
+    have h := (Gaps.mem_perp_frame_iff F₁).mp hx
     exact ⟨HypPair.mem_perp.mpr ⟨by rw [polar_comm]; exact h.1, by rw [polar_comm]; exact h.2.1⟩,
       HypPair.mem_perp.mpr ⟨by rw [polar_comm]; exact h.2.2.1, by rw [polar_comm]; exact h.2.2.2⟩⟩
   have hnd₁ := (CFSG.ClassicalInvolution.ModelFacts.polarNondegOn_perp hQ F₀).inf_perp F₁.P
@@ -224,7 +225,7 @@ theorem exists_aniso_perp₃ (hQ : (polarBilin Q).Nondegenerate) (hdim : 13 ≤ 
   obtain ⟨r, hr, hQr⟩ := hQ'
   refine ⟨r, ⟨⟨hr.1.1.1.1, ?_⟩, ?_⟩, hQr⟩
   · show r ∈ F₁.perp
-    rw [mem_perp_iff_four]
+    rw [Gaps.mem_perp_frame_iff]
     have a1 := HypPair.mem_perp.mp hr.1.1.1.2
     have a2 := HypPair.mem_perp.mp hr.1.1.2
     refine ⟨?_, ?_, ?_, ?_⟩
@@ -233,7 +234,7 @@ theorem exists_aniso_perp₃ (hQ : (polarBilin Q).Nondegenerate) (hdim : 13 ≤ 
     · rw [polar_comm]; exact a2.1
     · rw [polar_comm]; exact a2.2
   · show r ∈ F₂.perp
-    rw [mem_perp_iff_four]
+    rw [Gaps.mem_perp_frame_iff]
     have a1 := HypPair.mem_perp.mp hr.1.2
     have a2 := HypPair.mem_perp.mp hr.2
     refine ⟨?_, ?_, ?_, ?_⟩
@@ -318,7 +319,7 @@ theorem hub_involution (hodd : Odd (Nat.card K)) (hQ : (polarBilin Q).Nondegener
   exfalso
   obtain ⟨F₀, rfl, rfl⟩ := h₀
   obtain ⟨F₁, rfl, rfl⟩ := h₁
-  have hsp : F₁.span ≤ F₀.perp := span_le_perp_of_negSpace hodd horth
+  have hsp : F₁.span ≤ F₀.perp := Gaps.span_le_perp_of_orth hodd horth
   obtain ⟨r, hr, hQr⟩ := exists_aniso_perp hQ hdim F₀ F₁ hsp
   have hGsp := sepFrame_span_le F₀ F₁ hsp hr.1 hr.2
   obtain ⟨hne1, hne0⟩ := sepFrame_ne_fixed h2 F₀ F₁ hsp hr.2 hQr
@@ -406,9 +407,9 @@ theorem fundSet_twinWithinCentralizer_of (hodd : Odd (Nat.card K))
   obtain ⟨FR, rfl, rfl⟩ := hRi
   obtain ⟨FA, rfl, rfl⟩ := hAi
   obtain ⟨FB, rfl, rfl⟩ := hBi
-  have sRA : FA.span ≤ FR.perp := span_le_perp_of_negSpace hodd oRA
-  have sRB : FB.span ≤ FR.perp := span_le_perp_of_negSpace hodd oRB
-  have sAB : FB.span ≤ FA.perp := span_le_perp_of_negSpace hodd oAB
+  have sRA : FA.span ≤ FR.perp := Gaps.span_le_perp_of_orth hodd oRA
+  have sRB : FB.span ≤ FR.perp := Gaps.span_le_perp_of_orth hodd oRB
+  have sAB : FB.span ≤ FA.perp := Gaps.span_le_perp_of_orth hodd oAB
   obtain ⟨r, hr, hQr⟩ := h3 FR FA FB sRA sRB sAB
   have hGR := sepFrame_span_le FR FB sRB hr.1.1 hr.2
   have hGA := sepFrame_span_le FA FB sAB hr.1.2 hr.2
@@ -556,11 +557,6 @@ section Odd
 
 variable {p f : ℕ} [Fact p.Prime]
 
-theorem commutator_self_eq_of_le {G : Type} [Group G] {R : Subgroup G} (h : R ≤ ⁅R, R⁆) :
-    ⁅R, R⁆ = R :=
-  le_antisymm (Subgroup.commutator_le.mpr fun _ ha _ hb =>
-    R.mul_mem (R.mul_mem (R.mul_mem ha hb) (R.inv_mem ha)) (R.inv_mem hb)) h
-
 theorem oddTwinsExist (hp2 : p ≠ 2) (hq : 5 ≤ p ^ f) {n : ℕ}
     (hadm : StatedLieAdmissible .POmegaOdd n p f) :
     FundTwinsExist (modelFund p f .POmegaOdd n) := by
@@ -569,7 +565,7 @@ theorem oddTwinsExist (hp2 : p ≠ 2) (hq : 5 ≤ p ^ f) {n : ℕ}
     Gaps.fundPerfect_modelUniv hp2 trivial hadm (by omega)
   have key : FundTwinsExist (fundamentalSubgroups .POmegaOdd (oddDatum n (GaloisField p f))) :=
     FundTwinsExist.of_central (spinAction (quadOdd n (GaloisField p f)))
-      (ker_spinAction_le_center _) (fun R hR => commutator_self_eq_of_le (hperf R hR))
+      (ker_spinAction_le_center _) (fun R hR => eq_commutator_of_le (hperf R hR))
       (fundCorr_odd hp2 hq hadm).1 (fundCorr_odd hp2 hq hadm).2
       (fun L hL => exists_isFundTwin_fundSet hodd hL)
   exact key
@@ -588,7 +584,7 @@ theorem oddHubUnique (hp2 : p ≠ 2) (hq : 5 ≤ p ^ f) {n : ℕ}
     ring
   have key : FundHubUnique (fundamentalSubgroups .POmegaOdd (oddDatum n (GaloisField p f))) :=
     FundHubUnique.of_central (spinAction (quadOdd n (GaloisField p f)))
-      (ker_spinAction_le_center _) (fun R hR => commutator_self_eq_of_le (hperf R hR))
+      (ker_spinAction_le_center _) (fun R hR => eq_commutator_of_le (hperf R hR))
       (fundCorr_odd hp2 hq hadm).1 (fundCorr_odd hp2 hq hadm).2
       (fundSet_hubUnique hodd (nondegenerate_polarBilin_quadOdd n (GaloisField p f)
         (ModelFacts.two_ne_zero_galoisField f hp2)) (by rw [hdim]; omega))

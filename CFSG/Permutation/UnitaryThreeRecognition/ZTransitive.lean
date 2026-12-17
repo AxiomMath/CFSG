@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Permutation.UnitaryThreeRecognition.CentralTorus
+import CFSG.Mathlib.Data.Nat.Init
 
 public section
 

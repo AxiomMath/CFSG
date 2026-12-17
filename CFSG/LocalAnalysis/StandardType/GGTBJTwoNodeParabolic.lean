@@ -73,10 +73,10 @@ theorem ggTBJTwoNodeParabolic {G : Type} [Group G] [Finite G] {p : ℕ} [Fact p.
     exact ggIntCartan_A n
   have hWMJ : GGIsWeylMatrix MJ := by
     rw [hMJ_eq]
-    exact l05nBL_weyl_reindex (ggResII_isWeyl_A (by omega)) eJ.symm
+    exact l05nTn_weyl_reindex (ggResII_isWeyl_A (by omega)) eJ.symm
   have hMCJ : GGIntCartan MJ CJ := by
     rw [hMJ_eq]
-    exact l05nBL_intCartan_reindex (ggIntCartan_A (n - 2)) eJ
+    exact l05nTA_intCartan_reindex (ggIntCartan_A (n - 2)) eJ
   have hMJ_sub : ∀ j j' : Jset, MJ.M j j' = M.M j j' := by
     intro j j'
     rfl

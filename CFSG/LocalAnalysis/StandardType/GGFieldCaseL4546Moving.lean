@@ -1,6 +1,9 @@
 module
 
 public import CFSG.LocalAnalysis.StandardType.GGFieldCaseL4546Defs
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.GroupTheory.ElemAbelianClosure
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -139,7 +142,7 @@ theorem GGL45Config.comm_mem_V (hcfg : GGL45Config p B Bs x L D J X B₂ d y K U
     rwa [inv_inv] at this
   rw [← SetLike.mem_coe, Subgroup.coe_mul_of_left_le_normalizer_right _ _ hN] at hz'
   obtain ⟨b, hb, v, hv, rfl⟩ := hz'
-  have hxb : x * b = b * x := mul_comm_of_isElemAbelian hcfg.isElemAbelian hcfg.x_mem hb
+  have hxb : x * b = b * x := Open.IsElemAbelian.comm hcfg.isElemAbelian hcfg.x_mem hb
   have hxU : x ∈ U := hcfg.bs_le hcfg.x_mem
   have h1 : x * v * x⁻¹ * v⁻¹ ∈ U ⊓ Subgroup.centralizer (K : Set G) :=
     Subgroup.mul_mem _ (hcfg.conj_mem_V hxU hv) (Subgroup.inv_mem _ hv)
@@ -207,7 +210,7 @@ theorem ggL45_conj_V_mem (hraw : GGRawInnFieldInput) (hiso : GGRawInndiagIsoInpu
   by_cases hnd : n ∈ Subgroup.normalizer (Subgroup.zpowers d : Set G)
   · have hnK := ggL45_normalizer_le_of_canonical hcfg.1 hcfg.2.2.2.2.2.1 ⟨hn.2, hnd⟩
     refine hVU₁ ⟨hwU, ?_⟩
-    exact (Subgroup.mem_normalizer_iff.mp (ggNormalizer_le_normalizer_centralizer K hnK) v).mp
+    exact (Subgroup.mem_normalizer_iff.mp (normalizer_le_centralizer_normalizer K hnK) v).mp
       hv.2
   by_contra hw
   obtain ⟨a₁, ha₁, a₂, ha₂, hp₁, hp₂, hind⟩ :=

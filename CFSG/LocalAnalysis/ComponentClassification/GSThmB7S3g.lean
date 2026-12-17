@@ -19,7 +19,7 @@ omit [Finite X] in
 theorem conjugate_eq_of_le_centralizer {M : Subgroup X} {a : X}
     (hM : M ≤ centralizer ({a} : Set X)) : conjugate M a = M := by
   ext x
-  rw [mem_conjugate_iff]
+  rw [SolAltLit.mem_conjugate_iff_conj]
   constructor
   · intro hx
     have h1 : a * x * a⁻¹ * a = a * (a * x * a⁻¹) := mem_centralizer_singleton_iff.mp (hM hx)

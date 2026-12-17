@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LocalAnalysis.OddStandard.ThmCTFacts
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -18,9 +20,9 @@ theorem conclTwoClasses : ConclTwoClasses := by
     obtain ⟨x, hx2, hx1, hxc⟩ := IsT.exists_involution_not_mem hT
       (E := Subgroup.center (T : Subgroup X)) (fun y hy => IsT.sq_eq_one_of_mem_center hT hy)
     refine ⟨(z : X), (x : X), ?_, ?_, ?_⟩
-    · exact orderOf_eq_two_iff_sq.2 ⟨by simpa using congrArg Subtype.val hz2,
+    · exact orderOf_two_iff.2 ⟨by simpa using congrArg Subtype.val hz2,
         fun h => hz1 (Subtype.ext h)⟩
-    · exact orderOf_eq_two_iff_sq.2 ⟨by simpa using congrArg Subtype.val hx2,
+    · exact orderOf_two_iff.2 ⟨by simpa using congrArg Subtype.val hx2,
         fun h => hx1 (Subtype.ext h)⟩
     · intro hconj
       obtain ⟨g, hg⟩ := isConj_iff.1 hconj
@@ -48,8 +50,8 @@ theorem conclTwoClasses : ConclTwoClasses := by
       omega
     obtain ⟨u, hu⟩ := (Subgroup.ne_bot_iff_exists_ne_one).1 hne
     refine ⟨(u : X), ((v : ↥T) : X), ?_, ?_, ?_⟩
-    · exact orderOf_eq_two_iff_sq.2 ⟨hsq u u.2, fun h => hu (Subtype.ext h)⟩
-    · exact orderOf_eq_two_iff_sq.2 ⟨by simpa using congrArg Subtype.val hv2,
+    · exact orderOf_two_iff.2 ⟨hsq u u.2, fun h => hu (Subtype.ext h)⟩
+    · exact orderOf_two_iff.2 ⟨by simpa using congrArg Subtype.val hv2,
         fun h => hv1 (Subtype.ext h)⟩
     · intro hconj
       obtain ⟨g, hg⟩ := isConj_iff.1 hconj

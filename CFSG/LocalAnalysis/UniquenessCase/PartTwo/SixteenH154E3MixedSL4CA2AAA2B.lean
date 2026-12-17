@@ -17,30 +17,6 @@ open CFSG.LocalAnalysis.UniquenessCase.PartTwo.s16h_SL4MixedAux
 open scoped Pointwise
 variable {G : Type} [Group G] [Finite G]
 
-private theorem s16h_sl4_inf_frame_eq_bot {W : Type} [CommGroup W] [Finite W]
-    {L L' : Subgroup (MulAut W)}
-    (hcomm : ∀ a ∈ L, ∀ b ∈ L', a * b = b * a)
-    (hL : UC22.IsAlt ↥L 5) (hLL' : L ≠ L') (hcard : Nat.card ↥L' = Nat.card ↥L) :
-    L ⊓ L' = ⊥ := by
-  obtain ⟨e⟩ := hL
-  have : IsSimpleGroup ↥L := e.isSimpleGroup
-  have hLnorm : L ≤ Subgroup.normalizer ((L ⊓ L') : Set (MulAut W)) := by
-    refine (show L ≤ Subgroup.centralizer ((L ⊓ L') : Set (MulAut W)) from ?_).trans
-      (Subgroup.centralizer_le_normalizer _)
-    intro a ha
-    rw [Subgroup.mem_centralizer_iff]
-    intro y hy
-    exact (hcomm a ha y hy.2).symm
-  have hnorm : ((L ⊓ L').subgroupOf L).Normal :=
-    (Subgroup.normal_subgroupOf_iff_le_normalizer inf_le_left).2 hLnorm
-  rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal ((L ⊓ L').subgroupOf L) with hbot | htop
-  · rw [Subgroup.subgroupOf_eq_bot] at hbot
-    rw [disjoint_iff] at hbot
-    simpa [inf_of_le_left inf_le_left] using hbot
-  · exfalso
-    have hle : L ≤ L' := (Subgroup.subgroupOf_eq_top.1 htop).trans inf_le_right
-    exact hLL' (Subgroup.eq_of_le_of_card_ge hle hcard.le)
-
 omit [Finite G] in
 private theorem s16h_barSub_zpowers_eq_zpowers {V₀ V : Subgroup G} (hV : IsElemAbelian 2 V)
     {M : Subgroup G} (hM : M ≤ stabTil V₀ V) {g : G} (hg : g ∈ M) :
@@ -199,7 +175,7 @@ theorem s16h_sl4_pure_to_mixed
     rw [hcomp, Subgroup.map_id]
     rfl
   have hbot : barSub ⊥ V hV L ⊓ B = ⊥ :=
-    s16h_sl4_inf_frame_eq_bot F.comm (s16h_sl4_isAlt_of_rowSL2 hrow) hBne.symm
+    s16h_sl4tf_inf_eq_bot F.comm (s16h_sl4_isAlt_of_rowSL2 hrow) hBne.symm
       (by
         rw [← htB]
         exact Subgroup.card_map_of_injective (MulAut.conj t).injective)

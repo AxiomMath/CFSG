@@ -3,6 +3,7 @@ module
 public import CFSG.Fischer.Classification.Recognition.SymOOrth
 import CFSG.Fischer.Classification.Symplectic.OrthoGen
 public import CFSG.Open.FischerThreeTranspositionMilestoneDefs
+import CFSG.Shared.ClassicalGroups.Orthogonal.Derived
 
 public section
 
@@ -38,10 +39,10 @@ theorem componentOrder_orthogonalMatrix {G : Type} [Group G] {D : Set G} {m : �
       (Fin (2 * m) → ZMod 2) ≃ₗ[ZMod 2] (Fin (2 * m) → ZMod 2)) x = x + polar Q x v • v := by
     intro x
     change toLinEquiv (Fin (2 * m)) (ZMod 2) (φ d : GL (Fin (2 * m)) (ZMod 2)) x = _
-    rw [hdv, toLinEquiv_orthTransvectionGL, reflect_apply_of_map_eq_one hv]
+    rw [hdv, toLinEquiv_orthTransvectionGL, LocalAnalysis.ComponentInitial.BinaryStabilizer.reflect_apply_eq_add_of_map_eq_one hv]
   have hK' : IsComponentOf (K.map Φ.toMonoidHom) (Subgroup.centralizer {Φ d}) := by
-    rw [← map_centralizer_singleton]
-    exact IsComponentOf.map_mulEquiv Φ hK
+    rw [← Walter.map_centralizer_singleton_mulEquiv]
+    exact S2MathAs3_1619Final.ltrspb3b_isComponentOf_map Φ hK
   rw [← card_quotient_center_map_mulEquiv Φ K]
   refine componentOrder_orthogonal ⟨fun x hx => hnd x fun y => ?_, fun y hy => hnd y fun x => ?_⟩
     hv (Φ d) hΦd hK'

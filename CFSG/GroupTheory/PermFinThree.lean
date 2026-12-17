@@ -5,6 +5,7 @@ public import Mathlib.GroupTheory.SpecificGroups.Alternating
 import CFSG.LieType.BorelTits.Basic
 import CFSG.ClassicalInvolution.Asc77.AscMuTabGroup
 import CFSG.CharacterTheory.Semidihedral.Local.FourQuaternionAutomorphismsSupport
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
 
 public section
 
@@ -40,7 +41,7 @@ theorem pCore_three_perm_fin_three : CFSG.pCore 3 (Equiv.Perm (Fin 3)) =
     obtain ⟨k, hk⟩ := IsPGroup.iff_card.mp
       (CFSG.pCore_isPGroup (p := 3) (G := Equiv.Perm (Fin 3)))
     have hdvd : Nat.card (CFSG.pCore 3 (Equiv.Perm (Fin 3))) ∣ 6 := by
-      rw [← CFSG.ClassicalInvolution.Asc77.MuTab.card_perm3]
+      rw [← card_perm_three]
       exact Subgroup.card_subgroup_dvd_card _
     have hk1 : k ≤ 1 := by
       by_contra h
@@ -59,7 +60,7 @@ theorem card_eq_two_of_isPGroup_two_of_ne_bot {B : Subgroup (Equiv.Perm (Fin 3))
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   obtain ⟨k, hk⟩ := IsPGroup.iff_card.mp hB
   have hdvd : Nat.card B ∣ 6 := by
-    rw [← CFSG.ClassicalInvolution.Asc77.MuTab.card_perm3]
+    rw [← card_perm_three]
     exact Subgroup.card_subgroup_dvd_card B
   have hk1 : k ≤ 1 := by
     by_contra h

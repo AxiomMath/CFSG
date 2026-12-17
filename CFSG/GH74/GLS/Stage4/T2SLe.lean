@@ -3,6 +3,7 @@ module
 public import CFSG.GH74.GLS.Stage4.T2Ctx
 public import CFSG.GH74.GLS.Stage4.T2Omega1
 public import CFSG.GH74.GLS.Stage4.T2Steps
+import CFSG.Mathlib.GroupTheory.Index
 
 public section
 
@@ -180,16 +181,6 @@ section Main
 variable {G : Type} [Group G] [Finite G]
 
 omit [Finite G] in
-theorem t2SLe_relIndex_two {K L M : Subgroup G} (hKL : K ≤ L) (hLM : L ≤ M)
-    (h2 : K.relIndex M = 2) (hne : ¬ M ≤ L) : L.relIndex M = 2 := by
-  have hmul := Subgroup.relIndex_mul_relIndex K L M hKL hLM
-  have h1 : L.relIndex M ≠ 1 := fun h => hne (Subgroup.relIndex_eq_one.1 h)
-  have hdvd : L.relIndex M ∣ 2 := by rw [← h2, ← hmul]; exact Dvd.intro_left _ rfl
-  rcases (Nat.dvd_prime Nat.prime_two).1 hdvd with h | h
-  · exact absurd h h1
-  · exact h
-
-omit [Finite G] in
 theorem t2SLe_M_conj {Nsub K : Subgroup G} {m : G} (hm : m ∈ Nsub) {x : G}
     (hx : x ∈ ⨆ n ∈ Nsub, conjBy n K) : m * x * m⁻¹ ∈ ⨆ n ∈ Nsub, conjBy n K := by
   have key : (⨆ n ∈ Nsub, conjBy n K) ≤
@@ -263,7 +254,7 @@ theorem ch6T2SLe : Ch6T2SLe := by
       sup_le (le_inf inf_le_left (inf_le_right.trans (le_sup_left.trans hKM)))
         (le_inf inf_le_left (inf_le_right.trans (le_sup_right.trans hKM)))
     have hidx' : (N.H ⊓ M).relIndex N.H = 2 :=
-      t2SLe_relIndex_two hHt inf_le_left hLoc.H_idx (fun h => hnot (h.trans inf_le_right))
+      relIndex_eq_two_of_lt hHt inf_le_left hLoc.H_idx (fun h => hnot (h.trans inf_le_right))
     refine t2SLe_noInvIdx hLoc.H_comm hLoc.z_mem_H hu'H ctx.z_ne hu'1 hzu'ne hΩ haH haH' hW.a_cube
       haz' hau' hidx' (fun h hh => ⟨haH h hh.1, t2SLe_M_conj hW.a_mem_N hh.2⟩)
       (fun h hh hmem => ⟨hh, ?_⟩)

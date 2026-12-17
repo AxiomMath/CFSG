@@ -2,6 +2,11 @@ module
 
 public import CFSG.Walter.W67.Section5.P56Ward
 public import CFSG.Walter.ReeOrder.WardLocal.Statements
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -82,7 +87,7 @@ theorem exists_conj_of_card_le_two {D : Subgroup G} {J t : G} (hJD : J ∈ D) (h
   have hmem : d * J₁ * d⁻¹ ∈ Subgroup.zpowers J₂ := by
     rw [← hS₂, ← hd, Sylow.coe_subgroup_smul, hS₁]
     exact ⟨J₁, Subgroup.mem_zpowers J₁, rfl⟩
-  rcases eq_one_or_eq_of_mem_zpowers hoJ₂ hmem with h1 | h1
+  rcases ProperTwoGeneratedCore.involution_zpowers_elements hoJ₂ hmem with h1 | h1
   · exfalso
     have : J₁ = 1 := by
       have := congrArg (fun z => d⁻¹ * z * d) h1
@@ -219,7 +224,7 @@ theorem _root_.CFSG.Walter.W67.Std.tfacts_of_nine
     have hoJ' : orderOf J' = 2 := by rw [Subgroup.orderOf_mk, s.orderOf_J]
     have hJ'N : J' ∈ Subgroup.normalizer
         ((P : Subgroup (s.L (Subgroup.zpowers x))) : Set (s.L (Subgroup.zpowers x))) := by
-      apply Sec53.mem_normalizer_of_conj_le
+      apply mem_normalizer_of_forall_conj_mem
       intro y hy
       rw [hmemP] at hy ⊢
       exact (Subgroup.mem_normalizer_iff.mp hJT y).mp hy
@@ -235,7 +240,7 @@ theorem _root_.CFSG.Walter.W67.Std.tfacts_of_nine
     have hDcard : Nat.card (Subgroup.normalizer
         ((P : Subgroup (s.L (Subgroup.zpowers x))) : Set (s.L (Subgroup.zpowers x)))) =
         (3 ^ (s.f / 3)) ^ 3 * (3 ^ (s.f / 3) - 1) := by
-      rw [hNP, Sec54.card_sup_eq_mul hWN hPW, hPc, hWc, hLq]
+      rw [hNP, ComponentClassification.AschbacherTheorem5.DeltaGlobal.card_sup_of_inf_eq_bot hWN hPW, hPc, hWc, hLq]
     have hD2 : ∀ W' : Subgroup (s.L (Subgroup.zpowers x)), W' ≤ Subgroup.normalizer
         ((P : Subgroup (s.L (Subgroup.zpowers x))) : Set (s.L (Subgroup.zpowers x))) →
         IsPGroup 2 W' → Nat.card W' ≤ 2 := by
@@ -324,7 +329,7 @@ theorem _root_.CFSG.Walter.W67.Std.mem_normalizer_L (s : Std G) {X : Subgroup G}
     (hXE : X ≤ s.fr.E) (hX1 : X ≠ ⊥) {y : G} (hy : y ∈ Subgroup.normalizer (X : Set G)) :
     y ∈ Subgroup.normalizer ((s.L X : Subgroup G) : Set G) := by
   have hLS := s.L_spec X hXE hX1
-  apply Sec53.mem_normalizer_of_conj_le
+  apply mem_normalizer_of_forall_conj_mem
   intro z hz
   exact Subgroup.mem_subgroupOf.mp (hLS.normal.2.conj_mem ⟨z, hLS.normal.1 hz⟩
     (Subgroup.mem_subgroupOf.mpr hz) ⟨y, hy⟩)
@@ -358,7 +363,7 @@ theorem inf_centralizer_le_L
   have hJx : s.J ∈ Subgroup.centralizer ({x} : Set G) :=
     Subgroup.mem_centralizer_singleton_iff.mpr (s.commute_J (s.fr.E_le_H hxE)).symm
   have hCxN : Subgroup.centralizer ({x} : Set G) ≤ Subgroup.normalizer (X : Set G) := by
-    rw [hXdef, ← Sec52.centralizer_zpowers_eq]
+    rw [hXdef, ← centralizer_zpowers']
     exact Subgroup.centralizer_le_normalizer _
   have hJ2 : ¬ 3 ∣ Nat.card (Subgroup.zpowers s.J) := by
     rw [Nat.card_zpowers, s.orderOf_J]
@@ -367,13 +372,13 @@ theorem inf_centralizer_le_L
     hQ3.to_le inf_le_left
   have hJN : Subgroup.zpowers s.J ≤
       Subgroup.normalizer ((Q ⊓ Subgroup.centralizer ({x} : Set G) : Subgroup G) : Set G) :=
-    Subgroup.zpowers_le.mpr (Sec54.mem_normalizer_inf hJQ (Subgroup.le_normalizer hJx))
+    Subgroup.zpowers_le.mpr (mem_normalizer_inf_C hJQ (Subgroup.le_normalizer hJx))
   have := Sec56.le_of_coprime_trivial (Q := Q ⊓ Subgroup.centralizer ({x} : Set G))
     (M := Q ⊓ Subgroup.centralizer ({x} : Set G) ⊓ s.L X) (R₀ := Subgroup.zpowers s.J) hQx3
     inf_le_left hJ2 hJN
-    (fun j hj => Sec54.mem_normalizer_inf (hJN hj)
+    (fun j hj => mem_normalizer_inf_C (hJN hj)
       (Subgroup.zpowers_le.mpr (Subgroup.le_normalizer hJL) hj))
-    (fun y hy => Sec54.mem_normalizer_inf (Subgroup.le_normalizer hy)
+    (fun y hy => mem_normalizer_inf_C (Subgroup.le_normalizer hy)
       (s.mem_normalizer_L hXE hX1 (hCxN (Subgroup.mem_inf.mp hy).2)))
     (fun j hj y hy => by
       refine Subgroup.mem_inf.mpr ⟨Subgroup.mul_mem _
@@ -392,7 +397,7 @@ theorem inf_centralizer_le_L
         rw [← f5.inf_H_eq_P₁ hp hQ3 hP₁Q hBQ hfpf]
         exact Subgroup.mem_inf.mpr ⟨hyQ, hyH⟩
       refine Subgroup.mem_inf.mpr ⟨hy, hKXL (Subgroup.mem_inf.mpr ⟨f5.P₁_le hyP, ?_⟩)⟩
-      rw [hXdef, Sec52.centralizer_zpowers_eq]
+      rw [hXdef, centralizer_zpowers']
       exact hyx)
   exact this.trans inf_le_right
 

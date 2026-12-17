@@ -5,6 +5,9 @@ public import CFSG.LocalAnalysis.EvenSmallLie.OmegaEight.NativeClasses
 public import CFSG.LocalAnalysis.EvenSmallLie.OmegaEight.NativeDefs
 public import CFSG.LocalAnalysis.ComponentClassification.UnbalancedCatalogOmegaFullCentralizer
 public import CFSG.LocalAnalysis.EvenSmallLie.CyclicKernelSylow
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import Certificates.Kernel.OmegaEight.Bridge3009
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public noncomputable section
 
@@ -70,17 +73,6 @@ theorem fullOddCore_omegaT : FullOddCore omegaT := by
   intro H hH α hα hα2
   exact hfull H hH α hα hα2
 
-theorem orderOf_eq_four_of_pow {G : Type*} [Group G] {g : G} (h4 : g ^ 4 = 1) (h2 : g ^ 2 ≠ 1) :
-    orderOf g = 4 := by
-  have hd : orderOf g ∣ 4 := orderOf_dvd_of_pow_eq_one h4
-  have h1 : orderOf g ≠ 1 := fun h => h2 (by rw [orderOf_eq_one_iff.1 h, one_pow])
-  have h2' : orderOf g ≠ 2 := fun h => h2 (by rw [← h, pow_orderOf_eq_one])
-  have hmem : orderOf g ∈ Nat.divisors 4 := Nat.mem_divisors.2 ⟨hd, by norm_num⟩
-  have hdiv : Nat.divisors 4 = {1, 2, 4} := by decide
-  rw [hdiv] at hmem
-  simp only [Finset.mem_insert, Finset.mem_singleton] at hmem
-  omega
-
 theorem autEquiv_omegaT
     (w : omegaT) : autEquiv ⟨w, omegaT_le_autT w.2⟩ = MulAut.conj w := by
   ext g
@@ -123,7 +115,7 @@ theorem fourClassesLarge_centralizer (M : Subgroup (MulAut omegaT))
   have hyy : autEquiv y' = y := autEquiv.apply_symm_apply _
   have hyo : orderOf (y : MulAut omegaT) = 4 := by
     rw [Subgroup.orderOf_coe]
-    exact orderOf_eq_four_of_pow hy4 hy2
+    exact OddStandard.SmallF3.HarrisU33.Outside.orderOf_eq_four hy4 hy2
   have hx2' : orderOf (x' : Equiv.Perm (Fin 360)) = 2 := by
     rw [Subgroup.orderOf_coe, hx'def, MulEquiv.orderOf_eq, hx2]
   have hy4' : orderOf (y' : Equiv.Perm (Fin 360)) = 4 := by
@@ -187,25 +179,10 @@ theorem hypothesisOne_omegaT : HypothesisOne omegaT := by
   · obtain ⟨i⟩ := hi
     exact h24.false (eB.symm.trans i)
 
-theorem exists_conj_mem_sylowT_single
-    {x : Equiv.Perm (Fin 360)} (hx : x ∈ autT)
-    (hx2 : orderOf x = 2) : ∃ a ∈ autT, a * x * a⁻¹ ∈ sylowT := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  set x' : autT := ⟨x, hx⟩
-  have hX : IsPGroup 2 (Subgroup.zpowers x') := IsPGroup.of_card (n := 1) (by
-    rw [Nat.card_zpowers, Subgroup.orderOf_mk, hx2, pow_one])
-  obtain ⟨Q, hQ⟩ := hX.exists_le_sylow
-  obtain ⟨g, hg⟩ := MulAction.exists_smul_eq autT sylowA Q
-  have h1 : x' ∈ (Q : Subgroup autT) := hQ (Subgroup.mem_zpowers x')
-  rw [← hg, Sylow.coe_subgroup_smul, Subgroup.mem_pointwise_smul_iff_inv_smul_mem,
-    MulAut.smul_def, MulAut.inv_def, MulAut.conj_symm_apply, coe_sylowA,
-    Subgroup.mem_subgroupOf] at h1
-  exact ⟨(g⁻¹ : autT), (g⁻¹ : autT).2, by simpa using h1⟩
-
 theorem exists_conj_main
     {x : Equiv.Perm (Fin 360)} (hx : x ∈ autT) (hx2 : orderOf x = 2) :
     ∃ i < 5, ∃ h ∈ autT, x = h * mainPerm i * h⁻¹ ∧ (x ∈ omegaT ↔ i < 3) := by
-  obtain ⟨a, ha, hxa⟩ := exists_conj_mem_sylowT_single hx hx2
+  obtain ⟨a, ha, hxa⟩ := LargeExtraspecial.DW.Insp.exists_conj_mem_sylowT_two hx hx2
   have hx2' : orderOf (a * x * a⁻¹) = 2 := by
     rw [show a * x * a⁻¹ = MulAut.conj a x from rfl, MulEquiv.orderOf_eq, hx2]
   obtain ⟨j, hj, c, hc, hcj⟩ := exists_rep_of_involution hxa hx2'
@@ -227,14 +204,14 @@ theorem fgPerm_spec {i : ℕ} (hi : i < 2) :
     Rep 360 (omegaW (fgWords.getD i [])) (fgPerm i) ∧
       Rep 360 (invCand 360 (omegaW (fgWords.getD i []))) (fgPerm i)⁻¹ ∧ fgPerm i ∈ omegaT := by
   obtain ⟨h1, h2⟩ := omegaW_spec (letters_of_all fgWords_letters i)
-  refine ⟨h1, rep_inv_of_isInvA h1 (invs_ok.2.2.2 _ (getD_mem_of_lt (d := []) ?_)), h2⟩
+  refine ⟨h1, rep_inv_of_isInvA h1 (invs_ok.2.2.2 _ (getD_mem_listT (d := []) ?_)), h2⟩
   have : fgWords.length = 2 := rfl
   omega
 
 theorem fg_main {i : ℕ} (hi : i < 2) :
     (fgPerm i * mainPerm (i + 3) * (fgPerm i)⁻¹ * mainPerm (i + 3)) ^ 2 = 1 ∧
       fgPerm i * mainPerm (i + 3) * (fgPerm i)⁻¹ * mainPerm (i + 3) ≠ 1 := by
-  have h := fg_check
+  have h := CertificateChecks.KernelO8.fg_k
   simp only [fgCheck, List.all_eq_true, List.mem_range, Bool.and_eq_true, Bool.not_eq_true']
     at h
   obtain ⟨h1, h2⟩ := h i hi
@@ -319,12 +296,12 @@ theorem odd_main
     Odd (orderOf v) ∧ u * mainPerm i = mainPerm i * u ∧ v * mainPerm i = mainPerm i * v ∧
     ∃ k, (u * v) ^ k = mainPerm i := by
   have hn : (360 : ℕ) < 2 ^ 32 := by norm_num
-  have h := odd_check
+  have h := CertificateChecks.KernelO8.odd_k
   simp only [oddCheck, List.all_eq_true, List.mem_range, Bool.and_eq_true, beq_iff_eq] at h
   obtain ⟨⟨⟨⟨⟨⟨hou, hov⟩, htu⟩, htv⟩, hcu⟩, hcv⟩, hpow⟩ := h i hi
   have hlen : oddData.length = 3 := rfl
   have hd := List.all_eq_true.1 oddData_letters _
-    (getD_mem_of_lt (d := ([], [], 0, 0, 0)) (show i < oddData.length by omega))
+    (getD_mem_listT (d := ([], [], 0, 0, 0)) (show i < oddData.length by omega))
   rw [Bool.and_eq_true] at hd
   obtain ⟨ru, hu⟩ := omegaW_spec hd.1
   obtain ⟨rv, hv⟩ := omegaW_spec hd.2
@@ -384,9 +361,6 @@ section LieModel
 
 variable {X : Type} [Group X] (hX : CFSG.Blueprint.LieModel X .POmegaPlus 4 2 1)
 include hX
-
-theorem card_of_lieModel
-    : Nat.card X = 174182400 := (omegaEightNativePackage X hX).1
 
 theorem card_mulAut_of_lieModel
     : Nat.card (MulAut X) = 6 * 174182400 :=

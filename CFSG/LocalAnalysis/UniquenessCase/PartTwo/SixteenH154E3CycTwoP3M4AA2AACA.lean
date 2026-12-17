@@ -11,7 +11,7 @@ open CFSG.Quasithin CFSG.Open Subgroup CFSG.LocalAnalysis.UniquenessCase.UC22
 
 variable {G : Type} [Group G] [Finite G]
 
-private theorem s16h_e3_CycTwoP3M4AA2AACA_isCharacteristicP_of_normalSylow
+public theorem s16h_e3_CycTwoP3M4AA2AACA_isCharacteristicP_of_normalSylow
     {X : Type} [Group X] [Finite X] {H P : Subgroup X} (hPle : P ≤ H)
     (hPnorm : H ≤ Subgroup.normalizer (P : Set X)) (hPgrp : IsPGroup 3 P)
     (hPcent : Subgroup.centralizer (P : Set X) ⊓ H ≤ P) :

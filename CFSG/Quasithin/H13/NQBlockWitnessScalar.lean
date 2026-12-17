@@ -4,6 +4,10 @@ public import CFSG.Quasithin.H13.NQBlockRadicalWitnessProduct
 public import CFSG.Quasithin.H13.NQTermCharNormalizerResidual
 public import CFSG.Quasithin.H13.NQRigidCoreQuot
 public import CFSG.LocalAnalysis.RankThreeEvenClassification.FrattiniFoundations
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.GroupTheory.IsPerfect
 
 public section
 
@@ -20,7 +24,7 @@ theorem scalar_of_commute_noncomm {p : ℕ} [Fact p.Prime] {W : Type*} [Group W]
     (hγ : ∀ j ∈ J, γ * j = j * γ) :
     (∃ c : ZMod p, ∀ w, γ w = w ^ c.val) ∧ (γ ^ 2 = 1 → γ = 1 ∨ ∀ w, γ w = w⁻¹) := by
   classical
-  obtain ⟨e⟩ := CFSG.SectionRank.Ccomm.nonempty_mulEquiv_of_elementary hcomm hpow hcard
+  obtain ⟨e⟩ := nonempty_mulEquiv_of_elementary hcomm hpow hcard
   set φ := CFSG.SectionRank.Ccomm.elemAutEquivGL e with hφ
   have hsc : ∃ c : ZMod p,
       ((φ γ : GL (Fin 2) (ZMod p)) : Matrix (Fin 2) (Fin 2) (ZMod p)) = c • 1 := by
@@ -104,22 +108,6 @@ theorem exists_noncomm_of_perfect {Q : Type*} [Group Q] [Group.IsPerfect Q] [Non
   obtain ⟨x, hx⟩ := exists_ne (1 : Q)
   exact hx (by simpa using (h1 ▸ mem_top x : x ∈ (⊥ : Subgroup Q)))
 
-theorem subsingleton_of_perfect_solvable {Q : Type*} [Group Q] [Group.IsPerfect Q]
-    [Group.IsSolvable Q] : Subsingleton Q := by
-  obtain ⟨n, hn⟩ := (Group.isSolvable_def Q).mp inferInstance
-  have h : ∀ k, Subgroup.derivedSeries Q k = ⊤ := by
-    intro k
-    induction k with
-    | zero => rfl
-    | succ k ih =>
-      rw [Subgroup.derivedSeries_succ, ih, ← commutator_def, Group.IsPerfect.commutator_eq_top]
-  rw [h n] at hn
-  refine ⟨fun a b => ?_⟩
-  have ha : a ∈ (⊥ : Subgroup Q) := hn ▸ mem_top a
-  have hb : b ∈ (⊥ : Subgroup Q) := hn ▸ mem_top b
-  rw [mem_bot] at ha hb
-  rw [ha, hb]
-
 end Abstract
 
 variable {G : Type} [Group G] [Finite G]
@@ -174,7 +162,7 @@ theorem witness_R_scalar {T L M : Subgroup G} (h : QTNQ T L M)
   set NJ : Subgroup ↥J := (CFSG.solvableRadical ↥L).map βL.rangeRestrict with hNJdef
   have hNJn : NJ.Normal := Subgroup.Normal.map hNn _ βL.rangeRestrict_surjective
   have hNJc : NJ ≤ center ↥J := by
-    rcases CFSG.LocalAnalysis.ComponentInitial.quasisimple_normal_subgroups hJq hNJn with h1 | h1
+    rcases LocalCores.quasisimple_normal_subgroups hJq hNJn with h1 | h1
     · exfalso
       have hJs : Group.IsSolvable ↥J := by
         have : Group.IsSolvable ↥NJ := by
@@ -186,7 +174,7 @@ theorem witness_R_scalar {T L M : Subgroup G} (h : QTNQ T L M)
           have hj : j ∈ NJ := by rw [h1]; exact mem_top j
           exact ⟨⟨j, hj⟩, rfl⟩
         exact Group.isSolvable_of_surjective hJN
-      have := subsingleton_of_perfect_solvable (Q := ↥J)
+      have := ComponentClassification.SolvableKernelContainment.perfect_solvable_subsingleton (G := ↥J)
       exact not_subsingleton ↥J this
     · exact h1
   have hr' : (r : G) ∈ nqOriginalCentralizer T L := by
@@ -281,7 +269,7 @@ theorem witness_R_kernel {T L M : Subgroup G} (h : QTNQ T L M) {R : Subgroup G}
       rw [e]
       exact hconj _ (hRQ hs) _ (hc.2 _ hx')
     intro s hs
-    refine mem_normalizer_of_conj_mem (hfwd s hs) fun c hc => ?_
+    refine mem_normalizer_of_both (hfwd s hs) fun c hc => ?_
     have := hfwd s⁻¹ (inv_mem hs) c hc
     rwa [inv_inv] at this
   have hXC : X ≤ normalizer (C : Set G) := by
@@ -300,11 +288,11 @@ theorem witness_R_kernel {T L M : Subgroup G} (h : QTNQ T L M) {R : Subgroup G}
         rw [e]
         exact hconj _ (hXQ hy) _ (hc.2 _ hx')
     intro y hy
-    refine mem_normalizer_of_conj_mem (hfwd y hy) fun c hc => ?_
+    refine mem_normalizer_of_both (hfwd y hy) fun c hc => ?_
     have := hfwd y⁻¹ (inv_mem hy) c hc
     rwa [inv_inv] at this
   have hCV : C ≤ pCoreOf 2 (X ⊔ R) :=
-    CFSG.LieType.BorelTits.le_pCoreOf_of_le_normalizer 2 (fun c hc => mem_sup_right hc.1)
+    CFSG.LieType.BorelTits.le_pCoreOf_of_le_normalizer 2 (fun c hc => Subgroup.mem_sup_right hc.1)
       (sup_le hXC hRC) (hR2.to_le fun c hc => hc.1)
   constructor
   · intro h1
@@ -336,7 +324,7 @@ theorem witness_R_kernel {T L M : Subgroup G} (h : QTNQ T L M) {R : Subgroup G}
       f (QuotientGroup.mk (⟨x, hx⟩ : ↥X))) hα1
     change (QuotientGroup.mk (X.normalizerMonoidHom r ⟨x, hx⟩) : ↥X ⧸ CFSG.pCore 2 ↥X) =
       QuotientGroup.mk ⟨x, hx⟩ at h2
-    rw [QuotientGroup.eq, mem_pCore_iff_mem_pCoreOf] at h2
+    rw [QuotientGroup.eq, szN4_mem_pCore_iff] at h2
     exact h2
   · intro h1
     ext w
@@ -346,12 +334,12 @@ theorem witness_R_kernel {T L M : Subgroup G} (h : QTNQ T L M) {R : Subgroup G}
     change _ = (((x : ↥X ⧸ CFSG.pCore 2 ↥X) :
       (↥X ⧸ CFSG.pCore 2 ↥X) ⧸ frattini (↥X ⧸ CFSG.pCore 2 ↥X)))
     congr 1
-    rw [QuotientGroup.eq, mem_pCore_iff_mem_pCoreOf]
+    rw [QuotientGroup.eq, szN4_mem_pCore_iff]
     change (r * (x : G) * (r : G)⁻¹)⁻¹ * x ∈ Q
     have hXO : X ⊓ pCoreOf 2 (X ⊔ R) ≤ Q :=
       CFSG.LieType.BorelTits.le_pCoreOf_of_le_normalizer 2 inf_le_left
-        (fun g hg => mem_normalizer_inf (le_normalizer hg)
-          (CFSG.LieType.BorelTits.le_normalizer_pCoreOf 2 (X ⊔ R) (mem_sup_left hg)))
+        (fun g hg => mem_normalizer_inf_of_mem (le_normalizer hg)
+          (CFSG.LieType.BorelTits.le_normalizer_pCoreOf 2 (X ⊔ R) (Subgroup.mem_sup_left hg)))
         ((CFSG.LieType.BorelTits.pCoreOf_isPGroup 2 (X ⊔ R)).to_le inf_le_right)
     refine hXO (mem_inf.mpr ⟨?_, ?_⟩)
     · exact mul_mem (inv_mem ((mem_normalizer_iff.mp r.2 x).mp x.2)) x.2
@@ -360,7 +348,7 @@ theorem witness_R_kernel {T L M : Subgroup G} (h : QTNQ T L M) {R : Subgroup G}
       rw [e]
       refine mul_mem h1 ?_
       exact (mem_normalizer_iff.mp (CFSG.LieType.BorelTits.le_normalizer_pCoreOf 2 (X ⊔ R)
-        (mem_sup_left (inv_mem x.2))) _).mp (inv_mem h1)
+        (Subgroup.mem_sup_left (inv_mem x.2))) _).mp (inv_mem h1)
 
 theorem witness_inversion_generation {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) {X : Subgroup G}
     (hXA : IsPGroup p (↥X ⧸ CFSG.pCore 2 ↥X)) (a₀ : normalizer (X : Set G))
@@ -406,7 +394,7 @@ theorem witness_inversion_generation {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) {X
       omega
     rw [hp2, pow_succ, hpowW, one_mul]
   have hPtop : closure (mkP '' S') = ⊤ :=
-    CFSG.LocalAnalysis.ComponentInitial.frattini_generator_lifting (mkP '' S') hWtop
+    frattini_generators_lift (mkP '' S') hWtop
   have hS'D : (closure S').map X.subtype ≤ D := by
     rw [MonoidHom.map_closure, closure_le]
     rintro _ ⟨d, ⟨x, hx, hd⟩, rfl⟩
@@ -419,12 +407,12 @@ theorem witness_inversion_generation {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) {X
     exact mem_top _
   obtain ⟨d, hd, hdx⟩ := h1
   rw [hmkPdef, QuotientGroup.mk'_apply, QuotientGroup.mk'_apply, QuotientGroup.eq,
-    mem_pCore_iff_mem_pCoreOf] at hdx
+    szN4_mem_pCore_iff] at hdx
   have e : x = (d : G) * ((d⁻¹ * ⟨x, hx⟩ : ↥X) : G) := by
     change x = (d : G) * ((d : G)⁻¹ * x)
     group
   rw [e]
-  exact mul_mem (mem_sup_left (hS'D ⟨d, hd, rfl⟩)) (mem_sup_right hdx)
+  exact mul_mem (Subgroup.mem_sup_left (hS'D ⟨d, hd, rfl⟩)) (Subgroup.mem_sup_right hdx)
 
 theorem witness_elementary {T L M : Subgroup G} (h : QTNQ T L M)
     {R : Subgroup G} (hR : (R : Set G) = nqOriginalCentralizer T L) {p : ℕ} (hp : p.Prime)
@@ -484,7 +472,7 @@ theorem witness_elementary {T L M : Subgroup G} (h : QTNQ T L M)
   refine hgen0.trans (sup_le ?_ ((hQXM.trans hMR).trans le_sup_right))
   rw [closure_le]
   rintro _ ⟨x, hx, rfl⟩
-  refine mem_sup_left (mul_mem (subset_closure ⟨x, mem_sup_left hx, a₀, ha₀A, rfl⟩) (inv_mem ?_))
+  refine Subgroup.mem_sup_left (mul_mem (subset_closure ⟨x, Subgroup.mem_sup_left hx, a₀, ha₀A, rfl⟩) (inv_mem ?_))
   exact subset_closure ⟨1, one_mem _, a₀, ha₀A, by group⟩
 
 end CFSG.Quasithin.H13.NQBlock

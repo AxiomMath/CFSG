@@ -271,7 +271,7 @@ theorem piStar_of_key {U : Subgroup P8} {c : P8} (hkey : Key U c)
     intro v hv
     have : (⟨v, hv⟩ : V) ∈ U.subgroupOf V := h ▸ Subgroup.mem_top _
     exact this
-  obtain ⟨x, hxN, hxH⟩ := IsConcreteLE.exists_of_lt
+  obtain ⟨x, hxN, hxH⟩ := exists_mem_notMem_of_lt
     (Group.normalizerCondition_of_isNilpotent _ hH)
   set σ : P8 := (x : P8) with hσ
   have hσV : σ ∈ V := x.2
@@ -328,10 +328,6 @@ private theorem Ua_le_A8 : Ua ≤ A8s := fun x hx => by
 private theorem Ub_le_A8 : Ub ≤ A8s := fun x hx => by
   obtain ⟨t, rfl⟩ := (mem_Ub_iff x).1 hx
   exact mem_alternatingGroup.2 (Ub_sign t)
-
-theorem Ua_pgroup : IsPGroup 2 Ua := IsPGroup.of_card (n := 4) (by rw [Ua_card]; norm_num)
-
-theorem Ub_pgroup : IsPGroup 2 Ub := IsPGroup.of_card (n := 4) (by rw [Ub_card]; norm_num)
 
 private theorem Ua_nor (c : P8) (h : ∀ t : Fin 2 × Fin 2 × Fin 2 × Fin 2,
     (∃ s, c * tup4 pa pb pc pd t * c⁻¹ = tup4 pa pb pc pd s) ∧

@@ -3,8 +3,6 @@ module
 public import CFSG.Certificates.Kernel.BabyMonster.PairSound
 public import CFSG.Certificates.Kernel.BabyMonster.Chain4
 public import Certificates.Kernel.BabyMonster.Chain2
-public import CFSG.Certificates.Kernel.BabyMonster.Five.All
-public import CFSG.Certificates.Kernel.BabyMonster.Scal.All
 public import CFSG.RankThree.PartOne.KS.ScalFiveBasic
 public import CFSG.LocalAnalysis.SectionRank.Sporadic.LocalWitness
 public import CFSG.RankThree.PartTwo.Sec4.Census.Karpilovsky.ComponentPrimary.BFiveData
@@ -13,6 +11,9 @@ public import Certificates.Kernel.BabyMonster.Five.Mem
 public import CFSG.Certificates.Kernel.BabyMonster.Scal.Check0
 public import CFSG.Certificates.Kernel.BabyMonster.Scal.Check1
 public import CFSG.Certificates.Kernel.BabyMonster.Scal.Check2
+import CFSG.Mathlib.Data.Nat.Prime.Defs
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Shared.Mathlib.Algebra.Group.Conj
 
 public section
 
@@ -48,11 +49,6 @@ section Mat
 
 local notation "sm" => stripMat
 
-theorem allStrips_of_nil {Ws : List (List Nat)} : ∀ {A C : List Nat}, AllStrips2 Ws [] A C →
-    AllStrips Ws A C
-  | _, _, .nil => .nil
-  | _, _, .cons a c _ _ hb h => .cons a c _ _ hb (allStrips_of_nil h)
-
 theorem m1 {A B C : List Nat} (wA : wfMat A = true) (wB : wfMat B = true) (h : AllStrips [B] A C) :
     sm A * sm B = sm C := by
   simpa using stripMat_mul_of_allStrips (Ws := [B]) (by simp [wB]) wA h
@@ -68,129 +64,118 @@ theorem m5 {A B₁ B₂ B₃ B₄ B₅ C : List Nat} (wA : wfMat A = true) (w₁
   simpa using stripMat_mul_of_allStrips (Ws := [B₁, B₂, B₃, B₄, B₅]) (by simp [w₁, w₂, w₃, w₄, w₅])
     wA h
 
-theorem one1 {A B : List Nat} (wA : wfMat A = true) (wB : wfMat B = true)
-    (h : AllStrips [B] A idStrips) : sm A * sm B = 1 := by
-  simpa using stripMat_mul_eq_one (Ws := [B]) (by simp [wB]) wA h
-
-theorem c11 {A B C D : List Nat} (wA : wfMat A = true) (wB : wfMat B = true) (wC : wfMat C = true)
-    (wD : wfMat D = true) (h : AllStrips2 [B] [D] A C) : sm A * sm B = sm C * sm D := by
-  simpa using stripMat_mul_eq_of_allStrips2 (Ws := [B]) (Ds := [D]) (by simp [wB]) (by simp [wD])
-    wA wC h
-
-theorem c12 {A B C D D' : List Nat} (wA : wfMat A = true) (wB : wfMat B = true)
-    (wC : wfMat C = true) (wD : wfMat D = true) (wD' : wfMat D' = true)
-    (h : AllStrips2 [B] [D, D'] A C) : sm A * sm B = sm C * sm D * sm D' := by
-  simpa using stripMat_mul_eq_of_allStrips2 (Ws := [B]) (Ds := [D, D']) (by simp [wB])
-    (by simp [wD, wD']) wA wC h
-
 theorem x2 : sm Five.f85 * sm Five.f85 = sm Five.f85_sq1 :=
-  m1 Five.wf_f85 Five.wf_f85 (allStrips_of_nil (by bm_strips2 CFSG.KC.BM.Five.cf85_sq1 69))
+  m1 Five.wf_f85 Five.wf_f85 (CFSG.KC.BM.MemChain.allStrips_of_nil (by bm_strips2 CFSG.KC.BM.Five.cf85_sq1 69))
 theorem x4 : sm Five.f85_sq1 * sm Five.f85_sq1 = sm Five.f85_sq2 :=
-  m1 Five.wf_f85_sq1 Five.wf_f85_sq1 (allStrips_of_nil (by bm_strips2 CFSG.KC.BM.Five.cf85_sq2 69))
+  m1 Five.wf_f85_sq1 Five.wf_f85_sq1 (CFSG.KC.BM.MemChain.allStrips_of_nil (by bm_strips2 CFSG.KC.BM.Five.cf85_sq2 69))
 theorem x5 : sm Five.f85_sq2 * sm Five.f85 = 1 :=
-  one1 Five.wf_f85_sq2 Five.wf_f85 (allStrips_of_nil (by bm_strips2 CFSG.KC.BM.Five.ox_pow 69))
+  CertificateChecks.KernelBM.E35.oneA Five.wf_f85_sq2 Five.wf_f85 (CFSG.KC.BM.MemChain.allStrips_of_nil (by bm_strips2 CFSG.KC.BM.Five.ox_pow 69))
 theorem h2 : sm Five.f86 * sm Five.f86 = sm Five.f86_sq1 :=
-  m1 Five.wf_f86 Five.wf_f86 (allStrips_of_nil (by bm_strips2 CFSG.KC.BM.Five.cf86_sq1 69))
+  m1 Five.wf_f86 Five.wf_f86 (CFSG.KC.BM.MemChain.allStrips_of_nil (by bm_strips2 CFSG.KC.BM.Five.cf86_sq1 69))
 theorem h4 : sm Five.f86_sq1 * sm Five.f86_sq1 = sm Five.f86_sq2 :=
-  m1 Five.wf_f86_sq1 Five.wf_f86_sq1 (allStrips_of_nil (by bm_strips2 CFSG.KC.BM.Five.cf86_sq2 69))
+  m1 Five.wf_f86_sq1 Five.wf_f86_sq1 (CFSG.KC.BM.MemChain.allStrips_of_nil (by bm_strips2 CFSG.KC.BM.Five.cf86_sq2 69))
 theorem h3' : sm Five.f86 * sm Five.f86_sq1 = sm Five.oh_pp0 :=
-  m1 Five.wf_f86 Five.wf_f86_sq1 (allStrips_of_nil (by bm_strips2 CFSG.KC.BM.Five.coh_pp0 69))
+  m1 Five.wf_f86 Five.wf_f86_sq1 (CFSG.KC.BM.MemChain.allStrips_of_nil (by bm_strips2 CFSG.KC.BM.Five.coh_pp0 69))
 theorem h7 : sm Five.oh_pp0 * sm Five.f86_sq2 = sm Five.oh_p :=
-  m1 Five.wf_oh_pp0 Five.wf_f86_sq2 (allStrips_of_nil (by bm_strips2 CFSG.KC.BM.Five.coh_p 69))
+  m1 Five.wf_oh_pp0 Five.wf_f86_sq2 (CFSG.KC.BM.MemChain.allStrips_of_nil (by bm_strips2 CFSG.KC.BM.Five.coh_p 69))
 theorem h8 : sm Five.oh_p * sm Five.f86 = 1 :=
-  one1 Five.wf_oh_p Five.wf_f86 (allStrips_of_nil (by bm_strips2 CFSG.KC.BM.Five.oh_pow 69))
+  CertificateChecks.KernelBM.E35.oneA Five.wf_oh_p Five.wf_f86 (CFSG.KC.BM.MemChain.allStrips_of_nil (by bm_strips2 CFSG.KC.BM.Five.oh_pow 69))
 theorem hH3 : sm Five.f86 * sm Five.f86 * sm Five.f86 = sm Five.H3 :=
-  m2 Five.wf_f86 Five.wf_f86 Five.wf_f86 (allStrips_of_nil (by bm_strips2 CFSG.KC.BM.Five.cH3 69))
+  m2 Five.wf_f86 Five.wf_f86 Five.wf_f86 (CFSG.KC.BM.MemChain.allStrips_of_nil (by bm_strips2 CFSG.KC.BM.Five.cH3 69))
 theorem eW : sm Five.f85 * sm Five.H3 = sm Five.W :=
-  m1 Five.wf_f85 Five.wf_H3 (allStrips_of_nil (by bm_strips2 CFSG.KC.BM.Five.cW 69))
+  m1 Five.wf_f85 Five.wf_H3 (CFSG.KC.BM.MemChain.allStrips_of_nil (by bm_strips2 CFSG.KC.BM.Five.cW 69))
 theorem eW1 : sm Five.W * sm Five.W = sm Five.W_sq1 :=
-  m1 Five.wf_W Five.wf_W (allStrips_of_nil (by bm_strips2 CFSG.KC.BM.Five.cW_sq1 69))
+  m1 Five.wf_W Five.wf_W (CFSG.KC.BM.MemChain.allStrips_of_nil (by bm_strips2 CFSG.KC.BM.Five.cW_sq1 69))
 theorem eW2 : sm Five.W_sq1 * sm Five.W_sq1 = sm Five.W_sq2 :=
-  m1 Five.wf_W_sq1 Five.wf_W_sq1 (allStrips_of_nil (by bm_strips2 CFSG.KC.BM.Five.cW_sq2 69))
+  m1 Five.wf_W_sq1 Five.wf_W_sq1 (CFSG.KC.BM.MemChain.allStrips_of_nil (by bm_strips2 CFSG.KC.BM.Five.cW_sq2 69))
 theorem eW3 : sm Five.W_sq2 * sm Five.W_sq2 = sm Five.W_sq3 :=
-  m1 Five.wf_W_sq2 Five.wf_W_sq2 (allStrips_of_nil (by bm_strips2 CFSG.KC.BM.Five.cW_sq3 69))
+  m1 Five.wf_W_sq2 Five.wf_W_sq2 (CFSG.KC.BM.MemChain.allStrips_of_nil (by bm_strips2 CFSG.KC.BM.Five.cW_sq3 69))
 theorem q0p2 : sm Five.W_sq3 * sm Five.W_sq3 = sm Five.W_sq3_sq1 :=
-  m1 Five.wf_W_sq3 Five.wf_W_sq3 (allStrips_of_nil (by bm_strips2 CFSG.KC.BM.Five.cW_sq3_sq1 69))
+  m1 Five.wf_W_sq3 Five.wf_W_sq3 (CFSG.KC.BM.MemChain.allStrips_of_nil (by bm_strips2 CFSG.KC.BM.Five.cW_sq3_sq1 69))
 theorem q0p4 : sm Five.W_sq3_sq1 * sm Five.W_sq3_sq1 = sm Five.W_sq3_sq2 :=
   m1 Five.wf_W_sq3_sq1 Five.wf_W_sq3_sq1
-    (allStrips_of_nil (by bm_strips2 CFSG.KC.BM.Five.cW_sq3_sq2 69))
+    (CFSG.KC.BM.MemChain.allStrips_of_nil (by bm_strips2 CFSG.KC.BM.Five.cW_sq3_sq2 69))
 theorem q0p5 : sm Five.W_sq3_sq2 * sm Five.W_sq3 = 1 :=
-  one1 Five.wf_W_sq3_sq2 Five.wf_W_sq3 (allStrips_of_nil (by bm_strips2 CFSG.KC.BM.Five.oq_pow 69))
+  CertificateChecks.KernelBM.E35.oneA Five.wf_W_sq3_sq2 Five.wf_W_sq3 (CFSG.KC.BM.MemChain.allStrips_of_nil (by bm_strips2 CFSG.KC.BM.Five.oq_pow 69))
 theorem q0e2 : sm Five.W_sq3 * sm Five.W_sq3 = sm Five.Q1e2 :=
-  m1 Five.wf_W_sq3 Five.wf_W_sq3 (allStrips_of_nil (by bm_strips2 CFSG.KC.BM.Five.cQ1e2 69))
+  m1 Five.wf_W_sq3 Five.wf_W_sq3 (CFSG.KC.BM.MemChain.allStrips_of_nil (by bm_strips2 CFSG.KC.BM.Five.cQ1e2 69))
 theorem q1e2 : sm Five.Q2 * sm Five.Q2 = sm Five.Q2e2 :=
-  m1 Five.wf_Q2 Five.wf_Q2 (allStrips_of_nil (by bm_strips2 CFSG.KC.BM.Five.cQ2e2 69))
+  m1 Five.wf_Q2 Five.wf_Q2 (CFSG.KC.BM.MemChain.allStrips_of_nil (by bm_strips2 CFSG.KC.BM.Five.cQ2e2 69))
 theorem q2e2 : sm Five.Q3 * sm Five.Q3 = sm Five.Q3e2 :=
-  m1 Five.wf_Q3 Five.wf_Q3 (allStrips_of_nil (by bm_strips2 CFSG.KC.BM.Five.cQ3e2 69))
+  m1 Five.wf_Q3 Five.wf_Q3 (CFSG.KC.BM.MemChain.allStrips_of_nil (by bm_strips2 CFSG.KC.BM.Five.cQ3e2 69))
 theorem q3e2 : sm Five.Q4 * sm Five.Q4 = sm Five.Q4e2 :=
-  m1 Five.wf_Q4 Five.wf_Q4 (allStrips_of_nil (by bm_strips2 CFSG.KC.BM.Five.cQ4e2 69))
+  m1 Five.wf_Q4 Five.wf_Q4 (CFSG.KC.BM.MemChain.allStrips_of_nil (by bm_strips2 CFSG.KC.BM.Five.cQ4e2 69))
 theorem q1p2 : sm Five.Q2 * sm Five.Q2 = sm Five.Q2_sq1 :=
-  m1 Five.wf_Q2 Five.wf_Q2 (allStrips_of_nil (by bm_strips2 CFSG.KC.BM.Five.cQ2_sq1 69))
+  m1 Five.wf_Q2 Five.wf_Q2 (CFSG.KC.BM.MemChain.allStrips_of_nil (by bm_strips2 CFSG.KC.BM.Five.cQ2_sq1 69))
 theorem q1p4 : sm Five.Q2_sq1 * sm Five.Q2_sq1 = sm Five.Q2_sq2 :=
-  m1 Five.wf_Q2_sq1 Five.wf_Q2_sq1 (allStrips_of_nil (by bm_strips2 CFSG.KC.BM.Five.cQ2_sq2 69))
+  m1 Five.wf_Q2_sq1 Five.wf_Q2_sq1 (CFSG.KC.BM.MemChain.allStrips_of_nil (by bm_strips2 CFSG.KC.BM.Five.cQ2_sq2 69))
 theorem q2p2 : sm Five.Q3 * sm Five.Q3 = sm Five.Q3_sq1 :=
-  m1 Five.wf_Q3 Five.wf_Q3 (allStrips_of_nil (by bm_strips2 CFSG.KC.BM.Five.cQ3_sq1 69))
+  m1 Five.wf_Q3 Five.wf_Q3 (CFSG.KC.BM.MemChain.allStrips_of_nil (by bm_strips2 CFSG.KC.BM.Five.cQ3_sq1 69))
 theorem q2p4 : sm Five.Q3_sq1 * sm Five.Q3_sq1 = sm Five.Q3_sq2 :=
-  m1 Five.wf_Q3_sq1 Five.wf_Q3_sq1 (allStrips_of_nil (by bm_strips2 CFSG.KC.BM.Five.cQ3_sq2 69))
+  m1 Five.wf_Q3_sq1 Five.wf_Q3_sq1 (CFSG.KC.BM.MemChain.allStrips_of_nil (by bm_strips2 CFSG.KC.BM.Five.cQ3_sq2 69))
 theorem cQ2 : sm Five.f86 * sm Five.Q2 = sm Five.W_sq3 * sm Five.f86 :=
-  c11 Five.wf_f86 Five.wf_Q2 Five.wf_W_sq3 Five.wf_f86 (by bm_strips2 CFSG.KC.BM.Five.cQ2 69)
+  Fi23Mem.conj1 Five.wf_f86 Five.wf_Q2 Five.wf_W_sq3 Five.wf_f86 (by bm_strips2 CFSG.KC.BM.Five.cQ2 69)
 theorem cQ3 : sm Five.f85 * sm Five.Q3 = sm Five.W_sq3 * sm Five.f85 :=
-  c11 Five.wf_f85 Five.wf_Q3 Five.wf_W_sq3 Five.wf_f85 (by bm_strips2 CFSG.KC.BM.Five.cQ3 69)
+  Fi23Mem.conj1 Five.wf_f85 Five.wf_Q3 Five.wf_W_sq3 Five.wf_f85 (by bm_strips2 CFSG.KC.BM.Five.cQ3 69)
 theorem cQ4 : sm Five.f85 * sm Five.Q4 = sm Five.Q2 * sm Five.f85 :=
-  c11 Five.wf_f85 Five.wf_Q4 Five.wf_Q2 Five.wf_f85 (by bm_strips2 CFSG.KC.BM.Five.cQ4 69)
+  Fi23Mem.conj1 Five.wf_f85 Five.wf_Q4 Five.wf_Q2 Five.wf_f85 (by bm_strips2 CFSG.KC.BM.Five.cQ4 69)
 theorem z2 : sm Five.Z * sm Five.Z = sm Five.Z_sq1 :=
-  m1 Five.wf_Z Five.wf_Z (allStrips_of_nil (by bm_strips2 CFSG.KC.BM.Five.cZ_sq1 69))
+  m1 Five.wf_Z Five.wf_Z (CFSG.KC.BM.MemChain.allStrips_of_nil (by bm_strips2 CFSG.KC.BM.Five.cZ_sq1 69))
 theorem z4 : sm Five.Z_sq1 * sm Five.Z_sq1 = sm Five.Z_sq2 :=
-  m1 Five.wf_Z_sq1 Five.wf_Z_sq1 (allStrips_of_nil (by bm_strips2 CFSG.KC.BM.Five.cZ_sq2 69))
+  m1 Five.wf_Z_sq1 Five.wf_Z_sq1 (CFSG.KC.BM.MemChain.allStrips_of_nil (by bm_strips2 CFSG.KC.BM.Five.cZ_sq2 69))
 theorem z5 : sm Five.Z_sq2 * sm Five.Z = 1 :=
-  one1 Five.wf_Z_sq2 Five.wf_Z (allStrips_of_nil (by bm_strips2 CFSG.KC.BM.Five.oz_pow 69))
+  CertificateChecks.KernelBM.E35.oneA Five.wf_Z_sq2 Five.wf_Z (CFSG.KC.BM.MemChain.allStrips_of_nil (by bm_strips2 CFSG.KC.BM.Five.oz_pow 69))
 theorem zp2 : sm Five.Z * sm Five.Z = sm Five.Zp2 :=
-  m1 Five.wf_Z Five.wf_Z (allStrips_of_nil (by bm_strips2 CFSG.KC.BM.Five.cZp2 69))
+  m1 Five.wf_Z Five.wf_Z (CFSG.KC.BM.MemChain.allStrips_of_nil (by bm_strips2 CFSG.KC.BM.Five.cZp2 69))
 theorem zp3 : sm Five.Zp2 * sm Five.Z = sm Five.Zp3 :=
-  m1 Five.wf_Zp2 Five.wf_Z (allStrips_of_nil (by bm_strips2 CFSG.KC.BM.Five.cZp3 69))
+  m1 Five.wf_Zp2 Five.wf_Z (CFSG.KC.BM.MemChain.allStrips_of_nil (by bm_strips2 CFSG.KC.BM.Five.cZp3 69))
 theorem zp4 : sm Five.Zp3 * sm Five.Z = sm Five.Zp4 :=
-  m1 Five.wf_Zp3 Five.wf_Z (allStrips_of_nil (by bm_strips2 CFSG.KC.BM.Five.cZp4 69))
+  m1 Five.wf_Zp3 Five.wf_Z (CFSG.KC.BM.MemChain.allStrips_of_nil (by bm_strips2 CFSG.KC.BM.Five.cZp4 69))
+set_option maxRecDepth 100000 in
 theorem z_ne_one : sm Five.Z ≠ 1 := by
-  have := orbOK_sound (V := Five.Voz) (m := 5) (m₁ := 4) rfl (by norm_num) Five.wf_Z Five.oz_orb 1
+  have hoz : orbOK Five.Voz Five.Z (nat_lit 5) (nat_lit 4) = true := by
+    unfold orbOK
+    exact Five.oz_orb
+  have := orbOK_sound (V := Five.Voz) (A := Five.Z) (m := 5) (m₁ := 4) rfl (by norm_num) Five.wf_Z hoz 1
     (by norm_num) (by norm_num)
   simpa using this
 theorem czq0 : sm Five.W_sq3 * sm Five.Z = sm Five.Z * sm Five.W_sq3 :=
-  c11 Five.wf_W_sq3 Five.wf_Z Five.wf_Z Five.wf_W_sq3 (by bm_strips2 CFSG.KC.BM.Five.cz_W_sq3 69)
+  Fi23Mem.conj1 Five.wf_W_sq3 Five.wf_Z Five.wf_Z Five.wf_W_sq3 (by bm_strips2 CFSG.KC.BM.Five.cz_W_sq3 69)
 theorem czq1 : sm Five.Q2 * sm Five.Z = sm Five.Z * sm Five.Q2 :=
-  c11 Five.wf_Q2 Five.wf_Z Five.wf_Z Five.wf_Q2 (by bm_strips2 CFSG.KC.BM.Five.cz_Q2 69)
+  Fi23Mem.conj1 Five.wf_Q2 Five.wf_Z Five.wf_Z Five.wf_Q2 (by bm_strips2 CFSG.KC.BM.Five.cz_Q2 69)
 theorem czq2 : sm Five.Q3 * sm Five.Z = sm Five.Z * sm Five.Q3 :=
-  c11 Five.wf_Q3 Five.wf_Z Five.wf_Z Five.wf_Q3 (by bm_strips2 CFSG.KC.BM.Five.cz_Q3 69)
+  Fi23Mem.conj1 Five.wf_Q3 Five.wf_Z Five.wf_Z Five.wf_Q3 (by bm_strips2 CFSG.KC.BM.Five.cz_Q3 69)
 theorem czq3 : sm Five.Q4 * sm Five.Z = sm Five.Z * sm Five.Q4 :=
-  c11 Five.wf_Q4 Five.wf_Z Five.wf_Z Five.wf_Q4 (by bm_strips2 CFSG.KC.BM.Five.cz_Q4 69)
+  Fi23Mem.conj1 Five.wf_Q4 Five.wf_Z Five.wf_Z Five.wf_Q4 (by bm_strips2 CFSG.KC.BM.Five.cz_Q4 69)
 theorem pr01 : sm Five.W_sq3 * sm Five.Q2 = sm Five.Q2 * sm Five.W_sq3 * sm Five.Z :=
-  c12 Five.wf_W_sq3 Five.wf_Q2 Five.wf_Q2 Five.wf_W_sq3 Five.wf_Z
+  CertificateChecks.KernelBM.FiveA.eq12 Five.wf_W_sq3 Five.wf_Q2 Five.wf_Q2 Five.wf_W_sq3 Five.wf_Z
     (by bm_strips2 CFSG.KC.BM.Five.pr0_1 69)
 theorem pr02 : sm Five.W_sq3 * sm Five.Q3 = sm Five.Q3 * sm Five.W_sq3 * sm Five.Zp4 :=
-  c12 Five.wf_W_sq3 Five.wf_Q3 Five.wf_Q3 Five.wf_W_sq3 Five.wf_Zp4
+  CertificateChecks.KernelBM.FiveA.eq12 Five.wf_W_sq3 Five.wf_Q3 Five.wf_Q3 Five.wf_W_sq3 Five.wf_Zp4
     (by bm_strips2 CFSG.KC.BM.Five.pr0_2 69)
 theorem pr03 : sm Five.W_sq3 * sm Five.Q4 = sm Five.Q4 * sm Five.W_sq3 * sm Five.Z :=
-  c12 Five.wf_W_sq3 Five.wf_Q4 Five.wf_Q4 Five.wf_W_sq3 Five.wf_Z
+  CertificateChecks.KernelBM.FiveA.eq12 Five.wf_W_sq3 Five.wf_Q4 Five.wf_Q4 Five.wf_W_sq3 Five.wf_Z
     (by bm_strips2 CFSG.KC.BM.Five.pr0_3 69)
 theorem pr12 : sm Five.Q2 * sm Five.Q3 = sm Five.Q3 * sm Five.Q2 :=
-  c11 Five.wf_Q2 Five.wf_Q3 Five.wf_Q3 Five.wf_Q2 (by bm_strips2 CFSG.KC.BM.Five.pr1_2 69)
+  Fi23Mem.conj1 Five.wf_Q2 Five.wf_Q3 Five.wf_Q3 Five.wf_Q2 (by bm_strips2 CFSG.KC.BM.Five.pr1_2 69)
 theorem pr13 : sm Five.Q2 * sm Five.Q4 = sm Five.Q4 * sm Five.Q2 * sm Five.Zp2 :=
-  c12 Five.wf_Q2 Five.wf_Q4 Five.wf_Q4 Five.wf_Q2 Five.wf_Zp2
+  CertificateChecks.KernelBM.FiveA.eq12 Five.wf_Q2 Five.wf_Q4 Five.wf_Q4 Five.wf_Q2 Five.wf_Zp2
     (by bm_strips2 CFSG.KC.BM.Five.pr1_3 69)
 theorem pr23 : sm Five.Q3 * sm Five.Q4 = sm Five.Q4 * sm Five.Q3 * sm Five.Z :=
-  c12 Five.wf_Q3 Five.wf_Q4 Five.wf_Q4 Five.wf_Q3 Five.wf_Z
+  CertificateChecks.KernelBM.FiveA.eq12 Five.wf_Q3 Five.wf_Q4 Five.wf_Q4 Five.wf_Q3 Five.wf_Z
     (by bm_strips2 CFSG.KC.BM.Five.pr2_3 69)
 theorem ax2 : sm Five.f85 * sm Five.Tx2 = sm Five.Q3 * sm Five.f85 :=
-  c11 Five.wf_f85 Five.wf_Tx2 Five.wf_Q3 Five.wf_f85 (by bm_strips2 CFSG.KC.BM.Five.actx2 69)
+  Fi23Mem.conj1 Five.wf_f85 Five.wf_Tx2 Five.wf_Q3 Five.wf_f85 (by bm_strips2 CFSG.KC.BM.Five.actx2 69)
 theorem ax3 : sm Five.f85 * sm Five.Tx3 = sm Five.Q4 * sm Five.f85 :=
-  c11 Five.wf_f85 Five.wf_Tx3 Five.wf_Q4 Five.wf_f85 (by bm_strips2 CFSG.KC.BM.Five.actx3 69)
+  Fi23Mem.conj1 Five.wf_f85 Five.wf_Tx3 Five.wf_Q4 Five.wf_f85 (by bm_strips2 CFSG.KC.BM.Five.actx3 69)
 theorem tx2_0 : sm Five.Q1e2 * sm Five.Q2e2 * sm Five.Q3_sq2 = sm Five.Tx2_0 :=
-  m2 Five.wf_Q1e2 Five.wf_Q2e2 Five.wf_Q3_sq2 (allStrips_of_nil (by bm_strips2 CFSG.KC.BM.Five.cTx2_0 69))
+  m2 Five.wf_Q1e2 Five.wf_Q2e2 Five.wf_Q3_sq2 (CFSG.KC.BM.MemChain.allStrips_of_nil (by bm_strips2 CFSG.KC.BM.Five.cTx2_0 69))
 theorem tx2 : sm Five.Tx2_0 * sm Five.Q4e2 = sm Five.Tx2 :=
-  m1 Five.wf_Tx2_0 Five.wf_Q4e2 (allStrips_of_nil (by bm_strips2 CFSG.KC.BM.Five.cTx2 69))
+  m1 Five.wf_Tx2_0 Five.wf_Q4e2 (CFSG.KC.BM.MemChain.allStrips_of_nil (by bm_strips2 CFSG.KC.BM.Five.cTx2 69))
 theorem tx3_0 : sm Five.W_sq3 * sm Five.Q2_sq2 * sm Five.Q3_sq2 = sm Five.Tx3_0 :=
-  m2 Five.wf_W_sq3 Five.wf_Q2_sq2 Five.wf_Q3_sq2 (allStrips_of_nil (by bm_strips2 CFSG.KC.BM.Five.cTx3_0 69))
+  m2 Five.wf_W_sq3 Five.wf_Q2_sq2 Five.wf_Q3_sq2 (CFSG.KC.BM.MemChain.allStrips_of_nil (by bm_strips2 CFSG.KC.BM.Five.cTx3_0 69))
 theorem tx3 : sm Five.Tx3_0 * sm Five.Z = sm Five.Tx3 :=
-  m1 Five.wf_Tx3_0 Five.wf_Z (allStrips_of_nil (by bm_strips2 CFSG.KC.BM.Five.cTx3 69))
+  m1 Five.wf_Tx3_0 Five.wf_Z (CFSG.KC.BM.MemChain.allStrips_of_nil (by bm_strips2 CFSG.KC.BM.Five.cTx3 69))
 
 theorem ey : sm Five.f85 * sm Five.f86_sq1 = sm Scal.y :=
   m1 Five.wf_f85 Five.wf_f86_sq1 (by bm_strips4 CFSG.KC.BM.Scal.cy 69)
@@ -201,7 +186,7 @@ theorem et : sm Scal.y2 * sm Scal.y = sm Scal.t :=
 theorem et2 : sm Scal.t * sm Scal.t = sm Scal.t2 :=
   m1 Scal.wf_t Scal.wf_t (by bm_strips4 CFSG.KC.BM.Scal.ct2 69)
 theorem et4 : sm Scal.t2 * sm Scal.t2 = 1 :=
-  one1 Scal.wf_t2 Scal.wf_t2 (by bm_strips4 CFSG.KC.BM.Scal.t4 69)
+  CertificateChecks.KernelBM.E35.oneA Scal.wf_t2 Scal.wf_t2 (by bm_strips4 CFSG.KC.BM.Scal.t4 69)
 theorem el0 : sm Five.W_sq3 * sm Scal.t = sm Scal.l0 :=
   m1 Five.wf_W_sq3 Scal.wf_t (by bm_strips4 CFSG.KC.BM.Scal.cl0 69)
 theorem el1 : sm Five.Q2 * sm Scal.t = sm Scal.l1 :=
@@ -269,9 +254,6 @@ theorem val_inv_of_left {u : Sˣ} {A : Mt} (h : A * valHom S u = 1) : valHom S u
   calc valHom S u⁻¹ = A * valHom S u * valHom S u⁻¹ := by rw [h, one_mul]
     _ = A := by rw [mul_assoc, ← map_mul, mul_inv_cancel, map_one, mul_one]
 
-theorem conj_pow' {G : Type*} [Group G] (a b : G) (n : ℕ) : (a⁻¹ * b * a) ^ n = a⁻¹ * b ^ n * a := by
-  simpa using conj_pow (a := a⁻¹) (b := b) (i := n)
-
 variable {S} (hx : sm Five.f85 ∈ S) (hh : sm Five.f86 ∈ S)
 
 @[expose] noncomputable def uX : Sˣ := unitOf S hx (by norm_num) x_pow5
@@ -307,16 +289,16 @@ theorem q0_pow5 : qs (uX hx) (uH hh) 0 ^ 5 = 1 :=
 theorem q_pow5 (i : Fin 4) : qs (uX hx) (uH hh) i ^ 5 = 1 := by
   have h1 : qs (uX hx) (uH hh) 1 ^ 5 = 1 := by
     have e : qs (uX hx) (uH hh) 1 = (uH hh)⁻¹ * qs (uX hx) (uH hh) 0 * uH hh := rfl
-    rw [e, conj_pow', q0_pow5, mul_one, inv_mul_cancel]
+    rw [e, Wreathed.BrauerWong.inv_conj_pow, q0_pow5, mul_one, inv_mul_cancel]
   fin_cases i
   · exact q0_pow5 hx hh
   · exact h1
   · have e : qs (uX hx) (uH hh) 2 = (uX hx)⁻¹ * qs (uX hx) (uH hh) 0 * uX hx := rfl
     simp only [Fin.reduceFinMk, Fin.isValue]
-    rw [e, conj_pow', q0_pow5, mul_one, inv_mul_cancel]
+    rw [e, Wreathed.BrauerWong.inv_conj_pow, q0_pow5, mul_one, inv_mul_cancel]
   · have e : qs (uX hx) (uH hh) 3 = (uX hx)⁻¹ * qs (uX hx) (uH hh) 1 * uX hx := rfl
     simp only [Fin.reduceFinMk, Fin.isValue]
-    rw [e, conj_pow', h1, mul_one, inv_mul_cancel]
+    rw [e, Wreathed.BrauerWong.inv_conj_pow, h1, mul_one, inv_mul_cancel]
 
 include hx hh in
 theorem q1_inv5 : sm Five.Q2_sq2 * sm Five.Q2 = 1 := by
@@ -414,7 +396,7 @@ theorem z_mem : zz (uX hx) (uH hh) ∈ QG (qs (uX hx) (uH hh)) := by
 theorem commData : CommData 5 (qs (uX hx) (uH hh)) (zz (uX hx) (uH hh)) fiveM where
   pow_q := q_pow5 hx hh
   orderOf_z := by
-    have := fact5
+    have := instFactPrimeFive
     exact orderOf_eq_prime (z_pow5 hx hh) (z_ne hx hh)
   comm_z i := by
     fin_cases i <;> simp only [Fin.zero_eta, Fin.mk_one, Fin.reduceFinMk, Fin.isValue]

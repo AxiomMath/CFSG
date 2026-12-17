@@ -3,6 +3,7 @@ module
 public import CFSG.Certificates.Kernel.SporLatDc2Act
 public import CFSG.Certificates.Kernel.SporLatDcLists
 public import Certificates.Data.Kernel.SporLatDc2
+import CFSG.Certificates.Kernel.SporLatDcLabels
 
 public section
 
@@ -21,7 +22,7 @@ theorem mem_smul_iff (g : Γ) (x : PtL n) (q : Fin n) :
   constructor
   · rintro ⟨p, hp, e⟩
     rw [← act_eq g q] at e
-    rwa [act_inj (x.valid.2 p hp) q.isLt e] at hp
+    rwa [SLDc.DcSoundCtx.act_inj (x.valid.2 p hp) q.isLt e] at hp
   · intro h
     exact ⟨q.val, h, act_eq g q⟩
 

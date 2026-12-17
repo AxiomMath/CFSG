@@ -1,6 +1,9 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentClassification.Asc76XLemma314
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Shared.GroupTheory.ElementaryAbelianTransport_2
+import CFSG.Shared.LocalAnalysis.ComponentClassification.AschbacherTightEmbeddingData
 
 public section
 
@@ -47,19 +50,12 @@ theorem isElemAbelian_closure {s : Set G} (hs : ∀ x ∈ s, x ^ 2 = 1)
     | inv a ha ih => rw [inv_pow, ih, inv_one]
   exact ⟨isMulCommutative_of_forall_sq_eq_one hsq, hsq⟩
 
-theorem exists_sylow_eq_of_isSylowOf_top {H : Type} [Group H] [Finite H] {P : Subgroup H}
-    (hP : IsSylowOf 2 P ⊤) : ∃ S : Sylow 2 H, (S : Subgroup H) = P := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have h := (isSylowOf_iff_card.mp hP).2
-  rw [Subgroup.card_top] at h
-  exact ⟨Sylow.ofCard P h, Sylow.coe_ofCard _ _⟩
-
 variable [Finite G]
 
 theorem commute_of_sq_eq_one (hB : BenderFacts) {A T : Subgroup G} (hTA : T ≤ A)
     (hT2 : IsPGroup 2 T) (hsz : IsSzOrU3 (BarGroup A)) (hTs : IsSylowOf 2 (bar A T) ⊤)
     {x y : G} (hx : x ∈ T) (hx2 : x ^ 2 = 1) (hy : y ∈ T) : x * y = y * x := by
-  obtain ⟨P, hP⟩ := exists_sylow_eq_of_isSylowOf_top hTs
+  obtain ⟨P, hP⟩ := LocalAnalysis.RankThreeUC.Section5.NotIsPrimePowTwoPowSubOne.exists_sylow_coe hTs
   have hxP : barMk A ⟨x, hTA hx⟩ ∈ (P : Subgroup (BarGroup A)) := by
     rw [hP]
     exact barMk_mem_bar hx
@@ -92,10 +88,10 @@ theorem commute_of_aut (hB : BenderFacts) {A T : Subgroup G} (hTA : T ≤ A) (hT
     (hsz : IsSzOrU3 (BarGroup A)) (hTs : IsSylowOf 2 (bar A T) ⊤) {v : G}
     (hvA : v ∈ normalizer (A : Set G)) (hvT : v ∈ normalizer (T : Set G)) (hv2 : v ^ 2 = 1)
     {t : G} (ht : t ∈ T) (ht2 : t ^ 2 = 1) : v * t = t * v := by
-  obtain ⟨P, hP⟩ := exists_sylow_eq_of_isSylowOf_top hTs
+  obtain ⟨P, hP⟩ := LocalAnalysis.RankThreeUC.Section5.NotIsPrimePowTwoPowSubOne.exists_sylow_coe hTs
   set ψ := conjAutOf A hvA with hψdef
   set φ : MulAut (BarGroup A) :=
-    QuotientGroup.congr (CFSG.oddCore A) (CFSG.oddCore A) ψ (oddCore_map_mulEquiv' ψ) with hφdef
+    QuotientGroup.congr (CFSG.oddCore A) (CFSG.oddCore A) ψ (ABGTheoremB.Setting.oddCore_map_mulEquiv_aux ψ) with hφdef
   have hφ : ∀ y : A, φ (barMk A y) = barMk A (ψ y) := fun y => rfl
   have hvv : v * v = 1 := by rw [← sq]; exact hv2
   have hφ2 : φ * φ = 1 := by
@@ -164,11 +160,11 @@ theorem mem_of_weaklyClosed {S Z : Subgroup G} (hS : IsSylowOf 2 S ⊤) (hZS : Z
       _ = h * ((h⁻¹ * u * h) * (h⁻¹ * x * h)) * h⁻¹ := by rw [h1]
       _ = u * x := by group
   have hZh2 : IsPGroup 2 (rightConjugate Z h⁻¹) := hZ2.map _
-  obtain ⟨Q, hQ, hZQ⟩ := exists_isSylowOf_le hZC hZ2
-  obtain ⟨Q', hQ', hZQ'⟩ := exists_isSylowOf_le hZhC hZh2
+  obtain ⟨Q, hQ, hZQ⟩ := LocalAnalysis.UniquenessCase.PartTwo.sylowOf_ge hZC hZ2
+  obtain ⟨Q', hQ', hZQ'⟩ := LocalAnalysis.UniquenessCase.PartTwo.sylowOf_ge hZhC hZh2
   obtain ⟨c, hc, hQc⟩ := exists_conj_of_isSylowOf hQ hQ'
   have hQ2 : IsPGroup 2 Q := IsPGroup.of_card (isSylowOf_iff_card.mp hQ).2
-  obtain ⟨S', hS'', hQS'⟩ := exists_isSylowOf_le (le_top : Q ≤ ⊤) hQ2
+  obtain ⟨S', hS'', hQS'⟩ := LocalAnalysis.UniquenessCase.PartTwo.sylowOf_ge (le_top : Q ≤ ⊤) hQ2
   obtain ⟨d, -, hS'd⟩ := exists_conj_of_isSylowOf hS hS''
   have hcu : c * u * c⁻¹ = u := by
     have h1 := mem_centralizer_iff.mp hc u (Set.mem_singleton u)
@@ -354,7 +350,7 @@ theorem weaklyClosed (hc : Config Ω K J R T S) (hM : MinCounter Ω) (hI : Sec3I
       rightConjugate (omega1 U) h ≤ omega1 R ⊔ omega1 T := by
     intro M U hM' hU hUZ
     have hUh : rightConjugate (omega1 U) h ≤ S := (map_mono hUZ).trans hZh
-    obtain ⟨E, hEU, hE, hE4⟩ := exists_fourGroup_le (hΩ.rank M hM' U hU).1
+    obtain ⟨E, hEU, hE, hE4⟩ := AS76b.exists_elemAbelian_four (hΩ.rank M hM' U hU).1
     have hEo : E ≤ omega1 U := fun e he => mem_omega1_of_sq (hEU he) (hE.2 e he)
     have hEh : rightConjugate E h ≤ S ⊓ rightConjugate M h :=
       le_inf ((map_mono hEo).trans hUh) (map_mono (hEU.trans hU.le))
@@ -377,9 +373,9 @@ theorem weaklyClosed (hc : Config Ω K J R T S) (hM : MinCounter Ω) (hI : Sec3I
     have hmem : h⁻¹ * x * h ∈ S ⊓ rightConjugate M h := mem_inf.mpr ⟨hyS, map_mono hU.le hy⟩
     rcases hor with h1 | h1
     · rw [h1] at hmem
-      exact mem_sup_left (mem_omega1_of_sq hmem hy2)
+      exact Subgroup.mem_sup_left (mem_omega1_of_sq hmem hy2)
     · rw [h1] at hmem
-      exact mem_sup_right (mem_omega1_of_sq hmem hy2)
+      exact Subgroup.mem_sup_right (mem_omega1_of_sq hmem hy2)
   have hle : rightConjugate (omega1 R ⊔ omega1 T) h ≤ omega1 R ⊔ omega1 T := by
     rw [rightConjugate, Subgroup.map_sup]
     exact sup_le (key hc.mem hc.sylowR le_sup_left) (key hc.J_mem hc.sylowT le_sup_right)
@@ -394,7 +390,7 @@ theorem mem_normalizer_T (hc : Config Ω K J R T S) (hM : MinCounter Ω) (hI : S
     have e : x = v⁻¹ * (v * x * v⁻¹) * v := by group
     rw [e]
     exact mul_mem (mul_mem (inv_mem hvS) h1) hvS
-  rcases hc.sylow_eq hM hI (hΩ.conj_mem J hc.J_mem v) (isSylowOf_rightConjugate hc.sylowT v)
+  rcases hc.sylow_eq hM hI (hΩ.conj_mem J hc.J_mem v) (RankTwoSporadic.J2End.isSylowOf_conj hc.sylowT v)
     hTvS with h | h
   · exfalso
     have h1 : rightConjugate R v = R := (rightConjugate_eq_self_iff R v).mpr hvR
@@ -450,7 +446,7 @@ theorem lemma315 (hc : Config Ω K J R T S) (hM : MinCounter Ω) (hI : Sec3Input
     have e : x = u⁻¹ * (u * x * u⁻¹) * u := by group
     rw [e]
     exact mul_mem (mul_mem (inv_mem huS) h1) huS
-  rcases hc.sylow_eq hM hI (hΩ.conj_mem K hc.mem u) (isSylowOf_rightConjugate hc.sylowR u)
+  rcases hc.sylow_eq hM hI (hΩ.conj_mem K hc.mem u) (RankTwoSporadic.J2End.isSylowOf_conj hc.sylowR u)
     hRuS with h1 | h1
   · exact absurd ((rightConjugate_eq_self_iff R u).mp h1) huN
   · exact h1

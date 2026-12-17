@@ -6,6 +6,7 @@ import CFSG.RankThree.PartTwo.Sec14.Item147
 import CFSG.RankThree.PartTwo.Sec15.Gagen155W315PImg
 import CFSG.CharacterTheory.Burnside
 public import CFSG.RankThree.PartTwo.Sec14.Item148StepQuot
+import CFSG.Mathlib.GroupTheory.Nilpotent
 
 public section
 
@@ -15,14 +16,6 @@ open CFSG CFSG.RankThree CFSG.RankThree.PartTwo CFSG.RankThree.PartTwo.Sec13
   CFSG.RankThree.PartTwo.Sec14 CFSG.RankThree.LocalRank CFSG.GH74.GLS
 
 variable {G : Type} [Group G] [Finite G]
-
-omit [Finite G] in
-private theorem img148_eq_bot_of_le_pPrimeCore {A M X : Subgroup G} [(ker148 A M).Normal]
-    (hX : X ≤ pPrimeCoreOf 3 M) : img148 A M X = ⊥ := by
-  rw [eq_bot_iff]
-  rintro _ ⟨x, hx, rfl⟩
-  rw [Subgroup.mem_bot, QuotientGroup.mk'_apply, QuotientGroup.eq_one_iff]
-  exact Subgroup.mem_subgroupOf.mpr (hX (Subgroup.mem_subgroupOf.mp hx))
 
 theorem img148_deltaZero_eq {A M : Subgroup G} [(ker148 A M).Normal] {e : G}
     (hdec : deltaZero A (lB A) M = pPrimeCoreOf 3 (deltaZero A (lB A) M) ⊔
@@ -111,19 +104,6 @@ theorem le_normalizer_of_desc {A : Subgroup G} {e d : G} (heA : e ∈ A) {X H : 
     (Nat.Prime.coprime_iff_not_dvd Nat.prime_three).mp (coprime_card_pPrimeCoreOf 3 _)
   exact fun h3 => hD3 (h3.trans (h1.trans h2))
 
-private theorem isSolvable_of_primes_two_five {K : Type*} [Group K] [Finite K]
-    (h : ∀ p : ℕ, p.Prime → p ∣ Nat.card K → p = 2 ∨ p = 5) : Group.IsSolvable K := by
-  have := Fintype.ofFinite K
-  have hn0 : Nat.card K ≠ 0 := Nat.card_pos.ne'
-  have hsupp : (Nat.card K).factorization.support ⊆ ({2, 5} : Finset ℕ) := by
-    rw [Nat.support_factorization]
-    intro p hp
-    simpa using h p (Nat.prime_of_mem_primeFactors hp) (Nat.dvd_of_mem_primeFactors hp)
-  have hprod := Nat.prod_factorization_pow_eq_self hn0
-  rw [Finsupp.prod_of_support_subset _ hsupp _ (by simp), Finset.prod_pair (by norm_num)] at hprod
-  exact CFSG.Burnside.finite_group_isSolvable_of_card_eq_prime_pow_mul_prime_pow Nat.prime_two
-    (by norm_num : Nat.Prime 5) (by norm_num) (by rw [← Nat.card_eq_fintype_card]; exact hprod.symm)
-
 theorem img148_inf_eq {A M H Y : Subgroup G} [(ker148 A M).Normal] (hHM : H ≤ M)
     (hperf : Group.IsPerfect ↥(img148 A M H))
     (hpr : ∀ p : ℕ, p.Prime → p ∣ Nat.card (img148 A M H) → p = 2 ∨ p = 3 ∨ p = 5)
@@ -169,7 +149,7 @@ theorem img148_inf_eq {A M H Y : Subgroup G} [(ker148 A M).Normal] (hHM : H ≤ 
   have hKP : Nat.card (↥P ⧸ N') ∣ Nat.card P := Subgroup.card_quotient_dvd_card N'
   have h3 : ¬ 3 ∣ Nat.card (↥P ⧸ N') := fun h => hind (h.trans hdiv)
   have hsolv : Group.IsSolvable (↥P ⧸ N') := by
-    refine isSolvable_of_primes_two_five fun p hp hpd => ?_
+    refine isSolvable_of_two_five fun p hp hpd => ?_
     rcases hpr p hp (hpd.trans hKP) with h | h | h
     · exact Or.inl h
     · subst h

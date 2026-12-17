@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.LeviFamily.CensusDefs
 import CFSG.LocalAnalysis.RankThreeTheoremC.ParabCensus.GTwo
 import CFSG.RankThree.PartTwo.Sec13.Item13Res5ProofTools
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Section19.Defs
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
 
 public section
 
@@ -89,7 +90,7 @@ private theorem exists_oneBlock_node {Y P F : Type} [Group Y] [Group P] [Finite 
       center ↥(Λ.map (QuotientGroup.mk' U))) := by
     rw [Nat.card_congr ((QuotientGroup.quotientMulEquivOfEq hZS).trans
       QuotientGroup.quotientBot).toEquiv, hcard]
-    exact CFSG.RankThree.PartTwo.Sec13.Res5Proof.three_dvd_mul_sq_sub_one _
+    exact three_dvd_mul_sq_sub_one _
   exact ⟨U, hUn, Λ, hU2, hΛU, hc, hodd, hLEV, hqs, h3⟩
 
 private theorem censusAlt_blockFacts_oneBlock_fin_one {Q : Type} [Group Q] (B : Subgroup Q)
@@ -125,7 +126,7 @@ private theorem hasLeviDataX_of_g2_of_model
   obtain ⟨T, hT⟩ := hJ.2.2
   obtain ⟨π', hQ, hBA₀, i, hI₀⟩ := exists_single_node_g2 e T hT.le hT.ne' hJ.2.1
   obtain ⟨eL⟩ := nonempty_sl2_mulEquiv_rankOne_g2 (F := K) i
-  have : IsSimpleGroup (Matrix.SpecialLinearGroup (Fin 2) K) := sl2_isSimpleGroup hK4
+  have : IsSimpleGroup (Matrix.SpecialLinearGroup (Fin 2) K) := Quasithin.H.Om4.sl2_isSimple hK4
   have : IsSimpleGroup ↥(rankOne (g2Datum K).rootGroup i) := eL.symm.isSimpleGroup
   have hnc : ∃ a b : ↥(rankOne (g2Datum K).rootGroup i), a * b ≠ b * a :=
     ⟨eL (sl2Upper 1 * sl2Lower 1), eL (sl2Upper 1), fun h =>
@@ -144,7 +145,7 @@ private theorem hasLeviDataX_of_g2_of_model
   have hpi : Subgroup.pi Set.univ Sl ≤ β.range := pi_le_range_oneBlock U Λ
   have hn : β.range ≤ Subgroup.normalizer
       (Subgroup.pi Set.univ Sl : Set (∀ _ : Fin 1, ↥A ⧸ U)) :=
-    le_normalizer_of_commutator_le hpi (commutator_range_oneBlock_le U Λ hc)
+    le_normalizer_of_commutator_self hpi (commutator_range_oneBlock_le U Λ hc)
   have hi : ¬ 2 ∣ (Subgroup.pi Set.univ Sl).relIndex β.range :=
     not_two_dvd_relIndex_pi_oneBlock U Λ hodd
   have hSl : ∀ j, Sl j = ⊥ ∨ IsLeviBlock ↥(Sl j) := fun _ => Or.inr hLEV
@@ -178,7 +179,7 @@ theorem hasLeviDataX_of_g2
         _ = 2 := by norm_num
     have h3 : 3 ≤ 2 ^ f := hadm.2.2.2
     omega
-  have : CharP K 2 := CFSG.Timmesfeld.ClassicalOrders.charP_two_of_card_eq hKcard
+  have : CharP K 2 := HardMathSupport.Solomon.Coordinator.YS08.LieQ.charP_two_of_card_two_pow' hKcard
   exact hasLeviDataX_of_g2_of_model hKcard hf2 e hJ
 
 theorem hasLeviData_of_g2

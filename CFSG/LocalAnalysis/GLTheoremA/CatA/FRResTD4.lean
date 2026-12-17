@@ -14,6 +14,8 @@ public import CFSG.RankThree.PartTwo.Sec13.Item13Models
 public import CFSG.RankThree.PartTwo.Sec16.KSL3TwoProofTypeC
 public import CFSG.Adapters.RankThreeOutcomesReverse
 public import CFSG.Adapters.RankTwoModelTransports
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Shared.LocalAnalysis.StandardType.ChevTwoMarking
 
 public section
 
@@ -30,17 +32,6 @@ open CFSG.RankThree.PartTwo.Sec4 (PiField glPi slPi ModThree)
 open CFSG.Blueprint CFSG.Blueprint.Chevalley
 open CFSG.LieType.Chevalley (graphFixedRootGroup fieldActor)
 open scoped commutatorElement
-
-theorem modThree_two_pow {π : Bool} {f : ℕ} (h : cond π (Even f) (Odd f)) : ModThree π (2 ^ f) := by
-  cases π
-  · obtain ⟨m, rfl⟩ := h
-    simp only [ModThree, Bool.cond_false]
-    rw [pow_succ, pow_mul, Nat.mul_mod, Nat.pow_mod]
-    norm_num
-  · obtain ⟨m, rfl⟩ := h
-    simp only [ModThree, Bool.cond_true]
-    rw [← two_mul, pow_mul, Nat.pow_mod]
-    norm_num
 
 section ProjImage
 
@@ -148,7 +139,7 @@ theorem coreAbs_adjointG2 (hf : 1 ≤ f) (hk : Nat.card k = 2 ^ f) : CoreAbs ↥
         _ ≤ 2 ^ f := Nat.pow_le_pow_right (by norm_num) h2
     have hq := CFSG.LieType.Steinberg.Adjoint.isQuasisimple_g2_of_three_le_card (K := k)
       (by omega)
-    obtain ⟨hs, a, b, hab⟩ := CFSG.HardMathSupport.Dickson.Sec6.I923.TriD4Aux.isSimple_of_isQuasisimple_center_bot hq
+    obtain ⟨hs, a, b, hab⟩ := RankFourTheoremC.PEmpty.K62BSplit.simple_of_centre hq
       CFSG.LieType.Chevalley.center_adjointGroup_eq_bot
     refine ⟨⊤, (Subgroup.topEquiv).isSimpleGroup_congr.2 hs, ⟨⟨a, trivial⟩, ⟨b, trivial⟩,
       fun hh => hab (congrArg Subtype.val hh)⟩, fun T _ => le_top, ?_,
@@ -170,105 +161,9 @@ theorem td4_index' {S : Type} [Group S]
   | trialityD4 q => exact ⟨q, hv, ⟨e⟩⟩
   | _ => exact hP.elim
 
-theorem td4_blueprint_model' {S : Type} [Group S] {q : TauCeti.PrimePower}
-    (hv : (TauCeti.LieTypeIndex.trialityD4 q).Valid)
-    (e : S ≃* TauCeti.ValidLieTypeIndex.Group ⟨.trialityD4 q, hv⟩) :
-    CFSG.Blueprint.LieModel S .trialityD4 0 q.p q.exponent := by
-  have : Fact q.p.Prime := ⟨q.prime_p⟩
-  have hto : 0 < (CFSG.Blueprint.Chevalley.TwistTag.D4).order := by decide
-  have hKc : Nat.card (GaloisField q.p (q.exponent * (CFSG.Blueprint.Chevalley.TwistTag.D4).order)) =
-      (q.p ^ q.exponent) ^ (CFSG.Blueprint.Chevalley.TwistTag.D4).order := by
-    rw [GaloisField.card _ _ (Nat.mul_ne_zero q.exponent_pos.ne' hto.ne'), pow_mul]
-  obtain ⟨b⟩ := CFSG.TauCetiBridge.Even.chevalleyBridgesAll.trialityD4 q hv
-    (GaloisField q.p (q.exponent * (CFSG.Blueprint.Chevalley.TwistTag.D4).order))
-    (by rw [hKc, TauCeti.PrimePower.card_def]) (iterateFrobenius _ q.p q.exponent)
-    (fun x => by rw [iterateFrobenius_def, TauCeti.PrimePower.card_def])
-  have hC : CFSG.Blueprint.ChevalleyExceptionalModel S .trialityD4 q.p q.exponent :=
-    ⟨⟨q.prime_p, q.exponent_pos, rfl⟩,
-      GaloisField q.p (q.exponent * (CFSG.Blueprint.Chevalley.TwistTag.D4).order), inferInstance,
-      inferInstance, hKc, iterateFrobenius _ q.p q.exponent,
-      fun x => by rw [iterateFrobenius_def], ⟨e.trans b.symm⟩⟩
-  exact Or.inr (Or.inl ⟨rfl, by simp [CFSG.Blueprint.chevalleyExceptionalTags], hC⟩)
-
-theorem td4_odd_false' {S : Type} [Group S] {q : TauCeti.PrimePower}
-    (hv : (TauCeti.LieTypeIndex.trialityD4 q).Valid) (hp : q.p ≠ 2)
-    (e : S ≃* TauCeti.ValidLieTypeIndex.Group ⟨.trialityD4 q, hv⟩) (hchev : IsChevSimple 2 S) :
-    False := by
-  have : Fact q.p.Prime := ⟨q.prime_p⟩
-  have hodd := td4_blueprint_model' hv e
-  have hadm := CFSG.Blueprint.LieModel.admissible hodd
-  have hO := CFSG.ComponentClassification.CatLeafProof.lieOrderFormulasInput
-  have hcard := (hO S .trialityD4 0 q.p q.exponent hadm hodd).2.1
-  have hp3 : 3 ≤ q.p := by
-    have := q.prime_p.two_le
-    omega
-  have hQ : 3 ≤ q.p ^ q.exponent := le_trans hp3 (Nat.le_self_pow q.exponent_pos.ne' _)
-  have hNS : Nat.card S = (q.p ^ q.exponent) ^ 12 * ((q.p ^ q.exponent) ^ 8 + (q.p ^ q.exponent) ^ 4 + 1) *
-      ((q.p ^ q.exponent) ^ 6 - 1) * ((q.p ^ q.exponent) ^ 2 - 1) := by
-    simpa [CFSG.ComponentClassification.CatLeaf.lieOrderDivisor,
-      CFSG.ComponentClassification.CatLeaf.lieOrderNumerator] using hcard
-  have hbig : 3 ^ 12 ≤ Nat.card S := by
-    rw [hNS]
-    have h6 : 2 ≤ (q.p ^ q.exponent) ^ 6 := le_trans (by omega) (Nat.pow_le_pow_left hQ 6)
-    have h2 : 2 ≤ (q.p ^ q.exponent) ^ 2 := le_trans (by omega) (Nat.pow_le_pow_left hQ 2)
-    have hX : 0 < ((q.p ^ q.exponent) ^ 8 + (q.p ^ q.exponent) ^ 4 + 1) *
-        ((q.p ^ q.exponent) ^ 6 - 1) * ((q.p ^ q.exponent) ^ 2 - 1) :=
-      Nat.mul_pos (Nat.mul_pos (by omega) (by omega)) (by omega)
-    have h12 : 3 ^ 12 ≤ (q.p ^ q.exponent) ^ 12 := Nat.pow_le_pow_left hQ 12
-    calc 3 ^ 12 ≤ (q.p ^ q.exponent) ^ 12 := h12
-      _ ≤ (q.p ^ q.exponent) ^ 12 * (((q.p ^ q.exponent) ^ 8 + (q.p ^ q.exponent) ^ 4 + 1) *
-          ((q.p ^ q.exponent) ^ 6 - 1) * ((q.p ^ q.exponent) ^ 2 - 1)) :=
-        Nat.le_mul_of_pos_right _ hX
-      _ = _ := by ring
-  rcases CFSG.StandardType.ChevTwo.chevTwo_cases hchev with ⟨t', n', f', hX⟩ | ⟨e6⟩ | hPSU
-  · have hodd' : CFSG.Blueprint.OddLieType S :=
-      ⟨.trialityD4, 0, q.p, q.exponent, q.prime_p, hp, hadm, hodd⟩
-    rcases CFSG.SeitzReduction.CrossChar.eq_of_lieModel_two_of_oddLieType hO hX hodd' with
-      ⟨rfl, rfl, rfl⟩ | ⟨rfl, rfl, rfl⟩ | ⟨rfl, rfl, rfl⟩
-    · have h := (hO S _ _ 2 _ (CFSG.Blueprint.LieModel.admissible hX) hX).2.1
-      rw [show CFSG.ComponentClassification.CatLeaf.lieOrderNumerator .PSL 2 (2 ^ 2) = 60 from by decide,
-        show CFSG.ComponentClassification.CatLeaf.lieOrderDivisor .PSL 2 (2 ^ 2) = 1 from rfl] at h
-      norm_num at hbig
-      omega
-    · have h := (hO S _ _ 2 _ (CFSG.Blueprint.LieModel.admissible hX) hX).2.1
-      rw [show CFSG.ComponentClassification.CatLeaf.lieOrderNumerator .PSL 3 (2 ^ 1) = 168 from by decide,
-        show CFSG.ComponentClassification.CatLeaf.lieOrderDivisor .PSL 3 (2 ^ 1) = 1 from rfl] at h
-      norm_num at hbig
-      omega
-    · have h := (hO S _ _ 2 _ (CFSG.Blueprint.LieModel.admissible hX) hX).2.1
-      rw [show CFSG.ComponentClassification.CatLeaf.lieOrderNumerator .PSU 4 (2 ^ 1) = 25920 from by decide,
-        show CFSG.ComponentClassification.CatLeaf.lieOrderDivisor .PSU 4 (2 ^ 1) = 1 from rfl] at h
-      norm_num at hbig
-      omega
-  · obtain ⟨e6'⟩ := e6
-    have h6 : Nat.card S = 360 := by
-      rw [Nat.card_congr e6'.toEquiv, Nat.card_eq_fintype_card, card_alternatingGroup]
-      simp [Nat.factorial]
-    norm_num at hbig
-    omega
-  · have hL : CFSG.Blueprint.LieModel S .PSU 3 3 1 :=
-      Or.inl ⟨by simp [CFSG.Blueprint.classicalTags], hPSU⟩
-    have h := (hO S .PSU 3 3 1 (CFSG.Blueprint.LieModel.admissible hL) hL).2.1
-    rw [show CFSG.ComponentClassification.CatLeaf.lieOrderNumerator .PSU 3 (3 ^ 1) = 6048 from by decide,
-      show CFSG.ComponentClassification.CatLeaf.lieOrderDivisor .PSU 3 (3 ^ 1) = 1 from rfl] at h
-    norm_num at hbig
-    omega
-
 
 theorem fixSub_eq_autFix {X : Type} [Group X] (α : MulAut X) :
     FP.fixSub α = Sec4.autFix α := Subgroup.ext fun _ => Iff.rfl
-
-theorem autFix_inv'' {X : Type} [Group X] (α : MulAut X) : Sec4.autFix α⁻¹ = Sec4.autFix α := by
-  ext x
-  rw [Sec4.mem_autFix, Sec4.mem_autFix]
-  constructor
-  · intro h
-    have := congrArg α h
-    rw [MulAut.inv_apply, MulEquiv.apply_symm_apply] at this
-    exact this.symm
-  · intro h
-    rw [MulAut.inv_apply, MulEquiv.symm_apply_eq]
-    exact h.symm
 
 theorem td4Core_holds : TD4Core := by
   intro G _ _ X L b hb hX hchev hb3 hTD4 hNI hT
@@ -277,7 +172,7 @@ theorem td4Core_holds : TD4Core := by
   obtain ⟨q, hv, ⟨eS⟩⟩ := td4_index' hTD4
   have hq2 : q.p = 2 := by
     by_contra hne
-    exact td4_odd_false' hv hne eS hchev
+    exact tri_odd_false hv hne eS hchev
   obtain ⟨K, _, _, σ, hK, hσ, -, ⟨eC⟩⟩ :=
     CFSG.HardMathSupport.Timmesfeld.CrossChar.exists_catEquiv_trialityD4 q hv
   have hf : 1 ≤ q.exponent := q.exponent_pos
@@ -293,7 +188,7 @@ theorem td4Core_holds : TD4Core := by
   let e' : PSimple 3 L ≃* graphFixedRootGroup TwistTag.D4 K σ.toRingHom := eS.trans eC
   have hφ3 : MulAut.congr e' (indAut 3 L b hb) ^ 3 = 1 := by rw [← map_pow, hβ3, map_one]
   have hφout : ¬ CFSG.RankThree.PartTwo.KFacts.IsInnerAut (MulAut.congr e' (indAut 3 L b hb)) :=
-    fun h => hβout ((FQ.congr_mem_range_conj e' _).1 h)
+    fun h => hβout ((congr_mem_range_conj_iff e' _).1 h)
   have eFix : ↥(FP.fixSub (indAut 3 L b hb)) ≃* ↥(Sec4.autFix (MulAut.congr e' (indAut 3 L b hb))) :=
     (fixSubEquivCongr e' (indAut 3 L b hb)).trans
       (MulEquiv.subgroupCongr (fixSub_eq_autFix _))
@@ -319,7 +214,7 @@ theorem td4Core_holds : TD4Core := by
   ·
     have eA : ↥(Sec4.autFix φ) ≃* ↥(Sec4.autFix (fieldActor (t := TwistTag.D4) σ σ)) := by
       rw [hβ', ← CFSG.RankThree.PartTwo.Sec8.LangTwistedProof.mulAut_congr_eq]
-      exact (Sec4.autFixCongrEquiv β' _).trans (MulEquiv.subgroupCongr (autFix_inv'' _))
+      exact (Sec4.autFixCongrEquiv β' _).trans (MulEquiv.subgroupCongr (autFix_inv' _))
     have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
     obtain ⟨eG⟩ := CFSG.HardMathSupport.Solomon.Coordinator.LieComp.nonempty_fixSubgroup_fieldActor_equiv_G2
       (ℓ := 2) (by norm_num) hf (Or.inl rfl) hK' σ hσ'
@@ -340,7 +235,7 @@ theorem td4Core_holds : TD4Core := by
       have hq4 : 2 < 2 ^ q.exponent :=
         lt_of_lt_of_le (by norm_num) (Nat.pow_le_pow_right (by norm_num) hf2)
       exact ⟨_, inferInstance, ⟨eFix.trans (e2.trans e3)⟩,
-        coreAbs_projImage hPi (modThree_two_pow (π := true) hfe) hq4 (by simpa using hf2)⟩
+        coreAbs_projImage hPi (T158G.t158g_modThree (π := true) hfe) hq4 (by simpa using hf2)⟩
     · obtain ⟨F, _, _, hF, ⟨e3⟩⟩ :=
         CFSG.RankThree.PartTwo.Sec8.kF82D4SecondCentY0_holds q.exponent hfo K σ
           hK' hσ'
@@ -359,7 +254,7 @@ theorem td4Core_holds : TD4Core := by
         have hq4 : 2 < 2 ^ q.exponent :=
           lt_of_lt_of_le (by norm_num) (Nat.pow_le_pow_right (by norm_num) hf3)
         exact ⟨_, inferInstance, ⟨eFix.trans (e2.trans e3)⟩,
-          coreAbs_projImage hPi (modThree_two_pow (π := false) hfo) hq4 (by simpa using hf3)⟩
+          coreAbs_projImage hPi (T158G.t158g_modThree (π := false) hfo) hq4 (by simpa using hf3)⟩
 
 end TD4
 

@@ -1,6 +1,7 @@
 module
 
 public import Certificates.Certificate450002
+import Certificates.Kernel.YoshQ.GlueBound
 
 public section
 
@@ -11,14 +12,12 @@ open CFSG.CosetTable
 section Parts
 
 
-theorem yoshQ_check : yoshQCheck = true := Certificates.certificate450002
-
 theorem lemma4_parts :
     relPOK = true ∧
       (∀ α, α < 2 → stepOK α = true ∧ xOK α = true ∧ ∀ β, β < 2 → zOK α β = true) ∧
       xDetermined = true ∧ ∀ α β, α < 2 → β < 2 → qCheck α β = true := by
   have h : lemma4Check = true := by
-    have h0 := yoshQ_check
+    have h0 := Certificates.certificate450002
     simp only [yoshQCheck, Bool.and_eq_true] at h0
     exact h0.1.1.1
   unfold lemma4Check at h
@@ -37,7 +36,7 @@ theorem lemma5_parts :
         relNQCheck α β = true ∧ compFixV α β = true ∧ compInnerV α β = true) ∧
       ∀ α k, α < 2 → k < 2 → nCheck α k = true := by
   have h : lemma5Check = true := by
-    have h0 := yoshQ_check
+    have h0 := Certificates.certificate450002
     simp only [yoshQCheck, Bool.and_eq_true] at h0
     exact h0.1.1.2
   unfold lemma5Check at h
@@ -51,7 +50,7 @@ theorem lemma5_parts :
 theorem lemma5_model_parts :
     eModelCheck = true ∧ ∀ α k, α < 2 → k < 2 → nModelCheck α k = true := by
   have h : lemma5ModelCheck = true := by
-    have h0 := yoshQ_check
+    have h0 := Certificates.certificate450002
     simp only [yoshQCheck, Bool.and_eq_true] at h0
     exact h0.1.2
   unfold lemma5ModelCheck at h
@@ -61,17 +60,17 @@ theorem lemma5_model_parts :
 
 theorem qModelOK (α β : ℕ) (hα : α < 2) (hβ : β < 2) :
     ModelOK 24 24 8 (qGens α β) (rel4 α β) 1536 :=
-  ⟨lemma4_parts.2.2.2 α β hα hβ, (Certificates.certificate450002.rel4_card α β hα hβ).1,
-    (Certificates.certificate450002.rel4_card α β hα hβ).2⟩
+  ⟨lemma4_parts.2.2.2 α β hα hβ, (CertificateChecks.KernelYoshQ.rel4_card α β hα hβ).1,
+    (CertificateChecks.KernelYoshQ.rel4_card α β hα hβ).2⟩
 
 theorem eModelOK : ModelOK 16 16 6 eGens relE 128 :=
-  ⟨lemma5_parts.2.2.2.2.2.1, Certificates.certificate450002.relE_card.1,
-    Certificates.certificate450002.relE_card.2⟩
+  ⟨lemma5_parts.2.2.2.2.2.1, CertificateChecks.KernelYoshQ.relE_card.1,
+    CertificateChecks.KernelYoshQ.relE_card.2⟩
 
 theorem nModelOK (α k : ℕ) (hα : α < 2) (hk : k < 2) :
     ModelOK 16 16 9 (nGens α k) (relN α α k) 3072 :=
-  ⟨lemma5_parts.2.2.2.2.2.2.2 α k hα hk, (Certificates.certificate450002.relN_card α k hα hk).1,
-    (Certificates.certificate450002.relN_card α k hα hk).2⟩
+  ⟨lemma5_parts.2.2.2.2.2.2.2 α k hα hk, (CertificateChecks.KernelYoshQ.relN_card α k hα hk).1,
+    (CertificateChecks.KernelYoshQ.relN_card α k hα hk).2⟩
 
 end Parts
 

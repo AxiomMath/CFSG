@@ -6,6 +6,7 @@ public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec2OmegaProj
 import CFSG.ClassicalInvolution.Balance.Basic
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec2TrCover
 public import Certificates.Data.ExceptionalSL3
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
 
 public section
 
@@ -28,23 +29,6 @@ structure IsCoverMap (L : Subgroup G) (φ : ↥L →* omegaGroup hQ) : Prop wher
   ker_eq : φ.ker = oddCore ↥L
   finrank_eq : Module.finrank (ZMod 3) V = 6
   quadSign_eq : quadSign Q = -1
-
-private lemma eq_of_ne_one_of_card_two {H : Type*} [Group H] (h2 : Nat.card H = 2)
-    {a b : H} (ha : a ≠ 1) (hb : b ≠ 1) : a = b := by
-  classical
-  by_contra hab
-  have : Finite H := Nat.finite_of_card_ne_zero (by rw [h2]; norm_num)
-  let := Fintype.ofFinite H
-  have hcard : Fintype.card H = 2 := by rw [← Nat.card_eq_fintype_card, h2]
-  have h3 : ({1, a, b} : Finset H).card = 3 := by
-    rw [Finset.card_insert_of_notMem (by
-          simp only [Finset.mem_insert, Finset.mem_singleton, not_or]
-          exact ⟨fun h => ha h.symm, fun h => hb h.symm⟩),
-        Finset.card_insert_of_notMem (by simpa using hab),
-        Finset.card_singleton]
-  have hle := Finset.card_le_univ ({1, a, b} : Finset H)
-  rw [h3, hcard] at hle
-  omega
 
 theorem t5_center_omegaGroup_eq_one_or_pi (hQ : Q.Nondegenerate)
     (hZ : Nat.card (Subgroup.center (omegaGroup hQ)) = 2)

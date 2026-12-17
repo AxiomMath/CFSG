@@ -4,6 +4,11 @@ public import CFSG.GH74.GLS.Stage1.Thm3.Sec6.Basic
 public import CFSG.GH74.GLS.IVK.Lifted.TwoGroups
 public import CFSG.GH74.Uniqueness.SU.SU1BgTwoMaxClass
 public import CFSG.LocalAnalysis.ComponentInitial.QuasisimpleOddCenterFourGroup
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Quaternion
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
 
 public section
 
@@ -24,49 +29,6 @@ omit [Finite M] in
 theorem pow_four_aux {u : M} (h : orderOf u = 4) : u * (u * (u * u)) = 1 := by
   have h1 : u ^ 4 = 1 := by rw [← h]; exact pow_orderOf_eq_one u
   simpa [pow_succ, mul_assoc] using h1
-
-theorem eq_or_inv_of_orderOf_four {A : Subgroup M} (hA : IsCyclic ↥A) {u x : M} (hu : u ∈ A) (hx : x ∈ A)
-    (hu4 : orderOf u = 4) (hx4 : orderOf x = 4) : x = u ∨ x = u⁻¹ := by
-  have hAcomm : ∀ a ∈ A, ∀ b ∈ A, a * b = b * a := by
-    intro a ha b hb
-    exact congrArg Subtype.val ((hA.isMulCommutative).is_comm.comm ⟨a, ha⟩ ⟨b, hb⟩)
-  have hu4' := pow_four_aux hu4
-  have hx4' := pow_four_aux hx4
-  have huu2 : (u * u) * (u * u) = 1 := by
-    calc (u * u) * (u * u) = u * (u * (u * u)) := by group
-      _ = 1 := hu4'
-  have hxx2 : (x * x) * (x * x) = 1 := by
-    calc (x * x) * (x * x) = x * (x * (x * x)) := by group
-      _ = 1 := hx4'
-  have hne : ∀ y : M, orderOf y = 4 → y * y ≠ 1 := by
-    intro y hy h
-    have : orderOf y ∣ 2 := orderOf_dvd_of_pow_eq_one (by rw [pow_two]; exact h)
-    rw [hy] at this
-    omega
-  have huu1 := hne u hu4
-  have hxx1 := hne x hx4
-  have huuA : u * u ∈ A := A.mul_mem hu hu
-  have hxxA : x * x ∈ A := A.mul_mem hx hx
-  have hsq : x * x = u * u :=
-    B.cyclic_invol_unique hA hxxA huuA hxx2 huu2 hxx1 huu1
-  have hwA : u⁻¹ * x ∈ A := A.mul_mem (A.inv_mem hu) hx
-  have hw2 : (u⁻¹ * x) * (u⁻¹ * x) = 1 := by
-    have hc := hAcomm x hx u⁻¹ (A.inv_mem hu)
-    calc (u⁻¹ * x) * (u⁻¹ * x) = u⁻¹ * (x * u⁻¹) * x := by group
-      _ = u⁻¹ * (u⁻¹ * x) * x := by rw [hc]
-      _ = (u⁻¹ * u⁻¹) * (x * x) := by group
-      _ = 1 := by rw [hsq]; group
-  by_cases hw1 : u⁻¹ * x = 1
-  · left
-    exact (inv_mul_eq_one.1 hw1).symm
-  · right
-    have hww : u⁻¹ * x = u * u :=
-      B.cyclic_invol_unique hA hwA huuA hw2 huu2 hw1 huu1
-    have hinv : u⁻¹ = u * (u * u) := inv_eq_of_mul_eq_one_right hu4'
-
-    calc x = u * (u⁻¹ * x) := by group
-      _ = u * (u * u) := by rw [hww]
-      _ = u⁻¹ := hinv.symm
 
 theorem dsd_core {A : Subgroup M} (hA : IsCyclic ↥A) {u : M} (hu : u ∈ A) (hu4 : orderOf u = 4)
     (hout : ∀ x : M, x ∉ A → orderOf x < Nat.card A)
@@ -92,7 +54,7 @@ theorem dsd_core {A : Subgroup M} (hA : IsCyclic ↥A) {u : M} (hu : u ∈ A) (h
     apply huu1
     calc u * u = u⁻¹ * u := by rw [← h3]
       _ = 1 := inv_mul_cancel u
-  have hz_eq : z = u * u := B.cyclic_invol_unique hA hzA huu hz2 huu2 hz1 huu1
+  have hz_eq : z = u * u := cyc_inv_unique hA hzA huu hz2 huu2 hz1 huu1
   have hinvu : u⁻¹ = u * z := by
     rw [hz_eq]
     exact inv_eq_of_mul_eq_one_right hu4'
@@ -122,7 +84,7 @@ theorem dsd_core {A : Subgroup M} (hA : IsCyclic ↥A) {u : M} (hu : u ∈ A) (h
     · exact Or.inr (h.trans hinvu)
   · intro b hb2 hb1 hbz
     have hbA : b ∉ A := fun hbA =>
-      hbz (B.cyclic_invol_unique hA hbA hzA hb2 hz2 hb1 hz1)
+      hbz (cyc_inv_unique hA hbA hzA hb2 hz2 hb1 hz1)
     rw [hinv b hbA, hinvu]
 
 end Core
@@ -237,7 +199,7 @@ theorem dsdData_semidihedral (n : ℕ) (hn : 4 ≤ n) : DSDData (SemidihedralGro
     change element n hn3 i e ∉ rotationSubgroup n at hx
     rw [element_mem_rotationSubgroup_iff n hn3] at hx
     have he : e = 1 := by
-      rcases exponent_cases e with h | h
+      rcases zmod2_cases e with h | h
       · exact absurd h hx
       · exact h
     subst he
@@ -253,7 +215,7 @@ theorem dsdData_semidihedral (n : ℕ) (hn : 4 ≤ n) : DSDData (SemidihedralGro
     change element n hn3 i e ∉ rotationSubgroup n at hx
     rw [element_mem_rotationSubgroup_iff n hn3] at hx
     have he : e = 1 := by
-      rcases exponent_cases e with h | h
+      rcases zmod2_cases e with h | h
       · exact absurd h hx
       · exact h
     subst he
@@ -304,7 +266,7 @@ theorem dsdData_of_card_eight (hcard : Nat.card M = 8) (hnab : ¬ ∀ a b : M, a
       · exact absurd (by simpa using hxi) (hno x)
       · exact (hcyc_comm x (by simpa using hxi)).elim
     intro a b
-    exact B.comm_of_forall_sq (E := ⊤) (fun a _ => hord a) (Subgroup.mem_top a) (Subgroup.mem_top b)
+    exact comm_of_sq (A := ⊤) (fun a _ => hord a) (Subgroup.mem_top a) (Subgroup.mem_top b)
   have hAcyc : IsCyclic ↥(zpowers a) := inferInstance
   have hAcard : Nat.card (zpowers a) = 4 := by rw [Nat.card_zpowers, ha4]
   have hAidx : (zpowers a).index = 2 := by
@@ -473,7 +435,7 @@ theorem dsdData_of_maxClass {P : Type} [Group P] [Finite P] (hmax : IsNonabelian
         intro x hx hx1
         have h1 : e x * e x = 1 := by
           rw [← map_mul, hE x hx, map_one]
-        rcases B.quat_invol (e x) h1 with h | h
+        rcases CFSG.quat_invol (e x) h1 with h | h
         · exact absurd (e.injective (h.trans (map_one e).symm)) hx1
         · exact h
       exact hvw (e.injective ((hq v hv hv1).trans (hq w hw hw1).symm))

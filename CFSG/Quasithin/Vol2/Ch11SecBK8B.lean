@@ -4,6 +4,7 @@ public import CFSG.Quasithin.Vol2.Ch11SecBK8Base15
 public import CFSG.Quasithin.Vol2.Ch11SecBFacts36
 public import CFSG.Quasithin.Vol2.Ch11SecBK8Base14
 public import CFSG.Quasithin.Vol2.Ch11SecBK8Base8
+import CFSG.Mathlib.Order.Hom.PowersetCard
 
 public section
 
@@ -60,7 +61,7 @@ theorem factVMR2Pair_holds : FactVMR2Pair := by
       mQuot_bot_map_psi, card_sqSub, hker, hK, ← pow_mul, ← pow_mul,
       Nat.padicValNat_def, Nat.multiplicity_prime_pow]
     ring
-  · obtain ⟨κ, hκ0, hκ1⟩ := exists_ne_zero_ne_one (K := K) (by
+  · obtain ⟨κ, hκ0, hκ1⟩ := exists_ne_zero_ne_one' (E := K) (by
       rw [hK]
       calc 2 < 2 ^ 2 := by norm_num
         _ ≤ 2 ^ n := Nat.pow_le_pow_right (by norm_num) hn)

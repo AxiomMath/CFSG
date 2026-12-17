@@ -142,7 +142,7 @@ theorem tim77_2_4_two_sz [(M.subgroupOf (A ⊔ Ab)).Normal] (hMart : MartineauSz
   have hS := S.strongWC_image
   have hT0 := S.image_ne_bot
   obtain ⟨x₀, hx₀⟩ := S.exists_image_conj
-  obtain ⟨b₀, hb₀, hb₀L⟩ := IsConcreteLE.exists_of_lt (lt_of_le_of_ne S.Lb_le S.Lb_ne)
+  obtain ⟨b₀, hb₀, hb₀L⟩ := exists_mem_notMem_of_lt (lt_of_le_of_ne S.Lb_le S.Lb_ne)
   have hb₀mem : QuotientGroup.mk' (M.subgroupOf (A ⊔ Ab)) ⟨b₀, Subgroup.mem_sup_right hb₀⟩ ∈
       (Ab.subgroupOf (A ⊔ Ab)).map (QuotientGroup.mk' (M.subgroupOf (A ⊔ Ab))) :=
     ⟨_, hb₀, rfl⟩

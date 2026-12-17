@@ -22,7 +22,7 @@ theorem l18_false_caseB (hG : Sec4Glob G) (hc : Ctx18B t L S x₁ x₂ lam rho t
   have hT := l18_T_le_sylow hc.toCtx18S
   have htℰ : t ∈ ℰ := h𝒮ℰ hT.1
   have hlamℰ : lam ∈ ℰ := h𝒮ℰ hT.2.2.2
-  have ht2 : t * t = 1 := S4A.t_mul_self hc.hyp
+  have ht2 : t * t = 1 := p12a_hyp_t_sq hc.hyp
   have hlam2 : lam * lam = 1 := by
     have h := (ctx13_lam_facts hc.toCtx13).1
     simpa [pow_two] using h

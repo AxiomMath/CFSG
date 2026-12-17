@@ -119,7 +119,7 @@ theorem conjSubgroup_eq_of_conj_mem {G : Type} [Group G] [Finite G] {T : Subgrou
     have := h _ hx
     simpa [mul_assoc] using this
   exact Subgroup.eq_of_le_of_card_ge hle
-    (CFSG.RankThree.GF2n.card_conjSubgroup r T).ge
+    (natCard_conjSubgroup r T).ge
 
 theorem step86_core {G : Type} [Group G] [Finite G] {R N Z0 Q K : Subgroup G}
     {f m e kk o₁ o₂ : ℕ}

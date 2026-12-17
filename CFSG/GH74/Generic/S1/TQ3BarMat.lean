@@ -85,14 +85,6 @@ theorem det_eq_of_row_zero {c : Fin 4} {M : Matrix (Fin 4) (Fin 4) F}
   · intro h
     exact absurd (Finset.mem_univ c) h
 
-theorem det_stated_eq_one (g : ↥(StatedSL 4 F)) :
-    (((g : GL (Fin 4) F) : Matrix (Fin 4) (Fin 4) F)).det = 1 := by
-  have h1 : (g : GL (Fin 4) F) ∈ detOne F 4 := by
-    rw [← statedSL_eq_detOne]
-    exact g.2
-  rw [mem_detOne] at h1
-  exact h1
-
 theorem toGL3_injective (h2 : (2 : F) ≠ 0) (c : Fin 4) : Function.Injective (toGL3 h2 c) := by
   intro g h hgh
   have hsub : ∀ i j : Fin 3,

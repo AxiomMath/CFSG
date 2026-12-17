@@ -1,6 +1,9 @@
 module
 
 public import CFSG.Goldschmidt75.Sec42
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -56,46 +59,8 @@ theorem oddCoreOf_le_of_le_normalizer {N L : Subgroup G} (hNL : N ≤ L)
     (hL : L ≤ normalizer (N : Set G)) : oddCoreOf N ≤ oddCoreOf L := by
   refine Completion.le_oddCoreOf ((map_subtype_le _).trans hNL) (fun l hl => ?_)
     (Balance.odd_card_oddCoreOf _)
-  apply mem_normalizer_of_conjSub_eq
-  rw [conjSub_oddCoreOf, conjSub_eq_of_mem_normalizer (hL hl)]
-
-omit [Finite G] in
-theorem mem_normalizer_of_forall {g : G} {P : Subgroup G} (h : ∀ x ∈ P, g * x * g⁻¹ ∈ P)
-    (h' : ∀ x ∈ P, g⁻¹ * x * g ∈ P) : g ∈ normalizer (P : Set G) := by
-  rw [mem_normalizer_iff]
-  intro x
-  refine ⟨h x, fun hx => ?_⟩
-  have := h' _ hx
-  simpa [mul_assoc] using this
-
-omit [Finite G] in
-theorem odd_card_sup {A O : Subgroup G} (hAO : A ≤ normalizer (O : Set G))
-    (hA : Odd (Nat.card A)) (hO : Odd (Nat.card O)) : Odd (Nat.card (A ⊔ O : Subgroup G)) := by
-  set P := A ⊔ O with hP
-  have hOP : O ≤ P := le_sup_right
-  have hn : (O.subgroupOf P).Normal :=
-    (normal_subgroupOf_iff_le_normalizer hOP).mpr (sup_le hAO le_normalizer)
-  have h1 := Subgroup.card_eq_card_quotient_mul_card_subgroup (O.subgroupOf P)
-  have hsurj : Function.Surjective ((QuotientGroup.mk' (O.subgroupOf P)).comp
-      (Subgroup.inclusion (le_sup_left : A ≤ P))) := by
-    intro q
-    obtain ⟨p, rfl⟩ := QuotientGroup.mk'_surjective _ q
-    have hp : (p : G) ∈ ((A ⊔ O : Subgroup G) : Set G) := p.2
-    rw [coe_mul_of_left_le_normalizer_right _ _ hAO] at hp
-    obtain ⟨a, ha, o, ho, hao⟩ := hp
-    refine ⟨⟨a, ha⟩, ?_⟩
-    rw [MonoidHom.comp_apply, QuotientGroup.mk'_apply, QuotientGroup.mk'_apply, QuotientGroup.eq,
-      mem_subgroupOf]
-    have e : (((Subgroup.inclusion (le_sup_left : A ≤ P) ⟨a, ha⟩)⁻¹ * p : P) : G) = o := by
-      simp only [Subgroup.coe_mul, Subgroup.coe_inv, Subgroup.coe_inclusion]
-      rw [← hao]
-      group
-    rw [e]
-    exact ho
-  have h2 := Subgroup.card_dvd_of_surjective hsurj
-  rw [h1]
-  refine Nat.odd_mul.mpr ⟨Odd.of_dvd_nat hA h2, ?_⟩
-  rwa [Nat.card_congr (subgroupOfEquivOfLe hOP).toEquiv]
+  apply ComponentClassification.Asc75Lemma31.mem_normalizer_of_conjSub_eq
+  rw [conjSub_oddCoreOf, G2.conjSub_eq_of_mem_normalizer (hL hl)]
 
 theorem le_oddCoreOf_of_le_sup {A Y N : Subgroup G} (hYN : Y ≤ N) (hN : N ≤ Y ⊔ oddCoreOf N)
     (hAY : A ≤ Y) (hYA : Y ≤ normalizer (A : Set G)) (hA : Odd (Nat.card A)) :
@@ -105,7 +70,7 @@ theorem le_oddCoreOf_of_le_sup {A Y N : Subgroup G} (hYN : Y ≤ N) (hN : N ≤ 
   have hNO : N ≤ normalizer (O : Set G) := Completion.le_normalizer_oddCoreOf N
   have hAO : A ≤ normalizer (O : Set G) := (hAY.trans hYN).trans hNO
   have hP : Odd (Nat.card (A ⊔ O : Subgroup G)) :=
-    odd_card_sup hAO hA (Balance.odd_card_oddCoreOf N)
+    odd_card_sup_of_le_normalizer' hAO hA (Balance.odd_card_oddCoreOf N)
   have hPN : A ⊔ O ≤ N := sup_le (hAY.trans hYN) hON
   have hoN : ∀ o ∈ O, o ∈ normalizer ((A ⊔ O : Subgroup G) : Set G) := by
     have key : ∀ o ∈ O, ∀ x ∈ (A ⊔ O : Subgroup G), o * x * o⁻¹ ∈ (A ⊔ O : Subgroup G) := by
@@ -121,15 +86,15 @@ theorem le_oddCoreOf_of_le_sup {A Y N : Subgroup G} (hYN : Y ≤ N) (hN : N ≤ 
       have h2 : o * b * o⁻¹ ∈ O := mul_mem (mul_mem ho hb) (inv_mem ho)
       have e : o * (a * b) * o⁻¹ = (o * a * o⁻¹ * a⁻¹) * a * (o * b * o⁻¹) := by group
       rw [e]
-      exact mul_mem (mul_mem (mem_sup_right h1) (mem_sup_left ha)) (mem_sup_right h2)
+      exact mul_mem (mul_mem (Subgroup.mem_sup_right h1) (Subgroup.mem_sup_left ha)) (Subgroup.mem_sup_right h2)
     intro o ho
-    exact mem_normalizer_of_forall (key o ho) (by simpa using key o⁻¹ (inv_mem ho))
+    exact normalizer_of_both (key o ho) (by simpa using key o⁻¹ (inv_mem ho))
   have hNP : N ≤ normalizer ((A ⊔ O : Subgroup G) : Set G) := by
     intro n hn
     have hn' : n ∈ ((Y ⊔ O : Subgroup G) : Set G) := hN hn
     rw [coe_mul_of_left_le_normalizer_right _ _ (hYN.trans hNO)] at hn'
     obtain ⟨y, hy, o, ho, rfl⟩ := hn'
-    exact mul_mem (le_normalizer_sup hYA (hYN.trans hNO) hy) (hoN o ho)
+    exact mul_mem (Quasithin.H13.Ch4.CentK.le_normalizer_sup_centKU5 hYA (hYN.trans hNO) hy) (hoN o ho)
   exact le_sup_left.trans (Completion.le_oddCoreOf hPN hNP hP)
 
 omit [Finite G] in

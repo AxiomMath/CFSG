@@ -3,6 +3,7 @@ module
 public import CFSG.CGT.PushingUpLit.BHS.AltCore
 public import CFSG.Adapters.ProjectiveSpecialLinear
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.PFAppendixIII.Basic
+import CFSG.Mathlib.Data.Fin.Basic
 
 public section
 
@@ -106,7 +107,7 @@ variable {V : Type} [CommGroup V] {E : Subgroup (MulAut V)} {m : ℕ} (D : SymDa
 include D in
 theorem SymDat.exists_lift_pairVec {a b : Fin m} (hab : a ≠ b) :
     ∃ q : ↥(commV E), (q : V) ∈ commV (altOf D.θ) ∧ D.β q = pairVec a b := by
-  obtain ⟨k, hka, hkb⟩ := exists_ne_ne D.three_le a b
+  obtain ⟨k, hka, hkb⟩ := CFSG.exists_ne_ne D.three_le a b
   obtain ⟨w, hw⟩ := D.surj (pairVec a k)
   set x : ↥E := D.θ.symm (cyc a b k) with hx
   have hx3 : (cyc a b k).IsThreeCycle := cyc_isThreeCycle hab (Ne.symm hka) (Ne.symm hkb)
@@ -118,13 +119,13 @@ theorem SymDat.exists_lift_pairVec {a b : Fin m} (hab : a ≠ b) :
       rw [hθx]
       exact hx3.sign⟩
   have hxw : (x : MulAut V) w ∈ commV E := D.inv _ x.2 _ w.2
-  refine ⟨⟨_, hxw⟩ * w⁻¹, mem_commV_of_mem hxalt (w : V), ?_⟩
+  refine ⟨⟨_, hxw⟩ * w⁻¹, AGLEmbeddingD2.GN.mem_commV_gen' hxalt (w : V), ?_⟩
   rw [map_mul, map_inv, D.equiv x w hxw, hθx, hw]
   exact coreAct_cyc_pairVec (Ne.symm hka) (Ne.symm hkb)
 
 include D in
 theorem SymDat.commV_altOf : commV (altOf D.θ) = commV E := by
-  refine le_antisymm (G6.commV_mono (altOf_le D.θ)) fun p hp => ?_
+  refine le_antisymm (H13.Mat.commV_mono_mat (altOf_le D.θ)) fun p hp => ?_
   set S : Subgroup (coreMod m) := ((commV (altOf D.θ)).subgroupOf (commV E)).map D.β with hS
   have hpair : ∀ a b : Fin m, pairVec a b ∈ S := by
     intro a b
@@ -212,7 +213,7 @@ theorem SymDat.commutator_altOf_ne_bot {X : Subgroup (MulAut V)} {b₀ : MulAut 
     (hb₀E : b₀ ∈ E) {i j : Fin m} (hij : i ≠ j) (hθ : D.θ ⟨b₀, hb₀E⟩ = Equiv.swap i j) :
     ⁅altOf D.θ, X⁆ ≠ ⊥ := by
   intro hbot
-  obtain ⟨k, hki, hkj⟩ := exists_ne_ne D.three_le i j
+  obtain ⟨k, hki, hkj⟩ := CFSG.exists_ne_ne D.three_le i j
   set x : ↥E := D.θ.symm (cyc i j k) with hx
   have hx3 : (cyc i j k).IsThreeCycle := cyc_isThreeCycle hij (Ne.symm hki) (Ne.symm hkj)
   have hθx : D.θ x = cyc i j k := MulEquiv.apply_symm_apply _ _

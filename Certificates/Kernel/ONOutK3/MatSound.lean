@@ -9,6 +9,9 @@ import CFSG.Certificates.Kernel.Spor.Mat3Sound
 import CFSG.Certificates.Kernel.Spor.PWord
 import CFSG.Certificates.Kernel.ONOutK3.WalkSound
 import Mathlib.Tactic.IntervalCases
+import CFSG.Init.Data.Nat.Bitwise.Basic
+import CFSG.Mathlib.Data.Nat.Init
+import CFSG.Shared.Mathlib.Algebra.Group.Nat.Defs_2
 
 public section
 
@@ -72,12 +75,9 @@ private noncomputable def Rk (F : Nat → Nat) (k : Nat) : Nat :=
         (Nat.shiftLeft (Nat.shiftRight X (nat_lit 256)) (Nat.add (nat_lit 23716) (Nat.mul (nat_lit 154) t)))))
     k
 
-private theorem strictN_eq' (y : Nat) (k : Nat → Nat) : strictN y k = k y := by
-  cases y <;> rfl
-
 private theorem rowsK_eq (F : Nat → Nat) : rowsK F = Rk F 154 := rfl
 
-private theorem M256_eq : M256 = 2 ^ 256 - 1 := pow_sub_one_eq 256
+private theorem M256_eq : M256 = 2 ^ 256 - 1 := CFSG.KC.KDenseP.ListAux.M_eq 256
 
 private theorem Rk_zero (F : Nat → Nat) : Rk F 0 = 0 := rfl
 
@@ -87,8 +87,8 @@ private theorem Rk_succ (F : Nat → Nat) (k : Nat) :
       Nat.lor a (Nat.lor (Nat.shiftLeft (Nat.land X M256) (Nat.mul (nat_lit 154) k))
         (Nat.shiftLeft (Nat.shiftRight X (nat_lit 256))
           (Nat.add (nat_lit 23716) (Nat.mul (nat_lit 154) k)))) := rfl
-  rw [h, strictN_eq', strictN_eq']
-  rw [lor_eq3, lor_eq3, shl_eq3, shl_eq3, land_eq3, shr_eq3, M256_eq]
+  rw [h, CFSG.KS.QMdlK.strictN_q, CFSG.KS.QMdlK.strictN_q]
+  rw [CFSG.raw_lor, CFSG.raw_lor, CFSG.r_shl, CFSG.r_shl, CFSG.raw_land, Nat.shiftRight_eq, M256_eq]
   rfl
 
 private theorem big {Z : Nat} (h : Z < 2 ^ 154) {i : Nat} (hi : 154 ≤ i) : Z.testBit i = false :=
@@ -248,7 +248,7 @@ private theorem rep_wordT (hc : consts3OK 154 9 23716 LO RM CI ONE UP = true) {M
     have h2 := rep_mul hc h1 (rep_letter hc hl (hw l List.mem_cons_self))
     have e : wordT MT (l :: w) = MUL (wordT MT w) (MT (lcode l)) := by
       show strictN (wordT MT w) (fun a => MUL a (MT (lcode l))) = _
-      exact strictN_eq' _ _
+      exact CFSG.KS.QMdlK.strictN_q _ _
     rw [e]
     exact h2
 
@@ -264,17 +264,12 @@ private theorem rep_uT (hc : consts3OK 154 9 23716 LO RM CI ONE UP = true) {HT :
     obtain ⟨hw', h3⟩ := hw.tail
     have e1 : uT HT (d + 1) w acc = uT HT d (w / 4) (MUL acc (HT (w % 4))) := by
       change strictN (MUL acc (HT (Nat.land w 3))) (fun a => uT HT d (Nat.shiftRight w 2) a) = _
-      rw [strictN_eq', show Nat.land w 3 = w % 4 from Nat.and_two_pow_sub_one_eq_mod w 2,
+      rw [CFSG.KS.QMdlK.strictN_q, show Nat.land w 3 = w % 4 from Nat.and_two_pow_sub_one_eq_mod w 2,
         show Nat.shiftRight w 2 = w / 4 from Nat.shiftRight_eq_div_pow w 2]
     have e2 : (fun x => gword G (d + 1) w (f x)) = fun x => gword G d (w / 4) (G (w % 4) (f x)) :=
       funext fun x => CFSG.KS.ONK3.gword_succ G d w (f x)
     rw [e1, e2]
     exact ih (w / 4) _ _ hw' (rep_mul hc hacc (hl _ h3))
-
-private theorem lets_of {j : Nat} {w : List Int} (h : CFSG.ONSchreier.Native.plettersOK j w = true) :
-    ∀ l ∈ w, l ≠ 0 ∧ l.natAbs ≤ j := fun l hl => by
-  have := List.all_eq_true.1 h l hl
-  simpa using this
 
 private theorem fin_apply_inv {x : Nat} (hx : x < 245520) (g : Equiv.Perm (Fin nPts)) :
     ((g (g⁻¹ ⟨x, hx⟩) : Fin nPts) : Nat) = x := by

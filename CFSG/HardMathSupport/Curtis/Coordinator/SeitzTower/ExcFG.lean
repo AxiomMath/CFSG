@@ -3,6 +3,8 @@ module
 public import CFSG.HardMathSupport.Curtis.Coordinator.SeitzNonNormal.E8Diag
 public import CFSG.HardMathSupport.Curtis.Coordinator.SeitzTower.Abelian
 public import CFSG.HardMathSupport.Curtis.Coordinator.SeitzTower.ExcE
+import CFSG.Mathlib.Algebra.Order.Star.Basic
+import CFSG.Shared.Adapters.TauCetiExceptional.EvenAll_2
 
 public section
 
@@ -14,17 +16,6 @@ open CFSG.Blueprint.Chevalley CFSG.LieType.Chevalley CFSG.AGLEmbedding TauCeti
 
 section
 
-
-theorem exists_mulEquiv_adjoint_card {τ : Tag} {c : PrimePower → LieTypeIndex}
-    (hB : CFSG.TauCetiBridge.Even.UntwistedBridgeAll τ c) (q : PrimePower) (hv : (c q).Valid) :
-    ∃ (F : Type) (_ : Field F) (_ : Finite F), Nat.card F = q.card ∧
-      Nonempty (ValidLieTypeIndex.Group ⟨c q, hv⟩ ≃* adjointGroup τ F) := by
-  have hF := CFSG.TauCetiBridge.card_fieldOf q Nat.one_pos
-  rw [pow_one] at hF
-  obtain ⟨φ⟩ := hB q hv (CFSG.TauCetiBridge.fieldOf q 1) hF
-  exact ⟨CFSG.TauCetiBridge.fieldOf q 1, inferInstance, inferInstance, hF,
-    ⟨φ.symm.trans ((QuotientGroup.quotientMulEquivOfEq center_adjointGroup_eq_bot).trans
-      QuotientGroup.quotientBot)⟩⟩
 
 theorem outerComm_adjoint_F4 (K : Type) [Field K] [Finite K] :
     OuterComm (adjointGroup .F4 K) := by
@@ -41,7 +32,7 @@ theorem outerComm_adjoint_F4 (K : Type) [Field K] [Finite K] :
   · obtain ⟨Θ, -, -, hker, -⟩ :=
       (odd_F4_and_nonexceptional_G2_automorphism_normal_form hp hp2 f.pos K hK .F4
         (Or.inl rfl)).2
-    exact outerComm_of_hom (SeitzNonNormal.ringEquiv_mul_comm_of_finite K) Θ hker.le
+    exact outerComm_of_hom (ringAut_comm K) Θ hker.le
 
 theorem outerComm_adjoint_G2 (K : Type) [Field K] [Finite K] (hK3 : 3 ≤ Nat.card K) :
     OuterComm (adjointGroup .G2 K) := by
@@ -69,7 +60,7 @@ theorem outerComm_adjoint_G2 (K : Type) [Field K] [Finite K] (hK3 : 3 ≤ Nat.ca
     refine outerComm_of_normalForm
       (Set.range (CFSG.RankThree.PartTwo.KFacts.g2FieldHom K)) ?_ fun α => ?_
     · rintro _ ⟨σ, rfl⟩ _ ⟨σ', rfl⟩
-      rw [← map_mul, ← map_mul, SeitzNonNormal.ringEquiv_mul_comm_of_finite]
+      rw [← map_mul, ← map_mul, ringAut_comm]
     · obtain ⟨g, σ, hα⟩ := hnf α
       exact ⟨g, _, ⟨σ, rfl⟩, hα⟩
 
@@ -82,7 +73,7 @@ theorem p1OffCharAlmostSimpleNonNormalAt_F4 {q : PrimePower} (hv : (LieTypeIndex
 
 theorem p1OffCharAlmostSimpleNonNormalAt_G2 {q : PrimePower} (hv : (LieTypeIndex.G2 q).Valid) :
     P1OffCharAlmostSimpleNonNormalAt ⟨.G2 q, hv⟩ := by
-  obtain ⟨F, _, _, hF, ⟨e⟩⟩ := exists_mulEquiv_adjoint_card
+  obtain ⟨F, _, _, hF, ⟨e⟩⟩ := RankThree.PartOne.SLB4A.exists_equiv_adjointGroup
     (CFSG.TauCetiBridge.Even.chevalleyBridgesAll).g2 q hv
   have h3 : 3 ≤ Nat.card F := by
     rw [hF]

@@ -11,6 +11,9 @@ import CFSG.FeitThompson.Local.CoprimePlaneGeneratesSolvableGroup
 import CFSG.FeitThompson.Foundations.PGroupNilpotent
 import CFSG.FeitThompson.Foundations.NonabelianPGroupInvariantCentralDerived
 import CFSG.FeitThompson.Local.ConjugationUniqueMaximalOvergroup
+import CFSG.Mathlib.Algebra.Group.Subgroup.Pointwise
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
 
 namespace CFSG.FeitThompson
 
@@ -210,7 +213,7 @@ theorem exists_mem_constrainedCentralizerCore_conj_inv_smul_eq_of_le_map_center 
     (hQ₂ : Q₂ ∈ maximalNormalizedPSubgroups A q) :
     ∃ k ∈ constrainedCentralizerCore A, MulAut.conj k⁻¹ • Q₁ = Q₂ :=
   exists_mem_constrainedCentralizerCore_conj_inv_smul_eq_of_rank_three_le_centre hsolv hAbot hAtop
-    hcon hq hqπ hp (map_subtype_center_eq_inf_centralizer A ▸ hEA) hE hQ₁ hQ₂
+    hcon hq hqπ hp (center_map_subtype_eq_inf_centralizer A ▸ hEA) hE hQ₁ hQ₂
 
 theorem exists_mem_constrainedCentralizerCore_conj_inv_smul_eq_of_rank_three_of_odd [Finite G]
     (_hodd : Odd (Nat.card G)) (hsimple : IsSimpleGroup G) (_hG : ¬ IsMulCommutative G)
@@ -239,8 +242,27 @@ theorem exists_mem_constrainedCentralizerCore_forall_mem_iff_of_rank_three_le_ce
   obtain ⟨k, hk, hkeq⟩ :=
     exists_mem_constrainedCentralizerCore_conj_inv_smul_eq_of_rank_three_le_centre hsolv hAbot
       hAtop hcon hq hqπ hp hEA hE hQ₁ hQ₂
-  exact ⟨k, hk, fun x => by rw [← hkeq, mem_conj_inv_smul_iff]⟩
+  exact ⟨k, hk, fun x => by rw [← hkeq, mem_conj_inv_smul]⟩
 
 end
 
 end CFSG.FeitThompson
+
+namespace CFSG.FeitThompson.Proofs
+open CFSG.FeitThompson
+open CFSG.FeitThompson
+open Subgroup
+set_option autoImplicit true
+set_option maxSynthPendingDepth 3
+universe u
+variable {G : Type u} [Group G]
+
+public theorem map_fixedPoints_conjOnNormalized_subgroupOf {Q E B : Subgroup G}
+    (hEN : E ≤ normalizer (Q : Set G)) (hBE : B ≤ E) :
+    Subgroup.map Q.subtype (FixedPoints.subgroup
+        ((conjOnNormalized Q hEN).comp (B.subgroupOf E).subtype).range ↥Q)
+      = Q ⊓ centralizer (B : Set G) := by
+  rw [map_subtype_fixedPoints_conjOnNormalized hEN (B.subgroupOf E),
+    Subgroup.subgroupOf_map_subtype, inf_eq_left.2 hBE]
+
+end CFSG.FeitThompson.Proofs

@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.ComponentClassification.UnbalancedCorrNestedNormalClosure
 public import CFSG.Open.FusionDefs
 public import CFSG.LocalAnalysis.ComponentClassification.UnbalancedGSAOrbitFixedComponent
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -304,7 +305,7 @@ theorem corrImage_conj_mem {c b : G} {J L : Subgroup G} (h : UnbalancedGS.GSCorr
   obtain ⟨l, hl, rfl⟩ := mem_map.mp hu
   refine ⟨⟨c, hcH⟩ * l * ⟨c, hcH⟩⁻¹, ?_, by rw [map_mul, map_mul, map_inv]; rfl⟩
   show ((⟨c, hcH⟩ * l * ⟨c, hcH⟩⁻¹ : centralizer ({b} : Set G)) : G) ∈ conjugate L c
-  rw [mem_conjugate_iff]
+  rw [SolAltLit.mem_conjugate_iff_conj]
   have hl' : (l : G) ∈ L := hl
   rwa [show c * ((⟨c, hcH⟩ * l * ⟨c, hcH⟩⁻¹ : centralizer ({b} : Set G)) : G) * c⁻¹ =
       (l : G) by
@@ -372,7 +373,7 @@ theorem source_change_moved {a c b : G} {J L : Subgroup G} (ha : orderOf a = 2)
       have hl' : (l : G) ∈ conjugate L a := by
         rw [hLa]
         exact hl
-      rw [mem_conjugate_iff] at hl'
+      rw [SolAltLit.mem_conjugate_iff_conj] at hl'
       simpa using hl'
     · rw [hβ, map_mul, map_mul, map_inv]
       rfl
@@ -411,8 +412,8 @@ theorem source_change_moved {a c b : G} {J L : Subgroup G} (ha : orderOf a = 2)
       have hdx := hβD x hx
       have hdy := hβD y hy
       have h1 := commutatorElement_mul_mul_of_commute (x := x) (y := y) (d := x⁻¹ * β x)
-        (e := y⁻¹ * β y) (hDcent _ hdx _ (mem_sup_left hy)) (hDcent _ hdy _ (mem_sup_left hx))
-        (hDcent _ hdx _ (mem_sup_left (mem_inf.mp hdy).1))
+        (e := y⁻¹ * β y) (hDcent _ hdx _ (Subgroup.mem_sup_left hy)) (hDcent _ hdy _ (Subgroup.mem_sup_left hx))
+        (hDcent _ hdx _ (Subgroup.mem_sup_left (mem_inf.mp hdy).1))
       rwa [show x * (x⁻¹ * β x) = β x by group, show y * (y⁻¹ * β y) = β y by group] at h1
     intro u hu
     exact hle hu
@@ -437,7 +438,7 @@ theorem source_change_moved {a c b : G} {J L : Subgroup G} (ha : orderOf a = 2)
       have hl' : l ∈ conjugate L a := by
         rw [hLa]
         exact hl
-      rw [mem_conjugate_iff, hainv] at hl'
+      rw [SolAltLit.mem_conjugate_iff_conj, hainv] at hl'
       exact hl'
     have hyL : l⁻¹ * a * l * a ∈ L := by
       rw [show l⁻¹ * a * l * a = l⁻¹ * (a * l * a) by group]
@@ -462,7 +463,7 @@ theorem source_change_moved {a c b : G} {J L : Subgroup G} (ha : orderOf a = 2)
       rfl
     rw [h1]
     exact inv_mul_cancel _
-  have haN : a ∈ normalizer (L : Set G) := mem_normalizer_of_conjugate_eq hLa
+  have haN : a ∈ normalizer (L : Set G) := LocalAnalysis.SteinbergBV.ConstantRank.mem_normalizer_of_conjugate_eq hLa
   have hLq : IsQuasisimple (L ⧸ pPrimeCore 2 L) :=
     ((CatalogueBPrimeJoin.pComponent_subgroupOf_iff 2 L _ hLb).mp hL).2.2
   set W := UnbalancedGS.gsFixedLayer L a with hWdef
@@ -516,7 +517,7 @@ theorem source_change_moved {a c b : G} {J L : Subgroup G} (ha : orderOf a = 2)
         rw [h2]
         exact mul_mem (inv_mem hu) h1
       intro v hv u hu
-      have h1 := hDcent _ (hcen v hv) _ (mem_sup_left (mem_inf.mp (hcen u hu)).1)
+      have h1 := hDcent _ (hcen v hv) _ (Subgroup.mem_sup_left (mem_inf.mp (hcen u hu)).1)
       have h2 : cbar * ⁅v, u⁆ * cbar⁻¹ = 1 := by
         rw [show cbar * ⁅v, u⁆ * cbar⁻¹ = ⁅cbar * v * cbar⁻¹, cbar * u * cbar⁻¹⁆ by
           simp only [commutatorElement_def]
@@ -660,7 +661,7 @@ theorem commuting_source_change_and_quotient_control {a c b : G} {J L : Subgroup
   have hcH : c ∈ H := mem_centralizer_singleton_iff.mpr hcb
   have hbCa : b ∈ centralizer ({a} : Set G) := mem_centralizer_singleton_iff.mpr hab.symm
   have haJ : a ∈ normalizer (J : Set G) :=
-    mem_normalizer_of_conjugate_eq (conjugate_eq_self_of_le_centralizer hJa)
+    LocalAnalysis.SteinbergBV.ConstantRank.mem_normalizer_of_conjugate_eq (StandardType.GGPumpup.conjugate_eq_of_le_centralizer hJa)
   obtain ⟨haK, hperm⟩ := hnc a (mem_inf.mpr ⟨haH, haJ⟩)
   have hmemL : conjugate L a ∈ ({L, conjugate L c} : Set (Subgroup G)) := by
     rw [← hperm]
@@ -691,11 +692,11 @@ theorem commuting_source_change_and_quotient_control {a c b : G} {J L : Subgroup
   have hJq : IsQuasisimple (J ⧸ pPrimeCore 2 J) :=
     ((CatalogueBPrimeJoin.pComponent_subgroupOf_iff 2 J _ hJa).mp hJ).2.2
   have hLaH : conjugate L a ≤ H := fun y hy => by
-    rw [mem_conjugate_iff] at hy
+    rw [SolAltLit.mem_conjugate_iff_conj] at hy
     have h1 := mul_mem (mul_mem (inv_mem haH) (hLb hy)) haH
     rwa [show a⁻¹ * (a * y * a⁻¹) * a = y by group] at h1
   have hLcH : conjugate L c ≤ H := fun y hy => by
-    rw [mem_conjugate_iff] at hy
+    rw [SolAltLit.mem_conjugate_iff_conj] at hy
     have h1 := mul_mem (mul_mem (inv_mem hcH) (hLb hy)) hcH
     rwa [show c⁻¹ * (c * y * c⁻¹) * c = y by group] at h1
   have hKH : L ⊔ conjugate L c ≤ H := sup_le hLb hLcH
@@ -903,3 +904,75 @@ theorem commuting_source_change_and_quotient_control {a c b : G} {J L : Subgroup
   exact ⟨ha, hbo, hab, hJa, hJ, hLb, hL, hbN, hcomm, hfix'⟩
 
 end CFSG.ComponentClassification.UnbalancedCorr
+
+end
+
+namespace CFSG.ComponentClassification.Sp4Rec
+open CFSG
+open Subgroup
+open scoped commutatorElement
+variable {X : Type*} [Group X] [Finite X]
+
+public theorem commute_map_of_ne {K L : Subgroup X} (hK : IsPComponent 2 K) (hL : IsPComponent 2 L)
+    (hne : K ≠ L) {k l : X} (hk : k ∈ K) (hl : l ∈ L) :
+    QuotientGroup.mk' (pPrimeCore 2 X) k * QuotientGroup.mk' (pPrimeCore 2 X) l =
+      QuotientGroup.mk' (pPrimeCore 2 X) l * QuotientGroup.mk' (pPrimeCore 2 X) k := by
+  obtain ⟨-, -, hc, -⟩ :=
+    (CatalogueBPrimeJoin.distinct_p_components_core_commutation 2 Nat.prime_two K L hK hL).2 hne
+  obtain ⟨-, -, hs, -, -⟩ := id hK
+  have hcO : ⁅K, L⁆ ≤ pPrimeCore 2 X := by
+    refine hc.trans (inf_le_left.trans ?_)
+    rw [UnbalancedCorr.map_pPrimeCore_eq_inf_of_isSubnormal hs]
+    exact inf_le_right
+  have hmem : ⁅k, l⁆ ∈ pPrimeCore 2 X := hcO (commutator_mem_commutator hk hl)
+  have h1 : QuotientGroup.mk' (pPrimeCore 2 X) ⁅k, l⁆ = 1 := (QuotientGroup.eq_one_iff _).mpr hmem
+  rw [map_commutatorElement] at h1
+  exact commutatorElement_eq_one_iff_mul_comm.mp h1
+
+end CFSG.ComponentClassification.Sp4Rec
+
+namespace CFSG.ComponentClassification.GSThmB.A10T
+open CFSG
+open Subgroup
+
+end CFSG.ComponentClassification.GSThmB.A10T
+
+namespace CFSG.ComponentClassification.Sol78
+open CFSG
+open Subgroup
+open scoped Pointwise
+variable {X : Type} [Group X] [Finite X]
+
+public theorem map_pPrimeCore_le_of_isPComponent' {J Y : Subgroup X} (hJY : J ≤ Y)
+    (hJ : IsPComponent 2 (J.subgroupOf Y)) :
+    (pPrimeCore 2 J).map J.subtype ≤ (pPrimeCore 2 Y).map Y.subtype := by
+  have hsub : (J.subgroupOf Y).IsSubnormal := by
+    obtain ⟨_, _, h, _, _⟩ := hJ
+    exact h
+  rw [← pPrimeCore_map_subgroupOf 2 J Y hJY,
+    UnbalancedCorr.map_pPrimeCore_eq_inf_of_isSubnormal hsub]
+  exact map_mono inf_le_right
+
+end CFSG.ComponentClassification.Sol78
+
+namespace CFSG.ComponentClassification.GSThmB.B5a
+open CFSG
+open Subgroup
+open scoped commutatorElement
+variable {G : Type*} [Group G] [Finite G]
+
+public theorem isComponent_of_isPComponent (hO : pPrimeCore 2 G = ⊥) {M : Subgroup G}
+    (hM : IsPComponent 2 M) : IsComponent M := by
+  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
+  obtain ⟨hs, -, hq⟩ :=
+    (CatalogueBPrimeJoin.pComponent_iff_subnormal_generated_quasisimple 2 M).1 hM
+  have hcore : pPrimeCore 2 M = ⊥ := by
+    have h1 := UnbalancedCorr.map_pPrimeCore_eq_inf_of_isSubnormal hs
+    rw [hO, inf_bot_eq] at h1
+    exact (map_eq_bot_iff_of_injective _ M.subtype_injective).mp h1
+  refine ⟨?_, hs⟩
+  have e : M ⧸ pPrimeCore 2 M ≃* M :=
+    (QuotientGroup.quotientMulEquivOfEq hcore).trans QuotientGroup.quotientBot
+  exact (LocalAnalysis.ComponentInitial.isQuasisimple_congr e).1 hq
+
+end CFSG.ComponentClassification.GSThmB.B5a

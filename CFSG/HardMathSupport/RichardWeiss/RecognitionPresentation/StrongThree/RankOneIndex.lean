@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.McLaughlin.TightPairAndPureRank.Gls3PlusLieOffCharAux
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -11,21 +12,12 @@ open scoped Pointwise
 
 variable {X : Type} [Group X] [Finite X]
 
-omit [Finite X] in
-theorem isPGroup_zpowers_of_pow_three {z : X} (hz : z ^ 3 = 1) :
-    IsPGroup 3 (Subgroup.zpowers z) := by
-  rintro ⟨g, hg⟩
-  refine ⟨1, Subtype.ext ?_⟩
-  obtain ⟨i, rfl⟩ := Subgroup.mem_zpowers_iff.1 hg
-  simp only [pow_one, Subgroup.coe_pow, OneMemClass.coe_one]
-  rw [← zpow_natCast, ← zpow_mul, mul_comm, zpow_mul, zpow_natCast, hz, one_zpow]
-
 theorem exists_conj_mem_sylow (P : Sylow 3 X) {N : Subgroup X} (hPN : (P : Subgroup X) ≤ N)
     {z : X} (hzN : z ∈ N) (hz : z ^ 3 = 1) : ∃ g ∈ N, g⁻¹ * z * g ∈ (P : Subgroup X) := by
   classical
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
   have hZ : IsPGroup 3 ((Subgroup.zpowers z).subgroupOf N) :=
-    (isPGroup_zpowers_of_pow_three hz).comap_of_injective N.subtype N.subtype_injective
+    (isPGroup_three_zpowers hz).comap_of_injective N.subtype N.subtype_injective
   obtain ⟨Q, hQ⟩ := hZ.exists_le_sylow
   obtain ⟨g, hg⟩ := MulAction.exists_smul_eq (↥N) (P.subtype hPN) Q
   have hzQ : (⟨z, hzN⟩ : ↥N) ∈ (Q : Subgroup ↥N) :=

@@ -57,7 +57,7 @@ theorem exists_conj_eq_of_cover {E E₀ P : Subgroup G} (hE₀E : E₀ ≤ E)
   set N : Subgroup ↥E₀ := (oddCoreOf E).subgroupOf E₀ with hN
   have hNn : N.Normal := ⟨fun m hm g => by
     rw [hN, Subgroup.mem_subgroupOf] at hm ⊢
-    exact T7R.conj_mem_oddCoreOf (hE₀E g.2) hm⟩
+    exact conj_mem_oddCoreOf (hE₀E g.2) hm⟩
   have hNodd : Odd (Nat.card N) := by
     have h1 : N.map E₀.subtype ≤ oddCoreOf E := Subgroup.map_comap_le _ _
     rw [← Subgroup.card_map_of_injective E₀.subtype_injective]
@@ -81,7 +81,7 @@ theorem exists_conj_eq_of_cover {E E₀ P : Subgroup G} (hE₀E : E₀ ≤ E)
           o * ((a : G)⁻¹ * o⁻¹ * ((a : G)⁻¹)⁻¹) := by group
       rw [e]
       exact (oddCoreOf E).mul_mem ho
-        (T7R.conj_mem_oddCoreOf (E.inv_mem (hE₀E a.2)) ((oddCoreOf E).inv_mem ho))
+        (conj_mem_oddCoreOf (E.inv_mem (hE₀E a.2)) ((oddCoreOf E).inv_mem ho))
     · rintro _ ⟨b, hb, rfl⟩
       have hb' : (b : G) ∈ P := Subgroup.mem_subgroupOf.mp hb
       have hp : (o * x₁)⁻¹ * (b : G) * (o * x₁) ∈ P := by
@@ -99,7 +99,7 @@ theorem exists_conj_eq_of_cover {E E₀ P : Subgroup G} (hE₀E : E₀ ≤ E)
           o⁻¹ * ((b : G)⁻¹ * o * ((b : G)⁻¹)⁻¹) := by group
       rw [e]
       exact (oddCoreOf E).mul_mem ((oddCoreOf E).inv_mem ho)
-        (T7R.conj_mem_oddCoreOf (E.inv_mem (hE₀E b.2)) ho)
+        (conj_mem_oddCoreOf (E.inv_mem (hE₀E b.2)) ho)
   obtain ⟨m, hmN, hmA⟩ := TwinPerp23.exists_odd_conj N hNodd hA2 hB2 hmap
   have hmO : (m : G) ∈ oddCoreOf E := Subgroup.mem_subgroupOf.mp hmN
   have hle : conjSub (m : G) (conjSub x₁ P) ≤ E₀ := by
@@ -127,7 +127,7 @@ theorem exists_conj_eq_of_cover {E E₀ P : Subgroup G} (hE₀E : E₀ ≤ E)
       group
     rw [e]
     exact (oddCoreOf E).mul_mem ((oddCoreOf E).mul_mem ho
-      (T7R.conj_mem_oddCoreOf hsE ((oddCoreOf E).mul_mem ((oddCoreOf E).inv_mem ho) hmO)))
+      (conj_mem_oddCoreOf hsE ((oddCoreOf E).mul_mem ((oddCoreOf E).inv_mem ho) hmO)))
       ((oddCoreOf E).inv_mem hmO)
   have hPmem : (o * x₁ * q * (o * x₁)⁻¹)⁻¹ * ((m : G) * x₁ * q * ((m : G) * x₁)⁻¹) ∈ P :=
     P.mul_mem (P.inv_mem hr) hs
@@ -249,7 +249,7 @@ theorem l7NoW_of_coreTwo {n : ℕ} (hL1 : L7CoreTwo n) : L7NoW n := by
   have hP₀e : P₀ ≤ Subgroup.centralizer ({e} : Set Y) :=
     hP₀C'.trans (Subgroup.centralizer_le
       (Set.singleton_subset_iff.mpr (Subgroup.mem_sup_right (Subgroup.mem_zpowers e))))
-  have hP₀E₀ : P₀ ≤ rLayerSub (Om R) (V ⊔ Subgroup.zpowers e) := le_rLayerSub_of_mem hP₀R hP₀C'
+  have hP₀E₀ : P₀ ≤ rLayerSub (Om R) (V ⊔ Subgroup.zpowers e) := F7C.le_rLayerSub hP₀R hP₀C'
   have hPh : secImage X P₀ ∈ p23SecFamV R V := ⟨P₀, hP₀R, hP₀C, rfl⟩
   obtain ⟨x, hxE, hxP, hxmove⟩ := exists_fus_rLayer hc ctx.ae6 hP₀ hP₀e
   have hxP' : conjSub x P₀ = P₀ := by

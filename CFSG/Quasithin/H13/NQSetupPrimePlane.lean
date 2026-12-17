@@ -4,6 +4,7 @@ public import CFSG.Quasithin.H13.NQSetupCcomponent
 public import CFSG.LocalAnalysis.SectionRank.Ccomm.PrimeRecognition
 public import CFSG.LocalAnalysis.SectionRank.Ccomm.LinearTwoModule
 public import CFSG.GroupTheory.LocalCores.Components
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -143,7 +144,7 @@ theorem ccomponent_GL2_radical
   · obtain ⟨l, hl⟩ := hneg
     exact ⟨l, hl⟩
   · have := CFSG.SectionRank.Ccomm.eq_one_or_neg_one_of_sq_eq_one
-      (CFSG.SectionRank.Ccomm.two_ne_zero_zmod hp2) (hdet l)
+      (two_ne_zero_of_ne_two hp2) (hdet l)
       (show ((ρ l : GL (Fin 2) (ZMod p)) : Matrix (Fin 2) (Fin 2) (ZMod p)) *
         ((ρ l : GL (Fin 2) (ZMod p)) : Matrix (Fin 2) (Fin 2) (ZMod p)) = 1 by
           rw [← Units.val_mul, ← sq, hl, Units.val_one])
@@ -222,17 +223,6 @@ theorem ccomponent_plane_radical
     · exact Or.inl ((h1 l).1 h)
     · exact Or.inr ((hn l).1 h)
 
-theorem card_eq_card_ker_mul_card_map {G G' : Type*} [Group G] [Group G'] (f : G →* G')
-    {H : Subgroup G} (hH : f.ker ≤ H) : Nat.card H = Nat.card f.ker * Nat.card (H.map f) := by
-  have h1 := Subgroup.card_ker_mul_card_range (f.comp H.subtype)
-  have hker : (f.comp H.subtype).ker = f.ker.subgroupOf H := by
-    ext x
-    simp [mem_subgroupOf]
-  have hrange : (f.comp H.subtype).range = H.map f := by
-    rw [MonoidHom.range_comp, range_subtype]
-  rw [hker, hrange, Nat.card_congr (subgroupOfEquivOfLe hH).toEquiv] at h1
-  exact h1.symm
-
 theorem neg_mul_eq_mul_neg {k W : Type*} [CommRing k] [AddCommGroup W] [Module k W]
     (g : W ≃ₗ[k] W) : LinearEquiv.neg k * g = g * LinearEquiv.neg k :=
   LinearEquiv.ext fun w => by simp
@@ -309,7 +299,7 @@ theorem prime_plane_radical_preimages_of_two_valuation_one_have_cyclic_four_Sylo
     simp only [FunLike.coe_one_eq_id, id_eq, LinearEquiv.coe_neg, Pi.neg_apply] at h'
     have h2w : (2 : ZMod p) • w = 0 := by rw [two_smul]; nth_rewrite 1 [h']; exact neg_add_cancel w
     rcases smul_eq_zero.1 h2w with h0 | h0
-    · exact CFSG.SectionRank.Ccomm.two_ne_zero_zmod hp2 h0
+    · exact two_ne_zero_of_ne_two hp2 h0
     · exact hw h0
   have hRker : α.ker ≤ R := fun l hl => (hR l).2 (Or.inl hl)
   have hRmap : (R.map α : Set (W ≃ₗ[ZMod p] W)) = {1, LinearEquiv.neg (ZMod p)} := by
@@ -325,14 +315,14 @@ theorem prime_plane_radical_preimages_of_two_valuation_one_have_cyclic_four_Sylo
   have hRcard : Nat.card (R.map α) = 2 := by
     rw [← SetLike.coe_sort_coe, hRmap, Nat.card_coe_set_eq, Set.ncard_pair hne]
   have hHR : Nat.card H = Nat.card R * (2 * m) := by
-    have := card_eq_card_ker_mul_card_map (QuotientGroup.mk' R) (H := H)
+    have := RankThree.PartTwo.Sec4.Item434SmallTwoIVU62.card_eq_card_ker_mul_card_map (QuotientGroup.mk' R) (B := H)
       (by rw [QuotientGroup.ker_mk']; exact hRH)
     rw [QuotientGroup.ker_mk', hcard] at this
     exact this
   have hRk : Nat.card R = Nat.card α.ker * 2 := by
-    rw [card_eq_card_ker_mul_card_map α hRker, hRcard]
+    rw [RankThree.PartTwo.Sec4.Item434SmallTwoIVU62.card_eq_card_ker_mul_card_map α hRker, hRcard]
   have hHk : Nat.card H = Nat.card α.ker * Nat.card (H.map α) :=
-    card_eq_card_ker_mul_card_map α (hRker.trans hRH)
+    RankThree.PartTwo.Sec4.Item434SmallTwoIVU62.card_eq_card_ker_mul_card_map α (hRker.trans hRH)
   have hkpos : 0 < Nat.card α.ker := Nat.card_pos
   have hHmap : Nat.card (H.map α) = 4 * m := by
     have : Nat.card α.ker * Nat.card (H.map α) = Nat.card α.ker * (4 * m) := by
@@ -349,9 +339,9 @@ theorem prime_plane_radical_preimages_of_two_valuation_one_have_cyclic_four_Sylo
       rintro rfl
       exact (Nat.not_odd_iff_even.2 ⟨0, rfl⟩) hm
     have hfac : Nat.factorization (4 * m) 2 = 2 := by
-      rw [Nat.factorization_mul (by norm_num) hm0, Finsupp.add_apply,
+      rw [Nat.factorization_mul (by norm_num) hm0, add_apply,
         Nat.factorization_eq_zero_of_not_dvd (Nat.two_dvd_ne_zero.2 (Nat.odd_iff.1 hm)),
-        show (4 : ℕ) = 2 ^ 2 by norm_num, Nat.factorization_pow, Finsupp.smul_apply,
+        show (4 : ℕ) = 2 ^ 2 by norm_num, Nat.factorization_pow, smul_apply,
         Nat.Prime.factorization_self Nat.prime_two]
       norm_num
     rw [hfac]

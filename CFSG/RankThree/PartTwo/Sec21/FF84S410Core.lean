@@ -21,7 +21,7 @@ theorem qMinus_zero : qMinus (0 : F6) = 0 := by decide
 
 theorem conjBy_eq_of_mem_nor {n : G} (hn : n ∈ Nor S) : conjBy n S = S := by
   ext x
-  rw [S3.mem_conjBy_iff]
+  rw [StandardType.GGFF.mem_conjBy]
   have := Subgroup.mem_normalizer_iff.1 (inv_mem hn) x
   simp only [inv_inv] at this
   exact this.symm
@@ -32,7 +32,7 @@ theorem op2_cen_conj_iff [Finite G] {n : G} (hn : n ∈ Nor S) (x : G) :
   constructor
   · intro h
     have h2 := congrArg (conjBy n⁻¹) h
-    rw [S3.conjBy_conjBy_inv, conjBy_eq_of_mem_nor (inv_mem hn)] at h2
+    rw [conjBy_inv_conjBy, conjBy_eq_of_mem_nor (inv_mem hn)] at h2
     exact h2
   · intro h
     rw [h, conjBy_eq_of_mem_nor hn]

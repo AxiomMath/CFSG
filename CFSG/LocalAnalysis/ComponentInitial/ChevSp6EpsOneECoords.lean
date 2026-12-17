@@ -84,17 +84,17 @@ theorem epsOne_ecoords (hQ : EpsOneLagrangianNormalizerStmt)
   subst hE
   have hε : ε = 1 := by
     rcases (show ∀ x : ZMod 2, x = 0 ∨ x = 1 by decide) ε with h | h
-    · exact absurd (elemAbelian_of_sq_eq_one (hε0 h).1) hC₂
+    · exact absurd (GH74.GLS.IVK.Lifted.isElementaryAbelian_two_of_sq_eq_one (hε0 h).1) hC₂
     · exact h
   subst hε
   have hz2 : z * z = 1 := by
     have := pow_orderOf_eq_one z
     rwa [hz, pow_two] at this
   have hzinv : z⁻¹ = z := inv_eq_of_mul_eq_one_right hz2
-  have hzN : z ∈ N₂ := le_normalizer (mem_sup_right (mem_zpowers z))
+  have hzN : z ∈ N₂ := le_normalizer (Subgroup.mem_sup_right (mem_zpowers z))
   have hzDh : z ∈ Dhat₂ := by
     rw [← hJz']
-    exact mem_sup_right (mem_zpowers z)
+    exact Subgroup.mem_sup_right (mem_zpowers z)
   have hCD : ∀ c ∈ sp6C₂ φ he z, c ∈ D₂ := fun c hc => (mem_inf.1 hc).1
   have hCJ : sp6C₂ φ he z ≤ Jh := fun c hc => by
     rw [← hJD'] at hc

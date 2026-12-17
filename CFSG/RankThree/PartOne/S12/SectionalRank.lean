@@ -5,6 +5,10 @@ public import CFSG.ThirdParty.QiuzhenCFSG.FeitThompson.GeneratorRank
 public import CFSG.LocalAnalysis.SectionRank.Ccomm.ElementaryAut
 public import CFSG.ClassicalInvolution.Q3.GL4Two
 public import CFSG.Assembly.OddCoreElimination.CentralizerContainmentKernel
+import CFSG.Mathlib.Data.Multiset.Fintype
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -21,14 +25,10 @@ theorem isPGroup_pCoreOf (p : ℕ) {G : Type*} [Group G] (M : Subgroup G) :
     IsPGroup p (pCoreOf p M) :=
   (CFSG.Assembly.Dichotomy.CentralizerContainment.pCore_isPGroup_assembly p M).map M.subtype
 
-theorem pCoreOf_subgroupOf (p : ℕ) {G : Type*} [Group G] (M : Subgroup G) :
-    (pCoreOf p M).subgroupOf M = Assembly.pCore p M :=
-  Subgroup.comap_map_eq_self_of_injective M.subtype_injective _
-
 theorem le_normalizer_pCoreOf (p : ℕ) {G : Type*} [Group G] (M : Subgroup G) :
     M ≤ Subgroup.normalizer (pCoreOf p M : Set G) := by
   have hN : ((pCoreOf p M).subgroupOf M).Normal := by
-    rw [pCoreOf_subgroupOf]
+    rw [openPCoreOf_subgroupOf]
     exact CFSG.Assembly.Dichotomy.CentralizerContainment.pCore_normal_assembly p M
   exact (Subgroup.normal_subgroupOf_iff_le_normalizer (Subgroup.map_subtype_le _)).mp hN
 
@@ -47,9 +47,9 @@ theorem frattini_quotient_elementary_of_rank_le_four {Q : Type*} [Group Q] [Fini
 theorem card_mulAut_frattini_quotient_dvd {Q : Type*} [Group Q] [Finite Q] (hQ : IsPGroup 2 Q)
     (hrank : Group.rank Q ≤ 4) : Nat.card (MulAut (Q ⧸ frattini Q)) ∣ 20160 := by
   obtain ⟨d, hd, hcard, hcomm, hpow⟩ := frattini_quotient_elementary_of_rank_le_four hQ hrank
-  obtain ⟨e⟩ := CFSG.SectionRank.Ccomm.nonempty_mulEquiv_of_elementary hcomm hpow hcard
+  obtain ⟨e⟩ := nonempty_mulEquiv_of_elementary hcomm hpow hcard
   rw [CFSG.SectionRank.Ccomm.card_mulAut_eq_card_GL e, CFSG.SectionRank.Ccomm.card_GL_zmod]
-  exact CFSG.ClassicalInvolution.Q3.GL4Two.prod_dvd_of_le_four hd
+  exact prod_dvd_of_le_four hd
 
 theorem odd_orderOf_of_pow_prime_eq_one {X : Type*} [Group X] {r : ℕ} (hr : r.Prime)
     (hr2 : r ≠ 2) {x : X} (hx : x ^ r = 1) : Odd (orderOf x) :=
@@ -68,7 +68,7 @@ theorem exists_injective_hom_mulAut_frattini_quotient {G : Type*} [Group G] [Fin
     have : e ^ r = 1 := Subtype.ext (by simpa using hEr e e.2)
     rw [← map_pow, this, map_one]
   have hρ : ρ e = 1 :=
-    CFSG.Assembly.Dichotomy.CentralizerContainment.eq_one_of_mem_of_odd_orderOf
+    eq_one_of_odd_of_mem
       (CFSG.OrderReductions.FrattiniAutomorphisms.frattini_automorphism_kernel_isPGroup 2 hQ)
       hker (odd_orderOf_of_pow_prime_eq_one hr hr2 hpowr)
   have hcomm : ∀ q ∈ Q, q * e = e * q := fun q hq => by
@@ -76,7 +76,7 @@ theorem exists_injective_hom_mulAut_frattini_quotient {G : Type*} [Group G] [Fin
     simp only [ρ, MonoidHom.comp_apply, Subgroup.normalizerMonoidHom_apply_apply_coe,
       Subgroup.coe_inclusion, MulAut.one_apply] at h1
     exact (mul_inv_eq_iff_eq_mul.1 h1).symm
-  exact Subtype.ext (CFSG.Assembly.Dichotomy.CentralizerContainment.eq_one_of_mem_of_odd_orderOf
+  exact Subtype.ext (eq_one_of_odd_of_mem
     hQ (hcore e e.2 hcomm) (odd_orderOf_of_pow_prime_eq_one hr hr2 (hEr e e.2)))
 
 theorem le_two_of_prime_pow_dvd_20160 {r k : ℕ} (hr : r.Prime) (hr2 : r ≠ 2)

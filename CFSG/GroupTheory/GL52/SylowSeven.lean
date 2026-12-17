@@ -3,6 +3,8 @@ module
 public import CFSG.GroupTheory.GL52.SylowTools
 public import CFSG.GroupTheory.GL52.Simple
 public import Mathlib.Tactic.NormNum.Prime
+import CFSG.Mathlib.Logic.Equiv.Defs
+import CFSG.Mathlib.GroupTheory.Sylow
 
 public noncomputable section
 
@@ -69,9 +71,6 @@ theorem syl7_W_cover : ∀ x y : ZMod 2, ¬ (x = 0 ∧ y = 0) →
     ∃ i : Fin 3, syl7W i = ![0, 0, 0, x, y] := by
   decide +kernel
 
-theorem syl7_perm_exists : ∀ i j : Fin 3, i ≠ j → ∃ p : Equiv.Perm (Fin 3), p 0 = i ∧ p 1 = j := by
-  decide
-
 theorem syl7PermM_mulVec (p : Equiv.Perm (Fin 3)) :
     syl7PermM p *ᵥ Pi.single 3 1 = syl7W (p 0) ∧ syl7PermM p *ᵥ Pi.single 4 1 = syl7W (p 1) :=
   ⟨colMat_mulVec_single _ 3, colMat_mulVec_single _ 4⟩
@@ -86,7 +85,7 @@ theorem syl7_perm_cover (x y x' y' : ZMod 2) (h : ¬ (x = 0 ∧ y = 0)) (h' : ¬
     rintro rfl
     rw [hi] at hj
     exact hne ⟨congrFun hj 3, congrFun hj 4⟩
-  obtain ⟨p, hp0, hp1⟩ := syl7_perm_exists i j hij
+  obtain ⟨p, hp0, hp1⟩ := exists_perm_of_ne i j hij
   refine ⟨p, ?_, ?_⟩
   · rw [(syl7PermM_mulVec p).1, hp0, hi]
   · rw [(syl7PermM_mulVec p).2, hp1, hj]
@@ -248,7 +247,7 @@ theorem syl7_card_centralizer : Nat.card (Subgroup.centralizer {sig7}) = 42 := b
 theorem syl7_centralizer_le_normalizer :
     Subgroup.centralizer {sig7} ≤ Subgroup.normalizer (Subgroup.zpowers sig7 : Set G52) := by
   intro g hg
-  refine mem_normalizer_zpowers_of_conj_mem ?_
+  refine mem_normalizer_zpowers_of_mem ?_
   rw [Subgroup.mem_centralizer_singleton_iff.1 hg, mul_inv_cancel_right]
   exact Subgroup.mem_zpowers sig7
 
@@ -261,7 +260,7 @@ theorem syl7_phi_conj : phi7 * sig7 * phi7⁻¹ = sig7 ^ 2 := by
 
 theorem syl7_phi_mem_normalizer :
     phi7 ∈ Subgroup.normalizer (Subgroup.zpowers sig7 : Set G52) :=
-  mem_normalizer_zpowers_of_conj_mem
+  mem_normalizer_zpowers_of_mem
     (syl7_phi_conj ▸ Subgroup.pow_mem _ (Subgroup.mem_zpowers sig7) 2)
 
 theorem syl7_cover {g : G52} (hg : g ∈ Subgroup.normalizer (Subgroup.zpowers sig7 : Set G52)) :
@@ -500,10 +499,10 @@ theorem syl7_structure (S : Sylow 7 G52) :
       Nonempty (X ≃* Equiv.Perm (Fin 3)) ∧ Nat.card Y = 21 ∧ IsFrobeniusSubgroup Y := by
   have : Fact (Nat.Prime 7) := ⟨by norm_num⟩
   obtain ⟨Q, hQ⟩ := exists_sylow_eq_of_card syl7_card_zpowers syl7_card_sylow
-  obtain ⟨c, hc⟩ := exists_eq_map_conj_sylow Q S
+  obtain ⟨c, hc⟩ := sylow_eq_map_conj Q S
   rw [hQ] at hc
   have hS : ((S : Set G52)) = ((S : Subgroup G52) : Set G52) := rfl
-  rw [hS, hc, normalizer_map_conj]
+  rw [hS, hc, AGLEmbeddingD2.normalizer_map_conj]
   set f := (MulAut.conj c).toMonoidHom with hf
   have hinj : Function.Injective f := (MulAut.conj c).injective
   obtain ⟨hKY, hRY, hnorm, hinf, hsup, hfpf, hK, hR⟩ := syl7_frobenius_data

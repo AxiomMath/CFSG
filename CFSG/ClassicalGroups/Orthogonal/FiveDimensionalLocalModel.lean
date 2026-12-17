@@ -6,6 +6,7 @@ public import CFSG.ClassicalGroups.Orthogonal.BasisCheck
 public import CFSG.ClassicalGroups.Orthogonal.Derived
 public import CFSG.Assembly.LowTwoRankDefs
 public import CFSG.LocalAnalysis.ComponentClassification.CatalogueBOrthogonalScalarSquareBasic
+import CFSG.Shared.Mathlib.LinearAlgebra.QuadraticForm.Basic
 
 public noncomputable section
 
@@ -118,7 +119,7 @@ omit [FiniteDimensional K V] in
 theorem two_ne_zero (F : FrameData Q) : (2 : K) ≠ 0 := by
   intro h2
   have hp : polar Q (F.e 0) (F.e 0) = 0 := by
-    rw [CFSG.ClassicalGroups.Orthogonal.polar_self_eq_two_mul, F.norm 0 (by norm_num),
+    rw [HardMathSupport.Solomon.Coordinator.LBID4.polar_self_eq, F.norm 0 (by norm_num),
       h2, mul_one]
   have h0 : F.e 0 = 0 := by
     apply F.nondeg.1
@@ -140,7 +141,7 @@ theorem two_ne_zero (F : FrameData Q) : (2 : K) ≠ 0 := by
 omit [FiniteDimensional K V] in
 @[simp] theorem coord_e (i : Fin 5) : F.coord (F.e i) = Pi.single i 1 := by
   simp [coord, Module.Basis.equivFun_apply, Module.Basis.repr_self,
-    Finsupp.single_eq_pi_single]
+    Finsupp.coe_single]
 
 omit [FiniteDimensional K V] in
 @[simp] theorem coord_symm_single (i : Fin 5) : F.coord.symm (Pi.single i 1) = F.e i := by
@@ -408,25 +409,25 @@ theorem q_e1_sub_e3 : Q (F.e 1 - F.e 3) = 2 := by
 
 omit [FiniteDimensional K V] in
 theorem polar_e0sub_e2_e0 : polar Q (F.e 0 - F.e 2) (F.e 0) = 2 := by
-  rw [QuadraticMap.polar_sub_left, CFSG.ClassicalGroups.Orthogonal.polar_self_eq_two_mul,
+  rw [QuadraticMap.polar_sub_left, HardMathSupport.Solomon.Coordinator.LBID4.polar_self_eq,
     F.norm 0 (by norm_num), F.orth 2 0 (by norm_num)]
   norm_num
 
 omit [FiniteDimensional K V] in
 theorem polar_e0sub_e2_e2 : polar Q (F.e 0 - F.e 2) (F.e 2) = -2 := by
-  rw [QuadraticMap.polar_sub_left, CFSG.ClassicalGroups.Orthogonal.polar_self_eq_two_mul,
+  rw [QuadraticMap.polar_sub_left, HardMathSupport.Solomon.Coordinator.LBID4.polar_self_eq,
     F.orth 0 2 (by norm_num), F.norm 2 (by norm_num)]
   norm_num
 
 omit [FiniteDimensional K V] in
 theorem polar_e1sub_e3_e1 : polar Q (F.e 1 - F.e 3) (F.e 1) = 2 := by
-  rw [QuadraticMap.polar_sub_left, CFSG.ClassicalGroups.Orthogonal.polar_self_eq_two_mul,
+  rw [QuadraticMap.polar_sub_left, HardMathSupport.Solomon.Coordinator.LBID4.polar_self_eq,
     F.norm 1 (by norm_num), F.orth 3 1 (by norm_num)]
   norm_num
 
 omit [FiniteDimensional K V] in
 theorem polar_e1sub_e3_e3 : polar Q (F.e 1 - F.e 3) (F.e 3) = -2 := by
-  rw [QuadraticMap.polar_sub_left, CFSG.ClassicalGroups.Orthogonal.polar_self_eq_two_mul,
+  rw [QuadraticMap.polar_sub_left, HardMathSupport.Solomon.Coordinator.LBID4.polar_self_eq,
     F.orth 1 3 (by norm_num), F.norm 3 (by norm_num)]
   norm_num
 
@@ -617,7 +618,7 @@ theorem q_e0sub_e1 : Q (F.e 0 - F.e 1) = 2 := by
 
 omit [FiniteDimensional K V] in
 theorem polar_e0sub_e1_e0 : polar Q (F.e 0 - F.e 1) (F.e 0) = 2 := by
-  rw [QuadraticMap.polar_sub_left, CFSG.ClassicalGroups.Orthogonal.polar_self_eq_two_mul,
+  rw [QuadraticMap.polar_sub_left, HardMathSupport.Solomon.Coordinator.LBID4.polar_self_eq,
     F.norm 0 (by norm_num), F.orth 1 0 (by norm_num)]
   norm_num
 
@@ -670,7 +671,7 @@ theorem q_uSub : Q ((F.e 0 - F.e 2) - (F.e 1 - F.e 3)) = 4 := by
 
 omit [FiniteDimensional K V] in
 theorem polar_uSub_vSub : polar Q ((F.e 0 - F.e 2) - (F.e 1 - F.e 3)) (F.e 0 - F.e 2) = 4 := by
-  rw [QuadraticMap.polar_sub_left, CFSG.ClassicalGroups.Orthogonal.polar_self_eq_two_mul,
+  rw [QuadraticMap.polar_sub_left, HardMathSupport.Solomon.Coordinator.LBID4.polar_self_eq,
     F.q_e0_sub_e2, show polar Q (F.e 1 - F.e 3) (F.e 0 - F.e 2) = 0 from by
       rw [polar_comm, F.polar_vSub_wSub]]
   norm_num

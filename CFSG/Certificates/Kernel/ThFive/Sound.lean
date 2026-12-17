@@ -2,6 +2,7 @@ module
 
 public import Certificates.Data.Kernel.ThFive.Check
 public import CFSG.Certificates.Kernel.ThCent.ListSound
+import CFSG.Mathlib.Data.Bool.Basic
 
 public section
 
@@ -21,11 +22,11 @@ theorem runK_eq {α : Sort*} (c rm ONE : ℕ) (k : (ℕ → ℕ) → α) :
     | mul i j k' =>
       change strictF (mulB c rm (R i) (R j)) (fun v => runK c rm ONE prog k (updN R k' v)) =
         k (strictF (mulB c rm (R i) (R j)) fun v => runPk c rm ONE prog (updN R k' v))
-      rw [strictF_eq, strictF_eq, runK_eq]
+      rw [KD.ThCent.L.strictF_eq7, KD.ThCent.L.strictF_eq7, runK_eq]
     | pow e i k' =>
       change strictF (powB c rm ONE (R i) e 6) (fun v => runK c rm ONE prog k (updN R k' v)) =
         k (strictF (powB c rm ONE (R i) e 6) fun v => runPk c rm ONE prog (updN R k' v))
-      rw [strictF_eq, strictF_eq, runK_eq]
+      rw [KD.ThCent.L.strictF_eq7, KD.ThCent.L.strictF_eq7, runK_eq]
 
 theorem foldl_opG_mem {G : Type*} [Group G] (H : Subgroup G) :
     ∀ (prog : List Op) (R : ℕ → G), (∀ r, R r ∈ H) → ∀ r, prog.foldl opG R r ∈ H
@@ -59,7 +60,7 @@ theorem pkMat_updN {R : ℕ → ℕ} {RJ : ℕ → J} (hR : ∀ r, pkMat (R r) =
   · subst hrk
     rw [Nat.beq_refl, Function.update_self]
     exact hv
-  · rw [beq_false' hrk, Function.update_of_ne hrk]
+  · rw [nbeqF hrk, Function.update_of_ne hrk]
     exact hR r
 
 variable {c rm tm0 tm1 tm2 tm3 tm4 tm5 tm6 tm7 up dg ONE : ℕ}
@@ -88,14 +89,14 @@ theorem chk_sound (a b : J) {A B : ℕ} (hA : 𝕄 a = pkMat A) (hB : 𝕄 b = p
       w = b ∧ y₁ ∈ Subgroup.closure {q₁, q₂} ∧ y₂ ∈ Subgroup.closure {q₁, q₂} ∧
       w ∈ Subgroup.closure {q₁, q₂, a, c₁, z} := by
   unfold chk at h
-  obtain ⟨hp1, h⟩ := andB_tt h
-  obtain ⟨hp2, h⟩ := andB_tt h
-  obtain ⟨hp3, h⟩ := andB_tt h
-  simp only [runK_eq, strictF_eq] at h
+  obtain ⟨hp1, h⟩ := KS.Fi24FreeK.and_t h
+  obtain ⟨hp2, h⟩ := KS.Fi24FreeK.and_t h
+  obtain ⟨hp3, h⟩ := KS.Fi24FreeK.and_t h
+  simp only [runK_eq, KD.ThCent.L.strictF_eq7] at h
   have hR := pkMat_runPk hk _ hp1 _ _ (pkMat_initPk hk a b hA hB)
   generalize runPk c rm ONE (P1.map opOf) (initPk A B ONE) = R at h hR
   generalize (P1.map opOf).foldl opG (initG a b) = RJ at hR
-  obtain ⟨hpg, h⟩ := andB_tt h
+  obtain ⟨hpg, h⟩ := KS.Fi24FreeK.and_t h
   set q₁ := RJ (O1.getD 0 0)
   set q₂ := RJ (O1.getD 1 0)
   set c₁ := RJ (O1.getD 4 0)
@@ -140,8 +141,8 @@ theorem chk_sound (a b : J) {A B : ℕ} (hA : 𝕄 a = pkMat A) (hB : 𝕄 b = p
   generalize (P3.map opOf).foldl opG (Function.update (Function.update (Function.update
     (initG q₁ q₂) 2 a) 3 c₁) 4 z) = TJ at hR3 hm3
   unfold pgOK at hpg
-  rw [strictF_eq] at hpg
-  obtain ⟨hcube, hC5⟩ := andB_tt hpg
+  rw [KD.ThCent.L.strictF_eq7] at hpg
+  obtain ⟨hcube, hC5⟩ := KS.Fi24FreeK.and_t hpg
   obtain ⟨h1, h2, h3, h4⟩ := cubeOK5_sound hk hcube
   have hC : pkMat (mulB c rm (mulB c rm (mulB c rm (R (O1.getD 0 0)) (R (O1.getD 1 0)))
       (powB c rm ONE (R (O1.getD 0 0)) 4 (nat_lit 3))) (powB c rm ONE (R (O1.getD 1 0)) 4 (nat_lit 3))) =
@@ -156,12 +157,12 @@ theorem chk_sound (a b : J) {A B : ℕ} (hA : 𝕄 a = pkMat A) (hB : 𝕄 b = p
   have hC5' : 𝕄 ((q₁ * q₂ * q₁ ^ 4 * q₂ ^ 4) ^ 5) = 1 := by
     rw [mat_pow, ← hC, ← pkMat_powB hk _ _ 3 (by norm_num), Nat.eq_of_beq_eq_true hC5, pkMat_one hk]
   unfold entOK at h
-  obtain ⟨e1, h⟩ := andB_tt h
-  obtain ⟨e2, h⟩ := andB_tt h
-  obtain ⟨e3, h⟩ := andB_tt h
-  obtain ⟨e4, h⟩ := andB_tt h
-  obtain ⟨e5, h⟩ := andB_tt h
-  obtain ⟨e6, e7⟩ := andB_tt h
+  obtain ⟨e1, h⟩ := KS.Fi24FreeK.and_t h
+  obtain ⟨e2, h⟩ := KS.Fi24FreeK.and_t h
+  obtain ⟨e3, h⟩ := KS.Fi24FreeK.and_t h
+  obtain ⟨e4, h⟩ := KS.Fi24FreeK.and_t h
+  obtain ⟨e5, h⟩ := KS.Fi24FreeK.and_t h
+  obtain ⟨e6, e7⟩ := KS.Fi24FreeK.and_t h
   refine ⟨q₁, q₂, RJ (O1.getD 2 0), RJ (O1.getD 3 0), c₁, z, SJ (O2.getD 0 0), SJ (O2.getD 1 0),
     TJ (O3.getD 0 0), inj (by rw [mat_pow, mat_one]; exact h1),
     inj (by rw [mat_pow, mat_one]; exact h2),

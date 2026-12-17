@@ -25,7 +25,7 @@ theorem ordInS_iff {idt x : Table} {g : Equiv.Perm (Fin 1408)}
     (hi : Rep 1408 idt (1 : Equiv.Perm (Fin 1408))) (hx : Rep 1408 x g) :
     ordInS idt x = true ↔ TwoHSData.M11Order (orderOf g) := by
   have key : ∀ k : ℕ, tblEq 1408 (powT 1408 k x) idt = true ↔ orderOf g ∣ k := fun k => by
-    rw [tblEq_iff_eq (Rep.powT (by norm_num) hx k) hi, orderOf_dvd_iff_pow_eq_one]
+    rw [KS.Tbl.tblEq_iff_eq (Rep.powT (by norm_num) hx k) hi, orderOf_dvd_iff_pow_eq_one]
   simp only [ordInS, Bool.or_eq_true, key]
   unfold TwoHSData.M11Order
   generalize orderOf g = n

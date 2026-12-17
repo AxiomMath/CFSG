@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.ProperTwoGeneratedCore.TheoremC.BenderCoverCore
 public import CFSG.LocalAnalysis.ProperTwoGeneratedCore.TheoremC.BenderCoverNorm
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -11,10 +13,6 @@ open CFSG.ProperTwoGeneratedCore.TheoremC CFSG.ProperTwoGeneratedCore.TheoremC.B
 open scoped commutatorElement
 
 namespace CoverExclusion
-
-theorem inCenterOf_mul {G : Type*} [Group G] {Q : Subgroup G} {a b : G} (ha : InCenterOf Q a)
-    (hb : InCenterOf Q b) : InCenterOf Q (a * b) :=
-  ⟨Q.mul_mem ha.1 hb.1, fun q hq => (ha.2 q hq).mul_right (hb.2 q hq)⟩
 
 theorem mul_self_eq_one_of_transitive {G : Type*} [Group G] {Q : Subgroup G}
     (hQ : IsPGroup 2 Q) {D : Subgroup G}
@@ -44,12 +42,6 @@ theorem mul_self_eq_one_of_transitive {G : Type*} [Group G] {Q : Subgroup G}
     omega
 
 variable {K : Type*} [Group K]
-
-theorem mul_self_eq_one_of_mem_center (hZ2 : Nat.card (Subgroup.center K) = 2) {s : K}
-    (hs : s ∈ Subgroup.center K) : s * s = 1 := by
-  have h := orderOf_dvd_natCard (⟨s, hs⟩ : Subgroup.center K)
-  rw [hZ2, orderOf_dvd_iff_pow_eq_one, pow_two] at h
-  exact congrArg Subtype.val h
 
 theorem eq_or_of_mem_center (hZ2 : Nat.card (Subgroup.center K) = 2) {s t : K}
     (hs : s ∈ Subgroup.center K) (ht : t ∈ Subgroup.center K) : s = 1 ∨ t = 1 ∨ s = t := by
@@ -106,17 +98,6 @@ theorem commutatorElement_mul_left_eq {x y y' : K} (hc : ⁅y', x⁆ ∈ Subgrou
     group
   rw [h1, Subgroup.mem_center_iff.mp hc y, mul_inv_cancel_right]
 
-theorem exists_notMem_of_card_lt {α : Type*} [Finite α] (s : Finset α) (h : s.card < Nat.card α) :
-    ∃ a, a ∉ s := by
-  let _ : Fintype α := Fintype.ofFinite α
-  rw [Nat.card_eq_fintype_card, ← Finset.card_univ] at h
-  obtain ⟨a, -, ha⟩ := Finset.exists_mem_notMem_of_card_lt_card h
-  exact ⟨a, ha⟩
-
-theorem mul_ne_one_of_ne {G : Type*} [Group G] {v v' : G} (hv : v * v = 1) (h : v ≠ v') :
-    v * v' ≠ 1 := fun h' =>
-  h ((inv_eq_of_mul_eq_one_right hv).symm.trans (inv_eq_of_mul_eq_one_right h'))
-
 theorem centerPreimage_comm_of_card (hZ2 : Nat.card (Subgroup.center K) = 2)
     {D : Subgroup (K ⧸ Subgroup.center K)}
     (htrans : ∀ w w' : K ⧸ Subgroup.center K, InCenterOf (centralImage Q) w → w ≠ 1 →
@@ -131,11 +112,11 @@ theorem centerPreimage_comm_of_card (hZ2 : Nat.card (Subgroup.center K) = 2)
     rw [← QuotientGroup.eq_one_iff, QuotientGroup.mk_mul]
     exact hexp _ (mem_centerPreimage_iff.mp ha)
   let one : {w : K ⧸ Subgroup.center K // InCenterOf (centralImage Q) w} := ⟨1, inCenterOf_one _⟩
-  obtain ⟨w₁, hw₁⟩ := exists_notMem_of_card_lt {one}
+  obtain ⟨w₁, hw₁⟩ := exists_avoid {one}
     (by rw [Finset.card_singleton]; omega)
-  obtain ⟨w₂, hw₂⟩ := exists_notMem_of_card_lt {one, w₁}
+  obtain ⟨w₂, hw₂⟩ := exists_avoid {one, w₁}
     (lt_of_le_of_lt (Finset.card_le_two) (by omega))
-  obtain ⟨w₃, hw₃⟩ := exists_notMem_of_card_lt {one, w₁, w₂, ⟨_, inCenterOf_mul w₁.2 w₂.2⟩}
+  obtain ⟨w₃, hw₃⟩ := exists_avoid {one, w₁, w₂, ⟨_, inCenterOf_mul w₁.2 w₂.2⟩}
     (lt_of_le_of_lt (Finset.card_le_four) (by omega))
   simp only [Finset.mem_insert, Finset.mem_singleton, not_or] at hw₁ hw₂ hw₃
   have hne : ∀ {v v' : {w : K ⧸ Subgroup.center K // InCenterOf (centralImage Q) w}},

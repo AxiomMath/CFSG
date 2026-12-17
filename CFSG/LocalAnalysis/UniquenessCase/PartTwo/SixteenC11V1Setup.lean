@@ -14,19 +14,6 @@ open CFSG.Quasithin CFSG.Open Subgroup CFSG.LocalAnalysis.UniquenessCase.UC22
 
 variable {G : Type} [Group G] [Finite G]
 
-private theorem s16c11_v1_kappa_ker (D : Data G) {V₀ V L : Subgroup G} (h : Hyp151 D V₀ V L)
-    (hV : IsElemAbelian 2 V) (w : Vtil V₀ V hV)
-    (hw : s15T7Kappa V₀ (v1Sub D.M V₀ V hV L) V hV (s15_Infra_le_v1Sub D.M V₀ V hV L) w = 1) :
-    w ∈ fixV (barSub V₀ V hV L) := by
-  obtain ⟨x, rfl⟩ := mkTil_surjective V₀ V hV w
-  have hx : x.val ∈ v1Sub D.M V₀ V hV L := by
-    have h1 : mkTil (v1Sub D.M V₀ V hV L) V hV x = 1 := hw
-    exact (QuotientGroup.eq_one_iff (N := modNull (v1Sub D.M V₀ V hV L) V hV) x).1 h1
-  have hmem : mkTil V₀ V hV x ∈ imgTil V₀ V hV (v1Sub D.M V₀ V hV L) :=
-    (mem_imgTil V₀ V hV _ _).2 ⟨x, hx, rfl⟩
-  have hfix := s15_Core_imgTil_v1Sub_le_fixV h (m := (1 : G)) D.M.one_mem
-  simpa only [conjSubgroup_one] using hfix hmem
-
 theorem s16c11_v1_eq_bot_of_covers (D : Data G) (_hin : In10 D) (h1217 : R1217 D)
     {V L : Subgroup G}
     {hV : IsElemAbelian 2 V} (hc : Counterex16 D ⊥ V L hV)
@@ -47,7 +34,7 @@ theorem s16c11_v1_eq_bot_of_covers (D : Data G) (_hin : In10 D) (h1217 : R1217 D
       rwa [hwtop] at h
     exact s16c167_sumOfNat_two hsum
   have hperf := hF.perfect
-  have hW2 : ∀ w : Vtil ⊥ V hV, w ^ 2 = 1 := s15_Infra_vtil_sq_eq_one ⊥ V hV
+  have hW2 : ∀ w : Vtil ⊥ V hV, w ^ 2 = 1 := s15_LP_vtil_sq_eq_one ⊥ V hV
   let kappa : Vtil ⊥ V hV →* vStar D.M ⊥ V hV L :=
     s15T7Kappa ⊥ (v1Sub D.M ⊥ V hV L) V hV (s15_Infra_le_v1Sub D.M ⊥ V hV L)
   have hκsurj : Function.Surjective kappa :=
@@ -119,12 +106,12 @@ theorem s16c11_v1_eq_bot_of_covers (D : Data G) (_hin : In10 D) (h1217 : R1217 D
     s16c11_v1_kernel_eq_bot (W := Vtil ⊥ V hV) (W' := vStar D.M ⊥ V hV L)
       (κ := kappa) (A := lBar ⊥ V hV L) (B := lStar D.M ⊥ V hV L)
       hW2 hκsurj hperf e he hκequiv
-      (fun w hw => s16c11_v1_kappa_ker D hc.setting.hyp151 hV w (by simpa [kappa] using hw))
+      (fun w hw => s16e_twoLf_kappa_ker D hc.setting.hyp151 hV w (by simpa [kappa] using hw))
       hcomm hinf hsup hI₀ hI₁ hc₀ hc₁ hfix₀ hfix₁ hR₀ hR₁ hD₀ hD₁
   refine le_antisymm ?_ bot_le
   intro x hx
   rw [Subgroup.mem_bot]
-  have hxV : x ∈ V := s15_Infra_v1Sub_le hc.setting.hyp16.hyp125 hV hx
+  have hxV : x ∈ V := s15_LP_v1Sub_le hc.setting.hyp16.hyp125 hV hx
   have hxker : kappa (mkTil ⊥ V hV ⟨x, hxV⟩) = 1 := by
     rw [show kappa (mkTil ⊥ V hV ⟨x, hxV⟩) =
         mkTil (v1Sub D.M ⊥ V hV L) V hV ⟨x, hxV⟩ from rfl]

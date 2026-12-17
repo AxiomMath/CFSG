@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.SeitzReduction.F4PilotTwistSp4
 public import CFSG.LocalAnalysis.SeitzReduction.F4PilotLeviRootSL2B2
 public import CFSG.LocalAnalysis.SeitzReduction.F4PilotAmalgam
 public import CFSG.LocalAnalysis.SeitzReduction.F4PilotFieldNormalizeSp
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -157,12 +158,6 @@ open CFSG.LieType.CurtisTits
 variable {G : Type*} [Group G] {D : UniversalRootDatum G} {nw : Fin D.rank → G}
   {H : Fin D.rank → Subgroup G}
 
-theorem neg_single_mem_roots (i : Fin D.rank) : -Pi.single i 1 ∈ D.roots := by
-  have hΦ := isCTRootSystem D.isFiniteType D.divisible
-  have h := hΦ.smul_mem ((coxeterMatrix D.isFiniteType).toCoxeterSystem.simple i) _
-    (hΦ.single_mem i)
-  rwa [hΦ.simple_single] at h
-
 theorem mem_torus_of_mem_rankOne_of_commute
     (hct : IsCTGroupDatum (coxeterMatrix D.isFiniteType).toCoxeterSystem
       (weylAction D.isFiniteType) D.roots D.rootGroup nw H)
@@ -172,9 +167,9 @@ theorem mem_torus_of_mem_rankOne_of_commute
   have hpos : Pi.single i 1 ∈ D.roots := hΦ.single_mem i
   have hneg : -Pi.single i 1 ∈ D.roots := neg_single_mem_roots i
   have hcpos : ∀ x ∈ D.rootGroup (Pi.single i 1), Commute z x := fun x hx =>
-    hc x (mem_sup_left hx)
+    hc x (Subgroup.mem_sup_left hx)
   have hcneg : ∀ x ∈ D.rootGroup (-Pi.single i 1), Commute z x := fun x hx =>
-    hc x (mem_sup_right hx)
+    hc x (Subgroup.mem_sup_right hx)
   rcases hext.rankOne_bruhat i z hz with ⟨h, hh, u, hu, rfl⟩ | ⟨u, hu, h, hh, v, hv, rfl⟩
   · have hu1 : u = 1 := by
       refine hext.eq_one_of_mem_normalizer i u hu (mem_normalizer_iff.2 fun x => ?_)
@@ -276,12 +271,6 @@ theorem forall_commute_sup_left {A₁ A₂ B : Subgroup G}
       (fun a ha => mem_centralizer_singleton_iff.2 (h₂ a ha y hy).eq)
   exact mem_centralizer_singleton_iff.1 (hle hx)
 
-theorem forall_commute_sup_right {A B₁ B₂ : Subgroup G}
-    (h₁ : ∀ x ∈ A, ∀ y ∈ B₁, Commute x y) (h₂ : ∀ x ∈ A, ∀ y ∈ B₂, Commute x y) :
-    ∀ x ∈ A, ∀ y ∈ B₁ ⊔ B₂, Commute x y := fun x hx y hy =>
-  (forall_commute_sup_left (fun a ha b hb => (h₁ b hb a ha).symm)
-    (fun a ha b hb => (h₂ b hb a ha).symm) y hy x hx).symm
-
 end Commute
 
 section Product
@@ -319,14 +308,14 @@ theorem coe_supMulEquivProd_symm (hcomm : ∀ a ∈ A, ∀ b ∈ B, Commute a b)
 variable (hcomm : ∀ a ∈ A, ∀ b ∈ B, Commute a b) (hdisj : A ⊓ B = ⊥) {f : A →* M} {g : B →* M}
   (hfg : ∀ a b, Commute (f a) (g b))
 
-theorem supLift_apply_left (a : A) : supLift hcomm hdisj f g hfg ⟨a, mem_sup_left a.2⟩ = f a := by
-  have h : supMulEquivProd hcomm hdisj ⟨a, mem_sup_left a.2⟩ = (a, 1) := by
+theorem supLift_apply_left (a : A) : supLift hcomm hdisj f g hfg ⟨a, Subgroup.mem_sup_left a.2⟩ = f a := by
+  have h : supMulEquivProd hcomm hdisj ⟨a, Subgroup.mem_sup_left a.2⟩ = (a, 1) := by
     exact (MulEquiv.eq_symm_apply _).1 (Subtype.ext (by rw [coe_supMulEquivProd_symm]; simp))
   simp [supLift, h]
 
 theorem supLift_apply_right (b : B) :
-    supLift hcomm hdisj f g hfg ⟨b, mem_sup_right b.2⟩ = g b := by
-  have h : supMulEquivProd hcomm hdisj ⟨b, mem_sup_right b.2⟩ = (1, b) := by
+    supLift hcomm hdisj f g hfg ⟨b, Subgroup.mem_sup_right b.2⟩ = g b := by
+  have h : supMulEquivProd hcomm hdisj ⟨b, Subgroup.mem_sup_right b.2⟩ = (1, b) := by
     exact (MulEquiv.eq_symm_apply _).1 (Subtype.ext (by rw [coe_supMulEquivProd_symm]; simp))
   simp [supLift, h]
 
@@ -385,8 +374,8 @@ theorem commute_levi_zero_three :
       ∀ y ∈ CurtisTits.levi (Adjoint.f4Datum K).rootGroup {3}, Commute x y := by
   rw [CurtisTits.levi_singleton, CurtisTits.levi_singleton, CurtisTits.rankOne,
     CurtisTits.rankOne]
-  refine forall_commute_sup_left (forall_commute_sup_right ?_ ?_)
-    (forall_commute_sup_right ?_ ?_)
+  refine forall_commute_sup_left (commute_sup_right ?_ ?_)
+    (commute_sup_right ?_ ?_)
   · exact fun x hx y hy => commute_rootGroup_zero_three (Or.inl rfl) (Or.inl rfl) hx hy
   · exact fun x hx y hy => commute_rootGroup_zero_three (Or.inl rfl) (Or.inr rfl) hx hy
   · exact fun x hx y hy => commute_rootGroup_zero_three (Or.inr rfl) (Or.inl rfl) hx hy

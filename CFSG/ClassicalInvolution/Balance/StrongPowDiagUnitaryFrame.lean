@@ -14,14 +14,6 @@ open CFSG.ClassicalInvolution.ModelFacts (exists_fibre_map)
 
 variable {K : Type} [Field K] {σ : K ≃+* K} {n : ℕ}
 
-theorem herm_eq_zero_of_eigen_mat {M : Matrix (Fin n) (Fin n) K} (hM : conjTr σ M * M = 1)
-    {v w : Fin n → K} {a b : K} (hv : M *ᵥ v = a • v) (hw : M *ᵥ w = b • w)
-    (hab : σ a * b ≠ 1) : herm σ v w = 0 := by
-  have h := herm_mulVec (σ := σ) M v w
-  rw [hM, one_mulVec, hv, hw, herm_smul_left, herm_smul_right, ← mul_assoc] at h
-  have h' : (σ a * b - 1) * herm σ v w = 0 := by linear_combination h
-  exact (mul_eq_zero.mp h').resolve_left (sub_ne_zero.mpr hab)
-
 theorem exists_gu_frame_signs (hσ : IsUnitaryInvolution σ) (h2 : (2 : K) ≠ 0) (hn : 0 < n)
     {i₁ i₂ : Matrix (Fin n) (Fin n) K} (hu₁ : conjTr σ i₁ * i₁ = 1)
     (hu₂ : conjTr σ i₂ * i₂ = 1) (h₁ : i₁ * i₁ = 1) (h₂ : i₂ * i₂ = 1)

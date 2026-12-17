@@ -40,7 +40,7 @@ theorem exists_w_of_l3 (hA : KS17L3AutCent) (hT : KS17L3TwoCent)
   set R := Proof17Res6.kimg Y₀ (S ⊓ Y₀) with hR
   have hS2 : IsPGroup 2 S := (isPiSubgroup_piOf_iff Nat.prime_two S).mp h.mem_qStar_two.prop.2
   have hAS : A ≤ Subgroup.normalizer ((S ⊓ Y₀ : Subgroup G) : Set G) :=
-    Late.le_normalizer_inf h.mem_qStar_two.prop.1.1.1.2.2 h.le_normalizer_y0
+    LocalAnalysis.SteinbergBV.ConstantRank.le_normalizer_inf h.mem_qStar_two.prop.1.1.1.2.2 h.le_normalizer_y0
   have hBR : B ≤ Subgroup.normalizer (R : Set _) :=
     Proof17Res6.kimg_le_normalizer_kimg (inf_le_left.trans hAS)
   have hR2 : IsPGroup 2 R := ((hS2.to_le inf_le_left).comap_subtype).map _

@@ -14,8 +14,6 @@ public import CFSG.LieType.Chevalley.C2E6SubsystemBruhat
 public import CFSG.LieType.Chevalley.C2E6UnitaryFourImages
 public import CFSG.LieType.Chevalley.E6SecondGraphFullCentralizer
 public import CFSG.LieType.Chevalley.SimplyLacedFieldTwoCover
-public import CFSG.LieType.Universal.Spin.Roots
-public import CFSG.LieType.Universal.Unitary
 public import CFSG.LocalAnalysis.ComponentClassification.CatalogueBGraphFieldArithmetic
 public import CFSG.LocalAnalysis.ComponentClassification.CatalogueBGraphFieldUnitaryData
 public import CFSG.LocalAnalysis.ComponentClassification.CatalogueBOrthogonalSixStructure
@@ -45,6 +43,8 @@ public import CFSG.RankThree.PartOne.S12.Sec15Items
 public import CFSG.RankThree.SteinbergR3EOrthogonalCoprimeCyclic
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.External.Huppert.IV.theorem_3_3
 public import CFSG.Walter.JRFacts
+import CFSG.Blueprint.SourceQuadraticClassification
+import CFSG.Mathlib.GroupTheory.IsSubnormal
 
 public section
 
@@ -84,10 +84,10 @@ theorem eq_zero_of_commute_diagonal {g : Matrix ι ι K} {δ : ι → K}
   exact (mul_eq_zero.mp e').resolve_left (sub_ne_zero.mpr hij)
 
 theorem commute_diagGL_iff {g : GL ι K} {δ : ι → Kˣ} :
-    g * TauCeti.diagGL δ = TauCeti.diagGL δ * g ↔
+    g * Matrix.GeneralLinearGroup.diagonal δ = Matrix.GeneralLinearGroup.diagonal δ * g ↔
       (g : Matrix ι ι K) * Matrix.diagonal (fun i => (δ i : K)) =
         Matrix.diagonal (fun i => (δ i : K)) * (g : Matrix ι ι K) := by
-  rw [← TauCeti.diagGL_coe, ← Units.val_mul, ← Units.val_mul, Units.ext_iff]
+  rw [← Matrix.GeneralLinearGroup.coe_diagonal_apply, ← Units.val_mul, ← Units.val_mul, Units.ext_iff]
 
 theorem eq_one_of_scalar_isometry [CharP K 2] {Q : (ι → K) → K}
     (hQs : ∀ (c : K) (v : ι → K), Q (c • v) = c ^ 2 * Q v) {v₀ : ι → K} (hv₀ : Q v₀ ≠ 0)
@@ -145,34 +145,11 @@ theorem projMkEquiv_apply {Q : (ι → K) → K}
     projMkEquiv h x = (x : LargeEvenProj (LargeEvenOmega Q)) :=
   rfl
 
-theorem center_eq_bot_of_simple {G : Type*} [Group G] [IsSimpleGroup G] {x y : G}
-    (hxy : x * y ≠ y * x) : Subgroup.center G = ⊥ := by
-  rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal (Subgroup.center G) with h | h
-  · exact h
-  · exfalso
-    apply hxy
-    have hx : x ∈ Subgroup.center G := h ▸ Subgroup.mem_top x
-    exact (Subgroup.mem_center_iff.mp hx y).symm
-
 end General
 
 section Singular
 
 variable {V : Type*} [AddCommGroup V] [Module K V] [FiniteDimensional K V]
-
-theorem two_mul_finrank_le_of_singular {Q : QuadraticForm K V}
-    (hnd : (QuadraticMap.polarBilin Q).Nondegenerate) {T : Submodule K V}
-    (hT : ∀ w ∈ T, Q w = 0) : 2 * Module.finrank K T ≤ Module.finrank K V := by
-  have hle : T ≤ LinearMap.BilinForm.orthogonal (QuadraticMap.polarBilin Q) T := by
-    intro y hy
-    rw [LinearMap.BilinForm.mem_orthogonal_iff]
-    intro x hx
-    change QuadraticMap.polar Q x y = 0
-    rw [QuadraticMap.polar, hT _ (T.add_mem hx hy), hT x hx, hT y hy, sub_zero, sub_zero]
-  have h1 := Submodule.finrank_mono hle
-  rw [LinearMap.BilinForm.finrank_orthogonal hnd] at h1
-  have h2 := Submodule.finrank_le T
-  omega
 
 omit [FiniteDimensional K V] in
 theorem finrank_le_of_isometryEquiv {V' : Type*} [AddCommGroup V'] [Module K V']
@@ -219,7 +196,7 @@ theorem isHypCoord_qPlusForm {m : ℕ} (k : Fin m) :
 
 theorem finrank_le_of_singular_qPlus {m : ℕ} (T : Submodule K (Fin m ⊕ Fin m → K))
     (hT : ∀ w ∈ T, qPlusForm K m w = 0) : Module.finrank K T ≤ m := by
-  have h := two_mul_finrank_le_of_singular (nondegenerate_qPlusForm m) hT
+  have h := Blueprint.EvenSource.two_mul_finrank_le_of_singular (nondegenerate_qPlusForm m) hT
   rw [Module.finrank_fintype_fun_eq_card, Fintype.card_sum, Fintype.card_fin] at h
   omega
 
@@ -261,7 +238,7 @@ variable (K) in
 theorem coe_qMinusForm (m : ℕ) (b c : K) : ⇑(qMinusForm K m b c) = LargeEvenQMinus m b c := by
   funext w
   rw [qMinusForm, QuadraticMap.comp_apply, quadMinus_apply]
-  simp only [LinearEquiv.coe_coe, minusAssoc_apply, LargeEvenQMinus]
+  simp only [LinearEquiv.coe_toLinearMap, minusAssoc_apply, LargeEvenQMinus]
   rfl
 
 @[expose] noncomputable def qMinusIsometry (m : ℕ) (b c : K) :
@@ -292,19 +269,19 @@ theorem isHypCoord_qMinusForm {m : ℕ} (b c : K) (k : Fin m) :
       (Sum.inl (Sum.inr k)) where
   ne := fun h => Sum.inl_ne_inr (Sum.inl_injective h)
   map_left := by
-    rw [qMinusForm, QuadraticMap.comp_apply, LinearEquiv.coe_coe, minusAssoc_single_inl_inl,
+    rw [qMinusForm, QuadraticMap.comp_apply, LinearEquiv.coe_toLinearMap, minusAssoc_single_inl_inl,
       quadMinus_apply]
     simp [Pi.single_apply]
   map_right := by
-    rw [qMinusForm, QuadraticMap.comp_apply, LinearEquiv.coe_coe, minusAssoc_single_inl_inr,
+    rw [qMinusForm, QuadraticMap.comp_apply, LinearEquiv.coe_toLinearMap, minusAssoc_single_inl_inr,
       quadMinus_apply]
     simp [Pi.single_apply]
   polar_left v := by
-    rw [qMinusForm, polar_comp_linearMap, LinearEquiv.coe_coe, minusAssoc_single_inl_inl,
+    rw [qMinusForm, polar_comp_linearMap, LinearEquiv.coe_toLinearMap, minusAssoc_single_inl_inl,
       QuadraticMap.polar_comm, polar_quadMinus_single_inl, minusAssoc_apply]
     rfl
   polar_right v := by
-    rw [qMinusForm, polar_comp_linearMap, LinearEquiv.coe_coe, minusAssoc_single_inl_inr,
+    rw [qMinusForm, polar_comp_linearMap, LinearEquiv.coe_toLinearMap, minusAssoc_single_inl_inr,
       QuadraticMap.polar_comm, polar_quadMinus_single_inr_inl, minusAssoc_apply]
     rfl
 
@@ -398,7 +375,7 @@ theorem center_omegaPlus_eq_bot [Finite K] {p : ℕ} (hp : p.Prime) (hp2 : p ≠
   obtain ⟨x, y, hxy⟩ := exists_not_commute_omegaPlus hζ hζ1 (hp.odd_of_ne_two hp2)
     (by omega : 2 ≤ m)
   set e := projMkEquiv (scalars_subgroupOf_omegaPlus_eq_bot (K := K) (by omega : 1 ≤ m))
-  refine center_eq_bot_of_simple (x := e x) (y := e y) fun h => hxy (e.injective ?_)
+  refine center_eq_bot_of_ne (x := e x) (y := e y) fun h => hxy (e.injective ?_)
   rw [map_mul, map_mul, h]
 
 theorem center_omegaMinus_eq_bot [Finite K] {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2)
@@ -424,7 +401,7 @@ theorem center_omegaMinus_eq_bot [Finite K] {p : ℕ} (hp : p.Prime) (hp2 : p �
     have := congrArg (fun g : GL (LargeEvenMinusIdx m) K =>
       (g : Matrix (LargeEvenMinusIdx m) (LargeEvenMinusIdx m) K).toBlocks₁₁) h
     simpa [coe_blockInl] using this
-  refine center_eq_bot_of_simple (x := e x') (y := e y') fun h => hxy ?_
+  refine center_eq_bot_of_ne (x := e x') (y := e y') fun h => hxy ?_
   have h1 : x' * y' = y' * x' := e.injective (by rw [map_mul, map_mul, h])
   have h2 : blockInl ((x * y : LargeEvenOmega (LargeEvenQPlus K m)) : GL (Fin m ⊕ Fin m) K) =
       blockInl ((y * x : LargeEvenOmega (LargeEvenQPlus K m)) : GL (Fin m ⊕ Fin m) K) := by
@@ -437,3 +414,20 @@ end Center
 end TableBOrth
 
 end CFSG.StandardType
+
+end
+
+namespace CFSG.StandardType.WitOm
+open QuadraticMap
+open TableBOrth
+open CFSG.Assembly
+open scoped Matrix
+variable {K : Type} [Field K] {ι : Type} [Fintype ι] [DecidableEq ι]
+
+public theorem _root_.CFSG.StandardType.TableBOrth.polar_mulVec_of_mem_orthGroup {QF : QuadraticForm K (ι → K)} {M : GL ι K}
+    (hM : M ∈ LargeEvenOrthGroup ⇑QF) (u v : ι → K) :
+    polar QF ((M : Matrix ι ι K) *ᵥ u) ((M : Matrix ι ι K) *ᵥ v) = polar QF u v := by
+  have h := isometry_of_mem_orthGroup hM
+  rw [polar, polar, ← Matrix.mulVec_add, h, h, h]
+
+end CFSG.StandardType.WitOm

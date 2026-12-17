@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.GLTheoremB.I2810.Defs
 import CFSG.LocalAnalysis.GLTheoremB.I2810.OmegaAux
 import CFSG.LocalAnalysis.GLTheoremB.I2810.OmegaFinal
+import CFSG.Mathlib.GroupTheory.Solvable
 
 public section
 
@@ -34,7 +35,7 @@ theorem model_equiv {ι : Type} [Fintype ι] [DecidableEq ι] (Q : (ι → ZMod 
     have hnc : ¬ θb.ker ≤ Subgroup.center ↥(bar W K) := by
       rw [hZ]; intro hle; exact hker (le_bot_iff.mp hle)
     have htop : θb.ker = ⊤ :=
-      InducedAux.eq_top_of_quasisimple_normal hR.quasi.1.commutator_eq_top hR.quasi.2.1 _ hnc
+      eq_top_of_not_le_center hR.quasi.1.commutator_eq_top hR.quasi.2.1 _ hnc
     refine OmegaFinal.theta_ne_one Q sf θ hiso fun k => ?_
     rw [← hθbk]
     exact MonoidHom.mem_ker.mp (htop ▸ Subgroup.mem_top _)

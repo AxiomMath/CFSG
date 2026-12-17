@@ -6,7 +6,6 @@ public import CFSG.LocalAnalysis.StandardType.GGTablePThreeLow2Z
 public import CFSG.LocalAnalysis.StandardType.GGTablePThreeE6TwoCompLabCat
 import CFSG.LocalAnalysis.StandardType.KGCoverLift
 import CFSG.LocalAnalysis.StandardType.GGTCJDivLin
-public import Certificates.Certificate707002
 public import CFSG.LocalAnalysis.StandardType.GGTablePThreeE6TwoLeafModel
 
 public section
@@ -39,7 +38,7 @@ theorem e6TwoLeaf_model
   obtain ⟨hp, hp2, hδp, hδ1', hcomp', hmark'⟩ := hdat
   obtain ⟨hXc, lab, hlab, hraw⟩ := hmark'
   have hF : F lab.tag :=
-    e6TwoLeaf_rawDatum_elim_const'
+    GGDichotomy.rawDatum_elim_const
       (largeEvenRawDatum_mono (fun R _ I F' h => h.2.2.elim fun _ hh => hh.1) hraw)
   have htag : lab.tag = .E6 ∨ lab.tag = .twE6 := hFF lab.tag hF
   have hrawMM : LargeEvenRawDatumLegacy lab
@@ -61,7 +60,7 @@ theorem e6TwoLeaf_model
     have hHas : GGHasLabel lab (X ⧸ Subgroup.center X) :=
       largeEvenRawDatum_mono (fun R _ I F' h => ⟨h.2.2.choose⟩) hraw
     have hn1' : lab1.n < 2 :=
-      e6TwoLeaf_rawDatum_elim_const'
+      GGDichotomy.rawDatum_elim_const
         (largeEvenRawDatum_mono (fun R _ I F' h => h.2.2.elim fun _ hh => hh) hraw1)
     have hle1 : 1 ≤ lab1.n := hlab1.1
     have heq1 : lab1.n = 1 := by omega
@@ -142,7 +141,7 @@ theorem e6TwoLeaf_component
       (TauCeti.CFSGIndex.lie d).Group :=
     compLabE6Two_cat d hdchar hd hdfield
   have hIcomp' : CompLabE6TwoAt (∃ q : TauCeti.PrimePower, d.1 = .E6 q) R :=
-    e6TwoLeaf_compLabE6TwoAt_of_mulEquiv e.symm hIcomp
+    e6TwoCompLab_of_mulEquiv e.symm hIcomp
   obtain ⟨lab', hlab', hhas_bar, hcomp_pair⟩ :=
     hIcomp' δbar hβ hδbarp hδbar1 Jbar hC huniqJbar
   obtain ⟨eJ⟩ := ggTorsion_centerQuot_image_equiv θ hcomp.2.2.1

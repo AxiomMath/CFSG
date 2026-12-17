@@ -57,7 +57,7 @@ theorem step155BXW_of
     Proof155w2.le_normalizer_centralizerSection le_rfl
       (CFSG.LieType.BorelTits.normalizer_le_normalizer_pCoreOf 2 X)
   have hI₀u : I₀ ≤ Subgroup.normalizer (u155 A M X : Set G) := by
-    refine Late.le_normalizer_inf ?_ ?_
+    refine LocalAnalysis.SteinbergBV.ConstantRank.le_normalizer_inf ?_ ?_
     · exact (Sec14.oPrimeResidualOf_le_self 3 (delta A (lB A) M)).trans Subgroup.le_normalizer
     · exact hI₀X.trans hNC
   have hI₀B : I₀ ≤ Subgroup.normalizer (b155 A M X : Set G) :=
@@ -65,7 +65,7 @@ theorem step155BXW_of
   have hI₀W : I₀ ≤ Subgroup.normalizer (w155 A M X : Set G) :=
     Proof155w2.le_normalizer_inSubgroup_perfectResidual_of hI₀B
   have hI₀XW : I₀ ≤ Subgroup.normalizer ((X ⊔ w155 A M X : Subgroup G) : Set G) :=
-    Sec14.le_normalizer_sup hI₀X hI₀W
+    Quasithin.H13.Ch4.CentK.le_normalizer_sup_centKU5 hI₀X hI₀W
   set D := img148 A M (deltaZero A (lB A) M) with hD
   set V := (img148 A M X).subgroupOf D with hV
   have hXD : X ≤ deltaZero A (lB A) M := hXI₀.trans hI₀Δ
@@ -132,7 +132,7 @@ theorem step155BXW_of
     exact sup_le_sup le_rfl hE'W
   have hle : img148 A M (oPrimeResidualOf 3 (u155 A M X)) ≤
       img148 A M (X ⊔ w155 A M X) := by
-    rw [img148_sup (hXM.trans le_sup_left) (hWM.trans le_sup_left)]
+    rw [Sec14.img148_sup (hXM.trans le_sup_left) (hWM.trans le_sup_left)]
     exact (img148_mono (hBI₀.trans hI₀Δ)).trans hDle
   have hXWI₀ : X ⊔ w155 A M X ≤ I₀ := sup_le hXI₀ hWI₀
   exact Proof155BXW.oPrimeResidualOf_le_of_img148_le

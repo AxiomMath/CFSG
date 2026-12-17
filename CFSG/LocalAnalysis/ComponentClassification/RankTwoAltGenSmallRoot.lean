@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.RankTwoAltGenSmallNorm
 public import CFSG.LocalAnalysis.ComponentClassification.RankTwoAltGenSmallSyl
+import CFSG.Mathlib.Algebra.Group.End
 
 public section
 
@@ -13,9 +14,6 @@ open Equiv Equiv.Perm Subgroup CFSG.Open CFSG.ABGLocalTools
   CFSG.Quasithin.SteinbergCB
 
 section Four
-
-theorem permFour_pow_four_or_pow_three : ∀ σ : Perm (Fin 4), σ ^ 4 = 1 ∨ σ ^ 3 = 1 := by
-  decide
 
 variable {N : ℕ} {U : Finset (Fin N)}
 
@@ -40,7 +38,7 @@ theorem pow_four_of_fixOut (hU : U.card = 4) {w : Perm (Fin N)} (hw : FixOut U w
     (restr_pow hU hw (2 ^ e)).symm.trans
       ((restr_congr hU he (hw.pow _) FixOut.one).trans (restr_one hU))
   have h4 : restr hU w hw ^ 4 = 1 := by
-    rcases permFour_pow_four_or_pow_three (restr hU w hw) with h | h
+    rcases pow_four_or_pow_three (restr hU w hw) with h | h
     · exact h
     · have hd1 : orderOf (restr hU w hw) ∣ 2 ^ e := orderOf_dvd_of_pow_eq_one h1
       have hd3 : orderOf (restr hU w hw) ∣ 3 := orderOf_dvd_of_pow_eq_one h

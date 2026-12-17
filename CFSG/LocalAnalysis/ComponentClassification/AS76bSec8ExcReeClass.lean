@@ -4,6 +4,8 @@ public import CFSG.LocalAnalysis.ComponentClassification.AS76bSec8ExcSub
 public import CFSG.LocalAnalysis.ComponentClassification.AS76bSec8ExcReeCoords
 public import CFSG.LieType.Ree.LargeReeInvolutionIntermediateOddCore
 public import CFSG.Quasithin.Background.SmithB42F4Base
+import CFSG.Mathlib.GroupTheory.IsSubnormal
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -13,7 +15,7 @@ open Subgroup
 open CFSG.Blueprint CFSG.Blueprint.Chevalley CFSG.LieType.Chevalley
 open CFSG.LieType.Ree CFSG.LieType.Ree.ReeTag CFSG.LieType.Ree.LargeReeInvolution
 open CFSG.ComponentClassification.RankTwoExceptional.Exc
-open CFSG.QuasithinUnique.Vol2Native.L239.Lie.F4 (fam fam_8_eq sylowL_zero')
+open CFSG.QuasithinUnique.Vol2Native.L239.Lie.F4 (fam fam_8_eq)
 
 
 section Groups
@@ -63,7 +65,7 @@ theorem mem_tK
     (hK : Nat.card K = 2 ^ (2 * m + 1)) {g : ModGL F4.tag K} :
     g ∈ tK m K ↔ ∃ c, sylowL m K c = g := by
   have : CharP K 2 := ‹CharP K F4.prime›
-  exact mem_closure_range_iff sylowL_zero' (sylowL_mul hK)
+  exact mem_closure_range_iff Quasithin.B42F4.sylowL_zero (sylowL_mul hK)
 
 theorem card_zK
     (hK : Nat.card K = 2 ^ (2 * m + 1)) {Γ : Subgroup (ModGL F4.tag K)} (hΓ : zK m K ≤ Γ) :
@@ -195,14 +197,14 @@ theorem centreData_t
   have hnR : weylOne K ∈ rankOneGroupOne K m := subset_closure (Set.mem_union_right _ rfl)
   refine centreData_of_inf ht ((mem_tK hK).2 ⟨1, rfl⟩) ?_ ?_ ?_ ?_ ?_
   · intro h
-    exact one_ne_zero (sylowL_injective (h.trans sylowL_zero'.symm))
+    exact one_ne_zero (sylowL_injective (h.trans Quasithin.B42F4.sylowL_zero.symm))
   · intro a ha b hb
     obtain ⟨c, rfl⟩ := (mem_tK hK).1 ha
     obtain ⟨d, rfl⟩ := (mem_tK hK).1 hb
     rw [sylowL_mul hK, sylowL_mul hK, add_comm]
   · intro a ha
     obtain ⟨c, rfl⟩ := (mem_tK hK).1 ha
-    rw [sylowL_mul hK, CharTwo.add_self_eq_zero, sylowL_zero']
+    rw [sylowL_mul hK, CharTwo.add_self_eq_zero, Quasithin.B42F4.sylowL_zero]
   · intro w hw c hc hct
     obtain ⟨d, rfl⟩ := (mem_tK hK).1 hw
     exact (mem_centralizer_singleton_iff.1
@@ -262,7 +264,7 @@ theorem regular_t
       F4.reeGamma K m := by
     rw [← rankOneTorusPair_right]
     exact LargeReeCover.torusPair_mem_reeGamma m hK (1, g)
-  refine ⟨⟨_, hu⟩, regular_of_scalar (ζ := sylowL m K) sylowL_injective sylowL_zero'
+  refine ⟨⟨_, hu⟩, regular_of_scalar (ζ := sylowL m K) sylowL_injective Quasithin.B42F4.sylowL_zero
     (fun _ => mem_tK hK) (tK_le hm hK) hu (l := ((g ^ ((1 : ℤ) - 2 ^ m) : Kˣ) : K)) ?_
     (fun c => torusTwo_conj_sylowL hK g c) ?_ ?_⟩
   · intro c hc
@@ -317,7 +319,7 @@ theorem sylowData_z
       exact hwc b hb (mem_centralizer_singleton_iff.1 (mem_inf.1 (hR₂C hsR)).2)
   have hwV : w ∈ F4.reeFixedOrbitComplementUnipotent K m ⟨1, by decide⟩ := by
     refine mem_of_commute_of_sup (le_normalizer_of_normal_subgroupOf hz3 hVC hR₂C) hz2
-      (center_eq_bot_of_simple hR₂nc) ?_ hcommR
+      (GorensteinWalter.Helpers.center_eq_bot_of_noncommutative hR₂nc) ?_ hcommR
     rw [← hz1]
     exact mem_inf.2 ⟨hw, mem_centralizer_singleton_iff.2 hwz⟩
   have h₃ : w * (sylowA m K 1 * sylowB m K 0 1 * (sylowA m K 1)⁻¹) =
@@ -367,7 +369,7 @@ theorem sylowData_t
       exact hwc b hb (mem_centralizer_singleton_iff.1 (mem_inf.1 (hR₁C hsR)).2)
   have hwQ : w ∈ tKernel K m := by
     refine mem_of_commute_of_sup (le_normalizer_of_normal_subgroupOf ht3 hQC hR₁C) ht2
-      (center_eq_bot_of_simple hR₁nc) ?_ hcommR
+      (GorensteinWalter.Helpers.center_eq_bot_of_noncommutative hR₁nc) ?_ hcommR
     rw [← ht1]
     exact mem_inf.2 ⟨hw, mem_centralizer_singleton_iff.2 hwt⟩
   obtain ⟨l, hl⟩ := eq_sylowL_of_commute hK hwQ (hcommR _ hAR) (hcommR _ hn₁).symm

@@ -6,6 +6,7 @@ public import CFSG.LocalAnalysis.StandardType.GGTableBExcSplitLLineE7
 public import CFSG.LocalAnalysis.StandardType.GGTableBExcSplitLLine
 public import CFSG.LocalAnalysis.StandardType.GGTableBExcE6ThreeTwo
 public import CFSG.LocalAnalysis.StandardType.GGCorFourTwoOpenTableBMoreElt
+import CFSG.Mathlib.Order.Hom.PowersetCard
 
 public section
 
@@ -298,7 +299,7 @@ theorem recipeID_subset_inn_two (τ : Tag) {K : Type} [Field K] [Finite K] (hK :
     TableBExc.RecipeID τ K ⊆
       Set.range (MulAut.conj : TableBExc.RecipeGroup τ K →* MulAut (TableBExc.RecipeGroup τ K)) :=
   TableBExc.idImage_subset_inn_of_top τ K (eq_top_iff.mpr fun a _ => by
-    rw [show a = 1 from funext fun i => TableBExc.E6Three.eq_one_of_card_two hK (a i)]
+    rw [show a = 1 from funext fun i => units_eq_one_of_card_eq_two hK (a i)]
     exact one_mem _)
 
 theorem ggTorusIrredSCr_E7_two {K : Type} [Field K] [Finite K] [CharP K 2] (hK : Nat.card K = 2)

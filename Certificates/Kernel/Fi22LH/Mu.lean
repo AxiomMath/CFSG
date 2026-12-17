@@ -49,7 +49,7 @@ theorem muChunk_eq {R Z P QA M G : Nat → Nat} {mq lo len s t : Nat}
     (h : muChunk R Z P QA M G mq lo len s t = true) :
     foldUp len (fun i => muStep R Z P QA M G masks mq (lo + i)) s = t := by
   unfold muChunk at h
-  rw [strictB_eq] at h
+  rw [CFSG.KC.C690.gcSB] at h
   exact Nat.eq_of_beq_eq_true h
 
 theorem foldUp_step (F : Nat → Nat → Nat) (a len s t u : Nat) (ha : foldUp a F s = t)
@@ -96,7 +96,7 @@ theorem mu_fold' : foldUp (fd mt 70 1023) (muStep R Z P QA M G masks mq) (nat_li
 theorem mu_pre : muTreePre R Z P QA M G masks mq (fd mt 70 1023) 648 = true := by quickRfl
 
 theorem mu_tree : muTreeW R Z P QA M G mq (fd mt 70 1023) = true := by
-  rw [muTreeW, strictB_eq, muTreeK_eq, mu_fold']
+  rw [muTreeW, CFSG.KC.C690.gcSB, muTreeK_eq, mu_fold']
   exact mu_pre
 
 theorem ml_ok : mlK mq ml (fd mt 70 1023) = true := by quickRfl

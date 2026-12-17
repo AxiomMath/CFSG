@@ -129,7 +129,7 @@ theorem normalizer_rootSL2_inf_eq_sup_pair_stabilizer
   let Z := H ⊓ Subgroup.normalizer (rootSubgroup .E7 Omega gamma : Set _) ⊓
     Subgroup.normalizer (rootSubgroup .E7 Omega (-gamma) : Set _)
   have hRange : phi.range = rootSubgroup .E7 Omega gamma ⊔
-      rootSubgroup .E7 Omega (-gamma) := range_rootSL2_of_isRoot hgamma
+      rootSubgroup .E7 Omega (-gamma) := ComponentClassification.ExcSelector.range_rootSL2_eq hgamma
   have hZnormal : Z ≤ Subgroup.normalizer (phi.range : Set _) := by
     intro n hn
     have hp : (rootSubgroup .E7 Omega gamma).map (MulAut.conj n).toMonoidHom =
@@ -209,13 +209,13 @@ theorem isConnectedAlgebraicSubgroup_e6_rootSL2_normalizer
   have hHA : H ≤ adjointGroup .E7 Omega :=
     le_trans le_sup_right (torus_sup_rootSpan_le_adjointGroup Psi)
   have hAH : (rootSL2 .E7 Omega gamma).range ≤ H := by
-    rw [range_rootSL2_of_isRoot hgamma]
+    rw [ComponentClassification.ExcSelector.range_rootSL2_eq hgamma]
     apply sup_le
     · exact le_iSup_of_le gamma (le_iSup_of_le hgPsi le_rfl)
     · exact le_iSup_of_le (-gamma) (le_iSup_of_le hngPsi le_rfl)
   have hAspan : (rootSL2 .E7 Omega gamma).range =
       rootSpan .E7 Omega {gamma, -gamma} := by
-    rw [range_rootSL2_of_isRoot hgamma, rootSpan, iSup_insert, iSup_singleton]
+    rw [ComponentClassification.ExcSelector.range_rootSL2_eq hgamma, rootSpan, iSup_insert, iSup_singleton]
   have hAconn : IsConnectedAlgebraicSubgroup Omega
       (((rootSL2 .E7 Omega gamma).range).map (modGLPoint .E7 Omega).toMonoidHom) := by
     rw [hAspan]

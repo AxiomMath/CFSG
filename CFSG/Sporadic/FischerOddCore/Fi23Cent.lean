@@ -1,9 +1,9 @@
 module
 
 public import CFSG.Sporadic.FischerOddCore.Fi23Stab
-public import CFSG.Sporadic.FischerOddCore.Fi23WitCheck
 public import CFSG.Sporadic.Fi23.InvCover
 public import CFSG.LocalAnalysis.ComponentClassification.LiteratureLocalFourthDerived
+public import Certificates.Certificate2075
 
 public noncomputable section
 
@@ -249,7 +249,7 @@ theorem oddCore_centralizer_J
     CFSG.oddCore ↥(Subgroup.centralizer ({t} : Set Fi23.J)) = ⊥ := by
   have h2 : t ^ 2 = 1 := by rw [← ht, pow_orderOf_eq_one]
   have h1 : t ≠ 1 := fun h => by rw [h, orderOf_one] at ht; exact absurd ht (by decide)
-  have hcert : fi23WitChecks Fi23.orb = true := fi23Wit_certificate
+  have hcert : fi23WitChecks Fi23.orb = true := Certificates.certificate2075
   unfold fi23WitChecks at hcert
   simp only [Bool.and_eq_true] at hcert
   rcases Fi23.involution_cover t h2 h1 with h | h | h
@@ -269,7 +269,7 @@ theorem oddCore_centralizer_J
   fi23U2 * (wordG Fi23.genG fi23WordW * (Fi23.d * (wordG Fi23.genG fi23WordW)⁻¹))
 
 theorem fi23Rep_parts : fi23RepOK Fi23.orb = true := by
-  have hcert : fi23WitChecks Fi23.orb = true := fi23Wit_certificate
+  have hcert : fi23WitChecks Fi23.orb = true := Certificates.certificate2075
   unfold fi23WitChecks at hcert
   simp only [Bool.and_eq_true] at hcert
   exact hcert.2

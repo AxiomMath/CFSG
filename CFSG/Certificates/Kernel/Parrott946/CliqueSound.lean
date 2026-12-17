@@ -5,6 +5,10 @@ public import CFSG.Certificates.Kernel.OrbFindSound
 import Mathlib.Data.Fin.Tuple.Sort
 public import Std.Tactic.BVDecide.Normalize.BitVec
 public import Std.Tactic.BVDecide.Normalize.Prop
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.Init.Data.Nat.Bitwise.Basic
+import CFSG.Mathlib.Data.Bool.Basic
+import CFSG.Mathlib.Data.List.Basic
 
 public section
 
@@ -110,28 +114,6 @@ theorem normMaskK_spec {n w : Nat} {I : List Nat} {m e c : Nat} {gs : List Nat}
     rw [Nat.zero_add, bAnd_eq, Bool.and_eq_true] at e
     exact Or.inr ⟨k, hk, e.1, e.2⟩
 
-theorem testBit_lor_cs (a b i : Nat) : (Nat.lor a b).testBit i = (a.testBit i || b.testBit i) :=
-  Nat.testBit_or a b i
-
-theorem testBit_land_cs (a b i : Nat) : (Nat.land a b).testBit i = (a.testBit i && b.testBit i) :=
-  Nat.testBit_and a b i
-
-theorem testBit_shl_cs (a s i : Nat) :
-    (Nat.shiftLeft a s).testBit i = (decide (i ≥ s) && a.testBit (i - s)) :=
-  Nat.testBit_shiftLeft a
-
-theorem testBit_shr_cs (a s i : Nat) : (Nat.shiftRight a s).testBit i = a.testBit (s + i) :=
-  Nat.testBit_shiftRight a
-
-theorem testBit_one_shl_cs (s i : Nat) : (Nat.shiftLeft 1 s).testBit i = decide (s = i) := by
-  rw [PF.shl_eq, Nat.one_mul, Nat.testBit_two_pow]
-
-theorem brec_testBit (b : Bool) (X i : Nat) :
-    (Bool.rec (motive := fun _ => Nat) 0 X b).testBit i = (b && X.testBit i) := by
-  cases b
-  · exact Nat.zero_testBit i
-  · rfl
-
 theorem bitB_eq_cs (m k : Nat) : bitB m k = m.testBit k := by
   have e0 : bitB m k = Nat.blt 0 (Nat.land m (Nat.shiftLeft 1 k)) := rfl
   rw [e0]
@@ -139,7 +121,7 @@ theorem bitB_eq_cs (m k : Nat) : bitB m k = m.testBit k := by
   · have e : Nat.land m (Nat.shiftLeft 1 k) = 0 := by
       apply Nat.eq_of_testBit_eq
       intro i
-      rw [testBit_land_cs, testBit_one_shl_cs, Nat.zero_testBit]
+      rw [tb_land, testBit_one_shiftLeft, Nat.zero_testBit]
       by_cases hi : k = i
       · subst hi
         simp [h]
@@ -149,7 +131,7 @@ theorem bitB_eq_cs (m k : Nat) : bitB m k = m.testBit k := by
   · have e : Nat.land m (Nat.shiftLeft 1 k) = Nat.shiftLeft 1 k := by
       apply Nat.eq_of_testBit_eq
       intro i
-      rw [testBit_land_cs, testBit_one_shl_cs]
+      rw [tb_land, testBit_one_shiftLeft]
       by_cases hi : k = i
       · subst hi
         simp [h]
@@ -179,8 +161,8 @@ theorem selPosK_testBit (f : Nat → Bool) : ∀ (J : List Nat) (k i : Nat),
         (Nat.shiftLeft 1 k) (f y)) (selPosK f J (k + 1)) := rfl
     have h0 : (Bool.rec (motive := fun _ => Nat) 0 (Nat.shiftLeft 1 k) (f y)).testBit i =
         (f y && decide (k = i)) := by
-      rw [brec_testBit, testBit_one_shl_cs]
-    rw [e, testBit_lor_cs, Bool.or_eq_true, h0, selPosK_testBit f J (k + 1) i]
+      rw [testBit_nIf, testBit_one_shiftLeft]
+    rw [e, tb_lor, Bool.or_eq_true, h0, selPosK_testBit f J (k + 1) i]
     rcases Nat.lt_trichotomy i k with hi | hi | hi
     · have h1 : k ≠ i := by omega
       simp only [h1, decide_false, Bool.and_false, Bool.false_eq_true, false_or]
@@ -251,7 +233,7 @@ theorem lane_packL {W : Nat} {C : List Nat} (hC : ∀ c ∈ C, c < 2 ^ W) {j : N
     | zero =>
       apply Nat.eq_of_testBit_eq
       intro b
-      rw [testBit_lane_cs, ep, testBit_lor_cs, testBit_shl_cs, List.getD_cons_zero, Nat.mul_zero,
+      rw [testBit_lane_cs, ep, tb_lor, tb_shl, List.getD_cons_zero, Nat.mul_zero,
         Nat.zero_add]
       by_cases hb : b < W
       · have : ¬ b ≥ W := by omega
@@ -262,7 +244,7 @@ theorem lane_packL {W : Nat} {C : List Nat} (hC : ∀ c ∈ C, c < 2 ^ W) {j : N
       rw [List.getD_cons_succ, ← ih (fun c hc => hC c (List.mem_cons_of_mem _ hc)) hj']
       apply Nat.eq_of_testBit_eq
       intro b
-      rw [testBit_lane_cs, testBit_lane_cs, ep, testBit_lor_cs, testBit_shl_cs, Nat.mul_succ]
+      rw [testBit_lane_cs, testBit_lane_cs, ep, tb_lor, tb_shl, Nat.mul_succ]
       have e1 : W * j + W + b - W = W * j + b := by omega
       have e2 : W * j + W + b ≥ W := by omega
       rw [hlow _ (by omega), e1]
@@ -276,7 +258,7 @@ theorem triK_bit {t d : Nat} : ∀ {Ms : List Nat}, (triK Ms t).testBit d = true
   | m :: Ms, h => by
     have e : triK (m :: Ms) t = Nat.lor (Bool.rec (motive := fun _ => Nat) 0 m
         (Nat.beq (Nat.land m t) t)) (triK Ms t) := rfl
-    rw [e, testBit_lor_cs, Bool.or_eq_true] at h
+    rw [e, tb_lor, Bool.or_eq_true] at h
     rcases h with h | h
     · cases hb : Nat.beq (Nat.land m t) t
       · rw [hb] at h
@@ -295,7 +277,7 @@ theorem cliqueK_spec {W C : Nat} {Ms : List Nat} (h : cliqueK W C Ms = true) {a 
     ∃ m ∈ Ms, bitB m a = true ∧ bitB m b = true ∧ bitB m c = true ∧ bitB m d = true := by
   rw [bitB_eq_cs] at h1 h2 h3 h4 h5 h6
   have ha := allN_spec h a (by omega)
-  simp only [strictB_eq'] at ha
+  simp only [CFSG.KS.PF.strictB_eqP] at ha
   have hb := allN_spec ha b (by omega)
   have g1 : Nat.blt a b = true := Nat.blt_eq.mpr hab
   have g2 : bitB (lane W C a) b = true := by rw [bitB_eq_cs]; exact h1
@@ -303,29 +285,29 @@ theorem cliqueK_spec {W C : Nat} {Ms : List Nat} (h : cliqueK W C Ms = true) {a 
   have hc := allN_spec hb c hcW
   have g3 : Nat.blt b c = true := Nat.blt_eq.mpr hbc
   have g4 : bitB (Nat.land (lane W C a) (lane W C b)) c = true := by
-    rw [bitB_eq_cs, testBit_land_cs, h2, h3]
+    rw [bitB_eq_cs, tb_land, h2, h3]
     rfl
   simp only [g3, g4, Bool.and_true, Bool.not_true, Bool.false_or] at hc
   have hD := Nat.eq_of_beq_eq_true hc
   have hd : (aboveK (Nat.land (Nat.land (lane W C a) (lane W C b)) (lane W C c)) c).testBit d =
       true := by
     unfold aboveK
-    rw [testBit_shl_cs, testBit_shr_cs, testBit_land_cs, testBit_land_cs]
+    rw [tb_shl, CertificateChecks.KernelCo2Smith.tb_shr, tb_land, tb_land]
     have e : Nat.succ c + (d - Nat.succ c) = d := by omega
     have e' : d ≥ Nat.succ c := by omega
     rw [e, h4, h5, h6]
     simp [e']
-  rw [← hD, testBit_land_cs, Bool.and_eq_true] at hd
+  rw [← hD, tb_land, Bool.and_eq_true] at hd
   obtain ⟨m, hm, hmt, hmd⟩ := triK_bit hd.2
   have hbit : ∀ x, (bits3 a b c).testBit x = true → bitB m x = true := by
     intro x hx
-    rw [← hmt, testBit_land_cs, Bool.and_eq_true] at hx
+    rw [← hmt, tb_land, Bool.and_eq_true] at hx
     rw [bitB_eq_cs]
     exact hx.1
   have t3 : ∀ x, (x = a ∨ x = b ∨ x = c) → (bits3 a b c).testBit x = true := by
     intro x hx
     unfold bits3
-    rw [testBit_lor_cs, testBit_lor_cs, testBit_one_shl_cs, testBit_one_shl_cs, testBit_one_shl_cs]
+    rw [tb_lor, tb_lor, testBit_one_shiftLeft, testBit_one_shiftLeft, testBit_one_shiftLeft]
     rcases hx with rfl | rfl | rfl <;> simp
   refine ⟨m, hm, hbit a (t3 a (Or.inl rfl)), hbit b (t3 b (Or.inr (Or.inl rfl))),
     hbit c (t3 c (Or.inr (Or.inr rfl))), ?_⟩
@@ -364,7 +346,7 @@ theorem unionLK_testBit (f : Nat → Nat) (i : Nat) : ∀ L : List Nat,
     simp
   | P :: L => by
     have e : unionLK f (P :: L) = Nat.lor (f P) (unionLK f L) := rfl
-    rw [e, testBit_lor_cs, Bool.or_eq_true, unionLK_testBit f i L]
+    rw [e, tb_lor, Bool.or_eq_true, unionLK_testBit f i L]
     constructor
     · rintro (h | ⟨Q, hQ, h⟩)
       · exact ⟨P, List.mem_cons.2 (Or.inl rfl), h⟩
@@ -374,26 +356,16 @@ theorem unionLK_testBit (f : Nat → Nat) (i : Nat) : ∀ L : List Nat,
       · exact Or.inl h
       · exact Or.inr ⟨Q, hQ, h⟩
 
-theorem ne_zero_bit_cs {x : Nat} (h : x ≠ 0) : ∃ i, x.testBit i = true := by
-  by_contra hc
-  apply h
-  apply Nat.eq_of_testBit_eq
-  intro i
-  rw [Nat.zero_testBit]
-  cases hx : x.testBit i
-  · rfl
-  · exact absurd ⟨i, hx⟩ hc
-
 theorem hitH_bit {W : Nat} {I : List Nat} {e P i : Nat} :
     (Nat.lor (hitK I P 0) (Bool.rec (motive := fun _ => Nat) 0 (Nat.shiftLeft 1 W)
       (Nat.beq P e))).testBit i = true ↔ (i < I.length ∧ I.getD i 0 = P) ∨ (P = e ∧ i = W) := by
   have e1 : hitK I P 0 = selPosK (fun y => Nat.beq y P) I 0 := rfl
-  rw [testBit_lor_cs, Bool.or_eq_true, e1, selPosK_testBit, brec_testBit]
+  rw [tb_lor, Bool.or_eq_true, e1, selPosK_testBit, testBit_nIf]
   simp only [Nat.zero_le, Nat.sub_zero, true_and, Nat.beq_eq]
   cases hb : Nat.beq P e
   · have : P ≠ e := fun h => by rw [h, Nat.beq_refl] at hb; exact absurd hb (by decide)
     simp [this]
-  · rw [testBit_one_shl_cs]
+  · rw [testBit_one_shiftLeft]
     have hPe := Nat.eq_of_beq_eq_true hb
     constructor
     · rintro (h | h)
@@ -430,7 +402,7 @@ theorem coverK_spec {W : Nat} {I : List Nat} {e m : Nat} {L : List Nat}
       ∀ j < W, bitB m j = true → ∃ P ∈ L, P = I.getD j 0 := by
   have hU : coverK W I e L = unionLK (hitE W I e) L := rfl
   have hR : ∀ i, (Nat.lor m (Nat.shiftLeft 1 W)).testBit i = (m.testBit i || decide (W = i)) :=
-    fun i => by rw [testBit_lor_cs, testBit_one_shl_cs]
+    fun i => by rw [tb_lor, testBit_one_shiftLeft]
   have hmW : ∀ i, W ≤ i → m.testBit i = false := fun i hi =>
     Nat.testBit_lt_two_pow (lt_of_lt_of_le hm (Nat.pow_le_pow_right (by omega) hi))
   have hcov : ∀ i, (∃ P ∈ L, (hitE W I e P).testBit i = true) ↔
@@ -443,13 +415,13 @@ theorem coverK_spec {W : Nat} {I : List Nat} {e m : Nat} {L : List Nat}
     intro P hP
     rcases hitE_cases W I e P with ⟨-, h1⟩ | ⟨h0, h1⟩
     · exfalso
-      have := (hcov (W + 1)).1 ⟨P, hP, by rw [h1, testBit_one_shl_cs]; simp⟩
+      have := (hcov (W + 1)).1 ⟨P, hP, by rw [h1, testBit_one_shiftLeft]; simp⟩
       rw [hmW _ (by omega)] at this
       simp at this
     · exact ⟨h1, h0⟩
   refine ⟨fun P hP => ?_, fun j hj hmj => ?_⟩
   · obtain ⟨h1, h0⟩ := hE P hP
-    obtain ⟨i, hi⟩ := ne_zero_bit_cs h0
+    obtain ⟨i, hi⟩ := Nat.exists_testBit_of_ne_zero h0
     have hc := (hcov i).1 ⟨P, hP, by rw [h1]; exact hi⟩
     rcases hitH_bit.1 hi with ⟨hiI, hiP⟩ | ⟨hPe, -⟩
     · right
@@ -484,25 +456,22 @@ theorem idxCoverK_spec {n w : Nat} {ps : List Nat} {N : Nat} {T S : Nat → Nat}
       Nat.beq (T (findK n w ps T S (pkeyK n w ps P) 24 0 N)) P)
   · rw [hc] at hb
     have hb' : (Nat.shiftLeft 1 N).testBit j = true := hb
-    rw [testBit_one_shl_cs] at hb'
+    rw [testBit_one_shiftLeft] at hb'
     have := of_decide_eq_true hb'
     omega
   · rw [hc] at hb
     have hb' : (Nat.shiftLeft 1 (findK n w ps T S (pkeyK n w ps P) 24 0 N)).testBit j = true := hb
-    rw [testBit_one_shl_cs] at hb'
+    rw [testBit_one_shiftLeft] at hb'
     have e := of_decide_eq_true hb'
     rw [bAnd_eq, Bool.and_eq_true] at hc
     rw [← e]
     exact Nat.eq_of_beq_eq_true hc.2
 
-theorem getD_lt {L : List Nat} {i : Nat} (hi : i < L.length) : L.getD i 0 = L[i] := by
-  rw [List.getD_eq_getElem?_getD, List.getElem?_eq_getElem hi, Option.getD_some]
-
 theorem distinctK_spec {L : List Nat} (h : distinctK L = true) : L.Nodup := by
   rw [List.nodup_iff_injective_get]
   intro i j e
   have h1 := allL_spec (allL_spec h i i.2) j j.2
-  rw [Nat.zero_add, Nat.zero_add, getD_lt i.2, getD_lt j.2, Bool.or_eq_true] at h1
+  rw [Nat.zero_add, Nat.zero_add, getD0_of_lt i.2, getD0_of_lt j.2, Bool.or_eq_true] at h1
   have e' : L[i.1] = L[j.1] := e
   rcases h1 with h1 | h1
   · exact Fin.ext (Nat.eq_of_beq_eq_true h1)
@@ -514,20 +483,10 @@ theorem mulClosedK_spec {n w : Nat} {L : List Nat} (h : mulClosedK n w L = true)
   obtain ⟨i, hi, rfl⟩ := List.mem_iff_getElem.1 hx
   obtain ⟨j, hj, rfl⟩ := List.mem_iff_getElem.1 hy
   have h1 := allL_spec (allL_spec h i hi) j hj
-  rw [getD_lt hi, getD_lt hj, strictB_eq'] at h1
+  rw [getD0_of_lt hi, getD0_of_lt hj, CFSG.KS.PF.strictB_eqP] at h1
   obtain ⟨k, hk, e⟩ := anyL_spec h1
-  rw [← Nat.eq_of_beq_eq_true e, getD_lt hk]
+  rw [← Nat.eq_of_beq_eq_true e, getD0_of_lt hk]
   exact List.getElem_mem hk
-
-theorem shr_zero_of_lt_cs {x k : Nat} (h : x < 2 ^ k) : x >>> k = 0 := by
-  rw [Nat.shiftRight_eq_div_pow]
-  exact Nat.div_eq_of_lt h
-
-theorem lt_of_shr_zero_cs {x k : Nat} (h : x >>> k = 0) : x < 2 ^ k := by
-  rw [Nat.shiftRight_eq_div_pow] at h
-  by_contra hc
-  have := Nat.div_pos (Nat.le_of_not_lt hc) (Nat.two_pow_pos k)
-  omega
 
 theorem prep_canon_eq {n w P Q : Nat} {g : Equiv.Perm (Fin n)} (hP : PRep n w P g)
     (hQ : PRep n w Q g) (hPl : P < 2 ^ (n * w)) (hQl : Q < 2 ^ (n * w)) : P = Q := by
@@ -586,13 +545,13 @@ theorem pcR_zero_cs (n p q : Nat) : ∀ k b rem, PF.pcR n 0 0 p q k b rem = 0
 theorem pcomp_lt {n w P Q : Nat} (hn : n < 2 ^ 32) : pcomp n w (mask w) P Q < 2 ^ (n * w) := by
   rcases Nat.eq_zero_or_pos w with hw | hw
   · subst hw
-    have hm : mask 0 = 0 := by rw [PF.mask_eq]
+    have hm : mask 0 = 0 := by rw [Raw.Orb.mask_eq']
     rw [hm, PF.pcomp_eq_pcR, pcR_zero_cs]
     exact Nat.two_pow_pos _
-  · exact lt_of_shr_zero_cs (PF.pcomp_shr P Q hn hw)
+  · exact lt_of_shr (PF.pcomp_shr P Q hn hw)
 
 theorem pidn_lt {n w : Nat} (hn : n < 16777216) (hw : n + 1 < 2 ^ w) : pidn n w < 2 ^ (n * w) :=
-  lt_of_shr_zero_cs (PF.pidn_shr hn hw)
+  lt_of_shr (PF.pidn_shr hn hw)
 
 theorem lane_lt (W L k : Nat) : lane W L k < 2 ^ W := by
   unfold lane
@@ -685,7 +644,7 @@ theorem memK_complete {n w : Nat} {ps : List Nat} {N : Nat} {T S : Nat → Nat}
     rw [← hpj]
     exact this
   unfold memK
-  rw [strictB_eq', hf]
+  rw [CFSG.KS.PF.strictB_eqP, hf]
   rw [bAnd_eq, Bool.and_eq_true]
   exact ⟨Nat.blt_eq.mpr hj, Nat.beq_refl _⟩
 

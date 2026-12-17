@@ -2,6 +2,7 @@ module
 
 import CFSG.Quasithin.Vol2.Ch3Sec1Thm311
 public import CFSG.Quasithin.Vol2.Ch5Sec2M23Setting
+public import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
 
 public section
 
@@ -56,12 +57,6 @@ theorem card_m23T0 : Nat.card m23T0 = 8 := by
     List.toFinset_card_of_nodup m23T0List_nodup]
   rfl
 
-theorem card_alternatingGroup_seven : Nat.card (alternatingGroup (Fin 7)) = 2520 := by
-  have h := two_mul_nat_card_alternatingGroup (α := Fin 7)
-  rw [Nat.card_perm, Nat.card_fin] at h
-  have : (7 : ℕ).factorial = 5040 := by decide
-  omega
-
 @[expose] noncomputable def m23T0Sylow : Sylow 2 (alternatingGroup (Fin 7)) := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   refine (IsPGroup.of_card (n := 3) (G := m23T0.subgroupOf (alternatingGroup (Fin 7))) ?_).toSylow
@@ -73,7 +68,7 @@ theorem card_alternatingGroup_seven : Nat.card (alternatingGroup (Fin 7)) = 2520
     have h8 : Nat.card (m23T0.subgroupOf (alternatingGroup (Fin 7))) = 8 := by
       rw [← card_m23T0]
       exact Nat.card_congr (Subgroup.subgroupOfEquivOfLe fun σ hσ => m23T0List_alt σ hσ).toEquiv
-    rw [h8, card_alternatingGroup_seven] at hc
+    rw [h8, CFSG.card_alt7] at hc
     omega
 
 @[expose] def Stmt5_2_11_four : Prop :=

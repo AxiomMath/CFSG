@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.ONanParabInvol
+import CFSG.Mathlib.Algebra.Group.Basic
 
 public section
 
@@ -19,7 +20,7 @@ theorem sl2Upper_one_sq {F : Type*} [Field F] [CharP F 2] :
     (sl2Upper (1 : F)) ^ 2 = 1 := by
   have h2 : (1 : F) + 1 = 0 := by simpa [one_add_one_eq_two] using CharP.cast_eq_zero F 2
   apply Subtype.ext
-  rw [Matrix.SpecialLinearGroup.coe_pow, coe_sl2Upper]
+  rw [Matrix.SpecialLinearGroup.coe_pow, HardMathSupport.Dickson.Sec6.I923.TriD4A2.sl2U_coe]
   ext i j
   fin_cases i <;> fin_cases j <;> simp [sq, Matrix.mul_apply, Fin.sum_univ_two, h2]
 
@@ -27,7 +28,7 @@ theorem sl2Lower_one_sq {F : Type*} [Field F] [CharP F 2] :
     (sl2Lower (1 : F)) ^ 2 = 1 := by
   have h2 : (1 : F) + 1 = 0 := by simpa [one_add_one_eq_two] using CharP.cast_eq_zero F 2
   apply Subtype.ext
-  rw [Matrix.SpecialLinearGroup.coe_pow, coe_sl2Lower]
+  rw [Matrix.SpecialLinearGroup.coe_pow, HardMathSupport.Dickson.Sec6.I923.TriD4A2.sl2L_coe]
   ext i j
   fin_cases i <;> fin_cases j <;> simp [sq, Matrix.mul_apply, Fin.sum_univ_two, h2]
 
@@ -45,7 +46,7 @@ theorem HasRealOrderThree.of_involutions {D : UniversalRootDatum K} {n : Fin D.r
     (hx2 : x * x = 1) (hy2 : y * y = 1) (hbraid : x * y * x = y * x * y) :
     HasRealOrderThree D i := by
   refine ⟨x, hx, y, hy, by rw [sq]; exact hx2, by rw [sq]; exact hy2,
-    cube_eq_one_of_braid hx2 hy2 hbraid, x, fun h => ?_⟩
+    pow_three_of_braid hx2 hy2 hbraid, x, fun h => ?_⟩
   have h1 : x * y * x = y := by rw [h, ← mul_assoc, hx2, one_mul]
   have h2 : y * x * y = y := hbraid ▸ h1
   have h3 : y * x = 1 := mul_eq_right.1 h2
@@ -63,12 +64,6 @@ theorem HasRealOrderThree.of_involutions {D : UniversalRootDatum K} {n : Fin D.r
   have hmem : x ∈ posUnipotent D ⊓ negUnipotent D := ⟨hxU, h4 ▸ hyU⟩
   rw [posUnipotent_inf_negUnipotent hext, Subgroup.mem_bot] at hmem
   exact hx1 hmem
-
-theorem conj_mul_eq_inv_of_sq {G : Type*} [Group G] {x y : G} (hx : x ^ 2 = 1) (hy : y ^ 2 = 1) :
-    x * (x * y) * x⁻¹ = (x * y)⁻¹ := by
-  have hx' : x⁻¹ = x := inv_eq_of_mul_eq_one_right (by rw [← sq, hx])
-  have hy' : y⁻¹ = y := inv_eq_of_mul_eq_one_right (by rw [← sq, hy])
-  rw [mul_inv_rev, hx', hy', ← mul_assoc, ← sq, hx, one_mul]
 
 section Quotient
 

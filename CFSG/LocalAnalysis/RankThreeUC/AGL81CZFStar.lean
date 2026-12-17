@@ -35,7 +35,7 @@ theorem eq_bot_of_le_centralizer_pCore_of_isComponent {d : ℕ} (hd : d.Prime) (
   have hT1 : T ≤ centralizer (CFSG.generalizedFitting X : Set X) :=
     Subgroup.le_centralizer_iff.mpr hgfle
   have hT2 : T ≤ CFSG.fittingSubgroup X :=
-    hT1.trans (CFSG.Adapters.centralizer_generalizedFitting_le_fittingSubgroup X)
+    hT1.trans (Quasithin.G8.centralizer_generalizedFitting_le_fitting X)
   rw [CFSG.Fitting_eq_pcore X 3 hO] at hT2
   have hT3 : IsPGroup 3 T := (CFSG.pCore_isPGroup (p := 3) (G := X)).to_le hT2
   rw [Subgroup.eq_bot_iff_forall]

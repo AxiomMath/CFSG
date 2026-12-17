@@ -4,6 +4,7 @@ public import CFSG.Quasithin.Vol2.Ch3nE2
 public import CFSG.GroupTheory.ABGLocalTools.Basic
 public import CFSG.LocalAnalysis.QuasithinUnique.CharTwoInheritance
 import CFSG.LocalAnalysis.QuasithinUnique.CharTwoTransport
+import CFSG.Shared.LocalAnalysis.QuasithinUnique.CharTwoTransport
 
 public section
 
@@ -11,25 +12,11 @@ namespace CFSG.Quasithin.Ch3E213M
 
 open CFSG.Open CFSG.QuasithinUnique B6
 
-theorem mem_conjugate {K : Type*} [Group K] {A : Subgroup K} {g x : K} :
-    x ∈ CFSG.conjugate A g ↔ g * x * g⁻¹ ∈ A := by
-  show x ∈ conjSub g⁻¹ A ↔ _
-  rw [mem_conjSub, inv_inv]
-
-theorem map_conjugate_eq {K K' : Type*} [Group K] [Group K'] (f : K →* K') (A : Subgroup K)
-    (g : K) : (CFSG.conjugate A g).map f = CFSG.conjugate (A.map f) (f g) := by
-  ext x
-  constructor
-  · rintro ⟨_, ⟨a, ha, rfl⟩, rfl⟩
-    exact ⟨f a, ⟨a, ha, rfl⟩, by simp⟩
-  · rintro ⟨_, ⟨a, ha, rfl⟩, rfl⟩
-    exact ⟨g⁻¹ * a * g, ⟨a, ha, by simp⟩, by simp⟩
-
 variable {G : Type*} [Group G] {H : Subgroup G}
 
 theorem map_subtype_conjugate (A : Subgroup H) (x : H) :
     (CFSG.conjugate A x).map H.subtype = conjSub (x : G)⁻¹ (A.map H.subtype) := by
-  rw [map_conjugate_eq]
+  rw [GH74.GLS.Stage1.Thm2.Recip.IG327B.map_conjugate']
   rfl
 
 theorem map_subtype_inSubgroup_pCore (p : ℕ) (A : Subgroup H) :
@@ -63,16 +50,13 @@ theorem charTwo_map_subtype_of_isCharacteristicP {A : Subgroup H}
   have h : Subgroup.centralizer (CFSG.pCore 2 A : Set A) ≤ CFSG.pCore 2 A := hA
   assumption
 
-theorem isCharacteristicP_of_charTwo (h : CharTwo H) : CFSG.IsCharacteristicP 2 H :=
-  CFSG.QuasithinUnique.charTwo_iff_isCharacteristicP.mp h
-
 theorem map_subtype_iInf_conjugate (A I : Subgroup H) :
     (⨅ i ∈ I, CFSG.conjugate A i).map H.subtype = kerIn (A.map H.subtype) (I.map H.subtype) := by
   ext x
   constructor
   · rintro ⟨y, hy, rfl⟩ b ⟨i, hi, rfl⟩
     have hyi : y ∈ CFSG.conjugate A i := Subgroup.mem_iInf.1 (Subgroup.mem_iInf.1 hy i) hi
-    exact ⟨i * y * i⁻¹, mem_conjugate.1 hyi, by simp⟩
+    exact ⟨i * y * i⁻¹, GH74.Uniqueness.Bender.mem_conjugate_iff_mul_inv.1 hyi, by simp⟩
   · intro hx
     have hx1 := hx 1 (I.map H.subtype).one_mem
     rw [one_mul, inv_one, mul_one] at hx1
@@ -80,12 +64,12 @@ theorem map_subtype_iInf_conjugate (A I : Subgroup H) :
     refine ⟨y, Subgroup.mem_iInf.2 fun i => Subgroup.mem_iInf.2 fun hi => ?_, rfl⟩
     obtain ⟨a, ha, hae⟩ := hx (i : G) ⟨i, hi, rfl⟩
     have hae' : a = i * y * i⁻¹ := H.subtype_injective (by simpa using hae)
-    exact mem_conjugate.2 (hae' ▸ ha)
+    exact GH74.Uniqueness.Bender.mem_conjugate_iff_mul_inv.2 (hae' ▸ ha)
 
 theorem iInf_conjugate_eq_kerIn {K : Type*} [Group K] (A I : Subgroup K) :
     (⨅ i ∈ I, CFSG.conjugate A i) = kerIn A I := by
   ext x
-  simp only [Subgroup.mem_iInf, mem_kerIn, mem_conjugate]
+  simp only [Subgroup.mem_iInf, mem_kerIn, GH74.Uniqueness.Bender.mem_conjugate_iff_mul_inv]
 
 theorem map_subtype_kerIn (A I : Subgroup H) :
     (kerIn A I).map H.subtype = kerIn (A.map H.subtype) (I.map H.subtype) := by

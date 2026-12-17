@@ -5,6 +5,8 @@ public import CFSG.ClassicalInvolution.Q3.TL4LinkExit
 public import CFSG.ClassicalInvolution.Q3.TL4LinkE2Nbr
 public import CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.TwinIdentLie
 public import CFSG.ClassicalInvolution.Uniform.U4Quot
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
+import CFSG.Shared.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
 
 public section
 
@@ -39,7 +41,7 @@ theorem isSylow2In_of_typeR_le {X : Type} [Group X] [Finite X] {Φ : Set (Subgro
       have h2 := hΦ.twoGroup K hK
       rw [hKL'] at h2
       obtain ⟨m, hm⟩ := h2.exists_card_eq
-      rw [Nat.card_congr e'.toEquiv, S1916.sl23_card] at hm
+      rw [Nat.card_congr e'.toEquiv, sl23_card] at hm
       have h3 : 3 ∣ 2 ^ m := hm ▸ (by norm_num : 3 ∣ 24)
       have := Nat.Prime.dvd_of_dvd_pow Nat.prime_three h3
       omega
@@ -76,10 +78,10 @@ theorem lieKindSl23One_proved :
     have hs : s ^ 2 ^ k ∈ Subgroup.center (Matrix.SpecialLinearGroup (Fin 2) (ZMod 3)) :=
       hker (by rw [MonoidHom.mem_ker, map_pow, hx2])
     have h4 : s ^ 4 = 1 := by
-      rcases Uniform.U4.sl23_center_cases _ fun y => (Subgroup.mem_center_iff.mp hs y).symm with
+      rcases Q3T6.center_aux _ fun y => (Subgroup.mem_center_iff.mp hs y).symm with
         h | h
-      · exact S1916.sl23_pow_four_of_two_pow h
-      · refine S1916.sl23_pow_four_of_two_pow (k := k + 1) ?_
+      · exact sl23_pow_four_of_two_power h
+      · refine sl23_pow_four_of_two_power (k := k + 1) ?_
         rw [pow_succ, pow_mul, h]
         decide
     exact ⟨s, S1916.mem_sylow_sl23 P h4, rfl⟩

@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.Vol2.E2SevenPairN
 public import CFSG.Holt.Bender
+import CFSG.Shared.Quasithin.Background.A3StructureDefs_2
 
 public section
 

@@ -70,7 +70,7 @@ theorem le_of_forall_eq_mul_prod_of_isPGroup_three_of_perfect {K M₀ : Subgroup
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
   have hBP : ∀ i, B i ≤ pCoreOf 3 (⊤ : Subgroup X) := by
     intro i
-    have hsub : IsSubnormal (B i) ⊤ := A3.subnormal_top_iff.mpr (hBsub i)
+    have hsub : IsSubnormal (B i) ⊤ := IsSubnormal.top_iff.mpr (hBsub i)
     have h1 : B i ≤ pCoreOf 3 (B i) :=
       le_pCoreOf_of_le_normalizer 3 le_rfl Subgroup.le_normalizer (hB3 i)
     exact h1.trans (A4.pCoreOf_le_of_subnormal 3 hsub)

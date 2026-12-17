@@ -44,6 +44,9 @@ public import Mathlib.Tactic.Polynomial.Basic
 public import Mathlib.Tactic.ReduceModChar
 public import Mathlib.Topology.Sheaves.Init
 public import Std.Tactic.BVDecide.Normalize.Prop
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.RingTheory.Polynomial.Dickson
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -55,26 +58,9 @@ section Char2
 
 variable {E : Type*} [AddCommGroup E] [Module (ZMod 2) E]
 
-theorem e_add_self (x : E) : x + x = 0 := by
-  have h2 : (2 : ZMod 2) = 0 := by decide
-  rw [← two_smul (ZMod 2) x, h2, zero_smul]
-
-theorem e_neg (x : E) : -x = x := neg_eq_of_add_eq_zero_right (e_add_self x)
-
-theorem e_sub (x y : E) : x - y = x + y := by rw [sub_eq_add_neg, e_neg]
-
-theorem e_eq_of_add_eq_zero {x y : E} (h : x + y = 0) : x = y := by
-  have : x = -y := eq_neg_of_add_eq_zero_left h
-  rw [this, e_neg]
-
-theorem end_add_self (a : Module.End (ZMod 2) E) : a + a = 0 := by
-  ext x
-  simp only [LinearMap.add_apply, LinearMap.zero_apply]
-  exact e_add_self _
-
 theorem end_odd_nsmul (a : Module.End (ZMod 2) E) {n : ℕ} (hn : Odd n) : n • a = a := by
   obtain ⟨k, rfl⟩ := hn
-  rw [add_nsmul, mul_nsmul, two_nsmul, end_add_self, nsmul_zero, zero_add, one_nsmul]
+  rw [add_nsmul, mul_nsmul, two_nsmul, Quasithin.RonanF95.TwoInv.add_self_End, nsmul_zero, zero_add, one_nsmul]
 
 @[expose] def sub1 (s : E ≃ₗ[ZMod 2] E) : E →ₗ[ZMod 2] E :=
   (s : E →ₗ[ZMod 2] E) - LinearMap.id
@@ -84,14 +70,10 @@ theorem sub1_apply (s : E ≃ₗ[ZMod 2] E) (x : E) : sub1 s x = s x - x := rfl
 theorem sub1_apply' (s : E ≃ₗ[ZMod 2] E) (x : E) : sub1 s x = s x + x := by
   rw [sub1_apply, e_sub]
 
-theorem mul_self_apply {s : E ≃ₗ[ZMod 2] E} (hs : s * s = 1) (x : E) : s (s x) = x := by
-  have := congrArg (fun f : E ≃ₗ[ZMod 2] E => f x) hs
-  simpa using this
-
 theorem sub1_sub1 {s : E ≃ₗ[ZMod 2] E} (hs : s * s = 1) (x : E) : sub1 s (sub1 s x) = 0 := by
   rw [sub1_apply', sub1_apply', map_add, mul_self_apply hs]
   calc x + s x + (s x + x) = (x + x) + (s x + s x) := by abel
-    _ = 0 := by rw [e_add_self, e_add_self, add_zero]
+    _ = 0 := by rw [f2_add_self, f2_add_self, add_zero]
 
 theorem pow_apply_mem {v : E ≃ₗ[ZMod 2] E} (M : Submodule (ZMod 2) E)
     (hvM : ∀ x ∈ M, v x ∈ M) (n : ℕ) : ∀ x ∈ M, (v ^ n) x ∈ M := by
@@ -105,16 +87,11 @@ theorem pow_apply_mem {v : E ≃ₗ[ZMod 2] E} (M : Submodule (ZMod 2) E)
 
 theorem end_even_nsmul (a : Module.End (ZMod 2) E) {n : ℕ} (hn : Even n) : n • a = 0 := by
   obtain ⟨k, rfl⟩ := hn
-  rw [← two_mul, mul_nsmul, two_nsmul, end_add_self, nsmul_zero]
-
-theorem end_eq_of_add_eq_zero {a b : Module.End (ZMod 2) E} (h : a + b = 0) : a = b := by
-  have : a = -b := eq_neg_of_add_eq_zero_left h
-  rw [this]
-  exact neg_eq_of_add_eq_zero_right (end_add_self b)
+  rw [← two_mul, mul_nsmul, two_nsmul, Quasithin.RonanF95.TwoInv.add_self_End, nsmul_zero]
 
 theorem e_odd_nsmul (x : E) {n : ℕ} (hn : Odd n) : n • x = x := by
   obtain ⟨k, rfl⟩ := hn
-  rw [add_nsmul, mul_nsmul, two_nsmul, e_add_self, nsmul_zero, zero_add, one_nsmul]
+  rw [add_nsmul, mul_nsmul, two_nsmul, f2_add_self, nsmul_zero, zero_add, one_nsmul]
 
 end Char2
 
@@ -185,20 +162,20 @@ theorem finrank_half [Module.Finite (ZMod 2) E] {s v : E ≃ₗ[ZMod 2] E}
         calc w (s x) + w x + w m + (s x + x + m)
             = (s x + w (s x)) + (w x + x) + (w m + m) := by abel
           _ = w m + m + (w m + m) := by rw [h3, h1]
-          _ = 0 := by rw [e_add_self]
-      exact e_eq_of_add_eq_zero h4
+          _ = 0 := by rw [f2_add_self]
+      exact eq_of_add_eq_zero_V h4
     have hu0 : (s x : E) + x + m = 0 :=
       hwfpf _ (M.add_mem (M.add_mem (hsM x x.2) x.2) hmM) hu
     refine ⟨x, x.2, ?_⟩
     rw [sub1_apply']
-    exact e_eq_of_add_eq_zero (show ((s x : E) + x) + m = 0 from hu0)
+    exact eq_of_add_eq_zero_V (show ((s x : E) + x) + m = 0 from hu0)
   have heq : M ⊓ LinearMap.ker (sub1 s) = M.map (sub1 s) := by
     apply le_antisymm
     · rintro m ⟨hmM, hmk⟩
       have hsm : s m = m := by
         have hmk' : sub1 s m = 0 := LinearMap.mem_ker.1 hmk
         rw [sub1_apply'] at hmk'
-        exact e_eq_of_add_eq_zero hmk'
+        exact eq_of_add_eq_zero_V hmk'
       obtain ⟨x, hxM, hx⟩ := key m hmM hsm
       exact ⟨x, hxM, hx⟩
     · rintro _ ⟨x, hxM, rfl⟩
@@ -265,7 +242,7 @@ theorem sum_le_finrank_range_sub1 [Module.Finite (ZMod 2) E] (s : E ≃ₗ[ZMod 
     rintro _ ⟨x, ⟨y, rfl⟩, rfl⟩
     refine ⟨s y - y, ?_⟩
     have := congrArg (fun f : Module.End (ZMod 2) E => f y) (hcomm i hi)
-    simp only [mul_apply_eq_comp, LinearEquiv.coe_coe] at this
+    simp only [mul_apply_eq_comp, LinearEquiv.coe_toLinearMap] at this
     rw [sub1_apply, map_sub, ← this]
   have h1 := finrank_biSup_eq_sum S π hπ horth Y hY
   have h2 : (⨆ i ∈ S, Y i : Submodule (ZMod 2) E) ≤ LinearMap.range (sub1 s) := by
@@ -425,18 +402,18 @@ theorem lineProj_mul_self (u : K × K) : lineProj ρ u * lineProj ρ u = linePro
   unfold lineProj
   rw [add_mul, mul_add, mul_add, lineSum_mul_self h hodd, lineSum_mul_fullSum h hodd,
     fullSum_mul_lineSum h hodd, fullSum_mul_self h hodd]
-  simp only [end_add_self, add_zero]
+  simp only [Quasithin.RonanF95.TwoInv.add_self_End, add_zero]
 
 theorem lineProj_mul_of_indep {u v : K × K} (hd : det2 u v ≠ 0) :
     lineProj ρ u * lineProj ρ v = 0 := by
   unfold lineProj
   rw [add_mul, mul_add, mul_add, lineSum_mul_lineSum h hd, lineSum_mul_fullSum h hodd,
     fullSum_mul_lineSum h hodd, fullSum_mul_self h hodd]
-  simp only [end_add_self, add_zero]
+  simp only [Quasithin.RonanF95.TwoInv.add_self_End, add_zero]
 
 theorem fullSum_mul_lineProj (u : K × K) : fullSum ρ * lineProj ρ u = 0 := by
   unfold lineProj
-  rw [mul_add, fullSum_mul_lineSum h hodd, fullSum_mul_self h hodd, end_add_self]
+  rw [mul_add, fullSum_mul_lineSum h hodd, fullSum_mul_self h hodd, Quasithin.RonanF95.TwoInv.add_self_End]
 
 omit hodd in
 theorem opE_mul_lineProj (k : K) (u : K × K) : opE ρ (k • u) * lineProj ρ u = lineProj ρ u := by
@@ -522,7 +499,7 @@ theorem exists_lineProj_ne (hfaith : ∀ x, ρ x = 1 → x = 0) :
   push Not at hcon
   have hsum := sum_lineProj_rep h hodd
   rw [Finset.sum_eq_zero fun o _ => hcon o] at hsum
-  have h1 : fullSum ρ = 1 := (end_eq_of_add_eq_zero hsum.symm)
+  have h1 : fullSum ρ = 1 := (Quasithin.RonanF95.TwoInv.eq_of_add_eq_zero_End hsum.symm)
   have h2 : opE ρ (1, 0) = 1 := by
     calc opE ρ (1, 0) = opE ρ (1, 0) * fullSum ρ := by rw [h1, mul_one]
       _ = fullSum ρ := opE_mul_fullSum h _
@@ -637,7 +614,7 @@ theorem conj_ne_zero {g : E ≃ₗ[ZMod 2] E} {P : Module.End (ZMod 2) E} (hP : 
   apply hP
   ext x
   have := LinearMap.congr_fun h0 (g x)
-  simp only [mul_apply_eq_comp, LinearEquiv.coe_coe, LinearMap.zero_apply] at this
+  simp only [mul_apply_eq_comp, LinearEquiv.coe_toLinearMap, LinearMap.zero_apply] at this
   have h1 : g⁻¹ (g x) = x := by
     rw [← mul_apply_eq_comp, inv_mul_cancel]; rfl
   rw [h1] at this

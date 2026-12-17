@@ -13,15 +13,11 @@ namespace CFSG.GroupTheory.SmallFixedTwoGroup
 open Subgroup
 open CFSG.GH74.GLS.Stage1.Thm6.Sec13
 
-private theorem mem_zpowers_iff_of_mul_self_eq_one {T : Type*} [Group T] {z s : T}
-    (hz2 : z * z = 1) : s ∈ zpowers z ↔ s = 1 ∨ s = z :=
-  mem_zpowers_involution hz2
-
 private theorem mul_comm_of_normal_zpowers {T : Type*} [Group T] {z : T} [(zpowers z).Normal]
     (hz2 : z * z = 1) (hz1 : z ≠ 1) (g : T) : g * z = z * g := by
   have hconj : g * z * g⁻¹ ∈ zpowers z :=
     (inferInstance : (zpowers z).Normal).conj_mem z (mem_zpowers z) g
-  rcases (mem_zpowers_iff_of_mul_self_eq_one hz2).1 hconj with h | h
+  rcases (GH74.GLS.Stage1.Thm6.Sec13.mem_zpowers_involution hz2).1 hconj with h | h
   · exfalso
     have hz : z = 1 := by
       calc z = g⁻¹ * (g * z * g⁻¹) * g := by group
@@ -55,7 +51,7 @@ omit [Finite T] in
 theorem mk_ne_one_of_ne {s : T} (hz2 : z * z = 1) (hs1 : s ≠ 1) (hsz : s ≠ z) :
     (QuotientGroup.mk s : T ⧸ zpowers z) ≠ 1 := by
   intro h
-  rcases (mem_zpowers_iff_of_mul_self_eq_one hz2).1 ((QuotientGroup.eq_one_iff s).1 h) with
+  rcases (GH74.GLS.Stage1.Thm6.Sec13.mem_zpowers_involution hz2).1 ((QuotientGroup.eq_one_iff s).1 h) with
     h1 | hz
   · exact hs1 h1
   · exact hsz hz
@@ -74,7 +70,7 @@ theorem mk_notMem_center (h32 : 32 ≤ Nat.card T) (hz2 : z * z = 1) (hz1 : z �
       rw [hcen]
       group
     have hmem' : s⁻¹ * (g * s * g⁻¹) ∈ zpowers z := (QuotientGroup.eq).1 heq
-    rcases (mem_zpowers_iff_of_mul_self_eq_one hz2).1 hmem' with h1 | hz
+    rcases (GH74.GLS.Stage1.Thm6.Sec13.mem_zpowers_involution hz2).1 hmem' with h1 | hz
     · left
       calc g * s * g⁻¹ = s * (s⁻¹ * (g * s * g⁻¹)) := by group
         _ = s * 1 := by rw [h1]

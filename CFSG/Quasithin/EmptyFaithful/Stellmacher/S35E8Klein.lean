@@ -19,15 +19,6 @@ namespace S35.E8
 
 variable {G : Type} [Group G] [Finite G] {H M S : Subgroup G} {δ : Geo H M}
 
-omit [Finite G] in
-theorem act_one_apply (w : orth.W) : orth.act (1 : Perm (Fin 5)) w = w := by
-  rw [map_one]; rfl
-
-omit [Finite G] in
-theorem act_mul_apply' (a b : Perm (Fin 5)) (w : orth.W) :
-    orth.act (a * b) w = orth.act a (orth.act b w) := by
-  rw [map_mul]; rfl
-
 theorem goal_of_klein (hS : Sit H M S) (hδ : vtype δ = false) (c : Ch.Chart δ)
     {Y Vb : Subgroup G} (hY : Y ≤ stab δ) (hV : Vb ≤ stab δ) {v₀ : G} (hv₀ : v₀ ∈ Vb)
     (ht : th c v₀ = swap 0 1) {s : Perm (Fin 5)} (hs : DS (swap 0 1) s)

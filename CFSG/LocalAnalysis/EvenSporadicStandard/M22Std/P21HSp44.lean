@@ -2,6 +2,7 @@ module
 
 public import CFSG.RankThree.PartTwo.Sec4.T444.Item434SmallTwoOtherSp44
 public import CFSG.ClassicalInvolution.SmallCases.UpgradeCoverClassical
+import CFSG.Mathlib.FieldTheory.Finite.GaloisField
 
 public section
 
@@ -89,7 +90,7 @@ end Torus
 
 theorem exists_unit_gf4 : ∃ ω : (GaloisField 2 2)ˣ, ω ≠ 1 ∧ ω⁻¹ ≠ ω := by
   have : Nontrivial (GaloisField 2 2)ˣ :=
-    Finite.one_lt_card_iff_nontrivial.1 (by rw [card_units_gf4]; norm_num)
+    Finite.one_lt_card_iff_nontrivial.1 (by rw [Quasithin.F112R.St84.Sp44.card_units_galoisField]; norm_num)
   obtain ⟨ω, hω⟩ := exists_ne (1 : (GaloisField 2 2)ˣ)
   refine ⟨ω, hω, fun h => hω ?_⟩
   have h2 : ω * ω = 1 := by
@@ -107,7 +108,7 @@ theorem torus_mem_of_commute_gf4 {v : StatedSp 2 (GaloisField 2 2)}
 theorem nonempty_mulEquiv_statedSp44 {E : Type} [Group E] (h : Blueprint.LieModel E .PSp 2 2 2) :
     Nonempty (E ≃* StatedSp 2 (GaloisField 2 2)) := by
   have hc : StatedClassicalModel E .PSp 2 2 2 :=
-    CFSG.LieType.Steinberg.statedClassicalModel_of_lieModel (by decide) h
+    ComponentClassification.HarrisLit.T1.F3FG.lieModel_classical (by decide) h
   obtain ⟨-, K, _, _, hK, ⟨e⟩⟩ := id hc
   let _ : Fintype K := Fintype.ofFinite K
   let _ : Fintype (GaloisField 2 2) := Fintype.ofFinite _

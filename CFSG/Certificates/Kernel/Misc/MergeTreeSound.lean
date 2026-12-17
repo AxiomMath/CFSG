@@ -3,6 +3,8 @@ module
 public import Certificates.Data.Kernel.Misc.MergeTree
 public import CFSG.Certificates.InvariantMerge
 public import CFSG.Certificates.Kernel.Spor.Loops
+import CFSG.Init.Prelude
+import CFSG.Mathlib.Data.Bool.Basic
 
 public section
 
@@ -10,25 +12,6 @@ namespace CFSG.KC.MTree
 
 open CFSG.KC.Enum CFSG.Certificates
 open CFSG.KS (mask bAnd_iff allN_spec)
-
-theorem strictB_eq (y : Nat) (k : Nat → Bool) : strictB y k = k y := by
-  cases y <;> rfl
-
-theorem strictN_eq (y : Nat) (k : Nat → Nat) : strictN y k = k y := by
-  cases y <;> rfl
-
-theorem bIf_false {c t e : Bool} (hc : c = false) (h : bIf(c, t, e) = true) : e = true := by
-  subst hc
-  exact h
-
-theorem bIf_true {c t e : Bool} (hc : c = true) (h : bIf(c, t, e) = true) : t = true := by
-  subst hc
-  exact h
-
-theorem beq_false {a c : Nat} (h : a ≠ c) : Nat.beq a c = false := by
-  cases e : Nat.beq a c
-  · rfl
-  · exact absurd (Nat.eq_of_beq_eq_true e) h
 
 theorem pairEq_spec {a c p q : Nat} (h : pairEq a c p q = true) :
     (a = p ∧ c = q) ∨ (a = q ∧ c = p) := by
@@ -42,27 +25,19 @@ theorem pairEq_spec {a c p q : Nat} (h : pairEq a c p q = true) :
       · cases h2 : Nat.beq c q
         · rfl
         · exact absurd ⟨Nat.eq_of_beq_eq_true h1, Nat.eq_of_beq_eq_true h2⟩ e1
-    obtain ⟨h3, h4⟩ := (bAnd_iff _ _).1 (bIf_false h0 h)
+    obtain ⟨h3, h4⟩ := (bAnd_iff _ _).1 (bif_f h0 h)
     exact ⟨Nat.eq_of_beq_eq_true h3, Nat.eq_of_beq_eq_true h4⟩
 
 variable {n m w : ℕ} {S : Fin m → Equiv.Perm (Fin n)} {b x : Fin n}
   {L : List (Fin m × Fin n × Fin n)}
 
 theorem rel_equivalence : ∀ k, Equivalence (mergeRel S b x L k)
-  | 0 => Relation.EqvGen.is_equivalence _
+  | 0 => Relation.EqvGen.equivalence _
   | k + 1 => by
     unfold mergeRel
     split
-    · exact Relation.EqvGen.is_equivalence _
+    · exact Relation.EqvGen.equivalence _
     · exact rel_equivalence k
-
-theorem rel_succ {k : ℕ} {a c : Fin n} (h : mergeRel S b x L k a c) :
-    mergeRel S b x L (k + 1) a c := by
-  rcases hk : L[k]? with _ | ⟨i, u, v⟩
-  · simp only [mergeRel, hk]
-    exact h
-  · simp only [mergeRel, hk]
-    exact Relation.EqvGen.rel _ _ (Or.inl h)
 
 theorem rel_mono {k k' : ℕ} (hk : k ≤ k') {a c : Fin n} (h : mergeRel S b x L k a c) :
     mergeRel S b x L k' a c := by
@@ -81,15 +56,15 @@ theorem edge_rel (hS : ∀ (i : Fin m) (y : Fin n), pg w (mask w) (GP i) y = (S 
     ∃ hq : par p < n, tim p ≤ nI ∧ dep p = dep (par p) + 1 ∧
       mergeRel S b x L (tim p) ⟨p, hp⟩ ⟨par p, hq⟩ := by
   unfold edgeOK at he
-  have he1 := bIf_false (beq_false hpr) he
-  rw [strictB_eq, strictB_eq] at he1
+  have he1 := bif_f (nbeqF hpr) he
+  rw [C690.gcSB, C690.gcSB] at he1
   obtain ⟨hq, he2⟩ := (bAnd_iff _ _).1 he1
   obtain ⟨hd, he3⟩ := (bAnd_iff _ _).1 he2
   have hq' : par p < n := Nat.blt_eq.mp hq
   refine ⟨hq', ?_⟩
   have hd' : dep p = dep (par p) + 1 := Nat.eq_of_beq_eq_true hd
   by_cases ht : tim p = 0
-  · have hpe := pairEq_spec (bIf_true (by rw [ht]; rfl) he3)
+  · have hpe := pairEq_spec (KS.Raw.bIf_of_true (by rw [ht]; rfl) he3)
     refine ⟨by omega, hd', ?_⟩
     rw [ht]
     rcases hpe with ⟨e1, e2⟩ | ⟨e1, e2⟩
@@ -101,9 +76,9 @@ theorem edge_rel (hS : ∀ (i : Fin m) (y : Fin n), pg w (mask w) (GP i) y = (S 
       have ec : (⟨par p, hq'⟩ : Fin n) = b := Fin.ext e2
       rw [ea, ec]
       exact Relation.EqvGen.symm _ _ (Relation.EqvGen.rel _ _ ⟨rfl, rfl⟩)
-  · have he4 := bIf_false (beq_false ht) he3
+  · have he4 := bif_f (nbeqF ht) he3
     obtain ⟨hle, he5⟩ := (bAnd_iff _ _).1 he4
-    rw [strictB_eq, strictB_eq] at he5
+    rw [C690.gcSB, C690.gcSB] at he5
     have hle' : tim p ≤ nI := Nat.le_of_ble_eq_true hle
     refine ⟨hle', hd', ?_⟩
     have hk : tim p - 1 < L.length := by omega
@@ -141,10 +116,10 @@ theorem topK_rel (hS : ∀ (i : Fin m) (y : Fin n), pg w (mask w) (GP i) y = (S 
       exact ⟨hp, (rel_equivalence k).refl _⟩
     · have hpr : p ≠ root := fun h => hc (by rw [h, Nat.beq_refl])
       have hc' : ¬ Nat.blt k (tim p) = true := by
-        rw [beq_false hpr] at hc
+        rw [nbeqF hpr] at hc
         exact hc
       have htk : tim p ≤ k := Nat.le_of_not_lt fun h => hc' (Nat.blt_eq.mpr h)
-      rw [e, Bool.eq_false_iff.2 hc, strictN_eq]
+      rw [e, Bool.eq_false_iff.2 hc, KS.QMdlK.strictN_q]
       obtain ⟨hq, -, -, hrel⟩ := edge_rel hS hL hI hp hpr (hall p hp)
       obtain ⟨ht, hrel'⟩ := topK_rel hS hL hI hall k fuel (par p) hq
       exact ⟨ht, (rel_equivalence k).trans (rel_mono htk hrel) hrel'⟩

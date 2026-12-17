@@ -6,6 +6,13 @@ import CFSG.LocalAnalysis.RankThreeCoreUniqueness.LocalCore
 import CFSG.Milestones.OO_odd_order_solvable
 public import CFSG.Goldschmidt.StatementsG
 public import CFSG.LocalAnalysis.ComponentClassification.Quasisimple
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.Algebra.Group.Int.Units
+import CFSG.Shared.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.ThirdParty.QiuzhenCFSG.FeitThompson.FinalTheorem
 
 public section
 
@@ -13,16 +20,6 @@ namespace CFSG.Goldschmidt
 
 open CFSG.Open CFSG.ComponentClassification
 open scoped commutatorElement
-
-theorem isSubnormal_map {G G' : Type*} [Group G] [Group G'] (f : G →* G') {H K : Subgroup G}
-    (h : CFSG.Open.IsSubnormal H K) : CFSG.Open.IsSubnormal (H.map f) (K.map f) :=
-  h.map f
-
-theorem isSubnormal_of_subgroupOf {G : Type*} [Group G] {H K : Subgroup G} (hHK : H ≤ K)
-    (h : (H.subgroupOf K).IsSubnormal) : CFSG.Open.IsSubnormal H K := by
-  have h1 := isSubnormal_map K.subtype (Components.chain_of_mathlib_subnormal h)
-  rwa [Subgroup.map_subgroupOf_eq_of_le hHK, ← MonoidHom.range_eq_map,
-    Subgroup.range_subtype] at h1
 
 section TwoElements
 
@@ -33,7 +30,7 @@ theorem mem_of_mem_sup_of_odd {L O : Subgroup G} (hO : Odd (Nat.card O))
     (hk : x ^ 2 ^ k = 1) : x ∈ L := by
   have hLN : L ≤ Subgroup.normalizer (O : Set G) := by
     intro l hl
-    apply mem_normalizer_of_conj_mem
+    apply mem_normalizer_of_forall
     intro o ho
     rw [hLO l hl o ho, mul_inv_cancel_right]
     exact ho
@@ -56,12 +53,6 @@ end TwoElements
 section Component
 
 variable {G : Type} [Group G] [Finite G]
-
-theorem odd_card_goldschmidtOddCore (H : Type*) [Group H] [Finite H] :
-    Odd (Nat.card (goldschmidtOddCore H)) := by
-  have := CFSG.pPrimeCore_coprime_card (p := 2) (G := H)
-  rw [goldschmidtOddCore_eq_pPrimeCore]
-  exact Nat.coprime_two_left.mp this
 
 theorem component_barOf {H A L : Subgroup G}
     (hL : GorensteinWalter.IsComponentOf L (normalClosureIn H A)) :
@@ -100,7 +91,7 @@ theorem component_barOf {H A L : Subgroup G}
       ⟨⟨hLq.2.1⟩, hLq.2.2, CFSG.Walter.IsQuasisimple.exists_mul_ne_mul hLq⟩
     exact CFSG.LocalCores.isQuasisimple_of_mulEquiv eL.symm hLq'
   have hL'comp : CFSG.IsComponent L' := ⟨hL'q, hL'sub⟩
-  have hOodd := odd_card_goldschmidtOddCore H
+  have hOodd := CGT.Timmesfeld75.odd_card_goldschmidtOddCore H
   have hOsol : Group.IsSolvable (goldschmidtOddCore H) := CFSG.Milestones.odd_order_solvable hOodd
   have hOcomm : ⁅L', goldschmidtOddCore H⁆ = ⊥ :=
     (CFSG.LocalCores.component_solvable_centralizer hOsol
@@ -113,12 +104,12 @@ theorem component_barOf {H A L : Subgroup G}
     rw [hOcomm, Subgroup.mem_bot, commutatorElement_eq_one_iff_mul_comm] at h1
     exact congrArg Subtype.val h1
   refine ⟨hLH, hLO, Subgroup.map_mono hL'K', ?_, ?_⟩
-  · exact isSubnormal_map (QuotientGroup.mk' (goldschmidtOddCore H))
-      (isSubnormal_of_subgroupOf hL'K' hsubL'K')
+  · exact IsSubnormal.map (QuotientGroup.mk' (goldschmidtOddCore H))
+      (GH74.GLS.Stage2.Signalizer.Odd87.open_isSubnormal_of_subnormal hL'K' hsubL'K')
   · have hnot : ¬ L' ≤ (QuotientGroup.mk' (goldschmidtOddCore H)).ker := by
       rw [QuotientGroup.ker_mk']
       intro hle
-      have h2 : 2 ∣ Nat.card L := CFSG.Walter.IsQuasisimple.two_dvd_card hLq
+      have h2 : 2 ∣ Nat.card L := GorensteinWalter.quasisimple_even_card hLq
       have h3 : Nat.card L' ∣ Nat.card (goldschmidtOddCore H) := Subgroup.card_dvd_of_le hle
       rw [Nat.card_congr eL.toEquiv] at h3
       exact (Nat.not_even_iff_odd.mpr hOodd) (even_iff_two_dvd.mpr (h2.trans h3))
@@ -137,29 +128,6 @@ theorem preOf_barOf {H L : Subgroup G} (hLH : L ≤ H) :
   rw [preOf, barOf, Subgroup.comap_map_eq, QuotientGroup.ker_mk', Subgroup.map_sup,
     Subgroup.map_subgroupOf_eq_of_le hLH]
   rfl
-
-theorem le_normalizer_map_subtype {M : Subgroup G} (X : Subgroup M) [X.Normal] :
-    M ≤ Subgroup.normalizer ((X.map M.subtype : Subgroup G) : Set G) := by
-  intro m hm
-  rw [Subgroup.mem_normalizer_iff]
-  intro x
-  constructor
-  · rintro ⟨x', hx', rfl⟩
-    refine ⟨⟨m, hm⟩ * x' * ⟨m, hm⟩⁻¹, Subgroup.Normal.conj_mem x' hx' _, ?_⟩
-    simp
-  · rintro ⟨x', hx', hxe⟩
-    have hx : x ∈ M := by
-      have : x = m⁻¹ * (m * x * m⁻¹) * m := by group
-      rw [this, ← hxe]
-      exact M.mul_mem (M.mul_mem (M.inv_mem hm) x'.2) hm
-    refine ⟨⟨x, hx⟩, ?_, rfl⟩
-    have h1 := Subgroup.Normal.conj_mem x' hx' (⟨m, hm⟩ : M)⁻¹
-    have h2 : (⟨m, hm⟩ : M)⁻¹ * x' * (⟨m, hm⟩ : M)⁻¹⁻¹ = ⟨x, hx⟩ := by
-      apply Subtype.ext
-      simp only [Subgroup.coe_mul, Subgroup.coe_inv, inv_inv]
-      rw [show (x' : G) = m * x * m⁻¹ from hxe]
-      group
-    rwa [h2] at h1
 
 end Lemmas
 
@@ -215,8 +183,8 @@ theorem isGoldType_of_top (hP : CFSG.Open.IsQuasisimple P)
       have hψz1 : ψ z ≠ 1 := by
         rw [hψdef, QuotientGroup.mk'_apply, Ne, QuotientGroup.eq_one_iff]
         intro hzO
-        exact hz1 (eq_one_of_pow_two_pow_eq_one (odd_card_goldschmidtOddCore P) hzO
-          (k := 1) (by rw [pow_one]; exact hz2))
+        exact hz1 (eq_one_of_two_elem (CGT.Timmesfeld75.odd_card_goldschmidtOddCore P) hzO
+          (a := 1) (by rw [pow_one]; exact hz2))
       have hord : orderOf (⟨ψ z, hψz⟩ : Subgroup.center Q) = 2 := by
         rw [← Subgroup.orderOf_coe]
         exact orderOf_eq_prime (by rw [← map_pow, hz2, map_one]) hψz1
@@ -246,10 +214,10 @@ theorem sstar_facts {K L B T : Subgroup G} (hK : K = L) (hLqO : CFSG.Open.IsQuas
   subst hK
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   have hOK : goldschmidtOddCore K ≤ Subgroup.center K := by
-    rcases Quasisimple.normal_le_center_or_eq_top hLqO (goldschmidtOddCore K) with h1 | h1
+    rcases LieType.SeitzGeneration.ExcHigh.normal_central_or_top_of_isQuasisimple hLqO (goldschmidtOddCore K) with h1 | h1
     · exact h1
     · exfalso
-      have h3 := odd_card_goldschmidtOddCore K
+      have h3 := CGT.Timmesfeld75.odd_card_goldschmidtOddCore K
       rw [h1, Subgroup.card_top] at h3
       exact (Nat.not_even_iff_odd.mpr h3) (even_iff_two_dvd.mpr hL2)
   refine ⟨?_, ?_⟩
@@ -276,15 +244,15 @@ theorem sstar_facts {K L B T : Subgroup G} (hK : K = L) (hLqO : CFSG.Open.IsQuas
     have ha'2 : a' ^ 2 = 1 := Subtype.ext (by simpa using hB2 _ ha')
     have hcomm' : Commute a'⁻¹ z := (Subgroup.mem_center_iff.mp hz a'⁻¹)
     have hw2 : (a'⁻¹ * z) ^ 2 ^ (1 + k) = 1 :=
-      pow_two_pow_mul_eq_one hcomm' (by rw [pow_one, inv_pow, ha'2, inv_one]) hk
-    have h1 := eq_one_of_pow_two_pow_eq_one (odd_card_goldschmidtOddCore K) hw hw2
+      two_elt_mul hcomm' (by rw [pow_one, inv_pow, ha'2, inv_one]) hk
+    have h1 := eq_one_of_two_elem (CGT.Timmesfeld75.odd_card_goldschmidtOddCore K) hw hw2
     rw [inv_mul_eq_one] at h1
     rw [← h1]
     exact ha'
   · have hQq : CFSG.Open.IsQuasisimple (K ⧸ goldschmidtOddCore K) :=
       Quasisimple.central_quotient hLqO _ hOK
     have htop : IsComponentOf (⊤ : Subgroup (K ⧸ goldschmidtOddCore K)) ⊤ :=
-      ⟨le_rfl, CFSG.Open.IsSubnormal.refl ⊤, Components.quasisimple_of_equiv Subgroup.topEquiv hQq⟩
+      ⟨le_rfl, CFSG.Open.IsSubnormal.refl ⊤, Open.IsQuasisimple.of_mulEquiv Subgroup.topEquiv hQq⟩
     exact isGoldType_of_top hLqO hOK (htype ⊤ htop)
 
 end SStarFacts
@@ -303,14 +271,14 @@ theorem exists_g36Hyp (h31 : S_G31) {H A L : Subgroup G} (hS : IsSStarIn H A)
   have hLq : GorensteinWalter.IsQuasisimple L := hL.2.2
   have hLqO : CFSG.Open.IsQuasisimple L := ⟨hLq.2.1, hLq.2.2⟩
   have hperf : Group.IsPerfect L := ⟨hLq.2.1⟩
-  have hL2 : 2 ∣ Nat.card L := CFSG.Walter.IsQuasisimple.two_dvd_card hLq
+  have hL2 : 2 ∣ Nat.card L := GorensteinWalter.quasisimple_even_card hLq
   obtain ⟨hSM, hMeq, hAdec⟩ := (h31 G H A hS).1 (barOf H L) hLbar
   rw [preOf_barOf hLH] at hSM hMeq hAdec
   set O := oddCoreOf H with hOdef
   set M := L ⊔ O with hMdef
   have hOodd : Odd (Nat.card O) := by
     rw [hOdef, oddCoreOf, Subgroup.card_map_of_injective H.subtype_injective]
-    exact odd_card_goldschmidtOddCore H
+    exact CGT.Timmesfeld75.odd_card_goldschmidtOddCore H
   have hAcomm : ∀ a ∈ A, ∀ b ∈ A, a * b = b * a := fun a ha b hb =>
     congrArg Subtype.val (hE.1.is_comm.comm (⟨a, ha⟩ : A) ⟨b, hb⟩)
   have hAM : A ⊓ M = A ⊓ L := by
@@ -371,7 +339,7 @@ theorem exists_g36Hyp (h31 : S_G31) {H A L : Subgroup G} (hS : IsSStarIn H A)
     set X := A ⊓ preOf H (Subgroup.centralizer (barOf H L : Set (H ⧸ goldschmidtOddCore H)))
     have hnorm : X ≤ Subgroup.normalizer ((A ⊓ L : Subgroup G) : Set G) := by
       intro x hx
-      apply mem_normalizer_of_conj_mem
+      apply mem_normalizer_of_forall
       intro b hb
       rw [hAcomm x hx.1 b hb.1, mul_inv_cancel_right]
       exact hb
@@ -383,12 +351,12 @@ theorem exists_g36Hyp (h31 : S_G31) {H A L : Subgroup G} (hS : IsSStarIn H A)
   have hMnormL : M ≤ Subgroup.normalizer (L : Set G) := by
     apply sup_le Subgroup.le_normalizer
     intro o ho
-    apply mem_normalizer_of_conj_mem
+    apply mem_normalizer_of_forall
     intro l hl
     rw [← hLO l hl o ho, mul_inv_cancel_right]
     exact hl
   set N := normalClosureIn M (A ⊓ M) with hNdef
-  have hNnorm : M ≤ Subgroup.normalizer (N : Set G) := le_normalizer_map_subtype _
+  have hNnorm : M ≤ Subgroup.normalizer (N : Set G) := burnsideA315y_le_normalizer_map _
   have hNL : N ≤ L := by
     have hLMn : (L.subgroupOf M).Normal :=
       (Subgroup.normal_subgroupOf_iff_le_normalizer le_sup_left).mpr hMnormL
@@ -405,7 +373,7 @@ theorem exists_g36Hyp (h31 : S_G31) {H A L : Subgroup G} (hS : IsSStarIn H A)
     intro hNc
     have hNM : N ≤ M := Subgroup.map_subtype_le _
     have hOMn : M ≤ Subgroup.normalizer ((oddCoreOf M : Subgroup G) : Set G) :=
-      le_normalizer_map_subtype _
+      burnsideA315y_le_normalizer_map _
     have hsup : goldschmidtOddCore M ⊔ N.subgroupOf M = ⊤ := by
       rw [eq_top_iff]
       intro m _
@@ -437,12 +405,12 @@ theorem exists_g36Hyp (h31 : S_G31) {H A L : Subgroup G} (hS : IsSStarIn H A)
     have h3 : Nat.card (L.subgroupOf M) ∣ Nat.card (goldschmidtOddCore M) :=
       Subgroup.card_dvd_of_le (hL'le.trans hcomm)
     rw [Nat.card_congr (Subgroup.subgroupOfEquivOfLe (le_sup_left : L ≤ M)).toEquiv] at h3
-    exact (Nat.not_even_iff_odd.mpr (odd_card_goldschmidtOddCore M))
+    exact (Nat.not_even_iff_odd.mpr (CGT.Timmesfeld75.odd_card_goldschmidtOddCore M))
       (even_iff_two_dvd.mpr (hL2.trans h3))
   have hN : N = L := by
     have hNLn : (N.subgroupOf L).Normal :=
       (Subgroup.normal_subgroupOf_iff_le_normalizer hNL).mpr (le_sup_left.trans hNnorm)
-    rcases Quasisimple.normal_le_center_or_eq_top hLqO (N.subgroupOf L) with hc | htop
+    rcases LieType.SeitzGeneration.ExcHigh.normal_central_or_top_of_isQuasisimple hLqO (N.subgroupOf L) with hc | htop
     · refine (hcontra fun x hx l hl => ?_).elim
       have := Subgroup.mem_center_iff.mp
         (hc (show (⟨x, hNL hx⟩ : L) ∈ N.subgroupOf L from hx)) ⟨l, hl⟩
@@ -458,7 +426,7 @@ theorem exists_g36Hyp (h31 : S_G31) {H A L : Subgroup G} (hS : IsSStarIn H A)
     have hZLL : ZL ≤ L := Subgroup.map_subtype_le _
     have hZLnorm : M ≤ Subgroup.normalizer (ZL : Set G) := by
       intro m hm
-      apply mem_normalizer_of_conj_mem
+      apply mem_normalizer_of_forall
       rintro _ ⟨z, hz, rfl⟩
       have hmz : m * (z : G) * m⁻¹ ∈ L := (Subgroup.mem_normalizer_iff.mp (hMnormL hm) z).mp z.2
       refine ⟨⟨_, hmz⟩, Subgroup.mem_center_iff.mpr fun l => Subtype.ext ?_, rfl⟩

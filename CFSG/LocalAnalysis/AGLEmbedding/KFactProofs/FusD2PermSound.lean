@@ -59,7 +59,7 @@ theorem fusionGenerationOf_of_check {n : ℕ} {G : Subgroup (Equiv.Perm (Fin n))
     (hp : D.p.Prime) (ha : TabRep D.aT a) (hb : TabRep D.bT b) (h : check D = true) :
     FusionGenerationOf ↥G D.p := by
   subst hn
-  simp only [check, Bool.and_eq_true, beq_iff_eq, allBelow_eq_true, Bool.not_eq_true',
+  simp only [check, Bool.and_eq_true, beq_iff_eq, KS.BfsReplay.allBelow_iff, Bool.not_eq_true',
     beq_eq_false_iff_ne, ne_eq] at h
   obtain ⟨⟨⟨⟨⟨⟨⟨⟨⟨hinv, hinvg⟩, hxp⟩, hyp⟩, hcomm⟩, hx1⟩, hlen⟩, hfus⟩, hwA⟩, hwB⟩ := h
   set S : List (Equiv.Perm (Fin D.n)) := [a, b] with hSdef
@@ -142,7 +142,7 @@ theorem fusionGenerationOf_of_check {n : ℕ} {G : Subgroup (Equiv.Perm (Fin n))
     have hj' : j < (gT D).size := by rw [hsize]; simpa [hS'def] using hj
     have hf := hfus
     unfold fusOK at hf
-    simp only [allBelow_eq_true, Bool.and_eq_true, Bool.not_eq_true', beq_eq_false_iff_ne,
+    simp only [KS.BfsReplay.allBelow_iff, Bool.and_eq_true, Bool.not_eq_true', beq_eq_false_iff_ne,
       beq_iff_eq] at hf
     obtain ⟨hne, heq⟩ := hf j hj'
     generalize hd : D.fd.getD j (0, 0, 0, 0) = d at hne heq

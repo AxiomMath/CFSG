@@ -4,6 +4,9 @@ public import CFSG.Sporadic.HN.Local.InvolutionClasses
 public import CFSG.Sporadic.HN.Commutant
 public import CFSG.Blueprint.NativeSporadic
 import all CFSG.Blueprint.NativeSporadic
+import CFSG.Mathlib.Algebra.Group.Conj
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
+import Certificates.Kernel.HNLocal.Fix
 
 public section
 
@@ -15,30 +18,13 @@ noncomputable def hnEquiv :
     NativeSporadic.HN ≃* J dHN :=
   seedEquiv' (by decide) Certificates.certificate3166.1 Certificates.certificate3166.2.1
 
-theorem isConj_equiv_iff {G G' : Type*} [Group G] [Group G'] (e : G ≃* G') (a b : G) :
-    IsConj (e a) (e b) ↔ IsConj a b :=
-  ⟨fun h => by simpa using e.symm.toMonoidHom.map_isConj h, fun h => e.toMonoidHom.map_isConj h⟩
-
-theorem card_centralizer_equiv {G G' : Type*} [Group G] [Group G'] (e : G ≃* G') (a : G) :
-    Nat.card (Subgroup.centralizer {a}) = Nat.card (Subgroup.centralizer {e a}) :=
-  Nat.card_congr (Equiv.subtypeEquiv e.toEquiv fun g => by
-    simp only [Subgroup.mem_centralizer_iff, Set.mem_singleton_iff, forall_eq]
-    constructor
-    · intro h
-      simp only [MulEquiv.toEquiv_eq_coe, EquivLike.coe_coe]
-      rw [← map_mul, ← map_mul, h]
-    · intro h
-      simp only [MulEquiv.toEquiv_eq_coe, EquivLike.coe_coe] at h
-      rw [← map_mul, ← map_mul] at h
-      exact e.injective h)
-
 theorem isConj_hnEquiv_iff (a b : NativeSporadic.HN) :
     IsConj (hnEquiv a) (hnEquiv b) ↔ IsConj a b :=
   @isConj_equiv_iff NativeSporadic.HN (J dHN) Units.instGroup (Subgroup.toGroup _) hnEquiv a b
 
 theorem card_centralizer_hnEquiv (a : NativeSporadic.HN) :
     Nat.card (Subgroup.centralizer {a}) = Nat.card (Subgroup.centralizer {hnEquiv a}) :=
-  @card_centralizer_equiv NativeSporadic.HN (J dHN) Units.instGroup (Subgroup.toGroup _) hnEquiv a
+  @card_centralizer_congr NativeSporadic.HN (J dHN) Units.instGroup (Subgroup.toGroup _) hnEquiv a
 
 @[expose] noncomputable def hnStab : Subgroup NativeSporadic.HN where
   carrier := {g | hnEquiv g ∈ stabHN}
@@ -93,17 +79,17 @@ theorem hnT4_mem :
 
 theorem hnT2_sq : hnT2 ^ 2 = 1 := by
   apply hnEquiv.injective
-  rw [map_pow, hnEquiv_hnT2, t2_sq, map_one]
+  rw [map_pow, hnEquiv_hnT2, CertificateChecks.KernelHNLocal.t2_sq, map_one]
 
 theorem hnT4_sq : hnT4 ^ 2 = 1 := by
   apply hnEquiv.injective
-  rw [map_pow, hnEquiv_hnT4, t4_sq, map_one]
+  rw [map_pow, hnEquiv_hnT4, CertificateChecks.KernelHNLocal.t4_sq, map_one]
 
 theorem hnT2_ne_one :
-    hnT2 ≠ 1 := fun h => t2_ne_one (by rw [← hnEquiv_hnT2, h, map_one])
+    hnT2 ≠ 1 := fun h => CertificateChecks.KernelHNLocal.t2_ne_one (by rw [← hnEquiv_hnT2, h, map_one])
 
 theorem hnT4_ne_one :
-    hnT4 ≠ 1 := fun h => t4_ne_one (by rw [← hnEquiv_hnT4, h, map_one])
+    hnT4 ≠ 1 := fun h => CertificateChecks.KernelHNLocal.t4_ne_one (by rw [← hnEquiv_hnT4, h, map_one])
 
 theorem hn_cycleTypes :
     ((hnStabEquiv.trans thetaS) ⟨hnT2, hnT2_mem⟩ : Equiv.Perm (Fin 12)).cycleType =

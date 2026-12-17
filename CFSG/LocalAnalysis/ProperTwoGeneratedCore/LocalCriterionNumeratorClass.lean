@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.ProperTwoGeneratedCore.LocalCriterionNumeratorLocal
+import CFSG.Shared.Open.FusionDefs_4
 
 public noncomputable section
 

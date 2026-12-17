@@ -124,7 +124,7 @@ theorem centralizer_le_normalizer_thetaC {G : Type} [Group G] [Finite G] (c : G)
   Sec6.le_normalizer_theta _
 
 theorem thetaC_not_dvd {G : Type} [Group G] [Finite G] (c : G) : ¬ 3 ∣ Nat.card (thetaC c) :=
-  (Sec6.theta_solvable_and_not_dvd (Subgroup.centralizer ({c} : Set G))).2
+  (Sec4.Item422Proof.inSubgroup_theta_solvable_coprime (Subgroup.centralizer ({c} : Set G))).2
 
 theorem S2_of_parts (h1 : S2pair) (h2 : S2d) (h3 : S2e) : S2 := by
   intro G _ _ A c L E F a b R Y hY hbC hbL t EY hd htL

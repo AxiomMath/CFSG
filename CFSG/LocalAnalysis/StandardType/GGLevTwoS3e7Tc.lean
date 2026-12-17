@@ -32,10 +32,6 @@ private theorem levTwoS3e7_hlen : ∀ l ∈ levTwoS3e7_roots, l.length = Tag.ran
   simp only [levTwoS3e7_roots] at hl
   exact length_of_mem_artifactRoots hl
 
-private theorem levTwoS3e7_hnodup :
-    levTwoS3e7_roots.Nodup := by
-  simpa only [levTwoS3e7_roots] using nodup_artifactRoots (τ := Tag.E7)
-
 private theorem levTwoS3e7_hRl :
     ∀ β : Fin (Tag.rank Tag.E7) → ℤ,
       IsRt (isFiniteType_cartan Tag.E7) β ↔ β ∈ levTwoS3e7_rootVecs := by

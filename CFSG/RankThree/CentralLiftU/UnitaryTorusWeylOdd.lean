@@ -31,7 +31,7 @@ variable {R : Type*} [Group R] [Finite R] {π : R →* hypSU h r 1} (hS : UHyp h
 include hS
 
 theorem commute_hKappa (i j : Fin r) (a b : Kˣ) : Commute (hKappa h π i a) (hKappa h π j b) :=
-  (commute_of_conj_eq (conj_hKappa_of_diag h hS (coe_pi_hKappa h hS j b) i a)).symm
+  (Monster.B.CTIB.commute_of_conj_eq (conj_hKappa_of_diag h hS (coe_pi_hKappa h hS j b) i a)).symm
 
 theorem torusOdd_commute {x y : R} (hx : x ∈ torusOdd h π) (hy : y ∈ torusOdd h π) :
     Commute x y := by

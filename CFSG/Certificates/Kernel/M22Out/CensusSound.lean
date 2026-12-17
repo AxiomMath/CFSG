@@ -3,16 +3,14 @@ module
 public import CFSG.Certificates.Kernel.M22Out.ReplaySound
 public import Mathlib.Tactic.ENatToNat
 public import Mathlib.Tactic.ReduceModChar
+import CFSG.Init.Data.List.BasicAux
+import CFSG.Shared.Init.Data.List.Lemmas_2
 
 public section
 
 namespace CFSG.KC.M22Out
 
 open CFSG.EvenSporadicStandard.M22Std.TabCheck CFSG.EvenSporadicStandard.M22Std.OutCheck
-
-private theorem gD {α : Type} {l : List α} {d : α} {i : Nat} (h : i < l.length) :
-    l.getD i d = l[i] := by
-  simp [List.getD_eq_getElem?_getD, h]
 
 theorem validT_id : ValidT idTab := ⟨by simp [idTab], fun a ha => by simpa [idTab] using ha⟩
 
@@ -23,8 +21,8 @@ theorem tmul_assoc' (a : Tab) {b c : Tab} (hb : ValidT b) (hc : ValidT c) :
   apply List.map_congr_left
   intro j hj
   have hj' : j < b.length := by rw [hb.1]; exact hc.2 j hj
-  rw [Function.comp_apply, gD (l := List.map _ b) (by simpa using hj'), List.getElem_map,
-    gD hj']
+  rw [Function.comp_apply, getD_of_lt (l := List.map _ b) (by simpa using hj'), List.getElem_map,
+    getD_of_lt hj']
 
 theorem tmul_id_left {t : Tab} (ht : ValidT t) : tmul idTab t = t := by
   unfold tmul
@@ -39,7 +37,7 @@ theorem tmul_id_right {t : Tab} (ht : ValidT t) : tmul t idTab = t := by
   · simp [tmul, idTab, ht.1]
   · intro i h1 h2
     simp only [tmul, idTab, List.getElem_map, List.getElem_range]
-    exact gD h2
+    exact getD_of_lt h2
 
 theorem wordTab_valid {gens : List Tab} (hg : ∀ i < 2, ValidT (gens.getD i idTab)) :
     ∀ w : List Nat, (∀ i ∈ w, i < 2) → ValidT (wordTab gens w)

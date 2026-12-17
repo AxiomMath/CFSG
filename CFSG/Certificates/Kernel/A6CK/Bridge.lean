@@ -5,6 +5,9 @@ public import Certificates.Data.A6CMat
 public import CFSG.Certificates.Kernel.Fi22LH.Lanes
 import Mathlib.Data.ZMod.Basic
 import Mathlib.Tactic.Ring.RingNF
+import CFSG.Mathlib.Data.Bool.Basic
+import CFSG.Mathlib.Data.Nat.Init
+import CFSG.Init.Data.Nat.Bitwise.Basic
 
 public section
 
@@ -21,15 +24,6 @@ theorem andB_eq (a b : Bool) : andB a b = (a && b) := by cases a <;> rfl
 theorem orB_eq (a b : Bool) : orB a b = (a || b) := by cases a <;> rfl
 
 theorem notB_eq (a : Bool) : notB a = !a := by cases a <;> rfl
-
-theorem testBit_byte {v i : Nat} (hv : v < 256) (hi : 8 ≤ i) : v.testBit i = false := by
-  have h : (256 : Nat) ≤ 2 ^ i :=
-    Nat.le_trans (by decide : (256 : Nat) ≤ 2 ^ 8) (Nat.pow_le_pow_right (by decide) hi)
-  exact Nat.testBit_lt_two_pow (Nat.lt_of_lt_of_le hv h)
-
-theorem testBit_255 (i : Nat) : (255 : Nat).testBit i = decide (i < 8) := by
-  have : (255 : Nat) = 2 ^ 8 - 1 := by decide
-  rw [this, Nat.testBit_two_pow_sub_one]
 
 @[expose] def ent (x r c : Nat) : Nat := (x >>> (64 + 64 * r + 8 * c)) &&& 255
 
@@ -95,14 +89,6 @@ theorem ent_encS_pk {e : Nat → Nat → Nat} (he : ∀ r < 6, ∀ c < 6, e r c 
     simp
   · rw [testBit_byte (he r hr c hc) (by omega)]
     simp [hj]
-
-theorem nadd (a b : Nat) : Nat.add a b = a + b := rfl
-theorem nmul (a b : Nat) : Nat.mul a b = a * b := rfl
-theorem nland (a b : Nat) : Nat.land a b = a &&& b := rfl
-theorem nlor (a b : Nat) : Nat.lor a b = a ||| b := rfl
-theorem nxor (a b : Nat) : Nat.xor a b = a ^^^ b := rfl
-theorem nshr (a b : Nat) : Nat.shiftRight a b = a >>> b := rfl
-theorem nshl (a b : Nat) : Nat.shiftLeft a b = a <<< b := rfl
 
 set_option exponentiation.threshold 560 in
 theorem L1_eq : L1 = lanes 8 (fun q => if q % 8 < 6 then 1 else 0) 48 := by decide
@@ -218,7 +204,7 @@ theorem lanes_fl (c : Nat) :
 theorem redK_lanes {f : Nat → Nat} (hf : ∀ q < 48, f q < 25) (hz : ∀ q, ¬ q % 8 < 6 → f q = 0) :
     redK (lanes 8 f 48) = lanes 8 (fun q => f q % 3) 48 := by
   unfold redK
-  simp only [strictN_eq, nadd, nland, nshr, nshl, nxor, nlor]
+  simp only [strictN_eq, CFSG.r_add, CFSG.raw_land, Nat.shiftRight_eq, CFSG.r_shl, CFSG.raw_xor, CFSG.raw_lor]
   rw [L63_eq, L3_eq, L1_eq, lanes_fl, lanes_fl, lanes_fl]
   have b0 := byte_cases hf hz (fun b v => v < 2 ^ 8) (by decide) (by decide)
   have b63 := byte_cases hf hz (fun b _ => 63 * b < 2 ^ (8 - 2)) (by decide) (by decide)
@@ -276,7 +262,7 @@ theorem colK_pk {e : Nat → Nat → Nat} (he : ∀ r < 6, ∀ c < 6, e r c < 25
   have hc : ∀ r < 6, e r j < 2 ^ 64 := fun r hr =>
     Nat.lt_of_lt_of_le (he r hr j hj) (by decide)
   unfold colK
-  simp only [nland, nshr, nadd, nmul]
+  simp only [CFSG.raw_land, Nat.shiftRight_eq, CFSG.r_add, CFSG.r_mul]
   apply Nat.eq_of_testBit_eq
   intro i
   rw [Nat.testBit_and, Nat.testBit_shiftRight, Nat.add_assoc, testBit_encS_hi, testBit_pk he,
@@ -299,7 +285,7 @@ theorem rowK_pk {e : Nat → Nat → Nat} (he : ∀ r < 6, ∀ c < 6, e r c < 25
     rowK (encS (pk e)) j = lanes 8 (e j) 6 := by
   have hc : ∀ c < 6, e j c < 2 ^ 8 := fun c hc => he j hj c hc
   unfold rowK
-  simp only [nland, nshr, nadd, nmul]
+  simp only [CFSG.raw_land, Nat.shiftRight_eq, CFSG.r_add, CFSG.r_mul]
   apply Nat.eq_of_testBit_eq
   intro i
   rw [Nat.testBit_and, Nat.testBit_shiftRight, Nat.add_assoc, testBit_encS_hi, testBit_pk he,
@@ -350,7 +336,7 @@ theorem mulK_pk {a b : Nat → Nat → Nat} (ha : ∀ r < 6, ∀ c < 6, a r c < 
     rowK_pk hb' (by decide : 0 < 6), rowK_pk hb' (by decide : 1 < 6),
     rowK_pk hb' (by decide : 2 < 6), rowK_pk hb' (by decide : 3 < 6),
     rowK_pk hb' (by decide : 4 < 6), rowK_pk hb' (by decide : 5 < 6)]
-  simp only [nadd, nmul, lanes_prod, lanes_add]
+  simp only [CFSG.r_add, CFSG.r_mul, lanes_prod, lanes_add]
   rw [lanes2_pk ?_, redK_pk ?_]
   all_goals first
     | rfl
@@ -361,10 +347,6 @@ theorem testBit_3 (j : Nat) : (3 : Nat).testBit j = decide (j < 2) := by
   have h : (3 : Nat) = 2 ^ 2 - 1 := by decide
   rw [h, Nat.testBit_two_pow_sub_one]
 
-theorem testBit_1 (j : Nat) : (1 : Nat).testBit j = decide (j < 1) := by
-  have h := Nat.testBit_two_pow_sub_one 1 j
-  simpa using h
-
 theorem const_lt {k : Nat} (hk : k < 256) : ∀ r < 6, ∀ c < 6, (fun _ _ => k) r c < 256 :=
   fun _ _ _ _ => hk
 
@@ -373,7 +355,7 @@ theorem validK_pk {e : Nat → Nat → Nat} (he : ∀ r < 6, ∀ c < 6, e r c < 
   have he' : ∀ r < 6, ∀ c < 6, e r c < 256 := fun r hr c hc =>
     Nat.lt_trans (he r hr c hc) (by decide)
   unfold validK
-  simp only [andB_eq, nshr, nland, encS_shr, Bool.and_eq_true, Nat.beq_eq]
+  simp only [andB_eq, Nat.shiftRight_eq, CFSG.raw_land, encS_shr, Bool.and_eq_true, Nat.beq_eq]
   refine ⟨trivial, ?_, ?_⟩
   · apply Nat.eq_of_testBit_eq
     intro i
@@ -411,7 +393,7 @@ theorem validK_pk {e : Nat → Nat → Nat} (he : ∀ r < 6, ∀ c < 6, e r c < 
 theorem validK_ent {x : Nat} (h : validK x = true) :
     (∀ r < 6, ∀ c < 6, ent x r c < 3) ∧ x = encS (pk (ent x)) := by
   unfold validK at h
-  simp only [andB_eq, nshr, nland, Bool.and_eq_true, Nat.beq_eq] at h
+  simp only [andB_eq, Nat.shiftRight_eq, CFSG.raw_land, Bool.and_eq_true, Nat.beq_eq] at h
   obtain ⟨h1, h2, h3⟩ := h
   have hm : ∀ i, x.testBit (64 + i) = true → i < 384 ∧ i % 64 < 48 ∧ i % 8 < 2 := by
     intro i hi
@@ -517,7 +499,7 @@ theorem decM_mulK {x y : Nat} (hx : validK x = true) (hy : validK y = true) :
 theorem negK_pk {e : Nat → Nat → Nat} (he : ∀ r < 6, ∀ c < 6, e r c < 3) :
     negK (encS (pk e)) = encS (pk fun r c => 2 * e r c % 3) := by
   unfold negK negM
-  simp only [nshr, nland, nlor, nshl, encS_shr]
+  simp only [Nat.shiftRight_eq, CFSG.raw_land, CFSG.raw_lor, CFSG.r_shl, encS_shr]
   unfold pk
   have hf : ∀ q < 48, flat e q < 3 := flat_lt (by decide) he
   have hb8 : ∀ q < 48, flat e q < 2 ^ 8 := fun q hq => Nat.lt_trans (hf q hq) (by decide)
@@ -691,7 +673,7 @@ theorem addK_pk {a b : Nat → Nat → Nat} (ha : ∀ r < 6, ∀ c < 6, a r c < 
     (hb : ∀ r < 6, ∀ c < 6, b r c < 3) :
     addK (encS (pk a)) (encS (pk b)) = encS (pk fun r c => (a r c + b r c) % 3) := by
   unfold addK
-  simp only [nadd, nshr, encS_shr]
+  simp only [CFSG.r_add, Nat.shiftRight_eq, encS_shr]
   have hs : ∀ r < 6, ∀ c < 6, a r c + b r c < 25 := fun r hr c hc => by
     have := ha r hr c hc
     have := hb r hr c hc

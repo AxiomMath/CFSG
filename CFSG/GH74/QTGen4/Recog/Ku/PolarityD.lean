@@ -2,6 +2,8 @@ module
 
 public import CFSG.GH74.QTGen4.Recog.Ku.NStructB
 public import CFSG.GH74.QTGen4.Recog.Ku.PolarityB
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
 
 public section
 
@@ -85,7 +87,7 @@ theorem exists_kuW_polar_zero (hCard : KuLeaf LeafCardKuA)
       (Subgroup.mem_inf.mpr ⟨hyM, hyN⟩)
   have hz'W : y * z * y⁻¹ ∈ kuW P H := h.kuV2_le_kuW hV2W hz'
   have hz'z : y * z * y⁻¹ ∉ Subgroup.zpowers z := fun hc => by
-    rcases KuZCore.mem_zpowers_cases (h.z_mul_z hCard hComm hEq hTC hV2W) hc with e | e
+    rcases RankThree.GF2n.Smith81.LinCount.mem_zpowers_cases (h.z_mul_z hCard hComm hEq hTC hV2W) hc with e | e
     · exact hne1 e
     · exact hnez e
   refine ⟨y * z * y⁻¹, hz'W, hz'z, ?_⟩
@@ -101,7 +103,7 @@ theorem kuPolar_W_z (hCard : KuLeaf LeafCardKuA) (hComm : KuLeaf LeafIsMulCommut
     (h : KuHyp G T M H P z) {w : G} (hw : w ∈ kuW P H) :
     kuPolar P H z w z = 0 := by
   by_cases hwz : w ∈ Subgroup.zpowers z
-  · rcases KuZCore.mem_zpowers_cases (h.z_mul_z hCard hComm hEq hTC hV2W) hwz with h1 | h1
+  · rcases RankThree.GF2n.Smith81.LinCount.mem_zpowers_cases (h.z_mul_z hCard hComm hEq hTC hV2W) hwz with h1 | h1
     · rw [h1]
       exact h.kuPolar_one_left z
     · rw [h1]

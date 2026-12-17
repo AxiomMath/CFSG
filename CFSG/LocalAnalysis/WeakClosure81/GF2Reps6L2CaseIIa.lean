@@ -4,6 +4,8 @@ public import CFSG.LocalAnalysis.WeakClosure81.GF2Reps6L2PGL
 public import CFSG.LocalAnalysis.WeakClosure81.GF2Reps6L2Defs
 public import CFSG.Dihedral.Glauberman.DicksonMaxUp
 public import CFSG.GroupTheory.ConjTransport
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -17,7 +19,7 @@ theorem card_closure_of_inverted {G : Type*} [Group G] [Finite G] {t a : G} {n :
     Nat.card (Subgroup.closure ({t, a} : Set G)) = 2 * n := by
   have htord : orderOf t = 2 := orderOf_eq_prime (by simpa [pow_two] using ht) ht1
   have hnorm : Subgroup.zpowers t ≤ Subgroup.normalizer (Subgroup.zpowers a : Set G) := by
-    rw [Subgroup.zpowers_le, CFSG.GroupTheory.mem_normalizer_zpowers_iff, hinv]
+    rw [Subgroup.zpowers_le, Quasithin.H13.KGG2.mem_normalizer_zpowers_iff, hinv]
     exact Subgroup.inv_mem _ (Subgroup.mem_zpowers a)
   have hdisj : Disjoint (Subgroup.zpowers a) (Subgroup.zpowers t) := by
     rw [Subgroup.disjoint_def]
@@ -104,7 +106,7 @@ private theorem no_overgroup_of_inverted_pslRange
   exact CFSG.Glauberman.Dickson.MaxUp.no_overgroup_of_inverted hKcard hp2 H K' hHKlt hK'top
     huH hwH hinv' hun hHcard hn6 hnp hcase
 
-private lemma outerTorus_div_two_basic (q : ℕ) (hq : Odd q) (h13 : 13 ≤ q) :
+public lemma outerTorus_div_two_basic (q : ℕ) (hq : Odd q) (h13 : 13 ≤ q) :
     Odd (outerTorusOrder q / 2) ∧ 6 ≤ outerTorusOrder q / 2 ∧
       ((outerTorusOrder q / 2 = (q - 1) / 2 ∧ 13 ≤ q) ∨
         outerTorusOrder q / 2 = (q + 1) / 2) := by
@@ -305,7 +307,7 @@ theorem parrottGen_pgl2_of_thirteen_le {K : Type} [Field K]
         rw [← hD_eq]
         exact hcD
       have hτN : t ∈ Subgroup.normalizer (Subgroup.zpowers τ : Set (PGL2 K)) := by
-        rw [CFSG.GroupTheory.mem_normalizer_zpowers_iff, hτinv]
+        rw [Quasithin.H13.KGG2.mem_normalizer_zpowers_iff, hτinv]
         exact Subgroup.inv_mem _ (Subgroup.mem_zpowers τ)
       have ht2 : t ^ 2 = 1 := by rw [pow_two]; exact ht
       obtain ⟨l, hl, hcl | hctl⟩ :=
@@ -330,7 +332,7 @@ theorem parrottGen_pgl2_of_thirteen_le {K : Type} [Field K]
             _ = l⁻¹ * (t * t) * l := by group
             _ = l⁻¹ * 1 * l := by rw [ht]
             _ = 1 := by rw [mul_one, inv_mul_cancel]
-        have hc1 := eq_one_of_mul_self_of_odd hcc hcodd
+        have hc1 := eq_one_of_odd_orderOf_of_mul_self hcc hcodd
         rw [hc1, orderOf_one] at hcord
         omega
     obtain ⟨k, hk⟩ := Subgroup.mem_zpowers_iff.mp hczp
@@ -375,10 +377,10 @@ theorem parrottGen_pgl2_of_thirteen_le {K : Type} [Field K]
           group
     have hz2N : z ^ 2 ∈ Subgroup.normalizer
         (Subgroup.zpowers τ₀ : Set (PGL2 K)) := by
-      rw [CFSG.GroupTheory.mem_normalizer_zpowers_iff, hconj_zsq]
+      rw [Quasithin.H13.KGG2.mem_normalizer_zpowers_iff, hconj_zsq]
       exact Subgroup.zpow_mem _ (Subgroup.mem_zpowers τ₀) k
     have htN0 : t ∈ Subgroup.normalizer (Subgroup.zpowers τ₀ : Set (PGL2 K)) := by
-      rw [CFSG.GroupTheory.mem_normalizer_zpowers_iff, hτ0inv]
+      rw [Quasithin.H13.KGG2.mem_normalizer_zpowers_iff, hτ0inv]
       exact Subgroup.inv_mem _ (Subgroup.mem_zpowers τ₀)
     have hτ0N0 : τ₀ ∈ Subgroup.normalizer (Subgroup.zpowers τ₀ : Set (PGL2 K)) :=
       Subgroup.le_normalizer (Subgroup.mem_zpowers τ₀)

@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.WreathLocal5
 public import CFSG.LocalAnalysis.QuasithinUnique.GammaFamiliesExtraBasic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -27,7 +29,7 @@ include hP
 theorem IsSelected.odd_mem_Dat {g : MulAut ↥W} (hg : g ∈ P.map h.rho) (hodd : Odd (orderOf g)) :
     g ∈ h.Dat i := by
   let _ := h.cg
-  obtain ⟨d, hd, b, hb, rfl⟩ := Layer.mem_sup_mul (h.T0_le_normalizer_Dat i) (hP.map_rho_le hg)
+  obtain ⟨d, hd, b, hb, rfl⟩ := exists_mul_of_sup (h.T0_le_normalizer_Dat i) (hP.map_rho_le hg)
   have key : ∀ n : ℕ, ∃ d' ∈ h.Dat i, (d * b) ^ n = d' * b ^ n := by
     intro n
     induction n with
@@ -42,7 +44,7 @@ theorem IsSelected.odd_mem_Dat {g : MulAut ↥W} (hg : g ∈ P.map h.rho) (hodd 
   obtain ⟨k, hk⟩ := h.T0_sylow.2.1 ⟨b, hb⟩
   have hbk : b ^ 2 ^ k = 1 := congrArg Subtype.val hk
   obtain ⟨d', hd', hn⟩ := key (2 ^ k)
-  exact mem_of_odd_orderOf_of_pow_mem hodd (k := k) (by rw [hn, hbk, mul_one]; exact hd')
+  exact mem_of_pow_two_mem hodd (n := k) (by rw [hn, hbk, mul_one]; exact hd')
 
 theorem IsSelected.map_rho_odd : (oddOrderSubgroup P).map h.rho = h.Dat i := by
   let _ := h.cg
@@ -85,7 +87,7 @@ theorem IsSelected.blockQ_odd_eq (hK4 : Nat.card ↥(blockQ (oddOrderSubgroup P)
   have hI2 : IsPGroup 2 ↥(I i) := fun x =>
     ⟨1, Subtype.ext (by simpa using h.W_elem.2 _ (h.I_le i x.2))⟩
   have hle : I i ≤ blockQ (oddOrderSubgroup P) :=
-    CFSG.RankThreeEvenClassification.Helpers.normal_pSubgroup_le_pCoreOf 2 _ _ hIK hnormal hI2
+    RankThreeCoreUniqueness.Helpers.normal_pGroup_le_pCoreOf 2 _ _ hIK hnormal hI2
   exact (Subgroup.eq_of_le_of_card_ge hle (by rw [hK4, h.I_card i])).symm
 
 theorem IsSelected.conj {t : H} (ht : t ∈ R) :
@@ -94,11 +96,11 @@ theorem IsSelected.conj {t : H} (ht : t ∈ R) :
   have hSn : t ∈ Subgroup.normalizer ((elemBaumannIn 2 R : Subgroup H) : Set H) :=
     le_normalizer_elemBaumannIn R ht
   have hSt : (elemBaumannIn 2 R).map (MulAut.conj t).toMonoidHom = elemBaumannIn 2 R :=
-    GammaExtra.map_conj_eq_self_of_mem_normalizer hSn
+    map_conj_eq_of_mem_normalizer' hSn
   have hSt' : (elemBaumannIn 2 R).map (MulAut.conj t⁻¹).toMonoidHom = elemBaumannIn 2 R :=
-    GammaExtra.map_conj_eq_self_of_mem_normalizer ((Subgroup.normalizer _).inv_mem hSn)
+    map_conj_eq_of_mem_normalizer' ((Subgroup.normalizer _).inv_mem hSn)
   have hMt : M.map (MulAut.conj t).toMonoidHom = M :=
-    GammaExtra.map_conj_eq_self_of_mem_normalizer (Subgroup.le_normalizer (h.le_M ht))
+    map_conj_eq_of_mem_normalizer' (Subgroup.le_normalizer (h.le_M ht))
   have hψφ : ∀ X : Subgroup H, (X.map (MulAut.conj t⁻¹).toMonoidHom).map
       (MulAut.conj t).toMonoidHom = X := by
     intro X

@@ -4,6 +4,9 @@ public import CFSG.ThirdParty.QiuzhenCFSG.BenderGlauberman.Hyp12OfHyp11
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderGlauberman.Section2.Lemma25
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderGlauberman.Section3.Lemma34
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderGlauberman.Section4.Theorem43
+import CFSG.Mathlib.Logic.Relation
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
+import CFSG.Shared.ThirdParty.QiuzhenCFSG.BenderGlauberman.ClassFunction
 
 namespace CFSG
 end CFSG
@@ -372,7 +375,7 @@ private lemma main_B_coprime_two (c : Hyp11 G) :
       Nat.card (↥c.U) :=
     Subgroup.card_subgroup_dvd_card (fixedSubgroup (c.S : Subgroup G) c.U)
   rw [hEq]
-  exact Nat.Coprime.of_dvd_right hdiv (U_coprime_two c)
+  exact Nat.Coprime.of_dvd_right hdiv (U_card_coprime_two c)
 
 private lemma main_nuHat_principal_eq_principal (c : Hyp11 G)
     (h12 : Hyp12 c) (hSC : Section3Hyp c) (hS4 : Section4Hyp c) :
@@ -390,7 +393,7 @@ private lemma main_nuHat_principal_eq_principal (c : Hyp11 G)
       CongruentModTwo ((nuHat c h12 oneIrr).1 b) (oneB.1 b) := by
     intro b
     have h := nuHat_congruence c h12 hSC hS4 hones honet b
-      (U_le_H0 c (mem_U_of_mem_B_s4 c b.2))
+      (U_le_H0 c (mem_U_of_mem_B c b.2))
     simpa [oneIrr, oneB, main_principalIrr] using h
   simpa [oneIrr, oneB] using
     eq_of_congruent_irr (main_B_coprime_two c) hcong
@@ -413,14 +416,6 @@ private lemma main_deltaAdjacent_symm (c : Hyp11 G) (h12 : Hyp12 c)
     by_contra hchiepsilon
     exact hchidelta (h' chi hchi hchiepsilon)⟩
 
-private lemma main_reflTransGen_symm {alpha : Type*} {r : alpha → alpha → Prop}
-    (hr : ∀ {a b}, r a b → r b a) {a b : alpha}
-    (h : Relation.ReflTransGen r a b) : Relation.ReflTransGen r b a := by
-  induction h with
-  | refl => exact Relation.ReflTransGen.refl
-  | tail h1 h2 ih =>
-      exact (Relation.ReflTransGen.single (hr h2)).trans ih
-
 private lemma main_deltaComponent_isConnected (c : Hyp11 G) (h12 : Hyp12 c)
     {delta0 : ClassFunction G} (hdelta0 : delta0 ∈ Delta c h12) :
     IsConnectedComponent c h12 (main_deltaComponent c h12 delta0) := by
@@ -432,7 +427,7 @@ private lemma main_deltaComponent_isConnected (c : Hyp11 G) (h12 : Hyp12 c)
   unfold IsConnectedComponent
   refine ⟨⟨delta0, hmem0⟩, hsub, ?_, ?_⟩
   · intro delta delta' hdelta hdelta'
-    exact (main_reflTransGen_symm (fun {a b} h =>
+    exact (reflTransGen_symm (fun {a b} h =>
       main_deltaAdjacent_symm c h12 h) (hpath delta hdelta)).trans
         (hpath delta' hdelta')
   · intro delta hdeltaNot delta' hdelta' hadj
@@ -1019,3 +1014,28 @@ public lemma main_ratio_eq_reciprocal_sum (c : Hyp11 G) (n : Fin 4 → ℤ)
 end PrincipalArithmetic
 
 end CFSG.BenderGlauberman
+
+end
+
+namespace CFSG.StandardType
+
+public lemma l04fD2_eqvGen_subtype {α : Type*} {S : Set α} {R : α → α → Prop} {R' : S → S → Prop}
+    (hR : ∀ {x y : α}, R x y → x ∈ S ∧ y ∈ S)
+    (hstep : ∀ (a b : α) (ha : a ∈ S) (hb : b ∈ S), R a b → R' ⟨a, ha⟩ ⟨b, hb⟩)
+    {x y : α} (hx : x ∈ S) (hy : y ∈ S) (h : Relation.EqvGen R x y) :
+    Relation.EqvGen R' ⟨x, hx⟩ ⟨y, hy⟩ := by
+  exact Relation.EqvGen.rec (motive := fun a b _ =>
+      ∀ (ha : a ∈ S) (hb : b ∈ S), Relation.EqvGen R' ⟨a, ha⟩ ⟨b, hb⟩)
+    (fun a b hab ha hb => Relation.EqvGen.rel _ _ (hstep a b ha hb hab))
+    (fun a ha hb => by
+      have hsub : (⟨a, ha⟩ : S) = ⟨a, hb⟩ := Subtype.ext rfl
+      rw [hsub]
+      exact Relation.EqvGen.refl _)
+    (fun a b hab ih ha hb => (ih hb ha).symm)
+    (fun a b c hab hbc ihab ihbc ha hc => by
+      have hb : b ∈ S := (l04fD2_eqvGen_mem hR hab).mp ha
+      exact Relation.EqvGen.trans (⟨a, ha⟩ : S) (⟨b, hb⟩ : S) (⟨c, hc⟩ : S)
+        (ihab ha hb) (ihbc hb hc))
+    h hx hy
+
+end CFSG.StandardType

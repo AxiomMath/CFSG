@@ -5,6 +5,7 @@ public import CFSG.Quasithin.MS93.ML3Sec
 public import CFSG.Quasithin.MS93.S45Crit
 public import CFSG.Quasithin.MS93.S45Path
 public import CFSG.Quasithin.MS93.S4AEA
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
 
 public section
 
@@ -18,43 +19,6 @@ open scoped commutatorElement Matrix
 section Pairs
 
 variable {F : Type} [Field F]
-
-theorem exists_mulVec_e0_e1 {u w : Fin 3 → F} (hu : u ≠ 0) (hw : ∀ t : F, w ≠ t • u) :
-    ∃ x : SL3 F, ((x : SL3 F) : Matrix (Fin 3) (Fin 3) F) *ᵥ ![1, 0, 0] = u ∧
-      ((x : SL3 F) : Matrix (Fin 3) (Fin 3) F) *ᵥ ![0, 1, 0] = w := by
-  obtain ⟨x₁, hx₁⟩ := exists_mulVec_e0_eq hu
-  set w' := ((x₁⁻¹ : SL3 F) : Matrix (Fin 3) (Fin 3) F) *ᵥ w with hw'
-  have hx₁w : ((x₁ : SL3 F) : Matrix (Fin 3) (Fin 3) F) *ᵥ w' = w := by
-    rw [hw', Matrix.mulVec_mulVec, ← coe_mul_SL3, mul_inv_cancel, coe_one_SL3, Matrix.one_mulVec]
-  have h12 : w' 1 ≠ 0 ∨ w' 2 ≠ 0 := by
-    by_contra hcon
-    push Not at hcon
-    apply hw (w' 0)
-    have e : w' = w' 0 • ![1, 0, 0] := by
-      funext k; fin_cases k <;> simp [hcon.1, hcon.2]
-    rw [← hx₁w]
-    nth_rewrite 1 [e]
-    rw [Matrix.mulVec_smul, hx₁]
-  obtain ⟨x₂, hx₂0, hx₂1⟩ : ∃ x₂ : SL3 F,
-      ((x₂ : SL3 F) : Matrix (Fin 3) (Fin 3) F) *ᵥ ![1, 0, 0] = ![1, 0, 0] ∧
-      ((x₂ : SL3 F) : Matrix (Fin 3) (Fin 3) F) *ᵥ ![0, 1, 0] = w' := by
-    rcases h12 with h1 | h2
-    · refine ⟨⟨!![1, w' 0, 0; 0, w' 1, 0; 0, w' 2, (w' 1)⁻¹], ?_⟩, ?_, ?_⟩
-      · rw [Matrix.det_fin_three]; simp [h1]
-      · funext k; fin_cases k <;> simp [Matrix.mulVec, dotProduct, Fin.sum_univ_three]
-      · funext k; fin_cases k <;> simp [Matrix.mulVec, dotProduct, Fin.sum_univ_three]
-    · by_cases h1 : w' 1 = 0
-      · refine ⟨⟨!![1, w' 0, 0; 0, 0, -(w' 2)⁻¹; 0, w' 2, 0], ?_⟩, ?_, ?_⟩
-        · rw [Matrix.det_fin_three]; simp [h2]
-        · funext k; fin_cases k <;> simp [Matrix.mulVec, dotProduct, Fin.sum_univ_three]
-        · funext k; fin_cases k <;> simp [Matrix.mulVec, dotProduct, Fin.sum_univ_three, h1]
-      · refine ⟨⟨!![1, w' 0, 0; 0, w' 1, 0; 0, w' 2, (w' 1)⁻¹], ?_⟩, ?_, ?_⟩
-        · rw [Matrix.det_fin_three]; simp [h1]
-        · funext k; fin_cases k <;> simp [Matrix.mulVec, dotProduct, Fin.sum_univ_three]
-        · funext k; fin_cases k <;> simp [Matrix.mulVec, dotProduct, Fin.sum_univ_three]
-  refine ⟨x₁ * x₂, ?_, ?_⟩
-  · rw [coe_mul_SL3, ← Matrix.mulVec_mulVec, hx₂0, hx₁]
-  · rw [coe_mul_SL3, ← Matrix.mulVec_mulVec, hx₂1, hx₁w]
 
 theorem exists_not_mem_of_commN [CharP F 2] {E : Subgroup (SL3 F)}
     (hE2 : ∀ g ∈ E, g * g = 1) (hEc : ∀ g ∈ E, ∀ g' ∈ E, g * g' = g' * g)
@@ -169,7 +133,7 @@ theorem exists_adj_not_le_normalizer {δ δ' : Vtx (puAmalgam c.hyp.le)}
     obtain ⟨a, ha, rfl⟩ := mem_natImage.mp hg
     obtain ⟨b, hb, rfl⟩ := mem_natImage.mp hg'
     have hcomm := hZab.1
-    rw [isMulCommutative_subgroup_iff] at hcomm
+    rw [wsup_isMulCommutative_iff] at hcomm
     have : a * b = b * a := Subtype.ext (by
       simp only [Subgroup.coe_mul]; exact hcomm _ ha _ hb)
     rw [← map_mul, ← map_mul, this]
@@ -183,7 +147,7 @@ theorem exists_adj_not_le_normalizer {δ δ' : Vtx (puAmalgam c.hyp.le)}
     intro htop
     rw [htop, finrank_top, Module.finrank_fin_fun] at hW
     omega
-  obtain ⟨v, -, hvW⟩ := IsConcreteLE.exists_of_lt (lt_top_iff_ne_top.mpr hWtop)
+  obtain ⟨v, -, hvW⟩ := exists_mem_notMem_of_lt (lt_top_iff_ne_top.mpr hWtop)
   have hv0 : v ≠ 0 := fun h0 => hvW (h0 ▸ W.zero_mem)
   obtain ⟨x₁, hx₁⟩ := exists_mulVec_e0_eq hu0
   obtain ⟨x₂, hx₂⟩ := exists_mulVec_e0_eq hv0
@@ -203,7 +167,7 @@ theorem exists_adj_not_le_normalizer {δ δ' : Vtx (puAmalgam c.hyp.le)}
   have hmemH : ∀ y, y ∈ H ↔ ((toSL3 ψ g⁻¹ : SL3 F) : Matrix (Fin 3) (Fin 3) F) *ᵥ y ∈ W := by
     intro y
     rw [hH, Submodule.mem_comap]
-    simp only [LinearEquiv.coe_coe, Matrix.SpecialLinearGroup.toLin'_apply, Matrix.toLin'_apply]
+    simp only [LinearEquiv.coe_toLinearMap, Matrix.SpecialLinearGroup.toLin'_apply]
   have huH : u ∉ H := by rw [hmemH, hgu]; exact hvW
   have hHrank : Module.finrank F H = 2 := by
     rw [hH, Submodule.comap_equiv_eq_map_symm, LinearEquiv.finrank_map_eq, hW]

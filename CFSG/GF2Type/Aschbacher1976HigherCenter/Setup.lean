@@ -4,6 +4,8 @@ public import CFSG.Yardstones.M3aba7dc4b8a8.Definitions
 public import CFSG.LocalAnalysis.GorensteinLyons.SteinbergBXGF2HigherCenterWidthFour
 import CFSG.RankThree.GF2n.QTwo
 import CFSG.RankThree.GroupTheory.SteinbergBYHighTwoRankCover
+import CFSG.Shared.LocalAnalysis.QuasithinUnique.CharTwoTransport_2
+import CFSG.Shared.ThirdParty.QiuzhenCFSG.FeitThompson.ElementaryAbelian
 
 public section
 
@@ -45,7 +47,7 @@ theorem exists_setup
   classical
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   obtain ⟨-, -, hchar2, he, hz2, hmax, hsymp, B, hB, hBM⟩ := hset
-  have hchar : IsCharacteristicPType G 2 := CFSG.GH74.isCharTwoType_iff.mp hchar2
+  have hchar : IsCharacteristicPType G 2 := Assembly.isCharTwoType_iff_isCharacteristicPType.mp hchar2
   have he' : 4 ≤ CFSG.twoLocalOddRank G := by
     rw [CFSG.RankThree.GroupTheory.SteinbergBY.twoLocalOddRank_eq_evenRank]
     exact he

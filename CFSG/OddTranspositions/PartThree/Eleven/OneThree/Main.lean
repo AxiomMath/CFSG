@@ -6,7 +6,13 @@ public import CFSG.OddTranspositions.PartThree.EightFive.Holds
 public import CFSG.OddTranspositions.PartThree.Eleven.OneThree.Radical
 public import CFSG.OddTranspositions.PartThree.Eleven.OneThree.OFour
 public import CFSG.OddTranspositions.PartThree.Eleven.OneThree.Wreath
-public import CFSG.OddTranspositions.PartThree.Eleven.OneThree.MainCase
+public import CFSG.OddTranspositions.PartThree.Eleven.OneThree.MainCase.Center
+public import CFSG.OddTranspositions.PartThree.Eleven.OneThree.MainCase.Chain
+public import CFSG.OddTranspositions.PartThree.Eleven.OneThree.MainCase.Disconnected
+public import CFSG.OddTranspositions.PartThree.Eleven.OneThree.MainCase.Final
+public import CFSG.OddTranspositions.PartThree.Eleven.OneThree.MainCase.PCore
+public import CFSG.OddTranspositions.PartThree.Eleven.OneThree.MainCase.ShapeLocal
+public import CFSG.OddTranspositions.PartThree.Eleven.OneThree.MainCase.Witness
 
 public section
 

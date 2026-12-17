@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.StandardType.GGLevTwoS3bLink
 public import CFSG.LocalAnalysis.StandardType.GGLevTwoS3f4Filter
 public import CFSG.Mathlib.Decide.Bounded
+import CFSG.LieType.Steinberg.CentralExt.FieldThreeF4Multiplier
 
 public section
 
@@ -24,10 +25,6 @@ open scoped Matrix
 
 theorem levTwoS3f4_theta_eq :
     kacF4.θ = levTwoS3f4_thetaVec := rfl
-
-theorem levTwoS3f4_ofFn_getD (β : Fin (Tag.rank Tag.F4) → ℤ) (j : Fin (Tag.rank Tag.F4)) :
-    (List.ofFn β).getD j.val 0 = β j :=
-  congrFun (levTwoS3f4_vec_ofFn (Tag.rank Tag.F4) β) j
 
 open scoped CFSG.Decide.Bounded in
 theorem levTwoS3f4_fin2_iff_inPat :
@@ -52,7 +49,7 @@ theorem levTwoS3f4_rootsOf_iff_inPat
   rw [levTwoS3f4_theta_eq]
   have hmem : List.ofFn β ∈ Tag.F4.artifactRoots := (isRoot_iff_mem_artifactRoots).mp hβ
   have hbr := levTwoS3f4_fin2_iff_inPat D hD (List.ofFn β) hmem
-  simpa only [levTwoS3f4_ofFn_getD] using hbr
+  simpa only [HardMathSupport.Cooperstein.Coordinator.F4Exc.getD_ofFn4] using hbr
 
 open scoped CFSG.Decide.Bounded in
 theorem levTwoS3f4_mem_patSet_iff :
@@ -86,13 +83,6 @@ theorem levTwoS3f4_ipf_self_cases (v : List ℤ) (hv : v ∈ Tag.F4.artifactRoot
   revert hv
   revert v
   decide +kernel
-
-theorem levTwoS3f4_iform_self_cases
-    {β : Fin (Tag.rank Tag.F4) → ℤ} (hβ : IsRoot Tag.F4 β) :
-    iform β β = 2 ∨ iform β β = 4 := by
-  have hmem : List.ofFn β ∈ Tag.F4.artifactRoots := (isRoot_iff_mem_artifactRoots).mp hβ
-  have h := levTwoS3f4_ipf_self_cases (List.ofFn β) hmem
-  rwa [levTwoS3f4_ipf_eq_iform_of_length (by simp) (by simp), levTwoS3f4_vec_ofFn] at h
 
 theorem levTwoS3f4_partOf_eq
     (D : Finset (Option (Fin (Tag.rank Tag.F4))))
@@ -167,7 +157,7 @@ theorem levTwoS3f4_mask_cases
   have hβroot : IsRoot Tag.F4 β := hβpart.1.1
   have hnorm : iform β β = l := hβpart.2
   have hl : l = 2 ∨ l = 4 := by
-    rcases levTwoS3f4_iform_self_cases hβroot with h | h <;> omega
+    rcases LieType.SeitzGeneration.ExcHighThree.f4_iform_self hβroot with h | h <;> omega
   have hlt : l.toNat = 2 ∨ l.toNat = 4 := by omega
   have hlz : (l.toNat : ℤ) = l := by omega
   have hpart := levTwoS3f4_partOf_eq D hD l.toNat hlt

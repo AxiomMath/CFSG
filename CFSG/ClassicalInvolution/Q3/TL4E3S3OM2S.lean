@@ -4,6 +4,7 @@ public import CFSG.ClassicalInvolution.Q3.TL4E3S3OM2C
 public import CFSG.ClassicalInvolution.Q3.TL4VtxE4Sp6B
 public import CFSG.ClassicalInvolution.Q3.TL4ExitTwoE4Sp6
 public import Certificates.Certificate55117
+import Certificates.Kernel.LocalComp.Sp6J.Facts
 
 public section
 
@@ -88,7 +89,7 @@ theorem e4SigmaFix_PSp {M : Type} [Group M] [Finite M]
       · rw [← hBφ]
         rintro _ ⟨y, hy, rfl⟩
         rw [mem_normalizer_iff_conjSub_eq, ← hAφ, ← AscQuot.map_conjSub,
-          Vtx.conjSub_eq_of_forall_commute fun a ha => (h1 a ha y hy).symm]
+          AscL62.conjSub_eq_of_centralizes fun a ha => (h1 a ha y hy).symm]
   obtain ⟨w, hwB, hw4, hwact⟩ := hact
   have hTB : ∀ z ∈ conjSub (twin ()) K0, ∃ b ∈ conjSub q A, φ b = z := fun z hz => by
     rw [← hBK, ← hBφ] at hz
@@ -105,7 +106,7 @@ theorem e4SigmaFix_PSp {M : Type} [Group M] [Finite M]
       _ = w * b := by group
   have hgr : g * r = r * g := hcomm r hd.inv.mem
   have hQv := (E4Sp6.cover_of_centCheck (by rw [sp6CentQ2, certificate_originalSubgroup])
-    exists_word_of_mem_map sp6_cent_check₂).1
+    exists_word_of_mem_map CertificateChecks.KernelLC.Sp6J.cent2).1
   have hgQ : φ g ∈ enumeration sp6CentQ2 := by
     rw [mem_enumeration_iff _ hQv, ← sp6_cent_spec₂.1, sp6Q_originalSubgroup]
     exact mem_centralizerIn.2 ⟨hmem g, by rw [← hr, ← map_mul, hgr, map_mul]⟩

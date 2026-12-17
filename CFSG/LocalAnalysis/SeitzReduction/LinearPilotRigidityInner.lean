@@ -4,6 +4,8 @@ public import CFSG.LocalAnalysis.SeitzReduction.LinearPilotRigiditySL
 public import CFSG.LocalAnalysis.SeitzReduction.LinearPilotRigidityFieldRigid
 public import CFSG.LocalAnalysis.SeitzReduction.LinearPilotPositionB
 public import CFSG.LocalAnalysis.SeitzReduction.E6PilotCentralizerZCore
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.Topology.EMetricSpace.PairReduction
 
 public section
 
@@ -31,17 +33,6 @@ theorem sup_inf_eq_of_le_normalizer {Q M C : Subgroup G} (hMN : M ≤ normalizer
       exact C.mul_mem (C.inv_mem (hQC hq)) hxC
     exact mul_mem_sup hq ⟨hm, hmC⟩
   · exact sup_le (le_inf le_sup_left hQC) (inf_le_inf_right C le_sup_right)
-
-theorem map_centralizer_mulAut (β : MulAut G) (H : Subgroup G) :
-    (centralizer (H : Set G)).map β.toMonoidHom =
-      centralizer ((H.map β.toMonoidHom : Subgroup G) : Set G) := by
-  refine le_antisymm ?_ fun x hx => ?_
-  · rintro _ ⟨y, hy, rfl⟩ _ ⟨h, hh, rfl⟩
-    change β h * β y = β y * β h
-    rw [← map_mul, ← map_mul, hy h hh]
-  · refine ⟨β.symm x, fun h hh => β.injective ?_, β.apply_symm_apply x⟩
-    rw [map_mul, map_mul, β.apply_symm_apply]
-    exact hx (β h) ⟨h, hh, rfl⟩
 
 variable [Finite G]
 
@@ -98,7 +89,7 @@ theorem InvPlacement.map_radicalP_sup_blockSL_eq_of_map_eq (hq : 4 ≤ Nat.card 
       P.radicalP K ⊔ blockSL (K := K) P.free := by
   have hQ := P.map_radicalP_eq_of_map_eq hq hJ β hβ
   rw [P.radicalP_sup_blockSL_eq hq hJ, Subgroup.map_sup, hQ, map_perfectCore,
-    Subgroup.map_inf_eq _ _ _ β.injective, hβ, map_centralizer_mulAut, Subgroup.map_commutator, hQ]
+    Subgroup.map_inf_eq _ _ _ β.injective, hβ, map_centralizer_eq_of_mulAut, Subgroup.map_commutator, hQ]
 
 end Placement
 

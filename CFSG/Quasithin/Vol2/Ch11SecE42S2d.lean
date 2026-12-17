@@ -1,6 +1,8 @@
 module
 
 public import CFSG.Quasithin.Vol2.Ch11SecE42S2c
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.LinearAlgebra.Matrix.ProjectiveSpecialLinearGroup
 
 public section
 
@@ -12,10 +14,6 @@ open scoped MatrixGroups
 section PSL
 
 variable {p : ℕ} [Fact p.Prime]
-
-theorem isSimpleGroup_psl (hp5 : 5 ≤ p) :
-    IsSimpleGroup (Matrix.ProjectiveSpecialLinearGroup (Fin 2) (ZMod p)) :=
-  Matrix.ProjectiveSpecialLinearGroup.rank_two_simple (by rw [Nat.card_zmod]; omega)
 
 theorem commutator_psl_eq_top (hp5 : 5 ≤ p) :
     commutator (Matrix.ProjectiveSpecialLinearGroup (Fin 2) (ZMod p)) = ⊤ := by
@@ -40,7 +38,7 @@ theorem eq_bot_of_normal_two_psl (hp5 : 5 ≤ p)
       h2'.isNilpotent
     have hsol : Group.IsSolvable ↥(⊤ : Subgroup (Matrix.ProjectiveSpecialLinearGroup (Fin 2)
         (ZMod p))) := inferInstance
-    have hbot := eq_bot_of_perfect_of_solvable (B := ⊤)
+    have hbot := eq_bot_of_commutator_eq_of_isSolvable (K := ⊤)
       (by rw [← commutator_def, commutator_psl_eq_top hp5]) hsol
     obtain ⟨a, b, hab⟩ := hs.toNontrivial.exists_pair_ne
     have ha : a = 1 := Subgroup.mem_bot.mp (hbot ▸ Subgroup.mem_top a)
@@ -83,7 +81,7 @@ theorem lOf_le_kJ {V₁ K : Subgroup G} (hLK : LOf L V₁ ≤ K) : LOf L V₁ �
 omit [Finite G] in
 theorem T_le_normalizer_kJ {V₁ K : Subgroup G} (hTK : T ≤ Subgroup.normalizer (K : Set G)) :
     T ≤ Subgroup.normalizer (kJ T L V₁ K : Set G) := fun _ ht =>
-  normalizer_le_normalizer_perfectCore _ (SecD.mem_normalizer_inf (hTK ht)
+  normalizer_le_normalizer_perfectCore _ (LocalAnalysis.WeakClosure81.seven_twelve_root_mem_normalizer_inf (hTK ht)
     (Subgroup.le_normalizer (T_le_normalizer_rOf T L V₁ ht)))
 
 theorem exists_kJ_preimage (h : Hyp11 G T L I n) {V₁ K : Subgroup G} (hLK : LOf L V₁ ≤ K)

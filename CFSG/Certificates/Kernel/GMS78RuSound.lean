@@ -3,6 +3,7 @@ module
 public import Certificates.Data.Kernel.GMS78Ru
 public import CFSG.Certificates.Kernel.GMS78RuGen
 import CFSG.Certificates.Kernel.GMS78RuSoundS
+import CFSG.Init.Prelude
 
 public section
 
@@ -34,7 +35,7 @@ theorem q0_sound (mt : Array (Fin 8)) (qt : List (Fin 8))
   intro m hm
   rw [List.mem_range] at hm
   have hm' := hR m hm
-  simp only [Snd.nat_beq_eq, Snd.nat_shiftRight_eq, beq_iff_eq] at hm'
+  simp only [CFSG.nbeq_eq, Nat.shiftRight_eq, beq_iff_eq] at hm'
   rw [f0, f1, Snd.xiK_eq h5 h6] at hm'
   rw [beq_iff_eq, Fin.ext_iff, Snd.sqN_packV hM, hm', Gen.qC,
     List.getD_eq_getElem _ _ (by lomega), hqk m (by lomega)]
@@ -67,7 +68,7 @@ theorem c1_sound (mt : Array (Fin 8)) {WT : Nat → Nat} (hM : bindMul mt = true
   rw [hkp, hkq] at hpar
   generalize KLie.CT.fget (WT c.val) _ _ = WS at hpar
   unfold c1Par at hpar
-  rw [Snd.notB_eq, Bool.not_eq_true', Snd.nat_beq_eq, beq_eq_false_iff_ne] at hpar
+  rw [O8.PA.ctNotB_eq, Bool.not_eq_true', nbeq_eq, beq_eq_false_iff_ne] at hpar
   have hsteps := Snd.foldK_steps
     (P := fun i s => c1Need c.val e.val (wK p.val q.val i) = true →
       c1Wit c.val e.val p.val q.val (wK p.val q.val i) (KLie.CT.fget WS (s - 1) 24) = true)
@@ -133,7 +134,7 @@ theorem c2_sound (mt : Array (Fin 8)) (sl : List (Fin 8 × Fin 8 × Fin 8 × Fin
   have hpar := hC' k (by lomega)
   rw [hkp, hkq] at hpar
   unfold c2Par at hpar
-  rw [Snd.orB_eq, Bool.or_eq_true] at hpar
+  rw [HeAutK.oB_eq, Bool.or_eq_true] at hpar
   rcases hpar with hsp | hin
   · left; right
     exact Snd.specK_spec (t := (c, e, p, q)) hS hsp

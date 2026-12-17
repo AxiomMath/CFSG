@@ -17,6 +17,7 @@ public import CFSG.LocalAnalysis.WeakClosure81.EightFiveTwoSplitMain
 public import CFSG.LocalAnalysis.WeakClosure81.EightFiveU3Aut
 public import CFSG.LocalAnalysis.WeakClosure81.EightTailPThreeFirst
 public import CFSG.LocalAnalysis.WeakClosure81.GapTwoTransport
+import CFSG.Shared.Mathlib.SetTheory.Cardinal.Finite
 
 public section
 
@@ -70,7 +71,7 @@ private theorem w16l_zpowers_of_card_two {X : Type} [Group X] {A : Subgroup X}
   refine ⟨t, htA, ht1, le_antisymm (fun a ha => ?_) (Subgroup.zpowers_le.2 htA)⟩
   by_cases ha1 : a = 1
   · rw [ha1]; exact Subgroup.one_mem _
-  · rw [CFSG.CGT.Timmesfeld75.eq_of_card_two_subgroup hcard ha htA ha1 ht1]
+  · rw [eq_of_card_two hcard ha htA ha1 ht1]
     exact Subgroup.mem_zpowers t
 
 private theorem w16l_normalClosure_singleton {X : Type} [Group X] {A : Subgroup X} {t : X}
@@ -108,7 +109,7 @@ theorem IsMinFam16.liftShape_many (h1 : W16One G) (h5 : W16Five G) (hS : Std15 G
       2 ^ E3.mQuot V (iSub16 V H) := by
     rw [card_barSub_eq_relIndex_of_isBarMap (CFSG.Quasithin.le_conjClosure V H)
       (iSub16_le_conjClosure V H) hφ]
-    exact E3.relIndex_eq_two_pow (B2F.isPGroup_of_isElemAbelian h.hyp.h6.elemAbelian) _
+    exact E3.relIndex_eq_two_pow (G92.isPGroup_two_of_elem h.hyp.h6.elemAbelian) _
   have hBne : hatS D V ≠ ⊥ := by
     intro hbot
     have h0 := hShape.1
@@ -172,7 +173,7 @@ theorem IsMinFam16.liftShape_one (h1 : W16One G) (h5 : W16Five G) (hS : Std15 G)
       2 ^ E3.mQuot V (iSub16 V H) := by
     rw [card_barSub_eq_relIndex_of_isBarMap (CFSG.Quasithin.le_conjClosure V H)
       (iSub16_le_conjClosure V H) hφ]
-    exact E3.relIndex_eq_two_pow (B2F.isPGroup_of_isElemAbelian h.hyp.h6.elemAbelian) _
+    exact E3.relIndex_eq_two_pow (G92.isPGroup_two_of_elem h.hyp.h6.elemAbelian) _
   have hcard2 : Nat.card (SevenK.barSub (CFSG.Quasithin.conjClosure V H) φ V) = 2 := by
     rw [hcard0, hn]; norm_num
   obtain ⟨t, htA, ht1, hAt⟩ := w16l_zpowers_of_card_two hcard2 hLift.ne_bot_A

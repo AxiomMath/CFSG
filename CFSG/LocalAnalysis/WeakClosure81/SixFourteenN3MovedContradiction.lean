@@ -29,7 +29,6 @@ public import CFSG.LocalAnalysis.RankThreeUC.SourceSetting.AschbacherCommon
 public import CFSG.LocalAnalysis.RankThreeUC.WeakModules
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenDefs2
 public import CFSG.LocalAnalysis.WeakClosure81.SixFourteenN2Hyp139LowAll
-public import CFSG.Quasithin.Background.B6
 public import CFSG.Quasithin.Background.B6Example
 public import CFSG.Quasithin.Background.C1GNBlockLemmas
 public import CFSG.Quasithin.Background.C1GNInputs

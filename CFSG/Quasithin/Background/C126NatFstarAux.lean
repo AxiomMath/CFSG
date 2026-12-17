@@ -4,6 +4,7 @@ public import CFSG.Quasithin.Background.C126NatSL2
 public import CFSG.Quasithin.Background.B2FactorizationBridge
 public import CFSG.Quasithin.Background.C1GNDefs
 public import CFSG.Quasithin.Background.G6PGroup
+import CFSG.Shared.Quasithin.Background.E1Util
 
 public section
 
@@ -114,7 +115,7 @@ theorem exists_incl {L : Subgroup (MulAut (IntMod V hV))} (hL : autI hV P = L) :
       have hxV : ⁅v, k⁆ ∈ V := hW1V (Subgroup.commutator_mem_commutator hv hk)
       refine ⟨hxV, ?_⟩
       have hσ : convI hV ⟨k, hPN hk⟩ ∈ L := hL ▸ convI_mem_autI hV hk (hPN hk)
-      have h2 := (commV L).inv_mem (G6.mem_commV_of_mem hσ (IntMod.mk hV ⟨v, hv⟩))
+      have h2 := (commV L).inv_mem (AGLEmbeddingD2.GN.mem_commV_gen' hσ (IntMod.mk hV ⟨v, hv⟩))
       have heq : IntMod.mk hV ⟨⁅v, k⁆, hxV⟩ =
           ((convI hV ⟨k, hPN hk⟩ (IntMod.mk hV ⟨v, hv⟩) * (IntMod.mk hV ⟨v, hv⟩)⁻¹))⁻¹ := by
         apply IntMod.val_injective

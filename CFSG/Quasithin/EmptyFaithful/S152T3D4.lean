@@ -8,6 +8,9 @@ public import CFSG.LieType.Chevalley.EvenTrialityTorusCoordinates
 public import CFSG.LieType.Chevalley.GraphFixedSimpleComplement
 public import CFSG.LieType.Chevalley.GraphFixedSylowOpposition
 public import CFSG.LieType.Chevalley.TorusCentralizer
+import CFSG.Mathlib.Algebra.Order.Group.Unbundled.Int
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.Algebra.Star.Rat
 
 public section
 
@@ -17,9 +20,6 @@ open CFSG.Open CFSG.QuasithinUnique CFSG.QuasithinUnique.K1 CFSG.Blueprint CFSG.
   CFSG.LocalAnalysis.ComponentInitial
 
 section D4Arith
-
-theorem d4_not_dvd_of_abs_lt {m x : ℤ} (hx : x ≠ 0) (h : |x| < m) : ¬ m ∣ x :=
-  fun hd => hx (Int.eq_zero_of_abs_lt_dvd hd h)
 
 theorem d4_cast_pow_three_sub_one {q : ℕ} (hq : 1 ≤ q) :
     (((q ^ 3 - 1 : ℕ) : ℤ)) = (q : ℤ) ^ 3 - 1 := by
@@ -31,17 +31,17 @@ theorem d4_cast_pow_three_sub_one {q : ℕ} (hq : 1 ≤ q) :
 theorem d4_not_dvd_exp₁ {q : ℕ} (hq : 4 ≤ q) : ¬ (((q ^ 3 - 1 : ℕ) : ℤ)) ∣ (1 + q - q ^ 2) := by
   rw [d4_cast_pow_three_sub_one (by omega)]
   have h4 : (4 : ℤ) ≤ q := by exact_mod_cast hq
-  exact d4_not_dvd_of_abs_lt (by nlinarith) (abs_lt.2 ⟨by nlinarith, by nlinarith⟩)
+  exact not_dvd_of_abs_lt (by nlinarith) (abs_lt.2 ⟨by nlinarith, by nlinarith⟩)
 
 theorem d4_not_dvd_exp₂ {q : ℕ} (hq : 4 ≤ q) : ¬ (((q ^ 3 - 1 : ℕ) : ℤ)) ∣ (1 - q + q ^ 2) := by
   rw [d4_cast_pow_three_sub_one (by omega)]
   have h4 : (4 : ℤ) ≤ q := by exact_mod_cast hq
-  exact d4_not_dvd_of_abs_lt (by nlinarith) (abs_lt.2 ⟨by nlinarith, by nlinarith⟩)
+  exact not_dvd_of_abs_lt (by nlinarith) (abs_lt.2 ⟨by nlinarith, by nlinarith⟩)
 
 theorem d4_not_dvd_exp₃ {q : ℕ} (hq : 4 ≤ q) : ¬ (((q ^ 3 - 1 : ℕ) : ℤ)) ∣ (-1 + q + q ^ 2) := by
   rw [d4_cast_pow_three_sub_one (by omega)]
   have h4 : (4 : ℤ) ≤ q := by exact_mod_cast hq
-  exact d4_not_dvd_of_abs_lt (by nlinarith) (abs_lt.2 ⟨by nlinarith, by nlinarith⟩)
+  exact not_dvd_of_abs_lt (by nlinarith) (abs_lt.2 ⟨by nlinarith, by nlinarith⟩)
 
 theorem d4_not_dvd_outer {q : ℕ} (hq : 4 ≤ q) {m₀ m₁ m₃ : ℤ}
     (h : (m₀ = 1 ∧ m₁ = 1 ∧ m₃ = -1) ∨ (m₀ = 1 ∧ m₁ = -1 ∧ m₃ = 1) ∨
@@ -63,9 +63,9 @@ theorem d4_not_dvd_norm {q : ℕ} (hq : 4 ≤ q) {m : ℤ} (hm : m = 1 ∨ m = -
   rw [d4_cast_pow_three_sub_one (by omega)]
   have h4 : (4 : ℤ) ≤ q := by exact_mod_cast hq
   rcases hm with rfl | rfl | rfl
-  · exact d4_not_dvd_of_abs_lt (by nlinarith) (abs_lt.2 ⟨by nlinarith, by nlinarith⟩)
-  · exact d4_not_dvd_of_abs_lt (by nlinarith) (abs_lt.2 ⟨by nlinarith, by nlinarith⟩)
-  · exact d4_not_dvd_of_abs_lt (by nlinarith) (abs_lt.2 ⟨by nlinarith, by nlinarith⟩)
+  · exact not_dvd_of_abs_lt (by nlinarith) (abs_lt.2 ⟨by nlinarith, by nlinarith⟩)
+  · exact not_dvd_of_abs_lt (by nlinarith) (abs_lt.2 ⟨by nlinarith, by nlinarith⟩)
+  · exact not_dvd_of_abs_lt (by nlinarith) (abs_lt.2 ⟨by nlinarith, by nlinarith⟩)
 
 end D4Arith
 
@@ -241,13 +241,6 @@ theorem coe_d4Middle_norm (hσ : σ ^ 3 = 1) (a : Kˣ) :
   rw [trialityMiddleTorus, trialityFixedUnit_norm hσ]
   rfl
 
-theorem trialityMiddleTorus_one : trialityMiddleTorus K σ 1 = 1 := by
-  rw [trialityMiddleTorus, map_one, torusElt_one]
-
-theorem trialityOuterTorus_one : trialityOuterTorus K σ 1 = 1 := by
-  rw [trialityOuterTorus_eq, map_one, map_one, torusElt_one, torusElt_one, torusElt_one]
-  group
-
 variable {σ}
 
 theorem commute_of_mem_graphFixedTorus {τ : K →+* K}
@@ -268,12 +261,12 @@ theorem commute_of_mem_graphFixedTorus {τ : K →+* K}
       (((graphFixedPosUnipotent TwistTag.D4 K τ).subgroupOf (graphFixedRootGroup TwistTag.D4 K τ) :
         Subgroup (graphFixedRootGroup TwistTag.D4 K τ)) : Set (graphFixedRootGroup TwistTag.D4 K τ)) :=
     S152T.mem_normalizer_subgroupOf (graphFixedPosUnipotent_le_graphFixedRootGroup TwistTag.D4 K τ)
-      (S152T.mem_normalizer_inf ((triangular_borel_structure.{0, 0} TwistTag.D4.tag K).2.2.1 hTt) hTΓ)
+      (uc22r3e5c_normalizer_inf_of_mem ((triangular_borel_structure.{0, 0} TwistTag.D4.tag K).2.2.1 hTt) hTΓ)
   have hNV : (⟨T, hΓC hTΓ⟩ : graphFixedRootGroup TwistTag.D4 K τ) ∈ Subgroup.normalizer
       (((graphFixedNegUnipotent TwistTag.D4 K τ).subgroupOf (graphFixedRootGroup TwistTag.D4 K τ) :
         Subgroup (graphFixedRootGroup TwistTag.D4 K τ)) : Set (graphFixedRootGroup TwistTag.D4 K τ)) :=
     S152T.mem_normalizer_subgroupOf (graphFixedNegUnipotent_le_graphFixedRootGroup TwistTag.D4 K τ)
-      (S152T.mem_normalizer_inf (torusGroup_le_normalizer_negUnipotent hTt) hTΓ)
+      (uc22r3e5c_normalizer_inf_of_mem (torusGroup_le_normalizer_negUnipotent hTt) hTΓ)
   exact congrArg Subtype.val (hc _ hNU hNV)
 
 end D4Fixed
@@ -397,20 +390,20 @@ theorem borelCentralizerTrivial_d4 {f : ℕ} (hf : 2 ≤ f) (hK : Nat.card K = (
     exact hδ.trans hδ1
   ·
     intro u hu hc
-    obtain ⟨a₀, ha₀⟩ := S152T.exists_units_orderOf_eq_card_sub_one (K := K)
+    obtain ⟨a₀, ha₀⟩ := LieType.Ree.ReeTag.exists_orderOf_eq_card_sub_one (K := K)
     have hq : 4 ≤ 2 ^ f := by
       calc 4 = 2 ^ 2 := by norm_num
         _ ≤ 2 ^ f := Nat.pow_le_pow_right (by norm_num) hf
     have ha₀' : orderOf a₀ = (2 ^ f) ^ 3 - 1 := by rw [ha₀, hK]
     have hσ3' : ∀ c, σ (σ (σ c)) = c := ringEquiv_cube_apply_eq hK hσ
     have hσ3 : σ ^ 3 = 1 := RingEquiv.ext fun c => by
-      rw [ringEquiv_pow_three_apply]
+      rw [iter_three]
       exact hσ3' c
     have hΓC : twistedFixedGroup TwistTag.D4 K τ₀ ≤ graphFixedRootGroup TwistTag.D4 K τ₀ :=
       (even_triality_fixed_group_eq_root_group K (ringChar.eq K 2) σ hσ3').1.le
     have hTo : trialityOuterTorus K σ a₀ ∈ graphFixedTorus TwistTag.D4 K τ₀ := by
       have h := trialityTorusHom_mem_graphFixedTorus hσ3 (a₀, 1)
-      rwa [trialityTorusHom_apply, trialityMiddleTorus_one, mul_one] at h
+      rwa [trialityTorusHom_apply, LocalAnalysis.GLTheoremB.MovingAround.Input289c.trialityMiddleTorus_one, mul_one] at h
     have hTm : trialityMiddleTorus K σ (trialityNorm σ hσ3 a₀) ∈
         graphFixedTorus TwistTag.D4 K τ₀ := by
       have h := trialityTorusHom_mem_graphFixedTorus hσ3 (1, trialityNorm σ hσ3 a₀)

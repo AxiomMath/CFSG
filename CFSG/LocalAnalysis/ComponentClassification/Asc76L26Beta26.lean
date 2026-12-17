@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.Asc76L26Beta26Core
 public import CFSG.LocalAnalysis.ComponentClassification.AschbacherToolkitBenderExtension
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -47,7 +49,7 @@ theorem exists_moved_conj (h : HypCore S 𝒯) (hne : (memberSet 𝒯).Nonempty)
   have hP₀ : IsSylowOf 2 (rightConjugate (S ⊓ centralizer ({x} : Set G)) g₀)
       (centralizer ({d} : Set G)) := by
     rw [hCd]
-    apply isSylowOf_of_card (rightConjugate_mono hsyl.le g₀)
+    apply isSylowOf_of_card (AschbacherTheorem3.rightConjugate_le_rightConjugate hsyl.le g₀)
     rw [rightConjugate_card, hsyl.card_eq, rightConjugate_card]
   obtain ⟨c, hc, hcle⟩ := AschbacherTheorem3.exists_rightConjugate_le_of_isSylowOf hP₀
     (h.sylow.isPGroup.to_le inf_le_left) (inf_le_right : S ⊓ centralizer ({d} : Set G) ≤ _)
@@ -57,12 +59,12 @@ theorem exists_moved_conj (h : HypCore S 𝒯) (hne : (memberSet 𝒯).Nonempty)
     calc g⁻¹ * x * g = c * d * c⁻¹ := by rw [hgdef, hddef]; group
       _ = d := by rw [hcd]; group
   have hCS : S ⊓ centralizer ({d} : Set G) ≤ rightConjugate S g := by
-    have := rightConjugate_mono hcle c⁻¹
+    have := AschbacherTheorem3.rightConjugate_le_rightConjugate hcle c⁻¹
     rw [rightConjugate_inv, rightConjugate_mul] at this
-    exact this.trans (rightConjugate_mono inf_le_left g)
+    exact this.trans (AschbacherTheorem3.rightConjugate_le_rightConjugate inf_le_left g)
   have hCdH : centralizer ({d} : Set G) ≤ rightConjugate H g := by
     rw [← hdg, ← rightConjugate_centralizer_singleton]
-    exact rightConjugate_mono hCx g
+    exact AschbacherTheorem3.rightConjugate_le_rightConjugate hCx g
   have hg : g ∉ H := by
     intro hgH
     apply hg₀
@@ -134,7 +136,7 @@ theorem false_of_beta26_pos (IH : Statement26 (Nat.card G - 1)) (h : HypCore S �
     exact hCΓ z (mem_memberSet hP hzP hz1) hzd
   have hcd := h.comm _ hPd𝒯 P hP hPdne
   have hcomm_d : ∀ r ∈ P, ∀ r' ∈ P, r * (d⁻¹ * r' * d) = (d⁻¹ * r' * d) * r := fun r hr r' hr' =>
-    (commute_of_commutator_eq_bot hcd (hmemd r' hr') hr).symm
+    (comm_of_commutator_eq_bot hcd (hmemd r' hr') hr).symm
   have hinter : ∀ r ∈ P, d⁻¹ * r * d ∈ P → r = 1 := by
     set I := P ⊓ rightConjugate P d with hIdef
     have hI2 : IsPGroup 2 I := hP2.to_le inf_le_left
@@ -233,7 +235,7 @@ theorem false_of_beta26_pos (IH : Statement26 (Nat.card G - 1)) (h : HypCore S �
       have hcomm1 := h.comm _ hT' P hP hne
       rw [hQw, mem_rightConjugate_iff] at hy
       rw [mem_rightConjugate_iff] at hx
-      have hc1 := commute_of_commutator_eq_bot hcomm1 hy hx
+      have hc1 := comm_of_commutator_eq_bot hcomm1 hy hx
       have h2 : g * (y * x) * g⁻¹ = g * (x * y) * g⁻¹ := by
         calc g * (y * x) * g⁻¹ = (g * y * g⁻¹) * (g * x * g⁻¹) := by group
           _ = (g * x * g⁻¹) * (g * y * g⁻¹) := hc1
@@ -331,9 +333,9 @@ theorem false_of_beta26_pos (IH : Statement26 (Nat.card G - 1)) (h : HypCore S �
       have hR₂w : rightConjugate P y ≤ centralizer ({φ e} : Set G) := by
         intro q hq
         rw [mem_centralizer_singleton_iff, hφ]
-        have h1 : q * e = e * q := commute_of_commutator_eq_bot hc1 hq e.2
+        have h1 : q * e = e * q := comm_of_commutator_eq_bot hc1 hq e.2
         have h2 : q * (d⁻¹ * e * d) = (d⁻¹ * e * d) * q :=
-          commute_of_commutator_eq_bot hc2 hq (hmemd e e.2)
+          comm_of_commutator_eq_bot hc2 hq (hmemd e e.2)
         calc q * ((e : G) * (d⁻¹ * e * d)) = (q * e) * (d⁻¹ * e * d) := by group
           _ = (e * q) * (d⁻¹ * e * d) := by rw [h1]
           _ = e * (q * (d⁻¹ * e * d)) := by group
@@ -393,7 +395,7 @@ theorem false_of_beta26_pos (IH : Statement26 (Nat.card G - 1)) (h : HypCore S �
       have : r₀ ^ 2 ∈ Sq := Subgroup.subset_closure ⟨r₀, hr₀P, rfl⟩
       rw [h', mem_bot] at this
       exact hr₀2 this
-    have hJ := inf_center_ne_bot_of_le hP2 hSqP hSqN hSqne
+    have hJ := inf_center_ne_bot' hP2 hSqP hSqN hSqne
     obtain ⟨z, hzJ, hz2⟩ :=
       CFSG.ComponentClassification.AschbacherToolkit.BenderExt.ExtCore.exists_orderOf_eq_two
         hP2 (inf_le_left.trans hSqP) hJ
@@ -507,7 +509,7 @@ theorem false_of_beta26 (IH : Statement26 (Nat.card G - 1)) (h : HypCore S 𝒯)
   have hbC : ∀ p ∈ P, p * b = b * p := by
     obtain ⟨-, T, hT, hbT⟩ := hbΓ
     have hTP : T ≠ P := fun h' => hbP (h' ▸ hbT)
-    exact fun p hp => (commute_of_commutator_eq_bot (h.comm T hT P hP hTP) hbT hp).symm
+    exact fun p hp => (comm_of_commutator_eq_bot (h.comm T hT P hP hTP) hbT hp).symm
   have hxx : a * b * (a * b) = 1 := by
     calc a * b * (a * b) = a * (b * a) * b := by group
       _ = a * (a * b) * b := by rw [hab]

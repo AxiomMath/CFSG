@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.Background.RonanH43Trv
 public import CFSG.Quasithin.Background.RonanH43Fin
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
 
 public section
 
@@ -68,7 +69,7 @@ theorem reduce2 {M A : Subgroup (MulAut PV)} (hLM : pairSL (ZMod 2) ≤ M)
     obtain ⟨x, hxA, rfl⟩ := mem_conjR.mp hy
     obtain ⟨γ, -, rfl⟩ := hAL hxA
     exact ⟨γ, hxA, rfl⟩
-  rcases center_or_axis E₀ hsq hcomm (by rw [card_zmod_two, hE₀card]; norm_num) with
+  rcases center_or_axis E₀ hsq hcomm (by rw [Sporadic.Co1Patterson.TwistNative.card_zmod_two, hE₀card]; norm_num) with
     ⟨c, hc, hcen⟩ | ⟨ψ, hψ, hax⟩
   ·
     obtain ⟨k, hk⟩ := exists_gl_mulVec_eq hc

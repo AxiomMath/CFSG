@@ -19,10 +19,6 @@ open Equiv
 private instance instDecEqPermFin5 : DecidableEq (Perm (Fin 5)) := fun a b =>
   decidable_of_iff (∀ i : Fin 5, a i = b i) ⟨Equiv.ext, fun h i => congrArg (fun e => e i) h⟩
 
-theorem gl24_ord_alt5 :
-    ∀ x : Perm (Fin 5), Perm.sign x = 1 → x ^ 2 = 1 ∨ x ^ 3 = 1 ∨ x ^ 5 = 1 := by
-  decide +kernel
-
 set_option synthInstance.maxSize 2048 in
 theorem gl24_three_of_five : ∀ c : Perm (Fin 5), Perm.sign c = 1 → c ^ 5 = 1 → c ≠ 1 →
     ∀ s : Perm (Fin 5), s * s = 1 → Perm.sign s = -1 →
@@ -75,7 +71,7 @@ theorem gl24_fix_three : ∀ a : Perm (Fin 5), a ^ 3 = 1 → a ≠ 1 →
   decide +kernel
 
 theorem gl24_card_support_three :
-    ∀ a : Perm (Fin 5), a ^ 3 = 1 → a ≠ 1 → a.support.card = 3 := by
+    ∀ a : Perm (Fin 5), a ^ 3 = 1 → a ≠ 1 → a.supportFinset.card = 3 := by
   decide +kernel
 
 end G118

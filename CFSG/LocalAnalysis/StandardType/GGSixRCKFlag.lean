@@ -14,6 +14,7 @@ public import CFSG.LocalAnalysis.StandardType.GGSixRCKC1LemmaHNbr
 public import CFSG.LocalAnalysis.SeitzReduction.SymplecticPilotTorus
 public import CFSG.LocalAnalysis.SeitzReduction.OmegaPilotGlobalGen
 public import CFSG.RankThree.PartOne.CTP.SpinCenterEven
+import CFSG.Shared.LieType.Universal.SpinOmega.Center
 
 public section
 
@@ -41,7 +42,7 @@ theorem rckFlag_oddCenter_Sp (n g : ℕ) (_hg : 1 ≤ g) :
     OddCenterOf (CFSG.Open.StatedSp n (GaloisField 2 g)).subtype := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   unfold OddCenterOf
-  rw [CFSG.SeitzReduction.SymplecticPilot.center_statedSp_eq_bot (K := GaloisField 2 g) n,
+  rw [LocalAnalysis.RankThreeTheoremC.KFactProofs.Stroth.AlmostSimple.center_statedSp_eq_bot (K := GaloisField 2 g) n,
     Subgroup.card_bot]
   exact odd_one
 
@@ -71,8 +72,8 @@ theorem rckFlag_oddCenter_OmPlus (hS : RCKFlagSpinPlusFourOdd) (n g : ℕ) (hg :
     · exact hS g hg
   · have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
     unfold OddCenterOf
-    rw [CFSG.SeitzReduction.OmegaPilot.center_spinGroup_quadPlus_eq_bot'
-      (F := GaloisField 2 g) (n := n) hn, Subgroup.card_bot]
+    rw [SeitzReduction.SymplecticPilot.q2Omega_center_spinGroup_quadPlus_eq_bot
+      (K := GaloisField 2 g) (n := n) hn, Subgroup.card_bot]
     exact odd_one
 
 theorem rckFlag_oddCenter_OmMinus

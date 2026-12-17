@@ -1,23 +1,13 @@
 module
 
 public import CFSG.CGT.T75H.QuatCbar
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
 namespace CFSG.CGT.T75H
 
 variable {G : Type} [Group G]
-
-theorem exists_mul_of_mem_sup_of_comm {A C : Subgroup G}
-    (hcomm : ∀ a ∈ A, ∀ c ∈ C, a * c = c * a) {s : G} (hs : s ∈ A ⊔ C) :
-    ∃ d ∈ A, ∃ c ∈ C, s = d * c := by
-  have hA : A ≤ Subgroup.centralizer (C : Set G) := fun a ha =>
-    Subgroup.mem_centralizer_iff.2 fun c hc => (hcomm a ha c hc).symm
-  have hs' : s ∈ ((A ⊔ C : Subgroup G) : Set G) := hs
-  rw [Subgroup.coe_mul_of_left_le_normalizer_right A C
-    (hA.trans (Subgroup.centralizer_le_normalizer _))] at hs'
-  obtain ⟨d, hd, c, hc, hdc⟩ := Set.mem_mul.1 hs'
-  exact ⟨d, hd, c, hc, hdc.symm⟩
 
 theorem false_of_quaternion_split [Finite G] [IsSimpleGroup G] (hna : ∃ a b : G, a * b ≠ b * a)
     {S : Sylow 2 G} {A C : Subgroup G} (hsup : A ⊔ C = (S : Subgroup G))

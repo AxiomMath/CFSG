@@ -30,7 +30,7 @@ theorem approxTo_of_config_67
   obtain ⟨⟨x', hx'o, hx'n⟩, -⟩ := exists_involution_numMoved n hn
   obtain ⟨v', hv'o, hv'n, Cv⟩ := hCv
   have hn11 : n + 4 ≤ 11 := by rcases hn with rfl | rfl <;> norm_num
-  obtain ⟨e⟩ := fgrp_equiv_centralizer n hn x' hx'o hx'n
+  obtain ⟨e⟩ := CFSG.GH74.GLS.C3.Layer2.Model.fgrp_equiv_centralizer_aux n hn x' hx'o hx'n
   have Cx : Nonempty (↥(centralizer ({x} : Set G)) ≃*
       ↥(centralizer ({x'} : Set (alternatingGroup (Fin (n + 4)))))) := ⟨ι.trans e⟩
   have hconj4 : ∀ g : alternatingGroup (Fin (n + 4)), orderOf g = 2 →

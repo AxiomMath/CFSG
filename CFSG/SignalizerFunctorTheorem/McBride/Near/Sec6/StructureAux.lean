@@ -212,3 +212,62 @@ end Ident
 end Sec6S31
 
 end CFSG.SignalizerFunctorTheorem.McBride.Near
+
+end
+
+namespace CFSG.SignalizerFunctorTheorem.McBride.Near.Counterexample
+open scoped commutatorElement
+universe u
+variable {p : ℕ} {G : Type u} [Group G] [Finite G] {A : Subgroup G} {θ : G → Subgroup G}
+
+public theorem _root_.CFSG.SignalizerFunctorTheorem.McBride.Near.Counterexample.rSetN_two_nonempty
+    (h : Counterexample p A θ) : (rSetN p A θ 2).Nonempty := by
+  obtain ⟨a, ha, ha1, hns⟩ := h.exists_not_solvable
+  obtain ⟨B, hB, -⟩ := h.exists_rSetN_two_ge_of_one
+    ((h.zpowers_mem_rSetN_one_iff).mpr ⟨ha, ha1, hns⟩)
+  exact ⟨B, hB⟩
+
+end CFSG.SignalizerFunctorTheorem.McBride.Near.Counterexample
+
+namespace CFSG.SignalizerFunctorTheorem.McBride.Near.Counterexample
+universe u
+variable {p : ℕ} {G : Type u} [Group G] [Finite G] {A : Subgroup G} {θ : G → Subgroup G}
+
+public theorem _root_.CFSG.SignalizerFunctorTheorem.McBride.Near.Counterexample.lemma64
+    (h : Counterexample p A θ) {B : Subgroup G}
+    (hB : B ∈ rSetN p A θ 2) :
+    (⨆ (b : G) (_ : b ∈ B) (_ : b ≠ 1), kOf (θ b)) = wsub p A θ := by
+  have hθ := h.hyp.nearFunctor
+  obtain ⟨-, hBA, -, hBc⟩ := h.mem_rSetN_iff.mp hB
+  set W₀ : Subgroup G := ⨆ (b : G) (_ : b ∈ B) (_ : b ≠ 1), kOf (θ b) with hW₀
+  have hmem : ∀ b ∈ B, b ≠ 1 → kOf (θ b) ∈ assoc p A θ := fun b hb hb1 =>
+    mem_assoc_of_le hθ.prime (apply_mem_assoc hθ (hBA hb) hb1) (kOf_le _)
+      (Thm41Aux.admits_kOf (hθ.isFunctor.normalized b (hBA hb) hb1))
+  have hW₀le : W₀ ≤ wsub p A θ :=
+    iSup₂_le fun b hb => iSup_le fun hb1 => le_sSup (hmem b hb hb1)
+  refine le_antisymm hW₀le ?_
+  set S : Set (Subgroup G) := {Y | ∃ b ∈ B, ∃ _ : b ≠ 1, Y = kOf (θ b)} with hS
+  have hSsub : S ⊆ assoc p A θ := by
+    rintro _ ⟨b, hb, hb1, rfl⟩
+    exact hmem b hb hb1
+  have hSsup : sSup S = W₀ := by
+    apply le_antisymm
+    · refine sSup_le ?_
+      rintro _ ⟨b, hb, hb1, rfl⟩
+      exact le_iSup₂_of_le b hb (le_iSup (fun _ : b ≠ 1 => kOf (θ b)) hb1)
+    · exact iSup₂_le fun b hb => iSup_le fun hb1 => le_sSup ⟨b, hb, hb1, rfl⟩
+  rcases h.sSup_mem_assoc_or_le hSsub with hle | hassoc
+  · rw [← hSsup]
+    exact sSup_le hle
+  · exfalso
+    apply h.thetaMG_not_mem_assoc
+    have hMG : thetaMG p A θ ⊥ ≤ W₀ :=
+      iSup₂_le fun X hX => (h.thetaM_bot_eq_kOf hX).le.trans (h.kOf_le_iSup_kOf_apply hB hX)
+    have hadm : Admits A (thetaMG p A θ ⊥) := by
+      refine Admits.iSup fun X => Admits.iSup fun hX => ?_
+      rw [h.thetaM_bot_eq_kOf hX]
+      exact Thm41Aux.admits_kOf hX.1.1.1
+    rw [hSsup] at hassoc
+    exact mem_assoc_of_le hθ.prime hassoc hMG hadm
+
+end CFSG.SignalizerFunctorTheorem.McBride.Near.Counterexample

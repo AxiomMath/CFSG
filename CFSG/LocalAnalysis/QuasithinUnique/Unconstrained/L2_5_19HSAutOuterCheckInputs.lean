@@ -34,3 +34,20 @@ open CFSG.PSL3Four.Native CFSG.Sporadic.SmallOddCore CFSG.Sporadic.SmallOddCore.
     classOKGen 3850 enumE.tabs gensE ginvE classE classSizes
 
 end CFSG.QuasithinUnique.Id2519.HSAut
+
+end
+
+namespace CFSG.KD.LQT.HO
+open CFSG.PSL3Four.Native
+open CFSG.ComponentClassification.PSL3Four
+open CFSG.Sporadic.SmallOddCore
+open CFSG.Sporadic.SmallOddCore.Native
+set_option maxRecDepth 400000
+
+public theorem _root_.CFSG.QuasithinUnique.Id2519.HSAut.tabRep_natArr {T : CFSG.Sporadic.Th.Native.Table} (hsz : T.size = 3850)
+    (hp : CFSG.Sporadic.SmallOddCore.permOK 3850 T = true) :
+    TabRep (natArr T) (tp 3850 T) :=
+  ⟨by simp [natArr, hsz], fun i =>
+    (co2Rep_natArr_iff (n := 3850)).2 (rep_tp hp) i⟩
+
+end CFSG.KD.LQT.HO

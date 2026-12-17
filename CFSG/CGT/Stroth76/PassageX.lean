@@ -1,6 +1,7 @@
 module
 
 public import CFSG.CGT.Stroth76.Passage
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 

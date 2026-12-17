@@ -4,6 +4,9 @@ public import CFSG.ClassicalGroups.AlternatingInvolutionCentralizer
 public import CFSG.ClassicalGroups.Orthogonal.Derived
 public import CFSG.GroupTheory.PCore.NormalPCoreOf
 public import CFSG.Quasithin.AppendixH.H9.H92.CoreRad.PCoreOfBasic
+import CFSG.Mathlib.Data.Nat.Factorial.NatCast
+import CFSG.Shared.Mathlib.Algebra.CharP.Two
+import CFSG.Shared.Mathlib.LinearAlgebra.QuadraticForm.Basic
 
 public section
 
@@ -13,15 +16,6 @@ open QuadraticMap CFSG.ClassicalGroups.Orthogonal
 
 variable {F M : Type} [Field F] [AddCommGroup M] [Module F M] [CharP F 2]
 
-include F in
-private theorem neg_vec (x : M) : -x = x := by
-  rw [← neg_one_smul F x, CharTwo.neg_eq, one_smul]
-
-include F in
-private theorem add_self_vec (x : M) : x + x = 0 := by
-  have h := add_neg_cancel x
-  rwa [neg_vec (F := F)] at h
-
 @[expose] def orthogonalRep (Q : QuadraticForm F M) :
     TauCeti.QuadraticMap.orthogonalGroup Q →* Module.End F M :=
   LinearEquiv.automorphismGroup.toLinearMapMonoidHom.comp
@@ -30,7 +24,7 @@ private theorem add_self_vec (x : M) : x + x = 0 := by
 private theorem polar_isAlt (Q : QuadraticForm F M) : Q.polarBilin.IsAlt := by
   intro x
   change polar Q x x = 0
-  simp only [polar, add_self_vec (F := F), QuadraticMap.map_zero, zero_sub,
+  simp only [polar, levi_add_self (K := F), QuadraticMap.map_zero, zero_sub,
     CharTwo.neg_eq, sub_self]
 
 theorem paired_reflection_action

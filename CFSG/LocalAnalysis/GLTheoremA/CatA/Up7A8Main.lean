@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.Up7A8Alt
 public import CFSG.LocalAnalysis.GLTheoremA.CatC.LieCompHolds
+import CFSG.Shared.HardMathSupport.Solomon.Coordinator.LieComp.Exc.TriA2Minus
 
 public section
 
@@ -28,7 +29,7 @@ theorem up7a8_closure
     (hJ : GLAPComponent 3 (K ⊓ Subgroup.centralizer ({y} : Set G)) J) :
     IsChevSimple r (PSimple 3 J) := by
   have hyN' : Subgroup.zpowers y ≤ Subgroup.normalizer (K : Set G) := Subgroup.zpowers_le.2 hyN
-  have hA' : IsElemAbelian 3 (Subgroup.zpowers y) := up7a8_zpowers_elemAb hyp
+  have hA' : IsElemAbelian 3 (Subgroup.zpowers y) := HardMathSupport.Solomon.LocalBalance.Lemma27Ns.j_isElemAbelian_zpowers hyp
   have hcen : Subgroup.centralizer ((Subgroup.zpowers y : Subgroup G) : Set G) =
       Subgroup.centralizer ({y} : Set G) := by
     ext g

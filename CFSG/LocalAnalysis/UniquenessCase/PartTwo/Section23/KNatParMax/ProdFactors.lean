@@ -28,7 +28,7 @@ private theorem subgroupOf_map_subtype_eq_M08 (F : Subgroup ↥H) :
 
 theorem isQuasisimple_of_isL2 [Finite A] {n : ℕ} (h : IsL2 A n) :
     CFSG.Open.IsQuasisimple A := by
-  have hm : 2 ≤ n := CFSG.LocalAnalysis.UniquenessCase.PartTwo.s13_two_le_of_isL2 h
+  have hm : 2 ≤ n := two_le_of_isL2 h
   obtain ⟨T⟩ := Sylow.nonempty (p := 2) (G := A)
   have htop : ⁅(⊤ : Subgroup A), Subgroup.normalizer (T : Set A)⁆ = ⊤ :=
     CFSG.LocalAnalysis.UniquenessCase.UC22.commutator_top_normalizer_eq_top hm h T

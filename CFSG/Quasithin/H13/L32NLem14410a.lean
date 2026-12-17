@@ -23,11 +23,6 @@ theorem form5 (hext : CFSG.IsExtraspecialPGroup 2 ↥(fsuU T V)) {e : D.V ≃ₗ
   have hq : ∀ u ∈ fsuU T V, quadOf q5n (e (D.π u)) = 0 ↔ u * u = 1 := hiso.quad
   exact form_of_quadOf D e hZ2 (L1444.comm_mem_centerOf hext) hq x y
 
-omit [Finite G] in
-theorem card_V (e : D.V ≃ₗ[ZMod 2] (Fin 8 → ZMod 2)) : Nat.card D.V = 256 := by
-  rw [Nat.card_congr e.toEquiv, Nat.card_fun, Nat.card_zmod, Nat.card_fin]
-  norm_num
-
 theorem card_hatE_sq_of_base (C : Base G T L V V₂ g) (D : HatModelU (fsuU T V))
     (e : D.V ≃ₗ[ZMod 2] (Fin 8 → ZMod 2)) : Nat.card ↥(D.hat (l32nE T V V₂ g)) ^ 2 ≤ 256 := by
   have hEU : l32nE T V V₂ g ≤ fsuU T V := inf_le_left.trans inf_le_left
@@ -35,12 +30,6 @@ theorem card_hatE_sq_of_base (C : Base G T L V V₂ g) (D : HatModelU (fsuU T V)
     congrArg Subtype.val (C.elemE.1.is_comm.comm ⟨x, hx⟩ ⟨y, hy⟩)
   rw [← card_V e]
   exact card_sq_le_of_isotropic D.nondegenerate (D.isotropic_hat hEU hEc)
-
-omit [Finite G] in
-theorem card_map_hat (e : D.V ≃ₗ[ZMod 2] (Fin 8 → ZMod 2)) :
-    Nat.card ↥((D.hat (l32nE T V V₂ g)).map e.toLinearMap) =
-      Nat.card ↥(D.hat (l32nE T V V₂ g)) :=
-  Nat.card_congr ((Submodule.equivMapOfInjective e.toLinearMap e.injective _).toEquiv.symm)
 
 
 theorem relIndex_PA : PA.relIndex (g5 false true) = 45 := by
@@ -56,7 +45,7 @@ theorem false_of_A5 (h1332 : Stmt13_3_2) (h1334 : A6.Stmt13_3_4) (h1222 : Stmt12
     (hiso : IsModelIso D (l32nH T V) e₀ (q5 true) (g5 false true))
     (hW8 : Nat.card ↥(D.img (CFSG.conjugate (l32nW T V V₂) g)) = 2 ^ 3) : False := by
   have B := exists_base h1332 h1334 h1222 h12213 h12811 h12812 h37 h38 h39 h hext hV₂ hgP hgH
-  have himgH := img8_eq_of_iso hiso
+  have himgH := L1442E8.img8_eq_of_iso hiso
   have hT8 := B.card_imgT e₀ himgH (m := 3) (k := 45) (by rw [card_gA]; norm_num) (by decide)
   obtain ⟨e, himgH', hform, himgT⟩ := B.exists_normalized e₀ himgH (form5 hext hiso)
     PA_le_gA (IsPGroup.of_card (n := 3) (by rw [card_PA]; norm_num)) (by rw [relIndex_PA]; decide)

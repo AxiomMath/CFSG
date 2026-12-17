@@ -4,6 +4,7 @@ public import CFSG.ClassicalInvolution.Balance.LayerGenerationTransport
 public import CFSG.LocalAnalysis.ComponentClassification.BurgoyneUBlock
 public import CFSG.LocalAnalysis.ComponentClassification.BurgoyneUModel
 public import CFSG.LocalAnalysis.ComponentClassification.Foote5OddLieCoreX
+import CFSG.Shared.Mathlib.Algebra.Group.End
 
 public section
 
@@ -12,7 +13,7 @@ namespace CFSG.ComponentClassification.Foote5.OddLieCore
 open Matrix CFSG Subgroup CFSG.Assembly.LowTwoRank
 open CFSG.LocalAnalysis.ComponentInitial CFSG.LocalAnalysis.ComponentInitial.UnitaryHigher
 open CFSG.ComponentClassification.Burgoyne.Proj CFSG.ComponentClassification.Burgoyne.U
-open CFSG.ComponentClassification.Burgoyne.PSL (mul_conj_mul_inv conj_range_normal)
+open CFSG.ComponentClassification.Burgoyne.PSL (conj_range_normal)
 
 @[expose] def ClU.UBlockThreeGen : Prop :=
   ∀ {p f : ℕ} {K : Type} [Field K] (_ : UnitaryFieldData p f K), p ^ f = 3 → ∀ {n : ℕ}
@@ -55,7 +56,7 @@ theorem ClU.fix_of_lift
   have hQF' : Q ≤ ClassicalInvolution.Balance.fixedGroup δ := fun q hq => hQF hq
   have hQ : Open.IsComponentOf Q (ClassicalInvolution.Balance.fixedGroup δ) := by
     refine ⟨hQF', ?_, ⟨hQq.1.commutator_eq_top, hQq.2.1⟩⟩
-    refine ClassicalInvolution.isSubnormal_of_normal_subgroupOf hQF' ?_
+    refine Quasithin.A3.subnormal_of_normal hQF' ?_
     rw [Subgroup.normal_subgroupOf_iff hQF']
     exact fun q x hq hx => hQn x hx q hq
   have hker : (conjProjH H).ker ≤ center H := by
@@ -66,7 +67,7 @@ theorem ClU.fix_of_lift
     fun x => by
       simp only [one_mul, inv_one, mul_one]
       change i * MulAut.conj (projH H x) * i⁻¹ = MulAut.conj (projH H (φ x))
-      rw [mul_conj_mul_inv, hφ]
+      rw [Fischer.mul_conj_mul_inv, hφ]
   have hmain := ClassicalInvolution.Balance.isComponentOf_map_centralizer hker 1 i δ hδ hQ
   have e : (conjProjH H).comp (MulAut.conj (1 : H)).toMonoidHom = conjProjH H := by
     ext
@@ -77,14 +78,14 @@ theorem ClU.fix_of_lift
       rw [MonoidHom.range_comp, MonoidHom.range_eq_top.mpr projH_surjective,
         ← MonoidHom.range_eq_map]
     rw [h]
-    exact conj_range_normal
+    exact CFSG.ComponentClassification.Burgoyne.PSL.conj_range_normal
   have hRconj : ∀ s ∈ (conjProjH H).range ⊓ centralizer ({i} : Set _), Odd (orderOf s) →
       ∀ y ∈ R, s * y * s⁻¹ ∈ R := by
     rintro _ ⟨⟨x, rfl⟩, hxi⟩ hodd y hy
     have hxi' := mem_centralizer_singleton_iff.1 hxi
     have hfix : i (projH H x) = projH H x := by
       apply hinj
-      rw [← mul_conj_mul_inv]
+      rw [← Fischer.mul_conj_mul_inv]
       change i * conjProjH H x * i⁻¹ = conjProjH H x
       rw [← hxi', mul_inv_cancel_right]
     have hodd' : Odd (orderOf (projH H x)) := by
@@ -92,7 +93,7 @@ theorem ClU.fix_of_lift
     exact hRc _ hfix hodd' y hy
   have h := commute_of_isComponentOf hRodd hRi hRconj hmain hy ⟨g, hg, rfl⟩
   apply hinj
-  rw [← mul_conj_mul_inv]
+  rw [← Fischer.mul_conj_mul_inv]
   change y * conjProjH H g * y⁻¹ = conjProjH H g
   rw [h, mul_inv_cancel_right]
 

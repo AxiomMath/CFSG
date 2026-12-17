@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Quasithin.Vol2.Ch8Sec2L825L
+import CFSG.Shared.Quasithin.Vol2.Ch7Setup
 
 public section
 
@@ -22,12 +23,6 @@ theorem eq_of_le_of_mQuot_le_82 {V U Z : Subgroup G} (hV : IsPGroup 2 ↥V) (hZU
   exact le_antisymm hZU (Subgroup.relIndex_eq_one.mp h3)
 
 omit [Finite G] in
-theorem mem_fixV_of_normalizer_82 {W : Type*} [CommGroup W] {A : Subgroup (MulAut W)}
-    {x : MulAut W} (hx : x ∈ Subgroup.normalizer (A : Set (MulAut W))) {v : W}
-    (hv : v ∈ fixV A) : x v ∈ fixV A :=
-  CFSG.Quasithin.fixV_apply_mem_of_mem_normalizer hx hv
-
-omit [Finite G] in
 theorem le_normalizer_ch82U_82 {V A : Subgroup G} (hV : IsElemAbelian 2 V)
     (hTV : T ≤ Subgroup.normalizer (V : Set G)) (hAN : A ≤ Subgroup.normalizer (V : Set G))
     (hS : autI hV T ≤ Subgroup.normalizer (autI hV A : Set (MulAut (IntMod V hV)))) :
@@ -40,7 +35,7 @@ theorem le_normalizer_ch82U_82 {V A : Subgroup G} (hV : IsElemAbelian 2 V)
     have h1 : (IntMod.mk hV ⟨u, hu.1⟩ : IntMod V hV) ∈ fixV (autI hV A) := by
       rw [hfix]
       exact hu
-    have h2 := mem_fixV_of_normalizer_82 (hS (convI_mem_autI hV ht htN)) h1
+    have h2 := fixV_apply_mem_of_mem_normalizer (hS (convI_mem_autI hV ht htN)) h1
     rw [hfix] at h2
     have h3 : ((convI hV ⟨t, htN⟩ (IntMod.mk hV ⟨u, hu.1⟩) : IntMod V hV).val : G) =
         t * u * t⁻¹ := convI_apply_val hV ⟨t, htN⟩ _
@@ -48,7 +43,7 @@ theorem le_normalizer_ch82U_82 {V A : Subgroup G} (hV : IsElemAbelian 2 V)
         V ⊓ Subgroup.centralizer (A : Set G) := h2
     rwa [h3] at h4
   intro t ht
-  refine B6.mem_normalizer_of_forall_mem (fun u hu => key t ht u hu) (fun u hu => ?_)
+  refine r5e_mem_normalizer_of_conj (fun u hu => key t ht u hu) (fun u hu => ?_)
   have := key t⁻¹ (T.inv_mem ht) u hu
   simpa using this
 
@@ -60,17 +55,17 @@ theorem five_le_rParam_82 (h37 : A37ForSQTK) (h38 : A38ForSQTK) (h39 : A39ForSQT
     (hrow : Row711L3Nine T L I 1) : (5 : ℕ∞) ≤ rParam (fsuV T I) := by
   obtain ⟨-, hN⟩ := hmod G T L I hyp.fsu
   have hNM := normalizer_fsuV_le_fsuM h37 h38 h39 hyp.fsu hV hN
-  have hL0 : fsuL0 T L = L := fsuL0_eq_of_le_normalizer hTL
+  have hL0 : fsuL0 T L = L := Vol2.Ch11.SecS.fsuL0_eq_self_of_le_normalizer hTL
   have hML : fsuM T L ≤ Subgroup.normalizer (L : Set G) := by
     show Subgroup.normalizer (fsuL0 T L : Set G) ≤ _
     rw [hL0]
   have hTI : IsTISetUnder (fsuV T I) (fsuM T L) :=
-    isTISetUnder_of_stmt3_2_5_of_le_normalizer h325 hyp.fsu hTL
+    TI325.of_stmt3_2_5_of_le_normalizer h325 hyp.fsu hTL
   obtain ⟨hT9, -, -⟩ := htab (IntMod (fsuV T I) hV) (autI hV (fsuL0 T L)) (autI hV ⊤)
-    (isOver_autI_82 hV hNM)
+    (isOver_autI hV hNM)
   obtain ⟨-, -, hα, -⟩ := hT9 1 le_rfl hrow.2
   obtain ⟨hβ, -, -, -, h461⟩ := hL9 (IntMod (fsuV T I) hV) (autI hV (fsuL0 T L))
-    (autI hV ⊤) (isOver_autI_82 hV hNM) 1 le_rfl hrow.2
+    (autI hV ⊤) (isOver_autI hV hNM) 1 le_rfl hrow.2
   have hV9 : rk ↥(fsuV T I) = 9 := rk_eq_of_card_82 (card_of_binaryNineTensor_82 le_rfl hrow.2)
   have hV9' : rk (IntMod (fsuV T I) hV) = 9 := hV9
   unfold rParam
@@ -111,7 +106,7 @@ theorem l3_rk_82 (h37 : A37ForSQTK) (h38 : A38ForSQTK) (h39 : A39ForSQTK)
   have hWO := isWOffender_ch82A_82 hA7 hk' hAC' hw
   obtain ⟨hAel, hAN⟩ := ch82A_facts_82 hV hA7
   have hAel2 := isElemAbelian2_autI hV hAel hAN
-  have hVp : IsPGroup 2 ↥(fsuV T I) := B2F.isPGroup_of_isElemAbelian hV
+  have hVp : IsPGroup 2 ↥(fsuV T I) := G92.isPGroup_two_of_elem hV
   obtain ⟨hT9, -, -⟩ := tab_82 (stmt7_4_1_of h37 h38 h39 hmod h325 hin) htab hyp h731 hTL hV hNM
   obtain ⟨hm2, hr4n, -, -⟩ := hT9 k hrow
   have hrA := rParam_sub_wParam_le_82 hyp hV hN hNM hWO
@@ -136,7 +131,7 @@ theorem l3_rk_82 (h37 : A37ForSQTK) (h38 : A38ForSQTK) (h39 : A39ForSQTK)
       h1 ▸ hrA
     exact_mod_cast h2
   obtain ⟨-, hL3, -, -, -⟩ := hL9 (IntMod (fsuV T I) hV) (autI hV (fsuL0 T L))
-    (autI hV ⊤) (isOver_autI_82 hV hNM) k hrow.1 hrow.2
+    (autI hV ⊤) (isOver_autI hV hNM) k hrow.1 hrow.2
   have h5n := hL3 _ (autI_mono hV le_top) hAel2 (Or.inl (by omega))
   have hfixU : fixV (autI hV (ch82A (fsuV T I) h)) =
       (ch82U (fsuV T I) h).comap (E3.valHom hV) := fixV_autI_eq_comap hV hAN

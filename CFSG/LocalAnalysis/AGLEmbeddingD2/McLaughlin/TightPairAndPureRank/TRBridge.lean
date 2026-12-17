@@ -42,12 +42,6 @@ theorem map_subgroupOf_rhoX {M X₀ L : Subgroup G} (hXM : X₀ ≤ M) (hLX : L 
     exact ⟨⟨(m : G), hLX (Subgroup.mem_subgroupOf.mp hm)⟩, Subgroup.mem_subgroupOf.mpr
       (Subgroup.mem_subgroupOf.mp hm), rfl⟩
 
-omit [Finite G] in
-theorem perfect_subgroupOf {X₀ L : Subgroup G} (hLX : L ≤ X₀) (hp : ⁅L, L⁆ = L) :
-    ⁅L.subgroupOf X₀, L.subgroupOf X₀⁆ = L.subgroupOf X₀ := by
-  apply Subgroup.map_injective X₀.subtype_injective
-  rw [Subgroup.map_commutator, Subgroup.map_subgroupOf_eq_of_le hLX, hp]
-
 theorem blockStar_facts {M S X₀ T L : Subgroup G} (hXM : X₀ ≤ M) (hTX : T ≤ X₀)
     (hQT : pCoreOf 2 M ≤ T) (hL : IsWeakSBlock M S L) (hLX : L ≤ X₀)
     (hmove : ¬ L.subgroupOf X₀ ≤ gnC (T.subgroupOf X₀)) :
@@ -80,11 +74,11 @@ theorem blockStar_subnormal {M S X₀ T L : Subgroup G} (hXM : X₀ ≤ M) (hL :
     (hLX : L ≤ X₀) :
     IsSubnormal (gnImg (T.subgroupOf X₀) (L.subgroupOf X₀)) ⊤ := by
   have h1 : IsSubnormal L X₀ := by
-    have := isSubnormal_inf' hL.subnormal X₀
+    have := ComponentClassification.GSThmB.Eight2.Three.open_inf hL.subnormal X₀
     rwa [inf_eq_left.mpr hLX, inf_eq_right.mpr hXM] at this
   have h2 : IsSubnormal (L.subgroupOf X₀) ⊤ :=
-    (CFSG.Adapters.isSubnormal_top_iff _).mpr (isSubnormal_subgroupOf' h1)
-  have h3 := cfsg_isSubnormal_map (QuotientGroup.mk' (gnC (T.subgroupOf X₀))) h2
+    (CFSG.Adapters.isSubnormal_top_iff _).mpr (ClassicalInvolution.Q3.exc3_isSubnormal_subgroupOf h1)
+  have h3 := IsSubnormal.map (QuotientGroup.mk' (gnC (T.subgroupOf X₀))) h2
   rwa [Subgroup.map_top_of_surjective _ (QuotientGroup.mk'_surjective _)] at h3
 
 theorem blockStar_isComponent {M S X₀ T L : Subgroup G} (hXM : X₀ ≤ M) (hTX : T ≤ X₀)
@@ -117,7 +111,7 @@ theorem blockStar_ne {M S X₀ T L₁ L₂ : Subgroup G} (hXM : X₀ ≤ M) (hTX
       simpa [commutatorElement_def, map_mul, map_inv] using h3
     exact (QuotientGroup.eq_one_iff _).mpr (rhoX_ker_le hXM hTX hQT hρ)
   have hbot : gnImg (T.subgroupOf X₀) (L₁.subgroupOf X₀) = ⊥ := by
-    have hper := perfect_subgroupOf hL₁X h₁.perfect
+    have hper := commutator_subgroupOf_eq_of_commutator_eq hL₁X h₁.perfect
     have hbot' : ⁅gnImg (T.subgroupOf X₀) (L₁.subgroupOf X₀),
         gnImg (T.subgroupOf X₀) (L₁.subgroupOf X₀)⁆ = ⊥ := by
       rw [Subgroup.commutator_eq_bot_iff_le_centralizer]
@@ -162,7 +156,7 @@ theorem blockStar_sylow {M S X₀ T L : Subgroup G} (hXM : X₀ ≤ M) (hTX : T 
       intro hd
       exact hSyl.2.2 (hd.trans (Subgroup.index_map_dvd (T.subgroupOf X₀) (QuotientGroup.mk'_surjective _)))
   have hsub : ((gnImg (T.subgroupOf X₀) (L.subgroupOf X₀)).subgroupOf ⊤).IsSubnormal :=
-    isSubnormal_subgroupOf' (blockStar_subnormal (T := T) hXM hL hLX)
+    ClassicalInvolution.Q3.exc3_isSubnormal_subgroupOf (blockStar_subnormal (T := T) hXM hL hLX)
   exact CFSG.QuasithinUnique.RankOneRecog.isSylowTwoOf_inf_of_subnormal hS le_top hsub
 
 omit [Finite G] in
@@ -185,14 +179,6 @@ theorem IsDoublingList.of_mulEquiv {Y Y' : Type} [Group Y] [Group Y'] (e : Y ≃
   · obtain ⟨f⟩ := hf
     exact Or.inr (Or.inl ⟨e.symm.trans f⟩)
   · exact Or.inr (Or.inr (IsUThreeThree.of_mulEquiv' e h))
-
-omit [Finite G] in
-theorem IsClassicalTwoOrG2.of_mulEquiv {Y Y' : Type} [Group Y] [Group Y'] (e : Y ≃* Y')
-    (h : IsClassicalTwoOrG2 Y) : IsClassicalTwoOrG2 Y' := by
-  rcases h with ⟨d, hd, ⟨f⟩⟩ | ⟨n, hn, ⟨f⟩⟩ | ⟨d, hd, ⟨f⟩⟩
-  · exact Or.inl ⟨d, hd, ⟨e.symm.trans f⟩⟩
-  · exact Or.inr (Or.inl ⟨n, hn, ⟨e.symm.trans f⟩⟩)
-  · exact Or.inr (Or.inr ⟨d, hd, ⟨e.symm.trans f⟩⟩)
 
 theorem doubling_of_trX (hGN : GlaubermanNilesInput) (hCov : KFactParabolicCoverDoubling)
     (hK : KFactStrongThreeSolv) {P : Sylow 3 G} {M A H R : Subgroup G}
@@ -243,7 +229,7 @@ theorem doubling_of_trX (hGN : GlaubermanNilesInput) (hCov : KFactParabolicCover
   have hZs₂ : ¬ 3 ∣ Nat.card (Subgroup.center ↥(gnImg (T.subgroupOf (trX M L₁ L₂ T))
       (L₂.subgroupOf (trX M L₁ L₂ T)))) := fun h => hZ₂ (h.trans hd₂)
   have key := isDoublingList_of_gn_two hGN hCov hGNS hC hD hc₁ hc₂ hne'
-    (IsClassicalTwoOrG2.of_mulEquiv e₁ hcl₁) (IsClassicalTwoOrG2.of_mulEquiv e₂ hcl₂)
+    (AGLEmbedding.isClassicalTwoOrG2_of_iso e₁ hcl₁) (AGLEmbedding.isClassicalTwoOrG2_of_iso e₂ hcl₂)
     (blockStar_sylow hXM hTX h₁ hL₁X hT2 hSyl) (blockStar_sylow hXM hTX h₂ hL₂X hT2 hSyl)
     hZs₁ hZs₂ (hdv₁.mp h3₁) (hdv₂.mp h3₂) (by omega)
   exact ⟨IsDoublingList.of_mulEquiv e₁.symm key.1, IsDoublingList.of_mulEquiv e₂.symm key.2⟩

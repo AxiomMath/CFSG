@@ -35,17 +35,16 @@ public import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.SporCaseThreeGen
 public import CFSG.LocalAnalysis.GL83PartI.I_22_5.Setup
 public import CFSG.LocalAnalysis.StandardType.GGRootCentralizerExcBruhat
 public import CFSG.Quasithin.Background.B216Quotient
-public import CFSG.Quasithin.Background.D2
 public import CFSG.Quasithin.Background.D2Dihedral
 public import CFSG.Quasithin.Background.E3OffenderB
 public import CFSG.Quasithin.Background.F2Equiv
 public import CFSG.Quasithin.Background.G2Relaxed
-public import CFSG.Quasithin.EmptyFaithful.S14117
 public import CFSG.Quasithin.EmptyFaithful.S14117Coprime
 public import CFSG.Quasithin.EmptyFaithful.S14117Rank
 public import CFSG.Quasithin.EmptyFaithful.S152N11
 public import CFSG.Quasithin.Vol2.Ch12Sec8NonabHatTen
 public import CFSG.RankThree.PartOne.KE.SLnShape
+import CFSG.Mathlib.Data.Nat.Init
 
 public section
 
@@ -228,18 +227,6 @@ private theorem three_dvd_two_pow_add_one_of_rk2Ord_eq_two {n : ℕ}
   rw [← ZMod.natCast_eq_zero_iff (2 ^ n + 1) 3, Nat.cast_add, hcast, Nat.cast_one,
     neg_add_cancel]
 
-private theorem mod_three_eq_two_of_dvd_add_one {n : ℕ} (h : 3 ∣ n + 1) : n % 3 = 2 := by
-  have hz : ((n + 1 : ℕ) : ZMod 3) = 0 := (ZMod.natCast_eq_zero_iff (n + 1) 3).2 h
-  push_cast at hz
-  have hc : ((n : ℕ) : ZMod 3) = -1 := by
-    rw [eq_neg_iff_add_eq_zero]
-    simpa using hz
-  have h2 : ((n : ℕ) : ZMod 3) = (2 : ZMod 3) := by
-    rw [hc]
-    decide
-  have h := (ZMod.natCast_eq_natCast_iff' n 2 3).1 h2
-  simpa using h
-
 private theorem pRank_le_six_E6_of_three_dvd {S : Type} [Group S] [Finite S] {n : ℕ}
     (hM : CFSG.Blueprint.LieModel S .E6 0 2 n) (h3 : 3 ∣ 2 ^ n - 1) :
     CFSG.Open.pRank 3 (⊤ : Subgroup S) ≤ 6 :=
@@ -272,7 +259,7 @@ theorem exists_twistedE6RootGroup_of_marked {K : Type} [Group K] [Finite K]
   obtain ⟨F, _, _, hcard, σ, hσ, ⟨e⟩⟩ := hT
   obtain ⟨σ', hσ', -⟩ := finite_graph_field_parameter_fields TwistTag.E6 Nat.prime_two hn1 F hcard
   have hσσ' : σ'.toRingHom = σ := RingHom.ext fun c => by
-    rw [RingEquiv.toRingHom_eq_coe, RingEquiv.coe_toRingHom, hσ', hσ]
+    rw [RingEquiv.toRingHom_eq_coe, RingHom.coe_coe, hσ', hσ]
   rw [← hσσ'] at e
   have hσ'' : ∀ c, σ'.toRingHom c = c ^ (2 ^ lab.n) := fun c => hσ' c
   have hc' : Subgroup.center ↥(CFSG.HardMathSupport.Timmesfeld.Tables.T1b.twDerived

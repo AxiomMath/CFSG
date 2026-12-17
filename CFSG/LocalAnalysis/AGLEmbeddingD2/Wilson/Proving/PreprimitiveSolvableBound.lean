@@ -2,28 +2,13 @@ module
 
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.Wilson.Proving.AbelianTransitive
 public import CFSG.RankThree.LocalRank.SolvablePrimeComplementCore
+import CFSG.Mathlib.GroupTheory.GroupAction.OfQuotient
 
 public section
 
 namespace CFSG.AGLEmbeddingD2.Wilson.Proving
 
 open Equiv MulAction
-
-theorem fixedPoints_ne_univ_of_ne_bot_bound {n : ℕ} {G : Subgroup (Equiv.Perm (Fin n))}
-    {D : Subgroup G} (hD : D ≠ ⊥) : MulAction.fixedPoints D (Fin n) ≠ Set.univ := by
-  intro hfix
-  apply hD
-  rw [Subgroup.eq_bot_iff_forall]
-  intro x hx
-  apply Subtype.ext
-  apply Equiv.ext
-  intro i
-  have hi : i ∈ MulAction.fixedPoints D (Fin n) := by
-    rw [hfix]
-    exact Set.mem_univ i
-  have h := MulAction.mem_fixedPoints.mp hi ⟨x, hx⟩
-  simp only [Subgroup.coe_one, Equiv.Perm.one_apply]
-  exact h
 
 theorem eq_bot_of_normal_solvable_of_bound {n : ℕ} (G : Subgroup (Equiv.Perm (Fin n)))
     [MulAction.IsPreprimitive G (Fin n)] (S : Subgroup G) [S.Normal] [Group.IsSolvable S]
@@ -70,7 +55,7 @@ theorem eq_bot_of_normal_solvable_of_bound {n : ℕ} (G : Subgroup (Equiv.Perm (
     rw [h, Subgroup.mem_bot] at hxD
     exact Subtype.ext hxD
   have hfix : MulAction.fixedPoints D (Fin n) ≠ Set.univ :=
-    fixedPoints_ne_univ_of_ne_bot_bound hDne
+    CFSG.fixedPoints_ne_univ_of_ne_bot hDne
   have hpt : MulAction.IsPretransitive D (Fin n) :=
     MulAction.IsQuasiPreprimitive.isPretransitive_of_normal (N := D) hfix
   obtain ⟨φ, hφ⟩ : ∃ φ : S →* Equiv.Perm (Fin n), φ = G.subtype.comp S.subtype := ⟨_, rfl⟩

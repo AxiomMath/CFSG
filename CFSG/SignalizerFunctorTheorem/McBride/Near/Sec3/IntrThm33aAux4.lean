@@ -118,11 +118,4 @@ theorem commute_of_inf_eq_bot {W V L : Subgroup Γ} (hW : Admits L W) (hV : Admi
   rw [hWV, Subgroup.mem_bot] at h1
   exact commutatorElement_eq_one_iff_commute.mp (by rwa [commutatorElement_def])
 
-theorem semisimpleAction_kOf {X : Subgroup Γ} (h : NearAsolvAction p A X) (hsol : sol X = ⊥)
-    (hX : X ≠ ⊥) : SemisimpleAction p A (kOf X) :=
-  { Thm211.nearAsolvAction_of_le h (kOf_le X)
-      (h.admits.trans (Thm211.normalizer_le_normalizer_kOf X)) with
-    semisimple := isSemisimple_kOf hsol
-    ne_bot := Thm211.kOf_ne_bot hsol hX }
-
 end CFSG.SignalizerFunctorTheorem.McBride.Near.Thm33a

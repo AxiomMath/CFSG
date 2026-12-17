@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.WeakClosure81.W18KernBridge
 public import CFSG.RankThree.PartTwo.Sec21.Item221ProofCover
+import CFSG.Mathlib.Data.Nat.Init
 
 public section
 
@@ -14,32 +15,6 @@ private theorem w183_exceptionalOrders_psl_two {s f : ℕ} (hs2 : s ≠ 2) (hs3 
     exceptionalOrders .PSL 2 s f = (1, 1) := by
   unfold exceptionalOrders
   split <;> first | rfl | simp_all
-
-private theorem w183_exceptionalOrders_psl_three {s f : ℕ} (hs2 : s ≠ 2) :
-    exceptionalOrders .PSL 3 s f = (1, 1) := by
-  unfold exceptionalOrders
-  split <;> first | rfl | simp_all
-
-private theorem w183_exceptionalOrders_psu_three {s f : ℕ} :
-    exceptionalOrders .PSU 3 s f = (1, 1) := by
-  unfold exceptionalOrders
-  split <;> first | rfl | simp_all
-
-private theorem w183_gcd_three_sub_one_eq_one {m : ℕ} (hm : m % 3 = 2) :
-    Nat.gcd 3 (m - 1) = 1 := by
-  have h1 : (m - 1) % 3 = 1 := by omega
-  rw [← Nat.coprime_iff_gcd_eq_one, Nat.Prime.coprime_iff_not_dvd Nat.prime_three]
-  intro hd
-  have h0 : (m - 1) % 3 = 0 := Nat.dvd_iff_mod_eq_zero.mp hd
-  omega
-
-private theorem w183_gcd_three_add_one_eq_one {m : ℕ} (hm : m % 3 = 1) :
-    Nat.gcd 3 (m + 1) = 1 := by
-  have h1 : (m + 1) % 3 = 2 := by omega
-  rw [← Nat.coprime_iff_gcd_eq_one, Nat.Prime.coprime_iff_not_dvd Nat.prime_three]
-  intro hd
-  have h0 : (m + 1) % 3 = 0 := Nat.dvd_iff_mod_eq_zero.mp hd
-  omega
 
 theorem Socle185Shape.exists_lieModel_table_dvd_two {S : Type} [Group S] (h : Socle185Shape S) :
     ∃ (t : StatedLieTag) (n p f : ℕ), CFSG.Models.LieModel S t n p f ∧
@@ -60,19 +35,19 @@ theorem Socle185Shape.exists_lieModel_table_dvd_two {S : Type} [Group S] (h : So
         Or.inl (CFSG.Blueprint.LieModel.statedClassicalModel hS (by decide))⟩, ?_⟩
       have hgen : genericOrders .PSL 3 p f = (Nat.gcd 3 (p ^ f - 1), 1) := rfl
       have hexc : exceptionalOrders .PSL 3 p f = (1, 1) :=
-        w183_exceptionalOrders_psl_three (by omega)
+        ASVolI.burnsideTA12_exc_psl3 (by omega)
       rw [hgen, hexc]
       simp only [mul_one]
-      rw [w183_gcd_three_sub_one_eq_one h3]
+      rw [gcd_three_sub_one h3]
       norm_num
     ·
       refine ⟨.PSU, 3, p, f, ⟨CFSG.Blueprint.LieModel.admissible hS,
         Or.inl (CFSG.Blueprint.LieModel.statedClassicalModel hS (by decide))⟩, ?_⟩
       have hgen : genericOrders .PSU 3 p f = (Nat.gcd 3 (p ^ f + 1), 1) := rfl
-      have hexc : exceptionalOrders .PSU 3 p f = (1, 1) := w183_exceptionalOrders_psu_three
+      have hexc : exceptionalOrders .PSU 3 p f = (1, 1) := ASVolI.burnsideTA12_exc_psu3
       rw [hgen, hexc]
       simp only [mul_one]
-      rw [w183_gcd_three_add_one_eq_one h3]
+      rw [gcd_three_add_one h3]
       norm_num
   ·
     refine ⟨.PSL, 2, 7, 1, ⟨hS.1, Or.inl hS⟩, ?_⟩

@@ -3,6 +3,9 @@ module
 public import CFSG.Quasithin.Background.A3StructureDefs
 public import CFSG.LieType.CurtisTits.Conclusion
 public import CFSG.LocalAnalysis.ComponentInitial.DiagonalSemilinear
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.Algebra.Order.Star.Basic
 
 public section
 
@@ -34,14 +37,6 @@ theorem mem_centMod {U : Subgroup M} {α : MulAut M} {b : M} :
 theorem centMod_le_normalizer (U : Subgroup M) (α : MulAut M) :
     centMod U α ≤ Subgroup.normalizer (U : Set M) := fun _ h => h.1
 
-theorem map_mem_normalizer {U : Subgroup M} {φ : MulAut M} (hφ : U.map φ.toMonoidHom = U)
-    {b : M} (hb : b ∈ Subgroup.normalizer (U : Set M)) :
-    φ b ∈ Subgroup.normalizer (U : Set M) := by
-  have h := Subgroup.map_equiv_normalizer_eq U φ
-  rw [hφ] at h
-  rw [← h]
-  exact ⟨b, hb, rfl⟩
-
 theorem le_centMod {U : Subgroup M} {α : MulAut M} (hα : U.map α.toMonoidHom = U) :
     U ≤ centMod U α := by
   intro u hu
@@ -55,7 +50,7 @@ theorem centMod_mul_eq {U : Subgroup M} {ι φ : MulAut M} (hφ : U.map φ.toMon
   ext b
   simp only [mem_centMod, MulAut.mul_apply]
   refine and_congr_right fun hb => ?_
-  have h1 := hι (φ b) (map_mem_normalizer hφ hb)
+  have h1 := hι (φ b) (map_mem_normalizer_of_map_eq hφ hb)
   rw [show ι (φ b) * b⁻¹ = (ι (φ b) * (φ b)⁻¹) * (φ b * b⁻¹) by group]
   exact ⟨fun h => by simpa using mul_mem (inv_mem h1) h, fun h => mul_mem h1 h⟩
 
@@ -89,21 +84,6 @@ theorem mul_mul_inv_mul_inv_mem_of_mem_mul {U H : Subgroup M}
     (hn _ (mul_mem hh₁ hh₂) _ (mul_mem hu₂ (inv_mem hu₁))))
     (hn _ (mul_mem (mul_mem hh₁ hh₂) (inv_mem hh₁)) _ (inv_mem hu₂))
 
-theorem mem_normalizer_of_map_conj_eq {U : Subgroup M} {g : M}
-    (h : U.map (MulAut.conj g).toMonoidHom = U) : g ∈ Subgroup.normalizer (U : Set M) := by
-  rw [Subgroup.mem_normalizer_iff]
-  intro x
-  constructor
-  · intro hx
-    have h1 : MulAut.conj g x ∈ U.map (MulAut.conj g).toMonoidHom := ⟨x, hx, rfl⟩
-    rwa [h] at h1
-  · intro hx
-    have h1 : g * x * g⁻¹ ∈ U.map (MulAut.conj g).toMonoidHom := by rw [h]; exact hx
-    obtain ⟨x', hx', he⟩ := h1
-    have he' : g * x' * g⁻¹ = g * x * g⁻¹ := he
-    rw [mul_left_inj, mul_right_inj] at he'
-    exact he' ▸ hx'
-
 theorem centMod_conj_mul_eq {U : Subgroup M}
     (hab : ∀ a ∈ Subgroup.normalizer (U : Set M), ∀ b ∈ Subgroup.normalizer (U : Set M),
       a * b * a⁻¹ * b⁻¹ ∈ U)
@@ -115,25 +95,7 @@ theorem centMod_conj_mul_eq {U : Subgroup M}
           := by rw [hφ]
       _ = U.map (MulAut.conj g * φ).toMonoidHom := by rw [Subgroup.map_map]; rfl
       _ = U := h
-  exact centMod_mul_eq hφ (conj_mul_inv_mem hab (mem_normalizer_of_map_conj_eq hg))
-
-theorem mem_normalizer_subgroupOf_iff {G : Type*} [Group G] {U C : Subgroup G} (hUC : U ≤ C)
-    (g : C) : g ∈ Subgroup.normalizer ((U.subgroupOf C : Subgroup C) : Set C) ↔
-      (g : G) ∈ Subgroup.normalizer (U : Set G) := by
-  simp only [Subgroup.mem_normalizer_iff, Subgroup.mem_subgroupOf]
-  constructor
-  · intro h x
-    constructor
-    · intro hx
-      exact (h ⟨x, hUC hx⟩).mp hx
-    · intro hx
-      have hxC : x ∈ C := by
-        have h1 : (g : G)⁻¹ * ((g : G) * x * (g : G)⁻¹) * (g : G) ∈ C :=
-          mul_mem (mul_mem (inv_mem g.2) (hUC hx)) g.2
-        rwa [show (g : G)⁻¹ * ((g : G) * x * (g : G)⁻¹) * (g : G) = x by group] at h1
-      exact (h ⟨x, hxC⟩).mpr hx
-  · intro h y
-    exact h y
+  exact centMod_mul_eq hφ (conj_mul_inv_mem hab (mem_normalizer_of_map_conj_eq_self hg))
 
 theorem map_eq_of_forall_mem {U : Subgroup M} [Finite U] {φ : MulAut M}
     (h : ∀ u ∈ U, φ u ∈ U) : U.map φ.toMonoidHom = U :=
@@ -145,31 +107,13 @@ theorem map_mul_eq {U : Subgroup M} {ι₁ ι₂ : MulAut M} (h₁ : U.map ι₁
   rw [show (ι₁ * ι₂).toMonoidHom = ι₁.toMonoidHom.comp ι₂.toMonoidHom from rfl,
     ← Subgroup.map_map, h₂, h₁]
 
-theorem map_inv_eq {U : Subgroup M} {ι : MulAut M} (h : U.map ι.toMonoidHom = U) :
-    U.map ι⁻¹.toMonoidHom = U := by
-  conv_lhs => rw [← h]
-  rw [Subgroup.map_map]
-  convert Subgroup.map_id U
-  ext x
-  simp
-
-theorem map_pow_eq {U : Subgroup M} {ι : MulAut M} (h : U.map ι.toMonoidHom = U) (k : ℕ) :
-    U.map (ι ^ k).toMonoidHom = U := by
-  induction k with
-  | zero =>
-    rw [pow_zero]
-    convert Subgroup.map_id U
-    ext x
-    rfl
-  | succ k ih => rw [pow_succ]; exact map_mul_eq ih h
-
 theorem mul_inv_mem_of_mul {U : Subgroup M} {ι₁ ι₂ : MulAut M}
     (h₂U : U.map ι₂.toMonoidHom = U)
     (h₁ : ∀ b ∈ Subgroup.normalizer (U : Set M), ι₁ b * b⁻¹ ∈ U)
     (h₂ : ∀ b ∈ Subgroup.normalizer (U : Set M), ι₂ b * b⁻¹ ∈ U) :
     ∀ b ∈ Subgroup.normalizer (U : Set M), (ι₁ * ι₂) b * b⁻¹ ∈ U := fun b hb => by
   rw [MulAut.mul_apply, show ι₁ (ι₂ b) * b⁻¹ = (ι₁ (ι₂ b) * (ι₂ b)⁻¹) * (ι₂ b * b⁻¹) by group]
-  exact mul_mem (h₁ _ (map_mem_normalizer h₂U hb)) (h₂ b hb)
+  exact mul_mem (h₁ _ (map_mem_normalizer_of_map_eq h₂U hb)) (h₂ b hb)
 
 theorem centMod_one (U : Subgroup M) : centMod U 1 = Subgroup.normalizer (U : Set M) := by
   ext b
@@ -224,32 +168,6 @@ theorem eq_one_of_index_pi_unitsFix_le_three {ι : Type} [Fintype ι] (hι : 2 �
     (Nat.pow_le_pow_left h2 2).trans (Nat.pow_le_pow_right (by omega) hι)
   omega
 
-omit [Finite K] in
-theorem card_fixed_sq_le [Fintype K] [DecidableEq K] (σ : K ≃+* K) (hσ : σ ≠ 1) :
-    (Finset.univ.filter (fun x => σ x = x)).card ^ 2 ≤ Fintype.card K := by
-  obtain ⟨y, hy⟩ : ∃ y, σ y ≠ y := by
-    by_contra h
-    push Not at h
-    exact hσ (RingEquiv.ext h)
-  set E := Finset.univ.filter (fun x => σ x = x)
-  rw [pow_two, ← Finset.card_product, ← Finset.card_univ]
-  refine Finset.card_le_card_of_injOn (fun p => p.1 + p.2 * y) (fun _ _ => Finset.mem_univ _) ?_
-  rintro ⟨a, b⟩ hab ⟨a', b'⟩ hab' h
-  simp only [Finset.coe_product, Set.mem_prod, Finset.mem_coe, E, Finset.mem_filter,
-    Finset.mem_univ, true_and] at hab hab'
-  simp only at h
-  by_cases hb : b = b'
-  · subst hb
-    simp only [Prod.mk.injEq, and_true]
-    linear_combination h
-  · exfalso
-    have hb' : b - b' ≠ 0 := sub_ne_zero.mpr hb
-    have hy' : y = (a' - a) / (b - b') := by
-      field_simp
-      linear_combination h
-    apply hy
-    rw [hy', map_div₀, map_sub, map_sub, hab.1, hab.2, hab'.1, hab'.2]
-
 theorem eq_one_or_card_eq_four_of_index_unitsFix_le_three {σ : K ≃+* K}
     (h : (unitsFix σ).index ≤ 3) : σ = 1 ∨ Nat.card K = 4 := by
   classical
@@ -258,7 +176,7 @@ theorem eq_one_or_card_eq_four_of_index_unitsFix_le_three {σ : K ≃+* K}
   obtain ⟨hσ, h4⟩ := hne
   have : Fintype K := Fintype.ofFinite K
   set E := Finset.univ.filter (fun x : K => σ x = x) with hE
-  have hsq : E.card ^ 2 ≤ Fintype.card K := card_fixed_sq_le σ hσ
+  have hsq : E.card ^ 2 ≤ Fintype.card K := CFSG.card_fix_sq_le σ hσ
   have e1 : (unitsFix σ) ≃ {x : K // σ x = x ∧ x ≠ 0} :=
     { toFun := fun t => ⟨(t : Kˣ), t.2, (t : Kˣ).ne_zero⟩
       invFun := fun x => ⟨Units.mk0 x.1 x.2.2, x.2.1⟩
@@ -341,16 +259,12 @@ variable {M M' : Type} [Group M] [Group M']
 
 theorem ExcLie.map (e : M ≃* M') (h : ExcLie M) : ExcLie M' := by
   rcases h with h | h | h
-  · exact Or.inl (CFSG.LieType.CurtisTits.statedClassicalModel_of_mulEquiv e h)
-  · exact Or.inr (Or.inl (CFSG.LieType.CurtisTits.statedClassicalModel_of_mulEquiv e h))
-  · exact Or.inr (Or.inr (CFSG.LieType.CurtisTits.statedClassicalModel_of_mulEquiv e h))
+  · exact Or.inl (StatedAPI.statedClassicalModel_of_mulEquiv e h)
+  · exact Or.inr (Or.inl (StatedAPI.statedClassicalModel_of_mulEquiv e h))
+  · exact Or.inr (Or.inr (StatedAPI.statedClassicalModel_of_mulEquiv e h))
 
 theorem isPSL34_map (e : M ≃* M') (h : IsPSL 3 2 2 M) : IsPSL 3 2 2 M' :=
-  CFSG.LieType.CurtisTits.statedClassicalModel_of_mulEquiv e h
-
-theorem congr_symm_apply (e : M ≃* M') (α' : MulAut M') (m : M) :
-    (MulAut.congr e).symm α' m = e.symm (α' (e m)) :=
-  rfl
+  StatedAPI.statedClassicalModel_of_mulEquiv e h
 
 theorem map_congr_symm_eq (e : M ≃* M') {U : Subgroup M} {α' : MulAut M'}
     (h : (U.map e.toMonoidHom).map α'.toMonoidHom = U.map e.toMonoidHom) :
@@ -375,42 +289,29 @@ theorem map_congr_symm_eq (e : M ≃* M') {U : Subgroup M} {α' : MulAut M'}
     have hue' : α' (e u) = e x := hue
     rw [hue', MulEquiv.symm_apply_apply]
 
-theorem normalizer_map (e : M ≃* M') (U : Subgroup M) :
-    Subgroup.normalizer ((U.map e.toMonoidHom : Subgroup M') : Set M') =
-      (Subgroup.normalizer (U : Set M)).map e.toMonoidHom :=
-  (Subgroup.map_equiv_normalizer_eq U e).symm
-
 theorem centMod_map (e : M ≃* M') (U : Subgroup M) (α' : MulAut M') :
     centMod (U.map e.toMonoidHom) α' =
       (centMod U ((MulAut.congr e).symm α')).map e.toMonoidHom := by
   ext x
-  rw [Subgroup.mem_map_equiv, mem_centMod, mem_centMod, normalizer_map, Subgroup.mem_map_equiv,
-    Subgroup.mem_map_equiv, congr_symm_apply, MulEquiv.apply_symm_apply, map_mul, map_inv]
+  rw [Subgroup.mem_map_equiv, mem_centMod, mem_centMod, LocalAnalysis.WeakClosure81.w183finSp44Pair_normalizer_map, Subgroup.mem_map_equiv,
+    Subgroup.mem_map_equiv, kg_symm_apply, MulEquiv.apply_symm_apply, map_mul, map_inv]
 
 theorem pow_two_pow_congr (e : M ≃* M') {α' : MulAut M'} (h : ∃ k : ℕ, α' ^ 2 ^ k = 1) :
     ∃ k : ℕ, (MulAut.congr e).symm α' ^ 2 ^ k = 1 := by
   obtain ⟨k, hk⟩ := h
   exact ⟨k, by rw [← map_pow, hk, map_one]⟩
 
-theorem mem_range_conj_congr (e : M ≃* M') {α : MulAut M}
-    (h : α ∈ (MulAut.conj : M →* MulAut M).range) :
-    MulAut.congr e α ∈ (MulAut.conj : M' →* MulAut M').range := by
-  obtain ⟨m, rfl⟩ := h
-  refine ⟨e m, MulEquiv.ext fun x => ?_⟩
-  change e m * x * (e m)⁻¹ = e (m * e.symm x * m⁻¹)
-  rw [map_mul, map_mul, map_inv, MulEquiv.apply_symm_apply]
-
 theorem N2At.map (e : M ≃* M') {U : Subgroup M} (h : N2At M U) :
     N2At M' (U.map e.toMonoidHom) := by
   intro α' hα hαU hidx
   refine ExcLie.map e (h _ (pow_two_pow_congr e hα) (map_congr_symm_eq e hαU) ?_)
-  rw [centMod_map, normalizer_map, Subgroup.relIndex_map_map_of_injective _ _ e.injective] at hidx
+  rw [centMod_map, LocalAnalysis.WeakClosure81.w183finSp44Pair_normalizer_map, Subgroup.relIndex_map_map_of_injective _ _ e.injective] at hidx
   exact hidx
 
 theorem N4At.map (e : M ≃* M') {U : Subgroup M} (h : N4At M U) :
     N4At M' (U.map e.toMonoidHom) := by
   intro α' hα hαU hle
-  rw [centMod_map, normalizer_map,
+  rw [centMod_map, LocalAnalysis.WeakClosure81.w183finSp44Pair_normalizer_map,
     Subgroup.map_le_map_iff_of_injective e.injective] at hle
   rcases h _ (pow_two_pow_congr e hα) (map_congr_symm_eq e hαU) hle with hi | hi
   · left
@@ -423,26 +324,6 @@ end Transport
 section Sylow
 
 variable {M : Type} [Group M] [Finite M]
-
-theorem isSylowTwoOf_sylow (P : Sylow 2 M) : IsSylowTwoOf (P : Subgroup M) ⊤ := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  refine ⟨le_top, P.isPGroup, ?_⟩
-  rw [show ((P : Subgroup M).subgroupOf ⊤).index = (P : Subgroup M).index from
-    Subgroup.relIndex_top_right _]
-  exact P.not_dvd_index
-
-theorem exists_map_conj_eq {U U' : Subgroup M} (hU : IsSylowTwoOf U ⊤) (hU' : IsSylowTwoOf U' ⊤) :
-    ∃ g : M, U.map (MulAut.conj g).toMonoidHom = U' := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have hidx : ∀ S : Subgroup M, IsSylowTwoOf S ⊤ → ¬ 2 ∣ S.index := fun S hS => by
-    have := hS.2.2
-    rwa [show (S.subgroupOf ⊤).index = S.index from Subgroup.relIndex_top_right S] at this
-  obtain ⟨g, hg⟩ := MulAction.exists_smul_eq M (hU.2.1.toSylow (hidx U hU))
-    (hU'.2.1.toSylow (hidx U' hU'))
-  refine ⟨g, ?_⟩
-  have h := congrArg (fun T : Sylow 2 M => (T : Subgroup M)) hg
-  rw [Sylow.coe_subgroup_smul, Subgroup.pointwise_smul_def] at h
-  exact h
 
 theorem N2Model.of_at {U : Subgroup M} (hU : IsSylowTwoOf U ⊤) (h : N2At M U) : N2Model M := by
   intro U' hU'
@@ -467,13 +348,6 @@ theorem isSylowTwoOf_map_symm (e : M ≃* M') {U' : Subgroup M'} (h : IsSylowTwo
   exact h2
 
 omit [Finite M] in
-theorem map_map_symm (e : M ≃* M') (U' : Subgroup M') :
-    (U'.map e.symm.toMonoidHom).map e.toMonoidHom = U' := by
-  ext x
-  rw [Subgroup.mem_map_equiv, Subgroup.mem_map_equiv, MulEquiv.symm_symm,
-    MulEquiv.apply_symm_apply]
-
-omit [Finite M] in
 theorem N2Model.of_mulEquiv (e : M ≃* M') (h : N2Model M) : N2Model M' := fun U' hU' => by
   have := (h _ (isSylowTwoOf_map_symm e hU')).map e
   rwa [map_map_symm] at this
@@ -488,12 +362,6 @@ end Sylow
 section TwoInner
 
 variable {M : Type} [Group M]
-
-theorem mul_conj_mul_inv (φ : MulAut M) (x : M) :
-    φ * MulAut.conj x * φ⁻¹ = MulAut.conj (φ x) := by
-  ext g
-  simp only [MulAut.mul_apply, MulAut.conj_apply, map_mul, map_inv, MulAut.inv_apply,
-    MulEquiv.apply_symm_apply]
 
 theorem mem_range_conj_of_pow_two_pow {Γ : Type*} [Group Γ] (F : Γ →* MulAut M)
     (hNF : ∀ α : MulAut M, ∃ (x : M) (β : Γ), α = MulAut.conj x * F β)
@@ -531,7 +399,7 @@ theorem normalizer_le_centMod_of_inner (hZ : Subgroup.center M = ⊥) {U : Subgr
     Subgroup.normalizer (U : Set M) ≤ centMod U α := by
   obtain ⟨g, rfl⟩ := hinn
   obtain ⟨k, hk⟩ := hα
-  have hgN := mem_normalizer_of_map_conj_eq hαU
+  have hgN := mem_normalizer_of_map_conj_eq_self hαU
   have hg2 : g ^ 2 ^ k = 1 := by
     have h1 : g ^ 2 ^ k ∈ Subgroup.center M := by
       rw [Subgroup.mem_center_iff]

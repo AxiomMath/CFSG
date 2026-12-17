@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.Vol2.Ch12Sec4C8Asm
 public import CFSG.GH74.QTGen4.DCopy.Quasithin.Vol2.Ch12Sec4C8Stmt
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
 
 public section
 
@@ -17,7 +18,7 @@ theorem noComp1248_of_F4 (hX : HypX1248_F4) (hT : Comp1248Type_F4) (hL : Comp124
   · obtain ⟨hK0, huniq⟩ := hL G T L V U hS X hXLU hX3 hXC l hl hlU hl2 K hK ⟨p, hp, hpsl⟩
     have hlU₀ : CFSG.conjugate (U ⊓ conjSubgroup U l) l = U ⊓ conjSubgroup U l := by
       ext x
-      rw [QuasithinUnique.BenderBranch.mem_conjugate_iff, Subgroup.mem_inf, Subgroup.mem_inf,
+      rw [ComponentClassification.SolAltLit.mem_conjugate_iff_conj, Subgroup.mem_inf, Subgroup.mem_inf,
         mem_conjSubgroup_iff, mem_conjSubgroup_iff]
       have h2 := Subgroup.mem_normalizer_iff.1 hl2 x
       have e : l * (l * x * l⁻¹) * l⁻¹ = l ^ 2 * x * (l ^ 2)⁻¹ := by
@@ -52,7 +53,7 @@ theorem noComp1248_of_F4 (hX : HypX1248_F4) (hT : Comp1248Type_F4) (hL : Comp124
         Subgroup.card_map_of_injective (f := (MulAut.conj l⁻¹).toMonoidHom)
           (MulAut.conj l⁻¹).injective]
     have heq : conjSubgroup U l = U := Subgroup.eq_of_le_of_card_ge hUl_le hcard.ge
-    exact hlU (QuasithinUnique.BenderBranch.conjugate_eq_iff_mem_normalizer.1 heq)
+    exact hlU (OddStandard.SmallF3.Omega.conjugate_eq_normalizer_iff.1 heq)
   · exact hnotY hY
 
 theorem oddCore1248_of_F4 (h331 : Stmt3_3_1_F4) (h1222 : Stmt12_2_2_F4) (hpre : Pre1242_F4)
@@ -78,15 +79,15 @@ theorem oddCore1248_of_F4 (h331 : Stmt3_3_1_F4) (h1222 : Stmt12_2_2_F4) (hpre : 
         QuasithinUnique.oddCoreIn (Subgroup.centralizer (U₀ : Set G)) := by
     intro U' hS' U₀ hU₀ hidx
     refine S1248.le_oddCoreIn_of_centralizes
-      ((QuasithinUnique.oddCoreIn_le _).trans (Subgroup.centralizer_le hU₀)) (hoddO U')
+      ((E3.oddCoreIn_le _).trans (Subgroup.centralizer_le hU₀)) (hoddO U')
       (hQ G T L V U' hS' U₀ hU₀ hidx) ?_ (hE G T L V U' hS' U₀ hU₀ hidx)
     intro x hx
     rw [Subgroup.mem_centralizer_iff]
     intro y hy
     have hxH : x ∈ Subgroup.centralizer (U₀ : Set G) :=
-      Subgroup.centralizer_le hU₀ (QuasithinUnique.oddCoreIn_le _ hx)
+      Subgroup.centralizer_le hU₀ (E3.oddCoreIn_le _ hx)
     have hxy : x * y * x⁻¹ ∈ QuasithinUnique.oddCoreIn (Subgroup.centralizer (U₀ : Set G)) :=
-      (Subgroup.mem_normalizer_iff.1 (QuasithinUnique.le_normalizer_oddCoreIn _ hxH) y).1 hy
+      (Subgroup.mem_normalizer_iff.1 (E3.le_normalizer_oddCoreIn _ hxH) y).1 hy
     have hinvU' := hInv G T L V U' hS' z hzVL hz1 U' (Or.inl rfl)
     have hinvU₀ := hInv G T L V U' hS' z hzVL hz1 U₀ (Or.inr ⟨hU₀, hidx⟩)
     exact (S1248.commute_of_inverts (hinvU' x hx) (hinvU₀ y hy) (hinvU₀ _ hxy)
@@ -146,20 +147,20 @@ theorem oddCore1248_of_F4 (h331 : Stmt3_3_1_F4) (h1222 : Stmt12_2_2_F4) (hpre : 
           _ = m * ((m⁻¹ * c * m) * u) * m⁻¹ := by rw [this]
           _ = c * (m * u * m⁻¹) := by group
     rw [hCm]
-    refine QuasithinUnique.DoubleA3.le_oddCoreIn_of_odd (Subgroup.map_mono
-      (QuasithinUnique.oddCoreIn_le _)) ?_ ?_
+    refine SBd14.le_oddCoreIn_of_normalizer (Subgroup.map_mono
+      (E3.oddCoreIn_le _)) ?_ ?_
     · rintro _ ⟨c, hc, rfl⟩
       rw [Subgroup.mem_normalizer_iff]
       intro x
       constructor
       · rintro ⟨y, hy, rfl⟩
         refine ⟨c * y * c⁻¹, ?_, by simp [MulAut.conj_apply, mul_assoc]⟩
-        exact (Subgroup.mem_normalizer_iff.1 (QuasithinUnique.le_normalizer_oddCoreIn _ hc) y).1
+        exact (Subgroup.mem_normalizer_iff.1 (E3.le_normalizer_oddCoreIn _ hc) y).1
           hy
       · rintro ⟨y, hy, hyx⟩
         refine ⟨c⁻¹ * y * c, ?_, ?_⟩
         · have := (Subgroup.mem_normalizer_iff.1
-            (QuasithinUnique.le_normalizer_oddCoreIn _ (Subgroup.inv_mem _ hc)) y).1 hy
+            (E3.le_normalizer_oddCoreIn _ (Subgroup.inv_mem _ hc)) y).1 hy
           simpa using this
         · simp only [MulEquiv.coe_toMonoidHom, MulAut.conj_apply] at hyx ⊢
           have hx : x = (m * c * m⁻¹)⁻¹ * (m * y * m⁻¹) * (m * c * m⁻¹) := by
@@ -177,7 +178,7 @@ theorem oddCore1248_of_F4 (h331 : Stmt3_3_1_F4) (h1222 : Stmt12_2_2_F4) (hpre : 
     by_cases hmU : U.map (MulAut.conj m).toMonoidHom = U
     · have hb' := hOconj m hb
       rw [hmU] at hb'
-      exact S1248.commute_of_inverts_all hinvU ha hb'
+      exact commute_of_inverts_all hinvU ha hb'
     · set U' := U.map (MulAut.conj m).toMonoidHom
       have hS' := hconjS m hm
       have h1 : (U ⊓ U').relIndex U = 2 :=
@@ -188,7 +189,7 @@ theorem oddCore1248_of_F4 (h331 : Stmt3_3_1_F4) (h1222 : Stmt12_2_2_F4) (hpre : 
       have ha' := hsub U hS (U ⊓ U') inf_le_left h1 ha
       have hb' := hsub U' hS' (U ⊓ U') inf_le_right h2 (hOconj m hb)
       have hinv0 := hInv G T L V U hS z hzVL hz1 (U ⊓ U') (Or.inr ⟨inf_le_left, h1⟩)
-      exact S1248.commute_of_inverts_all hinv0 ha' hb'
+      exact commute_of_inverts_all hinv0 ha' hb'
   by_contra hne
   set P := conjClosure O (Subgroup.normalizer (L : Set G)) with hPdef
   have hgen : ∀ a ∈ {x | ∃ h ∈ Subgroup.normalizer (L : Set G), ∃ o ∈ O, h * o * h⁻¹ = x},

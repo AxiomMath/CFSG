@@ -8,6 +8,7 @@ import CFSG.Adapters.StatedPSLTwo
 public import CFSG.LocalAnalysis.ComponentClassification.CatalogueBSmallReeTorus
 public import CFSG.LocalAnalysis.SectionRank.OddCover.PSL2
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.PSL2DihedralSylow
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
 
 public noncomputable section
 
@@ -58,7 +59,7 @@ theorem range_barMap_centralizer [Finite X] {g : X} (hg : g ∈ normalizer (L : 
   · intro y hy
     obtain ⟨l, rfl⟩ := QuotientGroup.mk_surjective y
     have hgN : g ∈ normalizer (((pPrimeCore 2 ↥L).map L.subtype : Subgroup X) : Set X) :=
-      UnbalancedGS.normalizer_le_normalizer_map_of_characteristic L (pPrimeCore 2 ↥L) hg
+      normalizer_le_normalizer_map_characteristic L (pPrimeCore 2 ↥L) hg
     have hPN : zpowers g ≤ normalizer (((pPrimeCore 2 ↥L).map L.subtype : Subgroup X) : Set X) :=
       zpowers_le.mpr hgN
     let Fix : Subgroup X :=
@@ -87,11 +88,6 @@ theorem range_barMap_centralizer [Finite X] {g : X} (hg : g ∈ normalizer (L : 
         ⟨(l : X) * n', L.mul_mem l.2 n'.2, mem_centralizer_singleton_iff.mpr hcg⟩ = l * n' :=
       Subtype.ext rfl
     rw [this, QuotientGroup.mk_mul, (QuotientGroup.eq_one_iff n').mpr hn', mul_one]
-
-theorem perfectResidual_map_subtype_eq {Y : Type*} [Group Y] {A B : Subgroup Y} (h : A = B) :
-    (perfectResidual ↥A).map A.subtype = (perfectResidual ↥B).map B.subtype := by
-  subst h
-  rfl
 
 theorem perfectResidual_le {C : Subgroup X} (hCL : C ≤ L) :
     (perfectResidual ↥C).map C.subtype ≤ L :=
@@ -127,10 +123,6 @@ theorem exists_psl2_of_lieModel {Y : Type} [Group Y] {p f : ℕ}
     · exact h22 rfl
     · exact h23 rfl
   all_goals exact absurd h0 (by norm_num)
-
-theorem isSimpleGroup_of_lieModel_psl2 {Y : Type} [Group Y] {p f : ℕ}
-    (h : Blueprint.LieModel Y .PSL 2 p f) : IsSimpleGroup Y :=
-  CFSG.Blueprint.LieModel.isSimpleGroup_psl_two h
 
 theorem nonabelian_of_lieModel_psl2 {Y : Type} [Group Y] {p f : ℕ}
     (h : Blueprint.LieModel Y .PSL 2 p f) : ∃ a b : Y, a * b ≠ b * a := by

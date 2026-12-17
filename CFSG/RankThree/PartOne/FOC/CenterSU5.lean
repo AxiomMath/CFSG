@@ -5,6 +5,7 @@ public import CFSG.RankThree.PartOne.FOC.SU5Cen
 public import CFSG.RankThree.PartOne.FOC.CompPullback
 public import CFSG.RankThree.PartOne.FOC.CompGroup
 public import CFSG.RankThree.PartOne.S11c.PlaneSU5
+import CFSG.Mathlib.GroupTheory.GroupAction.Basic
 
 public section
 
@@ -93,7 +94,7 @@ theorem fieldInnerCenter :
       · exfalso
         have := su5_fcase_loc hU h5 ψ hv5 hvJ hvN φ M hφ5 hconj
         omega
-  obtain ⟨j, hjJ, z, hzC, hu_eq⟩ := PlaneInner.exists_mul_of_mem_sup_centralizer huJ
+  obtain ⟨j, hjJ, z, hzC, hu_eq⟩ := exists_mul_of_mem_sup_centralizer' huJ
   set jt : gamma5 hU := ψ.symm ⟨j, hjJ⟩ with hjt
   have hψjt : ((ψ jt : J) : H) = j := by rw [hjt, MulEquiv.apply_symm_apply]
   have hθu : ∀ g : gamma5 hU, inducedAut ψ u huN g = jt * g * jt⁻¹ := by
@@ -289,7 +290,7 @@ theorem fieldInnerCenter :
       exact hrel
     have hcommS := su5_comm_of_shift (h := hU) (P := P) h5 hc2 hP5 (g := jt⁻¹) (w := c''⁻¹) hw5
       hw1 hshift
-    exact not_commutative_of_isQuasisimple hES.2.1 fun a ha b hb =>
+    exact Quasithin.not_commute_of_isQuasisimple1527d hES.2.1 fun a ha b hb =>
       hcommS a b (hES.1 ha) (hES.1 hb)
 
 end CFSG.RankThree.PartOne.FOC

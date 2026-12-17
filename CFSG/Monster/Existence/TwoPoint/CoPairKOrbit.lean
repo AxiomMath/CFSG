@@ -23,10 +23,10 @@ theorem mem_orbit_of_reach2
   induction h with
   | base => exact MulAction.mem_orbit_self _
   | left _ ih =>
-    rw [← genXY_zero, dec_genXY_zero]
+    rw [← KC.CoPair.genXY_zero_eq, dec_genXY_zero]
     exact MulAction.mem_orbit_of_mem_orbit _ ih
   | right _ ih =>
-    rw [← genXY_one, dec_genXY_one]
+    rw [← KC.CoPair.genXY_one_eq, dec_genXY_one]
     exact MulAction.mem_orbit_of_mem_orbit _ ih
 
 theorem ncard_orbit_of_orbOK
@@ -44,11 +44,11 @@ theorem ncard_orbit_of_orbOK
   have hXF : ∀ v ∈ (F : Set ℕ), genXY 0 v ∈ (F : Set ℕ) := fun v hv => by
     obtain ⟨i, hi, rfl⟩ := (hmem v).1 hv
     obtain ⟨j, hj, hji⟩ := hX i hi
-    exact (hmem _).2 ⟨j, hj, by rw [hji, genXY_zero]⟩
+    exact (hmem _).2 ⟨j, hj, by rw [hji, KC.CoPair.genXY_zero_eq]⟩
   have hYF : ∀ v ∈ (F : Set ℕ), genXY 1 v ∈ (F : Set ℕ) := fun v hv => by
     obtain ⟨i, hi, rfl⟩ := (hmem v).1 hv
     obtain ⟨j, hj, hji⟩ := hY i hi
-    exact (hmem _).2 ⟨j, hj, by rw [hji, genXY_one]⟩
+    exact (hmem _).2 ⟨j, hj, by rw [hji, KC.CoPair.genXY_one_eq]⟩
   have horb : MulAction.orbit (Kstab v0) (dec seed) = dec '' (F : Set ℕ) := by
     apply Set.Subset.antisymm
     · rintro _ ⟨g, rfl⟩

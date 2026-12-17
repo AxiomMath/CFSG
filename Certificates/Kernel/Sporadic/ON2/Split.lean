@@ -10,10 +10,14 @@ public import CFSG.Certificates.Kernel.Spor.ONNegSound
 public import CFSG.Certificates.Kernel.Spor.RawSlSound
 import CFSG.Certificates.Kernel.Common.Harness
 import Mathlib.Tactic.NormNum
-public import CFSG.Certificates.Kernel.Spor.ONMvSound
 public import Mathlib.Algebra.Group.Subgroup.Pointwise
 public import Mathlib.GroupTheory.Perm.Basic
 public import Std.Tactic.BVDecide.Normalize.BitVec
+import CFSG.Init.Data.List.BasicAux
+import CFSG.Certificates.Kernel.Spor.PackFld
+public import CFSG.Monster.B.Co2.PermArr
+public import Mathlib.SetTheory.Cardinal.Finite
+import CFSG.Shared.Init.Data.List.Lemmas
 
 public section
 
@@ -23,7 +27,7 @@ namespace CertificateChecks.KernelSpor.ON2
 
 open CFSG.KC.Enum CFSG.KS CFSG.KS.ON CFSG.F3.Native CFSG.Sporadic.Fi23.Native
 open CFSG.Sporadic.ON.Native CFSG.Sporadic.ON.Kernel CFSG.ONSchreier.Native CFSG.Sporadic.Th.Native
-open CertificateChecks.KernelSpor.ON (cols_of canon_of list_eq strictB_eq' pt_of)
+open CertificateChecks.KernelSpor.ON (cols_of canon_of list_eq pt_of)
 
 theorem hcA : (colsA ()).size = 154 ∧ ONW.LA.length = 154 ∧
     ∀ j < 154, (colsA ())[j]! = wOfK (ONW.LA.getD j 0) := by
@@ -51,14 +55,11 @@ theorem canon2 : ∀ h < 245520, canon (key ONW.K h) = true := by
   intro h hh
   have e := pt_of mvAll (fun _ => rfl) h hh
   unfold mvAt at e
-  simp only [strictB_eq'] at e
+  simp only [PackFld.strictB_eqP] at e
   exact ((bAnd_iff _ _).1 e).1
 
 theorem key_get {i : Nat} (hi : i < 245520) : (orbitData ()).keys[i]! = wOfK (key ONW.K i) := by
   rw [keys2, getElem!_pos _ i (by simpa using hi), Array.getElem_ofFn]
-
-theorem getD_of_lt {α : Type} {l : List α} {i : Nat} {d : α} (h : i < l.length) : l.getD i d = l[i] := by
-  simp [List.getD_eq_getElem?_getD, List.getElem?_eq_getElem h]
 
 theorem lenX : List.length XL = 154 := Nat.eq_of_beq_eq_true ((bAnd_iff (Nat.beq (List.length XL) 154)
   (Nat.beq (List.length RbL) 154)).1 lensOK).1
@@ -91,7 +92,7 @@ theorem neg_ok : negOK nPts (orbitData ()) (negTable (orbitData ()) posOrb) = tr
   intro i hi
   have e := pt_of negAll (fun _ => rfl) i hi
   unfold negAt at e
-  rw [strictB_eq'] at e
+  rw [PackFld.strictB_eqP] at e
   obtain ⟨h1, h2⟩ := (bAnd_iff _ _).1 e
   obtain ⟨h3, -⟩ := (bAnd_iff _ _).1 h2
   have hj : tab ONW2.NEG i < 245520 := Nat.blt_eq ▸ h1
@@ -118,9 +119,9 @@ theorem X_get {k : Nat} (hk : k < 154) : basisXLit[k]! = wOfK (XL.getD k 0) := b
     lt_trans (Nat.blt_eq ▸ hm) (by norm_num)
   have hlen : basisXPairs.length = 154 := rfl
   unfold basisXLit XL
-  rw [getElem!_pos _ k (by simp [hlen, hk]), List.getElem_toArray, List.getElem_map, getD_of_lt (by simp [hlen, hk]),
-    List.getElem_map, wOfK_vmk (by rw [getD_of_lt (by omega)] at hp'; exact hp')
-      (by rw [getD_of_lt (by omega)] at hm'; exact hm')]
+  rw [getElem!_pos _ k (by simp [hlen, hk]), List.getElem_toArray, List.getElem_map, CFSG.KC.U6Three.getD_lt (by simp [hlen, hk]),
+    List.getElem_map, wOfK_vmk (by rw [CFSG.KC.U6Three.getD_lt (by omega)] at hp'; exact hp')
+      (by rw [CFSG.KC.U6Three.getD_lt (by omega)] at hm'; exact hm')]
 
 theorem X_canon {k : Nat} (hk : k < 154) : canon (XL.getD k 0) = true := by
   have h := allN_spec basisOK k hk
@@ -135,7 +136,7 @@ theorem Rb_get {t : Nat} (ht : t < 154) : (basisRows (orbitData ()))[t]! = wOfK 
   unfold basisRows RbL
   rw [getElem!_pos _ t (by simpa [chainQ_size] using ht), Array.getElem_map,
     ← getElem!_pos chainQ t (by simpa [chainQ_size] using ht), key_get (by rw [← cq_eq ht]; exact cq_lt ht),
-    getD_of_lt (by simp; omega), List.getElem_map, List.getElem_range, cq_eq ht]
+    CFSG.KC.U6Three.getD_lt (by simp; omega), List.getElem_map, List.getElem_range, cq_eq ht]
 
 theorem hRb : (basisRows (orbitData ())).size = 154 ∧ RbL.length = 154 ∧
     ∀ t < 154, (basisRows (orbitData ()))[t]! = wOfK (RbL.getD t 0) :=
@@ -144,7 +145,7 @@ theorem hRb : (basisRows (orbitData ())).size = 154 ∧ RbL.length = 154 ∧
 
 theorem Rb_canon {t : Nat} (ht : t < 154) : canon (RbL.getD t 0) = true := by
   unfold RbL
-  rw [getD_of_lt (by simp; omega), List.getElem_map, List.getElem_range]
+  rw [CFSG.KC.U6Three.getD_lt (by simp; omega), List.getElem_map, List.getElem_range]
   exact canon2 _ (cq_lt ht)
 
 theorem basis_ok : basisChecks (basisRows (orbitData ())) basisXLit = true := by
@@ -191,7 +192,7 @@ theorem support_ok : supportChecks (orbitData ()) (basisRows (orbitData ())) bas
       bIf(bit (vP (CO checkVecs[s]!)) 0, true, bit (vM (CO checkVecs[s]!)) 0) = true := by
     intro s hs
     have h := allN_spec supOK s hs
-    rw [strictB_eq'] at h
+    rw [PackFld.strictB_eqP] at h
     obtain ⟨a, b, c, d⟩ := (by simpa only [bAnd_iff] using h :
       Nat.blt checkVecs[s]! 245520 = true ∧ canon (CO checkVecs[s]!) = true ∧
       Nat.beq (mv RbL (CO checkVecs[s]!)) (key ONW.K checkVecs[s]!) = true ∧

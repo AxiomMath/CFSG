@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.Recognition.Kleidman.VBOdd.Vertex
 public import CFSG.Quasithin.Recognition.SzVBEvenDist
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -12,29 +13,12 @@ open CFSG.LieType.BorelTits
 
 variable {G : Type} [Group G] [Finite G] {G₀ G₁ G₂ T V : Subgroup G} {z : G}
 
-theorem eq_one_or_eq_of_card_two {Z : Subgroup G} (hZ : Nat.card Z = 2) {c y : G} (hc : c ∈ Z)
-    (hc1 : c ≠ 1) (hy : y ∈ Z) : y = 1 ∨ y = c := by
-  by_contra hne
-  push Not at hne
-  classical
-  have : Fintype Z := Fintype.ofFinite Z
-  let s : Finset Z := {⟨1, Z.one_mem⟩, ⟨c, hc⟩, ⟨y, hy⟩}
-  have hs : s.card = 3 := by
-    have h1 : (⟨1, Z.one_mem⟩ : Z) ≠ ⟨c, hc⟩ := fun h => hc1 (congrArg Subtype.val h).symm
-    have h2 : (⟨1, Z.one_mem⟩ : Z) ≠ ⟨y, hy⟩ := fun h => hne.1 (congrArg Subtype.val h).symm
-    have h3 : (⟨c, hc⟩ : Z) ≠ ⟨y, hy⟩ := fun h => hne.2 (congrArg Subtype.val h).symm
-    simp only [s]
-    rw [Finset.card_insert_of_notMem (by simp [h1, h2]), Finset.card_pair h3]
-  have := s.card_le_univ
-  rw [hs, ← Nat.card_eq_fintype_card, hZ] at this
-  omega
-
 theorem eq_one_or_eq_of_mem_zpowers {x y : G} (hx : x * x = 1) (hx1 : x ≠ 1)
     (hy : y ∈ Subgroup.zpowers x) : y = 1 ∨ y = x := by
   have h2 : x ^ 2 = 1 := by rw [pow_two]; exact hx
   have hord : orderOf x = 2 := orderOf_eq_prime h2 hx1
   have hcard : Nat.card (Subgroup.zpowers x) = 2 := by rw [Nat.card_zpowers, hord]
-  exact eq_one_or_eq_of_card_two hcard (Subgroup.mem_zpowers x) hx1 hy
+  exact eq_one_or_eq_of_card_eq_two hcard (Subgroup.mem_zpowers x) hx1 hy
 
 structure CritGeo (p : ℕ → CosetGeom G₀ G₁ G₂) (V : Subgroup G) : Prop where
   b7 : 7 ≤ critDist G₀ G₁ G₂ V
@@ -102,7 +86,7 @@ theorem s1 (C : Ctx G₀ G₁ G₂ T V z) :
     exact (Subgroup.mem_normalizer_iff.mp hxN a).mp ha
   have hVQ : ¬ V ≤ pCoreOf 2 (stab (p b)) := fun h =>
     H.crit (h.trans (pCoreOf_stab_le_ballStab_one C.hyp.toAmalgamHyp _))
-  obtain ⟨w, hwV, hwQ⟩ := IsConcreteLE.not_le_iff_exists.mp hVQ
+  obtain ⟨w, hwV, hwQ⟩ := not_le_iff_exists_mem_notMem.mp hVQ
   have hwW : w ∈ conjClosure V G₂ := le_conjClosure V G₂ hwV
   have hw2 : w * w = 1 := by
     have := isElemAbelian_pow_eq_one hWab hwW; rwa [pow_two] at this
@@ -117,10 +101,10 @@ theorem s1 (C : Ctx G₀ G₁ G₂ T V z) :
         have h1 : a * e⁻¹ * a⁻¹ ∈ conjClosure V G₂ := hW'NW a ha e⁻¹ (inv_mem he)
         have e1 : e * a * e⁻¹ * a⁻¹ = e * (a * e⁻¹ * a⁻¹) := by group
         rw [e1]; exact mul_mem he h1
-      have hc := isElemAbelian_comm hWab hwW hmem
+      have hc := StandardType.a8nr_comm_of_mem hWab hwW hmem
       calc w * (e * a * e⁻¹ * a⁻¹) * w⁻¹ = e * a * e⁻¹ * a⁻¹ * w * w⁻¹ := by rw [hc]
         _ = e * a * e⁻¹ * a⁻¹ := by group
-    rcases C.quad_pair_at hα (hWα he) (hWα hwW) he2 hw2 (isElemAbelian_comm hWab he hwW) hq with
+    rcases C.quad_pair_at hα (hWα he) (hWα hwW) he2 hw2 (StandardType.a8nr_comm_of_mem hWab he hwW) hq with
       h | h | h
     · exact Or.inl h
     · exact absurd h hwQ
@@ -137,7 +121,7 @@ theorem s1 (C : Ctx G₀ G₁ G₂ T V z) :
     · exact h1 h
     · exact h2 h
   refine ⟨?_, hW'Q⟩
-  obtain ⟨w', hw'W', hw'Q⟩ := IsConcreteLE.not_le_iff_exists.mp hW'Q
+  obtain ⟨w', hw'W', hw'Q⟩ := not_le_iff_exists_mem_notMem.mp hW'Q
   have hw'2 : w' * w' = 1 := by
     have := isElemAbelian_pow_eq_one hW'ab hw'W'; rwa [pow_two] at this
   have hw'G : w' ∈ G₂ := hW'β hw'W'
@@ -157,7 +141,7 @@ theorem s1 (C : Ctx G₀ G₁ G₂ T V z) :
     · apply h2
       have hhW : a * w ∈ conjClosure V G₂ := mul_mem haW hwW
       have hc := hI (a * w) hhW ha w' hw'W'
-      have hcomm := isElemAbelian_comm hWab hhW hcw
+      have hcomm := StandardType.a8nr_comm_of_mem hWab hhW hcw
       have ha' : a = a * w * w := by rw [mul_assoc, hw2, mul_one]
       calc w' * a * w'⁻¹ * a⁻¹
           = w' * (a * w * w) * w'⁻¹ * (a * w * w)⁻¹ := by rw [← ha']
@@ -184,7 +168,7 @@ theorem s1 (C : Ctx G₀ G₁ G₂ T V z) :
     have e : h * x * h⁻¹ * x⁻¹ = h * (x * h⁻¹ * x⁻¹) := by group
     rw [e]; exact mul_mem hhW h1
   intro y hy
-  rcases eq_one_or_eq_of_card_two (SzVB.card_Zv C.toGeoCtx hα) hcZ hc1 hy with rfl | rfl
+  rcases eq_one_or_eq_of_card_eq_two (SzVB.card_Zv C.toGeoCtx hα) hcZ hc1 hy with rfl | rfl
   · exact one_mem _
   · exact hcW
 

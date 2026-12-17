@@ -3,6 +3,9 @@ module
 public import CFSG.RankThree.PartTwo.Sec21.Item2119EndProofTypeTwo
 public import CFSG.RankThree.PartTwo.Sec21.Item218Res2ProofAssembly
 public import CFSG.RankThree.PartTwo.Sec21.Item2119EndProofTools
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Shared.Mathlib.Algebra.Group.Basic
 
 public section
 
@@ -151,7 +154,7 @@ theorem mem_and_type_of_end (h45 : Sec4.Item4_5) (h66 : Sec6.Item6_6)
       apply haX
       exact (Subgroup.zpowers_le.mpr hd'X)
         (Item21Late2Proof.mem_zpowers_of_mem ha3 h hd'1 (Subgroup.mem_zpowers a))
-    have hB9 := Item21LateProof.card_zpowers_sup_zpowers (hcomm a haA d' hd'A) ha3 hd'3 ha1 hd'a
+    have hB9 := HardMathSupport.Solomon.Coordinator.l3b_card_sup_zpowers (hcomm a haA d' hd'A) ha3 hd'3 ha1 hd'a
     have hBA : Subgroup.zpowers a ⊔ Subgroup.zpowers d' ≤ A :=
       sup_le (Subgroup.zpowers_le.mpr haA) (Subgroup.zpowers_le.mpr hd'A)
     have hw'B : ∀ y ∈ Subgroup.zpowers a ⊔ Subgroup.zpowers d', w' * y * w'⁻¹ = y := by
@@ -186,19 +189,19 @@ theorem mem_and_type_of_end (h45 : Sec4.Item4_5) (h66 : Sec6.Item6_6)
     have ha2i : a ^ (2 * i) ≠ 1 := by
       interval_cases i
       · exact absurd rfl hi0
-      · rw [show 2 * 1 = 2 by norm_num, Item21LateProof.sq_eq_inv_of_pow_three ha3]
+      · rw [show 2 * 1 = 2 by norm_num, pow_two_eq_inv ha3]
         exact inv_ne_one.mpr ha1
       · rw [show 2 * 2 = 3 + 1 by norm_num, pow_add, ha3, one_mul, pow_one]
         exact ha1
     apply hda
     exact (Subgroup.zpowers_le.mpr (Subgroup.pow_mem _ (Subgroup.mem_zpowers a) _))
       (Item21Late2Proof.mem_zpowers_of_mem hd3 hmem ha2i (Subgroup.mem_zpowers d))
-  obtain ⟨k, hk, rfl⟩ := Item21LateProof.exists_pow_lt_three_of_mem_zpowers hd'3 hdd'
+  obtain ⟨k, hk, rfl⟩ := exists_pow_lt_three_of_mem_zpowers hd'3 hdd'
   refine ⟨Subgroup.pow_mem _ hd'X k, ?_⟩
   interval_cases k
   · exact absurd (pow_zero d') hd1
   · simpa using hd'T
-  · rw [Item21LateProof.sq_eq_inv_of_pow_three hd'3]
+  · rw [pow_two_eq_inv hd'3]
     exact inducesTypeOn_one_inv hd'T
 
 end CFSG.RankThree.PartTwo.Sec21.Item2119EndProof

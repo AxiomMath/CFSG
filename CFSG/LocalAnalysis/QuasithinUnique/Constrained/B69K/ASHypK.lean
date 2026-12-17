@@ -56,13 +56,13 @@ theorem not_alt_seven (hAlt : E2P.E22AltFam) {X T M A L : Subgroup (MulAut V)}
     (hH : B69.CompHypK X T M A L) : ¬ IsAlt 7 (↥L ⧸ Subgroup.center ↥L) := by
   intro h
   obtain ⟨Y, _, _, K, T', M', hAS, ⟨e⟩⟩ := asHyp_of_compHypK hH
-  exact (hAlt Y K T' M' hAS).2.2.1 (IsAlt.of_mulEquiv e h)
+  exact (hAlt Y K T' M' hAS).2.2.1 (isAlt_congr e h)
 
 theorem not_alt_eight (hAlt : E2P.E22AltFam) {X T M A L : Subgroup (MulAut V)}
     (hH : B69.CompHypK X T M A L) : ¬ IsAlt 8 (↥L ⧸ Subgroup.center ↥L) := by
   intro h
   obtain ⟨Y, _, _, K, T', M', hAS, ⟨e⟩⟩ := asHyp_of_compHypK hH
-  exact (hAlt Y K T' M' hAS).2.2.2 (IsAlt.of_mulEquiv e h)
+  exact (hAlt Y K T' M' hAS).2.2.2 (isAlt_congr e h)
 
 theorem false_of_parabolicPair {X T M A L : Subgroup (MulAut V)} (hH : B69.CompHypK X T M A L)
     {C : Type} [Group C] [Finite C] (e : ↥L ⧸ Subgroup.center ↥L ≃* C) {U : Subgroup C}

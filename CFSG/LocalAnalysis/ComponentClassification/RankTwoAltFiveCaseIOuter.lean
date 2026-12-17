@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.RankTwoAltFiveCaseIH
 public import CFSG.GroupTheory.ABGDGroups.LinearCentralizers
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
 
 public section
 
@@ -247,7 +249,7 @@ theorem false_of_range_le (h : (c.barOf c.Bx_le_H).range ≤ (c.barOf c.B_le_H).
       have hmem : (⟨b', hb'⟩ : c.Bx) ∈ (B ⊓ c.Bx).subgroupOf c.Bx := h' ▸ mem_top _
       exact (mem_inf.mp (mem_subgroupOf.mp hmem)).1
   have hxN : c.x ∈ normalizer (B : Set G) :=
-    RankTwoAlt.mem_normalizer_of_conj_le fun b hb => hBxB ⟨b, hb, rfl⟩
+    mem_normalizer_of_forall fun b hb => hBxB ⟨b, hb, rfl⟩
   have hxN' : c.x⁻¹ ∈ normalizer (B : Set G) := inv_mem hxN
   set t : G := (c.ψA k1 : G) with ht
   have hkT : ∀ k ∈ P0, ((c.ψA k : A) : G) ∈ T := fun k hk => by
@@ -424,7 +426,7 @@ theorem false_of_isSylowOf
     obtain ⟨k, hk⟩ := h2 (c.barOf c.B_le_H (c.ψB y0))
     have h3 : c.barOf c.B_le_H (c.ψB y0) ^ 3 = 1 := by
       rw [← map_pow, ← map_pow, ← orderOf_y0, pow_orderOf_eq_one, map_one, map_one]
-    have h1 := eq_one_of_pow_three h3 hk
+    have h1 := AS81.Sec2.eq_one_of_pow_three_of_pow_two_pow h3 hk
     have : y0 = 1 := c.ψB.injective (hinj (by rw [h1, map_one, map_one]))
     exact absurd this (by decide)
   · obtain ⟨eA⟩ := hA
@@ -488,7 +490,7 @@ theorem isSylowOf_R (h : ∀ u ∈ c.H ⊓ normalizer (R : Set G), (∃ k : ℕ,
     · rw [h1, hy3]
     · rw [h1, ← sq, ← pow_mul, mul_comm, pow_mul, hy3, one_pow]
   have haK : a ∈ centralizer (A : Set G) :=
-    (autPerm_eq_one_iff c.ψA.symm _).mp (eq_one_of_pow_three hσ3 hσk)
+    (autPerm_eq_one_iff c.ψA.symm _).mp (AS81.Sec2.eq_one_of_pow_three_of_pow_two_pow hσ3 hσk)
   have hQp : IsPGroup 2 (S ⊓ centralizer (A : Set G) : Subgroup G) :=
     hS.isPGroup.to_le inf_le_left
   have h4 := Seven.card_le_card_of_isSylowOf c.pair.sylowR inf_le_right hQp

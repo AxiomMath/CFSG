@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Timmesfeld.Bridge.Asc72YTri
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
 
 public section
 
@@ -61,9 +62,9 @@ theorem localGroup_involution_cases {t : G} (htH : t ∈ localGroup D ((u * v * 
     rw [show (⟨t, htH⟩ : localGroup D ((u * v * w) ^ n)) * ⟨t, htH⟩ = 1 from Subtype.ext htt]
     exact Subgroup.one_mem _
   rcases CentralQuot.involution_cases hz'c (Subtype.ext hzz) hSH (fun h => hzD h.1) hdiscH hu''
-      hv'' (fun h => htri.2.2.2.1 (congrArg Subtype.val h)) (commute_coe_iff.mp htri.2.2.2.2.1)
+      hv'' (fun h => htri.2.2.2.1 (congrArg Subtype.val h)) (commute_coe_iff_of_subgroup.mp htri.2.2.2.2.1)
       huvz hO2' htt' with h | h | h
-  · rcases (mem_zpowers_of_mul_self (Subtype.ext hzz :
+  · rcases (mem_zpowers_sq (Subtype.ext hzz :
         (⟨(u * v * w) ^ n, hzH⟩ : localGroup D ((u * v * w) ^ n)) * ⟨(u * v * w) ^ n, hzH⟩ = 1)).mp
         h with h1 | h1
     · exact Or.inl (congrArg Subtype.val h1)

@@ -2,6 +2,8 @@ module
 
 public import CFSG.GF2Type.Smith1979W3.Cert690.Q0
 public import CFSG.GF2Type.Smith1979W3.MbarModel
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
 
 public section
 
@@ -232,7 +234,7 @@ theorem exists_eq_inn_of_forall_v_eq {α : Q0 ≃* Q0} (h : ∀ x, (α x).v = x.
   classical
   let f : V₀ → ZMod 2 := fun v => (α ⟨0, v⟩).a
   have hcenter : ∀ c : Q0, c ∈ Subgroup.center Q0 → α c = c := fun c hc =>
-    CFSG.GroupTheory.mulAut_apply_eq_of_mem_center (by rw [center_eq_Q0Z, card_Q0Z]) α hc
+    mulAut_apply_eq_of_mem_center (by rw [center_eq_Q0Z, card_Q0Z]) α hc
   have hα : ∀ x : Q0, α x = ⟨x.a + f x.v, x.v⟩ := by
     intro x
     have hx : x = (⟨x.a, 0⟩ : Q0) * ⟨0, x.v⟩ := by

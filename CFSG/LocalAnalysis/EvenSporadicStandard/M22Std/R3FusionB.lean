@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LocalAnalysis.EvenSporadicStandard.M22Std.R3Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Shared.Mathlib.GroupTheory.Index_3
 
 public section
 
@@ -175,7 +177,7 @@ theorem exists_sylow_R {L1 F Q : Subgroup G} {z y : G}
       exact this.symm
   have hUQ : Q ≤ normalizer (U : Set G) := fun q hq =>
     Subgroup.mem_normalizer_iff.2 (hQU q hq)
-  have hcard := card_sup_mul_card_inf_of_le_normalizer hUQ
+  have hcard := GroupTheory.card_sup_mul_card_inf_of_normalizes hUQ
   have hinf : Nat.card ↥(U ⊓ Q) ≤ 4 := by
     rw [← hW]
     refine Subgroup.card_le_of_le fun x hx => ?_

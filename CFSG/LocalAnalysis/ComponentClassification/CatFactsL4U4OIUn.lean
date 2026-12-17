@@ -36,7 +36,7 @@ theorem outer_fus_U4 (hp2 : p ≠ 2) {φ : MulAut (StatedProj (StatedSU 4 (p ^ f
     rw [← Nat.card_eq_fintype_card, h.card_fixedField]
     exact Nat.odd_iff.mp (h.prime.odd_of_ne_two hp2).pow
   obtain ⟨a, ha⟩ := OIL.exists_conj_g0 hq h2 hδ g hgg
-  obtain ⟨j, hj0, hjb⟩ := exists_bar_neg h
+  obtain ⟨j, hj0, hjb⟩ := GH74.Generic.S45.Uni.exists_bar_neg h
   have hj2 : j ^ 2 ∈ h.fixedField := by rw [h.mem_fixedField, map_pow, hjb, neg_sq]
   have hj2ne : (⟨j ^ 2, hj2⟩ : h.fixedField) ≠ 0 := fun h0 => by
     have h1 := congrArg Subtype.val h0

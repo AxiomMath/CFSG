@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentClassification.GSThmB7NPLift
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -79,13 +81,13 @@ theorem exists_sl2_of_cfL4U4_of_pred {p f : ℕ} (P : ℕ → ℕ → Prop)
   have htw' : t' * w' = w' * t' := Subtype.ext htw
   have hJ0Lt : J₀ ≤ L ⊓ centralizer ({t} : Set X) := le_inf hJ0L hJ0t
   have hpc1 : IsPComponent 2 (J₀.subgroupOf (L ⊓ centralizer ({t} : Set X))) :=
-    UnbalancedCorr.isPComponent_subgroupOf_of_le hJ0Lt hYt hJ0pc
+    B5a.isPComponent_subgroupOf_of_le hJ0Lt hYt hJ0pc
   have hpc2 : IsPComponent 2 ((J₀.subgroupOf L).subgroupOf (centralizer ({t'} : Set ↥L))) := by
-    rw [← inf_centralizer_subgroupOf htL]
+    rw [← inf_centralizer_subgroupOf_eq htL]
     exact (UnbalancedCorr.isPComponent_subgroupOf_subgroupOf_iff' inf_le_left 2
       Nat.prime_two).mpr hpc1
   have hMt : J₀.subgroupOf L ≤ centralizer ({t'} : Set ↥L) := by
-    rw [← inf_centralizer_subgroupOf htL]
+    rw [← inf_centralizer_subgroupOf_eq htL]
     intro v hv
     exact mem_subgroupOf.mpr (hJ0Lt (mem_subgroupOf.mp hv))
   obtain ⟨hMbt, hMbpc⟩ := isPComponent_centralizer_map ht'2 hMt hpc2
@@ -95,7 +97,7 @@ theorem exists_sl2_of_cfL4U4_of_pred {p f : ℕ} (P : ℕ → ℕ → Prop)
       (J₀.subgroupOf L)
     let e₂ := UnbalancingLocal.Correspondence.quotientPPrimeCoreCongr 2
       (subgroupOfEquivOfLe hJ0L)
-    exact LieType.CurtisTits.lieModel_of_mulEquiv (e₁.symm.trans e₂).symm hJ0Lie
+    exact Blueprint.LieModel.of_mulEquiv (e₁.symm.trans e₂).symm hJ0Lie
   have hne : π w' ≠ π t' := by
     intro h
     have hinj := OddQuot.injOn_of_isPGroup (H := ↥L) (isPGroup_closure_pair hw'2 ht'2 htw'.symm)
@@ -118,7 +120,7 @@ theorem exists_sl2_of_cfL4U4_of_pred {p f : ℕ} (P : ℕ → ℕ → Prop)
   have htwL : t * w ∈ L := mul_mem htL (hJ0L hwJ0)
   have hsub : N.subgroupOf L = N₁ := comap_map_eq_self_of_injective L.subtype_injective N₁
   have hcenL : (L ⊓ centralizer ({t * w} : Set X)).subgroupOf L =
-      centralizer ({t' * w'} : Set ↥L) := inf_centralizer_subgroupOf htwL
+      centralizer ({t' * w'} : Set ↥L) := inf_centralizer_subgroupOf_eq htwL
   have hNX : N ≤ L ⊓ centralizer ({t * w} : Set X) := by
     rintro _ ⟨v, hv, rfl⟩
     have h1 : v ∈ (L ⊓ centralizer ({t * w} : Set X)).subgroupOf L := by

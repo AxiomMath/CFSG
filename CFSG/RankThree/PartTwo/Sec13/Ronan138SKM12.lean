@@ -15,6 +15,9 @@ public import CFSG.RankThree.PartTwo.Sec13.Item13Inputs
 public import CFSG.RankThree.PartTwo.Sec13.Item13Prod
 public import CFSG.RankThree.PartTwo.Sec13.Ronan138SP
 public import CFSG.RankThree.PartTwo.Sec4.StatementsSporadic
+import CFSG.Mathlib.Data.Set.Card
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 
@@ -64,7 +67,7 @@ theorem exists_s_of_m12 (h131 : Item131) (hspor : SporadicModels131)
     ⟨φK⟩
   obtain ⟨heK, hEK9, ⟨eAut⟩⟩ := facts_of_m12 h131 hspor hD hKM
   have hZK : Subgroup.center (K ⧸ aschbacherSolvableCore 3 K) = ⊥ :=
-    center_eq_bot_of_mulEquiv φK hM12z
+    GorensteinWalter.center_eq_bot_of_mulEquiv φK hM12z
   have heE : e ∈ E := hD.mem_A
   have he3 : e ^ 3 = 1 := hE3.2 e heE
   have he1 : e ≠ 1 := hD.ne_one
@@ -181,7 +184,7 @@ theorem exists_s_of_m12 (h131 : Item131) (hspor : SporadicModels131)
         conjugate (B.map (QuotientGroup.mk' (aschbacherSolvableCore 3 K)))
           (QuotientGroup.mk' (aschbacherSolvableCore 3 K) t₀) := by
       intro heq
-      have := (ne_of_ncard_eq_four hncard)
+      have := (ne_of_ncard_four hncard)
       exact this.2.2.2.2.2 heq
     apply hne
     have htB : t₀ ∈ Subgroup.normalizer (B : Set K) := by
@@ -201,6 +204,6 @@ theorem exists_s_of_m12 (h131 : Item131) (hspor : SporadicModels131)
       rw [Subgroup.map_map]
       conv_rhs => rw [← htB, Subgroup.map_map]
       congr 1
-    exact (KFacts.KS14.conjugate_eq_of_mem_normalizer htBbar).symm
+    exact (CGT.PushingUpLit.CGT6.Nine7.conjugate_eq_of_mem_normalizer htBbar).symm
 
 end CFSG.RankThree.PartTwo.Sec13.Ronan138S

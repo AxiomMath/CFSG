@@ -15,9 +15,8 @@ open CFSG.ComponentClassification.Burgoyne.PSL (coordBlock coordBlockEquiv
   exists_quad_normal_form even_of_sq_eq_nonsquare quadMat quadPoly blockRep blockRep_injective
   exists_blockRep_of_commute blockRep_commute_quadMat blockSLE coe_blockSLE blockSLE_injective
   isQuasisimple_SL_quadExt QuadExt slReindex)
-open CFSG.ComponentClassification.Burgoyne.C (coordBlockProjEquiv subsingleton_SL_of_le_one
-  isSolvable_SL_two_of_card_three commutator_slCentralizer_le isSubnormal_map_mk
-  le_map_commutator_of_perfect_mk)
+open CFSG.ComponentClassification.Burgoyne.C (coordBlockProjEquiv commutator_slCentralizer_le
+  isSubnormal_map_mk le_map_commutator_of_perfect_mk)
 open CFSG.ComponentClassification.CatLeafProof.EndOddCore
 open scoped MatrixGroups commutatorElement
 

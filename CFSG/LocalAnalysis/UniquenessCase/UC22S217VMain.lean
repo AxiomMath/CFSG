@@ -15,6 +15,7 @@ public import CFSG.LocalAnalysis.UniquenessCase.UC22P2214b
 public import CFSG.LocalAnalysis.UniquenessCase.UC6S846c
 import CFSG.CGT.PushingUpLit.Transport
 import CFSG.Quasithin.Background.F1Models
+import CFSG.Mathlib.Data.Nat.Prime.Defs
 
 public section
 
@@ -56,7 +57,7 @@ theorem uc22s217v_false_of_ncard_two (D : Data G) (hSg : UC6S846.SigmaStd D)
   have hA₂M : A₂ ≤ D.M := hA₂A₀.trans hA₀M
   have hZ : center (Bar2 L) = ⊥ := by
     have := (kJ1_holds _ hJ1).2.1
-    exact uc22p21k_center_eq_bot hL.2.2
+    exact GLTheoremA.HSubT.gu4_center_eq_bot_of_simple hL.2.2
   have hW : ∀ X ∈ calC D.M, IsJ1 (Bar2 X) →
       CFSG.Open.pRank r (barImage D.M X) ≤ 1 ∧ r ∣ Nat.card (barImage D.M X) := by
     intro X hX hJX
@@ -70,7 +71,7 @@ theorem uc22s217v_false_of_ncard_two (D : Data G) (hSg : UC6S846.SigmaStd D)
     have h1 : r ^ CFSG.Open.pRank r (barImage D.M X) ∣ 175560 := by
       rw [← hEc, ← hc]
       exact Subgroup.card_dvd_of_le hEX
-    exact uc22s217v_not_sq_dvd hr hr2 ((pow_dvd_pow r (by omega)).trans h1)
+    exact not_sq_dvd_J1 hr hr2 ((pow_dvd_pow r (by omega)).trans h1)
   have hN : ∀ x : ↥D.M, Odd (orderOf x) → uc22p21cPi D.M x ∈
       normalizer (barImage D.M L : Set (Bar2 D.M)) ⊓
         normalizer (barImage D.M K : Set (Bar2 D.M)) := by
@@ -93,14 +94,14 @@ theorem uc22s217v_false_of_ncard_two (D : Data G) (hSg : UC6S846.SigmaStd D)
     have := (pow_le_pow_iff_right₀ hpp.one_lt).1 h1
     omega
   have h2p : j ≤ CFSG.Open.pRank p (D.M ⊓ centralizer (E : Set G)) :=
-    UC6S846.le_pRank' hpp (le_inf hA₂M hA₂E) (hA₀el.mono hA₂A₀) hj
+    GLTheoremA.S11.y10xE_le_pRank hpp (le_inf hA₂M hA₂E) (hA₀el.mono hA₂A₀) hj
   have hΓ := h76 p hp hp2 (UC6S846.sp_of_mem_sig hSg hns hp) r hr E hEM hEel hEcard (by omega)
     fun X hXE _ => by
       have := h2p.trans (CFSG.SectionRank.pRank_mono hpp.one_lt (inf_le_inf_left _
         ((Subgroup.centralizer_le (SetLike.coe_subset_coe.2 hXE)).trans
           (Subgroup.centralizer_le_normalizer _))))
       omega
-  obtain ⟨R, hR, hER⟩ := UC6.exists_isSylowOf_ge hEM hEel.isPGroup
+  obtain ⟨R, hR, hER⟩ := RankThreeTheoremC.zje_exists_isSylowOf_ge hEM hEel.isPGroup
   exact hnsp (h614 (UC6S846.sig_subset_sig1 hSg hns) r hr hr2 hrσ R hR E
     (le_inf hER (hEZ R hR.le hR.isPGroup hER)) hEel hEcard hΓ)
 

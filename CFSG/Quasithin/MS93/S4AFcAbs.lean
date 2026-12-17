@@ -84,9 +84,9 @@ theorem fix_commV_ker_ff (h14 : MS14AS) (hSQ : SQTKQuot) (hsq : SQTKGroup (SL3 F
   have hcardB : Nat.card X ≤ Nat.card B * Nat.card (fixV (A.map ρ)) :=
     hidx.trans (Nat.mul_le_mul_right _ hqA)
   have hker₀ := ker_le_ker_secRho hQ ρ htop hKinv fun q hq w _ =>
-    G6.mem_commV_of_mem (Subgroup.mem_map.mpr ⟨q, hq, rfl⟩) w
+    AGLEmbeddingD2.GN.mem_commV_gen' (Subgroup.mem_map.mpr ⟨q, hq, rfl⟩) w
   have hnt₀ : ∃ h y, secRho ρ htop hKinv h y ≠ y := secRho_nt_of_not_le ρ hN
-  have hlow₀ := le_index_fixV h14 hSQ hsq hF (sec_sq hX2) (liftRho ψ hψ _ hker₀)
+  have hlow₀ := le_index_fixV h14 hSQ hsq hF (Vol2.Ch10.SecB.B48.sq_eq_one hX2) (liftRho ψ hψ _ hker₀)
     (liftRho_nt hψ hker₀ hnt₀) hB hB2 hBc (by
       rw [map_liftRho]
       exact sec_card_le ρ htop hKinv le_top A hcardB)
@@ -103,7 +103,7 @@ theorem fix_commV_ker_ff (h14 : MS14AS) (hSQ : SQTKQuot) (hsq : SQTKGroup (SL3 F
   obtain ⟨l, hl, x, hx, hlx⟩ := hstep
   have hker₁ := ker_le_ker_secRho hQ ρ hNinv hN₁inv hQN
   have hnt₁ : ∃ h y, secRho ρ hNinv hN₁inv h y ≠ y := sec_nt ρ hNinv hN₁inv hx hlx
-  have hlow₁ := le_index_fixV h14 hSQ hsq hF (sec_sq hX2) (liftRho ψ hψ _ hker₁)
+  have hlow₁ := le_index_fixV h14 hSQ hsq hF (Vol2.Ch10.SecB.B48.sq_eq_one hX2) (liftRho ψ hψ _ hker₁)
     (liftRho_nt hψ hker₁ hnt₁) hB hB2 hBc (by
       rw [map_liftRho]
       exact sec_card_le ρ hNinv hN₁inv hN₁N A hcardB)
@@ -169,14 +169,14 @@ theorem natSplit_quot_ff (h14 : MS14AS) (hSQ : SQTKQuot) (hsq : SQTKGroup (SL3 F
     rw [hbot, Subgroup.card_bot] at hqA
     omega
   have hker₀ := ker_le_ker_secRho hQ ρ htop hKinv fun q hq w _ =>
-    G6.mem_commV_of_mem (Subgroup.mem_map.mpr ⟨q, hq, rfl⟩) w
+    AGLEmbeddingD2.GN.mem_commV_gen' (Subgroup.mem_map.mpr ⟨q, hq, rfl⟩) w
   have hnt₀ : ∃ h y, secRho ρ htop hKinv h y ≠ y :=
     secRho_nt_of_not_le (L := ⊤) ρ (by rw [← MonoidHom.range_eq_map]; exact hnt)
   have hidx' : Nat.card (Sec ⊤ (commV (Q.map ρ))) ≤
       Nat.card F * Nat.card (fixV (B.map (liftRho ψ hψ _ hker₀))) := by
     rw [map_liftRho]
     exact sec_card_le ρ htop hKinv le_top A hidx
-  exact natSplit_core ψ hψ ρ htop hKinv hker₀ (ffOff_decomp h14 hSQ hsq hF (sec_sq hX2) _
+  exact natSplit_core ψ hψ ρ htop hKinv hker₀ (ffOff_decomp h14 hSQ hsq hF (Vol2.Ch10.SecB.B48.sq_eq_one hX2) _
     (liftRho_nt hψ hker₀ hnt₀) hB hB2 hBc hqA hidx')
 
 end Split

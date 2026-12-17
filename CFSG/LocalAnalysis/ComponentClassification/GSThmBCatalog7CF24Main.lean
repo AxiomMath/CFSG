@@ -3,10 +3,11 @@ module
 public import CFSG.LocalAnalysis.ComponentClassification.GSThmBCatalog7CF24Model
 public import CFSG.LocalAnalysis.ComponentClassification.GSThmBCatalog5Suz
 public import CFSG.Sporadic.Recognition.HeMultiplier
-public import Certificates.Certificate15031
 public import Certificates.Certificate15033
 public import Certificates.Certificate15034
-public import Certificates.Certificate15035
+import CFSG.Adapters.LieModelSmallOrders
+import Certificates.Kernel.CosetJ.Rho0
+import Certificates.Kernel.CosetJ.Suz2
 
 public section
 
@@ -19,7 +20,7 @@ open scoped commutatorElement
 theorem cf24CenterGe :
     CF24cCenterGe := by
   intro L _ _ hLq _ ⟨e⟩ α hα M hMF hMc hM
-  have hK : Nat.card (M ⧸ center M) = 20160 := OddStandard.GlueL34.card_eq_of_lieModel_psl34 hM
+  have hK : Nat.card (M ⧸ center M) = 20160 := Blueprint.LieModel.card_psl_three_four hM
   obtain ⟨q, -, hqk, hJ⟩ := exists_model e α hα M (CatFactsL4U4.OutInv.fixSub α)
     (fun y => Iff.rfl) hMF hMc hK
   set Q := suzM.subtype.comp q with hQ
@@ -47,16 +48,16 @@ theorem cf24CenterLe :
     CF24cCenterLe := by
   intro L _ _ hLq hL2 ⟨e⟩ α hα M hMF hMc hM
   have hTab := Certificates.certificate15030
-  have hRho0 := Certificates.certificate15031
+  have hRho0 := CertificateChecks.KernelCosetJ.Rho0.check
   have hL0 := Certificates.certificate15033
   have hL1 := Certificates.certificate15034
-  have hL2' := Certificates.certificate15035
+  have hL2' := CertificateChecks.KernelCosetJ.Suz2.card
   have hperf : Group.IsPerfect L := hLq.1
-  have hK : Nat.card (M ⧸ center M) = 20160 := OddStandard.GlueL34.card_eq_of_lieModel_psl34 hM
+  have hK : Nat.card (M ⧸ center M) = 20160 := Blueprint.LieModel.card_psl_three_four hM
   obtain ⟨q, hqs, hqk, hJ⟩ := exists_model e α hα M (CatFactsL4U4.OutInv.fixSub α)
     (fun y => Iff.rfl) hMF hMc hK
   have h6 : Nat.card (center L) ∣ 6 := by
-    have h := Sporadic.Recognition.HeMultiplier.card_center_dvd_griess (S := suzM) hperf
+    have h := AGLEmbedding.KlingenSpFour.card_center_dvd_griess (S := suzM) hperf
       (e.trans suzEquivM)
     rcases card_griessHopfMultiplier_M hTab hRho0 hL0 hL1 hL2' with h36 | h36 <;> rw [h36] at h
     · exact h.trans (by norm_num)

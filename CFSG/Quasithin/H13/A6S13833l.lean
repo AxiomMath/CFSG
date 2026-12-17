@@ -1,6 +1,11 @@
 module
 
 public import CFSG.Quasithin.H13.A6S13833g
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.GroupTheory.Index
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Shared.Mathlib.GroupTheory.Index_3
 
 public section
 
@@ -78,32 +83,11 @@ theorem false_of_relIndex_two_cube {G : Type} [Group G] {X Y : Subgroup G} {x : 
 theorem card_sup_mul_le {G : Type} [Group G] [Finite G] {A B W : Subgroup G}
     (hAB : A ≤ Subgroup.normalizer (B : Set G)) (hWA : W ≤ A) (hWB : W ≤ B) :
     Nat.card ↥(A ⊔ B) * Nat.card W ≤ Nat.card A * Nat.card B := by
-  have h := card_sup_mul_card_inf' hAB
+  have h := card_sup_mul_card_inf_of_normalizes hAB
   have hle : Nat.card W ≤ Nat.card ↥(A ⊓ B) := Subgroup.card_le_of_le (le_inf hWA hWB)
   calc Nat.card ↥(A ⊔ B) * Nat.card W ≤ Nat.card ↥(A ⊔ B) * Nat.card ↥(A ⊓ B) :=
         Nat.mul_le_mul_left _ hle
     _ = Nat.card A * Nat.card B := h
-
-theorem mul_rearrange6 {G : Type} [Group G] {A : Subgroup G}
-    (hA : ∀ a ∈ A, ∀ b ∈ A, a * b = b * a) {a b c d e f : G} (hb : b ∈ A) (hc : c ∈ A)
-    (hd : d ∈ A) (he : e ∈ A) :
-    a * b * (c * d) * (e * f) = (a * c * e) * (b * d * f) := by
-  have hbc := hA b hb c hc
-  have hde := hA d hd e he
-  have hbe := hA b hb e he
-  calc a * b * (c * d) * (e * f) = a * (b * c) * (d * e) * f := by group
-    _ = a * (c * b) * (e * d) * f := by rw [hbc, hde]
-    _ = a * c * (b * e) * d * f := by group
-    _ = a * c * (e * b) * d * f := by rw [hbe]
-    _ = (a * c * e) * (b * d * f) := by group
-
-theorem mem_normalizer_inf_two {G : Type} [Group G] {A B : Subgroup G} {x : G}
-    (hA : x ∈ Subgroup.normalizer (A : Set G)) (hB : x ∈ Subgroup.normalizer (B : Set G)) :
-    x ∈ Subgroup.normalizer ((A ⊓ B : Subgroup G) : Set G) := by
-  rw [Subgroup.mem_normalizer_iff] at hA hB ⊢
-  intro y
-  rw [Subgroup.mem_inf, Subgroup.mem_inf]
-  exact and_congr (hA y) (hB y)
 
 @[expose] def dotHom (a : Fin 6 → ZMod 2) : ↥(evenWeight 6) →+ ZMod 2 where
   toFun y := dotv (y : Fin 6 → ZMod 2) a
@@ -236,7 +220,7 @@ include hβs hβk hβe hρ' hN' honto' in
 theorem card_V3_sup_U1c : Nat.card ↥(S.V3 ⊔ S.U1c β) = 16 := by
   have hN : S.V3 ≤ Subgroup.normalizer (S.U1c β : Set G) :=
     (S.V3_le_UH.trans S.UH_le_G1).trans (S.G1_le_normalizer_U1c hβe hβk)
-  have h := card_sup_mul_card_inf' hN
+  have h := card_sup_mul_card_inf_of_normalizes hN
   have hinf : S.V3 ⊓ S.U1c β = fsuV1 T V :=
     le_antisymm (S.V3_inf_U1c_le hβk hβe hρ' hN' honto') (le_inf S.V1_le_V3 (S.V1_le_U1c hβk))
   rw [hinf, S.card_V3, S.card_U1c hβs hβk, S.card_V1] at h
@@ -282,7 +266,7 @@ theorem U1c_le_UHperp : S.U1c β ≤ S.UHperp β := by
     exact dotv_zero _
   · rw [show ((Multiplicative.toAdd (β ⟨u, huU⟩) : ↥(evenWeight 6)) : Fin 6 → ZMod 2) = onesV
       from congrArg Subtype.val h, dotv_ones]
-    exact sum_eq_zero _
+    exact A6Coc.sum_eq_zero_of_mem _
 
 include hβe in
 theorem conj_mem_UHperp {k : G} (hk : k ∈ S.K2) {d : G} (hd : d ∈ S.UHperp β) :
@@ -384,7 +368,7 @@ theorem V3_sup_U1c_le_UHline : S.V3 ⊔ S.U1c β ≤ S.UHline β := by
   · right
     rw [show ((Multiplicative.toAdd (β ⟨u, huU⟩) : ↥(evenWeight 6)) : Fin 6 → ZMod 2) = onesV
       from congrArg Subtype.val h]
-    exact Or.inl (vadd_self _)
+    exact Or.inl (w6_add_self _)
 
 end CoverLt
 
@@ -397,7 +381,7 @@ theorem inL_of_inLn_four {a b y : Fin 6 → ZMod 2} (wa : wtv a = 4) (wb : wtv b
   exfalso
   have key : ∀ c, y + (fun _ => 1) = c → y = c + onesV := fun c hc => by
     rw [← hc, add_assoc]
-    exact (add_zero y).symm.trans (congrArg (y + ·) (vadd_self _).symm)
+    exact (add_zero y).symm.trans (congrArg (y + ·) (w6_add_self _).symm)
   rcases h with h | h | h | h
   · have := key _ h
     rw [this, zero_add, wtv_ones] at hy
@@ -460,7 +444,7 @@ theorem exists_K2_moves_cover (honto : ∀ σ ∈ alternatingGroup (Fin 6), ∃ 
       · rw [h]; group
       · rw [h]
         have hz : S.u1⁻¹ * S.z * S.u1 = S.z := by
-          have := isElemAbelian_comm S.elemAbelian_V S.u1_mem_V S.z_mem_V
+          have := StandardType.a8nr_comm_of_mem S.elemAbelian_V S.u1_mem_V S.z_mem_V
           calc S.u1⁻¹ * S.z * S.u1 = S.u1⁻¹ * (S.z * S.u1) := by group
             _ = S.u1⁻¹ * (S.u1 * S.z) := by rw [this]
             _ = S.z := by group
@@ -541,7 +525,7 @@ theorem card_UH_inf_W {W : Subgroup G} (hUW : S.U0c β ≤ W)
       fun h hh x hx =>
         (Subgroup.mem_normalizer_iff.mp (le_normalizer_conjClosure S.V3 S.G1 hh) x).mp hx
     refine false_of_relIndex_two_cube (x := c)
-      (mem_normalizer_inf_two (le_normalizer_conjClosure S.V3 S.G1 hcH) (hLW hcL))
+      (LocalAnalysis.WeakClosure81.seven_twelve_root_mem_normalizer_inf (le_normalizer_conjClosure S.V3 S.G1 hcH) (hLW hcL))
       (fun y hy => hUN c hcH y hy) (fun y hy => ?_) (fun y hy => ?_) h2
     ·
       have hyy : y * y ∈ fsuV1 T V := by
@@ -569,7 +553,7 @@ theorem card_UH_inf_W {W : Subgroup G} (hUW : S.U0c β ≤ W)
         rw [← map_pow]
         have : (⟨c, hcH⟩ : ↥S.G1) ^ 3 = 1 := Subtype.ext (by simpa using hc3)
         rw [this, map_one]
-      rcases fpf3_sum_const _ hρ3 hfp _ (sum_eq_zero (Multiplicative.toAdd (β ⟨y, hy⟩))) with
+      rcases fpf3_sum_const _ hρ3 hfp _ (A6Coc.sum_eq_zero_of_mem (Multiplicative.toAdd (β ⟨y, hy⟩))) with
         h | h
       · exact (mem_constWeight_iff _).2 (Or.inl (Subtype.ext h))
       · exact (mem_constWeight_iff _).2 (Or.inr (Subtype.ext h))

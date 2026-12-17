@@ -12,6 +12,9 @@ public import CFSG.LocalAnalysis.StandardType.GGTableBNbrInnerMoreU
 public import CFSG.LocalAnalysis.StandardType.GGTableBOutdiagSp
 public import CFSG.LocalAnalysis.StandardType.GGTableBOutdiagTwE6
 public import CFSG.LocalAnalysis.StandardType.GGTwE6ToralInner
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -73,8 +76,8 @@ theorem ggOutdiagPrime_linear_of_not_dvd {d p : ℕ} {K : Type} [Field K] [CharP
   have hXA : conjAut d K (Matrix.SpecialLinearGroup.toGL X) = conjAut d K A := by
     have e : Matrix.SpecialLinearGroup.toGL X = A' := Units.ext rfl
     rw [e, hA', map_mul, conjAut_scalar, one_mul]
-  rw [← ggCongr_mem_range_conj_iff (TypeA.recipeEquiv d K), ← hA, ← hXA,
-    CFSG.LieType.SeitzGeneration.conjAut_toGL]
+  rw [← congr_mem_range_iff (TypeA.recipeEquiv d K), ← hA, ← hXA,
+    RankFourTheoremC.l212in_conjAut_toGL]
   exact ⟨_, rfl⟩
 
 theorem l154_outdiagPrime_linear {p : ℕ} (hp : p.Prime) {lab : LargeEvenLabel}
@@ -86,7 +89,7 @@ theorem l154_outdiagPrime_linear {p : ℕ} (hp : p.Prime) {lab : LargeEvenLabel}
   have hn : 1 ≤ n := hlab.1
   intro Q hQ
   obtain ⟨K, _, _, hK, hq'⟩ := hQ
-  have : CharP K 2 := NbrInnerMore.charP_two_of_card_pow hn hK
+  have : CharP K 2 := UniqueFourCatalog.exc2t_charP_two hn hK
   exact ⟨K, inferInstance, inferInstance, hK, hq',
     ggOutdiagPrime_linear_of_not_dvd hp hd (by omega)⟩
 
@@ -152,7 +155,7 @@ theorem ggOutdiagPrime_b2der {K : Type} [Field K] [Finite K] (hK : Nat.card K = 
     have h := Subgroup.pow_index_mem (commutator (LargeEvenSpGroup K 2))
       (⟨A, TableB.mem_largeEvenSpGroup_of_gsp hK hA⟩ : LargeEvenSpGroup K 2)
     rw [TableB.index_commutator_largeEvenSpGroup hK] at h
-    exact (TableB.mem_commutator_iff_coe _).mp h
+    exact (mem_commutator_top_iff _).mp h
   refine mem_of_sq_mem_of_pow_eq_one_of_odd hp ?_ hφp
   rw [← map_pow]
   exact ⟨_, (TableB.projConj_of_mem _ _ hA2).symm.trans rfl⟩
@@ -229,7 +232,7 @@ theorem diagInnOn_isRoot {n : ℕ} (hn : 1 ≤ n) {K : Type} [Field K] [Finite K
   have : CharP K 2 := charP_two_of_card (m := n * 2) (by rw [hK, pow_mul])
   set σ := iterateFrobenius K 2 n
   have hσ : ∀ c, σ c = c ^ 2 ^ n := iterateFrobenius_def 2 n
-  have hq : 2 ≤ 2 ^ n := TwE6Toral.two_le_two_pow hn
+  have hq : 2 ≤ 2 ^ n := two_le_two_pow hn
   have hC : MarkChev.twistedH TwistTag.E6.tag.cartan (IsRoot TwistTag.E6.tag) K TwistTag.E6.perm
       n = graphFixedRootGroup TwistTag.E6 K σ := by
     rw [twistedH_eq_commutator K .E6 n σ hσ]

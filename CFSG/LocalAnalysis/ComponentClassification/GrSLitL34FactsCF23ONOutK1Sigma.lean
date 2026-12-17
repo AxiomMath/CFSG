@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.GrSLitL34FactsCF23ONOutK1
 public import CFSG.Sporadic.Schreier.ONInvolution
+import Certificates.Kernel.ONOut.Out1
 
 public noncomputable section
 
@@ -28,7 +29,7 @@ theorem jEquivPv_wordJ (w : List ℤ) : jEquivPv (wordJ w) = ⟨evalS w, evalS_m
 theorem n0_facts :
     n0Rows.size = 154 ∧ RowsWF n0Rows ∧ n0InvRows.size = 154 ∧ RowsWF n0InvRows ∧
       toMat 154 n0Rows * toMat 154 n0InvRows = 1 := by
-  have h := n0_check
+  have h := CertificateChecks.KernelONOut.n0_check
   simp only [Bool.and_eq_true] at h
   obtain ⟨⟨h1, h2⟩, h3⟩ := h
   refine ⟨size_of_okRows h1, rowsWF_of_okRows h1, size_of_okRows h2, rowsWF_of_okRows h2, ?_⟩
@@ -61,7 +62,7 @@ theorem conj_gA :
     n0GL * gA * n0GL⁻¹ = (wordJ wA : GL (Fin 154) (ZMod 3)) := by
   apply Units.ext
   rw [Units.val_mul, Units.val_mul, n0GL_val, n0GL_inv_val]
-  have e := toMat_eq_of_eqM conjA_check
+  have e := toMat_eq_of_eqM CertificateChecks.KernelONOut.conjA_check
   rw [toMat_conj rowsWF_rowsA, toMat_rowsA, toMat_wordRows (validW_of_validB (by decide +kernel))]
     at e
   exact e
@@ -70,7 +71,7 @@ theorem conj_gB :
     n0GL * gB * n0GL⁻¹ = (wordJ wB : GL (Fin 154) (ZMod 3)) := by
   apply Units.ext
   rw [Units.val_mul, Units.val_mul, n0GL_val, n0GL_inv_val]
-  have e := toMat_eq_of_eqM conjB_check
+  have e := toMat_eq_of_eqM CertificateChecks.KernelONOut.conjB_check
   rw [toMat_conj rowsWF_rowsB, toMat_rowsB, toMat_wordRows (validW_of_validB (by decide +kernel))]
     at e
   exact e
@@ -119,7 +120,7 @@ theorem n0sq_comm (g : J) :
     rw [n0GL_val, n0SqRows, toMat_mul' h1 h2 h2]
   have hsqw : RowsWF n0SqRows := RowsWF.mul _ 154 h2 h2
   have hsqs : n0SqRows.size = 154 := by rw [n0SqRows, size_mul, h1]
-  have hc := sq_check
+  have hc := CertificateChecks.KernelONOut.sq_check
   simp only [Bool.and_eq_true] at hc
   have hle : J ≤ Subgroup.centralizer {n0GL * n0GL} := by
     rw [Subgroup.closure_le]
@@ -127,7 +128,7 @@ theorem n0sq_comm (g : J) :
     · rw [SetLike.mem_coe, Subgroup.mem_centralizer_singleton_iff]
       apply Units.ext
       have e := toMat_eq_of_eqM hc.1
-      rw [toMat_mul' hsqs hsqw rowsWF_rowsA, toMat_mul' rowsA_size' rowsWF_rowsA hsqw,
+      rw [toMat_mul' hsqs hsqw rowsWF_rowsA, toMat_mul' CFSG.Sporadic.ON.rowsA_size rowsWF_rowsA hsqw,
         toMat_rowsA] at e
       have hgA : ((gA : GL (Fin 154) (ZMod 3)) : Matrix (Fin 154) (Fin 154) (ZMod 3)) = mA :=
         mat_ga
@@ -157,7 +158,7 @@ theorem sigmaJ_zJ : sigmaJ zJ = zJ := by
   obtain ⟨h1, h2, h3, h4, h5⟩ := n0_facts
   have hzv : ValidW 7 CFSG.ONSchreier.Data.zWord := validW_of_validB (by decide +kernel)
   obtain ⟨z1, z2, z3⟩ := wordRows_spec rowsFor_strong _ hzv
-  have e := toMat_eq_of_eqM z_check
+  have e := toMat_eq_of_eqM CertificateChecks.KernelONOut.z_check
   change toMat 154 (mul 154 n0Rows (wordRows sRows sIRows CFSG.ONSchreier.Data.zWord)) =
     toMat 154 (mul 154 (wordRows sRows sIRows CFSG.ONSchreier.Data.zWord) n0Rows) at e
   rw [toMat_mul' h1 h2 z2, toMat_mul' z1 z2 h2] at e
@@ -177,14 +178,6 @@ theorem sigmaPv_sq : sigmaPv * sigmaPv = 1 := by
   ext x
   rw [MulAut.mul_apply, sigmaPv_apply, sigmaPv_apply, MulEquiv.symm_apply_apply,
     ← MulAut.mul_apply, sigmaJ_sq, MulAut.one_apply, MulEquiv.apply_symm_apply, MulAut.one_apply]
-
-theorem jEquivPv_symm_a0 : jEquivPv.symm ⟨a0, a0_mem⟩ = ga := by
-  rw [MulEquiv.symm_apply_eq]
-  exact Subtype.ext (by rw [jEquivPv_apply, phiV_ga])
-
-theorem jEquivPv_symm_a1 : jEquivPv.symm ⟨a1, a1_mem⟩ = gb := by
-  rw [MulEquiv.symm_apply_eq]
-  exact Subtype.ext (by rw [jEquivPv_apply, phiV_gb])
 
 theorem sigmaPv_a0 :
     sigmaPv ⟨a0, a0_mem⟩ = ⟨evalS wA, evalS_mem wA⟩ := by

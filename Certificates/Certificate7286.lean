@@ -3,7 +3,7 @@ module
 public import CFSG.LocalAnalysis.EvenSporadicStandard.M22Std.I22Four
 import Certificates.Kernel.EvenSporM22.I22FourChecks
 import CFSG.Certificates.Kernel.EvenSporM22.I22FourSound
-import CFSG.Certificates.Kernel.LocalQTCovSound
+import CFSG.Certificates.Kernel.LocalQTCovProved
 
 public section
 
@@ -21,7 +21,7 @@ theorem certificate7286 : CFSG.EvenSporadicStandard.M22Std.i22fCheck () = true :
   have hT := CFSG.KC.I22F.i22fCheckT_of hA hB hct kDigA kDigB kTabA kTabB kPermA kPermB kR0 kR1 kR2
     kR3 kR4 kR5 kZA kZB kCwA kCwB kWits kCnt
   rw [← CA.eq, ← CB.eq] at hT
-  have hC := cov_sound CT.chars H 128 [189] hA hB kC
+  have hC := CFSG.KC.LQT.Cov.cov_sound_proved CT.chars H 128 [189] hA hB kC
   rw [← CT.eq] at hC
   obtain ⟨hcov, hnV, -⟩ := hC
   unfold covCheck at hcov

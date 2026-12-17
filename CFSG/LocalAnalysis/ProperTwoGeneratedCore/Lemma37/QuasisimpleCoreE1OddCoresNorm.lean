@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LocalAnalysis.ProperTwoGeneratedCore.Lemma37.QuasisimpleCoreE1OddCoresG1
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -135,11 +137,11 @@ theorem centralizer_self_le_normalizer :
     have hodd : Odd (orderOf o) := (odd_card_involutionOddCore _).of_dvd_nat
       (Subgroup.orderOf_dvd_natCard _ hoθ)
     obtain ⟨k, hk⟩ := exists_pow_conj_eq_mul (hb.mul_self_of_mem_e1WBar (hb.e1PBar_le_e1WBar htP))
-      (by rw [← hto]; exact conj_mul_self_eq_one hpp g) hodd
+      (by rw [← hto]; exact Quasithin.S1421QA17.conj_mul_self hpp g) hodd
     have ht1 : t ≠ 1 := fun h1 => by
       rw [h1, one_mul] at hto
-      have hoo : o * o = 1 := by rw [← hto]; exact conj_mul_self_eq_one hpp g
-      exact hq1 (hto.trans (eq_one_of_mul_self_of_odd hoo hodd))
+      have hoo : o * o = 1 := by rw [← hto]; exact Quasithin.S1421QA17.conj_mul_self hpp g
+      exact hq1 (hto.trans (eq_one_of_mul_self_of_odd_orderOf hoo hodd))
     have hkW : o ^ k ∈ oddCoreSpan P := hWP ▸ huW (Subgroup.pow_mem _ hoθ k)
     rw [hto, ← hk, ← MulAut.conj_apply, ← involutionOddCore_map]
     refine (Subgroup.map_mono (involutionOddCore_le_span P htP ht1)).trans ?_

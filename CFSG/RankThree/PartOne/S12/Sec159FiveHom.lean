@@ -2,6 +2,7 @@ module
 
 public import CFSG.RankThree.PartOne.S12.Sec159FiveCfg
 public import CFSG.RankThree.PartOne.S12.Sec159Hom
+import CFSG.Shared.Mathlib.GroupTheory.Sylow_4
 
 public section
 
@@ -50,13 +51,13 @@ theorem Cfg5.omegaOne_map (h : Cfg5 p X E A P N θ x) :
 theorem Cfg5.card_map_E (h : Cfg5 p X E A P N θ x) :
     Nat.card ↥(E.map (QuotientGroup.mk' (actQ X θ).ker)) *
       Nat.card ↥((actQ X θ).ker ⊓ E : Subgroup M) = p ^ 4 := by
-  have h1 := card_map_mul_card_inf_ker (QuotientGroup.mk' (actQ X θ).ker) E
+  have h1 := Quasithin.S153EH60.card_map_mul_card_inf_ker (QuotientGroup.mk' (actQ X θ).ker) E
   rw [QuotientGroup.ker_mk', h.Ecard] at h1
   exact h1
 
 theorem Cfg5.card_map_A (h : Cfg5 p X E A P N θ x) :
     Nat.card ↥(A.map (QuotientGroup.mk' (actQ X θ).ker)) = p ^ 2 := by
-  have h1 := card_map_mul_card_inf_ker (QuotientGroup.mk' (actQ X θ).ker) A
+  have h1 := Quasithin.S153EH60.card_map_mul_card_inf_ker (QuotientGroup.mk' (actQ X θ).ker) A
   rw [QuotientGroup.ker_mk', h.ker_inf_A, Nat.card_zpowers, h.orderOf_x, h.Acard] at h1
   have : Nat.card ↥(A.map (QuotientGroup.mk' (actQ X θ).ker)) * p = p ^ 2 * p := by
     rw [h1]; ring
@@ -217,7 +218,7 @@ theorem Cfg5.normalizer_le (h : Cfg5 p X E A P N θ x)
       exact hRne (hUx ▸ heq.symm)
     ·
       refine h.normE R hRE ?_
-      have h1 := card_map_mul_card_inf_ker π R
+      have h1 := Quasithin.S153EH60.card_map_mul_card_inf_ker π R
       have hRK : K ⊓ R = U := by
         refine le_antisymm (fun y hy => ⟨hy.1, hRE hy.2⟩) (le_inf inf_le_left hUR)
       have hker : π.ker = K := QuotientGroup.ker_mk' K

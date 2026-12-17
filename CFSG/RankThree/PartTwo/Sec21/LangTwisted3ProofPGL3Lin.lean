@@ -3,6 +3,7 @@ module
 public import Mathlib.LinearAlgebra.FiniteDimensional.Lemmas
 public import Mathlib.Algebra.CharP.Reduced
 import Mathlib.Tactic.LinearCombination
+import CFSG.Mathlib.Algebra.CharP.Invertible
 
 public section
 
@@ -11,11 +12,6 @@ namespace CFSG.RankThree.PartTwo.Sec8.LangTwisted3Proof
 open Matrix
 
 variable {K : Type} [Field K]
-
-theorem eq_of_sq_eq_sq_of_charTwo [CharP K 2] {x y : K} (h : x ^ 2 = y ^ 2) : x = y := by
-  have h2 : (2 : K) = 0 := CharP.cast_eq_zero K 2
-  have : (x - y) ^ 2 = 0 := by linear_combination h + (y ^ 2 - x * y) * h2
-  exact sub_eq_zero.mp (pow_eq_zero_iff (by norm_num) |>.mp this)
 
 theorem commute_of_mul_eq_smul [CharP K 2] {S g : Matrix (Fin 3) (Fin 3) K} {ν c : K}
     (hν : ν ≠ 0) (hg : IsUnit g) (hS2 : S * S = ν • 1) (hSg : S * g = c • (g * S)) :
@@ -41,7 +37,7 @@ theorem commute_of_mul_eq_smul [CharP K 2] {S g : Matrix (Fin 3) (Fin 3) K} {ν 
     have : (ν * g i j) * (c ^ 2 - 1) = 0 := by linear_combination -h2
     have h0 : ν * g i j ≠ 0 := mul_ne_zero hν hij
     exact sub_eq_zero.mp ((mul_eq_zero.mp this).resolve_left h0)
-  have hc : c = 1 := eq_of_sq_eq_sq_of_charTwo (by rw [hc2, one_pow])
+  have hc : c = 1 := eq_of_sq_eq_sq (by rw [hc2, one_pow])
   rw [hSg, hc, one_smul]
 
 theorem nil_sq_of_sq_eq [CharP K 2] {S : Matrix (Fin 3) (Fin 3) K} {ν r : K}
@@ -62,13 +58,13 @@ theorem range_eq_span_of_sq_eq_zero {N : Matrix (Fin 3) (Fin 3) K} (hN : N * N =
   set f := Matrix.toLin' N with hf
   have hle : LinearMap.range f ≤ LinearMap.ker f := by
     rintro _ ⟨u, rfl⟩
-    rw [LinearMap.mem_ker, hf, Matrix.toLin'_apply, Matrix.toLin'_apply, Matrix.mulVec_mulVec,
+    rw [LinearMap.mem_ker, hf, Matrix.toLin'_apply', Matrix.mulVecLin_apply, Matrix.mulVecLin_apply, Matrix.mulVec_mulVec,
       hN, Matrix.zero_mulVec]
   have hsum := LinearMap.finrank_range_add_finrank_ker f
   rw [Module.finrank_fin_fun] at hsum
   have hmono := Submodule.finrank_mono hle
   have hrk : Module.finrank K (LinearMap.range f) ≤ 1 := by omega
-  have hmem : N *ᵥ v ∈ LinearMap.range f := ⟨v, by rw [hf, Matrix.toLin'_apply]⟩
+  have hmem : N *ᵥ v ∈ LinearMap.range f := ⟨v, by rw [hf, Matrix.toLin'_apply', Matrix.mulVecLin_apply]⟩
   have hspan : Submodule.span K {N *ᵥ v} ≤ LinearMap.range f :=
     (Submodule.span_singleton_le_iff_mem _ _).2 hmem
   refine (Submodule.eq_of_le_of_finrank_le hspan ?_).symm
@@ -81,11 +77,11 @@ theorem exists_eigenvector_of_nil {N g : Matrix (Fin 3) (Fin 3) K} (hN0 : N ≠ 
     by_contra hcon
     push Not at hcon
     apply hN0
-    have : Matrix.toLin' N = 0 := LinearMap.ext fun v => by rw [Matrix.toLin'_apply, hcon v]; rfl
+    have : Matrix.toLin' N = 0 := LinearMap.ext fun v => by rw [Matrix.toLin'_apply', Matrix.mulVecLin_apply, hcon v]; rfl
     exact (Matrix.toLin' (R := K) (m := Fin 3) (n := Fin 3)).map_eq_zero_iff.mp this
   refine ⟨N *ᵥ v, hv, ?_⟩
   have hmem : g *ᵥ (N *ᵥ v) ∈ LinearMap.range (Matrix.toLin' N) :=
-    ⟨g *ᵥ v, by rw [Matrix.toLin'_apply, Matrix.mulVec_mulVec, Matrix.mulVec_mulVec, hNg]⟩
+    ⟨g *ᵥ v, by rw [Matrix.toLin'_apply', Matrix.mulVecLin_apply, Matrix.mulVec_mulVec, Matrix.mulVec_mulVec, hNg]⟩
   rw [range_eq_span_of_sq_eq_zero hN hv, Submodule.mem_span_singleton] at hmem
   obtain ⟨a, ha⟩ := hmem
   exact ⟨a, ha.symm⟩
@@ -153,7 +149,7 @@ theorem eq_smul_one_of_commute_diagonal [CharP K 2] {S y P : Matrix (Fin 3) (Fin
     by_cases hij : i = j
     · subst hij
       rw [ite_eq_left rfl, mul_one]
-      exact eq_of_sq_eq_sq_of_charTwo (by rw [hdiag i, hdiag 0])
+      exact eq_of_sq_eq_sq (by rw [hdiag i, hdiag 0])
     · rw [ite_eq_right hij, mul_zero, hoff i j hij]
   generalize T 0 0 = c at hTc
   refine ⟨c, ?_⟩

@@ -33,7 +33,7 @@ private theorem ggE6f_core (y : H) (hy : y ≠ 0) :
       Nat.card (compKernel y c₀) = 3 ∧
       ∀ c : (graph y).ConnectedComponent, 6 < compSize y c → c = c₀) := by
   obtain ⟨hroots, _hrad, hgood, _hc0, _hc1, _hc2⟩ :=
-    check_spec Certificates.certificate712501
+    check_spec CertificateChecks.Batch712501.e6_heart_check_0
   obtain ⟨t, ht⟩ := yOf_bijective.surjective y
   change yOf t = y at ht
   rw [← ht] at hy ⊢

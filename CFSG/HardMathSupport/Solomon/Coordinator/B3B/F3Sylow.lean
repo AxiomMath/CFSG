@@ -3,6 +3,9 @@ module
 public import CFSG.HardMathSupport.Solomon.Coordinator.B3B.F3Data
 public import CFSG.HardMathSupport.MathTwE6.ExtraspecialComponents
 public import CFSG.Open.LocalVocabulary
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Shared.Mathlib.GroupTheory.Index_3
 
 public section
 
@@ -300,19 +303,8 @@ theorem conj_sylV_mem (i : Fin 3) : sylU 3 * sylV i * (sylU 3)⁻¹ ∈ sylA := 
     simpa [this] using Subgroup.mul_mem _ (Subgroup.pow_mem _ (hv 0) 2)
       (Subgroup.mul_mem _ (Subgroup.pow_mem _ (hv 1) 2) (hv 2))
 
-theorem mem_normalizer_closure_of_conj_mem {G : Type*} [Group G] [Finite G] {S : Set G} {u : G}
-    (h : ∀ s ∈ S, u * s * u⁻¹ ∈ Subgroup.closure S) :
-    u ∈ Subgroup.normalizer (Subgroup.closure S : Set G) := by
-  rw [← CFSG.HardMathSupport.MathTwE6.map_conj_eq_iff_mem_normalizer]
-  have hle : (Subgroup.closure S).map (MulAut.conj u).toMonoidHom ≤ Subgroup.closure S := by
-    rw [MonoidHom.map_closure, Subgroup.closure_le]
-    rintro _ ⟨s, hs, rfl⟩
-    exact h s hs
-  exact Subgroup.eq_of_le_of_card_ge hle
-    (Subgroup.card_map_of_injective (MulAut.conj u).injective).ge
-
 theorem sylU_three_mem_normalizer : sylU 3 ∈ Subgroup.normalizer (sylA : Set GL8) :=
-  mem_normalizer_closure_of_conj_mem (by
+  mem_normalizer_closure (by
     rintro _ ⟨i, rfl⟩
     exact conj_sylV_mem i)
 
@@ -321,7 +313,7 @@ theorem sylU_three_mem_normalizer : sylU 3 ∈ Subgroup.normalizer (sylA : Set G
 theorem card_sylH : Nat.card sylH = 3 ^ 4 := by
   have hB : Subgroup.zpowers (sylU 3) ≤ Subgroup.normalizer (sylA : Set GL8) :=
     (Subgroup.zpowers_le).2 sylU_three_mem_normalizer
-  have h := CFSG.HardMathSupport.MathTwE6.card_sup_mul_card_inf_of_le_normalizer hB
+  have h := GH74.GLS.Stage1.Thm3.Sec4.M.card_sup_mul_card_inf hB
   have hz : Nat.card (Subgroup.zpowers (sylU 3)) = 3 := by
     rw [Nat.card_zpowers, orderOf_sylU_three]
   have hinf : Nat.card (sylA ⊓ Subgroup.zpowers (sylU 3) : Subgroup GL8) = 1 := by

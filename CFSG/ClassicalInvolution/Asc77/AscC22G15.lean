@@ -4,6 +4,7 @@ public import CFSG.ClassicalInvolution.Asc77.AscC22G14
 import CFSG.ClassicalInvolution.Asc77.AscS16P
 import CFSG.ClassicalInvolution.Asc77.AscT8Layer
 public import CFSG.ClassicalInvolution.Asc77.AscC22P17
+import CFSG.Mathlib.GroupTheory.IsSubnormal
 
 public section
 
@@ -60,8 +61,8 @@ theorem c22_gen_frame_psu (hq3 : p ^ f % 4 = 3)
     · exact Or.inr (Or.inl h)
     · exact Or.inr (Or.inr (Or.inl h))
     · exact Or.inr (Or.inr (Or.inr (h.trans hK₄eq.symm)))
-  have hK₃t : K₃ ∈ tqMembers Ω u := C22P.mem_tqMembers_of_twin hs hs.hK₃ hs.hK₃K hs.hK₃K'
-  have hK₄t : K₄ ∈ tqMembers Ω u := C22P.mem_tqMembers_of_twin hs hK₄ h41 h42
+  have hK₃t : K₃ ∈ tqMembers Ω u := S22.mem_tqMembers_of_twin hs hs.hK₃ hs.hK₃K hs.hK₃K'
+  have hK₄t : K₄ ∈ tqMembers Ω u := S22.mem_tqMembers_of_twin hs hK₄ h41 h42
   have hyc : y ∈ Subgroup.centralizer ({u} : Set G) := exactLayer_le_centralizer Ω u hF.hy
   have hJt : conjSub y K₃ ∈ tqMembers Ω u := conjSub_mem_tqMembers hΩ.conjInvariant hyc hK₃t
   have hJ't : conjSub y K₄ ∈ tqMembers Ω u := conjSub_mem_tqMembers hΩ.conjInvariant hyc hK₄t
@@ -105,7 +106,7 @@ theorem c22_gen_frame_psu (hq3 : p ^ f % 4 = 3)
   have hu1 : u ≠ 1 :=
     (T7S22.mul_ne_one_of_twins hΩ hKΩ hK'Ω hs.hne.symm hz hs.hu₁.1 hs.hu₂.1 hs.hu₂.2).1
   have hnc : ¬ ({u} : Set G) ⊆ Subgroup.center G :=
-    Balance.not_subset_center_of_ne_one (exists_noncomm_of_isClassicalMember hMz) hu1
+    not_subset_center_of_ne_one (exists_noncomm_of_isClassicalMember hMz) hu1
   have hLay : LayerOrthType p f Ω u 6 false := by
     have h := T7J.layer_orth_six_weak_proved hp hq hΩ hBelow hu2 hnc hK₃t hK₄t hJt hzK₃ hzK₄
       hperp hperp' htJ hF.hzt hF.htz hex₃ hex₄ hF.hRR' (hex₃.1 hF.hbR) (hex₄.1 hF.hb'R') hF.hbz

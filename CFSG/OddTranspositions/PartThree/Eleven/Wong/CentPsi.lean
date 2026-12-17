@@ -99,8 +99,6 @@ theorem hM_inv_mul_c2M_mul_hM : hM⁻¹ * c2M * hM = c1M := by decide
 
 theorem thetaM_one_mul_hM_sq : (thetaM 1 * hM) ^ 2 = -1 := by decide
 
-theorem cM_mul_thetaM_one_cubed : (cM * thetaM 1) ^ 3 = 1 := by decide
-
 theorem thetaM_one_sq : thetaM 1 ^ 2 = thetaM 2 := by decide
 
 theorem thetaM_one_cubed : thetaM 1 ^ 3 = thetaM 3 := by decide

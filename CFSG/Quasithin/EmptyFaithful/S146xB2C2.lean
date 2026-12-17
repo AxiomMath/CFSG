@@ -14,7 +14,6 @@ public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.FamilyGL3Aut
 import CFSG.GroupTheory.ElementaryAbelianTransport
 public import CFSG.CGT.Timmesfeld75.L2Pair
 public import CFSG.CGT.Timmesfeld75.ListWCBasic
-public import CFSG.ClassicalGroups
 public import CFSG.GH74.SmallRanks
 public import CFSG.LinearAlgebra.LinearGroups.UnitaryThreeOverNine
 public import CFSG.LocalAnalysis.ComponentClassification.BlockTwoProductAction
@@ -28,6 +27,15 @@ public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.LayerNilp
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.LayerQuad
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.LayerSect1
 public import CFSG.StronglyEmbedded.ParityCriterion
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+public import CFSG.ClassicalGroups.SpecialLinear.InvolutionTransvectionClass
+public import CFSG.ClassicalGroups.SpecialLinear.TransvectionConjugacy
+public import CFSG.ClassicalGroups.Symplectic.Perfect
+import CFSG.Shared.LocalAnalysis.QuasithinUnique.Constrained.Setup.FamilyGL3Irred
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 
@@ -37,42 +45,30 @@ open CFSG.Open CFSG.QuasithinUnique CFSG.LieType.BorelTits
 
 section Centers
 
-theorem center_eq_bot_of_equiv' {A B : Type*} [Group A] [Group B] (e : A ≃* B)
-    (h : Subgroup.center B = ⊥) : Subgroup.center A = ⊥ := by
-  refine eq_bot_iff.mpr fun x hx => ?_
-  have hex : e x ∈ Subgroup.center B := by
-    rw [Subgroup.mem_center_iff]
-    intro y
-    obtain ⟨y', rfl⟩ := e.surjective y
-    rw [← map_mul, ← map_mul, (Subgroup.mem_center_iff.mp hx y')]
-  rw [h, Subgroup.mem_bot] at hex
-  rw [Subgroup.mem_bot]
-  exact e.injective (by rw [hex, map_one])
-
 theorem center_eq_bot_of_shape {N : Type} [Group N]
     (hN : (∃ p : ℕ, p.Prime ∧ p ≠ 2 ∧ IsPSL 2 p 1 N) ∨ IsPSL 3 2 1 N ∨ IsAlt 6 N ∨ IsPSL 3 3 1 N) :
     Subgroup.center N = ⊥ := by
   rcases hN with ⟨p, hp, hp2, h⟩ | h | h | h
   · obtain ⟨-, K, _, _, hK, ⟨e⟩⟩ := h
-    exact center_eq_bot_of_equiv'
+    exact GorensteinWalter.center_eq_bot_of_mulEquiv
       (e.trans (CFSG.Assembly.LowTwoRank.projectiveSpecialLinearGroupEquivStatedProj 2 K).symm)
       (GorensteinWalter.psl2_center_eq_bot K)
   · obtain ⟨e⟩ := isPSL_three_two_iff.mp h
-    exact center_eq_bot_of_equiv'
+    exact GorensteinWalter.center_eq_bot_of_mulEquiv
       (e.trans (CFSG.QuasithinUnique.Setup.Family.slEquivGL 3))
-      CFSG.QuasithinUnique.Setup.Family.center_GL32
+      LocalAnalysis.RankThreeTheoremC.KFactProofs.Campbell.lie2_center_GL32
   · obtain ⟨e⟩ : Nonempty (N ≃* alternatingGroup (Fin 6)) := h
-    exact center_eq_bot_of_equiv' e (alternatingGroup.center_eq_bot (by simp))
+    exact GorensteinWalter.center_eq_bot_of_mulEquiv e (alternatingGroup.center_eq_bot (by simp))
   · obtain ⟨-, K, _, _, hK, ⟨e⟩⟩ := h
     have : Fintype K := Fintype.ofFinite K
     have hcard : Fintype.card K = Fintype.card (ZMod 3) := by
       rw [← Nat.card_eq_fintype_card, hK, ZMod.card]; norm_num
     let φ : K ≃+* ZMod 3 := FiniteField.ringEquivOfCardEq hcard
-    exact center_eq_bot_of_equiv'
+    exact GorensteinWalter.center_eq_bot_of_mulEquiv
       (e.trans ((CFSG.Assembly.LowTwoRank.projectiveSpecialLinearGroupEquivStatedProj 3 K).symm.trans
         ((CFSG.ClassicalModels.projectiveSpecialLinearFieldEquiv φ (Fin 3)).trans
           CFSG.GH74.SmallRanks.pslEquivSl3)))
-      CFSG.GH74.SmallRanks.center_sl3
+      center_SL3_three
 
 end Centers
 
@@ -182,7 +178,7 @@ theorem le_pCore_of_mem_kerIn_two {I S Iz K : Subgroup G} (hIK : I = K ⊔ S)
     rw [hIK]; exact sup_le Subgroup.le_normalizer hSK
   have hQnI : I ≤ Subgroup.normalizer (Q : Set G) := le_normalizer_pCoreOf 2 I
   have hMI : M ≤ I := sup_le hKI (pCoreOf_le 2 I)
-  have hMn : I ≤ Subgroup.normalizer (M : Set G) := le_normalizer_sup_of_le hKnI hQnI
+  have hMn : I ≤ Subgroup.normalizer (M : Set G) := H13.Ch4.CentK.le_normalizer_sup_centKU5 hKnI hQnI
   obtain ⟨hxM, hcomm⟩ := (hJ x).mp hxJ
   have hxI : x ∈ I := hMI hxM
   have hxNQ : x ∈ Subgroup.normalizer (Q : Set G) := hQnI hxI
@@ -296,13 +292,6 @@ theorem sixteen_le_relIndex_of_mIdx {A Q : Subgroup G} (hA : IsPGroup 2 A) (h4 :
   calc 16 = 2 ^ 4 := by norm_num
     _ ≤ 2 ^ n := Nat.pow_le_pow_right (by norm_num) h4
 
-theorem isElemAbelian_map_two {H K : Type*} [Group H] [Group K] (f : H →* K) {A : Subgroup H}
-    (hA : IsElemAbelian 2 A) : IsElemAbelian 2 (A.map f) := CFSG.Open.IsElemAbelian.map hA _
-
-omit [Finite G] in
-theorem isElemAbelian_subgroupOf_two {I A : Subgroup G} (hA : IsElemAbelian 2 A) :
-    IsElemAbelian 2 (A.subgroupOf I) := CFSG.Open.IsElemAbelian.subgroupOf hA I
-
 theorem e22_case_two_false {I S Iz K A : Subgroup G}
     (hS : IsSylowTwoOf S I) (hSIz : S ≤ Iz) (hIK : I = K ⊔ S)
     (hSK : S ≤ Subgroup.normalizer (K : Set G))
@@ -330,7 +319,7 @@ theorem e22_case_two_false {I S Iz K A : Subgroup G}
     intro x
     obtain ⟨y, rfl⟩ := QuotientGroup.mk_surjective x
     have hy : (y : G) ∈ K ⊔ S := hIK ▸ y.2
-    obtain ⟨k, hk⟩ := exists_pow_mem_of_mem_sup_two hS.isPGroup hSK hy
+    obtain ⟨k, hk⟩ := exists_two_pow_mem_of_mem_sup hS.isPGroup hSK hy
     refine ⟨k, ⟨y ^ 2 ^ k, ?_, ?_⟩⟩
     · show (y ^ 2 ^ k : ↥I).1 ∈ K
       simpa using hk
@@ -349,10 +338,10 @@ theorem e22_case_two_false {I S Iz K A : Subgroup G}
   have hAJ : ∀ x ∈ A, x ∈ kerIn Iz I → x ∈ pCoreOf 2 I := fun x hx hxJ =>
     le_pCore_of_mem_kerIn_two hIK hSK hJ hxJ (hAel.2 x hx)
   have hBcard : 16 ≤ Nat.card B :=
-    (sixteen_le_relIndex_of_mIdx (isPGroup_of_isElemAbelian hAel) h4).trans
+    (sixteen_le_relIndex_of_mIdx (LocalAnalysis.GLTheoremB.isPGroup_of_isElemAbelian' hAel) h4).trans
       (relIndex_le_card_star hAI hAJ)
   have hBab : IsElemAbelian 2 B :=
-    isElemAbelian_map_two π (isElemAbelian_subgroupOf_two hAel)
+    KC.FixBoundK.isElemAbelian_map π (RankThree.GF2n.Stroth80.recog_isElemAbelian_subgroupOf hAel)
   let φ : ↥B →* MulAut ↥N := (MulAut.conjNormal (H := N)).comp B.subtype
   have hφinj : Function.Injective φ := by
     rw [injective_iff_map_eq_one]

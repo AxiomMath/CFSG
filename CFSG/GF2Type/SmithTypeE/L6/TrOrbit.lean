@@ -5,6 +5,9 @@ public import CFSG.GF2Type.SmithTypeE.L6.TrConj
 public import CFSG.GF2Type.SmithTypeE.LMod.UaCollMain
 public import Certificates.Certificate38680
 public import Certificates.Certificate38681
+import CFSG.Init.Data.Array.Basic
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
 
 public section
 
@@ -20,49 +23,6 @@ open scoped Matrix
 
 attribute [local irreducible] stabGens elemGens planeImg meetCard dRoot tvIdxTab tvTab tvImg tvList
   planePtsArr flagArr wtArr maskArr annArr collL
-
-theorem orbitFacts :
-    collL.size = 651 ∧ (∀ g < 6, trGens[g]! < 1953 ∧ planeImg trGens[g]! 0 = 0) ∧
-    (∀ j < 5, (∀ x < 1953, (trLift j)[x]! < 1953 ∧ (trLift j)[(trLift j)[x]!]! = x) ∧
-      (∀ p < 1953, ∀ x < 1953,
-        (trLift j)[(tvTab[p]!)[x]!]! = (tvTab[(trLift j)[p]!]!)[(trLift j)[x]!]!) ∧
-      ∀ p ∈ planePtsArr[0]!, (flagArr[0]!)[(trLift j)[p]!]! = true) ∧
-    K.Reach 651 6 (fun v => (trRootMats ()).any fun A => A == collL[v]!)
-      (fun g u v => trConjC (trGens.map ucols)[g]! collL[v]! == collL[u]!) :=
-  Certificates.certificate38680
-
-theorem candFacts :
-    (∀ j < 5, ∀ a < 512, (∀ x < 1953, (trCandT (trLift j) a)[(trCandT (trLift j) a)[x]!]! = x) →
-      (∃ x < 1953, (trCandT (trLift j) a)[x]! ≠ x) →
-      ∃ k < 5, ∃ G H : Matrix (Fin 6) (Fin 6) (ZMod 2), Hᵀ * G = 1 ∧
-        ∀ x < 1953, ∀ y < 1953, tvVec y = G *ᵥ tvVec x → tvForm y = H *ᵥ tvForm x →
-          tvVec (Certificates.trRepT k)[y]! = G *ᵥ tvVec (trCandT (trLift j) a)[x]! ∧
-            tvForm (Certificates.trRepT k)[y]! = H *ᵥ tvForm (trCandT (trLift j) a)[x]!) ∧
-    (∀ k < 5, ∃ P : List (ℕ × ℕ), P.length = 6 ∧
-      (∀ p ∈ P, p.1 < 1395 ∧ p.2 < 1395 ∧
-        ∀ x < 1953, inPlane p.1 x = true → inPlane p.2 (Certificates.trRepT k)[x]! = true) ∧
-      (∀ m, 0 < m → m < 64 → trXorSel (P.map fun p => wt p.2 ^^^ wt p.1) m ≠ 0) ∧
-      ((∃ i i', i < 1395 ∧ i' < 1395 ∧
-          (∀ x < 1953, inPlane i x = true → inPlane i' (Certificates.trRepT k)[x]! = true) ∧
-          fB (wt i') (wt i) = true) ∨
-        (∃ i < 1395, ∀ x < 1953, inPlane i x = true → (Certificates.trRepT k)[x]! = x) ∨ k = 3)) ∧
-    (∃ bs : List ℕ, bs.length ≤ 8 ∧ ∃ pl : List (ℕ × ℕ),
-      (∀ q ∈ pl, q.1 < 1395 ∧ q.2 < 1395 ∧
-        (∀ x < 1953, inPlane q.1 x = true → inPlane q.2 (Certificates.trRepT 3)[x]! = true) ∧
-        ∃ m, trXorSel bs m = wt q.2 ^^^ wt q.1) ∧
-      (∀ t < 20, ∃ m, trXorSel (pl.map fun q => wt q.1) m = 2 ^ t) ∧
-      (trFixL (Certificates.trRepT 3)).length % 2 = 1 ∧
-      (∃ q₀ ∈ trFixL (Certificates.trRepT 3), ∀ Q : ℕ → Prop, Q q₀ →
-        (∀ q ∈ trFixL (Certificates.trRepT 3), ∀ u ∈ trFixL (Certificates.trRepT 3), Q u →
-          Q (tvImg q u)) → ∀ v ∈ trFixL (Certificates.trRepT 3), Q v) ∧
-      ∃ b6 : List ℕ, b6.length = 6 ∧ (∀ x ∈ b6, x ∈ trFixL (Certificates.trRepT 3)) ∧
-        ∀ m, 0 < m → m < 64 → trXorSel (b6.map fun x => (tvPair x).1) m ≠ 0) :=
-  Certificates.certificate38681
-
-theorem arr_map_get! {α β : Type} [Inhabited α] [Inhabited β] (f : α → β) (a : Array α) {g : ℕ}
-    (hg : g < a.size) : (a.map f)[g]! = f a[g]! := by
-  rw [getElem!_pos (a.map f) g (by rw [Array.size_map]; exact hg), Array.getElem_map,
-    getElem!_pos a g hg]
 
 @[expose] def permOfInvTab (s : Array ℕ) (h : ∀ x < 1953, s[x]! < 1953 ∧ s[s[x]!]! = x) :
     Equiv.Perm (Fin 1953) where
@@ -89,18 +49,18 @@ section Lifts
 
 
 theorem liftPerm_isTab {j : ℕ} (hj : j < 5) : IsTab (trLift j) (liftPerm j) :=
-  isTab_liftPerm (orbitFacts.2.2.1 j hj).1
+  isTab_liftPerm (Certificates.certificate38680.2.2.1 j hj).1
 
 theorem isTvAut_of_tab {s : Array ℕ} {σ : Equiv.Perm (Fin 1953)} (hs : IsTab s σ)
     (h : ∀ p < 1953, ∀ x < 1953, s[(tvTab[p]!)[x]!]! = (tvTab[s[p]!]!)[s[x]!]!) :
     IsTvAut σ := by
   refine isTvAut_of_apply fun k a => ?_
   apply Fin.ext
-  rw [← hs, tvP_apply, ← tvTab_get k.2 a.2, h k.1 k.2 a.1 a.2, hs k, hs a, tvP_apply,
-    tvTab_get (σ k).2 (σ a).2]
+  rw [← hs, tvP_apply, ← K.tvTab_get k.2 a.2, h k.1 k.2 a.1 a.2, hs k, hs a, tvP_apply,
+    K.tvTab_get (σ k).2 (σ a).2]
 
 theorem liftPerm_isTvAut {j : ℕ} (hj : j < 5) : IsTvAut (liftPerm j) :=
-  isTvAut_of_tab (liftPerm_isTab hj) (orbitFacts.2.2.1 j hj).2.1
+  isTvAut_of_tab (liftPerm_isTab hj) (Certificates.certificate38680.2.2.1 j hj).2.1
 
 theorem liftPerm_norm {j : ℕ} (hj : j < 5) :
     liftPerm j ∈ normalizer (T6 : Set (Equiv.Perm (Fin 1953))) :=
@@ -112,8 +72,8 @@ theorem liftPerm_image {j : ℕ} (hj : j < 5) : ⇑(liftPerm j) '' wPlane 0 = wP
   have hm : p.val ∈ planePtsArr[0]! := by
     rw [← hkp, getElem!_pos _ k (by rw [planePtsArr_size (by norm_num)]; exact hk)]
     exact Array.getElem_mem _
-  have h1 := (orbitFacts.2.2.1 j hj).2.2 _ hm
-  rw [liftPerm_isTab hj p, flagArr_get (by norm_num) (liftPerm j p).2] at h1
+  have h1 := (Certificates.certificate38680.2.2.1 j hj).2.2 _ hm
+  rw [liftPerm_isTab hj p, CFSG.SmithL6.Kernel.flagArr_get (by norm_num) (liftPerm j p).2] at h1
   exact mem_wPlane.2 h1
 
 theorem liftPerm_zero : liftPerm 0 = 1 := by
@@ -157,7 +117,7 @@ theorem colsOf_mul {π ρ : Equiv.Perm (Fin 1953)} (hπ : IsTvAut π)
 theorem colsOf_tvP {p : ℕ} (hp : p < 1953) : colsOf (tvP ⟨p, hp⟩) = ucols p := by
   have hs : IsTab (trTvT p) (tvP ⟨p, hp⟩) := by
     intro x
-    rw [trTvT, tvP_apply, tvTab_get hp x.2]
+    rw [trTvT, tvP_apply, K.tvTab_get hp x.2]
   rw [colsOf_eq_trColsT hs]
   unfold trColsT ucols trTvT
   rfl
@@ -191,7 +151,7 @@ section Reduce
 theorem orbit_reduce : ∀ v < 651, ∀ σ : Equiv.Perm (Fin 1953), IsTvAut σ →
     ⇑σ '' wPlane 0 = wPlane 0 → colsOf σ = collL[v]! →
     ∃ y ∈ PA 0, ∃ j, 1 ≤ j ∧ j < 5 ∧ colsOf (y * σ * y⁻¹) = trColsT (trLift j) := by
-  obtain ⟨-, hgens, -, ht⟩ := orbitFacts
+  obtain ⟨-, hgens, -, ht⟩ := Certificates.certificate38680
   intro v hv
   refine ht (fun v => ∀ σ : Equiv.Perm (Fin 1953), IsTvAut σ →
     ⇑σ '' wPlane 0 = wPlane 0 → colsOf σ = collL[v]! →
@@ -247,7 +207,7 @@ theorem isTab_cand {j : ℕ} (hj : j < 5) (a : ℕ) :
 
 theorem invConcl_of_cand (h : InvHyp A π) {j : ℕ} (hj : j < 5) {a : ℕ} (ha : a < 512)
     (htab : IsTab (trCandT (trLift j) a) π) : InvConcl A π := by
-  obtain ⟨hred, hrep, hout⟩ := candFacts
+  obtain ⟨hred, hrep, hout⟩ := Certificates.certificate38681
   have hinvo : ∀ x < 1953, (trCandT (trLift j) a)[(trCandT (trLift j) a)[x]!]! = x := by
     intro x hx
     rw [htab ⟨x, hx⟩, htab (π ⟨x, hx⟩), ← Equiv.Perm.mul_apply, h.mul_self]
@@ -296,8 +256,8 @@ theorem invConcl_of_fix0 (h : InvHyp A π) (hW : ⇑π '' wPlane 0 = wPlane 0) :
     obtain ⟨p, hp, hpp⟩ := hfix
     have hmem : colsOf π ∈ collL := colsOf_mem_collL hπ hW h.mul_self ⟨p, hp, hpp⟩
     obtain ⟨v, hv, hvI⟩ := Array.mem_iff_getElem.1 hmem
-    rw [orbitFacts.1] at hv
-    have hvI' : colsOf π = collL[v]! := by rw [getElem!_pos _ v (by rw [orbitFacts.1]; exact hv)]; exact hvI.symm
+    rw [Certificates.certificate38680.1] at hv
+    have hvI' : colsOf π = collL[v]! := by rw [getElem!_pos _ v (by rw [Certificates.certificate38680.1]; exact hv)]; exact hvI.symm
     obtain ⟨y, hy, j, -, hj5, hyj⟩ := orbit_reduce v hv π hπ hW hvI'
     apply invConcl_of_conj ⟨y, (mem_PA.1 hy).1⟩
     have h'' := h.conjT ⟨y, (mem_PA.1 hy).1⟩

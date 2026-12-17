@@ -55,7 +55,7 @@ theorem Cfg626.sylow_clause
     cfg.hmax.2 z u L hE
   have hTcz : T ≤ centralizer ({z} : Set G) := fun w hw =>
     Subgroup.mem_centralizer_singleton_iff.mpr (hzc w hw).symm
-  obtain ⟨R, hR, hTR⟩ := C3.Layer1.Iv251.exists_isSylowOf_ge hTcz cfg.hT.isPGroup
+  obtain ⟨R, hR, hTR⟩ := Stage2.Local.P27.exists_isSylowOf_ge_of_le' hTcz cfg.hT.isPGroup
   have hcardT : Nat.card T = twoPartCard (centralizer ({t} : Set G)) := by
     rw [cfg.hT.card_eq]; rfl
   have hcardR : Nat.card R = twoPartCard (centralizer ({z} : Set G)) := by

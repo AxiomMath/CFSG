@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.AschbacherTheorem5DeltaLocalEightTools
 public import CFSG.LocalAnalysis.ComponentClassification.AschbacherTheorem5DeltaLocalEightThree
+import CFSG.Mathlib.Data.Fin.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -35,7 +37,7 @@ theorem not_altThree_eight (h3 : AschbacherTheorem3.Theorem3Statement)
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   set A := aschbacherThm5Preimage D (Abar a) with hAdef
   set H := Subgroup.normalizer (D : Set G) with hHdef
-  obtain ⟨b, hba⟩ := Strong.exists_ne_index (two_le hC) a
+  obtain ⟨b, hba⟩ := exists_ne_of_two_le (two_le hC) a
   have hAD : A ≤ D := preimage_le D _
   have hAH : A ≤ H := hAD.trans Subgroup.le_normalizer
   have hOA : aschbacherThm5Core D ≤ A := core_le_preimage D _
@@ -78,7 +80,7 @@ theorem not_altThree_eight (h3 : AschbacherTheorem3.Theorem3Statement)
   have : IsSimpleGroup (bar D A) := by
     have := psl_simple hn
     exact e.isSimpleGroup
-  have hZ := center_eq_bot_of_simple haq
+  have hZ := HardMathSupport.Dickson.Bal207.D42Tri.center_eq_bot_of_isQuasisimple haq
   obtain ⟨-, -, hself⟩ := Linear.psl_sylow_structure hn e hPb
   have hPHg : P ≤ rightConjugate H g := by
     obtain ⟨t, ht1⟩ := Subgroup.ne_bot_iff_exists_ne_one.mp hT1
@@ -258,7 +260,7 @@ theorem not_altThree_eight (h3 : AschbacherTheorem3.Theorem3Statement)
     have hp1' : p ≠ 1 := fun h => hp1 (Subtype.ext h)
     have hpH' : p ∈ Subgroup.normalizer (D' : Set G) := hPH' hp
     obtain ⟨o, ho, q, hq, hpoq⟩ :=
-      product_mem_of_sup hPO' (hPOP' (toBar_mem_bar D' (h := ⟨p, hpH'⟩) hp))
+      exists_mul_of_sup hPO' (hPOP' (toBar_mem_bar D' (h := ⟨p, hpH'⟩) hp))
     rw [← hTbar] at hq
     obtain ⟨t₀, ht₀, rfl⟩ := (mem_bar_iff D' T _).mp hq
     have hxH' : p * (t₀ : G)⁻¹ ∈ Subgroup.normalizer (D' : Set G) :=
@@ -317,7 +319,7 @@ theorem not_altThree_eight (h3 : AschbacherTheorem3.Theorem3Statement)
   have : IsSimpleGroup (bar D' A') := by
     have := psl_simple hn'
     exact e'.isSimpleGroup
-  have hZ' := center_eq_bot_of_simple haq'
+  have hZ' := HardMathSupport.Dickson.Bal207.D42Tri.center_eq_bot_of_isQuasisimple haq'
   have hRA' : ∀ v ∈ R, v ∈ A' → v = 1 := by
     intro v hv hvA'
     obtain ⟨hvH', hvc'⟩ := (mem_centralizerIn_iff D' A' _).mp hv.2

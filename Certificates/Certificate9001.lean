@@ -10,6 +10,7 @@ import Certificates.Kernel.Sporadic.Fi24Br.Rels
 import Certificates.Kernel.SporDet.Fi24
 import CFSG.Sporadic.Fi24.SetupBase
 import Mathlib.Tactic.IntervalCases
+import CFSG.Shared.Mathlib.Algebra.Group.Nat.Defs_2
 
 public section
 
@@ -41,7 +42,7 @@ private theorem rowsOf_of_decode {d N X : Nat} {s : String} {L : V}
     (hm : Nat.beq L.m (Nat.shiftRight X N) = true) (hw : L.wf = true) :
     rowsOf d s = unlane d L := by
   have hp' : L.p = X % 2 ^ N := by
-    rw [Nat.eq_of_beq_eq_true hp, hM, CFSG.KS.Mat3.pow_sub_one_eq]
+    rw [Nat.eq_of_beq_eq_true hp, hM, KC.KDenseP.ListAux.M_eq]
     exact Nat.and_two_pow_sub_one_eq_mod X N
   have hm' : L.m = X >>> N := Nat.eq_of_beq_eq_true hm
   have hent : ∀ i j (hi : i < d) (hj : j < d),
@@ -79,6 +80,7 @@ private theorem rowsOf_of_decode {d N X : Nat} {s : String} {L : V}
         exact (ent_bits (V.not_both hw _) (hent i j hi hj)).2
       · simp [hj]
 
+set_option shiftLeft.threshold 1000000 in
 private theorem rowsA : rowsOf 781 Native.seedA = unlane 781 LA := by
   have h : CFSG.Blueprint.NativeSporadic.decode 3 781 1 Native.seedA =
       CFSG.KS.Mat3.mat3 781 609961 (CFSG.KD.BrFi24.RB 23) := by
@@ -87,6 +89,7 @@ private theorem rowsA : rowsOf 781 Native.seedA = unlane 781 LA := by
   exact rowsOf_of_decode (N := 609961) (X := CFSG.KD.BrFi24.RB 23) (M := CFSG.KD.BrFi24.LO) h
     (by norm_num) rfl laneAp_ok laneAm_ok laneAw_ok
 
+set_option shiftLeft.threshold 1000000 in
 private theorem rowsB : rowsOf 781 Native.seedB = unlane 781 LB := by
   have h : CFSG.Blueprint.NativeSporadic.decode 3 781 1 Native.seedB =
       CFSG.KS.Mat3.mat3 781 609961 (CFSG.KD.BrFi24.RB 24) := by
@@ -95,7 +98,7 @@ private theorem rowsB : rowsOf 781 Native.seedB = unlane 781 LB := by
   exact rowsOf_of_decode (N := 609961) (X := CFSG.KD.BrFi24.RB 24) (M := CFSG.KD.BrFi24.LO) h
     (by norm_num) rfl laneBp_ok laneBm_ok laneBw_ok
 
-private theorem rows_B_cube :
+public theorem rows_B_cube :
     eqM 781 (powM 781 (rowsOf 781 Native.seedB) 3) (idM 781) = true := by
   have hd : 0 < 781 := by norm_num
   simp only [rowsB, powM_unlane hd idM_eq]

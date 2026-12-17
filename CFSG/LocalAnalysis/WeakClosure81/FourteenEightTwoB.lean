@@ -51,7 +51,7 @@ theorem cTilde_le_preBarSub (h : Hyp64 n M V₀ V g)
 
 theorem le_normalizer_cTilde (h : Hyp64 n M V₀ V g) :
     M ≤ normalizer (F11.CTilde M V₀ V : Set G) := by
-  exact (normal_subgroupOf_iff_le_normalizer (cTilde_le_M M V₀ V)).1
+  exact (normal_subgroupOf_iff_le_normalizer (UniquenessCase.PartTwo.c8_cTilde_le M V₀ V)).1
     (cTilde_subgroupOf_normal h.elemAbelian h.normalizer_eq.symm.le h.le_normalizer₀)
 
 theorem mul_inv_mem_cTilde_of_mem_preBarSub (h : Hyp64 n M V₀ V g) (hgen : GenHyp M V g)
@@ -97,7 +97,7 @@ theorem preBarSub_le_normalizer_sup (h : Hyp64 n M V₀ V g) (hgen : GenHyp M V 
     have h2 : x * c * x⁻¹ ∈ C := (mem_normalizer_iff.1 (hMC hx.1) c).1 hc
     have : x * (z * c) * x⁻¹ = (x * z * x⁻¹ * z⁻¹) * z * (x * c * x⁻¹) := by group
     rw [this]
-    exact mul_mem (mul_mem (mem_sup_right h1) (mem_sup_left hz)) (mem_sup_right h2)
+    exact mul_mem (mul_mem (Subgroup.mem_sup_right h1) (Subgroup.mem_sup_left hz)) (Subgroup.mem_sup_right h2)
   intro x hx
   rw [mem_normalizer_iff]
   intro w

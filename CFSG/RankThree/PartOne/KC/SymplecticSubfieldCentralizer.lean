@@ -3,6 +3,8 @@ module
 public import CFSG.RankThree.PartOne.KC.SymplecticSubfieldFixed
 public import CFSG.Fischer.Classification.Recognition.PSU6
 public import CFSG.LocalAnalysis.ComponentClassification.ClassicalModelStatedBridge
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Shared.Mathlib.Algebra.Group.End
 
 public section
 
@@ -149,7 +151,7 @@ theorem centralizer_fixedGroup_eq_zpowers_of_inputs {ℓ f p : ℕ} (hℓ : ℓ.
     have hfix : ∀ x ∈ spFixedGroup (fieldAut r K σ), β x = x := by
       intro x hx
       have h1 := Subgroup.mem_centralizer_iff.mp hβ (MulAut.conj x) ⟨x, hx, rfl⟩
-      have h2 : β * MulAut.conj x * β⁻¹ = MulAut.conj (β x) := mulAut_conj_apply_conj β x
+      have h2 : β * MulAut.conj x * β⁻¹ = MulAut.conj (β x) := Fischer.mul_conj_mul_inv β x
       have h3 : MulAut.conj (β x) = (MulAut.conj x : MulAut (StatedProj (StatedSp r K))) := by
         rw [← h2, ← h1]
         group
@@ -167,7 +169,7 @@ theorem centralizer_fixedGroup_eq_zpowers_of_inputs {ℓ f p : ℕ} (hℓ : ℓ.
     exact Subgroup.mem_zpowers_iff.mpr ⟨n, by rw [map_zpow]⟩
   · rw [Subgroup.zpowers_le, Subgroup.mem_centralizer_iff]
     rintro _ ⟨x, hx, rfl⟩
-    have h1 := mulAut_conj_apply_conj (fieldAut r K σ) x
+    have h1 := Fischer.mul_conj_mul_inv (fieldAut r K σ) x
     rw [(hx : fieldAut r K σ x = x)] at h1
     show MulAut.conj x * fieldAut r K σ = fieldAut r K σ * MulAut.conj x
     calc MulAut.conj x * fieldAut r K σ

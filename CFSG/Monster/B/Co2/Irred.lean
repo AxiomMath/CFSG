@@ -23,7 +23,7 @@ attribute [local irreducible] Native.chainStrong Native.strongInv Native.chainLe
 theorem wAct_alpha_qbW_sub
     (i : Fin 24) (t : Fin 22) :
     wAct v0 ⟨alpha i, alpha_mem_Kv i⟩ (qbW t) - qbW t = decW (Native.rowMinusI i t) := by
-  rw [wAct_alpha_qbW, ← decW_one_shiftLeft, sub_eq_add', ← decW_xor]
+  rw [wAct_alpha_qbW, ← CFSG.Monster.B.TwoA.Unitary.decW_one_shiftLeft, sub_eq_add', ← decW_xor]
   unfold Native.rowMinusI genQuotMatrix genRecord
   rfl
 
@@ -37,7 +37,7 @@ theorem eq_top_of_commutators
     rwa [wAct_alpha_qbW_sub] at this
   rw [eq_top_iff, ← span_qbW, Submodule.span_le]
   rintro _ ⟨t, rfl⟩
-  rw [← decW_one_shiftLeft, ← irredFacts.row_span t t.2, Native.actD,
+  rw [← CFSG.Monster.B.TwoA.Unitary.decW_one_shiftLeft, ← irredFacts.row_span t t.2, Native.actD,
     xorHom_actGo decW decW_xor, decW_zero, zero_add]
   refine Submodule.sum_mem _ fun k hk => ?_
   have hk' : k < 22 := Finset.mem_range.1 hk

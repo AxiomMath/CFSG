@@ -301,7 +301,7 @@ theorem kgBenderSubU3_holds : KGBenderSubU3 := by
     rw [h2] at h1
     have h3 := congrArg (fun x => g * x * g⁻¹) h1
     simpa [mul_assoc] using h3
-  obtain ⟨a, ha⟩ := (isPGroup_of_isElemAbelian hV).exists_card_eq
+  obtain ⟨a, ha⟩ := (LocalAnalysis.GLTheoremB.isPGroup_of_isElemAbelian' hV).exists_card_eq
   have ha2 : 2 ≤ a := by
     by_contra h
     rw [ha] at hV4

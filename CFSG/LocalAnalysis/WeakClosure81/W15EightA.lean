@@ -40,7 +40,7 @@ theorem not_conj_V₀_le_M (hI : NamedInputs15 G) (hS : Std15 G)
     E3.le_wClos ⟨h1, g * c⁻¹, le_rfl, E3.mQuot_self _⟩
   rw [hI.wClos_eq hS h] at h2
   have h3 : conjSubgroup V₀ (g * c⁻¹) = V₀ :=
-    Subgroup.eq_of_le_of_card_ge h2 (by rw [E3.card_conjSubgroup])
+    Subgroup.eq_of_le_of_card_ge h2 (by rw [S153E.card_conjSubgroup153])
   have h4 : g * c⁻¹ ∈ normalizer (V₀ : Set G) := conjSubgroup_eq_iff_mem_normalizer.1 h3
   rw [hH.normalizer₀] at h4
   apply hgM

@@ -33,7 +33,7 @@ theorem coe_e₀_yUnit
 theorem genOK_parts :
     (∀ (i : Fin 2) (c : F4), XMat F4 i c = Gmat (xIdx i c)) ∧
       ∀ (i : Fin 2) (c : F4), YMat F4 i c = Gmat (yIdx i c) := by
-  have h := of_decide_eq_true Certificates.certificate27212
+  have h := of_decide_eq_true CertificateChecks.Batch27212.genOK_0
   exact ⟨fun i c => Matrix.ext fun a b => h.1 i c a b,
     fun i c => Matrix.ext fun a b => h.2 i c a b⟩
 

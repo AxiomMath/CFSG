@@ -6,6 +6,7 @@ public import CFSG.LargeExtraspecial.DWRtMain
 public import CFSG.LargeExtraspecial.S12InspFamESpOut
 public import CFSG.LieType.SteinbergBRAltFiveGL3TwoRank
 public import CFSG.Monster.B.TwoA.Base.ElemAut
+import CFSG.Shared.LocalAnalysis.QuasithinUnique.Constrained.Setup.FamilyLinearBinary_2
 
 public section
 
@@ -123,9 +124,9 @@ theorem spSixSpin_of_psp3 (hc : Ctx S g t) (h : LieModel (S.Xbar12 g) .PSp 3 2 1
   obtain ⟨e₃⟩ := S12InspSp.nonempty_SpG_mulEquiv_isometryGroup b
   have hX : S.Xbar12 g = S.Mbar :=
     Setting.xbar12_eq_mbar_of_sp hc.hS (le_refl 3) hb₁ hb₂ (e₁.trans e₂.symm)
-  have hiso : s12SpIsometries b = LinearMap.BilinForm.isometryGroup b := by
+  have hiso : s12SpIsometries b = LinearMap.isometryGroup b := by
     ext f
-    exact LinearMap.BilinForm.mem_isometryGroup_iff.symm
+    exact LinearMap.mem_isometryGroup_iff.symm
   exact ⟨hc.hw, hX, b, hb₁, hb₂,
     ⟨(e₁.trans e₂.symm).trans (e₃.trans (MulEquiv.subgroupCongr hiso.symm))⟩⟩
 

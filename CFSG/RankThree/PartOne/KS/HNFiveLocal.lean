@@ -16,7 +16,7 @@ theorem factorization_card_HN_five :
     (Nat.card NativeSporadic.HN).factorization 5 = 6 := by
   rw [CFSG.Sporadic.HN.card_HN,
     show 273030912000000 = 5 ^ 6 * (2 ^ 14 * 3 ^ 6 * 7 * 11 * 19) by norm_num,
-    Nat.factorization_mul (by positivity) (by positivity), Finsupp.add_apply,
+    Nat.factorization_mul (by positivity) (by positivity), add_apply,
     Nat.Prime.factorization_pow Nat.prime_five, Finsupp.single_eq_same,
     Nat.factorization_eq_zero_of_not_dvd (by norm_num)]
 

@@ -4,6 +4,9 @@ public import CFSG.Quasithin.H13.A7Nat1238YCoord
 public import CFSG.Quasithin.H13.A7Nat1238YSetup
 public import CFSG.Quasithin.Background.InternalSecB56B
 public import CFSG.Quasithin.H13.A7Nat1238YCases
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Alternating_2
 
 public section
 
@@ -56,14 +59,14 @@ theorem commutator_Ue_Kv_eq
   have : IsSimpleGroup (alternatingGroup (Fin 5)) := alternatingGroup.isSimpleGroup (by simp)
   have hKs : IsSimpleGroup ↥(autOn K U) := eK.isSimpleGroup
   have h60 : Nat.card ↥(autOn K U) = 60 := by
-    rw [Nat.card_congr eK.toEquiv, SteinbergCB.nat_card_alternating_five]
+    rw [Nat.card_congr eK.toEquiv, card_alternatingGroup_fin_five]
   have hna : ∃ a ∈ autOn K U, ∃ b ∈ autOn K U, a * b ≠ b * a := by
-    obtain ⟨a, b, hab⟩ := alt5_noncomm
+    obtain ⟨a, b, hab⟩ := RankThree.PartTwo.Sec15.Y4Core.alternatingGroup_five_nonabelian
     refine ⟨eK.symm a, (eK.symm a).2, eK.symm b, (eK.symm b).2, fun h1 => hab ?_⟩
     have h2 : eK.symm a * eK.symm b = eK.symm b * eK.symm a := Subtype.ext h1
     simpa using congrArg eK h2
   obtain ⟨A, -, hA, hLA⟩ :=
-    exists_offender_moving (isSylowTwoOf_of_le hyp.sylow hTe) hTK hred hKU hKs hKJ
+    AutOn.exists_isFFStarOffender_moving (isSylowTwoOf_of_le hyp.sylow hTe) hTK hred hKU hKs hKJ
   have hLocal : QuasithinUnique.LocalSQTK G :=
     (QuasithinUnique.qtkeCore_of_cat hyp.nonabelian hyp.qtke).1
   have hH2 : pCoreOf 2 H ≠ ⊥ :=
@@ -82,12 +85,12 @@ theorem commutator_Ue_Kv_eq
     intro x hx hxU hxf
     refine eq_one_of_mem_commutator_of_centralizes hyp h he hx fun k hk => ?_
     have h1 := congrArg Subtype.val (hxf (conjAct U ⟨k, hKU hk⟩) (conjAct_mem_autOn hKU hk))
-    rwa [coe_conjAct_apply] at h1
+    rwa [Ch4.G2Ru.conjAct_apply_coe] at h1
   have hPinv : ∀ x ∈ autOn K U, ∀ p ∈ (⁅V, K⁆ : Subgroup G).subgroupOf U,
       x p ∈ (⁅V, K⁆ : Subgroup G).subgroupOf U := by
     intro x hx p hp
-    obtain ⟨g, hgK, rfl⟩ := Setup.mem_autOn_iff.1 hx
-    rw [mem_subgroupOf, coe_conjAct_apply]
+    obtain ⟨g, hgK, rfl⟩ := CGT.PushingUpLit.BHS.mem_autOn_iff.1 hx
+    rw [mem_subgroupOf, Ch4.G2Ru.conjAct_apply_coe]
     exact (mem_normalizer_iff.1 (normalizer_commutator_ge_right V K hgK) _).1
       (mem_subgroupOf.1 hp)
   have hPfix : (⁅V, K⁆ : Subgroup G).subgroupOf U ⊓ fixV (autOn K U) = ⊥ := by
@@ -106,12 +109,12 @@ theorem commutator_Ue_Kv_eq
       hPX (mem_subgroupOf.2 hw₁), fun hf => hw₁1 (hfixK w₁ hw₁ (hVKUle hw₁) hf), ?_,
       ⟨w₂, hVKUle hw₂⟩, ?_⟩
     · apply Subtype.ext
-      rw [coe_conjAct_apply]
+      rw [Ch4.G2Ru.conjAct_apply_coe]
       exact hkw₁
     · intro h2
       apply hkw₂
       have h3 := congrArg Subtype.val h2
-      rw [MulAut.mul_apply, coe_conjAct_apply, coe_conjAct_apply] at h3
+      rw [MulAut.mul_apply, Ch4.G2Ru.conjAct_apply_coe, Ch4.G2Ru.conjAct_apply_coe] at h3
       calc (k * k) * (w₂ : G) * (k * k)⁻¹ = k * (k * w₂ * k⁻¹) * k⁻¹ := by group
         _ = w₂ := h3
   have hC := commV_eq_of_b56 hKJ' hn hKs h60 hna hPX hPinv hPfix hP16 hfix hcases
@@ -146,7 +149,7 @@ theorem centralizerSection_le_of_b56
   obtain ⟨hcH, hcK, -, hcc⟩ := hc
   have hcN : c ∈ normalizer ((⁅V, K⁆ : Subgroup G) : Set G) := by
     rw [← hUV]
-    exact mem_normalizer_commutator (hHU hcH) hcK
+    exact mem_normalizer_commutator_of_mem (hHU hcH) hcK
   refine centralizes_commutator_of_commutes hyp h he hcN fun k hk w hw => ?_
   have hx : c * (k * w * k⁻¹) * c⁻¹ ∈ U :=
     (mem_normalizer_iff.1 (hHU hcH) _).1 ((mem_normalizer_iff.1 (hKU hk) w).1 (hVKU hw))

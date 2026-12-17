@@ -7,16 +7,8 @@ public import CFSG.ClassicalInvolution.Asc77.AscSCH19
 public import CFSG.RankThree.GF2n.Smith81.S81U6Iso
 public import CFSG.LocalAnalysis.ComponentClassification.CatalogueBOrthogonalPointDataReindex
 public import CFSG.ClassicalInvolution.Asc77.AscSCH03
-public import CFSG.LieType.Steinberg.Classical.SpinFrame
 public import CFSG.LieType.Steinberg.Exceptional.E6E7
 public import CFSG.LieType.Steinberg.Families
-public import CFSG.LieType.Steinberg.G2
-public import CFSG.LieType.Universal.Spin.Generation
-public import CFSG.LieType.Universal.Spin.OddCT
-public import CFSG.LieType.Universal.Spin.PlusCT
-public import CFSG.LieType.Universal.Spin.Structure
-public import CFSG.LieType.Universal.SpinOmega
-public import CFSG.LieType.Universal.Unitary
 public import CFSG.LocalAnalysis.ComponentClassification.CatalogueBDerivedNormalSectionBound
 public import CFSG.LocalAnalysis.ComponentClassification.CatalogueBOrthogonalPointDataGeometry
 public import CFSG.LocalAnalysis.ComponentClassification.CatalogueBOrthogonalSemilinearDataCompatibility
@@ -24,6 +16,17 @@ public import CFSG.Open.QuasithinDefs
 public import CFSG.RankThree.CentralLift.ClassicalScalarCover
 public import CFSG.RankThree.CentralLiftSO.SplitTorusWeyl
 public import TauCeti.LinearAlgebra.CliffordAlgebra.Monomials
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Mathlib.Data.Matrix.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.Order.Hom.PowersetCard
+public import CFSG.LieType.Steinberg.G2.Perfect
+public import CFSG.LieType.Universal.Spin.Structure.Entries
+public import CFSG.LieType.Universal.Spin.Structure.Levels
+public import CFSG.LieType.Universal.Spin.Structure.Spinor
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
+import CFSG.Shared.Mathlib.RingTheory.SimpleRing.Principal
 
 public section
 
@@ -75,7 +78,7 @@ theorem largeEvenProjEquiv_comp_unitaryProj (hK : Nat.card K = 4) :
 theorem tZeroSU_eq_tvTransSU (hK : Nat.card K = 4) :
     tZeroSU hK = CFSG.SeitzReduction.UnitaryPilot.tvTransSU (fieldDataFour hK)
       (by decide : (0 : Fin 6) ≠ 1) := by
-  have := charP_two_of_card_four hK
+  have := charP_two_of_card_four_B42 hK
   refine Subtype.ext (Units.ext (Matrix.ext fun a b => ?_))
   rw [tZeroSU, CFSG.SeitzReduction.UnitaryPilot.coe_permSU,
     CFSG.SeitzReduction.UnitaryPilot.coe_tvTransSU]
@@ -103,40 +106,6 @@ theorem blockFourU_eq_map_blockSU (hK : Nat.card K = 4) :
         (tvBlockSix hK))
   rw [Subgroup.map_map, largeEvenProjEquiv_comp_unitaryProj]
   rfl
-
-theorem isSimpleGroup_of_center_eq_bot {G : Type*} [Group G]
-    (hZ : Subgroup.center G = ⊥)
-    (h : IsSimpleGroup (G ⧸ Subgroup.center G)) : IsSimpleGroup G := by
-  have : Nontrivial G :=
-    Function.Surjective.nontrivial (QuotientGroup.mk'_surjective (Subgroup.center G))
-  refine IsSimpleGroup.mk ?_
-  intro H hH
-  have hmapNormal : (H.map (QuotientGroup.mk' (Subgroup.center G))).Normal :=
-    hH.map _ (QuotientGroup.mk'_surjective _)
-  rcases Subgroup.Normal.eq_bot_or_eq_top (H.map (QuotientGroup.mk' (Subgroup.center G)))
-    with hbot | htop
-  · left
-    rw [eq_bot_iff]
-    intro x hx
-    have hx' : QuotientGroup.mk' (Subgroup.center G) x ∈
-        H.map (QuotientGroup.mk' (Subgroup.center G)) :=
-      Subgroup.mem_map_of_mem _ hx
-    rw [hbot, Subgroup.mem_bot] at hx'
-    rw [← MonoidHom.mem_ker, QuotientGroup.ker_mk', hZ, Subgroup.mem_bot] at hx'
-    exact hx'
-  · right
-    rw [eq_top_iff]
-    intro x _
-    have hx' : QuotientGroup.mk' (Subgroup.center G) x ∈
-        H.map (QuotientGroup.mk' (Subgroup.center G)) := by
-      rw [htop]; exact Subgroup.mem_top _
-    rw [Subgroup.mem_map] at hx'
-    obtain ⟨y, hy, hxy⟩ := hx'
-    have hker : x * y⁻¹ ∈ (QuotientGroup.mk' (Subgroup.center G)).ker := by
-      rw [MonoidHom.mem_ker, map_mul, map_inv, hxy, mul_inv_cancel]
-    rw [QuotientGroup.ker_mk', hZ, Subgroup.mem_bot] at hker
-    have : x = y := mul_inv_eq_one.mp hker
-    rwa [this]
 
 theorem card_unitarySU_four (hK : Nat.card K = 4) :
     Nat.card (CFSG.ClassicalGroups.UnitaryFlag.unitarySU 2 1 K 4) = 25920 := by
@@ -174,8 +143,8 @@ theorem isSimpleGroup_blockSU (hK : Nat.card K = 4) :
     ({0, 1}ᶜ : Finset (Fin 6)) (by decide : ({0, 1}ᶜ : Finset (Fin 6)).card < 6)
   have hq' : CFSG.IsQuasisimple (CFSG.SeitzReduction.UnitaryPilot.blockSU (fieldDataFour hK)
       ({0, 1}ᶜ : Finset (Fin 6))) :=
-    CFSG.LieType.Universal.Unitary.isQuasisimple_of_mulEquiv e.symm hq
-  exact isSimpleGroup_of_center_eq_bot (center_blockSU_eq_bot hK) hq'.2.1
+    LocalCores.isQuasisimple_of_mulEquiv e.symm hq
+  exact ComponentClassification.AschbacherTheorem3.isSimpleGroup_of_center_eq_bot (center_blockSU_eq_bot hK) hq'.2.1
 
 noncomputable abbrev TvCore.sZ (hK : Nat.card K = 4) :
     CFSG.ClassicalGroups.UnitaryFlag.unitarySU 2 1 K 6 :=
@@ -198,11 +167,6 @@ abbrev TvCore.B (hK : Nat.card K = 4) :
 noncomputable abbrev TvCore.C (hK : Nat.card K = 4) :
     Subgroup (CFSG.ClassicalGroups.UnitaryFlag.unitaryPSU (fieldDataFour hK) 6) :=
   Subgroup.centralizer {TvCore.uZ hK}
-
-theorem TvCore.scalar_mul_eq_smul (c : K) (M : Matrix (Fin 6) (Fin 6) K) :
-    Matrix.scalar (Fin 6) c * M = c • M := by
-  ext i j
-  simp [Matrix.scalar, Matrix.diagonal_mul, Matrix.smul_apply]
 
 theorem TvCore.tvBlock_smul (c : K) (M : Matrix (Fin 6) (Fin 6) K) :
     CFSG.SeitzReduction.UnitaryPilot.tvBlock 0 1 (c • M) =
@@ -272,7 +236,7 @@ theorem TvCore.exists_scalar_mul_mem_sup (hK : Nat.card K = 4)
       (((z * g : CFSG.ClassicalGroups.UnitaryFlag.unitarySU 2 1 K 6) : GL (Fin 6) K) :
         Matrix (Fin 6) (Fin 6) K) = c • A := by
     rw [Subgroup.coe_mul, Units.val_mul, GeneralLinearGroup.coe_scalar, Units.val_mk0]
-    rw [TvCore.scalar_mul_eq_smul, TvCore.tvBlock_smul, hA]
+    rw [scalar_mul_eq_smul, TvCore.tvBlock_smul, hA]
   have hdet : (CFSG.SeitzReduction.UnitaryPilot.tvBlock 0 1
       (((z * g : CFSG.ClassicalGroups.UnitaryFlag.unitarySU 2 1 K 6) : GL (Fin 6) K) :
         Matrix (Fin 6) (Fin 6) K)).det = 1 := by
@@ -588,7 +552,7 @@ theorem TvCore.trHom_apply (hK : Nat.card K = 4) (s : K) :
 
 theorem TvCore.mem_trHom_ker (hK : Nat.card K = 4) {s : K} :
     s ∈ (TvCore.trHom hK).ker ↔ s = 0 ∨ s = 1 := by
-  have := charP_two_of_card_four hK
+  have := charP_two_of_card_four_B42 hK
   rw [AddMonoidHom.mem_ker, TvCore.trHom_apply, add_eq_zero_iff_eq_neg]
   constructor
   · intro h
@@ -631,12 +595,12 @@ theorem TvCore.card_trKer (hK : Nat.card K = 4) :
 
 noncomputable def TvCore.omegaSix (hK : Nat.card K = 4) : K :=
   letI : Finite K := (fieldDataFour hK).finite
-  Classical.choose (exists_root_omega hK)
+  Classical.choose (LocalAnalysis.GLTheoremA.u42_exists_cube_root hK)
 
 theorem TvCore.omegaSix_spec (hK : Nat.card K = 4) :
     (TvCore.omegaSix hK) ^ 2 + TvCore.omegaSix hK + 1 = 0 := by
   let : Finite K := (fieldDataFour hK).finite
-  exact Classical.choose_spec (exists_root_omega hK)
+  exact Classical.choose_spec (LocalAnalysis.GLTheoremA.u42_exists_cube_root hK)
 
 noncomputable def TvCore.s0 (hK : Nat.card K = 4) (x : TvCore.X hK) : K := by
   classical
@@ -703,7 +667,7 @@ noncomputable def TvCore.admEquivProd (hK : Nat.card K = 4) :
                 CFSG.SeitzReduction.UnitaryPilot.tvBar (fieldDataFour hK) p.1.1 ⬝ᵥ p.1.1 := by
                 exact congrArg₂ (· + ·) hs hs0
           _ = 0 := by
-                have h2 : (2 : K) = 0 := two_eq_zero hK
+                have h2 : (2 : K) = 0 := two_eq_zero_of_natCard hK
                 linear_combination
                   (CFSG.SeitzReduction.UnitaryPilot.tvBar (fieldDataFour hK) p.1.1 ⬝ᵥ p.1.1) * h2⟩⟩
   invFun q :=
@@ -737,7 +701,7 @@ noncomputable def TvCore.admEquivProd (hK : Nat.card K = 4) :
     · rfl
     · show p.1.2 + TvCore.s0 hK ⟨p.1.1, p.2.1, p.2.2.1⟩ +
         TvCore.s0 hK ⟨p.1.1, p.2.1, p.2.2.1⟩ = p.1.2
-      have h2 : (2 : K) = 0 := two_eq_zero hK
+      have h2 : (2 : K) = 0 := two_eq_zero_of_natCard hK
       have hs : TvCore.s0 hK ⟨p.1.1, p.2.1, p.2.2.1⟩ +
           TvCore.s0 hK ⟨p.1.1, p.2.1, p.2.2.1⟩ = 0 := by
         linear_combination TvCore.s0 hK ⟨p.1.1, p.2.1, p.2.2.1⟩ * h2
@@ -747,7 +711,7 @@ noncomputable def TvCore.admEquivProd (hK : Nat.card K = 4) :
     · rfl
     · apply Subtype.ext
       show q.2.1 + TvCore.s0 hK q.1 + TvCore.s0 hK q.1 = q.2.1
-      have h2 : (2 : K) = 0 := two_eq_zero hK
+      have h2 : (2 : K) = 0 := two_eq_zero_of_natCard hK
       have hs : TvCore.s0 hK q.1 + TvCore.s0 hK q.1 = 0 := by
         linear_combination TvCore.s0 hK q.1 * h2
       rw [add_assoc, hs, add_zero]
@@ -873,7 +837,7 @@ theorem TvCore.omega_cube (hK : Nat.card K = 4) {ω : K} (hω : ω ^ 2 + ω + 1 
     ω ^ 2 * ω = 1 := by
   let : Finite K := (fieldDataFour hK).finite
   have hsq : ω + ω ^ 2 = 1 := omega_add_sq hK hω
-  linear_combination ω * hω + hsq - (ω ^ 2 + ω) * two_eq_zero hK
+  linear_combination ω * hω + hsq - (ω ^ 2 + ω) * two_eq_zero_of_natCard hK
 
 theorem TvCore.E_zero_one_not_scalar (hK : Nat.card K = 4) :
     CFSG.SeitzReduction.UnitaryPilot.tvESU (fieldDataFour hK)
@@ -952,7 +916,7 @@ theorem TvCore.Q_not_commutative (hK : Nat.card K = 4) :
         single_dotProduct, Pi.single_eq_same,
         CFSG.SeitzReduction.UnitaryPilot.tvBar_zero, zero_dotProduct, mul_one, fieldDataFour_bar hK]
       simp only [one_pow, one_mul, add_zero]
-      linear_combination hωsq - (ω ^ 2) * two_eq_zero hK
+      linear_combination hωsq - (ω ^ 2) * two_eq_zero_of_natCard hK
   have hcab : ⁅a, b⁆ = CFSG.SeitzReduction.UnitaryPilot.tvESU (fieldDataFour hK)
       (by decide : (0 : Fin 6) ≠ 1) 0 1 (CFSG.SeitzReduction.UnitaryPilot.tvAdm_one
         (fieldDataFour hK) 0 1) :=
@@ -970,21 +934,6 @@ theorem TvCore.Q_not_commutative (hK : Nat.card K = 4) :
   rw [hcab] at hker
   exact TvCore.E_zero_one_not_scalar hK hker
 
-theorem TvCore.map_centralizer_bijective {G H : Type*} [Group G] [Group H]
-    (e : G ≃* H) (S : Set G) :
-    (Subgroup.centralizer S).map e.toMonoidHom = Subgroup.centralizer (e '' S) := by
-  apply le_antisymm
-  · exact Subgroup.map_centralizer_le_centralizer_image S e.toMonoidHom
-  · intro x hx
-    refine ⟨e.symm x, ?_, e.apply_symm_apply x⟩
-    change ∀ s ∈ S, s * e.symm x = e.symm x * s
-    intro s hs
-    have hxmem : x ∈ Subgroup.centralizer (e '' S) := by simpa using hx
-    have hx' : e s * x = x * e s :=
-      (Subgroup.mem_centralizer_iff.mp hxmem) (e s) ⟨s, hs, rfl⟩
-    apply e.injective
-    simpa [map_mul] using hx'
-
 theorem TvCore.centralizer_tZero_eq_map (hK : Nat.card K = 4) :
     Subgroup.centralizer {tZero hK} =
       (TvCore.C hK).map (largeEvenProjEquiv hK).toMonoidHom := by
@@ -992,7 +941,7 @@ theorem TvCore.centralizer_tZero_eq_map (hK : Nat.card K = 4) :
   rw [TvCore.C]
   rw [show TvCore.uZ hK = CFSG.SeitzReduction.UnitaryPilot.stdTransvection (fieldDataFour hK)
       (by decide : (0 : Fin 6) ≠ 1) from rfl]
-  rw [TvCore.map_centralizer_bijective (largeEvenProjEquiv hK) {TvCore.uZ hK}]
+  rw [map_centralizer_set (largeEvenProjEquiv hK) {TvCore.uZ hK}]
   simp
 
 theorem TvCore.pCoreOf_centralizer_tZero_eq_map_Q (hK : Nat.card K = 4) :
@@ -1067,7 +1016,7 @@ theorem TvCore.bar_commutator_scalar (hK : Nat.card K = 4) (x x' : Fin 6 → K) 
 theorem TvCore.tvAdm_zero_of_bar_eq_self (hK : Nat.card K = 4) {t : K}
     (ht : (fieldDataFour hK).bar t = t) :
     CFSG.SeitzReduction.UnitaryPilot.TvAdm (fieldDataFour hK) (0 : Fin 6) 1 0 t := by
-  have := charP_two_of_card_four hK
+  have := charP_two_of_card_four_B42 hK
   refine ⟨rfl, rfl, ?_⟩
   rw [CFSG.SeitzReduction.UnitaryPilot.tvBar_zero, zero_dotProduct, ht]
   exact CharTwo.add_self_eq_zero t
@@ -1093,9 +1042,9 @@ theorem TvCore.commutator_tvESU (hK : Nat.card K = 4)
     (by decide : (0 : Fin 6) ≠ 1) ?_ ?_ _ _
   · rw [zero_add, add_comm]
   · simp only [CFSG.SeitzReduction.UnitaryPilot.tvBar_zero, zero_dotProduct, add_assoc]
-    have h2 : (2 : K) = 0 := two_eq_zero hK
+    have h2 : (2 : K) = 0 := two_eq_zero_of_natCard hK
     linear_combination
-      -(CFSG.SeitzReduction.UnitaryPilot.tvBar (fieldDataFour hK) x' ⬝ᵥ x) * two_eq_zero hK
+      -(CFSG.SeitzReduction.UnitaryPilot.tvBar (fieldDataFour hK) x' ⬝ᵥ x) * two_eq_zero_of_natCard hK
 
 theorem TvCore.commutator_Q_le_zpowers (hK : Nat.card K = 4) :
     ⁅TvCore.Q hK, TvCore.Q hK⁆ ≤ Subgroup.zpowers (TvCore.uZ hK) := by
@@ -1453,7 +1402,7 @@ noncomputable def TvCore.V (hK : Nat.card K = 4)
   neg_mem' := by
     intro x hx
     obtain ⟨hxsupp, s, hxs, hxY⟩ := hx
-    have := charP_two_of_card_four hK
+    have := charP_two_of_card_four_B42 hK
     have hneg : (-x : Fin 6 → K) = x := by
       ext i
       exact (eq_neg_of_add_eq_zero_left (CharTwo.add_self_eq_zero (x i))).symm
@@ -1637,7 +1586,7 @@ theorem TvCore.W_eq_bot_or_top (hK : Nat.card K = 4)
     (hY₂ : Y ≤ TvCore.Q hK) :
     TvCore.W hK Y = ⊥ ∨ TvCore.W hK Y = ⊤ := by
   have : Finite K := Nat.finite_of_card_ne_zero (by rw [hK]; norm_num)
-  have : CharP K 2 := charP_two_of_card_four hK
+  have : CharP K 2 := charP_two_of_card_four_B42 hK
   let σ : K ≃+* K := CFSG.LieType.BorelTits.unitaryInvolution K 2 1
   have hσ : CFSG.ClassicalGroups.Unitary.IsUnitaryInvolution σ :=
     CFSG.ClassicalGroups.Unitary.isUnitaryInvolution_unitaryInvolution
@@ -1740,7 +1689,7 @@ theorem TvCore.E_mul_E_inv_mem_zpowers (hK : Nat.card K = 4)
         (CFSG.SeitzReduction.UnitaryPilot.tvESU (fieldDataFour hK)
           (by decide : (0 : Fin 6) ≠ 1) x s0 hxs0))⁻¹ ∈
       Subgroup.zpowers (TvCore.uZ hK) := by
-  have := charP_two_of_card_four hK
+  have := charP_two_of_card_four_B42 hK
   let T : K := CFSG.SeitzReduction.UnitaryPilot.tvBar (fieldDataFour hK) x ⬝ᵥ x
   let t : K := s + (fieldDataFour hK).bar s0 + T
   have hT : (fieldDataFour hK).bar T = T := by
@@ -1752,7 +1701,7 @@ theorem TvCore.E_mul_E_inv_mem_zpowers (hK : Nat.card K = 4)
     have hEq : s + (fieldDataFour hK).bar s0 =
         (fieldDataFour hK).bar s + s0 := by
       linear_combination (hxs.2.2 - hxs0.2.2) +
-        ((fieldDataFour hK).bar s0 - (fieldDataFour hK).bar s) * two_eq_zero hK
+        ((fieldDataFour hK).bar s0 - (fieldDataFour hK).bar s) * two_eq_zero_of_natCard hK
     dsimp [t]
     rw [map_add, map_add, CFSG.LocalAnalysis.ComponentInitial.UnitaryFieldData.bar_bar, hT, hEq]
   have hprod : CFSG.SeitzReduction.UnitaryPilot.tvESU (fieldDataFour hK)
@@ -1784,7 +1733,7 @@ theorem TvCore.eq_or_eq_of_le_Q (hK : Nat.card K = 4)
     (hY₂ : Y ≤ TvCore.Q hK)
     (hXY : X ≤ Subgroup.normalizer (Y : Set _)) :
     Y = Subgroup.zpowers (TvCore.uZ hK) ∨ Y = TvCore.Q hK := by
-  have := charP_two_of_card_four hK
+  have := charP_two_of_card_four_B42 hK
   have hW := TvCore.W_eq_bot_or_top hK hXC hXc hXQ hXY hY₁ hY₂
   rcases hW with hW | hW
   · left
@@ -1941,17 +1890,6 @@ theorem TvCore.eq_or_eq_of_le_pCoreOf_centralizer_tZero (hK : Nat.card K = 4)
       rw [← h, Subgroup.map_map]
       simp
     rw [hYmap, ← TvCore.pCoreOf_centralizer_tZero_eq_map_Q hK]
-
-theorem eq_or_eq_of_le_pCoreOf_centralizer_tZero (hK : Nat.card K = 4)
-    {X Y : Subgroup (LargeEvenProj (LargeEvenSUGroup (Fin 6) K (2 ^ 1)))}
-    (hX : X ≤ Subgroup.centralizer {tZero hK}) (hXc : Nat.card X = 25920)
-    (hXQ : X ⊓ pCoreOf 2 (Subgroup.centralizer {tZero hK}) = ⊥)
-    (hY₁ : Subgroup.zpowers (tZero hK) ≤ Y)
-    (hY₂ : Y ≤ pCoreOf 2 (Subgroup.centralizer {tZero hK}))
-    (hXY : X ≤ Subgroup.normalizer
-      (Y : Set (LargeEvenProj (LargeEvenSUGroup (Fin 6) K (2 ^ 1))))) :
-    Y = Subgroup.zpowers (tZero hK) ∨ Y = pCoreOf 2 (Subgroup.centralizer {tZero hK}) := by
-  exact TvCore.eq_or_eq_of_le_pCoreOf_centralizer_tZero hK hX hXc hXQ hY₁ hY₂ hXY
 
 noncomputable abbrev TvCore.diagTwoU [Finite K] {ω : K} {i j : Fin 6} (hω : ω ^ 2 + ω + 1 = 0)
     (hij : i ≠ j) : CFSG.ClassicalGroups.UnitaryFlag.unitarySU 2 1 K 6 :=
@@ -2184,14 +2122,6 @@ theorem TvCore.centralizer_inf_Q (hK : Nat.card K = 4) :
           (by decide : (0 : Fin 6) ≠ 1) (CFSG.SeitzReduction.UnitaryPilot.tvAdm_one
             (fieldDataFour hK) 0 1))
 
-theorem TvCore.map_zpowers {G H : Type*} [Group G] [Group H] (e : G ≃* H) (g : G) :
-    (Subgroup.zpowers g).map e.toMonoidHom = Subgroup.zpowers (e g) := by
-  apply le_antisymm
-  · rw [Subgroup.map_le_iff_le_comap, Subgroup.zpowers_le, Subgroup.mem_comap]
-    exact Subgroup.mem_zpowers (e g)
-  · rw [Subgroup.zpowers_le]
-    exact Subgroup.mem_map_of_mem _ (Subgroup.mem_zpowers g)
-
 theorem TvCore.torU_eq_map (hK : Nat.card K = 4) :
     CFSG.StandardType.USixTwo.torU K =
       (TvCore.torU hK).map (largeEvenProjEquiv hK).toMonoidHom := by
@@ -2217,7 +2147,7 @@ theorem TvCore.centralizer_inf_pCoreOf_centralizer_tZero (hK : Nat.card K = 4) :
       (↑(TvCore.torU hK ⊓ TvCore.C hK) : Set _)) ⊓
     Subgroup.map (largeEvenProjEquiv hK).toMonoidHom (TvCore.Q hK) =
     Subgroup.zpowers (tZero hK)
-  rw [← TvCore.map_centralizer_bijective (largeEvenProjEquiv hK)
+  rw [← map_centralizer_set (largeEvenProjEquiv hK)
     ((TvCore.torU hK ⊓ TvCore.C hK : Subgroup _) : Set _)]
   rw [Subgroup.coe_inf]
   show Subgroup.map (largeEvenProjEquiv hK).toMonoidHom
@@ -2231,16 +2161,10 @@ theorem TvCore.centralizer_inf_pCoreOf_centralizer_tZero (hK : Nat.card K = 4) :
       (Subgroup.centralizer ((TvCore.torU hK ⊓ TvCore.C hK : Subgroup _) : Set _) ⊓
         TvCore.Q hK) = Subgroup.zpowers (tZero hK)
   rw [TvCore.centralizer_inf_Q hK]
-  rw [TvCore.map_zpowers]
+  rw [map_zpowers_mulEquiv]
   rw [show tZero hK = (largeEvenProjEquiv hK) (TvCore.uZ hK) from by
     rw [TvCore.uZ]
     exact tZero_eq_largeEvenProjEquiv_stdTransvection hK]
-
-theorem centralizer_inf_pCoreOf_centralizer_tZero (hK : Nat.card K = 4) :
-    Subgroup.centralizer ((torU K ⊓ Subgroup.centralizer {tZero hK} : Subgroup _) :
-        Set (LargeEvenProj (LargeEvenSUGroup (Fin 6) K (2 ^ 1)))) ⊓
-      pCoreOf 2 (Subgroup.centralizer {tZero hK}) = Subgroup.zpowers (tZero hK) := by
-  exact TvCore.centralizer_inf_pCoreOf_centralizer_tZero hK
 
 theorem card_blockFourU (hK : Nat.card K = 4) : Nat.card (blockFourU hK) = 25920 := by
   rw [blockFourU_eq_map_blockSU]

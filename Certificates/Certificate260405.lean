@@ -4,6 +4,8 @@ public import Certificates.Data.SmithB45MatM12ClsData
 import Certificates.Kernel.OddSylow.M12
 import CFSG.Certificates.Kernel.OddSylowClasses
 import CFSG.Sporadic.Schreier.MathieuOddCoreCentral
+import CFSG.Mathlib.Data.Nat.Factorization.Defs
+import CFSG.Shared.Mathlib.Data.Nat.Factorization.Defs
 
 open CFSG.Quasithin.B45Mat.M12 CFSG.Sporadic.Schreier CFSG.Sporadic.Mathieu CFSG.KD.OddSyl
   CFSG.KS.OddSyl CertificateChecks.KernelOddSyl.M12 CFSG.GroupTheory.SylowOddClasses
@@ -50,25 +52,23 @@ theorem syl : ∀ p ∈ [3, 5, 11],
   rcases hp with rfl | rfl | rfl
   exacts [os12Syl3, os12Syl5, os12Syl11]
 
-theorem card12 : Nat.card CFSG.Blueprint.NativeSporadic.M12 = 95040 := card_M12
-
 theorem hcard : ∀ p ∈ [3, 5, 11], (if p = 3 then 27 else p) =
     p ^ (Nat.card CFSG.Blueprint.NativeSporadic.M12).factorization p := by
   intro p hp
-  rw [card12]
+  rw [CFSG.Sporadic.Mathieu.card_M12]
   simp only [List.mem_cons, List.not_mem_nil, or_false] at hp
   rcases hp with rfl | rfl | rfl
-  · rw [show 95040 = 3 ^ 3 * 3520 by norm_num, factorization_pow_mul (by norm_num) (by norm_num)]
+  · rw [show 95040 = 3 ^ 3 * 3520 by norm_num, CFSG.factorization_pow_mul (by norm_num) (by norm_num)]
     rfl
-  · rw [show 95040 = 5 ^ 1 * 19008 by norm_num, factorization_pow_mul (by norm_num) (by norm_num)]
+  · rw [show 95040 = 5 ^ 1 * 19008 by norm_num, CFSG.factorization_pow_mul (by norm_num) (by norm_num)]
     rfl
-  · rw [show 95040 = 11 ^ 1 * 8640 by norm_num, factorization_pow_mul (by norm_num) (by norm_num)]
+  · rw [show 95040 = 11 ^ 1 * 8640 by norm_num, CFSG.factorization_pow_mul (by norm_num) (by norm_num)]
     rfl
 
 theorem hodd : ∀ q, q.Prime → q ∣ Nat.card CFSG.Blueprint.NativeSporadic.M12 → q ≠ 2 →
     q ∈ [3, 5, 11] := by
   intro q hq hd h2
-  rw [card12, show 95040 = [2, 2, 2, 2, 2, 2, 3, 3, 3, 5, 11].prod by norm_num] at hd
+  rw [CFSG.Sporadic.Mathieu.card_M12, show 95040 = [2, 2, 2, 2, 2, 2, 3, 3, 3, 5, 11].prod by norm_num] at hd
   have := mem_of_prime_dvd_prod hq (by decide) hd
   simp only [List.mem_cons, List.not_mem_nil, or_false] at this ⊢
   omega

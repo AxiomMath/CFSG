@@ -12,8 +12,7 @@ namespace CFSG.LocalAnalysis.EvenBN.U4
 
 open Subgroup CFSG.Open CFSG.LocalAnalysis CFSG.LocalAnalysis.ComponentInitial
   CFSG.ClassicalGroups.UnitaryFlag CFSG.LocalAnalysis.ComponentInitial.UnitaryHigher
-open CFSG.LocalAnalysis.EvenBN.Common (prodFactorOne prodFactorTwo mem_normalizer_sup
-  mem_normalizer_inf)
+open CFSG.LocalAnalysis.EvenBN.Common (prodFactorOne prodFactorTwo)
 open scoped MatrixGroups
 
 namespace Setting
@@ -78,7 +77,7 @@ theorem U_le_RG (hS : Setting h L η t Q T) :
 theorem E_le_centerIn_U (hS : Setting h L η t Q T) :
     miyamotoEG h L η Q ≤ CFSG.centerIn (miyamotoF1G h L η t ⊔ (𝓦 ⊓ prodFactorOne ψ)) := by
   intro e he
-  refine mem_inf.2 ⟨mem_sup_left (hS.E_le_F1 he), mem_centralizer_iff.2 fun y hy => ?_⟩
+  refine mem_inf.2 ⟨Subgroup.mem_sup_left (hS.E_le_F1 he), mem_centralizer_iff.2 fun y hy => ?_⟩
   exact (mem_centralizer_iff.1 (hS.RG_le_centralizer_E (hS.U_le_RG hy)) e he).symm
 
 theorem centerIn_U_le_F1 (hS : Setting h L η t Q T) :
@@ -157,7 +156,7 @@ theorem X2_le_normalizer_U (hS : Setting h L η t Q T) :
     prodFactorTwo ψ ≤
       normalizer ((miyamotoF1G h L η t ⊔ (𝓦 ⊓ prodFactorOne ψ) : Subgroup G) : Set G) := by
   intro x hx
-  refine mem_normalizer_sup (hS.M1_le_normalizer_F1 (Common.prodFactorTwo_le ψ hx)) ?_
+  refine BenderSuzuki.PFchapter2.chapter2_claim15_mem_normalizer_sup_of_normalizes (hS.M1_le_normalizer_F1 (Common.prodFactorTwo_le ψ hx)) ?_
   have hc : ∀ w ∈ 𝓦 ⊓ prodFactorOne ψ, w * x = x * w := fun w hw =>
     (mem_centralizer_iff.1 (Common.prodFactorTwo_le_centralizer ψ hx) w (mem_inf.1 hw).2)
   rw [mem_normalizer_iff]

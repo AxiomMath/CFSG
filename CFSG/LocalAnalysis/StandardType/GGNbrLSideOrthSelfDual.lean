@@ -60,7 +60,7 @@ theorem ggNbrLSideOrth_selfDual_type {K : Type} [Field K] [Finite K] {V : Type} 
     by_contra hlt
     have hpos : 0 < primaryMultiplicity x.toLinearMap h := hx.primaryMultiplicity_pos hh
     have h1 : primaryMultiplicity x.toLinearMap h = 1 := by omega
-    exact ne_bot_of_isQuasisimple hq (hx.specialBlock_eq_bot_of_finrank_eq_one hh h1)
+    exact LocalAnalysis.RankThreeTheoremC.Generic41Spor.a10t1_sub_quasi_ne_bot hq (hx.specialBlock_eq_bot_of_finrank_eq_one hh h1)
   set m : ℕ := primaryMultiplicity x.toLinearMap h with hm_def
   have hm2 : 2 ≤ m := by omega
   obtain ⟨hdeg, b, hb⟩ :=

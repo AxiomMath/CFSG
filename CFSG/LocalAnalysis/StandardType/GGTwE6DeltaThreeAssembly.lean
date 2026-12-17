@@ -7,6 +7,7 @@ import CFSG.LocalAnalysis.StandardType.GGTwE6DeltaThreeCases
 import CFSG.LocalAnalysis.StandardType.GGTwE6DeltaThreeCenter
 import CFSG.LocalAnalysis.StandardType.GGTwE6DeltaThreePure
 import CFSG.LocalAnalysis.StandardType.GGTwE6DeltaThreeReduce
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
 
 public section
 

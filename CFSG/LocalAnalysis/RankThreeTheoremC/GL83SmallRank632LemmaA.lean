@@ -6,6 +6,8 @@ import CFSG.LocalAnalysis.RankThreeTheoremC.GL83SmallRank632NearCyclic
 import CFSG.LocalAnalysis.RankThreeTheoremC.GL83SmallRank632SzSylow
 import CFSG.LocalAnalysis.RankThreeTheoremC.GL83SmallRank632Factors
 import CFSG.RankThree.PartTwo.KFacts.KP7Suzuki
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
 
 public section
 
@@ -35,21 +37,6 @@ private theorem lemmaA_pow_eq_one_of_mem_closure {G : Type*} [Group G] {a c : G}
     rw [huv.mul_pow, ihu, ihv, one_mul]
   | inv u hu ihu => rw [inv_pow, ihu, inv_one]
 
-private theorem lemmaA_mem_normalizer_of_map_conj_eq {G : Type*} [Group G] {H : Subgroup G}
-    {y : G} (h : H.map (MulAut.conj y).toMonoidHom = H) : y ∈ normalizer (H : Set G) := by
-  rw [mem_normalizer_iff]
-  intro u
-  constructor
-  · intro hu
-    rw [← h]
-    exact ⟨u, hu, rfl⟩
-  · intro hu
-    rw [← h] at hu
-    obtain ⟨v, hv, hvu⟩ := hu
-    have hvu' : v = u := by
-      simpa [MulAut.conj_apply] using hvu
-    rwa [← hvu']
-
 private theorem lemmaA_false_of_embedding {Y : Type} [Group Y]
     [Finite Y] {N : Subgroup Y} {x : Y}
     (hnear : ∀ Q : Subgroup Y, Q ≤ N → IsPGroup 2 Q → (∀ q ∈ Q, x * q = q * x) →
@@ -74,7 +61,7 @@ private theorem lemmaA_mem_normalizer {Y : Type} [Group Y]
   by_contra hxi
   obtain ⟨f, hf⟩ := hSz i
   obtain ⟨δ, hδ, hδN, hδx⟩ :=
-    hS.exists_diagonal hx (i := i) fun h => hxi (lemmaA_mem_normalizer_of_map_conj_eq h)
+    hS.exists_diagonal hx (i := i) fun h => hxi (mem_normalizer_of_map_conj_eq' h)
   exact lemmaA_false_of_embedding hnear hf δ hδ hδN hδx
 
 private theorem lemmaA_mem_of_conj_eq {Y : Type*} [Group Y] {K : Subgroup Y} (hK : K.Normal)
@@ -181,7 +168,7 @@ private theorem lemmaA_false_of_simple {Y : Type} [Group Y]
       NearCyclic Q)
     (hO3 : ∀ K : Subgroup Y, K.Normal → K.index ≠ 3) : False := by
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
-  have : Finite (MulAut H) := CFSG.RankThree.PartTwo.KFacts.KP7.finite_mulAut H
+  have : Finite (MulAut H) := finite_mulAut_of_finite H
   have hα1 : (MulAut.conjNormal x : MulAut H) ≠ 1 := by
     intro h1
     refine lemmaA_false_of_embedding hnear hf H.subtype H.subtype_injective (fun s => s.2)

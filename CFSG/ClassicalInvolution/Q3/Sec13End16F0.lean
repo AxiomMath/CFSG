@@ -63,7 +63,6 @@ public import CFSG.ClassicalInvolution.Q3.TL4SepAlphaB
 public import CFSG.ClassicalInvolution.SmallCases.A7T22Setup
 public import CFSG.ClassicalInvolution.SmallCases.Hat2A7S7
 public import CFSG.ClassicalInvolution.SmallCases.Hat2A7S7E0
-public import CFSG.Foundations
 public import CFSG.Goldschmidt.Steps.G310Core2
 public import CFSG.Goldschmidt.Steps.G37Core
 public import CFSG.Goldschmidt75.TheoremB
@@ -74,10 +73,8 @@ public import CFSG.LocalAnalysis.ComponentClassification.AschbacherStrongEmbeddi
 public import CFSG.LocalAnalysis.ComponentClassification.AschbacherStrongEmbeddingThreeOne
 public import CFSG.LocalAnalysis.ComponentClassification.AschbacherTheorem3WeakClosure
 public import CFSG.LocalAnalysis.ComponentClassification.CatalogueBHigherLinearFieldDeterminant
-public import CFSG.LocalAnalysis.EvenSmallLie.OmegaEight.NativeCheckBase
 public import CFSG.LocalAnalysis.ProperTwoGeneratedCore.AschbacherCanonicalRemaining
 public import CFSG.LocalAnalysis.ProperTwoGeneratedCore.ExceptionalEightPlaneCentralizer
-public import CFSG.Permutation.BurnsideSchur
 public import CFSG.Sporadic.Schreier.J4SNoCompCover
 public import CFSG.Timmesfeld.Moufang.Three
 import CFSG.ClassicalInvolution.Q3.TL3T42
@@ -94,6 +91,7 @@ import CFSG.ClassicalInvolution.Q3.TL4Mdl117GSpan
 import CFSG.ClassicalInvolution.Q3.TL4Mdl117Gen
 import CFSG.ClassicalInvolution.Q3.TL4ModelFacts
 import CFSG.ClassicalInvolution.Q3.TL4SecIdE2A
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
 
 public section
 
@@ -105,23 +103,6 @@ open CFSG.ClassicalInvolution.Q3.TC.Thin hiding centMembers
 open scoped Pointwise
 
 variable {G : Type} [Group G] [Finite G]
-
-theorem conjSub_eq_self_of_commute {Q : Type*} [Group Q] {g : Q} {B : Subgroup Q}
-    (h : ∀ y ∈ B, g * y = y * g) : conjSub g B = B := by
-  ext y
-  rw [mem_conjSub_iff]
-  constructor
-  · intro hw
-    have h1 : g * (g⁻¹ * y * g) = (g⁻¹ * y * g) * g := h _ hw
-    have h2 : y * g = g⁻¹ * y * g * g := by rw [← h1]; group
-    have e : g⁻¹ * y * g = y := (mul_right_cancel h2).symm
-    rwa [e] at hw
-  · intro hy
-    have e : g⁻¹ * y * g = y := by
-      calc g⁻¹ * y * g = g⁻¹ * (y * g) := by group
-        _ = g⁻¹ * (g * y) := by rw [h y hy]
-        _ = y := by group
-    rwa [e]
 
 namespace EndHyp
 
@@ -148,7 +129,7 @@ theorem mem_omegaNbr_of_map_comm (h : EndHyp Ω) {P : Set (Subgroup G)} (hP : P 
     have hφx : φ ⟨x, hxX⟩ ∈ (M.subgroupOf (pSpan P)).map φ :=
       ⟨⟨x, hxX⟩, Subgroup.mem_subgroupOf.mpr hx, rfl⟩
     rw [e1, AscQuot.map_conjSub]
-    exact conjSub_eq_self_of_commute fun y hy => hc _ hφx y hy
+    exact TC.Thin.conjSub_eq_of_comm fun y hy => hc _ hφx y hy
   exact ⟨hP hM, hne, M, TC.mem_RSet_of_isPGroup (hP hM) (h.thmD.two M (hP hM)), le_rfl, hN⟩
 
 omit [Finite G] in
@@ -402,7 +383,7 @@ theorem le_sup_of_e8Struct (h : EndHyp Ω) {a : G} {R R' : Subgroup G} {r : G}
   have hΩ := h.thmD.hyp
   have hcomm : ∀ x ∈ R, ∀ y ∈ R', x * y = y * x := s.commutes h
   have hnormR' : R' ≤ Subgroup.normalizer (R : Set G) :=
-    PhilipHall.Frame.TwinThin.E8.le_normalizer_of_commute hcomm
+    LocalAnalysis.WeakClosure81.W183K3.w183K3Dyn_le_normalizer_of_comm hcomm
   have hrE : r ∈ E := by
     obtain ⟨Q, hQn, hQ2, hrQ⟩ := h.thmD.inO2 R hR.1 r s.isInv
     refine hE.core (Q ⊓ pSpan (centMembers Ω a)) inf_le_right (fun x hx q hq => ?_)
@@ -520,7 +501,7 @@ theorem false_of_e8Struct (h : EndHyp Ω) {a : G} {R R' : Subgroup G} {r : G}
   obtain ⟨hrE, hES⟩ := h.le_sup_of_e8Struct s hR hR' hE
   have hEN : E ≤ Subgroup.normalizer (R : Set G) :=
     hES.trans (sup_le Subgroup.le_normalizer
-      (PhilipHall.Frame.TwinThin.E8.le_normalizer_of_commute (s.commutes h)))
+      (LocalAnalysis.WeakClosure81.W183K3.w183K3Dyn_le_normalizer_of_comm (s.commutes h)))
   set C := Subgroup.centralizer ({r} : Set G) ⊓ X with hC
   have hCX : C ≤ X := inf_le_right
   obtain ⟨θ, hθ, x₀, hx₀⟩ := h.exists_swapHom s hR hR' hone
@@ -561,8 +542,8 @@ theorem false_of_e8Struct (h : EndHyp Ω) {a : G} {R R' : Subgroup G} {r : G}
     Sec6Gen.isQuatSub_of_mem_RSet hΩ (TC.mem_RSet_of_isPGroup hR.1 (h.thmD.two R hR.1))
   obtain ⟨i, j, hi, hj, hii, hjj, hji, -⟩ := exists_q8_gen s.isInv hq (h.card_eq_eight hR.1)
   have hRX : R ≤ X := le_pSpan hR
-  have hir : i * r = r * i := isUniqueInvolution_comm s.isInv hi
-  have hjr : j * r = r * j := isUniqueInvolution_comm s.isInv hj
+  have hir : i * r = r * i := comm_uniqueInvolution s.isInv hi
+  have hjr : j * r = r * j := comm_uniqueInvolution s.isInv hj
   have hiC : i ∈ C := ⟨Subgroup.mem_centralizer_singleton_iff.mpr hir, hRX hi⟩
   have hjC : j ∈ C := ⟨Subgroup.mem_centralizer_singleton_iff.mpr hjr, hRX hj⟩
   have hijij : i * j * (i * j) = r := by

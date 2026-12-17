@@ -24,14 +24,6 @@ theorem members_conj {k : Fin 3} {g : AE6Om} (hg : g ∈ ae6ModelV k) :
   have : (g⁻¹ * h)⁻¹ * (g⁻¹ * x * g) * (g⁻¹ * h) = h⁻¹ * x * h := by group
   rw [this]
 
-theorem aut_ae6Word {τ : MulAut AE6Om} {π : Fin 8 → Fin 8}
-    (hτ : ∀ i, τ (A6.curtisGen i) = A6.curtisGen (π i)) (w : List (Fin 8)) :
-    τ (ae6Word w) = ae6Word (w.map π) := by
-  unfold ae6Word
-  rw [← MulEquiv.coe_toMonoidHom, map_list_prod, List.map_map, List.map_map]
-  congr 1
-  exact List.map_congr_left fun i _ => hτ i
-
 theorem aut_K_eq {τ : MulAut AE6Om} {c : AE6Om} (h : ∀ s : Fin 2, τ (ae6Word (ae6KWord ⟨s.val, by omega⟩)) ∈
     conjSub c ae6ModelK) : ∀ y, y ∈ ae6ModelK ↔ τ y ∈ conjSub c ae6ModelK := by
   have hle : ae6ModelK.map τ.toMonoidHom ≤ conjSub c ae6ModelK := by

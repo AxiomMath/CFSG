@@ -7,6 +7,11 @@ public import CFSG.ClassicalInvolution.AschTight.Sec71Good2
 public import CFSG.ClassicalInvolution.AschTight.Sec71Orbit
 public import CFSG.ClassicalInvolution.Asc77.AscT7DPerm
 public import CFSG.ClassicalInvolution.Q3.Q3T7P25A02
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -109,7 +114,7 @@ theorem exists_cent_ne {K K' : Subgroup G} {z : G} (hs : Hyp23Setting Ω K K' z)
   obtain ⟨x₀, hx₀, o₀⟩ := AscP1Nine3.exists_orderOf_four_of_four_le hs'.hz inf_le_left h2
     (by rw [← hRW]; exact h4)
   have hzdW : g * z * g⁻¹ ∈ W := by
-    rw [← T7A.sq_eq_of_orderOf_four hs'.hz hx₀.1 o₀]
+    rw [← Uniform.U4.mul_self_eq_of_orderOf_four hs'.hz hx₀.1 o₀]
     exact W.mul_mem hx₀.2 hx₀.2
   obtain ⟨S₁, R₁, R₁', hWS₁, hR₁, hR₁', hR₁S, hR₁'S⟩ := exists_sylow_frame hs' hW hzdW
   have hK₁' : conjSub g K' ∈ Ω := hΩ.conjInvariant g K' hs.hK'.1
@@ -167,7 +172,7 @@ theorem DData.conj (hΩ : Asc77.HypOmegaMod Ω) (hd : DData Ω W R K u r z) {g :
     DData Ω W (conjSub g R) (conjSub g K) (g * u * g⁻¹) (g * r * g⁻¹) (g * z * g⁻¹) := by
   have hgW : conjSub g W = W := mem_normalizer_iff_conjSub_eq.mp hg
   have hU : conjSub g (Subgroup.zpowers u) = Subgroup.zpowers (g * u * g⁻¹) :=
-    AscL62.conjSub_zpowers_eq g u
+    ExactLayer.conjSub_zpowers g u
   refine ⟨hΩ.conjInvariant g K hd.memK, hd.sylow.conj g, ⟨RSet.conj hΩ.conjInvariant hd.memD.1 g,
     hgW ▸ Sec7.conjSub_le_normalizer hd.memD.2 g⟩, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_,
     ?_, ?_⟩
@@ -178,14 +183,14 @@ theorem DData.conj (hΩ : Asc77.HypOmegaMod Ω) (hd : DData Ω W R K u r z) {g :
     exact USet.conj hΩ.conjInvariant hd.memU g
   · rw [← hgW]
     exact Sec7.conjSub_le_normalizer hd.le_normalizer g
-  · rw [orderOf_conj', natCard_conjSub]
+  · rw [Asc77.orderOf_conj_mul_inv_eq, natCard_conjSub]
     exact hd.card
-  · rw [orderOf_conj']
+  · rw [Asc77.orderOf_conj_mul_inv_eq]
     exact hd.orderOf_eq
-  · rw [orderOf_conj']
+  · rw [Asc77.orderOf_conj_mul_inv_eq]
     exact hd.four_le
   · exact hd.uinv.conj g
-  · rw [orderOf_conj', conj_pow, hd.z_eq]
+  · rw [Asc77.orderOf_conj_mul_inv_eq, conj_pow, hd.z_eq]
   · exact conj_mem_conjSub hd.r_mem
   · rw [← hU, mem_conjSub_iff]
     intro h
@@ -238,8 +243,8 @@ theorem frame_fixed (c : Q3CL.Thompson.Ctx Ω W) (ρ ρ' ρ₃ : Thompson.Rep Ω
       ρ.r * (u₁ * j) * ρ.r⁻¹ = u₁ * j ∧ ρ'.r * (u₁ * j) * ρ'.r⁻¹ = u₁ * j ∧
       ρ₃.r * (u₁ * j) * ρ₃.r⁻¹ = u₁ * j := by
   have hWab := c.comm_W
-  have hbb : b * b = z := T7A.sq_eq_of_orderOf_four hz hb.1 ob
-  have hb'b' : b' * b' = z := T7A.sq_eq_of_orderOf_four hz' hb'.1 ob'
+  have hbb : b * b = z := Uniform.U4.mul_self_eq_of_orderOf_four hz hb.1 ob
+  have hb'b' : b' * b' = z := Uniform.U4.mul_self_eq_of_orderOf_four hz' hb'.1 ob'
   have hz2 : z * z = 1 := hz.sq
   have hjW : j ∈ ρ₃.K ⊓ W :=
     Q3CL.Thompson.uniqueInvolution_mem_W c.hΩ c.hW ρ₃.hK ρ₃.hR ρ₃.hRK hj
@@ -490,7 +495,7 @@ theorem conj_eq_of_four_dvd (hΩ : Asc77.HypOmegaMod Ω) (hd : DData Ω W R K u 
     apply hzj
     rw [eq_inv_of_mul_eq_one_left h, inv_eq_of_mul_eq_one_right hd.uinv.sq]
   have hx4 : x ^ 4 = 1 := by
-    have hob : orderOf (v * u ^ i) = orderOf u := by rw [← hi, orderOf_conj', hNv]
+    have hob : orderOf (v * u ^ i) = orderOf u := by rw [← hi, Asc77.orderOf_conj_mul_inv_eq, hNv]
     rw [hx, ← pow_mul, show m * 4 = orderOf u by omega, ← hob, pow_orderOf_eq_one]
   have hord : orderOf x = 4 := by
     have hdvd : orderOf x ∣ 4 := orderOf_dvd_of_pow_eq_one hx4
@@ -557,15 +562,15 @@ theorem braid_of_conj_eq [hcl : Fact (Q3CL.ClassicalClause Ω)] (hΩ : Asc77.Hyp
         (Subgroup.inv_mem _ hd.r_normW)
   have hLE : conjSub t R ≤ Subgroup.normalizer ((OCW W : Subgroup G) : Set G) :=
     fun x hx => Sec7.normalizer_le_normalizer_OCW W (hdL.memD.2 hx)
-  obtain ⟨ρ', hρ', x, hx, he⟩ := exists_mul_of_mem_sup hLE (hkey hmem)
+  obtain ⟨ρ', hρ', x, hx, he⟩ := mem_sup_decomp hLE (hkey hmem)
   rw [mem_conjSub_iff] at hρ'
   rcases hd.cover _ hρ' with hU | ⟨c, hc, hce⟩
   · exfalso
     have hρY : ρ' ∈ Y₀ := by
-      have := conj_mem_of_mem_normalizer htN (U_le_Y₀ u v W hU)
+      have := conj_mem_of_mem_normalizer' htN (U_le_Y₀ u v W hU)
       rwa [show t * (t⁻¹ * ρ' * t) * t⁻¹ = ρ' by group] at this
     have htY : t ∈ Y₀ := by
-      have := conj_mem_of_mem_normalizer (Subgroup.inv_mem _ hrN)
+      have := conj_mem_of_mem_normalizer' (Subgroup.inv_mem _ hrN)
         (Y₀.mul_mem hρY (Subgroup.mem_sup_right hx))
       rwa [← he, show r⁻¹ * (r * t * r⁻¹) * r⁻¹⁻¹ = t by group] at this
     have h1 := Y₀_comm_v hWc hd.u_memW hd'.u_memW htY
@@ -576,8 +581,8 @@ theorem braid_of_conj_eq [hcl : Fact (Q3CL.ClassicalClause Ω)] (hΩ : Asc77.Hyp
       rw [he']
       group
     refine ⟨(t * c * t⁻¹)⁻¹ * ((r * t * r) * ((x * z)⁻¹ * j) * (r * t * r)⁻¹), ?_, ?_⟩
-    · refine Y₀.mul_mem (Y₀.inv_mem (conj_mem_of_mem_normalizer htN (U_le_Y₀ u v W hc)))
-        (conj_mem_of_mem_normalizer (Subgroup.mul_mem _ (Subgroup.mul_mem _ hrN htN) hrN)
+    · refine Y₀.mul_mem (Y₀.inv_mem (conj_mem_of_mem_normalizer' htN (U_le_Y₀ u v W hc)))
+        (conj_mem_of_mem_normalizer' (Subgroup.mul_mem _ (Subgroup.mul_mem _ hrN htN) hrN)
           (Y₀.mul_mem (Y₀.inv_mem (Y₀.mul_mem (Subgroup.mem_sup_right hx) (U_le_Y₀ u v W hd.z_mem)))
             (V_le_Y₀ u v W hd'.z_mem)))
     · rw [h1, ← hd.sq_r, ← hd'.sq_r]
@@ -783,7 +788,7 @@ theorem c24_2_of_frame [IsSimpleGroup G] {K K' : Subgroup G} {S : Sylow 2 G}
     rw [hKm] at this
     exact (hj.eq this).symm
   have hbinv : b⁻¹ = z * b := by
-    have hbb : b * b = z := T7A.sq_eq_of_orderOf_four hz hb.1 ob
+    have hbb : b * b = z := Uniform.U4.mul_self_eq_of_orderOf_four hz hb.1 ob
     exact (eq_inv_of_mul_eq_one_left (by rw [mul_assoc, hbb, hz.sq])).symm
   rcases hu₁ with hu₁ | hu₁
   · refine ⟨m⁻¹, Subgroup.inv_mem _ hm, ?_⟩
@@ -905,8 +910,8 @@ theorem c24_setupU : C24_setupU := by
   have hR'S : T ⊓ K' ≤ (S : Subgroup G) := inf_le_left.trans hTS
   obtain ⟨x₁, hx₁, o₁⟩ := T7C.exists_orderOf_four_mem_inf hΩ hW hWS hK hR hRS hz
   obtain ⟨x₂, hx₂, o₂⟩ := T7C.exists_orderOf_four_mem_inf hΩ hW hWS hK' hR' hR'S hz'
-  have s₁ : x₁ * x₁ = z := T7A.sq_eq_of_orderOf_four hz hx₁.1 o₁
-  have s₂ : x₂ * x₂ = z := T7A.sq_eq_of_orderOf_four hz' hx₂.1 o₂
+  have s₁ : x₁ * x₁ = z := Uniform.U4.mul_self_eq_of_orderOf_four hz hx₁.1 o₁
+  have s₂ : x₂ * x₂ = z := Uniform.U4.mul_self_eq_of_orderOf_four hz' hx₂.1 o₂
   have hc : x₁ * x₂ = x₂ * x₁ := hWab x₁ hx₁.2 x₂ hx₂.2
   have hx₁₂ : x₁ ∈ K ⊓ W := ⟨hx₁.1, hx₁.2⟩
   have hx₂₂ : x₂ ∈ K' ⊓ W := ⟨hx₂.1, hx₂.2⟩

@@ -5,6 +5,10 @@ public import CFSG.LocalAnalysis.RankThreeUC.AGL81S15KFactsPair
 public import CFSG.LocalAnalysis.RankThreeUC.AGL81S15KFactsGroup
 import CFSG.LocalAnalysis.ComponentClassification.LocalComponents
 import Mathlib.Algebra.Group.Commutator
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.LocalAnalysis.ComponentClassification.LocalComponents
 
 public section
 
@@ -29,16 +33,6 @@ theorem exists_pElement_not_mem {Y : Type} [Group Y] (p : ℕ) (A Z : Subgroup Y
   by_contra hxZ
   exact hcon x hxA hxZ k hk
 
-theorem eq_of_card_eq_of_isCyclic_aux {G : Type*} [Group G] [Finite G] {Q Y Y' : Subgroup G}
-    (hQ : IsCyclic Q) (hY : Y ≤ Q) (hY' : Y' ≤ Q) (h : Nat.card Y = Nat.card Y') : Y = Y' := by
-  have h1 : Y.subgroupOf Q = Y'.subgroupOf Q := by
-    refine (IsCyclic.subgroup_eq_iff_card_eq (H := Y.subgroupOf Q) (K := Y'.subgroupOf Q)).2 ?_
-    rw [Nat.card_congr (Subgroup.subgroupOfEquivOfLe hY).toEquiv,
-      Nat.card_congr (Subgroup.subgroupOfEquivOfLe hY').toEquiv]
-    exact h
-  rw [Subgroup.subgroupOf_inj, inf_of_le_left hY, inf_of_le_left hY'] at h1
-  exact h1
-
 theorem mem_zpowers_of_isCyclic_of_orderOf {Y : Type} [Group Y] [Finite Y] {E : Subgroup Y}
     (hE : IsCyclic E) {q : ℕ} (hq : q.Prime) {a b : Y} (ha : a ∈ E) (hb : b ∈ E) {i j : ℕ}
     (hi : orderOf a = q ^ i) (hj : orderOf b = q ^ j) (hij : i ≤ j) : a ∈ Subgroup.zpowers b := by
@@ -50,7 +44,7 @@ theorem mem_zpowers_of_isCyclic_of_orderOf {Y : Type} [Group Y] [Finite Y] {E : 
   have hle1 : Subgroup.zpowers a ≤ E := Subgroup.zpowers_le.2 ha
   have hle2 : Subgroup.zpowers (b ^ q ^ (j - i)) ≤ E := Subgroup.zpowers_le.2 (E.pow_mem hb _)
   have heq : Subgroup.zpowers a = Subgroup.zpowers (b ^ q ^ (j - i)) :=
-    eq_of_card_eq_of_isCyclic_aux hE hle1 hle2 (by rw [Nat.card_zpowers, Nat.card_zpowers, hi, hc])
+    eq_of_le_of_isCyclic hE hle1 hle2 (by rw [Nat.card_zpowers, Nat.card_zpowers, hi, hc])
   have hmem : a ∈ Subgroup.zpowers (b ^ q ^ (j - i)) := heq ▸ Subgroup.mem_zpowers a
   exact Subgroup.zpowers_le.2 (Subgroup.pow_mem _ (Subgroup.mem_zpowers b) _) hmem
 
@@ -160,37 +154,6 @@ theorem IsGNPair.le_normalizer₂ {T T₁ T₂ : Subgroup X} (h : IsGNPair T T�
     have := h1 (t * x * t⁻¹) t⁻¹ hx (T.inv_mem ht)
     simpa [mul_assoc] using this
 
-theorem isComponentOf_conj_aux {Y : Type} [Group Y] {L : Subgroup Y}
-    (hL : CFSG.Open.IsComponentOf L ⊤) (g : Y) :
-    CFSG.Open.IsComponentOf (L.map (MulAut.conj g).toMonoidHom) ⊤ :=
-  (CFSG.ComponentClassification.LocalComponents.equiv_iff (MulAut.conj g) L).mpr hL
-
-omit [Finite X] in
-theorem map_conj_eq_of_conj_mem {K : Subgroup X} {t : X} (h1 : ∀ x ∈ K, t * x * t⁻¹ ∈ K)
-    (h2 : ∀ x ∈ K, t⁻¹ * x * t ∈ K) : K.map (MulAut.conj t).toMonoidHom = K := by
-  apply le_antisymm
-  · rintro _ ⟨x, hx, rfl⟩
-    exact h1 x hx
-  · intro y hy
-    refine ⟨t⁻¹ * y * t, h2 y hy, ?_⟩
-    simp only [MulEquiv.coe_toMonoidHom, MulAut.conj_apply]
-    group
-
-omit [Finite X] in
-theorem conj_mem_centralizer_of_mem_normalizer {S : Subgroup X} {t : X}
-    (ht : t ∈ normalizer (S : Set X)) : ∀ x ∈ centralizer (S : Set X), t * x * t⁻¹ ∈ centralizer (S : Set X) := by
-  intro x hx
-  rw [Subgroup.mem_centralizer_iff] at hx ⊢
-  intro h hh
-  have hn : t⁻¹ * h * t ∈ S := by
-    have := (Subgroup.mem_normalizer_iff.1 ht (t⁻¹ * h * t)).2
-    apply this
-    simpa [mul_assoc] using hh
-  have h1 := hx _ hn
-  calc h * (t * x * t⁻¹) = t * ((t⁻¹ * h * t) * x) * t⁻¹ := by group
-    _ = t * (x * (t⁻¹ * h * t)) * t⁻¹ := by rw [h1]
-    _ = t * x * t⁻¹ * h := by group
-
 omit [Finite X] in
 theorem gnImg_map_conj_eq {T K : Subgroup X} {t : X}
     (hK : K.map (MulAut.conj t).toMonoidHom = K) :
@@ -212,8 +175,8 @@ theorem gnYComponent_conj {T T₁ T₂ : Subgroup X} (h : IsGNPair T T₁ T₂)
   have hT2 : t ∈ normalizer (T₂ : Set X) := IsGNPair.le_normalizer₂ h ht
   have hCmap : (centralizer (T₁ : Set X)).map (MulAut.conj t).toMonoidHom =
       centralizer (T₁ : Set X) :=
-    map_conj_eq_of_conj_mem (conj_mem_centralizer_of_mem_normalizer hT1)
-      (conj_mem_centralizer_of_mem_normalizer (Subgroup.inv_mem _ hT1) (t := t⁻¹)
+    map_conj_eq_of_conj_mem (fdata_conj_mem_centralizer hT1)
+      (fdata_conj_mem_centralizer (Subgroup.inv_mem _ hT1) (t := t⁻¹)
         |> fun h' => by simpa using h')
   have hNmap : (normalizer (T₂ : Set X)).map (MulAut.conj t).toMonoidHom =
       normalizer (T₂ : Set X) :=
@@ -297,22 +260,6 @@ theorem exists_pPow_lift {Y Z : Type} [Group Y] [Group Z] [Finite Y] [Finite Z] 
   obtain ⟨m, -, hm⟩ := (Nat.dvd_prime_pow hq).1 (orderOf_dvd_of_pow_eq_one h1)
   exact ⟨u.1, congrArg Subtype.val hu, m, hm⟩
 
-theorem one_le_pRank_of_dvd {Y : Type} [Group Y] [Finite Y] (A : Subgroup Y) {q : ℕ}
-    (hq : q.Prime) (h : q ∣ Nat.card A) : 1 ≤ CFSG.Open.pRank q A := by
-  have : Fact q.Prime := ⟨hq⟩
-  obtain ⟨x, hx⟩ := exists_prime_orderOf_dvd_card' (G := A) q h
-  have hxq : (x.1 : Y) ^ q = 1 := by
-    have := pow_orderOf_eq_one x
-    rw [hx] at this
-    exact congrArg Subtype.val this
-  have hel : IsElemAbelian q (Subgroup.zpowers x.1) := by
-    refine ⟨inferInstance, ?_⟩
-    intro y hy
-    obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.mp hy
-    rw [← zpow_natCast, ← zpow_mul, mul_comm, zpow_mul, zpow_natCast, hxq, one_zpow]
-  exact CFSG.SectionRank.le_pRank hq.one_lt ((Subgroup.zpowers_le).2 x.2) hel
-    (by rw [Nat.card_zpowers, Subgroup.orderOf_coe, hx, pow_one])
-
 theorem mS_mN_eq_one {T T₁ T₂ : Subgroup X} (hthree : GNThree T T₁ T₂)
     (h₁ : CFSG.Open.pRank 3 (normalizer (T₁ : Set X)) ≤ 1) (h₂ : CFSG.Open.pRank 3 (normalizer (T₂ : Set X)) ≤ 1)
     {Ls : Subgroup (X ⧸ gnC T)} (hLs : GNYComponent T T₁ T₂ Ls)
@@ -333,7 +280,7 @@ theorem mS_mN_eq_one {T T₁ T₂ : Subgroup X} (hthree : GNThree T T₁ T₂)
         exact orderOf_dvd_natCard _
       rw [hk] at h1
       exact (dvd_pow_self 3 hk1).trans h1
-    have h1 : 1 ≤ CFSG.Open.pRank 3 (gnA T Ti Ls) := one_le_pRank_of_dvd _ Nat.prime_three hdvd
+    have h1 : 1 ≤ CFSG.Open.pRank 3 (gnA T Ti Ls) := UniquenessCase.PartTwo.s13_one_le_pRank_of_dvd _ Nat.prime_three hdvd
     have h2 : CFSG.Open.pRank 3 (gnA T Ti Ls) ≤ 1 := by
       by_contra hlt
       push Not at hlt
@@ -341,7 +288,7 @@ theorem mS_mN_eq_one {T T₁ T₂ : Subgroup X} (hthree : GNThree T T₁ T₂)
       omega
     have h3 : 1 ≤ CFSG.Open.pRank 3 (normalizer (Ti : Set X)) := by
       have := dvd_card_normalizer_of_dvd_gnA T Ti Ls Nat.prime_three hdvd
-      exact one_le_pRank_of_dvd _ Nat.prime_three
+      exact UniquenessCase.PartTwo.s13_one_le_pRank_of_dvd _ Nat.prime_three
         (this.trans (Subgroup.card_dvd_of_le inf_le_left))
     exact ⟨le_antisymm h2 h1, le_antisymm hle h3⟩
   obtain ⟨a1, a2⟩ := key T₁ (hthree Ls hLs).1 h₁

@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HNRecog.Section3Model.TabXAbstract
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HNRecog.Section3.DerivedOf
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Open.LocalVocabulary
 
 public section
 
@@ -18,7 +20,7 @@ theorem tableX_K_facts [Finite G] {X : Subgroup G} (hK : IsShapeK ↥(_root_.com
       CFSG.Open.pCoreOf 2 (derivedOf X) = derivedOf X ⊓ CFSG.Open.pCoreOf 2 X ∧
       CFSG.Open.pCoreOf 2 (_root_.commutator G ⊓ X) = derivedOf X ⊓ CFSG.Open.pCoreOf 2 X := by
   have hRn : ∀ x ∈ X, ∀ r ∈ CFSG.Open.pCoreOf 2 X, x * r * x⁻¹ ∈ CFSG.Open.pCoreOf 2 X :=
-    fun x hx r hr => pCoreOf_two_normalized X hx hr
+    fun x hx r hr => HardMathSupport.Cooperstein.Proving.pCoreOf_two_conj_mem X hx hr
   have hDn : ∀ x ∈ X, ∀ d ∈ derivedOf X, x * d * x⁻¹ ∈ derivedOf X :=
     fun x hx d hd => conj_mem_derivedOf hx hd
   have hO2 : Nat.card ↥(CFSG.Open.pCoreOf 2 (_root_.commutator G ⊓ X)) = 2 ^ 7 :=
@@ -28,7 +30,7 @@ theorem tableX_K_facts [Finite G] {X : Subgroup G} (hK : IsShapeK ↥(_root_.com
     le_inf (derivedOf_le_commutator X) (derivedOf_le X)
   have hDRK : derivedOf X ⊓ CFSG.Open.pCoreOf 2 X ≤
       CFSG.Open.pCoreOf 2 (_root_.commutator G ⊓ X) :=
-    le_pCoreOf_two_of_normalized (inf_le_left.trans hDK)
+    OddStandard.SmallF3.FritzII.fzc_le_pCoreOf_two (inf_le_left.trans hDK)
       (fun l hl q hq => ⟨hDn l hl.2 q hq.1, hRn l hl.2 q hq.2⟩) (hP2.to_le inf_le_right)
   refine ⟨?_, ?_, ?_⟩
   · intro hKe
@@ -36,16 +38,16 @@ theorem tableX_K_facts [Finite G] {X : Subgroup G} (hK : IsShapeK ↥(_root_.com
       rw [hKe]
       exact le_sup_right
     have hle : CFSG.Open.pCoreOf 2 X ≤ CFSG.Open.pCoreOf 2 (_root_.commutator G ⊓ X) :=
-      le_pCoreOf_two_of_normalized hRK (fun l hl q hq => hRn l hl.2 q hq) hP2
+      OddStandard.SmallF3.FritzII.fzc_le_pCoreOf_two hRK (fun l hl q hq => hRn l hl.2 q hq) hP2
     have := Subgroup.card_le_of_le hle
     rw [hO2, hR] at this
     omega
   · apply le_antisymm
-    · refine le_inf (pCoreOf_two_le _) ?_
-      refine le_pCoreOf_two_of_normalized ((pCoreOf_two_le _).trans (derivedOf_le X))
+    · refine le_inf (LocalAnalysis.UniquenessCase.UC22.uc22p20b_pCoreOf_le _) ?_
+      refine OddStandard.SmallF3.FritzII.fzc_le_pCoreOf_two ((LocalAnalysis.UniquenessCase.UC22.uc22p20b_pCoreOf_le _).trans (derivedOf_le X))
         (fun x hx q hq => ?_) (isPGroup_pCoreOf_two _)
       exact conj_mem_pCoreOf_two (map_conj_eq_of_normalized hx hDn) hq
-    · exact le_pCoreOf_two_of_normalized inf_le_left
+    · exact OddStandard.SmallF3.FritzII.fzc_le_pCoreOf_two inf_le_left
         (fun l hl q hq => ⟨(derivedOf X).mul_mem ((derivedOf X).mul_mem hl hq.1)
           ((derivedOf X).inv_mem hl), hRn l (derivedOf_le X hl) q hq.2⟩)
         (hP2.to_le inf_le_right)
@@ -63,7 +65,7 @@ theorem tableX_three [Finite G] {X R D : Subgroup G} (hX : Nat.card ↥X = 30720
   intro σ hσ hσo
   obtain ⟨k, hk, rfl⟩ := exists_conj_of_orderOf_three hX hσ₀ hσ₀o ht htσ hσ hσo
   have hGx : (Gx σ₀).map (MulAut.conj k).toMonoidHom = Gx (k * σ₀ * k⁻¹) :=
-    TwoHSData.map_centralizer_singleton (MulAut.conj k) σ₀
+    lmap_centralizer (MulAut.conj k) σ₀
   have hZ : (centerOf D).map (MulAut.conj k).toMonoidHom = centerOf D := map_conj_centerOf hk hD
   refine ⟨k * c₀ * k⁻¹, hT k hk c₀ hc₀, ?_, ?_⟩
   · have h := congrArg (Subgroup.map (MulAut.conj k).toMonoidHom) h1
@@ -113,14 +115,14 @@ theorem tableX_of_data [Finite G] {a z b z₁ : G} (ha : a ∈ Subgroup.center G
   obtain ⟨hpart, hcard⟩ := tableX_orbits ha hnc hX hB c hc hstab
   have hRn : ∀ x ∈ Gx z, ∀ r ∈ CFSG.Open.pCoreOf 2 (Gx z),
       x * r * x⁻¹ ∈ CFSG.Open.pCoreOf 2 (Gx z) :=
-    fun x hx r hr => pCoreOf_two_normalized (Gx z) hx hr
+    fun x hx r hr => HardMathSupport.Cooperstein.Proving.pCoreOf_two_conj_mem (Gx z) hx hr
   have hDn : ∀ x ∈ Gx z, ∀ d ∈ derivedOf (Gx z), x * d * x⁻¹ ∈ derivedOf (Gx z) :=
     fun x hx d hd => conj_mem_derivedOf hx hd
   obtain ⟨hKne, hpc1, hpc2⟩ := tableX_K_facts hK hR hDR
   have r0 := tableX_row0 hRn hDn (hpart.orbit 0) (hc 0) h0R h0a h0b h0c
   have r1 := tableX_row1 hRn hDn (hpart.orbit 1) (hc 1) h1R h1a h1b h1c hm₁ hm₂ hcomm
   have hle : derivedOf (Gx z) ⊔ CFSG.Open.pCoreOf 2 (Gx z) ≤ Gx z :=
-    sup_le (derivedOf_le _) (pCoreOf_two_le _)
+    sup_le (derivedOf_le _) (LocalAnalysis.UniquenessCase.UC22.uc22p20b_pCoreOf_le _)
   refine ⟨hK, hpart, hcard, fun c' hc' => (r0 c' hc').1, fun c' hc' => (r0 c' hc').2.1,
     fun c' hc' => (r0 c' hc').2.2.1, fun c' hc' => (r0 c' hc').2.2.2.1,
     fun c' hc' => (r0 c' hc').2.2.2.2, fun c' hc' => (r1 c' hc').1, fun c' hc' => (r1 c' hc').2.1,

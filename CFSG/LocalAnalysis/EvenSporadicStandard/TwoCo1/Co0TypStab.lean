@@ -110,16 +110,6 @@ theorem centralizer_gO_dod₂ (hcls : Co0ClassData) :
   rw [card_monoSub, (card_stabC_dod₂ hcls).1, hcls.card_cent_dod]
   norm_num [co0C3]
 
-private theorem separate : ∀ i j : Fin 24, i ≠ j → ∃ k : Fin 12, B k i ≠ B k j := by decide
-
-theorem permC_eq_one_of_forall {p : AutPerm} (h : ∀ b : C, permC p b = b) : p = 1 := by
-  refine Subtype.ext (Equiv.ext fun i => ?_)
-  by_contra hne
-  obtain ⟨k, hk⟩ := separate i ((p : Equiv.Perm (Fin 24)) i) (fun e => hne e.symm)
-  have h1 := congrFun (congrArg Subtype.val (h ⟨B k, B_mem_C k⟩)) ((p : Equiv.Perm (Fin 24)) i)
-  rw [coe_permC, permWord_apply] at h1
-  exact hk h1
-
 theorem centralizer_signSub_le (hcls : Co0ClassData) :
     Subgroup.centralizer (signSub : Set latticeO) ≤ signSub := by
   intro g hg
@@ -128,7 +118,7 @@ theorem centralizer_signSub_le (hcls : Co0ClassData) :
     exact (Subgroup.mem_centralizer_iff.1 hg (gO dod₂) (gO_mem_monoSub ⊥ dod₂)).symm
   rw [centralizer_gO_dod₂ hcls] at h1
   obtain ⟨a, p, hp, rfl⟩ := h1
-  have hp1 : p = 1 := permC_eq_one_of_forall fun b =>
+  have hp1 : p = 1 := eq_one_of_forall_permC fun b =>
     (mul_PO_mem_centralizer_gO_iff a p b).1 (by
       rw [Subgroup.mem_centralizer_singleton_iff]
       exact (Subgroup.mem_centralizer_iff.1 hg (gO b) (gO_mem_monoSub ⊥ b)).symm)

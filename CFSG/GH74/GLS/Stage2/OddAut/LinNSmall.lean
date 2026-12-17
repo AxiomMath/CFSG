@@ -1,6 +1,7 @@
 module
 
 public import CFSG.GH74.GLS.Stage2.OddAut.LinNAut
+import CFSG.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
 
 public section
 
@@ -286,9 +287,9 @@ theorem inner_plane_classify_n (hn : 3 ≤ n) {r : ℕ} (hr : r.Prime) (hrn : n 
   · left
     rw [hu, map_one, one_mul] at hab
     have haM : (a : Matrix (Fin n) (Fin n) K) ^ r = (ua : K) • (1 : Matrix (Fin n) (Fin n) K) := by
-      rw [← Units.val_pow_eq_pow_val, hau, coe_scalar_smul_n]
+      rw [← Units.val_pow_eq_pow_val, hau, coe_scalarGL]
     have hbM : (b : Matrix (Fin n) (Fin n) K) ^ r = (ub : K) • (1 : Matrix (Fin n) (Fin n) K) := by
-      rw [← Units.val_pow_eq_pow_val, hbu, coe_scalar_smul_n]
+      rw [← Units.val_pow_eq_pow_val, hbu, coe_scalarGL]
     have habM : (a : Matrix (Fin n) (Fin n) K) * (b : Matrix (Fin n) (Fin n) K) =
         (b : Matrix (Fin n) (Fin n) K) * (a : Matrix (Fin n) (Fin n) K) := by
       rw [← Units.val_mul, ← Units.val_mul, hab]
@@ -298,7 +299,7 @@ theorem inner_plane_classify_n (hn : 3 ≤ n) {r : ℕ} (hr : r.Prime) (hrn : n 
       intro i j c hc h
       apply hind i j
       refine ⟨Units.mk0 c hc, Units.ext ?_⟩
-      rw [Units.val_mul, Units.val_pow_eq_pow_val, Units.val_pow_eq_pow_val, h, coe_scalar_smul_n]
+      rw [Units.val_mul, Units.val_pow_eq_pow_val, Units.val_pow_eq_pow_val, h, coe_scalarGL]
       rfl
     obtain ⟨B₀, da, db, hB, h1, h2⟩ := lin_comm_diag_n hr hn0 hrn hrK _ _ (ua : K) (ub : K)
       ua.ne_zero ub.ne_zero haM hbM habM hindM

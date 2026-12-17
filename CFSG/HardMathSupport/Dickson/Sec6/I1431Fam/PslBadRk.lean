@@ -312,7 +312,7 @@ theorem rkY_false_psl {Y : Type} [Group Y] (hRk : RkY Y) {K : Type} [Field K] [F
       exact eq_mul_inv_of_mul_eq (tDiag_mul_rootElt hn _ _ _ _ _).symm
   · refine rkY_false_of_cover hRk ρ q (proj n K) hcomp hZ hE hcard hEπ
       (U₀ := Subgroup.zpowers (negDiag (K := K) hn5))
-      (isElemAbelian_zpowers (negDiag_sq hn5)).isPGroup ?_ ?_
+      (Quasithin.isElemAbelian_zpowers_of_pow_eq_one (negDiag_sq hn5)).isPGroup ?_ ?_
     · exact ⟨negDiag hn5, Subgroup.mem_zpowers _,
         fun h => negDiag_not_scalar hn h2 (proj_eq_one_iff.1 h)⟩
     · rintro _ ⟨w, rfl⟩ u hu

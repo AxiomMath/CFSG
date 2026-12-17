@@ -4,6 +4,7 @@ public import CFSG.Milestones.ASVolI.F431.A42Engine
 import all CFSG.Milestones.ASVolI.F4
 public import CFSG.Quasithin.Vol2.GoldschmidtF431G2NFLieStd
 public import CFSG.Quasithin.Vol2.GoldschmidtF431G2StdLoc
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -30,7 +31,7 @@ theorem burnsideF4m_A42_chart_G2 {f : ℕ} {E : Type} [Group E] {Gp M₁ M₂ : 
     ⟨hk, hp, hd, K, fK, finK, hcard, marking, h1, h2, h3, h4, h5⟩ |
     ⟨hk, -⟩ | ⟨hk, -⟩ | ⟨-, exponent, K, fK, finK, charK, scope, ⟨hk, -⟩ | ⟨hk, -⟩⟩
   · exact absurd hk (by cases c <;> decide)
-  · have charK : CharP K 2 := burnsideF4f_charP_of_card hd hcard
+  · have charK : CharP K 2 := burnsideB49_charP_two hd hcard
     let Ψ : G2Native.Parent K ≃* ↥Gp := (CFSG.Quasithin.H13.F431.G2.mk K).trans marking
     have hΨ : ∀ L : Subgroup (G2Native.Parent K),
         G2Native.fullImage K marking L = L.map Ψ.toMonoidHom := by
@@ -140,8 +141,8 @@ theorem burnsideF4m_A42_G2 {f : ℕ} {E : Type} [Group E] {Gp M₁ M₂ : Subgro
         Ψ.toMonoidHom).map Gp.subtype := by
       rw [← hP2', Subgroup.subgroupOf_map_subtype, inf_comm]
     show ((Ψ (CFSG.Quasithin.H13.F431.G2.xv 1) : ↥Gp) : E) ∈ pCoreOf 2 (Gp ⊓ M₂)
-    rw [hGM, CFSG.Quasithin.H13.F431.pCoreOf_map_of_injective _ Gp.subtype_injective,
-      CFSG.Quasithin.H13.F431.pCoreOf_map_of_injective _ Ψ.injective]
+    rw [hGM, burnsideB46_pCoreOf_map _ Gp.subtype_injective,
+      burnsideB46_pCoreOf_map _ Ψ.injective]
     refine ⟨Ψ (CFSG.Quasithin.H13.F431.G2.xv 1), ⟨CFSG.Quasithin.H13.F431.G2.xv 1, ?_, rfl⟩, rfl⟩
     have h := burnsideF4gG2Inv_pCoreOf_Pa (K := K) hK3
     show CFSG.Quasithin.H13.F431.G2.xv 1 ∈

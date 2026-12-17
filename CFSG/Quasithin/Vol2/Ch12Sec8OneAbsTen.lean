@@ -2,6 +2,8 @@ module
 
 public import CFSG.Quasithin.Vol2.Ch12Sec8NonabTen
 public import CFSG.Quasithin.Vol2.Ch12Sec8OneAbsMod
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -271,7 +273,7 @@ theorem ten_one :
         exact Subgroup.mem_sup_left hv
       have hzX : z ∈ rconj (wA V V₁) g := rconj_centerOf_le_rconj_wA V V₁ g hz
       exact (Subgroup.mem_centralizer_iff.mp hvC.2 z hzX).symm
-    obtain ⟨v, hv, z, hz, rfl⟩ := exists_eq_mul_of_mem_sup_of_forall_commute hVc haCX
+    obtain ⟨v, hv, z, hz, rfl⟩ := exists_mul_of_mem_sup' hVc haCX
     obtain ⟨v₁, hv₁, v₂, hv₂, rfl⟩ := S.exists_mul_of_mem_V hg hv
     have hv₂Zg : v₂ ∈ rconj (centerOf (uA V V₁)) g := rconj_le_rconj hZZu g hv₂
     have hcZg : v₂ * z ∈ rconj (centerOf (uA V V₁)) g := Subgroup.mul_mem _ hv₂Zg hz
@@ -337,7 +339,7 @@ theorem ten_one_symm :
       intro v hv z hz
       exact (Subgroup.mem_centralizer_iff.mp (hVcW v hv).2 z
         (centerOf_uA_le_wA V V₁ hz)).symm
-    obtain ⟨v, hv, z, hz, rfl⟩ := exists_eq_mul_of_mem_sup_of_forall_commute hVc haCW
+    obtain ⟨v, hv, z, hz, rfl⟩ := exists_mul_of_mem_sup' hVc haCW
     obtain ⟨v₁, hv₁, v₂, hv₂, rfl⟩ := S.exists_mul_of_mem_V hg hv
     have hv₁V : v₁ ∈ V := S.V₁_le hv₁
     have hv₂V : v₂ ∈ V := hV1gV hv₂
@@ -432,7 +434,7 @@ theorem omegaOneCenter_inf_centerOf_ne_bot (hN : centerOf (L ⊔ uA V V₁) ≠ 
   have hTnorm : T ≤ Subgroup.normalizer (centerOf (L ⊔ uA V V₁) : Set G) := fun t ht =>
     normalizer_le_normalizer_centerOf _
       (S.LT_le_normalizer_sup_uA (Subgroup.mem_sup_right ht))
-  obtain ⟨z, hzN, hz1, hzT⟩ := exists_ne_one_mem_centralizer S.base.isPGroup_T hNT hTnorm hN
+  obtain ⟨z, hzN, hz1, hzT⟩ := harE16_exists_mem_center S.base.isPGroup_T hNT hTnorm hN
   obtain ⟨k, hk2, hk1⟩ := exists_pow_sq_eq_one_ne_one S.base.isPGroup_T (hNT hzN) hz1
   intro hbot
   apply hk1

@@ -114,7 +114,7 @@ theorem weaklyClosed_of_normalizer {Q R S : Subgroup G} (hSQ : S ≤ Q) (hS2 : I
       exact hm
     have : Group.IsNilpotent X := hX2.isNilpotent
     obtain ⟨x, hxN, hxM⟩ :=
-      IsConcreteLE.exists_of_lt (Group.normalizerCondition_of_isNilpotent M hMtop)
+      exists_mem_notMem_of_lt (Group.normalizerCondition_of_isNilpotent M hMtop)
     have hxN' : (x : G) ∉ Subgroup.normalizer (R : Set G) := hxM
     have hle : rightConjugate R x ≤ X ⊓ Subgroup.normalizer (R : Set G) := by
       intro y hy

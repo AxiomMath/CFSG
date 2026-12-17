@@ -4,6 +4,7 @@ public import CFSG.Quasithin.H13.L32NThm14326
 public import CFSG.Quasithin.H13.L32NLem1442
 public import CFSG.Quasithin.EmptyFaithful.S1421F112
 public import CFSG.Quasithin.H13.L32NThm144Big
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
 
 public section
 
@@ -37,24 +38,6 @@ theorem isQ8Sq_of_isQ8CentralPow_two {P : Type*} [Group P] (h : IsQ8CentralPow 2
   fin_cases i
   · exact le_sup_left
   · exact le_sup_right
-
-theorem normalizer_eq_centralizer_self_of_card_two {A : Subgroup G} (hA : Nat.card A = 2) :
-    Subgroup.normalizer (A : Set G) = Subgroup.centralizer (A : Set G) := by
-  obtain ⟨z, hz1, -⟩ := (Nat.card_eq_two_iff' (1 : A)).mp hA
-  have hz : (z : G) ≠ 1 := fun h0 => hz1 (Subtype.ext h0)
-  refine le_antisymm ?_ (Subgroup.centralizer_le_normalizer _)
-  rw [normalizer_eq_centralizer_of_card_two hA z.2 hz]
-  intro g hg
-  rw [Subgroup.mem_centralizer_iff]
-  intro a ha
-  have hcomm : g * z = z * g := (Subgroup.mem_centralizer_iff.mp hg z rfl).symm
-  obtain ⟨y, -, huniq⟩ := (Nat.card_eq_two_iff' (1 : A)).mp hA
-  by_cases ha1 : a = 1
-  · rw [ha1, one_mul, mul_one]
-  · have h1 := huniq ⟨a, ha⟩ (fun h => ha1 (congrArg Subtype.val h))
-    have h2 := huniq z hz1
-    have haz : a = z := congrArg Subtype.val (h1.trans h2.symm)
-    rw [haz, hcomm]
 
 namespace Hyp14310One
 
@@ -179,7 +162,7 @@ theorem isG23Type (h : Hyp14310One G T L V) (h13322 : Stmt13_3_2_two) (hV : Stmt
     refine ⟨hK₁, hK₂, hHN 0, hHN 1, he₁, he₂, hindex, ?_, ?_⟩
     · rw [hinf, ← hUQ, hZV1, hV1]
     · rw [hinf, ← hUQ, hZV1]
-      exact normalizer_eq_centralizer_self_of_card_two hV1
+      exact CFSG.normalizer_eq_centralizer_of_card_two hV1
   · have hFL : quasithinGenFitting L = pCoreOf 2 L := h.fsu.faithful.2.2.1
     have hVL := h14444 G T L V h hext h32 hG2
     refine ⟨?_, ?_, ?_⟩

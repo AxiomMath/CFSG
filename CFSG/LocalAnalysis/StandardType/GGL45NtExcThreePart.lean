@@ -1,29 +1,15 @@
 module
 
 public import CFSG.LocalAnalysis.StandardType.GGL45NtExcLang
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
 
 public section
 
 namespace CFSG.HardMathSupport.C14Exc
 
-private lemma three_part_nine_dvd_pow_six_sub_one {q : ℕ} (hq : ¬ 3 ∣ q) : 9 ∣ q ^ 6 - 1 := by
-  have hq0 : q ≠ 0 := by
-    rintro rfl
-    exact hq (dvd_zero 3)
-  have hcop : q.Coprime 9 := by
-    simpa using Nat.Prime.coprime_pow_of_not_dvd (p := 3) (m := 2) Nat.prime_three hq
-  have hmod : q ^ 6 ≡ 1 [MOD 9] := by
-    have h := Nat.ModEq.pow_totient hcop
-    have hphi : (9 : ℕ).totient = 6 := by
-      have := Nat.totient_prime_pow Nat.prime_three (n := 2) (by norm_num)
-      norm_num at this ⊢
-      exact this
-    simpa [hphi] using h
-  exact (Nat.modEq_iff_dvd' (Nat.one_le_pow _ _ (Nat.pos_of_ne_zero hq0))).1 hmod.symm
-
 theorem two_le_of_not_three_pow_succ_dvd {q₀ s : ℕ} (hq₀ : ¬ 3 ∣ q₀)
     (hs : ¬ 3 ^ (s + 1) ∣ q₀ ^ 6 - 1) : 2 ≤ s := by
-  have h9 := three_part_nine_dvd_pow_six_sub_one hq₀
+  have h9 := nine_dvd_pow_six_sub_one hq₀
   by_contra h
   have hpow : 3 ^ (s + 1) ∣ 3 ^ 2 := Nat.pow_dvd_pow 3 (by omega)
   exact hs (hpow.trans (by simpa using h9))

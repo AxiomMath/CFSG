@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.SeitzReduction.LinearPilotTwistedFusionBasic
+import CFSG.Mathlib.Algebra.Group.End
 
 public section
 
@@ -130,7 +131,7 @@ theorem exists_conj_inner_or_twistedFusion (hset : StandardSetting G L)
     obtain ⟨m, y, hy1, hmy, hQ, P, hP, hyP, hPα⟩ := hfus α hα2 hin
     have hyinv : α y = y⁻¹ := by
       rw [← hmy]
-      exact inv_apply_mul_eq_of_sq_eq_one hα2 m
+      exact apply_inv_apply_mul hα2 m
     have hyy : y * y = 1 := by
       have h := hPα y hyP
       rw [hyinv] at h
@@ -161,19 +162,6 @@ theorem exists_conj_inner_or_twistedFusion (hset : StandardSetting G L)
     exact ⟨m, y, PG, hQ, hyo, key, hPG, ⟨y, hyP, rfl⟩,
       std_perfect_le_inf_conjugate hset hOut htC ht g hPG hPGt hPGs, hPGs⟩
 
-omit [Finite G] in
-theorem mem_conjugate_iff {g x : G} : x ∈ conjugate L g ↔ g * x * g⁻¹ ∈ L := by
-  constructor
-  · rintro ⟨l, hl, rfl⟩
-    simp only [MulEquiv.coe_toMonoidHom, MulAut.conj_apply, inv_inv]
-    have he : g * (g⁻¹ * l * g) * g⁻¹ = l := by group
-    rw [he]
-    exact hl
-  · intro h
-    refine ⟨g * x * g⁻¹, h, ?_⟩
-    simp only [MulEquiv.coe_toMonoidHom, MulAut.conj_apply, inv_inv]
-    group
-
 theorem exists_conj_inner_or_conj_eq_mul (hset : StandardSetting G L)
     (hOut : Group.IsSolvable (Outer L)) {Q : L → Prop}
     (hfus : ∀ α : MulAut L, α ^ 2 = 1 → α ∉ (MulAut.conj : L →* MulAut L).range →
@@ -198,9 +186,9 @@ theorem exists_conj_inner_or_conj_eq_mul (hset : StandardSetting G L)
     have hφx : ∀ x, φ x = g * x * g⁻¹ := fun x => rfl
     have hct : (g⁻¹)⁻¹ * t * g⁻¹ = g * t * g⁻¹ := by rw [inv_inv]
     have hyLg : (y : G) ∈ conjugate L g := (hPL hyP).2
-    have hlL : g * (y : G) * g⁻¹ ∈ L := mem_conjugate_iff.1 hyLg
+    have hlL : g * (y : G) * g⁻¹ ∈ L := ASVolI.ChIJK.burnsideI2BN_mem_conjugate.1 hyLg
     have hconjL : ∀ x : G, x ∈ conjugate L g⁻¹ ↔ g⁻¹ * x * g ∈ L := fun x => by
-      rw [mem_conjugate_iff, inv_inv]
+      rw [ASVolI.ChIJK.burnsideI2BN_mem_conjugate, inv_inv]
     refine ⟨g⁻¹, g * m * g⁻¹, ?_, ?_, ?_, g * y * g⁻¹, hlL, ?_, ?_, ?_, ?_, ?_⟩
     ·
       rw [hct]
@@ -255,7 +243,7 @@ theorem exists_conj_inner_or_conj_eq_mul (hset : StandardSetting G L)
         have hpg : p ∈ conjugate L g := (hPL hp).2
         refine mem_inf.2 ⟨?_, ?_⟩
         · rw [hφx]
-          exact mem_conjugate_iff.1 hpg
+          exact ASVolI.ChIJK.burnsideI2BN_mem_conjugate.1 hpg
         · rw [hconjL, hφx]
           have he : g⁻¹ * (g * p * g⁻¹) * g = p := by group
           rw [he]

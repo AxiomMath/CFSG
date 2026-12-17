@@ -496,3 +496,56 @@ end Levels2521
     (N : Notation25 hs) (t zK : G), Lv2527 N t zK → False
 
 end CFSG.QuasithinUnique
+
+end
+
+namespace CFSG.QuasithinUnique.Unc25K1
+
+public theorem exists_noncomm_K {G : Type} [Group G] [Finite G] {T M : Subgroup G}
+    {hs : UnconstrainedSetting G T M} (N : Notation25 hs) :
+    ∃ a b : ↥N.K, a * b ≠ b * a := by
+  obtain ⟨-, ⟨⟨-, -, a, b, hab⟩, -⟩⟩ := N.isComp
+  obtain ⟨a', rfl⟩ := QuotientGroup.mk_surjective a
+  obtain ⟨b', rfl⟩ := QuotientGroup.mk_surjective b
+  have hnc : a' * b' ≠ b' * a' := fun h =>
+    hab (by rw [← QuotientGroup.mk_mul, ← QuotientGroup.mk_mul, h])
+  have ha'K : ((a' : ↥N.H) : G) ∈ N.K := Subgroup.mem_subgroupOf.mp a'.2
+  have hb'K : ((b' : ↥N.H) : G) ∈ N.K := Subgroup.mem_subgroupOf.mp b'.2
+  refine ⟨⟨_, ha'K⟩, ⟨_, hb'K⟩, fun h => hnc ?_⟩
+  have h' := congrArg Subtype.val h
+  exact Subtype.ext (Subtype.ext h')
+
+end CFSG.QuasithinUnique.Unc25K1
+
+namespace CFSG.QuasithinUnique.L257
+variable {G : Type} [Group G] [Finite G] {T : Subgroup G} {M : Subgroup G} {hs : UnconstrainedSetting G T M} (N : Notation25 hs)
+
+public theorem _root_.CFSG.QuasithinUnique.Notation25.SK_le_S : N.SK ≤ N.S := inf_le_left
+
+end CFSG.QuasithinUnique.L257
+
+namespace CFSG.QuasithinUnique.L257
+variable {G : Type} [Group G] [Finite G] {T : Subgroup G} {M : Subgroup G} {hs : UnconstrainedSetting G T M} (N : Notation25 hs)
+
+public theorem _root_.CFSG.QuasithinUnique.Notation25.SK_le_K : N.SK ≤ N.K := inf_le_right
+
+end CFSG.QuasithinUnique.L257
+
+namespace CFSG.QuasithinUnique.Unc25K1
+variable {G : Type} [Group G] [Finite G] {T : Subgroup G} {M : Subgroup G} {hs : UnconstrainedSetting G T M} (N : Notation25 hs) {t : G} {zK : G}
+
+public theorem _root_.CFSG.QuasithinUnique.Notation25.t_mul_self' (hf : Facts2511 N t zK) : t * t = 1 := by
+  have := hf.t_sq
+  rwa [sq] at this
+
+end CFSG.QuasithinUnique.Unc25K1
+
+namespace CFSG.QuasithinUnique.Unc25K1
+open CFSG.Quasithin
+variable {G : Type} [Group G] [Finite G] {T : Subgroup G} {M : Subgroup G} {hs : UnconstrainedSetting G T M} (N : Notation25 hs) {t : G} {zK : G}
+
+public theorem _root_.CFSG.QuasithinUnique.Notation25.t_mem_centerOf_S (hf : Facts2511 N t zK) : t ∈ centerOf N.S := by
+  rw [hf.centerS_z]
+  exact Subgroup.subset_closure (by simp)
+
+end CFSG.QuasithinUnique.Unc25K1

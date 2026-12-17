@@ -38,7 +38,7 @@ theorem conj_uniform (b : Wr 4) :
       ofVec b.vec * (ofPerm b.perm * k * (ofPerm b.perm)⁻¹) * (ofVec b.vec)⁻¹ := by
     intro k
     calc b * k * b⁻¹ = (ofVec b.vec * ofPerm b.perm) * k * (ofVec b.vec * ofPerm b.perm)⁻¹ := by
-          rw [← TL4.eq_ofVec_mul_ofPerm b]
+          rw [← TwinPerpV3.A6S.CertB.eq_ofVec_mul_ofPerm b]
       _ = _ := by group
   rcases loc_perm b.perm with ⟨h1, h1'⟩ | ⟨h1, h1'⟩ <;>
     rcases (by decide : ∀ t : ZMod 2, t = 0 ∨ t = 1) (∑ i, b.vec i) with h0 | h0
@@ -80,22 +80,22 @@ theorem conj_memBar_of_preserves {n : ℕ} (hn : 5 ≤ n) (U : Finset (Fin n)) (
   · refine ⟨c, map_conj_eq_of_le hn _ ?_⟩
     rintro _ ⟨x, hx, rfl⟩
     cases c
-    · obtain ⟨k, hk, rfl⟩ := mem_memBar_false.mp hx
+    · obtain ⟨k, hk, rfl⟩ := TwinDisc.AE5.mem_memBar_false.mp hx
       show mkQ n w * _ * (mkQ n w)⁻¹ ∈ _
       rw [hconj]
       exact mkQ_embed_mem_false U hU (h2 k hk)
-    · obtain ⟨k, hk, rfl⟩ := mem_memBar_true.mp hx
+    · obtain ⟨k, hk, rfl⟩ := TwinDisc.AE5.mem_memBar_true.mp hx
       show mkQ n w * _ * (mkQ n w)⁻¹ ∈ _
       rw [hconj]
       exact mkQ_embed_mem_true U hU (h1 k hk)
   · refine ⟨!c, map_conj_eq_of_le hn _ ?_⟩
     rintro _ ⟨x, hx, rfl⟩
     cases c
-    · obtain ⟨k, hk, rfl⟩ := mem_memBar_false.mp hx
+    · obtain ⟨k, hk, rfl⟩ := TwinDisc.AE5.mem_memBar_false.mp hx
       show mkQ n w * _ * (mkQ n w)⁻¹ ∈ _
       rw [hconj]
       exact mkQ_embed_mem_true U hU (h2 k hk)
-    · obtain ⟨k, hk, rfl⟩ := mem_memBar_true.mp hx
+    · obtain ⟨k, hk, rfl⟩ := TwinDisc.AE5.mem_memBar_true.mp hx
       show mkQ n w * _ * (mkQ n w)⁻¹ ∈ _
       rw [hconj]
       exact mkQ_embed_mem_false U hU (h1 k hk)

@@ -4,6 +4,9 @@ public import CFSG.LocalAnalysis.ComponentClassification.PresentationLocalSymple
 public import CFSG.CharacterTheory.Burnside
 public import CFSG.ThirdParty.QiuzhenCFSG.Glauberman.DicksonClassification
 public import Mathlib.GroupTheory.SpecificGroups.ZGroup
+import CFSG.Mathlib.GroupTheory.IsPerfect
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Shared.CharacterTheory.Burnside
 
 public section
 
@@ -18,18 +21,6 @@ private theorem le_alternatingGroup_of_isPerfect {α : Type*} [Fintype α] [Deci
     _ ≤ ⁅⊤, ⊤⁆ := Subgroup.commutator_mono le_top le_top
     _ ≤ alternatingGroup α := alternatingGroup.commutator_perm_le
 
-private theorem not_isSolvable_of_isPerfect_of_ne_bot {G : Type*} [Group G] {H : Subgroup G}
-    (hH : Group.IsPerfect H) (hne : H ≠ ⊥) : ¬ Group.IsSolvable H := by
-  have : Nontrivial H := (Subgroup.nontrivial_iff_ne_bot H).2 hne
-  exact Group.IsPerfect.not_isSolvable H
-
-private theorem isSolvable_of_card_eq_prime_pow_mul_prime_pow {G : Type*} [Group G] [Finite G]
-    {p q a b : ℕ} (hp : p.Prime) (hq : q.Prime) (hpq : p ≠ q) (h : Nat.card G = p ^ a * q ^ b) :
-    Group.IsSolvable G := by
-  have := Fintype.ofFinite G
-  exact CFSG.Burnside.finite_group_isSolvable_of_card_eq_prime_pow_mul_prime_pow hp hq hpq
-    (by rw [← Nat.card_eq_fintype_card, h])
-
 private theorem dvd_three_hundred_sixty_cases : ∀ d < 361, d ∣ 360 → 30 ∣ d ∨ ∃ a < 4, ∃ b < 3,
     d = 2 ^ a * 3 ^ b ∨ d = 2 ^ a * 5 ^ b ∨ d = 3 ^ a * 5 ^ b := by
   decide +kernel
@@ -39,11 +30,11 @@ private theorem thirty_dvd_card {G : Type*} [Group G] [Finite G] (hG : ¬ Group.
   rcases dvd_three_hundred_sixty_cases _ (Nat.lt_succ_of_le (Nat.le_of_dvd (by norm_num) h)) h
     with h30 | ⟨a, -, b, -, hab | hab | hab⟩
   · exact h30
-  · exact absurd (isSolvable_of_card_eq_prime_pow_mul_prime_pow Nat.prime_two Nat.prime_three
+  · exact absurd (SignalizerFunctorTheorem.NearModels.isSolvable_of_natCard Nat.prime_two Nat.prime_three
       (by norm_num) hab) hG
-  · exact absurd (isSolvable_of_card_eq_prime_pow_mul_prime_pow Nat.prime_two Nat.prime_five
+  · exact absurd (SignalizerFunctorTheorem.NearModels.isSolvable_of_natCard Nat.prime_two Nat.prime_five
       (by norm_num) hab) hG
-  · exact absurd (isSolvable_of_card_eq_prime_pow_mul_prime_pow Nat.prime_three Nat.prime_five
+  · exact absurd (SignalizerFunctorTheorem.NearModels.isSolvable_of_natCard Nat.prime_three Nat.prime_five
       (by norm_num) hab) hG
 
 private theorem isSolvable_of_card_eq_thirty {G : Type*} [Group G] (h : Nat.card G = 30) :
@@ -59,7 +50,7 @@ private theorem isSolvable_of_card_eq_thirty {G : Type*} [Group G] (h : Nat.card
 theorem perfect_perm_five {L : Subgroup (Perm (Fin 5))} (hL : Group.IsPerfect L) (hne : L ≠ ⊥) :
     L = alternatingGroup (Fin 5) := by
   have hA := le_alternatingGroup_of_isPerfect hL
-  have hns := not_isSolvable_of_isPerfect_of_ne_bot hL hne
+  have hns := not_isSolvable_of_perfect_ne_bot hL hne
   have hcard : Nat.card (alternatingGroup (Fin 5)) = 60 := by
     rw [nat_card_alternatingGroup, Nat.card_fin]; rfl
   have hdvd : Nat.card L ∣ 60 := hcard ▸ Subgroup.card_dvd_of_le hA
@@ -68,31 +59,6 @@ theorem perfect_perm_five {L : Subgroup (Perm (Fin 5))} (hL : Group.IsPerfect L)
   have hle := Nat.le_of_dvd (by norm_num) hdvd
   have hpos : 0 < Nat.card L := Nat.card_pos
   exact Subgroup.eq_of_le_of_card_ge hA (by omega)
-
-private theorem card_le_sixty_of_le_alternatingGroup {K : Subgroup (Perm (Fin 6))}
-    (hK : K ≤ alternatingGroup (Fin 6)) (hne : K ≠ alternatingGroup (Fin 6)) :
-    Nat.card K ≤ 60 := by
-  have hs : IsSimpleGroup (alternatingGroup (Fin 6)) := alternatingGroup.isSimpleGroup (by simp)
-  have hcard : Nat.card (alternatingGroup (Fin 6)) = 360 := by
-    rw [nat_card_alternatingGroup, Nat.card_fin]; rfl
-  set K' := K.subgroupOf (alternatingGroup (Fin 6))
-  have hK' : K' ≠ ⊤ := fun h => hne (le_antisymm hK (Subgroup.subgroupOf_eq_top.1 h))
-  have hcore : K'.normalCore = ⊥ := by
-    rcases K'.normalCore_normal.eq_bot_or_eq_top with h | h
-    · exact h
-    · exact absurd (top_le_iff.1 (h ▸ K'.normalCore_le)) hK'
-  have h1 := K'.index_normalCore_le_factorial_index
-  rw [hcore, Subgroup.index_bot, hcard] at h1
-  have h2 := K'.index_mul_card
-  rw [hcard, Nat.card_congr (Subgroup.subgroupOfEquivOfLe hK).toEquiv] at h2
-  by_contra hlt
-  have h5 : K'.index ≤ 5 := by
-    by_contra h6
-    have := Nat.mul_le_mul (show 6 ≤ K'.index by omega) (show 61 ≤ Nat.card K by omega)
-    omega
-  have h120 := Nat.factorial_le h5
-  have : (5 : ℕ).factorial = 120 := rfl
-  omega
 
 private theorem apply_eq_of_card_orbit_le_four {α : Type*} [Finite α] {H : Subgroup (Perm α)}
     (hH : Group.IsPerfect H) {x : α} (hx : Nat.card (MulAction.orbit H x) ≤ 4) {σ : Perm α}
@@ -166,12 +132,12 @@ theorem perfect_perm_six {H : Subgroup (Perm (Fin 6))} (hH : Group.IsPerfect H) 
   · exact Or.inl hEq
   right
   have hA := le_alternatingGroup_of_isPerfect hH
-  have hns := not_isSolvable_of_isPerfect_of_ne_bot hH hne
+  have hns := not_isSolvable_of_perfect_ne_bot hH hne
   have hcard : Nat.card (alternatingGroup (Fin 6)) = 360 := by
     rw [nat_card_alternatingGroup, Nat.card_fin]; rfl
   have h30 := thirty_dvd_card hns (hcard ▸ Subgroup.card_dvd_of_le hA)
   have hne30 : Nat.card H ≠ 30 := fun h => hns (isSolvable_of_card_eq_thirty h)
-  have hle := card_le_sixty_of_le_alternatingGroup hA hEq
+  have hle := card_le_sixty_of_lt hA hEq
   have hpos : 0 < Nat.card H := Nat.card_pos
   have h60 : Nat.card H = 60 := by omega
   rcases exists_fixed_or_isPretransitive hH with ⟨k, hk⟩ | htr

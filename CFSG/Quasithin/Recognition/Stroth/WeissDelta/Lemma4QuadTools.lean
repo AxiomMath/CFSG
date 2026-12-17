@@ -4,6 +4,7 @@ public import CFSG.Quasithin.Recognition.Stroth.WeissDelta.Lemma4Setup
 public import CFSG.Quasithin.Recognition.Stroth.WeissDelta.Lemma4Transfer
 public import CFSG.Quasithin.Recognition.Stroth.WeissDelta.Lemma5
 public import CFSG.Quasithin.Recognition.Stroth.WeissDelta.LocalTypes
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
 
 public section
 
@@ -272,14 +273,6 @@ private theorem mem_mid_four_iff {p : GPath Γ 6} {u : H} :
       exact (mem_fixingSubgroup_iff H).mp h4 w hw'
 
 
-private theorem commute_of_mem_zpowers {g x y : H} (hx : x ∈ Subgroup.zpowers g)
-    (hy : y ∈ Subgroup.zpowers g) : x * y = y * x := by
-  obtain ⟨m, hm⟩ := Subgroup.mem_zpowers_iff.mp hx
-  obtain ⟨n, hn⟩ := Subgroup.mem_zpowers_iff.mp hy
-  rw [← hm, ← hn, ← zpow_add, ← zpow_add]
-  congr 1
-  omega
-
 private theorem conj_mem_fixingSubgroup {g x : H} {z : V} (hg : g • z = z)
     (hx : x ∈ fixingSubgroup H (Γ.neighborSet z)) :
     g * x * g⁻¹ ∈ fixingSubgroup H (Γ.neighborSet z) := by
@@ -318,7 +311,7 @@ private theorem conj_mem_zpowers_sup_of_mem_socTorus (W : ClosedGoodPath H Γ)
   have hstep1 : ft * bc * ft⁻¹ = bc * ((bc⁻¹ * ft * bc) * ft⁻¹) := by group
   have hstep2 : ft * fc * ft⁻¹ ∈ F :=
     Subgroup.mul_mem _ (Subgroup.mul_mem _ hft hfc) (Subgroup.inv_mem _ hft)
-  have hpow_comm : bt * bc = bc * bt := commute_of_mem_zpowers hbt hbc
+  have hpow_comm : bt * bc = bc * bt := OddStandard.SmallF3.Omega.sec4F_commute_mem_zpowers hbt hbc
   let Y : H := bt * (((bc⁻¹ * ft * bc) * ft⁻¹) * (ft * fc * ft⁻¹)) * bt⁻¹
   have hbt_fix : bt • W.x 1 = W.x 1 :=
     smul_eq_self_of_mem_zpowers hbt (MulAction.mem_stabilizer_iff.mp (hT_le_stab hbT))

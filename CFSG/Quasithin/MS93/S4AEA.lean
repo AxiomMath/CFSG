@@ -1,6 +1,8 @@
 module
 
 public import CFSG.Quasithin.MS93.ML3Facts
+import CFSG.Mathlib.Data.Matrix.Mul
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -10,48 +12,6 @@ open Matrix
 open scoped commutatorElement
 
 variable {F : Type} [Field F]
-
-theorem mul_eq_zero_of_mul_self_eq_zero {A B : Matrix (Fin 3) (Fin 3) F} (hA : A * A = 0)
-    (hB : B * B = 0) (hAB : A * B = B * A) : A * B = 0 := by
-  by_contra h
-  obtain ⟨x, hx⟩ : ∃ x : Fin 3 → F, (A * B) *ᵥ x ≠ 0 := by
-    by_contra! h'
-    exact h (Matrix.ext_of_mulVec_single fun i => by rw [h', Matrix.zero_mulVec])
-  have e1 : A *ᵥ (A *ᵥ x) = 0 := by rw [Matrix.mulVec_mulVec, hA, Matrix.zero_mulVec]
-  have e2 : B *ᵥ (B *ᵥ x) = 0 := by rw [Matrix.mulVec_mulVec, hB, Matrix.zero_mulVec]
-  have e3 : A *ᵥ (B *ᵥ x) = (A * B) *ᵥ x := Matrix.mulVec_mulVec _ _ _
-  have e4 : B *ᵥ (A *ᵥ x) = (A * B) *ᵥ x := by rw [Matrix.mulVec_mulVec, hAB]
-  have e5 : A *ᵥ ((A * B) *ᵥ x) = 0 := by
-    rw [Matrix.mulVec_mulVec, ← mul_assoc, hA, zero_mul, Matrix.zero_mulVec]
-  have e6 : B *ᵥ ((A * B) *ᵥ x) = 0 := by
-    rw [Matrix.mulVec_mulVec, ← mul_assoc, ← hAB, mul_assoc, hB, mul_zero, Matrix.zero_mulVec]
-  have hli : LinearIndependent F ![x, A *ᵥ x, B *ᵥ x, (A * B) *ᵥ x] := by
-    rw [Fintype.linearIndependent_iff]
-    intro c hc
-    rw [Fin.sum_univ_four] at hc
-    have hc' : c 0 • x + c 1 • (A *ᵥ x) + c 2 • (B *ᵥ x) + c 3 • ((A * B) *ᵥ x) = 0 := hc
-    have hA' : c 0 • (A *ᵥ x) + c 2 • ((A * B) *ᵥ x) = 0 := by
-      simpa only [Matrix.mulVec_add, Matrix.mulVec_smul, e1, e3, e5, smul_zero, add_zero,
-        Matrix.mulVec_zero] using congrArg (A *ᵥ ·) hc'
-    have hB' : c 0 • (B *ᵥ x) + c 1 • ((A * B) *ᵥ x) = 0 := by
-      simpa only [Matrix.mulVec_add, Matrix.mulVec_smul, e2, e4, e6, smul_zero, add_zero,
-        Matrix.mulVec_zero] using congrArg (B *ᵥ ·) hc'
-    have hAB' : c 0 • ((A * B) *ᵥ x) = 0 := by
-      simpa only [Matrix.mulVec_add, Matrix.mulVec_smul, e4, e6, smul_zero, add_zero,
-        Matrix.mulVec_zero] using congrArg (B *ᵥ ·) hA'
-    have h0 : c 0 = 0 := (smul_eq_zero.mp hAB').resolve_right hx
-    rw [h0, zero_smul, zero_add] at hA' hB'
-    have h2 : c 2 = 0 := (smul_eq_zero.mp hA').resolve_right hx
-    have h1 : c 1 = 0 := (smul_eq_zero.mp hB').resolve_right hx
-    rw [h0, h1, h2] at hc'
-    simp only [zero_smul, zero_add] at hc'
-    have h3 : c 3 = 0 := (smul_eq_zero.mp hc').resolve_right hx
-    intro i
-    fin_cases i
-    exacts [h0, h1, h2, h3]
-  have := hli.fintype_card_le_finrank
-  rw [Fintype.card_fin, Module.finrank_fin_fun] at this
-  omega
 
 theorem sub_one_mul_self_eq_zero [CharP F 2] {g : SL3 F} (hg : g * g = 1) :
     ((g : Matrix (Fin 3) (Fin 3) F) - 1) * ((g : Matrix (Fin 3) (Fin 3) F) - 1) = 0 := by
@@ -74,7 +34,7 @@ theorem commN_le_fixN_of_elemAb [CharP F 2] {E : Subgroup (SL3 F)}
       rw [← coe_mul_SL3, ← coe_mul_SL3, hc g hg h hh]
     simp only [sub_mul, mul_sub, one_mul, mul_one, e]
     abel
-  have key := congrArg (· *ᵥ x) (mul_eq_zero_of_mul_self_eq_zero
+  have key := congrArg (· *ᵥ x) (mat_prod_zero
     (sub_one_mul_self_eq_zero (h2 g hg)) (sub_one_mul_self_eq_zero (h2 h hh)) hcomm)
   simp only [← Matrix.mulVec_mulVec, Matrix.sub_mulVec, Matrix.one_mulVec,
     Matrix.zero_mulVec] at key
@@ -135,20 +95,16 @@ theorem card_fixN [Finite F] (E : Subgroup (SL3 F)) :
     Nat.card (fixN E) = Nat.card F ^ Module.finrank F (fixN E) :=
   Module.natCard_eq_pow_finrank
 
-private theorem mulVec_conj (x g : SL3 F) (v : Fin 3 → F) :
+public theorem mulVec_conj (x g : SL3 F) (v : Fin 3 → F) :
     (((MulAut.conj x).toMonoidHom g : SL3 F) : Matrix (Fin 3) (Fin 3) F) *ᵥ v =
       (x : Matrix (Fin 3) (Fin 3) F) *ᵥ ((g : Matrix (Fin 3) (Fin 3) F) *ᵥ
         (((x⁻¹ : SL3 F) : Matrix (Fin 3) (Fin 3) F) *ᵥ v)) := by
   rw [MulEquiv.coe_toMonoidHom, MulAut.conj_apply, coe_mul_SL3, coe_mul_SL3,
     ← Matrix.mulVec_mulVec, ← Matrix.mulVec_mulVec]
 
-private theorem mulVec_inv_mulVec (x : SL3 F) (v : Fin 3 → F) :
+public theorem mulVec_inv_mulVec (x : SL3 F) (v : Fin 3 → F) :
     ((x⁻¹ : SL3 F) : Matrix (Fin 3) (Fin 3) F) *ᵥ ((x : Matrix (Fin 3) (Fin 3) F) *ᵥ v) = v := by
   rw [Matrix.mulVec_mulVec, ← coe_mul_SL3, inv_mul_cancel, coe_one_SL3, Matrix.one_mulVec]
-
-private theorem mulVec_mulVec_inv (x : SL3 F) (v : Fin 3 → F) :
-    (x : Matrix (Fin 3) (Fin 3) F) *ᵥ (((x⁻¹ : SL3 F) : Matrix (Fin 3) (Fin 3) F) *ᵥ v) = v := by
-  rw [Matrix.mulVec_mulVec, ← coe_mul_SL3, mul_inv_cancel, coe_one_SL3, Matrix.one_mulVec]
 
 theorem fixN_map_conj (x : SL3 F) (E : Subgroup (SL3 F)) :
     fixN (E.map (MulAut.conj x).toMonoidHom) =
@@ -176,11 +132,11 @@ theorem commN_map_conj (x : SL3 F) (E : Subgroup (SL3 F)) :
   constructor
   · rintro ⟨_, ⟨g, hg, rfl⟩, v, rfl⟩
     refine ⟨_, ⟨g, hg, ((x⁻¹ : SL3 F) : Matrix (Fin 3) (Fin 3) F) *ᵥ v, rfl⟩, ?_⟩
-    rw [LinearEquiv.coe_coe, Matrix.SpecialLinearGroup.toLin'_apply, Matrix.toLin'_apply,
+    rw [LinearEquiv.coe_toLinearMap, Matrix.SpecialLinearGroup.toLin'_apply,
       Matrix.mulVec_sub, mulVec_conj, mulVec_mulVec_inv]
   · rintro ⟨_, ⟨g, hg, v, rfl⟩, rfl⟩
     refine ⟨_, ⟨g, hg, rfl⟩, (x : Matrix (Fin 3) (Fin 3) F) *ᵥ v, ?_⟩
-    rw [LinearEquiv.coe_coe, Matrix.SpecialLinearGroup.toLin'_apply, Matrix.toLin'_apply,
+    rw [LinearEquiv.coe_toLinearMap, Matrix.SpecialLinearGroup.toLin'_apply,
       Matrix.mulVec_sub, mulVec_conj, mulVec_inv_mulVec]
 
 theorem finrank_fixN_map_conj (x : SL3 F) (E : Subgroup (SL3 F)) :
@@ -193,16 +149,10 @@ theorem finrank_commN_map_conj (x : SL3 F) (E : Subgroup (SL3 F)) :
       Module.finrank F (commN E) := by
   rw [commN_map_conj, LinearEquiv.finrank_map_eq]
 
-private theorem exists_natCard_eq_two_pow [Finite F] [CharP F 2] :
-    ∃ n : ℕ, Nat.card F = 2 ^ n := by
-  have := Fintype.ofFinite F
-  obtain ⟨n, -, hn⟩ := FiniteField.card F 2
-  exact ⟨n, by rw [Nat.card_eq_fintype_card, hn]⟩
-
 theorem exists_conj_le_sStar [Finite F] [CharP F 2] {S : Subgroup (SL3 F)}
     (hS : IsPGroup 2 S) : ∃ x : SL3 F, S.map (MulAut.conj x).toMonoidHom ≤ sStar := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  obtain ⟨n, hF⟩ := exists_natCard_eq_two_pow (F := F)
+  obtain ⟨n, hF⟩ := orthMinus_card_eq_two_pow (F := F)
   obtain ⟨Q, hQ⟩ := hS.exists_le_sylow
   obtain ⟨x, hx⟩ := MulAction.exists_smul_eq (SL3 F) Q
     ((isPGroup_sStar hF).toSylow (not_two_dvd_index_sStar hF))
@@ -212,16 +162,6 @@ theorem exists_conj_le_sStar [Finite F] [CharP F 2] {S : Subgroup (SL3 F)}
   rw [Subgroup.pointwise_smul_def] at this
   rw [← this]
   exact Subgroup.map_mono hQ
-
-theorem uniTri_eq_uniTri_iff {a b c a' b' c' : F} :
-    uniTri a b c = uniTri a' b' c' ↔ a = a' ∧ b = b' ∧ c = c' := by
-  constructor
-  · intro h
-    have := @uniTri_injective F _ (a, b, c) (a', b', c') h
-    simp only [Prod.mk.injEq] at this
-    exact this
-  · rintro ⟨rfl, rfl, rfl⟩
-    rfl
 
 theorem uniTri_mulVec (a b c : F) (x : Fin 3 → F) :
     ((uniTri a b c : SL3 F) : Matrix (Fin 3) (Fin 3) F) *ᵥ x =
@@ -242,75 +182,19 @@ theorem uniTri_mul_self [CharP F 2] (a b c : F) :
 
 theorem uniTri_mul_self_eq_one_iff [CharP F 2] (a b c : F) :
     uniTri a b c * uniTri a b c = 1 ↔ a * c = 0 := by
-  rw [uniTri_mul_self, ← uniTri_zero, uniTri_eq_uniTri_iff]
+  rw [uniTri_mul_self, ← uniTri_zero, ML3.uniTri_eq_iff]
   simp
-
-theorem mem_qPt_iff_uniTri {g : SL3 F} : g ∈ qPt ↔ ∃ a b : F, uniTri a b 0 = g := by
-  let P : Subgroup (SL3 F) :=
-    { carrier := {g | ∃ a b : F, uniTri a b 0 = g}
-      mul_mem' := by
-        rintro _ _ ⟨a, b, rfl⟩ ⟨a', b', rfl⟩
-        exact ⟨a + a', b + a * 0 + b', by rw [uniTri_mul, add_zero]⟩
-      one_mem' := ⟨0, 0, uniTri_zero⟩
-      inv_mem' := by
-        rintro _ ⟨a, b, rfl⟩
-        exact ⟨-a, a * 0 - b, by rw [uniTri_inv, neg_zero]⟩ }
-  constructor
-  · intro hg
-    have hle : (qPt : Subgroup (SL3 F)) ≤ P := by
-      rw [qPt]
-      refine sup_le ?_ ?_
-      · rintro _ ⟨a, rfl⟩
-        exact ⟨a, 0, (rootElt01_eq_uniTri a).symm⟩
-      · rintro _ ⟨b, rfl⟩
-        exact ⟨0, b, (rootElt02_eq_uniTri b).symm⟩
-    exact hle hg
-  · rintro ⟨a, b, rfl⟩
-    have e : uniTri a b 0 = rootElt 0 1 a * rootElt 0 2 b := by
-      rw [rootElt01_eq_uniTri, rootElt02_eq_uniTri, uniTri_mul]
-      congr 1 <;> ring
-    rw [e, qPt]
-    exact Subgroup.mul_mem_sup (rootElt_mem_rootGroup _ _ _) (rootElt_mem_rootGroup _ _ _)
-
-theorem mem_qLn_iff_uniTri {g : SL3 F} : g ∈ qLn ↔ ∃ b c : F, uniTri 0 b c = g := by
-  rw [mem_qLn_iff]
-  have e : ∀ b c : F, rootElt 0 2 b * rootElt 1 2 c = uniTri 0 b c := fun b c => by
-    rw [rootElt02_eq_uniTri, rootElt12_eq_uniTri, uniTri_mul]
-    congr 1 <;> ring
-  simp only [e]
 
 theorem card_rootGroup [Finite F] {i j : Fin 3} (h : i ≠ j) :
     Nat.card (rootGroup i j : Subgroup (SL3 F)) = Nat.card F :=
   (Nat.card_congr (Equiv.ofInjective _ (rootElt_injective h))).symm
 
-theorem card_qPt [Finite F] : Nat.card (qPt : Subgroup (SL3 F)) = Nat.card F ^ 2 := by
-  have e : F × F ≃ (qPt : Subgroup (SL3 F)) :=
-    Equiv.ofBijective (fun p => ⟨uniTri p.1 p.2 0, mem_qPt_iff_uniTri.mpr ⟨_, _, rfl⟩⟩)
-      ⟨fun p p' h => by
-        obtain ⟨h1, h2, -⟩ := uniTri_eq_uniTri_iff.mp (congrArg Subtype.val h)
-        exact Prod.ext h1 h2, by
-        rintro ⟨g, hg⟩
-        obtain ⟨a, b, rfl⟩ := mem_qPt_iff_uniTri.mp hg
-        exact ⟨(a, b), rfl⟩⟩
-  rw [← Nat.card_congr e, Nat.card_prod, sq]
-
-theorem card_qLn [Finite F] : Nat.card (qLn : Subgroup (SL3 F)) = Nat.card F ^ 2 := by
-  have e : F × F ≃ (qLn : Subgroup (SL3 F)) :=
-    Equiv.ofBijective (fun p => ⟨uniTri 0 p.1 p.2, mem_qLn_iff_uniTri.mpr ⟨_, _, rfl⟩⟩)
-      ⟨fun p p' h => by
-        obtain ⟨-, h1, h2⟩ := uniTri_eq_uniTri_iff.mp (congrArg Subtype.val h)
-        exact Prod.ext h1 h2, by
-        rintro ⟨g, hg⟩
-        obtain ⟨b, c, rfl⟩ := mem_qLn_iff_uniTri.mp hg
-        exact ⟨(b, c), rfl⟩⟩
-  rw [← Nat.card_congr e, Nat.card_prod, sq]
-
 theorem qPt_inf_qLn : (qPt : Subgroup (SL3 F)) ⊓ qLn = rootGroup 0 2 := by
   refine le_antisymm ?_ (le_inf rootGroup_le_qPt rootGroup_le_qLn)
   rintro g ⟨hP, hL⟩
-  obtain ⟨a, b, rfl⟩ := mem_qPt_iff_uniTri.mp hP
-  obtain ⟨b', c', e⟩ := mem_qLn_iff_uniTri.mp hL
-  obtain ⟨ha, -, -⟩ := uniTri_eq_uniTri_iff.mp e
+  obtain ⟨a, b, rfl⟩ := ML3.mem_qPt_iff_uniTri.mp hP
+  obtain ⟨b', c', e⟩ := ML3.mem_qLn_iff_uniTri.mp hL
+  obtain ⟨ha, -, -⟩ := ML3.uniTri_eq_iff.mp e
   rw [← ha]
   exact ⟨b, rootElt02_eq_uniTri b⟩
 
@@ -336,12 +220,12 @@ theorem le_qPt_or_le_qLn_of_mul_self_eq_one [CharP F 2] {E : Subgroup (SL3 F)}
     (hE : E ≤ sStar) (h2 : ∀ g ∈ E, g * g = 1) : E ≤ qPt ∨ E ≤ qLn := by
   by_contra! h
   obtain ⟨hP, hL⟩ := h
-  obtain ⟨g, hg, hgP⟩ := IsConcreteLE.not_le_iff_exists.mp hP
-  obtain ⟨g', hg', hgL⟩ := IsConcreteLE.not_le_iff_exists.mp hL
+  obtain ⟨g, hg, hgP⟩ := not_le_iff_exists_mem_notMem.mp hP
+  obtain ⟨g', hg', hgL⟩ := not_le_iff_exists_mem_notMem.mp hL
   obtain ⟨a, b, c, rfl⟩ := mem_sStar_iff.mp (hE hg)
   obtain ⟨a', b', c', rfl⟩ := mem_sStar_iff.mp (hE hg')
-  have hc : c ≠ 0 := fun h => hgP (mem_qPt_iff_uniTri.mpr ⟨a, b, by rw [h]⟩)
-  have ha' : a' ≠ 0 := fun h => hgL (mem_qLn_iff_uniTri.mpr ⟨b', c', by rw [h]⟩)
+  have hc : c ≠ 0 := fun h => hgP (ML3.mem_qPt_iff_uniTri.mpr ⟨a, b, by rw [h]⟩)
+  have ha' : a' ≠ 0 := fun h => hgL (ML3.mem_qLn_iff_uniTri.mpr ⟨b', c', by rw [h]⟩)
   have e1 := (uniTri_mul_self_eq_one_iff a b c).mp (h2 _ hg)
   have e2 := (uniTri_mul_self_eq_one_iff a' b' c').mp (h2 _ hg')
   have e3 := h2 _ (E.mul_mem hg hg')
@@ -366,12 +250,12 @@ private theorem false_of_noncommuting_aux [Finite F] [CharP F 2] {Ea Eb : Subgro
   have hEaP : Ea ≤ qPt := by
     rcases le_qPt_or_le_qLn_of_mul_self_eq_one hEa h2a with h | h
     · exact h
-    · obtain ⟨b₁, c₁, e⟩ := mem_qLn_iff_uniTri.mp (h hga)
-      exact (ha (uniTri_eq_uniTri_iff.mp e).1.symm).elim
+    · obtain ⟨b₁, c₁, e⟩ := ML3.mem_qLn_iff_uniTri.mp (h hga)
+      exact (ha (ML3.uniTri_eq_iff.mp e).1.symm).elim
   have hEbL : Eb ≤ qLn := by
     rcases le_qPt_or_le_qLn_of_mul_self_eq_one hEb h2b with h | h
-    · obtain ⟨a₁, b₁, e⟩ := mem_qPt_iff_uniTri.mp (h hgb)
-      exact (hc (uniTri_eq_uniTri_iff.mp e).2.2.symm).elim
+    · obtain ⟨a₁, b₁, e⟩ := ML3.mem_qPt_iff_uniTri.mp (h hgb)
+      exact (hc (ML3.uniTri_eq_iff.mp e).2.2.symm).elim
     · exact h
   have hz : uniTri 0 (a * c) 0 ∈ Ea ⊓ Eb := by
     have := hcomm (Subgroup.commutator_mem_commutator hga hgb)
@@ -395,13 +279,13 @@ private theorem false_of_noncommuting_aux [Finite F] [CharP F 2] {Ea Eb : Subgro
     (Submodule.finrank_mono hfix).trans finrank_pt0.le
   have hEaq : Ea = qPt := by
     apply Subgroup.eq_of_le_of_card_ge hEaP
-    rw [card_qPt, hcarda]
+    rw [AS.card_qPt, hcarda]
     exact Nat.pow_le_pow_right Nat.card_pos (by omega)
   have hZ : rootGroup 0 2 ≤ Eb := by
     rintro _ ⟨t, rfl⟩
     have hs : uniTri (t / c) 0 0 ∈ Ea := by
       rw [hEaq]
-      exact mem_qPt_iff_uniTri.mpr ⟨t / c, 0, rfl⟩
+      exact ML3.mem_qPt_iff_uniTri.mpr ⟨t / c, 0, rfl⟩
     have := (hcomm (Subgroup.commutator_mem_commutator hs hgb)).2
     rw [uniTri_commutator, zero_mul, sub_zero, div_mul_cancel₀ t hc] at this
     rwa [rootElt02_eq_uniTri]
@@ -417,7 +301,7 @@ private theorem false_of_noncommuting_aux [Finite F] [CharP F 2] {Ea Eb : Subgro
   rw [← hEbZ] at hgb
   obtain ⟨t, ht⟩ := hgb
   rw [rootElt02_eq_uniTri] at ht
-  exact hc (uniTri_eq_uniTri_iff.mp ht).2.2.symm
+  exact hc (ML3.uniTri_eq_iff.mp ht).2.2.symm
 
 theorem false_of_noncommuting_elemAb [Finite F] [CharP F 2] {E₁ E₂ : Subgroup (SL3 F)}
     (hE₁ : E₁ ≤ sStar) (hE₂ : E₂ ≤ sStar)
@@ -457,7 +341,7 @@ theorem le_ln01_of_invariant {S : Subgroup (SL3 F)} (hS : S ≤ sStar) (hC : com
     (hW : ∀ g ∈ S, ∀ x ∈ W, ((g : SL3 F) : Matrix (Fin 3) (Fin 3) F) *ᵥ x ∈ W)
     (hWV : W ≠ ⊤) : W ≤ ln01 := by
   by_contra hle
-  obtain ⟨w, hw, hw2⟩ := IsConcreteLE.not_le_iff_exists.mp hle
+  obtain ⟨w, hw, hw2⟩ := not_le_iff_exists_mem_notMem.mp hle
   have hw2' : w 2 ≠ 0 := hw2
   have hdec : ∀ v : Fin 3 → F, v - (v 2 / w 2) • w ∈ ln01 := fun v => by
     show (v - (v 2 / w 2) • w) 2 = 0
@@ -513,8 +397,7 @@ theorem le_commN_of_invariant [Finite F] [CharP F 2] {S : Subgroup (SL3 F)} (hS 
       ((g : SL3 F) : Matrix (Fin 3) (Fin 3) F) *ᵥ y ∈ W' := by
     rintro _ ⟨g, hg, rfl⟩ _ ⟨w, hw, rfl⟩
     refine ⟨((g : SL3 F) : Matrix (Fin 3) (Fin 3) F) *ᵥ w, hW g hg w hw, ?_⟩
-    simp only [he, LinearEquiv.coe_coe, Matrix.SpecialLinearGroup.toLin'_apply,
-      Matrix.toLin'_apply]
+    simp only [he, LinearEquiv.coe_toLinearMap, Matrix.SpecialLinearGroup.toLin'_apply]
     rw [mulVec_conj, mulVec_inv_mulVec]
   have hWV' : W' ≠ ⊤ := by
     intro htop
@@ -529,3 +412,19 @@ theorem le_commN_of_invariant [Finite F] [CharP F 2] {S : Subgroup (SL3 F)} (hS 
   exact (Submodule.map_le_map_iff_of_injective e.injective _ _).mp this
 
 end CFSG.Quasithin.MS93
+
+end
+
+namespace CFSG.Quasithin.MS93.S4A
+open CFSG.Quasithin
+open CFSG.Open hiding StatedSL StatedSp StatedSU StatedOmega StatedQuadMinus StatedQuadPlus StatedQuadOdd StatedScalars StatedClassicalModel StatedLieAdmissible
+open scoped commutatorElement
+variable {F : Type} [Field F] [Finite F] [CharP F 2]
+
+public theorem finrank_commN_le_two {S : Subgroup (SL3 F)} (hS : IsPGroup 2 S) :
+    Module.finrank F (commN S) ≤ 2 := by
+  obtain ⟨x, hx⟩ := exists_conj_le_sStar hS
+  rw [← finrank_commN_map_conj x S, ← finrank_ln01 (F := F)]
+  exact Submodule.finrank_mono (commN_le_ln01_of_le_sStar hx)
+
+end CFSG.Quasithin.MS93.S4A

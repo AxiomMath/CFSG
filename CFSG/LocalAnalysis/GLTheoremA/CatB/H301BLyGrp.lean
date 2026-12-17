@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.GLTheoremA.CatB.H301BLyDerive
 public import Mathlib.GroupTheory.Nilpotent
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -10,18 +11,6 @@ namespace CFSG.LocalAnalysis.GLTheoremA.H301B.LyA11
 open Equiv Equiv.Perm Subgroup
 
 variable {G : Type*} [Group G]
-
-theorem exists_mem_normalizer_ssub_twoGroup [Finite G] {R₀ R₁ : Subgroup G} (hR₁ : IsPGroup 2 R₁)
-    (h : R₀ < R₁) : ∃ g ∈ R₁, g ∈ normalizer (R₀ : Set G) ∧ g ∉ R₀ := by
-  have : Group.IsNilpotent R₁ := hR₁.isNilpotent
-  have hlt : R₀.subgroupOf R₁ < ⊤ :=
-    lt_top_iff_ne_top.2 fun h' => not_le_of_gt h (Subgroup.subgroupOf_eq_top.1 h')
-  obtain ⟨x, hxn, hxR⟩ := IsConcreteLE.exists_of_lt
-    ((Group.normalizerCondition_of_isNilpotent (G := R₁)) _ hlt)
-  have hx : x ∈ (normalizer (R₀ : Set G)).subgroupOf R₁ := by
-    rw [Subgroup.subgroupOf_normalizer_eq h.le]
-    exact hxn
-  exact ⟨x, x.2, hx, fun hg => hxR (Subgroup.mem_subgroupOf.2 hg)⟩
 
 theorem two_mul_card_le_normalizer_inf [Finite G] {R₀ R₁ : Subgroup G} (hR₁ : IsPGroup 2 R₁)
     (h : R₀ < R₁) :

@@ -1,6 +1,8 @@
 module
 
 public import CFSG.GH74.GLS.Stage2.OddAut.BTCanon
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -22,24 +24,6 @@ theorem eq_one_of_mem_pGroup_of_pow_eq_one {p : ℕ} [Fact p.Prime] {R : Subgrou
   have h2 : (p ^ k).Coprime m := Nat.Coprime.pow_left k (Nat.Coprime.symm hm)
   have h3 : p ^ k = 1 := Nat.Coprime.eq_one_of_dvd h2 h1
   exact orderOf_eq_one_iff.1 (hk.trans h3)
-
-theorem exists_mem_normalizer_of_lt_pGroup' {p : ℕ} [Fact p.Prime] [Finite X] {H P : Subgroup X}
-    (hP : IsPGroup p P) (hHP : H < P) :
-    ∃ x ∈ P, x ∉ H ∧ x ∈ Subgroup.normalizer (H : Set X) := by
-  set IP : Subgroup P := H.subgroupOf P with hIP
-  have hIPlt : IP < ⊤ := by
-    refine lt_of_le_of_ne le_top fun htop => hHP.ne (le_antisymm hHP.le fun x hx => ?_)
-    have : (⟨x, hx⟩ : P) ∈ IP := by rw [htop]; trivial
-    exact Subgroup.mem_subgroupOf.mp this
-  have : Group.IsNilpotent P := hP.isNilpotent
-  have hlt : IP < Subgroup.normalizer (IP : Set P) :=
-    Group.normalizerCondition_of_isNilpotent IP hIPlt
-  obtain ⟨x, hxN, hxnot⟩ := IsConcreteLE.exists_of_lt hlt
-  refine ⟨x, x.2, fun hx => hxnot (Subgroup.mem_subgroupOf.mpr hx), ?_⟩
-  have hxsub : x ∈ (Subgroup.normalizer (H : Set X)).subgroupOf P := by
-    rw [Subgroup.subgroupOf_normalizer_eq hHP.le]
-    exact hxN
-  exact Subgroup.mem_subgroupOf.mp hxsub
 
 theorem commute_of_mem_inf_normalizer {p : ℕ} [Fact p.Prime] {R A U : Subgroup X}
     (hR : IsPGroup p R) {y : X} (hy : y ∈ Subgroup.normalizer (R : Set X))
@@ -143,13 +127,6 @@ end Elementary
 section Main
 
 variable {X : Type*} [Group X]
-
-theorem mem_normalizer_inf_of_mem {R H : Subgroup X} {g : X}
-    (hR : g ∈ Subgroup.normalizer (R : Set X)) (hH : g ∈ Subgroup.normalizer (H : Set X)) :
-    g ∈ Subgroup.normalizer ((R ⊓ H : Subgroup X) : Set X) := by
-  rw [Subgroup.mem_normalizer_iff] at hR hH ⊢
-  intro x
-  rw [Subgroup.mem_inf, Subgroup.mem_inf, hR x, hH x]
 
 variable [Finite X] {p : ℕ} [Fact p.Prime]
 

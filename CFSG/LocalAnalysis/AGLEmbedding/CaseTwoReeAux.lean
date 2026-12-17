@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.AGLEmbedding.CaseTwoEscapeAux
 public import CFSG.LocalAnalysis.AGLEmbedding.OneSmallDefs
 public import CFSG.LocalAnalysis.AGLEmbedding.CaseTwoReeFacts
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Shared.Mathlib.GroupTheory.Index_3
 
 public section
 
@@ -14,37 +16,6 @@ open CFSG.RankThreeCoreUniqueness.Helpers
 section Generic
 
 variable {X : Type*} [Group X]
-
-theorem mem_normalizer_inf_of_mem_normalizer {A B : Subgroup X} {g : X}
-    (hA : g ∈ Subgroup.normalizer (A : Set X)) (hB : g ∈ Subgroup.normalizer (B : Set X)) :
-    g ∈ Subgroup.normalizer ((A ⊓ B : Subgroup X) : Set X) := by
-  rw [Subgroup.mem_normalizer_iff] at hA hB ⊢
-  intro h
-  exact ⟨fun hh => ⟨(hA h).mp hh.1, (hB h).mp hh.2⟩, fun hh => ⟨(hA h).mpr hh.1, (hB h).mpr hh.2⟩⟩
-
-theorem card_sup_mul_card_inf_eq_of_le_normalizer {A B : Subgroup X}
-    (hB : B ≤ Subgroup.normalizer (A : Set X)) :
-    Nat.card (A ⊔ B : Subgroup X) * Nat.card (A ⊓ B : Subgroup X) = Nat.card A * Nat.card B := by
-  set N := Subgroup.normalizer (A : Set X)
-  have hAN : A ≤ N := Subgroup.le_normalizer
-  have : (A.subgroupOf N).Normal := Subgroup.normal_in_normalizer
-  have hc : ∀ Y : Subgroup X, Y ≤ N → Nat.card (Y.subgroupOf N) = Nat.card Y := fun Y hY =>
-    Nat.card_congr (Subgroup.subgroupOfEquivOfLe hY).toEquiv
-  have h1 := Subgroup.relIndex_mul_card (H := A.subgroupOf N)
-    (K := B.subgroupOf N ⊔ A.subgroupOf N)
-  have h2 := Subgroup.relIndex_mul_card (H := A.subgroupOf N) (K := B.subgroupOf N)
-  rw [Subgroup.relIndex_sup_right, inf_of_le_left (le_sup_right : A.subgroupOf N ≤ _)] at h1
-  rw [inf_comm] at h2
-  have hsup : B.subgroupOf N ⊔ A.subgroupOf N = (A ⊔ B).subgroupOf N := by
-    rw [sup_comm]
-    exact (Subgroup.subgroupOf_sup hAN hB).symm
-  have hinf : B.subgroupOf N ⊓ A.subgroupOf N = (A ⊓ B).subgroupOf N := by
-    rw [inf_comm]
-    exact Subgroup.ext fun _ => Iff.rfl
-  rw [hsup, hc _ (sup_le hAN hB), hc A hAN] at h1
-  rw [hinf, hc _ (inf_le_left.trans hAN), hc B hB] at h2
-  rw [← h1, ← h2]
-  ring
 
 theorem card_mul_card_inf_centralizer_eq [Finite X] {A U : Subgroup X} {J : X}
     (hAU : A ≤ Subgroup.normalizer (U : Set X))
@@ -68,8 +39,8 @@ theorem card_mul_card_inf_centralizer_eq [Finite X] {A U : Subgroup X} {J : X}
     exact Subgroup.mul_mem_sup hu hx
   have hUX : U ⊓ XJ = U ⊓ Subgroup.centralizer ({J} : Set X) := by
     rw [← inf_assoc, inf_of_le_left hUY]
-  have h1 := card_sup_mul_card_inf_eq_of_le_normalizer hAU
-  have h2 := card_sup_mul_card_inf_eq_of_le_normalizer (inf_le_left.trans hYN : XJ ≤ _)
+  have h1 := GH74.GLS.Stage1.Thm3.Sec4.M.card_sup_mul_card_inf hAU
+  have h2 := GH74.GLS.Stage1.Thm3.Sec4.M.card_sup_mul_card_inf (inf_le_left.trans hYN : XJ ≤ _)
   rw [sup_comm, inf_comm] at h1
   rw [hY, hUX] at h2
   have hU : 0 < Nat.card U := Nat.card_pos

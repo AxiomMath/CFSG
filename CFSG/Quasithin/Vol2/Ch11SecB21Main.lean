@@ -7,6 +7,8 @@ public import CFSG.Quasithin.Background.C2Nine
 public import CFSG.Quasithin.Vol2.Ch11SecCB51
 public import CFSG.Quasithin.Vol2.Ch11SecB21Odd
 public import CFSG.Quasithin.Vol2.Ch11SecBBasic
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.LocalAnalysis.QuasithinUnique.Defs
 
 public section
 
@@ -58,7 +60,7 @@ theorem stmt11_2_1_of (hDHB : DerivedHallBorel) (h51 : AsB51) (h56 : AsB56)
     have h318 : Hyp318 T M L V :=
       { inM := ⟨isMaxTwoLocal_M h331 hyp, hyp.normal⟩
         nonempty := ⟨H, hH⟩
-        perfect := (C2Nine.oTwoUpper_eq_of_perfect hyp.fsu.faithful.1.2.1.2.1).symm
+        perfect := (A5.oTwoUpper_eq_of_perfect' hyp.fsu.faithful.1.2.1.2.1).symm
         le_M := Subgroup.le_normalizer
         normal := le_rfl
         unique := isUniqueM_LT h331 hyp
@@ -69,7 +71,7 @@ theorem stmt11_2_1_of (hDHB : DerivedHallBorel) (h51 : AsB51) (h56 : AsB56)
     · exact h.1
     exfalso
     obtain ⟨⟨v, hv⟩, hv1⟩ := Subgroup.ne_bot_iff_exists_ne_one.mp
-      (inf_centralizer_ne_bot hyp.fsu.sylow.1 (fsuV_le_T hyp) (T_le_normalizer_fsuV T I)
+      (inf_centralizer_ne_bot_of_le hyp.fsu.sylow.1 (fsuV_le_T hyp) (T_le_normalizer_fsuV T I)
         (fsuV_ne_bot hyp))
     have hvZ : v ∈ quasithinOmegaOneCenter T :=
       Subgroup.subset_closure ⟨⟨fsuV_le_T hyp hv.1, hv.2⟩, (isElemAbelian_fsuV hyp).2 v hv.1⟩
@@ -87,8 +89,8 @@ theorem stmt11_2_1_of (hDHB : DerivedHallBorel) (h51 : AsB51) (h56 : AsB56)
     isTwoReducedIn_iff_isPrimeReduced_subgroupOf.2 h03.1
   have hU := hVMtr.2.2.1
   have hVU : V ≤ VM T L I := le_conjClosure V M
-  have hUT : VM T L I ≤ T := (le_pCoreOf_of_isTwoReducedIn hVMtr).trans
-    (B6.pCoreOf_two_le_of_isSylowTwoOf (isSylowTwoOf_M hyp))
+  have hUT : VM T L I ≤ T := (A4.le_pCoreOf_of_isTwoReducedIn hVMtr).trans
+    (pCoreOf_le_of_isSylowTwoOf (isSylowTwoOf_M hyp))
   have hLTU : L ⊔ T ≤ Subgroup.normalizer (VM T L I : Set G) :=
     (sup_le Subgroup.le_normalizer hyp.normal).trans hMVM
   have hBU : B ⊓ Subgroup.centralizer (VM T L I : Set G) = ⊥ :=

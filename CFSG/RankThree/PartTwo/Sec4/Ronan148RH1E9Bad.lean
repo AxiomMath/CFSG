@@ -1,6 +1,11 @@
 module
 
 public import CFSG.RankThree.PartTwo.Sec4.Ronan148RH1E9
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Shared.RankThree.PartTwo.Setup
 
 public section
 
@@ -10,7 +15,7 @@ open CFSG CFSG.RankThree CFSG.RankThree.LocalRank CFSG.RankThree.PartTwo CFSG.Ra
 open CFSG.RankThree.PartTwo.Sec4.RonanK429 CFSG.RankThree.PartTwo.Sec4.RonanK429H
 open CFSG.RankThree.PartTwo.Sec4.Ronan148S
 open CFSG.RankThree.PartTwo.Sec14.Ronan148R (exists_inner_rep card_le_nine_mul_of_inner
-  card_le_three_of_partTwo eq_one_of_mem_centralizer)
+  card_le_three_of_partTwo)
 
 section Def
 
@@ -24,7 +29,7 @@ variable {X Y : Type} [Group X] [Group Y]
 
 theorem E9MoveBad.of_mulEquiv (e : X ≃* Y) (h : E9MoveBad Y) : E9MoveBad X := by
   intro E hE hE9 s hs hs1 hbad
-  have hEm : CFSG.Assembly.IsElemAbelian 3 (E.map e.toMonoidHom) := isElemAbelian_map _ hE
+  have hEm : CFSG.Assembly.IsElemAbelian 3 (E.map e.toMonoidHom) := LocalAnalysis.RankThreeTheoremC.r1s_isElemAbelian_map _ hE
   obtain ⟨n, hn, hns⟩ := h (E.map e.toMonoidHom) hEm
     (by rw [Subgroup.card_map_of_injective e.injective, hE9]) (e s) ⟨s, hs, rfl⟩
     (by rw [Ne, map_eq_one_iff _ e.injective]; exact hs1)
@@ -86,7 +91,7 @@ theorem false_of_e9MoveBad_of_bound {L A : Subgroup G} {d : G}
   have hG3 : ∀ E : Subgroup G, CFSG.Assembly.IsElemAbelian 3 E → Nat.card E ≤ 27 := by
     intro E hE
     have h1 := card_le_nine_mul_of_inner hZ hcube (fun g _ => hNL g) hE h9
-    have h2 := hX3 _ inf_le_right (isElemAbelian_mono inf_le_left hE)
+    have h2 := hX3 _ inf_le_right (Sec19.SimsC198.isElemAbelian_of_le inf_le_left hE)
     omega
   have hL9 : ∀ E : Subgroup G, E ≤ L → CFSG.Assembly.IsElemAbelian 3 E → Nat.card E ≤ 9 := by
     intro E hEL hE
@@ -118,7 +123,7 @@ theorem false_of_e9MoveBad_of_bound {L A : Subgroup G} {d : G}
     exact ha₂C
   set E : Subgroup L := (A ⊓ L).subgroupOf L with hE
   have hEab : CFSG.Assembly.IsElemAbelian 3 E :=
-    isElemAbelian_comap L.subtype L.subtype_injective (isElemAbelian_mono inf_le_left hA.1)
+    isElemAbelian_comap L.subtype L.subtype_injective (Sec19.SimsC198.isElemAbelian_of_le inf_le_left hA.1)
   have hEcard : Nat.card E = 9 := by
     rw [hE, Nat.card_congr (Subgroup.subgroupOfEquivOfLe (inf_le_right : A ⊓ L ≤ L)).toEquiv,
       hAL9]
@@ -129,12 +134,12 @@ theorem false_of_e9MoveBad_of_bound {L A : Subgroup G} {d : G}
     exact hbad
   obtain ⟨n, hn, hns⟩ := hmove E hEab hEcard _ hsE hs1 hbad₁
   have hnA : (n : G) ∈ Subgroup.normalizer ((A ⊓ L : Subgroup G) : Set G) :=
-    mem_normalizer_of_subgroupOf inf_le_right hn
+    OddStandard.Solomon75.ec_mem_normalizer_of_subgroupOf inf_le_right hn
   have hnAA := mem_normalizer_of_split hsplit n.2 hnA
   have hnd := hN hnAA
   apply hns
-  rw [← zpowers_subgroupOf ha₁L]
-  refine mem_normalizer_subgroupOf (Subgroup.zpowers_le.mpr ha₁L) ?_
+  rw [← main_subgroupOf_zpowers ha₁L]
+  refine Quasithin.S152T.mem_normalizer_subgroupOf (Subgroup.zpowers_le.mpr ha₁L) ?_
   have hmem : (n : G) * d * (n : G)⁻¹ ∈ Subgroup.zpowers d :=
     (Subgroup.mem_normalizer_iff.mp hnd d).mp (Subgroup.mem_zpowers d)
   obtain ⟨k, hk⟩ := Subgroup.mem_zpowers_iff.mp hmem
@@ -160,7 +165,7 @@ theorem false_of_e9MoveBad_of_bound {L A : Subgroup G} {d : G}
   have hvC : (a₁ ^ k)⁻¹ * ((n : G) * a₁ * (n : G)⁻¹) ∈ Subgroup.centralizer (L : Set G) := by
     rw [hv]
     exact Subgroup.mul_mem _ (Subgroup.zpow_mem _ ha₂C k) (Subgroup.inv_mem _ ha₂C)
-  have hv1 := eq_one_of_mem_centralizer hZ hvL hvC
+  have hv1 := thc_eq_one hZ hvL hvC
   have hconj : (n : G) * a₁ * (n : G)⁻¹ = a₁ ^ k := by
     rw [inv_mul_eq_one] at hv1
     exact hv1.symm
@@ -222,7 +227,7 @@ theorem row427_of_e9MoveBad
         rw [heq]
         exact hK'sn.comap ψ
     have hZ : Subgroup.center ↥L = ⊥ :=
-      hZS ↥L (sectionFourHyp_subgroup hG L) hL.1 hZ3 ⟨e⟩
+      hZS ↥L (Census.sectionFourHyp_subgroup hG L) hL.1 hZ3 ⟨e⟩
     have eL : ↥L ≃* S := (quotCenterEquivOfEqBot hZ).trans e
     have hcubeL : CubeInner ↥L := cubeInner_of_mulEquiv eL hR.cubeInner
     have hd3 : d ^ 3 = 1 := hA.1.2 d hdA
@@ -317,10 +322,10 @@ theorem row427_of_e9MoveBad
     have hN' : Subgroup.normalizer ((A.subgroupOf Nn : Subgroup Nn) : Set Nn) ≤
         Subgroup.normalizer (Subgroup.zpowers (⟨d, hdN⟩ : Nn) : Set Nn) := by
       intro g hg
-      have h1 : (g : G) ∈ Subgroup.normalizer (A : Set G) := mem_normalizer_of_subgroupOf hAN hg
+      have h1 : (g : G) ∈ Subgroup.normalizer (A : Set G) := OddStandard.Solomon75.ec_mem_normalizer_of_subgroupOf hAN hg
       have h2 := hN h1
-      rw [← zpowers_subgroupOf hdN]
-      exact mem_normalizer_subgroupOf (Subgroup.zpowers_le.mpr hdN) h2
+      rw [← main_subgroupOf_zpowers hdN]
+      exact Quasithin.S152T.mem_normalizer_subgroupOf (Subgroup.zpowers_le.mpr hdN) h2
     have hX3' : ∀ W : Subgroup Nn,
         W ≤ Subgroup.centralizer ((L.subgroupOf Nn : Subgroup Nn) : Set Nn) →
         CFSG.Assembly.IsElemAbelian 3 W → Nat.card W ≤ 3 := by
@@ -359,7 +364,7 @@ theorem row427_of_e9MoveBad
     apply hON
     obtain ⟨N, _, ⟨eN⟩, ⟨eQ⟩⟩ := hext
     have hON' : Nat.card ((K ⧸ CFSG.pCore 2 K) ⧸ N) = 460815505920 := by
-      rw [Nat.card_congr eQ.toEquiv, CFSG.Sporadic.ON.card_ON]
+      rw [Nat.card_congr eQ.toEquiv, CFSG.Sporadic.ON.card_ON_eq]
     have h1 : 19 * 31 * 343 ∣ Nat.card (K ⧸ CFSG.pCore 2 K) := by
       rw [Subgroup.card_eq_card_quotient_mul_card_subgroup N, hON']
       exact Dvd.dvd.mul_right (by norm_num) _

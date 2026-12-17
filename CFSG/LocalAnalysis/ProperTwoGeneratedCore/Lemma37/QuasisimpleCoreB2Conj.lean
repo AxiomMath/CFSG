@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.ProperTwoGeneratedCore.Lemma37.QuasisimpleCoreB2Basic
+import CFSG.Mathlib.Algebra.Group.Basic
 
 public section
 

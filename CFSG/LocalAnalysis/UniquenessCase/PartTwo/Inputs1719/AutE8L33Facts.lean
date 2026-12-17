@@ -1,6 +1,8 @@
 module
 
-public import Certificates.Certificate745103
+import Certificates.Kernel.E8K.Glue
+public import CFSG.GH74.KGroups.L33Inputs
+public import CFSG.GroupTheory.E8GenFacts
 
 public section
 
@@ -10,10 +12,10 @@ open CFSG.GH74.KGroups CFSG.GroupTheory
 
 
 theorem e8GenFacts_QA : E8GenFacts ↥L33.QA.originalSubgroup :=
-  Certificates.certificate745103.1
+  CertificateChecks.KernelE8K.Glue.l33.1
 
 theorem not_eight_le_card_of_le_QP (B : Subgroup (Equiv.Perm (Fin 26)))
     (hB : B ≤ L33.QP.originalSubgroup) (h2 : ∀ b ∈ B, b ^ 2 = 1) : ¬ 8 ≤ Nat.card B :=
-  Certificates.certificate745103.2 B hB h2
+  CertificateChecks.KernelE8K.Glue.l33.2 B hB h2
 
 end CFSG.LocalAnalysis.UniquenessCase.PartTwo.Inputs1719.AutE8L33

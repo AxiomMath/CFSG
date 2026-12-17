@@ -8,6 +8,8 @@ import CFSG.LocalAnalysis.AGLEmbedding.BlockData
 import CFSG.LocalAnalysis.AGLEmbedding.ResidualFiveOddCore
 import CFSG.LocalAnalysis.AGLEmbedding.GapROneBSAux
 public import CFSG.LocalAnalysis.AGLEmbedding.TwoCoreObstruction
+import CFSG.Shared.Mathlib.GroupTheory.PGroup_2
+import CFSG.Shared.ThirdParty.QiuzhenCFSG.FeitThompson.PCore.PCore
 
 public section
 
@@ -209,7 +211,7 @@ theorem D1UnitaryData.normal_sup_of_le_pCore (h84 : Asc81bEightFour) (h85 : Asc8
       (glbPrimeCore_le p H).trans (localGroup_le_normalizer_pCoreOf 2 H)
     have hNbS : Nb ≤ Subgroup.normalizer (Sb : Set _) := by
       rintro _ ⟨⟨x, hxM⟩, hx, rfl⟩
-      exact mem_normalizer_barM hxM (hNS (Subgroup.mem_subgroupOf.mp hx))
+      exact LocalAnalysis.RankThreeTheoremC.TenThreeThree.mem_normalizer_barM hxM (hNS (Subgroup.mem_subgroupOf.mp hx))
     have hcomm : ∀ a ∈ Ub, ∀ x ∈ Nb, a * x * a⁻¹ * x⁻¹ ∈ Sb := by
       rintro _ ⟨⟨u, huM⟩, hu, rfl⟩ _ ⟨⟨m, hmM⟩, hm, rfl⟩
       have hc : u * m * u⁻¹ * m⁻¹ ∈ pCoreOf 2 H := by
@@ -235,7 +237,7 @@ theorem D1UnitaryData.normal_sup_of_le_pCore (h84 : Asc81bEightFour) (h85 : Asc8
         Ub ≤ Subgroup.centralizer (CFSG.pCore l (↥M ⧸ CFSG.pCore 2 ↥M) : Set _) := by
       intro l hl
       by_cases hl2 : l = 2
-      · rw [hl2, pCore_quotient_pCore_eq_bot']
+      · rw [hl2, SteinbergBS.pCore_quotient_pCore_eq_bot]
         exact Subgroup.le_centralizer_iff.mp bot_le
       by_cases hlp : l = p
       · rw [hlp]

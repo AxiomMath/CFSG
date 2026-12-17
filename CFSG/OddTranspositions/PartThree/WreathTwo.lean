@@ -4,6 +4,9 @@ public import CFSG.Timmesfeld.Bridge.Asc72Defs
 public import Mathlib.GroupTheory.Index
 import TauCeti.Data.Fin.Basic
 public import Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Lattice_2
 
 public section
 
@@ -12,43 +15,11 @@ namespace CFSG.OddTranspositions.PartThree
 open SemidirectProduct
 open CFSG.Timmesfeld.Bridge.Asc72
 
-private theorem exists_mul_of_mem_sup {Y : Type*} [Group Y] {S₁ S₂ : Subgroup Y}
-    (hc : ∀ x ∈ S₁, ∀ y ∈ S₂, x * y = y * x) {x : Y} (hx : x ∈ S₁ ⊔ S₂) :
-    ∃ x₁ ∈ S₁, ∃ x₂ ∈ S₂, x = x₁ * x₂ := by
-  let H : Subgroup Y :=
-    { carrier := {x | ∃ x₁ ∈ S₁, ∃ x₂ ∈ S₂, x = x₁ * x₂}
-      mul_mem' := by
-        rintro _ _ ⟨a₁, ha₁, a₂, ha₂, rfl⟩ ⟨c₁, hc₁, c₂, hc₂, rfl⟩
-        refine ⟨a₁ * c₁, S₁.mul_mem ha₁ hc₁, a₂ * c₂, S₂.mul_mem ha₂ hc₂, ?_⟩
-        calc a₁ * a₂ * (c₁ * c₂) = a₁ * (a₂ * c₁) * c₂ := by group
-          _ = a₁ * (c₁ * a₂) * c₂ := by rw [hc c₁ hc₁ a₂ ha₂]
-          _ = a₁ * c₁ * (a₂ * c₂) := by group
-      one_mem' := ⟨1, S₁.one_mem, 1, S₂.one_mem, (mul_one 1).symm⟩
-      inv_mem' := by
-        rintro _ ⟨a₁, ha₁, a₂, ha₂, rfl⟩
-        refine ⟨a₁⁻¹, S₁.inv_mem ha₁, a₂⁻¹, S₂.inv_mem ha₂, ?_⟩
-        rw [mul_inv_rev]
-        exact (hc _ (S₁.inv_mem ha₁) _ (S₂.inv_mem ha₂)).symm }
-  have hle : S₁ ⊔ S₂ ≤ H :=
-    sup_le (fun y hy => ⟨y, hy, 1, S₂.one_mem, (mul_one y).symm⟩)
-      (fun y hy => ⟨1, S₁.one_mem, y, hy, (one_mul y).symm⟩)
-  exact hle hx
-
 private theorem swap01_ne_one : (Equiv.swap (0 : Fin 2) 1) ≠ 1 := by
   intro h
   have h0 : (1 : Fin 2) = 0 := by
     simpa using congrArg (fun σ : Equiv.Perm (Fin 2) => σ (0 : Fin 2)) h
   exact absurd h0 (by decide)
-
-private theorem conj_sq_swap {Y : Type*} [Group Y] {r x y : Y} (hr : r * r = 1) :
-    r * (x * (r * y * r⁻¹)) * r⁻¹ = (r * x * r⁻¹) * y := by
-  rw [inv_eq_of_mul_eq_one_right hr]
-  calc r * (x * (r * y * r)) * r = r * x * r * y * (r * r) := by group
-    _ = (r * x * r) * y := by rw [hr]; group
-
-private theorem conj_sq_swap_one {Y : Type*} [Group Y] {r y : Y} (hr : r * r = 1) :
-    r * (r * y * r⁻¹) * r⁻¹ = y :=
-  by simpa using conj_sq_swap (x := 1) (y := y) hr
 
 theorem exists_mulEquiv_wreathTwo {L Y : Type*} [Group L] [Group Y] {A B : Subgroup Y}
     (α : L ≃* A) (hinf : A ⊓ B = ⊥) (hcomm : ∀ a ∈ A, ∀ b ∈ B, Commute a b)
@@ -68,7 +39,7 @@ theorem exists_mulEquiv_wreathTwo {L Y : Type*} [Group L] [Group Y] {A B : Subgr
     rw [← hswap] at hb
     obtain ⟨a, ha, rfl⟩ := hb
     rw [show (MulAut.conj r).toMonoidHom a = r * a * r⁻¹ by
-      simp only [MulEquiv.coe_toMonoidHom, MulAut.conj_apply], conj_sq_swap_one hr]
+      simp only [MulEquiv.coe_toMonoidHom, MulAut.conj_apply], gconj_cancel hr]
     exact ha
   have hcommY : ∀ a ∈ A, ∀ b ∈ B, a * b = b * a := fun a ha b hb => (hcomm a ha b hb).eq
   let αY : L →* Y := A.subtype.comp α.toMonoidHom
@@ -183,7 +154,7 @@ theorem exists_mulEquiv_wreathTwo {L Y : Type*} [Group L] [Group Y] {A B : Subgr
         rw [Subgroup.mul_mem_iff_of_index_two hindex]
         exact ⟨fun hyP => absurd hyP hy, fun hrP => absurd hrP hrN⟩
     obtain ⟨z, hz, σ, hyz⟩ := hzσ
-    obtain ⟨a, ha, b, hb, rfl⟩ := exists_mul_of_mem_sup hcommY hz
+    obtain ⟨a, ha, b, hb, rfl⟩ := HardMathSupport.Solomon.Coordinator.i224_mem_sup_of_comm hcommY hz
     let fL0 : L := α.symm ⟨a, ha⟩
     let fL1 : L := α.symm ⟨r * b * r⁻¹, conjA b hb⟩
     let f : Fin 2 → L := fun i => if i = 0 then fL0 else fL1
@@ -196,7 +167,7 @@ theorem exists_mulEquiv_wreathTwo {L Y : Type*} [Group L] [Group Y] {A B : Subgr
     have hα0 : αY (f 0) = a := by
       rw [hf0, αY_symm]
     have hα1 : r * αY (f 1) * r⁻¹ = b := by
-      rw [hf1, αY_symm, conj_sq_swap_one hr]
+      rw [hf1, αY_symm, gconj_cancel hr]
     refine ⟨⟨f, σ⟩, ?_⟩
     rw [F_apply, hα0, hα1]
     exact hyz.symm

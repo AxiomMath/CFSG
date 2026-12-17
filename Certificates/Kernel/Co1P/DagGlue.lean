@@ -29,7 +29,7 @@ theorem brayG_eq : brayG = BK.map (unpackR 24) := by
   apply List.map_congr_left
   intro j _
   rw [Function.comp_apply, ← KernelCo1B.one_eq]
-  exact getD_map_u oneK BRS59 (j - 1)
+  exact CFSG.KC.Co1BSpin.getD_map_unpack oneK BRS59 (j - 1)
 
 theorem gBase_eq : gBase = gBaseK.map (unpackR 24) := by
   have hq : CFSG.Sporadic.Co1Block.twoAQRows = IQK.map (unpackR 24) := twoAQ_eq
@@ -46,12 +46,12 @@ theorem gDag_eq : gDag = (GDS.map (unpackR 24), GDIS.map (unpackR 24), true) := 
 
 theorem gEl_eq (j : Nat) : gEl j = unpackR 24 (getL oneK GDS (j - 1)) := by
   rw [gEl, gDag_eq, ← KernelCo1B.one_eq]
-  exact getD_map_u oneK GDS (j - 1)
+  exact CFSG.KC.Co1BSpin.getD_map_unpack oneK GDS (j - 1)
 
 theorem gElInv_eq (j : Nat) : gElInv j = unpackR 24 (getL oneK GDIS (j - 1)) := by
   have h := dag_snd gBase gWords
   rw [← gDag, gDag_eq] at h
-  rw [gElInv, gEl_eq, ← getD_map_u, ← getD_map_u, KernelCo1B.one_eq]
+  rw [gElInv, gEl_eq, ← CFSG.KC.Co1BSpin.getD_map_unpack, ← CFSG.KC.Co1BSpin.getD_map_unpack, KernelCo1B.one_eq]
   by_cases hk : j - 1 < 190
   · have h1 : ((GDS.map (unpackR 24)).map inv).getD (j - 1) one =
         inv ((GDS.map (unpackR 24)).getD (j - 1) one) := by

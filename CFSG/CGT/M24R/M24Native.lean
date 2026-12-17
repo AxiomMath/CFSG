@@ -2,6 +2,7 @@ module
 
 public import CFSG.CGT.M24R.M24NativeInputs
 public import CFSG.Sporadic.Mathieu.M24
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
 
 public section
 
@@ -124,7 +125,7 @@ theorem lift_m24Gen_mem_closure (v : FreeGroup (Fin 11)) :
 theorem closure_m24Gen (h : m24TabCheck = true) :
     Subgroup.closure (Set.range m24Gen) = ⊤ := by
   have hab : Subgroup.closure ({m24a, m24b} : Set NativeSporadic.M24) = ⊤ :=
-    closure_pair_eq_top m24_eq _ _
+    closure_pair_top m24_eq _ _
   rw [eq_top_iff, ← hab, Subgroup.closure_le]
   have hA : m24a = FreeGroup.lift m24Gen (FreeGroup.mk surjAWord) := by
     rw [← wordG_m24ImgG_map_letterZ]

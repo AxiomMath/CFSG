@@ -2,6 +2,11 @@ module
 
 public import CFSG.LocalAnalysis.EvenBN.Sp4.BothTrivialProduct
 public import CFSG.Sporadic.Schreier.J4SNoCompCover
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Lattice_2
 
 public section
 
@@ -37,27 +42,6 @@ structure ProductDiagData (N X P : Subgroup G) (t : G) (ρ : N →* S × S) : Pr
   sup_X : P ⊔ X = prodFst ρ
   comm_conj : ⁅P, P.map (MulAut.conj t).toMonoidHom⁆ = ⊥
   max : ∀ Q : Subgroup G, Q ≤ prodFst ρ → ⁅Q, Q⁆ = Q → Q ≤ P
-
-theorem diag_mem_map_conj_iff {t : G} (ht2 : t * t = 1) {H : Subgroup G} {y : G} :
-    y ∈ H.map (MulAut.conj t).toMonoidHom ↔ t * y * t⁻¹ ∈ H := by
-  have hti : t⁻¹ = t := inv_eq_of_mul_eq_one_right ht2
-  rw [Subgroup.mem_map_equiv, MulAut.conj_symm_apply, hti]
-
-theorem diag_conj_conj {t : G} (ht2 : t * t = 1) (x : G) :
-    t * (t * x * t⁻¹) * t⁻¹ = x := by
-  have hti : t⁻¹ = t := inv_eq_of_mul_eq_one_right ht2
-  rw [hti]
-  calc t * (t * x * t) * t = (t * t) * x * (t * t) := by group
-    _ = x := by rw [ht2]; group
-
-theorem diag_exists_mul_of_mem_sup {Y Y' : Subgroup G} (h : ∀ a ∈ Y, ∀ b ∈ Y', a * b = b * a)
-    {g : G} (hg : g ∈ Y ⊔ Y') : ∃ a ∈ Y, ∃ b ∈ Y', g = a * b := by
-  have hle : Y ≤ normalizer (Y' : Set G) := fun a ha =>
-    Subgroup.centralizer_le_normalizer (Y' : Set G)
-      (mem_centralizer_iff.2 fun b hb => (h a ha b hb).symm)
-  rw [← SetLike.mem_coe, coe_mul_of_left_le_normalizer_right Y Y' hle] at hg
-  obtain ⟨a, ha, b, hb, rfl⟩ := hg
-  exact ⟨a, ha, b, hb, rfl⟩
 
 namespace ProductDiagData
 
@@ -112,7 +96,7 @@ theorem mem_centralizer_of_mem_inf {z : G} (hz : z ∈ P)
   have hΛ : prodFst ρ ≤ centralizer ({z} : Set G) := d.sup_X.ge.trans (sup_le hPz hXz)
   have hΛt : (prodFst ρ).map (MulAut.conj t).toMonoidHom ≤ centralizer ({z} : Set G) := by
     refine (Subgroup.map_mono d.sup_X.ge).trans ?_
-    rw [Subgroup.map_sup, Common.map_conj_eq_of_mem_normalizer d.t_mem_X]
+    rw [Subgroup.map_sup, map_conj_eq_of_mem_normalizer' d.t_mem_X]
     exact sup_le hPtz hXz
   have hN : N ≤ centralizer ({z} : Set G) :=
     (Common.prodFst_sup_map_conj d.t_mem d.t_sq d.swap d.surj).ge.trans (sup_le hΛ hΛt)
@@ -124,7 +108,7 @@ theorem delta_comm {p : G} (hp : p ∈ P) :
   have hc := mem_centralizer_iff.1 (commutator_eq_bot_iff_le_centralizer.1 d.comm_conj hp) _ hq
   have h1 : t * (p * (t * p * t⁻¹)) * t⁻¹ = p * (t * p * t⁻¹) := by
     calc t * (p * (t * p * t⁻¹)) * t⁻¹ = (t * p * t⁻¹) * (t * (t * p * t⁻¹) * t⁻¹) := by group
-      _ = (t * p * t⁻¹) * p := by rw [diag_conj_conj d.t_sq]
+      _ = (t * p * t⁻¹) * p := by rw [conj_conj_of_sq d.t_sq]
       _ = p * (t * p * t⁻¹) := hc
   exact mul_inv_eq_iff_eq_mul.1 h1
 
@@ -243,7 +227,7 @@ theorem comm_mem_Pt_inf_X {α p : G} (hα : α ∈ X) (hp : p ∈ P) :
     have e : t * (α * (t * p * t⁻¹) * α⁻¹) * t⁻¹ = (t * α * t⁻¹) * p * (t * α * t⁻¹)⁻¹ := by
       calc t * (α * (t * p * t⁻¹) * α⁻¹) * t⁻¹
           = (t * α * t⁻¹) * (t * (t * p * t⁻¹) * t⁻¹) * (t * α * t⁻¹)⁻¹ := by group
-        _ = (t * α * t⁻¹) * p * (t * α * t⁻¹)⁻¹ := by rw [diag_conj_conj d.t_sq]
+        _ = (t * α * t⁻¹) * p * (t * α * t⁻¹)⁻¹ := by rw [conj_conj_of_sq d.t_sq]
     rw [e]
     exact d.conj_mem_P (d.X_le (d.conj_t_mem_X hα)) hp
   refine mem_inf.2 ⟨mul_mem h1 (inv_mem hq), ?_⟩
@@ -278,7 +262,7 @@ theorem A_le_sup {CU A : Subgroup G} (hXA : X ⊓ centralizer ({t} : Set G) = A)
   obtain ⟨p, hp, w, hw, rfl⟩ := d.exists_delta_mul hXA hCUN hCUt hc
   obtain ⟨y₁, h1, y₂, h2, he⟩ := d.comm_delta_mul (hAX hα) hp (hAX hw)
   rw [commutatorElement_def, he]
-  exact mul_mem (mem_sup_left h1) (mem_sup_right h2)
+  exact mul_mem (Subgroup.mem_sup_left h1) (Subgroup.mem_sup_right h2)
 
 theorem delta_mem_A {A : Subgroup G} (hXA : X ⊓ centralizer ({t} : Set G) = A) {b : G}
     (hb : b ∈ P ⊓ X) : b * (t * b * t⁻¹) ∈ A := by
@@ -293,7 +277,7 @@ theorem exists_decomp {CU A : Subgroup G} (hXA : X ⊓ centralizer ({t} : Set G)
       c = e * (b * (t * b * t⁻¹)) := by
   have hcomm : ∀ a ∈ P ⊓ X, ∀ b ∈ P.map (MulAut.conj t).toMonoidHom ⊓ X, a * b = b * a :=
     fun a ha b hb => d.X_comm a ha.2 b hb.2
-  obtain ⟨a, ha, b, hb, hab⟩ := diag_exists_mul_of_mem_sup hcomm (d.A_le_sup hXA hCUN hCUt hA3 hc)
+  obtain ⟨a, ha, b, hb, hab⟩ := HardMathSupport.Solomon.Coordinator.i224_mem_sup_of_comm hcomm (d.A_le_sup hXA hCUN hCUt hA3 hc)
   have hct : t * c * t⁻¹ = c :=
     mul_inv_eq_iff_eq_mul.2 (mem_centralizer_singleton_iff.1 (hXA.ge hc).2).symm
   have hb₀ : t * b * t⁻¹ ∈ P ⊓ X :=
@@ -317,7 +301,7 @@ theorem exists_decomp {CU A : Subgroup G} (hXA : X ⊓ centralizer ({t} : Set G)
   · calc c = a * b := hab
       _ = (a * (t * b * t⁻¹)⁻¹) * ((t * b * t⁻¹) * b) := by group
       _ = (a * (t * b * t⁻¹)⁻¹) * ((t * b * t⁻¹) * (t * (t * b * t⁻¹) * t⁻¹)) := by
-        rw [diag_conj_conj d.t_sq]
+        rw [conj_conj_of_sq d.t_sq]
 
 theorem diagonal {CU A U : Subgroup G} (hXA : X ⊓ centralizer ({t} : Set G) = A)
     (hACU : A ≤ CU) (hCUN : CU ≤ N) (hCUt : ∀ c ∈ CU, t * c = c * t)
@@ -366,7 +350,7 @@ theorem diagonal {CU A U : Subgroup G} (hXA : X ⊓ centralizer ({t} : Set G) = 
           group
     have hVU : ¬ V ≤ U := by
       intro hle
-      obtain ⟨c, hcA, hcU⟩ := IsConcreteLE.not_le_iff_exists.1 hA6
+      obtain ⟨c, hcA, hcU⟩ := not_le_iff_exists_mem_notMem.1 hA6
       obtain ⟨e, he, b, hb, hceb⟩ := d.exists_decomp hXA hCUN hCUt hA3 hcA
       have hδbA := d.delta_mem_A hXA hb
       have hδbV : b * (t * b * t⁻¹) ∈ V := (hmemV _).2 ⟨b, hb, rfl⟩
@@ -568,13 +552,13 @@ theorem diagonal_eq_CU (h : FCHyp L K n φ t)
   have d := ProductDiagData.mk hρ hker (le_sup_right.trans hsup)
     (fun x hx => X_mul_self h hbt i hx)
     (fun x hx y hy => comm_of_mul_self (fun _ hz => X_mul_self h hbt i hz) hx hy)
-    (mem_normalizer_of_conj_le fun z hz => conj_mem_NC i (t_mem_normalizer_X h i) hz)
+    (mem_normalizer_of_forall fun z hz => conj_mem_NC i (t_mem_normalizer_X h i) hz)
     h.setup.t_mul_t hswap hPΛ hP hPX hPt hPmax
   refine d.diagonal (X_inf_C h i) (fun a ha => ((X_inf_CU h i).ge ha).2) (le_sup_left.trans hsup)
     (fun c hc => (mem_centralizer_singleton_iff.1 (CU_le_C h i hc)).symm) (fun a => ?_)
     hA3 hA4 hA5 hA6
   have hs := s_mem_CU h i (β.symm a)
-  have hsN : ((φ.symm (sHom K i (β.symm a)) : L) : G) ∈ _ := hsup (mem_sup_left hs)
+  have hsN : ((φ.symm (sHom K i (β.symm a)) : L) : G) ∈ _ := hsup (Subgroup.mem_sup_left hs)
   refine ⟨_, hs, hsN, ?_⟩
   rw [hβ (β.symm a) hsN, MulEquiv.apply_symm_apply]
 

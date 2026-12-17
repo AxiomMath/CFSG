@@ -76,7 +76,7 @@ theorem dihedral_conj_I (hs : SPLSetup D.toSPLNot0) {b x : G} (hb : b ∈ D.Ict)
     rw [Subgroup.map_sup, MonoidHom.map_zpowers, MonoidHom.map_zpowers]
     simp only [MulEquiv.coe_toMonoidHom, MulAut.conj_apply, hbz]
   rw [← hmap]
-  exact CtW.isDihedralOrder_of_mulEquiv
+  exact Stage1.Thm3.Sec7.dihOrder_transport
     (Subgroup.equivMapOfInjective _ (MulAut.conj b).toMonoidHom (MulAut.conj b).injective) hY
 
 end Final

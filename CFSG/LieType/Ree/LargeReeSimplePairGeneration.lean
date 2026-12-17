@@ -16,10 +16,6 @@ section Levi
 
 variable {τ : Tag} {K : Type} [Field K]
 
-theorem single_mem_parabolicRoots {J : Set (Fin τ.rank)} {i : Fin τ.rank} (hi : i ∈ J) :
-    (Pi.single i 1 : Fin τ.rank → ℤ) ∈ parabolicRoots τ J :=
-  ⟨isRoot_single τ i, fun k hk => Pi.single_eq_of_ne (fun h : k = i => hk (h ▸ hi)) 1⟩
-
 theorem neg_single_mem_parabolicRoots
     {J : Set (Fin τ.rank)} {i : Fin τ.rank} (hi : i ∈ J) :
     (-Pi.single i 1 : Fin τ.rank → ℤ) ∈ parabolicRoots τ J :=
@@ -30,9 +26,9 @@ theorem weylElt_mem_rootLevi
     {J : Set (Fin τ.rank)} {i : Fin τ.rank} (hi : i ∈ J) :
     weylElt τ K i 1 ∈ rootLevi τ K J := by
   rw [CFSG.Blueprint.Chevalley.weylElt_eq_xUnit_mul, ← pinnedX_single, ← pinnedX_neg_single]
-  exact mul_mem (mul_mem (pinnedX_mem_rootSpan (single_mem_parabolicRoots hi) _)
+  exact mul_mem (mul_mem (pinnedX_mem_rootSpan (Chevalley.single_mem_parabolicRoots hi) _)
     (pinnedX_mem_rootSpan (neg_single_mem_parabolicRoots hi) _))
-    (pinnedX_mem_rootSpan (single_mem_parabolicRoots hi) _)
+    (pinnedX_mem_rootSpan (Chevalley.single_mem_parabolicRoots hi) _)
 
 theorem canonicalRep_mem_rootLevi
     {J : Set (Fin τ.rank)} {w : WeylGroup τ}

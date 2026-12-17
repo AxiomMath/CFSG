@@ -2,6 +2,7 @@ module
 
 public import CFSG.ClassicalInvolution.Balance.Layer
 import CFSG.ClassicalInvolution.LBalance.Main
+import CFSG.Shared.FeitThompson.OddOrderTheorem_3
 
 public section
 public section
@@ -109,7 +110,7 @@ theorem oddCoreIn_le_centralizer_of_le_centralizer {K L₀ : Subgroup G} (hKperf
     have hNnormal : (N.subgroupOf K).Normal := normal_subgroupOf_normalClosureIn hL₀K
     have hN'normal : ((N.subgroupOf K).map (QuotientGroup.mk' OK)).Normal :=
       Subgroup.Normal.map hNnormal (QuotientGroup.mk' OK) (QuotientGroup.mk'_surjective OK)
-    rcases Quasisimple.normal_le_center_or_eq_top hKq
+    rcases LieType.SeitzGeneration.ExcHigh.normal_central_or_top_of_isQuasisimple hKq
       ((N.subgroupOf K).map (QuotientGroup.mk' OK)) with hcent | htop
     · exfalso
       have hLperf : Group.IsPerfect (L₀.subgroupOf K) := by
@@ -215,7 +216,7 @@ theorem twoComponent_data {C K : Subgroup G} (hKC : K ≤ C)
     have : Group.IsPerfect K := Group.IsPerfect.ofSurjective (f := e.toMonoidHom) e.surjective
     exact Group.IsPerfect.commutator_eq_top
   · have h := OddCore.equiv_invariant e
-    exact Components.quasisimple_of_equiv
+    exact Open.IsQuasisimple.of_mulEquiv
       (QuotientGroup.congr (componentClassificationOddCore (K.subgroupOf C))
         (componentClassificationOddCore K) e h).symm (TwoComponents.quasisimple_quotient hK)
 
@@ -391,7 +392,7 @@ theorem isQuasisimple_of_deltaTrivial_of_l2PrimeBalance_of_normalizes (hLB : L2P
         ⁅M.map (imageModOddCore f (C ⊓ Subgroup.centralizer {f})).subtype,
           imageModOddCore f L₀⁆ = ⊥) :
     CFSG.Open.IsQuasisimple K := by
-  have hKC' : K ≤ C := isSubnormal_le hKC
+  have hKC' : K ≤ C := IsSubnormal.le hKC
   refine isQuasisimple_of_deltaTrivial_of_normalizes hKC hKperf hKq hE₀N hE₀ hE₀card hL₀K hL₀E hL₀
     hL₀ne hΔ fun f hf hf1 => ?_
   exact commutator_oddCoreIn_normalClosureIn_le_of_l2PrimeBalance hLB hE₀ hf hE₀C

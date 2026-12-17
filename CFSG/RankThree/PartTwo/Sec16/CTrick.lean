@@ -9,6 +9,7 @@ public import CFSG.GroupTheory.CommutatorCentralizerIn
 public import CFSG.GroupTheory.CoprimeCentralizerCover
 public import CFSG.GH74.GLS.Balance.SolvCompBasic
 public import CFSG.RankThree.PartTwo.Sec17.Item17Statements
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -58,11 +59,6 @@ private theorem commutatorElement_zpow_mem {N : Subgroup G} {c q : G}
   have hle : Subgroup.zpowers c ≤ H := Subgroup.zpowers_le.mpr hcH
   intro k
   exact (hle (Subgroup.zpow_mem_zpowers c k)).2
-
-theorem centralizer_le_normalizer_y0 (h : Sec17Std G A c L Y₀) :
-    Subgroup.centralizer ({c} : Set G) ≤ Subgroup.normalizer (Y₀ : Set G) := by
-  rw [← Subgroup.centralizer_closure, ← Subgroup.zpowers_eq_closure]
-  exact (Subgroup.centralizer_le_normalizer _).trans h.normalizer_c_le
 
 theorem X_eq_deltaZero_sup (h : Sec17Std G A c L Y₀)
     (hbot : ∃ B, IsHyperplane A B ∧ lB A B = ⊥)
@@ -247,7 +243,7 @@ theorem commutator_zpowers_le_delta (h : Sec17Std G A c L Y₀) {X J Q : Subgrou
   have hcommQ : ⁅Q, Subgroup.zpowers c⁆ ∈ scriptQ A (lB A) := by
     refine mem_scriptQ_of_le hQ.1 (hcommQR.trans inf_le_left) ?_
     intro a ha
-    exact CFSG.GH74.GLS.Balance.SolvComp.mem_normalizer_commutator (hAQ ha) (hAc ha)
+    exact mem_normalizer_commutator_of_mem (hAQ ha) (hAc ha)
   exact le_delta hcommQ (hcommQR.trans inf_le_right)
 
 theorem commutatorElement_zpow_mem_delta (h : Sec17Std G A c L Y₀) {X J : Subgroup G}
@@ -311,7 +307,7 @@ theorem deltaZero_le_normalizer_of_delta_le (h : Sec17Std G A c L Y₀) {X J : S
       (h3.trans (Subgroup.card_dvd_of_le hNle))
   have hRN : Subgroup.zpowers c ≤ Subgroup.normalizer (N : Set G) := by
     intro a ha
-    exact CFSG.GH74.GLS.Balance.SolvComp.mem_normalizer_commutator
+    exact mem_normalizer_commutator_of_mem
       (hRD0 ha) (Subgroup.le_normalizer ha)
   have hR3 : IsPGroup 3 (Subgroup.zpowers c) := by
     have hcard : Nat.card (Subgroup.zpowers c) = 3 :=
@@ -329,7 +325,7 @@ theorem deltaZero_le_normalizer_of_delta_le (h : Sec17Std G A c L Y₀) {X J : S
   have hD0M : D0 ≤ Subgroup.normalizer (Y₀ : Set G) :=
     hdec.ge.trans (sup_le
       (((inf_le_right : D0 ⊓ Subgroup.centralizer ({c} : Set G) ≤
-        Subgroup.centralizer ({c} : Set G)).trans (centralizer_le_normalizer_y0 h)))
+        Subgroup.centralizer ({c} : Set G)).trans (HeadProof.centralizer_c_le_M h)))
       (hNΔR.trans hTM))
   have hJR : J ≤ Subgroup.normalizer (R : Set G) :=
     hJX.trans (le_normalizer_pPrimeCoreOf 3 X)

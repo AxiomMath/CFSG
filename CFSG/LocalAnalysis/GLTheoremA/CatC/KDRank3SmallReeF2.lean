@@ -56,7 +56,7 @@ theorem exists_conj_F0 (hK : Nat.card K = 3 ^ (2 * 1 + 1))
     (hnot : ¬ E ≤ CFSG.ComponentClassification.OuterAutomorphisms.inner (ReeTag.G2.reeGamma K 1)) :
     ∃ δ : MulAut (ReeTag.G2.reeGamma K 1),
       (frobeniusΓ ^ 2 : MulAut (ReeTag.G2.reeGamma K 1)) ∈ E.map (MulAut.conj δ).toMonoidHom := by
-  obtain ⟨b, hbE, hbI⟩ := IsConcreteLE.not_le_iff_exists.1 hnot
+  obtain ⟨b, hbE, hbI⟩ := not_le_iff_exists_mem_notMem.1 hnot
   obtain ⟨g, k, hk⟩ := exists_eq_conj_mul_frobeniusΓ_pow (by norm_num) hK b
   have hF3 : (frobeniusΓ : MulAut (ReeTag.G2.reeGamma K 1)) ^ 3 = 1 := by
     simpa using frobeniusΓ_pow hK
@@ -108,7 +108,7 @@ theorem map_conj_comm {E : Subgroup (MulAut (ReeTag.G2.reeGamma K 1))} (hE : IsE
     a * b = b * a := by
   obtain ⟨a0, ha0, rfl⟩ := Subgroup.mem_map.1 ha
   obtain ⟨b0, hb0, rfl⟩ := Subgroup.mem_map.1 hb
-  rw [← map_mul, ← map_mul, isElemAbelian_commute hE ha0 hb0]
+  rw [← map_mul, ← map_mul, RankThreeUC.S15.tiPair_comm hE ha0 hb0]
 
 theorem map_conj_pow3 {E : Subgroup (MulAut (ReeTag.G2.reeGamma K 1))} (hE : IsElemAbelian 3 E)
     (δ : MulAut (ReeTag.G2.reeGamma K 1)) {a : MulAut (ReeTag.G2.reeGamma K 1)}

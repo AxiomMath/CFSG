@@ -2,6 +2,7 @@ module
 
 public import CFSG.CGT.PushingUpLit.CGT6.SixFourLin
 public import CFSG.CGT.PushingUpLit.CGT6.SixFourAlt6
+import CFSG.Mathlib.GroupTheory.Solvable
 
 public section
 
@@ -161,42 +162,11 @@ theorem card_sup_ge_sixteen [Finite V] (hc : ∀ a b : V, a * b = b * a) {ζ : M
   rw [Nat.card_prod, hA, hB] at this
   exact this
 
-theorem commutatorElement_central_mul' {Q : Type*} [Group Q] {z w : Q}
-    (hz : z ∈ Subgroup.center Q) (hw : w ∈ Subgroup.center Q) (x y : Q) :
-    ⁅z * x, w * y⁆ = ⁅x, y⁆ := by
-  have hz' := Subgroup.mem_center_iff.mp hz
-  have hw' := Subgroup.mem_center_iff.mp hw
-  rw [commutatorElement_def, commutatorElement_def]
-  calc z * x * (w * y) * (z * x)⁻¹ * (w * y)⁻¹
-      = z * (x * w * y * x⁻¹) * z⁻¹ * y⁻¹ * w⁻¹ := by group
-    _ = (x * w * y * x⁻¹) * z * z⁻¹ * y⁻¹ * w⁻¹ := by rw [← hz' (x * w * y * x⁻¹)]
-    _ = (w * x * y * x⁻¹ * y⁻¹) * w⁻¹ := by rw [hw' x]; group
-    _ = w * (x * y * x⁻¹ * y⁻¹) * w⁻¹ := by group
-    _ = (x * y * x⁻¹ * y⁻¹) * w * w⁻¹ := by rw [← hw' (x * y * x⁻¹ * y⁻¹)]
-    _ = x * y * x⁻¹ * y⁻¹ := by group
-
 end Gen
 
 section Perfect
 
 variable {Q : Type*} [Group Q]
-
-theorem eq_top_of_sup_center (hperf : commutator Q = ⊤) {M : Subgroup Q}
-    (hM : M ⊔ Subgroup.center Q = ⊤) : M = ⊤ := by
-  have hle : commutator Q ≤ M := by
-    rw [_root_.commutator_def, Subgroup.commutator_le]
-    intro x _ y _
-    have hx : x ∈ M ⊔ Subgroup.center Q := hM ▸ Subgroup.mem_top x
-    have hy : y ∈ M ⊔ Subgroup.center Q := hM ▸ Subgroup.mem_top y
-    obtain ⟨n, hn, z, hz, rfl⟩ := Subgroup.mem_sup_of_normal_right.mp hx
-    obtain ⟨n', hn', z', hz', rfl⟩ := Subgroup.mem_sup_of_normal_right.mp hy
-    have e : ⁅n * z, n' * z'⁆ = ⁅n, n'⁆ := by
-      rw [Subgroup.mem_center_iff.mp hz n, Subgroup.mem_center_iff.mp hz' n']
-      exact commutatorElement_central_mul' hz hz' n n'
-    rw [e, commutatorElement_def]
-    exact M.mul_mem (M.mul_mem (M.mul_mem hn hn') (M.inv_mem hn)) (M.inv_mem hn')
-  rw [hperf] at hle
-  exact top_le_iff.mp hle
 
 theorem normalClosure_eq_top (hperf : commutator Q = ⊤)
     (hsimple : IsSimpleGroup (Q ⧸ Subgroup.center Q)) {J : Subgroup Q}
@@ -212,7 +182,7 @@ theorem normalClosure_eq_top (hperf : commutator Q = ⊤)
     have : N ≤ Subgroup.center Q := by
       rwa [Subgroup.map_eq_bot_iff, QuotientGroup.ker_mk'] at h
     exact hJN.trans this
-  · refine eq_top_of_sup_center hperf (M := N) ?_
+  · refine eq_top_of_sup_center hperf (N := N) ?_
     have h2 := Subgroup.comap_map_eq (QuotientGroup.mk' (Subgroup.center Q)) N
     rw [h, Subgroup.comap_top, QuotientGroup.ker_mk'] at h2
     exact h2.symm

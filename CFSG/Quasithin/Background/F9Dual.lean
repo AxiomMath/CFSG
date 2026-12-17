@@ -38,7 +38,7 @@ theorem commutator_mul_left (h : HypF91 T V L V₁ Vp H) {x₁ x₂ u : G}
   have h1 := h.commutator_mem_V₁ hx₁ hu
   have h2 := h.commutator_mem_V₁ hx₂ hu
   have hc := h.conj_eq_of_mem_V₁ (pCoreOf_le 2 H hx₁) h2
-  have hcomm := isElemAbelian_comm (isElemAbelian_mono h.elemAbelian h.V₁_le_V) h1 h2
+  have hcomm := StandardType.a8nr_comm_of_mem (RankThree.PartTwo.Sec5.isElemAbelian_of_le h.elemAbelian h.V₁_le_V) h1 h2
   calc (x₁ * x₂) * u * (x₁ * x₂)⁻¹ * u⁻¹
       = (x₁ * (x₂ * u * x₂⁻¹ * u⁻¹) * x₁⁻¹) * (x₁ * u * x₁⁻¹ * u⁻¹) := by group
     _ = (x₂ * u * x₂⁻¹ * u⁻¹) * (x₁ * u * x₁⁻¹ * u⁻¹) := by rw [hc]
@@ -66,7 +66,7 @@ theorem F97_surj (h : HypF91 T V L V₁ Vp H) (hU : IsElemAbelian 2 (conjClosure
     (f : ↥(conjClosure Vp H) →* ↥V₁)
     (hf : ∀ u : ↥(conjClosure Vp H), (∀ x ∈ pCoreOf 2 H, x * (u : G) = (u : G) * x) → f u = 1) :
     ∃ x ∈ pCoreOf 2 H, ∀ u : ↥(conjClosure Vp H), (f u : G) = x * u * x⁻¹ * u⁻¹ := by
-  have hV₁ : IsElemAbelian 2 V₁ := isElemAbelian_mono h.elemAbelian h.V₁_le_V
+  have hV₁ : IsElemAbelian 2 V₁ := RankThree.PartTwo.Sec5.isElemAbelian_of_le h.elemAbelian h.V₁_le_V
   let _ : CommGroup ↥(conjClosure Vp H) := commGroupOfElemAbelian hU
   let _ : CommGroup ↥V₁ := commGroupOfElemAbelian hV₁
   have hB : ∀ u : ↥(conjClosure Vp H), u ^ 2 = 1 := fun u => Subtype.ext (by
@@ -94,7 +94,7 @@ theorem F97_card_mul (h : HypF91 T V L V₁ Vp H)
         Nat.card ↥(conjClosure Vp H ⊓ Subgroup.centralizer (pCoreOf 2 H : Set G)) =
       Nat.card (conjClosure Vp H) *
         Nat.card ↥(pCoreOf 2 H ⊓ Subgroup.centralizer (conjClosure Vp H : Set G)) := by
-  have hV₁ : IsElemAbelian 2 V₁ := isElemAbelian_mono h.elemAbelian h.V₁_le_V
+  have hV₁ : IsElemAbelian 2 V₁ := RankThree.PartTwo.Sec5.isElemAbelian_of_le h.elemAbelian h.V₁_le_V
   let _ : CommGroup ↥(conjClosure Vp H) := commGroupOfElemAbelian hU
   let _ : CommGroup ↥V₁ := commGroupOfElemAbelian hV₁
   have hB : ∀ u : ↥(conjClosure Vp H), u ^ 2 = 1 := fun u => Subtype.ext (by

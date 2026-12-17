@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.GSThmBCatalog81ConfA
 public import CFSG.LocalAnalysis.ComponentClassification.GSThmBCatalog81Conf
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -17,7 +19,7 @@ theorem props_of_facts {K₀ : Type} [Group K₀] [Finite K₀] {q : ℕ} (hq : 
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   have : Finite (MulAut K₀) := Finite.of_injective (fun φ : MulAut K₀ => (φ : K₀ → K₀))
     (fun φ ψ h => MulEquiv.ext (congrFun h))
-  have hIn : (Cat8.Inn K₀).Normal := inn_normal K₀
+  have hIn : (Cat8.Inn K₀).Normal := normal_range_conj K₀
   have ha2 : c.a * c.a = 1 := c.adm.sq
   have haI : c.a ∉ Cat8.Inn K₀ := c.adm.out
   have hQC := c.Q_le
@@ -31,7 +33,7 @@ theorem props_of_facts {K₀ : Type} [Group K₀] [Finite K₀] {q : ℕ} (hq : 
     mem_centralizer_singleton_iff.mp (hQC hw).2
   have hac : ∀ w ∈ c.Q, c.a * w = w * c.a := fun w hw => (hQa w hw).symm
   have haC : c.a ∈ Cat8.innA K₀ c.a ⊓ centralizer ({c.a} : Set (MulAut K₀)) :=
-    ⟨mem_sup_right (mem_zpowers c.a), mem_centralizer_singleton_iff.mpr rfl⟩
+    ⟨Subgroup.mem_sup_right (mem_zpowers c.a), mem_centralizer_singleton_iff.mpr rfl⟩
   have haQ : c.a ∈ c.Q := mem_of_central haC
     (fun y hy => (mem_centralizer_singleton_iff.mp hy.2).symm) (k := 1)
     (by rw [pow_one, pow_two]; exact ha2) hQS
@@ -72,7 +74,7 @@ theorem props_of_facts {K₀ : Type} [Group K₀] [Finite K₀] {q : ℕ} (hq : 
       calc b = c.a * (c.a * b) := by rw [← mul_assoc, ha2, one_mul]
         _ = c.a := by rw [h, mul_one]
     have hgC : c.g ∈ Cat8.innA K₀ c.a ⊓ centralizer ({c.a} : Set (MulAut K₀)) := by
-      refine ⟨mem_sup_left c.g_inn, mem_centralizer_singleton_iff.mpr ?_⟩
+      refine ⟨Subgroup.mem_sup_left c.g_inn, mem_centralizer_singleton_iff.mpr ?_⟩
       have h : c.g⁻¹ * c.a * c.g = c.a := hba
       calc c.g * c.a = c.g * (c.g⁻¹ * c.a * c.g) := by rw [h]
         _ = c.a * c.g := by group
@@ -97,7 +99,7 @@ theorem props_of_facts {K₀ : Type} [Group K₀] [Finite K₀] {q : ℕ} (hq : 
     · rw [Nat.card_congr (Equiv.subtypeEquiv c.g.toEquiv hfix)]
       exact c.adm.dvd
   obtain ⟨hτL, hzτ⟩ := hF.type c.tau hτI (hQa _ hτQ) hτ2 hτ1 (hatau ▸ hbadm)
-  have hLfix : Cat8.L0 K₀ c.a ≤ Cat8.innFix K₀ c.a := commutator_self_le _
+  have hLfix : Cat8.L0 K₀ c.a ≤ Cat8.innFix K₀ c.a := Subgroup.commutator_le_self _
   have hfixC : Cat8.innFix K₀ c.a ≤ Cat8.innA K₀ c.a ⊓ centralizer ({c.a} : Set (MulAut K₀)) :=
     inf_le_inf_right _ le_sup_left
   have hLC := hLfix.trans hfixC
@@ -105,7 +107,7 @@ theorem props_of_facts {K₀ : Type} [Group K₀] [Finite K₀] {q : ℕ} (hq : 
   have hLn : ∀ x ∈ Cat8.innA K₀ c.a ⊓ centralizer ({c.a} : Set (MulAut K₀)),
       ∀ y ∈ Cat8.L0 K₀ c.a, x * y * x⁻¹ ∈ Cat8.L0 K₀ c.a := by
     intro x hx y hy
-    refine conj_mem_commutator (fun w hw => ?_) hy
+    refine commutator_conj_mem (fun w hw => ?_) hy
     refine ⟨hIn.conj_mem _ hw.1 x, mem_centralizer_singleton_iff.mpr ?_⟩
     have hxa : x * c.a = c.a * x := mem_centralizer_singleton_iff.mp hx.2
     have hwa : w * c.a = c.a * w := mem_centralizer_singleton_iff.mp hw.2
@@ -137,7 +139,7 @@ theorem props_of_facts {K₀ : Type} [Group K₀] [Finite K₀] {q : ℕ} (hq : 
     apply Nat.pow_le_pow_right (by norm_num)
     have h := (Nat.prime_two.pow_dvd_iff_le_factorization (Nat.mul_ne_zero two_ne_zero hpos)).mp
       (hk ▸ hQIdvd)
-    rw [Nat.factorization_mul two_ne_zero hpos, Finsupp.add_apply,
+    rw [Nat.factorization_mul two_ne_zero hpos, add_apply,
       Nat.Prime.factorization_self Nat.prime_two] at h
     omega
   have hQIeq : Nat.card ↥(c.Q ⊓ Cat8.Inn K₀) = 2 * Nat.card c.D := by
@@ -167,11 +169,11 @@ theorem props_of_facts {K₀ : Type} [Group K₀] [Finite K₀] {q : ℕ} (hq : 
     exact h1.symm
   have hQI : c.D ⊔ zpowers c.tau = c.Q ⊓ Cat8.Inn K₀ :=
     eq_of_card_two_mul le_sup_left (sup_le hDI (zpowers_le.mpr ⟨hτQ, hτI⟩))
-      (fun h => hτD (h (mem_sup_right (mem_zpowers _)))) hQIeq
+      (fun h => hτD (h (Subgroup.mem_sup_right (mem_zpowers _)))) hQIeq
   have hQeq : c.D ⊔ zpowers c.tau ⊔ zpowers c.a = c.Q := by
     rw [hQI]
     exact eq_of_card_two_mul le_sup_left (sup_le inf_le_left (zpowers_le.mpr haQ))
-      (fun h => haI (h (mem_sup_right (mem_zpowers c.a))).2) hQcard
+      (fun h => haI (h (Subgroup.mem_sup_right (mem_zpowers c.a))).2) hQcard
   have h8 : 8 ≤ Nat.card c.D := by
     rw [hDcard]
     have h := (Nat.prime_two.pow_dvd_iff_le_factorization hpos).mp

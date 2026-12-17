@@ -22,7 +22,6 @@ open CFSG.HardMathSupport.Solomon.Coordinator
   (l2Aut3Classification_holds l2FieldFixed_holds l2fld_isQuasisimple_psl2
     l2fld_isSolvable_psl2_of_card_le_three)
 open CFSG.HardMathSupport.Solomon.LocalBalance.Lemma510Ns (fixSub)
-open CFSG.HardMathSupport.Dickson.Sec6.I923 (exists_noncomm_of_center_bot)
 open CFSG.GroupTheory.SteinbergBK (semilinearFixedSubfield)
 open CFSG.HardMathSupport.Dickson.Sec6.I923 (commutator_fixed_mem_range)
 open CFSG.HardMathSupport.Dickson.Sec6 (FamA1 FamA2 FamAHigh)
@@ -66,7 +65,7 @@ theorem lieSOut_A1W (hD : LieSOutTypeW T tm tf tN) : TypeOuterAt T Pc FamA1 := b
               QuotientGroup.quotientBot).symm.isSimpleGroup
           have := hsimple
           refine typeLayer_of_fixed_equiv β ψ1 hsimple
-            (exists_noncomm_of_center_bot hZ₀) fun hT => ?_
+            (exists_ne_comm_of_center_eq_bot hZ₀) fun hT => ?_
           obtain ⟨g, hg⟩ : ∃ g : ℕ, Nat.card F₀ = 2 ^ g := by
             have hdvd : Nat.card F₀ ∣ 2 ^ q.exponent := by
               rw [← hK2, hcard]

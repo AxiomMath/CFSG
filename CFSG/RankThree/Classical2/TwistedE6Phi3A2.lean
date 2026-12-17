@@ -18,18 +18,6 @@ theorem chainRoot134_castSucc : ∀ i j : Fin 3,
     chainRoot chain134 (Fin.castSucc i) (Fin.castSucc j) = chainRoot chain13 i j := by
   decide +kernel
 
-theorem chainRoot13_apply_eq_zero : ∀ i j : Fin 3, ∀ l : Fin Tag.E6.rank, l ∉ support13 →
-    chainRoot chain13 i j l = 0 := by
-  intro i j l hl
-  simp only [chainRoot]
-  refine Finset.sum_eq_zero fun k _ => ?_
-  have hk : chain13 k ≠ l := fun h => hl (by
-    rw [← h]
-    fin_cases k
-    · exact (mem_support13 _).2 (Or.inl rfl)
-    · exact (mem_support13 _).2 (Or.inr rfl))
-  simp [hk]
-
 theorem chainRoot13_mem_parabolicRoots {i j : Fin 3} (hij : i ≠ j) :
     chainRoot chain13 i j ∈ parabolicRoots Tag.E6 support13 := by
   have h := chainRoot134_mem_parabolicRoots (k := Fin.castSucc i) (l := Fin.castSucc j)

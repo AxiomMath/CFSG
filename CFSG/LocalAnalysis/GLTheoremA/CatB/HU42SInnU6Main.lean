@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.GLTheoremA.CatB.HU42SInnU6Core
 public import CFSG.LocalAnalysis.GLTheoremA.CatB.HU42SInnU6Lift
 public import CFSG.LocalAnalysis.GLTheoremA.CatB.HU42SE81
+import CFSG.Shared.Mathlib.GroupTheory.Index
 
 public section
 
@@ -94,7 +95,7 @@ open CFSG.LocalAnalysis.GLTheoremA.CatB CFSG.Open CFSG.Yardstones.Md0ec50421ce4
 
 theorem u42E81InnU6At_holds : U42E81InnU6At := by
   intro S _ _ hS
-  obtain ⟨q, hv, hq2, ⟨e0⟩⟩ := U62RankSound.lieIndex_isU6two hS
+  obtain ⟨q, hv, hq2, ⟨e0⟩⟩ := lieIndex_u6two hS
   obtain ⟨e1⟩ := nonempty_equiv_timmesfeldPSU 5 q hv hq2 e0
   exact RankFine.of_mulEquiv (e1.trans (CFSG.GF2Type.timmesfeldPSUEquivStatedProj 6))
     InnU6.rankFine_u6

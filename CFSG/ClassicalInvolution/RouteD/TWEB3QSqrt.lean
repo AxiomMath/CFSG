@@ -15,11 +15,6 @@ section Torus
 
 variable {F : Type} [Field F]
 
-theorem torusHom_neg_one_b3 : torusHom F (-1 : Fˣ) = -1 := by
-  refine Subtype.ext ?_
-  ext i j
-  fin_cases i <;> fin_cases j <;> simp [coe_torusHom]
-
 theorem blockSL_torus_mul_zero (t : Fˣ) (A : SL(2, F)) :
     blockSL F 3 2 1 (by omega) (torusHom F t) * blockSL F 3 2 0 (by omega) A =
       blockSL F 3 2 0 (by omega) (diagConj2 1 t A) *
@@ -79,7 +74,7 @@ theorem exists_sqrt_partner (h2 : (2 : F) ≠ 0) {i : Fˣ} (hi : i * i = -1)
     group
   refine ⟨θ (D i), hD1 i, ?_, ?_, ?_⟩
   · rw [← map_mul, hDmul, hi, hsθ]
-    simp only [hD, torusHom_neg_one_b3]
+    simp only [hD, Gaps.torusHom_neg_one]
   · rw [hzθ, mul_inv_eq_iff_eq_mul, ← map_mul, ← map_mul]
     congr 1
     exact blockSL_torus_comm_neg_one i

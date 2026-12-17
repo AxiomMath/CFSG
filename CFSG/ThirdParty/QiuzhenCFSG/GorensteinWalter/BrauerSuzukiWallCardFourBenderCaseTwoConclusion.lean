@@ -7,6 +7,7 @@ import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.OrderThreeNormalizer
 
 import all CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.BrauerSuzukiWallStructure
 import Mathlib.Tactic
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
 
 namespace CFSG
 end CFSG
@@ -101,7 +102,7 @@ public theorem
         exact le_rfl
       have hdisjoint : Disjoint VN XN := by
         apply Subgroup.disjoint_of_coprime_natCard
-        rw [natCard_subgroupOf_eq V N hVleN, hV.card_four, hXNcard]
+        rw [rankThree_card_subgroupOf_eq V N hVleN, hV.card_four, hXNcard]
         norm_num
       have hXleCentV : X ≤ Subgroup.centralizer (V : Set G) := by
         intro x hxX

@@ -96,7 +96,7 @@ theorem exists_frameModelData_of_weylAtJoin
   have hS : LargeEvenSStar 3 B x L := hcfg.1.2.2.2.2.2.2.1
   have hx1 : x ≠ 1 := hS.2.2.1
   have hN : Bs ≤ Subgroup.normalizer (L : Set G) :=
-    GGDichotomy.le_normalizer_of_innerDiagOn hR.2.2.1.1
+    ggInnerDiagOn_le_normalizer hR.2.2.1.1
   have hBs : Nat.card Bs = 3 ^ n :=
     card_bstar_of_weylAtJoin (Fintype.card_fin n) h2 hTBF hWI hR hW h𝒦 hne ⟨e, he⟩
   have hA : Nat.card (ggGamma L hN).range * 3 = Nat.card Bs :=
@@ -219,7 +219,7 @@ theorem exists_frameModelData_E7
   have hiso : GGLabelIso lab₁ lab₂ :=
     hrig lab₁ lab₂ (↥L ⧸ Subgroup.center ↥L) hΛ₁ hΛ₂ hhas₁ hhas₂
   have hnum := glueFrameAux_num_of_iso hiso hP₂.1
-  refine ⟨hxBs, 𝔐, hle, hcard.trans card_coxeterE7_group, hgen, hrefl, ?_⟩
+  refine ⟨hxBs, 𝔐, hle, hcard.trans OrthF3.ct_od2_card_coxeterE7, hgen, hrefl, ?_⟩
   rcases hnum with h | h
   · left
     rw [hP₁.2.2, h]
@@ -249,7 +249,7 @@ theorem exists_frameModelData_E8
       (GGIsWeylMatrixE.le_three (Or.inr (Or.inr ⟨_, hr8⟩)))
       hTBF hWI hb1 hb1' hR hW hq
       (fun e hA he hfix hcard => exists_frameModel_E8 hBsE hR.2.2.2.1 hA e he hfix hcard) hJ
-  exact ⟨hxBs, 𝔐, hle, hcard.trans card_coxeterE8_group, hgen, hrefl⟩
+  exact ⟨hxBs, 𝔐, hle, hcard.trans OrthF3.ct_od2_card_coxeterE8, hgen, hrefl⟩
 
 end CFSG.StandardType.FrameRoute
 

@@ -5,6 +5,7 @@ public import CFSG.Timmesfeld.Bridge.Asc72Defs
 import CFSG.LocalAnalysis.WeakClosure81.SevenKFactsGrp
 import CFSG.LocalAnalysis.WeakClosure81.OddTranspCoreStarLift
 import CFSG.GroupTheory.ComapCenterPerfectQuotient
+import CFSG.Shared.Quasithin.Background.A3StructureDefs_2
 
 public section
 

@@ -14,6 +14,8 @@ public import CFSG.LocalAnalysis.GLTheoremA.CatA.S2019A
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.S265Cfg
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.S267Cover
 public import CFSG.LocalAnalysis.GLTheoremA.S11.Basic
+import CFSG.TauCeti.GroupTheory.SpecificGroups.CFSG.Index
+import CFSG.Shared.LocalAnalysis.StandardType.ChevTwoMarking
 
 public section
 
@@ -55,15 +57,6 @@ theorem tyD_split {S : Type} [Group S] (h : catalogIs S tyD) :
       · exact hi.elim
     | _ => exact hi.elim
 
-private theorem s265f_primePower_eq {q : TauCeti.PrimePower} {r s : ℕ} (hr : r.Prime) (hs : 0 < s)
-    (h : q.card = r ^ s) : q.p = r ∧ q.exponent = s := by
-  rw [TauCeti.PrimePower.card_def] at h
-  obtain ⟨m, hm⟩ : ∃ m, q.exponent = m + 1 := ⟨q.exponent - 1, by have := q.exponent_pos; omega⟩
-  obtain ⟨k, hk⟩ : ∃ k, s = k + 1 := ⟨s - 1, by omega⟩
-  rw [hm, hk] at h
-  obtain ⟨h1, h2⟩ := Nat.Prime.pow_inj q.prime_p hr h
-  exact ⟨h1, by omega⟩
-
 private theorem s265f_l28_model {R : Type} [Group R] (h : catalogIs R tyL28) :
     CFSG.Blueprint.LieModel R .PSL 2 2 3 := by
   obtain ⟨i, hi, ⟨e⟩⟩ := h
@@ -79,27 +72,27 @@ private theorem s265f_l28_model {R : Type} [Group R] (h : catalogIs R tyL28) :
       · exact hi.elim
       · have hq : q.card = 8 := hi
         have hmodel := CFSG.HardMathSupport.Malle.E27Lie.statedClassicalModel_typeA' hv e
-        obtain ⟨h1, h2⟩ := s265f_primePower_eq Nat.prime_two (s := 3) (by norm_num)
+        obtain ⟨h1, h2⟩ := primePower_eq_of_card_pow Nat.prime_two (s := 3) (by norm_num)
           (hq.trans (by norm_num))
         rw [h1, h2] at hmodel
         exact Or.inl ⟨by decide, hmodel⟩
       · exact hi.elim
     | _ => exact hi.elim
 
-private theorem s265f_card_l28 {R : Type} [Group R] (h : catalogIs R tyL28) : Nat.card R = 504 := by
+public theorem s265f_card_l28 {R : Type} [Group R] (h : catalogIs R tyL28) : Nat.card R = 504 := by
   have hL := s265f_l28_model h
   rw [CFSG.SeitzReduction.RankOne.card_of_lieModel_PSL_two_two hL,
     CFSG.RankThree.PartOne.S12K.ordA_one_eq (by norm_num : 1 ≤ 3)]
   norm_num
 
-private theorem s265f_psl2_aut_card_le {K : Type} [Field K] [Finite K] {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2)
+public theorem s265f_psl2_aut_card_le {K : Type} [Field K] [Finite K] {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2)
     [NeZero (p : K)] {A : Subgroup (MulAut (Matrix.ProjectiveSpecialLinearGroup (Fin 2) K))}
     (hA : IsElemAbelian p A) : Nat.card A ≤ p ^ 2 := by
   have hA' : CFSG.IsElementaryAbelian p A := (CFSG.SectionRank.isElementaryAbelian_iff_isElemAbelian p A).2 hA
   obtain ⟨E₀, hE₀E, hE₀in, hE₀card⟩ :=
     CFSG.RankThree.PartOne.K133.exists_inner_core_psl2 hp hp2 A hA'
   have hE₀el : CFSG.IsElementaryAbelian p E₀ :=
-    (CFSG.SectionRank.isElementaryAbelian_iff_isElemAbelian p E₀).2 (isElemAbelian_mono hA hE₀E)
+    (CFSG.SectionRank.isElementaryAbelian_iff_isElemAbelian p E₀).2 (MovingAround.l1110_isElemAbelian_of_le hA hE₀E)
   obtain ⟨A', hA'el, hA'c⟩ := CFSG.RankThree.PartOne.K133.exists_elemAb_card_eq_of_le_inner
     (CFSG.GorensteinWalter.psl2_center_eq_bot K) hE₀el hE₀in
   have hle := CFSG.RankThree.PartOne.K133.psl2_elemAb_card_le hp hp2 A' hA'el
@@ -125,13 +118,13 @@ private theorem s265f_td4_false_l28 {S B T : Subgroup Ω} {x b : Ω} (cfg : QUCf
   have hcard2J : card2 3 (Ipart 3 S b) = 8 := by
     rw [FP.card2_eq_twoPart_card_pSimple hp hp2, h504]
     have : (504 : ℕ) = 2 ^ 3 * 63 := by norm_num
-    rw [this, FQ.twoPart_two_pow_mul_odd (by decide : Odd 63)]
+    rw [this, K155X.l154d4tp_twoPart_two_pow_mul_odd (by decide : Odd 63)]
     norm_num
   have hg2 := cfg.g2 rfl hT
   obtain ⟨q, hv, ⟨e⟩⟩ := FR.Res.td4_index' hT
   have hqp : q.p = 2 := by
     by_contra hne
-    exact FR.Res.td4_odd_false' hv hne e cfg.chev
+    exact tri_odd_false hv hne e cfg.chev
   have hcardS : Nat.card (PSimple 3 S) = orderTrialityD4 q.card :=
     CFSG.HardMathSupport.Solomon.Coordinator.lieOrderBridge_holds ⟨.trialityD4 q, hv⟩ (PSimple 3 S) ⟨e⟩
   have hqcard : q.card = 2 ^ q.exponent := by
@@ -139,7 +132,7 @@ private theorem s265f_td4_false_l28 {S B T : Subgroup Ω} {x b : Ω} (cfg : QUCf
   obtain ⟨O, hO, -, hOrd⟩ := CatDistinct.orderTrialityD4_two_pow q.exponent_pos
   have hcard2S : card2 3 S = 2 ^ (q.exponent * 12) := by
     rw [FP.card2_eq_twoPart_card_pSimple hp hp2, hcardS, hqcard, hOrd,
-      FQ.twoPart_two_pow_mul_odd hO]
+      K155X.l154d4tp_twoPart_two_pow_mul_odd hO]
   have hsqrt : Nat.sqrt (card2 3 S) = 2 ^ (q.exponent * 6) := by
     rw [hcard2S]
     have : (2 : ℕ) ^ (q.exponent * 12) = (2 ^ (q.exponent * 6)) ^ 2 := by
@@ -152,17 +145,7 @@ private theorem s265f_td4_false_l28 {S B T : Subgroup Ω} {x b : Ω} (cfg : QUCf
   norm_num at h64
   omega
 
-private theorem s265f_not_der_aux {p : ℕ} (hp : p.Prime) {lab : LargeEvenLabel} (hlab : LargeEvenInLambda2 lab)
-    (hpn : p ∣ lab.n) : lab.tag ≠ .B2der ∧ lab.tag ≠ .G2der ∧ lab.tag ≠ .twF4der := by
-  obtain ⟨tg, r, nn⟩ := lab
-  obtain ⟨hn, hl⟩ := hlab
-  dsimp only at hl hpn
-  have key : ∀ (hnn : nn = 1), False := fun hnn => by
-    rw [hnn] at hpn
-    exact hp.one_lt.ne' (Nat.dvd_one.1 hpn)
-  refine ⟨fun h => ?_, fun h => ?_, fun h => ?_⟩ <;> dsimp only at h <;> subst h <;> exact key hl.2
-
-private theorem s265f_tag_A1 {lab : LargeEvenLabel} {R : Type} [Group R] (hL : CFSG.Blueprint.LieModel R .PSL 2 2 3)
+public theorem s265f_tag_A1 {lab : LargeEvenLabel} {R : Type} [Group R] (hL : CFSG.Blueprint.LieModel R .PSL 2 2 3)
     (hM : MarkedModel lab R) (hder : lab.tag ≠ .B2der ∧ lab.tag ≠ .G2der ∧ lab.tag ≠ .twF4der) :
     lab.tag = .A ∧ lab.rank = 1 := by
   obtain ⟨tg, r, nn⟩ := lab
@@ -198,7 +181,7 @@ theorem s265f_false_of_l28 {p : ℕ} {S B T : Subgroup Ω} {x b : Ω} (cfg : QUC
       unfold S265FSmallOrd
       omega
     obtain ⟨lab, hlab, hM, hpn, hΛ', hMD⟩ := s265f_ident hp hp2 hF hbp cfg.ipart hN
-    have hder := s265f_not_der_aux hp hlab hpn
+    have hder := s265f_not_der hp hlab hpn
     obtain ⟨htag, hrank⟩ := s265f_tag_A1 (lab := ⟨lab.tag, lab.rank, lab.n / 3⟩) hL28 hMD hder
     have hSM : StatedClassicalModel (PSimple 3 S) .PSL 2 2 lab.n := by
       obtain ⟨tg, r, nn⟩ := lab
@@ -234,3 +217,31 @@ end Main
 end CFSG.LocalAnalysis.GLTheoremA.S265
 
 end
+
+namespace CFSG.LocalAnalysis.GLTheoremA.S265
+
+public theorem tyU38_imp_tyF3 (i : TauCeti.CFSGIndex) (h : tyU38 i) : tyF 3 i := by
+  cases i with
+  | cyclic _ _ => exact h.elim
+  | alternating _ _ => exact h.elim
+  | sporadic _ => exact h.elim
+  | lie d =>
+    obtain ⟨d1, hv⟩ := d
+    cases d1 with
+    | twistedA r q =>
+      rcases r with _ | _ | _ | r
+      · exact h.elim
+      · exact h.elim
+      · have hq : q.card = 8 := h
+        have h8 : q.p ^ q.exponent = 2 ^ 3 := by
+          rw [← TauCeti.PrimePower.card_def, hq]
+          norm_num
+        have hdvd : q.p ∣ 2 ^ 3 := h8 ▸ dvd_pow_self q.p q.exponent_pos.ne'
+        have hp : q.p = 2 :=
+          (Nat.prime_dvd_prime_iff_eq q.prime_p Nat.prime_two).mp (q.prime_p.dvd_of_dvd_pow hdvd)
+        show 2 + 1 = 3 ∧ q.p = 2 ∧ 3 ∣ q.card + 1
+        exact ⟨rfl, hp, by rw [hq]; norm_num⟩
+      · exact h.elim
+    | _ => exact h.elim
+
+end CFSG.LocalAnalysis.GLTheoremA.S265

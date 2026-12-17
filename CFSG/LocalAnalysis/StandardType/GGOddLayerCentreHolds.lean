@@ -52,7 +52,7 @@ theorem twE6OddLayerCentre_of_ringEquiv
     (graphFixedRootGroup TwistTag.E6 K σ).subtype_injective
   have hperfS : ⁅E, E⁆ = E :=
     Subgroup.isPerfect_iff.mp (CFSG.LocalAnalysis.GLTheoremA.glaLayer_perfect X)
-  have hEXS : E ≤ X := CFSG.LocalAnalysis.GLTheoremA.I142N.GLALayer_le X
+  have hEXS : E ≤ X := HardMathSupport.Solomon.Coordinator.i25_layer_le X
   have hEnS : ∀ x ∈ X, ∀ e ∈ E, x * e * x⁻¹ ∈ E := by
     intro x hx e he
     exact CFSG.LocalAnalysis.GLTheoremA.glaLayer_conj_le X hx ⟨e, he, rfl⟩
@@ -159,10 +159,10 @@ theorem twE6OddLayerCentre_of_ringEquiv
         Subgroup.le_normalizer (Subgroup.mem_sup_left hgS)
       have hHφ : (graphFixedRootGroup TwistTag.E6 K σ ⊔ D).map φ =
           graphFixedRootGroup TwistTag.E6 K σ ⊔ D :=
-        GGTwoSig.map_conj_eq hgH
+        map_conj_eq_of_mem_normalizer' hgH
       have hPeq : (graphFixedRootGroup TwistTag.E6 K σ ⊔ D) ⊓
           normalizer (R : Set (ModGL TwistTag.E6.tag K)) = P := by
-        rw [hP, ← (hD5 J), GGTwoSig.map_conj_inf, hHφ, GGTwoSig.map_conj_normalizer, ← hRJ]
+        rw [hP, ← (hD5 J), burnsideJ4NP_map_conj_inf, hHφ, GGTwoSig.map_conj_normalizer, ← hRJ]
       have hAP : Â ≤ P := by
         rw [← hPeq]
         intro a ha
@@ -177,7 +177,7 @@ theorem twE6OddLayerCentre_of_ringEquiv
         rw [← hPeq]; exact inf_le_right
       have hMP : M ≤ P := Subgroup.map_mono (sup_le_sup_right hMP0 _)
       have hQM : R ⊓ M = ⊥ := by
-        rw [hRJ, hM, ← GGTwoSig.map_conj_inf, hD4 J, Subgroup.map_bot]
+        rw [hRJ, hM, ← burnsideJ4NP_map_conj_inf, hD4 J, Subgroup.map_bot]
       have hdecP : ∀ x ∈ P, ∃ u ∈ R, ∃ m ∈ M, x = u * m := by
         rintro _ ⟨p, hp, rfl⟩
         obtain ⟨q, hq, m, hm, hpqm⟩ := hD6 J p hp
@@ -231,7 +231,7 @@ theorem ggE6InndiagOddLayerCentre_holds
     (adjointGroup Tag.E6 K).subtype_injective
   have hperfS : ⁅E, E⁆ = E :=
     Subgroup.isPerfect_iff.mp (CFSG.LocalAnalysis.GLTheoremA.glaLayer_perfect X)
-  have hEXS : E ≤ X := CFSG.LocalAnalysis.GLTheoremA.I142N.GLALayer_le X
+  have hEXS : E ≤ X := HardMathSupport.Solomon.Coordinator.i25_layer_le X
   have hEnS : ∀ x ∈ X, ∀ e ∈ E, x * e * x⁻¹ ∈ E := by
     intro x hx e he
     exact CFSG.LocalAnalysis.GLTheoremA.glaLayer_conj_le X hx ⟨e, he, rfl⟩
@@ -324,9 +324,9 @@ theorem ggE6InndiagOddLayerCentre_holds
       have hgH : g ∈ normalizer ((adjointGroup Tag.E6 K ⊔ D : Subgroup (ModGL Tag.E6 K)) :
           Set (ModGL Tag.E6 K)) := Subgroup.le_normalizer (Subgroup.mem_sup_left hgS)
       have hHφ : (adjointGroup Tag.E6 K ⊔ D).map φ = adjointGroup Tag.E6 K ⊔ D :=
-        GGTwoSig.map_conj_eq hgH
+        map_conj_eq_of_mem_normalizer' hgH
       have hPeq : (adjointGroup Tag.E6 K ⊔ D) ⊓ normalizer (R : Set (ModGL Tag.E6 K)) = P := by
-        rw [hP, ← (hD5 J), GGTwoSig.map_conj_inf, hHφ, GGTwoSig.map_conj_normalizer, ← hRJ]
+        rw [hP, ← (hD5 J), burnsideJ4NP_map_conj_inf, hHφ, GGTwoSig.map_conj_normalizer, ← hRJ]
       have hAP : Â ≤ P := by
         rw [← hPeq]
         intro a ha
@@ -341,7 +341,7 @@ theorem ggE6InndiagOddLayerCentre_holds
         rw [← hPeq]; exact inf_le_right
       have hMP : M ≤ P := Subgroup.map_mono (sup_le_sup_right hMP0 _)
       have hQM : R ⊓ M = ⊥ := by
-        rw [hRJ, hM, ← GGTwoSig.map_conj_inf, hD4 J, Subgroup.map_bot]
+        rw [hRJ, hM, ← burnsideJ4NP_map_conj_inf, hD4 J, Subgroup.map_bot]
       have hdecP : ∀ x ∈ P, ∃ u ∈ R, ∃ m ∈ M, x = u * m := by
         rintro _ ⟨p, hp, rfl⟩
         obtain ⟨q, hq, m, hm, hpqm⟩ := hD6 J p hp

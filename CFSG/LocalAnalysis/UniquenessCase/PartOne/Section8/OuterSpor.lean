@@ -15,7 +15,7 @@ theorem not_three_dvd_card_outer_of_isSpor_m12
     (h : IsSporadic X .M12) :
     ¬ 3 ∣ Nat.card (Outer X) := by
   obtain ⟨e⟩ := h
-  rw [CFSG.SignalizerFunctorTheorem.CatalogBridge.card_outer_eq_of_mulEquiv e]
+  rw [RankThree.PartOne.card_outer_eq_of_mulEquiv e]
   exact not_three_dvd_card_outer_m12
 
 theorem not_three_dvd_card_outer_of_isSpor_m24
@@ -23,7 +23,7 @@ theorem not_three_dvd_card_outer_of_isSpor_m24
     (h : IsSporadic X .M24) :
     ¬ 3 ∣ Nat.card (Outer X) := by
   obtain ⟨e⟩ := h
-  rw [CFSG.SignalizerFunctorTheorem.CatalogBridge.card_outer_eq_of_mulEquiv e]
+  rw [RankThree.PartOne.card_outer_eq_of_mulEquiv e]
   exact not_three_dvd_card_outer_m24
 
 end CFSG.LocalAnalysis.UniquenessCase.PartOne.Section8

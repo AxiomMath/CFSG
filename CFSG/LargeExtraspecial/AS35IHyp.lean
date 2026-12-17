@@ -2,6 +2,9 @@ module
 
 public import CFSG.LargeExtraspecial.AS35DHDefs
 public import CFSG.LargeExtraspecial.AS35DMinNormal
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.FieldTheory.Normal.Defs_9
 
 public section
 
@@ -34,41 +37,6 @@ abbrev genV (N : Subgroup G) (z : G) : Subgroup G := closure (conjIn z N)
 abbrev kerV (N : Subgroup G) (z : G) : Subgroup G := N ⊓ centralizer (genV N z : Set G)
 
 abbrev coreO (N : Subgroup G) : Subgroup G := (CFSG.pCore 2 N).map N.subtype
-
-theorem mem_sup_of_commute {A B : Subgroup G} (hAB : ∀ a ∈ A, ∀ b ∈ B, a * b = b * a) {x : G} :
-    x ∈ A ⊔ B ↔ ∃ a ∈ A, ∃ b ∈ B, x = a * b := by
-  constructor
-  · intro hx
-    let S : Subgroup G :=
-      { carrier := {x | ∃ a ∈ A, ∃ b ∈ B, x = a * b}
-        mul_mem' := by
-          rintro _ _ ⟨a, ha, b, hb, rfl⟩ ⟨a', ha', b', hb', rfl⟩
-          refine ⟨a * a', A.mul_mem ha ha', b * b', B.mul_mem hb hb', ?_⟩
-          calc a * b * (a' * b') = a * (b * a') * b' := by group
-            _ = a * (a' * b) * b' := by rw [← hAB a' ha' b hb]
-            _ = a * a' * (b * b') := by group
-        one_mem' := ⟨1, A.one_mem, 1, B.one_mem, by group⟩
-        inv_mem' := by
-          rintro _ ⟨a, ha, b, hb, rfl⟩
-          refine ⟨a⁻¹, A.inv_mem ha, b⁻¹, B.inv_mem hb, ?_⟩
-          have h1 : a⁻¹ * b⁻¹ = b⁻¹ * a⁻¹ := by
-            have := hAB a ha b hb
-            calc a⁻¹ * b⁻¹ = (b * a)⁻¹ := by group
-              _ = (a * b)⁻¹ := by rw [this]
-              _ = b⁻¹ * a⁻¹ := by group
-          rw [h1]; group }
-    have hle : A ⊔ B ≤ S := sup_le (fun a ha => ⟨a, ha, 1, B.one_mem, by group⟩)
-      (fun b hb => ⟨1, A.one_mem, b, hb, by group⟩)
-    exact hle hx
-  · rintro ⟨a, ha, b, hb, rfl⟩
-    exact mul_mem (mem_sup_left ha) (mem_sup_right hb)
-
-theorem comm_of_mem_closure {S : Set G} (hS : ∀ a ∈ S, ∀ b ∈ S, a * b = b * a) {a b : G}
-    (ha : a ∈ closure S) (hb : b ∈ closure S) : a * b = b * a := by
-  have h1 : closure S ≤ centralizer (closure S : Set G) := by
-    rw [centralizer_closure]
-    exact (closure_le _).2 fun x hx => mem_centralizer_iff.2 fun y hy => hS y hy x hx
-  exact (mem_centralizer_iff.1 (h1 hb) a ha)
 
 namespace Hyp
 
@@ -124,7 +92,7 @@ theorem orderOf_z : orderOf z = 2 :=
 theorem z_mem_N : z ∈ N := h.PN h.zP
 
 theorem mem_sup {x : G} : x ∈ U ⊔ P ↔ ∃ u ∈ U, ∃ p ∈ P, x = u * p :=
-  mem_sup_of_commute fun u hu p hp => h.Ucen u hu p (h.PN hp)
+  mem_sup_iff_mul_of_commute fun u hu p hp => h.Ucen u hu p (h.PN hp)
 
 theorem sup_le_N : U ⊔ P ≤ N := sup_le h.UN h.PN
 
@@ -153,7 +121,7 @@ theorem exists_of_central {x : G} (hx : x ∈ U ⊔ P) (hc : ∀ y ∈ U ⊔ P, 
   obtain ⟨u, hu, p, hp, rfl⟩ := h.mem_sup.1 hx
   have hpc : ∀ y ∈ P, p * y = y * p := by
     intro y hy
-    have h1 := hc y (mem_sup_right hy)
+    have h1 := hc y (Subgroup.mem_sup_right hy)
     have h2 := h.Ucen u hu y (h.PN hy)
     have : u * (p * y) = u * (y * p) := by
       calc u * (p * y) = u * p * y := by group
@@ -222,7 +190,7 @@ theorem le_sup_conj [Finite G] {g : G} (hg : g ∈ N) (hgM : g ∉ cenM N z) :
   have hne : H ≠ N := fun e => hNH (e ▸ le_rfl)
   have hcen := h.max H le_sup_left hHN hne
   exact hgM (h.mem_M_of_conj_le hg fun q hq =>
-    mem_inf.2 ⟨hconj q hq, hcen (mem_sup_right ⟨q, hq, rfl⟩)⟩)
+    mem_inf.2 ⟨hconj q hq, hcen (Subgroup.mem_sup_right ⟨q, hq, rfl⟩)⟩)
 
 omit h in
 theorem coreO_normalized {n x : G} (hn : n ∈ N) (hx : x ∈ coreO N) : n * x * n⁻¹ ∈ coreO N := by
@@ -253,7 +221,7 @@ theorem comm_conjIn [Finite G] {a b : G} (ha : a ∈ conjIn z N) (hb : b ∈ con
     _ = b * (n * z * n⁻¹) := by group
 
 theorem comm_V [Finite G] {a b : G} (ha : a ∈ genV N z) (hb : b ∈ genV N z) : a * b = b * a :=
-  comm_of_mem_closure (fun _ ha _ hb => h.comm_conjIn ha hb) ha hb
+  commute_of_mem_closure_of_pairwise (fun _ ha _ hb => h.comm_conjIn ha hb) ha hb
 
 theorem mul_self_V [Finite G] {v : G} (hv : v ∈ genV N z) : v * v = 1 := by
   induction hv using closure_induction with

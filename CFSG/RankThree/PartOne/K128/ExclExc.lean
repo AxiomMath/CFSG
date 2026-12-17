@@ -29,17 +29,6 @@ theorem false_of_four_le_quot {J T Y : Type} [Group J] [Finite J] [Group T] [Fin
     ← CFSG.RankThree.OddKernel.evenRank_eq_twoLocalOddRank] at h4
   omega
 
-theorem card_ker_dvd_multiplier {J T : Type} [Group J] [Finite J] [Group T] [Finite T]
-    (hq : CFSG.IsQuasisimple J) (π : J →* T) (hπ : Function.Surjective π)
-    (hker : π.ker ≤ Subgroup.center J)
-    (hGA : CFSG.Open.GriessAllModelsStatement)
-    {t : StatedLieTag} {n f : ℕ} (hm : Models.LieModel T t n 2 f) :
-    Nat.card π.ker ∣ Nat.card (Blueprint.Multiplier.generic t n 2 f ×
-      Blueprint.Multiplier.exceptional t n 2 f) := by
-  obtain ⟨hperf, hcard⟩ := card_hopfMultiplier_of_model hGA hm
-  have hd := card_ker_dvd_card_hopfMultiplier hperf hq.1 π hπ hker
-  rwa [hcard] at hd
-
 theorem false_of_commuting_sl2_quot
     (hGA : CFSG.Open.GriessAllModelsStatement)
     {J T Y : Type} [Group J] [Finite J] [Group T] [Finite T] [Group Y] [Finite Y]
@@ -72,11 +61,11 @@ theorem kf128SylTag_E7
     (hExc : Census3.ExceptionalRankFour) : KF128SylTag .E7 := by
   intro J _ _ hq he T _ _ π hπ hker p hp hp5 _ _ n f₀ _ hM
   exfalso
-  have hadm := statedLieAdmissible_of_lieModel hM
+  have hadm := Blueprint.LieModel.admissible hM
   have hn0 : n = 0 := hadm.2.2
   subst hn0
   have hf1 : 1 ≤ p * f₀ := hadm.2.1
-  have hch := chevalleyModel_of_lieModel (by decide) (by decide) (by decide) hM
+  have hch := chevalleyModel_of_lieModel_exc (by decide) (by decide) (by decide) hM
   have hU : UntwistedChevalleyModel T .E7 (2 ^ (p * f₀)) := hch.2
   obtain ⟨K, hKf, hKfin, hK, ⟨e⟩⟩ := hU
   let q : TauCeti.PrimePower := ⟨2, p * f₀, Nat.prime_two, hf1⟩
@@ -103,11 +92,11 @@ theorem kf128SylTag_E8
     (hExc : Census3.ExceptionalRankFour) : KF128SylTag .E8 := by
   intro J _ _ hq he T _ _ π hπ hker p hp hp5 _ _ n f₀ _ hM
   exfalso
-  have hadm := statedLieAdmissible_of_lieModel hM
+  have hadm := Blueprint.LieModel.admissible hM
   have hn0 : n = 0 := hadm.2.2
   subst hn0
   have hf1 : 1 ≤ p * f₀ := hadm.2.1
-  have hch := chevalleyModel_of_lieModel (by decide) (by decide) (by decide) hM
+  have hch := chevalleyModel_of_lieModel_exc (by decide) (by decide) (by decide) hM
   have hU : UntwistedChevalleyModel T .E8 (2 ^ (p * f₀)) := hch.2
   obtain ⟨K, hKf, hKfin, hK, ⟨e⟩⟩ := hU
   let q : TauCeti.PrimePower := ⟨2, p * f₀, Nat.prime_two, hf1⟩
@@ -134,7 +123,7 @@ theorem kf128SylTag_F4
     (hExc : Census3.ExceptionalRankFour) : KF128SylTag .F4 := by
   intro J _ _ hq he T _ _ π hπ hker p hp hp5 _ _ n f₀ hf₀ hM
   exfalso
-  have hadm := statedLieAdmissible_of_lieModel hM
+  have hadm := Blueprint.LieModel.admissible hM
   have hn0 : n = 0 := hadm.2.2
   subst hn0
   have hf1 : 1 ≤ p * f₀ := hadm.2.1
@@ -142,7 +131,7 @@ theorem kf128SylTag_F4
     intro h
     have : p ∣ 1 := ⟨f₀, h.symm⟩
     exact hp.one_lt.ne' (Nat.dvd_one.1 this)
-  have hch := chevalleyModel_of_lieModel (by decide) (by decide) (by decide) hM
+  have hch := chevalleyModel_of_lieModel_exc (by decide) (by decide) (by decide) hM
   have hU : UntwistedChevalleyModel T .F4 (2 ^ (p * f₀)) := hch.2
   obtain ⟨K, hKf, hKfin, hK, ⟨e⟩⟩ := hU
   let q : TauCeti.PrimePower := ⟨2, p * f₀, Nat.prime_two, hf1⟩
@@ -169,12 +158,12 @@ theorem kf128SylTag_E6
     KF128SylTag .E6 := by
   intro J _ _ hq he T _ _ π hπ hker p hp hp5 _ _ n f₀ hf₀ hM
   exfalso
-  have hadm := statedLieAdmissible_of_lieModel hM
+  have hadm := Blueprint.LieModel.admissible hM
   have hn0 : n = 0 := hadm.2.2
   subst hn0
   have hf1 : 1 ≤ p * f₀ := hadm.2.1
   have hf2 : 2 ≤ p * f₀ := by nlinarith [hp.two_le]
-  have hch := chevalleyModel_of_lieModel (by decide) (by decide) (by decide) hM
+  have hch := chevalleyModel_of_lieModel_exc (by decide) (by decide) (by decide) hM
   have hU : UntwistedChevalleyModel T .E6 (2 ^ (p * f₀)) := hch.2
   obtain ⟨K, hKf, hKfin, hK, ⟨e⟩⟩ := hU
   let q : TauCeti.PrimePower := ⟨2, p * f₀, Nat.prime_two, hf1⟩
@@ -198,12 +187,12 @@ theorem kf128SylTag_twistedE6
     KF128SylTag .twistedE6 := by
   intro J _ _ hq he T _ _ π hπ hker p hp hp5 _ _ n f₀ hf₀ hM
   exfalso
-  have hadm := statedLieAdmissible_of_lieModel hM
+  have hadm := Blueprint.LieModel.admissible hM
   have hn0 : n = 0 := hadm.2.2
   subst hn0
   have hf1 : 1 ≤ p * f₀ := hadm.2.1
   have hf2 : 2 ≤ p * f₀ := by nlinarith [hp.two_le]
-  have hch := chevalleyModel_of_lieModel (by decide) (by decide) (by decide) hM
+  have hch := chevalleyModel_of_lieModel_exc (by decide) (by decide) (by decide) hM
   have hU : TwistedChevalleyModel T .E6 (2 ^ (p * f₀)) := hch.2
   obtain ⟨K, hKf, hKfin, hK, σ, hσ, ⟨e⟩⟩ := hU
   let q : TauCeti.PrimePower := ⟨2, p * f₀, Nat.prime_two, hf1⟩

@@ -64,9 +64,9 @@ theorem minimal_eq {G : Type*} [Group G] [Finite G]
     let : Group.IsSolvable firstProjection.ker := by rw [hfirstKernel]; infer_instance
     let : Group.IsSolvable secondProjection.ker := by rw [hsecondKernel]; infer_instance
     have hfirstB := hsmaller first inferInstance
-      (MinimalBCenter.quotient_card_lt first hfirst.prop.2)
+      (card_quotient_lt_of_ne_bot first hfirst.prop.2)
     have hsecondB := hsmaller second inferInstance
-      (MinimalBCenter.quotient_card_lt second hsecond.prop.2)
+      (card_quotient_lt_of_ne_bot second hsecond.prop.2)
     apply (hfailure _).elim
     exact DisjointSolvableKernels.inclusion firstProjection secondProjection
       (QuotientGroup.mk'_surjective _) (QuotientGroup.mk'_surjective _)

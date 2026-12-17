@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Lin2.InA3S23
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.GroupTheory.ElementaryAbelianTransport_2
 
 public section
 
@@ -19,8 +21,8 @@ theorem commutator_mem_of_sup_commutative {R K T : Subgroup G}
   intro a ha b hb
   have hKN : K ≤ Subgroup.normalizer (R : Set G) := hKT.trans hTR
   rw [← hsup] at ha hb
-  obtain ⟨r₁, hr₁, k₁, hk₁, rfl⟩ := (mem_sup_iff_of_le_normalizer hKN).1 ha
-  obtain ⟨r₂, hr₂, k₂, hk₂, rfl⟩ := (mem_sup_iff_of_le_normalizer hKN).1 hb
+  obtain ⟨r₁, hr₁, k₁, hk₁, rfl⟩ := (SignalizerFunctorTheorem.McBride.Near.mem_sup_iff_mul_of_le_normalizer' hKN).1 ha
+  obtain ⟨r₂, hr₂, k₂, hk₂, rfl⟩ := (SignalizerFunctorTheorem.McBride.Near.mem_sup_iff_mul_of_le_normalizer' hKN).1 hb
   have hconj : ∀ g ∈ Subgroup.normalizer (R : Set G), ∀ r ∈ R, g⁻¹ * r * g ∈ R := by
     intro g hg r hr
     have := (Subgroup.mem_normalizer_iff.mp ((Subgroup.normalizer (R : Set G)).inv_mem hg) r).mp hr
@@ -71,7 +73,7 @@ theorem not_conj_of_card {s x : G} (hs : s ∈ S) (hsR : s ∉ thompsonJ S) (hs2
   set Cx := Subgroup.centralizer ({x} : Set G) with hCx
   set Ts := T ⊓ C with hTs
   set P := T ⊓ Cx with hP
-  have hRT : R ≤ T := (thompsonJ_le_self S).trans hcfg.S_le_T
+  have hRT : R ≤ T := (Setup.Campbell.thompsonJ_le_self' S).trans hcfg.S_le_T
   have hTR : T ≤ Subgroup.normalizer (R : Set G) := E.TnR hcfg
   have hP2 : IsPGroup 2 P := hcfg.sylowT.isPGroup.to_le inf_le_left
   have hPR : P ⊔ R = T := by
@@ -97,7 +99,7 @@ theorem not_conj_of_card {s x : G} (hs : s ∈ S) (hsR : s ∉ thompsonJ S) (hs2
       rw [this]
       exact (P ⊔ R).mul_mem (Subgroup.mem_sup_left hgr) (Subgroup.mem_sup_right hr)
   have hcard1 : Nat.card T * Nat.card (R ⊓ Cx : Subgroup G) = Nat.card P * Nat.card R := by
-    have h := card_sup_mul_card_inf (A := P) (B := R) (inf_le_left.trans hTR)
+    have h := LocalAnalysis.UniquenessCase.PartTwo.s16t3_card_sup_mul_card_inf_of_le_normalizer (H := P) (K := R) (inf_le_left.trans hTR)
     rw [hPR] at h
     have e : P ⊓ R = R ⊓ Cx := by
       ext y
@@ -110,7 +112,7 @@ theorem not_conj_of_card {s x : G} (hs : s ∈ S) (hsR : s ∉ thompsonJ S) (hs2
     rw [e] at h
     exact h
   have hcard2 : Nat.card T * Nat.card (R ⊓ C : Subgroup G) = Nat.card Ts * Nat.card R := by
-    have h := card_sup_mul_card_inf (A := Ts) (B := R) (inf_le_left.trans hTR)
+    have h := LocalAnalysis.UniquenessCase.PartTwo.s16t3_card_sup_mul_card_inf_of_le_normalizer (H := Ts) (K := R) (inf_le_left.trans hTR)
     rw [sup_comm, ← hTs_eq] at h
     have e : Ts ⊓ R = R ⊓ C := by
       ext y
@@ -177,7 +179,7 @@ theorem not_conj_of_card {s x : G} (hs : s ∈ S) (hsR : s ∉ thompsonJ S) (hs2
     have e : (c⁻¹ * g)⁻¹ * ((c⁻¹ * g) * y * (c⁻¹ * g)⁻¹) * (c⁻¹ * g)⁻¹⁻¹ = y := by group
     rwa [e] at h1
   have hWe : IsElemAbelian 2 (conjR (blockU L ⊓ C) (c⁻¹ * g)) :=
-    (isElemAbelian_conjR_iff _ _).mpr (IsElemAbelian.mono inf_le_left hUe)
+    (isElemAbelian_conjR_iff _ _).mpr (Fan86.Sigma3.elem_mono inf_le_left hUe)
   have hWΩ : conjR (blockU L ⊓ C) (c⁻¹ * g) ≤ omegaOneOf (R ⊓ Cx) := by
     intro y hy
     exact Subgroup.subset_closure ⟨hWle hy, hWe.2 y hy⟩

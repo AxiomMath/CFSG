@@ -60,10 +60,8 @@ public import CFSG.LocalAnalysis.SeitzReduction.E6PilotHR4
 public import CFSG.LocalAnalysis.SeitzReduction.E6PilotUniqueField
 public import CFSG.LocalAnalysis.SeitzReduction.F4PilotXiCaseLTorus
 public import CFSG.Quasithin.Background.B216Quotient
-public import CFSG.Quasithin.Background.D2
 public import CFSG.Quasithin.Background.D2Dihedral
 public import CFSG.Quasithin.Background.E3OffenderB
-public import CFSG.Quasithin.EmptyFaithful.S14117
 public import CFSG.Quasithin.EmptyFaithful.S14117Coprime
 public import CFSG.Quasithin.EmptyFaithful.S14117Rank
 public import CFSG.Quasithin.EmptyFaithful.S1414Defs
@@ -185,10 +183,10 @@ theorem split_setup_plus
           rw [← hDΦ]; exact h1
         have h3 : (fun i => Units.map Fr.toMonoidHom (a i)) = a := by
           apply CFSG.LieType.Chevalley.rootDiagUnit_injective
-          rw [← CFSG.HardMathSupport.Timmesfeld.CrossChar.units_map_entrywiseHom_rootDiagUnit
+          rw [← RankThree.PartOne.KE.qplus_map_rootDiagUnit
             Fr a, h2]
         have h5 : Units.map Fr.toMonoidHom (rootChar a γ) = rootChar a γ := by
-          rw [CFSG.HardMathSupport.Timmesfeld.CrossChar.units_map_rootChar, h3]
+          rw [LieType.Chevalley.map_rootChar, h3]
         have h6 : Units.map Fr.toMonoidHom (rootChar a γ) = rootChar a γ ^ D.q := by
           change Units.map Fr.toMonoidHom (rootChar a γ) = rootChar a γ ^ 2 ^ f
           ext
@@ -258,7 +256,7 @@ theorem split_setup_plus
     refine ⟨rootDiagUnit_mem_torusGroup a, ?_⟩
     rw [hDn, hDΦ]
     simp only [one_mul, inv_one, mul_one]
-    rw [CFSG.HardMathSupport.Timmesfeld.CrossChar.units_map_entrywiseHom_rootDiagUnit Fr a]
+    rw [RankThree.PartOne.KE.qplus_map_rootDiagUnit Fr a]
     congr 1
     funext i
     apply Units.ext
@@ -275,7 +273,7 @@ theorem split_setup_plus
     have hc : (AutSt.e6DiagHom K b x : ModGL Tag.E6 K) =
         rootDiagUnit Tag.E6 b * (x : ModGL Tag.E6 K) * (rootDiagUnit Tag.E6 b)⁻¹ := by
       change (exactNormalAut Tag.E6 K b 1 0 x : ModGL Tag.E6 K) = _
-      rw [coe_exactNormalAut, exactQ_zero, AutSt.units_map_entrywiseHom_one, inv_one, mul_one,
+      rw [coe_exactNormalAut, exactQ_zero, LieType.Chevalley.units_map_entrywiseHom_one_ringEquiv, inv_one, mul_one,
         mul_one]
     rw [hc, map_mul, map_mul, map_inv]
   have hdmodel : ∀ b : Fin Tag.E6.rank → Kˣ,
@@ -285,13 +283,13 @@ theorem split_setup_plus
     change baseChangeGL (algebraMap K L) (rootDiagUnit Tag.E6 b) ∈ D.model
     rw [D.mem_model]
     refine ⟨?_, ?_⟩
-    · rw [baseChangeGL_rootDiagUnit]
-      exact CFSG.LieType.AlgebraicGroups.torusGroup_le_adjointGroup
+    · rw [SeitzReduction.F4Pilot.baseChangeGL_rootDiagUnit_eq_map]
+      exact LocalAnalysis.RankFourTheoremC.crossExc_torusGroup_le_adjointGroup
         (rootDiagUnit_mem_torusGroup _)
     · rw [hDn, hDΦ]
       simp only [one_mul, inv_one, mul_one]
-      rw [baseChangeGL_rootDiagUnit,
-        CFSG.HardMathSupport.Timmesfeld.CrossChar.units_map_entrywiseHom_rootDiagUnit Fr _]
+      rw [SeitzReduction.F4Pilot.baseChangeGL_rootDiagUnit_eq_map,
+        RankThree.PartOne.KE.qplus_map_rootDiagUnit Fr _]
       congr 1
       funext i
       apply Units.ext

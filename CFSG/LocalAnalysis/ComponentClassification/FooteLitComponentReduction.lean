@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.ComponentClassification.FooteLitIsoTransport
 public import CFSG.LocalAnalysis.ComponentClassification.FooteLitInitial
 public import CFSG.LocalAnalysis.ComponentClassification.FooteLitSubgroupChain
 public import CFSG.LocalAnalysis.ComponentClassification.GSThmB5aFStar
+import CFSG.Shared.LocalAnalysis.SectionRank.GroupRankTransport
 
 public section
 
@@ -201,12 +202,12 @@ theorem footeComponentReduction_of_inputs (hLB : FooteLBalanceInput) :
   obtain ⟨⟨hKp, hcore, -, hmax, hfam, hrank⟩, hcon⟩ := hce
   generalize hG₀def : conjClosure L (pLayer G 2) = G₀ at *
   have hG₀c : IsComponent G₀ := GSThmB.B5a.isComponent_of_isPComponent hO hA2c
-  have htN : t ∈ normalizer (G₀ : Set G) := mem_normalizer_of_conjugate_eq hAt
+  have htN : t ∈ normalizer (G₀ : Set G) := CGT.PushingUpLit.Glue.mem_normalizer_of_conjugate_eq' hAt
   set H := G₀ ⊔ zpowers t with hH
   have hlt : Nat.card H < Nat.card G := by
     rw [← Subgroup.card_top (G := G)]
     exact Subgroup.card_lt_of_lt (lt_top_iff_ne_top.mpr hne)
-  have htH : t ∈ H := mem_sup_right (mem_zpowers t)
+  have htH : t ∈ H := Subgroup.mem_sup_right (mem_zpowers t)
   have hLH : L ≤ H := hLA.trans le_sup_left
   have hG₀H : G₀ ≤ H := le_sup_left
   have hmax' := footePointedMaximal_subgroupOf hLB (componentsLift_sup_zpowers hG₀c htN) htH
@@ -224,7 +225,7 @@ theorem footeComponentReduction_of_inputs (hLB : FooteLBalanceInput) :
     apply map_injective H.subtype_injective
     rw [map_conjClosure, map_subgroupOf_eq_of_le hLH, map_subgroupOf_eq_of_le hG₀H]
     exact conjClosure_eq_of_isComponent hG₀c hLA hLp hLne
-  refine hmin.2 ↥H hlt ⟨t, htH⟩ (L.subgroupOf H) ⟨⟨kProper_subgroup' hKp H,
+  refine hmin.2 ↥H hlt ⟨t, htH⟩ (L.subgroupOf H) ⟨⟨HSFLit.HS7.kProper_subgroup_catalog hKp H,
     footeCoreHypothesis_subgroup hcore H, hmax'.1, hmax',
     footeFamilyType_of_mulEquiv (subgroupOfEquivOfLe hLH) hfam, ?_⟩, ?_⟩
   · rw [pRank_eq_of_mulEquiv one_lt_two (subgroupOfEquivOfLe hLH)]

@@ -7,6 +7,8 @@ public import CFSG.Sporadic.J4.QT2LocX0NMainBase
 public import CFSG.Sporadic.J4.QTRankInvProof
 public import Certificates.Kernel.J4Count.FixCEChecks
 public import Certificates.Kernel.J4Count.FixCEEltBase
+import CFSG.Shared.Certificates.Kernel.J4Count.FixCEEltBase
+import CFSG.Shared.Certificates.Kernel.J4Hub.Card
 
 public section
 
@@ -37,7 +39,7 @@ theorem rho_inj {p q : ℕ} (hp : p < 2 ^ 112) (hq : q < 2 ^ 112) (h : rho p = r
 
 theorem act {g : J} {m : ℕ} (hg : PR g m) {p : ℕ} (hp : p < 2 ^ 112) :
     g⁻¹ • rho p = rho (vecJ (2 ^ 112 - 1) p m) := by
-  rw [← rm_eq]
+  rw [← KernelJ4NP7850.rm_eq7850]
   exact inv_smul_PR hg hp
 
 theorem act' {g : J} {m : ℕ} (hg : PR g⁻¹ m) {p : ℕ} (hp : p < 2 ^ 112) :
@@ -47,8 +49,6 @@ theorem act' {g : J} {m : ℕ} (hg : PR g⁻¹ m) {p : ℕ} (hp : p < 2 ^ 112) :
 
 theorem rho_v2N (a : V2) : rho (v2N a) = toRow a.toVec := (row_toVec a).symm
 
-theorem PR_Ai : PR (a⁻¹ : J) Ai := PR_of (m := Ai) (base_invs 0) (Mx_a_inv matFacts)
-theorem PR_Bi : PR (b⁻¹ : J) Bi := PR_of (m := Bi) (base_invs 1) (Mx_b_inv matFacts)
 theorem PR_B : PR (b : J) B := PR_of rowsB_enc (QT.Mx_b matFacts)
 
 theorem PR_F : PR fiveElt (getN one XG 0) :=
@@ -101,7 +101,7 @@ theorem lane_le {l : ℕ} (hl : l < NL) {k : J} (hk : k ∈ X0Sub) :
   · refine ⟨vecJ (2 ^ 112 - 1) (laneV R l) (CFSG.KD.X0O.MSF t), act' hPR (laneR_lt l), ?_,
       vecJ_lt _ _⟩
     have h := (canon_lane ht0 ht hl).1
-    rwa [rm_eq] at h
+    rwa [KernelJ4NP7850.rm_eq7850] at h
 
 theorem lane_fix {l : ℕ} (hl : l < NL) {k : J} (_hk : k ∈ X0Sub)
     (hfix : k • qL l = qL l) {t : ℕ} (ht : t < 6720) (hPR : PR k⁻¹ (CFSG.KD.X0O.MSF t)) :
@@ -111,7 +111,7 @@ theorem lane_fix {l : ℕ} (hl : l < NL) {k : J} (_hk : k ∈ X0Sub)
   · right
     rw [act' hPR (laneR_lt l)] at hfix
     have e := rho_inj (vecJ_lt _ _) (laneR_lt l) hfix
-    rw [← rm_eq] at e
+    rw [← KernelJ4NP7850.rm_eq7850] at e
     exact fxl_mem ht0 ht ((canon_lane ht0 ht hl).2.1 e)
 
 noncomputable abbrev orbL (l : ℕ) : Set Row := orbit (↥X0Sub) (qL l)
@@ -196,11 +196,11 @@ theorem step_elt (s : ℕ × ℕ × ℕ) (l : ℕ) : ∃ σ : J, ∀ x < 2 ^ 112
   by_cases hA : s.1.testBit l
   · exact ⟨a, fun x hx => by
       rw [ite_eq_left hA]
-      exact ⟨vecJ_lt _ _, (act' PR_Ai hx).symm⟩⟩
+      exact ⟨vecJ_lt _ _, (act' KernelJ4Count.Prim.PR_Ai hx).symm⟩⟩
   · by_cases hB : s.2.1.testBit l
     · exact ⟨b, fun x hx => by
         rw [ite_eq_right hA, ite_eq_left hB]
-        exact ⟨vecJ_lt _ _, (act' PR_Bi hx).symm⟩⟩
+        exact ⟨vecJ_lt _ _, (act' KernelJ4Count.Prim.PR_Bi hx).symm⟩⟩
     · by_cases hC : s.2.2.testBit l
       · exact ⟨b⁻¹, fun x hx => by
           rw [ite_eq_right hA, ite_eq_right hB, ite_eq_left hC]
@@ -338,8 +338,6 @@ theorem rho_prodV (j0 a : ℕ) : ∀ k, j0 + k ≤ 11 → ∀ x < 2 ^ 112,
     · rw [mul_one]
       exact ⟨h1, h2⟩
 
-theorem d4_wf : ∀ j < 30, (d4Reps[j]!).wf = true := by decide
-
 theorem comm_of_X0 {κ : J} (hκ : κ ∈ X0Sub) :
     κ * fiveElt = fiveElt * κ := by
   exact (Subgroup.mem_centralizer_singleton_iff (G := ↥J) (g := fiveElt) (k := κ)).1
@@ -445,7 +443,7 @@ theorem pent_cover
       _ = qL LF := smul_inv_smul _ _
   · obtain ⟨g, hg, hPR⟩ := X0_of_lt (wd_lt hj)
     have hd := bnd_parts.2.2 j hj
-    have hdl : v2N (d4Reps[j]!) < 2 ^ 112 := v2N_lt112 (d4_wf j hj)
+    have hdl : v2N (d4Reps[j]!) < 2 ^ 112 := v2N_lt112 (KernelJ4Q.reps_wf j hj)
     have e2 : vecJ (2 ^ 112 - 1) (v2N (d4Reps[j]!)) (CFSG.KD.X0O.MSF (WD.getD j (0, 0)).2) =
         laneV R l := by
       rw [← hd, wit_lane hj, hjl]

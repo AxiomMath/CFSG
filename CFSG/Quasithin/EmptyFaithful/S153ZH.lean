@@ -10,17 +10,6 @@ open scoped Pointwise
 
 variable {Γ : Type*} [Group Γ] {Q : Type*} [CommGroup Q] [MulDistribMulAction Γ Q]
 
-theorem eq_of_mul_eq_of_disjoint {X Y : Subgroup Q} (hd : X ⊓ Y = ⊥) {x x' y y' : Q} (hx : x ∈ X)
-    (hx' : x' ∈ X) (hy : y ∈ Y) (hy' : y' ∈ Y) (h : x * y = x' * y') : x = x' ∧ y = y' := by
-  have h1 : x / x' = y' / y := by
-    rw [div_eq_div_iff_mul_eq_mul]
-    rw [mul_comm y' x', ← h, mul_comm]
-  have h2 : x / x' ∈ X ⊓ Y := ⟨X.div_mem hx hx', by rw [h1]; exact Y.div_mem hy' hy⟩
-  rw [hd, Subgroup.mem_bot, div_eq_one] at h2
-  refine ⟨h2, ?_⟩
-  rw [h2] at h
-  exact mul_left_cancel h
-
 theorem nB_index_two [Finite Q] {A A' : Subgroup Γ} {a : Γ} (haA : a ∈ A) (ha2 : a ^ 2 = 1)
     (hAc : ∀ x ∈ A, ∀ y ∈ A, x * y = y * x) (hA'A : A' ≤ A)
     (hsplit : ∀ x ∈ A, x ∈ A' ∨ a⁻¹ * x ∈ A') {P' : Subgroup Q} (hP' : XMod.IsInv ↥A' P')
@@ -110,3 +99,18 @@ theorem nB_index_two [Finite Q] {A A' : Subgroup Γ} {a : Γ} (haA : a ∈ A) (h
   omega
 
 end CFSG.Quasithin.Z391
+
+end
+
+namespace CFSG.LocalAnalysis.UniquenessCase.PartTwo
+open CFSG.Quasithin
+open Subgroup
+variable {U : Type} [CommGroup U] [Finite U] {L : Subgroup (MulAut U)}
+
+omit [Finite U] in
+public theorem s16h_zcount_tilde_iSup {ι : Sort*} (J : ι → Subgroup U) :
+    (⨆ i, tilde L (⊤ : Subgroup U) (J i)) = tilde L (⊤ : Subgroup U) (⨆ i, J i) := by
+  unfold tilde
+  rw [Subgroup.map_iSup]
+
+end CFSG.LocalAnalysis.UniquenessCase.PartTwo

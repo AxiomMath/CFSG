@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.SeitzReduction.SymplecticPilotQ2EightPlDCompat
 public import CFSG.LocalAnalysis.SeitzReduction.SymplecticPilotQ2EightOmKind
 public import CFSG.LocalAnalysis.SeitzReduction.SymplecticPilotQ2OmegaPEMinus
+import CFSG.Shared.LieType.Universal.SpinOmega.Center
 
 public section
 

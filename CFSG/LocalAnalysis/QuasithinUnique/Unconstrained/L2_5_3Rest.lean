@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.QuasithinUnique.Unconstrained.L2_5_3
 public import CFSG.LocalAnalysis.QuasithinUnique.Unconstrained.L2_5_2Basic
 import CFSG.LocalAnalysis.QuasithinUnique.CharTwoTransport
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
 
 public section
 
@@ -76,15 +77,10 @@ theorem IsUPair.map_conj {M H U HU : Subgroup G} (h : IsUPair M H U HU) {g : G} 
     (hgM : g ∈ M) :
     IsUPair M H (U.map (MulAut.conj g).toMonoidHom) (HU.map (MulAut.conj g).toMonoidHom) := by
   have hfM : M.map (MulAut.conj g).toMonoidHom = M :=
-    Unc25G2.map_conj_eq_of_mem_normalizer' (Subgroup.le_normalizer hgM)
+    map_conj_eq_of_mem_normalizer' (Subgroup.le_normalizer hgM)
   have hfH : H.map (MulAut.conj g).toMonoidHom = H :=
-    Unc25G2.map_conj_eq_of_mem_normalizer' (Subgroup.le_normalizer hgH)
+    map_conj_eq_of_mem_normalizer' (Subgroup.le_normalizer hgH)
   exact ⟨h.1.map_equiv hfM, (Subgroup.map_mono h.2).trans hfH.le⟩
-
-omit [Finite G] in
-theorem map_conj_map_conj_inv (g : G) (X : Subgroup G) :
-    (X.map (MulAut.conj g).toMonoidHom).map (MulAut.conj g⁻¹).toMonoidHom = X := by
-  rw [Unc25G2.map_conj_conj, inv_mul_cancel, Unc25G2.map_conj_one]
 
 omit [Finite G] in
 theorem IsMaxUPair.map_conj {M H U HU : Subgroup G} (h : IsMaxUPair M H U HU) {g : G}
@@ -94,15 +90,15 @@ theorem IsMaxUPair.map_conj {M H U HU : Subgroup G} (h : IsMaxUPair M H U HU) {g
   have hp' := hp.map_conj (H.inv_mem hgH) (M.inv_mem hgM)
   have hU' : U ≤ U'.map (MulAut.conj g⁻¹).toMonoidHom := by
     have := Subgroup.map_mono (f := (MulAut.conj g⁻¹).toMonoidHom) hU
-    rwa [map_conj_map_conj_inv] at this
+    rwa [wj_map_conj_map_conj_inv] at this
   have hHU' : HU ≤ HU'.map (MulAut.conj g⁻¹).toMonoidHom := by
     have := Subgroup.map_mono (f := (MulAut.conj g⁻¹).toMonoidHom) hHU
-    rwa [map_conj_map_conj_inv] at this
+    rwa [wj_map_conj_map_conj_inv] at this
   obtain ⟨e1, e2⟩ := h.2 _ _ hp' hU' hHU'
   have hinv : ∀ X : Subgroup G, (X.map (MulAut.conj g⁻¹).toMonoidHom).map
       (MulAut.conj g).toMonoidHom = X := by
     intro X
-    have := map_conj_map_conj_inv g⁻¹ X
+    have := wj_map_conj_map_conj_inv g⁻¹ X
     rwa [inv_inv] at this
   constructor
   · rw [← e1, hinv]
@@ -122,7 +118,7 @@ theorem exists_maxUPair_le_sylow {M H S U₀ HU₀ : Subgroup G} (hS : IsSylowTw
   refine ⟨U₁.map (MulAut.conj h⁻¹).toMonoidHom, HU₁.map (MulAut.conj h⁻¹).toMonoidHom,
     hmax.map_conj (H.inv_mem hhH) (M.inv_mem hhM), ?_, ?_⟩
   · have h1 := Subgroup.map_mono (f := (MulAut.conj h⁻¹).toMonoidHom) hUS'
-    rw [hSS', map_conj_map_conj_inv] at h1
+    rw [hSS', wj_map_conj_map_conj_inv] at h1
     exact h1
   · have hinj : Function.Injective (MulAut.conj h⁻¹).toMonoidHom := (MulAut.conj h⁻¹).injective
     rw [Subgroup.card_map_of_injective hinj]
@@ -208,22 +204,11 @@ section CharTwoCore
 
 variable {G : Type*} [Group G]
 
-theorem charTwo_of_core_le {N V : Subgroup G} (hN : CharTwo N) (hQV : pCoreOf 2 N ≤ V)
-    (hVN : V ≤ N) : CharTwo V := CFSG.QuasithinUnique.CharTwo.of_pCoreOf_le hN hVN hQV
-
 end CharTwoCore
 
 section Transfer
 
 variable {G : Type} [Group G] [Finite G] {T M : Subgroup G}
-
-omit [Finite G] in
-theorem pCoreOf_le_pCoreOf_of_sylow_le {H S J : Subgroup G} (hS : IsSylowTwoOf S H)
-    (hSJ : S ≤ J) (hJH : J ≤ H) : pCoreOf 2 H ≤ pCoreOf 2 J :=
-  CFSG.RankThreeCoreUniqueness.Helpers.normal_pGroup_le_pCoreOf 2 _ J (hS.pCoreOf_le.trans hSJ)
-    ((Subgroup.normal_subgroupOf_iff_le_normalizer (hS.pCoreOf_le.trans hSJ)).mpr
-      (hJH.trans (CFSG.RankThreeCoreUniqueness.Helpers.localGroup_le_normalizer_pCoreOf 2 H)))
-    (CFSG.RankThreeCoreUniqueness.Helpers.pCoreOf_isPGroup 2 H)
 
 theorem gamma_transfer_of_witness (h : UniqueSetting G T M) {H S J U₁ HU₁ : Subgroup G}
     (hH : IsGamma0 M H) (hS : IsSylowTwoOf S (H ⊓ M)) (hSJ : S ≤ J) (hJH : J ≤ H)

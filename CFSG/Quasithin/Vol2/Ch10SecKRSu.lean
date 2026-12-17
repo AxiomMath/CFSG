@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.Vol2.Ch10SecKRSf
 public import CFSG.Quasithin.Vol2.Ch10SecQ9H26
+import CFSG.Mathlib.GroupTheory.GroupAction.ConjAct
 
 public section
 
@@ -21,28 +22,6 @@ theorem exists_zpow_mul {K : Subgroup G} {d : G} (hdK : d ∈ Subgroup.normalize
   obtain ⟨a, ha, k, hk, rfl⟩ := Set.mem_mul.mp hg'
   obtain ⟨n, rfl⟩ := Subgroup.mem_zpowers_iff.mp ha
   exact ⟨n, k, hk, rfl⟩
-
-theorem mem_zpowers_of_pow_three [Finite G] {g y : G} (hg : g ^ 3 = 1)
-    (hy : y ∈ Subgroup.zpowers g) (hy1 : y ≠ 1) : g ∈ Subgroup.zpowers y := by
-  have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
-  obtain ⟨n, rfl⟩ := Subgroup.mem_zpowers_iff.mp hy
-  have hg1 : g ≠ 1 := fun h => hy1 (by rw [h, one_zpow])
-  have hog : orderOf g = 3 := orderOf_eq_prime hg hg1
-  have hy3 : (g ^ n) ^ 3 = 1 := by rw [← zpow_natCast, ← zpow_mul, mul_comm, zpow_mul,
-    zpow_natCast, hg, one_zpow]
-  have hoy : orderOf (g ^ n) = 3 := orderOf_eq_prime hy3 hy1
-  have heq : Subgroup.zpowers (g ^ n) = Subgroup.zpowers g :=
-    Subgroup.eq_of_le_of_card_ge (Subgroup.zpowers_le.mpr hy) (by
-      rw [Nat.card_zpowers, Nat.card_zpowers, hog, hoy])
-  rw [heq]
-  exact Subgroup.mem_zpowers g
-
-theorem eq_one_of_two_three {g : G} {m n : ℕ} (h2 : g ^ 2 ^ m = 1) (h3 : g ^ 3 ^ n = 1) :
-    g = 1 := by
-  have h1 : orderOf g ∣ 2 ^ m := orderOf_dvd_of_pow_eq_one h2
-  have h1' : orderOf g ∣ 3 ^ n := orderOf_dvd_of_pow_eq_one h3
-  exact orderOf_eq_one_iff.mp (Nat.eq_one_of_dvd_coprimes
-    (Nat.Coprime.pow m n (by norm_num)) h1 h1')
 
 theorem exists_E9 [Finite G] {K H : Subgroup G} {d d' u w : G} (hK2 : IsPGroup 2 K)
     (hdH : d ∈ H) (hd'H : d' ∈ H) (hd3 : d ^ 3 = 1) (hd'3 : d' ^ 3 = 1)
@@ -95,7 +74,7 @@ theorem exists_E9 [Finite G] {K H : Subgroup G} {d d' u w : G} (hK2 : IsPGroup 2
     have hgen2 : ∀ g ∈ D, (d' * d') * g * (d' * d')⁻¹ ∈ D := fun g hg => by
       have := hgen _ (hgen g hg)
       simpa [mul_assoc] using this
-    refine C10P4F.le_normalizer_of_conj (U := Subgroup.zpowers d') (fun x hx z hz => ?_)
+    refine LocalAnalysis.EvenBN.G2.le_normalizer_of_conj_mem (X := Subgroup.zpowers d') (fun x hx z hz => ?_)
       (Subgroup.mem_zpowers d')
     obtain ⟨m, rfl⟩ := Subgroup.mem_zpowers_iff.mp hx
     rw [zpow_eq_zpow_emod' m hd'3]
@@ -165,11 +144,11 @@ theorem exists_E9 [Finite G] {K H : Subgroup G} {d d' u w : G} (hK2 : IsPGroup 2
       rw [this]
       exact Subgroup.mul_mem _ hyu (Subgroup.inv_mem _ hku)
     exact hdu ((Subgroup.zpowers_le.mpr hdnu)
-      (mem_zpowers_of_pow_three hd3 (Subgroup.mem_zpowers_iff.mpr ⟨n, rfl⟩) hdn))
+      (mem_zpowers_of_ne_one hd3 (Subgroup.mem_zpowers_iff.mpr ⟨n, rfl⟩) hdn))
   have hd'w' : ∀ y ∈ Subgroup.zpowers d', y ∈ Subgroup.centralizer ({w} : Set G) → y = 1 := by
     intro y hy hyw
     by_contra hy1
-    exact hd'w ((Subgroup.zpowers_le.mpr hyw) (mem_zpowers_of_pow_three hd'3 hy hy1))
+    exact hd'w ((Subgroup.zpowers_le.mpr hyw) (mem_zpowers_of_ne_one hd'3 hy hy1))
   have hxC : x ∈ Subgroup.centralizer ((Subgroup.zpowers d' : Subgroup G) : Set G) :=
     Subgroup.mem_centralizer_iff.mpr fun h hh => by
       obtain ⟨m, rfl⟩ := Subgroup.mem_zpowers_iff.mp hh

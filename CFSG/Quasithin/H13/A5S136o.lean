@@ -4,6 +4,7 @@ public import CFSG.Quasithin.H13.A5S136m
 public import CFSG.Quasithin.H13.A5S136oa
 public import CFSG.LocalAnalysis.ComponentInitial.CommutingBlock
 public import CFSG.Quasithin.Vol2.Ch5Sec3Lemmas
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -16,19 +17,6 @@ open scoped commutatorElement
 section General
 
 variable {G : Type} [Group G]
-
-theorem conj_mem_centralizer {K : Subgroup G} {t x : G}
-    (ht : t ∈ Subgroup.normalizer (K : Set G)) (hx : x ∈ Subgroup.centralizer (K : Set G)) :
-    t * x * t⁻¹ ∈ Subgroup.centralizer (K : Set G) := by
-  rw [Subgroup.mem_centralizer_iff] at hx ⊢
-  intro k hk
-  have hk' : t⁻¹ * k * t ∈ K := by
-    have := (Subgroup.mem_normalizer_iff.mp (Subgroup.inv_mem _ ht) k).mp hk
-    simpa using this
-  have h1 := hx _ hk'
-  calc k * (t * x * t⁻¹) = t * ((t⁻¹ * k * t) * x) * t⁻¹ := by group
-    _ = t * (x * (t⁻¹ * k * t)) * t⁻¹ := by rw [h1]
-    _ = t * x * t⁻¹ * k := by group
 
 theorem sq_mem_centralizer_of_inner {K : Subgroup G} {z l : G} (hz : z ^ 2 = 1)
     (hl : ∀ x ∈ K, z⁻¹ * x * z = l⁻¹ * x * l) (hlK : l ∈ K) :
@@ -62,12 +50,6 @@ theorem not_mem_centralizer_of_inner {K : Subgroup G} {z l : G}
   rw [h2] at h1
   calc x * z = z * (z⁻¹ * x * z) := by group
     _ = z * x := by rw [h1]
-
-theorem le_centralizer_of_mem {K : Subgroup G} {g : G}
-    (hg : g ∈ Subgroup.centralizer (K : Set G)) : K ≤ Subgroup.centralizer ({g} : Set G) := by
-  intro k hk
-  rw [Subgroup.mem_centralizer_singleton_iff]
-  exact (Subgroup.mem_centralizer_iff.mp hg) k hk
 
 theorem false_of_isSylowTwoOf_le_centralizer {K Q : Subgroup G} (hQ : IsSylowTwoOf Q K)
     (hQZ : Q ≤ Subgroup.centralizer (K : Set G)) {l : G} (hl : l ∈ K)
@@ -259,7 +241,7 @@ theorem z_mem_centralizer_of_comm {K : Subgroup G}
   have hw : (l0 : G) * ⁅w0, (l0 : G)⁆ * (l0 : G)⁻¹ = w0 :=
     congrArg Subtype.val (S.frame.ψ.injective hconj)
   have hw0C : w0 ∈ Subgroup.centralizer (K : Set G) := by
-    have := conj_mem_centralizer (hLvN hl0) hx
+    have := EvenSporadicStandard.ThStd.normalizer_conj_mem_centralizer (hLvN hl0) hx
     rwa [hw] at this
   have hvC : S.v12 ∈ Subgroup.centralizer (K : Set G) := by
     rw [Subgroup.mem_centralizer_iff]
@@ -275,9 +257,9 @@ theorem mul_inv_not_mem_centralizer {K : Subgroup G}
     (hzK : ¬ K ≤ Subgroup.centralizer ({S.z} : Set G)) :
     S.a * S.z⁻¹ ∉ Subgroup.centralizer (K : Set G) := by
   intro haz
-  refine hzK (le_centralizer_of_mem (S.z_mem_centralizer_of_comm hKG hLvN fun l hl => ?_))
+  refine hzK (le_centralizer_of_mem_centralizer (S.z_mem_centralizer_of_comm hKG hLvN fun l hl => ?_))
   have hla := S.Lv_comm_a hl
-  have hc := conj_mem_centralizer (hLvN hl) haz
+  have hc := EvenSporadicStandard.ThStd.normalizer_conj_mem_centralizer (hLvN hl) haz
   have e : l * S.z * l⁻¹ * S.z⁻¹ = (l * (S.a * S.z⁻¹) * l⁻¹)⁻¹ * (S.a * S.z⁻¹) := by
     calc l * S.z * l⁻¹ * S.z⁻¹ = l * S.z * l⁻¹ * (l * S.a * l⁻¹)⁻¹ * (S.a * S.z⁻¹) := by
           rw [hla]
@@ -293,7 +275,7 @@ theorem exists_Lv_odd {K : Subgroup G}
     ∃ y ∈ S.Lv, Odd (orderOf y) ∧ y * S.z * y⁻¹ * S.z⁻¹ ∉ Subgroup.centralizer (K : Set G) := by
   by_contra hne
   push Not at hne
-  refine hzK (le_centralizer_of_mem (S.z_mem_centralizer_of_comm hKG hLvN fun l hl => ?_))
+  refine hzK (le_centralizer_of_mem_centralizer (S.z_mem_centralizer_of_comm hKG hLvN fun l hl => ?_))
   have hl' : l ∈ Subgroup.closure
       {y | y ∈ L ⊓ Subgroup.centralizer ({S.v12} : Set G) ∧ ∃ m : ℕ, Odd m ∧ y ^ m = 1} := hl
   have key : l ∈ Subgroup.normalizer (K : Set G) ∧
@@ -310,12 +292,12 @@ theorem exists_Lv_odd {K : Subgroup G}
       have e : g * h * S.z * (g * h)⁻¹ * S.z⁻¹ =
           g * (h * S.z * h⁻¹ * S.z⁻¹) * g⁻¹ * (g * S.z * g⁻¹ * S.z⁻¹) := by group
       rw [e]
-      exact Subgroup.mul_mem _ (conj_mem_centralizer ihg.1 ihh.2) ihg.2
+      exact Subgroup.mul_mem _ (EvenSporadicStandard.ThStd.normalizer_conj_mem_centralizer ihg.1 ihh.2) ihg.2
     | inv g _ ihg =>
       refine ⟨Subgroup.inv_mem _ ihg.1, ?_⟩
       have e : g⁻¹ * S.z * g⁻¹⁻¹ * S.z⁻¹ = g⁻¹ * (g * S.z * g⁻¹ * S.z⁻¹)⁻¹ * g⁻¹⁻¹ := by group
       rw [e]
-      exact conj_mem_centralizer (Subgroup.inv_mem _ ihg.1) (Subgroup.inv_mem _ ihg.2)
+      exact EvenSporadicStandard.ThStd.normalizer_conj_mem_centralizer (Subgroup.inv_mem _ ihg.1) (Subgroup.inv_mem _ ihg.2)
   exact key.2
 
 theorem isSylowTwoOf_Tv_inf (h1222 : Stmt12_2_2)
@@ -384,7 +366,7 @@ theorem exists_conf1366 (h1222 : Stmt12_2_2)
     le_inf hKG Subgroup.le_normalizer, inf_le_right,
     S.isSylowTwoOf_Tv_inf h1222 h517 h37 h38 hK, ⟨S.a_mem_Tv, S.a_mem_Gv, haN⟩,
     ⟨hzTv, hzGv, hzN⟩, S.a_sq, S.z_sq, fun t ht => ?_, fun t ht => ?_, fun haC => ?_,
-    fun hzC => hzK (le_centralizer_of_mem hzC), S.mul_inv_not_mem_centralizer hKG hLvN hzK,
+    fun hzC => hzK (le_centralizer_of_mem_centralizer hzC), S.mul_inv_not_mem_centralizer hKG hLvN hzK,
     ⟨l, hlK, hl⟩, hLvN hyLv, hyodd, ?_, hyz⟩
   · obtain ⟨k, hk⟩ := Subgroup.mem_zpowers_iff.mp (S.comm_a_Tv (Subgroup.mem_inf.mp ht).1)
     rw [← hk]
@@ -395,7 +377,7 @@ theorem exists_conf1366 (h1222 : Stmt12_2_2)
         _ = 1 := by rw [this]; group
     rw [e]
     exact Subgroup.one_mem _
-  · exact S.not_le_centralizer_a hK (le_centralizer_of_mem haC)
+  · exact S.not_le_centralizer_a hK (le_centralizer_of_mem_centralizer haC)
   · rw [S.Lv_comm_a hyLv, mul_inv_cancel]
     exact Subgroup.one_mem _
 

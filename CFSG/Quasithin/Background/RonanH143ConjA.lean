@@ -14,11 +14,6 @@ theorem h143_conjHom_injective (c : P24) :
     Function.Injective (MulAut.conj c).toMonoidHom :=
   (MulAut.conj c).injective
 
-theorem mem_conjSubg_iff {c x : P24} {A : Subgroup P24} :
-    x ∈ conjSubg c A ↔ c⁻¹ * x * c ∈ A := by
-  unfold conjSubg
-  rw [Subgroup.mem_map_equiv, MulAut.conj_symm_apply]
-
 theorem conjSubg_le_conjSubg_iff {c : P24} {A B : Subgroup P24} :
     conjSubg c A ≤ conjSubg c B ↔ A ≤ B := by
   unfold conjSubg

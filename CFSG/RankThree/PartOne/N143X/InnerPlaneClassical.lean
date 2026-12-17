@@ -10,7 +10,6 @@ namespace CFSG.RankThree.PartOne.N143X
 open CFSG CFSG.Assembly CFSG.Assembly.LowTwoRank CFSG.LocalAnalysis.ComponentInitial
   CFSG.ClassicalGroups.UnitaryFlag CFSG.RankThree.PartOne
 open CFSG.ComponentClassification.OuterAutomorphisms (inner Outer)
-open CFSG.ComponentClassification.CatFactsL4U4 (det_eq_one_of_mem_statedSL)
 open scoped MatrixGroups
 
 theorem planeCentralizes_inner_psl {T : Type} [Group T] [Finite T]
@@ -43,7 +42,7 @@ theorem planeCentralizes_inner_psl {T : Type} [Group T] [Finite T]
   refine planeCentralizes_of_matrix_model hZ (StatedSL n K) e hplane hE
     (d := Nat.gcd n (ℓ ^ f - 1)) ?_ hpd ?_
   · intro c hc
-    have hdet := det_eq_one_of_mem_statedSL (n := n) hc
+    have hdet := Quasithin.H13.det_eq_one_of_mem_statedSL_ch615 (n := n) hc
     have h1 : c ^ n = 1 := by
       have := congrArg Units.val (Matrix.GeneralLinearGroup.det_scalar (n := Fin n) c)
       rw [Matrix.GeneralLinearGroup.val_det_apply, Fintype.card_fin] at this
@@ -54,7 +53,7 @@ theorem planeCentralizes_inner_psl {T : Type} [Group T] [Finite T]
     exact (pow_gcd_eq_one (a := c)).2 ⟨h1, h2⟩
   · intro F V hFM hFel hFcard hV2 hFnorm x hx u hu
     have hdet : ∀ y ∈ F, (y : Matrix (Fin n) (Fin n) K).det = 1 := fun y hy =>
-      det_eq_one_of_mem_statedSL (hFM hy)
+      Quasithin.H13.det_eq_one_of_mem_statedSL_ch615 (hFM hy)
     have : Finite V := Finite.of_injective (Subgroup.subtype V) (Subgroup.subtype_injective V)
     have hcomm : ⁅F, V⁆ = ⊥ := hA K h2 n hn4 V F hV2 p hp hp3 hdet hFel hFcard hFnorm
     have := Subgroup.commutator_mem_commutator hx hu
@@ -84,7 +83,7 @@ theorem planeCentralizes_inner_psu {T : Type} [Group T] [Finite T]
     have h1 := Nat.le_of_dvd hdpos h'
     have h2 := Nat.le_of_dvd (by omega) hdn
     omega
-  have h2 : (2 : K) ≠ 0 := two_ne_zero_of_ne_two h hℓ2
+  have h2 : (2 : K) ≠ 0 := GH74.Generic.BProg.B3.S45EvenN5D8.two_ne_zero_of_prime_ne_two h hℓ2
   refine planeCentralizes_of_matrix_model hZ (StatedSU n (ℓ ^ f) K) e hplane hE
     (d := Nat.gcd n (ℓ ^ f + 1)) ?_ hpd ?_
   · intro c hc
@@ -106,7 +105,7 @@ theorem planeCentralizes_inner_psu {T : Type} [Group T] [Finite T]
     exact (pow_gcd_eq_one (a := c)).2 ⟨h1, h3⟩
   · intro F V hFM hFel hFcard hV2 hFnorm x hx u hu
     have hdet : ∀ y ∈ F, (y : Matrix (Fin n) (Fin n) K).det = 1 := fun y hy =>
-      CFSG.LieType.Universal.Unitary.det_eq_one_of_mem_statedSU (hFM hy)
+      GF2Type.Smith1979.Case2.U43SU.det_eq_one_of_mem_stated (hFM hy)
     have : Finite V := Finite.of_injective (Subgroup.subtype V) (Subgroup.subtype_injective V)
     have hcomm : ⁅F, V⁆ = ⊥ := hA K h2 n hn4 V F hV2 p hp hp3 hdet hFel hFcard hFnorm
     have := Subgroup.commutator_mem_commutator hx hu

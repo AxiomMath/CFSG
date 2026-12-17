@@ -8,7 +8,6 @@ public import CFSG.Adapters.GeneralizedFitting
 public import CFSG.CharacterTheory.BrauerThirdMainTheorem.CentralResidueMaps
 public import CFSG.CharacterTheory.BrauerThirdMainTheorem.NormalizerClassLifting
 public import CFSG.CharacterTheory.BrauerThirdMainTheorem.PrincipalClassDefects
-public import CFSG.Foundations
 public import CFSG.Goldschmidt.StatementsG4
 public import CFSG.Goldschmidt.Steps.G37Transport
 public import CFSG.LocalAnalysis.ComponentClassification.AschbacherGoldschmidtFour
@@ -20,7 +19,6 @@ public import CFSG.LocalAnalysis.ComponentClassification.GMS78Lemma314Perm
 public import CFSG.LocalAnalysis.ComponentClassification.GMS78Lemma39
 public import CFSG.LocalAnalysis.ComponentClassification.GMS78Sec5Setup
 public import CFSG.LocalAnalysis.ComponentClassification.GMS78Sec5SzComm
-public import CFSG.Sporadic.Bridge.M11CheckInputs
 public import CFSG.Sporadic.Schreier.J4SNoCompCover
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.FiniteFieldPrimeOrderFixedSubfield
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.OrderThreeNormalizer
@@ -34,11 +32,8 @@ public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Section4.SecondCaseEq
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Section4.SecondCasePSL2FieldProjectionArithmetic
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Section4.SecondCasePSL2OrderPSubgroupCount
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Section4.SecondCasePSL2S0LeQuotientTorus
-public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Suzuki.OddGraphReconstruction
-public import CFSG.Walter.Bender1970.S2
 public import CFSG.Walter.Bender1970.S3.Basic
 public import CFSG.Walter.Bender1970.S3.OStar
-public import CFSG.Walter.PSL2Facts
 public import CFSG.Walter.W67.W2Lemma26A
 public import Certificates.Certificate110
 public import Certificates.Certificate7000
@@ -56,6 +51,14 @@ public import Certificates.Certificate7011
 public import Certificates.Certificate8046
 public import Certificates.Certificate8049
 public import Certificates.Certificate8052
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+public import CFSG.Walter.Bender1970.S2.AutEven
+public import CFSG.Walter.Bender1970.S2.AutJR
+public import CFSG.Walter.Bender1970.S2.AutOdd
+public import CFSG.Walter.Bender1970.S2.Generation
+public import CFSG.Walter.Bender1970.S2.Involutions
+public import CFSG.Walter.Bender1970.S2.OddCentralizerSubgroup
+public import CFSG.Walter.Bender1970.S2.TwoSubgroup
 
 public section
 
@@ -147,10 +150,10 @@ theorem normalizer_inf_centralizer_eq
     mem_centralizer_iff.mpr fun b hb => (hS.commute_gmsA hr hb).symm⟩
   have hDV : D ≤ normalizer (gmsV L T : Set G) := by
     intro g hg
-    refine mem_normalizer_of_conj_mem_of_finite fun s hs => ?_
+    refine mem_normalizer_of_forall_conj_mem fun s hs => ?_
     have e1 : g * s * g⁻¹ = (g * s * g⁻¹ * s⁻¹) * s := by group
     rw [e1]
-    exact mul_mem (mem_sup_left (hcomm g hg s (hS.gmsV_le_R hs))) hs
+    exact mul_mem (Subgroup.mem_sup_left (hcomm g hg s (hS.gmsV_le_R hs))) hs
   have hodd : ∀ h ∈ D, Odd (orderOf h) → h = 1 := by
     intro h hh hn
     have hcent : ∀ x ∈ R, h * x = x * h := by
@@ -173,7 +176,7 @@ theorem normalizer_inf_centralizer_eq
       have han : a ^ orderOf h = 1 := by
         have := congrArg (· * x⁻¹) h1
         simpa using this.symm
-      have ha2 : a ^ 2 = 1 := hVel.2 a (mem_sup_left ha)
+      have ha2 : a ^ 2 = 1 := hVel.2 a (Subgroup.mem_sup_left ha)
       obtain ⟨m, hm⟩ := hn
       have ha1 : a = 1 := by
         rw [hm, pow_succ, pow_mul, ha2, one_pow, one_mul] at han

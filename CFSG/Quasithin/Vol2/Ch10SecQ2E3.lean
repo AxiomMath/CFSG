@@ -37,7 +37,7 @@ theorem normalizer_baum_le_case2_eq
   have hNV := C10P02.normalizer_baum_le_normalizer D hyp.fsu.sylow.2 hC0 hCV hqT hq2 hqc hqτ
     hρL.1 (C10P02.rho_conj_tau D hρ) (s := ⟨t, SecA.le_normalizer_fsuVM T L I ht⟩) ht hj₀ hj₁
     hj hs₀ hs₁
-  exact hNS (hNV.trans (SecB.normalizer_le_fsuM_of_L0T h331 hyp (SecA.isPGroup_fsuVM hyp)
+  exact hNS (hNV.trans (SecB.C11AmS.normalizer_le_fsuM h331 hyp (SecA.isPGroup_fsuVM hyp)
     (SecA.fsuVM_ne_bot hyp.fsu)
     (sup_le (SecA.fsuL0_le_normalizer_fsuVM T L I) (SecA.le_normalizer_fsuVM T L I))))
 

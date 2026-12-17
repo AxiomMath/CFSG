@@ -15,10 +15,6 @@ open CFSG.Sporadic.Th.Native
 
 namespace AllConj
 
-theorem a_mul_self : a * a = 1 := by
-  rw [← z_eq_a]
-  exact z_mul_self
-
 theorem a_inv : a⁻¹ = a :=
   inv_eq_of_mul_eq_one_right a_mul_self
 
@@ -57,16 +53,11 @@ theorem isRows_fusionConjX :
     IsRows rowsFusionX fusionConjX :=
   isRows_fusionConj (isRows_abProd _) (isRows_abProd_inv _) isRows_x
 
-private theorem native_fusion_facts :
-    eqRows (mulRows rowsFusionQ0 (rowsQ 0)) (mulRows rowsA rowsFusionQ0) = true ∧
-    eqRows (mulRows rowsFusionX rowsX) (mulRows rowsA rowsFusionX) = true :=
-  Certificates.certificate10088
-
 end AllConj
 
 theorem fusionConjQ0_conj :
     fusionConjQ0 * q 0 * fusionConjQ0⁻¹ = a := by
-  obtain ⟨h, -⟩ := AllConj.native_fusion_facts
+  obtain ⟨h, -⟩ := Certificates.certificate10088
   have e : fusionConjQ0 * q 0 = a * fusionConjQ0 :=
     (AllConj.isRows_fusionConjQ0.mul (isRows_q 0)).eq_of_eqRows
       (isRows_a.mul AllConj.isRows_fusionConjQ0) h
@@ -74,7 +65,7 @@ theorem fusionConjQ0_conj :
 
 theorem fusionConjX_conj :
     fusionConjX * x * fusionConjX⁻¹ = a := by
-  obtain ⟨-, h⟩ := AllConj.native_fusion_facts
+  obtain ⟨-, h⟩ := Certificates.certificate10088
   have e : fusionConjX * x = a * fusionConjX :=
     (AllConj.isRows_fusionConjX.mul isRows_x).eq_of_eqRows
       (isRows_a.mul AllConj.isRows_fusionConjX) h

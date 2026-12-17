@@ -8,6 +8,7 @@ import Certificates.Kernel.Fi23B0.Check
 import Certificates.Kernel.Fi23K.Chain
 import CFSG.Certificates.Kernel.Spor.RawOrbEval
 import Mathlib
+import Certificates.Kernel.Fi23S.Letters
 
 public section
 
@@ -107,8 +108,6 @@ theorem maps3_spec {w : List ℤ} {a b c a' b' c' : ℕ}
 
 abbrev InS (p : ℕ) : Prop := p = 2776 ∨ p = 14566 ∨ p = 18249
 
-theorem sylWords_size : (sylWords ()).size = 21 := by decide
-
 theorem sylZ_eq : sylZ = (sylWords ()).toList := by decide +kernel
 
 theorem syl_facts : (∀ j < 21, idx 31671 (sylG j) 2776 = 2776 ∧
@@ -122,14 +121,14 @@ theorem syl_facts : (∀ j < 21, idx 31671 (sylG j) 2776 = 2776 ∧
   have hw : ∀ j < 21, ltW (sylWords ())[j]! = true ∧
       Nat.beq (wvL (sylWords ())[j]! 2776) 2776 = true ∧ presS (sylWords ())[j]! = true := by
     intro j hj
-    have hj' : j < (sylWords ()).size := by rw [sylWords_size]; exact hj
+    have hj' : j < (sylWords ()).size := by rw [KernelFi23S.sylWords_size]; exact hj
     have hm : (sylWords ())[j]! ∈ (sylWords ()).toList := by
       rw [getElem!_pos _ j hj', Array.mem_toList_iff]
       exact Array.getElem_mem hj'
     exact hall _ hm
   have e1 : (sylWords ()).toList.getD 1 [] = (sylWords ())[1]! := by
-    rw [getElem!_pos _ 1 (by rw [sylWords_size]; norm_num), List.getD_eq_getElem?_getD,
-      Array.getElem?_toList, Array.getElem?_eq_getElem (by rw [sylWords_size]; norm_num)]
+    rw [getElem!_pos _ 1 (by rw [KernelFi23S.sylWords_size]; norm_num), List.getD_eq_getElem?_getD,
+      Array.getElem?_toList, Array.getElem?_eq_getElem (by rw [KernelFi23S.sylWords_size]; norm_num)]
     rfl
   rw [e1] at h1
   have hsyl : ∀ j < 21, ∀ x < 31671, idx 31671 (sylG j) x = wvL (sylWords ())[j]! x :=

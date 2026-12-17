@@ -13,6 +13,7 @@ public meta import CFSG.GH74.KGroups.Checks
 public import CFSG.GH74.KGroups.L34Inputs
 public meta import CFSG.GH74.KGroups.L34Inputs
 public import Certificates.Certificate5122
+import Certificates.Kernel.PermCent.KG5122
 
 public section
 
@@ -40,17 +41,13 @@ theorem equiv_psl_P21 :
     QP21_closure ?_
   rw [card_group QP21 QP21_ok, QP21_valid.2, card_psl]
 
-theorem blk :
-    blockHom 21 21 (pa, pa') = PA ∧ blockHom 21 21 (pb, pb') = PB :=
-  Certificates.certificate5122.2.2
-
 theorem equiv_P21_P :
     Nonempty (QP21.originalSubgroup ≃* QP.originalSubgroup) := by
   have hpa : pa ∈ QP21.originalSubgroup := by
     rw [QP21_closure]; exact Subgroup.subset_closure (Set.mem_insert _ _)
   have hpb : pb ∈ QP21.originalSubgroup := by
     rw [QP21_closure]; exact Subgroup.subset_closure (Set.mem_insert_of_mem _ rfl)
-  obtain ⟨φ, -⟩ := blockIso pa pb pa' pb' PA PB blk.1 blk.2 QP21.originalSubgroup
+  obtain ⟨φ, -⟩ := blockIso pa pb pa' pb' PA PB Kernel.PkCV.KGrp.K5122.kBlk.1 Kernel.PkCV.KGrp.K5122.kBlk.2 QP21.originalSubgroup
     QP.originalSubgroup QP21_closure QP_closure hpa hpb (by
       rw [card_group QP QP_ok, card_group QP21 QP21_ok, QP_valid.2, QP21_valid.2])
   exact ⟨φ⟩

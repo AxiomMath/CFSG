@@ -18,7 +18,7 @@ theorem babyOvergroups_proved : BabyOvergroups := by
   obtain ⟨hu, hu2, hKL, hKu, hK⟩ := hP
   obtain ⟨e⟩ := hL
   have hfin : Finite (Carrier .B) := CFSG.Monster.B.Pinned.finite_B
-  have hsimple : IsSimpleGroup (Carrier .B) := CFSG.Sporadic.B.fam_b_simplicity
+  have hsimple : IsSimpleGroup (Carrier .B) := CFSG.Monster.B.isSimpleGroup_B
   have hr2 : orderOf (e ⟨u, hu⟩) = 2 := by
     rw [MulEquiv.orderOf_eq, Subgroup.orderOf_mk]
     exact hu2

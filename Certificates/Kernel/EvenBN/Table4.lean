@@ -4,6 +4,7 @@ module
 public import CFSG.Quasithin.Recognition.CertTitsEnum4
 public import CFSG.Assembly.LowTwoRankDefs
 public import Certificates.Kernel.SporSch.Tits.Central2263
+import CFSG.Shared.Certificates.Data.CFSGNative.MonsterB.Co2Chain
 
 public section
 
@@ -40,8 +41,8 @@ theorem prod4_gen {n w t0 t1 t2 t3 T I : Nat} {A0 A1 A2 A3 : Array Nat}
   have core : ∀ i < n, (compA n (compA n (compA n A0 A1) A2) A3)[i]! =
       pg w (mask w) t0 (pg w (mask w) t1 (pg w (mask w) t2 (pg w (mask w) t3 i))) := by
     intro i hi
-    rw [CFSG.Monster.B.Co2.compA_get hi, E3 i hi, CFSG.Monster.B.Co2.compA_get (r3 i hi),
-      E2 _ (r3 i hi), CFSG.Monster.B.Co2.compA_get (r2 _ (r3 i hi)), E1 _ (r2 _ (r3 i hi)),
+    rw [KernelSpor.OddCore.compA_get hi, E3 i hi, KernelSpor.OddCore.compA_get (r3 i hi),
+      E2 _ (r3 i hi), KernelSpor.OddCore.compA_get (r2 _ (r3 i hi)), E1 _ (r2 _ (r3 i hi)),
       E0 _ (r1 _ (r2 _ (r3 i hi)))]
   constructor
   · apply Array.ext
@@ -56,7 +57,7 @@ theorem prod4_gen {n w t0 t1 t2 t3 T I : Nat} {A0 A1 A2 A3 : Array Nat}
     · intro i h1 _
       have hi : i < n := by simpa [compA] using h1
       rw [← getElem!_pos _ i h1, ← getElem!_pos _ i (by simpa [unpack] using hi), (hQ i hi).1,
-        CFSG.Monster.B.Co2.compA_get hi, unpack_getT hi, core _ (rT i hi)]
+        KernelSpor.OddCore.compA_get hi, unpack_getT hi, core _ (rT i hi)]
       rfl
 
 theorem prod4_eq {t0 t1 t2 t3 T : Nat} {A0 A1 A2 A3 : Array Nat}

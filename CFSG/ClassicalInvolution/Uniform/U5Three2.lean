@@ -33,7 +33,7 @@ theorem exactMembers_of_ih8Model {t : StatedLieTag} {k e : ℕ} (M : Ih8Model 3 
   have hs : (MemberType.sl2 3 1).IsSolvableType := (by norm_num : (3 : ℕ) ^ 1 = 3)
   have hRcard : Nat.card R = 24 := by
     rw [Nat.card_congr eR.toEquiv, he]
-    exact natCard_sl2_galoisField_three
+    exact Q3.Q3Z.card_sl2_three
   have hdvd : Nat.card ↥(R.map M.ψ) ∣ 24 := hRcard ▸ Subgroup.card_map_dvd R M.ψ
   obtain ⟨eL⟩ := hz.nonempty_equiv_sl2Three hs
   have h24 : Nat.card (↥(R.map M.ψ) ⧸ CFSG.Open.classicalInvolutionOddCore ↥(R.map M.ψ)) = 24 := by
@@ -73,14 +73,14 @@ theorem bounds_of_ih8Model_three [IsSimpleGroup G] {t : StatedLieTag} {k e : ℕ
   let eq : G ⧸ Subgroup.center G ≃* G :=
     (QuotientGroup.quotientMulEquivOfEq hcen).trans QuotientGroup.quotientBot
   have hLM' : CFSG.Blueprint.LieModel G t k 3 1 :=
-    CFSG.LieType.CurtisTits.lieModel_of_mulEquiv eq hLM
+    Blueprint.LieModel.of_mulEquiv eq hLM
   have hdvd := Subgroup.card_dvd_of_surjective M.surj
   rcases ht with ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩
   · have hF : Nat.card (GaloisField 3 1) = 3 := by
       rw [GaloisField.card 3 1 (by norm_num)]
       norm_num
     have hK : Nat.card (modelUniv .PSL 3 3 1 Nat.prime_three).K = 5616 :=
-      CFSG.GH74.Generic.S1.kl3_card_sl3 (F := GaloisField 3 1) hF
+      GH74.Generic.S1.card_sl3_three (F := GaloisField 3 1) hF
     refine ⟨fun h => ?_, CFSG.GH74.twoRank_le_two_of_lieModel_PSL_three_three hLM'⟩
     have := h.trans (hK ▸ hdvd)
     norm_num at this

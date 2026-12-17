@@ -3,6 +3,11 @@ module
 public import CFSG.Quasithin.EmptyFaithfulMultiple.Statements2
 public import CFSG.Quasithin.Background.Equivariance
 public import CFSG.Quasithin.EmptyFaithfulMultiple.TheoremE
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -13,15 +18,6 @@ open CFSG.Open CFSG.Quasithin CFSG.QuasithinUnique
 section General
 
 variable {G : Type*} [Group G]
-
-private theorem commutator_le_left_of_le_normalizer {H K : Subgroup G}
-    (hK : K ≤ Subgroup.normalizer (H : Set G)) : ⁅H, K⁆ ≤ H := by
-  rw [Subgroup.commutator_le]
-  intro h hh k hk
-  have hk' : k * h⁻¹ * k⁻¹ ∈ H := (Subgroup.mem_normalizer_iff.mp (hK hk) h⁻¹).mp (H.inv_mem hh)
-  have e : h * k * h⁻¹ * k⁻¹ = h * (k * h⁻¹ * k⁻¹) := by group
-  rw [commutatorElement_def, e]
-  exact H.mul_mem hh hk'
 
 theorem eq_one_of_conj_eq_mul_of_odd_orderOf {x w d : G} (hx : Odd (orderOf x))
     (hxd : x * d = d * x) (hd : d * d = 1) (h : x * w * x⁻¹ = d * w) : d = 1 := by
@@ -101,12 +97,12 @@ theorem commutator_inf_centralizer_eq_bot_of_card_eq_four {V A : Subgroup G}
   exfalso
   obtain ⟨c, ⟨hcW, hcA⟩, hc1⟩ := h
   set W := (⁅V, A⁆ : Subgroup G) with hWdef
-  have hWV : W ≤ V := commutator_le_left_of_le_normalizer hAV
+  have hWV : W ≤ V := F112W.commutator_le_self_of_le_normalizer hAV
   have hW2 : ∀ w ∈ W, w * w = 1 := fun w hw => by rw [← sq]; exact hV.2 w (hWV hw)
   have hodd : ∀ x ∈ A, Odd (orderOf x) → x ∈ Subgroup.centralizer (V : Set G) := by
     intro x hxA hx
     have hxW : x ∈ Subgroup.normalizer (W : Set G) :=
-      A4.mem_normalizer_commutator (hAV hxA) (Subgroup.le_normalizer hxA)
+      mem_normalizer_commutator' (hAV hxA) (Subgroup.le_normalizer hxA)
     have hxc : x * c = c * x := Subgroup.mem_centralizer_iff.mp hcA x hxA
     have hxCW := mem_centralizer_of_card_eq_four h4 hW2 hxW hx hcW hc1 hxc
     rw [Subgroup.mem_centralizer_iff]
@@ -146,30 +142,6 @@ theorem mem_centralizer_of_card_eq_two {F : Subgroup G} (hF : Nat.card F = 2) {u
   calc f * u = u * f * u⁻¹ * u := by rw [e]
     _ = u * f := by group
 
-theorem exists_ne_one_mem_centralizer_of_isPGroup [Finite G] {S V : Subgroup G}
-    (hS : IsPGroup 2 S) (hSV : S ≤ Subgroup.normalizer (V : Set G)) (hV : 2 ∣ Nat.card V) :
-    ∃ v ∈ V, v ≠ 1 ∧ v ∈ Subgroup.centralizer (S : Set G) := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  let _ : MulAction S V :=
-    { smul := fun s v => ⟨(s : G) * v * (s : G)⁻¹,
-        (Subgroup.mem_normalizer_iff.mp (hSV s.2) v).mp v.2⟩
-      one_smul := fun v => Subtype.ext (by
-        change ((1 : S) : G) * (v : G) * ((1 : S) : G)⁻¹ = v
-        simp)
-      mul_smul := fun a b v => Subtype.ext (by
-        change ((a * b : S) : G) * v * ((a * b : S) : G)⁻¹ =
-          (a : G) * ((b : G) * v * (b : G)⁻¹) * (a : G)⁻¹
-        simp only [Subgroup.coe_mul, mul_inv_rev, mul_assoc]) }
-  have h1 : (1 : V) ∈ MulAction.fixedPoints S V := fun s => Subtype.ext (by
-    change (s : G) * 1 * (s : G)⁻¹ = 1
-    simp)
-  obtain ⟨v, hv, hne⟩ := hS.exists_fixed_point_of_prime_dvd_card_of_fixed_point V hV h1
-  refine ⟨v, v.2, fun h => hne (Subtype.ext h.symm), ?_⟩
-  rw [Subgroup.mem_centralizer_iff]
-  intro s hs
-  have h : (s : G) * v * s⁻¹ = v := congrArg Subtype.val (hv ⟨s, hs⟩)
-  exact mul_inv_eq_iff_eq_mul.mp h
-
 end General
 
 section SixTwo
@@ -200,10 +172,10 @@ theorem commutator_le_centralizer_of_sixTwoData (h : IsSixTwoData T M X X₁ X�
   have hX₁X : X₁ ≤ X := hX ▸ le_sup_left
   have hX₂X : X₂ ≤ X := hX ▸ le_sup_right
   have hX₁N : X₁ ≤ Subgroup.normalizer ((⁅VZ T M, X₂⁆ : Subgroup G) : Set G) := fun x hx =>
-    A4.mem_normalizer_commutator (hXV (hX₁X hx)) (hN₂ (hX₁X hx))
-  have h1 : ⁅⁅VZ T M, X₂⁆, X₁⁆ ≤ ⁅VZ T M, X₂⁆ := commutator_le_left_of_le_normalizer hX₁N
+    mem_normalizer_commutator' (hXV (hX₁X hx)) (hN₂ (hX₁X hx))
+  have h1 : ⁅⁅VZ T M, X₂⁆, X₁⁆ ≤ ⁅VZ T M, X₂⁆ := F112W.commutator_le_self_of_le_normalizer hX₁N
   have h2 : ⁅⁅VZ T M, X₂⁆, X₁⁆ ≤ ⁅VZ T M, X₁⁆ :=
-    Subgroup.commutator_mono (commutator_le_left_of_le_normalizer (hX₂X.trans hXV)) le_rfl
+    Subgroup.commutator_mono (F112W.commutator_le_self_of_le_normalizer (hX₂X.trans hXV)) le_rfl
   have h3 : ⁅⁅VZ T M, X₂⁆, X₁⁆ = ⊥ := le_bot_iff.mp (hVinf ▸ le_inf h2 h1)
   exact Subgroup.commutator_eq_bot_iff_le_centralizer.mp h3
 
@@ -222,7 +194,7 @@ theorem commutator_inf_centralizer_eq_of_sixTwoData (hV : IsElemAbelian 2 (VZ T 
   obtain ⟨hX, -, -, -, -, hVX, -⟩ := h
   have hX₁X : X₁ ≤ X := hX ▸ le_sup_left
   have hX₂X : X₂ ≤ X := hX ▸ le_sup_right
-  have hcomm := isMulCommutative_subgroup_iff.mp hV.1
+  have hcomm := wsup_isMulCommutative_iff.mp hV.1
   refine le_antisymm ?_ (le_inf (Subgroup.commutator_mono le_rfl hX₂X) hC)
   rintro v ⟨hv, hvC⟩
   have hN : ⁅VZ T M, X₂⁆ ≤ Subgroup.normalizer ((⁅VZ T M, X₁⁆ : Subgroup G) : Set G) := by
@@ -230,8 +202,8 @@ theorem commutator_inf_centralizer_eq_of_sixTwoData (hV : IsElemAbelian 2 (VZ T 
     intro b hb
     rw [Subgroup.mem_centralizer_iff]
     intro a ha
-    exact hcomm a (commutator_le_left_of_le_normalizer (hX₁X.trans hXV) ha) b
-      (commutator_le_left_of_le_normalizer (hX₂X.trans hXV) hb)
+    exact hcomm a (F112W.commutator_le_self_of_le_normalizer (hX₁X.trans hXV) ha) b
+      (F112W.commutator_le_self_of_le_normalizer (hX₂X.trans hXV) hb)
   have hv' : v ∈ ((⁅VZ T M, X₁⁆ ⊔ ⁅VZ T M, X₂⁆ : Subgroup G) : Set G) := hVX ▸ hv
   rw [Subgroup.coe_mul_of_right_le_normalizer_left _ _ hN] at hv'
   obtain ⟨a, ha, b, hb, rfl⟩ := Set.mem_mul.mp hv'
@@ -251,18 +223,15 @@ section Fixed
 
 variable {G : Type*} [Group G]
 
-private theorem thompsonJ_le_self (T : Subgroup G) : thompsonJ T ≤ T :=
-  iSup₂_le fun _ hA => hA.1
-
-private theorem eOf_le_centerOf (T : Subgroup G) : eOf T ≤ centerOf (thompsonJ T) :=
+public theorem eOf_le_centerOf (T : Subgroup G) : eOf T ≤ centerOf (thompsonJ T) :=
   (Subgroup.closure_le _).mpr fun _ hx => hx.1
 
-private theorem eOf_comm {T : Subgroup G} {a b : G} (ha : a ∈ eOf T) (hb : b ∈ eOf T) :
+public theorem eOf_comm {T : Subgroup G} {a b : G} (ha : a ∈ eOf T) (hb : b ∈ eOf T) :
     a * b = b * a :=
   (Subgroup.mem_centralizer_iff.mp (eOf_le_centerOf T ha).2 b (eOf_le_centerOf T hb).1).symm
 
 private theorem eOf_le_baum (T : Subgroup G) : eOf T ≤ baum T := fun _ he =>
-  ⟨thompsonJ_le_self T (eOf_le_centerOf T he).1,
+  ⟨B6.thompsonJ_le T (eOf_le_centerOf T he).1,
     Subgroup.mem_centralizer_iff.mpr fun _ hf => eOf_comm hf he⟩
 
 variable {T M X X₁ X₂ : Subgroup G}
@@ -279,14 +248,11 @@ theorem card_commutator_inf_centralizer_baum_le_four
 
 variable [Finite G]
 
-private theorem omegaOneCenter_le_eOf (T : Subgroup G) : quasithinOmegaOneCenter T ≤ eOf T := by
+public theorem omegaOneCenter_le_eOf (T : Subgroup G) : quasithinOmegaOneCenter T ≤ eOf T := by
   rw [eOf, ← (omegaOne_centralizer_thompsonJ T).1]
   refine Subgroup.closure_mono ?_
   rintro z ⟨⟨hzT, hzC⟩, hz2⟩
-  exact ⟨⟨hzT, Subgroup.centralizer_le (thompsonJ_le_self T) hzC⟩, hz2⟩
-
-private theorem relIndex_ne_zero_of_finite (H K : Subgroup G) : H.relIndex K ≠ 0 := fun h =>
-  (Nat.card_pos (α := K)).ne' (Nat.eq_zero_of_zero_dvd (h ▸ Subgroup.relIndex_dvd_card H K))
+  exact ⟨⟨hzT, Subgroup.centralizer_le (B6.thompsonJ_le T) hzC⟩, hz2⟩
 
 theorem card_commutator_inf_centralizer_baum_eq_two_of_sixTwoData (hT : IsPGroup 2 T)
     (hTM : T ≤ M)
@@ -303,8 +269,8 @@ theorem card_commutator_inf_centralizer_baum_eq_two_of_sixTwoData (hT : IsPGroup
       Nat.card (⁅VZ T M, A⁆ : Subgroup G) = 4 →
       ⁅VZ T M, A⁆ ⊓ Subgroup.centralizer (baum T : Set G) ≠ ⊥ := by
     intro A hSA h4 hbot
-    obtain ⟨c, hc, hc1, hcS⟩ := exists_ne_one_mem_centralizer_of_isPGroup hS2
-      (fun s hs => A4.mem_normalizer_commutator (hSV hs) (hSA hs)) (by rw [h4]; norm_num)
+    obtain ⟨c, hc, hc1, hcS⟩ := exists_ne_one_mem_centralizer_of_two_dvd hS2
+      (fun s hs => mem_normalizer_commutator' (hSV hs) (hSA hs)) (by rw [h4]; norm_num)
     have hmem : c ∈ ⁅VZ T M, A⁆ ⊓ Subgroup.centralizer (baum T : Set G) := ⟨hc, hcS⟩
     rw [hbot, Subgroup.mem_bot] at hmem
     exact hc1 hmem
@@ -367,7 +333,7 @@ theorem relIndex_eOf_inf_centralizer_le_two_of_sixTwoData (hT : IsPGroup 2 T) (h
     apply hC₂ne
     rw [eq_bot_iff, ← hEinf]
     exact le_inf (le_sup_right.trans hle') hC₂C
-  have hk0 := relIndex_ne_zero_of_finite EX (EX ⊔ C₂)
+  have hk0 := RankThree.PartTwo.Sec3.Sims321.relIndex_ne_zero_of_finite EX (EX ⊔ C₂)
   have htower := Subgroup.relIndex_mul_relIndex EX (EX ⊔ C₂) (eOf T) le_sup_left
     (hle.trans inf_le_left)
   rw [hidx] at htower
@@ -375,7 +341,7 @@ theorem relIndex_eOf_inf_centralizer_le_two_of_sixTwoData (hT : IsPGroup 2 T) (h
     have h2 : 2 * (EX ⊔ C₂).relIndex (eOf T) ≤ EX.relIndex (EX ⊔ C₂) * (EX ⊔ C₂).relIndex (eOf T) :=
       Nat.mul_le_mul_right _ (by omega)
     omega
-  exact (Subgroup.relIndex_le_of_le_left hle (relIndex_ne_zero_of_finite _ _)).trans hm
+  exact (Subgroup.relIndex_le_of_le_left hle (RankThree.PartTwo.Sec3.Sims321.relIndex_ne_zero_of_finite _ _)).trans hm
 
 theorem e_eq_centralizer_sup_of_sixTwoData (hT : IsPGroup 2 T) (hTM : T ≤ M) (hXM : X ≤ M)
     (hV : IsElemAbelian 2 (VZ T M))
@@ -407,11 +373,11 @@ theorem e_eq_centralizer_sup_of_sixTwoData (hT : IsPGroup 2 T) (hTM : T ≤ M) (
     apply hC₁ne
     rw [eq_bot_iff, ← hinf]
     exact le_inf (le_sup_right.trans hle) le_rfl
-  have hk0 := relIndex_ne_zero_of_finite H (H ⊔ C₁)
+  have hk0 := RankThree.PartTwo.Sec3.Sims321.relIndex_ne_zero_of_finite H (H ⊔ C₁)
   have htower := Subgroup.relIndex_mul_relIndex H (H ⊔ C₁) (eOf T) le_sup_left
     (sup_le inf_le_left hC₁E)
   have h1 : (H ⊔ C₁).relIndex (eOf T) = 1 := by
-    have hk := relIndex_ne_zero_of_finite (H ⊔ C₁) (eOf T)
+    have hk := RankThree.PartTwo.Sec3.Sims321.relIndex_ne_zero_of_finite (H ⊔ C₁) (eOf T)
     by_contra hne
     have h2 : 2 * 2 ≤ H.relIndex (H ⊔ C₁) * (H ⊔ C₁).relIndex (eOf T) :=
       Nat.mul_le_mul (by omega) (by omega)
@@ -426,7 +392,7 @@ theorem relIndex_eOf_inf_centralizer_eq_two_of_sixTwoData (hT : IsPGroup 2 T) (h
     (eOf T ⊓ Subgroup.centralizer (X₁ : Set G)).relIndex (eOf T) = 2 := by
   obtain ⟨hsup, hinf, hcard⟩ := e_eq_centralizer_sup_of_sixTwoData hT hTM hXM hV hE hEinf h
   have hH2 := relIndex_eOf_inf_centralizer_le_two_of_sixTwoData hT hTM hXM hE hEinf h
-  have h0 := relIndex_ne_zero_of_finite (eOf T ⊓ Subgroup.centralizer (X₁ : Set G)) (eOf T)
+  have h0 := RankThree.PartTwo.Sec3.Sims321.relIndex_ne_zero_of_finite (eOf T ⊓ Subgroup.centralizer (X₁ : Set G)) (eOf T)
   have h1 : (eOf T ⊓ Subgroup.centralizer (X₁ : Set G)).relIndex (eOf T) ≠ 1 := by
     rw [Ne, Subgroup.relIndex_eq_one]
     intro hle
@@ -444,7 +410,7 @@ theorem omegaOneCenter_inf_commutator_eq_bot_of_sixTwoData (hTM : T ≤ M)
   have htV : t ∈ Subgroup.normalizer (VZ T M : Set G) :=
     hTM.trans (le_normalizer_conjClosure _ _) ht
   have hmap : (⁅VZ T M, X₁⁆ : Subgroup G).map (MulAut.conj t).toMonoidHom = ⁅VZ T M, X₂⁆ := by
-    rw [Subgroup.map_commutator, map_conj_eq_of_mem_normalizer htV, ← ht₂]
+    rw [Subgroup.map_commutator, map_conj_eq_of_mem_normalizer' htV, ← ht₂]
   rw [eq_bot_iff, ← hVinf]
   rintro z ⟨hzZ, hzV⟩
   refine ⟨hzV, ?_⟩
@@ -485,13 +451,13 @@ theorem le_centralizer_commutator_inf_centralizer_baum_of_sixTwoData (hT : IsPGr
       (Subgroup.le_normalizer.trans (normalizer_le_normalizer_baum T)) hu.1
     have huC₁ : u ∈ Subgroup.normalizer (Subgroup.centralizer (X₁ : Set G) : Set G) :=
       normalizer_le_normalizer_of_map_mulEquiv
-        (F := fun Y => Subgroup.centralizer (Y : Set G)) centralizer_map_mulEquiv X₁ hu.2
+        (F := fun Y => Subgroup.centralizer (Y : Set G)) map_centralizer_mulAut X₁ hu.2
     refine ⟨normalizer_le_normalizer_of_map_mulEquiv
-      (F := fun Y => Subgroup.centralizer (Y : Set G)) centralizer_map_mulEquiv _ huS,
-      A4.mem_normalizer_commutator huV hu.2, ?_⟩
+      (F := fun Y => Subgroup.centralizer (Y : Set G)) map_centralizer_mulAut _ huS,
+      mem_normalizer_commutator' huV hu.2, ?_⟩
     rw [← hV₂]
     exact Subgroup.inf_normalizer_le_normalizer_inf
-      ⟨A4.mem_normalizer_commutator huV (hTX hu.1), huC₁⟩
+      ⟨mem_normalizer_commutator' huV (hTX hu.1), huC₁⟩
   refine ⟨fun u hu => mem_centralizer_of_card_eq_two hcard₁ ?_,
     fun u hu => mem_centralizer_of_card_eq_two hcard₂ ?_⟩
   · exact Subgroup.inf_normalizer_le_normalizer_inf ⟨(key u hu).2.1, (key u hu).1⟩
@@ -593,7 +559,7 @@ theorem stmt15419_of {G : Type} [Group G] [Finite G] {T : Subgroup G}
       (Subgroup.centralizer (L : Set G)).relIndex EI ≤ 2 := by
     intro L hL
     rw [Subgroup.inf_relIndex_left] at hL
-    exact (Subgroup.relIndex_le_of_le_right inf_le_left (relIndex_ne_zero_of_finite _ _)).trans hL
+    exact (Subgroup.relIndex_le_of_le_right inf_le_left (RankThree.PartTwo.Sec3.Sims321.relIndex_ne_zero_of_finite _ _)).trans hL
   have hE₀I : E₀.relIndex EI ≤ 4 := by
     rw [hE₀, Subgroup.inf_relIndex_left]
     exact Subgroup.relIndex_inf_le.trans (Nat.mul_le_mul (hrel _ hrel₁) (hrel _ hrel₂))
@@ -609,7 +575,7 @@ theorem stmt15419_of {G : Type} [Group G] [Finite G] {T : Subgroup G}
     apply hF₁ne
     rw [eq_bot_iff, ← hF₁E₀]
     exact le_inf le_rfl (le_sup_right.trans hle)
-  have hk0 := relIndex_ne_zero_of_finite E₀ (E₀ ⊔ F₁)
+  have hk0 := RankThree.PartTwo.Sec3.Sims321.relIndex_ne_zero_of_finite E₀ (E₀ ⊔ F₁)
   have htower := Subgroup.relIndex_mul_relIndex E₀ (E₀ ⊔ F₁) EI le_sup_left
     (sup_le inf_le_left hF₁I)
   have hH2 : (E₀ ⊔ F₁).relIndex EI ≤ 2 := by
@@ -623,7 +589,7 @@ theorem stmt15419_of {G : Type} [Group G] [Finite G] {T : Subgroup G}
     intro hbot
     have h1 : (quasithinOmegaOneCenter T ⊓ (E₀ ⊔ F₁)).relIndex (quasithinOmegaOneCenter T) ≤ 2 := by
       rw [Subgroup.inf_relIndex_left]
-      exact (Subgroup.relIndex_le_of_le_right hZI (relIndex_ne_zero_of_finite _ _)).trans hH2
+      exact (Subgroup.relIndex_le_of_le_right hZI (RankThree.PartTwo.Sec3.Sims321.relIndex_ne_zero_of_finite _ _)).trans hH2
     rw [hbot, Subgroup.relIndex_bot_left, hZ4] at h1
     omega
   have hE₀C : E₀ ≤ eOf T ⊓ Subgroup.centralizer (s.I : Set G) := by
@@ -660,3 +626,32 @@ theorem stmt15419_of {G : Type} [Group G] [Finite G] {T : Subgroup G}
     exact inf_le_inf_left _ (sup_le_sup (hE₀C.trans hCcen) inf_le_left)
 
 end CFSG.Quasithin.EmptyFaithfulMultiple
+
+end
+
+namespace CFSG.Quasithin.EmptyFaithfulMultiple.L15421
+open CFSG.Open
+open CFSG.Quasithin
+variable {G : Type} [Group G] [Finite G] {T : Subgroup G} {M : Subgroup G}
+
+public theorem pCoreOf_le_centralizer_vZ (hyp : MultipleCentralizerHypothesis G T) (hM : InM T M) :
+    pCoreOf 2 M ≤ Subgroup.centralizer (VZ T M : Set G) := by
+  obtain ⟨S, hS⟩ := exists_sylow_of_quasithinIsSylowTwo hyp.sylow
+  have hSM : (S : Subgroup G) ≤ M := hS ▸ hM.2
+  have hF : M ⊓ Subgroup.centralizer (pCoreOf 2 M : Set G) ≤ pCoreOf 2 M :=
+    hyp.qtke.2.1 M hM.1.1 ⟨S, hSM⟩
+  have h1 := (conjClosure_le_centerOf_pCoreOf M S hSM hF (Z := quasithinOmegaOneCenter T)
+    (by rw [hS])).1
+  have h2 : VZ T M ≤ Subgroup.centralizer (pCoreOf 2 M : Set G) := fun v hv => (h1 hv).2
+  exact Subgroup.le_centralizer_iff.mp h2
+
+end CFSG.Quasithin.EmptyFaithfulMultiple.L15421
+
+namespace CFSG.Quasithin.EmptyFaithfulMultiple.L15421
+open CFSG.Quasithin
+variable {G : Type} [Group G] {T : Subgroup G} (s : Setting15419 G T)
+
+public theorem isPGroup_T₀ [Finite G] (hyp : MultipleCentralizerHypothesis G T) : IsPGroup 2 s.T₀ :=
+  hyp.sylow.1.to_le (Setting15419.T₀_le s)
+
+end CFSG.Quasithin.EmptyFaithfulMultiple.L15421

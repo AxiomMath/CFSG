@@ -84,7 +84,7 @@ theorem false_of_l2sq (hS : F618RecogSetting D) {T : Type} [Group T] (hT : ∀ x
     Finite.of_surjective Matrix.ProjGenLinGroup.mk Matrix.ProjGenLinGroup.mk_surjective
   have hPGL : (Nat.card (PGL2 F)).factorization 2 = 5 := by
     rw [← two_mul_card_psl2 F hodd, Nat.factorization_mul (by norm_num) Nat.card_pos.ne',
-      Finsupp.add_apply, hPSL, Nat.Prime.factorization_self Nat.prime_two]
+      add_apply, hPSL, Nat.Prime.factorization_self Nat.prime_two]
   obtain ⟨P⟩ : Nonempty (Sylow 2 (PGL2 F)) := inferInstance
   obtain ⟨m, hm1, ⟨θ⟩⟩ := pgl2_odd_hasDihedralSylowTwo_model F hodd P
   have hPc : Nat.card ↥(P : Subgroup (PGL2 F)) = 2 ^ (m + 1) := by

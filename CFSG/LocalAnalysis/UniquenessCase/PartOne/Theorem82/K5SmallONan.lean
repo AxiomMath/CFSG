@@ -4,6 +4,8 @@ public import CFSG.LocalAnalysis.UniquenessCase.PartOne.Theorem82.K5Small
 public import CFSG.LocalAnalysis.SectionRank.PRankIndex
 public import CFSG.Sporadic.ONOddCore.OuterOrder
 public import CFSG.RankThree.PartOne.MultRes.ON
+import CFSG.Mathlib.GroupTheory.IsSubnormal
+import CFSG.Shared.LocalAnalysis.SectionRank.SQT_2
 
 public section
 
@@ -127,9 +129,9 @@ theorem k5ONan_holds : K5ONan := by
     rw [hcardS] at hprime
     norm_num at hprime
   have hZ : Subgroup.center (Y ⧸ center Y) = ⊥ :=
-    CFSG.HardMathSupport.Timmesfeld.DefChar.center_eq_bot_of_simple hS hnab
+    sd_center_eq_bot_of_simple hS hnab
   have hconj : Function.Injective (MulAut.conj : (Y ⧸ center Y) →* MulAut (Y ⧸ center Y)) :=
-    CFSG.HardMathSupport.Timmesfeld.DefChar.conj_injective_of_center_eq_bot hZ
+    conj_injective_of_center_bot hZ
   have hinner : Nat.card ↥(MulAut.conj : (Y ⧸ center Y) →* MulAut (Y ⧸ center Y)).range =
       Nat.card (Y ⧸ center Y) :=
     (Nat.card_congr (MonoidHom.ofInjective hconj).toEquiv).symm

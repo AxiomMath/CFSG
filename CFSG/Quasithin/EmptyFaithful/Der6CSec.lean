@@ -34,7 +34,7 @@ theorem rhoN_coe (g : ↥(NN Z U₁)) (w : ↥(tildeOf Z U₁)) :
     ((rhoN Z U₁ g w : ↥(tildeOf Z U₁)) : SecQuot (Subgroup.normalizer (Z : Set G)) Z) =
       secMk (Subgroup.normalizer (Z : Set G)) Z (Subgroup.inclusion inf_le_left g) * w *
         (secMk (Subgroup.normalizer (Z : Set G)) Z (Subgroup.inclusion inf_le_left g))⁻¹ :=
-  conjAct_apply_coe' (tildeOf Z U₁) _ w
+  AutOn.coe_conjAct_apply (tildeOf Z U₁) _ w
 
 variable {Z U₁}
 
@@ -111,14 +111,6 @@ section Main
 variable [Finite G] {K P Z U₁ : Subgroup G}
 
 omit [Finite G] in
-theorem card_tilde (hZU : Z ≤ U₁) (hUN : U₁ ≤ Subgroup.normalizer (Z : Set G)) :
-    Nat.card ↥(tildeOf Z U₁) = Z.relIndex U₁ := by
-  have h1 := relIndex_secImg (A := Subgroup.normalizer (Z : Set G)) (B := Z) (le_refl Z) hZU hUN
-  have h2 : secImg (Subgroup.normalizer (Z : Set G)) Z Z = ⊥ := tildeOf_eq_bot_of_le le_rfl
-  rw [h2, Subgroup.relIndex_bot_left] at h1
-  exact h1
-
-omit [Finite G] in
 theorem le_normalizer_of_commutator_sup (hperf : ⁅U₁, K⁆ ⊔ Z = U₁) :
     K ≤ Subgroup.normalizer (U₁ : Set G) := by
   have key : ∀ k ∈ K, ∀ u ∈ U₁, k * u * k⁻¹ ∈ U₁ := by
@@ -156,7 +148,7 @@ theorem exists_fixed_not_centralized_of_asI231A6 (hI : AsI231A6)
   have hW2 : ∀ w : ↥(tildeOf Z U₁), w ^ 2 = 1 := fun a =>
     Subtype.ext (by simpa [pow_two] using isElemAbelian_pow_eq_one hel a.2)
   have hWcard : Nat.card ↥(tildeOf Z U₁) = 2 ^ 5 := by
-    rw [card_tilde hZU hUN, hcard]
+    rw [S146zU.UF3.card_tildeOf_relIndex hZU hUN, hcard]
   have hconjU : ∀ k ∈ K, ∀ u ∈ U₁, k * u * k⁻¹ ∈ U₁ := fun k hk u hu =>
     (Subgroup.mem_normalizer_iff.mp (hKU hk) u).mp hu
   have hcommL : commV ψK.range = ⊤ := by
@@ -262,7 +254,7 @@ theorem exists_fixed_not_centralized_of_asI231A6 (hI : AsI231A6)
     have := key a⁻¹ (ψP.range.inv_mem ha) _ hx
     simpa [mul_assoc] using this
   have hnot := hI ↥(tildeOf Z U₁) hW2 hWcard ψK.range ψP.range hLA6 hcommL hP2' hnorm
-  obtain ⟨w, hwP, hwL⟩ := IsConcreteLE.not_le_iff_exists.mp hnot
+  obtain ⟨w, hwP, hwL⟩ := not_le_iff_exists_mem_notMem.mp hnot
   obtain ⟨u, hu, rfl⟩ := exists_wOf hUN w
   refine ⟨u, hu, ?_, fun p hp => ?_⟩
   · by_contra hcon

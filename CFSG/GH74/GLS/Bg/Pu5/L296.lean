@@ -2,6 +2,7 @@ module
 
 public import CFSG.GH74.GLS.Bg.Pu5.L296M
 public import CFSG.GH74.GLS.Bg.Pu5.L294
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -21,7 +22,7 @@ theorem l296_of (h295 : L295) (hL294b : L294b) (h293 : L293) (hrec : Bg.B_recipr
   have hG : IsKProperSimple G := hC.simple
   have hgen := hC.gen4
   have hz2 : orderOf z = 2 := hC.hz
-  have hzz : z * z = 1 := mul_self_eq_one_of_orderOf_eq_two hz2
+  have hzz : z * z = 1 := mul_self_of_orderOf_eq_two hz2
   have hz1 : z ≠ 1 := fun h1 => by
     rw [h1, orderOf_one] at hz2
     exact absurd hz2 (by norm_num)
@@ -102,7 +103,7 @@ theorem l296_of (h295 : L295) (hL294b : L294b) (h293 : L293) (hrec : Bg.B_recipr
               z' ∈ centralizer ({z, t} : Set G) ⊓ cSec K₀ := by
             intro z' hz' hz'2 htz'
             refine ⟨?_, mem_cSec_of_mem_zStar h44 hquat hG hgen hz'
-              (exists_two_pow_eq_one_of_orderOf hz'2) hK₀⟩
+              (two_power_of_orderOf hz'2) hK₀⟩
             refine Subgroup.mem_centralizer_iff.2 ?_
             intro g hg
             rcases hg with rfl | hg
@@ -127,7 +128,7 @@ theorem l296_of (h295 : L295) (hL294b : L294b) (h293 : L293) (hrec : Bg.B_recipr
               exact mul_mem (Subgroup.subset_closure (by simp)) (Subgroup.subset_closure (by simp))
           have hzi : ∀ y ∈ S ⊓ K₀, orderOf y = 2 → y ∈ Subgroup.closure ({z₁, z₂} : Set G) := by
             intro y hy hy2
-            have hyy : y * y = 1 := mul_self_eq_one_of_orderOf_eq_two hy2
+            have hyy : y * y = 1 := mul_self_of_orderOf_eq_two hy2
             rcases q₁.unique y hy hyy with h1 | h1
             · exfalso
               rw [h1, orderOf_one] at hy2
@@ -138,7 +139,7 @@ theorem l296_of (h295 : L295) (hL294b : L294b) (h293 : L293) (hrec : Bg.B_recipr
     · exact (Subgroup.zpowers_le).2 ⟨hzS, hzZ⟩
   refine ⟨hZ, fun K hK => ?_⟩
   have hzcS : z ∈ cSec K := mem_cSec_of_mem_zStar h44 hquat hG hgen hzZ
-    (exists_two_pow_eq_one_of_orderOf hz2) hK
+    (two_power_of_orderOf hz2) hK
   have hzX : z ∈ centralizer ({z, t} : Set G) ⊓ cSec K := by
     refine ⟨?_, hzcS⟩
     refine Subgroup.mem_centralizer_iff.2 ?_
@@ -155,7 +156,7 @@ theorem l296_of (h295 : L295) (hL294b : L294b) (h293 : L293) (hrec : Bg.B_recipr
     have hi1 : i ≠ 1 := fun h1 => by
       rw [h1, orderOf_one] at hi2
       exact absurd hi2 (by norm_num)
-    have hii : i * i = 1 := mul_self_eq_one_of_orderOf_eq_two hi2
+    have hii : i * i = 1 := mul_self_of_orderOf_eq_two hi2
     have hzi : z * i = i * z := Subgroup.mem_centralizer_iff.1 hiX.1 z (Set.mem_insert z {t})
     have hne : z ≠ i := fun h1 => hiz (by rw [← h1]; exact mem_zpowers z)
     have hU := isFour_closure_pair hzz hii hzi hz1 hi1 hne
@@ -175,6 +176,6 @@ theorem l296_of (h295 : L295) (hL294b : L294b) (h293 : L293) (hrec : Bg.B_recipr
     have hySZ : y ∈ S ⊓ zStar (rigidProduct z) := ⟨hy.1, hyZ⟩
     rw [hZ] at hySZ
     exact hzp hySZ
-  · exact one_le_pRank_of_involution' hzX hz2
+  · exact Generic.BProg.one_le_pRank_of_mem_order_two hzX hz2
 
 end CFSG.GH74.GLS.Bg.Pu5

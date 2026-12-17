@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.GLTheoremA.CatA.I1416SporCo1Three
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.I1416SporCo1Five
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.I1415ASporRowsA
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.I1416QSporRowsA
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
 
 public section
 
@@ -16,19 +17,16 @@ open CFSG.Sporadic.SmallF2 CFSG.Sporadic.SmallF2.Native CFSG.Sporadic.Co1Schreie
   CFSG.LieType.Multipliers.U43
 
 
-theorem card_alt_nine : Nat.card ↥(alternatingGroup (Fin 9)) = 181440 :=
-  (CFSG.HardMathSupport.Solomon.Coordinator.YS08.L3Char.card_alt 9 (by norm_num)).trans (by decide)
-
 theorem arow_Co1_three (hOut : SporadicOuterLeTwo)
     (hbr : CFSG.HardMathSupport.Timmesfeld.Tables.Census.SporadicBridges) :
     CFSG.LocalAnalysis.GLTheoremA.I1415Rows.I1415Row .Co1 3 := by
-  obtain ⟨hfin, hs, hnc, ⟨b⟩⟩ := co1_model_five hbr
+  obtain ⟨hfin, hs, hnc, ⟨b⟩⟩ := Timmesfeld.SporadicBalance.Co1S.co1_model hbr
   have hC := tabCo1_centShapeRk_three_good
     (Good := CFSG.LocalAnalysis.GLTheoremA.I1415Rows.ATypeThree)
     CFSG.LocalAnalysis.GLTheoremA.I1415Rows.atypeThree_of_equiv
     (fun _ _ e => CFSG.LocalAnalysis.GLTheoremA.I1415Rows.atypeOK_of_card_eq
       ((Nat.card_congr e.toEquiv).trans card_X₀))
-    (CFSG.LocalAnalysis.GLTheoremA.I1415Rows.atypeOK_of_card_eq card_alt_nine)
+    (CFSG.LocalAnalysis.GLTheoremA.I1415Rows.atypeOK_of_card_eq card_alt9)
     (fun _ _ hc _ => CFSG.LocalAnalysis.GLTheoremA.I1415Rows.atypeOK_of_card_eq hc) (hbr .Suz)
   exact @CFSG.LocalAnalysis.GLTheoremA.I1415Rows.arow_of_centShape .Co1 3 ↥GA _ hfin hs hOut b hnc
     Nat.prime_three (by norm_num) _ (CentShape.of_centShapeRk hC) fun _ _ h => h
@@ -37,7 +35,7 @@ theorem qrow_Co1_three (hOut : SporadicOuterLeTwo)
     (hbr : CFSG.HardMathSupport.Timmesfeld.Tables.Census.SporadicBridges)
     (hb : CFSG.HardMathSupport.Solomon.Coordinator.LieOrderBridge) :
     CFSG.LocalAnalysis.GLTheoremA.I1416QRows.I1416QRow .Co1 3 := by
-  obtain ⟨hfin, hs, hnc, ⟨b⟩⟩ := co1_model_five hbr
+  obtain ⟨hfin, hs, hnc, ⟨b⟩⟩ := Timmesfeld.SporadicBalance.Co1S.co1_model hbr
   have hQ : ∀ (T : Type) [Group T] {N : ℕ}, Nat.card T = N → 0 < N → N < 2 ^ 200 →
       (∀ q ∈ N.primeFactorsList, q ≠ 2 → q ≠ 3 → ∀ k < 200, q ^ k ∣ N → q ^ (3 * k) ≤ N) →
       CFSG.LocalAnalysis.GLTheoremA.I1416QRows.QTypeThree T := fun T _ N hT hN0 hNlt hN => by
@@ -52,7 +50,7 @@ theorem qrow_Co1_three (hOut : SporadicOuterLeTwo)
     CFSG.LocalAnalysis.GLTheoremA.I1416QRows.qtypeThree_of_equiv
     (fun T _ e => hQ T ((Nat.card_congr e.toEquiv).trans card_X₀) (by norm_num) (by norm_num)
       (by simp only [Nat.primeFactorsList_ofNat]; decide +kernel))
-    (hQ _ card_alt_nine (by norm_num) (by norm_num)
+    (hQ _ card_alt9 (by norm_num) (by norm_num)
       (by simp only [Nat.primeFactorsList_ofNat]; decide +kernel))
     (fun T _ hc _ => hQ T hc (by norm_num) (by norm_num)
       (by simp only [Nat.primeFactorsList_ofNat]; decide +kernel)) (hbr .Suz)

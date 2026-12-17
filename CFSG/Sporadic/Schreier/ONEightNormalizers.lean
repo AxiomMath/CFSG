@@ -5,6 +5,8 @@ public import CFSG.Sporadic.Schreier.ONEightNormalizersCheck
 public import CFSG.CGT.Stroth77.Section43CoreIII
 public import CFSG.Blueprint.NativeSporadic
 public import Certificates.Certificate13790
+import CFSG.Mathlib.Data.Array
+import CFSG.Shared.Mathlib.Algebra.Order.Ring.Nat
 
 public noncomputable section
 
@@ -201,7 +203,7 @@ theorem onNormWords_ok : ∀ i < 4, plettersOK 7 onNormWords[i]! = true := by
 
 theorem prep_onNormArrs
     {i : ℕ} (hi : i < 4) : PRep N onNormArrs[i]! (onNorm i) := by
-  rw [onNormArrs, getElem!_map' _ _ (show i < onNormWords.size from hi)]
+  rw [onNormArrs, getElem!_map_of_lt _ _ (show i < onNormWords.size from hi)]
   exact prep_wordArr (onNormWords_ok i hi)
 
 theorem prep_onNormInvArrs
@@ -265,9 +267,9 @@ theorem on_eight_normalizers_Pv :
     fin_cases i <;> decide
   rcases htag with h | h
   · rw [h] at hmem
-    exact mem_sup_left ⟨evalS_mem _, hmem⟩
+    exact Subgroup.mem_sup_left ⟨evalS_mem _, hmem⟩
   · rw [h] at hmem
-    exact mem_sup_right ⟨evalS_mem _, hmem⟩
+    exact Subgroup.mem_sup_right ⟨evalS_mem _, hmem⟩
 
 theorem normalizer_subgroupOf_sup_eq_top {X : Type*} [Group X] {P E₀ E₁ : Subgroup X}
     (_hE₀ : E₀ ≤ P) (_hE₁ : E₁ ≤ P)

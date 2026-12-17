@@ -27,7 +27,7 @@ theorem pComponent_of_fixedGroup_equiv (K : Type u) [Field K] [Finite K]
     CatalogueBLinearTwo.coordinateD_pComponent_classification S hodd ell M hM
   let r := L.equivMapOfInjective e.symm.toMonoidHom e.symm.injective
   have hquasiL : CFSG.IsQuasisimple L := CatalogueBAlternating.quasisimple_iff_native.mpr
-    (Components.quasisimple_of_equiv r
+    (Open.IsQuasisimple.of_mulEquiv r
       (CatalogueBAlternating.quasisimple_iff_native.mp hquasi))
   let g := r.trans ((MulEquiv.subgroupCongr hM_eq).trans
     (Subgroup.subgroupOfEquivOfLe (coordinateG_le_D S)))
@@ -45,7 +45,7 @@ theorem involution_fixed_pComponent (K : Type u) [Field K] [Finite K]
       Nonempty (L ≃* coordinateG (frobeniusFixedField K p f hp hcard)) := by
   rcases involution_fixedGroup_alternative K p f hp hodd hf hcard a ha with hsolvable | hquadratic
   · let : Group.IsSolvable (fixedGroup K (a : Equiv.Perm (Omega K))) := hsolvable
-    exact (no_pComponent_of_solvable ell L hL).elim
+    exact (CatalogueBGeneralLinear.no_pComponent_of_solvable ell L hL).elim
   · obtain ⟨sigma, _hsigma, heven, hformula, hfixed, ⟨e⟩⟩ := hquadratic
     have hfield := fixedField_eq_frobeniusFixedField K p f hp hcard sigma hformula
     have hoddFixed := fixedField_card_odd K
@@ -103,7 +103,7 @@ theorem linear_two_involution_fixed_p_components (K : Type u) [Field K] [Finite 
     fun hexception => ?_⟩
   let : Group.IsSolvable (fixedGroup K (a : Equiv.Perm (Omega K))) :=
     involution_fixedGroup_solvable_of_exception K p f hp hodd hf hcard hsize a ha hexception
-  exact ⟨inferInstance, fun L => no_pComponent_of_solvable ell L⟩
+  exact ⟨inferInstance, fun L => CatalogueBGeneralLinear.no_pComponent_of_solvable ell L⟩
 
 end
 

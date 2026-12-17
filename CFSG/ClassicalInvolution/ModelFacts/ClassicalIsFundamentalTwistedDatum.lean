@@ -3,6 +3,10 @@ module
 public import CFSG.ClassicalInvolution.ModelFacts.ClassicalIsFundamentalRootGrading
 public import CFSG.ClassicalInvolution.ModelFacts.ClassicalIsFundamentalToral
 public import CFSG.LieType.Chevalley.OrthogonalSemilinearFixedTotalComponents
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
+import CFSG.Mathlib.Topology.EMetricSpace.PairReduction
+import CFSG.Shared.LieType.Chevalley.OrthogonalSemilinearFixedTotalComponents
 
 public section
 
@@ -56,7 +60,7 @@ theorem surjective_of_injective_of_card_eq (hcard : Nat.card F₁ = Nat.card F�
       CFSG.GorensteinWalter.sl2_card_formula, hcard]
   have hρbij : Function.Bijective ρ := hρinj.bijective_of_nat_card_le hcard'.ge
   have hOc : O ≤ Subgroup.center J := by
-    rcases quasisimple_subnormal_subgroups hJ
+    rcases Monster.B.CTIB.subnormal_eq_top_or_le_center hJ
       (Subgroup.Normal.isSubnormal inferInstance : O.IsSubnormal) with h | h
     · exfalso
       have h0 : Nat.card (J ⧸ O) = 1 := by rw [h]; simp
@@ -74,7 +78,7 @@ theorem surjective_of_injective_of_card_eq (hcard : Nat.card F₁ = Nat.card F�
     intro y₁ y₂
     obtain ⟨x₁, o₁, ho₁, rfl⟩ := hJ' y₁
     obtain ⟨x₂, o₂, ho₂, rfl⟩ := hJ' y₂
-    rw [commutatorElement_mul_central (hOc ho₁) (hOc ho₂), ← map_commutatorElement ι x₁ x₂]
+    rw [commutatorElement_mul_center (hOc ho₁) (hOc ho₂), ← map_commutatorElement ι x₁ x₂]
     exact ⟨_, rfl⟩
   have hle : (⊤ : Subgroup J) ≤ ι.range := by
     have h1 : ⁅(⊤ : Subgroup J), (⊤ : Subgroup J)⁆ ≤ ι.range :=
@@ -94,7 +98,7 @@ theorem false_of_hom_sl2_of_sq_le (hodd₁ : Odd (Nat.card F₁)) (hodd₂ : Odd
   have hSL₁ : CFSG.IsQuasisimple SL(2, F₁) :=
     native_isQuasisimple (isQuasisimple_specialLinearGroup_two (by omega))
   have hOc : O ≤ Subgroup.center J := by
-    rcases quasisimple_subnormal_subgroups hJ
+    rcases Monster.B.CTIB.subnormal_eq_top_or_le_center hJ
       (Subgroup.Normal.isSubnormal inferInstance : O.IsSubnormal) with h | h
     · exfalso
       have h0 : Nat.card (J ⧸ O) = 1 := by rw [h]; simp
@@ -105,7 +109,7 @@ theorem false_of_hom_sl2_of_sq_le (hodd₁ : Odd (Nat.card F₁)) (hodd₂ : Odd
   have hZ : ∀ A, A ∈ ρ.ker → ι A ∈ O := fun A hA => by
     have h1 : eJ (QuotientGroup.mk (ι A)) = 1 := hA
     exact (QuotientGroup.eq_one_iff _).1 (eJ.injective (h1.trans (map_one eJ).symm))
-  rcases quasisimple_subnormal_subgroups hSL₁ (MonoidHom.normal_ker ρ).isSubnormal with hN | hN
+  rcases Monster.B.CTIB.subnormal_eq_top_or_le_center hSL₁ (MonoidHom.normal_ker ρ).isSubnormal with hN | hN
   ·
     have hcomm : ∀ A B : SL(2, F₁), ⁅A, B⁆ ∈ Subgroup.center SL(2, F₁) := by
       intro A B
@@ -113,14 +117,14 @@ theorem false_of_hom_sl2_of_sq_le (hodd₁ : Odd (Nat.card F₁)) (hodd₂ : Odd
         rw [map_commutatorElement]
         have hA := hOc (hZ A (hN ▸ Subgroup.mem_top A))
         exact commutatorElement_eq_one_iff_mul_comm.2 (Subgroup.mem_center_iff.mp hA (ι B)).symm
-      exact CFSG.ABGLocalTools.sl2_mem_center_iff.2 (hker _ h1)
+      exact mem_center_specialLinearGroup_two_iff.2 (hker _ h1)
     have hle : (⊤ : Subgroup SL(2, F₁)) ≤ Subgroup.center SL(2, F₁) := by
       have h2 : ⁅(⊤ : Subgroup SL(2, F₁)), (⊤ : Subgroup SL(2, F₁))⁆ ≤
           Subgroup.center SL(2, F₁) := Subgroup.commutator_le.2 fun A _ B _ => hcomm A B
       have hperf : ⁅(⊤ : Subgroup SL(2, F₁)), (⊤ : Subgroup SL(2, F₁))⁆ = ⊤ :=
         hSL₁.1.commutator_eq_top
       rwa [hperf] at h2
-    rcases CFSG.ABGLocalTools.sl2_mem_center_iff.1 (hle (Subgroup.mem_top (uSL (1 : F₁)))) with
+    rcases mem_center_specialLinearGroup_two_iff.1 (hle (Subgroup.mem_top (uSL (1 : F₁)))) with
       h | h
     · have := congrArg (fun A : SL(2, F₁) => (A : Matrix (Fin 2) (Fin 2) F₁) 0 1) h
       simp [coe_uSL] at this
@@ -156,30 +160,6 @@ section TwoComponents
 variable {τ : Tag} {p₀ : ℕ} [Fact p₀.Prime] {k : Type} [Field k] [CharP k p₀] [IsAlgClosed k]
   (D : OrthogonalSemilinearFixedRootDatum τ p₀ k)
 
-theorem eq_orbitGroupC_of_isPComponent_fixedGroup {J₀ : Subgroup (adjointGroup τ k)}
-    (hle : J₀ ≤ D.fixedGroup) (hJ₀ : CFSG.IsPComponent 2 (J₀.subgroupOf D.fixedGroup)) :
-    J₀ = D.orbitGroupC ∧ CFSG.IsQuasisimple D.orbitGroup := by
-  have := D.finite_fixedGroup
-  obtain ⟨hN, hS⟩ := normal_isSolvable_subgroupOf (A := D.orbitGroupC) (B := D.fixedGroup)
-    (fun x hx a ha => by
-      have h1 := D.orbitGroupC_normal.conj_mem ⟨a, D.orbitGroupC_le_fixedGroup ha⟩
-        (Subgroup.mem_subgroupOf.2 ha) ⟨x, hx⟩
-      exact Subgroup.mem_subgroupOf.1 h1)
-    (fun x hx y hy => D.commutator_fixedGroup_le (Subgroup.commutator_mem_commutator hx hy))
-  obtain ⟨hJN, hJ₀N⟩ := (isPComponent_subgroupOf_iff_of_isSolvable D.orbitGroupC_le_fixedGroup 2
-    Nat.prime_two J₀).1 ⟨hle, hJ₀⟩
-  have hequiv : ↥D.orbitGroupC ≃* ↥D.orbitGroup :=
-    (Subgroup.subgroupOfEquivOfLe D.orbitGroupC_le_fixedGroup).symm.trans D.orbitGroupEquiv
-  rcases D.isQuasisimple_or_isSolvable with hq | hs
-  · have hqN : CFSG.IsQuasisimple ↥D.orbitGroupC := (isQuasisimple_congr hequiv).2 hq
-    exact ⟨le_antisymm hJN (Subgroup.subgroupOf_eq_top.1
-      (eq_top_of_isPComponent_of_isQuasisimple hqN hJ₀N)), hq⟩
-  · exfalso
-    have : Group.IsSolvable ↥D.orbitGroupC := by
-      have := hs
-      exact Group.isSolvable_of_surjective (f := hequiv.symm.toMonoidHom) hequiv.symm.surjective
-    exact CFSG.ComponentClassification.CatalogueBGeneralLinear.no_pComponent_of_solvable 2 _ hJ₀N
-
 theorem exists_eq_orbitGroupC_of_isPComponent (hX : Finite D.totalFixedGroup)
     {J₀ : Subgroup (adjointGroup τ k)} (hle : J₀ ≤ D.totalFixedGroup)
     (hJ₀ : CFSG.IsPComponent 2 (J₀.subgroupOf D.totalFixedGroup)) :
@@ -210,7 +190,7 @@ theorem exists_eq_orbitGroupC_of_isPComponent (hX : Finite D.totalFixedGroup)
       (D.conj_mem_fixedGroup_withOrbit (hUR g.2) (Subgroup.mem_subgroupOf.1 hn))⟩
   have hjoin : ⨆ J' : Set.range D.classOrbit,
       (D.withOrbit J').fixedGroup.subgroupOf D.orbitFixedJoin = ⊤ :=
-    iSup_subgroupOf_iSup_eq_top (fun J' : Set.range D.classOrbit => (D.withOrbit J').fixedGroup)
+    iSup_subgroupOf_self (fun J' : Set.range D.classOrbit => (D.withOrbit J').fixedGroup)
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   obtain ⟨J', hJ'⟩ := exists_le_of_le_iSup 2 (J₀.subgroupOf D.orbitFixedJoin) hJU'
     (fun J' : Set.range D.classOrbit =>
@@ -270,18 +250,6 @@ section SingleOrbit
 
 variable {τ : Tag} {p₀ : ℕ} [Fact p₀.Prime] {k : Type} [Field k] [CharP k p₀] [IsAlgClosed k]
   (D : OrthogonalSemilinearFixedRootDatum τ p₀ k)
-
-theorem orbitMap_of_orbitCard_eq_one {O : Set (Fin τ.rank → ℤ)} (h1 : orbitCard O = 1)
-    (A : SL2 (D.orbitField O)) :
-    D.orbitMap O A =
-      rootSL2 τ k (orbitRoot O) (Matrix.SpecialLinearGroup.map (D.orbitField O).subtype A) := by
-  rw [D.orbitMap_eq_prod, h1, show List.range 1 = [0] from rfl, List.map_singleton,
-    List.prod_singleton, D.orbitFactor_zero, D.orbitVec_zero]
-
-theorem orbitMap_injective_of_orbitCard_eq_one {O : Set (Fin τ.rank → ℤ)}
-    (h1 : orbitCard O = 1) : Function.Injective (D.orbitMap O) := fun A A' h => by
-  rw [orbitMap_of_orbitCard_eq_one D h1, orbitMap_of_orbitCard_eq_one D h1] at h
-  exact D.map_subtype_injective O (D.rootSL2_injective _ h)
 
 theorem finite_orbitField {O : Set (Fin τ.rank → ℤ)} (hO : O ∈ D.orbits) :
     Finite (D.orbitField O) := by

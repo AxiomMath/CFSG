@@ -4,6 +4,8 @@ public import CFSG.GH74.Generic.S1.CompIdent
 public import CFSG.GH74.Generic.S1.SL2Facts
 public import CFSG.GH74.Generic.S1.Exo.NbDefs
 public import CFSG.GH74.KGroups.L3EpsOuterLin
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Quaternion
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Quaternion_2
 
 public section
 
@@ -64,11 +66,11 @@ theorem NbhdHyp.two_subgroup_le {H : Type} [Group H] [Finite H] {q : ℕ} {w y :
     rw [hφ, mul_assoc, ← e4, ← mul_assoc, ← e2, mul_assoc]
   intro t ht
   obtain ⟨g, hg, hgc⟩ := q8q8_commuting_two_subgroup_le' h.gen4 φ hker T hT hcomm t ht
-  have h1 := CFSG.LocalAnalysis.ComponentInitial.QuaternionMatrices.quaternion_center g.1
+  have h1 := ClassicalInvolution.Q3.PhilipHall.Frame.TwinPerpV3.WF.q8_central g.1
     (fun x => by
       have := congrArg Prod.fst (hgc (x, 1))
       simpa using this)
-  have h2 := CFSG.LocalAnalysis.ComponentInitial.QuaternionMatrices.quaternion_center g.2
+  have h2 := ClassicalInvolution.Q3.PhilipHall.Frame.TwinPerpV3.WF.q8_central g.2
     (fun x => by
       have := congrArg Prod.snd (hgc (1, x))
       simpa using this)

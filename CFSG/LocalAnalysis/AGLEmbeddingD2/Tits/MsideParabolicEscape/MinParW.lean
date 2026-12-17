@@ -9,7 +9,6 @@ public import CFSG.CGT.Timmesfeld75.L2Pair
 public import CFSG.CGT.Timmesfeld75.ListWCBasic
 public import CFSG.Certificates.CosetTableShort
 public import CFSG.Certificates.Kernel.LocalCompTits.Span
-public import CFSG.ClassicalGroups
 public import CFSG.GroupTheory.SteinbergCBFTCores
 public import CFSG.HardMathSupport.Cooperstein.Coordinator.FFInputs
 public import CFSG.Holt.Centralizer
@@ -18,16 +17,10 @@ public import CFSG.LieType.SteinbergBRTwoRankBound
 public import CFSG.LinearAlgebra.LinearGroups.UnitaryThreeOverNine
 public import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.ONanParabAutIrrHom
 public import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.ONanParabAutIrrXGen
-public import CFSG.LocalAnalysis.AGLEmbedding.MSideAtFusion
-public import CFSG.LocalAnalysis.AGLEmbedding.MSideAtInner
 public import CFSG.LocalAnalysis.AGLEmbedding.OneSmallGEVCoreL34
-public import CFSG.LocalAnalysis.AGLEmbedding.OneSmallGEVIbL34Cover
-public import CFSG.LocalAnalysis.AGLEmbedding.OneSmallGEVIbL34Esc
 public import CFSG.LocalAnalysis.AGLEmbedding.OneSmallGEVIbThreeMain
 public import CFSG.LocalAnalysis.AGLEmbedding.OneSmallGEVIbThreePerf
 public import CFSG.LocalAnalysis.AGLEmbedding.OneSmallGEVL34Ph6
-public import CFSG.LocalAnalysis.AGLEmbeddingD2.McLaughlin.OrdinaryProofs.CommutatorFixed
-public import CFSG.LocalAnalysis.AGLEmbeddingD2.McLaughlin.OrdinaryProofs.FixedPointsTwo
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.McLaughlin.PairSepAssembly
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.McLaughlin.TightPairAndPureRank.TRAssemble
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.McLaughlin.TightPairAndPureRank.TightSep
@@ -59,7 +52,6 @@ public import CFSG.LocalAnalysis.RankThreeTheoremC.GenericLayerReductionComponen
 public import CFSG.LocalAnalysis.RankThreeTheoremC.TransitivityKFacts
 public import CFSG.LocalAnalysis.RankThreeTheoremC.TransitivityReduction
 public import CFSG.Milestones.AT_alternating_automorphism_permutation
-public import CFSG.Permutation.AlternatingAutomorphism
 public import CFSG.Quasithin.Background.B1More13A
 public import CFSG.Quasithin.Background.B1More13Defs
 public import CFSG.Quasithin.Background.B1MoreEleven
@@ -82,8 +74,12 @@ public import CFSG.StronglyEmbedded.BenderNormalSeries
 public import Certificates.Certificate2326
 public import Certificates.Data.CFSGNative.MonsterB.Rep4371Model
 public import Certificates.Kernel.J4Count.FixCE
-public import Certificates.Kernel.J4Count.FixCPairBase1
-public import Certificates.Kernel.J4Count.KFactsBase
+public import CFSG.ClassicalGroups.SpecialLinear.InvolutionTransvectionClass
+public import CFSG.ClassicalGroups.SpecialLinear.TransvectionConjugacy
+public import CFSG.Permutation.AlternatingAutomorphism.JohnsonGraphAction
+public import CFSG.Permutation.AlternatingAutomorphism.JohnsonGraphIso
+public import CFSG.Permutation.AlternatingAutomorphism.ThreeCycle
+public import CFSG.Permutation.AlternatingAutomorphism.ThreeCyclesPreserved
 
 public section
 
@@ -352,7 +348,7 @@ theorem sub_center (_hS : IsSylowTwoOf S₀ L) (J : Set D.ι) (k : D.ι) (hJ : J
   have hq : Function.Surjective (QuotientGroup.mk' (Subgroup.center ↥L)) :=
     QuotientGroup.mk'_surjective _
   have h1 : (pElementSubgroup 2 ((D.P k).comap (QuotientGroup.mk' (Subgroup.center ↥L)))).map
-      L.subtype ≤ ⨆ j ∈ J, Pc D j := (map_pElementSubgroup_le _).trans hle
+      L.subtype ≤ ⨆ j ∈ J, Pc D j := (LocalAnalysis.RankThreeUC.S15.K1525d_of_core_aux_pElement_map _).trans hle
   rw [iSup_Pc_eq] at h1
   have h3 := (Subgroup.map_le_map_iff_of_injective L.subtype_injective).1 h1
   calc pElementSubgroup 2 (D.P k)
@@ -399,7 +395,7 @@ theorem two_center (hS : IsSylowTwoOf S₀ L) (J : Set D.ι) (hJ : J.Nonempty) {
       refine Subgroup.map_le_iff_le_comap.1 ?_
       exact Subgroup.le_normalizer.trans (by simpa using (D.P_min j0).2.1.le)
     have : S₀.subgroupOf L ≤ pElementSubgroup 2 ((D.P j0).comap (qq)) :=
-      le_pElementSubgroup_of_isPGroup hS' hS.2.1.comap_subtype
+      GN516.Indep.le_pElementSubgroup_two_of_isPGroup hS' hS.2.1.comap_subtype
     exact le_iSup₂_of_le (f := fun j (_ : j ∈ J) => pElementSubgroup 2 ((D.P j).comap (qq)))
       j0 hj0 le_rfl (this hzS)
   have hmem := mem_of_central_lift (qq) hker hZY ⟨m, hm'⟩ hy hyq
@@ -408,7 +404,7 @@ theorem two_center (hS : IsSylowTwoOf S₀ L) (J : Set D.ι) (hJ : J.Nonempty) {
     refine iSup_le fun j => ?_
     rw [Subgroup.map_iSup]
     refine iSup_le fun hj => ?_
-    exact (map_pElementSubgroup_le _).trans
+    exact (LocalAnalysis.RankThreeUC.S15.K1525d_of_core_aux_pElement_map _).trans
       (le_iSup₂_of_le (f := fun j (_ : j ∈ J) => pElementSubgroup 2 (Pc D j)) j hj le_rfl)
   exact h7 ⟨a', hmem, rfl⟩
 
@@ -419,7 +415,7 @@ theorem nonnorm_center (hS : IsSylowTwoOf S₀ L) (i : D.ι) :
   have hq : Function.Surjective (QuotientGroup.mk' (Subgroup.center ↥L)) :=
     QuotientGroup.mk'_surjective _
   have h1 : (pElementSubgroup 2 ((D.P i).comap (QuotientGroup.mk' (Subgroup.center ↥L)))).map
-      L.subtype ≤ Subgroup.normalizer (S₀ : Set W) := (map_pElementSubgroup_le _).trans hle
+      L.subtype ≤ Subgroup.normalizer (S₀ : Set W) := (LocalAnalysis.RankThreeUC.S15.K1525d_of_core_aux_pElement_map _).trans hle
   have h2 : (pElementSubgroup 2 ((D.P i).comap (QuotientGroup.mk' (Subgroup.center ↥L)))).map
       L.subtype ≤ L ⊓ Subgroup.normalizer (S₀ : Set W) :=
     le_inf ((Subgroup.map_mono (pElementSubgroup_le _)).trans (Subgroup.map_subtype_le _)) h1

@@ -35,7 +35,7 @@ theorem dataOKP_parts {F : Fix} {MT : MonoTab} {KT TH OCT DU1 : ℕ}
     KeyBind F ∧ xiOK F = true ∧ poutOK F = true ∧ pi6OK F = true ∧ tauMasksOK F = true ∧
       monoTabOK F MT = true := by
   unfold dataOKP fixOK at h
-  simp only [andB_eq', Bool.and_eq_true] at h
+  simp only [Fi24G2eS.andB_eqE, Bool.and_eq_true] at h
   obtain ⟨h1, h2, h3, h4, h5, ⟨x1, x2, x3, x4⟩, h7⟩ := h
   exact ⟨keyBind_of h1 h2 h3 h4 h5, x1, x2, x3, x4, h7⟩
 
@@ -45,6 +45,8 @@ namespace CFSG.KC.KDenseP
 
 open CFSG.KC.KStep CFSG.KC.KDense CFSG.Monster.AxisCount
 
+set_option shiftLeft.threshold 131072 in
+set_option maxRecDepth 100000 in
 theorem stepN_sound {n lg : ℕ} (hn : 2 ≤ n) (hlg : n ≤ 2 ^ lg) {F : Fix} {MT : MonoTab}
     {KT TH OCT DU1 : Nat} (h : dataOKP F MT KT TH OCT DU1 = true)
     (g : Native.Gen) (hg : letterOK g = true) (v : Native.DVec) (s : St) (hs : RepN n v s)
@@ -78,7 +80,7 @@ theorem stepN_sound {n lg : ℕ} (hn : 2 ≤ n) (hlg : n ≤ 2 ^ lg) {F : Fix} {
     rw [e] at hf ⊢
     have hf' : (findIdx (arrList arr) MT.keys).1 = true := by
       have : andB ok (findIdx (arrList arr) MT.keys).1 = true := hf
-      rw [andB_eq', Bool.and_eq_true] at this
+      rw [Fi24G2eS.andB_eqE, Bool.and_eq_true] at this
       exact this.2
     obtain ⟨hk, hkl⟩ := findIdx_spec hf'
     have he := monoTabOK_get ht _ hk
@@ -91,7 +93,7 @@ theorem stepN_sound {n lg : ℕ} (hn : 2 ≤ n) (hlg : n ≤ 2 ^ lg) {F : Fix} {
     rw [e] at hf ⊢
     have hf' : (findIdx [a] MT.keys).1 = true := by
       have : andB ok (findIdx [a] MT.keys).1 = true := hf
-      rw [andB_eq', Bool.and_eq_true] at this
+      rw [Fi24G2eS.andB_eqE, Bool.and_eq_true] at this
       exact this.2
     obtain ⟨hk, hkl⟩ := findIdx_spec hf'
     have he := monoTabOK_get ht _ hk

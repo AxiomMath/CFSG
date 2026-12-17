@@ -2,12 +2,9 @@
 module
 
 public import CFSG.Sporadic.Co1Block.ConjBData
-public import CFSG.Sporadic.Co1Block.TwoBCheckBase
-public import CFSG.Sporadic.Co1.Module.InvDataBase
 public meta import CFSG.Sporadic.Co1Block.ConjBData
 public meta import CFSG.Sporadic.Co1Block.TwoBData
 public meta import CFSG.Sporadic.Co1Block.TwoBCheckDefs
-public meta import CFSG.Sporadic.Co1.Module.InvDataBase
 public meta import CFSG.Sporadic.Co1.Module.FormsBase
 public meta import CFSG.Sporadic.Co1.Module.OrbitsBase
 public meta import CFSG.Sporadic.Schreier.Co1ThreeLocal
@@ -16,6 +13,11 @@ public meta import Certificates.Data.CFSGNative.Co1.Data
 public meta import Certificates.Data.CFSGNative.Co1.Involutions
 public meta import Certificates.Data.CFSGNative.HS.SmallF2
 public meta import Certificates.Data.CFSGNative.MonsterB.Co2Chain
+public import CFSG.Sporadic.Co1.Module.InvFamInputs
+public meta import CFSG.Sporadic.Co1.Module.InvFamInputs
+public import CFSG.Sporadic.Co1.Module.InvGroupBase
+public meta import CFSG.Sporadic.Co1.Module.InvGroupBase
+public import CFSG.Sporadic.Co1Block.TwoBCheckInputs
 
 public section
 

@@ -5,6 +5,7 @@ import CFSG.RankThree.GroupTheory.ThetaQuotientTransport
 import CFSG.GroupTheory.PerfectResidualNodes
 public import CFSG.GroupTheory.LocalCores.Components
 public import CFSG.GroupTheory.LocalCores.PrimeSetCore
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -16,20 +17,6 @@ section General
 
 variable {X : Type*} [Group X] [Finite X]
 
-omit [Finite X] in
-theorem le_normalizer_of_subgroupOf_normal {H K : Subgroup X} (hHK : H ≤ K)
-    (hN : (H.subgroupOf K).Normal) : K ≤ Subgroup.normalizer (H : Set X) := by
-  intro k hk
-  rw [Subgroup.mem_normalizer_iff]
-  intro h
-  constructor
-  · intro hh
-    have := hN.conj_mem ⟨h, hHK hh⟩ (Subgroup.mem_subgroupOf.mpr hh) ⟨k, hk⟩
-    simpa [Subgroup.mem_subgroupOf] using this
-  · intro hh
-    have := hN.conj_mem ⟨k * h * k⁻¹, hHK hh⟩ (Subgroup.mem_subgroupOf.mpr hh) ⟨k⁻¹, inv_mem hk⟩
-    simpa [Subgroup.mem_subgroupOf, mul_assoc] using this
-
 theorem inSubgroup_pPrimeCore_le_of_isSubnormal {H : Subgroup X} (hH : H.IsSubnormal) :
     inSubgroup (CFSG.pPrimeCore 3) H ≤ CFSG.pPrimeCore 3 X := by
   induction hH with
@@ -39,7 +26,7 @@ theorem inSubgroup_pPrimeCore_le_of_isSubnormal {H : Subgroup X} (hH : H.IsSubno
     refine le_inSubgroup_pPrimeCore ((Subgroup.map_subtype_le _).trans hHK) ?_
       (not_three_dvd_card_inSubgroup_pPrimeCore H)
     exact (le_normalizer_of_subgroupOf_normal hHK hN).trans
-      (CFSG.LieType.BorelTits.normalizer_le_normalizer_map_of_characteristic
+      (Holt.General.NoRelevant.normalizer_le_normalizer_map
         (CFSG.pPrimeCore 3 H))
 
 theorem le_pPrimeCore_of_isSubnormal {H : Subgroup X} (hH : H.IsSubnormal)

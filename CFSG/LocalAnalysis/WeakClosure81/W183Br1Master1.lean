@@ -15,17 +15,6 @@ open CFSG.LocalAnalysis.UniquenessCase.UC22 (IsL2 IsL3 IsU3 IsSp4 IsAlt Bar2 Cov
 
 variable {V : Type} [AddCommGroup V] [Module (ZMod 2) V] [Finite V]
 
-private theorem w183_master1_eight_le_card_of_three_le_mRank {A : Subgroup (LGL 2 V)}
-    (h : 3 ≤ mRank A) : 8 ≤ Nat.card A := by
-  have hne : Nat.card A ≠ 0 := Nat.card_ne_zero.mpr ⟨⟨1, A.one_mem⟩, inferInstance⟩
-  have hlog : 3 ≤ Nat.log 2 (Nat.card A) := by simpa only [mRank] using h
-  have hpow : 2 ^ 3 ≤ Nat.card A := Nat.pow_le_of_le_log hne hlog
-  simpa using hpow
-
-private theorem w183_master1_finite_lgl : Finite (LGL 2 V) :=
-  Finite.of_injective (fun _e : LGL 2 V => fun v : V => _e v)
-    (fun _e _f h => LinearEquiv.ext (congrFun h))
-
 omit [Finite V] in
 private theorem w183_master1_mem_normalizer_of_normal {Y L : Subgroup (LGL 2 V)}
     (hLn : ∀ y ∈ Y, ∀ l ∈ L, y * l * y⁻¹ ∈ L) {y : LGL 2 V} (hy : y ∈ Y) :
@@ -92,7 +81,7 @@ theorem br1_master_one_small (rows : Br1Rows) {Y T L : Subgroup (LGL 2 V)}
   classical
   by_cases h3 : 3 ≤ mRank A₀
   ·
-    have h8 : 8 ≤ Nat.card ↥A₀ := w183_master1_eight_le_card_of_three_le_mRank h3
+    have h8 : 8 ≤ Nat.card ↥A₀ := w183b2_eight_le_card_of_three_le_mRank h3
     rcases hshape with hs | hs
     · exact (br1_rank_false_one rows.rk2 rows.rkU rows.h65f hB.h131 hLY hLn hcent
         (Or.inl hs) hA₀ h8).elim
@@ -100,7 +89,7 @@ theorem br1_master_one_small (rows : Br1Rows) {Y T L : Subgroup (LGL 2 V)}
         (Or.inr (Or.inr hs)) hA₀ h8).elim
   ·
     have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-    have : Finite (LGL 2 V) := w183_master1_finite_lgl
+    have : Finite (LGL 2 V) := w183_finite_lgl
     have h2 : 2 ≤ mRank A₀ := by
       have hp : 2 ^ 2 ≤ Nat.card ↥A₀ := by simpa using h4
       have hlog := Nat.le_log_of_pow_le (by norm_num : 1 < 2) hp
@@ -153,7 +142,7 @@ theorem br1_master_one_big (rows : Br1Rows) {Y T L : Subgroup (LGL 2 V)}
     have hne' : Γ.Nonempty := hne
     obtain ⟨D₀, hD₀⟩ := hne'
     have h8 : 8 ≤ Nat.card ↥D₀ :=
-      w183_master1_eight_le_card_of_three_le_mRank (hrk D₀ hD₀)
+      w183b2_eight_le_card_of_three_le_mRank (hrk D₀ hD₀)
     rcases hshape with hs | hs | hs | hs
     · exact (br1_rank_false_one rows.rk2 rows.rkU rows.h65f hB.h131 hLY hLn hcent
         (Or.inr (Or.inl hs)) hD₀ h8).elim
@@ -165,7 +154,7 @@ theorem br1_master_one_big (rows : Br1Rows) {Y T L : Subgroup (LGL 2 V)}
       exact (br2_false_of_one_Sp44 hB hL hs hrk hne (hPT hs) rows.g45).elim
   ·
     have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-    have : Finite (LGL 2 V) := w183_master1_finite_lgl
+    have : Finite (LGL 2 V) := w183_finite_lgl
     rw [not_forall] at hrk
     obtain ⟨D, hrk'⟩ := hrk
     rw [not_imp, not_le] at hrk'

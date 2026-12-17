@@ -21,7 +21,7 @@ variable {F : Type} [Field F] [CharP F 2] {σ : F ≃+* F}
   ∀ i, herm σ (a i) y = 0 ∧ herm σ (b i) y = 0
 
 omit [CharP F 2] in
-private theorem h63_herm_sum_right {j : ℕ} (x : Fin 6 → F) (f : Fin j → (Fin 6 → F)) :
+public theorem h63_herm_sum_right {j : ℕ} (x : Fin 6 → F) (f : Fin j → (Fin 6 → F)) :
     herm σ x (∑ i, f i) = ∑ i, herm σ x (f i) := by
   simpa only [hermL_apply] using map_sum (CFSG.ClassicalGroups.Unitary.hermL σ x) f Finset.univ
 
@@ -194,12 +194,6 @@ private theorem h64_herm_sum_left {j : ℕ} (x : Fin j → (Fin 6 → F)) (z : F
   exact Finset.sum_comm
 
 omit [CharP F 2] in
-private theorem h64_herm_sum_right {j : ℕ} (z : Fin 6 → F) (x : Fin j → (Fin 6 → F)) :
-    herm σ z (∑ i, x i) = ∑ i, herm σ z (x i) := by
-  simp only [herm, Finset.sum_apply, Finset.mul_sum]
-  exact Finset.sum_comm
-
-omit [CharP F 2] in
 private theorem h64_N_add (t : SUid σ 6) (x y : Fin 6 → F) :
     t • (x + y) - (x + y) = (t • x - x) + (t • y - y) := by
   rw [smul_add]
@@ -244,11 +238,11 @@ private theorem h64_proj_mem {j : ℕ} {a b : Fin j → (Fin 6 → F)} (hσ : Is
   intro l
   have hSa : herm σ (a l) (∑ i, (herm σ (b i) w • a i + herm σ (a i) w • b i)) =
       herm σ (a l) w := by
-    rw [h64_herm_sum_right]
+    rw [h63_herm_sum_right]
     simp [herm_add_right, herm_smul_right, hAA, hAB, mul_ite]
   have hSb : herm σ (b l) (∑ i, (herm σ (b i) w • a i + herm σ (a i) w • b i)) =
       herm σ (b l) w := by
-    rw [h64_herm_sum_right]
+    rw [h63_herm_sum_right]
     simp [herm_add_right, herm_smul_right, hBA, hBB, mul_ite]
   exact ⟨by rw [herm_sub_right, hSa, sub_self], by rw [herm_sub_right, hSb, sub_self]⟩
 

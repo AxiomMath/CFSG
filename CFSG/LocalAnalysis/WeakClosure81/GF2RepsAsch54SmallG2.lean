@@ -15,6 +15,7 @@ import CFSG.LocalAnalysis.WeakClosure81.GF2RepsAsch54UMaxG2Core
 import CFSG.LocalAnalysis.WeakClosure81.GF2RepsAsch54UMaxG2Gen
 import CFSG.Quasithin.Background.GoldschmidtShultLink
 public import CFSG.GH74.GLS.IVK.Proofs2.Ivk47abShape
+import CFSG.Shared.Quasithin.Background.A3Structure38Facts
 
 public section
 
@@ -81,8 +82,8 @@ theorem isSolvable_normalizer_of_g2 [Finite Q] {E : Subgroup Q} [E.Normal]
   have hbb' : b * b = S.z := hφinj (by rw [map_mul, hbb, hφz])
   have := shape_isSolvable_centralizer_mul S ha hb haa' hbb'
   set V := zpowers z ⊔ zpowers (φ a * φ b)
-  have hzV : z ∈ V := mem_sup_left (mem_zpowers z)
-  have huV : φ a * φ b ∈ V := mem_sup_right (mem_zpowers _)
+  have hzV : z ∈ V := Subgroup.mem_sup_left (mem_zpowers z)
+  have huV : φ a * φ b ∈ V := Subgroup.mem_sup_right (mem_zpowers _)
   have hzu : z * (φ a * φ b) = φ a * φ b * z := by
     rw [← map_mul]
     exact (congrArg Subtype.val (mem_centralizer_singleton_iff.1 (a * b).2)).symm

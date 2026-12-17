@@ -2,6 +2,8 @@ module
 
 public import CFSG.Sporadic.Co1Patterson.Defs
 public import CFSG.Monster.GMS.Leech.TypeUniqueFiber
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -17,9 +19,6 @@ structure Nondeg {n : ℕ} (bil : (Fin n → ZMod 2) → (Fin n → ZMod 2) → 
   exists_eq : ∀ D : (Fin n → ZMod 2) → ZMod 2, (∀ u v, D (u + v) = D u + D v) →
     ∃ a, ∀ v, D v = bil a v
 
-theorem vec_add_self {n : ℕ} (v : Fin n → ZMod 2) : v + v = 0 :=
-  funext fun i => CharTwo.add_self_eq_zero (v i)
-
 namespace ExtraspecialTypeSystem
 
 variable {n : ℕ} {L : Type} [Group L] {act : L →* ((Fin n → ZMod 2) ≃ₗ[ZMod 2] (Fin n → ZMod 2))}
@@ -33,7 +32,7 @@ theorem vec_z : S.vec S.z = 0 := (S.vec_eq_zero S.z S.φ_z).2 (Or.inr rfl)
 theorem vec_inv {q : H} (hq : S.φ q = 1) : S.vec q⁻¹ = S.vec q := by
   have h := S.vec_mul q q⁻¹ hq (by rw [map_inv, hq, inv_one])
   rw [mul_inv_cancel, S.vec_one] at h
-  exact add_left_cancel (h.symm.trans (vec_add_self (S.vec q)).symm)
+  exact add_left_cancel (h.symm.trans (inv_add_self_fin (S.vec q)).symm)
 
 theorem commElt_eq_one_iff {p q : H} (hp : S.φ p = 1) (hq : S.φ q = 1) :
     ⁅p, q⁆ = 1 ↔ bil (S.vec p) (S.vec q) = 0 := by
@@ -47,7 +46,7 @@ theorem commElt_eq_z_iff {p q : H} (hp : S.φ p = 1) (hq : S.φ q = 1) :
 
 theorem comm_cases {p q : H} (hp : S.φ p = 1) (hq : S.φ q = 1) :
     ⁅p, q⁆ = 1 ∨ ⁅p, q⁆ = S.z := by
-  rcases CFSG.Sporadic.Co1.Module.zmod2_cases (bil (S.vec p) (S.vec q)) with h | h
+  rcases zmod2_cases (bil (S.vec p) (S.vec q)) with h | h
   · exact Or.inl ((S.commElt_eq_one_iff hp hq).2 h)
   · exact Or.inr ((S.commElt_eq_z_iff hp hq).2 h)
 
@@ -136,7 +135,7 @@ theorem F_sq {f : H × H'} (hf : f ∈ F S S') : f * f = 1 ∨ f * f = (S.z, S'.
   obtain ⟨a, b⟩ := f
   obtain ⟨h1, h2, h3⟩ := hf
   simp only at h1 h2 h3
-  rcases CFSG.Sporadic.Co1.Module.zmod2_cases (qf (S.vec a)) with h | h
+  rcases zmod2_cases (qf (S.vec a)) with h | h
   · left
     have hb : qf (S'.vec b) = 0 := h3 ▸ h
     rw [Prod.mk_mul_mk, (S.mul_self_eq_one_iff a h1).2 h, (S'.mul_self_eq_one_iff b h2).2 hb]
@@ -155,7 +154,7 @@ theorem F_comm {f f' : H × H'} (hf : f ∈ F S S') (hf' : f' ∈ F S S') :
   have hc : ⁅((a, b) : H × H'), (a', b')⁆ = (⁅a, a'⁆, ⁅b, b'⁆) := by
     simp [commutatorElement_def]
   rw [hc]
-  rcases CFSG.Sporadic.Co1.Module.zmod2_cases (bil (S.vec a) (S.vec a')) with h | h
+  rcases zmod2_cases (bil (S.vec a) (S.vec a')) with h | h
   · left
     have hb : bil (S'.vec b) (S'.vec b') = 0 := by
       rw [← h3, ← h3']
@@ -276,7 +275,7 @@ theorem eq_one_of_mem_Δ_one {c : H} (h : (c, (1 : H')) ∈ G.Δ) : c = 1 := by
 
 theorem mem_Δ_or_z1_mul {f : H × H'} (hf : f ∈ F S S') :
     f ∈ G.Δ ∨ (S.z, (1 : H')) * f ∈ G.Δ := by
-  rcases CFSG.Sporadic.Co1.Module.zmod2_cases (G.m f) with h | h
+  rcases zmod2_cases (G.m f) with h | h
   · exact Or.inl ⟨hf, h⟩
   · refine Or.inr ⟨mul_mem z1_mem_F hf, ?_⟩
     rw [G.m_mul _ z1_mem_F f hf, G.m_z1, h]
@@ -284,7 +283,7 @@ theorem mem_Δ_or_z1_mul {f : H × H'} (hf : f ∈ F S S') :
 
 theorem mem_Δ_or_one_z_mul {f : H × H'} (hf : f ∈ F S S') :
     f ∈ G.Δ ∨ ((1 : H), S'.z) * f ∈ G.Δ := by
-  rcases CFSG.Sporadic.Co1.Module.zmod2_cases (G.m f) with h | h
+  rcases zmod2_cases (G.m f) with h | h
   · exact Or.inl ⟨hf, h⟩
   · refine Or.inr ⟨mul_mem one_z_mem_F hf, ?_⟩
     rw [G.m_mul _ one_z_mem_F f hf, G.m_one_z, h]

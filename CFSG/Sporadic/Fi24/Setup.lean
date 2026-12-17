@@ -4,9 +4,10 @@ module
 public import CFSG.Sporadic.Fi24.SetupBase
 import all CFSG.Sporadic.Fi24.SetupBase
 
-public import CFSG.Sporadic.Fi24.Certificate
 public import CFSG.Blueprint.NativeSporadic
 import all CFSG.Blueprint.NativeSporadic
+public import Certificates.Kernel.Sporadic.Fi24OrbL.FactsPrelude
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -17,11 +18,11 @@ namespace CFSG.Sporadic.Fi24
 open CFSG.F3.Native Native Matrix
 
 theorem matrixFacts : MatrixFacts :=
-  ⟨core_facts.A_sq, core_facts.B_cube, core_facts.AB_pow, core_facts.A_ne, core_facts.B_ne,
-    core_facts.AB_ne, core_facts.A_form, core_facts.B_form, rowsWF_matF_form, matF_size_form⟩
+  ⟨CertificateChecks.KernelFi24OrbL.core_facts_proved.A_sq, CertificateChecks.KernelFi24OrbL.core_facts_proved.B_cube, CertificateChecks.KernelFi24OrbL.core_facts_proved.AB_pow, CertificateChecks.KernelFi24OrbL.core_facts_proved.A_ne, CertificateChecks.KernelFi24OrbL.core_facts_proved.B_ne,
+    CertificateChecks.KernelFi24OrbL.core_facts_proved.AB_ne, CertificateChecks.KernelFi24OrbL.core_facts_proved.A_form, CertificateChecks.KernelFi24OrbL.core_facts_proved.B_form, CFSG.Sporadic.Fi24.Native.rowsWF_matF, CFSG.Sporadic.Fi24.Native.matF_size⟩
 
 theorem det_mB : mB.det = 1 := by
-  apply zmod3_pow3_eq_one
+  apply cube_one
   rw [← Matrix.det_pow, pow_three, matrixFacts.B_cube, Matrix.det_one]
 
 theorem det_mA : mA.det = 1 := by
@@ -77,7 +78,7 @@ theorem mat_mul_inv (g : J) : mat g * mat g⁻¹ = 1 := by
   rw [← mat_mul, mul_inv_cancel, mat_one]
 
 theorem closure_ab : Subgroup.closure ({a, b} : Set J) = ⊤ := by
-  have h := CFSG.Certificates.schreier_subtype_generators_generate
+  have h := Subgroup.closure_preimage_eq_top
     ({gA, gB} : Set (GL (Fin 781) (ZMod 3)))
   convert h using 2
   ext x

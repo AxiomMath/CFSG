@@ -11,19 +11,6 @@ open CFSG.Open CFSG.LocalAnalysis.GLTheoremB CFSG.HardMathSupport.Solomon.LocalB
 open CFSG.HardMathSupport.Timmesfeld.Balance.Alt
 open Subgroup
 
-theorem mem_sup_decomp {M : Type*} [Group M] {A B : Subgroup M}
-    (h : A ≤ centralizer (B : Set M)) {g : M} (hg : g ∈ A ⊔ B) :
-    ∃ a ∈ A, ∃ b ∈ B, g = a * b := by
-  have hcomm : ∀ (m : A) (n : B), Commute (A.subtype m) (B.subtype n) := fun m n =>
-    (h m.2 n n.2).symm
-  have hr := MonoidHom.noncommCoprod_range A.subtype B.subtype hcomm
-  rw [Subgroup.range_subtype, Subgroup.range_subtype] at hr
-  rw [← hr] at hg
-  obtain ⟨u, rfl⟩ := hg
-  exact ⟨u.1.1, u.1.2, u.2.1, u.2.2, by
-    rw [MonoidHom.noncommCoprod_apply]
-    rfl⟩
-
 theorem eq_one_of_mem_inf_center {M : Type*} [Group M] {E : Subgroup M}
     (hEZ : E ⊓ center M = ⊥) {e : M} (he : e ∈ E) (hc : ∀ y : M, e * y = y * e) : e = 1 := by
   have hm : e ∈ E ⊓ center M := ⟨he, Subgroup.mem_center_iff.2 fun y => (hc y).symm⟩
@@ -46,7 +33,7 @@ theorem inf_sup_eq_bot_of_comm {Y K₁ K₂ : Type*} [Group Y] [Group K₁] [Gro
     exact (hC1 c hc e).eq.symm
   rw [eq_bot_iff]
   rintro g ⟨hgA, hgE⟩
-  obtain ⟨c, hc, x, hx, rfl⟩ := mem_sup_decomp hCE hgA
+  obtain ⟨c, hc, x, hx, rfl⟩ := exists_mul_of_mem_sup_of_le_centralizer' hCE hgA
   have hcomm_x : ∀ y : K₁, Commute x (θ₁ y) := by
     intro y
     have h := ((hC1 c hc y).inv_left).mul_left (hE2 (c * x) hgE y)

@@ -126,3 +126,24 @@ open CFSG.KC.Ord CFSG.KC.LQT.P CFSG.KC.LQT.W CFSG.KC.LQT.Syl
 end CFSG.KC.Sym6Sq
 
 end
+
+namespace CFSG.KC.SmithL6D
+open CFSG.KC.Sym6Sq
+
+public theorem strictA_eq {α : Type} (y : Nat) (k : Nat → α) : strictA y k = k y := by
+  cases y <;> rfl
+
+end CFSG.KC.SmithL6D
+
+namespace CFSG.KC.SmithL6D
+open CFSG.KC.Sym6Sq
+
+public theorem forceA_eq {α : Type} (L : List Nat) (k : List Nat → α) : forceA L k = k L := by
+  unfold forceA
+  induction L generalizing k with
+  | nil => rfl
+  | cons x L ih =>
+    rw [← ih (fun L' => k (x :: L'))]
+    exact strictA_eq x _
+
+end CFSG.KC.SmithL6D

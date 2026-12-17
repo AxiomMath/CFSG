@@ -11,15 +11,15 @@ import Mathlib.Tactic.NormNum.Abs
 import Mathlib.Tactic.NormNum.DivMod
 import Mathlib.Tactic.NormNum.OfScientific
 import Mathlib.Tactic.Positivity.Finset
+import CFSG.Init.Data.Nat.Basic
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.Shared.Init.Prelude
 
 public section
 
 namespace CFSG.Certificates.LceP
 
 open CFSG.KC CFSG.KC.LceS CFSG.KC.Loop CFSG.Certificates.LCE Finset
-
-theorem blt_true {a b : ℕ} (h : Nat.blt a b = true) : a < b := by
-  rwa [Nat.blt_eq] at h
 
 theorem wtPer_spec {WT : ℕ → ℕ} {m : ℕ} (h : wtPer WT m = true) :
     ∀ k < 65536, WT k = WT (k % m) := by
@@ -78,12 +78,12 @@ theorem hint_check {w h R K : ℕ}
   · intro hk
     have hb : Nat.beq (wKind w) (nat_lit 2) = true := by rw [Nat.beq_eq]; exact hk
     rw [hb] at hh
-    exact blt_true hh
+    exact lt_of_blt hh
   · intro hk
     have hb3 : Nat.beq (wKind w) (nat_lit 3) = true := by rw [Nat.beq_eq]; exact hk
     cases hb2 : Nat.beq (wKind w) (nat_lit 2)
     · rw [hb2, hb3] at hh
-      exact blt_true hh
+      exact lt_of_blt hh
     · have : wKind w = 2 := Nat.eq_of_beq_eq_true hb2
       omega
 
@@ -118,26 +118,11 @@ theorem words_spec {G : Type*} [Group G] (gen : ℕ → G) {WT RT ST : ℕ → �
     rw [wSub_sound gen (hw3 hk)]
     exact Subgroup.subset_closure ⟨_, hr, rfl⟩
 
-theorem land_two_pow (x j : ℕ) : x &&& 2 ^ j = if x.testBit j then 2 ^ j else 0 := by
-  apply Nat.eq_of_testBit_eq
-  intro i
-  rw [Nat.testBit_and, Nat.testBit_two_pow]
-  split_ifs with h
-  · rw [Nat.testBit_two_pow]
-    by_cases hij : j = i
-    · subst hij
-      simp [h]
-    · simp [hij]
-  · by_cases hij : j = i
-    · subst hij
-      simp [h]
-    · simp [hij]
-
 theorem alive_spec (LVs : ℕ → ℕ) (y : ℕ) :
     alive LVs y = true ↔ LVs (y / 4096) / 2 ^ (y % 4096) % 2 = 1 := by
   unfold alive
-  simp only [letB_eq]
-  rw [Nat.blt_eq, shr_eq, land_lit y 12 4095 (by norm_num)]
+  simp only [KS.Fi24Net.letB_eq']
+  rw [Nat.blt_eq, sh_div, land_lit y 12 4095 (by norm_num)]
   change 0 < LVs (y / 2 ^ 12) &&& (1 <<< (y % 2 ^ 12)) ↔ _
   rw [Nat.shiftLeft_eq, Nat.one_mul, land_two_pow, Nat.testBit_eq_decide_div_mod_eq]
   have e : (2 : ℕ) ^ 12 = 4096 := by norm_num
@@ -157,9 +142,9 @@ theorem alive_spec (LVs : ℕ → ℕ) (y : ℕ) :
 theorem aliveOK_spec {LVs : ℕ → ℕ} {M nC a : ℕ} (h : aliveOK LVs M nC a = true) :
     M = (nC + 4095) / 4096 ∧ 0 < nC ∧ alive LVs 0 = true ∧ cntRec LVs M = a := by
   unfold aliveOK at h
-  obtain ⟨h1, h⟩ := (andB_iff _ _).1 h
-  obtain ⟨h2, h⟩ := (andB_iff _ _).1 h
-  obtain ⟨h3, h4⟩ := (andB_iff _ _).1 h
+  obtain ⟨h1, h⟩ := (Co1D.andB_iff _ _).1 h
+  obtain ⟨h2, h⟩ := (Co1D.andB_iff _ _).1 h
+  obtain ⟨h3, h4⟩ := (Co1D.andB_iff _ _).1 h
   have hM : M = (nC + 4095) / 4096 := by
     have := Nat.eq_of_beq_eq_true h1
     rw [← this]
@@ -207,7 +192,7 @@ theorem count_le (LVs : ℕ → ℕ) : ∀ M,
     rw [hblk]
     change _ ≤ Bool.rec (motive := fun _ => Nat) (Nat.add 1048576 (cntRec LVs M))
       (Nat.add (pc4096 (LVs M)) (cntRec LVs M)) (Nat.blt (LVs M) (Nat.shiftLeft 1 4096))
-    rw [brec_eq]
+    rw [bool_rec_eq]
     have ih := count_le LVs M
     have hb := bits_le (LVs M)
     split_ifs
@@ -238,15 +223,15 @@ theorem slotOK_spec {blk LVs : ℕ → ℕ} {nf K e : ℕ} (h : slotOK blk LVs n
        (fyic (fct blk (Nat.shiftRight e 1)) = K ∧
           alive LVs (fx (fct blk (Nat.shiftRight e 1))) = true)) := by
   unfold slotOK at h
-  simp only [andB_iff, letB_eq, Nat.blt_eq] at h
+  simp only [Co1D.andB_iff, KS.Fi24Net.letB_eq', Nat.blt_eq] at h
   obtain ⟨h1, h2⟩ := h
   refine ⟨h1, ?_⟩
-  rw [brec_eq] at h2
+  rw [bool_rec_eq] at h2
   split_ifs at h2
   · right
-    simpa only [andB_iff, Nat.beq_eq] using h2
+    simpa only [Co1D.andB_iff, Nat.beq_eq] using h2
   · left
-    simpa only [andB_iff, Nat.beq_eq] using h2
+    simpa only [Co1D.andB_iff, Nat.beq_eq] using h2
 
 theorem lceOk_sound' {blk WT RT ST LVs : ℕ → ℕ}
     {INV INV8 L nC nCl mLV a m Hs nR nS nf : ℕ} {Cs CCs : List ℕ} {S0 S1 X0 X1 : ℕ}
@@ -261,26 +246,26 @@ theorem lceOk_sound' {blk WT RT ST LVs : ℕ → ℕ}
   set H := Subgroup.closure ((fun j => bv gen (wWord (ST j)) (wLen (ST j))) '' {j | j < nS})
   set K := Subgroup.closure (gen '' {g | 2 * g < L})
   unfold CFSG.Certificates.LCE.lceOk at h
-  obtain ⟨hinv, h⟩ := (andB_iff _ _).1 h
-  obtain ⟨hwords, h⟩ := (andB_iff _ _).1 h
-  obtain ⟨hhints, h⟩ := (andB_iff _ _).1 h
-  obtain ⟨halive, h⟩ := (andB_iff _ _).1 h
-  obtain ⟨hnC, h⟩ := (andB_iff _ _).1 h
-  obtain ⟨hle, h⟩ := (andB_iff _ _).1 h
-  obtain ⟨hnf, h⟩ := (andB_iff _ _).1 h
-  obtain ⟨hm, h⟩ := (andB_iff _ _).1 h
-  obtain ⟨hper, h⟩ := (andB_iff _ _).1 h
-  obtain ⟨hnorm, h⟩ := (andB_iff _ _).1 h
-  obtain ⟨hS0, h⟩ := (andB_iff _ _).1 h
-  obtain ⟨hrun, h⟩ := (andB_iff _ _).1 h
-  obtain ⟨hS1, h⟩ := (andB_iff _ _).1 h
-  obtain ⟨hX0, h⟩ := (andB_iff _ _).1 h
-  obtain ⟨hcov, hX1⟩ := (andB_iff _ _).1 h
+  obtain ⟨hinv, h⟩ := (Co1D.andB_iff _ _).1 h
+  obtain ⟨hwords, h⟩ := (Co1D.andB_iff _ _).1 h
+  obtain ⟨hhints, h⟩ := (Co1D.andB_iff _ _).1 h
+  obtain ⟨halive, h⟩ := (Co1D.andB_iff _ _).1 h
+  obtain ⟨hnC, h⟩ := (Co1D.andB_iff _ _).1 h
+  obtain ⟨hle, h⟩ := (Co1D.andB_iff _ _).1 h
+  obtain ⟨hnf, h⟩ := (Co1D.andB_iff _ _).1 h
+  obtain ⟨hm, h⟩ := (Co1D.andB_iff _ _).1 h
+  obtain ⟨hper, h⟩ := (Co1D.andB_iff _ _).1 h
+  obtain ⟨hnorm, h⟩ := (Co1D.andB_iff _ _).1 h
+  obtain ⟨hS0, h⟩ := (Co1D.andB_iff _ _).1 h
+  obtain ⟨hrun, h⟩ := (Co1D.andB_iff _ _).1 h
+  obtain ⟨hS1, h⟩ := (Co1D.andB_iff _ _).1 h
+  obtain ⟨hX0, h⟩ := (Co1D.andB_iff _ _).1 h
+  obtain ⟨hcov, hX1⟩ := (Co1D.andB_iff _ _).1 h
   have hnC' : nC = nCl := Nat.eq_of_beq_eq_true hnC
   subst hnC'
   have hle' : nC ≤ 1048576 := Nat.le_of_ble_eq_true hle
-  have hnf' : nf < 4294967296 := blt_true hnf
-  have hm' : 0 < m := blt_true hm
+  have hnf' : nf < 4294967296 := lt_of_blt hnf
+  have hm' : 0 < m := lt_of_blt hm
   have hS0' : S0 = mkS 0 1 := Nat.eq_of_beq_eq_true hS0
   have hrun' := Nat.eq_of_beq_eq_true hrun
   have hS1' : S1 = mkS nf nC := Nat.eq_of_beq_eq_true hS1

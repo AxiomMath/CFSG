@@ -11,12 +11,6 @@ open Subgroup
 
 variable {K : Type} [Group K]
 
-theorem aut_mul_conj_mul_inv (α : MulAut K) (x : K) :
-    α * MulAut.conj x * α⁻¹ = MulAut.conj (α x) := by
-  ext z
-  simp only [MulAut.mul_apply, MulAut.inv_apply, MulAut.conj_apply, map_mul, map_inv,
-    MulEquiv.apply_symm_apply]
-
 theorem baseGrp_comm {x₁ x₂ lam : K} (h : WreathRel x₁ x₂ lam) {u v : K}
     (hu : u ∈ baseGrp x₁ x₂) (hv : v ∈ baseGrp x₁ x₂) : u * v = v * u := by
   have : IsMulCommutative (baseGrp x₁ x₂) := h.baseGrp_eq.1
@@ -88,7 +82,7 @@ theorem closure_acts_trivially (hf : U33Frame x₁ x₂ lam rho α) :
       rw [hf.alpha_x₂]
       exact Subgroup.mul_mem _ (Subgroup.inv_mem _ hx₂B) (Subgroup.inv_mem _ hx₂B)
     · rw [hg]
-      refine ⟨mem_normalizer_of_conj_mem (conj_mem_baseGrp_of_gens ?_ ?_), ?_⟩
+      refine ⟨HigherRank.YamadaG23.y4_mem_normalizer_of_conj_mem (conj_mem_baseGrp_of_gens ?_ ?_), ?_⟩
       · rw [hf.rho_x₁]
         exact Subgroup.mul_mem _ (Subgroup.inv_mem _ hx₁B) hx₂B
       · rw [hf.rho_x₂]
@@ -96,7 +90,7 @@ theorem closure_acts_trivially (hf : U33Frame x₁ x₂ lam rho α) :
       · rw [hf.alpha_rho, inv_mul_cancel]
         exact Subgroup.one_mem _
     · rw [hg]
-      refine ⟨mem_normalizer_of_conj_mem (conj_mem_baseGrp_of_gens ?_ ?_), ?_⟩
+      refine ⟨HigherRank.YamadaG23.y4_mem_normalizer_of_conj_mem (conj_mem_baseGrp_of_gens ?_ ?_), ?_⟩
       · rw [hf.wreath.conj_x₁]
         exact hx₂B
       · rw [wr_lam_conj_x₂ hf.wreath]
@@ -134,7 +128,7 @@ end Frame
 theorem exists_adjust [Finite K] {B : Subgroup K} {r : K} (hrB : ∀ w ∈ B, r * w * r⁻¹ ∈ B)
     (hrC : ∀ w ∈ B, r * w = w * r → w = 1) {b : K} (hb : b ∈ B) :
     ∃ c ∈ B, (r⁻¹ * c * r)⁻¹ * c = b := by
-  have hrN : r ∈ normalizer (B : Set K) := mem_normalizer_of_conj_mem hrB
+  have hrN : r ∈ normalizer (B : Set K) := HigherRank.YamadaG23.y4_mem_normalizer_of_conj_mem hrB
   have hrB' : ∀ w ∈ B, r⁻¹ * w * r ∈ B := fun w hw =>
     (Subgroup.mem_normalizer_iff''.mp hrN w).mp hw
   let f : ↥B → ↥B := fun c =>

@@ -8,6 +8,7 @@ public import CFSG.Quasithin.Background.RonanF615QTK
 public import CFSG.GroupTheory.IrreducibleAbelianAction
 public import CFSG.Quasithin.Background.C48AsmLine
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SuzukiNotClassical
+import CFSG.Shared.Quasithin.Background.A3StructureDefs
 
 public section
 
@@ -61,7 +62,7 @@ theorem nat18_8_holds (D : Data G) (h640 : UC6.R6_40_2 D) (hFF : W4Thm12McClurg)
     obtain ⟨A, hAoff, hAL⟩ := hmove
     have hA_le : A ≤ Mbar D.M ⊥ V hV := hAoff.1
     let : Module (ZMod 2) (Additive (Vtil ⊥ V hV)) :=
-      CFSG.GroupTheory.elemModule 2 (s15_Infra_vtil_sq_eq_one ⊥ V hV)
+      CFSG.GroupTheory.elemModule 2 (s15_LP_vtil_sq_eq_one ⊥ V hV)
     let ρ : Representation (ZMod 2) ↥(Mbar D.M ⊥ V hV) (Additive (Vtil ⊥ V hV)) :=
       (CFSG.RankThree.FFModules.autRep (Vtil ⊥ V hV)).comp
         (Mbar D.M ⊥ V hV).subtype
@@ -100,7 +101,7 @@ theorem nat18_8_holds (D : Data G) (h640 : UC6.R6_40_2 D) (hFF : W4Thm12McClurg)
       exact hiff.1 hAoff
     have hcomp : IsComponentOf L' ⊤ := by
       have hc := barSub_mem_compBar_of_ne_bot h.hyp125 h.hL.1 hLb
-      exact CFSG.Quasithin.RonanF615.isComponentOf_subgroupOf hc
+      exact ASVolI.burnside_isComponentOf_subgroupOf hc
     have hL2' : UC22.IsL2 ↥L' n :=
       CFSG.Blueprint.LieModel.of_mulEquiv
         (Subgroup.subgroupOfEquivOfLe (barSub_mono ⊥ V hV h.L_le_M)).symm hLbarL2

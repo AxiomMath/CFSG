@@ -5,6 +5,8 @@ public import CFSG.Quasithin.EmptyFaithful.Stellmacher.CriticalDistanceGeometry.
 public import CFSG.Quasithin.EmptyFaithful.Stellmacher.CriticalDistanceGeometry.S3Vertex
 public import CFSG.Quasithin.EmptyFaithful.Stellmacher.CriticalDistanceGeometry.Statements
 public import CFSG.Quasithin.EmptyFaithful.Stellmacher.Steps
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -38,14 +40,14 @@ theorem perm3_eq_top_of_normal (N P : Subgroup (Perm (Fin 3))) [N.Normal] (hP : 
   have hd3 : 3 ∣ Nat.card N := by
     have := Subgroup.card_dvd_of_le hA
     rwa [h3] at this
-  have hdvd : Nat.card N ∣ 6 := card_perm3 ▸ Subgroup.card_subgroup_dvd_card N
+  have hdvd : Nat.card N ∣ 6 := card_perm_three ▸ Subgroup.card_subgroup_dvd_card N
   have h6 : Nat.card N = 6 := by
     have hle := Nat.le_of_dvd (by norm_num) hdvd
     have hpos : 0 < Nat.card N := Nat.card_pos
     obtain ⟨a, ha⟩ := hd2
     obtain ⟨b, hb⟩ := hd3
     omega
-  exact Subgroup.eq_top_of_card_eq _ (by rw [h6, card_perm3])
+  exact Subgroup.eq_top_of_card_eq _ (by rw [h6, card_perm_three])
 
 section Abstract
 
@@ -277,7 +279,7 @@ theorem not_two_dvd_index_normalClosure [Finite A] (ψ : A →* Perm (Fin 3))
     exact hg₀Q this
   have hcard := perm3_card_eq_two_of_isPGroup _ hP hne
   have h6 := ((B.subgroupOf L).map φ).card_mul_index
-  rw [card_perm3, h1, hcard] at h6
+  rw [card_perm_three, h1, hcard] at h6
   omega
 
 theorem abstract_S3 [Finite A] (ψ : A →* Perm (Fin 3)) (hψ : Function.Surjective ψ)
@@ -347,7 +349,7 @@ theorem hss27S3At_of_hss26A (hA : F53Amalgam H M S) (h26 : Hss26AAt H M) (h28 : 
       refine Subgroup.mem_centralizer_iff.mpr fun y hy => ?_
       exact (Subgroup.mem_centralizer_iff.mp (hle hy) x rfl).symm
   have hNnorm : stab α ≤ Subgroup.normalizer ((Qv α ⊓ Qv β : Subgroup G) : Set G) := by
-    rw [← hCQ]; exact SitSigma.normalizer_inf_centralizer hY
+    rw [← hCQ]; exact normalizer_inf_centralizer hY
   have hZβQα : Zv β ≤ Qv α :=
     Zv_le_Qv_of_dist_lt (by rw [dist_eq_one_iff_adj.mpr hαβ.symm]; omega)
   have hq := h28 (by omega) α β hαβ hα
@@ -416,7 +418,7 @@ theorem hss27S3At_of_hss26A (hA : F53Amalgam H M S) (h26 : Hss26AAt H M) (h28 : 
       rw [hgenL, Subgroup.map_top, Subgroup.range_subtype]
     rw [Subgroup.map_sup, hψk, Subgroup.map_subgroupOf_eq_of_le
       (show Qv α ≤ stab α from pCoreOf_le 2 _)] at h1
-    exact h1.symm.le.trans (sup_le_sup_left (Qv_le_edge hA hβn) _)
+    exact h1.symm.le.trans (sup_le_sup_left (Qv_le_inf hA hβn) _)
   have hsit : SitSigma α β U := ⟨hαβ, hUs, hsyl, hzle, hgen⟩
   have hZα := h26 (by omega) α β U hsit hQβU
   have hcen : stab α ≤ Subgroup.centralizer (Zv α : Set G) := by

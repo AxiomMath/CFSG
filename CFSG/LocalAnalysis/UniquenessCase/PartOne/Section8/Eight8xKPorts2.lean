@@ -5,6 +5,8 @@ import CFSG.LocalAnalysis.SteinbergBQInvolutionHullStructure
 import CFSG.LocalAnalysis.UniquenessCase.PartOne.Section8.Eight65X0CardTypes
 import CFSG.LocalAnalysis.RankThreeTheoremC.AGL81RankOneElevenEleven
 public import CFSG.GroupTheory.ConjActionModPCore
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.Algebra.Ring.Parity
 
 public section
 
@@ -32,7 +34,7 @@ private theorem k86_card {G : Type} [Group G] [Finite G] {L A : Subgroup G}
   have hdisj := k86_disjoint hAL hA
   have h1 : Nat.card ((A.subgroupOf L).map (QuotientGroup.mk' (CFSG.pCore 2 ↥L))) =
       Nat.card (A.subgroupOf L) := by
-    apply CFSG.LocalAnalysis.UniquenessCase.UC6S846.card_map_of_disjoint_ker
+    apply RankThree.PartTwo.Sec13.F135Last.lift_card_map_of_disjoint
     simpa only [QuotientGroup.ker_mk'] using hdisj
   rw [imBar2, h1]
   exact Nat.card_congr (Subgroup.subgroupOfEquivOfLe hAL).toEquiv
@@ -265,7 +267,7 @@ private theorem k86_lift_aux {G : Type} [Group G] [Finite G] {L A B : Subgroup G
   have hKL : K ≤ L := sup_le hBL hOle
   have hKcard : Nat.card K = Nat.card (CFSG.Open.pCoreOf 2 L) * Nat.card B := by
     rw [show K = CFSG.Open.pCoreOf 2 L ⊔ B from sup_comm B (CFSG.Open.pCoreOf 2 L)]
-    exact CFSG.LocalAnalysis.RankThreeTheoremC.RankOne.card_sup_of_le_normalizer_of_inf_eq_bot
+    exact ComponentClassification.AschbacherTheorem5.DeltaGlobal.card_sup_of_inf_eq_bot
       hBnormO hOinfB
   have hfac : (Nat.card K).factorization 3 = 1 := by
     obtain ⟨n, hn⟩ := IsPGroup.iff_card.mp hOpg
@@ -275,7 +277,7 @@ private theorem k86_lift_aux {G : Type} [Group G] [Finite G] {L A B : Subgroup G
         intro hd
         have h32 : 3 ∣ 2 := Nat.Prime.dvd_of_dvd_pow Nat.prime_three hd
         norm_num at h32)
-    rw [Nat.factorization_mul (pow_ne_zero n (by norm_num)) (by norm_num), Finsupp.add_apply, h1,
+    rw [Nat.factorization_mul (pow_ne_zero n (by norm_num)) (by norm_num), add_apply, h1,
       Nat.Prime.factorization_self Nat.prime_three, zero_add]
   have hAK : A ≤ K := by
     intro x hx
@@ -435,17 +437,6 @@ theorem r886_of_inputs {G : Type} [Group G] [Finite G] (D : Data G) (h882 : R882
     rw [hZbar]
     exact hA6 (Bar2 L) hJ (imBar2 L (P ⊓ L)) hS
 
-private theorem k88t_zpowers_three_cases {G : Type} [Group G] {z x : G} (hz : orderOf z = 3)
-    (hx : x ∈ Subgroup.zpowers z) : x = 1 ∨ x = z ∨ x = z ^ 2 := by
-  obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.mp hx
-  rw [← zpow_mod_orderOf z k, hz]
-  have hcases : k % (↑(3 : ℕ) : ℤ) = 0 ∨ k % (↑(3 : ℕ) : ℤ) = 1 ∨
-      k % (↑(3 : ℕ) : ℤ) = 2 := by
-    have h0 : 0 ≤ k % (↑(3 : ℕ) : ℤ) := Int.emod_nonneg k (by norm_num)
-    have h1 : k % (↑(3 : ℕ) : ℤ) < 3 := Int.emod_lt_of_pos k (by norm_num)
-    omega
-  rcases hcases with h | h | h <;> rw [h] <;> simp
-
 private theorem k88t_conj_inv_of_conj {G : Type} [Group G] {q a b : G} (hb : b * q = q * b)
     (h : q * a * q⁻¹ = b * a) : q⁻¹ * a * q = b⁻¹ * a := by
   have hqa : q * a = b * a * q := by
@@ -467,34 +458,6 @@ private theorem k88t_conj_inv_of_conj {G : Type} [Group G] {q a b : G} (hb : b *
   have h5 : b⁻¹ * (b * (q⁻¹ * a * q)) = q⁻¹ * a * q := by group
   rw [h5] at h4
   exact h4.symm
-
-private theorem k88t_conj_odd_pow {G : Type} [Group G] {s z : G} (hs : s * z * s⁻¹ = z⁻¹) {m : ℕ} (hm : Odd m) :
-    (s ^ m) * z * (s ^ m)⁻¹ = z⁻¹ := by
-  obtain ⟨j, rfl⟩ := hm
-  have hs2 : s ^ 2 * z * (s ^ 2)⁻¹ = z := by
-    rw [pow_two]
-    calc (s * s) * z * (s * s)⁻¹ = s * (s * z * s⁻¹) * s⁻¹ := by group
-      _ = s * z⁻¹ * s⁻¹ := by rw [hs]
-      _ = (s * z * s⁻¹)⁻¹ := by group
-      _ = z := by rw [hs, inv_inv]
-  have hfix : ∀ i : ℕ, (s ^ 2) ^ i * z * ((s ^ 2) ^ i)⁻¹ = z := by
-    intro i
-    induction i with
-    | zero => simp
-    | succ i ih =>
-        rw [pow_succ]
-        calc (s ^ 2) ^ i * (s ^ 2) * z * ((s ^ 2) ^ i * (s ^ 2))⁻¹
-            = (s ^ 2) ^ i * ((s ^ 2) * z * (s ^ 2)⁻¹) * ((s ^ 2) ^ i)⁻¹ := by group
-          _ = (s ^ 2) ^ i * z * ((s ^ 2) ^ i)⁻¹ := by rw [hs2]
-          _ = z := ih
-  have hsp : s ^ (2 * j + 1) = (s ^ 2) ^ j * s := by
-    rw [pow_add, pow_mul, pow_one]
-  rw [hsp]
-  calc ((s ^ 2) ^ j * s) * z * ((s ^ 2) ^ j * s)⁻¹
-      = (s ^ 2) ^ j * (s * z * s⁻¹) * ((s ^ 2) ^ j)⁻¹ := by group
-    _ = (s ^ 2) ^ j * z⁻¹ * ((s ^ 2) ^ j)⁻¹ := by rw [hs]
-    _ = ((s ^ 2) ^ j * z * ((s ^ 2) ^ j)⁻¹)⁻¹ := by group
-    _ = z⁻¹ := by rw [hfix]
 
 private theorem k88t_exists_conj_ne_of_not_mem_centralizer {G : Type} [Group G] {H : Subgroup G} {z : G}
     (hz : z ∉ Subgroup.centralizer (H : Set G)) : ∃ q ∈ H, q * z * q⁻¹ ≠ z := by
@@ -617,7 +580,7 @@ theorem exists_two_element_of_transvections {G : Type} [Group G] [Finite G]
   have hordx : orderOf x = 3 := orderOf_eq_prime hxpow hxne
   have hxzp : x ∈ Subgroup.zpowers z₂ := by
     rw [← hZ₂_eq]; exact hxZ₂
-  have hxcases := k88t_zpowers_three_cases hord₂ hxzp
+  have hxcases := UC22.InS3.UC49.zpowers_eq_triple hord₂ hxzp
   have hq₂cent₂ : q₂ * z₂ * q₂⁻¹ = z₂ := by
     have h := Subgroup.mem_centralizer_iff.mp hz₂cent₂ q₂ hq₂Q₂
     rw [h, mul_assoc, mul_inv_cancel, mul_one]
@@ -708,9 +671,9 @@ theorem exists_two_element_of_transvections {G : Type} [Group G] [Finite G]
   let t : G := s ^ m
   have htdef : t = s ^ m := rfl
   have ht_z₁ : t * z₁ * t⁻¹ = z₁⁻¹ := by
-    rw [htdef]; exact k88t_conj_odd_pow hs_z₁ hm_odd
+    rw [htdef]; exact conj_pow_odd_eq_inv hs_z₁ hm_odd
   have ht_z₂ : t * z₂ * t⁻¹ = z₂⁻¹ := by
-    rw [htdef]; exact k88t_conj_odd_pow hs_z₂ hm_odd
+    rw [htdef]; exact conj_pow_odd_eq_inv hs_z₂ hm_odd
   have ht_order : ∃ j : ℕ, orderOf t = 2 ^ j := by
     have hpow : t ^ (2 ^ k) = 1 := by
       rw [htdef, ← pow_mul, mul_comm m (2 ^ k), ← hsord]
@@ -800,7 +763,7 @@ theorem exists_two_element_of_transvections {G : Type} [Group G] [Finite G]
       group
     rw [this]
     exact hb
-  have hprod := CFSG.LocalAnalysis.SteinbergBQ.card_sup_mul_card_inf_of_normalizes hAmA0norm
+  have hprod := card_sup_mul_card_inf_of_normalizes hAmA0norm
   have hprod' : Nat.card ↥(Am ⊔ A0) = Nat.card Am * Nat.card A0 := by
     rw [hAmA0, Subgroup.card_bot, mul_one] at hprod
     exact hprod
@@ -833,7 +796,7 @@ theorem exists_two_element_of_transvections {G : Type} [Group G] [Finite G]
       rw [hcommA a (hB1A ha) b (hB2A hb)]
       group
     rw [this]; exact hb
-  have hBprod := CFSG.LocalAnalysis.SteinbergBQ.card_sup_mul_card_inf_of_normalizes hB1B2norm
+  have hBprod := card_sup_mul_card_inf_of_normalizes hB1B2norm
   have hBsup_le : Nat.card ↥(B₁ ⊔ B₂) ≤ 27 := by
     have := Subgroup.card_le_of_le (sup_le hB1A hB2A)
     rwa [hAcard] at this
@@ -937,7 +900,7 @@ theorem exists_two_element_of_transvections {G : Type} [Group G] [Finite G]
         have := congrArg (fun y => t⁻¹ * y * t) h
         simpa [mul_assoc] using this
       exact hune this
-    rcases k88t_zpowers_three_cases huord htu_zp with h1 | h1 | h1
+    rcases UC22.InS3.UC49.zpowers_eq_triple huord htu_zp with h1 | h1 | h1
     · exact absurd h1 htune
     · right
       have huA0 : (u : G) ∈ A0 := ⟨hUA huU, h1⟩

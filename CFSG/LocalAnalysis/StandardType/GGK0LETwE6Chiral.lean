@@ -3,7 +3,6 @@ module
 public import CFSG.HardMathSupport.Timmesfeld.LangTorus.TwistedE6Base
 public import CFSG.Assembly.OrderReductions.InvertedSubgroup
 public import CFSG.Assembly.OrderReductions.OddInversion
-public import CFSG.Foundations
 public import CFSG.HardMathSupport.Timmesfeld.CrossChar.ExcInnerTwReduction
 public import CFSG.HardMathSupport.Timmesfeld.CrossChar.ExcVacuous
 public import CFSG.HardMathSupport.Timmesfeld.DefChar.LieOuterE
@@ -21,13 +20,11 @@ public import CFSG.LocalAnalysis.SectionRank.EvenCover.Catalog
 public import CFSG.LocalAnalysis.SectionRank.LargeRee.SuzukiData
 public import CFSG.LocalAnalysis.SectionRank.OddCover.CatalogOdd
 public import CFSG.LocalAnalysis.SectionRank.SectionAssemblyBase
-public import CFSG.LocalAnalysis.SectionRank.Sporadic.J4LocalBase
 public import CFSG.LocalAnalysis.SectionRank.Sporadic.MathieuLocalBase
 public import CFSG.LocalAnalysis.SectionRank.TitsCover
 public import CFSG.LocalAnalysis.ZStar.BrauerSylowFusion
 public import CFSG.LocalAnalysis.ZStar.PrincipalBlockTraceApplication
 public import CFSG.Monster.B.Geometry.CoxeterWords
-public import CFSG.Quasithin.Background.A3Components
 public import CFSG.Quasithin.Background.A3ComponentsAmbient
 public import CFSG.Quasithin.Background.A3Structure36BAction
 public import CFSG.Quasithin.Background.A3Structure36BBasic
@@ -45,10 +42,11 @@ public import CFSG.RankThree.PartOne.KLR.Master
 public import CFSG.RankThree.PartOne.KLR.SectorAssembly
 public import CFSG.RankThree.PartOne.S8.Statements
 public import CFSG.Sporadic.J4.Simple
-public import CFSG.Sporadic.J4Base
 public import CFSG.Sporadic.Mathieu.M12
 public import CFSG.Sporadic.Mathieu.M24
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.External.Isaacs.VII.lemma_7_7
+public import Certificates.Data.CFSGNative.SectionRank.J4Local
+public meta import Certificates.Data.CFSGNative.SectionRank.J4Local
 
 public section
 
@@ -58,19 +56,12 @@ open CFSG.Blueprint CFSG.Blueprint.Chevalley CFSG.LieType.Chevalley
 open CFSG.HardMathSupport.Timmesfeld.LangTorus
 open CFSG.LocalAnalysis.ComponentInitial CFSG.LocalAnalysis.ComponentInitial.FourGroupChevalley
 
-private theorem twistHom_id_eq_diagramMap_conj {L : Type} [Field L]
-    (g : ModGL TwistTag.E6.tag L) :
-    diagramMap TwistTag.E6 L * g * (diagramMap TwistTag.E6 L)⁻¹ =
-      twistHom TwistTag.E6 L (RingHom.id L) g := by
-  rw [← conj_diagramMap_eq_twistHom]
-  rfl
-
 private theorem diagramMap_mul_rootDiagUnit_mul_inv
     {L : Type} [Field L] (a : Fin TwistTag.E6.tag.rank → Lˣ) :
     diagramMap TwistTag.E6 L * rootDiagUnit TwistTag.E6.tag a *
         (diagramMap TwistTag.E6 L)⁻¹ =
       rootDiagUnit TwistTag.E6.tag (fun i => a (TwistTag.E6.perm.symm i)) := by
-  rw [twistHom_id_eq_diagramMap_conj, twistHom_rootDiagUnit_eq]
+  rw [E6SignedGraph.conjP_eq_twistHom, twistHom_rootDiagUnit_eq]
   congr 1
 
 private theorem diagramMap_conj_mem_twistedFixedGroup
@@ -86,7 +77,7 @@ private theorem diagramMap_conj_mem_twistedFixedGroup
     group
   rw [mem_twistedFixedGroup_iff_twistHom]
   refine ⟨?_, ?_⟩
-  · rw [twistHom_id_eq_diagramMap_conj]
+  · rw [E6SignedGraph.conjP_eq_twistHom]
     exact twistHom_mem_adjointGroup TwistTag.E6 L (RingHom.id L) hy_adj
   · rw [map_mul, map_mul, map_inv, hP, hy_fix]
 

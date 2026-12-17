@@ -25,7 +25,7 @@ theorem idU3L2_of_moufang (hM : Str86Moufang) (hO : Str86Orders)
     obtain ⟨N, hN, ⟨f⟩⟩ := f112_exists_normal_iso_psu3_left hF hk hFc hSU3
     exact ⟨N, hN, ⟨f⟩⟩
   have hsimple2 : IsSimpleGroup (oTwoQuot ↥L2) :=
-    CFSG.Quasithin.S1421NS.isSimpleGroup_of_isL2Quot (by omega) hm
+    Rq.Track.isSimpleGroup_oTwoQuot_of_isL2Quot (by omega) hm
   have hN2 : HasNormalCopy (Subconst (L2 ⊔ bigB L1 L2 S) (L1 ⊔ bigB L1 L2 S))
       (Matrix.ProjectiveSpecialLinearGroup (Fin 2) (GaloisField 2 (2 * k))) := by
     obtain ⟨N, hN, ⟨f⟩⟩ := f112_exists_normal_iso_oTwoQuot_right hF.toW hsimple2

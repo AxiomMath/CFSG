@@ -4,6 +4,8 @@ public import Certificates.Data.Kernel.LocalQT.RankB
 public import CFSG.Certificates.Kernel.LocalQTEnumWProved
 public import CFSG.Certificates.Kernel.LocalQTRankCheckProved
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Lin2.Defs
+import CFSG.Init.Core
+import CFSG.Init.Data.Nat.Basic
 
 public section
 
@@ -13,7 +15,7 @@ open CFSG.KC.Ord CFSG.KC.LQT.S CFSG.KC.LQT.L CFSG.KC.LQT.PW CFSG.KC.LQT.BC
 open CFSG.KC.LQT.PP CFSG.KC.LQT.BW CFSG.KC.LQT.BT CFSG.KC.LQT.RW CFSG.KC.LQT.RF CFSG.KC.LQT.RB
 open CFSG.KC.LQT.BW.Pf CFSG.KC.LQT.BW.Cl CFSG.KC.LQT.RW.Pf
 open CFSG.QuasithinUnique.K1.SporadicPerm
-open CFSG.KC.LQT.P (letB impB allL anyL orB_iff andB_iff notB_iff impB_iff beq_iff blt_iff letB_eq)
+open CFSG.KC.LQT.P (letB impB allL anyL orB_iff andB_iff notB_iff impB_iff)
 
 theorem rowW_eq (w x k : Nat) : rowW w x k = (x >>> (64 * w * k)) &&& (2 ^ (64 * w) - 1) := by
   have e : Nat.shiftLeft 1 (64 * w) = 2 ^ (64 * w) := by
@@ -46,22 +48,11 @@ theorem fieldT_eq {W N R x : Nat} {T : Nat → Nat} (hR : N ≤ 64 * R)
 
 theorem rowsOK_spec {W N R x : Nat} {T : Nat → Nat} (h : rowsOK W N R x T = true) :
     N ≤ 64 * R ∧ ∀ r < R, T r = rowW W x r := by
-  rw [rowsOK, andB_eq, Bool.and_eq_true] at h
+  rw [rowsOK, Misc.E6Std.andB_eq', Bool.and_eq_true] at h
   refine ⟨Nat.le_of_ble_eq_true h.1, fun r hr => ?_⟩
   have := allR_true h.2 r hr
   rw [Nat.zero_add] at this
-  exact P.beq_iff.1 this
-
-theorem allL_lt {W : Nat} {l : List Nat} (h : allL l (fun x => Nat.blt x (Nat.shiftLeft 1 W)) = true) :
-    ∀ x ∈ l, x < 2 ^ W := by
-  rw [allL_eq, List.all_eq_true] at h
-  intro x hx
-  have := h x hx
-  rw [Nat.blt_eq] at this
-  have e : Nat.shiftLeft 1 W = 2 ^ W := by
-    change 1 <<< W = 2 ^ W
-    rw [Nat.shiftLeft_eq, Nat.one_mul]
-  rwa [e] at this
+  exact beq_eq_true.1 this
 
 theorem field_code {W N R C : Nat} {T : Nat → Nat} {l : List Nat} (hrow : rowsOK W N R C T = true)
     (hC : C = codeK W l) (hl : ∀ x ∈ l, x < 2 ^ W) (hlen : N ≤ l.length) {i : Nat} (hi : i < N) :
@@ -81,7 +72,7 @@ open CFSG.KC.Ord CFSG.KC.LQT.S CFSG.KC.LQT.L CFSG.KC.LQT.PW CFSG.KC.LQT.BC
 open CFSG.KC.LQT.PP CFSG.KC.LQT.BW CFSG.KC.LQT.BT CFSG.KC.LQT.RW CFSG.KC.LQT.RF
 open CFSG.KC.LQT.BW.Pf CFSG.KC.LQT.BW.Cl CFSG.KC.LQT.RW.Pf CFSG.KC.LQT.RB.Pf
 open CFSG.QuasithinUnique.K1.SporadicPerm CFSG.QuasithinUnique.Lin2
-open CFSG.KC.LQT.P (letB impB allL anyL orB_iff andB_iff notB_iff impB_iff beq_iff blt_iff letB_eq)
+open CFSG.KC.LQT.P (letB impB allL anyL orB_iff andB_iff notB_iff impB_iff)
 
 theorem rankB_sound_proved {n w : Nat} (hw : n ≤ 2 ^ w) (W : Nat) (B ta tb : List Nat)
     (prog qp : List (Nat × Nat)) (d k fuel dd zi K L PK CK RP RC : Nat) (PT CT : Nat → Nat)
@@ -94,14 +85,14 @@ theorem rankB_sound_proved {n w : Nat} (hw : n ≤ 2 ^ w) (W : Nat) (B ta tb : L
         (qp.map fun p => (slpTabsA ta.toArray tb.toArray prog)[p.2]!) fuel).2.1
       (bfsEnumB n B (qp.map fun p => (slpTabsA ta.toArray tb.toArray prog)[p.1]!)
         (qp.map fun p => (slpTabsA ta.toArray tb.toArray prog)[p.2]!) fuel).2.2 k := by
-  rw [rankBH, andB_eq, andB_eq, andB_eq, Bool.and_eq_true, Bool.and_eq_true,
+  rw [rankBH, Misc.E6Std.andB_eq', Misc.E6Std.andB_eq', Misc.E6Std.andB_eq', Bool.and_eq_true, Bool.and_eq_true,
     Bool.and_eq_true] at h
   obtain ⟨hta, htb, hso, hR⟩ := h
   obtain ⟨hlen, hrep⟩ := slpW_rep hw hta htb hso
   generalize slpTabsA ta.toArray tb.toArray prog = T at hlen hrep ⊢
   generalize slpW n w (codeK w ta) (codeK w tb) prog = R at hlen hrep hR
   dsimp only at hR
-  rw [andB_eq, Bool.and_eq_true] at hR
+  rw [Misc.E6Std.andB_eq', Bool.and_eq_true] at hR
   obtain ⟨hqp, hBE⟩ := hR
   rw [rankBE] at hBE
   dsimp only at hBE
@@ -118,10 +109,10 @@ theorem rankB_sound_proved {n w : Nat} (hw : n ≤ 2 ^ w) (W : Nat) (B ta tb : L
   rw [hcnt] at hRP hRC hzi hzz hcen hcov
   rw [← hsz] at hp
   have hPK' : PK = codeK W E.1.par.reverse := by
-    rw [P.beq_iff, revOn_eq, List.append_nil] at hPK
+    rw [beq_eq_true, revOn_eq, List.append_nil] at hPK
     exact hPK
   have hCK' : CK = codeK W E.1.cl.reverse := by
-    rw [P.beq_iff, revOn_eq, List.append_nil] at hCK
+    rw [beq_eq_true, revOn_eq, List.append_nil] at hCK
     exact hCK
   have hparlt : ∀ x ∈ E.1.par.reverse, x < 2 ^ W := fun x hx =>
     allL_lt hpar x (List.mem_reverse.1 hx)
@@ -157,14 +148,14 @@ theorem rankB_sound_proved {n w : Nat} (hw : n ≤ 2 ^ w) (W : Nat) (B ta tb : L
   apply rankCheck_of_parts (zi := zi) (K := K) (L := L) (g := qp.length) (gi := qp.length)
     (par := X.2.1) (cl := X.2.2) (mul := mulT W qp.length X.1.size PT CT)
     (fun i hi k hk => by rw [hmT, (hmul i k hi hk).1]; exact ⟨rfl, (hmul i k hi hk).2⟩)
-  · exact P.blt_iff.1 hzi
-  · rw [notB_eq, Bool.not_eq_true', ← Bool.not_eq_true] at hz0
-    exact fun e => hz0 (P.beq_iff.2 e)
-  · exact P.beq_iff.1 hzz
+  · exact blt_eq_true.1 hzi
+  · rw [Cov.Parse.notB_eq', Bool.not_eq_true', ← Bool.not_eq_true] at hz0
+    exact fun e => hz0 (beq_eq_true.2 e)
+  · exact beq_eq_true.1 hzz
   · intro i hi
     have := allR_true hcen i hi
     rw [Nat.zero_add] at this
-    exact P.beq_iff.1 this
+    exact beq_eq_true.1 this
   · rw [lenA_eq] at hcov
     exact Nat.le_of_ble_eq_true hcov
   · exact hp

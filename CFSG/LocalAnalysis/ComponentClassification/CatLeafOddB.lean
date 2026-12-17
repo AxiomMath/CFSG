@@ -7,6 +7,7 @@ public import CFSG.LieType.Chevalley.OddE6AllInvolutionComponents
 public import CFSG.LieType.Chevalley.OddE7AllInvolutionComponents
 public import CFSG.LieType.Chevalley.OddExceptionalOuterTwoRank
 public import CFSG.LieType.Chevalley.OddTrialityAllInvolutionComponents
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -120,7 +121,7 @@ theorem fixedTwoComponentsQuasisimple_psl_two {S : Type} [Group S] [Finite S] [I
     hcard ▸ CatalogueBLinearTwoLocal.odd_rank_one_admissible_card p f hodd hadm
   let ψ : S ≃* coordinateG (GaloisField p f) :=
     θ.trans (CatalogueBLinearTwoModel.pslModelEquivCoordinateG p f)
-  have hκ := mulAut_conj_injective_of_simple hna
+  have hκ := conj_injective_of_simple hna
   have hF : GeneralizedFitting.subgroup (MulAut S) = (MulAut.conj : S →* MulAut S).range := by
     rw [← generalizedFitting_eq_componentClassification]
     exact generalizedFitting_mulAut_eq_range hna

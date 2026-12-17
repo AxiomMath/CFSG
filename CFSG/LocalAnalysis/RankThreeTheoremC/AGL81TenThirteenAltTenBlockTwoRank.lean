@@ -5,6 +5,7 @@ import CFSG.LocalAnalysis.RankThreeTheoremC.AGL81TenThirteenAltTenUnique
 import CFSG.LargeExtraspecial.S5Comp
 import CFSG.LocalAnalysis.SectionRank.SubgroupRank
 public import CFSG.Assembly.Subnormal
+import CFSG.Shared.Assembly.Subnormal
 
 public section
 
@@ -50,7 +51,7 @@ theorem isTwoPrimeComponent_map_conj {X L : Subgroup G} (hL : IsTwoPrimeComponen
   refine ⟨hX ▸ Subgroup.map_mono hL.le, hX ▸ hL.subnormal.map _, ?_, ?_⟩
   · rw [← Subgroup.map_commutator, hL.perfect]
   · rw [barM_map_conj hL.le htX]
-    exact CFSG.LargeExtraspecial.S5.isComponentOf_map_conj hL.component (Subgroup.mem_top _)
+    exact CGT.Foote82.BranchAAux.isComponentOf_conj hL.component (Subgroup.mem_top _)
 
 theorem eq_of_barM_eq {X L₁ L₂ : Subgroup G} (h₁ : IsSubnormal L₁ X) (h₂ : IsSubnormal L₂ X)
     (hp₁ : ⁅L₁, L₁⁆ = L₁) (hp₂ : ⁅L₂, L₂⁆ = L₂) (h₁X : L₁ ≤ X) (h₂X : L₂ ≤ X)
@@ -124,7 +125,7 @@ theorem four_le_pRank_of_two_blocks_of_inf {X L : Subgroup G} (hL : IsTwoPrimeCo
   set L' := L.map (MulAut.conj t).toMonoidHom with hL'
   have hL'c := isTwoPrimeComponent_map_conj hL htX
   have hne := barM_map_conj_ne hL htX htL
-  have hcomm := CFSG.LargeExtraspecial.S5.commute_of_isComponentOf_ne hL.component
+  have hcomm := UniquenessCase.PartTwo.s15_semiBot_commute_of_isComponentOf_ne hL.component
     hL'c.component hne
   set E' := E.map (MulAut.conj tb).toMonoidHom with hE'
   have hE'L : E' ≤ barM X L' := by
@@ -202,7 +203,7 @@ theorem four_le_pRank_of_two_blocks {X L : Subgroup G} (hL : IsTwoPrimeComponent
     (hE9 : Nat.card E = 3 ^ 2)
     (hEC : E ⊓ Subgroup.centralizer (barM X L : Set (↥X ⧸ CFSG.pCore 2 ↥X)) = ⊥) :
     4 ≤ Open.pRank 3 X := by
-  have hcomm := CFSG.LargeExtraspecial.S5.commute_of_isComponentOf_ne hL.component
+  have hcomm := UniquenessCase.PartTwo.s15_semiBot_commute_of_isComponentOf_ne hL.component
     (isTwoPrimeComponent_map_conj hL htX).component (barM_map_conj_ne hL htX htL)
   refine four_le_pRank_of_two_blocks_of_inf hL htX htL hEL hE hE9 ?_
   rw [eq_bot_iff, ← hEC]

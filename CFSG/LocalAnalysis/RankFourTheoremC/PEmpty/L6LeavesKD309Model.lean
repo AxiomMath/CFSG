@@ -270,3 +270,14 @@ theorem rank_ge_twelve {w : Wr} (hc : w.c = 0)
   omega
 
 end CFSG.LocalAnalysis.RankFourTheoremC.PEmpty.KD309
+
+end
+
+namespace CFSG.LocalAnalysis.RankFourTheoremC.PEmpty.KD309.Wr
+
+public theorem pow_c (w : Wr) (n : ℕ) : (w ^ n).c = n • w.c := by
+  induction n with
+  | zero => simp
+  | succ n ih => rw [pow_succ, mul_c, ih, succ_nsmul]
+
+end CFSG.LocalAnalysis.RankFourTheoremC.PEmpty.KD309.Wr

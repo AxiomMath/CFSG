@@ -31,8 +31,6 @@ theorem kMat :
     Nat.beq MM (packL 484 (mapL (fun a => packL 22 a.toList) n6RowArr.toList)) = true := by
   quickRfl
 
-theorem kRow : shapeL 22 (pw2 22) n6RowArr.toList = true := by quickRfl
-
 theorem kSize : Nat.beq n6RowArr.size 17 = true := by quickRfl
 
 theorem kTab : tabOK TT mat 17 = true := by quickRfl

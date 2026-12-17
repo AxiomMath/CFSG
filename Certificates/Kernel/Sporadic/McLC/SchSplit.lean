@@ -3,15 +3,13 @@ module
 public import Certificates.Data.Kernel.Spor.PChain
 public import CFSG.Certificates.Kernel.Spor.Loops
 public import CFSG.Certificates.Kernel.BfsPinBaseSound
+import CFSG.Certificates.Kernel.Spor.PackFld
 
 public section
 
 namespace CFSG.KS.PC
 
 open CFSG.KC.Enum
-
-theorem strictB_eqPC (y : Nat) (k : Nat → Bool) : strictB y k = k y := by
-  cases y <;> rfl
 
 theorem schSlK_split {L : Nat → Nat → Nat} {B : Nat → Nat} {NL : Nat}
     {PTS POS PAR LAB : Nat → Nat → Nat} {CNT QB : Nat → Nat} {Q : List Nat} {m i : Nat}
@@ -20,7 +18,7 @@ theorem schSlK_split {L : Nat → Nat → Nat} {B : Nat → Nat} {NL : Nat}
     (h2 : schSlK L B NL PTS POS PAR LAB CNT QB Q m i lo' b = true) :
     schSlK L B NL PTS POS PAR LAB CNT QB Q m i lo (a + b) = true := by
   unfold schSlK at h1 h2 ⊢
-  rw [strictB_eqPC] at h1 h2 ⊢
+  rw [PackFld.strictB_eqP] at h1 h2 ⊢
   refine CFSG.KC.BfsPin.allN_intro fun d hd => ?_
   by_cases hda : d < a
   · exact CFSG.KS.allN_spec h1 d hda

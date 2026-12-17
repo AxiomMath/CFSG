@@ -1,6 +1,8 @@
 module
 
 public import CFSG.Certificates.Kernel.Th.S.BigS
+import CFSG.Init.Data.Nat.Basic
+import CFSG.Init.Prelude
 
 public section
 
@@ -9,12 +11,6 @@ open CFSG.KC.Th CFSG.KC.Th.BigS
 local notation "ℕ" => Nat
 
 namespace CFSG.KC.Th.Spec.SylowPc
-
-private theorem pcStrictN_eq (y : ℕ) (k : ℕ → ℕ) : CFSG.KC.Loop.strictN y k = k y := by
-  cases y <;> rfl
-
-private theorem pc_andB_eq_true {a b : Bool} : andB a b = true ↔ a = true ∧ b = true := by
-  cases a <;> cases b <;> simp [andB]
 
 private theorem pc_boolRec_ne_zero {a v : ℕ} {g : Bool} (ha : a = 0)
     (h : Bool.rec (motive := fun _ => ℕ) a v g ≠ 0) : g = true := by
@@ -32,23 +28,6 @@ private theorem pc_shl (x : ℕ) : Nat.shiftLeft x 8 = 256 * x := by
   change x <<< 8 = 256 * x
   rw [Nat.shiftLeft_eq]
   exact Nat.mul_comm x 256
-
-private theorem pc_beq_true {a b : ℕ} (h : a = b) : Nat.beq a b = true := by
-  subst h
-  exact Nat.beq_refl a
-
-private theorem pc_beq_false {a b : ℕ} (h : a ≠ b) : Nat.beq a b = false := by
-  cases hb : Nat.beq a b with
-  | false => rfl
-  | true => exact (h (by simpa using hb)).elim
-
-private theorem pc_blt_true {a b : ℕ} (h : a < b) : Nat.blt a b = true := by
-  simpa using h
-
-private theorem pc_blt_false {a b : ℕ} (h : ¬ a < b) : Nat.blt a b = false := by
-  cases hb : Nat.blt a b with
-  | false => rfl
-  | true => exact (h (by simpa using hb)).elim
 
 private noncomputable def pcGuard (RB PW : ℕ → ℕ) (c rm ONE PR n p pb : ℕ) (S x : ℕ) : Bool :=
   andB (Nat.blt 0 S) (andB (Nat.blt (Nat.land (S - 1) 255) n)
@@ -78,7 +57,7 @@ private theorem pcInner_succ (RB PW : ℕ → ℕ) (c rm ONE PR n p pb k J S : �
   have e : pcInner RB PW c rm ONE PR n p pb (k + 1) J S =
       CFSG.KC.Loop.strictN (pcRaw RB PW c rm ONE PR n p pb S (bitsN J 0 (Nat.mul n pb)))
         (pcInner RB PW c rm ONE PR n p pb k (Nat.shiftRight J (Nat.mul n pb))) := rfl
-  rw [e, pcStrictN_eq]
+  rw [e, KS.Ord.strictN_eqO]
 
 private noncomputable def pcInstrs (w : ℕ) : ℕ → ℕ → List ℕ
   | 0, _ => []
@@ -104,7 +83,7 @@ private theorem pcRunPc_cons (RB PW : ℕ → ℕ) (c rm ONE PR n p pb C : ℕ) 
       CFSG.KC.Loop.strictN
         (pcInner RB PW c rm ONE PR n p pb (Nat.land C 255) (Nat.shiftRight C 8) S)
         (runPc RB PW c rm ONE PR n p pb Cs) := rfl
-  rw [e, pcStrictN_eq]
+  rw [e, KS.Ord.strictN_eqO]
 
 private theorem pcRunPc_eq (RB PW : ℕ → ℕ) (c rm ONE PR n p pb : ℕ) :
     ∀ (Cs : List ℕ) (S : ℕ), runPc RB PW c rm ONE PR n p pb Cs S =
@@ -124,7 +103,7 @@ private theorem pcGuard_iff (RB PW : ℕ → ℕ) (c rm ONE PR n p pb S x : ℕ)
       (0 < S ∧ (S - 1) % 256 < n ∧ (S - 1) / 256 < n ∧
         pcRelOK RB PW c rm ONE PR n p pb ((S - 1) % 256) ((S - 1) / 256) x = true) := by
   unfold pcGuard
-  simp only [pc_andB_eq_true, Nat.blt_eq, pc_land, pc_shr]
+  simp only [stAndB, Nat.blt_eq, pc_land, pc_shr]
 
 private theorem pc_ne_zero {RB PW : ℕ → ℕ} {c rm ONE PR n p pb S x : ℕ}
     (h : pcRaw RB PW c rm ONE PR n p pb S x ≠ 0) :
@@ -139,7 +118,7 @@ private theorem pcRaw_v1 {RB PW : ℕ → ℕ} {c rm ONE PR n p pb S x : ℕ} (h
     pcRaw RB PW c rm ONE PR n p pb S x = S + 256 := by
   have hg := (pcGuard_iff RB PW c rm ONE PR n p pb S x).2 ⟨h0, ha, hb, hr⟩
   have hbe : Nat.beq (Nat.succ (Nat.shiftRight (S - 1) 8)) n = false :=
-    pc_beq_false (by rw [pc_shr]; omega)
+    SlpM.chk_beq_false (by rw [pc_shr]; omega)
   unfold pcRaw
   rw [hg, hbe]
 
@@ -150,9 +129,9 @@ private theorem pcRaw_v2 {RB PW : ℕ → ℕ} {c rm ONE PR n p pb S x : ℕ} (h
     pcRaw RB PW c rm ONE PR n p pb S x = 1 + n := by
   have hg := (pcGuard_iff RB PW c rm ONE PR n p pb S x).2 ⟨h0, ha, hb, hr⟩
   have hbe : Nat.beq (Nat.succ (Nat.shiftRight (S - 1) 8)) n = true :=
-    pc_beq_true (by rw [pc_shr]; omega)
+    beq_t (by rw [pc_shr]; omega)
   have hlt : Nat.blt (Nat.succ (Nat.land (S - 1) 255)) n = false :=
-    pc_blt_false (by rw [pc_land]; omega)
+    blt_false (by rw [pc_land]; omega)
   unfold pcRaw
   rw [hg, hbe, hlt]
 
@@ -164,9 +143,9 @@ private theorem pcRaw_v3 {RB PW : ℕ → ℕ} {c rm ONE PR n p pb S x : ℕ} (h
       1 + ((S - 1) % 256 + 1) + 256 * ((S - 1) % 256 + 1) := by
   have hg := (pcGuard_iff RB PW c rm ONE PR n p pb S x).2 ⟨h0, ha, hb, hr⟩
   have hbe : Nat.beq (Nat.succ (Nat.shiftRight (S - 1) 8)) n = true :=
-    pc_beq_true (by rw [pc_shr]; omega)
+    beq_t (by rw [pc_shr]; omega)
   have hlt : Nat.blt (Nat.succ (Nat.land (S - 1) 255)) n = true :=
-    pc_blt_true (by rw [pc_land]; omega)
+    blt_t (by rw [pc_land]; omega)
   unfold pcRaw
   rw [hg, hbe, hlt]
   show 1 + (Nat.succ (Nat.land (S - 1) 255) + Nat.shiftLeft (Nat.succ (Nat.land (S - 1) 255)) 8) = _

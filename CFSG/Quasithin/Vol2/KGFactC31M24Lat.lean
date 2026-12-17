@@ -47,7 +47,7 @@ theorem card_normalizer_of_radical
       (Nat.card (Subgroup.normalizer (R : Set A)) = 1024 ∧ Nat.card R = 1024) := by
   obtain ⟨e⟩ := hA
   have hcA : Nat.card A = 244823040 := by
-    rw [Nat.card_congr e.toEquiv, CFSG.Sporadic.Schreier.m24_card]
+    rw [Nat.card_congr e.toEquiv, CFSG.Sporadic.Mathieu.card_M24]
   obtain ⟨T, hT, hTX⟩ := exists_sylow_le hcA hX
   rcases CFSG.QuasithinUnique.Ch1.SporLat.M24.m24_overgroups (X := A)
       CFSG.QuasithinUnique.Ch1.SporLat.M24.m24Lat_of_cert ⟨e⟩ hT (hTX.trans hXN) with

@@ -9,6 +9,10 @@ import CFSG.GH74.GLS.Stage2.Signalizer.Ivk8P2S4L4Aux
 import CFSG.GH74.GLS.Stage2.Signalizer.Ivk8P2S3B
 public import CFSG.GH74.GLS.Stage2.Signalizer.Ivk8K0Odd
 import CFSG.GH74.GLS.Stage2.Bender.Thm1.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.GroupTheory.Solvable
+import CFSG.Shared.GH74.GLS.Stage2.Signalizer.Odd87SubSec31Two
+import CFSG.Shared.GH74.GLS.Stage2.Signalizer.Odd87TwoCov
 
 public section
 
@@ -37,11 +41,11 @@ theorem cfg_basic (h171 : Prop17_1) (hL31 : Lemma31Narrow) (h183 : Lemma18_3a) {
   have h3 := h183 G z k S M p E t hctx X hXv hXM hXG J hJ
   have hJz : ⁅J, zpowers z⁆ = J := h3.2.1
   have hJZ : ⁅J, omega1Z p (Op p M)⁆ = J := h3.2.2
-  refine ⟨hJz, P2S4.mem_normalizer_of_commutator_eq hJz, hJZ, ?_⟩
+  refine ⟨hJz, z_mem_normalizer_of_comm hJz, hJZ, ?_⟩
   intro v hv hodd
   have hzX : z ∈ normalizer (X : Set G) := hXv z hzV
   have hVX : Vof M E ≤ normalizer (X : Set G) := fun v hv => hXv v hv
-  have hJq : IsQuasisimple ↥J := P2S3.quasisimple_of_isCompIn hJ
+  have hJq : IsQuasisimple ↥J := K0.quasisimple_of_isCompIn hJ
   have hnebot : ∀ D : Subgroup G, IsQuasisimple ↥D → D ≠ ⊥ := fun D hD =>
     (Subgroup.nontrivial_iff_ne_bot D).mp (CFSG.LocalCores.isQuasisimple_nontrivial hD)
   set H : Subgroup G := X ⊔ Vof M E ⊔ zpowers z with hH
@@ -61,7 +65,7 @@ theorem cfg_basic (h171 : Prop17_1) (hL31 : Lemma31Narrow) (h183 : Lemma18_3a) {
     · exact hXG h
   have hno3 : ∀ K₁ K₂ K₃ : Subgroup ↥H, IsComponent K₁ → IsComponent K₂ → IsComponent K₃ →
       K₁ = K₂ ∨ K₁ = K₃ ∨ K₂ = K₃ := fun K₁ K₂ K₃ h₁ h₂ h₃ =>
-    P2S3.comps_le_two hL31 hS2 hHtop hzH h₁ h₂ h₃
+    L182.comps_le_two hL31 hS2 hHtop hzH h₁ h₂ h₃
   exact P2S3.mem_normalizer_of_odd hno3 (P2S4.isCompIn_of_normal hXH hHN hJ) (hVH hv) hodd
 
 theorem cfg_Z_facts (h171 : Prop17_1) (hL31 : Lemma31Narrow) (h183 : Lemma18_3a) {z : G}
@@ -74,7 +78,7 @@ theorem cfg_Z_facts (h171 : Prop17_1) (hL31 : Lemma31Narrow) (h183 : Lemma18_3a)
   obtain ⟨hMz, hz2', hz2, hp, hp2, hMc, hsimple, hzV, hVle, hZP, hZV, hZodd, hMZ, hZbot, hNZ, hEO,
     hZO⟩ := P2S4.CtxFacts.of_ctx h171 hctx
   obtain ⟨hJz, hzN, hJZ, hVN⟩ := cfg_basic h171 hL31 h183 hctx hXv hXM hXG hJ
-  have hq : IsQuasisimple ↥J := P2S3.quasisimple_of_isCompIn hJ
+  have hq : IsQuasisimple ↥J := K0.quasisimple_of_isCompIn hJ
   have hnebot : J ≠ ⊥ := fun h => by
     have := CFSG.LocalCores.isQuasisimple_nontrivial hq
     exact (Subgroup.nontrivial_iff_ne_bot J).mp this h
@@ -83,11 +87,6 @@ theorem cfg_Z_facts (h171 : Prop17_1) (hL31 : Lemma31Narrow) (h183 : Lemma18_3a)
   have h1 : ⁅omega1Z p (Op p M), J⁆ = ⊥ := Subgroup.commutator_eq_bot_iff_le_centralizer.mpr hle
   rw [Subgroup.commutator_comm, hJZ] at h1
   exact hnebot h1
-
-theorem cfg_odd_center (hMin : MinIndexL34) (hInv : InvSec)
-    {z : G} {k : Kind} {S : Subgroup G} (hS2 : Stage2Ctx G z k S) {J : Subgroup G}
-    (hq : IsQuasisimple ↥J) (hLie : IsL34Quotient ↥J) : Odd (Nat.card (center ↥J)) :=
-  odd_center_of_l34 hMin hq (fun x hx T _ _ hns hsec => hInv G z k S hS2 x hx T hns hsec) hLie
 
 theorem cfg_star (hMin : MinIndexL34) (hInv : InvSec)
     (hstar : KStarL34) (h171 : Prop17_1) (hL31 : Lemma31Narrow) (h183 : Lemma18_3a) {z : G}
@@ -103,8 +102,8 @@ theorem cfg_star (hMin : MinIndexL34) (hInv : InvSec)
     hZO⟩ := P2S4.CtxFacts.of_ctx h171 hctx
   have hS2 : Stage2Ctx G z k S := hctx.base.ctx.ctx
   obtain ⟨hJz, hzN, hJZ, hVN⟩ := cfg_basic h171 hL31 h183 hctx hXv hXM hXG hJ
-  have hq : IsQuasisimple ↥J := P2S3.quasisimple_of_isCompIn hJ
-  have hZc := cfg_odd_center hMin hInv hS2 hq hLie
+  have hq : IsQuasisimple ↥J := K0.quasisimple_of_isCompIn hJ
+  have hZc := P2S3.center_odd hMin hInv hS2 hq hLie
   have hnebot : J ≠ ⊥ := fun h => by
     have := CFSG.LocalCores.isQuasisimple_nontrivial hq
     exact (Subgroup.nontrivial_iff_ne_bot J).mp this h
@@ -126,17 +125,17 @@ theorem cfg_star (hMin : MinIndexL34) (hInv : InvSec)
     hZnc fun x hx => hle ⟨hZP hx, hZN hx⟩
   have hPz : ∀ x ∈ Op p M ⊓ normalizer (J : Set G), z * x = x * z := fun x hx =>
     (Subgroup.mem_centralizer_singleton_iff.1
-      (hMz ▸ Op_le p M hx.1 : x ∈ centralizer ({z} : Set G))).symm
+      (hMz ▸ Bender.Thm2.Op_le' p M hx.1 : x ∈ centralizer ({z} : Set G))).symm
   have hPnorm : ∀ y ∈ J, y * z = z * y →
       y ∈ normalizer ((Op p M ⊓ normalizer (J : Set G) : Subgroup G) : Set G) := fun y hy hyz =>
-    mem_normalizer_inf' (le_normalizer_Op p M (hMc' y hyz))
+    LocalAnalysis.WeakClosure81.seven_twelve_root_mem_normalizer_inf (Bender.Thm2.le_normalizer_Op' p M (hMc' y hyz))
       (Subgroup.le_normalizer (Subgroup.le_normalizer hy))
   obtain ⟨hp3, hU, h9, hninn⟩ :=
     star_J hstar hq hLie' hZc hzN hz2 hJz hp hp2 hPN hPp hPnc hPz hPnorm
   have hZp : IsPGroup p ↥(omega1Z p (Op p M)) := (isPGroup_Op p hp M).to_le hZP
   have hZz : ∀ x ∈ omega1Z p (Op p M), z * x = x * z := fun x hx =>
     (Subgroup.mem_centralizer_singleton_iff.1
-      (hMz ▸ Op_le p M (hZP hx) : x ∈ centralizer ({z} : Set G))).symm
+      (hMz ▸ Bender.Thm2.Op_le' p M (hZP hx) : x ∈ centralizer ({z} : Set G))).symm
   have hZnorm : ∀ y ∈ J, y * z = z * y →
       y ∈ normalizer ((omega1Z p (Op p M) : Subgroup G) : Set G) := fun y _ hyz =>
     hMZ (hMc' y hyz)

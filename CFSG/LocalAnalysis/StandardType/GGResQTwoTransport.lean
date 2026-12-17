@@ -839,7 +839,7 @@ theorem ggResQTwo_actual_core
     have hmem : φ (some i) ∈ ggAutomizer L Bs := by
       rw [hAL]; exact Subgroup.subset_closure ⟨i, rfl⟩
     exact ggResI_alpha_eq_zero hp2 (hφ (some i)) (hα2 (some i))
-      ((ggLin_fix_iff ι (φ (some i)) _).mp (ggResI_automizer_fix hxBs hLx _ hmem))
+      ((ggLin_fix_iff ι (φ (some i)) _).mp (ggResII_automizer_fix hxBs hLx _ hmem))
   have hnf : ¬ GGResIForkShape b CL CK := fun hf =>
     hFork (ggResI_forkDatum hWL hCL hCK hφ hL hK hsel hAL hAK hf)
   have hAV : (ggAutomizer L Bs ⊔ ggAutomizer K Bs).map (ggLin (p := 3) ι) =
@@ -1061,7 +1061,7 @@ theorem ggResQTwo_actual
     have hmem : φ (some i) ∈ ggAutomizer L Bs := by
       rw [hAL]; exact Subgroup.subset_closure ⟨i, rfl⟩
     exact ggResI_alpha_eq_zero (by decide : (3 : ℕ) ≠ 2) (hφ (some i)) (hα2 (some i))
-      ((ggLin_fix_iff ι (φ (some i)) _).mp (ggResI_automizer_fix hxBs hLx _ hmem))
+      ((ggLin_fix_iff ι (φ (some i)) _).mp (ggResII_automizer_fix hxBs hLx _ hmem))
   have hnf : ¬ GGResIForkShape b CL CK := fun hf =>
     hFork (ggResI_forkDatum hWL hCL hCK hφ hL hK hsel hAL hAK hf)
   let H : GGResIHyp 3 b ML CL MK CK g h α xv :=

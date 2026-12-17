@@ -32,16 +32,10 @@ import CFSG.LieType.SeitzGeneration.ExcPlaneBridge
 import CFSG.LieType.Simplicity.Basic
 import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.ONanParabAutIrrHom
 import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.ONanParabAutIrrXGen
-import CFSG.LocalAnalysis.AGLEmbedding.MSideAtFusion
-import CFSG.LocalAnalysis.AGLEmbedding.MSideAtInner
 import CFSG.LocalAnalysis.AGLEmbedding.OneSmallGEVCoreL34
-import CFSG.LocalAnalysis.AGLEmbedding.OneSmallGEVIbL34Cover
-import CFSG.LocalAnalysis.AGLEmbedding.OneSmallGEVIbL34Esc
 import CFSG.LocalAnalysis.AGLEmbedding.OneSmallGEVIbThreeMain
 import CFSG.LocalAnalysis.AGLEmbedding.OneSmallGEVIbThreePerf
 import CFSG.LocalAnalysis.AGLEmbedding.OneSmallGEVL34Ph6
-import CFSG.LocalAnalysis.AGLEmbeddingD2.McLaughlin.OrdinaryProofs.CommutatorFixed
-import CFSG.LocalAnalysis.AGLEmbeddingD2.McLaughlin.OrdinaryProofs.FixedPointsTwo
 import CFSG.LocalAnalysis.AGLEmbeddingD2.McLaughlin.PairSepAssembly
 import CFSG.LocalAnalysis.AGLEmbeddingD2.McLaughlin.TightPairAndPureRank.CoverCore
 import CFSG.LocalAnalysis.AGLEmbeddingD2.McLaughlin.TightPairAndPureRank.CoverPerfectFree
@@ -74,7 +68,6 @@ import CFSG.LocalAnalysis.UniquenessCase.PartOne.Section8.R69CenterApps
 import CFSG.LocalAnalysis.UniquenessCase.PartOne.Section8.SupDecomposition
 import CFSG.LocalAnalysis.UniquenessCase.PartOne.Section8.UpperCentralTwo
 import CFSG.Quasithin.Background.B69Core
-import CFSG.Quasithin.Background.E3
 import CFSG.Quasithin.Background.E3Nprime
 import CFSG.Quasithin.Background.E3Uniq
 import CFSG.Quasithin.Background.E4Solv
@@ -113,62 +106,51 @@ import CFSG.RankThree.PartTwo.Toolkit.M12Local
 import CFSG.RankThree.SteinbergR3EOrthogonalCoprimeCyclic
 import CFSG.Sporadic.ONOddCore.LiftHomCheckInputs
 import Certificates.Certificate1000
-import Certificates.Certificate1001
-import Certificates.Certificate1001Base
 import Certificates.Certificate1006
 import Certificates.Certificate1007
-import Certificates.Certificate1007Base
-import Certificates.Certificate1008
 import Certificates.Certificate1010
-import Certificates.Certificate1013
-import Certificates.Certificate1014
-import Certificates.Certificate1014Base
-import Certificates.Certificate1015
-import Certificates.Certificate1017
-import Certificates.Certificate1019
 import Certificates.Certificate16041
 import Certificates.Certificate2051
-import Certificates.Certificate2053
-import Certificates.Certificate2056
 import Certificates.Certificate2057
 import Certificates.Certificate2058
-import Certificates.Certificate2098
-import Certificates.Certificate2103
-import Certificates.Certificate2108
-import Certificates.Certificate2109
-import Certificates.Certificate2111
-import Certificates.Certificate2121
-import Certificates.Certificate2122
-import Certificates.Certificate2123
 import Certificates.Certificate2130
 import Certificates.Certificate2135
-import Certificates.Certificate2136
-import Certificates.Certificate2139
-import Certificates.Certificate2140
 import Certificates.Certificate2145
-import Certificates.Certificate2160
-import Certificates.Certificate2207
-import Certificates.Certificate2214
 import Certificates.Certificate2215
-import Certificates.Certificate2224
-import Certificates.Certificate2225
-import Certificates.Certificate2225Base
-import Certificates.Certificate2238
-import Certificates.Certificate2242
-import Certificates.Certificate2243
 import Certificates.Certificate2244
 import Certificates.Certificate2245
-import Certificates.Certificate2246
-import Certificates.Certificate2274
 import Certificates.Certificate2293
-import Certificates.Certificate2294
-import Certificates.Certificate2304
-import Certificates.Certificate2305
-import Certificates.Certificate2308
 import Certificates.Certificate2323
-import Certificates.Certificate3114
-import Certificates.Certificate3151
-import Certificates.Certificate3151Base
+import CFSG.Sporadic.HeldB.CertPBridgeCheckInputs
+import CFSG.Sporadic.ONOddCore.LiftCountInputs
+import CFSG.Sporadic.ONOddCore.LiftGraphInputs
+import CFSG.Sporadic.ONOddCore.LocalAutDataCheckInputs
+import CFSG.Sporadic.SuzOddCore.GammaStab
+import CFSG.Sporadic.SuzOddCore.RelabelCheckInputs
+import Certificates.Data.CFSGNative.Fi22.LH
+import Certificates.Data.CFSGNative.Fi23.Tr
+import Certificates.Kernel.MonsterB.Bridge3114
+import CFSG.Sporadic.Co2Schreier.KerCheckInputs
+import CFSG.Sporadic.Co2Schreier.QCheckInputs
+import CFSG.Sporadic.Fi23.InvCertInputs
+import CFSG.Sporadic.Schreier.Co1GenCheckInputs
+import CFSG.Sporadic.Schreier.Co1LiftCheckInputs
+import CFSG.Sporadic.Schreier.Co1LocalOrbitInputs
+import CFSG.Sporadic.Schreier.MathieuSylowAutM12Derivs
+import CFSG.Sporadic.Schreier.MathieuSylowAutM12Inputs
+import CFSG.Sporadic.Schreier.ONCheckR3EInputs
+import CFSG.Sporadic.Schreier.PairJ3Check
+meta import CFSG.Sporadic.Schreier.PairJ3Check
+import CFSG.Sporadic.Schreier.PairMcLTotal2Inputs
+import CFSG.Sporadic.SmallOddCore.HSWordBoundInputs
+import CFSG.Sporadic.SuzOddCore.OuterCheckInputs
+import CFSG.Sporadic.SuzOddCore.ThreeLocalCheckInputs
+meta import Certificates.Certificate2097
+meta import Certificates.Certificate2145
+import Certificates.Kernel.SporSch.HN.Pt2108
+meta import Certificates.Kernel.SporSch.HN.Pt2108
+import CFSG.Sporadic.Schreier.PairHeCheck
+meta import CFSG.Sporadic.Schreier.PairHeCheck
 
 public section
 
@@ -180,19 +162,9 @@ open CFSG.LocalAnalysis.UniquenessCase.UC22 (Data Bar2)
 open CFSG.LocalAnalysis.UniquenessCase.UC22.F08 (IsA6Z3 IsA7Z3 IsM22Z3)
 open CFSG.LocalAnalysis.RankThreeUC.SmallClassTwoGroups (IsExtraspecialExpP)
 
-private theorem covsmall_ZOf_eq_map {G : Type} [Group G] (Q : Subgroup G) :
-    ZOf Q = (Subgroup.center ↥Q).map Q.subtype := by
-  ext x
-  rw [ZOf, Subgroup.mem_inf, Subgroup.mem_map, Subgroup.mem_centralizer_iff]
-  constructor
-  · rintro ⟨hxQ, hx⟩
-    refine ⟨⟨x, hxQ⟩, Subgroup.mem_center_iff.mpr fun y => Subtype.ext (hx y y.2), rfl⟩
-  · rintro ⟨y, hy, rfl⟩
-    exact ⟨y.2, fun h hh => congrArg Subtype.val (Subgroup.mem_center_iff.mp hy ⟨h, hh⟩)⟩
-
 theorem card_ZOf_of_isExtraspecialExpP {G : Type} [Group G] [Finite G] {Q : Subgroup G}
     (hQ : IsExtraspecialExpP 3 1 ↥Q) : Nat.card (ZOf Q) = 3 := by
-  rw [covsmall_ZOf_eq_map]
+  rw [g211s_zof_eq]
   exact center_card_three_of_isExtraspecialExpP hQ
 
 theorem normalizer_le_of_ne_bot_of_gamma {G : Type} [Group G] [Finite G] {M Q A : Subgroup G}
@@ -210,7 +182,7 @@ theorem normalizer_le_of_ne_bot_of_gamma {G : Type} [Group G] [Finite G] {M Q A 
     CFSG.GroupTheory.isElemAbelian_of_card_prime hzcard
   have hrank : 1 ≤ CFSG.Open.pRank 3 A :=
     CFSG.SectionRank.le_pRank (p := 3) (by norm_num) hzA hel (by rw [hzcard]; norm_num)
-  exact (CFSG.HardMathSupport.Solomon.Proving.normalizer_le_glbCore (p := 3) (k := 1) hAQ
+  exact (GLTheoremB.MovingAround.Lemma1210.normalizer_le_GLBCore' (p := 3) (k := 1) hAQ
     hrank).trans hΓ
 
 private theorem covgweak_conjugate_center {Y : Type} [Group Y] (g : Y) :
@@ -250,12 +222,12 @@ private theorem covgweak_exists_sylow_bar {G : Type} [Group G] [Finite G] {L Q :
   let f : ↥Q →* Bar2 L := (QuotientGroup.mk' (CFSG.pCore 2 ↥L)).comp (Subgroup.inclusion hQL)
   have hf : Function.Injective f := injective_comp_subgroupOf_mk' hQL hQO2
   have hPb' : (Pb : Subgroup (Bar2 L)) = f.range :=
-    hPb.trans (range_comp_subgroupOf_mk' hQL).symm
+    hPb.trans (UC22.uc22r3e5c_bar2_map_range hQL).symm
   refine ⟨Pb, hPb', ?_⟩
   have h2 := card_center_map_eq_of_injective f hf
   rw [Subgroup.card_map_of_injective hf,
     ← Subgroup.card_map_of_injective (f := Q.subtype) Q.subtype_injective, hQZ, ← hPb'] at h2
-  rw [covsmall_ZOf_eq_map]
+  rw [g211s_zof_eq]
   exact h2
 
 theorem cover_weakClosure_local {G : Type} [Group G] [Finite G] {D : Data G} {L Q P X : Subgroup G}
@@ -296,13 +268,6 @@ private theorem covgquasi_le_center_of_card_le_two {H : Type} [Group H] [Finite 
   have hgt : g * t * g⁻¹ = t := congrArg Subtype.val (h1.trans h1'.symm)
   calc g * t = g * t * g⁻¹ * g := by group
     _ = t * g := by rw [hgt]
-
-private theorem covgquasi_pow_three {G : Type} [Group G] {Q : Subgroup G}
-    (hQ : IsExtraspecialExpP 3 1 ↥Q) (a : G) (ha : a ∈ Q) : a ^ 3 = 1 := by
-  unfold IsExtraspecialExpP at hQ
-  have := Monoid.pow_exponent_eq_one (⟨a, ha⟩ : Q)
-  rw [hQ.2.1] at this
-  exact congrArg Subtype.val this
 
 private theorem covgquasi_mem_commutator {H : Type} [Group H] [Finite H] (R : Subgroup H)
     [R.Normal] (hRc : R ≤ Subgroup.center H) (hR2 : Nat.card R ≤ 2)
@@ -453,8 +418,6 @@ private theorem covgquasi_exists_map {G : Type} [Group G] [Finite G] {D : Data G
       exact Subtype.ext (Subtype.ext h1)
     exact (Nat.card_le_card_of_injective _ hinj).trans (covgquasi_card_le h hLM h69 hsub hQ hQC)
 
-private theorem covgquasi_ZOf_le {G : Type} [Group G] (Q : Subgroup G) : ZOf Q ≤ Q := inf_le_left
-
 private theorem covgquasi_mk_mem_center {G : Type} [Group G] [Finite G] {L Q : Subgroup G}
     (hQL : Q ≤ L) (hQsyl : ∃ S : Sylow 3 ↥L, (S : Subgroup ↥L) = Q.subgroupOf L)
     (hQO2 : Q ⊓ pCoreOf 2 L = ⊥) (hQZ : Nat.card ((Subgroup.center ↥Q).map Q.subtype) = 3)
@@ -463,7 +426,7 @@ private theorem covgquasi_mk_mem_center {G : Type} [Group G] [Finite G] {L Q : S
       Subgroup.center (Bar2 L) := by
   obtain ⟨Pb, hPb, hcard⟩ := covgweak_exists_sylow_bar hQL hQsyl hQO2 hQZ
   rw [covgweak_center_eq_ZOf Pb hcard hY]
-  rw [covsmall_ZOf_eq_map] at hz
+  rw [g211s_zof_eq] at hz
   obtain ⟨c, hc, rfl⟩ := Subgroup.mem_map.mp hz
   let f : ↥Q →* Bar2 L := (QuotientGroup.mk' (CFSG.pCore 2 ↥L)).comp (Subgroup.inclusion hQL)
   refine ⟨?_, Subgroup.mem_centralizer_iff.mpr fun p hp => ?_⟩

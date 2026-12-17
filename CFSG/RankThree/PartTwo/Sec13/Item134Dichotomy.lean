@@ -12,6 +12,7 @@ import CFSG.RankThree.PartOne.S10.AmbientTheta
 import CFSG.RankThree.PartOne.S10.FiveSuccessorTheta
 import CFSG.RankThree.LocalRank.ThetaCoreQuotients
 import CFSG.LocalAnalysis.SectionRank.OddCover.DegreeThree
+import CFSG.Mathlib.GroupTheory.Nilpotent.LowerCentralSeries
 
 public section
 
@@ -20,10 +21,6 @@ namespace CFSG.RankThree.PartTwo.Sec13
 open CFSG CFSG.RankThree CFSG.RankThree.LocalRank CFSG.RankThree.PartTwo
 
 section Orders
-
-theorem card_eq_of_isTripleCover_six {X : Type*} [Group X]
-    (h : Sec4.IsTripleCover X (alternatingGroup (Fin 6))) : Nat.card X = 1080 :=
-  KFacts.KS14.card_eq_of_isExtOf_alternating_six h.isExtOf
 
 theorem not_isSLThreePiAt_two_pow {X : Type} [Group X] (hX : Nat.card X = 1080) {n : ℕ}
     (hn : 1 ≤ n) : ¬ Sec4.IsSLThreePiAt X (2 ^ n) := by
@@ -168,7 +165,7 @@ theorem dichotomy134 (h426 : Sec4.Item4_26ThetaA6) (h415 : Sec4.Item4_15)
   let eTJ : ↥T ≃* ↥J :=
     (T.equivMapOfInjective D.subtype D.subtype_injective).trans (MulEquiv.subgroupCongr hTJ)
   have hTA6 : Sec4.IsTripleCover (↥T ⧸ aschbacherSolvableCore 3 ↥T) (alternatingGroup (Fin 6)) :=
-    isTripleCover_of_mulEquiv (Sec14.quotThetaEquiv eTJ).symm htc
+    KFacts.KS14.isTripleCover_congr (Sec14.quotThetaEquiv eTJ).symm htc
   set dD : ↥D := ⟨d, Subgroup.mem_centralizer_singleton_iff.mpr rfl⟩ with hdD
   have hdDc : dD ∈ Subgroup.center ↥D := by
     rw [Subgroup.mem_center_iff]
@@ -251,9 +248,9 @@ theorem dichotomy134 (h426 : Sec4.Item4_26ThetaA6) (h415 : Sec4.Item4_15)
         _ = J ⊔ inSubgroup (aschbacherSolvableCore 3) K := by
           rw [Subgroup.map_sup, hTJ, hθmap]
     · obtain ⟨e⟩ := nonempty_quotTheta_equiv_of_eq_sup hTK₀ h1
-      exact isTripleCover_of_mulEquiv (Sec14.quotThetaEquiv eK)
-        (isTripleCover_of_mulEquiv e hTA6)
-  · exact absurd hn2 (not_isSLThreePiAt_two_pow (card_eq_of_isTripleCover_six hTA6) hn)
-  · exact Or.inr (isTripleCover_of_mulEquiv (Sec14.quotThetaEquiv eK) hON)
+      exact KFacts.KS14.isTripleCover_congr (Sec14.quotThetaEquiv eK)
+        (KFacts.KS14.isTripleCover_congr e hTA6)
+  · exact absurd hn2 (not_isSLThreePiAt_two_pow (Sec14.Res7DescFix.card_eq_of_isTripleCover_a6 hTA6) hn)
+  · exact Or.inr (KFacts.KS14.isTripleCover_congr (Sec14.quotThetaEquiv eK) hON)
 
 end CFSG.RankThree.PartTwo.Sec13

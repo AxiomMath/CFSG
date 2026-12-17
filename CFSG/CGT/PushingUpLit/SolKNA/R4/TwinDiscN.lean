@@ -125,7 +125,7 @@ theorem disc13N_of_thm4R (I : TwinDiscBaseR r n) (hT4 : Thm4RTwinBelow r n)
   have hP : Q3CL.PartIHypG Ω := partIHypGR s.core
   have hΩ : HypOmegaGen Ω := s.core.hyp
   obtain ⟨h2, hq, hA⟩ := setup_membersR s
-  have hzt : z * t = t * z := comm_zt hΩ hf
+  have hzt : z * t = t * z := Hat2A7S.twinFrame_comm_zt hΩ hf
   have hcsq : (t * z) * (t * z) = 1 := by
     calc (t * z) * (t * z) = t * (z * t) * z := by group
       _ = t * (t * z) * z := by rw [hzt]
@@ -154,7 +154,7 @@ theorem disc13N_of_thm4R (I : TwinDiscBaseR r n) (hT4 : Thm4RTwinBelow r n)
   have hNK : Subgroup.normalizer (K : Set Y) ≤
       Subgroup.normalizer (alphaOf (Subgroup.closure ({u, z} : Set Y)) : Set Y) := fun g hg =>
     hs.centralizer_le hf
-      (T7A.mem_centralizer_of_conj_eq (hf.hz.conj_eq (mem_normalizer_iff_conjSub_eq.mp hg)))
+      (HaradaParrott80.mem_centralizer_of_conj_eq (hf.hz.conj_eq (mem_normalizer_iff_conjSub_eq.mp hg)))
   obtain ⟨x, hxN, hx⟩ : ∃ x ∈ Subgroup.normalizer
       (alphaOf (Subgroup.closure ({u, z} : Set Y)) : Set Y), conjSub x K = J' := by
     by_cases hne : dComp Ω K = dstarComp Ω K
@@ -211,7 +211,7 @@ theorem disc14N_of_connR (I : TwinDiscBaseR r n) (s : SettingR r n R S t₀ K K'
   have hNK : Subgroup.normalizer (K : Set Y) ≤
       Subgroup.normalizer (alphaOf (Subgroup.closure ({u, z} : Set Y)) : Set Y) := fun g hg =>
     hs.centralizer_le hf
-      (T7A.mem_centralizer_of_conj_eq (hf.hz.conj_eq (mem_normalizer_iff_conjSub_eq.mp hg)))
+      (HaradaParrott80.mem_centralizer_of_conj_eq (hf.hz.conj_eq (mem_normalizer_iff_conjSub_eq.mp hg)))
   obtain ⟨x, hxN, hx⟩ : ∃ x ∈ Subgroup.normalizer
       (alphaOf (Subgroup.closure ({u, z} : Set Y)) : Set Y), conjSub x K = J' := by
     by_cases hne : dComp Ω K = dstarComp Ω K

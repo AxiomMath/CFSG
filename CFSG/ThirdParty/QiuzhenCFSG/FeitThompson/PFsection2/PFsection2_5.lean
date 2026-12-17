@@ -25,14 +25,6 @@ namespace CFSG.Section2
 
 universe u
 
-private theorem conjugateIn_symm {G : Type u} [Group G] {a b : G}
-    (h : conjugateIn a b) :
-    conjugateIn b a := by
-  rcases h with ⟨x, hx⟩
-  refine ⟨x⁻¹, ?_⟩
-  have hx' := congrArg (fun t : G => x⁻¹ * t * x) hx
-  simpa [conjBy, mul_assoc] using hx'.symm
-
 public theorem definition_2_5 {G : Type u} [Group G] [Finite G]
     (A : Set G) (L : Subgroup G) (H : G → Subgroup G)
     (h : Hypothesis2 A L H) (hAL : ∀ a ∈ A, a ∈ L)

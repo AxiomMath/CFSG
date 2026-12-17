@@ -11,6 +11,8 @@ public import CFSG.LieType.Multipliers.L34Upper
 public import CFSG.LocalAnalysis.ComponentClassification.GrSLitL34FactsBorel
 public import CFSG.LocalAnalysis.ComponentClassification.GrSLitL34FactsCoverAutBase
 public import CFSG.LocalAnalysis.ComponentClassification.GrSLitL34FactsRealDefs
+import CFSG.Certificates.Kernel.L34ScanSound
+import CFSG.Certificates.Kernel.Spor.PackFld
 
 public section
 
@@ -29,7 +31,7 @@ theorem pword_nil (G : ℕ → ℕ) (p : ℕ) : pword G [] p = p := rfl
 theorem pword_cons (G : ℕ → ℕ) (j : ℕ) (w : List ℕ) (p : ℕ) :
     pword G (j :: w) p = pword G w (pcomp 42 6 (mask 6) p (G j)) := by
   unfold pword
-  exact strictN_eq' _ _
+  exact QMdlK.strictN_q _ _
 
 theorem pword_spec (G : ℕ → ℕ) (tab : ℕ → Tab) :
     ∀ (w : List ℕ) (p : ℕ), Cn p → (∀ j ∈ w, Cn (G j) ∧ tab j = unpack 42 6 (G j)) →
@@ -38,15 +40,11 @@ theorem pword_spec (G : ℕ → ℕ) (tab : ℕ → Tab) :
   | [], p, hp, _ => ⟨hp, rfl⟩
   | j :: w, p, hp, h => by
     obtain ⟨hj, ht⟩ := h j List.mem_cons_self
-    rw [pword_cons, List.foldl_cons, ht, CFSG.KC.L34KSnd.comp_unpack' hp hj]
+    rw [pword_cons, List.foldl_cons, ht, KD.LQT.HO.comp_unp hp hj]
     exact pword_spec G tab w _ (CFSG.KC.BfsPin.canonK_pcomp hp hj)
       (fun j' hj' => h j' (List.mem_cons_of_mem j hj'))
 
-theorem szOK42 : szOK 42 6 = true := by decide +kernel
-
-theorem idTab42 : idTab 42 = unpack 42 6 (pidn 42 6) := CFSG.KC.L34KSnd.idTab_unpack' szOK42
-
-theorem cn_pidn : Cn (pidn 42 6) := CFSG.KC.L34KSnd.canon_pidn szOK42
+theorem cn_pidn : Cn (pidn 42 6) := CFSG.KC.L34KSnd.canon_pidn L34Scan.hsz42
 
 variable {G : ℕ → ℕ}
 
@@ -74,8 +72,23 @@ theorem yK_eq (hG : GensG G) (t : ℕ) {i : ℕ} (hi : i < 36) :
   obtain ⟨h2, e2⟩ := repK_eq hG hi
   refine ⟨CFSG.KC.BfsPin.canonK_pcomp h1 h2, ?_⟩
   unfold yTab yK
-  rw [e1, e2, CFSG.KC.L34KSnd.comp_unpack' h1 h2]
+  rw [e1, e2, KD.LQT.HO.comp_unp h1 h2]
 
 end CFSG.KC.L34W
 
 end
+
+namespace CFSG.KC.L34Aut
+open CFSG.KS
+open CFSG.KS.Raw
+open CFSG.KC.L34K
+open CFSG.KC.L34KSnd
+open CFSG.KC.L34W
+open CFSG.PSL3Four.Native
+
+public theorem _root_.CertificateChecks.KernelLC.L34Syl3.comm_eq {x g : Nat} (hx : Cn x) (hg : Cn g) :
+    (comp 42 (unpack 42 6 x) (unpack 42 6 g) == comp 42 (unpack 42 6 g) (unpack 42 6 x)) =
+      commPt 42 6 x g := by
+  rw [Bool.eq_iff_iff, beq_iff_eq, commPt_iff hx hg]
+
+end CFSG.KC.L34Aut

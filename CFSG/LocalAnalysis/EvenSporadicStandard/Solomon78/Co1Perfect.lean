@@ -4,8 +4,11 @@ public import CFSG.LocalAnalysis.EvenSporadicStandard.Solomon78.Data
 public import CFSG.LocalAnalysis.EvenSporadicStandard.TwoCo1.HypOnePerfectMat
 public import CFSG.Sporadic.Co1Block.TwoACent
 public import CFSG.Sporadic.Co1Block.TwoCCent
-public import Certificates.Certificate24510
-public import Certificates.Certificate24512
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import Certificates.Kernel.Co1B.C2044
+import Certificates.Kernel.Co1B.C2047
+import Certificates.Kernel.Co1B.C24510
+import Certificates.Kernel.Co1B.C24512
 
 public section
 
@@ -17,10 +20,10 @@ open Subgroup CFSG.Sporadic.Co1Schreier CFSG.Sporadic.Co1Block CFSG.Sporadic.Co1
 theorem aG_mem_commutator :
     aG ∈ ⁅(GA ⊓ Subgroup.centralizer ({aG} : Set GL24) : Subgroup GL24),
       (GA ⊓ Subgroup.centralizer ({aG} : Set GL24) : Subgroup GL24)⁆ := by
-  have hrepB := rep_brayElts (bidx := twoABray) rep_iotaA (centCheck_parts twoA_cent_check).1
+  have hrepB := rep_brayElts (bidx := twoABray) rep_iotaA (centCheck_parts CertificateChecks.KernelCo1B.C2044.twoA_cent_check).1
   have hBGK : ∀ g ∈ brayEltsG aG twoAD1 twoABray, g ∈ GA ⊓ Subgroup.centralizer {aG} :=
     fun g hg => twoAE_le (Subgroup.subset_closure hg)
-  obtain ⟨P, hPK, hP, hQ⟩ := exists_perfect_of_check hrepB hBGK Certificates.certificate24510
+  obtain ⟨P, hPK, hP, hQ⟩ := exists_perfect_of_check hrepB hBGK CertificateChecks.KernelCo1B.H24510.c24510
   have hQP : twoAQ ≤ P := by
     show Subgroup.closure (twoAQg '' {l | l < twoAQRows.length}) ≤ P
     rw [Subgroup.closure_le]
@@ -34,14 +37,14 @@ theorem aG_mem_commutator :
 theorem cG_mem_commutator :
     cG ∈ ⁅(GA ⊓ Subgroup.centralizer ({cG} : Set GL24) : Subgroup GL24),
       (GA ⊓ Subgroup.centralizer ({cG} : Set GL24) : Subgroup GL24)⁆ := by
-  have hrepB := rep_brayElts (bidx := twoCBray) rep_iotaC (centCheck_parts twoC_cent_check).1
+  have hrepB := rep_brayElts (bidx := twoCBray) rep_iotaC (centCheck_parts CertificateChecks.KernelCo1B.C2047.twoC_cent_check).1
   have hBGK : ∀ g ∈ brayEltsG cG twoCD1 twoCBray, g ∈ GA ⊓ Subgroup.centralizer {cG} :=
     fun g hg => twoCE_le (Subgroup.subset_closure hg)
-  obtain ⟨P, hPK, hP, hQ⟩ := exists_perfect_of_check hrepB hBGK Certificates.certificate24512
+  obtain ⟨P, hPK, hP, hQ⟩ := exists_perfect_of_check hrepB hBGK CertificateChecks.KernelCo1B.H24512.c24512
   have hQP : twoCQ ≤ P := by
     rw [twoCQ_eq, Subgroup.closure_le]
     rintro _ ⟨l, hl, rfl⟩
-    have hl' : l < twoCQRows.length := by rw [twoCQRows_length]; exact hl
+    have hl' : l < twoCQRows.length := by rw [CertificateChecks.KernelCo1B.C2047.qRows_len]; exact hl
     refine hQ _ ?_ _ (qRep_twoC l hl')
     rw [List.getD_eq_getElem _ _ hl']
     exact List.getElem_mem hl'
@@ -57,28 +60,6 @@ theorem mem_commutator_centralizer_GA (t : GA)
     t ∈ ⁅Subgroup.centralizer ({t} : Set GA), Subgroup.centralizer ({t} : Set GA)⁆ := by
   rw [← map_centralizer_GA, ← Subgroup.map_commutator] at h
   exact (Subgroup.mem_map_iff_mem GA.subtype_injective).1 h
-
-theorem mem_commutator_centralizer_of_isConj {Y : Type*} [Group Y] {w r : Y} (h : IsConj w r)
-    (hr : r ∈ ⁅Subgroup.centralizer ({r} : Set Y), Subgroup.centralizer ({r} : Set Y)⁆) :
-    w ∈ ⁅Subgroup.centralizer ({w} : Set Y), Subgroup.centralizer ({w} : Set Y)⁆ := by
-  obtain ⟨c, hc⟩ := isConj_iff.1 h
-  have hw : w = c⁻¹ * r * c := by rw [← hc]; group
-  set f : Y →* Y := (MulAut.conj c⁻¹).toMonoidHom with hf
-  have hfr : f r = w := by
-    show c⁻¹ * r * c⁻¹⁻¹ = w
-    rw [hw]
-    group
-  have hmap : (Subgroup.centralizer ({r} : Set Y)).map f ≤ Subgroup.centralizer ({w} : Set Y) := by
-    rintro _ ⟨y, hy, rfl⟩
-    refine Subgroup.mem_centralizer_singleton_iff.2 ?_
-    have hy' : y * r = r * y := Subgroup.mem_centralizer_singleton_iff.1 hy
-    show c⁻¹ * y * c⁻¹⁻¹ * w = w * (c⁻¹ * y * c⁻¹⁻¹)
-    calc c⁻¹ * y * c⁻¹⁻¹ * w = c⁻¹ * (y * r) * c := by rw [hw]; group
-      _ = c⁻¹ * (r * y) * c := by rw [hy']
-      _ = w * (c⁻¹ * y * c⁻¹⁻¹) := by rw [hw]; group
-  have h2 := Subgroup.mem_map_of_mem f hr
-  rw [hfr, Subgroup.map_commutator] at h2
-  exact Subgroup.commutator_mono hmap hmap h2
 
 theorem perfectInvolutions_GA
     (h2B : a₁ ∈ ⁅Subgroup.centralizer ({a₁} : Set GA), Subgroup.centralizer ({a₁} : Set GA)⁆) :

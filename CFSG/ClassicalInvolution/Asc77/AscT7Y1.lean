@@ -133,7 +133,7 @@ theorem le_centralizer_e [IsSimpleGroup G] (hs : Hyp23Setting p f Ω K K' z)
   obtain ⟨i, hi, n, hn, rfl⟩ := exactCore_cover hcl he2 hetq ℓ hℓ
   refine Subgroup.mul_mem _ (exactCore_le_centralizer e L hi) ?_
   have hnO : n ∈ oddCoreOf (Subgroup.centralizer ({z} : Set G)) :=
-    oddCoreIn_le_of_isSubnormal (T7A.isSubnormal_centralizer hΩ hLΩ hzL) hn
+    oddCoreIn_le_of_isSubnormal (AscE184Sect.isSubnormal_member hΩ hLΩ hzL) hn
   have hnz : n * e = e * n :=
     commute_of_alphaOf_eq_bot (Subgroup.subset_closure (by simp)) hs.hz.ne_one hαA hnO
       (Subgroup.subset_closure (by simp))

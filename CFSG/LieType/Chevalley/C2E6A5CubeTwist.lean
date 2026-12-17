@@ -112,11 +112,6 @@ theorem diagE6GL_conj_yUnit
     diagE6GL * yUnit Tag.E6 K i c * diagE6GL⁻¹ = yUnit Tag.E6 K (TwistTag.E6.perm i) c :=
   (twistHom_id_eq _).symm.trans (twistHom_yUnit TwistTag.E6 K (RingHom.id K) i c)
 
-theorem perm_jA_val : ∀ t : Fin 5, (TwistTag.E6.perm (jA t)).val = (jA (Fin.rev t)).val := by
-  decide
-
-theorem perm_jA (t : Fin 5) : TwistTag.E6.perm (jA t) = jA (Fin.rev t) := Fin.ext (perm_jA_val t)
-
 theorem conj_mem_groupA
     {g : ModGL Tag.E6 K} (hg : g ∈ groupA) :
     diagE6GL * g * diagE6GL⁻¹ ∈ groupA := by

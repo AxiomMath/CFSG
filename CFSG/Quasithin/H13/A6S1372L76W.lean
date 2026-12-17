@@ -4,6 +4,7 @@ public import CFSG.Quasithin.EmptyFaithful.S152He8Facts
 public import CFSG.Quasithin.Background.GoldschmidtS146RBend1
 public import CFSG.Quasithin.Background.FFC4Real
 public import CFSG.Quasithin.H13.A6S1372L76B
+import CFSG.Shared.LocalAnalysis.QuasithinUnique.QTKECore
 
 public section
 
@@ -86,7 +87,7 @@ theorem exists_quotEquiv_tilde (hNS : ¬ LieModel G .PSp 3 2 1)
     exact ⟨⟨h, hhK⟩, Subtype.ext hx⟩
   have hker : κ.ker = CFSG.pCore 2 ↥K := by
     ext k
-    rw [MonoidHom.mem_ker, mem_pCore_iff, ← GoldS146R.inf_pCoreOf_eq_of_mem_cComp hK,
+    rw [MonoidHom.mem_ker, szN4_mem_pCore_iff, ← GoldS146R.inf_pCoreOf_eq_of_mem_cComp hK,
       Subgroup.mem_inf, and_iff_right k.2, S.mem_QH_iff_tilde hNS h13315 h1356two hH (hKH k.2)]
     exact Subtype.ext_iff.trans (A6Mod.secAct_eq_one_iff hHU hHV ⟨k, hKH k.2⟩)
   exact ⟨(QuotientGroup.quotientMulEquivOfEq hker.symm).trans
@@ -103,7 +104,7 @@ theorem exists_quotEquiv_of_realizes
     Nonempty ((↥K ⧸ CFSG.pCore 2 ↥K) ≃* D.Gam) := by
   obtain ⟨e₀⟩ := S.exists_quotEquiv_tilde hNS h13315 h1356two hH hK
   obtain ⟨π, hπ⟩ := hR
-  exact ⟨e₀.trans (MulEquiv.ofBijective π ⟨FFC.injective_of_faithful_sec hD hπ, hπ.1⟩).symm⟩
+  exact ⟨e₀.trans (MulEquiv.ofBijective π ⟨FFModel.RealizesVia.injective_of_faithful_on hD hπ, hπ.1⟩).symm⟩
 
 theorem L1_le_of_quotEquiv (hF : A318Facts) (h36 : A36ForSQTK)
     (h38 : A38ForSQTK) {H : Subgroup G} (hH : H ∈ S.Hz) {K : Subgroup G} (hK : K ∈ cComp H)

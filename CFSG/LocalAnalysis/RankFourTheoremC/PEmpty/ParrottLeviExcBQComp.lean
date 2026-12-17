@@ -72,7 +72,7 @@ theorem exists_indecomposable_dvd_card_levi [Finite K]
   induction I using Finset.strongInduction with
   | H I ih =>
     have hIne : I.Nonempty := by
-      rw [Finset.nonempty_iff_ne_empty]
+      rw [← Finset.ne_empty_iff_nonempty]
       rintro rfl
       rw [ParrottPA3.levi_empty, Subgroup.card_bot] at h
       exact hp.one_lt.ne' (Nat.dvd_one.mp h)

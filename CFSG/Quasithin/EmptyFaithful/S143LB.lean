@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.EmptyFaithful.S143LA
 public import CFSG.Quasithin.Background.B3ThreeCoh
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -65,10 +66,6 @@ theorem act_pi6 (σ : Equiv.Perm (Fin 6)) (w : ↥(U0 6)) :
 
 theorem n6ToV_apply (a : N6) : n6ToV a = pi6 ⟨n6ToU a, n6ToU_mem a⟩ := rfl
 
-private theorem zmod_two_add_self' (x : ZMod 2) : x + x = 0 := by
-  revert x
-  decide
-
 theorem n6ToV_act (σ : LG 6) (a : N6) : n6ToV (n6ActL σ a) = actL 6 Mod.ut0 σ (n6ToV a) := by
   rw [n6ToV_apply, n6ToV_apply, actL_apply, act_pi6, pi6_eq_iff]
   refine esub_of_const _ _ (Multiplicative.toAdd a.1 (σ.1⁻¹ 5)) fun i => ?_
@@ -76,7 +73,7 @@ theorem n6ToV_act (σ : LG 6) (a : N6) : n6ToV (n6ActL σ a) = actL 6 Mod.ut0 σ
   rw [n6Act_val]
   show _ = Multiplicative.toAdd a.1 (σ.1⁻¹ i) + Multiplicative.toAdd a.1 (σ.1⁻¹ 5) +
     Multiplicative.toAdd a.1 (σ.1⁻¹ 5)
-  rw [add_assoc, zmod_two_add_self', add_zero]
+  rw [add_assoc, two_add_self, add_zero]
   rfl
 
 theorem n6ToV_injective : Function.Injective n6ToV := by
@@ -118,12 +115,12 @@ theorem n6ToV_surjective : Function.Surjective n6ToV := by
         decide
       rw [this, add_zero]
     · rw [toAdd_ofAdd]
-      exact zmod_two_add_self' _
+      exact two_add_self _
   refine ⟨⟨Multiplicative.ofAdd f, hf⟩, ?_⟩
   rw [n6ToV_apply, pi6_eq_iff]
   refine esub_of_const _ _ ((w : U 6).val 5) fun i => ?_
   show (w : U 6).val i = (w : U 6).val i + (w : U 6).val 5 + (w : U 6).val 5
-  rw [add_assoc, zmod_two_add_self', add_zero]
+  rw [add_assoc, two_add_self, add_zero]
 
 @[expose] noncomputable def n6ModEquiv : N6 ≃* Mod.V 6 Mod.ut0 :=
   MulEquiv.ofBijective n6ToV ⟨n6ToV_injective, n6ToV_surjective⟩
@@ -199,3 +196,15 @@ theorem z1_N6 (d : LG 6 → N6) (hd : IsDer n6ActL d) :
     rfl
 
 end CFSG.Quasithin.S143
+
+end
+
+namespace CFSG.Quasithin.H13.U3.GC137
+open Subgroup
+open CFSG.Quasithin
+open CFSG.Quasithin.B3
+
+public theorem card_V6 : Nat.card (Mod.V 6 Mod.ut0) = 16 := by
+  rw [← Nat.card_congr (S143.n6ModEquiv).toEquiv, S143.n6_card]
+
+end CFSG.Quasithin.H13.U3.GC137

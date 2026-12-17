@@ -117,7 +117,7 @@ theorem exists_lift_of_le [Finite G] (hp : p.Prime) (hZ : NoZ p X) (hHX : H ≤ 
     have h2 : (Nat.card (proj X).ker).factorization p = 0 :=
       Nat.factorization_eq_zero_of_not_dvd (ker_proj_card hZ)
     rw [h1, Q.card_eq_multiplicity, hcardPt, hn,
-      Nat.factorization_mul (Nat.card_pos.ne') (pow_ne_zero n hp.ne_zero), Finsupp.add_apply, h2,
+      Nat.factorization_mul (Nat.card_pos.ne') (pow_ne_zero n hp.ne_zero), add_apply, h2,
       hp.factorization_pow, Finsupp.single_eq_same, zero_add]
   have hQ'le : Q'.map (proj X) ≤ P' := by
     rintro _ ⟨x, hx, rfl⟩

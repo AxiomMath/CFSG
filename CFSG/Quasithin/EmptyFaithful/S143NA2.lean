@@ -72,7 +72,7 @@ theorem model_main3
       obtain ⟨P, hP, hPm⟩ := uCorr1 σ hσ
       exact ⟨P, memM_iff.mp (hcov P hP), mat4Eq_iff.mp hPm⟩
     · intro σ hσ
-      obtain ⟨P, hP, hPm⟩ := rCorr1 σ hσ
+      obtain ⟨P, hP, hPm⟩ := CertificateChecks.Batch17007.rCorr1_6 σ hσ
       exact ⟨P, (hmem P).mp hP, mat4Eq_iff.mp hPm⟩
   · have hsubU : ∀ P ∈ [I4, Upar p0 p1 p2 p3 p4, Upar q0 q1 q2 q3 q4,
         mm (Upar p0 p1 p2 p3 p4) (Upar q0 q1 q2 q3 q4)], P ∈ Uset2 := by
@@ -99,7 +99,7 @@ theorem model_main3
       obtain ⟨P, hP, hPm⟩ := uCorr2 σ hσ
       exact ⟨P, memM_iff.mp (hcov P hP), mat4Eq_iff.mp hPm⟩
     · intro σ hσ
-      obtain ⟨P, hP, hPm⟩ := rCorr2 σ hσ
+      obtain ⟨P, hP, hPm⟩ := CertificateChecks.Batch17007.rCorr2_7 σ hσ
       exact ⟨P, (hmem P).mp hP, mat4Eq_iff.mp hPm⟩
 
 

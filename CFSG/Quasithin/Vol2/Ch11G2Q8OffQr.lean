@@ -1,6 +1,8 @@
 module
 
 public import CFSG.Quasithin.Vol2.Ch11G2Q8InvLong
+import CFSG.Mathlib.Algebra.CharP.Invertible
+import CFSG.Shared.Mathlib.RingTheory.RegularLocalRing.Defs_16
 
 public section
 
@@ -45,11 +47,6 @@ theorem mul_self_add_charTwo (a b : F) : (a + b) * (a + b) = a * a + b * b := by
   have h2 : (2 : F) = 0 := CharTwo.two_eq_zero
   linear_combination a * b * h2
 
-theorem eq_of_mul_self_eq_charTwo {a b : F} (h : a * a = b * b) : a = b := by
-  have h1 : (a + b) * (a + b) = 0 := by rw [mul_self_add_charTwo, h, CharTwo.add_self_eq_zero]
-  rw [mul_self_eq_zero] at h1
-  exact (CharTwo.add_eq_zero).mp h1
-
 omit [CharP F 2] in
 theorem q6_eq_sum (a b c d e f : F) :
     q6 a b c d e f = a • q6 1 0 0 0 0 0 + b • q6 0 1 0 0 0 0 + c • q6 0 0 1 0 0 0 +
@@ -72,7 +69,7 @@ theorem qr_add {r : ↥(cayleyGroup F)} (hr : r * r = 1) (x y : Ix3 → F) :
 theorem qr_smul (r : ↥(cayleyGroup F)) (c : F) (x : Ix3 → F) :
     qr r (c • x) = c * c * qr r x := by
   simp only [qr]
-  rw [g2Act_smul, polarQ_smul_left, polarQ_smul_right]
+  rw [JonesParshall.g2Act_smul, polarQ_smul_left, polarQ_smul_right]
   ring
 
 theorem qr_q6 {r : ↥(cayleyGroup F)} (hr : r * r = 1) (a b c d e f : F) :
@@ -117,7 +114,7 @@ theorem exists_qr_eq_sq [Finite F] {r : ↥(cayleyGroup F)} (hr : r * r = 1) :
 theorem fix_of_qr_sq {r s : ↥(cayleyGroup F)} {p : Ix3 → F}
     (hp : ∀ x, qr r x = polarQ p x * polarQ p x) (hs : s * r = r * s) : g2Act s p = p := by
   have h1 : ∀ x, polarQ p (g2Act s x) = polarQ p x := fun x =>
-    eq_of_mul_self_eq_charTwo (by rw [← hp, ← hp, qr_of_comm hs])
+    eq_of_mul_self_eq (by rw [← hp, ← hp, qr_of_comm hs])
   have h3 : g2Act s p - p = 0 := eq_zero_of_polarQ fun y => by
     rw [polarQ_sub_left, ← polarQ_g2Act s⁻¹, g2Act_inv_apply, ← h1 (g2Act s⁻¹ y),
       g2Act_apply_inv, sub_self]
@@ -216,7 +213,7 @@ theorem eq_kerElt_of_qr {r : ↥(cayleyGroup F)} (hr : r * r = 1)
       γ * (A22 * ((β * A12 + γ * A22) * β + α * A22) +
         A21 * ((β * A12 + γ * A22) * γ + α * A12)) = 0 := by linear_combination r5
   clear r1 r2 r3 r4 r5 r6
-  have hm : A11 = A22 := eq_of_mul_self_eq_charTwo (by linear_combination r4' - r6')
+  have hm : A11 = A22 := eq_of_mul_self_eq (by linear_combination r4' - r6')
   have hs1 : β * A11 + γ * A21 = β := by linear_combination r2' + β * hm - β * h2
   have hs2 : β * A12 + γ * A22 = γ := by linear_combination r1' - γ * hm - γ * h2
   have hq1' : β * β + α * A21 = 0 := by linear_combination q1 - β * hs1
@@ -237,11 +234,11 @@ theorem eq_kerElt_of_qr {r : ↥(cayleyGroup F)} (hr : r * r = 1)
   have hγ : γ = 0 := mul_self_eq_zero.mp (by
     linear_combination -(α * γ) * r5'' + (A02 + α * γ) * hΔγ + γ * A01 * hq2' - γ * γ * hq3')
   subst hβ hγ
-  have hα : α = 1 := eq_of_mul_self_eq_charTwo (by linear_combination hq3')
+  have hα : α = 1 := eq_of_mul_self_eq (by linear_combination hq3')
   subst hα
   have hA21 : A21 = 0 := by linear_combination hq1'
   have hA12 : A12 = 0 := by linear_combination hq2'
-  have hA11 : A11 = 1 := eq_of_mul_self_eq_charTwo (by linear_combination r4' - A12 * hA21)
+  have hA11 : A11 = 1 := eq_of_mul_self_eq (by linear_combination r4' - A12 * hA21)
   have hAeq : A = uSL A01 A02 0 := by
     refine Matrix.SpecialLinearGroup.ext _ _ fun i j => ?_
     fin_cases i <;> fin_cases j <;>
@@ -291,5 +288,25 @@ theorem kerElt_eq_of_comm {α β γ p q' a b : F}
     g2Act_mul_apply (g2X ![1, 0, 0] * g2Y ![0, 0, 0] * g2A (uSL a b 0)), g2Act_kerElt] at h1
   obtain ⟨-, -, -, -, e4, e5⟩ := q6_inj h1
   exact ⟨by linear_combination -e4, by linear_combination -e5⟩
+
+end CFSG.Quasithin.Vol2.Ch11.G2Q8
+
+end
+
+namespace CFSG.Quasithin.Vol2.Ch11.G2Q8
+open CFSG.Open
+open CFSG.Quasithin
+open CFSG.Quasithin.Explicit
+open CFSG.Quasithin.JonesParshall
+open scoped IsMulCommutative commutatorElement
+variable {K : Type} [Field K] [CharP K 2]
+
+public theorem qr_tL (s : K) (x : Ix3 → K) : qr (tL s) x = 0 := by
+  have h2 : (2 : K) = 0 := CharTwo.two_eq_zero
+  conv_lhs => rw [q6_eta x]
+  simp only [qr, g2Act_tL, polarQ, q6_apply_inl0, q6_apply_inl1, q6_apply_inl2, q6_apply_inr0,
+    q6_apply_inr1, q6_apply_inr2]
+  linear_combination (x (.inl 0) * x (.inr 0) + s * x (.inl 2) * x (.inr 0) +
+    x (.inl 1) * x (.inr 1) + x (.inl 2) * x (.inr 2)) * h2
 
 end CFSG.Quasithin.Vol2.Ch11.G2Q8

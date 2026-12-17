@@ -34,7 +34,7 @@ private theorem Sone_ne_Ssix : Sone ≠ Ssix := by
   rw [Nat.card_zpowers, orderOf_stdTransvection] at hcard
   norm_num at hcard
 
-private theorem img_hom_injective {X : Type} [Group X] (S : CubeSetting X) :
+public theorem img_hom_injective {X : Type} [Group X] (S : CubeSetting X) :
     Function.Injective (S.L.subtype.comp S.eL.symm.toMonoidHom) := by
   intro a b hab
   exact S.eL.symm.injective (Subtype.ext hab)

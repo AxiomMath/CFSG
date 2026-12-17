@@ -1,6 +1,9 @@
 module
 
 public import CFSG.Quasithin.H13.NQCatT3Red
+import CFSG.Mathlib.Algebra.Pointwise.Stabilizer
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 
@@ -14,7 +17,7 @@ theorem oddInner_of_card_le {G : Type} [Group G] [Finite G] (hc : Subgroup.cente
     ∀ α : MulAut G, Odd (orderOf α) → ∃ g : G, α = MulAut.conj g := by
   intro α hα
   have : Finite (MulAut G) := Finite.of_injective _ DFunLike.coe_injective
-  have hinj := conj_injective_of_center hc
+  have hinj := conj_inj_of_center_bot hc
   have hI : Nat.card (MulAut.conj : G →* MulAut G).range = Nat.card G :=
     Nat.card_congr (MonoidHom.ofInjective hinj).toEquiv.symm
   have h1 := Subgroup.card_mul_index (MulAut.conj : G →* MulAut G).range
@@ -34,23 +37,6 @@ theorem oddInner_of_card_le {G : Type} [Group G] [Finite G] (hc : Subgroup.cente
       exact Subgroup.mem_top α
     · exact mem_of_odd_of_index_two h hα
   exact ⟨g, hg.symm⟩
-
-theorem isPerfect_of_center_eq_bot {G : Type*} [Group G] [IsSimpleGroup G]
-    (hc : Subgroup.center G = ⊥) : Group.IsPerfect G := by
-  rw [Group.isPerfect_def]
-  rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal (commutator G) with h | h
-  · exfalso
-    obtain ⟨a, b, hab⟩ := exists_pair_ne G
-    have hz : a⁻¹ * b ∈ Subgroup.center G := by
-      rw [Subgroup.mem_center_iff]
-      intro g
-      have : ⁅g, a⁻¹ * b⁆ ∈ commutator G :=
-        Subgroup.commutator_mem_commutator (Subgroup.mem_top g) (Subgroup.mem_top _)
-      rw [h, Subgroup.mem_bot, commutatorElement_eq_one_iff_mul_comm] at this
-      exact this
-    rw [hc, Subgroup.mem_bot, inv_mul_eq_one] at hz
-    exact hab hz
-  · exact h
 
 theorem oddInner_of_mulEquiv {G P : Type*} [Group G] [Group P] (ψ : P ≃* G)
     (h : ∀ α : MulAut G, Odd (orderOf α) → ∃ g : G, α = MulAut.conj g) :

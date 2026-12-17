@@ -5,6 +5,8 @@ public import CFSG.Quasithin.Background.B2FactorizationResidual
 public import CFSG.Quasithin.Vol2.Ch11SecA14Conj
 public import CFSG.Quasithin.Vol2.Ch11SecSFacts
 public import CFSG.Quasithin.Vol2.Ch1ModO2
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -20,7 +22,7 @@ namespace C11P9B
 theorem mem_normalizer_sectionCentralizer' {A B : Subgroup G} {g : G}
     (hA : g ∈ Subgroup.normalizer (A : Set G)) (hB : g ∈ Subgroup.normalizer (B : Set G)) :
     g ∈ Subgroup.normalizer (sectionCentralizer A B : Set G) := by
-  refine mem_normalizer_of_map_le (N := sectionCentralizer A B) ?_
+  refine mem_normalizer_of_map_le (H := sectionCentralizer A B) ?_
   rintro _ ⟨c, ⟨hcA, hcB, hcc⟩, rfl⟩
   simp only [MulEquiv.coe_toMonoidHom, MulAut.conj_apply]
   refine ⟨Subgroup.mul_mem _ (Subgroup.mul_mem _ hA hcA) (Subgroup.inv_mem _ hA),
@@ -38,10 +40,6 @@ theorem normalizer_le_normalizer_zL (L : Subgroup G) :
     fun _ hg =>
   Subgroup.inf_normalizer_le_normalizer_inf ⟨hg, mem_normalizer_sectionCentralizer' hg
     (CFSG.LieType.BorelTits.normalizer_le_normalizer_pCoreOf 2 L hg)⟩
-
-omit [Finite G] in
-theorem mem_pCore_of_mem_pCoreOf {L : Subgroup G} {y : ↥L} (hy : (y : G) ∈ pCoreOf 2 L) :
-    y ∈ CFSG.pCore 2 ↥L := (CFSG.mem_openPCoreOf_iff y).mp hy
 
 omit [Finite G] in
 theorem card_modO2Image_of_odd {L A : Subgroup G} (hA : A ≤ L) (hodd : Odd (Nat.card A)) :

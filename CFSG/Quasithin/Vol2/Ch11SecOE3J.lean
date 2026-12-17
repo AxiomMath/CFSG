@@ -3,6 +3,7 @@ module
 public import CFSG.Quasithin.Vol2.Ch11SecOE3I
 public import CFSG.Quasithin.Background.B69Cnt
 public import CFSG.Quasithin.Vol2.Ch11SecOE3G
+import CFSG.Shared.Open.Defs
 
 public section
 
@@ -87,7 +88,7 @@ theorem apply_eq_of_mem_I {b : MulAut ↥(fsuV T I)}
       rw [← hJ] at hw
       exact (hJF hw).2
   exact B69.sec_triv_imp_triv (A := Subgroup.centralizer (autOn K (fsuV T I) : Set _))
-    (open_isQuasisimple h.shape_autOn.1)
+    (LocalAnalysis.GLTheoremA.T263.DX.open_of_native h.shape_autOn.1)
     (fun a ha l hl => by
       rw [← Subgroup.mem_centralizer_iff.mp ha l hl, mul_inv_cancel_right]
       exact hl)
@@ -124,7 +125,7 @@ theorem eq_one_of_mem_centralizer {b : MulAut ↥(fsuV T I)}
     have h3 := congrArg (fun y => τ y) h2
     simp only [MulAut.apply_inv_self] at h3
     have e : (⟨t * i * t⁻¹, hv⟩ : ↥(fsuV T I)) = τ ⟨i, I_le_V T I hi⟩ :=
-      Subtype.ext (Ch10.SecA.coe_conjAct_apply' ⟨t, hTV ht⟩ ⟨i, I_le_V T I hi⟩).symm
+      Subtype.ext (Ch4.G2Ru.conjAct_apply_coe ⟨t, hTV ht⟩ ⟨i, I_le_V T I hi⟩).symm
     rw [e]
     exact h3
   let Fx : Subgroup ↥(fsuV T I) :=

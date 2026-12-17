@@ -11,18 +11,11 @@ open CFSG.Open
 
 variable {G : Type*} [Group G]
 
-theorem subnormal_le {L Y : Subgroup G} (h : IsSubnormal L Y) : L ≤ Y :=
-  h.le
-
-theorem subnormal_subgroupOf {L K : Subgroup G} (h : IsSubnormal L K) (Y : Subgroup G) :
-    IsSubnormal (L.subgroupOf Y) (K.subgroupOf Y) :=
-  h.comap Y.subtype
-
 theorem subnormal_subgroupOf_iff {L Y : Subgroup G} (hle : L ≤ Y) :
     IsSubnormal (L.subgroupOf Y) ⊤ ↔ IsSubnormal L Y := by
   constructor
   · intro h
-    have hmapped := Components.chain_map Y.subtype h
+    have hmapped := LocalAnalysis.GLTheoremA.I142N.isSubnormal_map Y.subtype h
     simpa only [Subgroup.map_subgroupOf_eq_of_le hle, Subgroup.map_top,
       Subgroup.range_subtype] using hmapped
   · intro h
@@ -88,17 +81,17 @@ theorem componentLift_image (p : ℕ) (Y K : Subgroup G)
   let : ((lBalancePrimeCore p Y).subgroupOf K).Normal := hnormal
   refine ⟨le_top, ?_, ?_⟩
   · have hchain : IsSubnormal (K.subgroupOf Y) ⊤ :=
-      (subnormal_subgroupOf_iff (subnormal_le hK.2.1)).mpr hK.2.1
-    have hmapped := Components.chain_map (QuotientGroup.mk' (pPrimeCore p Y)) hchain
+      (subnormal_subgroupOf_iff (IsSubnormal.le hK.2.1)).mpr hK.2.1
+    have hmapped := LocalAnalysis.GLTheoremA.I142N.isSubnormal_map (QuotientGroup.mk' (pPrimeCore p Y)) hchain
     simpa only [quotientImage,
       Subgroup.map_top_of_surjective _ (QuotientGroup.mk'_surjective _)] using hmapped
-  · exact Components.quasisimple_of_equiv
-      (coreQuotientEquivImage p Y K (subnormal_le hK.2.1)).symm hquasi
+  · exact Open.IsQuasisimple.of_mulEquiv
+      (coreQuotientEquivImage p Y K (IsSubnormal.le hK.2.1)).symm hquasi
 
 theorem pComponent_image (p : ℕ) (Y L : Subgroup G)
     (hL : lBalanceIsPComponent p Y L) : IsComponentOf (quotientImage p Y L) ⊤ := by
   have h := componentLift_image p Y (L ⊔ lBalancePrimeCore p Y) hL.2.1
-  rwa [quotientImage_sup_core p Y L (subnormal_le hL.1)] at h
+  rwa [quotientImage_sup_core p Y L (IsSubnormal.le hL.1)] at h
 
 theorem pComponent_perfect (p : ℕ) (Y L : Subgroup G)
     (hL : lBalanceIsPComponent p Y L) : Group.IsPerfect L := by
@@ -113,14 +106,14 @@ theorem pComponent_perfect (p : ℕ) (Y L : Subgroup G)
   have hderived : (⁅L, L⁆).subgroupOf Y = ⁅L.subgroupOf Y, L.subgroupOf Y⁆ := by
     apply Subgroup.map_injective Y.subtype_injective
     rw [Subgroup.map_subgroupOf_eq_of_le
-        ((Subgroup.commutator_le_self L).trans (subnormal_le hL.1)),
-      Subgroup.map_commutator, Subgroup.map_subgroupOf_eq_of_le (subnormal_le hL.1)]
+        ((Subgroup.commutator_le_self L).trans (IsSubnormal.le hL.1)),
+      Subgroup.map_commutator, Subgroup.map_subgroupOf_eq_of_le (IsSubnormal.le hL.1)]
   have hmap : quotientImage p Y ⁅L, L⁆ = quotientImage p Y L := by
     unfold quotientImage
     rw [hderived, Subgroup.map_commutator]
     change ⁅quotientImage p Y L, quotientImage p Y L⁆ = quotientImage p Y L
     exact Subgroup.commutator_eq_self
-  have hsup := (quotientImage_eq_iff p Y (subnormal_le hchain) (subnormal_le hL.1)).mp hmap
+  have hsup := (quotientImage_eq_iff p Y (IsSubnormal.le hchain) (IsSubnormal.le hL.1)).mp hmap
   apply Subgroup.isPerfect_iff.mpr
   apply le_antisymm (Subgroup.commutator_le_self L)
   by_contra hle
@@ -130,7 +123,7 @@ theorem pComponent_nontrivial (p : ℕ) (Y L : Subgroup G)
     (hL : lBalanceIsPComponent p Y L) : Nontrivial L := by
   have himage := pComponent_image p Y L hL
   let : Nontrivial (quotientImage p Y L) := Quasisimple.nontrivial himage.2.2
-  let inclusion : L →* Y := Subgroup.inclusion (subnormal_le hL.1)
+  let inclusion : L →* Y := Subgroup.inclusion (IsSubnormal.le hL.1)
   let q := QuotientGroup.mk' (pPrimeCore p Y)
   let f : L →* quotientImage p Y L :=
     (q.comp inclusion).codRestrict (quotientImage p Y L)

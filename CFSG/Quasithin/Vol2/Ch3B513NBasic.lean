@@ -1,6 +1,8 @@
 module
 
 public import CFSG.Quasithin.Vol2.Ch3B513NDual
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Shared.Mathlib.GroupTheory.Index_4
 
 public section
 
@@ -79,19 +81,6 @@ theorem commV_zpowers_le_fixV {a : MulAut W} (ha : a ^ 2 = 1) (hW : ∀ w : W, w
   rw [← ker_cmHom, MonoidHom.mem_ker]
   exact cmHom_cmHom ha hW w
 
-theorem commV_sup_le (B C : Subgroup (MulAut W)) : commV (B ⊔ C) ≤ commV B ⊔ commV C :=
-  CFSG.Quasithin.FixVLat.commV_sup_le B C
-
-theorem card_sup_le [Finite W] (S T : Subgroup W) :
-    Nat.card ↥(S ⊔ T) ≤ Nat.card ↥S * Nat.card ↥T := by
-  have hsurj : Function.Surjective (fun p : ↥S × ↥T =>
-      (⟨(p.1 : W) * p.2, Subgroup.mul_mem_sup p.1.2 p.2.2⟩ : ↥(S ⊔ T))) := by
-    rintro ⟨x, hx⟩
-    obtain ⟨y, hy, z, hz, rfl⟩ := Subgroup.mem_sup.1 hx
-    exact ⟨(⟨y, hy⟩, ⟨z, hz⟩), rfl⟩
-  have := Nat.card_le_card_of_surjective _ hsurj
-  rwa [Nat.card_prod] at this
-
 theorem exists_index_two {D : Subgroup (MulAut W)} [Finite W] {r : ℕ} (hr : Nat.card D = 2 ^ r)
     (hpos : 0 < r) : ∃ B : Subgroup (MulAut W), ∃ d ∈ D, B ≤ D ∧ Nat.card B = 2 ^ (r - 1) ∧
       B ⊔ Subgroup.zpowers d = D := by
@@ -162,7 +151,7 @@ theorem card_commV_le_index_pow [Finite W] :
       Subgroup.index_antitone (B1.fixV_le_fixV (Subgroup.zpowers_le.2 hdD))
     calc Nat.card (commV D) ≤ Nat.card ↥(commV B ⊔ commV (Subgroup.zpowers d)) := by
           rw [← hsup]
-          exact Subgroup.card_le_of_le (commV_sup_le _ _)
+          exact Subgroup.card_le_of_le (FixVLat.commV_sup_le _ _)
       _ ≤ Nat.card (commV B) * Nat.card (commV (Subgroup.zpowers d)) := card_sup_le _ _
       _ ≤ (fixV D).index ^ r * (fixV D).index :=
           Nat.mul_le_mul ((ih B hBcard).trans (Nat.pow_le_pow_left hidxB _))

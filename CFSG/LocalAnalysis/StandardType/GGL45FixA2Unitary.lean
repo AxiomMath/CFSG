@@ -32,7 +32,7 @@ theorem gffa2_unitary_clauseB {K : Type} [Field K] [Finite K] {n : ℕ} (hn : 2 
     gffa2_center_eq_bot_of_card_dvd
       (gffa2_card_center_dvd_unitary ⟨hX⟩ hn hK θ) hZ
   have h : CFSG.LocalAnalysis.ComponentInitial.UnitaryFieldData 2 n K :=
-    unitaryFieldData_of_card (by omega) hK
+    SeitzReduction.TwistedE6Pilot.unitaryFieldData_twistedE6Field (by omega) hK
   obtain ⟨σ, hσ, ⟨E⟩⟩ := gffa2_unitary_fixed_equiv h θ hZ' ψ hind
   obtain ⟨m, hm, -, -⟩ :=
     CFSG.RankThree.PartTwo.KFacts.exists_card_fixedField_of_orderOf_eq_three h hσ
@@ -52,7 +52,7 @@ theorem gffa2_unitary_clauseB {K : Type} [Field K] [Finite K] {n : ℕ} (hn : 2 
     have hsolv : Group.IsSolvable ↥(ggAutFixedSubgroup ψ) := by
       have := hsolv3
       exact Group.isSolvable_of_isSolvable_injective (f := E'.toMonoidHom) E'.injective
-    exact (gffa2_false_of_solvable hsolv hQ).elim
+    exact (ggFieldOuterInvPSp_false_of_component hsolv hQ).elim
   · obtain ⟨K₀, hFieldK₀, hFinK₀, hK₀, ⟨T₀⟩⟩ :=
       gffa2_unitary_derived_equiv h hσ hm (by omega)
     obtain ⟨E'⟩ := gffa2_commutator_equiv E

@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.H13.A6S13825d
 public import CFSG.Quasithin.H13.A6S13825e
+import CFSG.Shared.Quasithin.Background.SmithB42LnL4Grp
 
 public section
 
@@ -419,7 +420,7 @@ theorem natL4_of_case2 (hA21 : AsA21SQTKSection)
     have hfix : ∀ s : Fin 3, B42Ln.xM4 s *ᵥ Multiplicative.toAdd (β v₂) =
         Multiplicative.toAdd (β v₂) := by
       intro s
-      obtain ⟨h, ht, hh⟩ := hρU _ (x4_mem_unitriangular s)
+      obtain ⟨h, ht, hh⟩ := hρU _ (L32A.C.Lin.x4_mem_uni s)
       have e1 := hβrho h v₂
       rw [hh, B42Ln.coe_x4] at e1
       have hc := S.comm_T_v2 ht
@@ -574,7 +575,7 @@ theorem natL4_of_case2 (hA21 : AsA21SQTKSection)
   have hcomm : ⁅⁅U, Vα⁆, Vα⁆ = ⊥ := by
     have h1 := congrArg (CFSG.Quasithin.conjSub c) (S.comm_comm_UH_Vγ hF98 s)
     rwa [← CFSG.Quasithin.conjSub_commutator, ← CFSG.Quasithin.conjSub_commutator,
-      F7.conjSub_eq_of_mem_normalizer (le_normalizer_conjClosure S.V3 H hcH),
+      SzVB.OddAux.conjSub_eq_of_mem_normalizer' (le_normalizer_conjClosure S.V3 H hcH),
       CFSG.Quasithin.conjSub_bot] at h1
   have hSR : ∀ y ∈ (Vα.subgroupOf H).map ρ, ∃ b, y = rB b := by
     have hN := eq_rB_of_normal (N := ((pCoreOf 2 (S.L1 ⊔ T)).subgroupOf H).map ρ) ?_ ?_ ?_
@@ -596,7 +597,7 @@ theorem natL4_of_case2 (hA21 : AsA21SQTKSection)
     have hY2 : IsPGroup 2 ↥Vα := (pCoreOf_isPGroup 2 _).to_le hcV
     rw [HypF98.relIndex_eq_two_pow_mIdx hY2]
     have hQ : CFSG.Quasithin.conjSub c (pCoreOf 2 H) = pCoreOf 2 H :=
-      F7.conjSub_eq_of_mem_normalizer (le_normalizer_pCoreOf 2 H hcH)
+      SzVB.OddAux.conjSub_eq_of_mem_normalizer' (le_normalizer_pCoreOf 2 H hcH)
     rw [hVα, ← hQ, ← CFSG.Quasithin.conjSub_inf, F9.mIdx_conjSub]
     calc 4 = 2 ^ 2 := by norm_num
       _ ≤ 2 ^ mIdx Vγ (Vγ ⊓ pCoreOf 2 H) := Nat.pow_le_pow_right (by norm_num) hm
@@ -657,7 +658,7 @@ theorem natL4_of_case2 (hA21 : AsA21SQTKSection)
     have hpow : (Uγ ⊓ pCoreOf 2 H).relIndex Uγ =
         2 ^ mIdx Uγ (F8.Dγ S.V3 (fsuV1 T V) H (g' : G)) := by
       rw [hF98.Dγ_eq_inf_pCoreOf s]
-      exact HypF98.relIndex_eq_two_pow_mIdx (F7.isPGroup_of_isElemAbelian hF98.isElemAbelian_Uγ)
+      exact HypF98.relIndex_eq_two_pow_mIdx (G92.isPGroup_two_of_elem hF98.isElemAbelian_Uγ)
     have hA'S : ∀ a ∈ (fun a => q * a * q⁻¹) '' ((Uγ.subgroupOf H).map ρ : Set SL4),
         a = 1 ∨ a = a2 ∨ a = a3 ∨ a = a2 * a3 := by
       rintro _ ⟨_, ⟨u, hu, rfl⟩, rfl⟩

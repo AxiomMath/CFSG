@@ -7,6 +7,10 @@ import CFSG.RankThree.LocalRank.SelectorCases
 import CFSG.RankThree.PartOne.KC.OrthogonalSubfieldBY
 import CFSG.RankThree.PartOne.KC.OrthogonalFieldDescent
 public import CFSG.RankThree.SteinbergR3EOrthogonalCoprimeCyclic
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.GroupTheory.IsSubnormal
+import CFSG.Mathlib.LinearAlgebra.QuadraticForm.Basic
+import CFSG.Shared.RankThree.PartOne.KC.OrthogonalSubfieldBY
 
 public section
 
@@ -164,7 +168,7 @@ theorem orthogonal_prime_numerics {T : Type} [Group T] [Finite T] (hs : IsSimple
   refine ⟨hp3, ?_⟩
   rintro rfl
   have hf1 : 1 ≤ f := hm.1.2.1
-  have hZ := center_eq_bot_of_isSimpleGroup_of_noncomm hs hn
+  have hZ := sd_center_eq_bot_of_simple hs hn
   let eT : T ⧸ Subgroup.center T ≃* T :=
     (QuotientGroup.quotientMulEquivOfEq hZ).trans QuotientGroup.quotientBot
   suffices h : 4 * f ≤ CFSG.Assembly.RankThreeEven.localRank p T from
@@ -179,30 +183,6 @@ theorem orthogonal_prime_numerics {T : Type} [Group T] [Finite T] (hs : IsSimple
   · obtain ⟨⟨-, -, hn4⟩, K, _, _, hK, b, c, hirr, ⟨e⟩⟩ := hm
     exact CFSG.RankThree.CentralLift.four_mul_le_localRank_of_omegaMinus hp hp3 hf1 hK hn4 hirr
       (eT.trans e)
-
-theorem congr_trans_eq {T A B : Type*} [Group T] [Group A] [Group B] (φ : T ≃* A) (Θ : A ≃* B)
-    (f₁ : MulAut T) (a : MulAut A) (b : MulAut B) (ha : MulAut.congr φ f₁ = a)
-    (hΘ : ∀ x, Θ (a x) = b (Θ x)) : MulAut.congr (φ.trans Θ) f₁ = b := by
-  ext y
-  have h1 : MulAut.congr (φ.trans Θ) f₁ y = Θ (a (Θ.symm y)) := by
-    rw [← ha, MulAut.congr_apply, MulAut.congr_apply]
-    rfl
-  rw [h1, hΘ, MulEquiv.apply_symm_apply]
-
-theorem congr_eq_fieldAutT {T : Type} [Group T] {K : Type} [Field K] {d : ℕ}
-    {Q Q' : QuadraticForm K (Fin d → K)} (φ : T ≃* matrixProjectiveDerived Q)
-    (Θ : matrixProjectiveDerived Q ≃* matrixProjectiveDerived Q') (f₁ : MulAut T)
-    (U : similarityPairs Q) (hU : matrixProjectiveConjugationHom Q U = MulAut.congr φ f₁)
-    (g' : similarityPairs Q') (hg'l : g'.val.left = 1) (hg'r : g'.val.right = U.val.right)
-    (hΘ : ∀ x, Θ (matrixProjectiveConjugationHom Q U x) =
-      matrixProjectiveConjugationHom Q' g' (Θ x))
-    (hQσ : ∀ v, Q' (coordinateFieldMap d U.val.right v) = U.val.right (Q' v)) :
-    MulAut.congr (φ.trans Θ) f₁ = fieldAutT Q' U.val.right hQσ := by
-  have hg'eq : g' = fieldPair Q' U.val.right hQσ := Subtype.ext (SemidirectProduct.ext hg'l hg'r)
-  refine congr_trans_eq φ Θ f₁ _ _ rfl fun x => ?_
-  have h1 := hΘ x
-  rw [hU, hg'eq] at h1
-  exact h1
 
 theorem fixedClauses_of_subfieldConclusion {T : Type} [Group T] [Finite T]
     (hs : IsSimpleGroup T) (hn : ∃ a b : T, a * b ≠ b * a) {p : ℕ} (hp : p.Prime)

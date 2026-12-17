@@ -8,6 +8,12 @@ public import CFSG.LocalAnalysis.ComponentClassification.AS76bLemma21Basic
 public import CFSG.LocalAnalysis.ComponentClassification.AS81Sec2Defs
 public import CFSG.LocalAnalysis.RankTwoShapes.UnitaryFour.Bridge
 public import CFSG.LocalAnalysis.SectionRank.PRank
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.FieldTheory.Normal.Defs_2
 
 public section
 
@@ -26,21 +32,9 @@ section General
 
 variable {G : Type} [Group G]
 
-theorem eq_one_or_eq_of_mem_zpowers {z x : G} (hz : orderOf z = 2) (hx : x ∈ zpowers z) :
-    x = 1 ∨ x = z := by
-  obtain ⟨k, rfl⟩ := mem_zpowers_iff.mp hx
-  have hk : z ^ k = z ^ (k % 2) := by
-    have := (zpow_mod_orderOf z k).symm
-    rwa [hz, Nat.cast_ofNat] at this
-  rcases Int.emod_two_eq_zero_or_one k with h | h
-  · left
-    rw [hk, h, zpow_zero]
-  · right
-    rw [hk, h, zpow_one]
-
 theorem conj_eq_of_mem_normalizer_zpowers {z n : G} (hz : orderOf z = 2)
     (hn : n ∈ normalizer ((zpowers z : Subgroup G) : Set G)) : n * z * n⁻¹ = z := by
-  rcases eq_one_or_eq_of_mem_zpowers hz ((mem_normalizer_iff.mp hn z).mp (mem_zpowers z)) with
+  rcases eq_one_or_eq_of_mem_zpowers_two hz ((mem_normalizer_iff.mp hn z).mp (mem_zpowers z)) with
     h | h
   · exfalso
     have hz1 : z = 1 := by
@@ -70,57 +64,7 @@ theorem mem_normalizer_centerIn {H : Subgroup G} {n : G} (hn : n ∈ normalizer 
   have e : n⁻¹ * (n * x * n⁻¹) * n⁻¹⁻¹ = x := by group
   rwa [e] at h
 
-theorem mem_normalizer_sup {H K : Subgroup G} {n : G} (hH : n ∈ normalizer (H : Set G))
-    (hK : n ∈ normalizer (K : Set G)) : n ∈ normalizer ((H ⊔ K : Subgroup G) : Set G) := by
-  rw [mem_normalizer_iff_map_conj_eq] at hH hK ⊢
-  rw [Subgroup.map_sup, hH, hK]
-
-theorem normalizer_le_normalizer_centralizer (H : Subgroup G) :
-    normalizer (H : Set G) ≤ normalizer (centralizer (H : Set G) : Set G) := by
-  intro n hn
-  rw [mem_normalizer_iff]
-  have key : ∀ {m : G}, m ∈ normalizer (H : Set G) → ∀ c ∈ centralizer (H : Set G),
-      m * c * m⁻¹ ∈ centralizer (H : Set G) := by
-    intro m hm c hc
-    refine mem_centralizer_iff.mpr fun h hh => ?_
-    have hh' : m⁻¹ * h * m ∈ H := by
-      have := (mem_normalizer_iff.mp (inv_mem hm) h).mp hh
-      simpa using this
-    have := mem_centralizer_iff.mp hc _ hh'
-    calc h * (m * c * m⁻¹) = m * ((m⁻¹ * h * m) * c) * m⁻¹ := by group
-      _ = m * (c * (m⁻¹ * h * m)) * m⁻¹ := by rw [this]
-      _ = m * c * m⁻¹ * h := by group
-  intro c
-  refine ⟨key hn c, fun hc => ?_⟩
-  have h := key (inv_mem hn) _ hc
-  have e : n⁻¹ * (n * c * n⁻¹) * n⁻¹⁻¹ = c := by group
-  rwa [e] at h
-
 variable [Finite G]
-
-theorem inf_centerIn_ne_bot {T Q : Subgroup G} (hT : IsPGroup 2 T) (hQT : Q ≤ T)
-    (hTQ : T ≤ normalizer (Q : Set G)) (hQ : Q ≠ ⊥) : Q ⊓ centerIn T ≠ ⊥ := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have : Group.IsNilpotent T := hT.isNilpotent
-  have hn : (Q.subgroupOf T).Normal := (normal_subgroupOf_iff_le_normalizer hQT).mpr hTQ
-  have hne : Q.subgroupOf T ≠ ⊥ := by
-    intro h
-    apply hQ
-    rw [eq_bot_iff]
-    intro q hq
-    have : (⟨q, hQT hq⟩ : T) ∈ Q.subgroupOf T := hq
-    rw [h, mem_bot] at this
-    exact congrArg Subtype.val this
-  have h := Group.IsNilpotent.inf_center_ne_bot_of_normal hne
-  intro hbot
-  apply h
-  rw [eq_bot_iff]
-  rintro t ⟨htQ, htc⟩
-  have hmem : (t : G) ∈ Q ⊓ centerIn T :=
-    ⟨htQ, t.2, mem_centralizer_iff.mpr fun x hx => congrArg Subtype.val
-      (mem_center_iff.mp htc ⟨x, hx⟩)⟩
-  rw [hbot, mem_bot] at hmem
-  exact Subtype.ext hmem
 
 omit [Finite G] in
 theorem mem_of_mem_sup_of_odd {Q O : Subgroup G} (hQ : IsPGroup 2 Q) (hO : Odd (Nat.card O))
@@ -176,21 +120,6 @@ theorem mem_of_mem_sup_of_odd {Q O : Subgroup G} (hQ : IsPGroup 2 Q) (hO : Odd (
   exact hq
 
 omit [Finite G] in
-theorem isElemAbelian_map {U : Subgroup G} (hU : IsElemAbelian 2 U) (f : G →* G) :
-    IsElemAbelian 2 (U.map f) := CFSG.SectionRank.isElemAbelian_map hU _
-
-omit [Finite G] in
-theorem centerIn_eq_map (H : Subgroup G) : centerIn H = (center H).map H.subtype := by
-  ext x
-  constructor
-  · rintro ⟨hx, hxc⟩
-    exact ⟨⟨x, hx⟩, mem_center_iff.mpr fun h => Subtype.ext (mem_centralizer_iff.mp hxc h h.2),
-      rfl⟩
-  · rintro ⟨h, hh, rfl⟩
-    exact ⟨h.2, mem_centralizer_iff.mpr fun y hy =>
-      congrArg Subtype.val (mem_center_iff.mp hh ⟨y, hy⟩)⟩
-
-omit [Finite G] in
 theorem mem_normalizer_oUpperTwo {X : Subgroup G} {n : G} (hn : n ∈ X) :
     n ∈ normalizer (oUpperTwo X : Set G) := by
   rw [mem_normalizer_iff_map_conj_eq, oUpperTwo, MonoidHom.map_closure]
@@ -210,13 +139,6 @@ theorem mem_normalizer_oUpperTwo {X : Subgroup G} {n : G} (hn : n ∈ X) :
       have h := orderOf_injective (MulAut.conj n⁻¹).toMonoidHom (MulAut.conj n⁻¹).injective x
       simpa [MulAut.conj_apply] using h
     rwa [this]
-
-omit [Finite G] in
-theorem mem_normalizer_inf {H K : Subgroup G} {n : G} (hH : n ∈ normalizer (H : Set G))
-    (hK : n ∈ normalizer (K : Set G)) : n ∈ normalizer ((H ⊓ K : Subgroup G) : Set G) := by
-  rw [mem_normalizer_iff] at hH hK ⊢
-  intro x
-  exact ⟨fun hx => ⟨(hH x).mp hx.1, (hK x).mp hx.2⟩, fun hx => ⟨(hH x).mpr hx.1, (hK x).mpr hx.2⟩⟩
 
 omit [Finite G] in
 theorem le_sec2M (Q T : Subgroup G) : T ≤ sec2M Q T := by
@@ -256,19 +178,6 @@ theorem sec2M_le_of_normal {Q T X : Subgroup G} (hX : X.Normal) (hT : T ≤ X) :
   have h := hX.conj_mem _ (hT hx) (n : G)⁻¹
   simpa [mul_assoc] using h
 
-theorem card_eq_card_inf_ker_mul_card_map' {H K : Type*} [Group H] [Group K] [Finite H]
-    (φ : H →* K) (W : Subgroup H) :
-    Nat.card W = Nat.card (W ⊓ φ.ker : Subgroup H) * Nat.card (W.map φ) := by
-  let f : W →* K := φ.comp W.subtype
-  have hrange : f.range = W.map φ := by
-    rw [MonoidHom.range_comp, MonoidHom.range_eq_map, ← MonoidHom.range_eq_map, range_subtype]
-  have hker : Nat.card f.ker = Nat.card (W ⊓ φ.ker : Subgroup H) := by
-    have h1 : f.ker = φ.ker.subgroupOf W := (MonoidHom.comap_ker φ W.subtype).symm
-    rw [h1, ← inf_subgroupOf_left]
-    exact Nat.card_congr (subgroupOfEquivOfLe inf_le_left).toEquiv
-  rw [Subgroup.card_eq_card_quotient_mul_card_subgroup f.ker,
-    Nat.card_congr (QuotientGroup.quotientKerEquivRange f).toEquiv, hrange, hker, mul_comm]
-
 theorem le_of_two_pow_dvd {k : ℕ} (h : 2 ^ k ∣ 241920) : 2 ^ k ≤ 2 ^ 8 := by
   refine Nat.pow_le_pow_right (by norm_num) ?_
   by_contra hk
@@ -295,7 +204,7 @@ theorem card_le_of_le_normalizer {A R U : Subgroup G}
     rwa [Subgroup.normalizerMonoidHom_ker] at h3
   set U' := U.subgroupOf (normalizer (A : Set G)) with hU'
   have hcardU : Nat.card U' = Nat.card U := Nat.card_congr (subgroupOfEquivOfLe hUN).toEquiv
-  have hsplit := card_eq_card_inf_ker_mul_card_map' φ U'
+  have hsplit := card_eq_mul_card_map φ U'
   have h1 : Nat.card (U' ⊓ φ.ker : Subgroup _) ≤ 4 := by
     have hle : Nat.card (U' ⊓ φ.ker : Subgroup _) ≤ Nat.card (U ⊓ centralizer (A : Set G) :
         Subgroup G) := by
@@ -356,7 +265,7 @@ theorem z_mem_Q (hQ : Sec2Q G A R g E F T₀ Q u y z) : z ∈ Q := by
   rw [hQ.center] at h
   obtain ⟨⟨x, hx⟩, hx1⟩ := (Subgroup.ne_bot_iff_exists_ne_one).mp h
   have hx1' : x ≠ 1 := fun h' => hx1 (Subtype.ext h')
-  rcases Sec2.eq_one_or_eq_of_mem_zpowers hQ.order hx.2 with h' | h'
+  rcases eq_one_or_eq_of_mem_zpowers_two hQ.order hx.2 with h' | h'
   · exact absurd h' hx1'
   · exact h' ▸ hx.1
 
@@ -375,7 +284,7 @@ theorem centerIn_Q (hQ : Sec2Q G A R g E F T₀ Q u y z) : centerIn Q = zpowers 
 
 theorem isQ8Cube_map {Q' : Subgroup G} (hQ' : IsQ8Cube Q') (t : G) :
     IsQ8Cube (Q'.map (MulAut.conj t).toMonoidHom) := by
-  refine ⟨CFSG.RankThree.PartOne.Torsion37.isExtraspecialPGroup_of_mulEquiv
+  refine ⟨RankThree.PartOne.FixedRank36.isExtraspecialPGroup_of_equiv
       (Q'.equivMapOfInjective _ (MulAut.conj t).injective) hQ'.1, ?_, ?_⟩
   · rw [card_map_of_injective (MulAut.conj t).injective]
     exact hQ'.2.1
@@ -391,7 +300,7 @@ theorem T₀_le_normalizer_T (h212 : Step212) (hQ : Sec2Q G A R g E F T₀ Q u y
     T₀ ≤ normalizer (sec2T E T₀ : Set G) := by
   intro t ht
   have hP := ((h212 G A R g E F hQ.data.setting).2 T₀ hQ.data.le hQ.data.sylow).2.2.2.2.2
-  exact Sec2.mem_normalizer_inf (le_normalizer ht) (Sec2.mem_normalizer_oUpperTwo (hP ht))
+  exact LocalAnalysis.WeakClosure81.seven_twelve_root_mem_normalizer_inf (le_normalizer ht) (Sec2.mem_normalizer_oUpperTwo (hP ht))
 
 theorem T₀_le_normalizer_Q (h26 : Step26) (h212 : Step212) (hQ : Sec2Q G A R g E F T₀ Q u y z) :
     T₀ ≤ normalizer (Q : Set G) := by
@@ -400,7 +309,7 @@ theorem T₀_le_normalizer_Q (h26 : Step26) (h212 : Step212) (hQ : Sec2Q G A R g
   obtain ⟨-, -, -, -, -, -, -, -, hNH⟩ := h26 G A R g E F hS
   have htH : t ∈ normalizer (sec2H E F : Set G) := hNH (hQ.data.sylow.le ht)
   have htT : t ∈ normalizer (sec2T E T₀ : Set G) := hQ.T₀_le_normalizer_T h212 ht
-  have htHT := Sec2.mem_normalizer_sup htH htT
+  have htHT := mem_normalizer_sup_of_mem htH htT
   have hyH : y ∈ sec2H E F := hQ.data.uy.2.2.2.1.1.1
   rw [mem_normalizer_iff_map_conj_eq]
   refine hQ.unique _ (isQ8Cube_map hQ.q8 t) ?_ ?_
@@ -408,7 +317,7 @@ theorem T₀_le_normalizer_Q (h26 : Step26) (h212 : Step212) (hQ : Sec2Q G A R g
     exact (mem_normalizer_iff.mp htT q).mp (hQ.le hq)
   ·
     have hy' : t⁻¹ * y * t ∈ sec2H E F ⊔ sec2T E T₀ := by
-      have := (mem_normalizer_iff.mp (inv_mem htHT) y).mp (mem_sup_left hyH)
+      have := (mem_normalizer_iff.mp (inv_mem htHT) y).mp (Subgroup.mem_sup_left hyH)
       simpa using this
     have hyQ := hQ.HT_le hy'
     rw [mem_normalizer_iff_map_conj_eq] at hyQ ⊢
@@ -498,7 +407,7 @@ theorem sylow_zpowers_centralizer (h24 : Step24) (h26 : Step26) (h212 : Step212)
   have hQ2 : IsPGroup 2 Q := hQ.q8.1.1
   have hO'Q : AS76b.oddCoreIn (sec2M Q (sec2T E T₀) ⊓ centralizer (Q : Set G)) ≤
       centralizer (Q : Set G) :=
-    (AS76b.oddCoreIn_le _).trans inf_le_right
+    (Asc76X.oddCoreIn_le _).trans inf_le_right
   have hST₀ : sec2S A R E F ≤ T₀ := le_sup_right.trans hQ.data.le
   have key : ∀ w ∈ sec2M Q (sec2T E T₀), w ∈ centralizer (Q : Set G) → w ∈ T₀ →
       w ∈ zpowers z := by
@@ -523,7 +432,7 @@ theorem sylow_zpowers_centralizer (h24 : Step24) (h26 : Step26) (h212 : Step212)
       · have := mul_mem (inv_mem hsM) (Sec2.conj_mem_sec2M (hCN hdC) hsM)
         simpa [mul_assoc] using this
       · have h1 : s⁻¹ * d⁻¹ * s ∈ centralizer (Q : Set G) := by
-          have := (mem_normalizer_iff.mp (Sec2.normalizer_le_normalizer_centralizer Q
+          have := (mem_normalizer_iff.mp (normalizer_le_normalizer_CE Q
             (inv_mem (hSN hs))) d⁻¹).mp (inv_mem hdC)
           simpa using this
         exact mul_mem h1 hdC
@@ -551,7 +460,7 @@ theorem sylow_zpowers_centralizer (h24 : Step24) (h26 : Step26) (h212 : Step212)
   have h1 : IsSylowOf 2 T₀ (centralizer ({z} : Set G) ⊓ normalizer (Q : Set G)) :=
     (hQ.sylow_T₀_centralizer h212).of_le (le_inf (hQ.T₀_le_centralizer h212) hT₀N) inf_le_left
   have h2 := h1.inf_of_le_normalizer (le_inf hCz hCN)
-    (inf_le_right.trans (Sec2.normalizer_le_normalizer_centralizer Q))
+    (inf_le_right.trans (normalizer_le_normalizer_CE Q))
   rwa [hDz] at h2
 
 theorem two_pow_ten_lt_card_T₀ (h21 : Step21) (hQ : Sec2Q G A R g E F T₀ Q u y z) :

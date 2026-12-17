@@ -1,25 +1,13 @@
 module
 
 public import CFSG.Foundations.KCoreOpen
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
 namespace CFSG.LocalAnalysis.GLTheoremA
 
 open CFSG.Open
-
-private theorem chevTools_mem_sup_eq_mul {G : Type} [Group G] {K A : Subgroup G}
-    (hA : A ≤ Subgroup.normalizer (K : Set G)) {y : G} (hy : y ∈ K ⊔ A) :
-    ∃ a ∈ A, ∃ k ∈ K, y = a * k := by
-  rw [sup_comm] at hy
-  have h : y ∈ (↑(A ⊔ K) : Set G) := hy
-  rw [Subgroup.coe_mul_of_left_le_normalizer_right A K hA] at h
-  obtain ⟨a, ha, k, hk, hak⟩ := Set.mem_mul.1 h
-  exact ⟨a, ha, k, hk, hak.symm⟩
-
-private theorem chevTools_normal_subgroupOf_sup {G : Type} [Group G] {K A : Subgroup G}
-    (hA : A ≤ Subgroup.normalizer (K : Set G)) : (K.subgroupOf (K ⊔ A)).Normal :=
-  (Subgroup.normal_subgroupOf_iff_le_normalizer le_sup_left).2 (sup_le Subgroup.le_normalizer hA)
 
 private theorem chevTools_isSolvable_quotient_pGroup {Y Pg : Type} [Group Y] [Group Pg]
     [Finite Pg] {p : ℕ} [Fact p.Prime] (N : Subgroup Y) [N.Normal] (hP : IsPGroup p Pg)
@@ -100,12 +88,12 @@ private theorem chevTools_isKGroup_of_hom {X Q : Type} [Group X] [Group Q] (f : 
       exact ⟨⟨⟨m, hmk⟩, m.2⟩, rfl⟩
     exact hk.isCatalogGroup_of_surjective K' hnonab (π.comp ι) hφ
 
-private theorem chevTools_isKGroup_sup_of_prime {G : Type} [Group G] [Finite G] {p : ℕ}
+public theorem chevTools_isKGroup_sup_of_prime {G : Type} [Group G] [Finite G] {p : ℕ}
     (hpr : p.Prime) {K A : Subgroup G} (hK : CFSG.Open.IsKGroup ↥K)
     (hA : A ≤ Subgroup.normalizer (K : Set G)) (hp : IsPGroup p ↥A) :
     CFSG.Open.IsKGroup ↥(K ⊔ A) := by
   have : Fact p.Prime := ⟨hpr⟩
-  have := chevTools_normal_subgroupOf_sup hA
+  have := normal_subgroupOf_sup_of_le_normalizer_left hA
   have hN : CFSG.Open.IsKGroup ↥(K.subgroupOf (K ⊔ A)) :=
     hK.of_injective (Subgroup.subgroupOfEquivOfLe (le_sup_left : K ≤ K ⊔ A)).toMonoidHom
       (Subgroup.subgroupOfEquivOfLe (le_sup_left : K ≤ K ⊔ A)).injective
@@ -116,11 +104,11 @@ private theorem chevTools_isKGroup_sup_of_prime {G : Type} [Group G] [Finite G] 
   have := chevTools_isSolvable_quotient_sup hA hp
   exact chevTools_isKGroup_of_hom (QuotientGroup.mk' (K.subgroupOf (K ⊔ A))) hk
 
-private theorem chevTools_perfect_le_of_sup_of_prime {G : Type} [Group G] [Finite G] {p : ℕ}
+public theorem chevTools_perfect_le_of_sup_of_prime {G : Type} [Group G] [Finite G] {p : ℕ}
     (hpr : p.Prime) {K A L : Subgroup G} (hA : A ≤ Subgroup.normalizer (K : Set G))
     (hp : IsPGroup p ↥A) (hL : L ≤ K ⊔ A) (hperf : ⁅L, L⁆ = L) : L ≤ K := by
   have : Fact p.Prime := ⟨hpr⟩
-  have := chevTools_normal_subgroupOf_sup hA
+  have := normal_subgroupOf_sup_of_le_normalizer_left hA
   have := chevTools_isSolvable_quotient_sup hA hp
   have hPperf : ⁅L.subgroupOf (K ⊔ A), L.subgroupOf (K ⊔ A)⁆ = L.subgroupOf (K ⊔ A) := by
     apply Subgroup.map_injective (K ⊔ A).subtype_injective
@@ -131,15 +119,5 @@ private theorem chevTools_perfect_le_of_sup_of_prime {G : Type} [Group G] [Finit
   intro x hx
   have hxs : (⟨x, hL hx⟩ : ↥(K ⊔ A)) ∈ L.subgroupOf (K ⊔ A) := Subgroup.mem_subgroupOf.2 hx
   exact Subgroup.mem_subgroupOf.1 (hle hxs)
-
-theorem chevTools_isKGroup_sup {G : Type} [Group G] [Finite G] {p : ℕ} (hpr : p.Prime)
-    {K A : Subgroup G} (hK : CFSG.Open.IsKGroup ↥K) (hA : A ≤ Subgroup.normalizer (K : Set G))
-    (hp : IsPGroup p ↥A) : CFSG.Open.IsKGroup ↥(K ⊔ A) :=
-  chevTools_isKGroup_sup_of_prime hpr hK hA hp
-
-theorem chevTools_perfect_le_of_sup {G : Type} [Group G] [Finite G] {p : ℕ} (hpr : p.Prime)
-    {K A L : Subgroup G} (hA : A ≤ Subgroup.normalizer (K : Set G)) (hp : IsPGroup p ↥A)
-    (hL : L ≤ K ⊔ A) (hperf : ⁅L, L⁆ = L) : L ≤ K :=
-  chevTools_perfect_le_of_sup_of_prime hpr hA hp hL hperf
 
 end CFSG.LocalAnalysis.GLTheoremA

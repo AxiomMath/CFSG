@@ -1,16 +1,16 @@
 module
 
 public import CFSG.LocalAnalysis.ShultStronglyClosedTI.InvolutionCountingClassClosure
+import CFSG.Mathlib.Algebra.Group.Action.Units
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.Algebra.Group.Basic
 
 public noncomputable section
 
 namespace CFSG.ShultStronglyClosedTI.InvolutionCounting
 
 variable {G : Type*} [Group G] {Ω : Type*} [MulAction G Ω]
-
-theorem conj_smul_eq_self_iff {x : G} {α : Ω} (hx : ∀ β : Ω, x • β = β ↔ β = α) (k : G)
-    (β : Ω) : (k * x * k⁻¹) • β = β ↔ β = k • α := by
-  rw [mul_smul, mul_smul, smul_eq_iff_eq_inv_smul, hx, inv_smul_eq_iff]
 
 theorem smul_eq_self_of_commute {x y : G} {γ : Ω} (hxy : Commute x y)
     (hy : ∀ β : Ω, y • β = β ↔ β = γ) : x • γ = γ := by
@@ -35,10 +35,10 @@ theorem exists_isConj_commute_mul_smul_eq_self [Finite G] (htrans : MulAction.Is
   obtain ⟨d, hd0, hd⟩ := exists_orderOf_mul_eq_two_mul hw hs2
     fun h => hzw (hs.trans (isConj_comm.mp h))
   have ha2 : (w * (g * z * g⁻¹)) ^ d * (w * (g * z * g⁻¹)) ^ d = 1 :=
-    mul_self_eq_one_of_orderOf_eq_two (orderOf_pow_half hd hd0)
-  have hwa := commute_of_mem_zpowers (conj_mul_left_eq_inv hw hs2)
+    mul_self_of_orderOf_eq_two (orderOf_pow_half hd hd0)
+  have hwa := commute_of_mem_zpowers (dihedral_conj hw hs2)
     (Subgroup.npow_mem_zpowers _ d) ha2
-  have hsa := commute_of_mem_zpowers (conj_mul_right_eq_inv hw hs2)
+  have hsa := commute_of_mem_zpowers (CGT.Timmesfeld75.right_invol_inverts hw hs2)
     (Subgroup.npow_mem_zpowers _ d) ha2
   rcases Nat.even_or_odd d with heven | hodd
   · obtain ⟨rfl, hsq⟩ := eq_two_and_isConj_sq_of_even hz hw hs hcomm hprod hd hd0 heven

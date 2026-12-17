@@ -3,6 +3,7 @@ module
 public import CFSG.CGT.PushingUpLit.BHS7.ModuleW
 public import CFSG.Adapters.ProjectiveSpecialLinear
 public import CFSG.CGT.PushingUpLit.Transport
+import CFSG.Shared.Open.LocalVocabulary_7
 
 public section
 
@@ -24,7 +25,7 @@ theorem commutator_pCoreOf_eq_bot (hT : IsSylowOf 2 T P) (hMP : M < P)
   set Q : Subgroup Γ := pCoreOf 2 P with hQ
   have hTpP : IsSylowTwoOf T P := isSylowTwoOf_of_isSylowOf hT
   have hQT : Q ≤ T := hTpP.pCoreOf_le
-  have hQP : P ≤ Subgroup.normalizer (Q : Set Γ) := le_normalizer_pCoreOf_self P
+  have hQP : P ≤ Subgroup.normalizer (Q : Set Γ) := AGLEmbeddingD2.le_normalizer_twoCore P
   have hPC : P ≤ Subgroup.normalizer ((P ⊓ Subgroup.centralizer (V : Set Γ) : Subgroup Γ) :
       Set Γ) := fun g hg =>
     Subgroup.inf_normalizer_le_normalizer_inf ⟨Subgroup.le_normalizer hg,

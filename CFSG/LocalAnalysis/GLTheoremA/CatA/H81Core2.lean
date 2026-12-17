@@ -3,6 +3,10 @@ module
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.H81Core
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.H81Facts
 public import CFSG.LocalAnalysis.GLTheoremA.S6.Prop65Aux
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.Mathlib.GroupTheory.Index_3
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Cyclic.Subgroup
 
 public section
 
@@ -12,59 +16,6 @@ open CFSG.Open CFSG.Yardstones.Md0ec50421ce4 CFSG.LocalAnalysis.GLTheoremB
 open scoped commutatorElement Pointwise
 
 variable {G : Type} [Group G] [Finite G]
-
-omit [Finite G] in
-theorem isPGroup_zpowers_of_pow {p : ℕ} {x : G} (hx : x ^ p = 1) : IsPGroup p (Subgroup.zpowers x) := by
-  intro g
-  obtain ⟨n, hn⟩ := Subgroup.mem_zpowers_iff.1 g.2
-  refine ⟨1, Subtype.ext ?_⟩
-  have hpow : (x ^ n) ^ p = 1 := by
-    rw [← zpow_natCast, ← zpow_mul, mul_comm, zpow_mul, zpow_natCast, hx, one_zpow]
-  rw [pow_one, Subgroup.coe_pow, ← hn, hpow]
-  rfl
-
-omit [Finite G] in
-theorem layer_ne_bot_of_component {p : ℕ} {X M : Subgroup G} (hM : GLAPComponent p X M) :
-    GLAPLayer p X ≠ ⊥ := by
-  intro h
-  apply component_ne_bot hM
-  have hle : M ≤ GLAPLayer p X := le_sSup hM
-  rw [h] at hle
-  exact le_bot_iff.1 hle
-
-omit [Finite G] in
-theorem exists_component_of_layer_ne_bot {p : ℕ} {X : Subgroup G} (h : GLAPLayer p X ≠ ⊥) :
-    ∃ M : Subgroup G, GLAPComponent p X M := by
-  by_contra hno
-  apply h
-  have hE : {L : Subgroup G | GLAPComponent p X L} = ∅ := by
-    ext T
-    exact ⟨fun hT => hno ⟨T, hT⟩, fun hT => hT.elim⟩
-  unfold GLAPLayer
-  rw [hE, sSup_empty]
-
-omit [Finite G] in
-theorem normalizer_of_commute {A : Subgroup G} {g : G} (h : ∀ a ∈ A, g * a = a * g) :
-    g ∈ Subgroup.normalizer (A : Set G) := by
-  rw [Subgroup.mem_normalizer_iff]
-  intro k
-  constructor
-  · intro hk
-    have e : g * k * g⁻¹ = k := by
-      rw [h k hk]
-      group
-    rw [e]
-    exact hk
-  · intro hk
-    have hc := h (g * k * g⁻¹) hk
-    have e2 : g⁻¹ * (g * k * g⁻¹) * g = g * k * g⁻¹ := by
-      rw [show g⁻¹ * (g * k * g⁻¹) * g = g⁻¹ * ((g * k * g⁻¹) * g) by group, ← hc]
-      group
-    have hka : k = g * k * g⁻¹ := by
-      rw [← e2]
-      group
-    rw [hka]
-    exact hk
 
 theorem core_of_choice {p : ℕ} (hp : p.Prime) {B : Subgroup G} {x : G} {L : Subgroup G}
     (hBel : IsElemAbelian p B) (hxB : x ∈ B) (hx1 : x ≠ 1)
@@ -118,12 +69,12 @@ theorem core_of_choice {p : ℕ} (hp : p.Prime) {B : Subgroup G} {x : G} {L : Su
     rw [hxL1] at hm
     exact Subgroup.mem_bot.1 hm)
   have hDcard : Nat.card (Subgroup.zpowers x ⊔ Subgroup.zpowers y : Subgroup G) = p ^ 2 :=
-    P65.card_sup_zpowers hp hxp hyp hx1 hy1 hyx (isElemAbelian_commute hBel hxB hyB)
+    P65.card_sup_zpowers hp hxp hyp hx1 hy1 hyx (RankThreeUC.S15.tiPair_comm hBel hxB hyB)
   have hDB : (Subgroup.zpowers x ⊔ Subgroup.zpowers y : Subgroup G) ≤ B :=
     sup_le (Subgroup.zpowers_le.2 hxB) (Subgroup.zpowers_le.2 hyB)
   have hxy_norm : Subgroup.zpowers x ≤ Subgroup.normalizer ((Subgroup.zpowers y : Subgroup G) : Set G) :=
     Subgroup.zpowers_le.2 (normalizer_of_commute fun a ha =>
-      isElemAbelian_commute hBel hxB ((Subgroup.zpowers_le.2 hyB) ha))
+      RankThreeUC.S15.tiPair_comm hBel hxB ((Subgroup.zpowers_le.2 hyB) ha))
   have hset : ((Subgroup.zpowers x ⊔ Subgroup.zpowers y : Subgroup G) : Set G) =
       (Subgroup.zpowers x : Set G) * (Subgroup.zpowers y : Set G) :=
     Subgroup.coe_mul_of_left_le_normalizer_right _ _ hxy_norm
@@ -152,7 +103,7 @@ theorem core_of_choice {p : ℕ} (hp : p.Prime) {B : Subgroup G} {x : G} {L : Su
       refine Subgroup.mem_centralizer_iff.2 fun s hs => ?_
       exact (Subgroup.mem_centralizer_iff.1 (hle (SetLike.mem_coe.1 hs)) g (Set.mem_singleton _)).symm
   have hyyK : yK ^ p = 1 := hyK_pow
-  have hyP : IsPGroup p (Subgroup.zpowers yK) := isPGroup_zpowers_of_pow hyyK
+  have hyP : IsPGroup p (Subgroup.zpowers yK) := ggIsPGroup_zpowers hyyK
   obtain ⟨JK, hJK, hmapJH, huniqK, hlayK⟩ := exists_choice_component hp yK hyP JH hJH hJHu
   subst hmapJH
   have hJKle : JK ≤ Subgroup.centralizer ({yK} : Set ↥L) := hJK.1
@@ -168,7 +119,7 @@ theorem core_of_choice {p : ℕ} (hp : p.Prime) {B : Subgroup G} {x : G} {L : Su
     obtain ⟨S, hS, hST⟩ := component_lift hp L.subtype (fun A => coprime_ker_subtype L A) _ hT
     rw [← hST, huniqK S hS]
   have hJG_layer : GLAPLayer p (L ⊓ Subgroup.centralizer ({y} : Set G)) = JK.map L.subtype :=
-    layer_eq_of_unique hJG_comp hJG_uniq
+    HardMathSupport.Solomon.UniquenessMaximal.ia_layer_eq hJG_comp hJG_uniq
   have hD_comp : GLAPComponent p (L ⊓ Subgroup.centralizer
       ((Subgroup.zpowers x ⊔ Subgroup.zpowers y : Subgroup G) : Set G)) (JK.map L.subtype) := by
     rw [hD_eq]
@@ -223,7 +174,7 @@ theorem core_of_choice {p : ℕ} (hp : p.Prime) {B : Subgroup G} {x : G} {L : Su
         sup_le (Subgroup.zpowers_le.2 (centMod_iff.1 hxJG)) (Subgroup.zpowers_le.2 (centMod_iff.1 hyJG))
       exact centMod_iff.2 (hD_le hbD)
   have hzcomm : ∀ a ∈ (Subgroup.zpowers x ⊔ Subgroup.zpowers y : Subgroup G), z * a = a * z :=
-    fun a ha => isElemAbelian_commute hBel hzB (hDB ha)
+    fun a ha => RankThreeUC.S15.tiPair_comm hBel hzB (hDB ha)
   have hnormz : Subgroup.zpowers z ≤
       Subgroup.normalizer ((Subgroup.zpowers x ⊔ Subgroup.zpowers y : Subgroup G) : Set G) :=
     Subgroup.zpowers_le.2 (normalizer_of_commute hzcomm)
@@ -273,7 +224,7 @@ theorem core_of_choice {p : ℕ} (hp : p.Prime) {B : Subgroup G} {x : G} {L : Su
       exact hzD_not hzmem
   have hEcard : Nat.card ((Subgroup.zpowers x ⊔ Subgroup.zpowers y : Subgroup G) ⊔ Subgroup.zpowers z :
       Subgroup G) = p ^ 3 := by
-    have h := card_sup_mul_card_inf_of_le_normalizer hnormz
+    have h := GH74.GLS.Stage1.Thm3.Sec4.M.card_sup_mul_card_inf hnormz
     rw [hinf, Subgroup.card_bot, mul_one, hDcard, hzcard] at h
     rw [h]
     ring
@@ -281,7 +232,7 @@ theorem core_of_choice {p : ℕ} (hp : p.Prime) {B : Subgroup G} {x : G} {L : Su
     sup_le hDB (Subgroup.zpowers_le.2 hzB)
   have hEel : IsElemAbelian p ((Subgroup.zpowers x ⊔ Subgroup.zpowers y : Subgroup G) ⊔
       Subgroup.zpowers z : Subgroup G) :=
-    isElemAbelian_mono hBel hEB
+    MovingAround.l1110_isElemAbelian_of_le hBel hEB
   have hDE : (Subgroup.zpowers x ⊔ Subgroup.zpowers y : Subgroup G) ≤
       (Subgroup.zpowers x ⊔ Subgroup.zpowers y : Subgroup G) ⊔ Subgroup.zpowers z := le_sup_left
   have hzC : zK ∈ Subgroup.centralizer ({yK} : Set ↥L) := by
@@ -290,20 +241,20 @@ theorem core_of_choice {p : ℕ} (hp : p.Prime) {B : Subgroup G} {x : G} {L : Su
     rw [Set.mem_singleton_iff] at hh
     rw [hh]
     apply Subtype.ext
-    exact isElemAbelian_commute hBel hyB hzB
+    exact RankThreeUC.S15.tiPair_comm hBel hyB hzB
   have hzN : zK ∈ Subgroup.normalizer ((JK : Subgroup ↥L) : Set ↥L) :=
     le_normalizer_of_unique_glaPComponent hJK huniqK hzC
-  have hzP : IsPGroup p (Subgroup.zpowers zK) := isPGroup_zpowers_of_pow hzK_pow
+  have hzP : IsPGroup p (Subgroup.zpowers zK) := ggIsPGroup_zpowers hzK_pow
   have hK_layer : GLAPLayer p (JK ⊓ Subgroup.centralizer ({zK} : Set ↥L)) ≠ ⊥ := by
-    obtain ⟨M, hM⟩ := exists_component_of_layer_ne_bot hzzL
+    obtain ⟨M, hM⟩ := MovingAround.Inputs2711.exists_glaPComponent_of_ne_bot hzzL
     rw [← map_inf_centralizer_eq hp (QuotientGroup.mk' (GLAPPrimeCore p ↥L)) (coprime_inf_quot hp L) hzP hzN]
       at hM
     obtain ⟨S, hS, -⟩ := component_lift hp (QuotientGroup.mk' (GLAPPrimeCore p ↥L))
       (coprime_inf_quot hp L) _ hM
-    exact layer_ne_bot_of_component hS
+    exact MovingAround.Inputs2711.glaPLayer_ne_bot_of_glaPComponent hS
   have hlayG : GLAPLayer p ((JK ⊓ Subgroup.centralizer ({zK} : Set ↥L)).map L.subtype) ≠ ⊥ := by
-    obtain ⟨S, hS⟩ := exists_component_of_layer_ne_bot hK_layer
-    exact layer_ne_bot_of_component (component_map_subtype hp hS)
+    obtain ⟨S, hS⟩ := MovingAround.Inputs2711.exists_glaPComponent_of_ne_bot hK_layer
+    exact MovingAround.Inputs2711.glaPLayer_ne_bot_of_glaPComponent (component_map_subtype hp hS)
   have hmapz : (JK ⊓ Subgroup.centralizer ({zK} : Set ↥L)).map L.subtype =
       JK.map L.subtype ⊓ Subgroup.centralizer ({z} : Set G) := by
     ext g

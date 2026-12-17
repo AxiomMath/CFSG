@@ -15,28 +15,6 @@ variable {G : Type} [Group G]
   normalizer ((pPrimeCoreOf 2 (centralizer ({x} : Set G)) : Subgroup G) : Set G)
 
 omit [Group G] in
-theorem isSolvable_normalizer_sylow_two {X : Type*} [Group X] [Finite X] (S : Sylow 2 X) :
-    Group.IsSolvable ↥(normalizer ((S : Subgroup X) : Set X)) := by
-  set N := normalizer ((S : Subgroup X) : Set X) with hN
-  have hSN : (S : Subgroup X) ≤ N := Subgroup.le_normalizer
-  have hTn : ((S : Subgroup X).subgroupOf N).Normal := Subgroup.normal_in_normalizer
-  have hS : Group.IsSolvable ↥(S : Subgroup X) := by
-    have := S.isPGroup.isNilpotent
-    infer_instance
-  have hT : Group.IsSolvable ↥((S : Subgroup X).subgroupOf N) :=
-    Group.isSolvable_of_isSolvable_injective (f := (Subgroup.subgroupOfEquivOfLe hSN).toMonoidHom)
-      (Subgroup.subgroupOfEquivOfLe hSN).injective
-  have hodd : Odd (Nat.card (↥N ⧸ (S : Subgroup X).subgroupOf N)) := by
-    change Odd ((S : Subgroup X).relIndex N)
-    refine Nat.not_even_iff_odd.1 fun he => S.not_dvd_index ?_
-    exact dvd_trans (even_iff_two_dvd.1 he) (Subgroup.relIndex_dvd_index_of_le hSN)
-  have hQ : Group.IsSolvable (↥N ⧸ (S : Subgroup X).subgroupOf N) :=
-    CFSG.FeitThompson.isSolvable_of_odd_natCard _ hodd
-  exact Group.isSolvable_of_ker_le_range ((S : Subgroup X).subgroupOf N).subtype
-    (QuotientGroup.mk' ((S : Subgroup X).subgroupOf N))
-    (by rw [QuotientGroup.ker_mk', Subgroup.range_subtype])
-
-omit [Group G] in
 theorem isSolvable_centralizer_of_isBenderGroup {X : Type} [Group X] [Finite X]
     (hX : CFSG.BenderSuzuki.IsBenderGroup X) {t : X} (ht : orderOf t = 2) :
     Group.IsSolvable ↥(centralizer ({t} : Set X)) := by
@@ -62,7 +40,7 @@ theorem isSolvable_centralizer_of_isBenderGroup {X : Type} [Group X] [Finite X]
     have h2 := Subgroup.orderOf_dvd_natCard _ (mem_inf.2 ⟨htN, h1⟩)
     rw [ht] at h2
     exact absurd (even_iff_two_dvd.2 h2) (Nat.not_even_iff_odd.2 hodd)
-  have hsol := isSolvable_normalizer_sylow_two Q
+  have hsol := ProperTwoGeneratedCore.Lemma37.isSolvable_normalizer_sylow Q
   exact Group.isSolvable_of_isSolvable_injective (f := Subgroup.inclusion hle)
     (Subgroup.inclusion_injective hle)
 

@@ -22,7 +22,7 @@ theorem fixesKleinFour_or_fixesTorusPrime (h : UnitaryFieldData p f F) (hp2 : p 
   by_cases hD : MulAut.congr (suCenterEquiv h hq) (centerDescend _ θ) ∈ (psuConj h).range
   · obtain ⟨B, hB⟩ := hD
     have hθB : θ = suConj h B :=
-      CFSG.LocalAnalysis.RankThreeTheoremC.SL3LiftUnitaryField.eq_of_descend_eq h hq
+      RankThree.PartTwo.KFacts.eq_of_centerDescend_eq h hq
         (by rw [CFSG.LocalAnalysis.RankThreeTheoremC.SL3LiftUnitaryField.descend_suConj, hB])
     subst hθB
     obtain ⟨c, hc, hBc⟩ :=

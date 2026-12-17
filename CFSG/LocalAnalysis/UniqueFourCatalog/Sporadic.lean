@@ -4,13 +4,14 @@ public import CFSG.LocalAnalysis.UniqueFourCatalog.SporadicSmall
 public import CFSG.LocalAnalysis.UniqueFourCatalog.SporadicCo2Th
 public import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.BCoxeterB
 public import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.ONanMonsterThreeY
-public import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.ONanMonsterThreeCase
 public import CFSG.LocalAnalysis.SectionRank.QTK.Spor
-public import Certificates.Certificate8152
 public import Certificates.Certificate9501
 public import Certificates.Certificate9503
 public import Certificates.Certificate9507
 public import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.Fi24ThreeChecks
+import CFSG.Mathlib.GroupTheory.IsSubnormal
+public import CFSG.RankThree.PartTwo.Sec4.Census.Item44TwoCoverList
+import CFSG.Shared.LocalAnalysis.SectionRank.PRank
 
 open CFSG.Open
 open CFSG.Yardstones.Mf4cdcdf2e013 (Standing4)
@@ -52,7 +53,7 @@ theorem not_uniqueFour_of_liftableNormalizerGen (hS : Standing4 G) (h3 : 3 ∈ u
     (hL : LiftableNormalizerGen G) : ¬ uniqueFourUnique G := by
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
   have hsimple : IsSimpleGroup G := hS.simple
-  have hc : Subgroup.center G = ⊥ := MonsterThree.center_eq_bot_of_isSimple_nonabelian hS.nonab
+  have hc : Subgroup.center G = ⊥ := center_eq_bot_of_nonabelian hS.nonab
   let e0 : G ⧸ Subgroup.center G ≃* G :=
     (QuotientGroup.quotientMulEquivOfEq hc).trans QuotientGroup.quotientBot
   obtain ⟨P⟩ : Nonempty (Sylow 3 G) := inferInstance
@@ -94,7 +95,7 @@ theorem not_uniqueFour_of_B
   have : Finite (NativeSporadic.Carrier .B) := Finite.of_equiv G e.toEquiv
   have hp : 3 ∈ uniqueFourBeta G :=
     mem_uniqueFourBeta_of_localRank e Nat.prime_three (by norm_num)
-      Certificates.certificate8152
+      CFSG.RankThree.PartTwo.Census.four_le_localRank_three_B
   have hc : 2 < Nat.card NativeSporadic.B := by
     have h := Nat.card_congr e.toEquiv
     exact (show Nat.card G = Nat.card NativeSporadic.B from h) ▸ two_lt_card_of_nonab hS

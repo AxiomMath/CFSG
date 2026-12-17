@@ -7,6 +7,12 @@ import CFSG.GroupTheory.Extraspecial2PG
 import CFSG.GroupTheory.QuasisimpleCommutingProductBound
 import CFSG.LocalAnalysis.OddStandard.SmallF3.U33.Outside.OutOrder8
 import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.DihedralAut
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
+import CFSG.Mathlib.GroupTheory.GroupAction.Basic
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Quaternion
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -89,15 +95,6 @@ private theorem quaternion_facts {Q : Subgroup G} (e : ↥Q ≃* QuaternionGroup
     · rw [← map_mul, ← map_mul, h11]
     · rw [← map_commutatorElement, h12]
 
-private theorem card_eq_eight_of_quaternion {Q : Subgroup G} (e : ↥Q ≃* QuaternionGroup 2) :
-    Nat.card Q = 8 := by
-  rw [Nat.card_congr e.toEquiv, Nat.card_eq_fintype_card, QuaternionGroup.card]
-
-private theorem ne_one_of_orderOf_eq_two {z : G} (hz : orderOf z = 2) : z ≠ 1 := by
-  rintro rfl
-  rw [orderOf_one] at hz
-  exact absurd hz (by norm_num)
-
 private theorem quaternion_facts_of_mem {Q : Subgroup G} (e : ↥Q ≃* QuaternionGroup 2) {z : G}
     (hz : orderOf z = 2) (hzQ : z ∈ Q) :
     (∀ q ∈ Q, q * q = 1 → q = 1 ∨ q = z) ∧ (∀ q ∈ Q, q * q = 1 ∨ q * q = z) ∧
@@ -107,25 +104,9 @@ private theorem quaternion_facts_of_mem {Q : Subgroup G} (e : ↥Q ≃* Quaterni
   obtain ⟨c, -, -, -, hinv, hsq, -, hcen, hcom, i, hi, j, hj, hii, hjj, hji, hjiji, -⟩ :=
     quaternion_facts e
   have hzz : z * z = 1 := by rw [← pow_two, ← hz, pow_orderOf_eq_one]
-  have hzc : z = c := (hinv z hzQ hzz).resolve_left (ne_one_of_orderOf_eq_two hz)
+  have hzc : z = c := (hinv z hzQ hzz).resolve_left (OddStandard.Solomon75.sca_ne_one hz)
   subst hzc
   exact ⟨hinv, hsq, hcen, hcom, i, hi, j, hj, hii, hjj, hji, hjiji⟩
-
-private theorem eq_one_or_eq_of_mem_zpowers {z c : G} (hz : orderOf z = 2)
-    (hc : c ∈ Subgroup.zpowers z) : c = 1 ∨ c = z := by
-  obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.mp hc
-  rw [← zpow_mod_orderOf, hz, Nat.cast_ofNat]
-  rcases Int.emod_two_eq_zero_or_one k with h | h
-  · left
-    rw [h, zpow_zero]
-  · right
-    rw [h, zpow_one]
-
-private theorem mul_self_eq_one_of_mem_zpowers {z c : G} (hz : orderOf z = 2)
-    (hc : c ∈ Subgroup.zpowers z) : c * c = 1 := by
-  rcases eq_one_or_eq_of_mem_zpowers hz hc with h | h
-  · rw [h, one_mul]
-  · rw [h, ← pow_two, ← hz, pow_orderOf_eq_one]
 
 private theorem commute_of_mem_zpowers {z c a : G} (hc : c ∈ Subgroup.zpowers z)
     (ha : a * z = z * a) : a * c = c * a := by
@@ -171,7 +152,7 @@ private theorem nonempty_quaternion_of_three_action {E : Subgroup G} (hcard : Na
 private theorem mul_mem_of_mem_sup_zpowers {N : Subgroup G} {g x : G}
     (hn : g ∈ Subgroup.normalizer (N : Set G)) (hsq : g * g ∈ N) (hg : g ∉ N)
     (hx : x ∈ N ⊔ Subgroup.zpowers g) (hxN : x ∉ N) : x * g ∈ N := by
-  have hcard := CFSG.GroupTheory.card_sup_zpowers_of_sq_mem hn hsq hg
+  have hcard := card_sup_zpowers_of_sq_mem hn hsq hg
   have h1 := Subgroup.relIndex_mul_card N (N ⊔ Subgroup.zpowers g)
   rw [inf_eq_left.mpr le_sup_left, hcard] at h1
   have h2 : N.relIndex (N ⊔ Subgroup.zpowers g) = 2 :=
@@ -214,16 +195,6 @@ private theorem card_le_mul_card_inf_centralizer {Y : Subgroup G} {z x : G}
   rw [← h1, h3, mul_comm]
   exact Nat.mul_le_mul_right _ h2
 
-private theorem mem_normalizer_sup_zpowers {a b g : G}
-    (ha : g * a * g⁻¹ ∈ Subgroup.zpowers a ⊔ Subgroup.zpowers b)
-    (hb : g * b * g⁻¹ ∈ Subgroup.zpowers a ⊔ Subgroup.zpowers b) :
-    g ∈ Subgroup.normalizer ((Subgroup.zpowers a ⊔ Subgroup.zpowers b : Subgroup G) : Set G) := by
-  refine CFSG.GroupTheory.mem_normalizer_of_conj_mem fun x hx => ?_
-  have hle : Subgroup.zpowers a ⊔ Subgroup.zpowers b ≤
-      (Subgroup.zpowers a ⊔ Subgroup.zpowers b).comap (MulAut.conj g).toMonoidHom :=
-    sup_le (Subgroup.zpowers_le.mpr ha) (Subgroup.zpowers_le.mpr hb)
-  exact hle hx
-
 private theorem extraspecial_facts {P : Subgroup G} (hP : IsExtraspecial2 P) :
     ∃ z : G, orderOf z = 2 ∧ ⁅P, P⁆ = Subgroup.zpowers z ∧ z ∈ P ∧
       (∀ a ∈ P, a * z = z * a) ∧ (∀ a ∈ P, a * a ∈ Subgroup.zpowers z) ∧
@@ -261,13 +232,13 @@ private theorem conj_eq_of_mem_derived {P : Subgroup G} (hP : IsExtraspecial2 P)
       calc g * z * g⁻¹ * a = g * (z * (g⁻¹ * a * g)) * g⁻¹ := by group
         _ = g * ((g⁻¹ * a * g) * z) * g⁻¹ := by rw [← h]
         _ = a * (g * z * g⁻¹) := by group
-    rcases eq_one_or_eq_of_mem_zpowers hz hmem with h | h
+    rcases eq_one_or_eq_of_mem_zpowers_two hz hmem with h | h
     · exfalso
-      apply ne_one_of_orderOf_eq_two hz
+      apply OddStandard.Solomon75.sca_ne_one hz
       calc z = g⁻¹ * (g * z * g⁻¹) * g := by group
         _ = 1 := by rw [h]; group
     · exact h
-  rcases eq_one_or_eq_of_mem_zpowers hz hc with h | h
+  rcases eq_one_or_eq_of_mem_zpowers_two hz hc with h | h
   · rw [h]
     group
   · rw [h]
@@ -278,7 +249,7 @@ private theorem mul_conj_mul_conj_mem {P : Subgroup G} (hP : IsExtraspecial2 P) 
     (hfix : ∀ x ∈ P, σ * x * σ⁻¹ = x → x ∈ ⁅P, P⁆) {x : G} (hx : x ∈ P) :
     x * (σ * x * σ⁻¹) * (σ * (σ * x * σ⁻¹) * σ⁻¹) ∈ ⁅P, P⁆ := by
   obtain ⟨z, hz, hD, -, -, -, hcomm, -⟩ := extraspecial_facts hP
-  have hzz : z * z = 1 := mul_self_eq_one_of_mem_zpowers hz (Subgroup.mem_zpowers z)
+  have hzz : z * z = 1 := PartTwo.Sec21.FF84.S3.S36_z_mul_self hz (Subgroup.mem_zpowers z)
   have hσz : σ * z * σ⁻¹ = z :=
     conj_eq_of_mem_derived hP hσP (by rw [hD]; exact Subgroup.mem_zpowers z)
   have hσ3 : σ * (σ * σ) = 1 := by rw [← pow_three, ← hσ]; exact pow_orderOf_eq_one σ
@@ -301,7 +272,7 @@ private theorem mul_conj_mul_conj_mem {P : Subgroup G} (hP : IsExtraspecial2 P) 
         simp only [commutatorElement_def]
         group
   have hc : ⁅t⁻¹, x⁻¹⁆ ∈ Subgroup.zpowers z := hcomm _ (P.inv_mem htP) _ (P.inv_mem hx)
-  rcases eq_one_or_eq_of_mem_zpowers hz hc with h | h
+  rcases eq_one_or_eq_of_mem_zpowers_two hz hc with h | h
   · exact hfix t htP (by rw [hkey, h, mul_one])
   · exfalso
     rw [h] at hkey
@@ -314,7 +285,7 @@ private theorem mul_conj_mul_conj_mem {P : Subgroup G} (hP : IsExtraspecial2 P) 
       calc σ * (σ * (σ * t * σ⁻¹) * σ⁻¹) * σ⁻¹ = σ * (σ * σ) * t * (σ * (σ * σ))⁻¹ := by group
         _ = t := by rw [hσ3]; group
     rw [h2, hkey] at h3
-    exact ne_one_of_orderOf_eq_two hz (mul_eq_left.mp h3)
+    exact OddStandard.Solomon75.sca_ne_one hz (mul_eq_left.mp h3)
 
 theorem exists_quaternion_pair_of_fixedPointFree {P : Subgroup G} (hP : IsExtraspecial2 P)
     (hP32 : Nat.card P = 32) {σ : G} (hσ : orderOf σ = 3)
@@ -325,8 +296,8 @@ theorem exists_quaternion_pair_of_fixedPointFree {P : Subgroup G} (hP : IsExtras
       Nonempty (↥Q₁ ≃* QuaternionGroup 2) ∧ Nonempty (↥Q₂ ≃* QuaternionGroup 2) ∧
       σ ∈ Subgroup.normalizer (Q₁ : Set G) ∧ σ ∈ Subgroup.normalizer (Q₂ : Set G) := by
   obtain ⟨z, hz, hD, hzP, hzc, hsq, hcomm, hcen⟩ := extraspecial_facts hP
-  have hz1 : z ≠ 1 := ne_one_of_orderOf_eq_two hz
-  have hzz : z * z = 1 := mul_self_eq_one_of_mem_zpowers hz (Subgroup.mem_zpowers z)
+  have hz1 : z ≠ 1 := OddStandard.Solomon75.sca_ne_one hz
+  have hzz : z * z = 1 := PartTwo.Sec21.FF84.S3.S36_z_mul_self hz (Subgroup.mem_zpowers z)
   have hσz : σ * z * σ⁻¹ = z :=
     conj_eq_of_mem_derived hP hσP (by rw [hD]; exact Subgroup.mem_zpowers z)
   have hcardz : Nat.card (Subgroup.zpowers z) = 2 := by rw [Nat.card_zpowers, hz]
@@ -334,7 +305,7 @@ theorem exists_quaternion_pair_of_fixedPointFree {P : Subgroup G} (hP : IsExtras
     by_contra hcon
     push Not at hcon
     have hsq1 : ∀ a ∈ P, a * a = 1 := fun a ha =>
-      (eq_one_or_eq_of_mem_zpowers hz (hsq a ha)).resolve_right (hcon a ha)
+      (eq_one_or_eq_of_mem_zpowers_two hz (hsq a ha)).resolve_right (hcon a ha)
     have hle : ⁅P, P⁆ ≤ ⊥ := by
       rw [Subgroup.commutator_le]
       intro a ha b hb
@@ -365,7 +336,7 @@ theorem exists_quaternion_pair_of_fixedPointFree {P : Subgroup G} (hP : IsExtras
       rw [← hw]
       calc σ * y * σ⁻¹ * (σ * y * σ⁻¹) = σ * (y * y) * σ⁻¹ := by group
         _ = z := by rw [hyy, hσz]
-    have htt : x * y * w * (x * y * w) = 1 := mul_self_eq_one_of_mem_zpowers hz htr
+    have htt : x * y * w * (x * y * w) = 1 := PartTwo.Sec21.FF84.S3.S36_z_mul_self hz htr
     have htc : (x * y)⁻¹ * (x * y * w) = (x * y * w) * (x * y)⁻¹ :=
       commute_of_mem_zpowers htr (hzc _ (P.inv_mem (P.mul_mem hxP hyP)))
     have hxyxy : x * y * (x * y) = 1 := by
@@ -392,7 +363,7 @@ theorem exists_quaternion_pair_of_fixedPointFree {P : Subgroup G} (hP : IsExtras
     rw [← hxx]
     exact (Subgroup.zpowers x).mul_mem (Subgroup.mem_zpowers x) (Subgroup.mem_zpowers x)
   have hyN : y ∈ Subgroup.normalizer (Subgroup.zpowers x : Set G) := by
-    rw [CFSG.GroupTheory.mem_normalizer_zpowers_iff]
+    rw [Quasithin.H13.KGG2.mem_normalizer_zpowers_iff]
     have hyx : y * x * y⁻¹ = ⁅y, x⁆ * x := by
       simp only [commutatorElement_def]
       group
@@ -425,11 +396,11 @@ theorem exists_quaternion_pair_of_fixedPointFree {P : Subgroup G} (hP : IsExtras
     rw [← hQ₁]
     exact sup_le (Subgroup.zpowers_le.mpr hxP) (Subgroup.zpowers_le.mpr hyP)
   have hcardQ₁ : Nat.card Q₁ = 8 := by
-    rw [← hQ₁, CFSG.GroupTheory.card_sup_zpowers_of_sq_mem hyN (by rw [hyy]; exact hzx) hyx,
+    rw [← hQ₁, card_sup_zpowers_of_sq_mem hyN (by rw [hyy]; exact hzx) hyx,
       Nat.card_zpowers, hordx]
   have hσQ₁ : σ ∈ Subgroup.normalizer (Q₁ : Set G) := by
     rw [← hQ₁]
-    refine mem_normalizer_sup_zpowers ?_ ?_
+    refine mem_normalizer_of_conj_gens ?_ ?_
     · rw [hy, hQ₁]
       exact hyQ₁
     · rw [hw, hQ₁]
@@ -590,8 +561,8 @@ theorem eq_or_eq_of_quaternion_of_fixedPointFree {P Q₁ Q₂ : Subgroup G}
   have hle : Q ≤ Q₁ ∨ Q ≤ Q₂ := by
     by_contra hcon
     obtain ⟨h₁, h₂⟩ := not_or.mp hcon
-    obtain ⟨a, haQ, ha₁⟩ := IsConcreteLE.not_le_iff_exists.mp h₁
-    obtain ⟨b, hbQ, hb₂⟩ := IsConcreteLE.not_le_iff_exists.mp h₂
+    obtain ⟨a, haQ, ha₁⟩ := not_le_iff_exists_mem_notMem.mp h₁
+    obtain ⟨b, hbQ, hb₂⟩ := not_le_iff_exists_mem_notMem.mp h₂
     have ha₂ : a ∈ Q₂ := (hunion a haQ).resolve_left ha₁
     have hb₁ : b ∈ Q₁ := (hunion b hbQ).resolve_right hb₂
     rcases hunion (a * b) (Q.mul_mem haQ hbQ) with h | h
@@ -599,9 +570,9 @@ theorem eq_or_eq_of_quaternion_of_fixedPointFree {P Q₁ Q₂ : Subgroup G}
     · exact hb₂ (by simpa using Q₂.mul_mem (Q₂.inv_mem ha₂) h)
   rcases hle with h | h
   · exact Or.inl (Subgroup.eq_of_le_of_card_ge h
-      ((card_eq_eight_of_quaternion e₁).trans (card_eq_eight_of_quaternion e).symm).le)
+      ((card_quat_eight e₁).trans (card_quat_eight e).symm).le)
   · exact Or.inr (Subgroup.eq_of_le_of_card_ge h
-      ((card_eq_eight_of_quaternion e₂).trans (card_eq_eight_of_quaternion e).symm).le)
+      ((card_quat_eight e₂).trans (card_quat_eight e).symm).le)
 
 private theorem central_product_facts {Q₁ Q₂ : Subgroup G} {z : G}
     (e₁ : ↥Q₁ ≃* QuaternionGroup 2) (e₂ : ↥Q₂ ≃* QuaternionGroup 2)
@@ -634,8 +605,8 @@ private theorem central_product_facts {Q₁ Q₂ : Subgroup G} {z : G}
     exact fun a ha => Subgroup.mem_centralizer_singleton_iff.mp (hle ha)
   refine ⟨?_, hzc, ?_, ?_, ?_, ?_⟩
   · have h := hset.1
-    rw [hinf, Nat.card_zpowers, hz, card_eq_eight_of_quaternion e₁,
-      card_eq_eight_of_quaternion e₂] at h
+    rw [hinf, Nat.card_zpowers, hz, card_quat_eight e₁,
+      card_quat_eight e₂] at h
     omega
   · intro b hb hcb
     obtain ⟨b₁, hb₁, b₂, hb₂, rfl⟩ := hdec b hb
@@ -722,11 +693,11 @@ private theorem swap_facts {Q₁ Q₂ : Subgroup G} {z τ : G}
     have hexp : τ⁻¹ * a * τ = τ * ((τ * τ)⁻¹ * a * (τ * τ)) * τ⁻¹ := by group
     rw [hexp]
     exact hτ₁ _ ha'
-  · have hzz : z * z = 1 := mul_self_eq_one_of_mem_zpowers hz (Subgroup.mem_zpowers z)
+  · have hzz : z * z = 1 := PartTwo.Sec21.FF84.S3.S36_z_mul_self hz (Subgroup.mem_zpowers z)
     have hsq : τ * z * τ⁻¹ * (τ * z * τ⁻¹) = 1 := by
       calc τ * z * τ⁻¹ * (τ * z * τ⁻¹) = τ * (z * z) * τ⁻¹ := by group
         _ = 1 := by rw [hzz]; group
-    refine (hinv₂ _ (hτ₁ z hzQ.1) hsq).resolve_left fun h1 => ne_one_of_orderOf_eq_two hz ?_
+    refine (hinv₂ _ (hτ₁ z hzQ.1) hsq).resolve_left fun h1 => OddStandard.Solomon75.sca_ne_one hz ?_
     calc z = τ⁻¹ * (τ * z * τ⁻¹) * τ := by group
       _ = 1 := by rw [h1]; group
 
@@ -739,7 +710,7 @@ theorem card_eq_sixtyFour {Q₁ Q₂ P T : Subgroup G} {z τ : G}
   obtain ⟨e₁⟩ := hQ₁
   obtain ⟨e₂⟩ := hQ₂
   subst hP hT
-  rw [CFSG.GroupTheory.card_sup_zpowers_of_sq_mem hτN hτ2 hτP,
+  rw [card_sup_zpowers_of_sq_mem hτN hτ2 hτP,
     (central_product_facts e₁ e₂ hcomm hz hinf).1]
 
 theorem centralizer_inter_eq {Q₁ Q₂ P T : Subgroup G} {z τ : G}
@@ -777,7 +748,7 @@ theorem centralizer_inter_eq {Q₁ Q₂ P T : Subgroup G} {z τ : G}
       have hiz : i ∈ Subgroup.zpowers z := by
         rw [← hinf]
         exact ⟨hi, hmem⟩
-      exact ne_one_of_orderOf_eq_two hz (hii.symm.trans (mul_self_eq_one_of_mem_zpowers hz hiz))
+      exact OddStandard.Solomon75.sca_ne_one hz (hii.symm.trans (PartTwo.Sec21.FF84.S3.S36_z_mul_self hz hiz))
   · rw [Subgroup.zpowers_le]
     refine ⟨Subgroup.mem_sup_left (Subgroup.mem_sup_left hzQ.1), ?_⟩
     have hle : Q₁ ⊔ Q₂ ⊔ Subgroup.zpowers τ ≤ Subgroup.centralizer ({z} : Set G) := by
@@ -806,8 +777,8 @@ theorem card_centralizer_ge_sixteen {Q₁ Q₂ P T : Subgroup G} {z τ : G}
     rw [hinf]
     exact Subgroup.mem_zpowers z
   have hcardz : Nat.card (Subgroup.zpowers z) = 2 := by rw [Nat.card_zpowers, hz]
-  have hz1 := ne_one_of_orderOf_eq_two hz
-  have hzz : z * z = 1 := mul_self_eq_one_of_mem_zpowers hz (Subgroup.mem_zpowers z)
+  have hz1 := OddStandard.Solomon75.sca_ne_one hz
+  have hzz : z * z = 1 := PartTwo.Sec21.FF84.S3.S36_z_mul_self hz (Subgroup.mem_zpowers z)
   intro x hxT hx2
   by_cases hxP : x ∈ Q₁ ⊔ Q₂
   · have h := card_le_mul_card_inf_centralizer hzc fun a ha => hcom a ha x hxP
@@ -865,7 +836,7 @@ theorem card_centralizer_ge_sixteen {Q₁ Q₂ P T : Subgroup G} {z τ : G}
     have h2 : x * q * x⁻¹ ∈ Subgroup.zpowers z := by
       rw [← hinf]
       exact ⟨h1, hxQ q q.2⟩
-    rcases eq_one_or_eq_of_mem_zpowers hz h2 with h | h
+    rcases eq_one_or_eq_of_mem_zpowers_two hz h2 with h | h
     · have hq1 : (q : G) = 1 := by
         calc (q : G) = x⁻¹ * (x * q * x⁻¹) * x := by group
           _ = 1 := by rw [h]; group
@@ -889,7 +860,7 @@ theorem card_centralizer_ge_sixteen {Q₁ Q₂ P T : Subgroup G} {z τ : G}
     rwa [Subgroup.card_map_of_injective Q₁.subtype_injective, hcardz] at h
   have hrange : 4 ≤ Nat.card ψ.range := by
     have h := Subgroup.card_ker_mul_card_range ψ
-    rw [card_eq_eight_of_quaternion e₁] at h
+    rw [card_quat_eight e₁] at h
     have h' := Nat.mul_le_mul_right (Nat.card ψ.range) hker
     rw [h] at h'
     omega
@@ -897,7 +868,7 @@ theorem card_centralizer_ge_sixteen {Q₁ Q₂ P T : Subgroup G} {z τ : G}
     refine CFSG.GroupTheory.mem_normalizer_of_conj_mem fun n hn => ?_
     rw [← hzc n (hRP hn).1, mul_inv_cancel_right]
     exact hn
-  have hcard1 := CFSG.GroupTheory.card_sup_zpowers_of_sq_mem hzN
+  have hcard1 := card_sup_zpowers_of_sq_mem hzN
     (by rw [hzz]; exact ψ.range.one_mem) hzR
   have hzx : z ∈ Subgroup.centralizer ({x} : Set G) := by
     rw [Subgroup.mem_centralizer_singleton_iff]
@@ -914,7 +885,7 @@ theorem card_centralizer_ge_sixteen {Q₁ Q₂ P T : Subgroup G} {z τ : G}
     refine CFSG.GroupTheory.mem_normalizer_of_conj_mem fun n hn => ?_
     rw [← Subgroup.mem_centralizer_singleton_iff.mp hn.2, mul_inv_cancel_right]
     exact hn
-  have hcard2 := CFSG.GroupTheory.card_sup_zpowers_of_sq_mem hxN
+  have hcard2 := card_sup_zpowers_of_sq_mem hxN
     (by rw [hxx]; exact Subgroup.one_mem _) fun h => hxP h.1
   have hle2 : (Q₁ ⊔ Q₂) ⊓ Subgroup.centralizer ({x} : Set G) ⊔ Subgroup.zpowers x ≤
       (Q₁ ⊔ Q₂ ⊔ Subgroup.zpowers τ) ⊓ Subgroup.centralizer ({x} : Set G) :=
@@ -938,8 +909,8 @@ theorem exists_elemAbelian_eight {Q₁ Q₂ P : Subgroup G} {z : G}
     quaternion_facts_of_mem e₁ hz hzQ.1
   obtain ⟨-, -, -, -, i₂, hi₂, j₂, hj₂, hii₂, hjj₂, hji₂, -⟩ := quaternion_facts_of_mem e₂ hz hzQ.2
   have hzc := (central_product_facts e₁ e₂ hcomm hz hinf).2.1
-  have hz1 := ne_one_of_orderOf_eq_two hz
-  have hzz : z * z = 1 := mul_self_eq_one_of_mem_zpowers hz (Subgroup.mem_zpowers z)
+  have hz1 := OddStandard.Solomon75.sca_ne_one hz
+  have hzz : z * z = 1 := PartTwo.Sec21.FF84.S3.S36_z_mul_self hz (Subgroup.mem_zpowers z)
   have hcardz : Nat.card (Subgroup.zpowers z) = 2 := by rw [Nat.card_zpowers, hz]
   have hred : ∀ {a b : G}, a ∈ Q₁ → b ∈ Q₂ → a * b ∈ Subgroup.zpowers z →
       a ∈ Subgroup.zpowers z := by
@@ -949,7 +920,7 @@ theorem exists_elemAbelian_eight {Q₁ Q₂ P : Subgroup G} {z : G}
     have h := Q₂.mul_mem hab.2 (Q₂.inv_mem hb)
     rwa [mul_inv_cancel_right] at h
   have hsqz : ∀ {a : G}, a * a = z → a ∉ Subgroup.zpowers z := fun haa ha =>
-    hz1 (haa.symm.trans (mul_self_eq_one_of_mem_zpowers hz ha))
+    hz1 (haa.symm.trans (PartTwo.Sec21.FF84.S3.S36_z_mul_self hz ha))
   have huP : i₁ * i₂ ∈ Q₁ ⊔ Q₂ := Subgroup.mul_mem_sup hi₁ hi₂
   have hvP : j₁ * j₂ ∈ Q₁ ⊔ Q₂ := Subgroup.mul_mem_sup hj₁ hj₂
   have huu : i₁ * i₂ * (i₁ * i₂) = 1 := by
@@ -995,7 +966,7 @@ theorem exists_elemAbelian_eight {Q₁ Q₂ P : Subgroup G} {z : G}
   have hu1 : i₁ * i₂ * (i₁ * i₂) ∈ Subgroup.zpowers z := by
     rw [huu]
     exact Subgroup.one_mem _
-  have hA := CFSG.GroupTheory.card_sup_zpowers_of_sq_mem huN hu1 hu
+  have hA := card_sup_zpowers_of_sq_mem huN hu1 hu
   have hvA : Subgroup.zpowers z ⊔ Subgroup.zpowers (i₁ * i₂) ≤
       Subgroup.centralizer ({j₁ * j₂} : Set G) := by
     refine sup_le (Subgroup.zpowers_le.mpr ?_) (Subgroup.zpowers_le.mpr ?_)
@@ -1008,17 +979,17 @@ theorem exists_elemAbelian_eight {Q₁ Q₂ P : Subgroup G} {z : G}
     exact hn
   have hvA' : j₁ * j₂ ∉ Subgroup.zpowers z ⊔ Subgroup.zpowers (i₁ * i₂) := fun h =>
     hvu (mul_mem_of_mem_sup_zpowers huN hu1 hu h hv)
-  have hE := CFSG.GroupTheory.card_sup_zpowers_of_sq_mem hvN
+  have hE := card_sup_zpowers_of_sq_mem hvN
     (by rw [hvv]; exact Subgroup.one_mem _) hvA'
   refine ⟨Subgroup.zpowers z ⊔ Subgroup.zpowers (i₁ * i₂) ⊔ Subgroup.zpowers (j₁ * j₂),
     sup_le (sup_le (Subgroup.zpowers_le.mpr (Subgroup.mem_sup_left hzQ.1))
       (Subgroup.zpowers_le.mpr huP)) (Subgroup.zpowers_le.mpr hvP), ?_, by rw [hE, hA, hcardz]⟩
   have hEz : CFSG.Open.IsElemAbelian 2 (Subgroup.zpowers z) :=
-    CFSG.Open.isElemAbelian_zpowers (by rw [pow_two]; exact hzz)
+    Quasithin.isElemAbelian_zpowers_of_pow_eq_one (by rw [pow_two]; exact hzz)
   have hEu : CFSG.Open.IsElemAbelian 2 (Subgroup.zpowers (i₁ * i₂)) :=
-    CFSG.Open.isElemAbelian_zpowers (by rw [pow_two]; exact huu)
+    Quasithin.isElemAbelian_zpowers_of_pow_eq_one (by rw [pow_two]; exact huu)
   have hEv : CFSG.Open.IsElemAbelian 2 (Subgroup.zpowers (j₁ * j₂)) :=
-    CFSG.Open.isElemAbelian_zpowers (by rw [pow_two]; exact hvv)
+    Quasithin.isElemAbelian_zpowers_of_pow_eq_one (by rw [pow_two]; exact hvv)
   have hcA : ∀ a ∈ Subgroup.zpowers z, ∀ b ∈ Subgroup.zpowers (i₁ * i₂), a * b = b * a :=
     fun a ha b hb => commute_of_mem_zpowers hb (hcz _ huP a ha).symm
   have hcE : ∀ a ∈ Subgroup.zpowers z ⊔ Subgroup.zpowers (i₁ * i₂),

@@ -6,6 +6,8 @@ public import CFSG.GH74.Generic.S3.L3Cover
 public import CFSG.HardMathSupport.Dickson.I271.Support.AmbL2
 public import CFSG.Adapters.TauCetiLieModels
 public import CFSG.RankThree.PartTwo.Sec4.Census.Karpilovsky.Coordinator.ProvedRows
+import CFSG.Models.Blueprint
+import CFSG.TauCeti.GroupTheory.SpecificGroups.CFSG.Index
 
 public section
 
@@ -13,24 +15,9 @@ namespace CFSG.LocalAnalysis.GLTheoremA
 
 open CFSG.Open TauCeti
 
-theorem primePower_eq_of_card_pow {q : TauCeti.PrimePower} {r s : ℕ} (hr : r.Prime) (hs : 0 < s)
-    (h : q.card = r ^ s) : q.p = r ∧ q.exponent = s := by
-  rw [TauCeti.PrimePower.card_def] at h
-  obtain ⟨m, hm⟩ : ∃ m, q.exponent = m + 1 := ⟨q.exponent - 1, by have := q.exponent_pos; omega⟩
-  obtain ⟨k, hk⟩ : ∃ k, s = k + 1 := ⟨s - 1, by omega⟩
-  rw [hm, hk] at h
-  obtain ⟨h1, h2⟩ := Nat.Prime.pow_inj q.prime_p hr h
-  exact ⟨h1, by omega⟩
-
-theorem statedClassical_of_lieModel {S : Type} [Group S] {t : StatedLieTag} {n p f : ℕ}
-    (hn : n ≠ 0) (h : CFSG.Models.LieModel S t n p f) : StatedClassicalModel S t n p f := by
-  rcases h.2 with h' | ⟨h0, -⟩
-  · exact h'
-  · exact absurd h0 hn
-
 theorem le_sixteen_of_twoRank_le_three {X : Type} [Group X] [Finite X] {r : ℕ} (hr : r ≤ 3)
     (h : twoRank X ≤ r) (E : Subgroup X) (hE : IsElemAbelian 2 E) : Nat.card E ≤ 16 :=
-  (card_le_two_pow_of_twoRank_le h hE).trans (by
+  (Quasithin.H13.KG68.card_le_of_isElemAbelian_of_twoRank_le h hE).trans (by
     calc 2 ^ r ≤ 2 ^ 3 := Nat.pow_le_pow_right (by norm_num) hr
       _ = 8 := by norm_num
       _ ≤ 16 := by norm_num)
@@ -44,7 +31,7 @@ theorem twoRank_lt_six_of_A_one_seven
     (by rw [hq]; norm_num)
   rw [hp, hf] at hL
   have hS : StatedClassicalModel (J ⧸ Subgroup.center J) .PSL 2 7 1 :=
-    statedClassical_of_lieModel (by norm_num) hL
+    Models.LieModel.statedClassicalModel_of_ne_zero (by norm_num) hL
   have hsmall := CFSG.GH74.SmallRanks.twoRank_le_two_of_statedClassicalModel_PSL_two_odd
     (G := J ⧸ Subgroup.center J) (p := 7) (f := 1) (by norm_num) (by norm_num) hS
   obtain ⟨-, K, _, _, hK, ⟨eK⟩⟩ := hS
@@ -78,7 +65,7 @@ theorem twoRank_lt_six_of_A_one_eight
     (by rw [hq]; norm_num)
   rw [hp, hf] at hL
   have hS : StatedClassicalModel (J ⧸ Subgroup.center J) .PSL 2 2 3 :=
-    statedClassical_of_lieModel (by norm_num) hL
+    Models.LieModel.statedClassicalModel_of_ne_zero (by norm_num) hL
   have htw := CFSG.GH74.SmallRanks.twoRank_eq_of_statedClassicalModel_PSL_two_two hS
   obtain ⟨-, K, _, _, hK, ⟨eK⟩⟩ := hS
   have hK8 : Nat.card K = 8 := by rw [hK]; norm_num
@@ -92,16 +79,6 @@ theorem twoRank_lt_six_of_A_one_eight
   refine twoRank_lt_six_of_center_quotient hJ odd_one hZ (fun F hF => ?_)
   exact le_sixteen_of_twoRank_le_three (r := 3) (by norm_num) htw.le F hF
 
-theorem lieModel_twistedA_pp {G : Type} [Group G] (r : ℕ) (q : PrimePower)
-    (hv : (LieTypeIndex.twistedA r q).Valid) (e : G ≃* ValidLieTypeIndex.Group ⟨.twistedA r q, hv⟩) :
-    CFSG.Models.LieModel G .PSU (r + 1) q.p q.exponent := by
-  have h := CFSG.Models.lieModel_twistedA r q hv e
-  have hc : ValidLieTypeIndex.characteristic ⟨.twistedA r q, hv⟩ = q.p :=
-    TauCeti.LieTypeIndex.characteristic_twistedA r q
-  have hf : ValidLieTypeIndex.fieldExponent ⟨.twistedA r q, hv⟩ = q.exponent :=
-    TauCeti.LieTypeIndex.fieldExponent_twistedA r q
-  rwa [hc, hf] at h
-
 theorem twoRank_lt_six_of_twistedA_two_three
     (hGA : CFSG.ComponentClassification.TBLit.GriessMultipliersAllModels)
     {J : Type} [Group J] [Finite J] (hJ : Group.IsPerfect J)
@@ -113,9 +90,9 @@ theorem twoRank_lt_six_of_twistedA_two_three
   rw [hp, hf] at hL
   have hL' : CFSG.Models.LieModel (J ⧸ Subgroup.center J) .PSU 3 3 1 := hL
   have hS : StatedClassicalModel (J ⧸ Subgroup.center J) .PSU 3 3 1 :=
-    statedClassical_of_lieModel (by norm_num) hL'
+    Models.LieModel.statedClassicalModel_of_ne_zero (by norm_num) hL'
   have hsmall := CFSG.GH74.SmallRanks.twoRank_le_two_of_statedClassicalModel_PSU_three_three hS
-  have hmul := CFSG.GH74.Generic.S3.card_hopfMultiplier_psu_three hGA hL'
+  have hmul := GH74.GLS.LU.Local.card_hopfMultiplier_psu_three hGA hL'
   have hgr : Nat.card (CFSG.Open.griessHopfMultiplier (J ⧸ Subgroup.center J)) = 1 := by
     rw [← CFSG.RankThree.PartTwo.Sec4.Census.Karpilovsky.Coordinator.card_hopfMultiplier_eq_card_griessHopfMultiplier,
       hmul]

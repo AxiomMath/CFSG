@@ -19,27 +19,9 @@ section Bridges
 
 variable {G : Type*} [Group G]
 
-theorem leanEval_pCore_eq (p : ℕ) (G : Type*) [Group G] :
-    CFSG.Open.pCore p G = CFSG.pCore p G := CFSG.Open.pCore_eq_pCore p G
-
 theorem leanEval_thompsonSubgroup_eq (S : Subgroup G) :
     CFSG.Open.thompsonSubgroup S = CFSG.thompsonSubgroup (G := G) S :=
   rfl
-
-theorem mulAut_smul_eq_map (ψ : MulAut G) (H : Subgroup G) :
-    ψ • H = H.map ψ.toMonoidHom := by
-  ext x
-  simp [Subgroup.pointwise_smul_def]
-
-theorem map_conj_of_normal (H : Subgroup G) [hH : H.Normal] (g : G) :
-    H.map (MulAut.conj g).toMonoidHom = H := by
-  ext x
-  constructor
-  · rintro ⟨y, hy, rfl⟩
-    simpa [MulAut.conj_apply] using hH.conj_mem y hy g
-  · intro hx
-    refine ⟨g⁻¹ * x * g, by simpa using hH.conj_mem x hx g⁻¹, ?_⟩
-    simp [MulAut.conj_apply, mul_assoc]
 
 theorem map_mem_thompsonAbelianSubgroups {H : Type*} [Group H] (e : G ≃* H)
     {P A : Subgroup G} (hA : A ∈ thompsonAbelianSubgroups (G := G) P) :
@@ -58,15 +40,6 @@ theorem map_mem_thompsonAbelianSubgroups {H : Type*} [Group H] (e : G ≃* H)
     _ ≤ Nat.card A := hAm _ hBP inferInstance
     _ = Nat.card (A.map e.toMonoidHom) :=
       (Subgroup.card_map_of_injective (K := A) e.injective).symm
-
-theorem map_symm_map {H : Type*} [Group H] (e : G ≃* H) (K : Subgroup G) :
-    (K.map e.toMonoidHom).map e.symm.toMonoidHom = K := by
-  ext x
-  constructor
-  · rintro ⟨y, ⟨z, hz, rfl⟩, rfl⟩
-    simpa using hz
-  · intro hx
-    exact ⟨e x, ⟨x, hx, rfl⟩, by simp⟩
 
 theorem thompsonSubgroup_map_mulEquiv {H : Type*} [Group H]
     (P : Subgroup G) (e : G ≃* H) :

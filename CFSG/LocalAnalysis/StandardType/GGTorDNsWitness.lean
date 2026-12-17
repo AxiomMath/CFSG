@@ -65,7 +65,7 @@ theorem exists_ggTorusTorWit_omega (hQ : (polarBilin Q).Nondegenerate) (hp : p.P
     (hE : IsElemAbelian p E)
     (hsc : ∀ g : ↥(orthDerived Q), (∀ x ∈ E, g * x = x * g) → g ^ p = 1 → g ∈ E) :
     ∃ w : GGTorusTorWit (Nat.card F + 1) N ↥(orthDerived Q) (scalarA E),
-      w.Holds (CartanMatrix.D N) (ggCoxeterMatrixD N) ∧
+      w.Holds ((CartanMatrix.D N).submatrix Fin.rev Fin.rev) (ggCoxeterMatrixD N) ∧
       (∀ τ ∈ w.T, ∃ s ∈ w.Tsc, τ = MulAut.conj s) ∧ Odd (Nat.card w.Tsc) := by
   classical
   have : Fact (1 < p) := ⟨hp.one_lt⟩
@@ -73,7 +73,7 @@ theorem exists_ggTorusTorWit_omega (hQ : (polarBilin Q).Nondegenerate) (hp : p.P
   have h2q : 2 ∣ Nat.card F := by
     have := Fintype.ofFinite F
     rw [Nat.card_eq_fintype_card]
-    exact (CharP.cast_eq_zero_iff F 2 _).mp (FiniteField.cast_card_eq_zero F)
+    exact (CharP.cast_eq_zero_iff F 2 _).mp (Nat.cast_card_eq_zero F)
   have hm : Odd (Nat.card F + 1) := (even_iff_two_dvd.mpr h2q).add_one
   have : NeZero (Nat.card F + 1) := ⟨by omega⟩
   have hq1 : 1 ≤ Nat.card F := Nat.card_pos

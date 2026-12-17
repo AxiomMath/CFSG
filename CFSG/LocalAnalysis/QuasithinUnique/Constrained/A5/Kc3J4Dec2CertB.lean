@@ -7,6 +7,9 @@ public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.A5.Kc3J4Aux
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.A5.Kc3J4Dec2CoreBase
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.A5.Kc3J4Dec2Gen
 public import CFSG.Sporadic.J4.QT2LocCntMainBase
+import CFSG.Init.Data.Nat.Bitwise.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
 
 public section
 
@@ -60,7 +63,7 @@ theorem gEl_eq_b (hM : MatFacts) (h : chkGrp ws = true) {k : ℕ} (hk : k < 4) :
 theorem Vgrp_subset_b (hM : MatFacts) (h : chkGrp ws = true) :
     ∀ v ∈ Vgrp ws, ∃ m < 16, v = eEl ws m := by
   obtain ⟨hlen, -⟩ := chkGrp_parts h
-  have hsub := QT2A.closure_subset_of_closed {x | x ∈ ws.map QT2A.el5}
+  have hsub := closure_subset_of_closed {x | x ∈ ws.map QT2A.el5}
     {g | ∃ m < 16, g = eEl ws m} ⟨0, by norm_num, (eEl_zero_b hM h).symm⟩ (by
       rintro _ ⟨m, hm, rfl⟩ g hg
       obtain ⟨w, hw, rfl⟩ := List.mem_map.1 hg
@@ -123,7 +126,7 @@ theorem fiveElt_conj_eEl_b (hM : MatFacts)
 theorem fiveElt_mem_normalizer_b (hM : MatFacts)
     (hg : chkGrp ws = true) (h : chkNorm ws = true) :
     fiveElt ∈ Subgroup.normalizer ((Vgrp ws : Subgroup J) : Set J) := by
-  apply mem_normalizer_of_forward
+  apply normalizer_of_conj_le
   intro v hv
   obtain ⟨m, hm, rfl⟩ := Vgrp_subset_b hM hg v hv
   obtain ⟨m', hm', he⟩ := fiveElt_conj_eEl_b hM h hm
@@ -211,7 +214,7 @@ theorem chkN_spec_b (hM : MatFacts) (hg : chkGrp ws = true)
       ← rowsMatrix_mulRows]
     exact congrArg rowsMatrix (eqRows_iff.1 hee')
   refine ⟨n, ?_, ?_⟩
-  · apply mem_normalizer_of_forward
+  · apply normalizer_of_conj_le
     intro v hv
     obtain ⟨m, hm, rfl⟩ := Vgrp_subset_b hM hg v hv
     obtain ⟨m', hm', he⟩ := h1 m hm
@@ -334,7 +337,7 @@ theorem card_centralizer_of_orderOf_five_b
     Nat.card (Subgroup.centralizer ({x} : Set J)) = 6720 := by
   obtain ⟨n, hn⟩ := exists_conj_fiveElt_sq hF.mat
   obtain ⟨g, hg⟩ := exists_conj_five (five_sq_not_dvd_card_J_b hF) (orderOf_fiveElt hF.mat) hn hx
-  have h1 := card_centralizer_singleton_conj g x
+  have h1 := natCard_centralizer_conj g x
   rw [hg] at h1
   rw [← h1]
   have h2 : Subgroup.centralizer ({fiveElt} : Set J) = X0Sub :=
@@ -382,7 +385,7 @@ theorem isPGroup_centralizer_of_x0_b
     have hd := Subgroup.card_dvd_of_le hle
     rcases inv_conj_root_b hFb hsqy hy1' with h | h
     · obtain ⟨c, hc⟩ := isConj_iff.1 h
-      have h1 := card_centralizer_singleton_conj c (eta uJ 11 1)
+      have h1 := natCard_centralizer_conj c (eta uJ 11 1)
       rw [hc] at h1
       have hle2 : Subgroup.centralizer ({eta uJ 11 1} : Set J) ≤ Hj := by
         intro x hx
@@ -394,7 +397,7 @@ theorem isPGroup_centralizer_of_x0_b
       rw [h1] at hd
       exact hd.trans h2
     · obtain ⟨c, hc⟩ := isConj_iff.1 h
-      have h1 := card_centralizer_singleton_conj c (eta uJ 11 3)
+      have h1 := natCard_centralizer_conj c (eta uJ 11 3)
       rw [hc, card_centralizer_of_mem_Zl_b hFb (mem_Zl.2 ⟨3, three_mem_zMasks, rfl⟩)] at h1
       rw [h1] at hd
       exact hd.trans (by norm_num)

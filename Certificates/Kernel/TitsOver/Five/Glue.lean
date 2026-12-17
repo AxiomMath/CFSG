@@ -13,6 +13,8 @@ public import Certificates.Kernel.MaxD2.TitsD.Glue
 public import Certificates.Kernel.TitsOver.TitsBase
 public import CFSG.Certificates.Kernel.TitsOver.Pair
 public import CFSG.Certificates.Kernel.TitsOver.MaxB
+import CFSG.Shared.Init.Data.Bool
+import CFSG.Shared.Sporadic.Schreier.TitsCert_2
 
 public section
 
@@ -222,7 +224,7 @@ theorem hCP : HypsC PkP pairData.fpPts pairData.nOrder pairData.gOrder where
   hMd := by
     intro i hi j hj hij
     refine Or.inl fun e => ?_
-    have h := bnot_e (bif_t (Nat.blt_eq.mpr hij) ((PK.allN_iff.1 ((PK.allN_iff.1 k_mkd) i hi)) j hj))
+    have h := bnot_e (Raw.bIf_of_true (Nat.blt_eq.mpr hij) ((PK.allN_iff.1 ((PK.allN_iff.1 k_mkd) i hi)) j hj))
     change (rg 512 (mask 512) MK 0 i).beq (rg 512 (mask 512) MK 0 j) = false at h
     change rg 512 (mask 512) MK 0 i = rg 512 (mask 512) MK 0 j at e
     rw [e, Nat.beq_refl] at h
@@ -252,7 +254,7 @@ theorem kind23 : ∀ i < 24, pairData.kind[i]! ≠ 0 → i = 23 := by decide
 theorem hGen : checkGen pairData = true :=
   checkGen_ofT hSound hBF baseOK_tits hb gTb.1 gTb.2 rfl rfl fun i hi hk => by
     have h := (PK.allN_iff.1 k_gen) i hi
-    have h' := band_e (bif_t (by rw [hk]; rfl) h)
+    have h' := band_e (Raw.bIf_of_true (by rw [hk]; rfl) h)
     exact ⟨Nat.eq_of_beq_eq_true h'.1, fun j hj => (PK.allN_iff.1 h'.2) j hj⟩
 
 theorem hE0 : sideEnum pairData 0 = penumRec 1755 11 LE.cnt LE.T LE.PL := by
@@ -379,7 +381,7 @@ theorem hCL : HypsC PkL lMaxData.fpPts lMaxData.nOrder lMaxData.gOrder where
   hMK := fun i hi => Nat.eq_of_beq_eq_true ((PK.allN_iff.1 k_lmk) i hi)
   hMd := by
     intro i hi j hj hij
-    have h := bif_t (Nat.blt_eq.mpr hij) ((PK.allN_iff.1 ((PK.allN_iff.1 l_pk) i hi)) j hj)
+    have h := Raw.bIf_of_true (Nat.blt_eq.mpr hij) ((PK.allN_iff.1 ((PK.allN_iff.1 l_pk) i hi)) j hj)
     by_cases e : rg 128 (mask 128) LMK 0 i = rg 128 (mask 128) LMK 0 j
     · right
       rw [e, Nat.beq_refl] at h

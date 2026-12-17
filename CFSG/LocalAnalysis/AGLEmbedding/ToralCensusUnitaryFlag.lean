@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.AGLEmbedding.ToralCensusUnitaryBasic
 public import CFSG.LocalAnalysis.ComponentInitial.UnitaryHigherBorelOvergroups
 public import CFSG.LocalAnalysis.ComponentInitial.UnitaryHigherSylow
+import CFSG.Mathlib.Algebra.Group.Subgroup.Pointwise
 
 public section
 
@@ -16,17 +17,6 @@ open scoped Pointwise
 namespace ToralCensus
 
 variable {K : Type} [Field K]
-
-theorem conj_mem_normalizer_conj_smul {G : Type*} [Group G] {H : Subgroup G} {b : G}
-    (hb : b ∈ Subgroup.normalizer (H : Set G)) (g : G) :
-    g * b * g⁻¹ ∈ Subgroup.normalizer ((MulAut.conj g • H : Subgroup G) : Set G) := by
-  rw [Subgroup.mem_normalizer_iff]
-  intro x
-  rw [Subgroup.mem_pointwise_smul_iff_inv_smul_mem,
-    Subgroup.mem_pointwise_smul_iff_inv_smul_mem]
-  simp only [MulAut.smul_def, MulAut.conj_inv_apply]
-  rw [Subgroup.mem_normalizer_iff.mp hb (g⁻¹ * x * g)]
-  constructor <;> intro hx <;> convert hx using 1 <;> group
 
 theorem exists_eq_stab_hypFlag_of_normalizer_le {p f r ε : ℕ} (h : UnitaryFieldData p f K)
     (hr : 1 ≤ r) (hε : ε ≤ 1) (T : Sylow p (hypSU h r ε)) (J : Subgroup (hypSU h r ε))
@@ -45,7 +35,7 @@ theorem exists_eq_stab_hypFlag_of_normalizer_le {p f r ε : ℕ} (h : UnitaryFie
     rw [hmemA]
     apply hTJ
     rw [← hg, Sylow.coe_subgroup_smul, hU']
-    exact conj_mem_normalizer_conj_smul (by rw [normalizer_hypUnitriangular h hr hε]; exact hb) g
+    exact conj_mem_normalizer_smul (by rw [normalizer_hypUnitriangular h hr hε]; exact hb) g
   have hA := eq_flagStabilizer_overgroupCuts h hr hε hc hc0 A hBA
   have hIsub := overgroupCuts_subset h hc A
   generalize overgroupCuts ε h c hc A = I at hA hIsub

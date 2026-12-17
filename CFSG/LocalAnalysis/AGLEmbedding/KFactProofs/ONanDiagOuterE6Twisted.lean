@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.ONanDiagOuterBasic
 public import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.ONanDiagOuterE6Torus
 public import CFSG.LieType.Chevalley.TwistedE6NormalFormActors
+import CFSG.Mathlib.Order.Hom.PowersetCard
 
 public section
 
@@ -33,7 +34,7 @@ theorem exists_compatDiag_torus_of_conj_mem
   have hC : (graphFixedRootGroup t K σ).map
       (MulAut.conj (canonicalRep (coxeterSystem t.tag) K w₀)).toMonoidHom =
         graphFixedRootGroup t K σ :=
-    map_conj_eq_of_mem_normalizer (Subgroup.le_normalizer hn)
+    LocalAnalysis.RankThreeTheoremC.TenThirteen.SolvNone.map_conj_eq_of_mem_normalizer_l28 (Subgroup.le_normalizer hn)
   have e : graphFixedRootGroup t K σ ⊓
       Subgroup.normalizer (graphFixedNegUnipotent t K σ : Set (ModGL t.tag K)) =
         (graphFixedRootBorel t K σ).map

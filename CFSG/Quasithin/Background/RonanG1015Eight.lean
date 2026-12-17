@@ -54,7 +54,7 @@ theorem eight_induced [Finite U] (hf : IsSymplectic f)
     rfl
   by_cases hQK : ∀ y ∈ Q, y ∈ K
   ·
-    have hKO : K ≤ orthSub q := hK ▸ p4insporth_comm_le_self _
+    have hKO : K ≤ orthSub q := hK ▸ Subgroup.commutator_le_self _
     have hQK' : Q ≤ K := fun y hy => hQK y hy
     let S : QSetting f q Q v := ⟨hf, hq, hv0, hqv, by omega, hQO, hvp, hfull⟩
     have hfixQ := fix_Q_of_commute hQK' α hZ hcomm
@@ -106,7 +106,7 @@ theorem eight_induced [Finite U] (hf : IsSymplectic f)
       have hk : (k : GLV U) ∈ ⁅orthSub q, orthSub q⁆ := hK ▸ k.2
       have hmem : ∀ z : GLV U, z ∈ ⁅orthSub q, orthSub q⁆ → z ∈ K := fun z hz => hK ▸ hz
       exact hmem _ ((Subgroup.mem_normalizer_iff.mp
-        (CFSG.LieType.ChevTwo.OrthBasic.le_normalizer_commutator (orthSub q) (hQO hyQ)) _).mp hk)
+        (le_normalizer_commutator_self (orthSub q) (hQO hyQ)) _).mp hk)
     have e2 : ∀ k : ↥K, CFSG.LieType.ChevTwo.kappa (StatedQuadPlus 4 (ZMod 2)) ⟨Φ y, hgiso⟩
         (subEquiv Φ hKΦ k) = subEquiv Φ hKΦ ⟨y * (k : GLV U) * y⁻¹, hnormal k⟩ := fun k =>
       Subtype.ext (by

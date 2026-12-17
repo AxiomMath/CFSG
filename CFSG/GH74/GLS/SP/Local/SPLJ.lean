@@ -4,6 +4,9 @@ public import CFSG.GH74.GLS.SP.Local.SPLBruhat
 public import CFSG.GH74.GLS.SP.Local.SPLRoot2
 public import CFSG.GH74.GLS.SP.Local.SPLSet
 public import CFSG.GH74.GLS.SP.Local.SPLY1
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.GroupTheory.Index
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 
@@ -236,15 +239,6 @@ theorem theta_w₁ (hs : SPLSetup D.toSPLNot0) (h1 : SPL2Set D.toSPLNot1) (hα :
   rw [w₁_comm_z D hs h1]
   group
 
-theorem mem_normalizer_of_conj_le {g : G} {A : Subgroup G} (h : ∀ x ∈ A, g * x * g⁻¹ ∈ A) :
-    g ∈ normalizer (A : Set G) := by
-  rw [Subgroup.mem_normalizer_iff_map_conj_eq]
-  have hle : A.map (MulAut.conj g).toMonoidHom ≤ A := by
-    rintro _ ⟨x, hx, rfl⟩
-    simpa [MulAut.conj_apply] using h x hx
-  exact Subgroup.eq_of_le_of_card_ge hle
-    (by rw [Subgroup.card_map_of_injective (MulAut.conj g).injective])
-
 end JFacts
 
 section JFacts2
@@ -407,11 +401,6 @@ theorem mem_center_K₁_iff (hs : SPLSetup D.toSPLNot0) (k : ↥D.K₁) :
     have : c = k := Subtype.ext hck
     rwa [this] at hc
 
-theorem mem_center_equiv_iff {A B : Type} [Group A] [Group B] (e : A ≃* B) (x : A) :
-    e x ∈ center B ↔ x ∈ center A := by
-  simp only [← SetLike.mem_coe, Subgroup.coe_center]
-  exact MulEquivClass.apply_mem_center_iff e
-
 theorem J_isL2 (hs : SPLSetup D.toSPLNot0) (h1 : SPL2Set D.toSPLNot1) (hα : SPLAlpha D α) :
     IVK.IsL2 ↥(theta D hs α).range (fun r => r = D.q) := by
   obtain ⟨F, hF, hfin, hq, ⟨e⟩⟩ := hs.comps.sl₁
@@ -424,7 +413,7 @@ theorem J_isL2 (hs : SPLSetup D.toSPLNot0) (h1 : SPL2Set D.toSPLNot1) (hα : SPL
   have hker : (theta D hs α).ker = μ.ker := by
     ext k
     rw [MonoidHom.mem_ker, MonoidHom.mem_ker, theta_eq_one_iff D hs h1 hα,
-      ← mem_center_K₁_iff D hs, ← mem_center_equiv_iff e, hcenter]
+      ← mem_center_K₁_iff D hs, ← mem_center_mulEquiv_iff e, hcenter]
     exact (QuotientGroup.eq_one_iff (e k)).symm
   exact (QuotientGroup.quotientKerEquivRange (theta D hs α)).symm.trans
     ((QuotientGroup.quotientMulEquivOfEq hker).trans (QuotientGroup.quotientKerEquivOfSurjective μ hμ))
@@ -475,7 +464,7 @@ theorem NJ_Y₁_eq (hs : SPLSetup D.toSPLNot0) (h1 : SPL2Set D.toSPLNot1) (h3 : 
         have := hs.syl.z_inv
         rw [hcp, orderOf_one] at this
         omega
-    have hkn : (k : G) ∈ normalizer (D.X₁ : Set G) := mem_normalizer_of_conj_le hk
+    have hkn : (k : G) ∈ normalizer (D.X₁ : Set G) := od_mem_normalizer_of_conj_subset hk
     have hk2 : (k : G) ∈ D.X₁ ⊔ zpowers D.h₁ := by
       rw [← hK.norm_X₁]; exact ⟨hkn, k.2⟩
     exact theta_X₁_sup_mem D hs h1 h3 hα (b := (k : G)) hk2 k.2
@@ -506,7 +495,7 @@ theorem NJ_H₀_eq (hs : SPLSetup D.toSPLNot0) (h1 : SPL2Set D.toSPLNot1) (hα :
       have hc : (k : G) * u * (k : G)⁻¹ = (v : G) * ((v : G)⁻¹ * ((k : G) * u * (k : G)⁻¹)) := by
         group
       rw [hc]; exact Subgroup.mul_mem _ hv hz2
-    have hkn : (k : G) ∈ normalizer (zpowers D.h₁ : Set G) := mem_normalizer_of_conj_le hk
+    have hkn : (k : G) ∈ normalizer (zpowers D.h₁ : Set G) := od_mem_normalizer_of_conj_subset hk
     have hk2 : (k : G) ∈ D.H₁ ⊔ zpowers D.w₁ := by
       rw [← h1.nbhd]; exact ⟨hkn, k.2⟩
     have hw1norm : zpowers D.w₁ ≤ normalizer (D.H₁ : Set G) :=
@@ -527,7 +516,7 @@ theorem NJ_H₀_eq (hs : SPLSetup D.toSPLNot0) (h1 : SPL2Set D.toSPLNot1) (hα :
     · exact le_inf Subgroup.le_normalizer (H₀_le_J D hs h1 hα)
     · rw [zpowers_le]
       refine ⟨?_, ⟨⟨D.w₁, h1.w₁_mem⟩, hw⟩⟩
-      apply mem_normalizer_of_conj_le
+      apply od_mem_normalizer_of_conj_subset
       intro x hx
       obtain ⟨kx, hkx, rfl⟩ := (mem_H₀_iff D hs h1 hα x).mp hx
       set wk : ↥D.K₁ := ⟨D.w₁, h1.w₁_mem⟩ with hwk

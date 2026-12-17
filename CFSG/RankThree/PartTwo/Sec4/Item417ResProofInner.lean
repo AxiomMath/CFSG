@@ -8,6 +8,8 @@ import CFSG.RankThree.PartTwo.Sec4.Census.Lift46
 import CFSG.RankThree.PartTwo.Sec4.Census.FromTheoremThree
 import CFSG.RankThree.PartTwo.KFacts.KS12SLCenter
 import CFSG.RankThree.Classical2.TwoLocalRankCoprimeQuotient
+import CFSG.Mathlib.Data.Nat.Prime.Defs
+import CFSG.Shared.RankThree.PartTwo.Setup
 
 public section
 
@@ -28,14 +30,14 @@ theorem isSLThreePiTheta_of_isoLThreePi
     (hcC : c ∈ Subgroup.centralizer (L : Set G)) (hc3 : orderOf c = 3) {p e : ℕ} [Fact p.Prime]
     (he : 1 ≤ e) (hpi : IsoLThreePi (L ⧸ Subgroup.center L) p e) : IsSLThreePiTheta L := by
   have hp : p.Prime := Fact.out
-  have hθZ := aschbacherSolvableCore_le_center hL.1
+  have hθZ := Sec21.Item224Res5Proof.aschbacherSolvableCore_le_center hL.1
   obtain ⟨hqX, -, hcen⟩ := CFSG.LocalCores.quasisimple_central_quotient hL.1
     (aschbacherSolvableCore 3 L) hθZ
   let eZ : (L ⧸ aschbacherSolvableCore 3 L) ⧸ Subgroup.center (L ⧸ aschbacherSolvableCore 3 L) ≃*
       L ⧸ Subgroup.center L :=
     (QuotientGroup.quotientMulEquivOfEq hcen).trans
       (QuotientGroup.quotientQuotientEquivQuotient _ _ hθZ)
-  have hpiX := isoLThreePi_congr eZ hpi
+  have hpiX := Sec14.isoLThreePi_of_mulEquiv148 eZ hpi
   have hZ3 := Census.isPGroup_center_thetaQuotient L
   have hcZ : (⟨c, hcL⟩ : L) ∈ Subgroup.center L :=
     Subgroup.mem_center_iff.mpr fun y => Subtype.ext (Subgroup.mem_centralizer_iff.mp hcC y y.2)
@@ -65,7 +67,7 @@ theorem isSLThreePiTheta_of_isoLThreePi
       rintro rfl
       have : 3 ^ e % 3 = 0 := Nat.mod_eq_zero_of_dvd (dvd_pow_self 3 (by omega))
       omega
-    have hp3' : 3 < p := Census.three_lt_of_prime hp hp2 hp3
+    have hp3' : 3 < p := three_lt_of_ne hp hp2 hp3
     have hZ48 := card_center_dvd_forty_eight hGA hL.1 he hpi
     have hpZ : ¬ p ∣ Nat.card (Subgroup.center L) := by
       intro hpd
@@ -152,7 +154,7 @@ theorem item4_17InnerIn_of (hGA : CFSG.ComponentClassification.TBLit.GriessMulti
     have hord : orderOf (⟨⟨c, hcL⟩, hcZ⟩ : Subgroup.center L) = 3 := by
       rw [Subgroup.orderOf_mk, Subgroup.orderOf_mk, hq.2.2.2.1]
     exact hord ▸ orderOf_dvd_natCard _
-  rcases h43 L (sectionFourHyp_subgroup hG L) hL.1 h3Z with ⟨p, e, _, he, hpi⟩ | h | h | h | h |
+  rcases h43 L (Census.sectionFourHyp_subgroup hG L) hL.1 h3Z with ⟨p, e, _, he, hpi⟩ | h | h | h | h |
       h | h | h | h
   · exact (hSL (isSLThreePiTheta_of_isoLThreePi hGA hG hL hcL hcC hq.2.2.2.1 he hpi)).elim
   · exact hA6 G L A E c m hconf h

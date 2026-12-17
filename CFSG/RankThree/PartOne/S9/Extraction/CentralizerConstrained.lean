@@ -43,7 +43,7 @@ theorem centralizerConstrainedCriticalAction : CentralizerConstrainedCriticalAct
     have hmapK : K.map C.subtype = pCore 2 H ⊓ C := subgroupOf_map_subtype _ _
     rw [← hmapK]
     exact map_mono hKle
-  have hXV : ⁅V, A⁆ ≤ V := CFSG.SignalizerFunctor.Helpers.commutator_le_of_normalizing V A hAV
+  have hXV : ⁅V, A⁆ ≤ V := commutator_le_of_normalized V A hAV
   have hXA : A ≤ normalizer ((⁅V, A⁆ : Subgroup H) : Set H) :=
     CFSG.SignalizerFunctor.Helpers.normalized_commutator_normalized A V hAV
   have hX2 : IsPGroup 2 (⁅V, A⁆ : Subgroup H) := hV2.to_le hXV

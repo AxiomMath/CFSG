@@ -123,7 +123,7 @@ theorem nParam_eq_of_natSL3 {H S P : Subgroup (MulAut W)} {k n : ℕ}
       ((Subgroup.map_subtype_le _).trans Subgroup.le_normalizer)
       ((hS.toSylow.isPGroup).map H.subtype) le_rfl
   obtain ⟨K, _, _, hK, hreal⟩ := h.2
-  have : CharP K 2 := CFSG.Timmesfeld.ClassicalOrders.charP_two_of_card_eq hK
+  have : CharP K 2 := HardMathSupport.Solomon.Coordinator.YS08.LieQ.charP_two_of_card_two_pow' hK
   have hmodel : ∀ S' : Sylow 2 ↥H, ∃ φ : ↥(StatedSL 3 K) ≃* ↥H,
       (KAdjE.slU 3 K).map φ.toMonoidHom = (S' : Subgroup ↥H) ∧
         KTabD.pointStab H S' = (KAdjE.slQZero 3 K).map φ.toMonoidHom := by
@@ -165,7 +165,7 @@ theorem nParam_eq_of_natSp4 {H S P : Subgroup (MulAut W)} {k n : ℕ}
       ((Subgroup.map_subtype_le _).trans Subgroup.le_normalizer)
       ((hS.toSylow.isPGroup).map H.subtype) le_rfl
   obtain ⟨-, K, _, _, hK, hreal⟩ := h.2
-  have : CharP K 2 := CFSG.Timmesfeld.ClassicalOrders.charP_two_of_card_eq hK
+  have : CharP K 2 := HardMathSupport.Solomon.Coordinator.YS08.LieQ.charP_two_of_card_two_pow' hK
   have hmodel : ∀ S' : Sylow 2 ↥H, ∃ φ : ↥(StatedSp 2 K) ≃* ↥H,
       (SymplecticFlag.unipotent 2 K).map φ.toMonoidHom = (S' : Subgroup ↥H) ∧
         KTabD.pointStab H S' =

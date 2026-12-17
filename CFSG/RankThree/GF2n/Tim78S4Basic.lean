@@ -5,6 +5,8 @@ import CFSG.RankThree.GF2n.Tim78Lemma218
 import CFSG.RankThree.GF2n.Tim77TI
 import CFSG.RankThree.GF2n.Tim78Frattini
 import CFSG.RankThree.GF2n.Tim78Normal
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
 
 public section
 
@@ -14,26 +16,6 @@ open CFSG CFSG.CGT.Timmesfeld75 CFSG.Open CFSG.RankThree.GF2n
 open scoped commutatorElement
 
 variable {G : Type} [Group G]
-
-theorem normalizer_conjSubgroup (g : G) (X : Subgroup G) :
-    Subgroup.normalizer (conjSubgroup g X : Set G) =
-      conjSubgroup g (Subgroup.normalizer (X : Set G)) := by
-  ext c
-  rw [mem_conjSubgroup, Subgroup.mem_normalizer_iff, Subgroup.mem_normalizer_iff]
-  constructor
-  · intro h y
-    have := h (g * y * g⁻¹)
-    simp only [mem_conjSubgroup] at this ⊢
-    rw [show g⁻¹ * (g * y * g⁻¹) * g = y by group,
-      show g⁻¹ * (c * (g * y * g⁻¹) * c⁻¹) * g = (g⁻¹ * c * g) * y * (g⁻¹ * c * g)⁻¹ by group]
-      at this
-    exact this
-  · intro h y
-    have := h (g⁻¹ * y * g)
-    simp only [mem_conjSubgroup] at this ⊢
-    rw [show (g⁻¹ * c * g) * (g⁻¹ * y * g) * (g⁻¹ * c * g)⁻¹ = g⁻¹ * (c * y * c⁻¹) * g by group]
-      at this
-    exact this
 
 namespace Hyp4
 
@@ -51,7 +33,7 @@ theorem elemAb : Assembly.IsElemAbelian 2 B := ⟨H.maxAb.prop.2.2, H.sq_eq_one�
 
 omit [Finite G] in
 theorem B_comm {a b : G} (ha : a ∈ B) (hb : b ∈ B) : a * b = b * a :=
-  comm_of_isElemAbelian H.elemAb ha hb
+  ClassicalInvolution.Generic.DeltaClosure.comm_of_mem_elemAbelian H.elemAb ha hb
 
 omit [Finite G] in
 theorem isPGroup_B : IsPGroup 2 B := fun x => ⟨1, Subtype.ext (by simpa using H.sq_eq_one x x.2)⟩
@@ -126,7 +108,7 @@ theorem M_le_normalizer_P : M ≤ Subgroup.normalizer (P : Set G) := fun m hm =>
 
 theorem M_le_normalizer_T : M ≤ Subgroup.normalizer (T : Set G) := fun m hm => by
   rw [H.hT]
-  exact mem_normalizer_inf (H.M_le_normalizer_Q hm)
+  exact ABGLocalTools.mem_normalizer_inf (H.M_le_normalizer_Q hm)
     (mem_normalizer_centralizer (H.M_le_normalizer_P hm))
 
 
@@ -138,17 +120,17 @@ theorem T_le_centralizer_P : T ≤ Subgroup.centralizer (P : Set G) := H.hT ▸ 
 
 omit [Finite G] in
 theorem conj_eq_iff {g : G} : conjSubgroup g B = B ↔ g ∈ M := by
-  rw [conjSubgroup_eq_self_iff, H.normalizer_B]
+  rw [LargeExtraspecial.S9.TIX.conjSubgroup_eq_self_iff, H.normalizer_B]
 
 omit [Finite G] in
 theorem normalizer_conj_eq (g : G) :
     Subgroup.normalizer (conjSubgroup g B : Set G) = conjSubgroup g M := by
-  rw [normalizer_conjSubgroup, H.normalizer_B]
+  rw [Stroth80.normalizer_conj_aux, H.normalizer_B]
 
 theorem centralizer_le_conj {g x : G} (hx : x ∈ conjSubgroup g B) (hx1 : x ≠ 1) :
     Subgroup.centralizer ({x} : Set G) ≤ conjSubgroup g M := by
   intro c hc
-  rw [← H.normalizer_conj_eq, ← conjSubgroup_eq_self_iff]
+  rw [← H.normalizer_conj_eq, ← LargeExtraspecial.S9.TIX.conjSubgroup_eq_self_iff]
   refine conjSubgroup_eq_of_isTI (isTI_conjSubgroup H.ti g) fun hbot => ?_
   have hxc : x ∈ conjSubgroup g B ⊓ conjSubgroup c (conjSubgroup g B) := by
     refine Subgroup.mem_inf.mpr ⟨hx, ?_⟩
@@ -169,14 +151,14 @@ theorem normalizer_eq_and_centralizer_le :
 
 theorem commute_of_conj_le_M {g : G} (hg : conjSubgroup g B ≤ M) :
     ∀ a ∈ B, ∀ b ∈ conjSubgroup g B, a * b = b * a := fun _ ha _ hb =>
-  comm_of_isElemAbelian (Tim77.tim77_2_3 H.elemAb H.ti (by rw [H.normalizer_B]; exact hg))
+  ClassicalInvolution.Generic.DeltaClosure.comm_of_mem_elemAbelian (Tim77.tim77_2_3 H.elemAb H.ti (by rw [H.normalizer_B]; exact hg))
     (Subgroup.mem_sup_left ha) (Subgroup.mem_sup_right hb)
 
 theorem conj_le_M_symm {g : G} (hg : conjSubgroup g B ≤ M) : conjSubgroup g⁻¹ B ≤ M := by
   intro x hx
   rw [mem_conjSubgroup, inv_inv] at hx
   have hb : g * x * g⁻¹ ∈ Subgroup.normalizer (conjSubgroup g B : Set G) :=
-    le_normalizer_of_comm (fun b hb a ha => H.commute_of_conj_le_M hg b hb a ha) hx
+    shift_le_normalizer_of_comm (fun b hb a ha => H.commute_of_conj_le_M hg b hb a ha) hx
   rw [H.normalizer_conj_eq, mem_conjSubgroup] at hb
   rwa [show g⁻¹ * (g * x * g⁻¹) * g = x by group] at hb
 

@@ -52,3 +52,20 @@ theorem spMat_mul_self (σ : Equiv.Perm (Fin k)) (s : Fin k → ZMod 3) (hσ : �
 end CFSG.StandardType.FrameRoute.FS81
 
 end
+
+namespace CFSG.StandardType.FrameRoute.FS81
+
+public theorem nm_spMat_inj {k : ℕ} {σ τ : Equiv.Perm (Fin k)} {s t : Fin k → ZMod 3} (hs : IsSign s)
+    (_ht : IsSign t) (h : spMat σ s = spMat τ t) : σ = τ ∧ s = t := by
+  have hval : ∀ j, σ j = τ j ∧ t j = s j := by
+    intro j
+    have hentry := congrFun (congrFun h (σ j)) j
+    rw [spMat_apply, spMat_apply] at hentry
+    by_cases hστ : σ j = τ j
+    · simp [hστ] at hentry
+      exact ⟨hστ, hentry.symm⟩
+    · simp [hστ] at hentry
+      exact absurd hentry (isSign_ne_zero hs j)
+  exact ⟨Equiv.ext fun j => (hval j).1, funext fun j => (hval j).2.symm⟩
+
+end CFSG.StandardType.FrameRoute.FS81

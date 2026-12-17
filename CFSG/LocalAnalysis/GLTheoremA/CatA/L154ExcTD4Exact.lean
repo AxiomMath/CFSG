@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.L154NonCfgF4
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.L154NonCfgE7
+import CFSG.RankThree.PartOne.S12.Sec125Moved
+import CFSG.Mathlib.Algebra.CharP.Invertible
 
 public section
 
@@ -275,7 +277,7 @@ theorem l154td4_exact_f4_b2_two (S : LangSetup Tag.F4 L p₀) {a : Fin Tag.F4.ra
     show _ = rootSpan Tag.F4 ↥K' (componentRoots (rootCharHom a) i)
     rw [hroots]
   obtain ⟨eR⟩ := l154f4_equiv_of_derived_two hcard _ hψ hD f hf1 hf2
-    (l154f4_ne_bot_of_isQuasisimple hqs)
+    (Quasithin.S152V.ne_bot_of_quasisimple hqs)
   exact l154td4_f4_exact_of_sp42 hcard eR
 
 end F4B2
@@ -294,8 +296,8 @@ theorem l154td4_exact_f4 (S : LangSetup Tag.F4 L p₀) {p : ℕ} {a : Fin Tag.F4
   obtain ⟨hp, hp2, hT, hap, h1, hqs⟩ := hcls
   have hp2' : p % 2 = 1 := (hp.eq_two_or_odd).resolve_left hp2
   have hℓp : ringChar L ≠ p := ringChar_ne_of_pow_eq_one hp hap h1
-  have hpL : ((p : ℕ) : L) ≠ 0 := natCast_ne_zero_of_ringChar_ne hp hℓp
-  have hTp := rootDiagUnit_pow_eq_one_of_forall hap
+  have hpL : ((p : ℕ) : L) ≠ 0 := famComp_natCast_ne_zero_of_ringChar_ne hp hℓp
+  have hTp := HardMathSupport.Dickson.Sec6.I1431.excOth_rootDiagUnit_pow_eq_one hap
   have hcases := f4_nonA_casesP2 hp hp2' S hpL hTp h1 i hA1
   by_cases hinner : twistInner (componentRoots (rootCharHom a) i)
       ((S.ρ : (Fin Tag.F4.rank → ℤ) → _)^[componentOrbitLength S.ρ
@@ -303,10 +305,10 @@ theorem l154td4_exact_f4 (S : LangSetup Tag.F4 L p₀) {p : ℕ} {a : Fin Tag.F4
   · rcases hcases with ⟨v, hroots, -, -⟩ | ⟨v, J, hJ, hroots, -, -⟩
     · by_cases hQ : 3 ≤ S.D.q ^ componentOrbitLength S.ρ (componentRoots (rootCharHom a) i)
       · exact l154td4_exact_f4_cover S hT i v hroots hinner le_rfl (fun _ => hQ)
-          (fun K _ _ _ _ _ _ h4 => l154f4_cover_B2 (h4 rfl))
+          (fun K _ _ _ _ _ _ h4 => CanonTriL.spRange_f4_B2 (h4 rfl))
       · exact l154td4_exact_f4_b2_two S hT i v hroots hinner (not_le.1 hQ) hqs
     · exact l154td4_exact_f4_cover S hT i v hroots hinner (by norm_num)
-        (fun h => absurd h (by norm_num)) (fun K _ _ _ _ hf hK _ => l154f4_cover_levi hJ hf hK)
+        (fun h => absurd h (by norm_num)) (fun K _ _ _ _ hf hK _ => StandardType.GGK0LQ.lqRecC_cover_levi hJ hf hK)
   · exfalso
     rcases hcases with ⟨v, hroots, hr, hn⟩ | ⟨v, J, hJ, hroots, hr, hn⟩
     · exact hinner (twistInner_of_shape S hT i 2 8 hr hn (by omega) (by omega) (by omega)

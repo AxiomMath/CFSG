@@ -3,6 +3,7 @@ module
 public import Certificates.Kernel.Co2Smith.W
 public import Certificates.Kernel.Co2Smith.NJ1K
 import CFSG.Certificates.Kernel.Common.Harness
+import CFSG.Init.Data.List.Basic
 
 public section
 
@@ -27,7 +28,7 @@ theorem njGen_ok : glNJGenOK = true := by
   rw [← Array.all_toList, njG_eq (by decide), njG_eq (by decide), glZ_eq, commRows_unpack,
     commRows_unpack]
   congr 1
-  apply all_congr_mem
+  apply CFSG.all_eq_of
   intro k hk
   rw [List.mem_range] at hk
   rw [glNJGt, njG_eq hk, jc_eq, mulRows_unpack, tab_eq, tab_eq]

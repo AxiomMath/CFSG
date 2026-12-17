@@ -53,7 +53,7 @@ theorem GoodModel.exists_center_sylow [Finite F] {M : ModelData F} (hG : GoodMod
     ∃ S : Sylow 2 (PG M), CenterIs (S : Subgroup (PG M)) (yP M) := by
   obtain ⟨a, b, hab, hH⟩ := hG.quat
   obtain ⟨S, hS⟩ := exists_sylow_center M hG.two_ne_zero hG.odd_index (rhoQ hab) hH
-    (rhoQ_irr hab hG.two_ne_zero) (rhoQ_nc hab) isPGroup_q8q8
+    (rhoQ_irr hab hG.two_ne_zero) (rhoQ_nc hab) Generic.BProg.B2.PumpupTableTwoInv.isPGroup_q8_prod
   exact ⟨S, (centerIs_iff _ _).1 hS⟩
 
 theorem orderOf_conj_yP {M : ModelData F} (h2 : (2 : F) ≠ 0) (g : PG M) :

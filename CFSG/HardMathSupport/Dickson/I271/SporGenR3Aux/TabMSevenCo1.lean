@@ -15,7 +15,6 @@ public import CFSG.Dihedral.GorensteinWalter.GLSemilinearDescent
 public import CFSG.GH74.GLS.C3.Layer1.Back91
 public import CFSG.GH74.GLS.C3.Layer1.Split
 public import CFSG.GH74.GLS.C3.Layer3.Main
-public import CFSG.GH74.GLS.Defs
 public import CFSG.GH74.GLS.IVK.A7.Glue
 public import CFSG.GH74.GLS.IVK.L2.BN
 public import CFSG.GH74.GLS.IVK.L2.BorelFive
@@ -29,12 +28,10 @@ public import CFSG.GH74.GLS.IVK.L2.Lemma14f
 public import CFSG.GH74.GLS.IVK.L2.Lemma14j
 public import CFSG.GH74.GLS.IVK.L2.Lemma19b
 public import CFSG.GH74.GLS.IVK.Prod.Lemma31
-public import CFSG.GH74.GLS.IVK.Proofs
 public import CFSG.GH74.GLS.IVK.Proofs2.Lemma12hb
 public import CFSG.GH74.GLS.IVK.Proofs2.Lemma13d
 public import CFSG.GH74.GLS.IVK.Proofs2.Lemma13e
 public import CFSG.GH74.GLS.IVK.Proofs2.Lemma13g
-public import CFSG.GH74.GLS.IVK.Statements
 public import CFSG.GH74.GLS.Stage1.Thm3.Sec5.Closed
 public import CFSG.GH74.GLS.Stage1.Thm3.Sec5.Statements
 public import CFSG.GH74.GLS.Stage1.Thm6.Sec12.Defs
@@ -114,14 +111,6 @@ public import CFSG.LocalAnalysis.ShultStronglyClosedTI.HullNativeRecognition
 public import CFSG.LocalAnalysis.ShultStronglyClosedTI.MinimalLocalFailureUnitaryHullsFrame
 public import CFSG.LocalAnalysis.ShultStronglyClosedTI.UnitaryRootAutomorphism
 public import CFSG.Monster.AxisCount.HSIdentBaby
-public import CFSG.Monster.AxisCount.HSIdentRec0
-public import CFSG.Monster.AxisCount.HSIdentRec1
-public import CFSG.Monster.AxisCount.HSIdentRec2
-public import CFSG.Monster.AxisCount.HSIdentRec3
-public import CFSG.Monster.AxisCount.HSIdentRec4
-public import CFSG.Monster.AxisCount.HSIdentRec5
-public import CFSG.Monster.AxisCount.HSIdentRec6
-public import CFSG.Monster.AxisCount.HSIdentRec7
 public import CFSG.Monster.AxisCount.HSIdentSmall
 public import CFSG.Open.SplitBNPair
 public import CFSG.Quasithin.Background.A3Structure314Defs
@@ -129,9 +118,7 @@ public import CFSG.Quasithin.Background.A3Structure319
 public import CFSG.Quasithin.Background.C1PackS15212C
 public import CFSG.Quasithin.Background.C1PackS1531Top
 public import CFSG.Quasithin.Background.C2PushThree
-public import CFSG.Quasithin.Background.D2
 public import CFSG.Quasithin.Background.D2Cyclic
-public import CFSG.Quasithin.Background.E3
 public import CFSG.Quasithin.Background.E3Nprime
 public import CFSG.Quasithin.Background.E3Uniq
 public import CFSG.Quasithin.Background.F918H5
@@ -152,7 +139,6 @@ public import CFSG.Quasithin.EmptyFaithful.S152Y19
 public import CFSG.Quasithin.EmptyFaithful.S153E59A
 public import CFSG.Quasithin.EmptyFaithful.T1515Der
 public import CFSG.Quasithin.EmptyFaithful.T1531Final
-public import CFSG.Quasithin.H13.J4Order
 public import CFSG.Quasithin.Recognition.ModelBridges
 public import CFSG.Quasithin.Vol2.Ch10SecB4
 public import CFSG.Quasithin.Vol2.Ch10StatementsInputsAS
@@ -189,33 +175,17 @@ public import CFSG.RankThree.PartTwo.KFacts.KS14SzLie
 public import CFSG.RankThree.PartTwo.Sec12.Notation
 public import CFSG.RankThree.PartTwo.Sec4.LThreePiSLOn
 public import CFSG.RankThree.PartTwo.Sec8.Statements
-public import CFSG.Sporadic.Presentation.Co2Base
-public import CFSG.Sporadic.Presentation.Co2Cover
-public import CFSG.Sporadic.Presentation.Co2Fusion
 public import CFSG.Sporadic.Presentation.Co2FusionInputs
-public import CFSG.Sporadic.Presentation.McLExactData
 public import CFSG.Sporadic.Presentation.McLExactInputs
 public import CFSG.Sporadic.Schreier.J1QT
 public import CFSG.Sporadic.Schreier.TitsOther
 public import CFSG.Sporadic.SuzOddCore.GraphData
 public import CFSG.Sporadic.SuzOddCore.SmallActionData
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.ConjugatedInvertedSubgroup
-public import CFSG.Walter.Bender1970.S1
-public import CFSG.Walter.Bender1970.S2
-public import CFSG.Walter.PSL2Facts
 public import CFSG.Walter.W67.Section5.Lemma57
 public import Certificates.Certificate10027
-public import Certificates.Certificate10107
-public import Certificates.Certificate10108
-public import Certificates.Certificate10110
-public import Certificates.Certificate10111
 public import Certificates.Certificate16018
 public import Certificates.Certificate16041
-public import Certificates.Certificate2098
-public import Certificates.Certificate2103
-public import Certificates.Certificate2108
-public import Certificates.Certificate2109
-public import Certificates.Certificate2274
 public import Certificates.Certificate2323
 public import Certificates.Certificate6006
 public import Certificates.Certificate8137
@@ -223,9 +193,32 @@ public import Certificates.Certificate8138
 public import Certificates.Certificate8139
 public import Certificates.Certificate8140
 public import Certificates.Certificate8141
-public import Certificates.Certificate8145
 public import Certificates.Certificate8146
 public import Certificates.Certificate9124
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
+public import CFSG.YGroups.Y443.Native.BrayWords
+public import Certificates.Certificate7014
+public import Certificates.Certificate9102
+public import Certificates.Certificate9103
+public import CFSG.Certificates.KernelBound
+public import CFSG.GH74.GLS.IVK.Statements.Sec11
+public import CFSG.GH74.GLS.IVK.Statements.Sec9
+public import CFSG.Sporadic.SmallOddCore.HSWordBoundInputs
+public import CFSG.Walter.Bender1970.S1.PCoreRankTwo
+public import CFSG.Walter.Bender1970.S1.QdNotInvolved
+public import CFSG.Walter.Bender1970.S1.ZJ
+public import CFSG.Walter.Bender1970.S2.AutEven
+public import CFSG.Walter.Bender1970.S2.AutJR
+public import CFSG.Walter.Bender1970.S2.AutOdd
+public import CFSG.Walter.Bender1970.S2.Generation
+public import CFSG.Walter.Bender1970.S2.Involutions
+public import CFSG.Walter.Bender1970.S2.TwoSubgroup
+public meta import Certificates.Certificate2097
+public import Certificates.Kernel.SporSch.HN.Pt2108
+public meta import Certificates.Kernel.SporSch.HN.Pt2108
+import CFSG.Mathlib.GroupTheory.Exponent
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -241,27 +234,6 @@ open CFSG.Sporadic.Co1Schreier CFSG.Monster.Existence.Co1Bridge
 open scoped Matrix
 
 section Generic
-
-theorem natCard_centralizer_map {G G' : Type*} [Group G] [Group G'] (e : G ≃* G') (x : G) :
-    Nat.card (Subgroup.centralizer ({e x} : Set G')) =
-      Nat.card (Subgroup.centralizer ({x} : Set G)) := by
-  refine (Nat.card_congr (Equiv.subtypeEquiv e.toEquiv fun y => ?_)).symm
-  change y ∈ Subgroup.centralizer ({x} : Set G) ↔ e y ∈ Subgroup.centralizer ({e x} : Set G')
-  rw [Subgroup.mem_centralizer_singleton_iff, Subgroup.mem_centralizer_singleton_iff,
-    commute_iff_eq, commute_iff_eq, ← map_mul, ← map_mul, e.injective.eq_iff]
-
-theorem natCard_centralizer_inf_map {G G' : Type*} [Group G] [Group G'] (e : G ≃* G')
-    (x y : G) :
-    Nat.card ↥(Subgroup.centralizer ({e x} : Set G') ⊓ Subgroup.centralizer ({e y} : Set G')) =
-      Nat.card ↥(Subgroup.centralizer ({x} : Set G) ⊓ Subgroup.centralizer ({y} : Set G)) := by
-  refine (Nat.card_congr (Equiv.subtypeEquiv e.toEquiv fun z => ?_)).symm
-  change z ∈ Subgroup.centralizer ({x} : Set G) ⊓ Subgroup.centralizer ({y} : Set G) ↔
-    e z ∈ Subgroup.centralizer ({e x} : Set G') ⊓ Subgroup.centralizer ({e y} : Set G')
-  rw [Subgroup.mem_inf, Subgroup.mem_inf, Subgroup.mem_centralizer_singleton_iff,
-    Subgroup.mem_centralizer_singleton_iff, Subgroup.mem_centralizer_singleton_iff,
-    Subgroup.mem_centralizer_singleton_iff, commute_iff_eq, commute_iff_eq, commute_iff_eq,
-    commute_iff_eq, ← map_mul, ← map_mul, ← map_mul, ← map_mul,
-    e.injective.eq_iff, e.injective.eq_iff]
 
 theorem fixCount_pow_eq {g : GL (Fin 24) (ZMod 2)} (hg : orderOf g = 7) {m : ℕ} (hm : ¬ 7 ∣ m) :
     fixCount (((g ^ m : GL (Fin 24) (ZMod 2)) : Matrix (Fin 24) (Fin 24) (ZMod 2))) =
@@ -356,15 +328,15 @@ theorem exists_conj_pow_sE_or_tE (s : GA) (hs : orderOf s = 7) :
     ∃ c : GA, ∃ m : ℕ, 1 ≤ m ∧ m ≤ 6 ∧
       (c * s * c⁻¹ = Co1S.sE ^ m ∨ c * s * c⁻¹ = Co1S.tE ^ m) := by
   have hS : sylowOK Native.aR Native.bR = true := Certificates.certificate13696
-  have : Finite ↥GA := Nat.finite_of_card_ne_zero (by rw [card_GA_eq]; norm_num)
+  have : Finite ↥GA := Nat.finite_of_card_ne_zero (by rw [Sporadic.Co1Schreier.card_GA]; norm_num)
   have : Fact (Nat.Prime 7) := ⟨by norm_num⟩
   have hQ : Nat.card Co1S.P0 = 7 ^ (Nat.card (⊤ : Subgroup ↥GA)).factorization 7 := by
-    rw [Co1S.card_P0 hS, Subgroup.card_top, Co1S.factorization_card_GA_seven]
+    rw [Co1S.card_P0 hS, Subgroup.card_top, CertificateChecks.KernelCo1Seven.val_seven]
     norm_num
   obtain ⟨g, -, hg⟩ :=
-    Co3T.exists_conj_mem_of_full (le_top : Co1S.P0 ≤ ⊤) hQ (Subgroup.mem_top s) hs
+    RankThree.PartTwo.KFacts.K426.exists_conj_mem_of_card (le_top : Co1S.P0 ≤ ⊤) hQ (Subgroup.mem_top s) hs
   have hy : orderOf (g⁻¹ * s * g) = 7 := by
-    have := orderOf_conj_eq g⁻¹ s
+    have := Monster.GMS.orderOf_conj_aux g⁻¹ s
     rw [inv_inv] at this
     rw [this, hs]
   rcases Co1S.mem_P0 hS hg with h1 | ⟨k, hk, b, hb, hyk⟩
@@ -445,12 +417,12 @@ section Cent
 
 theorem card_centralizer_sJ :
     Nat.card (Subgroup.centralizer ({sJ} : Set J24)) = 17640 := by
-  rw [sJ, natCard_centralizer_map]
+  rw [sJ, card_centralizer_equiv]
   exact Certificates.certificate13697.1
 
 theorem card_centralizer_tJ :
     Nat.card (Subgroup.centralizer ({tJ} : Set J24)) = 1176 := by
-  rw [tJ, natCard_centralizer_map]
+  rw [tJ, card_centralizer_equiv]
   exact Certificates.certificate13698.1
 
 end Cent
@@ -468,7 +440,7 @@ theorem co1SevenBound : Co1SevenBound := by
   intro j hj
   obtain ⟨c, m, hm1, hm6, h⟩ := exists_conj_pow_sJ_or_tJ j hj
   have hcard : Nat.card (Subgroup.centralizer ({c * j * c⁻¹} : Set J24)) =
-      Nat.card (Subgroup.centralizer ({j} : Set J24)) := card_centralizer_conj c j
+      Nat.card (Subgroup.centralizer ({j} : Set J24)) := natCard_centralizer_conj c j
   have hfix : fixCount ((((c * j * c⁻¹ : J24) : GL24) : Matrix (Fin 24) (Fin 24) (ZMod 2))) =
       fixCount (((j : GL24) : Matrix (Fin 24) (Fin 24) (ZMod 2))) :=
     fixCount_conj (c : GL24) (j : GL24)

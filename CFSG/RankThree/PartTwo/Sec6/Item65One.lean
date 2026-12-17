@@ -11,6 +11,10 @@ import CFSG.CharacterTheory.Semidihedral.Principal.CoprimeFixedPointLifting
 import CFSG.GroupTheory.PerfectResidualNodes
 import CFSG.LocalAnalysis.SignalizerFunctor.AmbientCommutators
 public import CFSG.RankThree.PartTwo.Sec6.Statements
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -66,37 +70,6 @@ theorem residual_inf_centralizer_le_residual {L B : Subgroup G} {a : G} (haB : a
     (Subgroup.centralizer_le (Set.singleton_subset_iff.mpr haB))).trans le_sup_left)
 
 omit [Finite G] in
-theorem map_conj_mul (g k : G) (H : Subgroup G) :
-    H.map (MulAut.conj (g * k)).toMonoidHom =
-      (H.map (MulAut.conj k).toMonoidHom).map (MulAut.conj g).toMonoidHom := by
-  rw [Subgroup.map_map]
-  congr 1
-  ext x
-  simp [MulAut.conj_apply, mul_assoc]
-
-omit [Finite G] in
-theorem fusionIsSylowIn_map_conj {p : ℕ} {S M : Subgroup G}
-    (hS : CFSG.Open.fusionIsSylowIn p S M) {z : G} (hz : z ∈ Subgroup.normalizer (M : Set G)) :
-    CFSG.Open.fusionIsSylowIn p (S.map (MulAut.conj z).toMonoidHom) M := by
-  obtain ⟨hSM, hSp, hmax⟩ := hS
-  refine ⟨?_, hSp.map _, fun Q hQM hQ hSQ => ?_⟩
-  · rintro _ ⟨s, hs, rfl⟩
-    exact (Subgroup.mem_normalizer_iff.mp hz s).mp (hSM hs)
-  · have hz' : z⁻¹ ∈ Subgroup.normalizer (M : Set G) := inv_mem hz
-    have h1 : Q.map (MulAut.conj z⁻¹).toMonoidHom ≤ M := by
-      rintro _ ⟨q, hq, rfl⟩
-      exact (Subgroup.mem_normalizer_iff.mp hz' q).mp (hQM hq)
-    have h2 : S ≤ Q.map (MulAut.conj z⁻¹).toMonoidHom := by
-      intro s hs
-      refine ⟨z * s * z⁻¹, hSQ ⟨s, hs, rfl⟩, ?_⟩
-      simp only [MulEquiv.coe_toMonoidHom, MulAut.conj_apply]
-      group
-    have h3 := hmax _ h1 (hQ.map _) h2
-    rw [← h3, ← map_conj_mul, mul_inv_cancel]
-    ext x
-    simp
-
-omit [Finite G] in
 theorem le_normalizer_map_conj {P B : Subgroup G} {z : G}
     (hBP : B ≤ Subgroup.normalizer (P : Set G)) (hzB : z ∈ Subgroup.centralizer (B : Set G)) :
     B ≤ Subgroup.normalizer ((P.map (MulAut.conj z).toMonoidHom : Subgroup G) : Set G) := by
@@ -115,32 +88,7 @@ theorem le_normalizer_map_conj {P B : Subgroup G} {z : G}
         rw [hzβ, show β⁻¹ * z⁻¹ = z⁻¹ * β⁻¹ by
           rw [← mul_inv_rev, ← mul_inv_rev, hzβ]]
       _ = β * (z * p * z⁻¹) * β⁻¹ := by group
-  exact le_normalizer_of_forall_conj_mem key
-
-omit [Finite G] in
-theorem inv_mul_mem_normalizer_of_map_conj_eq {P : Subgroup G} {z c : G}
-    (h : P.map (MulAut.conj z).toMonoidHom = P.map (MulAut.conj c).toMonoidHom) :
-    c⁻¹ * z ∈ Subgroup.normalizer (P : Set G) := by
-  rw [Subgroup.mem_normalizer_iff]
-  intro x
-  constructor
-  · intro hx
-    have h1 : z * x * z⁻¹ ∈ P.map (MulAut.conj c).toMonoidHom := h ▸ ⟨x, hx, rfl⟩
-    obtain ⟨y, hy, hyx⟩ := h1
-    simp only [MulEquiv.coe_toMonoidHom, MulAut.conj_apply] at hyx
-    rw [show c⁻¹ * z * x * (c⁻¹ * z)⁻¹ = c⁻¹ * (z * x * z⁻¹) * c by group, ← hyx]
-    simpa [mul_assoc] using hy
-  · intro hx
-    have h1 : c * (c⁻¹ * z * x * (c⁻¹ * z)⁻¹) * c⁻¹ ∈ P.map (MulAut.conj z).toMonoidHom :=
-      h.symm ▸ ⟨_, hx, rfl⟩
-    rw [show c * (c⁻¹ * z * x * (c⁻¹ * z)⁻¹) * c⁻¹ = z * x * z⁻¹ by group] at h1
-    obtain ⟨y, hy, hyx⟩ := h1
-    simp only [MulEquiv.coe_toMonoidHom, MulAut.conj_apply] at hyx
-    have : y = x := by
-      have := congrArg (fun w => z⁻¹ * w * z) hyx
-      simpa [mul_assoc] using this
-    rw [← this]
-    exact hy
+  exact le_normalizer_of_forall_conj key
 
 theorem exists_mem_centralizer_inv_mul_mem {B P Θ : Subgroup G} (hB3 : IsPGroup 3 B)
     (hBP : B ≤ Subgroup.normalizer (P : Set G)) (hBΘ : B ≤ Subgroup.normalizer (Θ : Set G))
@@ -198,14 +146,6 @@ theorem exists_mem_centralizer_inv_mul_mem {B P Θ : Subgroup G} (hB3 : IsPGroup
   · rw [show p⁻¹ * (p₀ * t₀) = (p₀⁻¹ * p)⁻¹ * t₀ by group]
     exact Θ.mul_mem (Θ.inv_mem hp.2) ht₀
 
-theorem isQuasisimple_of_mem_thetaComponentsIn {M K : Subgroup G}
-    (hK : K ∈ thetaComponentsIn M) : IsQuasisimple (K ⧸ aschbacherSolvableCore 3 K) := by
-  obtain ⟨hKM, hK'⟩ := mem_thetaComponentsIn_iff.mp hK
-  set e := Subgroup.subgroupOfEquivOfLe hKM
-  exact CFSG.LocalCores.isQuasisimple_of_mulEquiv
-    (QuotientGroup.congr _ _ e (CFSG.RankThree.aschbacherSolvableCore_map_mulEquiv
-      Nat.prime_three e)) hK'.2.2
-
 theorem not_isPGroup_two_of_isPerfect {Y : Subgroup G} (hYp : Group.IsPerfect Y) (hY1 : Y ≠ ⊥)
     (hY2 : IsPGroup 2 Y) : False := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
@@ -229,9 +169,9 @@ theorem elemE : CFSG.Assembly.IsElemAbelian 3 E := h.mem_E.1.1
 
 theorem cardE : Nat.card E = 27 := h.mem_E.1.2.1
 
-theorem isPGroup_B : IsPGroup 3 B := Sec5.isPGroup_of_isElemAbelian h.elemB
+theorem isPGroup_B : IsPGroup 3 B := LocalAnalysis.GLTheoremB.isPGroup_of_isElemAbelian' h.elemB
 
-theorem isPGroup_E : IsPGroup 3 E := Sec5.isPGroup_of_isElemAbelian h.elemE
+theorem isPGroup_E : IsPGroup 3 E := LocalAnalysis.GLTheoremB.isPGroup_of_isElemAbelian' h.elemE
 
 theorem E_le_centralizer {a : G} (haB : a ∈ B) : E ≤ Subgroup.centralizer ({a} : Set G) :=
   fun x hx => Subgroup.mem_centralizer_singleton_iff.mpr
@@ -315,7 +255,7 @@ theorem B_le_centralizer {a : G} (haB : a ∈ B) : B ≤ Subgroup.centralizer ({
 theorem sectionFourHyp {a : G} (ha1 : a ≠ 1) :
     SectionFourHyp (Subgroup.centralizer ({a} : Set G)) :=
   h.standing.toTheoremFourHyp.sectionFourHyp
-    (centralizer_ne_top_of_ne_one h.standing.toTheoremFourHyp ha1)
+    (Sec17.Proof1711.centralizer_ne_top h.standing.toTheoremFourHyp ha1)
 
 theorem three_dvd_card_center {a : G} (haB : a ∈ B) (ha1 : a ≠ 1) :
     3 ∣ Nat.card (Subgroup.center (Subgroup.centralizer ({a} : Set G))) := by
@@ -413,7 +353,7 @@ theorem exists_ne_one : ∃ b ∈ B, b ≠ 1 := by
 theorem sectionFourHyp_B : SectionFourHyp (Subgroup.centralizer (B : Set G)) := by
   obtain ⟨b, hbB, hb1⟩ := h.exists_ne_one
   refine h.standing.toTheoremFourHyp.sectionFourHyp fun htop => ?_
-  apply centralizer_ne_top_of_ne_one h.standing.toTheoremFourHyp hb1
+  apply Sec17.Proof1711.centralizer_ne_top h.standing.toTheoremFourHyp hb1
   rw [eq_top_iff, ← htop]
   exact Subgroup.centralizer_le (Set.singleton_subset_iff.mpr hbB)
 
@@ -428,7 +368,7 @@ theorem exists_Z' (h45 : Sec4.Item4_5) (h48 : Sec4.Item4_8) :
   have hZ := residual_inf_centralizer_mem_thetaComponentsIn h.mem_L h.isPGroup_B h.B_le_C
   have hLp := isPerfect_of_mem_thetaComponentsAt h.mem_L
   have hLq := isQuasisimple_of_mem_thetaComponentsAt h.mem_L
-  have hZp : Group.IsPerfect Z := isPerfect_inSubgroup_perfectResidual _
+  have hZp : Group.IsPerfect Z := PartOne.EmbeddingFixedResidual.isPerfect_inSubgroup_perfectResidual _
   have hZ1 : Z ≠ ⊥ := residual_inf_centralizer_ne_bot hLp hLq h.isPGroup_B h.B_le_C
   have hAn := exists_card_eq_of_mem_partTwoF h.mem_S.1
   obtain ⟨Z', hZ', hZZ'⟩ := exists_le_mem_thetaComponentsIn h48 h.sectionFourHyp_B
@@ -456,7 +396,7 @@ theorem exists_R₀ : ∃ b ∈ B, b ≠ 1 ∧ ∃ R₀ : Subgroup G, R₀ ≠ �
   have hQ₀2 : IsPGroup 2 Q₀ := CFSG.pCore_isPGroup.map _
   have hN₀Q₀ : N₀ ≤ Subgroup.normalizer (Q₀ : Set G) :=
     Subgroup.le_normalizer.trans
-      (CFSG.LieType.BorelTits.normalizer_le_normalizer_map_of_characteristic (CFSG.pCore 2 N₀))
+      (Holt.General.NoRelevant.normalizer_le_normalizer_map (CFSG.pCore 2 N₀))
   have hEQ₀ : E ≤ Subgroup.normalizer (Q₀ : Set G) := hEU₀.trans hN₀Q₀
   have hBQ₀ : B ≤ Subgroup.normalizer (Q₀ : Set G) := h.B_le_E.trans hEQ₀
   have hfaith : B ⊓ Subgroup.centralizer (Q₀ : Set G) = ⊥ := by
@@ -465,7 +405,7 @@ theorem exists_R₀ : ∃ b ∈ B, b ≠ 1 ∧ ∃ R₀ : Subgroup G, R₀ ≠ �
     rw [eq_bot_iff]
     intro β hβ
     have hβQ : β ∈ Q₀ := hc ⟨hEU₀ (h.B_le_E hβ.1), hβ.2⟩
-    exact Subgroup.mem_bot.mpr (Source.eq_one_of_pow_three_eq_one hQ₀2 hβQ (h.elemB.2 β hβ.1))
+    exact Subgroup.mem_bot.mpr (S4Free.eq_one_of_pow_three hQ₀2 hβQ (h.elemB.2 β hβ.1))
   have hcop : Nat.Coprime 3 (Nat.card Q₀) := by
     obtain ⟨k, hk⟩ := hQ₀2.exists_card_eq
     rw [hk]
@@ -526,10 +466,10 @@ theorem exists_R_Y (h45 : Sec4.Item4_5) (h48 : Sec4.Item4_8) (h49 : Sec4.Item4_9
   have hKb : K ≤ Cb := le_centralizer_of_mem_thetaComponentsAt hK
   have hR₀θb : R₀ ≤ Subgroup.normalizer (θb : Set G) := hR₀b.trans (le_normalizer_theta Cb)
   have hN3 : ¬ 3 ∣ Nat.card N := not_dvd_card_sup_of_isPGroup Nat.prime_three (by norm_num) hR₀2
-    hR₀θb (theta_solvable_and_not_dvd Cb).2
+    hR₀θb (Item422Proof.inSubgroup_theta_solvable_coprime Cb).2
   have hNb : N ≤ Cb := sup_le hR₀b (theta_le Cb)
   have hEN : E ≤ Subgroup.normalizer (N : Set G) := by
-    apply le_normalizer_sup_of_conj
+    apply LocalAnalysis.RankThreeTheoremC.TenThirteen.le_normalizer_sup
     · intro e he x hx
       exact Subgroup.mem_sup_left ((Subgroup.mem_normalizer_iff.mp (hER₀ he) x).mp hx)
     · intro e he x hx
@@ -567,7 +507,7 @@ theorem exists_R_Y (h45 : Sec4.Item4_5) (h48 : Sec4.Item4_8) (h49 : Sec4.Item4_9
   have hZ'K' : Z' ≤ K := hZ'K b hbB hb1 K hK hLK
   have hCBb : CB ≤ Cb := Subgroup.centralizer_le (Set.singleton_subset_iff.mpr hbB)
   have hZ'N : Z' ≤ Subgroup.normalizer (N : Set G) := by
-    apply le_normalizer_sup_of_conj
+    apply LocalAnalysis.RankThreeTheoremC.TenThirteen.le_normalizer_sup
     · intro z hz r hr
       have h1 : ⁅z, r⁆ ∈ θb := hKR₀ (Subgroup.commutator_mem_commutator (hZ'K' hz) hr)
       rw [show z * r * z⁻¹ = ⁅z, r⁆ * r by rw [commutatorElement_def]; group]
@@ -579,12 +519,12 @@ theorem exists_R_Y (h45 : Sec4.Item4_5) (h48 : Sec4.Item4_8) (h49 : Sec4.Item4_9
     have hn : CB ≤ Subgroup.normalizer ((θb ⊓ CB : Subgroup G) : Set G) :=
       (le_inf (hCBb.trans (le_normalizer_theta Cb)) Subgroup.le_normalizer).trans
         Subgroup.inf_normalizer_le_normalizer_inf
-    have := (theta_solvable_and_not_dvd Cb).1
+    have := (Item422Proof.inSubgroup_theta_solvable_coprime Cb).1
     have hsol : Group.IsSolvable (θb ⊓ CB : Subgroup G) :=
       Group.isSolvable_of_isSolvable_injective (f := Subgroup.inclusion inf_le_left)
         (Subgroup.inclusion_injective _)
     have h3 : ¬ 3 ∣ Nat.card (θb ⊓ CB : Subgroup G) := fun h3 =>
-      (theta_solvable_and_not_dvd Cb).2 (h3.trans (Subgroup.card_dvd_of_le inf_le_left))
+      (Item422Proof.inSubgroup_theta_solvable_coprime Cb).2 (h3.trans (Subgroup.card_dvd_of_le inf_le_left))
     exact le_theta_of_normal inf_le_right hn hsol h3
   have hDT : D ≤ Subgroup.normalizer (T : Set G) := inf_le_right.trans (le_normalizer_theta CB)
   have hPθb : P ≤ Subgroup.normalizer (θb : Set G) := (hPN.trans hNb).trans (le_normalizer_theta Cb)
@@ -597,16 +537,16 @@ theorem exists_R_Y (h45 : Sec4.Item4_5) (h48 : Sec4.Item4_8) (h49 : Sec4.Item4_9
   have hFrat : Z' ≤ D ⊔ T := by
     intro z hz
     have hzC := hZ'C hz
-    have hS' := fusionIsSylowIn_map_conj hPsyl (hZ'N hz)
+    have hS' := LocalAnalysis.RankFourTheoremC.PEmpty.p65_fusionIsSylowIn_conj hPsyl (hZ'N hz)
     have hBPz : B ≤ Subgroup.normalizer
         ((P.map (MulAut.conj z).toMonoidHom : Subgroup G) : Set G) :=
       le_normalizer_map_conj hBP hzC
     obtain ⟨c, ⟨hcN, hcB⟩, hceq⟩ := CFSG.Goldschmidt.G310.exists_conj_of_invariant_sylows
       Nat.prime_three Nat.prime_two h.isPGroup_B hN3 (h.B_le_E.trans hEN) hPsyl hS' hBP hBPz
     have hd : c⁻¹ * z ∈ D :=
-      ⟨inv_mul_mem_normalizer_of_map_conj_eq hceq, CB.mul_mem (CB.inv_mem hcB) hzC⟩
+      ⟨Quasithin.H13.L1233.mem_normalizer_inv_mul_of_map_eq hceq, CB.mul_mem (CB.inv_mem hcB) hzC⟩
     obtain ⟨p, hpP, hpB, hpc⟩ := exists_mem_centralizer_inv_mul_mem h.isPGroup_B hBP
-      (hBb.trans (le_normalizer_theta Cb)) hPθb (theta_solvable_and_not_dvd Cb).2
+      (hBb.trans (le_normalizer_theta Cb)) hPθb (Item422Proof.inSubgroup_theta_solvable_coprime Cb).2
       (hNP hcN) hcB
     have hpD : p ∈ D := ⟨Subgroup.le_normalizer hpP, hpB⟩
     have htT : p⁻¹ * c ∈ T := hθCB ⟨hpc, CB.mul_mem (CB.inv_mem hpB) hcB⟩
@@ -615,8 +555,8 @@ theorem exists_R_Y (h45 : Sec4.Item4_5) (h48 : Sec4.Item4_8) (h49 : Sec4.Item4_9
       (Subgroup.mem_sup_right htT)) (Subgroup.mem_sup_left hd)
   set W := (Z' ⊔ T) ⊓ D with hW
   set Y := inSubgroup perfectResidual W with hY
-  have hYp : Group.IsPerfect Y := isPerfect_inSubgroup_perfectResidual W
-  have hYW : Y ≤ W := inSubgroup_perfectResidual_le W
+  have hYp : Group.IsPerfect Y := PartOne.EmbeddingFixedResidual.isPerfect_inSubgroup_perfectResidual W
+  have hYW : Y ≤ W := PartOne.FieldFix.inSubgroup_perfectResidual_le_self W
   have hYD : Y ≤ D := hYW.trans inf_le_right
   have hYZ' : Y ≤ Z' := le_of_isPerfect_of_le_sup_theta hZ' hYp (hYW.trans inf_le_left)
   have hZ'p := isPerfect_of_mem_thetaComponentsIn hZ'
@@ -638,7 +578,7 @@ theorem exists_R_Y (h45 : Sec4.Item4_5) (h48 : Sec4.Item4_8) (h49 : Sec4.Item4_9
   have hY1 : Y ≠ ⊥ := by
     intro hY0
     rw [hY0, bot_sup_eq] at hZ'Y
-    have := (theta_solvable_and_not_dvd CB).1
+    have := (Item422Proof.inSubgroup_theta_solvable_coprime CB).1
     have hsol : Group.IsSolvable Z' := Group.isSolvable_of_isSolvable_injective
       (f := Subgroup.inclusion hZ'Y) (Subgroup.inclusion_injective _)
     have hZ'1 : Z' ≠ ⊥ := fun h0 => hZ1 (le_bot_iff.mp (h0 ▸ hZZ'))
@@ -647,7 +587,7 @@ theorem exists_R_Y (h45 : Sec4.Item4_5) (h48 : Sec4.Item4_8) (h49 : Sec4.Item4_9
     exact Group.IsPerfect.not_isSolvable Z' hsol
   have hEW : E ≤ Subgroup.normalizer (W : Set G) := by
     have hE1 : E ≤ Subgroup.normalizer ((Z' ⊔ T : Subgroup G) : Set G) := by
-      apply le_normalizer_sup_of_conj
+      apply LocalAnalysis.RankThreeTheoremC.TenThirteen.le_normalizer_sup
       · intro e he x hx
         exact Subgroup.mem_sup_left ((Subgroup.mem_normalizer_iff.mp (hEZ' he) x).mp hx)
       · intro e he x hx
@@ -659,7 +599,7 @@ theorem exists_R_Y (h45 : Sec4.Item4_5) (h48 : Sec4.Item4_8) (h49 : Sec4.Item4_9
           Subgroup.inf_normalizer_le_normalizer_inf
     exact (le_inf hE1 hE2).trans Subgroup.inf_normalizer_le_normalizer_inf
   have hEY : E ≤ Subgroup.normalizer (Y : Set G) :=
-    hEW.trans (CFSG.LieType.BorelTits.normalizer_le_normalizer_map_of_characteristic _)
+    hEW.trans (Holt.General.NoRelevant.normalizer_le_normalizer_map _)
   have hYC : Y ≤ CB := hYZ'.trans hZ'C
   have hYP : ⁅P, Y⁆ ≤ P :=
     Subgroup.le_normalizer_iff_commutator_le_left.mp (hYD.trans inf_le_left)
@@ -705,7 +645,7 @@ theorem false_of_R_Y_central (h45 : Sec4.Item4_5) (h48 : Sec4.Item4_8) (h49 : Se
     exact Nat.Coprime.pow_right k (by norm_num)
   have hNRW : NR ≤ Subgroup.normalizer (W : Set G) :=
     Subgroup.le_normalizer.trans
-      (CFSG.LieType.BorelTits.normalizer_le_normalizer_map_of_characteristic (CFSG.pCore 2 NR))
+      (Holt.General.NoRelevant.normalizer_le_normalizer_map (CFSG.pCore 2 NR))
   have hEW : E ≤ Subgroup.normalizer (W : Set G) := hER.trans hNRW
   have hBW : B ≤ Subgroup.normalizer (W : Set G) := h.B_le_E.trans hEW
   have hYNR : Y ≤ NR := hYR.trans (Subgroup.centralizer_le_normalizer _)
@@ -813,7 +753,7 @@ theorem false_of_R_Y_central (h45 : Sec4.Item4_5) (h48 : Sec4.Item4_8) (h49 : Se
   set θZ' := inSubgroup (aschbacherSolvableCore 3) Z' with hθZ'
   have hθZ'eq : θZ' = Z' ⊓ T := theta_eq_inf_of_mem_thetaComponentsIn hZ'
   have hZ'p := isPerfect_of_mem_thetaComponentsIn hZ'
-  have hZ'q := isQuasisimple_of_mem_thetaComponentsIn hZ'
+  have hZ'q := Sec18.quasisimple_of_mem_thetaComponentsIn hZ'
   have hZ'Yθ : Z' ≤ Y ⊔ θZ' := by
     intro z hz
     have hz' : z ∈ (Y : Set G) * (T : Set G) := by
@@ -840,13 +780,13 @@ theorem false_of_R_Y_central (h45 : Sec4.Item4_5) (h48 : Sec4.Item4_8) (h49 : Se
     have hXZ' : U ⊔ θZ' ≤ Z' := sup_le hUZ' (theta_le Z')
     have hZ'X : Z' ≤ Subgroup.normalizer ((U ⊔ θZ' : Subgroup G) : Set G) := by
       refine hZ'Yθ.trans (sup_le ?_ ?_)
-      · apply le_normalizer_sup_of_conj
+      · apply LocalAnalysis.RankThreeTheoremC.TenThirteen.le_normalizer_sup
         · intro y hy x hx
           exact Subgroup.mem_sup_left ((Subgroup.mem_normalizer_iff.mp
-            (le_normalizer_commutator_right V₀ Y hy) x).mp hx)
+            (Subgroup.normalizer_commutator_ge_right V₀ Y hy) x).mp hx)
         · intro y hy x hx
           exact Subgroup.mem_sup_right ((Subgroup.mem_normalizer_iff.mp (hYθZ' hy) x).mp hx)
-      · apply le_normalizer_sup_of_conj
+      · apply LocalAnalysis.RankThreeTheoremC.TenThirteen.le_normalizer_sup
         · intro t ht u hu
           have h1 : u⁻¹ * t * u⁻¹⁻¹ ∈ θZ' := (Subgroup.mem_normalizer_iff.mp
             (le_normalizer_theta Z' (Z'.inv_mem (hUZ' hu))) t).mp ht
@@ -863,7 +803,7 @@ theorem false_of_R_Y_central (h45 : Sec4.Item4_5) (h48 : Sec4.Item4_8) (h49 : Se
       have hUsol : Group.IsSolvable U := by
         have : Group.IsNilpotent U := hU2.isNilpotent
         infer_instance
-      have hXsol := isSolvable_sup_of_le_normalizer hUθN (theta_solvable_and_not_dvd Z').1 hUsol
+      have hXsol := isSolvable_sup_of_le_normalizer hUθN (Item422Proof.inSubgroup_theta_solvable_coprime Z').1 hUsol
       rw [sup_assoc, sup_idem] at hcov
       rw [sup_comm] at hXsol
       have hsol : Group.IsSolvable Z' := hcov ▸ hXsol

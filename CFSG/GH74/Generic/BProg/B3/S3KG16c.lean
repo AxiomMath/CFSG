@@ -15,9 +15,9 @@ theorem S3KG.isSolvable_outer_of_qShape3 {Kt : Type} [Group Kt] (h3 : QShape3 Kt
   obtain ⟨p, f, -, -, -, hm⟩ := h3
   rcases hm with hm | hm
   · exact (CFSG.LocalAnalysis.ComponentInitial.UnitaryHigher.linear_higher_classical_model_schreier
-      le_rfl (CFSG.GH74.Generic.stated_of_lieModel_PSL hm)).2
+      le_rfl (B2.T4.T4OutCore.stated_PSL hm)).2
   · exact (CFSG.LocalAnalysis.ComponentInitial.UnitaryHigher.unitary_classical_model_schreier
-      (CFSG.GH74.Generic.stated_of_lieModel_PSU hm)).2
+      (B2.T4.T4OutCore.stated_PSU hm)).2
 
 theorem s16cKG_proved : S3Sec29C.S16cKG := by
   intro Kt _ _ h3 _ u S hu _ hcomm

@@ -5,6 +5,7 @@ public import CFSG.GH74.QTGen4.DCopy.Quasithin.H13.U3S1344
 public import CFSG.GH74.QTGen4.DCopy.Quasithin.H13.U3S1348E
 public import CFSG.Quasithin.H13.U3S1348A
 public import CFSG.Quasithin.H13.U3S1348F
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
 
 public section
 
@@ -50,7 +51,7 @@ theorem s134_claim1348_F4 (hC137 : C137StatementFiveZ_F4)
     have hHC : H ≤ normalizer (C : Set G) := by
       refine (le_normalizer_pCoreOf 2 H).trans ((normalizer_le_normalizer_baum _).trans ?_)
       rw [← hB]
-      exact normalizer_le_normalizer_of_characteristic hCB hCchar
+      exact CFSG.normalizer_le_normalizer_of_characteristic_subgroupOf hCB hCchar
     have hC2 : IsPGroup 2 ↥C :=
       S.h13.sylow.1.to_le (hCB.trans (inf_le_left.trans (r1Of_le_T T L V)))
     exact hHM (hHC.trans (s134_normalizer_le_M S hC1 hC2 hCN))
@@ -82,7 +83,7 @@ theorem claim1348_of_F4 (hC137 : C137StatementFiveZ_F4)
   intro G _ _ T L V S z hz hzL _ H VH hHz hsolv hred hZ
   have hzV : S.zV ∈ quasithinOmegaOneCenter T ⊓ centralizer (L : Set G) ⊓ (VH ⊔ zpowers z) := by
     refine ⟨⟨mem_quasithinOmegaOneCenter_iff.2 ⟨S.V_le_T S.zV_mem_V, ?_, S.zV_sq⟩,
-      (S.mem_ZV_iff.2 (Or.inr rfl)).2⟩, mem_sup_left (hZ (S.mem_ZV_iff.2 (Or.inr rfl)))⟩
+      (S.mem_ZV_iff.2 (Or.inr rfl)).2⟩, Subgroup.mem_sup_left (hZ (S.mem_ZV_iff.2 (Or.inr rfl)))⟩
     refine mem_centralizer_iff.2 fun t ht => ?_
     have h1 := S.conj_zV ⟨t, S.frame.T_le ht⟩
     calc t * S.zV = (t * S.zV * t⁻¹) * t := by group

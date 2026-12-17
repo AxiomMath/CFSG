@@ -21,7 +21,7 @@ theorem hyp18_of_split (hA : F53Amalgam H M S) (h26 : Hss26AAt H M) {α : Geo H 
   have hNW : Wcomm α ≤ Wn α := hsup ▸ le_sup_right
   have hNs : Wcomm α ≤ stab α := hNW.trans ((hs.Wn_le_Qv hA hb).trans (pCoreOf_le 2 _))
   have hVN : Vst β ≤ Wcomm α :=
-    Subgroup.commutator_mono (hs.Vn_le_Wn hA h26 hβ) (Qv_le_stab_of_mem_nbrs hA (nbrs_symm hβ))
+    Subgroup.commutator_mono (hs.Vn_le_Wn hA h26 hβ) (Qv_le_stab_of_mem_nbrs hA (S42B1.nbrs_symm hβ))
   exact
     { card_Vn := hD4
       comm_Wn_Qv := hWQ

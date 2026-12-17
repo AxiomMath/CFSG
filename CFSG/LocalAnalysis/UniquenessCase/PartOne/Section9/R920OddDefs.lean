@@ -90,7 +90,7 @@ theorem not_isAlt_five_of_isL2Odd {X : Type} [Group X] {p : ℕ} (hp5 : 5 < p)
     have h := hLp.card_eq_lieOrd (by norm_num)
     rw [show Nat.card X = ordA 1 p from by
       simpa [CFSG.EvenSmallLie.CatalogOrders.lieOrd] using h]
-    exact CFSG.LocalAnalysis.UniquenessCase.UC6.N588.two_mul_ordA_one hpodd
+    exact ComponentClassification.CatFactsL4U4.two_mul_ordA_one hpodd
   have hp7 : 7 ≤ p := by
     by_contra h
     have hp6 : p = 6 := by omega

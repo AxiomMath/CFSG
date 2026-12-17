@@ -11,7 +11,6 @@ public meta import Certificates.Kernel.SporSch.Mathieu.Gen
 public meta import CFSG.Sporadic.HeldB.InnerData
 public meta import CFSG.Sporadic.HeldB.OuterCentAux
 import CFSG.Certificates.Kernel.Common.Harness
-public import CFSG.Certificates.Kernel.BfsPinSound
 public import CFSG.Certificates.Kernel.BfsPinUnpack
 public import CFSG.Sporadic.HeldB.OuterCentData
 public meta import CFSG.Sporadic.HeldB.OuterCentData

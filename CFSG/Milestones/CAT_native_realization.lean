@@ -25,7 +25,7 @@ public import CFSG.Sporadic.ON
 public import CFSG.Sporadic.HN
 public import CFSG.Sporadic.Ly
 public import CFSG.Milestones.FAM_Th_simplicity
-public import CFSG.Sporadic.B
+public import CFSG.Monster.B.Final.Simple
 
 public section
 
@@ -106,7 +106,7 @@ theorem cat_native_realization_sporadic
   by_cases hs : s = .B
   · subst hs
     exact ⟨inferInstanceAs (Finite Blueprint.NativeSporadic.B),
-      Sporadic.B.fam_b_simplicity.toNontrivial, Sporadic.B.fam_b_simplicity⟩
+      CFSG.Monster.B.isSimpleGroup_B.toNontrivial, CFSG.Monster.B.isSimpleGroup_B⟩
   · exact native_carrier_finite_simple_of_ne_B s hs
 
 open CFSG.Blueprint.NativeSporadic in
@@ -121,7 +121,7 @@ theorem cat_native_realization :
         CFSG.Blueprint.LieModel G t n p f) ∧
     (∀ s : TauCeti.SporadicName, Finite (nativeCarrier s) ∧ Nontrivial (nativeCarrier s) ∧
       IsSimpleGroup (nativeCarrier s)) :=
-  ⟨cat_native_realization_cyclic', cat_native_realization_alternating', cat_native_realization_lie,
+  ⟨cat_native_realization_cyclic', cat_native_realization_alternating', LieType.Catalog.exists_lieModel_finite_simple,
     cat_native_realization_sporadic⟩
 
 end CFSG.Milestones

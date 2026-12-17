@@ -39,7 +39,7 @@ theorem Loc442Datum.map (D : Loc442Datum M1 M2 T z t Vb q) :
       (Vb.map θ.toMonoidHom) (θ q) where
   lie := F431LieI.map θ D.lie
   V_le := by
-    rw [map_centralizer_singleton]
+    rw [StandardType.RootCentExc.centralizer_map_mulEquiv]
     exact Subgroup.map_mono D.V_le
   V_card := by
     rw [Subgroup.card_map_of_injective θ.injective]
@@ -54,7 +54,7 @@ theorem Loc442Datum.map (D : Loc442Datum M1 M2 T z t Vb q) :
     simp only [MulEquiv.coe_toMonoidHom]
     rw [← map_pow, D.V_sq a₀ ha₀, map_one]
   V_norm x hx v hv := by
-    rw [map_centralizer_singleton] at hx
+    rw [StandardType.RootCentExc.centralizer_map_mulEquiv] at hx
     obtain ⟨x₀, hx₀, rfl⟩ := Subgroup.mem_map.1 hx
     obtain ⟨v₀, hv₀, rfl⟩ := Subgroup.mem_map.1 hv
     exact ⟨x₀ * v₀ * x₀⁻¹, D.V_norm x₀ hx₀ v₀ hv₀, by simp⟩
@@ -63,13 +63,13 @@ theorem Loc442Datum.map (D : Loc442Datum M1 M2 T z t Vb q) :
     have hne' : v₀ ≠ 1 := fun h => hne (by simp [h])
     obtain ⟨x₀, hx₀, hxv⟩ := D.V_conj v₀ hv₀ hne'
     refine ⟨θ x₀, ?_, ?_⟩
-    · rw [map_centralizer_singleton]
+    · rw [StandardType.RootCentExc.centralizer_map_mulEquiv]
       exact Subgroup.mem_map_of_mem _ hx₀
     · simp only [MulEquiv.coe_toMonoidHom]
       rw [hxv]
       simp
   q_mem := by
-    rw [map_centralizer_singleton]
+    rw [StandardType.RootCentExc.centralizer_map_mulEquiv]
     exact Subgroup.mem_map_of_mem _ D.q_mem
   q_comm v hv := by
     obtain ⟨v₀, hv₀, rfl⟩ := Subgroup.mem_map.1 hv
@@ -83,10 +83,10 @@ theorem Loc442Datum.map (D : Loc442Datum M1 M2 T z t Vb q) :
     rw [Subgroup.card_map_of_injective θ.injective]
     exact D.M2_card
   fusion u hu hconj := by
-    rw [map_centralizer_singleton] at hu
+    rw [StandardType.RootCentExc.centralizer_map_mulEquiv] at hu
     obtain ⟨u₀, hu₀, rfl⟩ := Subgroup.mem_map.1 hu
     simp only [MulEquiv.coe_toMonoidHom] at hconj ⊢
-    rcases D.fusion u₀ hu₀ ((isConj_map_iff θ).1 hconj) with hV | ⟨n, hn, a, ha, b, hb, hua, htb,
+    rcases D.fusion u₀ hu₀ ((OddTranspositions.PartThree.WreathEndgame.isConj_map_iff θ).1 hconj) with hV | ⟨n, hn, a, ha, b, hb, hua, htb,
       b', hb', hch, hne⟩
     · exact Or.inl (Subgroup.mem_map_of_mem _ hV)
     · refine Or.inr ⟨θ n, Subgroup.mem_map_of_mem _ hn, θ a, Subgroup.mem_map_of_mem _ ha, θ b,

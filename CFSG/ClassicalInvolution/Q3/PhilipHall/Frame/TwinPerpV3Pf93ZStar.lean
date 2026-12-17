@@ -6,6 +6,7 @@ public import CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.TwinPerpV3Pf90AE5MuSe
 public import CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.TwinDiscExitUAE5
 public import CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.TwinDiscExitUGen
 public import CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.TwinPerpV3Pf40Abel
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
 
 public section
 
@@ -128,7 +129,7 @@ theorem v3ZStarSec_proved (hPb : TL4.TightBelowRPlus 3 n)
   have h2 := AE5.members_twoN (le_refl 5) hS I
   have hnbr : L' ∈ omegaNbr (TwinDisc.secFam (CoreAssembly.conjClass (tightCore R)) (u₁ * u₂))
       (secImg (CoreAssembly.conjClass (tightCore R)) (u₁ * u₂) K₃) :=
-    (TC.mem_omegaNbr_iff hS.hyp h2).mpr ⟨hL', hne.symm, AE5Mu.le_normalizer_of_commutes hcomm⟩
+    (TC.mem_omegaNbr_iff hS.hyp h2).mpr ⟨hL', hne.symm, LocalAnalysis.WeakClosure81.W183K3.w183K3Dyn_le_normalizer_of_comm hcomm⟩
   obtain ⟨J₁, hJ₁tq, rfl⟩ := exists_of_mem_secFam hL'
   obtain ⟨J₀, hJ₀tq, hJ₀perp, hJ₀eq⟩ :=
     TwinLayerGen.secNbr_exists_of_perp hΩ hc2 hK₃tq hJ₁tq hnbr

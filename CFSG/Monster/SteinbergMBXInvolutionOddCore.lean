@@ -3,6 +3,7 @@ module
 public import CFSG.Monster.Existence.Census.TwoClasses
 public import CFSG.Monster.SteinbergMBXFullShortAlmostSimple
 public import CFSG.LocalAnalysis.ComponentClassification.BMCaseGeneric
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -16,23 +17,6 @@ open CFSG.Monster CFSG.Monster.Generated CFSG.Monster.B CFSG.Monster.B.TwoA
 namespace InvolutionOddCore
 
 variable {G : Type*} [Group G]
-
-theorem pPrimeCore_two_eq_oddCore (G : Type*) [Group G] :
-    CFSG.pPrimeCore 2 G = CFSG.oddCore G := by
-  unfold CFSG.pPrimeCore CFSG.oddCore
-  congr 1
-  ext K
-  simp only [Set.mem_ofPred_eq, Nat.coprime_two_left]
-
-theorem oddCore_eq_bot_of_mulEquiv {H : Type*} [Group H] (e : G ≃* H)
-    (h : CFSG.oddCore G = ⊥) : CFSG.oddCore H = ⊥ := by
-  rw [CFSG.oddCore, sSup_eq_bot]
-  rintro N ⟨hNn, hN⟩
-  have hle : N.map e.symm.toMonoidHom ≤ CFSG.oddCore G :=
-    le_sSup ⟨hNn.map _ e.symm.surjective,
-      (Subgroup.card_map_of_injective (f := e.symm.toMonoidHom) e.symm.injective).symm ▸ hN⟩
-  rw [h, le_bot_iff] at hle
-  exact (Subgroup.map_eq_bot_iff_of_injective (f := e.symm.toMonoidHom) _ e.symm.injective).1 hle
 
 @[expose] def conjCentralizerEquiv (c s : G) :
     Subgroup.centralizer {s} ≃* Subgroup.centralizer {c * s * c⁻¹} where
@@ -53,17 +37,6 @@ theorem oddCore_eq_bot_of_mulEquiv {H : Type*} [Group H] (e : G ≃* H)
   map_mul' a b := Subtype.ext (by
     change c * ((a : G) * b) * c⁻¹ = c * a * c⁻¹ * (c * b * c⁻¹)
     group)
-
-theorem map_subtype_centralizer {K : Subgroup G} (s : K) :
-    (Subgroup.centralizer {s}).map K.subtype = K ⊓ Subgroup.centralizer {(s : G)} := by
-  ext g
-  constructor
-  · rintro ⟨h, hh, rfl⟩
-    refine ⟨h.2, Subgroup.mem_centralizer_singleton_iff.2 ?_⟩
-    exact congrArg Subtype.val (Subgroup.mem_centralizer_singleton_iff.1 hh)
-  · rintro ⟨hg, hc⟩
-    refine ⟨⟨g, hg⟩, Subgroup.mem_centralizer_singleton_iff.2 ?_, rfl⟩
-    exact Subtype.ext (Subgroup.mem_centralizer_singleton_iff.1 hc)
 
 theorem oddCore_cent_of_isTwoBCentralizer {X : Type} [Group X] [Finite X] {t : X}
     (h : IsTwoBCentralizer t) : CFSG.oddCore (cent t) = ⊥ := by
@@ -93,11 +66,11 @@ theorem oddCore_cent_of_isConj_tGmat
     {t : Gmat} (ht : IsConj tGmat t) :
     CFSG.oddCore (cent t) = ⊥ := by
   have h0 : CFSG.oddCore (cent tGmat) = ⊥ :=
-    oddCore_eq_bot_of_mulEquiv
+    ComponentClassification.UnbalancedCatalog.EvenCatalog.oddCore_eq_bot_of_mulEquiv
       (((cent tGmat).equivMapOfInjective Gmat.subtype Gmat.subtype_injective).trans
-        (MulEquiv.subgroupCongr (map_subtype_centralizer tGmat))).symm oddCore_Cfull
+        (MulEquiv.subgroupCongr (map_subtype_centralizer_eq tGmat))).symm oddCore_Cfull
   obtain ⟨c, rfl⟩ := isConj_iff.1 ht
-  exact oddCore_eq_bot_of_mulEquiv (conjCentralizerEquiv c tGmat) h0
+  exact ComponentClassification.UnbalancedCatalog.EvenCatalog.oddCore_eq_bot_of_mulEquiv (conjCentralizerEquiv c tGmat) h0
 
 end InvolutionOddCore
 
@@ -112,6 +85,6 @@ theorem native_M_all_involution_centralizers_odd_core_free :
     rcases Census.generated_group_two_involution_classes t ht with hx | hs
     · exact oddCore_cent_of_isTwoBCentralizer (isTwoBCentralizer_Gmat t hx)
     · exact oddCore_cent_of_isConj_tGmat hs
-  exact ⟨(pPrimeCore_two_eq_oddCore _).trans h, h⟩
+  exact ⟨(ClassicalInvolution.pPrimeCore_two_eq_oddCore _).trans h, h⟩
 
 end CFSG.Monster.Existence

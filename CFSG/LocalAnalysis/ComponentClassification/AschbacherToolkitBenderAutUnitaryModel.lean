@@ -19,15 +19,6 @@ open scoped Matrix LinearAlgebra.Projectivization
 variable {K : Type*} [Field K] [Finite K] [CharP K 2]
 
 omit [Finite K] [CharP K 2] in
-theorem weylGL_mul_self : (hermitianWeylGL : GL (Fin 3) K) * hermitianWeylGL = 1 := by
-  apply Matrix.GeneralLinearGroup.ext
-  intro i j
-  change (hermitianWeylMatrix * hermitianWeylMatrix : Matrix (Fin 3) (Fin 3) K) i j =
-    (1 : Matrix (Fin 3) (Fin 3) K) i j
-  fin_cases i <;> fin_cases j <;>
-    simp [hermitianWeylMatrix, Matrix.mul_apply, Fin.sum_univ_three]
-
-omit [Finite K] [CharP K 2] in
 theorem weyl_conj_torus (J : HermitianForm 3 K) (hJ : J.form = !![0, 0, 1; 0, 1, 0; 1, 0, 0])
     (k : Kˣ) :
     hermitianWeylPSU J hJ * hermitianTorusPSU J hJ k * (hermitianWeylPSU J hJ)⁻¹ =
@@ -123,7 +114,7 @@ theorem mem_sylowCenter_root (J : HermitianForm 3 K) (q : ℕ) (hKcard : Nat.car
   have hw1 : w.1.1 = u / J.conj z.1.1 := congrArg Multiplicative.toAdd hw
   have hcomm := (mem_sylowCenter.mp hZ).2 _ ⟨w, rfl⟩
   rw [← map_mul, ← map_mul] at hcomm
-  have hwz := (UnitaryCoord.mul_comm_iff J z w).mp (CFSG.BenderSuzuki.Background.hermitianUnipotentPSU_injective J hJ hcomm)
+  have hwz := (UnitaryCoord.mul_comm_iff J z w).mp (BenderSuzuki.Converse.hUPSU_injective J hJ hcomm)
   apply hu
   rw [hw1, map_div₀, J.conj_involutive] at hwz
   have e1 : u / J.conj z.1.1 * J.conj z.1.1 = u := div_mul_cancel₀ u hcz
@@ -218,7 +209,7 @@ theorem normalizer_and_card_sylow (J : HermitianForm 3 K) (f : ℕ) (hf : 2 ≤ 
       unitaryCoverFirstCoord_surjective J q hKcard hfixed hJ (Multiplicative.ofAdd 1)
     have hmem : hermitianUnipotentPSU J hJ z ∈ unitaryCoverRoot J hJ := ⟨z, rfl⟩
     rw [h, Subgroup.mem_bot] at hmem
-    have h1 : z = 1 := CFSG.BenderSuzuki.Background.hermitianUnipotentPSU_injective J hJ (by rw [hmem, map_one])
+    have h1 : z = 1 := BenderSuzuki.Converse.hUPSU_injective J hJ (by rw [hmem, map_one])
     have h2 : z.1.1 = 1 := congrArg Multiplicative.toAdd hz
     rw [h1] at h2
     exact zero_ne_one h2

@@ -143,11 +143,11 @@ theorem irr_rank_twelve_of_caseTwo_J2
   have hd := PartTwo.twelve_le_dMinDeg_of_isSpor_J2 hKJ2
   have hIst : StableUnder K I := hI.2.2.1
   have hKstab : K ≤ stabSub I :=
-    CFSG.Quasithin.B1.le_stabSub_of_invariant (fun g hg w hw => hIst g hg w hw)
+    Quasithin.le_stabSub_of_forall (fun g hg w hw => hIst g hg w hw)
   have hUexp : ∀ u : Vtil V₀ V h.isElemAbelian ⧸ I, u ^ 2 = 1 := by
     intro u
     induction u using QuotientGroup.induction_on with
-    | H y => rw [← QuotientGroup.mk_pow, s15_Infra_vtil_sq_eq_one V₀ V hV' y, QuotientGroup.mk_one]
+    | H y => rw [← QuotientGroup.mk_pow, s15_LP_vtil_sq_eq_one V₀ V hV' y, QuotientGroup.mk_one]
   let ρ : ↥K →* MulAut (Vtil V₀ V h.isElemAbelian ⧸ I) :=
     (quotHom I).comp (Subgroup.inclusion hKstab)
   have hquot : rk (Vtil V₀ V h.isElemAbelian ⧸ I) = rkIdx I := rfl
@@ -184,7 +184,7 @@ theorem fstar_barSub_sup_T_eq {D : Data G} {V₀ V L : Subgroup G} (h : Hyp125 D
       barSub V₀ V h.isElemAbelian L := by
   have hV' := h.isElemAbelian
   have hLM : L ≤ D.M := hL.1.le
-  have hsq : ∀ w : Vtil V₀ V h.isElemAbelian, w ^ 2 = 1 := s15_Infra_vtil_sq_eq_one V₀ V hV'
+  have hsq : ∀ w : Vtil V₀ V h.isElemAbelian, w ^ 2 = 1 := s15_LP_vtil_sq_eq_one V₀ V hV'
   have hmul : ∀ w : Vtil V₀ V h.isElemAbelian, w * w = 1 :=
     fun w => by simpa [pow_two] using hsq w
   have hntW : Nontrivial (Vtil V₀ V h.isElemAbelian) := by
@@ -218,7 +218,7 @@ theorem mBar_le_four_and_aBar_eq_two
   classical
   have hV' := h.isElemAbelian
   have hLM : L ≤ D.M := hL.1.le
-  have hsq : ∀ w : Vtil V₀ V h.isElemAbelian, w ^ 2 = 1 := s15_Infra_vtil_sq_eq_one V₀ V hV'
+  have hsq : ∀ w : Vtil V₀ V h.isElemAbelian, w ^ 2 = 1 := s15_LP_vtil_sq_eq_one V₀ V hV'
   have hKcomp := barSub_mem_compBar_of_ne_bot h hL hne
   have hqO : CFSG.Open.IsQuasisimple ↥(barSub V₀ V h.isElemAbelian L) := hKcomp.2.2
   have hq : CFSG.IsQuasisimple ↥(barSub V₀ V h.isElemAbelian L) :=

@@ -4,6 +4,7 @@ public import CFSG.Sporadic.J4.QT2LocX0CheckInputs
 public import Certificates.Kernel.J4Q.C4027G
 public import Certificates.Kernel.J4Q.C4027I
 public import Certificates.Kernel.J4Q.C4027P
+import CFSG.Shared.Certificates.Kernel.J4Q.C4027I
 
 public section
 

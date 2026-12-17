@@ -206,7 +206,7 @@ theorem D1CaseTwoData3.exists_inverting_two_element (hOut : KFactOutCyclic)
   have hZ : Subgroup.center Kb = ⊥ :=
     hd.cfg.red.center_eq_bot_of_isCyclic hKb (hd.cyclic Kb hKb)
   obtain ⟨T, hT⟩ := CFSG.Walter.exists_sylow_map_eq_inf_of_isSubnormal Rbar
-    (ComponentClassification.Components.mathlib_subnormal_of_chain hKb.2.1
+    (IsSubnormal.mathlib hKb.2.1
       Subgroup.IsSubnormal.top)
   obtain ⟨-, -, hloc⟩ := hKL 3 Kb hiso
   obtain ⟨⟨s, hsN, hsfpf⟩, hfix, -⟩ := hloc T

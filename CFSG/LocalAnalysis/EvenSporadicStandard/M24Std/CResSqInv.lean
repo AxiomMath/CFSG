@@ -26,7 +26,7 @@ theorem length_fix_of_sq_mem {g : S24} (hg : QdNorm g) (hgg : g * g ∈ m24E1l)
       tetIdx (((g * p.1⁻¹ : S24) : Equiv.Perm (Fin 24)) q) = tetIdx q := by
     intro q
     have h1 : tetAct p.1 hpN (tetIdx (((p.1⁻¹ : S24) : Equiv.Perm (Fin 24)) q)) = tetIdx q := by
-      rw [tetAct_tetIdx, Subgroup.coe_inv, perm_apply_inv]
+      rw [tetAct_tetIdx, Subgroup.coe_inv, KC.LQT.PH.pAI24]
     rw [Subgroup.coe_mul, Equiv.Perm.mul_apply, ← tetAct_tetIdx hg, ← hpA, h1]
   have hkK := mem_sxK0_of_fix hkN hkfix
   have hkp : g * p.1⁻¹ * p.1 = g := by group

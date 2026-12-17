@@ -74,7 +74,7 @@ theorem exists_uframe_untw
         S.D.Φ = Units.map (entrywiseHom Fr)) ∧ Nonempty (GGTCUFrame S.Γ G₀ B) := by
   classical
   obtain ⟨K, instF, instFin, hKcard, ⟨eK⟩⟩ := hmod
-  have : CharP K 2 := charP_two_of_finite_field_card_two_pow hKcard
+  have : CharP K 2 := HardMathSupport.Solomon.Coordinator.YS08.LieQ.charP_two_of_card_two_pow' hKcard
   have hZadj : Subgroup.center ↥(adjointGroup τ K) = ⊥ := center_adjointGroup_eq_bot
   let θ : (↥G₀ ⧸ Subgroup.center ↥G₀) ≃* ↥(adjointGroup τ K) :=
     eK.trans ((QuotientGroup.quotientMulEquivOfEq hZadj).trans QuotientGroup.quotientBot)
@@ -227,7 +227,7 @@ theorem uframe_data
       exact image_ne_of_two_le_componentOrbitLength h2 hj
     intro γ hγ δ hδ
     rw [hj] at hδ
-    refine ⟨iform_eq_zero_of_mem_componentRoots' hij hγ hδ, ?_⟩
+    refine ⟨LieType.Chevalley.iform_eq_zero_of_ne_class hij hγ hδ, ?_⟩
     obtain ⟨hγk, hγi⟩ := hγ
     obtain ⟨hδk, hδi⟩ := hδ
     have := not_isRoot_of_mk_ne (χ := famCharHom a) (α := ⟨γ, hγk⟩) (β := ⟨δ, hδk⟩)

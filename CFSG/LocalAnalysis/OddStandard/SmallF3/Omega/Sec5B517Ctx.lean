@@ -19,19 +19,19 @@ variable {G : Type} [Group G] [Finite G] {t : G} {L S : Subgroup G} {z r : G}
   {B A K₁ K₂ : Subgroup G} {h : G}
 
 omit [Finite G] in
-private theorem sec5b517_kfam0 : Kfam5 K₁ K₂ h 0 = K₁ := by
+public theorem sec5b517_kfam0 : Kfam5 K₁ K₂ h 0 = K₁ := by
   simp [Kfam5]
 
 omit [Finite G] in
-private theorem sec5b517_kfam1 : Kfam5 K₁ K₂ h 1 = K₂ := by
+public theorem sec5b517_kfam1 : Kfam5 K₁ K₂ h 1 = K₂ := by
   simp [Kfam5]
 
 omit [Finite G] in
-private theorem sec5b517_kfam2 : Kfam5 K₁ K₂ h 2 = CFSG.conjugate K₁ h := by
+public theorem sec5b517_kfam2 : Kfam5 K₁ K₂ h 2 = CFSG.conjugate K₁ h := by
   simp [Kfam5]
 
 omit [Finite G] in
-private theorem sec5b517_kfam3 : Kfam5 K₁ K₂ h 3 = CFSG.conjugate K₂ h := by
+public theorem sec5b517_kfam3 : Kfam5 K₁ K₂ h 3 = CFSG.conjugate K₂ h := by
   simp [Kfam5]
 
 theorem sec5b517_quad (h514 : Asc82Lemma514) (c : Sec5HCtx G t L S z r B A K₁ K₂ h) :

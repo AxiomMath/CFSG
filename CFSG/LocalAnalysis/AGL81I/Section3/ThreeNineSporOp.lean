@@ -7,26 +7,17 @@ import CFSG.LinearAlgebra.CoprimeActions.BinarySmallAutomorphismOddRank
 import CFSG.GroupTheory.CoprimeActionSupport.NormalPSubgroupMeetsCenter
 import CFSG.GroupTheory.ConjTransport
 import CFSG.Mathlib.GroupTheory.SylowConj
+import CFSG.Shared.GH74.Generic.S45.AutCard
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Shared.Mathlib.GroupTheory.Sylow_4
 
 public section
 
 namespace CFSG.LocalAnalysis.AGL81I.Section3.SporBig
 
-private lemma conj_mem_of_mem_normalizer {G : Type*} [Group G] {V : Subgroup G} {s : G}
-    (hs : s ∈ Subgroup.normalizer (V : Set G)) {v : G} (hv : v ∈ V) : s * v * s⁻¹ ∈ V :=
-  (Subgroup.mem_normalizer_iff.mp hs v).mp hv
-
-private lemma conj_conj_eq_self {G : Type*} [Group G] {s v : G} (hs2 : s ^ 2 = 1) :
-    s * (s * v * s⁻¹) * s⁻¹ = v := by
-  have hs : s * s = 1 := by simpa [pow_two] using hs2
-  have hs' : s⁻¹ = s := inv_eq_of_mul_eq_one_right hs
-  rw [hs']
-  calc s * (s * v * s) * s = (s * s) * v * (s * s) := by group
-    _ = v := by rw [hs]; group
-
 private noncomputable def conjHom {G : Type*} [Group G] {V : Subgroup G} (s : G)
     (hs : s ∈ Subgroup.normalizer (V : Set G)) : V →* V :=
-  { toFun := fun v => ⟨s * (v : G) * s⁻¹, conj_mem_of_mem_normalizer hs v.2⟩
+  { toFun := fun v => ⟨s * (v : G) * s⁻¹, conj_mem_of_norm hs v.2⟩
     map_one' := by ext; simp
     map_mul' := fun x y => by
       ext
@@ -37,7 +28,7 @@ private noncomputable def diffHom {G : Type*} [Group G] {V : Subgroup G} {s : G}
     (hs : s ∈ Subgroup.normalizer (V : Set G))
     (hVab : ∀ x ∈ V, ∀ y ∈ V, x * y = y * x) : V →* V :=
   { toFun := fun v => ⟨(v : G) * (s * (v : G) * s⁻¹)⁻¹,
-      V.mul_mem v.2 (V.inv_mem (conj_mem_of_mem_normalizer hs v.2))⟩
+      V.mul_mem v.2 (V.inv_mem (conj_mem_of_norm hs v.2))⟩
     map_one' := by ext; simp
     map_mul' := fun x y => by
       ext
@@ -47,17 +38,17 @@ private noncomputable def diffHom {G : Type*} [Group G] {V : Subgroup G} {s : G}
       rw [hxy, mul_inv_rev]
       have hcy : (y : G) * (s * (y : G) * s⁻¹)⁻¹ = (s * (y : G) * s⁻¹)⁻¹ * (y : G) :=
         hVab y y.2 ((s * (y : G) * s⁻¹)⁻¹)
-          (V.inv_mem (conj_mem_of_mem_normalizer hs y.2))
+          (V.inv_mem (conj_mem_of_norm hs y.2))
       have hcyx : (y : G) * (s * (x : G) * s⁻¹)⁻¹ =
           (s * (x : G) * s⁻¹)⁻¹ * (y : G) :=
         hVab y y.2 ((s * (x : G) * s⁻¹)⁻¹)
-          (V.inv_mem (conj_mem_of_mem_normalizer hs x.2))
+          (V.inv_mem (conj_mem_of_norm hs x.2))
       have hcx : (s * (x : G) * s⁻¹)⁻¹ * (s * (y : G) * s⁻¹)⁻¹ =
           (s * (y : G) * s⁻¹)⁻¹ * (s * (x : G) * s⁻¹)⁻¹ :=
         hVab ((s * (x : G) * s⁻¹)⁻¹)
-          (V.inv_mem (conj_mem_of_mem_normalizer hs x.2))
+          (V.inv_mem (conj_mem_of_norm hs x.2))
           ((s * (y : G) * s⁻¹)⁻¹)
-          (V.inv_mem (conj_mem_of_mem_normalizer hs y.2))
+          (V.inv_mem (conj_mem_of_norm hs y.2))
       calc (x : G) * (y : G) * ((s * (y : G) * s⁻¹)⁻¹ * (s * (x : G) * s⁻¹)⁻¹)
           = (x : G) * (y : G) * (s * (y : G) * s⁻¹)⁻¹ * (s * (x : G) * s⁻¹)⁻¹ := by group
         _ = (x : G) * ((y : G) * (s * (y : G) * s⁻¹)⁻¹) * (s * (x : G) * s⁻¹)⁻¹ := by group
@@ -92,7 +83,7 @@ private lemma conj_diffHom_eq_inv {G : Type*} [Group G] {V : Subgroup G} {s : G}
     conjHom s hs (diffHom hs hVab u) = (diffHom hs hVab u)⁻¹ := by
   apply Subtype.ext
   simp only [conjHom, diffHom, MonoidHom.coe_mk, OneHom.coe_mk]
-  have hinner : s * (s * (u : G) * s⁻¹) * s⁻¹ = (u : G) := conj_conj_eq_self hs2
+  have hinner : s * (s * (u : G) * s⁻¹) * s⁻¹ = (u : G) := sigma_conj_inv_of_sq hs2
   calc s * ((u : G) * (s * (u : G) * s⁻¹)⁻¹) * s⁻¹
       = (s * (u : G) * s⁻¹) * (s * (s * (u : G) * s⁻¹) * s⁻¹)⁻¹ := by group
     _ = (s * (u : G) * s⁻¹) * ((u : G))⁻¹ := by rw [hinner]
@@ -127,7 +118,7 @@ private lemma exists_large_fixed_or_anti {G : Type*} [Group G] [Finite G] {p : �
     intro v
     apply Subtype.ext
     simp only [c, conjHom]
-    exact conj_conj_eq_self hs2
+    exact sigma_conj_inv_of_sq hs2
   have hcdiff : ∀ u : V, c (diffHom hs hVab u) = (diffHom hs hVab u)⁻¹ :=
     conj_diffHom_eq_inv hs hVab hs2
   let φ : V →* V := diffHom hs hVab
@@ -439,15 +430,6 @@ private lemma exists_central_elem_of_normal_pGroup (h : SporOvergroupData L p d 
     exact Subgroup.card_dvd_of_le hQ_cent
   exact ⟨z, hzV, hz_order, hdvd⟩
 
-private lemma card_dvd_card_centralizer_mul_card_mulAut {X : Type*} [Group X] [Finite X]
-    (N : Subgroup X) [hN : N.Normal] :
-    Nat.card X ∣ Nat.card (Subgroup.centralizer (N : Set X)) * Nat.card (MulAut N) := by
-  have hcard : Nat.card (Subgroup.normalizer (N : Set X)) = Nat.card X := by
-    rw [Subgroup.normalizer_eq_top N, Subgroup.card_top]
-  rw [← hcard, ← CFSG.GH74.Generic.S45.card_range_normalizerMonoidHom_mul N,
-    mul_comm (Nat.card (Subgroup.centralizer (N : Set X)))]
-  exact mul_dvd_mul_right (Subgroup.card_subgroup_dvd_card _) _
-
 theorem exists_elem_central_of_normal_pGroup (h : SporOvergroupData L p d Y) {R : Subgroup L}
     (hRp : IsPGroup p R) (hRY : R ≤ Y) (hRn : (R.subgroupOf Y).Normal) (hR : R ≠ ⊥) :
     ∃ (V : Subgroup L) (k : ℕ) (z : L), V ≤ Y ∧ (V.subgroupOf Y).Normal ∧
@@ -588,7 +570,7 @@ private lemma inverting_conj_core (h : SporOvergroupData L p d Y)
     have hne : Subgroup.zpowers a' ≠ ⊥ := by
       simpa [Subgroup.zpowers_eq_bot] using ha'_ne
     have hmem : t' ∈ Subgroup.normalizer ((Subgroup.zpowers a') : Set L) := by
-      rw [CFSG.GroupTheory.mem_normalizer_zpowers_iff]
+      rw [Quasithin.H13.KGG2.mem_normalizer_zpowers_iff]
       rw [hinv'_eq]
       exact Subgroup.inv_mem _ (Subgroup.mem_zpowers a')
     exact hnorm (Subgroup.zpowers a') hle hne hmem

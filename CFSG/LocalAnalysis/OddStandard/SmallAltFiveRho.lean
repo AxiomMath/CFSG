@@ -45,17 +45,6 @@ theorem thetaZero_bijective [Finite G] (hL : standardComponentIsStandard L)
   rw [ker_thetaZero, center_eq_bot hL hodd θ, Subgroup.mem_bot] at this
   exact this
 
-theorem inf_centralizer_eq_bot_of_center_eq_bot (hbot : Subgroup.center L = ⊥) :
-    L ⊓ centralizer (L : Set G) = ⊥ := by
-  rw [eq_bot_iff]
-  intro x hx
-  have hc : (⟨x, hx.1⟩ : L) ∈ Subgroup.center L := by
-    rw [Subgroup.mem_center_iff]
-    intro y
-    exact Subtype.ext (mem_centralizer_iff.mp hx.2 y y.2)
-  rw [hbot, Subgroup.mem_bot] at hc
-  exact Subgroup.mem_bot.mpr (congrArg Subtype.val hc)
-
 @[expose] noncomputable def thetaEquiv {L : Subgroup G}
     (θ : L ⧸ Subgroup.center L ≃* alternatingGroup (Fin 5))
     (hbij : Function.Bijective (thetaZero θ)) : L ≃* alternatingGroup (Fin 5) :=

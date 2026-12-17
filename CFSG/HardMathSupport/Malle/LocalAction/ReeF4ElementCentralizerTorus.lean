@@ -8,6 +8,8 @@ public import CFSG.RankThree.PartOne.KEXC.TorusParam
 public import CFSG.RankThree.PartOne.KF4.B2Native
 public import CFSG.RankThree.PartOne.KLC.TwistedTorusRank
 public import CFSG.RankThree.PartOne.KLR.SL2Gen
+import CFSG.Mathlib.Algebra.CharP.Invertible
+import CFSG.Mathlib.FieldTheory.IsAlgClosed.Basic
 
 public noncomputable section
 
@@ -27,10 +29,10 @@ variable {L : Type} [Field L]
 @[expose] def charKer (S : Set (Fin ReeTag.F4.tag.rank → ℤ)) : Subgroup (Fin ReeTag.F4.tag.rank → Lˣ) where
   carrier := {c | ∀ α ∈ S, rootChar c α = 1}
   mul_mem' := fun {a b} ha hb α hα => by
-    rw [CTTorus.rootChar_mul, ha α hα, hb α hα, one_mul]
+    rw [ClassicalInvolution.ModelFacts.Levi.rootChar_mul, ha α hα, hb α hα, one_mul]
   one_mem' := fun α _ => CTTorus.rootChar_one α
   inv_mem' := fun {a} ha α hα => by
-    have h := CTTorus.rootChar_mul a⁻¹ a α
+    have h := ClassicalInvolution.ModelFacts.Levi.rootChar_mul a⁻¹ a α
     rw [inv_mul_cancel, CTTorus.rootChar_one, ha α hα, mul_one] at h
     exact h.symm
 
@@ -94,14 +96,6 @@ theorem torus2Elt_eq_rootDiagUnit (s₁ s₂ : Lˣ) :
   rw [(cartan_f4_vals l).1, (cartan_f4_vals l).2]
   fin_cases l <;> simp
 
-theorem exists_unit_sq [IsAlgClosed L] (x : Lˣ) : ∃ y : Lˣ, y ^ 2 = x := by
-  obtain ⟨z, hz⟩ := IsAlgClosed.exists_pow_nat_eq (x : L) (by norm_num : 0 < 2)
-  have hz0 : z ≠ 0 := by
-    rintro rfl
-    simp at hz
-    exact x.ne_zero hz.symm
-  exact ⟨Units.mk0 z hz0, Units.ext (by simpa using hz)⟩
-
 theorem unit_cancel_aux1 (r d : Lˣ) :
     r ^ 2 * ((r ^ 2 * d) ^ 2 * (r * d) ^ (-2 : ℤ))⁻¹ = 1 := by
   apply Additive.ofMul.injective
@@ -141,13 +135,6 @@ theorem rootDiagUnit_eq_mul_ZGrp_b2 [IsAlgClosed L] (c : Fin ReeTag.F4.tag.rank 
           funext l
           simp
       _ = _ := congrArg _ e.symm
-
-theorem unit_sq_eq_one_charTwo [CharP L 2] {x : Lˣ} (hx : x ^ 2 = 1) : x = 1 := by
-  have h2 : (2 : L) = 0 := CharTwo.two_eq_zero
-  have h1 : ((x : L) - 1) ^ 2 = 0 := by
-    have : (x : L) ^ 2 = 1 := by simpa using congrArg Units.val hx
-    linear_combination this + (1 - (x : L)) * h2
-  exact Units.ext (sub_eq_zero.1 (pow_eq_zero_iff two_ne_zero |>.1 h1))
 
 theorem ZGrp_inf_subsystemGroup_b2 [CharP L 2] [IsAlgClosed L] :
     ZGrp (L := L) (parabolicRoots ReeTag.F4.tag f4B2Support) ⊓
@@ -189,7 +176,7 @@ theorem ZGrp_inf_subsystemGroup_b2 [CharP L 2] [IsAlgClosed L] :
       module
     rw [e, h1, h2]
     simp
-  have hs2 : s (f4Index 2) = 1 := unit_sq_eq_one_charTwo hsq
+  have hs2 : s (f4Index 2) = 1 := units_eq_one_of_sq_eq_one hsq
   have hs1 : s (f4Index 1) = 1 := by
     rw [hs2] at h2
     simpa using h2

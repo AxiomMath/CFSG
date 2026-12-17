@@ -1,6 +1,8 @@
 module
 
 public import CFSG.GH74.GLS.Stage4.T2F1LocShapeO
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup_3
 
 public section
 
@@ -13,23 +15,6 @@ open Subgroup
 section InY
 
 variable {Y : Type} [Group Y] {F₁ F₂ : Type} [Field F₁] [Field F₂]
-
-theorem Shape.eq_one_or_eq_z_of_central₁ (S : Shape Y F₁ F₂) {a : Y} (ha : a ∈ S.I₁)
-    (hc : ∀ x ∈ S.I₁, a * x = x * a) : a = 1 ∨ a = S.z := by
-  have hcen : S.e₁ ⟨a, ha⟩ ∈ Subgroup.center SL(2, F₁) := by
-    rw [Subgroup.mem_center_iff]
-    intro X
-    obtain ⟨x, rfl⟩ := S.e₁.surjective X
-    rw [← map_mul, ← map_mul]
-    congr 1
-    exact Subtype.ext (hc x x.2).symm
-  rcases eq_one_or_neg_one_of_mem_center hcen with h | h
-  · left
-    have h1 : (⟨a, ha⟩ : ↥S.I₁) = 1 := S.e₁.injective (h.trans (map_one S.e₁).symm)
-    exact congrArg Subtype.val h1
-  · right
-    have h1 : (⟨a, ha⟩ : ↥S.I₁) = ⟨S.z, S.z_mem₁⟩ := S.e₁.injective (h.trans S.e₁_z.symm)
-    exact congrArg Subtype.val h1
 
 theorem Shape.eq_one_or_eq_z_of_central₂ (S : Shape Y F₁ F₂) {b : Y} (hb : b ∈ S.I₂)
     (hc : ∀ x ∈ S.I₂, b * x = x * b) : b = 1 ∨ b = S.z := by
@@ -70,7 +55,7 @@ theorem Shape.eq_one_or_eq_z_of_centralizes (S : Shape Y F₁ F₂) {c : Y}
       have ht : S.t = c * (c⁻¹ * S.t) := by group
       rw [ht]
       exact Subgroup.mul_mem _ (Subgroup.mem_sup_right hcL) (hJle h)
-  obtain ⟨a, ha, b, hb, rfl⟩ := mem_sup_of_commute S.comm hcJ
+  obtain ⟨a, ha, b, hb, rfl⟩ := exists_mul_of_mem_sup' S.comm hcJ
   have ha' : a = 1 ∨ a = S.z := by
     refine S.eq_one_or_eq_z_of_central₁ ha fun x hx => ?_
     have h2 : b * x = x * b := (S.comm x hx b hb).symm

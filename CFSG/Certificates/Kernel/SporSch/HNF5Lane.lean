@@ -5,6 +5,9 @@ public import Certificates.Data.Kernel.SporSch.HNF5Dig
 public import CFSG.Certificates.Kernel.SporSch.LyMatLemmas
 import CFSG.Certificates.Kernel.PackSetSound
 import CFSG.Certificates.Kernel.Spor.RawSlSound
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.Certificates.Kernel.Spor.PackFld
+import CFSG.Shared.Init.Data.Array.Lemmas
 
 public section
 
@@ -17,7 +20,7 @@ open CFSG.KC.Enum CFSG.KS.SporSch CFSG.KS.SporSch.LyM CFSG.Sporadic.He.Native Fi
 theorem lane5_eq (x j : Nat) : lane5 x j = x / 2 ^ (16 * j) % 2 ^ 16 := by
   unfold lane5
   change Nat.land (Nat.shiftRight x (16 * j)) (2 ^ 16 - 1) = _
-  exact CFSG.KC.Pack.fld_eq x (16 * j) 16
+  exact fld_eq_mod x (16 * j) 16
 
 theorem lane5_lt (x j : Nat) : lane5 x j < 2 ^ 16 := by
   rw [lane5_eq]
@@ -172,9 +175,9 @@ theorem foldr_range_add {F : Nat → Nat → Nat} (h : Nat → Nat) (hF : ∀ j 
 theorem vm5_eq (Y : Nat → Nat) (x : Nat) :
     vm5 Y x = red5 (∑ j ∈ range 133, lane5 x j * Y j) := by
   unfold vm5
-  rw [strictN_valL, CFSG.KC.Pack.foldN_eq, foldr_range_add (fun j => lane5 x j * Y j), Nat.zero_add]
+  rw [QMdlK.strictN_q, CFSG.KC.Pack.foldN_eq, foldr_range_add (fun j => lane5 x j * Y j), Nat.zero_add]
   intro j acc
-  rw [strictN_valL]
+  rw [QMdlK.strictN_q]
   cases h : Nat.beq (lane5 x j) 0
   · rfl
   · rw [Nat.eq_of_beq_eq_true h]
@@ -210,17 +213,17 @@ theorem vm5_lane {Y : Nat → Nat} {x k : Nat} (hY : ∀ j < 133, canon5 (Y j) =
 theorem idM_get {d i j : Nat} (hi : i < d) (hj : j < d) :
     ((idM d)[i]!)[j]! = if i = j then 1 else 0 := by
   unfold idM
-  rw [ofFn_get! _ hi, ofFn_get! _ hj]
+  rw [GF2Type.SmithTypeE.LMod.collAux_ofFn_get _ hi, GF2Type.SmithTypeE.LMod.collAux_ofFn_get _ hj]
 
 theorem colsMat_get {d i t : Nat} (vs : Array (Array Nat)) (hi : i < d) (ht : t < d) :
     ((colsMat d vs)[i]!)[t]! = (vs[t]!)[i]! := by
   unfold colsMat
-  rw [ofFn_get! _ hi, ofFn_get! _ ht]
+  rw [GF2Type.SmithTypeE.LMod.collAux_ofFn_get _ hi, GF2Type.SmithTypeE.LMod.collAux_ofFn_get _ ht]
 
 theorem col_get {d k j : Nat} (Y : Array (Array Nat)) (hj : j < d) :
     (col d Y k)[j]! = (Y[j]!)[k]! := by
   unfold col
-  rw [ofFn_get! _ hj]
+  rw [GF2Type.SmithTypeE.LMod.collAux_ofFn_get _ hj]
 
 theorem all_ofFn_lt {n p : Nat} {f : Fin n → Nat} (h : ∀ j, f j < p) :
     (Array.ofFn f).all (· < p) = true := by
@@ -265,15 +268,12 @@ theorem ent5_eq (c : Nat) : ent5 c = digV c % 5 := by
   unfold ent5 digV
   cases Nat.ble 48 c <;> cases Nat.ble c 57 <;> rfl
 
-theorem bIf_eq5 (c t e : Bool) : Bool.rec (motive := fun _ => Bool) e t c = if c = true then t else e := by
-  cases c <;> rfl
-
 theorem pay5_cons0 (R : Nat → Nat) (ch : Char) (cs : List Char) (i j acc : Nat) :
     pay5Run R (ch :: cs) 0 i j acc =
       if ch.toNat = 10 then pay5Run R cs 1 i j acc else pay5Run R cs 0 i j acc := by
   have e : pay5Run R (ch :: cs) 0 i j acc = strictB ch.toNat (fun c =>
       bIf(Nat.beq c 10, pay5Run R cs 1 i j acc, pay5Run R cs 0 i j acc)) := rfl
-  rw [e, CFSG.KS.Raw.strictB_eq, bIf_eq5]
+  rw [e, CFSG.KS.Raw.strictB_eq, ON.bIfE]
   simp only [Nat.beq_eq]
 
 theorem pay5_cons1 (R : Nat → Nat) (ch : Char) (cs : List Char) (i j acc : Nat) :
@@ -295,7 +295,7 @@ theorem pay5_cons1 (R : Nat → Nat) (ch : Char) (cs : List Char) (i j acc : Nat
               strictB (Nat.succ j) (fun j' => pay5Run R cs 1 i j' acc'))),
           pay5Run R cs 1 i j acc))) := rfl
   rw [e]
-  simp only [CFSG.KS.Raw.strictB_eq, bIf_eq5, Nat.blt_eq, Nat.beq_eq, Nat.succ_eq_add_one]
+  simp only [CFSG.KS.Raw.strictB_eq, ON.bIfE, Nat.blt_eq, Nat.beq_eq, Nat.succ_eq_add_one]
 
 theorem pay5_ph0 (R : Nat → Nat) : ∀ (cs : List Char) (i j acc : Nat),
     pay5Run R cs 0 i j acc = pay5Run R ((cs.dropWhile (· != '\n')).drop 1) 1 i j acc := by

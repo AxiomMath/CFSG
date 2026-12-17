@@ -20,20 +20,13 @@ theorem pS03 : permOK 3510 12 (mask 12) (3510 * 12) Fo22T.S03.F
 theorem pS02 : permOK 3510 12 (mask 12) (3510 * 12) Fo22T.S02.F
     (pinvS 3510 12 (mask 12) Fo22T.S02.F) = true := by quickRfl
 
-theorem unpack_get' {n w P i : Nat} (hi : i < n) : (unpack n w P)[i]! = pg w (mask w) P i := by
-  rw [unpack, getElem!_pos _ i (by simpa using hi), Array.getElem_ofFn]
-
-theorem ofFn1_get {n w m : Nat} {T : Nat → Nat} {j : Nat} (hj : j < m) :
-    (Array.ofFn (n := m) fun i => unpack n w (T i.val))[j]! = unpack n w (T j) := by
-  rw [getElem!_pos _ j (by simpa using hj), Array.getElem_ofFn]
-
 theorem steps_of {n w r N wt NS CH TF : Nat} {GS GSI T : Nat → Nat} (hN : N ≤ NS * CH)
     (hs : ∀ s < NS, stepSl n w r GS GSI T TF wt N (s * CH) CH = true) :
     ∀ i < N, pg wt (mask wt) TF i / r < i + 1 ∧
       T (i + 1) = pconj n w (GS (pg wt (mask wt) TF i % r)) (T (pg wt (mask wt) TF i / r))
         (GSI (pg wt (mask wt) TF i % r)) := by
   intro i hi
-  have h := ct_of_sl (f := fun i => strictB (pg wt (mask wt) TF i) (fun t =>
+  have h := Fi24C.ct_of_sl (f := fun i => strictB (pg wt (mask wt) TF i) (fun t =>
     bAnd(Nat.blt (Nat.div t r) (Nat.succ i), Nat.beq (T (Nat.succ i))
       (pconj n w (GS (Nat.mod t r)) (T (Nat.div t r)) (GSI (Nat.mod t r)))))) hN hs i hi
   rw [strictB_eq] at h
@@ -48,7 +41,7 @@ theorem acts_of {n w r wt N wp m NS CH TF : Nat} {GS GSI T PA : Nat → Nat} (hN
     ∀ j < m, ∀ i < r, pg wp (mask wp) (PA i) j < m ∧
       pconj n w (GS i) (T j) (GSI i) = T (pg wp (mask wp) (PA i) j) := by
   intro j hj i hi
-  have h := ct_of_sl (f := fun j => allN r (fun i => strictB (pg wp (mask wp) (PA i) j)
+  have h := Fi24C.ct_of_sl (f := fun j => allN r (fun i => strictB (pg wp (mask wp) (PA i) j)
     (fun j' => bAnd(Nat.blt j' m, bIf(ctEdgeB r TF wt N j i j', true,
       Nat.beq (pconj n w (GS i) (T j) (GSI i)) (T j')))))) hN hs j hj
   have h' := allN_spec h i hi
@@ -82,7 +75,7 @@ theorem nat_beq_symm {a b : Nat} (h : Nat.beq a b = true) : Nat.beq b a = true :
 theorem dists_of {m NS CH ws SG RK : Nat} {T : Nat → Nat} (hN : m ≤ NS * CH)
     (hs : ∀ s < NS, ctOrdSl T ws SG RK m (s * CH) CH = true) :
     ∀ j < m, ∀ k < j, Nat.beq (T j) (T k) = false := by
-  have h := ct_of_sl (f := fun j => bAnd(strictB (pg ws (mask ws) RK j) (fun k =>
+  have h := Fi24C.ct_of_sl (f := fun j => bAnd(strictB (pg ws (mask ws) RK j) (fun k =>
       bAnd(Nat.blt k m, Nat.beq (pg ws (mask ws) SG k) j)),
     bIf(Nat.blt (Nat.succ j) m,
       Nat.blt (T (pg ws (mask ws) SG j)) (T (pg ws (mask ws) SG (Nat.succ j))), true))) hN hs
@@ -112,7 +105,7 @@ theorem gens2_of {n w : Nat} {S : Array (Array Nat)} {GS : Nat → Nat}
 
 theorem gens3 : ∀ k < 2, (#[SN3[0]!, SN3[1]!] : Array (Array Nat))[k]! =
     unpack 3510 12 (Fo22N3.S k) :=
-  gens2_of fun k hk => ofFn_get (kS := 7) (by omega)
+  gens2_of fun k hk => Fi24C.ofFn1_get (kS := 7) (by omega)
 
 theorem cnN3' : ∀ k < 7, Cn 3510 12 (Fo22N3.S k) ∧ Cn 3510 12 (Fo22N3.SI k) ∧
     permOK 3510 12 (mask 12) (3510 * 12) (Fo22N3.S k) (Fo22N3.SI k) = true := by
@@ -129,7 +122,7 @@ theorem tree3_facts :
   have e0 := Nat.eq_of_beq_eq_true Fo22M.s0T3
   refine treeConjN_eq (by norm_num) gens3 (fun k hk => (cnN3' k (by omega)).1)
     (fun k hk => (cnN3' k (by omega)).2.1) (fun k hk => (cnN3' k (by omega)).2.2) (by rw [e0])
-    (by rw [e0]; exact Fo22M.cnS03) ⟨_, by rw [e0]; exact (rep_of_perm pS03).1⟩ rfl
+    (by rw [e0]; exact Fo22M.cnS03) ⟨_, by rw [e0]; exact (Fi24C.rep_of_perm pS03).1⟩ rfl
     (steps_of (n := 3510) (w := 12) (r := 2) (N := 1574) (wt := 12) (NS := 33) (CH := 48)
       (by norm_num) Fo22T3.hS)
 
@@ -156,7 +149,7 @@ theorem class3 : fo22ClassOK fo22N3Strong fo22S03 fo22Tree3 fo22P3Strong 1575 = 
       (CH := 48) (by norm_num) Fo22T3.hS) Fo22T3.hA
   have hD := dists_of (m := 1575) (NS := 33) (CH := 48) (by norm_num) Fo22T3.hD
   refine classOK_of hT (by simp) (fun j hj => ?_) (fun j hj k hk => ?_)
-  · rw [ofFn1_get hj]
+  · rw [Fi24C.ofFn1_get hj]
     obtain ⟨X, hX⟩ := hrep j hj
     have hinv : isInvA 3510 (unpack 3510 12 (Fo22T3.T j))
         (invCand 3510 (unpack 3510 12 (Fo22T3.T j))) = true :=
@@ -169,12 +162,12 @@ theorem class3 : fo22ClassOK fo22N3Strong fo22S03 fo22Tree3 fo22P3Strong 1575 = 
       obtain ⟨c1, c2, c3⟩ := cnN3' i (by omega)
       have hi7 : i < 7 := by omega
       have hi11 : i < 11 := by omega
-      rw [ofFn_get (kS := 7) (PS := Fo22N3.S) hi7, ofFn_get (kS := 11) (PS := Fo22P3.S) hi11,
-        unpack_get' hj, ofFn1_get h1,
+      rw [Fi24C.ofFn1_get (kS := 7) (PS := Fo22N3.S) hi7, Fi24C.ofFn1_get (kS := 11) (PS := Fo22P3.S) hi11,
+        SporSch.unpack_getT hj, Fi24C.ofFn1_get h1,
         conj_unpack c1 (hcn j hj) c2 c3, eqA_unpack (cn_pconj c1 (hcn j hj) c2) (hcn _ h1), h2]
       exact Nat.beq_refl _
     exact ⟨⟨hinv, hact 0 (by norm_num)⟩, hact 1 (by norm_num)⟩
-  · rw [ofFn1_get hj, ofFn1_get (by omega), eqA_unpack (hcn j hj) (hcn k (by omega))]
+  · rw [Fi24C.ofFn1_get hj, Fi24C.ofFn1_get (by omega), eqA_unpack (hcn j hj) (hcn k (by omega))]
     exact hD j hj k hk
 
 theorem cnH2' : ∀ k < 3, Cn 3510 12 (Fi22H2.S k) ∧ Cn 3510 12 (Fi22H2.SI k) ∧
@@ -203,7 +196,7 @@ theorem tree2_facts :
   have e0 := Nat.eq_of_beq_eq_true Fo22M.s0T2
   refine treeConjN_eq (by norm_num) gens2 (fun k hk => (cnH2' k hk).1)
     (fun k hk => (cnH2' k hk).2.1) (fun k hk => (cnH2' k hk).2.2) (by rw [e0])
-    (by rw [e0]; exact Fo22M.cnS02) ⟨_, by rw [e0]; exact (rep_of_perm pS02).1⟩ rfl
+    (by rw [e0]; exact Fo22M.cnS02) ⟨_, by rw [e0]; exact (Fi24C.rep_of_perm pS02).1⟩ rfl
     (steps_of (n := 3510) (w := 12) (r := 3) (N := 26) (wt := 7) (NS := 1) (CH := 27)
       (by norm_num) Fo22T2.hS)
 
@@ -226,7 +219,7 @@ theorem mem_T2 :
     rcases Nat.eq_zero_or_pos i with h0 | hpos
     · subst h0
       rw [e0] at hX
-      have hr := (rep_of_perm pS02).1
+      have hr := (Fi24C.rep_of_perm pS02).1
       rw [hX.unique hr]
       exact mem_H (by norm_num) hb Fi22H2.head Fi22H2.tl Fi22H2.hst hr
         (mem_P Fo22M.cnS02 Fo22M.pS02 pS02) Fo22M.hS02
@@ -236,7 +229,7 @@ theorem mem_T2 :
       have hk : t % 3 < 3 := Nat.mod_lt _ (by norm_num)
       obtain ⟨Y, hY⟩ := hrep (t / 3) (by omega)
       obtain ⟨c1, c2, c3⟩ := cnH2' (t % 3) hk
-      have hg := rep_of_perm c3
+      have hg := Fi24C.rep_of_perm c3
       have hc := rep_conj hg.1 hg.2 hY
       rw [conj_unpack c1 (hcn _ (by omega)) c2 c3, ← hstep] at hc
       rw [hX.unique hc]
@@ -275,7 +268,7 @@ theorem h2 :
   have hM := mem_T2
   have hcomm := Fo22T2.comm2
   refine h2OK_of hT (by simp) (fun j hj => ?_) (fun j hj k hk => ?_) (fun j hj k hk => ?_)
-  · rw [ofFn1_get hj]
+  · rw [Fi24C.ofFn1_get hj]
     obtain ⟨X, hX⟩ := hrep j hj
     have hinv : isInvA 3510 (unpack 3510 12 (Fo22T2.T j))
         (invCand 3510 (unpack 3510 12 (Fo22T2.T j))) = true :=
@@ -287,10 +280,10 @@ theorem h2 :
     obtain ⟨h1, h2⟩ := hA j hj i hi
     obtain ⟨c1, c2, c3⟩ := cnH2' i hi
     have hi11 : i < 11 := by omega
-    rw [ofFn_get (kS := 11) (PS := Fo22P2.S) hi11, unpack_get' hj, ofFn1_get h1, gens2 i hi,
+    rw [Fi24C.ofFn1_get (kS := 11) (PS := Fo22P2.S) hi11, SporSch.unpack_getT hj, Fi24C.ofFn1_get h1, gens2 i hi,
       conj_unpack c1 (hcn j hj) c2 c3, eqA_unpack (cn_pconj c1 (hcn j hj) c2) (hcn _ h1), h2]
     exact ⟨h1, Nat.beq_refl _⟩
-  · rw [ofFn1_get hj, ofFn1_get hk, eqA_unpack (hcn j hj) (hcn k hk)]
+  · rw [Fi24C.ofFn1_get hj, Fi24C.ofFn1_get hk, eqA_unpack (hcn j hj) (hcn k hk)]
     rcases lt_trichotomy j k with h | h | h
     · right
       have h1 := hD k hk j h
@@ -302,7 +295,7 @@ theorem h2 :
       exact h
     · right
       exact hD j hj k h
-  · rw [ofFn1_get hj, ofFn1_get hk, compA_unpack (hcn j hj) (hcn k hk),
+  · rw [Fi24C.ofFn1_get hj, Fi24C.ofFn1_get hk, compA_unpack (hcn j hj) (hcn k hk),
       compA_unpack (hcn k hk) (hcn j hj),
       eqA_unpack (canonK_pcomp (hcn j hj) (hcn k hk)) (canonK_pcomp (hcn k hk) (hcn j hj))]
     rcases lt_trichotomy j k with h | h | h

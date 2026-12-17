@@ -1,6 +1,8 @@
 module
 
 public import CFSG.RankThree.PartTwo.Sec21.Item211Res5ProofL3Red
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -115,96 +117,6 @@ theorem outerCentConcl_of_sub {I T S : Subgroup M}
     have h := Subgroup.mem_centralizer_iff.mp (hP hy).2 s (hSN hs)
     exact h.symm
 
-theorem isCyclic_of_unique_involution {P : Type*} [CommGroup P] [Finite P] (hP : IsPGroup 2 P)
-    (h1 : ∀ a b : P, a ^ 2 = 1 → b ^ 2 = 1 → a ≠ 1 → b ≠ 1 → a = b) : IsCyclic P := by
-  classical
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  obtain ⟨g, hg⟩ := Monoid.exists_orderOf_eq_exponent (G := P) (Monoid.ExponentExists.of_finite)
-  by_contra hncyc
-  have hne : Subgroup.zpowers g ≠ ⊤ := by
-    intro htop
-    exact hncyc ⟨g, fun x => by
-      have hx : x ∈ Subgroup.zpowers g := htop ▸ Subgroup.mem_top x
-      exact hx⟩
-  have hex : ∃ h : P, h ∉ Subgroup.zpowers g ∧ h ^ 2 ∈ Subgroup.zpowers g := by
-    obtain ⟨y, hy⟩ : ∃ y : P, y ∉ Subgroup.zpowers g := by
-      by_contra hall
-      push Not at hall
-      exact hne (eq_top_iff.mpr fun x _ => hall x)
-    obtain ⟨e, he⟩ := hP y
-    have hex' : ∃ k : ℕ, y ^ 2 ^ k ∈ Subgroup.zpowers g := ⟨e, by rw [he]; exact one_mem _⟩
-    let k := Nat.find hex'
-    have hk : y ^ 2 ^ k ∈ Subgroup.zpowers g := Nat.find_spec hex'
-    have hk0 : k ≠ 0 := by
-      intro h0
-      have : y ^ 2 ^ k = y := by rw [h0, pow_zero, pow_one]
-      exact hy (this ▸ hk)
-    obtain ⟨k', hk'⟩ := Nat.exists_eq_succ_of_ne_zero hk0
-    refine ⟨y ^ 2 ^ k', fun hmem => ?_, ?_⟩
-    · have := Nat.find_min hex' (show k' < k by omega)
-      exact this hmem
-    · rw [← pow_mul, ← pow_succ, show k' + 1 = k by omega]
-      exact hk
-  obtain ⟨h, hh, hh2⟩ := hex
-  obtain ⟨i, hi⟩ := Subgroup.mem_zpowers_iff.mp hh2
-  obtain ⟨m, hm⟩ := (IsPGroup.iff_orderOf.mp hP) g
-  have hord_h : h ^ orderOf g = 1 := by
-    rw [hg]
-    exact Monoid.pow_exponent_eq_one h
-  rcases Nat.eq_zero_or_pos m with rfl | hmpos
-  ·
-    rw [pow_zero] at hm
-    rw [hm, pow_one] at hord_h
-    exact hh (by rw [hord_h]; exact one_mem _)
-  · obtain ⟨m', rfl⟩ : ∃ m', m = m' + 1 := ⟨m - 1, by omega⟩
-    have hgi : g ^ (i * (2 : ℤ) ^ m') = 1 := by
-      have h3 : (h ^ 2) ^ 2 ^ m' = 1 := by
-        rw [← pow_mul, show 2 * 2 ^ m' = 2 ^ (m' + 1) by ring, ← hm]
-        exact hord_h
-      rw [← hi, ← zpow_natCast, ← zpow_mul] at h3
-      push_cast at h3
-      exact h3
-    have hdvd : ((2 ^ (m' + 1) : ℕ) : ℤ) ∣ i * (2 : ℤ) ^ m' := by
-      rw [← hm]
-      exact orderOf_dvd_iff_zpow_eq_one.mpr hgi
-    obtain ⟨j, hj⟩ : (2 : ℤ) ∣ i := by
-      obtain ⟨c, hc⟩ := hdvd
-      refine ⟨c, ?_⟩
-      have h2 : (2 : ℤ) ^ m' ≠ 0 := pow_ne_zero _ (by norm_num)
-      have : i * 2 ^ m' = (2 * c) * 2 ^ m' := by rw [hc]; push_cast; ring
-      exact mul_right_cancel₀ h2 this
-    set u := h * (g ^ j)⁻¹ with hu
-    have hu2 : u ^ 2 = 1 := by
-      rw [hu, mul_pow, inv_pow, ← zpow_natCast (g ^ j), ← zpow_mul, ← hi, hj]
-      rw [show ((j : ℤ) * ((2 : ℕ) : ℤ)) = 2 * j by push_cast; ring]
-      exact mul_inv_cancel _
-    have hu1 : u ≠ 1 := by
-      intro h1'
-      apply hh
-      have : h = g ^ j := by rw [hu] at h1'; exact (mul_inv_eq_one.mp h1')
-      rw [this]
-      exact Subgroup.zpow_mem_zpowers g j
-    have hu_out : u ∉ Subgroup.zpowers g := by
-      intro hmem
-      apply hh
-      have : h = u * g ^ j := by rw [hu]; group
-      rw [this]
-      exact mul_mem hmem (Subgroup.zpow_mem_zpowers g j)
-    set v := g ^ 2 ^ m' with hv
-    have hv2 : v ^ 2 = 1 := by
-      rw [hv, ← pow_mul, show 2 ^ m' * 2 = 2 ^ (m' + 1) by ring, ← hm]
-      exact pow_orderOf_eq_one g
-    have hv1 : v ≠ 1 := by
-      intro h1'
-      have hdvd' := orderOf_dvd_of_pow_eq_one h1'
-      rw [hm] at hdvd'
-      have := Nat.le_of_dvd (by positivity) hdvd'
-      have : 2 ^ (m' + 1) ≤ 2 ^ m' := this
-      have h2 : 2 ^ m' < 2 ^ (m' + 1) := Nat.pow_lt_pow_right (by norm_num) (by omega)
-      omega
-    have := h1 u v hu2 hv2 hu1 hv1
-    exact hu_out (this ▸ Subgroup.npow_mem_zpowers g _)
-
 end Abstract
 
 section Transport
@@ -230,15 +142,6 @@ theorem threeClosureIn_map_conj_le {I T : Subgroup M} {a : M}
   · change (a * τ * a⁻¹) ^ 3 = 1
     rw [conj_pow, hτ3, mul_one, mul_inv_cancel]
 
-theorem map_conj_inv_map_conj (T : Subgroup M) (a : M) :
-    (T.map (MulAut.conj a).toMonoidHom).map (MulAut.conj a⁻¹).toMonoidHom = T := by
-  rw [Subgroup.map_map]
-  convert Subgroup.map_id T
-  ext x
-  simp only [MonoidHom.coe_comp, MulEquiv.coe_toMonoidHom, Function.comp_apply,
-    MulAut.conj_apply, MonoidHom.id_apply]
-  group
-
 theorem threeClosureIn_map_conj {I T : Subgroup M} [I.Normal] (a : M) :
     threeClosureIn I (T.map (MulAut.conj a).toMonoidHom) =
       (threeClosureIn I T).map (MulAut.conj a).toMonoidHom := by
@@ -247,7 +150,7 @@ theorem threeClosureIn_map_conj {I T : Subgroup M} [I.Normal] (a : M) :
   refine le_antisymm ?_ (threeClosureIn_map_conj_le (haI a))
   have h1 := threeClosureIn_map_conj_le (I := I) (T := T.map (MulAut.conj a).toMonoidHom)
     (haI a⁻¹)
-  rw [map_conj_inv_map_conj] at h1
+  rw [conj_conj_inv] at h1
   have h2 := Subgroup.map_mono (f := (MulAut.conj a).toMonoidHom) h1
   rw [Subgroup.map_map] at h2
   convert h2 using 1

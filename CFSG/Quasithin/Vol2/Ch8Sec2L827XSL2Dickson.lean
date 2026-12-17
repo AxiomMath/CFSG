@@ -4,6 +4,9 @@ public import CFSG.Quasithin.Vol2.Ch8Sec2L827XSL2Basis
 public import CFSG.Quasithin.Vol2.Ch8Sec2L827XSL2Matrix
 public import CFSG.Quasithin.Background.F6CatDickson
 public import CFSG.Quasithin.Background.DicksonPerfectBasic
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
 
 public section
 
@@ -14,14 +17,6 @@ open scoped MatrixGroups
 section Dickson
 
 variable {p : ℕ} [Fact p.Prime]
-
-theorem two_ne_zero_zmod (hp2 : p ≠ 2) : (2 : ZMod p) ≠ 0 := by
-  intro h
-  have h' : ((2 : ℕ) : ZMod p) = 0 := by exact_mod_cast h
-  have hdvd : p ∣ 2 := (ZMod.natCast_eq_zero_iff 2 p).mp h'
-  have hle : p ≤ 2 := Nat.le_of_dvd (by norm_num) hdvd
-  have h2 := (Fact.out (p := p.Prime)).two_le
-  omega
 
 variable {E : Type*} [AddCommGroup E] [Module (ZMod p) E]
 
@@ -153,7 +148,7 @@ theorem neg_ne_one (hp2 : p ≠ 2) (b : Module.Basis (Fin 2) (ZMod p) E) :
     rw [two_smul]
     exact neg_eq_iff_add_eq_zero.mp h0'
   rcases smul_eq_zero.mp h2 with h3 | h3
-  · exact two_ne_zero_zmod hp2 h3
+  · exact two_ne_zero_of_ne_two hp2 h3
   · exact b.ne_zero 0 h3
 
 theorem neg_mem_of_involution (hp2 : p ≠ 2) (b : Module.Basis (Fin 2) (ZMod p) E)
@@ -174,7 +169,7 @@ theorem neg_mem_of_involution (hp2 : p ≠ 2) (b : Module.Basis (Fin 2) (ZMod p)
     have hdet : (matHom b (t : E ≃ₗ[ZMod p] E)).det = 1 := by
       rw [det_matHom, det_eq_one_of_isPerfect Λ t]
       simp
-    have hpm := sq_eq_one_of_det_one _ hdet hM (two_ne_zero_zmod hp2)
+    have hpm := sq_eq_one_of_det_one _ hdet hM (two_ne_zero_of_ne_two hp2)
     apply hh1
     apply Subtype.ext
     rw [← hht]
@@ -285,7 +280,7 @@ theorem core_disj [Module.Finite (ZMod p) E] (hp2 : p ≠ 2)
       Nat.card_congr e.toEquiv
     have hGF : Nat.card (GaloisField p 1) = p := by
       rw [GaloisField.card p 1 one_ne_zero, pow_one]
-    have hSL := card_SL_two (GaloisField p 1)
+    have hSL := card_SL_two_D4 (GaloisField p 1)
     rw [hGF] at hSL
     have hle := card_SL_le_two_mul_PSL (GaloisField p 1)
     right

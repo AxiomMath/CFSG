@@ -16,7 +16,7 @@ theorem not_three_dvd_card_outer_of_isSpor_J2
     (h : IsSporadic X .J2) :
     ¬ 3 ∣ Nat.card (Outer X) := by
   obtain ⟨e⟩ := h
-  rw [CFSG.SignalizerFunctorTheorem.CatalogBridge.card_outer_eq_of_mulEquiv e]
+  rw [RankThree.PartOne.card_outer_eq_of_mulEquiv e]
   have : Finite (Carrier .J2) := Finite.of_equiv X e.toEquiv
   have : Finite (MulAut (Carrier .J2)) :=
     Finite.of_injective (fun α : MulAut (Carrier .J2) => (α : Carrier .J2 → Carrier .J2))

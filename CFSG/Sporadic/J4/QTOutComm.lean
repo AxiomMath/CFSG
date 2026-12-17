@@ -2,6 +2,9 @@ module
 
 public import CFSG.Sporadic.J4.QTOutCommCheck
 public import CFSG.Sporadic.J4.QTOutObs
+import CFSG.Mathlib.Algebra.Field.ZMod
+import Certificates.Kernel.J4Q.C4021
+import Certificates.Kernel.J4Q.CommBase
 
 public section
 
@@ -9,17 +12,13 @@ namespace CFSG.Sporadic.J4.QT
 
 open CFSG.Sporadic.J4 CFSG.Sporadic.J4.Native Matrix
 
-theorem get!_eq (X : Array V2) (i : ℕ) : X[i]! = X[i]?.getD V2.zero := by
-  rw [getElem!_def]
-  cases X[i]? <;> rfl
-
 theorem rowsMatrix_xorMat (X Y : Array V2) :
     rowsMatrix (xorMat X Y) = rowsMatrix X + rowsMatrix Y := by
   ext i j
   rw [Matrix.add_apply, rowsMatrix_apply, rowsMatrix_apply, rowsMatrix_apply]
   unfold xorMat
   simp only [Array.getElem?_ofFn, i.isLt, ↓reduceDIte, Option.getD_some]
-  rw [get!_eq, get!_eq, V2.toVec_xor]
+  rw [KC.J4Q.get!_getD, KC.J4Q.get!_getD, V2.toVec_xor]
   rfl
 
 theorem rowsMatrix_zeroMat : rowsMatrix zeroMat = 0 := by
@@ -37,12 +36,6 @@ theorem rowsMatrix_psiRows (s : ℕ) (i j : Fin 112) :
   rw [V2.toVec_ofFn]
   simp
 
-theorem wmats_get {l : ℕ} (hl : l < 111) : wmats[l]! = wmat l := by
-  simp [wmats, hl]
-
-theorem edgeMats_get {e : ℕ} (he : e < 6) : edgeMats[e]! = edgeMat e := by
-  simp [edgeMats, he]
-
 theorem pRows_get {i : ℕ} (hi : i < 111) : pRows[i]?.getD V2.zero = bvec i := by
   simp only [pRows, List.getElem?_toArray]
   rw [List.getElem?_append_left (by simpa using hi), List.getElem?_map, List.getElem?_range hi]
@@ -59,9 +52,6 @@ theorem qRows_get {i : ℕ} (hi : i < 111) (U0 U1 : V2) :
 
 theorem qRows_get111 (U0 U1 : V2) : (qRows U0 U1)[111]?.getD V2.zero = U1 := by
   simp [qRows]
-
-theorem wTabs_get {l : ℕ} (hl : l < 111) : wTabs[l]! = frTable (wmat l) := by
-  simp [wTabs, wmats, hl]
 
 def CommRows (T : Matrix (Fin 112) (Fin 112) (ZMod 2)) (X : Array V2) : Prop :=
   T * rowsMatrix X = rowsMatrix X * T
@@ -113,7 +103,7 @@ theorem commRows_wmat (l : ℕ) : CommRows T (wmat l) := by
   exact commRows_path h0 h1 _ _ (commRows_id T)
 
 theorem commRows_wmats {l : ℕ} (hl : l < 111) : CommRows T (wmats[l]!) := by
-  rw [wmats_get hl]
+  rw [CertificateChecks.KernelJ4Q.wmats_get hl]
   exact commRows_wmat h0 h1 l
 
 theorem commRows_sumW (c : V2) : CommRows T (sumW c) := by
@@ -191,19 +181,7 @@ theorem vecMul_phiOf {mats : Array (Array V2)} {cols : List (Nat × Nat)} (z : F
     simp only [Matrix.vecMul, dotProduct, Pi.zero_apply] at h1
     refine Eq.trans (Finset.sum_congr rfl fun i _ => ?_) h1
     dsimp only
-    rw [rowsMatrix_apply, V2.toVec_apply, get!_eq]
-
-theorem zmod2_cases (c : ZMod 2) : c = 0 ∨ c = 1 := by
-  revert c
-  decide
-
-theorem zmod2_add_self (c : ZMod 2) : c + c = 0 := by
-  revert c
-  decide
-
-theorem vec_add_self (v : Fin 112 → ZMod 2) : v + v = 0 := by
-  funext j
-  exact zmod2_add_self _
+    rw [rowsMatrix_apply, V2.toVec_apply, KC.J4Q.get!_getD]
 
 def toB (c : ZMod 2) : Bool := decide (c = 1)
 
@@ -274,7 +252,7 @@ theorem vecMul_four (M : Array V2) (c : Fin 112 → ZMod 2)
   funext j
   show ∑ i, c i * rowsMatrix M i j = _
   rw [sum_four (fun i => c i * rowsMatrix M i j) (fun i hi => by rw [hc i hi, zero_mul])]
-  simp only [Pi.add_apply, Pi.smul_apply, smul_eq_mul, rowsMatrix_apply, get!_eq]
+  simp only [Pi.add_apply, Pi.smul_apply, smul_eq_mul, rowsMatrix_apply, KC.J4Q.get!_getD]
   rfl
 
 theorem vecMul_two (M : Array V2) (c : Fin 112 → ZMod 2)
@@ -283,7 +261,7 @@ theorem vecMul_two (M : Array V2) (c : Fin 112 → ZMod 2)
   funext j
   show ∑ i, c i * rowsMatrix M i j = _
   rw [sum_two (fun i => c i * rowsMatrix M i j) (fun i hi => by rw [hc i hi, zero_mul])]
-  simp only [Pi.add_apply, Pi.smul_apply, smul_eq_mul, rowsMatrix_apply, get!_eq]
+  simp only [Pi.add_apply, Pi.smul_apply, smul_eq_mul, rowsMatrix_apply, KC.J4Q.get!_getD]
   rfl
 
 theorem pRows_mul {T : Matrix (Fin 112) (Fin 112) (ZMod 2)} (h0 : CommRows T mat0)
@@ -298,7 +276,7 @@ theorem pRows_mul {T : Matrix (Fin 112) (Fin 112) (ZMod 2)} (h0 : CommRows T mat
     by_cases hi : i.val < 111
     · rw [pRows_get hi, qRows_get hi]
       unfold bvec
-      rw [wTabs_get hi, frApply_toVec_eq_vecMul, frApply_toVec_eq_vecMul,
+      rw [CertificateChecks.KernelJ4Q.wTabs_get hi, frApply_toVec_eq_vecMul, frApply_toVec_eq_vecMul,
         ← vecMul_swap (commRows_wmat h0 h1 i.val), hU0]
     · have : i.val = 111 := by omega
       rw [this, pRows_get111, qRows_get111, hU1]
@@ -313,9 +291,9 @@ theorem commutant_form {T : Matrix (Fin 112) (Fin 112) (ZMod 2)} (h0 : CommRows 
     refine vecMul_phiOf u0 (fun c hc => ?_) (fun e he => ?_)
     · have hsz : edgeMats.size = 6 := by simp [edgeMats]
       rw [hsz]
-      exact ⟨(comm_cols.1 c hc).1, (comm_cols.1 c hc).2⟩
+      exact ⟨(CertificateChecks.KernelJ4Q.kcols_ok.1 c hc).1, (CertificateChecks.KernelJ4Q.kcols_ok.1 c hc).2⟩
     · have he6 : e < 6 := by simpa [edgeMats] using he
-      rw [edgeMats_get he6, hu0, vecMul_swap (commRows_edgeMat h0 h1 he6), v0_rel he6,
+      rw [CertificateChecks.KernelJ4Q.edgeMats_get he6, hu0, vecMul_swap (commRows_edgeMat h0 h1 he6), v0_rel he6,
         Matrix.zero_vecMul]
   have hBinvK : rowsMatrix (invRows bkRows) * rowsMatrix bkRows = 1 := by
     have := congrArg rowsMatrix (eqRows_iff.1 comm_K.2)
@@ -347,13 +325,13 @@ theorem commutant_form {T : Matrix (Fin 112) (Fin 112) (ZMod 2)} (h0 : CommRows 
       rw [u1s_rel (by norm_num) he2, u1s_rel (by norm_num) he2, u1s_rel (by norm_num) he2,
         u1s_rel (by norm_num) he2]
     rw [e1, e2]
-    exact vec_add_self _
+    exact J4Schreier.add_self_vec _
   have hkerF : (u1 + (uComb (toB (c 0)) (toB (c 1)) (toB (c 2)) (toB (c 3))).toVec) ᵥ*
       rowsMatrix (phiOf mgps fCols) = 0 := by
     refine vecMul_phiOf _ (fun c' hc' => ?_) hw
     have hsz : mgps.size = 2 := by simp [mgps]
     rw [hsz]
-    exact ⟨(comm_cols.2 c' hc').1, (comm_cols.2 c' hc').2⟩
+    exact ⟨(CertificateChecks.KernelJ4Q.kcols_ok.2 c' hc').1, (CertificateChecks.KernelJ4Q.kcols_ok.2 c' hc').2⟩
   have hBinvF : rowsMatrix (invRows bfRows) * rowsMatrix bfRows = 1 := by
     have := congrArg rowsMatrix (eqRows_iff.1 comm_F.2)
     rwa [rowsMatrix_mulRows, rowsMatrix_idRows] at this
@@ -367,7 +345,7 @@ theorem commutant_form {T : Matrix (Fin 112) (Fin 112) (ZMod 2)} (h0 : CommRows 
   have hu1F : u1 = (uComb (toB (c 0)) (toB (c 1)) (toB (c 2)) (toB (c 3))).toVec +
       (fixComb (toB (d 0)) (toB (d 1))).toVec := by
     rw [fixComb_toVec, ← vecMul_two _ _ hd, ← hdu]
-    have := vec_add_self (uComb (toB (c 0)) (toB (c 1)) (toB (c 2)) (toB (c 3))).toVec
+    have := J4Schreier.add_self_vec (uComb (toB (c 0)) (toB (c 1)) (toB (c 2)) (toB (c 3))).toVec
     calc u1 = (u1 + (uComb (toB (c 0)) (toB (c 1)) (toB (c 2)) (toB (c 3))).toVec) +
           (uComb (toB (c 0)) (toB (c 1)) (toB (c 2)) (toB (c 3))).toVec := by
           rw [add_assoc, this, add_zero]
@@ -455,7 +433,7 @@ theorem commutant_trivial (hF : J4Facts) {t : J}
     (h1 : Mx t * rowsMatrix mat1 = rowsMatrix mat1 * Mx t) : t = 1 := by
   have hM := hF.mat
   obtain ⟨b0, b1, b2, b3, d0, d1, hT⟩ := commutant_form (T := Mx t) h0 h1
-  rcases comm_excl b0 b1 b2 b3 d0 d1 with h | ⟨hwf, hne⟩
+  rcases CertificateChecks.KernelJ4Q.comb_ok b0 b1 b2 b3 d0 d1 with h | ⟨hwf, hne⟩
   · apply Mx_injective
     rw [hT, eqRows_iff.1 h, rowsMatrix_idRows, map_one]
   · exfalso
@@ -465,7 +443,7 @@ theorem commutant_trivial (hF : J4Facts) {t : J}
         rowsMatrix (mulRows (jword W) (tcomb b0 b1 b2 b3 d0 d1)) := by
       rw [map_mul, Mx_jword hM, hT, rowsMatrix_mulRows]
     have hpow : (jwordJ W * t) ^ 86775571046077562880 = 1 := by
-      rw [← card_J hF]
+      rw [← J4Facts.cardJ hF]
       exact pow_card_eq_one'
     have h2 := congrArg Mx hpow
     rw [map_pow, hmx, ← rowsMatrix_powBin _ (by norm_num), map_one, ← rowsMatrix_idRows] at h2
@@ -568,7 +546,7 @@ theorem eq_id_of_fix_Hj (hF : J4Facts) (α : MulAut J) (hα : ∀ h ∈ Hj, α h
     refine lt_of_le_of_ne le_sup_left fun h => yJ_not_mem_Hj hF ?_
     rw [h]
     exact Subgroup.mem_sup_right (Subgroup.mem_zpowers yJ)
-  have htop : Hj ⊔ Subgroup.zpowers yJ = ⊤ := (isCoatom_Hj hF).2 _ hlt
+  have htop : Hj ⊔ Subgroup.zpowers yJ = ⊤ := (J4Facts.coatom hF).2 _ hlt
   have hle : Hj ⊔ Subgroup.zpowers yJ ≤ fixedSub α :=
     sup_le (fun h hh => hα h hh) (Subgroup.zpowers_le.2 hyfix)
   rw [htop] at hle

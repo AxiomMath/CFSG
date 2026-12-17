@@ -23,17 +23,11 @@ open CFSG.HardMathSupport.Dickson.I271 (CentShape CentShapeRk)
   ∀ I : Subgroup Q, GLAPComponent p (Subgroup.centralizer ({k} : Set Q)) I →
     Nat.card (PSimple p I) ≠ 25920
 
-theorem card_eq_of_u4two {T : Type} [Group T] (hU : catalogIs T S9.isU4two) :
-    Nat.card T = 25920 := by
-  obtain ⟨f⟩ := CFSG.LocalAnalysis.GLTheoremA.CatB.bridge_u4two hU
-  rw [Nat.card_congr f.toEquiv]
-  exact CFSG.LieType.Multipliers.U42.card_PSp43
-
 theorem noU42Comp_of_mulEquiv {p : ℕ} (hp : p.Prime) {Q Q' : Type} [Group Q] [Group Q'] [Finite Q']
     (σ : Q ≃* Q') {k : Q} (h : NoU42Comp p k) : NoU42Comp p (σ k) := by
   intro I hI hc
   have hI' := CFSG.HardMathSupport.Dickson.I271.glaPComponent_map_equiv hp σ.symm hI
-  rw [CFSG.HardMathSupport.Solomon.Coordinator.map_centralizer_mulEquiv,
+  rw [map_centralizer_singleton_eq,
     MulEquiv.symm_apply_apply] at hI'
   have e := CFSG.HardMathSupport.Dickson.I271.pSimpleEquiv p
     (I.equivMapOfInjective σ.symm.toMonoidHom σ.symm.injective)
@@ -63,11 +57,11 @@ theorem row_of_model {s : TauCeti.SporadicName} {Q : Type} [Group Q] [Finite Q] 
     rintro rfl
     exact hβ1 (map_one MulAut.conj)
   have hxo : orderOf x = 3 := orderOf_eq_prime hxp hx1
-  rw [KDSpor.fixSubgroup_conj_eq] at hJ
+  rw [u42_fix_conj] at hJ
   have hk : orderOf (φ x) = 3 := by rw [MulEquiv.orderOf_eq, hxo]
   have := noU42Comp_of_mulEquiv Nat.prime_three φ.symm (h _ hk)
   rw [MulEquiv.symm_apply_apply] at this
-  exact this J hJ (card_eq_of_u4two hU)
+  exact this J hJ (CatB.U48.card_of_isU4two hU)
 
 theorem row_of_centShape {s : TauCeti.SporadicName} {Q : Type} [Group Q] [Finite Q] [IsSimpleGroup Q]
     (hOut : CFSG.HardMathSupport.Timmesfeld.Coordinator.SporadicOuterLeTwo)
@@ -89,14 +83,6 @@ theorem row_of_centShapeRk {s : TauCeti.SporadicName} {Q : Type} [Group Q] [Fini
     (hC : CFSG.HardMathSupport.Dickson.I271.CentShapeRk 3 Good Rk Q)
     (hG : ∀ (T : Type) [Group T], Good T → Nat.card T ≠ 25920) : I1431SporRow s :=
   row_of_centShape hOut b hnc (CentShape.of_centShapeRk hC) hG
-
-theorem card_alt_six_eq : Nat.card (alternatingGroup (Fin 6)) = 360 := by
-  have hperm : Nat.card (Equiv.Perm (Fin 6)) = 720 := by
-    rw [Nat.card_eq_fintype_card, Fintype.card_perm, Fintype.card_fin]
-    rfl
-  have h : 2 * Nat.card (alternatingGroup (Fin 6)) = 720 := by
-    rw [two_mul_nat_card_alternatingGroup, hperm]
-  omega
 
 end CFSG.LocalAnalysis.GLTheoremA.I1431Z
 

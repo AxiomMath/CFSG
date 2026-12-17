@@ -51,7 +51,7 @@ theorem res1ZExclLeN_l2_a7_of_h340_h150
         Close.closed_sec4Item4_8 Sec4.Sporadic.rank3II_4_15
         Sec14.Ronan148M.concl142S14_holds Sec14.Ronan148M.concl143S14_holds
         Proof148FourK.item146S14_holds Sec14.Ronan149.item1444S14_holds
-        Sec14.Ronan149.item145BotS14_holds (item148HJS14_of_wired Sec14.Ronan148M.item148S14_holds)
+        Sec14.Ronan149.item145BotS14_holds (item148HJS14_of_wired CFSG.RankThree.PartTwo.Sec14.Ronan148M.item148S14_of_frontier)
         KFacts.kpSz hR (Or.inl hq))
     (fun _G _ _ _A _c _L _X _K _Y _M _T _P' _Yc _z hτ =>
       Res1PtInputs.claim153Normal_at Sec14.Ronan148M.item148R_holds
@@ -72,7 +72,7 @@ theorem res1ZExclLeN_l2_a7_of_h340_h150
           Sec4.Sporadic.rank3II_4_15 Sec14.Ronan148M.concl142S14_holds
           Sec14.Ronan148M.concl143S14_holds Proof148FourK.item146S14_holds
           Sec14.Ronan149.item1444S14_holds Sec14.Ronan149.item145BotS14_holds
-          (item148HJS14_of_wired Sec14.Ronan148M.item148S14_holds) KFacts.kpSz hτ.sec15
+          (item148HJS14_of_wired CFSG.RankThree.PartTwo.Sec14.Ronan148M.item148S14_of_frontier) KFacts.kpSz hτ.sec15
           (Or.inl hτ.q)))
     h340 h150
 
@@ -91,7 +91,7 @@ theorem res1ZExclLeN_l2_m22_of_h340_h150
         Close.closed_sec4Item4_8 Sec4.Sporadic.rank3II_4_15
         Sec14.Ronan148M.concl142S14_holds Sec14.Ronan148M.concl143S14_holds
         Proof148FourK.item146S14_holds Sec14.Ronan149.item1444S14_holds
-        Sec14.Ronan149.item145BotS14_holds (item148HJS14_of_wired Sec14.Ronan148M.item148S14_holds)
+        Sec14.Ronan149.item145BotS14_holds (item148HJS14_of_wired CFSG.RankThree.PartTwo.Sec14.Ronan148M.item148S14_of_frontier)
         KFacts.kpSz hR (Or.inr hq))
     (fun _G _ _ _A _c _L _X _K _Y _M _T _P' _Yc _z hτ =>
       Res1PtInputs.claim153Normal_at Sec14.Ronan148M.item148R_holds
@@ -112,7 +112,7 @@ theorem res1ZExclLeN_l2_m22_of_h340_h150
           Sec4.Sporadic.rank3II_4_15 Sec14.Ronan148M.concl142S14_holds
           Sec14.Ronan148M.concl143S14_holds Proof148FourK.item146S14_holds
           Sec14.Ronan149.item1444S14_holds Sec14.Ronan149.item145BotS14_holds
-          (item148HJS14_of_wired Sec14.Ronan148M.item148S14_holds) KFacts.kpSz hτ.sec15
+          (item148HJS14_of_wired CFSG.RankThree.PartTwo.Sec14.Ronan148M.item148S14_of_frontier) KFacts.kpSz hτ.sec15
           (Or.inr hτ.q)))
     h340 h150
 
@@ -140,7 +140,7 @@ theorem claim153Normal_tau_a7
       Close.closed_sec4Item4_8 Sec4.Sporadic.rank3II_4_15 Sec14.Ronan148M.concl142S14_holds
       Sec14.Ronan148M.concl143S14_holds Proof148FourK.item146S14_holds
       Sec14.Ronan149.item1444S14_holds Sec14.Ronan149.item145BotS14_holds
-      (item148HJS14_of_wired Sec14.Ronan148M.item148S14_holds) KFacts.kpSz hτ.sec15
+      (item148HJS14_of_wired CFSG.RankThree.PartTwo.Sec14.Ronan148M.item148S14_of_frontier) KFacts.kpSz hτ.sec15
       (Or.inl hτ.q))
 
 theorem claim153Normal_tau_m22
@@ -167,7 +167,7 @@ theorem claim153Normal_tau_m22
       Close.closed_sec4Item4_8 Sec4.Sporadic.rank3II_4_15 Sec14.Ronan148M.concl142S14_holds
       Sec14.Ronan148M.concl143S14_holds Proof148FourK.item146S14_holds
       Sec14.Ronan149.item1444S14_holds Sec14.Ronan149.item145BotS14_holds
-      (item148HJS14_of_wired Sec14.Ronan148M.item148S14_holds) KFacts.kpSz hτ.sec15
+      (item148HJS14_of_wired CFSG.RankThree.PartTwo.Sec14.Ronan148M.item148S14_of_frontier) KFacts.kpSz hτ.sec15
       (Or.inr hτ.q))
 
 theorem res1ZExclLeN_l2_a7_of_h150
@@ -256,7 +256,7 @@ theorem pCoreOf_two_le_normalizer_of_mem_scriptY0Star_at
       Close.closed_sec4Item4_8 Sec4.Sporadic.rank3II_4_15 Sec14.Ronan148M.concl142S14_holds
       Sec14.Ronan148M.concl143S14_holds Proof148FourK.item146S14_holds
       Sec14.Ronan149.item1444S14_holds Sec14.Ronan149.item145BotS14_holds
-      (item148HJS14_of_wired Sec14.Ronan148M.item148S14_holds) KFacts.kpSz hR (Or.inl hL3))
+      (item148HJS14_of_wired CFSG.RankThree.PartTwo.Sec14.Ronan148M.item148S14_of_frontier) KFacts.kpSz hR (Or.inl hL3))
     (Res1PtInputs.claim153Obs_at Sec14.Ronan148M.item148R_holds Sec14.Ronan149.item149S14_holds hR
       h152)
     (item1411_1R_of claim1411LocalR_holds G A c L hR)

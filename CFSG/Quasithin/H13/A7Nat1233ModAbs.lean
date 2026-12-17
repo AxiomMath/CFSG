@@ -5,6 +5,10 @@ public import CFSG.Quasithin.Background.HA7Mod
 public import CFSG.Quasithin.Background.D2Coprime
 public import CFSG.Quasithin.Background.A4Defs
 public import CFSG.LinearAlgebra.LinearGroups.ProjectiveSimple
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.FieldTheory.Finite.Basic
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.LinearAlgebra.LinearGroups.ProjectiveSimple_2
 
 public section
 
@@ -12,32 +16,6 @@ namespace CFSG.Quasithin.H13.A7
 
 open CFSG.Open CFSG.Quasithin CFSG.SectionRank.Ccomm Subgroup
 open scoped Matrix commutatorElement
-
-theorem isSimpleGroup_GL_three_two_four : IsSimpleGroup (GL (Fin 3) (ZMod 2)) := by
-  have := (CFSG.LinearGroups.linear_projective_simple (K := ZMod 2) (n := 3) (by norm_num)
-    (Or.inl le_rfl)).2.1
-  let e₁ : Matrix.ProjectiveSpecialLinearGroup (Fin 3) (ZMod 2) ≃*
-      Matrix.ProjGenLinGroup (Fin 3) (ZMod 2) :=
-    MulEquiv.ofBijective Matrix.ProjectiveSpecialLinearGroup.toPGL
-      ⟨Matrix.ProjectiveSpecialLinearGroup.toPGL_injective,
-        Matrix.ProjectiveSpecialLinearGroup.toPGL_surj_of_roots fun r =>
-          ⟨1, Subsingleton.elim _ _⟩⟩
-  have hZ : Subgroup.center (GL (Fin 3) (ZMod 2)) = ⊥ := by
-    rw [Matrix.GeneralLinearGroup.center_eq_range_scalar, eq_bot_iff]
-    rintro _ ⟨r, rfl⟩
-    rw [Subsingleton.elim r 1, map_one]
-    exact Subgroup.one_mem _
-  let e₂ : Matrix.ProjGenLinGroup (Fin 3) (ZMod 2) ≃* GL (Fin 3) (ZMod 2) :=
-    (QuotientGroup.quotientMulEquivOfEq hZ).trans QuotientGroup.quotientBot
-  exact (e₁.trans e₂).symm.isSimpleGroup
-
-theorem isPGroup_zpowers_four {H : Type*} [Group H] {p : ℕ} {g : H} (hg : g ^ p = 1) :
-    IsPGroup p (zpowers g) := by
-  rintro ⟨x, hx⟩
-  obtain ⟨k, rfl⟩ := mem_zpowers_iff.1 hx
-  refine ⟨1, Subtype.ext ?_⟩
-  simp only [pow_one, SubmonoidClass.coe_pow, OneMemClass.coe_one]
-  rw [← zpow_natCast, ← zpow_mul, mul_comm, zpow_mul, zpow_natCast, hg, one_zpow]
 
 section Abstract
 
@@ -175,7 +153,7 @@ theorem exists_coord_four (hW2 : ∀ w : W, w * w = 1) (hW : Nat.card W = 2 ^ 4)
     rw [Subgroup.card_map_of_injective (elemAutEquivGL e).injective, hΓ]
   have h8 : (Γ.map (elemAutEquivGL e).toMonoidHom).index = 8 := by
     have := (Γ.map (elemAutEquivGL e).toMonoidHom).index_mul_card
-    rw [CFSG.Quasithin.H.A7.card_GL_four, hcard] at this
+    rw [card_GL_four_two, hcard] at this
     omega
   obtain ⟨α, hα⟩ := CFSG.Quasithin.H.A7.exists_alpha_of_index h8
   refine ⟨e, α, (Subgroup.eq_of_le_of_card_ge ?_ ?_).symm⟩
@@ -192,8 +170,8 @@ theorem card_fixV_eq_card_fix_mat {n : ℕ} (e : W ≃* Multiplicative (Fin n �
   rw [← Nat.card_eq_fintype_card]
   refine Nat.card_congr
     { toFun := fun w => ⟨Multiplicative.toAdd (e w.1), by
-        rw [elemAutEquivGL_mulVec, mem_fixV_zpowers_iff.1 w.2]⟩
-      invFun := fun v => ⟨e.symm (Multiplicative.ofAdd v.1), mem_fixV_zpowers_iff.2 (by
+        rw [elemAutEquivGL_mulVec, mem_fixV_zpowers_iff_apply.1 w.2]⟩
+      invFun := fun v => ⟨e.symm (Multiplicative.ofAdd v.1), mem_fixV_zpowers_iff_apply.2 (by
         apply e.injective
         apply Multiplicative.toAdd.injective
         rw [← elemAutEquivGL_mulVec, MulEquiv.apply_symm_apply, toAdd_ofAdd]
@@ -349,7 +327,7 @@ theorem isSimpleGroup_fourStab
   have hbij : Function.Bijective (fourStabQuot Γ z) :=
     (fourStabQuot_injective hW2 hW hΓ).bijective_of_nat_card_le
       (by rw [hcardA, card_fourStab hW hΓ hz])
-  have := isSimpleGroup_GL_three_two_four
+  have := ProperTwoGeneratedCore.CosetNormalizerSinger.isSimpleGroup_GL_three_zmod_two
   exact ((MulEquiv.ofBijective _ hbij).trans (elemAutEquivGL e)).isSimpleGroup
 
 theorem fourStab_noncomm
@@ -472,7 +450,7 @@ omit [Finite W] in
 theorem commHom_mem_fixV_of_inv (hW2 : ∀ w : W, w * w = 1) {t : MulAut W} (ht : t * t = 1)
     (w : W) : commHom t w ∈ fixV (zpowers t) := by
   have h1 : ∀ x : W, x⁻¹ = x := fun x => inv_eq_of_mul_eq_one_right (hW2 x)
-  rw [mem_fixV_zpowers_iff, commHom_apply, map_mul, map_inv, ← MulAut.mul_apply, ht,
+  rw [mem_fixV_zpowers_iff_apply, commHom_apply, map_mul, map_inv, ← MulAut.mul_apply, ht,
     MulAut.one_apply, h1 ((t : MulAut W) w), h1 w, mul_comm]
 
 theorem commV_fourStab_eq_top
@@ -517,7 +495,7 @@ theorem commV_fourStab_eq_top
     have h5 := h1.le.trans (Nat.mul_le_mul_left (Nat.card (commHom (t : MulAut W)).range) h4)
     have heq : (commHom (t : MulAut W)).range = fixV (zpowers (t : MulAut W)) :=
       Subgroup.eq_of_le_of_card_ge hle (by omega)
-    rw [heq, mem_fixV_zpowers_iff]
+    rw [heq, mem_fixV_zpowers_iff_apply]
     exact t.2.2
   have hδC := range_commHom_le_commV (X := fourStab Γ z) a.2
   have hzC : z ∈ commV (fourStab Γ z) := range_commHom_le_commV (X := fourStab Γ z) t.2 hzt

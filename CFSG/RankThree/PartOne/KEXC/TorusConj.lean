@@ -27,7 +27,7 @@ theorem rootChar_weylTuple (u : WeylGroup τ) (b : Fin τ.rank → Lˣ) (v : Fin
   conv_lhs => rw [hv, rootChar_sum]
   rw [hw, rootChar_sum]
   refine Finset.prod_congr rfl fun i _ => ?_
-  rw [rootChar_zsmul, rootChar_zsmul, CTTorus.rootChar_single]
+  rw [HardMathSupport.Solomon.Coordinator.ChevQ.E6ThreeInner.fd_rootChar_zsmul, HardMathSupport.Solomon.Coordinator.ChevQ.E6ThreeInner.fd_rootChar_zsmul, CTTorus.rootChar_single]
 
 theorem exists_rootDiagUnit_conj
     (u : WeylGroup τ) (b : Fin τ.rank → Lˣ) :

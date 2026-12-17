@@ -20,15 +20,6 @@ open CFSG.RankThree.PerfectCover (hopfMultiplier hopfMultiplierEquivGriess hopfM
   hopfMultiplierToKer_surjective centralQuotientMap centralQuotientMap_ker
   centralQuotientMap_surjective)
 
-private theorem l05nL4s_card_center_dvd_hopfMultiplier {K S : Type} [Group K] [Group S]
-    [Group.IsPerfect K] (e : K ⧸ Subgroup.center K ≃* S) :
-    Nat.card (Subgroup.center K) ∣ Nat.card (hopfMultiplier S) := by
-  have hker := centralQuotientMap_ker e
-  have h := Subgroup.card_dvd_of_surjective
-    (hopfMultiplierToKer_surjective (centralQuotientMap e)
-      (centralQuotientMap_surjective e) hker.le)
-  rwa [hker] at h
-
 private theorem l05nL4s_orders_dvd_twelve (lab : LargeEvenLabel)
     (h : GGE6DepLabel lab ∨ GGA5Label lab) :
     (genericOrders (markTag lab) (markRank lab) (markChar lab) (markDeg lab)).1 *
@@ -88,14 +79,14 @@ theorem ggSchurDvdInput_holds :
         (Q := fun R' _ _ _ => Nonempty (X ⧸ Subgroup.center X ≃* R'))
         (by
           rintro R _ I F ⟨e⟩
-          exact nonabelian_of_mulEquiv e ⟨a, b, hab⟩)
+          exact exists_noncomm_of_mulEquiv' e ⟨a, b, hab⟩)
         hl)
     have hM : MarkedModel lab (X ⧸ Subgroup.center X) := MarkedModel.of_mulEquiv e.symm hm
     have : Group.IsPerfect X := ⟨hperf⟩
     have hdiv : Nat.card (Subgroup.center X) ∣
         Nat.card (hopfMultiplier (X ⧸ Subgroup.center X)) :=
       l05nL4s_card_center_dvd_hopfMultiplier
-        (K := X) (S := X ⧸ Subgroup.center X) (MulEquiv.refl _)
+        (L := X) (X := X ⧸ Subgroup.center X) (MulEquiv.refl _)
     obtain ⟨-, hT⟩ :=
       CFSG.Milestones.cl_lit_griess_schur_multipliers_all_native_models _ _ _ _ _ hM
     have hcard : Nat.card (hopfMultiplier (X ⧸ Subgroup.center X)) =

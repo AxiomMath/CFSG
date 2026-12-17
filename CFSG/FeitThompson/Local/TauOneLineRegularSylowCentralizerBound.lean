@@ -24,6 +24,14 @@ import CFSG.FeitThompson.Local.GlobalMaximalPlaneGeometry
 public import CFSG.FeitThompson.Representations.AlgebraicIntegersRing
 public import CFSG.FeitThompson.Representations.NormalInducedSupportBasis
 public import CFSG.FeitThompson.Representations.SchurLemmaIntertwiningMaps
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.GroupTheory.Solvable
+import CFSG.Mathlib.GroupTheory.Coset.Card
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Pointwise_2
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
+import CFSG.Shared.Mathlib.Tactic.Group_2
 
 namespace CFSG.FeitThompson.Proofs
 
@@ -35,19 +43,6 @@ set_option maxSynthPendingDepth 3
 open CFSG.FeitThompson Subgroup Pointwise
 
 universe u
-
-theorem map_subgroupOf_subgroupOfEquivOfLe {G : Type*} [Group G] {K H A : Subgroup G}
-    (hHK : H ≤ K) :
-    ((A.subgroupOf K).subgroupOf (H.subgroupOf K)).map
-        (Subgroup.subgroupOfEquivOfLe hHK).toMonoidHom = A.subgroupOf H := by
-  ext y
-  simp only [Subgroup.mem_map, Subgroup.mem_subgroupOf, MulEquiv.coe_toMonoidHom]
-  constructor
-  · rintro ⟨x, hx, rfl⟩
-    simpa [Subgroup.subgroupOfEquivOfLe] using hx
-  · intro hy
-    refine ⟨(Subgroup.subgroupOfEquivOfLe hHK).symm y, ?_, by simp⟩
-    simpa [Subgroup.mem_subgroupOf] using hy
 
 theorem FBG_tau_one_fixed_core_transfer
     (h₁ : Statements.FBG_sigma_core_normal_hall.{u})
@@ -109,7 +104,7 @@ theorem FBG_tau_one_fixed_core_transfer
       (QuotientGroup.quotientMulEquivOfEq (subgroupOf_betaCore_commutator hG6 hM hSM).symm)
   have _i7 : ((betaCore M).subgroupOf M).Normal := betaCore_normal_subgroupOf M
   have _i8 : ((⁅M, M⁆ : Subgroup G).subgroupOf M).Normal :=
-    CFSG.FeitThompson.normal_subgroupOf_commutator_self M
+    normal_commutator_subgroupOf M
   have _i9 : (((betaCore M).subgroupOf M).subgroupOf
       ((⁅M, M⁆ : Subgroup G).subgroupOf M)).Normal :=
     Subgroup.Normal.subgroupOf _i7 _
@@ -117,31 +112,31 @@ theorem FBG_tau_one_fixed_core_transfer
       ((betaCore M).subgroupOf M).subgroupOf ((⁅M, M⁆ : Subgroup G).subgroupOf M)) :=
     Group.nilpotent_of_mulEquiv (_h := hnil0)
       (QuotientGroup.congr _ _ (Subgroup.subgroupOfEquivOfLe (Subgroup.commutator_le_self M))
-        (map_subgroupOf_subgroupOfEquivOfLe (Subgroup.commutator_le_self M))).symm
+        (map_subgroupOfEquivOfLe_subgroupOf (Subgroup.commutator_le_self M))).symm
   have hBL : (betaCore M).subgroupOf M ≤ (⁅M, M⁆ : Subgroup G).subgroupOf M :=
     Subgroup.comap_mono hBM'
   have hYL : Q.subgroupOf M ≤ (⁅M, M⁆ : Subgroup G).subgroupOf M := Subgroup.comap_mono hQcomm
   have hYcard : Nat.card ↥(Q.subgroupOf M)
       = q ^ (Nat.card ↥((⁅M, M⁆ : Subgroup G).subgroupOf M)).factorization q := by
-    rw [natCard_subgroupOf_of_le hQM, natCard_subgroupOf_of_le (Subgroup.commutator_le_self M)]
+    rw [LocalAnalysis.UniquenessCase.PartTwo.card_subgroupOf_of_le hQM, LocalAnalysis.UniquenessCase.PartTwo.card_subgroupOf_of_le (Subgroup.commutator_le_self M)]
     exact natCard_eq_pow_factorization_of_le_of_le hq hQcomm (Subgroup.commutator_le_self M) hQcard
   have hfrat : (betaCore M).subgroupOf M
       ⊔ normalizer ((Q.subgroupOf M : Subgroup ↥M) : Set ↥M) = ⊤ :=
     sup_normalizer_eq_top_of_isNilpotent_quotient hq hBL hnil hYL hYcard
-  have hPmcard : Nat.card ↥(P.subgroupOf M) = p := by rw [natCard_subgroupOf_of_le hPM, hPcard]
+  have hPmcard : Nat.card ↥(P.subgroupOf M) = p := by rw [LocalAnalysis.UniquenessCase.PartTwo.card_subgroupOf_of_le hPM, hPcard]
   have hPmN : P.subgroupOf M ≤
       normalizer ((normalizer ((Q.subgroupOf M : Subgroup ↥M) : Set ↥M) : Subgroup ↥M) : Set ↥M) :=
-    le_normalizer_normalizer_of_le (le_normalizer_subgroupOf hPQ)
+    le_normalizer_normalizer_of_le (normalizer_subgroupOf_of_le hPQ)
   have hBcommM : (betaCore M).subgroupOf M ≤ _root_.commutator ↥M := by
     rw [commutator_eq_subgroupOf_commutator]; exact hBL
   have hpcommM : ¬ p ∣ Nat.card ↥(_root_.commutator ↥M) := by
     rw [commutator_eq_subgroupOf_commutator,
-      natCard_subgroupOf_of_le (Subgroup.commutator_le_self M)]
+      LocalAnalysis.UniquenessCase.PartTwo.card_subgroupOf_of_le (Subgroup.commutator_le_self M)]
     exact hpM'
   have hrDm : ¬ r ∣ Nat.card ↥((betaCore M).subgroupOf M) := by
-    rw [natCard_subgroupOf_of_le (betaCore_le M)]; exact hrD
+    rw [LocalAnalysis.UniquenessCase.PartTwo.card_subgroupOf_of_le (betaCore_le M)]; exact hrD
   have hrCm : r ∣ Nat.card ↥(centralizer ((P.subgroupOf M : Subgroup ↥M) : Set ↥M)) := by
-    rw [centralizer_subgroupOf hPM, natCard_subgroupOf_of_le (inf_le_left)]
+    rw [CGT.Foote82.SetupLayerAux.centralizer_subgroupOf_eq hPM, LocalAnalysis.UniquenessCase.PartTwo.card_subgroupOf_of_le (inf_le_left)]
     exact hrC
   obtain ⟨R₀, hR₀le, hR₀card⟩ :=
     exists_le_inf_centralizer_natCard_eq (M := ↥M) hp hr hpr hPmcard hBcommM hPmN hfrat
@@ -152,13 +147,13 @@ theorem FBG_tau_one_fixed_core_transfer
     rw [Subgroup.card_map_of_injective M.subtype_injective, hR₀card]
   have hRM : R₀.map M.subtype ≤ M := Subgroup.map_subtype_le _
   have hRcent : R₀.map M.subtype ≤ M ⊓ centralizer (P : Set G) := by
-    rw [centralizer_subgroupOf hPM] at hR₀c
+    rw [CGT.Foote82.SetupLayerAux.centralizer_subgroupOf_eq hPM] at hR₀c
     calc R₀.map M.subtype
         ≤ ((M ⊓ centralizer (P : Set G)).subgroupOf M).map M.subtype := Subgroup.map_mono hR₀c
       _ = M ⊓ centralizer (P : Set G) := Subgroup.map_subgroupOf_eq_of_le inf_le_left
   have hRQ : R₀.map M.subtype ≤ normalizer (Q : Set G) := by
     rintro y ⟨x, hx, rfl⟩
-    exact mem_normalizer_of_mem_normalizer_subgroupOf hQM (hR₀n hx)
+    exact AGLEmbedding.ParabHub.mem_normalizer_of_subgroupOf hQM (hR₀n hx)
   have hRL : R₀.map M.subtype ≤ L := hRQ.trans hQL
   have hRne : R₀.map M.subtype ≠ ⊥ := by
     intro h
@@ -177,14 +172,14 @@ theorem FBG_tau_one_fixed_core_transfer
       = (P : Set G) * ((R₀.map M.subtype : Subgroup G) : Set G) :=
     Subgroup.coe_mul_of_right_le_normalizer_left P _ hRnormP
   have hcardPR : Nat.card ↥(P ⊔ R₀.map M.subtype : Subgroup G) ∣ p * r := by
-    have h := natCard_mul_mul_natCard_inf P (R₀.map M.subtype)
+    have h := card_setMul_mul_card_inf P (R₀.map M.subtype)
     rw [← hcoeSup, hPcard, hRcard] at h
     exact ⟨Nat.card ↥(P ⊓ R₀.map M.subtype : Subgroup G), h.symm⟩
   have hPRle : (P ⊔ R₀.map M.subtype : Subgroup G) ≤ M := sup_le hPM hRM
   have hPRpi : IsPiSubgroup ((sigmaPrimes M)ᶜ)
       ((P ⊔ R₀.map M.subtype : Subgroup G).subgroupOf M) := by
     refine isPiSubgroup_iff.2 fun s hs => ?_
-    rw [natCard_subgroupOf_of_le hPRle] at hs
+    rw [LocalAnalysis.UniquenessCase.PartTwo.card_subgroupOf_of_le hPRle] at hs
     have hsp := Nat.prime_of_mem_primeFactors hs
     have hsd : s ∣ p * r := (Nat.dvd_of_mem_primeFactors hs).trans hcardPR
     rcases (Nat.Prime.dvd_mul hsp).1 hsd with h | h

@@ -44,7 +44,6 @@ public import Certificates.Certificate113
 public import Certificates.Certificate114
 public import Certificates.Certificate117
 public import Certificates.Certificate3951
-public import CFSG.Foundations
 public import CFSG.GroupTheory.Fitting.CharacteristicP
 public import CFSG.LocalAnalysis.ComponentClassification.DisjointSolvableKernels
 public import CFSG.LocalAnalysis.ComponentClassification.LayerMultiplication
@@ -52,6 +51,9 @@ public import CFSG.LocalAnalysis.ComponentClassification.MinimalBCenter
 public import CFSG.LocalAnalysis.ComponentClassification.OrdinaryComponentJoins
 public import CFSG.LocalAnalysis.ComponentClassification.TwoLayer
 public import CFSG.LocalAnalysis.ComponentClassification.UniversalOrbitBlock
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Even
+public import CFSG.Foundations.Catalog
 
 public section
 
@@ -60,16 +62,6 @@ namespace CFSG.QuasithinUnique.K1
 open CFSG.Open CFSG.QuasithinUnique CFSG.Blueprint.Chevalley CFSG.LieType.Chevalley
 open CFSG.QuasithinUnique.K1.ExceptionalCat
 open scoped commutatorElement
-
-theorem add_of_hom {H : Type*} [Group H] {P A : Subgroup H} {M : Type*} [AddCommGroup M]
-    (f : Multiplicative M →* P) (X : M → A)
-    (hf : ∀ c : M, ((f (Multiplicative.ofAdd c) : P) : H) = (X c : H)) :
-    ∀ c d : M, X (c + d) = X c * X d := by
-  intro c d
-  apply Subtype.ext
-  have h1 := hf (c + d)
-  rw [ofAdd_add, map_mul, Subgroup.coe_mul, hf c, hf d] at h1
-  exact h1.symm
 
 section StrongClosure
 

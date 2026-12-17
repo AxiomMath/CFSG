@@ -2,6 +2,8 @@ module
 
 public import CFSG.Quasithin.Vol2.Ch10SecD211B
 public import CFSG.Quasithin.Vol2.Ch10SecDFrattini
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Shared.Mathlib.FieldTheory.Normal.Defs_7
 
 public section
 
@@ -20,7 +22,7 @@ theorem exists_odd_mem_Xz (h37 : Vol2Native.A37ForSQTKCat) (h38 : Vol2Native.A38
   obtain ⟨ht, htn, hv1, hv11, hv2, -⟩ := hd
   obtain ⟨l, hlL, hlo, hlv, hlC⟩ := exists_odd_mem_centralizer h3 hc hv1.1 hv11
   have hlv2 : l * v₂ = v₂ * l :=
-    (Subgroup.mem_centralizer_iff.mp (V2_le_centralizer_L h37 h38 h ht htn hv2.1)) l hlL
+    (Subgroup.mem_centralizer_iff.mp (SecA.commutator_conjugate_le_centralizer h37 h38 h ht htn hv2.1)) l hlL
   have hlz : l ∈ Subgroup.centralizer ({v₁ * v₂} : Set G) := by
     rw [Subgroup.mem_centralizer_singleton_iff]
     have hlv1 : l * v₁ = v₁ * l := by
@@ -65,18 +67,6 @@ theorem sq_eq_one_of_mem_Vz (h37 : Vol2Native.A37ForSQTKCat) (h38 : Vol2Native.A
             _ = a * a * (b * b) := by group
       _ = 1 := by rw [iha, ihb, one_mul]
   · rw [inv_pow, iha, inv_one]
-
-omit [Finite G] in
-theorem mem_centralizer_subgroupOf_iff {V H : Subgroup G} (hVH : V ≤ H) (x : ↥H) :
-    x ∈ Subgroup.centralizer ((V.subgroupOf H : Subgroup ↥H) : Set ↥H) ↔
-      (x : G) ∈ Subgroup.centralizer (V : Set G) := by
-  rw [Subgroup.mem_centralizer_iff, Subgroup.mem_centralizer_iff]
-  constructor
-  · intro hx v hv
-    have := congrArg Subtype.val (hx ⟨v, hVH hv⟩ (Subgroup.mem_subgroupOf.mpr hv))
-    exact this
-  · intro hx w hw
-    exact Subtype.ext (hx w (Subgroup.mem_subgroupOf.mp hw))
 
 theorem le_normalizer_map_comap {H : Subgroup G} (K : Subgroup ↥H) [K.Normal]
     (P : Subgroup (↥H ⧸ K)) [P.Normal] :
@@ -127,22 +117,5 @@ theorem le_centralizer_Vz_of_le_T1 {t v₁ v₂ : G} (hd : IsData10_2_11 T L I t
   calc m * e * m⁻¹ * r = m * (e * (m⁻¹ * r * m)) * m⁻¹ := by group
     _ = m * ((m⁻¹ * r * m) * e) * m⁻¹ := by rw [hre]
     _ = r * (m * e * m⁻¹) := by group
-
-omit [Finite G] in
-theorem mem_normalizer_sup {A B : Subgroup G} {x : G} (hA : x ∈ Subgroup.normalizer (A : Set G))
-    (hB : x ∈ Subgroup.normalizer (B : Set G)) :
-    x ∈ Subgroup.normalizer ((A ⊔ B : Subgroup G) : Set G) := by
-  rw [← SecA.conjugate_eq_self_iff] at hA hB ⊢
-  rw [CFSG.conjugate, Subgroup.map_sup]
-  exact congrArg₂ (· ⊔ ·) hA hB
-
-omit [Finite G] in
-theorem mem_normalizer_inf {A B : Subgroup G} {x : G} (hA : x ∈ Subgroup.normalizer (A : Set G))
-    (hB : x ∈ Subgroup.normalizer (B : Set G)) :
-    x ∈ Subgroup.normalizer ((A ⊓ B : Subgroup G) : Set G) := by
-  rw [Subgroup.mem_normalizer_iff]
-  intro y
-  rw [Subgroup.mem_inf, Subgroup.mem_inf, Subgroup.mem_normalizer_iff.mp hA y,
-    Subgroup.mem_normalizer_iff.mp hB y]
 
 end CFSG.Quasithin.Vol2.Ch10.SecD

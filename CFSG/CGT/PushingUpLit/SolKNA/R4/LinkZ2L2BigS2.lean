@@ -2,6 +2,7 @@ module
 
 public import CFSG.CGT.PushingUpLit.SolKNA.R4.LinkZ2L2BigPiA
 public import CFSG.ClassicalInvolution.Q3.TL4LinkZ2W1
+import CFSG.Mathlib.Algebra.Group.End
 
 public section
 
@@ -23,7 +24,7 @@ theorem centInvConcl_of_model {r : ℕ} (hCent : Z2BigModelCent r) (hr : 4 ≤ r
     [Group X] [Finite X] {p f : ℕ} (hm : Z2BigLinkModel r X p f) : CentInvConcl r X := by
   intro Q e β hβ2 hβ1 hfix
   have hH2 : IsPGroup 2 ↥(Subgroup.zpowers β) :=
-    CFSG.ClassicalInvolution.Balance.isPGroup_zpowers_of_mul_self_eq_one hβ2
+    RankThree.GF2n.Stroth80.isPGroup_two_zpowers_of_sq hβ2
   have hHfix : ∀ γ ∈ Subgroup.zpowers β, ∀ x ∈ Q, γ x = x := by
     intro γ hγ x hx
     obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.mp hγ
@@ -35,13 +36,6 @@ theorem centInvConcl_of_model {r : ℕ} (hCent : Z2BigModelCent r) (hr : 4 ≤ r
       (fun a ha => by rw [MulAut.mul_apply, ha]; exact hxinv) k
   exact ((hCent hr X p f hm Q e).2 (Subgroup.zpowers β) hH2 hHfix).2.2 β
     (Subgroup.mem_zpowers β) hβ2 hβ1
-
-theorem quatInvolution_equivMapOfInjective {r : ℕ} {A B : Type} [Group A] [Group B]
-    (φ : A ≃* B) (Q : Subgroup A) (e : ↥Q ≃* QuaternionGroup (2 ^ (r - 2))) :
-    quatInvolution r ((Q.equivMapOfInjective φ.toMonoidHom φ.injective).symm.trans e) =
-      φ (quatInvolution r e) := by
-  simp only [quatInvolution, MulEquiv.symm_trans_apply, MulEquiv.symm_symm]
-  exact Subgroup.coe_equivMapOfInjective_apply Q φ.toMonoidHom φ.injective (e.symm _)
 
 theorem centInvConcl_congr {r : ℕ} {A B : Type} [Group A] [Group B] (φ : A ≃* B)
     (hB : CentInvConcl r B) : CentInvConcl r A := by
@@ -64,7 +58,7 @@ theorem centInvConcl_congr {r : ℕ} {A B : Type} [Group A] [Group B] (φ : A �
   have hquat : quatInvolution r e' = φ (quatInvolution r e) :=
     quatInvolution_equivMapOfInjective φ Q e
   apply (MulAut.congr φ).injective
-  rw [hkey, hquat, mulAut_congr_conj φ (quatInvolution r e)]
+  rw [hkey, hquat, congr_conj_eq φ (quatInvolution r e)]
 
 end Concl
 

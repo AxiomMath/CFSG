@@ -19,12 +19,6 @@ theorem EndCfg4.commV_zpowers_le_fixV {G T Y : Subgroup (MulAut V)} (h : EndCfg4
   refine cb_commV_zpowers_le_fixV hV hm hodd θ hnat ht2 fun y hy => ?_
   exact Subgroup.mem_centralizer_iff.mp (h.adm.hYC hy).2 t htT
 
-omit [Finite V] in
-private theorem cbvIsKGroup {G K : Subgroup (MulAut V)} (hG : CFSG.IsKGroup ↥G) (hKG : K ≤ G) :
-    CFSG.IsKGroup ↥K :=
-  isKGroup_of_surjective (isKGroup_subgroup hG (K.subgroupOf G))
-    (Subgroup.subgroupOfEquivOfLe hKG).toMonoidHom (Subgroup.subgroupOfEquivOfLe hKG).surjective
-
 theorem EndCfg4.exists_lift_vecStab {G T Y : Subgroup (MulAut V)} (h : EndCfg4 G T Y)
     (hV : ∀ v : V, v ^ 2 = 1) {m : ℕ} (hm : 7 ≤ m) (hodd : Odd m) (hY : YAlt Y m)
     {t : MulAut V} (htG : t ∈ G) (htT : t ∈ T) (ht2 : t ^ 2 = 1) (ht1 : t ≠ 1)
@@ -34,7 +28,7 @@ theorem EndCfg4.exists_lift_vecStab {G T Y : Subgroup (MulAut V)} (h : EndCfg4 G
   have hYG : Y ≤ G := fun y hy => (h.adm.hYC hy).1
   have huY : u ∈ fixV Y := h.commV_zpowers_le_fixV hV hm hodd hY htT ht2 hu
   have hut : t u = u :=
-    mem_fixV.mp (cb_commV_zpowers_le_fixV_self hV ht2 hu) t (Subgroup.mem_zpowers t)
+    mem_fixV.mp (commV_zpowers_le_fixV_self hV ht2 hu) t (Subgroup.mem_zpowers t)
   have htH : t ∈ vecStab G u := mem_vecStab.mpr ⟨htG, hut⟩
   have hYH : Y ≤ vecStab G u := fun y hy => mem_vecStab.mpr ⟨hYG hy, mem_fixV.mp huY y hy⟩
   have hHG : vecStab G u ≤ G := fun g hg => (mem_vecStab.mp hg).1

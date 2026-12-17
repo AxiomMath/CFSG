@@ -2,6 +2,8 @@ module
 
 import CFSG.Quasithin.Background.B4L3Coord
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenDefs
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
 
 public section
 
@@ -10,19 +12,6 @@ namespace CFSG.LocalAnalysis.UniquenessCase.PartTwo
 open CFSG.Quasithin CFSG.Open Subgroup
 
 variable {W : Type} [CommGroup W] [Finite W]
-
-private theorem s16h_e3_l3_zpowers_sq_eq_one {G : Type*} [Group G] {g : G} (hg : g * g = 1)
-    {x : G} (hx : x ∈ Subgroup.zpowers g) : x = 1 ∨ x = g := by
-  let H : Subgroup G :=
-    { carrier := {x | x = 1 ∨ x = g}
-      one_mem' := Or.inl rfl
-      mul_mem' := by
-        rintro a b (rfl | rfl) (rfl | rfl) <;> simp [hg]
-      inv_mem' := by
-        rintro a (rfl | rfl)
-        · exact Or.inl (by simp)
-        · exact Or.inr (inv_eq_of_mul_eq_one_right hg) }
-  exact Subgroup.zpowers_le.mpr (show g ∈ H from Or.inr rfl) hx
 
 omit [Finite W] in
 private theorem s16h_e3_l3_commSub_iSup {ι : Sort*} (U : ι → Subgroup W)
@@ -104,7 +93,7 @@ private theorem s16h_e3_l3_rk_commSub_invol_le_summand (hW : ∀ w : W, w ^ 2 = 
           show D.rho (δ ^ n) = x
           rw [MonoidHom.map_zpow, hδ, hn]
         have hδ₀case : δ₀ = 1 ∨ δ₀ = δ :=
-          s16h_e3_l3_zpowers_sq_eq_one hδ2 (Subgroup.zpow_mem_zpowers δ n)
+          RankThree.GF2n.Smith81.LinCount.mem_zpowers_cases hδ2 (Subgroup.zpow_mem_zpowers δ n)
         let z : Multiplicative L3.Vec := D.β ⟨w, hw⟩
         let v : L3.Vec := Multiplicative.toAdd z
         have hv : D.β ⟨x w * w⁻¹, hyI⟩ = Multiplicative.ofAdd (L3.act δ₀ v - v) := by
@@ -158,7 +147,7 @@ private theorem s16h_e3_l3_rk_commSub_invol_le_summand (hW : ∀ w : W, w ^ 2 = 
       exact le_trans (Subgroup.card_le_of_le himg) hcard
     have hcardA : Nat.card ↥A =
         Nat.card ((A.subgroupOf I).map D.β) * Nat.card ↥Z := by
-      have h1 := B1More.card_map_mul_card_inf_ker (A.subgroupOf I) D.β
+      have h1 := S143.card_map_mul_card_inf_ker_of_hom (A.subgroupOf I) D.β
       have hker : (A.subgroupOf I) ⊓ D.β.ker = Z.subgroupOf I := by
         ext u
         rw [Subgroup.mem_inf, Subgroup.mem_subgroupOf]

@@ -4,6 +4,7 @@ public import CFSG.HardMathSupport.Curtis.Coordinator.PLTypeReduce
 public import CFSG.HardMathSupport.Cooperstein.StructureLie.ShapeSetting
 public import CFSG.HardMathSupport.Cooperstein.StructureLie.ShapeOfTransvection
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Section19.Defs
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -13,7 +14,7 @@ attribute [-instance] instCommGroupOfIsSimpleGroupOfIsNilpotent
 namespace CFSG.LocalAnalysis.UniquenessCase.PartTwo.Inputs1719
 
 open CFSG.AGLEmbedding (Asc81bHyp IsWeakSBlock NineThreeThree barM blockPL blockV)
-open CFSG.ComponentClassification.OutcomeLocal (commutatorSpace zmod2_eq_zero_or_one)
+open CFSG.ComponentClassification.OutcomeLocal (commutatorSpace)
 open CFSG.Open (pCoreOf)
 open CFSG.HardMathSupport.Cooperstein.Coordinator (le_normalizer_of_isWeakSBlock)
 open CFSG.HardMathSupport.Cooperstein.Proving (barMHomSub barMHomSub_surjective
@@ -195,7 +196,7 @@ private theorem not_inner_of_irreducible {W : Type} [AddCommGroup W] [Module (ZM
     exact hw0 hcc.symm
   obtain ⟨k, hk⟩ := Submodule.mem_span_singleton.mp (hspan ▸ hcw_mem)
   have hk1 : k = 1 := by
-    rcases zmod2_eq_zero_or_one k with h0 | h1
+    rcases zmod2_cases k with h0 | h1
     · exfalso
       apply hcw0
       rw [← hk, h0, zero_smul]
@@ -254,7 +255,7 @@ theorem exists_transvectionModel_compat
   have hset := TransvIrr.setting_of hK hA hL hsS hgen hsn hZ2
   have hSL := le_normalizer_of_isWeakSBlock hK hA hL
   have hV2 : ∀ v ∈ blockV S L, v * v = 1 := fun v hv => by
-    have := (CFSG.AGLEmbedding.isElemAbelian_omegaOneCenterOf (pCoreOf 2 (L ⊔ S))).2 v hv
+    have := (RankThree.PartTwo.Sec15.SimsBaumann.sbred_isElemAbelian (pCoreOf 2 (L ⊔ S))).2 v hv
     simpa [pow_two] using this
   obtain ⟨W, _, _, _, _, ρ, hirr, htr, hgenρ, hM, hperf, hL1, hs, hC⟩ :=
     TransvIrr.exists_rep_of_setting hset hV2 hsn
@@ -328,7 +329,7 @@ theorem exists_transvectionModel_compat
           congr 1
         rw [hres]
         exact hmx
-  have hpt : (⟨s, mem_sup_right rep.hsS⟩ : ↥(L ⊔ S)) = ⟨s, hset.mem⟩ :=
+  have hpt : (⟨s, Subgroup.mem_sup_right rep.hsS⟩ : ↥(L ⊔ S)) = ⟨s, hset.mem⟩ :=
     Subtype.ext rfl
   have hPmap : ((K.subgroupOf (L ⊔ S)).map ρ) =
       P ⊓ Subgroup.centralizer

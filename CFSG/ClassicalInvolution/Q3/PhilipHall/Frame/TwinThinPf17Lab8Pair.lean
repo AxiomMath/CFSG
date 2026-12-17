@@ -116,7 +116,7 @@ theorem lab8_beta_labels (J : AEIdent (fam K (conjSub g (piGen π))) 8)
       exact ⟨hKB, hMB⟩
   intro L hL
   have hLB : (L.subgroupOf (pSpan (fam K (conjSub g (piGen π))))).map J.φ ∈ B := ⟨L, hL, rfl⟩
-  rcases TwinThinPf10.aeBlocks8' α h B hblock htrue.1 htrue.2 with hB2 | hB3 | hall
+  rcases CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.TwinThinPf10.aeBlocks8_of_prim α h B hblock htrue.1 htrue.2 with hB2 | hB3 | hall
   · rw [hB2] at hLB
     rcases hLB with h1 | h1
     · exact ⟨α, h, true, Or.inl rfl, h1⟩
@@ -165,7 +165,7 @@ theorem lab8_ker_permHom_le_pCore {m : ℕ} (J : AEIdent (fam K (conjSub g (piGe
         (pSpan (fam K (conjSub g (piGen π)))).subtype_injective N
     rw [this]
     exact MonoidHom.normal_ker _
-  have := CFSG.RankThreeEvenClassification.Helpers.normal_pSubgroup_le_pCoreOf 2 _ _ hQle hQn hQ2
+  have := RankThreeCoreUniqueness.Helpers.normal_pGroup_le_pCoreOf 2 _ _ hQle hQn hQ2
   exact this.trans (le_of_eq (by rw [S.fam_gen]))
 
 theorem lab8_pairInv (J : AEIdent (fam K (conjSub g (piGen π))) 8)

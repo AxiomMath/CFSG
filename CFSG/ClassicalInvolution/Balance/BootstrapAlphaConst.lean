@@ -2,6 +2,10 @@ module
 
 public import CFSG.ClassicalInvolution.Balance.BootstrapAlpha
 public import CFSG.ClassicalInvolution.Balance.BootstrapFunctor
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -51,11 +55,6 @@ theorem exists_eq_zpowers_of_card_prime {p : ℕ} (hp : p.Prime) {S : Subgroup G
   refine Subgroup.eq_of_le_of_card_ge (Subgroup.zpowers_le.mpr b.2) ?_
   rw [Nat.card_zpowers, hord, hS]
 
-omit [Finite G] in
-theorem centralizer_zpowers_eq_singleton' (a : G) :
-    Subgroup.centralizer (Subgroup.zpowers a : Set G) = Subgroup.centralizer {a} := by
-  rw [Subgroup.zpowers_eq_closure, Subgroup.centralizer_closure]
-
 theorem iSup_inf_centralizer_two {B X : Subgroup G} (hB : IsElemAbelian 2 B)
     (hrank : 4 ≤ Nat.card B) (hBX : B ≤ Subgroup.normalizer (X : Set G))
     (hX : Odd (Nat.card X)) :
@@ -67,7 +66,7 @@ theorem iSup_inf_centralizer_two {B X : Subgroup G} (hB : IsElemAbelian 2 B)
   · refine le_of_eq_of_le hgen.symm (iSup_le fun S => iSup_le fun hS => ?_)
     obtain ⟨b, hbS, hb1, rfl⟩ := exists_eq_zpowers_of_card_prime Nat.prime_two
       (by simpa using hS.2)
-    rw [centralizer_zpowers_eq_singleton']
+    rw [centralizer_zpowers']
     exact le_iSup_of_le b (le_iSup_of_le (hS.1 hbS) (le_iSup_of_le hb1 le_rfl))
 
 theorem iSup_inf_centralizer_sdiff_two {A E X : Subgroup G} (hA : IsElemAbelian 2 A)
@@ -157,11 +156,11 @@ theorem commutator_mem_alphaCore (h : RankThreeBalance A) {F : Subgroup G} (hFA 
         intro f hf
         have hcardF : Nat.card F = 2 * Nat.card (Subgroup.zpowers d) := by
           rw [card_zpowers_of_involution hd2 hd1, hF4]
-        rcases mem_or_inv_mul_mem (Subgroup.zpowers_le.mpr hd) hcardF hbF hbd hf with h1 | h1
-        · rcases mem_zpowers_involution hd2 h1 with e | e
+        rcases mem_or_of_card_eq_two_mul (Subgroup.zpowers_le.mpr hd) hcardF hbF hbd hf with h1 | h1
+        · rcases OddStandard.SmallF3.Omega.mem_zpowers_two hd2 h1 with e | e
           · exact Or.inl e
           · exact Or.inr (Or.inl e)
-        · rcases mem_zpowers_involution hd2 h1 with e | e
+        · rcases OddStandard.SmallF3.Omega.mem_zpowers_two hd2 h1 with e | e
           · right; right; left
             exact (inv_mul_eq_one.mp e).symm
           · right; right; right
@@ -196,7 +195,7 @@ theorem commutator_mem_alphaCore (h : RankThreeBalance A) {F : Subgroup G} (hFA 
             (Subgroup.commutator_mem_commutator ⟨hcP, hcdb⟩ hg)
       exact deltaCore_le_alphaCore hmem
     ·
-      rcases mem_or_inv_mul_mem hFA hcardA hbA hbF hg with hgF | hgF
+      rcases mem_or_of_card_eq_two_mul hFA hcardA hbA hbF hg with hgF | hgF
       · exact commutator_le_alphaCore (Subgroup.commutator_mem_commutator hcU hgF)
       · have hcf : ⁅c, b⁻¹ * g⁆ ∈ alphaCore F :=
           commutator_le_alphaCore (Subgroup.commutator_mem_commutator hcU hgF)
@@ -245,7 +244,7 @@ theorem conj_mem_alphaCore_of_mem_completion (h : RankThreeBalance A) {F : Subgr
     (hFA : F ≤ A) (hF4 : Nat.card F = 4) {w : G} (hw : w ∈ deltaStarCompletion A) {x : G}
     (hx : x ∈ alphaCore F) : w * x * w⁻¹ ∈ alphaCore F := by
   have hwU := completion_le_uCore_sup h hFA hF4 hw
-  obtain ⟨n, hn, t, ht, rfl⟩ := (CFSG.SignalizerFunctor.Helpers.mem_sup_of_normalizing _ _
+  obtain ⟨n, hn, t, ht, rfl⟩ := (mem_sup_of_normalizing _ _
     (centralOddCore_le_normalizer_uCore hFA) w).mp hwU
   have htF : ∀ f ∈ F, t * f = f * t := fun f hf =>
     (Subgroup.mem_centralizer_iff.mp (centralOddCore_le_centralizer A ht) f (hFA hf)).symm
@@ -257,7 +256,7 @@ theorem commutator_mem_alphaCore_of_mem_completion (h : RankThreeBalance A) {F :
     (hFA : F ≤ A) (hF4 : Nat.card F = 4) {w g : G} (hw : w ∈ deltaStarCompletion A)
     (hg : g ∈ A) : ⁅w, g⁆ ∈ alphaCore F := by
   have hwU := completion_le_uCore_sup h hFA hF4 hw
-  obtain ⟨n, hn, t, ht, rfl⟩ := (CFSG.SignalizerFunctor.Helpers.mem_sup_of_normalizing _ _
+  obtain ⟨n, hn, t, ht, rfl⟩ := (mem_sup_of_normalizing _ _
     (centralOddCore_le_normalizer_uCore hFA) w).mp hwU
   have htg : t * g = g * t :=
     (Subgroup.mem_centralizer_iff.mp (centralOddCore_le_centralizer A ht) g hg).symm

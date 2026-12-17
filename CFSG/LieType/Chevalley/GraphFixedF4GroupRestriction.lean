@@ -7,6 +7,7 @@ public import CFSG.LieType.Chevalley.GraphFixedCenterTrivial
 public import CFSG.LieType.Chevalley.GraphFixedNoncentralSolvable
 public import CFSG.LieType.Chevalley.SingleEdgePerfect
 public import CFSG.LieType.Chevalley.CoordinateFieldBaseChange
+import CFSG.Mathlib.Algebra.Field.Basic
 
 public noncomputable section
 
@@ -212,11 +213,6 @@ theorem e6EndHom_f4OrbitYUnit
     e6EndHom K (f4OrbitYUnit K j c) = f4OrbitY K j c := by
   rw [f4OrbitYUnit, map_list_prod, List.map_map]
   fin_cases j <;> rfl
-
-variable {K} in
-theorem ringHom_id_pow_apply (k : ℕ) (c : K) : (RingHom.id K ^ k) c = c := by
-  rw [show RingHom.id K = 1 from rfl, one_pow]
-  rfl
 
 variable {K} in
 theorem mem_orbitField_id (a : Fin TwistTag.E6.foldedTag.rank) (c : K) :
@@ -502,3 +498,46 @@ theorem baseChangeGL_baseChangeGL
 end BaseChange
 
 end CFSG.LieType.Chevalley
+
+end
+
+namespace CFSG.StandardType
+open CFSG.Blueprint.Chevalley
+open CFSG.LieType.Chevalley
+open CFSG.LocalAnalysis.ComponentInitial.FourGroupChevalley
+
+public lemma baseChangeGL_entrywise {τ : Tag} {K L : Type} [Field K] [Field L]
+    (ι : K →+* L) (η : K →+* K) (η' : L →+* L) (hcomm : ∀ c, η' (ι c) = ι (η c))
+    (x : ModGL τ K) :
+    baseChangeGL ι (Units.map (entrywiseHom η) x) =
+      Units.map (entrywiseHom η') (baseChangeGL ι x) := by
+  refine Units.ext (end_ext_single fun b => ?_)
+  have hfun : entrywiseHom η' (↑(baseChangeGL ι x) : Module.End L (RootModule τ L))
+      = entrywise η' (↑(baseChangeGL ι x) : Module.End L (RootModule τ L)) := rfl
+  have hLfun : (↑(Units.map (entrywiseHom η) x) : Module.End K (RootModule τ K))
+      = entrywise η (x : Module.End K (RootModule τ K)) := rfl
+  simp only [Units.coe_map]
+  rw [baseChangeGL_apply_single, hfun, entrywise_single, baseChangeGL_apply_single]
+  ext c
+  rw [hLfun, entrywise_single]
+  simp only [Finsupp.mapRange_apply, hcomm]
+
+end CFSG.StandardType
+
+namespace CFSG.Quasithin.R3c18
+open CFSG.Blueprint
+open CFSG.Blueprint.Chevalley
+open CFSG.LieType.Chevalley
+set_option linter.unusedSectionVars false
+variable {τ : Tag} {K₀ : Type} {K : Type} [Field K₀] [Field K]
+
+public theorem baseChangeGL_mem_adj (ι : K₀ →+* K) {g : ModGL τ K₀} (hg : g ∈ adjointGroup τ K₀) :
+    baseChangeGL ι g ∈ adjointGroup τ K := by
+  have h : baseChangeGL ι g ∈ (adjointGroup τ K₀).map (baseChangeGL ι) := ⟨g, hg, rfl⟩
+  rw [map_baseChangeGL_adjointGroup] at h
+  refine (Subgroup.closure_le (adjointGroup τ K)).2 ?_ h
+  rintro _ ⟨i, c, rfl | rfl⟩
+  · exact (xElement i (ι c)).2
+  · exact (yElement i (ι c)).2
+
+end CFSG.Quasithin.R3c18

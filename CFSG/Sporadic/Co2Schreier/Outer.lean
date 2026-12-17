@@ -3,6 +3,8 @@ module
 public import CFSG.Sporadic.Co2Schreier.SylowMain
 public import CFSG.Sporadic.Co2Schreier.Centralizers
 public import CFSG.Sporadic.SchreierLemmas.LocalRestrictionSchreier
+import Certificates.Kernel.SporSch.Co2M.EnumQ
+import Certificates.Kernel.SporSch.Co2M.EnumR
 
 public noncomputable section
 
@@ -40,13 +42,9 @@ theorem inf_centralizer_subgroupOf_le {H K : Subgroup (Equiv.Perm (Fin 2300))} (
   have := Subgroup.mem_centralizer_iff.1 hxc ⟨y, hHP hy⟩ (Subgroup.mem_subgroupOf.2 hy)
   exact congrArg Subtype.val this
 
-theorem conj_mem_Q :
-    ∀ c ∈ locC, ∀ x ∈ locQ, c * x * c⁻¹ ∈ locQ := fun _ hc _ hx =>
-  enumQ_facts.conj_mem repTuple_q repTuple_c wordFacts.invC (coreOK_spec coreQ_check.1).2.1 hc hx
-
 theorem conj_mem_R :
     ∀ c ∈ locD, ∀ x ∈ locR, c * x * c⁻¹ ∈ locR := fun _ hc _ hx =>
-  enumR_facts.conj_mem repTuple_r repTuple_d wordFacts.invD (coreOK_spec coreR_check.1).2.1 hc hx
+  enumR_facts.conj_mem repTuple_r repTuple_d wordFacts.invD (coreOK_spec CertificateChecks.KernelSporSch.Co2M.coreR.1).2.1 hc hx
 
 theorem centerIn_le_self (H : Subgroup (Equiv.Perm (Fin 2300))) : CFSG.centerIn H ≤ H :=
   inf_le_left
@@ -89,7 +87,7 @@ theorem AT_Co2_permutation_Schreier :
     (by rw [coe_locSylow]; exact subgroupOf_mono locQ_le_S)
     (by rw [coe_locSylow]; exact subgroupOf_mono locR_le_S)
     (subgroupOf_mono locQ_le_C) (subgroupOf_mono locR_le_D)
-    (normal_subgroupOf_subgroupOf conj_mem_Q) (normal_subgroupOf_subgroupOf conj_mem_R)
+    (normal_subgroupOf_subgroupOf HardMathSupport.Cooperstein.Coordinator.FFSporadic.Co2.locQ_conj) (normal_subgroupOf_subgroupOf conj_mem_R)
     (inf_centralizer_subgroupOf_le (locQ_le_C.trans locC_le_P)
       (locC_inf_centralizer_Q.trans_le (centerIn_le_self _)))
     (inf_centralizer_subgroupOf_le (locR_le_D.trans locD_le_P)

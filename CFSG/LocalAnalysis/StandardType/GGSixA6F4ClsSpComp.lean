@@ -14,7 +14,6 @@ public import CFSG.ClassicalGroups.Symplectic.DiagonalTorusRank
 public import CFSG.ClassicalInvolution.ModelFacts.PairFrameExcLeviToral
 public import CFSG.GH74.GLS.Stage2.Bender.Thm1.P67D4TorusFrame
 public import CFSG.HardMathSupport.Solomon.Coordinator.I271HoldsBase
-public import CFSG.HardMathSupport.Solomon.Coordinator.LieComp.Exc.Certs
 public import CFSG.HardMathSupport.Solomon.Coordinator.LieComp.SRTReeF4
 public import CFSG.HardMathSupport.Solomon.Coordinator.LieSemisimple.D4Graph.Transfer
 public import CFSG.HardMathSupport.Solomon.Coordinator.LieSemisimple.ExcAssemblyFG
@@ -53,21 +52,16 @@ public import CFSG.LocalAnalysis.QuasithinUnique.Unconstrained.L2_5_19Defs
 public import CFSG.Monster.GMS.Fi23Gen
 public import CFSG.Monster.GMS.Fi23GenIso
 public import CFSG.Monster.GMS.Fi23GenSix
-public import CFSG.Monster.GMS.LeechCoh
 public import CFSG.Monster.GMS.LeechCohGroup
 public import CFSG.Monster.GMS.S365Center
-public import CFSG.Monster.GMS.S37
 public import CFSG.Monster.GMS.S4Assembly
-public import CFSG.Monster.GMS.S4CohB
 public import CFSG.Monster.GMS.S5Inputs
 public import CFSG.Open.SplitBNPair
 public import CFSG.Quasithin.Background.A3Structure314Defs
 public import CFSG.Quasithin.Background.C1PackS15212C
 public import CFSG.Quasithin.Background.C1PackS1531Top
 public import CFSG.Quasithin.Background.C2PushThree
-public import CFSG.Quasithin.Background.D2
 public import CFSG.Quasithin.Background.D2Cyclic
-public import CFSG.Quasithin.Background.E3
 public import CFSG.Quasithin.Background.E3Nprime
 public import CFSG.Quasithin.Background.E3Uniq
 public import CFSG.Quasithin.Background.F918H5
@@ -117,26 +111,15 @@ public import CFSG.RankThree.PartTwo.Sec8.Item87Proof84
 public import CFSG.SignalizerFunctorTheorem.NonLocal.Cross
 public import CFSG.SignalizerFunctorTheorem.NonLocal.SpData
 public import CFSG.Sporadic.Co1.Module.Co2Stab
-public import CFSG.Sporadic.Presentation.Co2Base
-public import CFSG.Sporadic.Presentation.Co2Cover
-public import CFSG.Sporadic.Presentation.Co2Fusion
 public import CFSG.Sporadic.Presentation.Co2FusionInputs
-public import CFSG.Sporadic.Presentation.McLExactData
 public import CFSG.Sporadic.Presentation.McLExactInputs
 public import CFSG.Sporadic.Schreier.J1QT
 public import CFSG.Sporadic.SuzOddCore.GraphData
 public import CFSG.Sporadic.SuzOddCore.SmallActionData
-public import Certificates.Certificate10050
 public import Certificates.Certificate13659
 public import Certificates.Certificate13660
 public import Certificates.Certificate16005
 public import Certificates.Certificate16041
-public import Certificates.Certificate2098
-public import Certificates.Certificate2103
-public import Certificates.Certificate2108
-public import Certificates.Certificate2109
-public import Certificates.Certificate2139
-public import Certificates.Certificate2140
 public import Certificates.Certificate2323
 public import Certificates.Certificate3044
 public import Certificates.Certificate3122
@@ -162,6 +145,19 @@ public import Certificates.Certificate7010
 public import Certificates.Certificate7011
 public import Certificates.Certificate8117
 public import Certificates.Certificate9124
+public import Certificates.Certificate9102
+public import Certificates.Certificate9103
+public import CFSG.Certificates.KernelBound
+public import CFSG.RankThree.PartOne.KE.TitsFiveCheckInputs
+public import CFSG.Sporadic.Schreier.Co1LiftCheckInputs
+public import CFSG.Sporadic.Schreier.Co1LocalOrbitInputs
+public meta import Certificates.Certificate2097
+public import Certificates.Kernel.SporSch.HN.Pt2108
+public meta import Certificates.Kernel.SporSch.HN.Pt2108
+public import CFSG.LocalAnalysis.ComponentClassification.AschbacherShapeExclusionTools
+public import CFSG.Monster.GMS.S46A12
+public import CFSG.Monster.GMS.S4FamilyTwoB
+import CFSG.Mathlib.Algebra.CharP.Invertible
 
 public section
 
@@ -180,20 +176,6 @@ open CFSG.Assembly CFSG.Blueprint CFSG.Blueprint.Chevalley CFSG.LieType.Chevalle
   CFSG.LieType.Steinberg.Adjoint
 
 open scoped MatrixGroups
-
-private theorem ggA6F4_fixSubgroup_conj_eq_centralizer {G : Type*} [Group G] (x : G) :
-    fixSubgroup (MulAut.conj x) = Subgroup.centralizer ({x} : Set G) := by
-  ext y
-  rw [mem_fixSubgroup, MulAut.conj_apply, Subgroup.mem_centralizer_singleton_iff]
-  constructor
-  · intro h
-    have h' : x * y = y * x := by
-      calc x * y = x * y * x⁻¹ * x := by group
-        _ = y * x := by rw [h]
-    exact h'.symm
-  · intro h
-    calc x * y * x⁻¹ = y * x * x⁻¹ := by rw [← h]
-      _ = y := by group
 
 theorem ggA6F4_comp_iso_sp
     {K : Type} [Field K] [Finite K] (hK : Nat.card K = 2)
@@ -233,7 +215,7 @@ theorem ggA6F4_comp_iso_sp
     components_of_langSetup S Nat.prime_three ι hinj hrange (MulAut.conj x) hconj hT hap h1
       hTame hL
   have hLfix : CFSG.Open.IsComponentOf L (fixSubgroup (MulAut.conj x)) := by
-    rw [ggA6F4_fixSubgroup_conj_eq_centralizer (x := x)]
+    rw [HardMathSupport.Solomon.Coordinator.b3Lie_fixSubgroup_conj (x := x)]
     exact hL
   rcases classify_kernel k hk3 hk0 with he | hA2
   ·
@@ -260,9 +242,9 @@ theorem ggA6F4_comp_iso_sp
     have hℓp : ringChar (AlgebraicClosure K) ≠ 3 :=
       ringChar_ne_of_pow_eq_one Nat.prime_three hap h1
     have hpL : ((3 : ℕ) : AlgebraicClosure K) ≠ 0 :=
-      natCast_ne_zero_of_ringChar_ne Nat.prime_three hℓp
+      famComp_natCast_ne_zero_of_ringChar_ne Nat.prime_three hℓp
     rcases f4_nonA_casesP Nat.prime_three (by norm_num) S hpL
-        (rootDiagUnit_pow_eq_one_of_forall hap) h1 i hnonA with
+        (HardMathSupport.Dickson.Sec6.I1431.excOth_rootDiagUnit_pow_eq_one hap) h1 i hnonA with
       ⟨-, hn⟩ | ⟨v, J, hJ, hroots, hr3, -⟩
     · rw [hn18 i] at hn
       omega
@@ -280,7 +262,7 @@ theorem ggA6F4_comp_iso_sp
       exact charP_of_card_eq_prime_pow (f := 1)
         (by rw [← Nat.card_eq_fintype_card, hF2]; norm_num)
     have hcenter : Subgroup.center (CFSG.Open.StatedSp 3 ↥F) = ⊥ :=
-      CFSG.ClassicalGroups.Symplectic.center_statedSp_eq_bot_of_charP_two (m := 3) (by norm_num)
+      Timmesfeld.Transvection.center_statedSp_eq_bot (n := 3) (by norm_num)
     have hginj : Function.Injective g := by
       rw [← MonoidHom.ker_eq_bot_iff]
       exact le_antisymm (hgk.trans (le_of_eq hcenter)) bot_le
@@ -292,6 +274,6 @@ theorem ggA6F4_comp_iso_sp
   ·
     obtain ⟨i, hiq, -⟩ := hcomp L hLfix
     exact absurd (isSolvable_rationalComponent_of_a2a2 S hT hap hω3 hω1 hk3 hk0 hak hA2 hq2 i)
-      (not_isSolvable_of_isQuasisimple' hiq)
+      (RankThree.PartTwo.Sec11.fieldCent_not_isSolvable hiq)
 
 end CFSG.StandardType.A6Red

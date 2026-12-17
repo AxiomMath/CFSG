@@ -4,6 +4,9 @@ public import CFSG.Quasithin.Background.E1Inherit
 import CFSG.GroupTheory.Fitting.LayerTopBot
 import CFSG.GroupTheory.ElementaryAbelianTransport
 public import CFSG.Quasithin.Background.A1bGroups
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Mathlib.GroupTheory.QuotientGroup.Defs
+import CFSG.Shared.Mathlib.FieldTheory.Normal.Defs
 
 public section
 
@@ -45,29 +48,13 @@ private theorem map_eq_of_map_le (e : Q ≃* Q') {A : Subgroup Q} {A' : Subgroup
   rw [Subgroup.map_equiv_eq_comap_symm']
   exact Subgroup.map_le_iff_le_comap.mp h₂
 
-private theorem map_comap_mk'_congr (e : Q ≃* Q') {N : Subgroup Q} {N' : Subgroup Q'}
-    [N.Normal] [N'.Normal] (h : N.map e.toMonoidHom = N') {R : Subgroup (Q ⧸ N)}
-    {R' : Subgroup (Q' ⧸ N')} (hR : R.map (QuotientGroup.congr N N' e h).toMonoidHom = R') :
-    (R.comap (QuotientGroup.mk' N)).map e.toMonoidHom = R'.comap (QuotientGroup.mk' N') := by
-  ext x'
-  rw [Subgroup.mem_map_equiv, Subgroup.mem_comap, Subgroup.mem_comap, ← hR,
-    Subgroup.mem_map_equiv]
-  rfl
-
-private theorem map_map_mk'_congr (e : Q ≃* Q') {N : Subgroup Q} {N' : Subgroup Q'}
-    [N.Normal] [N'.Normal] (h : N.map e.toMonoidHom = N') (B : Subgroup Q) :
-    (B.map (QuotientGroup.mk' N)).map (QuotientGroup.congr N N' e h).toMonoidHom =
-      (B.map e.toMonoidHom).map (QuotientGroup.mk' N') := by
-  rw [Subgroup.map_map, Subgroup.map_map]
-  rfl
-
 theorem exists_subgroup_congr (e : Q ≃* Q') {P : Subgroup Q → Prop}
     {P' : Subgroup Q' → Prop} (h : ∀ L, P L ↔ P' (L.map e.toMonoidHom)) :
     (∃ L, P L) ↔ ∃ L', P' L' := by
   refine ⟨fun ⟨L, hL⟩ => ⟨_, (h L).mp hL⟩, fun ⟨L', hL'⟩ => ⟨L'.map e.symm.toMonoidHom,
     (h _).mpr ?_⟩⟩
   have : (L'.map e.symm.toMonoidHom).map e.toMonoidHom = L' := by
-    simpa using CFSG.LocalCores.map_map_symm e.symm L'
+    simpa using LargeEvenClassification.Helpers.subgroup_map_inverse_mulEquiv e.symm L'
   rwa [this]
 
 theorem oTwoP_map_mulEquiv (e : Q ≃* Q') (p : ℕ) :
@@ -80,7 +67,7 @@ theorem oTwoPTwo_map_mulEquiv (e : Q ≃* Q') (p : ℕ) :
   map_comap_mk'_congr e (oTwoP_map_mulEquiv e p)
     (CFSG.LieType.BorelTits.map_pCore_mulEquiv 2 _)
 
-private theorem solvableRadical_map_le (e : Q ≃* Q') :
+public theorem solvableRadical_map_le (e : Q ≃* Q') :
     (CFSG.solvableRadical Q).map e.toMonoidHom ≤ CFSG.solvableRadical Q' := by
   rw [Subgroup.map_le_iff_le_comap]
   refine sSup_le fun N hN => ?_
@@ -94,11 +81,8 @@ theorem solvableRadical_map_mulEquiv (e : Q ≃* Q') :
     (CFSG.solvableRadical Q).map e.toMonoidHom = CFSG.solvableRadical Q' :=
   map_eq_of_map_le e (solvableRadical_map_le e) (solvableRadical_map_le e.symm)
 
-theorem layer_map_mulEquiv (e : Q ≃* Q') : (CFSG.layer Q).map e.toMonoidHom = CFSG.layer Q' :=
-  CFSG.WholeGroup.layer_map_mulEquiv e
-
 theorem oInftyE_map_mulEquiv (e : Q ≃* Q') : (oInftyE Q).map e.toMonoidHom = oInftyE Q' :=
-  map_comap_mk'_congr e (solvableRadical_map_mulEquiv e) (layer_map_mulEquiv _)
+  map_comap_mk'_congr e (solvableRadical_map_mulEquiv e) (Semidihedral.PerfectLayerNormalization.isomorphism_maps_actual_layer _)
 
 private theorem twoResidual_map_le [Finite Q] [Finite Q'] (e : Q ≃* Q') (H : Subgroup Q) :
     (twoResidual H).map e.toMonoidHom ≤ twoResidual (H.map e.toMonoidHom) := by
@@ -123,7 +107,7 @@ theorem twoResidual_map_mulEquiv [Finite Q] [Finite Q'] (e : Q ≃* Q') (H : Sub
     (twoResidual H).map e.toMonoidHom = twoResidual (H.map e.toMonoidHom) := by
   refine map_eq_of_map_le e (twoResidual_map_le e H) ?_
   have := twoResidual_map_le e.symm (H.map e.toMonoidHom)
-  rwa [CFSG.LocalCores.map_map_symm] at this
+  rwa [LargeEvenClassification.Helpers.subgroup_map_inverse_mulEquiv] at this
 
 theorem isSylowIn_map_of_injective {p : ℕ} {f : Q →* Q'} (hf : Function.Injective f)
     {P H : Subgroup Q} : IsSylowIn p (P.map f) (H.map f) ↔ IsSylowIn p P H := by
@@ -149,7 +133,7 @@ theorem isTwoClosed_map_mulEquiv (e : Q ≃* Q') (R : Subgroup Q) :
     IsTwoClosed (R.map e.toMonoidHom) ↔ IsTwoClosed R := by
   refine ⟨fun h => ?_, isTwoClosed_map e⟩
   have := isTwoClosed_map e.symm h
-  rwa [CFSG.LocalCores.map_map_symm] at this
+  rwa [LargeEvenClassification.Helpers.subgroup_map_inverse_mulEquiv] at this
 
 end Transport
 
@@ -256,7 +240,7 @@ theorem eTwo_map [Finite Q] [Finite Q'] (e : Q ≃* Q') (S B : Subgroup Q) :
           (QuotientGroup.mk' (solvableRadical Q')) := by
       rw [map_map_mk'_congr e hR, tauOf_top_map_mulEquiv]
     refine and_congr ((CFSG.LocalCores.component_isomorphism _).1 L) (and_congr ?_ ?_)
-    · rw [← map_inj_mulEquiv (QuotientGroup.congr _ _ e hR), layer_map_mulEquiv,
+    · rw [← map_inj_mulEquiv (QuotientGroup.congr _ _ e hR), Semidihedral.PerfectLayerNormalization.isomorphism_maps_actual_layer,
         map_biSup_conjSub, hτ]
     · rw [card_barRad_map, ← hbar, ← Subgroup.map_commutator, map_inj_mulEquiv,
         ← Subgroup.map_equiv_normalizer_eq, map_le_map_iff_mulEquiv]
@@ -389,14 +373,6 @@ theorem eGen_conj_image [Finite G] (i : ℕ) (g : G) (H T : Subgroup G) (Ω : Se
     eGen i (conjSub g H) (conjSub g T) (conjSub g '' Ω) = conjSub g (eGen i H T Ω) :=
   eGen_map_image (MulAut.conj g) i H T Ω
 
-private theorem conjSub_inv_left_cancel (g : G) (X : Subgroup G) :
-    conjSub g⁻¹ (conjSub g X) = X := by
-  rw [← conjSub_mul, inv_mul_cancel, conjSub_one]
-
-private theorem conjSub_inv_right_cancel (g : G) (X : Subgroup G) :
-    conjSub g (conjSub g⁻¹ X) = X := by
-  rw [← conjSub_mul, mul_inv_cancel, conjSub_one]
-
 private theorem image_conjSub_eq {g : G} {Ω : Set (Subgroup G)} (h₁ : ∀ A ∈ Ω, conjSub g A ∈ Ω)
     (h₂ : ∀ A ∈ Ω, conjSub g⁻¹ A ∈ Ω) : conjSub g '' Ω = Ω := by
   ext A
@@ -423,16 +399,13 @@ theorem eGen_conj [Finite G] (i : ℕ) (g : G) (H T : Subgroup G) {Ω : Set (Sub
   have h := eGen_conj_image i g H T Ω
   rwa [image_conjSub_eq h₁ h₂] at h
 
-private theorem isElemAbelian_map {p : ℕ} (f : G →* G') {A : Subgroup G}
-    (h : IsElemAbelian p A) : IsElemAbelian p (A.map f) := CFSG.Open.IsElemAbelian.map h _
-
 private theorem isInvColl_conj_image {g : G} {H : Subgroup G} {Ω : Set (Subgroup G)}
     (h : IsInvColl H Ω) : IsInvColl (conjSub g H) (conjSub g '' Ω) := by
   refine ⟨?_, ?_, ?_⟩
   · rintro _ ⟨A, hA, rfl⟩
     exact conjSub_mono g (h.le A hA)
   · rintro _ ⟨A, hA, rfl⟩
-    exact isElemAbelian_map _ (h.isElemAbelian A hA)
+    exact StandardType.ExcFrames.isElemAbelian_map_frame _ (h.isElemAbelian A hA)
   · rintro _ ⟨A, hA, rfl⟩ h' hh'
     rw [mem_conjSub_iff] at hh'
     refine ⟨conjSub (g⁻¹ * h' * g) A, h.conj A hA _ hh', ?_⟩
@@ -452,10 +425,6 @@ theorem isInvColl_conj (g : G) {H : Subgroup G} {Ω : Set (Subgroup G)} :
   have := isInvColl_conj_image (g := g⁻¹) h
   rwa [conjSub_inv_left_cancel, image_image_conjSub] at this
 
-private theorem conjSub_sup (g : G) (X Y : Subgroup G) :
-    conjSub g (X ⊔ Y) = conjSub g X ⊔ conjSub g Y :=
-  Subgroup.map_sup X Y _
-
 private theorem conjSub_inf (g : G) (X Y : Subgroup G) :
     conjSub g (X ⊓ Y) = conjSub g X ⊓ conjSub g Y :=
   Subgroup.map_inf X Y _ (MulAut.conj g).injective
@@ -465,7 +434,7 @@ private theorem inEFor_conj_of [Finite G] {i : ℕ} (g : G) {H T : Subgroup G} (
   intro Ω' hΩ'
   obtain ⟨Ω, rfl⟩ := exists_eq_image_conjSub g Ω'
   have key := congrArg (conjSub g) (h Ω ((isInvColl_conj g).mp hΩ'))
-  rw [conjSub_sup, conjSub_inf, conjSub_normalizer] at key
+  rw [Vol2.Ch11.SecE3.Lie3.conjSub_sup', conjSub_inf, conjSub_normalizer] at key
   rw [eGen_conj_image, weakClosure_conj_image]
   exact key
 
@@ -514,26 +483,10 @@ section Restriction
 
 variable {G : Type*} [Group G]
 
-theorem pCoreOf_top_eq (p : ℕ) (X : Type*) [Group X] :
-    pCoreOf p (⊤ : Subgroup X) = CFSG.Open.pCore p X := by
-  unfold pCoreOf
-  rw [← CFSG.LieType.BorelTits.map_pCore_mulEquiv p (Subgroup.topEquiv (G := X)).symm,
-    Subgroup.map_map]
-  have : (Subgroup.subtype ⊤).comp (Subgroup.topEquiv (G := X)).symm.toMonoidHom =
-      MonoidHom.id X := by
-    ext x
-    rfl
-  rw [this, Subgroup.map_id]
-
 theorem map_subtype_pCoreOf_top (H : Subgroup G) :
     (pCoreOf 2 (⊤ : Subgroup ↥H)).map H.subtype = pCoreOf 2 H := by
-  rw [pCoreOf_top_eq]
+  rw [B6.pCoreOf_top]
   rfl
-
-private theorem subgroupOf_le_subgroupOf_iff {X Y H : Subgroup G} (hX : X ≤ H) (hY : Y ≤ H) :
-    X.subgroupOf H ≤ Y.subgroupOf H ↔ X ≤ Y := by
-  rw [← Subgroup.map_le_map_iff_of_injective H.subtype_injective,
-    Subgroup.map_subgroupOf_eq_of_le hX, Subgroup.map_subgroupOf_eq_of_le hY]
 
 theorem isSylowIn_subgroupOf_iff {p : ℕ} {P K H : Subgroup G} (hP : P ≤ H) (hK : K ≤ H) :
     IsSylowIn p (P.subgroupOf H) (K.subgroupOf H) ↔ IsSylowIn p P K := by
@@ -555,14 +508,6 @@ theorem tauOf_top_subgroupOf {H T A : Subgroup G} (hT : T ≤ H) (hA : A ≤ H) 
     exact (Subgroup.mem_map_iff_mem H.subtype_injective).mp
       (by simpa [map_commutatorElement] using h2)
 
-private theorem map_subgroupOf_subgroupOfEquivOfLe {K H : Subgroup G} (hK : K ≤ H)
-    (B : Subgroup G) :
-    ((B.subgroupOf H).subgroupOf (K.subgroupOf H)).map
-        (Subgroup.subgroupOfEquivOfLe hK).toMonoidHom = B.subgroupOf K := by
-  ext ⟨x, hx⟩
-  rw [Subgroup.mem_map_equiv, Subgroup.mem_subgroupOf, Subgroup.mem_subgroupOf]
-  exact Iff.rfl
-
 theorem isE_subgroupOf [Finite G] {i : ℕ} {H T A K : Subgroup G} (hT : T ≤ H) (hA : A ≤ H)
     (hK : K ≤ H) :
     IsE i H T A K ↔
@@ -571,33 +516,17 @@ theorem isE_subgroupOf [Finite G] {i : ℕ} {H T A K : Subgroup G} (hT : T ≤ H
   have hTKH : T ⊓ K ≤ H := inf_le_left.trans hT
   have htau := tauOf_top_subgroupOf hT hA
   unfold IsE
-  rw [← hTK, htau, subgroupOf_le_subgroupOf_iff ((tauOf_le H T A).trans hT) hTKH,
+  rw [← hTK, htau, subgroupOf_le_subgroupOf_iff_of_le ((tauOf_le H T A).trans hT) hTKH,
     isSylowIn_subgroupOf_iff hTKH hK,
     ← map_subgroupOf_subgroupOfEquivOfLe hK A, ← map_subgroupOf_subgroupOfEquivOfLe hK (T ⊓ K),
     ← eOne_map, ← eTwo_map, card_barO2_map, card_barRad_map]
   exact and_congr ⟨fun _ => le_top, fun _ => hK⟩ Iff.rfl
 
-private theorem map_subtype_top (H : Subgroup G) : (⊤ : Subgroup ↥H).map H.subtype = H := by
-  rw [← MonoidHom.range_eq_map, Subgroup.range_subtype]
-
-private theorem subgroupOf_map_subtype_eq (H : Subgroup G) (X' : Subgroup ↥H) :
-    (X'.map H.subtype).subgroupOf H = X' :=
-  Subgroup.comap_map_eq_self_of_injective H.subtype_injective X'
-
 theorem isE_map_subtype [Finite G] {i : ℕ} (H : Subgroup G) {T' A' K' : Subgroup ↥H} :
     IsE i H (T'.map H.subtype) (A'.map H.subtype) (K'.map H.subtype) ↔ IsE i ⊤ T' A' K' := by
   rw [isE_subgroupOf (Subgroup.map_subtype_le T') (Subgroup.map_subtype_le A')
-    (Subgroup.map_subtype_le K'), subgroupOf_map_subtype_eq, subgroupOf_map_subtype_eq,
-    subgroupOf_map_subtype_eq]
-
-private theorem isElemAbelian_of_map_injective {G' : Type*} [Group G'] {p : ℕ} {f : G →* G'}
-    (hf : Function.Injective f) {A : Subgroup G} (h : IsElemAbelian p (A.map f)) :
-    IsElemAbelian p A := by
-  refine ⟨⟨⟨fun x y => Subtype.ext ?_⟩⟩, fun x hx => ?_⟩
-  · have := commute_of_isElemAbelian h (Subgroup.mem_map_of_mem f x.2)
-      (Subgroup.mem_map_of_mem f y.2)
-    exact hf (by simpa [map_mul] using this)
-  · exact hf (by simpa [map_pow] using h.2 (f x) (Subgroup.mem_map_of_mem f hx))
+    (Subgroup.map_subtype_le K'), subgroupOf_subtype_map, subgroupOf_subtype_map,
+    subgroupOf_subtype_map]
 
 theorem eGen_map_subtype [Finite G] (i : ℕ) (H : Subgroup G) (T' : Subgroup ↥H)
     (Ω' : Set (Subgroup ↥H)) :
@@ -624,7 +553,7 @@ private theorem map_subtype_top_inf_normalizer (H : Subgroup G) (W' : Subgroup �
       H ⊓ Subgroup.normalizer (W'.map H.subtype : Set G) := by
   rw [top_inf_eq]
   have h := Subgroup.subgroupOf_normalizer_eq (Subgroup.map_subtype_le W')
-  rw [subgroupOf_map_subtype_eq] at h
+  rw [subgroupOf_subtype_map] at h
   rw [← h, Subgroup.subgroupOf_map_subtype, inf_comm]
 
 private theorem isInvColl_map_subtype {H : Subgroup G} {Ω' : Set (Subgroup ↥H)}
@@ -633,7 +562,7 @@ private theorem isInvColl_map_subtype {H : Subgroup G} {Ω' : Set (Subgroup ↥H
   · rintro _ ⟨A', -, rfl⟩
     exact Subgroup.map_subtype_le A'
   · rintro _ ⟨A', hA', rfl⟩
-    exact isElemAbelian_map _ (h.isElemAbelian A' hA')
+    exact StandardType.ExcFrames.isElemAbelian_map_frame _ (h.isElemAbelian A' hA')
   · rintro _ ⟨A', hA', rfl⟩ x hx
     exact ⟨conjSub ⟨x, hx⟩ A', h.conj A' hA' ⟨x, hx⟩ trivial,
       map_conjSub H.subtype ⟨x, hx⟩ A'⟩
@@ -670,10 +599,10 @@ theorem inEFor_map_subtype_iff [Finite G] (i : ℕ) (H : Subgroup G) (T' : Subgr
   · intro h Ω' hΩ'
     exact Subgroup.map_injective H.subtype_injective
       ((map_eGen_sup_normalizer i H T' Ω').trans
-        ((h _ (isInvColl_map_subtype hΩ')).trans (map_subtype_top H).symm))
+        ((h _ (isInvColl_map_subtype hΩ')).trans (LieType.Chevalley.RootWeightDatum.top_map_subtype_eq H).symm))
   · intro h Ω hΩ
     have key := congrArg (Subgroup.map H.subtype) (h _ (isInvColl_comap_subtype hΩ))
-    rw [map_eGen_sup_normalizer, map_subtype_top, image_comap_subtype hΩ] at key
+    rw [map_eGen_sup_normalizer, LieType.Chevalley.RootWeightDatum.top_map_subtype_eq, image_comap_subtype hΩ] at key
     exact key
 
 theorem inE_subgroupOf [Finite G] (i : ℕ) (H : Subgroup G) :
@@ -682,13 +611,13 @@ theorem inE_subgroupOf [Finite G] (i : ℕ) (H : Subgroup G) :
   · intro h T' hT'
     have hT : IsSylowIn 2 (T'.map H.subtype) H := by
       have := (isSylowIn_map_of_injective H.subtype_injective).mpr hT'
-      rwa [map_subtype_top] at this
+      rwa [LieType.Chevalley.RootWeightDatum.top_map_subtype_eq] at this
     exact (inEFor_map_subtype_iff i H T').mp (h _ hT)
   · intro h T hT
     have hTH : T ≤ H := hT.le
     have hT' : IsSylowIn 2 (T.subgroupOf H) ⊤ := by
       rw [← isSylowIn_map_of_injective H.subtype_injective, Subgroup.map_subgroupOf_eq_of_le hTH,
-        map_subtype_top]
+        LieType.Chevalley.RootWeightDatum.top_map_subtype_eq]
       exact hT
     have := (inEFor_map_subtype_iff i H (T.subgroupOf H)).mpr (h _ hT')
     rwa [Subgroup.map_subgroupOf_eq_of_le hTH] at this
@@ -706,3 +635,14 @@ end Restriction
 end E1
 
 end CFSG.Quasithin
+
+end
+
+namespace CFSG.Quasithin.H13.Ch4.G443J4.Lay
+variable {Y : Type} [Group Y] [Finite Y]
+
+omit [Finite Y] in
+public theorem layer_coe_layer_eq_top (Y : Type) [Group Y] : CFSG.layer ↥(CFSG.layer Y) = ⊤ :=
+  CFSG.WholeGroup.layer_layer_eq_top
+
+end CFSG.Quasithin.H13.Ch4.G443J4.Lay

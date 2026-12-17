@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentClassification.SolMaxSpor516J
+import CFSG.Sporadic.ON.Simple
 
 public section
 
@@ -144,7 +145,7 @@ theorem leafAt_ONan
   leafAt_of_filter_empty (N := 460815505920)
     (fun _ => by
       rw [Nat.card_congr e.toEquiv, show Nat.card (NativeSporadic.Carrier .ONan) =
-        Nat.card NativeSporadic.ON from rfl, Sporadic.ONOddCore.card_native_ON])
+        Nat.card NativeSporadic.ON from rfl, Sporadic.ON.card_ON_eq])
     [(2, 9), (3, 4), (5, 1), (7, 3), (11, 1), (19, 1), (31, 1)]
     (by decide) (by decide) (by decide)
 
@@ -174,7 +175,7 @@ theorem leafAt_HN
   leafAt_of_filter_empty (N := 273030912000000)
     (fun _ => by
       rw [Nat.card_congr e.toEquiv, show Nat.card (NativeSporadic.Carrier .HN) =
-        Nat.card NativeSporadic.HN from rfl, Sporadic.HNSchreier.card_HN])
+        Nat.card NativeSporadic.HN from rfl, CFSG.Sporadic.HN.card_HN])
     [(2, 14), (3, 6), (5, 6), (7, 1), (11, 1), (19, 1)]
     (by decide) (by decide) (by decide)
 
@@ -184,7 +185,7 @@ theorem leafAt_Ly
   leafAt_of_filter_empty (N := 51765179004000000)
     (fun _ => by
       rw [Nat.card_congr e.toEquiv, show Nat.card (NativeSporadic.Carrier .Ly) =
-        Nat.card NativeSporadic.Ly from rfl, Sporadic.Ly.card_Ly])
+        Nat.card NativeSporadic.Ly from rfl, CFSG.Sporadic.Ly.card_Ly'])
     [(2, 8), (3, 7), (5, 6), (7, 1), (11, 1), (31, 1), (37, 1), (67, 1)]
     (by decide) (by decide) (by decide)
 

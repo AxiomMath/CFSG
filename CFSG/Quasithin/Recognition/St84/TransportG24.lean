@@ -24,7 +24,7 @@ omit [Finite H] in
 private theorem pCoreOf_map_subgroupOf {U : Type} [Group U] {P : Subgroup H} {φ : ↥P →* U}
     (hφ : Function.Injective φ) {Y : Subgroup H} (hY : Y ≤ P) :
     pCoreOf 2 ((Y.subgroupOf P).map φ) = ((pCoreOf 2 Y).subgroupOf P).map φ := by
-  rw [pCoreOf_map_injective φ hφ, CFSG.Quasithin.H13.U3.GC137.pCoreOf_subgroupOf_eq hY]
+  rw [ASVolI.burnsideB46_pCoreOf_map φ hφ, RankThree.PartTwo.Sec18.pCoreOf_subgroupOf189 hY]
 
 omit [Finite H] in
 private theorem oTwoPrime_map_subgroupOf {U : Type} [Group U] {P : Subgroup H} {φ : ↥P →* U}
@@ -97,11 +97,11 @@ private theorem g24EdgeData_dictionary {L1 L2 S : Subgroup H}
     exact oTwoPrime_map_subgroupOf hφb hEb
   have dQ0 : (pCoreOf 2 (X.L 0)).map (f112E5 L1 L2 S).subtype =
       ((pCoreOf 2 Ea).subgroupOf Pa).map φa := by
-    rw [← pCoreOf_map_injective _ hj, dL0, pCoreOf_map_subgroupOf hφa hLa,
+    rw [← ASVolI.burnsideB46_pCoreOf_map _ hj, dL0, pCoreOf_map_subgroupOf hφa hLa,
       pCoreOf_oTwoPrime Ea]
   have dQ1 : (pCoreOf 2 (X.L 1)).map (f112E5 L1 L2 S).subtype =
       ((pCoreOf 2 Eb).subgroupOf Pb).map φb := by
-    rw [← pCoreOf_map_injective _ hj, dL1, pCoreOf_map_subgroupOf hφb hLb,
+    rw [← ASVolI.burnsideB46_pCoreOf_map _ hj, dL1, pCoreOf_map_subgroupOf hφb hLb,
       pCoreOf_oTwoPrime Eb]
   have dZ0 : (centerOf (pCoreOf 2 (X.L 0))).map (f112E5 L1 L2 S).subtype =
       ((centerOf (pCoreOf 2 Ea)).subgroupOf Pa).map φa := by
@@ -117,7 +117,7 @@ private theorem g24EdgeData_dictionary {L1 L2 S : Subgroup H}
       centerOf_map_eq_of_le hφa hLa]
   have dS : X.S.map (f112E5 L1 L2 S).subtype =
       ((S ⊓ f112saK L1 L2 S).subgroupOf Pa).map φa := by
-    rw [← pCoreOf_map_injective _ hj, hK, pCoreOf_map_subgroupOf hφa hKa,
+    rw [← ASVolI.burnsideB46_pCoreOf_map _ hj, hK, pCoreOf_map_subgroupOf hφa hKa,
       f112_pCoreOf_K_eq hF h1 h2]
   exact ⟨dL0, dL1, dQ0, dQ1, dZ0, dZ1, dCL0, dS⟩
 

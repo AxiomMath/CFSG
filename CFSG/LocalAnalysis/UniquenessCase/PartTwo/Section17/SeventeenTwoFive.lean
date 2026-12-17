@@ -76,7 +76,7 @@ private theorem exists_invariant_five {D : Data G} {Dsub X : Subgroup G} {q : �
     S.card_eq_multiplicity
   have hfac : (Nat.card K).factorization 5 = 2 := by
     rw [hKcard]
-    rw [Nat.factorization_mul (by positivity) (by positivity), Finsupp.add_apply]
+    rw [Nat.factorization_mul (by positivity) (by positivity), add_apply]
     rw [Nat.factorization_eq_zero_of_not_dvd (by
       intro h
       have h52 : (5 : ℕ) ∣ 2 := Nat.prime_five.dvd_of_dvd_pow h
@@ -235,7 +235,7 @@ theorem seventeen_two_five (D : Data G) (V₀ V : Subgroup G) (hV : Hyp125 D V�
     let : Fact q.Prime := ⟨hq.1⟩
     have : Fact (Nat.Prime 5) := ⟨by norm_num⟩
     obtain ⟨X, hX⟩ := CFSG.ABGLocalTools.exists_isSylowOf q D.M
-    have hXne : X ≠ ⊥ := CFSG.ABGTheoremB.V56.ne_bot_of_isSylowOf hq.1 hX hq.2
+    have hXne : X ≠ ⊥ := ABGTheoremB.Setting.ne_bot_of_isSylowOf_of_dvd_nc hq.1 hX hq.2
     obtain ⟨D', hD'M, hD'5, hD'nc, hD'exp, hD'class, hnormal', hD'card, -, hXND'⟩ :=
       exists_invariant_five (D := D) (Dsub := Dsub) (X := X) hq.1 hq2 hq5 hDM
         hDexp5 hDcard5 hnormal hX

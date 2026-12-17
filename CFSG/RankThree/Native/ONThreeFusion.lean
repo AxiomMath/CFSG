@@ -69,8 +69,8 @@ end Conj
 
 theorem factorization_card_ON :
     (Nat.card NativeSporadic.ON).factorization 3 = 4 := by
-  rw [CFSG.Sporadic.ON.card_ON, show (460815505920 : ℕ) = 3 ^ 4 * 5689080320 by norm_num,
-    Nat.factorization_mul (by norm_num) (by norm_num), Finsupp.add_apply,
+  rw [CFSG.Sporadic.ON.card_ON_eq, show (460815505920 : ℕ) = 3 ^ 4 * 5689080320 by norm_num,
+    Nat.factorization_mul (by norm_num) (by norm_num), add_apply,
     Nat.Prime.factorization_pow Nat.prime_three, Finsupp.single_eq_same,
     Nat.factorization_eq_zero_of_not_dvd (by norm_num)]
 
@@ -81,7 +81,7 @@ theorem onThree_fusion {x y : NativeSporadic.ON} (hx : orderOf x = 3) (hy : orde
     ∃ k : NativeSporadic.ON, k * x * k⁻¹ = y := by
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
   have : Finite NativeSporadic.ON :=
-    Nat.finite_of_card_ne_zero (by rw [CFSG.Sporadic.ON.card_ON]; norm_num)
+    Nat.finite_of_card_ne_zero (by rw [CFSG.Sporadic.ON.card_ON_eq]; norm_num)
   have h := Certificates.certificate9590
   unfold absCheck at h
   simp only [Bool.and_eq_true, decide_eq_true_eq] at h

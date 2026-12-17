@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenDefsB
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HNRecog.Harada.ExtraspecialCriterion
 public import CFSG.Quasithin.H13.AS91Sec8Prod
+import CFSG.Mathlib.GroupTheory.Coset.Card
 
 public section
 
@@ -12,31 +13,6 @@ open Subgroup
 open scoped commutatorElement Pointwise
 
 variable {G : Type} [Group G] [Finite G]
-
-private theorem s16c1G43_isElemAbelianOfRank_of_card {V : Type*} [Group V] [Finite V]
-    (hc : ∀ x y : V, x * y = y * x) (hsq : ∀ x : V, x * x = 1) {n : ℕ}
-    (hcard : Nat.card V = 2 ^ n) : CFSG.Quasithin.IsElemAbelianOfRank 2 n V := by
-  let _ : CommGroup V := { ‹Group V› with mul_comm := hc }
-  have h2 : ∀ x : Additive V, (2 : ℕ) • x = 0 := by
-    intro x
-    have : (2 : ℕ) • Additive.ofMul (Additive.toMul x) = Additive.ofMul (Additive.toMul x ^ 2) := by
-      rw [ofMul_pow]
-    have hx : Additive.ofMul (Additive.toMul x) = x := rfl
-    rw [hx] at this
-    rw [this, pow_two, hsq]
-    rfl
-  let _ : Module (ZMod 2) (Additive V) := AddCommGroup.zmodModule h2
-  have : Finite (Additive V) := inferInstanceAs (Finite V)
-  have : Module.Finite (ZMod 2) (Additive V) := Module.Finite.of_finite
-  let b := Module.finBasis (ZMod 2) (Additive V)
-  have hd : Module.finrank (ZMod 2) (Additive V) = n := by
-    have h := Module.natCard_eq_pow_finrank (K := ZMod 2) (V := Additive V)
-    have hcard' : Nat.card (Additive V) = 2 ^ n := hcard
-    rw [hcard', Nat.card_zmod] at h
-    exact (Nat.pow_right_injective le_rfl h).symm
-  let e : Additive V ≃ₗ[ZMod 2] (Fin n → ZMod 2) :=
-    b.equivFun.trans (LinearEquiv.funCongrLeft (ZMod 2) (ZMod 2) (finCongr hd.symm))
-  exact ⟨AddEquiv.toMultiplicativeRight e.toAddEquiv⟩
 
 theorem s16c1G43_extraspecial {K U B N : Subgroup G} (hUK : U ≤ K) (hBK : B ≤ K)
     (hKUB : ∀ k ∈ K, ∃ u ∈ U, ∃ b ∈ B, k = u * b)
@@ -63,7 +39,7 @@ theorem s16c1G43_extraspecial {K U B N : Subgroup G} (hUK : U ≤ K) (hBK : B �
       obtain ⟨u, hu, b, hb, hxub⟩ := hKUB x (by simpa using hx)
       exact ⟨u, hu, b, hb, hxub.symm⟩
   have hcardK : Nat.card ↥K = 512 := by
-    have h := CFSG.Quasithin.H13.AS91.card_mul_set_mul_card_inf U B
+    have h := card_mul_set_mul_card_inf U B
     rw [hUB, ← hN, hNc, hU, hB] at h
     have h' : Nat.card ↥K * 2 = 1024 := by simpa using h
     omega
@@ -168,7 +144,7 @@ theorem s16c1G43_extraspecial {K U B N : Subgroup G} (hUK : U ≤ K) (hBK : B �
     apply Subtype.ext
     exact hUsq (x : G) x.2
   have hUcard : Nat.card ↥U = 2 ^ (4 + 1) := by rw [hU]; norm_num
-  obtain ⟨e⟩ := s16c1G43_isElemAbelianOfRank_of_card hUab' hUsq' (n := 4 + 1) hUcard
+  obtain ⟨e⟩ := sixteenC8SpinStabS_isElemAbelianOfRank_of_card hUab' hUsq' (n := 4 + 1) hUcard
   exact ⟨(Subgroup.subgroupOfEquivOfLe hUK).trans e⟩
 
 end CFSG.LocalAnalysis.UniquenessCase.PartTwo

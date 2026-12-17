@@ -45,7 +45,7 @@ theorem a2l_centralDatum_of_embedding {K : Type} [Group K] {F : Type} [Field F] 
 theorem a2l_isFStar_of_two_u43 {K : Type} [Group K] [Finite K] (hq : IsQuasisimple K)
     (hZ : IsPGroup 2 ↥(center K)) (hc : Nat.card (center K) = 2)
     (hm : LieModel (K ⧸ center K) .PSU 4 3 1) : IsFStar K := by
-  have hO : pPrimeCore 2 K = ⊥ := HypA2.pPrimeCore_eq_bot_of_isQuasisimple hq hZ
+  have hO : pPrimeCore 2 K = ⊥ := GH74.GLS.C3.Layer1.P720c2.quasisimple_pPrimeCore_eq_bot hq hZ
   let e : K ⧸ pPrimeCore 2 K ≃* K :=
     (QuotientGroup.quotientMulEquivOfEq hO).trans QuotientGroup.quotientBot
   have hcen : (center (K ⧸ pPrimeCore 2 K)).map e.toMonoidHom = center K :=
@@ -60,7 +60,7 @@ theorem a2l_isFStar_of_two_u43 {K : Type} [Group K] [Finite K] (hq : IsQuasisimp
 theorem a2l_typU_of_not_inChev2 {K : Type} [Group K] [Finite K] (hq : IsQuasisimple K)
     (hZ : IsPGroup 2 ↥(center K)) (hS : FStarSimple (K ⧸ center K))
     (hI : ¬ GH74.GLS.InChev2 (K ⧸ center K)) : TypU K := by
-  have hO : pPrimeCore 2 K = ⊥ := HypA2.pPrimeCore_eq_bot_of_isQuasisimple hq hZ
+  have hO : pPrimeCore 2 K = ⊥ := GH74.GLS.C3.Layer1.P720c2.quasisimple_pPrimeCore_eq_bot hq hZ
   have hZs : Open.fusionZStar K = center K := HypA2.fusionZStar_eq_center_of_pPrimeCore_eq_bot hO
   let e : K ⧸ Open.fusionZStar K ≃* K ⧸ center K := QuotientGroup.quotientMulEquivOfEq hZs
   refine Or.inr (Or.inl ⟨3, Nat.prime_three, by norm_num, ?_, ?_⟩)
@@ -68,20 +68,6 @@ theorem a2l_typU_of_not_inChev2 {K : Type} [Group K] [Finite K] (hq : IsQuasisim
       (HypA2.isSimpleChevalleyOver_three_of_fStarSimple hS)
   · rw [HypA2.inChev2_congr e]
     exact hI
-
-private theorem false_of_card {S : Type} [Group S]
-    (hC : Nat.card S ∈ ({60, 168, 6048} : Finset ℕ) ∨ LieModel S .PSL 2 3 2 ∨
-      LieModel S .PSp 2 3 1) {c : ℕ} (hc : Nat.card S = c)
-    (hne : c ∉ ({60, 168, 6048, 360, 25920} : Finset ℕ)) : False := by
-  rcases hC with h | h | h
-  · exact hne (by rw [← hc]; simp only [Finset.mem_insert, Finset.mem_singleton] at h ⊢; omega)
-  · have h1 := GH74.card_of_lieModel_PSL (G := S) (n := 2) (p := 3) (f := 2) (by norm_num) h
-    have h2 : Nat.card S = 360 := by rw [h1]; decide
-    exact hne (by rw [← hc, h2]; decide)
-  · have h1 := GH74.card_of_lieModel_PSp (G := S) (n := 2) (p := 3) (f := 1) (by norm_num)
-      (by norm_num) h
-    have h2 : Nat.card S = 25920 := by rw [h1]; decide
-    exact hne (by rw [← hc, h2]; decide)
 
 theorem a2l_not_inChev2_psl43 (hC : HypA2.ChevOddInChev2) {S : Type} [Group S] [Finite S]
     (h : LieModel S .PSL 4 3 1) : ¬ GH74.GLS.InChev2 S := fun hI =>

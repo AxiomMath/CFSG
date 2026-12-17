@@ -6,6 +6,8 @@ public import CFSG.Quasithin.Vol2.Ch12Sec7Thm7
 public import CFSG.Quasithin.Vol2.Ch12Sec2OrbitHatA6
 public import CFSG.Quasithin.Vol2.GoldschmidtKGHatA6Six
 public import CFSG.Quasithin.Background.F420Orders
+import CFSG.Adapters.StatedClassicalUnitaryOrders
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
 
 public section
 
@@ -39,10 +41,6 @@ theorem dvd_card_quot_pCore {L V : Subgroup G} (h : HatA6Quot L V) {X : Type} [G
   have h135 : 135 ∣ Nat.card X * 2 ^ k := hcard ▸ (dvd_trans (by norm_num) h1080)
   exact (Nat.Coprime.pow_right _ (by norm_num)).dvd_of_dvd_mul_right h135
 
-theorem card_alternating_ne {n : ℕ} (h5 : 5 ≤ n) (h8 : n ≤ 8) :
-    Nat.card ↥(alternatingGroup (Fin n)) ≠ 1080 := by
-  interval_cases n <;> rw [nat_card_alternatingGroup, Nat.card_fin] <;> decide
-
 theorem card_eq_of_1222 (h1222 : Stmt12_2_2) {T L V : Subgroup G} (h : Hyp1271 G T L V) :
     IsMulCommutative ↥V ∧ Nat.card V = 2 ^ 6 ∧ T ≤ Subgroup.normalizer (V : Set G) := by
   have hy := h.hyp
@@ -71,7 +69,7 @@ theorem card_eq_of_1222 (h1222 : Stmt12_2_2) {T L V : Subgroup G} (h : Hyp1271 G
   · exfalso
     rcases hU with ⟨-, hU⟩ | ⟨h0, -⟩ | ⟨h0, -⟩ | ⟨h0, -⟩
     · have h135 := dvd_card_quot_pCore h.hatA6 (MulEquiv.refl _)
-      rw [F420.card_of_u33 hU] at h135
+      rw [StatedAPI.card_of_statedClassicalModel_psu_three_three hU] at h135
       exact absurd h135 (by decide)
     all_goals exact absurd h0 (by norm_num)
   · exact h64

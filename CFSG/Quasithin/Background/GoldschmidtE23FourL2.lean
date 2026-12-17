@@ -3,6 +3,7 @@ module
 public import CFSG.Quasithin.Background.GoldschmidtE23FourY0
 public import CFSG.Quasithin.Background.C126Defs
 public import CFSG.Quasithin.Background.C126Split
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
 
 public section
 
@@ -31,14 +32,14 @@ theorem sylow_baum_or_a5Case {H T V : Subgroup G} (hV : IsElemAbelian 2 V)
       rcases htype L hL with ⟨n, hn⟩ | hA
       · exact ⟨n, hn⟩
       · exact absurd ((C126.card_of_isL2Natural hn₀).symm.trans
-          ((hcardeq L hL).symm.trans (C126.card_of_isA5Module hA))) (C126.two_pow_mul_ne_120 n₀)
+          ((hcardeq L hL).symm.trans (GE23.card_isA5Module hA))) (two_pow_mul_ne_120 n₀)
     exact (h2 hall).2.2.1
   · right
     have hall : ∀ L ∈ I, IsA5Module L := by
       intro L hL
       rcases htype L hL with ⟨n, hn⟩ | hA
       · exact absurd ((C126.card_of_isL2Natural hn).symm.trans
-          ((hcardeq L hL).trans (C126.card_of_isA5Module hA₀))) (C126.two_pow_mul_ne_120 n)
+          ((hcardeq L hL).trans (GE23.card_isA5Module hA₀))) (two_pow_mul_ne_120 n)
       · exact hA
     exact ⟨hKJ, I, hfam', hall⟩
 

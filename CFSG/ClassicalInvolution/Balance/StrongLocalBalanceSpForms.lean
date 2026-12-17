@@ -14,19 +14,6 @@ open Matrix
 
 variable {F : Type} [Field F]
 
-theorem exists_form_eq_one {n : ℕ} {v : Fin n ⊕ Fin n → F} (hv : v ≠ 0) :
-    ∃ w, form v w = 1 := by
-  obtain ⟨a, ha⟩ : ∃ a, v a ≠ 0 := by
-    by_contra h
-    push Not at h
-    exact hv (funext h)
-  have hc : v a * sgn F a ≠ 0 := mul_ne_zero ha (sgn_ne_zero a)
-  refine ⟨(v a * sgn F a)⁻¹ • Pi.single (par a) 1, ?_⟩
-  rw [form_smul_right, form_single_right, par_par, inv_mul_cancel₀ hc]
-
-theorem form_neg_right {n : ℕ} (v a : Fin n ⊕ Fin n → F) : form v (-a) = -form v a := by
-  simp [form, Matrix.mulVec_neg]
-
 section Eigen
 
 variable {n : ℕ} {x : StatedSp n F}
@@ -67,7 +54,7 @@ theorem exists_eig_pair (h2 : (2 : F) ≠ 0) (hx : x * x = 1) {ε : F} (hε : ε
           = form (mat 2 F x *ᵥ (t + ε • (mat 2 F x *ᵥ t))) (mat 2 F x *ᵥ (mat 2 F x *ᵥ w₀)) :=
             (form_mulVec x _ _).symm
         _ = ε := by rw [hu1, hXX, form_smul_left, hw₀, mul_one]
-    rw [form_smul_right, form_add_right, form_smul_right, hw₀, hc]
+    rw [form_smul_right, HardMathSupport.Meierfrankenfeld.LieOdd.form_add_right, form_smul_right, hw₀, hc]
     have : (2 : F)⁻¹ * (1 + ε * ε) = 1 := by
       rw [hε]
       norm_num [h2]

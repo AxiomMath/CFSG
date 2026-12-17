@@ -2,6 +2,10 @@ module
 
 public import Certificates.Data.Kernel.F2TriSep
 public import CFSG.Certificates.Kernel.F2AlgRankSound
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Certificates.Kernel.SporSch.PairJ3FaithSound
+import CFSG.Shared.Certificates.Kernel.Co1BMulSound
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -14,20 +18,6 @@ open scoped Matrix
     Subalgebra (ZMod 2) (Matrix (Fin d) (Fin d) (ZMod 2)) :=
   Algebra.adjoin (ZMod 2) {X | ∃ g ∈ G, X = rowsMatrix d (unpackR d g)}
 
-theorem tsStrictB_eq (y : Nat) (k : Nat → Bool) : strictB y k = k y := by cases y <;> rfl
-
-theorem tsAndB_eq (a b : Bool) : CFSG.KLie.CT.andB a b = (a && b) := by cases a <;> rfl
-
-theorem tsOrB_eq (a b : Bool) : CFSG.KLie.CT.orB a b = (a || b) := by cases a <;> rfl
-
-theorem getL_mem_or : ∀ (L : List Nat) (o : Nat), getL 0 L o = 0 ∨ getL 0 L o ∈ L
-  | [], _ => Or.inl rfl
-  | a :: L, 0 => Or.inr List.mem_cons_self
-  | a :: L, o + 1 => by
-    rcases getL_mem_or L o with h | h
-    · exact Or.inl h
-    · exact Or.inr (List.mem_cons_of_mem a h)
-
 theorem unpackR_getElem? {d M i : Nat} (hi : i < d) : (unpackR d M)[i]? = some (rowF d M i) := by
   simp [unpackR, rowF_eq, hi]
 
@@ -35,28 +25,6 @@ theorem rowsMatrix_row (d M : Nat) (i : Fin d) :
     rowsMatrix d (unpackR d M) i = toVecD d (rowF d M i) := by
   funext j
   rw [rowsMatrix_apply, unpackR_getElem? i.isLt, Option.getD_some]
-
-theorem rowsMatrix_unpackR_zero (d : Nat) : rowsMatrix d (unpackR d 0) = 0 := by
-  ext i j
-  rw [rowsMatrix_row, rowF_eq, Nat.zero_div, Nat.zero_mod, toVecD_zero]
-  rfl
-
-theorem tsUnpackR_idF (d : Nat) : unpackR d (idF d) = CFSG.Sporadic.SmallF2.Native.idRows d := by
-  unfold unpackR CFSG.Sporadic.SmallF2.Native.idRows
-  congr 1
-  funext i
-  rw [← rowF_eq]
-  have hf : ∀ j < d, CFSG.KLie.CT.pw2 j < 2 ^ d := fun j hj => by
-    rw [show CFSG.KLie.CT.pw2 j = 2 ^ j from Nat.one_shiftLeft j]
-    exact Nat.pow_lt_pow_right (by omega) hj
-  rw [Nat.one_shiftLeft]
-  have := rowF_orN d (f := CFSG.KLie.CT.pw2) hf i.isLt
-  rw [show CFSG.KLie.CT.pw2 i.val = 2 ^ i.val from Nat.one_shiftLeft _] at this
-  exact this
-
-theorem rowsMatrix_mulW (d A B : Nat) :
-    rowsMatrix d (unpackR d (mulW d A B)) = rowsMatrix d (unpackR d A) * rowsMatrix d (unpackR d B) := by
-  rw [← mulRows_unpackW, rowsMatrix_mulRows]
 
 theorem algK_spec (d : Nat) (G : List Nat) {k : List Nat → Bool} :
     ∀ (tree : List (Nat × Nat)) (acc : List Nat), algK d G tree acc k = true →
@@ -66,29 +34,17 @@ theorem algK_spec (d : Nat) (G : List Nat) {k : List Nat → Bool} :
   | (o, g) :: tree, acc, h => by
     change strictB (mulW d (getL (nat_lit 0) G g) (getL (nat_lit 0) acc o))
       (fun M => algK d G tree (M :: acc) k) = true at h
-    rw [tsStrictB_eq] at h
+    rw [SurjK.Pf.strictB_m] at h
     obtain ⟨L, hk, hL⟩ := algK_spec d G tree _ h
     refine ⟨L, hk, fun P hacc h0 hstep => hL P ?_ h0 hstep⟩
     intro x hx
     rcases List.mem_cons.1 hx with rfl | hx
     · refine hstep _ _ ?_
-      rcases getL_mem_or acc o with he | he
+      rcases F2AlgRank.getL_zero_or_mem acc o with he | he
       · rw [he]
         exact h0
       · exact hacc _ he
     · exact hacc x hx
-
-theorem allN_spec' {n : Nat} {f : Nat → Bool} (h : CFSG.KLie.CT.allN n f = true) :
-    ∀ i < n, f i = true := by
-  induction n with
-  | zero => intro i hi; exact absurd hi (Nat.not_lt_zero i)
-  | succ n ih =>
-    change CFSG.KLie.CT.andB (f n) (CFSG.KLie.CT.allN n f) = true at h
-    rw [tsAndB_eq, Bool.and_eq_true] at h
-    intro i hi
-    rcases Nat.lt_succ_iff_lt_or_eq.1 hi with hi | rfl
-    · exact ih h.2 i hi
-    · exact h.1
 
 theorem rowF_xor (d a b i : Nat) : rowF d (a ^^^ b) i = rowF d a i ^^^ rowF d b i := by
   apply Nat.eq_of_testBit_eq
@@ -109,7 +65,7 @@ theorem selK_mem {d : Nat} {A : Subalgebra (ZMod 2) (Matrix (Fin d) (Fin d) (ZMo
       ∀ m, rowsMatrix d (unpackR d (selK L m)) ∈ A
   | [], _, _ => by
     change rowsMatrix d (unpackR d 0) ∈ A
-    rw [rowsMatrix_unpackR_zero]
+    rw [CFSG.KC.F2AlgRank.unpackR_mat_zero]
     exact Subalgebra.zero_mem _
   | M :: L, hL, m => by
     change rowsMatrix d (unpackR d (Nat.xor (Bool.rec (motive := fun _ => Nat) (nat_lit 0) M
@@ -118,7 +74,7 @@ theorem selK_mem {d : Nat} {A : Subalgebra (ZMod 2) (Matrix (Fin d) (Fin d) (ZMo
     refine Subalgebra.add_mem _ ?_ (selK_mem (fun x hx => hL x (List.mem_cons_of_mem M hx)) _)
     cases CFSG.KLie.CT.bit m (nat_lit 0)
     · change rowsMatrix d (unpackR d 0) ∈ A
-      rw [rowsMatrix_unpackR_zero]
+      rw [CFSG.KC.F2AlgRank.unpackR_mat_zero]
       exact Subalgebra.zero_mem _
     · exact hL M List.mem_cons_self
 
@@ -135,8 +91,8 @@ theorem rowF_outerK {d t f : Nat} (hf : f < 2 ^ d) {i : Nat} (hi : i < d) :
 theorem colsK_spec {d NT w k : Nat} (h : colsK d NT w k = true) :
     ∀ c < d, k ≤ c → rowF d NT c = 0 ∨ rowF d NT c = w := by
   intro c hc hkc
-  have := allN_spec' h c hc
-  simp only [tsOrB_eq, tsStrictB_eq, Bool.or_eq_true, Nat.blt_eq, Nat.beq_eq] at this
+  have := Co1F2.ctAllN_spec h c hc
+  simp only [HeAutK.oB_eq, SurjK.Pf.strictB_m, Bool.or_eq_true, Nat.blt_eq, Nat.beq_eq] at this
   rcases this with h1 | h1
   · omega
   · exact h1
@@ -170,23 +126,23 @@ theorem triK_facts {d : Nat} {G : List Nat} {tree : List (Nat × Nat)} {masks ts
       rowsMatrix d (unpackR d Dm) *ᵥ toVecD d (2 ^ (d - 1)) = toVecD d w := by
   unfold triK at h
   obtain ⟨L, hk, hL⟩ := algK_spec d G tree [idF d] h
-  simp only [tsAndB_eq, Bool.and_eq_true, Nat.beq_eq] at hk
+  simp only [CertificateChecks.KernelCo1B.andB_eq_and, Bool.and_eq_true, Nat.beq_eq] at hk
   obtain ⟨hall, hinv, hcol⟩ := hk
   have hLalg : ∀ x ∈ L, rowsMatrix d (unpackR d x) ∈ genAlg d G := by
     refine hL (fun x => rowsMatrix d (unpackR d x) ∈ genAlg d G) ?_ ?_ ?_
     · intro x hx
-      rw [List.mem_singleton.1 hx, tsUnpackR_idF, rowsMatrix_idRows]
+      rw [List.mem_singleton.1 hx, SurjSeed.unpackR_idF_gen, rowsMatrix_idRows]
       exact Subalgebra.one_mem _
-    · rw [rowsMatrix_unpackR_zero]
+    · rw [CFSG.KC.F2AlgRank.unpackR_mat_zero]
       exact Subalgebra.zero_mem _
     · intro g x hx
-      rw [rowsMatrix_mulW]
+      rw [CFSG.KC.F2AlgRank.unpackR_mat_mulW]
       refine Subalgebra.mul_mem _ ?_ hx
-      rcases getL_mem_or G g with h0 | h1
-      · rw [h0, rowsMatrix_unpackR_zero]
+      rcases F2AlgRank.getL_zero_or_mem G g with h0 | h1
+      · rw [h0, CFSG.KC.F2AlgRank.unpackR_mat_zero]
         exact Subalgebra.zero_mem _
       · exact Algebra.subset_adjoin ⟨_, h1, rfl⟩
-  have hallk := allN_spec' hall
+  have hallk := Co1F2.ctAllN_spec hall
   refine ⟨fun k => rowsMatrix d (unpackR d (selK L (getL 0 masks k))),
     fun k => rowsMatrix d (unpackR d (Nat.xor (selK L (getL 0 masks k))
       (outerK d (getL 0 ts k) (rowF d F (k + 1))))),
@@ -199,30 +155,19 @@ theorem triK_facts {d : Nat} {G : List Nat} {tree : List (Nat × Nat)} {masks ts
     · simp [toVecD_zero]
     · simp
   · have hc' := hallk k (by omega)
-    simp only [tsStrictB_eq] at hc'
+    simp only [SurjK.Pf.strictB_m] at hc'
     have hcc := colsK_spec hc' c.val c.isLt hc
-    rw [Matrix.mulVec_mulVec, ← rowsMatrix_mulW, single_eq_toVecD, mulVec_toVecD_pow]
+    rw [Matrix.mulVec_mulVec, ← CFSG.KC.F2AlgRank.unpackR_mat_mulW, single_eq_toVecD, mulVec_toVecD_pow]
     rcases hcc with h0 | h1
     · rw [h0, toVecD_zero]
       exact Submodule.zero_mem _
     · rw [h1]
       exact Submodule.mem_span_singleton_self _
-  · rw [← rowsMatrix_mulW, hinv, tsUnpackR_idF, rowsMatrix_idRows]
+  · rw [← CFSG.KC.F2AlgRank.unpackR_mat_mulW, hinv, SurjSeed.unpackR_idF_gen, rowsMatrix_idRows]
   · rw [rowsMatrix_mulVec, transposeRows_unpackR, vecMulN_unpackR, ← hcol]
     congr 2
     change 2 ^ (d - 1) = 1 <<< Nat.pred d
     rw [Nat.one_shiftLeft, Nat.pred_eq_sub_one]
-
-theorem add_self_vec {d : Nat} (u : Fin d → ZMod 2) : u + u = 0 := by
-  funext i
-  simp only [Pi.add_apply, Pi.zero_apply]
-  generalize u i = a
-  revert a
-  decide
-
-theorem eq_zero_of_ne_one {a : ZMod 2} (h : a ≠ 1) : a = 0 := by
-  revert a
-  decide
 
 theorem triK_sound {d : Nat} {G : List Nat} {tree : List (Nat × Nat)} {masks ts : List Nat}
     {F Dm w : Nat} (h : triK d G tree masks ts F Dm w = true)
@@ -316,13 +261,13 @@ theorem vregK_spec (d : Nat) (GT : List Nat) {k : List Nat → Bool} :
   | (o, g) :: tree, acc, h => by
     change strictB (vmF d (getL (nat_lit 0) GT g) (getL (nat_lit 0) acc o))
       (fun v => vregK d GT tree (v :: acc) k) = true at h
-    rw [tsStrictB_eq] at h
+    rw [SurjK.Pf.strictB_m] at h
     obtain ⟨L, hk, hL⟩ := vregK_spec d GT tree _ h
     refine ⟨L, hk, fun P hacc h0 hstep => hL P ?_ h0 hstep⟩
     intro x hx
     rcases List.mem_cons.1 hx with rfl | hx
     · refine hstep _ _ ?_
-      rcases getL_mem_or acc o with he | he
+      rcases F2AlgRank.getL_zero_or_mem acc o with he | he
       · rw [he]
         exact h0
       · exact hacc _ he
@@ -336,10 +281,6 @@ theorem getL_trL : ∀ (d : Nat) (G : List Nat) (g : Nat),
     rcases getL_trL d G g with h | ⟨g', hg', h⟩
     · exact Or.inl h
     · exact Or.inr ⟨g', List.mem_cons_of_mem a hg', h⟩
-
-theorem toVecD_vmF (d M x : Nat) :
-    toVecD d (vmF d M x) = toVecD d x ᵥ* rowsMatrix d (unpackR d M) := by
-  rw [← vecMulN_unpackR, toVecD_vecMulN]
 
 theorem toVecD_vmF_trK (d g x : Nat) :
     toVecD d (vmF d (trK d g) x) = rowsMatrix d (unpackR d g) *ᵥ toVecD d x := by
@@ -371,10 +312,6 @@ theorem rowF_packL {d : Nat} : ∀ {L : List Nat}, (∀ x ∈ L, x < 2 ^ d) → 
       rowF_packL (fun y hy => hL y (List.mem_cons_of_mem x hy)) i (by simpa using hi)]
     rfl
 
-theorem lenL_eq : ∀ L : List Nat, lenL L = L.length
-  | [] => rfl
-  | _ :: L => congrArg Nat.succ (lenL_eq L)
-
 theorem spinK_facts {d : Nat} {G : List Nat} {tree : List (Nat × Nat)} {v e Ri : Nat}
     (h : spinK d G tree v e Ri = true) :
     ∃ R : Matrix (Fin d) (Fin d) (ZMod 2), R * rowsMatrix d (unpackR d Ri) = 1 ∧
@@ -383,7 +320,7 @@ theorem spinK_facts {d : Nat} {G : List Nat} {tree : List (Nat × Nat)} {v e Ri 
         (∀ g ∈ G, ∀ u ∈ U, rowsMatrix d (unpackR d g) *ᵥ u ∈ U) → toVecD d v ∈ U →
         ∀ i : Fin d, i.val ≠ 0 → R i ∈ U := by
   unfold spinK at h
-  simp only [tsAndB_eq, Bool.and_eq_true, Nat.blt_eq] at h
+  simp only [CertificateChecks.KernelCo1B.andB_eq_and, Bool.and_eq_true, Nat.blt_eq] at h
   obtain ⟨hv, he, hreg⟩ := h
   have hv' : v < 2 ^ d := by
     rw [show CFSG.KLie.CT.pw2 d = 2 ^ d from Nat.one_shiftLeft d] at hv
@@ -392,7 +329,7 @@ theorem spinK_facts {d : Nat} {G : List Nat} {tree : List (Nat × Nat)} {v e Ri 
     rw [show CFSG.KLie.CT.pw2 d = 2 ^ d from Nat.one_shiftLeft d] at he
     exact he
   obtain ⟨L, hk, hL⟩ := vregK_spec d (trL d G) tree [v] hreg
-  simp only [Bool.and_eq_true, Nat.beq_eq, lenL_eq] at hk
+  simp only [Bool.and_eq_true, Nat.beq_eq, Co1Sub.lenL_eq_length] at hk
   obtain ⟨hlen, hinv⟩ := hk
   rw [Nat.pred_eq_sub_one] at hlen
   have hlt : ∀ x ∈ L, x < 2 ^ d := hL (fun x => x < 2 ^ d)
@@ -404,14 +341,14 @@ theorem spinK_facts {d : Nat} {G : List Nat} {tree : List (Nat × Nat)} {v e Ri 
     · exact he'
     · exact hlt x hx
   refine ⟨rowsMatrix d (unpackR d (packL d (e :: L))), ?_, fun hd => ?_, fun U hG hvU i hi => ?_⟩
-  · rw [← rowsMatrix_mulRows, mulRows_unpackW, hinv, tsUnpackR_idF, rowsMatrix_idRows]
+  · rw [← rowsMatrix_mulRows, mulRows_unpackW, hinv, SurjSeed.unpackR_idF_gen, rowsMatrix_idRows]
   · rw [rowsMatrix_row, rowF_packL hlt' 0 (by simp)]
     rfl
   · have hU : ∀ x ∈ L, toVecD d x ∈ U := hL (fun x => toVecD d x ∈ U)
       (fun x hx => by rw [List.mem_singleton.1 hx]; exact hvU) (by rw [toVecD_zero]; exact U.zero_mem)
       (fun g x hx => by
         rcases getL_trL d G g with h0 | ⟨g', hg', h1⟩
-        · rw [h0, toVecD_vmF, rowsMatrix_unpackR_zero, Matrix.vecMul_zero]
+        · rw [h0, Local3K.vec_vmF, CFSG.KC.F2AlgRank.unpackR_mat_zero, Matrix.vecMul_zero]
           exact U.zero_mem
         · rw [h1, toVecD_vmF_trK]
           exact hG g' hg' _ hx)
@@ -443,7 +380,7 @@ theorem spinK_sound {d : Nat} {G : List Nat} {tree : List (Nat × Nat)} {v e Ri 
   rw [h0 hd] at hs
   refine ⟨c ⟨0, hd⟩, ?_⟩
   have e : x + c ⟨0, hd⟩ • toVecD d e = ∑ i ∈ Finset.univ.erase ⟨0, hd⟩, c i • R i := by
-    rw [hx, hsum, ← hs, add_right_comm, add_self_vec, zero_add]
+    rw [hx, hsum, ← hs, add_right_comm, inv_add_self_fin, zero_add]
   rw [e]
   refine Submodule.sum_mem _ fun i hi => U.smul_mem _ (hU U hG hv i fun h => ?_)
   exact Finset.ne_of_mem_erase hi (Fin.ext h)

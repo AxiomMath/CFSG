@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.StandardType.GGSixBstarE6ThreeSubgroupConj
 public import CFSG.LocalAnalysis.StandardType.GGSixBstarE6ThreeIndex
 public import CFSG.LocalAnalysis.StandardType.GGSixBstarE6ThreeHyperplane
 public import CFSG.LocalAnalysis.StandardType.GGSixLayerFactsExcSixEToral
+import CFSG.Shared.Mathlib.GroupTheory.Perm.Cycle.Type_2
 
 public section
 

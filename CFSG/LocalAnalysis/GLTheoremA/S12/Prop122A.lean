@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.GLTheoremA.S12.Inputs122
 public import CFSG.LocalAnalysis.GLTheoremA.S6.Lemma6364Aux
 public import CFSG.LocalAnalysis.GLTheoremA.S10.Bridge
+import CFSG.Shared.LocalAnalysis.StandardType.GGOneFiveDefs_3
 
 public section
 
@@ -12,12 +13,6 @@ open CFSG.Open CFSG.Yardstones.Md0ec50421ce4 CFSG.LocalAnalysis.GLTheoremB
 open CFSG.HardMathSupport.Solomon.UniquenessMaximal
 open CFSG.LocalAnalysis.GLTheoremA.S10
 open scoped commutatorElement
-
-theorem catalogIs_or {S : Type} [Group S] {Q R : TauCeti.CFSGIndex → Prop} (h : catalogIs S fun i => Q i ∨ R i) :
-    catalogIs S Q ∨ catalogIs S R := by
-  obtain ⟨i, hi | hi, f⟩ := h
-  · exact Or.inl ⟨i, hi, f⟩
-  · exact Or.inr ⟨i, hi, f⟩
 
 namespace NbrCfg
 
@@ -46,10 +41,10 @@ theorem y_not_mem (h : NbrCfg G m p B x L D K y J) : y ∉ Subgroup.zpowers x :=
 
 theorem B_le_cy (h : NbrCfg G m p B x L D K y J) : B ≤ Subgroup.centralizer ({y} : Set G) := fun b hb => by
   rw [Subgroup.mem_centralizer_singleton_iff]
-  exact isElemAbelian_commute h.cfg.tri.bmax.1 hb h.yB
+  exact RankThreeUC.S15.tiPair_comm h.cfg.tri.bmax.1 hb h.yB
 
 theorem pRank_B (h : NbrCfg G m p B x L D K y J) : CFSG.Open.pRank p B = m :=
-  L6364.pRank_eq_of_card h.cfg.prime h.cfg.tri.bmax.1 h.cfg.card_B
+  KD264Lie.X2E6.pRank_eq_of_card_eq h.cfg.prime h.cfg.tri.bmax.1 h.cfg.card_B
 
 theorem two_le_index (h : NbrCfg G m p B x L D K y J) (hin : CommonInputs G p) :
     p ^ 2 * Nat.card ↥(B ⊓ centModSubgroup p K) ≤ Nat.card B := by
@@ -61,9 +56,6 @@ end NbrCfg
 namespace S12
 
 variable {G : Type} [Group G] [Finite G] {m p : ℕ} {B : Subgroup G} {x : G} {L D K : Subgroup G} {y : G} {J : Subgroup G}
-
-theorem twoRank_le_top {q : ℕ} (hq : q.Prime) (X : Subgroup G) : GLATwoLocalRank q ↥X ≤ GLATwoLocalRank q G :=
-  CFSG.HardMathSupport.Solomon.LocalBalance.glaTwoLocalRank_subgroup_le hq X
 
 theorem pcomp_mem_family (hp : p.Prime) {y : G} {M : Subgroup G}
     (hM : GLAPComponent p (Subgroup.centralizer ({y} : Set G)) M)
@@ -119,7 +111,7 @@ theorem ky_eq_J (h : NbrCfg G m p B x L D K y J) (hin : Inputs122 G p) : Ky p K 
     h.cfg.tri.bmax.1 h.B_le_cy hrank h.J_comp h.cfg.tri.mem hxJ hK' (std_chev2 h.cfg hcom) (std_inner h.cfg hcom)
     (h.two_le_index hcom)
   subst hp3
-  rcases catalogIs_or hcat with hl3 | hA6
+  rcases KSubT.catalogIs_or hcat with hl3 | hA6
   ·
     have hyL : y ∈ Subgroup.normalizer (L : Set G) := h.cfg.tri.norm h.yB
     have hy3 : y ^ 3 = 1 := h.cfg.elem.2 y h.y_mem_D

@@ -132,7 +132,7 @@ theorem nonempty_oIsoBlock_equiv_det (hK : ringChar K ≠ 2) {I : Finset (Fin d)
     (hI4 : I.card = 4) (hIc : Iᶜ.Nonempty) (hq : ¬ IsQuasisimple (blockP K hw I)) :
     Nonempty (oIsoBlock K hw I ≃* DeterminantIsometries K) := by
   have h2 : (2 : K) ≠ 0 := Ring.two_ne_zero hK
-  have hodd' : Odd (Nat.card K) := CatalogueBLinearHigherB.odd_card_of_ringChar_ne_two K hK
+  have hodd' : Odd (Nat.card K) := Semidihedral.ProjectiveSL2Cover.odd_card_of_odd_characteristic K hK
   obtain ⟨eP⟩ := nonempty_projBlock_equiv hw h2 hIc (le_refl (omegaI hw I))
   rw [← blockP_eq_projBlock] at eP
   have hq' : ¬ IsQuasisimple (Burgoyne.C.omegaR (diagGL (wRes_ne_zero hw I))) := fun h =>

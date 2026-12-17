@@ -24,9 +24,6 @@ theorem mem_orbit_iff_isConj
 @[expose] noncomputable def ptD23 : Fin 31671 ≃ D23 :=
   ptEquiv.trans (Equiv.subtypeEquivRight mem_orbit_iff_isConj)
 
-theorem ptD23_val
-    (i : Fin 31671) : (ptD23 i : J) = conjPt i.val := rfl
-
 @[expose] noncomputable def trRoot :
     Set D23 := ptD23 '' {k | k.val ∈ trData}
 

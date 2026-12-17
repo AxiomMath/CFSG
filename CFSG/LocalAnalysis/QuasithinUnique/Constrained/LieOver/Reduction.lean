@@ -46,8 +46,8 @@ theorem asLieTwo_of_gaps
     (hT : PSUTorusOvergroup) :
     AsLieTwoOvergroups ∧ AsLieTwoSylowAut :=
   asLieTwo_of_open (asLieTwoPSUGe4_of_gaps (psuCover_of_torus hT) (psu42SylowFacts_of_torus hT))
-    (asLieTwoAt_pOmegaPlus_of_gaps pOmegaPlusCover_holds pOmegaPlusCharTwo_holds
-      pOmegaPlusCoatom_holds)
+    (asLieTwoAt_pOmegaPlus_of_gaps CFSG.Quasithin.LieOver.lj_cover_holds pOmegaPlusCharTwo_holds
+      CFSG.Quasithin.LieOver.lj_coatom_holds)
     (asLieTwoAt_pOmegaMinus_of_gaps pOmegaMinusCover_holds pOmegaMinusCharTwo_holds
       pOmegaMinusCoatom_holds)
 

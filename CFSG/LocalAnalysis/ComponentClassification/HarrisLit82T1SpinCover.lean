@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.ComponentClassification.HarrisLit82T1Spin412
 public import CFSG.LocalAnalysis.ComponentClassification.HarrisLit35AltPermIm
 public import CFSG.LieType.Steinberg.CentralExt.POmegaOddMultiplier
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public noncomputable section
 
@@ -71,31 +73,6 @@ section Transport
 
 variable {A B : Type} [Group A] [Group B] (e : A ≃* B)
 
-theorem map_centralizer_singleton_mulEquiv (t : A) :
-    (centralizer ({t} : Set A)).map e.toMonoidHom = centralizer {e t} := by
-  ext x
-  obtain ⟨y, rfl⟩ := e.surjective x
-  rw [mem_map_equiv, MulEquiv.symm_apply_apply, mem_centralizer_singleton_iff,
-    mem_centralizer_singleton_iff, commute_map_iff e.injective]
-
-theorem mem_center_mulEquiv_iff (x : A) : e x ∈ center B ↔ x ∈ center A := by
-  rw [mem_center_iff, mem_center_iff]
-  constructor
-  · intro h g
-    apply e.injective
-    rw [map_mul, map_mul]
-    exact h (e g)
-  · intro h g
-    obtain ⟨g, rfl⟩ := e.surjective g
-    rw [← map_mul, ← map_mul, h g]
-
-theorem map_center_map_mulEquiv (J : Subgroup A) :
-    (center ↥(J.map e.toMonoidHom)).map (J.map e.toMonoidHom).subtype =
-      ((center ↥J).map J.subtype).map e.toMonoidHom := by
-  set eJ := J.equivMapOfInjective e.toMonoidHom e.injective with heJ
-  rw [← map_center_eq eJ, map_map, map_map]
-  exact congrArg (fun φ : ↥J →* B => (center ↥J).map φ) (MonoidHom.ext fun _ => rfl)
-
 @[expose] def Lemma412Concl (q : ℕ) (X : Type) [Group X] : Prop :=
   ∃ z : X, orderOf z = 2 ∧ center X = zpowers z ∧
     ∃ (t : X) (J₁ J₂ : Subgroup X), orderOf t = 2 ∧ t ∉ center X ∧
@@ -118,9 +95,9 @@ theorem Lemma412Concl.map {q : ℕ} (h : Lemma412Concl q A) : Lemma412Concl q B 
     isSLTwoOver_map_mulEquiv e hs₁, isSLTwoOver_map_mulEquiv e hs₂, ?_, ?_⟩
   · rw [← map_center_eq e, hZ]
     exact MonoidHom.map_zpowers _ z
-  · rw [← map_centralizer_singleton_mulEquiv e t]
+  · rw [← lmap_centralizer e t]
     exact L35.isTwoComponentIn_map_of_injective _ e.injective hJ₁
-  · rw [← map_centralizer_singleton_mulEquiv e t]
+  · rw [← lmap_centralizer e t]
     exact L35.isTwoComponentIn_map_of_injective _ e.injective hJ₂
   · rw [map_center_map_mulEquiv, hc₁, MonoidHom.map_zpowers]
     rfl

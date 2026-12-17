@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.ComponentInitial.UnitaryHigherAbelianNormalizer
 public import CFSG.LocalAnalysis.ComponentInitial.FieldFiniteAutomorphism
 public import CFSG.Open.LocalVocabulary
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -94,13 +96,6 @@ theorem conj_mem_of_forall_inv_conj_mem [Finite G] {H : Subgroup G} {y : G}
   rw [← hw']
   simp [mul_assoc]
 
-theorem mem_normalizer_of_forall_inv_conj_mem [Finite G] {H : Subgroup G} {y : G}
-    (hy : ∀ v ∈ H, y⁻¹ * v * y ∈ H) : y ∈ Subgroup.normalizer (H : Set G) := by
-  rw [Subgroup.mem_normalizer_iff]
-  intro h
-  refine ⟨fun hh => conj_mem_of_forall_inv_conj_mem hy hh, fun hh => ?_⟩
-  simpa [mul_assoc] using hy _ hh
-
 end Group
 
 open CFSG.Open in
@@ -131,7 +126,7 @@ theorem exists_two_pow_conj_eq {G : Type*} [Group G] [Finite G] {Q X : Subgroup 
     intro h
     refine ⟨fun hh => by simpa using hXQ x⁻¹ (X.inv_mem hx) h hh, fun hh => ?_⟩
     simpa [mul_assoc] using hXQ x hx _ hh
-  have hyN : y ∈ N := mem_normalizer_of_forall_inv_conj_mem hyQ
+  have hyN : y ∈ N := StandardType.mem_normalizer_of_forall_conj_mem hyQ
   let ρ : N →* LinearMap.GeneralLinearGroup (ZMod 2) (Additive Q) :=
     (mulAutGL 2 Q).comp Q.normalizerMonoidHom
   have hρ : ∀ (n : N) (v : Additive Q),

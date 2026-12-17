@@ -1,6 +1,7 @@
 module
 
 public import CFSG.OddTranspositions.TheoremTwo.PropFourSeven.Labelling
+import CFSG.Mathlib.Algebra.Group.Basic
 
 public section
 
@@ -27,11 +28,6 @@ theorem exists_transposition_commute_both {σ₁ σ₂ : Perm (Fin 5)} (h₁ : �
   obtain ⟨e, f, hef, h1, h2, h3, h4⟩ :=
     exists_swap_commute_both_fin5 a b c d hab hcd (fun hne hc => h ⟨hne, hc⟩)
   exact ⟨swap e f, ⟨e, f, hef, rfl⟩, h1, h2, h3, h4⟩
-
-omit [Finite G] in
-theorem mem_blockClass_trans {α β γ : Set G} (hβ : β ∈ blockClass α) (hγ : γ ∈ blockClass β) :
-    γ ∈ blockClass α :=
-  mem_blockClass_of_mem_blockClass (mem_blockClass_comm.mp hβ) hγ
 
 omit [Finite G] in
 theorem exists_labelling_of_mem_blockClass (hN : IsNormalSet D) {α : Set G}
@@ -104,9 +100,9 @@ theorem image_conj_Phi (hN : IsNormalSet D) (g : G) (θ : Set G) (x : G) :
   rw [mem_Phi_conj_iff hN g]
   constructor
   · rintro ⟨z, hz, rfl⟩
-    simpa only [conj_conj_inv] using hz
+    simpa only [conj_cancel_left] using hz
   · intro hy
-    exact ⟨g⁻¹ * y * g, hy, conj_inv_conj g y⟩
+    exact ⟨g⁻¹ * y * g, hy, conj_cancel g y⟩
 
 omit [Finite G] in
 theorem Phi_subset (ε : Set G) (x : G) : Phi D ε x ⊆ D := by
@@ -180,7 +176,7 @@ theorem exists_mem_Phi_not_mem (hN : IsNormalSet D) {α : Set G} (hα : IsBlock 
   have hL₀ := hL.conj hN g
   refine ⟨g * y * g⁻¹, (hL₀.mem_Phi_iff (subset_DalphaStar hαε hu)).mpr
     ⟨subset_DalphaStar hgθ' ⟨y, hy, rfl⟩, ?_⟩, ?_⟩
-  · simp only [conj_conj_inv]
+  · simp only [conj_cancel_left]
     exact hlab _ ⟨u, hu, by simp⟩ y hy
   · intro hz
     have hcl : (fun x => g * x * g⁻¹) '' θ' ∈ blockClass α := mem_blockClass_trans hg.1 hgθ'.1

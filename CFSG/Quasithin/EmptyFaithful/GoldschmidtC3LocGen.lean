@@ -5,6 +5,8 @@ public import CFSG.Fischer.Classification.Recognition.PSU6
 public import CFSG.LocalAnalysis.QuasithinUnique.Ch1.L239ListedBasic
 public import CFSG.LocalAnalysis.RankTwoShapes.UnitaryFour.Bridge
 public import CFSG.Quasithin.EmptyFaithful.S151ZD
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
 
 public section
 
@@ -17,23 +19,6 @@ namespace GoldC3
 open CFSG.QuasithinUnique.Vol2Native.L239 (HasChi0Block isChi0Block_of_isChi0Block_sup)
 
 variable {G : Type} [Group G]
-
-theorem eq_or_eq_of_card_three [Finite G] {B K P : Subgroup G} (hBK : B ≤ K) (hKP : K ≤ P)
-    (hcard : Nat.card P = 3 * Nat.card B) : K = B ∨ K = P := by
-  have h1 : Nat.card B ∣ Nat.card K := Subgroup.card_dvd_of_le hBK
-  have h2 : Nat.card K ∣ Nat.card P := Subgroup.card_dvd_of_le hKP
-  have hBpos : 0 < Nat.card B := Nat.card_pos
-  obtain ⟨d, hd⟩ := h1
-  have hd3 : d ∣ 3 := by
-    rw [hcard, hd, mul_comm 3] at h2
-    exact Nat.dvd_of_mul_dvd_mul_left hBpos h2
-  rcases (Nat.dvd_prime Nat.prime_three).1 hd3 with h | h
-  · left
-    subst h
-    exact (Subgroup.eq_of_le_of_card_ge hBK (by rw [hd]; omega)).symm
-  · right
-    subst h
-    exact Subgroup.eq_of_le_of_card_ge hKP (by rw [hcard, hd]; omega)
 
 theorem sMin_of_card_three [Finite G] {L S P : Subgroup G} (hPL : P ≤ L) (hBP : S ⊓ L ≤ P)
     (hcard : Nat.card P = 3 * Nat.card (S ⊓ L : Subgroup G))
@@ -78,23 +63,6 @@ theorem not_c126Third_of_not_hasChi0Block {P S : Subgroup G} (hS2 : IsPGroup 2 S
   rintro ⟨r, K, hr, hK, -⟩
   exact hP ⟨K ⟨0, hr⟩, isChi0Block_of_isChi0Block_sup hS2 hSP (hK ⟨0, hr⟩).1⟩
 
-theorem le_normalizer_inf {L S : Subgroup G} (hSN : S ≤ Subgroup.normalizer (L : Set G)) :
-    S ≤ Subgroup.normalizer ((S ⊓ L : Subgroup G) : Set G) := by
-  intro s hs
-  rw [Subgroup.mem_normalizer_iff]
-  intro x
-  have hsL := Subgroup.mem_normalizer_iff.1 (hSN hs)
-  have hsL' := Subgroup.mem_normalizer_iff.1 (hSN (S.inv_mem hs))
-  constructor
-  · rintro ⟨hxS, hxL⟩
-    exact ⟨S.mul_mem (S.mul_mem hs hxS) (S.inv_mem hs), (hsL x).1 hxL⟩
-  · rintro ⟨hxS, hxL⟩
-    have h1 : s⁻¹ * (s * x * s⁻¹) * s ∈ S := S.mul_mem (S.mul_mem (S.inv_mem hs) hxS) hs
-    have h2 := (hsL' (s * x * s⁻¹)).1 hxL
-    refine ⟨?_, ?_⟩
-    · simpa [mul_assoc] using h1
-    · simpa [mul_assoc] using h2
-
 theorem exists_conj_of_odd_out {L S : Subgroup G} (hS2 : IsPGroup 2 S)
     (hSN : S ≤ Subgroup.normalizer (L : Set G))
     (hout : ∀ α : MulAut ↥L, (∃ a : ℕ, α ^ 2 ^ a = 1) → ∃ g : ↥L, ∀ x, α x = g * x * g⁻¹)
@@ -131,7 +99,7 @@ theorem normalizer_le_of_odd_out {L S : Subgroup G} (hS2 : IsPGroup 2 S)
     intro s hs
     obtain ⟨g, hgL, hconj, a, ha⟩ := exists_conj_of_odd_out hS2 hSN hout hZ hs
     have hgN : g ∈ Subgroup.normalizer ((S ⊓ L : Subgroup G) : Set G) :=
-      A38c8.mem_normalizer_of_conj_eq_on_le inf_le_right hgL hconj (le_normalizer_inf hSN hs)
+      A38c8.mem_normalizer_of_conj_eq_on_le inf_le_right hgL hconj (le_normalizer_inf_left hSN hs)
     have hz2 : IsPGroup 2 (Subgroup.zpowers g) := by
       have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
       obtain ⟨j, -, hjn⟩ := (Nat.dvd_prime_pow Nat.prime_two).1 (orderOf_dvd_of_pow_eq_one ha)

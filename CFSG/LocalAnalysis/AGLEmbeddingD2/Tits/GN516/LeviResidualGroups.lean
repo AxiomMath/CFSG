@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.Tits.GN516.LeviResidual
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.Tits.MsideParabolicEscape.MinParSuzuki
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.Tits.MsideParabolicEscape.MinParTwoMap
+import CFSG.Mathlib.GroupTheory.Nilpotent.LowerCentralSeries
+import CFSG.Shared.CharacterTheory.Burnside
 
 public section
 
@@ -37,7 +39,7 @@ theorem TwoParSolv.exists_of_equiv [Finite S'] (e : S ≃* S') {T P₁ P₂ : Su
     (h : TwoParSolv S T P₁ P₂) {T' : Subgroup S'} (hT' : IsSylowTwoOf T' ⊤) :
     ∃ P₁' P₂' : Subgroup S', TwoParSolv S' T' P₁' P₂' := by
   have h1 := h.map e
-  obtain ⟨g, hg⟩ := exists_conj_of_sylowTwo h1.tp.sylow hT'
+  obtain ⟨g, hg⟩ := Quasithin.H13.L32A.C.SkPf.exists_map_conj_eq h1.tp.sylow hT'
   rw [← hg]
   exact ⟨_, _, h1.map (MulAut.conj g)⟩
 
@@ -66,28 +68,6 @@ theorem minLevi_suzuki {Y : Type} [Group Y] [Finite Y] (m : ℕ)
   intro _ T Q hT hQ hne
   exact absurd ((suzuki_cat m hv e hT).2.coatom.2 Q (by simpa using hQ.2.1)) hne
 
-theorem natCard_dvd_factorial_index {G : Type} [Group G] [Finite G] [IsSimpleGroup G]
-    {Q : Subgroup G} (hQ : Q ≠ ⊤) : Nat.card G ∣ (Q.index).factorial := by
-  have := Fintype.ofFinite G
-  classical
-  let φ : G →* Equiv.Perm (G ⧸ Q) := MulAction.toPermHom G (G ⧸ Q)
-  have hker : φ.ker = ⊥ := by
-    rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal φ.ker with h | h
-    · exact h
-    · exfalso
-      apply hQ
-      rw [eq_top_iff]
-      intro g _
-      have h1 : g ∈ φ.ker := h ▸ Subgroup.mem_top g
-      have h2 : g • ((1 : G) : G ⧸ Q) = ((1 : G) : G ⧸ Q) := by
-        simpa [φ] using DFunLike.congr_fun (MonoidHom.mem_ker.1 h1) ((1 : G) : G ⧸ Q)
-      have h3 : ((g * 1 : G) : G ⧸ Q) = ((1 : G) : G ⧸ Q) := h2
-      have h4 := QuotientGroup.eq.1 h3
-      simpa using h4
-  have hinj : Function.Injective φ := (MonoidHom.ker_eq_bot_iff φ).1 hker
-  have hd := Subgroup.card_dvd_of_injective φ hinj
-  rwa [Nat.card_perm] at hd
-
 theorem natCard_sylowTwo_of_card_360 {Y : Type} [Group Y] [Finite Y] (hY : Nat.card Y = 360)
     {T : Subgroup Y} (hT : IsSylowTwoOf T ⊤) : Nat.card T = 8 := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
@@ -112,7 +92,7 @@ theorem solvable_of_proper_overSylow_360 {Y : Type} [Group Y] [Finite Y] [IsSimp
   have h8 : 8 ∣ Nat.card Q := hT8 ▸ Subgroup.card_dvd_of_le hTQ
   have hmul := Subgroup.card_mul_index Q
   rw [hY] at hmul
-  have hfac := natCard_dvd_factorial_index hQ
+  have hfac := Quasithin.H13.U3.GC137.SQ.card_dvd_factorial_index hQ
   rw [hY] at hfac
   have hi1 : Q.index ≠ 1 := fun h => hQ (Subgroup.index_eq_one.1 h)
   have hi0 : 0 < Q.index := Nat.pos_of_ne_zero Subgroup.index_ne_zero_of_finite
@@ -136,15 +116,15 @@ theorem solvable_of_proper_overSylow_360 {Y : Type} [Group Y] [Finite Y] [IsSimp
   · omega
   · rw [h] at hmul
     have : Nat.card Q = 8 * 5 := by omega
-    exact isSolvable_of_natCard_eq (p := 2) (q := 5) (a := 3) (b := 1) Nat.prime_two (by norm_num)
+    exact SignalizerFunctorTheorem.NearModels.isSolvable_of_natCard (p := 2) (q := 5) (a := 3) (b := 1) Nat.prime_two (by norm_num)
       (by norm_num) (by rw [this]; norm_num)
   · rw [h] at hmul
     have : Nat.card Q = 8 * 3 := by omega
-    exact isSolvable_of_natCard_eq (p := 2) (q := 3) (a := 3) (b := 1) Nat.prime_two (by norm_num)
+    exact SignalizerFunctorTheorem.NearModels.isSolvable_of_natCard (p := 2) (q := 3) (a := 3) (b := 1) Nat.prime_two (by norm_num)
       (by norm_num) (by rw [this]; norm_num)
   · rw [h] at hmul
     have : Nat.card Q = 8 := by omega
-    exact isSolvable_of_natCard_eq (p := 2) (q := 3) (a := 3) (b := 0) Nat.prime_two (by norm_num)
+    exact SignalizerFunctorTheorem.NearModels.isSolvable_of_natCard (p := 2) (q := 3) (a := 3) (b := 0) Nat.prime_two (by norm_num)
       (by norm_num) (by rw [this]; norm_num)
 
 theorem minLevi_alt_six {Y : Type} [Group Y] [Finite Y] (e : Y ≃* ↥(alternatingGroup (Fin 6))) :

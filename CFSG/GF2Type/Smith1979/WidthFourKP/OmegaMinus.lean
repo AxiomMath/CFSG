@@ -2,6 +2,7 @@ module
 
 public import CFSG.GF2Type.Smith1979.WidthFourKP.OmegaMinusSchur
 public import CFSG.GF2Type.Smith1979.WidthFourKP.OmegaMinusOddCore
+import CFSG.Shared.Open.TimmesfeldLargeExtraspecialMilestoneDefs
 
 public section
 
@@ -82,7 +83,7 @@ theorem widthFourOmegaMinus_of_central
     rw [← range_resV H.conj_mem t] at he
     obtain ⟨⟨r, hr⟩, rfl⟩ := he
     have htV : ∀ v ∈ Vt S g t, (t : S.Qt ≃ₗ[ZMod 2] S.Qt) v = v := fun v hv =>
-      (S6.self_mem_Nbar H ht).2 v hv
+      (S5.mem_Nbar_self H ht).2 v hv
     rcases S7.mem_cent_of_comm_t (X := S.O) (M := S.Mbar) (D := Obar S) (t := t)
       S7.Obar_le_Mbar hOcard (fun x hx y hy => S7.conj_mem_Obar hx hy)
       (S.Lbar_le_Mbar g ht) htt ht1 hcomm hnc (Rbar_le_Mbar hr)

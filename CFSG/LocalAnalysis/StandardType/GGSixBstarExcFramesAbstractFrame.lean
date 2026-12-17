@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.StandardType.GGSixBstarExcFramesAutTrivial
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -85,7 +86,7 @@ theorem centralizes_of_induced_abstract {G : Type} [Group G] (hk : ¬ p ∣ k) (
   obtain ⟨Dg, x, s, E, hDg, hkDg, hx, hEC, hE, hEc, hEs, hαx⟩ := hNF α hαp
   have hBs' : IsElemAbelian p (Bs.comap ψ) := isElemAbelian_comap_frame ψ hψ hBs
   have hcard : p ^ m ≤ Nat.card (Bs.comap ψ) := by
-    rw [card_comap_of_le_range ψ hψ hBsR]
+    rw [ktw_card_comap ψ hψ hBsR]
     exact hBsc
   have hstable : ∀ b ∈ Bs.comap ψ, α b ∈ Bs.comap ψ := by
     intro b hb
@@ -113,7 +114,7 @@ theorem le_card_of_sylowTorus_of_sc (h : SylowTorus C p m) {A : Subgroup C}
     (hA : IsElemAbelian p A)
     (hSC : ∀ c ∈ Subgroup.centralizer (A : Set C), c ^ p = 1 → c ∈ A) : p ^ m ≤ Nat.card A := by
   obtain ⟨T, E, hT, hconj, hET, hE, hEel, hcard⟩ := h.exists_torus
-  obtain ⟨g, hg⟩ := hconj A (isPGroup_of_isElemAbelian hA)
+  obtain ⟨g, hg⟩ := hconj A (LocalAnalysis.GLTheoremB.isPGroup_of_isElemAbelian' hA)
   have hAE : A ≤ E.map (MulAut.conj g).toMonoidHom := by
     intro a ha
     obtain ⟨t, ht, hta⟩ := hg ha

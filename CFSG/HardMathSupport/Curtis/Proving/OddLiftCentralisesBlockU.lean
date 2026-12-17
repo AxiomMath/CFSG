@@ -1,6 +1,7 @@
 module
 
 public import CFSG.HardMathSupport.Curtis.Proving.CoprimeCentralizerTwoPart
+import CFSG.Shared.ThirdParty.QiuzhenCFSG.FeitThompson.SubgroupConj
 
 public section
 
@@ -39,8 +40,8 @@ theorem centralizes_blockU_of_odd_mod_blockZ {L : Subgroup G} [Finite G] (hL : I
   have hcop : Nat.Coprime (Nat.card X) (Nat.card (blockU L)) := by
     rw [hXdef, Nat.card_zpowers]
     exact Nat.Coprime.coprime_dvd_right hn hcop2
-  have hcomm := CFSG.HardMathSupport.Solomon.Coordinator.coprime_commutator_commutator_eq'
-    (G := G) (P := blockU L) (X := X) hXN hcop
+  have hcomm := GH74.GLS.Stage2.Signalizer.Odd87.CoreA.commutator_commutator_eq_of_coprime
+    (A := G) (P := blockU L) (X := X) hXN hcop
   have hZbot : ⁅blockZ L, X⁆ = ⊥ := by
     rw [eq_bot_iff, Subgroup.commutator_le]
     intro z hz x hx

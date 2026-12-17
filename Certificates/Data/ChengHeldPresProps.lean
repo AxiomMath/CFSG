@@ -332,3 +332,15 @@ open RegModel
     gAutOK 0 && gAutOK 1 && gAutOK 2
 
 end CFSG.OddStandard.ChengHeldData
+
+end
+
+namespace CFSG.OddStandard.ChengHeld.Model.Rep
+open CFSG.OddStandard.ChengHeldData
+open CFSG.OddStandard.ChengHeldData.RegModel
+variable {M : RegModel}
+
+public theorem cent_size (B : Array Bool) : (M.cent B).size = M.N := by
+  simp [RegModel.cent]
+
+end CFSG.OddStandard.ChengHeld.Model.Rep

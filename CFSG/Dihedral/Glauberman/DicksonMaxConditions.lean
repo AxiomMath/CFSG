@@ -2,6 +2,11 @@ module
 
 public import CFSG.Dihedral.Glauberman.DicksonMaxCases
 public import CFSG.LocalAnalysis.ComponentClassification.AschbacherFactsL2Dickson
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.Mathlib.Data.Nat.Prime.Defs
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Mathlib.Order.Hom.PowersetCard
 
 public section
 
@@ -22,7 +27,7 @@ theorem psl2_case
     ∃ r, r.Prime ∧ r ≠ 2 ∧ f = m * r := by
   have hp' := hp.out
   have hp3 := three_le_of_ne_two hp2
-  have hf0 : f ≠ 0 := BenderSuzuki.External.huppert_II_8_27_field_exponent_ne_zero hF
+  have hf0 : f ≠ 0 := huppert_II_8_27_field_exponent_ne_zero hF
   have hMc := le_overgroup_of_witness W
   have hMcard : Nat.card M = p ^ m * ((p ^ m) ^ 2 - 1) / 2 := by
     rw [Nat.card_congr e.toEquiv, card_psl2_galoisField' hp2 hm]
@@ -66,7 +71,7 @@ theorem pgl2_case
     (e : M ≃* Matrix.ProjGenLinGroup (Fin 2) (GaloisField p m))
     (W : SubfieldConjugacyWitness p m M) : f = 2 * m := by
   have hp3 := three_le_of_ne_two hp2
-  have hf0 : f ≠ 0 := BenderSuzuki.External.huppert_II_8_27_field_exponent_ne_zero hF
+  have hf0 : f ≠ 0 := huppert_II_8_27_field_exponent_ne_zero hF
   have hMc := le_overgroup_of_witness W
   have hMcard : Nat.card M = p ^ m * ((p ^ m) ^ 2 - 1) := by
     rw [Nat.card_congr e.toEquiv, card_pgl2_galoisField' hm]
@@ -120,7 +125,7 @@ theorem prime_of_card_lt (hF : Nat.card F = p ^ f) (hp2 : p ≠ 2)
     (hK₀ : Nat.card K₀ = p ^ 1)
     (hMc : ∀ x ∈ M, c * Matrix.ProjectiveSpecialLinearGroup.toPGL x * c⁻¹ ∈ pglImage K₀)
     (hf1 : f ≠ 1) (hn : Nat.card M < 360) : f.Prime := by
-  have hf0 : f ≠ 0 := BenderSuzuki.External.huppert_II_8_27_field_exponent_ne_zero hF
+  have hf0 : f ≠ 0 := huppert_II_8_27_field_exponent_ne_zero hF
   by_contra hnp
   have hr := Nat.minFac_prime hf1
   have hrlt : f.minFac < f :=
@@ -143,11 +148,11 @@ theorem alternatingFour_case
   classical
   have hp' := hp.out
   have hp3 := three_le_of_ne_two hp2
-  have hf0 : f ≠ 0 := BenderSuzuki.External.huppert_II_8_27_field_exponent_ne_zero hF
+  have hf0 : f ≠ 0 := huppert_II_8_27_field_exponent_ne_zero hF
   let : Fintype F := Fintype.ofFinite F
   have : CharP F p := charP_of_card_eq_prime_pow (by simpa using hF)
   have h2 : (2 : F) ≠ 0 := Ring.two_ne_zero (ringChar_ne_two hF hp2)
-  have hMcard : Nat.card M = 12 := by rw [Nat.card_congr e.toEquiv, card_alternatingFour']
+  have hMcard : Nat.card M = 12 := by rw [Nat.card_congr e.toEquiv, card_alternatingGroup_four]
   have hGcard := card_psl2_odd hF hp2
   have hK1 : Nat.card (fixField F p 1) = p ^ 1 := card_fixField hF (one_dvd f) one_ne_zero
   obtain ⟨a₀, b₀, ha₀, hb₀, ha₀1, hb₀1, hab₀, hc₀⟩ := alternatingFour_klein
@@ -171,7 +176,7 @@ theorem alternatingFour_case
     have hpodd : p % 2 = 1 := Nat.odd_iff.mp (hp'.odd_of_ne_two hp2)
     have h8 : p % 8 = 3 ∨ p % 8 = 5 := by
       by_contra h8
-      have h16 := sq_mod_sixteen_of_mod_eight' (show p % 8 = 1 ∨ p % 8 = 7 by omega)
+      have h16 := sq_mod_sixteen_of_mod_eight (show p % 8 = 1 ∨ p % 8 = 7 by omega)
       have h8G : 8 ∣ Nat.card (PSL2MatrixGroup F) := by
         rw [hGcard, pow_one]
         obtain ⟨t, ht⟩ : 16 ∣ p ^ 2 - 1 := by omega
@@ -189,7 +194,7 @@ theorem alternatingFour_case
     have hVidx : ¬ 2 ∣ V.index := by
       have h1 := V.card_mul_index
       rw [hVcard, hGcard, pow_one] at h1
-      have h9 := sq_mod_sixteen_of_mod_eight h8
+      have h9 := sq_mod_sixteen h8
       obtain ⟨t, ht⟩ : ∃ t, p ^ 2 = 16 * t + 9 := ⟨p ^ 2 / 16, by omega⟩
       rw [ht, show 16 * t + 9 - 1 = 2 * (4 * (2 * t + 1)) by omega,
         show p * (2 * (4 * (2 * t + 1))) = 2 * (4 * (p * (2 * t + 1))) by ring,
@@ -211,9 +216,9 @@ theorem alternatingFour_case
       rintro _ ⟨y, rfl⟩
       exact (eH.symm (ι y)).2
     have hAcard : Nat.card φ.range = 12 := by
-      rw [Nat.card_congr eA.toEquiv, card_alternatingFour']
+      rw [Nat.card_congr eA.toEquiv, card_alternatingGroup_four]
     have hHcard : Nat.card H = 60 := by
-      rw [Nat.card_congr eH.toEquiv, card_alternatingFive']
+      rw [Nat.card_congr eH.toEquiv, card_alternatingGroup_fin_five]
     have hp11 : 11 ≤ p := by
       have : p ≠ 9 := by
         rintro rfl
@@ -272,11 +277,11 @@ theorem alternatingFive_case (hF : Nat.card F = p ^ f) (hp2 : p ≠ 2)
   classical
   have hp' := hp.out
   have hp3 := three_le_of_ne_two hp2
-  have hf0 : f ≠ 0 := BenderSuzuki.External.huppert_II_8_27_field_exponent_ne_zero hF
+  have hf0 : f ≠ 0 := huppert_II_8_27_field_exponent_ne_zero hF
   let : Fintype F := Fintype.ofFinite F
   have : CharP F p := charP_of_card_eq_prime_pow (by simpa using hF)
   have h2 : (2 : F) ≠ 0 := Ring.two_ne_zero (ringChar_ne_two hF hp2)
-  have hMcard : Nat.card M = 60 := by rw [Nat.card_congr e.toEquiv, card_alternatingFive']
+  have hMcard : Nat.card M = 60 := by rw [Nat.card_congr e.toEquiv, card_alternatingGroup_fin_five]
   have hGcard := card_psl2_odd hF hp2
   have hK1 : Nat.card (fixField F p 1) = p ^ 1 := card_fixField hF (one_dvd f) one_ne_zero
   obtain ⟨a₀, b₀, ha₀, hb₀, ha₀1, hb₀1, hab₀, hc₀⟩ := alternatingFive_klein
@@ -381,7 +386,7 @@ theorem exists_conj_of_permFour_even
       c * Matrix.ProjectiveSpecialLinearGroup.toPGL x * c⁻¹ ∈ pglImage (fixField F p 1) := by
   classical
   have hp' := hp.out
-  have hf0 : f ≠ 0 := BenderSuzuki.External.huppert_II_8_27_field_exponent_ne_zero hF
+  have hf0 : f ≠ 0 := huppert_II_8_27_field_exponent_ne_zero hF
   have h2 : (2 : F) ≠ 0 := Ring.two_ne_zero (ringChar_ne_two hF hp2)
   let M₄ : Subgroup (PSL2MatrixGroup F) :=
     ((alternatingGroup (Fin 4)).map e.symm.toMonoidHom).map M.subtype
@@ -468,11 +473,11 @@ theorem permFour_case
       ∃ m, f = 2 * m ∧ Nonempty (M ≃* Matrix.ProjGenLinGroup (Fin 2) (GaloisField p m)) := by
   classical
   have hp' := hp.out
-  have hf0 : f ≠ 0 := BenderSuzuki.External.huppert_II_8_27_field_exponent_ne_zero hF
+  have hf0 : f ≠ 0 := huppert_II_8_27_field_exponent_ne_zero hF
   let : Fintype F := Fintype.ofFinite F
   have : CharP F p := charP_of_card_eq_prime_pow (by simpa using hF)
   have h2 : (2 : F) ≠ 0 := Ring.two_ne_zero (ringChar_ne_two hF hp2)
-  have hMcard : Nat.card M = 24 := by rw [Nat.card_congr e.toEquiv, card_permFour]
+  have hMcard : Nat.card M = 24 := by rw [Nat.card_congr e.toEquiv, card_perm_four]
   have hK1 : Nat.card (fixField F p 1) = p ^ 1 := card_fixField hF (one_dvd f) one_ne_zero
   have hpodd : p % 2 = 1 := Nat.odd_iff.mp (hp'.odd_of_ne_two hp2)
   obtain ⟨c, hMc⟩ : ∃ c : PGL2 F, ∀ x ∈ M,

@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.SeitzReduction.LinearPilotQ2SixMGOne
 public import CFSG.LocalAnalysis.SeitzReduction.LinearPilotQ2LFiveESix
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
 
 public section
 
@@ -172,7 +173,7 @@ theorem exists_gOne_of_labelDual_of_swapTypes
     rcases hlab G L hset K hK t ht hKt e c₀ c₁ W₀ X₀ W₁ X₁ hc hd₀ hd₁ ⟨htN₀, hs₀⟩
         ⟨htN₁, hs₁⟩ with h | h
     · refine ⟨X₁.map (MulAut.conj t).toMonoidHom, hd₁.map_conj htt, ?_⟩
-      rw [map_conj_map_conj_eq_of_mul_self htt]
+      rw [map_conj_conj_of_sq htt]
       exact h
     · exact ⟨X₁, hd₁, h⟩
   obtain ⟨X₁', hd₁', h01⟩ := hlab'

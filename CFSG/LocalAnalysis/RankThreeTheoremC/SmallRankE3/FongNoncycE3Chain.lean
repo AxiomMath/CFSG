@@ -20,13 +20,6 @@ section KGData
 
 variable {G : Type} [Group G] [Finite G]
 
-theorem pRank_three_le_of_twoLocal
-    (hS : CFSG.LocalAnalysis.RankThreeTheoremC.Setting G) {H : Subgroup G}
-    (hH : IsTwoLocal H) : CFSG.Open.pRank 3 H ≤ 3 := by
-  have h3 := local_pRank_le_evenRank 3 Nat.prime_three (by norm_num) H hH
-  rw [hS.rank] at h3
-  exact h3
-
 theorem n4_false_of_kgData3_nc3 (hzj : CFSG.LocalAnalysis.RankFourTheoremC.KFactZJFactorizationGe)
     (hAutO : KFactAutAltOrder) (hAutE : KFactAutAltEmbed) (h2024 : KG2024)
     (h2401 : KFact2401Three) (hAlt6 : KGAltSix) (h2715 : KFact2715) (h131 : KFact131)
@@ -67,7 +60,7 @@ theorem n4_false_of_alpha_nc3 (hKF : KFact64iiL)
   obtain ⟨L, d3⟩ := n4_exists_kgData3 hKF hS hsit hp5 hx hz hopt hO hΩ h2
   exact n4_false_of_kgData3_nc3 hzj hAutO hAutE h2024 h2401 hAlt6 h2715 h131 hpc h282 h6n hT h241
     d3 (n4_strong_of_alpha hS hsit hz hα)
-    (pRank_three_le_of_twoLocal hS hopt.ext.pair.isTwoLocal)
+    (Hyp111.pRank_le_three_of_twoLocal hS hopt.ext.pair.isTwoLocal)
 
 theorem n4_false_of_centralizing_nc3
     (hzj : CFSG.LocalAnalysis.RankFourTheoremC.KFactZJFactorizationGe)
@@ -81,7 +74,7 @@ theorem n4_false_of_centralizing_nc3
     (hγ : CFSG.HallHigman.IsPSolvable p ↥(M ⊓ centralizer ({b} : Set G))) : False := by
   have : Fact p.Prime := ⟨d.prime⟩
   have hbH : b ∈ H := d.B_le_H hbB
-  obtain ⟨hBc, hBp⟩ := SU1.isElemAbelian_iff.mp d.B_elem
+  obtain ⟨hBc, hBp⟩ := EvenSporadicStandard.Solomon78.wsup_isElemAbelian_iff.mp d.B_elem
   have hbo : orderOf b = p := orderOf_eq_prime (hBp b hbB) hb1
   set C : Subgroup G := H ⊓ centralizer ({b} : Set G) with hC
   set Gs : Subgroup G := D ⊔ C with hGs
@@ -157,7 +150,7 @@ theorem slotP614GammaE3U0_of_fieldAut_nc3 (hfield : SlotP614GammaFieldAutE3U0)
   · obtain ⟨b, hbB, hbZ, hbL, hbS⟩ := hb
     have hb1 : b ≠ 1 := fun h => hbZ (h ▸ one_mem _)
     exact n4_false_of_centralizing_nc3 hzj hAutO hAutE h2024 h2401 hAlt6 h2715 h131 hpc h282 h6n
-      hT h241 (sigmaA_odd p hsit.mem_sigmaA) d (pRank_three_le_of_twoLocal hS
+      hT h241 (sigmaA_odd p hsit.mem_sigmaA) d (Hyp111.pRank_le_three_of_twoLocal hS
         hopt.ext.pair.isTwoLocal) hbB hb1 hbL hbS
       (n4_pSolvable_centralizer_of_gammaCent hγc hβ hS hsit hp5 hcon hx hz hbB hbZ)
   · exact hfield G hS hD1 hU0 p hp5 P M hsit x z hx hz H S L hopt hO h2 hcon d

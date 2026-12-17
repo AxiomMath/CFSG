@@ -6,6 +6,10 @@ public import CFSG.RankThree.GF2n.Parrott.LocalData
 public import CFSG.LocalAnalysis.ShultStronglyClosedTI.InvolutionCountingOrderFormula
 public import CFSG.LocalAnalysis.ComponentInitial.QuaternionMatrices
 public import CFSG.GroupTheory.QuaternionAutPrime
+import CFSG.Mathlib.Data.Nat.Factorization.Defs
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -23,8 +27,6 @@ private theorem s1_alpha2 : sigma1 * alpha2 * sigma1⁻¹ = alpha2 := by decide 
 private theorem s1_beta2 : sigma1 * beta2 * sigma1⁻¹ = beta2 := by decide +kernel
 private theorem s2_alpha1 : sigma2 * alpha1 * sigma2⁻¹ = alpha1 := by decide +kernel
 private theorem s2_beta1 : sigma2 * beta1 * sigma2⁻¹ = beta1 := by decide +kernel
-private theorem s2_alpha2 : sigma2 * alpha2 * sigma2⁻¹ = beta2 := by decide +kernel
-private theorem sigma1_ne_sigma2' : sigma1 ≠ sigma2 := by decide +kernel
 private theorem sigma1_ne_sigma2_inv : sigma1 ≠ sigma2⁻¹ := by decide +kernel
 
 private def q8Theta : QuaternionGroup 2 →* QuaternionGroup 2 :=
@@ -41,56 +43,22 @@ private theorem q8_exists_conj_theta {h : QuaternionGroup 2} (hh : h * h = a 2) 
   revert h
   decide
 
-private theorem q8_center {h : QuaternionGroup 2} (hh : ∀ k : QuaternionGroup 2, h * k = k * h) :
-    h = 1 ∨ h = a 2 := by
-  have h1 := hh (a 1)
-  have h2 := hh (xa 0)
-  revert h1 h2
+public theorem q8_sq_eq_one {h : QuaternionGroup 2} (hh : h * h = 1) : h = 1 ∨ h = a 2 := by
   revert h
   decide
-
-private theorem q8_sq_eq_one {h : QuaternionGroup 2} (hh : h * h = 1) : h = 1 ∨ h = a 2 := by
-  revert h
-  decide
-
-private theorem q8_hom_ext {K : Type*} [Group K] {f g : QuaternionGroup 2 →* K}
-    (h1 : f (a 1) = g (a 1)) (h2 : f (xa 0) = g (xa 0)) : f = g := by
-  have ha : ∀ k : ZMod (2 * 2), f (a k) = g (a k) := by
-    intro k
-    rw [← ZMod.natCast_zmod_val k, ← QuaternionGroup.a_one_pow, map_pow, map_pow, h1]
-  ext x
-  rcases x with k | k
-  · exact ha k
-  · rw [show (xa k : QuaternionGroup 2) = xa 0 * a k by rw [QuaternionGroup.xa_mul_a, zero_add],
-      map_mul, map_mul, h2, ha]
 
 private theorem s1_beta1' : sigma1 * beta1 * sigma1⁻¹ = beta1 * alpha1 := by decide +kernel
-private theorem s2_beta2' : sigma2 * beta2 * sigma2⁻¹ = beta2 * alpha2 := by decide +kernel
-private theorem b1_a1_b1 : beta1 * alpha1 * beta1⁻¹ = alpha1⁻¹ := by decide +kernel
-private theorem b2_a2_b2 : beta2 * alpha2 * beta2⁻¹ = alpha2⁻¹ := by decide +kernel
 private theorem sq_b1 : beta1 ^ 2 = alpha1 ^ 2 := by decide +kernel
 private theorem sq_b2 : beta2 ^ 2 = alpha2 ^ 2 := by decide +kernel
 private theorem sq_a1 : alpha1 ^ 2 = t := by decide +kernel
 private theorem sq_a2 : alpha2 ^ 2 = t := by decide +kernel
-private theorem p4_a1 : alpha1 ^ 4 = 1 := by decide +kernel
-private theorem p4_a2 : alpha2 ^ 4 = 1 := by decide +kernel
 private theorem v_ut : v * (u * t) = u * t * v := by decide +kernel
 private theorem v_s1s2 : v * (sigma1 * sigma2) * v⁻¹ = (sigma1 * sigma2)⁻¹ := by decide +kernel
 private theorem v_s1s2inv : v * (sigma1 * sigma2⁻¹) * v⁻¹ = (sigma1 * sigma2⁻¹)⁻¹ := by
   decide +kernel
-private theorem uv_s1s2inv : u * v * (sigma1 * sigma2⁻¹) = sigma1 * sigma2⁻¹ * (u * v) := by
-  decide +kernel
-private theorem u_s1s2inv : u * (sigma1 * sigma2⁻¹) * u⁻¹ = (sigma1 * sigma2⁻¹)⁻¹ := by
-  decide +kernel
 private theorem s1_u_comm : sigma1 * u * sigma1⁻¹ * u⁻¹ = sigma1 * sigma2⁻¹ := by decide +kernel
 private theorem s1s2inv_cube : (sigma1 * sigma2⁻¹) ^ 3 = 1 := by decide +kernel
-private theorem s1s2inv_ne_one : sigma1 * sigma2⁻¹ ≠ 1 := by decide +kernel
-private theorem t_ne_one' : t ≠ 1 := by decide +kernel
-
-private theorem factorization_576 : (576 : ℕ).factorization 2 = 6 := by
-  rw [show (576 : ℕ) = 2 ^ 6 * 9 by norm_num, Nat.factorization_mul (by norm_num) (by norm_num),
-    Finsupp.add_apply, Nat.Prime.factorization_pow Nat.prime_two, Finsupp.single_eq_same,
-    Nat.factorization_eq_zero_of_not_dvd (by norm_num)]
+public theorem s1s2inv_ne_one : sigma1 * sigma2⁻¹ ≠ 1 := by decide +kernel
 
 private theorem card_centralizer_eq_of_map_conj {K : Type*} [Group K] [Finite K] {x y g : K}
     (h : (Subgroup.zpowers x).map (MulAut.conj g).toMonoidHom = Subgroup.zpowers y) :
@@ -106,29 +74,13 @@ private theorem card_centralizer_eq_of_map_conj {K : Type*} [Group K] [Finite K]
   rw [← h1]
   exact CFSG.GroupTheory.card_centralizer_eq_of_isConj (isConj_iff.mpr ⟨g, rfl⟩)
 
-private theorem map_centralizer_eq {K K' : Type} [Group K] [Group K'] (e : K ≃* K') (x : K) :
-    (Subgroup.centralizer ({x} : Set K)).map e.toMonoidHom =
-      Subgroup.centralizer ({e x} : Set K') := by
-  ext g
-  constructor
-  · rintro ⟨c, hc, rfl⟩
-    have hc' : c * x = x * c := Subgroup.mem_centralizer_singleton_iff.mp hc
-    refine Subgroup.mem_centralizer_singleton_iff.mpr ?_
-    change e c * e x = e x * e c
-    rw [← map_mul, hc', map_mul]
-  · intro hg
-    have hg' : g * e x = e x * g := Subgroup.mem_centralizer_singleton_iff.mp hg
-    refine ⟨e.symm g, Subgroup.mem_centralizer_singleton_iff.mpr ?_, by simp⟩
-    apply e.injective
-    rw [map_mul, map_mul, MulEquiv.apply_symm_apply, hg']
-
 private theorem map_inSubgroup_pCore_centralizer {K K' : Type} [Group K] [Group K'] (e : K ≃* K')
     (x : K) :
     (inSubgroup (pCore 2) (Subgroup.centralizer ({x} : Set K))).map e.toMonoidHom =
       inSubgroup (pCore 2) (Subgroup.centralizer ({e x} : Set K')) := by
   set Cx := Subgroup.centralizer ({x} : Set K)
   set Cy := Subgroup.centralizer ({e x} : Set K')
-  have hmap : Cx.map e.toMonoidHom = Cy := map_centralizer_eq e x
+  have hmap : Cx.map e.toMonoidHom = Cy := lmap_centralizer e x
   let e' : ↥Cx ≃* ↥Cy :=
     (Subgroup.equivMapOfInjective Cx e.toMonoidHom e.injective).trans (MulEquiv.subgroupCongr hmap)
   have hcomp : e.toMonoidHom.comp Cx.subtype = Cy.subtype.comp e'.toMonoidHom := by
@@ -136,11 +88,6 @@ private theorem map_inSubgroup_pCore_centralizer {K K' : Type} [Group K] [Group 
     rfl
   unfold inSubgroup
   rw [Subgroup.map_map, hcomp, ← Subgroup.map_map, CFSG.pCore_map_iso 2 e']
-
-private theorem card_centralizer_map {K K' : Type} [Group K] [Group K'] (e : K ≃* K') (x : K) :
-    Nat.card (Subgroup.centralizer ({e x} : Set K')) =
-      Nat.card (Subgroup.centralizer ({x} : Set K)) := by
-  rw [← map_centralizer_eq e x, Subgroup.card_map_of_injective e.injective]
 
 set_option quotPrecheck false in
 local notation "P45Q" => ↥QP45.originalSubgroup
@@ -249,7 +196,7 @@ private theorem two_mul_card_centralizer {x : P45Q} {w : A45} (hw : w ∉ Pp)
   rw [← comap_centralizer]
   exact two_mul_card_comap (Subgroup.mem_centralizer_singleton_iff.mpr hwx) hw
 
-private theorem hvt : vA * ιQ tQ = ιQ tQ * vA := Subtype.ext t_commute_v.symm
+private theorem hvt : vA * ιQ tQ = ιQ tQ * vA := Subtype.ext CertificateChecks.Parrott946.Alg.t_commute_v.symm
 
 private theorem hvut : vA * ιQ (uQ * tQ) = ιQ (uQ * tQ) * vA := Subtype.ext v_ut
 
@@ -327,7 +274,7 @@ theorem qp45_orderThree_subgroup_classes :
       rw [hcomp, ← Subgroup.map_map, hg, MonoidHom.map_zpowers]
       change Subgroup.zpowers (vA * ιQ x * vA⁻¹) = _
       rw [hvx, Subgroup.zpowers_inv]
-  have hv1 : vA * ιQ s1Q * vA⁻¹ = (ιQ s1Q)⁻¹ := Subtype.ext sigma1_conj_v
+  have hv1 : vA * ιQ s1Q * vA⁻¹ = (ιQ s1Q)⁻¹ := Subtype.ext CertificateChecks.Parrott946.Alg.sigma1_conj_v
   have hv2 : vA * ιQ (s1Q * s2Q) * vA⁻¹ = (ιQ (s1Q * s2Q))⁻¹ := Subtype.ext v_s1s2
   have hv3 : vA * ιQ (s1Q * s2Q⁻¹) * vA⁻¹ = (ιQ (s1Q * s2Q⁻¹))⁻¹ := Subtype.ext v_s1s2inv
   rcases qa45_orderThree_subgroup_classes (Y.map ιQ) hYA with h | h | h
@@ -371,7 +318,7 @@ theorem qp45_orderThree_subgroup_not_conj :
 
 theorem qp45_card_centralizer_s1s2inv :
     Nat.card (Subgroup.centralizer ({s1Q * s2Q⁻¹} : Set P45Q)) = 54 := by
-  have h := two_mul_card_centralizer (x := s1Q * s2Q⁻¹) uvA_not_mem (Subtype.ext uv_s1s2inv)
+  have h := two_mul_card_centralizer (x := s1Q * s2Q⁻¹) uvA_not_mem (Subtype.ext CertificateChecks.Parrott946.uv_commutes_s12i)
   have hA : Nat.card (Subgroup.centralizer ({ιQ (s1Q * s2Q⁻¹)} : Set A45)) = 108 := by
     rw [show ιQ (s1Q * s2Q⁻¹) = ⟨sigma1 * sigma2⁻¹, QA45.originalSubgroup.mul_mem sigma1_mem_A
       (QA45.originalSubgroup.inv_mem sigma2_mem_A)⟩ from rfl, card_centralizer_QA45_eq_filter _ _]
@@ -379,15 +326,15 @@ theorem qp45_card_centralizer_s1s2inv :
   omega
 
 theorem qp45_u_inverts_s1s2inv : uQ * (s1Q * s2Q⁻¹) * uQ⁻¹ = (s1Q * s2Q⁻¹)⁻¹ :=
-  Subtype.ext u_s1s2inv
+  Subtype.ext u_conj_sigma1_mul_sigma2_inv
 
 set_option quotPrecheck false in
 local notation "Qd" => Subgroup.closure ({a1Q, b1Q, a2Q, b2Q} : Set P45Q)
 
-private theorem a1Q_pow4 : a1Q ^ 4 = 1 := Subtype.ext (by rw [SubgroupClass.coe_pow]; exact p4_a1)
-private theorem a2Q_pow4 : a2Q ^ 4 = 1 := Subtype.ext (by rw [SubgroupClass.coe_pow]; exact p4_a2)
-private theorem b1a1Q : b1Q * a1Q * b1Q⁻¹ = a1Q⁻¹ := Subtype.ext b1_a1_b1
-private theorem b2a2Q : b2Q * a2Q * b2Q⁻¹ = a2Q⁻¹ := Subtype.ext b2_a2_b2
+private theorem a1Q_pow4 : a1Q ^ 4 = 1 := Subtype.ext (by rw [SubgroupClass.coe_pow]; exact CertificateChecks.Parrott946.Alg.alpha1_pow_four)
+private theorem a2Q_pow4 : a2Q ^ 4 = 1 := Subtype.ext (by rw [SubgroupClass.coe_pow]; exact CertificateChecks.Parrott946.Alg.alpha2_pow_four)
+private theorem b1a1Q : b1Q * a1Q * b1Q⁻¹ = a1Q⁻¹ := Subtype.ext SylowHAux.c_beta1_alpha1
+private theorem b2a2Q : b2Q * a2Q * b2Q⁻¹ = a2Q⁻¹ := Subtype.ext CertificateChecks.Parrott946.q8_conj
 private theorem sqb1Q : b1Q ^ 2 = a1Q ^ 2 :=
   Subtype.ext (by rw [SubgroupClass.coe_pow, SubgroupClass.coe_pow]; exact sq_b1)
 private theorem sqb2Q : b2Q ^ 2 = a2Q ^ 2 :=
@@ -419,7 +366,7 @@ private theorem f2_a2 : f2 (a 2) = tQ := by
   rw [f2_a]
   exact Subtype.ext (by rw [SubgroupClass.coe_pow]; exact sq_a2)
 
-private theorem tQ_ne_one : tQ ≠ 1 := fun h => t_ne_one' (congrArg Subtype.val h)
+private theorem tQ_ne_one : tQ ≠ 1 := fun h => CertificateChecks.Parrott946.Alg.t_ne_one (congrArg Subtype.val h)
 
 private theorem f1_injective : Function.Injective f1 := by
   rw [← MonoidHom.ker_eq_bot_iff]
@@ -436,10 +383,10 @@ private theorem f2_injective : Function.Injective f2 := by
   exact tQ_ne_one h
 
 private theorem commute_f1_f2 (h h' : QuaternionGroup 2) : Commute (f1 h) (f2 h') := by
-  have c1 : Commute a1Q a2Q := Subtype.ext alpha1_commute_alpha2
+  have c1 : Commute a1Q a2Q := Subtype.ext CertificateChecks.Parrott946.Alg.alpha1_commute_alpha2
   have c2 : Commute a1Q b2Q := Subtype.ext c_alpha1_beta2
   have c3 : Commute b1Q a2Q := Subtype.ext c_beta1_alpha2
-  have c4 : Commute b1Q b2Q := Subtype.ext beta1_commute_beta2
+  have c4 : Commute b1Q b2Q := Subtype.ext CertificateChecks.Parrott946.Alg.beta1_commute_beta2
   have hA : Commute a1Q (f2 h') := by
     rcases h' with k | k
     · rw [f2_a]; exact c1.pow_right _
@@ -500,10 +447,10 @@ private theorem Qd_le_C : Qd ≤ Subgroup.centralizer ({tQ} : Set P45Q) := by
   simp only [Set.mem_insert_iff, Set.mem_singleton_iff] at hx
   rw [SetLike.mem_coe, Subgroup.mem_centralizer_singleton_iff]
   rcases hx with rfl | rfl | rfl | rfl
-  · exact Subtype.ext t_commute_alpha1.symm
-  · exact Subtype.ext t_commute_beta1.symm
-  · exact Subtype.ext t_commute_alpha2.symm
-  · exact Subtype.ext t_commute_beta2.symm
+  · exact Subtype.ext CertificateChecks.Parrott946.Alg.t_commute_alpha1.symm
+  · exact Subtype.ext CertificateChecks.Parrott946.Alg.t_commute_beta1.symm
+  · exact Subtype.ext CertificateChecks.Parrott946.Alg.t_commute_alpha2.symm
+  · exact Subtype.ext CertificateChecks.Parrott946.Alg.t_commute_beta2.symm
 
 private theorem sylowTwoQA45_le_centralizer_t :
     sylowTwoQA45 ≤ Subgroup.centralizer ({tA} : Set A45) := by
@@ -512,12 +459,12 @@ private theorem sylowTwoQA45_le_centralizer_t :
   simp only [Set.mem_insert_iff, Set.mem_singleton_iff] at hx
   rw [SetLike.mem_coe, Subgroup.mem_centralizer_singleton_iff]
   rcases hx with rfl | rfl | rfl | rfl | rfl | rfl
-  · exact Subtype.ext t_commute_u.symm
-  · exact Subtype.ext t_commute_v.symm
-  · exact Subtype.ext t_commute_alpha1.symm
-  · exact Subtype.ext t_commute_beta1.symm
-  · exact Subtype.ext t_commute_alpha2.symm
-  · exact Subtype.ext t_commute_beta2.symm
+  · exact Subtype.ext CertificateChecks.Parrott946.Alg.t_commute_u.symm
+  · exact Subtype.ext CertificateChecks.Parrott946.Alg.t_commute_v.symm
+  · exact Subtype.ext CertificateChecks.Parrott946.Alg.t_commute_alpha1.symm
+  · exact Subtype.ext CertificateChecks.Parrott946.Alg.t_commute_beta1.symm
+  · exact Subtype.ext CertificateChecks.Parrott946.Alg.t_commute_alpha2.symm
+  · exact Subtype.ext CertificateChecks.Parrott946.Alg.t_commute_beta2.symm
 
 private theorem TP_le_C :
     sylowTwoQA45.comap ιQ ≤ Subgroup.centralizer ({tQ} : Set P45Q) := by
@@ -584,20 +531,15 @@ private theorem s2Q_mem_normalizer : s2Q ∈ Subgroup.normalizer (Qd : Set P45Q)
     exact Subgroup.mul_mem _ (Subgroup.subset_closure (by simp)) (Subgroup.subset_closure (by simp))
 
 private theorem s1Q_mem_C : s1Q ∈ Subgroup.centralizer ({tQ} : Set P45Q) :=
-  Subgroup.mem_centralizer_singleton_iff.mpr (Subtype.ext t_commute_sigma1.symm)
+  Subgroup.mem_centralizer_singleton_iff.mpr (Subtype.ext CertificateChecks.Parrott946.Alg.t_commute_sigma1.symm)
 
 private theorem s2Q_mem_C : s2Q ∈ Subgroup.centralizer ({tQ} : Set P45Q) :=
-  Subgroup.mem_centralizer_singleton_iff.mpr (Subtype.ext t_commute_sigma2.symm)
+  Subgroup.mem_centralizer_singleton_iff.mpr (Subtype.ext CertificateChecks.Parrott946.Alg.t_commute_sigma2.symm)
 
 private theorem orderOf_s1Q : orderOf s1Q = 3 := by
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
   rw [Subgroup.orderOf_mk]
-  exact orderOf_eq_prime sigma1_cube sigma1_ne_one
-
-private theorem orderOf_s2Q : orderOf s2Q = 3 := by
-  have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
-  rw [Subgroup.orderOf_mk]
-  exact orderOf_eq_prime sigma2_cube sigma2_ne_one
+  exact orderOf_eq_prime CertificateChecks.Parrott946.Alg.sigma1_cube CertificateChecks.Parrott946.Alg.sigma1_ne_one
 
 private theorem zpowers_s1Q_inf_s2Q : Subgroup.zpowers s1Q ⊓ Subgroup.zpowers s2Q = ⊥ := by
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
@@ -613,16 +555,16 @@ private theorem zpowers_s1Q_inf_s2Q : Subgroup.zpowers s1Q ⊓ Subgroup.zpowers 
     rw [Subgroup.subgroupOf_eq_top] at h
     have hs1 : s1Q ∈ Subgroup.zpowers s2Q := (h (Subgroup.mem_zpowers s1Q)).2
     obtain ⟨k, hk⟩ := Subgroup.mem_zpowers_iff.mp hs1
-    rw [← zpow_mod_orderOf, orderOf_s2Q] at hk
+    rw [← zpow_mod_orderOf, orderOf_sigma2Q] at hk
     have hk3 : k % (3 : ℕ) = 0 ∨ k % (3 : ℕ) = 1 ∨ k % (3 : ℕ) = 2 := by omega
     rcases hk3 with h0 | h1 | h2
     · rw [h0, zpow_zero] at hk
-      exact sigma1_ne_one (congrArg Subtype.val hk).symm
+      exact CertificateChecks.Parrott946.Alg.sigma1_ne_one (congrArg Subtype.val hk).symm
     · rw [h1, zpow_one] at hk
-      exact sigma1_ne_sigma2' (congrArg Subtype.val hk).symm
+      exact sigma1_ne_sigma2 (congrArg Subtype.val hk).symm
     · rw [h2] at hk
       have h3 : s2Q ^ (2 : ℤ) = s2Q⁻¹ := by
-        rw [zpow_two, ← mul_eq_one_iff_eq_inv, ← pow_three', ← orderOf_s2Q, pow_orderOf_eq_one]
+        rw [zpow_two, ← mul_eq_one_iff_eq_inv, ← pow_three', ← orderOf_sigma2Q, pow_orderOf_eq_one]
       rw [h3] at hk
       exact sigma1_ne_sigma2_inv (congrArg Subtype.val hk).symm
 
@@ -639,7 +581,7 @@ private theorem nine_dvd_card_of_le {N : Subgroup P45Q} (h1 : s1Q ∈ N) (h2 : s
       rw [commute_iff_eq]
       apply Subtype.ext
       rw [Subgroup.coe_mul, Subgroup.coe_mul]
-      exact sigma1_commute_sigma2
+      exact CertificateChecks.Parrott946.Alg.sigma1_commute_sigma2
     exact hc.zpow_zpow i j
   let Ψ := (Subgroup.zpowers s1Q).subtype.noncommCoprod (Subgroup.zpowers s2Q).subtype hcomm
   have hinj : Function.Injective Ψ := by
@@ -662,7 +604,7 @@ private theorem nine_dvd_card_of_le {N : Subgroup P45Q} (h1 : s1Q ∈ N) (h2 : s
     exact N.mul_mem (N.zpow_mem h1 i) (N.zpow_mem h2 j)
   have hcard : Nat.card Ψ.range = 9 := by
     rw [← Nat.card_congr (MonoidHom.ofInjective hinj).toEquiv, Nat.card_prod, Nat.card_zpowers,
-      Nat.card_zpowers, orderOf_s1Q, orderOf_s2Q]
+      Nat.card_zpowers, orderOf_s1Q, orderOf_sigma2Q]
   rw [← hcard]
   exact Subgroup.card_dvd_of_le hle
 
@@ -740,11 +682,11 @@ theorem qp45_pCore_centralizer_t :
       omega
     have hXcard : Nat.card ↥(pCore 2 ↥C ⊔ (Qd).subgroupOf C) =
         2 ^ (Nat.card ↥C).factorization 2 := by
-      rw [hn, hn6, qp45_card_centralizer_t, factorization_576]
+      rw [hn, hn6, qp45_card_centralizer_t, factorization_two_576]
     have hTcard : Nat.card ↥((sylowTwoQA45.comap ιQ).subgroupOf C) =
         2 ^ (Nat.card ↥C).factorization 2 := by
       rw [Nat.card_congr (Subgroup.subgroupOfEquivOfLe TP_le_C).toEquiv, card_TP,
-        qp45_card_centralizer_t, factorization_576]
+        qp45_card_centralizer_t, factorization_two_576]
       norm_num
     let SX : Sylow 2 ↥C := Sylow.ofCard _ hXcard
     let ST : Sylow 2 ↥C := Sylow.ofCard _ hTcard
@@ -755,7 +697,7 @@ theorem qp45_pCore_centralizer_t :
       have h1 : ((ST : Subgroup ↥C)) = (sylowTwoQA45.comap ιQ).subgroupOf C := rfl
       rw [← h1, hST]
       exact hSX
-    have huC : uQ ∈ C := Subgroup.mem_centralizer_singleton_iff.mpr (Subtype.ext t_commute_u.symm)
+    have huC : uQ ∈ C := Subgroup.mem_centralizer_singleton_iff.mpr (Subtype.ext CertificateChecks.Parrott946.Alg.t_commute_u.symm)
     let uC : ↥C := ⟨uQ, huC⟩
     let s1C : ↥C := ⟨s1Q, s1Q_mem_C⟩
     have huT : uC ∈ (sylowTwoQA45.comap ιQ).subgroupOf C := by
@@ -792,7 +734,7 @@ private theorem f1_eq_f2 {h h' : QuaternionGroup 2} (heq : f1 h = f2 h') :
     intro k
     apply f2_injective
     rw [map_mul, map_mul, ← heq, (commute_f1_f2 h k).eq]
-  rcases q8_center hc with rfl | rfl <;> rcases q8_center hc' with rfl | rfl
+  rcases GF2Type.Aschbacher1976Full.LeafQ8.q8_central hc with rfl | rfl <;> rcases GF2Type.Aschbacher1976Full.LeafQ8.q8_central hc' with rfl | rfl
   · exact Or.inl ⟨rfl, rfl⟩
   · exfalso
     rw [map_one, f2_a2] at heq
@@ -804,7 +746,7 @@ private theorem f1_eq_f2 {h h' : QuaternionGroup 2} (heq : f1 h = f2 h') :
 
 private theorem conj_s1_f1 (h : QuaternionGroup 2) : s1Q * f1 h * s1Q⁻¹ = f1 (q8Theta h) := by
   have hext : (MulAut.conj s1Q).toMonoidHom.comp f1 = f1.comp q8Theta := by
-    apply q8_hom_ext
+    apply ClassicalInvolution.Q3.TL4.E3S3T.q8_hom_ext
     · rw [MonoidHom.comp_apply, MonoidHom.comp_apply, q8Theta_a_one, f1_a1, f1_xa0,
         MulEquiv.coe_toMonoidHom, MulAut.conj_apply]
       exact Subtype.ext s1_alpha1
@@ -818,7 +760,7 @@ private theorem conj_s1_f1 (h : QuaternionGroup 2) : s1Q * f1 h * s1Q⁻¹ = f1 
 
 private theorem conj_s2_f2 (h : QuaternionGroup 2) : s2Q * f2 h * s2Q⁻¹ = f2 (q8Theta h) := by
   have hext : (MulAut.conj s2Q).toMonoidHom.comp f2 = f2.comp q8Theta := by
-    apply q8_hom_ext
+    apply ClassicalInvolution.Q3.TL4.E3S3T.q8_hom_ext
     · rw [MonoidHom.comp_apply, MonoidHom.comp_apply, q8Theta_a_one, f2_a1, f2_xa0,
         MulEquiv.coe_toMonoidHom, MulAut.conj_apply]
       exact Subtype.ext s2_alpha2
@@ -832,7 +774,7 @@ private theorem conj_s2_f2 (h : QuaternionGroup 2) : s2Q * f2 h * s2Q⁻¹ = f2 
 
 private theorem conj_s1_f2 (h : QuaternionGroup 2) : s1Q * f2 h * s1Q⁻¹ = f2 h := by
   have hext : (MulAut.conj s1Q).toMonoidHom.comp f2 = f2 := by
-    apply q8_hom_ext
+    apply ClassicalInvolution.Q3.TL4.E3S3T.q8_hom_ext
     · rw [MonoidHom.comp_apply, f2_a1, MulEquiv.coe_toMonoidHom, MulAut.conj_apply]
       exact Subtype.ext s1_alpha2
     · rw [MonoidHom.comp_apply, f2_xa0, MulEquiv.coe_toMonoidHom, MulAut.conj_apply]
@@ -843,7 +785,7 @@ private theorem conj_s1_f2 (h : QuaternionGroup 2) : s1Q * f2 h * s1Q⁻¹ = f2 
 
 private theorem conj_s2_f1 (h : QuaternionGroup 2) : s2Q * f1 h * s2Q⁻¹ = f1 h := by
   have hext : (MulAut.conj s2Q).toMonoidHom.comp f1 = f1 := by
-    apply q8_hom_ext
+    apply ClassicalInvolution.Q3.TL4.E3S3T.q8_hom_ext
     · rw [MonoidHom.comp_apply, f1_a1, MulEquiv.coe_toMonoidHom, MulAut.conj_apply]
       exact Subtype.ext s2_alpha1
     · rw [MonoidHom.comp_apply, f1_xa0, MulEquiv.coe_toMonoidHom, MulAut.conj_apply]
@@ -930,7 +872,7 @@ theorem qp45_isConj_ut_of_mem_pCore_centralizer_t :
     · exact hj1 (by rw [map_one, map_one, mul_one])
     · exact hjt (by rw [map_one, one_mul, f2_a2])
     · exact hjt (by rw [map_one, mul_one, f1_a2])
-    · exact hj1 (by rw [f1_a2, f2_a2]; exact Subtype.ext t_sq)
+    · exact hj1 (by rw [f1_a2, f2_a2]; exact Subtype.ext CertificateChecks.Parrott946.Alg.t_sq)
   · have hh2' : h2 * h2 = a 2 := by
       rw [← inv_inv (h2 * h2), hh2]
       decide
@@ -985,7 +927,7 @@ theorem not_isConj_of_mem_pCore_centralizer_of_lieModel
     (MonoidHom.map_isConj e.toMonoidHom hxy)
   · rw [MulEquiv.orderOf_eq]
     exact hx
-  · rw [card_centralizer_map]
+  · rw [OddTranspositions.PartThree.card_centralizer_mulEquiv]
     exact hxc
   · rw [← map_inSubgroup_pCore_centralizer e x]
     exact Subgroup.mem_map_of_mem _ hy

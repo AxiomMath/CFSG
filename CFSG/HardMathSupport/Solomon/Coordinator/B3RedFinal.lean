@@ -2,6 +2,7 @@ module
 
 public import CFSG.HardMathSupport.Solomon.Coordinator.B3Red
 public import CFSG.HardMathSupport.Solomon.Coordinator.I18_3
+import CFSG.Shared.RankThree.PartOne.TCB.SchreierFinal_2
 
 public section
 

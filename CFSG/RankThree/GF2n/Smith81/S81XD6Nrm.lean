@@ -104,3 +104,27 @@ theorem ULG_fix {u : Gp K} (hu : u ∈ ULG K) :
   exact d6nrm_UL_fix (a := b0) dom0 (mem_ULG.1 hu)
 
 end CFSG.RankThree.GF2n.Smith81.D6X
+
+end
+
+namespace CFSG.RankThree.GF2n.Smith81.D6Normalizer
+open CFSG.LieType.Steinberg.Minuscule
+open CFSG.Blueprint.Chevalley
+open CFSG.LieType.Steinberg
+open CFSG.RankThree.GF2n.Smith81.E7Model
+open CFSG.RankThree.GF2n.Smith81.E7X
+open CFSG.RankThree.GF2n.Smith81.D6X
+variable {K : Type} [Field K] [CharP K 2]
+
+omit [CharP K 2] in
+public theorem weight_torMon {t₁ t₂ n : Gp K} {σ : Fin e7Data.d → Fin e7Data.d}
+    {ρ : (Fin (Tag.rank .E7) → ℤ) → (Fin (Tag.rank .E7) → ℤ)} (ht₁ : t₁ ∈ Tor K)
+    (ht₂ : t₂ ∈ Tor K) (hn : IsMon n σ ρ) (a : Fin e7Data.d) :
+    ∃ s : K, s ≠ 0 ∧ endoE (t₁ * n * t₂) (Finsupp.single a 1) = s • Finsupp.single (σ a) 1 := by
+  obtain ⟨s₁, hs₁, h₁⟩ := tor_diag ht₁ (σ a)
+  obtain ⟨s₂, hs₂, h₂⟩ := tor_diag ht₂ a
+  refine ⟨s₂ * s₁, mul_ne_zero hs₂ hs₁, ?_⟩
+  show endoE t₁ (endoE n (endoE t₂ (Finsupp.single a 1))) = _
+  rw [h₂, map_smul, hn.weight a, map_smul, h₁, smul_smul]
+
+end CFSG.RankThree.GF2n.Smith81.D6Normalizer

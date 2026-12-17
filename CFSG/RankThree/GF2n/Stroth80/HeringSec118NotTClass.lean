@@ -61,13 +61,13 @@ theorem Ctx.exists_lineElt_of_not_cmSpTransvAt [Finite G]
         (Fin m ⊕ Fin m → F) →ₗ[F] (Fin m ⊕ Fin m → F)) - 1) v) ≠ 0 := by
     intro h4
     have hm : m = 2 := by
-      rw [finrank_spSpace] at h4
+      rw [LocalAnalysis.ComponentInitial.OrthogonalSplit.finrank_split] at h4
       omega
     subst hm
     obtain ⟨-, v, hv⟩ := hc.type_c2_of_not_cmSpTransvAt hLm hnT hF ψ
     exact ⟨v, by rw [spForm_spEquiv_sub_one_apply]; exact hv⟩
   obtain ⟨h6, a₁, c₁, hac, hli, heq⟩ := six_le_finrank_and_exists_lineElt hF4 spForm_isAlt
-    spForm_nondegenerate (by rw [finrank_spSpace]; omega) (cmCommQf B φ)
+    spForm_nondegenerate (by rw [LocalAnalysis.ComponentInitial.OrthogonalSplit.finrank_split]; omega) (cmCommQf B φ)
     (hc.cmCommQf_nondegenerate hD φ hφπ) ρV hρQ
     (spEquiv (ψ ⟨QuotientGroup.mk a, mk_mem_Xbar_of_LB M Q Z B a h.1 h.2⟩))
     (by rw [← map_mul, hg2, map_one])
@@ -80,7 +80,7 @@ theorem Ctx.exists_lineElt_of_not_cmSpTransvAt [Finite G]
       rw [finrank_range_spEquiv_sub_one]
       exact hc.rank_ne_one_of_not_cmSpTransvAt hLm hnT hF ψ)
     hA2
-  rw [finrank_spSpace] at h6
+  rw [LocalAnalysis.ComponentInitial.OrthogonalSplit.finrank_split] at h6
   exact ⟨by omega, a₁, c₁, hac, hli, heq⟩
 
 end CFSG.RankThree.GF2n.Stroth80

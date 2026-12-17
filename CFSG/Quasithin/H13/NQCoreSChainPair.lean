@@ -3,6 +3,12 @@ module
 public import CFSG.Quasithin.H13.NQCoreSChainCharNorm
 public import CFSG.Quasithin.H13.NQCoreSChainSylow
 public import CFSG.Quasithin.H13.NQRigidAsmPair
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.GroupTheory.QuotientGroup.Defs
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -115,10 +121,10 @@ theorem sylow_normalized_prime_residual_paired_component_exclusion
     intro y
     have hKy := hdich y
     have hK₂y : CFSG.conjugate K₂ y = K ∨ CFSG.conjugate K₂ y = K₂ := by
-      rw [hK₂, conjugate_conjugate]
+      rw [hK₂, A7.conjugate_conjugate_eq_conjugate_mul]
       exact hdich (t * y)
     have hne : CFSG.conjugate K y ≠ CFSG.conjugate K₂ y := fun h1 =>
-      hK.ne (conjugate_injective h1).symm
+      hK.ne (RankThree.PartTwo.Sec14.Res6Order.conjugate_injective h1).symm
     rcases hKy with h1 | h1 <;> rcases hK₂y with h2 | h2
     · exact absurd (h1.trans h2.symm) hne
     · rw [h1, h2]
@@ -150,11 +156,11 @@ theorem sylow_normalized_prime_residual_paired_component_exclusion
       exact hK.core_inf.symm
     obtain ⟨eJ⟩ := NQBlock.nonempty_quotient_mulEquiv π rfl (CFSG.pCore 2 K) hcap
     let eS : ((K ⧸ CFSG.pCore 2 K) ⧸ center (K ⧸ CFSG.pCore 2 K)) ≃* (J₁ ⧸ center J₁) :=
-      QuotientGroup.congr _ _ eJ (map_center_mulEquiv eJ)
+      QuotientGroup.congr _ _ eJ (center_map_mulEquiv eJ)
     have hthinS : ∀ r : ℕ, r.Prime → r ≠ 2 →
         CFSG.pRank r (L₁ ⧸ center L₁) ≤ 1 := by
       intro r hr hr2
-      rw [pRank_congr hr.one_lt (e.trans eS)]
+      rw [RankThree.PartOne.Quotient36.pRank_congr_mulEquiv hr.one_lt (e.trans eS)]
       exact hK.pRank_central r hr hr2
     have hcatL : CFSG.Blueprint.Catalog (L₁ ⧸ center L₁) :=
       (CFSG.SectionRank.catalog_congr e).mpr hScat
@@ -169,7 +175,7 @@ theorem sylow_normalized_prime_residual_paired_component_exclusion
       rw [MonoidHom.range_comp, range_subtype]
     have hD₀card : Nat.card D₀ = p := by
       rw [← hrange, ← Nat.card_congr (MonoidHom.ofInjective hσinj).toEquiv,
-        card_subgroupOf_of_le hP₁K]
+        LocalAnalysis.UniquenessCase.PartTwo.s16c4v1_shp_card_subgroupOf hP₁K]
       exact hP₁card
     have hTH2 : IsPGroup 2 (T.subgroupOf H) := hTs.2.1.of_equiv (subgroupOfEquivOfLe hTH).symm
     have hTHi : ¬ 2 ∣ (T.subgroupOf H).index := hTs.2.2
@@ -223,7 +229,7 @@ theorem sylow_normalized_prime_residual_paired_component_exclusion
           ((K ⧸ CFSG.pCore 2 K) ⧸ center (K ⧸ CFSG.pCore 2 K))) *
           D₀ := by
       rw [hT₀, Sylow.coe_mapSurjective, hD₀]
-      exact map_mul_comm_of_mul_comm (coreCenterQuot K) hPQKK
+      exact GroupTheory.map_permutes_map (coreCenterQuot K) hPQKK
     set Dℓ := D₀.map e.symm.toMonoidHom with hDℓ
     have hDcard : Nat.card Dℓ = p := by
       rw [hDℓ, card_map_of_injective e.symm.injective, hD₀card]
@@ -234,7 +240,7 @@ theorem sylow_normalized_prime_residual_paired_component_exclusion
         ((Tℓ : Subgroup (L₁ ⧸ center L₁)) : Set (L₁ ⧸ center L₁)) *
           (Dℓ : Set (L₁ ⧸ center L₁)) := by
       rw [hTℓ, Sylow.coe_mapSurjective, hDℓ]
-      exact map_mul_comm_of_mul_comm e.symm.toMonoidHom hDT₀
+      exact GroupTheory.map_permutes_map e.symm.toMonoidHom hDT₀
     obtain ⟨f, hf, F, hFf, hFt, hFcard, ⟨θ⟩⟩ := hquad W L₁ hLq hirr hcatL hthinS p hp hp5 Dℓ
       hDcard Tℓ hDT B₁ hBe hB1 hBN hquadB hoff
     have hShort := hB9 ↥H (R.subgroupOf H) hRH2 hRpush K hK.ccomp hF hK.quasi hRK A hKA
@@ -253,7 +259,7 @@ theorem sylow_normalized_prime_residual_paired_component_exclusion
     · exact h2
     · exfalso
       apply hK.ne
-      exact conjugate_injective (h2.trans hK₁h.symm)
+      exact RankThree.PartTwo.Sec14.Res6Order.conjugate_injective (h2.trans hK₁h.symm)
   have hXQP : QX ⊔ PH = X' := by
     apply le_antisymm (sup_le (map_subtype_le _) hPHX)
     intro x hx
@@ -286,7 +292,7 @@ theorem sylow_normalized_prime_residual_paired_component_exclusion
   have hφcard : ∀ S : Subgroup ↥H, S ≤ X' → Nat.card (φ S) = Nat.card S := fun S hS => by
     rw [hφ]
     dsimp only
-    rw [card_subgroupOf_of_le (hleL S hS), card_map_of_injective H.subtype_injective]
+    rw [LocalAnalysis.UniquenessCase.PartTwo.s16c4v1_shp_card_subgroupOf (hleL S hS), card_map_of_injective H.subtype_injective]
   have hφsup : ∀ S₁ S₂ : Subgroup ↥H, S₁ ≤ X' → S₂ ≤ X' → φ (S₁ ⊔ S₂) = φ S₁ ⊔ φ S₂ :=
     fun S₁ S₂ h₁ h₂ => by
       rw [hφ]
@@ -305,10 +311,10 @@ theorem sylow_normalized_prime_residual_paired_component_exclusion
     fun S₁ S₂ h₁ h₂ => by
       rw [hφ]
       dsimp only
-      rw [map_commutator, subgroupOf_commutator_of_le (hleL S₁ h₁) (hleL S₂ h₂)]
+      rw [map_commutator, ggSubgroupOf_commutator (hleL S₁ h₁) (hleL S₂ h₂)]
   have hφnorm : ∀ S₁ S₂ : Subgroup ↥H, S₁ ≤ normalizer (S₂ : Set ↥H) →
       φ S₁ ≤ normalizer ((φ S₂ : Subgroup ↥D) : Set ↥D) := fun S₁ S₂ h12 =>
-    subgroupOf_le_normalizer_of_le ((map_mono h12).trans (le_normalizer_map _))
+    subgroupOf_le_normalizer_subgroupOf ((map_mono h12).trans (le_normalizer_map _))
   have hφmul : ∀ S₀ S₁ S₂ : Subgroup ↥H, S₀ ≤ X' → S₁ ≤ X' → S₂ ≤ X' →
       (S₀ : Set ↥H) = (S₁ : Set ↥H) * (S₂ : Set ↥H) →
       ((φ S₀ : Subgroup ↥D) : Set ↥D) =

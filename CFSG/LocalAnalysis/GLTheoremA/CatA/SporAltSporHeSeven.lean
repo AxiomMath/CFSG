@@ -2,6 +2,10 @@ module
 
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.SporAltSporAll
 public import Certificates.Certificate10130
+import CFSG.Mathlib.GroupTheory.GroupAction.Iwasawa
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Shared.Mathlib.Data.Nat.Factorization.Defs
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Alternating_2
 
 public section
 
@@ -55,7 +59,7 @@ theorem exists_abelian_of_alt7_comp {Q : Type} [Group Q] [Finite Q] {k : Q} (hk 
   have hJC : J ≤ Subgroup.centralizer ({k} : Set Q) := hJ.1
   have hPQ : Nat.card (PQuot 3 J) = 2520 := by
     rw [Nat.card_congr e.toEquiv,
-      CFSG.HardMathSupport.Solomon.Coordinator.YS08.L3Char.card_alt 7 (by norm_num)]
+      Quasithin.Vol2.Ch10.SecA.card_alt 7 (by norm_num)]
     decide
   have hJcard : Nat.card ↥J = Nat.card (PQuot 3 J) * Nat.card (GLAPPrimeCore 3 ↥J) :=
     Subgroup.card_eq_card_quotient_mul_card_subgroup _
@@ -99,7 +103,7 @@ theorem exists_abelian_of_alt7_comp {Q : Type} [Group Q] [Finite Q] {k : Q} (hk 
   obtain ⟨S⟩ : Nonempty (Sylow 3 ↥J) := inferInstance
   have hS : Nat.card ↥(S : Subgroup ↥J) = 3 ^ 2 := by
     rw [Sylow.card_eq_multiplicity, hJ2520, show (2520 : ℕ) = 3 ^ 2 * 280 by norm_num,
-      CFSG.RankThree.PartOne.factorization_pow_mulG Nat.prime_three (by norm_num)]
+      factorization_pow_mul Nat.prime_three (by norm_num)]
   have hScomm := (IsPGroup.isMulCommutative_of_card_eq_prime_sq hS).is_comm.comm
   set S' : Subgroup Q := (S : Subgroup ↥J).map J.subtype with hS'def
   have hS'card : Nat.card ↥S' = 9 := by
@@ -169,7 +173,7 @@ theorem false_of_alt7_comp {Q : Type} [Group Q] [Finite Q] {m : ℕ} (hQ : Nat.c
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
   obtain ⟨H, hH, hHc⟩ := exists_abelian_of_alt7_comp hk hC hJ hA
   have hfac : (Nat.card Q).factorization 3 = 3 := by
-    rw [hQ]; exact CFSG.RankThree.PartOne.factorization_pow_mulG Nat.prime_three hm
+    rw [hQ]; exact factorization_pow_mul Nat.prime_three hm
   let SH : Sylow 3 Q := Sylow.ofCard H (by rw [hH, hfac]; norm_num)
   let SP : Sylow 3 Q := Sylow.ofCard P (by rw [hP, hfac]; norm_num)
   let f : (SP : Subgroup Q) ≃* (SH : Subgroup Q) := Sylow.equiv SP SH
@@ -255,7 +259,7 @@ theorem altRow_seven_of_facts {s : TauCeti.SporadicName} {Q : Type} [Group Q] [F
     rintro rfl
     exact hβ1 (map_one MulAut.conj)
   have hxo : orderOf x = 3 := orderOf_eq_prime hxp hx1
-  rw [KDSpor.fixSubgroup_conj_eq] at hK
+  rw [u42_fix_conj] at hK
   obtain ⟨Pq, hPq, a, ha, c, hc, hac⟩ := hP
   refine false_of_alt7_comp (Q := S) (m := m) (P := Pq.map φ.symm.toMonoidHom)
     ((Nat.card_congr φ.toEquiv).trans hQ) hm
@@ -263,7 +267,7 @@ theorem altRow_seven_of_facts {s : TauCeti.SporadicName} {Q : Type} [Group Q] [F
     (fun h => hac (by simpa using congrArg φ h)) hxo ?_ hK hA
   have hk : orderOf (φ x) = 3 := by rw [MulEquiv.orderOf_eq, hxo]
   rw [← Subgroup.card_map_of_injective (f := φ.toMonoidHom) φ.injective,
-    CFSG.HardMathSupport.Solomon.Coordinator.map_centralizer_mulEquiv]
+    map_centralizer_singleton_eq]
   exact hC _ hk
 
 set_option maxRecDepth 100000 in
@@ -317,7 +321,7 @@ theorem altRow_He_seven
   have hfin : Finite ↥CFSG.Sporadic.HeldB.heP :=
     Nat.finite_of_card_ne_zero (by rw [hcard]; norm_num)
   exact @altRow_seven_of_facts .He _ _ hfin hs hOut (e.symm.trans (hbr .He).some)
-    (CFSG.LocalAnalysis.GLTheoremA.S8.HNRows.exists_noncomm_of_simple
+    (RankThree.PartTwo.Sec4.Census.Karpilovsky.UniversalCoverMonster.PointSig.exists_noncomm_of_card
       (by rw [hcard]; norm_num)) 149273600 (by norm_num) hcard hP hC
 
 

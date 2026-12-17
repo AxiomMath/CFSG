@@ -1,32 +1,18 @@
 module
 
-public import Certificates.Certificate27754
 public import CFSG.Sporadic.FischerOddCore.Fi22Ext
 public import CFSG.Sporadic.FischerOddCore.Fi22ExtSylowBase
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import Certificates.Kernel.Sporadic.Fi22.E16Glue
+public import CFSG.LocalAnalysis.EvenSporadicStandard.YS14.Fi22E16Inputs
+public meta import CFSG.LocalAnalysis.EvenSporadicStandard.YS14.Fi22E16Inputs
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
 
 public section
 
 namespace CFSG.EvenSporadicStandard.YS14
 
 open CFSG.Monster.B.Co2 CFSG.Monster.B.Co2.Native CFSG.Sporadic.FischerOddCore
-
-theorem closure_commute_singleton {G : Type*} [Group G] {S : Set G} {τ : G}
-    (h : ∀ s ∈ S, s * τ = τ * s) : ∀ x ∈ Subgroup.closure S, x * τ = τ * x := by
-  have hS : S ⊆ (Subgroup.centralizer {τ} : Set G) := fun s hs =>
-    Subgroup.mem_centralizer_singleton_iff.2 (h s hs)
-  intro x hx
-  exact Subgroup.mem_centralizer_singleton_iff.1 ((Subgroup.closure_le _).2 hS hx)
-
-theorem closure_pairwise_comm {G : Type*} [Group G] {S : Set G}
-    (h : ∀ s ∈ S, ∀ t ∈ S, s * t = t * s) :
-    ∀ x ∈ Subgroup.closure S, ∀ y ∈ Subgroup.closure S, x * y = y * x := by
-  intro x hx y hy
-  induction hy using Subgroup.closure_induction with
-  | mem s hs => exact closure_commute_singleton (τ := s) (fun t ht => h t ht s hs) x hx
-  | one => simp
-  | mul a b _ _ ha hb =>
-    exact Commute.mul_right (show Commute x a from ha) (show Commute x b from hb)
-  | inv a _ ha => exact Commute.inv_right (show Commute x a from ha)
 
 theorem closure_sq_one {G : Type*} [Group G] {S : Set G} (hsq : ∀ s ∈ S, s * s = 1)
     (hc : ∀ x ∈ Subgroup.closure S, ∀ y ∈ Subgroup.closure S, x * y = y * x) :
@@ -60,7 +46,7 @@ theorem fi22E16_conj :
         (compA 3510 (fi22E16Arr (4 * (L / 4) + j)) (fi22E16Arr L))) = true ∧
     allLt 6 (fun k => allLt 16 fun m => allLt 16 fun m' =>
       m == m' || !(eqA 3510 (fi22E16ProdA k m) (fi22E16ProdA k m'))) = true := by
-  have h := Certificates.certificate27754
+  have h := CertificateChecks.KernelSpor.Fi22E16.fi22E16Check_true
   unfold fi22E16Check at h
   simp only [Bool.and_eq_true] at h
   exact ⟨h.1.1.1.1.1.2, h.1.1.1.1.2, h.1.1.1.2, h.1.1.2, h.1.2, h.2⟩
@@ -161,8 +147,8 @@ theorem fi22_e16_witness :
     rintro _ ⟨i, hi, rfl⟩
     exact mem_fi22P_fi22WGen (by omega)
   refine ⟨Subgroup.closure (fi22WSet k), (Subgroup.closure_le _).2 hP,
-    closure_sq_one hsq (closure_pairwise_comm hcomm), closure_pairwise_comm hcomm,
-    closure_commute_singleton hτ, ?_⟩
+    closure_sq_one hsq (GroupTheory.TwoWeights.closure_comm hcomm), GroupTheory.TwoWeights.closure_comm hcomm,
+    aut_commute_of_gens hτ, ?_⟩
   have hF : ∀ (m i : ℕ), i < 4 →
       (if m.testBit i then fi22WGen k i else 1) ∈ Subgroup.closure (fi22WSet k) := by
     intro m i hi

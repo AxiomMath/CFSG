@@ -3,6 +3,7 @@ module
 public import CFSG.Permutation.FiveTransitive.Degree15FourTuples
 public import CFSG.Permutation.FiveTransitive.Degree20SmallSupport
 public import Mathlib.CategoryTheory.Action.Concrete
+import Mathlib.Data.Fintype.CardEmbedding
 
 public section
 
@@ -53,7 +54,7 @@ private theorem eleven_cycle_centralizer_card_le
       norm_num) (by
         rw [hcard, hgorder]
         norm_num)
-  have hgsupport : g.support.card = 11 := by
+  have hgsupport : g.supportFinset.card = 11 := by
     rw [← hgcycle.orderOf, hgorder]
   have hcentralizerPerm :
       Nat.card (Subgroup.centralizer
@@ -110,9 +111,9 @@ private theorem eleven_cycle_centralizer_card_le
     have hsuppSubset :=
       PermCentralizer.support_le_compl_of_isCycle_of_commute_of_coprime_order
         hgcycle hcomm hcoprime
-    have hsuppCard : w.support.card ≤ 9 := by
+    have hsuppCard : w.supportFinset.card ≤ 9 := by
       calc
-        w.support.card ≤ g.supportᶜ.card :=
+        w.supportFinset.card ≤ g.supportFinsetᶜ.card :=
           Finset.card_le_card hsuppSubset
         _ = 20 - 11 := by
           rw [Finset.card_compl, hgsupport, hcard]
@@ -130,7 +131,7 @@ private theorem eleven_cycle_centralizer_card_le
       rw [hw, orderOf_one] at hworder
       exact hq.ne_one hworder.symm
     apply hnotAlt
-    have hsmall : w.support.card ≤ 7 := by
+    have hsmall : w.supportFinset.card ≤ 7 := by
       rcases hqcases with rfl | rfl <;> omega
     exact alternatingGroup_le_of_nontrivial_support_le_seven
       X P hcard h5 (v : P).prop hwNe hsmall
@@ -190,12 +191,12 @@ private theorem eleven_cycle_centralizer_card_le
         rw [hworder, hgorder]
         norm_num
       have hsuppSubset :
-          w.support ⊆ g.supportᶜ :=
+          w.supportFinset ⊆ g.supportFinsetᶜ :=
         PermCentralizer.support_le_compl_of_isCycle_of_commute_of_coprime_order
           hgcycle hcomm hcoprime
-      have hxcomp : (x : X) ∈ g.supportᶜ := by
+      have hxcomp : (x : X) ∈ g.supportFinsetᶜ := by
         rw [Finset.mem_compl,
-          Equiv.Perm.notMem_support]
+          Equiv.Perm.notMem_supportFinset_iff]
         exact x.prop
       have hvfix :
           vS • (x : X) = (x : X) :=
@@ -204,20 +205,20 @@ private theorem eleven_cycle_centralizer_card_le
           w (x : X) = (x : X) := by
         change vS • (x : X) = (x : X)
         exact hvfix
-      have hxnot : (x : X) ∉ w.support := by
-        rw [Equiv.Perm.notMem_support]
+      have hxnot : (x : X) ∉ w.supportFinset := by
+        rw [Equiv.Perm.notMem_supportFinset_iff]
         exact hvfix'
       have hsuppProper :
-          w.support ⊂ g.supportᶜ := by
+          w.supportFinset ⊂ g.supportFinsetᶜ := by
         refine Finset.ssubset_iff_subset_ne.mpr
           ⟨hsuppSubset, ?_⟩
         intro heq
         apply hxnot
         rw [heq]
         exact hxcomp
-      have hsuppCard : w.support.card ≤ 8 := by
+      have hsuppCard : w.supportFinset.card ≤ 8 := by
         have hlt := Finset.card_lt_card hsuppProper
-        have hcompCard : g.supportᶜ.card = 9 := by
+        have hcompCard : g.supportFinsetᶜ.card = 9 := by
           rw [Finset.card_compl, hcard, hgsupport]
         omega
       have hwprime : (orderOf w).Prime := by
@@ -232,7 +233,7 @@ private theorem eleven_cycle_centralizer_card_le
         intro hw
         rw [hw, orderOf_one] at hworder
         norm_num at hworder
-      have hsuppSix : w.support.card ≤ 6 := by
+      have hsuppSix : w.supportFinset.card ≤ 6 := by
         omega
       exact hnotAlt
         (alternatingGroup_le_of_nontrivial_support_le_seven
@@ -358,7 +359,7 @@ private theorem card_fixedBy_five_of_mem_eleven_conjugacy_orbit
       norm_num) (by
         rw [hcard, hgorder]
         norm_num)
-  have hgsupport : g.support.card = 11 := by
+  have hgsupport : g.supportFinset.card = 11 := by
     rw [← hgcycle.orderOf, hgorder]
   obtain ⟨q, hq⟩ :=
     isConj_iff.mp
@@ -370,14 +371,14 @@ private theorem card_fixedBy_five_of_mem_eleven_conjugacy_orbit
           g :=
     congrArg Subtype.val hq
   have hasupport :
-      ((a.1 : P) : Equiv.Perm X).support.card = 11 := by
+      ((a.1 : P) : Equiv.Perm X).supportFinset.card = 11 := by
     calc
-      ((a.1 : P) : Equiv.Perm X).support.card =
+      ((a.1 : P) : Equiv.Perm X).supportFinset.card =
           (((q : P) : Equiv.Perm X) *
             ((a.1 : P) : Equiv.Perm X) *
-            ((q : P) : Equiv.Perm X)⁻¹).support.card :=
-        Equiv.Perm.card_support_conj.symm
-      _ = g.support.card := by rw [hconjPerm]
+            ((q : P) : Equiv.Perm X)⁻¹).supportFinset.card :=
+        Equiv.Perm.card_supportFinset_conj.symm
+      _ = g.supportFinset.card := by rw [hconjPerm]
       _ = 11 := hgsupport
   have hfixedX :
       Fintype.card

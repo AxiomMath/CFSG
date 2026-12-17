@@ -8,6 +8,7 @@ public import CFSG.Monster.B.CTIB.Rank2048
 public import CFSG.Monster.Existence.BabyW3Classes
 public import CFSG.Sporadic.ThSchreier.GlobalData
 public import CFSG.Sporadic.ThSchreier.LocalOrbitBase1
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
 
 public section
 
@@ -45,7 +46,7 @@ theorem baby_not_isCo2Shape {X : Type} [Group X] [Finite X] (e : X ≃* NativeSp
     exact hs
   have hcard : Nat.card ↥(centralizer ({τ} : Set X)) =
       Nat.card ↥(centralizer ({rs i} : Set Sbp)) := by
-    rw [card_centralizer_eq e' τ, card_centralizer_eq (MulAut.conj c) (e' τ), hconjapp]
+    rw [card_centralizer_congr e' τ, card_centralizer_congr (MulAut.conj c) (e' τ), hconjapp]
   simp only [List.mem_cons, List.not_mem_nil, or_false] at hi
   rcases hi with rfl | rfl | rfl | rfl
   ·
@@ -69,7 +70,7 @@ theorem baby_not_isCo2Shape {X : Type} [Group X] [Finite X] (e : X ≃* NativeSp
   ·
     have h3 : Nat.card ↥(centralizer ({rs 3} : Set Sbp)) = 2 ^ 38 * 3 ^ 5 * 5 ^ 2 * 7 := by
       have h := Monster.Existence.natCard_centralizer_rep_three
-      have h' := @card_centralizer_eq NativeSporadic.B Sbp Units.instGroup _ iotaEquiv
+      have h' := @card_centralizer_congr NativeSporadic.B Sbp Units.instGroup _ iotaEquiv
         (iotaEquiv.symm (rs 3))
       rw [MulEquiv.apply_symm_apply] at h'
       rw [← h', h]

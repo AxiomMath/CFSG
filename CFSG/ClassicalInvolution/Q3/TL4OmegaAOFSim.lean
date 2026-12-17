@@ -5,6 +5,7 @@ public import CFSG.ClassicalInvolution.Q3.Q3MFODSimE
 public import CFSG.ClassicalInvolution.Q3.Q3OTCplx
 public import CFSG.ClassicalInvolution.Q3.Q3NMOrth
 public import CFSG.ClassicalInvolution.Q3.Q3OTDict
+import CFSG.Mathlib.Order.Hom.PowersetCard
 
 public section
 
@@ -86,7 +87,7 @@ theorem sim_cases4 (hF3 : Nat.card F = 3) (hQ : (polarBilin Q).Nondegenerate)
   have hodd : Odd (Nat.card F) := by rw [hF3]; decide
   have : Nontrivial V := Module.nontrivial_of_finrank_pos (R := F) (by omega)
   have hμ1 : μ = 1 ∨ μ = -1 := by
-    rcases cases_of_card_three hF3 μ with h | h | h
+    rcases eq_zero_or_one_or_neg_one hF3 μ with h | h | h
     · exact absurd h hμ
     · exact Or.inl h
     · exact Or.inr h
@@ -105,7 +106,7 @@ theorem sim_cases4 (hF3 : Nat.card F = 3) (hQ : (polarBilin Q).Nondegenerate)
     have h1 : a (a v) = 0 := by rw [hc', h0, zero_smul]
     exact a.injective (a.injective (by rw [h1, map_zero, map_zero]))
   refine ⟨hμ1, ?_⟩
-  rcases cases_of_card_three hF3 c with h0 | hc1 | hc1
+  rcases eq_zero_or_one_or_neg_one hF3 c with h0 | hc1 | hc1
   · exact absurd h0 hc0
   · left
     refine LinearEquiv.ext fun v => ?_

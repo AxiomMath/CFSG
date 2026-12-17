@@ -11,6 +11,8 @@ import CFSG.Holt.PointHullTwoGroupBasic
 public import CFSG.LocalAnalysis.UniquenessCase.UC22Defs2
 public import CFSG.LocalAnalysis.UniquenessCase.UC22P22s
 public import CFSG.Quasithin.Background.GoldschmidtE23Setup
+import CFSG.Mathlib.Data.Nat.Factorial.Basic
+import CFSG.Shared.Adapters.StatedPSLTwo
 
 public section
 
@@ -68,7 +70,7 @@ theorem uc22p22sg_not_alt {n : ℕ} (hn : 3 ≤ n) (hshape : IsSz Y n ∨ IsL2 Y
     rw [← hA]
     exact Nat.card_congr ((QuotientGroup.quotientMulEquivOfEq (le_antisymm hck hkc)).trans
       (QuotientGroup.quotientKerEquivOfSurjective ψ hψ)).toEquiv
-  have h3 : 3 ∣ m.factorial / 2 := CFSG.LocalAnalysis.EvenBN.GMSK.AltBender.three_dvd_factorial_div_two (by omega)
+  have h3 : 3 ∣ m.factorial / 2 := three_dvd_factorial_div_two (by omega)
   rcases hshape with h | h | h | h | h
   · exact CFSG.LocalAnalysis.EvenBN.GMSK.not_three_dvd_card_of_lieModel_twistedB2 h
       ((hA ▸ h3).trans hdvd)
@@ -170,7 +172,7 @@ theorem uc22p22sg_isQuasisimple_bar2_of_shape {G : Type} [Group G] [Finite G] {L
     (hLp : ⁅L, L⁆ = L) {n : ℕ} (hshape : NParamSingle (Bar2 L) n) : CFSG.Open.IsQuasisimple (Bar2 L) := by
   have hsimple : IsSimpleGroup (Bar2 L) → CFSG.Open.IsQuasisimple (Bar2 L) := by
     intro hs
-    refine CFSG.Holt.PointHull.isQuasisimple_of_isSimpleGroup ?_
+    refine HardMathSupport.Solomon.Coordinator.b3Lie_isQuasisimple_of_simple ?_
     have : Group.IsPerfect ↥L := Subgroup.isPerfect_iff.2 hLp
     have : Group.IsPerfect (Bar2 L) :=
       Group.IsPerfect.ofSurjective (f := QuotientGroup.mk' (CFSG.pCore 2 ↥L)) (QuotientGroup.mk'_surjective _)

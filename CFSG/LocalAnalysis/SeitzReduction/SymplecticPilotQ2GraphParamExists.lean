@@ -4,6 +4,9 @@ public import CFSG.LocalAnalysis.SeitzReduction.SymplecticPilotQ2GraphParam
 public import CFSG.LocalAnalysis.SeitzReduction.SymplecticPilotQ2FieldParam
 public import CFSG.LocalAnalysis.SeitzReduction.SymplecticPilotQ2GraphLevi
 public import CFSG.LocalAnalysis.SeitzReduction.SymplecticPilotQ2GraphNeighbour
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.LinearAlgebra.Isomorphisms
+import CFSG.Shared.Mathlib.Order.Hom.PowersetCard
 
 public section
 
@@ -28,7 +31,7 @@ theorem exists_eq_conj_of_mulAut_spBlock [CharP K 2] (hK : Nat.card K = 2) {m : 
     ∃ s : spBlock K ({k} : Finset (Fin (m + 1)))ᶜ, δ = MulAut.conj s := by
   have : Finite K := Nat.finite_of_card_ne_zero (by omega)
   obtain ⟨s, σ, hβ⟩ := exists_eq_conj_mul_fieldSp hm (MulAut.congr (blockComplEquiv K k) δ)
-  rw [q2RingEquiv_eq_one hK σ, map_one, mul_one] at hβ
+  rw [StandardType.ggOmW6dB_ringEquiv_eq_one hK σ, map_one, mul_one] at hβ
   refine ⟨(blockComplEquiv K k).symm s, (MulAut.congr (blockComplEquiv K k)).injective ?_⟩
   rw [hβ]
   ext x
@@ -142,10 +145,10 @@ theorem nonempty_nsLinParam [CharP K 2] (hset : SeitzSetting G L) (hK : Nat.card
   have hαα : α * α = 1 := (MulAut.congr χ).injective (by
     rw [map_mul, hαcongr, hα2, map_one])
   have hαo' : α ∉ (MulAut.conj : q2Block ε K ({k} : Finset (Fin (m + 1))) →* MulAut _).range :=
-    fun h' => hαo (by rw [← hαcongr]; exact (FixedFourGroup.congr_mem_inner_iff χ α).2 h')
+    fun h' => hαo (by rw [← hαcongr]; exact (HardMathSupport.Dickson.Sec6.I923.congr_mem_inner_iff_of_equiv χ α).2 h')
   have hαfix' : LieModel (fixedSubgroup α) .PSp m 2 1 := by
     rw [← hαcongr] at hαfix
-    exact LieType.CurtisTits.lieModel_of_mulEquiv
+    exact LieModel.of_mulEquiv
       (CFSG.ComponentClassification.CatLeafProof.fixedSubgroupCongrEquiv χ α).symm hαfix
   obtain ⟨β, hβ⟩ := exists_eq_mul_q2GraphBlock_mul_inv hK hε hm k (by rw [hF]) χ hαα hαo' hαfix'
   set ψ₁ : q2Block ε K ({k} : Finset (Fin (m + 1))) ≃* centralizerPerfectCore X :=

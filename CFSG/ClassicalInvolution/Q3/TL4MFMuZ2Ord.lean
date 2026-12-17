@@ -4,6 +4,7 @@ public import CFSG.Open.Defs
 import CFSG.Timmesfeld.Orders.ClassicalUnitaryThree
 import CFSG.Timmesfeld.Orders.ClassicalLinearThree
 public import CFSG.Adapters.ProjectiveSpecialLinear
+import CFSG.Shared.Timmesfeld.Orders.ClassicalLinear
 
 public section
 
@@ -63,19 +64,13 @@ theorem thirtyTwo_dvd_psl3_of_two {K : Type} [Field K] [Finite K] {f : ℕ}
     exact (Nat.pow_dvd_pow 2 (by omega : 5 ≤ f * 3))
   exact dvd_of_mul_gcd (by norm_num) (card_psl3_mul K) (h.mul_right _)
 
-theorem card_psu3_mul {K : Type} [Field K] {p f : ℕ} (hp : p.Prime) (hf : 1 ≤ f)
-    (hK : Nat.card K = (p ^ f) ^ 2) :
-    Nat.card (StatedProj (StatedSU 3 (p ^ f) K)) * Nat.gcd 3 (p ^ f + 1) =
-      (p ^ f) ^ 3 * (((p ^ f) ^ 2 - 1) * ((p ^ f) ^ 3 + 1)) :=
-  CFSG.Timmesfeld.ClassicalOrders.card_psu_three_mul_gcd hp hf hK
-
 theorem thirtyTwo_dvd_psu3_of_three {K : Type} [Field K] {p f : ℕ} (hp : p.Prime) (hf : 1 ≤ f)
     (hK : Nat.card K = (p ^ f) ^ 2) (hq : p ^ f % 4 = 3) :
     32 ∣ Nat.card (StatedProj (StatedSU 3 (p ^ f) K)) := by
   have h : 32 ∣ ((p ^ f) ^ 2 - 1) * ((p ^ f) ^ 3 + 1) := by
     rw [← ZMod.natCast_eq_zero_iff, (cast_sub_mul (q := p ^ f) (by omega)).2]
     exact z32_u3 _ (by rw [val_natCast_mod (by norm_num)]; exact hq)
-  exact dvd_of_mul_gcd (by norm_num) (card_psu3_mul hp hf hK) (h.mul_left _)
+  exact dvd_of_mul_gcd (by norm_num) (Timmesfeld.ClassicalOrders.card_psu_three_mul_gcd hp hf hK) (h.mul_left _)
 
 theorem sixteen_dvd_psu3_of_one {K : Type} [Field K] {p f : ℕ} (hp : p.Prime) (hf : 1 ≤ f)
     (hK : Nat.card K = (p ^ f) ^ 2) (hq : p ^ f % 4 = 1) :
@@ -83,14 +78,14 @@ theorem sixteen_dvd_psu3_of_one {K : Type} [Field K] {p f : ℕ} (hp : p.Prime) 
   have h : 16 ∣ ((p ^ f) ^ 2 - 1) * ((p ^ f) ^ 3 + 1) := by
     rw [← ZMod.natCast_eq_zero_iff, (cast_sub_mul (q := p ^ f) (by omega)).2]
     exact z16_u3 _ (by rw [val_natCast_mod (by norm_num)]; exact hq)
-  exact dvd_of_mul_gcd (by norm_num) (card_psu3_mul hp hf hK) (h.mul_left _)
+  exact dvd_of_mul_gcd (by norm_num) (Timmesfeld.ClassicalOrders.card_psu_three_mul_gcd hp hf hK) (h.mul_left _)
 
 theorem thirtyTwo_dvd_psu3_of_two {K : Type} [Field K] {f : ℕ} (hf : 2 ≤ f)
     (hK : Nat.card K = (2 ^ f) ^ 2) : 32 ∣ Nat.card (StatedProj (StatedSU 3 (2 ^ f) K)) := by
   have h : 32 ∣ (2 ^ f) ^ 3 := by
     rw [← pow_mul]
     exact (Nat.pow_dvd_pow 2 (by omega : 5 ≤ f * 3))
-  exact dvd_of_mul_gcd (by norm_num) (card_psu3_mul Nat.prime_two (by omega) hK) (h.mul_right _)
+  exact dvd_of_mul_gcd (by norm_num) (Timmesfeld.ClassicalOrders.card_psu_three_mul_gcd Nat.prime_two (by omega) hK) (h.mul_right _)
 
 theorem thirtyTwo_dvd_ordG2_of_odd {q : ℕ} (hq : q % 2 = 1) : 32 ∣ ordG2 q := by
   rw [ordG2, mul_assoc]

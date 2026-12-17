@@ -41,16 +41,6 @@ theorem scF_mem_gu2 (a : Fˣ) (ha : (a : F) ^ (p + 1) = 1) : scF F a ∈ GU2Stat
     simp [h, h', zero_pow (Fact.out : p.Prime).ne_zero]
 
 
-theorem isSylowTwoOf_map_top' {X : Type} [Group X] {K S : Subgroup X} {L' : Type} [Group L']
-    (e : ↥K ≃* L') (hS : IsSylowTwoOf S K) :
-    IsSylowTwoOf ((S.subgroupOf K).map e.toMonoidHom) ⊤ := by
-  refine ⟨le_top, (A4.isPGroup_subgroupOf_of_le hS.1 hS.2.1).map _, ?_⟩
-  have h1 : (((S.subgroupOf K).map e.toMonoidHom).subgroupOf ⊤).index =
-      ((S.subgroupOf K).map e.toMonoidHom).index := Subgroup.relIndex_top_right _
-  rw [h1]
-  have h2 := Subgroup.index_map_equiv (S.subgroupOf K) e
-  exact fun hd => hS.2.2 (h2 ▸ hd)
-
 @[expose] def SpecialSylowU (hF : Nat.card F = p ^ 2) [Finite F] (U : Subgroup (PSU3F p F)) : Prop :=
   IsSylowTwoOf U ⊤ ∧ U ≤ leviCU hF ∧ ∃ c d : ↥(StatedSU 2 (p ^ 1) F), QuatPair c d ∧
     piU p F (ofSU2 hF c) ∈ U ∧ piU p F (ofSU2 hF d) ∈ U

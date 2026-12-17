@@ -2,6 +2,7 @@ module
 
 public import CFSG.CharacterTheory.BrauerLinearThree.TenExclusion
 public import CFSG.CharacterTheory.BrauerLinearThree.TenArith
+import CFSG.Mathlib.GroupTheory.GroupAction.Basic
 
 public section
 

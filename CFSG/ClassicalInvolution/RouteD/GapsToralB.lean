@@ -3,6 +3,7 @@ module
 public import CFSG.ClassicalInvolution.RouteD.GapsToralD
 public import CFSG.ClassicalInvolution.RouteD.GapsPatternBLast
 public import CFSG.ClassicalInvolution.ModelFacts.OrthAutOdd
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -44,7 +45,7 @@ theorem top_le_of_normal_of_not_le_center {Y : Type} [Group Y] (hY : CFSG.Open.I
       intro a b
       obtain ⟨a₁, ha₁, z₁, hz₁, rfl⟩ := hsup a
       obtain ⟨b₁, hb₁, z₂, hz₂, rfl⟩ := hsup b
-      rw [commutator_mul_central _ _ _ _ hz₁ hz₂]
+      rw [l3ao_comm_mul_central _ _ _ _ hz₁ hz₂]
       have : ⁅a₁, b₁⁆ = a₁ * (b₁ * a₁⁻¹ * b₁⁻¹) := by rw [commutatorElement_def]; group
       rw [this]
       exact mul_mem ha₁ (hN.conj_mem _ (inv_mem ha₁) _)

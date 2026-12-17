@@ -1,6 +1,8 @@
 module
 
 public import Certificates.Data.SuzOutComp
+import CFSG.Mathlib.Data.Array
+import CFSG.Shared.Mathlib.Order.SuccPred.Nat_2
 
 public section
 
@@ -68,13 +70,6 @@ theorem isPreprimitive_of_reach {n : ℕ} (J : Subgroup (Equiv.Perm (Fin n)))
     rw [← hkp]
     exact (hle hkS x).1 hxB
 
-theorem getElem!_push_lt' {S : Array (Array ℕ)} {g : Array ℕ} {h : ℕ} (hh : h < S.size) :
-    (S.push g)[h]! = S[h]! := by
-  rw [getElem!_pos _ h (by simp; omega), getElem!_pos _ h hh, Array.getElem_push_lt]
-
-theorem getElem!_push_eq' {S : Array (Array ℕ)} {g : Array ℕ} : (S.push g)[S.size]! = g := by
-  rw [getElem!_pos _ S.size (by simp), Array.getElem_push_eq]
-
 theorem reachCheck_spec {n k : ℕ} {S : Array (Array ℕ)} {J : Subgroup (Equiv.Perm (Fin n))}
     {x : ℕ} {labels roots : Array ℕ} {tw hw rw : Array (List ℤ)}
     (hSinvA : ∀ j < S.size, isInvA n S[j]! (rawInvs n S)[j]! = true)
@@ -116,20 +111,20 @@ theorem reachCheck_spec {n k : ℕ} {S : Array (Array ℕ)} {J : Subgroup (Equiv
     rw [rawInvs_getElem! hi]
     rw [Array.size_push] at hi
     rcases Nat.lt_or_ge i S.size with hiS | hiS
-    · rw [getElem!_push_lt' hiS, ← rawInvs_getElem! hiS]
+    · rw [KC.SuzOut.push_get_lt hiS, ← rawInvs_getElem! hiS]
       exact hSinvA i hiS
     · have hi' : i = S.size := by omega
       subst hi'
-      rw [getElem!_push_eq']
+      rw [onSeven_getElem!_push_eq]
       exact hginv
   obtain ⟨kk, hkK, hkk⟩ := wordA_mem' (K := K) (m := (S.push ga).size)
     (fun i => i = S.size ∨ (i < S.size ∧ (S[i]!)[x]! = x))
     (fun i hi => (rep_permOfArr (hS' i hi)).1) (fun i hi => (rep_permOfArr (hS' i hi)).2)
     (fun i hi hPi => by
       rcases hPi with rfl | ⟨hiS, hix⟩
-      · rw [getElem!_push_eq']
+      · rw [onSeven_getElem!_push_eq]
         exact Subgroup.subset_closure (Or.inr rfl)
-      · rw [getElem!_push_lt' hiS]
+      · rw [KC.SuzOut.push_get_lt hiS]
         refine Subgroup.subset_closure (Or.inl ⟨hSJ i hiS, Fin.ext ?_⟩)
         rw [← (rep_permOfArr (hSinvA i hiS)).1 ⟨x, hx⟩]
         exact hix)
@@ -210,7 +205,7 @@ theorem isSimpleGroup_of_chain_reach {n k : ℕ} (hn : 2 ≤ n)
     · exact Or.inl (Subtype.ext hy.symm)
     · exact Or.inr (Subtype.ext hy.symm)
   have hJcard : Nat.card ↥J = n * m := by
-    have := card_closure_permOfArr_of_rawChainOK (n := n) (by omega) (O := O) (S := S) (W := W)
+    have := EvenSmallLie.OmegaEight.NSplit.card_closure_permOfArr (n := n) (by omega) (O := O) (S := S) (W := W)
       hbn hc hOS hSO hchain
     rw [hm] at this
     exact this

@@ -4,6 +4,7 @@ public import CFSG.LieType.SeitzGeneration.ExcHighThree.TwConjMain
 public import CFSG.LieType.SeitzGeneration.ExcHighThree.TwE6InF4AtTwo
 public import CFSG.LieType.SeitzGeneration.ExcHighThree.E6InnerIsoTw
 public import CFSG.LieType.SeitzGeneration.ExcHighThree.TwKillsRoot
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
 
 public noncomputable section
 
@@ -180,7 +181,7 @@ theorem tw_isoLift_of_frame (h : TwE6HeisFrameNormalizesR) {q : ℕ} {K : Type} 
       hcardE hd hiso
     obtain ⟨R, hR1, hRp, hRfix⟩ := h (ringChar K) f hp hℓ3 hf K hK σ hσ E hd hEab hcardE F
     exact hnorm ⟨R, hR1, hRp, fun x hx =>
-      mem_normalizer_of_map_conj_eq R x (hRfix _ ⟨x, hx, rfl⟩)⟩
+      mem_normalizer_of_map_conj R x (hRfix _ ⟨x, hx, rfl⟩)⟩
 
 theorem twHighIsotropicAtTwo_of_frame (h : TwE6HeisFrameNormalizesR) : TwHighIsotropicAtTwo := by
   intro K _ _ σ hK hσ E₀ hexp hcard hn

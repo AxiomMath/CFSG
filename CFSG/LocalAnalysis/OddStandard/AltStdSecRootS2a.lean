@@ -6,6 +6,7 @@ public import CFSG.Assembly.RankThreeEvenDefs
 public import CFSG.LocalAnalysis.ComponentClassification.ClassicalModelStatedBridge
 public import CFSG.LocalAnalysis.OddStandard.AltStdSecFuseOpen
 public import CFSG.LocalAnalysis.OddStandard.AltStdSecPermCent
+import CFSG.Mathlib.Data.Finset.Defs
 
 public section
 
@@ -300,10 +301,54 @@ theorem rootGroup_eq_conjSub_image {F F' : Finset (Fin n)} (g : G)
           Perm (Fin n)) (β i) = β i := (mem_altSub.1 hρS).2 _ hβi
       rw [h2] at h1
       have hσi : ((e ⟨x, hxL⟩ : alternatingGroup (Fin n)) : Perm (Fin n)) i ∈ F :=
-        (rootAut_mem_iff_of_fix (mem_altSub.1 hσF).2 i).2 hiF
+        (mem_iff_mem_of_fix (mem_altSub.1 hσF).2 i).2 hiF
       exact (hβ2 _ hσi i hiF h1.symm)
     · exact (mem_altSub.1 hσF).2 i hiF
 
 end Final
 
 end CFSG.OddStandard.AltStdSec
+
+end
+
+namespace CFSG.OddStandard.AltStdCycTwo.StageF
+open Equiv
+open AltStdSec
+open scoped Pointwise
+
+public theorem card_fixFin_add_card_support {n : ℕ} (σ : Perm (Fin n)) :
+    (fixFin σ).card + σ.supportFinset.card = n := by
+  have h := Finset.card_filter_add_card_filter_not (s := (Finset.univ : Finset (Fin n)))
+    (fun i => σ i = i)
+  simp only [Finset.card_univ, Fintype.card_fin] at h
+  have hs : σ.supportFinset = Finset.univ.filter (fun i => ¬ σ i = i) := by
+    ext i
+    simp [Perm.mem_supportFinset_iff]
+  rw [hs]
+  exact h
+
+end CFSG.OddStandard.AltStdCycTwo.StageF
+
+namespace CFSG.OddStandard.AltStdCycTwo.Two
+open Equiv
+open Equiv.Perm
+open AltStdSec
+open scoped Pointwise
+variable {G : Type} [Group G] [Finite G] {n : ℕ}
+
+omit [Finite G] in
+public theorem card_fixFin_of_isSwap' {σ : Perm (Fin n)} (hσ : σ.IsSwap) :
+    (fixFin σ).card = n - 2 := by
+  have h := Finset.card_filter_add_card_filter_not (s := (Finset.univ : Finset (Fin n)))
+    (fun i => σ i = i)
+  simp only [Finset.card_univ, Fintype.card_fin] at h
+  have hs : σ.supportFinset = Finset.univ.filter (fun i => ¬ σ i = i) := by
+    ext i
+    simp [Perm.mem_supportFinset_iff]
+  have h2 : (fixFin σ).card + σ.supportFinset.card = n := by
+    rw [hs]
+    exact h
+  rw [Perm.card_supportFinset_eq_two.2 hσ] at h2
+  omega
+
+end CFSG.OddStandard.AltStdCycTwo.Two

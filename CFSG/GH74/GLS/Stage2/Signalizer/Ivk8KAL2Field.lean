@@ -2,6 +2,9 @@ module
 
 public import CFSG.GH74.GLS.Stage2.Signalizer.Ivk8KAL2Cov
 public import CFSG.GH74.GLS.Stage2.Signalizer.Ivk8KAL2DihCls
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
+import CFSG.Mathlib.Order.Hom.PowersetCard
 
 public section
 
@@ -64,7 +67,7 @@ theorem kaL2_field_rigid (e : K ≃* L2 F) (σ₀ : F ≃+* F) (hσ₀ : orderOf
   have hτF : ∀ t ∈ fixedField σ₀, τ t = t := by
     intro t ht
     obtain ⟨c, hrel⟩ := kaL2_matrix_rel τ G (kaSlTr t) (hmk ▸ key _ (kaSlTr_mem ht))
-    have hG := kaL2_det_ne_zero G
+    have hG := det_ne_zero_gl G
     have := kaL2_trace_fixed hchar τ hτodd _ _ (kaSlTr t).2 hG c hrel
     simpa [kaSlTr, Matrix.trace_fin_two] using this
   have hτ1 : τ = 1 := kaL2_eq_one_of_fixed σ₀ τ hσ₀ hτodd hτF
@@ -72,7 +75,7 @@ theorem kaL2_field_rigid (e : K ≃* L2 F) (σ₀ : F ≃+* F) (hσ₀ : orderOf
   have hg1 : Matrix.ProjGenLinGroup.mk G = (1 : PGL2 F) := by
     obtain ⟨c, hu⟩ := kaL2_matrix_rel 1 G kaSlU (hmk ▸ key _ (kaSlU_mem σ₀))
     obtain ⟨c', hl⟩ := kaL2_matrix_rel 1 G kaSlL (hmk ▸ key _ (kaSlL_mem σ₀))
-    have hG := kaL2_det_ne_zero G
+    have hG := det_ne_zero_gl G
     have hmap : ∀ A : Matrix (Fin 2) (Fin 2) F, A.map (⇑(1 : F ≃+* F)) = A := fun A => by
       ext i j
       rfl
@@ -103,7 +106,7 @@ theorem kaL2_field_pure (e : K ≃* L2 F) (σ₀ : F ≃+* F) (hσ₀ : orderOf 
     (kaL2Cover_central e) (kaSlMap σ₀) (kaL2Cover_field e σ₀) (kaFix (kaSlMap σ₀)) le_rfl
     (Subgroup.isPerfect_iff.mp hLq.1) (fun g hg => hg) hLq ?_
   intro p hp hp2 e'' hord _ hfix
-  exact kaL2_field_rigid e σ₀ hσ₀ (kaL2_two_ne_zero hodd) hp hp2 e'' hord hfix
+  exact kaL2_field_rigid e σ₀ hσ₀ (two_ne_zero_of_odd_card' hodd) hp hp2 e'' hord hfix
 
 omit [Finite K] in
 theorem kaL2_aut_nine (h9 : Nat.card F = 9) (τ : F ≃+* F) (hτ : Odd (orderOf τ)) : τ = 1 := by
@@ -133,7 +136,7 @@ theorem kaL2_field_nine (hF : L2Field F) (e : K ≃* L2 F) (σ₀ : F ≃+* F) (
   have hinn : ∀ e' ∈ P, e' ∈ innAut K := by
     intro e' he'
     obtain ⟨g, τ, hdec, hτord⟩ := kaL2_aut_decomp e e'
-    have hodd' := ka_odd_of_mem_pGroup hp hp2 hPp he'
+    have hodd' := odd_orderOf_of_isPGroup hp hp2 hPp he'
     have hτ1 : τ = 1 := kaL2_aut_nine h9 τ (Odd.of_dvd_nat hodd' hτord)
     have hmem : e' ∈ innDiagSub e := by
       rw [hdec, hτ1, map_one, mul_one]
@@ -205,11 +208,6 @@ theorem kaL2_field_class (e : K ≃* L2 F) (α : MulAut K) (hα : α * α = 1) (
       (SemidirectProduct.inl C)⁻¹) := by rw [← hx', hΦx]
   rw [h2, map_mul, map_mul, map_inv, pgammaAut_inl, pgammaAut_inr]
 
-omit [Finite K] [Finite F] in
-theorem kaL2_congr_eq_mul (h f : MulAut K) : MulAut.congr h f = h * f * h⁻¹ := by
-  ext x
-  simp [MulAut.congr_apply]
-
 theorem kaAll_L2 (hF : L2Field F) (e : K ≃* L2 F) (α : MulAut K) (hα : α * α = 1)
     (hα1 : α ≠ 1) : KAAll α := by
   by_cases hαD : α ∈ innDiagSub e
@@ -224,7 +222,7 @@ theorem kaAll_L2 (hF : L2Field F) (e : K ≃* L2 F) (α : MulAut K) (hα : α * 
         have := Nat.odd_iff.mp hq
         omega
     have := KAAll.of_mulEquiv (h : K ≃* K) hK
-    rw [kaL2_congr_eq_mul] at this
+    rw [congr_self_eq] at this
     rw [hαeq]
     exact this
 

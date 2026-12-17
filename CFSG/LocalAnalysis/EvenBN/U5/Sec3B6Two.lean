@@ -1,6 +1,9 @@
 module
 
 public import CFSG.LocalAnalysis.EvenBN.U5.Sec3B6
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.GroupTheory.Index_3
 
 public noncomputable section
 
@@ -33,7 +36,7 @@ theorem exists_mem_normalizer_not_mem_of_card_lt [Finite G] {p : ℕ} [Fact p.Pr
     exact absurd (card_le_of_le hle) (not_le.2 hcard)
   have : Group.IsNilpotent (S₀ : Subgroup G) := S₀.isPGroup.isNilpotent
   obtain ⟨y, hyN, hyP⟩ :=
-    IsConcreteLE.exists_of_lt (Group.normalizerCondition_of_isNilpotent _ hlt')
+    exists_mem_notMem_of_lt (Group.normalizerCondition_of_isNilpotent _ hlt')
   refine ⟨y, mem_normalizer_fintype fun n hn =>
       mem_subgroupOf.1 ((mem_normalizer_iff.1 hyN ⟨n, hPS₀ hn⟩).1 (mem_subgroupOf.2 hn)),
     fun e => hyP (mem_subgroupOf.2 e), S₀.isPGroup.to_le (sup_le hPS₀ (zpowers_le.2 y.2))⟩
@@ -58,10 +61,6 @@ theorem Hyp.T_le_normalizer_E (hGMS : GMSK.GMSUnitarySharpKRankOneStatement) (hd
   hd.normalizer_B₄_le_normalizer_E hGMS (d.le_normalizer_B₄
     (d.normalizer_tP_le_normalizer_ZtP (hd.normalizer_T_le (le_normalizer hs))))
 
-theorem Hyp.isPGroup_E (hGMS : GMSK.GMSUnitarySharpKRankOneStatement) (hd : d.Hyp) :
-    IsPGroup 2 d.E :=
-  IsPGroup.of_card (n := f * 14) (by rw [hd.card_E hGMS, ← pow_mul])
-
 theorem Hyp.E_inf_T_le_A₂ (hGMS : GMSK.GMSUnitarySharpKRankOneStatement) (hd : d.Hyp) :
     d.E ⊓ d.T ≤ d.A₂ := fun x hx => by
   rw [← hd.E_inf_B₂ hGMS]
@@ -71,9 +70,9 @@ theorem Hyp.card_FT_lt_card_ET (hGMS : GMSK.GMSUnitarySharpKRankOneStatement) (h
     Nat.card (d.F ⊔ d.T : Subgroup G) < Nat.card (d.E ⊔ d.T : Subgroup G) := by
   set q := 2 ^ f with hq
   have hq4 : 4 ≤ q := hd.four_le
-  have h1 := Common.card_sup_mul_card_inf_eq (hd.T_le_normalizer_F hGMS)
+  have h1 := GH74.GLS.Stage1.Thm3.Sec4.M.card_sup_mul_card_inf (hd.T_le_normalizer_F hGMS)
   rw [hd.F_inf_T hGMS, hd.card_F hGMS, d.card_A₁] at h1
-  have h2 := Common.card_sup_mul_card_inf_eq (hd.T_le_normalizer_E hGMS)
+  have h2 := GH74.GLS.Stage1.Thm3.Sec4.M.card_sup_mul_card_inf (hd.T_le_normalizer_E hGMS)
   rw [hd.card_E hGMS] at h2
   have h3 : Nat.card (d.E ⊓ d.T : Subgroup G) ≤ q ^ 7 := by
     rw [← d.card_A₂]
@@ -98,14 +97,14 @@ theorem Hyp.mem_normalizer_F_of_conj_le (hGMS : GMSK.GMSUnitarySharpKRankOneStat
     rintro _ ⟨x, hx, rfl⟩
     exact hy x hx
   have hF'el : CFSG.IsElementaryAbelian 2 F' := by
-    refine isElementaryAbelian_of_forall ?_ ?_
+    refine GH74.GLS.Stage2.Signalizer.Odd87.isElementaryAbelian_two_of_forall ?_ ?_
     · rintro _ ⟨x, hx, rfl⟩ _ ⟨x', hx', rfl⟩
       rw [← map_mul, ← map_mul, hd.F_comm hGMS x hx x' hx']
     · rintro _ ⟨x, hx, rfl⟩
       rw [← map_mul, hd.mul_self_eq_one_of_mem_F hGMS hx, map_one]
   have hcard : Nat.card F' = (2 ^ f) ^ 8 := by
     rw [hF', card_map_of_injective (MulAut.conj y).injective, hd.card_F hGMS]
-  exact mem_normalizer_of_map_conj_eq ((hd.card_le_of_le_FT hGMS hF'FT hF'el).2 hcard.ge)
+  exact SymplecticFourStandard.SixG.mem_normalizer_of_map_eq ((hd.card_le_of_le_FT hGMS hF'FT hF'el).2 hcard.ge)
 
 theorem Hyp.FB₂_inf_centralizer_F_le (hGMS : GMSK.GMSUnitarySharpKRankOneStatement)
     (hd : d.Hyp) :
@@ -113,7 +112,7 @@ theorem Hyp.FB₂_inf_centralizer_F_le (hGMS : GMSK.GMSUnitarySharpKRankOneState
   intro x hx
   have hB₂N : d.B₂ ≤ normalizer (d.F : Set G) :=
     (hd.B₂_spec.2.1.trans hd.tP_le_T).trans (hd.T_le_normalizer_F hGMS)
-  obtain ⟨y, hy, b, hb, rfl⟩ := exists_mul_of_mem_sup_of_le_normalizer hB₂N hx.1
+  obtain ⟨y, hy, b, hb, rfl⟩ := ABGTheoremB.exists_mul_of_mem_sup hB₂N hx.1
   have hyc : y ∈ centralizer (d.F : Set G) :=
     mem_centralizer_iff.2 fun z hz => hd.F_comm hGMS z hz y hy
   have hbc : b ∈ centralizer (d.F : Set G) := by
@@ -124,7 +123,7 @@ theorem Hyp.FB₂_inf_centralizer_F_le (hGMS : GMSK.GMSUnitarySharpKRankOneState
   have htA : d.t ∈ centralizer (d.A₁ : Set G) :=
     Subgroup.centralizer_le (SetLike.coe_subset_coe.2 (d.A₁_le_P.trans d.P_le_L)) hd.t_mem
   obtain ⟨a, ha, e | e⟩ := hd.exists_of_mem_zpowers_sup d.A₂_le_L hb <;> subst b
-  · exact mul_mem (mem_sup_left hy) (mem_sup_right
+  · exact mul_mem (Subgroup.mem_sup_left hy) (Subgroup.mem_sup_right
       ⟨ha, hd.mem_A₃_of_mem_P_of_comm (d.A₂_le_P ha) hbA⟩)
   · exfalso
     have haA : a ∈ centralizer (d.A₁ : Set G) := by
@@ -139,7 +138,7 @@ theorem Hyp.A₃_not_le (hGMS : GMSK.GMSUnitarySharpKRankOneStatement) (hd : d.H
     ¬ d.A₃ ≤ d.F ⊔ (d.A₂ ⊓ d.A₃) := by
   intro hA₃
   obtain ⟨g₀, hg₀, hcrd⟩ := exists_Ssub_crd h ![0, 1]
-  obtain ⟨y₁, hy₁, a, ha, he⟩ := exists_mul_of_mem_sup_of_le_normalizer
+  obtain ⟨y₁, hy₁, a, ha, he⟩ := ABGTheoremB.exists_mul_of_mem_sup
     (inf_le_right.trans (hd.A₃_le_normalizer_F hGMS)) (hA₃ ⟨g₀, hg₀, rfl⟩)
   have ha₂ : a ∈ d.A₂ := (Subgroup.mem_inf.1 ha).1
   have ha₃ : a ∈ d.A₃ := (Subgroup.mem_inf.1 ha).2
@@ -164,22 +163,22 @@ theorem Hyp.mem_normalizer_FB₃_of (hGMS : GMSK.GMSUnitarySharpKRankOneStatemen
     {y : G} (hyT : y ∈ normalizer ((d.F ⊔ d.T : Subgroup G) : Set G)) :
     y ∈ normalizer ((d.F ⊔ d.B₃ : Subgroup G) : Set G) := by
   have hyF : y ∈ normalizer (d.F : Set G) := hd.mem_normalizer_F_of_conj_le hGMS fun x hx =>
-    (mem_normalizer_iff.1 hyT x).1 (mem_sup_left hx)
+    (mem_normalizer_iff.1 hyT x).1 (Subgroup.mem_sup_left hx)
   have hB₃T : d.B₃ ≤ d.T := d.B₃_le_tP.trans hd.tP_le_T
   set X := (d.F ⊔ d.B₃).map (MulAut.conj y).toMonoidHom with hX
   have hFX : d.F ≤ X := by
-    rw [← map_conj_eq_of_mem_normalizer hyF]
+    rw [← map_conj_eq_of_mem_normalizer' hyF]
     exact map_mono le_sup_left
   have hXT : X ≤ d.F ⊔ d.T := by
     rintro _ ⟨x, hx, rfl⟩
     exact (mem_normalizer_iff.1 hyT x).1 (sup_le_sup_left hB₃T _ hx)
   have hXel : ElemAbMod d.F X := by
     have := (hd.elemAbMod_F_FB₃).map_conj y
-    rwa [map_conj_eq_of_mem_normalizer hyF] at this
+    rwa [map_conj_eq_of_mem_normalizer' hyF] at this
   have hXc : Nat.card X = 2 * (2 ^ f) ^ 12 := by
     rw [hX, card_map_of_injective (MulAut.conj y).injective, hd.card_FB₃ hGMS]
   rcases (hd.card_le_of_elemAbMod_F hGMS hFX hXT hXel).2 hXc with e | e
-  · exact mem_normalizer_of_map_conj_eq e
+  · exact SymplecticFourStandard.SixG.mem_normalizer_of_map_eq e
   · exfalso
     have hle : (d.F ⊔ d.A₃).map (MulAut.conj y).toMonoidHom ≤ d.F ⊔ (d.A₂ ⊓ d.A₃) := by
       rintro _ ⟨x, hx, rfl⟩
@@ -187,7 +186,7 @@ theorem Hyp.mem_normalizer_FB₃_of (hGMS : GMSK.GMSUnitarySharpKRankOneStatemen
       refine hd.FB₂_inf_centralizer_F_le hGMS ⟨?_, ?_⟩
       · rw [← e]
         exact ⟨x, sup_le_sup_left d.A₃_le_B₃ _ hx, rfl⟩
-      · exact (mem_normalizer_iff.1 (Prelim.normalizer_le_normalizer_centralizer d.F hyF) x).1
+      · exact (mem_normalizer_iff.1 (normalizer_le_centralizer_normalizer d.F hyF) x).1
           hxc
     have hle2 : d.F ⊔ (d.A₂ ⊓ d.A₃) ≤ d.F ⊔ d.A₃ := sup_le_sup_left inf_le_right _
     have heq : (d.F ⊔ d.A₃).map (MulAut.conj y).toMonoidHom = d.F ⊔ d.A₃ :=
@@ -209,13 +208,13 @@ theorem Hyp.exists_mem_normalizer_FB₃_not_mem_normalizer_B₁
   obtain ⟨x, hx, c, hc, hyc⟩ := hd.exists_F_mul hGMS hyB
   have hcX : c ∈ (d.F ⊔ d.T) ⊔ zpowers y := by
     rw [show c = x⁻¹ * y by rw [hyc]; group]
-    exact mul_mem (mem_sup_left (mem_sup_left (inv_mem hx))) (mem_sup_right (mem_zpowers y))
+    exact mul_mem (Subgroup.mem_sup_left (Subgroup.mem_sup_left (inv_mem hx))) (Subgroup.mem_sup_right (mem_zpowers y))
   have hT : ((d.F ⊔ d.T) ⊔ zpowers y) ⊓ centralizer ({d.t} : Set G) = d.T :=
     hd.T_syl.eq_of_le (le_inf (le_sup_right.trans le_sup_left) hd.T_le_centralizer)
       inf_le_right (hX2.to_le inf_le_left)
   have hcT : c ∈ d.T := hT ▸ ⟨hcX, hc.2⟩
   rw [hyc]
-  exact mul_mem (mem_sup_left hx) (mem_sup_right hcT)
+  exact mul_mem (Subgroup.mem_sup_left hx) (Subgroup.mem_sup_right hcT)
 
 end Data
 

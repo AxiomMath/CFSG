@@ -41,14 +41,14 @@ theorem mem_borel_of_mem_ggTorus
     exact mul_mem (mul_mem (inv_mem (hBN hb₁)) hU) (inv_mem (hBN hb₂))
   obtain ⟨i, hi⟩ := (coxeterMatrix D.isFiniteType).toCoxeterSystem.exists_rightDescent_of_ne_one hw1
   have hγ : weylAction D.isFiniteType w (Pi.single i 1) ∈ D.roots :=
-    weylAction_mem_roots _ w (single_mem_roots i)
+    weylAction_mem_roots _ w (AGLEmbeddingD2.Tits.GN516.CardPar.cpSingleMem i)
   have hneg := ht_weylAction_single_neg (D := D) hi
-  have hact := actsAs_nrep hct w (Pi.single i 1) (single_mem_roots i)
+  have hact := actsAs_nrep hct w (Pi.single i 1) (AGLEmbeddingD2.Tits.GN516.CardPar.cpSingleMem i)
   have hle : D.rootGroup (weylAction D.isFiniteType w (Pi.single i 1)) ≤ posUnipotent D := by
     rw [← hact, Subgroup.map_le_iff_le_comap]
     intro z hz
     have hz' : z ∈ posUnipotent D :=
-      rootGroup_le_posUnipotent (single_mem_roots i) (ht_single_pos i) hz
+      rootGroup_le_posUnipotent (AGLEmbeddingD2.Tits.GN516.CardPar.cpSingleMem i) (ht_single_pos i) hz
     exact (Subgroup.mem_normalizer_iff.mp hnN z).mp hz'
   have hle' := rootGroup_le_negUnipotent hγ hneg
   have hbot : D.rootGroup (weylAction D.isFiniteType w (Pi.single i 1)) = ⊥ := by
@@ -64,9 +64,9 @@ theorem eq_one_of_mem_rootGroup_single_of_mem_posUnipotentExcept
   have h1 : n i * z * (n i)⁻¹ ∈ posUnipotent D :=
     posUnipotentExcept_le_posUnipotent i (conj_n_mem_posUnipotentExcept hct i hz₂)
   have h2 : n i * z * (n i)⁻¹ ∈ negUnipotent D := by
-    have h := hct.conj_mem i _ (single_mem_roots i) z hz₁
+    have h := hct.conj_mem i _ (AGLEmbeddingD2.Tits.GN516.CardPar.cpSingleMem i) z hz₁
     rw [weylAction_simple_single] at h
-    exact rootGroup_le_negUnipotent (neg_single_mem_roots i)
+    exact rootGroup_le_negUnipotent (SeitzReduction.F4Pilot.neg_single_mem_roots i)
       (by rw [ht_neg]; exact neg_lt_zero.mpr (ht_single_pos (D := D) i)) h
   have h3 : n i * z * (n i)⁻¹ ∈ (⊥ : Subgroup K) := by
     rw [← posUnipotent_inf_negUnipotent hext]
@@ -112,7 +112,7 @@ theorem conj_single_of_mem_borel
   obtain ⟨t, ht, u, hu, y, hy, rfl⟩ := exists_eq_mul_mul_of_mem_borel hct hext i hB
   obtain ⟨χ, hχ⟩ := (mem_scalarSub_iff).mp (hT ht)
   refine ⟨χ, fun c => ?_⟩
-  have hpi := hpar _ (single_mem_roots i)
+  have hpi := hpar _ (AGLEmbeddingD2.Tits.GN516.CardPar.cpSingleMem i)
   obtain ⟨a, rfl⟩ := (hpi.1 y).mp hy
   have hz : x (Pi.single i 1) c ∈ D.rootGroup (Pi.single i 1) := (hpi.1 _).mpr ⟨c, rfl⟩
   have hyz : x (Pi.single i 1) a * x (Pi.single i 1) c * (x (Pi.single i 1) a)⁻¹ =
@@ -120,7 +120,7 @@ theorem conj_single_of_mem_borel
     rw [← hpi.2.1, add_comm, hpi.2.1]
     group
   have htN : t ∈ Subgroup.normalizer (D.rootGroup (Pi.single i 1) : Set K) :=
-    iSup_le_normalizer_rootGroup hct (single_mem_roots i) ht
+    iSup_le_normalizer_rootGroup hct (AGLEmbeddingD2.Tits.GN516.CardPar.cpSingleMem i) ht
   have hsplit : t * u * x (Pi.single i 1) a * x (Pi.single i 1) c *
       (t * u * x (Pi.single i 1) a)⁻¹ = t * (u * x (Pi.single i 1) c * u⁻¹) * t⁻¹ := by
     rw [show t * u * x (Pi.single i 1) a * x (Pi.single i 1) c *
@@ -156,7 +156,7 @@ theorem ggTorus_conj_single
     ∃ χ : k, ∀ c, h * x (Pi.single i 1) c * h⁻¹ = x (Pi.single i 1) (χ * c) := by
   refine conj_single_of_mem_borel hct hext hpar i hT (mem_borel_of_mem_ggTorus hct hext hh) ?_
   simp only [ggTorus, Subgroup.mem_iInf] at hh
-  exact hh _ (single_mem_roots i)
+  exact hh _ (AGLEmbeddingD2.Tits.GN516.CardPar.cpSingleMem i)
 
 end PsiDiag
 

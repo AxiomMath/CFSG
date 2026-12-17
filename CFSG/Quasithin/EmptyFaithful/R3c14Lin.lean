@@ -3,6 +3,7 @@ module
 public import CFSG.Quasithin.EmptyFaithful.R3c14Cfg
 public import CFSG.LocalAnalysis.ComponentInitial.LinearHigherOuterQuotients
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.FamilySmall
+import CFSG.Mathlib.RingTheory.ZMod.LocalRing
 
 public section
 
@@ -18,26 +19,11 @@ noncomputable abbrev dlt (n : ℕ) : MulAut (SLn n) := slGraphAut n (ZMod 2)
 
 theorem dlt_apply {n : ℕ} (g : SLn n) : dlt n g = (g⁻¹).transpose := rfl
 
-theorem scalars_bot (n : ℕ) : scalars n (ZMod 2) = ⊥ := by
-  rw [scalars_eq_center]
-  exact CFSG.QuasithinUnique.Setup.Family.center_specialLinear_eq_bot_of_card_two n (ZMod 2)
-    (by rw [Nat.card_zmod])
-
-theorem proj_inj_two (n : ℕ) : Function.Injective (proj n (ZMod 2)) := by
-  refine (MonoidHom.ker_eq_bot_iff _).mp ?_
-  rw [ker_proj, scalars_bot]
-
 @[expose] noncomputable def projEquivTwo (n : ℕ) : SLn n ≃* projectiveSL n (ZMod 2) :=
-  { Equiv.ofBijective (proj n (ZMod 2)) ⟨proj_inj_two n, proj_surjective n (ZMod 2)⟩ with
+  { Equiv.ofBijective (proj n (ZMod 2)) ⟨G11.P4GL.proj_inj n, proj_surjective n (ZMod 2)⟩ with
     map_mul' := map_mul _ }
 
 theorem projEquivTwo_apply {n : ℕ} (g : SLn n) : projEquivTwo n g = proj n (ZMod 2) g := rfl
-
-theorem field_trivial_two (σ : ZMod 2 ≃+* ZMod 2) : σ = 1 := by
-  ext x
-  fin_cases x
-  · exact map_zero σ
-  · exact map_one σ
 
 theorem aut_form_sl {n : ℕ} (hn : 3 ≤ n) (α : MulAut (SLn n)) :
     ∃ (a : SLn n) (ε : ℕ), ε ≤ 1 ∧ α = MulAut.conj a * dlt n ^ ε := by
@@ -55,7 +41,7 @@ theorem aut_form_sl {n : ℕ} (hn : 3 ≤ n) (α : MulAut (SLn n)) :
     apply Units.ext
     rw [Matrix.SpecialLinearGroup.coe_GL_coe_matrix]
     exact ha
-  have hσ : σ = 1 := field_trivial_two σ
+  have hσ : σ = 1 := field_trivial σ
   refine ⟨a, ε, hε, ?_⟩
   have hδ : ∀ g : SLn n, projEquivTwo n (dlt n g) = dualAut n (ZMod 2) (projEquivTwo n g) := by
     intro g

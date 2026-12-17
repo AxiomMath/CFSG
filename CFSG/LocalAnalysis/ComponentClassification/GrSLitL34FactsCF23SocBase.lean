@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.ComponentClassification.CatLeafAlt
 public import CFSG.LieType.Chevalley.OrthogonalSemilinearFixedComponentPrimes
 public import CFSG.LocalAnalysis.ComponentInitial.LocalBMaximalPropagation
+import CFSG.Mathlib.GroupTheory.GroupAction.ConjAct
+import CFSG.Shared.LocalAnalysis.ComponentInitial.EmptyLayerCharTwo
 
 public section
 
@@ -61,20 +63,6 @@ theorem fixedSubgroup_beta :
   ext x
   rw [mem_fixedSubgroup_beta, mem_subgroupOf]
 
-theorem conjNormal_injective (hC : centralizer (N : Set G) = ⊥) :
-    Function.Injective (MulAut.conjNormal : G →* MulAut N) := by
-  rw [injective_iff_map_eq_one]
-  intro g hg
-  have hgC : g ∈ centralizer (N : Set G) := by
-    rw [mem_centralizer_iff]
-    intro x hx
-    have h1 := congrArg (fun φ : MulAut N => ((φ ⟨x, hx⟩ : N) : G)) hg
-    simp only [MulAut.conjNormal_apply, MulAut.one_apply] at h1
-    calc x * g = g * x * g⁻¹ * g := by rw [h1]
-      _ = g * x := by group
-  rw [hC, mem_bot] at hgC
-  exact hgC
-
 namespace Hyp
 
 variable (h : Hyp N α J)
@@ -92,7 +80,7 @@ theorem beta_sq : beta N α * beta N α = 1 := by
 theorem beta_ne_one : beta N α ≠ 1 := by
   intro h1
   apply h.ne_one
-  exact conjNormal_injective h.centralizer_eq (by rw [map_one]; exact h1)
+  exact EvenSporadicStandard.HSStd.InvCent.Harris.conjNormal_injective h.centralizer_eq (by rw [map_one]; exact h1)
 
 theorem orderOf_beta : orderOf (beta N α) = 2 :=
   orderOf_eq_prime (by rw [sq]; exact h.beta_sq) h.beta_ne_one
@@ -102,7 +90,7 @@ theorem mem_of_mem_inner (hi : beta N α ∈ inner N) : α ∈ N := by
   have hc : MulAut.conjNormal (t : G) = (MulAut.conjNormal α : MulAut N) := by
     rw [MulAut.conjNormal_val]
     exact ht
-  rw [← conjNormal_injective h.centralizer_eq hc]
+  rw [← EvenSporadicStandard.HSStd.InvCent.Harris.conjNormal_injective h.centralizer_eq hc]
   exact t.2
 
 theorem le_fixed : J.subgroupOf N ≤ fixedSubgroup (beta N α) := fun _x hx =>
@@ -137,14 +125,14 @@ theorem ne_top : J.subgroupOf N ≠ ⊤ := by
 
 theorem properFixedComponent [Finite G] : ProperFixedComponent (beta N α) (J.subgroupOf N) :=
   ⟨fun y => by rw [← MulAut.mul_apply, h.beta_sq, MulAut.one_apply], h.le_fixed,
-    LocalAnalysis.ComponentInitial.isPComponent_two_of_isComponent h.isComponent_fixed, h.ne_top⟩
+    GH74.E2.isPComponent_two_of_component h.isComponent_fixed, h.ne_top⟩
 
 theorem isL34Type [Finite G] :
     GrSLit.IsL34Type ((J.subgroupOf N) ⧸ Open.fusionZStar (J.subgroupOf N)) := by
   obtain ⟨-, ⟨eZ⟩⟩ := h.properFixedComponent.fusionZStar_equiv_of_quasisimple h.isComponent_fixed.1
   let e1 : ↥((J.subgroupOf N).subgroupOf (fixedSubgroup (beta N α))) ≃* ↥J :=
     (subgroupOfEquivOfLe h.le_fixed).trans (subgroupOfEquivOfLe h.le_N)
-  exact LieType.CurtisTits.lieModel_of_mulEquiv (eZ.trans (quotCenterCongr e1)).symm h.lie
+  exact Blueprint.LieModel.of_mulEquiv (eZ.trans (quotCenterCongr e1)).symm h.lie
 
 theorem nonabelian : ∃ a b : N, a * b ≠ b * a := by
   obtain ⟨-, -, a, b, hab⟩ := h.component.1

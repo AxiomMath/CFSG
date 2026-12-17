@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.EvenSporadicStandard.M12Std.YoshLemma5Act
 public import CFSG.LocalAnalysis.EvenSporadicStandard.M12Std.YoshModelHom
 public import CFSG.LocalAnalysis.EvenSporadicStandard.M12Std.YoshWordCard
+import CFSG.Mathlib.GroupTheory.FreeGroup.Basic
 
 public section
 
@@ -61,7 +62,7 @@ theorem lift_vWordE (g : Fin 6 → G) (m : ℕ) :
         FreeGroup.lift g (FreeGroup.mk (swE [2, 4])) ^ (m / 4 % 2) *
         FreeGroup.lift g (FreeGroup.mk (swE [6])) ^ (m / 8 % 2) := by
   unfold vWordE
-  simp only [lift_mk_append, lift_mk_powW]
+  simp only [ComponentClassification.GSThmB.SpMult.lift_mk_append, lift_mk_powW]
 
 theorem vgen_values :
     FreeGroup.lift (gE e₀ d α β) (FreeGroup.mk (swE [1, 1])) = valG e₀ wJ ∧
@@ -70,7 +71,7 @@ theorem vgen_values :
     FreeGroup.lift (gE e₀ d α β) (FreeGroup.mk (swE [6])) = valG e₀ wE := by
   refine ⟨?_, ?_, ?_, ?_⟩
   · have hw : swE [1, 1] = [(0, true)] ++ [(0, true)] := by decide
-    rw [hw, lift_mk_append, lift_mk_single]
+    rw [hw, ComponentClassification.GSThmB.SpMult.lift_mk_append, lift_mk_single]
     show gen5 e₀ d α β 0 * gen5 e₀ d α β 0 = _
     rw [gen5_a1, ← valG_append]
     exact valG_eq_of_tblEq e₀ (by
@@ -78,19 +79,17 @@ theorem vgen_values :
       simp only [sActOK, Bool.and_eq_true] at h
       exact h.2)
   · have hw : swE [1, 3] = [(0, true)] ++ [(2, true)] := by decide
-    rw [hw, lift_mk_append, lift_mk_single, lift_mk_single, valG_append]
+    rw [hw, ComponentClassification.GSThmB.SpMult.lift_mk_append, lift_mk_single, lift_mk_single, valG_append]
     show gen5 e₀ d α β 0 * gen5 e₀ d α β 2 = _
     rw [gen5_a1, gen5_b1]
   · have hw : swE [2, 4] = [(1, true)] ++ [(3, true)] := by decide
-    rw [hw, lift_mk_append, lift_mk_single, lift_mk_single, valG_append]
+    rw [hw, ComponentClassification.GSThmB.SpMult.lift_mk_append, lift_mk_single, lift_mk_single, valG_append]
     show gen5 e₀ d α β 1 * gen5 e₀ d α β 3 = _
     rw [gen5_a2, gen5_b2]
   · have hw : swE [6] = [(5, true)] := by decide
     rw [hw, lift_mk_single]
     show gen5 e₀ d α β 5 = _
     rw [gen5_e]
-
-theorem eModel_true : ModelOK 16 16 6 eGens relE 128 := eModelOK
 
 theorem eGens_size : eGens.size = 6 := rfl
 
@@ -108,16 +107,16 @@ theorem comp_fix (hα : α < 2) (hβ : β < 2) (hd : CentralSwap e₀ α d)
   rw [conj_lift_substW _ (gE e₀ d α β) (compF α β) hcomp w]
   have hcf : compFixV α β = true := (lemma5_parts.2.2.2.2.2.2.1 α β hα hβ).2.1
   have h1 := List.all_eq_true.1 hcf w hw
-  exact lift_eq_of_modelEq (n := 16) (m := 16) (by norm_num) eGens_size eModel_true
+  exact lift_eq_of_modelEq (n := 16) (m := 16) (by norm_num) eGens_size CFSG.EvenSporadicStandard.M12Std.Yosh.eModelOK
     (gE e₀ d α β) hrelE (w₁ := substW (compF α β) w) (w₂ := w) h1
 
 theorem gE_injective (hrelE : ∀ r ∈ relE, FreeGroup.lift (gE e₀ d α β) (FreeGroup.mk r) = 1) :
-    Function.Injective (modelHomOf (by norm_num : (16 : ℕ) < 2 ^ 32) eGens_size eModel_true
+    Function.Injective (modelHomOf (by norm_num : (16 : ℕ) < 2 ^ 32) eGens_size CFSG.EvenSporadicStandard.M12Std.Yosh.eModelOK
       (gE e₀ d α β) hrelE) := by
-  refine modelHomOf_injective (by norm_num : (16 : ℕ) < 2 ^ 32) eGens_size eModel_true
+  refine modelHomOf_injective (by norm_num : (16 : ℕ) < 2 ^ 32) eGens_size CFSG.EvenSporadicStandard.M12Std.Yosh.eModelOK
     lemma5_model_parts.1 (j := 7) (by norm_num) (gE e₀ d α β) hrelE [(0, true), (0, true)]
-    ((tblEq_iff_eq (rep_modelT (by norm_num : (16 : ℕ) < 2 ^ 32) eGens_size eModel_true _)
-      (rep_modelT (by norm_num : (16 : ℕ) < 2 ^ 32) eGens_size eModel_true _)).2 rfl) ?_
+    ((KS.Tbl.tblEq_iff_eq (rep_modelT (by norm_num : (16 : ℕ) < 2 ^ 32) eGens_size CFSG.EvenSporadicStandard.M12Std.Yosh.eModelOK _)
+      (rep_modelT (by norm_num : (16 : ℕ) < 2 ^ 32) eGens_size CFSG.EvenSporadicStandard.M12Std.Yosh.eModelOK _)).2 rfl) ?_
   have h := (vgen_values e₀ (d := d) (α := α) (β := β)).1
   rw [show swE [1, 1] = [(0, true), (0, true)] from by decide, valG_wJ] at h
   rw [h]
@@ -161,11 +160,11 @@ theorem lemma5_alpha_eq (he2 : orderOf e = 2) (hα : α < 2) (hβ : β < 2)
       FreeGroup.lift (gE e₀ d α β)
         (FreeGroup.mk (invW (vWordE m) ++ [(i, true)] ++ vWordE m)) := by
     intro i
-    rw [← hcomp i, lift_mk_append, lift_mk_append, lift_mk_invW, lift_mk_single, ← hyE]
+    rw [← hcomp i, ComponentClassification.GSThmB.SpMult.lift_mk_append, ComponentClassification.GSThmB.SpMult.lift_mk_append, lift_mk_invW, lift_mk_single, ← hyE]
   have hinj := gE_injective e₀ (d := d) (α := α) (β := β) hrelE
   have htab : ∀ i : Fin 6, tblEq 16 (eT (compF α β i))
       (eT (invW (vWordE m) ++ [(i, true)] ++ vWordE m)) = true := fun i =>
-    modelT_eq_of_lift_eq (by norm_num) eGens_size eModel_true (gE e₀ d α β) hrelE hinj (hconj i)
+    modelT_eq_of_lift_eq (by norm_num) eGens_size CFSG.EvenSporadicStandard.M12Std.Yosh.eModelOK (gE e₀ d α β) hrelE hinj (hconj i)
   have hin : compInnerV α β = true := (lemma5_parts.2.2.2.2.2.2.1 α β hα hβ).2.2
   unfold compInnerV at hin
   have h1 := List.all_eq_true.1 hin m (List.mem_range.2 hm)

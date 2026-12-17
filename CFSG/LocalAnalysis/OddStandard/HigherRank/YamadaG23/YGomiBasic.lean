@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.OddStandard.HigherRank.YamadaG23.YGomiData
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -86,12 +87,6 @@ private theorem natCard_inf_mul_natCard_sup (H K : Subgroup G)
   have key := Subgroup.card_ker_mul_card_range ψ
   rw [hker, hrange, Nat.card_prod] at key
   exact key
-
-omit [Finite G] in
-theorem mem_sup_of_commute {H K : Subgroup G} (hc : ∀ x ∈ H, ∀ y ∈ K, x * y = y * x) {g : G}
-    (hg : g ∈ H ⊔ K) : ∃ x ∈ H, ∃ y ∈ K, g = x * y := by
-  rw [sup_eq_mulSubgroup H K hc] at hg
-  exact hg
 
 namespace Gomi6Data
 
@@ -246,7 +241,7 @@ omit [Finite G] in
 theorem t_mem_normalizer_AV : t ∈ normalizer ((A ⊔ V : Subgroup G) : Set G) := by
   have hfw : ∀ y, y ∈ A ⊔ V → t * y * t⁻¹ ∈ A ⊔ V := by
     intro y hy
-    obtain ⟨a, ha, v, hv, rfl⟩ := mem_sup_of_commute (H := A) (K := V) h.V_cent_A hy
+    obtain ⟨a, ha, v, hv, rfl⟩ := exists_mul_of_mem_sup_of_comm (A := A) (B := V) h.V_cent_A hy
     have hta : t * a * t⁻¹ = a := by rw [← h.t_cent_A a ha]; group
     have htv : t * v * t⁻¹ = v⁻¹ := h.t_inv_mem v hv
     have heq : t * (a * v) * t⁻¹ = a * v⁻¹ := by
@@ -269,7 +264,7 @@ theorem t_notMem_AV : t ∉ A ⊔ V := by
 omit [Finite G] in
 theorem t_mem_K : t ∈ centralizerSection (A ⊔ V) V := by
   refine ⟨h.t_mem_normalizer_AV, h.t_mem_normalizer_V, fun k hk => ?_⟩
-  obtain ⟨a, ha, v, hv, rfl⟩ := mem_sup_of_commute (H := A) (K := V) h.V_cent_A hk
+  obtain ⟨a, ha, v, hv, rfl⟩ := exists_mul_of_mem_sup_of_comm (A := A) (B := V) h.V_cent_A hk
   have hvt : ⁅v, t⁆ = v ^ 2 := by
     rw [commutatorElement_def]
     have h1 : t * v⁻¹ * t⁻¹ = v := by

@@ -11,22 +11,6 @@ open scoped Pointwise
 
 section Counting
 
-theorem bt_card_map_mul_card_ker {G H : Type*} [Group G] [Group H] (f : G →* H) {K : Subgroup G}
-    (hK : f.ker ≤ K) : Nat.card (K.map f) * Nat.card f.ker = Nat.card K := by
-  set g : ↥K →* H := f.comp K.subtype with hg
-  have h1 : Nat.card (↥K ⧸ g.ker) = Nat.card g.range :=
-    Nat.card_congr (QuotientGroup.quotientKerEquivRange g).toEquiv
-  have h2 : g.range = K.map f := by
-    ext x
-    simp [hg, Subgroup.mem_map]
-  have h3 : g.ker = f.ker.subgroupOf K := by
-    ext x
-    simp [hg, MonoidHom.mem_ker, Subgroup.mem_subgroupOf]
-  have h4 : Nat.card (f.ker.subgroupOf K) = Nat.card f.ker :=
-    Nat.card_congr (Subgroup.subgroupOfEquivOfLe hK).toEquiv
-  rw [← h4, ← h3, ← h2, ← h1]
-  exact (Subgroup.card_eq_card_quotient_mul_card_subgroup g.ker).symm
-
 end Counting
 
 section Transport
@@ -45,7 +29,7 @@ theorem bt_sylow_iso [Finite G] (hU : IsSylowTwoOf U X) (e₀ : ↥X ≃* G) {R 
         exact Subgroup.relIndex_top_right _
       rw [h1]
       exact hU.2.2
-  exact burnsideAut_exists_equiv_sylow e₀ hS hR
+  exact Stellmacher.L3YC.exists_iso_sylow_eq e₀ hS hR
 
 variable (hU : IsSylowTwoOf U X) (e : ↥X ≃* G) {UG : Subgroup G}
   (he : (U.subgroupOf X).map e.toMonoidHom = UG)

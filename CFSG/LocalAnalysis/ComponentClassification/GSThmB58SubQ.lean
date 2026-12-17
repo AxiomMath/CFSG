@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentClassification.GSThmB58SubDefs
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public noncomputable section
 
@@ -219,7 +220,7 @@ theorem isKGroupCat_subQuot [IsSimpleGroup X] (hnonab : ∃ u v : X, u * v ≠ v
   have hne : h.secG0 y ≠ ⊤ := normalizer_ne_top_of_simple hnonab hB0 (h.isPGroup_secB0 y)
   have hG : SectionRank.IsKGroupCat ↥(h.secG0 y) :=
     UnbalancingLocal.kGroupOver_of_kProper (fun e h => SectionRank.catalog_of_mulEquiv e h)
-      (fun S _ _ _ hcomm => UnbalancingLocal.catalog_of_abelian_simple S hcomm) hK _ hne
+      (fun S _ _ _ hcomm => QuasithinUnique.catalog_of_commutative S hcomm) hK _ hne
   exact ((hG.quotient _).subgroup _).quotient _
 
 theorem SecCond.kappa_of_secL0_inf_eq_bot (hc : h.SecCond y) (hL : h.secL0 y ⊓ h.secB0 y = ⊥) :

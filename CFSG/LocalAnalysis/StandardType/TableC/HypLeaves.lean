@@ -17,7 +17,7 @@ theorem ggTC_rank_le {G : Type} [Group G] [Finite G] {p : ℕ} {B : Subgroup G} 
       E ≤ Subgroup.normalizer (T : Set G) → Nat.card E ≤ Nat.card B := by
   intro E T hT h2T hE hEN
   obtain ⟨-, hBcard, -⟩ := hB
-  have hEp : IsPGroup p E := CFSG.StandardType.isPGroup_of_isElemAbelian hE
+  have hEp : IsPGroup p E := LocalAnalysis.RankThreeTheoremC.isPGroup_of_openIsElemAbelian hE
   have : Fact p.Prime := ⟨hp⟩
   obtain ⟨k, hk⟩ := IsPGroup.exists_card_eq hEp
   have hk_le : k ≤ CFSG.Open.GLATwoLocalRank p G :=
@@ -186,7 +186,7 @@ theorem GGTCCtx.h6
   have hKyG0 : Ky ≤ ggG0 p B x L D J := hctx.ggKd_le_ggG0 hyD
   have hKyCy : Ky ≤ Subgroup.centralizer {y} := hctx.ggKd_le_centralizer hyD
   have hKy_comp : IsComponentOf Ky (ggG0 p B x L D J ⊓ Subgroup.centralizer {y}) :=
-    CFSG.LocalAnalysis.ComponentInitial.isComponentOf_of_le hKyC
+    IsComponentOf.of_le_of_le hKyC
       (le_inf hKyG0 hKyCy) inf_le_right
   have hKyH : Ky ≤ H := hKd y hyD hy1 Ky hKy_comp (le_ggKd p B x L D J y)
   have hcoreN : Subgroup.centralizer ({y} : Set G) ≤

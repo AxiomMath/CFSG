@@ -17,7 +17,7 @@ import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Section23.StatementsEightK
 import CFSG.LocalAnalysis.UniquenessCase.UC22P2214c
 import CFSG.LocalAnalysis.UniquenessCase.UC22P2214e2
 import CFSG.LocalAnalysis.UniquenessCase.UC6S846d
-import CFSG.SignalizerFunctorTheorem.Nonsolvable.SolComponent
+import CFSG.Shared.Adapters.LieModelOrders_2
 
 public section
 
@@ -55,7 +55,7 @@ theorem inner_or_commute_orderOf_three {Γ : Type} [Group Γ] [Finite Γ] {X : S
   by_cases hzi : z ∈ (MulAut.conj : ↥X →* MulAut ↥X).range
   · left
     obtain ⟨y, hy⟩ := hzi
-    have hinj := P22y.conj_injective_of_center_eq_bot (P22y.center_eq_bot_of_isL2Ev hEv)
+    have hinj := conj_inj_of_center_bot (P22y.center_eq_bot_of_isL2Ev hEv)
     have hyo : orderOf y = r := by rw [← orderOf_injective _ hinj y, hy, hzo]
     refine ⟨y, y.2, (Subgroup.orderOf_coe y).trans hyo, fun x hx => ?_⟩
     have h1 := hza ⟨x, hx⟩

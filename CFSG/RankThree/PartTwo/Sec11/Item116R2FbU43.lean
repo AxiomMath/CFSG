@@ -2,19 +2,13 @@ module
 
 public import CFSG.HardMathSupport.Timmesfeld.Tables.Multiplier.SylowU43
 public import CFSG.RankThree.PartTwo.Sec4.T444.Item434RemU43
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
 open Subgroup
 
 namespace CFSG.RankThree.PartTwo.Sec11
-
-theorem zmod3_four_pow_three_eq_one
-    (y : Multiplicative (ZMod 3 × ZMod 3 × ZMod 3 × ZMod 3)) : y ^ 3 = 1 := by
-  have h3 : ∀ a : ZMod 3, (3 : ℕ) • a = 0 := fun a => by
-    rw [nsmul_eq_mul, ZMod.natCast_self, zero_mul]
-  apply Multiplicative.toAdd.injective
-  exact Prod.ext (h3 _) (Prod.ext (h3 _) (Prod.ext (h3 _) (h3 _)))
 
 theorem exists_elemAbelian81_of_mulEquiv {X X₀' : Type} [Group X] [Group X₀'] (g : X₀' ≃* X)
     (E₀ : Subgroup X₀') (hcomm : ∀ a ∈ E₀, ∀ b ∈ E₀, a * b = b * a)

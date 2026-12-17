@@ -1,6 +1,8 @@
 module
 
 public import Certificates.Kernel.PermCent.U43P1Run
+import CFSG.Mathlib.Data.Set.Defs
+import CFSG.Certificates.Kernel.Spor.RawAgree
 
 public section
 
@@ -15,7 +17,7 @@ theorem comm_of_commOK {p q : ℕ} {σ τ : Equiv.Perm (Fin 820)} (hp : PRep 820
   have e : pc p q = pc q p := Nat.eq_of_beq_eq_true h
   have h1 := prep_pc hp hq
   rw [e] at h1
-  exact prep_eq h1 (prep_pc hq hp)
+  exact Suz27216.suzPrep_eq h1 (prep_pc hq hp)
 
 theorem ordP5_spec {p : ℕ} {σ : Equiv.Perm (Fin 820)} (hp : PRep 820 10 p σ)
     (h : ordP 5 p = true) : σ ≠ 1 ∧ σ ^ 5 = 1 := by
@@ -62,18 +64,6 @@ theorem normOK_spec {CG CGI LG LT : ℕ → ℕ} {W : List ℕ} {NL : ℕ}
   have e2 : (2 * a + b) % 2 = b := by omega
   rw [e1, e2] at h1
   exact ⟨_, h1.1, Nat.eq_of_beq_eq_true h1.2⟩
-
-theorem image_two {α : Type*} (f : ℕ → α) : f '' {k | k < 2} = {f 0, f 1} := by
-  ext z
-  simp only [Set.mem_image, Set.mem_ofPred_eq, Set.mem_insert_iff, Set.mem_singleton_iff]
-  constructor
-  · rintro ⟨k, hk, rfl⟩
-    interval_cases k
-    · exact Or.inl rfl
-    · exact Or.inr rfl
-  · rintro (rfl | rfl)
-    · exact ⟨0, by norm_num, rfl⟩
-    · exact ⟨1, by norm_num, rfl⟩
 
 theorem mem_normalizer_of_closure {gs : Set (Equiv.Perm (Fin 820))} {c : Equiv.Perm (Fin 820)}
     (h : ∀ g ∈ gs, c * g * c⁻¹ ∈ closure gs) :
@@ -186,14 +176,14 @@ theorem pair_facts {c NC NK ngC ngK LC KC LK KK : ℕ}
   rintro _ ⟨a, ha, rfl⟩
   have haC : a < lC.length := by rw [← hnC]; exact ha
   have hGI : PRep 820 10 (GIC a) (gK lC a)⁻¹ :=
-    prep_inv (pC a haC) ((headK_spec hhC).2 a ha).2.2
+    SporSch.MOC.prep_inv_of_permOK (pC a haC) ((headK_spec hhC).2 a ha).2.2
   refine mem_normalizer_of_closure ?_
   rintro _ ⟨b, hb, rfl⟩
   obtain ⟨j, hj, e⟩ := normOK_spec hnorm a ha b hb
   have hp := prep_pc (pC a haC) (prep_pc (pK b (by rw [← hnK]; exact hb)) hGI)
   rw [e] at hp
   obtain ⟨y, hy, hpy⟩ := ptsK j hj
-  rw [mul_assoc, prep_eq hp hpy]
+  rw [mul_assoc, Suz27216.suzPrep_eq hp hpy]
   exact hy
 
 theorem card_cen0 :
@@ -328,7 +318,7 @@ theorem card_y6 : Nat.card (closure ({yA, yB} : Set (Equiv.Perm (Fin 6)))) = 360
     (fun i hi => Y6.cl i (lt_of_lt_of_le hi (by decide)))
     (fun i hi => Y6.tr i (lt_of_lt_of_le hi (by decide))) (by rw [n6]; norm_num)
     (Nat.eq_of_beq_eq_true z6) (by decide) Y6.k
-  rw [g6, image_two, n6] at hcard
+  rw [g6, CFSG.image_two, n6] at hcard
   exact hcard
 
 theorem pairHom_castAdd {x : Equiv.Perm (Fin 820)} {y : Equiv.Perm (Fin 6)} (j : Fin 820) :
@@ -421,14 +411,14 @@ theorem a6_core {c : ℕ} {lK : List (ℕ × Bool)} {codes : List ℕ} {GK : ℕ
     obtain ⟨hD, -⟩ := group_facts (n := 820 + 6) (w := 10) (by norm_num) (by norm_num) hg
       (fun i hi => hDcl i (lt_of_lt_of_le hi hDNL)) (fun i hi => hDtr i (lt_of_lt_of_le hi hDNL))
       (by rw [hDN]; norm_num) (Nat.eq_of_beq_eq_true hD0) baseD_lt hDK
-    rw [hDng, image_two, hDN] at hD
+    rw [hDng, CFSG.image_two, hDN] at hD
     have e0 : yK 0 = yA := rfl
     have e1 : yK 1 = yB := rfl
     simp only [e0, e1] at hD
     have hX : Nat.card (closure ({gK lK 0, gK lK 1} : Set (Equiv.Perm (Fin 820)))) = 360 := by
-      rw [← image_two (gK lK)]
+      rw [← CFSG.image_two (gK lK)]
       exact hLcard
-    rw [image_two (gK lK)]
+    rw [CFSG.image_two (gK lK)]
     exact nonempty_equiv_alternating_six_of_card odd_yA odd_yB card_y6 hX hD
 
 end CertificateChecks.KernelPermCent.U43P1

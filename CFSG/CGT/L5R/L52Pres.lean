@@ -10,11 +10,6 @@ namespace CFSG.CGT.L5R
 
 open CFSG.CosetTable CFSG.CGT.M24R CFSG.GroupTheory.GL52
 
-/-- The presentation `PG 10 relsN8Ten` is finite; a global instance so that this fact can be used
-without a concrete instance assumption. -/
-instance L52Pres_finitePG10RelsN8Ten : Finite (PG 10 relsN8Ten) :=
-  finite_pg_relsN8Ten
-
 theorem lift_l52Mat_eq_one :
     ∀ r ∈ {r : FreeGroup (Fin 11) | r ∈ l52Rels.map FreeGroup.mk}, FreeGroup.lift l52Mat r = 1 := by
   intro r hr

@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.AschbacherTheorem5DeltaGlobalSymm
 public import CFSG.LocalAnalysis.ComponentClassification.AschbacherTheorem5DeltaGlobalDatum
+import CFSG.Shared.LocalAnalysis.ComponentClassification.AschbacherTightEmbeddingData
 
 public section
 
@@ -22,15 +23,15 @@ omit [Finite G] in
 theorem rightConjugate_inf_normalizer (A : Subgroup G) (g : G) :
     rightConjugate (rightConjugate A g ⊓ Subgroup.normalizer (A : Set G)) g⁻¹ =
       A ⊓ Subgroup.normalizer (rightConjugate A g⁻¹ : Set G) := by
-  rw [AschbacherTheorem3.rightConjugate_inf, rightConjugate_rightConjugate_inv,
-    AschbacherTheorem3.rightConjugate_normalizer]
+  rw [AschbacherTheorem3.rightConjugate_inf, Asc76.L26.rightConjugate_inv,
+    AS81.rightConjugate_normalizer]
 
 omit [Finite G] in
 theorem rightConjugate_inf_normalizer' (A : Subgroup G) (g : G) :
     rightConjugate (A ⊓ Subgroup.normalizer (rightConjugate A g : Set G)) g⁻¹ =
       rightConjugate A g⁻¹ ⊓ Subgroup.normalizer (A : Set G) := by
-  rw [AschbacherTheorem3.rightConjugate_inf, ← AschbacherTheorem3.rightConjugate_normalizer,
-    rightConjugate_rightConjugate_inv]
+  rw [AschbacherTheorem3.rightConjugate_inf, ← AS81.rightConjugate_normalizer,
+    Asc76.L26.rightConjugate_inv]
 
 theorem card_sylow_rightConjugate {P Q K : Subgroup G} (hP : IsSylowOf 2 P K) (g : G)
     (hQ : IsSylowOf 2 Q (rightConjugate K g)) : Nat.card Q = Nat.card P := by
@@ -52,7 +53,7 @@ theorem sylow_not_le_normalizer (hC : Counterexample G D r Abar) (hr : r = 2) (i
   have hpos : Nat.card (X ⊓ N : Subgroup G) ≠ 0 := Nat.card_pos.ne'
   have hfac : (Nat.card X).factorization 2 =
       (Nat.card (X ⊓ N : Subgroup G)).factorization 2 + 1 := by
-    rw [hcard, Nat.factorization_mul two_ne_zero hpos, Finsupp.add_apply,
+    rw [hcard, Nat.factorization_mul two_ne_zero hpos, add_apply,
       Nat.Prime.factorization_self Nat.prime_two, add_comm]
   rw [h2, hfac, pow_succ] at h1
   have h3 : 0 < 2 ^ (Nat.card (X ⊓ N : Subgroup G)).factorization 2 := by positivity
@@ -89,7 +90,7 @@ theorem exists_swap_core (hloc : SectionSixLocalResults)
     have h1 : IsSylowOf 2 (rightConjugate T g⁻¹)
         (A ⊓ Subgroup.normalizer (rightConjugate A g⁻¹ : Set G)) := by
       rw [← rightConjugate_inf_normalizer]
-      exact AschbacherTheorem3.isSylowOf_rightConjugate hT g⁻¹
+      exact RankTwoSporadic.J2End.isSylowOf_conj hT g⁻¹
     rw [← h1.card_eq, rightConjugate_card, card_sylow_rightConjugate hW g⁻¹ hdT]
     exact hTW
   obtain ⟨x, hxA, hxN, heven, -⟩ := hloc.lemma_6_8 hC d hsize
@@ -133,7 +134,7 @@ theorem exists_swap_core (hloc : SectionSixLocalResults)
     group
   have hW' : IsSylowOf 2 (rightConjugate d.T g) (A ⊓ Subgroup.normalizer
       (rightConjugate A g : Set G)) := by
-    have h1 := AschbacherTheorem3.isSylowOf_rightConjugate hdT g
+    have h1 := RankTwoSporadic.J2End.isSylowOf_conj hdT g
     rwa [rightConjugate_mul, inv_mul_cancel, rightConjugate_one] at h1
   refine ⟨g⁻¹ * x * g, Subgroup.mem_inf.mpr ⟨?_, ?_⟩, ?_, rightConjugate d.T g, hW',
     g⁻¹ * t * g, AschbacherTheorem3.conj_mem_rightConjugate htT g, hsAy, hs1, hs2⟩
@@ -143,7 +144,7 @@ theorem exists_swap_core (hloc : SectionSixLocalResults)
     exact hs1 (eq_one_of_mem_inf_conj hC hyH ⟨1, by rw [pow_one, hs2]⟩ hsA hsAy)
   · intro hyN
     apply hxN
-    rw [← AschbacherTheorem3.rightConjugate_normalizer, mem_rightConjugate_iff]
+    rw [← AS81.rightConjugate_normalizer, mem_rightConjugate_iff]
     simpa [mul_assoc] using hyN
 
 theorem exists_not_normalizer_of_card_le (hloc : SectionSixLocalResults)

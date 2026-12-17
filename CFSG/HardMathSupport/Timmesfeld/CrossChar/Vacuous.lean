@@ -6,6 +6,8 @@ public import CFSG.LieType.SeitzGeneration.ExcAnisotropicReeG2
 public import CFSG.LieType.SeitzGeneration.ExcVacuousTits
 public import CFSG.LocalAnalysis.ComponentClassification.LiteratureLocalSmallReeOuter
 public import CFSG.HardMathSupport.Timmesfeld.CrossChar.Families
+import CFSG.Mathlib.Data.Nat.Prime.Defs
+import CFSG.Mathlib.Algebra.Group.End
 
 public section
 
@@ -47,8 +49,8 @@ theorem crossCharFamCat_reeG2 : CrossCharFamCat .reeG2 := by
   have hcyc := isCyclic_outer_of_mulEquiv e hcycΓ
   obtain ⟨E, -, hEin, hE, hEc⟩ := exists_inner_plane_of_cyclic hcyc hp D hD hcard
   have hinj : Function.Injective (MulAut.conj : Cat ⟨.reeG2 m, hv⟩ →* MulAut _) :=
-    CFSG.LieType.SeitzGeneration.conj_injective_of_mulEquiv e
-      (CFSG.LieType.SeitzGeneration.conj_injective_of_center_eq_bot
+    conj_injective_of_mulEquiv e
+      (LieType.Chevalley.mulAut_conj_injective_of_center_eq_bot
         (CFSG.LieType.Ree.ReeTag.center_reeGamma_G2_eq_bot hX))
   exact (CFSG.LieType.SeitzGeneration.false_of_inner_plane_of_no_plane hinj
     (fun F hF hc' => CFSG.LieType.SeitzGeneration.no_plane_cat_reeG2 hv hp hp4 F hF hc')
@@ -78,7 +80,7 @@ theorem crossCharFamAt_tits : CrossCharFamAt .tits fun _ p => p ≠ 3 := by
   by_cases h5 : p = 5
   · subst h5
     norm_num at hdvd
-  · refine CFSG.LieType.SeitzGeneration.not_sq_dvd_card_tits_of_ne hp hp2 hp3 h5 ?_
+  · refine not_sq_dvd_card_tits_of_ne hp hp2 hp3 h5 ?_
     exact (pow_dvd_pow p (by norm_num : 2 ≤ 3)).trans hdvd
 
 end Tits

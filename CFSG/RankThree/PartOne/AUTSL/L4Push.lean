@@ -3,7 +3,6 @@ module
 public import CFSG.RankThree.PartOne.AUTSL.PushShared
 public import CFSG.Assembly.OrderReductions.InvertedSubgroup
 public import CFSG.Assembly.OrderReductions.OddInversion
-public import CFSG.Foundations
 public import CFSG.GroupTheory.HallHigmanPiCore
 public import CFSG.LocalAnalysis.ComponentClassification.UnbalancedCatalogG2EvenCanonicalField
 public import CFSG.LocalAnalysis.ComponentInitial.LayerComponentOrbit
@@ -266,7 +265,7 @@ theorem inner_bound {F : Subgroup (SpecialLinearGroup (Fin 4) K)} (hF : F ≤ Ug
     simp
   have hidx : (F ⊓ Vge K).relIndex F = Nat.card φ.range := by
     rw [Subgroup.relIndex, ← hker, Subgroup.index_ker]
-  obtain ⟨u₀, hu₀F, hu₀V⟩ := IsConcreteLE.not_le_iff_exists.1 hFV
+  obtain ⟨u₀, hu₀F, hu₀V⟩ := not_le_iff_exists_mem_notMem.1 hFV
   have hne : ¬ ((u₀ : Matrix (Fin 4) (Fin 4) K) 0 1 = 0 ∧
       (u₀ : Matrix (Fin 4) (Fin 4) K) 2 3 = 0) := fun h => hu₀V ((mem_Vge_iff (hF hu₀F)).2 h)
   set a := (u₀ : Matrix (Fin 4) (Fin 4) K) 0 1 with ha

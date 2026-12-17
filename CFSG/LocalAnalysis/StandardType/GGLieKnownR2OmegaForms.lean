@@ -27,48 +27,6 @@ private theorem forms_top_symm_map {E : Type} [Group E] (R : Subgroup E) :
   · intro hx
     exact ⟨x.1, Subgroup.mem_subgroupOf.mp hx, Subtype.ext rfl⟩
 
-private theorem forms_noCentral_of_noCentralAt {G : Type} [Group G] {K R : Subgroup G}
-    (hRK : R ≤ K) (h : GGRootNoCentralAt K R) :
-    GGRootNormNoCentral (R.subgroupOf K) := by
-  intro A B hRA hAB hBcore hNA hNB hcomm
-  set N : Subgroup G := K ⊓ Subgroup.normalizer (R : Set G) with hNdef
-  have hNK : Subgroup.normalizer ((R.subgroupOf K : Subgroup K) : Set K) = N.subgroupOf K := by
-    rw [hNdef, Subgroup.inf_subgroupOf_left]
-    exact (Subgroup.subgroupOf_normalizer_eq hRK).symm
-  have hcoreMap :
-      (pCoreOf 2 (Subgroup.normalizer ((R.subgroupOf K : Subgroup K) : Set K))).map K.subtype =
-        pCoreOf 2 N := by
-    rw [hNK, GGRootNorm.pCoreOf_subgroupOf inf_le_left]
-    exact Subgroup.map_subgroupOf_eq_of_le ((GGRootNorm.pCoreOf_le N).trans inf_le_left)
-  have hnormMap : ∀ {S : Subgroup K},
-      Subgroup.normalizer ((R.subgroupOf K : Subgroup K) : Set K) ≤
-        Subgroup.normalizer (S : Set K) →
-      N ≤ Subgroup.normalizer ((S.map K.subtype : Subgroup G) : Set G) := by
-    intro S hS
-    rw [Subgroup.le_normalizer_iff]
-    intro n hn x hx
-    obtain ⟨s, hs, rfl⟩ := Subgroup.mem_map.mp hx
-    have hnK : (⟨n, hn.1⟩ : K) ∈
-        Subgroup.normalizer ((R.subgroupOf K : Subgroup K) : Set K) := by
-      rw [hNK]
-      exact Subgroup.mem_subgroupOf.mpr hn
-    have hs' : (⟨n, hn.1⟩ : K) * s * (⟨n, hn.1⟩ : K)⁻¹ ∈ S :=
-      (Subgroup.mem_normalizer_iff.mp (hS hnK) s).mp hs
-    exact Subgroup.mem_map.mpr ⟨_, hs', by simp⟩
-  have hcommMap : ⁅B.map K.subtype, N⁆ ≤ A.map K.subtype := by
-    have h1 : (⁅B, Subgroup.normalizer ((R.subgroupOf K : Subgroup K) : Set K)⁆).map K.subtype ≤
-        A.map K.subtype := Subgroup.map_mono hcomm
-    rwa [Subgroup.map_commutator, hNK, Subgroup.map_subgroupOf_eq_of_le inf_le_left] at h1
-  have key := h (A.map K.subtype) (B.map K.subtype)
-    (by
-      rw [← Subgroup.map_subgroupOf_eq_of_le hRK]
-      exact Subgroup.map_mono hRA)
-    (Subgroup.map_mono hAB) ((Subgroup.map_mono hBcore).trans (le_of_eq hcoreMap))
-    (hnormMap hNA) (hnormMap hNB) hcommMap
-  intro b hb
-  exact (Subgroup.mem_map_iff_mem K.subtype_injective).mp
-    (key (Subgroup.mem_map_of_mem K.subtype hb))
-
 private theorem forms_inner_range_plus_of_eq
     {n : ℕ} (hn : 4 ≤ n) {F : Type} [Field F] [Finite F] [CharP F 2]
     (hp : 3 ≤ n) (L : LieUniversal)

@@ -8,17 +8,6 @@ namespace CFSG.KC.SmithL6D
 
 open CFSG.SmithL6 CFSG.KC.Sym6Sq
 
-theorem strictA_eq {α : Type} (y : Nat) (k : Nat → α) : strictA y k = k y := by
-  cases y <;> rfl
-
-theorem forceA_eq {α : Type} (L : List Nat) (k : List Nat → α) : forceA L k = k L := by
-  unfold forceA
-  induction L generalizing k with
-  | nil => rfl
-  | cons x L ih =>
-    rw [← ih (fun L' => k (x :: L'))]
-    exact strictA_eq x _
-
 theorem loopK_cons (T PM PA m : Nat) (LM : List Nat) (a : Nat) (LA : List Nat) (k : Nat) :
     loopK T PM PA (m :: LM) (a :: LA) k = (okK T PM PA k m a && loopK T PM PA LM LA (k + 1)) := by
   change (okK T PM PA k m a && strictA (Nat.succ k) (loopK T PM PA LM LA)) = _

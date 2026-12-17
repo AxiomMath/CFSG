@@ -35,8 +35,8 @@ theorem false_of_comp_model_centerless {c : CompData} {X : Type} [Group X] (hom 
     ModelFacts.finite_modelUniv (by norm_num) Nat.prime_three hfund hadm
   have hq : CFSG.Open.IsQuasisimple (CompData.model t n).G :=
     ModelFacts.isQuasisimple_modelUniv t n 3 1 Nat.prime_three hfund hadm
-  exact false_of_central_component hom hker hcen (isSimpleGroup_of_center_eq_bot hq hcen)
-    (exists_noncomm_of_isQuasisimple hq) heven hz1 hzc hF
+  exact false_of_central_component hom hker hcen (HardMathSupport.Dickson.Sec6.isSimpleGroup_of_quasisimple_of_center_bot_lin hq hcen)
+    (LocalAnalysis.UniquenessCase.UC22.uc22p20g_nonab_of_quasisimple hq) heven hz1 hzc hF
 
 theorem false_of_comp_m11 {c : CompData} {X : Type} [Group X] (hom : c.G →* X)
     (hker : hom.ker ≤ Subgroup.center c.G) (hc : c = CompData.m11) (heven : Even (Nat.card c.G))
@@ -45,14 +45,14 @@ theorem false_of_comp_m11 {c : CompData} {X : Type} [Group X] (hom : c.G →* X)
   subst hc
   have hs : IsSimpleGroup ↥CFSG.Blueprint.NativeSporadic.M11 := isSimpleGroup_m11_kernel
   have hfin : Finite ↥CFSG.Blueprint.NativeSporadic.M11 :=
-    Nat.finite_of_card_ne_zero (by rw [card_m11_kernel]; norm_num)
+    Nat.finite_of_card_ne_zero (by rw [CFSG.Sporadic.Mathieu.card_M11]; norm_num)
   have hnab : ∃ a b : ↥CFSG.Blueprint.NativeSporadic.M11, a * b ≠ b * a := by
     by_contra hcon
     push Not at hcon
     let _ : CommGroup ↥CFSG.Blueprint.NativeSporadic.M11 :=
       { (inferInstance : Group ↥CFSG.Blueprint.NativeSporadic.M11) with mul_comm := hcon }
     have := IsSimpleGroup.prime_card (α := ↥CFSG.Blueprint.NativeSporadic.M11)
-    rw [card_m11_kernel] at this
+    rw [CFSG.Sporadic.Mathieu.card_M11] at this
     exact absurd this (by norm_num)
   have hcen : Subgroup.center ↥CFSG.Blueprint.NativeSporadic.M11 = ⊥ := by
     rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal
@@ -66,11 +66,6 @@ theorem false_of_comp_m11 {c : CompData} {X : Type} [Group X] (hom : c.G →* X)
 end Excluded
 
 section Pair
-
-theorem eq_top_of_mem_fund_sl23 {c : CompData} (hc : c = CompData.sl23) {R : Subgroup c.G}
-    (hR : R ∈ c.fund) : R = ⊤ := by
-  subst hc
-  exact Set.mem_singleton_iff.mp hR
 
 theorem exists_conj_commuting_of_pair {c : CompData}
     {t : CFSG.Assembly.LowTwoRank.StatedLieTag} {n : ℕ} (hc : c = CompData.model t n)
@@ -164,7 +159,7 @@ theorem LieSystemData3.exists_commuting_member (hM : ModelPairOrCenterless3)
         rw [← map_mul, ← map_mul, hh b₀ hb₀ a₀ ha₀]
     · exfalso
       have hKtop : K = ⊤ := by
-        rw [hKeq, Q3Y.eq_top_of_mem_fund_sl23 hc hR₂, ← MonoidHom.range_eq_map]
+        rw [hKeq, Q3W.eq_top_of_mem_fund_sl23 hc hR₂, ← MonoidHom.range_eq_map]
         exact hrange
       have hcz : Subgroup.centralizer ({z} : Set X) = ⊤ :=
         eq_top_iff.mpr fun x _ => Subgroup.mem_centralizer_singleton_iff.mpr (hzc x)

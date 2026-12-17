@@ -4,6 +4,13 @@ public import CFSG.RankThree.PartTwo.Sec4.Census.WiringInputs
 import CFSG.GroupTheory.ElementaryAbelianTransport
 import CFSG.HardMathSupport.RichardWeiss.Proving.WCLocalBridge
 import CFSG.RankThree.PartTwo.Sec4.Census.OmegaIsoCols
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.FieldTheory.Finite.GaloisField
+import CFSG.Mathlib.GroupTheory.GroupAction.Basic
+import CFSG.Shared.Mathlib.Algebra.Order.Star.Int
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
+import CFSG.Shared.RankThree.PartTwo.Census.Criteria
 
 public section
 
@@ -29,7 +36,7 @@ theorem exists_isElemAbelian_of_witness {G Q : Type*} [Group G] [Group Q] (π : 
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
   have key : ∀ i, ∀ g ∈ Subgroup.zpowers (Z i), Commute g (A i) → g = 1 := by
     intro i g hg hc
-    rcases CFSG.SectionRank.eq_one_or_of_mem_zpowers_three (h3 i) hg with h | h | h
+    rcases mem_zpowers_cube (h3 i) hg with h | h | h
     · exact h
     · exact absurd (h ▸ hc) (h1 i)
     · exact absurd (h ▸ hc) (h2 i)
@@ -116,27 +123,6 @@ theorem exists_isElemAbelian_of_witness {G Q : Type*} [Group G] [Group Q] (π : 
       Subgroup.subset_closure (Set.mem_range_self i)
     exact ⟨x, Subgroup.zpowers_le.2 hZi x.2, rfl⟩
 
-theorem isElemAbelian_subgroupOf {Q : Type*} [Group Q] {p : ℕ} {E H : Subgroup Q}
-    (hE : CFSG.Assembly.IsElemAbelian p E) : CFSG.Assembly.IsElemAbelian p (E.subgroupOf H) :=
-  CFSG.Open.IsElemAbelian.subgroupOf hE H
-
-theorem le_localRank_of_le {Q : Type} [Group Q] {H : Subgroup Q} [Finite H] {p k : ℕ}
-    (hp : p.Prime) {P E : Subgroup Q} (hPH : P ≤ H) (hEH : E ≤ H) (hP : P ≠ ⊥)
-    (hP2 : IsPGroup 2 P) (hE : CFSG.Assembly.IsElemAbelian p E) (hc : Nat.card E = p ^ k)
-    (hEP : E ≤ Subgroup.normalizer (P : Set Q)) : k ≤ localRank p H := by
-  refine le_localRank_of_le_normalizer hp (P := P.subgroupOf H) (E := E.subgroupOf H) ?_
-    (hP2.of_equiv (Subgroup.subgroupOfEquivOfLe hPH).symm) (isElemAbelian_subgroupOf hE) ?_ ?_
-  · rw [Ne, Subgroup.subgroupOf_eq_bot]
-    exact fun hd => hP (hd.eq_bot_of_le hPH)
-  · rw [← hc]
-    exact Nat.card_congr (Subgroup.subgroupOfEquivOfLe hEH).toEquiv
-  · intro x hx
-    rw [Subgroup.mem_normalizer_iff]
-    intro h
-    rw [Subgroup.mem_subgroupOf, Subgroup.mem_subgroupOf, Subgroup.coe_mul, Subgroup.coe_mul,
-      Subgroup.coe_inv]
-    exact Subgroup.mem_normalizer_iff.1 (hEP (Subgroup.mem_subgroupOf.1 hx)) h
-
 theorem le_localRank_of_witness {G Q : Type} [Group G] [Group Q] (π : G →* Q)
     (hπ : π.ker ≤ Subgroup.center G) {H : Subgroup Q} [Finite H] {n : ℕ} (Z A : Fin n → G)
     (h3 : ∀ i, Z i ^ 3 = 1) (h1 : ∀ i, ¬ Commute (Z i) (A i))
@@ -154,20 +140,6 @@ theorem le_localRank_of_witness {G Q : Type} [Group G] [Group Q] (π : G →* Q)
   intro h
   exact hPc (((Subgroup.map_eq_bot_iff P).1 h).trans hπ)
 
-theorem isPGroup_zpowers_of_sq {G : Type*} [Group G] {t : G} (ht : t ^ 2 = 1) :
-    IsPGroup 2 (Subgroup.zpowers t) := by
-  rintro ⟨g, k, rfl⟩
-  refine ⟨1, Subtype.ext ?_⟩
-  change (t ^ k) ^ 2 ^ 1 = 1
-  rw [pow_one, ← zpow_natCast, ← _root_.zpow_mul, mul_comm, _root_.zpow_mul, zpow_natCast, ht,
-    _root_.one_zpow]
-
-theorem mem_normalizer_zpowers {G : Type*} [Group G] {g t : G} (h : Commute g t) :
-    g ∈ Subgroup.normalizer (Subgroup.zpowers t : Set G) := by
-  refine Subgroup.centralizer_le_normalizer _ (Subgroup.mem_centralizer_iff.mpr ?_)
-  rintro _ ⟨k, rfl⟩
-  exact (Commute.zpow_left h.symm k).eq
-
 theorem le_localRank_of_witness_involution {G Q : Type} [Group G] [Group Q] (π : G →* Q)
     (hπ : π.ker ≤ Subgroup.center G) {H : Subgroup Q} [Finite H] {n : ℕ} (Z A : Fin n → G)
     (h3 : ∀ i, Z i ^ 3 = 1) (h1 : ∀ i, ¬ Commute (Z i) (A i))
@@ -175,8 +147,8 @@ theorem le_localRank_of_witness_involution {G Q : Type} [Group G] [Group Q] (π 
     (hZZ : ∀ i j, i ≠ j → Commute (Z i) (Z j)) {t : G} (ht : t ^ 2 = 1)
     (htc : t ∉ Subgroup.center G) (hZt : ∀ i, Commute (Z i) t) (hZH : ∀ i, π (Z i) ∈ H)
     (htH : π t ∈ H) : n ≤ localRank 3 H :=
-  le_localRank_of_witness π hπ Z A h3 h1 h2 hZA hZZ (isPGroup_zpowers_of_sq ht)
-    (fun h => htc (h (Subgroup.mem_zpowers t))) (fun i => mem_normalizer_zpowers (hZt i)) hZH
+  le_localRank_of_witness π hπ Z A h3 h1 h2 hZA hZZ (GroupTheory.isPGroup_zpowers_of_sq_eq_one ht)
+    (fun h => htc (h (Subgroup.mem_zpowers t))) (fun i => zElement_mem_normalizer_zpowers_of_commute (hZt i)) hZH
     (by rw [MonoidHom.map_zpowers, Subgroup.zpowers_le]; exact htH)
 
 theorem le_pRank_of_witness {G Q : Type} [Group G] [Group Q] (π : G →* Q)
@@ -188,22 +160,13 @@ theorem le_pRank_of_witness {G Q : Type} [Group G] [Group Q] (π : G →* Q)
   obtain ⟨E, hE, hc, hEZ⟩ := exists_isElemAbelian_of_witness π hπ Z A h3 h1 h2 hZA hZZ
   have hEH : E ≤ H := hEZ.trans
     (Subgroup.map_le_iff_le_comap.2 ((Subgroup.closure_le _).2 (Set.range_subset_iff.2 hZH)))
-  obtain ⟨hcomm, hpow⟩ := isElemAbelian_subgroupOf (H := H) hE
-  refine CFSG.LieType.SteinbergBR.le_pRank_of_card (by norm_num) (E.subgroupOf H)
+  obtain ⟨hcomm, hpow⟩ := LocalAnalysis.GorensteinLyons.SteinbergBK.isElemAbelian_subgroupOf_of_le (H := H) hE
+  refine PartOne.le_pRank_of_elementaryAbelian (by norm_num) (E.subgroupOf H)
     { toIsMulCommutative := hcomm
       exponent_dvd_p := Monoid.exponent_dvd_of_forall_pow_eq_one fun x =>
         Subtype.ext (by rw [Subgroup.coe_pow, hpow x x.2, Subgroup.coe_one]) } ?_
   rw [← hc]
   exact Nat.card_congr (Subgroup.subgroupOfEquivOfLe hEH).toEquiv
-
-theorem mem_normalizer_sup_of_commute {G : Type*} [Group G] {g a b : G} (ha : Commute g a)
-    (hb : Commute g b) :
-    g ∈ Subgroup.normalizer ((Subgroup.zpowers a ⊔ Subgroup.zpowers b : Subgroup G) : Set G) := by
-  have hle : Subgroup.zpowers a ⊔ Subgroup.zpowers b ≤ Subgroup.centralizer {g} :=
-    sup_le (Subgroup.zpowers_le.2 (Subgroup.mem_centralizer_singleton_iff.2 ha.eq.symm))
-      (Subgroup.zpowers_le.2 (Subgroup.mem_centralizer_singleton_iff.2 hb.eq.symm))
-  exact Subgroup.centralizer_le_normalizer _ (Subgroup.mem_centralizer_iff.mpr fun h hh =>
-    Subgroup.mem_centralizer_singleton_iff.1 (hle hh))
 
 theorem mem_normalizer_sup_zpowers {G : Type*} [Group G] {g a b : G}
     (ha : g * a * g⁻¹ ∈ Subgroup.zpowers a ⊔ Subgroup.zpowers b)
@@ -234,15 +197,12 @@ section FieldTwo
 @[expose] noncomputable def f2 : ZMod 2 ≃+* GaloisField 2 1 :=
   (GaloisField.equivZmodP 2).symm.toRingEquiv
 
-theorem eq_zero_or_eq_one_f2 (x : GaloisField 2 1) : x = 0 ∨ x = 1 :=
-  CFSG.HardMathSupport.RichardWeiss.Proving.galoisField_two_one_eq_zero_or_one x
-
 theorem eq_one_of_irreducible {b c : GaloisField 2 1}
     (h : ∀ s : GaloisField 2 1, s ^ 2 + b * s + c ≠ 0) : b = 1 ∧ c = 1 := by
   have h11 : (1 : GaloisField 2 1) + 1 = 0 := by
     rw [← map_one f2, ← map_add, show (1 : ZMod 2) + 1 = 0 by decide, map_zero]
-  have hc : c = 1 := (eq_zero_or_eq_one_f2 c).resolve_left fun hc => h 0 (by rw [hc]; ring)
-  refine ⟨(eq_zero_or_eq_one_f2 b).resolve_left fun hb => h 1 ?_, hc⟩
+  have hc : c = 1 := (gf2_eq_zero_or_one c).resolve_left fun hc => h 0 (by rw [hc]; ring)
+  refine ⟨(gf2_eq_zero_or_one b).resolve_left fun hb => h 1 ?_, hc⟩
   rw [hb, hc]
   linear_combination h11
 
@@ -755,8 +715,8 @@ theorem localRank_omega8MinusTwo (b c : GaloisField 2 1)
   have hmem₂ : mE₂ ∈ Subgroup.zpowers mE₁ ⊔ Subgroup.zpowers mE₂ :=
     Subgroup.mem_sup_right (Subgroup.mem_zpowers _)
   refine le_localRank_of_witness projF2 ker_projF2_le minusZ minusA h3 h1 h2 hZA hZZ
-    (IsPGroup.to_sup_of_normal_right' (isPGroup_zpowers_of_sq h11) (isPGroup_zpowers_of_sq h22)
-      (Subgroup.zpowers_le.2 (mem_normalizer_zpowers h12)))
+    (IsPGroup.to_sup_of_normal_right' (GroupTheory.isPGroup_zpowers_of_sq_eq_one h11) (GroupTheory.isPGroup_zpowers_of_sq_eq_one h22)
+      (Subgroup.zpowers_le.2 (zElement_mem_normalizer_zpowers_of_commute h12)))
     (fun h => hE₁c (Subgroup.mem_center_iff.1 (h hmem₁) mOm).symm) (fun i => ?_)
     projF2_minusZ_mem hP
   fin_cases i

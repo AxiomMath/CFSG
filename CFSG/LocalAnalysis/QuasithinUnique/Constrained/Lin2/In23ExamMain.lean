@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Lin2.In23ExamComp
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Lin2.In23ExamSp4
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Lin2.In23ExamDefs
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Lin2.In23FiveFinal
+import CFSG.Mathlib.GroupTheory.Solvable
 
 public section
 
@@ -63,7 +64,7 @@ theorem exam_config
     sylowB := hRsyl
     sylowB' := by
       refine isSylowTwoOf_of_card_eq (exam_Rs_le_conj E hcfg hxT hxs)
-        (hcfg.S_isPGroup.to_le (inf_le_left.trans (thompsonJ_le_self S))) ?_
+        (hcfg.S_isPGroup.to_le (inf_le_left.trans (Setup.Campbell.thompsonJ_le_self' S))) ?_
       have h1 : twoPart (conjR (L ⊓ Subgroup.centralizer ({s} : Set G)) x) =
           twoPart (L ⊓ Subgroup.centralizer ({s} : Set G)) :=
         twoPart_map_equiv (MulAut.conj x⁻¹) _
@@ -101,7 +102,7 @@ theorem exam_config
     center_inf_R := by
       intro z hz hzR
       have hRS : (thompsonJ S ⊓ Subgroup.centralizer ({s} : Set G)) ≤ S :=
-        inf_le_left.trans (thompsonJ_le_self S)
+        inf_le_left.trans (Setup.Campbell.thompsonJ_le_self' S)
       have hz2 : IsPGroup 2 (Subgroup.zpowers (z : G)) :=
         (hcfg.S_isPGroup.to_le hRS).to_le (Subgroup.zpowers_le.mpr hzR)
       have hzK : Subgroup.zpowers (z : G) ≤ K := Subgroup.zpowers_le.mpr z.2
@@ -127,7 +128,7 @@ theorem exam_config
             rw [mul_assoc, h2, inv_mul_cancel_left]
           rw [e, e2]
           exact hy
-      have hzO : Subgroup.zpowers (z : G) ≤ pCoreOf 2 K := le_pCoreOf_of_normalizes hzK hzn hz2
+      have hzO : Subgroup.zpowers (z : G) ≤ pCoreOf 2 K := GroupTheory.le_pCoreOf_of_le_normalizer' hzK hzn hz2
       have hzs : (z : G) ∈ Subgroup.zpowers s :=
         (exam_K_pCore_le E hcfg hs hsR hs2 hc h4 hx hxS hK) (hzO (Subgroup.mem_zpowers _))
       obtain ⟨j, hj⟩ := Subgroup.mem_zpowers_iff.mp hzs
@@ -208,7 +209,7 @@ theorem lemma2_4_23_five_exam_of
   have hLs'K : conjR (L ⊓ Subgroup.centralizer ({s} : Set G)) x ≤ K := le_sup_right.trans hKs
   have hRsK : IsSylowTwoOf (thompsonJ S ⊓ Subgroup.centralizer ({s} : Set G)) K := by
     refine Five.isSylowTwoOf_of_card hF (by omega) e ((exam_Rs_le E hcfg).trans hLsK)
-      (hcfg.S_isPGroup.to_le (inf_le_left.trans (thompsonJ_le_self S))) ?_
+      (hcfg.S_isPGroup.to_le (inf_le_left.trans (Setup.Campbell.thompsonJ_le_self' S))) ?_
     rw [(E.card_R_inf_centralizer hcfg hs hsR hs2).2 hc]
     congr 1
     omega
@@ -225,7 +226,7 @@ theorem lemma2_4_23_five_exam_of
       conjR (L ⊓ Subgroup.centralizer ({s} : Set G)) x := by
     rw [conjR_def, ← Subgroup.map_commutator, hLsperf]
   have hLs'ns : ¬ Group.IsSolvable ↥(conjR (L ⊓ Subgroup.centralizer ({s} : Set G)) x) :=
-    fun hs' => hLsns (CFSG.QuasithinUnique.Setup.X6.isSolvable_of_map_equiv (MulAut.conj x⁻¹) _ hs')
+    fun hs' => hLsns (isSolvable_map_mulEquiv (MulAut.conj x⁻¹) _ hs')
   have hRX : IsSylowTwoOf ((thompsonJ S ⊓ Subgroup.centralizer ({s} : Set G)).subgroupOf K) ⊤ :=
     isSylowTwoOf_top_subgroupOf hRsK
   have hRB : (thompsonJ S ⊓ Subgroup.centralizer ({s} : Set G)).subgroupOf K ≤

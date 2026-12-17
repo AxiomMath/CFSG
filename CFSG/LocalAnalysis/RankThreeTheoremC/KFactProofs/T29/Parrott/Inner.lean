@@ -10,6 +10,7 @@ public import CFSG.RankThree.PartTwo.Census.Carrier.SpinBOdd
 public import CFSG.RankThree.PartTwo.Census.Carrier.SpinTDOdd
 public import CFSG.Adapters.LinearCatalogStated
 public import CFSG.LocalAnalysis.QuasithinUnique.SQTK.UnitaryTauCeti
+import CFSG.Mathlib.Data.Nat.Prime.Defs
 
 public section
 
@@ -59,11 +60,6 @@ end Transport
 
 section Families
 
-theorem not_three_dvd_prime_pow {p f : ℕ} (hp : p.Prime) (hp3 : p ≠ 3) : ¬ 3 ∣ p ^ f := by
-  intro h
-  exact hp3 ((Nat.prime_dvd_prime_iff_eq Nat.prime_three hp).1
-    (Nat.prime_three.dvd_of_dvd_pow h)).symm
-
 theorem innerRankThreeAt_of_isRankThreeIndex (d : ValidLieTypeIndex)
     (hch : d.1.characteristic ≠ 3) (hd : IsRankThreeIndex d.1) : InnerRankThreeAt d := by
   obtain ⟨dd, hv⟩ := d
@@ -79,7 +75,7 @@ theorem innerRankThreeAt_of_isRankThreeIndex (d : ValidLieTypeIndex)
     rcases hd with ⟨rfl, hq⟩ | ⟨hr, hq⟩
     · exact i294CrossModelPSL4_holds F (by omega) (f x) hfx
     · have hF3 : ¬ 3 ∣ Nat.card F := by
-        rw [hF]; exact not_three_dvd_prime_pow q.prime_p hp3
+        rw [hF]; exact not_three_dvd_pow q.prime_p hp3
       rcases hr with rfl | rfl
       · exact i294CrossModelPSL67_holds F hF3 (by omega) 6 (Or.inl rfl) (f x) hfx
       · exact i294CrossModelPSL67_holds F hF3 (by omega) 7 (Or.inr rfl) (f x) hfx
@@ -90,7 +86,7 @@ theorem innerRankThreeAt_of_isRankThreeIndex (d : ValidLieTypeIndex)
       CFSG.QuasithinUnique.SQTK.statedClassicalModel_twistedA r q hv e
     have hfx : orderOf (f x) = 3 := by rw [MulEquiv.orderOf_eq]; exact hx
     refine le_trans ?_ (le_pRank_centralizer_of_mulEquiv f x)
-    have hq3 : ¬ 3 ∣ q.p ^ q.exponent := not_three_dvd_prime_pow q.prime_p hp3
+    have hq3 : ¬ 3 ∣ q.p ^ q.exponent := not_three_dvd_pow q.prime_p hp3
     have hqc : q.card = q.p ^ q.exponent := PrimePower.card_def q
     rcases hd with ⟨rfl, hq⟩ | ⟨hr, hq⟩
     · exact i294CrossModelPSU4_holds _ F hF (by omega) (f x) hfx
@@ -107,7 +103,7 @@ theorem innerRankThreeAt_of_isRankThreeIndex (d : ValidLieTypeIndex)
     · obtain ⟨-, F, _, _, hF, ⟨f⟩⟩ :=
         CFSG.RankThree.PartTwo.Census.statedClassicalModel_typeB_even 3 q hv hp2 le_rfl e
       refine le_trans ?_ (le_pRank_centralizer_of_mulEquiv f x)
-      exact i294CrossModelPSp6_holds F (by rw [hF]; exact not_three_dvd_prime_pow q.prime_p hp3)
+      exact i294CrossModelPSp6_holds F (by rw [hF]; exact not_three_dvd_pow q.prime_p hp3)
         (f x) (hfx f)
     · obtain ⟨-, F, _, _, hF, ⟨f⟩⟩ :=
         CFSG.RankThree.PartTwo.Census.statedClassicalModel_typeB_odd 3 q hv hp2 le_rfl e
@@ -115,7 +111,7 @@ theorem innerRankThreeAt_of_isRankThreeIndex (d : ValidLieTypeIndex)
       have hodd : Odd (Nat.card F) := by
         rw [hF]; exact (q.prime_p.odd_of_ne_two hp2).pow
       exact i294CrossModelPOmega7_holds F
-        (by rw [hF]; exact not_three_dvd_prime_pow q.prime_p hp3) hodd (f x) (hfx f)
+        (by rw [hF]; exact not_three_dvd_pow q.prime_p hp3) hodd (f x) (hfx f)
   | C r q =>
     have hp3 : q.p ≠ 3 := by simpa [LieTypeIndex.characteristic_C] using hch
     obtain rfl : r = 3 := hd
@@ -123,7 +119,7 @@ theorem innerRankThreeAt_of_isRankThreeIndex (d : ValidLieTypeIndex)
     obtain ⟨-, F, _, _, hF, ⟨f⟩⟩ := CFSG.QuasithinUnique.SQTK.statedClassicalModel_typeC 3 q hv e
     have hfx : orderOf (f x) = 3 := by rw [MulEquiv.orderOf_eq]; exact hx
     refine le_trans ?_ (le_pRank_centralizer_of_mulEquiv f x)
-    exact i294CrossModelPSp6_holds F (by rw [hF]; exact not_three_dvd_prime_pow q.prime_p hp3)
+    exact i294CrossModelPSp6_holds F (by rw [hF]; exact not_three_dvd_pow q.prime_p hp3)
       (f x) hfx
   | twistedD r q =>
     have hp3 : q.p ≠ 3 := by simpa [LieTypeIndex.characteristic_twistedD] using hch
@@ -134,7 +130,7 @@ theorem innerRankThreeAt_of_isRankThreeIndex (d : ValidLieTypeIndex)
     have hfx : orderOf (f x) = 3 := by rw [MulEquiv.orderOf_eq]; exact hx
     refine le_trans ?_ (le_pRank_centralizer_of_mulEquiv f x)
     exact i294CrossModelPOmegaMinus4_holds F
-      (by rw [hF]; exact not_three_dvd_prime_pow q.prime_p hp3) b c hbc (f x) hfx
+      (by rw [hF]; exact not_three_dvd_pow q.prime_p hp3) b c hbc (f x) hfx
   | D r q => exact hd.elim
   | E6 q => exact hd.elim
   | E7 q => exact hd.elim

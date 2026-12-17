@@ -45,7 +45,7 @@ theorem wcE_xUnit_not_commute (h2 : (2 : K) ≠ 0) {i j : Fin τ.rank}
   simp only [coe_xUnit, Units.val_one, one_apply_eq_self] at hv
   rw [CFSG.TauCetiBridge.Minuscule.xOp_hVec' K j j 1] at hv
   have key := congrArg (fun v : RootModule τ K => v (Sum.inr ⟨Pi.single j 1, IsRoot.basis j⟩)) hv
-  simp only [Finsupp.add_apply, Finsupp.smul_apply, smul_eq_mul, hVec_coeff, rootVec_coeff,
+  simp only [add_apply, smul_apply, smul_eq_mul, hVec_coeff, rootVec_coeff,
     ite_true, zero_add, Tag.cartan_self] at key
   norm_num at key
   exact h2 key

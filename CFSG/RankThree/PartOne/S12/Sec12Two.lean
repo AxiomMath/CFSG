@@ -6,6 +6,11 @@ import CFSG.RankThree.PartOne.S10.AmbientTheta
 import CFSG.RankThree.PartOne.KC.PlaneLifting
 import CFSG.RankThree.GroupTheory.SteinbergCEAschbacherGeneratedCores
 public import CFSG.LocalAnalysis.SectionRank.PRank
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.Algebra.Group.Commutator
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.LocalAnalysis.RankThreeEvenClassification.LocalRank
+import CFSG.Shared.LocalAnalysis.SectionRank.SQT_2
 
 public section
 
@@ -21,72 +26,6 @@ namespace Sec12Two
 section Basic
 
 variable {G : Type*} [Group G]
-
-theorem commute_of_mem_normalizer_zpowers {p : ℕ} (hp : p.Prime) {c x : G}
-    (hc : orderOf c = p) (hx : x ^ p = 1)
-    (hn : x ∈ Subgroup.normalizer (Subgroup.zpowers c : Set G)) : x * c = c * x := by
-  have : Fact p.Prime := ⟨hp⟩
-  obtain ⟨j, hj⟩ : ∃ j : ℤ, x * c * x⁻¹ = c ^ j := by
-    obtain ⟨j, hj⟩ := Subgroup.mem_zpowers_iff.mp
-      ((Subgroup.mem_normalizer_iff.mp hn c).mp (Subgroup.mem_zpowers c))
-    exact ⟨j, hj.symm⟩
-  have hit : ∀ n : ℕ, x ^ n * c * (x ^ n)⁻¹ = c ^ (j ^ n) := by
-    intro n
-    induction n with
-    | zero => simp
-    | succ n ih =>
-      calc x ^ (n + 1) * c * (x ^ (n + 1))⁻¹ = x * (x ^ n * c * (x ^ n)⁻¹) * x⁻¹ := by group
-        _ = x * c ^ (j ^ n) * x⁻¹ := by rw [ih]
-        _ = (x * c * x⁻¹) ^ (j ^ n) := conj_zpow.symm
-        _ = c ^ (j ^ (n + 1)) := by rw [hj, ← zpow_mul, pow_succ, mul_comm]
-  have h1 : c ^ (j ^ p - 1) = 1 := by
-    have := hit p
-    rw [hx] at this
-    rw [zpow_sub, zpow_one, ← this]
-    simp
-  have h2 : (p : ℤ) ∣ j ^ p - 1 := by
-    have := (orderOf_dvd_iff_zpow_eq_one (x := c) (i := j ^ p - 1)).mpr h1
-    rwa [hc] at this
-  have h3 : ((j : ZMod p)) = 1 := by
-    have h4 : (((j ^ p - 1 : ℤ)) : ZMod p) = 0 := (ZMod.intCast_zmod_eq_zero_iff_dvd _ p).mpr h2
-    push_cast at h4
-    rw [ZMod.pow_card] at h4
-    exact sub_eq_zero.mp h4
-  have h5 : (p : ℤ) ∣ j - 1 := by
-    rw [← ZMod.intCast_zmod_eq_zero_iff_dvd]
-    push_cast
-    rw [h3, sub_self]
-  have h6 : c ^ (j - 1) = 1 :=
-    (orderOf_dvd_iff_zpow_eq_one (x := c) (i := j - 1)).mp (by rwa [hc])
-  have h7 : x * c * x⁻¹ = c := by
-    rw [hj]
-    have : c ^ j = c ^ (j - 1) * c := by rw [← zpow_add_one]; simp
-    rw [this, h6, one_mul]
-  calc x * c = x * c * x⁻¹ * x := by group
-    _ = c * x := by rw [h7]
-
-theorem commutatorElement_mul_mul_of_commute {u v x y : G} (hux : Commute u x) (huy : Commute u y)
-    (hvx : Commute v x) (hvy : Commute v y) (huv : Commute u v) :
-    ⁅u * x, v * y⁆ = ⁅x, y⁆ := by
-  have e1 : u * x * (v * y) = (u * v) * (x * y) := by
-    calc u * x * (v * y) = u * (x * v) * y := by group
-      _ = u * (v * x) * y := by rw [hvx.eq]
-      _ = u * v * (x * y) := by group
-  have e2 : v * y * (u * x) = (u * v) * (y * x) := by
-    calc v * y * (u * x) = v * (y * u) * x := by group
-      _ = v * (u * y) * x := by rw [huy.eq]
-      _ = (v * u) * (y * x) := by group
-      _ = u * v * (y * x) := by rw [huv.symm.eq]
-  have hx : Commute (u * v) x := hux.mul_left hvx
-  have hy : Commute (u * v) y := huy.mul_left hvy
-  have hW : Commute (u * v) (x * y * (y * x)⁻¹) :=
-    (hx.mul_right hy).mul_right (hy.mul_right hx).inv_right
-  calc ⁅u * x, v * y⁆ = (u * x * (v * y)) * (v * y * (u * x))⁻¹ := by
-        simp only [commutatorElement_def, mul_inv_rev]; group
-    _ = (u * v) * (x * y * (y * x)⁻¹) * (u * v)⁻¹ := by
-        rw [e1, e2, mul_inv_rev]; group
-    _ = x * y * (y * x)⁻¹ := hW.mul_inv_cancel
-    _ = ⁅x, y⁆ := by simp only [commutatorElement_def, mul_inv_rev]; group
 
 theorem mem_centralizer_of_comm_mem_centralizer {L : Subgroup G} (hL : ⁅L, L⁆ = L) {z : G}
     (hz : z ∈ Subgroup.normalizer (L : Set G))
@@ -145,10 +84,6 @@ theorem conj_eq_of_mul_eq {q z a n : G} (haz : a = q * z) (hzn : z * n = n * z) 
   subst haz
   calc q * z * n * (q * z)⁻¹ = q * (z * n * z⁻¹) * q⁻¹ := by group
     _ = q * n * q⁻¹ := by rw [hzn]; group
-
-theorem comm_of_conj_eq {x g : G} (h : x * g * x⁻¹ = g) : g * x = x * g :=
-  calc g * x = (x * g * x⁻¹) * x := by rw [h]
-    _ = x * g := by group
 
 theorem isElementaryAbelian_range {R : Type*} [Group R] {p : ℕ}
     [hR : IsElementaryAbelian p R] (f : R →* G) : IsElementaryAbelian p f.range := by
@@ -276,17 +211,9 @@ theorem le_pRank_of_commute_of_inf_eq_bot {p : ℕ} (hp : p.Prime) {P Q H : Subg
   · rintro _ ⟨⟨x, y⟩, rfl⟩
     exact H.mul_mem (hPH x.2) (hQH y.2)
 
-theorem pRank_le_localRank_of_isTwoLocal {p : ℕ} (hp : p.Prime) {H : Subgroup G}
-    (hH : IsTwoLocal H) : CFSG.Assembly.pRank p H ≤ localRank p G :=
-  CFSG.RankThreeEvenClassification.Helpers.pRank_le_twoLocalRank p hp H hH
-
 theorem exists_isTwoLocal_pRank_eq_localRank {p : ℕ} (hp : p.Prime) (hpos : 0 < localRank p G) :
     ∃ H : Subgroup G, IsTwoLocal H ∧ CFSG.Assembly.pRank p H = localRank p G :=
   CFSG.RankThreeEvenClassification.Helpers.twoLocalRank_attained p hp G hpos
-
-theorem pRank_le_evenRank_of_isTwoLocal {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) {H : Subgroup G}
-    (hH : IsTwoLocal H) : CFSG.Assembly.pRank p H ≤ evenRank G :=
-  CFSG.RankThreeEvenClassification.Helpers.pRank_le_evenRank p hp hp2 H hH
 
 theorem localRank_add_le_evenRank {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) {M P : Subgroup G}
     (hpos : 0 < localRank p ↥M) (hP : CFSG.Assembly.IsElemAbelian p P)
@@ -327,12 +254,6 @@ section Setup
 
 variable {G : Type} [Group G] [Finite G] {p : ℕ} {A : Subgroup G} {c : G} {L E : Subgroup G}
 
-theorem orderOf_c (h : Sec12Hyp G p A c L E) : orderOf c = p := by
-  have : Fact p.Prime := ⟨h.prime⟩
-  have : IsElementaryAbelian p A := h.A_elem
-  exact orderOf_eq_prime (elemPow_eq_one_of_isElementaryAbelian (p := p) (A := A) c h.c_mem)
-    h.c_ne_one
-
 theorem c_pow_eq_one (h : Sec12Hyp G p A c L E) : c ^ p = 1 := by
   have : IsElementaryAbelian p A := h.A_elem
   exact elemPow_eq_one_of_isElementaryAbelian (p := p) (A := A) c h.c_mem
@@ -347,8 +268,6 @@ theorem c_mem_centralizer_L (h : Sec12Hyp G p A c L E) :
   intro l hl
   exact Subgroup.mem_centralizer_singleton_iff.mp (L_le_centralizer_c h hl)
 
-theorem L_mem_zeroStar (h : Sec12Hyp G p A c L E) : L ∈ sectionTenZeroStar p A := h.L_mem.1.1
-
 theorem thetaQuotientCentralizer_eq_zpowers (h : Sec12Hyp G p A c L E)
     (hcyc : IsCyclic ↥(thetaQuotientCentralizer p A L)) :
     thetaQuotientCentralizer p A L = Subgroup.zpowers c := by
@@ -362,7 +281,7 @@ theorem thetaQuotientCentralizer_eq_zpowers (h : Sec12Hyp G p A c L E)
     exact Subgroup.one_mem _
   have hle : Subgroup.zpowers c ≤ thetaQuotientCentralizer p A L := (Subgroup.zpowers_le).mpr hcK
   refine (Subgroup.eq_of_le_of_card_ge hle ?_).symm
-  rw [Nat.card_zpowers, orderOf_c h]
+  rw [Nat.card_zpowers, Sec12Three.orderOf_c h]
   have hexp : Monoid.exponent ↥(thetaQuotientCentralizer p A L) ∣ p := by
     refine Monoid.exponent_dvd_of_forall_pow_eq_one fun x => Subtype.ext ?_
     have hxA : (x : G) ∈ A := (inf_le_left : thetaQuotientCentralizer p A L ≤ A) x.2
@@ -434,7 +353,7 @@ theorem card_range_conjAction (h : Sec12Hyp G p A c L E)
     exact ⟨fun hc => ⟨a.2, hc⟩, fun hc => hc.2⟩
   have hkercard : Nat.card α.ker = p := by
     rw [hker, Nat.card_congr (Subgroup.subgroupOfEquivOfLe
-      ((Subgroup.zpowers_le).mpr h.c_mem)).toEquiv, Nat.card_zpowers, orderOf_c h]
+      ((Subgroup.zpowers_le).mpr h.c_mem)).toEquiv, Nat.card_zpowers, Sec12Three.orderOf_c h]
   have h1 := Subgroup.card_eq_card_quotient_mul_card_subgroup α.ker
   rw [Nat.card_congr (QuotientGroup.quotientKerEquivRange α).toEquiv, hkercard, h.A_card] at h1
   have h2 : Nat.card α.range * p = p ^ 2 * p := by rw [← h1]; ring
@@ -472,7 +391,7 @@ theorem two_le_localRank (h : Sec12Hyp G p A c L E) (hqs : CFSG.IsQuasisimple L)
       intro g
       have h1 := congrArg (fun φ : MulAut ↥L => ((φ g : L) : G)) (MonoidHom.mem_ker.mp hx)
       simp only [hρ, MulAut.one_apply] at h1
-      exact Subtype.ext (comm_of_conj_eq h1)
+      exact Subtype.ext (eq_of_conj_eq h1)
     have hinj : Nat.card (ρ.ker.map H.subtype) = Nat.card ρ.ker :=
       Subgroup.card_map_of_injective H.subtype_injective
     rw [← hinj]
@@ -543,7 +462,7 @@ theorem exists_plane_data (h : Sec12Hyp G p A c L E) (hqs : CFSG.IsQuasisimple L
       intro g
       have h1 := congrArg (fun φ : MulAut ↥L => ((φ g : L) : G)) (MonoidHom.mem_ker.mp hx)
       simp only [hρ, MulAut.one_apply] at h1
-      exact Subtype.ext (comm_of_conj_eq h1)
+      exact Subtype.ext (eq_of_conj_eq h1)
     have hinj : Nat.card (ρ.ker.map H.subtype) = Nat.card ρ.ker :=
       Subgroup.card_map_of_injective H.subtype_injective
     rw [← hinj]
@@ -643,7 +562,7 @@ theorem localRank_eq_and_pRank_centralizer_eq (h : Sec12Hyp G p A c L E)
     exact CFSG.SectionRank.le_pRank hp.one_lt (E := Subgroup.zpowers c) (k := 1)
       ((Subgroup.zpowers_le).mpr (c_mem_centralizer_L h))
       ((CFSG.SectionRank.isElementaryAbelian_iff_isElemAbelian p _).mp hel)
-      (by rw [Nat.card_zpowers, orderOf_c h, pow_one])
+      (by rw [Nat.card_zpowers, Sec12Three.orderOf_c h, pow_one])
   obtain ⟨P₀, hP₀C, hP₀el, hP₀card⟩ := CFSG.SectionRank.exists_pRank hp.one_lt
     (Subgroup.centralizer (L : Set G))
   have hdisj : P₀ ⊓ L = ⊥ := by
@@ -721,7 +640,7 @@ theorem mem_sup_zpowers_of_mem_sup_centralizer (h : Sec12Hyp G p A c L E)
     have h2 := le_pRank_of_commute_of_inf_eq_bot hp
       ((CFSG.SectionRank.isElementaryAbelian_iff_isElemAbelian p _).mp hPel)
       ((CFSG.SectionRank.isElementaryAbelian_iff_isElemAbelian p _).mp hQel) hcomm hbot
-      (a := 1) (b := 1) (by rw [Nat.card_zpowers, orderOf_c h, pow_one])
+      (a := 1) (b := 1) (by rw [Nat.card_zpowers, Sec12Three.orderOf_c h, pow_one])
       (by rw [Nat.card_zpowers, hword, pow_one])
       ((Subgroup.zpowers_le).mpr (c_mem_centralizer_L h)) ((Subgroup.zpowers_le).mpr hwL)
     omega
@@ -772,7 +691,7 @@ theorem mem_sup_zpowers_of_mem_cNormalizer (h : Sec12Hyp G p A c L E)
   have hp := h.prime
   have hxp : x ^ p = 1 := hxo ▸ pow_orderOf_eq_one x
   have hxcomm : x * c = c * x :=
-    commute_of_mem_normalizer_zpowers hp (orderOf_c h) hxp hx
+    commute_of_mem_normalizer_zpowers hp (Sec12Three.orderOf_c h) hxp hx
   have hxc : x ∈ Subgroup.centralizer ({c} : Set G) :=
     Subgroup.mem_centralizer_singleton_iff.mpr hxcomm
   by_cases hxLC : x ∈ L ⊔ Subgroup.centralizer (L : Set G)
@@ -825,7 +744,7 @@ theorem mem_sup_zpowers_of_mem_cNormalizer (h : Sec12Hyp G p A c L E)
     have hR := localRank_add_le_evenRank hp (by have := h.three_lt; omega)
       (M := L ⊔ Subgroup.zpowers x) (P := Subgroup.zpowers c) (by omega)
       ((CFSG.SectionRank.isElementaryAbelian_iff_isElemAbelian p _).mp hPel) hcM hbot (k := 1)
-      (by rw [Nat.card_zpowers, orderOf_c h, pow_one])
+      (by rw [Nat.card_zpowers, Sec12Three.orderOf_c h, pow_one])
     rw [h.evenRank_eq] at hR
     omega
 
@@ -845,7 +764,7 @@ theorem node122_of_prime_to_center
     CFSG.pRank p ↥(Subgroup.centralizer (L : Set G)) = 1 ∧
     (∀ x : G, x ∈ cNormalizer c → orderOf x = p → x ∈ Subgroup.zpowers c ⊔ L) ∧
     E = (E ⊓ L) ⊔ Subgroup.zpowers c := by
-  have hzs : L ∈ sectionTenZeroStar p A := Sec12Two.L_mem_zeroStar h
+  have hzs : L ∈ sectionTenZeroStar p A := Sec12Three.L_mem_zeroStar h
   have hqs : CFSG.IsQuasisimple L := h106 hSchreier hTwoAction G p A h.setup L hzs
   obtain ⟨hAL, hcyc⟩ := h104 hSchreier G p A h.setup L ((sectionTenZeroStar_subset p A).2.1 hzs)
   obtain ⟨hrank, hCrank⟩ := Sec12Two.localRank_eq_and_pRank_centralizer_eq h hqs hAL hcyc hZ
@@ -855,7 +774,7 @@ theorem node122_of_prime_to_center
     fun x hx hxo =>
       Sec12Two.mem_sup_zpowers_of_mem_cNormalizer h h81 hKF hLie hqs hZ hrank hplane hCrank.le hx hxo
   refine ⟨hqs, hrank, ?_, hmem, ?_⟩
-  · rw [← assembly_pRank_eq_pRank]
+  · rw [← LocalAnalysis.RankThreeUC.AGL81C.open_pRank_eq]
     exact hCrank
   · have hcE : Subgroup.zpowers c ≤ E := (Subgroup.zpowers_le).mpr (h.A_le_E h.c_mem)
     refine le_antisymm (fun e he => ?_) (sup_le inf_le_left hcE)

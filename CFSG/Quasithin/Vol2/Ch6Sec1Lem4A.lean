@@ -4,6 +4,7 @@ public import CFSG.Quasithin.Vol2.Ch6OrthIrred
 public import CFSG.Quasithin.Vol2.Ch6Sec1Lem4B
 public import CFSG.Quasithin.Vol2.Ch6Remark612
 public import CFSG.Quasithin.Background.E3Offender
+import CFSG.Shared.LocalAnalysis.SectionRank.PRank
 
 public section
 
@@ -65,7 +66,7 @@ theorem two_dvd_card_autI_ch6 (h : Hyp611 G T M L V n) (hV : IsElemAbelian 2 V) 
     2 ∣ Nat.card (autI hV M) := by
   have hLV : L ≤ Subgroup.normalizer (V : Set G) := h.L_le_normalizer
   have h1 : Nat.card (↥L ⧸ CFSG.pCore 2 ↥L) ∣ Nat.card (autOn L V) := by
-    rw [card_autOn_eq_relIndex hLV]
+    rw [AutOn.card_autOn_eq_relIndex hLV]
     show (CFSG.pCore 2 ↥L).index ∣ ((L ⊓ Subgroup.centralizer (V : Set G)).subgroupOf L).index
     refine Subgroup.index_dvd_of_le fun x hx => ?_
     obtain ⟨y, hy, hyx⟩ :=
@@ -119,9 +120,9 @@ theorem false_of_orth_six_ch6 (h331 : Stmt3_3_1) (h432 : Stmt4_3_2) (hE63 : Ch6I
     refine le_inf hAT ?_
     intro x hxA
     by_contra hxC
-    obtain ⟨E, hET, hEe, hEc⟩ := H.exists_isElemAbelian_card_pRank T
+    obtain ⟨E, hET, hEe, hEc⟩ := ComponentClassification.TwoRankTransport.witness T
     have hAE := hAmax E hET hEe
-    have hAle := H.card_le_two_pow_pRank hAT hAe
+    have hAle := LocalAnalysis.EvenBN.TrialityD4.card_le_two_pow_pRank hAT hAe
     obtain ⟨k, hk⟩ := H.exists_card_eq_two_pow_of_isElemAbelian hAe
     set m := CFSG.Open.pRank 2 T with hm
     have hkm : k ≤ m := by
@@ -146,8 +147,8 @@ theorem false_of_orth_six_ch6 (h331 : Stmt3_3_1) (h432 : Stmt4_3_2) (hE63 : Ch6I
     have hĀe : IsElemAbelian2 (autI hV A) := isElemAbelian2_autI hV hAe hAN
     obtain ⟨-, h2 | ⟨ha2, -⟩, -⟩ := hH _ hĀM hĀ1 hĀe
     · rw [E3.rk_autI_eq_mQuot hV hAN, E3.rkIdx_fixV_autI hV hAN] at h2
-      have hA2 : IsPGroup 2 A := B2F.isPGroup_of_isElemAbelian hAe
-      have hV2 : IsPGroup 2 V := B2F.isPGroup_of_isElemAbelian hV
+      have hA2 : IsPGroup 2 A := G92.isPGroup_two_of_elem hAe
+      have hV2 : IsPGroup 2 V := G92.isPGroup_two_of_elem hV
       rw [E3.relIndex_eq_two_pow hA2 (A ⊓ Subgroup.centralizer (V : Set G)),
         E3.card_eq_two_pow_mul hV2
           (inf_le_left : V ⊓ Subgroup.centralizer (A : Set G) ≤ V)] at hB24

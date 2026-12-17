@@ -6,6 +6,7 @@ import CFSG.RankThree.PartOne.KC.OrthogonalFixedDerived
 import CFSG.RankThree.PartOne.KC.OrthogonalEvenMinusExtraction
 import CFSG.LocalAnalysis.AGLEmbedding.BlockThreeCentCoprimeLin
 public import CFSG.Assembly.Defs
+import CFSG.Mathlib.Data.Nat.Prime.Defs
 
 public section
 
@@ -136,13 +137,13 @@ theorem exists_perfect_of_prime_order_orth (hK : Nat.card K = 2) {Q : QuadraticF
         have h1 : (Nat.card (TauCeti.QuadraticMap.orthogonalGroup Q) : ℤ) =
             ((2 ^ 1 * 3 ^ 0 : ℕ) : ℤ) := by rw [hc]; decide
         exact_mod_cast h1
-      exact not_dvd_two_pow_mul_three_pow hp hp5 1 0 (h2 ▸ hdvd)
+      exact crossExc_not_dvd_two_pow_mul_three_pow hp hp5 1 0 (h2 ▸ hdvd)
     · exfalso
       have h2 : Nat.card (TauCeti.QuadraticMap.orthogonalGroup Q) = 2 ^ 3 * 3 ^ 2 := by
         have h1 : (Nat.card (TauCeti.QuadraticMap.orthogonalGroup Q) : ℤ) =
             ((2 ^ 3 * 3 ^ 2 : ℕ) : ℤ) := by rw [hc]; decide
         exact_mod_cast h1
-      exact not_dvd_two_pow_mul_three_pow hp hp5 3 2 (h2 ▸ hdvd)
+      exact crossExc_not_dvd_two_pow_mul_three_pow hp hp5 3 2 (h2 ▸ hdvd)
     · obtain ⟨U, hU, hUQ⟩ := hplus
       exact hts3 ⟨U, by omega, hUQ⟩
   · have hc := hsmall (-1) (Or.inr ⟨rfl, hplus⟩)
@@ -157,7 +158,7 @@ theorem exists_perfect_of_prime_order_orth (hK : Nat.card K = 2) {Q : QuadraticF
         have h1 : (Nat.card (TauCeti.QuadraticMap.orthogonalGroup Q) : ℤ) =
             ((2 ^ 1 * 3 ^ 1 : ℕ) : ℤ) := by rw [hc]; decide
         exact_mod_cast h1
-      exact not_dvd_two_pow_mul_three_pow hp hp5 1 1 (h2 ▸ hdvd)
+      exact crossExc_not_dvd_two_pow_mul_three_pow hp hp5 1 1 (h2 ▸ hdvd)
     all_goals
       obtain ⟨hs, hperf, -⟩ := CFSG.RankThree.PartOne.even_minus_four_six_actual_derived_extraction
         Q hQ (by omega) hts

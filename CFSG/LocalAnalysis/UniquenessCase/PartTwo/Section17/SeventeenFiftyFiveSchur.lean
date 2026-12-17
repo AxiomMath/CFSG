@@ -24,7 +24,7 @@ theorem pow_eq_one_of_commute_barSub_1755 (D : Data G)
     {c : MulAut (Vtil ⊥ V hV)} (hcL : ∀ l ∈ barSub ⊥ V hV L, c * l = l * c) :
     c ^ (2 ^ n - 1) = 1 := by
   have hW : ∀ w : Vtil (⊥ : Subgroup G) V hV, w ^ 2 = 1 :=
-    s15_Infra_vtil_sq_eq_one ⊥ V hV
+    s15_LP_vtil_sq_eq_one ⊥ V hV
   obtain ⟨-, hcase⟩ := h143
   rcases hcase with hnat | ⟨hev, hom⟩
   · have hcomm := commV_eq_top_of_isBasicModule hB (barSub_mono ⊥ V hV hLM)

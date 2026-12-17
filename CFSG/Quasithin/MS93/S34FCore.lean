@@ -7,6 +7,7 @@ import CFSG.Quasithin.MS93.S5BAux
 import CFSG.Quasithin.MS93.S5ABase
 import CFSG.Quasithin.MS93.S33Crit
 public import CFSG.Quasithin.MS93.S34DAsm
+import CFSG.Mathlib.GroupTheory.Solvable
 
 public section
 
@@ -21,26 +22,6 @@ section Group
 
 variable {G : Type} [Group G]
 
-theorem commutator_sup_eq_of_le_centralizer {W U K : Subgroup G}
-    (hWU : W ≤ Subgroup.centralizer (U : Set G)) (hWK : W ≤ Subgroup.centralizer (K : Set G)) :
-    ⁅W ⊔ U, K⁆ = ⁅U, K⁆ := by
-  refine le_antisymm ?_ (Subgroup.commutator_mono le_sup_right le_rfl)
-  rw [Subgroup.commutator_le]
-  intro x hx k hk
-  have hUW : U ≤ Subgroup.normalizer (W : Set G) :=
-    le_normalizer_of_le_centralizer (Subgroup.le_centralizer_iff.mp hWU)
-  obtain ⟨w, hw, u, hu, rfl⟩ := S34D.exists_mul_of_mem_sup hUW hx
-  have h1 : Commute w u := (Subgroup.mem_centralizer_iff.mp (hWU hw) u hu).symm
-  have h2 : Commute w k := (Subgroup.mem_centralizer_iff.mp (hWK hw) k hk).symm
-  have hc : Commute w (u * k * u⁻¹) := (h1.mul_right h2).mul_right h1.inv_right
-  have e : ⁅w * u, k⁆ = ⁅u, k⁆ := by
-    calc ⁅w * u, k⁆ = w * (u * k * u⁻¹) * w⁻¹ * k⁻¹ := by
-          simp only [commutatorElement_def]; group
-      _ = u * k * u⁻¹ * w * w⁻¹ * k⁻¹ := by rw [hc.eq]
-      _ = ⁅u, k⁆ := by simp only [commutatorElement_def]; group
-  rw [e]
-  exact Subgroup.commutator_mem_commutator hu hk
-
 end Group
 
 section Vertex
@@ -52,8 +33,8 @@ private theorem uloc_eq_uSub (h : PUHyp M T L) {δ : Vtx (puAmalgam h.le)} (hδ 
   obtain ⟨g, rfl⟩ := exists_eq_smul_baseA _ hδ
   have hLn : (L.subgroupOf M).Normal :=
     (Subgroup.normal_subgroupOf_iff_le_normalizer h.L_le).2 h.le_normalizer
-  rw [Uloc, puTrans_smul h.le (S33.uq_subgroupOf_normal h), S5.uSub_smul h.le hLn,
-    S5.uSub_baseA h, puTrans_baseA h.le (S33.uq_subgroupOf_normal h)]
+  rw [Uloc, puTrans_smul h.le (S36.Uq_normal h), S5.uSub_smul h.le hLn,
+    S5.uSub_baseA h, puTrans_baseA h.le (S36.Uq_normal h)]
 
 theorem zm_eq_zh_sup_uloc (h : PUHyp M T L) {δ ρ : Vtx (puAmalgam h.le)} (hδ : IsMVtx _ δ)
     (hδρ : (puAmalgam h.le).treeGraph.Adj δ ρ) : ZM _ δ = ZH _ ρ ⊔ Uloc h.le L δ := by
@@ -124,7 +105,7 @@ theorem critR_eq_commutator_uloc {α α' : Vtx (puAmalgam h.le)}
       Subgroup.centralizer (Uloc h.le L α : Set _) :=
     ((zh_le_zm _ hadj).trans hZab).trans (Subgroup.centralizer_le (uloc_le_zm' h hc.1))
   rw [critR, zm_eq_zh_sup_uloc h hc.1 hadj]
-  exact commutator_sup_eq_of_le_centralizer hW (zh_le_centralizer_zm h hC hc)
+  exact commutator_sup_left_eq hW (zh_le_centralizer_zm h hC hc)
 
 variable {F : Type} [Field F]
 
@@ -160,7 +141,7 @@ theorem card_natImage_zm_eq {α α' : Vtx (puAmalgam h.le)}
   have hb := h.critDist_pos
   have h1 := card_natImage_mul hψ hZK
   rw [zm_inf_centralizer_uloc h hC hc] at h1
-  have h2 := relIndex_mul_card_inf (Qv (puAmalgam h.le) α') (ZM _ α)
+  have h2 := Subgroup.relIndex_mul_card (Qv (puAmalgam h.le) α') (ZM _ α)
   rw [inf_comm] at h2
   have hβ := adj_geo_one_of_isCritical _ hb hc
   have hfin : Finite ↥(Qv (puAmalgam h.le) (geo _ α α' 1)) :=
@@ -218,7 +199,7 @@ theorem s35_core_gen (h : PUHyp M T L) (hC : CentHyp (puAmalgam h.le)) {F : Type
   have hb := h.critDist_pos
   have h20 := h.hyp20
   have hFn : Nat.card F = 2 ^ n := by rw [Nat.card_eq_fintype_card, hcard]
-  have : CharP F 2 := FFC.charP_two_of_card_pow hFn
+  have : CharP F 2 := HardMathSupport.Solomon.Coordinator.YS08.LieQ.charP_two_of_card_two_pow' hFn
   have hq : 2 ≤ Nat.card F := Finite.one_lt_card
   have hc' := ms22_iii _ h20 hb hC hc
   have hα := hc.1

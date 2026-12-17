@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Basic245Single
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
 
 public section
 
@@ -46,7 +48,7 @@ theorem H_le_normalizer (hcs : WGen H S L) (hj : conjJoin S L = L) :
 
 theorem H_pow_mem (hcs : WGen H S L) (hj : conjJoin S L = L) :
     ∀ g ∈ H, ∃ k : ℕ, g ^ 2 ^ k ∈ L := fun _ hg =>
-  C1.exists_pow_mem_of_mem_sup (isPGroup_S hcs) (S_le_normalizer hj) (H_eq hcs hj ▸ hg)
+  exists_pow_mem (isPGroup_S hcs) (S_le_normalizer hj) (H_eq hcs hj ▸ hg)
 
 theorem inf_centralizer_eq (hcs : WGen H S L) (hj : conjJoin S L = L) :
     H ⊓ centralizer (blockU L : Set G) = pCoreOf 2 H :=
@@ -54,17 +56,17 @@ theorem inf_centralizer_eq (hcs : WGen H S L) (hj : conjJoin S L = L) :
 
 theorem blockQ_le_pCoreOf (hcs : WGen H S L) (hj : conjJoin S L = L) :
     blockQ L ≤ pCoreOf 2 H :=
-  C1.le_pCoreOf_of_normalized ((C1.blockQ_le L).trans (le_H hcs))
+  C1.le_pCoreOf_of_normalized ((Setup.Campbell.blockQ_le_self L).trans (le_H hcs))
     (fun _ hg => C1.mem_normalizer_blockQ (H_le_normalizer hcs hj hg)) (C1.blockQ_isPGroup L)
 
 theorem blockU_le_pCoreOf (hcs : WGen H S L) (hj : conjJoin S L = L) :
     blockU L ≤ pCoreOf 2 H :=
-  (C1.blockU_le_blockQ (isShort hcs)).trans (blockQ_le_pCoreOf hcs hj)
+  (H13.Ch4.G2Ru.blockU_le_blockQ (isShort hcs)).trans (blockQ_le_pCoreOf hcs hj)
 
 theorem blockQ_le_pCoreOf_conjJoin (hcs : WGen H S L) :
     blockQ L ≤ pCoreOf 2 (conjJoin S L) := by
   have hLK : L ≤ conjJoin S L := le_conjJoin L (one_mem _)
-  refine C1.le_pCoreOf_of_normalized ((C1.blockQ_le L).trans hLK) ?_ (C1.blockQ_isPGroup L)
+  refine C1.le_pCoreOf_of_normalized ((Setup.Campbell.blockQ_le_self L).trans hLK) ?_ (C1.blockQ_isPGroup L)
   rcases hcs.blocks with hj | ⟨t, ht, hne, hK, hcomm⟩
   · rw [hj]
     exact C1.le_normalizer_blockQ L
@@ -73,8 +75,8 @@ theorem blockQ_le_pCoreOf_conjJoin (hcs : WGen H S L) :
     have hc : L.map (MulAut.conj t).toMonoidHom ≤ centralizer (L : Set G) := by
       rw [Subgroup.le_centralizer_iff]
       exact Subgroup.commutator_eq_bot_iff_le_centralizer.mp hcomm
-    exact C5.le_normalizer_of_commute fun u hu a ha =>
-      (Subgroup.mem_centralizer_iff.mp (hc hu) a (C1.blockQ_le L ha)).symm
+    exact shift_le_normalizer_of_comm fun u hu a ha =>
+      (Subgroup.mem_centralizer_iff.mp (hc hu) a (Setup.Campbell.blockQ_le_self L ha)).symm
 
 theorem pCoreOf_conjJoin_le (hcs : WGen H S L) :
     pCoreOf 2 (conjJoin S L) ≤ pCoreOf 2 H := by
@@ -90,7 +92,7 @@ theorem pCoreOf_conjJoin_le (hcs : WGen H S L) :
 
 theorem blockU_le_pCoreOf_general (hcs : WGen H S L) :
     blockU L ≤ pCoreOf 2 H :=
-  (C1.blockU_le_blockQ (isShort hcs)).trans
+  (H13.Ch4.G2Ru.blockU_le_blockQ (isShort hcs)).trans
     ((blockQ_le_pCoreOf_conjJoin hcs).trans (pCoreOf_conjJoin_le hcs))
 
 theorem not_conj_le_of_exists (hcs : WGen H S L) {M₀ : Subgroup G}

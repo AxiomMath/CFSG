@@ -66,39 +66,6 @@ theorem ya7Pre_le {G : Type} [Group G] (L : Subgroup G) (α : ↥L →* alternat
   intro x hx
   exact (mem_ya7Pre.mp hx).1
 
-theorem ya7_isSylowTwoOf_restrict {G : Type} [Group G] {S P H : Subgroup G} (hS : IsSylowTwoOf S H)
-    (hSP : S ≤ P) (hPH : P ≤ H) : IsSylowTwoOf S P := by
-  refine ⟨hSP, hS.2.1, fun hd => hS.2.2 ?_⟩
-  have h := Subgroup.relIndex_mul_relIndex S P H hSP hPH
-  have h2 : S.relIndex P ∣ S.relIndex H := h ▸ dvd_mul_right _ _
-  exact dvd_trans hd h2
-
-theorem ya7_centralizer_le_mc {G : Type} [Group G] [Finite G] {T Mc : Subgroup G}
-    (hq : quasithinQTFE14Cat G T Mc) {z : G} (hzZ : z ∈ quasithinOmegaOneCenter T) (hz1 : z ≠ 1) :
-    Subgroup.centralizer ({z} : Set G) ≤ Mc := by
-  have hzT : z ∈ T := (Subgroup.mem_closure.mp hzZ) T (fun y hy => hy.1.1)
-  have hP : IsPGroup 2 (Subgroup.zpowers z) := hq.sylow.1.to_le (Subgroup.zpowers_le.mpr hzT)
-  have hne : Subgroup.zpowers z ≠ ⊥ := by
-    intro h
-    exact hz1 (Subgroup.mem_bot.1 (h ▸ Subgroup.mem_zpowers z))
-  have hloc : IsTwoLocal (Subgroup.normalizer ((Subgroup.zpowers z : Subgroup G) : Set G)) :=
-    ⟨Subgroup.zpowers z, hne, hP, rfl⟩
-  obtain ⟨K, hK, hle⟩ := exists_maxTwoLocal_ge hloc
-  have hCz : Subgroup.centralizer ({z} : Set G) ≤
-      Subgroup.normalizer ((Subgroup.zpowers z : Subgroup G) : Set G) := by
-    intro c hc
-    refine Subgroup.centralizer_le_normalizer _ ?_
-    rw [Subgroup.mem_centralizer_iff]
-    intro h hh
-    obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.1 hh
-    have hcz : z * c = c * z := Subgroup.mem_centralizer_iff.1 hc z rfl
-    exact ((Commute.zpow_left (show Commute z c from hcz) k).eq)
-  have hCZ : Subgroup.centralizer (quasithinOmegaOneCenter T : Set G) ≤
-      Subgroup.centralizer ({z} : Set G) :=
-    Subgroup.centralizer_le (Set.singleton_subset_iff.2 hzZ)
-  have hKMc : K = Mc := hq.mc_unique K hK (hCZ.trans (hCz.trans hle))
-  exact hCz.trans (hKMc ▸ hle)
-
 @[expose] def C126Third {G : Type} [Group G] (H T : Subgroup G) : Prop :=
   ∃ (r : ℕ) (K : Fin r → Subgroup G), 1 ≤ r ∧
     (∀ i, IsChi0Block H (K i) ∧ ⁅K i, thompsonJ T⁆ = K i) ∧
@@ -145,7 +112,7 @@ theorem ya7_bang_of_local (h118 : TheoremC118) (h126 : TheoremC126) (hloc : Inpu
   have hT0 : T ≠ ⊥ := ne_bot_of_le_ne_bot hSet.z1_ne hZ₁T
   have hST : S ≤ T := s1516_le T Z₁
   obtain ⟨h1ne, h1Z, -⟩ := hC.pair T hT2 hT0
-  have hC1T : C₁ T ≤ centerOf T := h1Z.trans (C1GN.omegaOneCenterOf_le_centerOf T)
+  have hC1T : C₁ T ≤ centerOf T := h1Z.trans (RankThree.PartTwo.Sec15.SimsBaumann.sbred_omegaOneCenterOf_le T)
   have hcTS : centerOf T ≤ S := fun z hz =>
     ⟨hz.1, Subgroup.mem_centralizer_iff.mpr fun y hy =>
       Subgroup.mem_centralizer_iff.mp hz.2 y (hZ₁T hy)⟩
@@ -172,7 +139,7 @@ theorem ya7_bang_of_local (h118 : TheoremC118) (h126 : TheoremC126) (hloc : Inpu
       rw [hy]
       exact hHc (z : G) hzC x₀ (Subgroup.mem_sup_left hx₀Pt)
     have hx₀Mc : (x₀ : G) ∈ Mc :=
-      ya7_centralizer_le_mc hq hzZ (fun h => hz1 (Subtype.ext h)) hx₀C
+      S14110.centralizer_singleton_le_mc hq hzZ (fun h => hz1 (Subtype.ext h)) hx₀C
     have hx₀Mz : (x₀ : G) ∈ mZ1516 Mc Z₁ := ⟨hLG x₀.2, hx₀Mc⟩
     exact hx₀v ((hvM x₀).mp hx₀Mz)
   ·

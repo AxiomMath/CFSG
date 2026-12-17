@@ -104,7 +104,7 @@ theorem false_of_l3_two_mul_82 (hE214 : AS_E_2_14) {H T M V : Subgroup G} {h : G
   have hP := pair_82 hV h28.le_T h28.normal_T hSyl hMIeq hhI hcl
   have hfix : fixV (autI hV (ch82A V h) ⊔ Subgroup.zpowers (convI hV ⟨x, hxN⟩)) =
       (ch82ZI V h).comap (E3.valHom hV) := by
-    rw [fixV_sup_82, ← autI_zpowers_82 hV hxN, fixV_autI_eq_comap hV hAN,
+    rw [RankThree.S4Free.Stell.fixV_sup_eq_inf, ← Vol2.Ch11.SecB.autI_zpowers hV hxN, fixV_autI_eq_comap hV hAN,
       fixV_autI_eq_comap hV (Subgroup.zpowers_le.mpr hxN), hxV, ← Subgroup.comap_inf]
     congr 1
     exact inf_eq_right.mpr (ch82ZI_le_ch82U_82 hP)

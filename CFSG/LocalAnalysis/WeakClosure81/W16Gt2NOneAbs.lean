@@ -19,32 +19,13 @@ structure IsConjClosure (X K : Subgroup Ω) (t : Ω) : Prop where
   normal : ∀ x ∈ X, ∀ k ∈ K, x * k * x⁻¹ ∈ K
   gen : ∀ J : Subgroup Ω, (∀ x ∈ X, x⁻¹ * t * x ∈ J) → K ≤ J
 
-private theorem oddCore_eq_pPrimeCore_two (X : Type*) [Group X] :
-    CFSG.oddCore X = CFSG.pPrimeCore 2 X := by
-  unfold CFSG.oddCore CFSG.pPrimeCore
-  congr 1
-  ext N
-  simp [Nat.coprime_two_left]
-
-private theorem odd_card_oddCore (X : Type*) [Group X] [Finite X] :
-    Odd (Nat.card (CFSG.oddCore X)) := by
-  rw [oddCore_eq_pPrimeCore_two]
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have h := CFSG.pPrimeCore_coprime_card (p := 2) (G := X)
-  simpa [Nat.coprime_two_left] using h
-
-private theorem oddCore_characteristic (X : Type*) [Group X] :
-    (CFSG.oddCore X).Characteristic := by
-  rw [oddCore_eq_pPrimeCore_two]
-  infer_instance
-
 omit [Finite Ω] in
 private theorem conj_mem_oddCore_map {K : Subgroup Ω} {x : Ω}
     (hx : x ∈ Subgroup.normalizer K) {o : Ω}
     (ho : o ∈ (CFSG.oddCore ↥K).map K.subtype) :
     x * o * x⁻¹ ∈ (CFSG.oddCore ↥K).map K.subtype := by
   obtain ⟨k, hk, rfl⟩ := ho
-  have hfix := Subgroup.characteristic_iff_map_eq.mp (oddCore_characteristic ↥K)
+  have hfix := Subgroup.characteristic_iff_map_eq.mp (OddStandard.HigherRank.YamadaG23.lit_oddCore_characteristic ↥K)
     (Subgroup.normalizerMonoidHom K ⟨x, hx⟩)
   refine ⟨Subgroup.normalizerMonoidHom K ⟨x, hx⟩ k, ?_, ?_⟩
   · rw [← hfix]
@@ -135,7 +116,7 @@ theorem exists_odd_normal_eq_zpowers_sup {Hh P K : Subgroup Ω} {t : Ω}
     have hmK : m ∈ K := hm.1
     have hO₀odd : Odd (Nat.card ((CFSG.oddCore ↥Hh).map Hh.subtype)) := by
       rw [Subgroup.card_subtype Hh (CFSG.oddCore ↥Hh)]
-      exact odd_card_oddCore ↥Hh
+      exact ClassicalInvolution.QuaternionStructure.odd_natCard_oddCore ↥Hh
     have hsubN : ((K ⊓ (CFSG.oddCore ↥Hh).map Hh.subtype).subgroupOf K).Normal := by
       refine ⟨fun n hn g => ?_⟩
       rw [Subgroup.mem_subgroupOf] at hn ⊢
@@ -167,7 +148,7 @@ theorem exists_odd_normal_eq_zpowers_sup {Hh P K : Subgroup Ω} {t : Ω}
     exact ⟨⟨m, hmK⟩, hmem, rfl⟩
   refine ⟨(CFSG.oddCore ↥K).map K.subtype, Subgroup.map_subtype_le _, ?_, ?_, ?_⟩
   · rw [Subgroup.card_subtype K (CFSG.oddCore ↥K)]
-    exact odd_card_oddCore ↥K
+    exact ClassicalInvolution.QuaternionStructure.odd_natCard_oddCore ↥K
   · intro x hx o ho
     exact conj_mem_oddCore_map (hKnormalizer x hx) ho
   · refine le_antisymm ?_ ?_

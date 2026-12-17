@@ -4,6 +4,7 @@ public import Certificates.Kernel.UnitarySix.Sec3.Elt3920
 public import Certificates.Kernel.UnitarySix.Sec3.K3920G
 public import CFSG.Certificates.Kernel.U6Sec3ChainSound
 import CFSG.Certificates.Kernel.Common.Harness
+import CFSG.Shared.Mathlib.Algebra.Order.Ring.Star_3
 
 public section
 
@@ -25,7 +26,7 @@ theorem p4Kof' {X : ℕ} (h : p4K X = true) :
   have hl : chA4.gens.length = 4 := rfl
   unfold lvA4 lvP2
   rw [chA4_K.O_all, chP2_K.sift' hX, hl,
-    range_all_congr fun j hj => by
+    CFSG.all_range_congr fun j hj => by
       rw [conj_unpack hp (PermK.canon (chA4_P j (hl ▸ hj))),
         chA4_K.sift' (canon_comp hX (canon_comp (PermK.canon (chA4_P j (hl ▸ hj)))
           (PermK.canon_inv hp)))]]
@@ -43,7 +44,7 @@ theorem p4_L' {L : List ℕ} (hL : ∀ t ∈ L, canonK 693 10 (mask 10) (693 * 1
         (ptL 10 (mask 10) L 1)) = false := by simpa using h
     have hA : (chA4.O.all fun s => labA4[(unpack 693 10 (prodL 693 10 (mask 10) L))[s[1]!]!]! ==
         labA4[(unpack 693 10 (prodL 693 10 (mask 10) L))[1]!]!) = false := by
-      rw [chA4_K.O_all, hl, range_all_congr fun j hj => by
+      rw [chA4_K.O_all, hl, CFSG.all_range_congr fun j hj => by
         have hj' := PermK.canon (chA4_P j (hl ▸ hj))
         have h2 : pg 10 (mask 10) (CA4.S j) 1 < 693 := canon_lt hj' (by norm_num)
         rw [unpack_get (by norm_num : 1 < 693), prodL_get hL h2, prodL_get hL (by norm_num),

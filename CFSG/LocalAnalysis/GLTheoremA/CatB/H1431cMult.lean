@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.GLTheoremA.CatB.H1431cFacts
 public import CFSG.LocalAnalysis.GLTheoremA.CatB.KFactsSp
 public import CFSG.LocalAnalysis.GLTheoremB.MovingAround.Proofs.SchurFacts
+import CFSG.TauCeti.GroupTheory.SpecificGroups.CFSG.Index
 
 public section
 
@@ -14,7 +15,7 @@ theorem center_sp82_eq_bot {K : Type} [Group K] [Finite K]
     (hGA : CFSG.Open.GriessAllModelsStatement) (hK : CFSG.Open.IsQuasisimple K)
     (h : catalogIs (K ⧸ Subgroup.center K) S8.L84.isSp82) : Subgroup.center K = ⊥ := by
   obtain ⟨q, hv, hq2, ⟨e⟩⟩ := CFSG.LocalAnalysis.GLTheoremA.CatB.KFacts.lieIndex_isSp8two h
-  obtain ⟨h1, h2⟩ := CFSG.LocalAnalysis.GLTheoremA.primePower_eq_of_card_eq Nat.prime_two (s := 1)
+  obtain ⟨h1, h2⟩ := primePower_eq_of_card_pow Nat.prime_two (s := 1)
     (by norm_num) (hq2.trans (by norm_num))
   rcases CFSG.Models.lieModel_B 4 q hv e with hm | hm
   · rw [h1, h2] at hm

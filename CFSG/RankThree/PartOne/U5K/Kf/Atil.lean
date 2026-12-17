@@ -4,6 +4,7 @@ public import CFSG.RankThree.PartOne.U5K.Kf.Comb
 public import CFSG.Assembly.ComponentTypeDefs
 public import CFSG.Assembly.RankThreeEvenDefs
 public import CFSG.RankThree.PartOne.U5K.Kf.Frame
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 

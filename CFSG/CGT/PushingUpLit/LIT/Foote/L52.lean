@@ -3,6 +3,8 @@ module
 public import CFSG.CGT.PushingUpLit.LIT.Foote.Setting
 public import CFSG.LocalAnalysis.ComponentClassification.Asc76Defs
 public import CFSG.CGT.PushingUpLit.LIT.Foote.L52Pair
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -43,7 +45,7 @@ theorem sylow_not_comm (h : QBlock K) {R : Subgroup G} (hR : IsSylowOf 2 R K) :
   have hRC : R ≤ K ⊓ Subgroup.centralizer (blockU K : Set G) :=
     le_inf hR.le fun x hx => Subgroup.mem_centralizer_iff.2 fun v hv => hcomm v (hVR hv) x hx
   have heq := eq_of_isSylowOf_le h.perfect (inf_le_left : K ⊓ Subgroup.centralizer
-    (blockU K : Set G) ≤ K) (conj_mem_inf_centralizer hKV) hR hRC
+    (blockU K : Set G) ≤ K) (inf_centralizer_normal hKV) hR hRC
   have hKC : K ≤ Subgroup.centralizer (blockU K : Set G) := by
     intro x hx
     rw [← heq] at hx
@@ -57,16 +59,6 @@ end QBlock
 theorem le_pRank_of_isElemAbelian {R E : Subgroup G} {k : ℕ} (hER : E ≤ R)
     (hE : IsElemAbelian 2 E) (hk : Nat.card E = 2 ^ k) : k ≤ CFSG.Open.pRank 2 R :=
   CFSG.SectionRank.le_pRank (by norm_num) hER hE hk
-
-omit [Finite G] in
-theorem mem_normalizer_zpowers {t k : G} (hk : k * t = t * k) :
-    k ∈ Subgroup.normalizer ((Subgroup.zpowers t : Subgroup G) : Set G) := by
-  refine Subgroup.centralizer_le_normalizer _ ?_
-  rw [Subgroup.mem_centralizer_iff]
-  intro h hh
-  obtain ⟨i, rfl⟩ := Subgroup.mem_zpowers_iff.1 hh
-  have hc : Commute t k := hk.symm
-  exact (hc.zpow_left i).eq
 
 section
 variable {M J : Subgroup G}
@@ -114,7 +106,7 @@ theorem tightlyEmbedded_of
     rw [h, orderOf_one] at ht2
     omega
   have hK : rightConjugate J m ≤ Subgroup.normalizer ((Subgroup.zpowers t : Subgroup G) : Set G) :=
-    fun k hk => mem_normalizer_zpowers (hcen t htJ k hk)
+    fun k hk => LocalAnalysis.UniquenessCase.UC22.R847O3.mem_normalizer_zpowers_of_mul_comm (hcen t htJ k hk)
   have hM1 := c.normalizer_le hA hA1 hm hK
   have hKg : rightConjugate J (m * g) ≤ Subgroup.normalizer
       ((Subgroup.zpowers t : Subgroup G) : Set G) := by
@@ -129,7 +121,7 @@ theorem tightlyEmbedded_of
       rw [e]
       exact hy
     have h1 := hcen _ hgt _ hy'
-    refine mem_normalizer_zpowers ?_
+    refine LocalAnalysis.UniquenessCase.UC22.R847O3.mem_normalizer_zpowers_of_mul_comm ?_
     have h2 : g * (y * t) * g⁻¹ = g * (t * y) * g⁻¹ := by
       calc g * (y * t) * g⁻¹ = (g * y * g⁻¹) * (g * t * g⁻¹) := by group
         _ = (g * t * g⁻¹) * (g * y * g⁻¹) := h1
@@ -229,7 +221,7 @@ theorem lemma_5_2 (h3 : Theorem3Statement) (h1 : Asc76Theorem1) :
       refine le_inf Subgroup.le_normalizer fun x hx => ?_
       show x ∈ rightConjugate (Subgroup.normalizer (J : Set G)) m
       rw [mem_rightConjugate_iff]
-      exact mem_normalizer_rightConjugate.1
+      exact Sec5.mem_normalizer_rightConjugate.1
         (Subgroup.centralizer_le_normalizer _ (hJC hx))
     have h2 : 2 ∣ Nat.card ↥(Subgroup.normalizer (J : Set G) ⊓
         (Subgroup.normalizer (J : Set G)).map (MulAut.conj m⁻¹).toMonoidHom) :=

@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.ReducedImage
 public import CFSG.Quasithin.EmptyFaithful.SBc11List
 public import CFSG.Quasithin.EmptyFaithful.S153E58C
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.L246B113
+import CFSG.Shared.Quasithin.Background.F6CatRecogOut
 
 public section
 
@@ -23,14 +24,14 @@ theorem conjAct_mem_range_conj_iff {K : Subgroup Γ} (g : Subgroup.normalizer (K
   · rintro ⟨a, ha⟩
     refine ⟨a, a.2, fun b hb => ?_⟩
     have h1 := congrArg (fun φ : MulAut ↥K => ((φ ⟨b, hb⟩ : ↥K) : Γ)) ha
-    simp only [MulAut.conj_apply, Subgroup.coe_mul, Subgroup.coe_inv, Setup.coe_conjAct_apply] at h1
+    simp only [MulAut.conj_apply, Subgroup.coe_mul, Subgroup.coe_inv, F95gens_conjAct_apply] at h1
     calc (a : Γ)⁻¹ * g * b = (a : Γ)⁻¹ * ((g : Γ) * b * (g : Γ)⁻¹) * g := by group
       _ = (a : Γ)⁻¹ * ((a : Γ) * b * (a : Γ)⁻¹) * g := by rw [← h1]
       _ = b * ((a : Γ)⁻¹ * g) := by group
   · rintro ⟨a, ha, h⟩
     refine ⟨⟨a, ha⟩, ?_⟩
     ext b
-    simp only [MulAut.conj_apply, Subgroup.coe_mul, Subgroup.coe_inv, Setup.coe_conjAct_apply]
+    simp only [MulAut.conj_apply, Subgroup.coe_mul, Subgroup.coe_inv, F95gens_conjAct_apply]
     have h1 := h b b.2
     calc a * (b : Γ) * a⁻¹ = a * ((a⁻¹ * g) * b) * (g : Γ)⁻¹ := by rw [h1]; group
       _ = (g : Γ) * b * (g : Γ)⁻¹ := by group
@@ -44,7 +45,7 @@ theorem index_range_conj_eq_two {K : Subgroup Γ} (hK : IsPSL 3 2 1 ↥K) :
   have hAut : Nat.card (MulAut ↥K) = 336 := by
     set e := e₁.trans (specialLinearGroupEquivStatedSL 3 (ZMod 2)) with he
     rw [Nat.card_congr (MulAut.congr e).toEquiv]
-    exact S153E58.card_mulAut_statedSL_three_two
+    exact S153E59.card_mulAut_statedSL_three_two
   have hinj : Function.Injective (MulAut.conj : ↥K →* MulAut ↥K) := by
     rw [injective_iff_map_eq_one]
     intro a ha
@@ -81,10 +82,10 @@ theorem autOn_eq_top {K M : Subgroup Γ} (hK : IsPSL 3 2 1 ↥K) (hKM : K ≤ M)
   have hidx := index_range_conj_eq_two hK
   have hinn : (MulAut.conj : ↥K →* MulAut ↥K).range ≤ autOn M K := by
     rintro _ ⟨a, rfl⟩
-    refine Setup.mem_autOn_iff.mpr ⟨⟨a, Subgroup.le_normalizer a.2⟩, hKM a.2, ?_⟩
+    refine CGT.PushingUpLit.BHS.mem_autOn_iff.mpr ⟨⟨a, Subgroup.le_normalizer a.2⟩, hKM a.2, ?_⟩
     ext b
-    simp only [Setup.coe_conjAct_apply, MulAut.conj_apply, Subgroup.coe_mul, Subgroup.coe_inv]
-  have hgA : conjAct K ⟨g, hg⟩ ∈ autOn M K := Setup.mem_autOn_iff.mpr ⟨⟨g, hg⟩, hgM, rfl⟩
+    simp only [F95gens_conjAct_apply, MulAut.conj_apply, Subgroup.coe_mul, Subgroup.coe_inv]
+  have hgA : conjAct K ⟨g, hg⟩ ∈ autOn M K := CGT.PushingUpLit.BHS.mem_autOn_iff.mpr ⟨⟨g, hg⟩, hgM, rfl⟩
   have hgn : conjAct K ⟨g, hg⟩ ∉ (MulAut.conj : ↥K →* MulAut ↥K).range :=
     fun h => hn ((conjAct_mem_range_conj_iff _).mp h)
   rw [eq_top_iff]

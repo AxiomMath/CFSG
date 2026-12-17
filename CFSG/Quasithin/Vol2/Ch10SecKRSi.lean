@@ -43,13 +43,13 @@ theorem Conf.exists_altL5 (c : Conf T L I t w J)
     Bridge.isSimple_sl_zmod2 5 (by norm_num)
   have hsimple : IsSimpleGroup (↥J ⧸ CFSG.pCore 2 ↥J) := eJ.isSimpleGroup
   have hqSL : CFSG.IsQuasisimple (Matrix.SpecialLinearGroup (Fin 5) (ZMod 2)) :=
-    CFSG.LocalCores.isQuasisimple_of_mulEquiv e5 (C10P4F.isQuasisimple_of_open' hq)
+    CFSG.LocalCores.isQuasisimple_of_mulEquiv e5 (B1Red.isQuasisimple_of_open hq)
   have hqJ : CFSG.IsQuasisimple (↥J ⧸ CFSG.pCore 2 ↥J) :=
     CFSG.LocalCores.isQuasisimple_of_mulEquiv eJ.symm hqSL
   have := hyp.fsu.simple
   have hK : LocalSQTK G := (qtkeCore_of_cat hyp.fsu.nonabelian hyp.fsu.qtke).1
-  have hSQ : SQTKGroup ↥J := B5.sqtk_of_le
-    (InternalSec.sqtkGroup_of_localSQTK hK (pCoreOf_centralizer_ne_bot c.w_ne_one c.w_sq)) c.J_le
+  have hSQ : SQTKGroup ↥J := InternalSec.sqtkGroup_mono
+    (InternalSec.sqtkGroup_of_localSQTK hK (H13.kzPCoreCentralizerNeBot_kz3 c.w_ne_one c.w_sq)) c.J_le
   have hZ : Subgroup.center ↥(autI hVe J) = ⊥ := by
     have h1 : Nat.card (Subgroup.center ↥(autI hVe J)) = 1 := by
       rw [Nat.card_congr (Subgroup.centerCongr e5).toEquiv,
@@ -70,14 +70,14 @@ theorem Conf.exists_altL5 (c : Conf T L I t w J)
     c.L_not_le_centralizer hC (c.le.trans h)
   have hJT : thompsonJ T ≤ Tw := le_inf (B6.thompsonJ_le T) c.claim.2.2.2.2.1
   have hJRV : ¬ thompsonJ Tw ≤ Subgroup.centralizer (W : Set G) := by
-    have heq : thompsonJ Tw = thompsonJ T := B6.thompsonJ_eq_of_le hJT inf_le_left
+    have heq : thompsonJ Tw = thompsonJ T := GammaExtra.thompsonJ_eq_of_le hJT inf_le_left
     rw [heq]
     exact c.not_thompsonJ_le_centralizer h37 h38 h1026 hC
   have hJ := C10KH.commutator_thompsonJ_eq hVe hred le_sup_right hYL h2 hZ hO hJperf hsimple hJRV
   have hB := b51Hyp_1527d c.isSylowTwoOf_sup le_sup_left hYL h2 hVe hred hqJ hsimple hSQ hLU hJ
   have e5' : ↥(autOn J W) ≃* Matrix.SpecialLinearGroup (Fin 5) (ZMod 2) := e5
   have hN : Nat.card ↥(autOn J W) = 9999360 :=
-    (Nat.card_congr e5'.toEquiv).trans (SecA.card_SL_five_of_two (Nat.card_zmod 2))
+    (Nat.card_congr e5'.toEquiv).trans (card_sl_five (Nat.card_zmod 2))
   have hV2 : ∀ v : ↥W, v ^ 2 = 1 := fun v => Subtype.ext (by simpa [sq] using hVe.2 v v.2)
   exact alt_L5_of_b51 h51 hV2 hB hN
 

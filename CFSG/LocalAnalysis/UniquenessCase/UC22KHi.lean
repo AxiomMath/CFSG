@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.UniquenessCase.UC22KHi8d
 public import CFSG.LocalAnalysis.UniquenessCase.UC22KHi2c
 import CFSG.LocalAnalysis.UniquenessCase.UC22P22o
+import CFSG.Mathlib.Order.Hom.PowersetCard
 
 public section
 
@@ -25,7 +26,7 @@ theorem uc22k_Hi_exists (D : Data G) (Ch : Choice2011 G) (h2 : S22_3_2 D Ch) (h3
   obtain ⟨n, hn, hn2⟩ := h51 hH _c m Nb hNb i
   have hn1 : 1 ≤ n := by
     obtain ⟨F, _, _, hF, -⟩ := hn
-    exact P22y.one_le_of_card hF
+    exact one_le_of_card_field hF
   rcases Nat.lt_or_ge n 3 with hlt | hge
   · obtain rfl : n = 1 := by omega
     exact uc22k_Hi_exists_two D Ch h2 h3 h51 h640 h118U hH _c hNb i hn

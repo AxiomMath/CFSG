@@ -206,7 +206,7 @@ theorem gomiNoAtomSwap_of_mulEquiv_alternatingGroup_eight {K : Type} [Group K] [
 section TrialityD4Aux
 
 
-private theorem gomiNoAtomSwap_of_lie_trialityD4_aux
+public theorem gomiNoAtomSwap_of_lie_trialityD4_aux
     {K : Type} [Group K] [Finite K] {d : TauCeti.ValidLieTypeIndex} {q : TauCeti.PrimePower}
     (hd : d.1 = .trialityD4 q) (hq : q.p = 2) (e : K ≃* (TauCeti.CFSGIndex.lie d).Group) :
     GomiNoAtomSwap K := by
@@ -249,16 +249,10 @@ private theorem gomiNoAtomSwap_of_lie_trialityD4_aux
 
 end TrialityD4Aux
 
-theorem gomiNoAtomSwap_of_lie_trialityD4
-    {K : Type} [Group K] [Finite K] {d : TauCeti.ValidLieTypeIndex} {q : TauCeti.PrimePower}
-    (hd : d.1 = .trialityD4 q) (hq : q.p = 2) (e : K ≃* (TauCeti.CFSGIndex.lie d).Group) :
-    GomiNoAtomSwap K := by
-  exact gomiNoAtomSwap_of_lie_trialityD4_aux hd hq e
-
 section LieDispatchAux
 
 
-private theorem gomiSwapTop_of_lie_aux
+public theorem gomiSwapTop_of_lie_aux
     {K : Type} [Group K] [Finite K] (d : TauCeti.ValidLieTypeIndex)
     (hd : AGLEmbeddingD2.McLaughlin.WeakBlockModuleData.IsChevIndexTwo d.1)
     (e : K ≃* (TauCeti.CFSGIndex.lie d).Group) : GomiSwapTop K := by
@@ -292,7 +286,7 @@ private theorem gomiSwapTop_of_lie_aux
   | twistedE6 q =>
     exact (gomiNoAtomSwap_of_lie_twistedE6 (d := ⟨.twistedE6 q, hv⟩) rfl hd e).gomiSwapTop
   | trialityD4 q =>
-    exact (gomiNoAtomSwap_of_lie_trialityD4 (d := ⟨.trialityD4 q, hv⟩) rfl hd e).gomiSwapTop
+    exact (gomiNoAtomSwap_of_lie_trialityD4_aux (d := ⟨.trialityD4 q, hv⟩) rfl hd e).gomiSwapTop
   | suzuki m =>
     have h := (gomiAtomsFixed_of_lie_suzuki (d := ⟨.suzuki m, hv⟩) rfl e).gomiNoAtomSwap
     exact h.gomiSwapTop
@@ -305,17 +299,11 @@ private theorem gomiSwapTop_of_lie_aux
 
 end LieDispatchAux
 
-theorem gomiSwapTop_of_lie
-    {K : Type} [Group K] [Finite K] (d : TauCeti.ValidLieTypeIndex)
-    (hd : AGLEmbeddingD2.McLaughlin.WeakBlockModuleData.IsChevIndexTwo d.1)
-    (e : K ≃* (TauCeti.CFSGIndex.lie d).Group) : GomiSwapTop K := by
-  exact gomiSwapTop_of_lie_aux d hd e
-
 theorem gomiSwapTop_of_isChevTwo
     {K : Type} [Group K] [Finite K]
     (h : AGLEmbeddingD2.McLaughlin.WeakBlockModuleData.IsChevTwo K) : GomiSwapTop K := by
   rcases h with ⟨d, hd, ⟨e⟩⟩ | ⟨n, hn, ⟨e⟩⟩ | ⟨d, hdq, ⟨e⟩⟩
-  · exact gomiSwapTop_of_lie d hd e
+  · exact gomiSwapTop_of_lie_aux d hd e
   · rcases hn with rfl | rfl | rfl
     · exact (gomiNoAtomSwap_of_mulEquiv_alternatingGroup_five e).gomiSwapTop
     · exact gomiSwapTop_of_isGomiSp4 (Or.inl ⟨e⟩)

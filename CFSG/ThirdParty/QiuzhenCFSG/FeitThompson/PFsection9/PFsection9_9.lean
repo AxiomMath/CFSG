@@ -1,7 +1,9 @@
 module
 
 import CFSG.ThirdParty.QiuzhenCFSG.FeitThompson.PFsection3.PFsection3_5
-public import CFSG.ThirdParty.QiuzhenCFSG.FeitThompson.PFsection9.PFsection9_8
+public import CFSG.ThirdParty.QiuzhenCFSG.FeitThompson.PFsection9.PFsection9_8.InitialCharacter
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Mathlib.NumberTheory.MulChar.Duality
 
 namespace CFSG
 end CFSG
@@ -188,7 +190,7 @@ private theorem theorem_9_9_HC_subgroupOf_ambientDerived_index_eq_u_sec9
   rcases hCentIn with ⟨hC_le_U, _hCcentralizer⟩
   have hDleM : D ≤ M := by
     dsimp [D]
-    exact section12_ambientDerivedSubgroup_le (E := M)
+    exact section15_ambientDerived_le (M := M)
   have hHC_le_D : HC ≤ D := by
     dsimp [HC]
     exact sup_le hMFleD (hC_le_U.trans hUleD)
@@ -243,7 +245,7 @@ private theorem theorem_9_9_HC_le_M_sec9
       MF ⊔ C ≤ M := by
   intro hcase
   exact (theorem_9_9_HC_le_ambientDerived_sec9 M MF U W1 W2 H0 C p q u
-    hcase).trans section12_ambientDerivedSubgroup_le
+    hcase).trans section15_ambientDerived_le
 
 private theorem theorem_9_9_case_b_U_le_ambientDerived_sec9
     {G : Type u} [Group G] [Finite G]
@@ -266,7 +268,7 @@ private theorem theorem_9_9_case_b_U_le_M_sec9
       U ≤ M := by
   intro hcase
   exact (theorem_9_9_case_b_U_le_ambientDerived_sec9
-    M MF U W1 W2 H0 C p q u hcase).trans section12_ambientDerivedSubgroup_le
+    M MF U W1 W2 H0 C p q u hcase).trans section15_ambientDerived_le
 
 private theorem theorem_9_9_case_b_U_le_normalizer_MF_sec9
     {G : Type u} [Group G] [Finite G]
@@ -287,7 +289,7 @@ private theorem theorem_9_9_case_b_U_le_normalizer_MF_sec9
   rcases hcompD with ⟨_hMFleD', hUleD, _hD_eq, _hMFUdisj⟩
   have hM_norm_MF : M ≤ Subgroup.normalizer (MF : Set G) :=
     (Subgroup.normal_subgroupOf_iff_le_normalizer hMFleM).1 hMFnormalM
-  exact hUleD.trans (section12_ambientDerivedSubgroup_le.trans hM_norm_MF)
+  exact hUleD.trans (section15_ambientDerived_le.trans hM_norm_MF)
 
 private theorem theorem_9_9_case_b_H0_isInvariant_U_MF_sec9
     {G : Type u} [Group G] [Finite G]
@@ -311,7 +313,7 @@ private theorem theorem_9_9_case_b_H0_isInvariant_U_MF_sec9
       ⟨_hMFsource, _hW1cyc, _hW1ne, _hW1hall, _hcompMW1, hUleD,
         _hUnil, _hW1normU, _hcompDU, _hMFnotcyc, _hsecond, _hfitEq,
         _hfitLeD, _hW2le, _hW2cyc, _hW2ne, _hcentW1, _hnormX⟩
-    exact hUleD.trans section12_ambientDerivedSubgroup_le
+    exact hUleD.trans section15_ambientDerived_le
   exact subgroupOf_MF_isInvariant_of_subgroupOf_M_normal_sec9 M MF U H0
     hMFleM hUleM hH0normalM hUnormMF
 
@@ -398,55 +400,6 @@ private theorem theorem_9_9_MF_normal_HC_sec9
     (show MF ≤ MF ⊔ C from le_sup_left)).2 hHC_le_norm_MF
 
 
-private theorem quotientCentralizerIn_le_normalizer_of_le_normalizers_pf99_sec9
-    {G : Type u} [Group G]
-    {M MF U H0 C N : Subgroup G}
-    (hNleM : N ≤ M)
-    (hNnormU : N ≤ Subgroup.normalizer (U : Set G))
-    (hNnormMF : N ≤ Subgroup.normalizer (MF : Set G))
-    (hH0leM : H0 ≤ M)
-    (hH0normalM : (H0.subgroupOf M).Normal)
-    (hC : quotientCentralizerIn MF H0 U C) :
-    N ≤ Subgroup.normalizer (C : Set G) := by
-  have hforward :
-      ∀ n : G, n ∈ N → ∀ x : G, x ∈ C → n * x * n⁻¹ ∈ C := by
-    intro n hn x hxC
-    have hxU : x ∈ U := hC.1 hxC
-    have hconjU : n * x * n⁻¹ ∈ U :=
-      (Subgroup.mem_normalizer_iff.mp (hNnormU hn) x).mp hxU
-    rw [(hC.2 (n * x * n⁻¹) hconjU)]
-    intro h hhMF
-    have hninv_normMF : n⁻¹ ∈ Subgroup.normalizer (MF : Set G) :=
-      (Subgroup.normalizer (MF : Set G)).inv_mem (hNnormMF hn)
-    have hh' : n⁻¹ * h * n ∈ MF := by
-      simpa [mul_assoc] using
-        (Subgroup.mem_normalizer_iff.mp hninv_normMF h).mp hhMF
-    have hcomm : ⁅x, n⁻¹ * h * n⁆ ∈ H0 :=
-      (hC.2 x hxU).mp hxC (n⁻¹ * h * n) hh'
-    let nM : M := ⟨n, hNleM hn⟩
-    let cM : M := ⟨⁅x, n⁻¹ * h * n⁆, hH0leM hcomm⟩
-    have hcM : cM ∈ H0.subgroupOf M := by
-      simpa [cM, Subgroup.mem_subgroupOf] using hcomm
-    have hconjM : nM * cM * nM⁻¹ ∈ H0.subgroupOf M :=
-      hH0normalM.conj_mem cM hcM nM
-    have hconjH0 : n * ⁅x, n⁻¹ * h * n⁆ * n⁻¹ ∈ H0 := by
-      simpa [nM, cM, Subgroup.mem_subgroupOf] using hconjM
-    have hcomm_eq :
-        ⁅n * x * n⁻¹, h⁆ = n * ⁅x, n⁻¹ * h * n⁆ * n⁻¹ := by
-      simp [commutatorElement_def]
-      group
-    rw [hcomm_eq]
-    exact hconjH0
-  intro n hn
-  rw [Subgroup.mem_normalizer_iff]
-  intro x
-  constructor
-  · exact hforward n hn x
-  · intro hx
-    have hninv : n⁻¹ ∈ N := N.inv_mem hn
-    have hmem := hforward n⁻¹ hninv (n * x * n⁻¹) hx
-    simpa [mul_assoc] using hmem
-
 private theorem theorem_9_9_MF_normal_ambientDerived_subgroupOf_sec9
     {G : Type u} [Group G] [Finite G]
     (M MF U W1 W2 H0 C : Subgroup G)
@@ -493,7 +446,7 @@ private theorem theorem_9_9_HC_normal_ambientDerived_subgroupOf_sec9
     exact sup_le hMFleD (hC_le_U_card.trans hUleD)
   have hDleM : D ≤ M := by
     dsimp [D]
-    exact section12_ambientDerivedSubgroup_le (E := M)
+    exact section15_ambientDerived_le (M := M)
   have hM_norm_MF : M ≤ Subgroup.normalizer (MF : Set G) :=
     (Subgroup.normal_subgroupOf_iff_le_normalizer hMFleM).1 hMFnormalM
   have hD_norm_MF : D ≤ Subgroup.normalizer (MF : Set G) :=
@@ -560,7 +513,7 @@ private theorem theorem_9_9_MF_C_isComplement_HC_sec9
   exact isComplement'_of_disjoint_sup_eq_top_of_normal
     (MF.subgroupOf (MF ⊔ C)) (C.subgroupOf (MF ⊔ C)) hdisjMFC_sub hMF_C_supTop
 
-private theorem theorem_9_9_H0_normal_MF_sup_U_sec9
+public theorem theorem_9_9_H0_normal_MF_sup_U_sec9
     {G : Type u} [Group G] [Finite G]
     (M MF U W1 W2 H0 C : Subgroup G)
     (p q u : ℕ) :
@@ -583,7 +536,7 @@ private theorem theorem_9_9_H0_normal_MF_sup_U_sec9
   have hM_le_norm_H0 : M ≤ Subgroup.normalizer (H0 : Set G) :=
     (Subgroup.normal_subgroupOf_iff_le_normalizer hH0_le_M).1 hH0_normal_M
   have hU_le_M : U ≤ M :=
-    (complement_le_right_sec9 hcomp).trans section12_ambientDerivedSubgroup_le
+    (complement_le_right_sec9 hcomp).trans section15_ambientDerived_le
   have hMFU_le_M : MF ⊔ U ≤ M := sup_le hMF_le_M hU_le_M
   have hH0_le_MFU : H0 ≤ MF ⊔ U := hH0_le_MF.trans le_sup_left
   exact (Subgroup.normal_subgroupOf_iff_le_normalizer hH0_le_MFU).2
@@ -644,7 +597,7 @@ private theorem theorem_9_9_H0C_normal_M_sec9
   let D : Subgroup G := ambientDerivedSubgroup M
   have hDleM : D ≤ M := by
     dsimp [D]
-    exact section12_ambientDerivedSubgroup_le (E := M)
+    exact section15_ambientDerived_le (M := M)
   have hH0_le_M : H0 ≤ M := hH0MF.trans hMF_le_M
   have hC_le_M : C ≤ M := hC.1.trans (hUleD.trans hDleM)
   have hH0C_le_M : H0 ⊔ C ≤ M := sup_le hH0_le_M hC_le_M
@@ -659,7 +612,7 @@ private theorem theorem_9_9_H0C_normal_M_sec9
   have hU_norm_MF : U ≤ Subgroup.normalizer (MF : Set G) :=
     hUleD.trans hD_norm_MF
   have hU_norm_C : U ≤ Subgroup.normalizer (C : Set G) :=
-    quotientCentralizerIn_le_normalizer_of_le_normalizers_pf99_sec9
+    quotientCentralizerIn_le_normalizer_of_le_normalizers_sec9
       (M := M) (MF := MF) (U := U) (H0 := H0) (N := U)
       hU_le_M Subgroup.le_normalizer hU_norm_MF hH0_le_M hH0_normal_M hC
   have hU_norm_H0C : U ≤ Subgroup.normalizer ((H0 ⊔ C : Subgroup G) : Set G) :=
@@ -685,7 +638,7 @@ private theorem theorem_9_9_H0C_normal_M_sec9
     intro w hw
     exact (mem_subgroupNormalizerIn.mp (hW1normUInM hw)).1
   have hW1_norm_C : W1 ≤ Subgroup.normalizer (C : Set G) :=
-    quotientCentralizerIn_le_normalizer_of_le_normalizers_pf99_sec9
+    quotientCentralizerIn_le_normalizer_of_le_normalizers_sec9
       (M := M) (MF := MF) (U := U) (H0 := H0) (N := W1)
       hW1_le_M hW1_norm_U (hW1_le_M.trans hM_norm_MF)
       hH0_le_M hH0_normal_M hC
@@ -701,70 +654,6 @@ private theorem theorem_9_9_H0C_normal_M_sec9
     exact hcompMW1.2.2.1
   simpa [hM_eq] using hDW1_norm_H0C
 
-
-private theorem theorem_9_9_MF_U_internalSemidirect_ambientDerived_sec9
-    {G : Type u} [Group G] [Finite G]
-    (M MF U W1 W2 : Subgroup G)
-    (q : ℕ) :
-    hypothesis_9_2_statement M MF U W1 W2 q →
-      (hKnormal :
-        ((MF.subgroupOf M).subgroupOf
-          ((ambientDerivedSubgroup M).subgroupOf M)).Normal) →
-        letI : ((MF.subgroupOf M).subgroupOf
-          ((ambientDerivedSubgroup M).subgroupOf M)).Normal := hKnormal
-        Section2.IsInternalSemidirectProduct
-          (⊤ : Subgroup ((ambientDerivedSubgroup M).subgroupOf M))
-          ((MF.subgroupOf M).subgroupOf
-            ((ambientDerivedSubgroup M).subgroupOf M))
-          ((U.subgroupOf M).subgroupOf
-            ((ambientDerivedSubgroup M).subgroupOf M)) := by
-  intro h92 hKnormal
-  classical
-  let D : Subgroup G := ambientDerivedSubgroup M
-  let K : Subgroup (D.subgroupOf M) := (MF.subgroupOf M).subgroupOf (D.subgroupOf M)
-  let W : Subgroup (D.subgroupOf M) := (U.subgroupOf M).subgroupOf (D.subgroupOf M)
-  let : K.Normal := by
-    simpa [D, K] using hKnormal
-  rcases h92.typeP with ⟨_hMFtype, hcommon⟩
-  rcases hcommon with
-    ⟨hhallD, hMFleD, hcompD, _hnil, _hW1norm, _hW1cyc, _hW1card,
-      _hMFnotcyc, _hsecond, _hfitting, _hFittingDer, _hW2le, _hW2ne,
-      _hW2cyc, _hcentralizer, _hhat, _hprimeCentralizer, _hW2der⟩
-  rcases hhallD with ⟨hDleM, _hDHall⟩
-  rcases hcompD with ⟨_hMFleD', hUleD, hD_eq, hMFUdisj⟩
-  have hMFleM : MF ≤ M := hMFleD.trans hDleM
-  have hUleM : U ≤ M := hUleD.trans hDleM
-  have hMFsubD : MF.subgroupOf M ≤ D.subgroupOf M := by
-    intro x hx
-    exact hMFleD (by simpa [Subgroup.mem_subgroupOf] using hx)
-  have hUsubD : U.subgroupOf M ≤ D.subgroupOf M := by
-    intro x hx
-    exact hUleD (by simpa [Subgroup.mem_subgroupOf] using hx)
-  have hsupM :
-      (MF.subgroupOf M) ⊔ (U.subgroupOf M) = D.subgroupOf M := by
-    rw [← Subgroup.subgroupOf_sup (A := MF) (A' := U) (B := M) hMFleM hUleM]
-    simp [D, hD_eq]
-  have hdisj : Disjoint K W := by
-    rw [disjoint_iff]
-    apply le_antisymm
-    · intro x hx
-      have hxMFU : (((x : D.subgroupOf M) : M) : G) ∈ MF ⊓ U := by
-        exact ⟨by
-            simpa [D, K, Subgroup.mem_subgroupOf] using hx.1,
-          by
-            simpa [D, W, Subgroup.mem_subgroupOf] using hx.2⟩
-      have hxBot : (((x : D.subgroupOf M) : M) : G) ∈ (⊥ : Subgroup G) := by
-        exact hMFUdisj.le_bot hxMFU
-      ext
-      simpa using hxBot
-    · exact bot_le
-  have hsupTop : K ⊔ W = ⊤ := by
-    rw [← Subgroup.subgroupOf_sup (A := MF.subgroupOf M) (A' := U.subgroupOf M)
-      (B := D.subgroupOf M) hMFsubD hUsubD]
-    rw [hsupM]
-    exact Subgroup.subgroupOf_eq_top.2 le_rfl
-  exact internalSemidirectProduct_top_of_normal_isComplement'_sec9
-    (isComplement'_of_disjoint_sup_eq_top_of_normal K W hdisj hsupTop)
 
 private theorem inertiaSubgroup_eq_of_semidirect_fixed_complement_mem_sec9
     {L : Type u} [Group L] [Finite L]
@@ -838,53 +727,11 @@ private theorem inertiaSubgroup_eq_top_of_not_irreducible_induced_prime_index_se
     Section1.isCharacter_isClassFunction X
       (Section1.isCharacter_of_isIrreducibleCharacterOnGroup hXirr)
   have hKleI : K ≤ Section1.inertiaSubgroup K X :=
-    Section1.proposition_1_7_inertia_contains_H K X hXclass
+    Section1.subgroup_le_inertia_of_isClassFunction K X hXclass
   by_cases hIeq : Section1.inertiaSubgroup K X = K
   · exact False.elim
       (hIndRed (inducedCF_isIrreducible_of_inertia_eq_self_sec9 K hXirr hIeq))
   · exact subgroup_eq_top_of_le_of_prime_index_ne_sec9 hKleI hKindex hq hIeq
-
-public theorem induced_eq_imp_conjugateOrbitConj_pf99_sec9
-    {G : Type u} [Group G] [Finite G]
-    (H : Subgroup G) [Finite H] [H.Normal]
-    {φ θ : Section1.ClassFunction H}
-    (hφ : Section1.IsIrreducibleCharacterOnGroup φ)
-    (hθ : Section1.IsIrreducibleCharacterOnGroup θ)
-    (hInd : Section1.inducedCF H φ = Section1.inducedCF H θ) :
-    ∃ i : Section1.conjugateOrbitIndex H θ,
-      φ = Section1.conjugateOrbitConj H θ i := by
-  classical
-  rcases hφ with ⟨nφ, φRep, hφirr, hφeq⟩
-  rcases hθ with ⟨nθ, θRep, hθirr, hθeq⟩
-  subst φ
-  subst θ
-  exact Section1.proposition_1_5_c_induced_eq_imp_conjugate_orbit_canonical
-    H φRep θRep hφirr hθirr hInd
-
-private theorem conjugateOrbitConj_eq_self_of_inertia_top_pf99_sec9
-    {G : Type u} [Group G] [Finite G]
-    (H : Subgroup G) [H.Normal]
-    (θ : Section1.ClassFunction H)
-    (hI : Section1.inertiaSubgroup H θ = ⊤)
-    (i : Section1.conjugateOrbitIndex H θ) :
-    Section1.conjugateOrbitConj H θ i = θ := by
-  refine Quotient.inductionOn i ?_
-  intro g
-  have hg : g ∈ Section1.inertiaSubgroup H θ := by
-    rw [hI]
-    trivial
-  change Section1.conjugateOnNormal H θ g = θ
-  simpa [Section1.inertiaSubgroup] using hg
-
-private theorem subgroupOfClassFunction_injective_pf99_sec9
-    {G : Type u} [Group G] {H T : Subgroup G} (hHT : H ≤ T) :
-    Function.Injective
-      (fun θ : Section1.ClassFunction H =>
-        Section1.subgroupOfClassFunction (T := T) θ) := by
-  intro θ ψ hθψ
-  ext h
-  have hval := congrFun hθψ ((Subgroup.subgroupOfEquivOfLe hHT).symm h)
-  simpa [Section1.subgroupOfClassFunction, Subgroup.subgroupOfEquivOfLe] using hval
 
 private theorem subgroupInKernel'_of_inducedCF_eq_sec9
     {L : Type u} [Group L] [Finite L]
@@ -902,64 +749,6 @@ private theorem subgroupInKernel'_of_inducedCF_eq_sec9
       Section1.subgroupInKernel' ρ.character (A.subgroupOf K) :=
     (Section1.proposition_1_6_a K A hAK ρ).2 hIndKer
   simpa [hψeq] using hρker
-
-private theorem isIrreducible_subgroupOfClassFunction_pf99_sec9
-    {G : Type u} [Group G] {H T : Subgroup G} [Finite H] [Finite T]
-    (hHT : H ≤ T)
-    {θ : Section1.ClassFunction H}
-    (hθirr : Section1.IsIrreducibleCharacterOnGroup θ) :
-    Section1.IsIrreducibleCharacterOnGroup
-      (Section1.subgroupOfClassFunction (T := T) θ) := by
-  classical
-  rcases hθirr with ⟨n, ρ, hρirr, hθeq⟩
-  let e : H.subgroupOf T ≃* H := Subgroup.subgroupOfEquivOfLe hHT
-  let ρH : Representation ℂ (H.subgroupOf T) (Fin n → ℂ) :=
-    ρ.comp e.toMonoidHom
-  refine ⟨n, ρH, ?_, ?_⟩
-  · exact Section6.representation_isIrreducible_comp_surjective
-      ρ e.toMonoidHom e.surjective hρirr
-  · ext h
-    simp [ρH, e, Section1.subgroupOfClassFunction, hθeq,
-      Representation.character, Subgroup.subgroupOfEquivOfLe]
-
-private theorem subgroupInKernel'_subgroupOfClassFunction_pf99_sec9
-    {G : Type u} [Group G] {H T A : Subgroup G}
-    (_hAT : A ≤ T) (hAH : A ≤ H)
-    {θ : Section1.ClassFunction H}
-    (hθker : Section1.subgroupInKernel' θ (A.subgroupOf H)) :
-    Section1.subgroupInKernel'
-      (Section1.subgroupOfClassFunction (T := T) θ)
-        ((A.subgroupOf T).subgroupOf (H.subgroupOf T)) := by
-  intro a
-  have haA : (((a : H.subgroupOf T) : T) : G) ∈ A := by
-    have haAT : ((a : H.subgroupOf T) : T) ∈ A.subgroupOf T :=
-      (a : (A.subgroupOf T).subgroupOf (H.subgroupOf T)).property
-    simpa [Subgroup.mem_subgroupOf] using haAT
-  let aH : A.subgroupOf H := ⟨⟨(((a : H.subgroupOf T) : T) : G), hAH haA⟩, by
-    simpa [Subgroup.mem_subgroupOf] using haA⟩
-  have ha := hθker aH
-  simpa [Section1.subgroupOfClassFunction, aH,
-    Section1.degree_subgroupOfClassFunction] using ha
-
-private theorem subgroupInKernel'_of_subgroupOfClassFunction_pf99_sec9
-    {G : Type u} [Group G] {H T A : Subgroup G}
-    (hAT : A ≤ T) (_hAH : A ≤ H)
-    {θ : Section1.ClassFunction H}
-    (hθker : Section1.subgroupInKernel'
-      (Section1.subgroupOfClassFunction (T := T) θ)
-        ((A.subgroupOf T).subgroupOf (H.subgroupOf T))) :
-    Section1.subgroupInKernel' θ (A.subgroupOf H) := by
-  intro a
-  have haA : ((a : H) : G) ∈ A := by
-    exact (a : A.subgroupOf H).property
-  let aT : H.subgroupOf T := ⟨⟨((a : H) : G), hAT haA⟩, by
-    exact (a : H).property⟩
-  have haT : (aT : T) ∈ A.subgroupOf T := by
-    simpa [aT, Subgroup.mem_subgroupOf] using haA
-  let aHT : (A.subgroupOf T).subgroupOf (H.subgroupOf T) := ⟨aT, haT⟩
-  have ha := hθker aHT
-  simpa [aT, aHT, Section1.subgroupOfClassFunction,
-    Section1.degree_subgroupOfClassFunction] using ha
 
 private theorem theorem_9_9_exists_HC_restriction_constituent_sec9
     {G : Type u} [Group G] [Finite G]
@@ -1089,7 +878,7 @@ private theorem theorem_9_9_H0Cprime_normal_ambientDerived_subgroupOf_sec9
     (case_9_7_b_MF_le_M_sec9 hcase).trans hM_norm_H0
   have hDleM : D ≤ M := by
     dsimp [D]
-    exact section12_ambientDerivedSubgroup_le (E := M)
+    exact section15_ambientDerived_le (M := M)
   have hU_norm_H0 : U ≤ Subgroup.normalizer (H0 : Set G) :=
     hUleD.trans (hDleM.trans hM_norm_H0)
   have hMF_norm_H0Cprime :
@@ -1170,7 +959,7 @@ private theorem theorem_9_9_HC_commutator_le_H0Cprime_subgroupOf_sec9
       (case_9_7_b_MF_le_M_sec9 hcase).trans hM_norm_H0
     have hDleM : D ≤ M := by
       dsimp [D]
-      exact section12_ambientDerivedSubgroup_le (E := M)
+      exact section15_ambientDerived_le (M := M)
     have hU_norm_H0 : U ≤ Subgroup.normalizer (H0 : Set G) :=
       hUleD.trans (hDleM.trans hM_norm_H0)
     have hMF_norm_N : MF ≤ Subgroup.normalizer (N : Set G) := by
@@ -1911,14 +1700,14 @@ private theorem theorem_9_9_fixed_nonMF_HC_constituent_U_component_mem_C_sec9
       rcases hcompD with ⟨_hMFleD_comp, hUleD, _hD_eq, _hMFUdisj⟩
       have hM_norm_MF : M ≤ Subgroup.normalizer (MF : Set G) :=
         (Subgroup.normal_subgroupOf_iff_le_normalizer hMFleM').1 hMFnormalM
-      exact hUleD.trans (section12_ambientDerivedSubgroup_le.trans hM_norm_MF)
+      exact hUleD.trans (section15_ambientDerived_le.trans hM_norm_MF)
   let : Subgroup.Normalizes U MF := ⟨hUnormMF⟩
   have hUleM : U ≤ M := by
     rcases h92.typePDefinitionData with
       ⟨_hMFsource, _hW1cyc, _hW1ne, _hW1hall, _hcompMW1, hUleD,
         _hUnil, _hW1normU, _hcompDU, _hMFnotcyc, _hsecond, _hfitEq,
         _hfitLeD, _hW2le, _hW2cyc, _hW2ne, _hcentW1, _hnormX⟩
-    exact hUleD.trans section12_ambientDerivedSubgroup_le
+    exact hUleD.trans section15_ambientDerived_le
   have hH0invU : IsInvariant U MF H0MF := by
     dsimp [H0MF]
     exact subgroupOf_MF_isInvariant_of_subgroupOf_M_normal_sec9 M MF U H0
@@ -2043,7 +1832,7 @@ private theorem theorem_9_9_case_b_clifford_part_a_package_source_bridge_sec9
     have hsemi :
         Section2.IsInternalSemidirectProduct (⊤ : Subgroup Dm) B W := by
       dsimp [B, W, Dm, D]
-      exact theorem_9_9_MF_U_internalSemidirect_ambientDerived_sec9
+      exact theorem_9_8_MF_U_internalSemidirect_ambientDerived_sec9
         M MF U W1 W2 q (case_9_7_b_hypothesis_9_2_sec9 hcase) hBnormal
     have hBK : B ≤ K := by
       intro x hx
@@ -2075,7 +1864,7 @@ private theorem theorem_9_9_case_b_clifford_part_a_package_source_bridge_sec9
       (((MF ⊔ C).subgroupOf M).subgroupOf
         ((ambientDerivedSubgroup M).subgroupOf M)) hψirr hIeq
   exact ⟨ψ, hψirr, hψinner, hψnotMF, hψkerH0,
-    inducedCF_eq_of_irreducible_constituent_sec9
+    BenderSuzuki.PFAppendixIV.inducedCF_eq_of_irreducible_constituent_appendixIV
       (((MF ⊔ C).subgroupOf M).subgroupOf
         ((ambientDerivedSubgroup M).subgroupOf M))
       hθirr hIndψ hψinner⟩
@@ -2136,19 +1925,19 @@ private theorem theorem_9_9_inducedCF_HC_irreducible_of_kernel_H0_not_MF_sec9
       ((case_9_7_b_H0_le_MF_sec9 hcase) hx)
   have hψDirr : Section1.IsIrreducibleCharacterOnGroup ψD := by
     dsimp [ψD, K, HCm, Dm]
-    exact isIrreducible_subgroupOfClassFunction_pf99_sec9 hHC_le_Dm hψirr
+    exact isIrreducible_subgroupOfClassFunction_sec9 hHC_le_Dm hψirr
   have hψDnotMF :
       ¬ Section1.subgroupInKernel' ψD
         (((MF.subgroupOf M).subgroupOf Dm).subgroupOf K) := by
     intro hker
     exact hψnotMF
-      (subgroupInKernel'_of_subgroupOfClassFunction_pf99_sec9
+      (subgroupInKernel'_of_subgroupOfClassFunction_sec9
         (H := HCm) (T := Dm) (A := MF.subgroupOf M)
         hMFm_le_Dm hMFm_le_HCm (by simpa [ψD, K, HCm, Dm] using hker))
   have hψDkerH0 :
       Section1.subgroupInKernel' ψD
         (((H0.subgroupOf M).subgroupOf Dm).subgroupOf K) := by
-    exact subgroupInKernel'_subgroupOfClassFunction_pf99_sec9
+    exact subgroupInKernel'_subgroupOfClassFunction_sec9
       (H := HCm) (T := Dm) (A := H0.subgroupOf M)
       hH0m_le_Dm hH0m_le_HCm hψkerH0
   have hKnormal : K.Normal := by
@@ -2166,7 +1955,7 @@ private theorem theorem_9_9_inducedCF_HC_irreducible_of_kernel_H0_not_MF_sec9
     have hsemi :
         Section2.IsInternalSemidirectProduct (⊤ : Subgroup Dm) B W := by
       dsimp [B, W, Dm, D]
-      exact theorem_9_9_MF_U_internalSemidirect_ambientDerived_sec9
+      exact theorem_9_8_MF_U_internalSemidirect_ambientDerived_sec9
         M MF U W1 W2 q (case_9_7_b_hypothesis_9_2_sec9 hcase) hBnormal
     have hBK : B ≤ K := by
       intro x hx
@@ -2191,18 +1980,6 @@ private theorem theorem_9_9_inducedCF_HC_irreducible_of_kernel_H0_not_MF_sec9
       M MF U W1 W2 H0 C p q u hcase hwW hwC
   simpa [D, Dm, HCm, K, ψD] using
     inducedCF_isIrreducible_of_inertia_eq_self_sec9 K hψDirr hIeq
-
-private theorem theorem_9_9_degree_eq_q_mul_u_of_linear_HC_sec9
-    {G : Type u} [Group G] [Finite G]
-    (M MF C : Subgroup G) (q u : ℕ)
-    (χ : Section1.ClassFunction M) :
-    Subgroup.index ((MF ⊔ C).subgroupOf M) = q * u →
-      inducedFromLinearCharacterOfHC M MF C χ →
-        Section1.degree χ = (q * u : ℂ) := by
-  intro hidx hlin
-  rcases hlin with ⟨θ, _hθirr, hθdeg, hχeq⟩
-  rw [hχeq, Section1.degree_inducedClassFunction, hθdeg, hidx]
-  simp
 
 /-- The contragredient action on multiplicative linear characters. -/
 @[reducible] private noncomputable def characterGroupContragredientMulDistribMulAction_sec9
@@ -2379,7 +2156,7 @@ private theorem theorem_9_9_C_bot_nonprincipalLinearCharacter_orbit_count_sec9
     let Q := MF ⧸ H0MF
     let : CommGroup Q := IsMulCommutative.instCommGroup
     have : HasEnoughRootsOfUnity ℂ (Monoid.exponent Q) :=
-      Section1.complex_hasEnoughRootsOfUnity (Monoid.exponent Q)
+      complex_hasEnoughRootsOfUnity (Monoid.exponent Q)
     have hchars : Nat.card (Q →* ℂˣ) = Nat.card Q :=
       CommGroup.card_monoidHom_of_hasEnoughRootsOfUnity Q ℂ
     simpa [Q, hQcard] using hchars
@@ -2712,7 +2489,7 @@ private theorem theorem_9_9_SH0Cprime_degree_induction_source_bridge_sec9
   have hlin : inducedFromLinearCharacterOfHC M MF C χ :=
     theorem_9_9_SH0Cprime_linear_induction_source_bridge_sec9 M MF U W1 W2
       H0 C Cprime p q u SH0Cprime hcase hCprimeEq hSH0Cprime χ hχ
-  exact ⟨theorem_9_9_degree_eq_q_mul_u_of_linear_HC_sec9 M MF C q u χ
+  exact ⟨degree_eq_q_mul_u_of_linear_HC_sec9 M MF C q u χ
     hidx hlin, hlin⟩
 
 private theorem theorem_9_9_degree_induction_source_bridge_sec9
@@ -2942,7 +2719,7 @@ private theorem theorem_9_9_MF_inf_H0Cprime_eq_H0_sec9
           _hfitLeD, _hW2le, _hW2cyc, _hW2ne, _hcentW1, _hnormX⟩
       exact hUleD
     have hCprimeM : Cprime ≤ M :=
-      hCprimeU.trans (hU_le_D.trans section12_ambientDerivedSubgroup_le)
+      hCprimeU.trans (hU_le_D.trans section15_ambientDerived_le)
     exact hCprimeM.trans hM_norm_H0
   apply le_antisymm
   · intro x hx
@@ -3000,7 +2777,7 @@ private theorem theorem_9_9_MF_inf_H0C_eq_H0_sec9
           _hfitLeD, _hW2le, _hW2cyc, _hW2ne, _hcentW1, _hnormX⟩
       exact hUleD
     have hCM : C ≤ M := hC_le_U.trans
-      (hU_le_D.trans section12_ambientDerivedSubgroup_le)
+      (hU_le_D.trans section15_ambientDerived_le)
     exact hCM.trans hM_norm_H0
   apply le_antisymm
   · intro x hx
@@ -3064,7 +2841,7 @@ private theorem theorem_9_9_C_inf_H0Cprime_eq_Cprime_sec9
       exact hUleD
     have hCprimeM : Cprime ≤ M :=
       hCprimeC.trans (hC_le_U.trans
-        (hU_le_D.trans section12_ambientDerivedSubgroup_le))
+        (hU_le_D.trans section15_ambientDerived_le))
     exact hCprimeM.trans hM_norm_H0
   apply le_antisymm
   · intro x hx
@@ -3236,7 +3013,7 @@ private theorem theorem_9_9_nontrivial_C_exists_HC_character_source_bridge_sec9
     exact (case_9_7_b_H0_lt_MF_sec9 hcase).not_ge hMF_le_H0
   have hCprime_lt_C : Cprime < C := by
     have hMsolv : Group.IsSolvable M :=
-      section9_solvable_of_proper_subgroup
+      solvable_of_proper_subgroup
         (case_9_7_b_hypothesis_9_2_sec9 hcase).maximal.1
     have hC_le_M : C ≤ M :=
       (le_sup_right : C ≤ MF ⊔ C).trans
@@ -3250,7 +3027,7 @@ private theorem theorem_9_9_nontrivial_C_exists_HC_character_source_bridge_sec9
       exact Group.isSolvable_of_surjective (f := e.toMonoidHom) e.surjective
     let _ : Group.IsSolvable C := hCsolv
     let : Nontrivial C := (Subgroup.nontrivial_iff_ne_bot (H := C)).2 hCne
-    have hlt : ⁅C, C⁆ < C := commutator_lt_self_of_isSolvable_local C
+    have hlt : ⁅C, C⁆ < C := commutator_lt_self_of_isSolvable C
     simpa [hCprimeEq, Subgroup.map_subtype_commutator] using hlt
   have hQH0Cne : QH0C ≠ ⊥ := by
     apply quotient_image_ne_bot_of_not_le_kernel_sec9
@@ -3271,7 +3048,7 @@ private theorem theorem_9_9_nontrivial_C_exists_HC_character_source_bridge_sec9
         M MF U W1 W2 H0 C Cprime p q u hcase hCprimeEq] using hxInf
     exact hCprime_lt_C.not_ge hC_le_Cprime
   have hMsolv : Group.IsSolvable M :=
-    section9_solvable_of_proper_subgroup
+    solvable_of_proper_subgroup
       (case_9_7_b_hypothesis_9_2_sec9 hcase).maximal.1
   have hHCsolv : Group.IsSolvable HCm := by
     let _ : Group.IsSolvable M := hMsolv
@@ -3435,7 +3212,7 @@ private theorem theorem_9_9_nontrivial_C_outside_SH0C_source_bridge_sec9
     Section1.subgroupOfClassFunction (T := Dm) ψ
   have hψDirr : Section1.IsIrreducibleCharacterOnGroup ψD := by
     dsimp [ψD, K, HCm, Dm, D]
-    exact isIrreducible_subgroupOfClassFunction_pf99_sec9 hHC_le_Dm hψirr
+    exact isIrreducible_subgroupOfClassFunction_sec9 hHC_le_Dm hψirr
   have hψDkerA : Section1.subgroupInKernel' ψD (A.subgroupOf K) := by
     have hA_le_Dm : (H0 ⊔ Cprime).subgroupOf M ≤ Dm := by
       intro x hx
@@ -3448,7 +3225,7 @@ private theorem theorem_9_9_nontrivial_C_outside_SH0C_source_bridge_sec9
       exact theorem_9_9_H0Cprime_le_HC_sec9
         M MF U W1 W2 H0 C Cprime p q u hcase hCprimeEq hx
     dsimp [ψD, A, K]
-    exact subgroupInKernel'_subgroupOfClassFunction_pf99_sec9
+    exact subgroupInKernel'_subgroupOfClassFunction_sec9
       (G := M) (H := HCm) (T := Dm)
       (A := (H0 ⊔ Cprime).subgroupOf M)
       hA_le_Dm hA_le_HCm hψkerA_HC
@@ -3457,7 +3234,7 @@ private theorem theorem_9_9_nontrivial_C_outside_SH0C_source_bridge_sec9
         (((MF.subgroupOf M).subgroupOf Dm).subgroupOf K) := by
     intro hker
     exact hψnotMF_HC
-      (subgroupInKernel'_of_subgroupOfClassFunction_pf99_sec9
+      (subgroupInKernel'_of_subgroupOfClassFunction_sec9
         (show MF.subgroupOf M ≤ Dm by
           intro x hx
           rw [Subgroup.mem_subgroupOf] at hx ⊢
@@ -3570,7 +3347,7 @@ private theorem theorem_9_9_nontrivial_C_outside_SH0C_source_bridge_sec9
           intro x hx
           rw [Subgroup.mem_subgroupOf] at hx ⊢
           exact (sup_le_sup (case_9_7_b_H0_le_MF_sec9 hcase) le_rfl) hx
-        exact subgroupInKernel'_of_subgroupOfClassFunction_pf99_sec9
+        exact subgroupInKernel'_of_subgroupOfClassFunction_sec9
           (G := M) (H := HCm) (T := Dm)
           (A := (H0 ⊔ C).subgroupOf M)
           hB_le_Dm hB_le_HCm
@@ -3609,21 +3386,6 @@ private theorem theorem_9_9_nontrivial_C_irreducible_member_source_bridge_sec9
   by_contra hnotirr
   have hχR : χ ∈ R := hRall χ hχSH0 hnotirr
   exact hχnotC (hRsubSH0C hχR)
-
-private theorem isIrreducible_pullback_mulEquiv_sec9
-    {H K : Type u} [Group H] [Finite H] [Group K] [Finite K]
-    (e : H ≃* K)
-    {θ : Section1.ClassFunction K}
-    (hθirr : Section1.IsIrreducibleCharacterOnGroup θ) :
-    Section1.IsIrreducibleCharacterOnGroup (fun h : H => θ (e h)) := by
-  classical
-  rcases hθirr with ⟨n, ρ, hρirr, hθeq⟩
-  let ρH : Representation ℂ H (Fin n → ℂ) := ρ.comp e.toMonoidHom
-  refine ⟨n, ρH, ?_, ?_⟩
-  · exact Section6.representation_isIrreducible_comp_surjective
-      ρ e.toMonoidHom e.surjective hρirr
-  · ext h
-    simp [ρH, hθeq, Representation.character]
 
 private noncomputable def theorem_9_9_C_bot_quotientLinearCharacter_HCCharacter_sec9
     {G : Type u} [Group G] [Finite G]
@@ -3764,12 +3526,12 @@ private theorem theorem_9_9_C_bot_quotientLinearCharacter_induced_mem_SH0C_sec9
     exact Section1.quotientCharacterInflation_isIrreducibleCharacterOnGroup H0 MF ψ
   have hψMFirr : Section1.IsIrreducibleCharacterOnGroup ψMF := by
     dsimp [ψMF]
-    exact isIrreducible_subgroupOfClassFunction_pf99_sec9 hMFleM hψGirr
+    exact isIrreducible_subgroupOfClassFunction_sec9 hMFleM hψGirr
   have hψMFkerH0 :
       Section1.subgroupInKernel' ψMF
         ((H0.subgroupOf M).subgroupOf (MF.subgroupOf M)) := by
     dsimp [ψMF, ψG]
-    exact subgroupInKernel'_subgroupOfClassFunction_pf99_sec9
+    exact subgroupInKernel'_subgroupOfClassFunction_sec9
       hH0leM hH0leMF
       (Section1.subgroupInKernel'_quotientCharacterInflation H0 MF ψ)
   have hψMFnotMF :
@@ -3843,7 +3605,7 @@ private theorem theorem_9_9_C_bot_quotientLinearCharacter_induced_mem_SH0C_sec9
       Section1.IsIrreducibleCharacterOnGroup
         (Section1.subgroupOfClassFunction (T := Dm) ψHC) := by
     dsimp [Dm]
-    exact isIrreducible_subgroupOfClassFunction_pf99_sec9 hHCm_le_Dm hψHCirr
+    exact isIrreducible_subgroupOfClassFunction_sec9 hHCm_le_Dm hψHCirr
   have hθnotMF :
       ¬ Section1.subgroupInKernel' θ ((MF.subgroupOf M).subgroupOf Dm) := by
     intro hθkerMF
@@ -3857,14 +3619,14 @@ private theorem theorem_9_9_C_bot_quotientLinearCharacter_induced_mem_SH0C_sec9
           exact hMFm_le_HCm hx)
         hψHCDirr rfl hθkerMF
     exact hψHCnotMF
-      (subgroupInKernel'_of_subgroupOfClassFunction_pf99_sec9
+      (subgroupInKernel'_of_subgroupOfClassFunction_sec9
         hMFm_le_Dm hMFm_le_HCm hkerD)
   have hψHCDkerH0 :
       Section1.subgroupInKernel'
         (Section1.subgroupOfClassFunction (T := Dm) ψHC)
         (((H0.subgroupOf M).subgroupOf Dm).subgroupOf K) := by
     dsimp [K, Dm]
-    exact subgroupInKernel'_subgroupOfClassFunction_pf99_sec9
+    exact subgroupInKernel'_subgroupOfClassFunction_sec9
       hH0m_le_Dm hH0m_le_HCm hψHCkerH0
   have hθkerH0 :
       Section1.subgroupInKernel' θ ((H0.subgroupOf M).subgroupOf Dm) := by
@@ -3927,7 +3689,7 @@ private theorem theorem_9_9_C_bot_quotientLinearCharacter_HCCharacter_data_sec9
     exact Section1.quotientCharacterInflation_isIrreducibleCharacterOnGroup H0 MF ψ
   have hψMFirr : Section1.IsIrreducibleCharacterOnGroup ψMF := by
     dsimp [ψMF]
-    exact isIrreducible_subgroupOfClassFunction_pf99_sec9 hMFleM hψGirr
+    exact isIrreducible_subgroupOfClassFunction_sec9 hMFleM hψGirr
   have hψHCirr : Section1.IsIrreducibleCharacterOnGroup ψHC := by
     dsimp [ψHC]
     exact isIrreducible_pullback_mulEquiv_sec9 eHC hψMFirr
@@ -3935,7 +3697,7 @@ private theorem theorem_9_9_C_bot_quotientLinearCharacter_HCCharacter_data_sec9
       Section1.subgroupInKernel' ψMF
         ((H0.subgroupOf M).subgroupOf (MF.subgroupOf M)) := by
     dsimp [ψMF, ψG]
-    exact subgroupInKernel'_subgroupOfClassFunction_pf99_sec9
+    exact subgroupInKernel'_subgroupOfClassFunction_sec9
       hH0leM hH0leMF
       (Section1.subgroupInKernel'_quotientCharacterInflation H0 MF ψ)
   have hψMFnotMF :
@@ -4148,7 +3910,7 @@ private theorem theorem_9_9_C_bot_quotientLinearCharacter_HCCharacter_smul_eq_co
     exact theorem_9_9_case_b_U_le_ambientDerived_sec9
       M MF U W1 W2 H0 (⊥ : Subgroup G) p q u hcase
   have hUleM : U ≤ M :=
-    hUleD.trans section12_ambientDerivedSubgroup_le
+    hUleD.trans section15_ambientDerived_le
   let aD : Dm := ⟨⟨((a⁻¹ : U) : G), hUleM (a⁻¹).property⟩,
     by
       change ((a⁻¹ : U) : G) ∈ ambientDerivedSubgroup M
@@ -4260,11 +4022,11 @@ private theorem theorem_9_9_C_bot_intermediate_eq_of_induced_eq_of_no_irreducibl
       Section1.inducedCF Dm θψ = Section1.inducedCF Dm θη := by
     simpa [θψ, θη, Dm,
       theorem_9_9_C_bot_quotientLinearCharacter_inducedCharacter_sec9] using hIndFinal
-  rcases induced_eq_imp_conjugateOrbitConj_pf99_sec9 Dm hθψirr hθηirr hInd with
+  rcases induced_eq_imp_conjugateOrbitConj_for_xmu_sec9 Dm hθψirr hθηirr hInd with
     ⟨i, hi⟩
   have hself :
       Section1.conjugateOrbitConj Dm θη i = θη :=
-    conjugateOrbitConj_eq_self_of_inertia_top_pf99_sec9 Dm θη hηinertiaTop i
+    conjugateOrbitConj_eq_self_of_inertia_top_sec9 Dm θη hηinertiaTop i
   simpa [θψ, θη] using hi.trans hself
 
 private theorem theorem_9_9_C_bot_orbitRel_of_intermediate_eq_sec9
@@ -4350,15 +4112,15 @@ private theorem theorem_9_9_C_bot_orbitRel_of_intermediate_eq_sec9
     ⟨hηHCirr, _hηHCnotMF, _hηHCkerH0⟩
   have hψDirr : Section1.IsIrreducibleCharacterOnGroup ψD := by
     dsimp [ψD]
-    exact isIrreducible_subgroupOfClassFunction_pf99_sec9 hHCm_le_Dm hψHCirr
+    exact isIrreducible_subgroupOfClassFunction_sec9 hHCm_le_Dm hψHCirr
   have hηDirr : Section1.IsIrreducibleCharacterOnGroup ηD := by
     dsimp [ηD]
-    exact isIrreducible_subgroupOfClassFunction_pf99_sec9 hHCm_le_Dm hηHCirr
+    exact isIrreducible_subgroupOfClassFunction_sec9 hHCm_le_Dm hηHCirr
   have hIndInner :
       Section1.inducedCF K ψD = Section1.inducedCF K ηD := by
     simpa [theorem_9_9_C_bot_quotientLinearCharacter_intermediateCharacter_sec9,
       ψHC, ηHC, ψD, ηD, HCm, Dm, K] using hθeq
-  rcases induced_eq_imp_conjugateOrbitConj_pf99_sec9 K hψDirr hηDirr hIndInner with
+  rcases induced_eq_imp_conjugateOrbitConj_for_xmu_sec9 K hψDirr hηDirr hIndInner with
     ⟨i, hi⟩
   revert hi
   refine Quotient.inductionOn i ?_
@@ -4375,7 +4137,7 @@ private theorem theorem_9_9_C_bot_orbitRel_of_intermediate_eq_sec9
   have hsemi :
       Section2.IsInternalSemidirectProduct (⊤ : Subgroup Dm) MFD UD := by
     dsimp [MFD, UD, Dm]
-    exact theorem_9_9_MF_U_internalSemidirect_ambientDerived_sec9
+    exact theorem_9_8_MF_U_internalSemidirect_ambientDerived_sec9
       M MF U W1 W2 q (case_9_7_b_hypothesis_9_2_sec9 hcase) hMFDnormal
   rcases hsemi.mul_surjective g (by trivial) with ⟨m0, hm0, u0, hu0, hg⟩
   have hmK : m0 ∈ K := by
@@ -4435,7 +4197,7 @@ private theorem theorem_9_9_C_bot_orbitRel_of_intermediate_eq_sec9
       ψHC =
         theorem_9_9_C_bot_quotientLinearCharacter_HCCharacter_sec9
           M MF H0 (⊥ : Subgroup G) rfl (a • η.1) := by
-    exact subgroupOfClassFunction_injective_pf99_sec9 hHCm_le_Dm hsourceD
+    exact subgroupOfClassFunction_injective_sec9 hHCm_le_Dm hsourceD
   have hMFleM : MF ≤ M := case_9_7_b_MF_le_M_sec9 hcase
   have hψeq : ψ.1 = a • η.1 :=
     theorem_9_9_C_bot_quotientLinearCharacter_HCCharacter_injective_sec9
@@ -4520,7 +4282,7 @@ private theorem theorem_9_9_C_bot_quotientLinearCharacter_inducedCharacter_smul_
         _hfitLeD, _hW2le, _hW2cyc, _hW2ne, _hcentW1, _hnormX⟩
     exact hUleD
   have hUleM : U ≤ M :=
-    hUleD.trans section12_ambientDerivedSubgroup_le
+    hUleD.trans section15_ambientDerived_le
   let aD : Dm := ⟨⟨((a⁻¹ : U) : G), hUleM (a⁻¹).property⟩,
     by
       change ((a⁻¹ : U) : G) ∈ ambientDerivedSubgroup M
@@ -4556,7 +4318,7 @@ private theorem theorem_9_9_C_bot_quotientLinearCharacter_inducedCharacter_smul_
       Section1.inducedCF K (Section1.subgroupOfClassFunction (T := Dm) ψHCsmul) =
         Section1.inducedCF K (Section1.subgroupOfClassFunction (T := Dm) ψHC) := by
     rw [hsrc]
-    exact inducedCF_conjugateOnNormal_sec9 K
+    exact Section1.inducedCF_conjugateOnNormal K
       (Section1.subgroupOfClassFunction (T := Dm) ψHC) aD
   change Section1.inducedCF Dm
       (Section1.inducedCF K (Section1.subgroupOfClassFunction (T := Dm) ψHCsmul)) =

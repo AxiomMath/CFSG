@@ -172,7 +172,7 @@ theorem stmt5_2_15_of_F4
     rw [e]
     exact M.mul_mem (M.mul_mem hcM (hCM hg')) (M.inv_mem hcM)
   have hC180' : Nat.card (Subgroup.centralizer ({c * x * c⁻¹} : Set G)) = 180 := by
-    rw [card_centralizer_conj]
+    rw [LocalAnalysis.GLTheoremA.I1416Rows.card_centralizer_conj']
     exact hC180
   have hr' : (c * r * c⁻¹) * (c * x * c⁻¹) * (c * r * c⁻¹)⁻¹ = (c * x * c⁻¹)⁻¹ := by
     calc (c * r * c⁻¹) * (c * x * c⁻¹) * (c * r * c⁻¹)⁻¹ = c * (r * x * r⁻¹) * c⁻¹ := by group

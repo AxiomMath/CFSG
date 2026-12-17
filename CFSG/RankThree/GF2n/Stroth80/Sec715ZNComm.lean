@@ -25,7 +25,7 @@ theorem sec715ZNComm_holds (h51 : Stroth51Statement) (hA : Sec7AExistsStatement)
     sec715Cm_data h51 hPts hc hs hp4 hZ0 hZn hr
   have hLR : LB M Q B ≤ Rt M (LB M Q B) t := le_Rt (M := M) (LB M Q B) ht
   have hL2R : LB M Q (conjSubgroup r B) ≤ Rt M (LB M Q B) t := le_sup_right.trans hr.gen.ge
-  have hZ0n := sec715Spl_Z0_conj hc hZ0
+  have hZ0n := sec715_Z0_conj hc hZ0
   have hRM : Rt M (LB M Q B) t ≤ M := hc.Rt_le_M t
   have hQM : ∀ g ∈ M, ∀ y ∈ Q, g * y * g⁻¹ ∈ Q := fun g hg y hy =>
     (Subgroup.mem_normalizer_iff.mp (hc.hyp.Q_normal.2 hg) y).mp hy

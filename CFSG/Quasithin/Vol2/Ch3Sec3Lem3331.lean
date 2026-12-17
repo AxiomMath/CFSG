@@ -3,6 +3,11 @@ module
 public import CFSG.Quasithin.Vol2.Ch3Sec3D8D8E4
 public import CFSG.Quasithin.Vol2.Ch3Sec3A6Cocycle
 public import CFSG.Quasithin.Vol2.Ch3Sec3Close
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
+import CFSG.Shared.LocalAnalysis.QuasithinUnique.Defs
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Shared.Open.LocalVocabulary
 
 public section
 
@@ -171,29 +176,18 @@ theorem mem_normalizer_of_odd_of_unique {S Q : Subgroup G} {d : G} (hQ : IsMaxEl
   have hmax : ∀ g : G, g ∈ Subgroup.normalizer (S : Set G) →
       IsMaxElemAbelian S (Q.map (MulAut.conj g).toMonoidHom) := fun g hg => by
     have := (isMaxElemAbelian_map_mulEquiv (MulAut.conj g)).mpr hQ
-    rwa [A38.map_conj_eq_iff.mpr hg] at this
+    rwa [LocalAnalysis.WeakClosure81.NGM.map_conj_eq_self_iff.mpr hg] at this
   by_contra hdQ
-  have hQ1 : Q.map (MulAut.conj d).toMonoidHom ≠ Q := fun h => hdQ (A38.map_conj_eq_iff.mp h)
+  have hQ1 : Q.map (MulAut.conj d).toMonoidHom ≠ Q := fun h => hdQ (LocalAnalysis.WeakClosure81.NGM.map_conj_eq_self_iff.mp h)
   have hQ2 : Q.map (MulAut.conj (d ^ 2)).toMonoidHom = Q := by
     by_contra hne
     have h1 := huniq _ _ (hmax d hdS) (hmax (d ^ 2) (Subgroup.pow_mem _ hdS 2)) hQ1 hne
     apply hQ1
     have h2 := congrArg (fun X : Subgroup G => X.map (MulAut.conj d⁻¹).toMonoidHom) h1
-    simp only [map_conj_map_conj] at h2
-    rw [inv_mul_cancel, map_conj_one, show d⁻¹ * d ^ 2 = d by group] at h2
+    simp only [LocalAnalysis.UniquenessCase.UC22.uc22p22d_map_conj_map_conj] at h2
+    rw [inv_mul_cancel, conj_map_one, show d⁻¹ * d ^ 2 = d by group] at h2
     exact h2.symm
-  exact hdQ ((Subgroup.zpowers_le.mpr (A38.map_conj_eq_iff.mp hQ2)) (mem_zpowers_sq_of_odd hodd))
-
-omit [Finite G] in
-theorem isElemAbelian_of_sq_eq_one {E : Subgroup G} (h : ∀ x ∈ E, x ^ 2 = 1) :
-    IsElemAbelian 2 E := by
-  refine ⟨⟨⟨fun x y => Subtype.ext ?_⟩⟩, h⟩
-  have hinv : ∀ w : G, w ^ 2 = 1 → w⁻¹ = w := fun w hw =>
-    inv_eq_of_mul_eq_one_left (by rw [← sq]; exact hw)
-  change (x : G) * y = y * x
-  calc (x : G) * y = ((x : G) * y)⁻¹ := (hinv _ (h _ (E.mul_mem x.2 y.2))).symm
-    _ = (y : G)⁻¹ * (x : G)⁻¹ := mul_inv_rev _ _
-    _ = y * x := by rw [hinv _ (h _ y.2), hinv _ (h _ x.2)]
+  exact hdQ ((Subgroup.zpowers_le.mpr (LocalAnalysis.WeakClosure81.NGM.map_conj_eq_self_iff.mp hQ2)) (LocalAnalysis.EvenBN.TrialityD4.ProductCase.ProductN1QuotAux.mem_zpowers_sq_of_odd hodd))
 
 theorem sq_mem_of_frattini_le {Q C : Subgroup G} (hQ : IsPGroup 2 ↥Q)
     (hF : (frattini ↥Q).map Q.subtype ≤ C) {x : G} (hx : x ∈ Q) : x ^ 2 ∈ C := by
@@ -203,21 +197,6 @@ theorem sq_mem_of_frattini_le {Q C : Subgroup G} (hQ : IsPGroup 2 ↥Q)
     rw [CFSG.frattini_eq_closure_commutator_union_powers (p := 2)]
     exact Subgroup.subset_closure (Or.inr ⟨⟨x, hx⟩, rfl⟩)
   exact hF ⟨_, h1, by simp⟩
-
-theorem exists_mem_centralizer_of_normal {T U : Subgroup G} (hT : IsPGroup 2 ↥T) (hUT : U ≤ T)
-    (hUn : T ≤ Subgroup.normalizer (U : Set G)) (hU : U ≠ ⊥) :
-    ∃ x ∈ U, x ≠ 1 ∧ x ∈ Subgroup.centralizer (T : Set G) := by
-  have : Group.IsNilpotent ↥T := hT.isNilpotent
-  have hnormal : (U.subgroupOf T).Normal := Subgroup.normal_subgroupOf_of_le_normalizer hUn
-  have hne : U.subgroupOf T ≠ ⊥ := by
-    intro h
-    apply hU
-    rw [← Subgroup.map_subgroupOf_eq_of_le hUT, h, Subgroup.map_bot]
-  obtain ⟨⟨y, hy⟩, hy1⟩ := Subgroup.ne_bot_iff_exists_ne_one.mp
-    (Group.IsNilpotent.inf_center_ne_bot_of_normal hne)
-  refine ⟨(y : G), Subgroup.mem_subgroupOf.mp hy.1, fun h => hy1 (Subtype.ext (Subtype.ext h)),
-    Subgroup.mem_centralizer_iff.mpr fun t ht => ?_⟩
-  exact congrArg Subtype.val (Subgroup.mem_center_iff.mp hy.2 ⟨t, ht⟩)
 
 theorem card_le_sq_of_centralizes {C : Subgroup G} (hCe : IsElemAbelian 2 C) {u : G}
     (huN : u ∈ Subgroup.normalizer (C : Set G)) (hu2 : ∀ c ∈ C, u ^ 2 * c = c * u ^ 2) :
@@ -335,7 +314,7 @@ theorem card_qL_le_of_tC_eq_bot
     CFSG.RankThreeEvenClassification.Helpers.pCoreOf_le_pCoreOf_of_normal 2 L (L ⊔ T) le_sup_left
       ((Subgroup.normal_subgroupOf_iff_le_normalizer le_sup_left).mpr
         (sup_le Subgroup.le_normalizer hTL))
-  have hUQ : blockU L ≤ qL L T := (C1.blockU_le_blockQ hA6.1).trans hOQ
+  have hUQ : blockU L ≤ qL L T := (Ch4.G2Ru.blockU_le_blockQ hA6.1).trans hOQ
   have hZ : blockZ L = ⊥ := by
     rw [eq_bot_iff]
     intro z hz
@@ -366,7 +345,7 @@ theorem frattini_qL_eq_bot_of_tC_ne_bot
   have hQ2 : IsPGroup 2 ↥Q := CFSG.LieType.BorelTits.pCoreOf_isPGroup 2 _
   have hQT : Q ≤ T := pCoreOf_le_of_isSylowTwoOf h.toSetup331.isSylowTwoOf
   have hCT : C ≤ T := inf_le_left
-  have hCe : IsElemAbelian 2 C := isElemAbelian_of_frattini_eq_bot (hT2.to_le hCT) hFTC
+  have hCe : IsElemAbelian 2 C := ComponentClassification.Asc76X.isElemAbelian_of_frattini_eq_bot (hT2.to_le hCT) hFTC
   have hCab : ∀ a ∈ C, ∀ b ∈ C, a * b = b * a := fun a ha b hb => by
     have := hCe.1
     exact setLike_mul_comm ha hb
@@ -386,7 +365,7 @@ theorem frattini_qL_eq_bot_of_tC_ne_bot
     exact hF (frattini_eq_bot_of_isElemAbelian (isElemAbelian_of_sq_eq_one hall))
   have hCVe : ∀ x ∈ C ⊔ V, x ^ 2 = 1 := by
     intro x hx
-    obtain ⟨c, hc, v, hv, rfl⟩ := (B19Aux.mem_sup_iff_of_le_normalizer hVN).mp hx
+    obtain ⟨c, hc, v, hv, rfl⟩ := (SignalizerFunctorTheorem.McBride.Near.mem_sup_iff_mul_of_le_normalizer' hVN).mp hx
     have hcv : Commute c v := (hVZ v hv c (hCQ hc)).symm
     rw [hcv.mul_pow, hCe.2 c hc, hVe.2 v hv, one_mul]
   have hCVQ : C ⊔ V ≤ Q := sup_le hCQ hVQ
@@ -435,7 +414,7 @@ theorem frattini_qL_eq_bot_of_tC_ne_bot
   have huN : u ∈ Subgroup.normalizer (C : Set G) := hCN (hQT huQ)
   have hu2C : ∀ c ∈ C, u ^ 2 * c = c * u ^ 2 := by
     intro c hc
-    obtain ⟨c₁, hc₁, v, hv, he⟩ := (B19Aux.mem_sup_iff_of_le_normalizer hVN).mp hu2
+    obtain ⟨c₁, hc₁, v, hv, he⟩ := (SignalizerFunctorTheorem.McBride.Near.mem_sup_iff_mul_of_le_normalizer' hVN).mp hu2
     rw [he]
     have h1 : c₁ * c = c * c₁ := hCab c₁ hc₁ c hc
     have h2 : v * c = c * v := hVZ v hv c (hCQ hc)
@@ -509,7 +488,7 @@ theorem frattini_qL_eq_bot_of_tC_ne_bot
     rw [← hTCd]
     refine le_antisymm (le_inf le_rfl fun c hc => ?_) inf_le_left
     show c ∈ C.map (MulAut.conj d⁻¹).toMonoidHom
-    rw [A38.mem_map_conj, inv_inv]
+    rw [burnsideJ27_mem_map_conj, inv_inv]
     exact (Subgroup.mem_normalizer_iff.mp hdC c).mp hc
   rcases hk12 with rfl | rfl
   ·
@@ -523,7 +502,7 @@ theorem frattini_qL_eq_bot_of_tC_ne_bot
         have := congrArg (fun z => t⁻¹ * z * t) h'
         simpa [mul_assoc] using this)
       have h3 : (⟨t * c * t⁻¹, h1⟩ : ↥C) = ⟨c, hc⟩ :=
-        eq_of_card_two hk2 (fun h' => h2 (congrArg Subtype.val h'))
+        eq_of_ne_one_of_card_two hk2 (fun h' => h2 (congrArg Subtype.val h'))
           (fun h' => hc1 (congrArg Subtype.val h'))
       have h4 : t * c * t⁻¹ = c := congrArg Subtype.val h3
       calc t * c = t * c * t⁻¹ * t := by group
@@ -563,7 +542,7 @@ theorem frattini_qL_eq_bot_of_tC_ne_bot
             _ = w⁻¹ * (u ^ n * w) := by rw [hc]
             _ = w⁻¹ * (w * z * w⁻¹ * w) := by rw [hn']
             _ = z := by group
-      obtain ⟨y, ⟨n, rfl⟩, w, hw, rfl⟩ := (B19Aux.mem_sup_iff_of_le_normalizer hWN).mp hx
+      obtain ⟨y, ⟨n, rfl⟩, w, hw, rfl⟩ := (SignalizerFunctorTheorem.McBride.Near.mem_sup_iff_mul_of_le_normalizer' hWN).mp hx
       have hwu : w * u = u * w := (huQc w (hCVQ hw)).symm
       have hc : Commute (u ^ n) w := Commute.zpow_left hwu.symm n
       have hun2 : (u ^ n) ^ 2 = 1 := by
@@ -584,7 +563,7 @@ theorem frattini_qL_eq_bot_of_tC_ne_bot
           (h.centralizer_vPlus h38 h39).2.1
         show x ∈ qL L T
         rw [← hcv]
-        exact ⟨(sup_le hQT (Hyp331.map_conj_le_of_le (hVQ.trans hQT)
+        exact ⟨(sup_le hQT (map_conj_le_of_le (hVQ.trans hQT)
           (Subgroup.inv_mem _ (h.DN hdD)))) hx.1,
           Subgroup.centralizer_le (SetLike.coe_subset_coe.mpr hVQ) hx.2⟩
       refine hC ⟨hdu, Subgroup.mem_centralizer_iff.mpr fun q hq => ?_⟩
@@ -602,7 +581,7 @@ theorem frattini_qL_eq_bot_of_tC_ne_bot
       rwa [conj_pow] at this
     have hdu2' : d * u ^ 2 * d⁻¹ = u ^ 2 := by
       have h1 : (⟨d * u ^ 2 * d⁻¹, hdu2⟩ : ↥C) = ⟨u ^ 2, hu2C'⟩ :=
-        eq_of_card_two hk2 (fun h' => hu21 (by
+        eq_of_ne_one_of_card_two hk2 (fun h' => hu21 (by
           have := congrArg Subtype.val h'
           have h2 : d * u ^ 2 * d⁻¹ = 1 := this
           have := congrArg (fun z => d⁻¹ * z * d) h2
@@ -616,7 +595,7 @@ theorem frattini_qL_eq_bot_of_tC_ne_bot
       by_cases hc1 : c = 1
       · exact Or.inl hc1
       · right
-        have := eq_of_card_two hk2 (x := (⟨c, hc⟩ : ↥C)) (y := ⟨u ^ 2, hu2C'⟩)
+        have := eq_of_ne_one_of_card_two hk2 (a := (⟨c, hc⟩ : ↥C)) (b := ⟨u ^ 2, hu2C'⟩)
           (fun h' => hc1 (congrArg Subtype.val h')) (fun h' => hu21 (congrArg Subtype.val h'))
         exact congrArg Subtype.val this
     constructor
@@ -656,7 +635,7 @@ theorem frattini_qL_eq_bot_of_tC_ne_bot
     have hmem : x ^ 2 ∈ C ⊓ CFSG.conjugate C d := by
       refine ⟨hx2C, ?_⟩
       show x ^ 2 ∈ C.map (MulAut.conj d⁻¹).toMonoidHom
-      rw [A38.mem_map_conj, inv_inv, h1]
+      rw [burnsideJ27_mem_map_conj, inv_inv, h1]
       exact hx2C
     rw [hTCd, Subgroup.mem_bot] at hmem
     exact hx2 hmem
@@ -677,13 +656,13 @@ theorem stmt3_3_31_of
   obtain ⟨hidx, hdS, -⟩ := hS G T M L D h hA6 hTL hTC d hdD hdM hdV
   have hF := h.frattini_qL_eq_bot_of_tC_ne_bot h38 h39 h27 hS hE4 hA6 hTL hTC hdD hdM hdV
   have hQe : IsElemAbelian 2 (qL L T) :=
-    isElemAbelian_of_frattini_eq_bot (CFSG.LieType.BorelTits.pCoreOf_isPGroup 2 _) hF
+    ComponentClassification.Asc76X.isElemAbelian_of_frattini_eq_bot (CFSG.LieType.BorelTits.pCoreOf_isPGroup 2 _) hF
   have hQT : qL L T ≤ T := pCoreOf_le_of_isSylowTwoOf h.toSetup331.isSylowTwoOf
   have hred := Hyp331.vPlus_reduced h.toSetup331
   have hVQ : vPlus L T ≤ qL L T := hred.1.trans inf_le_left
   have hdT : d ∈ Subgroup.normalizer (T : Set G) := h.DN hdD
   have hVdT : CFSG.conjugate (vPlus L T) d ≤ T :=
-    Hyp331.map_conj_le_of_le (hVQ.trans hQT) (Subgroup.inv_mem _ hdT)
+    map_conj_le_of_le (hVQ.trans hQT) (Subgroup.inv_mem _ hdT)
   have hST : qL L T ⊔ CFSG.conjugate (vPlus L T) d ≤ T := sup_le hQT hVdT
   have hCQ : T ⊓ Subgroup.centralizer (vPlus L T : Set G) = qL L T :=
     (h.centralizer_vPlus h38 h39).2.1

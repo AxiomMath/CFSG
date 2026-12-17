@@ -4,6 +4,8 @@ public import CFSG.Quasithin.Vol2.Ch3Sec3Lem338Fac
 public import CFSG.Assembly.RankThreeEvenDefs
 public import CFSG.Quasithin.EmptyFaithful.T1515C4Mod
 public import CFSG.Quasithin.Vol2.Ch10SecKGA318
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Shared.Mathlib.FieldTheory.Normal.Defs_7
 
 public section
 
@@ -18,8 +20,8 @@ theorem autOn_commute' {X Y V : Subgroup G}
     (hXY : ⁅X, Y⁆ ≤ Subgroup.centralizer (V : Set G)) :
     ∀ a ∈ autOn X V, ∀ b ∈ autOn Y V, a * b = b * a := by
   intro a ha b hb
-  obtain ⟨x, hx, rfl⟩ := CFSG.QuasithinUnique.Setup.mem_autOn_iff.mp ha
-  obtain ⟨y, hy, rfl⟩ := CFSG.QuasithinUnique.Setup.mem_autOn_iff.mp hb
+  obtain ⟨x, hx, rfl⟩ := CGT.PushingUpLit.BHS.mem_autOn_iff.mp ha
+  obtain ⟨y, hy, rfl⟩ := CGT.PushingUpLit.BHS.mem_autOn_iff.mp hb
   have hc : ((⁅x, y⁆ : Subgroup.normalizer (V : Set G)) : G) ∈
       Subgroup.centralizer (V : Set G) :=
     hXY (Subgroup.commutator_mem_commutator hx hy)
@@ -31,9 +33,9 @@ theorem two_pow_mem_autOn {N T V : Subgroup G} (hT : IsPGroup 2 ↥T)
     (hTN : T ≤ Subgroup.normalizer (N : Set G)) :
     ∀ x ∈ autOn (N ⊔ T) V, ∃ e : ℕ, x ^ 2 ^ e ∈ autOn N V := by
   intro x hx
-  obtain ⟨g, hg, rfl⟩ := CFSG.QuasithinUnique.Setup.mem_autOn_iff.mp hx
+  obtain ⟨g, hg, rfl⟩ := CGT.PushingUpLit.BHS.mem_autOn_iff.mp hx
   obtain ⟨e, he⟩ := InternalSec.two_of_sup hT hTN _ hg
-  refine ⟨e, CFSG.QuasithinUnique.Setup.mem_autOn_iff.mpr ⟨g ^ 2 ^ e, ?_, ?_⟩⟩
+  refine ⟨e, CGT.PushingUpLit.BHS.mem_autOn_iff.mpr ⟨g ^ 2 ^ e, ?_, ?_⟩⟩
   · simpa using he
   · rw [map_pow]
 
@@ -61,16 +63,16 @@ theorem le_ffJ_of_simple {W : Type} [CommGroup W] [Finite W]
   set J := ffJ X with hJdef
   have hJX : J ≤ X := B6.ffJ_le X
   have hXJ : X ≤ Subgroup.normalizer (J : Set (MulAut W)) := B6.le_normalizer_ffJ X
-  have hAJ : A ≤ J := B6.le_ffJ hA
+  have hAJ : A ≤ J := B19.le_ffJ hA
   have hK₂N : K₂ ≤ Subgroup.normalizer (K₁ : Set (MulAut W)) :=
-    Ch3Sec3.le_normalizer_of_commute hc
+    LocalAnalysis.WeakClosure81.W183K3.w183K3Dyn_le_normalizer_of_comm hc
   have hKN₁ : K₁ ⊔ K₂ ≤ Subgroup.normalizer (K₁ : Set (MulAut W)) :=
     sup_le Subgroup.le_normalizer hK₂N
   have hK₁K : K₁ ≤ K₁ ⊔ K₂ := le_sup_left
   have hK₁J : K₁ ≤ J := by
     rcases Ch3Sec3.le_or_commute_of_isSimpleGroup hs₁ hperf₁ ((hK₁K.trans hKX).trans hXJ)
         (((Subgroup.commutator_mono hK₁K hJX).trans
-          (Ch3Sec3.commutator_le_left_of_le_normalizer hXK)).trans hKN₁) with hle | hcomm
+          (commutator_le_left_of_le_normalizer hXK)).trans hKN₁) with hle | hcomm
     · exact hle
     · exfalso
       have hsJ : ∀ j ∈ J, s⁻¹ * j * s⁻¹⁻¹ ∈ J := fun j hj =>

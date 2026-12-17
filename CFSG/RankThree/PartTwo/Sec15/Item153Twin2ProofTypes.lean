@@ -9,6 +9,7 @@ import CFSG.RankThree.PartTwo.Sec13.Item13Sporadic
 import CFSG.RankThree.PartTwo.Sec19.Step1914Tri
 public import CFSG.RankThree.PartTwo.Sec15.Item153ClaimsL
 public import CFSG.RankThree.PartTwo.Sec15.Item153Twin2ProofTypesTools
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
 
 public section
 
@@ -74,7 +75,7 @@ theorem types_of_quot_equiv {A : Subgroup G} {LB : Subgroup G → Subgroup G} {Y
   have hne := Proof1515.pPrimeCore_ne_top_of_mem_scriptY4 hY4
   have hcardU : Nat.card U ∣ 1080 := by
     rcases hU with ⟨⟨φ⟩⟩ | ⟨g, hg, hker, h3⟩
-    · rw [Nat.card_congr φ.toEquiv, card_alternatingGroup_five]
+    · rw [Nat.card_congr φ.toEquiv, card_alternatingGroup_fin_five]
       norm_num
     · have hc := Subgroup.card_eq_card_quotient_mul_card_subgroup (Subgroup.center U)
       rw [← hker, Nat.card_congr (QuotientGroup.quotientKerEquivOfSurjective g hg).toEquiv,
@@ -211,7 +212,7 @@ theorem claim153TwinTypes_of
           Group.IsPerfect W → W ≠ ⊥ → W ≤ V₀ → Nat.card W = 60 := by
         intro W hW hWp hW1 hWV
         rw [eq_of_le_simple_factor hA5Z eV hW hWp hW1 hWV, Nat.card_congr eV.toEquiv,
-          card_alternatingGroup_five]
+          card_alternatingGroup_fin_five]
       rcases le_or_le_of_commutator_eq_bot hsup hcomm hψ₁ hk₁ (φ₁ := MonoidHom.id ↥U₀)
           Function.surjective_id (ψ₂ := MonoidHom.id (alternatingGroup (Fin 5)))
           Function.surjective_id (hid _) (φ₂ := eV.symm.toMonoidHom) eV.symm.surjective hU hUp
@@ -262,11 +263,11 @@ theorem claim153TwinTypes_of
       ⟨⟨ψ₁⟩, ⟨ψ₂⟩⟩ | ⟨⟨ψ₁⟩, ⟨ψ₂⟩⟩
     · have h1 := Nat.card_congr ψ₁.toEquiv
       have h2 := Nat.card_congr ψ₂.toEquiv
-      rw [hcU, hcard, ← hcV, h2, card_alternatingGroup_five, CFSG.Sporadic.J2.card_J2] at h1
+      rw [hcU, hcard, ← hcV, h2, card_alternatingGroup_fin_five, CFSG.Sporadic.J2.card_J2] at h1
       norm_num at h1
     · have h1 := Nat.card_congr ψ₁.toEquiv
       have h2 := Nat.card_congr ψ₂.toEquiv
-      rw [hcU, hcard, ← hcV, h2, card_alternatingGroup_five, CFSG.Sporadic.J2.card_J2] at h1
+      rw [hcU, hcard, ← hcV, h2, card_alternatingGroup_fin_five, CFSG.Sporadic.J2.card_J2] at h1
       norm_num at h1
   ·
     exact (h7 G A c L hR Y hY hE M hM hMY hAN h7').elim

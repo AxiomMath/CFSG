@@ -60,10 +60,10 @@ theorem item119_of_kType_M (h424 : Sec4.Item4_24M) (h45 : Sec4.Item4_5) {A : Sub
   have haC : a ∈ C := hAC haA
   obtain ⟨hYC, hY'⟩ := mem_thetaComponentsIn_iff.mp h.mem_thetaComponentsAt_Y
   have hC4 : SectionFourHyp C :=
-    hG.sectionFourHyp (centralizer_ne_top_of_simple hG.nonabelian ha1)
+    hG.sectionFourHyp (HardMathSupport.Solomon.LocalBalance.centralizer_ne_top_of_simple hG.nonabelian ha1)
   set A' := A.subgroupOf C with hA'def
   have hA'max : Maximal (fun B : Subgroup C => CFSG.Assembly.IsElemAbelian 3 B) A' :=
-    maximal_subgroupOf_of_le h.mem_partTwoF.2.1 hAe hAC
+    Sec13.RonanStep131b.maximal_subgroupOf_of_le h.mem_partTwoF.2.1 hAe hAC
   have h27 : Nat.card A' = 27 := by
     rw [Nat.card_congr (Subgroup.subgroupOfEquivOfLe hAC).toEquiv, h.card_eq]
   have hEF : partTwoE C = partTwoF C :=
@@ -79,7 +79,7 @@ theorem item119_of_kType_M (h424 : Sec4.Item4_24M) (h45 : Sec4.Item4_5) {A : Sub
   have hθ : ∀ w : C, w ∈ (aschbacherSolvableCore 3 L').map L'.subtype ↔
       (w : G) ∈ inSubgroup (aschbacherSolvableCore 3) Y := by
     intro w
-    have e1 := inSubgroup_theta_map_subtype_sub L'
+    have e1 := Sec21.inSubgroup_theta_map_subtype L'
     rw [hLmap] at e1
     rw [e1]
     constructor

@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.Vol2.Ch12Sec1Lem1HeA
 public import CFSG.Quasithin.Vol2.Ch12Sec1Swap
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
 
 public section
 
@@ -106,7 +107,7 @@ theorem EQ_apply (hYK : Y ≤ K) (hWY : W ≤ Y) (hWC : W ⊓ Subgroup.centraliz
   ρ := ρQ hYK hWY C
   le := by
     rintro _ ⟨y, rfl⟩
-    refine Sec121Swap.mem_normalizer_of_conj_mem fun x hx => ?_
+    refine mem_normalizer_of_forall_conj_mem fun x hx => ?_
     obtain ⟨w, rfl⟩ := hx
     refine ⟨⟨(y : G) * w * (y : G)⁻¹, C.conj_mem y w.2⟩, ?_⟩
     simp only [toQ_apply, ← map_mul, ← map_inv]
@@ -260,7 +261,7 @@ theorem heInspCfg_of [Finite G] {K Y W₁ W₂ : Subgroup G} {t : G} (hYK : Y �
       intro h2
       exact hRK.2.2 (h2.trans (Subgroup.index_map_dvd _ (QuotientGroup.mk'_surjective _)))
     · rintro _ ⟨r, rfl⟩
-      refine Sec121Swap.mem_normalizer_of_conj_mem fun x hx => ?_
+      refine mem_normalizer_of_forall_conj_mem fun x hx => ?_
       obtain ⟨y, rfl⟩ := hx
       refine ⟨⟨r * y * r⁻¹, (Subgroup.mem_normalizer_iff.mp (hRY r.2) y).mp y.2⟩, ?_⟩
       simp only [toQ_apply, ← map_mul, ← map_inv]

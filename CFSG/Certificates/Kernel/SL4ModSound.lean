@@ -3,6 +3,7 @@ module
 public import CFSG.LargeExtraspecial.SL4ModHecke
 public import CFSG.LargeExtraspecial.SL4ModEmbed
 public import Certificates.Data.Kernel.SL4ModCerts
+import CFSG.Init.Data.List.BasicAux
 
 public section
 
@@ -16,13 +17,8 @@ open Module Native CFSG.Sporadic.SmallF2.Native
   ∀ j < 3, ∃ d : CosetData, checkTau j d = true ∧ ∀ i < 3, ∃ od : OrbData,
     checkOrb d i od = true ∧ ∀ c < 128, c ≠ 0 → ∃ cert, valid d.tau (expand od c) cert = true
 
-theorem getElem!_eq_toList_getD {α : Type} [Inhabited α] (a : Array α) (i : ℕ) :
-    a[i]! = a.toList.getD i default := by
-  rw [List.getD_eq_getElem?_getD, Array.getElem?_toList, getElem!_def]
-  cases a[i]? <;> rfl
-
 theorem tabL_getD (taus : Array (Array ℕ)) (s : ℕ) : (tabL taus).getD s [] = taus[s]!.toList := by
-  rw [tabL, getElem!_eq_toList_getD]
+  rw [tabL, arr_getD]
   exact List.getD_map _ _ _
 
 theorem bitsGo_eq (g : ℕ → Bool) : ∀ (t : List ℕ) (k acc : ℕ), bitsGo g t k acc =
@@ -59,17 +55,17 @@ theorem xorGo_eq : ∀ (m : ℕ) (L : List ℕ) (acc : ℕ), xorGo m L acc =
 
 theorem actV_eq (t : Array ℕ) (x : ℕ) : actV t x = actVL t.toList x := by
   rw [actVL, bitsL_eq, actV]
-  simp only [getElem!_eq_toList_getD]
+  simp only [arr_getD]
   rfl
 
 theorem expand_eq (od : OrbData) (c : ℕ) : expand od c = expandL od.lab.toList c := by
   rw [expandL, bitsL_eq, expand]
-  simp only [getElem!_eq_toList_getD]
+  simp only [arr_getD]
   rfl
 
 theorem xorSel_eq (mask : ℕ) (L : Array ℕ) : xorSel mask L = xorSelL mask L.toList := by
   rw [xorSelL, xorGo_eq, xorSel, Array.length_toList]
-  simp only [getElem!_eq_toList_getD]
+  simp only [arr_getD]
   rfl
 
 theorem inSpan_eq (x : ℕ) (B : Array ℕ) : inSpan x B = inSpanL x B.toList := by
@@ -81,13 +77,13 @@ theorem indep9_eq (L : Array ℕ) : indep9 L = indep9L L.toList := by
 theorem derivOK_eq (taus : Array (Array ℕ)) (m : ℕ) (L : Array ℕ) (src : Array (ℕ × ℕ)) :
     derivOK taus m L src = derivOKL (tabL taus) m L.toList src.toList := by
   simp only [derivOK, derivOKL, actV_eq, tabL_getD, Array.length_toList]
-  simp only [getElem!_eq_toList_getD]
+  simp only [arr_getD]
   rfl
 
 theorem closedOK_eq (taus : Array (Array ℕ)) (B : Array ℕ) :
     closedOK taus B = closedOKL (tabL taus) B.toList := by
   simp only [closedOK, closedOKL, actV_eq, inSpan_eq, tabL_getD, Array.length_toList]
-  simp only [getElem!_eq_toList_getD]
+  simp only [arr_getD]
   rfl
 
 theorem validL_eq (taus : Array (Array ℕ)) (m : ℕ) (c : SpinCert) :

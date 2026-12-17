@@ -116,3 +116,15 @@ theorem exists_eq_unit_of_two_le_finrank {R : QuadraticForm (ZMod 3) V} (hR : R.
 end Forms
 
 end CFSG.OddStandard.SmallF3.Omega
+
+end
+
+namespace CFSG.OddStandard.SmallF3.Omega
+open QuadraticMap
+variable {V : Type} [AddCommGroup V] [Module (ZMod 3) V] [FiniteDimensional (ZMod 3) V] {Q : QuadraticForm (ZMod 3) V}
+
+public lemma aux_quadSign_restrict_congr {A B : Submodule (ZMod 3) V} (h : A = B) :
+    quadSign (Q.restrict A) = quadSign (Q.restrict B) := by
+  rw [h]
+
+end CFSG.OddStandard.SmallF3.Omega

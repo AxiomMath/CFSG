@@ -9,6 +9,8 @@ public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Section17.ImageOTwoQuotN
 public import CFSG.GroupTheory.PermutesConjSupNoncyclic
 public import CFSG.GroupTheory.PermutesPullback
 public import CFSG.Quasithin.H13.L32NLem1444d
+import CFSG.Shared.Adapters.StatedPSLTwo
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -96,7 +98,7 @@ theorem imageOTwoQuot_not_le_center_of_not_le_O2Z {D : Data G} {L X : Subgroup G
     rw [map_commutatorElement, map_commutatorElement]
     rfl
   have hmemLL : (⁅aL, bL⁆ : ↥L) ∈ CFSG.pCore 2 ↥L := by
-    rw [CFSG.Quasithin.C2Six.mem_pCore_two_iff, hcommEq]
+    rw [H13.KGFFZ.mem_pCore_iff', hcommEq]
     exact hmemL'
   have hq1 : (QuotientGroup.mk (⁅aL, bL⁆ : ↥L) : Bar2 L) = 1 :=
     (QuotientGroup.eq_one_iff _).mpr hmemLL
@@ -262,9 +264,9 @@ theorem image_bar2_eq_top_of_formations (D : Data G) {L : Subgroup G} (h7 : IsL2
     CFSG.Blueprint.LieModel.isSimpleGroup_psl_two hmodel
   have hLN : L ≤ L ⊔ D.T := le_sup_left
   have hsub' : (L.subgroupOf (L ⊔ D.T)).IsSubnormal :=
-    (CFSG.Quasithin.isSubnormal_iff_subgroupOf hLN).mp hsub
+    (IsSubnormal.iff_subgroupOf hLN).mp hsub
   have hsubTop : CFSG.Open.IsSubnormal (L.subgroupOf (L ⊔ D.T)) ⊤ :=
-    CFSG.Quasithin.A3.subnormal_top_iff.mpr hsub'
+    IsSubnormal.top_iff.mpr hsub'
   have hPsubTop : CFSG.Open.IsSubnormal
       ((L.subgroupOf (L ⊔ D.T)).map
         (QuotientGroup.mk' (CFSG.pCore 2 ↥(L ⊔ D.T)))) ⊤ :=
@@ -273,7 +275,7 @@ theorem image_bar2_eq_top_of_formations (D : Data G) {L : Subgroup G} (h7 : IsL2
   have hPsub : Subgroup.IsSubnormal
       ((L.subgroupOf (L ⊔ D.T)).map
         (QuotientGroup.mk' (CFSG.pCore 2 ↥(L ⊔ D.T)))) :=
-    CFSG.Quasithin.A3.subnormal_top_iff.mp hPsubTop
+    IsSubnormal.top_iff.mp hPsubTop
   rcases Subgroup.IsSubnormal.eq_bot_or_top_of_isSimpleGroup hsimple hPsub with hP | hP
   · exfalso
     have hLleQ : L.subgroupOf (L ⊔ D.T) ≤ (QuotientGroup.mk'

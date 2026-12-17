@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.SeitzReduction.E6PilotStep3Lift
 public import CFSG.LocalAnalysis.SeitzReduction.E6PilotAlignField
 public import CFSG.LocalAnalysis.SeitzReduction.E6PilotCoverBasic
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.Tactic.Group_2
 
 public section
 
@@ -202,8 +204,8 @@ theorem FieldNeighbourCover.map_pieceCore {N : E6Neighbour} (h : FieldNeighbourC
     obtain ⟨b', hb', hzb⟩ := hmove b t ht hb
     have hab : ⁅a', b'⁆ = ⁅a, b⁆ := by
       rw [show a' = a * (a⁻¹ * a') by group, show b' = b * (b⁻¹ * b') by group,
-        commutatorElement_mul_left_of_mem_center hza,
-        commutatorElement_mul_right_of_mem_center hzb]
+        StandardType.TwoLocalAt.commutatorElement_mul_center_left hza,
+        StandardType.TwoLocalAt.commutatorElement_mul_center_right hzb]
     have h1 : t * ((⁅a, b⁆ : E) : G) * t⁻¹ = ((⁅a, b⁆ : E) : G) := by
       calc t * ((⁅a, b⁆ : E) : G) * t⁻¹ = ⁅t * (a : G) * t⁻¹, t * (b : G) * t⁻¹⁆ := by
             change t * ⁅(a : G), (b : G)⁆ * t⁻¹ = _

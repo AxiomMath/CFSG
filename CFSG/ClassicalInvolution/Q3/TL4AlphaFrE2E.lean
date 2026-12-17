@@ -2,6 +2,8 @@ module
 
 public import CFSG.ClassicalInvolution.Q3.TL4AlphaFrE2D
 public import CFSG.ClassicalInvolution.Q3.TL4D1ME8C
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Shared.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Card_2
 
 public section
 
@@ -10,7 +12,7 @@ namespace CFSG.ClassicalInvolution.Q3.TL4.AlphaFr.E2E
 open Matrix
 open CFSG CFSG.Open CFSG.ClassicalInvolution CFSG.ClassicalInvolution.Generic
 open CFSG.ClassicalInvolution.Asc77 CFSG.ClassicalInvolution.Disconnected.AschTight
-open CFSG.ClassicalInvolution.Q3.TC.Thin (E8Struct comm_of_sq)
+open CFSG.ClassicalInvolution.Q3.TC.Thin (E8Struct)
 
 @[expose] def stab3 (a : Fin 3 → ZMod 2) : Subgroup (SpecialLinearGroup (Fin 3) (ZMod 2)) where
   carrier := {M | M.1 *ᵥ a = a}
@@ -57,7 +59,7 @@ theorem stab3_sup_eq_top {a b : Fin 3 → ZMod 2} (ha : a ≠ 0) (hb : b ≠ 0) 
     rwa [h24] at this
   have hdvd' : Nat.card ↥(stab3 a ⊔ stab3 b) ∣ 24 * 7 := by
     have := Subgroup.card_subgroup_dvd_card (stab3 a ⊔ stab3 b)
-    rwa [card_sl3Two] at this
+    rwa [Quasithin.E9P2.FinL3.card_sl3] at this
   have hne : Nat.card ↥(stab3 a ⊔ stab3 b) ≠ 24 := by
     intro h
     obtain ⟨M, hMb, hMa⟩ := exists_mem_stab3_not_mem a b ha hb hab
@@ -71,7 +73,7 @@ theorem stab3_sup_eq_top {a b : Fin 3 → ZMod 2} (ha : a ≠ 0) (hb : b ≠ 0) 
   have hk7 : k ∣ 7 := Nat.dvd_of_mul_dvd_mul_left (by norm_num) hdvd'
   rcases (Nat.dvd_prime (by norm_num : Nat.Prime 7)).mp hk7 with rfl | rfl
   · exact (hne (by norm_num)).elim
-  · exact Subgroup.eq_top_of_card_eq _ (by rw [hk, card_sl3Two])
+  · exact Subgroup.eq_top_of_card_eq _ (by rw [hk, Quasithin.E9P2.FinL3.card_sl3])
 
 variable {Y : Type} [Group Y] [Finite Y]
 
@@ -110,7 +112,7 @@ theorem centralizer_sup_eq_top_of_e8 {E : Subgroup Y} (hE : E8Struct ⊤ E) {a b
   have hkE : (y' : Y)⁻¹ * y ∈ E := Subgroup.mem_subgroupOf.mp hk
   have hkC : (y' : Y)⁻¹ * y ∈ Subgroup.centralizer ({a} : Set Y) := by
     rw [Subgroup.mem_centralizer_singleton_iff]
-    exact comm_of_sq hE.sq hkE ha
+    exact four_comm hE.sq hkE ha
   have := Subgroup.mul_mem _ (Subgroup.mem_subgroupOf.mp hy') (Subgroup.mem_sup_left hkC)
   rwa [mul_inv_cancel_left] at this
 

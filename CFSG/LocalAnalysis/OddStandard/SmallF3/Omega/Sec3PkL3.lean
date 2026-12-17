@@ -4,6 +4,8 @@ public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec3PkAbs
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec2OddCoreL3U3
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec2Pocket
 public import CFSG.ClassicalInvolution.Orders.Classical
+import CFSG.Mathlib.Algebra.Ring.Parity
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -28,7 +30,7 @@ theorem nonempty_centralizer_equiv_gl2_of_lieModel_psl33 {Y : Type} [Group Y] [F
     ivk_4_1a_L3 Y 3 1 Nat.prime_three (by norm_num) hLn z hz
   have hF3 : Nat.card F' = 3 := by rw [hF'card]; norm_num
   have hNbot : N = ⊥ := le_bot_iff.mp
-    ((oddCore_gl2_eq_bot F' hF3) ▸ le_oddCore_of_normal hN (odd_of_card_one_or_three hNcard))
+    ((oddCore_gl2_eq_bot F' hF3) ▸ le_oddCore_of_normal hN (odd_card_N hNcard))
   exact ⟨(e'.trans ((QuotientGroup.quotientMulEquivOfEq hNbot).trans
     QuotientGroup.quotientBot)).trans (glTwoEquivZMod3 F' hF3).symm⟩
 
@@ -36,7 +38,7 @@ theorem isI4PlusIn_top_of_lieModel_psl33 {Y : Type} [Group Y] [Finite Y]
     (h : LieModel Y .PSL 3 3 1) {z : Y} (hz : orderOf z = 2) :
     IsI4PlusIn (⊤ : Subgroup Y) z := by
   obtain ⟨ψ⟩ := nonempty_centralizer_equiv_gl2_of_lieModel_psl33 h hz
-  have hz0 : (⟨z, mem_centralizer_self z⟩ : ↥(centralizer ({z} : Set Y))) ^ 2 = 1 :=
+  have hz0 : (⟨z, self_mem_centralizer z⟩ : ↥(centralizer ({z} : Set Y))) ^ 2 = 1 :=
     Subtype.ext (by simpa [hz] using pow_orderOf_eq_one z)
   refine isI4PlusIn_top_of_centralizer_equiv hz ψ
     (Matrix.GeneralLinearGroup.det : GL (Fin 2) (ZMod 3) →* (ZMod 3)ˣ).ker ?_ ?_

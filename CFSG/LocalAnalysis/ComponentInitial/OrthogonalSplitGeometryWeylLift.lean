@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.ComponentInitial.OrthogonalSplitGeometryMonomial
 public import CFSG.LocalAnalysis.ComponentInitial.OrthogonalSplitGeometryWeyl
+import CFSG.Mathlib.Data.Fin.Basic
 
 public section
 
@@ -207,7 +208,7 @@ theorem nuMono_weylElt (i : Fin r) :
     nuMono r K ⟨weylElt r K i, weylElt_mem_monoAut hr i⟩ = simpleRefl r i := by
   obtain ⟨a, b, hab, hw, h⟩ := exists_weylElt_autMat (K := K) hr i
   refine LinearEquiv.toLinearMap_injective (linearMap_ext_eps fun j => ?_)
-  rw [LinearEquiv.coe_coe, LinearEquiv.coe_coe, ← coordWt_inl, nuMono_coordWt,
+  rw [LinearEquiv.coe_toLinearMap, LinearEquiv.coe_toLinearMap, ← coordWt_inl, nuMono_coordWt,
     monoPermFun_weylElt hr i h, coordWt_swap_mul_swap hab, hw, coordWt_inl, simpleRefl_eps_eq hr]
 
 omit hr in

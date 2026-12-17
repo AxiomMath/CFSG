@@ -250,3 +250,32 @@ theorem exists_hyperplane (hV : ∀ v : V, v ^ 2 = 1) (M : Subgroup V) {c : V} (
     exact Subgroup.mul_mem_sup hn (Subgroup.zpow_mem_zpowers c k)
 
 end CFSG.Quasithin.B3
+
+end
+
+namespace CFSG.Quasithin.B3
+
+public theorem exists_section {M W : Type*} [CommGroup M] [CommGroup W] (hM2 : ∀ m : M, m ^ 2 = 1)
+    (π : M →* W) (hπ : Function.Surjective π) : ∃ σ : W →* M, ∀ w, π (σ w) = w := by
+  obtain ⟨S, hS1, hS2⟩ := exists_complement hM2 π.ker
+  have hinj : Function.Injective (π.comp S.subtype) := by
+    rw [injective_iff_map_eq_one]
+    intro s hs
+    have h1 : (s : M) ∈ π.ker ⊓ S := ⟨hs, s.2⟩
+    rw [hS1, Subgroup.mem_bot] at h1
+    exact Subtype.ext h1
+  have hsurj : Function.Surjective (π.comp S.subtype) := by
+    intro w
+    obtain ⟨m, rfl⟩ := hπ w
+    have hm : m ∈ π.ker ⊔ S := by rw [hS2]; exact Subgroup.mem_top m
+    obtain ⟨k, hk, s, hs, rfl⟩ := Subgroup.mem_sup.1 hm
+    refine ⟨⟨s, hs⟩, ?_⟩
+    show π s = π (k * s)
+    rw [map_mul, MonoidHom.mem_ker.1 hk, one_mul]
+  let e : ↥S ≃* W := MulEquiv.ofBijective (π.comp S.subtype) ⟨hinj, hsurj⟩
+  refine ⟨S.subtype.comp e.symm.toMonoidHom, fun w => ?_⟩
+  show π ((e.symm w : ↥S) : M) = w
+  have := e.apply_symm_apply w
+  exact this
+
+end CFSG.Quasithin.B3

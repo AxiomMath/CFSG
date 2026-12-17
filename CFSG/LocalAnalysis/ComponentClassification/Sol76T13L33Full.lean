@@ -1,6 +1,15 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentClassification.Sol76T13L315a
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Pointwise
+import CFSG.Shared.Mathlib.FieldTheory.Normal.Defs_2
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.Tactic.Group_2
 
 public section
 
@@ -11,21 +20,14 @@ open CFSG Subgroup CFSG.ComponentClassification.FooteLit CFSG.ComponentClassific
 
 variable {G : Type} [Group G] [Finite G] {𝒜 : Thm13Ambient}
 
-omit [Finite G] in
-theorem le_normalizer_inf' {A B X : Subgroup G} (hA : X ≤ normalizer (A : Set G))
-    (hB : X ≤ normalizer (B : Set G)) : X ≤ normalizer ((A ⊓ B : Subgroup G) : Set G) := by
-  intro x hx
-  refine mem_normalizer_iff.mpr fun y => ?_
-  exact and_congr (mem_normalizer_iff.mp (hA hx) y) (mem_normalizer_iff.mp (hB hx) y)
-
 theorem exists_commute_mem_coset {J : Subgroup G} {b : G} (hbN : b ∈ normalizer (J : Set G))
     (hb2 : orderOf b = 2) {j : G} (hj : j ∈ J) (hjb : b * j * b⁻¹ * j⁻¹ ∈ oddCoreIn J) :
     ∃ c ∈ J, c * b = b * c ∧ c * j⁻¹ ∈ oddCoreIn J := by
   classical
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   set Y := J ⊔ zpowers b with hY
-  set bY : ↥Y := ⟨b, mem_sup_right (mem_zpowers b)⟩ with hbY
-  set jY : ↥Y := ⟨j, mem_sup_left hj⟩ with hjY
+  set bY : ↥Y := ⟨b, Subgroup.mem_sup_right (mem_zpowers b)⟩ with hbY
+  set jY : ↥Y := ⟨j, Subgroup.mem_sup_left hj⟩ with hjY
   set A := zpowers bY with hA
   have hbY2 : orderOf bY = 2 := by rw [← orderOf_coe]; exact hb2
   have hA2 : IsPGroup 2 ↥A := IsPGroup.of_card (n := 1) (by rw [Nat.card_zpowers, hbY2, pow_one])
@@ -91,7 +93,7 @@ theorem le_sup_coreActionKernel_of_card {J K : Subgroup G} (hKq : IsQuasisimple 
   have hle : K ⊔ Q ≤ J ⊔ Q := sup_le hKJQ le_sup_right
   have hKZ : Q.subgroupOf K ≤ center ↥K := by
     have hn : (Q.subgroupOf K).Normal := Subgroup.normal_subgroupOf_of_le_normalizer hKQ
-    rcases LocalAnalysis.ComponentInitial.quasisimple_subnormal_subgroups hKq hn.isSubnormal with
+    rcases Monster.B.CTIB.subnormal_eq_top_or_le_center hKq hn.isSubnormal with
       h | h
     · exfalso
       apply hmove
@@ -181,8 +183,8 @@ theorem sup_oddCoreIn_eq_of_forall_coreActionKernel {B J : Subgroup G} (hBJ : B 
     obtain ⟨k₂, hk₂B, hk₂⟩ := hsurj m₂
     have e₁ : π₂ m₁ = π₂ k₁ * π₂ (k₁⁻¹ * m₁) := by rw [← map_mul, mul_inv_cancel_left]
     have e₂ : π₂ m₂ = π₂ k₂ * π₂ (k₂⁻¹ * m₂) := by rw [← map_mul, mul_inv_cancel_left]
-    rw [e₁, e₂, commutatorElement_mul_mem_center_right (hZc _ hk₂),
-      commutatorElement_mul_mem_center_left (hZc _ hk₁), commutatorElement_def]
+    rw [e₁, e₂, StandardType.TwoLocalAt.commutatorElement_mul_center_right (hZc _ hk₂),
+      StandardType.TwoLocalAt.commutatorElement_mul_center_left (hZc _ hk₁), commutatorElement_def]
     exact mul_mem (mul_mem (mul_mem (hmemB k₁ hk₁B) (hmemB k₂ hk₂B)) (inv_mem (hmemB k₁ hk₁B)))
       (inv_mem (hmemB k₂ hk₂B))
   have htop : B.subgroupOf J ⊔ pPrimeCore 2 ↥J = ⊤ := by
@@ -212,7 +214,7 @@ theorem lemma33CentralInputFor_of_steps (h32 : Lemma32InputFor 𝒜) (h315a : Le
       exact hK
     exact h.1
   have hKq : IsQuasisimple ↥K := isQuasisimple_of_mem_kStarComponents h315a hG hN hK
-  have hKperf : ⁅K, K⁆ = K := UnbalancedCorr.commutator_eq_of_isPComponent hK.1.1 hK.1.2
+  have hKperf : ⁅K, K⁆ = K := GH74.GLS.Stage2.Final.Thm6.L2011.perfect_of_pCompIn hK.1.1 hK.1.2
   have hKD : K ≤ D := le_iSup₂_of_le K hK le_rfl
   have hKMle : K ≤ M := hKD.trans le_normalizer
   have hOK : oddCoreIn K ≤ centralizer (K : Set G) :=
@@ -226,8 +228,8 @@ theorem lemma33CentralInputFor_of_steps (h32 : Lemma32InputFor 𝒜) (h315a : Le
     intro y
     exact Subtype.ext ((mem_centralizer_iff.mp (hOK hx')) y y.2)
   have hKL : K ≤ La :=
-    (le_solomonKStarOf_centralizer hK.1 hK.2 (isPGroup_zpowers_of_orderOf_eq_two ha)
-      (ne_one_of_orderOf_eq_two ha) haK).trans (solomonKStarOf_le_twoLayerIn Ca)
+    (le_solomonKStarOf_centralizer hK.1 hK.2 (isPGroup_zpowers_of_two ha)
+      (OddStandard.Solomon75.sca_ne_one ha) haK).trans (solomonKStarOf_le_twoLayerIn Ca)
   have haQ : a ∈ coreActionKernel K :=
     Sol78.mem_coreActionKernel_of_commute fun k hk => mem_centralizer_singleton_iff.mp (haK hk)
   have hOCa : oddCoreIn Ca ≤ M :=
@@ -245,7 +247,7 @@ theorem lemma33CentralInputFor_of_steps (h32 : Lemma32InputFor 𝒜) (h315a : Le
     have hmove : ¬ K ≤ coreActionKernel J := by
       rw [← hKtl]
       exact hJ.2
-    have hJperf : ⁅J, J⁆ = J := UnbalancedCorr.commutator_eq_of_isPComponent hJC.1 hJC.2
+    have hJperf : ⁅J, J⁆ = J := GH74.GLS.Stage2.Final.Thm6.L2011.perfect_of_pCompIn hJC.1 hJC.2
     have hequiv := solomonEquiv_of_not_le_coreActionKernel ha hK.1 hK.2.1 haK hKL hJC hmove
     obtain ⟨e⟩ := nonempty_fusionZStar_equiv_of_reflTransGen hequiv.2
     have hcard : Nat.card (↥J ⧸ Open.fusionZStar ↥J) = Nat.card (↥K ⧸ center ↥K) := by
@@ -272,7 +274,7 @@ theorem lemma33CentralInputFor_of_steps (h32 : Lemma32InputFor 𝒜) (h315a : Le
       have hbQJ : b ∈ Q ⊔ J := by
         rw [sup_comm]
         exact hKJQ hb
-      obtain ⟨q, hqQ, j, hj, hbqj⟩ := exists_mul_of_mem_sup_normalizer hJQ hbQJ
+      obtain ⟨q, hqQ, j, hj, hbqj⟩ := Quasithin.SBd8.mem_sup_of_le_normalizer hJQ hbQJ
       have hqO : q ∈ normalizer (oddCoreIn J : Set G) :=
         mem_normalizer_iff_map_conj_eq.mpr (map_conj_oddCoreIn hqQ.1)
       have hfix : b * j * b⁻¹ * j⁻¹ ∈ oddCoreIn J := by
@@ -288,15 +290,15 @@ theorem lemma33CentralInputFor_of_steps (h32 : Lemma32InputFor 𝒜) (h315a : Le
         have h1 := mul_mem (inv_mem (hOJM hcO)) hcM
         rwa [mul_inv_rev, inv_inv, inv_mul_cancel_right] at h1
       rw [hbqj]
-      exact mul_mem (mem_sup_left hqQ) (mem_sup_right ⟨hj, hjM⟩)
+      exact mul_mem (Subgroup.mem_sup_left hqQ) (Subgroup.mem_sup_right ⟨hj, hjM⟩)
     have hKQJM : K ≤ Q ⊔ (J ⊓ M) :=
       le_of_forall_involution le_rfl (sup_eq_left.mpr (map_subtype_le _)) hKres hKq' hnc
-        (le_normalizer_sup hKQ (le_normalizer_inf' hKJ (hKMle.trans le_normalizer))) hinv
+        (le_normalizer_sup_of hKQ (le_normalizer_inf_of hKJ (hKMle.trans le_normalizer))) hinv
     have hJQJM : J ≤ Q ⊔ (J ⊓ M) := hJKQ.trans (sup_le hKQJM le_sup_left)
     have hdec : ∀ j ∈ J, ∃ b ∈ J ⊓ M, b⁻¹ * j ∈ Q := by
       intro j hj
       obtain ⟨q, hqQ, y, hy, hjqy⟩ :=
-        exists_mul_of_mem_sup_normalizer (inf_le_left.trans hJQ) (hJQJM (inv_mem hj))
+        Quasithin.SBd8.mem_sup_of_le_normalizer (inf_le_left.trans hJQ) (hJQJM (inv_mem hj))
       refine ⟨y⁻¹, inv_mem hy, ?_⟩
       have hj' : j = (q * y)⁻¹ := by rw [← hjqy, inv_inv]
       rw [hj', show y⁻¹⁻¹ * (q * y)⁻¹ = q⁻¹ by group]

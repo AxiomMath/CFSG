@@ -4,6 +4,7 @@ public import CFSG.RankThree.PartTwo.Sec13.K135OutP
 public import CFSG.LocalAnalysis.GLTheoremA.CatC.KDRank3SmallF3
 public import CFSG.LocalAnalysis.GLTheoremA.CatC.KD264LieInnGoodG2
 public import CFSG.LocalAnalysis.StandardType.ChevTwoLieModel
+import CFSG.Shared.Sporadic.Bridge.BBound
 
 public section
 

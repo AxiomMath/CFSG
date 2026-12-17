@@ -2,6 +2,9 @@ module
 
 public import CFSG.Quasithin.Vol2.Ch11SecO7a
 public import CFSG.Quasithin.Vol2.Ch11SecO7l
+import CFSG.Mathlib.Data.Nat.Prime.Defs
+import CFSG.Shared.Quasithin.Background.A3StructureDefs_11
+import CFSG.Shared.Quasithin.Background.A3StructureDefs_3
 
 public section
 
@@ -23,22 +26,22 @@ theorem list3_cases (h : List11_1_1Three X) (hA : ¬ A36Case4 X) (hE : ¬ IsSL2p
     fun N h1 h2 => h1 ▸ h2
   rcases h with h | h | ⟨p, hp, h5, h8, h⟩ | h | ⟨s, h | h⟩ | ⟨⟨e⟩⟩ | h | ⟨⟨e⟩⟩ | ⟨⟨e⟩⟩ |
     ⟨⟨e⟩⟩ | ⟨⟨e⟩⟩ | ⟨⟨e⟩⟩ | ⟨⟨e⟩⟩ | h | h
-  · exact Or.inr (hm _ (card_of_isAlt7 h) (by simp [list3Orders]))
-  · exact Or.inr (hm _ (card_of_isHatAlt7 h) (by simp [list3Orders]))
+  · exact Or.inr (hm _ (S146zX.card_isAlt_seven h) (by simp [list3Orders]))
+  · exact Or.inr (hm _ (H13.HatA7L.card_hatA7 h) (by simp [list3Orders]))
   · exact Or.inl ⟨p, hp, eleven_le_of_mod_five hp h5, h8, h⟩
   · exact Or.inr (hm 7800 (by rw [H13.NotLie.card_psl2 h]; norm_num) (by simp [list3Orders]))
   · cases s
     · exact Or.inr (hm _ (card_of_isSU35 h) (by simp [list3Orders]))
     · exact Or.inr (hm _ (card_of_isSL35 h) (by simp [list3Orders]))
   · cases s
-    · exact Or.inr (hm _ (card_of_isPSU35 h) (by simp [list3Orders]))
-    · exact Or.inr (hm _ (H13.NotLie.card_psl35 h) (by simp [list3Orders]))
+    · exact Or.inr (hm _ (Ch10.A312C.card_u35 h) (by simp [list3Orders]))
+    · exact Or.inr (hm _ (S146zX.card_isPSL_three_five h) (by simp [list3Orders]))
   · exact Or.inr (hm _ ((Nat.card_congr e.toEquiv).trans CFSG.Sporadic.Mathieu.card_M22)
       (by simp [list3Orders]))
   · exact Or.inr (hm 1330560 (by rw [SecA.C10KH.card_of_isHat h, show Nat.card
       (NativeSporadic.Carrier .M22) = 443520 from CFSG.Sporadic.Mathieu.card_M22])
       (by simp [list3Orders]))
-  · exact Or.inr (hm _ ((Nat.card_congr e.toEquiv).trans card_nativeM23_1522)
+  · exact Or.inr (hm _ ((Nat.card_congr e.toEquiv).trans Sporadic.Schreier.m23_card)
       (by simp [list3Orders]))
   · exact Or.inr (hm _ ((Nat.card_congr (e.trans CFSG.Sporadic.J1.nativeEquiv).toEquiv).trans
       CFSG.Sporadic.J1.card_J) (by simp [list3Orders]))
@@ -66,7 +69,7 @@ theorem list3_ge (h : List11_1_1Three X) (hA : ¬ A36Case4 X) (hE : ¬ IsSL2pE X
       have h12 : p ≠ 12 := by
         rintro rfl
         norm_num at hp
-      have := cube_sub_le (by norm_num : 1 ≤ 13) (show 13 ≤ p by omega)
+      have := ComponentClassification.UnbalancingLocal.cubeSub_le_cubeSub (by norm_num : 1 ≤ 13) (show 13 ≤ p by omega)
       norm_num at this
       omega
   · right

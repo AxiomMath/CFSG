@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenEightS1TwoCommonCfg2
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenC11Case2Red
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -10,41 +11,6 @@ namespace CFSG.LocalAnalysis.UniquenessCase.PartTwo
 open CFSG.Quasithin CFSG.Open Subgroup CFSG.LocalAnalysis.UniquenessCase.UC22
 
 variable {G : Type} [Group G] [Finite G]
-
-private theorem s16c11_v1_exists_mul_of_sup_eq_top {W : Type*} [CommGroup W] {Y Z : Subgroup W}
-    (h : Y ⊔ Z = ⊤) (w : W) : ∃ y ∈ Y, ∃ z ∈ Z, w = y * z := by
-  have hw : w ∈ Y ⊔ Z := h ▸ Subgroup.mem_top w
-  obtain ⟨y, hy, z, hz, hyz⟩ := Subgroup.mem_sup.1 hw
-  exact ⟨y, hy, z, hz, hyz.symm⟩
-
-private theorem s16c11_v1_eq_bot_of_invariant_complement {W : Type*} [CommGroup W]
-    {H : Subgroup (MulAut W)} {Y Z : Subgroup W}
-    (hZ : Z ≤ fixV H) (hcomm : commV H = ⊤) (hY : ∀ h ∈ H, ∀ y ∈ Y, h y ∈ Y)
-    (hsup : ∀ w, ∃ y ∈ Y, ∃ z ∈ Z, w = y * z) (hinf : Y ⊓ Z = ⊥) : Z = ⊥ := by
-  have hYtop : Y = ⊤ := by
-    rw [eq_top_iff, ← hcomm]
-    refine (closure_le _).2 ?_
-    rintro _ ⟨h, hh, w, rfl⟩
-    obtain ⟨y, hy, z, hz, rfl⟩ := hsup w
-    have e : h (y * z) * (y * z)⁻¹ = h y * y⁻¹ := by
-      rw [map_mul, hZ hz h hh]
-      group
-    rw [e]
-    exact mul_mem (hY h hh y hy) (inv_mem hy)
-  rwa [hYtop, top_inf_eq] at hinf
-
-private theorem s16c11_v1_kappa_ker (D : Data G) {V₀ V L : Subgroup G} (h : Hyp151 D V₀ V L)
-    (hV : IsElemAbelian 2 V) (w : Vtil V₀ V hV)
-    (hw : s15T7Kappa V₀ (v1Sub D.M V₀ V hV L) V hV (s15_Infra_le_v1Sub D.M V₀ V hV L) w = 1) :
-    w ∈ fixV (barSub V₀ V hV L) := by
-  obtain ⟨x, rfl⟩ := mkTil_surjective V₀ V hV w
-  have hx : x.val ∈ v1Sub D.M V₀ V hV L := by
-    have h1 : mkTil (v1Sub D.M V₀ V hV L) V hV x = 1 := hw
-    exact (QuotientGroup.eq_one_iff (N := modNull (v1Sub D.M V₀ V hV L) V hV) x).1 h1
-  have hmem : mkTil V₀ V hV x ∈ imgTil V₀ V hV (v1Sub D.M V₀ V hV L) :=
-    (mem_imgTil V₀ V hV _ _).2 ⟨x, hx, rfl⟩
-  have hfix := s15_Core_imgTil_v1Sub_le_fixV h (m := (1 : G)) D.M.one_mem
-  simpa only [conjSubgroup_one] using hfix hmem
 
 private theorem s16c11_v1_perm_orbit :
     ∀ σ : Equiv.Perm (Fin 3), σ ≠ 1 → σ ^ 3 = 1 →
@@ -182,16 +148,16 @@ theorem s16c11_v1_z_fpf (D : Data G) (hin : In10 D) (h1217 : R1217 D)
       rw [hx]
     have hκx : kappa x = 1 :=
       s16c11_v1_model_fpf F.sq hM hρkK hκ_ne hκ3 (kappa x) hfixκ
-    exact s16c11_v1_kappa_ker D hc.setting.hyp151 hV x hκx
+    exact s16e_twoLf_kappa_ker D hc.setting.hyp151 hV x hκx
   intro w hw
   have hZle : fixV (Subgroup.zpowers k) ≤ fixV (lBar ⊥ V hV L) := by
     intro x hx
-    exact hC x ((CFSG.Quasithin.mem_fixV_zpowers_iff).1 hx)
+    exact hC x ((Quasithin.mem_fixV_zpowers_iff_apply).1 hx)
   have hodd : Odd (Nat.card (Subgroup.zpowers k)) := by
     rw [Nat.card_zpowers, hk3]
     norm_num
   have hdec := CFSG.Quasithin.B1.coprime_decomp (V := Vtil ⊥ V hV)
-    (s15_Infra_vtil_sq_eq_one ⊥ V hV) (Y := Subgroup.zpowers k) hodd (M := ⊤)
+    (s15_LP_vtil_sq_eq_one ⊥ V hV) (Y := Subgroup.zpowers k) hodd (M := ⊤)
     (fun _ _ _ _ => Subgroup.mem_top _)
   simp only [top_inf_eq] at hdec
   have hY : ∀ h ∈ lBar ⊥ V hV L, ∀ y ∈ commSub ⊤ (Subgroup.zpowers k),
@@ -204,7 +170,7 @@ theorem s16c11_v1_z_fpf (D : Data G) (hin : In10 D) (h1217 : R1217 D)
       rw [MonoidHom.map_zpowers]
       change Subgroup.zpowers ((MulAut.conj g) k) = Subgroup.zpowers k
       rw [hconj_k]
-    have h2 := CFSG.Quasithin.Asc81c.commSub_map_conj (Subgroup.zpowers k) g
+    have h2 := s15_Infra_commSub_top_map_conj (Subgroup.zpowers k) g
     rw [hconj_g] at h2
     rw [h2]
     exact Subgroup.mem_map_of_mem g.toMonoidHom hy
@@ -219,7 +185,7 @@ theorem s16c11_v1_z_fpf (D : Data G) (hin : In10 D) (h1217 : R1217 D)
     exact hdec.2
   have hZbot : fixV (Subgroup.zpowers k) = ⊥ :=
     s16c11_v1_eq_bot_of_invariant_complement hZle hcomm hY hsup hinf
-  have hwZ : w ∈ fixV (Subgroup.zpowers k) := (CFSG.Quasithin.mem_fixV_zpowers_iff).2 hw
+  have hwZ : w ∈ fixV (Subgroup.zpowers k) := (Quasithin.mem_fixV_zpowers_iff_apply).2 hw
   rw [hZbot, Subgroup.mem_bot] at hwZ
   exact hwZ
 

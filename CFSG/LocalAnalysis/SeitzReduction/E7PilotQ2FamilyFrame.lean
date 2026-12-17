@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.SeitzReduction.E7PilotQ2FamilyTorus
+import CFSG.Mathlib.Order.Hom.PowersetCard
 
 public section
 
@@ -127,7 +128,7 @@ theorem sum_iform_root
         iform v (Pi.single f.node 1) *
           iform (Pi.single f.node 1 : Fin (Tag.rank .E7) → ℤ) (Pi.single i 1) := by
   have hv : ∀ b : Fin (Tag.rank .E7) → ℤ, iform v b = ∑ j, v j * iform b (Pi.single j 1) :=
-    fun b => by rw [iform_comm, F4Pilot.iform_eq_sum_mul_iform_single]
+    fun b => by rw [iform_comm, HardMathSupport.Foote.Coordinator.SplitFrame.DetectF4.iform_expand_right]
   have key : ∀ j : Fin (Tag.rank .E7), ∑ m : Fin 6, v j * iform (f.root m) (Pi.single j 1) *
       iform (f.root m) (Pi.single i 1) =
         2 * (v j * iform (Pi.single i 1 : Fin (Tag.rank .E7) → ℤ) (Pi.single j 1)) -
@@ -170,7 +171,7 @@ theorem conj_eq_of_forall_mem_centralizer
       rootDiagUnit .E7 a * g * (rootDiagUnit .E7 a)⁻¹ = g := by
   rintro a ⟨δ, -, hδJ, c, -, rfl⟩
   have hδ0 : iform δ (Pi.single f.node 1) = 0 := hδJ f.node (Finset.mem_singleton_self _)
-  rw [f.corootTuple_eq_prod hδ0 (E8Pilot.pow_three_eq_one_of_natCard_eq_four hK c)]
+  rw [f.corootTuple_eq_prod hδ0 (pow_three_eq_one_of_natCard_eq_four hK c)]
   have hmem : (∏ m : Fin 6,
       corootTuple (f.root m) (c ^ (2 * iform δ (f.root m)))) ∈
         (centralizer ({g} : Set (ModGL .E7 K))).comap (rootDiagUnitHom .E7 K) := by
@@ -233,7 +234,7 @@ theorem perfectCore_levi_inf_frame_eq [Finite k] [Finite K] [CharP K 2]
     have hPlevi : P ≤ rootSpan .E7 K (orthRoots (f.nbr i).root) := by
       rw [← map_subtype_levi]
       exact hPH.trans inf_le_left
-    have hPC : P ≤ adjointGroup .E7 K := hPlevi.trans (EPilot.rootSpan_le_adjointGroup' _)
+    have hPC : P ≤ adjointGroup .E7 K := hPlevi.trans (HardMathSupport.Timmesfeld.LangTorus.outer_rootSpan_le_adjoint _)
     have hcent : ∀ g ∈ P, ∀ (m : Fin 6) (c : Kˣ), g ∈ centralizer
         ({(rootDiagUnit .E7 (corootTuple (f.root m) c))} : Set (ModGL .E7 K)) := by
       intro g hg m c

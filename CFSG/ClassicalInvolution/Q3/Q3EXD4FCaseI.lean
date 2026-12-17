@@ -23,31 +23,6 @@ section Aux
 
 variable {G : Type} [Group G] {ι : Type} {Ω : Set (Subgroup G)}
 
-theorem range_hom_normal3 {X : Type} [Group X] {Φ : Set (Subgroup X)}
-    (D : LieSystemData3 ι X Φ) (i : ι) : ((D.hom i).range).Normal := by
-  have key : ∀ g ∈ (⨆ k, (D.hom k).range : Subgroup X), ∀ n ∈ (D.hom i).range,
-      g * n * g⁻¹ ∈ (D.hom i).range := by
-    intro g hg
-    induction hg using Subgroup.iSup_induction' with
-    | hp k y hy =>
-      intro n hn
-      by_cases hki : k = i
-      · subst hki
-        exact (D.hom k).range.mul_mem ((D.hom k).range.mul_mem hy hn)
-          ((D.hom k).range.inv_mem hy)
-      · have := commutes_range3 D hki y hy n hn
-        rw [this, mul_assoc, mul_inv_cancel, mul_one]
-        exact hn
-    | h1 => intro n hn; simpa using hn
-    | hmul x y _ _ hx hy =>
-      intro n hn
-      have e : x * y * n * (x * y)⁻¹ = x * (y * n * y⁻¹) * x⁻¹ := by group
-      rw [e]
-      exact hx _ (hy n hn)
-  refine ⟨fun n hn g => key g ?_ n hn⟩
-  rw [D.generate]
-  trivial
-
 theorem conjSub_mem_compMembers_of_mem_layer3 (hΩ : ConjInvariant Ω) {u : G}
     {D : LieSystemData3 ι (locQuot Ω u) (locFamily Ω u)} {i : ι} {N : Subgroup G}
     (hN : N ∈ compMembers3 Ω u D i) {c : G} (hc : c ∈ locLayer Ω u) :
@@ -62,7 +37,7 @@ theorem conjSub_mem_compMembers_of_mem_layer3 (hΩ : ConjInvariant Ω) {u : G}
     exact Subgroup.mul_mem _ (Subgroup.mul_mem _ hcC h1) (Subgroup.inv_mem _ hcC)
   · rw [Gaps.locImg_conjSub_layer N ⟨c, hc⟩]
     rintro _ ⟨a, ha, rfl⟩
-    exact (range_hom_normal3 D i).conj_mem a (hN.2 ha) (locMk Ω u ⟨c, hc⟩)
+    exact (LieSystemData3.range_normal D i).conj_mem a (hN.2 ha) (locMk Ω u ⟨c, hc⟩)
 
 theorem commutes_partner_of_commutes_u {x : G} {D : LieSystemData3 ι (locQuot Ω x) (locFamily Ω x)}
     {i : ι} (hk : PowCop3 (D.kind i)) {N N' : Subgroup G} {R R' : Subgroup (D.kind i).G}
@@ -91,8 +66,8 @@ theorem members_eq_or_commute3 (S : D4Ctx3 G K z a) {M K' : Subgroup G}
   have hww : w₀ = w := involution_unique3 hw₀ hwM
   subst hww
   have hout := outerSet_eq_compMembers3 hΩ hex hw₀ hM hP1 hO3 (single_class_of_mem3 hM) D hk hrest
-  have hMc : M ∈ centralizingMembers Ω {w₀} := ⟨hM, isSubnormal_le hw₀.subnormal⟩
-  have hK'c : K' ∈ centralizingMembers Ω {w₀} := ⟨hK', isSubnormal_le hwK.subnormal⟩
+  have hMc : M ∈ centralizingMembers Ω {w₀} := ⟨hM, Open.IsSubnormal.le hw₀.subnormal⟩
+  have hK'c : K' ∈ centralizingMembers Ω {w₀} := ⟨hK', Open.IsSubnormal.le hwK.subnormal⟩
   obtain ⟨j, hj, -⟩ := exists_unique_comp3 hΩ hex hP1 hO3 D hK'c
   obtain ⟨j', hj', -⟩ := exists_unique_comp3 hΩ hex hP1 hO3 D hMc
   by_cases hjj : j = j'
@@ -141,7 +116,7 @@ theorem centralizes_of_exact_of_comm_mem_oddCoreIn3 (S : D4Ctx3 G K z a) {a₀ :
     have hzO : zX ∈ oddCoreIn (Subgroup.centralizer ({a₀} : Set G)) := by
       rw [← hk, e]
       exact Subgroup.mul_mem _ (Subgroup.inv_mem _ hcm) hconj
-    have hz2 : zX * zX = 1 := mul_self_of_isClassicalMember3 hzX
+    have hz2 : zX * zX = 1 := mul_self_eq_one_of_isClassicalMember3 hzX
     have hz4 : zX ^ 4 = 1 := by
       calc zX ^ 4 = (zX * zX) * (zX * zX) := by
             simp only [pow_succ, pow_zero, one_mul, mul_assoc]
@@ -221,8 +196,8 @@ theorem not_mem_comp_of_outer3 (S : D4Ctx3 G K z 4) {N : Subgroup G}
       le_centralizingLayer hK₁c.1 hz₁.mem
     have hzMY : zM ∈ locLayer Ω₀ u := le_centralizingLayer hM'i.1 hzM.mem
     have heq := locMk_eq_of_involutions3 hΩ hex hK₁c.1 hM'i.1 himg1 hz₁ hzM hz₁Y hzMY
-    have hz₁sq := mul_self_of_isClassicalMember3 hz₁
-    have hzMsq := mul_self_of_isClassicalMember3 hzM
+    have hz₁sq := mul_self_eq_one_of_isClassicalMember3 hz₁
+    have hzMsq := mul_self_eq_one_of_isClassicalMember3 hzM
     have hzMi : zM⁻¹ = zM := inv_eq_of_mul_eq_one_right hzMsq
     have hmemO : (⟨zM, hzMY⟩⁻¹ * ⟨(ĝ : G) * z₀ * (ĝ : G)⁻¹, hz₁Y⟩ : ↥(locLayer Ω₀ u)) ∈
         classicalInvolutionOddCore ↥(locLayer Ω₀ u) := QuotientGroup.eq.mp heq.symm

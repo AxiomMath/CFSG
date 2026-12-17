@@ -33,7 +33,7 @@ private theorem exists_order_three_diag {K : Type} [Field K] [Fintype K]
     have h : (ω - 1) * (ω ^ 2 + ω + 1) = ω ^ 3 - 1 := by ring
     rw [hω, mul_zero] at h
     linear_combination -h
-  have h2K : CharP K 2 := CFSG.Quasithin.FFC.charP_two_of_card_pow h2
+  have h2K : CharP K 2 := HardMathSupport.Solomon.Coordinator.YS08.LieQ.charP_two_of_card_two_pow' h2
   have htwo : (2 : K) = 0 := CharTwo.two_eq_zero
   have hω1 : ω ≠ 1 := by
     intro h

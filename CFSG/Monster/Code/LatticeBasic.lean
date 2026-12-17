@@ -58,9 +58,27 @@ theorem sum_liftℤ (d : Fin 24 → ZMod 2) : ∑ i, liftℤ d i = hammingNorm d
   rw [← weight_eq_hammingNorm]
   rfl
 
-theorem sum_bitLift (d : Fin 24 → ZMod 2) : ∑ i, bitLift (d i) = hammingNorm d := sum_liftℤ d
-
 theorem bitLift_cast (t : ZMod 2) : ((bitLift t : ℤ) : ZMod 2) = t := by
   rw [bitLift, Int.cast_natCast, ZMod.natCast_zmod_val]
 
 end CFSG.Monster.Code
+
+end
+
+namespace CFSG.Monster.Griess
+open CFSG.Monster
+open CFSG.Monster.Code
+
+public theorem mem_L_sub {u v : Fin 24 → ℤ} (hu : u ∈ codeLattice C) (hv : v ∈ codeLattice C) :
+    u - v ∈ codeLattice C := (codeLatticeSubgroup allOnes_mem_C).sub_mem hu hv
+
+end CFSG.Monster.Griess
+
+namespace CFSG.Monster.Griess
+open CFSG.Monster
+open CFSG.Monster.Code
+
+public theorem mem_L_zsmul {u : Fin 24 → ℤ} (hu : u ∈ codeLattice C) (n : ℤ) :
+    n • u ∈ codeLattice C := (codeLatticeSubgroup allOnes_mem_C).zsmul_mem hu n
+
+end CFSG.Monster.Griess

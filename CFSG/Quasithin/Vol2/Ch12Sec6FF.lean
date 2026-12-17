@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.Vol2.Ch12Sec6E16
 public import CFSG.Quasithin.Vol2.Ch12Sec6L1a
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -22,12 +23,6 @@ namespace S126F
 
 theorem mem_fixD {P : Subgroup (Perm (Fin 8))} {y : D8} : y ∈ fixD P ↔ ∀ σ ∈ P, dAct σ y = y :=
   ⟨fun h => h, fun h => h⟩
-
-theorem zmod2_eq_of_add : ∀ a b : ZMod 2, a + b = 0 → a = b := by
-  decide
-
-theorem zmod2_cases : ∀ a : ZMod 2, a = 0 ∨ a = 1 := by
-  decide
 
 theorem zmod2_add_add : ∀ a b c : ZMod 2, (a + c) + (b + c) = a + b := by
   decide
@@ -75,7 +70,7 @@ theorem iota_inj : Function.Injective iota := by
       Multiplicative.toAdd (m : PermMod 8) 0 := fun i => by
     have h1 := congrArg (fun x : PermMod 8 => (Multiplicative.toAdd x : Fin 8 → ZMod 2) i) hy
     simp only [nrm_apply, toAdd_one, Pi.zero_apply] at h1
-    exact zmod2_eq_of_add _ _ h1
+    exact zmod_two_eq_of_add _ _ h1
   refine (QuotientGroup.eq_one_iff _).2 ?_
   change (m : PermMod 8) ∈ Subgroup.zpowers (allOnes 8)
   rcases zmod2_cases (Multiplicative.toAdd (m : PermMod 8) 0) with h0 | h0

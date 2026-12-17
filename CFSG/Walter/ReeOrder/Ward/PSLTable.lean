@@ -16,19 +16,13 @@ namespace PSLTable
 
 variable {F : Type} [Field F] [Fintype F] [DecidableEq F]
 
-omit [Fintype F] [DecidableEq F] in
-theorem unip_pow (t : F) (n : ℕ) : unip t ^ n = unip ((n : F) * t) := by
-  induction n with
-  | zero => simp [unip_zero]
-  | succ n ih => rw [pow_succ, ih, ← unip_add]; push_cast; ring_nf
-
 omit [DecidableEq F] in
 theorem orderOf_unip (hF : ringChar F ≠ 2) {t : F} (ht : t ≠ 0) :
     orderOf (mk (unip t) : PSL(2, F)) = ringChar F := by
   have hp : (ringChar F).Prime := CharP.char_is_prime F _
   have : Fact (ringChar F).Prime := ⟨hp⟩
   refine orderOf_eq_prime ?_ ?_
-  · rw [← map_pow, unip_pow, CharP.cast_eq_zero F (ringChar F), zero_mul, unip_zero, map_one]
+  · rw [← map_pow, Glauberman.Dickson.MaxNode.unip_pow, CharP.cast_eq_zero F (ringChar F), zero_mul, unip_zero, map_one]
   · rw [Ne, mk_unip_eq_one_iff (Ring.two_ne_zero hF)]
     exact ht
 
@@ -137,7 +131,7 @@ theorem galois_U' (hF : ringChar F ≠ 2) (h8 : Fintype.card F % 8 = 3 ∨ Finty
     exact hx1 (by rw [unip_zero, map_one])
   have h2t : (2 : F) * t ≠ 0 := mul_ne_zero h2 ht
   have hpow : (mk (unip t) : PSL(2, F)) ^ k = mk (unip (2 * t)) := by
-    rw [← map_pow, unip_pow, hkF]
+    rw [← map_pow, Glauberman.Dickson.MaxNode.unip_pow, hkF]
   have hχ : quadChar F (2 * t) = -quadChar F t := by
     rw [map_mul, quadChar_two h8, neg_one_mul]
   rw [hpow, halfPlus_unip hF hψ hν h2t, halfMinus_unip hF hψ hν h2t, halfPlus_unip hF hψ hν ht,

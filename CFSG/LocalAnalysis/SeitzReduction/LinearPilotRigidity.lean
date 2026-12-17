@@ -2,6 +2,9 @@ module
 
 public import CFSG.LocalAnalysis.SeitzReduction.LinearPilotRigidityBasic
 public import CFSG.LocalAnalysis.SeitzReduction.LinearPilotRigidityFieldRigid
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -48,17 +51,11 @@ theorem map_inf_centralizer_eq_autFixSubgroup (e : L ≃* projectiveSL n K) {x :
     calc (l : G) * x = (x * l * x⁻¹) * x := by rw [← h]
       _ = x * l := by group
 
-private theorem perfectCore_subgroupOf_of_le [Finite G] {H M : Subgroup G} (hHM : H ≤ M) :
-    perfectCore (H.subgroupOf M) = (perfectCore H).subgroupOf M := by
-  apply map_injective M.subtype_injective
-  rw [map_perfectCore, subgroupOf_map_subtype, inf_of_le_left hHM,
-    subgroupOf_map_subtype, inf_of_le_left ((perfectCore_le H).trans hHM)]
-
 theorem map_perfectCore_inf_centralizer_eq [Finite G] [Finite K] (e : L ≃* projectiveSL n K)
     {x : G} (hx : x ∈ normalizer (L : Set G)) :
     ((perfectCore (L ⊓ centralizer ({x} : Set G))).subgroupOf L).map e.toMonoidHom =
       perfectCore (autFixSubgroup (normalizerAut e ⟨x, hx⟩)) := by
-  rw [← perfectCore_subgroupOf_of_le inf_le_left, map_perfectCore,
+  rw [← OmegaPilot.perfectCore_subgroupOf_of_le' inf_le_left, map_perfectCore,
     map_inf_centralizer_eq_autFixSubgroup]
 
 end Cores
@@ -187,7 +184,7 @@ theorem conj_not_mem_centralizer {t : G} (ht : orderOf t = 2)
     g⁻¹ * t * g ∉ centralizer (L : Set G) := by
   intro hC
   have hmem : g⁻¹ * t * g ∈ zpowers t := hKt ▸ mem_inf.2 ⟨hC, hg⟩
-  rcases F4Pilot.eq_one_or_eq_of_mem_zpowers ht hmem with h | h
+  rcases ProperTwoGeneratedCore.involution_zpowers_elements ht hmem with h | h
   · have h1 : t = 1 := by
       have : t = g * (g⁻¹ * t * g) * g⁻¹ := by group
       rw [this, h]

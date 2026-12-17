@@ -4,6 +4,8 @@ public import CFSG.Quasithin.Vol2.GoldschmidtF431D4OverB
 public import CFSG.Quasithin.Vol2.GoldschmidtF431D4LocLie
 public import CFSG.Quasithin.Vol2.GoldschmidtF431D4LocV
 public import CFSG.Quasithin.Recognition.CertTwoLocal
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Shared.Certificates.Kernel.D4.Card8078
 
 public section
 
@@ -34,9 +36,6 @@ theorem g7_not_mem_H : d4GenG 7 ∉ d4H := by
 theorem g3_mem_H : d4GenG 3 ∈ d4H := by
   obtain ⟨-, -, -, -, -, -, -, -, -, -, h11, -⟩ := ovZeta_parts
   exact mem_d4H_of_rep (act_gen (j := 3) (by norm_num)) h11
-
-theorem pt0_mem_base_line : pt0 ∈ line0 :=
-  Finset.mem_insert_self _ _
 
 theorem pt1_mem_base_line : (⟨1, by norm_num⟩ : Fin 819) ∈ line0 :=
   Finset.mem_insert_of_mem (Finset.mem_insert_self _ _)
@@ -113,10 +112,6 @@ theorem not_d4H_le_d4N : ¬ d4H ≤ d4N := fun h => g3_not_mem_N (h g3_mem_H)
 
 theorem not_d4N_le_d4H : ¬ d4N ≤ d4H := fun h => g7_not_mem_H (h g7_mem_N)
 
-theorem d4B_le_d4H : d4B ≤ d4H := inf_le_left
-
-theorem d4B_le_d4N : d4B ≤ d4N := inf_le_right
-
 variable (hs : IsSimpleGroup D)
 include hs
 
@@ -124,8 +119,8 @@ theorem d4_hNN : ∀ g : D, (∀ x, x ∈ d4N ↔ g * x * g⁻¹ ∈ d4N) → g 
   intro g hg
   have hgM : g ∈ Subgroup.normalizer (d4N : Set D) := Subgroup.mem_normalizer_iff.2 hg
   have hNM : d4N ≤ Subgroup.normalizer (d4N : Set D) := Subgroup.le_normalizer
-  rcases d4_lattice _ (d4B_le_d4N.trans hNM) with h | h | h | h
-  · exact absurd (h ▸ hNM) (fun hle => d4N_ne_d4B (le_antisymm (h ▸ hNM) d4B_le_d4N))
+  rcases d4_lattice _ (Background.Harris.R1.D4Vert.B_le_N.trans hNM) with h | h | h | h
+  · exact absurd (h ▸ hNM) (fun hle => d4N_ne_d4B (le_antisymm (h ▸ hNM) Background.Harris.R1.D4Vert.B_le_N))
   · exact absurd (h ▸ hNM) not_d4N_le_d4H
   · rw [h] at hgM
     exact hgM
@@ -169,20 +164,6 @@ end Strict
 
 section TwoLocal
 
-theorem mem_zpowers_involution {G : Type*} [Group G] {z x : G} (hz : z * z = 1) :
-    x ∈ Subgroup.zpowers z ↔ x = 1 ∨ x = z := by
-  constructor
-  · intro hx
-    obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.1 hx
-    obtain ⟨n, rfl | rfl⟩ := Int.even_or_odd' k
-    · left
-      rw [zpow_mul, zpow_two, hz, one_zpow]
-    · right
-      rw [zpow_add_one, zpow_mul, zpow_two, hz, one_zpow, one_mul]
-  · rintro (rfl | rfl)
-    · exact one_mem _
-    · exact Subgroup.mem_zpowers _
-
 theorem d4H_eq_normalizer_zpowers :
     d4H = Subgroup.normalizer (Subgroup.zpowers d4z : Set D) := by
   have hz := d4z_sq
@@ -194,7 +175,7 @@ theorem d4H_eq_normalizer_zpowers :
       Subgroup.mem_centralizer_singleton_iff.1 (show g ∈ Subgroup.centralizer {d4z} from hg)
     have hgz : g * d4z * g⁻¹ = d4z := by rw [hc]; group
     have hgz' : g⁻¹ * d4z * g = d4z := by rw [mul_assoc, ← hc]; group
-    rw [mem_zpowers_involution hz.1, mem_zpowers_involution hz.1]
+    rw [mem_zpowers_iff_of_mul_self hz.1, mem_zpowers_iff_of_mul_self hz.1]
     constructor
     · rintro (rfl | rfl)
       · exact Or.inl (by simp)
@@ -209,7 +190,7 @@ theorem d4H_eq_normalizer_zpowers :
         rw [this, h1, hgz']
   · intro hg
     have h1 := (hg d4z).1 (Subgroup.mem_zpowers _)
-    rw [mem_zpowers_involution hz.1] at h1
+    rw [mem_zpowers_iff_of_mul_self hz.1] at h1
     rcases h1 with h1 | h1
     · exact absurd (by simpa using h1) hz.2
     · exact Subgroup.mem_centralizer_singleton_iff.2 (mul_inv_eq_iff_eq_mul.1 h1)
@@ -258,7 +239,7 @@ theorem mem_line0_of_zElt_mem_V {p : Fin 819} (hp : zElt p ∈ d4V) : p ∈ line
 
 theorem d4N_eq_normalizer_V :
     d4N = Subgroup.normalizer (d4V : Set D) := by
-  have : Finite D := finite_D'
+  have : Finite D := finite_D
   ext g
   constructor
   · intro hg
@@ -314,22 +295,22 @@ include hs
 
 theorem d4_not_twoLocal_top : ¬ IsTwoLocal (⊤ : Subgroup D) := by
   rintro ⟨P, hP, hPp, hPeq⟩
-  have : Finite D := finite_D'
+  have : Finite D := finite_D
   have hnorm : P.Normal := Subgroup.normalizer_eq_top_iff.1 hPeq.symm
   rcases hs.eq_bot_or_eq_top_of_normal P with h | h
   · exact hP h
   · have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
     subst h
     obtain ⟨n, hn⟩ := hPp.exists_card_eq
-    rw [Subgroup.card_top, card_trialityGroup8] at hn
+    rw [Subgroup.card_top, CertificateChecks.KernelD4.card8078] at hn
     have h3 : 3 ∣ 2 ^ n := by rw [← hn]; norm_num
     have := (Nat.Prime.dvd_of_dvd_pow (by norm_num) h3)
     omega
 
 theorem d4H_isMaximalTwoLocal : IsMaximalTwoLocal d4H := by
   refine ⟨d4H_isTwoLocal, fun M hM hle => ?_⟩
-  rcases d4_lattice M (d4B_le_d4H.trans hle) with h | h | h | h
-  · exact absurd (le_antisymm (h ▸ hle) d4B_le_d4H) d4H_ne_d4B
+  rcases d4_lattice M (Background.Harris.R1.D4Vert.B_le_H.trans hle) with h | h | h | h
+  · exact absurd (le_antisymm (h ▸ hle) Background.Harris.R1.D4Vert.B_le_H) d4H_ne_d4B
   · exact h
   · exact absurd (h ▸ hle) not_d4H_le_d4N
   · rw [h] at hM
@@ -337,8 +318,8 @@ theorem d4H_isMaximalTwoLocal : IsMaximalTwoLocal d4H := by
 
 theorem d4N_isMaximalTwoLocal : IsMaximalTwoLocal d4N := by
   refine ⟨d4N_isTwoLocal, fun M hM hle => ?_⟩
-  rcases d4_lattice M (d4B_le_d4N.trans hle) with h | h | h | h
-  · exact absurd (le_antisymm (h ▸ hle) d4B_le_d4N) d4N_ne_d4B
+  rcases d4_lattice M (Background.Harris.R1.D4Vert.B_le_N.trans hle) with h | h | h | h
+  · exact absurd (le_antisymm (h ▸ hle) Background.Harris.R1.D4Vert.B_le_N) d4N_ne_d4B
   · exact absurd (h ▸ hle) not_d4N_le_d4H
   · exact h
   · rw [h] at hM
@@ -351,7 +332,7 @@ theorem d4_isYAmalgamPair :
     rw [normalizer_d4U_eq_d4B hs] at hle
     rcases d4_lattice M hle with h | h | h | h
     · exfalso
-      have hH := hM.2 d4H d4H_isTwoLocal (by rw [h]; exact d4B_le_d4H)
+      have hH := hM.2 d4H d4H_isTwoLocal (by rw [h]; exact Background.Harris.R1.D4Vert.B_le_H)
       rw [h] at hH
       exact d4H_ne_d4B hH
     · exact Or.inl h
@@ -359,8 +340,8 @@ theorem d4_isYAmalgamPair :
     · rw [h] at hM
       exact absurd hM.1 (d4_not_twoLocal_top hs)
   · rintro (rfl | rfl)
-    · exact ⟨d4H_isMaximalTwoLocal hs, by rw [normalizer_d4U_eq_d4B hs]; exact d4B_le_d4H⟩
-    · exact ⟨d4N_isMaximalTwoLocal hs, by rw [normalizer_d4U_eq_d4B hs]; exact d4B_le_d4N⟩
+    · exact ⟨d4H_isMaximalTwoLocal hs, by rw [normalizer_d4U_eq_d4B hs]; exact Background.Harris.R1.D4Vert.B_le_H⟩
+    · exact ⟨d4N_isMaximalTwoLocal hs, by rw [normalizer_d4U_eq_d4B hs]; exact Background.Harris.R1.D4Vert.B_le_N⟩
 
 omit hs in
 theorem exists_conj_sylow {S₁ S₂ : Subgroup D} (h₁ : IsSylowTwoOf S₁ ⊤)
@@ -384,7 +365,7 @@ theorem d4_yamalgam_classify
       ((P₁.map (MulAut.conj x).toMonoidHom = d4H ∧ P₂.map (MulAut.conj x).toMonoidHom = d4N) ∨
         (P₁.map (MulAut.conj x).toMonoidHom = d4N ∧
           P₂.map (MulAut.conj x).toMonoidHom = d4H)) := by
-  have : Finite D := finite_D'
+  have : Finite D := finite_D
   obtain ⟨x, hx⟩ := exists_conj_sylow h.1 d4_sylow
   refine ⟨x, hx, ?_⟩
   have hmap := IsYAmalgamPair.map (MulAut.conj x) h

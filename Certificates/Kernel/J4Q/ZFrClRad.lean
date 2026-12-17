@@ -3,9 +3,46 @@ module
 public import Certificates.Kernel.J4Q.ZFrRad
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.A5.Kc3J4Dec2B1ZFrameB
 public import CFSG.Certificates.Kernel.J4Q.ZFrTab
-public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.A5.Kc3J4Dec2B1ZCl
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.A5.Kc3J4Dec2B1ZFrame
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.A5.Kc3J4Dec2B1ZTab
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import Certificates.Kernel.J4Q.C4116
+public import CFSG.GroupTheory.Fitting.CharacteristicP
+public import CFSG.LocalAnalysis.ComponentClassification.CatalogueKProper
+public import CFSG.LocalAnalysis.ComponentClassification.CatalogueKProperGroups
+public import CFSG.LocalAnalysis.ComponentClassification.DisjointSolvableKernels
+public import CFSG.LocalAnalysis.ComponentClassification.LayerMultiplication
+public import CFSG.LocalAnalysis.ComponentClassification.MinimalBCenter
+public import CFSG.LocalAnalysis.ComponentClassification.OrdinaryComponentJoins
+public import CFSG.LocalAnalysis.ComponentClassification.TwoLayer
+public import CFSG.LocalAnalysis.ComponentClassification.UniversalOrbitBlock
+public import CFSG.LocalAnalysis.ProperTwoGeneratedCore.LocalCriterionSquareFieldAction
+public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.A5.Kc3Inv
+public meta import CFSG.LocalAnalysis.QuasithinUnique.Constrained.A5.Kc3J4Dec2B1ZClNative
+public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.A5.Kc3J4Parts
+public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.AppCCases
+public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.DoubleA3.L2_4_27
+public import CFSG.LocalAnalysis.SectionRank.EvenCover.Catalog
+public import CFSG.LocalAnalysis.SectionRank.LargeRee.SuzukiData
+public import CFSG.LocalAnalysis.SectionRank.OddCover.CatalogOdd
+public import CFSG.LocalAnalysis.SectionRank.SectionAssemblyBase
+public import CFSG.LocalAnalysis.SectionRank.Sporadic.MathieuLocalBase
+public import CFSG.LocalAnalysis.SectionRank.TitsCover
+public import CFSG.Quasithin.Background.A3ComponentsAmbient
+public import CFSG.Quasithin.Background.A3StructureBasic
+public import CFSG.Quasithin.Background.B1Basic
+public import CFSG.Quasithin.Background.C1GNInputs
+public import CFSG.Quasithin.Background.C1GNNotation
+public import CFSG.Quasithin.EmptyFaithful.QTKELocal
+public import CFSG.Sporadic.J4.QT2LocRadMain
+public import CFSG.Sporadic.J4.QT2LocX0Main
+public import CFSG.Sporadic.J4.QT2LocX0NMain
+public import CFSG.Sporadic.Mathieu.M12
+public import CFSG.Sporadic.Mathieu.M24
+public import Certificates.Certificate43
+public import Certificates.Data.CFSGNative.SectionRank.J4Local
+public meta import Certificates.Data.CFSGNative.SectionRank.J4Local
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -29,14 +66,14 @@ theorem acts_zfW (hM : MatFacts) :
     ∀ (C : List (List (List ℕ))) (ts : List ℕ), (∀ lv ∈ C, ∀ s ∈ lv, ∀ g ∈ s, g < 3) →
       Acts (el5 (zfW C ts)) (zfP C ts)
   | [], _, _ => by
-    rw [show zfW [] _ = [] from rfl, el5_nil]
+    rw [show zfW [] _ = [] from rfl, Dec2.el5_nil]
     exact Acts.one
   | _ :: _, [], _ => by
-    rw [show zfW (_ :: _) [] = [] from rfl, el5_nil]
+    rw [show zfW (_ :: _) [] = [] from rfl, Dec2.el5_nil]
     exact Acts.one
   | lv :: C, t :: ts, hs => by
     change Acts (el5 (zfSeqW (lv.getD t []) ++ zfW C ts)) (compT (zfSeqT (lv.getD t [])) (zfP C ts))
-    rw [QT2.el5_append]
+    rw [Quasithin.J4M2.el5_append]
     exact (acts_zfSeq hM _ (seq_getD (hs lv List.mem_cons_self) t)).mul
       (acts_zfW hM C ts fun l hl => hs l (List.mem_cons_of_mem _ hl))
 
@@ -248,7 +285,7 @@ theorem classRad_of_zFr4
     rw [e]
     exact Mx_conj_el5 hM hgW (Mx_fiveElt_inv hM)
   have hy5 : orderOf y = 5 := by
-    rw [hy, orderOf_conj_eq]
+    rw [hy, Monster.GMS.orderOf_conj_aux]
     exact orderOf_fiveElt hM
   have hsu : ∀ u < surv.length, (((sq.getD u []).all (· < 3) = true ∧
       ∀ i < 4, (D.getD u []).getD i 0 < 2048) ∧
@@ -347,7 +384,7 @@ theorem classRad_of_zFr4
     have hts0 : ts' = zfZero C :=
       zfP_inj hg (fun s hs' a ha b hb e => actT_inj_of_acts hM (acts_zfSeq hM s hs')
         (lt_two_pow_of_lt ha) (lt_two_pow_of_lt hb) e) hC ts' hts' _ (zfZero_facts hC).1 hP0
-    rw [hts0, (zfZero_facts hC).2.2, el5_nil, mul_one] at hz'
+    rw [hts0, (zfZero_facts hC).2.2, Dec2.el5_nil, mul_one] at hz'
     have he : el5 (zfW C ts) = eta uJ 11 c' * h := by
       calc el5 (zfW C ts) = z * h := by rw [hz]; group
         _ = eta uJ 11 c' * h := by rw [hz']
@@ -409,7 +446,7 @@ theorem classRad_of_zFr4
     intro r hr
     obtain ⟨q, hq, rfl⟩ := List.mem_map.1 hr
     obtain ⟨hu, hc⟩ := mem_zfI.1 hq
-    exact wfRows_mulRows (zEtaRows_wf _ (mem_zfMasks.1 hc).1) (wf_zfSeqR hG _ (hs3 _ hu))
+    exact wfRows_mulRows (CertificateChecks.KernelJ4Q.c4116 _ (mem_zfMasks.1 hc).1) (wf_zfSeqR hG _ (hs3 _ hu))
   have hk : ((L.map (zfRowsOf sq)).filter
       fun r => eqRows (mulRows r (zYR gW)) (mulRows (zYR gW) r)).length ≤ k := by
     simpa [List.filter_map, List.length_map, Function.comp_def] using hkL

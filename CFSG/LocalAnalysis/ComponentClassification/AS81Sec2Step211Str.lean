@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.AS81Sec2Step211Cent
 public import CFSG.LocalAnalysis.ComponentClassification.AS81GoldschmidtQ
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Shared.LocalAnalysis.ComponentClassification.AS76bInputs
 
 public section
 
@@ -208,8 +210,8 @@ theorem sec2P_le_sec2K : sec2P E ≤ sec2K E := by
   have hEK := inf_le_sec2K h11 hE16 hF hL hodd hx hxS h4
   have hEP : E ⊓ A ≤ sec2P E := inf_le_left.trans (le_sec2P_of_frame hF)
   have hKN : sec2K E ≤ normalizer ((sec2P E ⊓ sec2K E : Subgroup G) : Set G) := fun k hk =>
-    Sec2.mem_normalizer_of_forall_conj_mem fun q hq => Subgroup.mem_inf.mpr
-      ⟨(mem_normalizer_iff.mp (sec2K_le_normalizer_sec2P E hk) q).mp hq.1,
+    mem_normalizer_of_forall_conj_mem fun q hq => Subgroup.mem_inf.mpr
+      ⟨(mem_normalizer_iff.mp (Sec2.sec2K_le_normalizer E hk) q).mp hq.1,
         mul_mem (mul_mem hk hq.2) (inv_mem hk)⟩
   rcases eq_or_eq_of_le_sec2P h11 hE16 hF hL hodd hx hxS h4 e hc (le_inf hEP hEK) inf_le_left
     hKN with h | h
@@ -241,7 +243,7 @@ theorem centralizerMod_eq_sup :
   have hNP := normalizer_sec2P_le_normalizer_inf h11 hE16 hF hL hodd hx hxS h4
   have hPC := sec2P_le_centralizer_inf h11 hE16 hF hL hodd
   have hP2 := Sec2.isPGroup_sec2P E
-  have hKP := sec2K_le_normalizer_sec2P E
+  have hKP := Sec2.sec2K_le_normalizer E
   have hEP : E ⊓ A ≤ sec2P E := inf_le_left.trans (le_sec2P_of_frame hF)
   apply le_antisymm
   · intro c hc
@@ -253,7 +255,7 @@ theorem centralizerMod_eq_sup :
         (zpowers_le.mpr (hKP (mem_centralizerMod.mp hyC).1))
       have heq := hsyl.eq_of_le le_sup_left (sup_le hsyl.le (zpowers_le.mpr (hCC hyC))) hQ
       rw [← heq]
-      exact mem_sup_right (mem_zpowers y)
+      exact Subgroup.mem_sup_right (mem_zpowers y)
     obtain ⟨hwK, -, hwP⟩ := mem_centralizerMod.mp hwC
     have hwE := hCC hwC
     have hw2 : w ^ 2 ∈ centralizer (sec2P E : Set G) := mem_centralizer_iff.mpr fun q hq => by
@@ -287,7 +289,7 @@ theorem centralizerMod_eq_sup :
     set D := sec2K E ⊓ centralizer (sec2P E : Set G) with hD
     have hDK : D ≤ sec2K E := inf_le_left
     have hDN : sec2K E ≤ normalizer (D : Set G) := fun k hk =>
-      Sec2.mem_normalizer_of_forall_conj_mem fun z hz => Subgroup.mem_inf.mpr
+      mem_normalizer_of_forall_conj_mem fun z hz => Subgroup.mem_inf.mpr
         ⟨mul_mem (mul_mem hk hz.1) (inv_mem hk), mem_centralizer_iff.mpr fun q hq => by
           have hq' : k⁻¹ * q * k⁻¹⁻¹ ∈ sec2P E :=
             (mem_normalizer_iff.mp (inv_mem (hKP hk)) q).mp hq
@@ -311,7 +313,7 @@ theorem centralizerMod_eq_sup :
         (mem_centralizer_iff.mp (Subgroup.mem_inf.mp hd).2 z hz.1).symm)
       (Nat.odd_iff.mpr (Nat.two_dvd_ne_zero.mp ((isSylowOf_iff.mp hsylD).2.2)))
     have hOD : AS76b.oddCoreIn D ≤ AS76b.oddCoreIn (sec2K E) := by
-      have hOK := (AS76b.oddCoreIn_le D).trans hDK
+      have hOK := (Asc76X.oddCoreIn_le D).trans hDK
       have hn : ((AS76b.oddCoreIn D).subgroupOf (sec2K E)).Normal :=
         (normal_subgroupOf_iff_le_normalizer hOK).mpr
           (hDN.trans (AS76b.normalizer_le_normalizer_oddCoreIn D))
@@ -323,13 +325,13 @@ theorem centralizerMod_eq_sup :
       exact ⟨⟨z, hOK hz⟩, h (show (⟨z, hOK hz⟩ : ↥(sec2K E)) ∈ _ from hz), rfl⟩
     have hwD : w ∈ D := Subgroup.mem_inf.mpr ⟨hwK, hwCP⟩
     rw [hDeq] at hwD
-    exact mul_mem (mem_sup_left hyP) (sup_le_sup (inf_le_left) hOD hwD)
+    exact mul_mem (Subgroup.mem_sup_left hyP) (sup_le_sup (inf_le_left) hOD hwD)
   · refine sup_le (fun q hq => ?_) (fun o ho => ?_)
     · refine mem_centralizerMod.mpr ⟨hPK hq, hNP (le_normalizer hq), fun p hp => ?_⟩
       have h1 := (sq_mem_and_commutator_mem_inf h11 hE16 hF hL hodd hx hxS h4 (inv_mem hp)
         (inv_mem hq)).2
       simpa using h1
-    · have hoK := AS76b.oddCoreIn_le (sec2K E) ho
+    · have hoK := Asc76X.oddCoreIn_le (sec2K E) ho
       refine mem_centralizerMod.mpr ⟨hoK, hNP (hKP hoK), fun p hp => ?_⟩
       have h1 : p⁻¹ * o⁻¹ * p * o ∈ AS76b.oddCoreIn (sec2K E) ⊓ sec2P E := by
         refine Subgroup.mem_inf.mpr ⟨?_, ?_⟩
@@ -351,7 +353,7 @@ theorem relIndex_centralizerMod :
     (centralizerMod (sec2K E) (sec2P E) (E ⊓ A)).relIndex (sec2K E) = 1080 := by
   set C := centralizerMod (sec2K E) (sec2P E) (E ⊓ A) with hC
   set K₆ := sec2K E ⊓ centralizer ((E ⊓ A : Subgroup G) : Set G) with hK₆
-  have hKP := sec2K_le_normalizer_sec2P E
+  have hKP := Sec2.sec2K_le_normalizer E
   have hCK₆ : C ≤ K₆ := fun c hc => Subgroup.mem_inf.mpr ⟨(mem_centralizerMod.mp hc).1,
     centralizerMod_le_centralizer h11 hE16 hF hL hodd hx hxS h4 hc⟩
   have hK₆K : K₆ ≤ sec2K E := inf_le_left
@@ -398,7 +400,7 @@ theorem relIndex_centralizerMod :
 
 theorem commutator_sup_centralizerMod_eq :
     ⁅sec2K E, sec2K E⁆ ⊔ centralizerMod (sec2K E) (sec2P E) (E ⊓ A) = sec2K E := by
-  have hKP := sec2K_le_normalizer_sec2P E
+  have hKP := Sec2.sec2K_le_normalizer E
   refine le_antisymm (sup_le (Subgroup.commutator_le_self _)
     fun c hc => (mem_centralizerMod.mp hc).1) fun k hk => ?_
   set φ := sec2KAction E F e with hφ
@@ -442,7 +444,7 @@ theorem commutator_sup_centralizerMod_eq :
     simp only [Subgroup.coe_mul, Subgroup.coe_inv, Subgroup.coe_pow, hm]
     group
   rw [e1]
-  exact mul_mem (mem_sup_left hcG) (mul_mem (mem_sup_left (pow_mem hnc i)) (mem_sup_right hrest))
+  exact mul_mem (Subgroup.mem_sup_left hcG) (mul_mem (Subgroup.mem_sup_left (pow_mem hnc i)) (Subgroup.mem_sup_right hrest))
 
 end Frame
 

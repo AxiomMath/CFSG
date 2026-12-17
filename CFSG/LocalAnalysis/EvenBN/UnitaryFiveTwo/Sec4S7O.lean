@@ -36,7 +36,7 @@ variable (h : d.Hyp) (hKU : d.KUnitary) (hf : d.IsUnitaryFactor K₀)
 include h in
 theorem Data.Hyp.u_mem_XW : d.u ∈ d.XW := by
   rw [h.sec4_11_1.1]
-  refine mem_sup_left (Subgroup.mem_inf.2 ⟨?_, h.L_le_H (Data.u_mem_L d)⟩)
+  refine Subgroup.mem_sup_left (Subgroup.mem_inf.2 ⟨?_, h.L_le_H (Data.u_mem_L d)⟩)
   exact Data.Hyp.ι_mem_normalizer_pull (mem_normalizer_fintype fun a ha => uSU_conj_mem_A₁sub ha)
 
 include h in

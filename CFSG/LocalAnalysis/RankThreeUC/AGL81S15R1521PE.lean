@@ -9,6 +9,9 @@ import CFSG.LocalAnalysis.RankThreeUC.AGL81S15R1515A
 import CFSG.LocalAnalysis.RankThreeUC.AGL81S15R1515C
 import CFSG.LocalAnalysis.RankThreeUC.AGL81S15R1515F
 import CFSG.LocalAnalysis.RankThreeUC.AGL81S15R1521PB
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.GroupTheory.GroupAction.Basic
 
 public section
 
@@ -52,9 +55,9 @@ theorem false_of_centralProd_aux_k21a {Y : Type} [Group Y] [Finite Y] {K B P : S
   refine K21a_holds ↥K hK hty ((B.subgroupOf N).map ρ) ((P.subgroupOf N).map ρ) ?_ ?_ ?_
   · rw [← Nat.card_congr e.toEquiv, Nat.card_congr (Subgroup.subgroupOfEquivOfLe hB).toEquiv, hB9]
   · have hSyl : CFSG.ABGLocalTools.IsSylowOf 2 (P.subgroupOf N) ⊤ :=
-      K21bRedProof.isSylowOf_subgroupOf_top hP
+      GH74.GLS.Stage2.Final.Thm6.L2012.isSylowOf_subgroupOf hP
     have hmap := autData_conjNormal_aux_isSylowOf_map ρ hSyl
-    have := K21bRedProof.finite_mulAut ↥K
+    have := quotFiniteMulAut ↥K
     have := K21bRedProof.innAut_normal ↥K
     refine CFSG.ABGLocalTools.IsSylowOf.inf_of_le_normalizer hmap ?_ ?_
     · rintro _ ⟨k, rfl⟩
@@ -64,14 +67,7 @@ theorem false_of_centralProd_aux_k21a {Y : Type} [Group Y] [Finite Y] {K B P : S
       rfl
     · rw [Subgroup.normalizer_eq_top (H := innAut ↥K)]
       exact le_top
-  · exact permutable_map ρ (K21bRedProof.permutable_subgroupOf hB hPN hperm)
-
-theorem false_of_centralProd_aux_card {S : Type} [Group S] [Finite S] (h : IsAltSixCoverThree S) :
-    Nat.card S = 1080 := by
-  obtain ⟨-, hc, ⟨e⟩⟩ := h
-  have h1 := Subgroup.card_eq_card_quotient_mul_card_subgroup (Subgroup.center S)
-  rw [Nat.card_congr e.toEquiv, card_alternatingGroup_six, hc] at h1
-  omega
+  · exact K21bAbsProof.permutable_map ρ (K21bRedProof.permutable_subgroupOf hB hPN hperm)
 
 theorem false_of_centralProd_aux_normal {G : Type} [Group G] {K₁ K₂ : Subgroup G}
     (hsup : K₁ ⊔ K₂ = ⊤) (hcomm : K₁ ≤ Subgroup.centralizer (K₂ : Set G)) : K₂.Normal := by
@@ -79,23 +75,6 @@ theorem false_of_centralProd_aux_normal {G : Type} [Group G] {K₁ K₂ : Subgro
     rw [eq_top_iff, ← hsup]
     exact sup_le (hcomm.trans (Subgroup.centralizer_le_normalizer _)) Subgroup.le_normalizer
   exact Subgroup.normalizer_eq_top_iff.1 h1
-
-theorem false_of_centralProd_aux_centralizes_sup {Y : Type} [Group Y] {K₁ K₂ : Subgroup Y} {z : Y}
-    (h₁ : z ∈ Subgroup.centralizer (K₁ : Set Y)) (h₂ : z ∈ Subgroup.centralizer (K₂ : Set Y)) :
-    z ∈ Subgroup.centralizer ((K₁ ⊔ K₂ : Subgroup Y) : Set Y) := by
-  have hle : K₁ ⊔ K₂ ≤ Subgroup.centralizer ({z} : Set Y) := by
-    refine sup_le (fun k hk => ?_) (fun k hk => ?_)
-    · rw [Subgroup.mem_centralizer_iff]
-      intro h hh
-      rw [Set.mem_singleton_iff.1 hh]
-      exact ((Subgroup.mem_centralizer_iff.1 h₁) k hk).symm
-    · rw [Subgroup.mem_centralizer_iff]
-      intro h hh
-      rw [Set.mem_singleton_iff.1 hh]
-      exact ((Subgroup.mem_centralizer_iff.1 h₂) k hk).symm
-  rw [Subgroup.mem_centralizer_iff]
-  intro y hy
-  exact ((Subgroup.mem_centralizer_iff.1 (hle hy)) z rfl).symm
 
 theorem false_of_centralProd_aux_swap {G : Type} [Group G] [Finite G] {K₁ K₂ : Subgroup G}
     (hK₁ : IsAltSixCoverThree ↥K₁) (hK₂ : IsAltSixCoverThree ↥K₂) (hsup : K₁ ⊔ K₂ = ⊤)
@@ -123,7 +102,7 @@ theorem false_of_centralProd_aux_swap {G : Type} [Group G] [Finite G] {K₁ K₂
   have hc1 := Subgroup.commutator_eq_bot_iff_le_centralizer.1 h1
   have hc2 := Subgroup.commutator_eq_bot_iff_le_centralizer.1 h2
   refine Subgroup.commutator_eq_bot_iff_le_centralizer.2 (fun x hx => ?_)
-  have hx' := false_of_centralProd_aux_centralizes_sup (hc1 hx) (hc2 hx)
+  have hx' := mem_centralizer_sup (hc1 hx) (hc2 hx)
   rw [hsup] at hx'
   rw [Subgroup.mem_centralizer_iff]
   intro y _
@@ -145,17 +124,11 @@ theorem false_of_centralProd_aux_conj_mul {Y : Type} [Group Y] (g h : Y) (K : Su
     false_of_centralProd_aux_mem_conj]
   simp [mul_assoc]
 
-theorem false_of_centralProd_aux_conj_one {Y : Type} [Group Y] (K : Subgroup Y) :
-    conjSub 1 K = K := by
-  ext x
-  rw [false_of_centralProd_aux_mem_conj]
-  simp
-
 theorem false_of_centralProd_aux_mem_normalizer {Y : Type} [Group Y] (g : Y) (K : Subgroup Y) :
     g ∈ Subgroup.normalizer (K : Set Y) ↔ conjSub g K = K := by
   constructor
   · intro h
-    exact liftOf_conj_aux1 h
+    exact map_conj_eq_of_mem_normalizer' h
   · intro h
     rw [Subgroup.mem_normalizer_iff]
     intro x
@@ -186,7 +159,7 @@ theorem false_of_centralProd_aux_odd {Y : Type} [Group Y] {K₁ K₂ : Subgroup 
       rw [e, false_of_centralProd_aux_conj_mul, false_of_centralProd_aux_conj_mul, ih, hK', hK]
   obtain ⟨n, rfl⟩ := hm
   have := key n
-  rw [hg, false_of_centralProd_aux_conj_one] at this
+  rw [hg, relIndex_normalizer_le_two_aux2] at this
   exact hne this
 
 theorem false_of_centralProd_aux_normalizer {Y : Type} [Group Y] {K₁ K₂ : Subgroup Y} (hne : K₁ ≠ K₂)
@@ -221,7 +194,7 @@ theorem false_of_centralProd_aux_normalizer {Y : Type} [Group Y] {K₁ K₂ : Su
         rw [false_of_centralProd_aux_conj_mul, false_of_centralProd_aux_conj_mul]
     _ = conjSub g (conjSub g⁻¹ K₁) := by rw [hK']
     _ = conjSub (g * g⁻¹) K₁ := by rw [false_of_centralProd_aux_conj_mul]
-    _ = K₁ := by rw [mul_inv_cancel, false_of_centralProd_aux_conj_one]
+    _ = K₁ := by rw [mul_inv_cancel, relIndex_normalizer_le_two_aux2]
 
 theorem false_of_centralProd_aux_swapY {Y : Type} [Group Y] [Finite Y] {Jb : Subgroup Y} [Jb.Normal]
     {K₁ K₂ : Subgroup ↥Jb} (hK₁ : IsAltSixCoverThree ↥K₁) (hK₂ : IsAltSixCoverThree ↥K₂)
@@ -346,7 +319,7 @@ theorem false_of_centralProd {T R A J : Subgroup X} (hA : AConfig T R A)
       exact hPsyl
     · rw [hNKb]
       exact hBle
-    · exact K21bRedProof.permutable_inf_of_le hBle (permutable_map π hA.perm)
+    · exact K21bRedProof.permutable_inf_of_le hBle (K21bAbsProof.permutable_map π hA.perm)
     · rw [eq_bot_iff]
       intro b hb
       obtain ⟨hb1, hb2⟩ := Subgroup.mem_inf.1 hb
@@ -363,7 +336,7 @@ theorem false_of_centralProd {T R A J : Subgroup X} (hA : AConfig T R A)
     have h3 : π x ∈ Subgroup.centralizer
         ((barO2 J : Subgroup (X ⧸ CFSG.pCore 2 X)) : Set (X ⧸ CFSG.pCore 2 X)) := by
       rw [← hKsup]
-      exact false_of_centralProd_aux_centralizes_sup h1 h2
+      exact mem_centralizer_sup h1 h2
     have h4 : x ∈ A ⊓ ρ.ker := Subgroup.mem_inf.2 ⟨hx, by
       rw [hρ, hker]
       exact h3⟩

@@ -104,8 +104,8 @@ theorem exists_eq_quad {S : Set (GL (Fin 8) (ZMod 2))} {Q₀ : Matrix (Fin 8) (F
     apply Matrix.toLin'.injective
     apply LinearMap.ext
     intro v
-    rw [Matrix.toLin'_apply, Matrix.toLin'_apply, ← Matrix.mulVec_mulVec, ← Matrix.mulVec_mulVec,
-      hAcomm g hg]
+    rw [Matrix.toLin'_apply', Matrix.toLin'_apply', Matrix.mulVecLin_apply, Matrix.mulVecLin_apply,
+      ← Matrix.mulVec_mulVec, ← Matrix.mulVec_mulVec, hAcomm g hg]
   rcases hcomm Am hAmcomm with h0 | ⟨p, hpL, hp⟩
   · exfalso
     apply hB'

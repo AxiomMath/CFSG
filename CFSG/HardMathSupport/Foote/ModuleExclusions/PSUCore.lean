@@ -2,6 +2,8 @@ module
 
 public import CFSG.HardMathSupport.Foote.ModuleExclusions.PSUAlg
 public import CFSG.HardMathSupport.Foote.ModuleExclusions.PSLCore
+import CFSG.Mathlib.Algebra.CharP.Invertible
+import CFSG.Mathlib.Order.Hom.PowersetCard
 
 public section
 
@@ -29,7 +31,7 @@ theorem siegel_c55 [Nonempty (Fin n)] (hfb : ∀ x, fb (fb x) = x) (hfbq : ∀ x
       ∀ u : C55, (QuotientGroup.mk (⟨M, hMH⟩ : StatedSU n q K) : StatedProj (StatedSU n q K)) *
         Φ u * (QuotientGroup.mk (⟨M, hMH⟩ : StatedSU n q K) : StatedProj (StatedSU n q K))⁻¹ =
         (Φ u)⁻¹ := by
-  have hU := (unitary_of_mem_statedSU fb hfbq hMH).1
+  have hU := (RankThree.PartTwo.Sec13.KF135Proof.FamOdd.unitary_det_of_mem_statedSU fb hfbq hMH).1
   have hAA : uX fb a b 1 * uX fb a b 1 = 0 := uX_mul fb a b i11 i12 i21 i22 1 1
   have hAB : uX fb a b 1 * uX fb a b ζ = 0 := uX_mul fb a b i11 i12 i21 i22 1 ζ
   have hBA : uX fb a b ζ * uX fb a b 1 = 0 := uX_mul fb a b i11 i12 i21 i22 ζ 1
@@ -159,7 +161,7 @@ theorem uEg_conj [Nonempty (Fin n)] (h2 : (2 : K) ≠ 0) (hfb : ∀ x, fb (fb x)
         (⟨uEg huu huw hwu h2 α, uEg_mem huu huw hwu h2 hfb hfbq α⟩ : StatedSU n q K) *
         (⟨M, hMH⟩ : StatedSU n q K)⁻¹ =
       (⟨uEg huu huw hwu h2 α, uEg_mem huu huw hwu h2 hfb hfbq α⟩ : StatedSU n q K)⁻¹ := by
-  have hU := (unitary_of_mem_statedSU fb hfbq hMH).1
+  have hU := (RankThree.PartTwo.Sec13.KF135Proof.FamOdd.unitary_det_of_mem_statedSU fb hfbq hMH).1
   have hZ : (M : Matrix (Fin n) (Fin n) K) * uZ fb u = uZ fb u * M :=
     uE_anticomm_Z hU hu hε₁
   have hA := uX_anticomm fb hfb hU hu hw h α
@@ -184,7 +186,7 @@ theorem heis_inv [Nonempty (Fin n)] (h2 : (2 : K) ≠ 0) (hfb : ∀ x, fb (fb x)
       (QuotientGroup.mk (⟨M, hMH⟩ : StatedSU n q K) : StatedProj (StatedSU n q K)) * X *
         (QuotientGroup.mk (⟨M, hMH⟩ : StatedSU n q K) : StatedProj (StatedSU n q K))⁻¹ = X⁻¹ := by
   have hwu : uHh fb w u = 0 := by rw [uHh_swap fb hfb, huw, map_zero]
-  have hU := (unitary_of_mem_statedSU fb hfbq hMH).1
+  have hU := (RankThree.PartTwo.Sec13.KF135Proof.FamOdd.unitary_det_of_mem_statedSU fb hfbq hMH).1
   have h22 : (2 : K) * 2⁻¹ = 1 := mul_inv_cancel₀ h2
   let E : K → GL (Fin n) K := uEg huu huw hwu h2
   let Eh : K → StatedSU n q K := fun α => ⟨E α, uEg_mem huu huw hwu h2 hfb hfbq α⟩
@@ -458,13 +460,6 @@ section Main
 
 variable {K : Type} [Field K]
 
-omit [Field K] in
-theorem psu_two_ne_zero [Field K] [CharP K 5] : (2 : K) ≠ 0 := by
-  intro h2
-  have h5 : (5 : K) = 0 := by exact_mod_cast CharP.cast_eq_zero K 5
-  have : (1 : K) = 0 := by linear_combination 3 * h2 - h5
-  exact one_ne_zero this
-
 theorem fb_mul_eq_one_of_sq {n : ℕ} [Nonempty (Fin n)] (fb : K →+* K)
     {M : Matrix (Fin n) (Fin n) K} (hU : (M.map fb)ᵀ * M = 1) {c : K} (hMM : M * M = c • 1) :
     fb c * c = 1 := by
@@ -513,14 +508,14 @@ theorem psu_inverts_aux {n q : ℕ} (hn : 3 ≤ n) (hq1 : 1 < q) (hqodd : Odd q)
       Commute ⁅Y, X⁆ Y ∧ ⁅Y, X⁆ ≠ 1 ∧ z * X * z⁻¹ = X⁻¹) := by
   classical
   have : Nonempty (Fin n) := ⟨⟨0, by omega⟩⟩
-  have h2 : (2 : K) ≠ 0 := psu_two_ne_zero
+  have h2 : (2 : K) ≠ 0 := two_ne_zero_F
   have hchar : ringChar K ≠ 2 := by rw [ringChar.eq K 5]; norm_num
   obtain ⟨t, ht⟩ := exists_not_fixed hq1 hK
   have hζ : fb t ≠ t := by rw [hfbq]; exact ht
   obtain ⟨h, rfl⟩ := QuotientGroup.mk_surjective z
   obtain ⟨c, hc0, hM⟩ := scalar_sq_of_mk_sq h hz2
   have hnon := not_scalar_of_mk_ne_one h hz1
-  have hU := (unitary_of_mem_statedSU fb hfbq h.2).1
+  have hU := (RankThree.PartTwo.Sec13.KF135Proof.FamOdd.unitary_det_of_mem_statedSU fb hfbq h.2).1
   set M : Matrix (Fin n) (Fin n) K := ((h : GL (Fin n) K) : Matrix (Fin n) (Fin n) K) with hMdef
   have hcc : fb c * c = 1 := fb_mul_eq_one_of_sq fb hU hM
   obtain ⟨s, hs⟩ := exists_sqrt hqodd hK fb hfbq hc0 hcc hchar

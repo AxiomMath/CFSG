@@ -1,6 +1,7 @@
 module
 
 public import CFSG.CGT.PushingUpLit.SolKNA.R4.Data
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -142,7 +143,7 @@ theorem exists_dataT :
       have h1 := Subgroup.relIndex_mul_card (H := U) (K := R')
       rw [inf_eq_left.mpr hUR', hidx] at h1
       exact h1.symm
-    exact S1911.mem_of_le_member hu hUJ ((isPGroup_of_mem_rSet hR').to_le hUR') (by omega)
+    exact AscL62.mem_of_uniqueInvolution_of_pGroup hu hUJ ((isPGroup_of_mem_rSet hR').to_le hUR') (by omega)
   obtain ⟨η, ⟨S', hηS', hinvη⟩, rfl⟩ := hd.hW
   have hex : ∃ U ∈ η, ¬ U ≤ K := by
     by_contra hcon
@@ -319,7 +320,7 @@ theorem invol_eq_or {η : Set (Subgroup G)} {S' : Sylow 2 G}
   have hAW : A ≤ W := hWη ▸ le_iSup₂ (f := fun (B : Subgroup G) (_ : B ∈ η) => B) A hA
   obtain ⟨-, -, -, -, -, -, -, -, h4⟩ := Sec6Gen.exists_data_of_mem_USet hΩ hAU
   have huW : u ∈ W :=
-    hAW (S1911.mem_of_le_member hu hAJ (Sec6Gen.isPGroup_of_mem_USet hΩ hAU) (by omega))
+    hAW (AscL62.mem_of_uniqueInvolution_of_pGroup hu hAJ (Sec6Gen.isPGroup_of_mem_USet hΩ hAU) (by omega))
   by_contra hcon
   push Not at hcon
   obtain ⟨huz, hut, hutz⟩ := hcon
@@ -495,7 +496,7 @@ theorem card_inf_eq_card : Nat.card ↥(K ⊓ W) = Nat.card V := by
 
 theorem card_eq_mul : Nat.card W = Nat.card ↥(K ⊓ W) * Nat.card V := by
   conv_lhs => rw [hd.sup_eq_inf_sup]
-  refine S1911.card_sup_of_comm
+  refine card_sup_of_commute_of_inf
     (fun a ha b hb => hd.comm_of_mem a ha.2 b (hd.leW hb)) ?_
   exact hd.inf_inf_eq_bot
 

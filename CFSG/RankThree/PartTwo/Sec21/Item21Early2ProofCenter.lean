@@ -4,6 +4,7 @@ public import CFSG.RankThree.PartTwo.Sec21.Item21EarlyProofQuasi
 import CFSG.RankThree.PartTwo.Sec4.Census.Item44PartTwo
 import CFSG.RankThree.PartTwo.Sec13.Item135SimpleReduce
 import CFSG.RankThree.PartTwo.Sec6.Item612Core
+import CFSG.Shared.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Card_2
 
 public section
 
@@ -98,7 +99,7 @@ theorem item213Center_of (h211 : Item211) (hOrd : KS213Order)
     exact hOrd _ hX
   have hL4 : SectionFourHyp L := by
     have hLtop : L ≠ ⊤ := fun hLt =>
-      Sec6.centralizer_ne_top_of_ne_one hpair.standing.toTheoremFourHyp hc1
+      Sec17.Proof1711.centralizer_ne_top hpair.standing.toTheoremFourHyp hc1
         (top_le_iff.mp (hLt ▸ Sec6.le_centralizer_of_mem_thetaComponentsAt hLc))
     exact hpair.standing.toTheoremFourHyp.sectionFourHyp hLtop
   have hrank := hRank G A E U c L hpair hO2 h3Z
@@ -170,7 +171,7 @@ theorem item213Center_of (h211 : Item211) (hOrd : KS213Order)
       obtain ⟨E₀, hE3, hE9⟩ := exists_nine_quotient T hE'3 hE'9
       exact Sec13.false_of_oTwoP_equiv_SL2 hp hp3 e' hE3 hE9
     ·
-      have hc := Sec4.Census.card_SL3_three
+      have hc := card_specialLinearGroup_fin_three_zmod_three
       exact Sec13.false_of_surjective_of_card_lt hK₀s (e.toMonoidHom.comp (QuotientGroup.mk' _))
         (e.surjective.comp (QuotientGroup.mk'_surjective _)) (by omega) (by omega)
 

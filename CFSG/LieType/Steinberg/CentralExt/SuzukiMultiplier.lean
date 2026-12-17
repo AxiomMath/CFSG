@@ -11,8 +11,9 @@ public import CFSG.LieType.Steinberg.CentralExt.F4E8Multiplier
 public import CFSG.LocalAnalysis.ComponentInitial.CentralCoverAbelian
 public import CFSG.LocalAnalysis.SectionRank.SporadicCover
 public import CFSG.Open.QuasithinDefs
-public import CFSG.Sporadic.M23.M23Group
 public import CFSG.Sporadic.Th.F2Spec
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.Shared.ThirdParty.QiuzhenCFSG.BenderSuzuki.External.Huppert.XI.theorem_3_3_2
 
 public noncomputable section
 
@@ -46,24 +47,6 @@ theorem eq_of_dvd_of_lt_two_mul {N s : ℕ} (hs0 : 0 < s) (hs : s < 2 * N) (h : 
 
 theorem two_pow_ge (f : ℕ) {n : ℕ} (hf : n ≤ f) : 2 ^ n ≤ 2 ^ f :=
   Nat.pow_le_pow_right (by norm_num) hf
-
-theorem not_dvd_two_pow_add_two {f i j : ℕ} (hf : 3 ≤ f) (hi : i < f) (hj : j < f) :
-    ¬ (2 ^ f - 1) ∣ 2 ^ i + 2 ^ j := by
-  intro h
-  have hi' : 2 ^ i ≤ 2 ^ (f - 1) := two_pow_ge (f - 1) (by omega)
-  have hj' : 2 ^ j ≤ 2 ^ (f - 1) := two_pow_ge (f - 1) (by omega)
-  have hf2 : 2 ^ f = 2 * 2 ^ (f - 1) := by
-    rw [← pow_succ']
-    congr 1
-    omega
-  have h8 : 8 ≤ 2 ^ f := le_trans (by norm_num) (two_pow_ge f hf)
-  have hpos : 0 < 2 ^ i := by positivity
-  have hs := eq_of_dvd_of_lt_two_mul (by positivity) (by omega) h
-  have hf8 := two_pow_mod_eight f
-  have hi8 := two_pow_mod_eight i
-  have hj8 := two_pow_mod_eight j
-  rw [ite_eq_right (by omega), ite_eq_right (by omega), ite_eq_right (by omega)] at hf8
-  split_ifs at hi8 hj8 <;> omega
 
 theorem not_dvd_two_pow_add_three {f i j k : ℕ} (hf : 4 ≤ f) (hi : i < f) (hj : j < f)
     (hk : k < f) : ¬ (2 ^ f - 1) ∣ 2 ^ i + 2 ^ j + 2 ^ k := by
@@ -498,7 +481,7 @@ theorem suzuki_exists_section {E : Type} [Group E] [Finite E] {π : E →* Suzuk
     ∃ s : SuzukiMatrixGroup m →* E, ∀ g, π (s g) = g := by
   have hm0 : 0 < m := by omega
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have : Group.IsPerfect (SuzukiMatrixGroup m) := CFSG.SectionRank.suzukiMatrixGroup_isPerfect m hm0
+  have : Group.IsPerfect (SuzukiMatrixGroup m) := BenderSuzuki.External.suzukiMatrixGroup_isPerfect m hm0
   exact CoprimeSplit.exists_section_of_parts (p := 2) hπ hcen
     (fun E' _ _ π' hπ' hcen' hp' => FieldFour.exists_section_of_ker_eq_bot
       (fun P _ _ _ η hη hC h2 => suzuki_two_cover_trivial hm η hη hC h2) E' π' hπ' hcen' hp')
@@ -524,7 +507,7 @@ theorem suzuki_hopfMultiplier :
       Subsingleton (CFSG.Open.griessHopfMultiplier
         (SuzukiMatrixGroup m ⧸ Subgroup.center (SuzukiMatrixGroup m))) := by
   have hm0 : 0 < m := by omega
-  have : Group.IsPerfect (SuzukiMatrixGroup m) := CFSG.SectionRank.suzukiMatrixGroup_isPerfect m hm0
+  have : Group.IsPerfect (SuzukiMatrixGroup m) := BenderSuzuki.External.suzukiMatrixGroup_isPerfect m hm0
   exact FieldFour.hopfMultiplier_subsingleton (suzuki_center_eq_bot hm)
     fun E _ _ π hπ hcen => suzuki_exists_section hm hπ hcen
 

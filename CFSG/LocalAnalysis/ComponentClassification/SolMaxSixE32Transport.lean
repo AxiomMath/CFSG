@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.SolAltLitInputs
 public import CFSG.LocalAnalysis.ComponentInitial.LocalComponents
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -10,23 +11,6 @@ namespace CFSG.ComponentClassification.SolMax.Sig36.E32
 open CFSG Subgroup
 
 variable {X : Type} [Group X] [Finite X]
-
-omit [Finite X] in
-private theorem map_conj_centralizer_singleton (y t : X) :
-    (centralizer ({t} : Set X)).map (MulAut.conj y).toMonoidHom =
-      centralizer ({y * t * y⁻¹} : Set X) := by
-  ext z
-  rw [Subgroup.mem_map_equiv, mem_centralizer_singleton_iff, mem_centralizer_singleton_iff]
-  constructor
-  · intro h
-    have h' := congrArg (MulAut.conj y) h.eq
-    rw [map_mul, map_mul, MulEquiv.apply_symm_apply] at h'
-    rw [commute_iff_eq]
-    simpa [MulAut.conj_apply] using h'
-  · intro h
-    apply (MulAut.conj y).injective
-    rw [map_mul, map_mul, MulEquiv.apply_symm_apply]
-    simpa [MulAut.conj_apply] using h.eq
 
 omit [Finite X] in
 theorem not_isConj_of_isEmpty {t z : X} {J : Subgroup X}
@@ -39,7 +23,7 @@ theorem not_isConj_of_isEmpty {t z : X} {J : Subgroup X}
   subst hy
   obtain ⟨-, hJle, hJcomp, ⟨e⟩⟩ := hJ
   have hinj : Function.Injective (MulAut.conj y).toMonoidHom := (MulAut.conj y).injective
-  have hcent := map_conj_centralizer_singleton y t
+  have hcent := map_centralizer_conj y t
   have hKle : J.map (MulAut.conj y).toMonoidHom ≤ centralizer ({y * t * y⁻¹} : Set X) := by
     rw [← hcent]
     exact Subgroup.map_mono hJle

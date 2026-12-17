@@ -6,6 +6,7 @@ public import CFSG.Sporadic.Co2Rank3.GraphBase
 public import CFSG.Sporadic.Co2Rank3.Facts
 public import CFSG.Sporadic.Co2Rank3.Wales
 public import CFSG.Certificates.NativeRefine
+import CFSG.Shared.Mathlib.Algebra.Group.End
 
 public noncomputable section
 
@@ -189,7 +190,7 @@ theorem co2Nbr_adj
   · intro h
     obtain ⟨g, hg, hgx⟩ := co2P_htr x
     have h1 := (co2Nbr_inv (co2P.inv_mem hg) x y).1 h
-    have hx0 : g⁻¹ x = 0 := by rw [← hgx, Equiv.Perm.smul_def, perm_inv_apply_self]
+    have hx0 : g⁻¹ x = 0 := by rw [← hgx, Equiv.Perm.smul_def, ComponentClassification.SolMax.NFOrb.perm_inv_apply]
     rw [hx0, co2Nbr_zero] at h1
     obtain ⟨k, hk, hky⟩ := mem_orbit_subgroup_iff.1 h1
     refine ⟨g * k, co2P.mul_mem hg hk.1, ?_, ?_⟩

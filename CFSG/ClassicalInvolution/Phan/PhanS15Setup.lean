@@ -9,6 +9,7 @@ public import CFSG.ClassicalInvolution.Phan.PhanS11Adj
 public import CFSG.ClassicalInvolution.Phan.PhanS9O5Span
 public import CFSG.Fischer.Classification.Recognition.PSU6
 public import CFSG.LocalAnalysis.RankTwoShapes.UnitaryFour.Bridge
+import CFSG.Mathlib.Algebra.Algebra.Field
 
 public section
 
@@ -20,15 +21,6 @@ open CFSG.LieType.Universal.Spin QuadraticMap CFSG.ClassicalInvolution.PhanB3.H
 section SetupExists
 
 variable {p f : ℕ} [Fact p.Prime]
-
-theorem two_ne_zero_of_algebra {F K : Type} [Field F] [Field K] [Algebra F K]
-    (h2 : (2 : F) ≠ 0) : (2 : K) ≠ 0 := by
-  intro h
-  apply h2
-  have h' : algebraMap F K 2 = 0 := by
-    rw [map_ofNat]
-    exact h
-  exact (map_eq_zero (algebraMap F K)).1 h'
 
 theorem exists_setup (hp2 : p ≠ 2) (hq : 5 ≤ p ^ f) (hmod : p ^ f % 4 = 3)
     {hK : Nat.card (GaloisField p (2 * f)) = (p ^ f) ^ 2} {h2 : (2 : GaloisField p f) ≠ 0}
@@ -45,7 +37,7 @@ theorem exists_setup (hp2 : p ≠ 2) (hq : 5 ≤ p ^ f) (hmod : p ^ f % 4 = 3)
     rw [hF]
     exact (Nat.Prime.odd_of_ne_two Fact.out hp2).pow
   have hn1 : ¬ IsSquare (-1 : GaloisField p f) := not_isSquare_neg_one hmod
-  have h2K : (2 : GaloisField p (2 * f)) ≠ 0 := two_ne_zero_of_algebra h2
+  have h2K : (2 : GaloisField p (2 * f)) ≠ 0 := CFSG.two_ne_zero_of h2
   have h4 : 4 ≤ Nat.card (GaloisField p f) := by
     rw [hF]
     omega

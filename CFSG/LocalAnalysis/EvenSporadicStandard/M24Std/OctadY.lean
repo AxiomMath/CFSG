@@ -24,9 +24,9 @@ theorem exists_YStructB (hs : LocalSetting G L z) (hBL : B ≤ L) (hb : OctadBas
     (hsp : SplitDataB L B) (hcase : ¬ egM B z ≤ centralizer ({z} : Set G)) :
     ∃ Y : Subgroup G, YStructB L B z Y := by
   have hVΛ := egV_le_egLam hs hBL hb.elem.1 (z := z)
-  obtain ⟨Y, hBY, hYW, hzY, hHY, hcov⟩ := hsp z (egLam B z) (hVΛ z_mem_egV) (z_mul_self hs)
+  obtain ⟨Y, hBY, hYW, hzY, hHY, hcov⟩ := hsp z (egLam B z) (hVΛ Trans.z_mem_V) (z_mul_self hs)
     (fun h => z_not_mem_L hs (hBL h)) (fun h hh => z_comm hs (mem_inf.1 hh).2)
-    (fun u hu => z_comm hs (hBL hu)) (B_le_egV.trans hVΛ)
+    (fun u hu => z_comm hs (hBL hu)) (Quad.le_egV.trans hVΛ)
     (fun w hw u hu => ((mem_egLam.1 hw).2 u hu).symm)
     (fun w hw => mul_self_mem hs hBL hb hcase hw) (fun h hh w hw => conj_mem_egLam hs hBL hh hw)
     (fun w hw => phiB_mem hs hBL (mem_egLam.1 hw).1)
@@ -56,7 +56,7 @@ theorem exists_phiB_eq_Y (hcase : ¬ egM B z ≤ centralizer ({z} : Set G)) {b :
   rcases hY.cover t ht with h | h
   · exact ⟨t, h, htb⟩
   · refine ⟨z * t, h, ?_⟩
-    have hzΛ : z ∈ egLam B z := egV_le_egLam hs hBL hb.elem.1 z_mem_egV
+    have hzΛ : z ∈ egLam B z := egV_le_egLam hs hBL hb.elem.1 Trans.z_mem_V
     rw [phiB_mul hs hBL hb.elem.1 hzΛ ht, (phiB_eq_one_iff hs).2 rfl, one_mul, htb]
 
 theorem card_Y (hcase : ¬ egM B z ≤ centralizer ({z} : Set G)) : Nat.card Y = 256 := by

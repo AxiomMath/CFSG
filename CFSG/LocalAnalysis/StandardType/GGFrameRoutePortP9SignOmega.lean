@@ -90,7 +90,7 @@ private lemma p9SignOm_range_zpow_sub_eq_top {a : ZMod 3} (ha : a ≠ 0) :
     LinearMap.range (((zpow a : (K × K) ≃ₗ[K] (K × K)).toLinearMap) - LinearMap.id) = ⊤ := by
   rw [← LinearMap.ker_eq_bot_iff_range_eq_top, LinearMap.ker_eq_bot']
   intro x hx
-  rw [LinearMap.sub_apply, LinearEquiv.coe_coe, sub_eq_zero] at hx
+  rw [LinearMap.sub_apply, LinearEquiv.coe_toLinearMap, sub_eq_zero] at hx
   exact eq_zero_of_zpow_eq a ha x hx
 
 private lemma p9SignOm_finrank_range_zpow_sub {a : ZMod 3} (ha : a ≠ 0) :
@@ -152,15 +152,6 @@ private lemma p9SignOm_even_finrank_commSpace_tor (C : OmCoord K Q A)
   exact ⟨_, two_mul _⟩
 
 omit [FiniteDimensional K V] in
-private lemma p9SignOm_tor_mem_O (C : OmCoord K Q A) (f : Fin C.s → ZMod 3) :
-    C.tor f ∈ TauCeti.QuadraticMap.orthogonalGroup Q := by
-  refine TauCeti.QuadraticMap.mem_orthogonalGroup_iff.mpr fun v => ?_
-  obtain ⟨⟨d, x⟩, rfl⟩ := C.Φ.surjective v
-  rw [C.tor_acts, C.form, C.form]
-  congr 1
-  exact Finset.sum_congr rfl fun i _ => nrm_zpow (f i) (d i)
-
-omit [FiniteDimensional K V] in
 private lemma p9SignOm_tor_Φ_zero (C : OmCoord K Q A) (f : Fin C.s → ZMod 3)
     (x : C.W0) : C.tor f (C.Φ (0, x)) = C.Φ (0, x) := by
   rw [C.tor_acts]
@@ -173,7 +164,7 @@ private lemma p9SignOm_tor_Φ_zero (C : OmCoord K Q A) (f : Fin C.s → ZMod 3)
 
 private lemma p9SignOm_tor_mem_omega (hQ : (polarBilin Q).Nondegenerate)
     (C : OmCoord K Q A) (f : Fin C.s → ZMod 3) : C.tor f ∈ omegaGroup Q hQ :=
-  mem_omegaGroup.mpr ⟨p9SignOm_tor_mem_O C f, p9SignOm_even_finrank_commSpace_tor C f⟩
+  mem_omegaGroup.mpr ⟨tor_mem_O C f, p9SignOm_even_finrank_commSpace_tor C f⟩
 
 private noncomputable abbrev p9SignOm_twistLin (C : OmCoord K Q A)
     (η : Fin C.s → Bool) : (Fin C.s → K × K) ≃ₗ[K] (Fin C.s → K × K) :=
@@ -440,7 +431,7 @@ private lemma p9SignOm_exists_reflection_move_conj_of_odd
     exact @TauCeti.QuadraticMap.reflection_mem_orthogonalGroup K V _ _ _ Q u hInv
   have hcomm : ∀ f, r * C.tor f = C.tor f * r := by
     intro f
-    exact (@reflection_mul_comm K _ V _ _ Q (C.tor f) (p9SignOm_tor_mem_O C f) u hInv (by
+    exact (@reflection_mul_comm K _ V _ _ Q (C.tor f) (tor_mem_O C f) u hInv (by
       rw [hu]
       exact p9SignOm_tor_Φ_zero C f x)).symm
   have hpar : Even (finrank K (commSpace (r * C.move π η))) := by

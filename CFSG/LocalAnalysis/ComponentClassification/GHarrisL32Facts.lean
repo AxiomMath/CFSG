@@ -22,11 +22,6 @@ theorem card_normalizer_ya3 : (Finset.univ.filter fun c : SE => c * invRep 1 = i
     ∃ k : Fin 8, c⁻¹ * (gen 7 * gen 4) * c = (gen 7 * gen 4) ^ (k : ℕ)).card = 32 := by
   decide +kernel
 
-theorem exists_conj_ya3 (w : SE)
-    (hw : w * invRep 1 = invRep 1 * w) (hw4 : w ^ 4 = gen 0) :
-    ∃ s : SE, s⁻¹ * (gen 7 * gen 4) * s = w :=
-  Certificates.certificate22602 w hw hw4
-
 theorem conj_x_xz : (gen 2)⁻¹ * gen 6 * gen 2 = gen 6 * gen 0 := by decide
 
 theorem card_inv_centralizer_x : (Finset.univ.filter fun c : SE =>

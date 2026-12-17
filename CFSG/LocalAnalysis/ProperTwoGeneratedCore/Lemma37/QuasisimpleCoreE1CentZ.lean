@@ -8,18 +8,6 @@ public section
 
 namespace CFSG.ProperTwoGeneratedCore.Lemma37.QuasisimpleCore
 
-theorem isCharacteristicP_of_mulEquiv {A B : Type*} [Group A] [Group B] {p : ℕ} (e : A ≃* B)
-    (h : CFSG.IsCharacteristicP p A) : CFSG.IsCharacteristicP p B := by
-  unfold CFSG.IsCharacteristicP at h ⊢
-  intro b hb
-  rw [← CFSG.pCore_map_iso p e] at hb ⊢
-  refine ⟨e.symm b, h ?_, by simp⟩
-  rw [Subgroup.mem_centralizer_iff] at hb ⊢
-  intro a ha
-  have h1 := hb (e a) ⟨a, ha, rfl⟩
-  apply e.injective
-  simpa using h1
-
 theorem map_conj_centralizer_singleton {X : Type*} [Group X] (a c : X) :
     (Subgroup.centralizer {a}).map (MulAut.conj c : X →* X) =
       Subgroup.centralizer {c * a * c⁻¹} := by
@@ -124,7 +112,7 @@ theorem card_and_isCharacteristicP_of_genuine
   let e' := QuotientGroup.congr (CFSG.pPrimeCore 2 _) (CFSG.pPrimeCore 2 _) e
     (CFSG.pPrimeCore_map_iso 2 e)
   exact ⟨(Nat.card_congr e'.toEquiv).symm.trans
-    (d.card_centralizer_forty_quotient_pPrimeCore htype), isCharacteristicP_of_mulEquiv e'
+    (d.card_centralizer_forty_quotient_pPrimeCore htype), RankThree.PartTwo.isCharacteristicP_congr_mulEquiv e'
       (d.isCharacteristicP_centralizer_forty_quotient_pPrimeCore htype)⟩
 
 end E1Data

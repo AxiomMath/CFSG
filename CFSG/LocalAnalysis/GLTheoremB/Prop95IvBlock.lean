@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.GLTheoremB.Prop95IvDefs
 import CFSG.GroupTheory.PCore.OpenTransport
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -17,15 +18,6 @@ section Setting
 
 variable {G : Type} [Group G] [Finite G]
 variable {m p : ℕ} {M D L : Subgroup G}
-
-omit [Finite G] in
-theorem map_pCoreOf_subgroupOf (hLM : L ≤ M) :
-    (pCoreOf 2 (L.subgroupOf M)).map M.subtype = pCoreOf 2 L := by
-  have he : (CFSG.pCore 2 ↥(L.subgroupOf M)).map (Subgroup.subgroupOfEquivOfLe hLM).toMonoidHom
-      = CFSG.pCore 2 ↥L := CFSG.pCore_map_iso 2 (Subgroup.subgroupOfEquivOfLe hLM)
-  unfold pCoreOf
-  rw [Subgroup.map_map, ← he, Subgroup.map_map]
-  rfl
 
 omit [Finite G] in
 private theorem blk_chief_le {V U : Subgroup G} (h : IsChiefFactorOf L V U) : V ≤ U := by
@@ -44,17 +36,6 @@ private theorem blk_subgroupOf_lt {V U : Subgroup G} (hVM : V ≤ M) (hUM : U �
     V.subgroupOf M < U.subgroupOf M := by
   refine lt_of_le_of_ne ((blk_subgroupOf_le_iff hVM).2 hVU.le) fun h => hVU.ne ?_
   exact le_antisymm hVU.le ((blk_subgroupOf_le_iff hUM).1 h.ge)
-
-omit [Finite G] in
-private theorem blk_map_subgroupOf_self (X : Subgroup ↥M) :
-    (X.map M.subtype).subgroupOf M = X :=
-  Subgroup.comap_map_eq_self_of_injective M.subtype_injective X
-
-omit [Finite G] in
-private theorem blk_mem_pCoreOf_iff (hLM : L ≤ M) (x : ↥M) :
-    x ∈ pCoreOf 2 (L.subgroupOf M) ↔ (x : G) ∈ pCoreOf 2 L := by
-  rw [← map_pCoreOf_subgroupOf hLM]
-  exact (Subgroup.mem_map_iff_mem M.subtype_injective).symm
 
 omit [Finite G] in
 private theorem blk_commutator_iff {U V : Subgroup G} (hUM : U ≤ M) (hLM : L ≤ M) :
@@ -96,10 +77,10 @@ private theorem blk_isChiefFactorOf {V U : Subgroup G} (hLM : L ≤ M) (hVM : V 
     have hLW' := (blk_normalizer_iff hLM W').1 hLW
     rcases hmax (W'.map M.subtype) hVW' hWU' hLW' with h1 | h1
     · left
-      calc W' = (W'.map M.subtype).subgroupOf M := (blk_map_subgroupOf_self W').symm
+      calc W' = (W'.map M.subtype).subgroupOf M := (EvenSporadicStandard.TwoFi22.DS81.Reifart.subgroupOf_map_subtype_eq W').symm
         _ = V.subgroupOf M := by rw [h1]
     · right
-      calc W' = (W'.map M.subtype).subgroupOf M := (blk_map_subgroupOf_self W').symm
+      calc W' = (W'.map M.subtype).subgroupOf M := (EvenSporadicStandard.TwoFi22.DS81.Reifart.subgroupOf_map_subtype_eq W').symm
         _ = U.subgroupOf M := by rw [h1]
 
 omit [Finite G] in
@@ -124,7 +105,7 @@ private theorem blk_chiefSeries_subgroupOf (hLM : L ≤ M) {n : ℕ} {S : Fin (n
   · show (S 0).subgroupOf M = ⊥
     rw [hS'.1, Subgroup.bot_subgroupOf]
   · show (S (Fin.last n)).subgroupOf M = pCoreOf 2 (L.subgroupOf M)
-    rw [hS'.2.1, ← map_pCoreOf_subgroupOf hLM, blk_map_subgroupOf_self]
+    rw [hS'.2.1, ← Quasithin.F6.map_pCoreOf_subgroupOf hLM, EvenSporadicStandard.TwoFi22.DS81.Reifart.subgroupOf_map_subtype_eq]
 
 omit [Finite G] in
 theorem glBlock_residual_of_subgroupOf (hLM : L ≤ M)
@@ -166,15 +147,15 @@ theorem glBlock_commutator_of_subgroupOf (hLM : L ≤ M)
   have hmap : (⁅L.subgroupOf M, pCoreOf 2 (L.subgroupOf M)⁆ : Subgroup ↥M).map M.subtype
       = ⁅L, pCoreOf 2 L⁆ := by
     rw [Subgroup.map_commutator, Subgroup.map_subgroupOf_eq_of_le hLM,
-      map_pCoreOf_subgroupOf hLM]
+      Quasithin.F6.map_pCoreOf_subgroupOf hLM]
   rw [← hmap] at hx
   obtain ⟨y, hy, rfl⟩ := Subgroup.mem_map.1 hx
   obtain ⟨h1, h2, h3⟩ := h y hy
-  refine ⟨(blk_mem_pCoreOf_iff hLM y).1 h1, ?_, ?_⟩
+  refine ⟨(Quasithin.L139L42.mem_pCoreOf_subgroupOf_iff hLM y).1 h1, ?_, ?_⟩
   · have := congrArg Subtype.val h2
     simpa using this
   · intro r hr
-    rw [← map_pCoreOf_subgroupOf hLM] at hr
+    rw [← Quasithin.F6.map_pCoreOf_subgroupOf hLM] at hr
     obtain ⟨r', hr', rfl⟩ := Subgroup.mem_map.1 hr
     have := congrArg Subtype.val (h3 r' hr')
     simpa using this
@@ -206,12 +187,12 @@ theorem isNoncentralChiefFactor_subgroupOf (hLM : L ≤ M) {V U : Subgroup G}
   have hUM : U ≤ M := hUL.trans hLM
   have hVM : V ≤ M := (blk_chief_le hch).trans hUM
   refine ⟨blk_isChiefFactorOf hLM hVM hUM hch, fun x hx => ?_, ?_⟩
-  · exact (blk_mem_pCoreOf_iff hLM x).2 (hUR (Subgroup.mem_subgroupOf.1 hx))
+  · exact (Quasithin.L139L42.mem_pCoreOf_subgroupOf_iff hLM x).2 (hUR (Subgroup.mem_subgroupOf.1 hx))
   · rw [blk_commutator_iff hUM hLM]
     exact hnc
 
 omit [Finite G] in
-private theorem blk_chiefFactorIso_of_le {A N : Type*} [Group A] [AddCommGroup N] (hLM : L ≤ M)
+public theorem blk_chiefFactorIso_of_le {A N : Type*} [Group A] [AddCommGroup N] (hLM : L ≤ M)
     (V U : Subgroup G) (hUM : U ≤ M) (ρ : ↥(L.subgroupOf M) →* A) (a : A → N → N)
     (h : ChiefFactorIso (L.subgroupOf M) (U.subgroupOf M) (V.subgroupOf M) ρ a) :
     ChiefFactorIso L U V (ρ.comp (Subgroup.subgroupOfEquivOfLe hLM).symm.toMonoidHom) a := by
@@ -229,13 +210,6 @@ private theorem blk_chiefFactorIso_of_le {A N : Type*} [Group A] [AddCommGroup N
     exact hker (f u)
   · intro ℓ u u' huu'
     exact hequiv ((Subgroup.subgroupOfEquivOfLe hLM).symm ℓ) (f u) (f u') (Subtype.ext huu')
-
-omit [Finite G] in
-theorem chiefFactorIso_of_subgroupOf {A N : Type*} [Group A] [AddCommGroup N] (hLM : L ≤ M)
-    (V U : Subgroup G) (hU : U ≤ M) (ρ : ↥(L.subgroupOf M) →* A) (a : A → N → N)
-    (h : ChiefFactorIso (L.subgroupOf M) (U.subgroupOf M) (V.subgroupOf M) ρ a) :
-    ChiefFactorIso L U V (ρ.comp (Subgroup.subgroupOfEquivOfLe hLM).symm.toMonoidHom) a :=
-  blk_chiefFactorIso_of_le hLM V U hU ρ a h
 
 omit [Finite G] in
 theorem toBar_comp_subgroupOfEquiv (hLM : L ≤ M) :

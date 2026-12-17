@@ -58,13 +58,13 @@ theorem image_wPlane_eq_of_subset {i j : ℕ} (hi : i < 1395) (hj : j < 1395)
   · exact wPlane_finite j
 
 theorem planePtsArr_size {i : ℕ} (hi : i < 1395) : planePtsArr[i]!.size = 49 := by
-  rw [planePtsArr_get hi, ← card_planeSet_eq]
+  rw [CFSG.SmithL6.Kernel.planePtsArr_get hi, ← card_planeSet_eq]
   exact card_planeSet hi
 
 theorem exists_planePtsArr_of_mem {i : ℕ} (hi : i < 1395) {p : Fin 1953} (hp : p ∈ wPlane i) :
     ∃ k < 49, (planePtsArr[i]!)[k]! = p.val := by
   have hp' : p.val ∈ planePtsArr[i]! := by
-    rw [planePtsArr_get hi]
+    rw [CFSG.SmithL6.Kernel.planePtsArr_get hi]
     exact mem_planePts.2 ⟨p.2, (mem_wPlane.1 hp)⟩
   obtain ⟨k, hk, hke⟩ := Array.mem_iff_getElem.1 hp'
   refine ⟨k, by rwa [planePtsArr_size hi] at hk, ?_⟩

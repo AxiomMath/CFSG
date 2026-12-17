@@ -2,6 +2,7 @@ module
 
 import all CFSG.Milestones.ASVolI.F4
 public import CFSG.Milestones.ASVolI.F431.JRed2
+import CFSG.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
 
 public section
 
@@ -93,7 +94,7 @@ theorem burnsideF4m_burnside {H S : Subgroup G} (hS : ChF.IsSylowOf 2 S H) {w : 
   have hb : conjSub (m * n) S = S := by
     ext x
     rw [hkey x, ← hmeq]
-  refine ⟨m * n, ⟨H.mul_mem hm.1 hn, burnsideF4ja_mem_normalizer_of_conjSub_eq hb⟩, ?_⟩
+  refine ⟨m * n, ⟨H.mul_mem hm.1 hn, Quasithin.mem_normalizer_of_conjSub_eq152 hb⟩, ?_⟩
   have hmy : m * y = y * m := Subgroup.mem_centralizer_singleton_iff.1 hm.2
   calc m * n * w * (m * n)⁻¹ = m * y * m⁻¹ := by rw [hy]; group
     _ = y := by rw [hmy]; group
@@ -173,7 +174,7 @@ theorem burnsideF4m_sp4_model (hyp : HypF_4_4 .Sp4 2 f Gp M₁ M₂) :
   have hK : Nat.card marking.field = 2 ^ f := by
     have := marking.field_card
     simpa using this
-  have : CharP marking.field 2 := burnsideF4gSp_charP_of_card hK
+  have : CharP marking.field 2 := HardMathSupport.Solomon.Coordinator.YS08.LieQ.charP_two_of_card_two_pow' hK
   have hbasis : marking.basis = 1 := marking.basis_compatible
   have hinj : Function.Injective marking.transport := by
     refine (injective_iff_map_eq_one marking.transport).2 fun a ha => ?_
@@ -200,7 +201,7 @@ theorem burnsideF4m_sp4_model (hyp : HypF_4_4 .Sp4 2 f Gp M₁ M₂) :
               marking.field).mulVec vector) ''
           coordinateSpace (if b then flagTwo .Sp4 else flagOne .Sp4 : Set (Coord .Sp4))) :=
       Iff.rfl
-    rw [h1, burnsideF4gSp_mem_rawStabilizer, burnsideF4gSp_image_one, Q2]
+    rw [h1, ChF.burnsideF4c_mem_rawStabilizer, burnsideF4c_image_one, Q2]
     refine Iff.trans ?_
       (burnsideF4gSp_mem_stabilizer_iff (r := 2) (K := marking.field) _ g).symm
     cases b
@@ -246,12 +247,12 @@ theorem burnsideF4m_sp4_gp (hyp : HypF_4_4 .Sp4 2 f Gp M₁ M₂) :
   have hS : pCoreOf 2 (Gp ⊓ (M₁ ⊓ M₂)) = (unipotent 2 K).map θ := by
     rw [hB, burnsideF4j_pCoreOf_map θ hθinj, burnsideF4gSpInv_pCoreOf_borel]
   have hZ : ctr (pCoreOf 2 (Gp ⊓ (M₁ ⊓ M₂))) = (ctr (unipotent 2 K)).map θ := by
-    rw [hS, burnsideF4j_ctr_map θ hθinj]
+    rw [hS, burnsideF4jb_ctr_map θ hθinj]
   refine ⟨?_, ?_, ?_⟩
   ·
     obtain ⟨P, hP⟩ := exists_sylow_unipotent (K := K) 2 2
     have hU0 : IsSylowTwoOf (unipotent 2 K) ⊤ :=
-      hP ▸ CFSG.QuasithinUnique.isSylowTwoOf_top_of_sylow P
+      hP ▸ H13.L32A.C.SkPf.isSylowTwoOf_sylow P
     have h := burnsideF4m_isSylowTwoOf_map_inj θ hθinj hU0
     rw [← MonoidHom.range_eq_map, hrange, ← hS] at h
     exact h

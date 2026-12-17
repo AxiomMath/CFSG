@@ -4,6 +4,8 @@ public import CFSG.CGT.Stroth77.Section47Strong
 public import CFSG.CGT.Stroth77.Section43Sc
 public import CFSG.CGT.Stroth77.Section47Fus
 public import CFSG.CGT.Stroth77.Section47Core
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -148,7 +150,7 @@ theorem H47_exists_normalizer_conj_eq (hSylow : H47SylowControl) (hWeak : H47Wea
   have hDH : D ≤ H := le_inf hDz (fun d hd =>
     Subgroup.mem_centralizer_singleton_iff.2 (hcommD d hd y' hgy))
   have hDp : IsPGroup 2 D := F.S.isPGroup.to_le h.le_S
-  obtain ⟨P, hP, hDP⟩ := Stroth43Sc.exists_isSylowOf_le hDH hDp
+  obtain ⟨P, hP, hDP⟩ := RankThree.GF2n.Parrott.lemma34_exists_isSylowOf_ge hDH hDp
   set Q₀ := D.map (MulAut.conj g⁻¹).toMonoidHom with hQ₀
   have hQ₀H : Q₀ ≤ H := by
     rintro _ ⟨d, hd, rfl⟩
@@ -174,7 +176,7 @@ theorem H47_exists_normalizer_conj_eq (hSylow : H47SylowControl) (hWeak : H47Wea
     exact Z.mul_mem (Z.mul_mem (Z.inv_mem hkz) (Z.mul_mem (Z.mul_mem (Z.inv_mem hcz)
       (Z.mul_mem (Z.mul_mem (Z.inv_mem hg) (hDz hd)) hg)) hcz)) hkz
   refine ⟨g * c, Subgroup.mem_inf.2 ⟨?_, Z.mul_mem hg hcz⟩, ?_⟩
-  · apply Stroth43Sc.mem_normalizer_of_conj_mem
+  · apply uc611_fus_mem_normalizer_of_conj_le
     intro d hd
     have h1 : (g * c * k)⁻¹ * d * (g * c * k) ∈ D :=
       (Stroth43Sc.conj_mem_iff_of_map_eq hgck).mpr hd
@@ -252,7 +254,7 @@ theorem H47Extremal_of_inputs (hSylow : H47SylowControl) (hWeak : H47WeakClosure
     Subgroup.mem_inf.2 ⟨(Subgroup.mem_inf.1 (Subgroup.mem_inf.1 hx).1).2,
       (Subgroup.mem_inf.1 hx).2⟩
   have hTyp : IsPGroup 2 Ty := F.S.isPGroup.to_le (inf_le_left.trans inf_le_left)
-  obtain ⟨R, hR, hTyR⟩ := Stroth43Sc.exists_isSylowOf_le hTyH hTyp
+  obtain ⟨R, hR, hTyR⟩ := RankThree.GF2n.Parrott.lemma34_exists_isSylowOf_ge hTyH hTyp
   set Q₀ := D.map (MulAut.conj g⁻¹).toMonoidHom with hQ₀
   have hQ₀H : Q₀ ≤ H := by
     rintro _ ⟨d, hd, rfl⟩

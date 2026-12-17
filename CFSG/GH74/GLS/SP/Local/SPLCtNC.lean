@@ -1,6 +1,10 @@
 module
 
 public import CFSG.GH74.GLS.SP.Local.SPLCt0
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Lattice_2
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Pointwise
+import CFSG.Shared.ThirdParty.QiuzhenCFSG.GorensteinWalter.Defs
 
 public section
 
@@ -13,11 +17,6 @@ open scoped Pointwise commutatorElement
 section CtNC
 
 variable {G : Type} [Group G]
-
-private theorem gw_quasisimple {Q : Type*} [Group Q] (h : CFSG.IsQuasisimple Q) :
-    CFSG.GorensteinWalter.IsQuasisimple Q := by
-  have hs : IsSimpleGroup (Q ⧸ center Q) := h.2.1
-  exact ⟨(QuotientGroup.mk_surjective (s := center Q)).nontrivial, h.1.commutator_eq_top, hs⟩
 
 private theorem conj_diag_aux {g g' n : G} (h : n * g' = g' * n) :
     g * n * g⁻¹ = (g * g') * n * (g * g')⁻¹ := by
@@ -43,7 +42,7 @@ private theorem C_Ct_le_normalizer (hA : SPLCtA D) {A₀ : Subgroup G} (hA₀ : 
     D.C ⊓ D.Ct ≤ normalizer (A₀ : Set G) ⊓ D.C := by
   have : IsCyclic ↥D.Act := hA.A_cyc
   rintro c ⟨hcC, hcCt⟩
-  exact ⟨normalizer_le_of_cyclic hA₀ (CFSG.GH74.GLS.LU.Local.mem_normalizer_pPrimeCoreOf hcCt), hcC⟩
+  exact ⟨normalizer_le_of_cyclic hA₀ (Stage2.Signalizer.Odd87.mem_normalizer_pPrimeCoreOf_of_mem hcCt), hcC⟩
 
 private theorem N1_normal (hs : SPLSetup D.toSPLNot0) {X : Subgroup G} (hIX : D.Ict ≤ X) :
     ((X ⊓ D.K₁).subgroupOf D.K₁).Normal := by
@@ -63,7 +62,7 @@ private theorem N1_normal (hs : SPLSetup D.toSPLNot0) {X : Subgroup G} (hIX : D.
 private theorem X_inf_K_le_Ct (hs : SPLSetup D.toSPLNot0) {X : Subgroup G} (hIX : D.Ict ≤ X)
     (hz : ∀ n ∈ X ⊓ D.K₁, n ∈ zpowers D.z) : X ⊓ D.K ≤ D.Ct := by
   rintro κ ⟨hκX, hκK⟩
-  obtain ⟨a, ha, b, hb, rfl⟩ := mem_sup_of_commute hs.comps.comm hκK
+  obtain ⟨a, ha, b, hb, rfl⟩ := HardMathSupport.Solomon.Coordinator.i224_mem_sup_of_comm hs.comps.comm hκK
   have hb' : D.t * b * D.t⁻¹ ∈ D.K₁ := t_conj_K₂' D hs b hb
   have hdg : D.dg hs ⟨D.t * b * D.t⁻¹, hb'⟩ = (D.t * b * D.t⁻¹) * b := by
     rw [dg_apply]
@@ -117,7 +116,7 @@ private theorem X_le_CCt (hs : SPLSetup D.toSPLNot0) (hF : D.F ≤ D.Ct) {X : Su
     (hXC : D.C ⊓ D.Ct ≤ X) (hXC' : X ≤ D.C) (hK₁ : ¬ D.K₁ ≤ X) : X ≤ D.C ⊓ D.Ct := by
   have hIX : D.Ict ≤ X := (Ict_le_CCt D hs).trans hXC
   have hN := N1_normal D hs hIX
-  have hq : CFSG.GorensteinWalter.IsQuasisimple ↥D.K₁ := gw_quasisimple hs.comps.quasi₁
+  have hq : CFSG.GorensteinWalter.IsQuasisimple ↥D.K₁ := Quasithin.SBc3.gwQuasisimple hs.comps.quasi₁
   have hz : ∀ n ∈ X ⊓ D.K₁, n ∈ zpowers D.z := by
     rcases CFSG.GorensteinWalter.normal_subgroup_le_center_or_eq_top hq _ hN with hcen | htop
     · intro n hn
@@ -137,7 +136,7 @@ private theorem X_le_CCt (hs : SPLSetup D.toSPLNot0) (hF : D.F ≤ D.Ct) {X : Su
   have hcC : c ∈ D.C := hXC' hc
   obtain ⟨k, hk, s, hsS, y, hyF, rfl⟩ := hs.gen c hcC
   have hsKt : s ∈ D.K ⊔ zpowers D.t := S_le_Kt D.ext3 hs hsS
-  obtain ⟨κ', hκ', τ, hτ, rfl⟩ := mem_sup_of_le_normalizer (t_le_normalizer_K D.ext3 hs) hsKt
+  obtain ⟨κ', hκ', τ, hτ, rfl⟩ := Quasithin.SBd8.mem_sup_of_le_normalizer (t_le_normalizer_K D.ext3 hs) hsKt
   have hτX : τ ∈ X := hXC (hzt hτ)
   have hyX : y ∈ X := hXC ⟨F_le_C hs hyF, hF hyF⟩
   have hkκ : k * κ' ∈ X ⊓ D.K := by

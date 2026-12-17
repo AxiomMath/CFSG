@@ -73,7 +73,7 @@ omit hHSLat in
 theorem quot1 : HSQuot1Fact := by
   intro hSL N hN hp
   have hjJ : 1 < (hsCtx hSL).J := by rw [hs_J]; norm_num
-  have h1 := (hsCtx hSL).quot_bound hjJ hsB (base_lt hs_facts) (base_property hs_facts) hsQuot1
+  have h1 := (hsCtx hSL).quot_bound hjJ hsB (base_lt CFSG.Sporadic.HS.hsFacts) (base_property CFSG.Sporadic.HS.hsFacts) hsQuot1
     hsQuotEnumK.1 hsQuotEnumK.2.1 hsQuotEnumK.2.2 3840 CFSG.KD.HSQuot.quot1 N hp
   have h2 : Nat.card ((hsCtx hSL).Y 1) = 7680 := by
     rw [hs_member_card hSL 1 (by norm_num)]; rfl
@@ -95,20 +95,20 @@ omit hHSLat in
 theorem struct : HSStructFact := by
   intro hSL
   have hp1 : Nat.card (CFSG.pCore 2 ↥((hsCtx hSL).Y 1)) = 2 ^ 6 :=
-    card_pCore_of_card_pCoreOf ((o2_card hSL 1 (by norm_num)).trans (by norm_num))
+    CFSG.Quasithin.A312Ru.card_pCore_of_pCoreOf ((o2_card hSL 1 (by norm_num)).trans (by norm_num))
   have hp2 : Nat.card (CFSG.pCore 2 ↥((hsCtx hSL).Y 2)) = 2 ^ 6 :=
-    card_pCore_of_card_pCoreOf ((o2_card hSL 2 (by norm_num)).trans (by norm_num))
+    CFSG.Quasithin.A312Ru.card_pCore_of_pCoreOf ((o2_card hSL 2 (by norm_num)).trans (by norm_num))
   refine ⟨?_, ?_, fun N _ hp => ?_⟩
   · have hj : 1 < (hsCtx hSL).J := by rw [hs_J]; norm_num
     obtain ⟨x, hxY, h0, hinj, hmul, hconj⟩ :=
-      explOK_sound (hsCtx hSL) (base_lt hs_facts) (base_property hs_facts) hj CFSG.KD.HSA312.struct.2.1
+      explOK_sound (hsCtx hSL) (base_lt CFSG.Sporadic.HS.hsFacts) (base_property CFSG.Sporadic.HS.hsFacts) hj CFSG.KD.HSA312.struct.2.1
     exact isZ4StarExtra2_pCore_of_data rfl hxY h0 hinj hmul hconj hp1
   · have hj : 2 < (hsCtx hSL).J := by rw [hs_J]; norm_num
     obtain ⟨x, hxY, h0, hinj, hmul, hconj⟩ :=
-      explOK_sound (hsCtx hSL) (base_lt hs_facts) (base_property hs_facts) hj CFSG.KD.HSA312.struct.2.2
+      explOK_sound (hsCtx hSL) (base_lt CFSG.Sporadic.HS.hsFacts) (base_property CFSG.Sporadic.HS.hsFacts) hj CFSG.KD.HSA312.struct.2.2
     exact isZ4Cubed_pCore_of_data rfl hxY h0 hinj hmul hconj hp2
   · have hj : 2 < (hsCtx hSL).J := by rw [hs_J]; norm_num
-    have h1 := (hsCtx hSL).quot_bound hj hsB (base_lt hs_facts) (base_property hs_facts)
+    have h1 := (hsCtx hSL).quot_bound hj hsB (base_lt CFSG.Sporadic.HS.hsFacts) (base_property CFSG.Sporadic.HS.hsFacts)
       CFSG.Quasithin.A312Hs.hsQuot2 hsQuot2EnumK.1 hsQuot2EnumK.2.1 hsQuot2EnumK.2.2 10752 CFSG.KD.HSQuot.quot2 N hp
     have h2 : Nat.card ((hsCtx hSL).Y 2) = 10752 := by
       rw [hs_member_card hSL 2 (by norm_num)]
@@ -150,7 +150,7 @@ theorem hs_V1 :
     Nat.card (Subgroup.closure {x | x ∈ hsZ4Elt hHSLat :: hsEElts hHSLat}) = 64 := by
   have h := CFSG.KD.HSA312.y1.2.2.2
   rw [← hsZ4Elt_tab hHSLat, ← hsEElts_tabs hHSLat] at h
-  exact z4StarOK_spec (base_lt hs_facts) (base_property hs_facts) (hsZ4Elt hHSLat) (hsEElts hHSLat) h
+  exact z4StarOK_spec (base_lt CFSG.Sporadic.HS.hsFacts) (base_property CFSG.Sporadic.HS.hsFacts) (hsZ4Elt hHSLat) (hsEElts hHSLat) h
 
 omit hHSLat in
 theorem a1 : HSA1Fact := by
@@ -202,7 +202,7 @@ theorem hs_hv (i : Fin 3) : (tab hsData.n (hsV hHSLat i)).toArray = hsVTabsK.get
 
 theorem hs_e8 : E8Basis (hsV hHSLat) ∧ ∀ l < hsL2K.toArray.size, ∀ i : Fin 3,
     hsLetter hHSLat l * hsV hHSLat i * (hsLetter hHSLat l)⁻¹ = e8Elt (hsV hHSLat) fun r => hsMat l r i := by
-  refine e8_of_check (B := hsB) (base_lt hs_facts) (base_property hs_facts) (hs_hv hHSLat)
+  refine e8_of_check (B := hsB) (base_lt CFSG.Sporadic.HS.hsFacts) (base_property CFSG.Sporadic.HS.hsFacts) (hs_hv hHSLat)
     (fun l hl => ?_) hs_hM CFSG.KD.HSA312.y2.2.1
   rw [hsLetter, hsE2_hel hHSLat l (by rw [hsE2_size]; exact hsL2_size ▸ hl)]
 
@@ -220,7 +220,7 @@ theorem hs_W : CFSG.Quasithin.IsZ4Cubed ↥(Subgroup.closure {x | x ∈ hsWElts 
     Nat.card (Subgroup.closure {x | x ∈ hsWElts hHSLat}) = 64 := by
   have h := CFSG.KD.HSA312.y2.2.2.2.2
   rw [← hsWElts_tabs hHSLat] at h
-  exact z4CubedOK_spec (base_lt hs_facts) (base_property hs_facts) (hsWElts hHSLat) h
+  exact z4CubedOK_spec (base_lt CFSG.Sporadic.HS.hsFacts) (base_property CFSG.Sporadic.HS.hsFacts) (hsWElts hHSLat) h
 
 omit hHSLat in
 theorem a2 : HSA2Fact := by

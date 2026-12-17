@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.EmptyFaithful.S151cOm4
 public import CFSG.Quasithin.EmptyFaithful.S151cOrbit
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Simple_2
 
 public section
 
@@ -193,7 +194,7 @@ theorem eq_of_order_three_commute (h : Setting151c X Tb Xc) {I : Finset (Subgrou
     obtain ⟨n, rfl⟩ := Subgroup.mem_zpowers_iff.mp hy
     exact ((show Commute d a from hda).zpow_zpow m n).eq
   set Q : Subgroup (MulAut V) := Subgroup.zpowers d ⊔ Subgroup.zpowers a with hQ
-  have hQp : IsPGroup 3 Q := isPGroup_sup_of_commute151c hDp hAp hcommAD
+  have hQp : IsPGroup 3 Q := GH74.GLS.IVK.isPGroup_sup_of_commute hDp hAp hcommAD
   have hdQ : d ∈ Q := Subgroup.mem_sup_left (Subgroup.mem_zpowers d)
   have haQ : a ∈ Q := Subgroup.mem_sup_right (Subgroup.mem_zpowers a)
   have hQX : Q ≤ X := sup_le (Subgroup.zpowers_le.mpr hdX) (Subgroup.zpowers_le.mpr haX)

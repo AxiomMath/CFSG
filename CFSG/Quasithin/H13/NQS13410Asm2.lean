@@ -5,6 +5,10 @@ public import CFSG.Quasithin.H13.NQS13410B
 public import CFSG.Quasithin.H13.NQS134Defs2
 public import CFSG.Quasithin.H13.NQS13410A
 public import CFSG.Quasithin.H13.NQS13410HX
+import CFSG.Adapters.StatedClassicalSmallOrders
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Cyclic.Subgroup
+import CFSG.Shared.Quasithin.H13.StatementsFSU_2
+import CFSG.Shared.Quasithin.H13.StatementsFSU_3
 
 public section
 
@@ -20,7 +24,7 @@ omit [Finite G] in
 theorem le_normalizer_conjClosure_of {A K X : Subgroup G} (hXK : X ≤ normalizer (K : Set G))
     (hXA : ∀ x ∈ X, ∀ a ∈ A, x * a * x⁻¹ = a) :
     X ≤ normalizer (conjClosure A K : Set G) := by
-  refine A5.le_normalizer_of_forall_conj_mem fun x hx n hn => ?_
+  refine CFSG.le_normalizer_of_conj fun x hx n hn => ?_
   induction hn using Subgroup.closure_induction with
   | mem y hy =>
     obtain ⟨k, hk, a, ha, rfl⟩ := hy
@@ -56,7 +60,7 @@ theorem card_quot_of_type (K : Subgroup G) :
   refine ⟨fun he => ?_, fun h3 => ?_, fun he => ?_, fun hh => ?_⟩
   · obtain ⟨e⟩ := he
     rw [Nat.card_congr e.toEquiv, h60]
-  · exact card_of_statedClassicalModel_psl32 (statedClassicalModel_of_lieModel_psl32 h3)
+  · exact StatedAPI.card_of_statedClassicalModel_psl_three_two (statedClassicalModel_of_lieModel_psl32 h3)
   · obtain ⟨e⟩ := he
     rw [Nat.card_congr e.toEquiv, h360]
   · obtain ⟨-, hz, ⟨e⟩⟩ := hh
@@ -76,7 +80,7 @@ theorem l32_of_case1ii {K W : Subgroup G} [IsMulCommutative ↥W]
   have hcard := Nat.card_congr (Equiv.ofBijective π ⟨hinj, (hreal 0).1⟩)
   rw [← Nat.card_congr (CFSG.Assembly.LowTwoRank.specialLinearGroupEquivStatedSL 3 F).toEquiv,
     Vol2.Ch11.SecC.B51.card_SL3_eq_pow hF] at hcard
-  have hdvd := A6.card_autOn_dvd_quot hKW hO
+  have hdvd := U3.card_autOn_dvd hKW hO
   rw [← hcard] at hdvd
   have h7 : 7 ∣ 2 ^ (3 * n') - 1 := by
     have := Nat.sub_dvd_pow_sub_pow (2 ^ 3) 1 n'
@@ -186,14 +190,14 @@ theorem exists_inH : ∃ H : Subgroup G, InH T H ∧ ¬ H ≤ normalizer (L : Se
   ⟨H, ⟨le_sup_right.trans D.L1TH, D.O2H⟩, D.HM⟩
 
 theorem W_le_T : W ≤ T :=
-  (D.Wirr.1.trans (R2_le_pCoreOf (K ⊔ T))).trans
+  (D.Wirr.1.trans (reducedAggregate_le_pCoreOf (K ⊔ T))).trans
     (EscapingLocal.pCoreOf_le_of_isSylowTwoOf D.isSylowTwoOf)
 
 theorem isSylowTwoOf_inf : IsSylowTwoOf (T ⊓ K) K :=
   A4.isSylowTwoOf_inf_normal D.isSylowTwoOf le_sup_left (sup_le le_normalizer D.T_le_K)
 
 theorem sq_eq_one {w : G} (hw : w ∈ W) : w ^ 2 = 1 :=
-  (twoReduced_R2 (K ⊔ T)).2.2.1.2 w (D.Wirr.1 hw)
+  (NQBlock.isTwoReducedIn_reducedAggregate (K ⊔ T)).2.2.1.2 w (D.Wirr.1 hw)
 
 theorem L1_le_W (hL1Z : L₁Of L (fsuV1 T V) ≤ centralizer (quasithinOmegaOneCenter T : Set G)) :
     L₁Of L (fsuV1 T V) ≤ normalizer (W : Set G) := by
@@ -204,7 +208,7 @@ theorem L1_le_W (hL1Z : L₁Of L (fsuV1 T V) ≤ centralizer (quasithinOmegaOneC
 theorem normalizer_W_le (h1332 : Stmt13_3_2) :
     normalizer (W : Set G) ≤ normalizer (K : Set G) := by
   obtain ⟨-, ⟨-, -, -, huniqK⟩, -, -⟩ := h1332 G T L S.h13 K D.Kf
-  obtain ⟨M', hM', hle⟩ := exists_maxTwoLocal_ge
+  obtain ⟨M', hM', hle⟩ := NQBlock.exists_maxTwoLocal_ge_of_isTwoLocal
     (⟨W, D.Wirr.2.1, S.h13.sylow.1.to_le D.W_le_T, rfl⟩ : IsTwoLocal (normalizer (W : Set G)))
   have := huniqK M' hM' ((sup_le D.Wirr.2.2.1 D.TW).trans hle)
   exact this ▸ hle
@@ -223,10 +227,10 @@ theorem pCoreOf_le_R2 : pCoreOf 2 K ≤ centralizer (reducedAggregate (K ⊔ T) 
     ((LieType.BorelTits.pCoreOf_le 2 K).trans le_sup_left)
     ((sup_le le_normalizer D.T_le_K).trans
       (LieType.BorelTits.normalizer_le_normalizer_pCoreOf 2 K))
-    (LieType.BorelTits.pCoreOf_isPGroup 2 K)).trans (pCoreOf_le_centralizer_R2 (K ⊔ T))
+    (LieType.BorelTits.pCoreOf_isPGroup 2 K)).trans (pCoreOf_le_centralizer_reducedAggregate (K ⊔ T))
 
 theorem card_autOn_R2_le : Nat.card ↥(autOn K (reducedAggregate (K ⊔ T))) ≤ 1080 := by
-  have hdvd := A6.card_autOn_dvd_quot (le_sup_left.trans (twoReduced_R2 (K ⊔ T)).2.1)
+  have hdvd := U3.card_autOn_dvd (le_sup_left.trans (NQBlock.isTwoReducedIn_reducedAggregate (K ⊔ T)).2.1)
     D.pCoreOf_le_R2
   obtain ⟨c5, c3, c6, cH⟩ := card_quot_of_type K
   have hle : Nat.card (↥K ⧸ CFSG.pCore 2 ↥K) ≤ 1080 := by
@@ -276,7 +280,7 @@ theorem comm_eq_of_irr [IsMulCommutative ↥(reducedAggregate (K ⊔ T))]
       IrrPlus (autOn K (reducedAggregate (K ⊔ T))) ⊤) :
     ⁅reducedAggregate (K ⊔ T), K⁆ = W ∧
       ⁅reducedAggregate (K ⊔ T), K⁆ = ⁅conjClosure (quasithinOmegaOneCenter T) K, K⁆ :=
-  ⟨U3.eq_of_irrPlus (le_sup_left.trans (twoReduced_R2 (K ⊔ T)).2.1) hi D.Wirr.1 D.Wirr.2.2.1
+  ⟨U3.eq_of_irrPlus (le_sup_left.trans (NQBlock.isTwoReducedIn_reducedAggregate (K ⊔ T)).2.1) hi D.Wirr.1 D.Wirr.2.2.1
       D.Wirr.2.2.2.1 D.Wirr.2.1,
     comm_R2_eq_vK D.isSylowTwoOf D.charTwo D.T_le_K D.Kf.1.2.1.2.1 hi D.vK_ne_bot⟩
 
@@ -300,7 +304,7 @@ theorem not_hat (hC137 : U3.C137StatementFiveZ)
       rwa [← hVK, hWR] at h
     exact not_isHatA6_of_irr hC137 h1332 h1228 S D.Kf D.KM D.L1_le_K hL1Z (D.L1_le_W hL1Z)
       D.Wirr D.TW hZW D.o2Z (match13410 D.Wirr.2.2.1 D.o2Z D.Ktype D.mod) hhat
-  · have hK3 := l32_of_case1ii (le_sup_left.trans (twoReduced_R2 (K ⊔ T)).2.1)
+  · have hK3 := l32_of_case1ii (le_sup_left.trans (NQBlock.isTwoReducedIn_reducedAggregate (K ⊔ T)).2.1)
       D.pCoreOf_le_R2 hii D.Ktype
     exact not_case1ii_of_hat h1332 h1228 S hhat D.Kf D.KM D.L1_le_K hK3
       (nat_of_l32 D.Wirr.2.2.1 D.o2Z hK3 D.mod) D.Wirr.2.2.1 D.TW D.W_le_comm D.o2Z hii

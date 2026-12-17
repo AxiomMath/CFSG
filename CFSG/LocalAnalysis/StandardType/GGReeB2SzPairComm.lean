@@ -137,17 +137,6 @@ private theorem szWc_all : ∀ m ∈ szPosA, ∀ n ∈ szPosB,
   exacts [szWcRow_1, szWcRow_2, szWcRow_6, szWcRow_7, szWcRow_8, szWcRow_9, szWcRow_14,
     szWcRow_18]
 
-private theorem commute_pinnedX_szRoots_two
-    {R : Type*} [CommRing R] (h2 : (2 : R) = 0)
-    {γ δ : Fin Tag.F4.rank → ℤ} (hγ : γ ∈ szRootsA) (hδ : δ ∈ szRootsB) (x y : R) :
-    Commute (pinnedX Tag.F4 R γ x) (pinnedX Tag.F4 R δ y) := by
-  obtain ⟨m, hm, rfl⟩ := szRootsA_posA γ hγ
-  obtain ⟨n, hn, rfl⟩ := szRootsB_posB δ hδ
-  have hw := factorPinned_eq_of_wordCheckTwo (szWc_all m hm n hn) R h2 x y
-  simp only [factorPinned_cons, factorPinned_nil, Int.cast_one, one_mul, pow_zero, pow_one,
-    mul_one] at hw
-  exact hw
-
 private theorem reeFixedEmb_relNrepHom
     {K : Type} [Field K] [Finite K] [CharP K 2] {m : ℕ}
     (w : ReeTag.F4.relWeylRee) :
@@ -187,17 +176,6 @@ private theorem reeFixedEmb_reeNa_mul_reeNb_mul_reeNa
   rw [← map_mul, ← map_mul]
   rw [reeFixedEmb_relNrepHom, szNw, blockGen_mul_blockGen_mul_blockGen_coe]
 
-private theorem commute_rankOneGroupTwo_szSubB_two
-    {K : Type} [Field K] [Finite K] [CharP K ReeTag.F4.prime] {m : ℕ} :
-    ∀ x ∈ rankOneGroupTwo K m, ∀ y ∈ szSubB K m, x * y = y * x := by
-  intro x hx y hy
-  have h2 : (2 : K) = 0 := by
-    have : CharP K 2 := ‹CharP K ReeTag.F4.prime›
-    exact CharTwo.two_eq_zero
-  exact (commute_of_mem_rootSpan (S := szSetA) (T := szSetB)
-    (fun α hα β hβ s t => commute_pinnedX_szRoots_two h2 hα hβ s t)
-    (rankOneGroupTwo_le_rootSpan hx) (szSubB_le_rootSpan hy)).eq
-
 theorem reeSz_comm
     {K : Type} [Field K] [Finite K] [CharP K ReeTag.F4.prime] [CharP K 2] [Fintype K] {m : ℕ}
     (hK : Nat.card K = ReeTag.F4.prime ^ (2 * m + 1)) (hm : 1 ≤ m) :
@@ -223,7 +201,7 @@ theorem reeSz_comm
     rw [hgy]
     simp only [szSubB]
     exact Subgroup.mem_map_of_mem (f := (MulAut.conj (szNw K)).toMonoidHom) hymem1
-  have hcommMod := commute_rankOneGroupTwo_szSubB_two
+  have hcommMod := RankThree.PartOne.SEITZ7.commute_rankOneGroupTwo_szSubB
     (reeFixedEmb K m (reeSz₁ hK hm x)) hxmem
     (reeFixedEmb K m (reeSz₂ hK hm y)) hymem
   exact (reeFixedEmb_injective (K := K) (a := m)) hcommMod

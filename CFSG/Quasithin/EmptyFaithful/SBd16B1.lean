@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Quasithin.EmptyFaithful.SBd16A6
+import CFSG.Shared.LocalAnalysis.QuasithinUnique.Setting
 
 public section
 
@@ -41,7 +42,7 @@ theorem card_le_of_isPGroup_mulAut_L34 {K : Type} [Field K] [Finite K] [CharP K 
   have hAut : Nat.card (MulAut (projectiveSL 3 K)) = 12 * Nat.card (projectiveSL 3 K) := by
     rw [Subgroup.card_eq_card_quotient_mul_card_subgroup
       (LinearThreeFourOuter.innerAutGroup (projectiveSL 3 K)), hq, hinn]
-  obtain ⟨-, hUidx⟩ := K1.isSylowTwoOf_top_iff.mp (SBd9.isSylowTwoOf_projUnitriangular (K := K))
+  obtain ⟨-, hUidx⟩ := K1.isSylowTwoOf_top_iff.mp (Vol2.Ch11.SecS.C11P9A.isSylowTwoOf_projU (K := K))
   have hUcard : Nat.card (projUnitriangular 3 K) = 2 ^ 6 := by
     rw [card_projUnitriangular, hK]
     norm_num

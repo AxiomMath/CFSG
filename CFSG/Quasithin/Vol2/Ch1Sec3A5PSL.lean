@@ -4,6 +4,7 @@ public import CFSG.Quasithin.Vol2.Ch1Sec3A5Gen
 public import CFSG.Quasithin.Vol2.Ch1Sec3A5Trace
 public import CFSG.Quasithin.Background.DicksonPerfectPSL2
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.PGammaL2
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating.Simple
 
 public section
 
@@ -13,11 +14,8 @@ open CFSG.GorensteinWalter CFSG.Quasithin.Dickson
 
 variable {p : ℕ} [hp : Fact p.Prime]
 
-theorem isOddPrimePower_card_zmod (hp2 : p ≠ 2) : IsOddPrimePower (Nat.card (ZMod p)) :=
-  ⟨p, 1, hp.out, hp.out.odd_of_ne_two hp2, le_rfl, by rw [Nat.card_zmod, pow_one]⟩
-
 theorem p_dvd_card_psl2 (hp2 : p ≠ 2) : p ∣ Nat.card (PSL2 (ZMod p)) := by
-  have hc := psl2_card_formula (ZMod p) (isOddPrimePower_card_zmod hp2)
+  have hc := psl2_card_formula (ZMod p) (E2.E22N.E111L.isOddPrimePower_zmod hp2)
   rw [Nat.card_zmod] at hc
   have h2 : 2 ∣ p ^ 2 - 1 :=
     even_iff_two_dvd.mp (Nat.Odd.sub_odd (hp.out.odd_of_ne_two hp2).pow odd_one)
@@ -40,7 +38,7 @@ theorem eq_bot_of_psl2 {X : Type*} [Group X] [Finite X]
     have hAs : Group.IsSolvable A :=
       Group.isSolvable_of_isSolvable_injective
         (f := (A.equivMapOfInjective ι.toMonoidHom ι.injective).toMonoidHom) (MulEquiv.injective _)
-    exact not_isSolvable_alt_five
+    exact not_isSolvable_alternatingGroup_five
       (Group.isSolvable_of_isSolvable_injective (f := eA.symm.toMonoidHom) eA.symm.injective)
   · exfalso
     have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
@@ -67,7 +65,7 @@ theorem eq_bot_of_psl2 {X : Type*} [Group X] [Finite X]
 theorem psl2_aut_ne_sq (hp5 : 5 < p) (γ : MulAut (PSL2 (ZMod p))) {u : PSL2 (ZMod p)}
     (hu1 : u ≠ 1) (hu5 : u ^ 5 = 1) : γ u ≠ u ^ 2 := by
   intro hγ
-  have hK := isOddPrimePower_card_zmod (p := p) (by omega)
+  have hK := E2.E22N.E111L.isOddPrimePower_zmod (p := p) (by omega)
   have hcard : 3 < Nat.card (ZMod p) := by rw [Nat.card_zmod]; omega
   have hKcard : Nat.card (ZMod p) = p ^ 1 := by rw [Nat.card_zmod, pow_one]
   obtain ⟨x, hx⟩ := pGammaL2ToMulAutPSL2_surjective (ZMod p) hKcard hK hcard γ

@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.H13.L32AC38b
 public import CFSG.Quasithin.H13.L32A711c
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -11,20 +12,6 @@ open CFSG.Open CFSG.Blueprint CFSG.QuasithinUnique CFSG.LieType.BorelTits
 open CFSG.Quasithin.Vol2.Ch10.SecF.C10E4
 
 variable {G : Type} [Group G] [Finite G] {T L V H : Subgroup G}
-
-omit [Finite G] in
-theorem map_conjClosure_38 {G' : Type*} [Group G'] (f : G →* G') (Z H : Subgroup G) :
-    (conjClosure Z H).map f = conjClosure (Z.map f) (H.map f) := by
-  apply le_antisymm
-  · rw [Subgroup.map_le_iff_le_comap]
-    refine conjClosure_le fun h hh z hz => ?_
-    show f (h * z * h⁻¹) ∈ conjClosure (Z.map f) (H.map f)
-    rw [map_mul, map_mul, map_inv]
-    exact mem_conjClosure (Subgroup.mem_map_of_mem f hh) (Subgroup.mem_map_of_mem f hz)
-  · refine conjClosure_le fun h' hh' z' hz' => ?_
-    obtain ⟨h, hh, rfl⟩ := hh'
-    obtain ⟨z, hz, rfl⟩ := hz'
-    exact ⟨h * z * h⁻¹, mem_conjClosure hh hz, by simp⟩
 
 structure Ctx38 (T L V H : Subgroup G) (b c : G) : Prop where
   S : Setting147 G T L V H
@@ -69,7 +56,7 @@ theorem Wt_le : C.Wt ≤ tildeOf (fsuV1 T V) (conjClosure V H) :=
 theorem hUe : IsElemAbelian 2 C.Wt := by
   have h := C.hF.toHypF91.isElemAbelian_tilde
   refine ⟨⟨⟨fun x y => Subtype.ext ?_⟩⟩, fun x hx => h.2 x (C.Wt_le hx)⟩
-  exact F7.isElemAbelian_comm h (C.Wt_le x.2) (C.Wt_le y.2)
+  exact StandardType.a8nr_comm_of_mem h (C.Wt_le x.2) (C.Wt_le y.2)
 
 theorem tH_le : tildeOf (fsuV1 T V) H ≤ Subgroup.normalizer (C.Wt : Set
     (SecQuot (Subgroup.normalizer (fsuV1 T V : Set G)) (fsuV1 T V))) :=
@@ -133,13 +120,13 @@ theorem H1_le : H1 H b ≤ H :=
 theorem H1_subgroupOf :
     (H1 H b).subgroupOf H = conjClosure (Subgroup.zpowers (⟨b, C.bH⟩ : ↥H)) ⊤ := by
   apply Subgroup.map_injective H.subtype_injective
-  rw [Subgroup.subgroupOf_map_subtype, inf_eq_left.mpr C.H1_le, map_conjClosure_38,
+  rw [Subgroup.subgroupOf_map_subtype, inf_eq_left.mpr C.H1_le, map_conjClosure_eq,
     MonoidHom.map_zpowers, ← MonoidHom.range_eq_map, Subgroup.range_subtype]
   rfl
 
 theorem map_H1 : ((H1 H b).subgroupOf H).map C.ψ =
     conjClosure (Subgroup.zpowers (C.ψ ⟨b, C.bH⟩)) (autI C.hUe (tildeOf (fsuV1 T V) H)) := by
-  rw [C.H1_subgroupOf, map_conjClosure_38, MonoidHom.map_zpowers, ← MonoidHom.range_eq_map,
+  rw [C.H1_subgroupOf, map_conjClosure_eq, MonoidHom.map_zpowers, ← MonoidHom.range_eq_map,
     C.range_ψ]
 
 theorem H1t_le : conjClosure (Subgroup.zpowers
@@ -177,7 +164,7 @@ theorem le_centralizer_of_mem :
   have hN2 : tildeOf (fsuV1 T V) H ≤ Subgroup.normalizer (Subgroup.centralizer (C.Wt : Set
       (SecQuot (Subgroup.normalizer (fsuV1 T V : Set G)) (fsuV1 T V))) : Set
         (SecQuot (Subgroup.normalizer (fsuV1 T V : Set G)) (fsuV1 T V))) :=
-    fun h hh => mem_normalizer_centralizer' (C.tH_le hh)
+    fun h hh => mem_normalizer_centralizer_of_mem_normalizer (C.tH_le hh)
   refine hR.2.2.2 _ (inf_le_left.trans (centralizerMod_le_left _ _ _))
     (fun h hh => Subgroup.inf_normalizer_le_normalizer_inf ⟨hN1 hh, hN2 hh⟩) fun y hy => ?_
   refine ⟨1, Subgroup.mem_centralizer_iff.mpr fun u hu => ?_⟩
@@ -191,7 +178,7 @@ theorem le_centralizer_of_mem :
   have hww : w * w = 1 := by
     rw [← pow_two]
     exact hUe.2 w (C.Wt_le hw)
-  have hwu : w * u = u * w := F7.isElemAbelian_comm hUe (C.Wt_le hw) hu
+  have hwu : w * u = u * w := StandardType.a8nr_comm_of_mem hUe (C.Wt_le hw) hu
   have e1 : y * u * y⁻¹ = w * u := by rw [hwdef]; group
   have e2 : y * y * u * (y * y)⁻¹ = u := by
     calc y * y * u * (y * y)⁻¹ = y * (y * u * y⁻¹) * y⁻¹ := by group

@@ -2,6 +2,9 @@ module
 
 public import CFSG.GroupTheory.SubnormalJoin
 public import CFSG.Open.LocalVocabulary
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -10,20 +13,6 @@ namespace CFSG.Walter
 open scoped commutatorElement
 
 variable {G : Type*} [Group G]
-
-theorem conj_commutatorElement_eq_inv {t : G} (ht : t * t = 1) (c : G) :
-    t * ⁅c, t⁆ * t⁻¹ = ⁅c, t⁆⁻¹ := by
-  have htinv : t⁻¹ = t := inv_eq_of_mul_eq_one_right ht
-  rw [commutatorElement_def, htinv]
-  calc t * (c * t * c⁻¹ * t) * t = t * c * t * c⁻¹ * (t * t) := by group
-    _ = t * c * t * c⁻¹ := by rw [ht, mul_one]
-    _ = t⁻¹ * c * t⁻¹ * c⁻¹ := by rw [htinv]
-    _ = (c * t * c⁻¹ * t)⁻¹ := by group
-
-theorem exists_pow_sq_eq {x : G} (hx : Odd (orderOf x)) : ∃ k : ℕ, (x ^ 2) ^ k = x :=
-  ⟨(orderOf x + 1) / 2, by
-    rw [← pow_mul, mul_comm, Nat.div_mul_cancel (even_iff_two_dvd.mp hx.add_one), pow_succ,
-      pow_orderOf_eq_one, one_mul]⟩
 
 theorem commute_of_conj_eq_inv {τ x y : G} (hτ : τ * τ = 1) (hx : τ * x * τ⁻¹ = x⁻¹)
     (hxo : Odd (orderOf x)) (hy : τ * y = y * τ)
@@ -41,7 +30,7 @@ theorem commute_of_conj_eq_inv {τ x y : G} (hτ : τ * τ = 1) (hx : τ * x * �
     calc x * x * y = x * (x * y * x⁻¹) * x := by group
       _ = x * (x⁻¹ * y * x) * x := by rw [h1]
       _ = y * (x * x) := by group
-  obtain ⟨k, hk⟩ := exists_pow_sq_eq hxo
+  obtain ⟨k, hk⟩ := ClassicalInvolution.Q3.Sec13.U34.exists_pow_sq_eq hxo
   have := h2.pow_left k
   rw [hk] at this
   exact this
@@ -59,7 +48,7 @@ theorem exists_mem_centralizer_mul_mem_commutator {A : Subgroup G} [Finite A] {t
     exact A.mul_mem (A.inv_mem ha) htaA
   have hnC : n ∈ ⁅A, Subgroup.zpowers t⁆ :=
     Subgroup.commutator_mem_commutator (A.inv_mem ha) (Subgroup.mem_zpowers t)
-  have htn : t * n * t⁻¹ = n⁻¹ := conj_commutatorElement_eq_inv ht a⁻¹
+  have htn : t * n * t⁻¹ = n⁻¹ := inverted_commutator ht a⁻¹
   have hno : Odd (orderOf n) := by
     have h := Subgroup.orderOf_dvd_natCard A hnA
     exact Odd.of_dvd_nat hA h
@@ -80,25 +69,6 @@ theorem exists_mem_centralizer_mul_mem_commutator {A : Subgroup G} [Finite A] {t
       _ = a * n ^ k := by group
   calc a * n ^ k * t = t * (a * n ^ k) * t⁻¹ * t := by rw [hc]
     _ = t * (a * n ^ k) := by group
-
-theorem pow_mul_mul_inv_pow_of_commute {x y : G} (hc : Commute ⁅x, y⁆ x) :
-    ∀ n : ℕ, x ^ n * y * (x ^ n)⁻¹ = ⁅x, y⁆ ^ n * y
-  | 0 => by simp
-  | n + 1 => by
-    have ih := pow_mul_mul_inv_pow_of_commute hc n
-    have hxy : x * y * x⁻¹ = ⁅x, y⁆ * y := by rw [commutatorElement_def]; group
-    calc x ^ (n + 1) * y * (x ^ (n + 1))⁻¹ = x * (x ^ n * y * (x ^ n)⁻¹) * x⁻¹ := by
-          rw [pow_succ']; group
-      _ = x * (⁅x, y⁆ ^ n * y) * x⁻¹ := by rw [ih]
-      _ = ⁅x, y⁆ ^ n * (x * y * x⁻¹) := by
-          rw [show x * (⁅x, y⁆ ^ n * y) * x⁻¹ = (x * ⁅x, y⁆ ^ n) * y * x⁻¹ by group,
-            ((hc.pow_left n).eq).symm]
-          group
-      _ = ⁅x, y⁆ ^ (n + 1) * y := by rw [hxy, pow_succ, mul_assoc]
-
-theorem commutatorElement_pow_left {x y : G} (hc : Commute ⁅x, y⁆ x) (n : ℕ) :
-    ⁅x ^ n, y⁆ = ⁅x, y⁆ ^ n := by
-  rw [commutatorElement_def, pow_mul_mul_inv_pow_of_commute hc n, mul_inv_cancel_right]
 
 theorem mul_pow_of_commute_commutator {x y : G} (hx : Commute ⁅y, x⁆ x)
     (hy : Commute ⁅y, x⁆ y) : ∀ n : ℕ, (x * y) ^ n = x ^ n * y ^ n * ⁅y, x⁆ ^ (n.choose 2)
@@ -128,13 +98,6 @@ theorem mul_pow_of_commute_commutator {x y : G} (hx : Commute ⁅y, x⁆ x)
       _ = x ^ (n + 1) * y ^ (n + 1) * c ^ ((n + 1).choose 2) := by
           rw [h1.eq, mul_assoc (x ^ (n + 1)), h2.eq, hch, pow_add]
           group
-
-theorem commutatorElement_mul_left_of_commute {a b x : G} (h1 : Commute a ⁅b, x⁆)
-    (h2 : Commute ⁅a, x⁆ ⁅b, x⁆) : ⁅a * b, x⁆ = ⁅a, x⁆ * ⁅b, x⁆ := by
-  calc ⁅a * b, x⁆ = a * ⁅b, x⁆ * x * a⁻¹ * x⁻¹ := by simp only [commutatorElement_def]; group
-    _ = ⁅b, x⁆ * a * x * a⁻¹ * x⁻¹ := by rw [h1.eq]
-    _ = ⁅b, x⁆ * ⁅a, x⁆ := by simp only [commutatorElement_def]; group
-    _ = ⁅a, x⁆ * ⁅b, x⁆ := h2.eq.symm
 
 theorem conj_eq_or_conj_eq_inv_of_card_eq_prime {Z : Subgroup G} {p : ℕ} (hp : p.Prime)
     (hZ : Nat.card Z = p) {e : G} (he : e * e = 1) (heZ : e ∈ Subgroup.normalizer (Z : Set G)) :

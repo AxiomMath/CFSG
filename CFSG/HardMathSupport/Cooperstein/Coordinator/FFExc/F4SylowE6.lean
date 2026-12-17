@@ -3,6 +3,8 @@ module
 public import CFSG.HardMathSupport.Cooperstein.Coordinator.FFExc.F4SylowGlue
 public import CFSG.HardMathSupport.Cooperstein.Coordinator.FFExc.F4SplitIso
 public import CFSG.HardMathSupport.Cooperstein.Coordinator.FFExc.F4SplitOffender
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Shared.Mathlib.GroupTheory.PGroup
 
 public noncomputable section
 
@@ -183,7 +185,7 @@ theorem e6_posU6_sylow : ∃ P : Sylow 2 (e6Data_valid.minGroup K), (P : Subgrou
     (Nat.card_congr (Subgroup.equivMapOfInjective _ _ (MulAut.conj g).injective).toEquiv).symm
   have hUcard : Nat.card (Uad K Tag.E6) = Nat.card K ^
       {α : Fin Tag.E6.rank → ℤ | IsRoot Tag.E6 α ∧ 0 < height α}.ncard := by
-    rw [card_subgroupOf_of_le posUnipotent_le_adjointGroup, card_posUnipotent]
+    rw [natCard_subgroupOf_eq_natCard_of_le posUnipotent_le_adjointGroup, card_posUnipotent]
   have h2 := Subgroup.card_le_of_le (Uad_le_map_posU6 K)
   have h3 := card_map_le_of_surj (posU6 K) π
   have h4 := Subgroup.card_le_of_le hg
@@ -198,11 +200,8 @@ theorem e6_conj_into_posU6 (A : Subgroup (e6Data_valid.minGroup K)) (hA : IsPGro
     ∃ g : e6Data_valid.minGroup K, A.map (MulAut.conj g).toMonoidHom ≤ posU6 K := by
   have := finite_minGroup6 K
   obtain ⟨P, hP⟩ := e6_posU6_sylow K
-  obtain ⟨g, hg⟩ := exists_conj_le_sylow P A hA
+  obtain ⟨g, hg⟩ := Wreathed.SmallerRecognitionOriginalField.two_subgroup_conjugate_into_original_sylow P A hA
   exact ⟨g, hP ▸ hg⟩
-
-theorem isPGroup_of_sq {G : Type*} [Group G] (A : Subgroup G) (hA : ∀ a ∈ A, a ^ 2 = 1) :
-    IsPGroup 2 A := fun a => ⟨1, Subtype.ext (by simpa using hA a a.2)⟩
 
 theorem offender_transfer_posU6
     (H : ∀ A : Subgroup (e6Data_valid.minGroup K), A ≤ posU6 K → A ≠ ⊥ → (∀ a ∈ A, a ^ 2 = 1) →
@@ -214,7 +213,7 @@ theorem offender_transfer_posU6
       Nat.card A ^ 2 * Nat.card ↥(fixSub e6Data_valid A ⊓ M26 e6Data_valid K) ≤ Nat.card K ^ 41 :=
   have := finite_minGroup6 K
   offender_transfer_of_conj e6Data_valid (posU6 K)
-    (fun B hB => e6_conj_into_posU6 K B (isPGroup_of_sq B hB)) H hA hne hel
+    (fun B hB => e6_conj_into_posU6 K B (LocalAnalysis.GLTheoremA.kd_isPGroup_two B hB)) H hA hne hel
 
 theorem f4_26_offender_bound_posU6
     (H : ∀ A : Subgroup (e6Data_valid.minGroup K), A ≤ posU6 K → A ≠ ⊥ → (∀ a ∈ A, a ^ 2 = 1) →

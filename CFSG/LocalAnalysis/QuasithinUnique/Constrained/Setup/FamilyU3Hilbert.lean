@@ -39,6 +39,7 @@ public import Mathlib.Tactic.NormNum.Parity
 public import Mathlib.Tactic.NormNum.Prime
 public import Mathlib.Tactic.NormNum.RealSqrt
 public import Mathlib.Topology.Sheaves.Init
+import CFSG.Mathlib.Tactic.Determinant.Bird.Meta
 
 public section
 
@@ -49,11 +50,6 @@ open Matrix
 section Hilbert
 
 variable {K F : Type} [Field K] [Field F] [Fintype F] (ι : F →+* K) (σ : K ≃+* K)
-
-theorem map_smul_ringEquiv (c : K) (M : Matrix (Fin 3) (Fin 3) K) :
-    (c • M).map σ = σ c • M.map σ := by
-  ext i j
-  simp
 
 theorem map_add_ringEquiv (M N : Matrix (Fin 3) (Fin 3) K) :
     (M + N).map σ = M.map σ + N.map σ := by
@@ -76,8 +72,8 @@ theorem exists_hilbert90 (hcard : 3 < Fintype.card F) (hι : ∀ x, σ (ι x) = 
   set C₂ : Matrix (Fin 3) (Fin 3) K := ω • (1 - A) with hC₂
   have hfix : ∀ x : F, A * (C₁ + ι x • C₂).map σ = C₁ + ι x • C₂ := by
     intro x
-    rw [map_add_ringEquiv, map_smul_ringEquiv, hC₁, hC₂, map_add_ringEquiv, map_one_ringEquiv,
-      map_smul_ringEquiv, map_sub_ringEquiv, map_one_ringEquiv, hι, hω]
+    rw [map_add_ringEquiv, l3ao_h5_map_smul, hC₁, hC₂, map_add_ringEquiv, map_one_ringEquiv,
+      l3ao_h5_map_smul, map_sub_ringEquiv, map_one_ringEquiv, hι, hω]
     simp only [Matrix.mul_add, Matrix.mul_smul, Matrix.mul_sub, Matrix.mul_one, hAA,
       smul_sub, smul_smul]
     ext i j

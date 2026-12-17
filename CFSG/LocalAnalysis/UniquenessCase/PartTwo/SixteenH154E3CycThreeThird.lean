@@ -15,21 +15,6 @@ open CFSG.Quasithin CFSG.Open Subgroup CFSG.LocalAnalysis.UniquenessCase.UC22
 variable {G : Type} [Group G] [Finite G]
 
 omit [Finite G] in
-private theorem s16h_e3_CycThreeThird_isPGroup_two_of_le {V U : Subgroup G}
-    (hV : IsElemAbelian 2 V) (hUV : U ≤ V) : IsPGroup 2 U := by
-  intro g
-  exact ⟨1, Subtype.ext (by simpa using hV.2 g.1 (hUV g.2))⟩
-
-private theorem s16h_e3_CycThreeThird_wConj_le_v (D : Data G) {V₀ V L : Subgroup G}
-    (h : Hyp151 D V₀ V L) (hV : IsElemAbelian 2 V) {X : Subgroup G}
-    (hX : X ∈ wConj D.M V₀ V hV L) : X ≤ V := by
-  obtain ⟨m, hm, rfl⟩ := hX
-  have hW : wSub V₀ V hV L ≤ V := preTil_le V₀ V hV _
-  have hVm : conjSubgroup V m = V :=
-    conjSubgroup_eq_iff_mem_normalizer.mpr (h.hyp125.pairFacts.le_normalizer hm)
-  exact (Subgroup.map_mono hW).trans (le_of_eq hVm)
-
-omit [Finite G] in
 private theorem s16h_e3_CycThreeThird_exists_mul_mem_v0 {V₀ V A C : Subgroup G}
     (hV : IsElemAbelian 2 V) (_hV0V : V₀ ≤ V) (hAV : A ≤ V) (hCV : C ≤ V)
     (hC0 : C ≤ V₀) {w : G} (hw : w ∈ A ⊔ C) : ∃ a ∈ A, w * a⁻¹ ∈ V₀ := by
@@ -103,12 +88,12 @@ private theorem s16h_e3_CycThreeThird_disj
     · subst h0; exact bot_le
     · rw [v1Sub_of_ne_bot D.M V₀ V hV L h0]
   by_cases hw0 : w ∈ V₀
-  · exact Or.inl (hu₁ w (mem_sup_right (hV0v1 hw0)) hw1)
+  · exact Or.inl (hu₁ w (Subgroup.mem_sup_right (hV0v1 hw0)) hw1)
   · refine Or.inr ?_
     have hXYV : X ⊔ Y ≤ V :=
-      sup_le (s16h_e3_CycThreeThird_wConj_le_v D h.hyp151 hV hX)
-        (s16h_e3_CycThreeThird_wConj_le_v D h.hyp151 hV hY)
-    have hV1V : v1Sub D.M V₀ V hV L ≤ V := s15_Infra_v1Sub_le h.hyp151.hyp125 hV
+      sup_le (s16h_e3_CycThreeCentA_wConj_le_v D h.hyp151 hV hX)
+        (s16h_e3_CycThreeCentA_wConj_le_v D h.hyp151 hV hY)
+    have hV1V : v1Sub D.M V₀ V hV L ≤ V := s15_LP_v1Sub_le h.hyp151.hyp125 hV
     have hU1V : X ⊔ Y ⊔ v1Sub D.M V₀ V hV L ≤ V := sup_le hXYV hV1V
     have hwV : w ∈ V := hU1V hw
     have hV0V : V₀ ≤ V := h.hyp151.hyp125.pairFacts.le
@@ -122,7 +107,7 @@ private theorem s16h_e3_CycThreeThird_disj
       hdvd_u.trans (Subgroup.card_dvd_of_le hle)
     have hH : F11.Hyp11 D V₀ V := Hyp125.hyp11 S.h127 h.hyp151.hyp125
     have hV0p : IsPGroup 2 V₀ :=
-      s16h_e3_CycThreeThird_isPGroup_two_of_le h.hyp151.hyp125.pairFacts.elemAbelian₀ le_rfl
+      RankThree.GF2n.Tim77.notation_isPGroup_two_of_le h.hyp151.hyp125.pairFacts.elemAbelian₀ le_rfl
     have h4 : Nat.card V₀ ≤ 4 := by
       rw [card_eq_two_pow_mSub hV0p]
       have hsmall : mSub V₀ ≤ 2 := h.hyp16.small
@@ -171,9 +156,9 @@ theorem s16h_e3_cyclic_third_three
   by_contra hx1
   obtain ⟨hxU₁, hxU₂⟩ := Subgroup.mem_inf.mp hx
   have hXYV : X ⊔ Y ≤ V :=
-    sup_le (s16h_e3_CycThreeThird_wConj_le_v D h.hyp151 hV hX)
-      (s16h_e3_CycThreeThird_wConj_le_v D h.hyp151 hV hY)
-  have hV1V : v1Sub D.M V₀ V hV L ≤ V := s15_Infra_v1Sub_le h.hyp151.hyp125 hV
+    sup_le (s16h_e3_CycThreeCentA_wConj_le_v D h.hyp151 hV hX)
+      (s16h_e3_CycThreeCentA_wConj_le_v D h.hyp151 hV hY)
+  have hV1V : v1Sub D.M V₀ V hV L ≤ V := s15_LP_v1Sub_le h.hyp151.hyp125 hV
   have hU1V : X ⊔ Y ⊔ v1Sub D.M V₀ V hV L ≤ V := sup_le hXYV hV1V
   have hxV : x ∈ V := hU1V hxU₁
   have hx2 : ∃ n : ℕ, x ^ (2 ^ n) = 1 := ⟨1, by simpa using hV.2 x hxV⟩

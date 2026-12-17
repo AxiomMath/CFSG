@@ -32,21 +32,6 @@ open scoped Pointwise
 
 universe u
 
-/-- Enlarging a subgroup can only shrink its fixed-point set. -/
-public theorem proposition82_fixedPoints_card_le_of_le
-    {X : Type u} [Group X] [Finite X]
-    {M A B : Subgroup X} (hAB : A ≤ B) :
-    Nat.card (theorem4bFixedPoints M B) ≤
-      Nat.card (theorem4bFixedPoints M A) := by
-  let f : theorem4bFixedPoints M B → theorem4bFixedPoints M A :=
-    fun omega =>
-      ⟨omega.1, fun a ha => omega.2 a (hAB ha)⟩
-  have hf : Function.Injective f := by
-    intro x y hxy
-    apply Subtype.ext
-    exact congrArg (fun z : theorem4bFixedPoints M A => (z : conjugateCosetSpace M)) hxy
-  exact Nat.card_le_card_of_injective f hf
-
 /-- The selected base coset is fixed by every subgroup of `M`. -/
 public theorem proposition82_base_fixed_of_le
     {X : Type u} [Group X] [Finite X] {M A : Subgroup X}
@@ -64,7 +49,7 @@ public theorem proposition82_odd_card_of_le_twoPointStabilizer
     (hA : A ≤ MulAction.stabilizer X beta ⊓
       MulAction.stabilizer X gamma) :
     Odd (Nat.card A) := by
-  apply odd_of_card_dvd (twoPointStabilizer_card_odd
+  apply Odd.of_dvd_nat (twoPointStabilizer_card_odd
     (hunique := fun {u} hu {a b} ha hb =>
       (hM.involution_fixed_coset_unique hu).unique ha hb) hneq)
   exact Subgroup.card_dvd_of_le hA
@@ -433,7 +418,7 @@ private theorem proposition82_base_step
   let : Fact d.p.Prime := ⟨d.p_prime⟩
   have hWM : d.W ≤ M := d.W_le_Y.trans hYM
   have hfixedW : 3 ≤ Nat.card (theorem4bFixedPoints M d.W) := by
-    exact hfixed.trans (proposition82_fixedPoints_card_le_of_le d.W_le_Y)
+    exact hfixed.trans (CFSG.BenderSuzuki.lemma98_fixedPoints_card_le_of_le d.W_le_Y)
   by_cases hWbot : d.W = ⊥
   · have hYR : Y = d.R := by
       calc
@@ -441,7 +426,7 @@ private theorem proposition82_base_step
         _ = d.R := by simp [hWbot]
     have hRbase : d.R ≤ MulAction.stabilizer X
         (QuotientGroup.mk 1 : conjugateCosetSpace M) := by
-      simpa [baseCoset_stabilizer] using d.R_le_Y.trans hYM
+      simpa [MulAction.stabilizer_quotient] using d.R_le_Y.trans hYM
     let Good : Subgroup X → Prop := fun Q =>
       IsPGroup d.p Q ∧ d.R ≤ Q ∧
         Q ≤ MulAction.stabilizer X
@@ -482,14 +467,14 @@ private theorem proposition82_base_step
           hPthree hmaxThree
     obtain ⟨u, huBase, hu, huNorm⟩ := hlocal
     have huM : u ∈ M := by
-      simpa [baseCoset_stabilizer] using huBase
+      simpa [MulAction.stabilizer_quotient] using huBase
     have hPodd : Odd (Nat.card P) := by
       obtain ⟨k, hk⟩ := hPp.exists_card_eq
       rw [hk]
       exact d.p_odd.pow
     have hPcentral : P ≤ Subgroup.centralizer ({u} : Set X) :=
       h4b.centralizes_of_three_le_fixedPoints_card
-        hu huM hPodd (by simpa [baseCoset_stabilizer] using hPbase)
+        hu huM hPodd (by simpa [MulAction.stabilizer_quotient] using hPbase)
           huNorm hPthree
     refine ⟨u, huM, hu, ?_⟩
     rw [hYR]

@@ -4,6 +4,11 @@ public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.C127Block.PermAux
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.C127Block.Shape
 public import CFSG.Quasithin.Background.FFC10C
 public import CFSG.Quasithin.Background.G64Realize
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Assembly.Subnormal
+import CFSG.Shared.LocalAnalysis.QuasithinUnique.Constrained.AltBig.Inputs
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Lattice_2
 
 public section
 
@@ -90,7 +95,7 @@ theorem young_conj_invariant_or_pow2 {Γ : Type*} [Group Γ] {n : ℕ} (hodd : O
           = ((f : Equiv.Perm (Fin n)) ^ (2 ^ k) * σ * ((f : Equiv.Perm (Fin n)) ^ (2 ^ k))⁻¹) *
               (f : Equiv.Perm (Fin n)) ^ (2 ^ k) := by group
         _ = σ * (f : Equiv.Perm (Fin n)) ^ (2 ^ k) := by rw [h2]
-    have h3 := perm_commutes_all_eq_one (by omega) _ hcomm
+    have h3 := perm_center_trivial (by omega) _ hcomm
     exact Subtype.ext (by simpa using h3)
   rcases perm_two_subgroup_dichotomy hodd h5 S₁ hS₁2 with ⟨O, hOinv, hO2, hOn⟩ | hj
   · left
@@ -101,36 +106,6 @@ theorem young_conj_invariant_or_pow2 {Γ : Type*} [Group Γ] {n : ℕ} (hodd : O
     exact ⟨f * σ * f⁻¹, (young O).mul_mem ((young O).mul_mem hfy hσ) ((young O).inv_mem hfy), (hf σ).symm⟩
   · right
     exact hj
-
-theorem mem_sup_of_forall_commute {G : Type*} [Group G] {A B : Subgroup G}
-    (h : ∀ a ∈ A, ∀ b ∈ B, a * b = b * a) {x : G} (hx : x ∈ A ⊔ B) :
-    ∃ a ∈ A, ∃ b ∈ B, x = a * b := by
-  let S : Subgroup G :=
-    { carrier := {x | ∃ a ∈ A, ∃ b ∈ B, x = a * b}
-      one_mem' := ⟨1, A.one_mem, 1, B.one_mem, by simp⟩
-      mul_mem' := by
-        rintro _ _ ⟨a, ha, b, hb, rfl⟩ ⟨a', ha', b', hb', rfl⟩
-        refine ⟨a * a', A.mul_mem ha ha', b * b', B.mul_mem hb hb', ?_⟩
-        have e : b * a' = a' * b := (h a' ha' b hb).symm
-        calc a * b * (a' * b') = a * (b * a') * b' := by group
-          _ = a * (a' * b) * b' := by rw [e]
-          _ = a * a' * (b * b') := by group
-      inv_mem' := by
-        rintro _ ⟨a, ha, b, hb, rfl⟩
-        refine ⟨a⁻¹, A.inv_mem ha, b⁻¹, B.inv_mem hb, ?_⟩
-        have e : b * a = a * b := (h a ha b hb).symm
-        calc (a * b)⁻¹ = b⁻¹ * a⁻¹ := by group
-          _ = a⁻¹ * b⁻¹ := by
-            have : a * b⁻¹ = b⁻¹ * a := by
-              calc a * b⁻¹ = b⁻¹ * (b * a) * b⁻¹ := by group
-                _ = b⁻¹ * (a * b) * b⁻¹ := by rw [e]
-                _ = b⁻¹ * a := by group
-            calc b⁻¹ * a⁻¹ = (a * b)⁻¹ := by group
-              _ = (b * a)⁻¹ := by rw [e]
-              _ = a⁻¹ * b⁻¹ := by group }
-  have hle : A ⊔ B ≤ S := sup_le (fun a ha => ⟨a, ha, 1, B.one_mem, by simp⟩)
-    (fun b hb => ⟨1, A.one_mem, b, hb, by simp⟩)
-  exact hle hx
 
 theorem blk_inf_eq_bot_of_ctx {V : Type} [CommGroup V] [Finite V] (hV : ∀ v : V, v ^ 2 = 1)
     (hP4 : AsB15Part4) {X T M : Subgroup (MulAut V)} (hctx : B69.ShapeCtx X T M)
@@ -284,7 +259,7 @@ theorem altDegree_core {V : Type} [CommGroup V] [Finite V] (hV : ∀ v : V, v ^ 
       rw [e] at this
       exact Subgroup.mem_sup_left this
     · have hcomp' : CFSG.Open.IsComponentOf (B6.conjSub t L) X :=
-        B113.isComponentOf_conj hL (hTX ht)
+        CGT.Foote82.BranchAAux.isComponentOf_conj hL (hTX ht)
       have h3 : B6.conjSub t Y ≤ B69.blk X (B6.conjSub t L) := by
         rw [← B69.conjSub_blk (hTX ht), hblk]
         exact (B6.conjSub t).monotone hYH
@@ -303,7 +278,7 @@ theorem altDegree_core {V : Type} [CommGroup V] [Finite V] (hV : ∀ v : V, v ^ 
         le_rfl
     exact hle (hmemconj s x D hx)
   have hTnorm : T ≤ Subgroup.normalizer (D : Set (MulAut V)) := fun s hs =>
-    B6.mem_normalizer_of_forall_mem (hTD s hs) (fun x hx => by
+    r5e_mem_normalizer_of_conj (hTD s hs) (fun x hx => by
       simpa using hTD s⁻¹ (T.inv_mem hs) x hx)
   have hDX : D ≤ X := by
     refine iSup₂_le fun t ht z hz => ?_
@@ -330,7 +305,7 @@ theorem altDegree_core {V : Type} [CommGroup V] [Finite V] (hV : ∀ v : V, v ^ 
       have hLY : ∀ x ∈ L, x ∈ Y := by
         intro x hx
         have hxH : x ∈ L ⊔ A := Subgroup.mem_sup_left hx
-        obtain ⟨y, hy, j, hj, hxe⟩ := mem_sup_of_forall_commute
+        obtain ⟨y, hy, j, hj, hxe⟩ := HardMathSupport.Solomon.Coordinator.i224_mem_sup_of_comm
           (fun y hy j hj => hcomm y (hYH hy) j hj) (hDle (hLD hx))
         have hjH : j ∈ L ⊔ A := by
           have : j = y⁻¹ * x := by rw [hxe]; group

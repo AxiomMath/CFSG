@@ -2,6 +2,9 @@ module
 
 public import CFSG.LocalAnalysis.SeitzReduction.UnitaryPilotBlocksBasic
 public import CFSG.LieType.Universal.Unitary.Clause0
+import CFSG.Mathlib.Data.Fintype.Card
+import CFSG.Mathlib.Logic.Equiv.Defs
+import CFSG.Shared.Mathlib.Logic.Equiv.Basic
 
 public section
 
@@ -103,7 +106,7 @@ theorem exists_conj_blockSU (ρ : Equiv.Perm (Fin n)) : ∃ w : unitaryPSU h n,
 
 theorem exists_conj_rootSU2 {a b c d : Fin n} (hab : a ≠ b) (hcd : c ≠ d) :
     ∃ w : unitaryPSU h n, (rootSU2 h a b).map (MulAut.conj w).toMonoidHom = rootSU2 h c d := by
-  obtain ⟨σ, hσa, hσb⟩ := LinearPilot.exists_perm_apply_eq_apply_eq hab hcd
+  obtain ⟨σ, hσa, hσb⟩ := exists_perm_pair hab hcd
   obtain ⟨w, hw⟩ := exists_conj_blockSU h σ
   refine ⟨w, ?_⟩
   rw [rootSU2, hw, rootSU2, Finset.map_insert, Finset.map_singleton, Equiv.coe_toEmbedding, hσa,
@@ -124,18 +127,13 @@ theorem isQuasisimple_unitarySU {m : ℕ} (hm : 3 ≤ m) (hmq : (m, p ^ f) ≠ (
 
 theorem isQuasisimple_blockSU_of_three_le {I : Finset (Fin n)} (hI3 : 3 ≤ I.card)
     (hIq : (I.card, p ^ f) ≠ (3, 2)) (hIn : I.card < n) : CFSG.IsQuasisimple (blockSU h I) :=
-  CFSG.LieType.Universal.Unitary.isQuasisimple_of_mulEquiv (blockSUEquiv h hIn)
+  LocalCores.isQuasisimple_of_mulEquiv (blockSUEquiv h hIn)
     (isQuasisimple_unitarySU h hI3 hIq)
 
 theorem isQuasisimple_blockSU {I : Finset (Fin n)} (hI4 : 4 ≤ I.card) (hIn : I.card < n) :
     CFSG.IsQuasisimple (blockSU h I) :=
   isQuasisimple_blockSU_of_three_le h (by omega)
     (fun h3 => by have := congrArg Prod.fst h3; simp only at this; omega) hIn
-
-omit [Field K] in
-theorem card_compl_pair {a b : Fin n} (hab : a ≠ b) :
-    ({a, b}ᶜ : Finset (Fin n)).card = n - 2 := by
-  rw [Finset.card_compl, Finset.card_pair hab, Fintype.card_fin]
 
 theorem blockSU_compl_pair_mulEquiv {a b : Fin n} (hab : a ≠ b) :
     Nonempty (blockSU h ({a, b}ᶜ : Finset (Fin n)) ≃* unitarySU p f K (n - 2)) := by
@@ -326,7 +324,7 @@ theorem center_unitarySU_eq_unitaryScalars (m : ℕ) :
     (hIn : I.card < n) :
     blockSU h I ⧸ Subgroup.center (blockSU h I) ≃* unitaryPSU h I.card :=
   QuotientGroup.congr _ _ (blockSUEquiv h hIn).symm
-    ((CFSG.LieType.Universal.Unitary.map_center_mulEquiv (blockSUEquiv h hIn).symm).trans
+    ((ComponentClassification.OuterAutomorphisms.center_map_equiv (blockSUEquiv h hIn).symm).trans
       (center_unitarySU_eq_unitaryScalars h I.card))
 
 end Center
@@ -372,3 +370,18 @@ theorem map_blockSU_le_blockSL (I : Finset (Fin n)) :
 end PSL
 
 end CFSG.SeitzReduction.UnitaryPilot
+
+end
+
+namespace CFSG.StandardType.FrameRoute.GlueSwap
+open CFSG.ClassicalGroups.UnitaryFlag
+open CFSG.LocalAnalysis.ComponentInitial
+
+public lemma permSU_coe {F : Type} [Field F] {m : ℕ}
+    (h : UnitaryFieldData 2 1 F) (σ : Equiv.Perm (Fin m)) :
+    ((CFSG.SeitzReduction.UnitaryPilot.permSU h σ : unitarySU 2 1 F m) : GL (Fin m) F) =
+      TauCeti.permutationGL (k := F) σ⁻¹ := by
+  apply Units.ext
+  rw [CFSG.SeitzReduction.UnitaryPilot.coe_permSU, TauCeti.permutationGL_coe, inv_inv]
+
+end CFSG.StandardType.FrameRoute.GlueSwap

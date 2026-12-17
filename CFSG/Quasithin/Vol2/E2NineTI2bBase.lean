@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.Vol2.E2NineTI2bDefs
 public import CFSG.Quasithin.Background.E1Invariance
+import CFSG.Shared.Open.LocalVocabulary
 
 public section
 
@@ -15,13 +16,6 @@ namespace TI2b
 
 variable {G G' : Type} [Group G] [Group G']
 
-theorem pCoreOf_map_of_injective {f : G →* G'} (hf : Function.Injective f) (Y : Subgroup G) :
-    pCoreOf 2 (Y.map f) = (pCoreOf 2 Y).map f := by
-  unfold pCoreOf
-  rw [← CFSG.LieType.BorelTits.map_pCore_mulEquiv 2 (Y.equivMapOfInjective f hf),
-    Subgroup.map_map, Subgroup.map_map]
-  rfl
-
 theorem solvRad_map_of_injective {f : G →* G'} (hf : Function.Injective f) (Y : Subgroup G) :
     (CFSG.solvableRadical ↥(Y.map f)).map (Y.map f).subtype =
       ((CFSG.solvableRadical ↥Y).map Y.subtype).map f := by
@@ -32,7 +26,7 @@ theorem solvRad_map_of_injective {f : G →* G'} (hf : Function.Injective f) (Y 
 theorem dich_map_of_injective {f : G →* G'} (hf : Function.Injective f) {R Y : Subgroup G} :
     Dich (R.map f) (Y.map f) ↔ Dich R Y := by
   unfold Dich
-  rw [pCoreOf_map_of_injective hf, solvRad_map_of_injective hf,
+  rw [EvenSporadicStandard.HNRecog.Section3.pCoreOf_map_of_injective hf, solvRad_map_of_injective hf,
     ← Subgroup.map_inf _ _ _ hf]
   constructor
   · rintro (h | h)

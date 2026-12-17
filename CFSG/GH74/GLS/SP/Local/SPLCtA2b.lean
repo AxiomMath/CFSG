@@ -2,6 +2,10 @@ module
 
 public import CFSG.GH74.GLS.SP.Local.SPLCt0
 public import CFSG.GH74.GLS.Stage1.Thm2.Recip.Gen2
+import CFSG.Mathlib.Algebra.Group.Commutator
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.LocalAnalysis.ComponentInitial.EmptyLayerCharTwo
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Pointwise
 
 public section
 
@@ -14,10 +18,6 @@ open scoped Pointwise commutatorElement
 section CtA2b
 
 variable {G : Type} [Group G] [Finite G] (D : SPLNot1 G)
-
-theorem Ict_le_pLayer (hs : SPLSetup D.toSPLNot0) : D.Ict ≤ pLayerOf 2 D.Ct :=
-  CFSG.GH74.GLS.Stage1.Thm2.Recip.le_pLayerOf_of_isPCompIn_inf (s := D.z) (t := D.t)
-    hs.syl.z_inv (mem_centralizer_singleton_iff.mpr (z_comm_t' D hs)) (I_comp D hs)
 
 theorem pLayer_Ct_normal : ∀ c ∈ D.Ct, ∀ l ∈ pLayerOf 2 D.Ct, c * l * c⁻¹ ∈ pLayerOf 2 D.Ct := by
   intro c hc l hl
@@ -39,11 +39,11 @@ theorem Ict_le_normalizer_Act (hs : SPLSetup D.toSPLNot0) : D.Ict ≤ normalizer
 theorem pLayer_decomp (hs : SPLSetup D.toSPLNot0) (hK1 : SPLPumpAt D) {l : G}
     (hl : l ∈ pLayerOf 2 D.Ct) :
     ∃ a ∈ pLayerOf 2 D.Ct ⊓ D.Act, ∃ i ∈ D.Ict, l = a * i := by
-  obtain ⟨a, ha, i, hi, rfl⟩ := mem_sup_of_le_normalizer (Ict_le_normalizer_Act D hs) (hK1 hl)
+  obtain ⟨a, ha, i, hi, rfl⟩ := Quasithin.SBd8.mem_sup_of_le_normalizer (Ict_le_normalizer_Act D hs) (hK1 hl)
   refine ⟨a, ⟨?_, ha⟩, i, hi, rfl⟩
   have h1 : a = (a * i) * i⁻¹ := by group
   rw [h1]
-  exact Subgroup.mul_mem _ hl (Subgroup.inv_mem _ (Ict_le_pLayer D hs hi))
+  exact Subgroup.mul_mem _ hl (Subgroup.inv_mem _ (Ict_le_L D hs hi))
 
 theorem commutator_pLayer (hs : SPLSetup D.toSPLNot0) (hK1 : SPLPumpAt D)
     (hcomm : ∀ a ∈ pLayerOf 2 D.Ct ⊓ D.Act, ∀ i ∈ D.Ict, a * i = i * a) :
@@ -58,13 +58,13 @@ theorem commutator_pLayer (hs : SPLSetup D.toSPLNot0) (hK1 : SPLPumpAt D)
     have h3 : a₁ * a₂ = a₂ * a₁ := Act_comm D hs a₁ ha₁.2 a₂ ha₂.2
     have e1 : a₁ * i₁ = i₁ * a₁ := hcomm a₁ ha₁ i₁ hi₁
     have e2 : a₂ * i₂ = i₂ * a₂ := hcomm a₂ ha₂ i₂ hi₂
-    rw [e1, e2, spl_commutator_mul_of_central h1 h2 h3]
+    rw [e1, e2, commutatorElement_mul_eq h1 h2 h3]
     rw [commutatorElement_def]
     exact D.Ict.mul_mem (D.Ict.mul_mem (D.Ict.mul_mem hi₁ hi₂) (D.Ict.inv_mem hi₁))
       (D.Ict.inv_mem hi₂)
   · calc D.Ict = ⁅D.Ict, D.Ict⁆ := (Ict_perfect D hs).symm
       _ ≤ ⁅pLayerOf 2 D.Ct, pLayerOf 2 D.Ct⁆ :=
-        commutator_mono (Ict_le_pLayer D hs) (Ict_le_pLayer D hs)
+        commutator_mono (Ict_le_L D hs) (Ict_le_L D hs)
 
 theorem Ict_normal_Ct (hs : SPLSetup D.toSPLNot0) (hK1 : SPLPumpAt D)
     (hcomm : ∀ a ∈ pLayerOf 2 D.Ct ⊓ D.Act, ∀ i ∈ D.Ict, a * i = i * a) :
@@ -123,7 +123,7 @@ theorem Ict_eq_Ez (hs : SPLSetup D.toSPLNot0) (hK1 : SPLPumpAt D)
     have hK2 : IsPCompIn 2 D.Ct (K.map D.Ct.subtype) := by
       refine ⟨Subgroup.map_subtype_le K, ?_⟩
       rw [hKeq]
-      exact CFSG.LocalAnalysis.ComponentInitial.isPComponent_two_of_isComponent hK
+      exact E2.isPComponent_two_of_component hK
     have hKL : K.map D.Ct.subtype ≤ pLayerOf 2 D.Ct := le_sSup hK2
     have hKperf : ⁅K.map D.Ct.subtype, K.map D.Ct.subtype⁆ = K.map D.Ct.subtype := by
       rw [← Subgroup.map_commutator, Subgroup.isPerfect_iff.mp hK.1.1]

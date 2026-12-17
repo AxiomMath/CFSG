@@ -83,6 +83,7 @@ public import CFSG.LocalAnalysis.StandardType.GGTBJLowRankRows
 public import CFSG.LocalAnalysis.StandardType.GGTorusGenUFour
 public import CFSG.LocalAnalysis.StandardType.GGTwoNodeRowDimUnitary
 public import CFSG.LocalAnalysis.StandardType.GGQTwoFrontM
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
 
 public section
 
@@ -331,12 +332,12 @@ theorem ggResExact2_rowTwoNode_of_twA_singular_L_large_allFields
       (Nat.card ↥(Subgroup.center ↥(ggAutomizer L Bs))) := by
     have h0 : GGWeylTypeData rankL (Nat.card (CoxeterMatrix.A rankL).Group)
         (Nat.card ↥(Subgroup.center (CoxeterMatrix.A rankL).Group)) := by
-      simpa using (ggWeylTypeData_of_isWeylMatrix (ggHLT_weyl_A (n := rankL) (by omega)))
+      simpa using (ggWeylTypeData_of_isWeylMatrix (ggResII_isWeyl_A (m := rankL) (by omega)))
     have hc := Nat.card_congr eL.toEquiv
     have hz := Nat.card_congr (Subgroup.centerCongr eL).toEquiv
     simpa [hc, hz] using h0
   obtain ⟨hpJ, hJne⟩ :=
-    CFSG.StandardType.HdRo7SU.su_exact2_survivor_dvd_and_ne hD ⟨_, hWL⟩ (by omega : 2 < rankL)
+    ggResLeviDatumCard_survivor_dvd_and_ne hD ⟨_, hWL⟩ (by omega : 2 < rankL)
       hH.Bs_le_normalizer_J hp2 hexp
   obtain ⟨r0, hrank, hsurv⟩ :=
     ggResLeviDatumCard_rank_eq_of_weylTypeData hD hJne hWL
@@ -508,12 +509,12 @@ theorem ggResExact2_rowTwoNode_of_twA_singular_L_six_allFields
         (Nat.card ↥(Subgroup.center ↥(ggAutomizer L Bs))) := by
       have h0 : GGWeylTypeData 5 (Nat.card (CoxeterMatrix.A 5).Group)
           (Nat.card ↥(Subgroup.center (CoxeterMatrix.A 5).Group)) := by
-        simpa using (ggWeylTypeData_of_isWeylMatrix (ggHLT_weyl_A (n := 5) (by norm_num)))
+        simpa using (ggWeylTypeData_of_isWeylMatrix (ggResII_isWeyl_A (m := 5) (by norm_num)))
       have hc := Nat.card_congr eL.toEquiv
       have hz := Nat.card_congr (Subgroup.centerCongr eL).toEquiv
       simpa [hc, hz] using h0
     obtain ⟨hpJ, hJne⟩ :=
-      CFSG.StandardType.HdRo7SU.su_exact2_survivor_dvd_and_ne hD ⟨_, hWL⟩
+      ggResLeviDatumCard_survivor_dvd_and_ne hD ⟨_, hWL⟩
         (by norm_num : 2 < 5) hH.Bs_le_normalizer_J (by norm_num : (3 : ℕ) ≠ 2)
         (by
           intro b hb
@@ -801,7 +802,7 @@ theorem ggResExact2_rowTwoNode_of_A_singular_L_large_allFields
       (Nat.card ↥(Subgroup.center ↥(ggAutomizer L Bs))) := by
     have h0 : GGWeylTypeData rankL (Nat.card (CoxeterMatrix.A rankL).Group)
         (Nat.card ↥(Subgroup.center (CoxeterMatrix.A rankL).Group)) := by
-      simpa using (ggWeylTypeData_of_isWeylMatrix (ggHLT_weyl_A (n := rankL) (by omega)))
+      simpa using (ggWeylTypeData_of_isWeylMatrix (ggResII_isWeyl_A (m := rankL) (by omega)))
     have hc := Nat.card_congr eL.toEquiv
     have hz := Nat.card_congr (Subgroup.centerCongr eL).toEquiv
     simpa [hc, hz] using h0
@@ -991,12 +992,12 @@ theorem ggResExact2_rowTwoNode_of_twA_singular_K_large_allFields
       (Nat.card ↥(Subgroup.center ↥(ggAutomizer K Bs))) := by
     have h0 : GGWeylTypeData rankK (Nat.card (CoxeterMatrix.A rankK).Group)
         (Nat.card ↥(Subgroup.center (CoxeterMatrix.A rankK).Group)) := by
-      simpa using (ggWeylTypeData_of_isWeylMatrix (ggHLT_weyl_A (n := rankK) (by omega)))
+      simpa using (ggWeylTypeData_of_isWeylMatrix (ggResII_isWeyl_A (m := rankK) (by omega)))
     have hc := Nat.card_congr eK.toEquiv
     have hz := Nat.card_congr (Subgroup.centerCongr eK).toEquiv
     simpa [hc, hz] using h0
   obtain ⟨hpJ, hJne⟩ :=
-    CFSG.StandardType.HdRo7SU.su_exact2_survivor_dvd_and_ne hD ⟨_, hWL⟩
+    ggResLeviDatumCard_survivor_dvd_and_ne hD ⟨_, hWL⟩
       (by omega : 2 < rankK) hH.Bs_le_normalizer_J hp2 hexp
   obtain ⟨r0, hrank, hsurv⟩ :=
     ggResLeviDatumCard_rank_eq_of_weylTypeData hD hJne hWL
@@ -1302,12 +1303,12 @@ theorem ggResExact2_rowTwoNode_of_twA_singular_K_five_allFields
         (Nat.card ↥(Subgroup.center ↥(ggAutomizer K Bs))) := by
       have h0 : GGWeylTypeData 5 (Nat.card (CoxeterMatrix.A 5).Group)
           (Nat.card ↥(Subgroup.center (CoxeterMatrix.A 5).Group)) := by
-        simpa using (ggWeylTypeData_of_isWeylMatrix (ggHLT_weyl_A (n := 5) (by norm_num)))
+        simpa using (ggWeylTypeData_of_isWeylMatrix (ggResII_isWeyl_A (m := 5) (by norm_num)))
       have hc := Nat.card_congr eK.toEquiv
       have hz := Nat.card_congr (Subgroup.centerCongr eK).toEquiv
       simpa [hc, hz] using h0
     obtain ⟨hpJ', hJne⟩ :=
-      CFSG.StandardType.HdRo7SU.su_exact2_survivor_dvd_and_ne hD ⟨_, hWL⟩
+      ggResLeviDatumCard_survivor_dvd_and_ne hD ⟨_, hWL⟩
         (by norm_num : 2 < 5) hH.Bs_le_normalizer_J (by norm_num : (3 : ℕ) ≠ 2)
         (by
           intro b hb
@@ -1680,7 +1681,7 @@ theorem GGResHyp.p_dvd_rank_add_one_of_large_linear_exact2
       (Nat.card ↥(Subgroup.center (CoxeterMatrix.A rankL).Group)) := by
     rw [hcardWL]
     simpa only [l05nK3a_card_coxeterA, Fintype.card_fin] using
-      (ggWeylTypeData_of_isWeylMatrix (ggHLT_weyl_A (n := rankL) (by omega)))
+      (ggWeylTypeData_of_isWeylMatrix (ggResII_isWeyl_A (m := rankL) (by omega)))
   rcases hD with ⟨Λ, hΛF, hΛD, Sdel, Λa, hΛaF, hΛaD, ML, CL, MK, CK, Vd, hVd, hVdM,
     ιd, φd, hd, αd, hSdel, hΛa1, hΛa3, hML, hCL, hMK, hCK, htyp, hlin, hrefl, hpair,
     hpairK, hsel, ⟨fL, hfL⟩, ⟨fK, hfK⟩, hclosL, hclosK, hconn, hclosJ⟩
@@ -1705,7 +1706,7 @@ theorem GGResHyp.p_dvd_rank_add_one_of_large_linear_exact2
         simpa using Fintype.card_congr e.symm
       have hrank6 : rankL = 6 := by omega
       have hMLcard : Nat.card (ML.Group) = 51840 := by
-        rw [hMe, card_coxeterGroup_reindex, card_coxeterE6_group]
+        rw [hMe, card_coxeterGroup_reindex, OrthF3.ct_od2_card_coxeterE6]
       have hAutcard : Nat.card ↥(ggAutomizer L Bs) = 51840 := by
         rw [← Nat.card_congr fL.toEquiv]
         exact hMLcard
@@ -1840,7 +1841,7 @@ theorem GGResHyp.false_of_twA_nonsingular_exact2_L
       (Nat.card ↥(Subgroup.center ↥(ggAutomizer L Bs))) := by
     have h0 : GGWeylTypeData rankL (Nat.card (CoxeterMatrix.A rankL).Group)
         (Nat.card ↥(Subgroup.center (CoxeterMatrix.A rankL).Group)) := by
-      simpa using (ggWeylTypeData_of_isWeylMatrix (ggHLT_weyl_A (n := rankL) (by omega)))
+      simpa using (ggWeylTypeData_of_isWeylMatrix (ggResII_isWeyl_A (m := rankL) (by omega)))
     have hc := Nat.card_congr eL.toEquiv
     have hz := Nat.card_congr (Subgroup.centerCongr eL).toEquiv
     simpa [hc, hz] using h0
@@ -1871,7 +1872,7 @@ theorem GGResHyp.false_of_twA_nonsingular_exact2_L
         simpa using Fintype.card_congr e.symm
       have hrank6 : rankL = 6 := by omega
       have hMLcard : Nat.card (ML.Group) = 51840 := by
-        rw [hMe, card_coxeterGroup_reindex, card_coxeterE6_group]
+        rw [hMe, card_coxeterGroup_reindex, OrthF3.ct_od2_card_coxeterE6]
       have hAutcard : Nat.card ↥(ggAutomizer L Bs) = 51840 := by
         rw [← Nat.card_congr fL.toEquiv]
         exact hMLcard
@@ -1982,12 +1983,12 @@ theorem ggResExact2_rowTwoNode_of_A_singular_K_large_singular_allFields
       (Nat.card ↥(Subgroup.center ↥(ggAutomizer K Bs))) := by
     have h0 : GGWeylTypeData rankK (Nat.card (CoxeterMatrix.A rankK).Group)
         (Nat.card ↥(Subgroup.center (CoxeterMatrix.A rankK).Group)) := by
-      simpa using (ggWeylTypeData_of_isWeylMatrix (ggHLT_weyl_A (n := rankK) (by omega)))
+      simpa using (ggWeylTypeData_of_isWeylMatrix (ggResII_isWeyl_A (m := rankK) (by omega)))
     have hc := Nat.card_congr eK.toEquiv
     have hz := Nat.card_congr (Subgroup.centerCongr eK).toEquiv
     simpa [hc, hz] using h0
   obtain ⟨hpJ, hJne⟩ :=
-    CFSG.StandardType.HdRo7SU.su_exact2_survivor_dvd_and_ne hD ⟨_, hWL⟩
+    ggResLeviDatumCard_survivor_dvd_and_ne hD ⟨_, hWL⟩
       (by omega : 2 < rankK) hH.Bs_le_normalizer_J hp2 hexp
   obtain ⟨r0, hrank, hsurv⟩ :=
     ggResLeviDatumCard_rank_eq_of_weylTypeData hD hJne hWL
@@ -1996,7 +1997,7 @@ theorem ggResExact2_rowTwoNode_of_A_singular_K_large_singular_allFields
   have hx : x ∈ Bs := hH.1.2.1.1 (hH.1.2.2.1.1 hH.1.2.2.1.2.2.2.1)
   have hcompZ : IsComponentOf J
       (K ⊓ Subgroup.centralizer (Subgroup.zpowers x : Set G)) := by
-    simpa only [CFSG.Walter.centralizer_zpowers_eq'] using hcomp
+    simpa only [centralizer_zpowers_om] using hcomp
   have hdiag' : ∀ b : Bs, ∃ t : Fin (rankK + 1) → F,
       TypeANbrDvd.ActsDiag φ (K.normalizerMonoidHom ⟨b, hN b.2⟩) t := by
     intro b
@@ -2131,12 +2132,12 @@ theorem GGResHyp.fix_mem_centralizer_J_of_typeA_marking_K_exact2
       (Nat.card ↥(Subgroup.center ↥(ggAutomizer K Bs))) := by
     have h0 : GGWeylTypeData r (Nat.card (CoxeterMatrix.A r).Group)
         (Nat.card ↥(Subgroup.center (CoxeterMatrix.A r).Group)) := by
-      simpa using (ggWeylTypeData_of_isWeylMatrix (ggHLT_weyl_A (n := r) (by omega)))
+      simpa using (ggWeylTypeData_of_isWeylMatrix (ggResII_isWeyl_A (m := r) (by omega)))
     have hc := Nat.card_congr e.toEquiv
     have hz := Nat.card_congr (Subgroup.centerCongr e).toEquiv
     simpa [hc, hz] using h0
   obtain ⟨hpJ, -⟩ :=
-    CFSG.StandardType.HdRo7SU.su_exact2_survivor_dvd_and_ne hD ⟨_, hWK⟩
+    ggResLeviDatumCard_survivor_dvd_and_ne hD ⟨_, hWK⟩
       (by omega : 2 < r) hH.Bs_le_normalizer_J hp2
       (fun b hb => hBs.2 b hb)
   obtain ⟨hI, -, hDJ⟩ := hH.1
@@ -2147,7 +2148,7 @@ theorem GGResHyp.fix_mem_centralizer_J_of_typeA_marking_K_exact2
     isComponentOf_inf_centralizer_of_ggNbr hSS hDJ hnb hJK
   have hJcompZ : IsComponentOf J
       (K ⊓ Subgroup.centralizer (Subgroup.zpowers x : Set G)) := by
-    simpa only [CFSG.Walter.centralizer_zpowers_eq'] using hJcompG
+    simpa only [centralizer_zpowers_om] using hJcompG
   obtain ⟨S, hS, hJ⟩ := exists_block_of_isComponentOf_centralizer_SL
     (L' := K) (E := Bs) (D' := Subgroup.zpowers x) hφs hker hdiagK
     (Subgroup.zpowers_le.mpr hxBs) hJcompZ
@@ -2200,12 +2201,12 @@ theorem GGResHyp.rootTwo_of_large_linear_K
       (Nat.card ↥(Subgroup.center ↥(ggAutomizer K Bs))) := by
     have h0 : GGWeylTypeData r (Nat.card (CoxeterMatrix.A r).Group)
         (Nat.card ↥(Subgroup.center (CoxeterMatrix.A r).Group)) := by
-      simpa using (ggWeylTypeData_of_isWeylMatrix (ggHLT_weyl_A (n := r) (by omega)))
+      simpa using (ggWeylTypeData_of_isWeylMatrix (ggResII_isWeyl_A (m := r) (by omega)))
     have hc := Nat.card_congr eK.toEquiv
     have hz := Nat.card_congr (Subgroup.centerCongr eK).toEquiv
     simpa [hc, hz] using h0
   obtain ⟨hpJ, -⟩ :=
-    CFSG.StandardType.HdRo7SU.su_exact2_survivor_dvd_and_ne hD ⟨_, hWK⟩
+    ggResLeviDatumCard_survivor_dvd_and_ne hD ⟨_, hWK⟩
       (by omega : 2 < r) hH.Bs_le_normalizer_J hp2
       (fun b hb => hBs.2 b hb)
   have hJK : J ≤ K := le_of_ggNbr hLB hH.1.1 hH.1.2.2 hpJ hnb
@@ -2213,7 +2214,7 @@ theorem GGResHyp.rootTwo_of_large_linear_K
   have hx : x ∈ Bs := hH.1.tableB_facts.2.2.1
   have hcompZ : IsComponentOf J
       (K ⊓ Subgroup.centralizer (Subgroup.zpowers x : Set G)) := by
-    simpa only [CFSG.Walter.centralizer_zpowers_eq'] using hcomp
+    simpa only [centralizer_zpowers_om] using hcomp
   have hdiag' : ∀ b : Bs, ∃ t : Fin (r + 1) → F,
       TypeANbrDvd.ActsDiag φ (K.normalizerMonoidHom ⟨b, hN b.2⟩) t := by
     intro b
@@ -2325,7 +2326,7 @@ theorem GGResHyp.p_dvd_rank_add_one_of_large_linear_K_exact2
       (Nat.card ↥(Subgroup.center (CoxeterMatrix.A rankK).Group)) := by
     rw [hcardWK]
     simpa only [l05nK3a_card_coxeterA, Fintype.card_fin] using
-      (ggWeylTypeData_of_isWeylMatrix (ggHLT_weyl_A (n := rankK) (by omega)))
+      (ggWeylTypeData_of_isWeylMatrix (ggResII_isWeyl_A (m := rankK) (by omega)))
   have hfixJ := hH.fix_mem_centralizer_J_of_typeA_marking_K_exact2 hr3 hpq hmark hLB hD
   have hRoot := hH.rootTwo_of_large_linear_K hRig hLB hr3 hpq hmark hD
   have hI1 := GGResHyp.iOne_of_rootTwo hH hRoot
@@ -2355,7 +2356,7 @@ theorem GGResHyp.p_dvd_rank_add_one_of_large_linear_K_exact2
         simpa using Fintype.card_congr e.symm
       have hrank6 : rankK = 6 := by omega
       have hMLcard : Nat.card (ML.Group) = 51840 := by
-        rw [hMe, card_coxeterGroup_reindex, card_coxeterE6_group]
+        rw [hMe, card_coxeterGroup_reindex, OrthF3.ct_od2_card_coxeterE6]
       have hAutcard : Nat.card ↥(ggAutomizer K Bs) = 51840 := by
         rw [← Nat.card_congr fL.toEquiv]
         exact hMLcard
@@ -2457,7 +2458,7 @@ theorem GGResHyp.exact2_K_weylRank
   have hp2 : p ≠ 2 := hH.1.1.2.2.2.2.2.1.2.1
   have hexp : ∀ b ∈ Bs, b ^ p = 1 := hH.1.2.1.2.1.2
   have hJne : ggAutomizer J Bs ≠ ⊥ :=
-    (CFSG.StandardType.HdRo7SU.su_exact2_survivor_dvd_and_ne hD ⟨c, hWL⟩ (by omega : 2 < rankL)
+    (ggResLeviDatumCard_survivor_dvd_and_ne hD ⟨c, hWL⟩ (by omega : 2 < rankL)
       hH.Bs_le_normalizer_J hp2 hexp).2
   obtain ⟨rJ, hrJ, hsurvJ⟩ :=
     ggResLeviDatumCard_rank_eq_of_weylTypeData hD hJne hWL
@@ -2533,12 +2534,12 @@ theorem GGResHyp.false_of_twA_four_qTwo_exact2_L
       (Nat.card ↥(Subgroup.center ↥(ggAutomizer L Bs))) := by
     have h0 : GGWeylTypeData 4 (Nat.card (CoxeterMatrix.A 4).Group)
         (Nat.card ↥(Subgroup.center (CoxeterMatrix.A 4).Group)) := by
-      simpa using (ggWeylTypeData_of_isWeylMatrix (ggHLT_weyl_A (n := 4) (by norm_num)))
+      simpa using (ggWeylTypeData_of_isWeylMatrix (ggResII_isWeyl_A (m := 4) (by norm_num)))
     have hc := Nat.card_congr eL.toEquiv
     have hz := Nat.card_congr (Subgroup.centerCongr eL).toEquiv
     simpa [hc, hz] using h0
   have hJne : ggAutomizer J Bs ≠ ⊥ :=
-    (CFSG.StandardType.HdRo7SU.su_exact2_survivor_dvd_and_ne hD ⟨_, hWL⟩
+    (ggResLeviDatumCard_survivor_dvd_and_ne hD ⟨_, hWL⟩
       (by norm_num : 2 < 4) hH.Bs_le_normalizer_J (by norm_num : (3 : ℕ) ≠ 2)
       hH.1.2.1.2.1.2).2
   obtain ⟨rJ, hrJ, hsurvJ0⟩ :=
@@ -2712,12 +2713,12 @@ theorem GGResHyp.rankThree_J_block_degreeFour
       (Nat.card ↥(Subgroup.center ↥(ggAutomizer L Bs))) := by
     have h0 : GGWeylTypeData 3 (Nat.card (CoxeterMatrix.A 3).Group)
         (Nat.card ↥(Subgroup.center (CoxeterMatrix.A 3).Group)) := by
-      simpa using (ggWeylTypeData_of_isWeylMatrix (ggHLT_weyl_A (n := 3) (by norm_num)))
+      simpa using (ggWeylTypeData_of_isWeylMatrix (ggResII_isWeyl_A (m := 3) (by norm_num)))
     have hc := Nat.card_congr eL.toEquiv
     have hz := Nat.card_congr (Subgroup.centerCongr eL).toEquiv
     simpa [hc, hz] using h0
   have hJne : ggAutomizer J Bs ≠ ⊥ :=
-    (CFSG.StandardType.HdRo7SU.su_exact2_survivor_dvd_and_ne hD ⟨_, hWL⟩
+    (ggResLeviDatumCard_survivor_dvd_and_ne hD ⟨_, hWL⟩
       (by norm_num : 2 < 3) hH.Bs_le_normalizer_J hp2
       hH.1.2.1.2.1.2).2
   obtain ⟨rJ, hrJ, hsurvJ0⟩ :=
@@ -3044,7 +3045,7 @@ theorem GGResHyp.nonsingular_exactTwo_twA_K_counts
       (Nat.card ↥(Subgroup.center ↥(ggAutomizer K Bs))) := by
     have h0 : GGWeylTypeData rankK (Nat.card (CoxeterMatrix.A rankK).Group)
         (Nat.card ↥(Subgroup.center (CoxeterMatrix.A rankK).Group)) := by
-      simpa using (ggWeylTypeData_of_isWeylMatrix (ggHLT_weyl_A (n := rankK) (by omega)))
+      simpa using (ggWeylTypeData_of_isWeylMatrix (ggResII_isWeyl_A (m := rankK) (by omega)))
     have hc := Nat.card_congr eK.toEquiv
     have hz := Nat.card_congr (Subgroup.centerCongr eK).toEquiv
     simpa [hc, hz] using h0
@@ -3052,7 +3053,7 @@ theorem GGResHyp.nonsingular_exactTwo_twA_K_counts
     rw [← Nat.card_congr eK.toEquiv]
     exact l05nK3a_card_coxeterA rankK
   obtain ⟨hpJ, -⟩ :=
-    CFSG.StandardType.HdRo7SU.su_exact2_survivor_dvd_and_ne hD ⟨_, hWLK⟩
+    ggResLeviDatumCard_survivor_dvd_and_ne hD ⟨_, hWLK⟩
       (by omega : 2 < rankK) hH.Bs_le_normalizer_J hp2
       (fun b hb => hBs.2 b hb)
   have hJK : J ≤ K := le_of_ggNbr hLB hH.1.1 hH.1.2.2 hpJ hnb
@@ -3104,7 +3105,7 @@ theorem GGResHyp.nonsingular_exactTwo_twA_K_counts
         simpa using Fintype.card_congr e.symm
       have hrank6 : rankK = 6 := by omega
       have hMLcard : Nat.card (ML.Group) = 51840 := by
-        rw [hMe, card_coxeterGroup_reindex, card_coxeterE6_group]
+        rw [hMe, card_coxeterGroup_reindex, OrthF3.ct_od2_card_coxeterE6]
       have hAutcard : Nat.card ↥(ggAutomizer K Bs) = 51840 := by
         rw [← Nat.card_congr fL.toEquiv]
         exact hMLcard
@@ -3155,12 +3156,12 @@ theorem GGResHyp.false_of_twA_three_qGeFour_exact2_K
       (Nat.card ↥(Subgroup.center ↥(ggAutomizer K Bs))) := by
     have h0 : GGWeylTypeData 3 (Nat.card (CoxeterMatrix.A 3).Group)
         (Nat.card ↥(Subgroup.center (CoxeterMatrix.A 3).Group)) := by
-      simpa using (ggWeylTypeData_of_isWeylMatrix (ggHLT_weyl_A (n := 3) (by norm_num)))
+      simpa using (ggWeylTypeData_of_isWeylMatrix (ggResII_isWeyl_A (m := 3) (by norm_num)))
     have hc := Nat.card_congr eK.toEquiv
     have hz := Nat.card_congr (Subgroup.centerCongr eK).toEquiv
     simpa [hc, hz] using h0
   obtain ⟨hpJ, hJne⟩ :=
-    CFSG.StandardType.HdRo7SU.su_exact2_survivor_dvd_and_ne hDK ⟨_, hWK⟩
+    ggResLeviDatumCard_survivor_dvd_and_ne hDK ⟨_, hWK⟩
       (by norm_num : 2 < 3) hH.Bs_le_normalizer_J hp2 hexp
   obtain ⟨hJK, -⟩ :=
     isComponentOf_comap_ggFix_ggGamma_x_of_dvd hLB hH.1 hpJ hnb hN hxBs
@@ -3433,7 +3434,7 @@ theorem GGResHyp.centralizer_K_eq_zpowers_of_nonsingular_twA
     have h2 : yy = 1 := by simpa using congrArg Additive.toMul h1
     exact hy1 (by simpa [yy] using congrArg Subtype.val h2)
   have hyfix : ∀ ψ ∈ ggAutomizer K Bs, ψ yy = yy :=
-    ggResI_automizer_fix hyBs hKy
+    ggResII_automizer_fix hyBs hKy
   have hvy_mem : vy ∈ ggFixedSubmodule (p := p) ι (ggAutomizer K Bs) := by
     rw [mem_ggFixedSubmodule_iff]
     intro ψ hψ
@@ -3518,18 +3519,6 @@ theorem GGResHyp.sstar_K_of_nonsingular_twA
 section ActualKQTwoThree
 
 open CFSG.Blueprint
-
-private theorem lieModel_PSU4_of_hasLabel_twA3 {R : Type} [Group R]
-    (hR : GGHasLabel (⟨.twA, 3, 1⟩ : LargeEvenLabel) R) :
-    LieModel R .PSU 4 2 1 := by
-  unfold GGHasLabel CFSG.StandardType.LargeEvenRawDatum at hR
-  obtain ⟨K, hKfield, hKfinite, hKcard, ⟨e⟩⟩ := hR
-  let : Field K := hKfield
-  let : Finite K := hKfinite
-  have hK' : Nat.card K = (2 ^ 1) ^ 2 := by simpa using hKcard
-  refine LieModel.of_mulEquiv e.symm (Or.inl ⟨by decide, ?_⟩)
-  exact statedClassicalModel_unitary 4 1 hK'
-    ⟨Nat.prime_two, by norm_num, by norm_num, by decide⟩
 
 private theorem lieModel_PSU4_of_hasLabel_twD3 {R : Type} [Group R]
     (hR : GGHasLabel (⟨.twD, 3, 1⟩ : LargeEvenLabel) R) :
@@ -3674,7 +3663,7 @@ theorem GGResHyp.automizer_card_unitary_twA_label
     exact hP.1
   subst hnosimp
   have hn : 1 ≤ n := hlab.1
-  have hp2 : p ≠ 2 := TableBU.ne_two_of_dvd_two_pow_add_one hn hpq
+  have hp2 : p ≠ 2 := ne_two_of_dvd_two_pow_add_one hn hpq
   have hBsEA : IsElemAbelian p Bs := hH.1.2.1.2.1
   have hSC : ∀ g ∈ Subgroup.centralizer (Bs : Set G), g ^ p = 1 → g ∈ Bs :=
     hH.1.2.1.2.2.2
@@ -3821,7 +3810,7 @@ theorem GGResHyp.false_of_twA_nonsingular_K_exact2
       rcases hE6 with ⟨e, hMLeq⟩
       have hcardML : Nat.card ML.Group = 51840 := by
         rw [hMLeq, Nat.card_congr ((CoxeterMatrix.E₆).reindexGroupEquiv e).toEquiv,
-          CFSG.StandardType.card_coxeterE6_group]
+          OrthF3.ct_od2_card_coxeterE6]
       have hcardAut : Nat.card ↥(ggAutomizer K Bs) = Nat.card ML.Group :=
         (Nat.card_congr fL.toEquiv).symm
       have hfac : (r + 1).factorial = 51840 := by
@@ -4156,7 +4145,7 @@ theorem GGResHyp.false_of_twA_five_qMinus_K_of_card
     have hE : Nat.card ML.Group = 51840 := by
       rw [hMLeq,
         Nat.card_congr (CoxeterMatrix.E₆.reindexGroupEquiv e).toEquiv,
-        card_coxeterE6_group]
+        OrthF3.ct_od2_card_coxeterE6]
     omega
 
 
@@ -4815,22 +4804,6 @@ section UnitFiveOriginalCardinality
 open CFSG.ClassicalGroups.UnitaryFlag CFSG.LocalAnalysis.ComponentInitial CFSG.LieType.CentralExt
 open scoped Matrix
 
-private theorem unitFive_eq_of_labelIso {lab labH : LargeEvenLabel}
-    (hiso : GGLabelIso lab labH) (htag : labH.tag = .twA) (hrank : labH.rank = 5) :
-    lab = labH := by
-  simp only [GGLabelIso] at hiso
-  rcases hiso with heq | hbc | h | h | h | h | h | h
-  · exact heq
-  · rcases hbc.2.1 with hb | hc
-    · rw [htag] at hb; exact nomatch hb
-    · rw [htag] at hc; exact nomatch hc
-  · rw [h.2] at htag; exact nomatch htag
-  · rw [h.2] at htag; exact nomatch htag
-  · rw [h.2] at hrank; exact nomatch hrank
-  · rw [h.2] at htag; exact nomatch htag
-  · rw [h.2] at htag; exact nomatch htag
-  · rw [h.1] at htag; exact nomatch htag
-
 theorem GGResHyp.card_Bs_le_four_of_unitFive_L_qMinus
     {G : Type} [Group G] [Finite G] {p : ℕ} [Fact p.Prime]
     {B Bs L D J K : Subgroup G} {x y : G}
@@ -4892,7 +4865,7 @@ theorem GGResHyp.card_Bs_le_four_of_unitFive_L_qMinus
   have hZ : Subgroup.center R = ⊥ :=
     TableBUE.center_proj_eq_bot hK (by omega : 3 ≤ 6) (by simp)
   have hcinj : Function.Injective (MulAut.conj : R →* MulAut R) :=
-    mulAut_conj_injective hZ
+    conj_injective_of_center_bot hZ
   have hEimage : E.map (MulAut.conj : R →* MulAut R) = A :=
     Subgroup.map_comap_eq_self hA_le_range
   have hEcard : Nat.card E = Nat.card A := by
@@ -5098,7 +5071,7 @@ theorem GGResHyp.e6_or_residual_marking_of_original_L_E6_datum
   case A =>
     change 1 ≤ n ∧ 1 ≤ r ∧ (r = 1 → 2 ≤ n) at hΛ
     obtain ⟨hn1, hr1, hr1n⟩ := hΛ
-    rcases three_dvd_two_pow_pred_or_succ n with hminus | hplus
+    rcases ltqS1_three_dvd n with hminus | hplus
     · exact False.elim (GGResHyp.not_splitLinear_of_card_automizer_E6 hH (Or.inl rfl) hcard
         (marked (fun lab => lab.tag = .A ∧ 3 ∣ 2 ^ lab.n - 1) ⟨rfl, hminus⟩))
     · by_cases hr : r ≤ 4
@@ -5120,7 +5093,7 @@ theorem GGResHyp.e6_or_residual_marking_of_original_L_E6_datum
   case twA =>
     change 1 ≤ n ∧ 2 ≤ r ∧ (r = 2 → 2 ≤ n) at hΛ
     obtain ⟨hn1, hr2, hr2n⟩ := hΛ
-    rcases three_dvd_two_pow_pred_or_succ n with hminus | hplus
+    rcases ltqS1_three_dvd n with hminus | hplus
     · by_cases hr : r ≤ 4
       · exact False.elim (hH.not_lowNonsplitClassical_of_gamma_ge_five (Or.inl rfl) h5
           (marked (fun lab => lab.rank ≤ 4 ∧
@@ -5164,7 +5137,7 @@ theorem GGResHyp.e6_or_residual_marking_of_original_L_E6_datum
     have hr3 : 3 ≤ r := hΛ.2
     by_cases hr : r = 3
     · subst r
-      rcases three_dvd_two_pow_pred_or_succ n with hminus | hplus
+      rcases ltqS1_three_dvd n with hminus | hplus
       · have hMA : GGInnerDiagOnLabel (fun _ lab => lab = ⟨.A, 3, n⟩) 3 Bs L := by
           refine ⟨hperf, ⟨.A, 3, n⟩, ⟨hΛ.1, by norm_num, by norm_num⟩, ?_⟩
           dsimp only [LargeEvenRawDatumLegacy] at hraw ⊢
@@ -5201,7 +5174,7 @@ theorem GGResHyp.e6_or_residual_marking_of_original_L_E6_datum
     · have hr3 : 3 ≤ r := by omega
       by_cases hr3eq : r = 3
       · subst r
-        rcases three_dvd_two_pow_pred_or_succ n with hminus | hplus
+        rcases ltqS1_three_dvd n with hminus | hplus
         · have hMU : GGInnerDiagOnLabel (fun _ lab => lab = ⟨.twA, 3, n⟩) 3 Bs L := by
             refine ⟨hperf, ⟨.twA, 3, n⟩, ⟨hΛ.1, by norm_num, by norm_num⟩, ?_⟩
             dsimp only [LargeEvenRawDatumLegacy] at hraw ⊢
@@ -5229,7 +5202,7 @@ theorem GGResHyp.e6_or_residual_marking_of_original_L_E6_datum
     change 1 ≤ n ∧ r = 0 at hΛ
     have hr0 : r = 0 := hΛ.2
     subst r
-    rcases three_dvd_two_pow_pred_or_succ n with hminus | hplus
+    rcases ltqS1_three_dvd n with hminus | hplus
     · exact Or.inl (marked (fun lab => GGE6DepLabel lab) (Or.inl ⟨rfl, hminus⟩))
     · exact False.elim (GGResHyp.not_oppositeE6_of_card_automizer_E6 hH (Or.inl rfl) hcard
         (marked (fun lab => (lab.tag = .E6 ∧ 3 ∣ 2 ^ lab.n + 1) ∨
@@ -5238,7 +5211,7 @@ theorem GGResHyp.e6_or_residual_marking_of_original_L_E6_datum
     change 1 ≤ n ∧ r = 0 at hΛ
     have hr0 : r = 0 := hΛ.2
     subst r
-    rcases three_dvd_two_pow_pred_or_succ n with hminus | hplus
+    rcases ltqS1_three_dvd n with hminus | hplus
     · exact False.elim (GGResHyp.not_oppositeE6_of_card_automizer_E6 hH (Or.inl rfl) hcard
         (marked (fun lab => (lab.tag = .E6 ∧ 3 ∣ 2 ^ lab.n + 1) ∨
             (lab.tag = .twE6 ∧ 3 ∣ 2 ^ lab.n - 1)) (Or.inr ⟨rfl, hminus⟩)))

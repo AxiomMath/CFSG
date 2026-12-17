@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Quasithin.H13.L32NLem1442a
+import CFSG.Mathlib.RingTheory.Polynomial.Dickson
 
 public section
 
@@ -51,12 +52,6 @@ theorem exists_E9_of_pair {X : Type*} [Group X] [Finite X] {x y : X} (hx : x ^ 3
     obtain ⟨m, hm⟩ := hr₁' b
     exact ⟨m, n, by rw [hb, hm]⟩
 
-theorem pow_fix {W : Type*} [AddCommGroup W] [Module (ZMod 2) W] {f : W ≃ₗ[ZMod 2] W} {v : W}
-    (hf : f v = v) (n : ℕ) : (f ^ n) v = v := by
-  induction n with
-  | zero => rfl
-  | succ n ih => rw [pow_succ, mul_apply_eq_comp, hf, ih]
-
 private def cyc5 : List (Equiv.Perm (Fin 5)) :=
   [Equiv.swap 0 1 * Equiv.swap 1 2, Equiv.swap 0 1 * Equiv.swap 1 3,
     Equiv.swap 0 1 * Equiv.swap 1 4, Equiv.swap 0 2 * Equiv.swap 2 3,
@@ -94,7 +89,7 @@ theorem no_pair {x y : D.V ≃ₗ[ZMod 2] D.V} (hxΓ : x ∈ D.img (l32nH T V))
   · obtain ⟨m, n, rfl⟩ := hPe u hu
     exact (D.img _).mul_mem ((D.img _).pow_mem hxΓ m) ((D.img _).pow_mem hyΓ n)
   · obtain ⟨m, n, rfl⟩ := hPe u hu
-    rw [mul_apply_eq_comp, pow_fix hyv n, pow_fix hxv m]
+    rw [mul_apply_eq_comp, s12_mem_fixSpace_pow hyv n, s12_mem_fixSpace_pow hxv m]
 
 theorem false_of_concl12
     (h12 : G112Concl12 (D.img (l32nH T V)) (D.img (CFSG.conjugate (l32nW T V V₂) g))) :

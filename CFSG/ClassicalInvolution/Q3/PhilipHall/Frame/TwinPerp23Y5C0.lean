@@ -122,7 +122,7 @@ theorem p23Y5Exit_of_secMuE4Ex (hT : TwinThmE.T4Supply) (hmodel : TwinDisc.ExitE
       by_contra hne
       exact s26_not_comm_of_muIso
         (Q3T8.Asc77.l7_10_proved _ _ hPΦ _ hV (Q3T6.Mu.thompsonGraphAll hPΦ hA hne hV))
-        (s26_comm_of_muIsoE4 hμ)
+        (T7D.muGroup_comm_of_E4 hμ)
     have hM' : M ∈ dComp (TwinDisc.secFam (Om R) u) A := by
       rw [hcomp]
       exact hconn A hA M hM

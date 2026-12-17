@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.SolMaxSig32B
 public import CFSG.LocalAnalysis.ComponentClassification.SolMaxSigBoundA
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -12,7 +13,7 @@ open CFSG Subgroup Equiv
 theorem commute_of_mem_fixAlt {n : ℕ} {τ : Perm (Fin n)} {b : alternatingGroup (Fin n)}
     (hb : b ∈ fixAlt τ) : (b : Perm (Fin n)) * τ = τ * b := by
   have hd : (b : Perm (Fin n)).Disjoint τ := by
-    rw [Equiv.Perm.disjoint_iff_disjoint_support]
+    rw [Equiv.Perm.disjoint_iff_disjoint_supportFinset]
     exact Disjoint.mono_left (mem_fixAlt.mp hb) disjoint_compl_left
   exact hd.commute.eq
 
@@ -125,8 +126,8 @@ theorem IsPermAction.exists_lift (hρ : IsPermAction θ ρ) [Finite X] {a : X}
     _ = a * w := by group
 
 theorem IsPermAction.le_coreActionKernel (hρ : IsPermAction θ ρ) [Finite X] {a : X}
-    (ha : a ∈ normalizer (M : Set X)) (ha2 : a * a = 1) (h4 : (ρ ⟨a, ha⟩).support.card ≤ 4)
-    (h5 : 5 ≤ r - (ρ ⟨a, ha⟩).support.card) {Y : Subgroup X} (hYN : Y ≤ normalizer (M : Set X))
+    (ha : a ∈ normalizer (M : Set X)) (ha2 : a * a = 1) (h4 : (ρ ⟨a, ha⟩).supportFinset.card ≤ 4)
+    (h5 : 5 ≤ r - (ρ ⟨a, ha⟩).supportFinset.card) {Y : Subgroup X} (hYN : Y ≤ normalizer (M : Set X))
     (hYO : Y ≤ (pPrimeCore 2 (centralizer ({a} : Set X))).map
       (centralizer ({a} : Set X)).subtype) :
     Y ≤ UnbalancedLayer.coreActionKernel M := by
@@ -143,7 +144,7 @@ theorem IsPermAction.le_coreActionKernel (hρ : IsPermAction θ ρ) [Finite X] {
     exact Nat.coprime_two_left.mp pPrimeCore_coprime_card
   have hOaCa : Oa ≤ Ca := map_subtype_le _
   have hOanorm : ∀ g ∈ Ca, ∀ z ∈ Oa, g * z * g⁻¹ ∈ Oa := fun g hg z hz =>
-    (mem_normalizer_iff.mp (Sol78.le_normalizer_map_subtype (pPrimeCore 2 ↥Ca) hg) z).mp hz
+    (mem_normalizer_iff.mp (LocalAnalysis.RankFourTheoremC.PEmpty.I292.le_normalizer_map_subtype (pPrimeCore 2 ↥Ca) hg) z).mp hz
   set π : ↥M →* alternatingGroup (Fin r) :=
     θ.toMonoidHom.comp (QuotientGroup.mk' (pPrimeCore 2 ↥M)) with hπdef
   have hπ : ∀ x : ↥M, π x = θ (x : ↥M ⧸ pPrimeCore 2 ↥M) := fun _ => rfl
@@ -205,7 +206,7 @@ theorem IsPermAction.le_coreActionKernel (hρ : IsPermAction θ ρ) [Finite X] {
     congr 1
     apply Subtype.ext
     exact mem_centralizer_singleton_iff.mp hyCa
-  have hfix : ∀ x ∈ σ.support, ρy x = x := fun x hx =>
+  have hfix : ∀ x ∈ σ.supportFinset, ρy x = x := fun x hx =>
     apply_eq_of_odd_commute hσ2 h4 hyc hyodd hx
   have hcomm : ∀ b ∈ fixAlt σ, ρy * (b : Perm (Fin r)) = (b : Perm (Fin r)) * ρy := by
     intro b hb

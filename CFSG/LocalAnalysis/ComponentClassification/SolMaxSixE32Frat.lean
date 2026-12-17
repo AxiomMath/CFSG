@@ -40,6 +40,9 @@ public import Mathlib.Tactic.NormNum.RealSqrt
 public import Mathlib.Tactic.Polynomial.Basic
 public import Mathlib.Tactic.ReduceModChar
 public import Mathlib.Topology.Sheaves.Init
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.Mathlib.GroupTheory.Sylow_2
 
 public section
 
@@ -49,24 +52,6 @@ open Subgroup
 open scoped Pointwise
 
 variable {X : Type} [Group X] [Finite X]
-
-private theorem exists_conj_le_of_card_eq {C A B : Subgroup X} (hAC : A ≤ C)
-    (hAcard : Nat.card A = 2 ^ (Nat.card C).factorization 2) (hBC : B ≤ C)
-    (hB2 : IsPGroup 2 B) : ∃ c ∈ C, ∀ b ∈ B, c * b * c⁻¹ ∈ A := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have hS₁ : Nat.card (A.subgroupOf C) = 2 ^ (Nat.card C).factorization 2 := by
-    rw [Nat.card_congr (subgroupOfEquivOfLe hAC).toEquiv, hAcard]
-  have hB₁ : IsPGroup 2 (B.subgroupOf C) := hB2.of_equiv (subgroupOfEquivOfLe hBC).symm
-  obtain ⟨T, hT⟩ := hB₁.exists_le_sylow
-  obtain ⟨h, hh⟩ := MulAction.exists_smul_eq C T (Sylow.ofCard _ hS₁)
-  refine ⟨h, h.2, fun b hb => ?_⟩
-  have key : ((h • T : Sylow 2 C) : Subgroup C) = A.subgroupOf C := by
-    rw [hh, Sylow.coe_ofCard]
-  rw [Sylow.coe_subgroup_smul] at key
-  have h1 : MulAut.conj h • (⟨b, hBC hb⟩ : C) ∈ MulAut.conj h • (T : Subgroup C) :=
-    Subgroup.smul_mem_pointwise_smul _ _ _ (hT (show (⟨b, hBC hb⟩ : C) ∈ B.subgroupOf C from hb))
-  rw [key] at h1
-  simpa [MulAut.smul_def, MulAut.conj_apply, mem_subgroupOf] using h1
 
 omit [Finite X] in
 private theorem disjoint_of_odd {A N : Subgroup X} {k : ℕ} (hk : Nat.card A = 2 ^ k)
@@ -82,15 +67,10 @@ private theorem card_eq_two_pow_of_odd {A N : Subgroup X} {k : ℕ} (hk : Nat.ca
     rw [sup_comm]
     exact CFSG.GorensteinWalter.card_sup_eq_mul_of_disjoint_of_le_normalizer N A hAN
       (disjoint_of_odd hk hN)
-  rw [hcard, hk, Nat.factorization_mul Nat.card_pos.ne' (by positivity), Finsupp.add_apply,
+  rw [hcard, hk, Nat.factorization_mul Nat.card_pos.ne' (by positivity), add_apply,
     Nat.factorization_eq_zero_of_not_dvd hN.not_two_dvd_nat,
     Nat.Prime.factorization_pow Nat.prime_two]
   simp
-
-omit [Finite X] in
-private theorem conj_mem_of_mem_normalizer {N : Subgroup X} {g n : X}
-    (hg : g ∈ normalizer (N : Set X)) (hn : n ∈ N) : g * n * g⁻¹ ∈ N :=
-  (mem_set_normalizer_iff.mp hg n).mp hn
 
 theorem exists_mul_normalizes_of_odd {A N : Subgroup X} (hA : IsPGroup 2 A)
     (hN : Odd (Nat.card N)) (hAN : A ≤ normalizer (N : Set X)) {y : X}
@@ -101,7 +81,7 @@ theorem exists_mul_normalizes_of_odd {A N : Subgroup X} (hA : IsPGroup 2 A)
   have hBC : A.map (MulAut.conj y).toMonoidHom ≤ A ⊔ N := by
     rintro _ ⟨a, ha, rfl⟩
     exact hyA a ha
-  obtain ⟨c, hcC, hc⟩ := exists_conj_le_of_card_eq le_sup_left (card_eq_two_pow_of_odd hk hN hAN)
+  obtain ⟨c, hcC, hc⟩ := NineE32.exists_conj_le_of_card le_sup_left (card_eq_two_pow_of_odd hk hN hAN)
     hBC (hA.map _)
   obtain ⟨a₀, ha₀, n₀, hn₀, rfl⟩ : ∃ a₀ ∈ A, ∃ n₀ ∈ N, a₀ * n₀ = c := by
     refine Set.mem_mul.mp ?_
@@ -110,7 +90,7 @@ theorem exists_mul_normalizes_of_odd {A N : Subgroup X} (hA : IsPGroup 2 A)
   have hc' : ∀ a ∈ A, a₀ * n₀ * (y * a * y⁻¹) * (a₀ * n₀)⁻¹ ∈ A := fun a ha =>
     hc _ (Subgroup.mem_map.mpr ⟨a, ha, by simp [MulAut.conj_apply]⟩)
   obtain ⟨n, hn, hyn⟩ : ∃ n ∈ N, y * n = n₀ * y :=
-    ⟨y⁻¹ * n₀ * y, by simpa using conj_mem_of_mem_normalizer (inv_mem hyN) hn₀, by group⟩
+    ⟨y⁻¹ * n₀ * y, by simpa using conj_mem_of_mem_normalizer' (inv_mem hyN) hn₀, by group⟩
   have hfirst : ∀ a ∈ A, (y * n) * a * (y * n)⁻¹ ∈ A := by
     intro a ha
     have e : (y * n) * a * (y * n)⁻¹ = a₀⁻¹ * (a₀ * n₀ * (y * a * y⁻¹) * (a₀ * n₀)⁻¹) * a₀ := by
@@ -126,7 +106,7 @@ theorem exists_mul_normalizes_of_odd {A N : Subgroup X} (hA : IsPGroup 2 A)
       group
     rw [e]
     refine mul_mem (mul_mem ?_ hm) (inv_mem hn₀)
-    simpa using conj_mem_of_mem_normalizer (hAN (inv_mem ha')) hn₀
+    simpa using conj_mem_of_mem_normalizer' (hAN (inv_mem ha')) hn₀
   have h1 := Subgroup.disjoint_def.mp (disjoint_of_odd hk hN) hmemN
     (mul_mem (inv_mem ha') (hfirst a ha))
   exact (inv_mul_eq_one.mp h1).symm

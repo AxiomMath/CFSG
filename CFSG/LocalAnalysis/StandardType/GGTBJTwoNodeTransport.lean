@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.StandardType.GGResTwoNodeDefs
+import CFSG.Shared.LocalAnalysis.StandardType.GGOneFiveDefs_2
 
 public section
 
@@ -34,7 +35,7 @@ theorem GGResTwoNodeSideDatum.transport
     exact hlin i w
   have hrefl' : ∀ i, GGIsReflection p (φ' i) := by
     intro i
-    exact (F4AutRefl.ggIsReflection_congr_iff e (φ i)).mpr (hrefl i)
+    exact (ggIsReflection_congr_iff e (φ i)).mpr (hrefl i)
   let eXAut : ↥(ggAutomizer X Bs) ≃* ↥(ggAutomizer X' Bs') :=
     (Subgroup.equivMapOfInjective (ggAutomizer X Bs) g hg).trans
       (MulEquiv.subgroupCongr hX.symm)
@@ -72,7 +73,7 @@ theorem GGResTwoNodeSideDatum.transport
     rw [hJ] at htA'
     obtain ⟨t, htA, rfl⟩ := Subgroup.mem_map.mp htA'
     have htR : GGIsReflection p t :=
-      (F4AutRefl.ggIsReflection_congr_iff e t).mp htR'
+      (ggIsReflection_congr_iff e t).mp htR'
     obtain ⟨w, hwA, j, hwj⟩ := hJrefl t htA htR
     refine ⟨MulAut.congr e w, ?_, j, ?_⟩
     · rw [hJ]

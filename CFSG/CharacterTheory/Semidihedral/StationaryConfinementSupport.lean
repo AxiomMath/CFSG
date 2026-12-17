@@ -2,6 +2,7 @@ module
 
 public import CFSG.CharacterTheory.Wreathed.StationaryScalarCoverageSupport
 public import CFSG.CharacterTheory.Semidihedral.EscapingLocalEigensubgroups
+import CFSG.Mathlib.GroupTheory.Sylow
 
 public section
 
@@ -61,19 +62,6 @@ theorem commute_of_inverted_mem_normalizer {x u w : G} (hw : Odd (orderOf w))
     _ = w' * (w'⁻¹ * u * w') * w' := by rw [heq]
     _ = u * (w' * w') := by group
 
-theorem mem_normalizer_zpowers_of_conj {g u : G} (h : g * u * g⁻¹ = u ∨ g * u * g⁻¹ = u⁻¹) :
-    g ∈ Subgroup.normalizer (Subgroup.zpowers u : Set G) := by
-  apply Subgroup.mem_normalizer_iff_map_conj_eq.mpr
-  rw [MonoidHom.map_zpowers]
-  change Subgroup.zpowers (g * u * g⁻¹) = _
-  rcases h with h | h
-  · rw [h]
-  · rw [h, Subgroup.zpowers_inv]
-
-theorem mem_normalizer_zpowers_of_commute {g u : G} (h : g * u = u * g) :
-    g ∈ Subgroup.normalizer (Subgroup.zpowers u : Set G) :=
-  mem_normalizer_zpowers_of_conj (Or.inl (by rw [h, mul_inv_cancel_right]))
-
 theorem normalizer_zpowers_le_of_conj {K : Subgroup G} {c u : G} (hc : c ∈ K)
     (h : Subgroup.normalizer (Subgroup.zpowers (c * u * c⁻¹) : Set G) ≤ K) :
     Subgroup.normalizer (Subgroup.zpowers u : Set G) ≤ K := by
@@ -86,33 +74,6 @@ theorem normalizer_zpowers_le_of_conj {K : Subgroup G} {c u : G} (hc : c ∈ K)
   have : g = c⁻¹ * (c * g * c⁻¹) * c := by group
   rw [this]
   exact K.mul_mem (K.mul_mem (K.inv_mem hc) h2) hc
-
-theorem normalizer_le_normalizer_centralizer' (K : Subgroup G) :
-    Subgroup.normalizer (K : Set G) ≤
-      Subgroup.normalizer (Subgroup.centralizer (K : Set G) : Set G) := by
-  intro g hg
-  apply Subgroup.mem_normalizer_iff.mpr
-  intro h
-  have hK := Subgroup.mem_normalizer_iff.mp hg
-  have hKinv := Subgroup.mem_normalizer_iff.mp (Subgroup.inv_mem _ hg)
-  constructor
-  · intro hh
-    apply Subgroup.mem_centralizer_iff.mpr
-    intro k hk
-    have hk' : g⁻¹ * k * g⁻¹⁻¹ ∈ K := (hKinv k).mp hk
-    have hc := Subgroup.mem_centralizer_iff.mp hh _ hk'
-    rw [inv_inv] at hc
-    calc k * (g * h * g⁻¹) = g * ((g⁻¹ * k * g) * h) * g⁻¹ := by group
-      _ = g * (h * (g⁻¹ * k * g)) * g⁻¹ := by rw [hc]
-      _ = g * h * g⁻¹ * k := by group
-  · intro hh
-    apply Subgroup.mem_centralizer_iff.mpr
-    intro k hk
-    have hk' : g * k * g⁻¹ ∈ K := (hK k).mp hk
-    have hc := Subgroup.mem_centralizer_iff.mp hh _ hk'
-    calc k * h = g⁻¹ * ((g * k * g⁻¹) * (g * h * g⁻¹)) * g := by group
-      _ = g⁻¹ * ((g * h * g⁻¹) * (g * k * g⁻¹)) * g := by rw [hc]
-      _ = h * k := by group
 
 theorem mem_normalizer_localFixedGroup {W : Subgroup G} {g i : G}
     (hgW : g ∈ Subgroup.normalizer (W : Set G)) (hgi : g * i = i * g) :
@@ -141,17 +102,6 @@ section Finite
 
 variable {G : Type*} [Group G] [Finite G]
 
-theorem eq_top_of_forall_sylow_le {X : Type*} [Group X] [Finite X] (B : Subgroup X)
-    (h : ∀ ℓ : ℕ, ℓ.Prime → ℓ ∣ Nat.card X → ∃ Q : Sylow ℓ X, (Q : Subgroup X) ≤ B) :
-    B = ⊤ := by
-  by_contra hne
-  have hidx : B.index ≠ 1 := fun h1 => hne (Subgroup.index_eq_one.mp h1)
-  obtain ⟨ℓ, hℓ, hdvd⟩ := Nat.exists_prime_and_dvd hidx
-  have : Fact ℓ.Prime := ⟨hℓ⟩
-  have hℓX : ℓ ∣ Nat.card X := hdvd.trans B.index_dvd_card
-  obtain ⟨Q, hQB⟩ := h ℓ hℓ hℓX
-  exact Q.not_dvd_index (hdvd.trans (Subgroup.index_dvd_of_le hQB))
-
 theorem exists_invariant_core_sylow_not_le (H V K : Subgroup G) (hV2 : IsPGroup 2 V)
     (hVH : V ≤ H) (hRK : ¬ (CFSG.pPrimeCore 2 H).map H.subtype ≤ K) :
     ∃ ell : ℕ, ell.Prime ∧ ell ∣ Nat.card (CFSG.pPrimeCore 2 H) ∧
@@ -171,7 +121,7 @@ theorem exists_invariant_core_sylow_not_le (H V K : Subgroup G) (hV2 : IsPGroup 
   have hVRa : V ≤ Subgroup.normalizer (Ra : Set G) :=
     characteristic_subgroup_map_normalized V H (hVH.trans H.le_normalizer) R
   have htop : K.subgroupOf Ra = ⊤ := by
-    apply eq_top_of_forall_sylow_le
+    apply eq_top_of_one_Sylow_per_prime
     intro ℓ hℓ hdiv
     obtain ⟨Q, hQ⟩ := normalized_subgroup_invariant_sylow 2 ℓ Nat.prime_two hℓ V Ra hV2 hVRa
       hRodd.coprime_two_left

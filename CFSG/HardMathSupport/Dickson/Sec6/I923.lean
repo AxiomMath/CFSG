@@ -32,7 +32,7 @@ theorem y923_of_lieRest (h : Y923_LieRest) : Y923 := by
   · exfalso
     have hL2' : ∀ s, ¬ IsTypeL2 s Y := fun s hs => hL2 ⟨s, hs⟩
     have : IsSimpleGroup (Y ⧸ Subgroup.center Y) := hq.2
-    have hnab := exists_not_comm_of_quasisimple hq
+    have hnab := ChevQ.SeitzBridgeAux.exists_noncomm_quot hq
     have hcat : Catalog (Y ⧸ Subgroup.center Y) :=
       CFSG.RankThree.PartOne.TCB.tauCetiCatalogBridge _ hnab (inCatalog_of_quasisimple hK hq)
     have hlie : ∀ (t : StatedLieTag) (n p f : ℕ), StatedLieAdmissible t n p f → t ≠ .Tits →

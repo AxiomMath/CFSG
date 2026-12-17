@@ -2,6 +2,8 @@ module
 
 public import CFSG.SignalizerFunctorTheorem.McBride.Near.Sec3.IntrThm32Aux
 public import CFSG.SignalizerFunctorTheorem.McBride.Nonsolv.SolQuot.Components
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -90,7 +92,7 @@ theorem exists_preimage {A : Subgroup Γ} (hA : A ≤ AChief.nrm R) {B' : Subgro
 theorem inf_centralizer_self_eq_bot {H Z : Subgroup Γ} (h : IsChiefFactorOf H Z ⊥)
     (hns : ¬ Group.IsSolvable ↥Z) : Z ⊓ Subgroup.centralizer (Z : Set Γ) = ⊥ := by
   have hn : H ≤ Subgroup.normalizer ((Z ⊓ Subgroup.centralizer (Z : Set Γ) : Subgroup Γ) : Set Γ) :=
-    le_normalizer_inf h.2.1.2 (le_normalizer_centralizer h.2.1.2)
+    le_normalizer_inf_of_le h.2.1.2 (le_normalizer_centralizer_of h.2.1.2)
   rcases h.2.2.2 (Z ⊓ Subgroup.centralizer (Z : Set Γ)) ⟨inf_le_left.trans h.2.1.1, hn⟩ bot_le
     inf_le_left with h1 | h1
   · exact h1
@@ -128,7 +130,7 @@ theorem inf_centralizer_eq_bot [Finite Γ] {C Z D' : Subgroup Γ}
   have hsolM' : Group.IsSolvable ↥(C ⊓ Subgroup.centralizer (Z : Set Γ)) :=
     Group.isSolvable_of_isSolvable_injective hinj
   have hCM : C ≤ AChief.nrm (C ⊓ Subgroup.centralizer (Z : Set Γ)) :=
-    le_normalizer_inf Subgroup.le_normalizer (le_normalizer_centralizer hC)
+    le_normalizer_inf_of_le Subgroup.le_normalizer (le_normalizer_centralizer_of hC)
   have h2 := SolQuot.inf_le_sol hsolM' hCM
   rw [hsol] at h2
   exact le_bot_iff.mp ((le_inf inf_le_left le_rfl).trans h2)

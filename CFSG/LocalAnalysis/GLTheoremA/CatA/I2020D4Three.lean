@@ -126,9 +126,9 @@ private theorem noJTypeComponent_twistedEntrywiseAut_D4 {K : Type} [Field K] [Fi
     (Fact.out : q.Prime) he h3q K hK T hT j hj
   have h3dvd : 3 ∣ Nat.card ↥(fixedSubgroup (twistedEntrywiseAut TwistTag.D4 j T)) :=
     (by norm_num : (3 : ℕ) ∣ 27).trans h27
-  have hcore := CFSG.HardMathSupport.Dickson.I271.glaPPrimeCore_eq_bot_of_simple
+  have hcore := MovingAround.OmegaFacts.pPrimeCore_eq_bot_of_simple
     Nat.prime_three h3dvd
-  have hZ := CFSG.HardMathSupport.Dickson.I271.center_eq_bot_of_simple_nonab hnc
+  have hZ := center_eq_bot_of_nonabelian hnc
   have hcardPS : Nat.card (PSimple 3 (fixedSubgroup
       (twistedEntrywiseAut TwistTag.D4 j T))) =
       Nat.card ↥(fixedSubgroup (twistedEntrywiseAut TwistTag.D4 j T)) :=

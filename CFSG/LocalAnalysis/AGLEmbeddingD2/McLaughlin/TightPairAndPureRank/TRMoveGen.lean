@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.McLaughlin.TightPairAndPureRank.TRMove
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -73,7 +75,7 @@ theorem false_of_block_le_gnC (hGN : GlaubermanNilesInput)
   have hCN : C ≤ N₁ := hCT₁.trans (Subgroup.centralizer_le_normalizer _)
   have hLaN : La.subgroupOf X₀ ≤ N₁ := hla.trans hCN
   have hperfa : ⁅La.subgroupOf X₀, La.subgroupOf X₀⁆ = La.subgroupOf X₀ :=
-    perfect_subgroupOf haX ha.perfect
+    commutator_subgroupOf_eq_of_commutator_eq haX ha.perfect
   have h3a' : 3 ∣ Nat.card (La.subgroupOf X₀) := by
     rw [Nat.card_congr (Subgroup.subgroupOfEquivOfLe haX).toEquiv]
     exact three_dvd_card_of_barM ha.le h3a
@@ -94,7 +96,7 @@ theorem false_of_block_le_gnC (hGN : GlaubermanNilesInput)
       have hpg : IsPGroup 2 ↥(ρ.ker.map X₀.subtype) := (pCoreOf_isPGroup 2 M).to_le hle
       exact hpg.of_equiv (Subgroup.equivMapOfInjective ρ.ker X₀.subtype
         X₀.subtype_injective).symm
-    exact not_three_dvd_card_of_isPGroup_two hker2
+    exact RankThree.PartTwo.Sec21.FF84.S4.not_three_dvd_of_isPGroup_two hker2
   have hrk : Open.pRank 3 (N₁.map ρ) ≤ Open.pRank 3 N₁ :=
     CFSG.RankThree.PartTwo.Sec4.pRank_map_le_of_not_dvd h3 ρ hker3 N₁
   have hAeq : barM M La = (La.subgroupOf X₀).map ρ := (map_subgroupOf_rhoX hXM haX).symm

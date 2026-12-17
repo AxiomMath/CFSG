@@ -99,14 +99,14 @@ theorem mem_Vsub_iff {x : G} : x ∈ Vsub U z ↔ ∃ u ∈ U, x = u ∨ x = z *
     exact hle hx
   · rintro ⟨u, hu, hx⟩
     rcases hx with hx | hx <;> subst hx
-    · exact mem_sup_left hu
-    · exact mul_mem (mem_sup_right (mem_zpowers z)) (mem_sup_left hu)
+    · exact Subgroup.mem_sup_left hu
+    · exact mul_mem (Subgroup.mem_sup_right (mem_zpowers z)) (Subgroup.mem_sup_left hu)
 
 omit hS hU in
 theorem U_le_V : U ≤ Vsub U z := le_sup_left
 
 omit hS hU in
-theorem z_mem_V : z ∈ Vsub U z := mem_sup_right (mem_zpowers z)
+theorem z_mem_V : z ∈ Vsub U z := Subgroup.mem_sup_right (mem_zpowers z)
 
 theorem Vsub_inf_L {x : G} (hxV : x ∈ Vsub U z) (hxL : x ∈ L) : x ∈ U := by
   obtain ⟨u, hu, hx⟩ := (mem_Vsub_iff hS hU).1 hxV
@@ -122,9 +122,9 @@ theorem z_not_mem_U : z ∉ U := fun h => hS.z_not_mem (hU h)
 
 theorem card_Vsub [Finite G] : Nat.card (Vsub U z) = 2 * Nat.card U := by
   have hzU : z ∉ U := z_not_mem_U hS hU
-  have hinl : ∀ u : U, (u : G) ∈ Vsub U z := fun u => mem_sup_left u.2
+  have hinl : ∀ u : U, (u : G) ∈ Vsub U z := fun u => Subgroup.mem_sup_left u.2
   have hinr : ∀ u : U, z * (u : G) ∈ Vsub U z := fun u =>
-    mul_mem (mem_sup_right (mem_zpowers z)) (mem_sup_left u.2)
+    mul_mem (Subgroup.mem_sup_right (mem_zpowers z)) (Subgroup.mem_sup_left u.2)
   let e : (U ⊕ U) ≃ Vsub U z :=
     Equiv.ofBijective
       (fun s => match s with
@@ -165,14 +165,14 @@ theorem conj_mem_V_of_Hloc {h : G} (hh : h ∈ Hloc L U) {x : G} (hx : x ∈ Vsu
   obtain ⟨u, hu, hxu⟩ := (mem_Vsub_iff hS hU).1 hx
   have hzh : z * h = h * z := hS.z_comm h (Hloc_le_L hh)
   rcases hxu with hxu | hxu
-  · rw [hxu]; exact mem_sup_left (Hloc_conj_mem hh hu)
+  · rw [hxu]; exact Subgroup.mem_sup_left (Hloc_conj_mem hh hu)
   · rw [hxu]
     have : h * (z * u) * h⁻¹ = z * (h * u * h⁻¹) := by
       calc h * (z * u) * h⁻¹ = (h * z) * u * h⁻¹ := by group
         _ = z * h * u * h⁻¹ := by rw [← hzh]
         _ = z * (h * u * h⁻¹) := by group
     rw [this]
-    exact mul_mem (mem_sup_right (mem_zpowers z)) (mem_sup_left (Hloc_conj_mem hh hu))
+    exact mul_mem (Subgroup.mem_sup_right (mem_zpowers z)) (Subgroup.mem_sup_left (Hloc_conj_mem hh hu))
 
 theorem Hloc_le_N : Hloc L U ≤ Nsub U z := by
   intro h hh

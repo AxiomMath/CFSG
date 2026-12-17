@@ -207,14 +207,6 @@ theorem wMat_map_pow (c : ℕ) : (wMat a).map (· ^ 2 ^ c) = wMat a := by
   ext i j
   fin_cases i <;> fin_cases j <;> simp [wMat]
 
-private lemma coe_rootSz (α β : F a) :
-    (((rootSz a α β : ↥(Sz a)) : GL (Fin 4) (F a)) : Matrix (Fin 4) (Fin 4) (F a)) =
-      rootMat a α β := rfl
-
-private lemma coe_torusSz (x : (F a)ˣ) :
-    (((torusSz a x : ↥(Sz a)) : GL (Fin 4) (F a)) : Matrix (Fin 4) (Fin 4) (F a)) =
-      torusMat a x := rfl
-
 private lemma coe_w :
     (((w a : ↥(Sz a)) : GL (Fin 4) (F a)) : Matrix (Fin 4) (Fin 4) (F a)) = wMat a := rfl
 
@@ -237,10 +229,6 @@ theorem torusSz_mul_torusSz (x y : (F a)ˣ) :
     torusSz a x * torusSz a y = torusSz a (x * y) := by
   refine Subtype.ext (Units.ext ?_)
   simpa [coe_torusSz] using torusMat_mul_torusMat a x y
-
-theorem torusSz_one : torusSz a 1 = 1 := by
-  refine Subtype.ext (Units.ext ?_)
-  simpa [coe_torusSz] using torusMat_one a
 
 theorem rootSz_one_zero_pow_four : rootSz a 1 0 ^ 4 = 1 := by
   refine Subtype.ext (Units.ext ?_)

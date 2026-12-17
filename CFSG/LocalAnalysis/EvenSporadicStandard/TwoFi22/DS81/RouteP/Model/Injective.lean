@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.EvenSporadicStandard.TwoFi22.DS81.RouteP.Model.Stabilizer
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -10,11 +11,6 @@ open CFSG.CosetTable CFSG.Sporadic.Presentation.Fi24Prime
   CFSG.Sporadic.Recognition.PresentedWords CFSG.Sporadic.Recognition.Fi24PrimeMultiplier
   CFSG.RankThree.PartTwo.Sec4.Census.Karpilovsky.Coordinator
   CFSG.RankThree.PartTwo.Sec4.Census.Karpilovsky.Coordinator.Fi24Three
-
-theorem isSimpleGroup_of_equiv {X Y : Type} [Group X] [Group Y] (e : X ≃* Y)
-    (h : IsSimpleGroup X) : IsSimpleGroup Y :=
-  have := h
-  e.symm.isSimpleGroup
 
 theorem isSimpleGroup_G :
     IsSimpleGroup (PG m0 X0) := by

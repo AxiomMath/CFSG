@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.StandardType.GGCorFourTwoTableBTypeAMono
 public import CFSG.LocalAnalysis.StandardType.GGTableBTypeABstar
+import CFSG.Mathlib.RingTheory.RootsOfUnity.PrimitiveRoots
 
 public section
 
@@ -46,12 +47,6 @@ theorem ne_inv_of_sq_ne_one {x : K} (hx0 : x ≠ 0) (hx : x ^ 2 ≠ 1) : x ≠ x
   rw [pow_two]
   nth_rewrite 2 [h]
   exact mul_inv_cancel₀ hx0
-
-theorem ne_inv_of_isPrimitiveRoot {ζ : K} (hζ : IsPrimitiveRoot ζ p) (hp : p.Prime)
-    (hp2 : p ≠ 2) : ζ ≠ ζ⁻¹ := by
-  refine ne_inv_of_sq_ne_one (hζ.ne_zero hp.ne_zero) ?_
-  intro h
-  exact hp2 ((Nat.prime_dvd_prime_iff_eq hp Nat.prime_two).mp ((hζ.pow_eq_one_iff_dvd 2).mp h))
 
 section NormalForm
 

@@ -75,12 +75,6 @@ theorem commute_of_mem_conjSub {V : Subgroup G} (hV : ∀ x ∈ V, ∀ y ∈ V, 
   rintro _ ⟨x, hx, rfl⟩ _ ⟨y, hy, rfl⟩
   exact (hV x hx y hy).map (MulAut.conj g).toMonoidHom
 
-theorem card_conjSub_eq (V : Subgroup G) (g : G) : Nat.card (conjSub V g) = Nat.card V :=
-  Subgroup.card_map_of_injective (MulAut.conj g).injective
-
-theorem conjSub_conjSub_inv_eq (H : Subgroup G) (g : G) : conjSub (conjSub H g) g⁻¹ = H := by
-  rw [← conjSub_mul, inv_mul_cancel, conjSub_one]
-
 section Fusion
 
 variable {J V V₂ : Subgroup G}

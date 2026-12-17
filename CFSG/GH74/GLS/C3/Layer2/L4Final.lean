@@ -26,7 +26,7 @@ theorem cent6_of_hcard
     intro t ht
     refine ⟨T0_le_Fgrp n ht, Subgroup.mem_centralizer_singleton_iff.2 ?_⟩
     exact congrArg Subtype.val (vHat_comm α ⟨t, ht⟩)
-  have heq := Subgroup.eq_of_le_of_card_ge hle (by rw [hcard, card_T0 n (Or.inl hn)])
+  have heq := Subgroup.eq_of_le_of_card_ge hle (by rw [hcard, Model.card_T0_eq n (Or.inl hn)])
   rw [← heq] at hgH
   exact hgH
 

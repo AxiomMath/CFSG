@@ -3,6 +3,7 @@ module
 public import CFSG.ClassicalInvolution.Asc77.AscR10M3
 public import CFSG.ClassicalInvolution.Asc77.AscR10T9c
 public import CFSG.ClassicalInvolution.Asc77.AscR10Aft1
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -60,7 +61,7 @@ theorem aft_fusion3 {K : Subgroup Y} {zK : Y} (hΛ : HypOmegaModU (.sl2 3 1) (co
     apply Subgroup.map_injective E.subtype_injective
     rw [hφ, map_map_conjNormal, hLhmap, hπsK]
   have hnonab : ∃ P : Subgroup ↥E, IsPGroup 2 P ∧ P ≤ Lh ∧ ∃ x ∈ P, ∃ y ∈ P, x * y ≠ y * x := by
-    obtain ⟨R₀, hR₀, hR₀1, -⟩ := exists_mem_RSet_ge hK (isPGroup_two_bot' (G := Y)) bot_le
+    obtain ⟨R₀, hR₀, hR₀1, -⟩ := exists_mem_RSet_ge hK (isPGroup_two_bot (G := Y)) bot_le
     obtain ⟨x, hx, y, hy, hxy⟩ := (exists_ne_comm_of_mem_rSetGen hΩg hR₀).1
     have hx' : oddQuot Y x ∈ E := hKE ⟨x, hR₀1.1 hx, rfl⟩
     have hy' : oddQuot Y y ∈ E := hKE ⟨y, hR₀1.1 hy, rfl⟩
@@ -90,7 +91,7 @@ theorem aft_fusion3 {K : Subgroup Y} {zK : Y} (hΛ : HypOmegaModU (.sl2 3 1) (co
     have hP'K : P.map E.subtype ≤ K.map (oddQuot Y) := by
       rintro _ ⟨x, hx, rfl⟩
       exact Subgroup.mem_subgroupOf.mp (hPL hx)
-    obtain ⟨Q, hQK, hQ2, hQmap⟩ := r_exists_lift_pgroup hodd hP'2 hP'K
+    obtain ⟨Q, hQK, hQ2, hQmap⟩ := Q3.PhilipHall.Frame.TwinEdge.Quot.exists_lift_isPGroup hodd hP'2 hP'K
     have hQnc : ∃ x ∈ Q, ∃ y ∈ Q, x * y ≠ y * x := by
       by_contra hcon
       push Not at hcon
@@ -159,7 +160,7 @@ theorem aft_fusion3 {K : Subgroup Y} {zK : Y} (hΛ : HypOmegaModU (.sl2 3 1) (co
   have hu₂ : IsUniqueInvolution ((conjSub c K).map (oddQuot Y))
       (E.subtype ē) := by
     rw [hM₀]
-    exact isUniqueInvolution_map_of_injective E.subtype_injective hL'
+    exact T3Typed.isUniqueInvolution_map_of_inj E.subtype_injective hL'
   have hēz' : (ē : Y ⧸ classicalInvolutionOddCore Y) = oddQuot Y (c * zK * c⁻¹) := hu₂.eq hu₁
   obtain ⟨z₁, hz₁⟩ : ∃ z₁ : Y, z₁ = c * zK * c⁻¹ := ⟨_, rfl⟩
   have hz₁2 : z₁ * z₁ = 1 := by rw [hz₁]; exact (hzK.conj c).sq
@@ -241,7 +242,7 @@ theorem aft_fusion3 {K : Subgroup Y} {zK : Y} (hΛ : HypOmegaModU (.sl2 3 1) (co
       _ = oddQuot Y q := by
         rw [← map_inv, ← map_mul, ← map_mul, ← hzcomm q hq]
         simp
-  obtain ⟨R₀, hR₀, hR₀1, -⟩ := exists_mem_RSet_ge hK (isPGroup_two_bot' (G := Y)) bot_le
+  obtain ⟨R₀, hR₀, hR₀1, -⟩ := exists_mem_RSet_ge hK (isPGroup_two_bot (G := Y)) bot_le
   have hR₀nc : ∃ x ∈ R₀, ∃ y ∈ R₀, x * y ≠ y * x := (exists_ne_comm_of_mem_rSetGen hΩg hR₀).1
   have hQfix₁ : ∀ q ∈ R₀, (d⁻¹ * s * d)⁻¹ * (q * (d⁻¹ * s * d) * q⁻¹) ∈
       classicalInvolutionOddCore Y := by

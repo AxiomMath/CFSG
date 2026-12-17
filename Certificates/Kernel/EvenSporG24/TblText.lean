@@ -4,11 +4,15 @@ public import CFSG.LocalAnalysis.EvenSporadicStandard.Induction.Rows.G24ModelBas
 public import CFSG.Certificates.Kernel.Common.StrSplit
 public import Certificates.Kernel.Sporadic.RawGen
 import all Init.Data.String.Slice
+import all Init.Data.String.Slice.Pattern
+public import Std.Data.String.ToNat
 import all Init.Data.String.TakeDrop
 import all Init.Data.String.Search
 import all Init.Data.List.SplitOn.Basic
 public import Std.Tactic.BVDecide.Normalize.BitVec
 public import Std.Tactic.BVDecide.Normalize.Prop
+import CFSG.Init.Data.List.Basic
+import CFSG.Init.Data.Char.Basic
 
 public section
 
@@ -34,32 +38,12 @@ open String CFSG.KC.Str CFSG.EvenSporadicStandard.G24Model
 
 @[expose] def tokV (p : List Char) : Nat := decVal (p.filter Char.isDigit)
 
-theorem ws_false {c : Char} (h : c.isDigit = true) : c.isWhitespace = false := by
-  rcases hc : c.isWhitespace with _ | _
-  · rfl
-  · simp only [Char.isWhitespace, Bool.or_eq_true, decide_eq_true_eq] at hc
-    rcases hc with ((h1 | h1) | h1) | h1 <;> subst h1 <;> exact absurd h (by decide)
-
-theorem slice_toNat? {u : Slice} {ds : List Char} (hu : u.copy.toList = ds) (hne : ds ≠ [])
-    (hd : ∀ c ∈ ds, c.isDigit = true) : u.toNat? = some (decVal ds) := by
-  simp only [Slice.toNat?, Slice.isNat]
-  simp only [Slice.forIn_eq_forIn_toList, Slice.foldl_eq_foldl_toList, hu]
-  rw [forIn_yield (y := ((none : Option Bool), true)) ds]
-  · simp only [hne, ↓reduceIte]
-    split
-    · exact congrArg some (foldl_congr _ _ ds 0 fun x hx n => by simp [ne_underscore (hd x hx)])
-    · rename_i h
-      exact absurd rfl h
-  · intro c hc x
-    simp [ne_underscore (hd c hc), hd c hc]
-    rfl
-
 theorem start_false {p : List Char} (hne : p ≠ []) (hd : ∀ c ∈ p, c.isDigit = true) :
     (String.ofList p).toSlice.startsWith Char.isWhitespace = false := by
   rw [Slice.startsWith_bool_eq_head?, copy_toSlice, toList_ofList]
   cases p with
   | nil => exact absurd rfl hne
-  | cons c cs => simp [ws_false (hd c (by simp))]
+  | cons c cs => simp [CFSG.ws_false (hd c (by simp))]
 
 theorem split_nl {D T ds : List Char} (h : D ++ T = ds ++ ['\n'])
     (hT : T.all Char.isWhitespace = true) (hD : D.getLast?.any Char.isWhitespace = false)
@@ -80,7 +64,7 @@ theorem split_nl {D T ds : List Char} (h : D ++ T = ds ++ ['\n'])
         simp only [List.all_append, List.all_cons, List.all_nil, Bool.and_true,
           Bool.and_eq_true] at hT
         exact hT.1.2
-      rw [ws_false (hds y hy)] at hyw
+      rw [CFSG.ws_false (hds y hy)] at hyw
       exact absurd hyw (by decide)
 
 theorem tok_eq {p : List Char} (h : goodK p = true) :
@@ -93,11 +77,11 @@ theorem tok_eq {p : List Char} (h : goodK p = true) :
   · rw [Slice.dropWhile_eq_self (start_false hne hd), dropEndWhile_toSlice,
       dropEndWhile_eq_toSlice]
     · rw [tokV, List.filter_eq_self.2 (fun c hc => hd c hc)]
-      exact slice_toNat? (by rw [copy_toSlice, toList_ofList]) hne hd
+      exact CFSG.KC.EvenSporSuz.slice_toNat (by rw [copy_toSlice, toList_ofList]) hne hd
     · rw [endsWith_bool_eq_getLast?, toList_ofList]
       rcases List.eq_nil_or_concat p with rfl | ⟨q, c, rfl⟩
       · exact absurd rfl hne
-      · simp [ws_false (hd c (by simp))]
+      · simp [CFSG.ws_false (hd c (by simp))]
   · have hp : p = p.dropLast ++ ['\n'] := by
       rcases List.eq_nil_or_concat p with rfl | ⟨q, c, rfl⟩
       · exact absurd rfl hne
@@ -109,7 +93,7 @@ theorem tok_eq {p : List Char} (h : goodK p = true) :
       rw [Slice.startsWith_bool_eq_head?, copy_toSlice, toList_ofList, hp]
       cases hq : p.dropLast with
       | nil => exact absurd hq hne
-      | cons c cs => simp [ws_false (hd c (by simp [hq]))]
+      | cons c cs => simp [CFSG.ws_false (hd c (by simp [hq]))]
     rw [Slice.dropWhile_eq_self hst, dropEndWhile_toSlice]
     have hsplit := String.dropEndWhile_append_takeEndWhile (s := String.ofList p)
       (pat := Char.isWhitespace)
@@ -124,14 +108,7 @@ theorem tok_eq {p : List Char} (h : goodK p = true) :
       rw [tokV, hp, List.filter_append, List.filter_eq_self.2 (fun c hc => hd c hc)]
       simp
     rw [hv]
-    exact slice_toNat? hDd hne hd
-
-theorem filterMap_some_eq {α β : Type} (f : α → Option β) (g : α → β) :
-    ∀ l : List α, (∀ x ∈ l, f x = some (g x)) → l.filterMap f = l.map g
-  | [], _ => rfl
-  | x :: l, h => by
-    rw [List.filterMap_cons, h x (by simp), List.map_cons,
-      filterMap_some_eq f g l fun y hy => h y (by simp [hy])]
+    exact CFSG.KC.EvenSporSuz.slice_toNat hDd hne hd
 
 theorem parseNums_ofList (cs : List Char) (h : (cs.splitOn ' ').all goodK = true) :
     parseNums (String.ofList cs) = ((cs.splitOn ' ').map tokV).toArray := by
@@ -140,7 +117,7 @@ theorem parseNums_ofList (cs : List Char) (h : (cs.splitOn ' ').all goodK = true
     rw [String.singleton_eq_ofList]
   rw [hsp, splitOn_ofList, List.filterMap_map]
   congr 1
-  refine filterMap_some_eq _ _ _ fun p hp => ?_
+  refine CFSG.filterMap_some_eq _ _ _ fun p hp => ?_
   exact tok_eq (List.all_eq_true.1 h p hp)
 
 @[expose] noncomputable def tblL : List Nat := (G24T.chars.splitOn ' ').map tokV

@@ -3,6 +3,7 @@ module
 import CFSG.LocalAnalysis.ComponentClassification.CatalogueSchreierLinearTwoPglFaithful
 public import CFSG.LocalAnalysis.ComponentClassification.CatalogueSchreierLinearTwoAction
 public import CFSG.RankThree.PartTwo.KFacts.AutKinds
+import CFSG.Shared.LocalAnalysis.ComponentClassification.CatalogueSchreierLinearTwoPglFaithful_2
 
 public section
 
@@ -10,15 +11,6 @@ namespace CFSG.RankThree.PartTwo.Sec8.Hering611
 
 open CFSG.GorensteinWalter CFSG.ComponentClassification.CatalogueSchreierLinearTwo
   CFSG.RankThree.PartTwo.KFacts
-
-private theorem conj_injective_psl2 (K : Type) [Field K] [Finite K] :
-    Function.Injective (MulAut.conj : PSL2 K →* MulAut (PSL2 K)) := by
-  intro x y hxy
-  apply Matrix.ProjectiveSpecialLinearGroup.toPGL_injective
-  apply CFSG.ComponentClassification.CatalogueSchreierLinearTwo.pglAction_injective K
-  rw [CFSG.ComponentClassification.CatalogueSchreierLinearTwo.pglAction_toPGL,
-    CFSG.ComponentClassification.CatalogueSchreierLinearTwo.pglAction_toPGL]
-  exact hxy
 
 theorem card_two_subgroup_inn_dvd_eight {K : Type} [Field K] [Finite K] (hK : Nat.card K = 3 ^ 6)
     (Q : Subgroup (MulAut (PSL2 K))) (hQ2 : IsPGroup 2 Q)

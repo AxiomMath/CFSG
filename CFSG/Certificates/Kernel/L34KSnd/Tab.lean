@@ -6,6 +6,9 @@ public import CFSG.Certificates.Kernel.Spor.BfsReplay
 public import CFSG.Certificates.Kernel.BfsPinAlg
 import all CFSG.Certificates.Kernel.Spor.PEnumSound
 import CFSG.Certificates.Kernel.BfsPinSetSound
+import CFSG.Init.Data.Array.Basic
+import CFSG.Mathlib.Data.Nat.Init
+import CFSG.Shared.Certificates.Kernel.Spor.RawSiftK
 
 public section
 
@@ -17,34 +20,9 @@ open CFSG.KLie.CT (andB orB notB)
 
 variable {n w : Nat}
 
-theorem andB_iff {a b : Bool} : CFSG.KLie.CT.andB a b = true ↔ a = true ∧ b = true := by
-  cases a <;> cases b <;> simp [CFSG.KLie.CT.andB]
-
-theorem orB_iff {a b : Bool} : CFSG.KLie.CT.orB a b = true ↔ a = true ∨ b = true := by
-  cases a <;> cases b <;> simp [CFSG.KLie.CT.orB]
-
-theorem notB_iff {a : Bool} : CFSG.KLie.CT.notB a = true ↔ a = false := by
-  cases a <;> simp [CFSG.KLie.CT.notB]
-
-theorem unpack_inj' {p q : Nat} (hp : canonK n w (mask w) (n * w) p = true)
-    (hq : canonK n w (mask w) (n * w) q = true) (h : unpack n w p = unpack n w q) : p = q :=
-  CFSG.KS.PEnum.unpack_inj hp hq h
-
-theorem comp_unpack' {p q : Nat} (hp : canonK n w (mask w) (n * w) p = true)
-    (hq : canonK n w (mask w) (n * w) q = true) :
-    comp n (unpack n w p) (unpack n w q) = unpack n w (pcomp n w (mask w) p q) :=
-  CFSG.KS.PEnum.comp_unpack hp hq
-
-theorem idTab_unpack' (hsz : szOK n w = true) : idTab n = unpack n w (pidn n w) :=
-  CFSG.KS.PEnum.idTab_unpack hsz
-
 theorem canon_sz {p : Nat} (hp : canonK n w (mask w) (n * w) p = true) : szOK n w = true := by
   unfold canonK at hp
   exact ((bAnd_iff _ _).1 hp).1
-
-theorem canon_lt {p i : Nat} (hp : canonK n w (mask w) (n * w) p = true) (hi : i < n) :
-    pg w (mask w) p i < n :=
-  (CFSG.KS.PF.canon_facts hp).2.2.2 i hi
 
 theorem canon_pidn (hsz : szOK n w = true) : canonK n w (mask w) (n * w) (pidn n w) = true :=
   (CFSG.KC.BfsPin.PP.id hsz).1
@@ -52,10 +30,6 @@ theorem canon_pidn (hsz : szOK n w = true) : canonK n w (mask w) (n * w) (pidn n
 theorem pts_get {N i : Nat} {T : Nat → Nat} (hi : i < N) :
     (Array.ofFn (n := N) fun j => unpack n w (T j.val))[i]! = unpack n w (T i) := by
   rw [getElem!_pos _ i (by simpa using hi), Array.getElem_ofFn]
-
-theorem map_get {α β : Type} [Inhabited α] [Inhabited β] (f : α → β) {A : Array α} {i : Nat}
-    (hi : i < A.size) : (A.map f)[i]! = f A[i]! := by
-  rw [getElem!_pos _ i (by simpa using hi), Array.getElem_map, getElem!_pos A i hi]
 
 theorem size_unpack (p : Nat) : (unpack n w p).size = n := by simp [unpack]
 
@@ -90,7 +64,7 @@ theorem beq_unpack {p q : Nat} (hp : canonK n w (mask w) (n * w) p = true)
   cases h : Nat.beq p q
   · apply beq_false_of_ne
     intro e
-    exact Nat.ne_of_beq_eq_false h (CFSG.KS.PEnum.unpack_inj hp hq e)
+    exact Nat.ne_of_beq_eq_false h (unpack_inj' hp hq e)
   · have := Nat.eq_of_beq_eq_true h
     subst this
     exact beq_self_eq_true _
@@ -98,13 +72,13 @@ theorem beq_unpack {p q : Nat} (hp : canonK n w (mask w) (n * w) p = true)
 theorem unpack_eq_idTab_iff {x : Nat} (hx : canonK n w (mask w) (n * w) x = true) :
     unpack n w x = idTab n ↔ x = pidn n w := by
   rw [CFSG.KS.PEnum.idTab_unpack (canon_sz hx)]
-  exact ⟨CFSG.KS.PEnum.unpack_inj hx (canon_pidn (canon_sz hx)), fun e => by rw [e]⟩
+  exact ⟨unpack_inj' hx (canon_pidn (canon_sz hx)), fun e => by rw [e]⟩
 
 theorem commPt_iff {x g : Nat} (hx : canonK n w (mask w) (n * w) x = true)
     (hg : canonK n w (mask w) (n * w) g = true) :
     commPt n w x g = true ↔
       comp n (unpack n w x) (unpack n w g) = comp n (unpack n w g) (unpack n w x) := by
-  rw [CFSG.KS.PEnum.comp_unpack hx hg, CFSG.KS.PEnum.comp_unpack hg hx]
+  rw [KD.LQT.HO.comp_unp hx hg, KD.LQT.HO.comp_unp hg hx]
   unfold commPt
   rw [CFSG.KS.Raw.Orb.allN_iff]
   constructor
@@ -118,14 +92,14 @@ theorem commPt_iff {x g : Nat} (hx : canonK n w (mask w) (n * w) x = true)
   · intro h i hi
     have h' : (unpack n w (pcomp n w (mask w) x g))[i]! =
         (unpack n w (pcomp n w (mask w) g x))[i]! := congrArg (fun a : Tab => a[i]!) h
-    rw [CFSG.KC.BfsPin.unpack_get' hi, CFSG.KC.BfsPin.unpack_get' hi, pg_pcomp' hx hi,
+    rw [SporSch.unpack_getT hi, SporSch.unpack_getT hi, pg_pcomp' hx hi,
       pg_pcomp' hg hi] at h'
     exact Nat.beq_eq.mpr h'
 
 theorem invPt_iff {x : Nat} (hx : canonK n w (mask w) (n * w) x = true) :
     invPt n w x = true ↔ comp n (unpack n w x) (unpack n w x) = idTab n := by
   have hsz := canon_sz hx
-  rw [CFSG.KS.PEnum.comp_unpack hx hx, CFSG.KS.PEnum.idTab_unpack hsz]
+  rw [KD.LQT.HO.comp_unp hx hx, CFSG.KS.PEnum.idTab_unpack hsz]
   unfold invPt
   rw [CFSG.KS.Raw.Orb.allN_iff]
   constructor
@@ -138,7 +112,7 @@ theorem invPt_iff {x : Nat} (hx : canonK n w (mask w) (n * w) x = true) :
   · intro h i hi
     have h' : (unpack n w (pcomp n w (mask w) x x))[i]! = (unpack n w (pidn n w))[i]! :=
       congrArg (fun a : Tab => a[i]!) h
-    rw [CFSG.KC.BfsPin.unpack_get' hi, CFSG.KC.BfsPin.unpack_get' hi, pg_pcomp' hx hi,
+    rw [SporSch.unpack_getT hi, SporSch.unpack_getT hi, pg_pcomp' hx hi,
       pg_pidn' hsz hi] at h'
     exact Nat.beq_eq.mpr h'
 
@@ -187,7 +161,7 @@ theorem pcomp_inv_of_pcomp {g gi : Nat} (hg : canonK n w (mask w) (n * w) g = tr
 theorem comp_inv_of_pcomp {g gi : Nat} (hg : canonK n w (mask w) (n * w) g = true)
     (hgi : canonK n w (mask w) (n * w) gi = true) (h : pcomp n w (mask w) g gi = pidn n w) :
     comp n (unpack n w gi) (unpack n w g) = idTab n := by
-  rw [CFSG.KS.PEnum.comp_unpack hgi hg, pcomp_inv_of_pcomp hg hgi h,
+  rw [KD.LQT.HO.comp_unp hgi hg, pcomp_inv_of_pcomp hg hgi h,
     CFSG.KS.PEnum.idTab_unpack (canon_sz hg)]
 
 theorem invsOK_of_pcomp {gs : Array Tab} {ng : Nat} {G GI : Nat → Nat} (hs : gs.size = ng)
@@ -197,7 +171,7 @@ theorem invsOK_of_pcomp {gs : Array Tab} {ng : Nat} {G GI : Nat → Nat} (hs : g
     (∀ k < ng, (gs.map (invTab n))[k]! = unpack n w (GI k)) ∧
       invsOK n gs (gs.map (invTab n)) = true := by
   have hi : ∀ k < ng, (gs.map (invTab n))[k]! = unpack n w (GI k) := fun k hk => by
-    rw [map_get _ (by omega), hb k hk]
+    rw [map_get! _ (by omega), hb k hk]
     exact invTab_eq_of_pcomp (hc k hk).1 (hc k hk).2.1 (hc k hk).2.2
   refine ⟨hi, ?_⟩
   unfold invsOK
@@ -211,7 +185,7 @@ theorem invsOK_of_pcomp {gs : Array Tab} {ng : Nat} {G GI : Nat → Nat} (hs : g
 
 theorem inj_of_distSl {N L K : Nat} {T S SI : Nat → Nat} (hN : N = L * K) (hL : 0 < L)
     (h : ∀ s < K, distSl N T S SI L s = true) : ∀ a < N, ∀ b < N, T a = T b → a = b := by
-  refine CFSG.KS.PEnum.inj_of_sort (S := S) (SI := SI) fun i hi => ?_
+  refine inj_of_sort (S := S) (SI := SI) fun i hi => ?_
   have hs : i / L < K := by
     rw [hN] at hi
     exact Nat.div_lt_of_lt_mul hi
@@ -219,11 +193,11 @@ theorem inj_of_distSl {N L K : Nat} {T S SI : Nat → Nat} (hN : N = L * K) (hL 
   unfold distSl at h1
   have h2 := CFSG.KS.Raw.Orb.allN_iff.1 h1 (i % L) (Nat.mod_lt _ hL)
   have e : Nat.add (Nat.mul L (i / L)) (i % L) = i := Nat.div_add_mod i L
-  rw [e, strictB_app, strictB_app] at h2
-  obtain ⟨h3, h4⟩ := andB_iff.1 h2
-  obtain ⟨h5, h6⟩ := andB_iff.1 h4
+  rw [e, CFSG.KS.Raw.strictB_eq, CFSG.KS.Raw.strictB_eq] at h2
+  obtain ⟨h3, h4⟩ := SortTree.andB_true_iff.1 h2
+  obtain ⟨h5, h6⟩ := SortTree.andB_true_iff.1 h4
   refine ⟨Nat.blt_eq.mp h3, Nat.eq_of_beq_eq_true h5, fun hi1 => ?_⟩
-  rcases orB_iff.1 h6 with h7 | h7
+  rcases Sporadic.Co1.Module.Odd.orB73.1 h6 with h7 | h7
   · exact absurd (Nat.eq_of_beq_eq_true h7) (by omega)
   · exact Nat.blt_eq.mp h7
 
@@ -267,11 +241,6 @@ theorem filter_range_eq_map {N m : Nat} {p : Nat → Bool} {I : Nat → Nat}
   exact (List.Perm.eq_of_pairwise (fun a _ _ _ h1 h2 => absurd (lt_trans h1 h2) (lt_irrefl a))
     hsL hsF hperm).symm
 
-theorem anyBelow_iff {m : Nat} {f : Nat → Bool} : anyBelow m f = true ↔ ∃ i < m, f i = true := by
-  unfold anyBelow
-  rw [List.any_eq_true]
-  simp
-
 theorem found_pts {N q X : Nat} {T : Nat → Nat} (hq : q < N) (e : T q = X) :
     found (indexOf (Array.ofFn (n := N) fun i => unpack n w (T i.val)))
       (Array.ofFn (n := N) fun i => unpack n w (T i.val)) (unpack n w X) = true := by
@@ -281,3 +250,96 @@ theorem found_pts {N q X : Nat} {T : Nat → Nat} (hq : q < N) (e : T q = X) :
 end CFSG.KC.L34KSnd
 
 end
+
+namespace CFSG.KC.ChengHeld
+open CFSG.PSL3Four.Native
+open CFSG.ComponentClassification.PSL3Four
+open CFSG.KC.Enum
+open CFSG.KS
+open CFSG.KS.Prim
+open CFSG.KS.Raw
+open CFSG.KC.L34KSnd
+variable {n : ℕ} {w : ℕ}
+
+public theorem tabRep_pcomp {x y : ℕ} {a b : Equiv.Perm (Fin n)} (hx : canonK n w (mask w) (n * w) x = true)
+    (hy : canonK n w (mask w) (n * w) y = true) (ha : TabRep (unpack n w x) a)
+    (hb : TabRep (unpack n w y) b) : TabRep (unpack n w (pcomp n w (mask w) x y)) (a * b) := by
+  rw [← KD.LQT.HO.comp_unp hx hy]
+  exact ha.comp hb
+
+end CFSG.KC.ChengHeld
+
+namespace CertificateChecks.KernelLC.L34Bo
+open CFSG.KC.Enum
+open CFSG.KS
+open CFSG.KS.Raw
+open CFSG.KC.L34KSnd
+open CFSG.KLie.CT (andB orB notB)
+set_option maxRecDepth 100000
+
+public theorem notAllNotB {n : Nat} {f : Nat → Bool} :
+    notB (allN n fun i => notB (f i)) = true ↔ ∃ i < n, f i = true := by
+  rw [CFSG.KC.U45.notB45]
+  constructor
+  · intro h
+    by_contra hn
+    have : allN n (fun i => notB (f i)) = true := CFSG.KS.Raw.Orb.allN_iff.2 fun i hi => by
+      cases hf : f i
+      · rfl
+      · exact absurd ⟨i, hi, hf⟩ hn
+    rw [this] at h
+    exact Bool.noConfusion h
+  · rintro ⟨i, hi, hf⟩
+    cases h : allN n (fun i => notB (f i))
+    · rfl
+    · have := CFSG.KS.Raw.Orb.allN_iff.1 h i hi
+      rw [hf] at this
+      exact Bool.noConfusion this
+
+end CertificateChecks.KernelLC.L34Bo
+
+namespace CertificateChecks.KernelLC.L34Fix
+open CFSG.KC.Enum
+open CFSG.KS
+open CFSG.KS.Raw
+open CFSG.KC.L34KSnd
+open CFSG.KLie.CT (andB orB notB)
+set_option maxRecDepth 400000
+
+public theorem exists_of_notB_allN {n : Nat} {f : Nat → Bool} (h : notB (allN n f) = true) :
+    ∃ k < n, f k = false := by
+  rw [CFSG.KC.U45.notB45] at h
+  by_contra hc
+  push Not at hc
+  have : allN n f = true := CFSG.KS.Raw.Orb.allN_iff.2 fun k hk => by
+    have := hc k hk
+    cases e : f k
+    · exact absurd e this
+    · rfl
+  rw [this] at h
+  exact absurd h (by decide)
+
+end CertificateChecks.KernelLC.L34Fix
+
+namespace CFSG.KC.L34W
+open CFSG.KC.Enum
+open CFSG.KS
+open CFSG.KS.Raw
+open CFSG.PSL3Four.Native
+
+public theorem idTab42 : idTab 42 = unpack 42 6 (pidn 42 6) := PEnum.idTab_unpack L34Scan.hsz42
+
+end CFSG.KC.L34W
+
+namespace CertificateChecks.KernelLC.C589102
+open CFSG.ComponentClassification.PSL3Four
+open CFSG.PSL3Four.Native
+open CFSG.KC.Enum
+open CFSG.KS
+open CFSG.KS.Raw
+
+public theorem rep_id : TabRep (unpack 42 6 (pidn 42 6)) (1 : Equiv.Perm (Fin 42)) := by
+  rw [← PEnum.idTab_unpack CFSG.KC.L34Scan.hsz42]
+  exact TabRep.idTab
+
+end CertificateChecks.KernelLC.C589102

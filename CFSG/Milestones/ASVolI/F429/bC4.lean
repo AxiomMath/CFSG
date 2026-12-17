@@ -3,6 +3,7 @@ module
 public import CFSG.Milestones.ASVolI.F429.Gen
 public import CFSG.Milestones.ASVolI.F429.bC7
 public import CFSG.Quasithin.Vol2.GoldschmidtSec53FactsG2
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -48,9 +49,9 @@ theorem burnsideF429b_key4_of_borelAutData {E : Type} [Group E] {Gp M₁ M₂ : 
   set φ : C →* E := Gp.subtype.comp Ψ.toMonoidHom with hφdef
   have hφ : Function.Injective φ := Gp.subtype_injective.comp Ψ.injective
   have hφx : ∀ x : C, φ x = ((Ψ x : ↥Gp) : E) := fun x => rfl
-  have hGB : Gp ⊓ (M₁ ⊓ M₂) = B.map φ := burnsideF429_inf_eq_map Ψ hB
+  have hGB : Gp ⊓ (M₁ ⊓ M₂) = B.map φ := burnsideF4m_inf_eq_map Ψ hB
   have hS : pCoreOf 2 (Gp ⊓ (M₁ ⊓ M₂)) = U.map φ := by
-    rw [hGB, CFSG.Quasithin.H13.F431.pCoreOf_map_of_injective _ hφ, hU]
+    rw [hGB, burnsideB46_pCoreOf_map _ hφ, hU]
   have hrN := burnsideF429_le_normalizer_pCore_inf (Gp := Gp) (M₁ ⊓ M₂) hr
   let β : MulAut C := (Ψ.trans (burnsideF4d_rho Gp r)).trans Ψ.symm
   have hβφ : ∀ x : C, φ (β x) = r * φ x * r⁻¹ := by
@@ -111,20 +112,6 @@ section D4
 open CFSG.Blueprint CFSG.Blueprint.Chevalley CFSG.LieType.Chevalley
   CFSG.Quasithin.H13.F431.D4q.Struct
 
-theorem burnsideF429b_D4_pCore_B {K : Type} [Field K] [Finite K] (σ : K ≃+* K) {f : ℕ}
-    (hf : 1 ≤ f) (hK : Nat.card K = (2 ^ f) ^ 3) (hσq : ∀ c, σ.toRingHom c = c ^ (2 ^ f)) :
-    pCoreOf 2 (Pst0 σ ⊓ Pst1 σ) = Ust σ := by
-  have : Finite (ModGL TwistTag.D4.tag K) := finite_modGL
-  have hB : Pst0 σ ⊓ Pst1 σ = Subgroup.normalizer (Ust σ : Set (Cm σ)) := by
-    rw [CFSG.Quasithin.H13.F431.D4q.Hex.d4_normalizer_eq σ,
-      ← CFSG.Quasithin.H13.Sec53F.TriD4.P0_inf_P1 σ]
-    ext x
-    simp only [Subgroup.mem_inf, Subgroup.mem_subgroupOf]
-    exact Iff.rfl
-  rw [hB]
-  exact burnsideF4gD4Inv_pCoreOf_normalizer
-    (CFSG.Quasithin.H13.F431.D4q.Hex.d4_yamStd σ hf hK hσq).sylow
-
 theorem burnsideF429b_key4_D4tw {f : ℕ} {E : Type} [Group E] {Gp M₁ M₂ : Subgroup E}
     (hyp : HypF_4_4 .D4tw 2 f Gp M₁ M₂) :
     ∀ r ∈ M₁ ⊓ M₂, ∀ k : ℕ, r ^ 2 ^ k = 1 →
@@ -142,7 +129,7 @@ theorem burnsideF429b_key4_D4tw {f : ℕ} {E : Type} [Group E] {Gp M₁ M₂ : S
       Subgroup.mem_subgroupOf.2 (graphFixedRootBorel_le_graphFixedParabolic _ _ _ _ hxB)⟩
   exact burnsideF429b_key4_of_borelAutData hyp.centralizer_trivial Ψ
     (CFSG.Quasithin.H13.Sec53F.TriD4.borelAutData_d4 σ hf1 hK hσq)
-    (burnsideF429b_inf_subgroupOf Ψ h1 h2) (burnsideF429b_D4_pCore_B σ hf1 hK hσq) hH r hr hcomm
+    (burnsideF429b_inf_subgroupOf Ψ h1 h2) (burnsideF4gD4Inv_pCore_B σ hf1 hK hσq) hH r hr hcomm
 
 end D4
 

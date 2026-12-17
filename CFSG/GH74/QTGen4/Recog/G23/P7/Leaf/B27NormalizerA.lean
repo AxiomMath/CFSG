@@ -1,6 +1,9 @@
 module
 
 public import CFSG.GH74.QTGen4.Recog.G23.P7.Defs
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement_4
 
 public section
 
@@ -12,27 +15,6 @@ namespace CFSG.GH74.QTGen4.Recog.G23.P7.B27N
 open CFSG.Open CFSG.Quasithin.G23Type CFSG.GH74.QTGen4.Recog.G23 CFSG.CosetTable
 
 variable {G : Type} [Group G]
-
-theorem mem_sup_of_normalizes {A B : Subgroup G} (hB : ∀ b ∈ B, ∀ a ∈ A, b * a * b⁻¹ ∈ A)
-    {x : G} : x ∈ A ⊔ B ↔ ∃ a ∈ A, ∃ b ∈ B, a * b = x := by
-  refine ⟨fun hx => ?_, fun ⟨a, ha, b, hb, h⟩ => h ▸ mul_mem (Subgroup.mem_sup_left ha)
-    (Subgroup.mem_sup_right hb)⟩
-  rw [Subgroup.sup_eq_closure] at hx
-  induction hx using Subgroup.closure_induction with
-  | mem x hx =>
-    rcases hx with hx | hx
-    · exact ⟨x, hx, 1, B.one_mem, mul_one x⟩
-    · exact ⟨1, A.one_mem, x, hx, one_mul x⟩
-  | one => exact ⟨1, A.one_mem, 1, B.one_mem, one_mul 1⟩
-  | mul x y _ _ hx hy =>
-    obtain ⟨a₁, ha₁, b₁, hb₁, rfl⟩ := hx
-    obtain ⟨a₂, ha₂, b₂, hb₂, rfl⟩ := hy
-    exact ⟨a₁ * (b₁ * a₂ * b₁⁻¹), A.mul_mem ha₁ (hB b₁ hb₁ a₂ ha₂), b₁ * b₂, B.mul_mem hb₁ hb₂,
-      by group⟩
-  | inv x _ hx =>
-    obtain ⟨a, ha, b, hb, rfl⟩ := hx
-    have h1 := hB b⁻¹ (B.inv_mem hb) a⁻¹ (A.inv_mem ha)
-    refine ⟨b⁻¹ * a⁻¹ * b, by simpa using h1, b⁻¹, B.inv_mem hb, by group⟩
 
 theorem card_sup_of_normalizes [Finite G] {A B : Subgroup G}
     (hB : ∀ b ∈ B, ∀ a ∈ A, b * a * b⁻¹ ∈ A) (hAB : A ⊓ B = ⊥) :
@@ -59,7 +41,7 @@ theorem card_sup_of_normalizes [Finite G] {A B : Subgroup G}
     rfl
   have hsurj : Function.Surjective f := by
     rintro ⟨x, hx⟩
-    obtain ⟨a, ha, b, hb, rfl⟩ := (mem_sup_of_normalizes hB).mp hx
+    obtain ⟨a, ha, b, hb, rfl⟩ := (loc5_mem_sup hB).mp hx
     exact ⟨(⟨a, ha⟩, ⟨b, hb⟩), rfl⟩
   rw [← Nat.card_prod]
   exact (Nat.card_congr (Equiv.ofBijective f ⟨hinj, hsurj⟩)).symm
@@ -131,27 +113,6 @@ theorem pow_three_pow_eq_one_of_isPGroup {M : Subgroup G} (hM : IsPGroup 3 M) {g
   obtain ⟨k, hk⟩ := hM ⟨g, hg⟩
   exact ⟨k, by have h := congrArg Subtype.val hk; simpa using h⟩
 
-
-theorem comm_of_sup_comm {A B : Subgroup G} (hA : ∀ x ∈ A, ∀ y ∈ A, x * y = y * x)
-    (hB : ∀ x ∈ B, ∀ y ∈ B, x * y = y * x) (hAB : ∀ x ∈ A, ∀ y ∈ B, x * y = y * x) :
-    ∀ x ∈ A ⊔ B, ∀ y ∈ A ⊔ B, x * y = y * x := by
-  have hBA : ∀ b ∈ B, ∀ a ∈ A, b * a * b⁻¹ ∈ A := by
-    intro b hb a ha
-    have := hAB a ha b hb
-    rw [← this, mul_inv_cancel_right]
-    exact ha
-  have hdec : ∀ x ∈ A ⊔ B, ∃ a ∈ A, ∃ b ∈ B, a * b = x := fun x hx =>
-    (mem_sup_of_normalizes hBA).mp hx
-  intro x hx y hy
-  obtain ⟨a₁, ha₁, b₁, hb₁, rfl⟩ := hdec x hx
-  obtain ⟨a₂, ha₂, b₂, hb₂, rfl⟩ := hdec y hy
-  calc a₁ * b₁ * (a₂ * b₂) = a₁ * (b₁ * a₂) * b₂ := by group
-    _ = a₁ * (a₂ * b₁) * b₂ := by rw [hAB a₂ ha₂ b₁ hb₁]
-    _ = (a₁ * a₂) * (b₁ * b₂) := by group
-    _ = (a₂ * a₁) * (b₂ * b₁) := by rw [hA a₁ ha₁ a₂ ha₂, hB b₁ hb₁ b₂ hb₂]
-    _ = a₂ * (a₁ * b₂) * b₁ := by group
-    _ = a₂ * (b₂ * a₁) * b₁ := by rw [hAB a₁ ha₁ b₂ hb₂]
-    _ = a₂ * b₂ * (a₁ * b₁) := by group
 
 
 structure Core {G : Type} [Group G] (a b t z : G) (H H₁ H₂ M₁ M₂ Pb : Subgroup G) : Prop where
@@ -400,7 +361,7 @@ theorem core_of_leaf [Finite G] {T H H₁ H₂ M : Subgroup G} {e : Fin 6 → G}
       obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.mp hy
       have hxb : x * e 2 = e 2 * x := Subgroup.mem_centralizer_singleton_iff.mp hx.2
       exact (Commute.zpow_right (show Commute x (e 2) from hxb) k).eq
-    exact comm_of_sup_comm hA hB hAB
+    exact comm_sup_of hA hB hAB
   have a_Pb : e 0 ∈ Pb := hL.pb.P_le (Subgroup.subset_closure (by simp))
   have b_Pb : e 2 ∈ Pb := hL.pb.P_le (Subgroup.subset_closure (by simp))
   have ha_M₁ : e 0 ∈ M₁ := by
@@ -517,13 +478,6 @@ theorem conj_eq_self_of_commute {x y : G} (h : Commute x y) : y⁻¹ * x * y = x
   calc y⁻¹ * x * y = y⁻¹ * (x * y) := by group
     _ = y⁻¹ * (y * x) := by rw [h.eq]
     _ = x := by group
-
-theorem zpow_involution {x : G} (hx : x * x = 1) (k : ℤ) : x ^ k = 1 ∨ x ^ k = x := by
-  have h2 : x ^ (2 : ℤ) = 1 := by rw [zpow_two]; exact hx
-  rw [zpow_eq_zpow_emod k h2]
-  rcases Int.emod_two_eq_zero_or_one k with h | h <;> rw [h]
-  · left; exact zpow_zero x
-  · right; exact zpow_one x
 
 def vMinus (C : Core a b t z H H₁ H₂ M₁ M₂ Pb) : Subgroup G where
   carrier := {x | x ∈ M₁ ∧ z * x * z⁻¹ = x⁻¹}
@@ -995,13 +949,13 @@ theorem Core.mem_Pb_of_cent_P [Finite G] (C : Core a b t z H H₁ H₂ M₁ M₂
   have hB : ∀ q ∈ Subgroup.zpowers z, ∀ p ∈ Pb, q * p * q⁻¹ ∈ Pb := by
     intro q hq p hp
     obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.mp hq
-    rcases zpow_involution C.z_mul k with h | h <;> rw [h]
+    rcases zpow_eq_one_or_eq C.z_mul k with h | h <;> rw [h]
     · simpa using hp
     · exact C.z_norm_Pb hp
-  obtain ⟨p, hp, q, hq, hpq⟩ := (mem_sup_of_normalizes hB).mp hcent
+  obtain ⟨p, hp, q, hq, hpq⟩ := (loc5_mem_sup hB).mp hcent
   obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.mp hq
   subst hpq
-  rcases zpow_involution C.z_mul k with h | h
+  rcases zpow_eq_one_or_eq C.z_mul k with h | h
   · rw [h, mul_one]; exact hp
   · rw [h] at hn ⊢
     have hxx : (p * z) * (p * z) ∈ Pb := by
@@ -1133,16 +1087,16 @@ theorem Core.norm_inter_norm_a [Finite G] (C : Core a b t z H H₁ H₂ M₁ M�
       s * c * s⁻¹ ∈ Subgroup.centralizer {a} := by
     intro s hs c hc
     obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.mp hs
-    rcases zpow_involution C.t_mul k with h | h <;> rw [h]
+    rcases zpow_eq_one_or_eq C.t_mul k with h | h <;> rw [h]
     · simpa using hc
     · exact C.t_conj_cent_a hc
-  obtain ⟨c, hc, s, hs, hcs⟩ := (mem_sup_of_normalizes hBt).mp hga'
+  obtain ⟨c, hc, s, hs, hcs⟩ := (loc5_mem_sup hBt).mp hga'
   have hH₂C : ∀ h ∈ H₂, h ∈ Subgroup.centralizer {a} := fun h hh =>
     C.M₁_sup ▸ Subgroup.mem_sup_right hh
   have hBH : ∀ h ∈ H₂, ∀ m ∈ M₁, h * m * h⁻¹ ∈ M₁ := fun h hh m hm =>
     C.M₁_conjC h (hH₂C h hh) m hm
   have hc' : c ∈ M₁ ⊔ H₂ := C.M₁_sup ▸ hc
-  obtain ⟨m, hm, h, hh, hmh⟩ := (mem_sup_of_normalizes hBH).mp hc'
+  obtain ⟨m, hm, h, hh, hmh⟩ := (loc5_mem_sup hBH).mp hc'
   have hsH : s ∈ H := Subgroup.zpowers_le.mpr C.t_H hs
   have hhH : h ∈ H := C.H₂_le hh
   have hMN : M₁ ⊔ Subgroup.zpowers b ≤ Subgroup.normalizer (Pb : Set G) := C.MM_le_norm_Pb
@@ -1155,7 +1109,7 @@ theorem Core.norm_inter_norm_a [Finite G] (C : Core a b t z H H₁ H₂ M₁ M�
   have hE : ∀ e' ∈ Subgroup.closure ({t, z} : Set G), ∀ p ∈ Subgroup.closure ({a, b} : Set G),
       e' * p * e'⁻¹ ∈ Subgroup.closure ({a, b} : Set G) := fun e' he' p hp =>
     ((Subgroup.mem_normalizer_iff.mp (by rw [C.norm_P]; exact Subgroup.mem_sup_right he')) p).mp hp
-  obtain ⟨p, hp, e', he', hpe⟩ := (mem_sup_of_normalizes hE).mp hhsPE
+  obtain ⟨p, hp, e', he', hpe⟩ := (loc5_mem_sup hE).mp hhsPE
   have hg2 : g = m * (h * s) := by
     rw [← heq]; group
   rw [← hpe] at hg2
@@ -1163,11 +1117,6 @@ theorem Core.norm_inter_norm_a [Finite G] (C : Core a b t z H H₁ H₂ M₁ M�
   have hmpMM : m * p ∈ M₁ ⊔ Subgroup.zpowers b := mul_mem (Subgroup.mem_sup_left hm) hpMM
   rw [hg2, ← mul_assoc]
   exact mul_mem (Subgroup.mem_sup_left hmpMM) (Subgroup.mem_sup_right he')
-
-theorem zpow_eq_pow_nat {a : G} (ha : a ^ 3 = 1) (k : ℤ) : ∃ j : ℕ, a ^ k = a ^ j := by
-  have h3 : a ^ (3 : ℤ) = 1 := by simpa using ha
-  refine ⟨(k % 3).toNat, ?_⟩
-  rw [zpow_eq_zpow_emod k h3, ← zpow_natCast, Int.toNat_of_nonneg (Int.emod_nonneg _ (by norm_num))]
 
 theorem Core.wOne_le_Pb (C : Core a b t z H H₁ H₂ M₁ M₂ Pb) : wOne C ≤ Pb := by
   intro x hx
@@ -1178,7 +1127,7 @@ theorem Core.zpowers_z_norm (C : Core a b t z H H₁ H₂ M₁ M₂ Pb) :
     ∀ q ∈ Subgroup.zpowers z, ∀ p ∈ Pb, q * p * q⁻¹ ∈ Pb := by
   intro q hq p hp
   obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.mp hq
-  rcases zpow_involution C.z_mul k with h | h <;> rw [h]
+  rcases zpow_eq_one_or_eq C.z_mul k with h | h <;> rw [h]
   · simpa using hp
   · exact C.z_norm_Pb hp
 
@@ -1271,9 +1220,9 @@ theorem Core.cent_Pb_eq [Finite G] (C : Core a b t z H H₁ H₂ M₁ M₂ Pb) :
       intro s hs
       exact Subgroup.mem_centralizer_iff.mp hg s (C.P_le_Pb (SetLike.mem_coe.mp hs))
     have hgPbZ : g ∈ Pb ⊔ Subgroup.zpowers z := by rw [← C.cent_P]; exact hgP
-    obtain ⟨p, hp, q, hq, hpq⟩ := (mem_sup_of_normalizes C.zpowers_z_norm).mp hgPbZ
+    obtain ⟨p, hp, q, hq, hpq⟩ := (loc5_mem_sup C.zpowers_z_norm).mp hgPbZ
     obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.mp hq
-    rcases zpow_involution C.z_mul k with h | h
+    rcases zpow_eq_one_or_eq C.z_mul k with h | h
     · rw [← hpq, h, mul_one]; exact hp
     · exfalso
       rw [h] at hpq
@@ -1425,7 +1374,7 @@ theorem Core.Pb_cube [Finite G] (C : Core a b t z H H₁ H₂ M₁ M₂ Pb) {x :
     have hc : p * w = w * p := Subgroup.mem_centralizer_singleton_iff.mp (C.P_le_cent_w hw hp)
     rw [hc, mul_inv_cancel_right]
     exact hw
-  obtain ⟨w, hw, p, hp, hwp⟩ := (mem_sup_of_normalizes hB).mp hx2
+  obtain ⟨w, hw, p, hp, hwp⟩ := (loc5_mem_sup hB).mp hx2
   have hc : Commute w p := by
     have := Subgroup.mem_centralizer_singleton_iff.mp (C.P_le_cent_w hw hp)
     exact (show Commute p w from this).symm
@@ -1442,7 +1391,7 @@ theorem Core.Pb_decomp (C : Core a b t z H H₁ H₂ M₁ M₂ Pb) {x : G} (hx :
     have hc : p * w = w * p := Subgroup.mem_centralizer_singleton_iff.mp (C.P_le_cent_w hw hp)
     rw [hc, mul_inv_cancel_right]
     exact hw
-  exact (mem_sup_of_normalizes hB).mp hx2
+  exact (loc5_mem_sup hB).mp hx2
 
 theorem Core.z_fix_P (C : Core a b t z H H₁ H₂ M₁ M₂ Pb) {p : G}
     (hp : p ∈ Subgroup.closure ({a, b} : Set G)) : z * p * z⁻¹ = p := by

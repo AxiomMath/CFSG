@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.HSFLitA7T
 public import CFSG.LocalAnalysis.ComponentClassification.HSFLitConjOrbit
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -10,7 +12,7 @@ namespace CFSG.ComponentClassification.HSFLit
 open CFSG Subgroup Equiv CFSG.ComponentClassification.UnbalancedLayer
 
 theorem cycleType_eq_of_sq {σ : Perm (Fin 7)} (h2 : σ ^ 2 = 1) (h1 : σ ≠ 1) :
-    σ.cycleType = Multiset.replicate (σ.support.card / 2) 2 := by
+    σ.cycleType = Multiset.replicate (σ.supportFinset.card / 2) 2 := by
   have ho : orderOf σ = 2 := orderOf_eq_prime h2 h1
   obtain ⟨n, hn⟩ := Equiv.Perm.cycleType_prime_order (σ := σ) (by rw [ho]; exact Nat.prime_two)
   rw [ho] at hn
@@ -22,7 +24,7 @@ theorem cycleType_eq_of_sq {σ : Perm (Fin 7)} (h2 : σ ^ 2 = 1) (h1 : σ ≠ 1)
 
 theorem index_centralizer_swap_swap :
     (centralizer {(swap (0 : Fin 7) 2 * swap 1 3)}).index = 105 := by
-  have h4 : (swap (0 : Fin 7) 2 * swap 1 3).support.card = 4 := by decide
+  have h4 : (swap (0 : Fin 7) 2 * swap 1 3).supportFinset.card = 4 := by decide
   have hc : Nat.card (centralizer {(swap (0 : Fin 7) 2 * swap 1 3)}) = 48 := by
     rw [Equiv.Perm.nat_card_centralizer, cycleType_eq_of_sq (by decide) (by decide), h4]
     simp [Nat.factorial]
@@ -47,25 +49,6 @@ theorem eq_top_of_alternatingGroup_le {H : Subgroup (Perm (Fin 7))}
     · exact h
     · exact absurd h hne
   exact index_eq_one.mp h1
-
-theorem mem_normalizer_of_conj_mem {X : Type*} [Group X] [Finite X] {P : Subgroup X} {g : X}
-    (hg : ∀ p ∈ P, g * p * g⁻¹ ∈ P) : g ∈ normalizer (P : Set X) := by
-  have hle : P.map (MulAut.conj g).toMonoidHom ≤ P := by
-    rintro _ ⟨p, hp, rfl⟩
-    exact hg p hp
-  have heq : P.map (MulAut.conj g).toMonoidHom = P :=
-    Subgroup.eq_of_le_of_card_ge hle (by rw [card_map_of_injective (MulAut.conj g).injective])
-  rw [mem_normalizer_iff]
-  intro h
-  refine ⟨hg h, fun hh => ?_⟩
-  rw [← heq] at hh
-  obtain ⟨p, hp, hpe⟩ := hh
-  simp only [MulEquiv.coe_toMonoidHom, MulAut.conj_apply] at hpe
-  have : p = h := by
-    have := congrArg (fun u => g⁻¹ * u * g) hpe
-    simpa [mul_assoc] using this
-  rw [← this]
-  exact hp
 
 theorem card_eq_two_pow_of_maximal {X : Type*} [Group X] [Finite X] {Y P : Subgroup X}
     (hPY : P ≤ Y) (hP : IsPGroup 2 P)
@@ -179,19 +162,11 @@ theorem eq_one_or_eq_t_of_act_eq_one {P : Subgroup X} (hP : IsPGroup 2 P)
     calc p = c⁻¹ * (c * p * c⁻¹) * c := by group
       _ = S.t := by rw [h, htc]
 
-theorem isPGroup_zpowers_of_sq {G : Type*} [Group G] {g : G} (hg2 : g ^ 2 = 1) :
-    IsPGroup 2 (zpowers g) := by
-  intro h
-  obtain ⟨n, hn⟩ := mem_zpowers_iff.mp h.2
-  refine ⟨1, Subtype.ext ?_⟩
-  rw [pow_one, SubgroupClass.coe_pow, OneMemClass.coe_one, ← hn, ← zpow_natCast, ← zpow_mul,
-    mul_comm, zpow_mul, zpow_natCast, hg2, one_zpow]
-
 theorem eq_one_or_eq_t_of_sq {g : X} (hg : g ∈ centralizer ({S.t} : Set X)) (hact : S.act Λ g = 1)
     (hg2 : g ^ 2 = 1) : g = 1 ∨ g = S.t := by
-  refine S.eq_one_or_eq_t_of_act_eq_one Λ (isPGroup_zpowers_of_sq hg2) (zpowers_le.mpr hg)
+  refine S.eq_one_or_eq_t_of_act_eq_one Λ (GroupTheory.isPGroup_zpowers_of_sq_eq_one hg2) (zpowers_le.mpr hg)
     (fun p hp => ?_) (mem_zpowers g)
-  rcases eq_one_or_eq_of_mem_zpowers hg2 hp with rfl | rfl
+  rcases mem_zpowers_of_sq hg2 hp with rfl | rfl
   · exact S.act_one Λ
   · exact hact
 

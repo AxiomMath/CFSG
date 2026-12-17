@@ -1,6 +1,7 @@
 module
 
 public import CFSG.GH74.Uniqueness.SU.SU10Hyp
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -9,10 +10,6 @@ namespace CFSG.GH74.Uniqueness.SU.SU10
 open Subgroup CFSG.GH74.Uniqueness.SU.SU8
 
 variable {G : Type} [Group G] [Finite G]
-
-omit [Finite G] in
-theorem mem_centralizer_self (z : G) : z ∈ centralizer ({z} : Set G) :=
-  Subgroup.mem_centralizer_singleton_iff.mpr rfl
 
 theorem hbar_orderOf {Hh : Subgroup G} {w : G} (hw : orderOf w = 2) (hwH : w ∈ Hh) :
     orderOf (QuotientGroup.mk' (pPrimeCore 2 Hh) ⟨w, hwH⟩) = 2 := by

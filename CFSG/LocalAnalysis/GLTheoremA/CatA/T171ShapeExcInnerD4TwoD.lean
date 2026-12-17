@@ -94,7 +94,7 @@ theorem exists_fixedData_conj_of_period
     exact hle hx
   have hFg : F g = g :=
     iterHom_step_fixed_of_center_eq_bot i hZ' F
-      (iterHom_eq_self_of_fixed hyF s) hFmem hFsurj hgS hgconj
+      (HardMathSupport.Dickson.Sec6.Up34Exc.iterHom_eq_self_of_fixed hyF s) hFmem hFsurj hgS hgconj
   have hgC : g ∈ D.C := D.full g hgS (by simpa [F] using hFg)
   refine ⟨⟨g, hgC⟩, fun c => ?_⟩
   exact (hgconj c.val (D.le c.2)).symm

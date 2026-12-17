@@ -66,17 +66,6 @@ section Basis
 variable {G : Type*} [Group G] [Fintype G] (basis : FiniteIrreducibleCharacterBasis G) {k : ℕ}
 
 open scoped Classical in
-theorem centralCharacterScalar_eq_sum (z : MonoidAlgebra ℂ G) (a : basis.index) :
-    centralCharacterScalar basis z a =
-      (∑ x : G, z.coeff x * (basis.representation a).character x) /
-        (basis.representation a).character 1 := by
-  unfold centralCharacterScalar characterPairing
-  have hG : (Nat.card G : ℂ) ≠ 0 := Nat.cast_ne_zero.mpr Nat.card_pos.ne'
-  rw [mul_inv_cancel_left₀ hG]
-  congr 1
-  exact Equiv.sum_comp (Equiv.inv G) (fun x => z.coeff x * (basis.representation a).character x)
-
-open scoped Classical in
 theorem centralCharacterScalar_conjugacyClassSum_eq (C : ConjClasses G) {c : G}
     (hc : ConjClasses.mk c = C) (a : basis.index) :
     centralCharacterScalar basis (conjugacyClassSum C) a =

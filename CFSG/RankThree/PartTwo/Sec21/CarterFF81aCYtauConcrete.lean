@@ -3,6 +3,7 @@ module
 public import CFSG.RankThree.PartTwo.Sec21.RudvalisFF81aCenYTau
 public import CFSG.RankThree.PartTwo.Sec21.CarterFF81aNorMono
 public import CFSG.GroupTheory.ABGLocalTools.Constraint
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 @[expose] public section
 
@@ -78,12 +79,12 @@ theorem FF81Hyp.CYtau_eq_one
     have h := congrArg (fun y => (g : MulAut ↥B)⁻¹ y) h1
     simpa using h
   have hgbpm : (g : MulAut ↥B) bB = bB ∨ (g : MulAut ↥B) bB = bB⁻¹ :=
-    eq_or_eq_inv_of_mem_zpowers (b := bB) horderB hgb_mem hgb_ne
+    eq_or_eq_inv_of_orderOf_three (y := bB) horderB hgb_mem hgb_ne
   have hgodd : Odd (orderOf (g : MulAut ↥B)) := by
     rw [Subgroup.orderOf_coe]
     have hdvd : orderOf g ∣ Nat.card ↥(oddCore ↥X) :=
       Subgroup.orderOf_dvd_natCard (oddCore X) hgY
-    exact Odd.of_dvd_nat (CFSG.ABGLocalTools.odd_card_oddCore (H := ↥X)) hdvd
+    exact Odd.of_dvd_nat (GH74.GLS.SP.Local.zstar_odd_card_oddCore (H := ↥X)) hdvd
   have : IsElementaryAbelian 3 ↥B := hE4.1
   have h3 : ∀ x : ↥B, x ^ 3 = 1 :=
     Monoid.exponent_dvd_iff_forall_pow_eq_one.mp
@@ -129,7 +130,7 @@ theorem FF81Hyp.CYtau_eq_one
     rw [hset]
     exact Subgroup.closure_closure_coe_preimage
   have hY : Odd (Nat.card (oddCore ↥X)) :=
-    CFSG.ABGLocalTools.odd_card_oddCore (H := ↥X)
+    GH74.GLS.SP.Local.zstar_odd_card_oddCore (H := ↥X)
   have hEqX : (g : X) = 1 :=
     CFSG.MulAut.eq_one_of_mem_oddNormal_of_lines_H0 (B := ↥B) (b := bB) (b₁ := b₁B)
       (b₂ := b₂B) (b₃ := b₃B) h3 hgen (X := X) (Y := oddCore X) hY

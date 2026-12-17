@@ -5,6 +5,8 @@ public import CFSG.Sporadic.HNSchreier.Simple
 public import CFSG.Sporadic.HNSchreier.Sylow3
 public import Certificates.Certificate13609
 public import CFSG.RankThree.Classical.SteinbergBJUnitaryThreeInvolutions
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public noncomputable section
 
@@ -64,7 +66,7 @@ theorem not_dvd_card_inf_centralizer [Finite G] (K : Subgroup G) {p m : ℕ} [Fa
   have hxo' : orderOf (⟨x, hx⟩ : K) = p := by rw [Subgroup.orderOf_mk]; exact hxo
   obtain ⟨g, k, hgk⟩ := CFSG.RankThree.PartOne.HNRed.exists_conj_pow_of_orderOf_prime hK hyo' hxo'
   have hgk' : (g : G) * x * (g : G)⁻¹ = y ^ k := congrArg Subtype.val hgk
-  have hk : orderOf (y ^ k) = orderOf y := by rw [← hgk', orderOf_conj_eq, hxo, hyo]
+  have hk : orderOf (y ^ k) = orderOf y := by rw [← hgk', Monster.GMS.orderOf_conj_aux, hxo, hyo]
   have hcard : Nat.card (K ⊓ centralizer ({x} : Set G) : Subgroup G) =
       Nat.card (K ⊓ centralizer ({y} : Set G) : Subgroup G) := by
     rw [← card_inf_centralizer_conj K g.2 (x := x), hgk',

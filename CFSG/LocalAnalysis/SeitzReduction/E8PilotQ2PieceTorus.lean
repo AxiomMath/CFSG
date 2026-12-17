@@ -7,6 +7,9 @@ public import CFSG.LocalAnalysis.ComponentClassification.ClassicalModelStatedBri
 public import CFSG.LocalAnalysis.RankTwoShapes.UnitaryFour.Bridge
 public import CFSG.LocalAnalysis.SeitzReduction.E8PilotAlignFieldTwist
 public import CFSG.LocalAnalysis.SeitzReduction.EPilotPosition
+import CFSG.Mathlib.GroupTheory.Solvable
+import CFSG.Mathlib.Order.Hom.PowersetCard
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -24,29 +27,15 @@ section SL2
 
 variable {K : Type} [Field K] {K₂ : Type} [Field K₂]
 
-theorem eq_one_of_ne_zero_of_natCard_eq_two [Finite K] (hK : Nat.card K = 2) {x : K}
-    (hx : x ≠ 0) : x = 1 := by
-  have := Fintype.ofFinite K
-  have h := FiniteField.pow_card_sub_one_eq_one x hx
-  rwa [← Nat.card_eq_fintype_card, hK, show 2 - 1 = 1 from rfl, pow_one] at h
-
-theorem pow_three_eq_one_of_natCard_eq_four [Finite K₂] (hK₂ : Nat.card K₂ = 2 ^ 2) (l : K₂ˣ) :
-    l ^ 3 = 1 := by
-  have := Fintype.ofFinite K₂
-  refine Units.ext ?_
-  rw [Units.val_pow_eq_pow_val, Units.val_one]
-  have h := FiniteField.pow_card_sub_one_eq_one (l : K₂) l.ne_zero
-  rwa [← Nat.card_eq_fintype_card, hK₂] at h
-
 theorem exists_inv_mul_map_mul_eq_HSL_of_card_two [Finite K] [Finite K₂] [CharP K₂ 2]
     (hK : Nat.card K = 2) (hK₂ : Nat.card K₂ = 2 ^ 2) (ι : K →+* K₂) {A : SL2 K}
     (hA : orderOf A = 3) :
     ∃ P : SL2 K₂, ∃ l : K₂ˣ, 3 ≤ orderOf l ∧
       P⁻¹ * Matrix.SpecialLinearGroup.map ι A * P = HSL l := by
-  have : CharP K 2 := F4Pilot.charP_two_of_natCard_eq_two_pow (f := 1) (by rw [hK]; rfl)
+  have : CharP K 2 := charTwo_of_natCard_eq_two_pow (f := 1) (by rw [hK]; rfl)
   have hc := F4Pilot.apply_one_zero_ne_zero_of_orderOf_eq (A := A) (by rw [hA, hK])
   have htr : Matrix.trace (A : Matrix (Fin 2) (Fin 2) K) = 1 := by
-    refine eq_one_of_ne_zero_of_natCard_eq_two hK fun ht => ?_
+    refine eq_one_of_ne_zero_of_card_two hK fun ht => ?_
     have hA2 : A ^ 2 = 1 := by
       refine Matrix.SpecialLinearGroup.ext _ _ fun i j => ?_
       rw [F4Pilot.sq_eq_trace_smul_sub_one, ht, zero_smul, zero_sub, Matrix.neg_apply,
@@ -91,7 +80,7 @@ theorem exists_conj_baseChangeGL_eq_highDiag_of_card_two [Finite K] [Finite K₂
     (hxJ : x ∈ EPilot.highRootSL2 .E8 K) (hx : orderOf x = 3) :
     ∃ n ∈ EPilot.highRootSL2 .E8 K₂, ∃ l : K₂ˣ, 3 ≤ orderOf l ∧
       n⁻¹ * baseChangeGL ι x * n = rootDiagUnit .E8 (EPilot.highDiag .E8 l) := by
-  have : CharP K 2 := F4Pilot.charP_two_of_natCard_eq_two_pow (f := 1) (by rw [hK]; rfl)
+  have : CharP K 2 := charTwo_of_natCard_eq_two_pow (f := 1) (by rw [hK]; rfl)
   rw [← E6Pilot.range_rootSL2_highRoot] at hxJ
   obtain ⟨A, rfl⟩ := hxJ
   have hA : orderOf A = 3 := by
@@ -126,7 +115,7 @@ theorem le_rootSpan_perpRoots_of_perfect_of_le_centralizer [Finite K] [Finite K�
   have hQ'D : Q' ≤ rootSpan .E8 K₂ (EPilot.perpRoots .E8) := by
     rw [← hQ'perf]
     exact (Subgroup.commutator_mono hQ'le hQ'le).trans
-      (F4Pilot.commutator_sup_le_of_comm_of_le_normalizer
+      (shift_commutator_sup_le
         (fun x hx y hy => (triangular_borel_structure.{0, 0} .E8 K₂).1 x hx y hy)
         (torusGroup_le_normalizer_rootSpan fun α hα => hα.1))
   intro q hq

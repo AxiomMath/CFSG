@@ -313,11 +313,6 @@ theorem even_card_centralizer_range (hc : h.SecCond y) :
       Set ↥(sigma1 h y).range))
   rwa [Subgroup.orderOf_mk] at h3
 
-theorem fixedLayer_subJ_subB (hc : h.SecCond y) :
-    GSLit.fixedLayer (h.subJ y) (h.subB y) =
-      (h.secImage y (GSLit.fixedLayer h.J h.B)).subgroupOf (h.secSubImg y) := by
-  rw [B5a.fixedLayer_subgroupOf (h.secImage_secJ0_le y) (h.secImage_B_le y), secFixedLayer_B hc]
-
 theorem map_tau1_eq (hc : h.SecCond y) :
     ((wbarImage h.B (GSLit.fixedLayer h.J h.B)).subgroupOf (sigma1 h y).range).map
       (tau1 hc) = wbarImage (h.subB y)
@@ -362,7 +357,7 @@ end SubStdAux
 
 theorem SecCond.isStandard_subBar (hc : h.SecCond y) :
     IsStandardSubgroup (wbarImage (h.subB y) (GSLit.fixedLayer (h.subJ y) (h.subB y))) := by
-  rw [SubStdAux.fixedLayer_subJ_subB hc]
+  rw [fixedLayer_subJ hc]
   have h1 := B5a.isStandardSubgroup_subgroupOf (SubStdAux.JB_le_range hc) h.isStandard_bar
     (SubStdAux.even_card_centralizer_range hc)
   have h2 := B5a.isStandardSubgroup_map (SubStdAux.tau1_surjective hc) h1
@@ -376,7 +371,7 @@ theorem SecCond.isComponent_subBar (hc : h.SecCond y) :
       IsComponent ((wbarImage (h.subB y) (GSLit.fixedLayer (h.subJ y) (h.subB y))).subgroupOf
         (centralizer ({wbarMk (h.subB y) ⟨hc.subA, hc.subA_mem_normalizer⟩} :
           Set (Wbar (h.subB y))))) := by
-  rw [SubStdAux.fixedLayer_subJ_subB hc]
+  rw [fixedLayer_subJ hc]
   obtain ⟨hLC, hcomp⟩ := h.isComponent_bar
   have htH : wbarMk h.B ⟨h.a, h.a_mem_normalizer⟩ ∈ (SubStdAux.sigma1 h y).range :=
     ⟨⟨h.a, h.a_mem_normalizer, hc.a_mem_secSub⟩, rfl⟩

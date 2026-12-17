@@ -44,7 +44,7 @@ theorem card_le_nine_of_le_psuConj_range [Finite K] (hK3 : 3 ∣ Nat.card K - 1)
     exact conjAut_scalar c
   have hker' : ∀ A : unitaryIsom3 h, φ A = 1 → psuConj h A = 1 := by
     intro A hA
-    obtain ⟨u, hu⟩ := (ProjectivePlane.conjAut_eq_one_iff le_rfl (A : GL (Fin 3) K)).1 hA
+    obtain ⟨u, hu⟩ := (GH74.GLS.Stage2.OddAut.conjAut_eq_one_iff_of_three_le le_rfl (A : GL (Fin 3) K)).1 hA
     have hmem : GeneralLinearGroup.scalar (Fin 3) u ∈ unitaryIsom3 h := hu ▸ A.2
     have hA' : A = ⟨_, hmem⟩ := Subtype.ext hu
     rw [hA']

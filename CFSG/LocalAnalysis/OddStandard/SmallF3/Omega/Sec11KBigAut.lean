@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec11KBigC
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
 
 public section
 
@@ -9,10 +10,6 @@ namespace CFSG.OddStandard.SmallF3.Omega
 open Subgroup CFSG.Blueprint
 
 variable {G : Type} [Group G]
-
-private lemma conj_mem_of_mem_normalizer {X : Subgroup G} {g x : G}
-    (hg : g ∈ Subgroup.normalizer (X : Set G)) (hx : x ∈ X) : g * x * g⁻¹ ∈ X :=
-  ((Subgroup.mem_normalizer_iff (H := X)).mp hg x).mp hx
 
 private lemma oddCore_inf_sylow_eq_bot [Finite G] {X P : Subgroup G} (hP : IsSylow2Of P X) :
     oddCoreIn X ⊓ P = ⊥ := by
@@ -24,7 +21,7 @@ private lemma oddCore_inf_sylow_eq_bot [Finite G] {X P : Subgroup G} (hP : IsSyl
   have hcop : Nat.Coprime (Nat.card (oddCoreIn X)) (Nat.card P) := by
     obtain ⟨n, hn⟩ := IsPGroup.iff_card.mp hP.2.1
     rw [hn]
-    exact (sec11KB_oddCore_odd X).coprime_two_right.pow_right n
+    exact (s888GT3_odd_card_oddCoreIn X).coprime_two_right.pow_right n
   exact orderOf_eq_one_iff.mp (Nat.eq_one_of_dvd_coprimes hcop
     ((oddCoreIn X).orderOf_dvd_natCard hgO) (P.orderOf_dvd_natCard hgP))
 
@@ -73,33 +70,33 @@ private lemma exists_odd_mul_sylow [Finite G] {X P : Subgroup G} (hP : IsSylow2O
 private noncomputable def oddPart [Finite G] {X P : Subgroup G} (hP : IsSylow2Of P X)
     (hXP : oddCoreIn X ⊔ P = X) (g : ↥(Subgroup.normalizer (X : Set G))) (p : ↥P) : G :=
   (Classical.choose (exists_odd_mul_sylow hP hXP
-    (conj_mem_of_mem_normalizer g.2 (hP.1 p.2)))).1
+    (conj_mem_of_mem_normalizer' g.2 (hP.1 p.2)))).1
 
 private noncomputable def sylowPart [Finite G] {X P : Subgroup G} (hP : IsSylow2Of P X)
     (hXP : oddCoreIn X ⊔ P = X) (g : ↥(Subgroup.normalizer (X : Set G))) (p : ↥P) : G :=
   (Classical.choose (exists_odd_mul_sylow hP hXP
-    (conj_mem_of_mem_normalizer g.2 (hP.1 p.2)))).2
+    (CFSG.conj_mem_of_mem_normalizer' g.2 (hP.1 p.2)))).2
 
 private lemma oddPart_mem [Finite G] {X P : Subgroup G} (hP : IsSylow2Of P X)
     (hXP : oddCoreIn X ⊔ P = X) (g : ↥(Subgroup.normalizer (X : Set G))) (p : ↥P) :
     oddPart hP hXP g p ∈ oddCoreIn X := by
   unfold oddPart
   exact (Classical.choose_spec (exists_odd_mul_sylow hP hXP
-    (conj_mem_of_mem_normalizer g.2 (hP.1 p.2)))).1
+    (conj_mem_of_mem_normalizer' g.2 (hP.1 p.2)))).1
 
 private lemma sylowPart_mem [Finite G] {X P : Subgroup G} (hP : IsSylow2Of P X)
     (hXP : oddCoreIn X ⊔ P = X) (g : ↥(Subgroup.normalizer (X : Set G))) (p : ↥P) :
     sylowPart hP hXP g p ∈ P := by
   unfold sylowPart
   exact (Classical.choose_spec (exists_odd_mul_sylow hP hXP
-    (conj_mem_of_mem_normalizer g.2 (hP.1 p.2)))).2.1
+    (conj_mem_of_mem_normalizer' g.2 (hP.1 p.2)))).2.1
 
 private lemma oddPart_mul_sylowPart [Finite G] {X P : Subgroup G} (hP : IsSylow2Of P X)
     (hXP : oddCoreIn X ⊔ P = X) (g : ↥(Subgroup.normalizer (X : Set G))) (p : ↥P) :
     oddPart hP hXP g p * sylowPart hP hXP g p = g * (p : G) * (g : G)⁻¹ := by
   unfold oddPart sylowPart
   exact (Classical.choose_spec (exists_odd_mul_sylow hP hXP
-    (conj_mem_of_mem_normalizer g.2 (hP.1 p.2)))).2.2
+    (conj_mem_of_mem_normalizer' g.2 (hP.1 p.2)))).2.2
 
 private lemma sylowPart_one [Finite G] {X P : Subgroup G} (hP : IsSylow2Of P X)
     (hXP : oddCoreIn X ⊔ P = X) (g : ↥(Subgroup.normalizer (X : Set G))) :
@@ -164,7 +161,7 @@ private lemma sylowPartHom_injective [Finite G] {X P : Subgroup G} (hP : IsSylow
     rw [← h]
     exact oddPart_mem hP hXP g p
   have hpO : (p : G) ∈ oddCoreIn X := by
-    have h := sec11KB_conj_oddCore (X := X) (h := (g : G)⁻¹) (Subgroup.inv_mem _ g.2) hgp
+    have h := conj_mem_oddCoreIn (K := X) (n := (g : G)⁻¹) (Subgroup.inv_mem _ g.2) hgp
     rwa [show (g : G)⁻¹ * (g * (p : G) * (g : G)⁻¹) * ((g : G)⁻¹)⁻¹ = (p : G) by
       group] at h
   have hpbot : (p : G) ∈ oddCoreIn X ⊓ P := by
@@ -200,7 +197,7 @@ private lemma phiAuto_pow_spec [Finite G] {X P : Subgroup G} (hP : IsSylow2Of P 
         rw [pow_succ']
         rfl
       refine ⟨h * o * h⁻¹ * oddPart hP hXP ⟨h, hh⟩ (((phiAuto hP hXP ⟨h, hh⟩) ^ j) p),
-        mul_mem (sec11KB_conj_oddCore hh ho)
+        mul_mem (conj_mem_oddCoreIn hh ho)
           (oddPart_mem hP hXP ⟨h, hh⟩ (((phiAuto hP hXP ⟨h, hh⟩) ^ j) p)), ?_⟩
       rw [hstep]
       calc (h * o * h⁻¹ * oddPart hP hXP ⟨h, hh⟩ (((phiAuto hP hXP ⟨h, hh⟩) ^ j) p)) *
@@ -260,7 +257,7 @@ theorem sec11KB_hOdd [Finite G] {X P : Subgroup G} (hP : IsSylow2Of P X)
     ∀ x ∈ X, h * x * h⁻¹ * x⁻¹ ∈ oddCoreIn X := by
   intro x hx
   obtain ⟨o, ho, p, hp, rfl⟩ := sylow_mul_oddCore hP hXP x hx
-  have hho : h * o * h⁻¹ ∈ oddCoreIn X := sec11KB_conj_oddCore hh ho
+  have hho : h * o * h⁻¹ ∈ oddCoreIn X := conj_mem_oddCoreIn hh ho
   have hhp : h * p * h⁻¹ * p⁻¹ ∈ oddCoreIn X :=
     conj_mem_oddCore_of_sylow hP hXP hAut hh hodd hp
   have hdecomp : h * (o * p) * h⁻¹ * (o * p)⁻¹ =

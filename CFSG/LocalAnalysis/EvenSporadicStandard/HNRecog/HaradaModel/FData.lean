@@ -13,8 +13,4 @@ namespace CFSG.EvenSporadicStandard.HNRecog.HaradaModel
   [⟨[0, 2].formPerm * [1, 4].formPerm, by rw [Equiv.Perm.mem_alternatingGroup]; decide⟩,
     ⟨[0, 3, 1].formPerm, by rw [Equiv.Perm.mem_alternatingGroup]; decide⟩]
 
-theorem card_target_A5 : Nat.card ↥(alternatingGroup (Fin 5)) = 60 := by
-  rw [Nat.card_eq_fintype_card, card_alternatingGroup]
-  decide
-
 end CFSG.EvenSporadicStandard.HNRecog.HaradaModel

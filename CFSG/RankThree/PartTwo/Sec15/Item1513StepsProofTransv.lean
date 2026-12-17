@@ -7,6 +7,10 @@ import CFSG.RankThree.PartTwo.Sec13.Item13SLTwo
 import CFSG.RankThree.PartTwo.Sec14.Item1417
 import CFSG.RankThree.PartTwo.Sec6.Item612Plus
 import CFSG.RankThree.PartTwo.KFacts.KS14Orders
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -36,15 +40,6 @@ theorem eq_one_of_mem_isPGroup {R N : Subgroup M} (hR : IsPGroup 3 R) (hN : ¬ 3
   obtain ⟨k, hk⟩ := hR ⟨x, hxR⟩
   exact eq_one_of_mem_of_pow_three_pow hN hxN (k := k) (by simpa using congrArg Subtype.val hk)
 
-omit [Finite M] in
-theorem isPGroup_zpowers_of_pow_three {s : M} (hs3 : s ^ 3 = 1) :
-    IsPGroup 3 (Subgroup.zpowers s) := by
-  have hord : orderOf s ∣ 3 ^ 1 := by
-    rw [pow_one]
-    exact orderOf_dvd_of_pow_eq_one hs3
-  obtain ⟨k, -, hk⟩ := (Nat.dvd_prime_pow Nat.prime_three).mp hord
-  exact IsPGroup.of_card (n := k) (by rw [Nat.card_zpowers, hk])
-
 theorem exists_lift_of_quot {N : Subgroup M} [N.Normal] (hN : ¬ 3 ∣ Nat.card N)
     {A U : Subgroup M} (hAU : A ≤ U) (hA : IsPGroup 3 A) {s : M ⧸ N}
     (hsU : s ∈ U.map (QuotientGroup.mk' N)) (hs3 : s ^ 3 = 1)
@@ -55,7 +50,7 @@ theorem exists_lift_of_quot {N : Subgroup M} [N.Normal] (hN : ¬ 3 ∣ Nat.card 
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
   set π := QuotientGroup.mk' N with hπ
   set P₃ := Subgroup.zpowers s ⊔ A.map π with hP₃
-  have hP₃3 : IsPGroup 3 P₃ := IsPGroup.to_sup_of_normal_right' (isPGroup_zpowers_of_pow_three hs3)
+  have hP₃3 : IsPGroup 3 P₃ := IsPGroup.to_sup_of_normal_right' (LocalAnalysis.GLTheoremA.H301B.Co2Syl.isPGroup_zpowers_three hs3)
     (hA.map π) (Subgroup.zpowers_le.mpr hsA)
   have hP₃U : P₃ ≤ U.map π := sup_le (Subgroup.zpowers_le.mpr hsU) (Subgroup.map_mono hAU)
   set Q := U ⊓ P₃.comap π with hQ
@@ -109,24 +104,6 @@ open scoped Pointwise
 
 variable {G : Type} [Group G] [Finite G]
 
-omit [Finite G] in
-theorem normalizerMonoidHom_eq_one_iff {A : Subgroup G} {k : G}
-    (hk : k ∈ Subgroup.normalizer (A : Set G)) :
-    A.normalizerMonoidHom ⟨k, hk⟩ = 1 ↔ k ∈ Subgroup.centralizer (A : Set G) := by
-  constructor
-  · intro h1
-    rw [Subgroup.mem_centralizer_iff]
-    intro x hx
-    have h2 := congrArg (fun σ : MulAut A => ((σ ⟨x, hx⟩ : A) : G)) h1
-    simp only [Sec4.normalizerMonoidHom_apply_coe, MulAut.one_apply] at h2
-    calc x * k = k * x * k⁻¹ * k := by rw [h2]
-      _ = k * x := by group
-  · intro hC
-    refine MulEquiv.ext fun x => Subtype.ext ?_
-    rw [Sec4.normalizerMonoidHom_apply_coe, MulAut.one_apply]
-    have := Subgroup.mem_centralizer_iff.mp hC x x.2
-    rw [← this, mul_inv_cancel_right]
-
 theorem exists_threeElem_of_autIn {A K : Subgroup G} {σ : MulAut A} (hσ : σ ∈ Sec4.autIn K A)
     (hσ3 : orderOf σ = 3) :
     ∃ k ∈ K ⊓ Subgroup.normalizer (A : Set G), (∃ v : ℕ, k ^ 3 ^ v = 1) ∧
@@ -137,7 +114,7 @@ theorem exists_threeElem_of_autIn {A K : Subgroup G} {σ : MulAut A} (hσ : σ �
   · rw [← pow_mul, mul_comm, ← hn, pow_orderOf_eq_one]
   · have hpow : (⟨k ^ m, pow_mem hkN m⟩ : Subgroup.normalizer (A : Set G)) =
         ⟨k, hkN⟩ ^ m := Subtype.ext (by simp)
-    have h1 := (normalizerMonoidHom_eq_one_iff (pow_mem hkN m)).mpr hC
+    have h1 := (Sylow155R3.normalizerMonoidHom_eq_one_iff (pow_mem hkN m)).mpr hC
     rw [hpow, map_pow, hkσ] at h1
     exact hm3 (hσ3 ▸ orderOf_dvd_of_pow_eq_one h1)
 
@@ -373,7 +350,7 @@ theorem card_inf_centralizer_eq_nine {A K : Subgroup G} {a : G}
     Subgroup.inf_normalizer_le_normalizer_inf ⟨hw.2, Subgroup.le_normalizer hw.1⟩
   have hB3 : IsPGroup 3 B := fun g => ⟨1, Subtype.ext (by simpa using hA.2 _ g.2.1)⟩
   set Q := Subgroup.zpowers w ⊔ B with hQ
-  have hQ3 : IsPGroup 3 Q := IsPGroup.to_sup_of_normal_right' (isPGroup_zpowers_of_pow_three hw3)
+  have hQ3 : IsPGroup 3 Q := IsPGroup.to_sup_of_normal_right' (LocalAnalysis.GLTheoremA.H301B.Co2Syl.isPGroup_zpowers_three hw3)
     hB3 (Subgroup.zpowers_le.mpr hwB)
   have hQB : Q ≤ Subgroup.normalizer (B : Set G) :=
     sup_le (Subgroup.zpowers_le.mpr hwB) Subgroup.le_normalizer
@@ -407,7 +384,7 @@ theorem card_inf_centralizer_eq_nine {A K : Subgroup G} {a : G}
     rw [Set.mem_singleton_iff.mp hy]
     exact (hA.1.is_comm.comm ⟨a, haA⟩ ⟨f, hfB.1⟩ |> congrArg Subtype.val).symm
   have hD9 : Nat.card (Subgroup.zpowers a ⊔ Subgroup.zpowers f : Subgroup G) = 9 := by
-    have h1 := Sec6.card_sup_mul_card_inf hafN
+    have h1 := Quasithin.H13.L32A.TJ1.card_sup_mul_card_inf hafN
     rw [hdisj, Subgroup.card_bot, mul_one, Nat.card_zpowers, Nat.card_zpowers, ha3, hf3] at h1
     exact h1
   have hDle : Subgroup.zpowers a ⊔ Subgroup.zpowers f ≤
@@ -458,7 +435,7 @@ theorem step1513Transv_of
       · exact Proof1514.false_of_prod_of_isZ3PGLThreePi hDa haK hprod hP
       · obtain ⟨-, -, -, ⟨ψ⟩⟩ := facts_of_prod hDa hM12p hM12z φ
         rcases htyp with ⟨⟨p, e, hp, -, hL3⟩, -⟩ | ⟨⟨χ⟩, -⟩ | ⟨⟨χ⟩, -⟩
-        · exact KFacts.KS14.not_isoLThreePi_M12 p e (isoLThreePi_of_mulEquiv ψ hL3)
+        · exact KFacts.KS14.not_isoLThreePi_M12 p e (isoLThreePi_of_mulEquiv' ψ hL3)
         · exact (Proof1514.isEmpty_mulEquiv_M12_of_A7 χ).false ψ
         · exact (Proof1514.isEmpty_mulEquiv_M12_of_M22 χ).false ψ
     ·

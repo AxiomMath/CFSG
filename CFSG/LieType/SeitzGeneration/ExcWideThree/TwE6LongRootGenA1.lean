@@ -2,6 +2,7 @@ module
 
 public import CFSG.LieType.SeitzGeneration.ExcWideThree.TwE6LongRootStd
 public import CFSG.LieType.SeitzGeneration.ExcWideThree.TwE6LongRootGenAbs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
 
 public noncomputable section
 
@@ -56,15 +57,6 @@ section A1
 variable {K : Type} [Field K] [Finite K] (σ : K ≃+* K)
 
 omit [Finite K] in
-theorem nG_mul_xG_neg_mul_inv (a : Fin TwistTag.E6.foldedTag.rank)
-    (c : orbitField TwistTag.E6 K σ.toRingHom a) :
-    nG σ a * xG σ a (-c) * (nG σ a)⁻¹ = yG σ a c := by
-  apply Subtype.ext
-  have h := congrArg Subtype.val (orbitN_one_conj_orbitX TwistTag.E6 σ.toRingHom a c)
-  simpa only [Subgroup.coe_mul, Subgroup.coe_inv, coe_nG, coe_xG, coe_yG,
-    canonicalRep_orbitReflection_eq_orbitN TwistTag.E6 σ.toRingHom a] using h
-
-omit [Finite K] in
 private theorem nG_mul_yG_mul_inv (a : Fin TwistTag.E6.foldedTag.rank)
     (c : orbitField TwistTag.E6 K σ.toRingHom a) :
     nG σ a * yG σ a c * (nG σ a)⁻¹ = xG σ a (-c) := by
@@ -87,7 +79,7 @@ omit [Finite K] in
 private theorem nSL2_mul_x (c : orbitField TwistTag.E6 K σ.toRingHom a2) :
     nSL2 σ * (n0G σ * xG σ a2 c * (n0G σ)⁻¹) * (nSL2 σ)⁻¹ =
       n0G σ * yG σ a2 (-c) * (n0G σ)⁻¹ := by
-  have h := nG_mul_xG_neg_mul_inv σ a2 (-c)
+  have h := LeviAux.nG_mul_xG_mul_inv σ a2 (-c)
   rw [neg_neg] at h
   rw [← h]
   simp only [nSL2]
@@ -157,10 +149,10 @@ theorem nSL2_mul_self_mem_parabolic :
   intro h
   have h1 : ∀ z, z ∈ twE6RootSubgroup K σ e6HighestRoot ↔
       (nSL2 σ)⁻¹ * z * nSL2 σ ∈ twE6RootSubgroup K σ (-e6HighestRoot) := fun z => by
-    rw [← map_conj_X0m σ, mem_map_conj_iff]
+    rw [← map_conj_X0m σ, ffTorus_mem_map_conj_iff]
   have h2 : ∀ z, z ∈ twE6RootSubgroup K σ (-e6HighestRoot) ↔
       (nSL2 σ)⁻¹ * z * nSL2 σ ∈ twE6RootSubgroup K σ e6HighestRoot := fun z => by
-    rw [← map_conj_X0 σ, mem_map_conj_iff]
+    rw [← map_conj_X0 σ, ffTorus_mem_map_conj_iff]
   have e : (nSL2 σ)⁻¹ * ((nSL2 σ)⁻¹ * (nSL2 σ * nSL2 σ * h * (nSL2 σ * nSL2 σ)⁻¹) * nSL2 σ) *
       nSL2 σ = h := by group
   rw [h1 (nSL2 σ * nSL2 σ * h * (nSL2 σ * nSL2 σ)⁻¹),
@@ -187,7 +179,7 @@ theorem nSL2_not_mem_parabolic :
       (orbitX_mem_graphFixedPosUnipotent TwistTag.E6 σ.toRingHom a2 c)
   rw [graphFixedRootBorel_inf_graphFixedNegUnipotent, Subgroup.mem_bot] at hB
   have hy1 : yG σ a2 (-1) = 1 := Subtype.ext hB
-  have h3 := nG_mul_xG_neg_mul_inv σ a2 (-1)
+  have h3 := LeviAux.nG_mul_xG_mul_inv σ a2 (-1)
   rw [neg_neg, hy1] at h3
   have hx1 : xG σ a2 1 = 1 := by
     have h4 : nG σ a2 * xG σ a2 1 = nG σ a2 := by

@@ -14,9 +14,6 @@ open scoped Matrix
 
 variable {W : Type} [CommGroup W]
 
-theorem mem_fixV_zp {x : MulAut W} {w : W} : w ∈ fixV (Subgroup.zpowers x) ↔ x w = w :=
-  CFSG.Quasithin.mem_fixV_zpowers_iff_apply
-
 @[expose] noncomputable def topQuot : ↥(⊤ : Subgroup M3) ⧸ (⊥ : Subgroup M3).subgroupOf ⊤ ≃* M3 :=
   (QuotientGroup.quotientMulEquivOfEq (Subgroup.bot_subgroupOf ⊤)).trans
     (QuotientGroup.quotientBot.trans Subgroup.topEquiv)

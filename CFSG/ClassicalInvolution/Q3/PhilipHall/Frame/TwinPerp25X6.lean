@@ -4,6 +4,7 @@ public import CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.TwinPerp25X5
 public import CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.TwinPerp25SG3B
 public import CFSG.ClassicalInvolution.Asc77.AscCX5
 public import CFSG.ClassicalInvolution.Asc77.AscCX8B
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
 
 public section
 
@@ -14,7 +15,6 @@ namespace CFSG.ClassicalInvolution.Q8P.Asc77.P25S.X
 
 open CFSG.ClassicalInvolution.Asc77.C25W (InFour mem_zStarOf_centralizer_conj_iff good_of_mem_zpowers
   exists_sq_mem_mod exists_conj_ge_sylow)
-open CFSG.ClassicalInvolution.Asc77.C25Y (mem_closure_pair)
 open CFSG.Open (classicalInvolutionOddCore)
 open CFSG.Open CFSG.ClassicalInvolution CFSG.ClassicalInvolution.Generic
   CFSG.ClassicalInvolution.Disconnected CFSG.ClassicalInvolution.Disconnected.AschTight
@@ -187,7 +187,7 @@ theorem goodFusion_of_placed (hyp : Hyp25 Ω K K' W S R R' z t u₁ u₂) (hQT :
     obtain ⟨⟨hyV, -⟩, hyw⟩ := (Subgroup.mem_inf.mp hy) |>.imp Subgroup.mem_inf.mp id
     rw [Subgroup.mem_centralizer_singleton_iff]
     have hyw' : y * w = w * y := Subgroup.mem_centralizer_singleton_iff.mp hyw
-    rcases mem_closure_pair hd2 hz2 hdzc hw with h1 | h1 | h1 | h1
+    rcases mem_closure_pair_of_comm hd2 hz2 hdzc hw with h1 | h1 | h1 | h1
     · exact absurd h1 hw1
     · rw [h1] at hyw'
       exact hyw'
@@ -203,7 +203,7 @@ theorem goodFusion_of_placed (hyp : Hyp25 Ω K K' W S R R' z t u₁ u₂) (hQT :
   have hP : PartIHyp Ω := ⟨hΩ, hst.cls, hst.aEmpty⟩
   obtain ⟨x, hxJ, hx4, hxd⟩ := CFSG.ClassicalInvolution.Q3.Q3CL.l9_3 hP (conjSub g K) hJ t₀ htJ V hV U
     hUV hUE d hdU hd1 hΓ
-  have hxx : x * x = t₀ := CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.TwinPerp.sq_eq_of_orderOf_four htJ hxJ hx4
+  have hxx : x * x = t₀ := Uniform.U4.mul_self_eq_of_orderOf_four htJ hxJ hx4
   have hx4' : x * x * x * x = 1 := by
     have h1 : x ^ 4 = 1 := by
       have := pow_orderOf_eq_one x

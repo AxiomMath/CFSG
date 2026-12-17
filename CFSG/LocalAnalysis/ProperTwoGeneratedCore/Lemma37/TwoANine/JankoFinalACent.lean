@@ -1,6 +1,10 @@
 module
 
 public import CFSG.LocalAnalysis.ProperTwoGeneratedCore.Lemma37.TwoANine.JankoFinalAW
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -68,13 +72,13 @@ theorem X_inf_t_inf_z : fr.U ⊓ centralizer ({s} : Set G) ⊓ centralizer ({fr.
 include h hs in
 theorem z_mem_normalizer_X :
     z ∈ normalizer ((fr.U ⊓ centralizer ({s} : Set G) : Subgroup G) : Set G) :=
-  inf_mem_normalizer h.z_mem_normalizer_U (mem_normalizer_centralizer_singleton
+  mem_normalizer_inf_of_mem h.z_mem_normalizer_U (CFSG.ProperTwoGeneratedCore.Lemma37.TwoANine.JankoTwelve.mem_normalizer_centralizer_singleton
     (mem_centralizer_singleton_iff.mp (fr.E_le (s_mem_E hs))).symm)
 
 include h hm hs hs3 in
 theorem t_mem_normalizer_X :
     fr.t ∈ normalizer ((fr.U ⊓ centralizer ({s} : Set G) : Subgroup G) : Set G) :=
-  inf_mem_normalizer h.t_mem_normalizer_U (mem_normalizer_centralizer_of_inv (t_mul_s h hm hs hs3))
+  mem_normalizer_inf_of_mem h.t_mem_normalizer_U (mem_normalizer_centralizer_of_inv (t_mul_s h hm hs hs3))
 
 include h p12 hm hs hs3 in
 theorem card_X_inf_t_mul :
@@ -97,7 +101,7 @@ theorem W_inf_eq {v : G} (hv : v * m * v⁻¹ = m⁻¹)
   obtain ⟨hwW, hwv⟩ := hw
   rw [Wof, sup_comm] at hwW
   obtain ⟨y, hy, x, hx, rfl⟩ :=
-    exists_mul_of_mem_sup (zpowers_le.mpr (m_mem_normalizer p12 hm hs)) hwW
+    mem_sup_prod (zpowers_le.mpr (m_mem_normalizer p12 hm hs)) hwW
   have hvy : v * y * v⁻¹ = y⁻¹ := by
     obtain ⟨k, rfl⟩ := mem_zpowers_iff.mp hy
     rw [← conj_zpow, hv, inv_zpow]
@@ -113,7 +117,7 @@ theorem W_inf_eq {v : G} (hv : v * m * v⁻¹ = m⁻¹)
   rw [zpowers_inf_U_inf h hm, mem_bot] at hmem
   have hy3 : y ^ 3 = 1 :=
     orderOf_dvd_iff_pow_eq_one.mp (hm.orderOf_m ▸ orderOf_dvd_of_mem_zpowers hy)
-  obtain rfl : y = 1 := eq_one_of_sq_of_cube (by rw [sq]; exact hmem) hy3
+  obtain rfl : y = 1 := stepA_eq_one_of_sq_cube (by rw [sq]; exact hmem) hy3
   rw [one_mul] at hwv ⊢
   exact ⟨hx, hwv⟩
 
@@ -201,7 +205,7 @@ theorem card_W_inf_z :
     Nat.card (Wof fr m s ⊓ centralizer ({z} : Set G) : Subgroup G) = 3 ^ 4 := by
   have hle : fr.E ⊔ zpowers m ≤ Wof fr m s ⊓ centralizer ({z} : Set G) := by
     refine sup_le (le_inf ?_ fr.E_le)
-      (zpowers_le.mpr ⟨mem_sup_right (mem_zpowers m), fr.K_le hm.mem_K⟩)
+      (zpowers_le.mpr ⟨Subgroup.mem_sup_right (mem_zpowers m), fr.K_le hm.mem_K⟩)
     rw [← X_inf_z h p12 hs]
     exact inf_le_left.trans le_sup_left
   have hlow := card_le_of_le hle
@@ -209,7 +213,7 @@ theorem card_W_inf_z :
   have hY : Wof fr m s ⊓ centralizer ({z} : Set G) ≤
       normalizer ((fr.U ⊓ centralizer ({s} : Set G) : Subgroup G) : Set G) :=
     inf_le_left.trans (sup_le le_normalizer (zpowers_le.mpr (m_mem_normalizer p12 hm hs)))
-  have h1 := card_sup_mul_card_inf hY
+  have h1 := nfCard_sup_mul_card_inf hY
   have h2 : Nat.card (Wof fr m s ⊓ centralizer ({z} : Set G) ⊓
       (fr.U ⊓ centralizer ({s} : Set G)) : Subgroup G) ≤ 27 := by
     rw [← fr.card_E, ← X_inf_z h p12 hs]

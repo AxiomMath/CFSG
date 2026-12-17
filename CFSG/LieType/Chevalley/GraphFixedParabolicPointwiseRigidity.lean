@@ -199,24 +199,6 @@ theorem exists_orbit_card_eq_order
     rw [hOα]
     exact Finset.mem_image_of_mem _ hi
 
-theorem units_map_entrywiseHom_coe_orbitX
-    {σ : K →+* K} {δ : K ≃+* K}
-    (hδ : ∀ c, δ (σ c) = σ (δ c)) (a : Fin t.foldedTag.rank) (c : orbitField t K σ a) :
-    Units.map (entrywiseHom δ.toRingHom) (orbitX t K σ a c : ModGL t.tag K) =
-      orbitX t K σ a ⟨δ c, map_mem_orbitField hδ c.2⟩ := by
-  have hpow : ∀ (n : ℕ) (x : K), δ ((σ ^ n) x) = (σ ^ n) (δ x) := by
-    intro n
-    induction n with
-    | zero => intro x; rfl
-    | succ n ih =>
-      intro x
-      rw [pow_succ', RingHom.coe_mul, Function.comp_apply, Function.comp_apply, hδ, ih]
-  rw [coe_orbitX, coe_orbitX, map_list_prod, List.map_map]
-  congr 1
-  refine List.map_congr_left fun k _ => ?_
-  rw [Function.comp_apply, units_map_entrywiseHom_xUnit]
-  exact congrArg _ (hpow k c)
-
 theorem units_map_entrywiseHom_conj_orbitX
     {σ : K →+* K} {δ : K ≃+* K}
     (hδ : ∀ c, δ (σ c) = σ (δ c)) (w : WeylGroup t.tag) (a : Fin t.foldedTag.rank)
@@ -226,7 +208,7 @@ theorem units_map_entrywiseHom_conj_orbitX
       canonicalRep (coxeterSystem t.tag) K w *
         (orbitX t K σ a ⟨δ c, map_mem_orbitField hδ c.2⟩ : ModGL t.tag K) *
           (canonicalRep (coxeterSystem t.tag) K w)⁻¹ := by
-  rw [map_mul, map_mul, map_inv, entrywise_canonicalRep δ w, units_map_entrywiseHom_coe_orbitX hδ]
+  rw [map_mul, map_mul, map_inv, entrywise_canonicalRep δ w, units_map_entrywiseHom_orbitX hδ]
 
 theorem conj_orbitX_mem
     {σ : K →+* K} {w : WeylGroup t.tag} (hw : w ∈ relWeylTwist t)
@@ -254,7 +236,7 @@ theorem map_diagFieldAut_twistedFixedGroup
       twistedFixedGroup t K σ := by
   rw [diagFieldAut_toMonoidHom, ← Subgroup.map_map,
     map_units_map_entrywiseHom_twistedFixedGroup hδ,
-    map_conj_eq_of_mem_normalizer (rootDiagUnit_mem_normalizer_twistedFixedGroup hb)]
+    LocalAnalysis.RankThreeTheoremC.TenThirteen.SolvNone.map_conj_eq_of_mem_normalizer_l28 (rootDiagUnit_mem_normalizer_twistedFixedGroup hb)]
 
 theorem map_diagFieldAut_rootSpan_inf
     (hb : ∀ i, b (t.perm i) = Units.map σ.toMonoidHom (b i)) (hδ : ∀ c, δ (σ c) = σ (δ c))
@@ -284,7 +266,7 @@ theorem exists_mulAut_graphFixedRootGroup
         (MulAut.conj g).toMonoidHom.comp (diagFieldAut t.tag b δ).toMonoidHom :=
       MonoidHom.ext fun _ => rfl
     rw [e', ← Subgroup.map_map, map_diagFieldAut_graphFixedRootGroup hb hδ,
-      map_conj_eq_of_mem_normalizer (Subgroup.le_normalizer hg)]
+      LocalAnalysis.RankThreeTheoremC.TenThirteen.SolvNone.map_conj_eq_of_mem_normalizer_l28 (Subgroup.le_normalizer hg)]
   refine ⟨(e.subgroupMap _).trans (MulEquiv.subgroupCongr hmap), fun x => ?_⟩
   change e x = _
   rw [he, MulAut.mul_apply, MulAut.conj_apply, diagFieldAut_apply]
@@ -554,7 +536,7 @@ theorem diagram_fixed_parabolic_radical_diagonal_field_pointwise_rigidity
     have hc1 : c = 1 := funext fun i => by
       have h1 : φ (Pi.single i 1) = 0 := hle (Submodule.mem_top (x := Pi.single i 1))
       change Additive.ofMul (rootChar c (Pi.single i 1)) = 0 at h1
-      rw [rootChar_single] at h1
+      rw [RankThree.PartOne.KE.CTTorus.rootChar_single] at h1
       exact h1
     have hdc1 : rootDiagUnit t.tag c = 1 := by rw [hc1, rootDiagUnit_one]
     have hδ1 : δ = 1 := by

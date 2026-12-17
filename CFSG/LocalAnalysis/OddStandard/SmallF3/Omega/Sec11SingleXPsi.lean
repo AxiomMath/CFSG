@@ -30,13 +30,13 @@ theorem psi_keepA {s b : G} (hsR : s ∈ R)
   rcases c.pair.s11s_block_A (ρ ⟨s, hsR⟩) with h | h
   · exact h
   · exfalso
-    let b' : ↥(K1 ⊔ K2) := ⟨b, mem_sup_left (twoCoreIn_le_self K1 hb)⟩
-    have hb'A : b' ∈ K1.subgroupOf (K1 ⊔ K2) := twoCoreIn_le_self K1 hb
+    let b' : ↥(K1 ⊔ K2) := ⟨b, Subgroup.mem_sup_left (twoCoreIn_le K1 hb)⟩
+    have hb'A : b' ∈ K1.subgroupOf (K1 ⊔ K2) := twoCoreIn_le K1 hb
     have hpsiB : ρ ⟨s, hsR⟩ b' ∈ K2.subgroupOf (K1 ⊔ K2) := h b' hb'A
     have hpsiA : ρ ⟨s, hsR⟩ b' ∈ K1.subgroupOf (K1 ⊔ K2) := by
       show ((ρ ⟨s, hsR⟩ b' : ↥(K1 ⊔ K2)) : G) ∈ K1
       rw [c.rho_Q ⟨s, hsR⟩ b' (c.Q1_le_Q hb)]
-      exact twoCoreIn_le_self K1 (hQ1 b hb)
+      exact twoCoreIn_le K1 (hQ1 b hb)
     have hsq : ρ ⟨s, hsR⟩ b' * ρ ⟨s, hsR⟩ b' = 1 := c.pair.inf_sq ⟨hpsiA, hpsiB⟩
     have hb'sq : b' * b' = 1 := by
       apply (ρ ⟨s, hsR⟩).injective
@@ -72,13 +72,13 @@ theorem psi_keepB {s : G} (hsR : s ∈ R)
   rcases c.pair.s11s_block_B (ρ ⟨s, hsR⟩) with h | h
   · exact h
   · exfalso
-    let b2' : ↥(K1 ⊔ K2) := ⟨b2, mem_sup_right (twoCoreIn_le_self K2 hb2mem)⟩
-    have hb2'B : b2' ∈ K2.subgroupOf (K1 ⊔ K2) := twoCoreIn_le_self K2 hb2mem
+    let b2' : ↥(K1 ⊔ K2) := ⟨b2, Subgroup.mem_sup_right (twoCoreIn_le K2 hb2mem)⟩
+    have hb2'B : b2' ∈ K2.subgroupOf (K1 ⊔ K2) := twoCoreIn_le K2 hb2mem
     have hpsiA : ρ ⟨s, hsR⟩ b2' ∈ K1.subgroupOf (K1 ⊔ K2) := h b2' hb2'B
     have hpsiB : ρ ⟨s, hsR⟩ b2' ∈ K2.subgroupOf (K1 ⊔ K2) := by
       show ((ρ ⟨s, hsR⟩ b2' : ↥(K1 ⊔ K2)) : G) ∈ K2
       rw [c.rho_Q ⟨s, hsR⟩ b2' (c.Q2_le_Q hb2mem)]
-      exact twoCoreIn_le_self K2 (hQ2 b2 hb2mem)
+      exact twoCoreIn_le K2 (hQ2 b2 hb2mem)
     have hsq : ρ ⟨s, hsR⟩ b2' * ρ ⟨s, hsR⟩ b2' = 1 := c.pair.inf_sq ⟨hpsiA, hpsiB⟩
     have hb2'sq : b2' * b2' = 1 := by
       apply (ρ ⟨s, hsR⟩).injective
@@ -113,8 +113,8 @@ theorem psi_not {s b : G} (hsR : s ∈ R) (hb : b ∈ twoCoreIn K1)
     ¬ ∃ q : SL23, q ^ 4 = 1 ∧ ∀ y ∈ K1.subgroupOf (K1 ⊔ K2),
       ρ ⟨s, hsR⟩ y = c.pair.embA q * y * (c.pair.embA q)⁻¹ := by
   rintro ⟨q, hq, hψ⟩
-  let b' : ↥(K1 ⊔ K2) := ⟨b, mem_sup_left (twoCoreIn_le_self K1 hb)⟩
-  have hb' : b' ∈ K1.subgroupOf (K1 ⊔ K2) := twoCoreIn_le_self K1 hb
+  let b' : ↥(K1 ⊔ K2) := ⟨b, Subgroup.mem_sup_left (twoCoreIn_le K1 hb)⟩
+  have hb' : b' ∈ K1.subgroupOf (K1 ⊔ K2) := twoCoreIn_le K1 hb
   have hconj : ρ ⟨s, hsR⟩ b' = c.pair.embA q * b' * (c.pair.embA q)⁻¹ := hψ b' hb'
   have hcoe : s * b * s⁻¹ = ((c.pair.embA q : ↥(K1 ⊔ K2)) : G) * b *
       (((c.pair.embA q : ↥(K1 ⊔ K2)) : G))⁻¹ := by

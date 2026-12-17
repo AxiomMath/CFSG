@@ -6,6 +6,8 @@ public import Certificates.Kernel.Misc.Perm.HS100.SpStab
 public import Certificates.Kernel.Misc.Perm.HS100.NGlue
 public import CFSG.Certificates.Kernel.RightOrbBitsSound
 import CFSG.Certificates.Kernel.Spor.PackFld
+import CFSG.Mathlib.Data.Fintype.Card
+import CFSG.Init.Prelude
 
 set_option maxRecDepth 400000
 
@@ -19,18 +21,9 @@ open CFSG.KC.Enum CFSG.KS CFSG.KS.Raw CFSG.KS.Prim CFSG.KC.BfsPin
 open CFSG.KC.Misc.ArrEnum (permB pp_of_permB memK anyNP_eq)
 open CFSG.KC.PermWit (siftR cntK)
 open CertificateChecks.KernelMisc.HS100
-open CertificateChecks.KernelMisc.HS100.Five (eqA_F hidA pidPP and_of card_filter_fin)
+open CertificateChecks.KernelMisc.HS100.Five (eqA_F hidA pidPP)
 open CertificateChecks.KernelMisc.HS100.S0 (e0_get e0Pin listOf any_eq cE0 cK cK_eq Z0 ppZ)
 open CertificateChecks.KernelMisc.HS100.N (n_get nPin cNN mem_e0 zasConj_unpack pZ)
-
-theorem allN_eq_all {n : ℕ} {f : ℕ → Bool} : allN n f = (List.range n).all f := by
-  apply Bool.eq_iff_iff.2
-  rw [List.all_eq_true]
-  constructor
-  · intro h i hi
-    exact allN_spec h i (List.mem_range.1 hi)
-  · intro h
-    exact CFSG.KS.PackFld.allN_of_forall fun i hi => h i (List.mem_range.2 hi)
 
 theorem allLt_eq_allN {n : ℕ} {f : ℕ → Bool} : allLt n f = allN n f := by
   apply Bool.eq_iff_iff.2
@@ -54,8 +47,6 @@ theorem e0List : zasE0Cert.pts.toList = (List.range 16).map fun i => unpack 100 
 theorem nList : zasNCert.pts.toList = (List.range 11520).map fun i => unpack 100 7 (N.NN.T i) := by
   rw [listOf nPin, N.nums'.2.1]
 
-theorem z_eq : s5Z = unpack 100 7 Z0 := S0.z0_eq
-
 theorem pg_lt {p i : ℕ} (hp : canonK 100 7 (mask 7) (100 * 7) p = true) (hi : i < 100) :
     pg 7 (mask 7) p i < 100 := by
   unfold canonK at hp
@@ -64,7 +55,7 @@ theorem pg_lt {p i : ℕ} (hp : canonK 100 7 (mask 7) (100 * 7) p = true) (hi : 
 
 theorem sift' : (∀ k < 2, siftR 100 7 C.LR C.TRI C.BP 5 (N.NX.F k) = true) ∧
     ∀ k < 4, siftR 100 7 C.LR C.TRI C.BP 5 (S0.EX.F k) = true :=
-  ⟨fun k hk => allN_spec (and_of sift).1 k hk, fun k hk => allN_spec (and_of sift).2 k hk⟩
+  ⟨fun k hk => allN_spec (CFSG.and_of sift).1 k hk, fun k hk => allN_spec (CFSG.and_of sift).2 k hk⟩
 
 theorem zasConjInv_unpack {p q : ℕ} (hp : PP 100 7 p) (hq : canonK 100 7 (mask 7) (100 * 7) q = true) :
     zasConjInv (unpack 100 7 p) (unpack 100 7 q) = unpack 100 7 (pZI p q) := by
@@ -113,7 +104,7 @@ theorem fixesOm_eq {t : ℕ} (_ht : canonK 100 7 (mask 7) (100 * 7) t = true) :
   · intro h
     refine CFSG.KS.PackFld.allN_of_forall fun i hi => ?_
     have e := allN_spec h i hi
-    rw [unpack_get' hi] at e
+    rw [SporSch.unpack_getT hi] at e
     have e2 : (zasOmVec[i]! != 1) = !(omB i) := by
       rw [om_get hi]
       cases omB i <;> rfl
@@ -122,7 +113,7 @@ theorem fixesOm_eq {t : ℕ} (_ht : canonK 100 7 (mask 7) (100 * 7) t = true) :
   · intro h
     refine CFSG.KS.PackFld.allN_of_forall fun i hi => ?_
     have e := allN_spec h i hi
-    rw [unpack_get' hi]
+    rw [SporSch.unpack_getT hi]
     have e2 : (zasOmVec[i]! != 1) = !(omB i) := by
       rw [om_get hi]
       cases omB i <;> rfl
@@ -163,10 +154,10 @@ theorem root_eq : zasFixVec = CFSG.KC.RightOrbBits.decB 100 (OT 0) := by
   simp only
   have e : (zasE0Cert.pts.toList.all fun x => x[i]! == i) =
       allN 16 fun j => Nat.beq (pg 7 (mask 7) (S0.E0.T j) i) i := by
-    rw [e0List, List.all_map, allN_eq_all]
+    rw [e0List, List.all_map, T.allN_range]
     refine congrArg (List.all (List.range 16)) (funext fun j => ?_)
     simp only [Function.comp_apply]
-    rw [unpack_get' hi]
+    rw [SporSch.unpack_getT hi]
     exact Bool.eq_iff_iff.2 (by rw [beq_iff_eq, Nat.beq_eq])
   rw [e]
   cases allN 16 fun j => Nat.beq (pg 7 (mask 7) (S0.E0.T j) i) i <;> rfl
@@ -193,10 +184,10 @@ theorem orbit : arrCertOK zasSetAct 2 zasSetValid zasSetKey zasFixVec zasFCert =
 theorem zasSpecialOK_true : zasSpecialOK = true := by
   have cZ := ppZ.1
   have hE := fun (i : ℕ) (hi : i < 16) => ppE' hi
-  have hEinv := and_of eInv
+  have hEinv := CFSG.and_of eInv
   have h1 : validA 100 s5Z = true := by
     rw [z_eq]
-    exact validA_unpack (and_of S0.zperm).1
+    exact validA_unpack (CFSG.and_of S0.zperm).1
   have h3 : (zasE0Cert.pts.size == 16) = true := by
     rw [e0Pin.2, Array.size_ofFn, S0.nums'.2.2.2.2.2.2.2.2.2.2.2.1]
     rfl
@@ -290,7 +281,7 @@ theorem zasSpecialOK_true : zasSpecialOK = true := by
     have e : (Finset.univ.filter fun i : Fin 100 => zasOmVec[i.1]! = 1) =
         Finset.univ.filter fun i : Fin 100 => omB i.1 = true :=
       Finset.filter_congr fun i _ => om_one i.2
-    rw [e, card_filter_fin, ← CFSG.KC.PermWit.cntK_eq]
+    rw [e, CFSG.card_filter_fin, ← CFSG.KC.PermWit.cntK_eq]
     exact om'.1
   have h15 : allLt zasNGens.size (fun k => allLt 100 fun i =>
       zasOmVec[(zasNGens[k]!)[i]!]! == zasOmVec[i]!) = true := by
@@ -299,7 +290,7 @@ theorem zasSpecialOK_true : zasSpecialOK = true := by
     have hk2 : k < 2 := hk
     rw [allLt_iff]
     intro i hi
-    rw [n_get k hk2, unpack_get' hi]
+    rw [n_get k hk2, SporSch.unpack_getT hi]
     have hlt : pg 7 (mask 7) (N.NX.F k) i < 100 := pg_lt (N.cNX hk2) hi
     rw [om_get hlt, om_get hi]
     have e := om'.2.1 k hk2 i hi

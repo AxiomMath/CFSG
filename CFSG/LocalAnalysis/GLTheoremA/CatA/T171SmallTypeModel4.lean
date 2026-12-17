@@ -6,6 +6,8 @@ public import CFSG.LocalAnalysis.ComponentClassification.CatFC.CentZ2A6
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.S172XMain
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.T171SmallTypeModel
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.T171SmallTypeModel2
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -258,7 +260,7 @@ theorem exists_stdAt171 {Ω : Type} [Group Ω] [Finite Ω] {B L : Subgroup Ω}
     rw [← hKeq]
     exact hKc
   have hcenteq : Subgroup.centralizer (M.img D : Set G₀) = Subgroup.centralizer ({d} : Set G₀) := by
-    rw [← hd, centralizer_zpowers_eq]
+    rw [← hd, centralizer_zpowers']
   have hd1 : d ≠ 1 := by
     intro hd1
     have hc := S172Model.card_img_eq_prime171 M hcfg hDB hxmem hDc
@@ -307,13 +309,13 @@ theorem modelRed_holds : ModelRed := by
     have hK₁comp : IsComponentOf K₁ (L ⊓ cs D₁) := by
       have hc : IsComponentOf (GLALayer (csIn L D₁)) (csIn L D₁) :=
         (M.isComponentOf_glaLayer_centralizer_img_iff hD₁B).1 (by
-          rw [hD₁img, centralizer_zpowers_eq]
+          rw [hD₁img, centralizer_zpowers']
           exact hyStd.1)
       exact (isComponentOf_glaLayer_csIn_iff L D₁).1 hc
     have hK₁L : K₁ ≤ L := hK₁comp.1.trans inf_le_left
     have hcentY : Subgroup.centralizer (M.img D₁ : Set G₀) =
         Subgroup.centralizer ({y} : Set G₀) := by
-      rw [hD₁img, centralizer_zpowers_eq]
+      rw [hD₁img, centralizer_zpowers']
     have hD₁K : D₁ = B ⊓ cs K₁ := by
       refine M.eq_inf_of_img_eq hD₁B hD₁cent
         (fun b _ hbc => Subgroup.centralizer_le (fun a ha => hK₁L ha) hbc) ?_

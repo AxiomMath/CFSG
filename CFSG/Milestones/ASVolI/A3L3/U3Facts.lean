@@ -4,9 +4,6 @@ public import CFSG.Milestones.ASVolI.A3L3.U3Data
 public import CFSG.Milestones.ASVolI.A3L3.Finish
 public import CFSG.Quasithin.Vol2.Ch5Sec1L34FiveA7
 public import CFSG.Quasithin.Vol2.Ch6Sec1Lem4SpA
-public import CFSG.Walter.J1Props
-public import CFSG.Walter.J1Recog
-public import CFSG.Walter.PSL2Facts
 public import CFSG.Walter.W67.Statements
 
 public section

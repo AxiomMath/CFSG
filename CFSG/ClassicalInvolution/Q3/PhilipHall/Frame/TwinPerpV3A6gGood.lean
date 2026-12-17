@@ -4,6 +4,7 @@ public import CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.TwinPerpV3A6gStd
 public import CFSG.ClassicalInvolution.Q3.TL3T52
 public import CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.TwinPerpV3A6gNorm
 public import CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.TwinThinPfMembers
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 

@@ -31,6 +31,7 @@ public import CFSG.LocalAnalysis.ComponentClassification.HarrisLit82T1P58b3LS8Sp
 public import CFSG.LocalAnalysis.ComponentClassification.GrSLitL34FactsL35EMain
 public import CFSG.LocalAnalysis.ComponentClassification.SolMaxH35Rows
 public import CFSG.LocalAnalysis.EvenSporadicStandard.CentralTwoFinal
+import CFSG.Shared.LocalAnalysis.ComponentClassification.CatLeafProofOddInnerPSp
 
 public section
 
@@ -90,7 +91,7 @@ theorem harris82Theorem1KProper_of_ci
           HarrisLit.T1.F3FG.harris82OutQuatThreeOrth_holds)
         hD4 HarrisLit.T1.harris82ThetaBalanceThree_holds)
   have hGA : TBLit.GriessMultipliersAllModels := TBLit.griessMultipliersAllModels_holds
-  have hGLS : CatLeaf.GLS3OddLieAutComponentsInput := GrSLit.gls3OddLieAutComponentsInput_holds
+  have hGLS : CatLeaf.GLS3OddLieAutComponentsInput := SeitzReduction.gls3OddLieAutComponentsInput
   have hES : HarrisLit.Harris81Lemma35IdentEvenSporFact :=
     HarrisLit.harris81Lemma35IdentEvenSporFact_of_spor hGLS hGA
       SolMax.H35.harris81Lemma35IdentSporFact_holds

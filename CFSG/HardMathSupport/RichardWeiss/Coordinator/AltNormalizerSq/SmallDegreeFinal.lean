@@ -66,7 +66,7 @@ theorem altNormalizerSq_deg6_three
   have hmem : ∀ u : ↥U, ((QuotientGroup.mk' (CFSG.pCore 2 ↥M)).comp (Subgroup.inclusion hUM)) u ∈
       barM M U := fun u => ⟨⟨(u : G), hUM u.2⟩, Subgroup.mem_subgroupOf.mpr u.2, rfl⟩
   exact index_centralizer_le_three_of_alt6 (Γ := ↥M ⧸ CFSG.pCore 2 ↥M)
-    hL.component.2.2.1 eL (barM_mono inf_le_right) eJ hUp _
+    hL.component.2.2.1 eL (AGLEmbedding.barM_mono inf_le_right) eJ hUp _
     (fun u => barM_le_normalizer_barM hUL (hmem u))
     (fun u => barM_le_normalizer_barM (le_normalizer_normalizer_inf hUS hUL) (hmem u))
 

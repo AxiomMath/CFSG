@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.WeakClosure81.SevenEightCoreBar
 public import CFSG.LocalAnalysis.WeakClosure81.SevenSixThreeAmb
+import CFSG.Mathlib.GroupTheory.Index
+import CFSG.Shared.Mathlib.GroupTheory.Index
 
 public section
 
@@ -165,7 +167,7 @@ theorem IsHallCompl.relIndex_inf_barPre {V H E J Y : Subgroup G} {Q : Type} [Gro
       = (Y ⊓ barPre H φ Ab ⊓ J).relIndex (Y ⊓ barPre H φ Ab) := by rw [hBJ]
     _ = J.relIndex (Y ⊓ barPre H φ Ab) := Subgroup.inf_relIndex_left _ _
     _ = J.relIndex (Y ⊓ barPre H φ Ab ⊔ J) :=
-        (relIndex_sup_right_of_le_normalizer (K := Y ⊓ barPre H φ Ab) (N := J)
+        (relIndex_sup_right_of_le_normalizer (A := Y ⊓ barPre H φ Ab) (D := J)
           (inf_le_left.trans hYN)).symm
     _ = J.relIndex (barPre H φ Ab) := by rw [hBJsup]
     _ = Nat.card Ab := relIndex_barPre hJH hφ Ab

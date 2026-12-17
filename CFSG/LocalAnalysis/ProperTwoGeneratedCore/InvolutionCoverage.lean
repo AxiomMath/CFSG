@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.ProperTwoGeneratedCore.NormalFourGeometry
 public import CFSG.LocalAnalysis.ProperTwoGeneratedCore.NormalFourExistence
+import CFSG.Shared.LocalAnalysis.RankThreeCoreUniqueness.CoprimeQuotientRank
 
 public noncomputable section
 
@@ -123,7 +124,7 @@ theorem normal_four_centralizer_involution_coverage
     have hsmall := Subgroup.card_le_of_le hle
     rw [hVcard] at hsmall
     omega
-  obtain ⟨u, huU, huV⟩ := IsConcreteLE.not_le_iff_exists.mp hUneV
+  obtain ⟨u, huU, huV⟩ := not_le_iff_exists_mem_notMem.mp hUneV
   have huone : u ≠ 1 := by intro hone; exact huV (hone ▸ V.one_mem)
   have huorder : orderOf u = 2 :=
     orderOf_eq_prime (hU.2 u huU) huone

@@ -59,7 +59,7 @@ theorem odd_card_stabilizer_inf_fixingSubgroup (hG : IsStarGroup G Ω) [IsPrepri
       (G := ↥(stabilizer G α ⊓ fixingSubgroup G Γ)) 2 h.two_dvd
     have hx' : orderOf (x : G) = 2 := by rw [Subgroup.orderOf_coe]; exact hx
     have h1 := eq_bot_of_le_stabilizer_inf_fixingSubgroup hG hβΓ hβα hΓ
-      (isPGroup_zpowers_of_orderOf_eq_two hx') (Subgroup.zpowers_le.mpr x.2)
+      (isPGroup_zpowers_of_orderOf_two hx') (Subgroup.zpowers_le.mpr x.2)
     have hx1 : (x : G) = 1 := Subgroup.zpowers_eq_bot.mp h1
     rw [hx1, orderOf_one] at hx'
     exact absurd hx' (by decide)

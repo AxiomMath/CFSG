@@ -4,6 +4,7 @@ public import CFSG.Quasithin.Background.A3StructureDefs
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.PGammaL2Subgroups
 import CFSG.GroupTheory.ABGDGroups.LinearEmbedding
 import CFSG.LocalAnalysis.QuasithinUnique.Ch1.A312ListL2
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 

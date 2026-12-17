@@ -4,6 +4,7 @@ public import CFSG.GroupTheory.ElementaryAbelianTransport
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.SL2ModulesInternal
 public import CFSG.Quasithin.Recognition.Stroth.Str86LinearVertex
 public import CFSG.Quasithin.Vol2.Ch3E215MH
+import CFSG.Mathlib.GroupTheory.Index
 
 public section
 
@@ -72,12 +73,12 @@ theorem l2_chiefStep_natural {H V L N A : Subgroup G} {m : ℕ} (hm2 : 2 ≤ m)
     rw [← hsub, Subgroup.relIndex_subgroupOf hAH,
       ← Subgroup.inf_relIndex_right (pCoreOf 2 H) A, inf_comm]
   have hcardB : Nat.card B = (A ⊓ pCoreOf 2 H).relIndex A := by
-    have h := CFSG.Quasithin.Ch3E215M.card_map_eq_relIndex_ker φH A₀
+    have h := relIndex_ker_eq φH A₀
     rw [hker, hrelA] at h
     exact h.symm
   have hBcard : Nat.card B = 2 ^ m := hcardB.trans hA_eq
   have hBe : IsElemAbelian 2 B :=
-    CFSG.Quasithin.Ch3E215M.isElemAbelian_map φH
+    HardMathSupport.Solomon.Coordinator.i196_isElemAbelian_map φH
       (CFSG.Open.IsElemAbelian.subgroupOf hA H)
   have hBne : B ≠ ⊥ := by
     intro hbot

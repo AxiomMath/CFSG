@@ -142,7 +142,7 @@ theorem mem_spFixed {σ : K ≃+* K} {g : StatedSp r K}
 
 theorem isQuasisimple_spFixed [Finite K] (hK : ringChar K ≠ 2) (hr : 2 ≤ r) (σ : K ≃+* K) :
     IsQuasisimple (spFixed r σ) := by
-  have hodd := CatalogueBLinearHigherB.odd_card_of_ringChar_ne_two K hK
+  have hodd := Semidihedral.ProjectiveSL2Cover.odd_card_of_odd_characteristic K hK
   have h0 := CatalogueBOrthogonalFieldFixed.subfield_card_odd hodd (descentField σ)
   have hq : IsQuasisimple (StatedSp r (descentField σ)) := by
     refine LieType.Universal.Symplectic.isQuasisimple r _ (by omega) ?_
@@ -274,7 +274,7 @@ theorem field_oddCoreIn_eq_bot [Finite K] (hK : ringChar K ≠ 2) (hr : 2 ≤ r)
     fun g hg => commute_oddCoreIn_of_fixedH hinj hB (fieldSp r K σ).toMonoidHom
       (fieldAut_proj σ) (fun _ h => h) (fun _ hh _ hg => conj_mem_eqLocus_of_scalarH _ hh hg)
       hqim hy hg
-  have hperf := commutator_eq_self_of_isQuasisimple hq
+  have hperf := HardMathSupport.Solomon.Coordinator.ChevQ.E6Three.shiftQs_commutator_self hq
   have hex := fun {g : StatedSp r K} (hg : g ∈ spFixed r σ) => semilinear_eq_of_fix hperf hfix hg
   set M : Matrix (Fin r ⊕ Fin r) (Fin r ⊕ Fin r) K :=
     ((D : GL (Fin r ⊕ Fin r) K) : Matrix (Fin r ⊕ Fin r) (Fin r ⊕ Fin r) K) with hM

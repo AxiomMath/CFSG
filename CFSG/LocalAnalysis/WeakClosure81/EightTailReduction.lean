@@ -6,6 +6,7 @@ public import CFSG.LocalAnalysis.WeakClosure81.EightThreeInHolds
 public import CFSG.LocalAnalysis.WeakClosure81.EightFive
 public import CFSG.LocalAnalysis.WeakClosure81.EightSixMain
 import CFSG.Quasithin.EmptyFaithful.S1422Basic
+import CFSG.Shared.Open.LocalVocabulary_4
 
 public section
 
@@ -66,7 +67,7 @@ theorem exists_bad_conjugate_in_sylow {V H T : Subgroup G} (hV7 : Hyp7 V) (hH : 
   push Not at hnot
   obtain ⟨U₁, ⟨g, rfl⟩, hU₁H, hU₁Ω, W, hW, u, hu, w, hw, hne⟩ := hnot
   have hTH : IsSylowIn 2 T H := isSylowIn_of_isCalH hH hT
-  have hU₁p : IsPGroup 2 (conjSubgroup V g) := (isElemAbelian_conjSubgroup' hV7.1 g).isPGroup
+  have hU₁p : IsPGroup 2 (conjSubgroup V g) := (Quasithin.conjSubgroup_isElemAbelian hV7.1 g).isPGroup
   obtain ⟨h, hh, hcj⟩ := exists_conj_le_of_isSylowTwoOf hTH hU₁H hU₁p
   have hcjeq : ∀ A : Subgroup G, cjSub h A = conjSubgroup A h⁻¹ := fun A => by
     ext x
@@ -123,26 +124,6 @@ theorem w3Lem85TwoKT_of_bad (hbad : W3Lem85TwoBad G) : W3Lem85TwoKT G := by
         hUN hVU
     exact hbad V H T U hV7 hH hH0 hT hKT hUconj hUT hUV hUC hbot hcent hcomm
 
-private theorem pCoreOf_inf_le_pCoreOf_of_le' {K H : Subgroup G} (hKH : K ≤ H) :
-    pCoreOf 2 H ⊓ K ≤ pCoreOf 2 K := by
-  refine CFSG.LieType.BorelTits.le_pCoreOf_of_le_normalizer 2 inf_le_right ?_ ?_
-  · intro x hx
-    have hxH : x ∈ H := hKH hx
-    have h1 : x ∈ Subgroup.normalizer (pCoreOf 2 H : Set G) :=
-      CFSG.LieType.BorelTits.normalizer_le_normalizer_pCoreOf 2 H (Subgroup.le_normalizer hxH)
-    have h2 : x ∈ Subgroup.normalizer (K : Set G) := Subgroup.le_normalizer hx
-    rw [Subgroup.mem_normalizer_iff] at h1 h2 ⊢
-    intro y
-    rw [Subgroup.mem_inf, Subgroup.mem_inf, h1 y, h2 y]
-  · exact (CFSG.LieType.BorelTits.pCoreOf_isPGroup 2 H).to_le inf_le_left
-
-omit [Finite G] in
-private theorem isSylowIn_two_restrict' {P K K' : Subgroup G} (hP : IsSylowIn 2 P K)
-    (hPK' : P ≤ K') (hK'K : K' ≤ K) : IsSylowIn 2 P K' := by
-  refine ⟨hPK', hP.isPGroup, fun h => hP.not_dvd_relIndex ?_⟩
-  rw [← Subgroup.relIndex_mul_relIndex P K' K hPK' hK'K]
-  exact h.mul_right _
-
 theorem eight_six_one_of_eq_sup_C (h85two : W3Lem85TwoKT G) (h85three : W3Lem85ThreeFirst G)
     (hsh : W3Shape86C G) (hbor : W3Borel86 G) {V H T : Subgroup G} (hV7 : Hyp7 V)
     (hH : IsCalH V H) (hH0 : ¬ IsCalH0 V H)
@@ -176,7 +157,7 @@ theorem eight_six_one_C (h83 : W3Lem83In G) (h85two : W3Lem85TwoKT G)
   have hH'H : kGenIn V H ⊔ T ≤ H := sup_le hKH hTH
   have hH' : IsCalH V (kGenIn V H ⊔ T) := isCalH_of_le hV7.1 hH hT le_sup_right hH'H
   have hT' : IsSylowIn 2 T ((kGenIn V H ⊔ T) ⊓ Subgroup.normalizer (V : Set G)) :=
-    isSylowIn_two_restrict' hT (le_inf le_sup_right hTM) (inf_le_inf_right _ hH'H)
+    E6.isSylowIn_of_le hT (le_inf le_sup_right hTM) (inf_le_inf_right _ hH'H)
   have hH0' : ¬ IsCalH0 V (kGenIn V H ⊔ T) := fun h =>
     hH0 ⟨hH, ((le_inf h.2 (le_kGenIn_self V H)).trans
       (pCoreOf_inf_le_pCoreOf_of_le' (le_sup_left : kGenIn V H ≤ kGenIn V H ⊔ T))).trans

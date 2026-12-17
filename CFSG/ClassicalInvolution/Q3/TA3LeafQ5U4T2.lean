@@ -47,7 +47,7 @@ theorem exists_frame_t2 (hp2 : p ≠ 2) (X : unitarySU p f K 4)
         (R : Matrix (Fin 4) (Fin 4) K) * X1 (1 : K) := by
   classical
   have : Finite K := h.finite
-  have h2K : (2 : K) ≠ 0 := two_ne_zero_of_odd h hp2
+  have h2K : (2 : K) ≠ 0 := GH74.Generic.BProg.B3.S45EvenN5D8.two_ne_zero_of_prime_ne_two h hp2
   obtain ⟨Q, hQu, hXQ⟩ := exists_orthonormal_eigenframe h hp2 X hXX h1 hm1
   obtain ⟨c, hc⟩ := OddUnitaryInvolutionSylow.exists_norm_eq_neg_one h
   have hN : h.bar c * c = -1 := by rw [mul_comm]; exact hc

@@ -6,6 +6,7 @@ import CFSG.LocalAnalysis.StandardType.GGTableBNbrInnerUnitaryHypFrame
 import CFSG.CGT.PushingUpLit.CGT6K1.InnerEven
 import CFSG.GH74.Generic.BProg.B3.S1IdentSl2
 import CFSG.GH74.Uniqueness.SU.SU1Basic
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -29,19 +30,6 @@ private theorem diagonal_commute_levMat {v : Ix → K} (hv : v ie2 = v if2)
   rw [diagonal_mul, mul_diagonal]
   rcases ix_cases i with rfl | rfl | rfl | rfl <;> rcases ix_cases j with rfl | rfl | rfl | rfl <;>
     simp [levMat_apply, hv, mul_comm]
-
-private theorem levHom_injective : Function.Injective (levHom h) := by
-  intro A B hAB
-  have hm := congrArg (fun g : hypSU h 2 0 => ((g : GL Ix K) : Matrix Ix Ix K)) hAB
-  simp only [coe_levHom] at hm
-  ext i j
-  have hij : slMat h A i j = slMat h B i j := by
-    fin_cases i <;> fin_cases j
-    · simpa [levMat_apply] using congrFun (congrFun hm ie2) ie2
-    · simpa [levMat_apply] using congrFun (congrFun hm ie2) if2
-    · simpa [levMat_apply] using congrFun (congrFun hm if2) ie2
-    · simpa [levMat_apply] using congrFun (congrFun hm if2) if2
-  exact hij
 
 private theorem pow_eq_one_iff_of_torus {g : hypSU h 2 0} {a : Fin 2 → Kˣ}
     (hg : ((g : GL Ix K) : Matrix Ix Ix K) = diagonal (torusEntries h a isEmptyElim)) (m : ℕ) :
@@ -173,7 +161,7 @@ private theorem levi218_U4_model [Finite ↥(hypSU h 2 0)] (hn : 3 ≤ n) {p : �
   have hFfin : Finite h.fixedField := inferInstance
   obtain ⟨A₀, hA₀⟩ := exists_prime_orderOf_dvd_card'
       (G := Matrix.SpecialLinearGroup (Fin 2) h.fixedField) p (by
-    rw [CFSG.GH74.Generic.BProg.B3.S1IdentSl2.card_sl2, h.card_fixedField]
+    rw [card_specialLinearGroup_two, h.card_fixedField]
     refine dvd_mul_of_dvd_right (hpq1.trans ⟨2 ^ n - 1, ?_⟩) _
     have h1 : 1 ≤ 2 ^ n := Nat.one_le_two_pow
     zify [h1, Nat.one_le_pow 2 (2 ^ n) (by omega)]

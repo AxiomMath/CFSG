@@ -67,8 +67,8 @@ theorem canonicalRep_mem_familyGroup_of_closure {ι : Type} (a : ι → Fin τ.r
       simp only [rootChar, Pi.neg_apply, zpow_neg, Finset.prod_inv_distrib] at h1 ⊢
       rw [h1, inv_one]⟩
     have hsub : rootSubgroup τ L α ⊔ rootSubgroup τ L (-α) ≤ familyGroup (K := L) a :=
-      sup_le ((rootSubgroup_le_rootSpan (τ := τ) (K := L) hα).trans le_sup_right)
-        ((rootSubgroup_le_rootSpan (τ := τ) (K := L) hneg).trans le_sup_right)
+      sup_le ((HardMathSupport.Foote.Coordinator.SplitFrame.Heis.rootSubgroup_le_rootSpan_of_mem (τ := τ) (K := L) hα).trans le_sup_right)
+        ((HardMathSupport.Foote.Coordinator.SplitFrame.Heis.rootSubgroup_le_rootSpan_of_mem (τ := τ) (K := L) hneg).trans le_sup_right)
     exact (sup_le le_sup_left hsub) hn
   exact (Subgroup.closure_le R).2 (fun r hr => hgen r hr) hy
 

@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.UniquenessCase.UC6K324Exc
 public import CFSG.HardMathSupport.Solomon.Coordinator.LieComp.SympInnerExport
 public import CFSG.HardMathSupport.Solomon.Coordinator.LieSemisimple.SympAut
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.Data.Nat.Factorial.NatCast
 
 public section
 
@@ -11,42 +13,6 @@ namespace CFSG.LocalAnalysis.UniquenessCase.UCK
 open CFSG.Open Subgroup
 open CFSG.HardMathSupport.Solomon.Coordinator CFSG.HardMathSupport.Solomon.Coordinator.LieComp
 open CFSG.LocalAnalysis.ComponentInitial
-
-theorem not_isSolvable_of_isQuasisimple_k324 {G : Type*} [Group G]
-    (hq : CFSG.Open.IsQuasisimple G) : ¬ Group.IsSolvable G := by
-  intro hs
-  obtain ⟨hcomm, hsimp⟩ := hq
-  have hder : ∀ n, Subgroup.derivedSeries G n = ⊤ := by
-    intro n
-    induction n with
-    | zero => rfl
-    | succ n ih => rw [Subgroup.derivedSeries_succ, ih, ← _root_.commutator_def, hcomm]
-  obtain ⟨n, hn⟩ := hs.solvable
-  rw [hder n] at hn
-  obtain ⟨a, b, hab⟩ := hsimp.exists_pair_ne
-  apply hab
-  induction a using QuotientGroup.induction_on with
-  | H x =>
-    induction b using QuotientGroup.induction_on with
-    | H y =>
-      have hx : x = 1 := by
-        have : x ∈ (⊤ : Subgroup G) := mem_top x
-        rw [hn, mem_bot] at this
-        exact this
-      have hy : y = 1 := by
-        have : y ∈ (⊤ : Subgroup G) := mem_top y
-        rw [hn, mem_bot] at this
-        exact this
-      rw [hx, hy]
-
-theorem ringChar_eq_three_of_card_nine {E : Type} [Field E] [Fintype E] (h : Fintype.card E = 9) :
-    ringChar E = 3 := by
-  obtain ⟨n, hp, hn⟩ := FiniteField.card E (ringChar E)
-  have hdvd : ringChar E ∣ 9 := by
-    rw [← h, hn]
-    exact dvd_pow_self _ n.ne_zero
-  have h3 : ringChar E ∣ 3 ^ 2 := by norm_num; exact hdvd
-  exact (Nat.prime_dvd_prime_iff_eq hp Nat.prime_three).1 (hp.dvd_of_dvd_pow h3)
 
 theorem noA6Comp_linear {S : Type} [Group S] [Finite S] (r : ℕ) (q : TauCeti.PrimePower)
     (hv : (TauCeti.LieTypeIndex.A r q).Valid) (hq3 : q.p ≠ 3) (hq5 : q.p ≠ 5)
@@ -57,7 +23,7 @@ theorem noA6Comp_linear {S : Type} [Group S] [Finite S] (r : ℕ) (q : TauCeti.P
     e.trans ((CFSG.ClassicalModels.linearCatalogCandidateEquivPSL r q hv).trans
       (LinearCover.projectiveSpecialLinearEquivProjectiveSL (r + 1) _))
   refine NoA6Comp.of_congr e' ?_
-  rw [congr_conj_exc]
+  rw [congr_conj']
   obtain ⟨u, hu⟩ := LinearFlag.proj_surjective (r + 1) (GaloisField q.p q.exponent) (e' s)
   set A : GL (Fin (r + 1)) (GaloisField q.p q.exponent) := Matrix.SpecialLinearGroup.toGL u
     with hAdef
@@ -92,7 +58,7 @@ theorem noA6Comp_linear {S : Type} [Group S] [Finite S] (r : ℕ) (q : TauCeti.P
   · obtain ⟨rfl, h4⟩ := hsmall
     have : Group.IsSolvable (Matrix.SpecialLinearGroup (Fin 2) E) :=
       isSolvable_specialLinear_two_of_card_le_three (by rw [Nat.card_eq_fintype_card]; omega)
-    exact not_isSolvable_of_isQuasisimple_k324 hK.2.2 (Group.isSolvable_of_surjective hf)
+    exact ClassicalInvolution.not_isSolvable_of_open_isQuasisimple hK.2.2 (Group.isSolvable_of_surjective hf)
   · have hLF := slFactorFacts_holds E m hm (fun h2 => by
       by_contra h4
       exact hsmall ⟨h2, by omega⟩)
@@ -143,7 +109,7 @@ theorem noA6Comp_unitary {S : Type} [Group S] [Finite S] (r : ℕ) (q : TauCeti.
   let e' : S ≃* primeFormP h (idGram K (r + 1)) :=
     (eT.trans (unitaryPSUEquiv h (by omega)).symm).trans eP.symm
   refine NoA6Comp.of_congr e' ?_
-  rw [congr_conj_exc]
+  rw [congr_conj']
   obtain ⟨u, hu⟩ := QuotientGroup.mk_surjective (e' s)
   rw [← hu]
   exact noA6Comp_primeFormP h hq3 hq5 u (by rw [hu, MulEquiv.orderOf_eq, hso])
@@ -155,7 +121,7 @@ theorem noA6Comp_B2 {S : Type} [Group S] [Finite S] (q : TauCeti.PrimePower)
   obtain ⟨⟨hℓ, hf, -, hne⟩, K, _, _, hK, ⟨e'⟩⟩ :=
     CFSG.QuasithinUnique.SQTK.statedClassicalModel_typeB2 q hv e
   refine NoA6Comp.of_congr e' ?_
-  rw [congr_conj_exc]
+  rw [congr_conj']
   have ht : (e' s) ^ 5 = 1 := by rw [← map_pow, ← hso, pow_orderOf_eq_one, map_one]
   obtain ⟨x, hx, hxp⟩ := LieSemisimple.exists_proj_eq_pow_eq_one_sp (by norm_num) Nat.prime_five
     (by norm_num) ht

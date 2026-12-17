@@ -8,6 +8,7 @@ import CFSG.LocalAnalysis.QuasithinUnique.CharTwoInheritance
 import CFSG.ClassicalGroups.PCoreSection
 import CFSG.GroupTheory.PCore.OpenTransport
 import CFSG.Quasithin.Recognition.St84.Gen.AmalVertexLocal
+import CFSG.Shared.Open.LocalVocabulary_7
 
 public section
 
@@ -310,7 +311,7 @@ theorem U4qLocalData.exists_pCoreOf_right_inv_mul_mem (hH : Hyp111 L1 L2 S)
   have hQ2L1 : pCoreOf 2 L2 ≤ L1 := hH.pCoreOf_le_right.trans hSL1
   have hmemker : ∀ y : ↥L1, α y = 1 ↔ (y : G) ∈ pCoreOf 2 L1 := by
     intro y
-    rw [CFSG.mem_openPCoreOf_iff, ← hker, MonoidHom.mem_ker]
+    rw [RankThree.PartTwo.Sec17.PropU.pu_mem_pCoreOf_iff, ← hker, MonoidHom.mem_ker]
   let ψ : ↥(pCoreOf 2 L2) →* SL(2, F) := α.comp (Subgroup.inclusion hQ2L1)
   let A : Subgroup SL(2, F) := (S.subgroupOf L1).map α
   have hA2 : IsPGroup 2 A := by
@@ -370,12 +371,6 @@ theorem U4qLocalData.commutator_inf_mem_centerOf (hH : Hyp111 L1 L2 S)
   rw [hcalc, hcz, hcu]
   simpa using hz
 
-private theorem charTwo_vertex_left (hH : Hyp111 L1 L2 S) : CharTwo L1 := by
-  have hle : L1 ≤ L1 ⊔ S ⊔ borelOf L2 S := le_sup_left.trans le_sup_left
-  refine CharTwo.of_normal hH.h1.charTwo hle ?_
-  rw [Subgroup.normal_subgroupOf_iff_le_normalizer hle]
-  exact sup_le (sup_le Subgroup.le_normalizer hH.h1.normalizes) hH.h1.borel_le
-
 theorem U4qLocalData.exists_coordLeft (hH : Hyp111 L1 L2 S) (hD : U4qLocalData L1 L2 S f)
     (hS : Nat.card S = 2 ^ (6 * f)) :
     ∃ (F : Type) (_ : Field F) (_ : Fintype F), Nonempty (U4qCoordLeft L1 L2 S f F) := by
@@ -396,7 +391,7 @@ theorem U4qLocalData.exists_coordLeft (hH : Hyp111 L1 L2 S) (hD : U4qLocalData L
   have hαsurj : Function.Surjective α := (MulAut.conj X).surjective.comp hα₀
   have hα1 : ∀ y : ↥L1, α y = 1 ↔ (y : G) ∈ pCoreOf 2 L1 := by
     intro y
-    rw [hαapp, CFSG.mem_openPCoreOf_iff, ← hker₀, MonoidHom.mem_ker]
+    rw [hαapp, RankThree.PartTwo.Sec17.PropU.pu_mem_pCoreOf_iff, ← hker₀, MonoidHom.mem_ker]
     constructor
     · intro h
       calc α₀ y = X⁻¹ * (X * α₀ y * X⁻¹) * X := by group
@@ -572,7 +567,7 @@ theorem U4qLocalData.exists_coordRight (hH : Hyp111 L1 L2 S) (hD : U4qLocalData 
   have hαsurj : Function.Surjective α := (MulAut.conj X).surjective.comp hα₀
   have hα1 : ∀ y : ↥L2, α y = 1 ↔ (y : G) ∈ pCoreOf 2 L2 := by
     intro y
-    rw [hαapp, CFSG.mem_openPCoreOf_iff, ← hker₀, MonoidHom.mem_ker]
+    rw [hαapp, RankThree.PartTwo.Sec17.PropU.pu_mem_pCoreOf_iff, ← hker₀, MonoidHom.mem_ker]
     constructor
     · intro h
       calc α₀ y = X⁻¹ * (X * α₀ y * X⁻¹) * X := by group
@@ -693,7 +688,7 @@ theorem U4qLocalData.exists_coordRight (hH : Hyp111 L1 L2 S) (hD : U4qLocalData 
         have h := hcomm y (hH.pCoreOf_le_left hy)
         calc y * (u : G) = y * u * y⁻¹ * y := by group
           _ = u * y := by rw [h]
-      exact ⟨charTwo_vertex_left hH ⟨huL1, huC⟩, huC⟩
+      exact ⟨Hyp111.charTwo_left hH ⟨huL1, huC⟩, huC⟩
   have hfwd : ∀ u : ↥(pCoreOf 2 L2), (u : G) ∈ pCoreOf 2 L1 →
       Multiplicative.toAdd (β u) 1 1 = 0 := by
     intro u hu1

@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Quasithin.MS93.S4A431D
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -251,7 +252,7 @@ theorem relIndex_zh_zm {F : Type} [Field F] [Fintype F] {φ : ↥M →* ↥(Stat
   have hcard : Nat.card ↥(ZH (puAmalgam h.le) β ⊓ Uloc h.le L α) = Nat.card F ^ 2 := by
     rw [zh_inf_uloc h hfull hα hαβ, card_inf_centralizer_eq hψ hQs,
       Module.natCard_eq_pow_finrank (K := F), hF2]
-  have hmul := relIndex_mul_card_inf (ZH (puAmalgam h.le) β) (Uloc h.le L α)
+  have hmul := Subgroup.relIndex_mul_card (ZH (puAmalgam h.le) β) (Uloc h.le L α)
   rw [hcard, card_eq_of_natural hψ] at hmul
   have hpos : 0 < Nat.card F ^ 2 := by positivity
   exact Nat.eq_of_mul_eq_mul_right hpos (by rw [hmul]; ring)
@@ -276,7 +277,7 @@ theorem exists_mem_toSL3_ne_one (hb : 2 < critDist (puAmalgam h.le))
   have hPn : stab (puAmalgam h.le) α ≤ Subgroup.normalizer
       ((⁅Vv (puAmalgam h.le) α, stab (puAmalgam h.le) α⁆ ⊔ ZM (puAmalgam h.le) α :
         Subgroup _) : Set _) :=
-    (le_inf (le_normalizer_commutator hVn Subgroup.le_normalizer) hZn).trans
+    (le_inf (CFSG.le_normalizer_commutator_of hVn Subgroup.le_normalizer) hZn).trans
       (Subgroup.inf_normalizer_le_normalizer_sup _ _)
   have hKB : ⁅Vv (puAmalgam h.le) α, Qv (puAmalgam h.le) α⁆ ⊔ ZM (puAmalgam h.le) α ≤
       Bloc h.le L α := hPiB ▸ inf_le_right
@@ -334,7 +335,7 @@ theorem le_relIndex_vv_of_isC1_bloc (hb : 2 < critDist (puAmalgam h.le))
   have hPn : stab (puAmalgam h.le) α ≤ Subgroup.normalizer
       ((⁅Vv (puAmalgam h.le) α, stab (puAmalgam h.le) α⁆ ⊔ ZM (puAmalgam h.le) α :
         Subgroup _) : Set _) :=
-    (le_inf (le_normalizer_commutator hVn Subgroup.le_normalizer) hZn).trans
+    (le_inf (CFSG.le_normalizer_commutator_of hVn Subgroup.le_normalizer) hZn).trans
       (Subgroup.inf_normalizer_le_normalizer_sup _ _)
   have hPV : ⁅Vv (puAmalgam h.le) α, stab (puAmalgam h.le) α⁆ ⊔ ZM (puAmalgam h.le) α ≤
       Vv _ α := sup_le (Subgroup.le_normalizer_iff_commutator_le_left.mp hVn) (zm_le_vv h hα)
@@ -386,14 +387,14 @@ theorem le_relIndex_vv_of_isC1_bloc (hb : 2 < critDist (puAmalgam h.le))
       refine eq_one_of_mulVec_eq_self fun v => ?_
       have : ((Matrix.toLin' ((g₀ : SL3 F') : Matrix (Fin 3) (Fin 3) F') - LinearMap.id :
           (Fin 3 → F') →ₗ[F'] (Fin 3 → F')) v) ∈ W := ⟨v, rfl⟩
-      rw [hbot, Submodule.mem_bot, LinearMap.sub_apply, Matrix.toLin'_apply, LinearMap.id_apply,
+      rw [hbot, Submodule.mem_bot, LinearMap.sub_apply, Matrix.toLin'_apply', Matrix.mulVecLin_apply, LinearMap.id_apply,
         sub_eq_zero] at this
       exact this
     have hmem : ∀ w ∈ W, Multiplicative.ofAdd w ∈ f.range := by
       rintro _ ⟨v, rfl⟩
       obtain ⟨p, hp⟩ := secVec_surjective hnat v
       refine ⟨p, ?_⟩
-      rw [hf, hp, LinearMap.sub_apply, Matrix.toLin'_apply, LinearMap.id_apply]
+      rw [hf, hp, LinearMap.sub_apply, Matrix.toLin'_apply', Matrix.mulVecLin_apply, LinearMap.id_apply]
     calc Nat.card F' ≤ Nat.card ↥W := card_le_of_ne_bot hWne
       _ ≤ Nat.card f.range :=
         Nat.card_le_card_of_injective (fun w : ↥W => (⟨_, hmem w w.2⟩ : ↥f.range))
@@ -625,7 +626,7 @@ theorem relIndex_qv_qv_le {F : Type} [Field F] [Fintype F] {φ : ↥M →* ↥(S
         (zm_le_centralizer_qv _ h20 hα (uloc_le_zm h hfull hα hu)) x hx).symm
   have h1 := card_natImage_mul hψ hQs
   rw [hker] at h1
-  have h2 := relIndex_mul_card_inf (Qv (puAmalgam h.le) α) (Qv (puAmalgam h.le) β)
+  have h2 := Subgroup.relIndex_mul_card (Qv (puAmalgam h.le) α) (Qv (puAmalgam h.le) β)
   rw [inf_of_le_left hQQ] at h2
   have hfα : Finite ↥(Qv (puAmalgam h.le) α) :=
     Finite.of_injective _ (Subgroup.inclusion_injective hQQ)
@@ -652,7 +653,7 @@ theorem relIndex_qv_qv_le {F : Type} [Field F] [Fintype F] {φ : ↥M →* ↥(S
       ((zloc_le_centralizer_stab h hfull hα).trans (Subgroup.centralizer_le
         ((uloc_le_zm h hfull hα).trans ((zm_le_qv_self _ hα hb0).trans (qv_le_stab _ α)))))
       (uloc_inf_zloc h hfull α)] at hrel
-    have hmul := relIndex_mul_card_inf (ZH (puAmalgam h.le) β) (Uloc h.le L α)
+    have hmul := Subgroup.relIndex_mul_card (ZH (puAmalgam h.le) β) (Uloc h.le L α)
     rw [hrel, card_eq_of_natural hψ] at hmul
     have hqpos : 0 < Nat.card F := Nat.card_pos
     have : Nat.card F * Nat.card ↥(ZH (puAmalgam h.le) β ⊓ Uloc h.le L α) =

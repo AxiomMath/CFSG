@@ -7,7 +7,6 @@ public import CFSG.Blueprint.OddStandardExact
 public import CFSG.Blueprint.RecognitionDefs
 public import CFSG.CGT.Timmesfeld75.L2Pair
 public import CFSG.CGT.Timmesfeld75.ListWCBasic
-public import CFSG.ClassicalGroups
 public import CFSG.GroupTheory.LocalCores.Fitting
 public import CFSG.LieType.BorelTits.CompleteFlag
 public import CFSG.LieType.Universal.SpinOmega.Range
@@ -23,6 +22,9 @@ public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Standard
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.TypesCplxConj
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.TypesOmegaConj
 public import TauCeti.LinearAlgebra.QuadraticForm.Witt.Decomposition
+public import CFSG.ClassicalGroups.SpecialLinear.InvolutionTransvectionClass
+public import CFSG.ClassicalGroups.SpecialLinear.TransvectionConjugacy
+public import CFSG.ClassicalGroups.Symplectic.Perfect
 
 public section
 

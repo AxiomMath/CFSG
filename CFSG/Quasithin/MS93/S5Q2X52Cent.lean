@@ -4,6 +4,7 @@ public import CFSG.Quasithin.MS93.S5Q2X52Sp
 public import CFSG.Quasithin.MS93.S5Q2X52Coc
 public import CFSG.Quasithin.MS93.S33XMain
 public import CFSG.Quasithin.MS93.S5BStmt
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
 
 public noncomputable section
 
@@ -26,7 +27,7 @@ theorem relIndex_centralizer_eq {K : Subgroup G} (hKM : K ≤ M)
     (hodd : ¬ S5.imSp a K ≤ commutator (MSP.Sp4 F)) :
     (Subgroup.centralizer (K : Set G)).relIndex (Zq M L) =
       (Subgroup.centralizer (M : Set G)).relIndex (Zq M L) := by
-  obtain ⟨g, hg, hgc⟩ := IsConcreteLE.not_le_iff_exists.1 hodd
+  obtain ⟨g, hg, hgc⟩ := not_le_iff_exists_mem_notMem.1 hodd
   obtain ⟨⟨j, hjM⟩, hjK, rfl⟩ := hg
   have he := inf_centralizer_eq_of_not_mem h hd hKM (Subgroup.mem_subgroupOf.1 hjK) hgc
   rw [← Subgroup.inf_relIndex_right, inf_comm, he, inf_comm, Subgroup.inf_relIndex_right]
@@ -64,7 +65,7 @@ theorem card_commutator_eq :
           (Subgroup.mem_normalizer_iff.1 (hZn σ.2) _).1 c₂.2
         have hc : (c₁ : G)⁻¹ * ((σ : G) * c₂ * (σ : G)⁻¹ * (c₂ : G)⁻¹) =
             ((σ : G) * c₂ * (σ : G)⁻¹ * (c₂ : G)⁻¹) * (c₁ : G)⁻¹ :=
-          S5Q2.mul_comm_of_mem_Xq (inv_mem c₁.2).1 (hσZ _ c₂.2).1
+          S33.xq_comm (inv_mem c₁.2).1 (hσZ _ c₂.2).1
         calc (σ : G) * (c₁ * c₂) * (σ : G)⁻¹ * ((c₁ : G) * c₂)⁻¹
             = (σ : G) * c₁ * (σ : G)⁻¹ *
                 (((σ : G) * c₂ * (σ : G)⁻¹ * (c₂ : G)⁻¹) * (c₁ : G)⁻¹) := by group
@@ -120,7 +121,7 @@ theorem card_commutator_eq :
         refine ⟨f ⟨c⁻¹, inv_mem hc⟩, ⟨_, rfl⟩, ?_⟩
         show (σ : G) * c⁻¹ * (σ : G)⁻¹ * (c⁻¹)⁻¹ = ⁅c, m⁆
         have hcomm : (σ : G) * c⁻¹ * (σ : G)⁻¹ * c = c * ((σ : G) * c⁻¹ * (σ : G)⁻¹) :=
-          (S5Q2.mul_comm_of_mem_Xq hc.1
+          (S33.xq_comm hc.1
             ((Subgroup.mem_normalizer_iff.1 (hZn σ.2) _).1 (inv_mem hc)).1).symm
         rw [inv_inv, hcomm, ← he, commutatorElement_def]
         group
@@ -270,7 +271,7 @@ theorem crit_facts {β : Vtx (puAmalgam h.le)} (hc : IsCritical _ (baseA _) β) 
   have hadj := adj_geo_one_of_isCritical _ hb hc
   have hc' := ms22_iii _ h20 hb hC hc
   refine ⟨hle.trans (qv_le_stab_of_adj _ hadj.symm),
-    (isPGroup_qv _ h20 ((isMVtx_iff_of_adj _ hadj).1 (isMVtx_baseA _))).to_le hle,
+    (isPGroup_qv _ h20 ((isMVtx_iff_of_adj _ hadj).1 (PU.isMVtx_baseA _))).to_le hle,
     (xm_le_qv_geo_one _ h20 hb hC hc').trans
       (qv_le_stab_of_adj _ (adj_geo_one_of_isCritical _ hb hc').symm),
     fun hle' => hc'.2.2 ((zm_le_xm _ h20 hb (hc.isMVtx_right _ h20)).trans hle')⟩
@@ -301,7 +302,7 @@ theorem crit_image {k : ℕ} (hd : S5.IsSp4Data M T L k F a) {β : Vtx (puAmalga
     · intro x hx y hy
       obtain ⟨m, hm, rfl⟩ := (S33.mem_pre_iff' h.le).1 hx
       obtain ⟨m', hm', rfl⟩ := (S33.mem_pre_iff' h.le).1 hy
-      have hc := (isMulCommutative_subgroup_iff.mp (isElemAbelian_xm _ β).1) _ hm _ hm'
+      have hc := (wsup_isMulCommutative_iff.mp (isElemAbelian_xm _ β).1) _ hm _ hm'
       have : m * m' = m' * m :=
         (puAmalgam h.le).ofA_injective (by rw [map_mul, map_mul]; exact hc)
       exact congrArg Subtype.val this
@@ -362,7 +363,7 @@ theorem zq_le_centralizer_of_ne (h : PUHyp M T L) (hd : S5.IsSp4Data M T L 1 F a
     (hXL : ⁅Xq M, L⁆ ≤ Uq M T L)
     (hne : Xq M ≠ Uq M T L ⊔ Zq M L) : Zq M L ≤ Subgroup.centralizer (M : Set G) := by
   by_contra hC
-  obtain ⟨α', hc, -⟩ := exists_isCritical_geo _ h.hyp20 h.critDist_pos (isMVtx_baseA _)
+  obtain ⟨α', hc, -⟩ := exists_isCritical_geo _ h.hyp20 h.critDist_pos (PU.isMVtx_baseA _)
     (adj_baseA_baseB (puAmalgam h.le))
   obtain ⟨μ, hcμ, e2, e3⟩ := exists_partner h hc
   obtain ⟨hE2, hq, hE1, hidx, hcard⟩ := crit_image h hd hc
@@ -428,7 +429,7 @@ theorem vIm_qv_baseB_ne_qPoint (h : PUHyp M T L) (hd : S5.IsSp4Data M T L 1 F a)
     rw [Nat.card_eq_fintype_card]
     simpa using hd.card_eq
   intro heq
-  obtain ⟨α', hc, hgeo⟩ := exists_isCritical_geo _ h.hyp20 h.critDist_pos (isMVtx_baseA _)
+  obtain ⟨α', hc, hgeo⟩ := exists_isCritical_geo _ h.hyp20 h.critDist_pos (PU.isMVtx_baseA _)
     (adj_baseA_baseB (puAmalgam h.le))
   have hXQ : XM (puAmalgam h.le) α' ≤ Qv _ (baseB _) :=
     hgeo ▸ xm_le_qv_geo_one _ h.hyp20 h.critDist_pos h.centHyp hc

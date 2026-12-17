@@ -30,7 +30,7 @@ theorem two_le_pRank_three_of_isSL3_or_isSU3 {G : Type} [Group G] [Finite G] {X 
 theorem r873M3_of_r873 {G : Type} [Group G] [Finite G] {D : Data G} (h : R873 D) : R873M3 D :=
   fun L X H hmin => two_le_pRank_three_of_isSL3_or_isSU3 (h L X H hmin).1
 
-private theorem mem_uniqueSet_of_isSubnormal_of_mem {G : Type} [Group G] [Finite G]
+public theorem mem_uniqueSet_of_isSubnormal_of_mem {G : Type} [Group G] [Finite G]
     {M : Subgroup G} (hmax : rankThreeIsMaxTwoLocal M) :
     ∀ {A B : Subgroup G}, CFSG.Open.IsSubnormal A B →
       A ∈ CFSG.LocalAnalysis.RankThreeUC.uniqueSet M →

@@ -5,6 +5,7 @@ public import CFSG.LocalAnalysis.OddStandard.HigherRank.YamadaG23.Y6F4AQ
 public import CFSG.Open.StandardComponentRecognitionMilestoneDefs
 public import CFSG.SignalizerFunctorTheorem.Nonsolvable.SolComponent.Radical
 public import CFSG.LocalAnalysis.PreuniquenessRankFour.Nongeneration
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -13,16 +14,6 @@ namespace CFSG.OddStandard.HigherRank.YamadaG23
 open Subgroup
 
 variable {Y : Type*} [Group Y] [Finite Y]
-
-private lemma y6f4a_zpowers_eq_one_or_self_of_orderOf {G : Type*} [Group G] {t : G}
-    (ht : orderOf t = 2) : ∀ x ∈ zpowers t, x = 1 ∨ x = t := by
-  intro x hx
-  rw [Subgroup.mem_zpowers_iff] at hx
-  obtain ⟨k, rfl⟩ := hx
-  rw [← zpow_mod_orderOf t k, ht, Nat.cast_ofNat]
-  rcases Int.emod_two_eq_zero_or_one k with h | h
-  · left; rw [h, zpow_zero]
-  · right; rw [h, zpow_one]
 
 theorem y6f4a_solvableRadical_eq_bot (hO : CFSG.Open.standardComponentOddCore Y = ⊥)
     (h2 : ∀ Q : Subgroup Y, Q.Normal → IsPGroup 2 Q → Q = ⊥) :
@@ -208,7 +199,7 @@ theorem y6f4a_normal_two_eq_bot {τ : Y} (hτ : orderOf τ = 2) {J : Subgroup Y}
   have hτQ : τ ∈ Q := by
     obtain ⟨p, hpne⟩ := Subgroup.ne_bot_iff_exists_ne_one.mp hPne
     have hpz : (p : Y) ∈ zpowers τ := hPz p.2
-    rcases y6f4a_zpowers_eq_one_or_self_of_orderOf hτ (p : Y) hpz with h | h
+    rcases zpowers_eq_one_or_self_of_orderOf hτ (p : Y) hpz with h | h
     · exact absurd (Subtype.ext h) hpne
     · rw [← h]
       exact (Subgroup.mem_inf.mp p.2).1
@@ -231,7 +222,7 @@ theorem y6f4a_normal_two_eq_bot {τ : Y} (hτ : orderOf τ = 2) {J : Subgroup Y}
     apply hτ1
     have := congrArg (fun w => y⁻¹ * w * y) h
     simpa [mul_assoc] using this
-  rcases y6f4a_zpowers_eq_one_or_self_of_orderOf hτ (y * τ * y⁻¹) hy with h | h
+  rcases zpowers_eq_one_or_self_of_orderOf hτ (y * τ * y⁻¹) hy with h | h
   · exact absurd h hyne
   · calc y * τ = (y * τ * y⁻¹) * y := by group
       _ = τ * y := by rw [h]

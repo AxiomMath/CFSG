@@ -8,6 +8,8 @@ public import CFSG.ClassicalInvolution.Q3.Q3TIYComp
 public import CFSG.ClassicalInvolution.Q3.Q3TY6
 public import CFSG.ClassicalInvolution.Q3.Q3VF4Row
 public import CFSG.LieType.Chevalley.E7SupportedBruhat
+import CFSG.Mathlib.GroupTheory.IsPerfect
+import CFSG.Mathlib.Order.Hom.PowersetCard
 
 public section
 
@@ -136,7 +138,7 @@ theorem isCoatom_conjStabilizer3 {𝓕 : Set (Subgroup (spinGroup Q))} (c : Pair
   classical
   have := c.perfect
   have hker := ker_spinAction_le_center Q
-  have h2 : (2 : F) ≠ 0 := two_ne_zero_of_odd_card c.hodd
+  have h2 : (2 : F) ≠ 0 := nb_two_ne_zero_of_odd_card c.hodd
   have hR3 : Pow3 R := c.hpow3 R hd.mem
   have hR'3 : Pow3 R' := c.hpow3 R' hd.mem'
   have huniq : R.map (spinAction Q) = R'.map (spinAction Q) → R = R' := fun h =>
@@ -173,7 +175,7 @@ theorem isCoatom_conjStabilizer3 {𝓕 : Set (Subgroup (spinGroup Q))} (c : Pair
       pA_of_mem (e₁_mem_wPlane fr), pA_of_mem_perp ha, fr.polar_f₁_e₁] at h0
     simp at h0
     exact ha0 h0
-  · obtain ⟨h, hhM, hhN⟩ := IsConcreteLE.exists_of_lt hM
+  · obtain ⟨h, hhM, hhN⟩ := exists_mem_notMem_of_lt hM
     have hhE : spinAction Q h ∈ elementaryGroup Q := by
       rw [← c.hrange]
       exact ⟨h, rfl⟩
@@ -199,7 +201,7 @@ theorem isCoatom_conjStabilizer3 {𝓕 : Set (Subgroup (spinGroup Q))} (c : Pair
       obtain ⟨m, hm, hmk⟩ := hEle hk
       refine Subgroup.mem_sup_of_normal_right.mpr ⟨m, hm, m⁻¹ * k, hker ?_, mul_inv_cancel_left m k⟩
       rw [MonoidHom.mem_ker, map_mul, map_inv, hmk, inv_mul_cancel]
-    exact eq_top_of_sup_center_eq_top_of_isPerfect' hsup
+    exact eq_top_of_sup_center_eq_top_of_perfect hsup
 
 end Coatom
 
@@ -220,7 +222,7 @@ theorem pairCtx3_odd3 :
   have hY := Q3W.yData3_odd hm hadm
   have h2 : (2 : 𝔽₃) ≠ 0 := two_ne_zero_gf3
   have hdim := Gaps.finrank_odd 3 1 3
-  exact ⟨odd_gf3, nondegenerate_polarBilin_quadOdd 3 _ h2, range_spinAction_quadOdd h2 hm,
+  exact ⟨Quasithin.Ch3E213M.OLB.odd_card_gf3, nondegenerate_polarBilin_quadOdd 3 _ h2, range_spinAction_quadOdd h2 hm,
     isPerfect_spinGroup_quadOdd h2 hm, centerScalar_quadOdd h2 hm, by omega,
     fun F₁ F₂ h => hproj_odd F₁ F₂ h, cq.cop, cq.map_mem, cq.pow3, hY.central⟩
 
@@ -231,7 +233,7 @@ theorem pairCtx3_minus4 : PairCtx3 (quadMinus 4 𝔽₃ (minusCoeffs 3 1).1 (min
   have cq := centralQuot3_minus hadm
   have hY := Q3W.yData3_minus (le_refl 4) hadm
   have hdim := Gaps.finrank_minus 3 1 4 (by omega)
-  exact ⟨odd_gf3, nondegenerate_polarBilin_quadMinus_of_finite 4 _ hirr,
+  exact ⟨Quasithin.Ch3E213M.OLB.odd_card_gf3, nondegenerate_polarBilin_quadMinus_of_finite 4 _ hirr,
     range_spinAction_quadMinus (le_refl 4) hirr, isPerfect_spinGroup_quadMinus (le_refl 4) hirr,
     centerScalar_quadMinus (le_refl 4) hirr, by omega,
     fun F₁ F₂ h => hproj_minus hirr (le_refl 4) F₁ F₂ h, cq.cop, cq.map_mem, cq.pow3,
@@ -252,7 +254,7 @@ theorem twinPairMax3_odd3 : TwinPairMax3 .POmegaOdd 3 := by
     exact isCoatom_conjStabilizer3 pairCtx3_odd3 (fun fr => by have := hperp fr; omega)
       (fun fr H hH hHE hh => by
         obtain ⟨h, hhH, hhW⟩ := hh
-        exact elementaryGroup_le_of_not_maps odd_gf3 pairCtx3_odd3.hQ fr hH hHE
+        exact elementaryGroup_le_of_not_maps Quasithin.Ch3E213M.OLB.odd_card_gf3 pairCtx3_odd3.hQ fr hH hHE
           (by have := hperp fr; omega) (Or.inl (by have := hperp fr; omega)) hhH hhW)
       (pairData3_of_datum hd)
   intro R R' x x' hd
@@ -271,7 +273,7 @@ theorem twinPairMax3_minus4 : TwinPairMax3 .POmegaMinus 4 := by
   exact isCoatom_conjStabilizer3 pairCtx3_minus4 (fun fr => by have := hperp fr; omega)
     (fun fr H hH hHE hh => by
       obtain ⟨h, hhH, hhW⟩ := hh
-      exact elementaryGroup_le_of_not_maps odd_gf3 pairCtx3_minus4.hQ fr hH hHE
+      exact elementaryGroup_le_of_not_maps Quasithin.Ch3E213M.OLB.odd_card_gf3 pairCtx3_minus4.hQ fr hH hHE
         (by have := hperp fr; omega)
         (Or.inr (noTotSing_of_not_isPlusType hP hdim fr)) hhH hhW)
     (pairData3_of_datum hd)

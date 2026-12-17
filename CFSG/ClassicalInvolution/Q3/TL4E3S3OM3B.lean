@@ -1,6 +1,7 @@
 module
 
 public import CFSG.ClassicalInvolution.Q3.TL4OrthQ8
+import CFSG.Mathlib.Order.Hom.PowersetCard
 
 public section
 
@@ -23,7 +24,7 @@ theorem twin_cases [Finite K] [FiniteDimensional K V] (hK : Nat.card K = 3)
     conjSub q A = frameMember θ F.swap ∨
       ∃ F' : Frame Q, conjSub q A = frameMember θ F' ∧ ∀ v, F'.La (-1) v = -F.La (-1) v := by
   have : Nontrivial V := Module.nontrivial_of_finrank_pos (R := K) (by omega)
-  have h2 := two_ne_zero' hK
+  have h2 := CFSG.two_ne_zero_of_card_three hK
   obtain ⟨q', rfl⟩ := hθ q
   have hO := orthDerived_le q'.2
   set F' := F.map hO with hF'

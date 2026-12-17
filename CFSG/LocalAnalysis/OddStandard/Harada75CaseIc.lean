@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.OddStandard.Harada75Basic
 public import CFSG.LocalAnalysis.OddStandard.Harada75Rank
+import CFSG.Shared.Mathlib.GroupTheory.Index_4
 
 public section
 

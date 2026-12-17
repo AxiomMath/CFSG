@@ -16,11 +16,6 @@ open scoped commutatorElement Pointwise
 variable {G : Type} [Group G] [Finite G]
 
 omit [Finite G] in
-private theorem isPGroup_of_isElemAbelian {V : Subgroup G} (hV : IsElemAbelian 2 V) :
-    IsPGroup 2 V :=
-  fun x => ⟨1, Subtype.ext (by simpa using hV.2 x x.2)⟩
-
-omit [Finite G] in
 private theorem wSub_eq_of_barSub_eq {V₀ V L L' : Subgroup G} (hV : IsElemAbelian 2 V)
     (h : barSub V₀ V hV L = barSub V₀ V hV L') :
     wSub V₀ V hV L = wSub V₀ V hV L' := by
@@ -41,10 +36,10 @@ theorem s1667_card_wSub (D : Data G) {V₀ V L : Subgroup G} {hV : IsElemAbelian
     exact h
   calc Nat.card (wSub V₀ V hV L)
       = 2 ^ mSub (wSub V₀ V hV L) :=
-        card_eq_two_pow_mSub ((isPGroup_of_isElemAbelian hV).to_le hWV)
+        card_eq_two_pow_mSub ((WeakClosure81.b12_TwelveSubgroup_isPGroup_of_isElemAbelian hV).to_le hWV)
     _ = 2 ^ (2 + mSub V₀) := by rw [hmSub]
     _ = 4 * Nat.card V₀ := by
-        rw [pow_add, pow_two, ← card_eq_two_pow_mSub (isPGroup_of_isElemAbelian hpf.elemAbelian₀)]
+        rw [pow_add, pow_two, ← card_eq_two_pow_mSub (WeakClosure81.b12_TwelveSubgroup_isPGroup_of_isElemAbelian hpf.elemAbelian₀)]
         ring
 
 theorem s1667_inf_conj_eq (D : Data G) {V₀ V L : Subgroup G} {hV : IsElemAbelian 2 V}
@@ -80,7 +75,7 @@ theorem s1667_inf_conj_eq (D : Data G) {V₀ V L : Subgroup G} {hV : IsElemAbeli
     have hoddK : Odd (Nat.card (barSub V₀ V hV (conjSubgroup L x))) := by
       rw [hcardK]
       norm_num
-    have hbot := commV_inf_fixV_eq_bot_of_odd_card (s15_Infra_vtil_sq_eq_one V₀ V hV)
+    have hbot := commV_inf_fixV_eq_bot_of_odd_card (s15_LP_vtil_sq_eq_one V₀ V hV)
       (barSub V₀ V hV (conjSubgroup L x)) hoddK
     rw [commV_eq_commSub] at hbot
     have hqbot : mkTil V₀ V hV (IntMod.mk hV ⟨v, hvV⟩) ∈
@@ -203,11 +198,11 @@ theorem s1667_card_eq (D : Data G) (h1217 : R1217 D) {V₀ V L : Subgroup G}
       group
     rw [hab]
     exact hb
-  have hmain := CFSG.LocalAnalysis.EvenBN.Tits.N.card_sup_mul_card_inf'
-    (H := wSub V₀ V hV L) (N := conjSubgroup (wSub V₀ V hV L) x) hnorm
+  have hmain := EvenSmallLie.UnitarySix.YamadaEnd.card_sup_mul_card_inf
+    (A := wSub V₀ V hV L) (B := conjSubgroup (wSub V₀ V hV L) x) hnorm
   rw [s1667_sup_conj_eq D h1217 hS hc hxM hxn,
       s1667_inf_conj_eq D hS hc hxM hxn,
-      E3.card_conjSubgroup (wSub V₀ V hV L) x,
+      S153E.card_conjSubgroup153 (wSub V₀ V hV L) x,
       s1667_card_wSub D hS hc] at hmain
   have hpos : 0 < Nat.card V₀ := by
     have : Nonempty ↥V₀ := ⟨1, V₀.one_mem⟩

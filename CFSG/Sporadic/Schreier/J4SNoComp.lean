@@ -2,6 +2,7 @@ module
 
 public import CFSG.Sporadic.Schreier.J4SNoCompLocal
 public import CFSG.LocalAnalysis.ComponentClassification.RestrictedSporInputs
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -9,26 +10,12 @@ namespace CFSG.Sporadic.J4Schreier.NoComp
 
 open CFSG CFSG.Sporadic.J4
 
-theorem map_centralizer_singleton {A B : Type*} [Group A] [Group B] (f : A ≃* B) (t : A) :
-    (Subgroup.centralizer ({t} : Set A)).map f.toMonoidHom =
-      Subgroup.centralizer ({f t} : Set B) := by
-  ext y
-  rw [Subgroup.mem_map, Subgroup.mem_centralizer_singleton_iff]
-  constructor
-  · rintro ⟨x, hx, rfl⟩
-    rw [Subgroup.mem_centralizer_singleton_iff] at hx
-    simpa using hx.map f.toMonoidHom
-  · intro hy
-    refine ⟨f.symm y, ?_, by rw [MulEquiv.coe_toMonoidHom, MulEquiv.apply_symm_apply]⟩
-    rw [Subgroup.mem_centralizer_singleton_iff]
-    exact Commute.of_map f.injective (by simpa using hy)
-
 theorem not_isComponent_of_mulEquiv {A Q : Type*} [Group A] [Group Q] (f : A ≃* Q) (t : A)
     (P : Q → Prop) (hP : P (f t))
     (h : ∀ s, P s → ∀ C : Subgroup (Subgroup.centralizer ({s} : Set Q)), ¬ IsComponent C)
     (B : Subgroup (Subgroup.centralizer ({t} : Set A))) : ¬ IsComponent B := fun hB =>
   h (f t) hP _ (CFSG.LocalCores.isComponent_map_mulEquiv
-    ((f.subgroupMap _).trans (MulEquiv.subgroupCongr (map_centralizer_singleton f t))) hB)
+    ((f.subgroupMap _).trans (MulEquiv.subgroupCongr (map_centralizer_singleton_eq f t))) hB)
 
 theorem not_isComponent_centralizer_J
     (s : J) (hs : s = η 1 ∨ s = η 14)

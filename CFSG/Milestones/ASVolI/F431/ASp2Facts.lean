@@ -4,6 +4,8 @@ public import CFSG.Milestones.ASVolI.F431.L39Two
 public import CFSG.Milestones.ASVolI.F431.ASp2
 public import CFSG.Milestones.ASVolI.F431.AInvSpAll
 public import CFSG.Milestones.ASVolI.F431.ATopSp
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.Order.Hom.PowersetCard
 
 public section
 
@@ -30,8 +32,8 @@ theorem burnsideF4m_sp2Facts : burnsideF4m_Sp2Facts := by
   let π : StatedSp 2 K ≃* StatedProj (StatedSp 2 K) :=
     MulEquiv.ofBijective (proj 2 K)
       CFSG.LocalAnalysis.ComponentInitial.UnitaryHigher.proj_bijective_of_charTwo
-  obtain ⟨θ₂, hθ₂⟩ := burnsideF4gSpOne_exists_iso (K := K) hK
-  have hB := burnsideF4gSpOne_borelData θ₂ hθ₂
+  obtain ⟨θ₂, hθ₂⟩ := burnsideF4gSp_exists_iso (K := K) hK
+  have hB := burnsideF4gSp_borelData θ₂ hθ₂
   let Φ : antiSp K ≃* E := θ₂.trans (π.symm.trans Ψ)
   have hΦmap : ∀ (X : Subgroup (antiSp K)) (Y : Subgroup (StatedSp 2 K)),
       X.map θ₂.toMonoidHom = Y.map (proj 2 K) → X.map Φ.toMonoidHom = Y.map θ := by
@@ -65,11 +67,11 @@ theorem burnsideF4m_sp2Facts : burnsideF4m_Sp2Facts := by
       burnsideF4gSpInv_Q2_inf_eq_borel, burnsideF4gSpInv_pCoreOf_borel]
   have hZS : ctr (pCoreOf 2 (M₁ ⊓ M₂)) = (ctr (unipotent 2 K)).map θ := by
     rw [hS]
-    exact burnsideF4j_ctr_map θ hθinj _
+    exact burnsideF4jb_ctr_map θ hθinj _
   have hZ1 : ctr (oPPrime 2 M₁) = (ctr (oPPrime 2 (Q2 K 0))).map θ := by
-    rw [hM₁, burnsideF4d_oPPrime_map θ hθinj, burnsideF4j_ctr_map θ hθinj]
+    rw [hM₁, burnsideF4d_oPPrime_map θ hθinj, burnsideF4jb_ctr_map θ hθinj]
   have hZ2 : ctr (oPPrime 2 M₂) = (burnsideF4gSpInv_Xs K).map θ := by
-    rw [hM₂, burnsideF4d_oPPrime_map θ hθinj, burnsideF4j_ctr_map θ hθinj,
+    rw [hM₂, burnsideF4d_oPPrime_map θ hθinj, burnsideF4jb_ctr_map θ hθinj,
       burnsideF4jb_ctr_oPPrime_Q2_one]
   have hxlZ1 : θ (burnsideF4gSpInv_xl 1) ∈ ctr (oPPrime 2 M₁) := by
     rw [hZ1]
@@ -111,8 +113,8 @@ theorem burnsideF4m_sp2Facts : burnsideF4m_Sp2Facts := by
       exact hu
     obtain ⟨y, hy, rfl⟩ := hu'
     obtain ⟨s, t, rfl⟩ := burnsideF4m_ctr_unipotent hy
-    rcases burnsideF4m_eq_zero_or_one_of_card_two hK1 s with rfl | rfl <;>
-      rcases burnsideF4m_eq_zero_or_one_of_card_two hK1 t with rfl | rfl
+    rcases eq_zero_or_eq_one_of_card hK1 s with rfl | rfl <;>
+      rcases eq_zero_or_eq_one_of_card hK1 t with rfl | rfl
     · exact (hu1 (by rw [burnsideF4gSpInv_xl_zero, burnsideF4gSpInv_xs_zero, one_mul,
         map_one])).elim
     · exact (hu₂ (by rw [burnsideF4gSpInv_xl_zero, one_mul]; exact hxsZ2)).elim
@@ -121,7 +123,7 @@ theorem burnsideF4m_sp2Facts : burnsideF4m_Sp2Facts := by
           ({θ (burnsideF4gSpInv_xl 1 * burnsideF4gSpInv_xs 1)} : Set E) =
           (Subgroup.centralizer ({burnsideF4gSpInv_xl (1 : K) * burnsideF4gSpInv_xs 1} :
             Set (StatedSp 2 K))).map θ :=
-        burnsideF4gSpInv_centralizer_map Ψ _
+        centralizer_map Ψ _
       rw [hc, hM₁, hM₂, ← Subgroup.map_inf_eq _ _ θ hθinj]
       exact Subgroup.map_mono (le_inf burnsideF4m_centralizer_mixed_le_Q0
         burnsideF4m_centralizer_mixed_le)

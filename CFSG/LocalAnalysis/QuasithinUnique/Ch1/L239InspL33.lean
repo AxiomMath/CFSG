@@ -19,9 +19,9 @@ theorem l239L33Overgroups : L239L33Overgroups := by
   have hY₁ : CharTwo Y₁ := by
     have ey : ↥Y ≃* ↥Y₁ := (Subgroup.subgroupOfEquivOfLe hYL).symm.trans
       (Subgroup.equivMapOfInjective _ φ.toMonoidHom φ.injective)
-    exact charTwo_iff_internal.mpr
+    exact Quasithin.F6.charTwo_iff_centralizer_le.mpr
       (CFSG.RankThreeCoreUniqueness.Helpers.self_centralizing_pCore_of_mulEquiv 2 ey
-        (charTwo_iff_internal.mp hY))
+        (Quasithin.F6.charTwo_iff_centralizer_le.mp hY))
   have ht₁2 : φ t' * φ t' = 1 := by rw [← map_mul, ht'2, map_one]
   have ht₁1 : φ t' ≠ 1 := fun h => ht'1 (φ.injective (by rw [h, map_one]))
   have hC₁ : Subgroup.centralizer ({φ t'} : Set L33Insp.S3) ≤ Y₁ := by

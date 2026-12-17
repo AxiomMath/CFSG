@@ -3,40 +3,15 @@ module
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HNRecog.Harada.L27.YData
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HNRecog.Harada.L27.YComponentsB
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HNRecog.Harada.L27.YSwap
+import CFSG.Mathlib.GroupTheory.GroupAction.Basic
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
 
 public section
 
 namespace CFSG.EvenSporadicStandard.HNRecog.Harada.L27
 
 open Subgroup CFSG.Open
-
-private theorem isMulCommutative_of_card_le_four {G : Type*} [Group G] [Finite G]
-    (h : Nat.card G ≤ 4) : IsMulCommutative G := by
-  have hpos : 0 < Nat.card G := Nat.card_pos
-  have hcases : Nat.card G = 1 ∨ Nat.card G = 2 ∨ Nat.card G = 3 ∨ Nat.card G = 4 := by
-    omega
-  rcases hcases with h1 | h2 | h3 | h4
-  · have hs : Subsingleton G := (Nat.card_eq_one_iff_unique.mp h1).1
-    exact IsMulCommutative.of_comm fun a b => Subsingleton.elim _ _
-  · exact (isCyclic_of_prime_card (p := 2) h2).isMulCommutative
-  · exact (isCyclic_of_prime_card (p := 3) h3).isMulCommutative
-  · exact IsPGroup.isMulCommutative_of_card_eq_prime_sq (p := 2) (by rw [h4]; norm_num)
-
-private theorem mem_sup_zpowers_or {Y : Type*} [Group Y] {E : Subgroup Y} [E.Normal] {v : Y}
-    (hv : v * v = 1) {g : Y} (hg : g ∈ E ⊔ Subgroup.zpowers v) :
-    g ∈ E ∨ g * v ∈ E := by
-  rw [Subgroup.mem_sup_of_normal_left] at hg
-  obtain ⟨e, he, z, hz, rfl⟩ := hg
-  obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.mp hz
-  have hk : v ^ k = v ^ (k % 2) :=
-    zpow_eq_zpow_emod' (x := v) k (n := 2) (by rw [pow_two]; exact hv)
-  rcases Int.emod_two_eq_zero_or_one k with h0 | h1
-  · left
-    rw [hk, h0, zpow_zero, mul_one]
-    exact he
-  · right
-    rw [hk, h1, zpow_one, mul_assoc, hv, mul_one]
-    exact he
 
 theorem commutator_mem_of_card_le_four {Y : Type*} [Group Y] [Finite Y] (E : Subgroup Y)
     [E.Normal] (hE : Nat.card E = 3600) (hY : Nat.card Y ≤ 16200) (y v : Y) :
@@ -45,7 +20,7 @@ theorem commutator_mem_of_card_le_four {Y : Type*} [Group Y] [Finite Y] (E : Sub
     have hq := E.card_eq_card_quotient_mul_card_subgroup
     rw [hE] at hq
     omega
-  have : IsMulCommutative (Y ⧸ E) := isMulCommutative_of_card_le_four hcard
+  have : IsMulCommutative (Y ⧸ E) := commutative_of_card_le_four hcard
   apply (QuotientGroup.eq_one_iff (y * v * y⁻¹ * v⁻¹)).mp
   have hcomm : ∀ a b : Y ⧸ E, a * b = b * a := fun a b => IsMulCommutative.is_comm.comm a b
   simp only [QuotientGroup.mk_mul, QuotientGroup.mk_inv]
@@ -106,10 +81,10 @@ theorem index_sup_eq_two {Y : Type} [Group Y] [Finite Y] {P F : Subgroup Y} {v :
   · right
     have hy : y = t * (t⁻¹ * y) := by group
     rw [hy]
-    exact mul_mem (mem_sup_right ht) hgE'
+    exact mul_mem (Subgroup.mem_sup_right ht) hgE'
   · left
     have hy : y * v = t * ((t⁻¹ * y) * v) := by group
     rw [hy]
-    exact mul_mem (mem_sup_right ht) hgvE
+    exact mul_mem (Subgroup.mem_sup_right ht) hgvE
 
 end CFSG.EvenSporadicStandard.HNRecog.Harada.L27

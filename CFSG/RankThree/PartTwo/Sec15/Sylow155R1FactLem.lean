@@ -5,30 +5,11 @@ import CFSG.HardMathSupport.Foote.E27.LieTwo.SylowNormal
 import CFSG.LocalAnalysis.SectionRank.TwoGenerators
 import CFSG.RankThree.PartOne.K1214.PGroupCyclic
 public import CFSG.Open.LocalVocabulary
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
 namespace CFSG.RankThree.PartTwo.Sec15.Sylow155R1
-
-private theorem exists_pow_three_mem_center_of_normal {P : Type*} [Group P] [Finite P]
-    (hP : IsPGroup 3 P) {V : Subgroup P} [V.Normal] (hV : V ≠ ⊥) :
-    ∃ w ∈ V, w ≠ 1 ∧ w ^ 3 = 1 ∧ w ∈ Subgroup.center P := by
-  have : Group.IsNilpotent P := hP.isNilpotent
-  have h1 : V ⊓ Subgroup.center P ≠ ⊥ := Group.IsNilpotent.inf_center_ne_bot_of_normal hV
-  have : Nontrivial ↥(V ⊓ Subgroup.center P) := (Subgroup.nontrivial_iff_ne_bot _).mpr h1
-  obtain ⟨n, hn, hcard⟩ :=
-    (hP.to_subgroup (V ⊓ Subgroup.center P)).nontrivial_iff_card.mp inferInstance
-  have h3 : 3 ∣ Nat.card ↥(V ⊓ Subgroup.center P) := hcard ▸ dvd_pow_self 3 hn.ne'
-  have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
-  obtain ⟨x, hx⟩ := exists_prime_orderOf_dvd_card' 3 h3
-  refine ⟨(x : P), x.2.1, ?_, ?_, x.2.2⟩
-  · intro h
-    have hx1 : x = 1 := Subtype.ext h
-    rw [hx1, orderOf_one] at hx
-    omega
-  · have := pow_orderOf_eq_one x
-    rw [hx] at this
-    simpa using congrArg Subtype.val this
 
 theorem exists_isCyclic_sylow {Q : Type*} [Group Q] [Finite Q] {Y At : Subgroup Q} [Y.Normal]
     (hAt : IsPGroup 3 At) {x : Q} (hxA : x ∈ At) (hxY : x ∈ Y) (hx1 : x ≠ 1) (hx3 : x ^ 3 = 1)
@@ -137,7 +118,7 @@ theorem pRank_top_le_one_of_isCyclic_sylow {Y : Type*} [Group Y] [Finite Y] {p :
 theorem one_le_pRank_top_of_pow_three {Y : Type*} [Group Y] [Finite Y] {u : Y} (hu3 : u ^ 3 = 1)
     (hu1 : u ≠ 1) : 1 ≤ CFSG.Open.pRank 3 (⊤ : Subgroup Y) := by
   exact CFSG.SectionRank.le_pRank (by norm_num) (le_top : Subgroup.zpowers u ≤ ⊤)
-    (CFSG.Open.isElemAbelian_zpowers hu3)
+    (Quasithin.isElemAbelian_zpowers_of_pow_eq_one hu3)
     (by rw [Nat.card_zpowers, orderOf_eq_prime hu3 hu1, pow_one])
 
 end CFSG.RankThree.PartTwo.Sec15.Sylow155R1

@@ -64,7 +64,7 @@ theorem conj_le_centralizer_of_w0 (h : Hyp153 G T Mc M)
     (hg : conjSubgroup (VZ T M) g ≤ M) :
     conjSubgroup (VZ T M) g ≤ Subgroup.centralizer (VZ T M : Set G) := by
   have hP : IsPGroup 2 (conjSubgroup (VZ T M) g) :=
-    E3.isPGroup_conjSubgroup (B2F.isPGroup_of_isElemAbelian h.elemAbelian) g
+    E3.isPGroup_conjSubgroup (G92.isPGroup_two_of_elem h.elemAbelian) g
   have hT' : IsSylowIn 2 T M := h.isSylowTwoOf
   obtain ⟨m, hm, hle⟩ := E3.exists_le_conj_of_isSylowIn hT' hg hP
   have hA : conjSubgroup (VZ T M) (g * m⁻¹) ≤ T := by
@@ -120,7 +120,7 @@ theorem exists_factor_normalizer_R (h : Hyp153 G T Mc M) {m : G} (hm : m ∈ M) 
   have heq : conjSubgroup (T ⊓ Subgroup.centralizer (VZ T M : Set G)) m⁻¹ =
       conjSubgroup (T ⊓ Subgroup.centralizer (VZ T M : Set G)) c :=
     Subgroup.eq_of_le_of_card_ge hle
-      (le_of_eq (by rw [E3.card_conjSubgroup, E3.card_conjSubgroup]))
+      (le_of_eq (by rw [S153E.card_conjSubgroup153, S153E.card_conjSubgroup153]))
   refine ⟨c⁻¹, Subgroup.inv_mem _ hcC, c * m, ⟨M.mul_mem hcC.1 hm, ?_⟩, by group⟩
   refine conjSubgroup_eq_iff_mem_normalizer.1 ?_
   rw [← conjSubgroup_conjSubgroup, ← heq, E3.conjSubgroup_inv_conj]
@@ -151,7 +151,7 @@ theorem isUniqueM_normalizer_R (h : Hyp153 G T Mc M)
     h.isSylowTwoOf.2.1.to_le inf_le_left
   have hloc : IsTwoLocal (Subgroup.normalizer
       ((T ⊓ Subgroup.centralizer (VZ T M : Set G) : Subgroup G) : Set G)) := ⟨_, hR, hR2, rfl⟩
-  obtain ⟨M', hM', hle⟩ := exists_maxTwoLocal_ge hloc
+  obtain ⟨M', hM', hle⟩ := H13.NQBlock.exists_maxTwoLocal_ge_of_isTwoLocal hloc
   have hM'M : M' = M := hX.2 M' ⟨hM', inf_le_right.trans hle⟩
   refine ⟨⟨hX.1.1, hle.trans_eq hM'M⟩, fun M'' hM'' => hX.2 M'' ⟨hM''.1,
     inf_le_right.trans hM''.2⟩⟩
@@ -163,7 +163,7 @@ theorem normalizer_w0_of_w0 (h : Hyp153 G T Mc M)
   have hWR : E3.wClos (VZ T M) 0 T ≤ T ⊓ Subgroup.centralizer (VZ T M : Set G) :=
     le_inf (E3.wClos_le 0 T) hw0
   have hrk : 0 < rk ↥(VZ T M) := by
-    have h1 := card_eq_two_pow_of_isPGroup (B2F.isPGroup_of_isElemAbelian hV)
+    have h1 := card_eq_two_pow_of_isPGroup (G92.isPGroup_two_of_elem hV)
     rw [h.card_VZ] at h1
     by_contra hz
     have h0 : rk ↥(VZ T M) = 0 := by omega

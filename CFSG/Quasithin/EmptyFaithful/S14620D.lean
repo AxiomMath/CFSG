@@ -3,6 +3,9 @@ module
 public import CFSG.Quasithin.EmptyFaithful.S14620A
 public import CFSG.Quasithin.EmptyFaithful.S14620B
 public import CFSG.Quasithin.EmptyFaithful.S14620C
+import CFSG.Mathlib.GroupTheory.Solvable
+import CFSG.Shared.LinearAlgebra.LinearGroups.ProjectiveSimple
+import CFSG.Shared.Quasithin.EmptyFaithful.S14117Star
 
 public section
 
@@ -65,7 +68,7 @@ section Main
 open CFSG.QuasithinUnique.Vol2Native.A312L.Seven in
 private theorem sl3_center_trivial :
     ∀ x : Matrix.SpecialLinearGroup (Fin 3) (ZMod 2), (∀ y, y * x = x * y) → x = 1 := by
-  have := slThree_isSimple
+  have := ClassicalInvolution.Q3.TL4.isSimpleGroup_sl3Two
   intro x hx
   have hxc : x ∈ Subgroup.center (Matrix.SpecialLinearGroup (Fin 3) (ZMod 2)) :=
     Subgroup.mem_center_iff.mpr hx
@@ -103,7 +106,7 @@ theorem input14620K0 : Input14620K0 := by
   have hTX : T ≤ X := le_sup_right
   have htX : t ∈ X := hTX htT
   have hKX : K ≤ X := le_of_mem_cComp hKc
-  have hQT : pCoreOf 2 X ≤ T := pCoreOf_two_le_of_isSylowTwoOf hsyl
+  have hQT : pCoreOf 2 X ≤ T := F53Push.pCoreOf_le_of_sylow hsyl
   have hTN₀ : T ≤ Subgroup.normalizer (K₀ : Set G) := le_normalizer_conjClosure K T
   have hKtc : conjSub t K ∈ cComp X := map_conj_mem_cComp hKc htX
   have hKtX : conjSub t K ≤ X := le_of_mem_cComp hKtc
@@ -117,7 +120,7 @@ theorem input14620K0 : Input14620K0 := by
   obtain ⟨eI⟩ := nonempty_mulEquiv_pCore_quotient_imageOTwoQuot (subnormal_of_mem_cComp hKc)
   let e₁ : ↥Kh ≃* Matrix.SpecialLinearGroup (Fin 3) (ZMod 2) :=
     (eI.symm.trans (kbarEquiv K).symm).trans eK
-  have hsimple := slThree_isSimple
+  have hsimple := ClassicalInvolution.Q3.TL4.isSimpleGroup_sl3Two
   have hKsimple : IsSimpleGroup ↥Kh := MulEquiv.isSimpleGroup e₁
   have hKz := trivial_centre_of_mulEquiv_sl3 e₁
   let eKt : ↥Kth ≃* ↥Kh :=
@@ -193,7 +196,7 @@ theorem input14620K0 : Input14620K0 := by
       apply htK
       simpa using h
   have hsylK : IsSylowTwoOf (T ⊓ K) K :=
-    isSylowTwoOf_inf_of_isSubnormal (subnormal_of_mem_cComp hKc) hsyl
+    L246C127.isSylowTwoOf_inf_of_isSubnormal' (subnormal_of_mem_cComp hKc) hsyl
   have hP₁ : IsSylowTwoOf (imageOTwoQuot X (T ⊓ K)) Kh :=
     (isSylowTwoOf_imageOTwoQuot_iff hKX inf_le_right hsylK.2.1
       (fun x hx => ⟨hQT hx.2, hx.1⟩)).mp hsylK
@@ -280,7 +283,7 @@ theorem input14620K0 : Input14620K0 := by
         simp
       rw [e3, conjSub_mul, conjSub_mul, hD1 _ hd hsK, hD2 _ hd hsK, hT2, sup_comm]
   have hThs : Group.IsSolvable ↥Th := by
-    have h2 : IsPGroup 2 ↥Th := isPGroup_imageOTwoQuot' hsyl.2.1
+    have h2 : IsPGroup 2 ↥Th := isPGroup_imageOTwoQuot hsyl.2.1
     have := h2.isNilpotent
     infer_instance
   have hsolvE : ∀ E : Subgroup (OTwoQuot X), imageOTwoQuot X (T ⊓ K) ≤ E → E ≤ Kh →
@@ -292,13 +295,13 @@ theorem input14620K0 : Input14620K0 := by
       Subgroup.centralizer_le_normalizer _
         (Subgroup.mem_centralizer_iff.mpr fun h hh => hAB h (hEK hh) z (hE'Kt hz))
     have h1 : Group.IsSolvable ↥(E ⊔ conjSub th E) :=
-      isSolvable_sup_of_le_normalizer_of_isSolvable hcommE hE hE'
+      plumb_isSolvable_sup_of_le_normalizer hcommE hE hE'
     have hThN : Th ≤ Subgroup.normalizer ((E ⊔ conjSub th E : Subgroup (OTwoQuot X)) :
         Set (OTwoQuot X)) := by
       intro u hu
       obtain ⟨s, hsX, hsT, rfl⟩ := mem_imageOTwoQuot_iff.mp hu
       exact hTnorm E hPE hEK s hsT
-    exact isSolvable_sup_of_le_normalizer_of_isSolvable hThN h1 hThs
+    exact plumb_isSolvable_sup_of_le_normalizer hThN h1 hThs
   refine solvGen_eq_of_quotient hTX hQT hsyl.2.1
     {(E₁ ⊔ conjSub th E₁) ⊔ Th, (E₂ ⊔ conjSub th E₂) ⊔ Th} ?_ ?_ ?_
   · intro Y hY
@@ -318,7 +321,7 @@ theorem input14620K0 : Input14620K0 := by
       have h1 : imageOTwoQuot X ((K ⊔ conjSub t K) ⊔ T) = (Kh ⊔ Kth) ⊔ Th := by
         rw [imageOTwoQuot_sup (sup_le hKX hKtX) hTX, imageOTwoQuot_sup hKX hKtX]
       rw [← h1, ← hXK]
-      exact imageOTwoQuot_self_eq_top X
+      exact QA12.imageOTwoQuot_self X
     have hKt12 : Kth = conjSub th E₁ ⊔ conjSub th E₂ := by
       rw [hKth', ← hE₁₂, conjSub_sup]
     set Y₁ : Subgroup (OTwoQuot X) := (E₁ ⊔ conjSub th E₁) ⊔ Th with hY₁

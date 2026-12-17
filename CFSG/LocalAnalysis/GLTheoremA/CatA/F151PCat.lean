@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.F151DiagDefs
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.T158FgExc
 import CFSG.LocalAnalysis.GLTheoremA.CatA.I107GChev
+import CFSG.Mathlib.GroupTheory.IsSubnormal
 
 public section
 
@@ -10,13 +11,6 @@ namespace CFSG.LocalAnalysis.GLTheoremA.F151
 
 open CFSG.Open CFSG.Yardstones.Md0ec50421ce4
 open CFSG.HardMathSupport.Solomon.Coordinator (fixSubgroup PerfectInLayer mem_fixSubgroup)
-
-private theorem fixSubgroup_conj_eq_centralizer {G : Type*} [Group G] (u : G) :
-    fixSubgroup (MulAut.conj u) = Subgroup.centralizer ({u} : Set G) := by
-  ext x
-  rw [mem_fixSubgroup, Subgroup.mem_centralizer_singleton_iff, MulAut.conj_apply,
-    mul_inv_eq_iff_eq_mul]
-  exact eq_comm
 
 theorem catLayer_holds
     : CatLayer := by
@@ -35,7 +29,7 @@ theorem catLayer_holds
       rw [← map_pow (MulAut.conj) x p, hxp, map_one]
     have hcenter : Subgroup.center R = ⊥ := by
       obtain ⟨a, b, hab⟩ := hna
-      exact center_eq_bot_of_simple_nonab hab
+      exact center_eq_bot_of_noncomm hab
     have hconjne : MulAut.conj x ≠ 1 := by
       intro h1
       have hxmem : x ∈ Subgroup.center R := by
@@ -73,7 +67,7 @@ theorem catChevComps_holds
     have hconjp : (MulAut.conj x) ^ p = 1 := by
       rw [← map_pow (MulAut.conj) x p, hxp, map_one]
     have hJ' : GLAPComponent p (fixSubgroup (MulAut.conj x)) J := by
-      rwa [fixSubgroup_conj_eq_centralizer]
+      rwa [HardMathSupport.Solomon.Coordinator.b3Lie_fixSubgroup_conj]
     exact (CFSG.LocalAnalysis.GLTheoremA.T158.kdChevDownQ_two_holds hp hp2) R
       (inferInstance : IsSimpleGroup R) hna hchev (MulAut.conj x) hconjp J hJ'
   | cyclic _ _ => exact absurd hi (by simp [onLie])

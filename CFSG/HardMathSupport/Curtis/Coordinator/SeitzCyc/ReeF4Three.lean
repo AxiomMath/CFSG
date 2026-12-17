@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LieType.SeitzGeneration.ExcOuterReeF4
+import CFSG.GroupTheory.ElementaryAbelianTransport
 
 public noncomputable section
 
@@ -62,7 +63,7 @@ theorem seitzExcOuterNarrowReeF4Three_holds : SeitzExcOuterNarrowReeF4Three := b
   subst hm
   obtain ⟨hfin, hsimple⟩ := finite_isSimpleGroup_cat_reeF4 hv
   have : Fact p.Prime := ⟨hp⟩
-  have hel : IsElementaryAbelian p ↥E := isElementaryAbelian_of_isElemAbelian hE
+  have hel : IsElementaryAbelian p ↥E := Open.IsElemAbelian.isElementaryAbelian hE
   have hnab := exists_noncommuting_of_isElementaryAbelian_aut hel hc
   obtain ⟨X, _, _, _, ha, hX, ⟨e⟩⟩ := SEITZX.exists_reeGamma_model (K := Cat ⟨.reeF4 m, hv⟩)
     ⟨hv, ⟨MulEquiv.refl _⟩⟩

@@ -1,6 +1,7 @@
 module
 
 public import CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.FrameAEmptyPf16Thm3
+import CFSG.Shared.ClassicalInvolution.AschTight.Sec6GenAPI2_2
 
 public section
 
@@ -19,37 +20,11 @@ section Restrict
 
 variable {G : Type} [Group G] [Finite G] {Ω : Set (Subgroup G)}
 
-theorem omegaStarNbr_subgroupOf_gen (hΩ : HypOmegaGen Ω) {Y K J : Subgroup G} (hKY : K ≤ Y)
-    (hJY : J ≤ Y) (hJ : J ∈ omegaStarNbr Ω K) :
-    J.subgroupOf Y ∈ omegaStarNbr (restrictFamily Ω Y) (K.subgroupOf Y) := by
-  obtain ⟨hJΩ, hne, U, hU, hUJ, hUN⟩ := hJ
-  obtain ⟨R, -, J₁, hJ₁, hRJ₁, hUR, hcyc, hcard, -⟩ := Sec6Gen.exists_data_of_mem_USet hΩ hU
-  have hJ₁J : J₁ = J := Sec6Gen.eq_of_mem_USet hΩ hU hJ₁ hJΩ (hUR.trans hRJ₁.1) hUJ
-  rw [hJ₁J] at hRJ₁
-  have hUY : U ≤ Y := hUJ.trans hJY
-  have hRY : R ≤ Y := hRJ₁.1.trans hJY
-  have hrel : U.relIndex R = 2 := by
-    have h1 := Subgroup.relIndex_mul_card U R
-    rw [inf_eq_left.mpr hUR, hcard] at h1
-    exact Nat.eq_of_mul_eq_mul_right Nat.card_pos h1
-  have hrel' : (U.subgroupOf Y).relIndex (R.subgroupOf Y) = 2 := by
-    have h2 := Subgroup.relIndex_map_map_of_injective (U.subgroupOf Y) (R.subgroupOf Y)
-      Y.subtype_injective
-    rw [Subgroup.map_subgroupOf_eq_of_le hUY, Subgroup.map_subgroupOf_eq_of_le hRY] at h2
-    rw [← h2]
-    exact hrel
-  refine ⟨subgroupOf_mem_restrictFamily hJΩ hJY, subgroupOf_ne_of_ne hKY hJY hne,
-    U.subgroupOf Y, ⟨R.subgroupOf Y, mem_RSet_restrict hJΩ hJY hRJ₁,
-      Subgroup.subgroupOf_mono Y hUR, ?_, hrel'⟩, Subgroup.subgroupOf_mono Y hUJ, ?_⟩
-  · exact (MulEquiv.isCyclic (Subgroup.subgroupOfEquivOfLe hUY)).mpr hcyc
-  · intro u hu
-    exact (mem_normalizer_subgroupOf_iff hKY).mp (hUN (Subgroup.mem_subgroupOf.mp hu))
-
 theorem aViol_restrict_gen (hΩ : HypOmegaGen Ω) {Y K J : Subgroup G} {zK zJ : G} (hKY : K ≤ Y)
     (hJY : J ≤ Y) (hv : AViol Ω K J zK zJ) :
     AViol (restrictFamily Ω Y) (K.subgroupOf Y) (J.subgroupOf Y) (⟨zK, hKY hv.hzK.mem⟩ : Y)
       (⟨zJ, hJY hv.hzJ.mem⟩ : Y) := by
-  have hstar := omegaStarNbr_subgroupOf_gen hΩ hKY hJY hv.star
+  have hstar := T3CII.omegaStarNbr_subgroupOf_gen hΩ hKY hJY hv.star
   have hnbr : J.subgroupOf Y ∉ omegaNbr (restrictFamily Ω Y) (K.subgroupOf Y) :=
     fun h => hv.not_nbr (omegaNbr_of_restrict hKY hJY h)
   have hzK := isUniqueInvolution_subgroupOf hv.hzK hKY
@@ -102,7 +77,7 @@ theorem typeRHyp_of_datum {R : Subgroup T} {t : T} (hD : FrameTightDatum R t) :
   sylow := by
     rintro J ⟨g, rfl⟩ P hP
     have h1 : IsSylow2In (conjSub g⁻¹ P) R := by
-      have := Sec6Gen.isSylow2In_conjSub hP g⁻¹
+      have := IsSylow2In.conj hP g⁻¹
       rwa [conjSub_inv_conjSub] at this
     obtain ⟨e⟩ := hD.quat _ h1
     exact ⟨(P.equivMapOfInjective (MulAut.conj g⁻¹).toMonoidHom (MulAut.conj g⁻¹).injective).trans

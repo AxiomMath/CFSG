@@ -80,7 +80,7 @@ theorem exists_member_adapted (hStd : V3Std n Y R S t K K' K₃ u₁ u₂ u₃)
   have ctx := Q3CL.T8.ctxOf hP hW
   obtain ⟨ws, hws, hws4⟩ := Q3T8.Asc77.Thompson.exists_orderOf_four ctx.hΩ hW ρS.hR
   have hwsK : ws ∈ ρS.K ⊓ W := ⟨ρS.hRK.1 hws.1, hws.2⟩
-  have hws2 : ws * ws = zS := sq_eq_involution_of_orderOf_four hzS hwsK.1 hws4
+  have hws2 : ws * ws = zS := U4.mul_self_eq_of_orderOf_four hzS hwsK.1 hws4
   have hzSW : zS ∈ W := hws2 ▸ W.mul_mem hws.2 hws.2
   have hxa := muTabElt_mem ρa
   have hxc := muTabElt_mem ρc

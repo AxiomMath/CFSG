@@ -27,7 +27,7 @@ theorem centralizersSylowPairs_of_stdCent_gen (hΩ : HypOmegaGen Ω)
   intro L hL J hJ R₁ R₂ hR₁ hR₁L hR₂ hR₂J hcomm a ha ha1 ha2
   have hLΩ : L ∈ Ω := hL.1
   have hzL : IsUniqueInvolution L z := isUniqueInvolution_of_mem_twinSet hz hL
-  have hR₁syl : IsSylow2In R₁ L := Q3.Q3CL.T3.isSylow2In_of_mem_RSet_of_le hΩ hLΩ hR₁ hR₁L
+  have hR₁syl : IsSylow2In R₁ L := Sec6Gen.isSylow2In_of_mem_RSet_of_le hΩ hLΩ hR₁ hR₁L
   rcases Set.mem_insert_iff.mp hJ with hJL | hJnbr
   ·
     have haL : a ∈ L := (sup_le hR₁L (hR₂J.trans hJL.le)) ha
@@ -38,7 +38,7 @@ theorem centralizersSylowPairs_of_stdCent_gen (hΩ : HypOmegaGen Ω)
   · have hJΩ : J ∈ Ω := hJnbr.1
     have hJL : J ≠ L := hJnbr.2.1
     obtain ⟨z', hz'⟩ := Sec6Gen.exists_uniqueInvolution hΩ hJΩ
-    have hR₂syl : IsSylow2In R₂ J := Q3.Q3CL.T3.isSylow2In_of_mem_RSet_of_le hΩ hJΩ hR₂ hR₂J
+    have hR₂syl : IsSylow2In R₂ J := Sec6Gen.isSylow2In_of_mem_RSet_of_le hΩ hJΩ hR₂ hR₂J
     have hne : R₂ ≠ R₁ := by
       intro heq
       have h1 := Sec6Gen.card_le_two_of_le_inf hΩ hLΩ hJΩ hJL.symm hR₁syl.2.1 hR₁L
@@ -46,7 +46,7 @@ theorem centralizersSylowPairs_of_stdCent_gen (hΩ : HypOmegaGen Ω)
       have h2 := Sec6Gen.eight_le_of_mem_RSet hΩ hR₁
       omega
     have hc : Commutes R₁ R₂ := hcomm.resolve_right hne
-    obtain ⟨x, hx, y, hy, rfl⟩ := AscE186.exists_mul_of_mem_sup_of_commutes hc ha
+    obtain ⟨x, hx, y, hy, rfl⟩ := ModelFacts.TG3.mem_sup_of_commutes hc ha
     have hcxy : x * y = y * x := hc x hx y hy
     have hsq : (x * x) * (y * y) = 1 := by
       calc (x * x) * (y * y) = x * (x * y) * y := by group

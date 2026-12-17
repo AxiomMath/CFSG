@@ -67,14 +67,14 @@ theorem kOfWellDefinedAll_of (hU : U34UniqueL24) : KOfWellDefinedAll := by
     norm_num at hy3
   obtain ⟨K', ⟨hK'm, hSK'⟩, huniq⟩ := hU K₀ hK₀ S hSp hS1
   refine ⟨K'.map K₀.subtype, ⟨Subgroup.map_subtype_le _, ?_, ?_⟩, ?_⟩
-  · exact CFSG.LieType.CurtisTits.statedClassicalModel_of_mulEquiv
+  · exact Open.StatedAPI.statedClassicalModel_of_mulEquiv
       (K'.equivMapOfInjective _ K₀.subtype_injective) hK'm
   · intro x hx
     exact ⟨⟨x, hx.2⟩, hSK' ⟨hx.1, hx.2⟩, rfl⟩
   · rintro K₁ ⟨hK₁K₀, hK₁m, hAK₁⟩
     have hK₁' : K₁.subgroupOf K₀ = K' := by
       refine huniq _ ⟨?_, ?_⟩
-      · exact CFSG.LieType.CurtisTits.statedClassicalModel_of_mulEquiv
+      · exact Open.StatedAPI.statedClassicalModel_of_mulEquiv
           (Subgroup.subgroupOfEquivOfLe hK₁K₀).symm hK₁m
       · intro x hx
         exact hAK₁ hx

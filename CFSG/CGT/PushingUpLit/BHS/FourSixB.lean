@@ -1,6 +1,8 @@
 module
 
 public import CFSG.CGT.PushingUpLit.BHS.FourSixA
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
+import CFSG.Shared.Mathlib.RingTheory.RegularLocalRing.Defs_10
 
 public section
 
@@ -83,7 +85,7 @@ theorem SLType.eq_one_of_central {D : Set (Subgroup (MulAut V))} {E : Subgroup (
     rw [← map_mul, ← map_mul]
     congr 1
     exact Subtype.ext (hc y y.2)
-  rw [CFSG.Timmesfeld.RankOne.center_SL2_eq_bot] at hmem
+  rw [center_sl_eq_bot] at hmem
   have h1 : (⟨x, hx⟩ : ↥E) = 1 :=
     θ.injective ((Subgroup.mem_bot.1 hmem).trans (map_one θ).symm)
   exact congrArg Subtype.val h1
@@ -108,7 +110,7 @@ theorem four_eighteen (hsym : BHSSymCase)
     by_cases h3 : 3 ≤ Nat.card A
     · left
       exact sl_type_of_mem_lamSet h.toHyp41 (compGen_mem_lamSet h hV hA h3)
-    · have hA2 : IsPGroup 2 A := isPGroup_of_isElemAbelian2 (h.elemAb A hA.1)
+    · have hA2 : IsPGroup 2 A := ASVolI.burnsideKA_isPGroup_of_elemAbelian2 (h.elemAb A hA.1)
       obtain ⟨k, hk⟩ := IsPGroup.iff_card.1 hA2
       have hbot : A ≠ ⊥ := h.ne_bot A hA.1
       have hcard : Nat.card A = 2 := by

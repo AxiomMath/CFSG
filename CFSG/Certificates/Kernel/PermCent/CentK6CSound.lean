@@ -51,7 +51,7 @@ theorem okC6_eq_B (I O E : List (CV 6)) (hI : inv6 = I.map ev) (hO : ord3six = O
     (hE : even6 = E.map ev) : okC6 = c6B I (O.map fun τ => (τ, E.filter fun b => cmC b τ)) := by
   unfold okC6 okP6 okT6 okB6 goodW c6B gWC
   rw [hI, hO, hE]
-  simp only [forceC_eq, List.all_map, List.all_filter, Function.comp_def, ite_true_eq, ev_mul',
+  simp only [forceC_eq, List.all_map, List.all_filter, Function.comp_def, Bool.ite_true_right, ev_mul',
     ev_inv', one_eq_ev, ev_eq_iff, ne_eq, cmC_eq, ← conj_fast, powOneC_eq, pow_one, beq_val,
     Bool.decide_and, Bool.decide_or, decide_not, Bool.not_and, Bool.not_not, Bool.or_assoc,
     Bool.and_assoc]

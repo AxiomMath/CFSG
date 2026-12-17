@@ -77,3 +77,31 @@ abbrev t : P45 := x45
   List.formPerm [27, 42, 38, 29] * List.formPerm [28, 31, 41, 39] * List.formPerm [32, 37, 43, 33]
 
 end CFSG.RankThree.GF2n.Parrott
+
+end
+
+namespace CFSG.RankThree.GF2n.Parrott
+
+public theorem sigma1_ne_sigma2 : sigma1 ≠ sigma2 := by
+  decide
+
+end CFSG.RankThree.GF2n.Parrott
+
+namespace CFSG.RankThree.GF2n.Parrott
+
+public theorem s2_beta2' : sigma2 * beta2 * sigma2⁻¹ = beta2 * alpha2 := by decide +kernel
+
+end CFSG.RankThree.GF2n.Parrott
+
+namespace CFSG.RankThree.GF2n.Parrott
+
+public theorem s2_alpha2 : sigma2 * alpha2 * sigma2⁻¹ = beta2 := by decide +kernel
+
+end CFSG.RankThree.GF2n.Parrott
+
+namespace CFSG.RankThree.GF2n.Parrott.Remarks
+
+public theorem sigma1_mul_sigma2_ne_one : sigma1 * sigma2 ≠ 1 := by
+  decide +kernel
+
+end CFSG.RankThree.GF2n.Parrott.Remarks

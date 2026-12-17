@@ -2,6 +2,8 @@ module
 
 public import Certificates.Data.Kernel.HJ12Orb
 public import CFSG.Certificates.Kernel.HJ12KTSound
+import CFSG.Mathlib.Data.Bool.Basic
+import CFSG.Shared.Init.Data.Nat.Package
 
 public section
 
@@ -22,7 +24,7 @@ theorem eraseDups_of_nodup : ∀ (l : List ℕ), l.Nodup → l.eraseDups = l
 
 theorem eraseDups_length {l : List ℕ} {n : ℕ} (h1 : nodupP l = true) (h2 : Nat.beq l.length n = true) :
     (l.eraseDups.length == n) = true := by
-  rw [eraseDups_of_nodup l ((nodupP_iff l).1 h1), nat_beq]
+  rw [eraseDups_of_nodup l ((nodupP_iff l).1 h1), CFSG.KC.NatBuckets.beqN]
   exact h2
 
 theorem closedOrbit_eq (O : List ℕ) : closedOrbit O gensL = closedOQ O (maskOf 0 O) := by
@@ -36,7 +38,7 @@ theorem orbit_sound (O1 O2 : List ℕ) (h1 : orbitOf gensL 4 = O1) (h2 : orbitOf
   simp only [hjOrbitCheck, Bool.and_eq_true, and_assoc]
   rw [h1, h2, closedOrbit_eq, closedOrbit_eq]
   refine ⟨c1, c2, eraseDups_length n1 l1, eraseDups_length n2 l2, ?_⟩
-  simp only [contains_bitQ, nat_beq]
+  simp only [contains_bitQ, CFSG.KC.NatBuckets.beqN]
   exact hp
 
 theorem hjOrbitCheck_of (h : orbQ = true) : hjOrbitCheck = true := by
@@ -57,10 +59,10 @@ theorem s1_sound (gs ja X J : List ℕ) (egs : hj_stab1Words.map wordR = gs.map 
   simp only [hjS1Check, Bool.and_eq_true, and_assoc]
   rw [egs, eja, EX, EJ]
   refine ⟨gensOKN_of _ h1, (closedCheck_eq _ _ BX).trans h2,
-    (congrArg (· == 384) (dedup_length BX h3)).trans ((nat_beq _ _).trans h4),
+    (congrArg (· == 384) (dedup_length BX h3)).trans ((CFSG.KC.NatBuckets.beqN _ _).trans h4),
     ?_, gensOKN_of _ h6, (closedCheck_eq _ _ BJ).trans h7, ?_, ?_⟩
-  · exact (all_map_congr fun g _ => by rw [appN_unpackA, nat_beq]).trans h5
-  · exact (congrArg (· == 64) (dedup_length BJ h8)).trans ((nat_beq _ _).trans h9)
+  · exact (all_map_congr fun g _ => by rw [appN_unpackA, CFSG.KC.NatBuckets.beqN]).trans h5
+  · exact (congrArg (· == 64) (dedup_length BJ h8)).trans ((CFSG.KC.NatBuckets.beqN _ _).trans h9)
   · refine (all_map_congr fun s hs => ?_).trans h10
     refine all_map_congr fun j _ => ?_
     rw [inv_of_gensOKQ h1 hs, mulR_unpackA, mulR_unpackA, contains_map BJ (mulQ_lt _ _)]
@@ -87,24 +89,24 @@ theorem s2_sound (es ks E K EK : List ℕ) (ees : hj_eWords.map wordR = es.map u
   rw [ees, eks, ← List.map_append, EE, EK0, EEK, idR_eq, List.headD_map, getD1_map]
   refine ⟨gensOKN_of _ h1, (closedCheck_eq _ _ BE).trans h2, (closedCheck_eq _ _ BK).trans h3,
     (closedCheck_eq _ _ BEK).trans h4,
-    (congrArg (· == 4) (dedup_length BE h5)).trans ((nat_beq _ _).trans h6),
-    (congrArg (· == 60) (dedup_length BK h7)).trans ((nat_beq _ _).trans h8),
-    (congrArg (· == 240) (dedup_length BEK h9)).trans ((nat_beq _ _).trans h10), ?_,
+    (congrArg (· == 4) (dedup_length BE h5)).trans ((CFSG.KC.NatBuckets.beqN _ _).trans h6),
+    (congrArg (· == 60) (dedup_length BK h7)).trans ((CFSG.KC.NatBuckets.beqN _ _).trans h8),
+    (congrArg (· == 240) (dedup_length BEK h9)).trans ((CFSG.KC.NatBuckets.beqN _ _).trans h10), ?_,
     (all_map_congr fun x _ => all_map_congr fun y _ => commR_unpackA x y).trans h12, ?_, ?_, ?_,
     ?_, ?_, ?_⟩
   · refine (all_map_congr fun x _ => ?_).trans h11
-    rw [mulR_unpackA, beq_unpackA (mulQ_lt _ _) oneQ_lt, nat_beq]
-  · rw [mulR_unpackA, beq_unpackA (mulQ_lt _ _) oneQ_lt, nat_beq]
+    rw [mulR_unpackA, beq_unpackA (mulQ_lt _ _) oneQ_lt, CFSG.KC.NatBuckets.beqN]
+  · rw [mulR_unpackA, beq_unpackA (mulQ_lt _ _) oneQ_lt, CFSG.KC.NatBuckets.beqN]
     exact h13
-  · rw [mulR_unpackA, mulR_unpackA, beq_unpackA (mulQ_lt _ _) oneQ_lt, nat_beq]
+  · rw [mulR_unpackA, mulR_unpackA, beq_unpackA (mulQ_lt _ _) oneQ_lt, CFSG.KC.NatBuckets.beqN]
     exact h14
   · rw [mulR_unpackA, mulR_unpackA, mulR_unpackA, mulR_unpackA,
-      beq_unpackA (mulQ_lt _ _) oneQ_lt, nat_beq]
+      beq_unpackA (mulQ_lt _ _) oneQ_lt, CFSG.KC.NatBuckets.beqN]
     exact h15
-  · exact (all_map_congr fun g _ => by rw [appN_unpackA, nat_beq]).trans h16
+  · exact (all_map_congr fun g _ => by rw [appN_unpackA, CFSG.KC.NatBuckets.beqN]).trans h16
   · exact (all_map_congr fun e _ => all_map_congr fun k _ => commR_unpackA e k).trans h17
   · refine (all_map_congr fun x hx => ?_).trans h18
-    rw [beq_unpackA (BE x hx) oneQ_lt, contains_map BK (BE x hx), nat_beq]
+    rw [beq_unpackA (BE x hx) oneQ_lt, contains_map BK (BE x hx), CFSG.KC.NatBuckets.beqN]
 
 theorem hjS2Check_of (h : s2Q = true) : hjS2Check = true := by
   rw [s2Q, esQ, ksQ] at h
@@ -123,9 +125,9 @@ theorem gam_sound (aw : List (List ℕ)) (bw xw : List ℕ) (g : ℕ) (gs A O : 
   rw [egs, EA, wordR_eq bw, wordR_eq xw, hO, idR_eq]
   refine ⟨gensOKN_of _ h1, (closedCheck_eq _ _ BA).trans h2,
     (contains_map BA (wordQ_lt bw)).trans h3, ?_, ?_, (contains_map BA (wordQ_lt xw)).trans h6, ?_⟩
-  · rw [bne, beq_unpackA (wordQ_lt _) oneQ_lt, nat_beq]
+  · rw [bne, beq_unpackA (wordQ_lt _) oneQ_lt, CFSG.KC.NatBuckets.beqN]
     exact h4
-  · rw [appN_unpackA, nat_beq]
+  · rw [appN_unpackA, CFSG.KC.NatBuckets.beqN]
     exact h5
   · rw [appN_unpackA]
     exact h7

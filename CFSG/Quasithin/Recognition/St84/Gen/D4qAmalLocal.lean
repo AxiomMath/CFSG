@@ -7,6 +7,8 @@ import CFSG.Quasithin.Recognition.Stroth.Str86Frame
 import CFSG.LocalAnalysis.QuasithinUnique.PushingUp.C5Counting
 import CFSG.GroupTheory.PCore.OpenTransport
 import CFSG.Quasithin.Recognition.St84.Gen.L2SectionHall
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
+import CFSG.Mathlib.Algebra.Ring.Parity
 
 public section
 
@@ -49,15 +51,15 @@ theorem D4qLocalData.twoPart_right (hD : D4qLocalData L1 L2 S f) :
         Nat.card (Matrix.SpecialLinearGroup (Fin 2) F) :=
       Nat.card_congr (QuotientGroup.quotientKerEquivOfSurjective α hαsurj).toEquiv
     rw [hker] at h1
-    rw [h1, CFSG.Quasithin.card_sl_two_of_fintype F, hFcard]
+    rw [h1, card_sl_two_of_fintype F, hFcard]
   have h2f : (2 ^ f) ^ 2 = 2 ^ (2 * f) := by
     rw [← pow_mul]
     congr 1
     ring
   refine twoPart_of_card (u := (2 ^ f) ^ 2 - 1) ?_ ?_
   · rw [h2f]
-    exact odd_two_pow_sub_one (by omega)
-  · rw [card_eq_card_oTwoQuot_mul, hquot, hD.card_right]
+    exact odd_two_pow_sub_one' (by omega)
+  · rw [H13.card_eq_card_oTwoQuot_mul_card_pCoreOf, hquot, hD.card_right]
     rw [show 12 * f = 11 * f + f by ring, pow_add]
     ring
 
@@ -153,7 +155,7 @@ theorem D4qLocalData.sup_pCoreOf (hH : Hyp111 L1 L2 S) (hD : D4qLocalData L1 L2 
         exact Subgroup.mem_map_of_mem π hxsub
       rw [hbot] at hxH
       have hx1 : π (⟨x, hxL⟩ : K1) = 1 := Subgroup.mem_bot.mp hxH
-      exact (CFSG.mem_openPCoreOf_iff (⟨x, hxL⟩ : K1)).mpr
+      exact (RankThree.PartTwo.Sec17.PropU.pu_mem_pCoreOf_iff (⟨x, hxL⟩ : K1)).mpr
         ((QuotientGroup.eq_one_iff (⟨x, hxL⟩ : K1)).mp hx1)
     have hQ2K : pCoreOf 2 L2 ≤ K := by
       rw [hKdef]
@@ -227,7 +229,7 @@ theorem D4qLocalData.sup_pCoreOf (hH : Hyp111 L1 L2 S) (hD : D4qLocalData L1 L2 
       have hπ1 : π (k⁻¹ * (⟨s, hsL⟩ : K1)) = 1 := by
         rw [map_mul, map_inv, hkπ]
         group
-      exact (CFSG.mem_openPCoreOf_iff (k⁻¹ * (⟨s, hsL⟩ : K1))).mpr
+      exact (RankThree.PartTwo.Sec17.PropU.pu_mem_pCoreOf_iff (k⁻¹ * (⟨s, hsL⟩ : K1))).mpr
         ((QuotientGroup.eq_one_iff (k⁻¹ * (⟨s, hsL⟩ : K1))).mp hπ1)
     have hEq : s = (k : G) * ((k : G)⁻¹ * s) := by group
     rw [hEq]

@@ -4,7 +4,9 @@ public meta import Lean
 public meta import CFSG.Certificates.Kernel.Common.Eval
 public meta import Certificates.Data.Kernel.U6Three.Defs
 public meta import Certificates.Data.U6ThreeRank
-public import Mathlib.Data.Finset.Attr
+public import Aesop.Frontend
+public import Aesop.Frontend.Basic
+public import Mathlib.Init
 public import Mathlib.Tactic.Bound.Init
 public import Mathlib.Tactic.Finiteness.Attr
 public import Mathlib.Tactic.SetLike

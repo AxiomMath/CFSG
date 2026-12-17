@@ -3,6 +3,8 @@ module
 public import CFSG.GH74.Uniqueness.SU.SU4Quot
 public import CFSG.GH74.Uniqueness.SU.SU4Iso
 public import CFSG.GH74.GLS.AssemblyComponents
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Shared.Mathlib.GroupTheory.NoncommCoprod
 
 public section
 
@@ -64,7 +66,7 @@ theorem center_Mbar_eq_bot {S : Subgroup G} {z : G} (hS : IsSylowIn M S) (hzS : 
         (Commute.zpow_right (show Commute g c' from hc'comm g) j).eq
       rw [h1, mul_inv_cancel_right]
       exact Subgroup.mem_zpowers_iff.mpr ⟨j, rfl⟩⟩
-    have hbot := (pPrimeCore_eq_bot_iff).mp (GLS.pPrimeCore_quotient_eq_bot (↥M)) (zpowers c') hnormal
+    have hbot := (pPrimeCore_eq_bot_iff).mp (pPrimeCore_quotient_pPrimeCore (↥M)) (zpowers c') hnormal
       (by rw [Nat.card_zpowers, hc'o]; exact (Nat.coprime_primes Nat.prime_two hp).mpr (Ne.symm hp2))
     have : c' ∈ (⊥ : Subgroup (Mbar M)) := hbot ▸ Subgroup.mem_zpowers c'
     rw [Subgroup.mem_bot] at this
@@ -202,7 +204,7 @@ theorem pRank_centralizer_xbar {S V K : Subgroup G} {x z : G} (hxM : x ∈ M) (h
     (centralizer ({(⟨x, hxM⟩ : ↥M)} : Set ↥M))
   rw [h3] at h4
   have h5 := hsyl.pRank_eq
-  have hVel := SU1.isElemAbelian_iff.mp hV.2.1
+  have hVel := EvenSporadicStandard.Solomon78.wsup_isElemAbelian_iff.mp hV.2.1
   have hVle : V ≤ centralizer ({x} : Set G) ⊓ S := by
     rw [hVgen, ← hKsup]
     exact sup_le_sup_left (Subgroup.zpowers_le.mpr hzK) _
@@ -212,17 +214,17 @@ theorem pRank_centralizer_xbar {S V K : Subgroup G} {x z : G} (hxM : x ∈ M) (h
       have hEV : E ≤ V := by
         intro e he
         have heC : e ∈ zpowers x ⊔ K := hKsup ▸ hE he
-        obtain ⟨a, ha, k₀, hk₀, hak⟩ := SU1.mem_sup_of_commute (A := zpowers x) (B := K)
+        obtain ⟨a, ha, k₀, hk₀, hak⟩ := mem_sup_of_comm (H := zpowers x) (K := K)
           (fun a ha k hk => by
             obtain ⟨j, rfl⟩ := ha
             exact (Commute.zpow_left (show Commute x k from
               (Subgroup.mem_centralizer_singleton_iff.mp (hKle hk).1).symm) j).eq) heC
-        have he2 : e * e = 1 := by rw [← pow_two]; exact (SU1.isElemAbelian_iff.mp hEel).2 e he
+        have he2 : e * e = 1 := by rw [← pow_two]; exact (EvenSporadicStandard.Solomon78.wsup_isElemAbelian_iff.mp hEel).2 e he
         have hka : a * k₀ = k₀ * a := by
           obtain ⟨j, rfl⟩ := ha
           exact ((Commute.zpow_left (show Commute x k₀ from
               (Subgroup.mem_centralizer_singleton_iff.mp (hKle hk₀).1).symm) j).eq)
-        have ha' := eq_one_or_eq_of_mem_zpowers hx2 ha
+        have ha' := eq_one_or_eq_of_mem_zpowers_of_mul_self hx2 ha
         have haa : a * a = 1 := by rcases ha' with h | h <;> rw [h] <;> simp [hx2]
         have hk2 : k₀ * k₀ = 1 := by
           calc k₀ * k₀ = (a * a) * (k₀ * k₀) := by rw [haa, one_mul]

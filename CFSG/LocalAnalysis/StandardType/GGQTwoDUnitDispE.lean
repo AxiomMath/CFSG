@@ -9,6 +9,8 @@ import CFSG.LocalAnalysis.StandardType.GGQTwoDUnitDispEA
 import CFSG.LocalAnalysis.StandardType.GGQTwoDUnitDispUA
 import CFSG.LocalAnalysis.StandardType.GGQTwoDUnitDispUC
 public import Certificates.Certificate1952
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
+import CFSG.Shared.LocalAnalysis.SectionRank.SQT
 
 public section
 
@@ -58,15 +60,10 @@ private noncomputable def qtwoDB24_hyperplaneEquiv (m : ℕ) (c : Fin m) :
     simp only
     rw [dite_eq_right i.2]
 
-private theorem qtwoDB24_card_ne_subtype (m : ℕ) (c : Fin m) :
-    Nat.card {x : Fin m // x ≠ c} = m - 1 := by
-  rw [Nat.card_eq_fintype_card, Fintype.card_subtype_compl (fun x : Fin m => x = c),
-    Fintype.card_subtype_eq c, Fintype.card_fin]
-
 private theorem qtwoDB24_card_hyperplane (m : ℕ) (c : Fin m) :
     Nat.card {v : DVec m // v c = 0} = 3 ^ (m - 1) := by
   rw [Nat.card_congr (qtwoDB24_hyperplaneEquiv m c), Nat.card_fun, Nat.card_zmod,
-    qtwoDB24_card_ne_subtype m c]
+    qtwoDB36_card_compl m c]
 
 private noncomputable def qtwoDB24_E_equiv (βL : Additive ↥Bs ≃+ DVec m) (c : Fin m) :
     (qtwoDB24_E βL c) ≃ {v : DVec m // v c = 0} where

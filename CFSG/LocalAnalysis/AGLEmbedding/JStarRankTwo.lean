@@ -2,6 +2,10 @@ module
 
 public import CFSG.LocalAnalysis.AGLEmbedding.SocleCompetitor
 public import CFSG.LocalAnalysis.AGLEmbedding.ChevTwoKill
+import CFSG.Mathlib.GroupTheory.IsPerfect
+import CFSG.Mathlib.GroupTheory.IsSubnormal
+import CFSG.Shared.Mathlib.GroupTheory.IsPerfect
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -10,26 +14,6 @@ namespace CFSG.AGLEmbedding
 open CFSG.Open CFSG.Quasithin CFSG.QuasithinUnique CFSG.PreuniquenessRankFour.Helpers
 open CFSG.RankThreeCoreUniqueness.Helpers
 open CFSG.ComponentClassification.OuterAutomorphisms
-
-theorem isPerfect_of_simple_nonabelian {L : Type*} [Group L] [IsSimpleGroup L]
-    (hL : ∃ a b : L, a * b ≠ b * a) : Group.IsPerfect L := by
-  refine ⟨?_⟩
-  rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal (commutator L) with hbot | htop
-  · exfalso
-    obtain ⟨a, b, hab⟩ := hL
-    have h1 : (⊤ : Subgroup L) ≤ Subgroup.centralizer ((⊤ : Subgroup L) : Set L) :=
-      Subgroup.commutator_eq_bot_iff_le_centralizer.mp (by rw [← commutator_def]; exact hbot)
-    exact hab (Subgroup.mem_centralizer_iff.mp (h1 (Subgroup.mem_top b)) a trivial)
-  · exact htop
-
-theorem center_eq_bot_of_simple_nonabelian' {L : Type*} [Group L] [IsSimpleGroup L]
-    (hL : ∃ a b : L, a * b ≠ b * a) : Subgroup.center L = ⊥ := by
-  rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal (Subgroup.center L) with hbot | htop
-  · exact hbot
-  · exfalso
-    obtain ⟨a, b, hab⟩ := hL
-    have hb : b ∈ Subgroup.center L := htop ▸ Subgroup.mem_top b
-    exact hab (Subgroup.mem_center_iff.mp hb a)
 
 namespace D1SocleConfig
 
@@ -51,8 +35,8 @@ theorem not_le_of_nclIn_le_two (h : D1SocleConfig T p P M H R X) (hT : JStarTarg
   have hKab : ∃ x y : K, x * y ≠ y * x := by
     obtain ⟨x, y, hxy⟩ := hT.nonabelian
     exact ⟨e.symm x, e.symm y, fun h' => hxy (by simpa using congrArg e h')⟩
-  have : Group.IsPerfect K := isPerfect_of_simple_nonabelian hKab
-  have hZ := center_eq_bot_of_simple_nonabelian' hKab
+  have : Group.IsPerfect K := Sporadic.Fi24I301Cover.isPerfect_of_isSimpleGroup hKab
+  have hZ := GorensteinWalter.Helpers.center_eq_bot_of_noncommutative hKab
   let e' : K ⧸ Subgroup.center K ≃* T :=
     ((QuotientGroup.quotientMulEquivOfEq hZ).trans QuotientGroup.quotientBot).trans e
   exact false_of_le_of_normal_sup hred hle (normal_sup_of_outer K e' Rbar

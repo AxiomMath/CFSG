@@ -5,6 +5,10 @@ import CFSG.LocalAnalysis.ProperTwoGeneratedCore.LocalCriterionSquareFieldFullAu
 import CFSG.LocalAnalysis.ComponentInitial.DiagonalSemilinear
 import CFSG.LinearAlgebra.SteinbergBQEvenSL2OddCyclic
 import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Defs
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.Data.ZMod.Defs
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
+import CFSG.Shared.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup_3
 
 public section
 
@@ -14,10 +18,6 @@ open scoped MatrixGroups
 
 open CFSG.ProperTwoGeneratedCore.LocalCriterionSquareField
 open CFSG.ComponentClassification.OuterAutomorphisms (inner)
-
-private lemma zmodMultiplicative_pow_self {r : ℕ} (u : Multiplicative (ZMod r)) : u ^ r = 1 := by
-  apply Multiplicative.toAdd.injective
-  rw [toAdd_pow, toAdd_one, nsmul_eq_mul, ZMod.natCast_self, zero_mul]
 
 theorem triD4Line_not_injective_mulAut_SL2 (F : Type) [Field F] [Finite F] (N : ℕ)
     (hF : Nat.card F = 2 ^ N) (r : ℕ) (hr : r.Prime) (hr2 : r ≠ 2) (hrN : ¬ r ∣ N)
@@ -31,8 +31,8 @@ theorem triD4Line_not_injective_mulAut_SL2 (F : Type) [Field F] [Finite F] (N : 
   let A : Subgroup (MulAut SL(2, F)) := φ.range
   have hdom_pow : ∀ g : Multiplicative (ZMod r) × Multiplicative (ZMod r), g ^ r = 1 := by
     rintro ⟨u, v⟩
-    exact Prod.ext (by simpa using zmodMultiplicative_pow_self u)
-      (by simpa using zmodMultiplicative_pow_self v)
+    exact Prod.ext (by simpa using ggTor_pow_m u)
+      (by simpa using ggTor_pow_m v)
   have hAexp : ∀ a ∈ A, a ^ r = 1 := by
     rintro a ⟨x, rfl⟩
     rw [← map_pow, hdom_pow x, map_one]
@@ -71,7 +71,7 @@ theorem triD4Line_not_injective_mulAut_SL2 (F : Type) [Field F] [Finite F] (N : 
       rw [MulAut.conj_apply, ← h x]
       simp
   have hf : Function.Injective f := by
-    rw [← MonoidHom.ker_eq_bot_iff, hfker, sl2_center_eq_bot]
+    rw [← MonoidHom.ker_eq_bot_iff, hfker, ShultStronglyClosedTI.linearCover_sl_center_eq_bot]
   let P : Subgroup SL(2, F) := A.comap f
   have hPpow : ∀ g ∈ P, g ^ r = 1 := by
     intro g hg

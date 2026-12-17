@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.ProperTwoGeneratedCore.ExceptionalEightNormaliz
 public import CFSG.LocalAnalysis.ProperTwoGeneratedCore.ExceptionalEightSplitExtension
 public import CFSG.LocalAnalysis.ProperTwoGeneratedCore.ExceptionalEightNonsplitExtension
 public import CFSG.LocalAnalysis.ProperTwoGeneratedCore.RankOnePairIndexTwo
+import CFSG.Shared.ThirdParty.QiuzhenCFSG.FeitThompson.ElementaryAbelian
 
 public section
 
@@ -40,7 +41,7 @@ theorem exists_order_four_commute_of_full_linear {G : Type*} [Group G] [Finite G
     · intro hy h hh
       rw [SetLike.mem_coe, Subgroup.mem_subgroupOf] at hh
       apply Subtype.ext
-      exact mul_comm_of_mem hh hy
+      exact LargeExtraspecial.DW.MaxEA.comm_of_mem hh hy
   have hfull' : ∀ σ : MulAut U', ∃ y : Y, ∀ x : U', ((σ x : U') : Y) = y * x * y⁻¹ := by
     intro σ
     obtain ⟨y, hy, hyσ⟩ := hfull (MulAut.congr e σ)

@@ -82,7 +82,7 @@ theorem faithful_of_solvable {Γ A : Subgroup (GLV V)} (hAΓ : A ≤ Γ) (hA2 : 
           _ = x⁻¹ * (f * x) * x⁻¹ := by rw [this]
           _ = x⁻¹ * f := by group
   have hNp : IsPGroup 2 N := by
-    refine isPGroup_two_of_forall (K := N) fun c hc => (hall c hc).1
+    refine RankThree.PartTwo.Sec19.SolEven.isPGroup_two_of_forall (K := N) fun c hc => (hall c hc).1
   have hNnorm : N.Normal := inferInstance
   have hNle : N ≤ CFSG.Open.pCore 2 ↥Γ := le_pCore 2 hNnorm hNp
   have hpc : CFSG.Open.pCore 2 ↥Γ = ⊥ := by
@@ -100,12 +100,6 @@ end Faithful
 section Extraction
 
 variable {V : Type} [AddCommGroup V] [Module (ZMod 2) V]
-
-theorem normalClosure_le_of_le {Γ A : Subgroup (GLV V)} (hAΓ : A ≤ Γ) :
-    normalClosure Γ A ≤ Γ := by
-  refine (Subgroup.closure_le Γ).mpr ?_
-  rintro x ⟨γ, hγ, l, hl, rfl⟩
-  exact Γ.mul_mem (Γ.mul_mem hγ (hAΓ hl)) (Γ.inv_mem hγ)
 
 theorem conj_mem_normalClosure {Γ A : Subgroup (GLV V)} {γ : GLV V} (hγ : γ ∈ Γ)
     {x : GLV V} (hx : x ∈ normalClosure Γ A) : γ * x * γ⁻¹ ∈ normalClosure Γ A := by
@@ -137,7 +131,7 @@ theorem exists_normal_five_of_dihedral {Γ A : Subgroup (GLV V)} (hAΓ : A ≤ �
   let N : Subgroup (GLV V) := (R.map e.symm.toMonoidHom).map Dg.subtype
   refine ⟨N, ?_, ?_, ?_⟩
   · rintro _ ⟨y, _, rfl⟩
-    exact normalClosure_le_of_le hAΓ y.2
+    exact CGT.Foote82.BridgeG.normalClosure_le hAΓ y.2
   · intro γ hγ n hn
     obtain ⟨y, ⟨r, hr, rfl⟩, rfl⟩ := hn
     have hr5 : r ^ 5 = 1 := by

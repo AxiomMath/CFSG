@@ -38,7 +38,7 @@ theorem ggLinearTorusComponent_sl {G : Type} [Group G] [Finite G] {p m f : ℕ} 
     obtain ⟨d, hd⟩ := hP he
     exact ⟨d, LinTorus.mem_ggInducedPairs_frame hd⟩
   choose! δ hδ using hδ'
-  rw [← LinTorus.range_comp_conjSL ψ P⁻¹] at hJ ⊢
+  rw [← LinSemisimple.range_comp_conjSL ψ P⁻¹] at hJ ⊢
   exact LinTorus.exists_component_of_diag hF hf hp hker' (fun e he => hE.2 e he) hδ hE₀ hJ hidx
     he
 

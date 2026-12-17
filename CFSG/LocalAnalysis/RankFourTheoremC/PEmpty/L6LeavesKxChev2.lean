@@ -15,14 +15,6 @@ open CFSG.LocalAnalysis.RankThreeTheoremC (IsMaxTwoInvariantIn)
 
 variable {G : Type} [Group G] [Finite G]
 
-theorem normalizer_le_normalizer_rankThreePrimeCore {p : ℕ} (K : Subgroup G) :
-    normalizer (K : Set G) ≤ normalizer (rankThreePrimeCore p K : Set G) := by
-  have : (CFSG.RankThreeCoreUniqueness.Helpers.primeComplementCore (G := K) p).Characteristic :=
-    CFSG.RankThreeCoreUniqueness.Helpers.primeComplementCore_characteristic p
-  show normalizer (K : Set G) ≤ normalizer (GLBPrimeCore p K : Set G)
-  rw [CFSG.AGLEmbedding.glbPrimeCore_eq_primeComplementCoreOf]
-  exact CFSG.LieType.BorelTits.normalizer_le_normalizer_map_of_characteristic _
-
 namespace KxCfg
 
 variable {p : ℕ} {P : Sylow p G} {M : Subgroup G} {x z : G} {T S L : Subgroup G}
@@ -43,7 +35,7 @@ theorem isSylowOf_inf_primeCore (c : KxCfg p P M x z T S L) :
   have hxD : x ∈ normalizer (D : Set G) :=
     Subgroup.centralizer_le_normalizer (D : Set G) (mem_centralizer_iff.mpr fun h hh =>
       mem_centralizer_singleton_iff.mp (hDC hh))
-  have hzK₀ : z ∈ K₀ := ⟨c.z_mem, c.conf.config.B_le_M (mem_sup_right (mem_zpowers z))⟩
+  have hzK₀ : z ∈ K₀ := ⟨c.z_mem, c.conf.config.B_le_M (Subgroup.mem_sup_right (mem_zpowers z))⟩
   have hzD : z ∈ normalizer (D : Set G) := hKD hzK₀
   have hBD : zpowers x ⊔ zpowers z ≤ normalizer (D : Set G) :=
     sup_le (zpowers_le.mpr hxD) (zpowers_le.mpr hzD)
@@ -74,14 +66,14 @@ theorem false_of_chev2 (hL613 : L613) (h131 : KFact131) (hgen : KFactParabolicGe
   have hp2 : p ≠ 2 := c.conf.config.ne_two
   have hS2 : IsPGroup 2 S := c.conf.S_isPGroup
   have hSM : S ≤ M := c.conf.S_le_M
-  have hzM : z ∈ M := c.conf.config.B_le_M (mem_sup_right (mem_zpowers z))
+  have hzM : z ∈ M := c.conf.config.B_le_M (Subgroup.mem_sup_right (mem_zpowers z))
   set R : Subgroup G := ⁅zpowers z, S⁆ with hR
   have hRL : R ≤ L := c.commutator_le
   have hRM : R ≤ M := c.conf.R_le_S.trans hSM
   have hzR : z ∈ normalizer (R : Set G) := c.conf.z_le_normalizer_R (mem_zpowers z)
   obtain ⟨K₁, hpar, hRO, hNK⟩ := h131 G L R hC hRL c.conf.R_isPGroup c.conf.R_ne_bot
   have hzK₁ : z ∈ K₁ := hNK ⟨hzR, c.z_mem⟩
-  have hQ₁K : pCoreOf 2 K₁ ≤ K₁ := CFSG.RankThreeEvenClassification.Helpers.pCoreOf_le 2 K₁
+  have hQ₁K : pCoreOf 2 K₁ ≤ K₁ := RankThreeCoreUniqueness.Helpers.pCoreOf_le 2 K₁
   have hQ₁2 : IsPGroup 2 (pCoreOf 2 K₁) :=
     CFSG.RankThreeEvenClassification.Helpers.pCoreOf_isPGroup 2 K₁
   have hK₁N : K₁ ≤ normalizer (pCoreOf 2 K₁ : Set G) := by

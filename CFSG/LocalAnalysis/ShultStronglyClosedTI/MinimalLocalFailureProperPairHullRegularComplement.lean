@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.ShultStronglyClosedTI.MinimalLocalFailureProper
 public import CFSG.LocalAnalysis.ShultStronglyClosedTI.MinimalLocalFailureOvergroupHull
 public import CFSG.LocalAnalysis.ShultStronglyClosedTI.MinimalLocalFailureProperPairPointNormalizer
 public import CFSG.LocalAnalysis.ShultStronglyClosedTI.MinimalLocalFailureProperPairHullSemiregular
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
 
 public noncomputable section
 
@@ -16,27 +17,6 @@ open CFSG.ProperTwoGeneratedCore.LocalCriterionInvariantNormalizer
 open scoped MatrixGroups
 
 variable {G : Type} [Group G] [Finite G]
-
-theorem three_not_dvd_suzuki_order (a : ℕ) :
-    ¬ 3 ∣ (2 ^ (2 * a + 1)) ^ 2 * (2 ^ (2 * a + 1) - 1) * ((2 ^ (2 * a + 1)) ^ 2 + 1) := by
-  have hq : 2 ^ (2 * a + 1) % 3 = 2 := by
-    rw [pow_succ, pow_mul, Nat.mul_mod, Nat.pow_mod]
-    norm_num
-  have hq1 : 1 ≤ 2 ^ (2 * a + 1) := Nat.one_le_two_pow
-  have hsq : (2 ^ (2 * a + 1)) ^ 2 % 3 = 1 := by
-    rw [Nat.pow_mod, hq]
-  intro h3
-  rcases (Nat.Prime.dvd_mul Nat.prime_three).mp h3 with h3 | h3
-  · rcases (Nat.Prime.dvd_mul Nat.prime_three).mp h3 with h3 | h3
-    · omega
-    · omega
-  · omega
-
-theorem three_dvd_two_pow_odd_add_one (a : ℕ) : 3 ∣ 2 ^ (2 * a + 1) + 1 := by
-  have hq : 2 ^ (2 * a + 1) % 3 = 2 := by
-    rw [pow_succ, pow_mul, Nat.mul_mod, Nat.pow_mod]
-    norm_num
-  omega
 
 theorem card_sz (a : ℕ) :
     Nat.card (Sz a) =
@@ -121,7 +101,7 @@ theorem proper_pair_involution_hull_eq_of_conclusions
           exact (three_dvd_two_pow_odd_add_one a).trans hdvd
         have hKdvd : Nat.card K ∣ Nat.card L := Subgroup.card_dvd_of_le hKL
         rw [Nat.card_congr eL.toEquiv, card_sz] at hKdvd
-        exact three_not_dvd_suzuki_order a (h3.trans hKdvd)
+        exact not_three_dvd_suzuki_order a (h3.trans hKdvd)
       · have hma : m = a :=
           Nat.pow_right_injective (le_refl 2) (by simpa using hQm.symm.trans hqa)
         subst hma

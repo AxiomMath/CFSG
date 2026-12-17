@@ -1,6 +1,8 @@
 module
 
 public import CFSG.Quasithin.Recognition.M12AmalE8Facts
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -35,7 +37,7 @@ theorem m12_pair_cases {T' M₁ M₂ : Subgroup M12G} (h : IsYAmalgamPair T' M�
   let φ : M12G ≃* M12G := (MulAut.conj k).symm
   have hT'φ : T'.map φ.toMonoidHom = m12Data.T := by
     rw [hT'map]
-    exact map_map_symm_eq (MulAut.conj k) m12Data.T
+    exact map_symm_map_mulEquiv (MulAut.conj k) m12Data.T
   have hTle : ∀ M : Subgroup M12G, IsMaximalTwoLocal M → Subgroup.normalizer (T' : Set M12G) ≤ M →
       m12Data.T ≤ M.map φ.toMonoidHom := by
     intro M _ hN

@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.StandardType.GGTableBTransport
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.CardSupOfDisjointNormalizer
 import CFSG.GroupTheory.ElemAbelianClosure
+import CFSG.LocalAnalysis.SectionRank.SubgroupRank
 
 public section
 
@@ -18,36 +19,18 @@ open scoped Pointwise
 
 variable {G : Type*} [Group G] [Finite G]
 
-theorem le_pRank_of_le {p : ℕ} (hp : 1 < p) {H E : Subgroup G} {k : ℕ} (hEH : E ≤ H)
-    (hE : IsElemAbelian p E) (hk : Nat.card E = p ^ k) : k ≤ CFSG.Assembly.pRank p H :=
-  CFSG.SectionRank.le_pRank hp hEH hE hk
-
-theorem pRank_le_card {p : ℕ} (hp : 1 < p) (H : Subgroup G) :
-    CFSG.Assembly.pRank p H ≤ Nat.card G := by
-  refine csSup_le ⟨0, ⊥, bot_le, ⟨⟨⟨fun a b => Subsingleton.elim (a * b) (b * a)⟩⟩, fun y hy => by
-    rw [Subgroup.mem_bot.mp hy, one_pow]⟩, by simp⟩ ?_
-  rintro j ⟨E', -, -, hj⟩
-  calc j ≤ p ^ j := (Nat.lt_pow_self hp).le
-    _ = Nat.card E' := hj.symm
-    _ ≤ Nat.card G := Subgroup.card_le_card_group E'
-
 theorem le_twoLocalRank {p : ℕ} (hp : 1 < p) {H : Subgroup G} (hH : IsTwoLocal H) {k : ℕ}
     (hk : k ≤ CFSG.Assembly.pRank p H) : k ≤ LargeEvenTwoLocalRank p G :=
-  hk.trans (le_csSup ⟨Nat.card G, by rintro j ⟨H', -, rfl⟩; exact pRank_le_card hp H'⟩
+  hk.trans (le_csSup ⟨Nat.card G, by rintro j ⟨H', -, rfl⟩; exact SectionRank.pRank_le_card_of_one_lt hp H'⟩
     ⟨H, hH, rfl⟩)
 
 theorem card_le_of_twoLocal {p : ℕ} (hp : p.Prime) {H E : Subgroup G} (hH : IsTwoLocal H)
     (hEH : E ≤ H) (hE : IsElemAbelian p E) : Nat.card E ≤ p ^ LargeEvenTwoLocalRank p G := by
   have := Fact.mk hp
-  obtain ⟨k, hk⟩ := IsPGroup.iff_card.mp (isPGroup_of_isElemAbelian hE)
+  obtain ⟨k, hk⟩ := IsPGroup.iff_card.mp (LocalAnalysis.GLTheoremB.isPGroup_of_isElemAbelian' hE)
   rw [hk]
   exact Nat.pow_le_pow_right hp.pos
-    (le_twoLocalRank hp.one_lt hH (le_pRank_of_le hp.one_lt hEH hE hk))
-
-omit [Finite G] in
-theorem isElemAbelian_sup {p : ℕ} {A C : Subgroup G} (hA : IsElemAbelian p A)
-    (hC : IsElemAbelian p C) (hAC : ∀ a ∈ A, ∀ c ∈ C, a * c = c * a) :
-    IsElemAbelian p (A ⊔ C) := CFSG.Open.IsElemAbelian.sup_of_commute hA hC hAC
+    (le_twoLocalRank hp.one_lt hH (LocalAnalysis.RankThreeTheoremC.pRank_ge_of_elemAbelian_card hp.one_lt hEH hE hk))
 
 omit [Finite G] in
 theorem isElemAbelian_map {H : Type*} [Group H] {p : ℕ} {E : Subgroup H}
@@ -117,7 +100,7 @@ theorem succ_le_twoLocalRank_of_torusLift {p r : ℕ} (hp : p.Prime) {x : G} {L 
   have hEX : ∀ a ∈ E.map L.subtype, ∀ c ∈ Subgroup.zpowers x, a * c = c * a := by
     rintro _ ⟨e, -, rfl⟩ c hc
     exact hXC c hc e e.2
-  have hE' := isElemAbelian_sup hEG hX hEX
+  have hE' := HardMathSupport.Solomon.LocalBalance.Lemma513Ns.isElemAbelian_sup_comm hEG hX hEX
   have hdisj : Disjoint (E.map L.subtype) (Subgroup.zpowers x) := by
     rw [Subgroup.disjoint_def]
     rintro _ ⟨e, he, rfl⟩ hXe
@@ -150,7 +133,7 @@ theorem succ_le_twoLocalRank_of_torusLift {p r : ℕ} (hp : p.Prime) {x : G} {L 
       (Subgroup.mem_centralizer_iff.mpr fun g hg => by
         obtain ⟨u, -, rfl⟩ := hg
         exact hXC y hy u u.2)
-  exact le_twoLocalRank hp.one_lt hTL (le_pRank_of_le hp.one_lt hle hE' hcard)
+  exact le_twoLocalRank hp.one_lt hTL (LocalAnalysis.RankThreeTheoremC.pRank_ge_of_elemAbelian_card hp.one_lt hle hE' hcard)
 
 theorem pow_le_card_range_ggBeta {p r : ℕ} (hp : p.Prime) {B : Subgroup G} {x : G}
     {L : Subgroup G} (hS : LargeEvenSStar p B x L) (hL : commutator L = ⊤) {R : Type} [Group R]
@@ -169,3 +152,19 @@ theorem pow_le_card_range_ggBeta {p r : ℕ} (hp : p.Prime) {B : Subgroup G} {x 
 end Main
 
 end CFSG.StandardType
+
+end
+
+namespace CFSG.StandardType.TableBF4
+variable {p : ℕ} {r : ℕ} {R : Type} {R' : Type} [Group R] [Group R']
+
+public theorem ggTorusLift_of_mulEquiv (e : R ≃* R') (h : GGTorusLift p r R') : GGTorusLift p r R := by
+  intro L' _ _ ψ hψ hker hperf
+  have hk : (e.toMonoidHom.comp ψ).ker = ψ.ker := by
+    ext l
+    simp [MonoidHom.mem_ker]
+  obtain ⟨U, E, hU, hU2, hEU, hE, hEc, hEk⟩ :=
+    h L' (e.toMonoidHom.comp ψ) (e.surjective.comp hψ) (by rw [hk]; exact hker) hperf
+  exact ⟨U, E, hU, hU2, hEU, hE, hEc, by rwa [hk] at hEk⟩
+
+end CFSG.StandardType.TableBF4

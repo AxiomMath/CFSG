@@ -7,6 +7,7 @@ import CFSG.FeitThompson.Local.GlobalMaximalPlaneGeometry
 import CFSG.FeitThompson.Foundations.SolvableHallExistence
 import CFSG.FeitThompson.Local.MaximalIntersectionSylowNormalizerControl
 public import Mathlib.Topology.Sheaves.Presheaf
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 namespace CFSG.FeitThompson
 
@@ -25,13 +26,6 @@ theorem not_dvd_natCard_sigmaCore_of_notMem_sigmaPrimes [Finite G] {M : Subgroup
     (hpM : p ∉ sigmaPrimes M) : ¬ p ∣ Nat.card (sigmaCore M) := fun hdvd =>
   hpM (isPiSubgroup_iff.1 (isPiSubgroup_sigmaCore M) p
     (Nat.mem_primeFactors.2 ⟨hp, hdvd, Nat.card_pos.ne'⟩))
-
-theorem le_centralizer_of_isMulCommutative_of_le {P A : Subgroup G} (hP : IsMulCommutative ↥P)
-    (hAP : A ≤ P) : P ≤ centralizer (A : Set G) := by
-  intro x hx
-  refine mem_centralizer_iff.2 fun a ha => ?_
-  have := hP.is_comm.comm (⟨a, hAP ha⟩ : ↥P) ⟨x, hx⟩
-  simpa using congrArg Subtype.val this
 
 theorem forall_not_nonempty_mulEquiv_of_maximal {A : Subgroup G}
     (hA : Maximal (IsElementaryAbelianSubgroup p) A) :
@@ -80,7 +74,7 @@ theorem FNI_nonabelian_ambient_plane_centralizer
       (not_dvd_natCard_sigmaCore_of_notMem_sigmaPrimes hp hsetup.notMem_sigma)
   have hfact : (Nat.card ↥M).factorization p = (Nat.card ↥E).factorization p := by
     rw [hsemi.natCard_eq_mul, Nat.factorization_mul Nat.card_pos.ne' Nat.card_pos.ne',
-      Finsupp.add_apply, h0, zero_add]
+      add_apply, h0, zero_add]
   have hPM : P ≤ M := hP.1.trans hSC.le
   have hPcard : Nat.card ↥P = p ^ (Nat.card ↥M).factorization p := by rw [hfact]; exact hP.2
   have hPsyl : _root_.CFSG.FeitThompson.IsSylowIn p M P :=
@@ -91,7 +85,7 @@ theorem FNI_nonabelian_ambient_plane_centralizer
   have hRnc : ¬ IsMulCommutative ↥R := by
     intro hc
     obtain ⟨g, hg⟩ := exists_conj_smul_eq (P := Q) (Q := R) hQ hR
-    exact hQnc (isMulCommutative_of_mulEquiv
+    exact hQnc (isMulComm_of_mulEquiv
       ((Subgroup.equivSMul (MulAut.conj g) Q).trans (MulEquiv.subgroupCongr hg)))
   have hPltR : P < R := lt_of_le_of_ne hPR fun h => hRnc (h ▸ hPcomm)
   have hRp : IsPGroup p ↥R := IsPGroup.of_card hR
@@ -101,7 +95,7 @@ theorem FNI_nonabelian_ambient_plane_centralizer
     exact natCard_le_pow_factorization_of_isPGroup hp inf_le_right (hRp.to_le inf_le_left)
   have hCA : centralizer (A : Set G) ≤ E := (h₁ G hG4 p M A E hOSP hSC hAE).2.2.1
   have hCRA : R ⊓ centralizer (A : Set G) = P := by
-    refine le_antisymm ?_ (le_inf hPR (le_centralizer_of_isMulCommutative_of_le hPcomm hAP))
+    refine le_antisymm ?_ (le_inf hPR (commutative_subgroup_le_centralizer hPcomm hAP))
     rw [← hRM]
     exact inf_le_inf_left R (hCA.trans hSC.le)
   refine ⟨hPcomm, hRnc, hPltR, hRM, hCRA, ?_⟩

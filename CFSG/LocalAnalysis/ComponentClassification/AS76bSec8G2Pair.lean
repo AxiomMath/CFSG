@@ -40,6 +40,12 @@ public import Certificates.Certificate114
 public import Certificates.Certificate117
 public import Certificates.Certificate3951
 public import CFSG.LocalAnalysis.ComponentClassification.RankTwoClassicalLevi
+import CFSG.Mathlib.Algebra.Group.Commutator
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public noncomputable section
 
@@ -103,16 +109,16 @@ theorem rootSubgroup_v_inf_commutator_eq_bot :
         exact hx
       obtain ⟨q, ⟨D, E, F, rfl⟩, l, hl, rfl⟩ := Set.mem_mul.1 hx'
       refine ⟨D, θ (Multiplicative.ofAdd ![E, F]) * l,
-        mul_mem (mem_sup_left ⟨_, rfl⟩) (mem_sup_right hl), ?_⟩
+        mul_mem (Subgroup.mem_sup_left ⟨_, rfl⟩) (Subgroup.mem_sup_right hl), ?_⟩
       have hc := mem_centralizer_singleton_iff.1
-        (hvN D (mul_mem (mem_sup_left ⟨Multiplicative.ofAdd ![E, F], rfl⟩) (mem_sup_right hl)))
+        (hvN D (mul_mem (Subgroup.mem_sup_left ⟨Multiplicative.ofAdd ![E, F], rfl⟩) (Subgroup.mem_sup_right hl)))
       rw [hc, g2N_zero_v_b_c, hθval]
       simp [mul_assoc]
     rw [commutator_le]
     intro x hx y hy
     obtain ⟨d, n, hn, rfl⟩ := hdec x hx
     obtain ⟨d', n', hn', rfl⟩ := hdec y hy
-    rw [RankTwoL3Even.commutatorElement_mul_mul_of_commute
+    rw [comm_mul_comm
       (mem_centralizer_singleton_iff.1 (hvN d hn')).symm
       (mem_centralizer_singleton_iff.1 (hvN d' hn)).symm (by
         rw [← pinnedX_add, ← pinnedX_add, add_comm])]
@@ -226,16 +232,16 @@ theorem g2_not_mixed
     (hR : ActsIn ψ (rightConjugate R g⁻¹) (rootSubgroup .G2 K g2v)) : False := by
   have h34 : Asc08Lemma34 := asc08Lemma34
   have hZ := LieType.Chevalley.center_adjointGroup_eq_bot (τ := .G2) (K := K)
-  have hinj := RankTwoHypIIY.conj_injective_of_center_eq_bot hZ
+  have hinj := conj_injective_of_center_bot hZ
   obtain ⟨hperf, hcent⟩ := h184 K hK4
   obtain ⟨hperfs, hincls, hinvs⟩ := h184s K hK4
   have hZA' : Odd (Nat.card (A ⊓ centralizer (A : Set G) : Subgroup G)) := by
-    rwa [RankTwoL3Even.card_inf_centralizer_eq]
+    rwa [card_inf_centralizer_eq_card_center]
   have hX : CFSG.Quasithin.perfectCore (A ⊓ centralizer (T : Set G)) = rightConjugate
       (CFSG.Quasithin.perfectCore (A ⊓ centralizer (rightConjugate R g⁻¹ : Set G))) g := by
     rw [hc.perfectCore_eq h32 h4 h34 hOut, RankTwoClassical.rightConjugate_perfectCore,
-      RankTwoClassical.rightConjugate_inf, ← AS76b.centralizer_rightConjugate,
-      RankTwoClassical.rightConjugate_inv_rightConjugate]
+      AschbacherTheorem3.rightConjugate_inf, ← AS76b.centralizer_rightConjugate,
+      Asc76.L28.rightConjugate_inv_cancel']
   obtain ⟨⟨t, ht⟩, ht1⟩ := (Subgroup.ne_bot_iff_exists_ne_one).1 hc.T_ne_bot
   have ht1' : t ≠ 1 := fun h => ht1 (Subtype.ext h)
   have htN := hc.le_normalizer ht
@@ -260,7 +266,7 @@ theorem g2_not_mixed
   have hD : ⁅(g2LongCent K).subgroupOf (adjointGroup .G2 K),
       (g2LongCent K).subgroupOf (adjointGroup .G2 K)⁆ =
         (g2LongCent K).subgroupOf (adjointGroup .G2 K) :=
-    commutator_subgroupOf_eq inf_le_left hperf
+    commutator_subgroupOf_self inf_le_left hperf
   have hPX : ((g2LongCent K).subgroupOf (adjointGroup .G2 K)).map
       (MulAut.conj : ↥(adjointGroup .G2 K) →* MulAut ↥(adjointGroup .G2 K)) ≤
         (MulAut.conj : ↥(adjointGroup .G2 K) →* MulAut ↥(adjointGroup .G2 K)).range :=
@@ -331,7 +337,7 @@ theorem g2_not_mixed
   have hDs : ⁅(⁅g2ShortCent K, g2ShortCent K⁆).subgroupOf (adjointGroup .G2 K),
       (⁅g2ShortCent K, g2ShortCent K⁆).subgroupOf (adjointGroup .G2 K)⁆ =
         (⁅g2ShortCent K, g2ShortCent K⁆).subgroupOf (adjointGroup .G2 K) :=
-    commutator_subgroupOf_eq (hle.trans inf_le_left) hperfs
+    commutator_subgroupOf_self (hle.trans inf_le_left) hperfs
   have hPXs : ((⁅g2ShortCent K, g2ShortCent K⁆).subgroupOf (adjointGroup .G2 K)).map
       (MulAut.conj : ↥(adjointGroup .G2 K) →* MulAut ↥(adjointGroup .G2 K)) ≤
         (MulAut.conj : ↥(adjointGroup .G2 K) →* MulAut ↥(adjointGroup .G2 K)).range :=
@@ -395,7 +401,7 @@ theorem g2_not_mixed
       (normalizer (A : Set G))⁆ =
         (CFSG.Quasithin.perfectCore (A ⊓ centralizer (rightConjugate R g⁻¹ : Set G))).subgroupOf
           (normalizer (A : Set G)) :=
-    commutator_subgroupOf_eq (hX₂A.trans le_normalizer) (CFSG.Quasithin.perfectCore_perfect _)
+    commutator_subgroupOf_self (hX₂A.trans le_normalizer) (CFSG.Quasithin.perfectCore_perfect _)
   have hYmap : ((CFSG.Quasithin.perfectCore
       (A ⊓ centralizer (rightConjugate R g⁻¹ : Set G))).subgroupOf (normalizer (A : Set G))).map ψ ≤
         ((g2ShortCent K).subgroupOf (adjointGroup .G2 K)).map
@@ -440,8 +446,8 @@ theorem g2_not_mixed
   have hq2 : (g * p * g⁻¹) ^ 2 ^ 1 = 1 := by
     rw [pow_one, sq, show g * p * g⁻¹ * (g * p * g⁻¹) = g * p ^ 2 * g⁻¹ by rw [sq]; group, hp2,
       mul_one, mul_inv_cancel]
-  have hq1 := RankTwoL3Even.eq_one_of_odd_of_pow_two
-    (RankTwoL3Even.odd_orderOf_of_mem hZA' (mem_inf.2 ⟨hqA, hqK⟩)) hq2
+  have hq1 := eq_one_of_odd_orderOf
+    (ABGTheoremB.odd_orderOf_of_mem hZA' (mem_inf.2 ⟨hqA, hqK⟩)) hq2
   apply hp1
   calc p = g⁻¹ * (g * p * g⁻¹) * g := by group
     _ = 1 := by rw [hq1, mul_one, inv_mul_cancel]

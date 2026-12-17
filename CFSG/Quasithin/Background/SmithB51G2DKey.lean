@@ -56,25 +56,12 @@ theorem even_finrank_of_quad {F : Type} [Field F] [Finite F] {W : Type} [AddComm
 
 variable {F : Type} [Field F]
 
-theorem bilQ_comm (w w' : Ix3 → F) : bilQ w w' = bilQ w' w := by
-  simp only [bilQ]
-  ring
-
-theorem bilQ_add_right (w x x' : Ix3 → F) : bilQ w (x + x') = bilQ w x + bilQ w x' := by
-  rw [bilQ_comm, bilQ_add_left, bilQ_comm x, bilQ_comm x']
-
-theorem bilQ_smul_right (c : F) (w x : Ix3 → F) : bilQ w (c • x) = c * bilQ w x := by
-  rw [bilQ_comm, bilQ_smul_left, bilQ_comm]
-
 theorem bilQ_sub_left (w w' x : Ix3 → F) : bilQ (w - w') x = bilQ w x - bilQ w' x := by
   simp only [bilQ, Pi.sub_apply]
   ring
 
 theorem bilQ_zero_left (x : Ix3 → F) : bilQ 0 x = 0 := by
   simp [bilQ]
-
-theorem eq_zero_of_bilQ {z : Ix3 → F} (h : ∀ w, bilQ z w = 0) : z = 0 :=
-  eq_of_bilQ fun w => by rw [h, bilQ_zero_left]
 
 @[expose] def bilQLin : (Ix3 → F) →ₗ[F] (Ix3 → F) →ₗ[F] F :=
   LinearMap.mk₂ F bilQ bilQ_add_left bilQ_smul_left bilQ_add_right bilQ_smul_right
@@ -85,15 +72,6 @@ variable [CharP F 2]
   toFun := g2Act g
   map_add' := map_add (g2Act g)
   map_smul' c w := g2Act_smul g c w
-
-theorem g2Act_mul_apply (g h : ↥(cayleyGroup F)) (w : Ix3 → F) :
-    g2Act (g * h) w = g2Act g (g2Act h w) := by
-  rw [map_mul]
-  rfl
-
-theorem g2Act_one_apply (w : Ix3 → F) : g2Act (1 : ↥(cayleyGroup F)) w = w := by
-  rw [map_one]
-  rfl
 
 theorem g2Act_sub (g : ↥(cayleyGroup F)) (w w' : Ix3 → F) :
     g2Act g (w - w') = g2Act g w - g2Act g w' :=
@@ -128,7 +106,7 @@ theorem fix_of_fix_compl {c : ↥(cayleyGroup F)} {P P' : Submodule F (Ix3 → F
     intro w' hw'
     have hz : g2Act c w' - w' ∈ P' := P'.sub_mem (hinv w' hw') hw'
     rw [← sub_eq_zero]
-    refine eq_zero_of_bilQ fun y => ?_
+    refine G11.Harris.G2.eq_zero_of_bilQ fun y => ?_
     have hy : y ∈ P ⊔ P' := by rw [hsup]; trivial
     obtain ⟨p, hp, p', hp', rfl⟩ := Submodule.mem_sup.1 hy
     rw [bilQ_add_right, hiso _ hz _ hp', add_zero, bilQ_sub_left]
@@ -151,7 +129,7 @@ theorem finrank_le_of_iso_compl {P P' : Submodule F (Ix3 → F)} (hsup : P ⊔ P
     rw [LinearMap.mem_ker] at hw
     rw [Submodule.mem_bot]
     apply Subtype.ext
-    refine eq_zero_of_bilQ fun y => ?_
+    refine G11.Harris.G2.eq_zero_of_bilQ fun y => ?_
     have hy : y ∈ P ⊔ P' := by rw [hsup]; trivial
     obtain ⟨p, hp, p', hp', rfl⟩ := Submodule.mem_sup.1 hy
     rw [bilQ_add_right, hiso _ w.2 _ hp', add_zero]
@@ -172,7 +150,7 @@ theorem card_le_of_hyperplane [Finite F] {A : Subgroup ↥(cayleyGroup F)}
     refine lt_of_le_of_ne hDP fun h => ?_
     have h1 : finrank F D = finrank F P := by rw [h]
     omega
-  obtain ⟨w₀, hw₀P, hw₀D⟩ := IsConcreteLE.exists_of_lt hlt
+  obtain ⟨w₀, hw₀P, hw₀D⟩ := exists_mem_notMem_of_lt hlt
   have hinf : F ∙ w₀ ⊓ D = ⊥ := by
     rw [eq_bot_iff]
     intro y hy
@@ -199,7 +177,7 @@ theorem card_le_of_hyperplane [Finite F] {A : Subgroup ↥(cayleyGroup F)}
     obtain ⟨y, hy, d, hd, hyd⟩ := Submodule.mem_sup.1 hmem
     obtain ⟨c, rfl⟩ := Submodule.mem_span_singleton.1 hy
     have hsq : g2Act a (g2Act a w₀ - w₀) - (g2Act a w₀ - w₀) = 0 := by
-      rw [g2Act_sub, ← g2Act_mul_apply, hinv a ha, g2Act_one_apply]
+      rw [g2Act_sub, ← Vol2.Ch11.G2Q8.g2Act_mul_apply, hinv a ha, g2Act_one_apply]
       have : w₀ - g2Act a w₀ = -(g2Act a w₀ - w₀) := by abel
       rw [this, neg_eq_self, sub_self]
     have hdfix : g2Act a d = d := hd.2 a ha
@@ -229,7 +207,7 @@ theorem card_le_of_hyperplane [Finite F] {A : Subgroup ↥(cayleyGroup F)}
     set c : ↥(cayleyGroup F) := (b : ↥(cayleyGroup F))⁻¹ * a with hc
     have hcA : c ∈ A := A.mul_mem (A.inv_mem b.2) a.2
     have hcw : g2Act c w₀ = w₀ := by
-      rw [hc, g2Act_mul_apply, h1, ← g2Act_mul_apply, inv_mul_cancel, g2Act_one_apply]
+      rw [hc, Vol2.Ch11.G2Q8.g2Act_mul_apply, h1, ← Vol2.Ch11.G2Q8.g2Act_mul_apply, inv_mul_cancel, g2Act_one_apply]
     have hcP : ∀ w ∈ P, g2Act c w = w := by
       intro w hw
       rw [← hspan] at hw
@@ -311,10 +289,10 @@ theorem false_of_shift [Finite F] {A : Subgroup ↥(cayleyGroup F)}
     · rintro ⟨hw, hw1⟩ a ha
       rcases hsplit a ha with h | h
       · exact hw a h
-      · rw [← ha₁a a, g2Act_mul_apply, hw _ h, hw1]
+      · rw [← ha₁a a, Vol2.Ch11.G2Q8.g2Act_mul_apply, hw _ h, hw1]
   have hXinv : ∀ w ∈ X, g2Act a₁ w ∈ X := by
     intro w hw a ha
-    rw [← g2Act_mul_apply, hcomm a ha.1 a₁ ha₁, g2Act_mul_apply, hw a ha]
+    rw [← Vol2.Ch11.G2Q8.g2Act_mul_apply, hcomm a ha.1 a₁ ha₁, Vol2.Ch11.G2Q8.g2Act_mul_apply, hw a ha]
   let ψ : ↥X →ₗ[F] ↥X :=
     (g2Lin a₁ - LinearMap.id).restrict (fun w hw => X.sub_mem (hXinv w hw) hw)
   have hψ : ∀ w : ↥X, (ψ w : Ix3 → F) = g2Act a₁ w - w := fun w => rfl
@@ -339,7 +317,7 @@ theorem false_of_shift [Finite F] {A : Subgroup ↥(cayleyGroup F)}
     · rintro ⟨y, ⟨z, rfl⟩, rfl⟩
       refine (hfixA _).2 ⟨(ψ z).2, ?_⟩
       show g2Act a₁ (ψ z : Ix3 → F) = ψ z
-      rw [hψ, g2Act_sub, ← g2Act_mul_apply, hinv a₁ ha₁, g2Act_one_apply,
+      rw [hψ, g2Act_sub, ← Vol2.Ch11.G2Q8.g2Act_mul_apply, hinv a₁ ha₁, g2Act_one_apply,
         show (z : Ix3 → F) - g2Act a₁ z = -(g2Act a₁ z - z) by abel, neg_eq_self]
     · intro hw
       obtain ⟨hwX, hw1⟩ := (hfixA w).1 hw

@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.H13.L32AC52a
 public import CFSG.Quasithin.H13.L32AC38c
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -18,7 +19,7 @@ open CFSG.Quasithin.Vol2.Ch10.SecF.C10E4
   map_one' := by simp
   map_mul' x y := by
     simp only [toAdd_mul, Prod.fst_add, Prod.snd_add]
-    rw [Lin.pow_val_add3 hP, Lin.pow_val_add3 hQ, Lin.pow_val_add3 hR]
+    rw [pow_val_add3 hP, pow_val_add3 hQ, pow_val_add3 hR]
     exact Lin.mul_mul_three hPQ hPR hQR _ _ _ _ _ _
 
 theorem three_le_pRank_of_three {X : Type*} [Group X] [Finite X] {P Q R : X}
@@ -38,7 +39,7 @@ theorem three_le_pRank_of_three {X : Type*} [Group X] [Finite X] {P Q R : X}
     · exact hb
     · exact hc
   exact CFSG.SectionRank.le_pRank_of_injective (by norm_num) (fun a b => mul_comm a b)
-    Lin.e27_cube Lin.card_e27 _ hinj le_top
+    chTrip_cube Lin.card_e27 _ hinj le_top
 
 theorem eq_zero_of_pow_val {X : Type*} [Group X] {R : X} (hR : R ^ 3 = 1) (hR1 : R ≠ 1)
     {c : ZMod 3} (h : R ^ c.val = 1) : c = 0 := by

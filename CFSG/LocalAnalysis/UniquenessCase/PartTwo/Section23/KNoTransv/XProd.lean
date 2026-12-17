@@ -5,6 +5,7 @@ import CFSG.LocalAnalysis.UniquenessCase.PartTwo.OmegaPlusFourSquare
 import CFSG.Timmesfeld.Orders.Classical
 import CFSG.Adapters.LieModelSimple
 import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenC13BCAFiveEquiv
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
 
 public section
 
@@ -19,7 +20,7 @@ theorem quotient_center_of_isOmegaPlus_four {X : Type} [Group X] {k : ℕ}
   obtain ⟨-, K, hKf, hKfin, hKcard, ⟨e⟩⟩ := hX
   let := hKf
   let := hKfin
-  have hKchar : CharP K 2 := CFSG.Timmesfeld.ClassicalOrders.charP_two_of_card_eq hKcard
+  have hKchar : CharP K 2 := HardMathSupport.Solomon.Coordinator.YS08.LieQ.charP_two_of_card_two_pow' hKcard
   have h4 : 4 ≤ Nat.card K := by
     rw [hKcard]
     calc 4 = 2 ^ 2 := by norm_num
@@ -35,7 +36,7 @@ theorem quotient_center_of_isOmegaPlus_four {X : Type} [Group X] {k : ℕ}
   have hSC : StatedClassicalModel ↥(StatedSL 2 K) .PSL 2 2 k :=
     ⟨hadm, K, hKf, hKfin, hKcard, ⟨(statedProjStatedSLTwoEquiv K).symm⟩⟩
   have hSimple : IsSimpleGroup ↥(StatedSL 2 K) :=
-    CFSG.Open.StatedAPI.isSimpleGroup_of_statedClassicalModel hSC
+    OddStandard.SmallF3.Omega.ffOutFFRankAutMain_isSimple hSC
   have hCard : Nat.card ↥(StatedSL 2 K) = ordA 1 (2 ^ k) := by
     have h := (CFSG.Timmesfeld.card_statedClassicalModel_two hSC).1 rfl
     simpa using h
@@ -45,7 +46,7 @@ theorem quotient_center_of_isOmegaPlus_four {X : Type} [Group X] {k : ℕ}
   have hCenterSL : Subgroup.center ↥(StatedSL 2 K) = ⊥ := by
     have hmap := Subgroup.map_center_eq
       (CFSG.Assembly.LowTwoRank.specialLinearGroupEquivStatedSL 2 K)
-    rw [s16c13bcA_center_sl2, Subgroup.map_bot] at hmap
+    rw [center_SL2_eq_bot', Subgroup.map_bot] at hmap
     exact hmap.symm
   have hCenterProd : Subgroup.center (↥(StatedSL 2 K) × ↥(StatedSL 2 K)) = ⊥ := by
     rw [Subgroup.center_prod, hCenterSL, Subgroup.bot_prod_bot]

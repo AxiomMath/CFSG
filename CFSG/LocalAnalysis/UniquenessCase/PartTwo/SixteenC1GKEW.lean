@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenC1G44Trans
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -143,11 +144,11 @@ theorem s16c1c_e16_transport {W : Type} [CommGroup W] (β : W ≃* Multiplicativ
         by_contra h
         exact hℓ (LinearMap.ext fun u => by
           simpa using not_not.mp (not_exists.mp h u))
-      rcases zmod2_eq_zero_or_eq_one (ℓ u₀) with h | h
+      rcases zmod2_cases (ℓ u₀) with h | h
       · exact absurd h hu₀
       · exact ⟨u₀, h⟩
     intro y
-    rcases zmod2_eq_zero_or_eq_one (Multiplicative.toAdd y) with h | h
+    rcases zmod2_cases (Multiplicative.toAdd y) with h | h
     · refine ⟨1, ?_⟩
       rw [map_one, ← ofAdd_toAdd y, h]
       rfl

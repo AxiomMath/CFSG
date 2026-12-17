@@ -3,8 +3,10 @@ module
 public import CFSG.HardMathSupport.Timmesfeld.LangTorus.InnerSmallB2Root
 public import CFSG.LargeExtraspecial.S45QPhi
 public import CFSG.ClassicalGroups.Orthogonal.ProjectiveSimple
-public import CFSG.LargeExtraspecial.OrthoF2
 public import CFSG.LargeExtraspecial.S2Basic
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating.KleinFour
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Alternating_2
 
 public section
 
@@ -106,10 +108,10 @@ theorem b2_two_derived_quasisimple {K : Type} [Field K] (hK2 : ∀ x : K, x = 0 
   let ψ : ↥⁅S, S⁆ ≃* alternatingGroup (Fin 6) :=
     (CFSG.LargeExtraspecial.S45Q.imgEquiv Φ hle).trans (MulEquiv.subgroupCongr himg)
   have hsimple : IsSimpleGroup ↥⁅S, S⁆ := by
-    have := CFSG.LargeExtraspecial.S45Q.isSimpleGroup_alternatingGroup_six
+    have := isSimpleGroup_alt6
     exact ψ.isSimpleGroup
   have hcard : Nat.card ↥⁅S, S⁆ = 360 := by
-    rw [Nat.card_congr ψ.toEquiv, CFSG.LargeExtraspecial.S45Q.card_alternatingGroup_six]
+    rw [Nat.card_congr ψ.toEquiv, ComponentClassification.CatalogueSchreierAlternating.DegreeSix.card_alternating_six]
   exact isQuasisimple_of_simple_of_card_not_prime (by rw [hcard]; norm_num)
 
 end CFSG.HardMathSupport.Timmesfeld.LangTorus

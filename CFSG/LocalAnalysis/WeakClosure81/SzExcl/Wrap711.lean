@@ -27,6 +27,6 @@ theorem w3Lem711Alt_subgroups_of_inputs (hTim : TimmesfeldTIRootInput)
     (hCore : OddTranspositionCoreInputSC) (hList : OddTranspListBundle)
     (hIn : OrthReflParabolic) : ∀ H : Subgroup G, W3Lem711Alt ↥H :=
   CFSG.LocalAnalysis.WeakClosure81.w3Lem711Alt_subgroups_of_inputs hTim hGen hA6 hCore hList
-    CFSG.LocalAnalysis.WeakClosure81.SzExcl.sevenSevenTwoInput_forall hIn
+    sevenSevenTwoInput_holds hIn
 
 end CFSG.LocalAnalysis.WeakClosure81.SzExcl

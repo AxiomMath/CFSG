@@ -187,7 +187,7 @@ theorem rootSubgroup_reflect_le_of_rootPair_le
     rootSubgroup Tag.E8 K (δ - iform γ δ • γ) ≤ M := by
   set s := rootReflection γ with hs
   have hsδ : s • δ = δ - iform γ δ • γ :=
-    rootReflection_smul_SL (τ := .E8) (fun β hβ => iform_self_of_isRoot_E8Fr hβ) hγ δ
+    rootReflection_smul_SL (τ := .E8) (fun β hβ => HardMathSupport.Timmesfeld.CrossChar.iform_self_E8 hβ) hγ δ
   rw [← hsδ]
   obtain ⟨hnU, hnN, hnM⟩ := rootWeylOne_spec (K := K) hγ
   set n := rootWeylOne Tag.E8 K γ
@@ -195,7 +195,7 @@ theorem rootSubgroup_reflect_le_of_rootPair_le
   intro x hx
   have hconj := conj_mem_rootSpan_of_mapsRootLines (inv_mem hnN) hnM.inv
     (S := {s • δ}) (fun α hα => by rw [Set.mem_singleton_iff.1 hα]; exact IsRoot.smul hδ s)
-    (rootSubgroup_le_rootSpan (Set.mem_singleton _) hx)
+    (HardMathSupport.Foote.Coordinator.SplitFrame.Heis.rootSubgroup_le_rootSpan_of_mem (Set.mem_singleton _) hx)
   rw [Set.image_singleton, inv_smul_smul, inv_inv] at hconj
   have hle : rootSpan Tag.E8 K {δ} ≤ M :=
     iSup₂_le fun β hβ => by rw [Set.mem_singleton_iff.1 hβ]; exact h
@@ -244,7 +244,7 @@ theorem rootSubgroup_d8Reach_le
     rw [hstep]
     refine ⟨?_, rootSubgroup_reflect_le_of_rootPair_le (d8Simple_isRoot j)
       (rootSubgroup_d8Simple_pair_le j) hr hle⟩
-    rw [← rootReflection_smul_SL (τ := .E8) (fun β hβ => iform_self_of_isRoot_E8Fr hβ)
+    rw [← rootReflection_smul_SL (τ := .E8) (fun β hβ => HardMathSupport.Timmesfeld.CrossChar.iform_self_E8 hβ)
       (d8Simple_isRoot j)]
     exact IsRoot.smul hr _
 

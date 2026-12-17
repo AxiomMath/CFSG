@@ -40,7 +40,7 @@ theorem not_two_dvd_index_caseI : ¬ 2 ∣ Rs.index := by
       refine le_antisymm hP (fun x hx => ?_)
       have : (⟨x, hx⟩ : ↥(P : Subgroup G)) ∈ Rs.subgroupOf (P : Subgroup G) := htop ▸ mem_top _
       exact this
-    obtain ⟨n, hnN, hn⟩ := IsConcreteLE.exists_of_lt
+    obtain ⟨n, hnN, hn⟩ := exists_mem_notMem_of_lt
       (Group.normalizerCondition_of_isNilpotent (G := ↥(P : Subgroup G)) _ hproper)
     have hnG : ((n : ↥(P : Subgroup G)) : G) ∉ Rs := hn
     have hnP : (n : G) ∈ (P : Subgroup G) := n.2
@@ -66,7 +66,7 @@ theorem not_two_dvd_index_caseI : ¬ 2 ∣ Rs.index := by
     have := hR.max _ hT2 hTN le_sup_left
     apply hnG
     rw [← this]
-    exact mem_sup_right (mem_zpowers _)
+    exact Subgroup.mem_sup_right (mem_zpowers _)
   rw [hEq]
   exact P.not_dvd_index
 

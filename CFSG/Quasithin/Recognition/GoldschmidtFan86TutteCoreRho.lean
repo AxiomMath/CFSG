@@ -42,7 +42,7 @@ theorem rho_tx7 (a : ℤ) :
             _ = _ := by simp [mul_assoc]
       _ = _ := by rw [← zpow_natCast, e1, e2, inv_zpow']
   have e4 := tx_shift r l 0 (-a) (s : ℤ)
-  rw [tx_zero, inv_one, one_mul, zero_add] at e4
+  rw [Xvii.tx_zero, inv_one, one_mul, zero_add] at e4
   calc rho r ξ s * tx r l a * rho r ξ s = ξ * (r ^ s * tx r l a) * ξ * r ^ s := by
         simp [rho, mul_assoc]
     _ = r ^ (-(s : ℤ)) * tx r l (-a) * r ^ s := by rw [e3]
@@ -50,7 +50,7 @@ theorem rho_tx7 (a : ℤ) :
 
 theorem rho_tx7_s : rho r ξ s * tx r l s * rho r ξ s = (tx r l s)⁻¹ := by
   have e := rho_tx7 h h7 (s : ℤ)
-  rwa [sub_self, tx_zero, mul_one] at e
+  rwa [sub_self, Xvii.tx_zero, mul_one] at e
 
 theorem xs_hinv_xs7 :
     tx r l s * (rho r ξ s * tx r l s)⁻¹ * tx r l s = rho r ξ s * tx r l s := by

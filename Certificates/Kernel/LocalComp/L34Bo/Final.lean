@@ -12,6 +12,7 @@ import CFSG.Certificates.Kernel.L34KSnd.Tab
 import CFSG.Certificates.Kernel.Spor.RawOrbEval
 import CFSG.Certificates.Kernel.Spor.PackFld
 import CFSG.Certificates.Kernel.L34PreSound
+import CFSG.Shared.Certificates.Kernel.Spor.RawSiftK
 
 public section
 
@@ -26,45 +27,24 @@ open CFSG.KLie.CT (andB orB notB)
 
 abbrev Cn (p : Nat) : Prop := canonK 42 6 (mask 6) (42 * 6) p = true
 
-theorem andB_eq (a b : Bool) : andB a b = (a && b) := by cases a <;> rfl
-
-theorem notAllNotB {n : Nat} {f : Nat → Bool} :
-    notB (allN n fun i => notB (f i)) = true ↔ ∃ i < n, f i = true := by
-  rw [notB_iff]
-  constructor
-  · intro h
-    by_contra hn
-    have : allN n (fun i => notB (f i)) = true := CFSG.KS.Raw.Orb.allN_iff.2 fun i hi => by
-      cases hf : f i
-      · rfl
-      · exact absurd ⟨i, hi, hf⟩ hn
-    rw [this] at h
-    exact Bool.noConfusion h
-  · rintro ⟨i, hi, hf⟩
-    cases h : allN n (fun i => notB (f i))
-    · rfl
-    · have := CFSG.KS.Raw.Orb.allN_iff.1 h i hi
-      rw [hf] at this
-      exact Bool.noConfusion this
-
 theorem top : u0iT = unpack 42 6 UI ∧ Cn UI ∧ pcomp 42 6 (mask 6) UI (UE0.G 0) = pidn 42 6 ∧
     pcomp 42 6 (mask 6) (UE0.G 0) UI = pidn 42 6 ∧ Nat.beq (UE0.G 0) (pidn 42 6) = false ∧
     pcomp 42 6 (mask 6) (UE0.G 0) (pcomp 42 6 (mask 6) (UE0.G 0) (UE0.G 0)) = pidn 42 6 ∧
     inS (UE0.G 0) = true := by
-  obtain ⟨h1, h⟩ := andT k_top
-  obtain ⟨h2, h⟩ := andT h
-  obtain ⟨h3, h⟩ := andT h
-  obtain ⟨h4, h⟩ := andT h
-  obtain ⟨h5, h⟩ := andT h
-  obtain ⟨h6, h7⟩ := andT h
+  obtain ⟨h1, h⟩ := CFSG.KC.Co1LeafP.lp_andB k_top
+  obtain ⟨h2, h⟩ := CFSG.KC.Co1LeafP.lp_andB h
+  obtain ⟨h3, h⟩ := CFSG.KC.Co1LeafP.lp_andB h
+  obtain ⟨h4, h⟩ := CFSG.KC.Co1LeafP.lp_andB h
+  obtain ⟨h5, h⟩ := CFSG.KC.Co1LeafP.lp_andB h
+  obtain ⟨h6, h7⟩ := CFSG.KC.Co1LeafP.lp_andB h
   exact ⟨unpack_eq_of_bindArrK h1, h2, Nat.eq_of_beq_eq_true h3, Nat.eq_of_beq_eq_true h4,
-    notB_iff.1 h5, Nat.eq_of_beq_eq_true h6, h7⟩
+    CFSG.KC.U45.notB45.1 h5, Nat.eq_of_beq_eq_true h6, h7⟩
 
 theorem cU : Cn (UE0.G 0) := L34Un.u0_eq.2
 
 theorem cj_eq {x : Nat} (hx : Cn x) : conjU (unpack 42 6 x) = unpack 42 6 (cj x) ∧ Cn (cj x) := by
   unfold conjU conjTab cj
-  rw [L34Un.u0_eq.1, top.1, comp_unpack' cU hx, comp_unpack' (canonK_pcomp cU hx) top.2.1]
+  rw [L34Un.u0_eq.1, top.1, CFSG.KD.LQT.HO.comp_unp cU hx, CFSG.KD.LQT.HO.comp_unp (canonK_pcomp cU hx) top.2.1]
   exact ⟨rfl, canonK_pcomp (canonK_pcomp cU hx) top.2.1⟩
 
 theorem inS_iff {x : Nat} : inS x = true ↔ ∃ q < 20160, L34S.T q = x := by
@@ -82,9 +62,9 @@ theorem inSY_iff {j x : Nat} : inSY j x = true ↔ ∃ q < 64, syT j q = x := by
 theorem inSYf_eq {j : Nat} (hj : j < 6) (x : Nat) : inSYf j x = inSY j x := by
   unfold inSYf
   cases h : inSY j x
-  · rw [andB_eq, andB_eq, Bool.and_false, Bool.and_false]
+  · rw [KernelCo1B.andB_eq_and, KernelCo1B.andB_eq_and, Bool.and_false, Bool.and_false]
   · obtain ⟨q, hq, e⟩ := inSY_iff.1 h
-    obtain ⟨h1, h2⟩ := andT (CFSG.KS.Raw.Orb.allN_iff.1 (CFSG.KS.Raw.Orb.allN_iff.1 k_fix j hj) q hq)
+    obtain ⟨h1, h2⟩ := CFSG.KC.Co1LeafP.lp_andB (CFSG.KS.Raw.Orb.allN_iff.1 (CFSG.KS.Raw.Orb.allN_iff.1 k_fix j hj) q hq)
     rw [← e, h1, h2]
     rfl
 
@@ -107,12 +87,12 @@ structure SylF (j : Nat) : Prop where
 theorem syl_of {j k cnt : Nat} {G GI T PL POS SRT SRI : Nat → Nat}
     (h : sylK j k cnt G GI T PL POS SRT SRI sylGens[j]! = true) : SylF j := by
   unfold sylK at h
-  obtain ⟨hk, h⟩ := andT h
-  obtain ⟨hc, h⟩ := andT h
-  obtain ⟨hg, h⟩ := andT h
-  obtain ⟨hh, h⟩ := andT h
-  obtain ⟨hsl, h⟩ := andT h
-  obtain ⟨hgi, hq⟩ := andT h
+  obtain ⟨hk, h⟩ := CFSG.KC.Co1LeafP.lp_andB h
+  obtain ⟨hc, h⟩ := CFSG.KC.Co1LeafP.lp_andB h
+  obtain ⟨hg, h⟩ := CFSG.KC.Co1LeafP.lp_andB h
+  obtain ⟨hh, h⟩ := CFSG.KC.Co1LeafP.lp_andB h
+  obtain ⟨hsl, h⟩ := CFSG.KC.Co1LeafP.lp_andB h
+  obtain ⟨hgi, hq⟩ := CFSG.KC.Co1LeafP.lp_andB h
   have hk' := Nat.eq_of_beq_eq_true hk
   have hc' := Nat.eq_of_beq_eq_true hc
   have hGO := gensOK_of hg
@@ -121,8 +101,8 @@ theorem syl_of {j k cnt : Nat} {G GI T PL POS SRT SRI : Nat → Nat}
   have hGO' : GensOK 42 6 k G sylGens[j]! := by rw [hk']; exact hGO
   obtain ⟨e1, e2⟩ := penumK_left_sound (cap := 64) (by decide) hGO' hh hpt
   have hq' : ∀ q < 64, syT j q = T q ∧ syPL j q = PL q ∧ inSY j (cj (T q)) = true := fun q hq0 => by
-    obtain ⟨a, b⟩ := andT (CFSG.KS.Raw.Orb.allN_iff.1 hq q hq0)
-    obtain ⟨b, c⟩ := andT b
+    obtain ⟨a, b⟩ := CFSG.KC.Co1LeafP.lp_andB (CFSG.KS.Raw.Orb.allN_iff.1 hq q hq0)
+    obtain ⟨b, c⟩ := CFSG.KC.Co1LeafP.lp_andB b
     exact ⟨Nat.eq_of_beq_eq_true a, Nat.eq_of_beq_eq_true b, c⟩
   have hcan : ∀ q < 64, Cn (syT j q) := fun q hq0 => by
     rw [(hq' q hq0).1]
@@ -135,7 +115,7 @@ theorem syl_of {j k cnt : Nat} {G GI T PL POS SRT SRI : Nat → Nat}
     simp [penumRec]
   · rw [hGO.1]
   · intro i hi
-    obtain ⟨a, b⟩ := andT (CFSG.KS.Raw.Orb.allN_iff.1 hgi i hi)
+    obtain ⟨a, b⟩ := CFSG.KC.Co1LeafP.lp_andB (CFSG.KS.Raw.Orb.allN_iff.1 hgi i hi)
     rw [Nat.eq_of_beq_eq_true b]
     exact ⟨(hGO.2 i hi).1, (hGO.2 i hi).2, a⟩
   · intro x hx
@@ -154,16 +134,6 @@ theorem syl_all : ∀ j < 6, SylF j := by
   interval_cases j
   exacts [syl_of k_syl0, syl_of k_syl1, syl_of k_syl2, syl_of k_syl3, syl_of k_syl4,
     syl_of k_syl5]
-
-theorem Es_get {j : Nat} (hj : j < 6) :
-    ((Array.range 6).map fun j => (sylEnum j).tabs)[j]! = (sylEnum j).tabs := by
-  rw [getElem!_pos _ j (by simpa using hj), Array.getElem_map, Array.getElem_range]
-
-theorem idxs_get {j : Nat} (hj : j < 6) :
-    (((Array.range 6).map fun j => (sylEnum j).tabs).map indexOf)[j]! =
-      indexOf (sylEnum j).tabs := by
-  rw [getElem!_pos _ j (by simpa using hj), Array.getElem_map, Array.getElem_map,
-    Array.getElem_range]
 
 theorem foundSY {j x : Nat} (hj : j < 6) (hx : Cn x) :
     found (((Array.range 6).map fun j => (sylEnum j).tabs).map indexOf)[j]!
@@ -210,19 +180,19 @@ theorem cover_ok : coverScan (pts 42 6 20160 L34S.T) ((Array.range 6).map fun j 
   have h := scanSl_spec (L := 1120) (K := 18) (by decide) (by decide) (fun s hs => by
     have h1 := covAll s hs
     unfold cov at h1
-    rwa [strictB_app] at h1) k hk
+    rwa [CFSG.KS.PF.strictB_eqP] at h1) k hk
   unfold covK at h
-  rw [strictB_app, strictB_app] at h
+  rw [CFSG.KS.PF.strictB_eqP, CFSG.KS.PF.strictB_eqP] at h
   obtain ⟨e1, c1⟩ := cj_eq hx
   obtain ⟨e2, c2⟩ := cj_eq c1
   have hinv : (comp 42 (unpack 42 6 (L34S.T k)) (unpack 42 6 (L34S.T k)) == idTab 42) =
       invPt 42 6 (L34S.T k) := by
     rw [Bool.eq_iff_iff, beq_iff_eq, invPt_iff hx]
-  rw [pts_get' hk]
+  rw [CFSG.KC.L34Inv.pts_get' hk]
   dsimp only
-  rw [e1, e2, hinv, commB hx c1, idTab_unpack' hsz42,
+  rw [e1, e2, hinv, commB hx c1, PEnum.idTab_unpack hsz42,
     CFSG.KC.L34KSnd.beq_unpack hx (canon_pidn hsz42)]
-  simp only [orB_eq, notB_eq] at h
+  simp only [CFSG.KC.HeAutK.oB_eq, CFSG.KC.O8.PA.ctNotB_eq] at h
   cases ha : Nat.beq (L34S.T k) (pidn 42 6)
   · cases hb : invPt 42 6 (L34S.T k)
     · simp
@@ -230,10 +200,10 @@ theorem cover_ok : coverScan (pts 42 6 20160 L34S.T) ((Array.range 6).map fun j 
       · simp
       · rw [ha, hb, hc] at h
         simp only [Bool.false_or, Bool.not_true] at h
-        obtain ⟨j, hj, hJ⟩ := notAllNotB.1 (by rw [notB_eq]; exact h)
+        obtain ⟨j, hj, hJ⟩ := notAllNotB.1 (by rw [CFSG.KC.O8.PA.ctNotB_eq]; exact h)
         simp only [inSYf_eq hj] at hJ
         simp only [Bool.not_true, Bool.or_false, Bool.false_or]
-        rw [CFSG.KC.L34KSnd.anyBelow_iff]
+        rw [MaxD2.anyBelow_iff]
         refine ⟨j, hj, ?_⟩
         generalize hC : centTabs 42 (centTabs 42 (centTabs 42 (pts 42 6 20160 L34S.T)
           (unpack 42 6 (L34S.T k))) (unpack 42 6 (cj (L34S.T k))))
@@ -255,8 +225,8 @@ theorem cover_ok : coverScan (pts 42 6 20160 L34S.T) ((Array.range 6).map fun j 
         rw [commB cq c1] at h2
         rw [commB cq c2] at h3
         have hs := CFSG.KS.Raw.Orb.allN_iff.1 hJ q hq
-        rw [strictB_app, h1, h2, h3] at hs
-        simp only [andB_eq, Bool.and_true, Bool.not_true, Bool.false_or] at hs
+        rw [CFSG.KS.PF.strictB_eqP, h1, h2, h3] at hs
+        simp only [KernelCo1B.andB_eq_and, Bool.and_true, Bool.not_true, Bool.false_or] at hs
         rw [foundSY hj cq]
         exact hs
   · simp
@@ -279,17 +249,17 @@ theorem tree_facts {j : Nat} (hj : j < 6) : ∀ q < 64,
   refine ⟨fun l hl => ?_, fun h => ?_, fun h => ?_, fun r hr e => ?_⟩
   · have h1 := CFSG.KS.BfsReplay.allBelow_iff.1 hfd l hl
     unfold leftStep at h1
-    rw [(F.gens.2 l hl).1, F.get q hq, comp_unpack' (F.gens.2 l hl).2.1 (F.canon q hq)] at h1
+    rw [(F.gens.2 l hl).1, F.get q hq, CFSG.KD.LQT.HO.comp_unp (F.gens.2 l hl).2.1 (F.canon q hq)] at h1
     exact (F.found _ (canonK_pcomp (F.gens.2 l hl).2.1 (F.canon q hq))).1 h1
   · subst h
-    rw [F.get 0 hq, idTab_unpack' hsz42] at h0
+    rw [F.get 0 hq, PEnum.idTab_unpack hsz42] at h0
     exact unpack_inj' (F.canon 0 hq) (canon_pidn hsz42) h0
   · rcases htr with h0' | ⟨⟨hp, hl⟩, he⟩
     · exact absurd h0' h
     · have hp64 : (sylEnum j).par[q]! < 64 := by omega
       rw [F.get q hq, F.get _ hp64] at he
       unfold leftStep at he
-      rw [(F.gens.2 _ hl).1, comp_unpack' (F.gens.2 _ hl).2.1 (F.canon _ hp64)] at he
+      rw [(F.gens.2 _ hl).1, CFSG.KD.LQT.HO.comp_unp (F.gens.2 _ hl).2.1 (F.canon _ hp64)] at he
       exact ⟨_, hp, _, hl,
         unpack_inj' (F.canon q hq) (canonK_pcomp (F.gens.2 _ hl).2.1 (F.canon _ hp64)) he⟩
   · have hx' := CFSG.KS.BfsReplay.allBelow_iff.1 hall r hr
@@ -390,7 +360,7 @@ theorem rejB_false {j x : Nat} (hj : j < 6) (hx : PP 42 6 x)
     (tree_facts hj b hb).2.2.2 a ha e
   have hfix : ∀ q < 64, pg 6 (mask 6) (syT j q) (fa j) = fa j ∧
       pg 6 (mask 6) (syT j q) (fb j) = fb j := fun q hq => by
-    obtain ⟨h1, h2⟩ := andT (CFSG.KS.Raw.Orb.allN_iff.1 (CFSG.KS.Raw.Orb.allN_iff.1 k_fix j hj) q hq)
+    obtain ⟨h1, h2⟩ := CFSG.KC.Co1LeafP.lp_andB (CFSG.KS.Raw.Orb.allN_iff.1 (CFSG.KS.Raw.Orb.allN_iff.1 k_fix j hj) q hq)
     exact ⟨Nat.eq_of_beq_eq_true h1, Nat.eq_of_beq_eq_true h2⟩
   unfold rejB
   rw [CFSG.KC.L34Pre.mvFix_false (F := syT j) hx F.canon hd (fun q hq => (hfix q hq).1)
@@ -410,7 +380,7 @@ theorem nrm_all : ∀ j < 6, ∀ k < 20160,
     (L := 1120) (K := 18) (by decide) (by decide) (fun s hs => by
     have h1 := hsl s hs
     unfold nrm at h1
-    rwa [strictB_app] at h1) k hk
+    rwa [CFSG.KS.PF.strictB_eqP] at h1) k hk
 
 theorem norm_ok : normScan (pts 42 6 20160 L34S.T) ((Array.range 6).map fun j => (sylEnum j).tabs)
     (((Array.range 6).map fun j => (sylEnum j).tabs).map indexOf) = true := by
@@ -432,12 +402,12 @@ theorem norm_ok : normScan (pts 42 6 20160 L34S.T) ((Array.range 6).map fun j =>
     exact Nat.beq_refl _
   have hinvT : invTab 42 (unpack 42 6 (L34S.T k)) = unpack 42 6 (pinvS 42 6 (mask 6) (L34S.T k)) :=
     invTab_eq_of_pcomp hx hsi hr'
-  rw [pts_get' hk]
+  rw [CFSG.KC.L34Inv.pts_get' hk]
   dsimp only
-  rw [hinvT, size_unpack, comp_unpack' hsi hx, idTab_unpack' hsz42,
+  rw [hinvT, size_unpack, CFSG.KD.LQT.HO.comp_unp hsi hx, PEnum.idTab_unpack hsz42,
     CFSG.KC.L34KSnd.beq_unpack (canonK_pcomp hsi hx) (canon_pidn hsz42), hl, F.gens.1]
   have hU : u0iT = unpack 42 6 UI := top.1
-  rw [hU, comp_unpack' top.2.1 hx, comp_unpack' top.2.1 (canonK_pcomp top.2.1 hx),
+  rw [hU, CFSG.KD.LQT.HO.comp_unp top.2.1 hx, CFSG.KD.LQT.HO.comp_unp top.2.1 (canonK_pcomp top.2.1 hx),
     foundSY hj hx, foundSY hj (canonK_pcomp top.2.1 hx),
     foundSY hj (canonK_pcomp top.2.1 (canonK_pcomp top.2.1 hx))]
   have hall : (allBelow 4 fun i => found
@@ -451,11 +421,11 @@ theorem norm_ok : normScan (pts 42 6 20160 L34S.T) ((Array.range 6).map fun j =>
     refine forall_congr' fun i => imp_congr_right fun hi => ?_
     obtain ⟨hg, cg, -⟩ := F.gens.2 i hi
     unfold conjTab
-    rw [hg, comp_unpack' hx cg, comp_unpack' (canonK_pcomp hx cg) hsi,
+    rw [hg, CFSG.KD.LQT.HO.comp_unp hx cg, CFSG.KD.LQT.HO.comp_unp (canonK_pcomp hx cg) hsi,
       foundSY hj (canonK_pcomp (canonK_pcomp hx cg) hsi)]
   rw [hall]
   simp only [Bool.true_and, beq_self_eq_true]
-  rw [orB_eq, Bool.or_eq_true] at h0
+  rw [CFSG.KC.HeAutK.oB_eq, Bool.or_eq_true] at h0
   rcases h0 with hrej | h
   · cases hA : allN 4 (fun i => inSY j (pcomp 42 6 (mask 6) (pcomp 42 6 (mask 6) (L34S.T k)
         (syG j i)) (pinvS 42 6 (mask 6) (L34S.T k))))
@@ -464,20 +434,20 @@ theorem norm_ok : normScan (pts 42 6 20160 L34S.T) ((Array.range 6).map fun j =>
       exact absurd hrej (by decide)
   · unfold normK at h
     simp only [inSYf_eq hj] at h
-    rw [strictB_app] at h
-    obtain ⟨-, h⟩ := andT h
-    obtain ⟨-, h⟩ := andT h
-    obtain ⟨-, h⟩ := andT h
-    simpa only [orB_eq, notB_eq, Bool.or_assoc] using h
+    rw [CFSG.KS.PF.strictB_eqP] at h
+    obtain ⟨-, h⟩ := CFSG.KC.Co1LeafP.lp_andB h
+    obtain ⟨-, h⟩ := CFSG.KC.Co1LeafP.lp_andB h
+    obtain ⟨-, h⟩ := CFSG.KC.Co1LeafP.lp_andB h
+    simpa only [CFSG.KC.HeAutK.oB_eq, CFSG.KC.O8.PA.ctNotB_eq, Bool.or_assoc] using h
 
 theorem borel_true : l34BorelCheck (enumBFS 42 gensS 20160).tabs = true := by
   unfold l34BorelCheck
   rw [hS.1]
   dsimp only
-  rw [cover_ok, norm_ok, L34Un.u0_eq.1, top.1, comp_unpack' top.2.1 cU,
-    top.2.2.1, idTab_unpack' hsz42, size_unpack, foundS top.2.2.2.2.2.2,
+  rw [cover_ok, norm_ok, L34Un.u0_eq.1, top.1, CFSG.KD.LQT.HO.comp_unp top.2.1 cU,
+    top.2.2.1, PEnum.idTab_unpack hsz42, size_unpack, foundS top.2.2.2.2.2.2,
     CFSG.KC.L34KSnd.beq_unpack cU (canon_pidn hsz42), top.2.2.2.2.1,
-    comp_unpack' cU cU, comp_unpack' cU (canonK_pcomp cU cU), top.2.2.2.2.2.1,
+    CFSG.KD.LQT.HO.comp_unp cU cU, CFSG.KD.LQT.HO.comp_unp cU (canonK_pcomp cU cU), top.2.2.2.2.2.1,
     CFSG.KS.BfsReplay.allBelow_iff.2 sylOK_all]
   simp
   rfl

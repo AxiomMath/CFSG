@@ -3,6 +3,7 @@ module
 public import CFSG.RankThree.PartTwo.Sec21.Item223CensusProofOrders
 public import CFSG.RankThree.PartTwo.Sec4.Item413Classical
 import CFSG.Models.PGLOrders
+import CFSG.Shared.Models.PGLOrders
 
 public section
 
@@ -91,7 +92,7 @@ theorem charpoly_eq_palSextic {M : Matrix (Fin 3 ⊕ Fin 3) (Fin 3 ⊕ Fin 3) (Z
     have h3 : k ≠ 4 := by omega
     have h4 : k ≠ 3 := by omega
     have h5 : k ≠ 2 := by omega
-    have h6' : (1 : ℕ) ≠ k := by omega
+    have h6' : k ≠ 1 := by omega
     have h7 : k ≠ 0 := by omega
     simp [h1, h2, h3, h4, h5, h6', h7]
   · interval_cases k
@@ -130,9 +131,6 @@ theorem pow_seven_or_pow_three_of_symplectic
     rw [map_add, map_mul, map_mul, hCH, h21', mul_zero, mul_zero, add_zero, map_sub, map_pow,
       aeval_X, map_one] at h1
     exact sub_eq_zero.mp h1
-
-theorem card_projSp_three_two : Nat.card (projSp 3 (GaloisField 2 1)) = 1451520 :=
-  CFSG.PGLModel.card_projSp_three_two
 
 theorem eq_three_of_dvd_1451520 {m : ℕ} (hm1 : 1 < m) (hmo : Odd m)
     (h : 3 * (2 ^ m - 1) ∣ 1451520) : m = 3 := by
@@ -193,7 +191,7 @@ open Item223CensusResProof
 theorem census223Sp62Orders_holds : Census223Sp62Orders := by
   intro s m hm1 hmo hs
   have hdvd : 3 * (2 ^ m - 1) ∣ 1451520 := by
-    rw [← hs, ← card_projSp_three_two]
+    rw [← hs, ← PGLModel.card_projSp_three_two]
     exact orderOf_dvd_natCard s
   obtain rfl := eq_three_of_dvd_1451520 hm1 hmo hdvd
   norm_num at hs

@@ -5,6 +5,8 @@ public import CFSG.HardMathSupport.Solomon.Coordinator.LieComp.Exc.D4Outer
 import CFSG.HardMathSupport.Lang.D4Three.DiagSquare
 import CFSG.HardMathSupport.Lang.E6Descent.OuterFixed27D4AmbientForm
 import CFSG.RankThree.Chevalley.SteinbergCBTrialityTransposition
+import CFSG.Shared.HardMathSupport.Solomon.Coordinator.LayerCentralFix_3
+import CFSG.Shared.LieType.Chevalley.NoncentralNormalSolvable
 
 public section
 
@@ -83,7 +85,7 @@ theorem char3Good_fixSubgroup_entrywiseAdjointAut_D4 (hK3 : ringChar K = 3) (σ 
   let eJ : ↥J ≃* adjointGroup Tag.D4 (fixSubfield σ) :=
     (Subgroup.subgroupOfEquivOfLe hJC).trans e.symm
   left
-  refine ⟨J, inferInstance, eJ.isSimpleGroup_congr.2 hs, ?_, isChevSimple_congr eJ.symm hChev,
+  refine ⟨J, inferInstance, eJ.isSimpleGroup_congr.2 hs, ?_, LocalAnalysis.GLTheoremA.I141F.isChevSimple_congr' eJ.symm hChev,
     ⟨fun f => hA6.false (eJ.symm.trans f)⟩, hsol⟩
   obtain ⟨x, y, hxy⟩ := hnc
   exact ⟨eJ.symm x, eJ.symm y, fun h => hxy (by simpa using congrArg eJ h)⟩
@@ -198,10 +200,6 @@ section Assembly
 
 open CFSG.HardMathSupport.Lang.D4Three CFSG.HardMathSupport.Lang.E6Descent
 
-private theorem d4Graph_zero_D4' {K : Type} [Field K] [Finite K] : d4Graph K 0 = 1 :=
-  MulEquiv.ext fun h => Subtype.ext (by
-    rw [coe_d4Graph, pow_zero, one_mul, inv_one, mul_one]; rfl)
-
 theorem char3Good_d4_graph_type {f : ℕ} (hf : 1 ≤ f) {F : Type} [Field F] [Finite F] [CharP F 3]
     (hF : Nat.card F = 3 ^ f) (g : adjointGroup Tag.D4 F) (a : Fin Tag.D4.rank → Fˣ)
     (σ : F ≃+* F) (hσ3 : σ ^ 3 = 1) {ε : ℕ} (hε : ε = 1 ∨ ε = 2)
@@ -216,7 +214,7 @@ theorem char3Good_d4_graph_type {f : ℕ} (hf : 1 ≤ f) {F : Type} [Field F] [F
     have : CharP K₃ 3 :=
       CFSG.HardMathSupport.Dickson.DefCharOuter.Export.exc_charP_three_of_card K₃ hK₃
     exact (char3Good_fixSubgroup_trialityD4 hf hK₃ Fr hFr φ hφ3 hφout).of_mulEquiv e
-  · obtain ⟨ℓ', e, T, hℓ', hchar', he, hK, hT, hσT⟩ := exists_frobenius_data_D4 σ hσ1 hσ3
+  · obtain ⟨ℓ', e, T, hℓ', hchar', he, hK, hT, hσT⟩ := LieSemisimple.exists_frobenius_data σ hσ1 hσ3
     obtain rfl : ℓ' = 3 := CharP.eq F hchar' ‹CharP F 3›
     have : Finite ↥(adjointGroup Tag.D4 F) := by
       have : Finite (ModGL Tag.D4 F) := finite_modGL
@@ -239,7 +237,7 @@ theorem char3Good_d4_outer {f : ℕ} (hf : 1 ≤ f) {F : Type} [Field F] [Finite
   obtain ⟨g, a, σ, ε, hε, hσ3, hαeq⟩ := exists_cube_normal_form_sigma α hα
   interval_cases ε
   · have hα' : α = MulAut.conj g * exactNormalAut Tag.D4 F a σ 0 := by
-      rw [hαeq, d4Graph_zero_D4', mul_one]
+      rw [hαeq, LocalAnalysis.GLTheoremB.MovingAround.Inputs141d.d4Graph_zero_eq, mul_one]
     by_cases hσ1 : σ = 1
     · exfalso
       subst hσ1

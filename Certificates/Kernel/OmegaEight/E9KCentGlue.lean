@@ -18,7 +18,7 @@ open CertificateChecks.KernelO8
 
 theorem centCheck_true : centCheck o8pE9 [1] 9 = true := by
   have hl : ∀ l ∈ [1], l < 3 := by decide
-  obtain ⟨eg, pg⟩ := posWord_unpack hw9 (fun l hl => (qgen hl).1) (fun l hl => (qgen hl).2) hl
+  obtain ⟨eg, pg⟩ := posWord_unpack CFSG.KD.D42.hn360 (fun l hl => (qgen hl).1) (fun l hl => (qgen hl).2) hl
   have hc := cent
   unfold centK at hc
   rw [Bool.and_eq_true] at hc
@@ -36,7 +36,7 @@ theorem centCheck_true : centCheck o8pE9 [1] 9 = true := by
         unpack 360 9 (E9D.T i) := by
       rw [Array.getElem_toList, ← getElem!_pos (dCert o8pE9).pts i (by rw [d_size]; exact hi),
         d_get i hi]
-    rw [← hxi, e, eqA_unpack' hw9 pg (permD hi)] at hex
+    rw [← hxi, e, eqA_unpack' CFSG.KD.D42.hn360 pg (permD hi)] at hex
     have h1 := allN_spec hD i hi
     rw [hex] at h1
     exact absurd h1 (by decide)
@@ -48,8 +48,8 @@ theorem centCheck_true : centCheck o8pE9 [1] 9 = true := by
       apply List.filter_congr
       intro i hi
       have hi' := List.mem_range.1 hi
-      rw [d_get i hi', comp_unpack' hw9 pg (permD hi'), comp_unpack' hw9 (permD hi') pg,
-        eqA_unpack' hw9 (permB_pcomp hw9 pg (permD hi')) (permB_pcomp hw9 (permD hi') pg)]
+      rw [d_get i hi', comp_unpack' CFSG.KD.D42.hn360 pg (permD hi'), comp_unpack' CFSG.KD.D42.hn360 (permD hi') pg,
+        eqA_unpack' CFSG.KD.D42.hn360 (CFSG.KC.Wit3.permB_mul CFSG.KD.D42.hn360 pg (permD hi')) (CFSG.KC.Wit3.permB_mul CFSG.KD.D42.hn360 (permD hi') pg)]
       rfl
     rw [hcount]
     exact Nat.le_of_ble_eq_true hb

@@ -7,6 +7,9 @@ public import CFSG.FeitThompson.Local.FittingOverlapPrimeCoreNoncyclic
 public import CFSG.FeitThompson.Local.ReducedKernelExponentPrimeSpecial
 public import CFSG.FeitThompson.Local.MinimalPrimeCentralizerCounterexample
 public import CFSG.FeitThompson.Local.MinimalCounterexampleUniqueMinimalNormal
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Basic_2
+import CFSG.Shared.Mathlib.GroupTheory.Commutator.Basic
 
 namespace CFSG.FeitThompson
 
@@ -25,15 +28,6 @@ attribute [local instance] conjMulDistribMulAction
 section Aux
 
 variable {L : Type*} [Group L]
-
-private theorem mem_normalizer_of_forall_conj {W : Subgroup L} {g : L}
-    (h : ∀ x ∈ W, g * x * g⁻¹ ∈ W) (h' : ∀ x ∈ W, g⁻¹ * x * g ∈ W) :
-    g ∈ normalizer (W : Set L) :=
-  mem_normalizer_iff.2 fun x => ⟨h x, fun hx => by simpa [mul_assoc] using h' _ hx⟩
-
-private theorem mem_normalizer_of_normal {W : Subgroup L} (hW : W.Normal) (g : L) :
-    g ∈ normalizer (W : Set L) := by
-  rw [Subgroup.normalizer_eq_top_iff.2 hW]; exact mem_top g
 
 private theorem conj_mem_centralizer {K : Subgroup L} {g x : L}
     (hg : ∀ k ∈ K, g⁻¹ * k * g ∈ K) (hx : x ∈ centralizer (K : Set L)) :
@@ -59,12 +53,6 @@ private theorem mem_normalizer_inf_centralizer {V K : Subgroup L} {g : L}
   · simpa using (mem_normalizer_iff.1 (inv_mem hV) x).1 (mem_inf.1 hx).1
   · simpa using conj_mem_centralizer (g := g⁻¹) hKf' (mem_inf.1 hx).2
 
-private theorem mem_normalizer_commutator {V K : Subgroup L} {g : L}
-    (hV : g ∈ normalizer (V : Set L)) (hK : g ∈ normalizer (K : Set L)) :
-    g ∈ normalizer ((⁅V, K⁆ : Subgroup L) : Set L) := by
-  rw [mem_normalizer_iff_map_conj_eq] at hV hK ⊢
-  rw [Subgroup.map_commutator, hV, hK]
-
 private theorem le_normalizer_of_le_of_isMulCommutative {V W : Subgroup L}
     (hV : IsMulCommutative ↥V) (hWV : W ≤ V) : V ≤ normalizer (W : Set L) := by
   have key : ∀ v ∈ V, ∀ x ∈ W, v * x = x * v := fun v hv x hx =>
@@ -73,9 +61,6 @@ private theorem le_normalizer_of_le_of_isMulCommutative {V W : Subgroup L}
   refine mem_normalizer_of_forall_conj (fun x hx => ?_) (fun x hx => ?_)
   · rw [key v hv x hx, mul_inv_cancel_right]; exact hx
   · rw [key v⁻¹ (V.inv_mem hv) x hx, inv_mul_cancel_right]; exact hx
-
-private theorem map_subtype_top (V : Subgroup L) : (⊤ : Subgroup ↥V).map V.subtype = V := by
-  rw [← Subgroup.top_subgroupOf (H := V), Subgroup.subgroupOf_map_subtype, top_inf_eq]
 
 private instance distribMulActionAdditive {M N : Type*} [Monoid M] [CommGroup N]
     [MulDistribMulAction M N] : DistribMulAction M (Additive N) where
@@ -181,7 +166,7 @@ theorem sup_inf_centralizer_commutator_eq (hVab : IsMulCommutative ↥V)
   have h2 := congrArg (fun S : Subgroup ↥V => S.map V.subtype) h
   simp only [Subgroup.map_sup] at h2
   rwa [map_subtype_fixedPoints_conj, map_subtype_smulDisplacementSubgroup_eq_commutator,
-    map_subtype_top] at h2
+    map_top_subtype] at h2
 
 end Aux
 
@@ -265,9 +250,9 @@ theorem normal_commutator : (⁅V, K⁆ : Subgroup G).Normal := by
   refine sup_le (sup_le ?_ ?_) ?_
   · exact le_normalizer_of_le_of_isMulCommutative hc.isMulCommutative_V
       (Subgroup.commutator_le_left V K)
-  · exact fun n hn => mem_normalizer_commutator (mem_normalizer_of_normal hVn n)
+  · exact fun n hn => mem_normalizer_commutator' (mem_normalizer_of_normal hVn n)
       (hc.N_le_normalizer_K hn)
-  · exact fun r hr => mem_normalizer_commutator (mem_normalizer_of_normal hVn r)
+  · exact fun r hr => mem_normalizer_commutator' (mem_normalizer_of_normal hVn r)
       (hc.R_le_normalizer_K hr)
 
 theorem inf_centralizer_eq_bot : V ⊓ centralizer (K : Set G) = ⊥ := by

@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Quasithin.EmptyFaithful.SBd7Ms
+import CFSG.Shared.LocalAnalysis.QuasithinUnique.Defs
 
 public section
 
@@ -15,7 +16,7 @@ theorem le_normalizer_of_char {S C T : Subgroup G} (hCS : C ≤ S)
     (hchar : (C.subgroupOf S).Characteristic) (hT : T ≤ Subgroup.normalizer (S : Set G)) :
     T ≤ Subgroup.normalizer (C : Set G) := by
   have := hchar
-  have h1 := normalizer_le_normalizer_map_of_characteristic (H := S) (C.subgroupOf S)
+  have h1 := Holt.General.NoRelevant.normalizer_le_normalizer_map (M := S) (C.subgroupOf S)
   rw [Subgroup.map_subgroupOf_eq_of_le hCS] at h1
   exact hT.trans h1
 
@@ -49,7 +50,7 @@ theorem isMSPair_of_noChar [Finite G] {G₀ S K : Subgroup G} (hsqtk : IsSQTKIn 
   have hcore : S = pCoreOf 2 (G₀ ⊓ Subgroup.normalizer (S : Set G)) := by
     apply le_antisymm
     · exact le_pCoreOf_of_le_normalizer 2 hSH' (fun g hg => hg.2) hSp
-    · exact pCoreOf_le_of_isSylowTwoOf (SBd7.isSylowTwoOf_of_le_of_le' hsyl hSH' hH'le)
+    · exact pCoreOf_le_of_isSylowTwoOf (ya7_isSylowTwoOf_restrict hsyl hSH' hH'le)
   exact ⟨⟨hsqtk, hchar, K, hcomp, hset, hLie⟩, Or.inl ⟨_, hlt, hodd, hcore⟩, hno⟩
 
 end CFSG.Quasithin.S151S9

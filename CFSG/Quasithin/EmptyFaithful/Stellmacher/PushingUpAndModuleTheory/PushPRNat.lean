@@ -13,13 +13,6 @@ open CFSG.Open CFSG.QuasithinUnique CFSG.QuasithinUnique.Setup.Campbell CFSG.Qua
 
 variable {G : Type} [Group G]
 
-theorem relIndex_core_eq_card (X : Subgroup G) :
-    (pCoreOf 2 X).relIndex X = Nat.card (OTwoQuot X) := by
-  have h1 : (pCoreOf 2 X).relIndex X = (CFSG.Open.pCore 2 ↥X).index := by
-    unfold Subgroup.relIndex Subgroup.subgroupOf pCoreOf
-    rw [Subgroup.comap_map_eq_self_of_injective X.subtype_injective]
-  rw [h1, Subgroup.index_eq_card]
-
 section Odd
 
 variable [Finite G] {X P Z : Subgroup G}

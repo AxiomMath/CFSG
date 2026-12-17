@@ -15,9 +15,6 @@ theorem rels_eq : TauCeti.Sporadic.m23Presentation.relatorLetters = rels := by
     TauCeti.Sporadic.m23Presentation_transcribed]
   simp [FreeGroup.invRev, rels]
 
-theorem gens_eq : TauCeti.Sporadic.m23Presentation.generatorCount = 2 := by
-  simp [TauCeti.Sporadic.m23Presentation_generatorCount]
-
 theorem rels_T1_tau : KB.relsOk CFSG.KBData.M23_T1v.R (nat_lit 9) T1.amap TauCeti.Sporadic.m23Presentation.relatorLetters = true := by
   rw [rels_eq]; exact T1.rels_ok
 

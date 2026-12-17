@@ -5,6 +5,8 @@ public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.ReducedImage
 public import CFSG.Quasithin.Background.OperatorJordanHolder
 public import CFSG.Quasithin.Background.A4
 public import CFSG.Quasithin.Vol2.Ch4Sec4Inputs
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Mathlib.Topology.EMetricSpace.PairReduction
 
 public section
 
@@ -15,21 +17,6 @@ open CFSG.Assembly.LowTwoRank
 open scoped IsMulCommutative Matrix Pointwise
 
 variable {G : Type} [Group G]
-
-theorem le_normalizer_iSup_of_forall {ι : Sort*} {L : Subgroup G} {W : ι → Subgroup G}
-    (hW : ∀ i, L ≤ Subgroup.normalizer (W i : Set G)) :
-    L ≤ Subgroup.normalizer ((⨆ i, W i : Subgroup G) : Set G) := by
-  intro l hl
-  rw [Subgroup.mem_normalizer_iff_map_conj_eq, Subgroup.map_iSup]
-  exact iSup_congr fun i => Subgroup.mem_normalizer_iff_map_conj_eq.mp (hW i hl)
-
-theorem le_normalizer_sup_of_le {L A B : Subgroup G} (hA : L ≤ Subgroup.normalizer (A : Set G))
-    (hB : L ≤ Subgroup.normalizer (B : Set G)) :
-    L ≤ Subgroup.normalizer ((A ⊔ B : Subgroup G) : Set G) := by
-  intro l hl
-  rw [Subgroup.mem_normalizer_iff_map_conj_eq, Subgroup.map_sup,
-    Subgroup.mem_normalizer_iff_map_conj_eq.mp (hA hl),
-    Subgroup.mem_normalizer_iff_map_conj_eq.mp (hB hl)]
 
 theorem eq_of_inv_mul_mem {X₀ C : Subgroup G} (hXC : X₀ ⊓ C = ⊥) {w x y : G} (hx : x ∈ X₀)
     (hy : y ∈ X₀) (h1 : x⁻¹ * w ∈ C) (h2 : y⁻¹ * w ∈ C) : x = y := by
@@ -104,7 +91,7 @@ theorem exists_finset_compl {L X : Subgroup G} {k : ℕ} {W : Fin k → Subgroup
     · have hjWS : W j ≤ WS := le_iSup₂_of_le (f := fun i (_ : i ∈ S) => W i) j hjS le_rfl
       exact hjWS.trans le_sup_right
     · rcases hirr j (W j ⊓ (X ⊔ WS)) inf_le_left
-        (fun l hl => A4.mem_normalizer_inf (hLW j hl) (le_normalizer_sup_of_le hLX hLWS hl))
+        (fun l hl => A4.mem_normalizer_inf (hLW j hl) (CentK.le_normalizer_sup_centKU5 hLX hLWS hl))
         with h0 | h1
       · exfalso
         have hins : X ⊓ (⨆ i ∈ insert j S, W i) = ⊥ := by
@@ -231,17 +218,17 @@ theorem realizes_of_isLEquiv {L A B : Subgroup G} [IsMulCommutative ↥A] [IsMul
     intro g hg hgA hgB
     ext b
     simp only [MulAut.congr_apply, MulEquiv.trans_apply]
-    rw [hφ g hg (φ.symm b) ((conjAct A ⟨g, hgA⟩) (φ.symm b)) (Setup.coe_conjAct_apply _ _),
-      MulEquiv.apply_symm_apply, Setup.coe_conjAct_apply]
+    rw [hφ g hg (φ.symm b) ((conjAct A ⟨g, hgA⟩) (φ.symm b)) (F95gens_conjAct_apply _ _),
+      MulEquiv.apply_symm_apply, F95gens_conjAct_apply]
   have himage : (autOn L A).map (MulAut.congr φ).toMonoidHom = autOn L B := by
     ext ψ
     constructor
     · rintro ⟨χ, hχ, rfl⟩
-      obtain ⟨g, hg, rfl⟩ := Setup.mem_autOn_iff.mp hχ
-      exact Setup.mem_autOn_iff.mpr ⟨⟨g, hLB hg⟩, hg, (hconj g hg g.2 (hLB hg)).symm⟩
+      obtain ⟨g, hg, rfl⟩ := CGT.PushingUpLit.BHS.mem_autOn_iff.mp hχ
+      exact CGT.PushingUpLit.BHS.mem_autOn_iff.mpr ⟨⟨g, hLB hg⟩, hg, (hconj g hg g.2 (hLB hg)).symm⟩
     · intro hψ
-      obtain ⟨g, hg, rfl⟩ := Setup.mem_autOn_iff.mp hψ
-      exact ⟨conjAct A ⟨g, hLA hg⟩, Setup.mem_autOn_iff.mpr ⟨⟨g, hLA hg⟩, hg, rfl⟩,
+      obtain ⟨g, hg, rfl⟩ := CGT.PushingUpLit.BHS.mem_autOn_iff.mp hψ
+      exact ⟨conjAct A ⟨g, hLA hg⟩, CGT.PushingUpLit.BHS.mem_autOn_iff.mpr ⟨⟨g, hLA hg⟩, hg, rfl⟩,
         hconj g hg (hLA hg) g.2⟩
   obtain ⟨π, hsurj, -, hkersec, -, -, hsec, hker, β, hβs, hβk, hβe⟩ := h
   set e : ↥(autOn L A) ≃* ↥(autOn L B) :=
@@ -309,9 +296,9 @@ theorem eq_bot_or_eq_of_binaryNaturalSL {n a : ℕ} (hn : 2 ≤ n) {L W Y : Subg
   have hTinv : ∀ g : ↥(StatedSL n K), ∀ v ∈ T,
       (((g : GL (Fin n) K) : Matrix (Fin n) (Fin n) K) *ᵥ v) ∈ T := by
     rintro g v ⟨y, hy, hyv⟩
-    obtain ⟨c, hc, hcg⟩ := Setup.mem_autOn_iff.mp (π g).2
+    obtain ⟨c, hc, hcg⟩ := CGT.PushingUpLit.BHS.mem_autOn_iff.mp (π g).2
     refine ⟨((π g : ↥(autOn L W)) : MulAut ↥W) y, ?_, hβe g ⟨y, trivial⟩ _ trivial trivial hyv⟩
-    rw [← hcg, Setup.coe_conjAct_apply]
+    rw [← hcg, F95gens_conjAct_apply]
     exact (Subgroup.mem_normalizer_iff.mp (hLY hc) _).mp hy
   obtain ⟨⟨y₀, hy₀⟩, hy₀1⟩ := Subgroup.ne_bot_iff_exists_ne_one.mp hY
   obtain ⟨⟨m₀, _⟩, hm₀⟩ := QuotientGroup.mk_surjective (β ⟨⟨y₀, hYW hy₀⟩, trivial⟩)

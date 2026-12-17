@@ -6,6 +6,8 @@ import CFSG.RankThree.PartTwo.Sec21.Item211Lie2ProofExcInner
 import CFSG.RankThree.PartTwo.Sec21.Item211Lie2ProofExcRed
 import CFSG.RankThree.Classical2.SLnRootPermutingFixedGroups
 public import CFSG.RankThree.PartTwo.Sec21.Item211Res5ProofBlocks
+import CFSG.Mathlib.Combinatorics.SimpleGraph.AdjMatrix
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -69,13 +71,13 @@ theorem mem_range_g2RhoV_iff {x : adjointGroup .G2 K} :
 
 theorem g2RhoA_neg_one : g2RhoA K (-1) = g2z := by
   apply Subtype.ext
-  rw [coe_g2RhoA, neg_one_eq_HSL_neg_one, show g2ia = g2l from rfl, simpleRootSL2_HSL,
+  rw [coe_g2RhoA, ClassicalInvolution.Balance.Bootstrap.neg_one_eq_HSL, show g2ia = g2l from rfl, simpleRootSL2_HSL,
     torusElt_neg_one_eq]
   rfl
 
 theorem g2RhoV_neg_one : g2RhoV K (-1) = g2z := by
   apply Subtype.ext
-  rw [coe_g2RhoV, neg_one_eq_HSL_neg_one, rhoV_HSL]
+  rw [coe_g2RhoV, ClassicalInvolution.Balance.Bootstrap.neg_one_eq_HSL, rhoV_HSL]
   change rootDiagUnit .G2 (Pi.mulSingle g2ir (-1)) = rootDiagUnit .G2 (signTuple .G2 K g2l)
   congr 1
   funext j
@@ -210,7 +212,7 @@ theorem exists_eq_conj_of_card_prime [Finite K] {p : ℕ} (hp : p.Prime) (hp3 : 
   obtain ⟨hnf, -⟩ := CFSG.RankThree.PartTwo.KFacts.g2_automorphism_normal_form hK3 hK4 (K := K)
   obtain ⟨g, σ, rfl⟩ := hnf α
   refine ⟨g, ?_⟩
-  rw [Item211Lie2Proof.ringEquiv_eq_one_of_card_prime hp hKp σ, map_one, mul_one]
+  rw [ringAut_eq_one hp hKp σ, map_one, mul_one]
 
 section ThreeA
 
@@ -263,7 +265,7 @@ theorem isQuasisimple_centralizer_short_split [Finite K] (h31 : 3 ∣ Nat.card K
   have hmap : (Subgroup.centralizer ({z} : Set (adjointGroup .G2 K))).map
       (MulAut.conj m).toMonoidHom =
       Subgroup.centralizer ({m * z * m⁻¹} : Set (adjointGroup .G2 K)) := by
-    rw [Item211Lie2Proof.map_centralizer_singleton_mulEquiv, MulAut.conj_apply]
+    rw [lmap_centralizer, MulAut.conj_apply]
   exact CFSG.LocalCores.isQuasisimple_of_mulEquiv
     (((Subgroup.centralizer ({z} : Set (adjointGroup .G2 K))).equivMapOfInjective
       (MulAut.conj m).toMonoidHom (MulAut.conj m).injective).trans

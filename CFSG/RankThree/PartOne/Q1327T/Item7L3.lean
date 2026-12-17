@@ -10,6 +10,10 @@ public import CFSG.RankThree.PartOne.N143X.EvenSmall
 public import CFSG.RankThree.PartOne.KF.F128SU
 public import CFSG.Timmesfeld.Orders.Classical
 public import CFSG.Open.StatedAPI
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.Mathlib.GroupTheory.IsPerfect
+import CFSG.Adapters.StatedClassicalSmallOrders
+import CFSG.Shared.Adapters.LinearCatalogStated
 
 public section
 
@@ -23,19 +27,15 @@ section SL
 
 variable {K : Type} [Field K]
 
-theorem mem_statedSL_of_det {n : ℕ} {A : GL (Fin n) K}
-    (h : (A : Matrix (Fin n) (Fin n) K).det = 1) : A ∈ StatedSL n K :=
-  CFSG.Open.StatedAPI.mem_statedSL_of_det h
-
 theorem swGL12_mem_sl [CharP K 2] : (swGL12 : GL (Fin 3) K) ∈ StatedSL 3 K := by
-  apply mem_statedSL_of_det
+  apply Quasithin.FFC.SumNat.mem_statedSL_of_det_eq_one
   change (sw12 : Matrix (Fin 3) (Fin 3) K).det = 1
   have h := CharTwo.neg_eq (1 : K)
   rw [Matrix.det_fin_three]
   simp [sw12, h]
 
 theorem swGL02_mem_sl [CharP K 2] : (swGL02 : GL (Fin 3) K) ∈ StatedSL 3 K := by
-  apply mem_statedSL_of_det
+  apply Quasithin.FFC.SumNat.mem_statedSL_of_det_eq_one
   change (sw02 : Matrix (Fin 3) (Fin 3) K).det = 1
   have h := CharTwo.neg_eq (1 : K)
   rw [Matrix.det_fin_three]
@@ -62,7 +62,7 @@ theorem blockSL_injective : Function.Injective (blockSL : SL(2, K) →* GL (Fin 
   exact h2 (by rw [h1, map_one])
 
 theorem blockSL_mem (A : SL(2, K)) : (blockSL A : GL (Fin 3) K) ∈ StatedSL 3 K := by
-  apply mem_statedSL_of_det
+  apply Quasithin.FFC.SumNat.mem_statedSL_of_det_eq_one
   rw [coe_blockSL, det_leviMat, A.2]
 
 @[expose] noncomputable def levi3L : Subgroup (StatedSL 3 K) :=
@@ -113,7 +113,7 @@ theorem levi3L_mem {g : StatedSL 3 K} (h02 : ent3 (g : GL (Fin 3) K) 0 2 = 0)
     have h1 : ((g : GL (Fin 3) K) : Matrix (Fin 3) (Fin 3) K).det = B.det := by
       rw [hgB, det_leviMat]
     rw [← h1]
-    exact N143X.det_eq_one_of_mem_statedSL' g.2
+    exact Open.StatedAPI.det_of_mem_statedSL g.2
   let A : SL(2, K) := ⟨B, hdet⟩
   refine mem_levi3L.2 ⟨A, Units.ext ?_⟩
   rw [coe_blockSL, hgB]
@@ -176,7 +176,7 @@ theorem not_dvd_card_scalars_sl3 (hp : p.Prime) (hp5 : 5 ≤ p) :
   have : Fact p.Prime := ⟨hp⟩
   obtain ⟨x, hx⟩ := exists_prime_orderOf_dvd_card' p hd
   obtain ⟨c, hc⟩ := Subgroup.mem_subgroupOf.1 x.2
-  have hdet := N143X.det_eq_one_of_mem_statedSL' x.1.2
+  have hdet := Open.StatedAPI.det_of_mem_statedSL x.1.2
   have hc3 : c ^ 3 = 1 := by
     apply Units.ext
     rw [Units.val_pow_eq_pow_val, Units.val_one]
@@ -211,15 +211,15 @@ theorem det_conj_gl {n : ℕ} (A y : GL (Fin n) K) :
 
 @[expose] def conjSL {n : ℕ} (A : GL (Fin n) K) : StatedSL n K ≃* StatedSL n K where
   toFun y := ⟨A * (y : GL (Fin n) K) * A⁻¹, by
-    apply mem_statedSL_of_det
+    apply Quasithin.FFC.SumNat.mem_statedSL_of_det_eq_one
     rw [det_conj_gl]
-    exact N143X.det_eq_one_of_mem_statedSL' y.2⟩
+    exact Open.StatedAPI.det_of_mem_statedSL y.2⟩
   invFun y := ⟨A⁻¹ * (y : GL (Fin n) K) * A, by
-    apply mem_statedSL_of_det
+    apply Quasithin.FFC.SumNat.mem_statedSL_of_det_eq_one
     have := det_conj_gl A⁻¹ y
     rw [inv_inv] at this
     rw [this]
-    exact N143X.det_eq_one_of_mem_statedSL' y.2⟩
+    exact Open.StatedAPI.det_of_mem_statedSL y.2⟩
   left_inv y := Subtype.ext (by
     change A⁻¹ * (A * (y : GL (Fin n) K) * A⁻¹) * A = (y : GL (Fin n) K)
     group)
@@ -268,7 +268,7 @@ theorem exists_diag_conj_sl {p : ℕ} [NeZero p] {ζ : K} (hζ : IsPrimitiveRoot
   · rw [inv_inv]
     rfl
   · intro i j hij
-    have hdet := N143X.det_eq_one_of_mem_statedSL' x.2
+    have hdet := Open.StatedAPI.det_of_mem_statedSL x.2
     let xs : SL(3, K) := ⟨((x : StatedSL 3 K) : GL (Fin 3) K), hdet⟩
     have hxs : xs ∈ E' := Subgroup.mem_comap.2 (Subgroup.mem_map.2 ⟨x, hx, Units.ext rfl⟩)
     have h1 := hA xs hxs i j hij
@@ -355,7 +355,7 @@ theorem row8U3At_leaf7_three
   have hp5 := h.five_le
   have hp2 : p ≠ 2 := by omega
   have hmod : StatedClassicalModel (Q ⧸ Subgroup.center Q) .PSL 3 2 q.exponent := by
-    have := CFSG.RankThree.PartOne.N143.statedClassicalModel_of_isoLie_A hv e0
+    have := HardMathSupport.Cooperstein.Coordinator.statedClassicalModel_PSL_of_lieA hv e0
     rw [hq2] at this
     exact this
   obtain ⟨hadm, K, _, _, hK, ⟨e⟩⟩ := id hmod
@@ -400,7 +400,7 @@ theorem row8U3At_leaf7_three
     exact hN
   obtain ⟨c, hcE, hc1, Kb, x, hKbc, hKbN, hmodKb, hxK, hxo, hgen⟩ := h.conf
   have hKbq := S15K.isQuasisimple_of_model hmodKb
-  have hKbp : ⁅Kb, Kb⁆ = Kb := commutator_eq_self_of_perfect hKbq.1
+  have hKbp : ⁅Kb, Kb⁆ = Kb := PartTwo.Sec6.commutator_self_eq_of_isPerfect hKbq.1
   have hKb1 : Kb ≠ ⊥ := by
     intro hb
     rw [hb, Subgroup.mem_bot] at hxK
@@ -436,7 +436,7 @@ theorem row8U3At_leaf7_three
     group
   have hscal₂ : ∀ y, π₂ y = 1 ↔ (y : GL (Fin 3) K) ∈ StatedScalars (Fin 3) K := fun y => by
     change π (β.symm y) = 1 ↔ _
-    rw [hscal, hβsymm, conj_mem_scalars_iff']
+    rw [hscal, hβsymm, conj_mem_scalars_iff]
   have hπ₂β : ∀ y, π₂ (β y) = π y := fun y => by
     change π (β.symm (β y)) = π y
     rw [MulEquiv.symm_apply_apply]
@@ -452,9 +452,9 @@ theorem row8U3At_leaf7_three
       _ ≤ 2 ^ f := Nat.pow_le_pow_right (by norm_num) hf2))
     (fun g hg hs => levi3L_inj hg hs)
     (fun g h02 h12 h20 h21 h22 => levi3L_mem h02 h12 h20 h21 h22)
-  rw [card_levi3L, hK, card_psl2_even hmodKb] at hcard
+  rw [card_levi3L, hK, Open.StatedAPI.card_of_statedClassicalModel_psl_two_two hmodKb] at hcard
   have hg1 : 1 ≤ 2 ^ g := Nat.one_le_two_pow
-  have h2 : 2 ^ g = 2 ^ f := eq_of_mul_sq_sub_one_eq' hg1 hq1 hcard
+  have h2 : 2 ^ g = 2 ^ f := eq_of_mul_sq_sub_one_eq hg1 hq1 hcard
   have hfg : g = f := Nat.pow_right_injective (le_refl 2) h2
   have hpg := h.p_dvd
   rw [hfg] at hpg

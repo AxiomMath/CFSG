@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Sporadic.Schreier.PairF2Quad
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -137,10 +138,6 @@ theorem commute_prod {mats : Array (Array ℕ)} {g : Matrix (Fin d) (Fin d) (ZMo
     rw [List.map_cons, List.prod_cons, ← mul_assoc, hg x (hw x List.mem_cons_self), mul_assoc,
       commute_prod hg w (fun y hy => hw y (List.mem_cons_of_mem x hy)), mul_assoc]
 
-theorem zmod2_eq_zero_or_one (c : ZMod 2) : c = 0 ∨ c = 1 := by
-  revert c
-  decide
-
 theorem eq_zero_or_one_of_sepF2OK {mats : Array (Array ℕ)} {terms : List (List ℕ)} {v k : ℕ}
     {P Tinv : Array ℕ} {tree : List (ℕ × ℕ)} {S : Array ℕ}
     (h : sepF2OK d mats terms v k P Tinv tree S = true)
@@ -209,7 +206,7 @@ theorem eq_zero_or_one_of_sepF2OK {mats : Array (Array ℕ)} {terms : List (List
     exact this
   have hg1 : g = c • 1 := by
     rw [← Matrix.transpose_transpose g, hgT, Matrix.transpose_smul, Matrix.transpose_one]
-  rcases zmod2_eq_zero_or_one c with rfl | rfl
+  rcases zmod2_cases c with rfl | rfl
   · left; rw [hg1, zero_smul]
   · right; rw [hg1, one_smul]
 

@@ -352,7 +352,7 @@ public theorem exists_local_normalizer_involution_of_maximal_containing
     · have hAleP : A ≤ P := hmaxLocal.2
         ⟨hAp, hAstab, by simpa [FixedA] using hAcard⟩ hPA.le
       exact (not_le_of_gt hPA hAleP).elim
-    obtain ⟨r, hrA, hrMove⟩ := IsConcreteLE.not_le_iff_exists.mp hAstab
+    obtain ⟨r, hrA, hrMove⟩ := not_le_iff_exists_mem_notMem.mp hAstab
     let delta : Omega := r • gamma
     have hrNorm : r ∈ Subgroup.normalizer (P : Set X) := hAN hrA
     have hdelta : delta ∈ fixedPointsOfSubgroup X Omega P :=
@@ -389,7 +389,7 @@ public theorem exists_local_normalizer_involution_of_maximal_containing
     have hQnp : IsPGroup p Qn :=
       hQ.1.map (MulAut.conj n).toMonoidHom
     have hPconj : P.conjBy n = P :=
-      section11_conjBy_eq_of_mem_normalizer hnNorm
+      conjBy_eq_of_mem_normalizer_local hnNorm
     have hPQn : P ≤ Qn := by
       rw [← hPconj]
       exact Subgroup.map_mono hPQ
@@ -440,7 +440,7 @@ public theorem exists_local_normalizer_involution_of_maximal_containing
           (Subgroup.conjBy_inv Q n).symm
         _ = P.conjBy n⁻¹ := by
           rw [show Q.conjBy n = P by simpa [Qn] using hQnP]
-        _ = P := section11_conjBy_eq_of_mem_normalizer hnInvNorm
+        _ = P := conjBy_eq_of_mem_normalizer_local hnInvNorm
     rw [hQP']
   obtain ⟨s, _hsSet, hs, hsNorm, hsGamma⟩ :=
     proposition_5_3_normalizer_involution
@@ -554,14 +554,14 @@ public theorem corollary713_nonsolvable_exists_normal_twoSubgroup_regular
     apply regularOn_orbit_of_coset F0 alpha SF0
     rw [hpoint]
     exact hregCoset
-  obtain ⟨x, hxF0, hxM⟩ := IsConcreteLE.not_le_iff_exists.mp hnotle
+  obtain ⟨x, hxF0, hxM⟩ := not_le_iff_exists_mem_notMem.mp hnotle
   let beta : conjugateCosetSpace M := x • alpha
   have hbetaOrbit : InOrbit F alpha beta := by
     exact ⟨⟨x, involutionCoreIn_le F hxF0⟩, rfl⟩
   have hbetaNe : beta ≠ alpha := by
     intro h
     apply hxM
-    rw [← baseCoset_stabilizer M]
+    rw [← MulAction.stabilizer_quotient M]
     exact MulAction.mem_stabilizer_iff.mpr h
   have hfactorBeta := hfactor beta hbetaOrbit hbetaNe
   have hfactorBase : (F : Set X) =

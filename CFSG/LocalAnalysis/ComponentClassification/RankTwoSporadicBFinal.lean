@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.ComponentClassification.RankTwoSporadicBClasses
 public import CFSG.LocalAnalysis.ComponentClassification.RankTwoSporadicBTwoB
 public import CFSG.LocalAnalysis.ComponentClassification.RankTwoSporadicBCommDefs
 public import CFSG.RankThree.PartOne.SPOR.OuterB
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
 
 public section
 
@@ -14,13 +15,6 @@ namespace CFSG.ComponentClassification.RankTwoSporadic.B
 
 open Subgroup CFSG.Blueprint CFSG.Monster.B CFSG.Monster.B.CTIB
 open CFSG.ComponentClassification.RankTwoSporadic.B.Native CFSG.RankThree.Asc83Table.Native
-
-theorem sub_one_eq_add_one {n : ℕ} (M : Matrix (Fin n) (Fin n) (ZMod 2)) : M - 1 = M + 1 := by
-  have h : (-1 : Matrix (Fin n) (Fin n) (ZMod 2)) = 1 := by
-    ext i j
-    rw [Matrix.neg_apply, Matrix.one_apply]
-    split_ifs <;> decide
-  rw [sub_eq_add_neg, h]
 
 theorem mul_sq_eq_one_of_commute {W : Type*} [Group W] {x y : W} (hyx : y * x = x * y)
     (hx : x ^ 2 = 1) (hy : y ^ 2 = 1) : (x * y) ^ 2 = 1 := by
@@ -51,7 +45,7 @@ theorem twoB_classFact
   have hx2 : xTwoB ^ 2 = 1 := by
     rw [sq, xTwoB, ← map_mul, rs_mul_self (by norm_num), map_one]
   exact ⟨P, hP, hPx, fun y hy _ _ hy1 hyx => by
-    rcases eq_one_or_eq_of_mem_zpowers hx2 (hC hy) with h | h
+    rcases mem_zpowers_of_sq hx2 (hC hy) with h | h
     · exact absurd h hy1
     · exact absurd h hyx⟩
 

@@ -7,6 +7,14 @@ import CFSG.ClassicalGroups.Orthogonal.Simple
 import CFSG.RankThree.Classical.SteinbergBJOrthogonalHighWitt
 import CFSG.RankThree.SubgroupLists.SymplecticTransvections
 import CFSG.Adapters.StatedClassicalUnitaryOrders
+import CFSG.Mathlib.Algebra.QuadraticAlgebra.AlgHom
+import CFSG.Mathlib.Algebra.QuadraticAlgebra.Basic
+import CFSG.Mathlib.Algebra.QuadraticAlgebra.Defs
+import CFSG.Mathlib.Data.Matrix.Block
+import CFSG.Mathlib.Data.Nat.Factorial.NatCast
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.GroupTheory.IsSubnormal
+import CFSG.Shared.Mathlib.Algebra.QuadraticAlgebra.Defs
 
 public section
 
@@ -21,134 +29,35 @@ open QuadraticAlgebra
 open scoped Matrix
 open scoped commutatorElement
 
-private theorem k328r8p_ofNat_mod2 (F : Type) [Field F] [Fintype F] [DecidableEq F]
-    [CharP F 2] (n : ℕ) [n.AtLeastTwo] :
-    (OfNat.ofNat n : F) = ((n % 2 : ℕ) : F) := by
-  rw [show (OfNat.ofNat n : F) = ((n : ℕ) : F) from rfl]
-  exact (CharP.natCast_eq_natCast (R := F) (p := 2) (a := n) (b := n % 2)).mpr
-    (Nat.mod_mod n 2).symm
-
-private theorem k328r8p_charP_two (F : Type) [Field F] [Fintype F] [DecidableEq F]
-    (hF : Fintype.card F = 8) : CharP F 2 := by
-  have : Finite F := Finite.of_fintype F
-  obtain ⟨p, hp, n, hp', hcard⟩ := FiniteField.card' (K := F)
-  have : Fact p.Prime := ⟨hp'⟩
-  have h1 : p ^ (n : ℕ) = 2 ^ 3 := by rw [← hcard, hF]; norm_num
-  have hp2 : p = 2 := by
-    have hdvd : p ∣ 2 ^ 3 := by rw [← h1]; exact dvd_pow_self p n.pos.ne'
-    exact (Nat.prime_dvd_prime_iff_eq hp' Nat.prime_two).1 (hp'.dvd_of_dvd_pow hdvd)
-  subst hp2; exact hp
-
-private theorem k328r8p_aniso (F : Type) [Field F] [Fintype F] [DecidableEq F]
-    (hF : Fintype.card F = 8) :
-    ∀ x y : F, x ^ 2 + 1 * x * y + y ^ 2 = 0 → x = 0 ∧ y = 0 := by
-  have : CharP F 2 := k328r8p_charP_two F hF
-  intro x y h
-  by_cases hy : y = 0
-  · subst hy
-    have hx2 : x ^ 2 = 0 := by linear_combination h
-    exact ⟨sq_eq_zero_iff.mp hx2, rfl⟩
-  · exfalso
-    have hy2 : y ^ 2 ≠ 0 := pow_ne_zero 2 hy
-    set t := x * y⁻¹ with ht
-    have hx_eq : x = t * y := by rw [ht, mul_assoc, inv_mul_cancel₀ hy, mul_one]
-    have hxy : t ^ 2 + t + 1 = 0 := by
-      have hmul : y ^ 2 * (t ^ 2 + t + 1) = 0 := by
-        rw [← h, hx_eq]; ring
-      exact (mul_eq_zero.mp hmul).resolve_left hy2
-    have ht3 : t ^ 3 = 1 := by
-      have h0 : (t + 1) * (t ^ 2 + t + 1) = 0 := by rw [hxy, mul_zero]
-      have h1 : t ^ 3 + 1 = 0 := by
-        linear_combination h0 - (t ^ 2 + t) * CharTwo.two_eq_zero (R := F)
-      have h2 : t ^ 3 = -1 := eq_neg_of_add_eq_zero_left h1
-      rwa [CharTwo.neg_eq] at h2
-    have hx : x ≠ 0 := by
-      intro hx0
-      rw [hx0] at h
-      simp at h
-      exact hy h
-    have htne : t ≠ 0 := by rw [ht]; exact mul_ne_zero hx (inv_ne_zero hy)
-    have ht7 : t ^ 7 = 1 := by
-      have hq := FiniteField.pow_card_sub_one_eq_one (K := F) t htne
-      have hcard : Fintype.card F - 1 = 7 := by rw [hF]
-      rwa [hcard] at hq
-    have h1 : orderOf t ∣ 1 := by
-      have := Nat.dvd_gcd (orderOf_dvd_iff_pow_eq_one.mpr ht3) (orderOf_dvd_iff_pow_eq_one.mpr ht7)
-      simpa using this
-    have ht1 : t = 1 := orderOf_eq_one_iff.mp (Nat.dvd_one.mp h1)
-    rw [ht1] at hxy
-    exact one_ne_zero (by linear_combination hxy - CharTwo.two_eq_zero (R := F))
-
 private theorem k328r8p_fact (F : Type) [Field F] [Fintype F] [DecidableEq F]
     (hF : Fintype.card F = 8) : Fact (∀ r : F, r ^ 2 ≠ 1 + 1 * r) := by
-  have : CharP F 2 := k328r8p_charP_two F hF
+  have : CharP F 2 := k328r8f_charP F hF
   refine ⟨fun r h => ?_⟩
   have h0 : r ^ 2 + 1 * r * 1 + 1 ^ 2 = 0 := by
     rw [h]
     have h2 : (2 : F) = 0 := CharTwo.two_eq_zero
     calc (1 + 1 * r) + 1 * r * 1 + 1 ^ 2 = (2 : F) * (1 + r) := by ring
       _ = 0 := by rw [h2, zero_mul]
-  exact one_ne_zero (k328r8p_aniso F hF r 1 h0).2
+  exact one_ne_zero (k328r7p_aniso F hF r 1 h0).2
 
 private theorem k328r8p_card_L (F : Type) [Field F] [Fintype F] [DecidableEq F]
     (hF : Fintype.card F = 8) : Nat.card (QuadraticAlgebra F 1 1) = 64 := by
-  have : CharP F 2 := k328r8p_charP_two F hF
+  have : CharP F 2 := k328r8f_charP F hF
   have : Fact (∀ r : F, r ^ 2 ≠ 1 + 1 * r) := k328r8p_fact F hF
   obtain ⟨-, -, -, -, -, -, -, -, -, -, -, -, hlast⟩ :=
-    CFSG.LinearAlgebra.anisotropic_binary_plane_norm_field (K := F) (ε := 1) (k328r8p_aniso F hF)
+    CFSG.LinearAlgebra.anisotropic_binary_plane_norm_field (K := F) (ε := 1) (k328r7p_aniso F hF)
   have hF8 : Nat.card F = 8 := by rw [Nat.card_eq_fintype_card, hF]
   have := (hlast 3 (by norm_num) (by rw [hF8]; norm_num)).1
   simpa using this
 
 private theorem k328r8p_star_pow (F : Type) [Field F] [Fintype F] [DecidableEq F]
     (hF : Fintype.card F = 8) (z : QuadraticAlgebra F 1 1) : star z = z ^ 8 := by
-  have : CharP F 2 := k328r8p_charP_two F hF
+  have : CharP F 2 := k328r8f_charP F hF
   have : Fact (∀ r : F, r ^ 2 ≠ 1 + 1 * r) := k328r8p_fact F hF
   obtain ⟨-, -, -, -, -, -, -, -, -, -, -, -, hlast⟩ :=
-    CFSG.LinearAlgebra.anisotropic_binary_plane_norm_field (K := F) (ε := 1) (k328r8p_aniso F hF)
+    CFSG.LinearAlgebra.anisotropic_binary_plane_norm_field (K := F) (ε := 1) (k328r7p_aniso F hF)
   have hF8 : Nat.card F = 8 := by rw [Nat.card_eq_fintype_card, hF]
   exact (hlast 3 (by norm_num) (by rw [hF8]; norm_num)).2 z
-
-private theorem k328r8p_re_sum (F : Type) [Field F] [Fintype F] [DecidableEq F]
-    {ι : Type} (s : Finset ι) (f : ι → QuadraticAlgebra F 1 1) :
-    (∑ i ∈ s, f i).re = ∑ i ∈ s, (f i).re := by
-  classical
-  induction s using Finset.cons_induction with
-  | empty => simp
-  | cons a s ha ih => rw [Finset.sum_cons, Finset.sum_cons, QuadraticAlgebra.re_add, ih]
-
-private theorem k328r8p_im_sum (F : Type) [Field F] [Fintype F] [DecidableEq F]
-    {ι : Type} (s : Finset ι) (f : ι → QuadraticAlgebra F 1 1) :
-    (∑ i ∈ s, f i).im = ∑ i ∈ s, (f i).im := by
-  classical
-  induction s using Finset.cons_induction with
-  | empty => simp
-  | cons a s ha ih => rw [Finset.sum_cons, Finset.sum_cons, QuadraticAlgebra.im_add, ih]
-
-private theorem k328r8p_map_re_mul (F : Type) [Field F] [Fintype F] [DecidableEq F]
-    (A B : Matrix (Fin 3) (Fin 3) (QuadraticAlgebra F 1 1)) :
-    (A * B).map QuadraticAlgebra.re =
-      A.map QuadraticAlgebra.re * B.map QuadraticAlgebra.re +
-      A.map QuadraticAlgebra.im * B.map QuadraticAlgebra.im := by
-  ext i j
-  simp only [Matrix.map_apply, Matrix.add_apply, Matrix.mul_apply]
-  rw [k328r8p_re_sum]
-  simp only [QuadraticAlgebra.re_mul]
-  rw [Finset.sum_add_distrib]
-  congr 1; apply Finset.sum_congr rfl; intro k _; ring
-
-private theorem k328r8p_map_im_mul (F : Type) [Field F] [Fintype F] [DecidableEq F]
-    (A B : Matrix (Fin 3) (Fin 3) (QuadraticAlgebra F 1 1)) :
-    (A * B).map QuadraticAlgebra.im =
-      A.map QuadraticAlgebra.re * B.map QuadraticAlgebra.im +
-      A.map QuadraticAlgebra.im * B.map QuadraticAlgebra.re +
-      A.map QuadraticAlgebra.im * B.map QuadraticAlgebra.im := by
-  ext i j
-  simp only [Matrix.map_apply, Matrix.add_apply, Matrix.mul_apply]
-  rw [k328r8p_im_sum]
-  simp only [QuadraticAlgebra.im_mul]
-  rw [Finset.sum_add_distrib, Finset.sum_add_distrib]
-  congr 1; apply Finset.sum_congr rfl; intro k _; ring
 
 private def k328r8p_rhoMat (F : Type) [Field F] [Fintype F] [DecidableEq F] :
     Matrix (Fin 3) (Fin 3) (QuadraticAlgebra F 1 1) →*
@@ -162,7 +71,7 @@ private def k328r8p_rhoMat (F : Type) [Field F] [Fintype F] [DecidableEq F] :
         simp [Matrix.one_apply, h, QuadraticAlgebra.re_one, QuadraticAlgebra.im_one,
           QuadraticAlgebra.re_zero, QuadraticAlgebra.im_zero]
   map_mul' A B := by
-    rw [k328r8p_map_re_mul, k328r8p_map_im_mul, Matrix.fromBlocks_multiply]
+    rw [k328r7p_map_re_mul, k328r7p_map_im_mul, Matrix.fromBlocks_multiply]
     rw [Matrix.fromBlocks_inj]
     refine ⟨?_, ?_, ?_, ?_⟩ <;> noncomm_ring
 
@@ -257,26 +166,6 @@ private theorem k328r8p_rho_omegaUnit (F : Type) [Field F] [Fintype F] [Decidabl
     by_cases h : i = j <;>
       simp [Matrix.one_apply, h, QuadraticAlgebra.re_omega, QuadraticAlgebra.im_omega]
 
-private theorem k328r8p_sp_iff_unitary_blocks (F : Type) [Field F] [Fintype F] [DecidableEq F]
-    (P Q : Matrix (Fin 3) (Fin 3) F) :
-    (Matrix.fromBlocks P Q Q (P + Q))ᵀ *
-        Matrix.fromBlocks (0 : Matrix (Fin 3) (Fin 3) F) 1 1 0 *
-        Matrix.fromBlocks P Q Q (P + Q) =
-      Matrix.fromBlocks (0 : Matrix (Fin 3) (Fin 3) F) 1 1 0 ↔
-    (Matrix.fromBlocks (P + Q) Q Q P)ᵀ * Matrix.fromBlocks P Q Q (P + Q) = 1 := by
-  have hT1 : (Matrix.fromBlocks P Q Q (P + Q))ᵀ =
-      Matrix.fromBlocks Pᵀ Qᵀ Qᵀ (P + Q)ᵀ := Matrix.fromBlocks_transpose _ _ _ _
-  have hT2 : (Matrix.fromBlocks (P + Q) Q Q P)ᵀ =
-      Matrix.fromBlocks (P + Q)ᵀ Qᵀ Qᵀ Pᵀ := Matrix.fromBlocks_transpose _ _ _ _
-  have hT3 : (P + Q)ᵀ = Pᵀ + Qᵀ := Matrix.transpose_add P Q
-  rw [hT1, hT2, hT3]
-  rw [Matrix.fromBlocks_multiply, Matrix.fromBlocks_multiply, Matrix.fromBlocks_multiply]
-  simp only [Matrix.mul_zero, Matrix.mul_one, zero_add, add_zero]
-  rw [← Matrix.fromBlocks_one]
-  rw [Matrix.fromBlocks_inj, Matrix.fromBlocks_inj]
-  constructor <;> rintro ⟨h11, h12, h21, h22⟩ <;>
-    exact ⟨h21, h22, h11, h12⟩
-
 private theorem k328r8p_ofBlocks_self (F : Type) [Field F] [Fintype F] [DecidableEq F]
     (A : Matrix (Fin 3) (Fin 3) (QuadraticAlgebra F 1 1)) :
     k328r8p_ofBlocks F (A.map QuadraticAlgebra.re) (A.map QuadraticAlgebra.im) = A := by
@@ -286,7 +175,7 @@ private theorem k328r8p_map_star_eq (F : Type) [Field F] [Fintype F] [DecidableE
     (hF : Fintype.card F = 8) (A : Matrix (Fin 3) (Fin 3) (QuadraticAlgebra F 1 1)) :
     A.map star = k328r8p_ofBlocks F (A.map QuadraticAlgebra.re + A.map QuadraticAlgebra.im)
       (A.map QuadraticAlgebra.im) := by
-  have : CharP F 2 := k328r8p_charP_two F hF
+  have : CharP F 2 := k328r8f_charP F hF
   ext i j
   · simp [k328r8p_ofBlocks, Matrix.map_apply]
   · simp [k328r8p_ofBlocks, Matrix.map_apply, QuadraticAlgebra.im_star, CharTwo.neg_eq]
@@ -316,11 +205,11 @@ private theorem k328r8p_mem_statedSp_iff (F : Type) [Field F] [Fintype F] [Decid
     k328r8p_rho F A ∈ StatedSp 3 F ↔
       ((A : Matrix (Fin 3) (Fin 3) (QuadraticAlgebra F 1 1)).map star)ᵀ *
         (A : Matrix (Fin 3) (Fin 3) (QuadraticAlgebra F 1 1)) = 1 := by
-  have : CharP F 2 := k328r8p_charP_two F hF
+  have : CharP F 2 := k328r8f_charP F hF
   rw [CFSG.Open.StatedAPI.mem_statedSp_iff]
   simp only [CharTwo.neg_eq]
   rw [k328r8p_rho_apply]
-  rw [k328r8p_sp_iff_unitary_blocks]
+  rw [k328r7p_sp_iff_unitary_blocks]
   have h1 : Matrix.fromBlocks ((A : Matrix (Fin 3) (Fin 3) (QuadraticAlgebra F 1 1)).map
         QuadraticAlgebra.re + (A : Matrix (Fin 3) (Fin 3) (QuadraticAlgebra F 1 1)).map
         QuadraticAlgebra.im)
@@ -364,7 +253,7 @@ private theorem k328r8p_statedSU_eq (F : Type) [Field F] [Fintype F] [DecidableE
     k328r8p_SU F =
       k328r8p_GU F ⊓ (Matrix.GeneralLinearGroup.det :
         GL (Fin 3) (QuadraticAlgebra F 1 1) →* (QuadraticAlgebra F 1 1)ˣ).ker := by
-  have : CharP F 2 := k328r8p_charP_two F hF
+  have : CharP F 2 := k328r8f_charP F hF
   obtain ⟨hset, -, -⟩ := CFSG.LinearGroups.unitary_scalar_kernel (K := QuadraticAlgebra F 1 1)
     (p := 2) (f := 3) Nat.prime_two (by rw [k328r8p_card_L F hF]; norm_num) (n := 3)
     (by norm_num)
@@ -408,7 +297,7 @@ private theorem k328r8p_statedSU_eq (F : Type) [Field F] [Fintype F] [DecidableE
 private theorem k328r8p_commutator_GU_eq (F : Type) [Field F] [Fintype F] [DecidableEq F]
     [Fact (∀ r : F, r ^ 2 ≠ 1 + 1 * r)] (hF : Fintype.card F = 8) :
     ⁅k328r8p_GU F, k328r8p_GU F⁆ = k328r8p_SU F := by
-  have : CharP F 2 := k328r8p_charP_two F hF
+  have : CharP F 2 := k328r8f_charP F hF
   apply le_antisymm
   · rw [k328r8p_statedSU_eq F hF]
     refine le_inf ?_ ?_
@@ -435,46 +324,16 @@ private theorem k328r8p_commutator_GU_eq (F : Type) [Field F] [Fintype F] [Decid
         CFSG.Open.IsQuasisimple (StatedSU 3 (2 ^ 3) (QuadraticAlgebra F 1 1))) h).1
     have hSU : k328r8p_SU F ≤ k328r8p_GU F := by
       rw [k328r8p_statedSU_eq F hF]; exact inf_le_left
-    rw [← commutator_self_of_perfect hperf]
+    rw [← commutator_self_eq_of_perfect hperf]
     exact Subgroup.commutator_mono hSU hSU
-
-private theorem k328r8p_omega_pow_three (F : Type) [Field F] [CharP F 2] :
-    (ω : QuadraticAlgebra F 1 1) ^ 3 = 1 := by
-  have h2 : (ω : QuadraticAlgebra F 1 1) ^ 2 = 1 + ω := by
-    rw [QuadraticAlgebra.omega_pow_two_eq_add]; simp
-  have h2L : (2 : QuadraticAlgebra F 1 1) = 0 := by
-    apply QuadraticAlgebra.ext
-    · exact CharTwo.two_eq_zero
-    · rfl
-  calc (ω : QuadraticAlgebra F 1 1) ^ 3 = ω * ω ^ 2 := by ring
-    _ = ω * (1 + ω) := by rw [h2]
-    _ = 1 := by
-      rw [mul_add, mul_one, ← pow_two, h2]
-      calc ω + (1 + ω) = (1 : QuadraticAlgebra F 1 1) + 2 * ω := by ring
-        _ = 1 + 0 := by rw [h2L, zero_mul]
-        _ = 1 := by rw [add_zero]
-
-private theorem k328r8p_omega_ne_one (F : Type) [Field F] :
-    (ω : QuadraticAlgebra F 1 1) ≠ 1 := by
-  intro h
-  have him := congrArg QuadraticAlgebra.im h
-  rw [QuadraticAlgebra.im_omega, QuadraticAlgebra.im_one] at him
-  exact one_ne_zero (α := F) him
-
-private theorem k328r8p_omega_ne_zero (F : Type) [Field F] :
-    (ω : QuadraticAlgebra F 1 1) ≠ 0 := by
-  intro h
-  have him := congrArg QuadraticAlgebra.im h
-  rw [QuadraticAlgebra.im_omega, QuadraticAlgebra.im_zero] at him
-  exact one_ne_zero (α := F) him
 
 private theorem k328r8p_orderOf_omegaUnit (F : Type) [Field F] [Fintype F] [DecidableEq F]
     (hF : Fintype.card F = 8) : orderOf (k328r8p_omegaUnit F hF) = 3 := by
-  have : CharP F 2 := k328r8p_charP_two F hF
+  have : CharP F 2 := k328r8f_charP F hF
   have : Fact (∀ r : F, r ^ 2 ≠ 1 + 1 * r) := k328r8p_fact F hF
-  have h3 : (ω : QuadraticAlgebra F 1 1) ^ 3 = 1 := k328r8p_omega_pow_three F
-  have hne : (ω : QuadraticAlgebra F 1 1) ≠ 1 := k328r8p_omega_ne_one F
-  have h0 : (ω : QuadraticAlgebra F 1 1) ≠ 0 := k328r8p_omega_ne_zero F
+  have h3 : (ω : QuadraticAlgebra F 1 1) ^ 3 = 1 := k328r7p_omega_pow_three F
+  have hne : (ω : QuadraticAlgebra F 1 1) ≠ 1 := k328r7p_omega_ne_one F
+  have h0 : (ω : QuadraticAlgebra F 1 1) ≠ 0 := k328r7p_omega_ne_zero F
   have h3u : (Units.mk0 (ω : QuadraticAlgebra F 1 1) h0) ^ 3 = 1 := by
     apply Units.ext
     rw [Units.val_pow_eq_pow_val, Units.val_one]
@@ -502,7 +361,7 @@ private theorem k328r8p_orderOf_omegaUnit (F : Type) [Field F] [Fintype F] [Deci
 private theorem k328r8p_omegaUnit_mem_SU (F : Type) [Field F] [Fintype F] [DecidableEq F]
     [Fact (∀ r : F, r ^ 2 ≠ 1 + 1 * r)] (hF : Fintype.card F = 8) :
     k328r8p_omegaUnit F hF ∈ k328r8p_SU F := by
-  have : CharP F 2 := k328r8p_charP_two F hF
+  have : CharP F 2 := k328r8f_charP F hF
   have hcard : Nat.card (QuadraticAlgebra F 1 1) = (2 ^ 3) ^ 2 := by
     rw [k328r8p_card_L F hF]; norm_num
   rw [show k328r8p_SU F = StatedSU 3 (2 ^ 3) (QuadraticAlgebra F 1 1) from rfl]
@@ -511,11 +370,11 @@ private theorem k328r8p_omegaUnit_mem_SU (F : Type) [Field F] [Fintype F] [Decid
   refine ⟨?_, ?_⟩
   · apply Units.ext
     rw [Units.val_pow_eq_pow_val, Units.val_one]
-    exact k328r8p_omega_pow_three F
+    exact k328r7p_omega_pow_three F
   · apply Units.ext
     rw [Units.val_pow_eq_pow_val, Units.val_one, Units.val_mk0]
     rw [show (2 : ℕ) ^ 3 + 1 = 9 from by norm_num, show (9 : ℕ) = 3 * 3 from rfl, pow_mul,
-      k328r8p_omega_pow_three F, one_pow]
+      k328r7p_omega_pow_three F, one_pow]
 
 private abbrev k328r8p_Ix := Fin 3 ⊕ Fin 3 ⊕ Fin 2
 
@@ -554,7 +413,7 @@ private theorem k328r8p_Qmat_mul_Pmat (F : Type) [Field F] [Fintype F] [Decidabl
     (hF : Fintype.card F = 8) (b c α : F) (hb : b ≠ 0) :
     k328r8p_Qmat F b c α * k328r8p_Pmat F b c α = 1 := by
   have h2 : (2 : F) = 0 := by
-    have := k328r8p_charP_two F hF
+    have := k328r8f_charP F hF
     exact_mod_cast CharP.cast_eq_zero F 2
   have hself : ∀ x : F, x + x = 0 := fun x => by rw [← two_mul, h2, zero_mul]
   have hbx : ∀ x : F, b * x * b⁻¹ = x := fun x => by
@@ -601,7 +460,7 @@ private theorem k328r8p_Q_Pmat (F : Type) [Field F] [Fintype F] [DecidableEq F]
     (hF : Fintype.card F = 8) (b c α : F) (hb : b ≠ 0)
     (hα : α ^ 2 + α = 1 + c / b ^ 2) (x : k328r8p_Ix → F) :
     StatedQuadMinus 4 F b c (k328r8p_Pmat F b c α *ᵥ x) = k328r8p_N F x := by
-  have : CharP F 2 := k328r8p_charP_two F hF
+  have : CharP F 2 := k328r8f_charP F hF
   have h2 : (2 : F) = 0 := by exact_mod_cast CharP.cast_eq_zero F 2
   have hc : c = b ^ 2 * (α ^ 2 + α + 1) := by
     have h := hα
@@ -618,7 +477,7 @@ private theorem k328r8p_Q_Pmat (F : Type) [Field F] [Fintype F] [DecidableEq F]
   rw [Fin.sum_univ_three]
   simp only [Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val]
   ring_nf
-  simp only [k328r8p_ofNat_mod2 F, Nat.reduceMod, Nat.cast_zero, Nat.cast_one]
+  simp only [k328r8f_ofNat_mod2 F, Nat.reduceMod, Nat.cast_zero, Nat.cast_one]
   ring
 
 private def k328r8p_J6 (F : Type) [Field F] [Fintype F] [DecidableEq F] :
@@ -643,18 +502,18 @@ private def k328r8p_polarN6 (F : Type) [Field F] (x y : Fin 3 ⊕ Fin 3 → F) :
 private theorem k328r8p_polarN6_eq (F : Type) [Field F] [Fintype F] [DecidableEq F]
     (hF : Fintype.card F = 8) (x y : Fin 3 ⊕ Fin 3 → F) :
     k328r8p_polarN6 F x y = x ⬝ᵥ (k328r8p_J6 F *ᵥ y) := by
-  have : CharP F 2 := k328r8p_charP_two F hF
+  have : CharP F 2 := k328r8f_charP F hF
   rw [k328r8p_J6_mulVec]
   simp only [k328r8p_polarN6, k328r8p_N6, Sum.elim_inl, Sum.elim_inr, Pi.add_apply,
     dotProduct, Fintype.sum_sum_type, Fin.sum_univ_three]
   ring_nf
-  simp only [k328r8p_ofNat_mod2 F, Nat.reduceMod, Nat.cast_zero]
+  simp only [k328r8f_ofNat_mod2 F, Nat.reduceMod, Nat.cast_zero]
   ring
 
 private theorem k328r8p_spForm_eq (F : Type) [Field F] [Fintype F] [DecidableEq F]
     (hF : Fintype.card F = 8) (x y : Fin 3 ⊕ Fin 3 → F) :
     CFSG.RankThree.SubgroupLists.spForm 3 F x y = k328r8p_polarN6 F x y := by
-  have : CharP F 2 := k328r8p_charP_two F hF
+  have : CharP F 2 := k328r8f_charP F hF
   rw [CFSG.RankThree.SubgroupLists.spForm_apply, k328r8p_polarN6_eq F hF, k328r8p_J6_mulVec]
   simp only [Sum.elim_inl, Sum.elim_inr,
     dotProduct, Fintype.sum_sum_type, Fin.sum_univ_three, sub_eq_add_neg,
@@ -703,7 +562,7 @@ private theorem k328r8p_zmat_mul_Pmat (F : Type) [Field F] [Fintype F] [Decidabl
     (hF : Fintype.card F = 8) (b c α : F) (hb : b ≠ 0) (hα : α ^ 2 + α = 1 + c / b ^ 2)
     (z₀ : Matrix k328r8p_Ix k328r8p_Ix F) (hz : z₀ = ofColumns F (k328r8p_zcol F b c α)) :
     z₀ * k328r8p_Pmat F b c α = k328r8p_Pmat F b c α * k328r8p_Mz F := by
-  have : CharP F 2 := k328r8p_charP_two F hF
+  have : CharP F 2 := k328r8f_charP F hF
   have h2 : (2 : F) = 0 := by exact_mod_cast CharP.cast_eq_zero F 2
   have hc : c = b ^ 2 * (α ^ 2 + α + 1) := by
     have h := hα
@@ -725,7 +584,7 @@ private theorem k328r8p_zmat_mul_Pmat (F : Type) [Field F] [Fintype F] [Decidabl
       ]
   all_goals (field_simp [hb])
   all_goals ring_nf
-  all_goals (simp only [k328r8p_ofNat_mod2 F, Nat.reduceMod, Nat.cast_zero])
+  all_goals (simp only [k328r8f_ofNat_mod2 F, Nat.reduceMod, Nat.cast_zero])
   all_goals ring
 
 private theorem k328r8p_Qmat_zmat_Pmat (F : Type) [Field F] [Fintype F] [DecidableEq F]
@@ -838,7 +697,7 @@ private noncomputable def k328r8p_ι (F : Type) [Field F] [Fintype F] [Decidable
 private theorem k328r8p_N6_eq_spForm (F : Type) [Field F] [Fintype F] [DecidableEq F]
     (hF : Fintype.card F = 8) (x : Fin 3 ⊕ Fin 3 → F) :
     k328r8p_N6 F x = CFSG.RankThree.SubgroupLists.spForm 3 F x (k328r8p_Mω F *ᵥ x) := by
-  have : CharP F 2 := k328r8p_charP_two F hF
+  have : CharP F 2 := k328r8f_charP F hF
   rw [CFSG.RankThree.SubgroupLists.spForm_apply, k328r8p_Mω, Matrix.fromBlocks_mulVec]
   simp only [Matrix.zero_mulVec, Matrix.one_mulVec, zero_add, Sum.elim_inl, Sum.elim_inr]
   simp only [k328r8p_N6, Fin.sum_univ_three, Pi.add_apply, Function.comp_apply]
@@ -926,7 +785,7 @@ private theorem k328r8p_not_mem_O_of_b_zero (F : Type) [Field F] [Fintype F] [De
     (z₀ : GL k328r8p_Ix F)
     (hz : (z₀ : Matrix k328r8p_Ix k328r8p_Ix F) = ofColumns F (k328r8p_zcol F b c α)) :
     z₀ ∉ k328r8p_O b c := by
-  have : CharP F 2 := k328r8p_charP_two F hF
+  have : CharP F 2 := k328r8f_charP F hF
   intro hzO
   have hc : c ≠ 0 := by simpa [hb] using hbc 0
   have hv := (k328r8p_mem_O b c z₀).1 hzO (bv F (Sum.inr (Sum.inr 1)))
@@ -1075,7 +934,7 @@ private theorem k328r8p_SU_perfect (F : Type) [Field F] [Fintype F] [DecidableEq
 private theorem k328r8p_Y_perfect (F : Type) [Field F] [Fintype F] [DecidableEq F]
     [Fact (∀ r : F, r ^ 2 ≠ 1 + 1 * r)] (b c α : F) (hF : Fintype.card F = 8) (hb : b ≠ 0) :
     ⁅k328r8p_Y F b c α hF hb, k328r8p_Y F b c α hF hb⁆ = k328r8p_Y F b c α hF hb := by
-  rw [← Subgroup.map_commutator, commutator_self_of_perfect (k328r8p_SU_perfect F hF)]
+  rw [← Subgroup.map_commutator, commutator_self_eq_of_perfect (k328r8p_SU_perfect F hF)]
 
 private theorem k328r8p_Y_isometry (F : Type) [Field F] [Fintype F] [DecidableEq F]
     [Fact (∀ r : F, r ^ 2 ≠ 1 + 1 * r)] (b c α : F) (hF : Fintype.card F = 8) (hb : b ≠ 0)
@@ -1576,7 +1435,7 @@ private theorem k328r8p_reflect_e2f2 (F : Type) [Field F] [Fintype F] [Decidable
     (hF : Fintype.card F = 8) (b c : F) (z : k328r8p_Ix → F) :
     reflect (k328r8p_Qa b c) (k328r8p_v8 F 0 0 1 0 0 1 0 0) z =
       z + (z (Sum.inl 2) + z (Sum.inr (Sum.inl 2))) • (k328r8p_v8 F 0 0 1 0 0 1 0 0) := by
-  have : CharP F 2 := k328r8p_charP_two F hF
+  have : CharP F 2 := k328r8f_charP F hF
   have hQ : k328r8p_Qa b c (k328r8p_v8 F 0 0 1 0 0 1 0 0) = 1 := k328r8p_Q_e2f2 F b c
   have hv : k328r8p_Qa b c (k328r8p_v8 F 0 0 1 0 0 1 0 0) ≠ 0 := by
     rw [hQ]; exact one_ne_zero
@@ -1595,7 +1454,7 @@ private theorem k328r8p_planeBlock_swap_mulVec (F : Type) [Field F] [Fintype F] 
     k328r8p_planeBlock F (k328r8p_swapGL F : Matrix (Fin 2) (Fin 2) F) *ᵥ y =
       y + (y (Sum.inr (Sum.inr 0)) + y (Sum.inr (Sum.inr 1))) •
         (bv F (Sum.inr (Sum.inr 0)) + bv F (Sum.inr (Sum.inr 1))) := by
-  have : CharP F 2 := k328r8p_charP_two F hF
+  have : CharP F 2 := k328r8f_charP F hF
   funext k
   rcases k with i | i | i <;> fin_cases i <;>
     simp [k328r8p_planeBlock, k328r8p_swapGL, Matrix.mulVec, dotProduct, Fintype.sum_sum_type,
@@ -2262,14 +2121,6 @@ private theorem k328r8p_subgroupOf_eq {M : Type} [Group M] {H : Subgroup M} {z�
   apply Subgroup.map_injective H.subtype_injective
   rw [Subgroup.map_commutator, hC, Subgroup.map_subgroupOf_eq_of_le (stdComp_le H z₀), stdComp]
 
-private theorem k328r8p_subnormal {M : Type} [Group M] (C : Subgroup M) :
-    ((⁅C, C⁆ : Subgroup M).subgroupOf C).IsSubnormal := by
-  have h : (⁅C, C⁆ : Subgroup M).subgroupOf C = _root_.commutator ↥C := by
-    rw [← Subgroup.map_subtype_commutator]
-    exact Subgroup.comap_map_eq_self_of_injective C.subtype_injective _
-  rw [h]
-  exact Subgroup.Normal.isSubnormal inferInstance
-
 private theorem k328r8p_model (F : Type) [Field F] [Fintype F] [DecidableEq F]
     [Fact (∀ r : F, r ^ 2 ≠ 1 + 1 * r)] (hF : Fintype.card F = 8) :
     CFSG.Open.IsQuasisimple ↥(k328r8p_SU F) ∧
@@ -2312,7 +2163,7 @@ private theorem k328r8p_pos_of {M : Type} [Group M] [Finite M] {H : Subgroup M} 
   let eX : ↥((stdComp H z₀).subgroupOf H) ≃* ↥(stdComp H z₀) :=
     Subgroup.subgroupOfEquivOfLe (stdComp_le H z₀)
   refine ⟨?_, Subgroup.zpowers_le.2 hzX, ?_, ?_,
-    isQuasisimple_of_mulEquiv' eX.symm hqs, ?_,
+    GLTheoremB.MovingAround.Lemma1314.openQuasi_of_equiv eX.symm hqs, ?_,
     Or.inr (LieModel.of_mulEquiv (QuotientGroup.congr (Subgroup.center ↥(stdComp H z₀))
       (Subgroup.center ↥((stdComp H z₀).subgroupOf H)) eX.symm
       (Subgroup.map_center_eq eX.symm)) hlie)⟩
@@ -2321,7 +2172,7 @@ private theorem k328r8p_pos_of {M : Type} [Group M] [Finite M] {H : Subgroup M} 
   · rw [Subgroup.zpowers_eq_closure, Subgroup.centralizer_closure, k328r8p_subgroupOf_eq hz₀]
     exact Subgroup.commutator_le_self _
   · rw [Subgroup.zpowers_eq_closure, Subgroup.centralizer_closure, k328r8p_subgroupOf_eq hz₀]
-    exact k328r8p_subnormal _
+    exact k328r3p_subnormal _
   · rw [← hcen]
     exact Nat.card_congr (Subgroup.centerCongr eX).toEquiv
 
@@ -2362,7 +2213,7 @@ theorem row8_pos (F : Type) [Field F] [Fintype F] [DecidableEq F]
     obtain ⟨hqs, hcen, hlie⟩ := k328r8p_model F hF
     have hqs' : CFSG.Open.IsQuasisimple
         ↥(stdComp (StatedOmega (StatedQuadMinus 4 F b c)) z₀) :=
-      isQuasisimple_of_mulEquiv' eY.symm hqs
+      GLTheoremB.MovingAround.Lemma1314.openQuasi_of_equiv eY.symm hqs
     have hcen' : Nat.card (Subgroup.center
         ↥(stdComp (StatedOmega (StatedQuadMinus 4 F b c)) z₀)) = 3 :=
       (Nat.card_congr (Subgroup.centerCongr eY).toEquiv).trans hcen
@@ -2399,7 +2250,7 @@ theorem row8_card_stdComp (F : Type) [Field F] [Fintype F] [DecidableEq F]
     exact k328r8p_statement_zcol F b c α
   have hb : b ≠ 0 := by
     rintro rfl
-    have hchar : CharP F 2 := k328r8p_charP_two F hF
+    have hchar : CharP F 2 := k328r8f_charP F hF
     have h2 : (2 : F) = 0 := CharTwo.two_eq_zero
     obtain ⟨s, hs⟩ := FiniteField.isSquare_of_char_two (ringChar.eq F 2) c
     refine hbc s ?_

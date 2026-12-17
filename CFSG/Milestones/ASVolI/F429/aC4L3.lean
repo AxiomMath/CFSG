@@ -1,6 +1,8 @@
 module
 
 public import CFSG.Milestones.ASVolI.F4L3Aut
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -36,7 +38,7 @@ theorem burnsideF429a_key_L3 {f : ℕ} {E : Type} [Group E] {Gp M₁ M₂ : Subg
   have hfix : ∀ a : Fˣ, Units.map σ.toMonoidHom a = a := by
     intro a
     have hdT : proj 3 F (dMat a a⁻¹) ∈ torus3 F := dP_mem_torus3 _ _
-    have hdN := map_mem_normalizer_map Φ (torus3_le_normalizer hdT)
+    have hdN := map_mem_normalizer Φ (torus3_le_normalizer hdT)
     have hΦd : Φ (proj 3 F (dMat a a⁻¹)) ∈ Gp ⊓ (M₁ ⊓ M₂) := by
       refine ⟨?_, ?_⟩
       · rw [← hrange]
@@ -67,7 +69,7 @@ theorem burnsideF429a_key_L3 {f : ℕ} {E : Type} [Group E] {Gp M₁ M₂ : Subg
     have h4 : ρ b (proj 3 F (dMat a a⁻¹)) * (proj 3 F (dMat a a⁻¹))⁻¹ ∈ torus3 F := by
       rw [hact]
       exact Subgroup.mul_mem _ (dP_mem_torus3 _ _) (Subgroup.inv_mem _ hdT)
-    have h5 := burnsideF447_two_odd (isSylowTwoOf_U (F := F)).2.1 (torus3_odd (F := F)) h3 h4
+    have h5 := eq_one_of_pgroup_of_odd (isSylowTwoOf_U (F := F)).2.1 (torus3_odd (F := F)) h3 h4
     have h6 : ρ b (proj 3 F (dMat a a⁻¹)) = proj 3 F (dMat a a⁻¹) := mul_inv_eq_one.mp h5
     rw [hact] at h6
     have h7 : Units.map σ.toMonoidHom a⁻¹ = (Units.map σ.toMonoidHom a)⁻¹ := map_inv _ _

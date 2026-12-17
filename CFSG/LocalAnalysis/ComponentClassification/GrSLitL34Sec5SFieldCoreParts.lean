@@ -9,6 +9,7 @@ public import CFSG.RankThree.Classical.ElemTwoFixedSpaceBound
 public import CFSG.RankThree.OddKernel.CentralCoverComponentModels
 public import CFSG.LocalAnalysis.GorensteinLyons.LinearThreeAutTwoRank
 public import CFSG.GH74.GLS.Stage1.Thm4.L96Sylow
+import CFSG.Shared.LieType.Simplicity.Classical
 
 public section
 
@@ -175,7 +176,7 @@ theorem l3TwoPowChiefFixedPoints_of_griess (hGA : Open.GriessAllModelsStatement)
   have hZO := fusionZStar_eq_fusionOddCore_of_lieModel_psl_three hGA hm hL
   set Z := Open.fusionZStar ↥P with hZdef
   set U := pPrimeCore 2 ↥P with hUdef
-  have hZU : Z = U := by rw [hZO, UnbalancingLocal.fusionOddCore_eq_pPrimeCore]
+  have hZU : Z = U := by rw [hZO, EvenSporadicStandard.M24Std.KForm.Mod.fusionOddCore_eq_pPrimeCore]
   have hUodd : Odd (Nat.card U) := Nat.coprime_two_left.mp pPrimeCore_coprime_card
   have hZodd : Odd (Nat.card Z) := hZU ▸ hUodd
   have : Group.IsSolvable Z := CFSG.FeitThompson.isSolvable_of_odd_natCard _ hZodd
@@ -338,7 +339,7 @@ theorem pRank_centralizer_le_of_fieldCore
     have hinj : Function.Injective ((φ.range.subtype).comp
         (QuotientGroup.quotientKerEquivRange φ).toMonoidHom) :=
       (Subgroup.subtype_injective _).comp (QuotientGroup.quotientKerEquivRange φ).injective
-    exact (RankThree.OddKernel.pRank_le_of_injective (by norm_num) _ hinj).trans
+    exact (FooteLit.pRank_le_pRank_of_injective (by norm_num) _ hinj).trans
       (hA _ m hm hL)
   have hker : pRank 2 ↥φ.ker ≤ 2 := by
     by_contra hlt
@@ -370,7 +371,7 @@ theorem pRank_centralizer_le_of_fieldCore
       hWE
       (fun e he he1 => GrS5.commutator_oddCore_pLayer_le hS hU hheld hK ht2 hPt hPc
         ((mem_centralizer_singleton_iff.mp (hE'C he)).symm)
-        (GrS5.centralizer_ne_top_of_not_mem_center (GrS5.not_mem_center_of_ne_one hnonab he1)))
+        (centralizer_ne_top_of_not_mem_center (GrS5.not_mem_center_of_ne_one hnonab he1)))
       (Or.inr hE'8)
     apply hD
     rw [eq_bot_iff, commutator_le]
@@ -461,7 +462,7 @@ theorem l34FieldCoreOfSignalizer_of_parts
     · exact ⟨E, hEP.trans hPt, hEtwo, hE8, htE', le_rfl⟩
     · obtain ⟨hA2, hAcard⟩ := GrS5.elemTwo_zpowers_sup htt hEtwo htE htE'
       refine ⟨zpowers t ⊔ E, sup_le (zpowers_le.mpr (mem_centralizer_singleton_iff.mpr rfl))
-        (hEP.trans hPt), hA2, by omega, mem_sup_left (mem_zpowers t), le_sup_right⟩
+        (hEP.trans hPt), hA2, by omega, Subgroup.mem_sup_left (mem_zpowers t), le_sup_right⟩
   have hAab : Open.IsElemAbelian 2 A :=
     ⟨isMulCommutative_iff_of_setLike.mpr hAtwo.1, fun x hx => by rw [pow_two]; exact hAtwo.2 x hx⟩
   have hWA : wGroup A = ⊥ := hW A hAC hAab hA8
@@ -552,7 +553,7 @@ theorem l34FieldCoreOfSignalizer_of_parts
       (le_inf (inf_le_right.trans hYt) (inf_le_right.trans hYtu)) p hp hp2
   have hmono : ∀ a : G, pRank 2 ↥(centralizer ({t} : Set G) ⊓ centralizer ({a} : Set G)) ≤
       pRank 2 ↥(centralizer ({t} : Set G)) := fun a =>
-    RankThree.OddKernel.pRank_le_of_injective (by norm_num) (Subgroup.inclusion inf_le_left)
+    FooteLit.pRank_le_pRank_of_injective (by norm_num) (Subgroup.inclusion inf_le_left)
       (Subgroup.inclusion_injective _)
   have hbot : (N1 ⊓ N0) ⊓ Y = ⊥ := by
     rw [eq_bot_iff]

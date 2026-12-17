@@ -9,6 +9,10 @@ public import CFSG.LocalAnalysis.ComponentClassification.SymmetricLocalLinearFou
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.AppEPerm
 public import CFSG.Quasithin.Vol2.Ch12Sec2Setting
 public import CFSG.Quasithin.Vol2.Ch3Sec2Lem328Iso
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Mathlib.Order.Hom.PowersetCard
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Ker
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Alternating_2
 
 public section
 
@@ -22,14 +26,6 @@ theorem alt12_2_2_of_alt12_2_2Lie {G : Type} [Group G] (h : Alt12_2_2Lie G) : Al
   · exact Or.inl h
   · exact Or.inr (Or.inl h)
 
-theorem one_le_of_card_eq_two_pow {K : Type} [Field K] [Finite K] {n : ℕ}
-    (hK : Nat.card K = 2 ^ n) : 1 ≤ n := by
-  rcases Nat.eq_zero_or_pos n with rfl | h
-  · have := Finite.one_lt_card (α := K)
-    rw [hK, pow_zero] at this
-    omega
-  · exact h
-
 section Cases
 
 variable {G : Type} [Group G] [Finite G] {T L V : Subgroup G}
@@ -42,13 +38,6 @@ theorem le_normalizer_of_hyp1223 (hH : Hyp1223 G T L V) : L ≤ Subgroup.normali
 
 theorem commutator_eq_of_hyp1223 (hH : Hyp1223 G T L V) : ⁅V, L⁆ = V :=
   hH.irrPlus.2.2.2.1
-
-theorem not_le_centralizer_of_hyp1223 (hH : Hyp1223 G T L V) :
-    ¬ L ≤ Subgroup.centralizer (V : Set G) := by
-  intro h
-  apply hH.irrPlus.2.1
-  rw [← commutator_eq_of_hyp1223 hH]
-  exact Subgroup.commutator_eq_bot_iff_le_centralizer.mpr (Subgroup.le_centralizer_iff.mpr h)
 
 theorem pCoreOf_le_centralizer_of_hyp1223 (hH : Hyp1223 G T L V)
     (hred : IsPrimeReduced 2 (V.subgroupOf (L ⊔ T))) :
@@ -72,14 +61,14 @@ omit [Finite G] in
 theorem ker_comp_autOnSurj (hLV : L ≤ Subgroup.normalizer (V : Set G)) {X : Type*} [Group X]
     (e : ↥(autOn L V) ≃* X) :
     (e.toMonoidHom.comp (autOnSurj hLV)).ker = (Subgroup.centralizer (V : Set G)).subgroupOf L := by
-  rw [CFSG.SectionRank.ker_mulEquiv_comp, ker_autOnSurj]
+  rw [EvenSmallLie.OmegaEight.Cover.ker_comp_mulEquiv, ker_autOnSurj]
 
 theorem irreducible_autOn_of_hyp1223 [IsMulCommutative ↥V] (hH : Hyp1223 G T L V)
     (W : Subgroup ↥V) (hW : fixV (autOn L V) ≤ W)
     (hinv : ∀ h ∈ autOn L V, ∀ w ∈ W, (h : MulAut ↥V) w ∈ W) :
     W = fixV (autOn L V) ∨ W = ⊤ := by
   have hLV := le_normalizer_of_hyp1223 hH
-  rw [fixV_autOn_eq hLV] at hW ⊢
+  rw [Vol2.Ch11.SecA.fixV_autOn_eq_subgroupOf hLV] at hW ⊢
   have hJ1 : V ⊓ Subgroup.centralizer (L : Set G) ≤ W.map V.subtype := by
     rintro x ⟨hxV, hxC⟩
     exact ⟨⟨x, hxV⟩, hW (Subgroup.mem_subgroupOf.mpr hxC), rfl⟩
@@ -124,19 +113,19 @@ theorem false_of_concl328_one
   have hc := commutator_eq_of_hyp1223 hH
   have hO2 := pCoreOf_le_centralizer_of_hyp1223 hH hred
   obtain ⟨hadm, K, _, _, hK, ⟨e⟩⟩ :=
-    LieType.Steinberg.statedClassicalModel_of_lieModel (by decide) hLie
+    ComponentClassification.HarrisLit.T1.F3FG.lieModel_classical (by decide) hLie
   obtain ⟨-, hn1, -, hne, -⟩ := hadm
   have hn2 : 2 ≤ n := by
     by_contra hlt
     have hn : n = 1 := by omega
     subst hn
     exact hne (by norm_num)
-  have : CharP K 2 := CFSG.SectionRank.charP_two_of_card hK
+  have : CharP K 2 := HardMathSupport.Solomon.Coordinator.YS08.LieQ.charP_two_of_card_two_pow' hK
   have e' : ↥(autOn L V) ≃* Matrix.SpecialLinearGroup (Fin 2) K :=
     e.trans (QuasithinUnique.Setup.Family.statedProjSL_two_equiv K)
   obtain ⟨eQ⟩ := nonempty_quot_mulEquiv_sl_of_autOn hLV hO2 hH.quasisimple (n := 2) le_rfl e'
   have hLieQ : LieModel (↥L ⧸ CFSG.pCore 2 ↥L) .PSL 2 2 n :=
-    CFSG.LieType.CurtisTits.lieModel_of_mulEquiv (eQ.trans e'.symm).symm hLie
+    LieModel.of_mulEquiv (eQ.trans e'.symm).symm hLie
   rcases h6220 G T (Subgroup.normalizer (L : Set G)) L V n hH.simple hH.nonabelian hH.qtke
       hH.sylow hM hH.normalizes hH.maximal hH.faithful Subgroup.le_normalizer le_rfl hn2 hLieQ
       (le_sup_of_hyp1223 hH) hred (by rw [hc]; exact hH.irrPlus.2.1) with
@@ -157,9 +146,9 @@ theorem modules_of_concl328_two_a
   obtain ⟨n, K, _, _, hK, ⟨e⟩, hnat⟩ := h
   have hLV := le_normalizer_of_hyp1223 hH
   have hO2 := pCoreOf_le_centralizer_of_hyp1223 hH hred
-  have : CharP K 2 := CFSG.SectionRank.charP_two_of_card hK
+  have : CharP K 2 := HardMathSupport.Solomon.Coordinator.YS08.LieQ.charP_two_of_card_two_pow' hK
   obtain ⟨eQ⟩ := nonempty_quot_mulEquiv_sl_of_autOn hLV hO2 hH.quasisimple (n := 3) (by norm_num) e
-  have hn1 := one_le_of_card_eq_two_pow hK
+  have hn1 := one_le_of_card_field hK
   rcases Nat.lt_or_ge 1 n with h1 | h1
   · exact absurd ⟨n, h1, Or.inl ⟨K, inferInstance, inferInstance, hK, ⟨eQ⟩⟩⟩
       (h1101 G T L hH.simple hH.nonabelian hH.qtke hH.sylow hH.maximal hH.faithful)
@@ -197,9 +186,9 @@ theorem false_of_concl328_three
   have hO2 := pCoreOf_le_centralizer_of_hyp1223 hH hred
   have hnc := not_le_centralizer_of_hyp1223 hH
   have hqV := isQuasisimple_autOn_of_pCoreOf_le hLV hH.quasisimple hO2 hnc
-  have hn1 := one_le_of_card_eq_two_pow hK
+  have hn1 := one_le_of_card_field hK
   rcases Nat.lt_or_ge 1 n with h1 | h1
-  · have : CharP K 2 := CFSG.SectionRank.charP_two_of_card hK
+  · have : CharP K 2 := HardMathSupport.Solomon.Coordinator.YS08.LieQ.charP_two_of_card_two_pow' hK
     obtain ⟨-, -, hodd⟩ := SteinbergBM.five_core_quotient_center_odd hH.quasisimple
     set φ := e.toMonoidHom.comp (autOnQuot hLV hO2) with hφ
     have hφs : Function.Surjective φ := e.surjective.comp (autOnQuot_surjective hLV hO2)
@@ -217,7 +206,7 @@ theorem false_of_concl328_three
     subst hn
     rw [pow_one] at hK
     have : Group.IsPerfect ↥(autOn L V) := hqV.1
-    exact not_isPerfect_statedSp_of_card_two hK
+    exact RonanF918.not_isPerfect_statedSp_card_two hK
       (Group.IsPerfect.ofSurjective (f := e.toMonoidHom) e.surjective)
 
 theorem modules_of_concl328_four (h1101 : Stmt11_0_1) (hG2 : G2ZornQuotientModel)
@@ -230,7 +219,7 @@ theorem modules_of_concl328_four (h1101 : Stmt11_0_1) (hG2 : G2ZornQuotientModel
   obtain ⟨n, K, _, _, hK, ⟨e⟩, hnat⟩ := h
   have hLV := le_normalizer_of_hyp1223 hH
   have hO2 := pCoreOf_le_centralizer_of_hyp1223 hH hred
-  have hn1 := one_le_of_card_eq_two_pow hK
+  have hn1 := one_le_of_card_field hK
   obtain ⟨-, -, hodd⟩ := SteinbergBM.five_core_quotient_center_odd hH.quasisimple
   obtain ⟨hU, hG⟩ := hG2 _ hH.quasisimple hodd K n hK hn1 (e.toMonoidHom.comp (autOnQuot hLV hO2))
     (e.surjective.comp (autOnQuot_surjective hLV hO2))
@@ -248,7 +237,7 @@ theorem modules_of_alternatingNatural_odd (hH : Hyp1223 G T L V) [IsMulCommutati
   have hodd : Odd n := by rcases hn with rfl | rfl <;> decide
   have hfix := fixV_eq_bot_of_alternatingNatural hodd (by omega) halt
   have hZ : (Subgroup.centralizer (L : Set G)).subgroupOf V = ⊥ :=
-    (fixV_autOn_eq hLV).symm.trans hfix
+    (Vol2.Ch11.SecA.fixV_autOn_eq_subgroupOf hLV).symm.trans hfix
   refine Or.inr (Or.inr (Or.inr (Or.inl ⟨n, by omega, by omega,
     ⟨e.toMonoidHom.comp (autOnSurj hLV), e.surjective.comp (autOnSurj_surjective hLV),
       ker_comp_autOnSurj hLV e⟩, ?_⟩)))
@@ -289,7 +278,7 @@ theorem modules_of_concl328_eight (hHat : HatA6SixIrreducible) (hH : Hyp1223 G T
   set ψ := autOnQuot hLV hO2 with hψ
   have hψs : Function.Surjective ψ := autOnQuot_surjective hLV hO2
   have hA6 : Nat.card (alternatingGroup (Fin 6)) = 360 := by
-    rw [card_alternatingGroup_fin 6 (by norm_num)]
+    rw [Vol2.Ch10.SecA.card_alt 6 (by norm_num)]
     decide
   have hcardH : Nat.card ↥(autOn L V) = 1080 := by
     rw [Subgroup.card_eq_card_quotient_mul_card_subgroup (Subgroup.center ↥(autOn L V)),
@@ -380,7 +369,7 @@ theorem modules_of_concl328_eleven
   obtain ⟨eQ⟩ := nonempty_quot_mulEquiv_sl_of_autOn hLV hO2 hH.quasisimple (K := ZMod 2)
     (n := 5) (by norm_num) e'
   have hfix := hL52 ↥V (sq_eq_one_of_hyp1223 hH hred) hcard (autOn L V) ⟨e'⟩
-    (commV_autOn_eq_top hLV (commutator_eq_of_hyp1223 hH)) (irreducible_autOn_of_hyp1223 hH)
+    (Vol2.Ch11.SecB.BK4.commV_autOn_top hLV (commutator_eq_of_hyp1223 hH)) (irreducible_autOn_of_hyp1223 hH)
   have hC := (fixV_autOn_eq_bot_iff hLV).mp hfix
   exact Or.inr (Or.inr (Or.inl ⟨⟨eQ⟩, hcard, isIrreducibleUnder_of_hyp1223 hH hC⟩))
 

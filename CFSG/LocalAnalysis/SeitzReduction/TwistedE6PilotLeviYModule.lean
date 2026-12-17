@@ -31,7 +31,7 @@ theorem linearIndependent_d4Vec :
     (fun j j' h => rootD_injective (by simpa using h))
   convert h using 1
   funext j
-  simp [d4Vec, CFSG.LieType.Chevalley.C2E6Std.rootVec_eq_single (isRoot_rootD j)]
+  simp [d4Vec, Monster.B.Classical.E6Adjoint.rootVec_eq_single (isRoot_rootD j)]
 
 variable (K) in
 @[expose] noncomputable def d4Basis :
@@ -224,9 +224,9 @@ theorem d4Phi_xOp (k : Fin 4) (c : K) {v : RootModule Tag.E6 K} (hv : v ∈ d4Mo
         (Fin 4 ⊕ Fin 4 → K) →ₗ[K] _) ∘ₗ (d4Phi K).toLinearMap := by
     refine (d4Basis K).ext fun j => ?_
     have hR := LinearMap.congr_fun (d4RootElt_simpleRoot k c) (Pi.single (natD j) 1)
-    rw [LinearEquiv.coe_coe] at hR
+    rw [LinearEquiv.coe_toLinearMap] at hR
     rw [LinearMap.comp_apply, LinearMap.comp_apply, d4Basis_apply, LinearMap.restrict_apply,
-      LinearEquiv.coe_coe, LinearEquiv.coe_coe, d4Phi_vec, hR,
+      LinearEquiv.coe_toLinearMap, LinearEquiv.coe_toLinearMap, d4Phi_vec, hR,
       d4ElementaryMap_single_charTwo (center_param_ne k).1]
     have hx : (⟨xOp Tag.E6 K (jD k) c (d4Vec K j), xOp_mem_d4Module k c _ (d4Vec_mem j)⟩ :
         d4Module K) =
@@ -247,9 +247,9 @@ theorem d4Phi_yOp (k : Fin 4) (c : K) {v : RootModule Tag.E6 K} (hv : v ∈ d4Mo
         (Fin 4 ⊕ Fin 4 → K) →ₗ[K] _) ∘ₗ (d4Phi K).toLinearMap := by
     refine (d4Basis K).ext fun j => ?_
     have hR := LinearMap.congr_fun (d4RootElt_neg_simpleRoot k c) (Pi.single (natD j) 1)
-    rw [LinearEquiv.coe_coe] at hR
+    rw [LinearEquiv.coe_toLinearMap] at hR
     rw [LinearMap.comp_apply, LinearMap.comp_apply, d4Basis_apply, LinearMap.restrict_apply,
-      LinearEquiv.coe_coe, LinearEquiv.coe_coe, d4Phi_vec, hR,
+      LinearEquiv.coe_toLinearMap, LinearEquiv.coe_toLinearMap, d4Phi_vec, hR,
       d4ElementaryMap_single_charTwo (center_param_ne k).2]
     have hy : (⟨yOp Tag.E6 K (jD k) c (d4Vec K j), yOp_mem_d4Module k c _ (d4Vec_mem j)⟩ :
         d4Module K) =
@@ -321,7 +321,7 @@ theorem d4Phi_diagramMap {v : RootModule Tag.E6 K} (hv : v ∈ d4Module K) :
         ⟨d4Vec K j', d4Vec_mem j'⟩ :=
       Subtype.ext (show d4Diag K (d4Vec K j) = d4Vec K j' by rw [diagramMap_d4Vec, ← hj'])
     refine (congrArg (d4Phi K) this).trans ?_
-    rw [LinearEquiv.coe_coe, LinearEquiv.coe_coe, d4Phi_vec, d4Phi_vec, d4Swap_single, hnat]
+    rw [LinearEquiv.coe_toLinearMap, LinearEquiv.coe_toLinearMap, d4Phi_vec, d4Phi_vec, d4Swap_single, hnat]
   exact congrArg (fun F : d4Module K →ₗ[K] (Fin 4 ⊕ Fin 4 → K) => F ⟨v, hv⟩) key
 
 end Diagram

@@ -5,6 +5,7 @@ public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec11L113Out
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec11L113Swap
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec11L1110Perm
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec11L113Seed
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
 
 public section
 
@@ -43,7 +44,7 @@ theorem sec113_a_interchanges [Finite G] (hp : Asc82Pre11) {R : Subgroup G}
     obtain ⟨a, ha, haz'⟩ := F.pair.exists_outside1
     apply haz'
     have hK2 : φ (Pi.single k 1) * a * (φ (Pi.single k 1))⁻¹ ∈ K2 := by
-      rw [← hswap, mem_conjugate_iff']
+      rw [← hswap, ASVolI.ChIJK.burnsideI2BN_mem_conjugate]
       have e : φ (Pi.single k 1) * (φ (Pi.single k 1) * a * (φ (Pi.single k 1))⁻¹) *
           (φ (Pi.single k 1))⁻¹ = a := by
         calc _ = (φ (Pi.single k 1) * φ (Pi.single k 1)) * a *
@@ -54,7 +55,7 @@ theorem sec113_a_interchanges [Finite G] (hp : Asc82Pre11) {R : Subgroup G}
     have hw : φ (Pi.single k 1) * a * (φ (Pi.single k 1))⁻¹ ∈ zpowers z := by
       rw [← hmain]
       exact ⟨F.Q1_le (h1 a ha), hK2⟩
-    have hcomm := sec113_conj_zpowers hzc hw
+    have hcomm := conj_of_mem_zpowers hzc hw
     have e2 : φ (Pi.single k 1) * (φ (Pi.single k 1) * a * (φ (Pi.single k 1))⁻¹) *
         (φ (Pi.single k 1))⁻¹ = a := by
       calc _ = (φ (Pi.single k 1) * φ (Pi.single k 1)) * a *

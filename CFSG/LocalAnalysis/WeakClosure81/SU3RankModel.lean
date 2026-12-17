@@ -13,9 +13,9 @@ variable {n : ℕ} {F₀ : Type} [Field F₀]
 private lemma coe_diagSU_eq_diagGL
     (x : rootsOfUnity (2 ^ n + 1) F₀ × rootsOfUnity (2 ^ n + 1) F₀) :
     ((diagSU n F₀ x : ↥(StatedSU 3 (2 ^ n) F₀)) : GL (Fin 3) F₀) =
-      TauCeti.diagGL ![(x.1 : F₀ˣ), (x.2 : F₀ˣ), ((x.1 : F₀ˣ) * (x.2 : F₀ˣ))⁻¹] := by
+      Matrix.GeneralLinearGroup.diagonal ![(x.1 : F₀ˣ), (x.2 : F₀ˣ), ((x.1 : F₀ˣ) * (x.2 : F₀ˣ))⁻¹] := by
   apply Units.ext
-  rw [coe_diagSU, TauCeti.diagGL_coe]
+  rw [coe_diagSU, Matrix.GeneralLinearGroup.coe_diagonal_apply]
   congr 1
   funext i
   fin_cases i <;> rfl
@@ -27,9 +27,9 @@ private lemma permGL_eq_permutationGL {K : Type} [Field K] (σ : Equiv.Perm (Fin
 
 private lemma permGL_mul_diagGL_mul_inv {K : Type} [Field K]
     (σ : Equiv.Perm (Fin 3)) (t : Fin 3 → Kˣ) :
-    CFSG.RankThree.Classical.permGL σ * TauCeti.diagGL t *
+    CFSG.RankThree.Classical.permGL σ * Matrix.GeneralLinearGroup.diagonal t *
         (CFSG.RankThree.Classical.permGL σ)⁻¹ =
-      TauCeti.diagGL (fun i => t (σ⁻¹ i)) := by
+      Matrix.GeneralLinearGroup.diagonal (fun i => t (σ⁻¹ i)) := by
   simp only [permGL_eq_permutationGL]
   exact TauCeti.permutationGL_mul_diagGL_mul_inv σ t
 
@@ -107,7 +107,7 @@ theorem diagSU_injective : Function.Injective (diagSU n F₀) := by
   intro x y hxy
   have h := congrArg (fun g : ↥(StatedSU 3 (2 ^ n) F₀) => (g : GL (Fin 3) F₀)) hxy
   simp only [coe_diagSU_eq_diagGL] at h
-  have ht := TauCeti.diagGL_injective h
+  have ht := Matrix.GeneralLinearGroup.diagonal_injective h
   exact Prod.ext (Subtype.ext (by simpa using congrFun ht 0))
     (Subtype.ext (by simpa using congrFun ht 1))
 

@@ -5,6 +5,7 @@ public import CFSG.LocalAnalysis.StandardType.GGRecipeFieldExcLangReeF4
 public import CFSG.LocalAnalysis.StandardType.GGTwistedF4Diag
 public import CFSG.LocalAnalysis.StandardType.GGL45NtExcRee
 public import CFSG.RankThree.PartOne.RF4.Closure
+import CFSG.Mathlib.Algebra.Group.End
 
 public section
 
@@ -200,7 +201,7 @@ theorem bridge_twF4_model
       RingHom.ext fun c => by
         rw [iterateFrobenius_def]
         change δ c = c ^ 2 ^ ((2 * a + 1) / p * j)
-        rw [← hb, frob_pow_apply σ₀ hσ₀, hbj]
+        rw [← hb, l937z_sua_frob_pow σ₀ hσ₀, hbj]
     rw [this]
     rfl
   obtain ⟨hpn, -⟩ := hfrob f hfF hfp
@@ -303,11 +304,11 @@ theorem bridge_twF4_model
       obtain ⟨x, rfl⟩ := hI hφ'
       refine ⟨ψ (E x), ?_⟩
       show (MulAut.congr E).symm (MulAut.conj (ψ.symm (ψ (E x)))) = MulAut.conj x
-      rw [ψ.symm_apply_apply, ← C14ExcBridgeTwE6.congr_conj, MulEquiv.symm_apply_apply]
+      rw [ψ.symm_apply_apply, ← congr_conj_eq, MulEquiv.symm_apply_apply]
     · rintro ⟨g, rfl⟩
       refine Subgroup.subset_closure (Or.inl ⟨E.symm (ψ.symm g), ?_⟩)
       show MulAut.conj (E.symm (ψ.symm g)) = (MulAut.congr E).symm (MulAut.conj (ψ.symm g))
-      rw [MulEquiv.eq_symm_apply, C14ExcBridgeTwE6.congr_conj, MulEquiv.apply_symm_apply]
+      rw [MulEquiv.eq_symm_apply, congr_conj_eq, MulEquiv.apply_symm_apply]
   · intro g r
     change bcA ι _ (incl (E ((MulAut.congr E).symm (MulAut.conj (ψ.symm g)) r))) = _
     rw [hEs, MulAut.conj_apply]

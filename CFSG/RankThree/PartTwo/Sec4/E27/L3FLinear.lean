@@ -6,6 +6,9 @@ public import CFSG.RankThree.PartTwo.Sec4.E27.L3FRational
 public import CFSG.RankThree.PartTwo.Sec19.SeitzFieldTwoL7
 public import CFSG.RankThree.PartOne.S15K.ProjSLBridge
 public import CFSG.LocalAnalysis.EvenSmallLie.SympSix.Child3SelL39Out
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.RankThree.PartTwo.Sec4.T444.Item434L34Seitz
+import CFSG.Shared.LocalAnalysis.ComponentInitial.LinearCoverModel
 
 public section
 
@@ -63,7 +66,7 @@ theorem card_le_three_mul_card_inf_linear (_h3 : (3 : F) ≠ 0)
     have key : ∀ σ : F ≃+* F, ∀ x ∈ linearAutGroup 3 F,
         fieldAut 3 F σ * x * (fieldAut 3 F σ)⁻¹ ∈ linearAutGroup 3 F := by
       intro σ x hx
-      rw [Sec4.linearAutGroup_three_eq_range] at hx ⊢
+      rw [GH74.GLS.Stage2.Signalizer.Ivk8.linearAutGroup_three_eq_range] at hx ⊢
       obtain ⟨A, rfl⟩ := hx
       refine ⟨Matrix.GeneralLinearGroup.map (σ : F →+* F) A, ?_⟩
       rw [fieldAut_mul_conjAut, mul_inv_cancel_right]
@@ -85,7 +88,7 @@ theorem card_le_three_mul_card_inf_linear (_h3 : (3 : F) ≠ 0)
         KFacts.linear_order_three_field_descent (by norm_num) b (hE.2 b hb) hbN
       refine ⟨conjAut 3 F H * conjAut 3 F (Matrix.GeneralLinearGroup.map (σ : F →+* F) H⁻¹),
         ?_, fieldAut 3 F σ, ⟨σ, rfl⟩, ?_⟩
-      · rw [Sec4.linearAutGroup_three_eq_range]
+      · rw [GH74.GLS.Stage2.Signalizer.Ivk8.linearAutGroup_three_eq_range]
         exact ⟨_, map_mul _ _ _⟩
       · rw [hH, ← map_inv, mul_assoc, fieldAut_mul_conjAut, ← mul_assoc]
   exact Sec4.card_le_three_mul_card_inf hE hcyc hCN hBNC
@@ -126,18 +129,9 @@ theorem exists_rational_rep {σ : F ≃+* F} (hσ : orderOf σ = 3) {k : Subfiel
   exact exists_rational_rep_of_map hσ hk hmap
 
 omit [Finite F] in
-theorem slConjugation_scalar_one (u : Fˣ) :
-    slConjugation 3 F (GeneralLinearGroup.scalar (Fin 3) u) = 1 := by
-  ext g : 1
-  apply SpecialLinearGroup.toGL_injective
-  rw [CFSG.ComponentClassification.CatalogueBHigherLinearAction.toGL_slConjugation,
-    GeneralLinearGroup.scalar_commute, mul_assoc, mul_inv_cancel, mul_one]
-  rfl
-
-omit [Finite F] in
 theorem slConjugation_scalar_mul (u : Fˣ) (g : GL (Fin 3) F) :
     slConjugation 3 F (GeneralLinearGroup.scalar (Fin 3) u * g) = slConjugation 3 F g := by
-  rw [map_mul, slConjugation_scalar_one, one_mul]
+  rw [map_mul, Item434L34Seitz.slConjugation_scalar, one_mul]
 
 omit [Finite F] in
 theorem mem_slSub_iff_map {σ : F ≃+* F} {k : Subfield F} (hk : ∀ x, x ∈ k ↔ σ x = x)
@@ -209,7 +203,7 @@ theorem lineSub_invariant (h3 : (3 : F) ≠ 0) {E : Subgroup (MulAut (projective
     ∀ e ∈ E, ∀ l ∈ lineSub H k, e l ∈ lineSub H k := by
   intro e he l hl
   obtain ⟨b, hb, a, rfl⟩ := exists_eq_mul_zpow h3 hE hc hφE hφN e he
-  have hfix : (fieldLine H σ ^ a) l = l := zpow_apply_eq_of_fixes (fieldLine_fixes_lineSub hk hl) a
+  have hfix : (fieldLine H σ ^ a) l = l := zpow_fix_of (fieldLine_fixes_lineSub hk hl) a
   rw [MulAut.mul_apply, hfix]
   obtain ⟨S, hS, rfl⟩ := mem_lineSub.1 hl
   have hcomm : b * fieldLine H σ = fieldLine H σ * b := by
@@ -230,7 +224,7 @@ theorem lineSub_ker (h3 : (3 : F) ≠ 0) {E : Subgroup (MulAut (projectiveSL 3 F
     refine Sec19.eq_one_of_fixes_conj_slSub h3 (k := k) (H := H) hb.2 fun S hS => ?_
     have hl : proj 3 F (slConjugation 3 F H S) ∈ lineSub H k := mem_lineSub.2 ⟨S, hS, rfl⟩
     have h1 := hfix _ hl
-    rw [MulAut.mul_apply, zpow_apply_eq_of_fixes (fieldLine_fixes_lineSub hk hl) a] at h1
+    rw [MulAut.mul_apply, zpow_fix_of (fieldLine_fixes_lineSub hk hl) a] at h1
     exact h1
   rw [hb1, one_mul]
   exact Subgroup.zpow_mem_zpowers _ a
@@ -432,7 +426,7 @@ theorem seitz27_projectiveSL_cubic (hA : Sec19.SeitzThreeLThreePi)
   intro E hE hc27
   have hc : Nat.card E = 3 ^ 3 := by rw [hc27]; norm_num
   have hZ : Subgroup.center (projectiveSL 3 F) = ⊥ :=
-    CFSG.RankThree.RegularUnipotent.center_projectiveSL_eq_bot (le_refl 3)
+    SeitzReduction.LinearPilot.center_projectiveSL_eq_bot' (le_refl 3)
   have hnL := not_le_linearAutGroup_of_card h3 hE (by omega)
   obtain ⟨phi, hphiE, hphiN⟩ : ∃ phi ∈ E, phi ∉ linearAutGroup 3 F := by
     by_contra hcon

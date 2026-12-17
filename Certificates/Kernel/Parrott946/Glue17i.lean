@@ -50,7 +50,7 @@ theorem e16_meet_s : e16MeetCheck () = true := by
   have r1 := allL_spec h 1 (by decide)
   have r2 := allL_spec h 2 (by decide)
   have r3 := allL_spec h 3 (by decide)
-  rw [strictB_eq', strictB_eq', Bool.and_eq_true, Bool.and_eq_true] at r0 r1 r2 r3
+  rw [CFSG.KS.PF.strictB_eqP, CFSG.KS.PF.strictB_eqP, Bool.and_eq_true, Bool.and_eq_true] at r0 r1 r2 r3
   rw [l0] at r0
   rw [l1] at r1
   rw [l2] at r2

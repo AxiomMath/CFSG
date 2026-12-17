@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.SectionRank.PRank
 public import CFSG.LocalAnalysis.SectionRank.SQT
 public import CFSG.ThirdParty.QiuzhenCFSG.FeitThompson.BGsection4.lemma_4_5_a
 import CFSG.LocalAnalysis.SectionRank.TwoGenerators
+import CFSG.Shared.LocalAnalysis.SectionRank.CentralLift
 
 public section
 
@@ -70,11 +71,6 @@ theorem exists_odd_prime_pRank_pos {S : Type} [Group S] [Finite S] [IsSimpleGrou
   · exact (Subgroup.nontrivial_iff_ne_bot _ |>.1 hcn) h
   · exact hab ((Subgroup.mem_center_iff.1 (h ▸ Subgroup.mem_top b)) a)
 
-theorem two_le_pRank_of_gens {G : Type*} [Group G] [Finite G] {p : ℕ} [hp : Fact p.Prime]
-    {x y : G} (hx : x ^ p = 1) (hy : y ^ p = 1) (hxy : Commute x y) (hx1 : x ≠ 1)
-    (hy1 : ∀ n : ℕ, x ^ n ≠ y) : 2 ≤ CFSG.Open.pRank p (⊤ : Subgroup G) :=
-  CFSG.SectionRank.two_le_pRank_top_of_commute hx hy hxy hx1 hy1
-
 theorem two_le_pRank_of_not_isCyclic {G : Type*} [Group G] [Finite G] {p : ℕ} [hp : Fact p.Prime]
     (hp2 : p ≠ 2) {P : Subgroup G} (hP : IsPGroup p P) (hnc : ¬ IsCyclic P) :
     2 ≤ CFSG.Open.pRank p (⊤ : Subgroup G) := by
@@ -109,7 +105,7 @@ theorem two_le_pRank_of_square {G : Type*} [Group G] [Finite G] {p : ℕ} [hp : 
   have hp2 : p < p ^ 2 := by
     calc p = p ^ 1 := (pow_one p).symm
       _ < p ^ 2 := Nat.pow_lt_pow_right hp.out.one_lt (by norm_num)
-  refine two_le_pRank_of_gens hx hy hxy ?_ fun n h => ?_
+  refine SectionRank.two_le_pRank_top_of_commute hx hy hxy ?_ fun n h => ?_
   · rintro rfl
     have hle : Subgroup.closure ({1, y} : Set G) ≤ Subgroup.zpowers y := by
       rw [Subgroup.closure_le]

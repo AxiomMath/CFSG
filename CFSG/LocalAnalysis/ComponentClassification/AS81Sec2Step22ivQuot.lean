@@ -9,25 +9,14 @@ public import CFSG.LocalAnalysis.ComponentClassification.MinimalBCenter
 public import CFSG.LocalAnalysis.ComponentClassification.OrdinaryComponentJoins
 public import CFSG.LocalAnalysis.ComponentClassification.TwoLayer
 public import CFSG.LocalAnalysis.ComponentClassification.UniversalOrbitBlock
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
 namespace CFSG.ComponentClassification.AS81.Sec2Quot
 
 open Subgroup CFSG.Open CFSG.ABGLocalTools CFSG.ComponentClassification.AschbacherTightEmbedding
-
-theorem card_map_mul_card_inf_ker {H K : Type*} [Group H] [Group K] [Finite H] (f : H →* K)
-    (Y : Subgroup H) : Nat.card (Y.map f) * Nat.card (Y ⊓ f.ker : Subgroup H) = Nat.card Y := by
-  set g : ↥Y →* K := f.comp Y.subtype with hg
-  have h1 := Subgroup.card_ker_mul_card_range g
-  have hrange : g.range = Y.map f := by
-    rw [hg, MonoidHom.range_comp, Subgroup.range_subtype]
-  have hker : Nat.card g.ker = Nat.card (Y ⊓ f.ker : Subgroup H) := by
-    have : g.ker = f.ker.subgroupOf Y := rfl
-    rw [this, ← Subgroup.card_map_of_injective Y.subtype_injective, Subgroup.subgroupOf_map_subtype,
-      inf_comm]
-  rw [hrange, hker, mul_comm] at h1
-  exact h1
 
 section Bar
 
@@ -93,7 +82,7 @@ theorem isElemAbelian_nbar {p : ℕ} {X : Subgroup G} (hX : IsElemAbelian p X) :
 
 theorem card_nbar [Finite G] {X : Subgroup G} (hXN : X ≤ normalizer (W : Set G)) :
     Nat.card (nbar W X) * Nat.card (X ⊓ W : Subgroup G) = Nat.card X := by
-  have h := card_map_mul_card_inf_ker π (X.subgroupOf (normalizer (W : Set G)))
+  have h := l2cr_su5t_card_map_mul_card_inf_ker π (X.subgroupOf (normalizer (W : Set G)))
   have hinf : X.subgroupOf (normalizer (W : Set G)) ⊓ W.subgroupOf (normalizer (W : Set G)) =
       (X ⊓ W).subgroupOf (normalizer (W : Set G)) := (Subgroup.comap_inf _ _ _).symm
   rw [QuotientGroup.ker_mk', hinf,
@@ -198,7 +187,7 @@ theorem exists_pow_mul_eq_one (hW : IsPGroup 2 W) {n w : G}
     exact IsPGroup.of_card (n := j) (by rw [Nat.card_zpowers, hj])
   have hX : IsPGroup 2 (W ⊔ zpowers n : Subgroup G) :=
     IsPGroup.to_sup_of_normal_left' hW hz (zpowers_le.mpr hn)
-  obtain ⟨j, hj⟩ := hX ⟨w * n, mul_mem (mem_sup_left hw) (mem_sup_right (mem_zpowers n))⟩
+  obtain ⟨j, hj⟩ := hX ⟨w * n, mul_mem (Subgroup.mem_sup_left hw) (Subgroup.mem_sup_right (mem_zpowers n))⟩
   exact ⟨j, by simpa using congrArg Subtype.val hj⟩
 
 end Bar
@@ -206,28 +195,6 @@ end Bar
 section Std
 
 variable {X : Type} [Group X] [Finite X]
-
-omit [Finite X] in
-theorem isPGroup_zpowers_of_pow {t : X} {k : ℕ} (hk : t ^ 2 ^ k = 1) : IsPGroup 2 (zpowers t) := by
-  obtain ⟨j, -, hj⟩ := (Nat.dvd_prime_pow Nat.prime_two).mp (orderOf_dvd_of_pow_eq_one hk)
-  exact IsPGroup.of_card (n := j) (by rw [Nat.card_zpowers, hj])
-
-theorem isSylowOf_of_forall_mem_normalizer {R C : Subgroup X} (hRC : R ≤ C) (hR : IsPGroup 2 R)
-    (h : ∀ c ∈ C, c ∈ normalizer (R : Set X) → (∃ k : ℕ, c ^ 2 ^ k = 1) → c ∈ R) :
-    IsSylowOf 2 R C := by
-  obtain ⟨S, hS, hRS⟩ := AschbacherTheorem3.exists_isSylowOf_le hR hRC
-  suffices hSR : S = R by rwa [hSR] at hS
-  by_contra hne
-  have : Group.IsNilpotent ↥S := hS.isPGroup.isNilpotent
-  have hlt : R.subgroupOf S < ⊤ := by
-    rw [lt_top_iff_ne_top, Ne, subgroupOf_eq_top]
-    exact fun h' => hne (le_antisymm h' hRS)
-  have h1 := Group.normalizerCondition_of_isNilpotent _ hlt
-  rw [← subgroupOf_normalizer_eq hRS] at h1
-  obtain ⟨x, hxN, hxR⟩ := IsConcreteLE.exists_of_lt h1
-  have hxN' : (x : X) ∈ normalizer (R : Set X) := hxN
-  obtain ⟨k, hk⟩ := hS.isPGroup x
-  exact hxR (mem_subgroupOf.mpr (h x (hS.le x.2) hxN' ⟨k, by simpa using congrArg Subtype.val hk⟩))
 
 theorem standardComponentIsStandard_of_sylow {M R : Subgroup X} (hM : IsQuasisimple M)
     (hR : IsSylowOf 2 R (centralizer (M : Set X))) (hR1 : R ≠ ⊥)
@@ -260,7 +227,7 @@ theorem standardComponentIsStandard_of_sylow {M R : Subgroup X} (hM : IsQuasisim
   have hconj : ∀ t ∈ C, (∃ k : ℕ, t ^ 2 ^ k = 1) → ∃ c ∈ C, c⁻¹ * t * c ∈ R := by
     rintro t ht ⟨k, hk⟩
     obtain ⟨c, hc, hle⟩ := AschbacherTheorem3.exists_rightConjugate_le_of_isSylowOf hR
-      (isPGroup_zpowers_of_pow hk) (zpowers_le.mpr ht)
+      (HSFLit.Sec8.isPGroup_zpowers_of_pow hk) (zpowers_le.mpr ht)
     refine ⟨c, hc, hle ?_⟩
     rw [mem_rightConjugate_iff]
     simp [mul_assoc]

@@ -1,6 +1,12 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentClassification.AschbacherTightEmbeddingData
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.GroupTheory.Index
+import CFSG.Mathlib.GroupTheory.Sylow
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Shared.Mathlib.Algebra.Group.Basic
 
 public section
 
@@ -12,26 +18,13 @@ open scoped Pointwise commutatorElement
 
 variable {Y : Type*} [Group Y]
 
-theorem conj_mem_rightConjugate {Q : Subgroup Y} {x : Y} (hx : x ∈ Q) (g : Y) :
-    g⁻¹ * x * g ∈ rightConjugate Q g := by
-  rw [mem_rightConjugate_iff]
-  simpa [mul_assoc] using hx
-
 theorem rightConjugate_mono {Q R : Subgroup Y} (h : Q ≤ R) (g : Y) :
     rightConjugate Q g ≤ rightConjugate R g :=
   Subgroup.map_mono h
 
-theorem rightConjugate_inf (Q R : Subgroup Y) (g : Y) :
-    rightConjugate (Q ⊓ R) g = rightConjugate Q g ⊓ rightConjugate R g :=
-  Subgroup.map_inf_eq _ _ _ (MulAut.conj g⁻¹).injective
-
 theorem rightConjugate_inv_rightConjugate (Q : Subgroup Y) (g : Y) :
     rightConjugate (rightConjugate Q g⁻¹) g = Q := by
   rw [rightConjugate_mul, inv_mul_cancel, rightConjugate_one]
-
-theorem rightConjugate_rightConjugate_inv (Q : Subgroup Y) (g : Y) :
-    rightConjugate (rightConjugate Q g) g⁻¹ = Q := by
-  rw [rightConjugate_mul, mul_inv_cancel, rightConjugate_one]
 
 theorem rightConjugate_of_mem_normalizer {Q : Subgroup Y} {g : Y}
     (hg : g ∈ Subgroup.normalizer (Q : Set Y)) : rightConjugate Q g = Q :=
@@ -41,14 +34,6 @@ theorem isPGroup_rightConjugate {p : ℕ} {Q : Subgroup Y} (hQ : IsPGroup p Q) (
     IsPGroup p (rightConjugate Q g) :=
   hQ.map _
 
-theorem mem_normalizer_of_conj_mem [Finite Y] {Q : Subgroup Y} {g : Y}
-    (h : ∀ x ∈ Q, g * x * g⁻¹ ∈ Q) : g ∈ Subgroup.normalizer (Q : Set Y) := by
-  rw [Subgroup.mem_normalizer_iff_map_conj_eq]
-  refine Subgroup.eq_of_le_of_card_ge ?_ ?_
-  · rintro _ ⟨x, hx, rfl⟩
-    exact h x hx
-  · rw [Subgroup.card_map_of_injective (MulAut.conj g).injective]
-
 theorem rightConjugate_le_normalizer {A Q : Subgroup Y}
     (h : A ≤ Subgroup.normalizer (Q : Set Y)) (g : Y) :
     rightConjugate A g ≤ Subgroup.normalizer (rightConjugate Q g : Set Y) := by
@@ -57,11 +42,6 @@ theorem rightConjugate_le_normalizer {A Q : Subgroup Y}
   rw [← rightConjugate_eq_self_iff, rightConjugate_mul]
   have hx' : g * x = g * x * g⁻¹ * g := by group
   rw [hx', ← rightConjugate_mul, rightConjugate_of_mem_normalizer (h hx)]
-
-theorem mem_smul_sylow_iff {p : ℕ} (Q : Sylow p Y) (d x : Y) :
-    x ∈ ((d • Q : Sylow p Y) : Subgroup Y) ↔ d⁻¹ * x * d ∈ (Q : Subgroup Y) := by
-  rw [Sylow.coe_subgroup_smul, Subgroup.mem_pointwise_smul_iff_inv_smul_mem]
-  simp [MulAut.smul_def]
 
 theorem exists_conj_le_of_isPGroup [Finite Y] {K A B : Subgroup Y} (hA : IsPGroup 2 A)
     (hB : IsPGroup 2 B) (hAK : A ≤ K) (hBK : B ≤ K) :
@@ -79,15 +59,8 @@ theorem exists_conj_le_of_isPGroup [Finite Y] {K A B : Subgroup Y} (hA : IsPGrou
       rw [this]
       exact K.mul_mem (K.mul_mem c.2 (hAK hx)) (K.inv_mem c.2)
     refine ⟨⟨x, hxK⟩, ?_, rfl⟩
-    rw [SetLike.mem_coe, ← hc, mem_smul_sylow_iff]
+    rw [SetLike.mem_coe, ← hc, mem_sylow_smul_iff]
     exact hRA (show ((c⁻¹ * ⟨x, hxK⟩ * c : K) : Y) ∈ A from hx)
-
-theorem comm_of_mem {V : Subgroup Y} (hV : IsMulCommutative V) {a b : Y} (ha : a ∈ V)
-    (hb : b ∈ V) : a * b = b * a :=
-  congrArg Subtype.val (hV.is_comm.comm ⟨a, ha⟩ ⟨b, hb⟩)
-
-theorem inv_eq_of_sq {a : Y} (ha : a ^ 2 = 1) : a⁻¹ = a := by
-  rw [inv_eq_iff_mul_eq_one, ← sq, ha]
 
 structure Hyp (S : Sylow 2 Y) (V : Subgroup Y) : Prop where
   le : V ≤ S
@@ -101,7 +74,7 @@ variable {S : Sylow 2 Y} {V : Subgroup Y}
 theorem isPGroup (hV : Hyp S V) : IsPGroup 2 V := S.isPGroup.to_le hV.le
 
 theorem comm (hV : Hyp S V) {a b : Y} (ha : a ∈ V) (hb : b ∈ V) : a * b = b * a :=
-  comm_of_mem hV.elem.1 ha hb
+  szb_comm_of_isMulComm hV.elem.1 ha hb
 
 theorem sq_eq_one (hV : Hyp S V) {a : Y} (ha : a ∈ V) : a ^ 2 = 1 := hV.elem.2 a ha
 
@@ -121,7 +94,7 @@ theorem le_normalizer_of_isPGroup [Finite Y] (hV : Hyp S V) {R : Subgroup Y}
   obtain ⟨Q, hRQ⟩ := hR.exists_le_sylow
   obtain ⟨d, hd⟩ := MulAction.exists_smul_eq Y Q S
   have hmem : ∀ y, y ∈ (S : Subgroup Y) ↔ d⁻¹ * y * d ∈ (Q : Subgroup Y) := fun y => by
-    rw [← hd, mem_smul_sylow_iff]
+    rw [← hd, mem_sylow_smul_iff]
   have hc : rightConjugate V (c * d⁻¹) = V := by
     apply hV.weak
     intro y hy
@@ -153,8 +126,8 @@ variable {V : Subgroup Y} {t : Y}
       (Subgroup.mem_normalizer_iff.1 ht _).1 (V.inv_mem a.2)
     have hy : t * (b : Y)⁻¹ * t⁻¹ ∈ V :=
       (Subgroup.mem_normalizer_iff.1 ht _).1 (V.inv_mem b.2)
-    have h1 := comm_of_mem hV hx hy
-    have h2 := comm_of_mem hV b.2 hx
+    have h1 := szb_comm_of_isMulComm hV hx hy
+    have h2 := szb_comm_of_isMulComm hV b.2 hx
     show ⁅((a * b : V) : Y), t⁆ = ⁅(a : Y), t⁆ * ⁅(b : Y), t⁆
     rw [Subgroup.coe_mul, commutatorElement_def, commutatorElement_def, commutatorElement_def]
     calc (a : Y) * b * t * ((a : Y) * b)⁻¹ * t⁻¹
@@ -181,11 +154,11 @@ theorem commHom_mul_comm (hV : IsMulCommutative V) (ht : t ∈ Subgroup.normaliz
     (hV2 : ∀ x ∈ V, x ^ 2 = 1) (ht2 : t ^ 2 = 1) (e : V) :
     commHom hV ht e * t = t * commHom hV ht e := by
   obtain ⟨e, he⟩ := e
-  have ht' : t⁻¹ = t := inv_eq_of_sq ht2
-  have he' : e⁻¹ = e := inv_eq_of_sq (hV2 e he)
+  have ht' : t⁻¹ = t := inv_self_of_sq ht2
+  have he' : e⁻¹ = e := inv_self_of_sq (hV2 e he)
   have htt : t * t = 1 := by rw [← sq]; exact ht2
   have hx : t * e * t⁻¹ ∈ V := (Subgroup.mem_normalizer_iff.1 ht _).1 he
-  have hc := comm_of_mem hV he hx
+  have hc := szb_comm_of_isMulComm hV he hx
   rw [ht'] at hc
   rw [commHom_apply, commutatorElement_def]
   simp only [he', ht']
@@ -289,14 +262,14 @@ theorem exists_card_commutator_le [Finite Y] {S : Sylow 2 Y} {V : Subgroup Y} (h
     exact V0.one_mem
   have hV'N1 : V' ≤ Subgroup.normalizer (V1 : Set Y) := by
     intro x hx
-    apply mem_normalizer_of_conj_mem
+    apply mem_normalizer_of_forall
     intro y hy
     rw [hV'comm hx (hV1V' hy), mul_inv_cancel_right]
     exact hy
   have hV2N1 : V2 ≤ Subgroup.normalizer (V1 : Set Y) := by
     intro e he
     have heV := hV2V he
-    apply mem_normalizer_of_conj_mem
+    apply mem_normalizer_of_forall
     have hle : V1 ≤ V1.comap (MulAut.conj e).toMonoidHom := by
       refine sup_le ?_ ?_
       · intro z hz
@@ -317,7 +290,7 @@ theorem exists_card_commutator_le [Finite Y] {S : Sylow 2 Y} {V : Subgroup Y} (h
   have hRN : R ≤ Subgroup.normalizer (V' : Set Y) := hV.le_normalizer_of_isPGroup hRp hV'R
   have hstep : rightConjugate (rightConjugate V2 a) k⁻¹ ≤ Subgroup.normalizer (V : Set Y) := by
     have h := rightConjugate_le_normalizer (hV2R.trans hRN) k⁻¹
-    rwa [hV'def, rightConjugate_rightConjugate_inv] at h
+    rwa [hV'def, AschbacherTightEmbedding.rightConjugate_inv_cancel] at h
   obtain ⟨n, hnN, R', hR'p, hSR', hnR'⟩ := exists_conj_le_of_isPGroup
     (isPGroup_rightConjugate (isPGroup_rightConjugate hV2p a) k⁻¹) S.isPGroup hstep
     hV.le_normalizer
@@ -333,7 +306,7 @@ theorem exists_card_commutator_le [Finite Y] {S : Sylow 2 Y} {V : Subgroup Y} (h
         ≤ rightConjugate (rightConjugate V' k⁻¹) n :=
           rightConjugate_mono (rightConjugate_mono hV1V' _) _
       _ = V := by
-          rw [hV'def, rightConjugate_rightConjugate_inv, rightConjugate_of_mem_normalizer hnN]
+          rw [hV'def, AschbacherTightEmbedding.rightConjugate_inv_cancel, rightConjugate_of_mem_normalizer hnN]
   have hth : t ∈ rightConjugate V h⁻¹ := by
     rw [mem_rightConjugate_iff, inv_inv]
     exact hV1h (conj_mem_rightConjugate (Subgroup.mem_sup_right (Subgroup.mem_zpowers t)) h)
@@ -377,12 +350,6 @@ theorem exists_card_commutator_le [Finite Y] {S : Sylow 2 Y} {V : Subgroup Y} (h
     exact (Nat.mul_le_mul_right _ hcomm).trans hcount
   exact Nat.le_of_mul_le_mul_right key hpos
 
-theorem relIndex_ne_zero_of_finite [Finite Y] (H K : Subgroup Y) : H.relIndex K ≠ 0 := by
-  intro h
-  have h' := Subgroup.relIndex_mul_card (H := H) (K := K)
-  rw [h, zero_mul] at h'
-  exact (Nat.card_pos (α := K)).ne h'
-
 theorem goldschmidt_theorem_four_holds : ∀ (Y : Type) [Group Y] [Finite Y] (P : Sylow 2 Y)
     (V : Subgroup Y), V ≤ P → IsElemAbelian 2 V →
     (∀ h : Y, rightConjugate V h ≤ P → rightConjugate V h = V) →
@@ -409,7 +376,7 @@ theorem goldschmidt_theorem_four_holds : ∀ (Y : Type) [Group Y] [Finite Y] (P 
       rw [Ne, Subgroup.relIndex_eq_one]
       intro hle'
       exact hgV (hle' (conj_mem_rightConjugate (Subgroup.mem_zpowers v) g))
-    have hne0 := relIndex_ne_zero_of_finite V (rightConjugate (Subgroup.zpowers v) g)
+    have hne0 := relIndex_ne_zero_of_finite' V (rightConjugate (Subgroup.zpowers v) g)
     simp only at h2
     omega
   · intro w hw

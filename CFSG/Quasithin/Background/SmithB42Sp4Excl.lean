@@ -3,6 +3,8 @@ module
 public import CFSG.Quasithin.Background.SmithB42Sp4Desc
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.X7bOffender
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.SL2ModulesInternal
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.Shared.Mathlib.RepresentationTheory.Irreducible
 
 public section
 
@@ -64,13 +66,6 @@ abbrev repOf (π : antiSp F →* (M ≃ₗ[ZMod 2] M)) : Representation (ZMod 2)
 omit [CharP F 2] [Fintype F] [Finite M] in
 theorem repOf_apply (π : antiSp F →* (M ≃ₗ[ZMod 2] M)) (g : antiSp F) :
     repOf π g = (π g).toLinearMap := rfl
-
-theorem eight_mul_le_four_pow {s : ℕ} (hs : 2 ≤ s) : 8 * s ≤ 4 ^ s := by
-  induction s, hs using Nat.le_induction with
-  | base => norm_num
-  | succ s hs ih =>
-    rw [pow_succ]
-    omega
 
 theorem displacement_ge {f : ℕ} (hF : Fintype.card F = 2 ^ f) (hf : 1 ≤ f)
     (π : antiSp F →* (M ≃ₗ[ZMod 2] M)) [Fact (repOf π).IsIrreducible]
@@ -135,7 +130,7 @@ theorem card_mul_card_fixed_lt_of_ne_four {f : ℕ} (hf : 2 ≤ f)
   have hπ'nt : ∃ g, repOf π g ≠ 1 :=
     ⟨invX F, fun h1 => invX_ne_one (hπ'inj (h1.trans (map_one (repOf π)).symm))⟩
   obtain ⟨hnontriv, hirr⟩ :=
-    (CFSG.QuasithinUnique.Setup.X7.isIrreducible_iff (repOf π)).mp Fact.out
+    (QuasithinUnique.Setup.SL2Modules.isIrreducible_iff (repOf π)).mp Fact.out
   have hsum : SimpleSummandsStable π A := by
     obtain ⟨g, hg⟩ := hπ'nt
     obtain ⟨x, hx⟩ : ∃ x, repOf π g x ≠ x := by

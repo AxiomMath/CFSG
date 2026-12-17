@@ -49,16 +49,6 @@ theorem conjOrbit_card_mul (H : Subgroup G) (x : G) :
   rw [← h1, ← h2]
   exact horb
 
-theorem odd_card_of_odd_orders {H : Type*} [Group H] [Finite H] (S : Subgroup H)
-    (hS : ∀ n ∈ S, Odd (orderOf n)) : Odd (Nat.card S) := by
-  by_contra hodd
-  have heven : 2 ∣ Nat.card S := even_iff_two_dvd.1 (Nat.not_odd_iff_even.1 hodd)
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  obtain ⟨x, hx⟩ := exists_prime_orderOf_dvd_card' 2 heven
-  have h2 : Odd (orderOf (x : H)) := hS (x : H) x.2
-  rw [Subgroup.orderOf_coe, hx] at h2
-  exact absurd h2 (by decide)
-
 theorem card_comap_surj {M Γ : Type*} [Group M] [Finite M] [Group Γ] [Finite Γ]
     (φ : M →* Γ) (hφ : Function.Surjective φ) (C : Subgroup Γ) :
     Nat.card (C.comap φ) = Nat.card φ.ker * Nat.card C := by
@@ -70,16 +60,6 @@ theorem card_comap_surj {M Γ : Type*} [Group M] [Finite M] [Group Γ] [Finite �
   apply Nat.eq_of_mul_eq_mul_right hpos
   rw [h1, ← h3, ← h2]
   ring
-
-theorem mem_zpowers_involution {t z : G} (ht2 : t * t = 1) (ht1 : t ≠ 1)
-    (hz : z ∈ Subgroup.zpowers t) : z = 1 ∨ z = t := by
-  have hord : orderOf t = 2 := orderOf_eq_prime (by rw [pow_two]; exact ht2) ht1
-  obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.1 hz
-  have hk := zpow_mod_orderOf t k
-  rw [hord] at hk
-  push_cast at hk
-  rw [← hk]
-  rcases Int.emod_two_eq_zero_or_one k with h | h <;> rw [h] <;> simp
 
 theorem mem_conjOrbit_of_involution {N : Subgroup G} {η n : G} (hodd : Odd (orderOf n))
     (hnN : n ∈ N) (hη : η * η = 1) (hinv : (η * n) * (η * n) = 1) :

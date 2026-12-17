@@ -16,6 +16,14 @@ public import CFSG.HardMathSupport.Solomon.Coordinator.T112MHolds
 public import CFSG.HardMathSupport.Solomon.Coordinator.T112TCAll
 public import CFSG.HardMathSupport.Timmesfeld.Coordinator.ScopeBInputs
 public import CFSG.LocalAnalysis.GLTheoremA.PartI.I1122
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.TauCeti.GroupTheory.SpecificGroups.CFSG.Frobenius
+import CFSG.TauCeti.GroupTheory.SpecificGroups.CFSG.Index
+import CFSG.Shared.HardMathSupport.Solomon.Coordinator.Defs
+import CFSG.Shared.HardMathSupport.Timmesfeld.ComponentBalance.I_11_2_Bar
+import CFSG.Shared.LocalAnalysis.GLTheoremA.S6.InputsAlt72
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Alternating_2
 
 public section
 
@@ -41,21 +49,6 @@ private theorem cat_card_le_nine_of_dvd {M : Type} [Group M] [Finite M] {E : Sub
     exact h27.trans hdvd
   calc 3 ^ k ≤ 3 ^ 2 := Nat.pow_le_pow_right (by norm_num) hk2
     _ = 9 := by norm_num
-
-private theorem cat_card_alt_six : Nat.card (alternatingGroup (Fin 6)) = 360 := by
-  rw [Nat.card_eq_fintype_card, card_alternatingGroup]
-  simp [Nat.factorial]
-
-private theorem cat_card_alt_seven : Nat.card (alternatingGroup (Fin 7)) = 2520 := by
-  rw [Nat.card_eq_fintype_card, card_alternatingGroup]
-  simp [Nat.factorial]
-
-private theorem cat_card_m22 : Nat.card TauCeti.SporadicName.M22.Group = 443520 := by
-  obtain ⟨e⟩ := CFSG.Sporadic.Bridge.M22.nonempty_mulEquiv
-  have h1 := CFSG.Sporadic.Bridge.M22.tauCeti_finite_card_le.2
-  have h2 := CFSG.Sporadic.Bridge.M22.le_card_native
-  rw [Nat.card_congr e.toEquiv] at h2
-  omega
 
 private theorem cat_excLie_shape {d : TauCeti.LieTypeIndex} {hv : d.Valid}
     (h : excIndex (TauCeti.CFSGIndex.lie ⟨d, hv⟩)) :
@@ -101,15 +94,15 @@ private theorem cat_card_le_nine_of_weakExc {i : TauCeti.CFSGIndex} (hi : weakEx
   | alternating n hn =>
     rcases hi with h | h
     · rcases h with rfl | rfl
-      · have hM : Nat.card M = 360 := (Nat.card_congr e.toEquiv).trans cat_card_alt_six
+      · have hM : Nat.card M = 360 := (Nat.card_congr e.toEquiv).trans ComponentClassification.CatalogueSchreierAlternating.DegreeSix.card_alternating_six
         exact cat_card_le_nine_of_dvd hE (by norm_num) (hM ▸ Subgroup.card_subgroup_dvd_card E)
-      · have hM : Nat.card M = 2520 := (Nat.card_congr e.toEquiv).trans cat_card_alt_seven
+      · have hM : Nat.card M = 2520 := (Nat.card_congr e.toEquiv).trans card_alt7
         exact cat_card_le_nine_of_dvd hE (by norm_num) (hM ▸ Subgroup.card_subgroup_dvd_card E)
     · exact (show False from h).elim
   | sporadic s =>
     rcases hi with h | h
     · obtain rfl : s = .M22 := h
-      have hM : Nat.card M = 443520 := (Nat.card_congr e.toEquiv).trans cat_card_m22
+      have hM : Nat.card M = 443520 := (Nat.card_congr e.toEquiv).trans i112d_card_m22
       exact cat_card_le_nine_of_dvd hE (by norm_num) (hM ▸ Subgroup.card_subgroup_dvd_card E)
     · exact (show False from h).elim
   | lie j =>
@@ -219,69 +212,8 @@ private theorem cat_catalogIs_mono {S : Type} [Group S] {Q Q' : TauCeti.CFSGInde
   obtain ⟨i, hi, ⟨f⟩⟩ := h
   exact ⟨i, hQ i hi, ⟨f⟩⟩
 
-private theorem cat_valid_A_one (n : ℕ) (hn : Odd n) (hn1 : 1 < n) (hpos : 0 < n) :
-    (TauCeti.LieTypeIndex.A 1 ⟨2, n, Nat.prime_two, hpos⟩).Valid := by
-  obtain ⟨k, hk⟩ := hn
-  obtain ⟨m, rfl⟩ : ∃ m, n = m + 3 := ⟨n - 3, by omega⟩
-  simp only [TauCeti.LieTypeIndex.valid_iff, TauCeti.LieTypeIndex.inStandardRange_iff,
-    TauCeti.LieTypeIndex.isDuplicateRepresentative_iff, TauCeti.PrimePower.card_def]
-  have h8 : 2 ^ (m + 3) = 8 * 2 ^ m := by ring
-  have h1 : 1 ≤ 2 ^ m := Nat.one_le_two_pow
-  omega
 
-private theorem cat_weakExc_of_isL2TwoPowOdd {X : Type} [Group X] (h : IsL2TwoPowOdd X) :
-    catalogIs X weakExcIndex := by
-  obtain ⟨n, hn, hn1, ⟨e⟩⟩ := h
-  have hpos : 0 < n := by omega
-  have hv := cat_valid_A_one n hn hn1 hpos
-  refine ⟨TauCeti.CFSGIndex.lie ⟨.A 1 ⟨2, n, Nat.prime_two, hpos⟩, hv⟩, ?_,
-    ⟨e.trans (CFSG.ClassicalModels.linearCatalogCandidateEquivPSL 1 ⟨2, n, Nat.prime_two, hpos⟩ hv).symm⟩⟩
-  exact Or.inr ⟨rfl, hn, hn1⟩
-
-private theorem cat_five_types {X : Type} [Group X] (hX : CFSG.Open.IsQuasisimple X)
-    (h : IsHatSix X ∨ IsHatSeven X ∨ IsHatMTwentyTwo X ∨ IsSLThreeExc X ∨ IsSUThreeExc X) :
-    IsExcShape X := by
-  refine isExcShape_of_types hX ?_
-  rcases h with h | h | h | h | h
-  · exact Or.inl h
-  · exact Or.inr (Or.inl h)
-  · exact Or.inr (Or.inr (Or.inl h))
-  · exact Or.inr (Or.inr (Or.inr (Or.inl h)))
-  · exact Or.inr (Or.inr (Or.inr (Or.inr (Or.inl h))))
-
-private theorem cat_bar {X B L : Subgroup G} (hX : CFSG.Open.IsKGroup ↥X) {p : ℕ}
-    (hp : p.Prime) (hp2 : p ≠ 2) (hB : IsElemAbelian p B) (hBX : B ≤ X)
-    (hr : GLATwoLocalRank p ↥X ≤ CFSG.Open.pRank p B) (hL : GLAPComponent p X L)
-    (hnL : ¬ B ≤ Subgroup.normalizer (L : Set G)) :
-    CFSG.Open.IsKGroup (↥X ⧸ GLAPPrimeCore p ↥X) ∧
-      GLAPPrimeCore p (↥X ⧸ GLAPPrimeCore p ↥X) = ⊥ ∧ IsElemAbelian p (barX p X B) ∧
-      GLATwoLocalRank p (↥X ⧸ GLAPPrimeCore p ↥X) ≤ CFSG.Open.pRank p (barX p X B) ∧
-      GLAPComponent p ⊤ (barX p X L) ∧
-      ¬ barX p X B ≤ Subgroup.normalizer ((barX p X L : Subgroup (↥X ⧸ GLAPPrimeCore p ↥X)) :
-        Set (↥X ⧸ GLAPPrimeCore p ↥X)) := by
-  have : Fact p.Prime := ⟨hp⟩
-  set N : Subgroup ↥X := GLAPPrimeCore p ↥X with hNdef
-  have hNc : ¬ p ∣ Nat.card N :=
-    (Nat.Prime.coprime_iff_not_dvd hp).1 CFSG.pPrimeCore_coprime_card
-  have hBp : IsPGroup p B := fun g => ⟨1, by rw [pow_one]; exact Subtype.ext (hB.2 g.1 g.2)⟩
-  refine ⟨isKGroup_quotient' hX N, glaPPrimeCore_quotient_eq_bot hp,
-    isElemAbelian_barX hB, ?_, i112b_glaPComponent_of_isComponentOf
-      (glaPPrimeCore_quotient_eq_bot hp) hL.2.2.1, ?_⟩
-  · rw [rank_barX_of_isPGroup hp hBp hBX]
-    exact (glaTwoLocalRank_quotient_le hp hp2 N hNc).trans hr
-  · intro hle
-    apply hnL
-    intro b hb
-    have h1 : QuotientGroup.mk' N ⟨b, hBX hb⟩ ∈
-        Subgroup.normalizer ((barX p X L : Subgroup (↥X ⧸ N)) : Set (↥X ⧸ N)) :=
-      hle ⟨⟨b, hBX hb⟩, (Subgroup.mem_subgroupOf).2 hb, rfl⟩
-    have h2 : (⟨b, hBX hb⟩ : ↥X) ∈ (Subgroup.normalizer (L : Set G)).subgroupOf X := by
-      rw [← i112f_comap_normalizer_barX hL]
-      exact h1
-    exact (Subgroup.mem_subgroupOf).1 h2
-
-
-private theorem cat_barLayer (T : Tables112) (TL : TableL2) (TT : Tables112Types)
+public theorem cat_barLayer (T : Tables112) (TL : TableL2) (TT : Tables112Types)
     (TM : Tables112More) {X B L : Subgroup G} (hX : CFSG.Open.IsKGroup ↥X)
     (hB : IsElemAbelian 3 B) (hBX : B ≤ X)
     (hr : GLATwoLocalRank 3 ↥X ≤ CFSG.Open.pRank 3 B) (hL : GLAPComponent 3 X L)
@@ -319,7 +251,7 @@ private theorem cat_barLayer (T : Tables112) (TL : TableL2) (TT : Tables112Types
       Nat.card ↥(barX 3 X L ⊓ Subgroup.centralizer
         ((barX 3 X L : Subgroup (↥X ⧸ GLAPPrimeCore 3 ↥X)) :
           Set (↥X ⧸ GLAPPrimeCore 3 ↥X))) = 3 := by
-    rw [card_center_eq]
+    rw [card_inf_centralizer_eq_card_center]
     rcases hcase with ⟨h1, -⟩ | ⟨h3, -⟩
     · exact Or.inl h1
     · exact Or.inr h3
@@ -331,7 +263,7 @@ private theorem cat_barLayer (T : Tables112) (TL : TableL2) (TT : Tables112Types
   rw [hJ, inf_comm]
   exact h
 
-private theorem cat_layer_G (T : Tables112) (TL : TableL2) (TT : Tables112Types)
+public theorem cat_layer_G (T : Tables112) (TL : TableL2) (TT : Tables112Types)
     (TM : Tables112More) {X B L : Subgroup G} (hX : CFSG.Open.IsKGroup ↥X)
     (hB : IsElemAbelian 3 B) (hBX : B ≤ X)
     (hr : GLATwoLocalRank 3 ↥X ≤ CFSG.Open.pRank 3 B) (hL : GLAPComponent 3 X L)
@@ -365,7 +297,7 @@ private theorem cat_layer_G (T : Tables112) (TL : TableL2) (TT : Tables112Types)
   obtain ⟨hc, ⟨e₂⟩⟩ := i112v_layer_lift hp hHX hs
   have : IsSimpleGroup ↥(GLAPLayer 3 (barX 3 X (bClosure B L ⊓
       Subgroup.centralizer ({y} : Set G)))) := hs
-  have hO := i112v_glaPPrimeCore_eq_bot hp hdvd
+  have hO := HardMathSupport.Timmesfeld.Proving.glaPPrimeCore_eq_bot_of_isSimpleGroup hp hdvd
   have eQ := e₂.trans ((QuotientGroup.quotientMulEquivOfEq hO).trans QuotientGroup.quotientBot)
   exact ⟨hc, ⟨e₂.trans ((QuotientGroup.quotientMulEquivOfEq hO).trans
     (QuotientGroup.quotientBot.trans e₁))⟩, eQ.isSimpleGroup⟩
@@ -389,7 +321,7 @@ theorem i112StarAt_holds
     tables112Types_holds tables112More_holds hQK hp hp2 hQcore hBel hrankQ hLbar hnLQ
   subst h3
   refine ⟨rfl, fun b hbB hbn J hJ => ?_⟩
-  rw [closureIn_eq_bClosure] at hJ
+  rw [I113.closureIn_eq_bClosure] at hJ
   obtain ⟨hcomp, ⟨eM⟩, -⟩ := cat_layer_G tables112_holds tableL2_unconditional
     tables112Types_holds tables112More_holds hX hB hBX hr hL hnL hbB hbn
   have hJeq : J = GLAPLayer 3 (bClosure B L ⊓ Subgroup.centralizer ({b} : Set G)) :=
@@ -400,7 +332,7 @@ theorem i112StarAt_holds
   · have hcen : Subgroup.center ↥(barX 3 X L) = ⊥ := Subgroup.eq_bot_of_card_eq _ h1
     have eZ : ↥(barX 3 X L) ⧸ Subgroup.center ↥(barX 3 X L) ≃* ↥(barX 3 X L) :=
       (QuotientGroup.quotientMulEquivOfEq hcen).trans QuotientGroup.quotientBot
-    exact (catalogIs_congr eZ).2 (cat_weakExc_of_isL2TwoPowOdd (isL2TwoPowOdd_of_isLTwoOddPow hiso))
+    exact (catalogIs_congr eZ).2 (D4XN.weakExc_of_isL2TwoPowOdd (isL2TwoPowOdd_of_isLTwoOddPow hiso))
   · have hQL := i116e_isQuasisimple hQcore hLbar
     exact cat_catalogIs_mono (cat_five_types hQL htypes).2 fun i hi => Or.inl hi
 
@@ -692,28 +624,24 @@ private theorem cat_lieModel_odd_card_ne_M22
         simp only [lieSylowExponent] at hb <;> interval_cases f <;> norm_num at hb <;>
         revert hord <;> simp only [lieOrderNumerator, lieOrderDivisor] <;> decide
 
-private theorem cat_hO
-    : CFSG.ComponentClassification.CatLeaf.LieOrderFormulasInput :=
-  CFSG.ComponentClassification.CatLeafProof.lieOrderFormulasInput
-
 private theorem cat_not_alt6_odd
     (d : TauCeti.ValidLieTypeIndex) (hp : d.1.characteristic ≠ 2)
     (hq3 : d.1.characteristic ≠ 3) (e : alternatingGroup (Fin 6) ≃* d.Group) : False := by
   obtain ⟨t, n, f, hadm, hm⟩ := cat_lieModel_odd d hp e
-  have h := CFSG.ComponentClassification.CatLeafProof.lieModel_of_card_360 hadm hp hm cat_card_alt_six
+  have h := CFSG.ComponentClassification.CatLeafProof.lieModel_of_card_360 hadm hp hm ComponentClassification.CatalogueSchreierAlternating.DegreeSix.card_alternating_six
   exact hq3 h.2.2.1
 
 private theorem cat_not_alt7_odd
     (d : TauCeti.ValidLieTypeIndex) (hp : d.1.characteristic ≠ 2)
     (e : alternatingGroup (Fin 7) ≃* d.Group) : False := by
   obtain ⟨t, n, f, hadm, hm⟩ := cat_lieModel_odd d hp e
-  exact CFSG.ClassicalInvolution.Hat2A7E5.lieModel_odd_card_ne_A7 cat_hO hp hadm hm cat_card_alt_seven
+  exact CFSG.ClassicalInvolution.Hat2A7E5.lieModel_odd_card_ne_A7 ComponentClassification.CatLeafProof.lieOrderFormulasInput hp hadm hm card_alt7
 
 private theorem cat_not_M22_odd
     (d : TauCeti.ValidLieTypeIndex) (hp : d.1.characteristic ≠ 2)
     (hq3 : d.1.characteristic ≠ 3) (e : TauCeti.SporadicName.M22.Group ≃* d.Group) : False := by
   obtain ⟨t, n, f, hadm, hm⟩ := cat_lieModel_odd d hp e
-  exact cat_lieModel_odd_card_ne_M22 cat_hO hp hq3 hadm hm cat_card_m22
+  exact cat_lieModel_odd_card_ne_M22 ComponentClassification.CatLeafProof.lieOrderFormulasInput hp hq3 hadm hm i112d_card_m22
 
 private theorem cat_not_L2_odd
     (d : TauCeti.ValidLieTypeIndex) (hp : d.1.characteristic ≠ 2)
@@ -729,9 +657,9 @@ private theorem cat_not_L2_odd
       _ ≤ 2 ^ n := Nat.pow_le_pow_right (by norm_num) hn3
   have hL : CFSG.Blueprint.LieModel S .PSL 2 2 n :=
     CFSG.StandardType.ChevTwo.blueprintLieModel_of_modelsLieModel (t := .PSL) (by decide)
-      (CFSG.Models.lieModel_of_statedClassicalModel
+      (Quasithin.B69K.OddCovers.lieModel_of_stated
         (CFSG.Assembly.LowTwoRank.statedClassicalModel_psl_two_of_mulEquiv S 2 n h5 e'))
-  exact CFSG.SeitzReduction.CrossChar.not_oddLieType_of_lieModel_two cat_hO hL
+  exact CFSG.SeitzReduction.CrossChar.not_oddLieType_of_lieModel_two ComponentClassification.CatLeafProof.lieOrderFormulasInput hL
     (by rintro ⟨-, -, h⟩; obtain ⟨k, hk⟩ := hn; omega)
     (by rintro ⟨-, h, -⟩; omega)
     (by rintro ⟨h, -, -⟩; exact absurd h (by decide)) hodd
@@ -777,11 +705,6 @@ private theorem cat_card_psl_two_char2
   rw [hg] at h
   simpa [Finset.Icc_self] using h.trans (by norm_num)
 
-private theorem cat_card_alt_five
-    : Nat.card (alternatingGroup (Fin 5)) = 60 := by
-  rw [Nat.card_eq_fintype_card, card_alternatingGroup]
-  simp [Nat.factorial]
-
 private theorem cat_not_chev
     {q : ℕ} (hq2 : q ≠ 2) (hq3 : q ≠ 3) {S : Type} [Group S] [Finite S]
     (hbad : Nonempty (S ≃* alternatingGroup (Fin 6)) ∨ Nonempty (S ≃* alternatingGroup (Fin 7)) ∨
@@ -818,16 +741,16 @@ private theorem cat_not_chev
         simp only [ambiguousChev] at hi
         omega
       obtain ⟨rfl, rfl⟩ := h5
-      have hc : Nat.card S = 60 := (Nat.card_congr e.toEquiv).trans cat_card_alt_five
+      have hc : Nat.card S = 60 := (Nat.card_congr e.toEquiv).trans card_alternatingGroup_fin_five
       rcases hbad with h6 | h7 | hM | ⟨n, hn, hn3, ⟨eL⟩⟩
       · obtain ⟨e6⟩ := h6
-        have h6' := (Nat.card_congr e6.toEquiv).trans cat_card_alt_six
+        have h6' := (Nat.card_congr e6.toEquiv).trans ComponentClassification.CatalogueSchreierAlternating.DegreeSix.card_alternating_six
         omega
       · obtain ⟨e7⟩ := h7
-        have h7' := (Nat.card_congr e7.toEquiv).trans cat_card_alt_seven
+        have h7' := (Nat.card_congr e7.toEquiv).trans card_alt7
         omega
       · obtain ⟨eM⟩ := hM
-        have hM' := (Nat.card_congr eM.toEquiv).trans cat_card_m22
+        have hM' := (Nat.card_congr eM.toEquiv).trans i112d_card_m22
         omega
       · have hL := (Nat.card_congr eL.toEquiv).trans (cat_card_psl_two_char2 n (by omega))
         have h8 : 8 ≤ 2 ^ n := by
@@ -852,7 +775,7 @@ private theorem cat_twoLocalRank_le
       W ≤ Subgroup.normalizer (U : Set G) → Nat.card W ≤ Nat.card B) :
     GLATwoLocalRank p ↥X ≤ CFSG.Open.pRank p B := by
   have : Fact p.Prime := ⟨hp⟩
-  obtain ⟨m, hm⟩ := exists_card_eq_pow_of_isElemAbelian hp hB
+  obtain ⟨m, hm⟩ := RankThreeUC.S15.two_le_pRank_centralizer_aux_card_pow hp hB
   have hBm : m ≤ CFSG.Open.pRank p B := CFSG.SectionRank.le_pRank hp.one_lt le_rfl hB hm
   refine le_trans ?_ hBm
   unfold GLATwoLocalRank CFSG.Open.twoLocalPrimeRank
@@ -956,7 +879,7 @@ private theorem cat_su3_index
     rw [hcq]
     exact h3
   exact ⟨((QuotientGroup.congr _ _ e₄ (Subgroup.map_center_eq e₄)).trans
-    (QuotientGroup.quotientMulEquivOfEq (center_statedSU_three_eq hF' h3'))).trans
+    (QuotientGroup.quotientMulEquivOfEq (k3_center_statedSU_three_eq hF' h3'))).trans
     (CFSG.QuasithinUnique.SQTK.typeTwistedAGroupEquivStatedProj 2 Q hv).symm⟩
 
 theorem i112ChevAt_holds

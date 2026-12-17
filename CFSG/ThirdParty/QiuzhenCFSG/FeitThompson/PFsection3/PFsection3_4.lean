@@ -58,7 +58,7 @@ private theorem alphaIJ_apply
       1 - ω i j0 x - ω i0 j x + ω i j x := by
   simp [alphaIJ, Section1.principalCharacter]
 
-private theorem omega_left_kernel_value
+public theorem omega_left_kernel_value
     {G : Type u} [Group G] [Finite G]
     {W1 W2 W : Subgroup G}
     {I J : Type*} [Fintype I] [Fintype J] [DecidableEq I] [DecidableEq J]
@@ -70,7 +70,7 @@ private theorem omega_left_kernel_value
   have hker := hω.left_kernel i ⟨x, hx⟩
   simpa [hω.degree_one i j0] using hker
 
-private theorem omega_right_kernel_value
+public theorem omega_right_kernel_value
     {G : Type u} [Group G] [Finite G]
     {W1 W2 W : Subgroup G}
     {I J : Type*} [Fintype I] [Fintype J] [DecidableEq I] [DecidableEq J]
@@ -115,24 +115,6 @@ private theorem alphaIJ_eq_zero_of_mem_right
     _ = 1 - 1 - ω i0 j x + ω i j x := by rw [hleft]
     _ = 1 - 1 - ω i0 j x + (1 * ω i0 j x) := by rw [hω.product i j x, hleft]
     _ = 0 := by ring
-
-private theorem scalarProduct_sub_left'
-    {H : Type*} [Finite H]
-    (φ ψ η : Section1.ClassFunction H) :
-    Section1.scalarProduct H (φ - ψ) η =
-      Section1.scalarProduct H φ η - Section1.scalarProduct H ψ η := by
-  calc
-    Section1.scalarProduct H (φ - ψ) η =
-        Section1.scalarProduct H (φ + (-1 : ℂ) • ψ) η := by
-          congr
-          ext x
-          simp [sub_eq_add_neg]
-    _ = Section1.scalarProduct H φ η +
-          Section1.scalarProduct H ((-1 : ℂ) • ψ) η := by
-          rw [Section1.scalarProduct_add_left]
-    _ = Section1.scalarProduct H φ η - Section1.scalarProduct H ψ η := by
-          rw [Section1.scalarProduct_smul_left]
-          ring
 
 private theorem alphaIJ_scalarProduct_omega
     {G : Type u} [Group G] [Finite G]
@@ -190,12 +172,12 @@ private theorem alphaIJ_scalarProduct_omega
     _ = (Section1.scalarProduct W (Section1.principalCharacter W - ω i j0) (ω p q) -
           Section1.scalarProduct W (ω i0 j) (ω p q)) +
           Section1.scalarProduct W (ω i j) (ω p q) := by
-            rw [scalarProduct_sub_left']
+            rw [Section5.scalarProduct_sub_left_pf53]
     _ = ((Section1.scalarProduct W (Section1.principalCharacter W) (ω p q) -
           Section1.scalarProduct W (ω i j0) (ω p q)) -
           Section1.scalarProduct W (ω i0 j) (ω p q)) +
           Section1.scalarProduct W (ω i j) (ω p q) := by
-            rw [scalarProduct_sub_left']
+            rw [Section5.scalarProduct_sub_left_pf53]
     _ = if i = p ∧ j = q then 1 else 0 := by
             rw [hprincipal, hi0, h0j, hij]
             by_cases h : i = p ∧ j = q <;> simp [h]
@@ -221,40 +203,6 @@ public theorem alphaIJ_CFOn_cyclicTISet
     rcases hx_union with hx1 | hx2
     · exact alphaIJ_eq_zero_of_mem_left hω i j hx1
     · exact alphaIJ_eq_zero_of_mem_right hω i j hx2
-
-private theorem internalDirectProduct_mul_unique
-    {G : Type u} [Group G] {C H K : Subgroup G}
-    (h : Section2.IsInternalDirectProduct C H K)
-    {h₁ h₂ k₁ k₂ : G}
-    (hh₁ : h₁ ∈ H) (hh₂ : h₂ ∈ H)
-    (hk₁ : k₁ ∈ K) (hk₂ : k₂ ∈ K)
-    (hmul : h₁ * k₁ = h₂ * k₂) :
-    h₁ = h₂ ∧ k₁ = k₂ := by
-  have hleft_eq_right : h₂⁻¹ * h₁ = k₂ * k₁⁻¹ := by
-    calc
-      h₂⁻¹ * h₁ = h₂⁻¹ * (h₁ * k₁) * k₁⁻¹ := by
-        simp [mul_assoc]
-      _ = h₂⁻¹ * (h₂ * k₂) * k₁⁻¹ := by
-        rw [hmul]
-      _ = k₂ * k₁⁻¹ := by
-        simp
-  have hmemH : h₂⁻¹ * h₁ ∈ H := H.mul_mem (H.inv_mem hh₂) hh₁
-  have hmemK : h₂⁻¹ * h₁ ∈ K := by
-    rw [hleft_eq_right]
-    exact K.mul_mem hk₂ (K.inv_mem hk₁)
-  have hbot : h₂⁻¹ * h₁ ∈ (⊥ : Subgroup G) := by
-    have hinf : h₂⁻¹ * h₁ ∈ H ⊓ K := Subgroup.mem_inf.mpr ⟨hmemH, hmemK⟩
-    simpa [h.inf_eq_bot] using hinf
-  have hh_eq_one : h₂⁻¹ * h₁ = 1 := by
-    simpa using hbot
-  have hh : h₁ = h₂ := by
-    calc
-      h₁ = h₂ * (h₂⁻¹ * h₁) := by simp
-      _ = h₂ := by simp [hh_eq_one]
-  have hk : k₁ = k₂ := by
-    have hmul' := congrArg (fun z : G => h₂⁻¹ * z) hmul
-    simpa [hh, mul_assoc] using hmul'
-  exact ⟨hh, hk⟩
 
 private noncomputable def pairSubtypeEquiv
     {X Y : Type*} (x0 : X) (y0 : Y) :
@@ -314,7 +262,7 @@ private noncomputable def cfSupportedOnEquivFun
         ext x
         simp [x.2] }
 
-private theorem scalarProduct_sum_left'
+public theorem scalarProduct_sum_left'
     {H : Type*} [Finite H] {ι : Type*} [Fintype ι]
     (φ : Section1.ClassFunction H) (d : ι → ℂ) (psi : ι → Section1.ClassFunction H) :
     Section1.scalarProduct H (∑ i, d i • psi i) φ =

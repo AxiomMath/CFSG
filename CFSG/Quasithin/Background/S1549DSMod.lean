@@ -7,6 +7,10 @@ public import CFSG.Quasithin.Background.InternalSecB5
 public import CFSG.Quasithin.Background.C1PackS15348
 public import CFSG.Quasithin.Background.FFC8A
 public import CFSG.Quasithin.EmptyFaithful.T1515dB
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Alternating_2
+import CFSG.Shared.Open.Defs
 
 public section
 
@@ -70,9 +74,9 @@ theorem not_sl_two_list (hN : N = 1080 ∨ N = 2520 ∨ N = 6048) (hc : Nat.card
   have h1 := card_eq_of_nat_realizes1527d hπ
   rw [hc] at h1
   rcases hd with rfl | rfl
-  · rw [card_statedSL_four_zmod1527d] at h1
+  · rw [StatedAPI.card_statedSL_four_zmod_two] at h1
     omega
-  · rw [card_statedSL_five_zmod1527d] at h1
+  · rw [StatedAPI.card_statedSL_five_zmod_two] at h1
     omega
 
 theorem not_extSq_list (hN : N = 1080 ∨ N = 2520 ∨ N = 6048) (hc : Nat.card ↥L = N) {d : ℕ}
@@ -82,9 +86,9 @@ theorem not_extSq_list (hN : N = 1080 ∨ N = 2520 ∨ N = 6048) (hc : Nat.card 
     (Nat.card_congr (FFC.equivOfRealizes (FFC.extSq_faithful (by omega)) hπ).toEquiv).symm
   rw [hc] at hcard
   rcases hd with rfl | rfl
-  · rw [card_statedSL_four_zmod1527d] at hcard
+  · rw [StatedAPI.card_statedSL_four_zmod_two] at hcard
     omega
-  · rw [card_statedSL_five_zmod1527d] at hcard
+  · rw [StatedAPI.card_statedSL_five_zmod_two] at hcard
     omega
 
 end Excl
@@ -144,10 +148,10 @@ theorem section_q_one (hB42 : AsB42) (hV : ∀ v : V, v ^ 2 = 1) {X K T Ab : Sub
     by_cases hn1 : n = 1
     · subst hn1
       obtain ⟨⟨e6⟩, hL, -⟩ := FFC.ident_sp4 hb4 hn
-      obtain ⟨f⟩ := FFC.commutator_equiv_alternating (by norm_num : 5 ≤ 6) e6
+      obtain ⟨f⟩ := commutator_equiv_alternating (by norm_num : 5 ≤ 6) e6
       have h2 : Nat.card ↥(autSec K (commV K) C) = Nat.card ↥(alternatingGroup (Fin 6)) := by
         rw [Nat.card_congr (MulEquiv.subgroupCongr hL).toEquiv, Nat.card_congr f.toEquiv]
-      rw [hcL', card_alternatingGroup1527d 6 (by norm_num)] at h2
+      rw [hcL', Vol2.Ch10.SecA.card_alt 6 (by norm_num)] at h2
       norm_num [Nat.factorial] at h2
       rcases hN with rfl | rfl | rfl <;> omega
     · have hJL := h1 (by have := one_le_of_binaryNaturalSp4 hn; omega)
@@ -224,10 +228,10 @@ theorem list_no_strong (hB51 : AsB51) (hB42 : AsB42) (hV : ∀ v : V, v ^ 2 = 1)
       have := hLn x⁻¹ (X.inv_mem hx) _ h
       simpa [mul_assoc] using this⟩
   have hX2 : ∀ x ∈ X, ∃ e : ℕ, x ^ 2 ^ e ∈ L := fun x hx =>
-    C1Pack153.exists_pow_mem_of_mem_sup_two hS.2.1 (fun s hs => hXn (hS.1 hs)) (hXLS hx)
+    exists_two_pow_mem_of_mem_sup hS.2.1 (fun s hs => hXn (hS.1 hs)) (hXLS hx)
   set G₁ := ffJ X with hG₁
   have hG₁X : G₁ ≤ X := B6.ffJ_le X
-  have hLo := B1Red.isQuasisimple_to_open hLq
+  have hLo := LocalAnalysis.GLTheoremA.T263.DX.open_of_native hLq
   have hG₁n : ∀ y ∈ G₁, ∀ l ∈ L, y * l * y⁻¹ ∈ L := fun y hy l hl => hLn y (hG₁X hy) l hl
   have hG₁2 : ∀ y ∈ G₁, ∃ e : ℕ, y ^ 2 ^ e ∈ L := fun y hy => hX2 y (hG₁X hy)
   have hO2G₁ : pCoreOf 2 G₁ = ⊥ := by
@@ -254,14 +258,14 @@ theorem list_no_strong (hB51 : AsB51) (hB42 : AsB42) (hV : ∀ v : V, v ^ 2 = 1)
   have hFstar : quasithinGenFitting G₁ = L :=
     InternalSec.quasithinGenFitting_eq_of_two_pow hLJ hG₁n hLo hG₁2 hO2G₁
   have hB : B51Hyp G₁ L := by
-    refine ⟨?_, hLq, hLs, hLJ, hO2G₁, (InternalSec.ffJ_ffJ X).symm⟩
-    have hZL : centerOf G₁ ≤ L := (FFC.centerOf_le_genFitting G₁).trans hFstar.le
+    refine ⟨?_, hLq, hLs, hLJ, hO2G₁, (EmptyFaithfulMultiple.FFL.ffJ_ffJ X).symm⟩
+    have hZL : centerOf G₁ ≤ L := (C124.centerOf_le_genFitting' G₁).trans hFstar.le
     rw [hFstar, sup_eq_left.mpr hZL]
   have hirr := list_irrPlus hB51 hV hB hN hLc
   have hAoff := hA.1
-  have hAG₁ : A ≤ G₁ := B6.le_ffJ hAoff
+  have hAG₁ : A ≤ G₁ := B19.le_ffJ hAoff
   have hA' : IsFFStarOffender G₁ A := ⟨hAG₁, hAoff.2⟩
-  obtain ⟨T, hT, hAT⟩ := FFC.B59.exists_isSylowTwoOf_ge hAG₁ hAoff.2.2.1.isPGroup
+  obtain ⟨T, hT, hAT⟩ := G2D.exists_sylow_le hAG₁ hAoff.2.2.1.isPGroup
   obtain ⟨C, hC⟩ : ∃ C : Subgroup V, C = fixV L ⊓ commV L := ⟨_, rfl⟩
   have hq1 := section_q_one hB42 hV hB hirr hT hA' hAT hC hN hLc
   exact absurd hA.2 (not_lt.2 (no_strong_of_section_q hV hB hirr hT hA' hAT hC hq1))

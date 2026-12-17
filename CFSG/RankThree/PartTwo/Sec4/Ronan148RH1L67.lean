@@ -55,7 +55,7 @@ theorem e27Move_sl6 : E27Move SL(6, ZMod 2) := by
     (Item434Kit.isElemAbelian_baseA wreathFacts).2 _ (Item434Kit.vecElt_mem_baseA wreathFacts v)
   have hx1 : vecElt T v ≠ 1 := fun h => hv (Item434Kit.vecElt_injective wreathFacts
     (h.trans vecElt_zero.symm))
-  refine not_mem_zpowers_of_ne hx3 ?_ ?_ ?_
+  refine Sporadic.Recognition.LyonsSims.notMem_zpowers hx3 ?_ ?_ ?_
   · intro h
     apply hx1
     have h' : n * vecElt T v = 1 * n := by rw [← h]; group
@@ -131,7 +131,7 @@ theorem e27Move_sl7 : E27Move SL(7, ZMod 2) := by
     (Item434Kit.isElemAbelian_baseA wreathFacts).2 _ (Item434Kit.vecElt_mem_baseA wreathFacts v)
   have hx1 : vecElt T v ≠ 1 := fun h => hv (Item434Kit.vecElt_injective wreathFacts
     (h.trans vecElt_zero.symm))
-  refine not_mem_zpowers_of_ne hx3 ?_ ?_ ?_
+  refine Sporadic.Recognition.LyonsSims.notMem_zpowers hx3 ?_ ?_ ?_
   · intro h
     apply hx1
     have h' : n * vecElt T v = 1 * n := by rw [← h]; group
@@ -187,7 +187,7 @@ theorem rowOf427_l62
     : RowOf427 (projSL 6 (GaloisField 2 1)) := by
   have hcard : Nat.card (projSL 6 (GaloisField 2 1)) = 20158709760 := by
     rw [Nat.card_congr (RonanK429F.projSLEquivSLZMod (n := 6) (by norm_num)).toEquiv]
-    exact RonanK429F.W6.card_SL6
+    exact RonanK429F.card_SL6_zmod_two
   refine rowOf427_of_e27Move_model (RonanK429F.projSLEquivSLZMod (n := 6) (by norm_num)) ?_
     rankThree_sl6 e27Move_sl6
   intro L _ _ hSL hL hZ3 ⟨e'⟩

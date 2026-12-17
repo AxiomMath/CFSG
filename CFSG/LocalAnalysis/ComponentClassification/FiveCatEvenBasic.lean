@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.FiveCatDefs
 public import CFSG.LocalAnalysis.ComponentClassification.CatLeafInputs
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
 
 public section
 
@@ -21,16 +22,6 @@ open CFSG.ComponentClassification.FixedCommutingProduct (fixedSubgroup)
   ∀ (K : Type) [Group K] (n f : ℕ), StatedLieAdmissible τ n 2 f → Blueprint.LieModel K τ n 2 f →
     ∀ α : MulAut K, orderOf α = 2 → α ∉ (MulAut.conj : K →* MulAut K).range →
     ∀ P : Subgroup (fixedSubgroup α), IsPComponent 2 P → EvenFiveConc τ n f P
-
-theorem card_alt_five {X : Type*} [Group X] (e : X ≃* alternatingGroup (Fin 5)) :
-    Nat.card X = 60 := by
-  rw [Nat.card_congr e.toEquiv, nat_card_alternatingGroup, Nat.card_fin]
-  decide
-
-theorem card_alt_six {X : Type*} [Group X] (e : X ≃* alternatingGroup (Fin 6)) :
-    Nat.card X = 360 := by
-  rw [Nat.card_congr e.toEquiv, nat_card_alternatingGroup, Nat.card_fin]
-  decide
 
 theorem eq_psl_two_two_of_mul_le_two {τ : StatedLieTag} {n f : ℕ}
     (hadm : StatedLieAdmissible τ n 2 f) (h : lieSylowExponent τ n * f ≤ 2) :
@@ -131,7 +122,7 @@ theorem EvenFiveConc.of_model (hO : LieOrderFormulasInput) {τ : StatedLieTag} {
     (hm : Blueprint.LieModel (P ⧸ Open.fusionZStar P) τ' n' 2 f')
     (himp : τ' = .PSL → n' = 2 → f' = 2 → EvenFiveList τ n f) : EvenFiveConc τ n f P := by
   rintro ⟨e⟩
-  obtain ⟨h1, h2, h3⟩ := lieModel_card_sixty_even hO hadm hm (card_alt_five e)
+  obtain ⟨h1, h2, h3⟩ := lieModel_card_sixty_even hO hadm hm (Semidihedral.Principal.FiveKernel.card_eq_sixty e)
   exact himp h1 h2 h3
 
 theorem EvenFiveConc.of_model_ne (hO : LieOrderFormulasInput) {τ : StatedLieTag} {n f : ℕ}
@@ -145,7 +136,7 @@ theorem EvenFiveConc.of_u33 (hO : LieOrderFormulasInput) {τ : StatedLieTag} {n 
     [Group X] {P : Subgroup X} (hm : Blueprint.LieModel (P ⧸ Open.fusionZStar P) .PSU 3 3 1) :
     EvenFiveConc τ n f P := by
   rintro ⟨e5⟩
-  exact (not_card_sixty_of_u33 hO hm (card_alt_five e5)).elim
+  exact (not_card_sixty_of_u33 hO hm (Semidihedral.Principal.FiveKernel.card_eq_sixty e5)).elim
 
 theorem EvenFiveConc.of_mulEquiv {τ : StatedLieTag} {n f : ℕ} {X Y : Type} [Group X] [Group Y]
     [Finite X] [Finite Y] (Φ : X ≃* Y)

@@ -56,48 +56,9 @@ section M12
 
 variable {G : Type} [Group G] [Finite G] {z : G} {S : Subgroup G}
 
-theorem bar_solvable_of_m12 (h : Stage1M12 G z S) : Group.IsSolvable (CentralizerBar z) := by
-  obtain ⟨A, B, hAB, ⟨eA⟩, ⟨eB⟩, hAn⟩ := h.W_shape
-  obtain ⟨hWn, ⟨e⟩⟩ := h.quot
-  have hq8 : IsPGroup 2 (QuaternionGroup 2) :=
-    IsPGroup.of_card (n := 3) (by simp [Nat.card_eq_fintype_card, QuaternionGroup.card])
-  have hA2 : IsPGroup 2 ↥A := hq8.of_equiv eA.symm
-  have hB2 : IsPGroup 2 ↥B := hq8.of_equiv eB.symm
-  have hW2 : IsPGroup 2 ↥(WBar z) := by
-    intro y
-    have hy : (y : CentralizerBar z) ∈ A ⊔ B := by rw [hAB.1]; exact y.2
-    obtain ⟨a, ha, b, hb, hab⟩ := Subgroup.mem_sup_of_normal_left.mp hy
-    obtain ⟨n, hn⟩ := hA2 ⟨a, ha⟩
-    obtain ⟨m, hm⟩ := hB2 ⟨b, hb⟩
-    have hn' : a ^ 2 ^ n = 1 := by simpa using congrArg Subtype.val hn
-    have hm' : b ^ 2 ^ m = 1 := by simpa using congrArg Subtype.val hm
-    have hc : Commute a b := hAB.2.1 a ha b hb
-    refine ⟨n + m, Subtype.ext ?_⟩
-    have ha1 : a ^ 2 ^ (n + m) = 1 := by rw [pow_add, pow_mul, hn', one_pow]
-    have hb1 : b ^ 2 ^ (n + m) = 1 := by rw [pow_add, mul_comm, pow_mul, hm', one_pow]
-    have : ((y : CentralizerBar z)) ^ 2 ^ (n + m) = 1 := by
-      rw [← hab, hc.mul_pow, ha1, hb1, mul_one]
-    simpa using this
-  have hWs : Group.IsSolvable ↥(WBar z) := by
-    have := hW2.isNilpotent
-    infer_instance
-  have hQs : Group.IsSolvable (CentralizerBar z ⧸ WBar z) := by
-    have : Group.IsSolvable (Equiv.Perm (Fin 3)) := Equiv.Perm.isSolvable (by simp)
-    exact Group.isSolvable_of_isSolvable_injective (f := e.toMonoidHom) e.injective
-  have := hWn
-  exact isSolvable_of_normal_of_quotient (WBar z)
-
 theorem cen_solvable_of_m12 (ctx : Stage2Ctx G z Kind.m12 S) : Group.IsSolvable ↥(Cen z) := by
   cases ctx.data with
-  | m12 h => exact Cen_solvable_of_bar z (bar_solvable_of_m12 h)
-
-theorem not_solvable_of_quasisimple {K : Type} [Group K] [Finite K] (hK : CFSG.IsQuasisimple K) :
-    ¬ Group.IsSolvable K := by
-  obtain ⟨hperf, hsimple, -⟩ := hK
-  have : Group.IsPerfect K := hperf
-  have : Nontrivial (K ⧸ center K) := hsimple.toNontrivial
-  have : Nontrivial K := Function.Surjective.nontrivial (QuotientGroup.mk'_surjective (center K))
-  exact Group.IsPerfect.not_isSolvable K
+  | m12 h => exact Cen_solvable_of_bar z (Signalizer.Odd87.isSolvable_cbar_m12 h)
 
 theorem not_solvable_centralizer_of_nonCentral {x : G} (h : M12NonCentral x) :
     ¬ Group.IsSolvable ↥(centralizer ({x} : Set G)) := by

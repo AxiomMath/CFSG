@@ -5,6 +5,8 @@ public import CFSG.YGroups.Exact.Y332Inputs
 public import Certificates.Kernel.YModel.Basic
 public import CFSG.Certificates.Kernel.YModel.Y332.Data
 import CFSG.Certificates.Kernel.YModel.Y332.Checks
+import CFSG.Init.Data.Nat.Basic
+import CFSG.Certificates.Kernel.YModel.NetSem
 
 public section
 
@@ -27,8 +29,8 @@ theorem y332_lines : ∀ c < 9, Nat.blt (CFSG.KD.YM332P.F c) (Nat.shiftLeft 1 (3
   intro c hc
   have h := y332_letChk c hc
   unfold CFSG.KD.YMY332.letChk at h
-  obtain ⟨h1, h2⟩ := andB_eq_true h
-  exact ⟨h1, andB_eq_true h2⟩
+  obtain ⟨h1, h2⟩ := CFSG.KS.Fi24FreeK.and_t h
+  exact ⟨h1, CFSG.KS.Fi24FreeK.and_t h2⟩
 
 theorem y332_arrays_eq :
     y332Arrays = linesA (fun _ => 28162) 32 (fun c => signExt 28160 (CFSG.KD.YM332P.F c)) 9 := by
@@ -37,7 +39,7 @@ theorem y332_arrays_eq :
   rw [y332Arrays, h]
   change ModelNative.withSign (linesA (lget CFSG.KD.YM332P.El) 32 (CFSG.KD.YM332P.F) 9) = _
   rw [linesA_congr (n' := fun _ => 28160) (fun L hL => Nat.eq_of_beq_eq_true (y332_lines L hL).2.2)]
-  exact withSign_linesA (n := 28160) (m := 9) (fun c hc => lt_of_blt (y332_lines c hc).1)
+  exact withSign_linesA (n := 28160) (m := 9) (fun c hc => CFSG.lt_of_blt (y332_lines c hc).1)
     (by norm_num)
 
 theorem y332_let : ∀ c < 9, letOK 15 28162 ((fun c => signExt 28160 (CFSG.KD.YM332P.F c)) c)

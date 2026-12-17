@@ -3,6 +3,7 @@ module
 public import CFSG.RankThree.OddKernel.ComponentRanks
 public import CFSG.RankThree.OddKernel.RankOneQuotients
 public import CFSG.RankThree.CentralLift.EvenCenterTrivial
+import CFSG.Shared.CharacterTheory.TwoRankLowerBound.RankOne
 
 public section
 
@@ -60,35 +61,6 @@ theorem pRank_le_add_of_normal (hp : p.Prime) {G : Type*} [Group G] [Finite G] (
   rw [hcard, pow_add, mul_comm]
   exact Nat.mul_le_mul h1 h2
 
-theorem add_le_pRank_of_commute (hp : p.Prime) {G : Type*} [Group G] [Finite G]
-    {E₁ E₂ H : Subgroup G} (hE₁ : CFSG.Open.IsElemAbelian p E₁)
-    (hE₂ : CFSG.Open.IsElemAbelian p E₂) {r₁ r₂ : ℕ} (h₁ : Nat.card E₁ = p ^ r₁)
-    (h₂ : Nat.card E₂ = p ^ r₂) (hc : ∀ x ∈ E₁, ∀ y ∈ E₂, Commute x y) (hdisj : E₁ ⊓ E₂ = ⊥)
-    (h₁H : E₁ ≤ H) (h₂H : E₂ ≤ H) : r₁ + r₂ ≤ CFSG.Open.pRank p H := by
-  let f : E₁ × E₂ →* G := MonoidHom.noncommCoprod E₁.subtype E₂.subtype
-    (fun x y => hc x x.2 y y.2)
-  have hf : Function.Injective f := by
-    rw [← MonoidHom.ker_eq_bot_iff, eq_bot_iff]
-    rintro ⟨x, y⟩ hxy
-    have h : (x : G) * y = 1 := hxy
-    have hx : (x : G) ∈ E₁ ⊓ E₂ := Subgroup.mem_inf.2 ⟨x.2, by
-      rw [eq_inv_of_mul_eq_one_left h]
-      exact E₂.inv_mem y.2⟩
-    rw [hdisj, mem_bot] at hx
-    have hy : (y : G) = 1 := by rw [hx, one_mul] at h; exact h
-    rw [mem_bot, Prod.mk_eq_one]
-    exact ⟨Subtype.ext hx, Subtype.ext hy⟩
-  have hc₁ := hE₁.1
-  have hc₂ := hE₂.1
-  refine CFSG.SectionRank.le_pRank_of_injective hp.one_lt (A := E₁ × E₂) ?_ ?_ ?_ f hf ?_
-  · rintro ⟨a, b⟩ ⟨c, d⟩
-    exact Prod.ext (mul_comm' a c) (mul_comm' b d)
-  · rintro ⟨a, b⟩
-    exact Prod.ext (Subtype.ext (hE₁.2 a a.2)) (Subtype.ext (hE₂.2 b b.2))
-  · rw [Nat.card_prod, h₁, h₂, pow_add]
-  · rintro _ ⟨⟨a, b⟩, rfl⟩
-    exact H.mul_mem (h₁H a.2) (h₂H b.2)
-
 theorem succ_le_localRank_of_commute (hp : p.Prime) {Y : Type*} [Group Y] [Finite Y]
     {T E : Subgroup Y} (hT0 : T ≠ ⊥) (hT2 : IsPGroup 2 T) (hE : CFSG.Open.IsElemAbelian p E)
     {r : ℕ} (hEcard : Nat.card E = p ^ r) (hET : E ≤ normalizer (T : Set Y)) {b : Y}
@@ -97,10 +69,6 @@ theorem succ_le_localRank_of_commute (hp : p.Prime) {Y : Type*} [Group Y] [Finit
   (succ_le_pRank_of_commute hp hE hEcard hbc hbp hbE hET hbT).trans
     (CFSG.RankThree.Classical.pRank_le_localRank hp.one_lt ⟨T, hT0, hT2, rfl⟩)
 
-theorem le_normalizer_of_le_centralizer {Y : Type*} [Group Y] {T E : Subgroup Y}
-    (h : E ≤ centralizer (T : Set Y)) : E ≤ normalizer (T : Set Y) :=
-  h.trans (centralizer_le_normalizer _)
-
 theorem two_components_facts {Y : Type*} [Group Y] [Finite Y] (hE : CFSG.layer Y = ⊤)
     {K₁ K₂ : Subgroup Y} (hK₁ : CFSG.IsComponent K₁) (hK₂ : CFSG.IsComponent K₂) (hne : K₁ ≠ K₂)
     (hall : ∀ K : Subgroup Y, CFSG.IsComponent K → K = K₁ ∨ K = K₂) :
@@ -108,8 +76,8 @@ theorem two_components_facts {Y : Type*} [Group Y] [Finite Y] (hE : CFSG.layer Y
       K₁.Normal ∧ K₂.Normal ∧
       center Y = (center K₁).map K₁.subtype ⊔ (center K₂).map K₂.subtype ∧
       K₁ ⊓ K₂ = (center K₁).map K₁.subtype ⊓ (center K₂).map K₂.subtype := by
-  have h12 := le_centralizer_of_components hK₁ hK₂ hne
-  have h21 := le_centralizer_of_components hK₂ hK₁ (Ne.symm hne)
+  have h12 := GH74.GLS.IVK.Proofs2.Ivk94.le_centralizer_of_components' hK₁ hK₂ hne
+  have h21 := GH74.GLS.IVK.Proofs2.Ivk94.le_centralizer_of_components' hK₂ hK₁ (Ne.symm hne)
   have hsup : K₁ ⊔ K₂ = ⊤ := by
     rw [eq_top_iff, ← hE]
     refine sSup_le fun K hK => ?_
@@ -141,8 +109,8 @@ theorem disjoint_components_ranks (hp : p.Prime) (hp2 : p ≠ 2) {Y : Type*} [Gr
     localRank p K₂ = 0 ∧ pRank p K₂ ≤ 1 ∧ localRank p K₁ ≤ 1 := by
   have : Fact p.Prime := ⟨hp⟩
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have h12 := le_centralizer_of_components hK₁ hK₂ hne
-  have h21 := le_centralizer_of_components hK₂ hK₁ (Ne.symm hne)
+  have h12 := GH74.GLS.IVK.Proofs2.Ivk94.le_centralizer_of_components' hK₁ hK₂ hne
+  have h21 := GH74.GLS.IVK.Proofs2.Ivk94.le_centralizer_of_components' hK₂ hK₁ (Ne.symm hne)
   have hmem12 : ∀ x ∈ K₁, ∀ y ∈ K₂, Commute x y := fun x hx y hy =>
     (mem_centralizer_iff.1 (h12 hx) y hy).symm
   have hnot : ∀ x ∈ K₁, x ∈ K₂ → x = 1 := fun x h1 h2 => by
@@ -170,7 +138,7 @@ theorem disjoint_components_ranks (hp : p.Prime) (hp2 : p ≠ 2) {Y : Type*} [Gr
     have hT'0 : T.map K₂.subtype ≠ ⊥ := fun h => hT0
       ((Subgroup.map_eq_bot_iff_of_injective _ K₂.subtype_injective).1 h)
     have h3 := succ_le_localRank_of_commute hp hT'0 (hT2.map _) hE₀ hE₀card
-      (le_normalizer_of_le_centralizer (hE₀K.trans (h12.trans (centralizer_le
+      (LocalAnalysis.SteinbergBV.OneOrTwoLayer.le_normalizer_of_le_centralizer (hE₀K.trans (h12.trans (centralizer_le
         (map_subtype_le T))))) (b := (b : Y)) (fun e he => hmem12 e (hE₀K he) b b.2)
       (by rw [← SubgroupClass.coe_pow, hE'.2 b hbE', OneMemClass.coe_one])
       (fun h => hb1' (hnot _ (hE₀K h) b.2))
@@ -215,7 +183,7 @@ theorem disjoint_components_ranks (hp : p.Prime) (hp2 : p ≠ 2) {Y : Type*} [Gr
       have h2 : t * z' = z' * t := by rw [hz']; exact congrArg Subtype.val h1
       exact ((Commute.zpow_left (show Commute t z' from h2) k)).eq
     have h3 := succ_le_localRank_of_commute hp hT0 hT2 hF hFcard
-      (le_normalizer_of_le_centralizer (hFK.trans (h21.trans (centralizer_le hTK))))
+      (LocalAnalysis.SteinbergBV.OneOrTwoLayer.le_normalizer_of_le_centralizer (hFK.trans (h21.trans (centralizer_le hTK))))
       (b := z') (fun f hf => (hmem12 z' hz'K f (hFK hf)).symm) hz'p
       (fun h => hz'1 (hnot _ hz'K (hFK h)))
       (centralizer_le_normalizer _ hz'c)
@@ -242,18 +210,9 @@ theorem disjoint_components_ranks (hp : p.Prime) (hp2 : p ≠ 2) {Y : Type*} [Gr
       ((map_mono hE'M).trans (le_normalizer_map K₁.subtype)) (b := (b : Y))
       (fun e he => hmem12 e (map_subtype_le _ he) b b.2) hbp
       (fun h => hb1' (hnot _ (map_subtype_le _ h) b.2))
-      (le_normalizer_of_le_centralizer (h21.trans (centralizer_le (map_subtype_le T))) b.2)
+      (LocalAnalysis.SteinbergBV.OneOrTwoLayer.le_normalizer_of_le_centralizer (h21.trans (centralizer_le (map_subtype_le T))) b.2)
     change CFSG.Open.pRank p (normalizer (T : Set K₁)) ≤ 1
     omega
-
-theorem card_le_pow_pRank_of_le (hp : p.Prime) {G : Type*} [Group G] [Finite G]
-    {B H : Subgroup G} (hB : CFSG.Open.IsElemAbelian p B) (hBH : B ≤ H) :
-    Nat.card B ≤ p ^ CFSG.Open.pRank p H := by
-  have : Fact p.Prime := ⟨hp⟩
-  obtain ⟨k, hk⟩ := (show IsPGroup p B from fun x =>
-    ⟨1, by rw [pow_one]; exact Subtype.ext (hB.2 x x.2)⟩).exists_card_eq
-  rw [hk]
-  exact Nat.pow_le_pow_right hp.pos (CFSG.SectionRank.le_pRank hp.one_lt hBH hB hk)
 
 theorem disjoint_components_quotient_bounds (hp : p.Prime) (hp3 : 3 < p) {Y : Type*}
     [Group Y] [Finite Y] (hE : CFSG.layer Y = ⊤) (hPp : IsPGroup p (center Y))
@@ -351,7 +310,7 @@ theorem disjoint_components_quotient_bounds (hp : p.Prime) (hp3 : 3 < p) {Y : Ty
       (pRank_eq_open_pRank_top p K₂).trans (pRank_eq_pRank_top_subgroup K₂).symm
     obtain ⟨E₁, hE₁K, hE₁, hE₁c⟩ := CFSG.SectionRank.exists_pRank hp.one_lt K₁
     obtain ⟨E₂, hE₂K, hE₂, hE₂c⟩ := CFSG.SectionRank.exists_pRank hp.one_lt K₂
-    have h2 := add_le_pRank_of_commute hp hE₁ hE₂ hE₁c hE₂c
+    have h2 := LocalAnalysis.RankThreeTheoremC.Generic49U3.add_le_pRank_local hp hE₁ hE₂ hE₁c hE₂c
       (fun x hx y hy => (mem_centralizer_iff.1 (h12 (hE₁K hx)) y (hE₂K hy)).symm)
       (le_bot_iff.1 (hdisj ▸ inf_le_inf hE₁K hE₂K)) (le_top (a := E₁)) (le_top (a := E₂))
     rw [← e1, ← e2, ← pRank_eq_open_pRank_top] at h2
@@ -399,11 +358,11 @@ theorem disjoint_components_quotient_bounds (hp : p.Prime) (hp3 : 3 < p) {Y : Ty
           Subgroup (Y ⧸ A))) ⟨_, b.2⟩)
       have h1 : Nat.card (B ⊓ K₁.map (QuotientGroup.mk' A) : Subgroup (Y ⧸ A)) ≤ p ^ 1 := by
         rw [← Nat.card_congr (subgroupOfEquivOfLe inf_le_right).toEquiv]
-        refine (card_le_pow_pRank_of_le hp hBJe hBJ).trans (Nat.pow_le_pow_right hp.pos ?_)
+        refine (LocalAnalysis.RankThreeUC.S15.out1517_of_data421_aux_card_le hp hBJe hBJ).trans (Nat.pow_le_pow_right hp.pos ?_)
         exact (CFSG.RankThree.Classical.pRank_le_localRank hp.one_lt
           ⟨_, hT0', hT2', rfl⟩).trans hJl
       have h2 : Nat.card (B.map (QuotientGroup.mk' (K₁.map (QuotientGroup.mk' A)))) ≤ p ^ 1 := by
-        refine (card_le_pow_pRank_of_le hp hBQ le_top).trans (Nat.pow_le_pow_right hp.pos ?_)
+        refine (LocalAnalysis.RankThreeUC.S15.out1517_of_data421_aux_card_le hp hBQ le_top).trans (Nat.pow_le_pow_right hp.pos ?_)
         rw [← pRank_eq_open_pRank_top]
         exact hQr
       rw [hcard]
@@ -414,7 +373,7 @@ theorem disjoint_components_quotient_bounds (hp : p.Prime) (hp3 : 3 < p) {Y : Ty
         rw [Ne, Subgroup.map_eq_bot_iff, QuotientGroup.ker_mk']
         exact hTJ
       have h2 : Nat.card (B.map (QuotientGroup.mk' (K₁.map (QuotientGroup.mk' A)))) ≤ p ^ 0 := by
-        refine (card_le_pow_pRank_of_le hp hBQ ((map_mono hBM).trans
+        refine (LocalAnalysis.RankThreeUC.S15.out1517_of_data421_aux_card_le hp hBQ ((map_mono hBM).trans
           (le_normalizer_map _))).trans (Nat.pow_le_pow_right hp.pos ?_)
         rw [← hQl]
         exact CFSG.RankThree.Classical.pRank_le_localRank hp.one_lt ⟨_, hT0', hT2.map _, rfl⟩
@@ -441,8 +400,8 @@ theorem localRank_component_eq_one (hp : p.Prime) (hp2 : p ≠ 2) {Y : Type*} [G
     (hZ₁ : center K₁ ≠ ⊥) (hr₂ : pRank p K₂ = 2) : localRank p K₁ = 1 := by
   have : Fact p.Prime := ⟨hp⟩
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have h12 := le_centralizer_of_components hK₁ hK₂ hne
-  have h21 := le_centralizer_of_components hK₂ hK₁ (Ne.symm hne)
+  have h12 := GH74.GLS.IVK.Proofs2.Ivk94.le_centralizer_of_components' hK₁ hK₂ hne
+  have h21 := GH74.GLS.IVK.Proofs2.Ivk94.le_centralizer_of_components' hK₂ hK₁ (Ne.symm hne)
   have hmem12 : ∀ x ∈ K₁, ∀ y ∈ K₂, Commute x y := fun x hx y hy =>
     (mem_centralizer_iff.1 (h12 hx) y hy).symm
   have hZp := isPGroup_center_component hE hPp hK₁
@@ -481,7 +440,7 @@ theorem localRank_component_eq_one (hp : p.Prime) (hp2 : p ≠ 2) {Y : Type*} [G
     have h3 := succ_le_localRank_of_commute hp hT'0 (hT2.map _) hEm hEmcard
       ((map_mono hE'M).trans (le_normalizer_map K₁.subtype)) (b := b)
       (fun e he => hmem12 e (map_subtype_le _ he) b (hFK hbF)) (hF.2 b hbF) hbE
-      (le_normalizer_of_le_centralizer (h21.trans (centralizer_le (map_subtype_le T)))
+      (LocalAnalysis.SteinbergBV.OneOrTwoLayer.le_normalizer_of_le_centralizer (h21.trans (centralizer_le (map_subtype_le T)))
         (hFK hbF))
     change 2 ≤ CFSG.Open.pRank p (normalizer (T : Set K₁)) at hk
     omega
@@ -500,7 +459,7 @@ theorem localRank_component_eq_one (hp : p.Prime) (hp2 : p ≠ 2) {Y : Type*} [G
     have hz' : orderOf (z : K₁) = p := (orderOf_coe z).trans hz
     obtain ⟨hzE, hzc⟩ := isElemAbelian_zpowers_of_orderOf hz'
     have hzN : zpowers (z : K₁) ≤ normalizer (zpowers (⟨t, htK⟩ : K₁) : Set K₁) :=
-      le_normalizer_of_le_centralizer (zpowers_le.2 (mem_centralizer_iff.2 fun g _ =>
+      LocalAnalysis.SteinbergBV.OneOrTwoLayer.le_normalizer_of_le_centralizer (zpowers_le.2 (mem_centralizer_iff.2 fun g _ =>
         mem_center_iff.1 z.2 g))
     exact (CFSG.SectionRank.le_pRank hp.one_lt hzN hzE hzc).trans
       (CFSG.RankThree.Classical.pRank_le_localRank hp.one_lt ⟨_, hT0, hT2, rfl⟩)

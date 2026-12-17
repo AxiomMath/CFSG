@@ -4,6 +4,7 @@ public import CFSG.HardMathSupport.Solomon.Coordinator.I22_7UDefs
 public import CFSG.HardMathSupport.Solomon.Coordinator.I22_7CmpC
 public import CFSG.HardMathSupport.Solomon.Coordinator.I22_7MainR
 public import CFSG.HardMathSupport.Solomon.Coordinator.I22_7TrFi
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -107,21 +108,6 @@ theorem i227umH_le {U P : Subgroup K} (hUP : U ≤ P) : i227umH U ≤ weakCoreIn
     h3.trans (CFSG.SectionRank.pRank_mono (by norm_num)
       (le_sup_of_le_right (le_inf (hEU.trans hUP) hEc)))
   exact le_iSup₂_of_le Q ⟨hQU.trans hUP, h2, hr3⟩ (top_inf_eq _).ge
-
-omit [Finite K] in
-theorem i227um_le_normalizer {P Q : Subgroup K} (hQP : Q ≤ P) (hn : (Q.subgroupOf P).Normal) :
-    P ≤ Subgroup.normalizer (Q : Set K) := by
-  intro x hx
-  have key : ∀ y ∈ P, ∀ h ∈ Q, y * h * y⁻¹ ∈ Q := by
-    intro y hy h hh
-    have : (⟨y, hy⟩ : P) * ⟨h, hQP hh⟩ * (⟨y, hy⟩ : P)⁻¹ ∈ Q.subgroupOf P :=
-      hn.conj_mem ⟨h, hQP hh⟩ (Subgroup.mem_subgroupOf.2 hh) ⟨y, hy⟩
-    exact Subgroup.mem_subgroupOf.1 this
-  rw [Subgroup.mem_normalizer_iff]
-  intro h
-  refine ⟨key x hx h, fun h' => ?_⟩
-  have := key x⁻¹ (P.inv_mem hx) _ h'
-  simpa [mul_assoc] using this
 
 end Family
 

@@ -19,20 +19,6 @@ theorem fg0Model_of_tag {p : ℕ} [Fact p.Prime] (hp2 : p ≠ 2) {t : StatedLieT
   · exact fg0Model_g2 hp2 he hR
   · exact fg0Model_d4 hp2 he hR
 
-theorem eq_of_card_dvd_two {Z : Type*} [Group Z] [Finite Z] (h : Nat.card Z ∣ 2) {x y : Z}
-    (hx : x ≠ 1) (hy : y ≠ 1) : x = y := by
-  by_contra hxy
-  have : Fintype Z := Fintype.ofFinite Z
-  classical
-  have h3 : ({1, x, y} : Finset Z).card = 3 := by
-    rw [Finset.card_insert_of_notMem, Finset.card_pair hxy]
-    simp [Ne.symm hx, Ne.symm hy]
-  have h4 : ({1, x, y} : Finset Z).card ≤ Nat.card Z := by
-    rw [Nat.card_eq_fintype_card]
-    exact Finset.card_le_univ _
-  have := Nat.le_of_dvd (by norm_num) h
-  omega
-
 theorem dichotomy_of_fg0 {K X : Type} [Group K] [Group X] [Finite X] (ψ : K →* X)
     (hψ : Function.Injective ψ) (hZ : ∀ g : K, (∀ x : K, g * x = x * g) → g = 1)
     {R : Subgroup K} (hR : FG0Model R) {r : K}

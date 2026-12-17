@@ -6,6 +6,11 @@ public import Certificates.Kernel.S63K.PChecksP
 public import Certificates.Kernel.S63K.A21112
 public import CFSG.Certificates.Kernel.S63K.ClassBfsSound
 import CFSG.Certificates.Kernel.Common.ForallTree
+import CFSG.Init.Data.Range.Lemmas
+import CFSG.Mathlib.Data.Bool.Basic
+import CFSG.Certificates.Kernel.Spor.RawOrbEval
+import CFSG.Shared.Certificates.Kernel.S63K.Pack
+import CFSG.Shared.Init.Data.Nat.Package
 
 public section
 
@@ -69,10 +74,10 @@ theorem kz : ClassK CD.CG ZCP ZCPar ZCLab ZCW ZCS 4 3 ∧ ZCP 0 = ID.ZP 0 := cla
 theorem ku : ClassK CD.CG UCP UCPar UCLab UCW UCS 4 24 ∧ UCP 0 = U0 0 := classK_of_bfsK ucbfs
 
 theorem czC_eq : mkClass cGens z0R = CkG ZCP ZCPar ZCLab 3 :=
-  mkClass_of_K C21113.cg_size C21113.cg_eq (by rw [kz.2, L4234.z0_eq]) kz.1
+  mkClass_of_K CFSG.LargeExtraspecial.S63.cGens_size C21113.cg_eq (by rw [kz.2, L4234.z0_eq]) kz.1
 
 theorem cu_eq : mkClass cGens (wordR d4Gens locU0Word) = CkG UCP UCPar UCLab 24 :=
-  mkClass_of_K C21113.cg_size C21113.cg_eq (by rw [ku.2, u0_eq]) ku.1
+  mkClass_of_K CFSG.LargeExtraspecial.S63.cGens_size C21113.cg_eq (by rw [ku.2, u0_eq]) ku.1
 
 theorem t0_eq : t0R = unpackR 24 T0r := by rw [C21113.t0_eq, unpackR_mod, T0r]
 
@@ -83,9 +88,9 @@ theorem inV_ok {k X : ℕ} (hk : k < 4) (h : inV k X = true) :
       conjI cGens[k]! cGens[k]! (unpackR 24 X) == CZ.T[1]! ||
       conjI cGens[k]! cGens[k]! (unpackR 24 X) == CZ.T[5]!) = true := by
   unfold inV mw at h
-  rw [sB, bIf_eq, bIf_eq] at h
+  rw [CFSG.KC.C690.gcSB, Raw.Orb.bIf_eq, Raw.Orb.bIf_eq] at h
   rw [C21113.cg_eq k hk, conjI, mulR_unpackR, mulR_unpackR, L4234.z0_eq, cz_T (by norm_num),
-    cz_T (by norm_num), beq_eq, beq_eq, beq_eq]
+    cz_T (by norm_num), CFSG.KC.D4QK.beq_eqM, CFSG.KC.D4QK.beq_eqM, CFSG.KC.D4QK.beq_eqM]
   split at h
   · rename_i h1
     rw [h1]
@@ -112,17 +117,17 @@ theorem vCheck : locVCheck CZ C21113.Dk (CkG ZCP ZCPar ZCLab 3) = true := by
     exact v3
   · rw [z5, isInv_eq]
     exact v4
-  · rw [z1, z5, L4234.z0_eq, mulR_unpackR, beq_eq]
+  · rw [z1, z5, L4234.z0_eq, mulR_unpackR, CFSG.KC.D4QK.beq_eqM]
     exact v5
-  · rw [z1, z5, L4234.z0_eq, mulR_unpackR, beq_eq]
+  · rw [z1, z5, L4234.z0_eq, mulR_unpackR, CFSG.KC.D4QK.beq_eqM]
     exact v6
-  · rw [z1, z5, L4234.z0_eq, mulR_unpackR, beq_eq]
+  · rw [z1, z5, L4234.z0_eq, mulR_unpackR, CFSG.KC.D4QK.beq_eqM]
     exact v7
-  · rw [z1, z5, L4234.z0_eq, mulR_unpackR, beq_eq]
+  · rw [z1, z5, L4234.z0_eq, mulR_unpackR, CFSG.KC.D4QK.beq_eqM]
     exact v8
-  · rw [z1, z5, L4234.z0_eq, mulR_unpackR, beq_eq]
+  · rw [z1, z5, L4234.z0_eq, mulR_unpackR, CFSG.KC.D4QK.beq_eqM]
     exact v9
-  · rw [z1, z5, L4234.z0_eq, mulR_unpackR, beq_eq]
+  · rw [z1, z5, L4234.z0_eq, mulR_unpackR, CFSG.KC.D4QK.beq_eqM]
     exact v10
   · rw [t0_eq, L4234.z0_eq, comm_eq]
     exact v11
@@ -133,9 +138,9 @@ theorem vCheck : locVCheck CZ C21113.Dk (CkG ZCP ZCPar ZCLab 3) = true := by
   · refine List.all_eq_true.2 fun k hk => ?_
     have hk' : k < 4 := by
       have := List.mem_range.1 hk
-      rwa [C21113.cg_size] at this
+      rwa [CFSG.LargeExtraspecial.S63.cGens_size] at this
     have h := MatL.allN_iff.1 v14 k hk'
-    rw [bAnd_eq', bAnd_eq', Bool.and_eq_true, Bool.and_eq_true] at h
+    rw [Raw.Orb.bAnd_eq, Raw.Orb.bAnd_eq, Bool.and_eq_true, Bool.and_eq_true] at h
     simp only [List.all_cons, List.all_nil, Bool.and_true, Bool.and_eq_true]
     refine ⟨?_, ?_, ?_⟩
     · have := inV_ok hk' h.1
@@ -144,7 +149,7 @@ theorem vCheck : locVCheck CZ C21113.Dk (CkG ZCP ZCPar ZCLab 3) = true := by
       rwa [← z1] at this
     · have := inV_ok hk' h.2.2
       rwa [← z5] at this
-  · exact classTreeOK_of_K C21113.cg_size C21113.cg_eq (by rw [kz.2, L4234.z0_eq]) kz.1
+  · exact classTreeOK_of_K CFSG.LargeExtraspecial.S63.cGens_size C21113.cg_eq (by rw [kz.2, L4234.z0_eq]) kz.1
   · rw [z1]
     exact (memC_eq kz.1 _).trans v15
   · rw [z5]
@@ -157,8 +162,8 @@ theorem vCheck : locVCheck CZ C21113.Dk (CkG ZCP ZCPar ZCLab 3) = true := by
         mulR C21113.El[VC 0]! C21113.El[VC 0]! == CZ.T[1]! ||
         mulR C21113.El[VC 0]! C21113.El[VC 0]! == CZ.T[5]!)) = true
     rw [C21113.el_get hq, z1, z5, L4234.z0_eq, comm_eq, comm_eq, comm_eq, v18, v19, v20,
-      mulR_unpackR, beq_eq, beq_eq, beq_eq]
-    rw [sB, bIf_eq, bIf_eq] at v21
+      mulR_unpackR, CFSG.KC.D4QK.beq_eqM, CFSG.KC.D4QK.beq_eqM, CFSG.KC.D4QK.beq_eqM]
+    rw [CFSG.KC.C690.gcSB, Raw.Orb.bIf_eq, Raw.Orb.bIf_eq] at v21
     unfold mw at v21
     split at v21
     · rename_i h1
@@ -184,10 +189,8 @@ theorem pa_all : ∀ h < 2464, ∀ j < 12, paK h j = true := by
   intro h hh j hj
   have := I21111.blocks (f := fun h => bIf(Nat.blt h 2464, allN 12 fun j => paK h j, true))
     (n := 81) (m := 31) (fun b hb => pAll b hb) (by norm_num) h (by omega)
-  rw [bIf_eq, ite_eq_left (Nat.blt_eq.mpr hh)] at this
+  rw [Raw.Orb.bIf_eq, ite_eq_left (Nat.blt_eq.mpr hh)] at this
   exact MatL.allN_iff.1 this j hj
-
-theorem beq_nat' (a b : ℕ) : (a == b) = Nat.beq a b := HD.beq_nat a b
 
 theorem cw_ok : cWords.all (fun w => w.all (fun k => decide (k < 8)) &&
     fixesLine0 (locWordArr w)) = true := by
@@ -214,7 +217,7 @@ theorem steps_ok : locStepWords.all locStepOK = true := by
   refine ⟨h.1, ?_⟩
   unfold fixesLine0
   rw [(H4240.word_get s.2 hw8 0 (by norm_num)).1, (H4240.word_get s.2 hw8 1 (by norm_num)).1,
-    (H4240.word_get s.2 hw8 5 (by norm_num)).1, beq_nat']
+    (H4240.word_get s.2 hw8 5 (by norm_num)).1, CFSG.KC.NatBuckets.beqN]
   exact h.2
 
 theorem dq_size : A21112.DQ.El.size = 512 := by simp [A21112.DQ, DkG, ElG]
@@ -242,7 +245,7 @@ theorem fuse_all : (allLt 819 fun i => !(locComm CZ.T[i]! t0R) || i == 0 || i ==
   refine allLt_iff.2 fun i hi => ?_
   have h := fu_all i hi
   unfold fuK at h
-  rw [cz_T hi, t0_eq, comm_eq, beq_nat', beq_nat', beq_nat']
+  rw [cz_T hi, t0_eq, comm_eq, CFSG.KC.NatBuckets.beqN, CFSG.KC.NatBuckets.beqN, CFSG.KC.NatBuckets.beqN]
   change (!cmP (ID.ZP i) T0r || Nat.beq i 0 || Nat.beq i 1 || Nat.beq i 5 ||
     memR (ElG UCP 24) (lookup (mkIdx (ElG UCP 24))) (unpackR 24 (ID.ZP i))) = true
   rw [memC_eq ku.1]
@@ -256,7 +259,7 @@ theorem fuse_all : (allLt 819 fun i => !(locComm CZ.T[i]! t0R) || i == 0 || i ==
 
 theorem qa_lt : ∀ i < 2464, QA i < 4096 ∧ QB i < 4096 := fun i hi => by
   have h := MatL.allN_iff.1 qbound i hi
-  rw [bAnd_eq', Bool.and_eq_true] at h
+  rw [Raw.Orb.bAnd_eq, Bool.and_eq_true] at h
   exact ⟨Nat.blt_eq.mp h.1, Nat.blt_eq.mp h.2⟩
 
 theorem q_inj : ∀ a < 2464, ∀ b < 2464, QA a = QA b → QB a = QB b → a = b := by
@@ -270,27 +273,27 @@ theorem pact : PAct DT QA QB QW 2464 := by
   rw [locSteps_size] at hj ⊢
   have hp := pa_all h hh j hj
   unfold paK at hp
-  rw [sB, sB, bIf_eq] at hp
+  rw [CFSG.KC.C690.gcSB, CFSG.KC.C690.gcSB, Raw.Orb.bIf_eq] at hp
   rw [locY_eq hj (qa_lt h hh).1, locY_eq hj (qa_lt h hh).2]
   split at hp
   · rename_i hc
-    rw [bAnd_eq', bAnd_eq', Bool.and_eq_true, Bool.and_eq_true] at hc
+    rw [Raw.Orb.bAnd_eq, Raw.Orb.bAnd_eq, Bool.and_eq_true, Bool.and_eq_true] at hc
     have hw : QW (12 * h + j) < 2464 := Nat.blt_eq.mp hc.1
     left
-    rw [← beqT hc.2.1, ← beqT hc.2.2]
+    rw [← Nat.eq_of_beq_eq_true hc.2.1, ← Nat.eq_of_beq_eq_true hc.2.2]
     exact ⟨memT_pt (qa_lt _ hw).1, memT_pt (qa_lt _ hw).2, dt_idx (qa_lt _ hw).1,
       dt_idx (qa_lt _ hw).2⟩
-  · rw [bAnd_eq', Bool.and_eq_true, bIf_eq] at hp
+  · rw [Raw.Orb.bAnd_eq, Bool.and_eq_true, Raw.Orb.bIf_eq] at hp
     right
-    refine ⟨?_, beqT hp.1⟩
+    refine ⟨?_, Nat.eq_of_beq_eq_true hp.1⟩
     split at hp
     · rename_i h0
-      rw [memT_of_zero (Y := cjS j (HD.TP (QA h))) (mod_lt' _) (beqT h0), Bool.false_and]
-    · rw [memT_of_zero (Y := cjS j (HD.TP (QB h))) (mod_lt' _) (beqT hp.2), Bool.and_false]
+      rw [memT_of_zero (Y := cjS j (HD.TP (QA h))) (mod_lt' _) (Nat.eq_of_beq_eq_true h0), Bool.false_and]
+    · rw [memT_of_zero (Y := cjS j (HD.TP (QB h))) (mod_lt' _) (Nat.eq_of_beq_eq_true hp.2), Bool.and_false]
 
 theorem qrun' : orbRunK QW QPa QLa locSteps.size (2464 + 1) 0 1 = 2464 := by
   rw [locSteps_size]
-  exact beqT qrun
+  exact Nat.eq_of_beq_eq_true qrun
 
 theorem pforest : locPairForest DT (QA 0, QB 0) =
       ((List.range' 1 (2464 - 1)).map fun i => ((QA i, QB i), (QA (QPa i), QB (QPa i)), QLa i)) ∧
@@ -332,14 +335,14 @@ theorem pgo_of_tree : ∀ m k (seen : List (ℕ × ℕ)), k + m = 2464 → 1 ≤
 
 theorem pairChain : locPairChain DT A21112.DQ (wordR d4Gens locU0Word) = true := by
   have hr := qroot
-  rw [bAnd_eq', Bool.and_eq_true] at hr
-  have hu : wordR d4Gens locU0Word = unpackR 24 (HD.TP (QA 0)) := by rw [u0_eq, beqT hr.1]
-  have ht : t0R = unpackR 24 (HD.TP (QB 0)) := by rw [t0_eq, beqT hr.2]
+  rw [Raw.Orb.bAnd_eq, Bool.and_eq_true] at hr
+  have hu : wordR d4Gens locU0Word = unpackR 24 (HD.TP (QA 0)) := by rw [u0_eq, Nat.eq_of_beq_eq_true hr.1]
+  have ht : t0R = unpackR 24 (HD.TP (QB 0)) := by rw [t0_eq, Nat.eq_of_beq_eq_true hr.2]
   have h0 := qa_lt 0 (by norm_num)
   have i0 : DT.idx (wordR d4Gens locU0Word) = QA 0 := by rw [hu, dt_idx h0.1]
   have i1 : DT.idx t0R = QB 0 := by rw [ht, dt_idx h0.2]
   have hk := qk
-  rw [bAnd_eq', bAnd_eq', Bool.and_eq_true, Bool.and_eq_true] at hk
+  rw [Raw.Orb.bAnd_eq, Raw.Orb.bAnd_eq, Bool.and_eq_true, Bool.and_eq_true] at hk
   have hkl : QK 0 < 2464 := Nat.blt_eq.mp hk.1
   unfold locPairChain
   simp only [i0, i1, pforest.1, Bool.and_eq_true, decide_eq_true_eq, dt_size, beq_iff_eq]
@@ -358,17 +361,17 @@ theorem pairChain : locPairChain DT A21112.DQ (wordR d4Gens locU0Word) = true :=
     · have hl := qa_lt _ hkl
       simp only [Bool.and_eq_true, decide_eq_true_eq, beq_iff_eq, Bool.not_eq_true']
       refine ⟨⟨⟨hl.1, hl.2⟩, ?_⟩, ?_⟩
-      · rw [dt_el hl.1, beqT hk.2.1, L4234.z0_eq]
+      · rw [dt_el hl.1, Nat.eq_of_beq_eq_true hk.2.1, L4234.z0_eq]
       · rw [dt_el hl.2]
-        exact memQ_zero (H4240.t_lt _ hl.2) (beqT hk.2.2)
+        exact memQ_zero (H4240.t_lt _ hl.2) (Nat.eq_of_beq_eq_true hk.2.2)
 
 theorem fusion : locFusion CZ (CkG UCP UCPar UCLab 24) DT A21112.DQ = true := by
   unfold locFusion
   simp only [Bool.and_eq_true]
   refine ⟨⟨⟨⟨cw_ok, ?_⟩, fuse_all⟩, ?_⟩, pairChain⟩
-  · exact classTreeOK_of_K C21113.cg_size C21113.cg_eq (by rw [ku.2, u0_eq]) ku.1
+  · exact classTreeOK_of_K CFSG.LargeExtraspecial.S63.cGens_size C21113.cg_eq (by rw [ku.2, u0_eq]) ku.1
   · rw [t0_eq]
-    exact memQ_one (beqT t0Q)
+    exact memQ_one (Nat.eq_of_beq_eq_true t0Q)
 
 #kc_forall_tree vAll (fun b => CertificateChecks.KernelS63.PD.ch4237V b = true) 64
   CertificateChecks.KernelS63.PD.ch4237V
@@ -400,31 +403,8 @@ theorem qparts {i : ℕ} (hi : i < 512) :
       true) = true := by
   have h := q_all i hi
   unfold qK at h
-  simp only [bAnd_eq', Bool.and_eq_true] at h
+  simp only [Raw.Orb.bAnd_eq, Bool.and_eq_true] at h
   exact h
-
-theorem or2 (a b : Bool) : bIf(a, true, b) = (a || b) := by cases a <;> rfl
-
-theorem all_allN {n : ℕ} {f g : ℕ → Bool} (h : ∀ k < n, f k = g k) :
-    (List.range n).all f = allN n g := by
-  rw [Bool.eq_iff_iff, List.all_eq_true, MatL.allN_iff]
-  constructor
-  · intro hf k hk
-    rw [← h k hk]
-    exact hf k (List.mem_range.2 hk)
-  · intro hg k hk
-    have hk' := List.mem_range.1 hk
-    rw [h k hk']
-    exact hg k hk'
-
-theorem any_congr' {n : ℕ} {f g : ℕ → Bool} (h : ∀ k < n, f k = g k) :
-    (List.range n).any f = (List.range n).any g := by
-  rw [Bool.eq_iff_iff, List.any_eq_true, List.any_eq_true]
-  constructor
-  · rintro ⟨k, hk, e⟩
-    exact ⟨k, hk, (h k (List.mem_range.1 hk)) ▸ e⟩
-  · rintro ⟨k, hk, e⟩
-    exact ⟨k, hk, (h k (List.mem_range.1 hk)).symm ▸ e⟩
 
 theorem memT_one {Y : ℕ} (h : memS HD.TP HD.TS 4096 Y = 1) :
     memR DT.El DT.idx (unpackR 24 Y) = true := by
@@ -432,19 +412,17 @@ theorem memT_one {Y : ℕ} (h : memS HD.TP HD.TS 4096 Y = 1) :
   rw [dt_mem]
   exact List.any_eq_true.2 ⟨w, List.mem_range.2 hw, by rw [he]; exact eqM_self _⟩
 
-theorem q_el' {i : ℕ} (hi : i < 512) : A21112.DQ.El[i]! = unpackR 24 (AD.QP i) := A21112.q_el hi
-
 theorem qCheck0 : (allLt A21112.DQ.El.size fun i => (List.range qGens.size).all fun k =>
       mulR A21112.DQ.El[i]! qGens[k]! == mulR qGens[k]! A21112.DQ.El[i]! ||
         mulR A21112.DQ.El[i]! qGens[k]! == mulR z0R (mulR qGens[k]! A21112.DQ.El[i]!)) = true := by
   refine allLt_iff.2 fun i hi => ?_
   rw [dq_size] at hi
-  rw [A21112.qg_size, all_allN (g := fun k => bIf(cmP (AD.QP i) (AD.QG k), true,
+  rw [CFSG.LargeExtraspecial.S63.qGens_size, KernelJ2Vert.Split.all_range_eq (Q := fun k => bIf(cmP (AD.QP i) (AD.QG k), true,
       eqM (mw (AD.QP i) (AD.QG k)) (mw (ID.ZP 0) (mw (AD.QG k) (AD.QP i)))))]
   · exact (qparts hi).1
   · intro k hk
-    rw [q_el' hi, A21112.qg_eq k hk, L4234.z0_eq]
-    simp only [mulR_unpackR, beq_eq, or2]
+    rw [CertificateChecks.KernelS63.A21112.q_el hi, A21112.qg_eq k hk, L4234.z0_eq]
+    simp only [mulR_unpackR, CFSG.KC.D4QK.beq_eqM, CFSG.KC.B3M.mmBOr]
     rfl
 
 theorem qCheck1 : (allLt A21112.DQ.El.size fun i =>
@@ -452,7 +430,7 @@ theorem qCheck1 : (allLt A21112.DQ.El.size fun i =>
       mulR A21112.DQ.El[i]! A21112.DQ.El[i]! == z0R) = true := by
   refine allLt_iff.2 fun i hi => ?_
   rw [dq_size] at hi
-  rw [q_el' hi, L4234.z0_eq, oneR_eq, mulR_unpackR, beq_eq, beq_eq, ← or2]
+  rw [CertificateChecks.KernelS63.A21112.q_el hi, L4234.z0_eq, oneR_eq, mulR_unpackR, CFSG.KC.D4QK.beq_eqM, CFSG.KC.D4QK.beq_eqM, ← CFSG.KC.B3M.mmBOr]
   exact (qparts hi).2.1
 
 theorem qCheck2 : (allLt A21112.DQ.El.size fun i =>
@@ -461,13 +439,13 @@ theorem qCheck2 : (allLt A21112.DQ.El.size fun i =>
   refine allLt_iff.2 fun i hi => ?_
   rw [dq_size] at hi
   have h := (qparts hi).2.2.1
-  rw [A21112.qg_size, all_allN (g := fun k => cmP (AD.QP i) (AD.QG k)) fun k hk => by
-    rw [q_el' hi, A21112.qg_eq k hk, comm_eq]]
-  rw [q_el' hi, L4234.z0_eq, oneR_eq, beq_eq, beq_eq]
-  rw [bIf_eq] at h
+  rw [CFSG.LargeExtraspecial.S63.qGens_size, KernelJ2Vert.Split.all_range_eq (Q := fun k => cmP (AD.QP i) (AD.QG k)) fun k hk => by
+    rw [CertificateChecks.KernelS63.A21112.q_el hi, A21112.qg_eq k hk, comm_eq]]
+  rw [CertificateChecks.KernelS63.A21112.q_el hi, L4234.z0_eq, oneR_eq, CFSG.KC.D4QK.beq_eqM, CFSG.KC.D4QK.beq_eqM]
+  rw [Raw.Orb.bIf_eq] at h
   split at h
   · rename_i ha
-    rw [ha, ← or2]
+    rw [ha, ← CFSG.KC.B3M.mmBOr]
     exact h
   · rename_i ha
     simp only [Bool.not_eq_true] at ha
@@ -478,28 +456,28 @@ theorem qCheck3 : (List.range qGens.size).all (fun k => memR DT.El DT.idx qGens[
   refine List.all_eq_true.2 fun k hk => ?_
   have hk' : k < 8 := by
     have := List.mem_range.1 hk
-    rwa [A21112.qg_size] at this
+    rwa [CFSG.LargeExtraspecial.S63.qGens_size] at this
   rw [A21112.qg_eq k hk', unpackR_mod]
-  exact memT_one (beqT (MatL.allN_iff.1 qinT k hk'))
+  exact memT_one (Nat.eq_of_beq_eq_true (MatL.allN_iff.1 qinT k hk'))
 
 theorem qCheck4 : (allLt DT.El.size fun i => (List.range uGens.size).all fun k =>
     memR A21112.DQ.El A21112.DQ.idx
       (mulR (mulR DT.El[i]! uGens[k]!) (mulR DT.El[DT.inv[i]!]! uGens[k]!))) = true := by
   refine allLt_iff.2 fun i hi => ?_
   rw [dt_size] at hi
-  obtain ⟨e1, e2, -⟩ := inv_of_K H4240.ug_size H4240.ug_eq HD.repT invT hi
+  obtain ⟨e1, e2, -⟩ := inv_of_K CFSG.LargeExtraspecial.S63.uGens_size H4240.ug_eq HD.repT invT hi
   have h := tq_all i hi
   unfold tqK at h
   refine List.all_eq_true.2 fun k hk => ?_
   have hk' : k < 4 := by
     have := List.mem_range.1 hk
-    rwa [H4240.ug_size] at this
+    rwa [CFSG.LargeExtraspecial.S63.uGens_size] at this
   change memR A21112.DQ.El A21112.DQ.idx
     (mulR (mulR DT.El[i]! uGens[k]!) (mulR DT.El[(DkG HD.TP HD.TPar HD.TLab 4096).inv[i]!]!
       uGens[k]!)) = true
   rw [e1, dt_el hi, dt_el e2, H4240.ug_eq k hk', mulR_unpackR, mulR_unpackR, mulR_unpackR,
     unpackR_mod]
-  exact memQ_one (beqT (MatL.allN_iff.1 h k hk'))
+  exact memQ_one (Nat.eq_of_beq_eq_true (MatL.allN_iff.1 h k hk'))
 
 theorem qCheck5 : (allLt A21112.DQ.El.size fun i =>
     !(locIsInv A21112.DQ.El[i]!) || memR CZ.T CZ.idx A21112.DQ.El[i]! ||
@@ -509,20 +487,20 @@ theorem qCheck5 : (allLt A21112.DQ.El.size fun i =>
   refine allLt_iff.2 fun i hi => ?_
   rw [dq_size] at hi
   have h := (qparts hi).2.2.2
-  rw [H4240.ug_size, any_congr' (g := fun k => !eqM (sqU k (AD.QP i)) idP &&
+  rw [CFSG.LargeExtraspecial.S63.uGens_size, any_congr' (g := fun k => !eqM (sqU k (AD.QP i)) idP &&
       !eqM (sqU k (AD.QP i)) (ID.ZP 0)) fun k hk => by
-    rw [q_el' hi, H4240.ug_eq k hk, L4234.z0_eq, oneR_eq]
-    simp only [mulR_unpackR, beq_eq]
+    rw [CertificateChecks.KernelS63.A21112.q_el hi, H4240.ug_eq k hk, L4234.z0_eq, oneR_eq]
+    simp only [mulR_unpackR, CFSG.KC.D4QK.beq_eqM]
     rfl]
-  rw [q_el' hi, isInv_eq]
-  rw [bIf_eq] at h
+  rw [CertificateChecks.KernelS63.A21112.q_el hi, isInv_eq]
+  rw [Raw.Orb.bIf_eq] at h
   split at h
   · rename_i hv
     rw [hv, Bool.not_true, Bool.false_or]
-    rw [bIf_eq] at h
+    rw [Raw.Orb.bIf_eq] at h
     split at h
     · rename_i hm
-      rw [cz_mem_one (beqT hm), Bool.true_or]
+      rw [cz_mem_one (Nat.eq_of_beq_eq_true hm), Bool.true_or]
     · rw [h, Bool.or_true]
   · rename_i hv
     simp only [Bool.not_eq_true] at hv
@@ -558,23 +536,18 @@ theorem forIn_list_none {α : Type} {f : ℕ → Option α × Unit → Id (ForIn
     rw [List.range'_succ, List.forIn_cons, hp a le_rfl (by omega)]
     exact ih (a + 1) fun i hi1 hi2 => hp i (by omega) (by omega)
 
-theorem range_list {β : Type} (n : ℕ) (b : β) (f : ℕ → β → Id (ForInStep β)) :
-    forIn (m := Id) [:n] b f = forIn (m := Id) (List.range' 0 n) b f := by
-  simp only [Std.Legacy.Range.forIn_eq_forIn_range', Std.Legacy.Range.size, Nat.sub_zero,
-    Nat.add_sub_cancel, Nat.div_one]
-
 theorem forIn_first {α : Type} {n k : ℕ} {r : α}
     {f : ℕ → Option α × Unit → Id (ForInStep (Option α × Unit))}
     (hp : ∀ i < k, f i (none, ()) = ForInStep.yield (none, ())) (hk : k < n)
     (hkr : f k (none, ()) = ForInStep.done (some r, ())) :
     forIn (m := Id) [:n] (none, ()) f = (some r, ()) := by
-  rw [range_list]
+  rw [CFSG.forIn_rngS]
   exact forIn_list_first hkr n 0 (Nat.zero_le _) (by omega) fun i _ hi => hp i hi
 
 theorem forIn_none {α : Type} {n : ℕ} {f : ℕ → Option α × Unit → Id (ForInStep (Option α × Unit))}
     (hp : ∀ i < n, f i (none, ()) = ForInStep.yield (none, ())) :
     forIn (m := Id) [:n] (none, ()) f = (none, ()) := by
-  rw [range_list]
+  rw [CFSG.forIn_rngS]
   exact forIn_list_none n 0 fun i _ hi => hp i (by omega)
 
 theorem pw_parts : Nat.blt pwV 512 = true ∧ Nat.blt pwA 512 = true ∧ Nat.blt pwB 512 = true ∧
@@ -586,23 +559,21 @@ theorem pw_parts : Nat.blt pwV 512 = true ∧ Nat.blt pwA 512 = true ∧ Nat.blt
     pwT pwA pwB = true := by
   have h := pw
   unfold pwK at h
-  simp only [bAnd_eq', Bool.and_eq_true] at h
+  simp only [Raw.Orb.bAnd_eq, Bool.and_eq_true] at h
   exact h
-
-theorem qp_lt : ∀ i < 512, AD.QP i < 2 ^ 576 := H4240.q_lt
 
 theorem test_eq {ia ib : ℕ} (ha : ia < 512) (hb : ib < 512) (hv : pwV < 512) :
     (locComm A21112.DQ.El[ib]! A21112.DQ.El[pwV]! &&
       mulR A21112.DQ.El[ia]! A21112.DQ.El[ib]! ==
         mulR z0R (mulR A21112.DQ.El[ib]! A21112.DQ.El[ia]!)) = pwT ia ib := by
-  rw [q_el' ha, q_el' hb, q_el' hv, comm_eq, L4234.z0_eq, mulR_unpackR, mulR_unpackR,
-    mulR_unpackR, beq_eq, pwT, bAnd_eq']
+  rw [CertificateChecks.KernelS63.A21112.q_el ha, CertificateChecks.KernelS63.A21112.q_el hb, CertificateChecks.KernelS63.A21112.q_el hv, comm_eq, L4234.z0_eq, mulR_unpackR, mulR_unpackR,
+    mulR_unpackR, CFSG.KC.D4QK.beq_eqM, pwT, Raw.Orb.bAnd_eq]
   rfl
 
 theorem cond_eq {iv : ℕ} (hi : iv < 512) :
     (locIsInv A21112.DQ.El[iv]! && !memR CZ.T CZ.idx A21112.DQ.El[iv]!) =
       (PD.invK (AD.QP iv) && !memR CZ.T CZ.idx (unpackR 24 (AD.QP iv))) := by
-  rw [q_el' hi, isInv_eq]
+  rw [CertificateChecks.KernelS63.A21112.q_el hi, isInv_eq]
 
 theorem pw_eq : locPairWit CZ A21112.DQ = (pwV, pwA, pwB) := by
   obtain ⟨b1, b2, b3, p4, p5, p6, p7, p8, p9⟩ := pw_parts
@@ -617,10 +588,10 @@ theorem pw_eq : locPairWit CZ A21112.DQ = (pwV, pwA, pwB) := by
     have h := MatL.allN_iff.1 p4 i hi
     dsimp only
     rw [cond_eq (by omega)]
-    rw [bIf_eq] at h
+    rw [Raw.Orb.bIf_eq] at h
     split at h
     · rename_i hi'
-      rw [hi', cz_mem_one (beqT h)]
+      rw [hi', cz_mem_one (Nat.eq_of_beq_eq_true h)]
       rfl
     · rename_i hi'
       simp only [Bool.not_eq_true] at hi'
@@ -629,26 +600,26 @@ theorem pw_eq : locPairWit CZ A21112.DQ = (pwV, pwA, pwB) := by
   · dsimp only
     have hc : (locIsInv A21112.DQ.El[pwV]! && !memR CZ.T CZ.idx A21112.DQ.El[pwV]!) = true := by
       unfold pwI at p5
-      rw [bAnd_eq', Bool.and_eq_true] at p5
-      rw [cond_eq hv, p5.1, cz_mem_zero (qp_lt _ hv) (beqT p5.2)]
+      rw [Raw.Orb.bAnd_eq, Bool.and_eq_true] at p5
+      rw [cond_eq hv, p5.1, cz_mem_zero (CertificateChecks.KernelS63.H4240.q_lt _ hv) (Nat.eq_of_beq_eq_true p5.2)]
       rfl
     rw [ite_eq_left hc]
     rw [forIn_first (k := pwA) (r := (pwV, pwA, pwB)) ?_ ha ?_]
     · rfl
     · intro i hi
       have h := MatL.allN_iff.1 p6 i hi
-      rw [bIf_eq] at h
+      rw [Raw.Orb.bIf_eq] at h
       have hi5 : i < 512 := by omega
       split at h
       · rename_i hcm
         have hcm' : locComm A21112.DQ.El[i]! A21112.DQ.El[pwV]! = true := by
-          rw [q_el' hi5, q_el' hv, comm_eq]
+          rw [CertificateChecks.KernelS63.A21112.q_el hi5, CertificateChecks.KernelS63.A21112.q_el hv, comm_eq]
           exact hcm
         rw [ite_eq_left hcm', forIn_none]
         · rfl
         · intro j hj
           have hj' := MatL.allN_iff.1 h j hj
-          rw [bIf_eq] at hj'
+          rw [Raw.Orb.bIf_eq] at hj'
           split at hj'
           · exact absurd hj' Bool.false_ne_true
           · rename_i ht
@@ -657,19 +628,19 @@ theorem pw_eq : locPairWit CZ A21112.DQ = (pwV, pwA, pwB) := by
             rfl
       · rename_i hcm
         have hcm' : locComm A21112.DQ.El[i]! A21112.DQ.El[pwV]! = false := by
-          rw [q_el' hi5, q_el' hv, comm_eq]
+          rw [CertificateChecks.KernelS63.A21112.q_el hi5, CertificateChecks.KernelS63.A21112.q_el hv, comm_eq]
           simpa using hcm
         rw [hcm']
         rfl
     · have hcm' : locComm A21112.DQ.El[pwA]! A21112.DQ.El[pwV]! = true := by
-        rw [q_el' ha, q_el' hv, comm_eq]
+        rw [CertificateChecks.KernelS63.A21112.q_el ha, CertificateChecks.KernelS63.A21112.q_el hv, comm_eq]
         exact p7
       rw [ite_eq_left hcm']
       rw [forIn_first (k := pwB) (r := (pwV, pwA, pwB)) ?_ hb ?_]
       · rfl
       · intro j hj
         have hj' := MatL.allN_iff.1 p8 j hj
-        rw [bIf_eq] at hj'
+        rw [Raw.Orb.bIf_eq] at hj'
         split at hj'
         · exact absurd hj' Bool.false_ne_true
         · rename_i ht
@@ -686,27 +657,27 @@ theorem qCheck6 : locPairWitOK CZ A21112.DQ (locPairWit CZ A21112.DQ) = true := 
   have hb : pwB < 512 := Nat.blt_eq.mp b3
   rw [pw_eq]
   unfold locPairWitOK pwI at *
-  rw [bAnd_eq', Bool.and_eq_true] at p5
+  rw [Raw.Orb.bAnd_eq, Bool.and_eq_true] at p5
   unfold pwT at p9
-  rw [bAnd_eq', Bool.and_eq_true] at p9
+  rw [Raw.Orb.bAnd_eq, Bool.and_eq_true] at p9
   simp only [Bool.and_eq_true, decide_eq_true_eq, dq_size]
   refine ⟨⟨⟨⟨⟨⟨⟨hv, ha⟩, hb⟩, ?_⟩, ?_⟩, ?_⟩, ?_⟩, ?_⟩
-  · rw [q_el' hv, isInv_eq]
+  · rw [CertificateChecks.KernelS63.A21112.q_el hv, isInv_eq]
     exact p5.1
-  · rw [q_el' hv, cz_mem_zero (qp_lt _ hv) (beqT p5.2)]
+  · rw [CertificateChecks.KernelS63.A21112.q_el hv, cz_mem_zero (CertificateChecks.KernelS63.H4240.q_lt _ hv) (Nat.eq_of_beq_eq_true p5.2)]
     rfl
-  · rw [q_el' ha, q_el' hv, comm_eq]
+  · rw [CertificateChecks.KernelS63.A21112.q_el ha, CertificateChecks.KernelS63.A21112.q_el hv, comm_eq]
     exact p7
-  · rw [q_el' hb, q_el' hv, comm_eq]
+  · rw [CertificateChecks.KernelS63.A21112.q_el hb, CertificateChecks.KernelS63.A21112.q_el hv, comm_eq]
     exact p9.1
-  · rw [q_el' ha, q_el' hb, L4234.z0_eq, mulR_unpackR, mulR_unpackR, mulR_unpackR, beq_eq]
+  · rw [CertificateChecks.KernelS63.A21112.q_el ha, CertificateChecks.KernelS63.A21112.q_el hb, L4234.z0_eq, mulR_unpackR, mulR_unpackR, mulR_unpackR, CFSG.KC.D4QK.beq_eqM]
     exact p9.2
 
 theorem qCheck : locQCheck CZ DT A21112.DQ = true := by
   unfold locQCheck
   simp only [Bool.and_eq_true]
-  exact ⟨⟨⟨⟨⟨⟨⟨⟨⟨A21112.gens_q, ok_of_K A21112.qg_size A21112.qg_eq AD.repQ AD.closQ⟩,
-    invOK_of_K H4240.ug_size H4240.ug_eq HD.repT invT⟩, qCheck0⟩, qCheck1⟩, qCheck2⟩, qCheck3⟩,
+  exact ⟨⟨⟨⟨⟨⟨⟨⟨⟨A21112.gens_q, ok_of_K CFSG.LargeExtraspecial.S63.qGens_size A21112.qg_eq AD.repQ AD.closQ⟩,
+    invOK_of_K CFSG.LargeExtraspecial.S63.uGens_size H4240.ug_eq HD.repT invT⟩, qCheck0⟩, qCheck1⟩, qCheck2⟩, qCheck3⟩,
     qCheck4⟩, qCheck5⟩, qCheck6⟩
 
 theorem cz_ok : CZ.ok d4Gens z0R 819 = true := by

@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.OddStandard.ChengHeldExcl2Q
 public import CFSG.LocalAnalysis.OddStandard.ChengHeldExcl2Cent
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -77,7 +78,7 @@ theorem exists_order_seven (hqπ : IsConj d.q K.c.pi) :
   have hsurj := K.c.surjective_normalizerMonoidHom_of_isConj K.hα K.h K.hP K.hQ K.hS2 K.hc
     K.g_norm K.g_act hqπ
   have hV2 : ∀ v : ↥K.c.V, v * v = 1 := fun v => Subtype.ext (K.sf.V_sq v v.2)
-  have hA : Nat.card (MulAut ↥K.c.V) = 168 := card_mulAut_elemAb8 K.sf.card_V hV2
+  have hA : Nat.card (MulAut ↥K.c.V) = 168 := GL32Aux.card_mulAut_aux K.sf.card_V hV2
   obtain ⟨σ, hσ⟩ := exists_prime_orderOf_dvd_card' (G := MulAut ↥K.c.V) 7 (by rw [hA]; norm_num)
   obtain ⟨n₁, hn₁⟩ := hsurj σ
   obtain ⟨c, hcC, hn₂N, hn₂P⟩ := K.exists_mul_mem_normalizer_P n₁.2
@@ -112,7 +113,7 @@ theorem no_fixed_of_order_seven {n : G} (hn : n ∈ normalizer (K.c.V : Set G))
   have hv1' : (⟨v, hv⟩ : ↥K.c.V) ≠ 1 := fun h => hv1 (congrArg Subtype.val h)
   have hfix : ρ ⟨n, hn⟩ ⟨v, hv⟩ = ⟨v, hv⟩ := by
     apply Subtype.ext
-    rw [hρ, Sec2Aux.normalizerMonoidHom_coe]
+    rw [hρ, normalizerMonoidHom_val]
     exact hnv
   exact no_fixed_of_orderOf_seven K.sf.card_V hord hv1' hfix
 
@@ -133,7 +134,7 @@ theorem exists_pow_conj_of_order_seven {n : G} (hn : n ∈ normalizer (K.c.V : S
     rw [hc, map_pow]
   rw [h2] at h1
   have h3 := congrArg Subtype.val h1
-  rw [hρ, Sec2Aux.normalizerMonoidHom_coe] at h3
+  rw [hρ, normalizerMonoidHom_val] at h3
   simpa using h3
 
 theorem exists_fixed_involution (hqπ : IsConj d.q K.c.pi)

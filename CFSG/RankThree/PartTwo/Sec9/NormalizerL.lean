@@ -4,6 +4,17 @@ public import CFSG.RankThree.PartTwo.Sec9.Hyp92Never
 public import CFSG.RankThree.PartTwo.KFacts.K71Item93b
 public import CFSG.RankThree.PartTwo.KFacts.K72SLPiElems
 public import CFSG.RankThree.PartTwo.Sec8.TransferExtremal
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
+import CFSG.Mathlib.GroupTheory.GroupAction.ConjAct
+import CFSG.Mathlib.GroupTheory.QuotientGroup.Defs
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.Topology.EMetricSpace.PairReduction
+import CFSG.Shared.GroupTheory.ElemAbelianClosure
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Shared.Mathlib.GroupTheory.PGroup_2
 
 public section
 
@@ -16,52 +27,17 @@ section General
 
 variable {G : Type} [Group G]
 
-theorem isElemAbelian_zpowers {x : G} (hx : x ^ 3 = 1) :
-    CFSG.Assembly.IsElemAbelian 3 (Subgroup.zpowers x) := CFSG.Open.isElemAbelian_zpowers hx
-
 theorem exists_mul_of_mem_sup {H K : Subgroup G} (hKN : K ≤ Subgroup.normalizer (H : Set G))
     {z : G} (hz : z ∈ H ⊔ K) : ∃ y ∈ K, ∃ x ∈ H, y * x = z := by
   rw [sup_comm, ← SetLike.mem_coe, Subgroup.coe_mul_of_left_le_normalizer_right K H hKN] at hz
   obtain ⟨y, hy, x, hx, rfl⟩ := hz
   exact ⟨y, hy, x, hx, rfl⟩
 
-theorem isElemAbelian_sup {H K : Subgroup G} (hH : CFSG.Assembly.IsElemAbelian 3 H)
-    (hK : CFSG.Assembly.IsElemAbelian 3 K) (hHK : ∀ x ∈ H, ∀ y ∈ K, x * y = y * x) :
-    CFSG.Assembly.IsElemAbelian 3 (H ⊔ K) := CFSG.Open.IsElemAbelian.sup_of_commute hH hK hHK
-
-theorem mem_zpowers_of_mem_zpowers_of_ne_one {x y : G} (hx3 : x ^ 3 = 1)
-    (hy : y ∈ Subgroup.zpowers x) (hy1 : y ≠ 1) : x ∈ Subgroup.zpowers y := by
-  obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.mp hy
-  have hx3' : x ^ (3 : ℤ) = 1 := by exact_mod_cast hx3
-  rw [zpow_eq_zpow_emod k hx3'] at hy1 ⊢
-  have hk : k % 3 = 0 ∨ k % 3 = 1 ∨ k % 3 = 2 := by omega
-  rcases hk with hk | hk | hk <;> rw [hk] at hy1 ⊢
-  · exact absurd (zpow_zero x) hy1
-  · rw [zpow_one]
-    exact Subgroup.mem_zpowers x
-  · have h1 : x = (x ^ (2 : ℤ)) ^ (2 : ℤ) := by
-      rw [← zpow_mul, show (2 : ℤ) * 2 = 1 + 3 by norm_num, zpow_add, hx3', mul_one, zpow_one]
-    have h2 : (x ^ (2 : ℤ)) ^ (2 : ℤ) ∈ Subgroup.zpowers (x ^ (2 : ℤ)) :=
-      Subgroup.zpow_mem_zpowers _ 2
-    rwa [← h1] at h2
-
-theorem disjoint_zpowers_of_not_mem {H : Subgroup G} {x : G} (hx3 : x ^ 3 = 1) (hxH : x ∉ H) :
-    Disjoint H (Subgroup.zpowers x) := by
-  rw [Subgroup.disjoint_def]
-  intro y hyH hyx
-  by_contra hy1
-  exact hxH (Subgroup.zpowers_le.mpr hyH (mem_zpowers_of_mem_zpowers_of_ne_one hx3 hyx hy1))
-
 theorem pow_six_mod_nine {m : ℕ} (hm : ¬ 3 ∣ m) : m ^ 6 % 9 = 1 := by
   have h : ∀ r < 9, ¬ 3 ∣ r → r ^ 6 % 9 = 1 := by decide
   rw [Nat.pow_mod]
   exact h _ (Nat.mod_lt _ (by norm_num))
     (fun h3 => hm ((Nat.dvd_mod_iff (by norm_num : 3 ∣ 9)).mp h3))
-
-theorem pow_two_mod_three {m : ℕ} (hm : ¬ 3 ∣ m) : m ^ 2 % 3 = 1 := by
-  have h : ∀ r < 3, ¬ 3 ∣ r → r ^ 2 % 3 = 1 := by decide
-  rw [Nat.pow_mod]
-  exact h _ (Nat.mod_lt _ (by norm_num)) (fun h3 => hm ((Nat.dvd_mod_iff dvd_rfl).mp h3))
 
 theorem exists_odd_pow_two_pow_eq_one [Finite G] (x : G) :
     ∃ q s : ℕ, Odd q ∧ (x ^ q) ^ 2 ^ s = 1 := by
@@ -90,20 +66,6 @@ theorem exists_commute_of_mk_commute {C : Type*} [Group C] [Finite C] {P : Subgr
   calc p * y' = p * y' * p⁻¹ * p := by group
     _ = y' * p := by rw [h1]
 
-
-theorem isPGroup_zpowers_of_pow {p k : ℕ} {x : G} (h : x ^ p ^ k = 1) :
-    IsPGroup p (Subgroup.zpowers x) := by
-  intro y
-  refine ⟨k, Subtype.ext ?_⟩
-  obtain ⟨i, hi⟩ := Subgroup.mem_zpowers_iff.mp y.2
-  rw [Subgroup.coe_pow, ← hi, Subgroup.coe_one, ← zpow_natCast, ← zpow_mul, mul_comm, zpow_mul,
-    zpow_natCast, h, one_zpow]
-
-theorem mk_commute_iff {C : Type*} [Group C] (N : Subgroup C) [N.Normal] (x y : C) :
-    (x : C ⧸ N) * (y : C ⧸ N) = (y : C ⧸ N) * (x : C ⧸ N) ↔ x * y * x⁻¹ * y⁻¹ ∈ N := by
-  rw [← QuotientGroup.eq_one_iff, QuotientGroup.mk_mul, QuotientGroup.mk_mul, QuotientGroup.mk_mul,
-    QuotientGroup.mk_inv, QuotientGroup.mk_inv, ← commutatorElement_def,
-    commutatorElement_eq_one_iff_mul_comm]
 
 end General
 
@@ -139,7 +101,7 @@ theorem Hyp92.false_of_map_conj_ne (h : Hyp92 G A c L a R n) (hcL : c ∈ L)
   have hL'c : L' ∈ thetaComponentsAt 3 c := by
     have h1 := map_mem_thetaComponentsAt (MulAut.conj g) h.mem_thetaComponentsAt
     rw [thetaComponentsAt_eq_thetaComponentsIn,
-      Sec10.centralizer_singleton_eq_of_zpowers_eq hzc] at h1
+      centralizer_singleton_eq_of_zpowers_eq hzc] at h1
     exact h1
   have hL'C : L' ≤ C := Sec6.le_centralizer_of_mem_thetaComponentsAt hL'c
   have hcomm : ∀ x ∈ L, ∀ y ∈ L', x * y * x⁻¹ * y⁻¹ ∈ Θ := fun x hx y hy =>
@@ -156,7 +118,7 @@ theorem Hyp92.false_of_map_conj_ne (h : Hyp92 G A c L a R n) (hcL : c ∈ L)
       ((⟨x, hLC hx⟩ : C) : C ⧸ θC) * ((⟨y, hL'C hy⟩ : C) : C ⧸ θC) =
         ((⟨y, hL'C hy⟩ : C) : C ⧸ θC) * ((⟨x, hLC hx⟩ : C) : C ⧸ θC) := by
     intro x hx y hy
-    rw [mk_commute_iff, ← hmemΘ]
+    rw [mk_comm_iff, ← hmemΘ]
     exact hcomm x hx y hy
   have hcen : ∀ (x : G) (hx : x ∈ L) (y : G) (hy : y ∈ L'),
       ((⟨x, hLC hx⟩ : C) : C ⧸ θC) = ((⟨y, hL'C hy⟩ : C) : C ⧸ θC) →
@@ -167,7 +129,7 @@ theorem Hyp92.false_of_map_conj_ne (h : Hyp92 G A c L a R n) (hcL : c ∈ L)
     obtain ⟨l, rfl⟩ := QuotientGroup.mk'_surjective (aschbacherSolvableCore 3 L) z
     have h1 := hQ l l.2 y hy
     rw [← hxy] at h1
-    rw [mk_commute_iff, ← hmemΘ] at h1
+    rw [mk_comm_iff, ← hmemΘ] at h1
     have h2 : (l : G) * x * (l : G)⁻¹ * x⁻¹ ∈ inSubgroup (aschbacherSolvableCore 3) L := by
       rw [hθL]
       exact ⟨L.mul_mem (L.mul_mem (L.mul_mem l.2 hx) (L.inv_mem l.2)) (L.inv_mem hx), h1⟩
@@ -186,8 +148,8 @@ theorem Hyp92.false_of_map_conj_ne (h : Hyp92 G A c L a R n) (hcL : c ∈ L)
   have hvb9 : vb ^ 3 ^ 2 = 1 := by
     rw [show 3 ^ 2 = 3 * 3 by norm_num, pow_mul, hvb3, hcbar3]
   have hY3 : IsPGroup 3 ↥(Subgroup.zpowers ub ⊔ Subgroup.zpowers vb) :=
-    IsPGroup.to_sup_of_normal_right' (isPGroup_zpowers_of_pow (k := 1) (by simpa using hub3))
-      (isPGroup_zpowers_of_pow hvb9)
+    IsPGroup.to_sup_of_normal_right' (AGLEmbedding.isPGroup_zpowers_of_pow_eq_one (k := 1) (by simpa using hub3))
+      (AGLEmbedding.isPGroup_zpowers_of_pow_eq_one hvb9)
       (Subgroup.zpowers_le.mpr (Subgroup.centralizer_le_normalizer _
         (Subgroup.mem_centralizer_iff.mpr fun w hw => by
           obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.mp hw
@@ -232,7 +194,7 @@ theorem Hyp92.false_of_map_conj_ne (h : Hyp92 G A c L a R n) (hcL : c ∈ L)
       rw [hc'.mul_pow, ← pow_mul, show 3 * 3 ^ (k + 1) = 3 ^ k * 9 by ring, pow_mul, hyk,
         one_pow, one_mul, inv_pow, show 3 ^ (k + 1) = 3 * 3 ^ k by ring, pow_mul, hcL3, one_pow,
         inv_one]
-    have h3 := KFacts.eq_one_of_mem_aschbacherSolvableCore_of_pow h1 h2
+    have h3 := Sec11.eq_one_of_mem_theta_of_pow_eq_one h1 h2
     have h4 : y ^ 3 = ⟨c, hcL⟩ := mul_inv_eq_one.mp h3
     simpa using congrArg Subtype.val h4
   have hind' : ∀ i j : ℕ, π x ^ i * π y ^ j ∈ Subgroup.center (L ⧸ aschbacherSolvableCore 3 L) →
@@ -296,7 +258,7 @@ theorem Hyp92.false_of_map_conj_ne (h : Hyp92 G A c L a R n) (hcL : c ∈ L)
       apply h.ne_one
       calc c = g⁻¹ * (g * c * g⁻¹) * g := by group
         _ = 1 := by rw [h4]; group
-    exact Subgroup.zpowers_le.mpr h1 (mem_zpowers_of_mem_zpowers_of_ne_one hc3 h2 h3)
+    exact Subgroup.zpowers_le.mpr h1 (mem_zpowers_of_mem_zpowers_ne_one hc3 h2 h3)
   have hm3 : ¬ 3 ∣ Nat.card θC :=
     (solvable_prime_complement_core_characterization (H := C) Nat.prime_three).2.2.1
   set m := Nat.card θC with hm
@@ -340,7 +302,7 @@ theorem Hyp92.false_of_map_conj_ne (h : Hyp92 G A c L a R n) (hcL : c ∈ L)
         ((hcentC vt lam).pow_left 3).inv_right
       rw [pow_one, hc'.mul_pow, ← pow_mul, show 3 * 3 = 9 from rfl, hvt9, one_mul, inv_pow, hc3C,
         inv_one]
-    exact mul_inv_eq_one.mp (KFacts.eq_one_of_mem_aschbacherSolvableCore_of_pow h1 h2)
+    exact mul_inv_eq_one.mp (Sec11.eq_one_of_mem_theta_of_pow_eq_one h1 h2)
   have hvtE : ∀ p ∈ E₀, p * (vt : G) = (vt : G) * p := by
     intro p hp
     have h1 : (⟨p, hLC (hE₀L hp)⟩ : C) * v₁ = v₁ * ⟨p, hLC (hE₀L hp)⟩ :=
@@ -350,7 +312,7 @@ theorem Hyp92.false_of_map_conj_ne (h : Hyp92 G A c L a R n) (hcL : c ∈ L)
       exact (Commute.pow_right h1 _).eq
     exact congrArg Subtype.val h2
   have hvtP : IsPGroup 3 (Subgroup.zpowers vt) :=
-    isPGroup_zpowers_of_pow (k := 2) (by rw [show 3 ^ 2 = 9 by norm_num]; exact hvt9)
+    AGLEmbedding.isPGroup_zpowers_of_pow_eq_one (k := 2) (by rw [show 3 ^ 2 = 9 by norm_num]; exact hvt9)
   have hP₁N : E₀.subgroupOf C ≤ Subgroup.normalizer (Subgroup.zpowers vt : Set C) := fun p hp =>
     Subgroup.centralizer_le_normalizer _ (Subgroup.mem_centralizer_iff.mpr fun w hw => by
       obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.mp hw
@@ -377,7 +339,7 @@ theorem Hyp92.false_of_map_conj_ne (h : Hyp92 G A c L a R n) (hcL : c ∈ L)
   set ut := u₁ ^ (m ^ 2) with hut
   have hutq : (ut : C ⧸ θC) = (u'C : C ⧸ θC) := by
     rw [hut, QuotientGroup.mk_pow, hu₁q, ← QuotientGroup.mk_pow, pow_eq_pow_mod (m ^ 2) hu'C3,
-      pow_two_mod_three hm3, pow_one]
+      sq_mod_three hm3, pow_one]
   have hut3 : ut ^ 3 = 1 := by
     have h1 : u₁ ^ 3 ∈ θC := by
       rw [← QuotientGroup.eq_one_iff, QuotientGroup.mk_pow, hu₁q, ← QuotientGroup.mk_pow, hu'C3,
@@ -429,7 +391,7 @@ theorem Hyp92.false_of_map_conj_ne (h : Hyp92 G A c L a R n) (hcL : c ∈ L)
   set E₁ := Subgroup.zpowers c ⊔ Subgroup.zpowers (ut : G) with hE₁
   set E := E₁ ⊔ Subgroup.zpowers w with hE
   have hE₁el : CFSG.Assembly.IsElemAbelian 3 E₁ :=
-    isElemAbelian_sup (isElemAbelian_zpowers hc3) (isElemAbelian_zpowers hut3G)
+    QuasithinUnique.DoubleA3.isElemAbelian_three_sup_of_commute (HardMathSupport.Solomon.LocalBalance.Lemma27Ns.j_isElemAbelian_zpowers hc3) (HardMathSupport.Solomon.LocalBalance.Lemma27Ns.j_isElemAbelian_zpowers hut3G)
       (fun a' ha b hb => by
         obtain ⟨i, rfl⟩ := Subgroup.mem_zpowers_iff.mp ha
         obtain ⟨j, rfl⟩ := Subgroup.mem_zpowers_iff.mp hb
@@ -441,10 +403,10 @@ theorem Hyp92.false_of_map_conj_ne (h : Hyp92 G A c L a R n) (hcL : c ∈ L)
     · exact (hcw.symm.zpow_left j).eq
     · exact (hutw.symm.zpow_left j).eq
   have hEel : CFSG.Assembly.IsElemAbelian 3 E :=
-    isElemAbelian_sup hE₁el (isElemAbelian_zpowers hw3) (fun a' ha b hb =>
+    QuasithinUnique.DoubleA3.isElemAbelian_three_sup_of_commute hE₁el (HardMathSupport.Solomon.LocalBalance.Lemma27Ns.j_isElemAbelian_zpowers hw3) (fun a' ha b hb =>
       ((Subgroup.mem_centralizer_iff.mp (hE₁cw ha)) b hb).symm)
   have hutN : Subgroup.zpowers (ut : G) ≤ Subgroup.normalizer (Subgroup.zpowers c : Set G) :=
-    Subgroup.zpowers_le.mpr (Sec10.mem_normalizer_zpowers_of_conj_mem (by
+    Subgroup.zpowers_le.mpr (mem_normalizer_zpowers (by
       rw [hCc _ hutC, mul_inv_cancel_right]
       exact Subgroup.mem_zpowers c))
   have hwN : Subgroup.zpowers w ≤ Subgroup.normalizer (E₁ : Set G) :=
@@ -452,7 +414,7 @@ theorem Hyp92.false_of_map_conj_ne (h : Hyp92 G A c L a R n) (hcL : c ∈ L)
       (Subgroup.mem_centralizer_iff.mpr fun e he =>
         ((Subgroup.mem_centralizer_iff.mp (hE₁cw he)) w (Subgroup.mem_zpowers w)).symm))
   have hgC : g ∈ Subgroup.normalizer (C : Set G) := by
-    apply Sec11.mem_normalizer_of_forall_conj_mem
+    apply uc611_fus_mem_normalizer_of_conj_le
     intro z hz
     rw [Subgroup.mem_centralizer_singleton_iff]
     have h1 : z * c ^ lam = c ^ lam * z := (Commute.zpow_right (hCc z hz) lam).eq
@@ -505,7 +467,7 @@ theorem Hyp92.false_of_map_conj_ne (h : Hyp92 G A c L a R n) (hcL : c ∈ L)
   have hutO : orderOf (ut : G) = 3 := orderOf_eq_prime hut3G hut1
   have hE₁card : Nat.card E₁ = 9 := by
     rw [hE₁, GorensteinWalter.card_sup_eq_mul_of_disjoint_of_le_normalizer _ _ hutN
-      (disjoint_zpowers_of_not_mem hut3G hutc), Nat.card_zpowers, Nat.card_zpowers, hco, hutO]
+      (CFSG.disjoint_zpowers_of_not_mem hut3G hutc), Nat.card_zpowers, Nat.card_zpowers, hco, hutO]
   set A' : Subgroup (C ⧸ θC) := (L'.subgroupOf C).map (QuotientGroup.mk' θC) with hA'
   have hA'mem : ∀ (z : G) (hz : z ∈ L'), ((⟨z, hL'C hz⟩ : C) : C ⧸ θC) ∈ A' :=
     fun z hz => ⟨⟨z, hL'C hz⟩, Subgroup.mem_subgroupOf.mpr hz, rfl⟩
@@ -547,7 +509,7 @@ theorem Hyp92.false_of_map_conj_ne (h : Hyp92 G A c L a R n) (hcL : c ∈ L)
   have hwO : orderOf w = 3 := orderOf_eq_prime hw3 hw1
   have hEcard : Nat.card E = 27 := by
     rw [hE, GorensteinWalter.card_sup_eq_mul_of_disjoint_of_le_normalizer _ _ hwN
-      (disjoint_zpowers_of_not_mem hw3 hwE₁), hE₁card, Nat.card_zpowers, hwO]
+      (CFSG.disjoint_zpowers_of_not_mem hw3 hwE₁), hE₁card, Nat.card_zpowers, hwO]
   have hEC : E ≤ C := sup_le (sup_le (Subgroup.zpowers_le.mpr hcC) (Subgroup.zpowers_le.mpr hutC))
     (Subgroup.zpowers_le.mpr hwC)
   have hwCe : (⟨w, hwC⟩ : C) = vt * (⟨v₀, hLC hv₀L⟩ : C)⁻¹ := Subtype.ext rfl
@@ -604,7 +566,7 @@ theorem Hyp92.false_of_map_conj_ne (h : Hyp92 G A c L a R n) (hcL : c ∈ L)
   have ht₄2 : (t₄ : G) ^ 2 ^ s' = 1 := by
     have h1 := congrArg Subtype.val ht₃s
     simpa [ht₄] using h1
-  have hU2 : IsPGroup 2 (Subgroup.zpowers (t₄ : G)) := isPGroup_zpowers_of_pow ht₄2
+  have hU2 : IsPGroup 2 (Subgroup.zpowers (t₄ : G)) := AGLEmbedding.isPGroup_zpowers_of_pow_eq_one ht₄2
   have hU1 : Subgroup.zpowers (t₄ : G) ≠ ⊥ := by
     intro h1
     apply ht₄1
@@ -612,7 +574,7 @@ theorem Hyp92.false_of_map_conj_ne (h : Hyp92 G A c L a R n) (hcL : c ∈ L)
     exact Subgroup.mem_zpowers _
   have hEU : E ≤ Subgroup.normalizer (Subgroup.zpowers (t₄ : G) : Set G) := by
     intro e he
-    apply Sec10.mem_normalizer_zpowers_of_conj_mem
+    apply mem_normalizer_zpowers
     have h1 : (⟨e, hEC he⟩ : C) * t₃ = t₃ * ⟨e, hEC he⟩ :=
       ht₃c _ (Subgroup.mem_subgroupOf.mpr he)
     have h2 : (⟨e, hEC he⟩ : C) * t₄ = t₄ * ⟨e, hEC he⟩ := by
@@ -676,51 +638,6 @@ theorem Hyp92.false_of_map_conj_ne (h : Hyp92 G A c L a R n) (hcL : c ∈ L)
   have h3 := hind' 1 _ (by rwa [pow_one])
   exact absurd h3.1 (by norm_num)
 
-theorem apply_eq_self_of_card_center {X : Type*} [Group X] [Finite X]
-    (hZ : Nat.card (Subgroup.center X) = 3) {τ : MulAut X} (hτ : τ ^ 3 = 1) {z : X}
-    (hz : z ∈ Subgroup.center X) : τ z = z := by
-  have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
-  by_cases hz1 : z = 1
-  · rw [hz1, map_one]
-  have hz3 : z ^ 3 = 1 := by
-    have h1 := orderOf_dvd_natCard (⟨z, hz⟩ : Subgroup.center X)
-    rw [hZ, Subgroup.orderOf_mk] at h1
-    exact orderOf_dvd_iff_pow_eq_one.mp h1
-  have hzp : Subgroup.zpowers z = Subgroup.center X := by
-    refine Subgroup.eq_of_le_of_card_ge (Subgroup.zpowers_le.mpr hz) ?_
-    rw [hZ, Nat.card_zpowers, orderOf_eq_prime hz3 hz1]
-  have hτz : τ z ∈ Subgroup.center X := by
-    rw [Subgroup.mem_center_iff] at hz ⊢
-    intro w
-    have h1 := hz (τ.symm w)
-    calc w * τ z = τ (τ.symm w) * τ z := by rw [MulEquiv.apply_symm_apply]
-      _ = τ (τ.symm w * z) := by rw [map_mul]
-      _ = τ (z * τ.symm w) := by rw [h1]
-      _ = τ z * w := by rw [map_mul, MulEquiv.apply_symm_apply]
-  rw [← hzp] at hτz
-  obtain ⟨k, hk⟩ := Subgroup.mem_zpowers_iff.mp hτz
-  have hz3' : z ^ (3 : ℤ) = 1 := by exact_mod_cast hz3
-  rw [zpow_eq_zpow_emod k hz3'] at hk
-  have hk' : k % 3 = 0 ∨ k % 3 = 1 ∨ k % 3 = 2 := by omega
-  rcases hk' with hk' | hk' | hk' <;> rw [hk'] at hk
-  · exfalso
-    apply hz1
-    rw [zpow_zero] at hk
-    exact τ.injective (by rw [← hk, map_one])
-  · rw [zpow_one] at hk
-    exact hk.symm
-  · exfalso
-    have e1 : τ z = z ^ 2 := by rw [← hk]; norm_cast
-    have e2 : τ (τ z) = z := by
-      rw [e1, map_pow, e1, ← pow_mul, show 2 * 2 = 3 + 1 by norm_num, pow_add, hz3, one_mul,
-        pow_one]
-    have e3 : (τ ^ 3) z = τ (τ (τ z)) := by
-      rw [pow_succ, pow_two, MulAut.mul_apply, MulAut.mul_apply]
-    rw [hτ, MulAut.one_apply, e2, e1] at e3
-    apply hz1
-    have e4 : z * z = z * 1 := by rw [mul_one, ← pow_two]; exact e3.symm
-    exact mul_left_cancel e4
-
 end Core
 
 theorem Hyp92.exists_mem_center (h45 : Sec4.Item4_5) {G : Type} [Group G] [Finite G]
@@ -768,7 +685,7 @@ theorem Hyp92.exists_mem_center (h45 : Sec4.Item4_5) {G : Type} [Group G] [Finit
   have hd1' : d ≠ 1 := by
     rintro rfl
     exact hz1 (hdz.symm.trans (map_one _))
-  have hcd : c ∈ Subgroup.zpowers d := mem_zpowers_of_mem_zpowers_of_ne_one hc3 hdc hd1'
+  have hcd : c ∈ Subgroup.zpowers d := mem_zpowers_of_mem_zpowers_ne_one hc3 hdc hd1'
   have hcL : c ∈ L := Subgroup.zpowers_le.mpr hdL hcd
   have hcZ : QuotientGroup.mk' (aschbacherSolvableCore 3 L) ⟨c, hcL⟩ ∈
       Subgroup.center (L ⧸ aschbacherSolvableCore 3 L) := by
@@ -780,7 +697,7 @@ theorem Hyp92.exists_mem_center (h45 : Sec4.Item4_5) {G : Type} [Group G] [Finit
   have hc1 : QuotientGroup.mk' (aschbacherSolvableCore 3 L) ⟨c, hcL⟩ ≠ 1 := by
     intro h1
     rw [QuotientGroup.mk'_apply, QuotientGroup.eq_one_iff] at h1
-    have h2 := KFacts.eq_one_of_mem_aschbacherSolvableCore_of_pow h1 (j := 1)
+    have h2 := Sec11.eq_one_of_mem_theta_of_pow_eq_one h1 (e := 1)
       (Subtype.ext (by simpa using hc3))
     exact h.ne_one (congrArg Subtype.val h2)
   exact ⟨hcL, hcZ, hc1⟩

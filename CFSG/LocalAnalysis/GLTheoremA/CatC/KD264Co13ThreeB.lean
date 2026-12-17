@@ -1,6 +1,8 @@
 module
 
 public import CFSG.HardMathSupport.Dickson.I271.SporGenR3Aux.TabCo1ThreeB
+import CFSG.Mathlib.Data.Set.Defs
+import Certificates.Kernel.Co1B.C17330
 
 public section
 
@@ -22,7 +24,7 @@ theorem threeB_data_center {x : GL24} (hx : MRep (rootRows3B ()) x) :
         J ≤ Subgroup.centralizer ({kG TabCo1ThreeB.ext 91} : Set GL24) ∧
         (∀ g ∈ Subgroup.centralizer ({x} : Set GL24) ⊓ GA, ∀ l ∈ J, g * l * g⁻¹ ∈ J) ∧
         CFSG.Open.IsQuasisimple ↥J ∧ 3 ∣ Nat.card ↥J := by
-  have h := (Certificates.certificate17330 : threeBCheck () = true)
+  have h := (CertificateChecks.KernelCo1B.Bound17330.c17330 : threeBCheck () = true)
   simp only [threeBCheck, Bool.and_eq_true, beq_iff_eq, bne_iff_ne, ne_eq, decide_eq_true_eq,
     and_assoc, List.all_eq_true] at h
   obtain ⟨hD, hwx, hw1, hxr, hx1, hx3, hz3, hxa, hxb, hza, hzb, hxz, hwab, hwba, hab, hZok, hZsz,

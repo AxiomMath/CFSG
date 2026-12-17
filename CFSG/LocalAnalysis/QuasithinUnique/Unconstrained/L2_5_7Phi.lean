@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.QuasithinUnique.Unconstrained.L2_5_7Thompson
 public import CFSG.LocalAnalysis.QuasithinUnique.Unconstrained.L2_5_7Gamma
 public import CFSG.Quasithin.Background.B2Factorization
+import CFSG.Shared.Mathlib.GroupTheory.NoncommCoprod
 
 public section
 
@@ -57,12 +58,6 @@ theorem relIndex_eq_two_of_xor {X Y : Subgroup G} (a : G) (ha : a ∈ X)
   · exact Or.inr ⟨h1, h2⟩
   · exact Or.inl ⟨h2, h1⟩
 
-omit [Finite G] in
-theorem conjugate_sup' (A B : Subgroup G) (g : G) :
-    CFSG.conjugate (A ⊔ B) g = CFSG.conjugate A g ⊔ CFSG.conjugate B g := by
-  unfold CFSG.conjugate
-  exact Subgroup.map_sup _ _ _
-
 theorem z_mem_centerOf_S (N : Notation25 hs) : N.z ∈ centerOf N.S :=
   ⟨N.tuple.center_le N.tuple.z_mem,
     Subgroup.centralizer_le (SetLike.coe_subset_coe.mpr N.tuple.le_T) N.tuple.z_mem.2⟩
@@ -79,7 +74,7 @@ theorem S_le_normalizer_RC : N.S ≤ Subgroup.normalizer (thompsonJ N.SC : Set G
 
 include c in
 theorem conjugate_RC : CFSG.conjugate (thompsonJ N.SC) s = thompsonJ N.SC :=
-  BenderBranch.conjugate_eq_iff_mem_normalizer.mpr (S_le_normalizer_RC c.setup.s_mem)
+  OddStandard.SmallF3.Omega.conjugate_eq_normalizer_iff.mpr (S_le_normalizer_RC c.setup.s_mem)
 
 include c in
 theorem K_le_centralizer_RC : N.K ≤ Subgroup.centralizer (thompsonJ N.SC : Set G) := fun k hk =>
@@ -91,7 +86,7 @@ theorem sup_RC_inf_K {W : Subgroup G} (hW : W = V ∨ W = V') :
     (W ⊔ thompsonJ N.SC) ⊓ N.K = W := by
   refine le_antisymm ?_ (le_inf le_sup_left (c.rad_le_K hW))
   intro x hx
-  obtain ⟨w, hw, r, hr, rfl⟩ := mem_sup_of_commute
+  obtain ⟨w, hw, r, hr, rfl⟩ := mem_sup_of_comm
     (fun a ha b hb => c.rad_comm hW ha (c.SC_le_centralizer (thompsonJ_le_self _ hb))) hx.1
   have hrK : r ∈ N.K := by
     have := N.K.mul_mem (N.K.inv_mem (c.rad_le_K hW hw)) hx.2
@@ -127,7 +122,7 @@ theorem Q_ne_Q' : V ⊔ thompsonJ N.SC ≠ V' ⊔ thompsonJ N.SC := by
 
 include c in
 theorem conjugate_Q : CFSG.conjugate (V ⊔ thompsonJ N.SC) s = V' ⊔ thompsonJ N.SC := by
-  rw [L257.conjugate_sup', c.conjugate_V_eq, c.conjugate_RC]
+  rw [OddStandard.SmallF3.Omega.sec5b_conjugate_sup, c.conjugate_V_eq, c.conjugate_RC]
 
 include c hel in
 theorem xor_aux {g : G} (hg : g ∈ Subgroup.normalizer (N.S : Set G)) :
@@ -144,24 +139,24 @@ theorem xor_aux {g : G} (hg : g ∈ Subgroup.normalizer (N.S : Set G)) :
   · left
     refine ⟨hgN, fun h => ?_⟩
     have h1 : CFSG.conjugate Q (g * s⁻¹) = Q :=
-      BenderBranch.conjugate_eq_iff_mem_normalizer.mpr h
-    rw [← BenderBranch.conjugate_conjugate,
-      BenderBranch.conjugate_eq_iff_mem_normalizer.mpr hgN] at h1
+      OddStandard.SmallF3.Omega.conjugate_eq_normalizer_iff.mpr h
+    rw [← H13.A7.conjugate_conjugate_eq_conjugate_mul,
+      OddStandard.SmallF3.Omega.conjugate_eq_normalizer_iff.mpr hgN] at h1
     have h2 : s⁻¹ ∈ Subgroup.normalizer (Q : Set G) :=
-      BenderBranch.conjugate_eq_iff_mem_normalizer.mp h1
+      OddStandard.SmallF3.Omega.conjugate_eq_normalizer_iff.mp h1
     have h3 : s ∈ Subgroup.normalizer (Q : Set G) := by simpa using inv_mem h2
-    have h4 := BenderBranch.conjugate_eq_iff_mem_normalizer.mpr h3
+    have h4 := OddStandard.SmallF3.Omega.conjugate_eq_normalizer_iff.mpr h3
     rw [hcQ] at h4
     exact c.Q_ne_Q' h4.symm
   · right
     refine ⟨hgN, ?_⟩
     have hne : CFSG.conjugate Q g ≠ Q := fun e =>
-      hgN (BenderBranch.conjugate_eq_iff_mem_normalizer.mp e)
+      hgN (OddStandard.SmallF3.Omega.conjugate_eq_normalizer_iff.mp e)
     have hg' : CFSG.conjugate Q g = V' ⊔ thompsonJ N.SC := hAg.resolve_left hne
     have key : CFSG.conjugate Q (g * s⁻¹) = Q := by
-      rw [← BenderBranch.conjugate_conjugate, hg', ← hcQ, BenderBranch.conjugate_conjugate,
-        mul_inv_cancel, BenderBranch.conjugate_one]
-    exact BenderBranch.conjugate_eq_iff_mem_normalizer.mp key
+      rw [← H13.A7.conjugate_conjugate_eq_conjugate_mul, hg', ← hcQ, H13.A7.conjugate_conjugate_eq_conjugate_mul,
+        mul_inv_cancel, ComponentClassification.LiteratureLocal.conjugate_one']
+    exact OddStandard.SmallF3.Omega.conjugate_eq_normalizer_iff.mp key
 
 include c hel in
 theorem relIndex_normalizer_Q :
@@ -178,17 +173,17 @@ theorem isConfining_normalizer_Q :
   have hQS : Q ≤ N.S := sup_le c.V_le_S ((thompsonJ_le_self _).trans c.SC_le_S)
   have hVN : N.SK ≤ Subgroup.normalizer (V : Set G) := c.SK_le_K₁.trans c.K₁_le_normalizer_V
   have hRCN : N.SK ≤ Subgroup.normalizer (thompsonJ N.SC : Set G) :=
-    ((L257.SK_le_K N).trans c.K_le_centralizer_RC).trans (Subgroup.centralizer_le_normalizer _)
+    ((Notation25.SK_le_K N).trans c.K_le_centralizer_RC).trans (Subgroup.centralizer_le_normalizer _)
   have hJN : thompsonJ N.S ≤ Subgroup.normalizer (Q : Set G) := by
     rw [c.thompsonJ_eq]
-    exact sup_le (B2F.le_normalizer_sup hVN hRCN) (le_sup_right.trans Subgroup.le_normalizer)
+    exact sup_le (A1a.le_normalizer_sup hVN hRCN) (le_sup_right.trans Subgroup.le_normalizer)
   have hSCcV : N.SC ≤ Subgroup.centralizer (V : Set G) := fun a ha =>
     Subgroup.mem_centralizer_iff.mpr fun v hv =>
       c.V_comm_centralizer hv (c.SC_le_centralizer ha)
   have hSCV : N.SC ≤ Subgroup.normalizer (V : Set G) :=
     hSCcV.trans (Subgroup.centralizer_le_normalizer _)
   have hSC : N.SC ≤ N.S ⊓ Subgroup.normalizer (Q : Set G) :=
-    le_inf c.SC_le_S (B2F.le_normalizer_sup hSCV (c.SC_le_S.trans (S_le_normalizer_RC)))
+    le_inf c.SC_le_S (A1a.le_normalizer_sup hSCV (c.SC_le_S.trans (S_le_normalizer_RC)))
   have hQR' : Q ≤ N.S ⊓ Subgroup.normalizer (Q : Set G) := le_inf hQS Subgroup.le_normalizer
   refine IsGamma0.isConfining_of_relIndex_two_of_le hs.setting N.tuple.gamma0
     N.tuple.sylow_inf inf_le_left (c.relIndex_normalizer_Q hel)
@@ -235,7 +230,7 @@ theorem not_isElemAbelian_thompsonJ_SC : ¬ IsElemAbelian 2 (thompsonJ N.SC) := 
   have hQmax : IsMaxElemAbelian N.S Q := c.isMaxElemAbelian_of_exists (Or.inl rfl) (isMax_RC hel)
   have hzQ : N.z ∈ Q :=
     L257.mem_of_mem_center_of_max hQmax (L257.z_mem_centerOf_S N) N.tuple.z_sq
-  have hQ2 : IsPGroup 2 Q := B2F.isPGroup_of_isElemAbelian hQmax.2.1
+  have hQ2 : IsPGroup 2 Q := G92.isPGroup_two_of_elem hQmax.2.1
   have hconf := c.isConfining_normalizer_Q hel
   have hTQ_le_T : Subgroup.normalizer (Q : Set G) ⊓ (T ⊓ Subgroup.normalizer (N.S : Set G)) ≤ T :=
     inf_le_right.trans inf_le_left
@@ -245,7 +240,7 @@ theorem not_isElemAbelian_thompsonJ_SC : ¬ IsElemAbelian 2 (thompsonJ N.SC) := 
       (inf_le_left.trans Subgroup.le_normalizer))
   have hconfTQ := hconf.of_le (hs.setting.sylow.isPGroup.to_le hTQ_le_T) hle
   have hK₁N : K₁ ≤ Subgroup.normalizer (Q : Set G) :=
-    B2F.le_normalizer_sup c.K₁_le_normalizer_V
+    A1a.le_normalizer_sup c.K₁_le_normalizer_V
       ((c.setup.pair.lt_K₁.le.trans c.K_le_centralizer_RC).trans
         (Subgroup.centralizer_le_normalizer _))
   exact N.false_of_normalizer_witness hQ2 hzQ hconfTQ inf_le_left (c.card_TQ_ge hel)

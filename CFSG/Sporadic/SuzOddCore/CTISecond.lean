@@ -3,6 +3,8 @@ module
 public import CFSG.Sporadic.SuzOddCore.CTICheck
 public import CFSG.Sporadic.SuzOddCore.ThreeLocalC
 public import CFSG.Sporadic.SuzOddCore.CompQuot
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import Certificates.Kernel.Sporadic.OddCore.SuzCTFacts
 
 public noncomputable section
 
@@ -27,9 +29,9 @@ theorem range_rho1_eq : rho1.range = Subgroup.closure {g | ∃ k < 10, kperm1 k 
   rw [rho1, rho1Of, range_cRho]
   apply congrArg Subgroup.closure
   ext g
-  simp only [kGenSet, Set.mem_ofPred_eq, kperm1, kperm1Of, rho1Of, invInnerGenArrs_size1]
+  simp only [kGenSet, Set.mem_ofPred_eq, kperm1, kperm1Of, rho1Of, ComponentClassification.AS81.SuzB0.invInnerGenArrs_one_size]
 
-theorem card_range_rho1 : Nat.card rho1.range = 1658880 := card_range_rho1Of hm1
+theorem card_range_rho1 : Nat.card rho1.range = 1658880 := CertificateChecks.KernelSpor.SuzCT.card_range_rho1 hm1
 
 theorem card_ker_rho1 : Nat.card rho1.ker = 2 := by
   have h := card_ker_cRho (i := 1) (by norm_num) hm1
@@ -46,7 +48,7 @@ theorem tabRep_qperm {j : ℕ} (hj : j < 6) : TabRep qGens[j]! (qperm j) := tabR
 
 @[expose] def suzQbar : Subgroup (Equiv.Perm (Fin 54)) := suzQbarOf hm1
 
-theorem card_qbar : Nat.card suzQbar = 64 := card_suzQbarOf hm1
+theorem card_qbar : Nat.card suzQbar = 64 := CertificateChecks.KernelSpor.SuzCT.card_qbar hm1
 
 theorem qperm_mem_range (j : ℕ) : qperm j ∈ rho1.range :=
   rho1.range.list_prod_mem fun x hx => by
@@ -60,15 +62,15 @@ theorem qbar_le : suzQbar ≤ rho1.range := by
 
 theorem conj_mem_qbar {k : ℕ} (hk : k < 10) {x : Equiv.Perm (Fin 54)} (hx : x ∈ suzQbar) :
     kperm1 k * x * (kperm1 k)⁻¹ ∈ suzQbar :=
-  conj_mem_suzQbarOf hm1 hk hx
+  CertificateChecks.KernelSpor.SuzCT.conj_mem_qbar hm1 hk hx
 
 theorem range_le_normalizer : rho1.range ≤ Subgroup.normalizer (suzQbar : Set _) := by
   rw [range_rho1_eq, Subgroup.closure_le]
   rintro _ ⟨k, hk, rfl⟩
-  exact mem_normalizer_of_conj_mem fun x hx => conj_mem_qbar hk hx
+  exact mem_normalizer_of_forall fun x hx => conj_mem_qbar hk hx
 
 theorem qperm_comm {i j : ℕ} (hi : i < 6) (hj : j < 6) : qperm i * qperm j = qperm j * qperm i :=
-  qpermOf_comm hm1 hi hj
+  CertificateChecks.KernelSpor.SuzCT.qperm_comm hm1 hi hj
 
 theorem qbar_le_centralizer :
     suzQbar ≤ Subgroup.centralizer (suzQbar : Set (Equiv.Perm (Fin 54))) := by
@@ -80,7 +82,7 @@ theorem qbar_le_centralizer :
 
 theorem centralizer_qbar {y : Equiv.Perm (Fin 54)} (hy : y ∈ rho1.range)
     (hc : ∀ j < 6, y * qperm j = qperm j * y) : y ∈ suzQbar :=
-  mem_suzQbarOf_of_comm hm1 hy hc
+  CertificateChecks.KernelSpor.SuzCT.centralizer_qbar hm1 hy hc
 
 @[expose] def suzQ128 : Subgroup (invE 1) := suzQbar.comap rho1
 

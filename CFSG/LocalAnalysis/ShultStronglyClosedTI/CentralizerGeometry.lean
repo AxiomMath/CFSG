@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.ShultStronglyClosedTI.ConjugateGeometry
 public import CFSG.LocalAnalysis.ShultStronglyClosedTI.CentralSylowGeometry
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
 
 public noncomputable section
 
@@ -206,7 +207,7 @@ theorem localInvolutions_not_preconnected (T : Sylow 2 G) (U : Subgroup G)
     ¬ (NormalGraph.graph (localInvolutions U u)
       (fun _ hx => localInvolutions_order_two U hUel u hx)).Preconnected := by
   intro hconnected
-  obtain ⟨x, hxX, hxH⟩ := IsConcreteLE.not_le_iff_exists.mp hX
+  obtain ⟨x, hxX, hxH⟩ := not_le_iff_exists_mem_notMem.mp hX
   have hzX : z ∈ localCentralizer u := Subgroup.mem_centralizer_singleton_iff.mpr hcomm.eq
   let zX : localCentralizer u := ⟨z, hzX⟩
   have hzD : zX ∈ localInvolutions U u := by
@@ -220,8 +221,8 @@ theorem localInvolutions_not_preconnected (T : Sylow 2 G) (U : Subgroup G)
   obtain ⟨a, hza, hzxa⟩ :=
     (conjugateCommutingGraph_reachable_iff T U hUT hUel hclosed hTI _ _).mp hreach
   have haU : U.map (MulAut.conj a).toMonoidHom = U := by
-    have hz1 : z ∈ U.map (MulAut.conj (1 : G)).toMonoidHom := (map_conj_one U).symm ▸ hzU
-    simpa only [map_conj_one] using
+    have hz1 : z ∈ U.map (MulAut.conj (1 : G)).toMonoidHom := (map_conj_one' U).symm ▸ hzU
+    simpa only [map_conj_one'] using
       conjugates_eq_of_common_nonidentity U hTI a 1 hzne hza hz1
   have hzxne : ((MulAut.conj x) z) ≠ 1 :=
     fun h => hzne ((MulAut.conj x).injective (h.trans (map_one _).symm))
@@ -372,9 +373,9 @@ theorem local_componentSet_eq (T : Sylow 2 G) (U : Subgroup G)
     obtain ⟨a, hza, hxa⟩ :=
       (conjugateCommutingGraph_reachable_iff T U hUT hUel hclosed hTI _ _).mp hreach
     have hz1 : ((z : localCentralizer u) : G) ∈ U.map (MulAut.conj (1 : G)).toMonoidHom :=
-      (map_conj_one U).symm ▸ hzW
+      (map_conj_one' U).symm ▸ hzW
     have haU : U.map (MulAut.conj a).toMonoidHom = U := by
-      simpa only [map_conj_one] using
+      simpa only [map_conj_one'] using
         conjugates_eq_of_common_nonidentity U hTI a 1 hzGne hza hz1
     have hxW : x ∈ localSubgroup U u := haU ▸ hxa
     have hxneG := ((mem_conjugateInvolutions_iff U).mp hxD).choose_spec.2

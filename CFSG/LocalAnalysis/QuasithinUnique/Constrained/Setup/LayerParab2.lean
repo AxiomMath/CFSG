@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.LayerPlaneAux
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.ReducedCore
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -15,18 +16,6 @@ universe v
 
 variable {k : Type*} [Field k] {V : Type v} [AddCommGroup V] [Module k V]
 
-theorem isSylowTwoOf_subgroupOf_top' {X : Type*} [Group X] {T H : Subgroup X}
-    (hT : IsSylowTwoOf T H) : IsSylowTwoOf (T.subgroupOf H) (⊤ : Subgroup ↥H) := by
-  refine ⟨le_top, ?_, ?_⟩
-  · have e : ↥(T.subgroupOf H) ≃* ↥T := Subgroup.subgroupOfEquivOfLe hT.1
-    exact hT.2.1.of_injective e.toMonoidHom e.injective
-  · have h := hT.2.2
-    have e : ((T.subgroupOf H).subgroupOf (⊤ : Subgroup ↥H)).index = (T.subgroupOf H).index :=
-      Subgroup.index_comap_of_surjective (T.subgroupOf H) (f := (⊤ : Subgroup ↥H).subtype)
-        (fun x => ⟨⟨x, Subgroup.mem_top x⟩, rfl⟩)
-    rw [e]
-    exact h
-
 theorem abstract_setting {H T M : Subgroup (V ≃ₗ[k] V)}
     (hO2 : ∀ N : Subgroup (V ≃ₗ[k] V), N ≤ H → (N.subgroupOf H).Normal → IsPGroup 2 N → N = ⊥)
     (hT : IsSylowTwoOf T H) (hTM : T ≤ M) (hMH : M < H)
@@ -35,7 +24,7 @@ theorem abstract_setting {H T M : Subgroup (V ≃ₗ[k] V)}
       M.subgroupOf H < ⊤ ∧
       (∀ Y : Subgroup ↥H, T.subgroupOf H ≤ Y → Y < ⊤ → Y ≤ M.subgroupOf H) ∧
       CFSG.pCore 2 ↥H = ⊥ := by
-  have hT' := isSylowTwoOf_subgroupOf_top' hT
+  have hT' := Quasithin.isSylowTwoOf_subgroupOf_top'' hT
   have hTX : T.subgroupOf H ≤ M.subgroupOf H := fun x hx => hTM hx
   have hXH : M.subgroupOf H < ⊤ := by
     refine lt_top_iff_ne_top.2 fun htop => ?_
@@ -105,7 +94,7 @@ theorem odd_mem_of_sup_eq {H J T : Subgroup (V ≃ₗ[k] V)} (hJH : J ≤ H)
   have hTn : T ≤ Subgroup.normalizer (J : Set (V ≃ₗ[k] V)) :=
     hTH.trans ((Subgroup.normal_subgroupOf_iff_le_normalizer hJH).1 hJn)
   have hg' : g ∈ J ⊔ T := by rw [hsup]; exact hg
-  obtain ⟨j, hj, t, ht, rfl⟩ := mem_sup_mul hTn hg'
+  obtain ⟨j, hj, t, ht, rfl⟩ := exists_mul_of_sup hTn hg'
   let q : ↥H →* ↥H ⧸ J.subgroupOf H := QuotientGroup.mk' (J.subgroupOf H)
   let gg : ↥H := ⟨j * t, hg⟩
   have hjH : j ∈ H := hJH hj

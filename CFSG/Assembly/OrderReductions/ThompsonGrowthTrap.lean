@@ -40,18 +40,6 @@ theorem normalClosure_le_of_factorization {group : Type*} [Group group]
       _ = normalizer * original * normalizer⁻¹ := by group
   rwa [conjugate_eq]
 
-theorem internal_commutator_central_of_ambient {group : Type*} [Group group]
-    (subgroup : Subgroup group)
-    (central : ⁅subgroup, subgroup⁆ ≤ Subgroup.centralizer (subgroup : Set group)) :
-    commutator subgroup ≤ Subgroup.center subgroup := by
-  intro element element_mem
-  have image_mem : element.val ∈ ⁅subgroup, subgroup⁆ := by
-    rw [← Subgroup.map_subtype_commutator]
-    exact Subgroup.mem_map.mpr ⟨element, element_mem, rfl⟩
-  apply Subgroup.mem_center_iff.mpr
-  intro other
-  exact Subtype.ext (Subgroup.mem_centralizer_iff.mp (central image_mem) other.val other.property)
-
 theorem ambient_commutator_central_of_internal {group : Type*} [Group group]
     (subgroup : Subgroup group) (central : commutator subgroup ≤ Subgroup.center subgroup) :
     ⁅subgroup, subgroup⁆ ≤ Subgroup.centralizer (subgroup : Set group) := by

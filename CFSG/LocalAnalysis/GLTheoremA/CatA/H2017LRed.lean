@@ -99,7 +99,7 @@ theorem i2017Lie_of_facts {G : Type} [Group G] [Finite G] (hA : I2017LieClassifi
       rw [(barAut_eq_one_iff_centMod (hDN he)).2 (hall e he), MulAut.one_apply]
     have hJt := i2017_component_fix hDN hDp D.one_mem hfix1 hJC
     have h1 : (⟨(1 : G), Subgroup.one_mem _⟩ : ↥(Subgroup.normalizer (K : Set G))) = 1 := rfl
-    rw [h1, map_one, up7a8_fixSubgroup_one] at hJt
+    rw [h1, map_one, kdc_fixSubgroup_one] at hJt
     have hJtop : imageMod 3 K J = ⊤ := top_of_component_top hq hJt
     obtain ⟨eJ⟩ := hJA
     let eK : PQuot 3 K ≃* ↥(alternatingGroup (Fin 8)) :=

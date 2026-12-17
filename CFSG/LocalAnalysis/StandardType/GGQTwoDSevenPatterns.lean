@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.StandardType.GGQTwoDSevenTransport
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
 
 public section
 
@@ -24,18 +25,6 @@ theorem exists_conj_of_mem_ggAutomizerJoin {L Bs : Subgroup G} {𝒦 : Finset (S
   exact ⟨g, fun r => ggRankOne_map_conj hg r, fun r r' => ggRankTwo_map_conj hg r r'⟩
 
 omit [Finite G] in
-theorem map_conj_map_conj_inv (S : Subgroup G) (g : G) :
-    (S.map (MulAut.conj g).toMonoidHom).map (MulAut.conj g⁻¹).toMonoidHom = S := by
-  rw [Subgroup.map_map]
-  have hid : (MulAut.conj g⁻¹).toMonoidHom.comp (MulAut.conj g).toMonoidHom =
-      MonoidHom.id G := by
-    ext x
-    simp only [MonoidHom.comp_apply, MulEquiv.coe_toMonoidHom, MulAut.conj_apply,
-      MonoidHom.id_apply]
-    group
-  rw [hid, Subgroup.map_id]
-
-omit [Finite G] in
 theorem exists_su_four_hom_of_map_conj {K : Type} [Field K] [Finite K] [CharP K 2] {f : ℕ}
     {S T : Subgroup G} (g : G)
     (h : ∃ θ : Su K 2 f 4 →* G, θ.range =
@@ -43,7 +32,7 @@ theorem exists_su_four_hom_of_map_conj {K : Type} [Field K] [Finite K] [CharP K 
     ∃ θ : Su K 2 f 4 →* G, θ.range = S ⊔ T := by
   obtain ⟨θ, hθ⟩ := exists_su_four_hom_map_conj g⁻¹ h
   refine ⟨θ, ?_⟩
-  rw [hθ, map_conj_map_conj_inv, map_conj_map_conj_inv]
+  rw [hθ, ggQ2s08t1c_map_conj_map_conj_inv, ggQ2s08t1c_map_conj_map_conj_inv]
 
 end Conj
 

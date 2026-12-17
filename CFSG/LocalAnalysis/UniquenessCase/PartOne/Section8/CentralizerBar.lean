@@ -11,7 +11,7 @@ open scoped commutatorElement
 
 variable {G : Type} [Group G] [Finite G]
 
-private theorem mem_normalizer_of_forall_commutator_mem {L : Subgroup G} {x : G}
+public theorem mem_normalizer_of_forall_commutator_mem {L : Subgroup G} {x : G}
     (h : ∀ y ∈ L, ⁅x, y⁆ ∈ CFSG.Open.pCoreOf 2 L) :
     x ∈ Subgroup.normalizer (L : Set G) := by
   have hOle : CFSG.Open.pCoreOf 2 L ≤ L := CFSG.LieType.BorelTits.pCoreOf_le 2 L

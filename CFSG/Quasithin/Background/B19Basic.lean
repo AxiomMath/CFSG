@@ -2,6 +2,7 @@ module
 
 public import CFSG.Assembly.Defs
 public import CFSG.Quasithin.Background.B1Offender
+import CFSG.Mathlib.GroupTheory.GroupAction.Basic
 
 public section
 
@@ -13,64 +14,11 @@ section Group
 
 variable {G : Type*} [Group G]
 
-theorem eq_one_or_eq_of_mem_zpowers {t a : G} (ht : t * t = 1) (ha : a ∈ Subgroup.zpowers t) :
-    a = 1 ∨ a = t := by
-  obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.1 ha
-  have h2 : t ^ (2 : ℤ) = 1 := by rw [zpow_two, ht]
-  rcases Int.even_or_odd k with ⟨m, hm⟩ | ⟨m, hm⟩
-  · left
-    rw [hm, ← two_mul, zpow_mul, h2, one_zpow]
-  · right
-    rw [hm, zpow_add, zpow_mul, h2, one_zpow, one_mul, zpow_one]
-
-theorem eq_of_mem_zpowers_three {x a : G} (hx : x ^ 3 = 1) (ha : a ∈ Subgroup.zpowers x) :
-    a = 1 ∨ a = x ∨ a = x⁻¹ := by
-  obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.1 ha
-  have h3 : x ^ (3 : ℤ) = 1 := by exact_mod_cast hx
-  rw [zpow_eq_zpow_emod k h3]
-  have hk : k % 3 = 0 ∨ k % 3 = 1 ∨ k % 3 = 2 := by omega
-  rcases hk with hk | hk | hk
-  · left
-    rw [hk, zpow_zero]
-  · right; left
-    rw [hk, zpow_one]
-  · right; right
-    rw [hk, eq_inv_iff_mul_eq_one, ← zpow_add_one, show (2 : ℤ) + 1 = 3 by norm_num, h3]
-
-theorem card_zpowers_eq_three {x : G} (hx : x ^ 3 = 1) (hx1 : x ≠ 1) :
-    Nat.card (Subgroup.zpowers x) = 3 := by
-  have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
-  rw [Nat.card_zpowers]
-  exact orderOf_eq_prime hx hx1
-
 theorem sq_pow_half {x : G} {n : ℕ} (hn : Odd n) (hx : x ^ n = 1) :
     (x ^ ((n + 1) / 2)) ^ 2 = x := by
   obtain ⟨k, rfl⟩ := hn
   have h : (2 * k + 1 + 1) / 2 = k + 1 := by omega
   rw [h, ← pow_mul, show (k + 1) * 2 = 2 * k + 1 + 1 by ring, pow_succ, hx, one_mul]
-
-theorem eq_one_of_sq_of_odd {N : Subgroup G} (hN : Odd (Nat.card N)) {y : G} (hy : y ∈ N)
-    (hy2 : y * y = 1) : y = 1 := by
-  have h1 : (⟨y, hy⟩ : ↥N) ^ Nat.card N = 1 := pow_card_eq_one'
-  have h2 : (⟨y, hy⟩ : ↥N) ^ 2 = 1 := Subtype.ext (by simp [pow_two, hy2])
-  obtain ⟨k, hk⟩ := hN
-  have h3 : (⟨y, hy⟩ : ↥N) = 1 := by
-    have : (⟨y, hy⟩ : ↥N) ^ (2 * k + 1) = 1 := hk ▸ h1
-    rw [pow_succ, pow_mul, h2, one_pow, one_mul] at this
-    exact this
-  exact congrArg Subtype.val h3
-
-theorem eq_one_of_isPGroup_of_odd {Q N : Subgroup G} (hQ : IsPGroup 2 Q) (hN : Odd (Nat.card N))
-    {y : G} (hyQ : y ∈ Q) (hyN : y ∈ N) : y = 1 := by
-  obtain ⟨n, hn⟩ := hQ ⟨y, hyQ⟩
-  have h1 : y ^ (2 ^ n) = 1 := by simpa using congrArg Subtype.val hn
-  have h2 : y ^ Nat.card N = 1 := by
-    have h := congrArg Subtype.val (pow_card_eq_one' : (⟨y, hyN⟩ : ↥N) ^ Nat.card N = 1)
-    rwa [Subgroup.coe_pow, Subgroup.coe_one] at h
-  have hcop : Nat.Coprime (2 ^ n) (Nat.card N) :=
-    Nat.Coprime.pow_left n (Nat.coprime_two_left.2 hN)
-  have h3 : y ^ Nat.gcd (2 ^ n) (Nat.card N) = 1 := pow_gcd_eq_one.2 ⟨h1, h2⟩
-  rwa [hcop.gcd_eq_one, pow_one] at h3
 
 @[expose] def cosetSub (N : Subgroup G) {t : G} (ht : t * t = 1)
     (hN : ∀ f ∈ N, t * f * t⁻¹ ∈ N) : Subgroup G where
@@ -115,17 +63,12 @@ theorem sup_zpowers_le_cosetSub (N : Subgroup G) {t : G} (ht : t * t = 1)
   sup_le (fun _ hg => Or.inl hg)
     (Subgroup.zpowers_le.2 (Or.inr (by rw [ht]; exact N.one_mem)))
 
-theorem mem_or_mul_mem_of_mem_sup {N : Subgroup G} {t : G} (ht : t * t = 1)
-    (hN : ∀ f ∈ N, t * f * t⁻¹ ∈ N) {g : G} (hg : g ∈ N ⊔ Subgroup.zpowers t) :
-    g ∈ N ∨ g * t ∈ N :=
-  sup_zpowers_le_cosetSub N ht hN hg
-
 theorem isSolvable_sup_zpowers (N : Subgroup G) [hNs : Group.IsSolvable N] {t : G}
     (ht : t * t = 1) (hN : ∀ f ∈ N, t * f * t⁻¹ ∈ N) :
     Group.IsSolvable ↥(N ⊔ Subgroup.zpowers t) := by
   classical
   set H := N ⊔ Subgroup.zpowers t with hH
-  have hmem : ∀ g ∈ H, g ∈ N ∨ g * t ∈ N := fun g hg => mem_or_mul_mem_of_mem_sup ht hN hg
+  have hmem : ∀ g ∈ H, g ∈ N ∨ g * t ∈ N := fun g hg => g119_mem_or_mul_mem_of_sup_zpowers ht hN hg
   have hpar : ∀ a ∈ H, ∀ b ∈ H, (a * b ∈ N ↔ (a ∈ N ↔ b ∈ N)) := by
     intro a ha b hb
     have hS : a * b ∈ cosetSub N ht hN :=
@@ -356,21 +299,12 @@ theorem commV_le_iff {H : Subgroup (MulAut V)} {M : Subgroup V} :
     rintro _ ⟨g, hg, v, rfl⟩
     exact h hg v
 
-theorem commV_mono {H K : Subgroup (MulAut V)} (h : H ≤ K) : commV H ≤ commV K :=
-  Subgroup.closure_mono fun _ ⟨g, hg, v, hv⟩ => ⟨g, h hg, v, hv⟩
-
 theorem commV_iSup {ι : Sort*} (S : ι → Subgroup (MulAut V)) :
     commV (⨆ i, S i) = ⨆ i, commV (S i) := by
   apply le_antisymm
   · rw [commV_le_iff]
     exact iSup_le fun i => commV_le_iff.1 (le_iSup (fun i => commV (S i)) i)
-  · exact iSup_le fun i => commV_mono (le_iSup S i)
-
-theorem commV_sup (H K : Subgroup (MulAut V)) : commV (H ⊔ K) = commV H ⊔ commV K := by
-  apply le_antisymm
-  · rw [commV_le_iff]
-    exact sup_le (commV_le_iff.1 le_sup_left) (commV_le_iff.1 le_sup_right)
-  · exact sup_le (commV_mono le_sup_left) (commV_mono le_sup_right)
+  · exact iSup_le fun i => H13.Mat.commV_mono_mat (le_iSup S i)
 
 theorem commV_map_conj (g : MulAut V) (K : Subgroup (MulAut V)) :
     commV (K.map (MulAut.conj g).toMonoidHom) = (commV K).map g.toMonoidHom :=

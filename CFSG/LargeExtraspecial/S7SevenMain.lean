@@ -3,6 +3,8 @@ module
 public import CFSG.LargeExtraspecial.S7SevenB
 public import CFSG.LargeExtraspecial.BridgeForms
 public import CFSG.LargeExtraspecial.S7Six
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Open.TimmesfeldLargeExtraspecialMilestoneDefs
 
 public section
 
@@ -20,12 +22,6 @@ universe u
 section Forms
 
 variable {V : Type*} [AddCommGroup V] [Module (ZMod 2) V]
-
-theorem timmesfeldIsometries_eq (Q : QuadraticForm (ZMod 2) V) :
-    timmesfeldIsometries (Q : V → ZMod 2) = TauCeti.QuadraticMap.orthogonalGroup Q := by
-  ext g
-  rw [TauCeti.QuadraticMap.mem_orthogonalGroup_iff]
-  rfl
 
 theorem timmesfeldOmega_eq [FiniteDimensional (ZMod 2) V] (Q : QuadraticForm (ZMod 2) V)
     (hQ : Q.polarBilin.Nondegenerate) :
@@ -57,7 +53,7 @@ theorem RmodN_le_range_resC (hV : commSpace (t : S.Qt ≃ₗ[ZMod 2] S.Qt) = Vt 
   rw [← range_resV H.conj_mem t] at he
   obtain ⟨⟨r, hr⟩, rfl⟩ := he
   have htV : ∀ v ∈ Vt S g t, (t : S.Qt ≃ₗ[ZMod 2] S.Qt) v = v := fun v hv =>
-    (self_mem_Nbar H ht).2 v hv
+    (S5.mem_Nbar_self H ht).2 v hv
   rcases mem_Cbar_of_comm hCE H hNo C ht ht1 hVQ hΩ hN h8 (Rbar_le_Mbar hr)
     (commute_of_mem_Rbar H.conj_mem hr) with hc | hc
   · exact ⟨⟨r, hc⟩, LinearEquiv.ext fun v => Subtype.ext rfl⟩
@@ -88,8 +84,8 @@ theorem range_resC_le_orthogonalGroup (hV : commSpace (t : S.Qt ≃ₗ[ZMod 2] S
       have := key _ (inv_mem c.2) _ h
       rwa [inv_apply_apply_O] at this
     · exact key _ c.2 v
-  rcases zmod2_eq_zero_or_eq_one (Q (resC S g hV c v)) with h1 | h1 <;>
-    rcases zmod2_eq_zero_or_eq_one (Q v) with h2 | h2
+  rcases A2Mod.zmodTwo_eq_zero_or_one (Q (resC S g hV c v)) with h1 | h1 <;>
+    rcases A2Mod.zmodTwo_eq_zero_or_one (Q v) with h2 | h2
   · rw [h1, h2]
   · exact absurd (hiff.mp h1) (by rw [h2]; decide)
   · exact absurd (hiff.mpr h2) (by rw [h1]; decide)

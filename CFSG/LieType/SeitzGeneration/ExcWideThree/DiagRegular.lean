@@ -4,6 +4,8 @@ public import CFSG.LieType.SeitzGeneration.ExcWideThree.DiagAssembly
 public import CFSG.LieType.SeitzGeneration.ExcWideThree.DiagNonElliptic
 public import CFSG.LieType.SeitzGeneration.ExcWideThree.DiagLift
 public import CFSG.LieType.SeitzGeneration.ExcWideThree.DiagFinMain
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.Algebra.BigOperators.Group.Finset.Defs
 
 public noncomputable section
 
@@ -81,15 +83,6 @@ theorem langGL_rootChar_frob_reg {K : Type} [Field K] [Finite K] {A : Subgroup (
   rw [hcard]
   exact h
 
-theorem rootChar_pow_exp {L : Type} [Field L] (ω : Lˣ) (k : Fin Tag.E6.rank → ℕ)
-    (v : Fin Tag.E6.rank → ℤ) :
-    rootChar (fun i => ω ^ k i) v = ω ^ (∑ i, (k i : ℤ) * v i) := by
-  unfold rootChar
-  rw [← liftProd_zpow_sum]
-  refine Finset.prod_congr rfl fun i _ => ?_
-  show (ω ^ k i) ^ v i = _
-  rw [← zpow_natCast, ← zpow_mul]
-
 theorem langGL_fix_exp {K : Type} [Field K] [Finite K] (hq : Nat.card K % 3 = 1)
     {A : Subgroup (ModGL Tag.E6 K)} (D : LangGLData Tag.E6 K A)
     (ω : (AlgebraicClosure K)ˣ) (hω : IsPrimitiveRoot (ω : AlgebraicClosure K) 3)
@@ -99,7 +92,7 @@ theorem langGL_fix_exp {K : Type} [Field K] [Finite K] (hq : Nat.card K % 3 = 1)
     (v : Fin Tag.E6.rank → ℤ) :
     (3 : ℤ) ∣ (∑ i, (k i : ℤ) * (D.w • v) i) - ∑ i, (k i : ℤ) * v i := by
   have h := langGL_rootChar_frob_reg D _ ha v
-  rw [rootChar_pow_exp, rootChar_pow_exp, ← zpow_natCast, ← zpow_mul] at h
+  rw [Assembly.rootChar_zeta, Assembly.rootChar_zeta, ← zpow_natCast, ← zpow_mul] at h
   have h1 : ω ^ ((∑ i, (k i : ℤ) * (D.w • v) i) -
       (∑ i, (k i : ℤ) * v i) * (Nat.card K : ℤ)) = 1 := by
     rw [zpow_sub, h, mul_inv_cancel]

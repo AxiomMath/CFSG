@@ -3,6 +3,8 @@ module
 public import CFSG.RankThree.SteinbergR3ELinearTwoPrimeCentralizer
 public import CFSG.CharacterTheory.Wreathed.OddLinearThreeCentralizerCore
 public import CFSG.RankThree.SteinbergR3ELinearTwoFieldDescent
+import CFSG.Mathlib.Data.Matrix.Mul
+import CFSG.Mathlib.LinearAlgebra.Matrix.Kronecker
 
 public section
 
@@ -56,7 +58,7 @@ theorem exists_conj_isDiag_of_not_isCyclic [Finite K] (Ā : Subgroup (GL (Fin 2)
   have hcoords : ∀ x ∈ Ā, ∃ a b : K, (x : Matrix (Fin 2) (Fin 2) K) =
       a • (1 : Matrix (Fin 2) (Fin 2) K) + b • (X₀ : Matrix (Fin 2) (Fin 2) K) := by
     intro x hx
-    exact exists_eq_smul_one_add_smul hns (by
+    exact exists_eq_of_commute hns (by
       rw [← Units.val_mul, hcomm x hx X₀ hX₀, Units.val_mul])
   set L := AlgebraicClosure K
   obtain ⟨r, hr⟩ := exists_charRoot L (X₀ : Matrix (Fin 2) (Fin 2) K)
@@ -106,7 +108,7 @@ theorem exists_conj_isDiag_of_not_isCyclic [Finite K] (Ā : Subgroup (GL (Fin 2)
       linear_combination hlK + l * htr
     set N := (X₀ : Matrix (Fin 2) (Fin 2) K) - l • (1 : Matrix (Fin 2) (Fin 2) K) with hN
     have hN2 : N * N = 0 := by
-      have hch := mul_self_eq_trace_smul_sub_det_smul (X₀ : Matrix (Fin 2) (Fin 2) K)
+      have hch := cayley_hamilton_two (X₀ : Matrix (Fin 2) (Fin 2) K)
       rw [htr, hdet] at hch
       rw [hN, sub_mul, mul_sub, mul_sub, hch, smul_mul_smul_comm, one_mul, smul_one_mul,
         mul_smul_one]
@@ -269,12 +271,12 @@ theorem exists_conj_eq_negNegOne [Finite K] (hK : Odd (Nat.card K))
       exact h
   have hmat : LinearMap.toMatrix b b f = diagonal ![-1, -1, 1] := by
     ext i j
-    rw [LinearMap.toMatrix_apply, hb j, map_smul, Module.Basis.repr_self, Finsupp.smul_apply,
+    rw [LinearMap.toMatrix_apply, hb j, map_smul, Module.Basis.repr_self, smul_apply,
       Finsupp.single_apply, diagonal_apply]
     by_cases hij : i = j
     · subst hij
       simp
-    · simp [hij, Ne.symm hij]
+    · simp [hij]
   set M := (Pi.basisFun K (Fin 3)).toMatrix b with hM
   set M' := b.toMatrix (Pi.basisFun K (Fin 3)) with hM'
   have h1 : M' * M = 1 := b.toMatrix_mul_toMatrix_flip _
@@ -286,7 +288,7 @@ theorem exists_conj_eq_negNegOne [Finite K] (hK : Odd (Nat.card K))
     rw [← hM, ← hM'] at this
     rw [this]
     change _ = LinearMap.toMatrix' (Matrix.SpecialLinearGroup.toLin' z).toLinearMap
-    rw [Matrix.SpecialLinearGroup.toLin'_to_linearMap, LinearMap.toMatrix'_toLin']
+    rw [Matrix.SpecialLinearGroup.toLin'_to_linearMap, Matrix.toMatrix'_mulVecLin]
   refine ⟨⟨M', M, h1, h2⟩, ?_⟩
   change M' * (z : Matrix (Fin 3) (Fin 3) K) * M = _
   rw [hzM, ← Matrix.mul_assoc, ← Matrix.mul_assoc, h1, Matrix.one_mul, Matrix.mul_assoc, h1,

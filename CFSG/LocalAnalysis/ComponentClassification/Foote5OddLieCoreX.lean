@@ -142,7 +142,7 @@ theorem commute_of_isComponentOf {Q : Subgroup X}
   have hQGW : GorensteinWalter.IsComponentOf Q C := by
     obtain ⟨hQC, hQsn, hQqs⟩ := hQ
     refine ⟨hQC, ?_, ?_⟩
-    · exact CFSG.LieType.Chevalley.OddToralOrdinary.isSubnormal_subgroupOf_of_assembly
+    · exact Assembly.IsSubnormal.subgroupOf
         ((ComponentClassification.AssemblyBPredicates.isSubnormal_iff_open Q C).mpr hQsn)
     · obtain ⟨hcomm', hsimple⟩ := hQqs
       refine ⟨?_, hcomm', hsimple⟩

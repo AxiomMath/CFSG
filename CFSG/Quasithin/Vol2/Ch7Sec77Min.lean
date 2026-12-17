@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.Vol2.Ch7Prop772
 public import CFSG.Quasithin.Background.HSL3S77Span
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -139,13 +140,6 @@ theorem mem_closure_six {x y : Vec} (hx0 : x 0 = 0) (hx : x ≠ 0) (hy0 : y 0 = 
   exact hadd _ _ (hadd _ _ (hsmul _ _ ha1) (hadd _ _ (hsmul _ _ h1) (hsmul _ _ h2)))
     (hadd _ _ (hsmul _ _ hb1) (hadd _ _ (hsmul _ _ h3) (hsmul _ _ h4)))
 
-omit [Finite G] in
-theorem map_conj_V0 {V : Subgroup G} {m : G} (hm : m ∈ Subgroup.normalizer (V : Set G))
-    (θ : G) : (V ⊓ Subgroup.centralizer ({θ} : Set G)).map (MulAut.conj m).toMonoidHom =
-      V ⊓ Subgroup.centralizer ({m * θ * m⁻¹} : Set G) := by
-  have hV : V.map (MulAut.conj m).toMonoidHom = V := Subgroup.mem_normalizer_iff_map_conj_eq.mp hm
-  rw [Subgroup.map_inf _ _ _ (MulAut.conj m).injective, ← centralizer_conj_eq, hV]
-
 namespace Setup
 
 variable (S : Setup T L I)
@@ -229,16 +223,16 @@ theorem exists_coord_sylow0 (h3104 : Stmt3_2_10_four) {θ : G} (hθL : θ ∈ L)
   obtain ⟨m, hmM, hG, hM⟩ := S.exists_conj_sylow h3104
     (inf_le_left : fsuV T I ⊓ Subgroup.centralizer ({θ} : Set G) ≤ fsuV T I)
   have hmN := S.hMN hmM
-  rw [map_conj_V0 hmN] at hG hM
+  rw [map_conj_inf_centralizer_of_mem_normalizer hmN] at hG hM
   have hθ₁L : m * θ * m⁻¹ ∈ L :=
     (Subgroup.mem_normalizer_iff.mp (S.fsuM_le_normalizer_L hmM) θ).mp hθL
   have hθ₁3 : (m * θ * m⁻¹) ^ 3 ∈ Subgroup.centralizer (fsuV T I : Set G) := by
     rw [conj_pow]
-    exact conj_mem_centralizer hmN hθ3
+    exact EvenSporadicStandard.ThStd.normalizer_conj_mem_centralizer hmN hθ3
   have hθ₁1 : m * θ * m⁻¹ ∉ Subgroup.centralizer (fsuV T I : Set G) := by
     intro h
     apply hθ1
-    have h2 := conj_mem_centralizer (Subgroup.inv_mem _ hmN) h
+    have h2 := EvenSporadicStandard.ThStd.normalizer_conj_mem_centralizer (Subgroup.inv_mem _ hmN) h
     have e2 : m⁻¹ * (m * θ * m⁻¹) * m⁻¹⁻¹ = θ := by group
     rwa [e2] at h2
   obtain ⟨θ', e', hc, hfix⟩ := S.exists_coord hθ₁L hθ₁3 hθ₁1
@@ -250,7 +244,7 @@ theorem exists_coord_sylow0 (h3104 : Stmt3_2_10_four) {θ : G} (hθL : θ ∈ L)
       exact ⟨hw, (hfix w hw).mp h⟩
     · rintro ⟨hw, h⟩
       exact ⟨hw, (hfix w hw).mpr h⟩
-  refine ⟨m, hmM, θ', e', hc, heq.trans (map_conj_V0 hmN θ).symm, ?_, ?_⟩
+  refine ⟨m, hmM, θ', e', hc, heq.trans (map_conj_inf_centralizer_of_mem_normalizer hmN θ).symm, ?_, ?_⟩
   · rw [heq]
     exact hG
   · rw [heq]
@@ -272,7 +266,7 @@ theorem centralizer_V0_le_of_sylow (h3104 : Stmt3_2_10_four)
       Set G) ≤ fsuM T L := by
   obtain ⟨m, hmM, θ', e', hc, heq, hG, hM⟩ := S.exists_coord_sylow0 h3104 hθL hθ3 hθ1
   have h1 := h θ' e' hc hG hM
-  rw [heq, CFSG.QuasithinUnique.centralizer_map_equiv] at h1
+  rw [heq, NQCore.L3Odd.centralizer_map_equiv] at h1
   intro x hx
   have h2 : m * x * m⁻¹ ∈ fsuM T L := h1 ⟨x, hx, rfl⟩
   have h3 : x = m⁻¹ * (m * x * m⁻¹) * m := by group

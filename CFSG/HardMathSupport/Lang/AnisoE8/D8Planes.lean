@@ -3,6 +3,7 @@ module
 public import CFSG.HardMathSupport.Lang.AnisoF4.B4Planes
 public import CFSG.LocalAnalysis.ComponentClassification.CatLeafProofE8D8
 public import CFSG.LieType.SeitzGeneration.ExcTorusE8Eight
+import CFSG.Mathlib.Topology.EMetricSpace.PairReduction
 
 set_option linter.unusedSectionVars false
 
@@ -107,12 +108,12 @@ theorem iSup_d8Chain_le_closure_centralizers {K : Type} [Field K] [Finite K] {p 
     rw [← hEc]
     exact Nat.card_congr (Subgroup.subgroupOfEquivOfLe hE_le).toEquiv
   have hcardE' : Nat.card E' = p ^ 2 := by
-    rw [← card_map_eq_of_disjoint Ψ' hdisE', hmapE', hcardE1]
+    rw [← card_map_of_disjoint_ker Ψ' hdisE', hmapE', hcardE1]
   set Ebar : Subgroup _ := E'.map π with hEbar
   have hEbarea : IsElemAbelian p Ebar :=
     CFSG.PreuniquenessRankFour.Helpers.elementary_abelian_map p hE'ea π
   have hcardEbar : Nat.card Ebar = p ^ 2 := by
-    rw [hEbar, card_map_eq_of_disjoint π (disjoint_ker_of_exponent π hπcop hE'ea.2), hcardE']
+    rw [hEbar, card_map_of_disjoint_ker π (disjoint_ker_of_exponent π hπcop hE'ea.2), hcardE']
   have hmodel := orthogonalPlusLow_of_residual orthSelfDualTwoBlocks (r := 8) (by norm_num) hp hp2
     hpK hrk Ebar hEbarea hcardEbar
   have hG := closure_centralizers_of_quotient π hπsurj hZ.le hπcop hperf E' hE'ea.2 hmodel

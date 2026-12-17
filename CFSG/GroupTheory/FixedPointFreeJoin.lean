@@ -3,6 +3,8 @@ module
 public import Mathlib.GroupTheory.Commutator.Basic
 public import Mathlib.GroupTheory.Index
 public import Mathlib.Tactic.Group
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.GroupTheory.QuotientGroup.Defs
 
 public section
 
@@ -41,37 +43,6 @@ theorem commutator_mem_of_mem_closure {G : Type*} [Group G] {Z : Subgroup G} {k 
         exact hconj }
   have hST : S ⊆ T := fun s hs => ⟨hS s hs, h s hs⟩
   exact fun x hx => ((Subgroup.closure_le T).mpr hST hx).2
-
-private lemma le_normalizer_of_commutator_self {G : Type*} [Group G] {A V : Subgroup G}
-    (hVA : V ≤ A) (h : ⁅A, A⁆ ≤ V) : A ≤ Subgroup.normalizer (V : Set G) := by
-  intro a ha
-  have hva : ∀ v ∈ V, ⁅a, v⁆ ∈ V := fun v hv =>
-    Subgroup.commutator_le.mp h a ha v (hVA hv)
-  have hva' : ∀ v ∈ V, ⁅a⁻¹, v⁆ ∈ V := fun v hv =>
-    Subgroup.commutator_le.mp h a⁻¹ (A.inv_mem ha) v (hVA hv)
-  have hconj_a : ∀ v ∈ V, a * v * a⁻¹ ∈ V := by
-    intro v hv
-    have hformula : a * v * a⁻¹ = ⁅a, v⁆ * v := by
-      simp only [commutatorElement_def]
-      group
-    rw [hformula]
-    exact V.mul_mem (hva v hv) hv
-  have hconj_ainv : ∀ v ∈ V, a⁻¹ * v * a ∈ V := by
-    intro v hv
-    have hformula : a⁻¹ * v * a = ⁅a⁻¹, v⁆ * v := by
-      simp only [commutatorElement_def]
-      group
-    rw [hformula]
-    exact V.mul_mem (hva' v hv) hv
-  rw [Subgroup.mem_normalizer_iff]
-  intro v
-  constructor
-  · intro hv
-    exact hconj_a v hv
-  · intro hv
-    have hmem : a⁻¹ * (a * v * a⁻¹) * a ∈ V := hconj_ainv (a * v * a⁻¹) hv
-    have hformula : a⁻¹ * (a * v * a⁻¹) * a = v := by group
-    rwa [hformula] at hmem
 
 private def commutatorNormalizerSubgroup {G : Type*} [Group G] (B V : Subgroup G)
     (hVnorm : B ≤ Subgroup.normalizer (V : Set G)) : Subgroup G where
@@ -453,39 +424,6 @@ private lemma iSup_subgroupOf_eq_top {G : Type*} [Group G] {B : Subgroup G}
     exact x.2
   exact mem_iSup_subgroupOf_of_mem_closure hsub hxcl
 
-private lemma conjCommutator_map_section_le {G : Type*} [Group G] {B V A : Subgroup G}
-    [hN : (V.subgroupOf B).Normal] [IsMulCommutative (B ⧸ V.subgroupOf B)]
-    {d : G} (hdB : d ∈ Subgroup.normalizer (B : Set G))
-    (hdV : d ∈ Subgroup.normalizer (V : Set G))
-    (hdA : d ∈ Subgroup.normalizer (A : Set G)) :
-    ((A.subgroupOf B).map (QuotientGroup.mk' (V.subgroupOf B))).map
-        (conjCommutatorHom hdB hdV) ≤
-      (A.subgroupOf B).map (QuotientGroup.mk' (V.subgroupOf B)) := by
-  rw [Subgroup.map_le_iff_le_comap]
-  intro q hq
-  obtain ⟨a, ha, rfl⟩ := Subgroup.mem_map.mp hq
-  change conjCommutator hdB hdV (QuotientGroup.mk a) ∈
-    (A.subgroupOf B).map (QuotientGroup.mk' (V.subgroupOf B))
-  rw [show conjCommutator hdB hdV (QuotientGroup.mk a) =
-      QuotientGroup.mk' (V.subgroupOf B)
-        (a * (Subgroup.normalizerMonoidHom B ⟨d, hdB⟩ a)⁻¹) by
-    rw [conjCommutator_mk]
-    simp only [QuotientGroup.coe_mk']]
-  refine Subgroup.mem_map_of_mem _ ?_
-  have haA : (a : G) ∈ A := Subgroup.mem_subgroupOf.mp ha
-  have hda : d * (a : G) * d⁻¹ ∈ A :=
-    (Subgroup.mem_normalizer_iff.mp hdA (a : G)).mp haA
-  have hcommA : d * (a : G) * d⁻¹ * (a : G)⁻¹ ∈ A :=
-    A.mul_mem hda (A.inv_mem haA)
-  have hmem : (((a * (Subgroup.normalizerMonoidHom B ⟨d, hdB⟩ a)⁻¹ : B)) : G) ∈ A := by
-    have hmem' : (a : G) * (d * (a : G) * d⁻¹)⁻¹ ∈ A := by
-      have h : (a : G) * (d * (a : G) * d⁻¹)⁻¹ =
-          (d * (a : G) * d⁻¹ * (a : G)⁻¹)⁻¹ := by group
-      rw [h]
-      exact A.inv_mem hcommA
-    simpa [Subgroup.normalizerMonoidHom_apply_apply_coe] using hmem'
-  exact (Subgroup.mem_subgroupOf).mpr hmem
-
 private lemma conjCommutator_injective_on_section {G : Type*} [Group G] {B V A : Subgroup G}
     [hN : (V.subgroupOf B).Normal] [IsMulCommutative (B ⧸ V.subgroupOf B)]
     {d : G} (hdB : d ∈ Subgroup.normalizer (B : Set G))
@@ -605,7 +543,7 @@ private lemma fixedPointFree_iSup {G : Type*} [Group G] [Finite G] {B V : Subgro
     rw [iSup_subgroupOf_eq_top hB]
     exact Subgroup.map_top_of_surjective _ (QuotientGroup.mk'_surjective _)
   have hcP : ∀ A : {A : Subgroup G // A ∈ 𝒮}, (P A).map c ≤ P A := fun A =>
-    conjCommutator_map_section_le hdB hdV (hd𝒮 A.1 A.2)
+    conjCommutator_maps_image_section hdB hdV (hd𝒮 A.1 A.2)
   have hcinj : ∀ A : {A : Subgroup G // A ∈ 𝒮},
       Function.Injective (fun p : P A => c (p : Q)) := fun A =>
     conjCommutator_injective_on_section hdB hdV (hfree A.1 A.2)
@@ -766,18 +704,6 @@ private lemma conjQuotient_mul {G : Type*} [Group G] {X W : Subgroup G}
     simp [Subgroup.normalizerMonoidHom_apply_apply_coe]
     group
 
-private lemma quotient_sq_eq_one {G : Type*} [Group G] {E Z : Subgroup G}
-    [hN : (Z.subgroupOf E).Normal] (hsq : ∀ x ∈ E, x ^ 2 ∈ Z) :
-    ∀ q : E ⧸ Z.subgroupOf E, q * q = 1 := by
-  intro q
-  induction q using QuotientGroup.induction_on with
-  | H x =>
-    change QuotientGroup.mk' (Z.subgroupOf E) x *
-      QuotientGroup.mk' (Z.subgroupOf E) x = 1
-    rw [← map_mul]
-    exact (QuotientGroup.eq_one_iff _).mpr ((Subgroup.mem_subgroupOf).mpr
-      (by simpa [pow_two] using hsq (x : G) x.2))
-
 private lemma s3_conj_facts {G : Type*} [Group G] {E Z : Subgroup G}
     [hN : (Z.subgroupOf E).Normal] [IsMulCommutative (E ⧸ Z.subgroupOf E)] {u v : G}
     (huE : u ∈ Subgroup.normalizer (E : Set G))
@@ -888,7 +814,7 @@ theorem inv_mul_mem_of_s3 {G : Type*} [Group G] {E Z : Subgroup G} {u v : G}
   have hvZ : v ∈ Subgroup.normalizer (Z : Set G) := hv.2
   let U : MulAut Q := conjQuotient huE huZ
   let V : MulAut Q := conjQuotient hvE hvZ
-  have hq2 : ∀ q : Q, q * q = 1 := quotient_sq_eq_one hsq
+  have hq2 : ∀ q : Q, q * q = 1 := quotSubgroupOf_sq hsq
   obtain ⟨hU2, hV2, hW3, hfpf⟩ :=
     s3_conj_facts huE huZ hvE hvZ U V rfl rfl hu2 hv2 hw3 hwfree
   intro x hx

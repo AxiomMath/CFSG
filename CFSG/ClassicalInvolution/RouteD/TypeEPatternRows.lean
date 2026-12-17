@@ -2,6 +2,7 @@ module
 
 public import CFSG.ClassicalInvolution.RouteD.TypeEPatternPattern
 public import CFSG.ClassicalInvolution.RouteD.GapsOrthSpin
+import CFSG.Shared.ClassicalInvolution.ModelFacts.OddCover.Standard
 
 public section
 
@@ -115,7 +116,7 @@ theorem exists_partnerAt_E7 (hMFZ : Gaps.FundNoncentral p) (hp2 : p ≠ 2) (hq :
   obtain ⟨d⟩ := LocalShapeT.nonempty_dictT (by decide) hsc hΩ hK hz hshape
   let c : ETCtx p f .POmegaPlus 6 Ω K z :=
     { hp2 := hp2, hq := hq, hΩ := hΩ, hex := hex, hK := hK, hz := hz, hP1 := hP1, d := d,
-      hF := oddCoverSL3_of_five_le hq, hY := yData_D6 hadmY (by omega) }
+      hF := NonClassical.oddCoverSL3 hq, hY := yData_D6 hadmY (by omega) }
   obtain ⟨j, hj, hjimg⟩ := c.exists_nodeSystem_D6' hadmY
   obtain ⟨β, hβΩ, hKβ, hβ0⟩ :=
     c.exists_partner_transport hsingle (hj.mem 0).1 (hj.ne_K 0) (hj.commK 0)
@@ -178,7 +179,7 @@ theorem exists_partnerAt_E8 (hMFZ : Gaps.FundNoncentral p) (hp2 : p ≠ 2) (hq :
   obtain ⟨d⟩ := LocalShapeT.nonempty_dictT (by decide) hsc hΩ hK hz hshape
   let c : ETCtx p f .E7 0 Ω K z :=
     { hp2 := hp2, hq := hq, hΩ := hΩ, hex := hex, hK := hK, hz := hz, hP1 := hP1, d := d,
-      hF := oddCoverSL3_of_five_le hq, hY := yData_E7 hadmY (by omega) }
+      hF := NonClassical.oddCoverSL3 hq, hY := yData_E7 hadmY (by omega) }
   obtain ⟨j, hj, hjimg⟩ := c.exists_nodeSystem_E7' hadmY
   obtain ⟨β, hβΩ, hKβ, hβ0⟩ :=
     c.exists_partner_transport hsingle (hj.mem 0).1 (hj.ne_K 0) (hj.commK 0)

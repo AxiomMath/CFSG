@@ -140,7 +140,7 @@ theorem centralizer_miyamotoZ2 :
     have hn' : n ∈ miyamotoN1F h := by
       rw [← miyamotoN1_inf_centralizer_z2 h, miyamotoZ2_eq h]
       exact ⟨hn, mem_centralizer_singleton_iff.2 hk⟩
-    exact mul_mem (mem_sup_left ha) (mem_sup_right hn')
+    exact mul_mem (Subgroup.mem_sup_left ha) (Subgroup.mem_sup_right hn')
   · refine sup_le (le_inf (miyamotoUnipotent_le_SU h true false) fun x hx => ?_) fun n hn => ?_
     · rw [miyamotoZ2_eq h, mem_centralizer_singleton_iff]
       exact mul_comm_of_mem_miyamotoA1 h hx hzA
@@ -218,9 +218,9 @@ theorem mem_of_miyamotoBetaZ2_mem {g : GL (Fin 4) K}
     g ∈ (miyamotoA1 h ⊓ miyamotoCu h) ⊔ (miyamotoN1 h ⊓ miyamotoCu h) := by
   obtain ⟨b, c, d, hb, hd, m, hm, rfl⟩ := exists_of_mem_centralizer_miyamotoZ2 h hg
   rw [miyamotoBetaZ2_mul_N1, h.mem_fixedField] at hβ
-  exact mul_mem (mem_sup_left ⟨(miyamotoXGL_mem_A1 h).2 ⟨rfl, hb, hd⟩,
+  exact mul_mem (Subgroup.mem_sup_left ⟨(miyamotoXGL_mem_A1 h).2 ⟨rfl, hb, hd⟩,
     (miyamotoXGL_mem_Cu h).2 ⟨map_zero _, hb, hβ, hd⟩⟩)
-    (mem_sup_right (miyamotoN1Hom_mem_N1_inf_Cu h hm))
+    (Subgroup.mem_sup_right (miyamotoN1Hom_mem_N1_inf_Cu h hm))
 
 end Beta
 

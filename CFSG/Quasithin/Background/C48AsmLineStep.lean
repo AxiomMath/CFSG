@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Quasithin.Background.C48Asm
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -154,7 +155,7 @@ theorem c48Case1_of_c41Case2 (h : HypC28 H R M L V) (hL0 : L = conjClosure L M) 
     rw [Subgroup.mem_normalizer_iff_map_conj_eq] at hA hB ⊢
     rw [Subgroup.map_sup, hA, hB]
   have hLVZ : L ≤ Subgroup.normalizer ((V ⊔ blockZ K : Subgroup G) : Set G) := fun l hl =>
-    hsupN (hLV hl) (le_normalizer_of_le_centralizer hLZ hl)
+    hsupN (hLV hl) (le_normalizer_of_le_centralizer_ch615 hLZ hl)
   have hRV := le_centralizer_V h
   have hO : pCoreOf 2 L ≤ Subgroup.centralizer ((V ⊔ blockZ K : Subgroup G) : Set G) := by
     have h0 := pCoreOf_conjClosure_le h
@@ -180,7 +181,7 @@ theorem c48Case1_of_c41Case2 (h : HypC28 H R M L V) (hL0 : L = conjClosure L M) 
     (perfect_of_mem_cComp h.comp) (n := 2) (by rw [Nat.card_eq_fintype_card, hF]; norm_num)
     hpsl hO hnt
   have hVZn : V ≤ Subgroup.normalizer (blockZ K : Set G) :=
-    le_normalizer_of_le_centralizer fun x hx => Subgroup.mem_centralizer_iff.mpr fun z hz =>
+    le_normalizer_of_le_centralizer_ch615 fun x hx => Subgroup.mem_centralizer_iff.mpr fun z hz =>
       (Subgroup.mem_centralizer_iff.mp hz.2 x (hVK hx)).symm
   have hNS' := isNaturalSection_of_sup hNS hLV hVZn
   have hZL : blockZ K ≤ Subgroup.centralizer (L : Set G) := Subgroup.le_centralizer_iff.mp hLZ

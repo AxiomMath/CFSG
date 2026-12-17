@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.StandardType.GGSixRCKC1ShortSpF4
 public import CFSG.LocalAnalysis.StandardType.GGLieKnownR2Transport
+import CFSG.Shared.Open.LocalVocabulary
 
 public section
 
@@ -15,53 +16,6 @@ open CFSG.LieType.Universal.Spin CFSG.LieType.Steinberg.Exceptional
   ∀ x ∈ M.D.rootGroup β, x ≠ 1 →
     pCoreOf 2 (Subgroup.centralizer ({x} : Set M.K)) ≤
       Subgroup.centralizer (M.D.rootGroup β : Set M.K)
-
-private theorem rckXF_exists_pow_two_eq_one_of_mem_pCoreOf {X : Type*} [Group X]
-    {H : Subgroup X} {k : X} (hk : k ∈ pCoreOf 2 H) :
-    ∃ b : ℕ, k ^ (2 ^ b) = 1 := by
-  have hP : IsPGroup 2 (pCoreOf 2 H) := by
-    change IsPGroup 2 ((pCore 2 ↥H).map H.subtype)
-    exact (CFSG.pCore_isPGroup (p := 2) (G := ↥H)).map H.subtype
-  obtain ⟨b, hb⟩ := hP ⟨k, hk⟩
-  exact ⟨b, by simpa using congrArg (Subtype.val) hb⟩
-
-private theorem rckXF_conj_pow_apply {G : Type*} [Group G] {k y z : G}
-    (hz : z ∈ Subgroup.center G) (h : k * y * k⁻¹ = z * y) (n : ℕ) :
-    ((MulAut.conj k) ^ n) y = z ^ n * y := by
-  induction n with
-  | zero => simp
-  | succ n ih =>
-    rw [pow_succ', MulAut.mul_apply, ih, map_mul]
-    have hzpow : (MulAut.conj k) (z ^ n) = z ^ n := by
-      rw [MulAut.conj_apply]
-      have hzc : z ^ n ∈ Subgroup.center G := pow_mem hz n
-      have hcomm := Subgroup.mem_center_iff.mp hzc k
-      rw [hcomm]; group
-    rw [hzpow, MulAut.conj_apply, h, pow_succ]
-    group
-
-private theorem rckXF_finite_spinGroup_two {σ : Type} [Fintype σ] [DecidableEq σ] {K : Type}
-    [Field K] [Finite K] (Q : QuadraticForm K (σ → K)) {x : spinGroup Q}
-    (hker : ((spinMatrix Q).ker : Set (spinGroup Q)) = {1, x}) : Finite (spinGroup Q) := by
-  rw [MonoidHom.finite_iff_finite_ker_range (spinMatrix Q)]
-  refine ⟨?_, inferInstance⟩
-  have hfin : ((spinMatrix Q).ker : Set (spinGroup Q)).Finite :=
-    hker ▸ (Set.finite_singleton x).insert 1
-  exact hfin.to_subtype
-
-private theorem rckXF_finite_adjointGroup_two
-    (τ : CFSG.Blueprint.Chevalley.Tag) (K : Type*)
-    [Field K] [Finite K] : Finite (CFSG.Blueprint.Chevalley.adjointGroup τ K) := by
-  have : Finite (Module.End K (CFSG.Blueprint.Chevalley.RootModule τ K)) :=
-    Module.finite_of_finite K
-  infer_instance
-
-private theorem rckXF_finite_minGroup_two
-    {τ : CFSG.Blueprint.Chevalley.Tag}
-    {D : CFSG.LieType.Steinberg.Minuscule.MinData τ} (hV : D.Valid) (K : Type*) [Field K]
-    [Finite K] : Finite ↥(hV.minGroup K) := by
-  have : Finite (Module.End K (Fin D.d →₀ K)) := Module.finite_of_finite K
-  infer_instance
 
 theorem rckXF_finite_ggU
     {t' : StatedLieTag} (ht : GGPosTag t') {m g : ℕ} (hg : 1 ≤ g) :
@@ -90,29 +44,29 @@ theorem rckXF_finite_ggU
         simp only [ggU, lieUniversal, hm, ↓reduceDIte]
       rw [hK]
       have : NeZero m := ⟨by omega⟩
-      exact rckXF_finite_spinGroup_two _
+      exact ClassicalInvolution.ModelFacts.finite_spinGroup_of_ker _
         (coe_ker_spinMatrix_quadPlus (n := m) (K := GaloisField 2 g))
     · rw [show ggU .POmegaPlus m g = trivialUniversal from by
         simp only [ggU, lieUniversal]
         rw [dite_eq_right hm]]
       change Finite (Matrix.SpecialLinearGroup (Fin 1) (ZMod 2))
       infer_instance
-  · exact rckXF_finite_spinGroup_two _
+  · exact ClassicalInvolution.ModelFacts.finite_spinGroup_of_ker _
       (coe_ker_spinMatrix_quadMinus (minusCoeffs_irr 2 g))
   · change Finite (CFSG.Blueprint.Chevalley.adjointGroup .F4 (GaloisField 2 g))
-    exact rckXF_finite_adjointGroup_two _ _
+    exact LieType.Chevalley.generated_group_finite _ _
   · change Finite (CFSG.LieType.Steinberg.Exceptional.e6UniversalGroup 2 g)
-    exact rckXF_finite_minGroup_two (D := CFSG.LieType.Steinberg.Minuscule.e6Data)
+    exact LieKnownR2.OddCenter.finite_minGroup_two (D := CFSG.LieType.Steinberg.Minuscule.e6Data)
       CFSG.LieType.Steinberg.Minuscule.e6Data_valid _
   · change Finite (CFSG.LieType.Steinberg.Exceptional.e7UniversalGroup 2 g)
-    exact rckXF_finite_minGroup_two (D := CFSG.LieType.Steinberg.Minuscule.e7Data)
+    exact LieKnownR2.OddCenter.finite_minGroup_two (D := CFSG.LieType.Steinberg.Minuscule.e7Data)
       CFSG.LieType.Steinberg.Minuscule.e7Data_valid _
   · change Finite (CFSG.Blueprint.Chevalley.adjointGroup .E8 (GaloisField 2 g))
-    exact rckXF_finite_adjointGroup_two _ _
+    exact LieType.Chevalley.generated_group_finite _ _
   · change Finite (CFSG.LieType.Steinberg.Exceptional.twistedE6Group 2 g)
     have hfin : Finite ↥(CFSG.LieType.Steinberg.Minuscule.e6Data_valid.minGroup
         (GaloisField 2 (2 * g))) :=
-      rckXF_finite_minGroup_two (D := CFSG.LieType.Steinberg.Minuscule.e6Data)
+      LieKnownR2.OddCenter.finite_minGroup_two (D := CFSG.LieType.Steinberg.Minuscule.e6Data)
         CFSG.LieType.Steinberg.Minuscule.e6Data_valid _
     infer_instance
 
@@ -164,7 +118,7 @@ theorem rckGL1_of_core
     intro kk hkk
     rw [Subgroup.mem_centralizer_singleton_iff]
     have hkkN : φ kk ∈ N := by
-      have h := GGRootNorm.pCoreOf_le Cst hkk
+      have h := rckGL1_pCoreOf_le Cst hkk
       rwa [hCdef, Subgroup.mem_comap] at h
     have hkr : φ kk * r = r * φ kk := Subgroup.mem_centralizer_singleton_iff.mp hkkN.2
     set z : (ggU t' m g).K := kk * y * kk⁻¹ * y⁻¹ with hzdef
@@ -178,7 +132,7 @@ theorem rckGL1_of_core
     have hkkcoreN : φ kk ∈ pCoreOf 2 N := by
       rw [← hmapcore]
       exact Subgroup.mem_map_of_mem φ hkk
-    obtain ⟨b, hkbN⟩ := rckXF_exists_pow_two_eq_one_of_mem_pCoreOf hkkcoreN
+    obtain ⟨b, hkbN⟩ := EvenSporadicStandard.HSStd.Zassenhaus.PartA.s6_pCoreOf_two hkkcoreN
     have hkpow : kk ^ (2 ^ b) ∈ φ.ker := by
       rw [MonoidHom.mem_ker, map_pow, hkbN]
     have hkpow_center : kk ^ (2 ^ b) ∈ Subgroup.center (ggU t' m g).K := hφker hkpow
@@ -208,7 +162,7 @@ theorem rckGL1_of_core
       rw [commute_iff_eq, ← hyr, ← map_mul, ← map_mul, hmw']
   have hcore_le_ycore : pCoreOf 2 Cst ≤
       pCoreOf 2 (Subgroup.centralizer ({y} : Set (ggU t' m g).K)) :=
-    GGRootNorm.le_pCoreOf_of_normalized hcore_le_cent (GGRootNorm.isPGroup_pCoreOf Cst) (by
+    GGRootNorm.le_pCoreOf_of_normalized hcore_le_cent (ASVolI.burnsideI23x_pCoreOf_isPGroup Cst) (by
       intro mw hmw t ht
       exact (Subgroup.mem_normalizer_iff.mp (GGRootNorm.le_normalizer_pCoreOf Cst
         (hcent_le_C hmw)) t).mp ht)
@@ -240,7 +194,7 @@ theorem rckGL1_of_core
         _ = u * x * u⁻¹ * (u * w * u⁻¹) := by group
   have hcorex : pCoreOf 2 (Subgroup.centralizer ({x} : Set (ggU t' m g).K)) =
       (pCoreOf 2 (Subgroup.centralizer ({y} : Set (ggU t' m g).K))).map e.toMonoidHom := by
-    rw [← hCy_map, GGRootNorm.pCoreOf_map_mulEquiv e
+    rw [← hCy_map, SporadicShape.l937z_rd_pCoreOf_map_mulEquiv e
       (Subgroup.centralizer ({y} : Set (ggU t' m g).K))]
   have hek0 : e k0 ∈ pCoreOf 2 (Subgroup.centralizer ({x} : Set (ggU t' m g).K)) := by
     rw [hcorex]

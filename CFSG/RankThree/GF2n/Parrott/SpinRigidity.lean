@@ -123,7 +123,7 @@ theorem stage1 (ρ : A45 →* GL8)
     val_comm (hcomm j hj)
   have hpar := commutantM_param (c : Matrix (Fin 8) (Fin 8) (ZMod 2)) hX
   set w := bitmask ((c : Matrix (Fin 8) (Fin 8) (ZMod 2)) *ᵥ vecOfNat v0) with hw
-  have hw256 : w < 256 := bitmask_lt _
+  have hw256 : w < 256 := SpinFaithful.bitmask_lt _
   have hxc : rhoA (spinG5 0) * c = ρ (spinG5 0) := by rw [hc, mul_inv_cancel_left]
   have hxx : ρ (spinG5 0) * ρ (spinG5 0) = 1 := by
     rw [← map_mul]
@@ -193,7 +193,7 @@ theorem stage3 (ρ : A45 →* GL8)
     val_comm (hcomm j hj)
   have hpar := commutantM_param (c : Matrix (Fin 8) (Fin 8) (ZMod 2)) hX
   set w := bitmask ((c : Matrix (Fin 8) (Fin 8) (ZMod 2)) *ᵥ vecOfNat v0) with hw
-  have hw256 : w < 256 := bitmask_lt _
+  have hw256 : w < 256 := SpinFaithful.bitmask_lt _
   have hnc : rhoA (spinG5 1) * c = ρ (spinG5 1) := by rw [hc, mul_inv_cancel_left]
   have h1 : G5M 1 * (c : Matrix (Fin 8) (Fin 8) (ZMod 2)) =
       ((ρ (spinG5 1) : GL8) : Matrix (Fin 8) (Fin 8) (ZMod 2)) := by
@@ -288,7 +288,7 @@ theorem stage4 (ρ : A45 →* GL8) (hall : ∀ i : Fin 5, ρ (spinG5 i) = rhoA (
   have hpar := commutant_param (fun i => spinMat (evalSpinWord spinG5 (st4 i).1)) tlF hT vL
     (by decide) bLinv bLinv_bnd bL_inv (c : Matrix (Fin 8) (Fin 8) (ZMod 2)) hX
   set w := bitmask ((c : Matrix (Fin 8) (Fin 8) (ZMod 2)) *ᵥ vecOfNat vL) with hw
-  have hw256 : w < 256 := bitmask_lt _
+  have hw256 : w < 256 := SpinFaithful.bitmask_lt _
   have hxy : rhoA (spinGenA 1) * c = ρ (spinGenA 1) := by rw [hc, mul_inv_cancel_left]
   have hx : ρ (spinGenA 0) = rhoA (spinGenA 0) := hall 0
   have hrel : (ρ (spinGenA 0) * ρ (spinGenA 1)) ^ 9 = 1 := by

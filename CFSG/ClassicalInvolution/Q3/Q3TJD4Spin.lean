@@ -1,6 +1,7 @@
 module
 
 public import CFSG.ClassicalInvolution.Q3.Q3TJD4Lin
+public import CFSG.Init.Data.Fin.Basic
 
 public section
 
@@ -13,16 +14,10 @@ variable {K : Type} [Field K]
 
 theorem three_le_four : 3 ≤ 4 := by norm_num
 
-theorem fin4_zero_ne_one : (0 : Fin 4) ≠ 1 := by decide
-
-theorem fin4_one_ne_zero : (1 : Fin 4) ≠ 0 := by decide
-
-theorem fin4_two_ne_three : (2 : Fin 4) ≠ 3 := by decide
-
 variable (K) in
 @[expose] noncomputable def d4Six : Bool ⊕ Bool × Bool → spinGroup (quadPlus 4 K)
   | .inl t => (plusFrame 4 K three_le_four).longRoot fin4_zero_ne_one true t (.ofAdd 1)
-  | .inr (s, t) => (plusFrame 4 K three_le_four).longRoot fin4_two_ne_three s t (.ofAdd 1)
+  | .inr (s, t) => (plusFrame 4 K three_le_four).longRoot CFSG.fin4_two_ne_three s t (.ofAdd 1)
 
 variable (K) in
 @[expose] def d4SixMat : Bool ⊕ Bool × Bool → Matrix (Fin 4 ⊕ Fin 4) (Fin 4 ⊕ Fin 4) K

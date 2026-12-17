@@ -87,14 +87,14 @@ theorem centralizer_inf_elementaryGroup_eq (h₁₂ : P₁.Orth P₂) :
       · rw [mul_apply_eq_comp, ← hf2, hqi']
     have e : g = m * q * (q⁻¹ * (m⁻¹ * g)) := by group
     rw [e]
-    exact mul_mem (mul_mem (mem_sup_left (mem_sup_right hm)) (mem_sup_left (mem_sup_left hq)))
-      (mem_sup_right hg'')
+    exact mul_mem (mul_mem (Subgroup.mem_sup_left (Subgroup.mem_sup_right hm)) (Subgroup.mem_sup_left (Subgroup.mem_sup_left hq)))
+      (Subgroup.mem_sup_right hg'')
   · refine sup_le (sup_le (fun g hg => ⟨rootRadical_le_centralizer hg,
       rootRadical_le_elementaryGroup h₁₂ hg⟩) fun g hg => ⟨(mem_leviFix.mp hg).2.1.1.2,
       (mem_leviFix.mp hg).1⟩) fun g hg => ?_
     obtain ⟨hgE, h1, -, h3, -⟩ := mem_omFix.mp hg
     exact ⟨mem_centralizer_singleton_iff.mpr
-      (commute_of_apply_eq (elementaryGroup_le_orthogonalGroup Q hgE) h1 h3), hgE⟩
+      (SeitzReduction.OmegaPilot.eichler_commute_of_apply_eq (elementaryGroup_le_orthogonalGroup Q hgE) h1 h3), hgE⟩
 
 theorem le_normalizer_rootRadical (h₁₂ : P₁.Orth P₂) {H : Subgroup (V ≃ₗ[K] V)}
     (hHO : H ≤ TauCeti.QuadraticMap.orthogonalGroup Q)
@@ -336,8 +336,8 @@ theorem eichler_inW_mem_commutator_fix {P₃ : HypPair Q} (h₁₃ : P₁.Orth P
 theorem eichler_mem_rootRadical_sup (h₁₂ : P₁.Orth P₂) (X : Subgroup (V ≃ₗ[K] V)) :
     ∀ y, polar Q P₁.e y = 0 → polar Q P₂.e y = 0 →
       eichler Q P₁.e y ∈ rootRadical Q P₁ P₂ ⊔ X ∧ eichler Q P₂.e y ∈ rootRadical Q P₁ P₂ ⊔ X :=
-  fun _ h1 h2 => ⟨mem_sup_left (eichler_mem_rootRadical_left h₁₂ h1 h2),
-    mem_sup_left (eichler_mem_rootRadical_right h₁₂ h1 h2)⟩
+  fun _ h1 h2 => ⟨Subgroup.mem_sup_left (eichler_mem_rootRadical_left h₁₂ h1 h2),
+    Subgroup.mem_sup_left (eichler_mem_rootRadical_right h₁₂ h1 h2)⟩
 
 theorem rootRadical_le_commutator_omFix (h₁₂ : P₁.Orth P₂) {P₃ : HypPair Q} (h₁₃ : P₁.Orth P₃)
     (h₂₃ : P₂.Orth P₃) {x x' : V} (hx : InW P₁ P₂ x) (hx' : InW P₁ P₂ x')
@@ -348,7 +348,7 @@ theorem rootRadical_le_commutator_omFix (h₁₂ : P₁.Orth P₂) {P₃ : HypPa
   have hR := eichler_mem_rootRadical_sup h₁₂ (omFix Q P₁ P₂)
   have hL : ∀ u v, InW P₁ P₂ u → InW P₁ P₂ v →
       eichler Q u v ∈ rootRadical Q P₁ P₂ ⊔ omFix Q P₁ P₂ := fun u v hu hv =>
-    mem_sup_right (mem_omFix.mpr ⟨eichler_mem_elementaryGroup Q u v,
+    Subgroup.mem_sup_right (mem_omFix.mpr ⟨eichler_mem_elementaryGroup Q u v,
       eichler_apply_of_polar_eq_zero hu.1 hv.1, eichler_apply_of_polar_eq_zero hu.2.1 hv.2.1,
       eichler_apply_of_polar_eq_zero hu.2.2.1 hv.2.2.1,
       eichler_apply_of_polar_eq_zero hu.2.2.2 hv.2.2.2⟩)
@@ -377,11 +377,11 @@ theorem rootRadical_le_commutator_leviFix (h₁₂ : P₁.Orth P₂) {P₃ : Hyp
   have hx : eichler Q P₁.e P₂.f ∈ rootRadical Q P₁ P₂ ⊔ leviFix (elementaryGroup Q) P₁ P₂ := by
     have := (eichler_mem_leviFix h₁₂ hE 1).1
     rw [one_smul] at this
-    exact mem_sup_right this
+    exact Subgroup.mem_sup_right this
   have hy : eichler Q P₂.e P₁.f ∈ rootRadical Q P₁ P₂ ⊔ leviFix (elementaryGroup Q) P₁ P₂ := by
     have := (eichler_mem_leviFix h₁₂ hE 1).2
     rw [one_smul] at this
-    exact mem_sup_right this
+    exact Subgroup.mem_sup_right this
   refine rootRadical_le_of_eichler_mem h₁₂ (fun y h1 h2 => ?_) (fun y h1 h2 => ?_)
   · exact eichler_mem_of_pieces h₁₂ (fun w hw => eichler_inW_mem_commutator_levi h₁₂ hR hx
       (eichler_smul_e_mem_commutator' h₁₂ h₁₃ h₂₃ hR) hw)

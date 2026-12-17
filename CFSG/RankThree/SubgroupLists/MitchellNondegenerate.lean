@@ -65,7 +65,7 @@ theorem commute_of_isotropic_orth (hp2 : p ≠ 2) {G : Subgroup (GL V₄ K)}
     (hxr : (x : Matrix V₄ V₄ K) * r = r * (x : Matrix V₄ V₄ K))
     (hyr : (y : Matrix V₄ V₄ K) * r = r * (y : Matrix V₄ V₄ K)) : x * y = y * x := by
   obtain ⟨K', iF, iFin, iCh, φ, u', hu', s, hs, hu's⟩ := exists_isNCInv_smul_map hp2 huM hQu
-  have h2' : (2 : K') ≠ 0 := two_ne_zero_of_charP hp2
+  have h2' : (2 : K') ≠ 0 := PartOne.Census3.two_ne_zero_of_charP hp2
   obtain ⟨h, hhS, hh⟩ := exists_conj_eq_tStd h2' hu'
   set k : GL V₄ K' := h⁻¹ with hk
   have hkS : k ∈ StatedSp 2 K' := inv_mem hhS
@@ -175,7 +175,7 @@ theorem exists_orth_pair_of_three (hp2 : p ≠ 2) {G : Subgroup (GL V₄ K)}
     ∃ u w : Matrix V₄ V₄ K, u ∈ (cliffSpace : Submodule K _) ∧ w ∈ (cliffSpace : Submodule K _) ∧
       cliffB u d = 0 ∧ cliffB u e = 0 ∧ cliffB u f = 0 ∧ cliffB w d = 0 ∧ cliffB w e = 0 ∧
       cliffB w f = 0 ∧ cliffB u w = 0 ∧ cliffB u u ≠ 0 ∧ cliffB w w ≠ 0 := by
-  have h2 := two_ne_zero_of_charP (K := K) hp2
+  have h2 := PartOne.Census3.two_ne_zero_of_charP (K := K) hp2
   have hdM := (mem_cliffSpace_of_involution h2 hd.1 hd.2.1 hd.2.2.1 hd.2.2.2).1
   have heM := (mem_cliffSpace_of_involution h2 he.1 he.2.1 he.2.2.1 he.2.2.2).1
   have hfM := (mem_cliffSpace_of_involution h2 hf.1 hf.2.1 hf.2.2.1 hf.2.2.2).1

@@ -1,6 +1,7 @@
 module
 
 public import CFSG.RankThree.SubgroupLists.SymplecticTransvections
+import CFSG.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
 
 public section
 
@@ -18,7 +19,7 @@ variable {K : Type} [Field K]
 theorem le_or_le_of_subset_union {P A B : Submodule K (V₄ → K)} (h : ∀ x ∈ P, x ∈ A ∨ x ∈ B) :
     P ≤ A ∨ P ≤ B := by
   by_contra hcon
-  rw [not_or, IsConcreteLE.not_le_iff_exists, IsConcreteLE.not_le_iff_exists] at hcon
+  rw [not_or, not_le_iff_exists_mem_notMem, not_le_iff_exists_mem_notMem] at hcon
   obtain ⟨⟨x, hxP, hxA⟩, ⟨y, hyP, hyB⟩⟩ := hcon
   have hxB : x ∈ B := (h x hxP).resolve_left hxA
   have hyA : y ∈ A := (h y hyP).resolve_right hyB
@@ -46,14 +47,11 @@ section Orthogonal
 
 variable {K : Type} [Field K]
 
-theorem spForm_swap (x y : V₄ → K) : spForm 2 K y x = - spForm 2 K x y := by
-  rw [← LinearMap.BilinForm.IsAlt.neg_eq spForm_isAlt]
-
 theorem spForm_eq_zero_comm {x y : V₄ → K} (h : spForm 2 K x y = 0) : spForm 2 K y x = 0 := by
-  rw [spForm_swap, h, neg_zero]
+  rw [GH74.GLS.Stage2.Bender.Thm1.Sp4.spForm_neg_left, h, neg_zero]
 
 theorem spForm_ne_zero_comm {x y : V₄ → K} (h : spForm 2 K x y ≠ 0) : spForm 2 K y x ≠ 0 := by
-  rw [spForm_swap, neg_ne_zero]
+  rw [GH74.GLS.Stage2.Bender.Thm1.Sp4.spForm_neg_left, neg_ne_zero]
   exact h
 
 theorem translate_orth {g : GL V₄ K} (hg : g ∈ StatedSp 2 K) (U : Submodule K (V₄ → K)) :
@@ -266,7 +264,7 @@ theorem mem_transCenters_of_orth_subset (h2 : (2 : K) ≠ 0) (hGS : G ≤ Stated
   have hy₂ : u - s • z ∈ transCenters G :=
     hπ _ (by rw [map_sub, map_smul, hwu, hwz, smul_zero, sub_zero])
   have hB : spForm 2 K (α • E + (1 : K) • (s • z)) (u - s • z) ≠ 0 := by
-    have hzE' : spForm 2 K z E = - spForm 2 K E z := spForm_swap E z
+    have hzE' : spForm 2 K z E = - spForm 2 K E z := GH74.GLS.Stage2.Bender.Thm1.Sp4.spForm_neg_left E z
     have hzu : spForm 2 K z u = spForm 2 K z v - α * spForm 2 K z E := by
       simp only [u, map_sub, map_smul, smul_eq_mul]
     convert hs using 1

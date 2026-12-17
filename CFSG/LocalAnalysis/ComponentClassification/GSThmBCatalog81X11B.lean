@@ -41,7 +41,7 @@ theorem commutator_mem_PPv_of_mem_U {w : H} (hwU : w ∈ h.U81 v) (hwS : w ∉ h
       QuotientGroup.mk'_apply, QuotientGroup.eq_one_iff, hM, mem_subgroupOf]
     exact hxy
   have hwU' : w ∈ h.U81 v := hwU
-  have hSU : ∀ s ∈ h.S, s ∈ h.U81 v := fun s hs => mem_sup_left hs
+  have hSU : ∀ s ∈ h.S, s ∈ h.U81 v := fun s hs => Subgroup.mem_sup_left hs
   have hcS : ∀ s (hs : s ∈ h.S) t (ht : t ∈ h.S),
       Commute (q ⟨s, hSU s hs⟩) (q ⟨t, hSU t ht⟩) := fun s hs t ht =>
     hcomm _ _ (commutator_mem_PPv hv I hst hJ hs ht)
@@ -53,13 +53,13 @@ theorem commutator_mem_PPv_of_mem_U {w : H} (hwU : w ∈ h.U81 v) (hwS : w ∉ h
     obtain ⟨π, hπ, c, hc, rfl⟩ := hs'
     have hcw : c * w = w * c := mem_centralizer_singleton_iff.mp (mem_inf.mp hc).2
     have hπ' : w * π⁻¹ * w⁻¹ ∈ h.PPv v :=
-      (mem_normalizer_iff.mp (U_le_normalizer_PPv hv hwU) _).mp (mem_sup_left (inv_mem hπ))
+      (mem_normalizer_iff.mp (U_le_normalizer_PPv hv hwU) _).mp (Subgroup.mem_sup_left (inv_mem hπ))
     have e : π * c * w * (π * c)⁻¹ * w⁻¹ = π * (w * π⁻¹ * w⁻¹) := by
       calc π * c * w * (π * c)⁻¹ * w⁻¹ = π * (c * w) * c⁻¹ * π⁻¹ * w⁻¹ := by group
         _ = π * (w * c) * c⁻¹ * π⁻¹ * w⁻¹ := by rw [hcw]
         _ = π * (w * π⁻¹ * w⁻¹) := by group
     rw [e]
-    exact mul_mem (mem_sup_left hπ) hπ'
+    exact mul_mem (Subgroup.mem_sup_left hπ) hπ'
   obtain ⟨s₀, hs₀, hws₀⟩ : ∃ s₀ ∈ h.S, w = s₀ * v := by
     rcases mem_U_cases hv hwU with h1 | h1
     · exact absurd h1 hwS
@@ -121,7 +121,7 @@ theorem exists_normal_asigma {w : H} (hwU : w ∈ h.U81 v) (hwS : w ∉ h.S)
       h.a * d.sigma ∉ N := by
   have F := hst.facts
   have h3 := not_conj_asigma_sigma F hst.not_b_bz
-  have hu : h.a * d.sigma ∈ h.U81 v := mem_sup_left (mul_mem h.toHyp52.a_mem_S d.sigma_mem_S)
+  have hu : h.a * d.sigma ∈ h.U81 v := Subgroup.mem_sup_left (mul_mem h.toHyp52.a_mem_S d.sigma_mem_S)
   obtain ⟨n, χ, hχ⟩ := exists_zmod_hom_U hv I hst hJ hwU hwS hSw hu
   have hidx : ¬ 2 ∣ (h.U81 v).index := by
     have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
@@ -129,10 +129,10 @@ theorem exists_normal_asigma {w : H} (hwU : w ∈ h.U81 v) (hwS : w ∉ h.S)
     exact hT ▸ T.not_dvd_index
   refine X11.exists_normal_of_zmod_character (isPGroup_U hv) hidx χ hu hχ asigma_mul_self ?_
   intro g hg hge
-  have hvU : v ∈ h.U81 v := mem_sup_right (mem_zpowers v)
-  have haU : h.a ∈ h.U81 v := mem_sup_left h.toHyp52.a_mem_S
-  have hσU : d.sigma ∈ h.U81 v := mem_sup_left d.sigma_mem_S
-  have hzU : d.z ∈ h.U81 v := mem_sup_left (h.toHyp52.D_le_S d.z_D)
+  have hvU : v ∈ h.U81 v := Subgroup.mem_sup_right (mem_zpowers v)
+  have haU : h.a ∈ h.U81 v := Subgroup.mem_sup_left h.toHyp52.a_mem_S
+  have hσU : d.sigma ∈ h.U81 v := Subgroup.mem_sup_left d.sigma_mem_S
+  have hzU : d.z ∈ h.U81 v := Subgroup.mem_sup_left (h.toHyp52.D_le_S d.z_D)
   have e2 : (⟨h.a * d.sigma, hu⟩ : h.U81 v) = ⟨h.a, haU⟩ * ⟨d.sigma, hσU⟩ := rfl
   rcases conj_asigma_of_extremal hv I F h3 hge with he | he
   · exact congrArg χ (Subtype.ext he)

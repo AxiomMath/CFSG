@@ -14,21 +14,12 @@ variable {n m : ℕ}
 
 theorem mergeRel_equivalence (S : Fin m → Equiv.Perm (Fin n)) (b x : Fin n)
     (L : List (Fin m × Fin n × Fin n)) : ∀ k, Equivalence (mergeRel S b x L k)
-  | 0 => Relation.EqvGen.is_equivalence _
+  | 0 => Relation.EqvGen.equivalence _
   | k + 1 => by
     unfold mergeRel
     split
-    · exact Relation.EqvGen.is_equivalence _
+    · exact Relation.EqvGen.equivalence _
     · exact mergeRel_equivalence S b x L k
-
-theorem mergeRel_mono {S : Fin m → Equiv.Perm (Fin n)} {b x : Fin n}
-    {L : List (Fin m × Fin n × Fin n)} {k : ℕ} {a c : Fin n} (h : mergeRel S b x L k a c) :
-    mergeRel S b x L (k + 1) a c := by
-  rcases hk : L[k]? with _ | ⟨i, u, v⟩
-  · simp only [mergeRel, hk]
-    exact h
-  · simp only [mergeRel, hk]
-    exact Relation.EqvGen.rel _ _ (Or.inl h)
 
 theorem relabel_size (lab : Array ℕ) (p q : ℕ) : (relabel lab p q).size = lab.size := by
   simp [relabel]
@@ -131,13 +122,13 @@ theorem mergeLabels_rel : ∀ k ≤ L.length, ∀ a c : Fin n,
       exact Relation.EqvGen.rel _ _ (Or.inr ⟨rfl, rfl⟩)
     by_cases ha : lab[(a : ℕ)]! = lab[((S i v : Fin n) : ℕ)]! <;>
       by_cases hc : lab[(c : ℕ)]! = lab[((S i v : Fin n) : ℕ)]! <;> simp only [ha, hc] at h
-    · exact mergeRel_mono (ih a c (ha.trans hc.symm))
+    · exact KC.MTree.rel_succ (ih a c (ha.trans hc.symm))
     ·
-      exact hR.trans (mergeRel_mono (ih a _ ha)) (hR.trans (hR.symm hnew)
-        (mergeRel_mono (ih _ c h)))
-    · exact hR.trans (mergeRel_mono (ih a _ h))
-        (hR.trans hnew (hR.symm (mergeRel_mono (ih c _ hc))))
-    · exact mergeRel_mono (ih a c h)
+      exact hR.trans (KC.MTree.rel_succ (ih a _ ha)) (hR.trans (hR.symm hnew)
+        (KC.MTree.rel_succ (ih _ c h)))
+    · exact hR.trans (KC.MTree.rel_succ (ih a _ h))
+        (hR.trans hnew (hR.symm (KC.MTree.rel_succ (ih c _ hc))))
+    · exact KC.MTree.rel_succ (ih a c h)
 
 theorem validInvariantMerge_of_mergeOK
     (h : mergeOK n G b x (mergeVals L) = true) : ValidInvariantMerge S b x L := by

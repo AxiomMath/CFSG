@@ -73,7 +73,7 @@ private theorem pairing_smul (α : Fin Tag.E6.rank → ℤ) (g : WeylGroup Tag.E
       (((g • α) (e6Idx i) : ℤ) : ZMod 3) =
         ∑ k : Fin Tag.E6.rank, ((α k : ℤ) : ZMod 3) * e6WeylMat g⁻¹ (e6Idx.symm k) i := by
     intro i
-    rw [smul_eq_sum_single g α]
+    rw [LieType.Chevalley.smul_eq_sum_smul_single g α]
     rw [Finset.sum_apply]
     simp only [Pi.smul_apply, smul_eq_mul, Int.cast_sum, Int.cast_mul]
     refine Finset.sum_congr rfl fun k _ => ?_

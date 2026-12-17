@@ -15,17 +15,13 @@ public import Certificates.Kernel.SporSch.HN.Pt2085
 public import CFSG.Certificates.Kernel.SporSch.HNT0Pts
 public import CFSG.Certificates.Kernel.SporSch.HNT0Rank
 public import CFSG.LocalAnalysis.UniquenessCase.UCFront10SporHNT0
-public import Certificates.Certificate2087
-public import Certificates.Certificate2094
 public import Certificates.Certificate2096
-public import Certificates.Certificate2099
 public import Certificates.Certificate2100
-public import Certificates.Certificate2102
 public import Certificates.Certificate2104
 public import Certificates.Certificate2107
 import CFSG.Certificates.Kernel.Common.ForallTree
 import Mathlib.LinearAlgebra.Matrix.NonsingularInverse
-public import CFSG.Certificates.Kernel.BfsPinSound
+import CFSG.Init.Data.Nat.Basic
 
 public section
 
@@ -64,7 +60,7 @@ theorem cl_ok : ∀ k < 16384, clK 192 8 255 4 16384 G T POS k = true :=
 theorem cens_ok : ∀ k < 16384, censK 8 255 BP T (maskL INV) k = true :=
   sliceK_spec (L := 1024) (S := 16) (by norm_num) (by norm_num) fun s hs => by
     have := censAll s hs
-    rwa [strictB_eq] at this
+    rwa [CFSG.KC.C690.gcSB] at this
 
 theorem adj_ok : ∀ a < 687, adjK 687 8 255 BP 24 IL AL PR KB a = true :=
   sliceK_spec (L := 8) (S := 86) (by norm_num) (by norm_num) adjAll
@@ -243,7 +239,7 @@ theorem el_eq {k : ℕ} (hk : k < 16384) {g : JH} {t : ℕ} (hg : Rep pt 192 g t
 
 theorem genSub_eq : genSub gens 4 = hnT0 := by
   have hT4 : bAnd(Nat.blt T4I 16384, Nat.beq (T T4I) GT4) = true := t4i
-  rw [bAnd_eq, Bool.and_eq_true, blt_eq, decide_eq_true_eq] at hT4
+  rw [CFSG.KC.C690.gcBA, Bool.and_eq_true, CFSG.blt_eq_decide, decide_eq_true_eq] at hT4
   refine le_antisymm ?_ ?_
   · rw [genSub, hnT0, Subgroup.closure_le]
     rintro _ ⟨j, hj, rfl⟩
@@ -264,7 +260,7 @@ theorem genSub_eq : genSub gens 4 = hnT0 := by
 
 theorem inv_zp : el (INV.getD ZP 0) = t4J := by
   have hz : bAnd(Nat.blt ZP 687, Nat.beq (IL ZP) GT4) = true := zp
-  rw [bAnd_eq, Bool.and_eq_true, blt_eq, decide_eq_true_eq] at hz
+  rw [CFSG.KC.C690.gcBA, Bool.and_eq_true, CFSG.blt_eq_decide, decide_eq_true_eq] at hz
   have hlen : INV.length = 687 := by rw [← lenK_eq]; exact Nat.eq_of_beq_eq_true inv_len
   obtain ⟨-, hlt, hf⟩ := invLK_spec INV 0 0 inv_list
   have hzl : ZP < INV.length := by omega
@@ -277,7 +273,7 @@ theorem inv_zp : el (INV.getD ZP 0) = t4J := by
 theorem facts : HNT0Facts := by
   have hlen : INV.length = 687 := by rw [← lenK_eq]; exact Nat.eq_of_beq_eq_true inv_len
   have hz : bAnd(Nat.blt ZP 687, Nat.beq (IL ZP) GT4) = true := zp
-  rw [bAnd_eq, Bool.and_eq_true, blt_eq, decide_eq_true_eq] at hz
+  rw [CFSG.KC.C690.gcBA, Bool.and_eq_true, CFSG.blt_eq_decide, decide_eq_true_eq] at hz
   have hzQ : ∀ x ∈ genSub gens 4, x * el (INV.getD ZP 0) = el (INV.getD ZP 0) * x := by
     intro x hx
     rw [inv_zp]

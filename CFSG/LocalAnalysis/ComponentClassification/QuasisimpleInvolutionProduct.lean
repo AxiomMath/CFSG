@@ -25,7 +25,7 @@ theorem centralizes {G : Type*} [Group G] [Finite G]
   let : localAmbient.Normal := Subgroup.normal_subgroupOf_of_le_normalizer
     (sup_le Subgroup.le_normalizer (Subgroup.zpowers_le.mpr hnormalizes))
   let equivalence : localAmbient ≃* ambient := Subgroup.subgroupOfEquivOfLe (le_sup_left : ambient ≤ product)
-  have hlocalQuasisimple := Components.quasisimple_of_equiv equivalence hquasisimple
+  have hlocalQuasisimple := Open.IsQuasisimple.of_mulEquiv equivalence hquasisimple
   have hlocalEven : Even (Nat.card localAmbient) := by
     rw [Nat.card_congr equivalence.toEquiv]
     exact heven

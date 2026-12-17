@@ -1,6 +1,8 @@
 module
 
 public import CFSG.Quasithin.Vol2.Ch11SecB414B
+import CFSG.Mathlib.Algebra.Field.Action.ConjAct
+import CFSG.Shared.Mathlib.RepresentationTheory.Irreducible
 
 public section
 
@@ -18,7 +20,7 @@ section General
 theorem addSubgroup_eq_bot_or_top {Gr : Type*} [Monoid Gr] {ρ : Representation (ZMod 2) Gr U}
     (hirr : ρ.IsIrreducible) (A : AddSubgroup U) (hA : ∀ g, ∀ u ∈ A, ρ g u ∈ A) :
     A = ⊥ ∨ A = ⊤ := by
-  rcases ((CFSG.QuasithinUnique.Setup.X7.isIrreducible_iff ρ).mp hirr).2
+  rcases ((QuasithinUnique.Setup.SL2Modules.isIrreducible_iff ρ).mp hirr).2
     (AddSubgroup.toZModSubmodule 2 A) (fun g u hu => hA g u hu) with h | h
   · left
     rw [eq_bot_iff]
@@ -64,20 +66,6 @@ end General
 section Four
 
 variable [Fintype F]
-
-omit [CharP F 2] in
-theorem exists_ne_zero_ne_one (hF : Fintype.card F = 4) : ∃ ω : F, ω ≠ 0 ∧ ω ≠ 1 := by
-  classical
-  by_contra h
-  push Not at h
-  have hsub : (Finset.univ : Finset F) ⊆ {0, 1} := fun c _ => by
-    by_cases hc : c = 0
-    · simp [hc]
-    · simp [h c hc]
-  have h2 := Finset.card_le_card hsub
-  rw [Finset.card_univ, hF] at h2
-  have h3 := Finset.card_le_two (a := (0 : F)) (b := 1)
-  omega
 
 theorem mem_four (hF : Fintype.card F = 4) {ω : F} (h0 : ω ≠ 0) (h1 : ω ≠ 1) (c : F) :
     c = 0 ∨ c = 1 ∨ c = ω ∨ c = ω + 1 := by
@@ -157,7 +145,7 @@ theorem card_of_not_injective (hF : Fintype.card F = 4) [Finite U] [Nontrivial U
       refine ⟨hK g x hx.1, ?_⟩
       rw [← Matrix.mulVec_smul]
       exact hK g _ hx.2
-    rcases ((CFSG.QuasithinUnique.Setup.X7.isIrreducible_iff _).mp hR).2 S hSR with h0 | h1
+    rcases ((QuasithinUnique.Setup.SL2Modules.isIrreducible_iff _).mp hR).2 S hSR with h0 | h1
     · intro x hx hωx
       have : x ∈ S := ⟨hx, hωx⟩
       rwa [h0, Submodule.mem_bot] at this

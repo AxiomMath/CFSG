@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LargeExtraspecial.GLRLinPair
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.FieldTheory.Finite.Basic
 
 public section
 
@@ -10,34 +12,6 @@ attribute [-instance] instAddCommGroupOfIsSimpleAddGroupOfIsNilpotent
 namespace CFSG.LargeExtraspecial.GLR
 
 open Subgroup Module QuadraticMap
-
-theorem card_SL_eq_card_GL (n : ℕ) :
-    Nat.card (Matrix.SpecialLinearGroup (Fin n) (ZMod 2)) = Nat.card (GL (Fin n) (ZMod 2)) := by
-  refine Nat.card_congr (Equiv.ofBijective (fun x => Matrix.SpecialLinearGroup.toGL x) ⟨?_, ?_⟩)
-  · intro x y hxy
-    apply Subtype.ext
-    have := congrArg (fun g : GL (Fin n) (ZMod 2) => (g : Matrix (Fin n) (Fin n) (ZMod 2))) hxy
-    simpa using this
-  · intro g
-    have hdet : (g : Matrix (Fin n) (Fin n) (ZMod 2)).det = 1 := by
-      have hu : IsUnit (g : Matrix (Fin n) (Fin n) (ZMod 2)).det :=
-        (Matrix.isUnit_iff_isUnit_det _).mp g.isUnit
-      rcases zmod2_eq_zero_or_one (g : Matrix (Fin n) (Fin n) (ZMod 2)).det with h | h
-      · rw [h] at hu
-        exact absurd hu not_isUnit_zero
-      · exact h
-    refine ⟨⟨g, hdet⟩, ?_⟩
-    ext i j
-    rfl
-
-theorem card_linearEquiv {V : Type*} [AddCommGroup V] [Module (ZMod 2) V]
-    [FiniteDimensional (ZMod 2) V] {n : ℕ} (hn : finrank (ZMod 2) V = n) :
-    Nat.card (V ≃ₗ[ZMod 2] V) = Nat.card (GL (Fin n) (ZMod 2)) := by
-  have e : V ≃ₗ[ZMod 2] (Fin n → ZMod 2) :=
-    LinearEquiv.ofFinrankEq V (Fin n → ZMod 2) (by rw [hn, finrank_fin_fun])
-  rw [← Nat.card_congr (LinearMap.GeneralLinearGroup.generalLinearEquiv (ZMod 2) V).toEquiv,
-    Nat.card_congr (LinearMap.GeneralLinearGroup.congrLinearEquiv e).toEquiv,
-    Nat.card_congr (Matrix.GeneralLinearGroup.toLin).toEquiv]
 
 variable {G : Type*} [Group G] [Finite G] {S : Setting G}
 

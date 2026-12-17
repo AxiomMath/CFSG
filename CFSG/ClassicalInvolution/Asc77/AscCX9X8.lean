@@ -27,10 +27,6 @@ theorem coe_rootInv_four : ((rootInv F (show 2 ≤ 4 by norm_num) : SL(4, F)) :
   ext i j
   fin_cases i <;> fin_cases j <;> simp
 
-theorem spForm_mul_z (m n : F) : spForm m n * diagonal ![-1, -1, 1, 1] = spForm (-m) n := by
-  ext i j
-  fin_cases i <;> fin_cases j <;> simp [spForm, Matrix.mul_diagonal]
-
 theorem slConj_rootInv (A : GL (Fin 4) F) (s : SL(4, F)) :
     slConjugation 4 F (A * Matrix.SpecialLinearGroup.toGL (rootInv F (show 2 ≤ 4 by norm_num)))
         ((s⁻¹).transpose) =
@@ -132,7 +128,7 @@ theorem reflWit_std (hp2 : p ≠ 2) (hq : 5 ≤ p ^ f) (hsq : ¬ IsSquare (-1 : 
   have hM' : (M' : Matrix (Fin 4) (Fin 4) (GaloisField p f)) = spForm (-m) n := by
     rw [hM'def, Units.val_mul, hM, Matrix.SpecialLinearGroup.coe_GL_coe_matrix, hr,
       coe_rootInv_four]
-    exact spForm_mul_z m n
+    exact MF2U.spForm_z m n
   have hβθ' : ∀ s, (β * MulAut.conj (θ r)) (θ s) =
       θ (slConjugation 4 (GaloisField p f) M' ((s⁻¹).transpose)) := by
     intro s

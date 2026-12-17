@@ -55,7 +55,7 @@ theorem g2_innerOnSec [Finite G] [Finite V] {L B : Subgroup G} {n : ℕ} (hodd :
       exact Subtype.ext ((hxc y y.2).symm)
     rw [hZL, Subgroup.mem_bot] at hmem
     exact congrArg Subtype.val hmem
-  obtain ⟨hBc, hB2⟩ := elemAb_facts hBe
+  obtain ⟨hBc, hB2⟩ := GH74.GLS.C3.Layer1.Back.forall_of_isElementaryAbelian hBe
   have hLH : L ≤ L ⊔ B := le_sup_left
   have hBH : B ≤ L ⊔ B := le_sup_right
   have hinner : ∀ b ∈ B, ∃ l ∈ L, ∀ x ∈ L, b * x * b⁻¹ = l * x * l⁻¹ := by
@@ -208,7 +208,7 @@ theorem g2_secNatural [Finite G] [Finite V] {L B : Subgroup G} {K : Type} [Field
   have hΓ1 : ∀ γ ∈ A.comap π, γ * γ = 1 := by
     intro γ hγ
     have hγA : π γ ∈ A := Subgroup.mem_comap.1 hγ
-    have h2 : π γ * π γ = 1 := (elemAb_facts hAe).2 (π γ) hγA
+    have h2 : π γ * π γ = 1 := (GH74.GLS.C3.Layer1.Back.forall_of_isElementaryAbelian hAe).2 (π γ) hγA
     exact hπinj (by rw [map_mul, map_one, h2])
   have hΓc : ∀ γ ∈ A.comap π, ∀ δ ∈ A.comap π, γ * δ = δ * γ := by
     intro γ hγ δ hδ
@@ -216,7 +216,7 @@ theorem g2_secNatural [Finite G] [Finite V] {L B : Subgroup G} {K : Type} [Field
     have hδA : π δ ∈ A := Subgroup.mem_comap.1 hδ
     refine hπinj ?_
     rw [map_mul, map_mul]
-    exact (elemAb_facts hAe).1 (π γ) hγA (π δ) hδA
+    exact (GH74.GLS.C3.Layer1.Back.forall_of_isElementaryAbelian hAe).1 (π γ) hγA (π δ) hδA
   have hm3 : m ≤ 3 * n := by
     have hcube := CFSG.Quasithin.B42G2.card_le_cube (F := K) hK (by omega) hΓ1 hΓc
     have h1 : 2 ^ m ≤ 2 ^ (3 * n) := by
@@ -229,7 +229,7 @@ theorem g2_secNatural [Finite G] [Finite V] {L B : Subgroup G} {K : Type} [Field
   let a' : SecQ Y Z ≃ₗ[ZMod 2] SecQ Y Z := a
   have haA' : a' ∈ A := a.2
   have ha2 : a' * a' = 1 := by
-    simpa [a'] using (elemAb_facts hAe).2 a' haA'
+    simpa [a'] using (GH74.GLS.C3.Layer1.Back.forall_of_isElementaryAbelian hAe).2 a' haA'
   have ha1' : a' ≠ 1 := fun h => ha1 (Subtype.ext h)
   have hdisp := two_mul_le_dispRank_of_natural
     (K := K) (M := SecQ Y Z) (f := n) hK hn2 π hπinj hirrM φ hφ a' ha2 ha1' (hnorm a' haA')

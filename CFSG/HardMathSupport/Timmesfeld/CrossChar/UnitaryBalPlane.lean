@@ -2,6 +2,7 @@ module
 
 public import CFSG.HardMathSupport.Timmesfeld.CrossChar.UnitaryBalNonsplit
 public import CFSG.HardMathSupport.Timmesfeld.CrossChar.NonsplitPlane
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -78,14 +79,14 @@ theorem exists_commuting_lifts_unitary [Finite K] (hn : 3 ≤ n) (hne : ¬(n = 3
   let α : D →* Kˣ :=
     { toFun := c
       map_one' := by
-        apply glScalar_injective hn0
+        apply scalar_injective_fin hn0
         obtain ⟨s, hs⟩ := hdiff (L 1) 1 (by rw [hL, map_one]; rfl)
         rw [Subgroup.coe_one, inv_one, mul_one] at hs
         rw [hc, map_one, ← hs, ← mul_one (GeneralLinearGroup.scalar (Fin n) s),
           hcomm_scalar]
         group
       map_mul' := fun y z => by
-        apply glScalar_injective hn0
+        apply scalar_injective_fin hn0
         obtain ⟨s, hs⟩ := hdiff (L (y * z)) (L y * L z) (by
           rw [map_mul, hL, hL, hL]; rfl)
         have hLyz : (L (y * z) : GL (Fin n) K) = GeneralLinearGroup.scalar (Fin n) s *
@@ -105,7 +106,7 @@ theorem exists_commuting_lifts_unitary [Finite K] (hn : 3 ≤ n) (hne : ¬(n = 3
                 (L y : GL (Fin n) K)⁻¹) * ((A : GL (Fin n) K) * (L z : GL (Fin n) K) *
                   (A : GL (Fin n) K)⁻¹ * (L z : GL (Fin n) K)⁻¹) := by
               rw [← hz, ← hcentral (c z) (L y : GL (Fin n) K), mul_inv_cancel_right] }
-  have hle := card_le_mul_card_ker' hp (fun h' : D => Subtype.ext (hD.2 h' h'.2)) α
+  have hle := card_le_mul_card_ker hp (fun h' : D => Subtype.ext (hD.2 h' h'.2)) α
   have hker : p ^ 2 ≤ Nat.card α.ker := by
     by_contra hlt
     push Not at hlt

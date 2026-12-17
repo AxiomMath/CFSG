@@ -2,6 +2,7 @@ module
 
 public import CFSG.RankThree.PartTwo.Sec18.Item189ListBasic
 public import CFSG.GroupTheory.PCore.OpenTransport
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
 
 public section
 
@@ -18,17 +19,6 @@ theorem map_pCoreOf_of_map_eq189 {Y : Type} [Group Y] (α : MulAut Y) {N : Subgr
     rfl
   rw [CFSG.openPCoreOf_eq_map_pCore, Subgroup.map_map, hcomp, ← Subgroup.map_map,
     CFSG.pCore_map_iso 2 e]
-
-theorem pCoreOf_subgroupOf189 {Y : Type} [Group Y] {X K : Subgroup Y} (hKX : K ≤ X) :
-    CFSG.Open.pCoreOf 2 (K.subgroupOf X) = (CFSG.Open.pCoreOf 2 K).subgroupOf X := by
-  let ψ : ↥(K.subgroupOf X) ≃* ↥K := Subgroup.subgroupOfEquivOfLe hKX
-  have hcomp : K.subtype.comp ψ.toMonoidHom = X.subtype.comp (K.subgroupOf X).subtype := by
-    ext z
-    rfl
-  have hsub : ∀ H : Subgroup ↥X, (H.map X.subtype).subgroupOf X = H := fun H =>
-    Subgroup.comap_map_eq_self_of_injective X.subtype_injective H
-  rw [CFSG.openPCoreOf_eq_map_pCore, CFSG.openPCoreOf_eq_map_pCore, ← CFSG.pCore_map_iso 2 ψ,
-    Subgroup.map_map, hcomp, ← Subgroup.map_map, hsub]
 
 namespace ListData189
 
@@ -72,7 +62,7 @@ theorem pCoreOf_normalizer_le [Finite Y] (h : ListData189 X Q Γ x) :
       by simpa [MulAut.conj_apply] using h.normal.conj_mem t ht.2 s⟩
   have hQN : Q ≤ Subgroup.normalizer (O : Set Y) := by
     intro σ hσ
-    apply mem_normalizer_of_map_conj
+    apply mem_normalizer_of_map_conj_eq_self
     refine map_pCoreOf_of_map_eq189 (MulAut.conj σ) (hNmap (MulAut.conj σ) (hconj σ hσ) ?_)
     rw [← map_inv MulAut.conj σ]
     exact hconj σ⁻¹ (Q.inv_mem hσ)

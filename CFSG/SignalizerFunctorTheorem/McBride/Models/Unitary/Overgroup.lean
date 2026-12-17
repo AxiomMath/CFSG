@@ -79,7 +79,7 @@ theorem eq_of_le_psu3
   have hev : ∃ v ∈ H ⊓ Subgroup.normalizer ((Q : Subgroup (PSU3 2 p)) : Set (PSU3 2 p)),
       orderOf v = 2 :=
     ⟨u, ⟨hCH u.2, Subgroup.le_normalizer (hQ (Subgroup.mem_zpowers _))⟩, hu2⟩
-  have hSEH := fusionStronglyEmbedded_inf_subgroupOf hSE hHB hev
+  have hSEH := Quasithin.E2.stronglyEmbedded_inf hSE hHB hev
   rcases bender_strongly_embedded_normal_series ↥H _ hSEH with
     hS | ⟨M, N, hM, hN, hMN', -, hMo, hNo, hBender⟩
   ·

@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.OddStandard.HigherRank.YamadaG23.YSylow
+import CFSG.Mathlib.Algebra.Group.Basic
 
 public section
 
@@ -9,15 +10,6 @@ namespace CFSG.OddStandard.HigherRank.YamadaG23
 open Subgroup
 open scoped commutatorElement
 open scoped IsMulCommutative
-
-private lemma rotate_helper {M : Type*} [CommGroup M] (x a b c : M) (hx : x * x = 1) :
-    (x * a) * (x * b) * (x * c) = x * (a * b * c) := by
-  have hx3 : x * x * x = x := by
-    calc x * x * x = (x * x) * x := rfl
-      _ = 1 * x := by rw [hx]
-      _ = x := one_mul x
-  calc (x * a) * (x * b) * (x * c) = (x * x * x) * (a * b * c) := by ac_rfl
-    _ = x * (a * b * c) := by rw [hx3]
 
 theorem y52_abs {Q : Type} [Group Q] (C : Subgroup Q) (b u v v' a : Q)
     (hb : b ≠ 1) (hb2 : b * b = 1) (hbC : b ∈ C) (hbc : ∀ x ∈ C, x * b = b * x)
@@ -167,7 +159,7 @@ theorem y52_abs {Q : Type} [Group Q] (C : Subgroup Q) (b u v v' a : Q)
       rw [show α (uC * vC * v'C) = (bC * uC) * (bC * v'C) * (bC * vC) by
         rw [map_mul, map_mul, hαu, hv, hv']]
     have hkey2 := hkey
-    rw [rotate_helper bC uC v'C vC hb2C,
+    rw [mul_three_of_sq bC uC v'C vC hb2C,
       show uC * v'C * vC = uC * vC * v'C by ac_rfl] at hkey2
     rw [hδ, mul_one, map_one] at hkey2
     exact absurd (congrArg Subtype.val hkey2) hb
@@ -176,7 +168,7 @@ theorem y52_abs {Q : Type} [Group Q] (C : Subgroup Q) (b u v v' a : Q)
       rw [show α (uC * vC * v'C) = (bC * uC) * (bC * v'C) * (bC * vC) by
         rw [map_mul, map_mul, hαu, hv, hv']]
     have hkey2 := hkey
-    rw [rotate_helper bC uC v'C vC hb2C,
+    rw [mul_three_of_sq bC uC v'C vC hb2C,
       show uC * v'C * vC = uC * vC * v'C by ac_rfl] at hkey2
     rw [hδ, hb2C, hαb] at hkey2
     exact absurd (congrArg Subtype.val hkey2.symm) hb

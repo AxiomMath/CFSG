@@ -2,6 +2,7 @@ module
 
 public import Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
 public import Mathlib.Tactic.LinearCombination
+import CFSG.Mathlib.ModelTheory.Algebra.Field.Basic
 
 public section
 
@@ -363,11 +364,6 @@ theorem qgInduced_qgTransl [Finite K] (a b : K) (v : Fin 2 → K) :
     qgInduced (qgTransl a b) v = v + ![a, b] := by
   apply qgPoint_injective
   rw [qgPoint_qgInduced (qgTransl_mem a b), toAdd_qgTransl_apply, qgTranslFun_qgPoint]
-
-omit [CharP K 2] in
-theorem vec_zero_two : (![0, 0] : Fin 2 → K) = 0 := by
-  ext i
-  fin_cases i <;> rfl
 
 @[expose] def qgPolar (u w : Fin 2 → K) : K := u 0 * w 1 + w 0 * u 1
 

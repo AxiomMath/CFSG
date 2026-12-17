@@ -6,6 +6,7 @@ public import CFSG.LocalAnalysis.StandardType.GGLinearSemisimple
 public import CFSG.LocalAnalysis.StandardType.GGFieldCaseL48TBTorus
 public import CFSG.LocalAnalysis.StandardType.GGFieldCaseL48TBRkDefs
 public import CFSG.LocalAnalysis.StandardType.GGTableBTypeATransport
+import CFSG.Shared.LocalAnalysis.StandardType.GGInnerDiagBridgeTypeA
 
 public section
 
@@ -13,14 +14,6 @@ namespace CFSG.StandardType
 
 open CFSG CFSG.Assembly TableB Matrix CFSG.LocalAnalysis.ComponentInitial
   CFSG.LocalAnalysis.ComponentInitial.LinearFlag
-
-private theorem conjSL_eq_slConjugation {m : ℕ} {K : Type} [Field K]
-    (A : GL (Fin (m + 1)) K) (s : SpecialLinearGroup (Fin (m + 1)) K) :
-    InnerDiagA.conjSL (m := m) (F := K) A s =
-      CFSG.ComponentClassification.CatalogueBHigherLinearAction.slConjugation (m + 1) K A s := by
-  apply Subtype.ext
-  rw [InnerDiagA.coe_conjSL,
-    CFSG.ComponentClassification.CatalogueBHigherLinearAction.slConjugation_matrix]
 
 private theorem range_subtype_comp {m : ℕ} {K : Type} [Field K]
     {M : Type} [Group M] {L' : Subgroup M}

@@ -47,7 +47,7 @@ theorem local_sylow_eleven_centralizer_card_dvd_two_hundred_forty_two
     simpa only [g] using
       order_eleven_cycleType_eq_double
         X P hcard h5 hnotAlt ((u : J) : P) huorderP
-  have hgsupport : g.support.card = 22 := by
+  have hgsupport : g.supportFinset.card = 22 := by
     have hsum := g.sum_cycleType
     rw [hcycleType] at hsum
     norm_num at hsum
@@ -56,11 +56,11 @@ theorem local_sylow_eleven_centralizer_card_dvd_two_hundred_forty_two
     rw [Set.ncard_range_of_injective e.injective,
       Nat.card_eq_fintype_card, Fintype.card_fin]
   have hRangeSubset :
-      Set.range e ⊆ (g.support : Set X)ᶜ := by
+      Set.range e ⊆ (g.supportFinset : Set X)ᶜ := by
     intro x hx
     rw [Set.mem_compl_iff]
     intro hxSupport
-    apply Equiv.Perm.mem_support.mp hxSupport
+    apply Equiv.Perm.mem_supportFinset_iff.mp hxSupport
     have hJle :
         J ≤ fixingSubgroup P (Set.range e) :=
       le_of_eq hJ
@@ -72,14 +72,14 @@ theorem local_sylow_eleven_centralizer_card_dvd_two_hundred_forty_two
           (hJle (u : J).prop)
     exact huFix x hx
   have hComplementCard :
-      ((g.support : Set X)ᶜ).ncard = 3 := by
+      ((g.supportFinset : Set X)ᶜ).ncard = 3 := by
     have htotal :=
-      Set.ncard_add_ncard_compl (g.support : Set X)
+      Set.ncard_add_ncard_compl (g.supportFinset : Set X)
     rw [Set.ncard_coe_finset,
       Nat.card_eq_fintype_card, hcard, hgsupport] at htotal
     omega
   have hRangeEqComplement :
-      Set.range e = (g.support : Set X)ᶜ := by
+      Set.range e = (g.supportFinset : Set X)ᶜ := by
     apply Set.eq_of_subset_of_ncard_le hRangeSubset
     rw [hComplementCard, hecard]
   let C : Subgroup J :=
@@ -102,15 +102,15 @@ theorem local_sylow_eleven_centralizer_card_dvd_two_hundred_forty_two
     baseMap.codRestrict
       (Subgroup.centralizer ({g} : Set (Equiv.Perm X)))
       hbaseMapMem
-  let supportMap : C →* Equiv.Perm g.support :=
+  let supportMap : C →* Equiv.Perm g.supportFinset :=
     (FiveTransitive.Degree19.centralizerToSupport g).comp centMap
-  let gSupport : Equiv.Perm g.support :=
-    g.subtypePerm (fun _ => g.apply_mem_support)
+  let gSupport : Equiv.Perm g.supportFinset :=
+    g.subtypePerm (fun _ => g.apply_mem_supportFinset)
   have hgSupportExtend :
       Equiv.Perm.ofSubtype gSupport = g := by
     exact Equiv.Perm.ofSubtype_subtypePerm
-      (fun _ => g.apply_mem_support)
-      (fun x hx => Equiv.Perm.mem_support.mpr hx)
+      (fun _ => g.apply_mem_supportFinset)
+      (fun x hx => Equiv.Perm.mem_supportFinset_iff.mpr hx)
   have hgSupportCycleType :
       gSupport.cycleType = g.cycleType := by
     rw [← Equiv.Perm.cycleType_ofSubtype,
@@ -118,7 +118,7 @@ theorem local_sylow_eleven_centralizer_card_dvd_two_hundred_forty_two
   have hsupportMapMem :
       ∀ q : C, supportMap q ∈
         Subgroup.centralizer
-          ({gSupport} : Set (Equiv.Perm g.support)) := by
+          ({gSupport} : Set (Equiv.Perm g.supportFinset)) := by
     intro q
     rw [Subgroup.mem_centralizer_singleton_iff]
     apply Equiv.ext
@@ -134,10 +134,10 @@ theorem local_sylow_eleven_centralizer_card_dvd_two_hundred_forty_two
   let supportCentMap :
       C →*
         Subgroup.centralizer
-          ({gSupport} : Set (Equiv.Perm g.support)) :=
+          ({gSupport} : Set (Equiv.Perm g.supportFinset)) :=
     supportMap.codRestrict
       (Subgroup.centralizer
-        ({gSupport} : Set (Equiv.Perm g.support)))
+        ({gSupport} : Set (Equiv.Perm g.supportFinset)))
       hsupportMapMem
   have hsupportCentMapInjective :
       Function.Injective supportCentMap := by
@@ -157,12 +157,12 @@ theorem local_sylow_eleven_centralizer_card_dvd_two_hundred_forty_two
     let wP : P := wJ
     let wPerm : Equiv.Perm X := wP
     have hwFixSupport :
-        ∀ x ∈ g.support, wPerm x = x := by
+        ∀ x ∈ g.supportFinset, wPerm x = x := by
       intro x hx
       have happly :=
         congrFun
           (congrArg DFunLike.coe hwSupportOne)
-          (⟨x, hx⟩ : g.support)
+          (⟨x, hx⟩ : g.supportFinset)
       exact congrArg Subtype.val happly
     have hwFixRange :
         ∀ x ∈ Set.range e, wPerm x = x := by
@@ -176,7 +176,7 @@ theorem local_sylow_eleven_centralizer_card_dvd_two_hundred_forty_two
     have hwPermOne : wPerm = 1 := by
       apply Equiv.ext
       intro x
-      by_cases hx : x ∈ g.support
+      by_cases hx : x ∈ g.supportFinset
       · exact hwFixSupport x hx
       · apply hwFixRange
         rw [hRangeEqComplement]
@@ -187,12 +187,12 @@ theorem local_sylow_eleven_centralizer_card_dvd_two_hundred_forty_two
     apply P.subtype_injective
     exact hwPermOne
   have hsupportTypeCard :
-      Fintype.card g.support = 22 := by
+      Fintype.card g.supportFinset = 22 := by
     rw [Fintype.card_coe, hgsupport]
   have hfullCard :
       Nat.card
           (Subgroup.centralizer
-            ({gSupport} : Set (Equiv.Perm g.support))) =
+            ({gSupport} : Set (Equiv.Perm g.supportFinset))) =
         242 := by
     rw [Equiv.Perm.nat_card_centralizer,
       hgSupportCycleType, hcycleType,

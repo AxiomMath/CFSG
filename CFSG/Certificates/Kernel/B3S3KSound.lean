@@ -7,6 +7,7 @@ public import CFSG.Certificates.Kernel.Misc.ChainTailSound
 public import CFSG.Certificates.Kernel.BfsPinBaseSound
 public import CFSG.Certificates.Kernel.Spor.SiftRSound
 import CFSG.Certificates.Kernel.Spor.RawSiftK
+import CFSG.Mathlib.Data.List.Basic
 
 public section
 
@@ -21,12 +22,6 @@ open CFSG.Monster.B.Co2 (allLt_iff)
 @[expose] def BindA (n w : ℕ) (a : Array (Array ℕ)) (m : ℕ) (F : ℕ → ℕ) : Prop :=
   a.size = m ∧ ∀ j < m, a[j]! = unpack n w (F j)
 
-theorem any_range_congr {m : ℕ} {f g : ℕ → Bool} (h : ∀ j < m, f j = g j) :
-    (List.range m).any f = (List.range m).any g := by
-  apply Bool.eq_iff_iff.2
-  simp only [List.any_eq_true, List.mem_range]
-  exact ⟨fun ⟨j, hj, e⟩ => ⟨j, hj, (h j hj) ▸ e⟩, fun ⟨j, hj, e⟩ => ⟨j, hj, (h j hj).symm ▸ e⟩⟩
-
 theorem toList_of {a : Array (Array ℕ)} {N : ℕ} {F : ℕ → Array ℕ} (hs : a.size = N)
     (h : ∀ i < N, a[i]! = F i) : a.toList = (List.range N).map F := by
   apply List.ext_getElem
@@ -40,15 +35,13 @@ section Codes
 variable {n w : ℕ} (hw : szOK n w = true)
 include hw
 
-theorem permB_id : permB n w (pidn n w) = true := permB_of_pp (PP.id hw)
-
 omit hw in
 theorem validA_of {p : ℕ} (hp : permB n w p = true) : validA n (unpack n w p) = true :=
   validA_unpack hp
 
 theorem eqA_id {p : ℕ} (hp : permB n w p = true) :
     eqA n (unpack n w p) (idA n) = Nat.beq p (pidn n w) := by
-  rw [idA_eq hw, eqA_unpack' hw hp (permB_id hw)]
+  rw [idA_eq hw, eqA_unpack' hw hp (Wit3.permB_one hw)]
 
 theorem powEq_id {p : ℕ} (hp : permB n w p = true) (e : ℕ) :
     eqA n (powArr n (unpack n w p) e) (idA n) = Nat.beq (pw n w p e) (pidn n w) := by
@@ -84,10 +77,10 @@ theorem linesOK3_of {p N r : ℕ} {gs xs : Array (Array ℕ)} {ps : List ℕ} {c
   · rw [hT k hk, powEq_id hw (hTp k hk), eqA_id hw (hTp k hk)]
     rw [← h1 k hk, anyNP_eq]
     congr 1
-    apply any_range_congr
+    apply CertificateChecks.KernelS63.P4237.any_congr'
     intro j hj
     rw [anyNP_eq, hx.2 j hj]
-    apply any_range_congr
+    apply CertificateChecks.KernelS63.P4237.any_congr'
     intro e _
     rw [pow_unpack' hw (hLp j hj), eqA_unpack' hw (hTp k hk) (permB_ppow hw (hLp j hj) e)]
     rfl
@@ -121,7 +114,7 @@ theorem transOK2_of {r nc : ℕ} {H X L : Array (Array ℕ)} {rec : List ℕ} {R
   have hj' := h j hj
   rw [Bool.and_eq_true] at hj'
   have hc : permB n w (cj n w (HC j) (XC (rec.getD j 0))) = true :=
-    permB_pcomp hw hj'.1 (permB_pcomp hw (hXp _ (hrec j hj)) (permB_pinvS hw hj'.1))
+    Wit3.permB_mul hw hj'.1 (Wit3.permB_mul hw (hXp _ (hrec j hj)) (Wit3.permB_inv hw hj'.1))
   rw [hsift j hj, hH.2 j hj, validA_of hj'.1, hX.2 _ (hrec j hj), hL.2 j hj,
     conj_unpack' hw hj'.1 (hXp _ (hrec j hj))]
   change (true && true && eqA n (unpack n w (cj n w (HC j) (XC (rec.getD j 0))))
@@ -142,7 +135,7 @@ theorem relsOKP_of {p nb BP X : ℕ} {base : Array ℕ} {rels : List (ℕ × ℕ
   obtain ⟨⟨⟨h1, h2⟩, h3⟩, h4⟩ := hr'
   simp only [Bool.and_eq_true, decide_eq_true_eq, beq_iff_eq, hb]
   refine ⟨⟨⟨h1, h2⟩, h3⟩, ?_⟩
-  rw [pow_unpack' hw hX, hbp _ h2, hbp _ h3, Orb.unpack_get (hbn _ h2)]
+  rw [pow_unpack' hw hX, hbp _ h2, hbp _ h3, SporSch.unpack_getT (hbn _ h2)]
   exact Nat.eq_of_beq_eq_true h4
 
 theorem powPA_get {p X : ℕ} (hX : permB n w X = true) :
@@ -191,7 +184,7 @@ theorem centOKP_of {p N kS nb BP ng : ℕ} {PS PSI LR TR TRI : ℕ → ℕ} {S :
     have hk' := hcomm k hk
     rw [Bool.and_eq_true] at hk'
     rw [hg.2 k hk, commA, comp_unpack' hw hk'.1 hX, comp_unpack' hw hX hk'.1,
-      eqA_unpack' hw (permB_pcomp hw hk'.1 hX) (permB_pcomp hw hX hk'.1)]
+      eqA_unpack' hw (Wit3.permB_mul hw hk'.1 hX) (Wit3.permB_mul hw hX hk'.1)]
     exact hk'.2
   · rw [allLt_iff]
     intro k hk
@@ -230,9 +223,9 @@ theorem convProdOK_of {N : ℕ} {pts : Array (Array ℕ)} {T WJ WR : ℕ → ℕ
     refine ⟨r, hr, ?_⟩
     have hPj := hTp _ hj
     have hc : permB n w (cj n w (T (WJ i)) (T i)) = true :=
-      permB_pcomp hw hPj (permB_pcomp hw hP (permB_pinvS hw hPj))
+      Wit3.permB_mul hw hPj (Wit3.permB_mul hw hP (Wit3.permB_inv hw hPj))
     have hm : permB n w (cm n w (T i) (cj n w (T (WJ i)) (T i))) = true :=
-      permB_pcomp hw hP hc
+      Wit3.permB_mul hw hP hc
     have hcj : conjA n (unpack n w (T (WJ i))) (unpack n w (T i)) =
         unpack n w (cj n w (T (WJ i)) (T i)) := conj_unpack' hw hPj hP
     rw [hT _ hj, hcj, comp_unpack' hw hP hc]

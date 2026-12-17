@@ -21,13 +21,6 @@ open CFSG.Assembly.RankThreeEven (projSL projSU projSp)
 
 namespace Res6Seitz
 
-theorem five_le_of_prime {p : ℕ} (hp : p.Prime) (hp3 : 3 < p) : 5 ≤ p := by
-  rcases Nat.lt_or_ge p 5 with h | h
-  · have : p = 4 := by omega
-    subst this
-    exact absurd hp (by decide)
-  · exact h
-
 theorem lt_card_of_isoLThreePi {Y : Type} [Group Y] {p e : ℕ} [Fact p.Prime] (he : 1 ≤ e)
     (h5 : 5 ≤ p ^ e) (hY : IsoLThreePi Y p e) : 60480 < Nat.card Y := by
   have hq3 : 125 ≤ (p ^ e) ^ 3 := by

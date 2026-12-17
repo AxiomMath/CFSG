@@ -1,44 +1,14 @@
 module
 
 public import CFSG.RankThree.PartOne.KF.CentralQuot
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 
 namespace CFSG.RankThree.PartOne.KFOUT3
 
 open CFSG.RankThree.PartOne.KFU
-
-theorem exists_mulAut_of_ker {H Q : Type*} [Group H] [Group Q] (ε : H →* Q)
-    (hε : Function.Surjective ε) (β : MulAut H) (hβ : ∀ x, ε (β x) = 1 ↔ ε x = 1) :
-    ∃ α : MulAut Q, ∀ x, α (ε x) = ε (β x) := by
-  let φ : H →* Q := ε.comp β.toMonoidHom
-  have hker : ε.ker ≤ φ.ker := fun x hx => by
-    rw [MonoidHom.mem_ker] at hx ⊢
-    exact (hβ x).2 hx
-  let α₀ : Q →* Q := MonoidHom.liftOfSurjective ε hε ⟨φ, hker⟩
-  have hα₀ : ∀ x, α₀ (ε x) = ε (β x) := fun x =>
-    MonoidHom.liftOfRightInverse_comp_apply ε (Function.surjInv hε)
-      (Function.rightInverse_surjInv hε) ⟨φ, hker⟩ x
-  have hinj : Function.Injective α₀ := by
-    rw [injective_iff_map_eq_one]
-    intro a ha
-    obtain ⟨x, rfl⟩ := hε a
-    rw [hα₀] at ha
-    exact (hβ x).1 ha
-  have hsurj : Function.Surjective α₀ := by
-    intro a
-    obtain ⟨x, rfl⟩ := hε a
-    exact ⟨ε (β.symm x), by rw [hα₀, MulEquiv.apply_symm_apply]⟩
-  exact ⟨MulEquiv.ofBijective α₀ ⟨hinj, hsurj⟩, hα₀⟩
-
-theorem map_mem_center {H : Type*} [Group H] (β : MulAut H) {x : H}
-    (hx : x ∈ Subgroup.center H) : β x ∈ Subgroup.center H := by
-  rw [Subgroup.mem_center_iff] at hx ⊢
-  intro g
-  have h := hx (β.symm g)
-  calc g * β x = β (β.symm g * x) := by rw [map_mul, MulEquiv.apply_symm_apply]
-    _ = β (x * β.symm g) := by rw [h]
-    _ = β x * g := by rw [map_mul, MulEquiv.apply_symm_apply]
 
 theorem ker_eq_center {H Q : Type*} [Group H] [Group Q] {p : ℕ} {ε : H →* Q}
     (hε : IsCentralPQuot p ε) (hQ : ∀ z ∈ Subgroup.center Q, z = 1) :
@@ -55,13 +25,13 @@ theorem exists_mulAut_of_normalizer {G Q : Type*} [Group G] [Group Q] {p : ℕ} 
     (ε : ↥L →* Q) (hε : IsCentralPQuot p ε) (hQ : ∀ z ∈ Subgroup.center Q, z = 1) {y : G}
     (hyL : y ∈ Subgroup.normalizer (L : Set G)) :
     ∃ α : MulAut Q, ∀ x : ↥L, α (ε x) = ε (L.normalizerMonoidHom ⟨y, hyL⟩ x) := by
-  refine exists_mulAut_of_ker ε hε.surjective (L.normalizerMonoidHom ⟨y, hyL⟩) fun x => ?_
+  refine exists_induced_aut ε hε.surjective (L.normalizerMonoidHom ⟨y, hyL⟩) fun x => ?_
   rw [← MonoidHom.mem_ker, ← MonoidHom.mem_ker, ker_eq_center hε hQ]
   constructor
   · intro h
-    have := map_mem_center (L.normalizerMonoidHom ⟨y, hyL⟩).symm h
+    have := mulAut_mem_center (L.normalizerMonoidHom ⟨y, hyL⟩).symm h
     rwa [MulEquiv.symm_apply_apply] at this
-  · exact map_mem_center _
+  · exact mulAut_mem_center _
 
 theorem exists_scalar_of_aut {G Q : Type*} [Group G] [Finite G] [Group Q] {p : ℕ}
     {L F : Subgroup G} {T : Subgroup Q} (ε : ↥L →* Q) (hε : IsCentralPQuot p ε) (hFL : F ≤ L)

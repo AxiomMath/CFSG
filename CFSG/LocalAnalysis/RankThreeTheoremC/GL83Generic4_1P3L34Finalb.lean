@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.RankThreeTheoremC.GL83Generic4_1P3L34Struct
 import CFSG.LocalAnalysis.RankThreeTheoremC.GenericLayerRank
+import CFSG.Mathlib.Algebra.Group.Commutator
+import CFSG.Shared.LocalAnalysis.RankThreeTheoremC.GL83Generic4_1P3R1Struct3
 
 public section
 
@@ -44,17 +46,6 @@ theorem l34fin_le_pRank_of_le_map {C H : Subgroup G} {N : Subgroup C} [N.Normal]
   · rw [Subgroup.card_map_of_injective hφ, Nat.card_congr eL.toEquiv,
       Nat.card_congr eE.toEquiv, hEc]
 
-theorem l34fin_commutator_mul {Y : Type*} [Group Y] {j₁ j₂ e₁ e₂ : Y} (h₁ : Commute e₁ j₂)
-    (h₂ : Commute e₁ e₂) (h₃ : Commute e₂ j₁) : ⁅j₁ * e₁, j₂ * e₂⁆ = ⁅j₁, j₂⁆ := by
-  have k₁ : e₁ * (j₂ * e₂) * e₁⁻¹ = j₂ * e₂ := by
-    rw [(h₁.mul_right h₂).eq, mul_inv_cancel_right]
-  have k₂ : e₂ * j₁⁻¹ * e₂⁻¹ = j₁⁻¹ := by
-    rw [h₃.inv_right.eq, mul_inv_cancel_right]
-  calc ⁅j₁ * e₁, j₂ * e₂⁆ = j₁ * (e₁ * (j₂ * e₂) * e₁⁻¹) * j₁⁻¹ * (j₂ * e₂)⁻¹ := by
-        rw [commutatorElement_def]; group
-    _ = j₁ * (j₂ * (e₂ * j₁⁻¹ * e₂⁻¹)) * j₂⁻¹ := by rw [k₁]; group
-    _ = ⁅j₁, j₂⁆ := by rw [k₂, commutatorElement_def]; group
-
 theorem l34fin_bar_le (hS : Setting G) (hU0 : FullCoreLocal G) (hK1 : KFactL34TwoSignalizer)
     (hK2 : KFactL34Three) (hp : 3 ∈ rankThreeSigmaA G) {P : Sylow 3 G} {M : Subgroup G}
     (hM : IsCoreMaxLocal 3 P M) {x : G} (hgen : IsGenericPoint 3 P M x) {J : Subgroup G}
@@ -73,7 +64,7 @@ theorem l34fin_bar_le (hS : Setting G) (hU0 : FullCoreLocal G) (hK1 : KFactL34Tw
   have hlift : ∀ j ∈ r1sBar x J, ∃ e ∈ D, j * e ∈ Hh := by
     intro j hj
     have hqj : QuotientGroup.mk' D.normalCore j ∈ l34Img x J H :=
-      hKH (by rw [l34Img_J_eq]; exact ⟨j, hj, rfl⟩)
+      hKH (by rw [a6s_img_J_eq]; exact ⟨j, hj, rfl⟩)
     obtain ⟨c, hc, hcq⟩ := hqj
     have hcq' : QuotientGroup.mk' D.normalCore (π c) = QuotientGroup.mk' D.normalCore j := hcq
     refine ⟨j⁻¹ * π c, ?_, by rw [mul_inv_cancel_left]; exact ⟨c, hc, rfl⟩⟩
@@ -93,7 +84,7 @@ theorem l34fin_bar_le (hS : Setting G) (hU0 : FullCoreLocal G) (hK1 : KFactL34Tw
     have c₂ : Commute e₁ e₂ :=
       congrArg Subtype.val ((IsMulCommutative.is_comm (M := ↥D)).comm ⟨e₁, he₁⟩ ⟨e₂, he₂⟩)
     have c₃ : Commute e₂ j₁ := (mem_centralizer_iff.mp he₂' j₁ hj₁).symm
-    rw [← l34fin_commutator_mul c₁ c₂ c₃, commutatorElement_def]
+    rw [← commutatorElement_mul_mul c₁ c₂ c₃, commutatorElement_def]
     exact Hh.mul_mem (Hh.mul_mem (Hh.mul_mem hh₁ hh₂) (Hh.inv_mem hh₁)) (Hh.inv_mem hh₂)
   rwa [Subgroup.commutator_eq_self] at hcomm
 

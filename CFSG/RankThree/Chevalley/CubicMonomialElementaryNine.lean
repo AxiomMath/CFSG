@@ -4,20 +4,13 @@ public import CFSG.ThirdParty.QiuzhenCFSG.FeitThompson.ElementaryAbelian
 public import Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
 public import Mathlib.GroupTheory.NoncommCoprod
 import Mathlib.Tactic.LinearCombination
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
 
 public noncomputable section
 
 namespace CFSG.RankThree.Chevalley
 
 open CFSG
-
-theorem exists_pow_eq_of_mem_zpowers_of_pow_three {G : Type*} [Group G] {x u : G}
-    (hx : x ^ 3 = 1) (hu : u ∈ Subgroup.zpowers x) : ∃ i : ℕ, i < 3 ∧ x ^ i = u := by
-  classical
-  have hfin : IsOfFinOrder x := isOfFinOrder_iff_pow_eq_one.2 ⟨3, by norm_num, hx⟩
-  obtain ⟨i, hi, rfl⟩ := Finset.mem_image.1 (hfin.mem_zpowers_iff_mem_range_orderOf.1 hu)
-  exact ⟨i, lt_of_lt_of_le (Finset.mem_range.1 hi) (orderOf_le_of_pow_eq_one (by norm_num) hx),
-    rfl⟩
 
 theorem exists_isElementaryAbelian_nine_of_pair {G : Type*} [Group G] {x y : G}
     (hxy : x * y = y * x) (hx : x ^ 3 = 1) (hy : y ^ 3 = 1)
@@ -46,8 +39,8 @@ theorem exists_isElementaryAbelian_nine_of_pair {G : Type*} [Group G] {x y : G}
     rw [injective_iff_map_eq_one]
     rintro ⟨⟨u, hu⟩, ⟨v, hv⟩⟩ h
     rw [hf] at h
-    obtain ⟨i, hi, rfl⟩ := exists_pow_eq_of_mem_zpowers_of_pow_three hx hu
-    obtain ⟨j, hj, rfl⟩ := exists_pow_eq_of_mem_zpowers_of_pow_three hy hv
+    obtain ⟨i, hi, rfl⟩ := modelB_exists_pow_lt_three hx hu
+    obtain ⟨j, hj, rfl⟩ := modelB_exists_pow_lt_three hy hv
     obtain ⟨rfl, rfl⟩ := hinj i j hi hj h
     exact Prod.ext (Subtype.ext (pow_zero x)) (Subtype.ext (pow_zero y))
   have hcommXY : ∀ p q : X × Y, p * q = q * p := by
@@ -61,8 +54,8 @@ theorem exists_isElementaryAbelian_nine_of_pair {G : Type*} [Group G] {x y : G}
     · exact (Commute.zpow_zpow_self y n n').eq
   have hpowXY : ∀ p : X × Y, p ^ 3 = 1 := by
     rintro ⟨⟨u, hu⟩, ⟨v, hv⟩⟩
-    obtain ⟨i, -, rfl⟩ := exists_pow_eq_of_mem_zpowers_of_pow_three hx hu
-    obtain ⟨j, -, rfl⟩ := exists_pow_eq_of_mem_zpowers_of_pow_three hy hv
+    obtain ⟨i, -, rfl⟩ := modelB_exists_pow_lt_three hx hu
+    obtain ⟨j, -, rfl⟩ := modelB_exists_pow_lt_three hy hv
     refine Prod.ext (Subtype.ext ?_) (Subtype.ext ?_)
     · change (x ^ i) ^ 3 = 1
       rw [← pow_mul, mul_comm, pow_mul, hx, one_pow]

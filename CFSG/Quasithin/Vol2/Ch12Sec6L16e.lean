@@ -2,6 +2,9 @@ module
 
 public import CFSG.Quasithin.Vol2.Ch12Sec6L16d
 public import CFSG.Quasithin.Vol2.Ch12Sec6L16b
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -66,14 +69,14 @@ theorem part1216_two (h331 : Stmt3_3_1) (h1222 : Stmt12_2_2) (h1228 : Stmt12_2_8
     calc (Rv T L v).map ca = ((Rv T L v).map c₁).map ca := by rw [hR1]
       _ = Rv T L v := hinv _
   have hRT : Rv T L v ≤ T :=
-    (pCoreOf_two_le_of_isSylowTwoOf (isSylowTwoOf_Tv h1222 F hH hv hβ)).trans inf_le_left
+    (F53Push.pCoreOf_le_of_sylow (isSylowTwoOf_Tv h1222 F hH hv hβ)).trans inf_le_left
   have hRX : Rv T L v ≤ L ⊔ T := (pCoreOf_le 2 _).trans inf_le_left
   have hQR : ¬ Rv T L v ≤ Qv T V := by
     intro h
     apply part1216_one h331 h1222 h1228 h51 hD2 hD3 hD5 hD8 hC hZ hS
     rw [le_antisymm h (Qv_le_Rv h1222 hH hv)]
     exact normalizer_Qv_le_M h331 h1222 hH
-  obtain ⟨r, hr, hrQ⟩ := IsConcreteLE.not_le_iff_exists.1 hQR
+  obtain ⟨r, hr, hrQ⟩ := not_le_iff_exists_mem_notMem.1 hQR
   obtain ⟨σ, hσ, hσ1⟩ := actsAs_of_mem_centralizerSection h1222 F hH hv hβ (hRvY hr)
   have hrσ : ActsAs F r (Equiv.swap 0 1) := by
     rcases hσ1 with rfl | rfl
@@ -95,7 +98,7 @@ theorem part1216_two (h331 : Stmt3_3_1) (h1222 : Stmt12_2_2) (h1228 : Stmt12_2_8
       le_inf (hVgR.trans hRT) (Subgroup.commutator_eq_bot_iff_le_centralizer.1 hVV')
     have hQL := comm_Qv_L_le_V h1222 hH hblock.1
     have hWL : ∀ W : Subgroup G, V ≤ W → W ≤ Qv T V → L ≤ Subgroup.normalizer (W : Set G) :=
-      fun W hVW hWQ => le_normalizer_of_commutator_le
+      fun W hVW hWQ => le_normalizer_of_commutator_le_self
         (((Subgroup.commutator_mono hWQ le_rfl).trans hQL).trans hVW)
     have hLW := hWL (V ⊔ V.map ca) le_sup_left (sup_le hVQ hVaQ)
     have hLW' := hWL (V.map c₁ ⊔ V) le_sup_right (sup_le hVgQ hVQ)
@@ -108,7 +111,7 @@ theorem part1216_two (h331 : Stmt3_3_1) (h1222 : Stmt12_2_2) (h1228 : Stmt12_2_8
       rw [← hRa, hca, ← Subgroup.map_equiv_normalizer_eq]
       exact Subgroup.map_mono (hRX.trans hXV)
     have hLTW : L ⊔ T ≤ Subgroup.normalizer ((V ⊔ V.map ca : Subgroup G) : Set G) :=
-      hLT.trans (sup_le hLW (le_normalizer_sup_of_le (hRX.trans hXV) hRVa))
+      hLT.trans (sup_le hLW (Ch4.CentK.le_normalizer_sup_centKU5 (hRX.trans hXV) hRVa))
     have hW1 : V ⊔ V.map ca ≠ ⊥ := fun h => hV1 (le_bot_iff.1 (le_sup_left.trans h.le))
     have hW2 : IsPGroup 2 ↥(V ⊔ V.map ca) :=
       hyp.sylow.1.to_le ((sup_le hVQ hVaQ).trans inf_le_left)
@@ -139,12 +142,12 @@ theorem part1216_two (h331 : Stmt3_3_1) (h1222 : Stmt12_2_2) (h1228 : Stmt12_2_8
         rw [← hinv ⁅V, V.map ca⁆, h, Subgroup.map_bot]
       obtain ⟨y, hy, hy1⟩ := (Subgroup.bot_or_exists_ne_one _).resolve_left hne
       have heC : e ∈ ⁅V, V.map c₁⁆ := by
-        rcases eq_one_or_eq_of_mem_zpowers hee (hC2 hy) with h | h
+        rcases eq_one_or_eq_of_mem_zpowers_of_mul_self hee (hC2 hy) with h | h
         · exact absurd h hy1
         · exact h ▸ hy
       rw [← hmap] at heC
       obtain ⟨z, hz, hze⟩ := heC
-      rcases eq_one_or_eq_of_mem_zpowers hee (hC1 hz) with h | h
+      rcases eq_one_or_eq_of_mem_zpowers_of_mul_self hee (hC1 hz) with h | h
       · exact absurd (hze.symm.trans (by rw [h, map_one])) he1
       · rw [h] at hze
         simp only [hc₁, MulEquiv.coe_toMonoidHom, MulAut.conj_apply] at hze

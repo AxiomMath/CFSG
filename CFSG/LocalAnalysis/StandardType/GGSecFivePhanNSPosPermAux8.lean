@@ -24,7 +24,7 @@ theorem ggNSPosPA_mem_diagonalTorus_of_isDiag {K : Type} [Field K] {n : ℕ} {g 
 
 theorem ggNSPosPA_diagGL_diagUnits {K : Type} [Field K] {n : ℕ} {g : GL (Fin n) K}
     (hmem : g ∈ TauCeti.diagonalTorus K n) :
-    TauCeti.diagGL (ggNSPosPA_diagUnits hmem) = g := by
+    Matrix.GeneralLinearGroup.diagonal (ggNSPosPA_diagUnits hmem) = g := by
   have h1 := TauCeti.coe_diagonalTorusEquiv_apply
     ((TauCeti.diagonalTorusEquiv K n).symm (⟨g, hmem⟩ : TauCeti.diagonalTorus K n))
   rw [MulEquiv.apply_symm_apply] at h1
@@ -68,7 +68,7 @@ open scoped MatrixGroups
 theorem ggNSPosPA_diagGL_liftUnits {G : Type} [Group G] {K : Type} [Field K] [Finite K]
     [CharP K 2] {f n : ℕ} {ψ : Su K 2 f n →* G} {Bs : Subgroup G}
     (hd : GGActsDiagonally (p := 2) (f := f) ψ Bs) (s : ↥Bs) :
-    TauCeti.diagGL (ggNSPosPA_liftUnits hd s) = ggNSPosPA_lift hd s :=
+    Matrix.GeneralLinearGroup.diagonal (ggNSPosPA_liftUnits hd s) = ggNSPosPA_lift hd s :=
   ggNSPosPA_diagGL_diagUnits _
 
 @[expose] def ggNSPosPA_ratioOfUnits {K : Type} [Field K] {n : ℕ} (u : Fin n → Kˣ) (a b : Fin n) : Kˣ :=
@@ -93,18 +93,18 @@ theorem ggNSPosPA_ratio_wd {G : Type} [Group G] [Finite G] {p : ℕ} {B Bs : Sub
         (ggNSPosPA_diagUnits (ggNSPosPA_mem_diagonalTorus_of_isDiag h2)) a b := by
   set u1 := ggNSPosPA_diagUnits (ggNSPosPA_mem_diagonalTorus_of_isDiag h1)
   set u2 := ggNSPosPA_diagUnits (ggNSPosPA_mem_diagonalTorus_of_isDiag h2)
-  have hg1 : TauCeti.diagGL u1 = g1 := ggNSPosPA_diagGL_diagUnits _
-  have hg2 : TauCeti.diagGL u2 = g2 := ggNSPosPA_diagGL_diagUnits _
+  have hg1 : Matrix.GeneralLinearGroup.diagonal u1 = g1 := ggNSPosPA_diagGL_diagUnits _
+  have hg2 : Matrix.GeneralLinearGroup.diagonal u2 = g2 := ggNSPosPA_diagGL_diagUnits _
   have hzU : ggIsUnitaryMat (p := 2) (f := f) (g1⁻¹ * g2) :=
-    ggNSPosPA_ggIsUnitaryMat_mul (ggNSPosPA_ggIsUnitaryMat_inv hi1.1) hi2.1
+    ggNSPosPE_isUnitaryMat_mul (ggNSPosPA_ggIsUnitaryMat_inv hi1.1) hi2.1
   have hzt := ggNSPosPA_conj_inv_mul_of_same_action (ψ := ψ) hi1 hi2
   obtain ⟨c, hc⟩ := ggNSPosPA_scalar_of_conj_trivial h hzU hzt
-  have hzdiag : (g1⁻¹ * g2 : GL (Fin n) K) = TauCeti.diagGL (u1⁻¹ * u2) := by
+  have hzdiag : (g1⁻¹ * g2 : GL (Fin n) K) = Matrix.GeneralLinearGroup.diagonal (u1⁻¹ * u2) := by
     rw [← hg1, ← hg2, ← map_inv, ← map_mul]
   have hci : ∀ i, (((u1 i)⁻¹ * u2 i : Kˣ) : K) = c := by
     intro i
     have h2 := congrArg (fun M : Matrix (Fin n) (Fin n) K => M i i) hc
-    rw [hzdiag, TauCeti.diagGL_apply] at h2
+    rw [hzdiag, Matrix.GeneralLinearGroup.coe_diagonal_apply_apply] at h2
     simp only [Matrix.scalar_apply, Matrix.diagonal_apply_eq, ite_true] at h2
     exact h2
   have hci' : (u1 a)⁻¹ * u2 a = (u1 b)⁻¹ * u2 b := by

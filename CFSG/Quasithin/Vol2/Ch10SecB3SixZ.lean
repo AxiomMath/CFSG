@@ -2,6 +2,8 @@ module
 
 public import CFSG.Quasithin.Vol2.Ch10SecB3EndSix
 public import CFSG.Quasithin.Vol2.Ch10SecB3Two
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
+import CFSG.Shared.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Card_2
 
 public section
 
@@ -73,7 +75,7 @@ theorem commutator_center_eq_bot_six
   obtain ⟨⟨e⟩, -⟩ := h6
   obtain ⟨k, hk⟩ := IsPGroup.iff_card.mp hLp
   have hd : Nat.card (↥L ⧸ CFSG.pCore 2 ↥L) ∣ Nat.card L := Subgroup.card_quotient_dvd_card _
-  rw [Nat.card_congr e.toEquiv, Vol2Native.A312L.Seven.card_slThree, hk] at hd
+  rw [Nat.card_congr e.toEquiv, E9P2.FinL3.card_sl3, hk] at hd
   have h3 : 3 ∣ 2 ^ k := (by norm_num : 3 ∣ 168).trans hd
   exact absurd ((Nat.prime_dvd_prime_iff_eq Nat.prime_three Nat.prime_two).mp
     (Nat.prime_three.dvd_of_dvd_pow h3)) (by norm_num)
@@ -115,7 +117,7 @@ theorem not_fsuVM_inf_centralizer_le (h331 : Stmt3_3_1) (hyp : Hyp10 G T L I)
       subst hx
       exact (Subgroup.mem_centralizer_iff.mp hcT t ht).symm
   have hM : M' = fsuM T L := (isUniqueM_L0T h331 hyp).2 M'
-    ⟨hM'.1, (sup_le (fsuL0_le_sup T L) le_sup_right).trans (hLC.trans hM'.2)⟩
+    ⟨hM'.1, (sup_le (SecA.fsuL0_le_sup T L) le_sup_right).trans (hLC.trans hM'.2)⟩
   have hcZ : c ∈ quasithinOmegaOneCenter T :=
     Subgroup.subset_closure ⟨⟨SecA.fsuVM_le_T hyp hcV, hcT⟩, hc2⟩
   have hcH := (Subgroup.commutator_eq_bot_iff_le_centralizer.mp hZH) hcZ

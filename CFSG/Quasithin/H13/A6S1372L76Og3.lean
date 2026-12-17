@@ -3,6 +3,7 @@ module
 public import CFSG.Quasithin.H13.A6S1372L76Og2
 public import CFSG.Quasithin.H13.A6S1372L76Oe2
 public import CFSG.Quasithin.H13.A6S1372L76Og1
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -35,23 +36,6 @@ theorem eq_of_odd_of_mem_fixV {W : Type*} [CommGroup W] (h2 : ∀ w : W, w * w =
   have hcc : c ^ orderOf y = c := by rw [ht, pow_succ, pow_mul, sq, h2 c, one_pow, one_mul]
   rw [hyw, ← hcc, hc1, one_mul]
 
-theorem exists_odd_lift {A B : Type*} [Group A] [Group B] [Finite A] (φ : A →* B) (a : A)
-    (hodd : Odd (orderOf (φ a))) : ∃ a' : A, Odd (orderOf a') ∧ φ a' = φ a := by
-  obtain ⟨e, m', hm', hm⟩ := Nat.exists_eq_two_pow_mul_odd (orderOf_pos a).ne'
-  have hcop : Nat.Coprime (2 ^ e) (orderOf (φ a)) := (Nat.coprime_two_left.2 hodd).pow_left e
-  by_cases ho : orderOf (φ a) = 1
-  · refine ⟨1, by rw [orderOf_one]; exact odd_one, ?_⟩
-    rw [map_one, (orderOf_eq_one_iff.1 ho)]
-  · obtain ⟨r, -, hr⟩ := Nat.exists_mul_mod_eq_one_of_coprime hcop (by
-      obtain ⟨t, ht⟩ := hodd
-      omega)
-    refine ⟨a ^ (2 ^ e * r), ?_, ?_⟩
-    · have h1 : (a ^ (2 ^ e * r)) ^ m' = 1 := by
-        rw [← pow_mul, show 2 ^ e * r * m' = (2 ^ e * m') * r by ring, pow_mul, ← hm,
-          pow_orderOf_eq_one, one_pow]
-      exact Odd.of_dvd_nat hm' (orderOf_dvd_of_pow_eq_one h1)
-    · rw [map_pow, ← pow_mod_orderOf, hr, pow_one]
-
 theorem exists_pow_three_lift {A B : Type*} [Group A] [Group B] (φ : A →* B) (x : A)
     (h3 : φ x ^ 3 = 1) {j : ℕ} (hj : (x ^ 3) ^ (2 ^ j) = 1) :
     ∃ N : ℕ, (x ^ N) ^ 3 = 1 ∧ φ (x ^ N) = φ x := by
@@ -77,7 +61,7 @@ theorem exists_levi {W : Type*} [CommGroup W] {Y : Subgroup (MulAut W)}
         ((ι A : ↥Y) : MulAut W) (a v₂) * (a v₂)⁻¹ ∈ fixV Y := by
   obtain ⟨g, hfix⟩ := exists_fix_line hY hn2 hF hπ haY hP2 hPodd hPv hPa hv
   have hinj : Function.Injective π :=
-    FFC.injective_of_faithful_sec (FFModel.nat_faithful _) hπ
+    FFModel.RealizesVia.injective_of_faithful_on (FFModel.nat_faithful _) hπ
   let cg : ↥(CFSG.Assembly.LowTwoRank.StatedSL 3 F) →*
       ↥(CFSG.Assembly.LowTwoRank.StatedSL 3 F) :=
     { toFun := fun x => g⁻¹ * x * g
@@ -140,7 +124,7 @@ theorem false_of_sl2_image {K Kt : Type*} [Group K] [Finite K] [Group Kt] {F : T
         exact hB
       have hoddι : Odd (orderOf (ι A)) := by rwa [orderOf_injective ι hι]
       obtain ⟨k, hk⟩ := hκs (ι A)
-      obtain ⟨k', hk', hk'κ⟩ := exists_odd_lift κ k (by rwa [hk])
+      obtain ⟨k', hk', hk'κ⟩ := exists_odd_order_preimage κ k (by rwa [hk])
       exact ⟨k', hgen k' hk' (by rw [hk'κ, hk]; exact ⟨A, rfl⟩), by rw [hk'κ, hk]⟩
     intro A
     obtain ⟨k, hk, hkA⟩ := hle (by rw [hN₀]; exact Subgroup.mem_top A)

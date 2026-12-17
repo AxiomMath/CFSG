@@ -88,15 +88,15 @@ theorem l3b_image_one {K : Type} [Field K] [Finite K] (β : MulAut (projectiveSL
     projUpperTriangular_le_projStabilizer (n := 3) (K := K) 1
   obtain ⟨A, σ, ε, hε, rfl⟩ := (automorphism_generation (K := K) (n := 3) (by norm_num)).2 β
   interval_cases ε
-  · have hW' := (burnsideF411a_L3_map_projStab A σ (flagSpace 3 K 1)).1
-    have hpr := burnsideF411a_L3_proper A σ v0F1 (hne 0) v1nF1
-    rw [burnsideF411a_L3_coordImage_flag] at hW' hpr
+  · have hW' := (ASVolI.burnsideF411_l3_map_projStab A σ (flagSpace 3 K 1)).1
+    have hpr := ASVolI.burnsideF411_l3_proper A σ v0F1 (hne 0) v1nF1
+    rw [ASVolI.burnsideF411_coordImage_flagSpace] at hW' hpr
     rw [pow_zero, mul_one] at hB ⊢
     rcases l3b_flag_of_image hB hBW hW' hpr.1 hpr.2 with h | h
     · exact Or.inl (by rw [hW', h])
     · exact Or.inr (by rw [hW', h])
-  · have hW' := (burnsideF411a_L3_map_projStab A σ (flagSpace 3 K 1)).2
-    have hpr := burnsideF411a_L3_proper A σ v1O1 (hne 1) v0nO1
+  · have hW' := (ASVolI.burnsideF411_l3_map_projStab A σ (flagSpace 3 K 1)).2
+    have hpr := ASVolI.burnsideF411_l3_proper A σ v1O1 (hne 1) v0nO1
     rw [pow_one] at hB ⊢
     rcases l3b_flag_of_image hB hBW hW' hpr.1 hpr.2 with h | h
     · exact Or.inl (by rw [hW', h])
@@ -114,15 +114,15 @@ theorem l3b_image_two {K : Type} [Field K] [Finite K] (β : MulAut (projectiveSL
     projUpperTriangular_le_projStabilizer (n := 3) (K := K) 2
   obtain ⟨A, σ, ε, hε, rfl⟩ := (automorphism_generation (K := K) (n := 3) (by norm_num)).2 β
   interval_cases ε
-  · have hW' := (burnsideF411a_L3_map_projStab A σ (flagSpace 3 K 2)).1
-    have hpr := burnsideF411a_L3_proper A σ v1F2 (hne 1) v2nF2
-    rw [burnsideF411a_L3_coordImage_flag] at hW' hpr
+  · have hW' := (ASVolI.burnsideF411_l3_map_projStab A σ (flagSpace 3 K 2)).1
+    have hpr := ASVolI.burnsideF411_l3_proper A σ v1F2 (hne 1) v2nF2
+    rw [ASVolI.burnsideF411_coordImage_flagSpace] at hW' hpr
     rw [pow_zero, mul_one] at hB ⊢
     rcases l3b_flag_of_image hB hBW hW' hpr.1 hpr.2 with h | h
     · exact Or.inl (by rw [hW', h])
     · exact Or.inr (by rw [hW', h])
-  · have hW' := (burnsideF411a_L3_map_projStab A σ (flagSpace 3 K 2)).2
-    have hpr := burnsideF411a_L3_proper A σ v2O2 (hne 2) v0nO2
+  · have hW' := (ASVolI.burnsideF411_l3_map_projStab A σ (flagSpace 3 K 2)).2
+    have hpr := ASVolI.burnsideF411_l3_proper A σ v2O2 (hne 2) v0nO2
     rw [pow_one] at hB ⊢
     rcases l3b_flag_of_image hB hBW hW' hpr.1 hpr.2 with h | h
     · exact Or.inl (by rw [hW', h])

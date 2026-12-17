@@ -2,6 +2,7 @@ module
 
 public import CFSG.LieType.Chevalley.SimpleRootComplement
 public import CFSG.LieType.Chevalley.WeylRootTransport
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Map
 
 public noncomputable section
 
@@ -144,3 +145,32 @@ theorem simple_Weyl_positive_complement
     exact ⟨rfl, mul_right_cancel h⟩
 
 end CFSG.LieType.Chevalley
+
+end
+
+namespace CFSG.QuasithinUnique.Setup.X6
+open scoped Pointwise
+open CFSG.LieType.Chevalley
+open CFSG.Blueprint.Chevalley
+variable {τ : Tag} {K : Type} [Field K]
+
+public theorem torusGroup_normalizes_rootSubgroup
+    {α : Fin τ.rank → ℤ} (hα : IsRoot τ α) :
+    torusGroup τ K ≤ Subgroup.normalizer (rootSubgroup τ K α : Set (ModGL τ K)) := by
+  refine (Subgroup.closure_le _).2 ?_
+  rintro _ ⟨⟨i, s⟩, rfl⟩
+  rw [SetLike.mem_coe, Subgroup.mem_normalizer_iff]
+  intro g
+  have h := map_conj_torusElt_rootSubgroup i s hα (R := K)
+  constructor
+  · intro hg
+    rw [← h]
+    exact ⟨g, hg, rfl⟩
+  · intro hg
+    rw [← h] at hg
+    obtain ⟨g', hg', he⟩ := hg
+    have : g' = g := by
+      simpa [MulAut.conj_apply] using he
+    rwa [← this]
+
+end CFSG.QuasithinUnique.Setup.X6

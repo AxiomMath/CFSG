@@ -1,6 +1,9 @@
 module
 
 public import CFSG.GH74.Uniqueness.Bender.Out
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Lattice_2
 
 public section
 
@@ -12,10 +15,6 @@ open CFSG.ComponentClassification.OuterAutomorphisms (Outer inner)
 variable {X : Type} [Group X] [Finite X]
 
 namespace Section15Bender
-
-omit [Finite X] in
-theorem coe_normalizerMonoidHom {L : Subgroup X} {g : X} (hg : g ∈ normalizer (L : Set X))
-    (l : ↥L) : ((L.normalizerMonoidHom ⟨g, hg⟩ l : ↥L) : X) = g * l * g⁻¹ := rfl
 
 omit [Finite X] in
 theorem exists_mul_centralizer_of_eq_conj {L : Subgroup X} {g : X}
@@ -48,7 +47,7 @@ theorem outerHom_eq_one_iff {L : Subgroup X} (y : ↥(normalizer (L : Set X))) :
     rw [hgj]
     exact Subgroup.mul_mem_sup r.2 hj
   · intro hmem
-    obtain ⟨a, ha, b, hb, hab⟩ := Bender.exists_mul_of_mem_sup_of_commute
+    obtain ⟨a, ha, b, hb, hab⟩ := HardMathSupport.Solomon.Coordinator.i224_mem_sup_of_comm
       (fun a ha b hb => Subgroup.mem_centralizer_iff.mp hb a ha) hmem
     refine ⟨⟨a, ha⟩, ?_⟩
     ext k
@@ -72,7 +71,7 @@ theorem bender_cent_sylow
       g = m * j := by
   obtain ⟨r, hr, hσ⟩ := hB.lemma_3_6_a Q (L.normalizerMonoidHom ⟨g, hg⟩) fun x hx => by
     apply Subtype.ext
-    rw [coe_normalizerMonoidHom]
+    rw [coe_normalizerMonoidHom_apply]
     have h1 := hgQ (x : X) ⟨x, hx, rfl⟩
     calc g * (x : X) * g⁻¹ = (x : X) * g * g⁻¹ := by rw [h1]
       _ = x := by group
@@ -92,12 +91,12 @@ theorem bender_cent_cartan
     (fun x hx => by
       obtain ⟨y, hy, hyx⟩ := hgQ (x : X) ⟨x, hx, rfl⟩
       have h1 : L.normalizerMonoidHom ⟨g, hg⟩ x = y :=
-        Subtype.ext (by rw [coe_normalizerMonoidHom]; exact hyx.symm)
+        Subtype.ext (by rw [coe_normalizerMonoidHom_apply]; exact hyx.symm)
       rw [h1]
       exact hy)
     (fun d hd => by
       apply Subtype.ext
-      rw [coe_normalizerMonoidHom]
+      rw [coe_normalizerMonoidHom_apply]
       have h1 := hgD (d : X) ⟨d, hd, rfl⟩
       calc g * (d : X) * g⁻¹ = (d : X) * g * g⁻¹ := by rw [h1]
         _ = d := by group)

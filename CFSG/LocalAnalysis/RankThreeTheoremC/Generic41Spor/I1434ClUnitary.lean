@@ -10,6 +10,8 @@ import CFSG.HardMathSupport.Solomon.LocalBalance.I1433.LinUnitUnitary
 import CFSG.GH74.GLS.Stage2.Final.ModelOrd
 import CFSG.RankThree.PartOne.S12.ModelTransport
 import CFSG.RankThree.PartOne.KC.UnitaryGoodSetting
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
+import CFSG.Shared.ClassicalGroups.UnitaryFlag.GroupData
 
 public section
 
@@ -79,20 +81,6 @@ open Polynomial CFSG.ClassicalGroups.UnitaryFlag CFSG.RankThree.PartOne.KCUnitar
   CFSG.HardMathSupport.Solomon.Coordinator.LieSemisimple
   CFSG.HardMathSupport.Solomon.Coordinator.LieComp
 
-private theorem card_quotient_center_of_mulEquiv {Y Z : Type*} [Group Y] [Group Z] (e : Y ≃* Z) :
-    Nat.card (Y ⧸ Subgroup.center Y) = Nat.card (Z ⧸ Subgroup.center Z) :=
-  Nat.card_congr (QuotientGroup.congr _ _ e (Subgroup.map_center_eq e)).toEquiv
-
-private theorem prime_pow_eq_four {ℓ n : ℕ} (hℓ : ℓ.Prime) (h : ℓ ^ n = 4) : ℓ = 2 ∧ n = 2 := by
-  have hn : n ≠ 0 := by rintro rfl; simp at h
-  have h1 : ℓ ∣ 2 ^ 2 := by
-    have : ℓ ∣ ℓ ^ n := dvd_pow_self ℓ hn
-    rw [h] at this
-    simpa using this
-  have hℓ2 : ℓ = 2 := (Nat.prime_dvd_prime_iff_eq hℓ Nat.prime_two).1 (hℓ.dvd_of_dvd_pow h1)
-  subst hℓ2
-  exact ⟨rfl, Nat.pow_right_injective (le_refl 2) (by simpa using h)⟩
-
 private theorem prime_pow_eq_five {ℓ n : ℕ} (hℓ : ℓ.Prime) (h : ℓ ^ n = 5) : ℓ = 5 := by
   have hn : n ≠ 0 := by rintro rfl; simp at h
   have h1 : ℓ ∣ 5 := by
@@ -139,7 +127,7 @@ private theorem good_block_a5 (hℓ5 : ℓ ≠ 5) (hq : 2 ≤ ℓ ^ f) (H : Unit
         hE.card_fixedField
       have hSL : Nat.card (Matrix.SpecialLinearGroup (Fin 2) hE.fixedField ⧸
           Subgroup.center (Matrix.SpecialLinearGroup (Fin 2) hE.fixedField)) = 60 := by
-        rw [← card_quotient_center_of_mulEquiv (((e.trans e').trans e2)), hY]
+        rw [← card_quotient_center_congr (((e.trans e').trans e2)), hY]
       obtain ⟨-, hF45⟩ := sl_a5
         (le_refl 2) hSL
       rw [hcardF] at hF45
@@ -171,7 +159,7 @@ private theorem good_block_a5 (hℓ5 : ℓ ≠ 5) (hq : 2 ≤ ℓ ^ f) (H : Unit
           (a : K[X])) (ℓ ^ (f * (a : K[X]).natDegree)) (AdjoinRoot (a : K[X]))) ⧸
           Subgroup.center ↥(CFSG.Open.StatedSU (primaryMultiplicity (x : Module.End K V)
           (a : K[X])) (ℓ ^ (f * (a : K[X]).natDegree)) (AdjoinRoot (a : K[X])))) = 60 := by
-        rw [← card_quotient_center_of_mulEquiv (e.trans e4), hY]
+        rw [← card_quotient_center_congr (e.trans e4), hY]
       exact su_a5_false hE hm hSU
   · exfalso
     obtain ⟨ep⟩ := nonempty_specialBlock_mulEquiv_SL (pairedPrimaryBlock H a (Ne.symm hself))
@@ -180,7 +168,7 @@ private theorem good_block_a5 (hℓ5 : ℓ ≠ 5) (hq : 2 ≤ ℓ ^ f) (H : Unit
         Subgroup.center (Matrix.SpecialLinearGroup
         (Fin (primaryMultiplicity (x : Module.End K V) (a : K[X]))) (AdjoinRoot (a : K[X])))) =
         60 := by
-      rw [← card_quotient_center_of_mulEquiv (e.trans ep), hY]
+      rw [← card_quotient_center_congr (e.trans ep), hY]
     obtain ⟨-, hE45⟩ := sl_a5 hm2 hSL
     have hcard : Nat.card (AdjoinRoot (a : K[X])) = ℓ ^ (2 * (f * (a : K[X]).natDegree)) :=
       CFSG.RankThree.PartOne.KCUnitary.natCard_adjoinRoot hK
@@ -246,7 +234,7 @@ private theorem unitary_component_a5 {n ℓ f : ℕ} {F : Type} [Field F] (h : U
   classical
   have := h.finite
   obtain ⟨⟨⟨j, hj⟩, hgood⟩, hJeq⟩ :=
-    UnitaryBlocks.exists_good_block_of_component (two_le_pow_of h) A rfl H J' hJ'
+    UnitaryBlocks.exists_good_block_of_component (UnitaryHigher.two_le_q h) A rfl H J' hJ'
   refine ⟨⟨⟨j, hj⟩, hgood⟩, hJeq, ?_⟩
   have hFq := UnitaryGlue.isQuasisimple_specialSU h H hj hgood
   let π := QuotientGroup.mk' (normOneScalars h (gramSU h (idGram F n)) n)
@@ -273,7 +261,7 @@ private theorem unitary_component_a5 {n ℓ f : ℕ} {F : Type} [Field F] (h : U
     (Subgroup.equivMapOfInjective S (UnitaryBlocks.toLinSU h n)
       UnitaryBlocks.toLinSU_injective).trans
         (MulEquiv.subgroupCongr (UnitaryGlue.map_specialSU h H hj hgood))
-  exact good_block_a5 hℓ5 (two_le_pow_of h) H ⟨j, hj⟩ hgood e hY
+  exact good_block_a5 hℓ5 (UnitaryHigher.two_le_q h) H ⟨j, hj⟩ hgood e hY
 
 end Component
 
@@ -299,7 +287,7 @@ private theorem unitary_data {K : Type} [Group K] [Finite K] {n ℓ f : ℕ} {F 
     rw [primeFormConjHom_mk, MulAut.conj_apply]
     rfl
   have hβ : primeFormConjHom h (idGram F n) A = MulAut.congr φ (MulAut.conj x) := by
-    rw [hconjt, congr_conj_eq]
+    rw [hconjt, ggCongr_conj_eq]
     congr 1
   have hx5 : (t : primeFormP h (idGram F n)) ^ 5 = 1 := by
     rw [ht, ← map_pow, D.pow_five, map_one]

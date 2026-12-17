@@ -9,6 +9,9 @@ import CFSG.LocalAnalysis.RankThreeTheoremC.GL83Generic4_9CoverAux
 import CFSG.LocalAnalysis.RankThreeTheoremC.GenericLayerRank
 import CFSG.LocalAnalysis.RankThreeTheoremC.GenericLinesPlanes
 public import CFSG.LocalAnalysis.AGLEmbedding.CentralComponent
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -44,7 +47,7 @@ private theorem u3q_exists_sylow [Fact p.Prime] (hS : Setting G) (hU0 : FullCore
     have hlt : R''.subgroupOf R' < ⊤ :=
       lt_top_iff_ne_top.mpr fun htop => hnle (Subgroup.subgroupOf_eq_top.mp htop)
     have : Group.IsNilpotent ↥R' := hR'H.isPGroup.isNilpotent
-    obtain ⟨n, hn, hnB⟩ := IsConcreteLE.exists_of_lt
+    obtain ⟨n, hn, hnB⟩ := exists_mem_notMem_of_lt
       (Group.normalizerCondition_of_isNilpotent _ hlt)
     rw [← Subgroup.subgroupOf_normalizer_eq hR''R'] at hn
     have hnM : (n : G) ∈ M := normalizer_le_of_le_of_two_le_pRank hS hU0 hp
@@ -54,7 +57,7 @@ private theorem u3q_exists_sylow [Fact p.Prime] (hS : Setting G) (hU0 : FullCore
     have hQR' : R'' ⊔ zpowers (n : G) ≤ R' := sup_le hR''R' (zpowers_le.mpr n.2)
     have hQ : R'' ⊔ zpowers (n : G) = R'' :=
       hR''A.eq_of_le le_sup_left hQA (hR'H.isPGroup.to_le hQR')
-    exact hnB (hQ ▸ mem_sup_right (mem_zpowers (n : G)))
+    exact hnB (hQ ▸ Subgroup.mem_sup_right (mem_zpowers (n : G)))
   exact hR'R''.trans hR''M
 
 private theorem u3q_abelian [Fact p.Prime] (hS : Setting G) (hc : U3Config G p P M x J)
@@ -110,29 +113,6 @@ private theorem u3q_hab [Fact p.Prime] {H R' : Subgroup G} (hR'H : IsSylowOf p R
   rw [Sylow.coe_mapSurjective]
   infer_instance
 
-private theorem u3q_conj_apply {K : Type*} [Group K] (a y : K) :
-    (MulAut.conj a).toMonoidHom y = a * y * a⁻¹ := rfl
-
-private theorem u3q_map_conj_inv_map_conj {K : Type*} [Group K] (B : Subgroup K) (a : K) :
-    (B.map (MulAut.conj a⁻¹).toMonoidHom).map (MulAut.conj a).toMonoidHom = B := by
-  rw [Subgroup.map_map]
-  have : (MulAut.conj a).toMonoidHom.comp (MulAut.conj a⁻¹).toMonoidHom = MonoidHom.id K := by
-    ext y
-    rw [MonoidHom.comp_apply, u3q_conj_apply, u3q_conj_apply, MonoidHom.id_apply]
-    group
-  rw [this, Subgroup.map_id]
-
-private theorem u3q_map_conj_comp {K : Type*} [Group K] (B : Subgroup K) (a b : K) :
-    (B.map (MulAut.conj b).toMonoidHom).map (MulAut.conj a).toMonoidHom =
-      B.map (MulAut.conj (a * b)).toMonoidHom := by
-  rw [Subgroup.map_map]
-  have : (MulAut.conj a).toMonoidHom.comp (MulAut.conj b).toMonoidHom =
-      (MulAut.conj (a * b)).toMonoidHom := by
-    ext y
-    rw [MonoidHom.comp_apply, u3q_conj_apply, u3q_conj_apply, u3q_conj_apply]
-    group
-  rw [this]
-
 private theorem u3q_hweak [Fact p.Prime] (hwc : U3LineWC x (P : Subgroup G)) :
     ∀ Q : Sylow p G, x ∈ (Q : Subgroup G) → ∀ g : G,
       (Subgroup.zpowers x).map (MulAut.conj g).toMonoidHom ≤ (Q : Subgroup G) →
@@ -144,7 +124,7 @@ private theorem u3q_hweak [Fact p.Prime] (hwc : U3LineWC x (P : Subgroup G)) :
   have h1 : (Subgroup.zpowers x).map (MulAut.conj c⁻¹).toMonoidHom ≤ (P : Subgroup G) := by
     obtain ⟨y, hyP, hyx⟩ := Subgroup.mem_map.mp hxQ
     have hxy : (MulAut.conj c⁻¹).toMonoidHom x = y := by
-      rw [← hyx, u3q_conj_apply, u3q_conj_apply]
+      rw [← hyx, wsup_conj_apply, wsup_conj_apply]
       group
     rintro _ ⟨z, hz, rfl⟩
     obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.mp hz
@@ -158,9 +138,9 @@ private theorem u3q_hweak [Fact p.Prime] (hwc : U3LineWC x (P : Subgroup G)) :
     have hzg : (MulAut.conj g).toMonoidHom z ∈ (P : Subgroup G).map (MulAut.conj c).toMonoidHom :=
       hg ⟨z, hz, rfl⟩
     obtain ⟨y, hyP, hyz⟩ := Subgroup.mem_map.mp hzg
-    rw [u3q_conj_apply, u3q_conj_apply] at hyz
+    rw [wsup_conj_apply, wsup_conj_apply] at hyz
     have : (MulAut.conj (c⁻¹ * g)).toMonoidHom z = y := by
-      rw [u3q_conj_apply]
+      rw [wsup_conj_apply]
       calc c⁻¹ * g * z * (c⁻¹ * g)⁻¹ = c⁻¹ * (g * z * g⁻¹) * c := by group
         _ = c⁻¹ * (c * y * c⁻¹) * c := by rw [hyz]
         _ = y := by group
@@ -168,13 +148,13 @@ private theorem u3q_hweak [Fact p.Prime] (hwc : U3LineWC x (P : Subgroup G)) :
     exact hyP
   have e2 := hwc (c⁻¹ * g) h2
   have e3 : (Subgroup.zpowers x).map (MulAut.conj c).toMonoidHom = Subgroup.zpowers x := by
-    have := u3q_map_conj_inv_map_conj (Subgroup.zpowers x) c
+    have := conj_inv_conj (Subgroup.zpowers x) c
     rwa [e1] at this
   have e4 : c * (c⁻¹ * g) = g := by group
   calc (Subgroup.zpowers x).map (MulAut.conj g).toMonoidHom
       = (Subgroup.zpowers x).map (MulAut.conj (c * (c⁻¹ * g))).toMonoidHom := by rw [e4]
     _ = ((Subgroup.zpowers x).map (MulAut.conj (c⁻¹ * g)).toMonoidHom).map
-          (MulAut.conj c).toMonoidHom := (u3q_map_conj_comp _ c (c⁻¹ * g)).symm
+          (MulAut.conj c).toMonoidHom := (szz_map_conj_mul _ c (c⁻¹ * g)).symm
     _ = Subgroup.zpowers x := by rw [e2, e3]
 
 private theorem u3q_others [Fact p.Prime] (hS : Setting G) (hU0 : FullCoreLocal G)
@@ -206,7 +186,7 @@ private theorem u3q_others [Fact p.Prime] (hS : Setting G) (hU0 : FullCoreLocal 
         zpowers (QuotientGroup.mk' (primeComplementCore (G := H) p) ⟨x, hxH⟩) := by
       rw [hrk, map_zpow]
       exact zpow_mem (mem_zpowers _) k
-    exact hrx (eq_zpowers_of_card_eq_prime (by rw [Nat.card_zpowers, hxo']) hmem' hr1).symm
+    exact hrx (zpowers_eq_of_mem_ne_one (by rw [Nat.card_zpowers, hxo']) hmem' hr1).symm
   have hCM : centralizer ({(r : G)} : Set G) ≤ M := hL42 (r : G) hrR hrx'
   have hRC : u3U0 P x J ≤ (P : Subgroup G) ⊓ centralizer ({(r : G)} : Set G) :=
     le_inf hRP fun u hu => mem_centralizer_singleton_iff.mpr
@@ -272,7 +252,7 @@ private theorem u3q_hyp [Fact p.Prime] (hS : Setting G) (hU0 : FullCoreLocal G)
         rw [← hQS]
         exact hab Q
       le_sylow := Subgroup.map_mono (Subgroup.subgroupOf_mono H hRR')
-      elemAbelian := gen49q_isElemAbelian_map _ (isElemAbelian_subgroupOf hU0e H)
+      elemAbelian := StandardType.ggIE_isElemAbelian_map _ (RankFourTheoremC.crossRank_isElemAbelian_subgroupOf hU0e H)
       card_eq := by
         rw [card_map_mk_of_isPGroup hp O (primeComplementCore_coprime p)
           (show IsPGroup p ((u3U0 P x J).subgroupOf H) from hRp.comap_subtype),

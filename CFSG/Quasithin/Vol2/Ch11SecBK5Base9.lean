@@ -3,8 +3,6 @@ module
 public import CFSG.Quasithin.Vol2.Ch11SecBK5Base8
 public import CFSG.Quasithin.Background.HSp4PairNPrime
 public import CFSG.Quasithin.Background.A3Structure312Defs
-public import CFSG.Quasithin.H13.J4Order
-public import CFSG.Quasithin.H13.J4OrderBase
 public import CFSG.Quasithin.H13.J4Words
 public import CFSG.Quasithin.Vol2.Ch10StatementsE
 public import CFSG.Quasithin.Vol2.Ch11SecAFacts
@@ -19,6 +17,8 @@ public import CFSG.Quasithin.Vol2.Ch11StatementsF
 public import CFSG.Quasithin.Vol2.Ch11StatementsG
 public import CFSG.Quasithin.Vol2.Ch11StatementsH
 public import CFSG.Quasithin.Vol2.Ch11StatementsInputs
+public import Certificates.Certificate7014
+public import Certificates.Data.CFSGNative.H13.J4Data
 
 public section
 

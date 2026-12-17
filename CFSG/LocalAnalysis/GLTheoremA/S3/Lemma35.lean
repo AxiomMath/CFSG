@@ -6,6 +6,8 @@ public import CFSG.HardMathSupport.Solomon.Proving.LBBalanceUp
 public import CFSG.HardMathSupport.Solomon.Coordinator.I18_3Bridge
 public import CFSG.SignalizerFunctorTheorem.McBride.Near.Sec3.IntrThm35Aux2
 public import CFSG.LocalAnalysis.GLTheoremA.P55.Inputs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Shared.LocalAnalysis.GLTheoremA.P55.Inputs
 
 public section
 
@@ -19,78 +21,6 @@ variable {G : Type} [Group G] [Finite G]
 namespace S3
 
 section Helpers
-
-omit [Finite G] in
-private theorem mem_glaPPrimeCoreOf' {p : ℕ} {X : Subgroup G} {y : G} :
-    y ∈ GLAPPrimeCoreOf p X ↔ ∃ h : y ∈ X, (⟨y, h⟩ : ↥X) ∈ GLAPPrimeCore p ↥X := by
-  unfold GLAPPrimeCoreOf
-  simp [Subgroup.mem_map]
-
-omit [Finite G] in
-private theorem mem_oPPrimeP' {p : ℕ} {X : Subgroup G} {y : G} :
-    y ∈ oPPrimeP p X ↔ ∃ h : y ∈ X, QuotientGroup.mk' (GLAPPrimeCore p ↥X) ⟨y, h⟩ ∈
-      CFSG.pCore p (↥X ⧸ GLAPPrimeCore p ↥X) := by
-  unfold oPPrimeP
-  simp [Subgroup.mem_map]
-
-omit [Finite G] in
-private theorem oPPrimeP_le' (p : ℕ) (X : Subgroup G) : oPPrimeP p X ≤ X :=
-  Subgroup.map_subtype_le _
-
-omit [Finite G] in
-private theorem glaPPrimeCoreOf_le' (p : ℕ) (X : Subgroup G) : GLAPPrimeCoreOf p X ≤ X :=
-  Subgroup.map_subtype_le _
-
-omit [Finite G] in
-private theorem glaPPrimeCoreOf_le_oPPrimeP' (p : ℕ) (X : Subgroup G) :
-    GLAPPrimeCoreOf p X ≤ oPPrimeP p X := by
-  intro y hy
-  obtain ⟨h, hN⟩ := mem_glaPPrimeCoreOf'.1 hy
-  refine mem_oPPrimeP'.2 ⟨h, ?_⟩
-  have h1 : QuotientGroup.mk' (GLAPPrimeCore p ↥X) ⟨y, h⟩ = 1 :=
-    (QuotientGroup.eq_one_iff _).2 hN
-  rw [h1]
-  exact Subgroup.one_mem _
-
-omit [Finite G] in
-private theorem conj_mem_glaPPrimeCoreOf' {p : ℕ} {X : Subgroup G} {g y : G} (hg : g ∈ X)
-    (hy : y ∈ GLAPPrimeCoreOf p X) : g * y * g⁻¹ ∈ GLAPPrimeCoreOf p X := by
-  obtain ⟨hyX, hy'⟩ := mem_glaPPrimeCoreOf'.1 hy
-  refine mem_glaPPrimeCoreOf'.2 ⟨X.mul_mem (X.mul_mem hg hyX) (X.inv_mem hg), ?_⟩
-  have e : (⟨g * y * g⁻¹, X.mul_mem (X.mul_mem hg hyX) (X.inv_mem hg)⟩ : ↥X) =
-      ⟨g, hg⟩ * ⟨y, hyX⟩ * ⟨g, hg⟩⁻¹ := rfl
-  rw [e]
-  exact (GLAPPrimeCore.normal p ↥X).conj_mem _ hy' _
-
-omit [Finite G] in
-private theorem le_normalizer_glaPPrimeCoreOf' (p : ℕ) (X : Subgroup G) :
-    X ≤ Subgroup.normalizer (GLAPPrimeCoreOf p X : Set G) := by
-  intro g hg
-  rw [Subgroup.mem_normalizer_iff]
-  intro x
-  constructor
-  · exact fun hx => conj_mem_glaPPrimeCoreOf' hg hx
-  · intro hx
-    have h := conj_mem_glaPPrimeCoreOf' (X.inv_mem hg) hx
-    have e : g⁻¹ * (g * x * g⁻¹) * g⁻¹⁻¹ = x := by group
-    rw [e] at h
-    exact h
-
-omit [Finite G] in
-private theorem le_normalizer_oPPrimeP' (p : ℕ) (X : Subgroup G) :
-    X ≤ Subgroup.normalizer (oPPrimeP p X : Set G) := by
-  have key : ∀ g ∈ X, ∀ y ∈ oPPrimeP p X, g * y * g⁻¹ ∈ oPPrimeP p X := by
-    intro g hg y hy
-    obtain ⟨hyX, hy'⟩ := mem_oPPrimeP'.1 hy
-    refine mem_oPPrimeP'.2 ⟨X.mul_mem (X.mul_mem hg hyX) (X.inv_mem hg), ?_⟩
-    have e : (⟨g * y * g⁻¹, X.mul_mem (X.mul_mem hg hyX) (X.inv_mem hg)⟩ : ↥X) =
-        ⟨g, hg⟩ * ⟨y, hyX⟩ * ⟨g, hg⟩⁻¹ := rfl
-    rw [e, map_mul, map_mul, map_inv]
-    exact (CFSG.pCore_normal (G := ↥X ⧸ GLAPPrimeCore p ↥X) (p := p)).conj_mem _ hy' _
-  intro g hg
-  rw [Subgroup.mem_normalizer_iff]
-  intro y
-  exact ⟨key g hg y, fun h => by simpa [mul_assoc] using key g⁻¹ (X.inv_mem hg) _ h⟩
 
 omit [Finite G] in
 private theorem eq_one_of_pow_mem' {p : ℕ} {Y : Subgroup G} {x : G} {N : ℕ} (hx : x ∈ Y)
@@ -113,9 +43,9 @@ omit [Finite G] in
 private theorem exists_pow_mem' {p : ℕ} (_hp : p.Prime) (K : Subgroup G) {x : G}
     (hx : x ∈ oPPrimeP p K) : ∃ n : ℕ, x ^ (p ^ n) ∈ GLAPPrimeCoreOf p K := by
   have : Fact p.Prime := ⟨_hp⟩
-  obtain ⟨hxK, hxQ⟩ := mem_oPPrimeP'.1 hx
+  obtain ⟨hxK, hxQ⟩ := P55.mem_oPPrimeP_c2.1 hx
   obtain ⟨n, hn⟩ := (CFSG.pCore_isPGroup (p := p) (G := ↥K ⧸ GLAPPrimeCore p ↥K)) ⟨_, hxQ⟩
-  refine ⟨n, mem_glaPPrimeCoreOf'.2 ⟨K.pow_mem hxK _, ?_⟩⟩
+  refine ⟨n, S11.basic_mem_glaPPrimeCoreOf.2 ⟨K.pow_mem hxK _, ?_⟩⟩
   have h1 : QuotientGroup.mk' (GLAPPrimeCore p ↥K) (⟨x, hxK⟩ ^ (p ^ n)) = 1 := by
     rw [map_pow]
     exact congrArg Subtype.val hn
@@ -124,12 +54,12 @@ private theorem exists_pow_mem' {p : ℕ} (_hp : p.Prime) (K : Subgroup G) {x : 
 private theorem card_oPPrimeP_eq' {p : ℕ} (hp : p.Prime) (K : Subgroup G) :
     ∃ a : ℕ, Nat.card (oPPrimeP p K) = Nat.card (GLAPPrimeCoreOf p K) * p ^ a := by
   have : Fact p.Prime := ⟨hp⟩
-  have hYN : GLAPPrimeCoreOf p K ≤ oPPrimeP p K := glaPPrimeCoreOf_le_oPPrimeP' p K
+  have hYN : GLAPPrimeCoreOf p K ≤ oPPrimeP p K := P55.stepC_glaPPrimeCoreOf_le_oPPrimeP p K
   have hYnorm : ((GLAPPrimeCoreOf p K).subgroupOf (oPPrimeP p K)).Normal :=
     ⟨fun n hn g => by
       rw [Subgroup.mem_subgroupOf] at hn ⊢
       simp only [Subgroup.coe_mul, Subgroup.coe_inv]
-      exact conj_mem_glaPPrimeCoreOf' (oPPrimeP_le' p K g.2) hn⟩
+      exact chev_conj_mem_glaPPrimeCoreOf (P55.stepC_oPPrimeP_le p K g.2) hn⟩
   have hqp : IsPGroup p (↥(oPPrimeP p K) ⧸ (GLAPPrimeCoreOf p K).subgroupOf (oPPrimeP p K)) := by
     intro g
     obtain ⟨x, rfl⟩ := QuotientGroup.mk_surjective g
@@ -167,52 +97,6 @@ private theorem pCore_self_centralizing' {p : ℕ} (hp : p.Prime) {K : Subgroup 
     Subgroup.mem_centralizer_iff.2 fun z hz => (hw z (hNle hz)).symm
   exact hNle (hcent hwC)
 
-omit [Finite G] in
-private theorem le_normalizer_of_commutator_eq' {Q V : Subgroup G} (h : ⁅Q, V⁆ = Q) :
-    V ≤ Subgroup.normalizer (Q : Set G) := by
-  have key : ∀ v ∈ V, ∀ k ∈ Q, v * k⁻¹ * v⁻¹ ∈ Q := by
-    intro v hv k hk
-    have hc : ⁅k, v⁆ ∈ Q := by
-      have := Subgroup.commutator_mem_commutator hk hv
-      rwa [h] at this
-    have e : k⁻¹ * ⁅k, v⁆ = v * k⁻¹ * v⁻¹ := by
-      rw [commutatorElement_def]
-      group
-    rw [← e]
-    exact Q.mul_mem (Q.inv_mem hk) hc
-  intro v hv
-  rw [Subgroup.mem_normalizer_iff]
-  intro x
-  constructor
-  · intro hx
-    have h1 := key v hv x⁻¹ (Q.inv_mem hx)
-    rwa [inv_inv] at h1
-  · intro hx
-    have h1 := key v⁻¹ (V.inv_mem hv) _ hx
-    have e2 : v⁻¹ * (v * x * v⁻¹)⁻¹ * v⁻¹⁻¹ = x⁻¹ := by group
-    rw [e2] at h1
-    simpa using Q.inv_mem h1
-
-omit [Finite G] in
-private theorem le_normalizer_of_centralizes' {E Q : Subgroup G}
-    (h : ∀ q ∈ Q, ∀ e ∈ E, e * q = q * e) : Q ≤ Subgroup.normalizer (E : Set G) := by
-  have hconj : ∀ q ∈ Q, ∀ e ∈ E, q * e * q⁻¹ = e := fun q hq e he => by
-    rw [← h q hq e he]
-    group
-  intro q hq
-  rw [Subgroup.mem_normalizer_iff]
-  intro x
-  constructor
-  · intro hx
-    rw [hconj q hq x hx]
-    exact hx
-  · intro hx
-    have h1 := hconj q⁻¹ (Q.inv_mem hq) _ hx
-    have e2 : q⁻¹ * (q * x * q⁻¹) * q⁻¹⁻¹ = x := by group
-    rw [e2] at h1
-    rw [h1]
-    exact hx
-
 end Helpers
 
 theorem exists_faithful_invariant_sylow {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) {E V : Subgroup G}
@@ -231,7 +115,7 @@ theorem exists_faithful_invariant_sylow {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2)
     exact Subgroup.mem_centralizer_iff.1 hk e he
   have hEK : E ≤ K := fun e he => by
     rw [hK]
-    exact Subgroup.mem_centralizer_iff.2 fun h hh => isElemAbelian_commute hE hh he
+    exact Subgroup.mem_centralizer_iff.2 fun h hh => RankThreeUC.S15.tiPair_comm hE hh he
   have hEnorm : (E.subgroupOf K).Normal :=
     ⟨fun x hx g => by
       rw [Subgroup.mem_subgroupOf] at hx ⊢
@@ -243,13 +127,13 @@ theorem exists_faithful_invariant_sylow {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2)
       exact hx⟩
   have hE' : IsPGroup p (E.subgroupOf K) := by
     intro g
-    obtain ⟨n, hn⟩ := isPGroup_of_isElemAbelian hE ⟨(g : G), Subgroup.mem_subgroupOf.1 g.2⟩
+    obtain ⟨n, hn⟩ := RankThreeTheoremC.isPGroup_of_openIsElemAbelian hE ⟨(g : G), Subgroup.mem_subgroupOf.1 g.2⟩
     refine ⟨n, Subtype.ext (Subtype.ext ?_)⟩
     simpa using congrArg Subtype.val hn
   have hEN₀ : E ≤ oPPrimeP p K := by
     intro e he
     have heK : e ∈ K := hEK he
-    refine mem_oPPrimeP'.2 ⟨heK, ?_⟩
+    refine P55.mem_oPPrimeP_c2.2 ⟨heK, ?_⟩
     have hWn : ((E.subgroupOf K).map (QuotientGroup.mk' (GLAPPrimeCore p ↥K))).Normal :=
       Subgroup.Normal.map hEnorm _ (QuotientGroup.mk'_surjective _)
     have hWp : IsPGroup p ↥((E.subgroupOf K).map (QuotientGroup.mk' (GLAPPrimeCore p ↥K))) :=
@@ -265,7 +149,7 @@ theorem exists_faithful_invariant_sylow {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2)
     exact hodd.mul (hp.odd_of_ne_two hp2).pow
   have hcop2 : Nat.Coprime 2 (Nat.card (oPPrimeP p K)) := Nat.coprime_two_left.2 hNodd
   have hpdvd : p ∣ Nat.card (oPPrimeP p K) := by
-    obtain ⟨j, hj⟩ := exists_card_eq_pow_of_isElemAbelian hp hE
+    obtain ⟨j, hj⟩ := RankThreeUC.S15.two_le_pRank_centralizer_aux_card_pow hp hE
     have h1 : 1 < Nat.card E := (Subgroup.one_lt_card_iff_ne_bot E).2 hE1
     have hj0 : j ≠ 0 := by
       rintro rfl
@@ -276,10 +160,10 @@ theorem exists_faithful_invariant_sylow {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2)
       exact dvd_pow_self p hj0
     exact hpE.trans (Subgroup.card_dvd_of_le hEN₀)
   have hVN₀ : V ≤ Subgroup.normalizer (oPPrimeP p K : Set G) :=
-    hVK.trans (le_normalizer_oPPrimeP' p K)
+    hVK.trans (hat_le_normalizer_oPPrimeP p K)
   obtain ⟨P, hPN₀, hPp, -, hVP, hPcard⟩ :=
     S3.exists_invariant_sylow Nat.prime_two hp hV hVN₀ hcop2 hpdvd
-  have hPK : P ≤ K := hPN₀.trans (oPPrimeP_le' p K)
+  have hPK : P ≤ K := hPN₀.trans (P55.stepC_oPPrimeP_le p K)
   have hPY : P ≤ Subgroup.normalizer (GLAPPrimeCoreOf p K : Set G) :=
     hPK.trans (le_normalizer_glaPPrimeCoreOf' p K)
   have hYdisj : Disjoint (GLAPPrimeCoreOf p K) P := disjoint_of_coprime' hPp hYcop
@@ -288,14 +172,14 @@ theorem exists_faithful_invariant_sylow {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2)
     congr 1
     have hY0 : Nat.card (GLAPPrimeCoreOf p K) ≠ 0 := Nat.card_pos.ne'
     have hpa : p ^ a ≠ 0 := pow_ne_zero a hp.ne_zero
-    rw [Nat.factorization_mul hY0 hpa, Finsupp.add_apply, Nat.factorization_pow,
-      Finsupp.smul_apply, Nat.Prime.factorization_self hp,
+    rw [Nat.factorization_mul hY0 hpa, add_apply, Nat.factorization_pow,
+      smul_apply, Nat.Prime.factorization_self hp,
       Nat.factorization_eq_zero_of_not_dvd ((Nat.Prime.coprime_iff_not_dvd hp).1 hYcop),
       smul_eq_mul, mul_one, zero_add]
   have hcardYP := CFSG.GorensteinWalter.card_sup_eq_mul_of_disjoint_of_le_normalizer
     (GLAPPrimeCoreOf p K) P hPY hYdisj
   have hYP : GLAPPrimeCoreOf p K ⊔ P = oPPrimeP p K :=
-    Subgroup.eq_of_le_of_card_ge (sup_le (glaPPrimeCoreOf_le_oPPrimeP' p K) hPN₀)
+    Subgroup.eq_of_le_of_card_ge (sup_le (P55.stepC_glaPPrimeCoreOf_le_oPPrimeP p K) hPN₀)
       (le_of_eq (by rw [hcardYP, hcardP, ha]))
   have hPYN : P ⊔ GLAPPrimeCoreOf p K = oPPrimeP p K := by
     rw [sup_comm]
@@ -314,7 +198,7 @@ theorem exists_faithful_invariant_sylow {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2)
     have hca : Commute a' e := (hcentral a' (hPK ha') e he).symm
     have hcaI : Commute a'⁻¹ e := hca.inv_left
     obtain ⟨n₁, hn₁⟩ := hPp ⟨a', ha'⟩
-    obtain ⟨n₂, hn₂⟩ := isPGroup_of_isElemAbelian hE ⟨e, he⟩
+    obtain ⟨n₂, hn₂⟩ := RankThreeTheoremC.isPGroup_of_openIsElemAbelian hE ⟨e, he⟩
     have hn₁' : a' ^ (p ^ n₁) = 1 := by simpa using congrArg Subtype.val hn₁
     have hn₂' : e ^ (p ^ n₂) = 1 := by simpa using congrArg Subtype.val hn₂
     have ha1 : a' ^ (p ^ (n₁ + n₂)) = 1 := by
@@ -338,12 +222,12 @@ theorem exists_faithful_invariant_sylow {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2)
         z * QuotientGroup.mk' (GLAPPrimeCore p ↥K) (⟨v, hvK⟩ : ↥K) := by
     intro z hz
     obtain ⟨x, rfl⟩ := QuotientGroup.mk'_surjective (GLAPPrimeCore p ↥K) z
-    have hxN : (x : G) ∈ oPPrimeP p K := mem_oPPrimeP'.2 ⟨x.2, by simpa using hz⟩
+    have hxN : (x : G) ∈ oPPrimeP p K := P55.mem_oPPrimeP_c2.2 ⟨x.2, by simpa using hz⟩
     obtain ⟨a', ha', m, hm, hxam⟩ := hdecomp x hxN
     have ha'K : a' ∈ K := hPK ha'
-    have hmK : m ∈ K := glaPPrimeCoreOf_le' p K hm
+    have hmK : m ∈ K := HardMathSupport.Solomon.UniquenessMaximal.Sec7.glaPPrimeCoreOf_le_self' p K hm
     have hmone : QuotientGroup.mk' (GLAPPrimeCore p ↥K) (⟨m, hmK⟩ : ↥K) = 1 := by
-      obtain ⟨_, hm'⟩ := mem_glaPPrimeCoreOf'.1 hm
+      obtain ⟨_, hm'⟩ := S11.basic_mem_glaPPrimeCoreOf.1 hm
       exact (QuotientGroup.eq_one_iff _).2 hm'
     have hxeq : QuotientGroup.mk' (GLAPPrimeCore p ↥K) x =
         QuotientGroup.mk' (GLAPPrimeCore p ↥K) (⟨a', ha'K⟩ : ↥K) := by
@@ -353,7 +237,7 @@ theorem exists_faithful_invariant_sylow {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2)
     congr 1
     exact Subtype.ext (hvP a' ha')
   have hwQ := pCore_self_centralizing' hp hlayer _ hw
-  have hvN : v ∈ oPPrimeP p K := mem_oPPrimeP'.2 ⟨hvK, hwQ⟩
+  have hvN : v ∈ oPPrimeP p K := P55.mem_oPPrimeP_c2.2 ⟨hvK, hwQ⟩
   obtain ⟨n, hn⟩ := hV ⟨v, hv⟩
   exact eq_one_of_pow_mem' hvN hcop2 (by simpa using congrArg Subtype.val hn)
 
@@ -368,7 +252,7 @@ theorem dihedral_contra (hDih : DihedralUsed) {p : ℕ} (hp : p.Prime) (hp2 : p 
     hfaith u hu fun y hy => (Subgroup.mem_centralizer_singleton_iff.1 (hPu hy)).symm
   obtain ⟨u, huV, hu1, Q₁, hQ₁P, hQ₁el, hQ₁card, hQ₁C, hQ₁comm⟩ :=
     hDih G p hp hp2 P V (k + 1) hP hV (by rw [hVcard]) hVP hfaithD
-  have hEel : IsElemAbelian p E := isElemAbelian_mono hB.1 hEB
+  have hEel : IsElemAbelian p E := MovingAround.l1110_isElemAbelian_of_le hB.1 hEB
   have hVE : ∀ v ∈ V, ∀ e ∈ E, e * v = v * e := fun v hv e he =>
     Subgroup.mem_centralizer_iff.1 (hVK hv) e he
   have hQE : ∀ q ∈ Q₁, ∀ e ∈ E, e * q = q * e := fun q hq e he =>
@@ -378,7 +262,7 @@ theorem dihedral_contra (hDih : DihedralUsed) {p : ℕ} (hp : p.Prime) (hp2 : p 
     rw [hQ₁card]
     exact Nat.Coprime.pow_right _ ((Nat.coprime_primes Nat.prime_two hp).2 (Ne.symm hp2))
   have hfit := CFSG.SignalizerFunctorTheorem.McBride.Near.Thm35.commutator_inf_centralizer_eq_bot
-    Nat.prime_two (isPGroup_of_isElemAbelian hV) (le_normalizer_of_commutator_eq' hQ₁comm) hcop2
+    Nat.prime_two (RankThreeTheoremC.isPGroup_of_openIsElemAbelian hV) (le_normalizer_of_commutator_eq1521 hQ₁comm) hcop2
   rw [hQ₁comm] at hfit
   have hEQ : E ⊓ Q₁ = ⊥ := by
     rw [eq_bot_iff]
@@ -388,12 +272,12 @@ theorem dihedral_contra (hDih : DihedralUsed) {p : ℕ} (hp : p.Prime) (hp2 : p 
     have hx' : x ∈ Q₁ ⊓ Subgroup.centralizer (V : Set G) := ⟨hx.2, hxC⟩
     rw [hfit] at hx'
     exact hx'
-  have hQN : Q₁ ≤ Subgroup.normalizer (E : Set G) := le_normalizer_of_centralizes' hQE
+  have hQN : Q₁ ≤ Subgroup.normalizer (E : Set G) := tr_le_normalizer_of_commute hQE
   have hcardEQ : Nat.card (E ⊔ Q₁ : Subgroup G) = Nat.card E * Nat.card Q₁ :=
     CFSG.GorensteinWalter.card_sup_eq_mul_of_disjoint_of_le_normalizer E Q₁ hQN
       (disjoint_iff.2 hEQ)
   have hEQel : IsElemAbelian p (E ⊔ Q₁ : Subgroup G) :=
-    isElemAbelian_sup_of_commute hEel hQ₁el
+    AGLEmbedding.d1_isElemAbelian_sup_of_le_centralizer hEel hQ₁el
       (fun e he => Subgroup.mem_centralizer_iff.2 fun q hq => (hQE q hq e he).symm)
   have hEQC : E ⊔ Q₁ ≤ Subgroup.centralizer ({u} : Set G) := by
     refine sup_le (fun e he => Subgroup.mem_centralizer_singleton_iff.2 ?_) hQ₁C
@@ -421,7 +305,7 @@ theorem dihedral_contra (hDih : DihedralUsed) {p : ℕ} (hp : p.Prime) (hp2 : p 
   have hEQN : E ⊔ Q₁ ≤ Subgroup.normalizer (Subgroup.zpowers u : Set G) :=
     fun x hx => hcz x (Subgroup.mem_centralizer_singleton_iff.1 (hEQC hx))
   have hu2 : IsPGroup 2 (Subgroup.zpowers u) :=
-    isPGroup_of_isElemAbelian (isElemAbelian_mono hV (Subgroup.zpowers_le.2 huV))
+    RankThreeTheoremC.isPGroup_of_openIsElemAbelian (MovingAround.l1110_isElemAbelian_of_le hV (Subgroup.zpowers_le.2 huV))
   have huz : Subgroup.zpowers u ≠ ⊥ := fun h => hu1 (Subgroup.zpowers_eq_bot.1 h)
   have hbound := card_le_pow_glaTwoLocalRank hp hEQel huz hu2 hEQN
   rw [hcardEQ, hQ₁card] at hbound
@@ -443,13 +327,13 @@ theorem km22 (hDih : DihedralUsed) {p : ℕ} (hc : S3Ctx G p) {B : Subgroup G}
   push Not at hlt
   have hp := hc.prime
   have hp2 := hc.odd
-  obtain ⟨a, ha⟩ := exists_card_eq_pow_of_isElemAbelian Nat.prime_two hVel
+  obtain ⟨a, ha⟩ := RankThreeUC.S15.two_le_pRank_centralizer_aux_card_pow Nat.prime_two hVel
   have hdvd : 2 ^ (k + 2) ∣ Nat.card V := by
     rw [ha] at hlt ⊢
     have : k + 1 < a := (Nat.pow_lt_pow_iff_right (by norm_num)).1 hlt
     exact pow_dvd_pow 2 (by omega)
   obtain ⟨V', hV'V, hV'card⟩ := S3.exists_card_pow_le Nat.prime_two hVel hdvd
-  have hV'el : IsElemAbelian 2 V' := isElemAbelian_mono hVel hV'V
+  have hV'el : IsElemAbelian 2 V' := MovingAround.l1110_isElemAbelian_of_le hVel hV'V
   have hB4 : p ^ 4 ≤ Nat.card B := by
     rw [hS.bmax.2.1]
     exact Nat.pow_le_pow_right hp.pos hc.rank_ge
@@ -464,8 +348,8 @@ theorem km22 (hDih : DihedralUsed) {p : ℕ} (hc : S3Ctx G p) {B : Subgroup G}
     exact Nat.mul_le_mul_left _ (Nat.pow_le_pow_right hp.pos hk))
   have hodd := lemma34_ii hc hS hEB hEne
   obtain ⟨P, hP, hEP, hPK, hVP, hfaith⟩ :=
-    S3.exists_faithful_invariant_sylow hp hp2 (isElemAbelian_mono hS.bmax.1 hEB) hEne
-      (isPGroup_of_isElemAbelian hV'el) (hV'V.trans hVK) hlayer hodd
+    S3.exists_faithful_invariant_sylow hp hp2 (MovingAround.l1110_isElemAbelian_of_le hS.bmax.1 hEB) hEne
+      (RankThreeTheoremC.isPGroup_of_openIsElemAbelian hV'el) (hV'V.trans hVK) hlayer hodd
   exact S3.dihedral_contra hDih hp hp2 hS.bmax hEB hcard hV'el hV'card (hV'V.trans hVK) hP hEP
     hPK hVP hfaith
 

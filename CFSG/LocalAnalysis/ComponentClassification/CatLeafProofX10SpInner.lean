@@ -12,7 +12,7 @@ open CFSG.ComponentClassification.FixedCommutingProduct (fixedSubgroup)
 open CFSG.LocalAnalysis.ComponentInitial CFSG.LocalAnalysis.ComponentInitial.SymplecticFlag
 open CFSG.LocalAnalysis.ComponentInitial.SymplecticHigher
 open CFSG.ComponentClassification.Burgoyne.Sp (spCent spCentEquiv spCentEquiv_apply linA linA_apply
-  linA_mul_self form_similitude)
+  linA_mul_self)
 
 theorem inner_psp_component_cases {r : ℕ} {K : Type} [Field K] [Finite K] {p f : ℕ}
     (hp : p.Prime) (hp2 : p ≠ 2) (hK : Nat.card K = p ^ f) (hadm : StatedLieAdmissible .PSp r p f)
@@ -72,7 +72,7 @@ theorem inner_psp_component_cases {r : ℕ} {K : Type} [Field K] [Finite K] {p f
         Module.End K (Fin r ⊕ Fin r → K)) w) =
         (multiplierUnit A : K) * pairedSympForm K r v w := by
     intro v w
-    rw [linA_apply, linA_apply, form_similitude (multiplierUnit_spec A)]
+    rw [linA_apply, linA_apply, SymplecticHigher.pairedSympForm_mulVec_of_formJ (multiplierUnit_spec A)]
   let Φ := (MulEquiv.subgroupCongr
     (show fixedSubgroup (conjSp r K A) = spCent r K A from rfl)).trans (spCentEquiv A)
   have hMc := LocalCores.isComponent_map_mulEquiv Φ hQ'

@@ -7,6 +7,11 @@ import CFSG.RankThree.PartTwo.Sec18.Item184a
 import CFSG.RankThree.PartTwo.KFacts.KS18OuterZ3
 import CFSG.RankThree.PartTwo.KFacts.KS18OuterHeis
 public import Certificates.Data.ExceptionalSL3
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Shared.GroupTheory.PerfectResidualNodes
+import CFSG.Shared.RankThree.PartTwo.KFacts.L34Sections
+import CFSG.Shared.RankThree.PartTwo.Setup
 
 public section
 
@@ -50,7 +55,7 @@ theorem inf_pPrimeCore_le_pCoreOf_L34 {I : Subgroup G}
   set D : Subgroup I := P.subgroupOf I with hD
   have hDn : D.Normal := normal_subgroupOf
   set φ := QuotientGroup.mk' (CFSG.pCore 2 I) with hφ
-  have : IsSimpleGroup (projSL 3 (GaloisField 2 2)) := isSimpleGroup_projSL
+  have : IsSimpleGroup (projSL 3 (GaloisField 2 2)) := Sec20.isSimpleGroup_projSL_three_galois_four
   have : IsSimpleGroup (I ⧸ CFSG.pCore 2 I) := eI.isSimpleGroup
   have hD3 : ¬ 3 ∣ Nat.card D := by
     intro h3
@@ -72,7 +77,7 @@ theorem inf_pPrimeCore_le_pCoreOf_L34 {I : Subgroup G}
   intro x hx
   have hxD : (⟨x, hx.1⟩ : I) ∈ D := mem_subgroupOf.mpr hx.2
   have := hle hxD
-  rw [Sec18.mem_pCore_iff_mem_pCoreOf] at this
+  rw [Sec15.Push153.mem_pCore_iff_mem_pCoreOf] at this
   exact this
 
 theorem nonempty_quotient_map_equiv_L34 {I : Subgroup G}
@@ -91,7 +96,7 @@ theorem nonempty_quotient_map_equiv_L34 {I : Subgroup G}
     ext x
     rw [MonoidHom.mem_ker, hψ, MonoidHom.comp_apply, QuotientGroup.mk'_apply,
       QuotientGroup.eq_one_iff, mem_subgroupOf, MonoidHom.subgroupMap_apply_coe,
-      Sec18.mem_pCore_iff_mem_pCoreOf]
+      Sec15.Push153.mem_pCore_iff_mem_pCoreOf]
     constructor
     · rintro ⟨t, ht, hte⟩
       rw [hπ, starQuot, QuotientGroup.mk'_apply, QuotientGroup.mk'_apply, QuotientGroup.eq] at hte
@@ -115,7 +120,7 @@ theorem le_of_forall_pow_mem_L34 {I N : Subgroup G} (hIp : Group.IsPerfect I)
   set N' : Subgroup I := N.subgroupOf I with hN'
   have hN'n : N'.Normal := (normal_subgroupOf_iff_le_normalizer hNI).mpr hIN
   set φ := QuotientGroup.mk' (CFSG.pCore 2 I) with hφ
-  have : IsSimpleGroup (projSL 3 (GaloisField 2 2)) := isSimpleGroup_projSL
+  have : IsSimpleGroup (projSL 3 (GaloisField 2 2)) := Sec20.isSimpleGroup_projSL_three_galois_four
   have : IsSimpleGroup (I ⧸ CFSG.pCore 2 I) := eI.isSimpleGroup
   have hN'φ : (N'.map φ).Normal := hN'n.map φ (QuotientGroup.mk'_surjective _)
   rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal (N'.map φ) with hbot | htop
@@ -175,7 +180,7 @@ theorem le_of_map_starQuot_le_L34 {I L : Subgroup G} (hIp : Group.IsPerfect I)
     mul_mem (inv_mem (le_normalizer hl)) (hIL hx)
   refine ⟨orderOf p, not_three_dvd_orderOf_of_mem hlx not_three_dvd_card_pPrimeCore,
     pow_mem hx _, ?_⟩
-  have h1 := Item4443SL.mul_pow_mul_inv_mem hl hpN (orderOf p)
+  have h1 := mul_pow_mul_inv_mem hl hpN (orderOf p)
   rwa [pow_orderOf_eq_one, inv_one, mul_one, show l * p = x by rw [hp]; group] at h1
 
 section Certs
@@ -247,10 +252,10 @@ theorem nonempty_equiv_of_concl4442 {A M H : Subgroup G} {s : G} (hc : Concl4442
       have hO : CFSG.Open.pCoreOf 2 L ≤ R :=
         CFSG.LieType.BorelTits.le_pCoreOf_of_le_normalizer 2
           ((CFSG.LieType.BorelTits.pCoreOf_le 2 L).trans hLH)
-          ((Sec18.le_normalizer_inSubgroup_perfectResidual H).trans
+          ((Sec6.le_normalizer_residual H).trans
             (CFSG.LieType.BorelTits.normalizer_le_normalizer_pCoreOf 2 L))
           (CFSG.LieType.BorelTits.pCoreOf_isPGroup 2 L)
-      exact hO ((Sec18.mem_pCore_iff_mem_pCoreOf x).mp hx)
+      exact hO ((Sec15.Push153.mem_pCore_iff_mem_pCoreOf x).mp hx)
   have hLiso : L ⧸ CFSG.pCore 2 L ≃* Lb :=
     (QuotientGroup.quotientMulEquivOfEq hker.symm).trans
       ((QuotientGroup.quotientKerEquivRange φ).trans (MulEquiv.subgroupCongr hrange))
@@ -261,7 +266,7 @@ theorem nonempty_equiv_of_concl4442 {A M H : Subgroup G} {s : G} (hc : Concl4442
       (KFacts.L34.projSLEquivProjectiveSL 3 (GaloisField 2 2))) with he'
     have hcomm := KFacts.KS18.commutator_eq_range e'
     have hperf : Group.IsPerfect (CFSG.LocalAnalysis.ComponentInitial.LinearFlag.projectiveSL 3
-        (GaloisField 2 2)) := KFacts.KS18.isPerfect_projectiveSL _
+        (GaloisField 2 2)) := GH74.GLS.Stage2.Signalizer.Odd87.isPerfect_projectiveSL3 _
     have hrp : ⁅(KFacts.KS18.inrY e').range, (KFacts.KS18.inrY e').range⁆ =
         (KFacts.KS18.inrY e').range := by
       rw [MonoidHom.range_eq_map, ← Subgroup.map_commutator, ← _root_.commutator_def,
@@ -350,7 +355,7 @@ theorem eq_of_le_of_quotient_L34 {Y : Type} [Group Y] [Finite Y] {I L T : Subgro
           exact (mul_left_cancel h3).symm
         rw [h2]
         exact hc
-    have hcard := Item4443SL.card_sup_mul_card_inf hIC
+    have hcard := nfCard_sup_mul_card_inf hIC
     rw [hCI, card_bot, mul_one, hmul, h3] at hcard
     have hsupL : I ⊔ C = L := Subgroup.eq_of_le_of_card_ge (sup_le hIL inf_le_left)
       (by rw [hcard, hLcard, h3])
@@ -426,7 +431,7 @@ theorem item4_44_3_of_inputs (h434 : Item4_34Sec) (h45 : Item4_5) (h442 : Item4_
       ((CFSG.LieType.BorelTits.pCoreOf_isPGroup 2 I).map π) eIs hLcard hZL
   obtain ⟨K, _, hKs, h9, ⟨ψ⟩⟩ := exists_solvable_quotient_projSL h.isE27.isPGroup hL h3 hAL hZ
   have : Group.IsPerfect L := hL.1
-  have hq := quasisimple_of_residual hres (sectionFourHyp_subgroup h.sectionFourHyp L) hKs h9 ψ
+  have hq := quasisimple_of_residual hres (Census.sectionFourHyp_subgroup h.sectionFourHyp L) hKs h9 ψ
   have hθ2 := isPGroup_two_aschbacherSolvableCore hmult hq ψ
   have hθO : aschbacherSolvableCore 3 L ≤ CFSG.pCore 2 L := le_sSup ⟨inferInstance, hθ2⟩
   have hθL := inf_pPrimeCore_eq_of_mem_thetaComponents hL h3
@@ -440,7 +445,7 @@ theorem item4_44_3_of_inputs (h434 : Item4_34Sec) (h45 : Item4_5) (h442 : Item4_
   obtain ⟨t, ht, hte⟩ := hmem
   have h1 : l = x * (x⁻¹ * l) := by group
   rw [h1, ← hte]
-  exact mul_mem (mem_sup_left hx) (mem_sup_right ⟨t, hθO ht, rfl⟩)
+  exact mul_mem (Subgroup.mem_sup_left hx) (Subgroup.mem_sup_right ⟨t, hθO ht, rfl⟩)
 
 end Certs
 

@@ -67,7 +67,7 @@ theorem fundamental_leviBlockImage_of_twistedE6 {t : StatedLieTag} {n e : ℕ}
     refine hγ.resolve_right ?_
     rintro (⟨h1, -⟩ | ⟨h1, -⟩) <;> cases h1
   obtain ⟨δ, -, -, W, hW⟩ := exists_standardPair_partner_twistedE6 hadm hlong
-  exact Or.inl ⟨_, _, ModelFacts.linearBlockStandardPair_map_conj hW g⟩
+  exact Or.inl ⟨_, _, StandardType.ggLinearBlockPair_map_conj hW g⟩
 
 end TwistedE6
 

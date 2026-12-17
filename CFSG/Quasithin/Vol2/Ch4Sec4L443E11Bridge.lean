@@ -5,6 +5,8 @@ public import CFSG.RankThree.PartTwo.Setup
 public import CFSG.Quasithin.Vol2.Ch4Sec4L443E1Basic
 public import CFSG.Quasithin.Vol2.Ch4Sec4L443E5Normal
 public import CFSG.Quasithin.Vol2.Ch4Sec4L443E9Mp
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -30,11 +32,11 @@ theorem normalizer_ne_top (s : Setting443 G T M L B Tp VB) :
 
 theorem isQuasithin_normalizer (s : Setting443 G T M L B Tp VB) :
     IsQuasithin ↥(Subgroup.normalizer (B : Set G)) :=
-  (CFSG.RankThree.PartTwo.evenRank_subgroup_le _).trans s.hyp.qtke.2.2
+  (RankThree.PartOne.Sec9A.evenRank_subgroup_le _).trans s.hyp.qtke.2.2
 
 theorem isKGroupCat_normalizer (s : Setting443 G T M L B Tp VB) :
     CFSG.SectionRank.IsKGroupCat ↥(Subgroup.normalizer (B : Set G)) :=
-  isKGroupCat_of_kProper s.hyp.qtke.1 (normalizer_ne_top s)
+  EvenSporadicStandard.HSStd.Zassenhaus.isKGroupCat_of_kProper_aux s.hyp.qtke.1 (normalizer_ne_top s)
 
 theorem locConf_of (s : Setting443 G T M L B Tp VB)
     (hU : IsUniqueM (perfectCore (conjClosure L T ⊓ Subgroup.centralizer (B : Set G)) ⊔
@@ -66,15 +68,15 @@ theorem locConf_of (s : Setting443 G T M L B Tp VB)
     { qt := isQuasithin_normalizer s
       kgroup := isKGroupCat_normalizer s
       o2 := pCoreOf_top_eq_bot (s.pCoreOf_normalizer_eq_bot hU)
-      v_two := isPGroup_subgroupOf (hT2.to_le (VB_le_T s)) GB
+      v_two := ga_isPGroup_subgroupOf (hT2.to_le (VB_le_T s)) GB
       v_ne := subgroupOf_ne_bot hVGB s.hyp.VB_ne_bot
       v_odd := ?_
       v_eq := (commutator_subgroupOf_eq hVGB hLBGB hVL.symm).symm
       l_perfect := commutator_subgroupOf_eq hLBGB hLBGB (perfectCore_perfect _)
       l_le := fun _ hx => hLBM hx
-      l_normal := fun x hx => mem_normalizer_subgroupOf
+      l_normal := fun x hx => RankThree.PartTwo.Sec10.Sec10XProof.mem_normalizer_subgroupOf_of_mem_normalizer
         (MB_le_normalizer_LB s h37 h38 h39 ⟨hx, x.2⟩)
-      s_two := isPGroup_subgroupOf (hT2.to_le hTBT) GB
+      s_two := ga_isPGroup_subgroupOf (hT2.to_le hTBT) GB
       s_le := fun _ hx => s.hyp.T_le (hTBT hx)
       v_norm := sup_le (le_normalizer_subgroupOf GB hLBV) (le_normalizer_subgroupOf GB hTBV)
       v_le := fun _ hx => subgroupOf_pCoreOf_le 2 M GB (VB_le_pCoreOf s hx)

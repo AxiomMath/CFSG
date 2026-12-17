@@ -48,17 +48,17 @@ theorem letter_eq (hB0 : permB 1782 11 Suz2306.B0 = true) (hB1 : permB 1782 11 S
 
 theorem word_eq (hB0 : permB 1782 11 Suz2306.B0 = true) (hB1 : permB 1782 11 Suz2306.B1 = true) :
     ∀ w : List Nat, suzWordArr w = unpack 1782 11 (WK w) ∧ permB 1782 11 (WK w) = true
-  | [] => ⟨idA_eq hw, permB_id hw⟩
+  | [] => ⟨idA_eq hw, CFSG.KC.Wit3.permB_one hw⟩
   | l :: rest => by
     obtain ⟨ih1, ih2⟩ := word_eq hB0 hB1 rest
     obtain ⟨hS1, hS2⟩ := letter_eq hB0 hB1 l
     have e : WK (l :: rest) = pcomp 1782 11 (mask 11) (SB l) (WK rest) := by
       change strictN (WK rest) (fun acc => pcomp 1782 11 (mask 11) (SB l) acc) = _
-      rw [strictN_app']
+      rw [CFSG.KS.QMdlK.strictN_q]
     have e2 : suzWordArr (l :: rest) =
         compA 1782 (if l = 0 then b0Arr else b1Arr) (suzWordArr rest) := rfl
     rw [e2, e, ih1, hS1, comp_unpack hw hS2 ih2]
-    exact ⟨rfl, permB_pcomp hw hS2 ih2⟩
+    exact ⟨rfl, CFSG.KC.Wit3.permB_mul hw hS2 ih2⟩
 
 theorem inverts_of {w : List Nat} {X : Nat} {x : Array Nat} (ex : x = unpack 1782 11 X)
     (pX : permB 1782 11 X = true)
@@ -69,11 +69,11 @@ theorem inverts_of {w : List Nat} {X : Nat} {x : Array Nat} (ex : x = unpack 178
   have hb := kB
   simp only [Bool.and_eq_true] at hb
   obtain ⟨e1, p1⟩ := word_eq hb.1 hb.2 w
-  have pXX := permB_pcomp hw pX pX
+  have pXX := CFSG.KC.Wit3.permB_mul hw pX pX
   unfold invertsOK
   dsimp only
   rw [e1, ex, comp_unpack hw p1 pX, comp_unpack hw pX pX, comp_unpack hw pXX p1,
-    eqA_unpack hw (permB_pcomp hw p1 pX) (permB_pcomp hw pXX p1)]
+    CFSG.KC.Misc.ArrEnum.eqA_unpack' hw (CFSG.KC.Wit3.permB_mul hw p1 pX) (CFSG.KC.Wit3.permB_mul hw pXX p1)]
   exact h
 
 theorem atA : invertsOK suzRealWA (xAArr (levels ())) = true := by

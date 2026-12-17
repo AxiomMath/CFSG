@@ -8,19 +8,11 @@ public import Mathlib.Tactic.NormNum.Abs
 public import Mathlib.Tactic.NormNum.DivMod
 public import Mathlib.Tactic.NormNum.OfScientific
 public import Mathlib.Tactic.NormNum.Pow
+import CFSG.Init.Prelude
 
 public section
 
 namespace CFSG.KC.OmegaCY
-
-theorem cy_xorD (a b : Nat) : Nat.xor a b = a ^^^ b := rfl
-
-theorem cy_nIfD (c : Bool) (t e : Nat) :
-    Bool.rec (motive := fun _ => Nat) e t c = if c = true then t else e := by
-  cases c <;> rfl
-
-theorem cy_bAndD (a b : Bool) : Bool.rec (motive := fun _ => Bool) false b a = (a && b) := by
-  cases a <;> rfl
 
 theorem bt_eq (a i : Nat) : bt a i = a.testBit i := by
   have h : Nat.land (Nat.shiftRight a i) (nat_lit 1) = (a / 2 ^ i) % 2 := by
@@ -36,7 +28,7 @@ theorem bt_eq (a i : Nat) : bt a i = a.testBit i := by
 
 theorem bfT_eq (tab a b i j o : Nat) : bfT tab a b i j o =
     if (a.testBit i && b.testBit j) = true then Nat.land (Nat.shiftRight tab o) 7 else 0 := by
-  simp only [bfT, cy_bAndD, cy_nIfD, bt_eq]
+  simp only [bfT, C690.gcBA, nIf_eq, bt_eq]
 
 theorem bf_eq (tab a b : Nat) : bf tab a b =
     ((bfT tab a b 4 3 27 ^^^ bfT tab a b 5 3 39) ^^^ (bfT tab a b 6 3 54 ^^^ bfT tab a b 5 4 42)) ^^^

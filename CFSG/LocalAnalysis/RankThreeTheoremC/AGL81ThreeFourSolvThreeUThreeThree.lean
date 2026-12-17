@@ -14,6 +14,12 @@ import CFSG.GroupTheory.ElementaryAbelianTransport
 public import CFSG.GH74.KGroups.U33
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.McLaughlin.WeakBlockModuleData.TightCensus
 public import CFSG.LocalAnalysis.RankThreeTheoremC.AGL81ThreeFourSolvThreeTools
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.LocalAnalysis.SectionRank.SQT_2
+import CFSG.Shared.Mathlib.GroupTheory.PGroup_2
+import CFSG.Shared.Mathlib.GroupTheory.Sylow_4
 
 public section
 
@@ -35,14 +41,14 @@ theorem exists_mul_of_mem_normalizer {K : Subgroup Y} [K.Normal] (hK : IsRankThr
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
   obtain ⟨θ, hθ⟩ : ∃ θ : Y →* MulAut K, θ = MulAut.conjNormal := ⟨_, rfl⟩
   have hθ1 : ∀ a : Y, θ a = 1 ↔ a ∈ centralizer (K : Set Y) := fun a => by
-    rw [hθ]; exact conjNormal_eq_one_iff
+    rw [hθ]; exact KFactProofs.Stroth.TwoSignalizer.conjNormal_eq_one_iff
   have hθU : ∀ u ∈ U, θ u = 1 → u = 1 := fun u hu h1 => by
     have : u ∈ K ⊓ centralizer (K : Set Y) := ⟨hUK hu, (hθ1 u).mp h1⟩
     rwa [hKC, Subgroup.mem_bot] at this
-  have hU1 : Nat.card (U.map θ) = 27 := by rw [card_map_of_forall_eq_one θ hθU, hU27]
+  have hU1 : Nat.card (U.map θ) = 27 := by rw [card_map_of_ker θ hθU, hU27]
   have hUp : IsPGroup 3 (U.map θ) := IsPGroup.of_card (n := 3) (by rw [hU1]; norm_num)
   have hzp : IsPGroup 3 (zpowers (θ w)) :=
-    isPGroup_zpowers_of_pow_eq_one (by rw [← map_pow, hwn, map_one])
+    AGLEmbedding.isPGroup_zpowers_of_pow_eq_one (by rw [← map_pow, hwn, map_one])
   have hθw : θ w ∈ normalizer ((U.map θ : Subgroup (MulAut K)) : Set (MulAut K)) :=
     Subgroup.le_normalizer_map θ (Subgroup.mem_map_of_mem θ hw)
   have hsup := hUp.to_sup_of_normal_left' hzp (zpowers_le.mpr hθw)
@@ -54,7 +60,7 @@ theorem exists_mul_of_mem_normalizer {K : Subgroup Y} [K.Normal] (hK : IsRankThr
       (by rw [hU1]; exact (Nat.le_of_dvd (by norm_num) hdvd).trans (by norm_num))
   have hmem : θ w ∈ U.map θ := by
     rw [heq]
-    exact mem_sup_right (mem_zpowers _)
+    exact Subgroup.mem_sup_right (mem_zpowers _)
   obtain ⟨k, hk, hkw⟩ := hmem
   refine ⟨k, hk, k⁻¹ * w, (hθ1 _).mp ?_, by group⟩
   rw [map_mul, map_inv, hkw, inv_mul_cancel]
@@ -111,14 +117,14 @@ theorem false_of_not_symThree (σ : I₀ →* Y) (hb : IsSymThreeOrSUThreeTwo (I
   have : C.Normal := by rw [hCdef]; infer_instance
   obtain ⟨θ, hθ⟩ : ∃ θ : Y →* MulAut K, θ = MulAut.conjNormal := ⟨_, rfl⟩
   have hθ1 : ∀ a : Y, θ a = 1 ↔ a ∈ C := fun a => by
-    rw [hθ]; exact conjNormal_eq_one_iff
+    rw [hθ]; exact KFactProofs.Stroth.TwoSignalizer.conjNormal_eq_one_iff
   have h216 := card_quotient_pCore_of_not_symThree hb hs3
   have hdec : ∀ w ∈ Y₀, (∃ n : ℕ, w ^ 3 ^ n = 1) → ∃ k ∈ U, ∃ c ∈ C, w = k * c :=
     fun w hw ⟨_, hn⟩ => exists_mul_of_mem_normalizer hK hKC hUK hU27 (hY₀U hw) hn
   have hθU : ∀ u ∈ U, θ u = 1 → u = 1 := fun u hu h1 => by
     have : u ∈ K ⊓ C := ⟨hUK hu, (hθ1 u).mp h1⟩
     rwa [hKC, Subgroup.mem_bot] at this
-  have hU1 : Nat.card (U.map θ) = 27 := by rw [card_map_of_forall_eq_one θ hθU, hU27]
+  have hU1 : Nat.card (U.map θ) = 27 := by rw [card_map_of_ker θ hθU, hU27]
   have hsyl : ∀ P₀ : Sylow 3 I₀, ((P₀ : Subgroup I₀).map σ).map θ = U.map θ ∧
       ∀ z ∈ (P₀ : Subgroup I₀).map σ, z ∈ C → z = 1 := by
     intro P₀
@@ -176,7 +182,7 @@ theorem false_of_not_symThree (σ : I₀ →* Y) (hb : IsSymThreeOrSUThreeTwo (I
     obtain ⟨g, hg⟩ := exists_prime_orderOf_dvd_card' (G := M) 3 h3
     have hgo : orderOf (g : I₀) = 3 := by rw [Subgroup.orderOf_coe, hg]
     have hg3 : (g : I₀) ^ 3 ^ 1 = 1 := by rw [pow_one, ← hgo, pow_orderOf_eq_one]
-    obtain ⟨P', hP'⟩ := (isPGroup_zpowers_of_pow_eq_one hg3).exists_le_sylow
+    obtain ⟨P', hP'⟩ := (AGLEmbedding.isPGroup_zpowers_of_pow_eq_one hg3).exists_le_sylow
     have hσg : σ g = 1 :=
       (hsyl P').2 _ (Subgroup.mem_map_of_mem σ (hP' (mem_zpowers _))) g.2
     have hdvd : orderOf (⟨g, MonoidHom.mem_ker.mpr hσg⟩ : σ.ker) ∣ Nat.card σ.ker :=
@@ -227,7 +233,7 @@ theorem false_of_not_symThree (σ : I₀ →* Y) (hb : IsSymThreeOrSUThreeTwo (I
   have he : α g₁ * g₁⁻¹ =
       (x₀ * (x₀⁻¹ * α g₁ * x₀ * g₁⁻¹) * x₀⁻¹) * (x₀ * (g₁ * x₀⁻¹ * g₁⁻¹)) := by group
   rw [he]
-  refine Subgroup.mul_mem _ (mem_sup_right ?_) (mem_sup_left ?_)
+  refine Subgroup.mul_mem _ (Subgroup.mem_sup_right ?_) (Subgroup.mem_sup_left ?_)
   · exact (inferInstance : (CFSG.pCore 2 I₀).Normal).conj_mem _ hO x₀
   · exact Subgroup.mul_mem _ hx₀O
       ((inferInstance : (CFSG.ComponentClassification.AS76b.oUpperTwo
@@ -243,7 +249,7 @@ theorem threeFourSolvThreeUThreeThree_holds : ThreeFourSolvThreeUThreeThree := b
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
   have := hK
   set C := centralizer (K : Set Y) with hCdef
-  have hKC := CFSG.QuasithinUnique.RankOneRecog.inf_centralizer_eq_bot_of_center_eq_bot hZ
+  have hKC := inf_centralizer_eq_bot_of_center_eq_bot hZ
   have hrkC' : CFSG.Open.pRank 3 C ≤ 1 := by
     rwa [CFSG.SectionRank.pRank_coe_eq_openPRank] at hrkC
   have hσC : (CFSG.pCore 2 I₀).map σ ≤ C := (map_pCore_two_le_pCoreOf σ hσs).trans hO2
@@ -267,7 +273,7 @@ theorem threeFourSolvThreeUThreeThree_holds : ThreeFourSolvThreeUThreeThree := b
     exact card_outer_eq_two_of_model_psu_three_three hmod
   have hX : ∀ α : MulAut K, ∀ k : ℕ, α ^ 3 ^ k = 1 → ∃ g : K, α = MulAut.conj g :=
     fun α k hα => exists_conj_of_pow_three_pow (by rw [hOut]; norm_num) hα
-  obtain ⟨T, hT⟩ := CFSG.QuasithinUnique.exists_sylow_map_eq_inf_of_normal R K
+  obtain ⟨T, hT⟩ := exists_sylow_inf_normal R K
   obtain ⟨hT27, hTexp, -, ⟨F₀, hF₀T, hF₀el, hF₀c⟩, -, hmax⟩ := u3SylowData_proved ↥K hRank T
   set U : Subgroup Y := (R : Subgroup Y) ⊓ K with hUdef
   have hUK : U ≤ K := inf_le_right

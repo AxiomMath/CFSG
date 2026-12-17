@@ -41,9 +41,6 @@ theorem RNB_bind : relsEqK RNB (mkCodesK neRelsB) = true := by quickRfl
 theorem RNB_c0 : relsAll RG (CFSG.KC.Ord.mulR (nat_lit 2) (nat_lit 6) (nat_lit 168) (nat_lit 28) (nat_lit 4) CFSG.KD.OrdRu.L CFSG.KD.OrdRu.H CFSG.KD.OrdRu.CM CFSG.KD.OrdRu.RM) RNB (nat_lit 9) CFSG.KD.OrdRu.ONE (nat_lit 0) (nat_lit 15) = true := by
   quickRfl
 
-theorem RNB_all : relsAll RG (CFSG.KC.Ord.mulR (nat_lit 2) (nat_lit 6) (nat_lit 168) (nat_lit 28) (nat_lit 4) CFSG.KD.OrdRu.L CFSG.KD.OrdRu.H CFSG.KD.OrdRu.CM CFSG.KD.OrdRu.RM) RNB (nat_lit 9) CFSG.KD.OrdRu.ONE (nat_lit 0) (nat_lit 15) = true :=
-  RNB_c0
-
 @[expose] noncomputable def RN13 : List (List (Nat × Bool)) :=
   [[(7, true), (7, true)],
    [(3, true), (3, true)],
@@ -76,9 +73,6 @@ theorem RN13_bind : relsEqK RN13 (mkCodesK neRels13) = true := by quickRfl
 theorem RN13_c0 : relsAll RG (CFSG.KC.Ord.mulR (nat_lit 2) (nat_lit 6) (nat_lit 168) (nat_lit 28) (nat_lit 4) CFSG.KD.OrdRu.L CFSG.KD.OrdRu.H CFSG.KD.OrdRu.CM CFSG.KD.OrdRu.RM) RN13 (nat_lit 9) CFSG.KD.OrdRu.ONE (nat_lit 0) (nat_lit 21) = true := by
   quickRfl
 
-theorem RN13_all : relsAll RG (CFSG.KC.Ord.mulR (nat_lit 2) (nat_lit 6) (nat_lit 168) (nat_lit 28) (nat_lit 4) CFSG.KD.OrdRu.L CFSG.KD.OrdRu.H CFSG.KD.OrdRu.CM CFSG.KD.OrdRu.RM) RN13 (nat_lit 9) CFSG.KD.OrdRu.ONE (nat_lit 0) (nat_lit 21) = true :=
-  RN13_c0
-
 @[expose] noncomputable def RN23 : List (List (Nat × Bool)) :=
   [[(5, true), (5, true)],
    [(3, true), (3, true)],
@@ -107,9 +101,6 @@ theorem RN23_bind : relsEqK RN23 (mkCodesK neRels23) = true := by quickRfl
 theorem RN23_c0 : relsAll RG (CFSG.KC.Ord.mulR (nat_lit 2) (nat_lit 6) (nat_lit 168) (nat_lit 28) (nat_lit 4) CFSG.KD.OrdRu.L CFSG.KD.OrdRu.H CFSG.KD.OrdRu.CM CFSG.KD.OrdRu.RM) RN23 (nat_lit 9) CFSG.KD.OrdRu.ONE (nat_lit 0) (nat_lit 17) = true := by
   quickRfl
 
-theorem RN23_all : relsAll RG (CFSG.KC.Ord.mulR (nat_lit 2) (nat_lit 6) (nat_lit 168) (nat_lit 28) (nat_lit 4) CFSG.KD.OrdRu.L CFSG.KD.OrdRu.H CFSG.KD.OrdRu.CM CFSG.KD.OrdRu.RM) RN23 (nat_lit 9) CFSG.KD.OrdRu.ONE (nat_lit 0) (nat_lit 17) = true :=
-  RN23_c0
-
 @[expose] noncomputable def RNW : List (List (Nat × Bool)) :=
   [[(7, true), (2, true), (4, true), (8, true), (7, true), (2, true), (4, true), (8, true), (7, true), (2, true), (4, true), (8, true), (7, true), (2, true), (4, true), (8, true), (7, true), (2, true), (4, true), (8, true), (7, true), (2, true), (4, true), (8, true), (7, true), (2, true), (4, true), (8, true)]]
 
@@ -121,9 +112,6 @@ theorem RNW_bind : relsEqK RNW (mkCodesK [(List.replicate 7 neWCodes).flatten]) 
 
 theorem RNW_c0 : relsAll RG (CFSG.KC.Ord.mulR (nat_lit 2) (nat_lit 6) (nat_lit 168) (nat_lit 28) (nat_lit 4) CFSG.KD.OrdRu.L CFSG.KD.OrdRu.H CFSG.KD.OrdRu.CM CFSG.KD.OrdRu.RM) RNW (nat_lit 9) CFSG.KD.OrdRu.ONE (nat_lit 0) (nat_lit 1) = true := by
   quickRfl
-
-theorem RNW_all : relsAll RG (CFSG.KC.Ord.mulR (nat_lit 2) (nat_lit 6) (nat_lit 168) (nat_lit 28) (nat_lit 4) CFSG.KD.OrdRu.L CFSG.KD.OrdRu.H CFSG.KD.OrdRu.CM CFSG.KD.OrdRu.RM) RNW (nat_lit 9) CFSG.KD.OrdRu.ONE (nat_lit 0) (nat_lit 1) = true :=
-  RNW_c0
 
 @[expose] noncomputable def RNE : List (List (Nat × Bool)) :=
   [[(4, true), (3, true), (4, false), (3, true), (2, true), (2, true), (4, true), (3, true), (4, false), (3, true), (2, true), (2, true), (2, false), (2, false), (3, false), (4, true), (3, false), (4, false), (2, false), (2, false), (3, false), (4, true), (3, false), (4, false)],

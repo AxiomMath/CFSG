@@ -5,6 +5,10 @@ public import CFSG.Quasithin.EmptyFaithfulMultiple.Lemma15410Module
 public import CFSG.Quasithin.Vol2.Ch1Xi
 public import CFSG.Quasithin.Background.A1cA133
 public import CFSG.Quasithin.Background.E2Basic
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Cyclic_2
+import CFSG.Shared.Quasithin.Background.A1bPGroups
 
 public section
 
@@ -498,13 +502,6 @@ section Lift
 
 variable {G : Type*} [Group G] [Finite G]
 
-omit [Finite G] in
-theorem oTwoUpper_oTwoUpper (X : Subgroup G) : oTwoUpper (oTwoUpper X) = oTwoUpper X := by
-  refine le_antisymm (oTwoUpper_le _) ?_
-  refine (Subgroup.closure_le _).mpr ?_
-  rintro y ⟨hy, ho⟩
-  exact mem_oTwoUpper_of_odd (mem_oTwoUpper_of_odd hy ho) ho
-
 theorem oTwoUpper_eq_self_of_isPGroup {H : Type*} [Group H] [Finite H] {p : ℕ} [Fact p.Prime]
     (hp2 : p ≠ 2) {D : Subgroup H} (hD : IsPGroup p D) : oTwoUpper D = D := by
   refine le_antisymm (oTwoUpper_le D) fun d hd => mem_oTwoUpper_of_odd hd ?_
@@ -512,11 +509,6 @@ theorem oTwoUpper_eq_self_of_isPGroup {H : Type*} [Group H] [Finite H] {p : ℕ}
   rw [Subgroup.orderOf_mk] at hk
   rw [hk]
   exact ((Fact.out : p.Prime).odd_of_ne_two hp2).pow
-
-omit [Finite G] in
-theorem commutator_le_self (H : Subgroup G) : ⁅H, H⁆ ≤ H :=
-  Subgroup.commutator_le.mpr fun _ ha _ hb =>
-    H.mul_mem (H.mul_mem (H.mul_mem ha hb) (H.inv_mem ha)) (H.inv_mem hb)
 
 theorem exists_pow_mul_of_relIndex_three {X : Subgroup G} (hX3 : (pCoreOf 2 X).relIndex X = 3)
     {x : G} (hxX : x ∈ X) (hx3 : orderOf x = 3) :
@@ -702,7 +694,7 @@ theorem exists_xi_of_not_le_pCoreOf {M T X : Subgroup G} (hTM : T ≤ M) (hRT : 
   have hYcomm : ⁅Y, Y⁆ = (⁅Y', Y'⁆).map M.subtype := by rw [hY, Subgroup.map_commutator]
   have hDcomm : ⁅D, D⁆ = (⁅Y', Y'⁆).map π := by rw [Subgroup.map_commutator, hY'map]
   set K₀ := ⁅Y, Y⁆ ⊔ pCoreOf 2 Y with hK₀
-  have hK₀Y : K₀ ≤ Y := sup_le (commutator_le_self Y) (CFSG.LieType.BorelTits.pCoreOf_le 2 Y)
+  have hK₀Y : K₀ ≤ Y := sup_le (Subgroup.commutator_le_self Y) (CFSG.LieType.BorelTits.pCoreOf_le 2 Y)
   have hmemK₀ : ∀ y' : M, y' ∈ Y' → ((y' : G) ∈ K₀ ↔ π y' ∈ ⁅D, D⁆) := by
     intro y' hy'
     constructor
@@ -721,7 +713,7 @@ theorem exists_xi_of_not_le_pCoreOf {M T X : Subgroup G} (hTM : T ≤ M) (hRT : 
     · intro hd
       rw [hDcomm] at hd
       obtain ⟨c, hc, hce⟩ := hd
-      have hcY' : c ∈ Y' := commutator_le_self Y' hc
+      have hcY' : c ∈ Y' := Subgroup.commutator_le_self Y' hc
       have h1 : (y' : G) = (c : G) * ((c⁻¹ * y' : M) : G) := by simp
       rw [h1]
       refine Subgroup.mul_mem_sup (by rw [hYcomm]; exact ⟨c, hc, rfl⟩) ?_
@@ -805,7 +797,7 @@ theorem exists_xi_of_not_le_pCoreOf {M T X : Subgroup G} (hTM : T ≤ M) (hRT : 
       exact Y'.mul_mem h2 (Y'.inv_mem hy')
     have := (hmemK₀ _ hz).mp hK
     rwa [map_mul, map_mul, map_mul, map_inv, map_inv] at this
-  have hYo' : Y = oTwoUpper Y := by rw [hYo, oTwoUpper_oTwoUpper]
+  have hYo' : Y = oTwoUpper Y := by rw [hYo, Vol2.Ch10.SecB.oTwoUpper_oTwoUpper']
   have hRYT : R ≤ pCoreOf 2 (Y ⊔ T) :=
     CFSG.LieType.BorelTits.le_pCoreOf_of_le_normalizer 2 (hRT.trans le_sup_right)
       ((sup_le hYM hTM).trans (CFSG.LieType.BorelTits.le_normalizer_pCoreOf 2 M))
@@ -817,7 +809,7 @@ theorem exists_xi_of_not_le_pCoreOf {M T X : Subgroup G} (hTM : T ≤ M) (hRT : 
       refine ⟨hidx.trans h, ?_⟩
       rw [hYcomm, Subgroup.map_le_iff_le_comap]
       intro c hc
-      have hcY' : c ∈ Y' := commutator_le_self Y' hc
+      have hcY' : c ∈ Y' := Subgroup.commutator_le_self Y' hc
       refine (hmemO2 _).mpr ⟨c.2, hcY', ?_⟩
       have h1 : π c ∈ ⁅D, D⁆ := by rw [hDcomm]; exact ⟨c, hc, rfl⟩
       have h2 : ⁅D, D⁆ = ⊥ := by

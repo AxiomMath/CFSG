@@ -3,6 +3,9 @@ module
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Lin2.InS2C1
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Lin2.InComplement
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Lin2.InS2Borel2
+import CFSG.Mathlib.GroupTheory.Index
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -12,19 +15,6 @@ open CFSG.Open CFSG.Quasithin CFSG.QuasithinUnique
 
 variable {G : Type} [Group G] [Finite G] {T M H S L D : Subgroup G} {n : ℕ} {t : G}
   {M₀ : Subgroup G} {x₀ : G} {q : ℕ} {W : Subgroup G}
-
-theorem inf_eq_bot_of_odd_card_of_isPGroup {X Y : Subgroup G} (hX : Odd (Nat.card X))
-    (hY : IsPGroup 2 Y) : X ⊓ Y = ⊥ := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have hI : IsPGroup 2 ↥(X ⊓ Y) := hY.to_le inf_le_right
-  obtain ⟨k, hk⟩ := hI.exists_card_eq
-  have hdvd : Nat.card ↥(X ⊓ Y) ∣ Nat.card X := Subgroup.card_dvd_of_le inf_le_left
-  have hk0 : k = 0 := by
-    by_contra hne
-    have h2 : 2 ∣ 2 ^ k := dvd_pow_self 2 hne
-    rw [hk] at hdvd
-    exact hX.not_two_dvd_nat (h2.trans hdvd)
-  exact Subgroup.eq_bot_of_card_eq _ (by rw [hk, hk0]; rfl)
 
 namespace S2Base
 
@@ -133,8 +123,8 @@ theorem M₀_le_normalizer_K :
     exact Subgroup.mul_mem _ B.x₀_mem_normalizer_K (B.S_le_normalizer_K hs)
 
 theorem card_RD : Nat.card ↥(thompsonJ S ⊔ D) = Nat.card ↥(thompsonJ S) * Nat.card ↥D := by
-  have h := card_sup_mul_card_inf (A := D) (B := thompsonJ S) B.D_le_normalizer_R
-  rw [inf_eq_bot_of_odd_card_of_isPGroup B.cfg.hall.2.1 B.R_isPGroup, Subgroup.card_bot, mul_one,
+  have h := LocalAnalysis.UniquenessCase.PartTwo.s16t3_card_sup_mul_card_inf_of_le_normalizer (H := D) (K := thompsonJ S) B.D_le_normalizer_R
+  rw [LocalAnalysis.UniquenessCase.UC22.uc22p2214_inf_eq_bot_of_odd B.cfg.hall.2.1 B.R_isPGroup, Subgroup.card_bot, mul_one,
     sup_comm] at h
   rw [h, mul_comm]
 
@@ -150,7 +140,7 @@ theorem relIndex_R_RD_odd : ¬ 2 ∣ (thompsonJ S).relIndex (thompsonJ S ⊔ D) 
 theorem relIndex_R_K_odd (h246 : Lemma246Double) :
     ¬ 2 ∣ (thompsonJ S).relIndex (thompsonJ S ⊔ D ⊔ conjR D x₀) := by
   have hN := B.conjD_le_normalizer_RD h246
-  have hc := card_sup_mul_card_inf hN
+  have hc := LocalAnalysis.UniquenessCase.PartTwo.s16t3_card_sup_mul_card_inf_of_le_normalizer hN
   rw [sup_comm (conjR D x₀) (thompsonJ S ⊔ D), card_conjR, B.card_RD] at hc
   have h1 : (thompsonJ S).relIndex (thompsonJ S ⊔ D ⊔ conjR D x₀) * Nat.card ↥(thompsonJ S) =
       Nat.card ↥(thompsonJ S ⊔ D ⊔ conjR D x₀) := by
@@ -172,7 +162,7 @@ theorem relIndex_R_K_odd (h246 : Lemma246Double) :
   exact (Nat.odd_mul.1 hodd).1.not_two_dvd_nat
 
 theorem RD_decomp : ∀ f ∈ thompsonJ S ⊔ D, ∃ r ∈ thompsonJ S, ∃ d ∈ D, f = r * d :=
-  fun _ hf => (mem_sup_iff_of_le_normalizer B.D_le_normalizer_R).1 hf
+  fun _ hf => (SignalizerFunctorTheorem.McBride.Near.mem_sup_iff_mul_of_le_normalizer' B.D_le_normalizer_R).1 hf
 
 theorem exists_hall (h246 : Lemma246Double) :
     ∃ (r : G) (B' : Subgroup G), r ∈ thompsonJ S ∧ D ≤ B' ∧
@@ -192,7 +182,7 @@ theorem exists_hall (h246 : Lemma246Double) :
     sup_le Subgroup.le_normalizer B.D_le_normalizer_R
   have hBoodd : ¬ 2 ∣ R.relIndex Bo := B.relIndex_R_RD_odd
   have hDcomp : IsComplementIn R Bo D :=
-    ⟨le_sup_right, by rw [inf_comm]; exact inf_eq_bot_of_odd_card_of_isPGroup B.cfg.hall.2.1 hR2,
+    ⟨le_sup_right, by rw [inf_comm]; exact LocalAnalysis.UniquenessCase.UC22.uc22p2214_inf_eq_bot_of_odd B.cfg.hall.2.1 hR2,
       fun f hf => B.RD_decomp f hf⟩
   obtain ⟨B₁, hB₁K, hRB₁, hdec₁⟩ := exists_complement_of_odd hRK hKN hR2 hRodd
   have hB₁'comp : IsComplementIn R Bo (B₁ ⊓ Bo) := by
@@ -217,7 +207,7 @@ theorem exists_hall (h246 : Lemma246Double) :
   have hFr : ∀ m ∈ M₀, ∃ r' ∈ R, conjR B' m = conjR B' r' := by
     intro m hm
     have hmR : m ∈ Subgroup.normalizer (R : Set G) :=
-      conjR_eq_self_iff.1 (thompsonJ_normalized (normalizer_of_relIndex_two B.hSM B.h2 hm))
+      conjR_eq_self_iff.1 (thompsonJ_normalized (le_normalizer_of_relIndex_two B.hSM B.h2 hm))
     have hc : IsComplementIn R K (conjR B' m) := hB'comp.conj (B.M₀_le_normalizer_K hm) hmR
     obtain ⟨r', hr', hconj⟩ := exists_conj_of_complements (F := K) hRK hKN hR2 hRodd hB'comp.1
       hc.1 hB'comp.2.1 hc.2.1 hB'comp.2.2 hc.2.2

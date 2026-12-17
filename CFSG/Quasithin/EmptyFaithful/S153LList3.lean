@@ -2,6 +2,9 @@ module
 
 public import CFSG.Quasithin.EmptyFaithful.T1515dB
 public import CFSG.LocalAnalysis.ComponentInitial.TwoPrimeSolvable
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Alternating_2
 
 public section
 
@@ -11,29 +14,20 @@ open CFSG.Open CFSG.Assembly.LowTwoRank CFSG.QuasithinUnique
 
 namespace S153L
 
-private theorem list3_dvd_pow_two_sub_one (n : ℕ) : 3 ∣ (2 ^ n) ^ 2 - 1 := by
-  have h4 : (2 ^ n) ^ 2 = 4 ^ n := by
-    rw [← pow_mul, mul_comm, pow_mul]
-    norm_num
-  rw [h4]
-  have hmod : 1 ^ n ≡ 4 ^ n [MOD 3] := Nat.ModEq.pow n (by decide)
-  rw [one_pow] at hmod
-  exact (Nat.modEq_iff_dvd' (Nat.one_le_pow _ _ (by norm_num))).mp hmod
-
 theorem three_dvd_card_of_b56QL {X : Type} [Group X] [Finite X] (h : B56QuasisimpleList X)
     (hq : CFSG.IsQuasisimple X) : 3 ∣ Nat.card X := by
   rcases h with ⟨n, K, _, _, hK, ⟨e⟩⟩ | ⟨n, K, _, _, hK, ⟨e⟩⟩ | ⟨n, K, _, _, hK, ⟨e⟩⟩ |
     ⟨n, K, _, _, hK, ⟨e⟩⟩ | he | he | hhat | ⟨K, _, _, hK, ⟨e⟩⟩ | he | he
   ·
     have hX : Nat.card X = 2 ^ n * ((2 ^ n) ^ 2 - 1) := by
-      rw [Nat.card_congr e.toEquiv, card_statedSL_two1527d, hK]
+      rw [Nat.card_congr e.toEquiv, GH74.GLS.Stage4.Rest.ng_card_statedSL, hK]
     rw [hX]
-    exact Dvd.dvd.mul_left (list3_dvd_pow_two_sub_one n) _
+    exact Dvd.dvd.mul_left (three_dvd_sq_sub_one n) _
   ·
     have hX : Nat.card X = (2 ^ n) ^ 3 * (((2 ^ n) ^ 2 - 1) * ((2 ^ n) ^ 3 - 1)) := by
       rw [Nat.card_congr e.toEquiv, card_statedSL_three1527d, hK]
     rw [hX]
-    exact Dvd.dvd.mul_left (Dvd.dvd.mul_right (list3_dvd_pow_two_sub_one n) _) _
+    exact Dvd.dvd.mul_left (Dvd.dvd.mul_right (three_dvd_sq_sub_one n) _) _
   ·
     have hX : Nat.card X = (2 ^ n) ^ (2 ^ 2) * ((((2 ^ n) ^ 2 - 1)) * ((2 ^ n) ^ 4 - 1)) := by
       rw [Nat.card_congr e.toEquiv,
@@ -41,29 +35,29 @@ theorem three_dvd_card_of_b56QL {X : Type} [Group X] [Finite X] (h : B56Quasisim
       have hI : Finset.Icc 1 2 = {1, 2} := by decide
       rw [hI, Finset.prod_pair (by norm_num)]
     rw [hX]
-    exact Dvd.dvd.mul_left (Dvd.dvd.mul_right (list3_dvd_pow_two_sub_one n) _) _
+    exact Dvd.dvd.mul_left (Dvd.dvd.mul_right (three_dvd_sq_sub_one n) _) _
   ·
     have hX : Nat.card X = (2 ^ n) ^ 6 * (((2 ^ n) ^ 6 - 1) * ((2 ^ n) ^ 2 - 1)) := by
       rw [Nat.card_congr e.toEquiv, card_quasithinG2_1527d hK, hK]
     rw [hX]
-    exact Dvd.dvd.mul_left (Dvd.dvd.mul_left (list3_dvd_pow_two_sub_one n) _) _
+    exact Dvd.dvd.mul_left (Dvd.dvd.mul_left (three_dvd_sq_sub_one n) _) _
   ·
     obtain ⟨e⟩ := he
     have : Nat.card X = 360 := by
-      rw [Nat.card_congr e.toEquiv, card_alternatingGroup1527d 6 (by norm_num)]
+      rw [Nat.card_congr e.toEquiv, Vol2.Ch10.SecA.card_alt 6 (by norm_num)]
       simp [Nat.factorial]
     rw [this]
     norm_num
   ·
     obtain ⟨e⟩ := he
     have : Nat.card X = 2520 := by
-      rw [Nat.card_congr e.toEquiv, card_alternatingGroup1527d 7 (by norm_num)]
+      rw [Nat.card_congr e.toEquiv, Vol2.Ch10.SecA.card_alt 7 (by norm_num)]
       simp [Nat.factorial]
     rw [this]
     norm_num
   ·
     have hA : Nat.card ↥(alternatingGroup (Fin 6)) = 360 := by
-      rw [card_alternatingGroup1527d 6 (by norm_num)]
+      rw [Vol2.Ch10.SecA.card_alt 6 (by norm_num)]
       simp [Nat.factorial]
     rw [card_of_isHat1527d hhat hA]
     norm_num
@@ -110,11 +104,11 @@ theorem three_dvd_card_of_b56QL {X : Type} [Group X] [Finite X] (h : B56Quasisim
     exact lt_irrefl _ this
   ·
     obtain ⟨e⟩ := he
-    rw [Nat.card_congr e.toEquiv, card_statedSL_four_zmod1527d]
+    rw [Nat.card_congr e.toEquiv, StatedAPI.card_statedSL_four_zmod_two]
     norm_num
   ·
     obtain ⟨e⟩ := he
-    rw [Nat.card_congr e.toEquiv, card_statedSL_five_zmod1527d]
+    rw [Nat.card_congr e.toEquiv, StatedAPI.card_statedSL_five_zmod_two]
     norm_num
 
 end S153L

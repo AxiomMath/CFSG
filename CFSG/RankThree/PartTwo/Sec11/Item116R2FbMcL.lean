@@ -1,6 +1,9 @@
 module
 
-public import CFSG.LocalAnalysis.SectionRank.Sporadic.McL
+import Certificates.Kernel.LocalQT.SR.McL
+public import CFSG.LocalAnalysis.SectionRank.Sporadic.OpsF3
+public import Certificates.Data.CFSGNative.SectionRank.McL
+public meta import Certificates.Data.CFSGNative.SectionRank.McL
 
 public section
 
@@ -23,7 +26,7 @@ private theorem transport_elemAbelian81 {G X : Type} [Group G] [Group X] (f : X 
 theorem exists_elemAbelian81_McL {X : Type} [Group X]
     (e : X ≃* CFSG.Blueprint.NativeSporadic.McL) :
     ∃ E : Subgroup X, IsMulCommutative E ∧ (∀ x ∈ E, x ^ 3 = 1) ∧ 81 ≤ Nat.card E := by
-  obtain ⟨E, ⟨hcomm, hexp⟩, hcard⟩ := CFSG.SectionRank.McL_elementary_three_rank_four
+  obtain ⟨E, ⟨hcomm, hexp⟩, hcard⟩ := CertificateChecks.KernelLocalQT.mcl_elem
   exact @transport_elemAbelian81 CFSG.Blueprint.NativeSporadic.McL X inferInstance inferInstance
     e E hcomm hexp hcard
 

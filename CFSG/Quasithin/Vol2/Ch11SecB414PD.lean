@@ -5,6 +5,8 @@ public import CFSG.Quasithin.Vol2.Ch11SecB414MJ
 public import CFSG.Quasithin.Vol2.Ch11SecB414MC
 public import CFSG.Quasithin.Vol2.Ch11SecS12O
 public import Certificates.Data.ExceptionalSL3
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
 
 public section
 
@@ -33,27 +35,10 @@ theorem conj_uMat_normal [CharP F 2] {a b c d : F} (had : a ≠ d) :
   · field_simp
     linear_combination c * d * h2
 
-omit [Field F] in
-theorem eq_one_of_sq_cube {H : Type} [Group H] {y : H} (h2 : y ^ 2 = 1) (h3 : y ^ 3 = 1) :
-    y = 1 := by
-  have e : y = y ^ 3 * (y ^ 2)⁻¹ := by group
-  rw [e, h2, h3, inv_one, mul_one]
-
-theorem map_conj_of_mem {H : Type} [Group H] {K : Subgroup H} {c : H} (hc : c ∈ K) :
-    K.map (MulAut.conj c).toMonoidHom = K := by
-  ext x
-  constructor
-  · rintro ⟨p, hp, rfl⟩
-    exact K.mul_mem (K.mul_mem hc hp) (K.inv_mem hc)
-  · intro hx
-    refine ⟨c⁻¹ * x * c, K.mul_mem (K.mul_mem (K.inv_mem hc) hx) hc, ?_⟩
-    simp only [MulEquiv.coe_toMonoidHom, MulAut.conj_apply]
-    group
-
 theorem mk_uMat_mem_Ptheta (v : Fin 2 → F) :
     ProjGenLinGroup.mk (SpecialLinearGroup.toGL (uMat v)) ∈ Ptheta F 0 := by
   have hu : uMat v ∈ stabilizer (flagSpace 3 F (((0 : Fin 2) : ℕ) + 1)) :=
-    mem_stabilizer_one_iff.mpr ⟨by simp [coe_uMat], by simp [coe_uMat]⟩
+    KGL34P.mem_stabilizer_flagSpace_one.mpr ⟨by simp [coe_uMat], by simp [coe_uMat]⟩
   exact ⟨proj 3 F (uMat v), ⟨uMat v, hu, rfl⟩, thetaP_proj (uMat v)⟩
 
 variable [Finite F] [CharP F 2]
@@ -126,10 +111,10 @@ theorem exists_conj_normal (hF : Nat.card F = 4) {Y : Subgroup (PGL3 F)} (hY3 : 
         funext i
         fin_cases i <;> simp [← two_mul, h2F]
       rw [e, uMat_zero, map_one, map_one]
-    exact eq_one_of_sq_cube hsq hy3
+    exact stepA_eq_one_of_sq_cube hsq hy3
   set u := uMat ![b / (a + d), c / (a + d)] with hu
   set ν : Fˣ := Units.mk0 (a / d) (div_ne_zero ha0 hd0) with hν
-  refine ⟨SpecialLinearGroup.toGL u, ν, fun h1 => had ?_, map_conj_of_mem (mk_uMat_mem_Ptheta _),
+  refine ⟨SpecialLinearGroup.toGL u, ν, fun h1 => had ?_, ggRCS_map_conj_eq_of_mem (mk_uMat_mem_Ptheta _),
     ?_⟩
   · have h2 := congrArg Units.val h1
     rw [hν, Units.val_mk0, Units.val_one, div_eq_one_iff_eq hd0] at h2

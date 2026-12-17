@@ -70,23 +70,6 @@ theorem isSolvable_iSup {Y : Type*} [Group Y] {I : Finset (Subgroup Y)}
     exact isSolvable_sup (hsol A (by simp)) (hsol B (by simp))
       (hcomm A (by simp) B (by simp) hAB)
 
-theorem eq_bot_of_perfect_of_le {Y : Type*} [Group Y] {P S : Subgroup Y}
-    (hS : Group.IsSolvable ↥S) (hPS : P ≤ S) (hP : ⁅P, P⁆ = P) : P = ⊥ := by
-  by_contra hne
-  have hP' : P.subgroupOf S ≠ ⊥ := by
-    intro h
-    exact hne (by
-      rw [eq_bot_iff]
-      intro x hx
-      have : (⟨x, hPS hx⟩ : ↥S) ∈ P.subgroupOf S := hx
-      rw [h, Subgroup.mem_bot] at this
-      exact Subgroup.mem_bot.mpr (congrArg Subtype.val this))
-  have hlt := Group.IsSolvable.commutator_lt_of_ne_bot hP'
-  apply hlt.ne
-  have hmap : (P.subgroupOf S).map S.subtype = P := Subgroup.map_subgroupOf_eq_of_le hPS
-  refine Subgroup.map_injective S.subtype_injective ?_
-  rw [Subgroup.map_commutator, hmap, hP]
-
 end C11AmS
 
 end CFSG.Quasithin.Vol2.Ch10.SecB

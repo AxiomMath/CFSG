@@ -6,6 +6,7 @@ public import CFSG.LocalAnalysis.SeitzReduction.F4PilotCatEvenClassicalOmega
 public import CFSG.LocalAnalysis.SeitzReduction.F4PilotCatEvenClassicalPSL
 public import CFSG.LocalAnalysis.SeitzReduction.F4PilotCatEvenClassicalPSU
 public import CFSG.LocalAnalysis.SeitzReduction.F4PilotCatEvenClassicalPSp
+import CFSG.Shared.LocalAnalysis.ComponentInitial.EmptyLayerCharTwo
 
 public section
 
@@ -89,7 +90,7 @@ theorem false_of_notSp6Components_E7 {X : Type} [Group X] [Finite X]
     (h : F4Pilot.NotSp6Components X) {D : Subgroup X} (hD : IsComponent D) {f : ℕ}
     (hD7 : LieModel D .E7 0 2 f) : False := by
   obtain ⟨t, n, f', hT, -, hm, -⟩ :=
-    h D (LocalAnalysis.ComponentInitial.isPComponent_two_of_isComponent hD)
+    h D (GH74.E2.isPComponent_two_of_component hD)
   exact not_lieModel_classicalOrSuzuki_of_card_eq_E7 hD7 hT hm rfl
 
 theorem false_of_spFixedOrNotSp6_E7 {X : Type} [Group X] [Finite X] {R : ℕ → ℕ → Prop}

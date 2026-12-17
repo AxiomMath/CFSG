@@ -14,6 +14,7 @@ import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.ONanParabThree
 import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.ONanTwoGenInner
 public import CFSG.Fischer.Classification.Recognition.PSU6
 public import CFSG.LocalAnalysis.RankTwoShapes.UnitaryFour.Bridge
+import CFSG.Shared.RankThree.PartOne.TCB.SchreierFinal
 
 public section
 
@@ -26,7 +27,7 @@ theorem D2KFactLeavesCore.toLeaves (h : D2KFactLeavesCore) (hsec : SporSectionFa
   ⟨h, aschbacherLocalCGTBlock_proved,
     CFSG.AGLEmbedding.asc81bEightFour_of_cgtBlock aschbacherLocalCGTBlock_proved,
     CFSG.AGLEmbedding.asc81bEightFive_of_factorization aschbacherLocalFactorization_proved,
-    CFSG.AGLEmbedding.asc81bEightSix_of_bhs bhsLocalCStar_proved,
+    CFSG.AGLEmbedding.asc81bEightSix_of_tenThree bhsLocalCStar_proved,
     CFSG.AGLEmbedding.kFactParabolicThree, CFSG.AGLEmbedding.TwoGenInner.kFactTwoGenInner,
     CFSG.AGLEmbeddingD2.kFactLieCharRank, CFSG.AGLEmbedding.kFactCatalogSchreier,
     CFSG.AGLEmbeddingD2.kFactSeitzRankThreeExceptions, hsec,

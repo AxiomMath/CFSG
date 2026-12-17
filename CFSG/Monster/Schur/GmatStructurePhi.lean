@@ -16,7 +16,7 @@ open CFSG.Monster CFSG.Monster.Generated CFSG.Monster.Visible CFSG.Monster.VisQu
 
 theorem isExtraspecialAmbient_Qmat : IsExtraspecialAmbient Qmat xmat := by
   have h1 : CFSG.IsExtraspecialPGroup 2 Qmat :=
-    CFSG.Monster.Existence.IsExtraspecialPGroup.of_mulEquiv
+    RankThree.PartOne.FixedRank36.isExtraspecialPGroup_of_equiv
       (Subgroup.subgroupOfEquivOfLe rhoQ_le_Gvis)
       CFSG.Monster.Existence.isExtraspecialPGroup_rhoQvis
   refine IsExtraspecialAmbient.of_isExtraspecialPGroup h1 xmat_mem_Qmat ?_ ?_
@@ -85,16 +85,12 @@ theorem mem_imPhi {S : Subgroup (SpaceB ≃ₗ[ℚ] SpaceB)} {ν : GLV} :
 theorem xmatTau_eq_rho : xmatTau = rhoEquiv (zQ * wQ) := by
   rw [xmatTau_eq, rhoEquiv_zQ_wQ]
 
-theorem zQ_mem_center : zQ ∈ Subgroup.center Q := by
-  rw [center_Q]
-  exact Subgroup.mem_zpowers zQ
-
 theorem mk_zQ_mul (r : Q) :
     (QuotientGroup.mk (zQ * r) : Q ⧸ Subgroup.center Q) = QuotientGroup.mk r := by
-  rw [QuotientGroup.mk_mul, (QuotientGroup.eq_one_iff zQ).2 zQ_mem_center, one_mul]
+  rw [QuotientGroup.mk_mul, (QuotientGroup.eq_one_iff zQ).2 Short.zQ_mem_center, one_mul]
 
 theorem classOf_two_eq : Code.classOf (fun _ : Fin 24 => (2 : ℤ)) = twoΩCls := by
-  rw [classOf_of_mem' two_omega_mem]
+  rw [ScalarKernel.classOf_of_mem two_omega_mem]
   rfl
 
 theorem toAdd_phi_zw : Multiplicative.toAdd (phi (QuotientGroup.mk (zQ * wQ))) = twoΩCls :=

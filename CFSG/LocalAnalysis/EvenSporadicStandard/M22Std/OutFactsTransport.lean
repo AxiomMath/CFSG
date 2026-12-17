@@ -11,15 +11,6 @@ open Subgroup CFSG.EvenSporadicStandard.M23Std
 
 variable {X Y : Type} [Group X] [Group Y]
 
-theorem congr_conj (e : X ≃* Y) (x : X) :
-    MulAut.congr e (MulAut.conj x) = MulAut.conj (e x) := by
-  ext y
-  simp [MulAut.congr_apply, MulAut.conj_apply]
-
-theorem congr_apply_mk (e : X ≃* Y) (α : MulAut X) (x : X) :
-    MulAut.congr e α (e x) = e (α x) := by
-  simp [MulAut.congr_apply]
-
 section General
 
 variable (e : X ≃* Y) (φ : MulAut X ≃* MulAut Y)

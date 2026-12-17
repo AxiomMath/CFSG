@@ -5,6 +5,7 @@ public import CFSG.LargeExtraspecial.A2ModCfgSL
 public import CFSG.LocalAnalysis.RankTwoShapes.UnitaryFour.Bridge
 public import CFSG.Monster.B.Fischer.Fi22Order
 public import CFSG.Timmesfeld.ARS.CaseOADegGraph
+import CFSG.Mathlib.Data.Fin.Basic
 
 public section
 
@@ -18,11 +19,6 @@ open Module Matrix CFSG.Timmesfeld.ARS CFSG.Blueprint A2Mod
 section SL
 
 variable {n : ℕ}
-
-theorem exists_ne_of_two_le (hn : 2 ≤ n) (i : Fin n) : ∃ j : Fin n, j ≠ i := by
-  by_cases h : i.val = 0
-  · exact ⟨⟨1, by omega⟩, fun e => by simp [Fin.ext_iff] at e; omega⟩
-  · exact ⟨⟨0, by omega⟩, fun e => by simp [Fin.ext_iff] at e; omega⟩
 
 theorem eq_zero_of_forall_mulVec_eq (hn : 2 ≤ n) {x : Fin n → ZMod 2}
     (hx : ∀ g : SpecialLinearGroup (Fin n) (ZMod 2),

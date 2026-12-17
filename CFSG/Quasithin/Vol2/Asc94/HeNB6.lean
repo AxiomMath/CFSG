@@ -248,7 +248,7 @@ theorem isExtraspecialPGroup_of_cube_data {P : Type*} [Group P] [Finite P] {Q : 
     have htop : (Subgroup.zpowers z).subgroupOf Q = ⊤ := (Subgroup.eq_top_iff' _).mpr hcon
     rw [htop, Subgroup.card_top, hcard] at hZ
     norm_num at hZ
-  exact CFSG.LargeExtraspecial.S9.isExtraspecialPGroup_of_center hP hZ hZc hcomm' hsq' hcent' hnab
+  exact RonanF95.isExtraspecial_of_pairing hP hZ hZc hcomm' hsq' hcent' hnab
 
 theorem isExtraspecialPGroup_Qh : CFSG.IsExtraspecialPGroup 2 ↥Qh := by
   obtain ⟨D, z, hzord, hzc, hDQ, hD8, hzD, hDc, -, hsup⟩ := isD8CentralCube_Qh

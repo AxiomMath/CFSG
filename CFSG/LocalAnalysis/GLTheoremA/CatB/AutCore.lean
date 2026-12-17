@@ -2,6 +2,9 @@ module
 
 public import CFSG.LocalAnalysis.GLTheoremA.CatB.Transport
 public import CFSG.Sporadic.Schreier.MathieuOddCoreModel
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Shared.Mathlib.Algebra.Group.End
 
 public section
 
@@ -14,48 +17,22 @@ section Fixed
 
 variable {S : Type*} [Group S]
 
-theorem aut_conj_conj (w : MulAut S) (s : S) : w * MulAut.conj s * w⁻¹ = MulAut.conj (w s) := by
-  ext x
-  simp [MulAut.conj_apply]
-
-theorem conj_injective_of_center_eq_bot (hZ : Subgroup.center S = ⊥) :
-    Function.Injective (MulAut.conj : S →* MulAut S) := by
-  rw [injective_iff_map_eq_one]
-  intro g hg
-  have h : g ∈ Subgroup.center S := by
-    rw [Subgroup.mem_center_iff]
-    intro z
-    have hz := congrArg (fun φ : MulAut S => φ z) hg
-    simp only [MulAut.conj_apply, MulAut.one_apply] at hz
-    exact (mul_inv_eq_iff_eq_mul.1 hz).symm
-  rwa [hZ, Subgroup.mem_bot] at h
-
-theorem fixSub_conj (u : S) :
-    CFSG.Sporadic.Schreier.fixSub (MulAut.conj u) = Subgroup.centralizer ({u} : Set S) := by
-  ext x
-  rw [CFSG.Sporadic.Schreier.mem_fixSub, MulAut.conj_apply, Subgroup.mem_centralizer_singleton_iff]
-  constructor
-  · intro h
-    exact (mul_inv_eq_iff_eq_mul.1 h).symm
-  · intro h
-    exact mul_inv_eq_iff_eq_mul.2 h.symm
-
 theorem map_fixSub_eq_inf (hZ : Subgroup.center S = ⊥) (w : MulAut S) :
     (CFSG.Sporadic.Schreier.fixSub w).map (MulAut.conj : S →* MulAut S) =
       (MulAut.conj : S →* MulAut S).range ⊓ Subgroup.centralizer ({w} : Set (MulAut S)) := by
-  have hinj := conj_injective_of_center_eq_bot hZ
+  have hinj := conj_injective_of_center_bot hZ
   ext y
   simp only [Subgroup.mem_map, Subgroup.mem_inf, MonoidHom.mem_range,
     Subgroup.mem_centralizer_singleton_iff, CFSG.Sporadic.Schreier.mem_fixSub]
   constructor
   · rintro ⟨s, hs, rfl⟩
     refine ⟨⟨s, rfl⟩, ?_⟩
-    have h := aut_conj_conj w s
+    have h := Fischer.mul_conj_mul_inv w s
     rw [hs] at h
     exact (mul_inv_eq_iff_eq_mul.1 h).symm
   · rintro ⟨⟨s, rfl⟩, h⟩
     refine ⟨s, ?_, rfl⟩
-    have h2 := aut_conj_conj w s
+    have h2 := Fischer.mul_conj_mul_inv w s
     have h3 : w * MulAut.conj s * w⁻¹ = MulAut.conj s := mul_inv_eq_iff_eq_mul.2 h.symm
     rw [h3] at h2
     exact (hinj h2).symm
@@ -65,7 +42,7 @@ theorem card_inner_inf_centralizer (hZ : Subgroup.center S = ⊥) (w : MulAut S)
       Nat.card ↥(CFSG.Sporadic.Schreier.fixSub w) := by
   rw [← map_fixSub_eq_inf hZ w]
   exact Subgroup.card_map_of_injective (K := CFSG.Sporadic.Schreier.fixSub w)
-    (conj_injective_of_center_eq_bot hZ)
+    (conj_injective_of_center_bot hZ)
 
 end Fixed
 
@@ -78,7 +55,7 @@ theorem index_inner_dvd_two (hZ : Subgroup.center S = ⊥)
     ((MulAut.conj : S →* MulAut S).range).index ∣ 2 := by
   have : Finite (MulAut S) := MulEquiv.finite_left
   have hIcard : Nat.card ((MulAut.conj : S →* MulAut S).range) = Nat.card S :=
-    (Nat.card_congr (MonoidHom.ofInjective (conj_injective_of_center_eq_bot hZ)).toEquiv).symm
+    (Nat.card_congr (MonoidHom.ofInjective (conj_injective_of_center_bot hZ)).toEquiv).symm
   have hidx := Subgroup.index_mul_card ((MulAut.conj : S →* MulAut S).range)
   have hpos : 0 < Nat.card S := Nat.card_pos
   have hne : ((MulAut.conj : S →* MulAut S).range).index ≠ 0 := Subgroup.index_ne_zero_of_finite
@@ -116,7 +93,7 @@ theorem core_card_le_four (hZ : Subgroup.center S = ⊥)
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
   set I : Subgroup (MulAut S) := (MulAut.conj : S →* MulAut S).range with hIdef
   have hInormal : I.Normal := inner_normal S
-  have hinj := conj_injective_of_center_eq_bot hZ
+  have hinj := conj_injective_of_center_bot hZ
   have hIidx : I.index ∣ 2 := index_inner_dvd_two hZ hcard
   have hsq : ∀ a : MulAut S, a ^ 2 ∈ I := sq_mem_inner hZ hcard
   have hxI : x ∈ I := by
@@ -132,7 +109,7 @@ theorem core_card_le_four (hZ : Subgroup.center S = ⊥)
     exact hs.symm ▸ hx
   have hC0 : Nat.card ↥(I ⊓ Subgroup.centralizer ({x} : Set (MulAut S))) = 36 ∨
       Nat.card ↥(I ⊓ Subgroup.centralizer ({x} : Set (MulAut S))) = 54 := by
-    rw [card_inner_inf_centralizer hZ x, ← hs, fixSub_conj]
+    rw [card_inner_inf_centralizer hZ x, ← hs, ComponentClassification.GSThmB.Cov.fixSub_conj]
     exact hcent s hs3
   set C : Subgroup (MulAut S) := H ⊓ Subgroup.centralizer ({x} : Set (MulAut S)) with hCdef
   have hIC : I ⊓ C = I ⊓ Subgroup.centralizer ({x} : Set (MulAut S)) := by
@@ -151,7 +128,7 @@ theorem core_card_le_four (hZ : Subgroup.center S = ⊥)
   have hNnorm : ∀ c ∈ C, ∀ n ∈ N, c * n * c⁻¹ ∈ N := by
     intro c hc n hn
     have h1 := Subgroup.mem_normalizer_iff.1
-      (normalizer_le_normalizer_primeCoreOf 3 C (Subgroup.le_normalizer hc)) n
+      (normalizer_le_normalizer_glaPPrimeCoreOf 3 C (Subgroup.le_normalizer hc)) n
     exact h1.1 hn
   have hNdvd : Nat.card N ∣ Nat.card C := Subgroup.card_dvd_of_le hNC
   have hcases : Nat.card N ≤ 4 ∨ (Nat.card C = 72 ∧ Nat.card N = 8) := by
@@ -288,7 +265,7 @@ theorem fixSub_card_inner {N : Type*} [Group N] (hZ : Subgroup.center N = ⊥)
     (w : MulAut N) (hw : orderOf w = 2) (hin : w ∈ (MulAut.conj : N →* MulAut N).range) :
     ¬ 9 ∣ Nat.card ↥(CFSG.Sporadic.Schreier.fixSub w) := by
   obtain ⟨u, rfl⟩ := hin
-  have hinj := conj_injective_of_center_eq_bot hZ
+  have hinj := conj_injective_of_center_bot hZ
   have h2 : MulAut.conj u ^ 2 = 1 := by
     have := pow_orderOf_eq_one (MulAut.conj u)
     rwa [hw] at this
@@ -300,7 +277,7 @@ theorem fixSub_card_inner {N : Type*} [Group N] (hZ : Subgroup.center N = ⊥)
     rw [map_one, orderOf_one] at hw
     omega
   have ho : orderOf u = 2 := orderOf_eq_prime hu2 hu1
-  rw [fixSub_conj]
+  rw [ComponentClassification.GSThmB.Cov.fixSub_conj]
   exact hinner u ho
 
 theorem fixSub_card_outer {M : Type*} [Group M] (N : Subgroup M) [Finite N] (δ : M)

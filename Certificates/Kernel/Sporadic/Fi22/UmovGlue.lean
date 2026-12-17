@@ -26,7 +26,7 @@ theorem tT_eq {k : Nat} (hk : k < 6) : tT k = tabT (unpack 3510 12 (Fi22ExtT.L (
 theorem umovWitOK_of {L T T' : Nat} (h : umovK L T T' = true) :
     umovWitOK 3510 siftP (tabT (unpack 3510 12 L)) (tabT (unpack 3510 12 T))
       (tabT (unpack 3510 12 T')) = true := by
-  simp only [umovK, bAnd_iff, strictB_eq''] at h
+  simp only [umovK, bAnd_iff, PackFld.strictB_eqP] at h
   obtain ⟨hL, hLi, pL, sL, hT, pT, hT', pT', e⟩ := h
   unfold umovWitOK
   rw [invT_unpack (by norm_num) pL, conjT_unpack hL hLi hT,

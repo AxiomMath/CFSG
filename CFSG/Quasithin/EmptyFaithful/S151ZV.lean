@@ -1,6 +1,8 @@
 module
 
 public import CFSG.Quasithin.EmptyFaithful.S151ZR
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Cyclic.Subgroup
 
 public section
 
@@ -75,7 +77,7 @@ theorem exists_That [Finite A] {L B P : Subgroup A} {n : ℕ} (D : SurjBorel n L
       rw [← pow_two, ← pow_mul, pow_succ, mul_comm]
     rw [h2, h1]
     rfl
-  exact ⟨That, CFSG.LieType.BorelTits.le_pCoreOf_of_le_normalizer 2 hThatP (zn_le_normalizer hThat_conj)
+  exact ⟨That, CFSG.LieType.BorelTits.le_pCoreOf_of_le_normalizer 2 hThatP (CFSG.le_normalizer_of_conj hThat_conj)
       hThat_p, hThat_mem⟩
 
 theorem charTwo_of_cut [Finite A] {L B P : Subgroup A} {n : ℕ} (D : SurjBorel n L B)
@@ -112,10 +114,6 @@ theorem exists_minimal_parabolic [Finite A] {L B : Subgroup A} {n : ℕ} (D : Su
   rw [inf_of_le_left hBP, hrel] at h2
   exact h2.symm
 
-theorem oPrimeResidualOf_mono {p : ℕ} {X Y : Subgroup A} (h : X ≤ Y) :
-    oPrimeResidualOf p X ≤ oPrimeResidualOf p Y :=
-  Subgroup.closure_mono fun _ hx => ⟨h hx.1, hx.2⟩
-
 theorem oPrime_of_shape [Finite A] {L B P : Subgroup A} {n : ℕ} (D : SurjBorel n L B)
     (hB2 : IsPGroup 2 ↥B) (hBP : B ≤ P) (hPL : P ≤ L) {i : ℕ} (hi : IsNode n i)
     (hshape : D.cutsOf P = nodeSet n \ {i} ∨
@@ -139,10 +137,10 @@ theorem oPrime_of_shape [Finite A] {L B P : Subgroup A} {n : ℕ} (D : SurjBorel
     have hPjP : Pj ≤ P := by rw [hPij]; exact le_sup_right
     have hXi : Pi ≤ oPrimeResidualOf 3 P ⊔ B := by
       rw [← zb_oPrime_sup_eq hBPi hPicard hB2]
-      exact sup_le_sup_right (oPrimeResidualOf_mono hPiP) B
+      exact sup_le_sup_right (zb_oPrime_mono hPiP) B
     have hXj : Pj ≤ oPrimeResidualOf 3 P ⊔ B := by
       rw [← zb_oPrime_sup_eq hBPj hPjcard hB2]
-      exact sup_le_sup_right (oPrimeResidualOf_mono hPjP) B
+      exact sup_le_sup_right (zb_oPrime_mono hPjP) B
     exact le_antisymm (sup_le zb_oPrime_le hBP) (hPij.le.trans (sup_le hXi hXj))
 
 end CFSG.Quasithin

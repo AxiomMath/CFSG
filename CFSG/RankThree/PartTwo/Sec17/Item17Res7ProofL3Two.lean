@@ -5,6 +5,9 @@ import CFSG.RankThree.PartTwo.Late.Transitivity
 import CFSG.RankThree.PartTwo.Sec4.LThreePiHessian
 import CFSG.RankThree.PartTwo.Sec19.Step1919NarrowRank
 import CFSG.LocalAnalysis.SignalizerFunctor.Maximality
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.GroupTheory.GroupAction.ConjAct
+import CFSG.Shared.RankThree.PartTwo.Sec6.Item612Plus
 
 public section
 
@@ -18,22 +21,6 @@ variable {K : Type} [Field K] {p f : ℕ} {π : Bool}
 section Group
 
 variable {M : Type*} [Group M]
-
-theorem mem_centralizer_conj {R : Subgroup M} {g x : M} (hg : g ∈ Subgroup.normalizer (R : Set M))
-    (hx : x ∈ Subgroup.centralizer (R : Set M)) :
-    g * x * g⁻¹ ∈ Subgroup.centralizer (R : Set M) := by
-  rw [Subgroup.mem_centralizer_iff] at hx ⊢
-  intro r hr
-  have hr' : g⁻¹ * r * g⁻¹⁻¹ ∈ R := (Subgroup.mem_normalizer_iff.mp (inv_mem hg) r).mp hr
-  have h := hx _ hr'
-  calc r * (g * x * g⁻¹) = g * ((g⁻¹ * r * g⁻¹⁻¹) * x) * g⁻¹ := by group
-    _ = g * (x * (g⁻¹ * r * g⁻¹⁻¹)) * g⁻¹ := by rw [h]
-    _ = g * x * g⁻¹ * r := by group
-
-theorem normalizer_le_normalizer_centralizer [Finite M] (R : Subgroup M) :
-    Subgroup.normalizer (R : Set M) ≤
-      Subgroup.normalizer ((Subgroup.centralizer (R : Set M) : Subgroup M) : Set M) := fun _ hg =>
-  Subgroup.mem_normalizer_fintype fun _ hx => mem_centralizer_conj hg hx
 
 end Group
 
@@ -88,7 +75,7 @@ theorem le_pCoreOf_centralizer_d (hK : PiField π p f K) (hp2 : p ≠ 2)
   have hz₀t : IsTM hK hp2 z₀ := isTM_of_offDiag hK hp2 hz₀2 hz₀1 hA₀ hoff₀
   have hcC : ∀ x ∈ Subgroup.centralizer (R : Set (projImage (slPi π 3 (p ^ f) K))),
       cM * x * cM⁻¹ ∈ Subgroup.centralizer (R : Set (projImage (slPi π 3 (p ^ f) K))) :=
-    fun x hx => mem_centralizer_conj hcR hx
+    fun x hx => conj_mem_centralizer_of_mem_normalizer hcR hx
   have hz₀C : z₀ ∈ Subgroup.centralizer (R : Set (projImage (slPi π 3 (p ^ f) K))) := hz₀Z.1.2
   have ht12 : t₁ ∈ Subgroup.centralizer (R : Set (projImage (slPi π 3 (p ^ f) K))) ∧
       t₂ ∈ Subgroup.centralizer (R : Set (projImage (slPi π 3 (p ^ f) K))) := by
@@ -236,9 +223,9 @@ theorem exists_le_pCoreOf_model (hK : PiField π p f K) (hq : ModThree π (p ^ f
     rw [hZ0, Subgroup.mem_bot] at hz₀Z
     exact hz₀1 (Subtype.ext (Subtype.ext hz₀Z))
   have hEZ : E ≤ Subgroup.normalizer (Z : Set (projImage (slPi π 3 (p ^ f) K))) :=
-    Late.le_normalizer_inf hER (hER.trans (normalizer_le_normalizer_centralizer R))
+    LocalAnalysis.SteinbergBV.ConstantRank.le_normalizer_inf hER (hER.trans (normalizer_le_normalizer_centralizer' R))
   have hE9 : Nat.card E = 9 := by
-    rw [hE, Sec19.Step1919NarrowRank.card_sup_zpowers_of_orderOf _ hco hcd (by
+    rw [hE, Sec20.Res7.card_sup_zpowers _ hco hcd (by
       rintro _ ⟨k, rfl⟩
       exact ((Commute.zpow_left hdc k).eq)), Nat.card_zpowers, hdo]
   have hd3 : dM ^ 3 = 1 := by simpa [hdo] using pow_orderOf_eq_one dM

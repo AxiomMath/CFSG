@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.I1431ChevTwoClBase
 public import CFSG.HardMathSupport.Solomon.Coordinator.I14_20LieEnd
 public import CFSG.LocalAnalysis.GLTheoremA.CatC.KD264LieCompIdxOrthogonal
+import CFSG.Mathlib.GroupTheory.IsSubnormal
+import CFSG.TauCeti.GroupTheory.SpecificGroups.CFSG.Index
 
 public section
 
@@ -49,8 +51,8 @@ theorem false_of_twistedD_four (hLO : CFSG.HardMathSupport.Solomon.Coordinator.L
   have h5 : ¬ 3 ^ 5 ∣ Nat.card S := by
     rw [hcard, hq]
     exact orthm_not_three_pow_five_dvd_orderTwistedD_four_two
-  exact false_of_pumpup_of_inner (cl_center_eq_bot_of_simple hn) hP
-    (orthm_mem_inner_of_twistedD_four hv (cl_primePower_card_two hq).1 e hα hP.1) h5
+  exact false_of_pumpup_of_inner (center_eq_bot_of_nonabelian hn) hP
+    (orthm_mem_inner_of_twistedD_four hv (primePower_card_two hq).1 e hα hP.1) h5
 
 end CFSG.LocalAnalysis.GLTheoremA.I1431C2
 

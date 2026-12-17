@@ -3,6 +3,7 @@ module
 public import CFSG.LieType.Chevalley.E6Three.ModelKernel
 public import CFSG.LieType.Chevalley.MaxTorusPart
 public import CFSG.LocalAnalysis.StandardType.GGSixBstarNoOffenderExcWeyl
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -48,10 +49,6 @@ structure N6 where
   b.b0 % 3 + 3 * (b.b1 % 3 + 3 * (b.b2 % 3 + 3 * (b.b3 % 3 + 3 * (b.b4 % 3 + 3 * (b.b5 % 3 +
     3 * (c.b0 % 3 + 3 * (c.b1 % 3 + 3 * (c.b2 % 3 + 3 * (c.b3 % 3 + 3 * (c.b4 % 3 +
       3 * (c.b5 % 3)))))))))))
-
-theorem sub_two_mul_self (x : ZMod 3) : x - 2 * x = 2 * x := by
-  revert x
-  decide
 
 @[expose] def triReflect6 (i : Fin 6) (b : Fin 6 → ZMod 3) : Fin 6 → ZMod 3 :=
   fun j => b j - (Tag.cartanE 6 i j : ZMod 3) * b i

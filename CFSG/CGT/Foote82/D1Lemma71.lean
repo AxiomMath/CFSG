@@ -37,14 +37,6 @@ theorem barConj_mk (K : Subgroup G) (y : ↥(Subgroup.normalizer (K : Set G))) (
       QuotientGroup.mk (⟨(y : G) * k * (y : G)⁻¹, (y.2 k).mp k.2⟩ : ↥K) :=
   rfl
 
-theorem coe_mem_pCoreOf_iff {K : Subgroup G} (x : ↥K) :
-    (x : G) ∈ pCoreOf 2 K ↔ x ∈ CFSG.pCore 2 ↥K := by
-  constructor
-  · rintro ⟨y, hy, hyx⟩
-    rwa [← Subtype.ext hyx]
-  · intro hx
-    exact ⟨x, hx, rfl⟩
-
 @[expose] def fixBar (K T : Subgroup G) (hT : T ≤ Subgroup.normalizer (K : Set G)) :
     Subgroup (↥K ⧸ CFSG.pCore 2 ↥K) where
   carrier := {x | ∀ t : ↥T, barConj K (Subgroup.inclusion hT t) x = x}
@@ -59,7 +51,7 @@ theorem coe_mem_pCoreOf_iff {K : Subgroup G} (x : ↥K) :
 theorem barConj_mk_eq_iff (K : Subgroup G) (y : ↥(Subgroup.normalizer (K : Set G))) (k : ↥K) :
     barConj K y (QuotientGroup.mk k) = QuotientGroup.mk k ↔
       (y : G) * k * (y : G)⁻¹ * (k : G)⁻¹ ∈ pCoreOf 2 K := by
-  rw [barConj_mk, QuotientGroup.eq_iff_div_mem, ← coe_mem_pCoreOf_iff, div_eq_mul_inv]
+  rw [barConj_mk, QuotientGroup.eq_iff_div_mem, ← Sec15.mem_pCoreOf_iff1523, div_eq_mul_inv]
   exact Iff.rfl
 
 theorem centralizerBarIn_eq_fixBar {K T : Subgroup G} (hT : T ≤ Subgroup.normalizer (K : Set G)) :
@@ -85,12 +77,6 @@ theorem centralizerBarIn_eq_fixBar {K T : Subgroup G} (hT : T ≤ Subgroup.norma
     rw [SetLike.mem_coe, Subgroup.mem_subgroupOf]
     refine Subgroup.subset_closure ⟨k.2, fun t ht => ?_⟩
     exact (barConj_mk_eq_iff K (Subgroup.inclusion hT ⟨t, ht⟩) k).mp (hx ⟨t, ht⟩)
-
-theorem isComponentOf_map_of_injective {X Y : Type*} [Group X] [Group Y] (f : X →* Y)
-    (hf : Function.Injective f) {L K : Subgroup X} (h : IsComponentOf L K) :
-    IsComponentOf (L.map f) (K.map f) :=
-  ⟨Subgroup.map_mono h.1, CFSG.Open.IsSubnormal.map f h.2.1,
-    CFSG.Open.IsQuasisimple.of_mulEquiv (L.equivMapOfInjective f hf).symm h.2.2⟩
 
 section Alt
 
@@ -154,9 +140,9 @@ theorem eq_of_isComponentOf_alt (hN : 7 ≤ N) {K T : Subgroup G}
   have hX := map_centralizerBarIn_alt hN e hTK
   have hinj := psiAlt_injective e
   have h₁ := (eq_altOn_of_isComponentOf hR hX.ge (hX.le.trans inf_le_right)
-    (isComponentOf_map_of_injective _ hinj hA)).2
+    (StandardType.TableCRes.isComponentOf_map_injective _ hinj hA)).2
   have h₂ := (eq_altOn_of_isComponentOf hR hX.ge (hX.le.trans inf_le_right)
-    (isComponentOf_map_of_injective _ hinj hB)).2
+    (StandardType.TableCRes.isComponentOf_map_injective _ hinj hB)).2
   exact Subgroup.map_injective hinj (h₁.trans h₂.symm)
 
 end Alt

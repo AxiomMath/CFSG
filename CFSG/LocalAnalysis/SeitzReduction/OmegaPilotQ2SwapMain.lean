@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.SeitzReduction.OmegaPilotQ2SwapCoord
 public import CFSG.LocalAnalysis.SeitzReduction.OmegaPilotAnisoEight
+import CFSG.Mathlib.Order.Hom.PowersetCard
+import CFSG.Mathlib.Data.Fin.Basic
 
 public section
 
@@ -15,17 +17,6 @@ open CFSG.ComponentClassification.CatalogueBOrthogonalPointData
   (coordinateQuadPlus coordinateQuadMinus regular_coordinateQuadMinus minusIndexEquiv
     plusIndexEquiv)
 
-theorem eq_one_of_ne_zero_of_card_two {K : Type} [Field K] [Finite K] (hK : Nat.card K = 2)
-    {x : K} (hx : x ≠ 0) : x = 1 := by
-  have := Fintype.ofFinite K
-  have h := FiniteField.pow_card x
-  rw [Fintype.card_eq_nat_card, hK, _root_.sq] at h
-  exact mul_left_cancel₀ hx (by rw [h, mul_one])
-
-theorem fin_mk_ne {k a b : ℕ} (ha : a < k) (hb : b < k) (h : a ≠ b) :
-    (⟨a, ha⟩ : Fin k) ≠ ⟨b, hb⟩ :=
-  fun e => h (Fin.mk.inj_iff.1 e)
-
 section Minus
 
 variable {K : Type} [Field K] [Finite K] [CharP K 2] {n : ℕ}
@@ -36,17 +27,17 @@ theorem swapTriangleFrame_anisoTorus (hn : 5 ≤ n) {c : K}
       (anisoPerp (K := K) (by omega : 1 ≤ n) 1 c) := by
   have h1 : 1 ≤ n := by omega
   obtain ⟨hQ, hT⟩ := regular_coordinateQuadMinus n K 1 c (by omega) hirr
-  have d01 := pairDisjoint_minus h1 (fin_mk_ne (k := n - 1) (a := 0) (b := 1) (by omega)
+  have d01 := pairDisjoint_minus h1 (LocalAnalysis.UniquenessCase.PartTwo.s16g_fin_ne (k := n - 1) (a := 0) (b := 1) (by omega)
     (by omega) (by decide))
-  have d02 := pairDisjoint_minus h1 (fin_mk_ne (k := n - 1) (a := 0) (b := 2) (by omega)
+  have d02 := pairDisjoint_minus h1 (LocalAnalysis.UniquenessCase.PartTwo.s16g_fin_ne (k := n - 1) (a := 0) (b := 2) (by omega)
     (by omega) (by decide))
-  have d03 := pairDisjoint_minus h1 (fin_mk_ne (k := n - 1) (a := 0) (b := 3) (by omega)
+  have d03 := pairDisjoint_minus h1 (LocalAnalysis.UniquenessCase.PartTwo.s16g_fin_ne (k := n - 1) (a := 0) (b := 3) (by omega)
     (by omega) (by decide))
-  have d12 := pairDisjoint_minus h1 (fin_mk_ne (k := n - 1) (a := 1) (b := 2) (by omega)
+  have d12 := pairDisjoint_minus h1 (LocalAnalysis.UniquenessCase.PartTwo.s16g_fin_ne (k := n - 1) (a := 1) (b := 2) (by omega)
     (by omega) (by decide))
-  have d13 := pairDisjoint_minus h1 (fin_mk_ne (k := n - 1) (a := 1) (b := 3) (by omega)
+  have d13 := pairDisjoint_minus h1 (LocalAnalysis.UniquenessCase.PartTwo.s16g_fin_ne (k := n - 1) (a := 1) (b := 3) (by omega)
     (by omega) (by decide))
-  have d23 := pairDisjoint_minus h1 (fin_mk_ne (k := n - 1) (a := 2) (b := 3) (by omega)
+  have d23 := pairDisjoint_minus h1 (LocalAnalysis.UniquenessCase.PartTwo.s16g_fin_ne (k := n - 1) (a := 2) (b := 3) (by omega)
     (by omega) (by decide))
   exact swapTriangleFrame_of_coords hQ hT (isAnisoCoord_coordinateQuadMinus h1 hirr)
     (isHypCoord_coordinateQuadMinus h1 1 c ⟨0, by omega⟩)
@@ -56,7 +47,7 @@ theorem swapTriangleFrame_anisoTorus (hn : 5 ≤ n) {c : K}
     (pairDisjoint_aniso h1 _) (pairDisjoint_aniso h1 _) (pairDisjoint_aniso h1 _)
     (pairDisjoint_aniso h1 _) d01 d02 d03 d12 d13 d23
     (isQuasisimple_minusStabPairsBar_of_four_le (by omega) hirr
-      (fin_mk_ne (k := n - 1) (a := 0) (b := 1) (by omega) (by omega) (by decide)))
+      (LocalAnalysis.UniquenessCase.PartTwo.s16g_fin_ne (k := n - 1) (a := 0) (b := 1) (by omega) (by omega) (by decide)))
 
 end Minus
 
@@ -69,17 +60,17 @@ theorem swapTriangleFrame_plusAnisoTorus (hm : 4 ≤ m) {c : K}
     SwapTriangleFrame (plusAnisoTorus m hirr) (plusAnisoPerp (K := K) m 1 c) := by
   obtain ⟨hQ, hT⟩ := regular_plusAnisoQuad (K := K) (b := 1) (c := c) one_ne_zero
     (by omega : 1 ≤ m)
-  have d01 := pairDisjoint_plusAniso_hyp (fin_mk_ne (k := m) (a := 0) (b := 1) (by omega)
+  have d01 := pairDisjoint_plusAniso_hyp (LocalAnalysis.UniquenessCase.PartTwo.s16g_fin_ne (k := m) (a := 0) (b := 1) (by omega)
     (by omega) (by decide))
-  have d02 := pairDisjoint_plusAniso_hyp (fin_mk_ne (k := m) (a := 0) (b := 2) (by omega)
+  have d02 := pairDisjoint_plusAniso_hyp (LocalAnalysis.UniquenessCase.PartTwo.s16g_fin_ne (k := m) (a := 0) (b := 2) (by omega)
     (by omega) (by decide))
-  have d03 := pairDisjoint_plusAniso_hyp (fin_mk_ne (k := m) (a := 0) (b := 3) (by omega)
+  have d03 := pairDisjoint_plusAniso_hyp (LocalAnalysis.UniquenessCase.PartTwo.s16g_fin_ne (k := m) (a := 0) (b := 3) (by omega)
     (by omega) (by decide))
-  have d12 := pairDisjoint_plusAniso_hyp (fin_mk_ne (k := m) (a := 1) (b := 2) (by omega)
+  have d12 := pairDisjoint_plusAniso_hyp (LocalAnalysis.UniquenessCase.PartTwo.s16g_fin_ne (k := m) (a := 1) (b := 2) (by omega)
     (by omega) (by decide))
-  have d13 := pairDisjoint_plusAniso_hyp (fin_mk_ne (k := m) (a := 1) (b := 3) (by omega)
+  have d13 := pairDisjoint_plusAniso_hyp (LocalAnalysis.UniquenessCase.PartTwo.s16g_fin_ne (k := m) (a := 1) (b := 3) (by omega)
     (by omega) (by decide))
-  have d23 := pairDisjoint_plusAniso_hyp (fin_mk_ne (k := m) (a := 2) (b := 3) (by omega)
+  have d23 := pairDisjoint_plusAniso_hyp (LocalAnalysis.UniquenessCase.PartTwo.s16g_fin_ne (k := m) (a := 2) (b := 3) (by omega)
     (by omega) (by decide))
   exact swapTriangleFrame_of_coords hQ hT (isAnisoCoord_plusAnisoQuad hirr)
     (isHypCoord_plusAnisoQuad 1 c ⟨0, by omega⟩) (isHypCoord_plusAnisoQuad 1 c ⟨1, by omega⟩)
@@ -87,7 +78,7 @@ theorem swapTriangleFrame_plusAnisoTorus (hm : 4 ≤ m) {c : K}
     (pairDisjoint_plusAniso _) (pairDisjoint_plusAniso _) (pairDisjoint_plusAniso _)
     (pairDisjoint_plusAniso _) d01 d02 d03 d12 d13 d23
     (isQuasisimple_stabPairsBar_plusAniso (by omega) hirr
-      (fin_mk_ne (k := m) (a := 0) (b := 1) (by omega) (by omega) (by decide)))
+      (LocalAnalysis.UniquenessCase.PartTwo.s16g_fin_ne (k := m) (a := 0) (b := 1) (by omega) (by omega) (by decide)))
 
 end Plus
 

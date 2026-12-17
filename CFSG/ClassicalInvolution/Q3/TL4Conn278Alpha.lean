@@ -2,6 +2,7 @@ module
 
 public import CFSG.ClassicalInvolution.Q3.TL4Conn278Tri
 public import CFSG.ClassicalInvolution.Q3.TL4Conn274
+import CFSG.Mathlib.Algebra.Group.Basic
 
 public section
 

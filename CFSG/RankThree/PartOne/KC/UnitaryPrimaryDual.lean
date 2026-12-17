@@ -37,6 +37,10 @@ public import Mathlib.Tactic.NormNum.Parity
 public import Mathlib.Tactic.NormNum.Prime
 public import Mathlib.Tactic.NormNum.RealSqrt
 public import Mathlib.Topology.Sheaves.Init
+import CFSG.Mathlib.Algebra.Polynomial.Degree.TrailingDegree
+import CFSG.Mathlib.Algebra.Polynomial.Reverse
+import CFSG.Mathlib.Algebra.Polynomial.Degree.Defs
+import CFSG.Shared.Mathlib.Algebra.Polynomial.Reverse
 
 public section
 
@@ -46,29 +50,12 @@ open Polynomial
 
 variable {K : Type*} [Field K]
 
-theorem natTrailingDegree_eq_zero_of_coeff_zero_ne {p : K[X]} (h0 : p.coeff 0 ≠ 0) :
-    p.natTrailingDegree = 0 :=
-  natTrailingDegree_eq_zero.mpr (Or.inr h0)
-
-theorem natDegree_reverse_of_coeff_zero_ne {p : K[X]} (h0 : p.coeff 0 ≠ 0) :
-    p.reverse.natDegree = p.natDegree := by
-  rw [reverse_natDegree, natTrailingDegree_eq_zero_of_coeff_zero_ne h0, Nat.sub_zero]
-
 theorem reverse_reverse_of_coeff_zero_ne {p : K[X]} (h0 : p.coeff 0 ≠ 0) :
     p.reverse.reverse = p := by
   calc p.reverse.reverse = reflect p.reverse.natDegree p.reverse := rfl
     _ = reflect p.natDegree (reflect p.natDegree p) := by
-      rw [natDegree_reverse_of_coeff_zero_ne h0]; rfl
+      rw [KCOrthogonal.natDegree_reverse_of_coeff_zero_ne h0]; rfl
     _ = p := reflect_reflect
-
-theorem coeff_zero_reverse_ne {p : K[X]} (hp : p ≠ 0) : p.reverse.coeff 0 ≠ 0 := by
-  rw [coeff_zero_reverse]
-  exact leadingCoeff_ne_zero.mpr hp
-
-theorem isUnit_of_natDegree_eq_zero_of_ne_zero {g : K[X]} (hg : g ≠ 0)
-    (hdeg : g.natDegree = 0) : IsUnit g := by
-  rw [isUnit_iff_degree_eq_zero, degree_eq_natDegree hg, hdeg]
-  rfl
 
 theorem irreducible_reverse {p : K[X]} (hp : Irreducible p) (h0 : p.coeff 0 ≠ 0) :
     Irreducible p.reverse := by
@@ -77,7 +64,7 @@ theorem irreducible_reverse {p : K[X]} (hp : Irreducible p) (h0 : p.coeff 0 ≠ 
   have hrr : p.reverse.reverse = p := reverse_reverse_of_coeff_zero_ne h0
   refine ⟨fun hu => hp.not_isUnit ?_, fun g h hgh => ?_⟩
   · have hdeg := natDegree_eq_zero_of_isUnit hu
-    rw [natDegree_reverse_of_coeff_zero_ne h0] at hdeg
+    rw [KCOrthogonal.natDegree_reverse_of_coeff_zero_ne h0] at hdeg
     exact isUnit_of_natDegree_eq_zero_of_ne_zero hp0 hdeg
   · have hg0 : g.coeff 0 ≠ 0 := fun h' => hr0 (by rw [hgh, mul_coeff_zero, h', zero_mul])
     have hh0 : h.coeff 0 ≠ 0 := fun h' => hr0 (by rw [hgh, mul_coeff_zero, h', mul_zero])
@@ -86,11 +73,11 @@ theorem irreducible_reverse {p : K[X]} (hp : Irreducible p) (h0 : p.coeff 0 ≠ 
     rcases hp.isUnit_or_isUnit hmul with hu | hu
     · left
       have hdeg := natDegree_eq_zero_of_isUnit hu
-      rw [natDegree_reverse_of_coeff_zero_ne hg0] at hdeg
+      rw [KCOrthogonal.natDegree_reverse_of_coeff_zero_ne hg0] at hdeg
       exact isUnit_of_natDegree_eq_zero_of_ne_zero (fun h' => hg0 (by rw [h']; rfl)) hdeg
     · right
       have hdeg := natDegree_eq_zero_of_isUnit hu
-      rw [natDegree_reverse_of_coeff_zero_ne hh0] at hdeg
+      rw [KCOrthogonal.natDegree_reverse_of_coeff_zero_ne hh0] at hdeg
       exact isUnit_of_natDegree_eq_zero_of_ne_zero (fun h' => hh0 (by rw [h']; rfl)) hdeg
 
 
@@ -108,7 +95,7 @@ theorem coeff_zero_map_ne {a : K[X]} (h0 : a.coeff 0 ≠ 0) : (a.map σ).coeff 0
 theorem natDegree_dualPoly {a : K[X]} (h0 : a.coeff 0 ≠ 0) :
     (dualPoly σ a).natDegree = a.natDegree := by
   have hc : (σ (a.coeff 0))⁻¹ ≠ 0 := inv_ne_zero ((map_ne_zero σ).mpr h0)
-  rw [dualPoly, natDegree_C_mul hc, natDegree_reverse_of_coeff_zero_ne (coeff_zero_map_ne h0),
+  rw [dualPoly, natDegree_C_mul hc, KCOrthogonal.natDegree_reverse_of_coeff_zero_ne (coeff_zero_map_ne h0),
     natDegree_map]
 
 theorem monic_dualPoly {a : K[X]} (h0 : a.coeff 0 ≠ 0) :
@@ -130,10 +117,6 @@ theorem coeff_zero_dualPoly_ne {a : K[X]} (ha : a.Monic) (h0 : a.coeff 0 ≠ 0) 
 
 theorem map_reverse (f : K[X]) : (f.reverse).map σ = (f.map σ).reverse := by
   rw [reverse, reverse, natDegree_map, reflect_map]
-
-theorem reverse_C_mul (c : K) (f : K[X]) (hc : c ≠ 0) :
-    (C c * f).reverse = C c * f.reverse := by
-  rw [reverse, reverse, natDegree_C_mul hc, reflect_C_mul]
 
 theorem dualPoly_dualPoly (hσ : Function.Involutive σ) {a : K[X]} (ha : a.Monic)
     (h0 : a.coeff 0 ≠ 0) : dualPoly σ (dualPoly σ a) = a := by

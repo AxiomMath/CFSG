@@ -9,6 +9,7 @@ public import CFSG.RankThree.GF2n.Smith81.InspE45
 public import CFSG.RankThree.GF2n.Stroth80.Sec12Certified
 public import CFSG.RankThree.GF2n.Stroth80.Sec34ClassicalProof
 public import CFSG.GroupTheory.Fitting.SimpleNormal
+import CFSG.Shared.LieType.Simplicity.ExceptionalConverse
 
 public noncomputable section
 
@@ -28,7 +29,7 @@ theorem lgenBar_eq_fstar_E5_of (h34 : Stroth34Statement) (hGen : StrothGenByBSta
   obtain ⟨t, hD, hE5⟩ := h5
   obtain ⟨hN, f, hf, hLF⟩ :=
     lieModel_of_caseE5_recursion hb (hSt _ hb.1) SubCfg.subConfigE5Statement_holds hc hD hE5
-  have hS : IsSimpleGroup (FStar (SubCfgGroup M Q Z)) := Timmesfeld.isSimpleGroup_of_lieModel hLF
+  have hS : IsSimpleGroup (FStar (SubCfgGroup M Q Z)) := Evidence.isSimpleGroup_of_lieModel hLF
   have hf1 : 1 ≤ f := by
     rcases Nat.eq_zero_or_pos f with rfl | h
     · have := hc.ctx.hyp.q4
@@ -61,7 +62,7 @@ theorem lgenBar_eq_fstar_E5_of (h34 : Stroth34Statement) (hGen : StrothGenByBSta
     obtain ⟨hno, hgen⟩ := hT _ hB'
     have hcard := (card_LB_of_ctx h34 hB' hw (by norm_num) hno hgen).1
     have hbar : Nat.card (bar (H0 M Z) Q (LB M Q (conjSubgroup m B))) * Nat.card Q =
-        Nat.card (LB M Q (conjSubgroup m B)) := bar_card_mul_card_of_le le_sup_left hLe
+        Nat.card (LB M Q (conjSubgroup m B)) := Tim37.card_bar_mul_card_of_le le_sup_left hLe
     refine le_of_card_ge_E7 hC hK e ?_ ?_
     · rintro _ ⟨x, hx, rfl⟩
       rw [← map_pow, QuotientGroup.mk'_apply, QuotientGroup.eq_one_iff, Subgroup.mem_subgroupOf,
@@ -88,7 +89,7 @@ theorem lgenBar_eq_fstar_E5_of (h34 : Stroth34Statement) (hGen : StrothGenByBSta
     exact hn.map _ (QuotientGroup.mk'_surjective _)
   have hne : bar (H0 M Z) Q (Lgen M (LB M Q B)) ≠ ⊥ := by
     intro h
-    have htL : t ∈ Lgen M (LB M Q B) := le_Lgen_self M _ hD.2.1
+    have htL : t ∈ Lgen M (LB M Q B) := le_Lgen_aux M _ hD.2.1
     have hmem : QuotientGroup.mk' (Q.subgroupOf (H0 M Z)) ⟨t, hLH htL⟩ ∈
         bar (H0 M Z) Q (Lgen M (LB M Q B)) := ⟨⟨t, hLH htL⟩, htL, rfl⟩
     rw [h, Subgroup.mem_bot, QuotientGroup.mk'_apply, QuotientGroup.eq_one_iff,

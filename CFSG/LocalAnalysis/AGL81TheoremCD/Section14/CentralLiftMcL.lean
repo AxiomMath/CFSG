@@ -126,37 +126,6 @@ private theorem pow_four_dvd_card_map {K : Type} [Group K] [Finite K]
   rw [← hrange]
   exact pow_dvd_of_pow_succ_dvd_mul (k := 4) (by rw [mul_comm, hcardφ]; exact h5) hkerdvd
 
-private theorem fixedSubgroup_normalizerMonoidHom {X : Type} [Group X]
-    (K : Subgroup X) {b : X} (hbN : b ∈ Subgroup.normalizer (K : Set X)) :
-    FixedCommutingProduct.fixedSubgroup (K.normalizerMonoidHom ⟨b, hbN⟩) =
-      (K ⊓ Subgroup.centralizer ({b} : Set X)).subgroupOf K := by
-  ext y
-  rw [show y ∈ FixedCommutingProduct.fixedSubgroup (K.normalizerMonoidHom ⟨b, hbN⟩) ↔
-      (K.normalizerMonoidHom ⟨b, hbN⟩) y = y by
-    simp [FixedCommutingProduct.fixedSubgroup]]
-  rw [Subgroup.mem_subgroupOf, Subgroup.mem_inf, Subgroup.mem_centralizer_singleton_iff]
-  have hcy : (K.normalizerMonoidHom ⟨b, hbN⟩) y = y ↔ b * (y : X) * b⁻¹ = (y : X) := by
-    constructor
-    · intro h
-      simpa [Subgroup.normalizerMonoidHom_apply_apply_coe] using congrArg Subtype.val h
-    · intro h
-      apply Subtype.ext
-      simpa [Subgroup.normalizerMonoidHom_apply_apply_coe] using h
-  rw [hcy, mul_inv_eq_iff_eq_mul]
-  constructor
-  · intro h
-    exact ⟨y.2, h.symm⟩
-  · rintro ⟨-, h⟩
-    exact h.symm
-
-private theorem fixedSubgroup_conj {L : Type} [Group L] (x : L) :
-    FixedCommutingProduct.fixedSubgroup (MulAut.conj x) = Subgroup.centralizer ({x} : Set L) := by
-  ext y
-  rw [show y ∈ FixedCommutingProduct.fixedSubgroup (MulAut.conj x) ↔ MulAut.conj x y = y by
-    simp [FixedCommutingProduct.fixedSubgroup]]
-  rw [MulAut.conj_apply, Subgroup.mem_centralizer_singleton_iff, mul_inv_eq_iff_eq_mul]
-  exact eq_comm
-
 section Certificates
 
 
@@ -203,11 +172,11 @@ theorem not_le_of_mcl {X : Type} [Group X] [Finite X] (K : Subgroup X)
   obtain ⟨x, hxconj, -, hxdiv⟩ := exists_conj_of_pow_three_mcl e hβ3 hβ1
   have hfixedβ : FixedCommutingProduct.fixedSubgroup β =
       Subgroup.centralizer ({x} : Set (↥K ⧸ Z)) := by
-    rw [hxconj, fixedSubgroup_conj]
+    rw [hxconj, OddStandard.AltStdSec.lookup_fixedSubgroup_conj]
   have hC5 : 3 ^ 5 ∣ Nat.card (FixedCommutingProduct.fixedSubgroup c) := by
     refine dvd_card_centralizer_of_quotient_fixed Z c hinv le_rfl hcardZ ?_
     rwa [hfixedβ]
-  have hCeq := fixedSubgroup_normalizerMonoidHom K hbN
+  have hCeq := SolMax.FiveCat.fixedSubgroup_conj_eq K hbN
   have h4 : 3 ^ 4 ∣ Nat.card ((FixedCommutingProduct.fixedSubgroup c).map
       (QuotientGroup.mk' Z)) :=
     pow_four_dvd_card_map Z c hcardZ hC5

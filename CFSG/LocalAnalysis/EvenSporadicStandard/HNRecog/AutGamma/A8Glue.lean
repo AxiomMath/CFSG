@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.EvenSporadicStandard.HNRecog.AutGamma.A8Setup
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HNRecog.AutGamma.Basic
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HNRecog.AutGamma.LineGlue
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HNRecog.AutGamma.TableAt
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 

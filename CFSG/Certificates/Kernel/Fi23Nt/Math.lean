@@ -2,6 +2,9 @@ module
 
 public import CFSG.LocalAnalysis.GLTheoremA.CatB.H1017Fi23TwistDefs
 public import CFSG.HardMathSupport.Timmesfeld.SporadicBalance.Fi23SylowBase
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.Data.Nat.Factorization.Defs
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -33,7 +36,7 @@ theorem eq_of_card_inf_centralizer_le {Q A₀ A : Subgroup G} (hA₀Q : A₀ ≤
   by_contra hne
   have hnle : ¬ A ≤ A₀ := fun hle =>
     hne (Subgroup.eq_of_le_of_card_ge hle (by rw [hc, hc₀]))
-  obtain ⟨x, hxA, hxA₀⟩ := IsConcreteLE.not_le_iff_exists.1 hnle
+  obtain ⟨x, hxA, hxA₀⟩ := not_le_iff_exists_mem_notMem.1 hnle
   have hI : A₀ ⊓ A ≤ A₀ ⊓ Subgroup.centralizer ({x} : Set G) := by
     intro y hy
     refine Subgroup.mem_inf.2 ⟨hy.1, Subgroup.mem_centralizer_iff.2 ?_⟩
@@ -170,7 +173,7 @@ theorem pElemsClosed_of_card_two_mul_pow {K : Subgroup G} {n : ℕ} (hK : Nat.ca
   obtain ⟨P⟩ := (inferInstance : Nonempty (Sylow 3 K))
   have hP : Nat.card P = 3 ^ n := by
     rw [Sylow.card_eq_multiplicity, hK, mul_comm,
-      factorization_three_pow_mul n 2 (by norm_num)]
+      CFSG.factorization_three_pow_mul n 2 (by norm_num)]
   have hi : (P : Subgroup K).index = 2 := by
     have := Subgroup.card_mul_index (P : Subgroup K)
     rw [hP, hK] at this
@@ -201,19 +204,7 @@ omit [Finite G] in
 theorem card_centralizer_map_conj (g : G) (D : Subgroup G) :
     Nat.card ↥(Subgroup.centralizer ((D.map (MulAut.conj g).toMonoidHom : Subgroup G) : Set G)) =
       Nat.card ↥(Subgroup.centralizer (D : Set G)) := by
-  rw [centralizer_map_conj, Subgroup.card_map_of_injective (MulAut.conj g).injective]
-
-omit [Finite G] in
-theorem conj_comm_iff (g c c' : G) :
-    g * c * g⁻¹ * (g * c' * g⁻¹) = g * c' * g⁻¹ * (g * c * g⁻¹) ↔ c * c' = c' * c := by
-  have e1 : g * c * g⁻¹ * (g * c' * g⁻¹) = g * (c * c') * g⁻¹ := by group
-  have e2 : g * c' * g⁻¹ * (g * c * g⁻¹) = g * (c' * c) * g⁻¹ := by group
-  rw [e1, e2]
-  constructor
-  · intro e
-    simpa using e
-  · intro e
-    rw [e]
+  rw [CFSG.s39a1_conj_r_centralizer_map, Subgroup.card_map_of_injective (MulAut.conj g).injective]
 
 end General
 
@@ -241,7 +232,7 @@ theorem factB_of_math {Q A₀ : Subgroup CFSG.Sporadic.Fi23.J} (F : List ℕ)
   refine ⟨Q, hQdd, hQ, ?_, ?_⟩
   · intro A hAQ hA hcA p hp q hq hpq hAp hAq hcomm hpd
     have e : A = A₀ := eq_of_card_inf_centralizer_le hA₀Q hA₀ hc₀ hAQ
-      (fun a ha b hb => comm_of_isElemAbelian' hA ha hb) hcA hcent (Or.inr ⟨hQ, hZ⟩)
+      (fun a ha b hb => CFSG.Open.IsElemAbelian.comm hA ha hb) hcA hcent (Or.inr ⟨hQ, hZ⟩)
     subst e
     exact hpair p (hfix p hp hAp) q (hfix q hq hAq) hpq hcomm hpd
   · intro k hk hk0 hk1 hkd hkd1
@@ -267,7 +258,7 @@ theorem factC_of_math {Q A₀ C' : Subgroup CFSG.Sporadic.Fi23.J} (h : CFSG.Spor
     (hC' : Nat.card C' = 486) : FactC := by
   refine ⟨Q, hQt, hQ, fun A hAQ hA hcA => ?_⟩
   have e : A = A₀ := eq_of_card_inf_centralizer_le hA₀Q hA₀ hc₀ hAQ
-    (fun a ha b hb => comm_of_isElemAbelian' hA ha hb) hcA hcent (Or.inl (by rw [hQ]; norm_num))
+    (fun a ha b hb => CFSG.Open.IsElemAbelian.comm hA ha hb) hcA hcent (Or.inl (by rw [hQ]; norm_num))
   subst e
   set K := Subgroup.centralizer (A : Set CFSG.Sporadic.Fi23.J)
   have hcomm : ∀ g ∈ K, ∀ y ∈ A, g * y = y * g := fun g hg y hy =>
@@ -290,7 +281,7 @@ theorem factC_of_math {Q A₀ C' : Subgroup CFSG.Sporadic.Fi23.J} (h : CFSG.Spor
     refine hT _ (idx_lt g hν₀) fun s hs => ?_
     have hsn : idx 31671 s.1 (idx 31671 g ν₀) = idx 31671 g (idx 31671 s.1 ν₀) := by
       rw [← idx_mul, ← idx_mul, hcomm g hg s.1 (hSA s hs)]
-    rw [hsn, ← conjPt_idx g hν₀, ← conjPt_idx g (idx_lt _ hν₀), conj_comm_iff]
+    rw [hsn, ← conjPt_idx g hν₀, ← conjPt_idx g (idx_lt _ hν₀), CFSG.comm_conj_iff]
     exact hν₀S s hs
   have hK : Nat.card K ≤ 486 :=
     (card_le_of_determined (fun g => idx 31671 g ν₀) T hinj hpass).trans hTc

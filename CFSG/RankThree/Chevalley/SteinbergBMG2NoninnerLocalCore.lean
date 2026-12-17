@@ -4,6 +4,10 @@ public import CFSG.RankThree.Chevalley.SteinbergBMG2CanonicalFieldAllOrders
 public import CFSG.RankThree.Chevalley.G2F4FiniteFieldFixedMatrices
 public import CFSG.RankThree.Chevalley.SteinbergBTNoninnerLocalCore
 public import CFSG.LieType.Chevalley.G2SolvableNormalTrivial
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.Algebra.Star.Rat
+import CFSG.Shared.Mathlib.Algebra.Group.End
+import CFSG.Shared.Mathlib.Algebra.Ring.Aut
 
 public noncomputable section
 
@@ -131,7 +135,7 @@ theorem aschbacherSolvableCore_centralizer_eq_bot_of_inner_of_solvable {M : Type
   refine aschbacherSolvableCore_centralizer_eq_bot_of_conj_of_solvable hp α hαp ψ N ?_
     (hψ ▸ hNδ) (hψ ▸ hnormal) (fun R hRn hRs => ?_) (hψ ▸ hcent.le)
   · rintro _ ⟨j, -, rfl⟩
-    have h := mulAut_mul_conj_mul_inv ψ⁻¹ j
+    have h := Fischer.mul_conj_mul_inv ψ⁻¹ j
     rw [inv_inv] at h
     change ψ⁻¹ * MulAut.conj j * ψ ∈ B
     rw [h]
@@ -159,7 +163,7 @@ theorem exists_inner_conj_eq_entrywiseAdjointAut_G2 {f d p : ℕ} (K : Type) [Fi
   have : CharP L 2 := charP_of_injective_algebraMap (algebraMap K L).injective 2
   have hTp : T ^ p = 1 := by
     refine RingEquiv.ext fun c => ?_
-    rw [ringEquiv_pow_apply, RingAut.one_apply]
+    rw [ringAut_pow_apply, RingAut.one_apply]
     have hit : ∀ n : ℕ, (⇑T)^[n] c = c ^ ((2 ^ d) ^ n) := by
       intro n
       induction n with
@@ -168,7 +172,7 @@ theorem exists_inner_conj_eq_entrywiseAdjointAut_G2 {f d p : ℕ} (K : Type) [Fi
     rw [hit, ← pow_mul, hdp, ← hK, Nat.card_eq_fintype_card]
     exact FiniteField.pow_card c
   have hβp' := hβp
-  rw [conj_mul_pow, ← entrywiseAdjointAut_pow, hTp, entrywiseAdjointAut_one, mul_one] at hβp'
+  rw [conj_mul_pow_aut, ← entrywiseAdjointAut_pow, hTp, entrywiseAdjointAut_one, mul_one] at hβp'
   generalize hNdef : ((List.range p).map fun i => (entrywiseAdjointAut .G2 T ^ i) y).prod = N
     at hβp'
   have hN1 : N = 1 := by
@@ -197,8 +201,8 @@ theorem exists_inner_conj_eq_entrywiseAdjointAut_G2 {f d p : ℕ} (K : Type) [Fi
   have hSι : ∀ u, S (ι u) = ι (entrywiseAdjointAut .G2 T u) := by
     intro u
     apply Subtype.ext
-    rw [hS, hι, hι, coe_entrywiseAdjointAut, units_map_entrywiseHom_eq_baseChangeGL,
-      units_map_entrywiseHom_eq_baseChangeGL, baseChangeGL_baseChangeGL,
+    rw [hS, hι, hι, coe_entrywiseAdjointAut, HardMathSupport.Curtis.NaturalModuleCensus.ExcCross.entrywise_eq_baseChangeGL,
+      HardMathSupport.Curtis.NaturalModuleCensus.ExcCross.entrywise_eq_baseChangeGL, baseChangeGL_baseChangeGL,
       baseChangeGL_baseChangeGL, hFrc]
   have hSιi : ∀ (i : ℕ) (u : adjointGroup .G2 K),
       (⇑S.toMonoidHom)^[i] (ι u) = ι ((entrywiseAdjointAut .G2 T ^ i) u) := by
@@ -269,7 +273,7 @@ theorem exists_inner_conj_eq_entrywiseAdjointAut_G2 {f d p : ℕ} (K : Type) [Fi
         group
     _ = MulAut.conj h₁ * MulAut.conj y *
           (MulAut.conj (entrywiseAdjointAut .G2 T h₁⁻¹) * entrywiseAdjointAut .G2 T) := by
-        rw [mulAut_mul_conj (entrywiseAdjointAut .G2 T) h₁⁻¹]
+        rw [aut_mul_conj (entrywiseAdjointAut .G2 T) h₁⁻¹]
     _ = MulAut.conj h₁ * MulAut.conj y * MulAut.conj (entrywiseAdjointAut .G2 T h₁⁻¹) *
           entrywiseAdjointAut .G2 T := by group
     _ = entrywiseAdjointAut .G2 T := by rw [key, one_mul]
@@ -347,7 +351,7 @@ theorem even_G2_noninner_prime_local_core_trivial {f p : ℕ} (hf : 2 ≤ f) {K 
     omega
   have hj0 : 0 < j := Nat.pos_of_ne_zero fun h0 => hσ1 (by rw [hσn, hj, h0, mul_zero, pow_zero])
   set T := fr ^ d with hTdef
-  have hT : ∀ c, T c = c ^ 2 ^ d := ringAut_pow_apply_of_frobenius hfr d
+  have hT : ∀ c, T c = c ^ 2 ^ d := pow_apply_eq_pow_of_frobenius hfr d
   have hσT : σ = T ^ j := by rw [hσn, hj, hTdef, pow_mul]
   have hTp : T ^ p = 1 := by
     rw [hTdef, ← pow_mul, show d * p = f by rw [hd]; ring, ← hord, pow_orderOf_eq_one]

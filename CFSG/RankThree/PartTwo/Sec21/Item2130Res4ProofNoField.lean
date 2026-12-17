@@ -56,7 +56,7 @@ theorem item2130NoFieldY_of (h1134 : Sec11.Item1134E27) (hST : Item1134E27ST) :
   have hpair := hcfg.pair
   have h27 : Nat.card A = 3 ^ 3 := by rw [hcfg.card_eq, h9]; norm_num
   have h27' : Nat.card A = 27 := by rw [h27]; norm_num
-  have hEF : partTwoE G = partTwoF G := hpair.side (mem_partTwoE_of_card hpair h27)
+  have hEF : partTwoE G = partTwoF G := hpair.side (Item228ResProof.mem_partTwoE_of_card hpair h27)
   have hYs : Y ∈ lStarAt A b :=
     ⟨lZeroStar_subset_lStar A (lZeroStarAt_subset_lZeroStar A b hC.y_mem),
       lZeroStarAt_subset A b hC.y_mem⟩

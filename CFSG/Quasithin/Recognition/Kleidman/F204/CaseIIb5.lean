@@ -65,7 +65,7 @@ theorem three_fix_path5
     (hA.Qv_le_stab_of_mem_nbrs hμ).trans (le_normalizer_pCoreOf 2 (stab μ))
   have hQs : ∀ δ : Geo (P1 L1 L2 S) (P2 L1 L2 S), Qv δ ≤ stab δ := fun δ => pCoreOf_le 2 (stab δ)
   have hNy : (Qv a2 ⊓ Qv a3) ≤ Subgroup.normalizer ((Qv a2 ⊓ Qv a1 : Subgroup G) : Set G) := by
-    refine le_normalizer_inf (inf_le_left.trans ?_) (inf_le_left.trans ?_)
+    refine LocalAnalysis.SteinbergBV.ConstantRank.le_normalizer_inf (inf_le_left.trans ?_) (inf_le_left.trans ?_)
     · exact (hQs a2).trans (le_normalizer_pCoreOf 2 (stab a2))
     · exact hQN (show a1 ∈ nbrs a2 from h1.symm)
   obtain ⟨a, ha, b, hb, hab⟩ := (F1.mem_sup_iff_exists_mul_of_normalizes hNy).mp (hsup hqQ)
@@ -85,7 +85,7 @@ theorem three_fix_path5
   have ht'a0 : (a : G) * t * (a : G)⁻¹ ∈ stab a0 := conj_mem_stab_of_fix ya hyaa0 hta0
   have ht'w : (a : G) * t * (a : G)⁻¹ ∈ stab a4 := by
     have h1' : (a : G) * t * (a : G)⁻¹ ∈ stab (ya • w) := by
-      rw [stab_smul]; exact mem_conjSub_of_mem' hwt
+      rw [stab_smul]; exact Stellmacher.S29.S29Step7.mul_mul_inv_mem_conjSub hwt
     rwa [hyaw] at h1'
   have ht'3 : ((a : G) * t * (a : G)⁻¹) ^ 3 = 1 := by rw [conj_pow, ht3]; group
   have ht'1 : (a : G) * t * (a : G)⁻¹ ≠ 1 := by

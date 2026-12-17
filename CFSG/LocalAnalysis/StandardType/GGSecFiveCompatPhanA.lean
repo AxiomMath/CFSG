@@ -10,6 +10,7 @@ import CFSG.LocalAnalysis.StandardType.GGSecFiveTier1OfPrim
 import CFSG.LocalAnalysis.StandardType.GGSimplyLacedWeyl
 import CFSG.LocalAnalysis.StandardType.GGCorFiveTwentyAut
 import CFSG.LocalAnalysis.StandardType.GGSecFivePhanNSAPairAux
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -18,23 +19,6 @@ namespace CFSG.StandardType
 open CFSG.Assembly CFSG.Assembly.LowTwoRank CFSG.Blueprint CFSG.LieType.Universal
   CFSG.LieType.RootSystem CFSG.ClassicalInvolution.WeakCT CFSG.ClassicalInvolution.Phan
   CFSG.LieType.BorelTits CFSG.LieType.Universal.Unitary
-
-private theorem ggCompatPhanA_map_conj_map {A G : Type*} [Group A] [Group G] (θ : A →* G) (u : A)
-    (Z : Subgroup A) :
-    (Z.map (MulAut.conj u).toMonoidHom).map θ =
-      (Z.map θ).map (MulAut.conj (θ u)).toMonoidHom := by
-  rw [Subgroup.map_map, Subgroup.map_map]
-  congr 1
-  ext x
-  simp only [MonoidHom.comp_apply, MulEquiv.coe_toMonoidHom, MulAut.conj_apply, map_mul, map_inv]
-
-private theorem ggCompatPhanA_map_symm_map {A B : Type*} [Group A] [Group B] (T : A ≃* B)
-    (Z : Subgroup A) : (Z.map T.toMonoidHom).map T.symm.toMonoidHom = Z := by
-  rw [Subgroup.map_map]
-  have h : T.symm.toMonoidHom.comp T.toMonoidHom = MonoidHom.id A := by
-    ext x
-    simp
-  rw [h, Subgroup.map_id]
 
 theorem ggSecFiveCompatPhanA_of_marks
     (hNS : GGSecFiveNSKGPosAInput) (hL1 : GGSecFiveL1PhanInput)
@@ -167,12 +151,12 @@ theorem ggSecFiveCompatPhanA_of_marks
       _ = ((modelN.phi.range.map (MulAut.conj u₀).toMonoidHom).map βN.toMonoidHom).map θ := by
           rw [hψ₀c, ← Subgroup.map_map]
       _ = ((modelN.phi.range.map βN.toMonoidHom).map (MulAut.conj ũ).toMonoidHom).map θ := by
-          rw [ggCompatPhanA_map_conj_map βN.toMonoidHom u₀, MulEquiv.coe_toMonoidHom, hβu]
+          rw [map_map_conj_comm βN.toMonoidHom u₀, MulEquiv.coe_toMonoidHom, hβu]
       _ = ((ggSuPairBlock (GaloisField 2 (2 * f)) 2 f (m + 1) ⟨0, by omega⟩
             ⟨1, by omega⟩).map (MulAut.conj ũ).toMonoidHom).map θ := by rw [hblockN]
       _ = ((ggSuPairBlock (GaloisField 2 (2 * f)) 2 f (m + 1) ⟨0, by omega⟩
             ⟨1, by omega⟩).map θ).map (MulAut.conj (θ ũ)).toMonoidHom :=
-          ggCompatPhanA_map_conj_map θ ũ _
+          map_map_conj_comm θ ũ _
       _ = (ggRankOnePerf Bs r_k).map (MulAut.conj g).toMonoidHom := by rw [hmark, hũ]
       _ = ggRankOnePerf Bs (a * r_k * a⁻¹) := ggRankOnePerf_map_conj hg r_k
       _ = ggRankOnePerf Bs r₀ := by rw [← hra]
@@ -183,7 +167,7 @@ theorem ggSecFiveCompatPhanA_of_marks
       _ = ((ggSuPairBlock (GaloisField 2 (2 * f_L)) 2 f_L d a0 b0).map
             T.symm.toMonoidHom).map ψL := by rw [hblockd]
       _ = (ggSuPairBlock K_L 2 f_L d a0 b0).map ψL := by
-          rw [← hTblock, ggCompatPhanA_map_symm_map T]
+          rw [← hTblock, map_symm_map_mulEquiv T]
       _ = ggRankOneIn L Bs r₀ := hlevi.symm
       _ = ggRankOnePerf Bs r₀ := hperf₀.symm
   obtain ⟨u, hmatch⟩ :=

@@ -1,6 +1,7 @@
 module
 
 public import CFSG.CharacterTheory.Wreathed.ConditionalLinearAugmentationTwistsBlocks
+import CFSG.Shared.CharacterTheory.Blocks.CharacterCriterion
 
 public section
 
@@ -25,12 +26,12 @@ theorem mem_coefficientBlock_of_odd_eq_span (basis : FiniteIrreducibleCharacterB
   have hD : ∀ g h gp hp : E, g ∈ D → BlocksIsPPart 2 g gp → BlocksIsPPart 2 h hp →
       IsConj gp hp → h ∈ D := fun g h gp hp hg hgp hhp hconj =>
     odd_orderOf_of_isConj_pPart hg hgp hhp hconj
-  have hχirr := CFSG.BlockBasics.basis_character_mem_irr basis χ
+  have hχirr := Semidihedral.Principal.GL2Columns.label_mem_blocksIrr basis χ
   set B := BlocksBlockOf ideal E (basis.representation χ).character with hBdef
   set C := BlocksBlockOf ideal E (basis.representation principal).character with hCdef
   have hB : BlocksIsBlock ideal E B := ⟨_, hχirr, rfl⟩
   have hC : BlocksIsBlock ideal E C :=
-    ⟨_, CFSG.BlockBasics.basis_character_mem_irr basis principal, rfl⟩
+    ⟨_, Semidihedral.Principal.GL2Columns.label_mem_blocksIrr basis principal, rfl⟩
   have hBC : B ≠ C := by
     intro h
     apply hχ
@@ -52,7 +53,7 @@ theorem mem_coefficientBlock_of_odd_eq_span (basis : FiniteIrreducibleCharacterB
   have hzero := congrFun (CFSG.blocksInnerProduct_self_zero _ h0) 1
   rw [Set.indicator_of_mem h1, Pi.zero_apply] at hzero
   have hpos := CFSG.blocksIrr_identity_re_pos
-    ⟨_, CFSG.BlockBasics.basis_character_mem_irr basis χ⟩
+    ⟨_, Semidihedral.Principal.GL2Columns.label_mem_blocksIrr basis χ⟩
   change 0 < ((basis.representation χ).character 1).re at hpos
   rw [hzero, Complex.zero_re] at hpos
   exact lt_irrefl 0 hpos
@@ -67,7 +68,7 @@ theorem one_add_mem_span_principalBlock (basis : FiniteIrreducibleCharacterBasis
   obtain ⟨l, hl, hlΦ⟩ := hΦ
   refine Submodule.add_mem _ (Submodule.subset_span ?_) (Submodule.subset_span ?_)
   · rw [← hprincipal]
-    exact mem_blockOf_self ideal (CFSG.BlockBasics.basis_character_mem_irr basis principal)
+    exact mem_blockOf_self ideal (Semidihedral.Principal.GL2Columns.label_mem_blocksIrr basis principal)
   · rw [← hlΦ]
     exact (mem_coefficientBlock_iff_mem_blockOf basis ideal principal l).mp hl
 

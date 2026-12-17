@@ -2,6 +2,8 @@ module
 
 public import CFSG.GH74.GLS.IVK.Lifted.YGSide
 public import CFSG.GH74.GLS.IVK.Lifted.YModel
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -83,14 +85,14 @@ theorem ivk_Y_unique_of_II4 (h44 : II4_44) (hII : II4_4_4_center) : IVK_Y_unique
     rcases hconcl.2.1 with h | h
     · rw [h]
       simp
-    · exact mul_self_eq_one_of_orderOf_eq_two h
+    · exact mul_self_of_orderOf_eq_two h
   have hcω1 : c.ω = 1 ↔ w = 1 := by
     have hmk := hcω ⟨w, hwX⟩ rfl
     rw [← hmk]
     constructor
     · intro h
       have hwO : w ∈ Oz z := (QuotientGroup.eq_one_iff (⟨w, hwX⟩ : ↥(K₁ ⊔ K₂ ⊔ S))).1 h
-      exact eq_one_of_sq_eq_one_of_odd card_Oz_odd hwO hww
+      exact eq_one_of_sq_eq_one_of_mem_odd card_Oz_odd hwO hww
     · intro h
       have : (⟨w, hwX⟩ : ↥(K₁ ⊔ K₂ ⊔ S)) = 1 := Subtype.ext h
       rw [this]

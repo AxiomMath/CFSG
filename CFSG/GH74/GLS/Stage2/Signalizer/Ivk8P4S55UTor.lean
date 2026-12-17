@@ -20,12 +20,9 @@ variable {p f : ℕ} {K : Type} [Field K] {n : ℕ}
 @[expose] def normOneU (q : ℕ) (K : Type) [Field K] : Subgroup Kˣ :=
   (powMonoidHom (q + 1) : Kˣ →* Kˣ).ker
 
-theorem norm_eq_pow (h : UnitaryFieldData p f K) (c : K) : h.norm c = c ^ (p ^ f + 1) := by
-  rw [UnitaryFieldData.norm, UnitaryFieldData.bar_apply, pow_succ']
-
 theorem mem_normOneU_iff (h : UnitaryFieldData p f K) (c : Kˣ) :
     c ∈ normOneU (p ^ f) K ↔ h.norm (c : K) = 1 := by
-  rw [normOneU, MonoidHom.mem_ker, powMonoidHom_apply, norm_eq_pow h,
+  rw [normOneU, MonoidHom.mem_ker, powMonoidHom_apply, LieType.SeitzGeneration.singerU_norm_eq_pow h,
     ← Units.val_pow_eq_pow_val, Units.val_eq_one]
 
 @[expose] def uDiagVec (i₀ i₁ : Fin n) (c : Kˣ) : Fin n → Kˣ :=

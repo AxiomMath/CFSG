@@ -238,7 +238,7 @@ theorem act_trivial_iff
     rw [← nbr_mk_mul]
     congr 1
     refine Quotient.sound (p1rel_iff.2 ?_)
-    have hc0 : (cE' : Dfull) ∈ Pc 0 := Bam_le_Pc 0 (Nc_le_Bam 0 (Nc_zero ▸ cQ_mem_N1))
+    have hc0 : (cE' : Dfull) ∈ Pc 0 := Bam_le_Pc 0 (Nc_le_Bam 0 (Nc_zero ▸ CFSG.Monster.B.TwoA.Sp8.cQ_mem_N1))
     have hfP : (f : Dfull) ∈ Pc 0 := by
       obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.1 hf
       rw [Subgroup.coe_zpow]

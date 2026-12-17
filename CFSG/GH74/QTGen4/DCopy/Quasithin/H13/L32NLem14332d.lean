@@ -21,7 +21,7 @@ theorem Ctx14332.card_le_of_elem_F4 (h1288 : Lemma12_8_8_two_F4) (hKG : KGSp4Qua
     (hsq : ∀ y ∈ centerOf (fsuU T V), y * y = 1) :
     Nat.card ↥(D.img (l32nH T V)) ≤ 120 := by
   obtain ⟨-, -, -, hq⟩ := h1288 G T L V 3 (fsuV1 T V) V₂ C.setting D
-  obtain ⟨q, -, hpol, hinv⟩ := hq (frattiniOf_eq_bot_of_sq (zU_comm _) hsq)
+  obtain ⟨q, -, hpol, hinv⟩ := hq (frattiniOf_eq_bot_of_sq (U3.GC137.centerOf_comm_gc _) hsq)
   refine hKG D.V D.B (L128A.HatU.B_isAlt D) (L128A.HatU.B_nondegenerate D) hd _ ?_ q hpol hinv
   intro γ hγ v w
   obtain ⟨x, -, hxN, rfl⟩ := (L128A.HatU.mem_img D).mp hγ

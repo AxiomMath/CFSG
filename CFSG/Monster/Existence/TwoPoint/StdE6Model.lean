@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Monster.B.E6.StandardSimple
+import CFSG.Shared.LieType.Chevalley.C2E6StandardFixedData
 
 public section
 
@@ -28,10 +29,6 @@ theorem commutator_stdFixedGroup :
     ⁅stdFixedGroup, stdFixedGroup⁆ = stdGroup :=
   (finite_fixed_root_group_perfect TwistTag.E6 Nat.prime_two le_rfl K
     CFSG.Monster.B.E6.card_K barHom CFSG.Monster.B.E6.barHom_eq_pow).2.2.1
-
-theorem center_stdGroup_eq_bot :
-    Subgroup.center ↥stdGroup = ⊥ :=
-  center_graphFixedRootGroup_eq_bot (t := TwistTag.E6) CFSG.Monster.B.E6.barHom_bijective.2
 
 theorem lieModel_stdGroup :
     LieModel ↥stdGroup .twistedE6 0 2 1 :=

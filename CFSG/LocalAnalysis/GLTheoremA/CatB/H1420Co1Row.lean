@@ -8,6 +8,8 @@ import CFSG.LocalAnalysis.GLTheoremA.CatB.H1420LyMain
 import CFSG.LocalAnalysis.GLTheoremA.CatB.H1420Co1RowSpor
 import CFSG.LocalAnalysis.GLTheoremA.CatB.H1420Co1RowLA
 import CFSG.LocalAnalysis.GLTheoremA.CatB.H1420Co1RowSuz
+import CFSG.Shared.HardMathSupport.Solomon.Coordinator.LieComp.Exc.TriA2Minus
+import CFSG.Shared.Sporadic.Bridge.BBound
 
 public section
 
@@ -23,7 +25,7 @@ theorem i1420Co1A_holds
   have hOrd := sporadicOrdersTable_holds
   have hOut := CFSG.HardMathSupport.Timmesfeld.Proving.sporadicOuterLeTwo_holds
   have hbr : CFSG.HardMathSupport.Timmesfeld.Tables.Census.SporadicBridges :=
-    CFSG.Sporadic.Bridge.nonempty_carrier_mulEquiv_group
+    RankThree.PartOne.TCB.nonempty_carrier_mulEquiv_group
   have hSimple : IsSimpleGroup (TauCeti.CFSGIndex.sporadic .Suz).Group :=
     (MulEquiv.isSimpleGroup_congr (hbr .Suz).some).1 CFSG.Sporadic.Suz.isSimpleGroup_Suz
   have hSuz := typeHyp3_suz_of_facts hOrd hOut hSimple

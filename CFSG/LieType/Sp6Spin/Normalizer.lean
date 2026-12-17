@@ -209,11 +209,11 @@ theorem mem_fixRho_of_mem_normalizer {g : Om8 K}
   have hQv : coordinateQuadPlus 4 K
       (AutOm.pvec (K := K) 0 true + AutOm.pvec (K := K) 0 false) = 1 := by
     rw [hv]
-    exact AutOm.plusUnitVector_form one_le_four
+    exact SeitzReduction.OmegaPilot.map_plusUnitVector one_le_four
   have hQgv : coordinateQuadPlus 4 K
       (((g : GL (Fin (2 * 4)) K) : Matrix (Fin (2 * 4)) (Fin (2 * 4)) K) *ᵥ
         (AutOm.pvec (K := K) 0 true + AutOm.pvec (K := K) 0 false)) = 1 := by
-    rw [CFSG.RankThree.PartOne.AUTSL.map_mulVec_of_mem
+    rw [ComponentClassification.UnbalancedCatalog.map_mulVec_of_mem
       (matrixDerived_le_isometries _ g.2), hQv]
   have hQa : a * a = 1 := by
     have h := congrArg (coordinateQuadPlus 4 K) ha
@@ -445,7 +445,7 @@ private theorem conj_fixRho_of_conj_spinSeven {N₀ m : Om8 K} (hmθ : theta m =
 private theorem false_of_conj_fixRho {m : Om8 K}
     (hmconj : ∀ s ∈ spinSeven K, m * s * m⁻¹ ∈ fixRho K) : False := by
   let v : Fin (2 * 4) → K := AutOm.vPlus one_le_four
-  have hv1 : coordinateQuadPlus 4 K v = 1 := AutOm.plusUnitVector_form one_le_four
+  have hv1 : coordinateQuadPlus 4 K v = 1 := SeitzReduction.OmegaPilot.map_plusUnitVector one_le_four
   have hvne : v ≠ 0 := by
     intro h
     rw [h, QuadraticMap.map_zero] at hv1

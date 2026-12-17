@@ -198,3 +198,96 @@ end KDBase
           Nat.card (P : Subgroup X) = 512
 
 end CFSG.OddStandard.SmallF3.L33.KD
+
+end
+
+namespace CFSG.OddStandard.SmallF3.L33.KD.KD46
+open CFSG
+open Subgroup
+variable {X : Type} [Group X] [Finite X] {t : X} {L : Subgroup X} {A : SDData t L} {C : A.CaseKD} (S : KDBase A C)
+
+public theorem _root_.CFSG.OddStandard.SmallF3.L33.KD.KD7.z_mem_R : S.z ∈ A.R := pow_mem S.x_mem 2
+
+end CFSG.OddStandard.SmallF3.L33.KD.KD46
+
+namespace CFSG.OddStandard.SmallF3.L33.KD.KD46
+open CFSG
+open Subgroup
+variable {X : Type} [Group X] [Finite X] {t : X} {L : Subgroup X} {A : SDData t L} {C : A.CaseKD} (S : KDBase A C)
+
+public theorem x_pow_four : S.x ^ 4 = 1 := by
+  rw [← S.orderOf_x]
+  exact pow_orderOf_eq_one _
+
+end CFSG.OddStandard.SmallF3.L33.KD.KD46
+
+namespace CFSG.OddStandard.SmallF3.L33.KD.KD7
+open CFSG
+open Subgroup
+variable {X : Type} [Group X] [Finite X] {t : X} {L : Subgroup X} {A : SDData t L} {C : A.CaseKD} (S : KDBase A C)
+
+public theorem z_ne_one : S.z ≠ 1 := by
+  intro h
+  have : orderOf S.x ∣ 2 := orderOf_dvd_of_pow_eq_one h
+  rw [S.orderOf_x] at this
+  norm_num at this
+
+end CFSG.OddStandard.SmallF3.L33.KD.KD7
+
+namespace CFSG.OddStandard.SmallF3.L33.KD.KD46
+open CFSG
+open Subgroup
+variable {X : Type} [Group X] [Finite X] {t : X} {L : Subgroup X} {A : SDData t L} {C : A.CaseKD} (S : KDBase A C)
+
+public theorem comm_B_TE {b g : X} (hb : b ∈ S.B) (hg : g ∈ S.TE) : b * g = g * b :=
+  mem_centralizer_iff.mp (mem_inf.mp hg).2 b hb
+
+end CFSG.OddStandard.SmallF3.L33.KD.KD46
+
+namespace CFSG.OddStandard.SmallF3.L33.KD.KD8ab
+open CFSG
+open Subgroup
+variable {X : Type} [Group X] [Finite X] {t : X} {L : Subgroup X} {A : SDData t L} {C : A.CaseKD} (S : KDBase A C)
+
+public theorem TE_le_T : S.TE ≤ A.T := inf_le_left
+
+end CFSG.OddStandard.SmallF3.L33.KD.KD8ab
+
+namespace CFSG.OddStandard.SmallF3.L33.KD.KD46
+open CFSG
+open Subgroup
+variable {X : Type} [Group X] [Finite X] {t : X} {L : Subgroup X} {A : SDData t L} {C : A.CaseKD} (S : KDBase A C)
+
+public theorem y_mem_T : S.y ∈ A.T := S.y_mem.1
+
+end CFSG.OddStandard.SmallF3.L33.KD.KD46
+
+namespace CFSG.OddStandard.SmallF3.L33.KD.KD46
+open CFSG
+open Subgroup
+variable {X : Type} [Group X] [Finite X] {t : X} {L : Subgroup X} {A : SDData t L} {C : A.CaseKD} (S : KDBase A C)
+
+public theorem x_mem_T : S.x ∈ A.T := S.x_mem.1
+
+end CFSG.OddStandard.SmallF3.L33.KD.KD46
+
+namespace CFSG.OddStandard.SmallF3.L33.KD.KD46
+open CFSG
+open Subgroup
+variable {X : Type} [Group X] [Finite X] {t : X} {L : Subgroup X} {A : SDData t L} {C : A.CaseKD} (S : KDBase A C)
+
+public theorem z_mem_T : S.z ∈ A.T := (KD7.z_mem_R S).1
+
+end CFSG.OddStandard.SmallF3.L33.KD.KD46
+
+namespace CFSG.OddStandard.SmallF3.L33.KD.KD7
+open CFSG
+open Subgroup
+variable {X : Type} [Group X] [Finite X] {t : X} {L : Subgroup X} {A : SDData t L} {C : A.CaseKD} (S : KDBase A C)
+
+public theorem z_sq : S.z ^ 2 = 1 := by
+  show (S.x ^ 2) ^ 2 = 1
+  rw [← pow_mul]
+  exact (KD46.x_pow_four S)
+
+end CFSG.OddStandard.SmallF3.L33.KD.KD7

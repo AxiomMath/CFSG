@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.Sol78HAltPair
 public import CFSG.LocalAnalysis.ComponentClassification.Sol76Lemma212Proof
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -10,29 +12,6 @@ namespace CFSG.ComponentClassification.Sol78H
 open CFSG Subgroup CFSG.ComponentClassification.UnbalancedLayer
 
 variable {X : Type} [Group X]
-
-theorem exists_central_involution [Finite X] {S : Subgroup X} (hS1 : S ≠ ⊥)
-    (hS2 : IsPGroup 2 S) : ∃ z ∈ S, orderOf z = 2 ∧ ∀ s ∈ S, s * z = z * s := by
-  classical
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have : Nontrivial ↥S := (nontrivial_iff_ne_bot S).mpr hS1
-  have hZ := hS2.center_nontrivial
-  have := Fintype.ofFinite ↥(center ↥S)
-  have h2 : 2 ∣ Fintype.card ↥(center ↥S) := by
-    have hZ2 : IsPGroup 2 ↥(center ↥S) := hS2.to_subgroup _
-    obtain ⟨k, hk⟩ := hZ2.exists_card_eq
-    have hk0 : k ≠ 0 := by
-      rintro rfl
-      rw [pow_zero] at hk
-      have := Finite.one_lt_card_iff_nontrivial.mpr hZ
-      omega
-    rw [← Nat.card_eq_fintype_card, hk]
-    exact dvd_pow_self 2 hk0
-  obtain ⟨z₀, hz₀⟩ := exists_prime_orderOf_dvd_card 2 h2
-  refine ⟨((z₀ : ↥S) : X), (z₀ : ↥S).2, ?_, fun s hs => ?_⟩
-  · rw [orderOf_coe, orderOf_coe, hz₀]
-  · have h1 := (mem_center_iff.mp z₀.2) ⟨s, hs⟩
-    exact congrArg Subtype.val h1
 
 variable [Finite X]
 
@@ -49,7 +28,7 @@ theorem le_normalizer_oddCoreIn_sup_of_two_group (h13 : Sol76T13.SolomonThm13Sim
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   set C := centralizer (S : Set X) with hC
   have hJmem : FooteLit.IsSolomonMember J := hJs.1.1
-  have hperf : ⁅J, J⁆ = J := UnbalancedCorr.commutator_eq_of_isPComponent hJtc.1 hJtc.2
+  have hperf : ⁅J, J⁆ = J := GH74.GLS.Stage2.Final.Thm6.L2011.perfect_of_pCompIn hJtc.1 hJtc.2
   have hJne : J ≠ ⊥ := fun h =>
     Sol78.ne_bot_of_isPComponent' hJtc.2 (by rw [h]; exact bot_subgroupOf _)
   have hTJ : S ≤ coreActionKernel J := fun s hs =>
@@ -74,7 +53,7 @@ theorem le_normalizer_oddCoreIn_sup_of_two_group (h13 : Sol76T13.SolomonThm13Sim
   have hrank3 : ∀ K, FooteLit.SolomonEquiv J K → 3 ≤ CFSG.pRank 2 K := fun K h =>
     Sol76.three_le_pRank_of_solomonEquiv hS h (by omega) eJ
   have hrJ : 3 ≤ CFSG.pRank 2 J := Sol78.three_le_pRank_of_coreQuotient (by omega) e
-  obtain ⟨z, hzS, hz2, hzc⟩ := exists_central_involution hS1 hS2
+  obtain ⟨z, hzS, hz2, hzc⟩ := Sol76.RankOneClass.exists_central_involution hS1 hS2
   have hzC : z ∈ C := mem_centralizer_iff.mpr fun s hs => hzc s hs
   have hzcent : ∀ c ∈ C, c * z = z * c := fun c hc =>
     ((mem_centralizer_iff.mp hc) z hzS).symm
@@ -100,7 +79,7 @@ theorem le_normalizer_oddCoreIn_sup_of_two_group (h13 : Sol76T13.SolomonThm13Sim
       ·
         by_cases hex : ∃ i, J ≤ coreActionKernel (Kf i)
         · obtain ⟨i, hi⟩ := hex
-          exact ⟨i, hrJ.trans (Sol78.pRank_le_of_le (le_inf (hJL.trans le_sup_right) hi))⟩
+          exact ⟨i, hrJ.trans (GH74.GLS.C3.Layer1.Back.pRank_mono' (le_inf (hJL.trans le_sup_right) hi))⟩
         · push Not at hex
           set i₀ : Fin s.card := ⟨0, by omega⟩ with hi₀
           set i₁ : Fin s.card := ⟨1, hcard⟩ with hi₁
@@ -109,7 +88,7 @@ theorem le_normalizer_oddCoreIn_sup_of_two_group (h13 : Sol76T13.SolomonThm13Sim
             have h' := ee.injective (Subtype.ext h)
             rw [hi₀, hi₁, Fin.mk.injEq] at h'
             omega
-          refine ⟨i₀, (hrank3 _ (hpump _ (hKfS i₁).1 (hex i₁))).trans (Sol78.pRank_le_of_le ?_)⟩
+          refine ⟨i₀, (hrank3 _ (hpump _ (hKfS i₁).1 (hex i₁))).trans (GH74.GLS.C3.Layer1.Back.pRank_mono' ?_)⟩
           exact le_inf ((FooteLit.le_twoLayerIn_of_isTwoComponentIn (hKfS i₁).1).trans
             le_sup_right) (GSThmB.B5a.le_coreActionKernel_of_ne (hKfS i₀).1.1 (hKfS i₁).1.1
               (hKfS i₀).1.2 (hKfS i₁).1.2 hne)
@@ -120,13 +99,13 @@ theorem le_normalizer_oddCoreIn_sup_of_two_group (h13 : Sol76T13.SolomonThm13Sim
         have hKC : FooteLit.solomonKStarOf C ≤ C := iSup₂_le fun K hK => hK.1.1
         have hzY : z ∈ (FooteLit.oddTwoCoreIn C ⊔ FooteLit.twoLayerIn C) ⊓
             coreActionKernel (FooteLit.solomonKStarOf C) :=
-          mem_inf.mpr ⟨mem_sup_left hzO, Sol78.mem_coreActionKernel_of_commute fun c hc =>
+          mem_inf.mpr ⟨Subgroup.mem_sup_left hzO, Sol78.mem_coreActionKernel_of_commute fun c hc =>
             hzcent c (hKC hc)⟩
         exact FooteLit.one_le_pRank_of_orderOf_eq_two (g := ⟨z, hzY⟩)
           (by rw [Subgroup.orderOf_mk]; exact hz2)
     exact (h13 X inferInstance hna hK C hbal).elim
   have hsne : s.Nonempty := by
-    rw [Finset.nonempty_iff_ne_empty]
+    rw [← Finset.ne_empty_iff_nonempty]
     intro hemp
     have hbot : FooteLit.solomonKStarOf C = ⊥ := by
       refine le_bot_iff.mp (iSup₂_le fun K hK => ?_)
@@ -167,7 +146,7 @@ theorem le_normalizer_oddCoreIn_sup_of_two_group (h13 : Sol76T13.SolomonThm13Sim
   have hK₁n : Y ≤ normalizer (K₁ : Set X) := by
     intro h hh
     have hhC : h⁻¹⁻¹ ∈ normalizer (C : Set X) :=
-      mem_normalizer_centralizer (hYN (inv_mem (inv_mem hh)))
+      mem_normalizer_centralizer_of_mem_normalizer (hYN (inv_mem (inv_mem hh)))
     have hconj : conjugate K₁ h⁻¹ ∈ Sset :=
       ⟨Sol76.isTwoComponentIn_map_conj hK₁S.1 hhC, Sol76.conjugate_mem_solomonKStar hK₁S.2 h⁻¹⟩
     have h1 := huniq _ hconj
@@ -186,7 +165,7 @@ theorem le_normalizer_oddCoreIn_sup_of_two_group (h13 : Sol76T13.SolomonThm13Sim
       refine sup_le le_sup_left ?_
       calc J.map (MulAut.conj h).toMonoidHom ≤ K₁.map (MulAut.conj h).toMonoidHom :=
             map_mono hJK₁
-        _ = K₁ := Sol76.map_conj_eq_of_mem_normalizer (hK₁n hh)
+        _ = K₁ := map_conj_eq_self (hK₁n hh)
         _ = J ⊔ FooteLit.oddCoreIn K₁ := hJO.symm
         _ ≤ W := sup_le le_sup_right (hO₁.trans le_sup_left)
     have := hmap (mem_map_of_mem _ hx)

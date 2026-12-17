@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.StandardType.GGHdRo7SUReduceVRefl
 import Mathlib.Tactic.Module
 import Mathlib.Tactic.LinearCombination
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -21,7 +22,7 @@ theorem hdRo7SUReduceVAux_move_eq_span {V : Type} [AddCommGroup V] [Module (ZMod
   have h : r.toLinearMap - (LinearMap.id : V →ₗ[ZMod 3] V) = -(Nop r) := by
     ext x; simp [Nop]
   rw [h, LinearMap.range_neg]
-  exact ReflData.range_nop hdRo7SUReduceVAux_two_ne_zero hr
+  exact ReflData.range_nop two_ne_zero_z3 hr
 
 theorem hdRo7SUReduceVAux_sum_coord_basis {V : Type} [AddCommGroup V] [Module (ZMod 3) V]
     {m : ℕ} (b : Module.Basis (Fin m) (ZMod 3) V) (i : Fin m) :
@@ -124,7 +125,7 @@ theorem hdRo7SUReduceVAux_const_commute {V : Type} [AddCommGroup V] [Module (ZMo
     rw [← mul_one s⁻¹, ← hs.mul_self, ← mul_assoc, inv_mul_cancel, one_mul]
   have hψs : (ψ ∘ₗ (s.symm : V →ₗ[ZMod 3] V)) = ψ := by
     ext v
-    simp only [LinearMap.comp_apply, LinearEquiv.coe_coe]
+    simp only [LinearMap.comp_apply, LinearEquiv.coe_toLinearMap]
     have hv : s.symm v = s v := by rw [show s.symm = s⁻¹ from rfl, hsinv]
     rw [hv, hs.apply v, map_sub, map_smul, hψu, smul_zero, sub_zero]
   have hconj : ReflData (s * t * s⁻¹) k ψ := by

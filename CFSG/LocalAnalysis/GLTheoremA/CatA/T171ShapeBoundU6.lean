@@ -9,7 +9,6 @@ import CFSG.CharacterTheory.Wreathed.BrauerWongTypes
 import CFSG.CharacterTheory.Wreathed.WreathCentralSquare
 import CFSG.Dihedral.DihedralFusionPrefixes
 import CFSG.GH74.GLS.Bg.Statements
-import CFSG.GH74.GLS.Defs
 import CFSG.Goldschmidt.Statements
 import CFSG.Goldschmidt.StatementsG
 import CFSG.Goldschmidt.StatementsG2
@@ -43,12 +42,10 @@ import CFSG.LocalAnalysis.QuasithinUnique.Ch1.Vol2NativeListed
 import CFSG.LocalAnalysis.QuasithinUnique.Ch1.Vol2NativeThree
 import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Lin2.Equivariance
 import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.SL2ModulesBorel
-import CFSG.LocalAnalysis.SignalizerFunctor
 import CFSG.Open.SplitBNPair
 import CFSG.Quasithin.Background.A3Structure318Red
 import CFSG.Quasithin.Background.A3Structure36A
 import CFSG.Quasithin.Background.A3Structure36BAction
-import CFSG.Quasithin.Background.A3Structure36BBase
 import CFSG.Quasithin.Background.A3Structure36BCase3Base
 import CFSG.Quasithin.Background.A3Structure36BCasesBase
 import CFSG.Quasithin.Background.A3Structure36BCommonBase
@@ -61,7 +58,6 @@ import CFSG.Quasithin.Background.A3Structure36Base
 import CFSG.Quasithin.Background.A3Structure37Base
 import CFSG.Quasithin.Background.A3Structure37Comm
 import CFSG.Quasithin.Background.A3Structure37Frattini
-import CFSG.Quasithin.Background.A3Structure37KeyBase
 import CFSG.Quasithin.Background.A3Structure37Schur
 import CFSG.Quasithin.Background.A3Structure38Part3
 import CFSG.Quasithin.Background.B1MoreElevenE
@@ -71,7 +67,6 @@ import CFSG.Quasithin.Background.B4ModelsAction
 import CFSG.Quasithin.Background.B4ModelsIso
 import CFSG.Quasithin.Background.C2Basic
 import CFSG.Quasithin.Background.C2Inputs
-import CFSG.Quasithin.Background.E1
 import CFSG.Quasithin.Background.E1Sec4
 import CFSG.Quasithin.Background.E1Sec5
 import CFSG.Quasithin.Background.E1Sec8
@@ -87,13 +82,8 @@ import CFSG.Quasithin.Vol2.Ch10StatementsInputsAS2
 import CFSG.Quasithin.Vol2.Ch10StatementsInputsAS3
 import CFSG.Quasithin.Vol2.Ch1Local
 import CFSG.RankThree.PartTwo.Sec20.OneSteps
-import CFSG.SignalizerFunctorTheorem.Nonsolvable.SolComponent
 import CFSG.Sporadic.Schreier.J4SProfileNode
-import CFSG.Walter.Bender1970.S1
-import CFSG.Walter.Bender1970.S2
 import CFSG.Walter.Bender1970.S3.PGroupFStar
-import CFSG.Walter.PSL2Facts
-import Certificates.Certificate1
 import Certificates.Certificate10
 import Certificates.Certificate100
 import Certificates.Certificate101
@@ -107,7 +97,6 @@ import Certificates.Certificate108
 import Certificates.Certificate109
 import Certificates.Certificate11
 import Certificates.Certificate12
-import Certificates.Certificate2
 import Certificates.Certificate3
 import Certificates.Certificate4
 import Certificates.Certificate42
@@ -123,8 +112,18 @@ import Certificates.Certificate98
 import Certificates.Certificate99
 import Certificates.Data.CFSGNative.MonsterB.Rep4371Model
 import Certificates.Kernel.J4Count.FixCE
-import Certificates.Kernel.J4Count.FixCPairBase1
-import Certificates.Kernel.J4Count.KFactsBase
+import CFSG.Walter.Bender1970.S1.FixedPointFree
+import CFSG.Walter.Bender1970.S1.PCoreRankTwo
+import CFSG.Walter.Bender1970.S1.QdNotInvolved
+import CFSG.Walter.Bender1970.S1.ZJ
+import CFSG.Walter.Bender1970.S2.AutEven
+import CFSG.Walter.Bender1970.S2.AutJR
+import CFSG.Walter.Bender1970.S2.AutOdd
+import CFSG.Walter.Bender1970.S2.Generation
+import CFSG.Walter.Bender1970.S2.Involutions
+import CFSG.Walter.Bender1970.S2.TwoSubgroup
+import CFSG.Walter.PSL2Facts.FieldAut
+import CFSG.Shared.LocalAnalysis.StandardType.Marking
 
 public section
 

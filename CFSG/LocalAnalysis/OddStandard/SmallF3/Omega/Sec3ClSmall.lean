@@ -14,12 +14,6 @@ namespace CFSG.OddStandard.SmallF3.Omega
 variable {V : Type} [AddCommGroup V] [Module (ZMod 3) V] [FiniteDimensional (ZMod 3) V]
   {Q : QuadraticForm (ZMod 3) V}
 
-private theorem cl_isSolvable_of_natCard {G : Type} [Group G] [Finite G] {a b : ℕ}
-    (h : Nat.card G = 2 ^ a * 3 ^ b) : Group.IsSolvable G := by
-  have := Fintype.ofFinite G
-  exact CFSG.Burnside.finite_group_isSolvable_of_card_eq_prime_pow_mul_prime_pow
-    Nat.prime_two Nat.prime_three (by norm_num) (by rw [← Nat.card_eq_fintype_card]; exact h)
-
 private theorem cl_subsingleton_oGroup_of_finrank_eq_zero
     (h : Module.finrank (ZMod 3) V = 0) : Subsingleton (OGroup Q) :=
   ⟨fun _ _ => Subtype.ext (LinearEquiv.ext fun _ =>

@@ -1,6 +1,7 @@
 module
 
 public import CFSG.ClassicalInvolution.Sp62Rec.Pkg
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -11,20 +12,6 @@ open CFSG.ClassicalInvolution.Solomon73 CFSG.ClassicalInvolution.Solomon73.Yamak
 
 variable {G : Type} [Group G] [Finite G] {z e : G}
   {E B : Subgroup G} {T : Sylow 2 G} {A X : Subgroup G}
-
-private theorem ceTheta_isE64_map {H K : Type} [Group H] [Group K] {X : Subgroup H}
-    (hX : IsE64 X) (f : H →* K) (hf : Function.Injective f) : IsE64 (X.map f) := by
-  obtain ⟨hc, hs, hcard⟩ := hX
-  unfold IsE64
-  refine ⟨?_, ?_, ?_⟩
-  · intro a ha b hb
-    obtain ⟨a', ha', rfl⟩ := Subgroup.mem_map.mp ha
-    obtain ⟨b', hb', rfl⟩ := Subgroup.mem_map.mp hb
-    rw [← map_mul, ← map_mul, hc a' ha' b' hb']
-  · intro a ha
-    obtain ⟨a', ha', rfl⟩ := Subgroup.mem_map.mp ha
-    rw [← map_mul, hs a' ha', map_one]
-  · rw [Subgroup.card_map_of_injective hf, hcard]
 
 omit [Finite G] in
 private theorem ceTheta_isE64_subgroupOf {A K : Subgroup G} (h : A ≤ K) (hA : IsE64 A) :
@@ -37,13 +24,6 @@ private theorem ceTheta_isE64_subgroupOf {A K : Subgroup G} (h : A ≤ K) (hA : 
   · intro a ha
     exact Subtype.ext (hs _ (Subgroup.mem_subgroupOf.mp ha))
   · rw [Nat.card_congr (Subgroup.subgroupOfEquivOfLe h).toEquiv, hcard]
-
-private theorem ceTheta_map_trans {M N P : Type} [Group M] [Group N] [Group P]
-    (f : M ≃* N) (g : N ≃* P) (X : Subgroup M) :
-    X.map (f.trans g).toMonoidHom = (X.map f.toMonoidHom).map g.toMonoidHom := by
-  have h : (f.trans g).toMonoidHom = g.toMonoidHom.comp f.toMonoidHom :=
-    MonoidHom.ext fun _ => rfl
-  rw [h, Subgroup.map_map]
 
 omit [Finite G] in
 private theorem ceTheta_commutator_conj {K : Subgroup G} (g : K) :
@@ -109,7 +89,7 @@ theorem E8ZPkg.exists_theta (P : E8ZPkg z e E B T A X)
     exact Subgroup.mem_centralizer_singleton_iff.1 (hα g.2)
   have hTθ : ((T : Subgroup G).subgroupOf (Subgroup.centralizer ({e} : Set G))).map
       (φ.trans (MulAut.conj g)).toMonoidHom = S0.subgroupOf Hhat := by
-    rw [ceTheta_map_trans, ← hSQ]
+    rw [burnsideF4j_map_trans, ← hSQ]
     exact hgSQ
   have hAθ : (A.subgroupOf (Subgroup.centralizer ({e} : Set G))).map
       (φ.trans (MulAut.conj g)).toMonoidHom = A0.subgroupOf Hhat := by
@@ -124,10 +104,10 @@ theorem E8ZPkg.exists_theta (P : E8ZPkg z e E B T A X)
       ceTheta_isE64_subgroupOf hAle P.e64
     have hAθ64 : IsE64 ((A.subgroupOf (Subgroup.centralizer ({e} : Set G))).map
         (φ.trans (MulAut.conj g)).toMonoidHom) :=
-      ceTheta_isE64_map hAe (φ.trans (MulAut.conj g)).toMonoidHom (φ.trans (MulAut.conj g)).injective
+      isE64_map_inj hAe (φ.trans (MulAut.conj g)).toMonoidHom (φ.trans (MulAut.conj g)).injective
     have hA'64 : IsE64 (((A.subgroupOf (Subgroup.centralizer ({e} : Set G))).map
         (φ.trans (MulAut.conj g)).toMonoidHom).map Hhat.subtype) :=
-      ceTheta_isE64_map hAθ64 Hhat.subtype (Subgroup.subtype_injective Hhat)
+      isE64_map_inj hAθ64 Hhat.subtype (Subgroup.subtype_injective Hhat)
     have hA'le : (((A.subgroupOf (Subgroup.centralizer ({e} : Set G))).map
         (φ.trans (MulAut.conj g)).toMonoidHom).map Hhat.subtype) ≤ S0 := by
       intro x hx
@@ -138,7 +118,7 @@ theorem E8ZPkg.exists_theta (P : E8ZPkg z e E B T A X)
     exact (Subgroup.comap_map_eq_self_of_injective (Subgroup.subtype_injective Hhat) _).symm
   have hE : (E.subgroupOf (Subgroup.centralizer ({e} : Set G))).map
       (φ.trans (MulAut.conj g)).toMonoidHom = E0.subgroupOf Hhat := by
-    rw [ceTheta_map_trans, hφE]
+    rw [burnsideF4j_map_trans, hφE]
     exact ceTheta_commutator_conj g
   exact ⟨φ.trans (MulAut.conj g), hθe, hTθ, hAθ, hE⟩
 

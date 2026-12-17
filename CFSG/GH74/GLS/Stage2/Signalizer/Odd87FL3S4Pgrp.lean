@@ -2,6 +2,9 @@ module
 
 public import CFSG.GH74.GLS.Stage2.Signalizer.Odd87FL3S4Defs
 public import CFSG.GH74.KGroups.L3EpsOrder
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
+import CFSG.Mathlib.Order.Hom.PowersetCard
 
 public section
 
@@ -149,23 +152,19 @@ variable {F : Type} [Field F]
 
 @[expose] noncomputable def s4SlAct : SL(3, F) →* Module.End F (Fin 3 → F) where
   toFun g := Matrix.toLin' (g : Matrix (Fin 3) (Fin 3) F)
-  map_one' := by rw [Matrix.SpecialLinearGroup.coe_one, Matrix.toLin'_one]; rfl
-  map_mul' a b := by rw [Matrix.SpecialLinearGroup.coe_mul, Matrix.toLin'_mul]; rfl
+  map_one' := by rw [Matrix.SpecialLinearGroup.coe_one, Matrix.toLin'_apply', Matrix.mulVecLin_one]; rfl
+  map_mul' a b := by rw [Matrix.SpecialLinearGroup.coe_mul, Matrix.toLin'_apply', Matrix.mulVecLin_mul]; rfl
 
 theorem s4SlAct_apply (g : SL(3, F)) (v : Fin 3 → F) :
     s4SlAct g v = (g : Matrix (Fin 3) (Fin 3) F) *ᵥ v := by
-  simp [s4SlAct, Matrix.toLin'_apply]
+  simp [s4SlAct, Matrix.toLin'_apply']
 
 variable [Finite F]
-
-theorem s4_charP_three (hF : Nat.card F = 9) : CharP F 3 := by
-  have : Fintype F := Fintype.ofFinite F
-  exact charP_of_card_eq_prime_pow (p := 3) (f := 2) (by rw [← Nat.card_eq_fintype_card, hF]; norm_num)
 
 theorem pgroup_three_trivial_sl (hF : Nat.card F = 9) (R : Subgroup SL(3, F)) (hR : IsPGroup 3 R)
     (hDa : ∀ r ∈ R, (s4Da : SL(3, F))⁻¹ * r * s4Da ∈ R) (hDb : ∀ r ∈ R, (s4Db : SL(3, F))⁻¹ * r * s4Db ∈ R)
     (hP : ∀ r ∈ R, (s4P : SL(3, F))⁻¹ * r * s4P ∈ R) : R = ⊥ := by
-  have hchar := s4_charP_three hF
+  have hchar := charP_three_of_card_nine hF
   have h2 := two_ne_zero_of_card_nine hF
   obtain ⟨v, hv0, hvfix⟩ := CFSG.LieType.BorelTits.exists_fixed_ne_zero s4SlAct 3 R hR
   let W : Submodule F (Fin 3 → F) :=
@@ -228,7 +227,7 @@ section PGen
 variable {F : Type} [Field F] [Finite F]
 
 theorem card_projectiveSL_three_nine (hF : Nat.card F = 9) : Nat.card (projectiveSL 3 F) = 42456960 := by
-  have hSL := CFSG.GH74.KGroups.L3Eps.card_specialLinear_three (F := F)
+  have hSL := card_specialLinear_three (F := F)
   rw [hF] at hSL
   have h : Nat.card (projectiveSL 3 F) = Nat.card SL(3, F) :=
     (Nat.card_congr (Equiv.ofBijective (proj 3 F)

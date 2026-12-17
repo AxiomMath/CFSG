@@ -147,21 +147,12 @@ theorem exists_conj_mul (h : UnitaryFieldData p f F) (hp2 : p ≠ 2)
     simpa using this
   have hcomp := lift_comp_self_eq_id (G := ↥(unitarySU p f F 3)) hker (σ := (u * x : MulAut J)) hσ
     (α := unitaryConjHom (A * glAut φ A') 1 hl.mem) (fun g => hl.theta_conjHom g)
-  obtain ⟨μ, hμ⟩ := scalar_of_comp h (CFSG.GH74.Generic.BProg.B2.GenLocU3Desc.two_ne_zero' h hp2) (le_refl 3)
+  obtain ⟨μ, hμ⟩ := scalar_of_comp h (B3.S45EvenN5D8.two_ne_zero_of_prime_ne_two h hp2) (le_refl 3)
     (φ := 1) (mul_one 1) hl.mem hcomp
   refine exists_conj_of_typeI h hθ hMu ⟨μ, hμ⟩ ?_
   intro g
   obtain ⟨g', h1, h2'⟩ := hl g
   exact ⟨g', by rw [h1, map_one, MulAut.one_apply], h2'⟩
-
-theorem isDiag_mul' {A B : Matrix (Fin 3) (Fin 3) F} (hA : A.IsDiag) (hB : B.IsDiag) :
-    (A * B).IsDiag := by
-  intro i j hij
-  rw [Matrix.mul_apply]
-  refine Finset.sum_eq_zero fun k _ => ?_
-  by_cases hk : i = k
-  · subst hk; rw [hB hij, mul_zero]
-  · rw [hA hk, zero_mul]
 
 @[expose] def FrameForm (h : UnitaryFieldData p f F) (θ : ↥(unitarySU p f F 3) →* J) (C : GL (Fin 3) F)
     (x : MulAut J) : Prop :=

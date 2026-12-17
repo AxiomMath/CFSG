@@ -5,6 +5,7 @@ public import CFSG.RankThree.SubgroupLists.SL3Involutions
 public import CFSG.LocalAnalysis.SectionRank.PRank
 public import CFSG.LocalAnalysis.ComponentInitial.LinearModelOuterTwoPart
 public import CFSG.GH74.GLS.Stage2.Local.Concl
+import CFSG.Shared.LocalAnalysis.ComponentInitial.LinearCoverModel_2
 
 public section
 
@@ -32,7 +33,7 @@ theorem pRank_two_sl3_le_two {F : Type} [Field F] [Finite F] (h2 : (2 : F) ≠ 0
 theorem pRank_two_le_two_of_PSL3 {A : Type} [Group A] [Finite A] {p n : ℕ} (hp : p.Prime)
     (hp2 : p ≠ 2) (hA : LieModel A .PSL 3 p n) :
     CFSG.Open.pRank 2 (⊤ : Subgroup A) ≤ 2 := by
-  obtain ⟨F, _, _, hF, ⟨e⟩⟩ := CFSG.RankThree.PartOne.AUTSL.exists_projectiveSL_equiv_of_lieModel hA
+  obtain ⟨F, _, _, hF, ⟨e⟩⟩ := LinearCover.exists_mulEquiv_projectiveSL_of_lieModel hA
   have hodd : Odd (Nat.card F) := hF ▸ (hp.odd_of_ne_two hp2).pow
   have h2 : (2 : F) ≠ 0 := CFSG.Wreathed.OddLinearThreeCentralizerCore.two_ne_zero F hodd
   have hZ : ¬ 2 ∣ Nat.card (scalars 3 F) := by

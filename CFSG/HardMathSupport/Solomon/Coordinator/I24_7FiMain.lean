@@ -2,6 +2,7 @@ module
 
 public import CFSG.HardMathSupport.Solomon.Coordinator.I24_7FiCoverData
 public import CFSG.HardMathSupport.Solomon.Coordinator.I24_7FiLift
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -11,25 +12,6 @@ namespace CFSG.HardMathSupport.Solomon.Coordinator
 
 open CFSG.Open CFSG.HardMathSupport.Solomon.LocalBalance
   CFSG.HardMathSupport.Solomon.LocalBalance.CaseThreeNs
-
-theorem fi_mem_normalizer_map {X X' : Type*} [Group X] [Group X'] (τ : X ≃* X') {E : Subgroup X}
-    {n : X} (hn : n ∈ Subgroup.normalizer (E : Set X)) :
-    τ n ∈ Subgroup.normalizer ((E.map τ.toMonoidHom : Subgroup X') : Set X') := by
-  rw [Subgroup.mem_normalizer_iff] at hn ⊢
-  intro h
-  obtain ⟨h0, rfl⟩ := τ.surjective h
-  have e1 : τ n * τ h0 * (τ n)⁻¹ = τ (n * h0 * n⁻¹) := by simp
-  rw [e1]
-  have key : ∀ x : X, τ x ∈ E.map τ.toMonoidHom ↔ x ∈ E := fun x => by
-    constructor
-    · intro hx
-      obtain ⟨x', hx', hxx⟩ := Subgroup.mem_map.1 hx
-      have : x' = x := τ.injective hxx
-      exact this ▸ hx'
-    · intro hx
-      exact Subgroup.mem_map.2 ⟨x, hx, rfl⟩
-  rw [key, key]
-  exact hn h0
 
 variable {Y : Type*} [Group Y] [Finite Y] {M : Type*} [Group M] [Finite M]
 

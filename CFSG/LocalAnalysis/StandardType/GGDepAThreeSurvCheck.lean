@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.StandardType.GGDepAThreeCheck
 public import CFSG.LocalAnalysis.StandardType.GGCoxeterLabel
+import CFSG.Mathlib.Data.List.Basic
 
 public section
 
@@ -36,7 +37,7 @@ private lemma lr7sc_refl_smul_center (p N : ℕ) (k : ZMod p) (c f : GGDepAE p N
     (hk : k * k = 1) :
     ggDepARefl (k • c) (k • f) = ggDepARefl c f := by
   apply LinearMap.ext; intro v; ext j
-  simp only [l05nNC_refl_apply, Pi.sub_apply, Pi.smul_apply, l05nNC_dot_smul_left, smul_eq_mul]
+  simp only [l05nPT_refl_apply, Pi.sub_apply, Pi.smul_apply, l05nNB_dot_smul_left, smul_eq_mul]
   congr 1
   calc k * ggDepAdot f v * (k * c j) = (k * k) * (ggDepAdot f v * c j) := by ring
     _ = ggDepAdot f v * c j := by rw [hk, one_mul]
@@ -47,13 +48,6 @@ private lemma lr7sc_refl_neg (c f : List ℕ) (hc : c.length = 6) (hf : f.length
       ggDepARefl (ggDepANToZ 3 6 c) (ggDepANToZ 3 6 f) := by
   rw [l05nNC_toZ_smul hc, l05nNC_toZ_smul hf]
   exact lr7sc_refl_smul_center 3 6 (2 : ZMod 3) _ _ (by decide)
-
-private lemma lr7sc_refl_toZ_sub {c f v : List ℕ} (hc : c.length = 6) (hf : f.length = 6)
-    (hv : v.length = 6) :
-    ggDepARefl (ggDepANToZ 3 6 c) (ggDepANToZ 3 6 f) (ggDepANToZ 3 6 v) =
-      ggDepANToZ 3 6 (ggDepANSub 3 v (ggDepANSmul 3 (ggDepANDot 3 f v) c)) := by
-  rw [l05nNC_refl_apply, ← ggDepANDot_cast f v hf hv,
-    l05nNC_toZ_sub hv (l05nNC_smul_length hc), l05nNC_toZ_smul hc]
 
 private lemma lr7sc_sameRefl_refl {q r : GGDepANPair} (_hq1 : q.1.length = 6)
     (_hq2 : q.2.length = 6) (hr1 : r.1.length = 6) (hr2 : r.2.length = 6)
@@ -66,25 +60,9 @@ private lemma lr7sc_sameRefl_refl {q r : GGDepANPair} (_hq1 : q.1.length = 6)
   · rw [h1, h2]
     exact (lr7sc_refl_neg r.1 r.2 hr1 hr2).symm
 
-private lemma lr7sc_getD_mem {α : Type*} {l : List α} {n : ℕ} (d : α) (h : n < l.length) :
-    l.getD n d ∈ l := by
-  rw [List.getD_eq_getElem (l := l) (d := d) h]
-  exact List.getElem_mem h
-
 private lemma lr7sc_sp_length (ha aa : List ℕ) (r : GGDepAThreeSurv)
     (hslen : r.s.length = 6) : (lr7sc_sp ha aa r).length = 6 := by
   simp only [lr7sc_sp, List.length_map, hslen]
-
-private theorem lr7sc_intcartan_e6 : GGIntCartan CoxeterMatrix.E₆ (CartanMatrix.E 6) := by
-  unfold GGIntCartan
-  constructor
-  · intro i; fin_cases i <;> decide
-  · intro i j hij
-    fin_cases i <;> fin_cases j <;> simp_all <;> decide
-
-private lemma lr7sc_e6res_cartan (i j : Fin 6) :
-    ((ggDepAThreeE6Res 3 i.1 j.1 : ℕ) : ZMod 3) = ((CartanMatrix.E 6 i j : ℤ) : ZMod 3) := by
-  fin_cases i <;> fin_cases j <;> decide
 
 private lemma lr7sc_end_pow_coe (e : GGDepAE 3 6 ≃ₗ[ZMod 3] GGDepAE 3 6) (m : ℕ) :
     ((e ^ m : GGDepAE 3 6 ≃ₗ[ZMod 3] GGDepAE 3 6) :
@@ -108,26 +86,10 @@ private lemma lr7sc_coe_rel (c f c' f' : GGDepAE 3 6) (h : ggDepAform f c = 2)
   rw [show (1 : Module.End (ZMod 3) (GGDepAE 3 6)) = LinearMap.id from rfl]
   exact hcoe
 
-private lemma lr7sc_key_append (p : ℕ) (a : List ℕ) (x : ℕ) :
-    ggDepAThreeKey p (a ++ [x]) = ggDepAThreeKey p a * p + x % p := by
-  simp only [ggDepAThreeKey, List.foldl_append, List.foldl_cons, List.foldl_nil]
-
-private lemma lr7sc_key_mod (p : ℕ) (a : List ℕ) :
-    ggDepAThreeKey p a = ggDepAThreeKey p (a.map (· % p)) := by
-  induction a using List.reverseRecOn with
-  | nil => rfl
-  | append_singleton a x ih =>
-      rw [List.map_append, List.map_cons, List.map_nil, lr7sc_key_append, lr7sc_key_append, ih,
-        Nat.mod_mod]
-
-private lemma lr7sc_key_congr {p : ℕ} {a b : List ℕ} (h : a.map (· % p) = b.map (· % p)) :
-    ggDepAThreeKey p a = ggDepAThreeKey p b := by
-  rw [lr7sc_key_mod p a, lr7sc_key_mod p b, h]
-
 private lemma lr7sc_key_eq_of_toZ_eq {a b : List ℕ} (ha : a.length = 6) (hb : b.length = 6)
     (h : ggDepANToZ 3 6 a = ggDepANToZ 3 6 b) :
     ggDepAThreeKey 3 a = ggDepAThreeKey 3 b := by
-  apply lr7sc_key_congr
+  apply cs6_key_congr
   rw [List.ext_getElem?_iff']
   intro n hn
   rw [List.getElem?_map, List.getElem?_map]
@@ -247,7 +209,7 @@ private lemma lr7sc_sp_props (ha aa : List ℕ) (hha : ha.length = 6) (haa : aa.
   intro i
   have hlen := lr7sc_sp_length ha aa r hslen
   have hget : (lr7sc_sp ha aa r).getD i.1 ([], []) ∈ lr7sc_sp ha aa r :=
-    lr7sc_getD_mem (l := lr7sc_sp ha aa r) (n := i.1) ([], []) (by simp [hlen])
+    lr7sc_getD_mem (l := lr7sc_sp ha aa r) (i := i.1) ([], []) (by simp [hlen])
   exact lr7sc_sp_mem ha aa hha haa hdot r hslen hsall hspall _ hget
 
 private lemma lr7sc_coxeter (ha aa : List ℕ) (_hha : ha.length = 6) (_haa : aa.length = 6)
@@ -265,7 +227,7 @@ private lemma lr7sc_coxeter (ha aa : List ℕ) (_hha : ha.length = 6) (_haa : aa
         (ggDepANToZ 3 6 ((lr7sc_sp ha aa r).getD i.1 ([], [])).1) = 2 := by
     intro i
     rw [lr7sc_form_apply]
-    exact (hsp _ (lr7sc_getD_mem (l := lr7sc_sp ha aa r) (n := i.1) ([], [])
+    exact (hsp _ (lr7sc_getD_mem (l := lr7sc_sp ha aa r) (i := i.1) ([], [])
       (by simp [lr7sc_sp_length ha aa r hslen]))).2.2
   have hP : ∀ i j : Fin 6,
       ggDepAform (ggDepANToZ 3 6 ((lr7sc_sp ha aa r).getD i.1 ([], [])).2)
@@ -278,14 +240,14 @@ private lemma lr7sc_coxeter (ha aa : List ℕ) (_hha : ha.length = 6) (_haa : aa
       have hh := hpair i.1 i.2 j.1 j.2
       simpa [beq_iff_eq] using hh
     have hgeti' : (lr7sc_sp ha aa r).getD i.1 ([], []) ∈ lr7sc_sp ha aa r :=
-      lr7sc_getD_mem (l := lr7sc_sp ha aa r) (n := i.1) ([], [])
+      lr7sc_getD_mem (l := lr7sc_sp ha aa r) (i := i.1) ([], [])
         (by simp [lr7sc_sp_length ha aa r hslen])
     have hgetj' : (lr7sc_sp ha aa r).getD j.1 ([], []) ∈ lr7sc_sp ha aa r :=
-      lr7sc_getD_mem (l := lr7sc_sp ha aa r) (n := j.1) ([], [])
+      lr7sc_getD_mem (l := lr7sc_sp ha aa r) (i := j.1) ([], [])
         (by simp [lr7sc_sp_length ha aa r hslen])
     rw [← ggDepANDot_cast (p := 3) (N := 6) _ _
-      (hsp _ hgeti').2.1 (hsp _ hgetj').1, h1, lr7sc_e6res_cartan i j]
-  have hrel := isLiftable_reflection_of_intCartan lr7sc_intcartan_e6
+      (hsp _ hgeti').2.1 (hsp _ hgetj').1, h1, lr7ec_cartan_cast i j]
+  have hrel := isLiftable_reflection_of_intCartan ggIntCartan_E₆
       (fun i : Fin 6 => ggDepANToZ 3 6 ((lr7sc_sp ha aa r).getD i.1 ([], [])).1)
       (fun i : Fin 6 => ggDepAform (ggDepANToZ 3 6 ((lr7sc_sp ha aa r).getD i.1 ([], [])).2))
       hα hP
@@ -300,7 +262,7 @@ private lemma lr7sc_sword_length (ha aa : List ℕ) (r : GGDepAThreeSurv)
   induction w with
   | nil =>
       simpa only [ggDepAThreeSWord, List.foldr_nil] using
-        hsp _ (lr7sc_getD_mem (l := lr7sc_sp ha aa r) (n := j0) ([], []) hj0)
+        hsp _ (lr7sc_getD_mem (l := lr7sc_sp ha aa r) (i := j0) ([], []) hj0)
   | cons t w ih =>
       rw [show ggDepAThreeSWord 3 (lr7sc_sp ha aa r) j0 (t :: w) =
           ggDepANConj 3 (ggDepAThreeSWord 3 (lr7sc_sp ha aa r) j0 w)
@@ -309,8 +271,8 @@ private lemma lr7sc_sword_length (ha aa : List ℕ) (r : GGDepAThreeSurv)
       have hwt : t < (lr7sc_sp ha aa r).length := hw t List.mem_cons_self
       exact l05nNC_conj_length (ih (fun s hs => hw s (List.mem_cons_of_mem t hs))).1
         (ih (fun s hs => hw s (List.mem_cons_of_mem t hs))).2
-        (hsp _ (lr7sc_getD_mem (l := lr7sc_sp ha aa r) (n := t) ([], []) hwt)).1
-        (hsp _ (lr7sc_getD_mem (l := lr7sc_sp ha aa r) (n := t) ([], []) hwt)).2
+        (hsp _ (lr7sc_getD_mem (l := lr7sc_sp ha aa r) (i := t) ([], []) hwt)).1
+        (hsp _ (lr7sc_getD_mem (l := lr7sc_sp ha aa r) (i := t) ([], []) hwt)).2
 
 private lemma lr7sc_sword_mem (ha aa : List ℕ) (_hha : ha.length = 6) (_haa : aa.length = 6)
     (r : GGDepAThreeSurv) (hslen : r.s.length = 6)
@@ -458,13 +420,6 @@ private lemma lr7sc_orbit_eq (ha aa : List ℕ) (o : List (ℕ × ℕ)) :
       o.foldl (lr7sc_vecStep ha aa) [ggDepANX 6] := by
   rfl
 
-private lemma lr7sc_getD_append_singleton {α : Type*} (l : List α) (a d : α) {n : ℕ}
-    (h : n = l.length) : (l ++ [a]).getD n d = a := by
-  subst h
-  rw [List.getD_append_right (l := l) (l' := [a]) (d := d) (n := l.length) (le_refl _),
-    Nat.sub_self]
-  rfl
-
 private lemma lr7sc_fold_inv (ha aa : List ℕ) (hha : ha.length = 6) (haa : aa.length = 6)
     (o : List (ℕ × ℕ)) (v : List (List ℕ))
     (w : List (Module.End (ZMod 3) (GGDepAE 3 6)))
@@ -510,10 +465,10 @@ private lemma lr7sc_fold_inv (ha aa : List ℕ) (hha : ha.length = 6) (haa : aa.
             List.getD_append _ _ _ _ hkv, hax k hkv]
         · have hk' : k = v.length := by omega
           subst hk'
-          rw [lr7sc_getD_append_singleton w
+          rw [cs6_getD_append_singleton w
                 (ggDepARefl (ggDepANToZ 3 6 (ggDepANGen 3 6 ha aa e.2).1)
                   (ggDepANToZ 3 6 (ggDepANGen 3 6 ha aa e.2).2) * w.getD e.1 1) 1 hlen,
-            lr7sc_getD_append_singleton v
+            cs6_getD_append_singleton v
                 (ggDepANSub 3 (v.getD e.1 [])
                   (ggDepANSmul 3 (ggDepANDot 3 (ggDepANGen 3 6 ha aa e.2).2 (v.getD e.1 []))
                     (ggDepANGen 3 6 ha aa e.2).1)) [] rfl]
@@ -526,7 +481,7 @@ private lemma lr7sc_fold_inv (ha aa : List ℕ) (hha : ha.length = 6) (haa : aa.
                 (ggDepANToZ 3 6 (ggDepANGen 3 6 ha aa e.2).2) (w.getD e.1 1 (ggDepAx 3 6))
               from rfl]
           rw [hax e.1 hpe]
-          exact lr7sc_refl_toZ_sub (l05nNC_gen_length1 hha haa e.2)
+          exact cs6_refl_toZ_sub (l05nNC_gen_length1 hha haa e.2)
             (l05nNC_gen_length2 hha haa e.2) hve
       · intro k hk
         simp only [List.length_append, List.length_singleton] at hk

@@ -3,6 +3,7 @@ module
 public import CFSG.RankThree.PartOne.S12.Sec15Frattini
 public import CFSG.Dihedral.DisconnectedInvolutionGraph.CoprimeSylow
 public import CFSG.ThirdParty.QiuzhenCFSG.FeitThompson.SubgroupConjAction
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
 
 public section
 
@@ -53,20 +54,6 @@ theorem conjSub_eq_of_centralizes {g : G} {Y : Subgroup G} (hg : ∀ y ∈ Y, y 
 section Fin
 
 variable [Finite G]
-
-theorem mem_normalizer_of_forall {M : Subgroup G} {g : G} (h : ∀ x ∈ M, g * x * g⁻¹ ∈ M) :
-    g ∈ Subgroup.normalizer (M : Set G) := by
-  have hle : conjSub g M ≤ M := by
-    rintro _ ⟨x, hx, rfl⟩
-    exact h x hx
-  have heq : conjSub g M = M := Subgroup.eq_of_le_of_card_ge hle (by rw [card_conjSub])
-  rw [Subgroup.mem_normalizer_iff]
-  intro x
-  refine ⟨h x, fun hx => ?_⟩
-  have h1 : g * x * g⁻¹ ∈ conjSub g M := by rw [heq]; exact hx
-  rw [mem_conjSub_iff] at h1
-  have e : g⁻¹ * (g * x * g⁻¹) * g = x := by group
-  rwa [e] at h1
 
 theorem exists_conj_normalized {p : ℕ} [Fact p.Prime] (hp2 : p ≠ 2) {K S B : Subgroup G}
     (hKodd : ¬ 2 ∣ Nat.card K) (hKp : ¬ p ∣ Nat.card K) (hS : IsPGroup 2 S) (hB : IsPGroup p B)
@@ -177,7 +164,7 @@ theorem exists_pair_lift {p : ℕ} [Fact p.Prime] (hp2 : p ≠ 2) {N K Z S A B :
   have hZnorm : Z ≤ Subgroup.normalizer (K : Set G) := hZN.trans hNK
   have hAM : A ≤ Subgroup.normalizer ((K ⊔ Z : Subgroup G) : Set G) := by
     intro a ha
-    apply mem_normalizer_of_forall
+    apply mem_normalizer_of_forall_conj_mem
     intro x hx
     have hx' : x ∈ ((K ⊔ Z : Subgroup G) : Set G) := hx
     rw [Subgroup.coe_mul_of_right_le_normalizer_left K Z hZnorm] at hx'
@@ -239,7 +226,7 @@ theorem exists_pair_lift {p : ℕ} [Fact p.Prime] (hp2 : p ≠ 2) {N K Z S A B :
   have hS₁C : ∀ s ∈ S₁, ∀ y ∈ Z₁, y * s = s * y := fun s hs y hy => hZ₁S₁ y hy s hs
   have hS₁K₁ : S₁ ≤ Subgroup.normalizer (K₁ : Set G) := by
     intro s hs
-    apply mem_normalizer_of_forall
+    apply mem_normalizer_of_forall_conj_mem
     intro x hx
     refine ⟨hconjK s (hS₁N hs) x (hK₁K hx), Subgroup.mem_centralizer_iff.2 ?_⟩
     intro y hy
@@ -298,7 +285,7 @@ theorem exists_pair_lift {p : ℕ} [Fact p.Prime] (hp2 : p ≠ 2) {N K Z S A B :
           (b * (κ₁ * s₀ * κ₁⁻¹) * b⁻¹ * s'⁻¹) * s' := by group
       rw [e]
       exact (K₁ ⊔ S₁).mul_mem (Subgroup.mem_sup_left hmem) (Subgroup.mem_sup_right hs'mem)
-    apply mem_normalizer_of_forall
+    apply mem_normalizer_of_forall_conj_mem
     intro x hx
     have hx' : x ∈ ((K₁ ⊔ S₁ : Subgroup G) : Set G) := hx
     rw [Subgroup.coe_mul_of_right_le_normalizer_left K₁ S₁ hS₁K₁] at hx'

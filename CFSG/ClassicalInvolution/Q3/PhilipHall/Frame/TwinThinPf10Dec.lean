@@ -1,6 +1,7 @@
 module
 
 public import CFSG.ClassicalInvolution.Q3.AE.Group
+import CFSG.Mathlib.Data.ZMod.Defs
 
 public section
 
@@ -9,18 +10,6 @@ namespace CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.TwinThinPf10
 open CFSG.ClassicalInvolution.Q3.AE CFSG.ClassicalInvolution.Q3.AE.Wr
 
 variable {n : ℕ}
-
-theorem conj_ofVec (a : Wr n) (u : Fin n → ZMod 2) :
-    a * ofVec u * a⁻¹ = ofVec (fun x => u (a.perm.symm x)) := by
-  refine Wr.ext (funext fun x => ?_) ?_
-  · show (a.vec x + u (a.perm.symm x)) + a.vec (a.perm (a.perm.symm x)) = u (a.perm.symm x)
-    rw [Equiv.apply_symm_apply]
-    have := zmod_two_add_self (a.vec x)
-    calc (a.vec x + u (a.perm.symm x)) + a.vec x
-        = (a.vec x + a.vec x) + u (a.perm.symm x) := by ring
-      _ = _ := by rw [this, zero_add]
-  · show a.perm * 1 * a.perm⁻¹ = 1
-    simp
 
 theorem zOf_eq_ofVec (ι : Fin 4 ↪ Fin n) :
     zOf ι = ofVec (fun x => if x ∈ Set.range ι then 1 else 0) := by
@@ -87,7 +76,7 @@ theorem exists_decomp (ι : Fin 4 ↪ Fin n) (a : Wr n)
     rw [hsymm, embed_perm, embed_vec, embedPerm_apply, embedVec_apply]
     show a.vec (ι i) + a.vec (ι (bp (bp.symm i))) = 0
     rw [Equiv.apply_symm_apply]
-    exact zmod_two_add_self _
+    exact zmod2_add_self _
   · show a.perm ((embedPerm ι bp)⁻¹ (ι i)) = ι i
     rw [Equiv.Perm.inv_def, embedPerm_symm_apply, ← hbp, Equiv.apply_symm_apply]
 

@@ -2,6 +2,9 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.AschbacherComponentInvolutionZStar
 public import CFSG.LocalAnalysis.ProperTwoGeneratedCore.EscapingCaseOneEmbedding
+import CFSG.Mathlib.GroupTheory.IsPerfect
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -10,34 +13,15 @@ namespace CFSG.ProperTwoGeneratedCore.Assembly
 open CFSG.Open
 open scoped commutatorElement
 
-theorem not_dvd_card_of_isPerfect_of_sylow_le_center {K : Type*} [Group K] [Finite K]
-    [Group.IsPerfect K] {p : ℕ} [Fact p.Prime] (P : Sylow p K)
-    (hP : (P : Subgroup K) ≤ Subgroup.center K) : ¬ p ∣ Nat.card K := by
-  have hnc : Subgroup.normalizer ((P : Subgroup K) : Set K) ≤
-      Subgroup.centralizer ((P : Subgroup K) : Set K) := fun g _ =>
-    Subgroup.mem_centralizer_iff.mpr fun h hh => (Subgroup.mem_center_iff.mp (hP hh) g).symm
-  have hker : (MonoidHom.transferSylow P hnc).ker = ⊤ := by
-    refine top_unique ?_
-    rw [← (Group.IsPerfect.commutator_eq_top : commutator K = ⊤)]
-    refine Subgroup.commutator_le.mpr fun a _ b _ => ?_
-    rw [MonoidHom.mem_ker, map_commutatorElement, commutatorElement_eq_one_iff_mul_comm]
-    exact Subtype.ext (Subgroup.mem_center_iff.mp (hP (MonoidHom.transferSylow P hnc b).2) _)
-  have h := MonoidHom.not_dvd_card_ker_transferSylow P hnc
-  rwa [hker, Subgroup.card_top] at h
-
 section ZStarStep
 
 variable {X : Type} [Group X] [Finite X]
-
-theorem orderOf_eq_two_of_mul_self {K : Type*} [Group K] {a : K} (ha : a * a = 1)
-    (ha1 : a ≠ 1) : orderOf a = 2 :=
-  orderOf_eq_prime (by rw [pow_two, ha]) ha1
 
 omit [Finite X] in
 theorem map_eq_one_of_isPGroup_of_mem_oddCore {Y : Type*} [Group Y] [Finite Y] {Q : Subgroup X}
     (hQ : IsPGroup 2 Q) (f : X →* Y) {q : X} (hq : q ∈ Q) (hf : f q ∈ CFSG.oddCore Y) :
     f q = 1 := by
-  have hodd := CFSG.Adapters.odd_orderOf_of_mem_oddCore hf
+  have hodd := OddStandard.AltStdSec.orderOf_odd_of_mem_oddCore hf
   obtain ⟨n, hn⟩ := hQ ⟨q, hq⟩
   have hqn : q ^ 2 ^ n = 1 := by simpa using congrArg Subtype.val hn
   have hdvd : orderOf (f q) ∣ 2 ^ n := orderOf_dvd_of_pow_eq_one (by rw [← map_pow, hqn, map_one])
@@ -53,7 +37,7 @@ theorem exists_sylow_of_sup_eq_top (hx : orderOf x = 2) (htop : J ⊔ Subgroup.z
     ∃ P : Sylow 2 X, x ∈ (P : Subgroup X) ∧ (P : Subgroup X) ⊓ J ≤ Q ∧
       ∀ p ∈ (P : Subgroup X), Commute x p := by
   have hQx : IsPGroup 2 (Q ⊔ Subgroup.zpowers x : Subgroup X) :=
-    IsPGroup.to_sup_of_normal_right' hQ (isPGroup_zpowers_of_orderOf_eq_two hx) fun q hq =>
+    IsPGroup.to_sup_of_normal_right' hQ (isPGroup_zpowers_of_two hx) fun q hq =>
       Subgroup.centralizer_le_normalizer _
         (zpowers_le_centralizer_zpowers (hxQ q hq).symm (Subgroup.mem_zpowers q))
   obtain ⟨P, hQxP⟩ := hQx.exists_le_sylow
@@ -98,7 +82,7 @@ theorem commute_of_sup_eq_top_of_mem_oddCore [C.Normal]
     obtain ⟨n, rfl⟩ := Subgroup.mem_zpowers_iff.mp hy
     rw [MonoidHom.mem_ker, map_commutatorElement, commutatorElement_eq_one_iff_mul_comm, map_zpow]
     exact ((hcen j).zpow_left n).eq.symm
-  rcases CFSG.ComponentClassification.Quasisimple.normal_le_center_or_eq_top hJ
+  rcases LieType.SeitzGeneration.ExcHigh.normal_central_or_top_of_isQuasisimple hJ
       (ψ.ker.subgroupOf J) with hcenter | htopJ
   · have hdouble : ⁅⁅J, Subgroup.zpowers x⁆, J⁆ = ⊥ := by
       rw [Subgroup.commutator_eq_bot_iff_le_centralizer]
@@ -130,13 +114,13 @@ theorem commute_of_sup_eq_top_of_mem_oddCore [C.Normal]
       rw [Subgroup.mem_subgroupOf] at hq
       exact Subgroup.mem_center_iff.mpr fun j =>
         Subtype.ext (Subgroup.mem_center_iff.mp (hC (hQC hq)) j)
-    exact not_dvd_card_of_isPerfect_of_sylow_le_center QJ hQJc (even_iff_two_dvd.mp hJeven)
+    exact not_dvd_card_of_perfect_of_sylow_le_center QJ hQJc (even_iff_two_dvd.mp hJeven)
 
 theorem zStarStep_of_sup_eq_top :
     (∀ j ∈ J, Commute x j) ∨
       ∃ k ∈ J, ∃ q ∈ Q, q ∉ C ∧ q * q = 1 ∧ k⁻¹ * x * k = x * q := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have hxx : x * x = 1 := mul_self_eq_one_of_orderOf_eq_two hx
+  have hxx : x * x = 1 := mul_self_of_orderOf_eq_two hx
   by_cases hxC : x ∈ C
   · exact Or.inl fun j _ => (Subgroup.mem_center_iff.mp (hC hxC) j).symm
   have hCn : C.Normal := ⟨fun n hn g => by
@@ -152,7 +136,7 @@ theorem zStarStep_of_sup_eq_top :
   set π := QuotientGroup.mk' C with hπ
   have hπs : Function.Surjective π := QuotientGroup.mk'_surjective C
   have hx' : orderOf (π x) = 2 := by
-    refine orderOf_eq_two_of_mul_self (by rw [← map_mul, hxx, map_one]) fun h => hxC ?_
+    refine orderOf_eq_two' (by rw [← map_mul, hxx, map_one]) fun h => hxC ?_
     rwa [hπ, QuotientGroup.mk'_apply, QuotientGroup.eq_one_iff] at h
   have hxc' : π x ∈ Subgroup.centralizer
       ((P.mapSurjective hπs : Subgroup (X ⧸ C)) : Set (X ⧸ C)) := by
@@ -242,7 +226,7 @@ theorem zStarStep {G : Type} [Group G] [Finite G] {J : Subgroup G}
     have h := hQmax _ hle (hR.map Y.subtype)
     rwa [Subgroup.card_map_of_injective Y.subtype_injective, ← hcard hQY] at h
   rcases zStarStep_of_sup_eq_top
-      (CFSG.ComponentClassification.Components.quasisimple_of_equiv
+      (Open.IsQuasisimple.of_mulEquiv
         (Subgroup.subgroupOfEquivOfLe hJY) hJ)
       (by rw [hcard hJY]; exact hJeven) (by rw [Subgroup.orderOf_mk]; exact hx) htop
       (fun q hq => hQJ hq) (hQ.of_equiv (Subgroup.subgroupOfEquivOfLe hQY).symm) hQmax'

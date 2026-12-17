@@ -157,7 +157,7 @@ theorem good429_of_not_dvd {C : Subgroup S} {N B : ℕ} (hCN : Nat.card C ∣ N)
   intro K hKC hKp hKs hT
   have := hKp
   have := nontrivial_of_isType429 hT
-  obtain ⟨a, ha⟩ := exists_card_eq_mul_two_pow K
+  obtain ⟨a, ha⟩ := Quasithin.card_eq_quot_mul_two_pow K
   have h1 : Nat.card (K ⧸ CFSG.pCore 2 K) ∣ Nat.card C :=
     (show Nat.card (K ⧸ CFSG.pCore 2 K) ∣ Nat.card K from ha ▸ Dvd.intro _ rfl).trans
       (Subgroup.card_dvd_of_le hKC)

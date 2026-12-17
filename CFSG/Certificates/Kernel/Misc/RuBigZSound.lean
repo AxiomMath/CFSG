@@ -3,6 +3,8 @@ module
 public import Certificates.Data.Kernel.Misc.RuBigZR
 public import CFSG.Certificates.Kernel.Misc.RuScanSound
 public import CFSG.Quasithin.Vol2.KGFactC31OrbSound
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.Mathlib.Data.Bool.Basic
 
 public section
 
@@ -11,31 +13,23 @@ namespace CFSG.KC.Misc.RuBigZ
 open CFSG.KC.Enum CFSG.KS CFSG.KS.Raw CFSG.KS.Raw.Orb CFSG.KC.Misc.RuInv CFSG.KC.Misc.RuScan
   CFSG.Sporadic.RuSchreier CFSG.Sporadic.Schreier CFSG.Quasithin.KGC31
 
-theorem sN (y : Nat) (k : Nat → Nat) : strictN y k = k y := by
-  cases y <;> rfl
-
-theorem sB (y : Nat) (k : Nat → Bool) : strictB y k = k y := by
-  cases y <;> rfl
-
-theorem shl1 (r : Nat) : Nat.shiftLeft 1 r = 2 ^ r := Nat.one_shiftLeft r
-
 theorem anyK_iff {n : Nat} {f : Nat → Bool} : anyK n f = true ↔ ∃ i < n, f i = true := by
   unfold anyK
-  rw [RuBase.bIf_eq]
+  rw [Orb.bIf_eq]
   constructor
   · intro h
     by_contra hne
     push Not at hne
-    have ha : allN n (fun i => bIf(f i, false, true)) = true := RuBase.allN_iff.2 fun i hi => by
-      rw [RuBase.bIf_eq, ite_eq_right (hne i hi)]
+    have ha : allN n (fun i => bIf(f i, false, true)) = true := CFSG.KS.Raw.Orb.allN_iff.2 fun i hi => by
+      rw [Orb.bIf_eq, ite_eq_right (hne i hi)]
     rw [ite_eq_left ha] at h
     exact Bool.false_ne_true h
   · rintro ⟨i, hi, hf⟩
     have ha : allN n (fun i => bIf(f i, false, true)) = false := by
       rw [Bool.eq_false_iff]
       intro h
-      have h1 := RuBase.allN_iff.1 h i hi
-      rw [RuBase.bIf_eq, ite_eq_left hf] at h1
+      have h1 := CFSG.KS.Raw.Orb.allN_iff.1 h i hi
+      rw [Orb.bIf_eq, ite_eq_left hf] at h1
       exact Bool.false_ne_true h1
     rw [ha]
     rfl
@@ -93,21 +87,21 @@ theorem ptR_wAp {A AI : Nat → Nat → Nat} {gens : List (Equiv.Perm (Fin 4060)
     rw [evalSigned_cons, mul_inv_rev]
     refine ⟨fun x => ?_, fun x => ?_⟩
     · change strictN (wAp A AI w x) (fun v => lAp A AI l v) = _
-      rw [sN, ih1 x, h1 _, Equiv.Perm.mul_apply]
+      rw [CFSG.KS.PF.strictN_eqP, ih1 x, h1 _, Equiv.Perm.mul_apply]
     · change strictN (lAp AI A l x) (fun y => wApI A AI w y) = _
-      rw [sN, h2 x, ih2 _, Equiv.Perm.mul_apply]
+      rw [CFSG.KS.PF.strictN_eqP, h2 x, ih2 _, Equiv.Perm.mul_apply]
 
 theorem ptR_itF {f : Nat → Nat} {g : Equiv.Perm (Fin 4060)} (hf : PtR f g) :
     ∀ k, PtR (itF f k) (g ^ k)
   | 0 => fun x => by rw [pow_zero]; rfl
   | k + 1 => fun x => by
     change strictN (itF f k x) f = _
-    rw [sN, ptR_itF hf k x, hf _, pow_succ', Equiv.Perm.mul_apply]
+    rw [CFSG.KS.PF.strictN_eqP, ptR_itF hf k x, hf _, pow_succ', Equiv.Perm.mul_apply]
 
 theorem testBit_img4 {f : Nat → Nat} (hf : ∀ b < 4, f b < 4096) {b i : Nat} (hb : b < 4)
     (hi : i < 12) : (img4 f).testBit (12 * b + i) = (f b).testBit i := by
   have hz : ∀ k < 4, ∀ j, 12 ≤ j → (f k).testBit j = false := fun k hk j hj =>
-    P.testBit_lt_4096 (hf k hk) hj
+    testBit_lt_4096 (hf k hk) hj
   have e : img4 f = f 0 <<< 0 ||| f 1 <<< 12 ||| f 2 <<< 24 ||| f 3 <<< 36 := by
     rw [img4, Raw.Orb.foldN_eq]
     simp [List.range_succ, Nat.or_assoc, Nat.or_comm]
@@ -135,7 +129,7 @@ theorem eq_of_img4_pt {f f' : Nat → Nat} (hf : ∀ b < 4, f b < 4096) (hf' : �
   intro i
   by_cases hi : i < 12
   · rw [← testBit_img4 hf hb hi, ← testBit_img4 hf' hb hi, h]
-  · rw [P.testBit_lt_4096 (hf b hb) (by omega), P.testBit_lt_4096 (hf' b hb) (by omega)]
+  · rw [testBit_lt_4096 (hf b hb) (by omega), testBit_lt_4096 (hf' b hb) (by omega)]
 
 theorem eq_of_pts {H : Subgroup (Equiv.Perm (Fin 4060))} {bs : List Nat}
     (hH : BaseFaithful H bs) (hbs : ∀ x ∈ bs, x < 4) {g g' : Equiv.Perm (Fin 4060)} (hg : g ∈ H)
@@ -175,11 +169,6 @@ theorem img4_eq_of_eq {f f' : Nat → Nat} {g : Equiv.Perm (Fin 4060)} (hf : PtR
   | 0, _ => 1
   | i + 1, m => (if m.testBit i then v i else 1) * mProd v i m
 
-theorem fld_one_beq (m i : Nat) : Nat.beq (fld(m, i, 1)) 1 = m.testBit i := by
-  change Nat.beq ((m >>> i) &&& 1) 1 = _
-  rw [Nat.and_one_is_mod, Nat.shiftRight_eq_div_pow, Nat.testBit_eq_decide_div_mod_eq]
-  rcases Nat.mod_two_eq_zero_or_one (m / 2 ^ i) with h | h <;> rw [h] <;> rfl
-
 theorem ptR_mAp {P : Nat → Nat} {o : Nat} {v : Nat → Equiv.Perm (Fin 4060)} (m : Nat) :
     ∀ {r : Nat}, (∀ i < r, PtR (apP (P (o + i))) (v i)) → PtR (mAp P o r m) (mProd v r m)
   | 0, _ => fun x => rfl
@@ -187,7 +176,7 @@ theorem ptR_mAp {P : Nat → Nat} {o : Nat} {v : Nat → Equiv.Perm (Fin 4060)} 
     have ih := ptR_mAp m (r := r) fun i hi => hP i (by omega)
     change strictN (mAp P o r m x) (fun y =>
       nIf(Nat.beq (fld(m, r, nat_lit 1)) (nat_lit 1), apP (P (Nat.add o r)) y, y)) = _
-    rw [sN, fld_one_beq, mProd, Equiv.Perm.mul_apply, ih x]
+    rw [CFSG.KS.PF.strictN_eqP, beq_bit, mProd, Equiv.Perm.mul_apply, ih x]
     cases hb : m.testBit r
     · simp
     · simpa using hP r (by omega) (mProd v r m x)
@@ -243,7 +232,7 @@ theorem finSet_fix {f : Nat → Nat} {g : Equiv.Perm (Fin 4060)} (hf : PtR f g) 
 
 theorem inSp_iff {P : Nat → Nat} {o r u : Nat} :
     inSp P o r u = true ↔ ∃ m < 2 ^ r, mImg P o r m = u := by
-  rw [inSp, anyK_iff, shl1]
+  rw [inSp, anyK_iff, shl_one]
   simp only [Nat.beq_eq]
 
 section Base
@@ -267,19 +256,19 @@ theorem ebB_sound {P : Nat → Nat} {o r : Nat} {v : Nat → Equiv.Perm (Fin 406
     (hP : ∀ i < r, PtR (apP (P (o + i))) (v i)) (hv : ∀ i, v i ∈ H) (h : ebB P o r = true) :
     EBasis (fun i : Fin r => v i) := by
   unfold ebB at h
-  rw [RuBase.bAnd_eq', Bool.and_eq_true] at h
+  rw [Orb.bAnd_eq, Bool.and_eq_true] at h
   obtain ⟨h1, h2⟩ := h
   have hsq : ∀ i < r, v i * v i = 1 ∧ ∀ j < r, Commute (v i) (v j) := by
     intro i hi
-    have hi' := RuBase.allN_iff.1 h1 i hi
-    rw [sB, RuBase.bAnd_eq', Bool.and_eq_true] at hi'
+    have hi' := CFSG.KS.Raw.Orb.allN_iff.1 h1 i hi
+    rw [CFSG.KS.PF.strictB_eqP, Orb.bAnd_eq, Bool.and_eq_true] at hi'
     refine ⟨eq_one_of_base hH hbs (H.mul_mem (hv i) (hv i)) (ptR_comp (hP i hi) (hP i hi))
-      fun b hb => Nat.eq_of_beq_eq_true (RuBase.allN_iff.1 hi'.1 b hb), fun j hj => ?_⟩
-    have hj' := RuBase.allN_iff.1 hi'.2 j hj
-    rw [sB] at hj'
+      fun b hb => Nat.eq_of_beq_eq_true (CFSG.KS.Raw.Orb.allN_iff.1 hi'.1 b hb), fun j hj => ?_⟩
+    have hj' := CFSG.KS.Raw.Orb.allN_iff.1 hi'.2 j hj
+    rw [CFSG.KS.PF.strictB_eqP] at hj'
     exact eq_of_pts hH hbs (H.mul_mem (hv i) (hv j)) (H.mul_mem (hv j) (hv i))
       (ptR_comp (hP i hi) (hP j hj)) (ptR_comp (hP j hj) (hP i hi))
-      fun b hb => Nat.eq_of_beq_eq_true (RuBase.allN_iff.1 hj' b hb)
+      fun b hb => Nat.eq_of_beq_eq_true (CFSG.KS.Raw.Orb.allN_iff.1 hj' b hb)
   have hc : ∀ i < r, ∀ j < r, Commute (v i) (v j) := fun i hi j hj => (hsq i hi).2 j hj
   refine ⟨fun i => (hsq i i.2).1, fun i j => hc i i.2 j j.2, fun c hc1 => ?_⟩
   obtain ⟨m, hm, rfl⟩ := exists_maskVec c
@@ -289,10 +278,10 @@ theorem ebB_sound {P : Nat → Nat} {o r : Nat} {v : Nat → Equiv.Perm (Fin 406
     simp [maskVec]
   exfalso
   obtain ⟨m', rfl⟩ : ∃ m', m = m' + 1 := ⟨m - 1, by omega⟩
-  have h3 := RuBase.allN_iff.1 h2 m' (by rw [shl1]; exact (by omega : m' < 2 ^ r - 1))
-  rw [RuBase.bIf_eq] at h3
+  have h3 := CFSG.KS.Raw.Orb.allN_iff.1 h2 m' (by rw [shl_one]; exact (by omega : m' < 2 ^ r - 1))
+  rw [Orb.bIf_eq] at h3
   have h4 : allN 4 (fun b => Nat.beq (mAp P o r (Nat.succ m') b) b) = true :=
-    RuBase.allN_iff.2 fun b hb => by
+    CFSG.KS.Raw.Orb.allN_iff.2 fun b hb => by
       rw [Nat.beq_eq, ptR_mAp (m' + 1) hP ⟨b, by omega⟩, hc1]
       rfl
   rw [ite_eq_left h4] at h3
@@ -311,11 +300,11 @@ theorem inSp_sound {P : Nat → Nat} {o r : Nat} {v : Nat → Equiv.Perm (Fin 40
 theorem ordB_sound {f : Nat → Nat} {g : Equiv.Perm (Fin 4060)} (hg : g ∈ H) (hf : PtR f g)
     {p : Nat} (h : ordB f p = true) : g ^ p = 1 ∧ g ≠ 1 := by
   unfold ordB at h
-  rw [RuBase.bAnd_eq', Bool.and_eq_true, RuBase.bIf_eq] at h
+  rw [Orb.bAnd_eq, Bool.and_eq_true, Orb.bIf_eq] at h
   obtain ⟨h1, h2⟩ := h
   refine ⟨eq_one_of_base hH hbs (H.pow_mem hg p) (ptR_itF hf p)
-    fun b hb => Nat.eq_of_beq_eq_true (RuBase.allN_iff.1 h1 b hb), fun e => ?_⟩
-  have h3 : allN 4 (fun b => Nat.beq (f b) b) = true := RuBase.allN_iff.2 fun b hb => by
+    fun b hb => Nat.eq_of_beq_eq_true (CFSG.KS.Raw.Orb.allN_iff.1 h1 b hb), fun e => ?_⟩
+  have h3 : allN 4 (fun b => Nat.beq (f b) b) = true := CFSG.KS.Raw.Orb.allN_iff.2 fun b hb => by
     rw [Nat.beq_eq, hf ⟨b, hb.trans (by norm_num)⟩, e]
     rfl
   rw [ite_eq_left h3] at h2
@@ -327,8 +316,8 @@ theorem normB_sound {P : Nat → Nat} {o r : Nat} {v : Nat → Equiv.Perm (Fin 4
     (ha : a ∈ H) (hA : PtR A a) (hAI : PtR AI a⁻¹) (h : normB P o r A AI = true) :
     ∀ i < r, ∃ m < 2 ^ r, a * v i * a⁻¹ = eElt (fun i : Fin r => v i) (maskVec r m) := by
   intro i hi
-  have h1 := RuBase.allN_iff.1 h i hi
-  rw [sB] at h1
+  have h1 := CFSG.KS.Raw.Orb.allN_iff.1 h i hi
+  rw [CFSG.KS.PF.strictB_eqP] at h1
   exact inSp_sound hH hbs hP hv hc (H.mul_mem (H.mul_mem ha (hv i)) (H.inv_mem ha))
     (ptR_comp (ptR_comp hA (hP i hi)) hAI) h1
 

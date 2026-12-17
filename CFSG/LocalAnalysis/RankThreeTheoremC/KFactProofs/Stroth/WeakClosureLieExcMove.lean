@@ -5,6 +5,8 @@ public import CFSG.LocalAnalysis.RankThreeTheoremC.KFactProofs.Stroth.WeakClosur
 public import CFSG.HardMathSupport.Timmesfeld.LangTorus.Defs
 public import CFSG.HardMathSupport.Curtis.NaturalModuleCensus.ExcCross.ExcLangNGenFix
 public import CFSG.LocalAnalysis.RankThreeTheoremC.KFactProofs.Stroth.WeakClosureLieTools
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.GroupTheory.Sylow
 
 public section
 
@@ -35,22 +37,6 @@ theorem NFix_le_model (hΦ : D.Φ = Units.map (entrywiseHom Fr)) : NFix D.n Fr �
   change D.n * D.Φ y * D.n⁻¹ = y
   rw [hΦ]
   exact hf
-
-theorem Γ_le_model' : D.Γ ≤ D.model := by
-  refine Subgroup.commutator_le.2 fun a ha b hb => ?_
-  rw [commutatorElement_def]
-  exact mul_mem (mul_mem (mul_mem ha hb) (inv_mem ha)) (inv_mem hb)
-
-theorem model_conj_mem_Γ {y g : ModGL τ L} (hy : y ∈ D.model) (hg : g ∈ D.Γ) :
-    y * g * y⁻¹ ∈ D.Γ := by
-  have hgM : g ∈ D.model := Γ_le_model' D hg
-  have h := (commutator_subgroupOf_normal D.model).conj_mem ⟨g, hgM⟩
-    (Subgroup.mem_subgroupOf.2 hg) ⟨y, hy⟩
-  exact Subgroup.mem_subgroupOf.1 h
-
-theorem commutator_mem_Γ {y₁ y₂ : ModGL τ L} (h₁ : y₁ ∈ D.model) (h₂ : y₂ ∈ D.model) :
-    ⁅y₁, y₂⁆ ∈ D.Γ :=
-  Subgroup.commutator_mem_commutator h₁ h₂
 
 end Model
 

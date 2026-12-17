@@ -180,7 +180,7 @@ theorem prime_eq_three_of_twistedE6_compConfig
       apply hαinj
       exact congrArg Subtype.val h
     let eInn : C0 ≃* (MulAut.conj : C0 →* MulAut C0).range :=
-      MonoidHom.ofInjective (CFSG.mulAutConj_injective_of_center_eq_bot hcentC0)
+      MonoidHom.ofInjective (conj_injective_of_center_bot hcentC0)
     let eta : ↥B1 →* C0 := eInn.symm.toMonoidHom.comp βHom
     let Ap : Subgroup C0 := eta.range
     have hB1el : IsElemAbelian p B1 := hA.mono hB1A

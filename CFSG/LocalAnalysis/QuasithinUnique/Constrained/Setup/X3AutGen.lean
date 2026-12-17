@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.X3AutRank
+import CFSG.Mathlib.Data.List.Basic
 
 public section
 
@@ -167,16 +168,6 @@ theorem exists_pslSub_getD (i : ℕ) :
   obtain ⟨y, hy, hyc⟩ := exists_psl_getD i
   exact ⟨⟨y, psl29_le_autA6 hy⟩, hy, hyc⟩
 
-theorem exists_zip_partner {α β : Type*} :
-    ∀ (l₁ : List α) (l₂ : List β), l₁.length = l₂.length → ∀ x ∈ l₁, ∃ y, (x, y) ∈ l₁.zip l₂
-  | [], _, _, x, hx => by simp at hx
-  | _ :: _, [], hl, _, _ => by simp at hl
-  | a :: l₁, b :: l₂, hl, x, hx => by
-    rcases List.mem_cons.mp hx with rfl | hx
-    · exact ⟨b, by simp⟩
-    · obtain ⟨y, hy⟩ := exists_zip_partner l₁ l₂ (by simpa using hl) x hx
-      exact ⟨y, by simp [hy]⟩
-
 set_option maxRecDepth 100000 in
 theorem d3_model {a : AutA6} (ha : a ∈ PslSub) (ha1 : a ≠ 1) (haa : a * a = 1) :
     ∃ g : Fin 3 → AutA6, (∀ i, g i ∈ PslSub) ∧
@@ -196,7 +187,7 @@ theorem d3_model {a : AutA6} (ha : a ∈ PslSub) (ha1 : a ≠ 1) (haa : a * a = 
     have h1 : Core.cmul (cd a) (cd a) = Core.cid := by rw [← cd_mul, haa, cd_one]
     have h2 : cd a ≠ Core.cid := fun h => ha1 (cd_injective (h.trans cd_one.symm))
     simp [h1, h2]
-  obtain ⟨hh, hhmem⟩ := exists_zip_partner pslInvs d3H hHlen'.symm _ hacode
+  obtain ⟨hh, hhmem⟩ := exists_zip pslInvs d3H hHlen'.symm _ hacode
   have hpair := List.all_eq_true.mp hpairs _ hhmem
   rw [Bool.and_eq_true] at hpair
   have hhlt : hh < Core.pslLit.length := of_decide_eq_true hpair.1
@@ -234,3 +225,18 @@ theorem d3_model {a : AutA6} (ha : a ∈ PslSub) (ha1 : a ≠ 1) (haa : a * a = 
       exact ⟨w, beq_iff_eq.mp hw⟩
 
 end CFSG.QuasithinUnique.Setup.X3Aut
+
+end
+
+namespace CFSG.HardMathSupport.Cooperstein.Coordinator.GF2Thm1311
+open CFSG.QuasithinUnique
+open CFSG.QuasithinUnique.Setup.X3Aut
+open CFSG.QuasithinUnique.A6Facts
+
+public theorem mem_PslSub_of_cd_mem {x : AutA6} (h : Core.pslLit.contains (cd x) = true) : x ∈ PslSub := by
+  obtain ⟨y, hy, hyc⟩ := exists_psl29_of_code (List.contains_iff_mem.mp h)
+  have : (x : P10) = y := code_injective hyc.symm
+  rw [mem_PslSub, this]
+  exact hy
+
+end CFSG.HardMathSupport.Cooperstein.Coordinator.GF2Thm1311

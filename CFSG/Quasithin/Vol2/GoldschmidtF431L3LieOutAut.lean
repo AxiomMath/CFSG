@@ -3,6 +3,7 @@ module
 public import CFSG.RankThree.PartOne.S11d.OutLinear
 public import CFSG.LocalAnalysis.QuasithinUnique.Unconstrained.L2_5_7FinMaxL3
 public import CFSG.Sporadic.Schreier.J4SSylowBase
+import CFSG.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
 
 public section
 
@@ -13,59 +14,6 @@ open CFSG.Quasithin CFSG.QuasithinUnique CFSG.Open CFSG.QuasithinUnique.Fin257
   CFSG.LocalAnalysis.ComponentInitial.LinearFlag CFSG.LocalAnalysis.ComponentInitial.LinearFieldFour
 
 variable {F : Type} [Field F] [CharP F 2]
-
-theorem mul_eq_of_apply_G2 {A : GL (Fin 3) F} {σ : F ≃+* F} {b c a c' : F}
-    (h : (LinearFlag.conjAut 3 F A * fieldAut 3 F σ) (yP b * wP c) = xP a * wP c') :
-    (A : Matrix (Fin 3) (Fin 3) F) *
-        ((G2 b c : Matrix.SpecialLinearGroup (Fin 3) F) : Matrix (Fin 3) (Fin 3) F).map σ =
-      ((G1 a c' : Matrix.SpecialLinearGroup (Fin 3) F) : Matrix (Fin 3) (Fin 3) F) *
-        (A : Matrix (Fin 3) (Fin 3) F) := by
-  have h1 := standard_apply_proj A σ 0 (G2 b c)
-  rw [pow_zero, mul_one, proj_G2, h, ← proj_G1] at h1
-  have h2 : Phi A σ 0 (G2 b c) = G1 a c' := by
-    refine eq_of_proj_eq_of_sq ?_ (G1_mul_self _ _) h1.symm
-    rw [← map_mul, G2_mul_self, map_one]
-  have h3 := congrArg
-    (fun x : Matrix.SpecialLinearGroup (Fin 3) F => (x : Matrix (Fin 3) (Fin 3) F)) h2
-  simp only [coe_Phi_zero] at h3
-  exact mul_eq_of_phi h3
-
-theorem not_forall_V2_mem_V1 {θ : MulAut (projectiveSL 3 F)} (hθ : θ ∈ semilinearAutGroup 3 F) :
-    ¬ ∀ g ∈ (V2 : Subgroup (projectiveSL 3 F)), θ g ∈ (V1 : Subgroup (projectiveSL 3 F)) := by
-  intro hall
-  obtain ⟨A, σ, rfl⟩ := mem_semilinearAutGroup_iff.mp hθ
-  obtain ⟨a₁, c₁, h₁⟩ := mem_V1.mp (hall (yP 1 * wP 0) ⟨1, 0, rfl⟩)
-  obtain ⟨a₂, c₂, h₂⟩ := mem_V1.mp (hall (yP 0 * wP 1) ⟨0, 1, rfl⟩)
-  have e1 := mul_eq_of_apply_G2 h₁
-  have e2 := mul_eq_of_apply_G2 h₂
-  rw [coe_G2, coe_G1] at e1 e2
-  have f1 := congrFun (congrFun e1 1) 2
-  have f2 := congrFun (congrFun e1 2) 2
-  have f3 := congrFun (congrFun e2 1) 2
-  have f4 := congrFun (congrFun e2 2) 2
-  simp [Matrix.mul_apply, Fin.sum_univ_three, Matrix.map_apply] at f1 f2 f3 f4
-  apply det_ne_zero A
-  rw [Matrix.det_fin_three, f1, f2, f3, f4]
-  ring
-
-omit [CharP F 2] in
-theorem inverseTranspose_W0 :
-    Matrix.GeneralLinearGroup.inverseTranspose (W0 : GL (Fin 3) F) = W0 := by
-  apply Units.ext
-  rw [Matrix.GeneralLinearGroup.coe_inverseTranspose]
-  show (((W0 : GL (Fin 3) F)⁻¹ : GL (Fin 3) F) : Matrix (Fin 3) (Fin 3) F).transpose = _
-  rw [coe_W0_inv, coe_W0]
-  ext i j
-  fin_cases i <;> fin_cases j <;> simp
-
-omit [CharP F 2] in
-theorem W0_mul_self : (W0 : GL (Fin 3) F) * W0 = 1 := by
-  apply Units.ext
-  show ((W0 : GL (Fin 3) F) : Matrix (Fin 3) (Fin 3) F) *
-    ((W0 : GL (Fin 3) F) : Matrix (Fin 3) (Fin 3) F) = 1
-  rw [coe_W0]
-  ext i j
-  fin_cases i <;> fin_cases j <;> simp [Matrix.mul_apply, Fin.sum_univ_three]
 
 omit [CharP F 2] in
 theorem iota_mul_iota : (iota : MulAut (projectiveSL 3 F)) * iota = 1 := by
@@ -128,45 +76,8 @@ theorem mem_semilinear_of_map_V2 [Finite F] {θ : MulAut (projectiveSL 3 F)}
   rw [iota_inv] at h2
   exact h2 (by rw [iota_inv]; exact h1)
 
-theorem card_sq_le_center [Finite F] {B : Subgroup (projectiveSL 3 F)}
-    (hB : B ≤ (Wg : Subgroup (projectiveSL 3 F))) {θ : MulAut (projectiveSL 3 F)}
-    (hθ : θ ∈ semilinearAutGroup 3 F) (hθD : θ ∉ linearAutGroup 3 F)
-    (hfix : ∀ g ∈ B, θ g = g) : Nat.card B ^ 2 ≤ Nat.card F := by
-  obtain ⟨σ, m₁₁, m₁₂, m₂₁, m₂₂, hσ, hsub⟩ := fixes_type0 hθ hθD
-  have hv₀ : ((0 : F), (1 : F)) ≠ 0 := by
-    intro h
-    exact one_ne_zero (congrArg Prod.snd h)
-  have h1 : Nat.card B ≤ Nat.card {v : F × F | Semilin.InS σ m₁₁ m₁₂ m₂₁ m₂₂ v ∧
-      ∃ t : F, v = (t * ((0 : F), (1 : F)).1, t * ((0 : F), (1 : F)).2)} := by
-    refine card_le_of_pairs (hB.trans Wg_le_V1) _ fun a c h => ⟨hsub (hfix _ h), c, ?_⟩
-    have haz : a = 0 := by
-      by_contra ha
-      obtain ⟨c', hc'⟩ := hB h
-      exact xP_wP_ne a c c' ha hc'
-    simp [haz]
-  have h2 := h1.trans (Semilin.card_inS_line_le σ m₁₁ m₁₂ m₂₁ m₂₂ hv₀)
-  calc Nat.card B ^ 2 ≤ Nat.card (Semilin.FixSet σ) ^ 2 := Nat.pow_le_pow_left h2 2
-    _ ≤ Nat.card F := Semilin.card_fixSet_sq_le σ hσ
-
 theorem card_V2 [Finite F] : Nat.card (V2 : Subgroup (projectiveSL 3 F)) = Nat.card F ^ 2 :=
   card_V1_eq_card_V2.symm.trans card_V1
-
-theorem card_Wg : Nat.card (Wg : Subgroup (projectiveSL 3 F)) = Nat.card F := by
-  have e : F ≃ (Wg : Subgroup (projectiveSL 3 F)) :=
-    Equiv.ofBijective (fun c => ⟨wP c, c, rfl⟩)
-      ⟨fun p q h => wP_injective (congrArg Subtype.val h), fun g => by
-        obtain ⟨c, hg⟩ := mem_Wg.mp g.2
-        exact ⟨c, Subtype.ext hg.symm⟩⟩
-  exact (Nat.card_congr e).symm
-
-omit [CharP F 2] in
-theorem autField_pow_eq_one {f : ℕ} (hf : 1 ≤ f) (hF : Nat.card F = 2 ^ f) (σ : F ≃+* F) :
-    σ ^ f = 1 := by
-  obtain ⟨-, -, -, -, hcard, -⟩ :=
-    CFSG.LocalAnalysis.ComponentInitial.finite_field_automorphism_fixed_field_cardinality
-      Nat.prime_two hf hF
-  rw [← hcard]
-  exact pow_card_eq_one'
 
 omit [CharP F 2] in
 theorem pow_mem_linearAut {n : ℕ} (hn : ∀ σ : F ≃+* F, σ ^ n = 1)

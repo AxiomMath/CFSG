@@ -2,6 +2,7 @@ module
 
 public import CFSG.Walter.Bender1970.S2.OddCentralizer
 public import CFSG.Walter.Bender1970.S2.Transport
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -26,7 +27,7 @@ theorem fittingSubgroupOf_map_subtype (H : Subgroup G) (C : Subgroup H) :
     _ = ((CFSG.fittingSubgroup C).map e.toMonoidHom).map D.subtype := by
         rw [hcomp, Subgroup.map_map]
     _ = CFSG.fittingSubgroupOf D := by
-        rw [map_fittingSubgroup_of_mulEquiv' e]
+        rw [GorensteinWalter.map_fittingSubgroup_of_mulEquiv e]
         rfl
 
 omit [Finite G] in
@@ -120,9 +121,9 @@ theorem bender1970_2_5_subgroup
       exact congrArg Subtype.val (h ⟨x, hEH.1 hx⟩ (show (⟨x, hEH.1 hx⟩ : H) ∈ E' from hx))
     · intro h x hx
       exact Subtype.ext (h x hx)
-  refine ⟨hUN, normal_centralizer_subgroupOf hUN, fun {_} => ?_, fun h => ?_⟩
+  refine ⟨hUN, off_normal_centralizer hUN, fun {_} => ?_, fun h => ?_⟩
   · have : ((Subgroup.centralizer (E' : Set H)).subgroupOf U').Normal :=
-      normal_centralizer_subgroupOf hN'
+      off_normal_centralizer hN'
     have hcyc : IsCyclic (U' ⧸ (Subgroup.centralizer (E' : Set H)).subgroupOf U') := hcyc'
     let eU : U' ≃* U := (U'.equivMapOfInjective H.subtype H.subtype_injective).trans
       (MulEquiv.subgroupCongr hUU')

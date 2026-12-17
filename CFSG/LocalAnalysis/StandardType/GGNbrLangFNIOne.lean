@@ -24,8 +24,7 @@ public import CFSG.LocalAnalysis.GLTheoremA.S12.Bridge
 public import CFSG.LocalAnalysis.GLTheoremA.S12.Prop123
 public import CFSG.LocalAnalysis.GLTheoremA.Sec5Setup
 public import CFSG.LocalAnalysis.GLTheoremB.Lemma911Proof
-public import CFSG.LocalAnalysis.SignalizerFunctor
-public import CFSG.SignalizerFunctorTheorem.Nonsolvable.SolComponent
+public import CFSG.SignalizerFunctorTheorem.Nonsolvable.SolComponent.McBride
 
 public section
 
@@ -112,7 +111,7 @@ theorem largeEvenMarking_not_induces_of_not_inner {X : Type} [Group X]
   have hstd : CFSG.StandardType.centerQuotAut X f ∈
       CFSG.ComponentClassification.OuterAutomorphisms.inner
         (X ⧸ Subgroup.center X) := by
-    refine (CFSG.ComponentClassification.OuterAutomorphisms.congr_mem_inner_iff θ
+    refine (HardMathSupport.Dickson.Sec6.I923.congr_mem_inner_iff_of_equiv θ
       (CFSG.StandardType.centerQuotAut X f)).mp ?_
     simpa [kgInducedAut] using hkg
   have hcenter : CFSG.StandardType.centerQuotAut X f =
@@ -131,7 +130,7 @@ theorem kgFieldRestriction_of_oneMarking {J : Type} [Group J] (f' : MulAut J)
     (h : LargeEvenMarking J fun _ _ _ I _ θ =>
       ¬ ∃ φ ∈ Subgroup.closure I, LargeEvenInduces θ (fun j k : J => k = f' j) φ) :
     GGMarkingAll (K := J) fun _ _ _ I _ θ => kgInducedAut θ f' ∉ I := by
-  refine ggMarkingAll_mono (fun lab R _ I F θ hnot hmem => hnot ⟨kgInducedAut θ f',
+  refine NbrLangTypeA.ggMarkingAll_mono (fun lab R _ I F θ hnot hmem => hnot ⟨kgInducedAut θ f',
     Subgroup.subset_closure hmem, kgInducedAut_induces θ f'⟩)
     (SCFourCover.ggMarkingAll_not_induces ggRawInnFieldInput_holds
       (ggRawInndiagIsoInput_of_rest (ggRawInndiagIsoRestInput_of_round5 ggRawInndiagIsoRound5_holds)) h)

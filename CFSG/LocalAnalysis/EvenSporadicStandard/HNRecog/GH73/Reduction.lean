@@ -10,25 +10,13 @@ public section
 
 namespace CFSG.EvenSporadicStandard.HNRecog.GH73
 
-private theorem isElemAbelian_of_sq {X : Type} [Group X] {E : Subgroup X}
-    (hE : ∀ x ∈ E, x ^ 2 = 1) : CFSG.Open.IsElemAbelian 2 E := by
-  refine ⟨⟨⟨fun a b => ?_⟩⟩, fun x hx => hE x hx⟩
-  apply Subtype.ext
-  have ha : (a : X) * a = 1 := by rw [← pow_two]; exact hE a a.2
-  have hb : (b : X) * b = 1 := by rw [← pow_two]; exact hE b b.2
-  have hab : ((a : X) * b) * (a * b) = 1 := by
-    rw [← pow_two]; exact hE (a * b) (mul_mem a.2 b.2)
-  have h1 : ((a : X) * b)⁻¹ = (a : X) * b := inv_eq_of_mul_eq_one_right hab
-  rw [mul_inv_rev, inv_eq_of_mul_eq_one_right ha, inv_eq_of_mul_eq_one_right hb] at h1
-  exact h1.symm
-
 theorem three_le_twoRank_of_e16 {X : Type} [Group X] [Finite X]
     (h : ∃ E : Subgroup X, Nat.card E = 16 ∧ ∀ x ∈ E, x ^ 2 = 1) :
     3 ≤ CFSG.Open.twoRank X := by
   obtain ⟨E, hEcard, hEsq⟩ := h
   have h4 : 4 ≤ CFSG.Open.twoRank X := by
     unfold CFSG.Open.twoRank CFSG.Open.pRank
-    refine le_csSup ⟨Nat.card X, ?_⟩ ⟨E, le_top, isElemAbelian_of_sq hEsq, ?_⟩
+    refine le_csSup ⟨Nat.card X, ?_⟩ ⟨E, le_top, Quasithin.H13.Lem3331.isElemAbelian_of_sq_eq_one hEsq, ?_⟩
     · rintro k ⟨F, -, -, hF⟩
       have h1 : 2 ^ k ≤ Nat.card X := by
         rw [← hF]

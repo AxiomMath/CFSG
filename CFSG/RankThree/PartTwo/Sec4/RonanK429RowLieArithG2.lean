@@ -1,25 +1,11 @@
 module
 
 public import CFSG.Open.Defs
+import CFSG.Mathlib.Algebra.Ring.Parity
 
 public section
 
 namespace CFSG.RankThree.PartTwo.Sec4.RonanK429Lie
-
-private theorem g2Arith_two_pow_eq {a b X Y : ℕ} (hX : Odd X) (hY : Odd Y)
-    (h : 2 ^ a * X = 2 ^ b * Y) : a = b := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have hX0 : X ≠ 0 := by obtain ⟨k, hk⟩ := hX; omega
-  have hY0 : Y ≠ 0 := by obtain ⟨k, hk⟩ := hY; omega
-  have hX2 : ¬ 2 ∣ X := by obtain ⟨k, hk⟩ := hX; omega
-  have hY2 : ¬ 2 ∣ Y := by obtain ⟨k, hk⟩ := hY; omega
-  have h1 := congrArg (multiplicity 2) h
-  rw [Nat.multiplicity_mul (pow_ne_zero a (by norm_num : (2 : ℕ) ≠ 0)) hX0,
-    Nat.multiplicity_mul (pow_ne_zero b (by norm_num : (2 : ℕ) ≠ 0)) hY0,
-    Nat.multiplicity_prime_pow, Nat.multiplicity_prime_pow,
-    multiplicity_eq_zero_of_not_dvd hX2,
-    multiplicity_eq_zero_of_not_dvd hY2] at h1
-  omega
 
 private theorem g2Arith_U_odd {m : ℕ} (hm : 2 ≤ m) :
     Odd (((2 ^ m) ^ 6 - 1) * ((2 ^ m) ^ 2 - 1) * 3) := by
@@ -33,19 +19,6 @@ private theorem g2Arith_U_odd {m : ℕ} (hm : 2 ≤ m) :
   have o2 : Odd ((2 ^ m) ^ 2 - 1) := Nat.odd_iff.mpr (by omega)
   exact Nat.odd_mul.mpr ⟨Nat.odd_mul.mpr ⟨o6, o2⟩, Nat.odd_iff.mpr (by norm_num)⟩
 
-private theorem g2Arith_V_odd {e : ℕ} (he : 1 ≤ e) :
-    Odd (((2 ^ e) ^ 2 - 1) * ((2 ^ e) ^ 3 - 1)) ∧
-      Odd (((2 ^ e) ^ 2 - 1) * ((2 ^ e) ^ 3 + 1)) := by
-  have hE : 2 ∣ 2 ^ e := dvd_pow_self 2 (by omega)
-  have hE2 : 2 ∣ (2 ^ e) ^ 2 := dvd_pow hE (by norm_num)
-  have hE3 : 2 ∣ (2 ^ e) ^ 3 := dvd_pow hE (by norm_num)
-  have hpos2 : 0 < (2 ^ e) ^ 2 := by positivity
-  have hpos3 : 0 < (2 ^ e) ^ 3 := by positivity
-  have o2 : Odd ((2 ^ e) ^ 2 - 1) := Nat.odd_iff.mpr (by omega)
-  have o3 : Odd ((2 ^ e) ^ 3 - 1) := Nat.odd_iff.mpr (by omega)
-  have o3' : Odd ((2 ^ e) ^ 3 + 1) := Nat.odd_iff.mpr (by omega)
-  exact ⟨Nat.odd_mul.mpr ⟨o2, o3⟩, Nat.odd_mul.mpr ⟨o2, o3'⟩⟩
-
 private theorem g2Arith_two_exp {m e V : ℕ} (hm : 2 ≤ m) (hV : Odd V)
     (h : (2 ^ m) ^ 6 * ((2 ^ m) ^ 6 - 1) * ((2 ^ m) ^ 2 - 1) * 3 = (2 ^ e) ^ 3 * V) :
     e = 2 * m := by
@@ -55,7 +28,7 @@ private theorem g2Arith_two_exp {m e V : ℕ} (hm : 2 ≤ m) (hV : Odd V)
     calc (2 ^ m) ^ 6 * (((2 ^ m) ^ 6 - 1) * ((2 ^ m) ^ 2 - 1) * 3)
         = (2 ^ m) ^ 6 * ((2 ^ m) ^ 6 - 1) * ((2 ^ m) ^ 2 - 1) * 3 := by ring
       _ = (2 ^ e) ^ 3 * V := h
-  have h6m : 6 * m = 3 * e := g2Arith_two_pow_eq (g2Arith_U_odd hm) hV key
+  have h6m : 6 * m = 3 * e := eq_of_pow_mul_odd (g2Arith_U_odd hm) hV key
   omega
 
 private theorem g2Arith_D {q : ℕ} (hq : 4 ≤ q) : ∃ D, 15 ≤ D ∧ q ^ 2 = D + 1 := by
@@ -210,7 +183,7 @@ theorem g2_mul_three_ne_L3 {m p e : ℕ} (hm : 2 ≤ m) (hp : p.Prime) (hp3 : p 
   have hq4 : 4 ≤ 2 ^ m := le_trans (by norm_num) (Nat.pow_le_pow_right (by norm_num) hm)
   by_cases hp2 : p = 2
   · subst hp2
-    have he2 : e = 2 * m := g2Arith_two_exp hm (g2Arith_V_odd he).1 h
+    have he2 : e = 2 * m := g2Arith_two_exp hm (odd_sl3_part he).1 h
     subst he2
     rw [show (2 : ℕ) ^ (2 * m) = (2 ^ m) ^ 2 by ring] at h
     exact g2Arith_pure_L3 hq4 h
@@ -228,7 +201,7 @@ theorem g2_mul_three_ne_U3 {m p e : ℕ} (hm : 2 ≤ m) (hp : p.Prime) (hp3 : p 
   have hq4 : 4 ≤ 2 ^ m := le_trans (by norm_num) (Nat.pow_le_pow_right (by norm_num) hm)
   by_cases hp2 : p = 2
   · subst hp2
-    have he2 : e = 2 * m := g2Arith_two_exp hm (g2Arith_V_odd he).2 h
+    have he2 : e = 2 * m := g2Arith_two_exp hm (odd_sl3_part he).2 h
     subst he2
     rw [show (2 : ℕ) ^ (2 * m) = (2 ^ m) ^ 2 by ring] at h
     exact g2Arith_pure_U3 hq4 h

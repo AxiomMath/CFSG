@@ -3,6 +3,8 @@ module
 public import CFSG.GH74.GLS.Stage2.Signalizer.Ivk8Gen
 public import CFSG.GH74.GLS.Stage2.Signalizer.Ivk8L1Perm
 public import CFSG.GH74.Uniqueness.SU.SU13TA1Invol
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -10,16 +12,6 @@ namespace CFSG.GH74.GLS.Stage2.Signalizer.Ivk8.L1
 
 open Subgroup CFSG CFSG.GH74 CFSG.GH74.GLS CFSG.GH74.Uniqueness.SU.SU13.TA Equiv Equiv.Perm
   CFSG.GH74.GLS.Stage2.Bender.Thm2.IVK812
-
-theorem pPrimeCore_two_eq_bot {P : Type*} [Group P] [Finite P] (h : IsPGroup 2 P) :
-    pPrimeCore 2 P = ⊥ := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have hcop := pPrimeCore_coprime_card (p := 2) (G := P)
-  obtain ⟨k, hk⟩ := h.exists_card_eq
-  have hd : Nat.card ↥(pPrimeCore 2 P) ∣ 2 ^ k := hk ▸ Subgroup.card_subgroup_dvd_card _
-  have h1 : Nat.card ↥(pPrimeCore 2 P) = 1 :=
-    Nat.Coprime.eq_one_of_dvd (hcop.symm.pow_right k) hd
-  exact Subgroup.card_eq_one.mp h1
 
 theorem exists_sylow_iso {R P : Type*} [Group R] [Finite R] [Group P] [Finite P]
     (hP : IsPGroup 2 P) (e : P ≃* (R ⧸ pPrimeCore 2 R)) :
@@ -35,7 +27,7 @@ theorem exists_sylow_iso {R P : Type*} [Group R] [Finite R] [Group P] [Finite P]
     rw [Subgroup.card_eq_card_quotient_mul_card_subgroup O, hQ]
   have hTcard : Nat.card ↥(T : Subgroup R) = 2 ^ k := by
     rw [Sylow.card_eq_multiplicity, hR, Nat.factorization_mul (by positivity)
-      (Nat.card_pos).ne', Finsupp.add_apply, Nat.Prime.factorization_pow Nat.prime_two,
+      (Nat.card_pos).ne', add_apply, Nat.Prime.factorization_pow Nat.prime_two,
       Nat.factorization_eq_zero_of_not_dvd]
     · simp
     · intro hd
@@ -75,7 +67,7 @@ theorem zb_comm (hfr : AFrame A zb Sb Vb) : ∀ s ∈ Sb, s * zb = zb * s := by
       simpa using this
     have := hfr.card
     omega
-  obtain ⟨w, -, hwc, hw2⟩ := Gen.exists_involution_center_of_normal hP hne
+  obtain ⟨w, -, hwc, hw2⟩ := ComponentClassification.GSThmB.A10T.exists_involution_inf_center hP hne
   have hwcomm : ∀ s ∈ Sb, s * ((w : ↥Sb) : A) = ((w : ↥Sb) : A) * s := fun s hs =>
     congrArg Subtype.val (Subgroup.mem_center_iff.mp hwc ⟨s, hs⟩)
   have hwz : ((w : ↥Sb) : A) = zb :=
@@ -90,15 +82,11 @@ section Model2
 
 variable {A : Type} [Group A] [Finite A] {zb : A} {Sb Vb : Subgroup A}
 
-theorem card_alt_ten : Nat.card (alternatingGroup (Fin 10)) = 1814400 := by
-  rw [Nat.card_eq_fintype_card, card_alternatingGroup]
-  simp [Fintype.card_fin, Nat.factorial]
-
 theorem two_adic_alt (n : ℕ) (hn : n = 10 ∨ n = 11) :
     (Nat.card (alternatingGroup (Fin n))).factorization 2 = 7 := by
   rcases hn with rfl | rfl
   · rw [card_alt_ten, show (1814400 : ℕ) = 2 ^ 7 * 14175 by norm_num,
-      Nat.factorization_mul (by norm_num) (by norm_num), Finsupp.add_apply,
+      Nat.factorization_mul (by norm_num) (by norm_num), add_apply,
       Nat.Prime.factorization_pow Nat.prime_two,
       Nat.factorization_eq_zero_of_not_dvd (by norm_num)]
     simp
@@ -138,7 +126,7 @@ theorem exists_sb_hom (hfr : AFrame A zb Sb Vb) :
   have hπ : TwoCover π :=
     ⟨eK.surjective.comp (QuotientGroup.mk'_surjective _), hker.le, by rw [hker]; exact hZ,
       hKq.1⟩
-  have hbot : pPrimeCore 2 ↥Sb = ⊥ := pPrimeCore_two_eq_bot hP
+  have hbot : pPrimeCore 2 ↥Sb = ⊥ := ComponentClassification.GrSLit.pPrimeCore_eq_bot_of_isPGroup hP
   let e' : ↥Sb ≃* (↥R' ⧸ pPrimeCore 2 ↥R') :=
     (QuotientGroup.quotientBot.symm.trans (QuotientGroup.quotientMulEquivOfEq hbot.symm)).trans e
   obtain ⟨T, hTp, ⟨φ⟩⟩ := exists_sylow_iso hP e'
@@ -312,7 +300,7 @@ theorem exists_elemAbelian_sb (hfr : AFrame A zb Sb Vb) :
   have hne : S.Nonempty := by
     by_contra h
     rw [Set.not_nonempty_iff_eq_empty] at h
-    rw [h, csSup_empty] at hr
+    rw [h, sSup_empty] at hr
     simp at hr
   have hbdd : BddAbove S := by
     refine ⟨8, fun r hr' => ?_⟩

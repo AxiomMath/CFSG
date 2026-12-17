@@ -5,6 +5,7 @@ public import Certificates.Kernel.BabyMonster.CTIB.CosetQCount
 public import Certificates.Kernel.BabyMonster.CTIB.CosetQ6
 public import Certificates.Kernel.BabyMonster.CTIB.CosetQ8
 public import Certificates.Kernel.BabyMonster.CTIB.CosetQ10
+import CFSG.Shared.Certificates.Kernel.BabyMonster.CTIB.CosetQStep
 
 public section
 

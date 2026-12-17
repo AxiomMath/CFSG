@@ -2,6 +2,9 @@ module
 
 public import CFSG.LocalAnalysis.EvenBN.Tits.Prelim.SecTwoTwoGroup
 public import CFSG.ClassicalInvolution.QuaternionStructure.OddCoreQuotient
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Shared.GroupTheory.PCore.Defs_2
+import CFSG.Shared.Open.StandardComponentRecognitionMilestoneDefs
 
 public section
 
@@ -11,22 +14,9 @@ open Subgroup CFSG.Open
 
 variable {X : Type*} [Group X] [Finite X]
 
-theorem secTwo_odd_card_oddCore : Odd (Nat.card (standardComponentOddCore X)) :=
-  CFSG.ClassicalInvolution.QuaternionStructure.odd_natCard_oddCore X
-
 theorem secTwo_oddCore_quotient :
     standardComponentOddCore (X ⧸ standardComponentOddCore X) = ⊥ :=
   CFSG.ClassicalInvolution.QuaternionStructure.oddCore_quotient_oddCore_eq_bot X
-
-omit [Finite X] in
-theorem secTwo_eq_one_of_sq {K : Subgroup X} (hK : Odd (Nat.card K)) {g : X} (hg : g ∈ K)
-    (hg2 : g ^ 2 = 1) : g = 1 := by
-  have h1 : orderOf g ∣ 2 := orderOf_dvd_of_pow_eq_one hg2
-  have h2 : orderOf g ∣ Nat.card K := by
-    rw [← Subgroup.orderOf_mk g hg]; exact orderOf_dvd_natCard _
-  rcases (Nat.dvd_prime Nat.prime_two).mp h1 with h3 | h3
-  · exact orderOf_eq_one_iff.mp h3
-  · exfalso; rw [h3] at h2; exact (Nat.not_even_iff_odd.mpr hK) (even_iff_two_dvd.mpr h2)
 
 omit [Finite X] in
 theorem secTwo_exists_mem_centralizer {K : Subgroup X} [K.Normal] (hK : Odd (Nat.card K))
@@ -68,7 +58,7 @@ theorem SecTwoHyp.quotient {t u : X} (h : SecTwoHyp X t u) :
     SecTwoHyp (X ⧸ standardComponentOddCore X) (QuotientGroup.mk t) (QuotientGroup.mk u) := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   set K := standardComponentOddCore X with hKdef
-  have hK : Odd (Nat.card K) := secTwo_odd_card_oddCore
+  have hK : Odd (Nat.card K) := ComponentClassification.GMS78.odd_card_standardComponentOddCore'
   set π : X →* X ⧸ K := QuotientGroup.mk' K with hπ
   have hπK : ∀ a : X, π a = 1 ↔ a ∈ K := fun a => QuotientGroup.eq_one_iff a
   have hinv1 : ∀ a : X, a ^ 2 = 1 → π a = 1 → a = 1 := fun a ha2 ha =>
@@ -159,7 +149,7 @@ theorem SecTwoHyp.quotient {t u : X} (h : SecTwoHyp X t u) :
         rw [hc] at hK
         exact (Nat.odd_mul.mp hK).1
       rw [← hk, Nat.factorization_mul (Nat.card_pos.ne') (Nat.card_pos.ne'),
-        Finsupp.add_apply, Nat.factorization_eq_zero_of_not_dvd
+        add_apply, Nat.factorization_eq_zero_of_not_dvd
           (fun h2 => (Nat.not_even_iff_odd.mpr hker) (even_iff_two_dvd.mpr h2)), zero_add]
     refine ⟨?_, ?_, ?_⟩
     · change secTwoR (π t) (π u) ≤ centralizer ({π t} : Set (X ⧸ K))

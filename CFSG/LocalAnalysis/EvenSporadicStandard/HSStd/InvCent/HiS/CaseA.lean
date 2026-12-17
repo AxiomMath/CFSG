@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HSStd.InvCent.OddInner
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement_6
 
 public section
 

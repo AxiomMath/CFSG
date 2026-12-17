@@ -2,6 +2,10 @@ module
 
 public import CFSG.LargeExtraspecial.S14C13B2Rank
 public import CFSG.LargeExtraspecial.S14C13B2Flag
+import CFSG.Mathlib.FieldTheory.Finite.Basic
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Mathlib.LinearAlgebra.Dimension.Localization_3
+import CFSG.Shared.Mathlib.LinearAlgebra.FreeModule.StrongRankCondition
 
 public section
 
@@ -30,7 +34,7 @@ theorem mul_self_eq_one_of_finrank_commSpace_eq_one {e : M ≃ₗ[ZMod 2] M}
     rw [← two_smul (ZMod 2), show (2 : ZMod 2) = 0 from rfl, zero_smul]
   have hcc : e c = c := by
     obtain ⟨a, ha⟩ := hspan _ (sub_mem_commSpace e c)
-    rcases zmod2_eq_zero_or_eq_one a with rfl | rfl
+    rcases A2Mod.zmodTwo_eq_zero_or_one a with rfl | rfl
     · rw [zero_smul] at ha
       exact (sub_eq_zero.mp ha.symm)
     · exfalso
@@ -80,8 +84,8 @@ theorem exists_singular_mem_commSpace {g : V ≃ₗ[ZMod 2] V} (hg : g ∈ omega
   refine ⟨x + y, Submodule.add_mem _ x.2 y.2, fun h => hxy (Subtype.ext ?_), ?_⟩
   · have := congrArg (fun v => v + (y : V)) h
     simpa [add_assoc, ← two_smul (ZMod 2) (y : V), show (2 : ZMod 2) = 0 from rfl] using this
-  · rw [QuadraticMap.map_add q x y, hpol, zmod2_eq_one_of_ne_zero hqx,
-      zmod2_eq_one_of_ne_zero hqy]
+  · rw [QuadraticMap.map_add q x y, hpol, zmod_two_eq_one hqx,
+      zmod_two_eq_one hqy]
     rfl
 
 omit [FiniteDimensional (ZMod 2) M] in
@@ -235,7 +239,7 @@ theorem finrank_commSpace_ne_one (hdim : finrank (ZMod 2) V = 8)
     have := two_mul_finrank_le_of_polar_eq_zero hq hF₂ inf_le_right (fun x hx y hy => by
       rw [polar, hall _ (Submodule.add_mem _ hx hy), hall x hx, hall y hy]; rfl)
     omega
-  have hu1' : q u = 1 := zmod2_eq_one_of_ne_zero hu1
+  have hu1' : q u = 1 := zmod_two_eq_one hu1
   obtain ⟨huy, huF⟩ := hu
   have hp₁u : polar q p₁ u = 0 := (mem_perp_sup_span_pair.mp huF).2.2
   have hcL := eichler_mem_pointRadical hp₁ hp₁u

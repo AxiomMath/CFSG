@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.I1431ChevTwoOutBase
 public import CFSG.HardMathSupport.Dickson.Sec6.Up34Chev2Aux.OutSp
+import CFSG.Shared.RankThree.PartOne.S11d.OutLinear
 
 public section
 
@@ -56,7 +57,7 @@ theorem u42Layer_fieldAut_psp_two_eight {K : Type} [Field K] [Finite K] (hK : Na
     rw [hcardS] at hprime
     exact absurd hprime (by norm_num)
   refine u42Layer_of_simple_commutator _ S (by rw [hD]) hs hnab fun hT => ?_
-  have := CFSG.LocalAnalysis.GLTheoremA.I1431Z.card_eq_of_u4two hT
+  have := CatB.U48.card_of_isU4two hT
   rw [hcardS] at this
   exact absurd this (by norm_num)
 
@@ -130,7 +131,7 @@ theorem u42Out_B : U42OuterAt FamB := by
     have hninn : ¬ IsInnerAut (MulAut.congr e0 α) := fun h =>
       hα ((mem_innAutDerived_congr e0).mp (inner_le_innAutDerived _ h))
     obtain ⟨γ, σ, hσ, hψγ⟩ :=
-      CFSG.HardMathSupport.Dickson.Sec6.Up34Chev2.psp_field_descent hr2 Nat.prime_two hadm.2.1 hK
+      HardMathSupport.Dickson.Sec6.OutSpOrth.psp_field_descent hr2 Nat.prime_two hadm.2.1 hK
         hψ3 hninn
     have h1 : U42Layer (MulAut.congr e0 α) False := by
       rw [hψγ]

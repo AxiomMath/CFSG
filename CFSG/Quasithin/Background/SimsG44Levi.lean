@@ -10,19 +10,13 @@ namespace CFSG.Quasithin.SimsG4
 open Matrix CFSG.RankThree.PartOne.KCRootAxis CFSG.ComponentClassification.UnbalancedCatalog.SpChain
   CFSG.QuasithinUnique.Setup.X7b
 
-theorem two_dvd_natCard (F : Type) [Field F] [Finite F] [CharP F 2] : 2 ∣ Nat.card F := by
-  have := Fintype.ofFinite F
-  obtain ⟨n, -, hn⟩ := FiniteField.card F 2
-  rw [Nat.card_eq_fintype_card, hn]
-  exact dvd_pow_self 2 n.pos.ne'
-
 theorem pCore_sl2_charTwo (F : Type) [Field F] [Finite F] [CharP F 2] :
     CFSG.pCore 2 (SL₂ F) = ⊥ := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   set N := CFSG.pCore 2 (SL₂ F) with hNdef
   have hN : IsPGroup 2 N := CFSG.pCore_isPGroup
   have hNn : N.Normal := CFSG.pCore_normal
-  have hcard : 2 ∣ Nat.card F := two_dvd_natCard F
+  have hcard : 2 ∣ Nat.card F := RankThree.GF2n.Stroth80.endgJ_two_dvd_card F
   have hdvd : 2 ∣ Nat.card (Fin 2 → F) := by
     rw [Nat.card_fun]
     exact hcard.trans (dvd_pow_self _ (by simp))

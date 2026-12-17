@@ -19,10 +19,10 @@ variable {V : Type} [CommGroup V]
 theorem swap_conj_three {n : ℕ} {g : Equiv.Perm (Fin n)} (hg : g.IsThreeCycle) {a b c : Fin n}
     (hab : a ≠ b) (hac : a ≠ c) (hbc : b ≠ c) (h1 : g a = b) (h2 : g b = c) (h3 : g c = a) :
     Equiv.swap a b * g * (Equiv.swap a b)⁻¹ = g⁻¹ := by
-  have hsub : ({a, b, c} : Finset (Fin n)) ⊆ g.support := by
+  have hsub : ({a, b, c} : Finset (Fin n)) ⊆ g.supportFinset := by
     intro z hz
     simp only [Finset.mem_insert, Finset.mem_singleton] at hz
-    rw [Equiv.Perm.mem_support]
+    rw [Equiv.Perm.mem_supportFinset_iff]
     rcases hz with rfl | rfl | rfl
     · rw [h1]; exact hab.symm
     · rw [h2]; exact hbc.symm
@@ -30,8 +30,8 @@ theorem swap_conj_three {n : ℕ} {g : Equiv.Perm (Fin n)} (hg : g.IsThreeCycle)
   have hcard : ({a, b, c} : Finset (Fin n)).card = 3 := by
     rw [Finset.card_eq_three]
     exact ⟨a, b, c, hab, hac, hbc, rfl⟩
-  have hsupp : ({a, b, c} : Finset (Fin n)) = g.support :=
-    Finset.eq_of_subset_of_card_le hsub (by rw [hcard, hg.card_support])
+  have hsupp : ({a, b, c} : Finset (Fin n)) = g.supportFinset :=
+    Finset.eq_of_subset_of_card_le hsub (by rw [hcard, hg.card_supportFinset])
   refine Equiv.ext fun z => ?_
   rw [Equiv.Perm.mul_apply, Equiv.Perm.mul_apply, Equiv.swap_inv]
   by_cases hza : z = a
@@ -46,10 +46,10 @@ theorem swap_conj_three {n : ℕ} {g : Equiv.Perm (Fin n)} (hg : g.IsThreeCycle)
   · subst hzc
     rw [Equiv.swap_apply_of_ne_of_ne hac.symm hbc.symm, h3, Equiv.swap_apply_left]
     exact ((Equiv.Perm.inv_eq_iff_eq).mpr h2.symm).symm
-  · have hz : z ∉ g.support := by
+  · have hz : z ∉ g.supportFinset := by
       rw [← hsupp]
       simp [hza, hzb, hzc]
-    have hgz : g z = z := Equiv.Perm.notMem_support.mp hz
+    have hgz : g z = z := Equiv.Perm.notMem_supportFinset_iff.mp hz
     rw [Equiv.swap_apply_of_ne_of_ne hza hzb, hgz, Equiv.swap_apply_of_ne_of_ne hza hzb]
     exact ((Equiv.Perm.inv_eq_iff_eq).mpr hgz.symm).symm
 

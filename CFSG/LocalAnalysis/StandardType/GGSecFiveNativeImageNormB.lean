@@ -6,6 +6,11 @@ import CFSG.LocalAnalysis.StandardType.GGSignedCoordFix
 import CFSG.LocalAnalysis.StandardType.GGSignedCoordRefl
 import CFSG.LocalAnalysis.StandardType.GGTBJTypeBFrameChange
 import CFSG.LocalAnalysis.StandardType.GGNsq2QuotNorm
+import CFSG.Mathlib.Combinatorics.Additive.FreimanHom
+import CFSG.Mathlib.Data.Fin.Basic
+import CFSG.Mathlib.Data.ZMod.Basic
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
+import CFSG.Shared.Mathlib.Combinatorics.Additive.FreimanHom
 
 public section
 
@@ -30,23 +35,6 @@ private theorem mem_bCoordinateBlock_fix {i0 : Fin n}
     (hr : r ∈ bCoordinateBlock n p i0) {f : Fin n → Multiplicative (ZMod p)}
     (hf : ∀ k, k ≠ i0 → f k = 1) : r f = f :=
   (forall_bCoordinateBlock_fix_iff hp hp2 i0 f).mpr hf r hr
-
-private theorem exists_ne_three {n : ℕ} (hn : 4 ≤ n) (a b c : Fin n) :
-    ∃ d : Fin n, d ≠ a ∧ d ≠ b ∧ d ≠ c := by
-  by_contra h
-  push Not at h
-  have hsub : (Finset.univ : Finset (Fin n)) ⊆ {a, b, c} := by
-    intro d _
-    by_cases hda : d = a
-    · simp [hda]
-    · by_cases hdb : d = b
-      · simp [hdb]
-      · have hdc : d = c := h d hda hdb
-        simp [hdc]
-  have h1 := Finset.card_le_card hsub
-  rw [Finset.card_univ, Fintype.card_fin] at h1
-  have h2 : ({a, b, c} : Finset (Fin n)).card ≤ 3 := Finset.card_le_three
-  omega
 
 private theorem map_conj_inv_le {V : Type*} [Group V] [Finite V]
     {W : Subgroup (MulAut V)} {u : MulAut V}
@@ -151,7 +139,7 @@ private theorem exists_mulSingle_of_normalizes_bCoordinateBlock {i0 : Fin n}
       intro h0
       rw [h0, zero_mul, neg_eq_zero] at hea
       exact coord_zero_ne_one hp hea.symm
-    have huc : toAdd (U c) = 0 := (coord_mul_eq_zero hp hec.symm).resolve_left he0
+    have huc : toAdd (U c) = 0 := (zmod_mul_eq_zero hp hec.symm).resolve_left he0
     obtain ⟨e', he'⟩ := hF2 (Pi.mulSingle c (ofAdd 1))
     have hec' := congrArg (fun f => toAdd (f c)) he'
     rw [hrδ, toAdd_pow_apply, huc, mul_zero, ite_eq_left rfl] at hec'
@@ -223,7 +211,7 @@ private theorem exists_mulSingle_of_normalizes_bCoordinateBlock {i0 : Fin n}
       have h1 : ε l₀ = -1 := hsupp l₀ hl₀
       rw [h0, hεi0] at h1
       have h2 : (2 : ZMod p) = 0 := by linear_combination h1
-      exact coord_two_ne_zero hp hp2 h2
+      exact two_ne_zero_zmod hp hp2 h2
     refine ⟨l₀, toAdd (U l₀), hl₀i0, hl₀, ?_⟩
     refine eq_of_toAdd_eq fun l => ?_
     rw [toAdd_mulSingle]
@@ -236,9 +224,9 @@ private theorem exists_mulSingle_of_normalizes_bCoordinateBlock {i0 : Fin n}
       have hel := congrArg (fun f => toAdd (f l)) he
       rw [hrδ, toAdd_pow_apply, hπ, ite_eq_left rfl, ite_eq_left rfl, hsupp l₀ hl₀] at hel₀
       rw [hrδ, toAdd_pow_apply, hπ, ite_eq_right hl, ite_eq_right hl, sub_zero] at hel
-      have he0 : (e : ZMod p) = 0 := (coord_mul_eq_zero hp hel.symm).resolve_right hul
+      have he0 : (e : ZMod p) = 0 := (zmod_mul_eq_zero hp hel.symm).resolve_right hul
       rw [he0, zero_mul] at hel₀
-      exact coord_two_ne_zero hp hp2 (by linear_combination -hel₀)
+      exact two_ne_zero_zmod hp hp2 (by linear_combination -hel₀)
 
 
 private theorem exists_mulSingle_axisVec_of_normalizes {i0 : Fin n}
@@ -306,7 +294,7 @@ private theorem exists_sign_mul_of_normalizes {i0 : Fin n}
       Equiv.swap_apply_left]
   rw [hc, hc', IsSignedPerm.apply_mulSingle hπ] at h1
   obtain ⟨-, hval⟩ := mulSingle_ofAdd_eq_iff (x := ε j * c) (y := c')
-    (coord_mul_ne_zero hp (coord_sign_ne_zero hp (hsign j)) hcc) h1
+    (RankThree.PartOne.KFR4.Signs.zmod_mul_ne_zero hp (coord_sign_ne_zero hp (hsign j)) hcc) h1
   exact ⟨ε j, hsign j, hval.symm⟩
 
 private theorem diagAut_mem_bCoordinateBlock_of_fix {i0 : Fin n} {ε : Fin n → ZMod p}
@@ -880,14 +868,6 @@ theorem exists_sgnAut_eq_congr_liftBs {G : Type} [Group G] {Bs : Subgroup G} {n 
     exists_eq_sgnAut_of_mem_bCoordinateBlock_of_commute_conj hp hp2 hn ht hrefl hcomm
   exact ⟨i, hi0, by simpa [hLdef] using hi⟩
 
-private theorem eq_one_of_sgnAut_fix {n p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2)
-    {i : Fin n} {v : Fin n → Multiplicative (ZMod p)}
-    (h : SpCoord.sgnAut i v = v) : v i = 1 := by
-  have h1 := congrArg (fun g : Fin n → Multiplicative (ZMod p) => toAdd (g i)) h
-  rw [SpCoord.sgnAut_apply, Function.update_self, toAdd_inv] at h1
-  have hz : toAdd (v i) = 0 := SpCoord.coord_eq_zero_of_eq_neg hp hp2 h1.symm
-  exact toAdd.injective (by simpa using hz)
-
 theorem exists_axisEquiv_coord_eq_one_of_bCoordinateBlock_eq
     {G : Type} [Group G] {Bs : Subgroup G} {n p r : ℕ}
     (hp : p.Prime) (hp2 : p ≠ 2) (hn : 4 ≤ n) (hrn : r + 1 = n)
@@ -938,7 +918,7 @@ theorem exists_axisEquiv_coord_eq_one_of_bCoordinateBlock_eq
       _ ↔ eta (TypeBDatum.liftBs Θ (SpCoord.sgnAut a) (Θ (v, c))) =
           eta (Θ (v, c)) := ⟨fun h => congrArg eta h, fun h => eta.injective h⟩
       _ ↔ SpCoord.sgnAut (idx a) (eta (Θ (v, c))) = eta (Θ (v, c)) := by
-        rw [← hidx a, congr_apply_tau]
+        rw [← hidx a, CFSG.mulAut_congr_apply_apply]
       _ ↔ eta (Θ (v, c)) (idx a) = 1 := hfix (idx a) (eta (Θ (v, c)))
 
   let idx' : Fin r → {i : Fin n // i ≠ i0} := fun a => ⟨idx a, hidx0 a⟩
@@ -1003,7 +983,7 @@ theorem exists_one_active_of_bCoordinateBlock_eq {G : Type} [Group G] {Bs : Subg
       have hfix_img : (MulAut.congr eta).toMonoidHom (TypeBDatum.liftBs Θ u) (eta y) =
           eta y := by
         change MulAut.congr eta (TypeBDatum.liftBs Θ u) (eta y) = eta y
-        rw [congr_apply_tau, hfix_native]
+        rw [CFSG.mulAut_congr_apply_apply, hfix_native]
       rw [← hvw, ← hvu]
       exact hfix_img
     exact hyj ((forall_bCoordinateBlock_fix_iff hp hp2 i0 (eta y)).mp hfixall j hj)
@@ -1026,7 +1006,7 @@ theorem exists_one_active_of_bCoordinateBlock_eq {G : Type} [Group G] {Bs : Subg
           rw [Function.update_self, hyd, inv_one]
         · rw [Function.update_of_ne hk]
       rw [← hi] at hfix_i
-      rw [congr_apply_tau] at hfix_i
+      rw [CFSG.mulAut_congr_apply_apply] at hfix_i
       have hlift : TypeBDatum.liftBs Θ (SpCoord.sgnAut a) y = y := eta.injective hfix_i
       rw [← hy] at hlift
       rw [TypeBDatum.liftBs_apply] at hlift

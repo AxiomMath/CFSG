@@ -33,7 +33,7 @@ theorem exists_E32_M24 :
   have hr5 : r = 5 := by rw [hr, hlen]
   subst r
   obtain ⟨E, hE, hc⟩ :=
-    CFSG.GH74.Uniqueness.SU.K.R3.exists_isElemAbelian_of_commuting_involutions x
+    RankThree.PartTwo.Sec21.Item21Early2Proof.elemAbelian_of_commuting_involutions x
       (fun i => by simpa [sq] using hsq i)
       (fun i j => hcomm i j)
       hker

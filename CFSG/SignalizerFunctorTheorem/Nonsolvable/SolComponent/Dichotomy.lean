@@ -10,20 +10,6 @@ namespace CFSG.SignalizerFunctorTheorem.Nonsolvable
 
 variable {G : Type*} [Group G]
 
-theorem commutator_le_of_le_normalizer {K S : Subgroup G}
-    (h : S ≤ Subgroup.normalizer (K : Set G)) : ⁅K, S⁆ ≤ K := by
-  refine Subgroup.commutator_le.mpr fun k hk s hs => ?_
-  have h1 : s * k⁻¹ * s⁻¹ ∈ K := (Subgroup.mem_normalizer_iff.mp (h hs) k⁻¹).mp (inv_mem hk)
-  have : ⁅k, s⁆ = k * (s * k⁻¹ * s⁻¹) := by rw [commutatorElement_def]; group
-  rw [this]
-  exact mul_mem hk h1
-
-theorem commutator_le_inf_of_le_normalizer {K S : Subgroup G}
-    (hSK : S ≤ Subgroup.normalizer (K : Set G)) (hKS : K ≤ Subgroup.normalizer (S : Set G)) :
-    ⁅K, S⁆ ≤ K ⊓ S :=
-  le_inf (commutator_le_of_le_normalizer hSK)
-    (by rw [Subgroup.commutator_comm]; exact commutator_le_of_le_normalizer hKS)
-
 theorem commutator_map_eq_bot_iff (K S : Subgroup G) :
     ⁅K.map (QuotientGroup.mk' (CFSG.solvableRadical G)),
         S.map (QuotientGroup.mk' (CFSG.solvableRadical G))⁆ = ⊥ ↔
@@ -103,7 +89,7 @@ theorem le_or_normalizes (hK : IsSolComponent K) {S : Subgroup G} (hS : S.IsSubn
   · right
     have hN := hK.le_normalizer_of_commutator_le h
     rw [map_subtype_solvableRadical_eq_inf hK.isSubnormal]
-    exact ⟨hN, le_inf (commutator_le_of_le_normalizer hN) h,
+    exact ⟨hN, le_inf (Quasithin.F112W.commutator_le_self_of_le_normalizer hN) h,
       le_inf inf_le_left (hK.inf_le_solvableRadical_of_commutator_le hS h)⟩
 
 theorem isSolvable_inf_of_commutator_le (hK : IsSolComponent K) {S : Subgroup G}

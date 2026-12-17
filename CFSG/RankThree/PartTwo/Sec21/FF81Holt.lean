@@ -7,6 +7,7 @@ import CFSG.ClassicalGroups.Symplectic.Simple
 import CFSG.Timmesfeld.Orders.ClassicalLinear
 import CFSG.Assembly.ComponentTypeDefs
 import CFSG.LocalAnalysis.RankTwoShapes.UnitaryFour.Bridge
+import CFSG.Shared.Timmesfeld.Orders.ClassicalLinear
 
 @[expose] public section
 
@@ -15,15 +16,6 @@ namespace CFSG.RankThree.PartTwo.Sec21.FF81
 open MulAction CFSG.Holt.H78 CFSG.Holt.General
 open CFSG.RankThree.PartTwo.Sec21.FF79
 open CFSG.Assembly.LowTwoRank (StatedClassicalModel StatedSp StatedProj)
-
-theorem card_of_model_sp6 {H : Type} [Group H] (h : StatedClassicalModel H .PSp 3 2 1) :
-    Nat.card H = 1451520 := by
-  obtain ⟨-, K, _, _, hK, ⟨e⟩⟩ := h
-  have := Fintype.ofFinite K
-  have : CharP K 2 := charP_of_card_eq_prime (by rw [← Nat.card_eq_fintype_card, hK]; rfl)
-  rw [Nat.card_congr e.toEquiv,
-    CFSG.Timmesfeld.ClassicalOrders.card_statedProj_statedSp_of_charTwo, hK]
-  decide
 
 theorem factorial_ne_2903040 (m : ℕ) : Nat.factorial m ≠ 2903040 := by
   intro h

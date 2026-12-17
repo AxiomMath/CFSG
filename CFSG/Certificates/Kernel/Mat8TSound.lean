@@ -2,6 +2,7 @@ module
 
 public import Certificates.Data.Kernel.Mat8T
 public import CFSG.Certificates.Kernel.Mat8CSound
+import CFSG.Init.Core
 
 public section
 
@@ -153,18 +154,10 @@ theorem stepT_rel (d m k : ℕ) (p q : NT ℕ × List ℕ × List ℕ) (y : ℕ)
     rw [memS_insS, memK_insK, h1' z]
   · exact ⟨h1', rfl⟩
 
-theorem foldR_rel' {α β γ : Type} (F : β → α → β) (G : γ → α → γ) (R : β → γ → Prop)
-    (h : ∀ p q x, R p q → R (F p x) (G q x)) :
-    ∀ (l : List α) (p : β) (q : γ), R p q → R (foldR F p l) (foldR G q l) := by
-  intro l
-  induction l with
-  | nil => intro p q hpq; exact hpq
-  | cons x l ih => intro p q hpq; exact ih _ _ (h p q x hpq)
-
 theorem layerT_rel (d m k : ℕ) (gens : List ℕ) (s t : NT ℕ) (acc fr : List ℕ)
     (h : ∀ z, memS d m s z = memK k t z) :
     TR d m k (layerS d m gens s acc fr) (layerT k gens t acc fr) :=
-  foldR_rel' _ _ (TR d m k) (fun p q x hpq => foldR_rel' _ _ (TR d m k)
+  CFSG.KC.Mat8C.foldR_rel2 _ _ (TR d m k) (fun p q x hpq => CFSG.KC.Mat8C.foldR_rel2 _ _ (TR d m k)
     (fun p q g hpq => stepT_rel d m k p q (mulP g x) hpq) gens p q hpq) fr _ _ ⟨h, rfl⟩
 
 theorem prodRec3B (g : NT ℕ → List ℕ → List ℕ → List ℕ × Bool) (p : NT ℕ × List ℕ × List ℕ) :
@@ -237,7 +230,7 @@ theorem stepT_same (k : ℕ) (p q : NT ℕ × List ℕ × List ℕ) (y : ℕ) (h
 
 theorem runT_same (k : ℕ) (gens C : List ℕ) (p q : NT ℕ × List ℕ × List ℕ) (h : SameT k p q) :
     SameT k (runT k gens p C) (runT k gens q C) :=
-  foldR_rel' _ _ (SameT k) (fun p q x hpq => foldR_rel' _ _ (SameT k)
+  CFSG.KC.Mat8C.foldR_rel2 _ _ (SameT k) (fun p q x hpq => CFSG.KC.Mat8C.foldR_rel2 _ _ (SameT k)
     (fun p q g hpq => stepT_same k p q (mulP g x) hpq) gens p q hpq) C p q h
 
 def InvT (k : ℕ) (p : NT ℕ × List ℕ × List ℕ) : Prop := ∀ z, memK k p.1 z = p.2.1.contains z

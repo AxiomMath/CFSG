@@ -17,8 +17,4 @@ open scoped Matrix
 
 def etaV (a : Fin 11 → ZMod 2) : J := (List.ofFn fun i => u i ^ (a i).val).prod
 
-theorem zmod_two_cases (c : ZMod 2) : c = 0 ∨ c = 1 := by
-  revert c
-  decide
-
 end CFSG.Sporadic.J4Schreier

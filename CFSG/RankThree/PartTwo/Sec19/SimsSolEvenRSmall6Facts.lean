@@ -2,6 +2,8 @@ module
 
 public import CFSG.RankThree.PartTwo.Sec19.SimsSolEvenRSmall6Perm
 public import CFSG.RankThree.PartTwo.Sec19.SimsSolEvenComb10
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Alternating_2
 
 public section
 
@@ -56,14 +58,6 @@ private theorem quad1_eq (π : Perm (Fin 6)) : quad1 π = π * quad1 1 * π⁻¹
     swap_apply_apply π 4 5]
   simp [mul_assoc]
 
-private theorem conj_sig1 (π : Perm (Fin 6)) : π⁻¹ * sig1 π * π = sig1 1 := by
-  rw [sig1_eq π]
-  group
-
-private theorem conj_sig2 (π : Perm (Fin 6)) : π⁻¹ * sig2 π * π = sig2 1 := by
-  rw [sig2_eq π]
-  group
-
 private theorem conj_esc1 (π : Perm (Fin 6)) : π⁻¹ * esc1 π * π = esc1 1 := by
   rw [esc1_eq π]
   group
@@ -90,11 +84,11 @@ theorem quad1_mem_alternatingGroup (π : Perm (Fin 6)) : quad1 π ∈ alternatin
   mem_alt_of_eq (quad1_eq π) (by rw [mem_alternatingGroup]; decide +kernel)
 
 theorem rot1_isThreeCycle (π : Perm (Fin 6)) : (rot1 π).IsThreeCycle := by
-  rw [← card_support_eq_three_iff, rot1_eq π, card_support_conj]
+  rw [← card_supportFinset_eq_three_iff, rot1_eq π, card_supportFinset_conj]
   decide +kernel
 
 theorem rot2_isThreeCycle (π : Perm (Fin 6)) : (rot2 π).IsThreeCycle := by
-  rw [← card_support_eq_three_iff, rot2_eq π, card_support_conj]
+  rw [← card_supportFinset_eq_three_iff, rot2_eq π, card_supportFinset_conj]
   decide +kernel
 
 private theorem fin_rot1_sig1 : rot1 1 * sig1 1 * (rot1 1)⁻¹ = esc1 1 := by decide +kernel
@@ -268,12 +262,6 @@ theorem quad1_pow_mul_eq_one (π : Perm (Fin 6)) {i j : ℕ} (hi : i < 4) (hj : 
   calc quad1 1 ^ i * sig2 1 ^ j = π⁻¹ * (π * (quad1 1 ^ i * sig2 1 ^ j) * π⁻¹) * π := by group
     _ = 1 := by rw [h]; group
 
-private theorem natCard_alt : Nat.card (alternatingGroup (Fin 6)) = 360 := by
-  have h := two_mul_nat_card_alternatingGroup (α := Fin 6)
-  rw [Nat.card_perm, Nat.card_eq_fintype_card (α := Fin 6), Fintype.card_fin] at h
-  have h6 : Nat.factorial 6 = 720 := rfl
-  omega
-
 private theorem natCard_cent1 (π : Perm (Fin 6)) : Nat.card (cent1 π) = 8 := by
   have hmem : ∀ p : Fin 4 × Fin 2,
       quad1 π ^ p.1.val * sig2 π ^ p.2.val ∈ alternatingGroup (Fin 6) := fun p =>
@@ -301,7 +289,7 @@ private theorem natCard_cent1 (π : Perm (Fin 6)) : Nat.card (cent1 π) = 8 := b
 
 theorem index_cent1 (π : Perm (Fin 6)) : (cent1 π).index = 45 := by
   have h := Subgroup.card_mul_index (cent1 π)
-  rw [natCard_cent1 π, natCard_alt] at h
+  rw [natCard_cent1 π, ComponentClassification.CatalogueSchreierAlternating.DegreeSix.card_alternating_six] at h
   omega
 
 private theorem barAct_inv_conj (π σ : Perm (Fin 6)) (w : permBar 6) :

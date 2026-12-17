@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.ComponentClassification.AschbacherTheorem5DeltaGlobalLRoot
 public import CFSG.LocalAnalysis.ComponentClassification.AschbacherTheorem5DeltaGlobalResidual
 public import CFSG.LocalAnalysis.ComponentClassification.AschbacherTheorem5DeltaGlobalWeakU
+import CFSG.Shared.LocalAnalysis.ComponentClassification.AschbacherTightEmbeddingData
 
 public section
 
@@ -48,11 +49,11 @@ theorem swap_conj_mem {a : Fin r} (d d'' : DeltaDatum D Abar a) {P : Subgroup G}
   refine ⟨?_, hconj, ?_⟩
   · rw [mem_rightConjugate_iff]
     simpa [mul_assoc] using hc
-  · rw [hconj, hS'', hU'', ← rightConjugate_sup]
+  · rw [hconj, hS'', hU'', ← AS81.rightConjugate_sup]
     constructor
     · intro h
       have h1 := AschbacherTheorem3.rightConjugate_le_rightConjugate h d.g
-      rwa [rightConjugate_inv_rightConjugate, rightConjugate_inv_rightConjugate] at h1
+      rwa [Asc76.L28.rightConjugate_inv_cancel', Asc76.L28.rightConjugate_inv_cancel'] at h1
     · intro h
       exact AschbacherTheorem3.rightConjugate_le_rightConjugate h _
 
@@ -228,9 +229,9 @@ theorem false_of_L_wcl (hin : SectionSixGlobalInputs) (hloc : SectionSixLocalRes
     exact AschbacherTheorem3.isMulCommutative_rightConjugate hT _
   have hW''syl : IsSylowOf 2 (d''.S ⊓ Subgroup.normalizer (rightConjugate A d''.g : Set G))
       (A ⊓ Subgroup.normalizer (rightConjugate A d''.g : Set G)) := by
-    have h1 := AschbacherTheorem3.isSylowOf_rightConjugate d.sylowT d.g⁻¹
-    rw [AschbacherTheorem3.rightConjugate_inf, rightConjugate_rightConjugate_inv,
-      AschbacherTheorem3.rightConjugate_normalizer] at h1
+    have h1 := RankTwoSporadic.J2End.isSylowOf_conj d.sylowT d.g⁻¹
+    rw [AschbacherTheorem3.rightConjugate_inf, Asc76.L26.rightConjugate_inv,
+      AS81.rightConjugate_normalizer] at h1
     rw [hW'', hg'']
     exact h1
   have hTW'' : Nat.card d''.T ≤ Nat.card (d''.S ⊓ Subgroup.normalizer
@@ -249,7 +250,7 @@ theorem false_of_L_wcl (hin : SectionSixGlobalInputs) (hloc : SectionSixLocalRes
         (rightConjugate A d''.g : Set G)) ⊓ Z : Subgroup G) ≠ ⊥ := by
       intro hb
       have hmem : s ∈ AschbacherTheorem3.omegaOne (d''.S ⊓ Subgroup.normalizer
-          (rightConjugate A d''.g : Set G)) ⊓ Z := ⟨mem_omegaOne hsWZ.1 hs2, hsWZ.2⟩
+          (rightConjugate A d''.g : Set G)) ⊓ Z := ⟨AschbacherTheorem3.mem_omegaOne hsWZ.1 hs2, hsWZ.2⟩
       rw [hb, Subgroup.mem_bot] at hmem
       exact hs1 hmem
     have := (Subgroup.one_lt_card_iff_ne_bot _).mpr hne
@@ -259,7 +260,7 @@ theorem false_of_L_wcl (hin : SectionSixGlobalInputs) (hloc : SectionSixLocalRes
     intro h
     apply hPnot
     have h1 := AschbacherTheorem3.rightConjugate_le_rightConjugate h d.g
-    rwa [rightConjugate_inv_rightConjugate, rightConjugate_inv_rightConjugate] at h1
+    rwa [Asc76.L28.rightConjugate_inv_cancel', Asc76.L28.rightConjugate_inv_cancel'] at h1
   have hcard'' : Nat.card (AschbacherTheorem3.omegaOne d''.T) =
       Nat.card (AschbacherTheorem3.omegaOne (d''.S ⊓ Subgroup.normalizer
         (rightConjugate A d''.g : Set G))) := by
@@ -269,7 +270,7 @@ theorem false_of_L_wcl (hin : SectionSixGlobalInputs) (hloc : SectionSixLocalRes
     fun c hc hle => ?_
   obtain ⟨hz, hconj, hiff⟩ := swap_conj_mem d d'' (by rw [hT'', omegaOne_rightConjugate]) hS'' hc
   rw [hconj, hV'', hU'']
-  rw [← rightConjugate_sup, sup_comm]
+  rw [← AS81.rightConjugate_sup, sup_comm]
   exact AschbacherTheorem3.rightConjugate_le_rightConjugate (hwcl _ hz (hiff.mp hle)) _
 
 end DeltaGlobal

@@ -20,10 +20,6 @@ private theorem ilp_leafModelOn_congr {t : ℕ}
     PlaneRaw.LeafModelOn t Na Nb vx z ↔ PlaneRaw.LeafModelOn t Na Nb vx' z' := by
   simp only [PlaneRaw.LeafModelOn, hv, hz]
 
-private lemma ilp_sq_eq_one (a : PlaneRaw.F) (ha : a ≠ 0) : a * a = 1 := by
-  revert a
-  decide
-
 private lemma ilp_eq_one_or_neg_one (a : PlaneRaw.F) (ha : a ≠ 0) : a = 1 ∨ a = -1 := by
   revert a
   decide
@@ -81,75 +77,6 @@ private lemma ilp_twistedPermGroupOn_smul {t : ℕ} {e : PlaneRaw.V t} (he : ∀
       exact ⟨i, j, by simpa using hi, by simpa using hj, ilp_swapTwist_neg he i j⟩
     · rintro ⟨i, j, hi, hj, rfl⟩
       exact ⟨i, j, by simpa using hi, by simpa using hj, (ilp_swapTwist_neg he i j).symm⟩
-
-private lemma ilp_span_singleton_eq_of_mem {t : ℕ} {v w : PlaneRaw.V t} (hv : v ≠ 0)
-    (hw : w ∈ Submodule.span PlaneRaw.F {v}) (hw0 : w ≠ 0) :
-    Submodule.span PlaneRaw.F {v} = Submodule.span PlaneRaw.F {w} :=
-  eq_span_singleton_of_mem_of_finrank_eq_one (by rw [finrank_span_singleton hv]) hw hw0
-
-private lemma ilp_zero_cent {t : ℕ} {k : PlaneRaw.PlaneKind} {S : Finset (Fin t)}
-    {z : PlaneRaw.V t} (hz : z ≠ 0)
-    (h : PlaneRaw.cent k (PlaneRaw.Code.zero S) = Submodule.span PlaneRaw.F {z}) :
-    ∃ i₁ : Fin t, S = Finset.univ.erase i₁ ∧
-      Submodule.span PlaneRaw.F {z} =
-        Submodule.span PlaneRaw.F {Pi.single i₁ (1 : PlaneRaw.F)} := by
-  have hdelta : ∀ i, i ∉ S → Pi.single i (1 : PlaneRaw.F) ∈ Submodule.span PlaneRaw.F {z} := by
-    intro i hi
-    rw [← h, PlaneRaw.mem_cent_zero]
-    intro j hj
-    exact Pi.single_eq_of_ne (fun hji : j = i => hi (hji ▸ hj)) 1
-  have hex : ∃ i, i ∉ S := by
-    by_contra hall
-    have hall' : ∀ i, i ∈ S := by
-      intro i
-      by_contra hmem
-      exact hall ⟨i, hmem⟩
-    have hSup : S = Finset.univ := Finset.eq_univ_of_forall hall'
-    have hzmem : z ∈ PlaneRaw.cent k (PlaneRaw.Code.zero S) := by
-      rw [h]
-      exact Submodule.mem_span_singleton_self z
-    have hzero : ∀ i ∈ S, z i = 0 := (PlaneRaw.mem_cent_zero k S z).mp hzmem
-    refine hz (funext fun i => ?_)
-    exact hzero i (by simp [hSup])
-  obtain ⟨i₁, hi₁⟩ := hex
-  have huniq : ∀ i, i ∉ S → i = i₁ := by
-    intro i hi
-    by_contra hne
-    obtain ⟨a, ha⟩ := Submodule.mem_span_singleton.mp (hdelta i hi)
-    obtain ⟨b, hb⟩ := Submodule.mem_span_singleton.mp (hdelta i₁ hi₁)
-    have hai : a * z i = 1 := by
-      have hh := congrFun ha i
-      simpa [Pi.single_eq_same] using hh
-    have ha1 : a * z i₁ = 0 := by
-      have hh := congrFun ha i₁
-      rw [Pi.single_eq_of_ne (Ne.symm hne) 1] at hh
-      simpa using hh
-    have hb1 : b * z i₁ = 1 := by
-      have hh := congrFun hb i₁
-      simpa [Pi.single_eq_same] using hh
-    have hz1 : z i₁ ≠ 0 := by
-      intro h0
-      rw [h0, mul_zero] at hb1
-      exact zero_ne_one hb1
-    rcases mul_eq_zero.mp ha1 with h0 | h0
-    · rw [h0, zero_mul] at hai
-      exact zero_ne_one hai
-    · exact hz1 h0
-  refine ⟨i₁, ?_, ?_⟩
-  · ext i
-    rw [Finset.mem_erase]
-    simp only [Finset.mem_univ, and_true]
-    constructor
-    · intro hi
-      exact fun h => hi₁ (h ▸ hi)
-    · intro hi
-      by_contra hmem
-      exact hi (huniq i hmem)
-  · apply eq_span_singleton_of_mem_of_finrank_eq_one
-      (by rw [finrank_span_singleton hz]) (hdelta i₁ hi₁)
-    intro hzero
-    have := congrFun hzero i₁
-    simp at this
 
 private lemma ilp_update_eq_add_single {t : ℕ} (e : PlaneRaw.V t) (i₀ : Fin t) :
     Function.update e i₀ (-e i₀) = e + (e i₀) • Pi.single i₀ (1 : PlaneRaw.F) := by
@@ -231,12 +158,12 @@ private theorem ilp_planeEntry_raw {k : PlaneRaw.PlaneKind} {t : ℕ}
       have he_cent : e ∈ PlaneRaw.cent k (PlaneRaw.Code.extension e) := by
         rw [PlaneRaw.mem_cent_extension]
         intro i _ j _
-        rw [ilp_sq_eq_one (e i) (hei i), ilp_sq_eq_one (e j) (hei j)]
+        rw [PlaneRaw.pls_sq_eq_one (e i) (hei i), PlaneRaw.pls_sq_eq_one (e j) (hei j)]
       have he_mem : e ∈ Submodule.span PlaneRaw.F {vx} := by
         rw [← hcent]
         exact he_cent
       have hspan_vx_e : Submodule.span PlaneRaw.F {vx} = Submodule.span PlaneRaw.F {e} :=
-        ilp_span_singleton_eq_of_mem hvx he_mem he
+        cpl_span_singleton_eq_of_mem hvx he_mem he
       have hz_not_e : z ∉ Submodule.span PlaneRaw.F {e} := by
         rw [← hspan_vx_e]
         exact hz
@@ -249,7 +176,7 @@ private theorem ilp_planeEntry_raw {k : PlaneRaw.PlaneKind} {t : ℕ}
         (PlaneRaw.normalizerOf k t c) vx z
       cases c with
       | zero S'' =>
-          obtain ⟨i₁, hS'', hspan_z⟩ := ilp_zero_cent hz0 hccent
+          obtain ⟨i₁, hS'', hspan_z⟩ := cpl_zero_cent hz0 hccent
           rw [hS'']
           exact (ilp_leafModelOn_congr hspan_vx_e hspan_z).mpr (hZ h4t e hei i₁)
       | extension e'' =>
@@ -273,12 +200,12 @@ private theorem ilp_planeEntry_raw {k : PlaneRaw.PlaneKind} {t : ℕ}
           have he''_cent : e'' ∈ PlaneRaw.cent k (PlaneRaw.Code.extension e'') := by
             rw [PlaneRaw.mem_cent_extension]
             intro i _ j _
-            rw [ilp_sq_eq_one (e'' i) (hei'' i), ilp_sq_eq_one (e'' j) (hei'' j)]
+            rw [PlaneRaw.pls_sq_eq_one (e'' i) (hei'' i), PlaneRaw.pls_sq_eq_one (e'' j) (hei'' j)]
           have he''_mem : e'' ∈ Submodule.span PlaneRaw.F {z} := by
             rw [← hccent]
             exact he''_cent
           have hspan_z_e'' : Submodule.span PlaneRaw.F {z} = Submodule.span PlaneRaw.F {e''} :=
-            ilp_span_singleton_eq_of_mem hz0 he''_mem he''
+            cpl_span_singleton_eq_of_mem hz0 he''_mem he''
           have hzfull : ∀ i, z i ≠ 0 := by
             have hzmem : z ∈ Submodule.span PlaneRaw.F {e''} := by
               rw [← hspan_z_e'']

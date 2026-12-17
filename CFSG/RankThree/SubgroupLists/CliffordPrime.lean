@@ -1,6 +1,8 @@
 module
 
 public import CFSG.RankThree.SubgroupLists.SchurCommutant
+import CFSG.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
+import CFSG.Mathlib.Data.Matrix.Basic
 
 public section
 
@@ -40,7 +42,7 @@ theorem mem_eig {N : Subgroup (GL (σ) K)} {χ : GL (σ) K → K} {v : σ → K}
 
 theorem mem_translate {g : GL (σ) K} {W : Submodule K (σ → K)} {u : σ → K} :
     u ∈ translate g W ↔ ∃ w ∈ W, (g : Matrix (σ) (σ) K) *ᵥ w = u := by
-  simp [translate, Matrix.toLin'_apply]
+  simp [translate, Matrix.toLin'_apply']
 
 theorem mulVec_mem_translate {g : GL (σ) K} {W : Submodule K (σ → K)} {w : σ → K}
     (hw : w ∈ W) : (g : Matrix (σ) (σ) K) *ᵥ w ∈ translate g W :=
@@ -50,16 +52,6 @@ theorem gl_mulVec_mul (a b : GL (σ) K) (v : σ → K) :
     ((a * b : GL (σ) K) : Matrix (σ) (σ) K) *ᵥ v =
       (a : Matrix (σ) (σ) K) *ᵥ ((b : Matrix (σ) (σ) K) *ᵥ v) := by
   rw [Units.val_mul, Matrix.mulVec_mulVec]
-
-theorem gl_inv_mulVec_mulVec (g : GL (σ) K) (v : σ → K) :
-    ((g⁻¹ : GL (σ) K) : Matrix (σ) (σ) K) *ᵥ ((g : Matrix (σ) (σ) K) *ᵥ v) =
-      v := by
-  rw [← gl_mulVec_mul, inv_mul_cancel, Units.val_one, Matrix.one_mulVec]
-
-theorem gl_mulVec_inv_mulVec (g : GL (σ) K) (v : σ → K) :
-    (g : Matrix (σ) (σ) K) *ᵥ (((g⁻¹ : GL (σ) K) : Matrix (σ) (σ) K) *ᵥ v) =
-      v := by
-  rw [← gl_mulVec_mul, mul_inv_cancel, Units.val_one, Matrix.one_mulVec]
 
 theorem translate_mul (g h : GL (σ) K) (W : Submodule K (σ → K)) :
     translate (g * h) W = translate g (translate h W) := by
@@ -79,8 +71,8 @@ theorem finrank_translate (g : GL (σ) K) (W : Submodule K (σ → K)) :
     Module.finrank K (translate g W) = Module.finrank K W := by
   have hinj : Function.Injective (Matrix.toLin' (g : Matrix (σ) (σ) K)) := by
     intro a b hab
-    simp only [Matrix.toLin'_apply] at hab
-    rw [← gl_inv_mulVec_mulVec g a, hab, gl_inv_mulVec_mulVec]
+    simp only [Matrix.toLin'_apply', Matrix.mulVecLin_apply] at hab
+    rw [← inv_mulVec_mulVec g a, hab, inv_mulVec_mulVec]
   exact LinearEquiv.finrank_eq (Submodule.equivMapOfInjective _ hinj W).symm
 
 theorem translate_mono {g : GL (σ) K} {A B : Submodule K (σ → K)} (h : A ≤ B) :
@@ -106,7 +98,7 @@ theorem translate_inf (g : GL (σ) K) (A B : Submodule K (σ → K)) :
   intro u ⟨hA, hB⟩
   obtain ⟨a, ha, rfl⟩ := mem_translate.mp hA
   obtain ⟨b, hb, hab⟩ := mem_translate.mp hB
-  have : b = a := by rw [← gl_inv_mulVec_mulVec g b, hab, gl_inv_mulVec_mulVec]
+  have : b = a := by rw [← inv_mulVec_mulVec g b, hab, inv_mulVec_mulVec]
   subst this
   exact mulVec_mem_translate ⟨ha, hb⟩
 
@@ -133,10 +125,10 @@ theorem isInvariant_inf {A B : Submodule K (σ → K)} (hA : IsInvariant N A)
 theorem isInvariant_iff_le_comap {W : Submodule K (σ → K)} :
     IsInvariant N W ↔ ∀ x ∈ N, W ≤ W.comap (Matrix.toLin' (x : Matrix (σ) (σ) K)) := by
   refine ⟨fun h x hx w hw => ?_, fun h x hx w hw => ?_⟩
-  · rw [Submodule.mem_comap, Matrix.toLin'_apply]
+  · rw [Submodule.mem_comap, Matrix.toLin'_apply', Matrix.mulVecLin_apply]
     exact h x hx w hw
   · have := h x hx hw
-    rwa [Submodule.mem_comap, Matrix.toLin'_apply] at this
+    rwa [Submodule.mem_comap, Matrix.toLin'_apply', Matrix.mulVecLin_apply] at this
 
 theorem isInvariant_finsetSup {ι : Type*} (s : Finset ι) {A : ι → Submodule K (σ → K)}
     (hA : ∀ i, IsInvariant N (A i)) : IsInvariant N (s.sup A) := by
@@ -196,7 +188,7 @@ theorem disjoint_eig_finsetSup (N : Subgroup (GL (σ) K)) (ψ : GL (σ) K → K)
       Matrix.toLin' (x : Matrix (σ) (σ) K) - φ x • LinearMap.id
     have hfeig : ∀ χ, ∀ y ∈ eig N χ, f y = (χ x - φ x) • y := by
       intro χ y hy
-      simp [f, Matrix.toLin'_apply, mem_eig.mp hy x hx, sub_smul]
+      simp [f, Matrix.toLin'_apply', mem_eig.mp hy x hx, sub_smul]
     have hfS : ∀ y ∈ S.sup (eig N), f y ∈ S.sup (eig N) := by
       have : S.sup (eig N) ≤ (S.sup (eig N)).comap f := Finset.sup_le fun χ hχ y hy => by
         rw [Submodule.mem_comap, hfeig χ y hy]
@@ -263,10 +255,6 @@ theorem eig_congr {N : Subgroup (GL (σ) K)} {χ ψ : GL (σ) K → K}
   simp only [mem_eig]
   exact ⟨fun hv x hx => by rw [← h x hx]; exact hv x hx,
     fun hv x hx => by rw [h x hx]; exact hv x hx⟩
-
-theorem scalar_mulVec (c : K) (v : σ → K) : Matrix.scalar σ c *ᵥ v = c • v := by
-  ext i
-  simp [Matrix.scalar_apply, Matrix.mulVec_diagonal]
 
 theorem irreducible_or_scalar_or_transitiveMonomial (hn : n.Prime)
     {G N : Subgroup (GL (Fin n) K)} [Finite G] (hG : IsIrreducibleMatrixRep G.subtype)
@@ -475,3 +463,17 @@ theorem irreducible_prime_degree_reduction [Finite K] (hn : n.Prime)
     exact (hcliff N hN).resolve_left fun hirr => hab ⟨N, hNG, hN, hcomm, hirr⟩
 
 end CFSG.RankThree.SubgroupLists
+
+end
+
+namespace CFSG.LocalAnalysis.RankThreeUC.AGL81C.NineSixKFact
+open Matrix
+open CFSG.RankThree.SubgroupLists
+variable {F : Type} [Field F]
+
+public theorem translate_mul (g h : GL (Fin 3) F) (W : Submodule F (Fin 3 → F)) :
+    translate (g * h) W = translate g (translate h W) := by
+  simp only [CFSG.RankThree.SubgroupLists.translate, Units.val_mul, Matrix.toLin'_apply', Matrix.mulVecLin_mul,
+    Submodule.map_comp]
+
+end CFSG.LocalAnalysis.RankThreeUC.AGL81C.NineSixKFact

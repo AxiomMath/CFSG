@@ -43,10 +43,6 @@ end Odd
 section Conj
 variable {Y : Type} [Group Y]
 
-theorem congr_eq_mul_mul_inv (φ α : MulAut Y) : MulAut.congr φ α = φ * α * φ⁻¹ := by
-  ext y
-  simp [MulAut.congr_apply]
-
 end Conj
 
 end CFSG.GH74.GLS.Stage2.Bender.Thm1

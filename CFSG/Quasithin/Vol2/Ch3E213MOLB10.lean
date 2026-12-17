@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.Vol2.Ch3E213MOLB2
 public import CFSG.Quasithin.Vol2.Ch3E213MOLB9
+import CFSG.Mathlib.FieldTheory.Finite.GaloisField
 
 public section
 

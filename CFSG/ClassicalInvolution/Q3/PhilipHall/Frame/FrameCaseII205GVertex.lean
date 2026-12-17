@@ -29,7 +29,7 @@ theorem isUniqueInvolution_frameKa_of_vertex (hv : Vertex205 d a c) :
       (⟨z, hv.z_cent⟩ : ↥(Subgroup.centralizer ({c} : Set G))) := by
   have hz : z ∈ tightCore (K ⊓ Subgroup.centralizer ({c} : Set G)) :=
     Subgroup.mem_subgroupOf.mp (z_mem_frameKa_of_vertex hv)
-  exact isUniqueInvolution_subgroupOf (isUniqueInvolution_mono d.viol.hzK
+  exact isUniqueInvolution_subgroupOf (AscL62.isUniqueInvolution_of_le d.viol.hzK
     ((tightCore_le _).trans inf_le_left) hz) ((tightCore_le _).trans inf_le_right)
 
 theorem isUniqueInvolution_frameKa'_of_vertex (hv : Vertex205 d a c) :
@@ -37,7 +37,7 @@ theorem isUniqueInvolution_frameKa'_of_vertex (hv : Vertex205 d a c) :
       (⟨z, hv.z_cent⟩ : ↥(Subgroup.centralizer ({c} : Set G))) := by
   have hz : z ∈ tightCore (K' ⊓ Subgroup.centralizer ({c} : Set G)) :=
     Subgroup.mem_subgroupOf.mp (z_mem_frameKa'_of_vertex hv)
-  exact isUniqueInvolution_subgroupOf (isUniqueInvolution_mono d.late_hzK'
+  exact isUniqueInvolution_subgroupOf (AscL62.isUniqueInvolution_of_le d.late_hzK'
     ((tightCore_le _).trans inf_le_left) hz) ((tightCore_le _).trans inf_le_right)
 
 theorem isUniqueInvolution_map_of_odd_core {M : Subgroup ↥(Subgroup.centralizer ({c} : Set G))}

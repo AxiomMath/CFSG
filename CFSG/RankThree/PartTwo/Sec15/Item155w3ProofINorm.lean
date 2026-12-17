@@ -4,6 +4,8 @@ public import CFSG.RankThree.PartTwo.Sec15.Item155w2ProofBFix
 import CFSG.RankThree.PartTwo.Sec14.Item14Tools
 import CFSG.RankThree.GroupTheory.ComponentCubeObstruction
 import CFSG.RankThree.Theta.ThreeCoreComponentNormalization
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -78,7 +80,7 @@ theorem map_conj_eq_of_hasE9KerThree_of_mem {A : Subgroup G} {c : G} {L : Subgro
     ht₀2N (Subgroup.mem_normalizer_iff_map_conj_eq.mpr he.symm)
   have h23 : Y₂ ≠ Y₃ := by
     intro he
-    have h1 := CFSG.RankThree.Theta.mem_normalizer_of_map_conj_eq he
+    have h1 := inv_mul_mem_normalizer_of_map_eq he
     rw [show (t₀ ^ 2)⁻¹ * t₀ = t₀⁻¹ by group] at h1
     exact ht₀N (by simpa using inv_mem h1)
   have c12 := commutator_le_of_mem_thetaComponents hY' hY₂ h12
@@ -177,7 +179,7 @@ theorem map_conj_eq_of_hasE9KerThree_of_mem {A : Subgroup G} {c : G} {L : Subgro
     rw [MonoidHom.mem_ker, MonoidHom.comp_apply] at ha
     have haθ : (a : ↥M) ∈ θ := (QuotientGroup.eq_one_iff _).mp ha
     exact Subgroup.mem_bot.mpr
-      (Subtype.ext (eq_one_of_mem_of_pow_three hθ3 haθ (hE₁ab.2 _ a.2)))
+      (Subtype.ext (eq_one_of_pow_three_of_not_dvd hθ3 haθ (hE₁ab.2 _ a.2)))
   have hĒcard : Nat.card Ē = 9 := by
     have h1 : Ē = (π.comp E₁.subtype).range := by
       rw [hĒ, MonoidHom.range_comp, Subgroup.range_subtype]
@@ -211,7 +213,7 @@ theorem map_conj_eq_of_hasE9KerThree_of_mem {A : Subgroup G} {c : G} {L : Subgro
     exact (Subgroup.mem_centralizer_iff.mp (hĒC₂ ha) u huY₂).symm
   have hdisj₁ : Ē ⊓ Subgroup.zpowers u = ⊥ := by
     rw [inf_comm]
-    exact CFSG.RankThree.zpowers_inf_eq_bot_of_not_mem Nat.prime_three huo
+    exact LocalAnalysis.RankThreeTheoremC.TenThirteen.Sp48Cfg.zpowers_inf_eq_bot Nat.prime_three huo
       fun h1 => huC₂ (hĒC₂ h1)
   obtain ⟨hF₁card, hF₁c, hF₁e⟩ :=
     CFSG.RankThree.card_sup_zpowers_of_disjoint huĒ hĒab.1 hĒab.2 huo hdisj₁
@@ -223,7 +225,7 @@ theorem map_conj_eq_of_hasE9KerThree_of_mem {A : Subgroup G} {c : G} {L : Subgro
     exact (Subgroup.mem_centralizer_iff.mp (hF₁C₃ ha) v hvY₃).symm
   have hdisj₂ : (Ē ⊔ Subgroup.zpowers u) ⊓ Subgroup.zpowers v = ⊥ := by
     rw [inf_comm]
-    exact CFSG.RankThree.zpowers_inf_eq_bot_of_not_mem Nat.prime_three hvo
+    exact LocalAnalysis.RankThreeTheoremC.TenThirteen.Sp48Cfg.zpowers_inf_eq_bot Nat.prime_three hvo
       fun h1 => hvC₃ (hF₁C₃ h1)
   obtain ⟨hF₂card, hF₂c, hF₂e⟩ :=
     CFSG.RankThree.card_sup_zpowers_of_disjoint hvF₁ hF₁c hF₁e hvo hdisj₂

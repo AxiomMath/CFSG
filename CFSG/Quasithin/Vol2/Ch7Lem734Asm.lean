@@ -16,6 +16,7 @@ public import CFSG.LocalAnalysis.QuasithinUnique.Ch1.Vol2NativeLocalNormal
 public import CFSG.Quasithin.Vol2.Ch3Sec2Lem322Eight
 public import CFSG.Quasithin.Vol2.Ch3Sec2Wreath
 public import CFSG.Quasithin.Vol2.Ch7Lem734MathieuN
+import CFSG.Shared.LocalAnalysis.QuasithinUnique.Ch1.A134Final
 
 public section
 

@@ -111,7 +111,7 @@ theorem rckCL_quadratic_of_isometry {K : Type*} [Field K] [Fintype K]
     have htrans : (Nᵀ - a • 1) = (N - a • 1)ᵀ := by
       rw [Matrix.transpose_sub, Matrix.transpose_smul, Matrix.transpose_one]
     have hr : (Nᵀ - a • 1).rank = (N - a • 1).rank := by rw [htrans, Matrix.rank_transpose]
-    simp only [Matrix.rank] at hr
+    rw [Matrix.finrank_range_mulVecLin] at h1 h2
     omega
   have hmap : ∀ (a : K) (ha : a ≠ 0) (x : Fin 8 → K),
       x ∈ LinearMap.ker (N - a • 1).mulVecLin →

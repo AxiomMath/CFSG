@@ -25,22 +25,11 @@ theorem map_congr_trans' {V W X : Type} [CommGroup V] [CommGroup W] [CommGroup X
       (S.map (MulAut.congr e).toMonoidHom).map (MulAut.congr f).toMonoidHom := by
   rw [congr_trans_hom, ← Subgroup.map_map]
 
-theorem map_congr_symm {V W : Type} [CommGroup V] [CommGroup W] (e : V ≃* W)
-    (S : Subgroup (MulAut V)) :
-    (S.map (MulAut.congr e).toMonoidHom).map (MulAut.congr e.symm).toMonoidHom = S := by
-  rw [Subgroup.map_map, ← congr_trans_hom]
-  have h : e.trans e.symm = MulEquiv.refl V := MulEquiv.ext fun x => by simp
-  rw [h]
-  have h2 : (MulAut.congr (MulEquiv.refl V)).toMonoidHom = MonoidHom.id (MulAut V) := by
-    ext g x
-    simp [MulAut.congr_apply]
-  rw [h2, Subgroup.map_id]
-
 theorem rk_commV_congr_eq {V W : Type} [CommGroup V] [Finite V] [CommGroup W] [Finite W]
     (e : V ≃* W) (g : MulAut V) :
     rk ↥(commV (Subgroup.zpowers (MulAut.congr e g))) = rk ↥(commV (Subgroup.zpowers g)) := by
-  have h1 := rk_commV_zpowers_eq_sub (MulAut.congr e g)
-  have h2 := rk_commV_zpowers_eq_sub g
+  have h1 := rk_commV_add_rk_fixV (MulAut.congr e g)
+  have h2 := rk_commV_add_rk_fixV g
   have h3 := rk_fixV_zpowers_congr e g
   have h4 : rk V = rk W := by
     unfold rk

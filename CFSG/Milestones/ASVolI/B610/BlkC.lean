@@ -3,6 +3,8 @@ module
 public import CFSG.Adapters.ProjectiveSpecialLinear
 public import CFSG.Quasithin.Background.B19Normal
 public import CFSG.Quasithin.Background.B2FactorizationBridge
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.GroupTheory.GroupAction.Basic
 
 public section
 
@@ -42,14 +44,14 @@ theorem burnsideB610_cjSub_preI {h : G} (hh : h ∈ H) (B : Subgroup (MulAut (In
     obtain ⟨hx1, hx2⟩ := (mem_preI hV).1 hx
     have hxH := (hHconj x).1 hx1
     refine (mem_preI hV).2 ⟨hxH, ?_⟩
-    rw [B19.mem_map_conj]
+    rw [mem_map_conj_iff']
     have e := burnsideB610_convI_conj hV (hHN hh) (hHN hxH) (hHN hx1)
     show (convI hV ⟨h, hHN hh⟩)⁻¹ * convI hV ⟨x, hHN hxH⟩ * convI hV ⟨h, hHN hh⟩ ∈ B
     rw [← e]
     exact hx2
   · intro hx
     obtain ⟨hxH, hx2⟩ := (mem_preI hV).1 hx
-    rw [B19.mem_map_conj] at hx2
+    rw [mem_map_conj_iff'] at hx2
     refine (mem_preI hV).2 ⟨(hHconj x).2 hxH, ?_⟩
     have e := burnsideB610_convI_conj hV (hHN hh) (hHN hxH) (hHN ((hHconj x).2 hxH))
     show convI hV ⟨h⁻¹ * x * h, hHN ((hHconj x).2 hxH)⟩ ∈ B
@@ -94,7 +96,7 @@ theorem burnsideB610_GOf_map_conj {t g : MulAut W} (ht : t ∈ B19.tvSet X Φ) (
 theorem burnsideB610_ffJ_le_normalizer {t : MulAut W} (ht : t ∈ B19.tvSet X Φ) :
     ffJ X ≤ Subgroup.normalizer (B19.GOf Φ t : Set (MulAut W)) := by
   refine iSup₂_le fun A hA => fun a ha => ?_
-  exact B19.mem_normalizer_of_map_conj_eq (burnsideB610_GOf_map_conj hW hS ht (hA.1 ha)
+  exact mem_normalizer_of_map_conj_eq' (burnsideB610_GOf_map_conj hW hS ht (hA.1 ha)
     (hS.map_conj_FOf hW hA ht ha))
 
 omit [Finite W] hW in
@@ -116,7 +118,7 @@ theorem burnsideB610_mem_FOf_of_cube {t z : MulAut W} (ht : t ∈ B19.tvSet X Φ
   rw [h.FOf_eq]
   have hsq := h.sq hW
   have htinv : t⁻¹ = t := inv_eq_of_mul_eq_one_right hsq
-  rcases B19.mem_or_mul_mem_of_mem_sup hsq (fun f hf => by
+  rcases g119_mem_or_mul_mem_of_sup_zpowers hsq (fun f hf => by
       rw [h.inv_zpowers hf]; exact Subgroup.inv_mem _ hf) hz with h1 | h1
   · exact h1
   · have htc : t * (z * t) * t⁻¹ = (z * t)⁻¹ := h.inv_zpowers h1
@@ -163,7 +165,7 @@ theorem burnsideB610_GOf_le_stabSub {t : MulAut W} (ht : t ∈ B19.tvSet X Φ) :
     B19.GOf Φ t ≤ stabSub (commV (B19.FOf Φ t)) := by
   intro a ha
   have hmap : (B19.FOf Φ t).map (MulAut.conj a).toMonoidHom = B19.FOf Φ t :=
-    B19.map_conj_eq_of_mem_normalizer (hS.GOf_le_normalizer hW ht ha)
+    map_conj_eq_of_mem_normalizer' (hS.GOf_le_normalizer hW ht ha)
   have hMa : (commV (B19.FOf Φ t)).map a.toMonoidHom = commV (B19.FOf Φ t) := by
     rw [← B19.commV_map_conj, hmap]
   intro u

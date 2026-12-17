@@ -17,7 +17,7 @@ theorem lyFiveFixed :
     LyFiveFixed := by
   refine noFiveFixedPSU3_of_bad ?_ ?_
   · intro T _ _ e α hα
-    have hdvd : Nat.card (Outer T) ∣ 2 := (SPOR.outer_order_divides_two' (T := T) ⟨e⟩).1
+    have hdvd : Nat.card (Outer T) ∣ 2 := (Sporadic.LySchreier.outer_order_divides_two (T := T) ⟨e⟩).1
     exact exists_conj_of_pow_five (Nat.le_of_dvd (by norm_num) hdvd |>.trans (by norm_num)) hα
   · intro T _ _ e b hb K hK hcard
     have e' : T ≃* J lySeed := by exact e.trans (lyEquivJ lySeed)

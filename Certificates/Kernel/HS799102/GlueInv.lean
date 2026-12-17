@@ -10,6 +10,8 @@ import CFSG.Certificates.Kernel.Spor.RawOrbEval
 import CFSG.Certificates.Kernel.Spor.RawOrbHead
 import CFSG.Certificates.Kernel.Common.Harness
 import CFSG.Certificates.Kernel.Spor.RawOrbGrp
+import Certificates.Kernel.HS100.Five
+import CFSG.Init.Prelude
 
 public section
 
@@ -24,16 +26,16 @@ open CFSG.RankThree.PartTwo.Sec21.Holder214Theta
 open scoped Pointwise
 
 theorem pp_rG : ∀ k < 6, PP 100 7 (rG k) := fun k hk =>
-  pp_of_permB gl_sz (Orb.allN_iff.1 (band ch799102_ibind).2 k hk)
+  pp_of_permB KernelHS100.hw (Orb.allN_iff.1 (CFSG.and_of ch799102_ibind).2 k hk)
 
 theorem closure_rG : Subgroup.closure (gens 100 7 rG 6) = hs100R := by
-  have h := (band ch799102_ibind).1
+  have h := (CFSG.and_of ch799102_ibind).1
   unfold rGBind at h
-  obtain ⟨h01234, h5⟩ := band h
-  obtain ⟨h0123, h4⟩ := band h01234
-  obtain ⟨h012, h3⟩ := band h0123
-  obtain ⟨h01, h2⟩ := band h012
-  obtain ⟨h0, h1⟩ := band h01
+  obtain ⟨h01234, h5⟩ := CFSG.and_of h
+  obtain ⟨h0123, h4⟩ := CFSG.and_of h01234
+  obtain ⟨h012, h3⟩ := CFSG.and_of h0123
+  obtain ⟨h01, h2⟩ := CFSG.and_of h012
+  obtain ⟨h0, h1⟩ := CFSG.and_of h01
   have hE : ∀ j (hj : j < 16) (k : Nat) (hk : k < 6),
       Nat.beq (rG k) (CertificateChecks.KernelHS100.HP.F j) = true →
       toPerm 100 7 (rG k) = permOfArr 100 (hs100Arr j) := fun j hj k hk e => by
@@ -77,21 +79,17 @@ theorem closure_rG : Subgroup.closure (gens 100 7 rG 6) = hs100R := by
 theorem words_mem {G : Nat → Nat} {W : List (List Nat)} {m : Nat} (h : wordsK G W m = true) :
     ∀ k < m, PP 100 7 (G k) ∧ toPerm 100 7 (G k) ∈ hs100R := fun k hk => by
   have e := Orb.allN_iff.1 h k hk
-  obtain ⟨e1, e2⟩ := band e
-  have hw := wordK_sound gl_sz pp_rG (W.getD k []) fun c hc => by
+  obtain ⟨e1, e2⟩ := CFSG.and_of e
+  have hw := wordK_sound KernelHS100.hw pp_rG (W.getD k []) fun c hc => by
     have := allL_iff.1 e2 c hc
     rwa [Nat.blt_eq] at this
   rw [Nat.eq_of_beq_eq_true e1, ← closure_rG]
   exact hw
 
-theorem memP_of_siftB {g : Nat} (hg : PP 100 7 g) (h : siftB g = true) :
-    toPerm 100 7 g ∈ hs100P :=
-  mem_hs100P_of_sift (rep_toPerm hg) (CertificateChecks.KernelHS100.siftP rfl h)
-
 
 theorem card_R0_le : Nat.card (hs100R ⊓ MulAction.stabilizer (Equiv.Perm (Fin 100)) (0 : Fin 100) :
     Subgroup (Equiv.Perm (Fin 100))) ≤ 887040 := by
-  obtain ⟨hp, hl⟩ := band ch799102_ip0
+  obtain ⟨hp, hl⟩ := CFSG.and_of ch799102_ip0
   obtain ⟨hx, h⟩ := card_stab_le_of_pointOrbK (H := hs100R) pp_rG
     (fun k hk => closure_rG ▸ gen_mem hk) hp
   rw [Nat.eq_of_beq_eq_true hl, card_hs100R] at h
@@ -100,43 +98,43 @@ theorem card_R0_le : Nat.card (hs100R ⊓ MulAction.stabilizer (Equiv.Perm (Fin 
 theorem card_N_le : Nat.card (hs100R ⊓ MulAction.stabilizer (Equiv.Perm (Fin 100)) (0 : Fin 100) ⊓
     MulAction.stabilizer (Equiv.Perm (Fin 100)) (ptsM 100 SM) :
     Subgroup (Equiv.Perm (Fin 100))) ≤ 144 := by
-  obtain ⟨hw, hf⟩ := band ch799102_ihg
+  obtain ⟨hw, hf⟩ := CFSG.and_of ch799102_ihg
   have hG := words_mem hw
   have h := card_stab_le_of_setOrbK (H := hs100R ⊓ MulAction.stabilizer (Equiv.Perm (Fin 100))
     (0 : Fin 100)) (fun k hk => (hG k hk).1) (fun k hk => Subgroup.mem_inf.2 ⟨(hG k hk).2,
       MulAction.mem_stabilizer_iff.2 (Fin.ext (by
         rw [Equiv.Perm.smul_def, toPerm_apply (hG k hk).1]
         exact Nat.eq_of_beq_eq_true (Orb.allN_iff.1 hf k hk)))⟩) ch799102_isr
-  have hl : SR.length = 6160 := Nat.eq_of_beq_eq_true (band ch799102_inl).2
+  have hl : SR.length = 6160 := Nat.eq_of_beq_eq_true (CFSG.and_of ch799102_inl).2
   rw [hl] at h
   have := card_R0_le
   omega
 
-theorem pp_nG : ∀ k < 3, PP 100 7 (nG k) := fun k hk => (words_mem (band ch799102_ing).1 k hk).1
+theorem pp_nG : ∀ k < 3, PP 100 7 (nG k) := fun k hk => (words_mem (CFSG.and_of ch799102_ing).1 k hk).1
 
 theorem mem_NL {h : Equiv.Perm (Fin 100)}
     (hh : h ∈ hs100R ⊓ MulAction.stabilizer (Equiv.Perm (Fin 100)) (0 : Fin 100) ⊓
       MulAction.stabilizer (Equiv.Perm (Fin 100)) (ptsM 100 SM)) :
     ∃ r ∈ NL, PP 100 7 r.1 ∧ toPerm 100 7 r.1 = h := by
-  obtain ⟨hw, hf⟩ := band ch799102_ing
+  obtain ⟨hw, hf⟩ := CFSG.and_of ch799102_ing
   have hG := words_mem hw
-  obtain ⟨hnl12, -⟩ := band ch799102_inl
-  obtain ⟨hnl, hlen⟩ := band hnl12
+  obtain ⟨hnl12, -⟩ := CFSG.and_of ch799102_inl
+  obtain ⟨hnl, hlen⟩ := CFSG.and_of hnl12
   have hle : Subgroup.closure (gens 100 7 nG 3) ≤
       hs100R ⊓ MulAction.stabilizer (Equiv.Perm (Fin 100)) (0 : Fin 100) ⊓
         MulAction.stabilizer (Equiv.Perm (Fin 100)) (ptsM 100 SM) := by
     rw [Subgroup.closure_le]
     rintro _ ⟨k, hk, rfl⟩
-    obtain ⟨f0, fS⟩ := band (Orb.allN_iff.1 hf k hk)
+    obtain ⟨f0, fS⟩ := CFSG.and_of (Orb.allN_iff.1 hf k hk)
     refine Subgroup.mem_inf.2 ⟨Subgroup.mem_inf.2 ⟨(hG k hk).2,
       MulAction.mem_stabilizer_iff.2 (Fin.ext ?_)⟩, MulAction.mem_stabilizer_iff.2 ?_⟩
     · rw [Equiv.Perm.smul_def, toPerm_apply (hG k hk).1]
       exact Nat.eq_of_beq_eq_true f0
     · rw [← ptsM_imgM (hG k hk).1, Nat.eq_of_beq_eq_true fS]
   have hl : NL.length = 144 := Nat.eq_of_beq_eq_true hlen
-  have hge := le_card_of_mulRecK gl_sz pp_nG hnl
+  have hge := le_card_of_mulRecK KernelHS100.hw pp_nG hnl
   have heq := Subgroup.eq_of_le_of_card_ge hle (card_N_le.trans (hl ▸ hge))
-  exact mem_of_mulRecK gl_sz pp_nG hnl (heq ▸ card_N_le.trans hl.ge) h (heq ▸ hh)
+  exact mem_of_mulRecK KernelHS100.hw pp_nG hnl (heq ▸ card_N_le.trans hl.ge) h (heq ▸ hh)
 
 theorem comm_of_commI {x y : Nat} (hx : PP 100 7 x) (hy : PP 100 7 y) :
     commI x y = true ↔ toPerm 100 7 x * toPerm 100 7 y = toPerm 100 7 y * toPerm 100 7 x := by
@@ -144,7 +142,7 @@ theorem comm_of_commI {x y : Nat} (hx : PP 100 7 x) (hy : PP 100 7 y) :
   rw [Nat.beq_eq, ← toPerm_mul hx hy, ← toPerm_mul hy hx]
   exact ⟨fun e => by rw [e], fun e => toPerm_injective (hx.mul hy) (hy.mul hx) e⟩
 
-theorem toPerm_one : toPerm 100 7 (pidn 100 7) = 1 := toPerm_pidn gl_sz
+theorem toPerm_one : toPerm 100 7 (pidn 100 7) = 1 := toPerm_pidn KernelHS100.hw
 
 theorem invol_eq_toPerm {x : Equiv.Perm (Fin 100)} (hxR : x ∈ hs100R) (hx2 : x ^ 2 = 1)
     (h1 : x * toPerm 100 7 (TH.F 0) = toPerm 100 7 (TH.F 0) * x)
@@ -152,12 +150,12 @@ theorem invol_eq_toPerm {x : Equiv.Perm (Fin 100)} (hxR : x ∈ hs100R) (hx2 : x
     x = 1 ∨ x = toPerm 100 7 (TH.F 2) ∨ x = toPerm 100 7 (TH.F 3) ∨
       x = toPerm 100 7 (TH.F 4) := by
   have p := fun k (hk : k < 9) => pp_TH k hk
-  obtain ⟨hiv12, hsm⟩ := band ch799102_iv
-  obtain ⟨hiv, hfix⟩ := band hiv12
+  obtain ⟨hiv12, hsm⟩ := CFSG.and_of ch799102_iv
+  obtain ⟨hiv, hfix⟩ := CFSG.and_of hiv12
   unfold ivK at hiv
-  obtain ⟨hiv12, hs3⟩ := band hiv
-  obtain ⟨hiv1, hs2⟩ := band hiv12
-  obtain ⟨hiv0, hs1⟩ := band hiv1
+  obtain ⟨hiv12, hs3⟩ := CFSG.and_of hiv
+  obtain ⟨hiv1, hs2⟩ := CFSG.and_of hiv12
+  obtain ⟨hiv0, hs1⟩ := CFSG.and_of hiv1
   have hv := fun j (hj : j < 3) => Orb.allN_iff.1 hiv0 j hj
   have ht : ∀ j < 4, PP 100 7 (tV j) ∧ toPerm 100 7 (tV j) ∈ hs100R ∧
       toPerm 100 7 (tV j) * toPerm 100 7 (tV j) = 1 ∧
@@ -169,8 +167,8 @@ theorem invol_eq_toPerm {x : Equiv.Perm (Fin 100)} (hxR : x ∈ hs100R) (hx2 : x
           toPerm 100 7 (TH.F 0) * toPerm 100 7 (TH.F (2 + j)) ∧
         toPerm 100 7 (TH.F (2 + j)) * toPerm 100 7 (TH.F 1) =
           toPerm 100 7 (TH.F 1) * toPerm 100 7 (TH.F (2 + j)) := fun j hj => by
-      obtain ⟨e12, e3⟩ := band (hv j hj)
-      obtain ⟨e1, e2⟩ := band e12
+      obtain ⟨e12, e3⟩ := CFSG.and_of (hv j hj)
+      obtain ⟨e1, e2⟩ := CFSG.and_of e12
       refine ⟨?_, (comm_of_commI (p _ (by omega)) (p 0 (by norm_num))).1 e2,
         (comm_of_commI (p _ (by omega)) (p 1 (by norm_num))).1 e3⟩
       have e1' : mulI (TH.F (2 + j)) (TH.F (2 + j)) = pidn 100 7 := Nat.eq_of_beq_eq_true e1
@@ -180,7 +178,7 @@ theorem invol_eq_toPerm {x : Equiv.Perm (Fin 100)} (hxR : x ∈ hs100R) (hx2 : x
     have hu5 : toPerm 100 7 (rG 5) ∈ hs100R := closure_rG ▸ gen_mem (by norm_num)
     have hmemv : ∀ k (hk : k < 2), siftB (mulI (TH.F (2 + k)) (rG 5)) = true →
         toPerm 100 7 (TH.F (2 + k)) ∈ hs100R := fun k hk e => by
-      have hm := hs100P_le_R (memP_of_siftB ((p _ (by omega)).mul (pp_rG 5 (by norm_num))) e)
+      have hm := hs100P_le_R (CertificateChecks.KernelHS799102.mem_of_siftB ((p _ (by omega)).mul (pp_rG 5 (by norm_num))) e)
       rw [toPerm_mul (p _ (by omega)) (pp_rG 5 (by norm_num))] at hm
       have := hs100R.mul_mem hm (hs100R.inv_mem hu5)
       rwa [mul_inv_cancel_right] at this
@@ -191,18 +189,18 @@ theorem invol_eq_toPerm {x : Equiv.Perm (Fin 100)} (hxR : x ∈ hs100R) (hx2 : x
     have t3 : tV 3 = TH.F 4 := rfl
     interval_cases j
     · rw [t0, toPerm_one]
-      exact ⟨PP.id gl_sz, hs100R.one_mem, mul_one 1, by rw [one_mul, mul_one],
+      exact ⟨PP.id KernelHS100.hw, hs100R.one_mem, mul_one 1, by rw [one_mul, mul_one],
         by rw [one_mul, mul_one]⟩
     · rw [t1]
       exact ⟨p 2 (by norm_num), hmemv 0 (by norm_num) hs1, hvj 0 (by norm_num)⟩
     · rw [t2]
       exact ⟨p 3 (by norm_num), hmemv 1 (by norm_num) hs2, hvj 1 (by norm_num)⟩
     · rw [t3]
-      exact ⟨p 4 (by norm_num), hs100P_le_R (memP_of_siftB (p 4 (by norm_num)) hs3),
+      exact ⟨p 4 (by norm_num), hs100P_le_R (CertificateChecks.KernelHS799102.mem_of_siftB (p 4 (by norm_num)) hs3),
         hvj 2 (by norm_num)⟩
   unfold fixK at hfix
-  obtain ⟨hf01, hfa⟩ := band hfix
-  obtain ⟨hf0, hf1⟩ := band hf01
+  obtain ⟨hf01, hfa⟩ := CFSG.and_of hfix
+  obtain ⟨hf0, hf1⟩ := CFSG.and_of hf01
   have fix0 : ∀ k (hk : k < 2), Nat.beq (pg 7 (mask 7) (TH.F k) 0) 0 = true →
       toPerm 100 7 (TH.F k) 0 = 0 := fun k hk e => Fin.ext (by
     rw [toPerm_apply (p k (by omega))]
@@ -277,7 +275,7 @@ theorem invol_eq_toPerm {x : Equiv.Perm (Fin 100)} (hxR : x ∈ hs100R) (hx2 : x
   unfold invT at hiv
   have hsq : Nat.beq (mulI (mulI (tV j) r.1) (mulI (tV j) r.1)) (pidn 100 7) = true := by
     rw [Nat.beq_eq]
-    refine toPerm_injective (hyp.mul hyp) (PP.id gl_sz) ?_
+    refine toPerm_injective (hyp.mul hyp) (PP.id KernelHS100.hw) ?_
     change toPerm 100 7 (pcomp 100 7 (mask 7) _ _) = _
     rw [toPerm_mul hyp hyp, hyx, toPerm_one, ← sq, hx2]
   rw [hsq, Bool.not_true, Bool.false_or] at hiv

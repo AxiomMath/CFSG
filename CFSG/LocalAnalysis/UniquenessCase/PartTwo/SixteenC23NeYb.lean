@@ -14,14 +14,6 @@ open scoped commutatorElement
 variable {G : Type} [Group G] [Finite G]
 
 omit [Finite G] in
-private theorem c23ne_subgroupOf_commutator {H K₁ K₂ : Subgroup G} (h₁ : K₁ ≤ H) (h₂ : K₂ ≤ H) :
-    ⁅K₁.subgroupOf H, K₂.subgroupOf H⁆ = (⁅K₁, K₂⁆ : Subgroup G).subgroupOf H := by
-  apply Subgroup.map_injective H.subtype_injective
-  rw [Subgroup.map_commutator, Subgroup.map_subgroupOf_eq_of_le h₁,
-    Subgroup.map_subgroupOf_eq_of_le h₂,
-    Subgroup.map_subgroupOf_eq_of_le (Subgroup.commutator_le_of_le h₁ h₂)]
-
-omit [Finite G] in
 private theorem c23ne_comm_of_commutator_comm {V₀ V : Subgroup G} (hV : IsElemAbelian 2 V)
     {q k : G} (hqs : q ∈ stabTil V₀ V) (hks : k ∈ stabTil V₀ V)
     (_hq0 : q ∈ centralizer (V₀ : Set G)) (hk0 : k ∈ centralizer (V₀ : Set G))
@@ -206,7 +198,7 @@ theorem c23ne_exists_comm_not_cent {D : Data G} {V₀ V L : Subgroup G} {hV : Is
   have hq0 : q ∈ centralizer (V₀ : Set G) := (Subgroup.mem_inf.1 hq).2
   have hqT : ∀ v ∈ V, q * v * q⁻¹ * v⁻¹ ∈ V₀ :=
     fun v hv => WeakClosure81.mem_cTilde_mul_inv hV hM hqC hv
-  have hqs : q ∈ stabTil V₀ V := hMs (WeakClosure81.cTilde_le_M D.M V₀ V hqC)
+  have hqs : q ∈ stabTil V₀ V := hMs (c8_cTilde_le D.M V₀ V hqC)
   have hV₀cent : V₀ ≤ centralizer ({q} : Set G) := by
     intro z hz
     rw [Subgroup.mem_centralizer_iff]
@@ -329,16 +321,16 @@ private theorem c23ne_Y_aux {D : Data G} {V₀ V L : Subgroup G} {hV : IsElemAbe
     obtain ⟨hqT, hq0⟩ := Subgroup.mem_inf.1 hq
     refine ⟨1, Subgroup.mem_inf.2 ⟨?_, ?_⟩⟩
     · simpa using c23ne_sq_mem_cent hV hM hV₀V hqT hq0
-    · simpa using D.M.pow_mem (WeakClosure81.cTilde_le_M _ _ _ hqT) 2
+    · simpa using D.M.pow_mem (c8_cTilde_le _ _ _ hqT) 2
   obtain ⟨a, haK, c, hcC, hac⟩ := c23ne_comm_le_of_subnormal (H := D.M) hKc.1 hKc.2.1
-    inf_le_right (c23ne_cent_normal hM) (inf_le_left.trans (WeakClosure81.cTilde_le_M _ _ _))
+    inf_le_right (c23ne_cent_normal hM) (inf_le_left.trans (c8_cTilde_le _ _ _))
     (c23ne_q_normal hV hM hM₀) hQ2 k hk q hq
   obtain ⟨hcV, hcM⟩ := Subgroup.mem_inf.1 hcC
   have hkM : k ∈ D.M := hKM hk
   have hcomm : k * q * k⁻¹ * q⁻¹ ∈ F11.CTilde D.M V₀ V := by
     have hq1 := (Subgroup.mem_inf.1 hq).1
     have hN := WeakClosure81.cTilde_subgroupOf_normal hV hM hM₀
-    have h1 := hN.conj_mem ⟨q, WeakClosure81.cTilde_le_M _ _ _ hq1⟩
+    have h1 := hN.conj_mem ⟨q, c8_cTilde_le _ _ _ hq1⟩
       (Subgroup.mem_subgroupOf.2 hq1) ⟨k, hkM⟩
     have h2 : k * q * k⁻¹ ∈ F11.CTilde D.M V₀ V := by simpa using Subgroup.mem_subgroupOf.1 h1
     exact (F11.CTilde D.M V₀ V).mul_mem h2 ((F11.CTilde D.M V₀ V).inv_mem hq1)

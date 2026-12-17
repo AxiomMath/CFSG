@@ -17,22 +17,16 @@ section Basic
 
 variable {Y : Type} [Group Y] [Finite Y]
 
-omit [Finite Y] in
-theorem glaPPrimeCoreOf_eq_bot_p {p : ℕ} {K : Subgroup Y} (hcore : GLAPPrimeCore p ↥K = ⊥) :
-    GLAPPrimeCoreOf p K = ⊥ := by
-  unfold GLAPPrimeCoreOf
-  rw [hcore, Subgroup.map_bot]
-
 theorem glaPComponent_self_p {p : ℕ} {K : Subgroup Y} (hq : CFSG.Open.IsQuasisimple ↥K)
     (hcore : GLAPPrimeCore p ↥K = ⊥) : GLAPComponent p K K := by
   have eK : ↥K ⧸ GLAPPrimeCore p ↥K ≃* ↥K :=
     (QuotientGroup.quotientMulEquivOfEq hcore).trans QuotientGroup.quotientBot
   have hY : CFSG.Open.IsQuasisimple (↥K ⧸ GLAPPrimeCore p ↥K) :=
-    CFSG.SignalizerFunctorTheorem.TransportA.isQuasisimple_of_mulEquiv eK.symm hq
+    RankThreeCoreUniqueness.Helpers.quasisimple_of_mulEquiv eK.symm hq
   obtain ⟨hcomp, -, hbarX⟩ := glaPLayer_of_isQuasisimple hY
   have hle : GLAPLayer p K ≤ K := hcomp.1
   have h2 := sup_glaPPrimeCoreOf_eq_of_barX_eq_top hle hbarX
-  rw [glaPPrimeCoreOf_eq_bot_p hcore, sup_bot_eq] at h2
+  rw [S2019.glaPPrimeCoreOf_eq_bot hcore, sup_bot_eq] at h2
   rwa [h2] at hcomp
 
 noncomputable def pSimpleEquiv {p : ℕ} {K : Subgroup Y} (hcore : GLAPPrimeCore p ↥K = ⊥) :
@@ -51,9 +45,9 @@ theorem centMod_iff_centralizer {p : ℕ} {K : Subgroup Y} (hcore : GLAPPrimeCor
     have h1 := centMod_iff.1 h
     refine Subgroup.mem_centralizer_iff.2 fun l hl => ?_
     have h2 := h1.2 l hl
-    rw [glaPPrimeCoreOf_eq_bot_p hcore, Subgroup.mem_bot, commutatorElement_eq_one_iff_mul_comm] at h2
+    rw [S2019.glaPPrimeCoreOf_eq_bot hcore, Subgroup.mem_bot, commutatorElement_eq_one_iff_mul_comm] at h2
     exact h2
-  · exact centMod_of_mem_centralizer
+  · exact Yardstones.Md0ec50421ce4.centMod_of_mem_centralizer
 
 end Basic
 
@@ -148,7 +142,7 @@ theorem exists_centralizing (hp : p.Prime) (hp2 : p ≠ 2) {K B : Subgroup Y} (h
     have : Nat.card H ≤ Nat.card ↥(B ⊓ Subgroup.centralizer (K : Set Y)) :=
       Subgroup.card_le_of_le (le_inf hHB hHC)
     omega
-  obtain ⟨b, hbH, hbC⟩ := IsConcreteLE.not_le_iff_exists.1 hHnc
+  obtain ⟨b, hbH, hbC⟩ := not_le_iff_exists_mem_notMem.1 hHnc
   set U : Subgroup Y := T ⊓ Subgroup.centralizer (H : Set Y) with hU
   have hUp : IsPGroup 2 ↥U := hT2.to_le inf_le_left
   obtain ⟨j, hj⟩ := hUp.exists_card_eq

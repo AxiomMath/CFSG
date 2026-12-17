@@ -1,6 +1,7 @@
 module
 
 public import CFSG.ClassicalInvolution.SmallOrth.Basic
+import Mathlib.Tactic.LinearCombination
 
 public section
 

@@ -133,7 +133,7 @@ theorem e6_mem_inn_of_mem_innDiag_of_commute
     (hxα : x * (MulAut.conj g * exactNormalAut .E6 K a 1 1) =
       (MulAut.conj g * exactNormalAut .E6 K a 1 1) * x) :
     x ∈ (MulAut.conj : adjointGroup .E6 K →* MulAut (adjointGroup .E6 K)).range := by
-  have hN := AutSt.normal_range_conj (S := adjointGroup .E6 K)
+  have hN := LocalAnalysis.RankThreeTheoremC.Hyp111.normal_range_conj (K := adjointGroup .E6 K)
   obtain ⟨_, ⟨c, rfl⟩, _, ⟨b, rfl⟩, rfl⟩ := (Subgroup.mem_sup_of_normal_left (hs := hN)).mp hx
   rw [exactNormalAut_graph_eq_e6DiagHom_mul] at hxα
   exact mem_of_commute_diag_graph (AutSt.e6DiagHom K) (e6Rho K) (e6Graph K)

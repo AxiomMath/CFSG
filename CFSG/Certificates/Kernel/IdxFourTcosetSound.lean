@@ -3,6 +3,8 @@ module
 public import Certificates.Data.Kernel.IdxFourTcosetK
 public import CFSG.Certificates.Kernel.IdxFourLbarSound
 public import CFSG.GF2Type.Smith1979.IdxFourModelSpec
+import CFSG.Mathlib.Data.Bool.Basic
+import CFSG.Init.Data.Nat.Bitwise.Basic
 
 public section
 
@@ -15,17 +17,13 @@ open Module CFSG.KC.IF4C CFSG.KC.IF4R CFSG.KC.IF4L CFSG.GF2Type.Smith1979.GammaU
 open CFSG.GF2Type.Smith1979.GammaU.StepA CFSG.RankThree.OrthogonalInvolutions
 open CFSG.GF2Type.Smith1979.IdxFour
 
-theorem beq_land_one (x : ℕ) : Nat.beq (x &&& 1) 1 = x.testBit 0 := by
-  rw [Nat.and_one_is_mod]
-  exact beq_mod_two x
-
 theorem par6_eq (x : ℕ) : par6 x = (x.testBit 0 ^^ (x.testBit 1 ^^ (x.testBit 2 ^^
     (x.testBit 3 ^^ (x.testBit 4 ^^ (x.testBit 5 ^^ false)))))) := by
   change (Nat.beq (x &&& 1) 1 ^^ (Nat.beq ((x >>> 1) &&& 1) 1 ^^
     (Nat.beq ((x >>> 1 >>> 1) &&& 1) 1 ^^ (Nat.beq ((x >>> 1 >>> 1 >>> 1) &&& 1) 1 ^^
     (Nat.beq ((x >>> 1 >>> 1 >>> 1 >>> 1) &&& 1) 1 ^^
     (Nat.beq ((x >>> 1 >>> 1 >>> 1 >>> 1 >>> 1) &&& 1) 1 ^^ false)))))) = _
-  simp only [beq_land_one, Nat.testBit_shiftRight, Nat.add_zero]
+  simp only [and_one_beq, Nat.testBit_shiftRight, Nat.add_zero]
 
 theorem q0K_eq (n : ℕ) : q0K n = q0b n := by
   change par6 (n ||| n >>> 6) = _
@@ -79,10 +77,6 @@ theorem linP_zero (v : V12) : linP 0 v = 0 := by
     rw [Nat.zero_shiftRight, Nat.zero_and]
   simp only [linP_apply, h, vecOf_zero, smul_zero, Finset.sum_const_zero]
 
-theorem fld_zero' (m : ℕ) : fld m 0 = m &&& 4095 := by
-  change (m >>> (12 * 0)) &&& 4095 = _
-  rw [Nat.mul_zero, Nat.shiftRight_zero]
-
 theorem ap12k_lt_of {p : ℕ} : ∀ (k m x : ℕ), (∀ j < k, fld m j < 2 ^ p) → ap12k k m x < 2 ^ p
   | 0, _, _, _ => Nat.two_pow_pos p
   | k + 1, m, x, h => by
@@ -92,20 +86,12 @@ theorem ap12k_lt_of {p : ℕ} : ∀ (k m x : ℕ), (∀ j < k, fld m j < 2 ^ p) 
     · cases Nat.beq (Nat.land x 1) 1
       · exact Nat.two_pow_pos p
       · have := h 0 (Nat.succ_pos k)
-        rwa [fld_zero'] at this
+        rwa [IF4F.fld_zero] at this
     · rw [fld_shiftRight]
       exact h (j + 1) (by omega)
 
 theorem ap12_lt_of {p m : ℕ} (h : ∀ j < 12, fld m j < 2 ^ p) (x : ℕ) : ap12 m x < 2 ^ p :=
   ap12k_lt_of 12 m x h
-
-theorem linP_single (m : ℕ) (j : Fin 12) : linP m (Pi.single j 1) = vecOf (fld m j) := by
-  rw [linP_apply, Finset.sum_eq_single j]
-  · simp
-  · intro b _ hb
-    simp [Pi.single_eq_of_ne hb]
-  · intro h
-    exact absurd (Finset.mem_univ j) h
 
 theorem anyD_spec_aux (Dm v : ℕ) : ∀ n : ℕ,
     Nat.rec (motive := fun _ => Bool) false (fun c ih => f0K v (fld Dm c) || ih) n = true →
@@ -201,7 +187,7 @@ theorem modelInner_of_tOK {t : V12 ≃ₗ[ZMod 2] V12} {LP : List ℕ} {VP m Cm 
         simp [hj']
       · have hj' : j ≠ ⟨c, by omega⟩ := fun e => hj (by rw [e])
         simp [hj', Ne.symm hj]
-    rwa [vecOf_ap12, e, linP_single] at this
+    rwa [vecOf_ap12, e, GUS.linP_single] at this
   have hpts : ∀ k < 256, ptOK Cm Dm Rm (ws.getD k 0) k = true := fun k hk => by
     have := ptsOK_spec h7 k (by omega)
     rwa [Nat.zero_add] at this

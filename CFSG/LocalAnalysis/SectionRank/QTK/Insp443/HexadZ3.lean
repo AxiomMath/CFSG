@@ -6,6 +6,10 @@ public import CFSG.LocalAnalysis.SectionRank.QTK.Insp443.M22Cases
 public import CFSG.LocalAnalysis.SectionRank.QTK.Insp443.M22Concl
 public import CFSG.RankThree.PartTwo.Sec4.Census.Item44TwoCoverModels
 public import CFSG.Sporadic.J4
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Alternating_2
+import CFSG.Shared.Sporadic.J4_4
 
 public section
 
@@ -57,13 +61,6 @@ theorem isFFModule_of_map {K K' : Type} [Group K] [Group K'] [Finite K] (π : K 
   refine ⟨hV.1, ?_⟩
   exact (CFSG.Quasithin.E3.isFFModule_map_congr_iff eV).mp hFF0
 
-private theorem card_map_mul_card_inf_ker {X Y : Type*} [Group X] [Group Y] (f : X →* Y)
-    (H : Subgroup X) : Nat.card (H.map f) * Nat.card ↥(f.ker ⊓ H) = Nat.card H := by
-  have h1 := Subgroup.relIndex_ker (K := H) f
-  have h2 := Subgroup.relIndex_mul_card (H := f.ker) (K := H)
-  rw [← h1]
-  exact h2
-
 private theorem dvd_card_of_threeA6 {Γ : Type*} [Group Γ]
     (h : Nat.card ↥(Subgroup.center (Γ ⧸ CFSG.pCore 2 Γ)) = 3 ∧
       Nonempty ((Γ ⧸ CFSG.pCore 2 Γ) ⧸ Subgroup.center (Γ ⧸ CFSG.pCore 2 Γ) ≃*
@@ -84,7 +81,7 @@ private theorem card_dvd_three_mul_of_eq_map {K X : Type*} [Group K] [Group X] (
     (hker : Nat.card π.ker = 3) {L : Subgroup K} {M' : Subgroup X} (g : X)
     (hL : L.map π = M'.map (MulAut.conj g).toMonoidHom) {N : ℕ} (hcard : Nat.card ↥M' = N) :
     Nat.card ↥L ∣ 3 * N := by
-  have h := card_map_mul_card_inf_ker π L
+  have h := card_map_mul_card_ker_inf π L
   have hd : Nat.card ↥(π.ker ⊓ L) ∣ 3 := by
     rw [← hker]
     exact Subgroup.card_dvd_of_le inf_le_left
@@ -105,19 +102,6 @@ private theorem two_pow_mul_ne_360 (n : ℕ) : 2 ^ n * ((2 ^ n) ^ 2 - 1) ≠ 360
     have hmul : 8 * 63 ≤ 2 ^ n * ((2 ^ n) ^ 2 - 1) :=
       Nat.mul_le_mul h8 (by omega)
     omega
-
-private theorem not_isSporadic_J4_of_M22 :
-    ¬ IsSporadic .J4 (NativeSporadic.Carrier .M22) := by
-  intro hJ
-  obtain ⟨e⟩ := hJ
-  have h1 : Nat.card (NativeSporadic.Carrier .M22) = Nat.card NativeSporadic.J4 :=
-    Nat.card_congr e.toEquiv
-  rw [CFSG.Sporadic.J4.card_J4] at h1
-  have h2 : Nat.card (NativeSporadic.Carrier .M22) = 443520 := by
-    change Nat.card ↥NativeSporadic.M22 = 443520
-    exact CFSG.Sporadic.Mathieu.card_M22
-  rw [h2] at h1
-  norm_num at h1
 
 private theorem nonempty_quot_mulEquiv_of_eq_map_Mhex
     {L' : Subgroup (NativeSporadic.Carrier .M22)}
@@ -175,7 +159,7 @@ theorem KConf.isFFModule_of_threeA6
       have hQ : Nat.card (↥(L.map π) ⧸ CFSG.pCore 2 ↥(L.map π)) = 360 := by
         obtain ⟨φ⟩ := nonempty_quot_mulEquiv_of_eq_map_Mhex hg.2
         rw [Nat.card_congr φ.toEquiv]
-        exact Hex.card_alt6
+        exact ComponentClassification.CatalogueSchreierAlternating.DegreeSix.card_alternating_six
       unfold ConclK at hc
       rcases hc with ⟨-, -, ⟨hFF, -, -, -, -⟩ | ⟨m, -, hLie2, -⟩ | ⟨hLie3, -⟩⟩ | ⟨hJ, -⟩
       · exact hFF

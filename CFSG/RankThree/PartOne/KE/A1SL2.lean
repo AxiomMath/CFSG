@@ -156,7 +156,7 @@ theorem exists_WSL_twist {K L : Type} [Field K] [Finite K] [Field L] [Algebra K 
   set q := Nat.card K with hq
   have hq2 : 2 ≤ q := Finite.one_lt_card
   have hqL : (q : L) = 0 := by
-    have h := FiniteField.cast_card_eq_zero K
+    have h := Nat.cast_card_eq_zero K
     rw [← Nat.card_eq_fintype_card] at h
     have h2 := congrArg (algebraMap K L) h
     rwa [map_natCast, map_zero] at h2

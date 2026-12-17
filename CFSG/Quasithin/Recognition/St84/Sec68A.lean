@@ -3,6 +3,8 @@ module
 public import CFSG.Quasithin.Recognition.St84.Sec67B
 public import CFSG.Quasithin.Recognition.St84.Sec67C
 import CFSG.Quasithin.Recognition.St84.Gen.L2SecFaithful
+import CFSG.Mathlib.GroupTheory.Index
+import CFSG.Shared.Open.LocalVocabulary
 
 public section
 
@@ -107,16 +109,12 @@ theorem m_eq_four {m : ℕ} (hc : CharTwoStab (V := V) (G := G))
     exact absurd hbot (X.Z_ne_bot_of 0 (X.Q_ne_bot hc 0))
   · omega
 
-private theorem isSylowTwoOf_S_Gi_zero : IsSylowTwoOf X.S (X.Gi 0) := by
-  simpa [X.edgeSylow_zero] using
-    isSylowTwoOf_of_edgeStab X.hyp (X.adj 0) (X.isSylowTwoOf_edgeSylow 0)
-
 theorem Z_zero_eq_centerOf_L_zero (hc : CharTwoStab (V := V) (G := G))
     (hmax : 2 ≤ X.n 0 ∨ 2 ≤ X.n 1)
     (hs : IsSingularity Γ G s) (hodd : Odd s) (h5 : 5 ≤ s)
     (hX : ¬ RightTransitive Γ G (X.line.arc 0 s).vert 0 s) (hGT : Even (Nat.card X.GT)) :
     X.Z 0 = centerOf (X.L 0) := by
-  have hQL : X.Q 0 ≤ X.L 0 := le_oTwoPrime_of_isPGroup (pCoreOf_isPGroup' (X.Gi 0))
+  have hQL : X.Q 0 ≤ X.L 0 := le_oTwoPrime_of_isPGroup (ASVolI.burnsideI23x_pCoreOf_isPGroup (X.Gi 0))
     (X.Q_le_Gi 0)
   have hU : X.IsSK X.QT := X.isSK_QT hGT hs hodd h5 hX
   have hP : ¬ X.skP X.QT ≤ X.Q 0 ∨ X.n 0 = 2 :=
@@ -373,7 +371,7 @@ private theorem relIndex_Z_zero_inf_Q_four {m : ℕ} (hc : CharTwoStab (V := V) 
     hZ0_4.trans (CFSG.LieType.BorelTits.le_normalizer_pCoreOf 2 (X.Gi 4))
   have hKrel : (X.Q 4).relIndex (X.Z 0 ⊔ X.Q 4) =
       (X.Z 0 ⊓ X.Q 4).relIndex (X.Z 0) :=
-    (CFSG.QuasithinUnique.C5.relIndex_inf_eq_of_le_normalizer hZnorm).symm
+    (relIndex_inf_eq_of_le_normalizer hZnorm).symm
   have hrelS : (X.Q 4).relIndex (X.edgeSylow 3) = 2 ^ X.n 0 := by
     have hr := X.relIndex_Q_succ_edgeSylow 3
     rw [show (3 : ℤ) + 1 = 0 + 2 * 2 by norm_num, X.n_add] at hr
@@ -457,18 +455,13 @@ private theorem Z_neg_four_eq : X.Z (-4) = conjSub (X.τ ^ (-2 : ℤ)) (X.Z 0) :
   rw [show (0 + 2 * (-2) : ℤ) = -4 by norm_num] at h
   exact h
 
-private theorem Z_two_eq : X.Z 2 = conjSub (X.τ ^ (1 : ℤ)) (X.Z 0) := by
-  have h := X.Z_add 1 0
-  rw [show (0 + 2 * 1 : ℤ) = 2 by norm_num] at h
-  exact h
-
 private theorem card_Z_two {m : ℕ} (hc : CharTwoStab (V := V) (G := G))
     (hmax : 2 ≤ X.n 0 ∨ 2 ≤ X.n 1) (hs : IsSingularity Γ G s) (hodd : Odd s) (h5 : 5 ≤ s)
     (hX : ¬ RightTransitive Γ G (X.line.arc 0 s).vert 0 s) (hGT : Even (Nat.card X.GT))
     (hreg : X.IsMaxReg 0 (2 * (m : ℤ))) :
     Nat.card ↥(X.Z 2) = 2 ^ X.n 0 := by
   have hZ2eq := X.Z_two_eq
-  rw [hZ2eq, card_conjSub, X.card_Z_zero hc hmax hs hodd h5 hX hGT hreg]
+  rw [hZ2eq, Loc442Q.card_conjSub_eq, X.card_Z_zero hc hmax hs hodd h5 hX hGT hreg]
 
 private theorem card_Z_zero_sup_QT {m : ℕ} (hc : CharTwoStab (V := V) (G := G))
     (hmax : 2 ≤ X.n 0 ∨ 2 ≤ X.n 1)
@@ -571,7 +564,7 @@ theorem Z_four_le_L_zero (hc : CharTwoStab (V := V) (G := G))
     (hX : ¬ RightTransitive Γ G (X.line.arc 0 s).vert 0 s) (hGT : Even (Nat.card X.GT))
     {m : ℕ} (hreg : X.IsMaxReg 0 (2 * (m : ℤ))) : X.Z 4 ≤ X.L 0 :=
   le_oTwoPrime_of_isPGroup
-    ((pCoreOf_isPGroup' (X.Gi 4)).to_le (X.Z_le_Q 4))
+    ((ASVolI.burnsideI23x_pCoreOf_isPGroup (X.Gi 4)).to_le (X.Z_le_Q 4))
     (X.Z_four_le_Gi_zero hc hmax hs hodd h5 hX hGT hreg)
 
 theorem Z_neg_four_sup_Q_zero (hc : CharTwoStab (V := V) (G := G))
@@ -635,7 +628,7 @@ theorem Z_four_inf_Q_zero (hc : CharTwoStab (V := V) (G := G))
     Finite.of_injective (Subgroup.inclusion inf_le_left) (Subgroup.inclusion_injective _)
   have hsup := X.Z_four_sup_Q_zero hc hmax hs hodd h5 hX hGT hreg
   have hcard4 : Nat.card ↥(X.Z 4) = 2 ^ X.n 0 := by
-    rw [X.Z_four_eq_conjSub_tau_sq, card_conjSub,
+    rw [X.Z_four_eq_conjSub_tau_sq, Loc442Q.card_conjSub_eq,
       X.card_Z_zero hc hmax hs hodd h5 hX hGT hreg]
   have hZnorm : X.Z 4 ≤ Subgroup.normalizer (X.Q 0 : Set G) := by
     have hZ0 : X.Z 4 ≤ X.Gi 0 := by
@@ -646,7 +639,7 @@ theorem Z_four_inf_Q_zero (hc : CharTwoStab (V := V) (G := G))
       rwa [← X.Gi_add 2 (-4)] at h
     exact hZ0.trans (CFSG.LieType.BorelTits.le_normalizer_pCoreOf 2 (X.Gi 0))
   have hKrel : (X.Q 0).relIndex (X.Z 4 ⊔ X.Q 0) = (X.Z 4 ⊓ X.Q 0).relIndex (X.Z 4) :=
-    (CFSG.QuasithinUnique.C5.relIndex_inf_eq_of_le_normalizer hZnorm).symm
+    (relIndex_inf_eq_of_le_normalizer hZnorm).symm
   have hrel : (X.Z 4 ⊓ X.Q 0).relIndex (X.Z 4) = 2 ^ X.n 0 := by
     rw [← hKrel, hsup]
     exact X.relIndex_Q_edgeSylow 0
@@ -668,7 +661,7 @@ private theorem card_Z_four {m : ℕ} (hc : CharTwoStab (V := V) (G := G))
     (hX : ¬ RightTransitive Γ G (X.line.arc 0 s).vert 0 s) (hGT : Even (Nat.card X.GT))
     (hreg : X.IsMaxReg 0 (2 * (m : ℤ))) :
     Nat.card ↥(X.Z 4) = 2 ^ X.n 0 := by
-  rw [X.Z_four_eq_conjSub_tau_sq, card_conjSub,
+  rw [X.Z_four_eq_conjSub_tau_sq, Loc442Q.card_conjSub_eq,
     X.card_Z_zero hc hmax hs hodd h5 hX hGT hreg]
 
 private theorem card_Z_neg_four {m : ℕ} (hc : CharTwoStab (V := V) (G := G))
@@ -677,7 +670,7 @@ private theorem card_Z_neg_four {m : ℕ} (hc : CharTwoStab (V := V) (G := G))
     (hX : ¬ RightTransitive Γ G (X.line.arc 0 s).vert 0 s) (hGT : Even (Nat.card X.GT))
     (hreg : X.IsMaxReg 0 (2 * (m : ℤ))) :
     Nat.card ↥(X.Z (-4)) = 2 ^ X.n 0 := by
-  rw [X.Z_neg_four_eq, card_conjSub, X.card_Z_zero hc hmax hs hodd h5 hX hGT hreg]
+  rw [X.Z_neg_four_eq, Loc442Q.card_conjSub_eq, X.card_Z_zero hc hmax hs hodd h5 hX hGT hreg]
 
 private theorem Z_neg_four_inf_Q_zero {m : ℕ} (hc : CharTwoStab (V := V) (G := G))
     (hmax : 2 ≤ X.n 0 ∨ 2 ≤ X.n 1)
@@ -704,7 +697,7 @@ private theorem Z_neg_four_inf_Q_zero {m : ℕ} (hc : CharTwoStab (V := V) (G :=
     hZm4_Gi0.trans (CFSG.LieType.BorelTits.le_normalizer_pCoreOf 2 (X.Gi 0))
   have hKrel : (X.Q 0).relIndex (X.Z (-4) ⊔ X.Q 0) =
       (X.Z (-4) ⊓ X.Q 0).relIndex (X.Z (-4)) :=
-    (CFSG.QuasithinUnique.C5.relIndex_inf_eq_of_le_normalizer hZnorm).symm
+    (relIndex_inf_eq_of_le_normalizer hZnorm).symm
   have hrel : (X.Z (-4) ⊓ X.Q 0).relIndex (X.Z (-4)) = 2 ^ X.n 0 := by
     rw [← hKrel, hsup]
     have hr := X.relIndex_Q_succ_edgeSylow (-1)
@@ -728,7 +721,7 @@ theorem L_zero_eq_Z_four_sup (hc : CharTwoStab (V := V) (G := G))
     (hX : ¬ RightTransitive Γ G (X.line.arc 0 s).vert 0 s) (hGT : Even (Nat.card X.GT))
     {m : ℕ} (hreg : X.IsMaxReg 0 (2 * (m : ℤ))) :
     X.L 0 = X.Z 4 ⊔ X.Z (-4) ⊔ X.Q 0 := by
-  have hP4 : IsPGroup 2 (X.Z 4) := (pCoreOf_isPGroup' (X.Gi 4)).to_le (X.Z_le_Q 4)
+  have hP4 : IsPGroup 2 (X.Z 4) := (ASVolI.burnsideI23x_pCoreOf_isPGroup (X.Gi 4)).to_le (X.Z_le_Q 4)
   have hZ4_Gi0 : X.Z 4 ≤ X.Gi 0 := by
     rw [X.Z_four_eq_conjSub_tau_sq]
     have h := conjSub_mono (X.τ ^ (2 : ℤ))
@@ -739,7 +732,7 @@ theorem L_zero_eq_Z_four_sup (hc : CharTwoStab (V := V) (G := G))
     have h := conjSub_mono (X.τ ^ (2 : ℤ))
       (X.Z_zero_le_Gi_of_mem hc hmax hs hodd h5 hX hGT hreg (i := -3) (by omega) (by omega))
     rwa [← X.Gi_add 2 (-3)] at h
-  have hPm : IsPGroup 2 (X.Z (-4)) := (pCoreOf_isPGroup' (X.Gi (-4))).to_le (X.Z_le_Q (-4))
+  have hPm : IsPGroup 2 (X.Z (-4)) := (ASVolI.burnsideI23x_pCoreOf_isPGroup (X.Gi (-4))).to_le (X.Z_le_Q (-4))
   have hZm_Gi0 : X.Z (-4) ≤ X.Gi 0 := by
     rw [X.Z_neg_four_eq]
     have h := conjSub_mono (X.τ ^ (-2 : ℤ))
@@ -920,7 +913,7 @@ private theorem relIndex_Z_one_inf_ZM_le (hGT : Even (Nat.card X.GT))
   have hline : X.ZM.relIndex (relCent (X.E X.QT 0) X.ZM (X.skP X.QT)) = 2 ^ X.n 0 :=
     hNQ.line (X.skP X.QT) hPSyl
   have hKrel : X.ZM.relIndex (X.Z 1 ⊔ X.ZM) = (X.Z 1 ⊓ X.ZM).relIndex (X.Z 1) :=
-    (CFSG.QuasithinUnique.C5.relIndex_inf_eq_of_le_normalizer X.Z_one_le_normalizer_ZM).symm
+    (relIndex_inf_eq_of_le_normalizer X.Z_one_le_normalizer_ZM).symm
   have hne : X.ZM.relIndex (relCent (X.E X.QT 0) X.ZM (X.skP X.QT)) ≠ 0 := by
     intro h0
     have hdvd := Subgroup.relIndex_dvd_card
@@ -1664,7 +1657,7 @@ theorem n_one_le_n_zero (hc : CharTwoStab (V := V) (G := G))
   have hQ : ∀ p ∈ pCoreOf 2 (⊤ : Subgroup ↥H), ∀ v ∈ V', ⁅p, v⁆ ∈ (⊥ : Subgroup ↥H) := by
     intro p hp v hv
     have hQtop : pCoreOf 2 (⊤ : Subgroup ↥H) = (X.Q 1).subgroupOf H := by
-      rw [CFSG.Quasithin.F53Push.pCoreOf_top_eq, ← CFSG.openPCoreOf_subgroupOf 2 H,
+      rw [ASVolI.burnsideB2d_pCoreOf_top, ← CFSG.openPCoreOf_subgroupOf 2 H,
         (X.hyp.isLocL2_oTwoPrime (X.vert 1)).pCoreOf_eq]
     rw [hQtop] at hp
     have hpQ : (p : G) ∈ X.Q 1 := Subgroup.mem_subgroupOf.mp hp

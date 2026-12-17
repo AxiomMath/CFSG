@@ -12,7 +12,7 @@ open CFSG.KC.Enum CFSG.KS
 theorem bfsHeadK_root {P PAR LAB : Nat → Nat} {N K m R : Nat}
     (hh : bfsHeadK P PAR LAB N K m R = true) : P 0 = R ∧ PAR 0 = 0 ∧ LAB 0 = 0 := by
   unfold bfsHeadK at hh
-  simp only [MatL.bAnd_eq, Bool.and_eq_true, Nat.beq_eq] at hh
+  simp only [KC.C690.gcBA, Bool.and_eq_true, Nat.beq_eq] at hh
   exact ⟨hh.2.1, hh.2.2.1, hh.2.2.2.1⟩
 
 theorem bfsK_of_seg {F : Nat → Nat → Nat} {ng cap N R : Nat} {P PAR LAB W S : Nat → Nat}
@@ -20,7 +20,7 @@ theorem bfsK_of_seg {F : Nat → Nat → Nat} {ng cap N R : Nat} {P PAR LAB W S 
     (hs : ∀ i < m, bfsSegFK F ng cap N P PAR LAB W S K i = true) :
     bfsK F P PAR LAB W S ng cap N R = true := by
   unfold bfsHeadK at hh
-  simp only [MatL.bAnd_eq, Bool.and_eq_true, Nat.blt_eq, Nat.beq_eq] at hh
+  simp only [KC.C690.gcBA, Bool.and_eq_true, Nat.blt_eq, Nat.beq_eq] at hh
   obtain ⟨hN, hP0, hpar0, hlab0, hc0, hcN, hmK⟩ := hh
   change m * K = N at hmK
   have hseg : ∀ i < m,
@@ -29,7 +29,7 @@ theorem bfsK_of_seg {F : Nat → Nat → Nat} {ng cap N R : Nat} {P PAR LAB W S 
     intro i hi
     have h := hs i hi
     unfold bfsSegFK at h
-    rw [MatL.strictB_eq, MatL.bAnd_eq, Bool.and_eq_true, Nat.beq_eq, MatL.allBlk_eq,
+    rw [KC.C690.gcSB, KC.C690.gcBA, Bool.and_eq_true, Nat.beq_eq, PK.allBlk_eq,
       List.all_eq_true] at h
     exact ⟨h.1, fun l hl => h.2 l (List.mem_range.2 hl)⟩
   have hK : 0 < K := by
@@ -65,7 +65,7 @@ theorem bfsK_of_seg {F : Nat → Nat → Nat} {ng cap N R : Nat} {P PAR LAB W S 
     have e1 : N + 1 - N = 0 + 1 := by omega
     rw [hrun m (Nat.le_refl m), hmK, hcN, e1, htail]
   unfold bfsK
-  simp only [MatL.bAnd_eq, Bool.and_eq_true, Nat.blt_eq, Nat.beq_eq]
+  simp only [KC.C690.gcBA, Bool.and_eq_true, Nat.blt_eq, Nat.beq_eq]
   refine ⟨hN, hP0, hpar0, hlab0, ?_, hfin⟩
   change allN N (distAtK P S N) = true
   exact MatL.allN_iff.2 hdist

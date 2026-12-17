@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Quasithin.AppendixH.Common.OctadBasic
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -9,10 +10,6 @@ open scoped Pointwise
 namespace CFSG.ASVolI.AppH
 
 open CFSG.ASVolI.ChH CFSG.Monster.Code
-
-private theorem zmod2_eq_of_ne_zero_iff {a b : ZMod 2} (h : (a ≠ 0) ↔ (b ≠ 0)) : a = b := by
-  revert a b
-  decide
 
 theorem card_octStab_octadB0_le : Nat.card (octStab octadB0) ≤ 322560 := by
   classical
@@ -26,7 +23,7 @@ theorem card_octStab_octadB0_le : Nat.card (octStab octadB0) ≤ 322560 := by
       rwa [hp] at h
     have hne : (B 0 ((p : S24) i) ≠ 0) ↔ (B 0 i ≠ 0) := by
       simpa only [octadB0, Finset.mem_filter, Finset.mem_univ, true_and] using hmem
-    exact zmod2_eq_of_ne_zero_iff hne
+    exact zmod2_eq_of_ne hne
   have hex : ∀ p : octStab octadB0,
       ∃ Ab : GL (Fin 4) (ZMod 2) × (Fin 4 → ZMod 2), ∀ i : {i // B 0 i = 0},
         frameLabel ⟨(p : S24) i, (hs p i).trans i.2⟩ =

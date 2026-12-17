@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HSStd.Zassenhaus.PartA.S2Odd
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -59,9 +60,9 @@ theorem card_comap_centralizer_eq (κ : T →* X) (y : T) :
     exact (hf a b).2 hab)
   have hν : Function.Injective ν := by
     intro p q
-    induction p using Quotient.inductionOn' with
+    induction p using Quotient.inductionOn with
     | h a =>
-      induction q using Quotient.inductionOn' with
+      induction q using Quotient.inductionOn with
       | h b =>
         intro h
         have h' : f a = f b := h
@@ -70,7 +71,7 @@ theorem card_comap_centralizer_eq (κ : T →* X) (y : T) :
     ext w
     constructor
     · rintro ⟨q, rfl⟩
-      induction q using Quotient.inductionOn' with
+      induction q using Quotient.inductionOn with
       | h a => exact ⟨(a : T), a.2, rfl⟩
     · rintro ⟨g, hg, rfl⟩
       exact ⟨Quotient.mk'' ⟨g, hg⟩, rfl⟩
@@ -86,7 +87,7 @@ omit [Finite X] in
 theorem card_centralizer_le_orbit_mul (κ : T →* X) (hκ : Function.Surjective κ) (y : T) :
     Nat.card ↥(centralizer ({κ y} : Set X)) ≤
       (coverOrbit κ y).ncard * Nat.card ↥((centralizer ({y} : Set T)).map κ) := by
-  have h1 := natCard_comap_of_surjective' κ hκ (centralizer ({κ y} : Set X))
+  have h1 := natCard_comap_eq_card_ker_mul κ hκ (centralizer ({κ y} : Set X))
   have h2 := card_comap_centralizer_eq κ y
   let r : ↥(centralizer ({y} : Set T)) →* X := κ.comp (centralizer ({y} : Set T)).subtype
   have hr : r.range = (centralizer ({y} : Set T)).map κ := by

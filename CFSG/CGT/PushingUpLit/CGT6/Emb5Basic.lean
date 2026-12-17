@@ -3,6 +3,9 @@ module
 public import CFSG.CGT.PushingUpLit.CGT6.EmbCommV
 public import CFSG.CGT.PushingUpLit.CGT6.EmbTY
 import CFSG.LocalAnalysis.SectionRank.Ccomm.ElementaryAut
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -10,16 +13,6 @@ namespace CFSG.CGT.PushingUpLit.CGT6
 
 open CFSG CFSG.CGT.PushingUp CFSG.CGT.PushingUpLit CFSG.Quasithin
 open scoped commutatorElement
-
-theorem card_sup_le_mul {V : Type} [CommGroup V] [Finite V] (A B : Subgroup V) :
-    Nat.card ↥(A ⊔ B) ≤ Nat.card A * Nat.card B := by
-  have hsurj : Function.Surjective
-      (fun p : A × B => (⟨(p.1 : V) * p.2, Subgroup.mul_mem_sup p.1.2 p.2.2⟩ : ↥(A ⊔ B))) := by
-    rintro ⟨x, hx⟩
-    obtain ⟨a, ha, b, hb, rfl⟩ := Subgroup.mem_sup.mp hx
-    exact ⟨(⟨a, ha⟩, ⟨b, hb⟩), rfl⟩
-  have := Nat.card_le_card_of_surjective _ hsurj
-  rwa [Nat.card_prod] at this
 
 section Stab
 
@@ -58,10 +51,10 @@ theorem mem_stabV_commV {X : Subgroup (MulAut V)} {k : MulAut V}
     (hk : k ∈ Subgroup.normalizer (X : Set (MulAut V))) : k ∈ stabV (commV X) := by
   intro w
   have h1 : ∀ w' ∈ commV X, k w' ∈ commV X := fun w' hw' =>
-    G6.apply_mem_commV (fun x hx => (Subgroup.mem_normalizer_iff.mp hk x).mp hx) hw'
+    Quasithin.commV_apply_mem_of_normalizes (fun x hx => (Subgroup.mem_normalizer_iff.mp hk x).mp hx) hw'
   have hk' : k⁻¹ ∈ Subgroup.normalizer (X : Set (MulAut V)) := (Subgroup.normalizer _).inv_mem hk
   have h2 : ∀ w' ∈ commV X, k⁻¹ w' ∈ commV X := fun w' hw' =>
-    G6.apply_mem_commV (fun x hx => (Subgroup.mem_normalizer_iff.mp hk' x).mp hx) hw'
+    Quasithin.commV_apply_mem_of_normalizes (fun x hx => (Subgroup.mem_normalizer_iff.mp hk' x).mp hx) hw'
   refine ⟨fun hw => ?_, h1 w⟩
   have := h2 _ hw
   rwa [MulAut.inv_apply_self] at this
@@ -102,7 +95,7 @@ theorem mem_stabGrp {W : Subgroup V} {x : MulAut V} :
     x ∈ stabGrp W ↔ (∀ w ∈ W, x w = w) ∧ ∀ v : V, x v * v⁻¹ ∈ W := Iff.rfl
 
 theorem le_trV_commV (X : Subgroup (MulAut V)) : X ≤ trV (commV X) :=
-  fun _ hx v => G6.mem_commV_of_mem hx v
+  fun _ hx v => AGLEmbeddingD2.GN.mem_commV_gen' hx v
 
 theorem sq_eq_one_of_mem_stabGrp (hV : ∀ v : V, v ^ 2 = 1) {W : Subgroup V} {x : MulAut V}
     (hx : x ∈ stabGrp W) : x ^ 2 = 1 := by
@@ -142,7 +135,7 @@ theorem stabV_le_normalizer_stabGrp (W : Subgroup V) :
       rw [h3]
       exact apply_mem_of_mem_stabV hn (hx.2 _)
   intro n hn
-  refine mem_normalizer_of_conj_mem (key n hn) (fun x hx => ?_)
+  refine mem_normalizer_of_conj' (key n hn) (fun x hx => ?_)
   have := key n⁻¹ ((stabV W).inv_mem hn) x hx
   simpa using this
 
@@ -156,7 +149,7 @@ theorem card_mulAut_of_card_four {W : Type} [CommGroup W] [Finite W] (hW : ∀ w
     have : 2 ^ n = 2 ^ 2 := by rw [← hn, hc]; norm_num
     exact Nat.pow_right_injective (le_refl 2) this
   subst hn2
-  obtain ⟨e⟩ := CFSG.SectionRank.Ccomm.nonempty_mulEquiv_of_elementary (p := 2)
+  obtain ⟨e⟩ := nonempty_mulEquiv_of_elementary (p := 2)
     (fun a b => mul_comm a b) (fun a => hW a) hn
   have hGL : Nat.card (MulAut W) = Nat.card (Matrix.GeneralLinearGroup (Fin 2) (ZMod 2)) :=
     Nat.card_congr (CFSG.SectionRank.Ccomm.elemAutEquivGL e).toEquiv
@@ -168,8 +161,8 @@ theorem commute_of_sup_three_group {V : Type} [CommGroup V] [Finite V] (hV : ∀
     (h3 : IsPGroup 3 ↥(Y ⊔ Y')) : ∀ a ∈ Y ⊔ Y', ∀ b ∈ Y ⊔ Y', a * b = b * a := by
   refine commute_of_three_group hV h3 ?_
   have h1 : Nat.card ↥(commV (Y ⊔ Y')) ≤ Nat.card ↥(commV Y ⊔ commV Y') :=
-    Subgroup.card_le_of_le (commV_sup_le Y Y')
-  have h2 := card_sup_le_mul (commV Y) (commV Y')
+    Subgroup.card_le_of_le (Quasithin.commV_sup_le151c Y Y')
+  have h2 := card_sup_le_mul627 (commV Y) (commV Y')
   calc Nat.card ↥(commV (Y ⊔ Y')) ≤ Nat.card ↥(commV Y ⊔ commV Y') := h1
     _ ≤ Nat.card ↥(commV Y) * Nat.card ↥(commV Y') := h2
     _ ≤ 4 * 4 := Nat.mul_le_mul hU hU'
@@ -239,7 +232,7 @@ theorem mem_normalizer_Y_of_mem_T {x : MulAut V} (hx : x ∈ T) :
     have := Subgroup.mem_centralizer_iff.mp (h.yle hy).2 t ht
     rw [this]
     group
-  refine mem_normalizer_of_conj_mem (fun y hy => by rw [hc x hx y hy]; exact hy) (fun y hy => ?_)
+  refine mem_normalizer_of_conj' (fun y hy => by rw [hc x hx y hy]; exact hy) (fun y hy => ?_)
   have := hc x⁻¹ (T.inv_mem hx) y hy
   simp only [inv_inv] at this
   rw [this]
@@ -283,7 +276,7 @@ theorem conj_mem_of_stabV {g : MulAut V} (hg : g ∈ G) (hgU : g ∈ stabV (comm
     have e : y' v * v⁻¹ = g (y (g⁻¹ v) * (g⁻¹ v)⁻¹) := by
       simp [hy'def, MulAut.mul_apply]
     rw [e]
-    exact apply_mem_of_mem_stabV hgU (G6.mem_commV_of_mem hy _)
+    exact apply_mem_of_mem_stabV hgU (AGLEmbeddingD2.GN.mem_commV_gen' hy _)
   set φ : ↥Y →* MulAut ↥U := (resStab U).comp (Subgroup.inclusion (le_stabV_commV Y)) with hφ
   have hφinj : Function.Injective φ := h.injective_res
   have hW : ∀ w : ↥U, w ^ 2 = 1 := fun w => Subtype.ext (by simpa using h.elem w)
@@ -358,7 +351,7 @@ theorem conj_mem_of_stabV {g : MulAut V} (hg : g ∈ G) (hgU : g ∈ stabV (comm
 theorem normalizer_of_stabV :
     G ⊓ stabV (commV Y) ≤ Subgroup.normalizer (Y : Set (MulAut V)) := by
   intro g ⟨hgG, hgU⟩
-  refine mem_normalizer_of_conj_mem (fun y hy => h.conj_mem_of_stabV hgG hgU hy) (fun y hy => ?_)
+  refine mem_normalizer_of_conj' (fun y hy => h.conj_mem_of_stabV hgG hgU hy) (fun y hy => ?_)
   have := h.conj_mem_of_stabV (G.inv_mem hgG) ((stabV (commV Y)).inv_mem hgU) hy
   simpa using this
 

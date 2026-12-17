@@ -2,6 +2,8 @@ module
 
 public import CFSG.GH74.GLS.Stage2.Signalizer.Ivk8P4S55N1
 public import CFSG.GH74.GLS.Stage2.Signalizer.Ivk8P4S55MGen
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 
@@ -37,7 +39,7 @@ theorem n1_closure_inv {Y : Type} [Group Y] {b : MulAut Y} {R₀ : Subgroup Y} {
 theorem pCfg_innSub_of_n1 {Y : Type} [Group Y] [Finite Y] (hc : center Y = ⊥) {p : ℕ}
     {b : MulAut Y} {R₀ : Subgroup Y} (h : N1Config Y p b R₀) : N1PCfg p (innSub Y) := by
   obtain ⟨hp, hp2, hbo, hR, hX⟩ := h
-  have hfin : Finite (MulAut Y) := finite_mulAut' Y
+  have hfin : Finite (MulAut Y) := finite_mulAut_of_finite Y
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   set c : Y →* MulAut Y := MulAut.conj with hcdef
   have hinj : Function.Injective c := conj_injective_of_center_bot hc
@@ -71,7 +73,7 @@ theorem pCfg_of_n1_aut {Y : Type} [Group Y] [Finite Y] {G : Type*} [Group G] [Fi
     (Θ : G ≃* MulAut Y) {I : Subgroup G} (hI : I.map Θ.toMonoidHom = innSub Y)
     (hc : center Y = ⊥) {p : ℕ} {b : MulAut Y} {R₀ : Subgroup Y} (h : N1Config Y p b R₀) :
     N1PCfg p I := by
-  have hfin : Finite (MulAut Y) := finite_mulAut' Y
+  have hfin : Finite (MulAut Y) := finite_mulAut_of_finite Y
   have h1 := pCfg_map Θ.symm (pCfg_innSub_of_n1 hc h)
   have h2 : (innSub Y).map Θ.symm.toMonoidHom = I := by
     rw [← hI, Subgroup.map_map]
@@ -87,7 +89,7 @@ theorem pCfg_of_n1_of_le_inner {Y : Type} [Group Y] [Finite Y] (hc : center Y = 
       innSub Y)
     (h : N1Config Y p b R₀) : N1PCfg p (⊤ : Subgroup Y) := by
   obtain ⟨hp, hp2, hbo, hR, hX⟩ := h
-  have hfin : Finite (MulAut Y) := finite_mulAut' Y
+  have hfin : Finite (MulAut Y) := finite_mulAut_of_finite Y
   have : Fact p.Prime := ⟨hp⟩
   set c : Y →* MulAut Y := MulAut.conj with hcdef
   have hinj : Function.Injective c := conj_injective_of_center_bot hc
@@ -141,7 +143,7 @@ theorem pCfg_of_n1_inner {Y : Type} [Group Y] [Finite Y] (hc : center Y = ⊥)
   have hp2 := h.2.1
   have hXp := h.2.2.2.2
   have : Fact p.Prime := ⟨hp⟩
-  have hfin : Finite (MulAut Y) := finite_mulAut' Y
+  have hfin : Finite (MulAut Y) := finite_mulAut_of_finite Y
   have hinj : Function.Injective (MulAut.conj : Y →* MulAut Y) :=
     conj_injective_of_center_bot hc
   have hcardI : Nat.card ↥(innSub Y) = Nat.card Y := by

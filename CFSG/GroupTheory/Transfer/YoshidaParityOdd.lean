@@ -3,6 +3,7 @@ module
 public import CFSG.GroupTheory.Transfer.YoshidaParityClass
 
 import CFSG.GroupTheory.ThompsonTransferCount
+import Mathlib.GroupTheory.IndexNormal
 
 public section
 

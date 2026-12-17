@@ -237,12 +237,6 @@ theorem adjointGroup_le_range : adjointGroup τ L ≤ B.π.range := by
   · exact ⟨B.u i c, by rw [B.π_u]; exact Units.ext hx.symm⟩
   · exact ⟨B.v i c, by rw [B.π_v]; exact Units.ext hy.symm⟩
 
-theorem exactPerm_zero (τ : Tag) : exactPerm τ 0 = 1 := by
-  cases τ <;> rfl
-
-theorem exactQ_zero (τ : Tag) (K : Type) [Field K] : exactQ τ K 0 = 1 := by
-  cases τ <;> rfl
-
 theorem exists_eq_diag_entrywise
     {K : Type} [Field K] [Finite K] {β : MulAut (adjointGroup τ K)}
     (hβ : β ∈ rootPairAut τ K) :
@@ -252,10 +246,10 @@ theorem exists_eq_diag_entrywise
   obtain ⟨q, hq, -⟩ := (ordinary_Chevalley_root_pair_common_field_parameter τ K).1 β hβ
   have e : β = exactNormalAut τ K q.1 q.2 0 := by
     refine mulAut_ext_adjX_adjY (fun i c => ?_) fun i c => ?_
-    · rw [(hq i).1, exactNormalAut_adjX, exactPerm_zero, Equiv.Perm.one_apply]
-    · rw [(hq i).2.1, exactNormalAut_adjY, exactPerm_zero, Equiv.Perm.one_apply]
+    · rw [(hq i).1, exactNormalAut_adjX, CFSG.LieType.Chevalley.exactPerm_zero, Equiv.Perm.one_apply]
+    · rw [(hq i).2.1, exactNormalAut_adjY, CFSG.LieType.Chevalley.exactPerm_zero, Equiv.Perm.one_apply]
   refine ⟨q.1, q.2, fun x => ?_⟩
-  rw [e, coe_exactNormalAut, exactQ_zero, mul_one, inv_one, mul_one]
+  rw [e, coe_exactNormalAut, LieType.Chevalley.exactQ_zero, mul_one, inv_one, mul_one]
 
 end BlockCarrier
 

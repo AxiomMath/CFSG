@@ -4,6 +4,7 @@ public import CFSG.CGT.PushingUpLit.SolKNA.R4.RonanAlphaNoNbrA1
 public import CFSG.CGT.PushingUpLit.SolKNA.R4.TwinSocF4Final
 public import CFSG.LocalAnalysis.ComponentClassification.HarrisLit415Setup
 public import CFSG.CGT.PushingUpLit.SolKNA.R4.RonanAlphaNoNbrVtx
+import CFSG.Shared.LocalAnalysis.ComponentClassification.GeneralizedFitting
 
 public section
 
@@ -45,7 +46,7 @@ theorem linkDichSyl_of_linkZ2L2 (hr : 4 ≤ r) (hL : TightLargeHypR r n Y R S t)
   obtain ⟨S', hd, hc', hfam⟩ := exists_datumR_of_omegaTransitive (by omega) hΦ hO hgen hK htr' hz'
   have := hsimp
   have hnab : ∃ a b : ↥(genFittingFStar ↥(linkGrp R t)), a * b ≠ b * a := by
-    obtain ⟨a, b, hab⟩ := (CFSG.ComponentClassification.HarrisLit.L415.simple_nonabelian_of_lieModel
+    obtain ⟨a, b, hab⟩ := (ComponentClassification.GSThmB.Catalog7Std.Om8.simple_of_lieModel_psl_two
       hmod).2
     obtain ⟨a', rfl⟩ := QuotientGroup.mk_surjective a
     obtain ⟨b', rfl⟩ := QuotientGroup.mk_surjective b
@@ -64,7 +65,7 @@ theorem linkDichSyl_of_linkZ2L2 (hr : 4 ≤ r) (hL : TightLargeHypR r n Y R S t)
     (QuotientGroup.quotientBot (G := ↥(genFittingFStar ↥(linkGrp R t)))).symm.trans
       (QuotientGroup.quotientMulEquivOfEq hZF.symm)
   have hLM : CFSG.Blueprint.LieModel ↥(genFittingFStar ↥(linkGrp R t)) .PSL 2 p f :=
-    LieType.CurtisTits.lieModel_of_mulEquiv eF.symm hmod
+    Blueprint.LieModel.of_mulEquiv eF.symm hmod
   have hSCM := CFSG.Blueprint.LieModel.statedClassicalModel_of_ne_zero (by norm_num) hLM
   have hSmall : SmallL2 ↥(genFittingFStar ↥(linkGrp R t)) := ⟨p, f, hp, hp2, hSCM.1.2.1, hSCM⟩
   have hnO : ¬ TightInO2 z' := by
@@ -77,7 +78,7 @@ theorem linkDichSyl_of_linkZ2L2 (hr : 4 ≤ r) (hL : TightLargeHypR r n Y R S t)
     unfold TightEdgeless
     rw [hfam]
     exact hZ2.2.2.1
-  have hFN : (genFittingFStar ↥(linkGrp R t)).Normal := genFittingFStar_normal _
+  have hFN : (genFittingFStar ↥(linkGrp R t)).Normal := Quasithin.G11.SzG11S.B5b.fstar_normal _
   have hM := model163R_holds r hr ↥(linkGrp R t) (genFittingFStar ↥(linkGrp R t))
     hsimp hnab hCF (Or.inl hSmall) _ S' z' hd hc' hnO hE
   have hcore : tightCore

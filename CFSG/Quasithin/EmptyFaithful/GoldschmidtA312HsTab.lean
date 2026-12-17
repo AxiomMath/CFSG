@@ -14,25 +14,6 @@ section Tab
 
 variable {Γ : Type} [Group Γ] {n : ℕ} [MulAction Γ (Fin n)]
 
-theorem tab_mul_toArray (x y : Γ) :
-    (tab n (x * y)).toArray = compArr (tab n x).toArray (tab n y).toArray := by
-  apply Array.ext'
-  rw [compArr_toList, List.toList_toArray, List.toList_toArray, List.toList_toArray, tab_mul]
-
-theorem eq_of_tab_eq {B : List ℕ} (hB : ∀ b ∈ B, b < n)
-    (hbase : ∀ g : Γ, (∀ b ∈ B, act n g b = b) → g = 1) {x y : Γ}
-    (h : (tab n x).toArray = (tab n y).toArray) : x = y := by
-  have h' : tab n x = tab n y := by simpa using congrArg Array.toList h
-  have hxy : ∀ b, act n x b = act n y b := fun b => by
-    unfold act
-    rw [h']
-  have h1 : x⁻¹ * y = 1 := by
-    apply hbase
-    intro b hb
-    rw [act_mul _ _ (hB b hb), ← hxy b, ← act_mul _ _ (hB b hb), inv_mul_cancel, act_one (hB b hb)]
-  calc x = x * (x⁻¹ * y) := by rw [h1, mul_one]
-    _ = y := by group
-
 end Tab
 
 section Sound
@@ -79,8 +60,8 @@ theorem explOK_sound (C : LatCtx Γ n Lab) {B : List ℕ} (hB : ∀ b ∈ B, b <
     apply hdist i hi k hk hne
     rw [hT i hi, hT k hk, hik]
   · obtain ⟨hlt, heq⟩ := hmul i hi k hk
-    refine ⟨hlt, eq_of_tab_eq hB hbase ?_⟩
-    rw [tab_mul_toArray, ← hT i hi, ← hT k hk, heq, hT _ hlt]
+    refine ⟨hlt, A312S.eq_of_tabArr_eq hB hbase ?_⟩
+    rw [A312S.tabArr_mul, ← hT i hi, ← hT k hk, heq, hT _ hlt]
   · intro g hg i hi
     obtain ⟨l, hl, rfl⟩ := List.getElem_of_mem hg
     obtain ⟨hclen', hc⟩ := hconj l (by omega)
@@ -96,8 +77,8 @@ theorem explOK_sound (C : LatCtx Γ n Lab) {B : List ℕ} (hB : ∀ b ∈ B, b <
         simp [Array.getD_eq_getD_getElem?, List.getElem?_eq_getElem hl]
       rw [← h2, h1, h3]
     have h1 : E[l] * x i = x ((conj[l]!)[i]!) * E[l] := by
-      refine eq_of_tab_eq hB hbase ?_
-      rw [tab_mul_toArray, tab_mul_toArray, ← hLl, ← hT i hi, ← hT _ hk, hceq]
+      refine A312S.eq_of_tabArr_eq hB hbase ?_
+      rw [A312S.tabArr_mul, A312S.tabArr_mul, ← hLl, ← hT i hi, ← hT _ hk, hceq]
     calc E[l] * x i * (E[l])⁻¹ = x ((conj[l]!)[i]!) * E[l] * (E[l])⁻¹ := by rw [h1]
       _ = x ((conj[l]!)[i]!) := by group
 

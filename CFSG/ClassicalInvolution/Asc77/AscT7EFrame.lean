@@ -212,13 +212,6 @@ theorem orders (c : Thompson.Ctx p f Ω W) (F : Frame4 Ω W) {x₁ x₂ x₃ : G
   exact ⟨2 ^ k, hm, o₁, o₂, o₃, pow_half_eq F.hz m₁ hm o₁, pow_half_eq F.hz' m₂ hm o₂,
     pow_half_eq F.hj m₃ hm o₃⟩
 
-omit [Finite G] in
-theorem conjSub_zpowers' (x g : G) :
-    conjSub x (Subgroup.zpowers g) = Subgroup.zpowers (x * g * x⁻¹) := by
-  unfold conjSub
-  rw [MonoidHom.map_zpowers]
-  rfl
-
 theorem W_le_closure (c : Thompson.Ctx p f Ω W) (F : Frame4 Ω W)
     {e : ↥(muGroup Ω W) ≃* Equiv.Perm (Fin 4)}
     (he : ∀ x, x ∈ Thompson.muDelta Ω W ↔ (e x).IsSwap)
@@ -256,14 +249,14 @@ theorem W_le_closure (c : Thompson.Ctx p f Ω W) (F : Frame4 Ω W)
         show σ.img = F.ρ.img * F.ρ₃.img * F.ρ.img⁻¹
         rw [hinv]
         exact e1
-      rw [inf_W_conj_of_img c F.ρ.r_mem_normalizer σ F.ρ₃ hval, hKW, ← h₃, conjSub_zpowers', r₃]
+      rw [inf_W_conj_of_img c F.ρ.r_mem_normalizer σ F.ρ₃ hval, hKW, ← h₃, ExactLayer.conjSub_zpowers, r₃]
       exact Subgroup.zpowers_le.mpr (Wc.mul_mem hx₃ hx₁)
     · have e1 : σ.img = F.ρ'.img * F.ρ₃.img * F.ρ'.img := congrArg Subtype.val h
       have hval : σ.img = Thompson.piG W F.ρ'.r * F.ρ₃.img * (Thompson.piG W F.ρ'.r)⁻¹ := by
         show σ.img = F.ρ'.img * F.ρ₃.img * F.ρ'.img⁻¹
         rw [hinv]
         exact e1
-      rw [inf_W_conj_of_img c F.ρ'.r_mem_normalizer σ F.ρ₃ hval, hKW, ← h₃, conjSub_zpowers', t₃]
+      rw [inf_W_conj_of_img c F.ρ'.r_mem_normalizer σ F.ρ₃ hval, hKW, ← h₃, ExactLayer.conjSub_zpowers, t₃]
       exact Subgroup.zpowers_le.mpr (Wc.mul_mem hx₃ hx₂)
     · have e1 : σ.img = F.ρ.img * F.ρ'.img * F.ρ₃.img * F.ρ'.img * F.ρ.img :=
         congrArg Subtype.val h
@@ -275,7 +268,7 @@ theorem W_le_closure (c : Thompson.Ctx p f Ω W) (F : Frame4 Ω W)
           (Thompson.piG W (F.ρ.r * F.ρ'.r))⁻¹ := by
         rw [hpm, mul_inv_rev, hinv, hinv, e1]
         simp only [mul_assoc]
-      rw [inf_W_conj_of_img c hm σ F.ρ₃ hval, hKW, ← h₃, conjSub_zpowers']
+      rw [inf_W_conj_of_img c hm σ F.ρ₃ hval, hKW, ← h₃, ExactLayer.conjSub_zpowers]
       have : (F.ρ.r * F.ρ'.r) * x₃ * (F.ρ.r * F.ρ'.r)⁻¹ = x₃ * x₁ * x₂ := by
         calc (F.ρ.r * F.ρ'.r) * x₃ * (F.ρ.r * F.ρ'.r)⁻¹
             = F.ρ.r * (F.ρ'.r * x₃ * F.ρ'.r⁻¹) * F.ρ.r⁻¹ := by group

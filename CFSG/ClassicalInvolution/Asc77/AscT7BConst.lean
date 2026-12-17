@@ -1,6 +1,7 @@
 module
 
 public import CFSG.ClassicalInvolution.Asc77.AscT7BSylow
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -210,7 +211,7 @@ theorem alpha_eq_of_datum (h2 : C22_2 p f) {K K' K₃ L L' L₃ : Subgroup G}
   have hαg : alphaOf (Subgroup.closure ({(g * x₁ * g⁻¹) * (g * x₂ * g⁻¹), z} : Set G)) =
       alphaOf (Subgroup.closure ({x₁ * x₂, z} : Set G)) := by
     have e : (g * x₁ * g⁻¹) * (g * x₂ * g⁻¹) = g * (x₁ * x₂) * g⁻¹ := by group
-    have e2 := T7A.conjSub_closure_pair g (x₁ * x₂) z
+    have e2 := conjSub_closure_pair g (x₁ * x₂) z
     rw [hgz] at e2
     rw [e, ← e2, alphaOf_conjSub]
     exact mem_normalizer_iff_conjSub_eq.mp (hXα' hgX)
@@ -268,8 +269,8 @@ theorem alpha_eq_of_datum (h2 : C22_2 p f) {K K' K₃ L L' L₃ : Subgroup G}
   have hconj₂ : g * x₂ * g⁻¹ ∈ Q ⊓ L' := (hSylL hL'V hS' hSL').2 (conj_mem_conjSub k₂)
   have hu₁ : u₁ ∈ Q ⊓ K := ⟨hRK h₁, hR.1 h₁⟩
   have hu₂ : u₂ ∈ Q ⊓ K' := ⟨hRK' h₂, hR'.1 h₂⟩
-  have ho₁ : orderOf (g * x₁ * g⁻¹) = 4 := by rw [T7B.orderOf_conj']; exact h'.hu₁.2
-  have ho₂ : orderOf (g * x₂ * g⁻¹) = 4 := by rw [T7B.orderOf_conj']; exact h'.hu₂.2
+  have ho₁ : orderOf (g * x₁ * g⁻¹) = 4 := by rw [orderOf_conj_mul_inv_eq]; exact h'.hu₁.2
+  have ho₂ : orderOf (g * x₂ * g⁻¹) = 4 := by rw [orderOf_conj_mul_inv_eq]; exact h'.hu₂.2
   have hmain := const_on_family h2 h.std h.perp h.hK₃K h.hK₃K' hM₀V
     (by simp [hM₀]) (by simp [hM₀]) (by simp [hM₀]) hQ2 hSyl K (by simp [hM₀]) K'
     (by simp [hM₀]) L (by simp [hM₀]) L' (by simp [hM₀]) h.std.hne.symm h'.std.hne.symm u₁ hu₁
@@ -288,7 +289,7 @@ theorem centralizer_le_normalizer_alpha (h2 : C22_2 p f) {K K' K₃ : Subgroup G
   have hd := h.conj hcz
   have heq := alpha_eq_of_datum h2 hd h
   have e : (c * u₁ * c⁻¹) * (c * u₂ * c⁻¹) = c * (u₁ * u₂) * c⁻¹ := by group
-  have e2 := T7A.conjSub_closure_pair c (u₁ * u₂) z
+  have e2 := conjSub_closure_pair c (u₁ * u₂) z
   rw [hcz] at e2
   rw [e, ← e2, alphaOf_conjSub] at heq
   exact mem_normalizer_iff_conjSub_eq.mpr heq

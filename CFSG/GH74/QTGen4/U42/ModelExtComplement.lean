@@ -3,6 +3,8 @@ module
 public import CFSG.Quasithin.Vol2.GoldschmidtF431U42AutP5bE16
 public import CFSG.RankThree.PartOne.K1214.Basic
 public import CFSG.Quasithin.Vol2.GoldschmidtF431U42AutP5bVA
+import CFSG.Shared.Mathlib.GroupTheory.Index_3
+import CFSG.Shared.Quasithin.Vol2.GoldschmidtF431U42AutP5bE16
 
 public section
 
@@ -75,13 +77,6 @@ private theorem mem_extComplement_iff (g : Ah) :
     have heq : g = extProd w := Subtype.ext (eq_of_repL hrep (rep_extProd w))
     rwa [heq]
 
-private theorem ext_card_VA :
-    Nat.card VA = 16 := by
-  have h1 := card_VA_ge
-  have h2 := card_le_length_of_reps VA (F := Vl) fun s hs => (mem_VA_iff s).mp hs
-  rw [Vl_length] at h2
-  omega
-
 theorem exists_complement_P2h :
     ∃ A : Subgroup Ah, A ≤ P2h ∧ A ⊓ VA = ⊥ ∧ VA ⊔ A = P2h := by
   have hAP : extComplement () ≤ P2h := by
@@ -108,7 +103,7 @@ theorem exists_complement_P2h :
     exact Subgroup.mem_normalizer_iff.mpr fun v => ⟨P2h_conj_VA (hAP hg), fun hv => by
       have := P2h_conj_VA (P2h.inv_mem (hAP hg)) hv
       simpa [mul_assoc] using this⟩
-  have hprod := CFSG.RankThree.PartOne.K1214.card_sup_mul_card_inf_of_le_normalizer hnorm
+  have hprod := GLS.Stage1.Thm3.Sec4.M.card_sup_mul_card_inf hnorm
   rw [inf_comm VA, hAV, Subgroup.card_bot, mul_one, ext_card_VA] at hprod
   have hsup : VA ⊔ extComplement () = P2h := by
     apply Subgroup.eq_of_le_of_card_ge (sup_le VA_le_P2h hAP)

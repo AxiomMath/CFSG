@@ -1,6 +1,7 @@
 module
 
 public import Mathlib.GroupTheory.Perm.Cycle.Type
+import CFSG.Mathlib.GroupTheory.Index
 
 public section
 
@@ -14,20 +15,6 @@ omit [Finite G] in
 private theorem mem_orbIn {X : Subgroup G} {a b : G} :
     b ∈ orbIn X a ↔ ∃ x ∈ X, x * a * x⁻¹ = b :=
   Iff.rfl
-
-private theorem card_range_eq_index' {H X : Type*} [Group H] (f : H → X) (K : Subgroup H)
-    (hK : ∀ a b, f a = f b ↔ a⁻¹ * b ∈ K) : Nat.card (Set.range f) = K.index := by
-  rw [Subgroup.index]
-  refine Nat.card_congr (Equiv.ofBijective (fun q : H ⧸ K => (⟨Quotient.liftOn' q f
-    (fun a b hab => (hK a b).mpr (QuotientGroup.leftRel_apply.mp hab)), by
-      induction q using QuotientGroup.induction_on with | H a => exact ⟨a, rfl⟩⟩ :
-      Set.range f)) ⟨fun q q' hqq => ?_, fun y => ?_⟩).symm
-  · induction q using QuotientGroup.induction_on with | H a => ?_
-    induction q' using QuotientGroup.induction_on with | H b => ?_
-    have e : f a = f b := congrArg Subtype.val hqq
-    exact QuotientGroup.eq.mpr ((hK a b).mp e)
-  · obtain ⟨_, a, rfl⟩ := y
-    exact ⟨QuotientGroup.mk a, rfl⟩
 
 omit [Finite G] in
 private theorem conj_pair_iff (n c a : G) :
@@ -75,7 +62,7 @@ theorem card_eq_ncard_orbIn_mul (N : Subgroup G) (a : G) :
     rw [key, hKdef, Subgroup.mem_subgroupOf, Subgroup.coe_mul, Subgroup.coe_inv, Subgroup.mem_inf,
       Subgroup.mem_centralizer_singleton_iff]
     exact ⟨fun h => ⟨N.mul_mem (N.inv_mem n.2) n'.2, h⟩, fun h => h.2⟩
-  have hidx := card_range_eq_index' (fun n : ↥N => (n : G) * a * (n : G)⁻¹) K hK
+  have hidx := card_range_eq_index (fun n : ↥N => (n : G) * a * (n : G)⁻¹) K hK
   have hKcard : Nat.card ↥K = Nat.card ↥(N ⊓ Subgroup.centralizer ({a} : Set G)) := by
     rw [hKdef]
     exact Nat.card_congr (Subgroup.subgroupOfEquivOfLe (inf_le_left :

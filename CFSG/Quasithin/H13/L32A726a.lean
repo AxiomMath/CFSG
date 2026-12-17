@@ -4,6 +4,9 @@ public import CFSG.Quasithin.H13.L32A726S
 public import CFSG.Quasithin.EmptyFaithful.SBd16Gen
 public import CFSG.Quasithin.Background.C2Defs
 public import CFSG.Sporadic.Schreier.J4SSylowBase
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -35,40 +38,12 @@ theorem mem_omegaOneCenter_726 {T : Subgroup G} {x : G}
     rw [← mul_inv_rev, ha.2.2, inv_one]
 
 omit [Finite G] in
-theorem mem_map_conj_726 {D : Subgroup G} {g y : G} :
-    y ∈ D.map (MulAut.conj g).toMonoidHom ↔ g⁻¹ * y * g ∈ D :=
-  mem_conjByElt
-
-omit [Finite G] in
-theorem map_conj_eq_of_mem_normalizer_726 {D : Subgroup G} {g : G}
-    (hg : g ∈ Subgroup.normalizer (D : Set G)) : D.map (MulAut.conj g).toMonoidHom = D := by
-  rw [MulEquiv.toMonoidHom_eq_coe]
-  exact Subgroup.mem_normalizer_iff_map_conj_eq.mp hg
-
-omit [Finite G] in
 theorem exists_ne_one_of_inf_ne_bot_726 {D : Subgroup G} {g : G}
     (h : D ⊓ D.map (MulAut.conj g).toMonoidHom ≠ ⊥) :
     ∃ y ∈ D, g⁻¹ * y * g ∈ D ∧ y ≠ 1 := by
   obtain ⟨y, hy⟩ := Subgroup.ne_bot_iff_exists_ne_one.mp h
-  exact ⟨y, (Subgroup.mem_inf.mp y.2).1, mem_map_conj_726.mp (Subgroup.mem_inf.mp y.2).2,
+  exact ⟨y, (Subgroup.mem_inf.mp y.2).1, mem_conj_map.mp (Subgroup.mem_inf.mp y.2).2,
     fun h1 => hy (Subtype.ext h1)⟩
-
-theorem not_isPGroup_of_simple_726 (hs : IsSimpleGroup G) (hnab : ∃ a b : G, a * b ≠ b * a) :
-    ¬ IsPGroup 2 G := by
-  intro hp
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have : Nontrivial G := by
-    obtain ⟨a, b, hab⟩ := hnab
-    exact nontrivial_of_ne (a * b) (b * a) hab
-  have hZ : Nontrivial ↥(Subgroup.center G) := hp.center_nontrivial
-  have := hs
-  rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal (Subgroup.center G) with h | h
-  · rw [h] at hZ
-    obtain ⟨a, b, hab⟩ := hZ.exists_pair_ne
-    exact hab (Subtype.ext ((Subgroup.mem_bot.mp a.2).trans (Subgroup.mem_bot.mp b.2).symm))
-  · obtain ⟨a, b, hab⟩ := hnab
-    have ha : a ∈ Subgroup.center G := h ▸ Subgroup.mem_top a
-    exact hab ((Subgroup.mem_center_iff.mp ha b).symm)
 
 theorem normalizer_le_of_maxTwoLocal_726 {H : Subgroup G}
     (hM : CFSG.Assembly.Quasithin.quasithinIsMaxTwoLocal H) :
@@ -86,25 +61,6 @@ theorem normalizer_le_of_maxTwoLocal_726 {H : Subgroup G}
   calc Subgroup.normalizer (H : Set G) ≤ Subgroup.normalizer (pCoreOf 2 H : Set G) :=
         CFSG.LieType.BorelTits.normalizer_le_normalizer_pCoreOf 2 H
     _ = H := hmax _ hloc hHN
-
-omit [Finite G] in
-theorem eq_one_or_eq_of_mem_zpowers_726 {y h : G} (hy1 : y ≠ 1) (hy2 : y * y = 1)
-    (hh : h ∈ Subgroup.zpowers y) : h = 1 ∨ h = y := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  obtain ⟨k, rfl⟩ := hh
-  have hord : orderOf y = 2 := orderOf_eq_prime (by rw [pow_two]; exact hy2) hy1
-  have hk : y ^ k = y ^ (k % 2) := by
-    rw [← zpow_mod_orderOf y k, hord]
-    rfl
-  have h0 : 0 ≤ k % 2 := Int.emod_nonneg k (by norm_num)
-  have h2 : k % 2 < 2 := Int.emod_lt_of_pos k (by norm_num)
-  rcases (show k % 2 = 0 ∨ k % 2 = 1 by omega) with h | h
-  · left
-    show y ^ k = 1
-    rw [hk, h, zpow_zero]
-  · right
-    show y ^ k = y
-    rw [hk, h, zpow_one]
 
 omit [Finite G] in
 theorem isTwoLocal_centralizer_726 {y : G} (hy1 : y ≠ 1) (hy2 : y * y = 1) :
@@ -134,7 +90,7 @@ theorem isTwoLocal_centralizer_726 {y : G} (hy1 : y ≠ 1) (hy2 : y * y = 1) :
           _ = x := by group
     · intro h
       have h1 : g * y * g⁻¹ ∈ Subgroup.zpowers y := (h y).mp (Subgroup.mem_zpowers y)
-      rcases eq_one_or_eq_of_mem_zpowers_726 hy1 hy2 h1 with h2 | h2
+      rcases zpowers_eq_one_or_self hy1 hy2 h1 with h2 | h2
       · exfalso
         apply hy1
         calc y = g⁻¹ * (g * y * g⁻¹) * g := by group
@@ -163,7 +119,7 @@ theorem v1_ne_bot_726 (hc : Ctx726 G T L V H D) : fsuV1 T V ≠ ⊥ := by
   have := hsimple
   rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal P with h1 | h1
   · exact hP1 h1
-  · refine not_isPGroup_of_simple_726 hsimple hnab ?_
+  · refine not_isPGroup_of_simple hsimple hnab ?_
     rw [h1] at hP2
     exact hP2.of_equiv Subgroup.topEquiv
 
@@ -247,7 +203,7 @@ theorem fusionIsTI_of_cyclic_726 (hc : Ctx726 G T L V H D) {x : G} (hxD : x ∈ 
   intro g hg
   by_contra hne
   apply hg
-  apply map_conj_eq_of_mem_normalizer_726
+  apply map_conj_eq_self
   apply hc.d_normal
   have hx1 : x ≠ 1 := fun h => hx2 (by rw [h, mul_one])
   have hdvd : orderOf x ∣ 4 := hc.card_d ▸ Subgroup.orderOf_dvd_natCard D hxD
@@ -303,7 +259,7 @@ theorem fusionIsTI_of_le_centralizer_726 (hc : Ctx726 G T L V H D) (hsq : ∀ x 
   intro g hg
   by_contra hne
   apply hg
-  apply map_conj_eq_of_mem_normalizer_726
+  apply map_conj_eq_self
   apply hc.d_normal
   obtain ⟨y, hyD, hyDg, hy1⟩ := exists_ne_one_of_inf_ne_bot_726 hne
   have hHC := le_centralizer_H_726 hc hT
@@ -362,7 +318,7 @@ theorem fusionIsTI_of_main_726 (hc : Ctx726 G T L V H D)
     Subgroup.eq_of_le_of_card_ge ((Subgroup.zpowers_le).mpr hzV)
       (by rw [hcardV, Nat.card_zpowers, orderOf_eq_prime (by rw [pow_two]; exact hz2) hz1'])
   have hV1 : ∀ v ∈ fsuV1 T V, v = 1 ∨ v = z := fun v hv =>
-    eq_one_or_eq_of_mem_zpowers_726 hz1' hz2 (hzpow ▸ hv)
+    zpowers_eq_one_or_self hz1' hz2 (hzpow ▸ hv)
   have hd1 : d ≠ 1 := fun h => hdV (h ▸ (fsuV1 T V).one_mem)
   have hdz : d * z ∉ fsuV1 T V := fun h => hdV (by
     have := (fsuV1 T V).mul_mem h ((fsuV1 T V).inv_mem hzV)
@@ -475,7 +431,7 @@ theorem fusionIsTI_of_main_726 (hc : Ctx726 G T L V H D)
   by_contra hne
   apply hg
   obtain ⟨y, hyD, hyDg, hy1⟩ := exists_ne_one_of_inf_ne_bot_726 hne
-  exact map_conj_eq_of_mem_normalizer_726
+  exact map_conj_eq_self
     (SBd16.normalizes_of_conj_mem hM hfus hyD hy1 hyDg)
 
 end Ctx

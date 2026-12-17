@@ -35,7 +35,7 @@ theorem tfabLie_of (hCl : TFAbClassification) (hD : SU3DiagonalRank) : TFAbLie :
     rw [glaTwoLocalRank_congr (by norm_num) e']
     exact hw
   refine fieldBonus_of_mulEquiv (by norm_num) e' H ?_
-  exact fieldBonus_su3 h hD hfo hf3 hZ' hm' hw' _ (isElemAbelian_map (MulAut.congr e') hH)
+  exact fieldBonus_su3 h hD hfo hf3 hZ' hm' hw' _ (LocalAnalysis.GLTheoremA.T123CB.isElemAbelian_map (MulAut.congr e') hH)
     (by rw [Subgroup.card_map_of_injective (MulAut.congr e').injective]; exact hc)
 
 end CFSG.HardMathSupport.Timmesfeld.FieldBonus

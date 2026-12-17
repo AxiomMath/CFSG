@@ -3,6 +3,7 @@ module
 public import CFSG.GH74.GLS.IVK.Lifted.FCent
 public import CFSG.GH74.GLS.Stage1.Thm3.Sec5.Basic
 public import CFSG.LocalAnalysis.RankTwoShapes.UnitaryFour.Bridge
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 

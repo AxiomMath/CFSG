@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.Vol2.Ch9H11Count
 public import CFSG.LocalAnalysis.ComponentInitial.DiagonalSemilinear
+import CFSG.Mathlib.Algebra.CharP.Invertible
 
 public section
 

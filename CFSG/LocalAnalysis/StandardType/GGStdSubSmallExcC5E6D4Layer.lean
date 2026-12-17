@@ -22,7 +22,7 @@ theorem entrywise_liftConj_nD4 {K : Type} [Field K] [Finite K] [CharP K 2] (hK :
   have hσ : TableBExcTwoFusion.frobHom K x = x ^ 2 := by
     rw [TableBExcTwoFusion.frobHom_apply, TableBExcTwoFusion.frob_eq_sq hK]
   rw [liftConj_apply, map_mul, map_mul, map_inv, entrywise_nD4 hx _ hσ,
-    units_map_entrywiseHom_eq_baseChangeGL_self, baseChangeGL_baseChangeGL,
+    HardMathSupport.Curtis.NaturalModuleCensus.ExcCross.entrywise_eq_baseChangeGL, baseChangeGL_baseChangeGL,
     TableBExcTwoFusion.frobHom_comp_algebraMap]
   group
 
@@ -120,7 +120,7 @@ theorem isQuasisimple_comap_liftConj_nD4 {K : Type} [Field K] [Finite K] [CharP 
   exact CFSG.Assembly.IsQuasisimple.of_mulEquiv
     ((MonoidHom.ofInjective hinj).trans (MulEquiv.subgroupCongr hrange))
     ((ComponentClassification.AssemblyBPredicates.isQuasisimple_iff_native _).2
-      (KCOrthogonal.isQuasisimple_of_simple_nonabelian fun h =>
+      (HardMathSupport.Timmesfeld.CrossChar.isQuasisimple_of_simple_nonabelian fun h =>
         Group.IsPerfect.not_isMulCommutative _ ⟨⟨h⟩⟩))
 
 end F

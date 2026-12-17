@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.Tits.S3AmalgamBound.F5Noncyclic
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.Tits.S3AmalgamBound.ConstrainedQuotient
+import CFSG.Shared.LocalAnalysis.QuasithinUnique.Defs
 
 public section
 
@@ -54,7 +55,7 @@ theorem small_of_noncyclic_sylow (C : Subgroup G) (S : Sylow 3 ↥C)
     le_antisymm hcard9 (Nat.le_of_dvd Nat.card_pos (nine_dvd_card_of_not_isCyclic hDmp hDmc))
   have hel : IsElemAbelian 3 Dm := isElemAbelian_three_of_card_nine hcard hDmc
   have hEDm : E ≤ Dm := fun x hx => ⟨⟨x, hEC hx⟩, hED' (Subgroup.mem_subgroupOf.2 hx), rfl⟩
-  exact ⟨isElemAbelian_of_le hel hEDm, hcard ▸ Subgroup.card_le_of_le hEDm⟩
+  exact ⟨LocalAnalysis.RankFourTheoremC.crossRank_isElemAbelian_of_le hel hEDm, hcard ▸ Subgroup.card_le_of_le hEDm⟩
 
 end Small
 
@@ -156,11 +157,11 @@ theorem ffQuotientConstrained :
     intro h
     apply twoLocal_pCoreOf_ne_bot hc.esc.maxTwoLocal_M.1
     rw [eq_bot_iff, ← h]
-    exact CFSG.Quasithin.B6.pCoreOf_two_le_of_isSylowTwoOf hT
+    exact Quasithin.pCoreOf_le_of_isSylowTwoOf hT
   have hZ1 : Z ≠ ⊥ := Setup.omegaOneCenterOf_ne_bot hT.2.1 hT1
   have hZ2 : IsPGroup 2 Z := hT.2.1.to_le (Setup.omegaOneCenterOf_le T)
   have hNZ : ¬ Subgroup.normalizer (Z : Set G) ≤ M := fun h =>
-    hNT ((MsidePrelim.normalizer_le_normalizer_quasithinOmegaOneCenter T).trans h)
+    hNT ((Quasithin.normalizer_le_normalizer_quasithinOmegaOneCenter T).trans h)
   have hCZ : ffC M T ≤ M ⊓ Subgroup.normalizer (Z : Set G) := by
     refine le_inf inf_le_right (inf_le_left.trans ?_)
     exact (Subgroup.centralizer_le (CFSG.Quasithin.le_conjClosure Z M)).trans

@@ -80,7 +80,7 @@ theorem conjSub_t_eq_R (hd : TightDatum R S t) {A : Subgroup Y} (hA : CFSG.IsCom
   set d : Y := x * (t * x * t⁻¹) with hd_def
   have hxt : t * x * t⁻¹ ∈ conjSub t A := conj_mem_conjSub hx
   have hdt : d * t = t * d := by
-    have hc : (t * x * t⁻¹) * x = x * (t * x * t⁻¹) := (comm_of_ne hAt hA htA hxt hx)
+    have hc : (t * x * t⁻¹) * x = x * (t * x * t⁻¹) := (LocalAnalysis.GLTheoremA.commute_of_comp_ne hAt hA htA hxt hx)
     rw [hd_def]
     calc x * (t * x * t⁻¹) * t = (t * x * t⁻¹) * x * t := by rw [hc]
       _ = t * (x * (t * x * t⁻¹)) := by rw [htinv]; group
@@ -89,9 +89,9 @@ theorem conjSub_t_eq_R (hd : TightDatum R S t) {A : Subgroup Y} (hA : CFSG.IsCom
     have := conj_mem_conjSub (n := r * t) (A.inv_mem hx)
     simpa [mul_assoc] using this
   have hu2 : r * x⁻¹ * r⁻¹ ∈ conjSub r A := conj_mem_conjSub (A.inv_mem hx)
-  have hc1 := comm_of_ne hArt hA hrtne hu1 ha
-  have hc2 := comm_of_ne hAr hA hrA hu2 ha
-  have hc3 := comm_of_ne hAt hA htA hxt ha
+  have hc1 := LocalAnalysis.GLTheoremA.commute_of_comp_ne hArt hA hrtne hu1 ha
+  have hc2 := LocalAnalysis.GLTheoremA.commute_of_comp_ne hAr hA hrA hu2 ha
+  have hc3 := LocalAnalysis.GLTheoremA.commute_of_comp_ne hAt hA htA hxt ha
   have e : d * r * d⁻¹ * r⁻¹ =
       x * (t * x * t⁻¹) * (r * (t * x⁻¹ * t⁻¹) * r⁻¹) * (r * x⁻¹ * r⁻¹) := by
     rw [hd_def]; group

@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.S267ClsCases
 import CFSG.CGT.T75P.SylowSplit
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -42,26 +43,6 @@ theorem scalarGL_mul_comm (c : Kˣ) (g : GL ι K) :
   refine LinearEquiv.ext fun v => ?_
   rw [map_mul, map_mul, mul_apply_eq_comp, mul_apply_eq_comp, glEquiv_scalar_apply,
     glEquiv_scalar_apply, map_smul]
-
-private theorem card_comap_eq_mul_ker {G N : Type*} [Group G] [Finite G] [Group N] (f : G →* N)
-    {E : Subgroup N} (hE : E ≤ f.range) :
-    Nat.card (E.comap f) = Nat.card E * Nat.card f.ker := by
-  let g : ↥(E.comap f) →* ↥E := (f.domRestrict (E.comap f)).codRestrict E fun x => x.2
-  have hg : Function.Surjective g := by
-    rintro ⟨e, he⟩
-    obtain ⟨x, hx⟩ := hE he
-    exact ⟨⟨x, by rw [Subgroup.mem_comap, hx]; exact he⟩, Subtype.ext hx⟩
-  have hle : f.ker ≤ E.comap f := fun x hx => by
-    rw [Subgroup.mem_comap, MonoidHom.mem_ker.mp hx]
-    exact E.one_mem
-  have hk : g.ker = f.ker.subgroupOf (E.comap f) := by
-    ext x
-    rw [MonoidHom.mem_ker, Subgroup.mem_subgroupOf, MonoidHom.mem_ker, ← Subtype.val_inj]
-    rfl
-  have hcard := Subgroup.card_ker_mul_card_range g
-  rw [MonoidHom.range_eq_top.mpr hg, Subgroup.card_top, hk,
-    Nat.card_congr (Subgroup.subgroupOfEquivOfLe hle).toEquiv] at hcard
-  rw [← hcard, mul_comm]
 
 section Weights
 
@@ -380,7 +361,7 @@ theorem concA_of_weights_scal (hp : p.Prime) [hSn : S.Normal] (hB : IsElemAbelia
       exact mul_left_cancel h1
     have hcomm : ∀ v, (glEquiv g : (ι → K) →ₗ[K] (ι → K)) (ρ xI v) = ρ xI (glEquiv g v) := by
       intro v
-      simp only [hρdef, glRep_apply_eq_glEquiv, LinearEquiv.coe_coe]
+      simp only [hρdef, glRep_apply_eq_glEquiv, LinearEquiv.coe_toLinearMap]
       rw [← mul_apply_eq_comp, ← mul_apply_eq_comp, ← map_mul, ← map_mul, hgx]
     exact preserves_of_comm_supported ρ hp hA hpK hxI hxI' _ hcomm
   have hs0 : s ≠ 0 := by

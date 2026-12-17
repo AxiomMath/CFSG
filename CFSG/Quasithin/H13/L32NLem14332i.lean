@@ -198,7 +198,7 @@ theorem card_centralizer_kd_le (hii : Case14323ii T V g D)
     · refine Group.isSolvable_of_comm fun x y => Subtype.ext ?_
       exact (Subgroup.mem_centralizer_iff.mp (Subgroup.mem_inf.mp x.2).1 y
         (Subgroup.mem_inf.mp y.2).2).symm
-  have h := L32NSet14.card_sup_mul_card_inf hKdC
+  have h := L32A.TJ1.card_sup_mul_card_inf hKdC
   rw [inf_comm, hbot, Subgroup.card_bot, mul_one, card_kd hii hQ hK] at h
   have hle : Nat.card ↥(Kd ⊔ C) ≤ 120 :=
     card_img_l32nH hii ▸ Subgroup.card_le_card_group (Kd ⊔ C)

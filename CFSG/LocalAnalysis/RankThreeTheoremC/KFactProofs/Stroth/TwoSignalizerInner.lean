@@ -76,7 +76,7 @@ theorem twoSignalizerFi22_holds :
     exact CFSG.Sporadic.Fi22.card_Fi22
   have hfac : (Nat.card K).factorization 5 = 2 := by
     rw [hcardK, show (64561751654400 : ℕ) = 5 ^ 2 * 2582470066176 by norm_num,
-      Nat.factorization_mul (by norm_num) (by norm_num), Finsupp.add_apply,
+      Nat.factorization_mul (by norm_num) (by norm_num), add_apply,
       Nat.Prime.factorization_pow (by norm_num : Nat.Prime 5), Finsupp.single_eq_same,
       Nat.factorization_eq_zero_of_not_dvd (by norm_num)]
   have hcardB : Nat.card (B.subgroupOf K) = 5 ^ (Nat.card K).factorization 5 := by
@@ -194,7 +194,7 @@ theorem twoSignalizerM11_holds :
     exact CFSG.Sporadic.Mathieu.card_M11
   have hfac : (Nat.card K).factorization 3 = 2 := by
     rw [hcardK, show (7920 : ℕ) = 3 ^ 2 * 880 by norm_num,
-      Nat.factorization_mul (by norm_num) (by norm_num), Finsupp.add_apply,
+      Nat.factorization_mul (by norm_num) (by norm_num), add_apply,
       Nat.Prime.factorization_pow Nat.prime_three, Finsupp.single_eq_same,
       Nat.factorization_eq_zero_of_not_dvd (by norm_num)]
   have hcardB : Nat.card (B.subgroupOf K) = 3 ^ (Nat.card K).factorization 3 := by

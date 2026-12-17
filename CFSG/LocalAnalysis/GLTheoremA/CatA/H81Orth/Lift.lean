@@ -3,7 +3,6 @@ module
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.H81Orth.Cent
 public import CFSG.LocalAnalysis.ComponentClassification.OddSelectorOrthogonal
 public import CFSG.LocalAnalysis.ComponentClassification.CatLeafProofQ81P2L33OCOmTools
-public import CFSG.ClassicalInvolution.Models.LinearPairs
 public import CFSG.ClassicalInvolution.SubnormalClosure
 public import CFSG.ClassicalInvolution.WeakCT.Main
 public import CFSG.GH74.Generic.Front.Final
@@ -37,7 +36,6 @@ public import CFSG.LocalAnalysis.ShultStronglyClosedTI.MinimalLocalFailureProper
 public import CFSG.LocalAnalysis.ShultStronglyClosedTI.MinimalLocalFailureSylowAssemblyData
 public import CFSG.LocalAnalysis.ShultStronglyClosedTI.MinimalLocalFailureSylowAssemblyProper
 public import CFSG.Monster.B.TwoA.Unitary.Orbit1408Points
-public import CFSG.Open.GeneralizedFittingSelfCentralizing
 public import CFSG.RankThree.PartTwo.NotationBlocks
 public import CFSG.RankThree.PartTwo.Sec21.Item23Tools
 public import CFSG.RankThree.PartTwo.Sec21.Membership
@@ -47,19 +45,17 @@ public import CFSG.Sporadic.Bridge.LyData
 public import CFSG.Sporadic.Bridge.TableSurj
 public import CFSG.Sporadic.HN.LevelChainSpec
 public import CFSG.Sporadic.Ly.ActionBase
-public import CFSG.Sporadic.Ly.CertificateBase
 public import CFSG.Sporadic.Ly.FaithSpec
 public import CFSG.Sporadic.Ly.OrbitSpec
 public import CFSG.Sporadic.Ly.Simple
-public import CFSG.Sporadic.LyBase
-public import CFSG.Sporadic.McL
-public import CFSG.Sporadic.Presentation.Ly
 public import CFSG.Sporadic.Schreier.J1QT
 public import CFSG.Sporadic.Schreier.LyChain11
 public import CFSG.Sporadic.SmallOddCore.HSAut
 public import CFSG.Sporadic.SmallOddCore.J3Aut
-public import Certificates.Certificate3085Base
 public import Certificates.Certificate5007
+public import CFSG.Milestones.LC_generalized_fitting_self_centralizing
+public import CFSG.ClassicalInvolution.Models.LinearPairs.Intrinsic
+public import CFSG.Sporadic.Presentation.LyInputs
 
 public section
 
@@ -196,12 +192,6 @@ section Cent
 variable [Finite K] [FiniteDimensional K V]
 
 omit [Finite K] [FiniteDimensional K V] in
-theorem orthDerived_le_orthogonalGroup' (Q : QuadraticForm K V) :
-    orthDerived Q ≤ TauCeti.QuadraticMap.orthogonalGroup Q :=
-  Subgroup.commutator_le.mpr fun _ ha _ hb =>
-    commutatorElement_mem_of_mem (H := TauCeti.QuadraticMap.orthogonalGroup Q) ha hb
-
-omit [Finite K] [FiniteDimensional K V] in
 theorem centralizer_eq_subgroupOf (y : ↥(orthDerived Q)) :
     Subgroup.centralizer {y} =
       (isometryCentralizer Q (y : V ≃ₗ[K] V)).subgroupOf (orthDerived Q) := by
@@ -210,7 +200,7 @@ theorem centralizer_eq_subgroupOf (y : ↥(orthDerived Q)) :
     Subgroup.mem_inf, Subgroup.mem_centralizer_singleton_iff]
   constructor
   · intro h
-    exact ⟨orthDerived_le_orthogonalGroup' Q g.2, congrArg Subtype.val h⟩
+    exact ⟨StandardType.OmMv.orthDerived_le_O Q g.2, congrArg Subtype.val h⟩
   · intro h
     exact Subtype.ext h.2
 

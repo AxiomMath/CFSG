@@ -2,6 +2,7 @@ module
 
 public import CFSG.GH74.GLS.Stage1.Thm6.Sec14.NoFusion
 public import CFSG.GH74.GLS.Stage1.Thm6.Sec12b.Transfer
+import CFSG.Mathlib.GroupTheory.Index
 
 public section
 
@@ -30,14 +31,14 @@ theorem inf_commutator_eq (hIG : IG_15_15) {Y : Type} [Group Y]
   have hAneT : A ≠ T := fun h => huA (h ▸ huT)
   have hcyc : ∃ b ∈ T, ∀ t ∈ T, ∃ k : ℤ, (b ^ k)⁻¹ * t ∈ A := by
     refine ⟨u, huT, fun t ht => ?_⟩
-    rcases pigeon_of_relIndex_two hidx huT ht with h | h | h
+    rcases relIndex_two_pigeon hidx huT ht with h | h | h
     · exact absurd h huA
     · exact ⟨0, by simpa using h⟩
     · exact ⟨1, by simpa using h⟩
   have hext : ∀ y ∈ T, (∃ g : Y, g⁻¹ * u * g = y) →
       IsExtremal T y → y ∈ A ∨ u⁻¹ * y ∈ A := by
     intro y hy _ _
-    rcases pigeon_of_relIndex_two hidx huT hy with h | h | h
+    rcases relIndex_two_pigeon hidx huT hy with h | h | h
     · exact absurd h huA
     · exact Or.inl h
     · exact Or.inr h
@@ -62,7 +63,7 @@ theorem inf_commutator_eq (hIG : IG_15_15) {Y : Type} [Group Y]
     by_contra hxA
     have hxT : x ∈ T := (Subgroup.mem_inf.1 hx).1
     have hxc : x ∈ commutator Y := (Subgroup.mem_inf.1 hx).2
-    rcases pigeon_of_relIndex_two hidx huT hxT with h | h | h
+    rcases relIndex_two_pigeon hidx huT hxT with h | h | h
     · exact huA h
     · exact hxA h
     · have h1 : u⁻¹ * x ∈ N := hcN (hAc h)

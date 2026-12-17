@@ -2,6 +2,8 @@ module
 
 public import CFSG.Quasithin.Vol2.KGFact4413L2
 public import CFSG.Quasithin.H13.KGFact22TorSp
+import CFSG.Mathlib.Order.Hom.PowersetCard
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -36,7 +38,7 @@ theorem spW'_conj_spY (a : Kˣ) : spW' * spY a * (spW' : Sp₄)⁻¹ = spY a := 
 theorem spW'_conj_spY' (b : Kˣ) : spW' * spY' b * (spW' : Sp₄)⁻¹ = (spY' b)⁻¹ := by
   have h1 : spY' b = lam 1 (sl2Diag b) := by rw [spY'_apply, lam_sl2Diag]
   have h2 : spY' b⁻¹ = lam 1 (sl2Diag b⁻¹) := by rw [spY'_apply, lam_sl2Diag]
-  rw [← map_inv, h1, h2, spW', ← map_inv, ← map_mul, ← map_mul, sl2W_conj_sl2Diag]
+  rw [← map_inv, h1, h2, spW', ← map_inv, ← map_mul, ← map_mul, SymplecticTorusWeyl.sl2W_conj_sl2Diag]
 
 theorem spW_comm_spW' : spW * spW' = spW' * (spW : Sp₄) := by
   refine (statedSp_commute ?_).eq
@@ -47,18 +49,13 @@ theorem spW_comm_spW' : spW * spW' = spW' * (spW : Sp₄) := by
 
 variable [CharP K 2]
 
-theorem sl2W_mul_self : (sl2W : SpecialLinearGroup (Fin 2) K) * sl2W = 1 := by
-  rw [sl2W_mul_sl2W]
-  have h : (-1 : Kˣ) = 1 := Units.ext (by simp [CharTwo.neg_eq])
-  rw [h, map_one]
-
 @[expose] noncomputable def spW₀ : Sp₄ :=
   spW * spW'
 
 theorem spW₀_mul_self : spW₀ * spW₀ = (1 : Sp₄) := by
   rw [spW₀, show spW * spW' * (spW * spW') = (spW * spW) * (spW' * (spW' : Sp₄)) by
     rw [mul_assoc, ← mul_assoc spW', ← spW_comm_spW', mul_assoc, mul_assoc]]
-  rw [spW, spW', ← map_mul, ← map_mul, sl2W_mul_self, map_one, map_one, mul_one]
+  rw [spW, spW', ← map_mul, ← map_mul, StandardType.SympMinus.smuElt_sl2W_mul_self, map_one, map_one, mul_one]
 
 omit [CharP K 2] in
 theorem spW₀_conj_spY (a : Kˣ) : spW₀ * spY a * (spW₀ : Sp₄)⁻¹ = (spY a)⁻¹ := by
@@ -199,7 +196,7 @@ theorem dSp_complement :
     have hm' : x ^ 2 ^ m = 1 := congrArg Subtype.val hm
     have hodd : Odd (orderOf x) := by
       have h1 := orderOf_dvd_of_pow_eq_one (pow_eq_one_of_mem_dSp hxD)
-      exact (RankThree.PartOne.K159.odd_card_sub_one (K := K)).of_dvd_nat h1
+      exact (odd_card_sub_one (F := K)).of_dvd_nat h1
     exact Subgroup.mem_bot.mpr (eq_one_of_odd_of_pow_two_pow hodd hm')
 
 theorem weylOut_projSp4 {n : ℕ} (hK : Nat.card K = 2 ^ n) :
@@ -234,7 +231,7 @@ theorem weylOut_projSp4 {n : ℕ} (hK : Nat.card K = 2 ^ n) :
 theorem cartanWeyl_projSp4 {n : ℕ} (hK : Nat.card K = 2 ^ n) :
     CartanWeyl (StatedProj (StatedSp 2 K)) n := by
   obtain ⟨P, hP⟩ := exists_sylow_projUnipotent (K := K) 2 (r := 2) (by norm_num)
-  have hS : IsSylowTwoOf (projUnipotent 2 K) ⊤ := hP ▸ isSylowTwoOf_of_sylow P
+  have hS : IsSylowTwoOf (projUnipotent 2 K) ⊤ := hP ▸ L32A.C.SkPf.isSylowTwoOf_sylow P
   obtain ⟨h1, h2, h3⟩ := dSp_complement (K := K)
   exact cartanWeyl_of_exists hS h1 h2 h3 (weylOut_projSp4 hK)
 

@@ -6,6 +6,8 @@ public import CFSG.LocalAnalysis.QuasithinUnique.RankOneRecognitionCover
 public import CFSG.LieType.Suzuki.SuzukiOuterCyclic
 public import CFSG.SignalizerFunctorTheorem.NearModels.Suzuki.Bridge
 public import CFSG.Walter.Cited.CentralSplit
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Shared.ThirdParty.QiuzhenCFSG.BenderSuzuki.External.Huppert.II.theorem_6_14
 
 public section
 
@@ -68,7 +70,7 @@ theorem exists_eq_conj_of_fixes_sylow {D : Type} [Group D] [Finite D] [Group.IsP
       have : IsSimpleGroup (D ⧸ Subgroup.center D) :=
         QuasithinUnique.RankOneRecog.isSimpleGroup_of_fusionIsBenderGroup hB'
       exact exists_eq_conj_of_card_sixty
-        ((Nat.card_congr e.toEquiv).trans CFSG.Walter.Suzuki.card_psl24) α S hα
+        ((Nat.card_congr e.toEquiv).trans QuasithinUnique.K1.Alt.card_psl_two_four) α S hα
     ·
       exfalso
       have hcard : Nat.card (GaloisField 2 f) = 2 ^ f := GaloisField.card 2 f (by omega)
@@ -76,7 +78,7 @@ theorem exists_eq_conj_of_fixes_sylow {D : Type} [Group D] [Finite D] [Group.IsP
       let η := eJ.toMonoidHom.comp (QuotientGroup.mk' (Subgroup.center D))
       have hsurj : Function.Surjective η := eJ.surjective.comp (QuotientGroup.mk'_surjective _)
       have hker : η.ker = Subgroup.center D :=
-        QuasithinUnique.RankOneRecog.ker_comp_centerQuotient eJ
+        ker_comp_mk'_center eJ
       exact hne (hker.symm.trans
         (CFSG.ShultStronglyClosedTI.large_even_linear_central_two_cover_trivial f hf3 hcard η
           hsurj hker.le (hker.symm ▸ hp)).1)

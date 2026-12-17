@@ -2,6 +2,9 @@ module
 
 public import CFSG.Quasithin.EmptyFaithful.S146D8
 public import CFSG.Quasithin.EmptyFaithful.S146E3
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.Mathlib.FieldTheory.Normal.Defs_7
 
 public section
 
@@ -28,7 +31,7 @@ theorem secRho_coe (hXZ : X ≤ Subgroup.normalizer (Z : Set G))
         SecQuot (Subgroup.normalizer (Z : Set G)) Z) =
       secMk (Subgroup.normalizer (Z : Set G)) Z (Subgroup.inclusion hXZ k) * w *
         (secMk (Subgroup.normalizer (Z : Set G)) Z (Subgroup.inclusion hXZ k))⁻¹ :=
-  conjAct_apply_coe' (tildeOf Z U) _ w
+  AutOn.coe_conjAct_apply (tildeOf Z U) _ w
 
 @[expose] def tildeElt (hU : U ≤ Subgroup.normalizer (Z : Set G)) (u : G) (hu : u ∈ U) :
     ↥(tildeOf Z U) :=
@@ -115,11 +118,11 @@ theorem mem_pCoreOf_of_commutator_mem {H K T : Subgroup G} (hK : K ∈ cComp H)
       simp only [map_mul, map_inv] at h1
       exact commutatorElement_eq_one_iff_mul_comm.mp (by simpa [commutatorElement_def] using h1)
     have h2 := eq_one_of_forall_commute_modO2Image hK hs _ hx1 hcomm
-    exact mem_pCoreOf_of_mem_pCore ((QuotientGroup.eq_one_iff _).mp h2)
+    exact H13.Ch4.CentK.mem_pCoreOf_of_mem_pCore_lemma27 ((QuotientGroup.eq_one_iff _).mp h2)
   have hDp : IsPGroup 2 D := by
     intro d
-    obtain ⟨k, hk⟩ := exists_pow_mem_of_mem_sup_two hT2 (fun t ht => hKn (hTH ht))
-      (hHKT ▸ hDH d.2) (x := (d : G))
+    obtain ⟨k, hk⟩ := exists_two_pow_mem_of_mem_sup hT2 (fun t ht => hKn (hTH ht))
+      (hHKT ▸ hDH d.2) (c := (d : G))
     have hxD : (d : G) ^ 2 ^ k ∈ D := D.pow_mem d.2 _
     have hxQ := hKD _ hk hxD
     obtain ⟨m, hm⟩ := (pCoreOf_isPGroup 2 H) ⟨_, hxQ⟩
@@ -149,10 +152,10 @@ theorem Sec8.le_conjSub_of_commutator_mem (h : Sec8 K Z U₁)
   have hZW : Z ≤ W₀ := fun z hz => ⟨mem_conjSub.mpr (h.le (hxinvZ z hz)), h.le hz⟩
   have hKconj : K ≤ Subgroup.normalizer ((conjSub x U₁ : Subgroup G) : Set G) := by
     intro k hk
-    apply mem_normalizer_of_conjSub_eq
+    apply SBc13.mem_normalizer_of_conjSub_eq_self
     rw [← conjSub_mul]
     have e : k * x = x * (x⁻¹ * k * x) := by group
-    rw [e, conjSub_mul, conjSub_eq_of_mem_normalizer (h.KU (hxK k hk))]
+    rw [e, conjSub_mul, SzVB.OddAux.conjSub_eq_of_mem_normalizer' (h.KU (hxK k hk))]
   have hKW : K ≤ Subgroup.normalizer (W₀ : Set G) := fun k hk =>
     Subgroup.inf_normalizer_le_normalizer_inf ⟨hKconj hk, h.KU hk⟩
   have huW : u ∈ W₀ := by
@@ -173,7 +176,7 @@ theorem Sec8.mem_normalizer_of_mem_centralizerMod (h : Sec8 K Z U₁)
     (hx.2.2 u (Subgroup.mem_zpowers u))
   have h2 := h.le_conjSub_of_commutator_mem hKn huU huZ hx'.1 hx'.2.1
     (hx'.2.2 u (Subgroup.mem_zpowers u))
-  apply mem_normalizer_of_conjSub_eq
+  apply SBc13.mem_normalizer_of_conjSub_eq_self
   refine le_antisymm ?_ h1
   have := conjSub_mono x h2
   rwa [conjSub_inv_conjSub] at this
@@ -240,7 +243,7 @@ theorem stage146FH2S3_proof : Stage146FH2S3 := by
     intro hu
     apply hunc
     exact (Subgroup.commutator_mono (Subgroup.zpowers_le.mpr hu) le_rfl).trans
-      (S145.commutator_le_of_le_normalizer hSec.KZ)
+      (commutator_le_left_of_le_normalizer hSec.KZ)
   have hQK : pCoreOf 2 K ≤ pCoreOf 2 (mcOf T) :=
     A4.pCoreOf_le_of_subnormal 2 (subnormal_of_mem_cComp hKc)
   have hQ' : ∀ p ∈ pCoreOf 2 K, ∀ w ∈ U₁, p * w * p⁻¹ * w⁻¹ ∈ quasithinOmegaOneCenter T :=
@@ -255,7 +258,7 @@ theorem stage146FH2S3_proof : Stage146FH2S3 := by
     hSec.mem_normalizer_of_mem_centralizerMod hKn huU huZ hx
   have hel := hSec.isElemAbelian_tilde
   have hcomm : ∀ a b : ↥(tildeOf (quasithinOmegaOneCenter T) U₁), a * b = b * a :=
-    fun a b => Subtype.ext (isElemAbelian_comm hel a.2 b.2)
+    fun a b => Subtype.ext (StandardType.a8nr_comm_of_mem hel a.2 b.2)
   have hsq : ∀ a : ↥(tildeOf (quasithinOmegaOneCenter T) U₁), a ^ 2 = 1 := fun a =>
     Subtype.ext (by simpa [pow_two] using isElemAbelian_pow_eq_one hel a.2)
   set ut := tildeElt hUZ u huU with hut_def

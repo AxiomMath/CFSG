@@ -3,43 +3,13 @@ module
 public import CFSG.GH74.GLS.Stage12.McLCover
 public import CFSG.Sporadic.SmallOddCore.McLWordBound
 public import CFSG.RankThree.Native.HSMcLSmall
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
 
 public section
 
 namespace CFSG.GH74.GLS.Stage12.McLRec
 
 open Subgroup CFSG.Sporadic.SmallOddCore CFSG.Sporadic.Schreier CFSG.RankThree.Native
-
-theorem card_centralizer_subtype {G : Type*} [Group G] (P : Subgroup G) (x : P) :
-    Nat.card (centralizer ({x} : Set P)) = Nat.card ↥(P ⊓ centralizer ({(x : G)} : Set G)) := by
-  have h : (centralizer ({x} : Set P)).map P.subtype = P ⊓ centralizer ({(x : G)} : Set G) := by
-    ext g
-    simp only [Subgroup.mem_map, Subgroup.mem_inf, Subgroup.mem_centralizer_iff,
-      Set.mem_singleton_iff, forall_eq, Subgroup.coe_subtype]
-    constructor
-    · rintro ⟨y, hy, rfl⟩
-      exact ⟨y.2, by simpa using congrArg Subtype.val hy⟩
-    · rintro ⟨hgP, hg⟩
-      exact ⟨⟨g, hgP⟩, Subtype.ext (by simpa using hg), rfl⟩
-  rw [← h]
-  exact (Subgroup.card_map_of_injective P.subtype_injective).symm
-
-theorem card_centralizer_equiv {H K : Type*} [Group H] [Group K] (e : H ≃* K) (a : H) :
-    Nat.card (centralizer ({e a} : Set K)) = Nat.card (centralizer ({a} : Set H)) := by
-  have h : (centralizer ({a} : Set H)).map e.toMonoidHom = centralizer ({e a} : Set K) := by
-    ext x
-    simp only [Subgroup.mem_map, Subgroup.mem_centralizer_iff, Set.mem_singleton_iff, forall_eq,
-      MulEquiv.coe_toMonoidHom]
-    constructor
-    · rintro ⟨y, hy, rfl⟩
-      rw [← map_mul, ← map_mul, hy]
-    · intro hx
-      refine ⟨e.symm x, ?_, by simp⟩
-      apply e.injective
-      rw [map_mul, map_mul, MulEquiv.apply_symm_apply]
-      exact hx
-  rw [← h]
-  exact Subgroup.card_map_of_injective e.injective
 
 theorem mclP_isConj
     {t u : mclP} (ht : orderOf t = 2) (hu : orderOf u = 2) : IsConj t u := by
@@ -68,14 +38,14 @@ theorem mclP_card_centralizer_a0 :
     rw [mul_one]; exact hg
   have ha : mcla0 = g⁻¹ * (⟨tp 275 (mclRows[0]'(by simp [mclRows])).rep, hrP⟩ : mclP) * g⁻¹⁻¹ := by
     rw [hg]; group
-  rw [ha, card_centralizer_conj, card_centralizer_subtype]
+  rw [ha, natCard_centralizer_conj, card_centralizer_subgroup]
   rw [h5, hcent]
 
 theorem mclP_card_centralizer
     {t : mclP} (ht : orderOf t = 2) :
     Nat.card (centralizer ({t} : Set mclP)) = 40320 := by
   obtain ⟨g, hg⟩ := mcl_involution_conj_a ht
-  rw [hg, card_centralizer_conj, mclP_card_centralizer_a0]
+  rw [hg, natCard_centralizer_conj, mclP_card_centralizer_a0]
 
 noncomputable def mclEquivP :
     Blueprint.NativeSporadic.McL ≃* mclP :=

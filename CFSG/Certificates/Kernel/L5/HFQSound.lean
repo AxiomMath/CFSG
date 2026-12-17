@@ -3,6 +3,7 @@ module
 public import Certificates.Data.Kernel.L5.HFQ
 public import CFSG.Certificates.Kernel.L5.HFCSound
 public import Mathlib.Algebra.Order.Ring.Star
+import CFSG.Shared.Mathlib.Algebra.Group.Nat.Defs_16
 
 public section
 
@@ -10,9 +11,6 @@ namespace CFSG.Certificates.Kernel.L5Q
 
 open Equiv Perm CFSG.Certificates.Kernel.PkCV CFSG.KC.Enum CFSG.KS CFSG.KS.PF
   CFSG.Certificates.Kernel.L5H CFSG.GH74.GLS.C3.Layer2.L5 CFSG.GH74.GLS.C3.Layer2.L5.HF
-
-private theorem strictB_q (y : Nat) (k : Nat → Bool) : strictB y k = k y := by
-  cases y <;> rfl
 
 theorem linV_eq (a b c d i : Fin 16) :
     linV a.val b.val c.val d.val i.val = (linFun (a, b, c, d) i).val := by
@@ -63,7 +61,7 @@ theorem cvV_eq {a b c d : Fin 16} (h : permN (linFun (a, b, c, d)) = true) :
     rw [dite_eq_left hx]
     have := (mkPerm (linFun (a, b, c, d)) ⟨x, hx⟩).isLt
     omega
-  refine eq_of_fld (by norm_num) (fld_pmk (by norm_num) hl) (fld_congr (fld_pmk (by norm_num) hm) ?_)
+  refine eq_of_fld (by norm_num) (KLC.E8.fld_pmk (by norm_num) hl) (fld_congr (KLC.E8.fld_pmk (by norm_num) hm) ?_)
   intro i
   by_cases hi : i < 16
   · rw [ite_eq_left hi, ite_eq_left hi, dite_eq_left hi, mkPerm_apply hc]
@@ -83,7 +81,7 @@ theorem rowQ_sound {g : Fin 16 → Fin 16 → Bool} {c : CV 16 → Bool} {k : Na
     have ea : Nat.add (Nat.mul 4 k) (a.val % 4) = a.val := by
       change 4 * k + a.val % 4 = a.val
       omega
-    rw [ea, strictB_q] at h1
+    rw [ea, PF.strictB_eqP] at h1
     rw [List.all_eq_true]
     intro b _
     rw [Bool.or_eq_true]

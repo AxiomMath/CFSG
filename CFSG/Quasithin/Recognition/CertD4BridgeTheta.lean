@@ -19,7 +19,7 @@ variable (k : Type) [Field k] [CharP k 2]
 
 theorem d4bEk_mul_self
     (i : Fin Tag.D4.rank) (s : Bool) : d4bEk k i s * d4bEk k i s = 0 := by
-  rw [d4bEk, ← map_mul, d4bEs_mul_self, map_zero]
+  rw [d4bEk, ← map_mul, CertificateChecks.Batch19954.d4bEs_mul_self_8, map_zero]
 
 @[expose] def d4bUm (i : Fin Tag.D4.rank) (s : Bool) (c : k) : Matrix (Fin 8) (Fin 8) k :=
   1 + c • d4bEk k i s
@@ -56,17 +56,17 @@ section Theta
 variable (k : Type) [Field k] [CharP k 2]
 
 theorem d4b_toLabel_injective
-    : Function.Injective (toLabel d4Certificate_check) := by
+    : Function.Injective (toLabel CertificateChecks.Batch113.d4Certificate_check) := by
   rintro (j | m) (j' | m') h
   · simpa [toLabel] using h
   · simp [toLabel] at h
   · simp [toLabel] at h
   · simp only [toLabel, Sum.inr.injEq, Subtype.mk.injEq] at h
-    exact congrArg Sum.inr (d4b_root_injective m m' h)
+    exact congrArg Sum.inr (CertificateChecks.Batch19954.d4b_root_injective_10 m m' h)
 
 noncomputable def d4bθ₀
     (b : Label Tag.D4) : Matrix (Fin 8) (Fin 8) k :=
-  (d4bφ k).mapMatrix (d4bTh (Function.surjInv (surjective_toLabel d4Certificate_check) b))
+  (d4bφ k).mapMatrix (d4bTh (Function.surjInv (surjective_toLabel CertificateChecks.Batch113.d4Certificate_check) b))
 
 noncomputable def d4bθ
     : RootModule Tag.D4 k →ₗ[k] Matrix (Fin 8) (Fin 8) k :=
@@ -78,14 +78,14 @@ theorem d4bθ_single
 
 theorem d4bθ₀_toLabel
     (a : Idx d4Certificate) :
-    d4bθ₀ k (toLabel d4Certificate_check a) = (d4bφ k).mapMatrix (d4bTh a) := by
-  have h := Function.surjInv_eq (surjective_toLabel d4Certificate_check) (toLabel d4Certificate_check a)
+    d4bθ₀ k (toLabel CertificateChecks.Batch113.d4Certificate_check a) = (d4bφ k).mapMatrix (d4bTh a) := by
+  have h := Function.surjInv_eq (surjective_toLabel CertificateChecks.Batch113.d4Certificate_check) (toLabel CertificateChecks.Batch113.d4Certificate_check a)
   have h' := d4b_toLabel_injective h
   simp only [d4bθ₀, h']
 
 theorem d4bθ_toVec
     (c : Col d4Certificate) :
-    d4bθ k (toVec d4Certificate_check k c) = (d4bφ k).mapMatrix (d4bCol c) := by
+    d4bθ k (toVec CertificateChecks.Batch113.d4Certificate_check k c) = (d4bφ k).mapMatrix (d4bCol c) := by
   rcases c with _ | ⟨a, z⟩
   · simp [d4bCol]
   · rw [toVec_some, map_smul, d4bθ_single, d4bθ₀_toLabel]
@@ -94,7 +94,7 @@ theorem d4bθ_toVec
 
 theorem d4bθ_simple
     (i : Fin Tag.D4.rank) (s : Bool) (hm : d4bSimple i s < d4Certificate.roots.length) :
-    d4bθ k (Finsupp.single (toLabel d4Certificate_check (.inr ⟨d4bSimple i s, hm⟩)) 1) =
+    d4bθ k (Finsupp.single (toLabel CertificateChecks.Batch113.d4Certificate_check (.inr ⟨d4bSimple i s, hm⟩)) 1) =
       d4bEk k i s := by
   rw [d4bθ_single, d4bθ₀_toLabel, one_smul]
   rfl
@@ -102,14 +102,14 @@ theorem d4bθ_simple
 
 theorem d4bθ_xOp_single
     (i : Fin Tag.D4.rank) (c : k) (a : Idx d4Certificate) :
-    d4bθ k (xOp Tag.D4 k i c (Finsupp.single (toLabel d4Certificate_check a) 1)) =
-      d4bUm k i true c * d4bθ k (Finsupp.single (toLabel d4Certificate_check a) 1) *
+    d4bθ k (xOp Tag.D4 k i c (Finsupp.single (toLabel CertificateChecks.Batch113.d4Certificate_check a) 1)) =
+      d4bUm k i true c * d4bθ k (Finsupp.single (toLabel CertificateChecks.Batch113.d4Certificate_check a) 1) *
         d4bUm k i true c := by
   obtain ⟨h0, h1, h2, h3⟩ := d4b_check i a
-  have e0 := xCoeff_toLabel d4Certificate_check k d4StringData_check i 0 a
-  have e1 := xCoeff_toLabel d4Certificate_check k d4StringData_check i 1 a
-  have e2 := xCoeff_toLabel d4Certificate_check k d4StringData_check i 2 a
-  have e3 := xCoeff_toLabel d4Certificate_check k d4StringData_check i 3 a
+  have e0 := xCoeff_toLabel CertificateChecks.Batch113.d4Certificate_check k CertificateChecks.Batch114.d4StringData_check i 0 a
+  have e1 := xCoeff_toLabel CertificateChecks.Batch113.d4Certificate_check k CertificateChecks.Batch114.d4StringData_check i 1 a
+  have e2 := xCoeff_toLabel CertificateChecks.Batch113.d4Certificate_check k CertificateChecks.Batch114.d4StringData_check i 2 a
+  have e3 := xCoeff_toLabel CertificateChecks.Batch113.d4Certificate_check k CertificateChecks.Batch114.d4StringData_check i 3 a
   rw [xOp_eq_sum_xCoeff]
   simp only [Finset.sum_range_succ, Finset.sum_range_zero, zero_add, LinearMap.add_apply,
     LinearMap.smul_apply, map_add, map_smul]
@@ -123,14 +123,14 @@ theorem d4bθ_xOp_single
 
 theorem d4bθ_yOp_single
     (i : Fin Tag.D4.rank) (c : k) (a : Idx d4Certificate) :
-    d4bθ k (yOp Tag.D4 k i c (Finsupp.single (toLabel d4Certificate_check a) 1)) =
-      d4bUm k i false c * d4bθ k (Finsupp.single (toLabel d4Certificate_check a) 1) *
+    d4bθ k (yOp Tag.D4 k i c (Finsupp.single (toLabel CertificateChecks.Batch113.d4Certificate_check a) 1)) =
+      d4bUm k i false c * d4bθ k (Finsupp.single (toLabel CertificateChecks.Batch113.d4Certificate_check a) 1) *
         d4bUm k i false c := by
   obtain ⟨h0, h1, h2, h3⟩ := d4b_check_y i a
-  have e0 := yCoeff_toLabel d4Certificate_check k d4StringData_check i 0 a
-  have e1 := yCoeff_toLabel d4Certificate_check k d4StringData_check i 1 a
-  have e2 := yCoeff_toLabel d4Certificate_check k d4StringData_check i 2 a
-  have e3 := yCoeff_toLabel d4Certificate_check k d4StringData_check i 3 a
+  have e0 := yCoeff_toLabel CertificateChecks.Batch113.d4Certificate_check k CertificateChecks.Batch114.d4StringData_check i 0 a
+  have e1 := yCoeff_toLabel CertificateChecks.Batch113.d4Certificate_check k CertificateChecks.Batch114.d4StringData_check i 1 a
+  have e2 := yCoeff_toLabel CertificateChecks.Batch113.d4Certificate_check k CertificateChecks.Batch114.d4StringData_check i 2 a
+  have e3 := yCoeff_toLabel CertificateChecks.Batch113.d4Certificate_check k CertificateChecks.Batch114.d4StringData_check i 3 a
   rw [yOp_eq_sum_yCoeff]
   simp only [Finset.sum_range_succ, Finset.sum_range_zero, zero_add, LinearMap.add_apply,
     LinearMap.smul_apply, map_add, map_smul]
@@ -149,9 +149,9 @@ theorem d4bθ_xOp
   | zero => simp
   | add v w hv hw => rw [map_add, map_add, map_add, hv, hw, mul_add, add_mul]
   | single b r =>
-    obtain ⟨a, rfl⟩ := surjective_toLabel d4Certificate_check b
-    have h : Finsupp.single (toLabel d4Certificate_check a) r =
-        r • Finsupp.single (toLabel d4Certificate_check a) (1 : k) := by simp
+    obtain ⟨a, rfl⟩ := surjective_toLabel CertificateChecks.Batch113.d4Certificate_check b
+    have h : Finsupp.single (toLabel CertificateChecks.Batch113.d4Certificate_check a) r =
+        r • Finsupp.single (toLabel CertificateChecks.Batch113.d4Certificate_check a) (1 : k) := by simp
     rw [h, map_smul, map_smul, map_smul, d4bθ_xOp_single, Matrix.mul_smul, Matrix.smul_mul]
 
 theorem d4bθ_yOp
@@ -161,9 +161,9 @@ theorem d4bθ_yOp
   | zero => simp
   | add v w hv hw => rw [map_add, map_add, map_add, hv, hw, mul_add, add_mul]
   | single b r =>
-    obtain ⟨a, rfl⟩ := surjective_toLabel d4Certificate_check b
-    have h : Finsupp.single (toLabel d4Certificate_check a) r =
-        r • Finsupp.single (toLabel d4Certificate_check a) (1 : k) := by simp
+    obtain ⟨a, rfl⟩ := surjective_toLabel CertificateChecks.Batch113.d4Certificate_check b
+    have h : Finsupp.single (toLabel CertificateChecks.Batch113.d4Certificate_check a) r =
+        r • Finsupp.single (toLabel CertificateChecks.Batch113.d4Certificate_check a) (1 : k) := by simp
     rw [h, map_smul, map_smul, map_smul, d4bθ_yOp_single, Matrix.mul_smul, Matrix.smul_mul]
 
 
@@ -713,7 +713,7 @@ theorem d4b_rel_unique
     (fun i s => by
       have hm : d4bSimple i s < d4Certificate.roots.length := by
         cases s <;> fin_cases i <;> decide
-      have := hcomm (Finsupp.single (toLabel d4Certificate_check (.inr ⟨d4bSimple i s, hm⟩)) 1)
+      have := hcomm (Finsupp.single (toLabel CertificateChecks.Batch113.d4Certificate_check (.inr ⟨d4bSimple i s, hm⟩)) 1)
       rwa [d4bθ_simple k i s hm] at this)
   have hdet := d4b_det_Ω k (B⁻¹ * B') (Subgroup.mul_mem _ (Subgroup.inv_mem _ hB) hB')
   rw [hc, Matrix.det_smul, Matrix.det_one, mul_one, Fintype.card_fin] at hdet

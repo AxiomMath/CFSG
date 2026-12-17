@@ -111,3 +111,9 @@ inductive IT where
 end CFSG.KC.C690
 
 end
+
+namespace CFSG.KC.C690
+
+public theorem gcAK (a b : Bool) : andK a b = (a && b) := by cases a <;> rfl
+
+end CFSG.KC.C690

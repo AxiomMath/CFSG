@@ -11,43 +11,12 @@ namespace CFSG.LocalAnalysis.WeakClosure81.W183L34
 
 open CFSG.Quasithin CFSG.Open
 
-private theorem w183finL34map_conjSubgroup_map {G₁ G₂ : Type*} [Group G₁] [Group G₂]
-    (ι : G₁ →* G₂) (A : Subgroup G₁) (g : G₁) :
-    (conjSubgroup A g).map ι = conjSubgroup (A.map ι) (ι g) := by
-  have hcomp : (MulAut.conj (ι g)⁻¹).toMonoidHom.comp ι
-      = ι.comp (MulAut.conj g⁻¹).toMonoidHom := by
-    ext x
-    simp only [MonoidHom.comp_apply, MulEquiv.coe_toMonoidHom, MulAut.conj_inv_apply, map_mul,
-      map_inv]
-  rw [conjSubgroup, conjSubgroup, Subgroup.map_map, Subgroup.map_map, hcomp]
-
 theorem isSylowIn_map {G₁ G₂ : Type*} [Group G₁] [Group G₂] (ι : G₁ →* G₂)
     (hι : Function.Injective ι) {P H : Subgroup G₁} (h : IsSylowIn 2 P H) :
     IsSylowIn 2 (P.map ι) (H.map ι) := by
   refine ⟨Subgroup.map_mono h.1, h.2.1.map ι, ?_⟩
   rw [Subgroup.relIndex_map_map_of_injective P H hι]
   exact h.2.2
-
-theorem exists_conj_isSylowIn {G : Type*} [Group G] [Finite G] {H P Q : Subgroup G}
-    (hP : IsSylowIn 2 P H) (hQ : IsSylowIn 2 Q H) :
-    ∃ k ∈ H, Q = P.map (MulAut.conj k).toMonoidHom := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have hP' : fusionIsSylowIn 2 P H := fusionIsSylowIn_of_isSylowIn_two hP
-  have hQ' : fusionIsSylowIn 2 Q H := fusionIsSylowIn_of_isSylowIn_two hQ
-  obtain ⟨k, hkH, hk⟩ := CFSG.Holt.exists_mem_conj_of_fusionIsSylowIn hP' hQ'
-  refine ⟨k, hkH, ?_⟩
-  ext x
-  rw [hk x, Subgroup.mem_map]
-  constructor
-  · intro hx
-    exact ⟨k⁻¹ * x * k, hx, by
-      simp only [MulEquiv.coe_toMonoidHom, MulAut.conj_apply]
-      group⟩
-  · rintro ⟨p, hp, hpx⟩
-    rw [← hpx]
-    convert hp using 1
-    simp only [MulEquiv.coe_toMonoidHom, MulAut.conj_apply]
-    group
 
 theorem exists_conj_le_isSylowIn {G : Type*} [Group G] [Finite G] {H A P : Subgroup G}
     (hAH : A ≤ H) (hA : IsPGroup 2 A) (hP : IsSylowIn 2 P H) :

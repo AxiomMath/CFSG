@@ -20,7 +20,7 @@ private lemma distribSMulToLinearMap_eq_coe_H03 {M : Type} [AddCommGroup M] [Mod
     (e : M ≃ₗ[K] M) :
     DistribSMul.toLinearMap K M e = (e : M →ₗ[K] M) :=
   LinearMap.ext fun x => by
-    rw [DistribSMul.toLinearMap_apply, LinearEquiv.smul_def, LinearEquiv.coe_coe]
+    rw [DistribSMul.toLinearMap_apply, LinearEquiv.smul_def, LinearEquiv.coe_toLinearMap]
 
 theorem tailRankOneParabolic_le_orthElementaryGroup (i : Fin r) :
     tailRankOneParabolic qA a₀ i ≤ orthElementaryGroup (quadTail r qA) := by

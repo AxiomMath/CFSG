@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Quasithin.Background.SzG11TwoCommonSyl
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -43,9 +44,9 @@ theorem exists_scalar_form [Finite V] (hyp : G101Hyp B Γ v₁ W X X₀) {H : Su
   let Λ : LinearMap.BilinForm (ZMod 2) V :=
     LinearMap.mk₂ (ZMod 2) (fun w u => ℓ (J u w))
       (fun w w' u => by rw [map_add, map_add])
-      (fun c w u => by rcases zmod_two_cases c with rfl | rfl <;> simp)
+      (fun c w u => by rcases zmod2_cases c with rfl | rfl <;> simp)
       (fun w u u' => by rw [map_add, LinearMap.add_apply, map_add])
-      (fun c w u => by rcases zmod_two_cases c with rfl | rfl <;> simp)
+      (fun c w u => by rcases zmod2_cases c with rfl | rfl <;> simp)
   have hΛ : ∀ w u, Λ w u = ℓ (J u w) := fun w u => rfl
   have hΛnd : Λ.Nondegenerate := by
     refine ⟨fun w hw => ?_, fun u hu => ?_⟩

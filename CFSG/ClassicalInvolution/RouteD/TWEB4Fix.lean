@@ -51,6 +51,7 @@ public import Certificates.Certificate120
 public import Certificates.Certificate121
 public import Certificates.Certificate122
 public import Certificates.Certificate123
+import CFSG.Mathlib.GroupTheory.IsPerfect
 
 public section
 
@@ -197,9 +198,9 @@ theorem pattern_b4 (c : TCtx p f .POmegaOdd 4 Ω K z) {β : Subgroup G} {t : G}
   have hKJ2 : Commutes K (nd.J b) := by
     rw [← h0]
     have hb4 := b.isLt
-    exact nd.commutes_of_not_adj (fin_ne_of_val_ne (by b4_idx)) (by b4_idx)
+    exact nd.commutes_of_not_adj (Fin.ne_of_val_ne (by b4_idx)) (by b4_idx)
   have hn2z : nd.J b ∈ centralizingMembers Ω {z} :=
-    mem_centralizingMembers_of_commutes (nd.mem _) c.hz.mem (commutes_symm hKJ2)
+    mem_centralizingMembers_of_commutes (nd.mem _) c.hz.mem (Commutes.symm hKJ2)
   have hr0 : rankOne (modelUniv .POmegaOdd 4 p f Fact.out).D.rootGroup (⟨0, by norm_num⟩ : Fin 4) =
       rootSL2 (oddFrame 4 (GaloisField p f)).toHypFrame 0 1 (by omega) (by omega) (by omega)
         true false :=

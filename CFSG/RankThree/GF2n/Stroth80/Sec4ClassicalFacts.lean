@@ -48,7 +48,7 @@ theorem omegaMinusFourSylowStatement_holds : OmegaMinusFourSylowStatement := by
         CFSG.SeitzReduction.F4Pilot.ordSL_two]
       exact Nat.mul_ne_zero hN0 hne)
   have key : Nat.factorization (Nat.card K ^ 2 * ((Nat.card K ^ 2) ^ 2 - 1)) 2 = m * 2 := by
-    rw [Nat.factorization_mul hN0 hne, Finsupp.add_apply,
+    rw [Nat.factorization_mul hN0 hne, add_apply,
       Nat.factorization_eq_zero_of_not_dvd hodd, add_zero, hqm, ← pow_mul,
       Nat.Prime.factorization_pow Nat.prime_two, Finsupp.single_eq_same]
   rw [Sylow.card_eq_multiplicity P,

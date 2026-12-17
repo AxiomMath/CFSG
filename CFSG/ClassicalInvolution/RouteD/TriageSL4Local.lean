@@ -54,7 +54,6 @@ public import Certificates.Certificate121
 public import Certificates.Certificate122
 public import Certificates.Certificate123
 public import CFSG.ClassicalInvolution.MilestoneAssemblyCore
-public import CFSG.ClassicalInvolution.Models.SymplecticPairs
 public import CFSG.ClassicalInvolution.RouteD.ExoticD4FourBasic
 public import CFSG.ClassicalInvolution.RouteD.SmallTwinChainAssembly
 public import CFSG.LocalAnalysis.LargeEvenClassification.C8FourSubgroupExhaustion
@@ -65,8 +64,6 @@ public import CFSG.LocalAnalysis.LargeEvenClassification.CyclicTwoFourGenerators
 public import CFSG.LocalAnalysis.LargeEvenClassification.MacWilliamsReduction
 public import CFSG.LocalAnalysis.LargeEvenClassification.SmallCfourFullObstruction
 public import CFSG.LocalAnalysis.LargeEvenClassification.SmallCfourProperSubgroups
-public import CFSG.Sporadic.Bridge.M11CheckInputs
-public import Certificates.Certificate1
 public import Certificates.Certificate10
 public import Certificates.Certificate100
 public import Certificates.Certificate101
@@ -81,7 +78,6 @@ public import Certificates.Certificate109
 public import Certificates.Certificate11
 public import Certificates.Certificate110
 public import Certificates.Certificate12
-public import Certificates.Certificate2
 public import Certificates.Certificate3
 public import Certificates.Certificate4
 public import Certificates.Certificate42

@@ -113,10 +113,6 @@ theorem exists_twoClass_of_check (hC : C.check = true) (hS : τ.symmetrizedCarta
 
 end Check
 
-theorem e6_symmetrizedCartan : Tag.E6.symmetrizedCartan = Tag.E6.cartan := by
-  change Tag.E6.symmetrizer * Tag.E6.cartan = Tag.E6.cartan
-  rw [show Tag.E6.symmetrizer = 1 from rfl, one_mul]
-
 theorem e6_twoClassCheck_two : twoClassCheck e6Certificate TwistTag.E6.perm 2 0 = true := by
   decide +kernel
 
@@ -129,18 +125,18 @@ theorem e6_twoClass_two :
         γ ≠ -β₀ → (⟦⟨γ₁, hγ₁⟩⟧ : KernelComponent (signMaskChar Tag.E6 2)) = ⟦⟨γ, hγ⟩⟧) ∧
       ∃ γ ∈ kernelRoots (signMaskChar Tag.E6 2), ∃ γ' ∈ kernelRoots (signMaskChar Tag.E6 2),
         γ ≠ β₀ ∧ γ ≠ -β₀ ∧ iform γ γ' = 1 :=
-  exists_twoClass_of_check e6Certificate_check e6_symmetrizedCartan e6_twoClassCheck_two
+  exists_twoClass_of_check CertificateChecks.Batch113.e6Certificate_check e6_symmetrizedCartan e6_twoClassCheck_two
 
 theorem e6_connectedCheck_twenty : connectedCheck e6Certificate 20 = true := by decide +kernel
 
 theorem e6_subsingleton_twenty : Subsingleton (KernelComponent (signMaskChar Tag.E6 20)) :=
-  subsingleton_of_connectedCheck e6Certificate_check e6_symmetrizedCartan e6_connectedCheck_twenty
+  subsingleton_of_connectedCheck CertificateChecks.Batch113.e6Certificate_check e6_symmetrizedCartan e6_connectedCheck_twenty
 
 theorem e6_nonIsolated_twenty : nonIsolatedCheck e6Certificate 20 = true := by decide +kernel
 
 theorem e6_forall_exists_iform_twenty :
     ∀ β ∈ kernelRoots (signMaskChar Tag.E6 20),
       ∃ γ ∈ kernelRoots (signMaskChar Tag.E6 20), iform β γ = 1 :=
-  nonIsolated_of_check e6Certificate_check e6_symmetrizedCartan e6_nonIsolated_twenty
+  nonIsolated_of_check CertificateChecks.Batch113.e6Certificate_check e6_symmetrizedCartan e6_nonIsolated_twenty
 
 end CFSG.ClassicalInvolution.Q3

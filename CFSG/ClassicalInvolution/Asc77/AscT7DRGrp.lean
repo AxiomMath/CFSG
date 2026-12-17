@@ -87,24 +87,13 @@ section Four
 
 variable {S : Type*} [Group S]
 
-theorem genLE_two_of_closure_pair' {W : Subgroup S} {a b : S} (ha : a ∈ W)
-    (hb : b ∈ W) (hab : a * b = b * a) (hgen : Subgroup.closure ({a, b} : Set S) = W)
-    {B : Subgroup S} (hB : B ≤ W) : GenLE B 2 := by
-  have hgen' : Subgroup.closure ({(⟨a, ha⟩ : ↥W), ⟨b, hb⟩} : Set ↥W) = ⊤ := by
-    apply Subgroup.map_injective W.subtype_injective
-    rw [MonoidHom.map_closure, Set.image_pair, ← MonoidHom.range_eq_map, Subgroup.range_subtype]
-    exact hgen
-  have h2 := genLE_two_of_abelian (a := (⟨a, ha⟩ : ↥W)) (b := ⟨b, hb⟩) (Subtype.ext hab) hgen'
-    (B.subgroupOf W)
-  exact GenLE.of_subgroupOf hB h2
-
 theorem genLE_four_of_normal_two_gen {W : Subgroup S} [W.Normal] {c d : S} (hc : c ∈ W)
     (hd : d ∈ W) (hcd : c * d = d * c) (hW : Subgroup.closure ({c, d} : Set S) = W) {x y : S}
     (hx : x * x ∈ W) (hy : y * y ∈ W)
     (hS : Subgroup.closure ((W : Set S) ∪ {x, y}) = ⊤) (H : Subgroup S) : GenLE H 4 := by
   have hker : (QuotientGroup.mk' W).ker = W := QuotientGroup.ker_mk' _
   have h1 : GenLE (H ⊓ (QuotientGroup.mk' W).ker) 2 :=
-    genLE_two_of_closure_pair' hc hd hcd hW (by rw [hker]; exact inf_le_right)
+    T7C2.genLE_two_of_closure_pair hc hd hcd hW (by rw [hker]; exact inf_le_right)
   have hx1 : QuotientGroup.mk' W x * QuotientGroup.mk' W x = 1 := by
     rw [← map_mul, ← MonoidHom.mem_ker, hker]
     exact hx

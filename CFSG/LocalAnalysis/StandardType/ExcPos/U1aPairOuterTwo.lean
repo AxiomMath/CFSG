@@ -2,9 +2,7 @@ module
 
 public import Certificates.Certificate1952
 public import Certificates.Certificate2264
-public import Certificates.Certificate2267
 public import Certificates.Certificate8033
-public import Certificates.Certificate8064
 public import Certificates.Certificate13659
 public import Certificates.Certificate13660
 public import CFSG.LocalAnalysis.StandardType.ExcPos.U1aPairOuterTwoSU
@@ -60,7 +58,7 @@ private theorem u1aO2_e6Layer_mem {τ : Tag} [M27Ok τ] [E6Sub τ]
   subst hSρ
   set Ψ := componentRoots (LieCore.jointChar a₁ a₂) iJ with hΨdef
   have himg : (S.ρ : (Fin τ.rank → ℤ) → _) '' Ψ = Ψ :=
-    CFSG.StandardType.LangRat.j4d_image_eq_of_componentOrbitLength_eq_one hb
+    u1aE3i_image_eq_of_componentOrbitLength_eq_one hb
   have hρΨ : ∀ γ ∈ Ψ, S.ρ γ ∈ Ψ := by
     intro γ hγ
     have hmem : S.ρ γ ∈ S.ρ '' Ψ := ⟨γ, hγ, rfl⟩
@@ -128,7 +126,7 @@ theorem outerTwo_mem_ratComp {τ : Tag} (hτ : τ = .E6 ∨ τ = .E7 ∨ τ = .E
   set Ψ := componentRoots (LieCore.jointChar a₁ a₂) iJ with hΨdef
   have hΨ : IsRootComponent Ψ := isRootComponent_componentRoots iJ
   have himg : (ρ : (Fin τ.rank → ℤ) → _) '' Ψ = Ψ :=
-    CFSG.StandardType.LangRat.j4d_image_eq_of_componentOrbitLength_eq_one hb
+    u1aE3i_image_eq_of_componentOrbitLength_eq_one hb
   have hbij : Set.BijOn ρ Ψ Ψ := by
     refine ⟨?_, ?_, ?_⟩
     · intro x hx
@@ -180,13 +178,13 @@ theorem outerTwo_mem_ratComp {τ : Tag} (hτ : τ = .E6 ∨ τ = .E7 ∨ τ = .E
         funext j
         have h := congrArg Prod.fst (hjoint j)
         change rootChar a₁ (Pi.single j 1) = 1 at h
-        rw [CFSG.ClassicalInvolution.Balance.rootChar_single_eq] at h
+        rw [RankThree.PartOne.KE.CTTorus.rootChar_single] at h
         exact h
       have ha2 : a₂ = 1 := by
         funext j
         have h := congrArg Prod.snd (hjoint j)
         change rootChar a₂ (Pi.single j 1) = 1 at h
-        rw [CFSG.ClassicalInvolution.Balance.rootChar_single_eq] at h
+        rw [RankThree.PartOne.KE.CTTorus.rootChar_single] at h
         exact h
       have hd1 : rootDiagUnit Tag.E6 a₁ = 1 := by
         rw [ha1, rootDiagUnit_one]

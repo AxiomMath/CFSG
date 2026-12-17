@@ -14,7 +14,7 @@ theorem oddCore_eq_bot_of_quasisimple_center_two {Q : Type} [Group Q] [Finite Q]
     (hq : IsSimpleGroup (Q ⧸ Subgroup.center Q)) (hZ : Nat.card (Subgroup.center Q) = 2)
     (h4 : 4 ∣ Nat.card Q) : CFSG.oddCore Q = ⊥ := by
   set A : Subgroup Q := CFSG.oddCore Q with hA
-  have hodd : Odd (Nat.card A) := CFSG.ABGLocalTools.odd_card_oddCore
+  have hodd : Odd (Nat.card A) := SP.Local.zstar_odd_card_oddCore
   have hn : (A.map (QuotientGroup.mk' (Subgroup.center Q))).Normal :=
     Subgroup.Normal.map inferInstance _ (QuotientGroup.mk'_surjective _)
   rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal

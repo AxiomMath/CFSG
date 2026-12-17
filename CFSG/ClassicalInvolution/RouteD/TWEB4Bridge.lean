@@ -225,13 +225,13 @@ theorem exists_noncommuting_members (hp2 : p ≠ 2) (hq : 5 ≤ p ^ f) (hΩ : In
   obtain ⟨N, hN, hNT⟩ := e.comp T hT
   obtain ⟨N', hN', hN'T⟩ := e.comp T' hT'
   refine ⟨N, hN, N', hN', ?_, ?_, ?_, ?_, ?_, ?_⟩
-  · exact commutes_symm ((e.commutes_iff hY hΩ hP1 hN hK hT hNT hKR).mpr c0)
-  · exact commutes_symm ((e.commutes_iff hY hΩ hP1 hN hβ hT hNT hβR).mpr c1)
-  · exact commutes_symm ((e.commutes_iff hY hΩ hP1 hN' hK hT' hN'T hKR).mpr c0')
-  · exact commutes_symm ((e.commutes_iff hY hΩ hP1 hN' hβ hT' hN'T hβR).mpr c1')
+  · exact Commutes.symm ((e.commutes_iff hY hΩ hP1 hN hK hT hNT hKR).mpr c0)
+  · exact Commutes.symm ((e.commutes_iff hY hΩ hP1 hN hβ hT hNT hβR).mpr c1)
+  · exact Commutes.symm ((e.commutes_iff hY hΩ hP1 hN' hK hT' hN'T hKR).mpr c0')
+  · exact Commutes.symm ((e.commutes_iff hY hΩ hP1 hN' hβ hT' hN'T hβR).mpr c1')
   · exact fun h => hnc ((e.commutes_iff hY hΩ hP1 hN hN' hT hNT hN'T).mp h)
   · intro h
-    refine hne (CFSG.ClassicalInvolution.ModelFacts.eq_of_map_eq_of_isPerfect e.φ e.ker_le
+    refine hne (StandardType.TableCRes.tcPerfect_eq_of_map_eq e.φ e.ker_le
       (cq.perf T hT) (cq.perf T' hT') ?_)
     rw [← hNT, ← hN'T, h]
 

@@ -65,7 +65,7 @@ theorem bel_ne_inv : (M.bel : G) ≠ (M.bel : G)⁻¹ := by
     _ = 1 := by rw [M.bel_pow_three, h2]; group
 
 theorem mem_GP_of_inv {g : G} (hg : g * M.bel * g⁻¹ = (M.bel : G)⁻¹) : g ∈ M.GP := by
-  refine mem_normalizer_of_conj_mem fun x hx => ?_
+  refine A4.mem_normalizer_of_conj_mem fun x hx => ?_
   obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.mp hx
   rw [← conj_zpow, hg, inv_zpow]
   exact inv_mem (Subgroup.zpow_mem_zpowers _ _)
@@ -96,7 +96,7 @@ theorem card_XQ
   rw [Nat.card_congr e.toEquiv, Out21.A6.card_m10]
 
 theorem card_BGB : Nat.card (M.B.subgroupOf M.GB) = 3 := by
-  rw [card_subgroupOf_of_le M.B_le_GB, M.card_B]
+  rw [GH74.GLS.TwoThin.card_subgroupOf_eq M.B_le_GB, M.card_B]
 
 theorem card_GB
     : Nat.card M.GB = 2160 := by
@@ -107,7 +107,7 @@ theorem card_GB
 theorem card_GP
     : Nat.card M.GP = 4320 := by
   have h := (M.GB.subgroupOf M.GP).card_mul_index
-  rw [M.index_GB_GP, card_subgroupOf_of_le M.GB_le_GP, M.card_GB] at h
+  rw [M.index_GB_GP, GH74.GLS.TwoThin.card_subgroupOf_eq M.GB_le_GP, M.card_GB] at h
   omega
 
 instance BP_normal : (M.B.subgroupOf M.GP).Normal := Subgroup.normal_in_normalizer
@@ -117,7 +117,7 @@ abbrev XP : Type := M.GP ⧸ M.B.subgroupOf M.GP
 theorem card_XP
     : Nat.card M.XP = 1440 := by
   have h := Subgroup.card_eq_card_quotient_mul_card_subgroup (M.B.subgroupOf M.GP)
-  rw [M.card_GP, card_subgroupOf_of_le M.B_le_GP, M.card_B] at h
+  rw [M.card_GP, GH74.GLS.TwoThin.card_subgroupOf_eq M.B_le_GP, M.card_B] at h
   show Nat.card (M.GP ⧸ M.B.subgroupOf M.GP) = 1440
   omega
 

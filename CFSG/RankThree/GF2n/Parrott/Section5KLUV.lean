@@ -2,6 +2,7 @@ module
 
 public import CFSG.RankThree.GF2n.Parrott.Section5KLUVOrbit
 public import CFSG.GroupTheory.CommuteOfSqEqOne
+import CFSG.Shared.Mathlib.Algebra.Group.Basic
 
 public section
 
@@ -25,42 +26,6 @@ set_option quotPrecheck false in
 local notation "vA" => (⟨v, v_mem_A⟩ : A45)
 set_option quotPrecheck false in
 local notation "s2A" => (⟨sigma2, sigma2_mem_A⟩ : A45)
-
-private theorem mem_closure_t_uv_iff_kl (q : A45) :
-    q ∈ Subgroup.closure ({tA, uA * vA} : Set A45) ↔
-      q = 1 ∨ q = tA ∨ q = uA * vA ∨ q = tA * (uA * vA) := by
-  constructor
-  · intro hq
-    let S : Subgroup A45 :=
-      { carrier := {y | y = 1 ∨ y = tA ∨ y = uA * vA ∨ y = tA * (uA * vA)}
-        one_mem' := Or.inl rfl
-        mul_mem' := by
-          intro y w hy hw
-          simp only [Set.mem_ofPred_eq] at hy hw ⊢
-          rcases hy with rfl | rfl | rfl | rfl <;>
-            rcases hw with rfl | rfl | rfl | rfl <;>
-            simp only [Subtype.ext_iff, Subgroup.coe_mul, Subgroup.coe_one] <;>
-            decide +kernel
-        inv_mem' := by
-          intro y hy
-          simp only [Set.mem_ofPred_eq] at hy ⊢
-          rcases hy with rfl | rfl | rfl | rfl <;>
-            simp only [Subtype.ext_iff, Subgroup.coe_mul, Subgroup.coe_inv, Subgroup.coe_one] <;>
-            decide +kernel }
-    have hle : Subgroup.closure ({tA, uA * vA} : Set A45) ≤ S := by
-      rw [Subgroup.closure_le]
-      intro y hy
-      simp only [Set.mem_insert_iff, Set.mem_singleton_iff] at hy
-      rcases hy with rfl | rfl
-      · exact Or.inr (Or.inl rfl)
-      · exact Or.inr (Or.inr (Or.inl rfl))
-    exact hle hq
-  · rintro (rfl | rfl | rfl | rfl)
-    · exact Subgroup.one_mem _
-    · exact Subgroup.subset_closure (by simp)
-    · exact Subgroup.subset_closure (by simp)
-    · exact Subgroup.mul_mem _ (Subgroup.subset_closure (by simp))
-        (Subgroup.subset_closure (by simp))
 
 omit [Finite G] in
 private theorem lemma54T₂_le_H_kl {σ g : G} (hg : g ∈ lemma54T₂ D σ) : g ∈ H z :=
@@ -193,7 +158,7 @@ theorem exists_mem_centerIn_lemma54T₂_inf_centralizer_of_qH_eq_uv (h : Tim79a.
     have hu2 : u * u = 1 := hCsq u hu
     have hv2 : v * v = 1 := hCsq v hv
     have huv2 : (u * v) * (u * v) = 1 := hCsq (u * v) (Cc.mul_mem hu hv)
-    exact commute_of_sq_eq_one (by rw [pow_two]; exact hu2) (by rw [pow_two]; exact hv2)
+    exact mul_comm_of_sq (by rw [pow_two]; exact hu2) (by rw [pow_two]; exact hv2)
       (by rw [pow_two]; exact huv2)
   have hkz : (k : G) * z = z * (k : G) :=
     Subgroup.mem_centralizer_iff.mp (z_centralizes_H h) (k : G) k.2
@@ -255,7 +220,7 @@ theorem exists_mem_centerIn_lemma54T₂_inf_centralizer_of_qH_eq_uv (h : Tim79a.
         have hkk : (⟨(k : G) * (k : G), (H z).mul_mem k.2 k.2⟩ : ↥(H z)) = k * k :=
           Subtype.ext rfl
         rw [hkk, map_mul, hqk]
-        exact Subtype.ext t_sq
+        exact Subtype.ext CertificateChecks.Parrott946.Alg.t_sq
       exact Subgroup.mem_subgroupOf.mp ((J_mem_iff D _).mpr hq)
     · exact Subgroup.mul_mem _ hkσ hkσ
     · exact Subgroup.mul_mem _ hkx hkx
@@ -460,7 +425,7 @@ theorem exists_mem_centerIn_lemma54T₂_inf_centralizer_of_qH_eq_uv (h : Tim79a.
         group
     have hxCx : (x : G) ∈ Subgroup.centralizer ({(x : G)} : Set G) :=
       Subgroup.mem_centralizer_singleton_iff.mpr rfl
-    rcases (mem_closure_t_uv_iff_kl (qH D gg)).mp hgK with h1 | h1 | h1 | h1
+    rcases (SpinFixedCardSigma.mem_closure_t_uv_iff (qH D gg)).mp hgK with h1 | h1 | h1 | h1
     · obtain ⟨c, hc, hgc⟩ := hstep 1 (by rw [h1]; simp) (Subgroup.one_mem _)
         (Subgroup.one_mem _)
       exact ⟨1, Or.inl rfl, c, hc, hgc⟩
@@ -533,7 +498,7 @@ theorem exists_mem_centerIn_lemma54T₂_inf_centralizer_of_qH_eq_uv (h : Tim79a.
     have hqmem : qH D eg ∈ Subgroup.closure ({tA, uA * vA} : Set A45) :=
       ((mem_lemma54T₂_iff_kl (z := z) D (hg := heH)).mp
         (Subgroup.mem_inf.mp heK0).1).2
-    rcases (mem_closure_t_uv_iff_kl (qH D eg)).mp hqmem with h1 | h1 | h1 | h1
+    rcases (SpinFixedCardSigma.mem_closure_t_uv_iff (qH D eg)).mp hqmem with h1 | h1 | h1 | h1
     · exact absurd h1 hqe
     · exact absurd h1 hne.1
     · have hxinvx : (x : G)⁻¹ ∈ Subgroup.centralizer ({(x : G)} : Set G) :=

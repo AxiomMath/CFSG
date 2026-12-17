@@ -17,7 +17,7 @@ theorem isRigidOfType_cmap {K : Subgroup G} (h : IsRigidOfType Lh z K) {c : G}
     (hc : c ∈ centralizer ({z} : Set G)) : IsRigidOfType Lh z (cmap c K) := by
   obtain ⟨h1, ⟨e⟩⟩ := h
   have h2 := isPRigid_cmap h1 c
-  rw [conj_fix_of_mem_centralizer hc] at h2
+  rw [t_conj_of_mem_C hc] at h2
   obtain ⟨e'⟩ := nonempty_quot_cmap c K
   exact ⟨h2, ⟨e'.trans e⟩⟩
 
@@ -52,7 +52,7 @@ theorem Good92.conj {t : G} {K : Subgroup G} (h : Good92 G Lh z t K) {c : G}
     rw [this]; exact h.t_ord
   t_cen := by
     have hcz' : c⁻¹ * z * c = z := by
-      simpa using conj_fix_of_mem_centralizer (inv_mem hc)
+      simpa using t_conj_of_mem_C (inv_mem hc)
     have htz : t * z = z * t := Subgroup.mem_centralizer_singleton_iff.mp h.t_cen
     refine Subgroup.mem_centralizer_singleton_iff.mpr ?_
     calc c * t * c⁻¹ * z = c * t * (c⁻¹ * z * c) * c⁻¹ := by group
@@ -60,11 +60,11 @@ theorem Good92.conj {t : G} {K : Subgroup G} (h : Good92 G Lh z t K) {c : G}
       _ = c * (t * z) * c⁻¹ := by group
       _ = c * (z * t) * c⁻¹ := by rw [htz]
       _ = (c * z * c⁻¹) * (c * t * c⁻¹) := by group
-      _ = z * (c * t * c⁻¹) := by rw [conj_fix_of_mem_centralizer hc]
+      _ = z * (c * t * c⁻¹) := by rw [t_conj_of_mem_C hc]
   K_rigid := isRigidOfType_cmap h.K_rigid hc
   z_mem := by
     have hcz' : c⁻¹ * z * c = z := by
-      simpa using conj_fix_of_mem_centralizer (inv_mem hc)
+      simpa using t_conj_of_mem_C (inv_mem hc)
     rw [mem_cmap, hcz']
     exact h.z_mem
   t_conj := by

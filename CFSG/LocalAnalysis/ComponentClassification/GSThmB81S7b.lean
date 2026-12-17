@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.GSThmB81S7a
 public import CFSG.LocalAnalysis.ComponentClassification.GSThmB81P5b
+import CFSG.Mathlib.Algebra.Group.Basic
 
 public section
 
@@ -20,9 +21,6 @@ theorem conj_conj3 (v y w : G) :
 
 theorem conj3_distrib (n x y w : G) :
     n⁻¹ * (x * y * w) * n = (n⁻¹ * x * n) * (n⁻¹ * y * n) * (n⁻¹ * w * n) := by group
-
-theorem conj3_distrib' (n x y w : G) :
-    n * (x * y * w) * n⁻¹ = (n * x * n⁻¹) * (n * y * n⁻¹) * (n * w * n⁻¹) := by group
 
 theorem mul4_assoc (x y z w : G) : x * (y * z) * w = x * y * (z * w) := by group
 
@@ -90,16 +88,16 @@ theorem conj_v_sigma :
   rcases conj_sigma_cases hv I F h3 hvN with h1 | h1
   · have hvσ : v * d.sigma * v⁻¹ = d.sigma := by
       calc v * d.sigma * v⁻¹ = v * (v⁻¹ * d.sigma * v) * v⁻¹ := by rw [h1]
-        _ = d.sigma := Eight.mul_conj_inv_cancel v d.sigma
-    rw [h1, hyσ, Eight.conj3_distrib', hva, hvz, hvσ, ← d.z_comm_a]
+        _ = d.sigma := mul_conj_inv_cancel v d.sigma
+    rw [h1, hyσ, conj_mul3, hva, hvz, hvσ, ← d.z_comm_a]
   · have hyazσ : y⁻¹ * (h.a * d.z * d.sigma) * y = d.sigma := by
       rw [Eight.conj3_distrib, hya, hyz, hyσ, ← mul_assoc (h.a * d.z) (h.a * d.z) d.sigma, haz,
         one_mul]
     have hvσ : v * d.sigma * v⁻¹ = h.a * d.z * d.sigma := by
       have h2 : d.sigma = d.z * h.a * (v * d.sigma * v⁻¹) := by
-        calc d.sigma = v * (v⁻¹ * d.sigma * v) * v⁻¹ := (Eight.mul_conj_inv_cancel v d.sigma).symm
+        calc d.sigma = v * (v⁻¹ * d.sigma * v) * v⁻¹ := (mul_conj_inv_cancel v d.sigma).symm
           _ = v * (h.a * d.z * d.sigma) * v⁻¹ := by rw [h1]
-          _ = d.z * h.a * (v * d.sigma * v⁻¹) := by rw [Eight.conj3_distrib', hva, hvz]
+          _ = d.z * h.a * (v * d.sigma * v⁻¹) := by rw [conj_mul3, hva, hvz]
       calc v * d.sigma * v⁻¹ = h.a * d.z * (d.z * h.a * (v * d.sigma * v⁻¹)) := by
             rw [← mul_assoc (h.a * d.z) (d.z * h.a), hza', one_mul]
         _ = h.a * d.z * d.sigma := by rw [← h2]
@@ -110,9 +108,9 @@ theorem y_nontrivial_Dv (hDg : CF81Diag) :
   have hy'S : v * y * v⁻¹ ∈ h.S := (mem_normalizer_iff.mp hv.mem_N y).mp hyS
   obtain ⟨e, he, hnot⟩ := y_nontrivial_D I F hDg hy'S (conj_v_sigma hv I F h3 hya hyz hyσ)
   refine ⟨v⁻¹ * e * v, ?_, fun hmem => hnot ?_⟩
-  · rw [mem_conjugate_iff, show v * (v⁻¹ * e * v) * v⁻¹ = e by group]
+  · rw [SolAltLit.mem_conjugate_iff_conj, show v * (v⁻¹ * e * v) * v⁻¹ = e by group]
     exact he
-  · rw [commutator_conjugate, mem_conjugate_iff] at hmem
+  · rw [commutator_conjugate, SolAltLit.mem_conjugate_iff_conj] at hmem
     rwa [show v * (y * (v⁻¹ * e * v) * y⁻¹ * (v⁻¹ * e * v)⁻¹) * v⁻¹ =
       v * y * v⁻¹ * e * (v * y * v⁻¹)⁻¹ * e⁻¹ by group] at hmem
 

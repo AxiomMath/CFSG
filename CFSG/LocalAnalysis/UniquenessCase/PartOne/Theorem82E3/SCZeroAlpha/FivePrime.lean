@@ -10,6 +10,7 @@ import CFSG.RankThree.PartTwo.KFacts.KP7Suzuki
 import CFSG.GroupTheory.ElementaryAbelianTransport
 import CFSG.LocalAnalysis.SignalizerFunctor.CentralizerImages
 import CFSG.Monster.B.TwoA.Base.ElemAut
+import CFSG.Shared.Mathlib.GroupTheory.Sylow_4
 
 public section
 
@@ -168,7 +169,7 @@ theorem five_dvd_card_centralizer_of_component
     five_dvd_card_inf_centralizer_of_isSimpleGroup hSz hnab hcat hJ3 (hB.map ρ) hBJ
   have hJtmap : (J.comap ρ).map ρ = J := Subgroup.map_comap_eq_self_of_surjective hsurj J
   have h3t : ¬ 3 ∣ Nat.card ↥(J.comap ρ) := by
-    rw [CFSG.ABGLocalTools.card_comap_mk' θ J]
+    rw [HardMathSupport.Timmesfeld.Balance.Alt.card_comap_mk θ J]
     intro h
     rcases Nat.prime_three.dvd_mul.mp h with h' | h'
     · exact CFSG.RankThree.three_not_dvd_card_aschbacherSolvableCore (G := X) h'

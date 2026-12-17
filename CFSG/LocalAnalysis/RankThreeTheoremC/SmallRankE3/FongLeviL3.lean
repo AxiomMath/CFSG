@@ -6,6 +6,9 @@ public import CFSG.Quasithin.Vol2.Ch4Sec2T425C27G
 public import CFSG.LocalAnalysis.QuasithinUnique.RankOneRecognitionCover
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.X7aResidual
 public import CFSG.RankThree.SteinbergR3ELinearRegularUnipotent
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
+import CFSG.Shared.LocalAnalysis.ComponentInitial.LinearCoverModel
+import CFSG.Shared.Mathlib.RingTheory.RegularLocalRing.Defs_10
 
 public section
 
@@ -103,7 +106,7 @@ theorem l3_levi_of_equiv {A : Type} [Group A] [Finite A] {K K₀ : Subgroup A} {
       have h2 := Subgroup.mem_center_iff.mp hx (e0.symm y)
       have h3 := congrArg e0 h2
       simpa using h3
-    rw [CFSG.RankThree.RegularUnipotent.center_projectiveSL_eq_bot (by norm_num)] at h1
+    rw [SeitzReduction.LinearPilot.center_projectiveSL_eq_bot' (by norm_num)] at h1
     rw [Subgroup.mem_bot]
     exact e0.injective (by simpa using h1)
   have hodd : Odd (Nat.card (Subgroup.center ↥K)) := by rw [hcenter]; simp
@@ -224,7 +227,7 @@ theorem l3_levi_pkg {A : Type} [Group A] [Finite A] {K K₀ : Subgroup A} {p : �
   refine ⟨hsec, hhom.of_mulEquiv ?_⟩
   exact ((CFSG.ClassicalModels.linearCatalogCandidateEquivPSL 1 q hv').trans
     ((QuotientGroup.quotientMulEquivOfEq
-      (Parrott.P614.P614K136.center_SL2_eq_bot (F := GaloisField q.p q.exponent))).trans
+      (center_sl_eq_bot (K := GaloisField q.p q.exponent))).trans
       QuotientGroup.quotientBot)).symm
 
 end CFSG.LocalAnalysis.RankThreeTheoremC.SmallRankE3.FongLevi

@@ -72,7 +72,7 @@ theorem exists_yData_of_starZ3 (h : StarZ3 X V L R hV Ys) (hm : 5 ≤ m)
     { π := QuotientGroup.mk' _
       ρ := QuotientGroup.lift _ (convHom hV X E.hXN) (fun q hq => by
         rw [MonoidHom.mem_ker, convHom_apply, convI_eq_one_iff]
-        exact pCoreOf_le_centralizer E.red (Subgroup.mem_subgroupOf.1 hq))
+        exact H13.U3.pCoreOf_le_centralizer_of_reduced E.red (Subgroup.mem_subgroupOf.1 hq))
       ker := fun g => by
         rw [QuotientGroup.mk'_apply, QuotientGroup.eq_one_iff]
         exact Subgroup.mem_subgroupOf

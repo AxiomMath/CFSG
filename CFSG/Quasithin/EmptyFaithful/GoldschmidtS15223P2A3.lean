@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Quasithin.EmptyFaithful.GoldschmidtS15223P2Main
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 

@@ -3,6 +3,8 @@ module
 public import CFSG.Quasithin.SteinbergBSSymplecticRoots
 public import CFSG.Quasithin.Vol2.Ch11SecOE9L
 public import CFSG.Quasithin.Vol2.Ch3E213MP6CA
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
+import CFSG.Mathlib.Tactic.NormNum.Result
 
 public section
 
@@ -10,18 +12,11 @@ namespace CFSG.Quasithin.Vol2.Ch11.SecE3.Lie3.Sp4
 
 open CFSG.ComponentClassification.UnbalancedCatalog.SpChain CFSG.QuasithinUnique.Setup.X7b
 open CFSG.RankThree.PartOne.KCRootAxis CFSG.Quasithin CFSG.Open
-open CFSG.Quasithin.SteinbergBS (minorAut_sq_pow_uElt zero_pow_two_pow upper_of_mem_normalizer
-  map_minorAut_pow_antiUnipotent)
+open CFSG.Quasithin.SteinbergBS (upper_of_mem_normalizer map_minorAut_pow_antiUnipotent)
 open CFSG.Quasithin.Ch3E213M (IsUpper)
 open scoped commutatorElement
 
 variable {K : Type} [Field K] [Finite K] [CharP K 2] {n : ℕ}
-
-omit [Finite K] in
-theorem rootA_le_antiUnipotent (i : Axis) : rootA K i ≤ antiUnipotent K := by
-  cases i
-  · exact radA1_le_antiUnipotent
-  · exact radA2_le_antiUnipotent
 
 theorem exists_odd_of_swap (hn : 1 ≤ n) (hK : Nat.card K = 2 ^ n) {θ : MulAut (antiSp K)}
     (hU : (antiUnipotent K).map θ.toMonoidHom = antiUnipotent K)
@@ -42,7 +37,7 @@ theorem exists_odd_of_swap (hn : 1 ≤ n) (hK : Nat.card K = 2 ^ n) {θ : MulAut
       rintro _ ⟨x, ⟨b, c, d, rfl⟩, rfl⟩
       have h1 : (MulAut.conj g * minorAut K ^ (2 * k)) (uElt 0 b c d) =
           g * uElt 0 (b ^ 2 ^ k) (c ^ 2 ^ k) (d ^ 2 ^ k) * g⁻¹ := by
-        rw [MulAut.mul_apply, pow_mul, minorAut_sq_pow_uElt, zero_pow_two_pow, MulAut.conj_apply]
+        rw [MulAut.mul_apply, pow_mul, LocalAnalysis.SymplecticFourRankThompson.minorAut_sq_pow_uElt, zero_pow_two_pow, MulAut.conj_apply]
       rw [MulEquiv.coe_toMonoidHom, h1]
       exact (Subgroup.mem_normalizer_iff.mp
         (CFSG.QuasithinUnique.Fin257.Sp4.normalizer_U_le_normalizer_radA1 hg) _).mp
@@ -98,12 +93,12 @@ theorem exists_member_of_not_le_center (hK : Nat.card K = 2 ^ n) (hn : 2 ≤ n)
     · exact Or.inr h1
     · exact Or.inl h1
     · exact Or.inr h2
-  obtain ⟨z, hzA, hzZ⟩ := IsConcreteLE.not_le_iff_exists.mp hZ
+  obtain ⟨z, hzA, hzZ⟩ := not_le_iff_exists_mem_notMem.mp hZ
   have hzi : z ∈ rootA K i := hA₀ hzA
   have hzj : z ∉ rootA K j := fun h => hzZ (by rw [← hinf]; exact ⟨hzi, h⟩)
   refine ⟨_, isE_parC ψ hK hn hψ hT hAT hA j (fun t ht => ?_) ?_,
     fun hs => not_le_of_isSolvable hK hn (emb_injective ψ) j hs le_sup_left⟩
-  · have htN := SecE3.le_normalizer_inf (T := T) (L := L) (E1.tauOf_le _ _ _ ht)
+  · have htN := LocalAnalysis.RankThreeTheoremC.TenThirteen.self_le_normalizer_inf_normal (K := T) (L := L) (E1.tauOf_le _ _ _ ht)
     have hfix := autHom_eq_of_mem_comap ψ hAS ht hzA
     rcases hfs _ (fix_or_swap ψ hψ htN) with h | h
     · exact h
@@ -113,10 +108,10 @@ theorem exists_member_of_not_le_center (hK : Nat.card K = 2 ^ n) (hn : 2 ≤ n)
       exact ⟨z, hzi, rfl⟩
   · refine ⟨emb ψ z, hzA, ?_⟩
     obtain ⟨lev, hlev, hker⟩ := exists_leviHom hK hn j
-    have hzC : z ∈ parC K j := antiUnipotent_le_parC j (rootA_le_antiUnipotent i hzi)
+    have hzC : z ∈ parC K j := antiUnipotent_le_parC j (LocalAnalysis.SymplecticFourStandard.FullCenter.rootA_le_antiUnipotent i hzi)
     set zc : ↥(parC K j) := ⟨z, hzC⟩ with hzc
     have hlz : lev zc ∉ Subgroup.center (Matrix.SpecialLinearGroup (Fin 2) K) := by
-      rw [KGNat.center_SL2_eq_bot, Subgroup.mem_bot]
+      rw [center_SL2_eq_bot', Subgroup.mem_bot]
       intro h
       apply hzj
       have h1 : zc ∈ lev.ker := h

@@ -12,11 +12,6 @@ open CFSG.LieType.Steinberg.Minuscule CFSG.Blueprint.Chevalley CFSG.SeitzReducti
 
 variable {K : Type} [Field K] [Finite K] [CharP K 2]
 
-omit [Finite K] [CharP K 2] in
-theorem unit_apply_inv_apply (u : (Module.End K (V K))ˣ) (w : V K) :
-    (u : Module.End K (V K)) (((u⁻¹ : (Module.End K (V K))ˣ) : Module.End K (V K)) w) = w := by
-  rw [← mul_apply_eq_comp, Units.mul_inv, one_apply_eq_self]
-
 theorem exists_idx0_perp_pr_neg_one : ∃ a ∈ idx0, ∃ β ∈ Perp, pr a β = -1 := by
   have hne : idx0.Nonempty := Finset.card_pos.1 (by have := card_idx0; omega)
   obtain ⟨a, ha⟩ := hne

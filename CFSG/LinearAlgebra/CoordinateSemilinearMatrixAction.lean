@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.CatalogueBOrthogonalSemilinearCoordinates
 public import CFSG.RankThree.PartOne.KC.LinearCommutantSemi
+import CFSG.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
 
 public noncomputable section
 
@@ -121,7 +122,7 @@ theorem coordinateSemilinearGLAct_scalar (n : ℕ) (K : Type) [Field K]
   have hg : g = (⟨g.left, g.right⟩ : coordinateSemilinearGroup n K) := rfl
   rw [hg, coordinateSemilinearGLAct_mk]
   change g.left * glAut g.right (GeneralLinearGroup.scalar (Fin n) c) * g.left⁻¹ = _
-  rw [h, (commute_scalar_gl (Units.map g.right.toMonoidHom c) g.left).symm.eq,
+  rw [h, (StandardType.TypeA.commute_scalar_GL (Units.map g.right.toMonoidHom c) g.left).symm.eq,
     mul_assoc, mul_inv_cancel, mul_one]
 
 theorem coordinateSemilinearAct_inl (n : ℕ) (K : Type) [Field K]

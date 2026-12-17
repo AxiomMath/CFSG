@@ -5,6 +5,9 @@ public import CFSG.Quasithin.Vol2.Ch11SecA14Conj
 public import CFSG.Quasithin.Vol2.Ch11SecAVi2
 public import CFSG.Quasithin.Vol2.Ch11SecB21J
 public import CFSG.Quasithin.Vol2.Ch11StatementsC
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Basic_3
 
 public section
 
@@ -54,14 +57,8 @@ omit [Finite G] in
 theorem conjSubgroup_map_conj (U : Subgroup G) (h : G) :
     (conjSubgroup U h).map (MulAut.conj h).toMonoidHom = U := by
   ext x
-  rw [mem_map_conj, mem_conjSubgroup_iff]
+  rw [mem_conj_map, mem_conjSubgroup_iff]
   simp [mul_assoc]
-
-omit [Finite G] in
-theorem map_conj_eq_conjSubgroup (U : Subgroup G) (h : G) :
-    U.map (MulAut.conj h).toMonoidHom = conjSubgroup U h⁻¹ := by
-  ext x
-  rw [mem_map_conj, mem_conjSubgroup_iff, inv_inv]
 
 theorem eq_conj_lOf_of_isCComponent (h1113 : Stmt11_1_3) (hyp : Hyp11 G T L I n)
     {V₂ : Subgroup G} (hV₂ : IsVi T L I n 2 V₂) (h : G) {K : Subgroup G}
@@ -70,7 +67,7 @@ theorem eq_conj_lOf_of_isCComponent (h1113 : Stmt11_1_3) (hyp : Hyp11 G T L I n)
     (hKc : ¬ K ≤ Subgroup.centralizer ((conjSubgroup V₂ h : Subgroup G) : Set G)) :
     K = conjSubgroup (LOf L V₂) h := by
   have h1 := isCComponent_map_equiv (MulAut.conj h) hK
-  rw [map_conj_normalizer, conjSubgroup_map_conj] at h1
+  rw [shapeConj_map_normalizer, conjSubgroup_map_conj] at h1
   have h2 : ¬ K.map (MulAut.conj h).toMonoidHom ≤ Subgroup.centralizer (V₂ : Set G) := by
     intro hle
     apply hKc
@@ -78,7 +75,7 @@ theorem eq_conj_lOf_of_isCComponent (h1113 : Stmt11_1_3) (hyp : Hyp11 G T L I n)
     have hid : (MulAut.conj h⁻¹).toMonoidHom.comp (MulAut.conj h).toMonoidHom = MonoidHom.id G := by
       ext y
       simp [mul_assoc]
-    rwa [map_conj_centralizer, map_conj_eq_conjSubgroup V₂ h⁻¹, inv_inv, Subgroup.map_map, hid,
+    rwa [shapeConj_map_centralizer, map_conj_eq_conjSubgroup V₂ h⁻¹, inv_inv, Subgroup.map_map, hid,
       Subgroup.map_id] at this
   have h3 := ((h1113 G T L I n V₂ hyp hV₂).2.2 _ h1 h2)
   rw [← h3, map_conj_eq_conjSubgroup, conjSubgroup_conjSubgroup, inv_mul_cancel]
@@ -94,9 +91,9 @@ theorem isCComponent_conj_lOf (h1113 : Stmt11_1_3) (hyp : Hyp11 G T L I n)
         Subgroup.centralizer ((conjSubgroup V₂ h : Subgroup G) : Set G) := by
   obtain ⟨h1, h2, -⟩ := h1113 G T L I n V₂ hyp hV₂
   have h3 := isCComponent_map_equiv (MulAut.conj h⁻¹) h1
-  rw [map_conj_normalizer, map_conj_eq_conjSubgroup, map_conj_eq_conjSubgroup, inv_inv] at h3
+  rw [shapeConj_map_normalizer, map_conj_eq_conjSubgroup, map_conj_eq_conjSubgroup, inv_inv] at h3
   refine ⟨h3, fun hle => h2 ?_⟩
   have := Subgroup.map_mono (f := (MulAut.conj h).toMonoidHom) hle
-  rwa [map_conj_centralizer, conjSubgroup_map_conj, conjSubgroup_map_conj] at this
+  rwa [shapeConj_map_centralizer, conjSubgroup_map_conj, conjSubgroup_map_conj] at this
 
 end CFSG.Quasithin.Vol2.Ch11.SecB

@@ -19,18 +19,6 @@ section Codes
 
 variable {ω : K} {F : Array (Array ℕ)}
 
-private theorem d4v_pts_size (hT : Checks F) : (ptCodes ()).size = 2240 := by
-  have h := hT.size
-  change ((ptCodes ()).size == 2240 && F.size == 4480) = true at h
-  simp only [Bool.and_eq_true, beq_iff_eq] at h
-  exact h.1
-
-private theorem d4v_frames_size (hT : Checks F) : F.size = 4480 := by
-  have h := hT.size
-  change ((ptCodes ()).size == 2240 && F.size == 4480) = true at h
-  simp only [Bool.and_eq_true, beq_iff_eq] at h
-  exact h.2
-
 private theorem d4v_ptCodes_nodup : (ptCodes ()).toList.Nodup := by
   show ((Array.range 65536).filter _).toList.Nodup
   rw [Array.toList_filter, Array.toList_range]
@@ -83,7 +71,7 @@ private theorem d4v_finrank_of_pt {P : Submodule K (Fin 4 ⊕ Fin 4 → K)}
 
 private theorem d4v_pt_mem (hT : Checks F) {x : ℕ} (hx : x < 2240) :
     (ptCodes ())[x]! ∈ ptCodes () := by
-  have hsize : (ptCodes ()).size = 2240 := d4v_pts_size hT
+  have hsize : (ptCodes ()).size = 2240 := d4s_pts_size hT
   have h : x < (ptCodes ()).size := by rw [hsize]; exact hx
   rw [d4v_getElem!_eq_getElem (ptCodes ()) x h]
   exact Array.getElem_mem h
@@ -147,21 +135,6 @@ private theorem d4v_vmap_sol (hω : ω * ω = ω + 1) (hσω : σ ω = ω + 1)
     exact dite_eq_right hx
   rw [hv]
   rfl
-
-omit [Finite K] [CharP K 2] in
-private theorem d4v_flagGraph_pt_pt {P Q : FlagVert σ 3}
-    (hP : Module.finrank K P.1 = 1) (hQ : Module.finrank K Q.1 = 1) :
-    ¬ (flagGraph σ 3).Adj P Q := by
-  rintro (h | h | ⟨h4, -⟩)
-  · exfalso
-    have hlt := Submodule.finrank_lt_finrank_of_lt h
-    rw [hP, hQ] at hlt
-    omega
-  · exfalso
-    have hlt := Submodule.finrank_lt_finrank_of_lt h
-    rw [hP, hQ] at hlt
-    omega
-  · omega
 
 omit [Finite K] [CharP K 2] in
 private theorem d4v_flagGraph_pt_sol {P Q : FlagVert σ 3}
@@ -252,7 +225,7 @@ private theorem d4v_adjT_pt_sol (hω : ω * ω = ω + 1) (hσω : σ ω = ω + 1
   have hcx : (ptCodes ())[x.1]! ∈ ptCodes () := d4v_pt_mem hT hx
   have hpy : y.1 - 2240 < F.size := by
     have h := y.2
-    have hF := d4v_frames_size hT
+    have hF := d4s_size hT
     omega
   have hpy' : y.1 - 2240 < 4480 := by
     have h := y.2
@@ -266,12 +239,12 @@ private theorem d4v_adjT_pt_sol (hω : ω * ω = ω + 1) (hσω : σ ω = ω + 1
     rw [hvy]
     exact finrank_solSub hω hσω hσ hK hT hpy'
   have hpx : x.1 < (ptCodes ()).size := by
-    rw [d4v_pts_size hT]
+    rw [d4s_pts_size hT]
     exact hx
   have hL : adjT (mkTabs (ptCodes ()) F) x.1 y.1 =
       memC (ptCodes ()) F[y.1 - 2240]! ((ptCodes ())[x.1]!) := by
     simp only [adjT, ite_eq_left hx, ite_eq_right hy]
-    exact inc_mkTabs hpy hpx
+    exact d4s_inc_eval hpy hpx
   have hvC : (ptCodes ())[x.1]! < 65536 := (mem_ptCodes.mp hcx).1
   have hmem := memC_iff hω hσω hσ hK hT hpy' hvC
   have hlt : (d4v_vmap hω hσω hσ hK hT x).1.1 <
@@ -306,7 +279,7 @@ private theorem d4v_adjT_sol_pt (hω : ω * ω = ω + 1) (hσω : σ ω = ω + 1
   have hcy : (ptCodes ())[y.1]! ∈ ptCodes () := d4v_pt_mem hT hy
   have hpx : x.1 - 2240 < F.size := by
     have h := x.2
-    have hF := d4v_frames_size hT
+    have hF := d4s_size hT
     omega
   have hpx' : x.1 - 2240 < 4480 := by
     have h := x.2
@@ -320,12 +293,12 @@ private theorem d4v_adjT_sol_pt (hω : ω * ω = ω + 1) (hσω : σ ω = ω + 1
     rw [hvy]
     exact d4v_finrank_pt hω hσω hcy
   have hpy : y.1 < (ptCodes ()).size := by
-    rw [d4v_pts_size hT]
+    rw [d4s_pts_size hT]
     exact hy
   have hL : adjT (mkTabs (ptCodes ()) F) x.1 y.1 =
       memC (ptCodes ()) F[x.1 - 2240]! ((ptCodes ())[y.1]!) := by
     simp only [adjT, ite_eq_right hx, ite_eq_left hy]
-    exact inc_mkTabs hpx hpy
+    exact d4s_inc_eval hpx hpy
   have hvC : (ptCodes ())[y.1]! < 65536 := (mem_ptCodes.mp hcy).1
   have hmem := memC_iff hω hσω hσ hK hT hpx' hvC
   have hlt : (d4v_vmap hω hσω hσ hK hT y).1.1 <
@@ -450,7 +423,7 @@ private theorem d4v_vmap_inj (hω : ω * ω = ω + 1) (hσω : σ ω = ω + 1)
     (hσ : IsUnitaryInvolution σ) (hK : Nat.card K = 4) (hT : Checks F) :
     Function.Injective (d4v_vmap hω hσω hσ hK hT) := by
   intro x y h
-  have hP : (ptCodes ()).size = 2240 := d4v_pts_size hT
+  have hP : (ptCodes ()).size = 2240 := d4s_pts_size hT
   by_cases hx : x.1 < 2240 <;> by_cases hy : y.1 < 2240
   · have hvx := d4v_vmap_pt hω hσω hσ hK hT x hx
     have hvy := d4v_vmap_pt hω hσω hσ hK hT y hy
@@ -515,7 +488,7 @@ private theorem d4v_vmap_surj (hω : ω * ω = ω + 1) (hσω : σ ω = ω + 1)
     (hσ : IsUnitaryInvolution σ) (hK : Nat.card K = 4) (hT : Checks F) :
     Function.Surjective (d4v_vmap hω hσω hσ hK hT) := by
   intro U
-  have hP : (ptCodes ()).size = 2240 := d4v_pts_size hT
+  have hP : (ptCodes ()).size = 2240 := d4s_pts_size hT
   rcases CompVert.finrank_one_four U with h1 | h4
   · have hpt : IsFlipflopPt σ U.1.1 := ⟨U.1.2.1, h1⟩
     obtain ⟨c, hc, hU⟩ := exists_mem_ptCodes hω hσω hK hpt

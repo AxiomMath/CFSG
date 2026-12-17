@@ -40,7 +40,7 @@ private theorem uc9r96_comm_mem_pCoreOf_of_not_normalizes {K L A : Subgroup G} (
   have hc : Commute (π (a' * d' * a'⁻¹)) (π d'⁻¹) := by
     rw [← commutatorElement_eq_one_iff_commute, ← map_commutatorElement, hπ,
       QuotientGroup.mk'_apply, QuotientGroup.eq_one_iff,
-      CFSG.RankThree.PartTwo.Sec16.Step163Alt.mem_pCore_two_iff]
+      Quasithin.szN4_mem_pCore_iff]
     simpa [ha', hd', commutatorElement_def] using hcomm
   have hwA : ⁅a, d⁆ ∈ A := by
     have h1 : ⁅a, d⁆ = a * (d * a⁻¹ * d⁻¹) := by simp [commutatorElement_def, mul_assoc]
@@ -61,7 +61,7 @@ private theorem uc9r96_comm_mem_pCoreOf_of_not_normalizes {K L A : Subgroup G} (
     rw [← map_pow, conj_pow, hd3]; simp) (by
     rw [← map_pow, inv_pow, hd3]; simp) hord
   rw [← map_mul, ← hw, hπ, QuotientGroup.mk'_apply, QuotientGroup.eq_one_iff,
-    CFSG.RankThree.PartTwo.Sec16.Step163Alt.mem_pCore_two_iff] at h1
+    Quasithin.szN4_mem_pCore_iff] at h1
   exact h1
 
 private theorem uc9r96_comm_le_inf_pCoreOf {K X A : Subgroup G} (hX : X ∈ calC K)
@@ -108,9 +108,9 @@ variable {D : Data G} {Y H D₃ : Subgroup G}
 theorem toCore (S : Std96 D Y H D₃) : Core D Y H 7 :=
   ⟨S.Y_le_H, S.Y_le_M, S.not_H_le_M, S.ne_top, by norm_num, by norm_num, S.seven,
     S.isSimpleGroup_bar2_opp, S.three_dvd_card_bar2_opp,
-    fun h => uc22p22a_qs_not_solvable S.calC.2.2 h,
+    fun h => AGLEmbedding.LeviBlock.spFlag_not_isSolvable S.calC.2.2 h,
     fun _ hAH hAM hA3 hXA => comm_le_pCoreOf_of_mem_calC S.calC
-      (PartOne.Section9.opp_opp 3 Y) S.isSimpleGroup_bar2_opp S.three_dvd_card_bar2_opp
+      (PartTwo.close16_opp_idem 3 Y) S.isSimpleGroup_bar2_opp S.three_dvd_card_bar2_opp
       (le_inf hAH hAM) hA3 hXA⟩
 
 end Std96

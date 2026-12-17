@@ -2,6 +2,8 @@ module
 
 public import CFSG.GH74.GLS.IVK.L2.Fixed14a
 public import CFSG.GH74.GLS.IVK.L2.FieldProj
+import CFSG.Mathlib.Algebra.Order.Star.Basic
+import CFSG.Shared.Mathlib.RingTheory.RegularLocalRing.Defs_11
 
 public section
 
@@ -126,7 +128,7 @@ theorem card_le_of_pow_eq_one {p m : ℕ} (hp : p.Prime) (hq₀ : Nat.card (fixe
   set ψ : ↥A →* (F ≃+* F) := (fieldProj e).comp A.subtype with hψ
   have hpowA : ∀ a : ↥A, a ^ p = 1 := fun a => Subtype.ext (by simpa using hpow a a.2)
   have hrange : Nat.card ψ.range ≤ p := by
-    have := ringAut_isCyclic F
+    have := isCyclic_ringEquiv F
     have : IsCyclic ψ.range := Subgroup.isCyclic _
     have h1 : Monoid.exponent ψ.range ∣ p := by
       rw [Monoid.exponent_dvd_iff_forall_pow_eq_one]

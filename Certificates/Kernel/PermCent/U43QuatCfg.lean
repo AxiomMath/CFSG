@@ -11,6 +11,7 @@ public import Certificates.Kernel.PermCent.U43QuatC5
 public import Certificates.Kernel.PermCent.U43QuatC6
 public import Certificates.Kernel.PermCent.U43QuatC7
 public import CFSG.LocalAnalysis.EvenSporadicStandard.M24Std.CU43ModelBase
+import CFSG.Batteries.Data.List.Basic
 
 set_option maxRecDepth 400000
 
@@ -119,7 +120,7 @@ theorem sq_L1F {X : Equiv.Perm (Fin 820)}
   · have hF := List.forall₂_drop 2 (forall₂_q8F (a := 3) (b := 4) (by norm_num) (by norm_num))
     have h2 : ((q8Elems (tRep 0) (phi (qE 3)) (phi (qE 4))).drop 2).all
         (fun X => decide (X * X = tRep 0)) = true :=
-      (all_f2 (fun a b h => beq_eq (by norm_num) (m h.1 h.1) crep_rF) hF).symm.trans hl1
+      (CFSG.all_f2 (fun a b h => beq_eq (by norm_num) (m h.1 h.1) crep_rF) hF).symm.trans hl1
     rw [List.all_eq_true] at h2
     exact decide_eq_true_iff.1 (h2 X hX)
   · rw [beq_eq (by norm_num) (m crep_rF.1 crep_rF.1) crep_eP, decide_eq_true_iff] at hrr

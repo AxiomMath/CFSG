@@ -20,8 +20,6 @@ open CFSG.Monster CFSG.Monster.Code CFSG.Monster.Spin CFSG.Monster.B.Rep4371
 
 @[expose] def qOfEnc (n : ℕ) : Q := pauliQ (pauliDec n)
 
-theorem boolZ_mod_two_beq (s : ℕ) : boolZ (s % 2 == 1) = (s : ZMod 2) := boolZ_mod_two s
-
 theorem val_boolZ_mod_two (s : ℕ) : (boolZ (s % 2 == 1)).val = s % 2 := by
   rcases Nat.mod_two_eq_zero_or_one s with h | h <;> simp only [h, boolZ] <;> rfl
 
@@ -105,7 +103,7 @@ theorem qP_injective {s A D s' A' D' : ℕ} (hs : s < 2) (hA : A < 2 ^ 12) (hD :
   have hs1 := congrArg SpinCoord.s h1
   have ha1 := congrArg SpinCoord.a h1
   have hd1 := congrArg SpinCoord.δ h1
-  simp only [toSC_s, toSC_a, toSC_δ, pauli_s, pauli_a, pauli_d, boolZ_mod_two_beq] at hs1 ha1 hd1
+  simp only [toSC_s, toSC_a, toSC_δ, pauli_s, pauli_a, pauli_d, Rep4371.boolZ_mod_two] at hs1 ha1 hd1
   refine ⟨?_, toC_injective hA hA' ha1, toD_injective hD hD' hd1⟩
   have := (ZMod.natCast_eq_natCast_iff' s s' 2).1 hs1
   omega
@@ -147,7 +145,7 @@ theorem exists_qP (r : Q) : ∃ s < 2, ∃ A < 2 ^ 12, ∃ D < 2 ^ 12, qP s A D 
   rw [qP, pauliQ]
   congr 1
   refine SpinCoord.ext ?_ ?_ ?_
-  · rw [toSC_s, pauli_s, boolZ_mod_two_beq, ZMod.natCast_zmod_val]
+  · rw [toSC_s, pauli_s, Rep4371.boolZ_mod_two, ZMod.natCast_zmod_val]
   · rw [toSC_a, pauli_a, hAe]
   · rw [toSC_δ, pauli_d, hDe]
 

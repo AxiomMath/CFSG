@@ -81,7 +81,7 @@ private lemma permModuleMap_mul_rootDiagUnit {τ : Tag} {K : Type} [Field K]
     rootDiag (fun i => a (π.symm i)) *
       (CFSG.RankThree.Chevalley.permModuleMap hπ K :
         Module.End K (RootModule τ K))
-  refine rootModule_end_ext (fun j => ?_) fun α hα => ?_
+  refine Chevalley.end_ext (fun j => ?_) fun α hα => ?_
   · rw [mul_apply_eq_comp, mul_apply_eq_comp, rootDiag_hVec,
       CFSG.RankThree.Chevalley.permModuleMap_hVec, rootDiag_hVec]
   · rw [mul_apply_eq_comp, mul_apply_eq_comp, rootDiag_rootVec a hα, map_smul,
@@ -244,7 +244,7 @@ theorem rckTriD4PinnedFrameAt_two
       obtain ⟨γ, hγ, hγδ⟩ := hbij.2.2 hδ'
       refine ⟨γ, hγ, ?_⟩
       rw [hι', hγδ]
-      exact CFSG.LieType.Chevalley.ToralSign.permLattice_symm_permLattice (τ := Tag.D4) π.symm δ
+      exact LieType.Chevalley.permLattice_symm_permLattice (τ := Tag.D4) π.symm δ
   have hd4B : ∀ i j : Fin Tag.D4.rank, Tag.D4.symmetrizedCartan
       (π i)
       (π j) =
@@ -378,7 +378,7 @@ theorem rckTriD4PinnedFrameAt_canonical
       _ = s * (s⁻¹ * ((nu * P) * FrM s * (nu * P)⁻¹)) * nu := by rw [← hsLang]
       _ = nu * P * FrM s * P⁻¹ := by group
   have hsA : s ∈ adjointGroup Tag.D4 GGL :=
-    (torusGroup_le_adjointGroup (τ := Tag.D4) (k := GGL)) hsT
+    (LocalAnalysis.RankFourTheoremC.crossExc_torusGroup_le_adjointGroup (τ := Tag.D4) (K := GGL)) hsT
   let Ξ' : ↥(rootSpan τ GGL Ψ) ≃* ↥(adjointGroup Tag.D4 GGL) :=
     Ξ.trans (MulAut.conj ⟨s, hsA⟩)
   have hcoe : ∀ x : ↥(rootSpan τ GGL Ψ),

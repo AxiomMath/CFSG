@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.UGSChainOrbitFixedLayer
 public import CFSG.LocalAnalysis.ComponentClassification.UnbalancedLayerTwoLayerOrbitLocation
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -23,12 +24,6 @@ theorem map_pPrimeCore_le_of_isPComponent {J X : Subgroup G} (hJX : J ≤ X)
   rw [← pPrimeCore_map_subgroupOf 2 J X hJX,
     UnbalancedCorr.map_pPrimeCore_eq_inf_of_isSubnormal hsub]
   exact map_mono inf_le_right
-
-omit [Finite G] in
-theorem eq_of_subgroupOf_eq {A B C : Subgroup G} (hA : A ≤ C) (hB : B ≤ C)
-    (h : A.subgroupOf C = B.subgroupOf C) : A = B := by
-  have h1 := subgroupOf_inj.mp h
-  rwa [inf_of_le_left hA, inf_of_le_left hB] at h1
 
 theorem kProper_unbalancing_orbit_target_production_of_schreier {G : Type} [Group G] [Finite G]
     (hS : SchreierFor Blueprint.Catalog) (hK : Assembly.KProper Blueprint.Catalog G)
@@ -52,7 +47,7 @@ theorem kProper_unbalancing_orbit_target_production_of_schreier {G : Type} [Grou
   obtain ⟨ha, -, -, hJa, hJ, -, -⟩ := gsUnbalancingTriple_iff.mp hU
   set Ca := centralizer ({a} : Set G) with hCa
   set Hb := centralizer ({b} : Set G) with hHb
-  have hJaJ : conjugate J a = J := UnbalancedCorr.conjugate_eq_self_of_le_centralizer hJa
+  have hJaJ : conjugate J a = J := StandardType.GGPumpup.conjugate_eq_of_le_centralizer hJa
   have hKe : ∀ k ∈ J ⊔ conjugate J a, k⁻¹ * b⁻¹ * k * b ∈ (pPrimeCore 2 Ca).map Ca.subtype := by
     intro k hk
     rw [hJaJ, sup_idem] at hk
@@ -129,7 +124,7 @@ theorem kProper_unbalancing_orbit_target_production_of_schreier {G : Type} [Grou
     intro h
     have h1 := UnbalancingLocal.Correspondence.gsFixedLayer_subgroupOf hKHb haHb
     rw [← hK'eq] at h1
-    apply eq_of_subgroupOf_eq hTHb ((gsFixedLayer_le_inf _ a).trans (inf_le_left.trans hKHb))
+    apply subgroupOf_injective_of_le hTHb ((gsFixedLayer_le_inf _ a).trans (inf_le_left.trans hKHb))
     rw [h1]
     exact h.symm
   have hcorr : gsFixedLayer J b = gsFixedLayer (M ⊔ conjugate M a) a → GSCorr a J b M :=
@@ -139,7 +134,7 @@ theorem kProper_unbalancing_orbit_target_production_of_schreier {G : Type} [Grou
   refine ⟨M, hMHb, hM', hUM, hTK, hTKpc, hle, fun hcase => hcorr (hfix ?_), fun hMa hidx => ?_⟩
   · rcases hcase with hne | hidx
     · refine hswap fun h => hne ?_
-      exact eq_of_subgroupOf_eq hMHb hMaHb (h.trans hconj)
+      exact subgroupOf_injective_of_le hMHb hMaHb (h.trans hconj)
     · exact (heqc hidx).1
   · obtain ⟨hlay, hcov⟩ := heqc hidx
     have hcov' := congrArg (map Hb.subtype) (hcov (hstable hMa))

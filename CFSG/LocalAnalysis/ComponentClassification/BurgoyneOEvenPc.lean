@@ -97,7 +97,7 @@ theorem pc_propAConclusion (hK : ringChar K ≠ 2) {ℓ e : ℕ} (hℓ : ℓ.Pri
       hg₁1 hg₁A hcd₁ ((hsurj₁.core hsimple hnab).of_eq htg₁)
     exact propAConclusion_of_socle hsimple hnab θ₁ hY hYO (Or.inl (by rw [htg₁]; exact hbot))
   have hK5 : 5 ≤ Nat.card K := by
-    obtain ⟨k, hk⟩ := CatalogueBLinearHigherB.odd_card_of_ringChar_ne_two K hK
+    obtain ⟨k, hk⟩ := Semidihedral.ProjectiveSL2Cover.odd_card_of_odd_characteristic K hK
     have h1 := Finite.one_lt_card (α := K)
     omega
   have hdesc₁ : ∀ x ∈ oddCentralizerCore t, ∃ g' : similarityPairs (oQ R₁),
@@ -118,7 +118,7 @@ theorem pc_propAConclusion (hK : ringChar K ≠ 2) {ℓ e : ℕ} (hℓ : ℓ.Pri
   have hR₁s : (R₁ : Matrix (Fin (2 * n)) (Fin (2 * n)) K)ᵀ = R₁ := by
     rw [hR₁m, blkDiag_transpose, wMat_transpose]
   have hA₁2 : A₁ * A₁ = c • 1 := by
-    rw [hA₁, blkDiag_mul, jMat_mul_self, blkDiag_smul, blkDiag_one']
+    rw [hA₁, blkDiag_mul, jMat_mul_self, blkDiag_smul, blkDiag_one]
   have hA₁R : A₁ᵀ * R₁ = (-1 : K) • ((R₁ : Matrix (Fin (2 * n)) (Fin (2 * n)) K) * A₁) := by
     rw [hR₁m, hA₁, blkDiag_transpose, blkDiag_mul, blkDiag_mul, transpose_jMat_mul_wMat,
       blkDiag_smul]

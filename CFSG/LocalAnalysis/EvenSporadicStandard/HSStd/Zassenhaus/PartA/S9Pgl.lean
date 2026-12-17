@@ -26,7 +26,7 @@ theorem PA8.ub_cent_L₁ (a : PA8 L t E z) :
     cases h : a.dcase
     · obtain ⟨-, -, -, -, hF₀, -⟩ := a.d8_props h
       rw [hF₀]
-      exact mem_sup_left (mem_zpowers _)
+      exact Subgroup.mem_sup_left (mem_zpowers _)
     · rw [(a.F₀_e4 h).1]
       exact mem_zpowers _
   rw [← a.CPE_eq] at hF
@@ -35,8 +35,8 @@ theorem PA8.ub_cent_L₁ (a : PA8 L t E z) :
     intro g hg
     exact mem_Cen.2 (mem_centralizer_iff.1 hc g hg)
   refine ⟨fun k hk => ?_, fun k hk => ?_⟩
-  · exact (mem_Cen.1 (hle (mem_sup_left hk))).symm
-  · exact (mem_Cen.1 (hle (mem_sup_right (show t * k * t⁻¹ ∈ conjSub t a.L₁ from
+  · exact (mem_Cen.1 (hle (Subgroup.mem_sup_left hk))).symm
+  · exact (mem_Cen.1 (hle (Subgroup.mem_sup_right (show t * k * t⁻¹ ∈ conjSub t a.L₁ from
       ⟨k, hk, rfl⟩)))).symm
 
 theorem u_mem_Cen_ub (hb : PAB G L t E W z) (a : PA8 L t E z) (hub : a.ub = t * a.u) :

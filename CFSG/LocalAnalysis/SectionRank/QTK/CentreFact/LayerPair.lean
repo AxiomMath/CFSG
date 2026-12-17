@@ -14,20 +14,13 @@ namespace CFSG.SectionRank.QTK.CentreFact.LayerPair
 open Subgroup CFSG.SectionRank.QTK CFSG.SectionRank.QTK.CoverB CFSG.RankThree.PerfectCover
   CFSG.Assembly.LowTwoRank CFSG.Blueprint.Multiplier
 
-private theorem card_generic_exceptional' (t : StatedLieTag) (n p f : ℕ) :
-    Nat.card (generic t n p f × exceptional t n p f) =
-      ((genericOrders t n p f).1 * (genericOrders t n p f).2) *
-        ((exceptionalOrders t n p f).1 * (exceptionalOrders t n p f).2) := by
-  simp only [generic, exceptional, Nat.card_prod,
-    Nat.card_congr (Multiplicative.toAdd : Multiplicative (ZMod _) ≃ _), Nat.card_zmod]
-
 theorem card_hopfMultiplier_psu_three
     {S : Type} [Group S] {p f : ℕ}
     (h : StatedClassicalModel S .PSU 3 p f) :
     Nat.card (hopfMultiplier S) = Nat.gcd 3 (p ^ f + 1) := by
   obtain ⟨-, ⟨e⟩⟩ := CFSG.LieType.Steinberg.CentralExt.GriessClassical.psu_odd_row h (by decide)
   rw [← Nat.card_congr (hopfMultiplierEquivGriess S).toEquiv, Nat.card_congr e.toEquiv,
-    card_generic_exceptional',
+    GH74.GLS.Stage2.Signalizer.Odd87.card_generic_exceptional',
     CFSG.LieType.Steinberg.CentralExt.GriessClassical.exceptionalOrders_PSU_odd (by decide)]
   have h1 : genericOrders .PSU 3 p f = (Nat.gcd 3 (p ^ f + 1), 1) := by simp [genericOrders]
   rw [h1]
@@ -63,13 +56,6 @@ theorem false_of_components_psu_three_two_pow
   · refine false_of_components_psu_three_even he hc φ hf2 hf3 hm fun r hr _ hrZ => ?_
     exact (Nat.prime_dvd_prime_iff_eq hr Nat.prime_three).1 (hrZ.trans hZ)
 
-private theorem components_commute {H : Type} [Group H] [Finite H] {L₁ L₂ : Subgroup H}
-    (h₁ : CFSG.IsComponent L₁) (h₂ : CFSG.IsComponent L₂) (hne : L₁ ≠ L₂) :
-    ∀ _a ∈ L₁, ∀ _b ∈ L₂, Commute _a _b := fun _a ha _b hb =>
-  commutatorElement_eq_one_iff_commute.1 (Subgroup.mem_bot.1
-    (((CFSG.LocalCores.distinct_components_commute h₁ h₂).resolve_left hne) ▸
-      Subgroup.commutator_mem_commutator ha hb))
-
 end CFSG.SectionRank.QTK.CentreFact.LayerPair
 
 namespace CFSG.SectionRank.QTK.CentreFact
@@ -80,7 +66,7 @@ theorem layerPairFact_holds :
     LayerPairFact := by
   intro H _ _ he _ L₁ L₂ h₁ h₂ hne ⟨φ⟩ hS h3
   exfalso
-  have hc := components_commute h₁ h₂ hne
+  have hc := layer_commute_of_distinct_components h₁ h₂ hne
   have hq : CFSG.IsQuasisimple ↥L₁ := h₁.1
   rcases hS with h6 | h7 | h22 | ⟨p, f, hp, hf, hcase⟩
   · obtain ⟨e⟩ : Nonempty _ := h6

@@ -203,3 +203,19 @@ theorem suzuki_borel_solvable
   exact ⟨⟨⟨3, h3⟩⟩, h3⟩
 
 end CFSG.LieType.Ree
+
+end
+
+namespace CFSG.Quasithin.H.Sz
+open CFSG.Blueprint
+open CFSG.LieType.Ree
+open Matrix
+open scoped Matrix LinearAlgebra.Projectivization Pointwise
+variable {a : ℕ} {K : Type} [Field K] [Finite K]
+
+public theorem suzukiB_le_normalizer
+    (hK : Nat.card K = 2 ^ (2 * a + 1)) :
+    suzukiB a K ≤ Subgroup.normalizer (suzukiU a K : Set (suzukiGroup a K)) :=
+  sup_le Subgroup.le_normalizer (suzukiT_le_normalizer hK)
+
+end CFSG.Quasithin.H.Sz

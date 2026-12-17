@@ -33,7 +33,7 @@ theorem mul_signDiagF4_theta_of_mem_h1F4 {g : ModGL .F4 k} (hg : g ∈ h1F4 k) :
       signDiagF4 k thetaF4 * rootSL2 .F4 k thetaF4 A := by
     have hd : signDiagF4 k thetaF4 = rootSL2 .F4 k thetaF4 (HSL (-1)) :=
       (rootTorusSL2_thetaF4 (-1)).symm
-    rw [hd, ← map_mul, ← map_mul, HSL_neg_one_mul_comm_A2]
+    rw [hd, ← map_mul, ← map_mul, E7Model.HSL_neg_one_mul]
   calc n * rootSL2 .F4 k thetaF4 A * signDiagF4 k thetaF4 =
       n * (rootSL2 .F4 k thetaF4 A * signDiagF4 k thetaF4) := by group
     _ = n * (signDiagF4 k thetaF4 * rootSL2 .F4 k thetaF4 A) := by rw [h2]
@@ -139,7 +139,7 @@ theorem exists_split_or_anti_F4 {p e : ℕ} [Fact p.Prime] [NeZero e] (hp2 : p �
     mul_mem (entrywiseFrobGL_mem_h1F4 p e hv) (inv_mem hv)
   have hFd : entrywiseFrobGL .F4 (AlgClosGF p e) p e (signDiagF4 (AlgClosGF p e) deltaF4) =
       signDiagF4 (AlgClosGF p e) deltaF4 :=
-    entrywiseFrobGL_rootDiagUnit_of_sign p e (fun i => corootDiagF4_neg_one_sign deltaF4 i)
+    LieType.AlgebraicGroups.entrywiseFrobGL_rootDiagUnit p e (fun i => corootDiagF4_neg_one_sign deltaF4 i)
   have hud : (entrywiseFrobGL .F4 (AlgClosGF p e) p e v * v⁻¹) *
       signDiagF4 (AlgClosGF p e) deltaF4 =
       signDiagF4 (AlgClosGF p e) deltaF4 *
@@ -177,7 +177,7 @@ theorem exists_split_or_anti_F4 {p e : ℕ} [Fact p.Prime] [NeZero e] (hp2 : p �
     set D := baseChangeGL ι (rootDiagUnit .F4 a) with hD
     have hdiag : ∀ b : Fin (Tag.rank .F4) → (AlgClosGF p e)ˣ,
         D * rootDiagUnit .F4 b = rootDiagUnit .F4 b * D := fun b => by
-      rw [hD, baseChangeGL_rootDiagUnit, ← rootDiagUnit_mul, ← rootDiagUnit_mul, mul_comm]
+      rw [hD, SeitzReduction.F4Pilot.baseChangeGL_rootDiagUnit_eq_map, ← rootDiagUnit_mul, ← rootDiagUnit_mul, mul_comm]
     have hDi : ∀ b : Fin (Tag.rank .F4) → (AlgClosGF p e)ˣ,
         D⁻¹ * rootDiagUnit .F4 b = rootDiagUnit .F4 b * D⁻¹ := fun b => by
       have := hdiag b

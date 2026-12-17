@@ -2,6 +2,8 @@ module
 
 public import CFSG.GH74.KGroups.TwoM12Outer
 public import Certificates.Certificate5152
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -34,7 +36,7 @@ theorem exists_elemJ (h5152 : Inner5152) :
   · intro h
     have h' := congrArg Subtype.val h
     rw [Subgroup.coe_mul, hJ, hZ, Subgroup.coe_one] at h'
-    have hzz : permZ * permZ = 1 := by rw [← sq]; exact permZ_sq
+    have hzz : permZ * permZ = 1 := by rw [← sq]; exact CertificateChecks.Batch11003.permZ_sq_9
     apply h4
     calc permJ = permZ * (permZ * permJ) := by rw [← mul_assoc, hzz, one_mul]
       _ = permZ := by rw [h', mul_one]
@@ -65,7 +67,7 @@ theorem orderOf_fixedCount_of_sq_eq
   have hπℓ1 : π ℓ ≠ 1 := by
     intro h
     have hmem : ℓ ∈ zpowers t := hker ▸ (h : ℓ ∈ π.ker)
-    rcases eq_one_or_eq_of_mem_zpowers ht hmem with h1 | h1
+    rcases GH72.eq_one_or_eq_of_mem_zpowers ht hmem with h1 | h1
     · rw [h1, one_pow] at hℓ
       exact ht1 hℓ.symm
     · rw [h1, sq, ht2] at hℓ
@@ -139,7 +141,7 @@ theorem exists_inverting
   have hcker : ĵ * ℓ * ĵ⁻¹ * ℓ⁻¹ ∈ π.ker := by
     rw [MonoidHom.mem_ker, map_mul, map_mul, map_mul, map_inv, map_inv, hĵ, hjc]
     group
-  rcases eq_one_or_eq_of_mem_zpowers ht (hker ▸ hcker) with hc1 | hc1
+  rcases GH72.eq_one_or_eq_of_mem_zpowers ht (hker ▸ hcker) with hc1 | hc1
   · exfalso
     have hcomm : ĵ * ℓ = ℓ * ĵ := by
       calc ĵ * ℓ = (ĵ * ℓ * ĵ⁻¹ * ℓ⁻¹) * (ℓ * ĵ) := by group
@@ -167,7 +169,7 @@ theorem exists_conj_of_sq_eq
     group
   have hmem : g * ℓ₁ * g⁻¹ * ℓ₂⁻¹ ∈ π.ker := by
     rw [MonoidHom.mem_ker, map_mul, map_inv, hconj, mul_inv_cancel]
-  rcases eq_one_or_eq_of_mem_zpowers ht (hker ▸ hmem) with h1 | h1
+  rcases GH72.eq_one_or_eq_of_mem_zpowers ht (hker ▸ hmem) with h1 | h1
   · exact ⟨g, mul_inv_eq_one.1 h1⟩
   · obtain ⟨j, hj⟩ := exists_inverting hLq ht hZ π hπ hker h₂
     have hg' : g * ℓ₁ * g⁻¹ = ℓ₂⁻¹ := by
@@ -241,7 +243,7 @@ theorem exists_twisted_commutator_outer
       exact h1
   have hkerZ' : π'.ker = center L' := hker'.trans hZ'.symm
   have hLq' : CFSG.Assembly.IsQuasisimple L' :=
-    CFSG.GH74.KGroups.TwoM12.isQuasisimple_of_mulEquiv' eL hq
+    ComponentClassification.ExcSelector.assembly_isQuasisimple_of_equiv eL hq
   have htH : ((t' : L') : CFSG.GH74.KGroups.TwoM12.Ext σ) = ι t := rfl
   have hCL : centralizer (L' : Set (CFSG.GH74.KGroups.TwoM12.Ext σ)) =
       zpowers ((t' : L') : CFSG.GH74.KGroups.TwoM12.Ext σ) := by
@@ -354,7 +356,7 @@ theorem exists_twisted_commutator
       rw [hu] at h1
       calc x * u = (u * x * u⁻¹) * u := by rw [h1]
         _ = u * x := by group
-    rcases eq_one_or_eq_of_mem_zpowers hc.orderOf_t (hc.center_eq ▸ huu) with h1 | h1
+    rcases GH72.eq_one_or_eq_of_mem_zpowers hc.orderOf_t (hc.center_eq ▸ huu) with h1 | h1
     ·
       exfalso
       have hπuu : π u * π u = 1 := by rw [← map_mul, h1, map_one]

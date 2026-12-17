@@ -38,6 +38,8 @@ public import Mathlib.Tactic.NormNum.RealSqrt
 public import Mathlib.Tactic.Polynomial.Basic
 public import Mathlib.Tactic.ReduceModChar
 public import Mathlib.Topology.Sheaves.Init
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -51,19 +53,6 @@ section Coset
 
 variable {C : Subgroup G} {r : G}
 
-theorem conj_pow_mem (hrC : ∀ x ∈ C, r * x * r⁻¹ ∈ C) :
-    ∀ (j : ℕ), ∀ x ∈ C, r ^ j * x * (r ^ j)⁻¹ ∈ C
-  | 0 => fun x hx => by simpa using hx
-  | j + 1 => fun x hx => by
-    have e : r ^ (j + 1) * x * (r ^ (j + 1))⁻¹ = r * (r ^ j * x * (r ^ j)⁻¹) * r⁻¹ := by
-      rw [pow_succ']; group
-    rw [e]
-    exact hrC _ (conj_pow_mem hrC j x hx)
-
-theorem inv_eq_pow_orderOf_sub_one' [Finite G] (x : G) : x⁻¹ = x ^ (orderOf x - 1) := by
-  refine (eq_inv_of_mul_eq_one_left ?_).symm
-  rw [← pow_succ, Nat.sub_add_cancel (orderOf_pos x), pow_orderOf_eq_one]
-
 theorem exists_mul_pow_of_mem_closure [Finite G] (hrC : ∀ x ∈ C, r * x * r⁻¹ ∈ C) {b : G}
     (hb : b ∈ Subgroup.closure ((C : Set G) ∪ {r})) : ∃ c ∈ C, ∃ j : ℕ, b = c * r ^ j := by
   induction hb using Subgroup.closure_induction'' with
@@ -75,7 +64,7 @@ theorem exists_mul_pow_of_mem_closure [Finite G] (hrC : ∀ x ∈ C, r * x * r�
     rcases hx with hx | hx
     · exact ⟨x⁻¹, C.inv_mem hx, 0, by simp⟩
     · rw [Set.mem_singleton_iff] at hx; subst hx
-      exact ⟨1, C.one_mem, orderOf x - 1, by rw [one_mul, inv_eq_pow_orderOf_sub_one']⟩
+      exact ⟨1, C.one_mem, orderOf x - 1, by rw [one_mul, inv_eq_pow_orderOf_sub_one]⟩
   | one => exact ⟨1, C.one_mem, 0, by simp⟩
   | mul x y _ _ hx hy =>
     obtain ⟨c₁, hc₁, j₁, rfl⟩ := hx

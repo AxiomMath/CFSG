@@ -5,6 +5,8 @@ public import CFSG.Certificates.Kernel.SporSch.PairJ3CntSound
 public import CFSG.RankThree.PartOne.KS.PKit
 import CFSG.Certificates.Kernel.SporSch.TabChainLv
 public import CFSG.RankThree.PartOne.KS.PKitLines
+import CFSG.Init.Data.Nat.Basic
+import CFSG.Shared.Certificates.Data.CFSGNative.MonsterB.Co2Chain
 
 public section
 
@@ -184,7 +186,7 @@ end Levels
 private theorem imgExt_lt {img : Nat → Nat} {i p m : Nat} (h : m < i) :
     imgExt img i p m = img m := by
   unfold imgExt
-  rw [blt_true h]
+  rw [blt_t h]
 
 private theorem imgExt_ge {img : Nat → Nat} {i p m : Nat} (h : i ≤ m) :
     imgExt img i p m = p := by
@@ -324,7 +326,7 @@ private theorem ptK_sound_aux (hb : Binds n w PS kS nb BP S base)
           (compA n accArr ((rawLevels n S base)[i]!).tr[k]!)[base[m]!]! := by
         intro m hm
         have hbm := hbl m (by omega)
-        rw [compA_get hbm, (hAg.tr k hk).1.apply hbm]
+        rw [CertificateChecks.KernelSpor.OddCore.compA_get hbm, (hAg.tr k hk).1.apply hbm]
         rcases Nat.lt_or_ge m i with hmi | hmi
         · rw [imgExt_lt hmi, (trT_facts hb hp ho hN hi hkc).2 m hmi hbm]
           exact himg m hmi
@@ -429,7 +431,7 @@ private theorem ptK_sound_aux (hb : Binds n w PS kS nb BP S base)
             rw [Tab.lvT_QT ht hi hqn]
             exact hqpt ▸ (hRF.pt k hkc).2
           rw [hY, hlv] at h1
-          have h2 := bIf_true_of (blt_true hkc) h1
+          have h2 := bIf_true_of (blt_t hkc) h1
           intro hrk
           exact bIf_true_of hrk h2
     · have hr' : relOK base (powPA p n x) rels i accArr ((rawLevels n S base)[i]!).pts[k]! =
@@ -533,7 +535,7 @@ private theorem ptKF_sound_aux (hb : Binds n w PS kS nb BP S base)
           (compA n accArr ((rawLevels n S base)[i]!).tr[k]!)[base[m]!]! := by
         intro m hm
         have hbm := hbl m (by omega)
-        rw [compA_get hbm, (hAg.tr k hk).1.apply hbm]
+        rw [CertificateChecks.KernelSpor.OddCore.compA_get hbm, (hAg.tr k hk).1.apply hbm]
         rcases Nat.lt_or_ge m i with hmi | hmi
         · rw [imgExt_lt hmi, (trT_facts hb hp ho hN hi hkc).2 m hmi hbm]
           exact himg m hmi
@@ -640,7 +642,7 @@ private theorem ptKF_sound_aux (hb : Binds n w PS kS nb BP S base)
               simp only [Fin.eta]
               rw [hz]
             rw [hY, hlv] at h1
-            have h2 := bIf_true_of (blt_true hkc) h1
+            have h2 := bIf_true_of (blt_t hkc) h1
             intro hrk
             exact bIf_true_of hrk h2
       ·
@@ -671,7 +673,7 @@ private theorem ptKF_sound_aux (hb : Binds n w PS kS nb BP S base)
             rw [haccI _ hv, hz]
           beta_reduce at h1
           rw [hY, hlv] at h1
-          have h2 := bIf_true_of (blt_true hkc) h1
+          have h2 := bIf_true_of (blt_t hkc) h1
           intro hrk
           exact bIf_true_of hrk h2
     · have hr' : relOK base (powPA p n x) rels i accArr ((rawLevels n S base)[i]!).pts[k]! =
@@ -766,7 +768,7 @@ theorem ptailOK1_of_ptK {n w kS nb BP NS CH NR NL NT BT NQ BQ : Nat}
     (trT_facts hb hp ho hN hi hk).1 (fun m hm => ?_) h
   obtain rfl : m = 0 := by omega
   have hbm := hbl 0 hi
-  rw [compA_get hbm, (hAg.tr k hk').1.apply hbm, imgExt_ge le_rfl, ← Tab.rpt_eq hb hp ho hN hi hk]
+  rw [CertificateChecks.KernelSpor.OddCore.compA_get hbm, (hAg.tr k hk').1.apply hbm, imgExt_ge le_rfl, ← Tab.rpt_eq hb hp ho hN hi hk]
   exact (idA_get (hRF.pt k hk).1).symm
 
 theorem ptailOK2_of_ptK {n w kS nb BP NS CH NR NL NT BT NQ BQ : Nat}

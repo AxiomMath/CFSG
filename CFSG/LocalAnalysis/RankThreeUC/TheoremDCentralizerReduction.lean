@@ -4,6 +4,8 @@ import CFSG.LocalAnalysis.RankThreeUC.TheoremDReductions
 public import CFSG.GroupTheory.ABGLocalTools.Basic
 public import CFSG.LocalAnalysis.SectionRank.PRank
 public import CFSG.RankThree.PartOne.S12.InputsSec15
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Shared.Mathlib.GroupTheory.Sylow_3
 
 public section
 
@@ -82,7 +84,7 @@ theorem exists_mem_map_conj_eq_of_card_eq_prime {p : ℕ} [Fact p.Prime] {H A B 
     (by rw [Subgroup.card_map_of_injective (MulAut.conj g₁).injective, hA])
     (by rw [Subgroup.card_map_of_injective (MulAut.conj g₂).injective, hB])
   refine ⟨g₂⁻¹ * g₁, H.mul_mem (H.inv_mem hg₂) hg₁, ?_⟩
-  rw [← conjugate_map_mul A g₂⁻¹ g₁, heq, conjugate_map_mul B g₂⁻¹ g₂, inv_mul_cancel]
+  rw [← szz_map_conj_mul A g₂⁻¹ g₁, heq, szz_map_conj_mul B g₂⁻¹ g₂, inv_mul_cancel]
   ext x
   simp
 

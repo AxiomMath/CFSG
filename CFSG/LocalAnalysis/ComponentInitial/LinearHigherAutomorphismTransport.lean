@@ -68,7 +68,7 @@ theorem coordImage_map (σ : K ≃+* K) (M : Matrix (Fin n) (Fin n) K)
     have h := RingHom.map_mulVec σ.toRingHom M w i
     have hw' : (M *ᵥ w) i = σ.symm (v i) := congrFun hwv i
     rw [hw'] at h
-    simp only [RingEquiv.toRingHom_eq_coe, RingEquiv.coe_toRingHom,
+    simp only [RingEquiv.toRingHom_eq_coe, RingHom.coe_coe, Function.comp_def,
       RingEquiv.apply_symm_apply] at h
     rw [mulVecLin_apply]
     exact h.symm
@@ -77,7 +77,7 @@ theorem coordImage_map (σ : K ≃+* K) (M : Matrix (Fin n) (Fin n) K)
     ext i
     rw [mulVecLin_apply, mulVecLin_apply]
     have h := RingHom.map_mulVec σ.symm.toRingHom (M.map σ) u i
-    simp only [RingEquiv.toRingHom_eq_coe, RingEquiv.coe_toRingHom] at h
+    simp only [RingEquiv.toRingHom_eq_coe, RingHom.coe_coe, Function.comp_def] at h
     rw [h]
     congr 2
     ext a b
@@ -346,3 +346,259 @@ theorem standard_automorphism_transport :
 end LinearFlag
 
 end CFSG.LocalAnalysis.ComponentInitial
+
+end
+
+namespace CFSG.Quasithin.H13.A6.Aut20
+open CFSG.LocalAnalysis.ComponentInitial
+open CFSG.LocalAnalysis.ComponentInitial.LinearFlag
+open Matrix
+variable {F : Type} [Field F]
+
+public theorem fieldAut_mem20 (σ : F ≃+* F) {u : projectiveSL 3 F} (hu : u ∈ projUnitriangular 3 F) :
+    LinearFlag.fieldAut 3 F σ u ∈ projUnitriangular 3 F := by
+  obtain ⟨U, hU, rfl⟩ := hu
+  rw [fieldAut_proj]
+  refine ⟨_, ?_, rfl⟩
+  obtain ⟨hlow, hdiag⟩ := mem_unitriangular.1 hU
+  refine mem_unitriangular.2 ⟨fun i j hij => ?_, fun i => ?_⟩
+  · rw [SpecialLinearGroup.map_apply_coe, Matrix.map_apply, hlow i j hij, map_zero]
+  · rw [SpecialLinearGroup.map_apply_coe, Matrix.map_apply, hdiag i, map_one]
+
+end CFSG.Quasithin.H13.A6.Aut20
+
+namespace CFSG.Quasithin.SBd19F
+open Matrix
+open CFSG.LocalAnalysis.ComponentInitial
+open CFSG.LocalAnalysis.ComponentInitial.LinearFlag
+variable {k : Type} [Field k]
+
+public theorem comm_of_conjAut_fixes [CharP k 2] {B : GL (Fin 3) k} {A : SpecialLinearGroup (Fin 3) k}
+    (hA : A ∈ unitriangular 3 k) (h : conjAut 3 k B (proj 3 k A) = proj 3 k A) :
+    (B : Matrix (Fin 3) (Fin 3) k) * (A : Matrix (Fin 3) (Fin 3) k) =
+      (A : Matrix (Fin 3) (Fin 3) k) * (B : Matrix (Fin 3) (Fin 3) k) := by
+  rw [conjAut_proj, proj_eq_proj_iff] at h
+  obtain ⟨c, -, hc⟩ := mem_scalars.mp h
+  set S := CFSG.ComponentClassification.CatalogueBHigherLinearAction.slConjugation 3 k B A
+    with hSdef
+  have hmul : ((S * (S⁻¹ * A) : SpecialLinearGroup (Fin 3) k) : Matrix (Fin 3) (Fin 3) k) =
+      (S : Matrix (Fin 3) (Fin 3) k) *
+        ((S⁻¹ * A : SpecialLinearGroup (Fin 3) k) : Matrix (Fin 3) (Fin 3) k) :=
+    Matrix.SpecialLinearGroup.coe_mul _ _
+  have hA' : (A : Matrix (Fin 3) (Fin 3) k) =
+      (S : Matrix (Fin 3) (Fin 3) k) * Matrix.scalar (Fin 3) (c : k) :=
+    calc (A : Matrix (Fin 3) (Fin 3) k)
+        = ((S * (S⁻¹ * A) : SpecialLinearGroup (Fin 3) k) : Matrix (Fin 3) (Fin 3) k) := by
+          rw [mul_inv_cancel_left]
+      _ = (S : Matrix (Fin 3) (Fin 3) k) * Matrix.scalar (Fin 3) (c : k) := by rw [hmul, hc]
+  rw [hSdef, coe_slConjugation, Matrix.scalar_apply, ← Matrix.smul_one_eq_diagonal,
+    Matrix.mul_smul, mul_one] at hA'
+  have htr := congrArg Matrix.trace hA'
+  have hcyc : Matrix.trace ((B : Matrix (Fin 3) (Fin 3) k) * (A : Matrix (Fin 3) (Fin 3) k) *
+      ((B⁻¹ : GL (Fin 3) k) : Matrix (Fin 3) (Fin 3) k)) =
+      Matrix.trace (A : Matrix (Fin 3) (Fin 3) k) := by
+    rw [Matrix.trace_mul_comm, ← mul_assoc, Units.inv_mul, one_mul]
+  rw [Matrix.trace_smul, hcyc] at htr
+  obtain ⟨-, hdiag⟩ := hA
+  have h2 : (2 : k) = 0 := CharTwo.two_eq_zero
+  have htrA : Matrix.trace (A : Matrix (Fin 3) (Fin 3) k) = 1 := by
+    rw [Matrix.trace_fin_three, hdiag 0, hdiag 1, hdiag 2]
+    linear_combination h2
+  rw [htrA] at htr
+  have hc1 : (c : k) = 1 := by simpa using htr.symm
+  rw [hc1, one_smul] at hA'
+  calc (B : Matrix (Fin 3) (Fin 3) k) * (A : Matrix (Fin 3) (Fin 3) k)
+      = ((B : Matrix (Fin 3) (Fin 3) k) * (A : Matrix (Fin 3) (Fin 3) k) *
+        ((B⁻¹ : GL (Fin 3) k) : Matrix (Fin 3) (Fin 3) k)) * (B : Matrix (Fin 3) (Fin 3) k) := by
+        rw [mul_assoc ((B : Matrix (Fin 3) (Fin 3) k) * (A : Matrix (Fin 3) (Fin 3) k)),
+          Units.inv_mul, mul_one]
+    _ = (A : Matrix (Fin 3) (Fin 3) k) * (B : Matrix (Fin 3) (Fin 3) k) := by rw [← hA']
+
+end CFSG.Quasithin.SBd19F
+
+namespace CFSG.LocalAnalysis.RankFourTheoremC.PEmpty.I292CaseA
+open Matrix
+open Subgroup
+open CFSG.LocalAnalysis.ComponentInitial
+open CFSG.LocalAnalysis.ComponentInitial.LinearFlag
+variable {K : Type} [Field K] {p : ℕ}
+
+public theorem fieldAut_conj_conjAut (σ : K ≃+* K) (g : GL (Fin p) K) :
+    fieldAut p K σ * conjAut p K g * (fieldAut p K σ)⁻¹ =
+      conjAut p K (GeneralLinearGroup.map (σ : K →+* K) g) :=
+  (standard_automorphism_transport (K := K) (n := p)).2.2.1 σ g
+
+end CFSG.LocalAnalysis.RankFourTheoremC.PEmpty.I292CaseA
+
+namespace CFSG.ASVolI
+open Matrix
+open Subgroup
+open CFSG.LocalAnalysis.ComponentInitial
+open CFSG.LocalAnalysis.ComponentInitial.LinearFlag
+variable {K : Type} [Field K]
+
+public theorem burnsideF411_l3_map_projStab (A : GL (Fin 3) K) (σ : K ≃+* K)
+    (W : Submodule K (Fin 3 → K)) :
+    (projStabilizer W).map (conjAut 3 K A * fieldAut 3 K σ).toMonoidHom =
+        projStabilizer ((coordImage σ W).map (mulVecLin (A : Matrix (Fin 3) (Fin 3) K))) ∧
+      (projStabilizer W).map (conjAut 3 K A * fieldAut 3 K σ * dualAut 3 K).toMonoidHom =
+        projStabilizer ((coordImage σ (dotOrth W)).map
+          (mulVecLin (A : Matrix (Fin 3) (Fin 3) K))) := by
+  obtain ⟨-, -, -, -, -, -, hA, hσ, hδ, -⟩ := standard_automorphism_transport (K := K) (n := 3)
+  constructor
+  · rw [show (conjAut 3 K A * fieldAut 3 K σ).toMonoidHom =
+      (conjAut 3 K A).toMonoidHom.comp (fieldAut 3 K σ).toMonoidHom from rfl, ← Subgroup.map_map]
+    rw [show (fieldAut 3 K σ).toMonoidHom = ((fieldAut 3 K σ : projectiveSL 3 K →* projectiveSL 3 K))
+      from rfl, hσ, show (conjAut 3 K A).toMonoidHom =
+        ((conjAut 3 K A : projectiveSL 3 K →* projectiveSL 3 K)) from rfl, hA]
+  · rw [show (conjAut 3 K A * fieldAut 3 K σ * dualAut 3 K).toMonoidHom =
+      (conjAut 3 K A).toMonoidHom.comp ((fieldAut 3 K σ).toMonoidHom.comp
+        (dualAut 3 K).toMonoidHom) from rfl, ← Subgroup.map_map, ← Subgroup.map_map]
+    rw [show (dualAut 3 K).toMonoidHom = ((dualAut 3 K : projectiveSL 3 K →* projectiveSL 3 K))
+      from rfl, hδ, show (fieldAut 3 K σ).toMonoidHom =
+        ((fieldAut 3 K σ : projectiveSL 3 K →* projectiveSL 3 K)) from rfl, hσ,
+      show (conjAut 3 K A).toMonoidHom = ((conjAut 3 K A : projectiveSL 3 K →* projectiveSL 3 K))
+        from rfl, hA]
+
+end CFSG.ASVolI
+
+namespace CFSG.ASVolI
+open Matrix
+open CFSG.LocalAnalysis.ComponentInitial
+open CFSG.LocalAnalysis.ComponentInitial.LinearFlag
+variable {K : Type} [Field K]
+
+public theorem burnsideF411_l3_proper (A : GL (Fin 3) K) (σ : K ≃+* K) {W : Submodule K (Fin 3 → K)}
+    {w v : Fin 3 → K} (hw : w ∈ W) (hw0 : w ≠ 0) (hv : v ∉ W) :
+    ⊥ < (coordImage σ W).map (mulVecLin (A : Matrix (Fin 3) (Fin 3) K)) ∧
+      (coordImage σ W).map (mulVecLin (A : Matrix (Fin 3) (Fin 3) K)) < ⊤ := by
+  have hAinv : ∀ x, ((A⁻¹ : GL (Fin 3) K) : Matrix (Fin 3) (Fin 3) K) *ᵥ
+      ((A : Matrix (Fin 3) (Fin 3) K) *ᵥ x) = x := fun x => by
+    rw [Matrix.mulVec_mulVec, ← Units.val_mul, inv_mul_cancel, Units.val_one, Matrix.one_mulVec]
+  refine ⟨bot_lt_iff_ne_bot.mpr fun hbot => ?_, lt_top_iff_ne_top.mpr fun htop => ?_⟩
+  · have hmem : (A : Matrix (Fin 3) (Fin 3) K) *ᵥ (fun i => σ (w i)) ∈
+        (coordImage σ W).map (mulVecLin (A : Matrix (Fin 3) (Fin 3) K)) :=
+      ⟨_, coord_mem_coordImage hw, rfl⟩
+    rw [hbot, Submodule.mem_bot] at hmem
+    apply hw0
+    have h1 := hAinv (fun i => σ (w i))
+    rw [hmem, Matrix.mulVec_zero] at h1
+    funext i
+    have := congrFun h1 i
+    simpa using this.symm
+  · have hmem : (A : Matrix (Fin 3) (Fin 3) K) *ᵥ (fun i => σ (v i)) ∈
+        (coordImage σ W).map (mulVecLin (A : Matrix (Fin 3) (Fin 3) K)) := by
+      rw [htop]
+      exact Submodule.mem_top
+    obtain ⟨x, hx, hxe⟩ := hmem
+    have hx' : x = fun i => σ (v i) := by
+      have := congrArg (fun y => ((A⁻¹ : GL (Fin 3) K) : Matrix (Fin 3) (Fin 3) K) *ᵥ y) hxe
+      simp only [mulVecLin_apply] at this
+      rwa [hAinv, hAinv] at this
+    have hx2 : (fun i => σ (v i)) ∈ coordImage σ W := hx' ▸ hx
+    rw [mem_coordImage] at hx2
+    apply hv
+    simpa using hx2
+
+end CFSG.ASVolI
+
+namespace CFSG.ASVolI
+open CFSG.LocalAnalysis.ComponentInitial
+open CFSG.LocalAnalysis.ComponentInitial.LinearFlag
+variable {K : Type} [Field K]
+
+public theorem burnsideF411_coordImage_flagSpace (σ : K ≃+* K) (i : ℕ) :
+    coordImage σ (flagSpace 3 K i) = flagSpace 3 K i := by
+  ext v
+  rw [mem_coordImage, mem_flagSpace, mem_flagSpace]
+  simp
+
+end CFSG.ASVolI
+
+namespace CFSG.EvenSmallLie.UnitarySix.YamadaInputs
+open Matrix
+open CFSG.LocalAnalysis.ComponentInitial
+open CFSG.LocalAnalysis.ComponentInitial.LinearFlag
+open CFSG.ComponentClassification
+open scoped MatrixGroups
+variable {n : ℕ} {F : Type} [Field F]
+
+public theorem slGraph_mul_slConjugation (A : GL (Fin n) F) :
+    CatalogueBGraphForm.slGraphAut n F * CatalogueBHigherLinearAction.slConjugation n F A =
+      CatalogueBHigherLinearAction.slConjugation n F (GeneralLinearGroup.inverseTranspose A) *
+        CatalogueBGraphForm.slGraphAut n F := by
+  rw [← slGraph_mul_slConjugation_mul_slGraph, mul_assoc, slGraph_mul_slGraph, mul_one]
+
+end CFSG.EvenSmallLie.UnitarySix.YamadaInputs
+
+namespace CFSG.Quasithin.SteinbergBS
+open CFSG.LocalAnalysis.ComponentInitial
+open CFSG.LocalAnalysis.ComponentInitial.LinearFlag
+open scoped MatrixGroups Pointwise
+variable {F : Type} [Field F]
+
+public theorem _root_.CFSG.HardMathSupport.Curtis.UnitaryLevi.LinA.finrank_coordImage' {n : ℕ} (σ : F ≃+* F) (W : Submodule F (Fin n → F)) :
+    Module.finrank F (coordImage σ W) = Module.finrank F W := by
+  let j : W ≃+ coordImage σ W :=
+    { toFun := fun w => ⟨fun i => σ (w.1 i), coord_mem_coordImage w.2⟩
+      invFun := fun v => ⟨fun i => σ.symm (v.1 i), v.2⟩
+      left_inv := fun w => by ext i; simp
+      right_inv := fun v => by ext i; simp
+      map_add' := fun v w => by ext i; simp }
+  have h := rank_eq_of_equiv_equiv (σ : F → F) j σ.bijective (fun r w => by
+    refine Subtype.ext (funext fun i => ?_)
+    show σ (((r • w : W) : Fin n → F) i) = (σ r • (j w : coordImage σ W) : Fin n → F) i
+    simp [j])
+  rw [Module.finrank, Module.finrank, h]
+
+end CFSG.Quasithin.SteinbergBS
+
+namespace CFSG.Quasithin.H13.TorusComm
+open Matrix
+open CFSG.LocalAnalysis.ComponentInitial
+open CFSG.LocalAnalysis.ComponentInitial.LinearFlag
+open scoped Pointwise
+variable {k : Type} [Field k]
+
+public theorem fieldAut_mem_projUpper (σ : k ≃+* k) {u : projectiveSL 3 k}
+    (hu : u ∈ projUpperTriangular 3 k) : fieldAut 3 k σ u ∈ projUpperTriangular 3 k := by
+  obtain ⟨g, hg, rfl⟩ := hu
+  rw [fieldAut_proj]
+  exact ⟨_, fieldAut_map_mem_upper σ hg, rfl⟩
+
+end CFSG.Quasithin.H13.TorusComm
+
+namespace CFSG.GH74.GLS.Stage2.Signalizer.Odd87
+open CFSG
+open Matrix
+open CFSG.LocalAnalysis.ComponentInitial
+open CFSG.LocalAnalysis.ComponentInitial.LinearFlag
+
+public theorem isPerfect_projectiveSL3 (F : Type) [Field F] : Group.IsPerfect (projectiveSL 3 F) := by
+  have : Group.IsPerfect (SpecialLinearGroup (Fin 3) F) :=
+    ClassicalModels.specialLinear_isPerfect_of_three_le le_rfl
+  exact Group.IsPerfect.ofSurjective (QuotientGroup.mk'_surjective (scalars 3 F))
+
+end CFSG.GH74.GLS.Stage2.Signalizer.Odd87
+
+namespace CFSG.Quasithin.B69
+open CFSG.LocalAnalysis.ComponentInitial
+open CFSG.LocalAnalysis.ComponentInitial.LinearFlag
+variable {K : Type} [Field K]
+
+public theorem finrank_coordImage [Finite K] (σ : K ≃+* K) (W : Submodule K (Fin 3 → K)) :
+    Module.finrank K (coordImage σ W) = Module.finrank K W := by
+  have e : W ≃ coordImage σ W :=
+    { toFun := fun w => ⟨fun i => σ (w.1 i), coord_mem_coordImage w.2⟩
+      invFun := fun v => ⟨fun i => σ.symm (v.1 i), v.2⟩
+      left_inv := fun w => by ext i; simp
+      right_inv := fun v => by ext i; simp }
+  have h1 : Nat.card ↥(coordImage σ W) = Nat.card K ^ Module.finrank K (coordImage σ W) :=
+    Module.natCard_eq_pow_finrank (K := K) (V := coordImage σ W)
+  have h2 : Nat.card ↥W = Nat.card K ^ Module.finrank K W :=
+    Module.natCard_eq_pow_finrank (K := K) (V := W)
+  have h3 : Nat.card ↥(coordImage σ W) = Nat.card ↥W := (Nat.card_congr e).symm
+  rw [h1, h2] at h3
+  exact Nat.pow_right_injective (Finite.one_lt_card (α := K)) h3
+
+end CFSG.Quasithin.B69

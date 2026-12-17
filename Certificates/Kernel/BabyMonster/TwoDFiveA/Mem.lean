@@ -1,7 +1,6 @@
 module
 
 public import Certificates.Kernel.BabyMonster.TwoDFiveA.Facts
-public import CFSG.Certificates.Kernel.BabyMonster.Seeds.All
 public import CFSG.Certificates.Kernel.BabyMonster.Seeds.Check0
 public import CFSG.Certificates.Kernel.BabyMonster.Seeds.Check1
 public import CFSG.Certificates.Kernel.BabyMonster.Seeds.Check2
@@ -22,7 +21,7 @@ variable {S : Submonoid (Matrix (Fin 4370) (Fin 4370) (ZMod 2))}
 
 theorem mul_mem1 {A B C : List Nat} (hA : wfMat A = true) (hB : wfMat B = true)
     (mA : sm A ∈ S) (mB : sm B ∈ S) (h : AllStrips [B] A C) : sm C ∈ S := by
-  rw [← mul1 hA hB h]
+  rw [← E35.mulA hA hB h]
   exact S.mul_mem mA mB
 
 theorem g_mem (hA1 : sm Seeds.A1 ∈ S) (hA2 : sm Seeds.A2 ∈ S) : sm g ∈ S := by

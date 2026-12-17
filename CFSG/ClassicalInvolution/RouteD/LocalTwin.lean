@@ -333,3 +333,14 @@ theorem routeD_core {t : StatedLieTag} {n : ℕ} {tY : StatedLieTag} {nY a : ℕ
 end Core
 
 end CFSG.ClassicalInvolution.RouteD
+
+end
+
+namespace CFSG.ClassicalInvolution.Asc77
+
+public theorem isFundTag_modelFacts {t : CFSG.Assembly.LowTwoRank.StatedLieTag}
+    (h : CFSG.ClassicalInvolution.Generic.IsFundTag t) :
+    CFSG.ClassicalInvolution.ModelFacts.IsFundTag t := by
+  cases t <;> trivial
+
+end CFSG.ClassicalInvolution.Asc77

@@ -4,6 +4,7 @@ public import Mathlib.GroupTheory.PGroup
 public import Mathlib.GroupTheory.GroupAction.CardCommute
 public import Mathlib.GroupTheory.Index
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.External.Higman.Basic
+import CFSG.Mathlib.Algebra.Group.End
 
 public section
 
@@ -19,13 +20,6 @@ theorem eq_one_of_pow_eq_one_of_odd (hS : IsPGroup 2 S) {m : ℕ} (hm : Odd m) {
   have hcop : Nat.Coprime (2 ^ j) m := Nat.Coprime.pow_left j (Nat.coprime_two_left.2 hm)
   exact orderOf_eq_one_iff.1 (Nat.eq_one_of_dvd_coprimes hcop (orderOf_dvd_of_pow_eq_one hj)
     (orderOf_dvd_of_pow_eq_one hx))
-
-theorem pow_apply_eq_mul_pow (β : MulAut S) (r : S) (hc : β (r⁻¹ * β r) = r⁻¹ * β r) :
-    ∀ k : ℕ, (β ^ k) r = r * (r⁻¹ * β r) ^ k
-  | 0 => by simp
-  | k + 1 => by
-    rw [pow_succ', MulAut.mul_apply, pow_apply_eq_mul_pow β r hc k, map_mul, map_pow, hc,
-      pow_succ', ← mul_assoc, mul_inv_cancel_left]
 
 theorem apply_eq_self_of_apply_commElem_eq (hS : IsPGroup 2 S) (β : MulAut S) {m : ℕ}
     (hm : Odd m) (hβm : β ^ m = 1) {r : S} (hc : β (r⁻¹ * β r) = r⁻¹ * β r) : β r = r := by

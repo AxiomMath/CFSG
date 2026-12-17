@@ -1,6 +1,7 @@
 module
 
 public import Mathlib.GroupTheory.Nilpotent
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
 
 public section
 
@@ -45,23 +46,12 @@ theorem exists_comm_mem_of_isPGroup [Finite G] {p : ℕ} [Fact p.Prime] {P U V :
     rw [QuotientGroup.mk'_apply, QuotientGroup.eq_one_iff, mem_subgroupOf] at h1
     simpa using h1
 
-theorem mem_normalizer_of_conj_mem [Finite G] {X : Subgroup G} {g : G}
-    (h : ∀ x ∈ X, g * x * g⁻¹ ∈ X) : g ∈ normalizer (X : Set G) := by
-  have hle : X.map (MulAut.conj g).toMonoidHom ≤ X := by
-    rintro _ ⟨x, hx, rfl⟩
-    exact h x hx
-  have heq : X.map (MulAut.conj g).toMonoidHom = X :=
-    Subgroup.eq_of_le_of_card_ge hle (by
-      rw [Subgroup.card_map_of_injective (MulAut.conj g).injective])
-  rw [Subgroup.mem_normalizer_iff_map_conj_eq]
-  exact heq
-
 theorem le_of_isPGroup_of_conj [Finite G] {p : ℕ} [Fact p.Prime] {H Q X : Subgroup G}
     (hQH : Q ≤ H) (hXH : X ≤ H) (hQ : IsPGroup p Q) (hX : IsPGroup p X) {m : ℕ}
     (hcard : Nat.card H = Nat.card Q * m) (hm : ¬ p ∣ m)
     (hconj : ∀ h ∈ H, ∀ x ∈ X, h * x * h⁻¹ ∈ X) : X ≤ Q := by
   have hN : Q ≤ normalizer (X : Set G) := fun q hq =>
-    mem_normalizer_of_conj_mem (hconj q (hQH hq))
+    mem_normalizer_of_forall (hconj q (hQH hq))
   have hXQ : IsPGroup p (X ⊔ Q : Subgroup G) := hX.to_sup_of_normal_left' hQ hN
   have hle : X ⊔ Q ≤ H := sup_le hXH hQH
   obtain ⟨a, ha⟩ := hXQ.exists_card_eq
@@ -76,20 +66,6 @@ theorem le_of_isPGroup_of_conj [Finite G] {p : ℕ} [Fact p.Prime] {H Q X : Subg
     exact Nat.le_of_dvd (pow_pos (Fact.out : p.Prime).pos _) (hcop.dvd_of_dvd_mul_right hdvd)
   have heq : Q = X ⊔ Q := Subgroup.eq_of_le_of_card_ge le_sup_right h1
   exact heq ▸ le_sup_left
-
-theorem mul_inv_mem_of_card_eq_two_mul [Finite G] {U W : Subgroup G} (hUW : U ≤ W)
-    (hcard : Nat.card W = 2 * Nat.card U) {a b : G} (ha : a ∈ W) (hb : b ∈ W) (haU : a ∉ U)
-    (hbU : b ∉ U) : a * b⁻¹ ∈ U := by
-  have hidx : (U.subgroupOf W).index = 2 := by
-    have h := (U.subgroupOf W).card_mul_index
-    rw [Nat.card_congr (subgroupOfEquivOfLe hUW).toEquiv, hcard] at h
-    have hpos : 0 < Nat.card U := Nat.card_pos
-    nlinarith
-  have ha' : (⟨a, ha⟩ : W) ∉ U.subgroupOf W := fun h => haU (mem_subgroupOf.1 h)
-  have hb' : (⟨b, hb⟩ : W) ∉ U.subgroupOf W := fun h => hbU (mem_subgroupOf.1 h)
-  have h := (Subgroup.mul_mem_iff_of_index_two hidx (a := ⟨a, ha⟩) (b := (⟨b, hb⟩ : W)⁻¹)).2
-    (by simp [ha', hb'])
-  exact mem_subgroupOf.1 h
 
 @[expose] def commSub (P U V : Subgroup G) (hV : ∀ a ∈ V, ∀ b ∈ V, a * b = b * a)
     (hUV : U ≤ V) : Subgroup G where

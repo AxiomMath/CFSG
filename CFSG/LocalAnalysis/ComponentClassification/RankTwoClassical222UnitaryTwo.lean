@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.RankTwoClassical222UnitaryTwoLin
 public import CFSG.LocalAnalysis.ComponentClassification.RankTwoClassical222TwoB
+import CFSG.Mathlib.Algebra.CharP.Invertible
 
 public section
 
@@ -153,7 +154,7 @@ theorem eq_of_pairOrbit_unitary_two {n : ℕ} (hn : 4 ≤ n) {K : Type} [Field K
         (Sum.inl i : Fin ℓ ⊕ (Fin ℓ ⊕ Fin r)) (1 : K)) *
         (1 + Matrix.single (Sum.inr (Sum.inl i)) (Sum.inl i) 1) = 1 := by
       rw [Matrix.add_mul, Matrix.mul_add, Matrix.mul_add, Matrix.one_mul, Matrix.mul_one,
-        Matrix.one_mul, hsing, add_zero, add_assoc, matrix_add_self, add_zero]
+        Matrix.one_mul, hsing, add_zero, add_assoc, matrix_add_self_wedge, add_zero]
     have hES : Commute (Matrix.single (Sum.inr (Sum.inl i) : Fin ℓ ⊕ (Fin ℓ ⊕ Fin r))
         (Sum.inl i : Fin ℓ ⊕ (Fin ℓ ⊕ Fin r)) (1 : K)) (sqZeroStd ℓ r) := by
       show _ * _ = _ * _
@@ -164,7 +165,7 @@ theorem eq_of_pairOrbit_unitary_two {n : ℕ} (hn : 4 ≤ n) {K : Type} [Field K
         have h := adjM_one_add_smul_mul_unitGram hEJ (hsing i i) (map_one σ)
         rwa [one_smul] at h)
       (by
-        apply eq_one_of_sq_eq_one_of_charTwo
+        apply eq_one_of_sq_eq_one
         rw [sq, ← Matrix.det_mul, hxx, Matrix.det_one])
       ((Commute.one_left _).add_left hES)
     refine ⟨Rv, hH, ?_⟩
@@ -176,7 +177,7 @@ theorem eq_of_pairOrbit_unitary_two {n : ℕ} (hn : 4 ≤ n) {K : Type} [Field K
     rw [hRv] at h1
     have h2 : (1 + E' i) * (1 + E' i) = 1 := by
       rw [Matrix.add_mul, Matrix.mul_add, Matrix.mul_add, Matrix.one_mul, Matrix.mul_one,
-        Matrix.one_mul, hEE, add_zero, add_assoc, matrix_add_self, add_zero]
+        Matrix.one_mul, hEE, add_zero, add_assoc, matrix_add_self_wedge, add_zero]
     have h3 : adjM σ (1 + E' i) = 1 + E' i := by
       calc adjM σ (1 + E' i) = adjM σ (1 + E' i) * ((1 + E' i) * (1 + E' i)) := by
             rw [h2, Matrix.mul_one]
@@ -272,7 +273,7 @@ theorem eq_of_pairOrbit_unitary_two {n : ℕ} (hn : 4 ≤ n) {K : Type} [Field K
       · refine Units.ext ?_
         rw [Units.val_pow_eq_pow_val, hRv, sq, Units.val_one, Matrix.add_mul, Matrix.mul_add,
           Matrix.mul_add, Matrix.one_mul, Matrix.mul_one, Matrix.one_mul, hEE, add_zero,
-          add_assoc, matrix_add_self, add_zero]
+          add_assoc, matrix_add_self_wedge, add_zero]
       · intro h1
         have h2 := congrArg (fun Y : GL (Fin n) K => (Y : Matrix (Fin n) (Fin n) K)) h1
         simp only [hRv, Units.val_one, add_eq_left] at h2

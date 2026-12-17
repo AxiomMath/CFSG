@@ -15,7 +15,7 @@ open CFSG.Blueprint CFSG.Sporadic.Schreier CFSG.HardMathSupport.Timmesfeld.Coord
 theorem isLocallyBalancedAbs_nativeM22 :
     IsLocallyBalancedAbs 3 2 NativeSporadic.M22 := by
   refine isLocallyBalancedAbs_three_two_of_oneOuter NativeSporadic.M22 m22Delta
-    m22_delta_normalizes m22_delta_sq m22_center_eq_bot' m22_delta_outer m22_mulAut_card
+    m22_delta_normalizes m22_delta_sq Quasithin.H13.J4.center_M22 m22_delta_outer m22_mulAut_card
     (fun u hu ho => ?_) (fun u hu ho => ?_) (fun x hx h3 => ?_)
   · rw [CFSG.Quasithin.H13.Ch4.I436.m22_inv_centralizer_card u hu ho]
     norm_num

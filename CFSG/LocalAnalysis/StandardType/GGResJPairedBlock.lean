@@ -47,6 +47,10 @@ public import CFSG.LocalAnalysis.RankThreeTheoremC.KFacts.WeakClosureThree.LieCr
 public import CFSG.RankThree.PartTwo.Sec4.Item41NarrowGriess
 public import CFSG.RankThree.PartTwo.Sec4.RonanEpsCfgForward
 public import CFSG.RankThree.PartTwo.Sec4.RonanK429RowsS
+import CFSG.Mathlib.GroupTheory.Sylow
+import CFSG.Shared.LocalAnalysis.ComponentInitial.LinearCoverModel
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Shared.Mathlib.Tactic.Group_2
 
 public section
 
@@ -213,24 +217,6 @@ theorem psi_apply (φ : Matrix.SpecialLinearGroup (Fin n) K →* ↥J)
     (X : Matrix.SpecialLinearGroup (Fin n) K) :
     psi φ X = MulAut.conj (φ X) := rfl
 
-theorem exists_center_mul_of_conj_eq {L : Type} [Group L] {x y : L}
-    (h : MulAut.conj x = MulAut.conj y) : ∃ z ∈ Subgroup.center L, x = y * z := by
-  refine ⟨y⁻¹ * x, ?_, by group⟩
-  rw [Subgroup.mem_center_iff]
-  intro l
-  have h1 : MulAut.conj (y⁻¹ * x) = 1 := by
-    rw [map_mul, map_inv, h, inv_mul_cancel]
-  have h2 : y⁻¹ * x * l * (y⁻¹ * x)⁻¹ = l := by
-    have h' : y⁻¹ * (x * l * x⁻¹) * y = l := by
-      have := congrArg (fun f : MulAut L => f l) h1
-      simpa [MulAut.conj_apply] using this
-    calc y⁻¹ * x * l * (y⁻¹ * x)⁻¹ = y⁻¹ * (x * l * x⁻¹) * y := by group
-      _ = l := h'
-  have h3 : (y⁻¹ * x) * l = l * (y⁻¹ * x) := by
-    calc (y⁻¹ * x) * l = (y⁻¹ * x) * l * (y⁻¹ * x)⁻¹ * (y⁻¹ * x) := by group
-      _ = l * (y⁻¹ * x) := by rw [h2]
-  exact h3.symm
-
 theorem comm_mul_center {L : Type} [Group L] {a b za zb : L}
     (hza : za ∈ Subgroup.center L) (hzb : zb ∈ Subgroup.center L)
     (hab : a * b = b * a) : (a * za) * (b * zb) = (b * zb) * (a * za) := by
@@ -334,8 +320,8 @@ theorem comm_of_conj_mem_gammaRange
   have hyconj : MulAut.conj y = MulAut.conj (φ Xy) := by
     rw [← hty]
     exact frameHom_psi_apply φ hC hCp uy
-  obtain ⟨zx, hzx, hxeq⟩ := exists_center_mul_of_conj_eq hxconj
-  obtain ⟨zy, hzy, hyeq⟩ := exists_center_mul_of_conj_eq hyconj
+  obtain ⟨zx, hzx, hxeq⟩ := exists_center_of_conj_eq hxconj
+  obtain ⟨zy, hzy, hyeq⟩ := exists_center_of_conj_eq hyconj
   have hXY : Xx * Xy = Xy * Xx := by
     dsimp [Xx, Xy]
     calc A₀ * SLNS.nsSL ε hC (fun i => (ux i).val) * A₀⁻¹ *
@@ -362,7 +348,7 @@ theorem psi_ker_le_center
       (MulAut.conj : ↥J →* MulAut ↥J).ker.comap φ := by
     rw [psi]
     exact (MonoidHom.comap_ker (MulAut.conj : ↥J →* MulAut ↥J) φ).symm
-  rw [hcomp, CFSG.GroupTheory.ker_conj_eq_center,
+  rw [hcomp, LocalAnalysis.UniquenessCase.PartOne.Section8.ker_conj,
     CFSG.LocalCores.comap_center_eq_of_perfect hperf φ hφ hker]
 
 omit [Finite G] [CharP K 2] in
@@ -884,15 +870,6 @@ variable (hN : Bs ≤ Subgroup.normalizer (J : Set G))
   (hker : φ.ker ≤ Subgroup.center (Matrix.SpecialLinearGroup (Fin n) K))
   (hn3 : 3 ≤ n)
   (hpK : ¬ 3 ∣ Nat.card K - 1)
-
-omit [Finite G] in
-private theorem isElemAbelian_gammaRange_of_bs
-    (hBs : IsElemAbelian 3 Bs) :
-    IsElemAbelian 3 (ggGamma J hN).range := by
-  exact isElemAbelian_range
-    (fun a b : ↥Bs => (@IsMulCommutative.is_comm ↥Bs _ hBs.1).comm a b)
-    (fun b : ↥Bs => Subtype.ext (by simpa using hBs.2 b b.2))
-    (ggGamma J hN)
 
 omit [Finite G] [Finite K] [CharP K 2] in
 private theorem exists_slLift_of_action
@@ -1583,7 +1560,7 @@ theorem exists_actual_oppositeLinear_cover_of_marking_of_sections
           (K := F) (n := d) (by dsimp [d]; exact hd3)).commutator_eq_top)
         (hker := hψker) (hφ := hφcomp) (a := a) (γ := γ) (ψA := ψA)
         (hψ := hψA) (hind := hind)
-    simpa [a, bN, γ, normalizerMonoidHom_coe] using congrArg Subtype.val (hact h)
+    simpa [a, bN, γ, CFSG.nmh_coe] using congrArg Subtype.val (hact h)
   have hFsign : ¬ 3 ∣ Nat.card F - 1 := by
     rw [hFcard]
     exact fun hdiv => not_dvd_two_pow_sub_add (by norm_num) Nat.prime_three hdiv h3f
@@ -1660,7 +1637,7 @@ theorem not_lineJDatum_A2_of_GGResHyp_of_paired_gl_action
   obtain ⟨g', hg', hgd'⟩ := LineL2.exists_irreducible_factor_cyclotomic_three K
   let : Fact (Irreducible g') := ⟨hg'⟩
   have hp3 : ((3 : ℕ) : K) ≠ 0 :=
-    TableBSymp.natCast_ne_zero_of_charTwo Nat.prime_three (by norm_num)
+    natCast_ne_zero_of_odd Nat.prime_three (by norm_num)
   have hC' : (CoordSL.rootMat g').det = 1 :=
     CoordSL.det_rootMat Nat.prime_three hpK hp3 hgd'
   have hCp' : CoordSL.rootMat g' ^ 3 = 1 :=
@@ -1709,7 +1686,7 @@ theorem not_lineJDatum_A3_of_GGResHyp_of_paired_gl_action
   obtain ⟨g', hg', hgd'⟩ := LineL2.exists_irreducible_factor_cyclotomic_three K
   let : Fact (Irreducible g') := ⟨hg'⟩
   have hp3 : ((3 : ℕ) : K) ≠ 0 :=
-    TableBSymp.natCast_ne_zero_of_charTwo Nat.prime_three (by norm_num)
+    natCast_ne_zero_of_odd Nat.prime_three (by norm_num)
   have hC' : (CoordSL.rootMat g').det = 1 :=
     CoordSL.det_rootMat Nat.prime_three hpK hp3 hgd'
   have hCp' : CoordSL.rootMat g' ^ 3 = 1 :=
@@ -1849,7 +1826,7 @@ private theorem signedEltSC_J_of_pairedCover_exact
     (hn3 : 3 ≤ n) (hpK : ¬ 3 ∣ Nat.card K - 1) :
     GGTorusSignedEltSC 3 ↥J := by
   have hp3 : ((3 : ℕ) : K) ≠ 0 :=
-    TableBSymp.natCast_ne_zero_of_charTwo Nat.prime_three (by norm_num)
+    natCast_ne_zero_of_odd Nat.prime_three (by norm_num)
   have hpq : 3 ∣ Nat.card K + 1 := three_dvd_card_add_one_exact hpK
   have hSL : GGTorusSignedEltSC 3 (Matrix.SpecialLinearGroup (Fin n) K) :=
     ggKGLn_signedEltSC_specialLinear (K := K) (d := n) (p := 3)
@@ -2058,7 +2035,7 @@ theorem not_lineJDatum_A2_of_actual_oppositeLinear_cover
   obtain ⟨g, hg, hgd⟩ := LineL2.exists_irreducible_factor_cyclotomic_three F
   let : Fact (Irreducible g) := ⟨hg⟩
   have hp3 : ((3 : ℕ) : F) ≠ 0 :=
-    TableBSymp.natCast_ne_zero_of_charTwo Nat.prime_three (by norm_num)
+    natCast_ne_zero_of_odd Nat.prime_three (by norm_num)
   have hC : (CoordSL.rootMat g).det = 1 :=
     CoordSL.det_rootMat Nat.prime_three hpK hp3 hgd
   have hCp : (CoordSL.rootMat g) ^ 3 = 1 :=
@@ -2219,7 +2196,7 @@ theorem rank_ge_three_of_oppositeLinear_of_marking
     let ePSL : PSL2 K ≃* projectiveSL 2 K :=
       CFSG.LocalAnalysis.ComponentInitial.LinearCover.projectiveSpecialLinearEquivProjectiveSL 2 K
     have hcyc : ∀ Q : Sylow 3 (projectiveSL 2 K), IsCyclic Q :=
-      CFSG.RankThree.PartTwo.Sec11.isCyclic_sylow_of_mulEquiv_of_isCyclic
+      isCyclic_sylow_of_mulEquiv
         ePSL.symm (CFSG.RankThree.PartTwo.KFacts.isCyclic_sylow_three_psl2
           (F := K) (by rw [ringChar.eq K 2]; norm_num) hK4)
     have hZ : Subgroup.center (projectiveSL 2 K) = ⊥ :=
@@ -2243,7 +2220,7 @@ theorem rank_ge_three_of_oppositeLinear_of_marking
       exact CFSG.RankThree.PartTwo.KFacts.isCyclic_sylow_three_of_mulEquiv_projSL
         (K := K) hKmod eP.symm Q
     have hZ : Subgroup.center (projectiveSL 3 K) = ⊥ :=
-      CFSG.RankThree.RegularUnipotent.center_projectiveSL_eq_bot (k := K) (n := 3) (by norm_num)
+      SeitzReduction.LinearPilot.center_projectiveSL_eq_bot' (K := K) (n := 3) (by norm_num)
     have hE'le : E' ≤ (MulAut.conj : projectiveSL 3 K →* MulAut (projectiveSL 3 K)).range := by
       intro x hx
       have hxlin : x ∈ linearAutGroup 3 K := by
@@ -2312,7 +2289,7 @@ private theorem exists_alt8_and_center_two_of_A3_one
     exact ⟨θ'⟩
   have hmodel : StatedClassicalModel (↥J ⧸ Subgroup.center ↥J) .PSL 4 2 1 :=
     statedClassicalModel_of_hasLabel_typeA (n := 3) (f := 1) hΛ3 hHas
-  obtain ⟨eQ⟩ := CFSG.CGT.PushingUpLit.CGT6.nonempty_mulEquiv_alt_eight_of_psl_four_two hmodel
+  obtain ⟨eQ⟩ := Quasithin.He4.nonempty_mulEquiv_alt8 hmodel
   refine ⟨eQ, ?_⟩
   let A8 := alternatingGroup (Fin 8)
   have hcardH : Nat.card
@@ -2415,7 +2392,7 @@ theorem actual_J_not_opposite_linear_for_A2_qTwo
       (QuotientGroup.quotientKerEquivOfSurjective qbar hqbar)
   let eJbar : Jbar ≃* alternatingGroup (Fin 8) := eZ.symm.trans eJ
   have hZbot : Subgroup.center Jbar = ⊥ :=
-    CFSG.Quasithin.H13.Lem8.center_eq_bot_of_mulEquiv eJbar
+    GorensteinWalter.center_eq_bot_of_mulEquiv eJbar
       (CFSG.Quasithin.H13.Lem8.center_alternatingGroup_eq_bot (by norm_num))
   have hNbar : Bbar ≤ Subgroup.normalizer (Jbar : Set (RedGrp J)) := by
     have : Jbar.Normal := redL_normal (L := J)
@@ -2658,7 +2635,7 @@ private theorem exists_lineJLabel_A3_of_actual_label
   have hΛ0' : LargeEvenInLambda2 (⟨tag, rank, n⟩ : LargeEvenLabel) := hΛ0
   cases tag
   ·
-    rcases ggThree_dvd_two_pow_sub_or_add n with hminus | hplus
+    rcases ltqS1_three_dvd n with hminus | hplus
     · by_cases hrank3 : rank = 3
       · subst hrank3
         exact ⟨⟨.A, 3, n⟩, hΛ0', Or.inl ⟨Or.inl rfl, rfl, hminus⟩, hHas0⟩
@@ -2671,7 +2648,7 @@ private theorem exists_lineJLabel_A3_of_actual_label
   ·
     have h3rank : 3 ≤ rank :=
       GGResHyp.rank_ge_three_of_A3_label hH hD hΛ0' hHas0 (Or.inr rfl)
-    rcases ggThree_dvd_two_pow_sub_or_add n with hminus | hplus
+    rcases ltqS1_three_dvd n with hminus | hplus
     · exact False.elim (GGResHyp.actual_J_not_opposite_unitary_for_A3 hH hD
         (a3MarkingMono hMark0
           (S := fun _ lab => lab.tag = .twA ∧ 3 ∣ 2 ^ lab.n - 1) ⟨rfl, hminus⟩))
@@ -2717,7 +2694,7 @@ private theorem exists_lineJLabel_A3_of_actual_label
       (a3MarkingMono hMark0
         (S := fun _ lab => lab.tag = .B ∨ lab.tag = .C) (Or.inr rfl)))
   ·
-    rcases ggThree_dvd_two_pow_sub_or_add n with hminus | hplus
+    rcases ltqS1_three_dvd n with hminus | hplus
     · by_cases hrank3 : rank = 3
       · subst hrank3
         exact ⟨⟨.D, 3, n⟩, hΛ0', Or.inl ⟨Or.inr rfl, rfl, hminus⟩, hHas0⟩
@@ -2762,7 +2739,7 @@ private theorem exists_lineJLabel_A3_of_actual_label
         omega
       by_cases hrank3 : rank = 3
       · subst hrank3
-        rcases ggThree_dvd_two_pow_sub_or_add n with hminus | hplus
+        rcases ltqS1_three_dvd n with hminus | hplus
         · have hMarkA : GGInnerDiagOnLabel
               (fun _ lab => lab.tag = .twA ∧ 3 ∣ 2 ^ lab.n - 1) 3 Bs J := by
             have hTwD3 : GGInnerDiagOnLabel
@@ -2776,7 +2753,7 @@ private theorem exists_lineJLabel_A3_of_actual_label
           exact False.elim (GGResHyp.actual_J_not_opposite_unitary_for_A3 hH hD hMarkA)
         · exact ⟨⟨.twD, 3, n⟩, hΛ0', Or.inr ⟨Or.inr rfl, rfl, hplus⟩, hHas0⟩
       · have hrank4 : 4 ≤ rank := by omega
-        rcases ggThree_dvd_two_pow_sub_or_add n with hminus | hplus
+        rcases ltqS1_three_dvd n with hminus | hplus
         · exact False.elim (GGResHyp.actual_J_not_D_high_or_twD_split_for_A3 hH hD
             (a3MarkingMono hMark0
               (S := fun _ lab => 3 ∣ 2 ^ lab.n - 1 ∧
@@ -2788,7 +2765,7 @@ private theorem exists_lineJLabel_A3_of_actual_label
                 ((lab.tag = .D ∧ 4 ≤ lab.rank) ∨ (lab.tag = .twD ∧ 4 ≤ lab.rank)))
               ⟨hplus, Or.inr ⟨rfl, hrank4⟩⟩))
   ·
-    rcases ggThree_dvd_two_pow_sub_or_add n with hminus | hplus
+    rcases ltqS1_three_dvd n with hminus | hplus
     · exact False.elim (GGResHyp.actual_J_not_E6_split_for_A3 hH hD
         (a3MarkingMono hMark0
           (S := fun _ lab => lab.tag = .E6 ∧ 3 ∣ 2 ^ lab.n - 1) ⟨rfl, hminus⟩))
@@ -2807,7 +2784,7 @@ private theorem exists_lineJLabel_A3_of_actual_label
     exact False.elim (GGResHyp.actual_J_not_F4_for_A3 hH hD
       (a3MarkingMono hMark0 (S := fun _ lab => lab.tag = .F4) rfl))
   ·
-    rcases ggThree_dvd_two_pow_sub_or_add n with hminus | hplus
+    rcases ltqS1_three_dvd n with hminus | hplus
     · exact False.elim (GGResHyp.actual_J_not_twE6_split_for_A3 hH hD
         (a3MarkingMono hMark0
           (S := fun _ lab => lab.tag = .twE6 ∧ 3 ∣ 2 ^ lab.n - 1) ⟨rfl, hminus⟩))

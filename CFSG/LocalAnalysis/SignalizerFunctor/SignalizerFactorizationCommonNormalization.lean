@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.SignalizerFunctor.AbelianHallProductCompleteness
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -31,7 +32,7 @@ theorem signalizer_factorization_common_normalizes_product
         (signalizerSpectrum prime rank actor values \ {groupPrime})) ⊔ factor : Subgroup GroupType) :
           Set GroupType) := by
   have rank_large : prime ^ rank ≤ Nat.card actor :=
-    (pow_le_pow_right' prime_prime.one_le (Nat.le_succ rank)).trans large
+    (pow_le_pow_right prime_prime.one_le (Nat.le_succ rank)).trans large
   obtain ⟨selected, member⟩ := signalizerFunctorEk_nonempty prime rank prime_prime actor elementary rank_large
   let value := values selected
   let core := (primeSetCore (GroupType := value) ({groupPrime}ᶜ)).map value.subtype
@@ -54,7 +55,7 @@ theorem signalizer_factorization_common_normalizes_product
     rw [← mem_sup_of_normalizing core (value ⊓ source) (inf_le_left.trans value_normalizes_core) element,
       ← factorization]
   have fixed_product := normalized_product_fixed_points prime prime_prime actor value core (value ⊓ source)
-    (elementary_abelian_isPGroup prime actor elementary) (conditions.normalized selected member)
+    (RankThreeCoreUniqueness.Helpers.elementary_isPGroup prime actor elementary) (conditions.normalized selected member)
     core_normalized (normalizer_inf_of_le actor value source (conditions.normalized selected member)
       source_normalized) (Subgroup.map_subtype_le _) inf_le_left (conditions.coprime selected member) whole
   rw [signalizer_value_common_fixed prime rank actor values conditions.balanced member] at fixed_product

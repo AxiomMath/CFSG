@@ -3,6 +3,9 @@ module
 public import CFSG.LocalAnalysis.ComponentClassification.AS81Sec3Step38Img
 public import CFSG.Fischer.Classification.Recognition.PSU6
 public import CFSG.LocalAnalysis.ComponentClassification.AS81Sec3Step17
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -39,7 +42,7 @@ theorem oddCoreIn_le_centralizer_x
     mem_centralizer_singleton_iff.mpr (mem_centralizer_iff.mp (hS.sylowR.le hr) x hxA).symm
   have hEx : E ≤ centralizer ({x} : Set G) := hS.frame.E_le.trans (sup_le hA₁x hRx)
   have hNR : ∀ n ∈ H.xsub.N, n ∈ normalizer (R₃ : Set G) := fun n hn =>
-    AS76b.normalizer_le_normalizer_oddCoreIn C (mem_normalizer_centralizer hn)
+    AS76b.normalizer_le_normalizer_oddCoreIn C (mem_normalizer_centralizer_of_mem_normalizer hn)
   have hEN : E ≤ H.xsub.N := by
     intro e he
     have heT : e ∈ T := hSz.P_le ((hSz.P_cE.symm.le.trans inf_le_left) he)
@@ -47,13 +50,13 @@ theorem oddCoreIn_le_centralizer_x
   have hxN : zpowers x ≤ normalizer (R₃ : Set G) := zpowers_le.mpr (hNR x H.x_mem_N)
   set Y := R₃ ⊔ zpowers x with hYdef
   have hYodd : Odd (Nat.card Y) := by
-    have h := card_sup_mul_card_inf hxN
+    have h := card_sup_mul_card_inf_ch62 hxN
     have h1 : Nat.card Y ∣ Nat.card R₃ * Nat.card (zpowers x) := ⟨_, h.symm⟩
     rw [Nat.card_zpowers, hS.order_x] at h1
     exact ((AS76b.odd_card_oddCoreIn C).mul (by decide : Odd 3)).of_dvd_nat h1
   have hEY : E ≤ normalizer (Y : Set G) := by
     intro e he
-    refine AS76b.mem_normalizer_of_map_conj_le ?_
+    refine mem_normalizer_of_map_le ?_
     rw [hYdef, Subgroup.map_sup]
     refine sup_le_sup ?_ ?_
     · rintro _ ⟨o, ho, rfl⟩
@@ -93,7 +96,7 @@ theorem oddCoreIn_le_centralizer_x
     obtain ⟨d, hd, xi, hxi, hdxi⟩ := hc'
     have hdX : d ∈ X := by
       have h1 : w ∈ X := (mem_inf.mp hw).1
-      have h2 : xi ∈ X := hYX (mem_sup_right hxi)
+      have h2 : xi ∈ X := hYX (Subgroup.mem_sup_right hxi)
       have h3 := X.mul_mem h1 (X.inv_mem h2)
       rwa [hkc, ← hdxi, mul_inv_cancel_right] at h3
     have hd1 : d = 1 := by
@@ -111,7 +114,7 @@ theorem oddCoreIn_le_centralizer_x
     refine sup_le (hXA.trans (zpowers_le.mpr (mem_centralizer_singleton_iff.mpr rfl))) ?_
     intro k hk
     exact mem_centralizer_singleton_iff.mpr
-      (mem_centralizer_iff.mp (AS76b.oddCoreIn_le _ hk) x hxA).symm
+      (mem_centralizer_iff.mp (Asc76X.oddCoreIn_le _ hk) x hxA).symm
   exact (le_sup_left.trans hYX).trans hXx
 
 end Sec38Hyp

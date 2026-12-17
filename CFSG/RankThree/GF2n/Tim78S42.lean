@@ -5,6 +5,11 @@ public import CFSG.GroupTheory.HuppertProduct.Mho
 public import CFSG.RankThree.GF2n.Tim78S4Extra
 import CFSG.RankThree.GF2n.Tim78S4Dual
 import CFSG.RankThree.GF2n.Tim78Frattini
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
 
 public section
 
@@ -14,24 +19,6 @@ open CFSG CFSG.CGT.Timmesfeld75 CFSG.Open CFSG.RankThree.GF2n
 open scoped commutatorElement
 
 variable {G : Type} [Group G]
-
-theorem map_center_eq_inf (S : Subgroup G) :
-    (Subgroup.center S).map S.subtype = S ⊓ Subgroup.centralizer (S : Set G) := by
-  ext x
-  constructor
-  · rintro ⟨s, hs, rfl⟩
-    exact (mem_center_iff_mem_inf s).mp hs
-  · intro hx
-    exact ⟨⟨x, hx.1⟩, (mem_center_iff_mem_inf ⟨x, hx.1⟩).mpr hx, rfl⟩
-
-theorem comm_of_mul_self_eq_one {a b : G} (ha : a * a = 1) (hb : b * b = 1)
-    (hab : (a * b) * (a * b) = 1) : a * b = b * a := by
-  have h1 : a⁻¹ = a := inv_eq_of_mul_eq_one_right ha
-  have h2 : b⁻¹ = b := inv_eq_of_mul_eq_one_right hb
-  have h3 : (a * b)⁻¹ = a * b := inv_eq_of_mul_eq_one_right hab
-  calc a * b = (a * b)⁻¹ := h3.symm
-    _ = b⁻¹ * a⁻¹ := mul_inv_rev a b
-    _ = b * a := by rw [h1, h2]
 
 namespace Hyp4
 
@@ -43,7 +30,7 @@ theorem B_lt_P : B < P := by
   obtain ⟨g, hgQ, hgne⟩ := H.notWC
   have hgP := H.conj_le_P hgQ
   rw [← h] at hgP
-  exact hgne (Subgroup.eq_of_le_of_card_ge hgP (by rw [card_conjSubgroup]))
+  exact hgne (Subgroup.eq_of_le_of_card_ge hgP (by rw [Stroth80.natCard_conjSubgroup]))
 omit [Finite G] in
 theorem comm_P_of_comm_gens {y : G}
     (h : ∀ g : G, conjSubgroup g B ≤ Q → ∀ a ∈ conjSubgroup g B, a * y = y * a) :
@@ -60,13 +47,13 @@ theorem inf_centralizer_P : P ⊓ Subgroup.centralizer (P : Set G) = B := by
     le_inf H.B_le_P fun b hb => Subgroup.mem_centralizer_iff.mpr fun x hx =>
       (H.center_Q hb (H.P_le_Q hx)).symm
   refine (H.maxAb.eq_of_le ⟨inf_le_left.trans H.P_le_M, ?_, ?_⟩ hle).symm
-  · exact fun m hm => mem_normalizer_inf (H.M_le_normalizer_P hm)
+  · exact fun m hm => ABGLocalTools.mem_normalizer_inf (H.M_le_normalizer_P hm)
       (mem_normalizer_centralizer (H.M_le_normalizer_P hm))
   · exact ⟨⟨fun a b => Subtype.ext
       (Subgroup.mem_centralizer_iff.mp b.2.2 a a.2.1)⟩⟩
 
 theorem center_P : (Subgroup.center P).map P.subtype = B := by
-  rw [map_center_eq_inf, H.inf_centralizer_P]
+  rw [map_center, H.inf_centralizer_P]
 
 theorem inf_centralizer_eq_B {N : Subgroup G} (hBN : B ≤ N) (hNQ : N ≤ Q)
     (hMN : M ≤ Subgroup.normalizer (N : Set G)) :
@@ -75,7 +62,7 @@ theorem inf_centralizer_eq_B {N : Subgroup G} (hBN : B ≤ N) (hNQ : N ≤ Q)
     le_inf hBN fun b hb => Subgroup.mem_centralizer_iff.mpr fun x hx =>
       (H.center_Q hb (hNQ hx)).symm
   refine (H.maxAb.eq_of_le ⟨inf_le_left.trans (hNQ.trans H.Q_le_M), ?_, ?_⟩ hle).symm
-  · exact fun m hm => mem_normalizer_inf (hMN hm) (mem_normalizer_centralizer (hMN hm))
+  · exact fun m hm => ABGLocalTools.mem_normalizer_inf (hMN hm) (mem_normalizer_centralizer (hMN hm))
   · exact ⟨⟨fun a b => Subtype.ext (Subgroup.mem_centralizer_iff.mp b.2.2 a a.2.1)⟩⟩
 
 omit [Finite G] in
@@ -130,8 +117,8 @@ theorem commutator_eq_B_of_ne {N : Subgroup G} (hBN : B ≤ N) (hNQ : N ≤ Q)
     have := Subgroup.commutator_mem_commutator ha hb
     rw [hbot, Subgroup.mem_bot, commutatorElement_eq_one_iff_mul_comm] at this
     exact this
-  · rw [← conjSubgroup_eq_self_iff, conjSubgroup, Subgroup.map_commutator]
-    have : Subgroup.map (MulAut.conj m).toMonoidHom N = N := conjSubgroup_eq_self_iff.mpr (hMN hm)
+  · rw [← LargeExtraspecial.S9.TIX.conjSubgroup_eq_self_iff, conjSubgroup, Subgroup.map_commutator]
+    have : Subgroup.map (MulAut.conj m).toMonoidHom N = N := LargeExtraspecial.S9.TIX.conjSubgroup_eq_self_iff.mpr (hMN hm)
     rw [this]
 
 theorem commute_of_commutator_le_hyperplane {Hh : Subgroup G} (hHB : Hh ≤ B)
@@ -162,7 +149,7 @@ theorem commute_of_commutator_le_hyperplane {Hh : Subgroup G} (hHB : Hh ≤ B)
   · exfalso
     have hAy : A ⊓ conjSubgroup y A = ⊥ :=
       inf_conjSubgroup_eq_bot_of_isTI (isTI_conjSubgroup H.ti g)
-        (fun h => hyN (conjSubgroup_eq_self_iff.mp h))
+        (fun h => hyN (LargeExtraspecial.S9.TIX.conjSubgroup_eq_self_iff.mp h))
     let φ : A → Hh := fun a => ⟨⁅y, (a : G)⁆, hy' a a.2⟩
     have hφ : Function.Injective φ := by
       intro a a' h
@@ -191,7 +178,7 @@ theorem commute_of_commutator_le_hyperplane {Hh : Subgroup G} (hHB : Hh ≤ B)
       rw [hAy, Subgroup.mem_bot] at this
       exact Subtype.ext (mul_inv_eq_one.mp this)
     have hcard := Nat.card_le_card_of_injective φ hφ
-    have hAcard : Nat.card A = Nat.card B := card_conjSubgroup g B
+    have hAcard : Nat.card A = Nat.card B := Stroth80.natCard_conjSubgroup g B
     have hpos : 0 < Nat.card B := Nat.card_pos
     omega
 
@@ -240,7 +227,7 @@ theorem P_inf_T : P ⊓ T = B := by
   rwa [H.inf_centralizer_P] at hxC
 
 theorem center_T : (Subgroup.center T).map T.subtype = B := by
-  rw [map_center_eq_inf]
+  rw [map_center]
   exact H.inf_centralizer_eq_B H.B_le_T H.T_le_Q H.M_le_normalizer_T
 
 omit [Finite G] in
@@ -250,11 +237,11 @@ theorem P_le_centralizer_T : P ≤ Subgroup.centralizer (T : Set G) := fun p hp 
 
 theorem inf_centralizer_T_eq_P : Q ⊓ Subgroup.centralizer (T : Set G) = P := by
   refine le_antisymm (fun x hx => ?_) (le_inf H.P_le_Q H.P_le_centralizer_T)
-  have hTP : T ≤ Subgroup.normalizer (P : Set G) := le_normalizer_of_comm fun t ht p hp =>
+  have hTP : T ≤ Subgroup.normalizer (P : Set G) := shift_le_normalizer_of_comm fun t ht p hp =>
     (Subgroup.mem_centralizer_iff.mp (H.T_le_centralizer_P ht) p hp).symm
   have hxQ := hx.1
   rw [H.Q_eq_sup] at hxQ
-  obtain ⟨p, hp, t, ht, rfl⟩ := exists_mul_of_mem_sup hTP hxQ
+  obtain ⟨p, hp, t, ht, rfl⟩ := exists_mul_of_sup hTP hxQ
   have htC : t ∈ Subgroup.centralizer (T : Set G) := by
     have := Subgroup.mul_mem _ (Subgroup.inv_mem _ (H.P_le_centralizer_T hp)) hx.2
     rwa [inv_mul_cancel_left] at this
@@ -287,3 +274,23 @@ end Certified
 end Hyp4
 
 end CFSG.RankThree.GF2n.Tim78
+
+end
+
+namespace CFSG.RankThree.GF2n.Tim78.EndHelp
+open CFSG
+open CFSG.CGT.Timmesfeld75
+open CFSG.RankThree.GF2n
+open scoped commutatorElement
+variable {G : Type} [Group G]
+
+public theorem _root_.CFSG.RankThree.GF2n.Tim78.Hyp4.inf_eq_bot_of_conj_ne [Finite G] {M B Q P T : Subgroup G} (H : Hyp4 M B Q P T)
+    {r₁ r₂ : G} (h : conjSubgroup r₁ B ≠ conjSubgroup r₂ B) :
+    conjSubgroup r₁ B ⊓ conjSubgroup r₂ B = ⊥ := by
+  have e : conjSubgroup (r₂ * r₁⁻¹) (conjSubgroup r₁ B) = conjSubgroup r₂ B := by
+    rw [← conjSubgroup_mul, inv_mul_cancel_right]
+  have := inf_conjSubgroup_eq_bot_of_isTI (isTI_conjSubgroup H.ti r₁) (g := r₂ * r₁⁻¹)
+    (by rw [e]; exact fun h' => h h'.symm)
+  rwa [e] at this
+
+end CFSG.RankThree.GF2n.Tim78.EndHelp

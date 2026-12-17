@@ -141,7 +141,7 @@ theorem obl3_3_13D12NF_a1_of (h36 : A36ForSQTK) (h7 : Stmt3_3_7) (h14 : Stmt3_3_
       L3317.le_normalizer_vPlus h y.2
     rw [← hyg, hαv y hyN]
     apply Subtype.ext
-    rw [FLc.conjAct_coe hyN]
+    rw [SimsF5.tr_conjAct_apply hyN]
     have h1 : (a : G) * (y : G) = (y : G) * (a : G) := Subgroup.mem_centralizer_iff.mp hyC a hzZ
     rw [← h1, mul_assoc, mul_inv_cancel, mul_one]
   have hv1 : (⟨a, hzV⟩ : ↥(vPlus L T)) = 1 :=

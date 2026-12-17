@@ -5,6 +5,7 @@ public import CFSG.GroupTheory.LocalCores.Components
 public import CFSG.LocalAnalysis.ComponentClassification.LBalanceComponentLifts
 public import CFSG.LocalAnalysis.ComponentInitial.LocalComponents
 public import CFSG.LocalAnalysis.GLTheoremB.PCompBasics
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -24,18 +25,6 @@ theorem b3Lie_subnormal_subgroupOf_of_open {X U : Subgroup G} (hUX : U ≤ X)
   (CFSG.ComponentClassification.AssemblyBPredicates.isSubnormal_top_iff_mathlib _).1
     ((CFSG.ComponentClassification.AssemblyBPredicates.isSubnormal_iff_open _ _).2
       ((CFSG.ComponentClassification.LBalance.subnormal_subgroupOf_iff hUX).2 h))
-
-theorem b3Lie_exists_noncomm_of_isQuasisimple {Q : Type*} [Group Q]
-    (hQ : CFSG.Open.IsQuasisimple Q) : ∃ a b : Q, a * b ≠ b * a := by
-  by_contra h
-  push Not at h
-  have hc : Subgroup.center Q = ⊤ :=
-    (Subgroup.eq_top_iff' _).2 fun a => Subgroup.mem_center_iff.2 fun b => h b a
-  have := hQ.2.toNontrivial
-  obtain ⟨x, y, hxy⟩ := exists_pair_ne (Q ⧸ Subgroup.center Q)
-  obtain ⟨a, rfl⟩ := QuotientGroup.mk_surjective x
-  obtain ⟨b, rfl⟩ := QuotientGroup.mk_surjective y
-  exact hxy (QuotientGroup.eq.2 (by rw [hc]; trivial))
 
 variable [Finite G]
 

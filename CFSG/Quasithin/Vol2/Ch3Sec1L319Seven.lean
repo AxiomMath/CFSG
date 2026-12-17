@@ -3,6 +3,8 @@ module
 public import CFSG.Quasithin.Vol2.Ch3Sec1L319SevenBlk
 public import CFSG.Quasithin.Vol2.Ch3wJ
 public import CFSG.Quasithin.Vol2.Ch3Sec1L319Form
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.LinearAlgebra.TensorProduct.Graded.External
 
 public section
 
@@ -31,18 +33,6 @@ theorem IsMinOffender.le_centralizer [Finite G] {T M M₀ H V A : Subgroup G}
     h.not_qInt_le_one ((isFFInt_iff_qInt_le_one _ _ _).mp hff)
   exact (B6.le_thompsonJ hA.1).trans
     ((hD.thompsonJ_le hnff).trans (hD.centralizer.le.trans inf_le_right))
-
-theorem conj_mem_centralizer {V : Subgroup G} {g d : G} (hg : g ∈ Subgroup.normalizer (V : Set G))
-    (hd : d ∈ Subgroup.centralizer (V : Set G)) : g * d * g⁻¹ ∈ Subgroup.centralizer (V : Set G) := by
-  rw [Subgroup.mem_centralizer_iff] at hd ⊢
-  intro v hv
-  have hv' : g⁻¹ * v * g ∈ V := by
-    have := (Subgroup.mem_normalizer_iff.mp (Subgroup.inv_mem _ hg) v).mp hv
-    simpa using this
-  have h1 := hd _ hv'
-  calc v * (g * d * g⁻¹) = g * ((g⁻¹ * v * g) * d) * g⁻¹ := by group
-    _ = g * (d * (g⁻¹ * v * g)) * g⁻¹ := by rw [h1]
-    _ = (g * d * g⁻¹) * v := by group
 
 end Aux
 
@@ -113,7 +103,7 @@ theorem Setting.psi_orderOf_ne_five (hB69 : B69Struct) (hB1 : B69One) (h : Setti
     have hd₀' := Subgroup.mem_subgroupOf.mp hd₀
     refine Subgroup.mem_map.mpr ⟨g₀ * d₀ * g₀⁻¹, Subgroup.mem_subgroupOf.mpr ?_, by simp⟩
     refine ⟨M₂.mul_mem (M₂.mul_mem hg₀' hd₀'.1) (M₂.inv_mem hg₀'), ?_⟩
-    exact conj_mem_centralizer (hMV _ hg₀') hd₀'.2
+    exact EvenSporadicStandard.ThStd.normalizer_conj_mem_centralizer (hMV _ hg₀') hd₀'.2
   have hD3 : ∀ d ∈ D, ¬ 3 ∣ orderOf d := by
     intro d hd h3
     obtain ⟨d₀, hd₀, rfl⟩ := Subgroup.mem_map.mp hd
@@ -145,10 +135,6 @@ end Chief
 
 section Order
 
-theorem orderOf_finRotate_five : orderOf (finRotate 5) = 5 := by
-  have : Fact (Nat.Prime 5) := ⟨by norm_num⟩
-  exact orderOf_eq_prime (by decide) (by decide)
-
 theorem orderOf_wrI₁_finRotate_five :
     orderOf (wrI₁ (finRotate 5) : Equiv.Perm (Fin 5) ≀ᵣ Multiplicative (ZMod 2)) = 5 := by
   have : Fact (Nat.Prime 5) := ⟨by norm_num⟩
@@ -177,7 +163,7 @@ theorem lemma319NoS5_of_good (hB69 : B69Struct) (hB1 : B69One) (hgood : Lemma319
   have hmp : MinParabolic H T (H ⊓ M) := hD.minParabolic hnff
   have hsq : IsSQTKSub H := isSQTKSub_of_inH hK hs hnab h.inH_H
   have hUe := hconcl.elemAbelian
-  have hUT : conjClosure V H ≤ T := conjClosure_le_T hD h.le_pCore
+  have hUT : conjClosure V H ≤ T := MS09.conjClosure_le_T hD h.le_pCore
   have hRT := h.pCoreOf_le hT
   obtain ⟨A, hA⟩ := hconcl.exists_A
   have hset : Setting H T (H ⊓ M) (conjClosure V H) A :=

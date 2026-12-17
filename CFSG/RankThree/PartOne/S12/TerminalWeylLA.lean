@@ -177,7 +177,7 @@ theorem exists_pi (hD : TermData Γ Y U) (e : Y ≃* alternatingGroup (Fin 5)) :
     ∃ π : Γ →* Perm (Fin 5),
       (∀ σ : Perm (Fin 5), Perm.sign σ = 1 → ∃ y : Γ, π y = σ ∧ (y : V ≃ₗ[ZMod 5] V) ∈ Y) ∧
       (∀ g : Γ, π g = 1 → ∃ c : ZMod 5, ∀ b ∈ U, (g : V ≃ₗ[ZMod 5] V) b = c • b) := by
-  obtain ⟨π, hπY, hπK⟩ := TerminalPerm.exists_pi_of_equiv e hD.YΓ hD.Yn
+  obtain ⟨π, hπY, hπK⟩ := OddStandard.Seitz77.exists_perm_hom_of_equiv_alt e hD.YΓ hD.Yn
   refine ⟨π, fun σ hσ => ?_, fun g hg => hD.Ycent g g.2 (hπK g hg)⟩
   let a : alternatingGroup (Fin 5) := ⟨σ, Equiv.Perm.mem_alternatingGroup.mpr hσ⟩
   let y₀ : Y := e.symm a

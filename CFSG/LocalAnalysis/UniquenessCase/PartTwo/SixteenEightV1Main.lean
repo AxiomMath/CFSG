@@ -22,12 +22,12 @@ theorem s16e_v1Sub_eq_bot_of_noncyclic (D : Data G) (h61 : UC6.R6_1 D) {V₀ V L
   have hP := D.sylowM.isPGroup
   have hTM := D.sylowM.le
   have hW : E3.wClos V i D.T ≤ D.T := iSup₂_le fun _ hA => hA.1
-  have hV1V : v1Sub D.M V₀ V hV L ≤ V := s15_Infra_v1Sub_le h hV
+  have hV1V : v1Sub D.M V₀ V hV L ≤ V := s15_LP_v1Sub_le h hV
   have hVT : V ≤ D.T := s15_13A_le_T h
   have hV12 : IsPGroup 2 (v1Sub D.M V₀ V hV L) := hV.isPGroup.to_le hV1V
   obtain ⟨u, hu, hu1, hcomm⟩ := s15_Glue3_exists_fixed (P := E3.wClos V i D.T)
     (U := v1Sub D.M V₀ V hV L) (hP.to_le hW) hV12 hne
-    (fun x hx => s15_Infra_le_normalizer_v1Sub h hV (hTM (hW hx)))
+    (fun x hx => s15_LP_le_normalizer_v1Sub h hV (hTM (hW hx)))
   apply hC
   have huc : u ∈ E3.cClos V i D.T := ⟨hVT (hV1V hu), mem_centralizer_iff.2 hcomm⟩
   refine le_trans (Subgroup.centralizer_le (Set.singleton_subset_iff.2 huc)) ?_

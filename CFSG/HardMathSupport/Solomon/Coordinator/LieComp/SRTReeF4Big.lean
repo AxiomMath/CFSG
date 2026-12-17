@@ -6,6 +6,8 @@ import CFSG.HardMathSupport.Dickson.SuzukiReeB.Helpers
 import CFSG.HardMathSupport.Timmesfeld.DefChar.LieOuterTwisted
 import CFSG.RankThree.PartTwo.Sec4.Item47Bridges
 import CFSG.RankThree.PartOne.KLC.Transport
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Open.Defs
 
 public section
 
@@ -14,23 +16,7 @@ namespace CFSG.HardMathSupport.Solomon.Coordinator.LieComp
 open CFSG.Open CFSG.LocalAnalysis.GLTheoremB CFSG.HardMathSupport.Solomon.LocalBalance
   CFSG.HardMathSupport.Solomon.Coordinator
 open CFSG.Blueprint CFSG.Blueprint.Chevalley CFSG.LieType.Chevalley CFSG.LieType.Ree
-open CFSG.HardMathSupport.Dickson.SuzukiReeB (fixSubgroup_conj)
 
-
-private theorem odd_index_of_two_elements' {Γ : Type*} [Group Γ] [Finite Γ] (C N : Subgroup Γ)
-    (_hNC : N ≤ C) (hN2 : ∀ g ∈ C, (∃ k : ℕ, orderOf g = 2 ^ k) → g ∈ N) :
-    Odd (N.subgroupOf C).index := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  obtain ⟨P⟩ : Nonempty (Sylow 2 ↥C) := inferInstance
-  have hPN : (P : Subgroup ↥C) ≤ N.subgroupOf C := by
-    intro g hg
-    obtain ⟨k, hk⟩ := IsPGroup.iff_orderOf.1 P.isPGroup ⟨g, hg⟩
-    refine hN2 (g : Γ) g.2 ⟨k, ?_⟩
-    rw [Subgroup.orderOf_coe g, ← hk]
-    exact (Subgroup.orderOf_mk g hg).symm
-  have h1 : (N.subgroupOf C).index ∣ (P : Subgroup ↥C).index := Subgroup.index_dvd_of_le hPN
-  have h2 : ¬ 2 ∣ (P : Subgroup ↥C).index := P.not_dvd_index
-  exact (Nat.odd_iff.2 (by omega)).of_dvd_nat h1
 
 theorem srtOut_of_component_data {q : ℕ} {S : Type} [Group S] [Finite S] (β : MulAut S)
     (N : Subgroup S) (hNC : N ≤ fixSubgroup β)
@@ -41,14 +27,14 @@ theorem srtOut_of_component_data {q : ℕ} {S : Type} [Group S] [Finite S] (β :
       (LieOrderBridge → IsEmpty (↥N ≃* alternatingGroup (Fin 6)))) : SRTOut q β := by
   by_cases hN : N = ⊥
   · refine srtOut_of_isSolvable q β ?_
-    have h := odd_index_of_two_elements' (fixSubgroup β) N hNC hN2
+    have h := odd_index_of_two_elements (fixSubgroup β) N hNC hN2
     rw [hN, Subgroup.bot_subgroupOf, Subgroup.index_bot] at h
     exact CFSG.FeitThompson.isSolvable_of_odd_natCard _ h
   · obtain ⟨hs, hl, h6⟩ := hX hN
     have hc := hcomp hN
     have hconj : ∀ g ∈ fixSubgroup β, ∀ n ∈ N, g * n * g⁻¹ ∈ N := by
       intro g hg n hn
-      have h1 := CFSG.RankThree.PartOne.KLC.isComponentOf_map_mulEquiv' (MulAut.conj g) hc
+      have h1 := RankThree.PartOne.isComponentOf_map_mulEquiv (MulAut.conj g) hc
       have hC : (fixSubgroup β).map (MulAut.conj g).toMonoidHom = fixSubgroup β := by
         ext y
         constructor
@@ -67,8 +53,8 @@ theorem srtOut_of_component_data {q : ℕ} {S : Type} [Group S] [Finite S] (β :
     have hNn : (N.subgroupOf (fixSubgroup β)).Normal :=
       (Subgroup.normal_subgroupOf_iff hNC).2 fun h k hh hk => hconj k hk h hh
     have hsol : Group.IsSolvable (↥(fixSubgroup β) ⧸ N.subgroupOf (fixSubgroup β)) :=
-      CFSG.FeitThompson.isSolvable_of_odd_natCard _ (odd_index_of_two_elements' (fixSubgroup β) N hNC hN2)
-    have hq : CFSG.Open.IsQuasisimple ↥N := LieSemisimple.open_isQuasisimple hc.2.1
+      CFSG.FeitThompson.isSolvable_of_odd_natCard _ (odd_index_of_two_elements (fixSubgroup β) N hNC hN2)
+    have hq : CFSG.Open.IsQuasisimple ↥N := LocalAnalysis.GLTheoremA.T263.DX.open_of_native hc.2.1
     have hnc : ∃ a b : ↥N, a * b ≠ b * a := by
       by_contra hcon
       push Not at hcon
@@ -100,7 +86,7 @@ theorem srtOut_reeGamma_F4_inner_gt3 {a : ℕ} (ha : 1 ≤ a) {K : Type} [Field 
   have : Finite (ModGL ReeTag.F4.tag K) := finite_modGL
   have : Finite (ReeTag.F4.reeGamma K a) := Subtype.finite
   obtain ⟨N, hNC, hN2, hall, hcomp, hchev⟩ := largeRee_component_chev ha hK hp hp3 y hy
-  have hC := fixSubgroup_conj y
+  have hC := b3Lie_fixSubgroup_conj y
   rw [← hC] at hNC hN2 hall hcomp
   exact srtOut_of_component_data (MulAut.conj y) N hNC hN2 hall hcomp hchev
 

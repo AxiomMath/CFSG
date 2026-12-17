@@ -29,7 +29,7 @@ theorem swap_P (hII : II4_4_4_center) (hs : Setup8 G z S K₁ K₂ W₁ W₂ U u
     rw [e]
     exact hqP.2
   rw [← hswap]
-  exact mem_conjugate_iff.2 hmem
+  exact ASVolI.ChIJK.burnsideI2BN_mem_conjugate.2 hmem
 
 theorem rank_ge_four_of_swap (hII : II4_4_4_center) (hq : II4_4_quat)
     (hs : Setup8 G z S K₁ K₂ W₁ W₂ U u h) (hP8 : Nat.card ↥(Pof S K₁) = 8) {d : G} (hdS : d ∈ S)
@@ -44,7 +44,7 @@ theorem rank_ge_four_of_swap (hII : II4_4_4_center) (hq : II4_4_quat)
     (hs.swap_P hII hdS hdn hd2)
     (fun q hq' => Basic.GQ.sq_mem_of_card_eight (hs.gq_P hII hq (Or.inl rfl)) hP8 hq') hP8
     (hs.P_le_S1 hII (Or.inl rfl)) (hs.P_le_S1 hII (Or.inr rfl)) hdn
-  exact le_pRank_of_elem (isElemAb_of_sq_one hEsq) (by rw [hEc]; norm_num)
+  exact le_pRank_group_of_elem (isElemAb_of_sq_one hEsq) (by rw [hEc]; norm_num)
 
 end Setup8
 

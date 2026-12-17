@@ -6,6 +6,7 @@ public import CFSG.Sporadic.HN
 public import CFSG.RankThree.PartOne.SPOR.Outer
 public import Certificates.Certificate9480
 public import Certificates.Certificate9481
+import CFSG.Shared.Sporadic.HNSchreier.FullAut
 
 public section
 
@@ -15,23 +16,13 @@ open CFSG.ComponentClassification.OuterAutomorphisms CFSG.RankThree.PartOne.Stro
 open CFSG.RankThree.PartOne.CTP CFSG.RankThree.PartOne.CTP.Fus CFSG.SectionRank
 open CFSG.SectionRank.Native CFSG.Blueprint
 
-theorem hn_beta_fus3_check :
-    fusCheck (opsP 5 133) NativeSporadic.HNSeed1 NativeSporadic.HNSeed2
-      betaHNP3N betaHNP3Prog betaHNP3 = true :=
-  Certificates.certificate9480
-
 theorem fusionGenerationOf_HN_three :
     FusionGenerationOf NativeSporadic.HN 3 :=
-  fusionGenerationOf_of_check (specP 5 133) (D := betaHNP3) Nat.prime_three hn_beta_fus3_check
-
-theorem hn_beta_fus5_check :
-    fusCheck (opsP 5 133) NativeSporadic.HNSeed1 NativeSporadic.HNSeed2
-      betaHNP5N betaHNP5Prog betaHNP5 = true :=
-  Certificates.certificate9481
+  fusionGenerationOf_of_check (specP 5 133) (D := betaHNP3) Nat.prime_three Certificates.certificate9480
 
 theorem fusionGenerationOf_HN_five :
     FusionGenerationOf NativeSporadic.HN 5 :=
-  fusionGenerationOf_of_check (specP 5 133) (D := betaHNP5) Nat.prime_five hn_beta_fus5_check
+  fusionGenerationOf_of_check (specP 5 133) (D := betaHNP5) Nat.prime_five Certificates.certificate9481
 
 theorem sporadicBetaData_HN :
     SporadicBetaData (NativeSporadic.Carrier .HN) := by

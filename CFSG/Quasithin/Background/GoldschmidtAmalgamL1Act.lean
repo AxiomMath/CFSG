@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Quasithin.Background.GoldschmidtAmalgamL1Module
+import CFSG.Mathlib.Algebra.Group.Basic
 
 public section
 
@@ -95,7 +96,7 @@ theorem Vertex.exists_hom {H T : Subgroup D} (hv : Vertex H T) :
   have hφker : ∀ x : ↥H, φ x = 1 ↔ (x : D) ∈ pCoreOf 2 H := by
     intro x
     have hx : φ x = e (QuotientGroup.mk x) := rfl
-    rw [hx, MulEquiv.map_eq_one_iff, QuotientGroup.eq_one_iff, F1.mem_pCore_iff_coe]
+    rw [hx, MulEquiv.map_eq_one_iff, QuotientGroup.eq_one_iff, A38c8.mem_pCore_iff_coe']
   exact ⟨φ, hφsurj, hφker⟩
 
 theorem perm3_not_comm : ∀ a b : Equiv.Perm (Fin 3), a ≠ 1 → a * a = 1 → b ≠ 1 →
@@ -194,7 +195,7 @@ theorem Vertex.false_of_transvection {H T : Subgroup D} (hv : Vertex H T) {z v :
           = (v' * v)⁻¹ * ((v * v') * q * (v * v')⁻¹) * (v' * v) := by group
         _ = (v' * v)⁻¹ * ((v' * v) * q * (v' * v)⁻¹) * (v' * v) := by rw [hcomm q hq]
         _ = q := by group
-    exact (mul_eq_of_conj_eq h1).symm
+    exact (CFSG.commute_of_conj_eq h1).symm
   have hgQ : (v' * v)⁻¹ * (v * v') ∈ pCoreOf 2 H := hv.charTwo ⟨hgH, hgC⟩
   let V' : ↥H := ⟨v, hvH⟩
   let Y : ↥H := ⟨y, hyH⟩

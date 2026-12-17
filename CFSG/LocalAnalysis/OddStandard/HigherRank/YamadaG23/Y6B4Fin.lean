@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.OddStandard.HigherRank.YamadaG23.Y6B4K
 public import CFSG.LocalAnalysis.OddStandard.HigherRank.YamadaG23.Y6F64
 public import CFSG.LocalAnalysis.OddStandard.HigherRank.YamadaG23.Y6B4F2
 public import CFSG.LocalAnalysis.OddStandard.HigherRank.YamadaG23.Y6B4F5
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -51,33 +52,14 @@ theorem y6b_card_T3 (c : Ctx6 G L) (hH : F33Hyp c.s c.e) (hF : c.toCtx5.Facts5)
   norm_num
 
 omit [Finite G] in
-theorem y6b_conj_mem_centSec {K M : Subgroup G} {c x : G}
-    (hcK : c ∈ normalizer (K : Set G)) (hcM : c ∈ normalizer (M : Set G))
-    (hx : x ∈ CFSG.GH74.GLS.centralizerSection K M) :
-    c * x * c⁻¹ ∈ CFSG.GH74.GLS.centralizerSection K M := by
-  obtain ⟨hxK, hxM, hx⟩ := hx
-  refine ⟨?_, ?_, fun k hk => ?_⟩
-  · exact mul_mem (mul_mem hcK hxK) (inv_mem hcK)
-  · exact mul_mem (mul_mem hcM hxM) (inv_mem hcM)
-  · have hk' : c⁻¹ * k * c ∈ K := (Subgroup.mem_normalizer_iff''.mp hcK k).mp hk
-    have hcomm : ⁅c⁻¹ * k * c, x⁆ ∈ M := hx (c⁻¹ * k * c) hk'
-    have hconj : c * ⁅c⁻¹ * k * c, x⁆ * c⁻¹ ∈ M :=
-      (Subgroup.mem_normalizer_iff.mp hcM (⁅c⁻¹ * k * c, x⁆)).mp hcomm
-    rw [show ⁅k, c * x * c⁻¹⁆ = c * ⁅c⁻¹ * k * c, x⁆ * c⁻¹ by
-      rw [conjugate_commutatorElement]
-      congr 1
-      group]
-    exact hconj
-
-omit [Finite G] in
 theorem y6b_le_normalizer_centSec {K M N : Subgroup G} (hNK : N ≤ normalizer (K : Set G))
     (hNM : N ≤ normalizer (M : Set G)) :
     N ≤ normalizer (CFSG.GH74.GLS.centralizerSection K M : Set G) := by
   intro n hn
   rw [Subgroup.mem_normalizer_iff]
   intro x
-  refine ⟨fun hx => y6b_conj_mem_centSec (hNK hn) (hNM hn) hx, fun hx => ?_⟩
-  have h := y6b_conj_mem_centSec (hNK (N.inv_mem hn)) (hNM (N.inv_mem hn)) hx
+  refine ⟨fun hx => Solomon75.ctl_conj_mem_cs (hNK hn) (hNM hn) hx, fun hx => ?_⟩
+  have h := Solomon75.ctl_conj_mem_cs (hNK (N.inv_mem hn)) (hNM (N.inv_mem hn)) hx
   simpa [mul_assoc] using h
 
 theorem y6b_sylow_sup {N₁ K C T : Subgroup G} (hN : N₁ ≤ normalizer (K : Set G))
@@ -107,7 +89,7 @@ theorem y6b_sylow_sup {N₁ K C T : Subgroup G} (hN : N₁ ≤ normalizer (K : S
   have hsup : T.relIndex (N₁ ⊔ K) * Nat.card ↥T = Nat.card ↥(N₁ ⊔ K) := by
     have h := Subgroup.relIndex_mul_card (H := T) (K := N₁ ⊔ K)
     rwa [inf_of_le_left (hTN.trans le_sup_left)] at h
-  have hprod := y6_card_sup_mul_inf (H := N₁) (N := K) hN
+  have hprod := ComponentClassification.GrSLit.GrS4.card_sup_mul_inf_eq_mul_of_normalizes (H := N₁) (K := K) hN
   have hkey : (T.relIndex (N₁ ⊔ K) * r) * (Nat.card ↥T * Nat.card ↥C) =
       (T.relIndex N₁ * C.relIndex K) * (Nat.card ↥T * Nat.card ↥C) := by
     calc (T.relIndex (N₁ ⊔ K) * r) * (Nat.card ↥T * Nat.card ↥C)

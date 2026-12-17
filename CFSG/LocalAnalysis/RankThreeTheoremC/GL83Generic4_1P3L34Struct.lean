@@ -7,6 +7,9 @@ import CFSG.LocalAnalysis.RankThreeTheoremC.GL83Generic4_1P3R1Struct4
 import CFSG.LocalAnalysis.RankThreeTheoremC.GL83Generic4_1P3R1P34b
 import CFSG.LocalAnalysis.RankThreeTheoremC.GL83Generic4_1P3R1P34f
 public import CFSG.LocalAnalysis.RankThreeTheoremC.GL83Generic4_1P3L34Basics
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.LocalAnalysis.RankThreeTheoremC.GL83Generic4_1P3R1Struct3
 
 public section
 
@@ -86,7 +89,7 @@ theorem l34_inf_ne_bot {P : Sylow 3 G} {x : G} {J : Subgroup G} (hx1 : x ≠ 1)
     omega
   have hUE : U ≤ E := fun u hu => hΩ u (hUP hu) (hU.2 u hu)
   have hcomm : ∀ a ∈ E, ∀ b ∈ E, a * b = b * a := fun a ha b hb =>
-    p34_comm_of_isMulCommutative hEel.1 ha hb
+    szb_comm_of_isMulComm hEel.1 ha hb
   intro hUJ
   have hUA : U ⊓ A = ⊥ := eq_bot_iff.mpr fun g hg =>
     (Subgroup.mem_bot).mpr (by
@@ -123,7 +126,7 @@ theorem l34_inf_ne_bot {P : Sylow 3 G} {x : G} {J : Subgroup G} (hx1 : x ≠ 1)
   have hu₂E : u₂ ∈ ((A ⊔ zpowers u₁ : Subgroup G) : Set G) := hEeq ▸ hUE hu₂U
   have hAN : A ≤ normalizer ((zpowers u₁ : Subgroup G) : Set G) := fun a ha =>
     Subgroup.centralizer_le_normalizer ((zpowers u₁ : Subgroup G) : Set G) (by
-      rw [p34_centralizer_zpowers u₁]
+      rw [centralizer_zpowers' u₁]
       exact mem_centralizer_singleton_iff.mpr (hAu a ha))
   rw [Subgroup.coe_mul_of_left_le_normalizer_right A (zpowers u₁) hAN] at hu₂E
   obtain ⟨a, ha, v, hv, hav'⟩ := hu₂E
@@ -146,12 +149,6 @@ theorem l34_reducedCentralizer_normal {M : Subgroup G} {x : G} {J : Subgroup G}
   rw [r1s_reducedCentralizerOfJ_eq]
   infer_instance
 
-theorem l34Img_J_eq (x : G) (J : Subgroup G) :
-    l34Img x J J =
-      (r1sBar x J).map (QuotientGroup.mk' (reducedCentralizerOfJ x J).normalCore) := by
-  unfold l34Img l34Hom r1sBar
-  rw [Subgroup.map_map]
-
 theorem l34_phi_injective (hK1 : KFactL34TwoSignalizer) (hK2 : KFactL34Three) {M : Subgroup G}
     {x : G} {J : Subgroup G} (hJ : IsL34Normal M x J) :
     Function.Injective ((QuotientGroup.mk' (reducedCentralizerOfJ x J).normalCore).comp
@@ -171,7 +168,7 @@ theorem l34_phi_injective (hK1 : KFactL34TwoSignalizer) (hK2 : KFactL34Three) {M
 theorem l34_phi_range (x : G) (J : Subgroup G) :
     ((QuotientGroup.mk' (reducedCentralizerOfJ x J).normalCore).comp (r1sBar x J).subtype).range =
       l34Img x J J := by
-  rw [l34Img_J_eq, MonoidHom.range_comp, Subgroup.range_subtype]
+  rw [a6s_img_J_eq, MonoidHom.range_comp, Subgroup.range_subtype]
 
 theorem l34_quot_data (_hS : Setting G) (_hU0 : FullCoreLocal G) (hK1 : KFactL34TwoSignalizer)
     (hK2 : KFactL34Three) (_hp : 3 ∈ rankThreeSigmaA G) {_P : Sylow 3 G} {M : Subgroup G}
@@ -187,7 +184,7 @@ theorem l34_quot_data (_hS : Setting G) (_hU0 : FullCoreLocal G) (hK1 : KFactL34
   have hbot := l34_bar_inf_reducedCentralizer_eq_bot hK1 hK2 hJ
   set q : GenericReduced 3 x →* L34Quot x J := QuotientGroup.mk' D.normalCore with hq
   have hker : q.ker = D := by rw [hq, QuotientGroup.ker_mk', hcore]
-  rw [l34Img_J_eq]
+  rw [a6s_img_J_eq]
   refine ⟨hJbn.map q (QuotientGroup.mk'_surjective _), ?_, ?_⟩
   · rw [eq_bot_iff]
     intro z hz

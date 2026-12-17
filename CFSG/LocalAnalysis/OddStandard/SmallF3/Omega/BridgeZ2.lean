@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.BridgeLowCent
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Transport
 import CFSG.ClassicalInvolution.Balance.Basic
 import CFSG.GroupTheory.LocalCores.Layer.CentralExtension
+import CFSG.Shared.ClassicalInvolution.Balance.Basic
 
 public section
 
@@ -35,13 +36,6 @@ theorem isTwoU43_of_isOmegaCover {Y : Type} [Group Y] (h : IsOmegaCover Y 6 (-1)
 theorem isOmegaCover_iff_isTwoU43 (hS : Asc82SchurU43) {Y : Type} [Group Y] [Finite Y]
     (hY : CFSG.IsQuasisimple Y) : IsOmegaCover Y 6 (-1) ↔ IsTwoU43 Y := by
   exact ⟨isTwoU43_of_isOmegaCover, fun h => hS Y hY h⟩
-
-theorem isQuasisimple_quotient_oddCore {L : Type} [Group L] [Finite L] (hL : CFSG.IsQuasisimple L) :
-    CFSG.IsQuasisimple (L ⧸ oddCore L) := by
-  have h' : CFSG.Open.IsQuasisimple L := ⟨hL.1.commutator_eq_top, hL.2.1⟩
-  have hO : CFSG.oddCore L ≤ Subgroup.center L :=
-    CFSG.ClassicalInvolution.Balance.oddCore_le_center_of_isQuasisimple h'
-  exact (CFSG.LocalCores.quasisimple_central_quotient hL (CFSG.oddCore L) hO).1
 
 theorem isOmegaCover_oddCore_quotient (hS : Asc82SchurU43) {L : Type} [Group L] [Finite L]
     (hL : CFSG.IsQuasisimple L) (h : IsTwoU43 (L ⧸ oddCore L)) :

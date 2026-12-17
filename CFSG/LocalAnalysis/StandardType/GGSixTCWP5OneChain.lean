@@ -10,8 +10,7 @@ public section
 
 namespace CFSG.StandardType.TableCRes
 
-open CFSG.StandardType.KGCentE6 (iform_comm_E6 iform_add_left_E6 iform_smul_left_E6
-  iform_sub_left_E6 iform_right_neg_E6)
+open CFSG.StandardType.KGCentE6 (iform_add_left_E6 iform_sub_left_E6)
 
 open CFSG.Open CFSG.Blueprint.Chevalley CFSG.LieType.Chevalley CFSG.Blueprint
   CFSG.LieType.Steinberg.Adjoint CFSG.LieType.AlgebraicGroups
@@ -218,7 +217,7 @@ theorem not_twistInner_chainSet_pos
         2 * ip5 [5, 4, 3, 2, 1] e3 + ip5 [5, 4, 3, 2, 1] e4 -
         ip5 [5, 4, 3, 2, 1] [5, 4, 3, 2, 1] := by
     rw [hσμ, iform_sub_right_E6]
-    simp only [iform_add_right_E6, iform_smul_right_E6]
+    simp only [iform_add_right_E6, TablePThreeKG.tableZCube_iform_smul_right]
     rw [hif0, hif1, hif2, hif3, hif4, hifc]
   have hnd : ¬ (6 : ℤ) * 6 ∣ iform (tcChainVec [5, 4, 3, 2, 1] δ)
       (σ (tcChainVec [5, 4, 3, 2, 1] δ) - tcChainVec [5, 4, 3, 2, 1] δ) := by

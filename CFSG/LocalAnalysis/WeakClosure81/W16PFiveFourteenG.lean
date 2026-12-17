@@ -73,7 +73,7 @@ theorem Hyp167.quad_of_le_conjSubgroup_M (hX : Hyp167 M V₀ V U S H g X T)
       (conjSubgroup V g).mul_mem hb h1
     simpa [mul_assoc] using h2
   have hcommute : a * (b * e * b⁻¹ * e⁻¹) = (b * e * b⁻¹ * e⁻¹) * a :=
-    B2F.isElemAbelian_comm hAab ha hcomm
+    RankThreeTheoremC.parity_comm hAab ha hcomm
   calc a * (b * e * b⁻¹ * e⁻¹) * a⁻¹
       = (b * e * b⁻¹ * e⁻¹) * a * a⁻¹ := by rw [hcommute]
     _ = b * e * b⁻¹ * e⁻¹ := by group
@@ -107,3 +107,17 @@ theorem Hyp167.inf_centralizer_eq (hX : Hyp167 M V₀ V U S H g X T) {Y : Subgro
 end CFSG.LocalAnalysis.WeakClosure81
 
 end
+
+namespace CFSG.LocalAnalysis.WeakClosure81
+open CFSG.Quasithin
+open Subgroup
+open scoped Pointwise commutatorElement
+variable {G : Type} [Group G] [Finite G] {M : Subgroup G} {V₀ : Subgroup G} {V : Subgroup G} {U : Subgroup G} {S : Subgroup G} {H : Subgroup G} {g : G} {X : Subgroup G} {T : Subgroup G}
+
+public theorem w16pLa_conjSubgroup_le_centralizer_V (h1 : W16One G) (hS : Std15 G)
+    (hX : Hyp167 M V₀ V U S H g X T) :
+    conjSubgroup V g ≤ Subgroup.centralizer (V : Set G) :=
+  (E3.le_wClos (E3.mem_gammaSet_iff.mpr ⟨hX.le_S, g, le_rfl, E3.mQuot_self _⟩)).trans
+    (hX.cex.wClos_le_centralizer h1 hS)
+
+end CFSG.LocalAnalysis.WeakClosure81

@@ -2,6 +2,8 @@ module
 
 public import CFSG.RankThree.PartOne.U5K.Hyp.Lam
 public import CFSG.RankThree.PartOne.U5K.Hyp.SLTwo
+import CFSG.Mathlib.RingTheory.RootsOfUnity.PrimitiveRoots
+import CFSG.Shared.Mathlib.RingTheory.RootsOfUnity.PrimitiveRoots
 
 public noncomputable section
 
@@ -139,7 +141,7 @@ theorem faithful_Sh {p : ℕ} (hp : p.Prime) (hp5 : 5 ≤ p) (hpf : p ∣ 2 ^ f 
       ring
     rw [h1]
     exact Dvd.dvd.mul_right hpf _
-  obtain ⟨ζ, hζ⟩ := exists_primitiveRoot_of_dvd hp hdvdK
+  obtain ⟨ζ, hζ⟩ := S15K.exists_isPrimitiveRoot_of_dvd hp hdvdK
   let ε : BL →* Matrix (Fin 2) (Fin 2) K := (eeHom hK).comp BL.subtype
   let ε' : BL →* Matrix (Fin 2) (Fin 2) K := (ffHom hK).comp BL.subtype
   obtain ⟨a, ha1, haε⟩ := exists_ne_one_ker hp hp2 hζ hcomm hexp hcard ε (fun a => a.1.2.2.2)

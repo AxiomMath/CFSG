@@ -1,6 +1,8 @@
 module
 
 public import CFSG.CGT.Foote82.T66.CaseIIBasic
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Mathlib.FieldTheory.Finiteness
 
 public section
 
@@ -65,15 +67,10 @@ theorem card_range_subOne_conj (g a : GLV V) :
   exact Nat.card_congr ((LinearMap.range (subOne a)).equivMapOfInjective _
     g.injective).toEquiv.symm
 
-theorem card_eq_two_pow_finrank (W : Type*) [AddCommGroup W] [Module (ZMod 2) W] [Finite W] :
-    Nat.card W = 2 ^ Module.finrank (ZMod 2) W := by
-  have : Fintype W := Fintype.ofFinite _
-  rw [Nat.card_eq_fintype_card, Module.card_eq_pow_finrank (K := ZMod 2) (V := W), ZMod.card]
-
 theorem finrank_eq_of_card_eq {W W' : Type*} [AddCommGroup W] [Module (ZMod 2) W] [Finite W]
     [AddCommGroup W'] [Module (ZMod 2) W'] [Finite W'] (h : Nat.card W = Nat.card W') :
     Module.finrank (ZMod 2) W = Module.finrank (ZMod 2) W' := by
-  rw [card_eq_two_pow_finrank, card_eq_two_pow_finrank] at h
+  rw [Quasithin.H.SL3Rep.natCard_eq_two_pow, Quasithin.H.SL3Rep.natCard_eq_two_pow] at h
   exact Nat.pow_right_injective le_rfl h
 
 omit [Finite V] in
@@ -109,10 +106,6 @@ theorem beta_mem_range {ι : Type} [Fintype ι] [DecidableEq ι] {W : Submodule 
     simp
   rw [e, map_sub, show β ⟨a w, haW w hw⟩ = M.mulVec (β ⟨w, hw⟩) from he ⟨w, hw⟩,
     Matrix.mulVecLin_apply, Matrix.sub_mulVec, Matrix.one_mulVec]
-
-theorem zmod2_cases (c : ZMod 2) : c = 0 ∨ c = 1 := by
-  revert c
-  decide
 
 theorem map_smul_pi {A : Type*} [AddCommGroup A] [Module (ZMod 2) A] {ι : Type*}
     (f : A →+ (ι → ZMod 2)) (c : ZMod 2) (x : A) : f (c • x) = fun i => c * f x i := by

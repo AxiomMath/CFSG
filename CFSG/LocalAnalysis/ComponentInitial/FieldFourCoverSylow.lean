@@ -7,6 +7,12 @@ public import CFSG.ThirdParty.QiuzhenCFSG.FeitThompson.Frattini.Core
 public import CFSG.Walter.ReeOrder.JT.Defs
 public import Mathlib.GroupTheory.IsPerfect
 public import Mathlib.GroupTheory.Rank
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Shared.Mathlib.FieldTheory.Finite.Basic_2
+import CFSG.Shared.Mathlib.GroupTheory.Index_4
 
 public noncomputable section
 
@@ -93,9 +99,9 @@ theorem isMaximalElementary_iff (M : Subgroup X) :
   have hHT : ∀ j : Fin 2, (projRad k j).comap π ≤ (projUnip k).comap π := fun j =>
     Subgroup.comap_mono (projRad_le_projUnip j)
   have hHel : ∀ j : Fin 2, CFSG.IsElementaryAbelian 2 ((projRad k j).comap π) := fun j =>
-    isElementaryAbelian_of_sq_eq_one (comap_projRad_sq_eq_one hk hπ hCZ hC j)
+    GorensteinLyons.SteinbergCH.isElementaryAbelian_of_forall_sq_eq_one (comap_projRad_sq_eq_one hk hπ hCZ hC j)
   have hcard : ∀ j : Fin 2, Nat.card ((projRad k j).comap π) = 16 * Nat.card π.ker := fun j => by
-    rw [card_comap_of_surjective hπ, card_projRad, hk]
+    rw [FeitThompson.natCard_comap_of_surjective hπ, card_projRad, hk]
   constructor
   · rintro ⟨hMT, hM, hmax⟩
     rcases le_or_le_of_isElementaryAbelian hk hπ hCZ hC hMT hM with h | h
@@ -131,7 +137,7 @@ theorem inf_centralizer_eq (i : Fin 2) {x : X} (hx : x ∈ (projRad k i).comap �
     have h := mem_projRad_of_commute i hx hxZ hyT (by rw [← map_mul, ← map_mul, hyx])
     exact h
   · rw [mem_centralizer_singleton_iff]
-    exact commute_of_sq_eq_one (comap_projRad_sq_eq_one hk hπ hCZ hC i) hy hx
+    exact ComponentClassification.FooteLit.commute_of_sq_eq_one (comap_projRad_sq_eq_one hk hπ hCZ hC i) hy hx
 
 theorem card_involutions :
     Nat.card {x : X // x ∈ (projUnip k).comap π ∧ orderOf x = 2} = 28 * Nat.card π.ker - 1 := by
@@ -152,12 +158,12 @@ theorem card_involutions :
       have hxT : x ∈ (projUnip k).comap π := h.elim (fun h => hHT 0 h) fun h => hHT 1 h
       exact ⟨hxT, (sq_eq_one_iff_mem_comap_projRad hk hπ hCZ hC hxT).2 h, h1⟩
   have hcard : ∀ j : Fin 2, Nat.card ((projRad k j).comap π) = 16 * Nat.card π.ker := fun j => by
-    rw [card_comap_of_surjective hπ, card_projRad, hk]
+    rw [FeitThompson.natCard_comap_of_surjective hπ, card_projRad, hk]
   have hinter : ((projRad k 0).comap π : Set X) ∩ ((projRad k 1).comap π : Set X) =
       ((projCenterW k).comap π : Set X) := by
     rw [← Subgroup.coe_inf, ← Subgroup.comap_inf, projRad_inf_eq]
   have hZ : Nat.card ((projCenterW k).comap π) = 4 * Nat.card π.ker := by
-    rw [card_comap_of_surjective hπ, card_projCenterW, hk]
+    rw [FeitThompson.natCard_comap_of_surjective hπ, card_projCenterW, hk]
   have hunion := Set.ncard_union_add_ncard_inter ((projRad k 0).comap π : Set X)
     ((projRad k 1).comap π : Set X)
   rw [hinter, Nat.card_coe_set_eq ((projRad k 0).comap π : Set X) |>.symm,
@@ -276,7 +282,7 @@ theorem norm_package {R : Subgroup (projectiveSL 3 k)} (hRU : R ≤ projUnip k)
     exact (mem_normalizer_iff.1 (hJV hj') v).1 hv
   have hjV := hJV' j hjJ
   have hVc : ∀ a ∈ R.comap π, ∀ b ∈ R.comap π, a * b = b * a := fun a ha b hb =>
-    commute_of_sq_eq_one hV2 ha hb
+    ComponentClassification.FooteLit.commute_of_sq_eq_one hV2 ha hb
   have hCV : π.ker ≤ R.comap π := π.ker_le_comap R
   have hCZ' : ∀ c ∈ π.ker, ∀ g : X, g * c = c * g := fun c hc g => mem_center_iff.1 (hCZ hc) g
   have hfix : ∀ v ∈ R.comap π, MulAut.conj j v = v → v ∈ π.ker := by
@@ -310,16 +316,6 @@ theorem norm_package {R : Subgroup (projectiveSL 3 k)} (hRU : R ≤ projUnip k)
     change π (v * normOp j v) = π v
     rw [map_mul, MonoidHom.mem_ker.1 hN, mul_one]
   exact ⟨MulEquiv.ofBijective f ⟨hfinj, hfsurj⟩, fun x => rfl⟩
-
-omit [Finite k] [Finite X] hk hπ hCZ hC in
-theorem inf_normalizer_le_normalizer_inf (A B : Subgroup X) :
-    normalizer (A : Set X) ⊓ normalizer (B : Set X) ≤
-      normalizer ((A ⊓ B : Subgroup X) : Set X) := by
-  intro g hg
-  obtain ⟨hA, hB⟩ := Subgroup.mem_inf.1 hg
-  rw [mem_normalizer_iff] at hA hB ⊢
-  intro h
-  rw [Subgroup.mem_inf, Subgroup.mem_inf, hA, hB]
 
 theorem sylow_geometry_two (σ₁ : SL2 k →* X) (hσ₁ : ∀ B, π (σ₁ B) = leviProj k 0 B) :
     let T := (projUnip k).comap π
@@ -379,16 +375,16 @@ theorem sylow_geometry_two (σ₁ : SL2 k →* X) (hσ₁ : ∀ B, π (σ₁ B) 
     · exact h.trans inf_le_right
   have hJZ : J ≤ normalizer (Z : Set X) := by
     rw [hZeq]
-    exact (le_inf (hJH 0) (hJH 1)).trans (inf_normalizer_le_normalizer_inf _ _)
+    exact (le_inf (hJH 0) (hJH 1)).trans (normalizer_inf_le_inf _ _)
   obtain ⟨t, ht0, ht1⟩ := exists_ne_zero_ne_one_of_card hk
   set ω : kˣ := Units.mk0 t ht0 with hω
   have hω1 : ω ≠ 1 := fun h => ht1 (by rw [← Units.val_mk0 ht0, ← hω, h, Units.val_one])
   have hω3 : ω ^ 3 = 1 := Units.ext (by
     rw [Units.val_pow_eq_pow_val, hω, Units.val_mk0, Units.val_one]
-    exact pow_three_eq_one_of_card hk ht0)
+    exact StandardType.QTwoFrameTorus.frame_pow_three_eq_one hk ht0)
   set j := σ₁ (HSL ω) with hj
   have hj3 : j ^ 3 = 1 := by
-    rw [hj, ← map_pow, pow_three', HSL_mul, HSL_mul, ← pow_three', hω3, HSL_one, map_one]
+    rw [hj, ← map_pow, pow_three', RankThree.PartOne.HSL_mul_HSL', RankThree.PartOne.HSL_mul_HSL', ← pow_three', hω3, LieType.Chevalley.HSL_one, map_one]
   have hjJ : j ∈ J := ⟨HSL ω, ⟨ω, rfl⟩, rfl⟩
   have hJc : ∀ j' ∈ J, j' * j = j * j' := by
     rintro _ ⟨B, hB, rfl⟩
@@ -411,12 +407,12 @@ theorem sylow_geometry_two (σ₁ : SL2 k →* X) (hσ₁ : ∀ B, π (σ₁ B) 
   have hZ₀sq : ∀ x ∈ Z₀, x ^ 2 = 1 := fun x hx => hZsq x ((pkgZ.1 x).1 hx).1
   have hNTZ : normalizer (T : Set X) ≤ normalizer (Z : Set X) := by
     rw [hZeq, hNTeq]
-    exact inf_normalizer_le_normalizer_inf _ _
+    exact normalizer_inf_le_inf _ _
   refine ⟨hJcard, hNTeq, hsup, hinf, ?_, hJH, hJZ, hNTZ, fun i => (pkg i).2.2.2, pkgZ.2.2.2,
     fun i => ⟨(pkg i).2.1, disjoint_iff.2 (pkg i).2.2.1, hCcent _⟩,
     ⟨pkgZ.2.1, disjoint_iff.2 pkgZ.2.2.1, hCcent _⟩, ?_, fun i => ?_,
-    isElementaryAbelian_of_sq_eq_one hZ₀sq, ?_, ?_, ?_⟩
-  · rw [hcardN, card_comap_of_surjective hπ, card_projUnip, hk, card_sl2Torus, hk]
+    GorensteinLyons.SteinbergCH.isElementaryAbelian_of_forall_sq_eq_one hZ₀sq, ?_, ?_, ?_⟩
+  · rw [hcardN, FeitThompson.natCard_comap_of_surjective hπ, card_projUnip, hk, card_sl2Torus, hk]
     ring
   · ext x
     rw [Subgroup.mem_inf, (pkg 0).1, (pkg 1).1, pkgZ.1]
@@ -424,7 +420,7 @@ theorem sylow_geometry_two (σ₁ : SL2 k →* X) (hσ₁ : ∀ B, π (σ₁ B) 
     rw [hZeq, Subgroup.mem_inf]
     tauto
   · obtain ⟨e, -⟩ := (pkg i).2.2.2
-    refine ⟨isElementaryAbelian_of_sq_eq_one (hKsq i), ?_⟩
+    refine ⟨GorensteinLyons.SteinbergCH.isElementaryAbelian_of_forall_sq_eq_one (hKsq i), ?_⟩
     rw [Nat.card_congr e.toEquiv, card_projRad, hk]
   · obtain ⟨e, -⟩ := pkgZ.2.2.2
     rw [Nat.card_congr e.toEquiv, card_projCenterW, hk]
@@ -575,8 +571,8 @@ theorem sylow_geometry_three_a [Group.IsPerfect X] :
       exact hy
     obtain ⟨a, ha, b, hb, rfl⟩ := hx'
     obtain ⟨c, hc, d, hd, rfl⟩ := hy'
-    rw [commutatorElement_mul_mul_eq (commute_of_sq_eq_one (hHsq 0) ha hc)
-      (commute_of_sq_eq_one (hHsq 1) hb hd) (hcent _ (hHT 1 hb) _ (hHT 0 hc) _ (hHT 0 ha))
+    rw [commutatorElement_mul_mul_eq (ComponentClassification.FooteLit.commute_of_sq_eq_one (hHsq 0) ha hc)
+      (ComponentClassification.FooteLit.commute_of_sq_eq_one (hHsq 1) hb hd) (hcent _ (hHT 1 hb) _ (hHT 0 hc) _ (hHT 0 ha))
       (hcent _ (hHT 0 ha) _ (hHT 1 hd) _ (hHT 0 hc))]
     refine mul_mem ?_ (Subgroup.commutator_mem_commutator ha hd)
     rw [Subgroup.commutator_comm]
@@ -692,7 +688,7 @@ theorem sylow_geometry_three_b [Group.IsPerfect X] (σ₁ : SL2 k →* X)
       · exact comap_projUnip_commutator_mem hx₂T hy₁T
       · exact comap_projUnip_commutator_mem hx₂T hy₂T
     have h := card_closure_le_two_pow S
-      (fun a ha b hb => commute_of_sq_eq_one hZsq (hSZ a ha) (hSZ b hb))
+      (fun a ha b hb => ComponentClassification.FooteLit.commute_of_sq_eq_one hZsq (hSZ a ha) (hSZ b hb))
       (fun a ha => hZsq a (hSZ a ha))
     have hS : (S : Set X) = {⁅x₁, y₁⁆, ⁅x₁, y₂⁆, ⁅x₂, y₁⁆, ⁅x₂, y₂⁆} := by
       simp only [S, Finset.coe_insert, Finset.coe_singleton]

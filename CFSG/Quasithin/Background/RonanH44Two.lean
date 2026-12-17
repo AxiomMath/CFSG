@@ -37,7 +37,7 @@ theorem rhoT_trGL_fix_of_entries (hK : Nat.card K = (2 ^ n) ^ 2) {c : K} (hc : b
 theorem mem_fixV_rTr (hK : Nat.card K = (2 ^ n) ^ 2) {X : HMod n K} :
     X ∈ fixV (Subgroup.zpowers (rTr hK)) ↔
       mat X 2 1 = 0 ∧ mat X 2 2 = 0 ∧ mat X 1 2 = 0 ∧ bar n (mat X 0 2) = mat X 0 2 := by
-  rw [mem_fixV_zpowers_iff]
+  rw [mem_fixV_zpowers_iff_apply]
   constructor
   · intro h
     exact fix_trGL_entries hK h
@@ -89,7 +89,7 @@ theorem eq_trGL_of_cent (hn : 1 ≤ n) (hK : Nat.card K = (2 ^ n) ^ 2)
     transvection02_mem_Q2 1
   have hblk : ∀ X ∈ blkW n K, X ∈ fixV (Subgroup.zpowers (rTr hK)) := by
     intro X hX
-    rw [mem_fixV_zpowers_iff]
+    rw [mem_fixV_zpowers_iff_apply]
     have := blkW_le_fixV hQ hK hX
     rw [rho_transvection] at this
     exact this
@@ -106,7 +106,7 @@ theorem eq_trGL_of_cent (hn : 1 ≤ n) (hK : Nat.card K = (2 ^ n) ^ 2)
     (fun c => hpt _ (by simp)) (hpt _ (by simp))
   subst hxD
   have h2 : rhoT hK D (e02s n) = e02s n :=
-    hfix _ (mem_fixV_zpowers_iff.2 (fix_trGL02 hK).2.2.2)
+    hfix _ (mem_fixV_zpowers_iff_apply.2 (fix_trGL02 hK).2.2.2)
   obtain ⟨c, hc, hD⟩ := eq_root_of_fix hK (y := D) (hpt _ (by simp)) (hpt _ (by simp))
     (hpt _ (by simp)) h2
   exact ⟨c, hc, hD⟩

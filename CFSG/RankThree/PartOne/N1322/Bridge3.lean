@@ -119,7 +119,7 @@ theorem bridge (hGA : CFSG.Open.GriessAllModelsStatement)
         obtain ⟨t, ht, rfl⟩ := hg
         refine ⟨φ * t * φ⁻¹, coordGL_conj_mem hφ ht, ?_⟩
         rw [map_mul, map_mul, map_inv]
-      Lle := Subgroup.map_mono (torusImage_le_reflectionGroup hF12)
+      Lle := Subgroup.map_mono (K1320.torusImage_le_reflectionGroup hF12)
       Lgen := map_closure_inter f hF12
       Ldih := ⟨(Subgroup.equivMapOfInjective (torusImage E L) (LinAlg.coordGL f) hinj).symm.trans
         e'⟩
@@ -151,7 +151,7 @@ theorem bridge (hGA : CFSG.Open.GriessAllModelsStatement)
         · right
           intro H hHX e7 hD hD'
           obtain ⟨D⟩ := NF7J.exists_datum f
-            (fun x y => Subtype.ext (Torsion37.mul_comm_of_isElementaryAbelian hel x.2 y.2)) H hHX e7
+            (fun x y => Subtype.ext (Quasithin.SteinbergBT.commute_of_isElementaryAbelian hel x.2 y.2)) H hHX e7
             hD hD'
           exact NF7J.nf7j_false_of_pair hGA hPairJ h12 hF12 hF13 hT hEA hL (hr7 ▸ hmodel) D
         · left

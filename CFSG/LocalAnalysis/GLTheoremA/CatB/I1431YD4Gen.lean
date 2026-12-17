@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.GLTheoremA.CatB.U4InnSp8c
+import CFSG.Mathlib.GroupTheory.IsSubnormal
 
 public section
 
@@ -131,20 +132,6 @@ theorem dvd_card_sup_zpowers {Om : Type} [Group Om] [Finite Om] {L : Subgroup Om
     obtain ⟨c, hc⟩ := h9
     rw [hc]
     exact ⟨c, by ring⟩
-
-theorem isPerfect_of_simple {S : Type} [Group S] [IsSimpleGroup S] (h : ¬ (Nat.card S).Prime) :
-    Group.IsPerfect S := by
-  have hnc : ¬ ∀ a b : S, a * b = b * a := U4Sp8.not_comm_of_simple_of_card h
-  rw [Group.isPerfect_def]
-  rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal (commutator S) with h0 | h1
-  · exfalso
-    apply hnc
-    intro a b
-    have : ⁅a, b⁆ ∈ commutator S := Subgroup.commutator_mem_commutator (Subgroup.mem_top a)
-      (Subgroup.mem_top b)
-    rw [h0, Subgroup.mem_bot, commutatorElement_eq_one_iff_mul_comm] at this
-    exact this
-  · exact h1
 
 theorem exists_perfect_sub {G S : Type} [Group G] [Finite G] [Group S] [Group.IsPerfect S]
     {A₀ : Subgroup G} (f : ↥A₀ →* S) (hf : Function.Surjective f) :

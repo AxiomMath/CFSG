@@ -19,6 +19,7 @@ public import CFSG.LocalAnalysis.StandardType.GGTBTorRelA5Holds
 public import CFSG.LocalAnalysis.StandardType.GGForkJrPumpLattice
 public import CFSG.LocalAnalysis.StandardType.GGPZWeylB
 public import CFSG.LocalAnalysis.StandardType.GGTBTorDatum
+import CFSG.Mathlib.Algebra.Ring.Parity
 
 public section
 
@@ -68,8 +69,8 @@ theorem GGResHyp.relativeA5_card_automizer
   have hm : Odd (ggTorMpm p lab) := by
     unfold ggTorMpm
     split_ifs
-    · exact ggHLT_odd_two_pow_sub_one hΛ.1
-    · exact ggHLT_odd_two_pow_add_one hΛ.1
+    · exact odd_two_pow_sub_one' hΛ.1
+    · exact odd_two_pow_add_one_of_pos hΛ.1
   have hpm : p ∣ ggTorMpm p lab := by
     unfold ggTorMpm
     split_ifs with hsub

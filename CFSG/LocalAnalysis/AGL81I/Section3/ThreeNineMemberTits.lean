@@ -2,29 +2,12 @@ module
 
 public import CFSG.LocalAnalysis.AGL81I.Section3.ThreeNineFiveSteps
 public import CFSG.LocalAnalysis.StandardType.TitsFiveOvergroup
+import CFSG.Mathlib.GroupTheory.Sylow
+import Certificates.Kernel.TitsOver.Five.Glue
 
 public section
 
 namespace CFSG.LocalAnalysis.AGL81I.Section3
-
-theorem index_modEq_one_of_normalizer_le {G : Type*} [Group G] [Finite G] {p : ℕ}
-    [Fact p.Prime] (P : Sylow p G) {Y : Subgroup G}
-    (hN : Subgroup.normalizer ((P : Subgroup G) : Set G) ≤ Y) : Y.index ≡ 1 [MOD p] := by
-  have hPY : (P : Subgroup G) ≤ Y := Subgroup.le_normalizer.trans hN
-  have hG : (Subgroup.normalizer ((P : Subgroup G) : Set G)).index ≡ 1 [MOD p] := by
-    have h := card_sylow_modEq_one (p := p) (G := G)
-    rw [Sylow.card_eq_index_normalizer P] at h
-    exact h
-  have hY : (Subgroup.normalizer
-      (((P : Subgroup G).subgroupOf Y : Subgroup Y) : Set Y)).index ≡ 1 [MOD p] := by
-    have h := card_sylow_modEq_one (p := p) (G := Y)
-    rw [Sylow.card_eq_index_normalizer (P.subtype hPY)] at h
-    exact h
-  rw [← Subgroup.subgroupOf_normalizer_eq hPY] at hY
-  have hmul := Subgroup.relIndex_mul_index hN
-  rw [← hmul] at hG
-  have h1 := (hY.mul_right Y.index).symm.trans hG
-  simpa using h1
 
 section Tits
 
@@ -71,7 +54,7 @@ theorem tits_card_of_index
     {Y : Subgroup ↥titsD} (hY : Y ≠ ⊤) (h5 : ¬ 5 ∣ Y.index) :
     Nat.card Y ∣ 1200 ∨ Nat.card Y = 7800 := by
   have : Fact (Nat.Prime 5) := ⟨Nat.prime_five⟩
-  have hc : titsFiveCheck () = true := Certificates.certificate465004
+  have hc : titsFiveCheck () = true := CertificateChecks.KernelTitsOver.Five.titsFive_check
   obtain ⟨hpair, -, -, -⟩ := titsFiveCheck_parts hc
   obtain ⟨hInv, hP, -, -, -, -, -, -⟩ := pairCheck_parts hpair
   have hS := sound_pairData hInv

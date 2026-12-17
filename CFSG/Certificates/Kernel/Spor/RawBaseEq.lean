@@ -59,8 +59,8 @@ theorem groupN {n w kS kO nb BP NS CH : ℕ} {PS PSI LR TR TRI : ℕ → ℕ} {D
       PackFld.allN_of_forall fun i hi => Nat.blt_eq.mpr (hXr i hi)
     have hsA := siftK_sound hb hp hl rfl hr h
     obtain ⟨γ, hγ⟩ := rep_of_siftA hF base.size 0 (by simp) _
-      (fun i hi => by rw [Raw.Orb.unpack_get hi]; exact hXr i hi) hsA
-    refine ⟨γ, ?_, fun z => by rw [← Raw.Orb.unpack_get z.2]; exact hγ z⟩
+      (fun i hi => by rw [SporSch.unpack_getT hi]; exact hXr i hi) hsA
+    refine ⟨γ, ?_, fun z => by rw [← SporSch.unpack_getT z.2]; exact hγ z⟩
     rw [hGH]
     exact CFSG.KC.U6Sec3.ProdPf.mem_of_sift hF (Nat.zero_le _) hγ hsA
 

@@ -5,6 +5,7 @@ public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Lin2.In2411L34Proof
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.External.Huppert.XI.theorem_3_6
 public import CFSG.Sporadic.Mathieu.M11
 public import CFSG.Sporadic.Mathieu.M23
+import CFSG.Mathlib.GroupTheory.IsPerfect
 
 public section
 
@@ -18,63 +19,23 @@ section Generic
 
 variable {K : Type*} [Group K] [Finite K]
 
-theorem pCore_two_le_center [Group.IsPerfect K] (hs : IsSimpleGroup (K ⧸ Subgroup.center K)) :
-    CFSG.pCore 2 K ≤ Subgroup.center K := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have hN : (CFSG.pCore 2 K).Normal := CFSG.pCore_normal
-  have hmap : ((CFSG.pCore 2 K).map (QuotientGroup.mk' (Subgroup.center K))).Normal :=
-    Subgroup.Normal.map hN _ (QuotientGroup.mk'_surjective _)
-  rcases hs.eq_bot_or_eq_top_of_normal
-      ((CFSG.pCore 2 K).map (QuotientGroup.mk' (Subgroup.center K))) with h | h
-  · intro n hn
-    have h1 : QuotientGroup.mk' (Subgroup.center K) n ∈
-        (CFSG.pCore 2 K).map (QuotientGroup.mk' (Subgroup.center K)) := ⟨n, hn, rfl⟩
-    rw [h, Subgroup.mem_bot] at h1
-    exact (QuotientGroup.eq_one_iff n).1 h1
-  · exfalso
-    have h2 : IsPGroup 2 ((CFSG.pCore 2 K).map (QuotientGroup.mk' (Subgroup.center K))) :=
-      (CFSG.pCore_isPGroup (p := 2) (G := K)).map _
-    rw [h] at h2
-    have h3 : IsPGroup 2 (K ⧸ Subgroup.center K) := h2.of_equiv Subgroup.topEquiv
-    have h4 : Group.IsNilpotent (K ⧸ Subgroup.center K) := h3.isNilpotent
-    have := hs.toNontrivial
-    exact Group.IsPerfect.not_isNilpotent (K ⧸ Subgroup.center K) h4
-
 end Generic
 
 section Quasisimple
 
 variable {G : Type} [Group G] [Finite G]
 
-omit [Finite G] in
-theorem pCoreOf_eq_bot_of_pCore_eq_bot {K : Subgroup G} (h : CFSG.pCore 2 ↥K = ⊥) :
-    pCoreOf 2 K = ⊥ := by
-  unfold pCoreOf
-  rw [h, Subgroup.map_bot]
-
-theorem center_eq_bot_of_simple {K : Type*} [Group K] [Group.IsPerfect K] (hs : IsSimpleGroup K) :
-    Subgroup.center K = ⊥ := by
-  rcases hs.eq_bot_or_eq_top_of_normal (Subgroup.center K) with h | h
-  · exact h
-  · exfalso
-    have := hs.toNontrivial
-    have hc : IsMulCommutative K := by
-      refine ⟨⟨fun a b => ?_⟩⟩
-      have ha : a ∈ Subgroup.center K := by rw [h]; trivial
-      exact (Subgroup.mem_center_iff.1 ha b).symm
-    exact Group.IsPerfect.not_isMulCommutative (G := K) hc
-
 theorem pCoreOf_eq_bot_of_simple {K : Subgroup G} (hq : CFSG.IsQuasisimple ↥K)
     (hs : IsSimpleGroup ↥K) : pCoreOf 2 K = ⊥ := by
   have : Group.IsPerfect ↥K := hq.1
-  have h1 := pCore_two_le_center hq.2.1
-  rw [center_eq_bot_of_simple hs] at h1
-  exact pCoreOf_eq_bot_of_pCore_eq_bot (le_bot_iff.1 h1)
+  have h1 := L239.pCore_two_le_center hq.2.1
+  rw [center_eq_bot_of_perfect_simple hs] at h1
+  exact H13.Ch4.E443.pCoreOf_eq_bot_of_pCore (le_bot_iff.1 h1)
 
 theorem pCoreOf_eq_bot_of_card_center {K : Subgroup G} (hq : CFSG.IsQuasisimple ↥K)
     (hc : Nat.card (Subgroup.center ↥K) = 3) : pCoreOf 2 K = ⊥ := by
   have : Group.IsPerfect ↥K := hq.1
-  have h1 := pCore_two_le_center hq.2.1
+  have h1 := L239.pCore_two_le_center hq.2.1
   have h2 : Nat.card (CFSG.pCore 2 ↥K) ∣ 3 := hc ▸ Subgroup.card_dvd_of_le h1
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   obtain ⟨k, hk⟩ := IsPGroup.iff_card.1 (CFSG.pCore_isPGroup (p := 2) (G := ↥K))
@@ -87,7 +48,7 @@ theorem pCoreOf_eq_bot_of_card_center {K : Subgroup G} (hq : CFSG.IsQuasisimple 
       · simp at h
       · rw [Nat.pow_succ] at h
         omega
-  exact pCoreOf_eq_bot_of_pCore_eq_bot (Subgroup.eq_bot_of_card_eq _ h3)
+  exact H13.Ch4.E443.pCoreOf_eq_bot_of_pCore (Subgroup.eq_bot_of_card_eq _ h3)
 
 end Quasisimple
 

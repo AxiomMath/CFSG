@@ -15,8 +15,6 @@ namespace CertificateChecks.KernelSporSch.M23FourK
 open CFSG.KC.Enum CFSG.KS CFSG.KS.Raw CFSG.KS.Prim CFSG.KS.PEnum CFSG.KS.MulH
 open CFSG.KS.SporSch.MOC CFSG.KS.SporSch.FourK CertificateChecks.KernelSporSch
 
-theorem sz : szOK 23 5 = true := by quickRfl
-
 theorem idc : canonK 23 5 (mask 5) (23 * 5) (pidn 23 5) = true := by quickRfl
 
 theorem kid : CFSG.KS.Prim.idK 23 5 (mask 5) = true := by quickRfl

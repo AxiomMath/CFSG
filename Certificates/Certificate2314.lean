@@ -25,9 +25,4 @@ namespace Certificates
 
 open CertificateChecks
 
-open CFSG CFSG.Sporadic CFSG.Sporadic.ThSchreier CFSG.Sporadic.Th CFSG.Sporadic.Th.Max3 in
-open CFSG.Certificates Equiv Equiv.Perm Matrix in
-theorem certificate2314 : posWord8 B1enc B2enc dtWord = dtCols := by
-  exact CertificateChecks.Batch2314.dtCols_eq_0
-
 end Certificates

@@ -5,6 +5,8 @@ public import CFSG.CharacterTheory.Semidihedral.Principal.SectionIntegralColumns
 public import CFSG.CharacterTheory.Semidihedral.Principal.SectionPrincipalTransport
 public import CFSG.CharacterTheory.TwoRankLowerBound.CharacterBasisDegreeSum
 public import CFSG.CharacterTheory.Semidihedral.Principal.GL2ColumnsSupport
+import CFSG.Shared.CharacterTheory.Blocks.CharacterCriterion
+import CFSG.Shared.CharacterTheory.TwoRankLowerBound.NormalComplementBlock
 
 public section
 
@@ -20,23 +22,18 @@ theorem card_sylow_two_of_card_eq_5616 {G : Type*} [Group G] [Finite G]
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   have h : Nat.factorization 5616 2 = 4 := by
     have h' : (5616 : ℕ) = 2 ^ 4 * 351 := by norm_num
-    rw [h', Nat.factorization_mul (by norm_num) (by norm_num), Finsupp.add_apply,
+    rw [h', Nat.factorization_mul (by norm_num) (by norm_num), add_apply,
       Nat.Prime.factorization_pow Nat.prime_two, Finsupp.single_eq_same,
       Nat.factorization_eq_zero_of_not_dvd (by norm_num)]
   rw [S.card_eq_multiplicity, hG, h]
   norm_num
-
-theorem label_character_one {G : Type} [Group G] [Fintype G]
-    (basis : FiniteIrreducibleCharacterBasis G) (l : basis.index) :
-    (basis.representation l).character 1 = (Module.finrank ℂ (basis.representation l).vector : ℂ) :=
-  by simp [FiniteComplexRepresentation.character, Representation.char_one]
 
 theorem card_dvd_degree_of_vanishing {G : Type} [Group G] [Fintype G]
     (basis : FiniteIrreducibleCharacterBasis G) (l : basis.index) (S : Subgroup G)
     (hvan : ∀ s ∈ S, s ≠ 1 → (basis.representation l).character s = 0) :
     ∃ m : ℕ, Module.finrank ℂ (basis.representation l).vector = Nat.card S * m := by
   obtain ⟨localBasis⟩ := finiteIrreducibleCharacterBasis_exists (G := S)
-  obtain ⟨θ, hθ⟩ := finiteIrreducibleCharacterBasis_exists_principal_label localBasis
+  obtain ⟨θ, hθ⟩ := FiveKernel.exists_principal_label localBasis
   obtain ⟨m, hm⟩ := restriction_pairing_nat basis localBasis l θ
   refine ⟨m, ?_⟩
   rw [characterPairing, hθ] at hm
@@ -47,7 +44,7 @@ theorem card_dvd_degree_of_vanishing {G : Type} [Group G] [Fintype G]
     · intro h _ hh
       rw [hvan h h.2 (fun h1 => hh (Subtype.ext h1)), zero_mul]
     · simp
-  rw [hsum, label_character_one] at hm
+  rw [hsum, GH74.GLS.Stage4.Q3n.character_one_eq_finrank'] at hm
   have hcard : (Nat.card S : ℂ) ≠ 0 := Nat.cast_ne_zero.mpr Nat.card_pos.ne'
   have hc : (Module.finrank ℂ (basis.representation l).vector : ℂ) = (Nat.card S * m : ℕ) := by
     push_cast
@@ -63,7 +60,7 @@ theorem irreducibles_toFinset_eq_image {G : Type} [Group G] [Fintype G]
   rw [Set.Finite.mem_toFinset, Finset.mem_image]
   constructor
   · intro hχ
-    obtain ⟨l, hl⟩ := exists_label_of_mem_blocksIrr basis hχ
+    obtain ⟨l, hl⟩ := Walter.WardLocal.mem_range_basis basis hχ
     exact ⟨l, Finset.mem_univ _, hl⟩
   · rintro ⟨l, -, rfl⟩
     exact label_mem_blocksIrr basis l
@@ -90,8 +87,8 @@ theorem seven_character_sylow_support_degree_profile {G : Type} [Group G] [Finty
   have hcirr : ∀ k, c k ∈ CFSG.BlocksIrr G := by
     intro k
     fin_cases k
-    exacts [principal_mem_blocksIrr G, χ₁.2, χ₂.2, χ₃.2, χ₄.2, χ₅.2, χ₆.2, χ₇.2]
-  choose lab hlab using fun k => exists_label_of_mem_blocksIrr basis (hcirr k)
+    exacts [DirectProduct.one_mem_blocksIrr G, χ₁.2, χ₂.2, χ₃.2, χ₄.2, χ₅.2, χ₆.2, χ₇.2]
+  choose lab hlab using fun k => Walter.WardLocal.mem_range_basis basis (hcirr k)
   have hlabinj : Function.Injective lab := fun i j h => hcinj (by rw [← hlab i, ← hlab j, h])
   let d : Fin 8 → ℕ := ![1, 26, 27, 26, 26, 39, 12, 13]
   have hcdeg : ∀ k, c k 1 = d k := by
@@ -110,7 +107,7 @@ theorem seven_character_sylow_support_degree_profile {G : Type} [Group G] [Finty
   have hlabdeg : ∀ k, Module.finrank ℂ (basis.representation (lab k)).vector = d k := by
     intro k
     have h := hcdeg k
-    rw [← hlab k, label_character_one] at h
+    rw [← hlab k, GH74.GLS.Stage4.Q3n.character_one_eq_finrank'] at h
     exact_mod_cast h
   let T : Finset basis.index := Finset.univ.map ⟨lab, hlabinj⟩
   let R : Finset basis.index := Finset.univ \ T
@@ -182,11 +179,11 @@ theorem seven_character_sylow_support_degree_profile {G : Type} [Group G] [Finty
     · exact Or.inr (Finset.mem_sdiff.mpr ⟨Finset.mem_univ _, hl⟩)
   have hdegcases : ∀ ψ ∈ CFSG.BlocksIrr G, (∃ k, ψ = c k) ∨ ψ 1 = 16 := by
     intro ψ hψ
-    obtain ⟨l, rfl⟩ := exists_label_of_mem_blocksIrr basis hψ
+    obtain ⟨l, rfl⟩ := Walter.WardLocal.mem_range_basis basis hψ
     rcases hlabelcases l with ⟨k, rfl⟩ | hl
     · exact Or.inl ⟨k, hlab k⟩
     · right
-      rw [label_character_one, hR16 l hl]
+      rw [GH74.GLS.Stage4.Q3n.character_one_eq_finrank', hR16 l hl]
       norm_num
   refine ⟨?_, hclasses, ?_, ?_, ?_⟩
   ·
@@ -224,7 +221,7 @@ theorem seven_character_sylow_support_degree_profile {G : Type} [Group G] [Finty
           (basis.representation l).character) l = ((16 : ℕ) : ℂ) := by
         intro l hl
         simp only [Function.comp_apply]
-        rw [label_character_one, hR16 l hl]
+        rw [GH74.GLS.Stage4.Q3n.character_one_eq_finrank', hR16 l hl]
       rw [Multiset.map_congr rfl hc, Multiset.map_const', Finset.card_val, hRcard]
     rw [hTval, hRval, ← Multiset.map_add]
     have hnat : ({1, 26, 27, 26, 26, 39, 12, 13} : Multiset ℕ) + Multiset.replicate 4 16 =

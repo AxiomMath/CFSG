@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec5S888R1a
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec5S888PH1
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -10,39 +11,6 @@ open Subgroup
 namespace CFSG.OddStandard.SmallF3.Omega
 
 variable {G : Type} [Group G] {z : G} {K : Fin 4 → Subgroup G}
-
-private theorem s888r1b_card_sup_mul_card_inf_of_commute {H : Type*} [Group H]
-    (L R : Subgroup H) (hc : ∀ x ∈ L, ∀ y ∈ R, x * y = y * x) :
-    Nat.card (L ⊔ R : Subgroup H) * Nat.card (L ⊓ R : Subgroup H) =
-      Nat.card L * Nat.card R := by
-  let μ : L × R →* H := MonoidHom.noncommCoprod L.subtype R.subtype fun x y => hc x x.2 y y.2
-  have hμ : ∀ x : L × R, μ x = (x.1 : H) * x.2 := fun _ => rfl
-  have hrange : μ.range = L ⊔ R := by
-    apply le_antisymm
-    · rintro _ ⟨x, rfl⟩
-      rw [hμ]
-      exact mul_mem (Subgroup.mem_sup_left x.1.2) (Subgroup.mem_sup_right x.2.2)
-    · refine sup_le (fun l hl => ⟨(⟨l, hl⟩, 1), by rw [hμ]; simp⟩)
-        (fun r hr => ⟨(1, ⟨r, hr⟩), by rw [hμ]; simp⟩)
-  have hker : Nat.card μ.ker = Nat.card (L ⊓ R : Subgroup H) := by
-    refine Nat.card_congr
-      { toFun := fun x => ⟨(x.1.1 : H), x.1.1.2, ?_⟩
-        invFun := fun z => ⟨(⟨z, z.2.1⟩, ⟨(z : H)⁻¹, inv_mem z.2.2⟩), ?_⟩
-        left_inv := fun x => ?_
-        right_inv := fun z => rfl }
-    · have h := x.2
-      rw [MonoidHom.mem_ker, hμ, mul_eq_one_iff_eq_inv] at h
-      rw [h]
-      exact R.inv_mem x.1.2.2
-    · rw [MonoidHom.mem_ker, hμ]
-      exact mul_inv_cancel _
-    · apply Subtype.ext
-      have h := x.2
-      rw [MonoidHom.mem_ker, hμ, mul_eq_one_iff_inv_eq] at h
-      exact Prod.ext rfl (Subtype.ext h)
-  have := Subgroup.card_ker_mul_card_range μ
-  rw [hrange, hker, Nat.card_prod] at this
-  rw [mul_comm]; exact this
 
 private theorem s888r1b_pair_eq_sup (hq : Sec5B517Quad K z) {i j : Fin 4} (hij : i ≠ j) :
     Sec5B517Q8.pair hq i j = (Sec5B517Q8 hq ⊓ K i) ⊔ (Sec5B517Q8 hq ⊓ K j) := by
@@ -85,7 +53,7 @@ theorem Sec5B517Q8.card_pair (hq : Sec5B517Quad K z) {i j : Fin 4} (hij : i ≠ 
   have hc : ∀ a ∈ (Sec5B517Q8 hq ⊓ K i), ∀ b ∈ (Sec5B517Q8 hq ⊓ K j),
       a * b = b * a :=
     fun a ha b hb => hq.comm i j hij a ha.2 b hb.2
-  have hprod := s888r1b_card_sup_mul_card_inf_of_commute
+  have hprod := jm_card_sup_mul_card_inf
     (Sec5B517Q8 hq ⊓ K i) (Sec5B517Q8 hq ⊓ K j) hc
   rw [s888r1b_inf_eq_zpowers hq hij, s888r1b_card_zpowers hq,
     card_inf_K hq i, card_inf_K hq j] at hprod

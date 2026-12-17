@@ -1,6 +1,7 @@
 module
 
 public import CFSG.GH74.Generic.BProg.B2.GenLocL4ExtAux
+import CFSG.Mathlib.Data.Matrix.Mul
 
 public section
 
@@ -11,15 +12,6 @@ open CFSG Matrix
 namespace GenLocL4Ext
 
 variable {F : Type} [Field F]
-
-theorem exists_ne_zero_mulVec {M : Matrix (Fin 4) (Fin 4) F} (hM : M ≠ 0) :
-    ∃ u : Fin 4 → F, M *ᵥ u ≠ 0 := by
-  by_contra h
-  push Not at h
-  apply hM
-  apply Matrix.ext_of_mulVec_single
-  intro k
-  rw [h, Matrix.zero_mulVec]
 
 theorem zero_of_comb {c : F} (hc : ¬ IsSquare c) {i : Matrix (Fin 4) (Fin 4) F}
     (hi : i * i = c • (1 : Matrix (Fin 4) (Fin 4) F)) {v : Fin 4 → F} (hv : v ≠ 0) {a b : F}

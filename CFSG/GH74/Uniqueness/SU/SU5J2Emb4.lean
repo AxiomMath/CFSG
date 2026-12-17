@@ -2,6 +2,8 @@ module
 
 public import CFSG.GH74.Uniqueness.SU.SU5J2Emb2
 public import CFSG.GH74.Uniqueness.SU.SU5J2U
+import CFSG.Mathlib.Algebra.Group.Subgroup.Ker
+import CFSG.Mathlib.Data.Set.Card
 
 public section
 
@@ -29,13 +31,6 @@ theorem exists_sq_eq_z (s : J2Syl) (hs : s.right ≠ 1) (hs2 : s * s = 1) (M : S
 
 theorem cent_U : ∀ u g : J2Syl, u ∈ U → u ≠ 1 → u ≠ z0 → (g * u = u * g ↔ g ∈ W) := by
   decide +kernel
-
-theorem ncard_setOf_eq_card_filter {M : Type*} [Fintype M] (p : M → Prop) [DecidablePred p] :
-    {s : M | p s}.ncard = (Finset.univ.filter p).card := by
-  rw [← Set.ncard_coe_finset]
-  congr 1
-  ext s
-  simp
 
 theorem ncard_invol_not_W : {s : J2Syl | s ∉ W ∧ s * s = 1}.ncard = 8 := by
   rw [ncard_setOf_eq_card_filter]

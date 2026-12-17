@@ -58,7 +58,7 @@ theorem hasGood_of_nat_cent (hW : ∀ w : W, w ^ 2 = 1) {G L : Subgroup (MulAut 
     {Γ : Subgroup (Matrix.GeneralLinearGroup (Fin d) K)} {Z : Subgroup W}
     {π : (FFModel.nat Γ).Gam →* ↥L} (hr : (FFModel.nat Γ).RealizesVia L (commV L) Z π)
     (hd : 1 ≤ d) (hbound : Nat.card Z * Nat.card K ^ (d - 1) ≤ Nat.card K ^ 2) : HasGood G := by
-  obtain ⟨D, hD⟩ := exists_isFFStarMin hne hJ
+  obtain ⟨D, hD⟩ := B56.exists_isFFStarMin hne hJ
   have hDL : D ≤ L := hD.1.1.trans hGL
   obtain ⟨d₀, hd₀, hd₀1⟩ : ∃ x ∈ D, x ≠ 1 := by
     by_contra h
@@ -111,7 +111,7 @@ theorem hasGood_of_nat_cent (hW : ∀ w : W, w ^ 2 = 1) {G L : Subgroup (MulAut 
       have := Subgroup.relIndex_le_of_le_right (H := fixV D) (le_top : commV L ≤ ⊤)
         (by rw [Subgroup.relIndex_top_right]; exact Subgroup.index_ne_zero_of_finite)
       rwa [Subgroup.relIndex_top_right] at this
-    have h3 : (fixV D).index ≤ Nat.card D := index_fixV_le_card hD.1
+    have h3 : (fixV D).index ≤ Nat.card D := B42A57.index_fixV_le hD.1
     have hZpos : 0 < Nat.card Z := Nat.card_pos
     have hKpos : 0 < Nat.card K := Nat.card_pos
     have h4 : Nat.card Z * Nat.card K ^ d ≤
@@ -132,7 +132,7 @@ theorem hasGood_of_nat_cent (hW : ∀ w : W, w ^ 2 = 1) {G L : Subgroup (MulAut 
           _ ≤ _ := h4
       exact Nat.le_of_mul_le_mul_right this hpos
     exact h5.trans (h2.trans h3)
-  refine hasGood_of_offender_le hW hD (commV_mono hDL) ?_
+  refine hasGood_of_offender_le hW hD (GroupTheory.commV_mono_g7m hDL) ?_
   calc Nat.card F ≤ Nat.card Z * Nat.card K ^ (d - 1) := hFcard
     _ ≤ Nat.card K ^ 2 := hbound
     _ ≤ Nat.card D ^ 2 := Nat.pow_le_pow_left hDK 2

@@ -2,6 +2,7 @@ module
 
 public import CFSG.CGT.PushingUpLit.BHS7.SevenNine
 public import CFSG.CGT.PushingUpLit.BHS7.OffenderBlock
+import CFSG.Shared.Mathlib.GroupTheory.Index_4
 
 public section
 
@@ -13,39 +14,22 @@ open scoped commutatorElement
 
 variable {Γ : Type} [Group Γ] [Finite Γ]
 
-omit [Finite Γ] in
-theorem isElemAbelian_omegaOneCenterOf_gen (X : Subgroup Γ) :
-    IsElemAbelian 2 (omegaOneCenterOf X) := by
-  have hcomm : ∀ x ∈ omegaOneCenterOf X, ∀ y ∈ omegaOneCenterOf X, x * y = y * x :=
-    fun x hx y hy => by
-      have h1 := C1GN.omegaOneCenterOf_le_centerOf _ hx
-      exact (Subgroup.mem_centralizer_iff.mp h1.2 y (C1GN.omegaOneCenterOf_le_self _ hy)).symm
-  refine isElemAbelian_of_forall' hcomm fun x hx => ?_
-  unfold omegaOneCenterOf omegaOneOf at hx
-  induction hx using Subgroup.closure_induction with
-  | mem x hx => exact hx.2
-  | one => simp
-  | mul x y hx hy hx2 hy2 =>
-    have hxy : Commute x y := hcomm x hx y hy
-    rw [hxy.mul_pow, hx2, hy2, one_mul]
-  | inv x hx hx2 => rw [inv_pow, hx2, inv_one]
-
 theorem omegaOneCenterOf_baum_le_of_isMaxElemAbelian {S A : Subgroup Γ}
     (hA : IsMaxElemAbelian S A) : omegaOneCenterOf (baum S) ≤ A := by
   have hZe : IsElemAbelian 2 (omegaOneCenterOf (baum S)) :=
-    isElemAbelian_omegaOneCenterOf_gen (baum S)
+    BHS.isElemAbelian_omegaOneCenterOf' (baum S)
   have hAJ : A ≤ thompsonJ S := le_iSup₂_of_le A hA le_rfl
-  have hAB : A ≤ baum S := hAJ.trans (B6.thompsonJ_le_baum S)
+  have hAB : A ≤ baum S := hAJ.trans (C5.thompsonJ_le_baum' S)
   have hAZ : A ≤ Subgroup.centralizer (omegaOneCenterOf (baum S) : Set Γ) := by
     intro a ha
     rw [Subgroup.mem_centralizer_iff]
     intro z hz
-    have hzc := (C1GN.omegaOneCenterOf_le_centerOf (baum S) hz).2
+    have hzc := (RankThree.PartTwo.Sec15.SimsBaumann.sbred_omegaOneCenterOf_le (baum S) hz).2
     exact (Subgroup.mem_centralizer_iff.mp hzc a (hAB ha)).symm
   have hel : IsElemAbelian 2 (A ⊔ omegaOneCenterOf (baum S)) :=
     isElemAbelian_sup_of_le_centralizer hA.2.1 hZe hAZ
   have hZS : omegaOneCenterOf (baum S) ≤ S :=
-    (C1GN.omegaOneCenterOf_le_self (baum S)).trans (C1GN.baum_le S)
+    (RankThree.PartTwo.Sec15.SimsBaumann.sbl2triv_omega_le (baum S)).trans (C1GN.baum_le S)
   have hle : Nat.card ↥(A ⊔ omegaOneCenterOf (baum S)) ≤ Nat.card ↥A :=
     hA.2.2 _ (sup_le hA.1 hZS) hel
   have heq : A ⊔ omegaOneCenterOf (baum S) = A :=
@@ -58,7 +42,7 @@ theorem exists_isMaxElemAbelian_ge_blockW {L S F : Subgroup Γ} (hL : CharTwo L)
   classical
   set V' : Subgroup Γ := omegaOneCenterOf (pCoreOf 2 L) with hV'
   have hV'e : IsElemAbelian 2 V' := isElemAbelian_omegaOneCenter_pCoreOf L
-  have hLV : L ≤ Subgroup.normalizer (V' : Set Γ) := le_normalizer_omegaOneCenter_pCoreOf L
+  have hLV : L ≤ Subgroup.normalizer (V' : Set Γ) := AGLEmbedding.L34FF.le_normalizer_omegaOneCenterOf_pCoreOf_two L
   have hV'Q : V' ≤ pCoreOf 2 L := omegaOneCenter_le_pCoreOf L
   have hS' : IsSylowTwoOf S L := isSylowTwoOf_of_isSylowOf hS
   have hV'S : V' ≤ S := hV'Q.trans hS'.pCoreOf_le
@@ -98,15 +82,15 @@ theorem exists_isMaxElemAbelian_ge_blockW {L S F : Subgroup Γ} (hL : CharTwo L)
     hc | ⟨-, hrel⟩
   · exfalso
     exact hWA (commutator_blockW_eq_bot_of_comm_mod hL hS hF hV'Q hLV hne
-      (isPGroup_of_isElemAbelian hA.2.1) hAL hc)
+      (LocalAnalysis.GLTheoremB.isPGroup_of_isElemAbelian' hA.2.1) hAL hc)
   set W : Subgroup Γ := blockW F with hWdef
   set A₀ : Subgroup Γ := A ⊓ Subgroup.centralizer (W : Set Γ) with hA₀
   have hA₀A : A₀ ≤ A := inf_le_left
   have hcomm : ∀ x ∈ A₀, ∀ y ∈ W, x * y = y * x := fun x hx y hy =>
     (Subgroup.mem_centralizer_iff.mp hx.2 y hy).symm
   have hel : IsElemAbelian 2 (A₀ ⊔ W) :=
-    isElemAbelian_sup' (isElemAbelian_mono' hA.2.1 hA₀A) (isElemAbelian_mono' hV'e hWV') hcomm
-  have hcard := card_sup_mul_card_inf' hcomm
+    isElemAbelian_sup' (LocalAnalysis.EvenBN.Tits.N.P2b.elemAb_mono hA.2.1 hA₀A) (LocalAnalysis.EvenBN.Tits.N.P2b.elemAb_mono hV'e hWV') hcomm
+  have hcard := card_sup_mul_card_inf_of_forall_commute hcomm
   have hrA := Subgroup.relIndex_mul_card A₀ A
   rw [inf_of_le_left hA₀A] at hrA
   have hrW := Subgroup.relIndex_mul_card (W ⊓ Subgroup.centralizer (A : Set Γ)) W
@@ -114,7 +98,7 @@ theorem exists_isMaxElemAbelian_ge_blockW {L S F : Subgroup Γ} (hL : CharTwo L)
   have hle : A₀ ⊓ W ≤ W ⊓ Subgroup.centralizer (A : Set Γ) := by
     intro x hx
     refine ⟨hx.2, Subgroup.mem_centralizer_iff.mpr fun a ha => ?_⟩
-    exact (isElemAbelian_comm' hA.2.1 hx.1.1 ha).symm
+    exact (LocalAnalysis.RankThreeTheoremC.parity_comm hA.2.1 hx.1.1 ha).symm
   have hpos : 0 < Nat.card ↥(A₀ ⊓ W) := Nat.card_pos
   have h1 : Nat.card ↥A ≤ Nat.card ↥(A₀ ⊔ W) := by
     refine Nat.le_of_mul_le_mul_right ?_ hpos
@@ -135,6 +119,6 @@ theorem commutator_blockW_omegaOneCenter_baum {L S F : Subgroup Γ} (hL : CharTw
   rw [eq_bot_iff, Subgroup.commutator_le]
   intro w hw z hz
   rw [Subgroup.mem_bot, commutatorElement_eq_one_iff_mul_comm]
-  exact isElemAbelian_comm' hA.2.1 (hWA hw) (hZA hz)
+  exact LocalAnalysis.RankThreeTheoremC.parity_comm hA.2.1 (hWA hw) (hZA hz)
 
 end CFSG.CGT.PushingUpLit.BHS7

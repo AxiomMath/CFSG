@@ -1,65 +1,14 @@
 module
 
 public import CFSG.GroupTheory.ABGLocalTools.CoreLemmas
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Shared.Mathlib.GroupTheory.Index
 
 public section
 
 namespace CFSG.GroupTheory
 
 variable {L H : Type*} [Group L] [Finite L] [Group H] [Finite H]
-
-omit [Finite L] [Finite H] in
-theorem card_comap_eq_card_ker_mul_card (f : L →* H) (hf : Function.Surjective f)
-    (Astar : Subgroup H) :
-    Nat.card (Astar.comap f) = Nat.card f.ker * Nat.card Astar := by
-  let N : Subgroup L := Astar.comap f
-  have hker_le_N : f.ker ≤ N := fun x hx => by
-    change f x ∈ Astar
-    rw [MonoidHom.mem_ker] at hx
-    rw [hx]
-    exact Astar.one_mem
-  let g : (Astar.comap f) →* Astar := (f.comp (Astar.comap f).subtype).codRestrict Astar
-    fun x => Subgroup.mem_comap.mp x.2
-  have hg : Function.Surjective g := by
-    intro y
-    have hy : (y : H) ∈ (Astar.comap f).map f := by
-      rw [Subgroup.map_comap_eq_self_of_surjective hf Astar]
-      exact y.2
-    obtain ⟨x, hx, hx'⟩ := Subgroup.mem_map.mp hy
-    exact ⟨⟨x, hx⟩, Subtype.ext hx'⟩
-  have h := Subgroup.card_ker_mul_card_of_surjective (f := g) hg
-  have hker_g : g.ker = f.ker.subgroupOf (Astar.comap f) := by
-    dsimp only [g]
-    rw [MonoidHom.ker_codRestrict, ← MonoidHom.comap_ker f (Astar.comap f).subtype,
-      Subgroup.comap_subtype]
-  rw [hker_g] at h
-  have hcard : Nat.card (f.ker.subgroupOf N) = Nat.card f.ker :=
-    Nat.card_congr (Subgroup.subgroupOfEquivOfLe hker_le_N).toEquiv
-  rw [show f.ker.subgroupOf (Astar.comap f) = f.ker.subgroupOf N from rfl, hcard] at h
-  exact h.symm
-
-omit [Finite L] [Finite H] in
-private theorem card_map_eq_card_of_inf_ker_eq_bot {f : L →* H} {A : Subgroup L}
-    (hdisj : A ⊓ f.ker = ⊥) : Nat.card (A.map f) = Nat.card A := by
-  let fA : A →* ↥(A.map f) :=
-    (f.comp A.subtype).codRestrict (A.map f) fun a => Subgroup.mem_map_of_mem f a.2
-  have hfA : Function.Surjective fA := by
-    rintro ⟨y, hy⟩
-    obtain ⟨a, ha, rfl⟩ := Subgroup.mem_map.mp hy
-    exact ⟨⟨a, ha⟩, rfl⟩
-  have hker : fA.ker = ⊥ := by
-    rw [eq_bot_iff]
-    rintro ⟨a, ha⟩ ha1
-    have haK : (a : L) ∈ A ⊓ f.ker := by
-      refine ⟨ha, ?_⟩
-      have h1 : fA ⟨a, ha⟩ = 1 := MonoidHom.mem_ker.mp ha1
-      change f a = 1
-      simpa [fA] using congrArg Subtype.val h1
-    rw [hdisj, Subgroup.mem_bot] at haK
-    exact Subtype.ext haK
-  have h := Subgroup.card_ker_mul_card_of_surjective (f := fA) hfA
-  rw [hker, Subgroup.card_bot, one_mul] at h
-  exact h
 
 theorem exists_pSubgroup_map_eq_of_coprime_ker {p : ℕ} [Fact p.Prime]
     (f : L →* H) (hf : Function.Surjective f) (hker : ¬ p ∣ Nat.card f.ker)
@@ -74,7 +23,7 @@ theorem exists_pSubgroup_map_eq_of_coprime_ker {p : ℕ} [Fact p.Prime]
     rw [hx]
     exact Astar.one_mem
   have hcardN : Nat.card f.ker * Nat.card Astar = Nat.card N :=
-    (card_comap_eq_card_ker_mul_card f hf Astar).symm
+    (Semidihedral.FixedFieldCentralizer.preimage_card f hf Astar).symm
   have hAstar_card : Nat.card Astar = p ^ (Nat.card Astar).factorization p := by
     obtain ⟨k, hk⟩ := IsPGroup.iff_card.mp hAstarp
     rw [hk, Nat.factorization_pow_self (Fact.out : p.Prime)]
@@ -87,7 +36,7 @@ theorem exists_pSubgroup_map_eq_of_coprime_ker {p : ℕ} [Fact p.Prime]
     rw [Subgroup.card_map_of_injective N.subtype_injective, Sylow.card_eq_multiplicity]
     have hfac : (Nat.card N).factorization p = (Nat.card Astar).factorization p := by
       rw [← hcardN, Nat.factorization_mul (Nat.card_pos.ne') (Nat.card_pos.ne'),
-        Finsupp.add_apply, Nat.factorization_eq_zero_of_not_dvd hker, zero_add]
+        add_apply, Nat.factorization_eq_zero_of_not_dvd hker, zero_add]
     rw [hfac, ← hAstar_card]
   have hdisj : A ⊓ f.ker = ⊥ := by
     apply Subgroup.eq_bot_of_card_eq
@@ -100,7 +49,7 @@ theorem exists_pSubgroup_map_eq_of_coprime_ker {p : ℕ} [Fact p.Prime]
   have hmap : A.map f = Astar := by
     refine Subgroup.eq_of_le_of_card_ge ?_ ?_
     · rwa [Subgroup.map_le_iff_le_comap]
-    · rw [card_map_eq_card_of_inf_ker_eq_bot hdisj, hcardA]
+    · rw [card_map_of_inf_ker hdisj, hcardA]
   exact ⟨A, hAp, hAle, hmap, hdisj⟩
 
 omit [Finite H] in

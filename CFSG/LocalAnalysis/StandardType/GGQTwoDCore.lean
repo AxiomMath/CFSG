@@ -6,6 +6,10 @@ public import Mathlib.Tactic.Abel
 public import Mathlib.Tactic.IntervalCases
 public import Mathlib.Tactic.Module
 public import Mathlib.Tactic.NormNum
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.GroupTheory.SpecificGroups.ZGroup
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Mathlib.GroupTheory.Nilpotent
 
 public section
 
@@ -23,12 +27,10 @@ private lemma ggQ2xD1_flipS_empty {n : ℕ} (v : GGBCV n) : ggQ2xD1_flipS ∅ v 
 private def ggQ2xD1_dist {n : ℕ} (a b : GGBCV n) : ℕ :=
   (Finset.univ.filter (fun k => ¬ a k = b k)).card
 
-private lemma ggQ2xD1_eq_one_or_neg_one : ∀ a : ZMod 3, a ≠ 0 → a = 1 ∨ a = -1 := by decide
-
 private lemma ggQ2xD1_prod_full {a b : ZMod 3} (ha : a ≠ 0) (hb : b ≠ 0) :
     a * b = if a = b then 1 else -1 := by
-  rcases ggQ2xD1_eq_one_or_neg_one a ha with h | h <;>
-    rcases ggQ2xD1_eq_one_or_neg_one b hb with h' | h' <;> rw [h, h'] <;> decide
+  rcases omm_sign_eq a ha with h | h <;>
+    rcases omm_sign_eq b hb with h' | h' <;> rw [h, h'] <;> decide
 
 private lemma ggQ2xD1_dot_full {n : ℕ} {a b : GGBCV n}
     (ha : ∀ k, a k ≠ 0) (hb : ∀ k, b k ≠ 0) :
@@ -253,7 +255,7 @@ private lemma ggQ2xD1_zero_coord_le_two {n : ℕ} [NeZero n] (hn : 6 ≤ n) (Z :
         z' j • (Pi.single j 1 : GGBCV n)) = 2
       rw [dotProduct_add, dotProduct_smul, dotProduct_smul, dotProduct_single_one,
         dotProduct_single_one, smul_eq_mul, smul_eq_mul,
-        ggQ2x_mul_self_eq_one (z' i) hzi, ggQ2x_mul_self_eq_one (z' j) hzj]
+        zmod3_sq_eq_one (z' i) hzi, zmod3_sq_eq_one (z' j) hzj]
       decide
     have hres := hHL z' hz'Z hz'0 ρ hρlam hdot
     have hsub : (S.erase i).erase j ⊆
@@ -317,7 +319,7 @@ private lemma ggQ2xD1_zero_coord_le_two {n : ℕ} [NeZero n] (hn : 6 ≤ n) (Z :
         (1 : ZMod 3) • (Pi.single m 1 : GGBCV n)) = 1
       rw [dotProduct_add, dotProduct_smul, dotProduct_smul, dotProduct_single_one,
         dotProduct_single_one, smul_eq_mul, smul_eq_mul, hzm,
-        ggQ2x_mul_self_eq_one (z' i) hzi]
+        zmod3_sq_eq_one (z' i) hzi]
       decide
     have hres := hHL z' hz'Z hz'0 ρ hρlam hdot
     have hsub : (S.erase i) ∪ {m} ⊆
@@ -401,7 +403,6 @@ private lemma ggQ2xD1_flipS_of_mem {n : ℕ} (S : Finset (Fin n)) (v : GGBCV n) 
   rw [ggQ2xD1_flipS, ite_eq_left hk]
 
 private lemma ggQ2xD1_two_add_self_ne_zero : ∀ x : ZMod 3, x ≠ 0 → x + x ≠ 0 := by decide
-private lemma ggQ2xD1_neg_add_self : ∀ x : ZMod 3, -x + x = 0 := by decide
 
 private lemma ggQ2xD1_full_nmod1_false {n : ℕ} [NeZero n] (hn : 6 ≤ n) (Z : Set (GGBCV n))
     (hZ0 : ∀ z ∈ Z, z ⬝ᵥ z ≠ 0) (hZroots : ggDRoots n ⊆ Z)
@@ -427,7 +428,7 @@ private lemma ggQ2xD1_full_nmod1_false {n : ℕ} [NeZero n] (hn : 6 ≤ n) (Z : 
       z j • (Pi.single j 1 : GGBCV n)) = 2
     rw [dotProduct_add, dotProduct_smul, dotProduct_smul, dotProduct_single_one,
       dotProduct_single_one, smul_eq_mul, smul_eq_mul,
-      ggQ2x_mul_self_eq_one (z i) hzi, ggQ2x_mul_self_eq_one (z j) hzj]
+      zmod3_sq_eq_one (z i) hzi, zmod3_sq_eq_one (z j) hzj]
     decide
   have hval : ∀ k, (ggBCRefl z (hZ0 z hz) ρ) k = ρ k + 2 * z k := by
     intro k
@@ -507,7 +508,7 @@ private lemma ggQ2xD1_full_nmod2_le_eight {n : ℕ} [NeZero n] (hn : 6 ≤ n) (Z
     obtain ⟨k0, hk0⟩ := Finset.card_pos.mp (by rw [hTcard]; norm_num : 0 < T.card)
     refine ⟨k0, ?_⟩
     rw [hw_eq, Pi.add_apply, hz'def, ggQ2xD1_flipS_of_mem T z hk0]
-    exact ggQ2xD1_neg_add_self (z k0)
+    exact zneg_add (z k0)
   have hcompl : Finset.univ \ T ⊆ Finset.univ.filter (fun k => w k ≠ 0) := by
     intro k hk
     rw [Finset.mem_filter]
@@ -527,8 +528,6 @@ private lemma ggQ2xD1_full_nmod2_le_eight {n : ℕ} [NeZero n] (hn : 6 ≤ n) (Z
 
 
 
-private lemma ggQ2xD1_eq_neg_of_ne : ∀ x y : ZMod 3, x ≠ 0 → y ≠ 0 → x ≠ y → y = -x := by decide
-
 private lemma ggQ2xD1_sum_parity {n : ℕ} {a b : GGBCV n}
     (ha : ∀ k, a k ≠ 0) (hb : ∀ k, b k ≠ 0) :
     (((Finset.univ.filter (fun k => a k = -1)).card +
@@ -542,8 +541,8 @@ private lemma ggQ2xD1_sum_parity {n : ℕ} {a b : GGBCV n}
   rw [← Finset.sum_add_distrib]
   apply Finset.sum_congr rfl
   intro k _
-  rcases ggQ2xD1_eq_one_or_neg_one (a k) (ha k) with h | h <;>
-    rcases ggQ2xD1_eq_one_or_neg_one (b k) (hb k) with h' | h' <;>
+  rcases omm_sign_eq (a k) (ha k) with h | h <;>
+    rcases omm_sign_eq (b k) (hb k) with h' | h' <;>
     rw [h, h'] <;> decide
 
 private lemma ggQ2xD1_even_dist {n : ℕ} {a b : GGBCV n}
@@ -568,7 +567,7 @@ private lemma ggQ2xD1_flipS_diff {n : ℕ} {a b : GGBCV n}
   by_cases hk : k ∈ Finset.univ.filter (fun k => ¬ a k = b k)
   · rw [ite_eq_left hk]
     have hk' : ¬ a k = b k := (Finset.mem_filter.mp hk).2
-    exact (ggQ2xD1_eq_neg_of_ne (a k) (b k) (ha k) (hb k) hk').symm
+    exact (ggQ2xQD_eq_neg_of_ne (a k) (b k) (ha k) (hb k) hk').symm
   · rw [ite_eq_right hk]
     by_contra hne
     exact hk (Finset.mem_filter.mpr ⟨Finset.mem_univ k, hne⟩)
@@ -599,9 +598,9 @@ private lemma ggQ2xD1_dist3_false {n : ℕ} [NeZero n] (Z : Set (GGBCV n))
   have hzero : ∃ k, (ggBCRefl a (hZ0 a ha) b) k = 0 := by
     refine ⟨k0, ?_⟩
     have hk0' : ¬ a k0 = b k0 := (Finset.mem_filter.mp hk0).2
-    have hb0 : b k0 = -a k0 := ggQ2xD1_eq_neg_of_ne (a k0) (b k0) (hafull k0) (hbfull k0) hk0'
+    have hb0 : b k0 = -a k0 := ggQ2xQD_eq_neg_of_ne (a k0) (b k0) (hafull k0) (hbfull k0) hk0'
     rw [hw_eq, Pi.add_apply, hb0]
-    exact ggQ2xD1_neg_add_self (a k0)
+    exact zneg_add (a k0)
   have hsub : (Finset.univ \ Finset.univ.filter (fun k => ¬ a k = b k)) ⊆
       Finset.univ.filter (fun k => (ggBCRefl a (hZ0 a ha) b) k ≠ 0) := by
     intro k hk
@@ -669,9 +668,7 @@ private lemma ggQ2xD1_full_parity {n : ℕ} [NeZero n] (_hn : 6 ≤ n) (Z : Set 
 
 
 
-private lemma ggQ2xD1_zmod3_trichotomy : ∀ a : ZMod 3, a = 0 ∨ a = 1 ∨ a = 2 := by decide
-
-private lemma ggQ2xD1_full_of_wt_eq {n : ℕ} {v : GGBCV n} (h : ggBCWt v = n) :
+public lemma ggQ2xD1_full_of_wt_eq {n : ℕ} {v : GGBCV n} (h : ggBCWt v = n) :
     ∀ i, v i ≠ 0 := by
   intro i
   have hsub : (Finset.univ.filter (fun k => v k ≠ 0)) ⊆ (Finset.univ : Finset (Fin n)) :=
@@ -694,19 +691,11 @@ private lemma ggQ2xD1_full_force_eight {n : ℕ} [NeZero n] (hn : 6 ≤ n) (Z : 
   have hmod_ne : (n : ZMod 3) ≠ 0 := by
     intro h0
     exact hZ0 z hz (by rw [ggQ2x_dot_self_eq_wt, hwt, h0])
-  rcases ggQ2xD1_zmod3_trichotomy (n : ZMod 3) with h0 | h1 | h2
+  rcases RankThree.PartTwo.Sec21.FF79.S3.zmod3_cases (n : ZMod 3) with h0 | h1 | h2
   · exact absurd h0 hmod_ne
   · exact (ggQ2xD1_full_nmod1_false hn Z hZ0 hZroots hZcl hHL hz hfull h1).elim
   · have hle := ggQ2xD1_full_nmod2_le_eight hn Z hZ0 hZroots hZcl hHL hz hfull h2
     interval_cases n <;> revert h2 <;> decide
-
-private lemma ggQ2xD2_ztri (a : ZMod 3) : a = 0 ∨ a = 1 ∨ a = -1 := by
-  have hval := ZMod.val_lt a
-  have ha : a = (a.val : ZMod 3) := (ZMod.natCast_zmod_val a).symm
-  interval_cases a.val
-  · left; rw [ha]; decide
-  · right; left; rw [ha]; decide
-  · right; right; rw [ha]; decide
 
 private lemma ggQ2xD2_sum_single {n : ℕ} (i : Fin n) (a : ZMod 3) :
     ∑ j, (Pi.single i a : GGBCV n) j = a := by
@@ -714,16 +703,6 @@ private lemma ggQ2xD2_sum_single {n : ℕ} (i : Fin n) (a : ZMod 3) :
   · rw [Pi.single_eq_same]
   · intro j _ hj; rw [Pi.single_eq_of_ne hj]
   · intro hi; exact absurd (Finset.mem_univ i) hi
-
-private lemma ggQ2xD2_wt_eq_zero_iff {n : ℕ} (v : GGBCV n) : ggBCWt v = 0 ↔ v = 0 := by
-  rw [ggBCWt, Finset.card_eq_zero, Finset.filter_eq_empty_iff]
-  constructor
-  · intro h
-    funext i
-    exact not_not.mp (h (Finset.mem_univ i))
-  · intro h i _
-    rw [h]
-    simp
 
 private lemma ggQ2xD2_scalar_i : ∀ x y : ZMod 3, -x = y + (x + y) * 2 := by decide
 
@@ -735,10 +714,6 @@ private lemma ggQ2xD2_norm_add_single {n : ℕ} (i j : Fin n) (hij : i ≠ j) :
   rw [ggQ2x_dot_self_eq_wt,
     ggQ2x_wt_single_add_single i j hij 1 1 one_ne_zero one_ne_zero]
   norm_num
-
-private lemma ggQ2xD2_dot_diff {n : ℕ} (z : GGBCV n) (i m : Fin n) :
-    z ⬝ᵥ ((Pi.single i (1 : ZMod 3) : GGBCV n) - Pi.single m 1) = z i - z m := by
-  rw [dotProduct_sub, dotProduct_single_one, dotProduct_single_one]
 
 private lemma ggQ2xD2_sum_diff {n : ℕ} (i m : Fin n) (him : i ≠ m) :
     ∑ j, ((Pi.single i (1 : ZMod 3) : GGBCV n) - (Pi.single m (1 : ZMod 3) : GGBCV n)) j = 0 := by
@@ -857,7 +832,7 @@ private lemma ggQ2xD2_wt_refl_ge {n : ℕ} (z : GGBCV n) (hz : z ⬝ᵥ z ≠ 0)
   change ggBCWt z ≤ ggBCWt (ggBCRefl z hz ρ)
   have hc0 : (z ⬝ᵥ ρ) * (z ⬝ᵥ z) ≠ 0 := by
     apply mul_ne_zero _ hz
-    rw [hρ, ggQ2xD2_dot_diff, hm]
+    rw [hρ, ggQ2xN_dot_diff, hm]
     exact fun h => hi (sub_eq_zero.mp h)
   have hsub : (Finset.univ.filter (fun k => z k ≠ 0)).erase i ∪ {m} ⊆
       Finset.univ.filter (fun k => (ggBCRefl z hz ρ) k ≠ 0) := by
@@ -916,7 +891,7 @@ private lemma ggQ2xD2_wt_refl_full_ge {n : ℕ} (hn : 5 ≤ n) (z : GGBCV n)
   change 3 ≤ (Finset.univ.filter (fun k => (ggBCRefl z hz ρ) k ≠ 0)).card
   have hc0 : (z ⬝ᵥ ρ) * (z ⬝ᵥ z) ≠ 0 := by
     apply mul_ne_zero _ hz
-    rw [hρ, ggQ2xD2_dot_diff]
+    rw [hρ, ggQ2xN_dot_diff]
     exact sub_ne_zero.mpr hzij
   have hsub : (Finset.univ.erase i).erase j ⊆
       Finset.univ.filter (fun k => (ggBCRefl z hz ρ) k ≠ 0) := by
@@ -983,7 +958,7 @@ private lemma ggQ2xD2_partA {n : ℕ} (hn : 5 ≤ n) (Z : Set (GGBCV n))
     obtain ⟨i, j, hzij⟩ := hne
     have hsign : ∀ k, z k = 1 ∨ z k = -1 := by
       intro k
-      rcases ggQ2xD2_ztri (z k) with h0 | h1 | h1
+      rcases zmod_three_cases (z k) with h0 | h1 | h1
       · exact absurd h0 (hfull k)
       · exact Or.inl h1
       · exact Or.inr h1
@@ -1104,7 +1079,7 @@ private lemma ggQ2xD2_partB {n : ℕ} (hn : 5 ≤ n) (Z : Set (GGBCV n))
     (hZcl : ∀ z ∈ Z, ∀ w ∈ Z, ∀ hz : z ⬝ᵥ z ≠ 0, ggBCRefl z hz w ∈ Z) :
     ∀ z ∈ Z, 3 ≤ ggBCWt z → ∃ z' ∈ Z, (∑ i, z' i) = 0 ∧ ggBCWt z' = ggBCWt z := by
   intro z hz hw
-  rcases ggQ2xD2_ztri (∑ k, z k) with hsum0 | hsum1 | hsumn1
+  rcases zmod_three_cases (∑ k, z k) with hsum0 | hsum1 | hsumn1
   · exact ⟨z, hz, hsum0, rfl⟩
   · by_cases hfull : ∀ k, z k ≠ 0
     · let P := Finset.univ.filter (fun k => z k = 1)
@@ -1115,7 +1090,7 @@ private lemma ggQ2xD2_partB {n : ℕ} (hn : 5 ≤ n) (Z : Set (GGBCV n))
         constructor
         · rintro (h | h) <;> trivial
         · intro _
-          rcases ggQ2xD2_ztri (z k) with h | h | h
+          rcases zmod_three_cases (z k) with h | h | h
           · exact absurd h (hfull k)
           · exact Or.inl h
           · exact Or.inr h
@@ -1160,12 +1135,12 @@ private lemma ggQ2xD2_partB {n : ℕ} (hn : 5 ≤ n) (Z : Set (GGBCV n))
         obtain ⟨i, hi, j, hj, hij⟩ := Finset.one_lt_card.mp hsupp
         simp only [Finset.mem_filter, Finset.mem_univ, true_and] at hi hj
         have hzi : z i = 1 := by
-          rcases ggQ2xD2_ztri (z i) with h0 | h1 | h1
+          rcases zmod_three_cases (z i) with h0 | h1 | h1
           · exact absurd h0 hi
           · exact h1
           · exact absurd h1 (fun hh => hneg ⟨i, hh⟩)
         have hzj : z j = 1 := by
-          rcases ggQ2xD2_ztri (z j) with h0 | h1 | h1
+          rcases zmod_three_cases (z j) with h0 | h1 | h1
           · exact absurd h0 hj
           · exact h1
           · exact absurd h1 (fun hh => hneg ⟨j, hh⟩)
@@ -1196,7 +1171,7 @@ private lemma ggQ2xD2_partB {n : ℕ} (hn : 5 ≤ n) (Z : Set (GGBCV n))
         constructor
         · rintro (h | h) <;> trivial
         · intro _
-          rcases ggQ2xD2_ztri (z k) with h | h | h
+          rcases zmod_three_cases (z k) with h | h | h
           · exact absurd h (hfull k)
           · exact Or.inl h
           · exact Or.inr h
@@ -1241,12 +1216,12 @@ private lemma ggQ2xD2_partB {n : ℕ} (hn : 5 ≤ n) (Z : Set (GGBCV n))
         obtain ⟨i, hi, j, hj, hij⟩ := Finset.one_lt_card.mp hsupp
         simp only [Finset.mem_filter, Finset.mem_univ, true_and] at hi hj
         have hzi : z i = -1 := by
-          rcases ggQ2xD2_ztri (z i) with h0 | h1 | h1
+          rcases zmod_three_cases (z i) with h0 | h1 | h1
           · exact absurd h0 hi
           · exact absurd h1 (fun hh => hpos ⟨i, hh⟩)
           · exact h1
         have hzj : z j = -1 := by
-          rcases ggQ2xD2_ztri (z j) with h0 | h1 | h1
+          rcases zmod_three_cases (z j) with h0 | h1 | h1
           · exact absurd h0 hj
           · exact absurd h1 (fun hh => hpos ⟨j, hh⟩)
           · exact h1

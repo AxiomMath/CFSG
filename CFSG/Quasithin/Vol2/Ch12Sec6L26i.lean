@@ -4,6 +4,8 @@ public import CFSG.Quasithin.Vol2.Ch12Sec6L26h
 public import CFSG.Quasithin.Vol2.Ch12Sec6L26f
 public import CFSG.Quasithin.Vol2.Ch12Sec6L26g
 public import CFSG.Quasithin.Vol2.Ch12Sec6L26e
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
 
 public section
 
@@ -170,7 +172,7 @@ theorem false_of_five_action [Nontrivial P] (hP : IsPGroup 5 P)
           obtain ⟨a', -, h'⟩ := key a ha5 ha0
           exact ⟨a', h'⟩
         have : d = (d ^ a) ^ a' := by
-          rw [← pow_mul, S126Y.pow_eq_pow_mod_five hd5 (a * a'), ha', pow_one]
+          rw [← pow_mul, pow_mod_five hd5 (a * a'), ha', pow_one]
         rw [this]
         exact Subgroup.pow_mem _ hda _
       have hdac : ¬ ∀ x : ↥Y, d ^ a * x = x * d ^ a := by
@@ -235,7 +237,7 @@ theorem rhoQ_mk (h : HypF91 T V L V₁ Vp H) (y : ↥H) :
 
 theorem isPGroup_M (h : HypF91 T V L V₁ Vp H) :
     IsPGroup 2 ↥(tildeOf V₁ (conjClosure Vp H)) :=
-  isPGroup_of_isElemAbelian h.isElemAbelian_tilde
+  LocalAnalysis.GLTheoremB.isPGroup_of_isElemAbelian' h.isElemAbelian_tilde
 
 theorem exists_moved (h : HypF91 T V L V₁ Vp H) {z : G} (hz : z ∈ H) (hzQ : z ∉ pCoreOf 2 H) :
     ∃ w : ↥(tildeOf V₁ (conjClosure Vp H)), rhoU h ⟨z, hz⟩ w ≠ w := by
@@ -301,7 +303,7 @@ theorem exists_t (h1222 : Stmt12_2_2) (h1224 : Lemma12_6_24) (F : Frame126 T L V
     obtain ⟨a, ha⟩ := (pCoreOf_isPGroup 2 _) ⟨_, hw1⟩
     have ha' : (v₀ * x₀ * v₀⁻¹ * x₀⁻¹) ^ 2 ^ a = 1 := by simpa using congrArg Subtype.val ha
     obtain ⟨b, hb⟩ := hX5 _ hw2
-    exact hvx₀ (mem_of_pow_mem (Nat.Coprime.pow a b (by norm_num : Nat.Coprime 2 5))
+    exact hvx₀ (mem_of_pow_mem_of_coprime_GB1 (Nat.Coprime.pow a b (by norm_num : Nat.Coprime 2 5))
       (by rw [ha']; exact Subgroup.one_mem _) hb)
   obtain ⟨x₁, hx₁, l₁, hl₁, hxl⟩ := hA
   by_contra hB

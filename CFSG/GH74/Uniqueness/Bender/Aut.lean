@@ -3,6 +3,8 @@ module
 public import CFSG.GH74.Uniqueness.Bender.Models
 public import CFSG.LocalAnalysis.ProperTwoGeneratedCore.TheoremC.BorelHold
 public import CFSG.LocalAnalysis.ProperTwoGeneratedCore.SuzukiOuterOdd
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.GroupTheory.Index
 
 public section
 
@@ -22,26 +24,6 @@ theorem BenderType.lemma_3_6_a
   rw [hσr p] at h1
   calc p * r = r * p * r⁻¹ * r := by rw [h1]
     _ = r * p := by group
-
-theorem odd_index_conj_range_of_mulEquiv {K G : Type*} [Group K] [Group G] (e : K ≃* G)
-    (hodd : Odd (MulAut.conj : G →* MulAut G).range.index) :
-    Odd (MulAut.conj : K →* MulAut K).range.index := by
-  let φ : MulAut K ≃* MulAut G := MulAut.congr e
-  have hmap : (MulAut.conj : K →* MulAut K).range.map φ.toMonoidHom =
-      (MulAut.conj : G →* MulAut G).range := by
-    ext x
-    constructor
-    · rintro ⟨y, ⟨k, rfl⟩, rfl⟩
-      refine ⟨e k, ?_⟩
-      ext g
-      simp [φ, MulAut.congr_apply, MulAut.conj_apply]
-    · rintro ⟨g, rfl⟩
-      refine ⟨φ.symm (MulAut.conj g), ⟨e.symm g, ?_⟩, by simp⟩
-      apply φ.injective
-      ext g'
-      simp [φ, MulAut.congr_apply, MulAut.conj_apply]
-  rw [← Subgroup.index_map_of_bijective (f := φ.toMonoidHom) φ.bijective, hmap]
-  exact hodd
 
 theorem BenderType.lemma_3_1_b_suzuki
     {K : Type} [Group K] {n e : ℕ} (h : BenderType K n 2 e) :
@@ -94,14 +76,6 @@ theorem BenderType.centralizer_sylow_eq
     exact hr
   · intro x hx
     exact Subgroup.mem_centralizer_iff.mpr fun p hp => (mem_rootCenter_iff.mp hx).2 p hp
-
-theorem normal_range_conj (K : Type*) [Group K] :
-    ((MulAut.conj : K →* MulAut K).range).Normal := by
-  refine ⟨?_⟩
-  rintro _ ⟨v, rfl⟩ g
-  refine ⟨g v, ?_⟩
-  ext k
-  simp [MulAut.conj_apply]
 
 theorem BenderType.exists_inner_of_sq_eq_one_suzuki
     {K : Type} [Group K] [Finite K] {n e : ℕ}

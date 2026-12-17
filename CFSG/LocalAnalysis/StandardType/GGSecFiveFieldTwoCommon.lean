@@ -25,7 +25,7 @@ variable {G : Type} [Group G] [Finite G]
 theorem GGConfig.isComponentOf_ggG0_inf {p : ℕ} {B Bs : Subgroup G} {x : G} {L D J : Subgroup G}
     (hC : GGConfig p B Bs x L D J) :
     IsComponentOf L (ggG0 p B x L D J ⊓ Subgroup.centralizer {x}) :=
-  CFSG.LocalAnalysis.ComponentInitial.isComponentOf_of_le hC.1.2.2.2.2.2.2.1.2.2.2.1
+  IsComponentOf.of_le_of_le hC.1.2.2.2.2.2.2.1.2.2.2.1
     (le_inf (le_ggG0_left p B x L D J) hC.1.2.2.2.2.2.2.1.2.2.2.1.1) inf_le_right
 
 theorem mem_normalizer_of_ggPsiInnerDiag {U : Type*} [Group U] {Δ : UniversalRootDatum U}
@@ -282,7 +282,7 @@ lemma slMap_sl2Upper {k k' : Type*} [Field k] [Field k'] (e : k' ≃+* k) (t : k
     Matrix.SpecialLinearGroup.map (n := Fin 2) e.toRingHom (sl2Upper t) = sl2Upper (e t) := by
   ext i j
   simp only [Matrix.SpecialLinearGroup.map_apply_coe, Matrix.map_apply,
-    coe_sl2Upper]
+    CFSG.HardMathSupport.Dickson.Sec6.I923.TriD4A2.sl2U_coe]
   fin_cases i <;> fin_cases j <;> simp
 
 lemma slMap_sl2Diag {k k' : Type*} [Field k] [Field k'] (e : k' ≃+* k) (a : k'ˣ) :

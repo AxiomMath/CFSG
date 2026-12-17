@@ -23,7 +23,7 @@ theorem chainLowOK_of {kS kO nb BP : Nat} {PS PSI LR TR TRI : Nat → Nat}
     (hp : allN kS (fun j => permOK 1782 11 (mask 11) (1782 * 11) (PS j) (PSI j)) = true)
     (hsz : (List.range nb).map (fun i => rcnt (LR i)) = orbits) (hk : kO ≤ kS) :
     CFSG.Sporadic.SuzRecog.ModelGroupsCheck.chainLowOK S kO base W orbits = true := by
-  have hc := Orb.rawChainOK0_of_K hb hh
+  have hc := Orb.rawChainOK_zero_of_K hb hh
   rw [← wordsArr_eq hWs hk hW0 hD] at hc
   unfold CFSG.Sporadic.SuzRecog.ModelGroupsCheck.chainLowOK
   rw [hc, rawOrbitSizesK_sound hb hp hl, hsz]

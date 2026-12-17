@@ -9,6 +9,9 @@ public import CFSG.LocalAnalysis.ComponentClassification.GSThmB5bLemma55
 public import CFSG.LocalAnalysis.QuasithinUnique.PushingUp.C1Blocks
 public import CFSG.LocalAnalysis.RankTwoShapes.UnitaryFour.Bridge
 public import CFSG.Quasithin.Background.F1Models
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Mathlib.GroupTheory.Nilpotent.LowerCentralSeries
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Alternating_2
 
 public section
 
@@ -49,7 +52,7 @@ theorem centralizes_of_nineThreeFive (h86 : Asc81bEightSix) {M S L : Subgroup G}
     fun _ _ => rfl
   obtain ⟨hΓ, hΓs⟩ := card_mulAut_eq_and_isSimpleGroup (W := ↥(blockU L))
     (fun a b => Subtype.ext (QuasithinUnique.C1.blockU_comm hsh a a.2 b
-      (QuasithinUnique.C1.blockU_le_blockQ hsh b.2)))
+      (H13.Ch4.G2Ru.blockU_le_blockQ hsh b.2)))
     (fun a => Subtype.ext (QuasithinUnique.C1.blockU_sq hsh a a.2)) hU
   have : Finite (MulAut ↥(blockU L)) := Nat.finite_of_card_ne_zero (by rw [hΓ]; norm_num)
   set π : ↥L →* ↥M ⧸ CFSG.pCore 2 ↥M := (QuotientGroup.mk' _).comp (Subgroup.inclusion hLc.le)
@@ -163,13 +166,6 @@ theorem eq_seven_of_card_alternatingGroup {m : ℕ} (h : Nat.card (alternatingGr
     have h7 : (7 : ℕ).factorial = m.factorial := by rw [← h2]; decide
     exact ((Nat.factorial_inj (by norm_num : 1 < 7)).mp h7).symm
 
-theorem isClassicalTwoOrG2_congr {X Y : Type} [Group X] [Group Y] (e : X ≃* Y)
-    (h : IsClassicalTwoOrG2 X) : IsClassicalTwoOrG2 Y := by
-  rcases h with ⟨d, hd, ⟨f⟩⟩ | ⟨n, hn, ⟨f⟩⟩ | ⟨d, hd, ⟨f⟩⟩
-  · exact Or.inl ⟨d, hd, ⟨e.symm.trans f⟩⟩
-  · exact Or.inr (Or.inl ⟨n, hn, ⟨e.symm.trans f⟩⟩)
-  · exact Or.inr (Or.inr ⟨d, hd, ⟨e.symm.trans f⟩⟩)
-
 theorem isOrthogonalTwo_congr {X Y : Type} [Group X] [Group Y] (e : X ≃* Y)
     (h : IsOrthogonalTwo X) : IsOrthogonalTwo Y := by
   rcases h with ⟨d, hd, ⟨f⟩⟩ | ⟨n, hn, ⟨f⟩⟩
@@ -182,17 +178,17 @@ theorem nineThreeFive_of_altSeven
       Nat.card (TauCeti.CFSGIndex.lie ⟨.G2 q, hv⟩).Group = CFSG.Open.ordG2 q.card)
     {M S L : Subgroup G} (hX : ¬ InClassXBlock L) (h93 : NineThreeConclusion M S L)
     (e : ↥(barM M L) ≃* alternatingGroup (Fin 7)) : NineThreeFive M L := by
-  have hcen := CFSG.ComponentClassification.GSThmB.center_eq_bot_of_mulEquiv_alternating
+  have hcen := center_eq_bot_of_mulEquiv_alt
     (by norm_num : 4 ≤ 7) e
   have eZ : ↥(barM M L) ⧸ Subgroup.center ↥(barM M L) ≃* alternatingGroup (Fin 7) :=
     ((QuotientGroup.quotientMulEquivOfEq hcen).trans QuotientGroup.quotientBot).trans e
   have hcardA : ∀ {m : ℕ}, (alternatingGroup (Fin 7) ≃* alternatingGroup (Fin m)) → m = 7 :=
     fun f => eq_seven_of_card_alternatingGroup
-      ((Nat.card_congr f.toEquiv).symm.trans AltSevenCensus.card_alternatingGroup_seven)
+      ((Nat.card_congr f.toEquiv).symm.trans card_alt7)
   rcases h93 with h1 | h2 | h3 | h4 | h5 | h6 | h7 | h8
   · exact (hX h1).elim
   · exact ((AltSevenCensus.not_isClassicalTwoOrG2_alt_seven_of_G2_formula hord)
-      (isClassicalTwoOrG2_congr eZ h2.1)).elim
+      (AGLEmbedding.isClassicalTwoOrG2_of_iso eZ h2.1)).elim
   · exact (AltSevenCensus.not_isOrthogonalTwo_alt_seven (isOrthogonalTwo_congr e h3.2.1)).elim
   · obtain ⟨-, hZ, -⟩ := h4
     rw [hcen] at hZ

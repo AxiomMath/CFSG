@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec2Vocab
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.T5SpinorInvol
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -18,9 +19,6 @@ variable {V : Type} [AddCommGroup V] [Module (ZMod 3) V] [FiniteDimensional (ZMo
 @[expose] def FGOZIsZeta (hQ : Q.Nondegenerate) (x : ProjSim Q) : Prop :=
   ∃ o : OGroup Q, x = projOrthToProjSim Q (toProj Q o) ∧
     (detSpinorNorm hQ o).1 = 1 ∧ (detSpinorNorm hQ o).2 ≠ 1
-
-private lemma aux_units_mul_self (u : (ZMod 3)ˣ) : u * u = 1 := by
-  rcases aux_units_zmod3 u with h | h <;> rw [h] <;> decide
 
 private lemma aux_sqclass_add_self {K : Type*} [Field K] (x : SquareClassGroup K) : x + x = 0 := by
   have hx : x = squareClass (Additive.toMul (Quotient.out x)) := (squareClass_toMul_out x).symm
@@ -53,7 +51,7 @@ theorem fg_oz_core (hQ : Q.Nondegenerate) {t : OGroup Q} (htt : t * t = 1) (ht1 
   obtain ⟨c, hc⟩ := x'.2
   have hδt1 : (detSpinorNorm hQ t).1 = -1 := by
     rw [t5_detSpinorNorm_involution hQ htt, ht1, pow_one]
-  rcases aux_unit_eq_one_or_neg_one c with hc1 | hc1
+  rcases units_three c with hc1 | hc1
   ·
     have hc1' : IsSimilitude Q (x' : V ≃ₗ[ZMod 3] V) 1 := by
       rw [hc1] at hc
@@ -78,7 +76,7 @@ theorem fg_oz_core (hQ : Q.Nondegenerate) {t : OGroup Q} (htt : t * t = 1) (ht1 
     have hδδt_ne : detSpinorNorm hQ o * detSpinorNorm hQ t ≠ 1 := by
       intro h
       exact ho_t_notmem ((mem_omegaGroup_iff hQ).mpr (by rw [map_mul]; exact h))
-    rcases aux_units_zmod3 (detSpinorNorm hQ o).1 with hδ1 | hδ1
+    rcases units_three (detSpinorNorm hQ o).1 with hδ1 | hδ1
     · refine Or.inl ⟨o, hz_eq, hδ1, ?_⟩
       intro h2
       exact hδne (Prod.ext hδ1 h2)
@@ -132,7 +130,7 @@ theorem fg_oz_core (hQ : Q.Nondegenerate) {t : OGroup Q} (htt : t * t = 1) (ht1 
       have hν_sign0 : invSign ν = toSign (-1) ^ invDim t * invSign t :=
         congrArg Prod.snd hν_type
       have hν_sign : invSign ν = -invSign t := by
-        rw [hν_sign0, ht1, pow_one, aux_toSign_neg_one, neg_one_mul]
+        rw [hν_sign0, ht1, pow_one, toSign_neg_one, neg_one_mul]
       have hν_sign_ne : invSign ν ≠ invSign t := by
         rw [hν_sign]
         exact neg_units_ne_self (invSign t)

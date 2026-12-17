@@ -4,6 +4,11 @@ public import CFSG.LocalAnalysis.SeitzReduction.LinearPilotGlobalNormalDescent
 public import CFSG.LocalAnalysis.SeitzReduction.UnitaryPilotNeighbourParam
 import CFSG.Timmesfeld.Orders.Distinct
 import CFSG.RankThree.SteinbergR3ELinearRegularUnipotent
+import CFSG.LocalAnalysis.SeitzReduction.UnitaryPilotCatAlt
+import CFSG.Mathlib.Algebra.CharP.Two
+import CFSG.Mathlib.Algebra.Ring.Parity
+import CFSG.Shared.LocalAnalysis.ComponentInitial.EmptyLayerCharTwo
+import CFSG.Shared.LocalAnalysis.ComponentInitial.LinearCoverModel
 
 public section
 
@@ -28,7 +33,7 @@ theorem ordTwistedA_ne_ordA_two_mul {n f : ℕ} (hn : 3 ≤ n) (hf : 1 ≤ f) :
   have hT : 0 < (n - 1) * (n - 1 + 1) / 2 := by
     have : 1 * 2 ≤ (n - 1) * (n - 1 + 1) := Nat.mul_le_mul (by omega) (by omega)
     omega
-  have hexp := Timmesfeld.Orders.eq_of_two_pow_mul_odd hr hs (hfr.symm.trans (h.trans hgs))
+  have hexp := eq_of_pow_mul_odd hr hs (hfr.symm.trans (h.trans hgs))
   have hfT : 0 < f * ((n - 1) * (n - 1 + 1) / 2) := Nat.mul_pos (by omega) hT
   have h2 : 2 * f * ((n - 1) * (n - 1 + 1) / 2) = 2 * (f * ((n - 1) * (n - 1 + 1) / 2)) := by
     ring
@@ -51,15 +56,15 @@ theorem not_isComponent_PSU_of_mulEquiv_statedSp {X : Type} [Group X] [Finite X]
   have : IsSimpleGroup X := (Φ.trans eProj.symm).isSimpleGroup
   have hDtop := F4Pilot.eq_top_of_isComponent_of_isSimpleGroup hD
   have hcard : Nat.card D = Nat.card X := by rw [hDtop, Subgroup.card_top]
-  rw [LinearPilot.card_of_lieModel_PSU_two hDm, Nat.card_congr Φ.toEquiv,
+  rw [card_of_lieModel_PSU_two_pow hDm, Nat.card_congr Φ.toEquiv,
     SymplecticFlag.card_statedSp r, hk] at hcard
   obtain ⟨u, hu, hDu⟩ := exists_odd_ordTwistedA_eq (m := n - 1) (by omega) hf
   have hodd : Odd (∏ j ∈ Finset.Icc 1 r, ((2 ^ (2 * f)) ^ (2 * j) - 1)) :=
-    Timmesfeld.Orders.odd_prod fun j hj =>
+    odd_prod fun j hj =>
       Timmesfeld.Orders.odd_pow_sub_one (by omega) (by simp at hj; omega)
   have h2 : (2 ^ (2 * f)) ^ (r ^ 2) = 2 ^ (2 * f * r ^ 2) := by rw [← pow_mul]
   rw [hDu, h2] at hcard
-  have hexp := Timmesfeld.Orders.eq_of_two_pow_mul_odd hu hodd hcard
+  have hexp := eq_of_pow_mul_odd hu hodd hcard
   have hev : 2 * ((n - 1) * (n - 1 + 1) / 2) = (n - 1) * (n - 1 + 1) :=
     Nat.two_mul_div_two_of_even (Nat.even_mul_succ_self (n - 1))
   have h3 : (n - 1) * (n - 1 + 1) / 2 = 2 * r ^ 2 := by
@@ -80,7 +85,7 @@ theorem not_mem_range_conj_of_isComponent_PSU {F : Type} [Field F] [Finite F] {n
   have he : 1 ≤ 2 * f := by omega
   rintro ⟨z, rfl⟩
   have hZ : center (projectiveSL n F) = ⊥ :=
-    CFSG.RankThree.RegularUnipotent.center_projectiveSL_eq_bot hn
+    LinearPilot.center_projectiveSL_eq_bot' hn
   have hzz : z * z = 1 := by
     have h2 : z * z ∈ center (projectiveSL n F) := by
       rw [mem_center_iff]
@@ -104,12 +109,12 @@ theorem not_mem_range_conj_of_isComponent_PSU {F : Type} [Field F] [Finite F] {n
     have hCtop := F4Pilot.eq_top_of_isComponent_of_isSimpleGroup hC
     have hcard : Nat.card C = Nat.card (projectiveSL n F) := by
       rw [hCtop, Subgroup.card_top, Nat.card_congr ε₀.toEquiv]
-    rw [LinearPilot.card_of_lieModel_PSU_two hCm,
+    rw [card_of_lieModel_PSU_two_pow hCm,
       LinearPilot.natCard_projectiveSL_eq_ordA hn he hF] at hcard
     exact ordTwistedA_ne_ordA_two_mul hn hf hcard
   · have hzord : orderOf z = 2 := orderOf_eq_prime (by rw [sq, hzz]) hz1
     let Ψ : fixedSubgroup (MulAut.conj z) ≃* centralizer ({z} : Set (projectiveSL n F)) :=
-      MulEquiv.subgroupCongr (LinearPilot.fixedSubgroup_mulAut_conj_eq z)
+      MulEquiv.subgroupCongr (AschbacherComponentInvolution.fixed_conjugation_eq_centralizer z)
     exact OutcomeLocal.even_linear_involution_centralizers_component_free he (by omega) hF z
       hzord _ (CFSG.LocalCores.isComponent_map_mulEquiv Ψ hC)
 
@@ -133,7 +138,7 @@ theorem eq_conj_fieldAut_mul_dualAut_conj_inv_of_isComponent {F : Type} [Field F
     let Ψ : fixedSubgroup β ≃* fixedSubgroup γ :=
       (fixedSubgroupCongrEquiv ν β).trans (MulEquiv.subgroupCongr (congrArg fixedSubgroup hγ))
     exact ⟨_, CFSG.LocalCores.isComponent_map_mulEquiv Ψ hC,
-      LieType.CurtisTits.lieModel_of_mulEquiv (C.equivMapOfInjective Ψ.toMonoidHom Ψ.injective)
+      LieModel.of_mulEquiv (C.equivMapOfInjective Ψ.toMonoidHom Ψ.injective)
         hCm⟩
   have hordν : ∀ γ : MulAut (Matrix.ProjectiveSpecialLinearGroup (Fin n) F),
       MulAut.congr ν β = γ → orderOf γ = 2 := fun γ hγ => by
@@ -157,9 +162,9 @@ theorem eq_conj_fieldAut_mul_dualAut_conj_inv_of_isComponent {F : Type} [Field F
       have hsq : CatalogueBLinearSemilinear.semilinearAction n F A ρ ^ 2 = 1 := by
         rw [← hγ, ← map_pow, sq, hβ, map_one]
       obtain ⟨-, hmL, -⟩ := LinearPilot.psl_field_pComponents (by omega) he hF A ρ hρ hsq C'
-        (isPComponent_two_of_isComponent hC')
+        (GH74.E2.isPComponent_two_of_component hC')
       have h1 := LinearPilot.card_of_lieModel_PSL_two hmL
-      have h2 := LinearPilot.card_of_lieModel_PSU_two hC'm
+      have h2 := card_of_lieModel_PSU_two_pow hC'm
       rw [show 2 * f / 2 = f by omega] at h1
       exact Timmesfeld.Orders.ordA_ne_ordTwistedA (by omega) hf (by omega) hf (h1.symm.trans h2)
   ·
@@ -172,8 +177,8 @@ theorem eq_conj_fieldAut_mul_dualAut_conj_inv_of_isComponent {F : Type} [Field F
       obtain ⟨C', hC', hC'm⟩ := htrans _ hγ
       rcases F4Pilot.psl_graph_cases he hF hn A (hordν _ hγ) with ⟨r, hr, -, ⟨Φ⟩⟩ | hch
       · exact not_isComponent_PSU_of_mulEquiv_statedSp hf hF hr Φ hn hC' hC'm
-      · exact CatLeafProof.not_isPComponent_of_isCharacteristicP hch C'
-          (isPComponent_two_of_isComponent hC')
+      · exact Foote5.OddLieCore.Exc.not_isPComponent_two_of_isCharacteristicP hch C'
+          (GH74.E2.isPComponent_two_of_component hC')
     ·
       have hsq : (conjAut n F A * fieldAut n F ρ * dualAut n F) ^ 2 = 1 := by
         rw [← hβA, sq, hβ]

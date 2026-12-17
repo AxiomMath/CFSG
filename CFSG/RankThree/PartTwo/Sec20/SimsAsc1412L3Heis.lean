@@ -3,6 +3,7 @@ module
 public import CFSG.RankThree.PartTwo.Sec20.SimsAsc1411Order
 
 import Mathlib.GroupTheory.NoncommCoprod
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
 
 public section
 
@@ -49,11 +50,6 @@ private theorem card_fixed_pow {σ : MulAut U} (hσ : σ ^ 5 = 1) {m : ℕ} (hm 
   refine Nat.card_congr (Equiv.subtypeEquivRight fun u => ⟨fun h => ?_, hfix u σ m⟩)
   rw [hσt]
   exact hfix u _ t h
-
-private theorem card_fixed_conj (c σ : MulAut U) :
-    Nat.card {u : U // (c * σ * c⁻¹) u = u} = Nat.card {u : U // σ u = u} :=
-  Nat.card_congr (Equiv.subtypeEquiv c.toEquiv fun u => by
-    simp [MulAut.mul_apply]).symm
 
 private theorem exists_sum_card_fixed {G : Type*} [Group G] [Fintype G] [Finite U]
     (φ : G →* MulAut U) :

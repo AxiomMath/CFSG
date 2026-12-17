@@ -101,10 +101,6 @@ theorem exists_perm {w : G} (hwX : w ∈ X) (hwF : w ∈ Subgroup.normalizer (F 
   obtain ⟨τ, hτ⟩ := exists_normPerm C.hdist h1 h2
   exact ⟨g, τ, hg, hτ⟩
 
-omit [Field K] in
-theorem coe_conj_apply (w : G) (hwF : w ∈ Subgroup.normalizer (F : Set G)) (e : F) :
-    ((F.normalizerMonoidHom ⟨w, hwF⟩ e : F) : G) = w * e * w⁻¹ := rfl
-
 end U4Frame
 
 end CFSG.RankThree.PartOne.Q1327R

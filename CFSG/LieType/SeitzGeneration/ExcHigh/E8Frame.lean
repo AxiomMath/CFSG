@@ -25,6 +25,10 @@ public import CFSG.HardMathSupport.Timmesfeld.LinearRank.LinCover
 public import CFSG.HardMathSupport.Timmesfeld.LocalTwo.Families
 public import CFSG.HardMathSupport.Timmesfeld.Tables.Multiplier.Linear
 public import CFSG.RankThree.PartOne.KF4.EvenDescent
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Lattice_2
 
 public section
 
@@ -62,10 +66,6 @@ theorem c0_exists_plane {ℓ f : ℕ} [Fact ℓ.Prime] (hf : 1 ≤ f) (K : Type)
     fun x hx => hEexp x hx⟩,
     hEcard⟩
 
-theorem c0_isElementaryAbelian_of_isElemAbelian {G : Type*} [Group G] {p : ℕ} {E : Subgroup G}
-    (hE : CFSG.Open.IsElemAbelian p E) : CFSG.IsElementaryAbelian p ↥E :=
-  CFSG.Open.isElemAbelian_iff_isElementaryAbelian.1 hE
-
 theorem c0_planeGen_of_phi {ℓ f : ℕ} (hℓ : ℓ.Prime) (hℓ2 : ℓ ≠ 2) (hf : 1 ≤ f)
     (K : Type) [Field K] [Finite K] (hK : Nat.card K = (ℓ ^ f) ^ 3) (σ : K ≃+* K)
     (hσ : ∀ c, σ c = c ^ (ℓ ^ f)) {ε : ℤ} {r : ℕ}
@@ -76,7 +76,7 @@ theorem c0_planeGen_of_phi {ℓ f : ℕ} (hℓ : ℓ.Prime) (hℓ2 : ℓ ≠ 2) 
     (hE : CFSG.Open.IsElemAbelian r E) (hEc : Nat.card E = r ^ 2) :
     Subgroup.closure {k : ↥(graphFixedRootGroup TwistTag.D4 K σ.toRingHom) |
       ∃ x ∈ E, x ≠ 1 ∧ k * x = x * k} = ⊤ :=
-  hP ℓ f hℓ hℓ2 hf K hK σ hσ hr hrℓ hd E (c0_isElementaryAbelian_of_isElemAbelian hE) hEc
+  hP ℓ f hℓ hℓ2 hf K hK σ hσ hr hrℓ hd E (IsElemAbelian.isElementaryAbelian hE) hEc
 
 theorem c0_iso_cat_trialityD4 (q : PrimePower) (hv : (LieTypeIndex.trialityD4 q).Valid)
     (K : Type) [Field K] [Finite K] (hK : Nat.card K = q.card ^ TwistTag.D4.order)
@@ -91,20 +91,6 @@ theorem c0_iso_cat_trialityD4 (q : PrimePower) (hv : (LieTypeIndex.trialityD4 q)
   obtain ⟨χ⟩ := CFSG.RankThree.Chevalley.nonempty_derivedCentralQuotient_equiv TwistTag.D4
     q.prime_p q.exponent_pos K hK' σ.toRingHom hσ''
   exact ⟨χ.symm.trans ψ⟩
-
-theorem c0_conj_injective {M : Type*} [Group M] (hZ : Subgroup.center M = ⊥) :
-    Function.Injective (MulAut.conj : M →* MulAut M) := by
-  rw [injective_iff_map_eq_one]
-  intro g hg
-  have hg' : ∀ h : M, g * h * g⁻¹ = h := fun h => by
-    have := congrArg (fun φ : MulAut M => φ h) hg
-    simpa [MulAut.conj_apply] using this
-  have hmem : g ∈ Subgroup.center M := by
-    rw [Subgroup.mem_center_iff]
-    intro h
-    exact (mul_inv_eq_iff_eq_mul.1 (hg' h)).symm
-  rw [hZ, Subgroup.mem_bot] at hmem
-  exact hmem
 
 theorem c0_planeGen_of_extSeit (hgold : CFSG.Goldschmidt.TopStatement) (q : PrimePower)
     (hq : q.p = 2) (hv : (LieTypeIndex.trialityD4 q).Valid)
@@ -149,7 +135,7 @@ theorem c0_planeGen_of_extSeit (hgold : CFSG.Goldschmidt.TopStatement) (q : Prim
   have hinj : Function.Injective
       (MulAut.conj : ↥(graphFixedRootGroup TwistTag.D4 K σ.toRingHom) →*
         MulAut ↥(graphFixedRootGroup TwistTag.D4 K σ.toRingHom)) :=
-    c0_conj_injective hcent
+    conj_injective_of_center_bot hcent
   set Ein : Subgroup (MulAut ↥(graphFixedRootGroup TwistTag.D4 K σ.toRingHom)) :=
     E.map (MulAut.conj : ↥(graphFixedRootGroup TwistTag.D4 K σ.toRingHom) →*
       MulAut ↥(graphFixedRootGroup TwistTag.D4 K σ.toRingHom)) with hEin
@@ -174,7 +160,7 @@ theorem c0_planeGen_of_extSeit (hgold : CFSG.Goldschmidt.TopStatement) (q : Prim
     exact ⟨a, rfl⟩
   have hres := CFSG.LieType.SeitzGeneration.extSeitzAtInnerFor_trialityD4_even hgold hq
     (graphFixedRootGroup TwistTag.D4 K σ.toRingHom) hnonab hIso p hp (by omega) hpne trivial Ein
-    (c0_isElementaryAbelian_of_isElemAbelian hEinE) hEinc hinner
+    (IsElemAbelian.isElementaryAbelian hEinE) hEinc hinner
   have hset : {k : ↥(graphFixedRootGroup TwistTag.D4 K σ.toRingHom) |
       ∃ F : Subgroup (MulAut ↥(graphFixedRootGroup TwistTag.D4 K σ.toRingHom)),
         F ≤ Ein ∧ F ≠ ⊥ ∧ ∀ φ ∈ F, φ k = k} =
@@ -568,30 +554,6 @@ theorem normSolv_restrict {X : Subgroup (ModGL τ K)} (hXa : X ≤ adjointGroup 
     (f := (Subgroup.equivMapOfInjective H _ hinj).symm.toMonoidHom)
     (Subgroup.equivMapOfInjective H _ hinj).symm.surjective
 
-theorem mem_sup_commute' {G : Type*} [Group G] {A F : Subgroup G}
-    (hc : ∀ a ∈ A, ∀ f ∈ F, a * f = f * a) {x : G} (hx : x ∈ A ⊔ F) :
-    ∃ a ∈ A, ∃ f ∈ F, x = a * f := by
-  let S : Subgroup G :=
-    { carrier := {x | ∃ a ∈ A, ∃ f ∈ F, x = a * f}
-      mul_mem' := by
-        rintro _ _ ⟨a, ha, f, hf, rfl⟩ ⟨b, hb, g, hg, rfl⟩
-        refine ⟨a * b, A.mul_mem ha hb, f * g, F.mul_mem hf hg, ?_⟩
-        have hfb : f * b = b * f := (hc b hb f hf).symm
-        calc a * f * (b * g) = a * (f * b) * g := by group
-          _ = a * (b * f) * g := by rw [hfb]
-          _ = a * b * (f * g) := by group
-      one_mem' := ⟨1, A.one_mem, 1, F.one_mem, by simp⟩
-      inv_mem' := by
-        rintro _ ⟨a, ha, f, hf, rfl⟩
-        refine ⟨a⁻¹, A.inv_mem ha, f⁻¹, F.inv_mem hf, ?_⟩
-        have hcomm : a⁻¹ * f⁻¹ = f⁻¹ * a⁻¹ := (Commute.inv_inv (hc a ha f hf)).eq
-        rw [mul_inv_rev]
-        exact hcomm.symm }
-  have hle : A ⊔ F ≤ S :=
-    sup_le (fun a ha => ⟨a, ha, 1, F.one_mem, by simp⟩)
-      (fun f hf => ⟨1, A.one_mem, f, hf, by simp⟩)
-  exact hle hx
-
 theorem sup_subgroupOf_adjoint {X₁ X₂ : Subgroup (ModGL τ K)}
     (h₁ : X₁ ≤ adjointGroup τ K) (h₂ : X₂ ≤ adjointGroup τ K)
     (hc : ∀ a ∈ X₁, ∀ b ∈ X₂, a * b = b * a) :
@@ -603,7 +565,7 @@ theorem sup_subgroupOf_adjoint {X₁ X₂ : Subgroup (ModGL τ K)}
       ((le_sup_right : X₂ ≤ X₁ ⊔ X₂) (Subgroup.mem_subgroupOf.1 hx))))
   intro x hx
   have hx' : (x : ModGL τ K) ∈ X₁ ⊔ X₂ := Subgroup.mem_subgroupOf.1 hx
-  obtain ⟨a, ha, b, hb, hab⟩ := mem_sup_commute' hc hx'
+  obtain ⟨a, ha, b, hb, hab⟩ := HardMathSupport.Solomon.Coordinator.i224_mem_sup_of_comm hc hx'
   have hxe : x = (⟨a, h₁ ha⟩ : ↥(adjointGroup τ K)) * ⟨b, h₂ hb⟩ := Subtype.ext hab
   rw [hxe]
   exact mul_mem ((le_sup_left : X₁.subgroupOf (adjointGroup τ K) ≤
@@ -741,7 +703,7 @@ theorem e8FrameData_of (q : PrimePower) (hv : (LieTypeIndex.E8 q).Valid) {p e : 
   have : Fact q.p.Prime := ⟨q.prime_p⟩
   have hk : Nat.card K = q.p ^ q.exponent := hK.trans (PrimePower.card_def q)
   obtain ⟨D⟩ := exists_langLevi TwClass.e8Twelve.tag K TwClass.e8Twelve.w
-    (TwClass.w_theta TwClass.e8Twelve)
+    (CFSG.HardMathSupport.Foote.Coordinator.TwistedFrame.CoordsAux.w_smul_highRoot TwClass.e8Twelve)
   have hfr := e8Twelve_frames K D
   have hmin : TwClass.e8Twelve.minQ ≤ Nat.card K := by
     show 2 ≤ Nat.card K

@@ -43,7 +43,7 @@ theorem eq_inf_centralizer_sup_pCoreOf_two {K W N : Subgroup G}
     rwa [hperf] at h
   have hWKle : ⁅W, K⁆ ≤ O := by
     rwa [Subgroup.commutator_comm K W] at hKWle
-  have h := CFSG.GroupTheory.inf_centralizer_sup_pCoreOf_eq_of_commutator_le
+  have h := GroupTheory.inf_centralizer_sup_pCoreOf_eq_aux
     (L := K) (A := W) (r := 3) (by norm_num) (by norm_num) hW hWKle
   simpa only [hO] using h.symm
 

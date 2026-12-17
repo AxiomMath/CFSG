@@ -27,62 +27,6 @@ open PFAppendixIII PFchapter1section1
 
 universe u
 
-/-- If a subgroup `A` of order two normalizes an odd-order subgroup `R`, then
-`R` is the product of its action commutator with its `A`-centralizer.
-
-Solvability of `R` is supplied by the Feit--Thompson odd-order theorem; the
-fixed-point/commutator decomposition is the standard coprime-action theorem.
--/
-public theorem odd_subgroup_eq_commutator_mul_centralizer
-    {X : Type u} [Group X] [Finite X]
-    (R A : Subgroup X)
-    (hA_norm_R : A ≤ Subgroup.normalizer (R : Set X))
-    (hAcard : Nat.card A = 2) (hRodd : Odd (Nat.card R)) :
-    (R : Set X) =
-      (⁅R, A⁆ : Subgroup X) *
-        ((R ⊓ Subgroup.centralizer (A : Set X) : Subgroup X) : Set X) := by
-  let : Subgroup.Normalizes A R := ⟨hA_norm_R⟩
-  let Cfix : Subgroup R := fixedPointSubgroup A R
-  let Ccomm : Subgroup R := commutatorAction (A := A) (G := R)
-  have hcop : Nat.Coprime (Nat.card A) (Nat.card R) := by
-    rw [hAcard]
-    exact hRodd.coprime_two_left
-  have hsup : Cfix ⊔ Ccomm = ⊤ :=
-    fixedPointSubgroup_sup_commutatorAction_eq_top_of_solvable_coprime
-      (odd_order_theorem R hRodd) hcop
-  have hcommMap : Ccomm.map R.subtype = ⁅R, A⁆ :=
-    commutatorAction_subgroup_conj_map_eq_commutator R A hA_norm_R
-  have hfixEq :
-      Cfix =
-        ((R ⊓ Subgroup.centralizer (A : Set X)).subgroupOf R) := by
-    simpa [subgroupCentralizerIn] using
-      fixedPointSubgroup_subgroup_conj_eq_subgroupCentralizerIn
-        R A hA_norm_R
-  have : Ccomm.Normal :=
-    (commutatorAction_normal_and_invariant (A := A) (G := R)).1
-  apply Set.Subset.antisymm
-  · intro x hxR
-    let xR : R := ⟨x, hxR⟩
-    have hxTop : xR ∈ Ccomm ⊔ Cfix := by
-      rw [sup_comm, hsup]
-      exact Subgroup.mem_top xR
-    rcases (Subgroup.mem_sup_of_normal_left.mp hxTop) with
-      ⟨k, hk, c, hc, hkc⟩
-    rw [Set.mem_mul]
-    refine ⟨(k : X), ?_, (c : X), ?_, ?_⟩
-    · rw [← hcommMap]
-      exact ⟨k, hk, rfl⟩
-    · rw [hfixEq] at hc
-      exact hc
-    · exact congrArg Subtype.val hkc
-  · intro x hx
-    rw [Set.mem_mul] at hx
-    rcases hx with ⟨k, hk, c, hc, rfl⟩
-    have hkR : k ∈ R := by
-      rw [← hcommMap] at hk
-      exact Subgroup.map_subtype_le Ccomm hk
-    exact R.mul_mem hkR hc.1
-
 /-- In the proper-predecessor branch of Proposition 8.4, the normalizer of
 `Y` inside `D = M ∩ M^t` is contained in the product of the centralizer of the
 two-prime residual of `Y` and the normalizer of `Y` inside
@@ -136,7 +80,7 @@ public theorem normalizerIn_le_centralizerResidual_mul_normalizerIn
       (orderOf_eq_prime_iff).2 ⟨ht.sq_eq_one, ht.ne_one⟩
     simp [A, Nat.card_zpowers, horder]
   have hRodd : Odd (Nat.card R) := by
-    apply odd_of_card_dvd (hM.inf_rightConjugate_card_odd htM)
+    apply Odd.of_dvd_nat (hM.inf_rightConjugate_card_odd htM)
     exact Subgroup.card_dvd_of_le inf_le_left
   have hdecomp :
       (R : Set X) = (⁅R, A⁆ : Subgroup X) *
@@ -146,7 +90,7 @@ public theorem normalizerIn_le_centralizerResidual_mul_normalizerIn
   have hA_le_F : A ≤ F := by
     exact zpowers_le_centralizerTwoPrimeResidual_of_isInvolution Y ht htC
   have hF_le_N : F ≤ N :=
-    (centralizerTwoPrimeResidual_le_ambientCentralizer Y).trans
+    (centralizerTwoPrimeResidual_le_centralizer Y).trans
       (centralizer_le_normalizer Y)
   have hFnormal : (F.subgroupOf N).Normal := by
     exact centralizerTwoPrimeResidual_normal_in_normalizer Y

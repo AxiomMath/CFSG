@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.StandardType.GGUSixThreeKGDefs
 public import CFSG.LocalAnalysis.StandardType.GGUSixThreeKGField1
+import CFSG.Mathlib.Algebra.Polynomial.UnitTrinomial
+import CFSG.Shared.Mathlib.RingTheory.RegularLocalRing.Defs_8
 
 public section
 
@@ -17,18 +19,9 @@ open scoped BigOperators
 
 variable {K : Type} [Field K]
 
-private lemma one_add_add_sq_eq_zero {r : K} (hr : r ^ 3 = 1) (hr1 : r ≠ 1) :
-    1 + r + r ^ 2 = 0 := by
-  have h : (1 + r + r ^ 2) * (1 - r) = 0 := by
-    have e : (1 + r + r ^ 2) * (1 - r) = 1 - r ^ 3 := by ring
-    rw [e, hr, sub_self]
-  rcases mul_eq_zero.mp h with h | h
-  · exact h
-  · exact absurd (sub_eq_zero.mp h).symm hr1
-
 private lemma exists_pow_cube_root {r q : K} (hr : r ^ 3 = 1) (hr1 : r ≠ 1)
     (hq : q ^ 3 = 1) : ∃ k : ℕ, r ^ k = q := by
-  have hsum := one_add_add_sq_eq_zero hr hr1
+  have hsum := one_add_tau_add_sq hr hr1
   have h : (q - 1) * (q - r) * (q - r ^ 2) = 0 := by
     have e : (q - 1) * (q - r) * (q - r ^ 2)
         = q ^ 3 - (1 + r + r ^ 2) * q ^ 2 + (r + r ^ 2 + r ^ 3) * q - r ^ 3 := by ring
@@ -50,10 +43,6 @@ private lemma ker_aeval_X_sub_C (f : Module.End K V) (a : K) :
     (aeval f (X - C a)).ker = f.eigenspace a := by
   simp only [Module.End.eigenspace, Module.End.genEigenspace_one, map_sub, aeval_X, aeval_C,
     Algebra.algebraMap_eq_smul_one]
-
-private lemma coprime_sub_C {a b : K} (h : a ≠ b) :
-    IsCoprime (X - C a : K[X]) (X - C b) :=
-  Polynomial.isCoprime_X_sub_C_of_isUnit_sub (IsUnit.mk0 _ (sub_ne_zero.mpr h))
 
 omit [FiniteDimensional K V] in
 private lemma eigenspace_sup_eq_top (f : Module.End K V) (hf : f ^ 3 = 1)
@@ -285,7 +274,7 @@ private lemma toLin'_scalar_eq_algebraMap (a : K) :
   rw [Algebra.algebraMap_eq_smul_one]
   rw [show (Matrix.scalar (Fin 6) a : Matrix (Fin 6) (Fin 6) K) = a • 1 by
     rw [Matrix.scalar_apply, Matrix.smul_one_eq_diagonal]]
-  rw [map_smul, Matrix.toLin'_one]
+  rw [map_smul, Matrix.toLin'_apply', Matrix.mulVecLin_one]
   rfl
 
 private lemma eq_scalar_mul_pow_of_end {A B : GL (Fin 6) K} {c : K} {k : ℕ}
@@ -302,7 +291,8 @@ private lemma eq_scalar_mul_pow_of_end {A B : GL (Fin 6) K} {c : K} {k : ℕ}
   have hmat : (A : Matrix (Fin 6) (Fin 6) K) =
       Matrix.scalar (Fin 6) c * (B : Matrix (Fin 6) (Fin 6) K) ^ k := by
     apply (LinearEquiv.injective Matrix.toLin')
-    rw [Matrix.toLin'_mul, Matrix.toLin'_pow, ← Module.End.mul_eq_comp]
+    rw [Matrix.toLin'_apply' (Matrix.scalar (Fin 6) c * _), Matrix.mulVecLin_mul, Matrix.mulVecLin_pow,
+      ← Module.End.mul_eq_comp, ← Matrix.toLin'_apply', ← Matrix.toLin'_apply']
     rw [toLin'_scalar_eq_algebraMap, Algebra.algebraMap_eq_smul_one, ← h]
   rw [Units.val_mul, Units.val_pow_eq_pow_val, GeneralLinearGroup.coe_scalar, Units.val_mk0]
   exact hmat
@@ -332,16 +322,18 @@ theorem exists_eq_scalar_mul_pow_of_commute {M g g' : GL (Fin 6) K} {l ζ : Kˣ}
     rw [← Units.val_pow_eq_pow_val, hM]
     exact GeneralLinearGroup.coe_scalar l
   have hf3 : f ^ 3 = 1 := by
-    rw [hfdef, ← Matrix.toLin'_pow, hgm, Matrix.toLin'_one]; rfl
+    rw [hfdef, Matrix.toLin'_apply', ← Matrix.mulVecLin_pow, hgm, Matrix.mulVecLin_one]; rfl
   have hf'3 : f' ^ 3 = 1 := by
-    rw [hf'def, ← Matrix.toLin'_pow, hg'm, Matrix.toLin'_one]; rfl
+    rw [hf'def, Matrix.toLin'_apply', ← Matrix.mulVecLin_pow, hg'm, Matrix.mulVecLin_one]; rfl
   have hM'3 : M' ^ 3 = algebraMap K (Module.End K (Fin 6 → K)) (l : K) := by
-    rw [hMdef, ← Matrix.toLin'_pow, hMm, toLin'_scalar_eq_algebraMap]
+    rw [hMdef, Matrix.toLin'_apply', ← Matrix.mulVecLin_pow, hMm, ← Matrix.toLin'_apply',
+      toLin'_scalar_eq_algebraMap]
   have hmul : ∀ A B : Matrix (Fin 6) (Fin 6) K,
       (Matrix.toLin' A : Module.End K (Fin 6 → K)) * Matrix.toLin' B =
         Matrix.toLin' (A * B) := by
     intro A B
-    rw [Module.End.mul_eq_comp, Matrix.toLin'_mul]
+    rw [Module.End.mul_eq_comp]
+    exact (Matrix.mulVecLin_mul A B).symm
   have hMf : M' * f = f * M' := by
     rw [hfdef, hMdef, hmul, hmul]
     congr 1

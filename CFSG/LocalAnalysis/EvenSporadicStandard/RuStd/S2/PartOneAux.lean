@@ -11,10 +11,6 @@ open Subgroup CFSG.EvenSporadicStandard
 
 variable {G : Type*} [Group G]
 
-theorem card_sup_of_commute {A B : Subgroup G} (hAB : B ≤ centralizer (A : Set G))
-    (hd : Disjoint A B) : Nat.card ↥(A ⊔ B) = Nat.card A * Nat.card B := by
-  rw [← Nat.card_prod, Nat.card_congr (mulEquivProdSup hAB hd).toEquiv]
-
 theorem sq_one_sup {A B : Subgroup G} (hAB : B ≤ centralizer (A : Set G))
     (hA : ∀ a ∈ A, a * a = 1) (hB : ∀ b ∈ B, b * b = 1) : ∀ x ∈ A ⊔ B, x * x = 1 := by
   intro x hx
@@ -24,14 +20,6 @@ theorem sq_one_sup {A B : Subgroup G} (hAB : B ≤ centralizer (A : Set G))
     _ = a * (a * b) * b := by rw [← hab]
     _ = (a * a) * (b * b) := by group
     _ = 1 := by rw [hA a ha, hB b hb, one_mul]
-
-theorem sq_one_zpowers {x : G} (hx : x * x = 1) : ∀ y ∈ zpowers x, y * y = 1 := by
-  intro y hy
-  obtain ⟨k, rfl⟩ := mem_zpowers_iff.1 hy
-  rw [← zpow_add, ← two_mul]
-  have h2 : x ^ 2 = 1 := by rw [pow_two]; exact hx
-  rw [zpow_mul]
-  simp [show x ^ (2 : ℤ) = 1 from by rw [zpow_two]; exact hx]
 
 theorem involution_mem_of_sup {f : G} {D : Subgroup G} (hfD : D ≤ centralizer ({f} : Set G))
     (hd : Disjoint (zpowers f) D) (hodd : Odd (orderOf f)) {x : G} (hx : x ∈ zpowers f ⊔ D)

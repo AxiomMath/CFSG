@@ -26,7 +26,7 @@ theorem rowAt_lt {k : Nat} (hk : k < D.N) : rowAt (gDag aR bR).1 k = U (D.M k) :
 theorem rowsOrderFour_U {X : Nat} (h4 : Nat.beq (powWK X 4) idM = true)
     (h2 : (U (powWK X 2) != U idM) = true) : rowsOrderFour (U X) = true := by
   unfold rowsOrderFour
-  rw [validRows_U, ← unpack_powWK, ← unpack_powWK, Nat.eq_of_beq_eq_true h4, ← MatL.unpack_idM]
+  rw [SporSch.M24.co1Bfs_validRows_unpack, ← unpack_powWK, ← unpack_powWK, Nat.eq_of_beq_eq_true h4, ← MatL.unpack_idM]
   simp only [beq_self_eq_true, Bool.true_and, h2]
 
 theorem orderFourOK_K : co1SevenOrderFourOK aR bR = true := by

@@ -10,22 +10,6 @@ namespace CFSG.Quasithin.He7
 open CFSG.Quasithin CFSG.Quasithin.He5 CFSG.Quasithin.He6 CFSG.LocalAnalysis.ComponentInitial
   CFSG.LocalAnalysis.ComponentInitial.LinearFlag CFSG.QuasithinUnique CFSG.QuasithinUnique.Setup.X1
 
-theorem sqtkGroup_of_mulEquiv' {A B : Type} [Group A] [Group B] [Finite A] [Finite B]
-    (e : A ≃* B) (h : SQTKGroup B) : SQTKGroup A := by
-  refine ⟨fun p hp hp2 => ?_, h.2.of_mulEquiv e⟩
-  have h1 := CFSG.SectionRank.pRank_top_eq_of_mulEquiv hp.one_lt e
-  have h2 : CFSG.Open.pRank p (⊤ : Subgroup B) ≤ 2 := h.1 p hp hp2
-  show CFSG.Open.pRank p (⊤ : Subgroup A) ≤ 2
-  omega
-
-theorem sqtkGroup_subgroup' {A : Type} [Group A] [Finite A] (h : SQTKGroup A) (K : Subgroup A) :
-    SQTKGroup ↥K := by
-  refine ⟨fun p hp hp2 => ?_, h.2.subgroup K⟩
-  have h1 := CFSG.SectionRank.pRank_top_le_of_injective hp.one_lt K.subtype K.subtype_injective
-  have h2 : CFSG.Open.pRank p (⊤ : Subgroup A) ≤ 2 := h.1 p hp hp2
-  show CFSG.Open.pRank p (⊤ : Subgroup ↥K) ≤ 2
-  omega
-
 theorem card_projectiveSL_K2 {n : ℕ} (hn : n = 4 ∨ n = 5) :
     Nat.card (projectiveSL n K2) = 20160 ∨ Nat.card (projectiveSL n K2) = 9999360 := by
   have e : CFSG.Assembly.LowTwoRank.StatedSL n K2 ≃* projectiveSL n K2 :=
@@ -34,9 +18,9 @@ theorem card_projectiveSL_K2 {n : ℕ} (hn : n = 4 ∨ n = 5) :
   rw [← Nat.card_congr e.toEquiv]
   rcases hn with rfl | rfl
   · left
-    exact card_statedSL_four_zmod1527d
+    exact Open.StatedAPI.card_statedSL_four_zmod_two
   · right
-    exact card_statedSL_five_zmod1527d
+    exact Open.StatedAPI.card_statedSL_five_zmod_two
 
 variable {n : ℕ}
 
@@ -107,7 +91,7 @@ theorem pureTransIi_aux (hB42 : AsB42) (hn : n = 4 ∨ n = 5)
     rw [← Nat.card_congr e2.toEquiv]
     exact card_projectiveSL_K2 hn
   have hSQΛ : SQTKGroup ↥Λ :=
-    sqtkGroup_of_mulEquiv' eΛ.symm (sqtkGroup_subgroup' hSQ (InnP n))
+    B5.sqtk_of_mulEquiv eΛ.symm (SBd19F.sqtkGroup_subgroup hSQ (InnP n))
   have hnorm : ∀ g ∈ φ.range, ∀ l ∈ Λ, g * l * g⁻¹ ∈ Λ := by
     rintro _ ⟨y, rfl⟩ _ ⟨i, hi, rfl⟩
     exact ⟨y * i * y⁻¹, innP_conj_mem y hi, by simp [map_mul, map_inv]⟩
@@ -145,7 +129,7 @@ theorem pureTransIi_of_b42 (hB42 : AsB42) : PureTransIi := by
   have := hnt
   let φ' : MulAut (projectiveSL n K2) →* MulAut W := φ.comp e.symm.toMonoidHom
   have hφ' : ∀ y : Y, φ' (e y) = φ y := fun y => by simp [φ']
-  have hSQ' : SQTKGroup (MulAut (projectiveSL n K2)) := sqtkGroup_of_mulEquiv' e.symm hSQ
+  have hSQ' : SQTKGroup (MulAut (projectiveSL n K2)) := B5.sqtk_of_mulEquiv e.symm hSQ
   have hirr' : ∀ U : Subgroup W, (∀ y, ∀ u ∈ U, φ' y u ∈ U) → U = ⊥ ∨ U = ⊤ := by
     intro U hU
     refine hirr U (fun y u hu => ?_)

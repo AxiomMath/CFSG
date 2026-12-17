@@ -6,6 +6,8 @@ import CFSG.LocalAnalysis.RankThreeTheoremC.RelPair2Z_ApplyAux2
 import CFSG.LocalAnalysis.RankThreeTheoremC.RelPair2Z_PComp
 import CFSG.LocalAnalysis.RankThreeTheoremC.RelPair2T_Plumb
 import CFSG.LocalAnalysis.RankThreeTheoremC.RelPair2T_Transfer
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -112,7 +114,7 @@ theorem zj_apply {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) {Y : Type} [Group Y] [
       hZ'1 ((Subgroup.map_eq_bot_iff_of_injective Z' W.subtype_injective).mp h)
     have hZc : ((Z'.map W.subtype).subgroupOf V).Characteristic := by
       let e : ↥(V.subgroupOf W) ≃* ↥V := Subgroup.subgroupOfEquivOfLe hVW
-      have hchar := zja_characteristic_map e hZ'c
+      have hchar := characteristic_map_equiv e hZ'c
       have heq : (Z'.subgroupOf (V.subgroupOf W)).map e.toMonoidHom =
           (Z'.map W.subtype).subgroupOf V := by
         ext x
@@ -131,7 +133,7 @@ theorem zj_apply {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) {Y : Type} [Group Y] [
     rw [Subgroup.map_subgroupOf_eq_of_le hJW, Subgroup.map_sup] at h1
     refine h1.trans (sup_le_sup ?_ hPle)
     rintro _ ⟨g, hg, rfl⟩
-    exact thg_mem_normalizer_map hg
+    exact Quasithin.H13.Ch4.E443.coe_mem_normalizer_map hg
   have hcoreS : CFSG.pCore 2 W ≤ V.subgroupOf W := by
     rw [hpc]
     exact Subgroup.comap_mono hcore

@@ -31,7 +31,7 @@ theorem exists_f45Ctx {D : Type} [Group D] {f : ℕ} (hD : LieModel D .PSp 2 2 f
     spAmalgam_data_out hD A
   have hfinD : Finite D := Finite.of_injective E E.injective
   have hfinX : Finite (antiSp F) := Finite.of_equiv D E.toEquiv
-  have hfinAut : Finite (MulAut D) := finite_mulAut_of_finite
+  have hfinAut : Finite (MulAut D) := ggIE_finite_mulAut
   have hgen := f431Generation_psp f D hD A
   have hK : ∀ d : D, (MulAut.conj d : MulAut D) ∈ A.K := fun d => hgen ⟨d, rfl⟩
   have hcen := (f431ModelFacts_psp f D hD).2
@@ -68,7 +68,7 @@ theorem exists_f45Ctx {D : Type} [Group D] {f : ℕ} (hD : LieModel D .PSp 2 2 f
       ext g
       simp
     have hcoreS : pCoreOf 2 (Subgroup.normalizer (S : Set D)) = S := by
-      rw [← hnS, pCoreOf_map_of_injective E.symm.toMonoidHom E.symm.injective, hcore]
+      rw [← hnS, ASVolI.burnsideB46_pCoreOf_map E.symm.toMonoidHom E.symm.injective, hcore]
     have hrS : r.map Φ = S.map ΦD := by
       rw [hS, Subgroup.map_map]
     ext x

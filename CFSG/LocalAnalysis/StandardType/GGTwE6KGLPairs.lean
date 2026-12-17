@@ -18,25 +18,12 @@ open CFSG CFSG.Assembly CFSG.Blueprint TableB
       ∀ J₁ : Subgroup R, IsComponentOf J₁ (ggFix s) →
         LargeEvenMarking ↥J₁ (fun lab' _ _ _ _ _ => P n lab') → ¬ GGOutsideInndiag J₁ t
 
-private theorem exists_label_of_largeEvenMarking {X : Type*} [Group X]
-    {S : LargeEvenLabel → Prop} (h : LargeEvenMarking X fun l _ _ _ _ _ => S l) :
-    ∃ l, S l ∧ LargeEvenMarking X fun l' _ _ _ _ _ => l' = l := by
-  obtain ⟨hX, l, hl, hraw⟩ := h
-  obtain ⟨_, _, _, _, -, -, -, hS⟩ := largeEvenRawDatum_exists hraw
-  exact ⟨l, hS, hX, l, hl,
-    largeEvenRawDatum_mono (fun _ _ _ _ ⟨hs, hna, θ, _⟩ => ⟨hs, hna, θ, rfl⟩) hraw⟩
-
 private theorem largeEvenMarking_of_eq {X : Type*} [Group X] {S : LargeEvenLabel → Prop}
     {l : LargeEvenLabel} (hl : S l) (h : LargeEvenMarking X fun l' _ _ _ _ _ => l' = l) :
     LargeEvenMarking X fun l' _ _ _ _ _ => S l' := by
   obtain ⟨hX, l', hl', hraw⟩ := h
   exact ⟨hX, l', hl', largeEvenRawDatum_mono
     (fun _ _ _ _ ⟨hs, hna, θ, h⟩ => ⟨hs, hna, θ, by subst h; exact hl⟩) hraw⟩
-
-private theorem ne_top_of_isComponentOf_ggFix {R : Type} [Group R] {s : MulAut R} (hs : s ≠ 1)
-    {J₁ : Subgroup R} (hJ : IsComponentOf J₁ (ggFix s)) : J₁ ≠ ⊤ := by
-  rintro rfl
-  exact hs (MulEquiv.ext fun r => by simpa using mem_ggFix.1 (hJ.1 (Subgroup.mem_top r)))
 
 theorem ggInndiagOnCompAt_mono {lab : LargeEvenLabel} {P Q : ℕ → LargeEvenLabel → Prop}
     (hQP : ∀ n l, Q n l → P n l) (h : GGInndiagOnCompAt lab P) : GGInndiagOnCompAt lab Q := by

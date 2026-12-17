@@ -3,6 +3,9 @@ module
 public import CFSG.RankThree.PartTwo.Sec11.Item116Holes
 public import CFSG.RankThree.PartTwo.Sec11.TwoStarProofStep1
 public import CFSG.RankThree.PartTwo.Sec11.TwoStarProofFitting
+import CFSG.Mathlib.GroupTheory.GroupAction.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -39,7 +42,7 @@ theorem le_centralizer_of_config (h : ResidueConfig G A c L a R Y d) :
 theorem centralizer_le_normalizer_of_config (h45 : Sec4.Item4_5)
     (h : ResidueConfig G A c L a R Y d) (hT : A ∉ partTwoT G) :
     Subgroup.centralizer ({c} : Set G) ≤ Subgroup.normalizer (L : Set G) :=
-  (centralizer_le_normalizer_zpowers c).trans
+  (ggCentralizer_le_normalizer_zpowers c).trans
     (Sec11Std.normalizer_le_normalizer_L h45 (h.toSec11Std hT))
 
 theorem d_mem_L (h : ResidueConfig G A c L a R Y d) : d ∈ L :=
@@ -76,7 +79,7 @@ theorem autHom_d_ne_one (h : ResidueConfig G A c L a R Y d) {m : ℕ}
     autHom L ⟨d, hdN⟩ ≠ 1 := by
   intro h1
   rw [autHom_of_mem hdN (d_mem_L h)] at h1
-  have hinj := conj_injective_of_center_eq_bot (center_eq_bot_of_projSL e)
+  have hinj := conj_injective_of_center_bot (center_eq_bot_of_projSL e)
   have h2 : ((⟨d, d_mem_L h⟩ : L) : L ⧸ aschbacherSolvableCore 3 L) = 1 :=
     hinj (by rw [h1, map_one])
   rw [QuotientGroup.eq_one_iff] at h2
@@ -156,16 +159,16 @@ theorem pCore_d_le_theta (h45 : Sec4.Item4_5) (h : ResidueConfig G A c L a R Y d
   have hdL := d_mem_L h
   have hd3 : d ^ 3 = 1 := h.mem_partTwoF.1.2 d h.d_mem
   have hPC : P ≤ C ⊓ Subgroup.centralizer ({d} : Set G) := SteinbergBY.inSubgroup_pCore_le 2 _
-  have hP2 : IsPGroup 2 P := SteinbergBY.isPGroup_inSubgroup_pCore 2 _
+  have hP2 : IsPGroup 2 P := LocalAnalysis.GorensteinLyons.isPGroup_inSubgroup_pCore 2 _
   have hPN : P ≤ Subgroup.normalizer (L : Set G) := (hPC.trans inf_le_left).trans hCL
   have hdN : d ∈ Subgroup.normalizer (L : Set G) := hCL (hLC hdL)
   have hψ1 : ∀ q (hq : q ∈ P), autHom L ⟨q, hPN hq⟩ = 1 := fun q hq =>
     autHom_eq_one_of_component hm e hdN hd3 (autHom_d_ne_one h e hdN) hP2 hPN
       (hPC.trans inf_le_right)
-      (fun z hz hzd => SteinbergBY.le_normalizer_inSubgroup_pCore 2 _
+      (fun z hz hzd => LocalAnalysis.GorensteinLyons.le_normalizer_inSubgroup_pCore 2 _
         ⟨hLC hz, Subgroup.mem_centralizer_singleton_iff.mpr hzd.symm⟩) hq
   refine le_theta_of_commutator_mem hLC hCL hdL hd3 hP2 hPC
-    (SteinbergBY.le_normalizer_inSubgroup_pCore 2 _) ?_
+    (LocalAnalysis.GorensteinLyons.le_normalizer_inSubgroup_pCore 2 _) ?_
   intro q hq l hl
   exact theta_L_le h45 h hT (commutator_mem_theta_of_autHom_eq_one (hPN hq) (hψ1 q hq) hl)
 
@@ -191,7 +194,7 @@ theorem commutator_le_theta_of_not_mem (h45 : Sec4.Item4_5) (h : ResidueConfig G
     congrArg Subtype.val (hAe.1.is_comm.comm ⟨u, hu⟩ ⟨v, hv⟩)
   have hAC : A ≤ C := fun u hu => Subgroup.mem_centralizer_singleton_iff.mpr (hAc u hu c h.mem_A)
   have hPC : P ≤ C ⊓ Subgroup.centralizer ({y} : Set G) := SteinbergBY.inSubgroup_pCore_le 2 _
-  have hP2 : IsPGroup 2 P := SteinbergBY.isPGroup_inSubgroup_pCore 2 _
+  have hP2 : IsPGroup 2 P := LocalAnalysis.GorensteinLyons.isPGroup_inSubgroup_pCore 2 _
   have hPN : P ≤ N := (hPC.trans inf_le_left).trans hCL
   have hyN : y ∈ N := hCL (hAC hyA)
   have hy3 : y ^ 3 = 1 := hAe.2 y hyA
@@ -199,7 +202,7 @@ theorem commutator_le_theta_of_not_mem (h45 : Sec4.Item4_5) (h : ResidueConfig G
     autHom_not_inner_of_not_mem h45 h hT hyA hyB hyN (by rw [h1]; exact Subgroup.one_mem _)
   have hψ1 : ∀ q (hq : q ∈ P), autHom L ⟨q, hPN hq⟩ = 1 := fun q hq =>
     autHom_eq_one_of_component hm e hyN hy3 hy1 hP2 hPN (hPC.trans inf_le_right)
-      (fun z hz hzy => SteinbergBY.le_normalizer_inSubgroup_pCore 2 _
+      (fun z hz hzy => LocalAnalysis.GorensteinLyons.le_normalizer_inSubgroup_pCore 2 _
         ⟨hLC hz, Subgroup.mem_centralizer_singleton_iff.mpr hzy.symm⟩) hq
   have hyc : y ∉ Subgroup.zpowers c := fun hyc => hyB (Subgroup.mem_sup_left hyc)
   have hdE : d ∉ Subgroup.zpowers c ⊔ Subgroup.zpowers y := by
@@ -305,14 +308,14 @@ theorem twoStarAtC_of_lf (h45 : Sec4.Item4_5) (hLF : LFAtC) : TwoStarAtC := by
         hyA hyc hyB
       have hCy : Subgroup.centralizer ({c} : Set G) ⊓ Subgroup.centralizer ({y} : Set G) =
           Subgroup.centralizer ({c} : Set G) ⊓ Subgroup.centralizer ({d} : Set G) := by
-        rw [← CFSG.RankThreeEvenClassification.Helpers.centralizer_join_zpowers,
-          ← CFSG.RankThreeEvenClassification.Helpers.centralizer_join_zpowers, hplane]
+        rw [← centralizer_zpowers_sup_zpowers,
+          ← centralizer_zpowers_sup_zpowers, hplane]
       rw [hCy]
       have hAc : ∀ u ∈ A, ∀ v ∈ A, u * v = v * u := fun u hu v hv =>
         congrArg Subtype.val (hAe.1.is_comm.comm ⟨u, hu⟩ ⟨v, hv⟩)
       have hAN : A ≤ Subgroup.normalizer ((inSubgroup (CFSG.pCore 2)
           (Subgroup.centralizer ({c} : Set G) ⊓ Subgroup.centralizer ({d} : Set G))) :
-            Set G) := fun u hu => SteinbergBY.le_normalizer_inSubgroup_pCore 2 _
+            Set G) := fun u hu => LocalAnalysis.GorensteinLyons.le_normalizer_inSubgroup_pCore 2 _
           ⟨Subgroup.mem_centralizer_singleton_iff.mpr (hAc u hu c h.mem_A),
             Subgroup.mem_centralizer_singleton_iff.mpr (hAc u hu d hdA)⟩
       exact (Subgroup.le_normalizer_iff_commutator_le_left.mp hAN).trans

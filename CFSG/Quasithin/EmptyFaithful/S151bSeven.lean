@@ -5,6 +5,8 @@ public import CFSG.Quasithin.Background.A1cA131
 public import CFSG.Quasithin.Background.B2FactorizationBridge
 public import CFSG.Adapters.ProjectiveSpecialLinear
 public import CFSG.Quasithin.Background.A4Defs
+import CFSG.Shared.LocalAnalysis.QuasithinUnique.QTKECore
+import CFSG.Shared.LocalAnalysis.SectionRank.PRank
 
 public section
 
@@ -169,7 +171,7 @@ theorem card_le_four_of_threeGroup151b (hK : quasithinIsQTKECat G) {M V : Subgro
       exact Subtype.ext (by simpa using hE.2 _ ha')
   have hEp : IsPGroup 2 (E.subgroupOf X) := fun x => ⟨1, Subtype.ext (by simpa using hE'.2 x x.2)⟩
   obtain ⟨k, hk⟩ := IsPGroup.iff_card.mp hEp
-  have hkle : k ≤ 2 := (le_pRank Nat.prime_two le_top hE' hk).trans hrk2
+  have hkle : k ≤ 2 := (HardMathSupport.RichardWeiss.RecognitionPresentation.StrongThree.le_pRank Nat.prime_two le_top hE' hk).trans hrk2
   have hcardE : Nat.card (E.subgroupOf X) = Nat.card E :=
     Nat.card_congr (Subgroup.subgroupOfEquivOfLe hEX).toEquiv
   rw [← hcardE, hk]

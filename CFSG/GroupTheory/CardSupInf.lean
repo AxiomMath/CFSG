@@ -67,19 +67,4 @@ theorem eq_sup_of_relIndex_eq {H M B : Subgroup G} (hMH : M ≤ H) (hBH : B ≤ 
   exact le_antisymm (sup_le hMH hBH) (Subgroup.relIndex_eq_one.mp hx1)
 
 
-omit [Finite G] in
-theorem not_dvd_card_sup_of_not_dvd {p : ℕ} (hp : p.Prime) {H K : Subgroup G}
-    (hHK : H ≤ Subgroup.normalizer (K : Set G))
-    (hH : ¬ p ∣ Nat.card H) (hK : ¬ p ∣ Nat.card K) :
-    ¬ p ∣ Nat.card ↥(H ⊔ K) := by
-  intro h
-  have hprod := CoprimeActionSupport.NormalSubgroupSylowJoin.card_sup_mul_card_inf
-    (H := H) (K := K) hHK
-  have hdvd : p ∣ Nat.card H * Nat.card K := by
-    rw [← hprod]
-    exact dvd_mul_of_dvd_left h _
-  rcases hp.dvd_mul.mp hdvd with h' | h'
-  · exact hH h'
-  · exact hK h'
-
 end CFSG.GroupTheory

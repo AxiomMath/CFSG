@@ -146,7 +146,7 @@ theorem natEig_top (hV₁V : V₁ ≤ V) {x : G} (hxL : x ∈ L) {c : GaloisFiel
 
 theorem lOf_le_lOne : LOf L V₁ ≤ lOne L V₁ := by
   have h1 : oTwoUpper (LOf L V₁) = LOf L V₁ :=
-    C2Nine.oTwoUpper_eq_of_perfect (perfectCore_perfect _)
+    H13.A5.oTwoUpper_eq_of_perfect' (perfectCore_perfect _)
   rw [← h1]
   exact oTwoUpper_mono (perfectCore_le _)
 

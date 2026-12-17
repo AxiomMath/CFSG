@@ -28,7 +28,7 @@ open CFSG Subgroup Equiv
       Nat.card S =
         2 ^ (Nat.card ↥(normalizer (Sol78.signalizerCompletion E E : Set X))).factorization 2 →
       (13 ≤ n → ∀ (x : X) (hx : x ∈ M), x * x = 1 →
-        (ρ ⟨x, le_normalizer hx⟩).support.card = 4 →
+        (ρ ⟨x, le_normalizer hx⟩).supportFinset.card = 4 →
           centralizer ({x} : Set X) ≤ normalizer (Sol78.signalizerCompletion E E : Set X)) →
       (13 ≤ n → ∀ T : Subgroup X, T ≤ Q → T ≠ ⊥ →
         normalizer (T : Set X) ≤ normalizer (Sol78.signalizerCompletion E E : Set X)) →

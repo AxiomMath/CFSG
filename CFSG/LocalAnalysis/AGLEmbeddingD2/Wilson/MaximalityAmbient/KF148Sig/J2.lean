@@ -12,15 +12,15 @@ public import CFSG.RankThree.PartTwo.KFacts.KS14HJBasic
 public import CFSG.RankThree.PartTwo.Sec4.Sporadic.Item415
 import Certificates.Kernel.Misc.Perm.J2Rel
 import CFSG.Certificates.Kernel.Common.Harness
-public import CFSG.Foundations
 public import CFSG.LocalAnalysis.ComponentClassification.CatalogueKProper
 public import CFSG.LocalAnalysis.ComponentClassification.CatalogueKProperGroups
 public import CFSG.RankThree.PartTwo.NotationBlocks
 public import CFSG.RankThree.PartTwo.Sec14.Item148Res7ProofSig
 public import CFSG.RankThree.PartTwo.Sec8.Pairs
 public import CFSG.RankThree.PartTwo.Sec8.Statements
-public import Certificates.Certificate3029
-public import Certificates.Certificate3086
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
+public import Certificates.Data.CFSGNative.Mathieu.M22
+public import Certificates.Data.CFSGNative.Mathieu.M12
 
 public section
 
@@ -31,16 +31,12 @@ open CFSG.RankThree.PartTwo.Sec4.Sporadic.J2 CFSG.ComponentClassification.J2Cove
   CFSG.RankThree.Native CFSG.Monster.B.Mathieu CFSG.RankThree.Asc83Table Subgroup
   CFSG.RankThree.PartTwo CFSG.RankThree.PartTwo.Sec14 CFSG.GH74.GLS
 
-theorem card_centralizer_xJ :
-    Nat.card (centralizer ({xJ} : Set GJ)) = 36 := by
-  rw [centralizer_x, card_subOf (by decide) enum45.1 gensCa_spec, enum45.2.1]
-
 theorem card_centralizer_aJ
     (k : Fin 3) :
     Nat.card (centralizer ({aJ k} : Set GJ)) = 36 := by
   obtain ⟨-, hc⟩ := c_spec k
-  rw [← card_centralizer_xJ, ← hc]
-  have := card_centralizer_singleton_mulEquiv (MulAut.conj (cJ k)) xJ
+  rw [← CertificateChecks.KernelJ2Sig.card_cx, ← hc]
+  have := card_centralizer_equiv (MulAut.conj (cJ k)) xJ
   simpa [MulAut.conj_apply] using this
 
 theorem centralizer_le_of_pow {G : Type*} [Group G] {y z : G} {n : ℕ} (h : y ^ n = z) :

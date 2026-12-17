@@ -256,7 +256,7 @@ private theorem polar_eq_zero_of_mem_commSpace_of_mem_commSpace_of_mul_eq_zero
     {u w : V} (hu : u ∈ commSpace α) (hw : w ∈ commSpace β) : polar Q u w = 0 := by
   obtain ⟨x, hx⟩ := mem_commSpace.mp hu
   have hx' : ((α : V →ₗ[K] V) - 1) x = u := by
-    simpa only [LinearMap.sub_apply, one_apply_eq_self, LinearEquiv.coe_coe] using hx
+    simpa only [LinearMap.sub_apply, one_apply_eq_self, LinearEquiv.coe_toLinearMap] using hx
   have h : ((β : V →ₗ[K] V) - 1) (((α : V →ₗ[K] V) - 1) x) = 0 := by
     rw [← mul_apply_eq_comp]
     exact LinearMap.congr_fun hT x

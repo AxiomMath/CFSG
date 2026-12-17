@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.StandardType.GGKGroupFusionAutKClassical
+import CFSG.Shared.Models.Blueprint
 
 public section
 
@@ -45,7 +46,7 @@ theorem ggOrthD_relIndex_inner_not_dvd_three [Finite K] (hQ : ∃ v, Q v ≠ 0)
     exact Subgroup.map_le_range _ _
   have h2 : (isometryConjugationHom Q).range ≤ (linearConjugationHom Q).range :=
     isometryConjugationHom_range_le Q
-  rw [← linearConjugationHom_range_eq_orthD, ← Subgroup.relIndex_mul_relIndex _ _ _ h1 h2]
+  rw [← HardMathSupport.Timmesfeld.Tables.T1b.linearConjugationHom_range_eq_orthD, ← Subgroup.relIndex_mul_relIndex _ _ _ h1 h2]
   intro hdvd
   rcases (Nat.Prime.dvd_mul Nat.prime_three).mp hdvd with h | h
   · exact hab (h.trans (relIndex_inner_dvd Q))
@@ -248,15 +249,15 @@ theorem ggLieOutRankTwoAt_B_three (r : ℕ) (q : TauCeti.PrimePower)
   rcases CFSG.Models.lieModel_B (G := (TauCeti.CFSGIndex.lie ⟨.B r q, hv⟩).Group) r q hv
       (MulEquiv.refl _) with hm | hm
   · exact (ggOutPNice_PSp_ge_three_odd hr q.prime_p hp2
-      (ggStatedClassicalModel_of_lieModel (Or.inr (Or.inr (Or.inl rfl))) hm)).toChain
+      (HardMathSupport.Timmesfeld.FieldBonus.statedClassicalModel_of_lieModel (Or.inr (Or.inr (Or.inl rfl))) hm)).toChain
   · rw [hq3]
     exact (ggOutPNice_POmegaOdd_three
-      (ggStatedClassicalModel_of_lieModel (Or.inr (Or.inr (Or.inr (Or.inl rfl)))) hm)).toChain
+      (HardMathSupport.Timmesfeld.FieldBonus.statedClassicalModel_of_lieModel (Or.inr (Or.inr (Or.inr (Or.inl rfl)))) hm)).toChain
 
 theorem ggLieOutRankTwoAt_D_three (r : ℕ) (q : TauCeti.PrimePower)
     (hv : (TauCeti.LieTypeIndex.D r q).Valid) (hq3 : q.p = 3) :
     GGLieOutRankTwoAt ⟨.D r q, hv⟩ := by
-  have hm := ggStatedClassicalModel_of_lieModel (Or.inr (Or.inr (Or.inr (Or.inr (Or.inl rfl)))))
+  have hm := HardMathSupport.Timmesfeld.FieldBonus.statedClassicalModel_of_lieModel (Or.inr (Or.inr (Or.inr (Or.inr (Or.inl rfl)))))
     (CFSG.Models.lieModel_D (G := (TauCeti.CFSGIndex.lie ⟨.D r q, hv⟩).Group) r q hv
       (MulEquiv.refl _))
   rw [hq3] at hm
@@ -279,7 +280,7 @@ theorem ggLieOutRankTwoAt_twistedD_three (r : ℕ) (q : TauCeti.PrimePower)
     (hv : (TauCeti.LieTypeIndex.twistedD r q).Valid) (hq3 : q.p = 3) :
     GGLieOutRankTwoAt ⟨.twistedD r q, hv⟩ := by
   refine ggLieOutRankTwoAt_of_char (TauCeti.LieTypeIndex.characteristic_twistedD r q) fun _ => ?_
-  have hm := ggStatedClassicalModel_of_lieModel (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr rfl)))))
+  have hm := HardMathSupport.Timmesfeld.FieldBonus.statedClassicalModel_of_lieModel (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr rfl)))))
     (CFSG.Models.lieModel_twistedD (G := (TauCeti.CFSGIndex.lie ⟨.twistedD r q, hv⟩).Group) r q
       hv (MulEquiv.refl _))
   rw [hq3] at hm ⊢

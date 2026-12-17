@@ -6,6 +6,7 @@ public import CFSG.RankThree.PartTwo.KFacts.KS10BorelFacts
 public import CFSG.RankThree.PartTwo.Sec8.Item82OneProofL2
 public import CFSG.GH74.Uniqueness.SU.SU1Basic
 public import CFSG.GroupTheory.ElementaryAbelianTransport
+import CFSG.Mathlib.GroupTheory.Sylow
 
 public section
 
@@ -18,12 +19,6 @@ open scoped MatrixGroups
 section SL2
 
 variable {K : Type} [Field K]
-
-theorem sl2UpperUnipotent_pow (β : K) (n : ℕ) :
-    sl2UpperUnipotent β ^ n = sl2UpperUnipotent ((n : K) * β) := by
-  induction n with
-  | zero => simp
-  | succ n ih => rw [pow_succ, ih, sl2UpperUnipotent_mul, Nat.cast_succ, add_mul, one_mul]
 
 theorem sl2Diag_inv {l : K} (hl : l ≠ 0) : (sl2Diag hl)⁻¹ = sl2Diag (inv_ne_zero hl) := by
   apply inv_eq_of_mul_eq_one_right
@@ -67,7 +62,7 @@ theorem exists_psl2_transitive {K : Type} [Field K] [Finite K] {p : ℕ} [Fact p
   have hp0 : (p : K) = 0 := CharP.cast_eq_zero K p
   have hinj := CFSG.RankThree.PartTwo.Sec8.Item82OneProof.psl2UpperUnipotentHom_injective' (K := K)
   refine ⟨psl2UpperUnipotentSubgroup K, ?_, ?_, ?_⟩
-  · rw [SU1.isElemAbelian_iff]
+  · rw [EvenSporadicStandard.Solomon78.wsup_isElemAbelian_iff]
     constructor
     · intro a ha b hb
       obtain ⟨x, rfl⟩ := (mem_psl2UpperUnipotentSubgroup_iff _).mp ha
@@ -112,19 +107,6 @@ theorem transitive_map_injective {G H : Type*} [Group G] [Group H] (φ : G →* 
   obtain ⟨k, hk⟩ := mem_zpowers_iff.mp hg₀a
   rw [e, ← hk, map_zpow]
   exact Subgroup.zpow_mem _ (mem_zpowers _) k
-
-theorem exists_conj_le_sylow_of_transitive {Z : Type} [Group Z] [Finite Z] {p : ℕ} [Fact p.Prime]
-    (Q : Sylow p Z) {U : Subgroup Z} (hUp : IsPGroup p U) :
-    ∃ g : Z, U.map (MulAut.conj g).toMonoidHom ≤ (Q : Subgroup Z) := by
-  obtain ⟨Q', hUQ'⟩ := hUp.exists_le_sylow
-  obtain ⟨g, hg⟩ := MulAction.exists_smul_eq Z Q Q'
-  refine ⟨g⁻¹, ?_⟩
-  rintro _ ⟨x, hx, rfl⟩
-  have hx' : x ∈ ((g • Q : Sylow p Z) : Subgroup Z) := by
-    rw [hg]
-    exact hUQ' hx
-  rw [Sylow.coe_subgroup_smul, Subgroup.mem_pointwise_smul_iff_inv_smul_mem] at hx'
-  simpa [MulAut.smul_def, MulAut.conj_apply] using hx'
 
 theorem exists_transitive_of_L2pp {Z : Type} [Group Z] [Finite Z] {p : ℕ} (hp : p.Prime)
     (hp2 : p ≠ 2) (Q : Sylow p Z) {L : Subgroup Z} (hL : P64IsL2pp p ↥L) :

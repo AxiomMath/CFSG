@@ -4,44 +4,16 @@ public import CFSG.GroupTheory.LocalCores.Layer
 public import CFSG.GroupTheory.Fitting.CharacteristicP
 public import CFSG.RankThree.LocalRank.SolvablePrimeComplementCore
 public import CFSG.RankThree.GroupTheory.SteinbergBYRelativeCores
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.Mathlib.GroupTheory.PGroup
 
 public section
 
 open CFSG Subgroup
 
 namespace CFSG.RankThree.PartTwo.Sec11
-
-theorem compJ1_eq_one_of_pow_three {Y : Type*} [Group Y] {Q : Subgroup Y}
-    (hQ : IsPGroup 2 Q) {e : Y} (he : e ∈ Q) (h3 : e ^ 3 = 1) : e = 1 := by
-  obtain ⟨k, hk⟩ := hQ ⟨e, he⟩
-  have hk' : e ^ 2 ^ k = 1 := by
-    have := congrArg Subtype.val hk
-    simpa using this
-  have h1 : orderOf e ∣ 2 ^ k := orderOf_dvd_of_pow_eq_one hk'
-  have h2 : orderOf e ∣ 3 := orderOf_dvd_of_pow_eq_one h3
-  have hcop : Nat.Coprime 3 (2 ^ k) := Nat.Coprime.pow_right k (by norm_num)
-  have h4 : orderOf e ∣ Nat.gcd 3 (2 ^ k) := Nat.dvd_gcd h2 h1
-  rw [Nat.Coprime.gcd_eq_one hcop] at h4
-  exact orderOf_eq_one_iff.mp (Nat.dvd_one.mp h4)
-
-theorem compJ1_le_normalizer_inSubgroup_pCore {X : Type*} [Group X] (p : ℕ) (C : Subgroup X) :
-    C ≤ Subgroup.normalizer ((CFSG.inSubgroup (CFSG.pCore p) C : Subgroup X) : Set X) := by
-  have key : ∀ h ∈ C, ∀ y ∈ CFSG.inSubgroup (CFSG.pCore p) C,
-      h * y * h⁻¹ ∈ CFSG.inSubgroup (CFSG.pCore p) C := by
-    intro h hh y hy
-    obtain ⟨z, hz, rfl⟩ := Subgroup.mem_map.mp hy
-    refine Subgroup.mem_map.mpr ⟨(⟨h, hh⟩ : ↥C) * z * (⟨h, hh⟩ : ↥C)⁻¹,
-      (CFSG.pCore_normal (p := p) (G := ↥C)).conj_mem z hz _, ?_⟩
-    simp
-  intro g hg
-  rw [Subgroup.mem_normalizer_iff]
-  intro y
-  constructor
-  · exact key g hg y
-  · intro hy
-    have h' := key g⁻¹ (C.inv_mem hg) _ hy
-    have e : g⁻¹ * (g * y * g⁻¹) * g⁻¹⁻¹ = y := by group
-    rwa [e] at h'
 
 theorem compJ1_main {X : Type*} [Group X] [Finite X]
     {K₁ : Subgroup X} (h1 : CFSG.IsComponent K₁) (hZ1 : Subgroup.center K₁ = ⊥)
@@ -94,7 +66,7 @@ theorem compJ1_main {X : Type*} [Group X] [Finite X]
         rw [heq']
         exact P.mul_mem hx h1'
       have he1 : x * d * x⁻¹ * d⁻¹ = 1 :=
-        compJ1_eq_one_of_pow_three hPp he_P he3
+        S4Free.eq_one_of_pow_three hPp he_P he3
       exact hdne (mul_inv_eq_one.mp he1)
   have hMnorm : (P.subgroupOf K₁).Normal := by
     refine ⟨fun n hn g => ?_⟩
@@ -109,7 +81,7 @@ theorem compJ1_main {X : Type*} [Group X] [Finite X]
         rw [htop]
         exact Subgroup.mem_top _
       exact Subgroup.mem_subgroupOf.mp hmem
-    have hd1 : d = 1 := compJ1_eq_one_of_pow_three hPp hdP hd3pow
+    have hd1 : d = 1 := S4Free.eq_one_of_pow_three hPp hdP hd3pow
     rw [hd1, orderOf_one] at hd3
     norm_num at hd3
   ·
@@ -148,7 +120,7 @@ theorem pCore_two_centralizer_le_centralizer_of_component {X : Type*} [Group X] 
         g * y * g⁻¹ ∈ inSubgroup (CFSG.pCore 2) (Subgroup.centralizer ({c} : Set X)) := by
     intro g hg y
     exact Subgroup.mem_normalizer_iff.mp
-      (compJ1_le_normalizer_inSubgroup_pCore 2 _ (hK1C hg)) y
+      (LocalAnalysis.GorensteinLyons.le_normalizer_inSubgroup_pCore 2 _ (hK1C hg)) y
   intro x hx
   exact compJ1_main h1 hZ1 hPp hPnorm hd hd3 x hx
 
@@ -261,12 +233,12 @@ theorem compJ3_normal_of_mem {X : Type*} [Group X] {C : Subgroup X} {g : X} (hg 
     {y : X} (hy : y ∈ CFSG.inSubgroup (CFSG.pCore 2) C) :
     g * y * g⁻¹ ∈ CFSG.inSubgroup (CFSG.pCore 2) C :=
   (Subgroup.mem_normalizer_iff.mp
-    (CFSG.RankThree.GroupTheory.SteinbergBY.le_normalizer_inSubgroup_pCore 2 C hg) y).mp hy
+    (LocalAnalysis.GorensteinLyons.le_normalizer_inSubgroup_pCore 2 C hg) y).mp hy
 
 theorem compJ3_pow_two {X : Type*} [Group X] (C : Subgroup X) {y : X}
     (hy : y ∈ CFSG.inSubgroup (CFSG.pCore 2) C) : ∃ k : ℕ, y ^ (2 ^ k) = 1 := by
   obtain ⟨k, hk⟩ :=
-    CFSG.RankThree.GroupTheory.SteinbergBY.isPGroup_inSubgroup_pCore 2 C ⟨y, hy⟩
+    LocalAnalysis.GorensteinLyons.isPGroup_inSubgroup_pCore 2 C ⟨y, hy⟩
   exact ⟨k, by simpa using congrArg Subtype.val hk⟩
 
 theorem pCore_two_centralizer_mul_le {X : Type*} [Group X] [Finite X]
@@ -348,17 +320,6 @@ theorem compT_pCore_eq_bot_of_theta {X : Type*} [Group X] [Finite X]
     (H := X) Nat.prime_three).2.2.2.2.2.2 r hr hr3
   exact eq_bot_iff.mpr (key.trans hθ.le)
 
-theorem compT_fitting_le_pCore_three {X : Type*} [Group X] [Finite X]
-    (hθ : CFSG.RankThree.LocalRank.aschbacherSolvableCore 3 X = ⊥) :
-    CFSG.fittingSubgroup X ≤ CFSG.pCore 3 X := by
-  rw [CFSG.fitting_eq_sup_pCore X]
-  refine iSup_le fun p => ?_
-  by_cases h3 : p.1.1 = 3
-  · exact (congrArg (fun n => CFSG.pCore n X) h3).le
-  · have hp : p.1.1.Prime := Nat.prime_of_mem_primeFactors p.1.2
-    rw [compT_pCore_eq_bot_of_theta hθ hp h3]
-    exact bot_le
-
 def CompTTwoCentral {X : Type*} [Group X] (M : Subgroup X) (x : X) : Prop :=
   x ∈ M ∧ (∀ m ∈ M, m * x = x * m) ∧ ∃ k : ℕ, x ^ 2 ^ k = 1
 
@@ -429,20 +390,6 @@ theorem compT_eq_bot_of_two_central {X : Type*} [Group X] {M I : Subgroup X} (hM
   have hT' := hTle hT
   rw [h2] at hT'
   exact hT'
-
-theorem compT_map_conj_eq_self {X : Type*} [Group X] {K : Subgroup X} {g : X}
-    (h : ∀ k ∈ K, g * k = k * g) : K.map (MulAut.conj g).toMonoidHom = K := by
-  have e : ∀ y ∈ K, (MulAut.conj g).toMonoidHom y = y := by
-    intro y hy
-    show g * y * g⁻¹ = y
-    rw [h y hy, mul_inv_cancel_right]
-  ext x
-  constructor
-  · rintro ⟨y, hy, rfl⟩
-    rw [e y hy]
-    exact hy
-  · intro hx
-    exact ⟨x, hx, e x hx⟩
 
 theorem compT_main {X : Type*} [Group X] [Finite X]
     (hO2 : CFSG.pCore 2 X = ⊥) (hF : CFSG.fittingSubgroup X ≤ CFSG.pCore 3 X)
@@ -762,32 +709,6 @@ theorem pairJ_centralizer_zpow_le {X : Type*} [Group X] {x : X} (hx : orderOf x 
   rw [hxm] at hc2
   exact hc2.eq
 
-theorem pairJ_closure_pair {X : Type*} [Group X] {c d : X} (hcd : Commute c d) {b : X}
-    (hb : b ∈ Subgroup.closure ({c, d} : Set X)) : ∃ j k : ℤ, b = c ^ j * d ^ k := by
-  induction hb using Subgroup.closure_induction with
-  | mem x hx =>
-    rcases hx with rfl | rfl
-    · exact ⟨1, 0, by simp⟩
-    · exact ⟨0, 1, by simp⟩
-  | one => exact ⟨0, 0, by simp⟩
-  | mul x y _ _ ihx ihy =>
-    obtain ⟨j₁, k₁, rfl⟩ := ihx
-    obtain ⟨j₂, k₂, rfl⟩ := ihy
-    refine ⟨j₁ + j₂, k₁ + k₂, ?_⟩
-    have hc : Commute (c ^ j₂) (d ^ k₁) := hcd.zpow_zpow j₂ k₁
-    calc c ^ j₁ * d ^ k₁ * (c ^ j₂ * d ^ k₂)
-        = c ^ j₁ * (d ^ k₁ * c ^ j₂) * d ^ k₂ := by simp only [mul_assoc]
-      _ = c ^ j₁ * (c ^ j₂ * d ^ k₁) * d ^ k₂ := by rw [hc.eq]
-      _ = c ^ (j₁ + j₂) * d ^ (k₁ + k₂) := by
-          rw [zpow_add, zpow_add]
-          simp only [mul_assoc]
-  | inv x _ ih =>
-    obtain ⟨j, k, rfl⟩ := ih
-    refine ⟨-j, -k, ?_⟩
-    have hc : Commute (c ^ (-j)) (d ^ (-k)) := hcd.zpow_zpow (-j) (-k)
-    rw [mul_inv_rev, ← zpow_neg, ← zpow_neg]
-    exact hc.eq.symm
-
 theorem pCore_two_centralizer_le_pair {X : Type*} [Group X] [Finite X]
     {K₁ K₂ : Subgroup X} (h1 : CFSG.IsComponent K₁) (h2 : CFSG.IsComponent K₂) (hne : K₁ ≠ K₂)
     (hZ1 : Subgroup.center K₁ = ⊥) (hZ2 : Subgroup.center K₂ = ⊥) {c d : X} (hd : d ∈ K₁)
@@ -801,7 +722,7 @@ theorem pCore_two_centralizer_le_pair {X : Type*} [Group X] [Finite X]
     Subgroup.mem_centralizer_iff.mp
       (Subgroup.commutator_eq_bot_iff_le_centralizer.mp hbot hd) c hc
   have hcomm : Commute c d := hcd
-  obtain ⟨j, k, rfl⟩ := pairJ_closure_pair hcomm hb
+  obtain ⟨j, k, rfl⟩ := StandardType.mem_closure_pair_zpow_mul hcomm hb
   have hcj1 : (3 : ℤ) ∣ j → c ^ j = 1 := fun h => by
     apply orderOf_dvd_iff_zpow_eq_one.mp
     rw [hc3]

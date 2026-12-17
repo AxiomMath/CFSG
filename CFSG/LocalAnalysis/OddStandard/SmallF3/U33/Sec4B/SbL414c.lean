@@ -2,6 +2,8 @@ module
 
 public import CFSG.GroupTheory.QuasisimpleCommutingProductBound
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.U33.Sec4B.SbConcl2
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
 
 public section
 
@@ -12,28 +14,6 @@ open Subgroup
 section Normalizer
 
 variable {G : Type} [Group G] {ρ lam : G}
-
-private lemma conj_zpow_inv (hlam : lam * ρ * lam⁻¹ = ρ⁻¹) (k : ℤ) :
-    lam * ρ ^ k * lam⁻¹ = ρ ^ (-k) := by
-  rw [← conj_zpow, hlam, inv_zpow']
-
-theorem mem_normalizer_zpowers_of_inv (hlam2 : lam ^ 2 = 1) (hlam : lam * ρ * lam⁻¹ = ρ⁻¹) :
-    lam ∈ normalizer ((zpowers ρ : Subgroup G) : Set G) := by
-  have hlinv : lam⁻¹ = lam := inv_eq_of_mul_eq_one_right (by rw [← pow_two]; exact hlam2)
-  refine (Subgroup.mem_normalizer_iff).mpr fun h => ⟨fun hh => ?_, fun hh => ?_⟩
-  · obtain ⟨k, hk⟩ := Subgroup.mem_zpowers_iff.mp hh
-    refine Subgroup.mem_zpowers_iff.mpr ⟨-k, ?_⟩
-    rw [← hk, conj_zpow_inv hlam k]
-  · obtain ⟨k, hk⟩ := Subgroup.mem_zpowers_iff.mp hh
-    refine Subgroup.mem_zpowers_iff.mpr ⟨-k, ?_⟩
-    calc ρ ^ (-k) = lam * ρ ^ k * lam⁻¹ := (conj_zpow_inv hlam k).symm
-      _ = lam⁻¹ * ρ ^ k * lam := by rw [hlinv]
-      _ = h := by rw [hk]; group
-
-theorem centralizer_le_normalizer_zpowers :
-    centralizer ({ρ} : Set G) ≤ normalizer ((zpowers ρ : Subgroup G) : Set G) := by
-  rw [← Subgroup.centralizer_closure ({ρ} : Set G), ← Subgroup.zpowers_eq_closure ρ]
-  exact Subgroup.centralizer_le_normalizer _
 
 theorem not_mem_centralizer_of_inv (h3 : orderOf ρ = 3) (hlam : lam * ρ * lam⁻¹ = ρ⁻¹) :
     lam ∉ centralizer ({ρ} : Set G) := by
@@ -79,12 +59,6 @@ private lemma inf_zpowers_eq_bot_of_sq_eq_one {T : Subgroup G} {lam : G} (hlam2 
     exact absurd (hmod.trans hk ▸ hyT) hlam
 
 omit [Finite G] in
-private lemma natCard_zpowers_of_sq_eq_one {lam : G} (hlam2 : lam ^ 2 = 1) (hlam1 : lam ≠ 1) :
-    Nat.card (zpowers lam) = 2 := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  rw [Nat.card_zpowers, orderOf_eq_prime hlam2 hlam1]
-
-omit [Finite G] in
 theorem closure_triple_eq (t om lam : G) :
     closure ({t, om, lam} : Set G) = closure ({t, om} : Set G) ⊔ zpowers lam := by
   rw [show ({t, om, lam} : Set G) = {t, om} ∪ {lam} by
@@ -103,7 +77,7 @@ theorem card_sup_zpowers_of_commute {T : Subgroup G} {lam : G} (hlam2 : lam ^ 2 
     exact hcx.zpow_right k
   have hcard := (CFSG.GroupTheory.card_sup_mul_card_inf_of_commute T (zpowers lam) hc).1
   rw [inf_zpowers_eq_bot_of_sq_eq_one hlam2 hlam, Subgroup.card_bot,
-    natCard_zpowers_of_sq_eq_one hlam2 hlam1, mul_one] at hcard
+    card_zpowers_two hlam2 hlam1, mul_one] at hcard
   rw [hcard, mul_comm]
 
 end Extension

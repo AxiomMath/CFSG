@@ -4,6 +4,7 @@ public import CFSG.Quasithin.H13.L32NLem14333n
 public import CFSG.LocalAnalysis.QuasithinUnique.Ch1.Vol2NativeLocalNormal
 public import CFSG.Quasithin.Vol2.Ch1A3Cat
 public import CFSG.Quasithin.H13.L32NLem14332
+import CFSG.Shared.LocalAnalysis.QuasithinUnique.Ch1.A134Final
 
 public section
 

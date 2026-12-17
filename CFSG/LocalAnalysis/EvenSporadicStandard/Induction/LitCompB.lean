@@ -7,6 +7,7 @@ public import CFSG.LocalAnalysis.EvenSporadicStandard.Solomon78.H35Lemma36
 public import CFSG.LocalAnalysis.ComponentClassification.KProperRelativeBRemaining
 public import CFSG.Sporadic.HeldB.IndexTwo
 public import CFSG.RankThree.PartOne.SPOR.Final
+import CFSG.Shared.LocalAnalysis.ComponentClassification.SimpleEvenOrder
 
 public section
 
@@ -35,14 +36,14 @@ theorem fs79Lemma15CoreFreeEquality_of_inclusionAt {G : Type} [Group G] [Finite 
         rw [hC, hS1]
         simp
       have hO2 : CFSG.pPrimeCore 2 G = ⊥ := by
-        rw [← oddCore_eq_pPrimeCore_two']
+        rw [← BMCase.gmat_oddCore_eq_pPrimeCore_two]
         exact hO
       have hsubC : C.IsSubnormal := by
         rw [hCtop]
         exact Subgroup.IsSubnormal.top
       have hle := CFSG.Walter.map_pPrimeCore_le_of_isSubnormal hsubC
       have hOC : CFSG.oddCore ↥C = ⊥ := by
-        rw [oddCore_eq_pPrimeCore_two']
+        rw [BMCase.gmat_oddCore_eq_pPrimeCore_two]
         exact (Subgroup.map_eq_bot_iff_of_injective _ C.subtype_injective).1
           (le_bot_iff.1 (hle.trans hO2.le))
       exact isCompIn_of_isTwoComponentIn hOC
@@ -68,9 +69,9 @@ theorem fs79Lemma15CoreFreeEquality_of_inclusionAt {G : Type} [Group G] [Finite 
     exact iSup₂_le fun N hN => iSup_le fun hN2 => le_sSup (key N hN hN2)
   ·
     refine sSup_le fun M hM => ?_
-    exact GSThmB.A10T.le_layerIn_of_isPComponent hM.1
+    exact CatLeafProof.X10C.le_layerIn_of_pComponent hM.1
       (CatFactsSp4.isPComponent_two_of_quasisimple' hM.1 hM.isQuasisimple hM.2.2
-        (GSThmB.even_card_of_isQuasisimple' hM.isQuasisimple))
+        (GH74.GLS.Prop27.even_card_of_quasisimple hM.isQuasisimple))
 
 theorem fs79Lemma15At_of_inclusionAt {G : Type} [Group G] [Finite G]
     (hB : CentralTwoBInclusion.Property G) : FS79Lemma15At G :=

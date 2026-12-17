@@ -213,14 +213,14 @@ theorem lemma_15_3_8 (h : Hyp153 G T Mc M) (D : Decomp153 T M V₁ V₂ t) :
     rw [Subgroup.mem_centralizer_iff]
     intro z hz
     exact (Subgroup.mem_centralizer_iff.mp
-      (A4.centerOf_le_centralizer S (A4.omegaOneCenterOf_le_centerOf S hz)) (τ * τ) hττS).symm
-  have hrank := card_le_sq_centralizer (B2F.isElemAbelian_omegaOneCenterOf S) hτN₀ hτ2
+      (A4.centerOf_le_centralizer S (RankThree.PartTwo.Sec15.SimsBaumann.sbred_omegaOneCenterOf_le S hz)) (τ * τ) hττS).symm
+  have hrank := card_le_sq_centralizer (RankThree.PartTwo.Sec15.SimsBaumann.sbred_isElemAbelian S) hτN₀ hτ2
   have hcos : ∀ y ∈ T, y ∈ S ∨ y * τ⁻¹ ∈ S := fun y hy =>
     coset_of_relIndex_two hidx hy hτT hτS
   have hCZ : omegaOneCenterOf S ⊓ Subgroup.centralizer ({τ} : Set G) ≤
       quasithinOmegaOneCenter T := by
     rintro x ⟨hx0, hxτ⟩
-    have hxc := A4.centerOf_le_centralizer S (A4.omegaOneCenterOf_le_centerOf S hx0)
+    have hxc := A4.centerOf_le_centralizer S (RankThree.PartTwo.Sec15.SimsBaumann.sbred_omegaOneCenterOf_le S hx0)
     have hxS : x ∈ S := A4.omegaOneCenterOf_le S hx0
     have hxτ' : τ * x = x * τ := (Subgroup.mem_centralizer_iff.mp hxτ τ rfl)
     refine Subgroup.subset_closure ⟨⟨hST hxS, ?_⟩, A4.sq_eq_one_of_mem_omegaOneCenterOf hx0⟩

@@ -2,6 +2,7 @@ module
 
 public import CFSG.GH74.Uniqueness.SU.SU13TC4A
 public import CFSG.GH74.Uniqueness.SU.SU13TC2LL
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -19,7 +20,7 @@ section Base
 variable {e : Elts G z} {e9 : Elts9 z e} (f : FPart9 z e) (E9 : EPart9 z e e9 f.toFPart) (hWc : WAbel e)
 
 theorem t_mem_NHE : e.t ∈ NHE E9.E z := by
-  have ht2 : e.t * e.t = 1 := by rw [← pow_two]; exact sq_eq_one_of_orderOf_eq_two e.t_ord
+  have ht2 : e.t * e.t = 1 := by rw [← pow_two]; exact OddStandard.Solomon75.Sec6Fus.sq_eq_one_of_orderOf e.t_ord
   have hti : e.t⁻¹ = e.t := inv_eq_of_mul_eq_one_right ht2
   refine mem_inf.mpr ⟨?_, mem_centralizer_singleton_iff.mpr e.t_comm⟩
   rw [mem_normalizer_iff]
@@ -72,7 +73,7 @@ theorem A_inf_cent_z (hW5 : Nat.card (oc (centralizer ({e.s₁} : Set G))) = 3 ^
         _ = 1 := by rw [hζ3, h2, inv_one, mul_one]
     rw [hζ1, mul_one]; exact ha
   · intro x hx
-    exact mem_inf.mpr ⟨mem_sup_left hx, mem_centralizer_singleton_iff.mpr (E9.Es_comm x (E9.Es_ge hx))⟩
+    exact mem_inf.mpr ⟨Subgroup.mem_sup_left hx, mem_centralizer_singleton_iff.mpr (E9.Es_comm x (E9.Es_ge hx))⟩
 
 theorem zpowers_s₂_le_E : zpowers e.s₂ ≤ E9.E := (zpowers_le).mpr E9.s₂_mem
 
@@ -90,7 +91,7 @@ theorem A_inf_cent_R (hz : orderOf z = 2) (hW5 : Nat.card (oc (centralizer ({e.s
       rwa [A_inf_cent_z f E9 hWc hW5 hz] at this
     exact hm.cent_t x hxE hxt
   · intro x hx
-    refine mem_inf.mpr ⟨mem_sup_left (zpowers_s₂_le_E f E9 hx), mem_centralizer_iff.mpr fun y hy => ?_⟩
+    refine mem_inf.mpr ⟨Subgroup.mem_sup_left (zpowers_s₂_le_E f E9 hx), mem_centralizer_iff.mpr fun y hy => ?_⟩
     obtain ⟨k, rfl⟩ := hx
     have hcy : Commute y e.s₂ := by
       rcases kfour_mem hz e hy with rfl | rfl | rfl | rfl
@@ -122,7 +123,7 @@ theorem card_A_cent_t (hz : orderOf z = 2) (hW5 : Nat.card (oc (centralizer ({e.
     hAodd hTn (a := e.t) (b := z) (t_mem_kfour hz e) (z_mem_kfour hz e) ht1 hz1 e.t_ne
   rw [A_inf_cent_R f E9 hWc hz hW5 hm, A_inf_cent_z f E9 hWc hW5 hz, A_card f E9 hWc hz hW5,
     Nat.card_zpowers, e.s₂_ord, E9.E_card] at hBW
-  have htz2 : orderOf (e.t * z) = 2 := orderOf_mul_eq_two_of_commute e.t_ord hz e.t_comm e.t_ne
+  have htz2 : orderOf (e.t * z) = 2 := orderOf_mul_of_commute e.t_ord hz e.t_comm e.t_ne
   have htzz : e.t * z ≠ z := by
     intro h
     apply ht1

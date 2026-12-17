@@ -10,16 +10,6 @@ open CFSG CFSG.Assembly Matrix TestLin
 
 variable {G : Type} [Group G] {Bs L : Subgroup G} {x : G}
 
-private lemma ggQ2s08cb_lin_aux : ∀ k : ℕ, 6 * (k + 12) ≤ 3 ^ (k + 10) := by
-  intro k
-  induction k with
-  | zero => norm_num
-  | succ k ih =>
-    have h1 : (k + 1) + 12 = (k + 12) + 1 := by omega
-    have h2 : (k + 1) + 10 = (k + 10) + 1 := by omega
-    rw [h1, h2, pow_succ]
-    nlinarith [ih]
-
 private lemma ggQ2s08cb_tri (m : ℕ) (hm : 1 ≤ m) :
     (m - 1) + (m - 1) * (m - 2) / 2 = m * (m - 1) / 2 := by
   have h1 : (m - 1) * (m - 2) / 2 = (m - 1).choose 2 := (Nat.choose_two_right (m - 1)).symm
@@ -64,35 +54,6 @@ private lemma ggQ2s08cb_count_c {r : ℕ} (hr : 11 ≤ r) :
       _ = 3 ^ ((m - 1) + (m - 1) * (m - 2) / 2) := by rw [← pow_add]
       _ = 3 ^ (m * (m - 1) / 2) := by rw [ggQ2s08cb_tri m (by omega)]
 
-private theorem ggQ2s08cb_card_bs (M : GGQ2LDatum 3 Bs L x) {n : ℕ}
-    (κ : M.V ≃ₗ[ZMod 3] Vn n) : Nat.card ↥Bs = 3 ^ n := by
-  have hV : Nat.card M.V = 3 ^ n := by
-    rw [Nat.card_congr κ.toEquiv]
-    simp [Vn]
-  calc Nat.card ↥Bs = Nat.card (Additive ↥Bs) := rfl
-    _ = Nat.card M.V := Nat.card_congr M.model.toEquiv
-    _ = 3 ^ n := hV
-
-private theorem ggQ2s08cb_card_comap (M : GGQ2LDatum 3 Bs L x) {n : ℕ}
-    (κ : M.V ≃ₗ[ZMod 3] Vn n) (R : Subgroup (Vn n ≃ₗ[ZMod 3] Vn n))
-    (hR : R ≤ (ggAutomizer ⊤ Bs).map (ggQ2CellLin M κ)) :
-    Nat.card ↥(R.comap (ggQ2CellLin M κ) ⊓ ggAutomizer ⊤ Bs) = Nat.card ↥R := by
-  have hinj : Function.Injective (ggQ2CellLin M κ) := ggQ2CellLin_injective M κ
-  have hmap : (R.comap (ggQ2CellLin M κ) ⊓ ggAutomizer ⊤ Bs).map (ggQ2CellLin M κ) = R := by
-    apply le_antisymm
-    · intro r hr
-      obtain ⟨φ, hφ, rfl⟩ := Subgroup.mem_map.mp hr
-      exact hφ.1
-    · intro r hr
-      obtain ⟨φ, hφA, hφr⟩ := Subgroup.mem_map.mp (hR hr)
-      refine Subgroup.mem_map.mpr ⟨φ, ⟨?_, hφA⟩, hφr⟩
-      exact Subgroup.mem_comap.mpr (hφr ▸ hr)
-  have hcard : Nat.card ↥((R.comap (ggQ2CellLin M κ) ⊓ ggAutomizer ⊤ Bs).map
-      (ggQ2CellLin M κ)) = Nat.card ↥(R.comap (ggQ2CellLin M κ) ⊓ ggAutomizer ⊤ Bs) :=
-    Subgroup.card_map_of_injective (f := ggQ2CellLin M κ) hinj
-  rw [hmap] at hcard
-  exact hcard.symm
-
 theorem ggQ2s08_bigC_bound [Finite G]
     (hTBW : GGTBWNormInputOn (fun p lab => p = 3 ∧ GGQ2S08BigLabel lab))
     (hCen : GGQ2S08BigCenterInput) (hOut : GGQ2S08BigInnerPartInput) {B D J : Subgroup G}
@@ -109,7 +70,7 @@ theorem ggQ2s08_bigC_bound [Finite G]
       8 * Nat.card R < 3 ^ ((lab.rank - 1) * (lab.rank - 2) / 2) := by
   classical
   intro R hR
-  have hBs : Nat.card ↥Bs = 3 ^ (lab.rank + 1) := ggQ2s08cb_card_bs M κ
+  have hBs : Nat.card ↥Bs = 3 ^ (lab.rank + 1) := ggQ2s08ab_card_bs M κ
   have h1 := ggQ2s08_stab_card_le_all hTBW hS hnc M.hx M
     (Or.inr (Or.inr (Or.inr (Or.inl hC)))) hlab hmark hInn hCen hOut hMW
   have hD := ggQ2s08_diagPerm_card_le (M := M.coxeter) hlab hMW M.isCartan
@@ -123,7 +84,7 @@ theorem ggQ2s08_bigC_bound [Finite G]
           Nat.mul_le_mul (Nat.mul_le_mul_left 2 hD) hAut
       _ = 4 * (2 ^ lab.rank * lab.rank.factorial) := by ring
   let A' : Subgroup (MulAut ↥Bs) := R.comap (ggQ2CellLin M κ) ⊓ ggAutomizer ⊤ Bs
-  have hcard : Nat.card ↥A' = Nat.card ↥R := ggQ2s08cb_card_comap M κ R hR
+  have hcard : Nat.card ↥A' = Nat.card ↥R := ggQ2s08ab_card_comap M κ R hR
   have hbound := ggQ2s08_card_le_of_stab M.hx hstab (A := A') inf_le_right
   rw [hBs, hcard] at hbound
   calc 8 * Nat.card R ≤ 8 * (3 ^ (lab.rank + 1) * (4 * (2 ^ lab.rank * lab.rank.factorial))) :=

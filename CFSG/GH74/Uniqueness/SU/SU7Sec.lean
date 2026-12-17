@@ -4,6 +4,9 @@ public import CFSG.GH74.Uniqueness.SU.SU7Rep
 public import CFSG.GH74.Uniqueness.SU.SU5Map
 public import CFSG.GH74.Uniqueness.SU.KInputs
 public import CFSG.GH74.Uniqueness.Section4Lift
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.Mathlib.GroupTheory.Index
+import CFSG.Shared.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -96,7 +99,7 @@ theorem exists_surj_alt5 (hKI4 : K.KI4) (hGH : SU0.GHGroup X)
         have : o = z ^ (-j) * r := by rw [hjo]; group
         rw [this]; exact S₀.mul_mem (S₀.zpow_mem (hRS hzR) _) hr
       have : o ∈ S₀ ⊓ O := ⟨hoR, ho⟩
-      rw [Gen.inf_eq_bot_of_isPGroup hS₀p hOodd, Subgroup.mem_bot] at this
+      rw [Quasithin.RonanF13.inf_eq_bot_of_odd hS₀p hOodd, Subgroup.mem_bot] at this
       exact this
     rw [ho1, mul_one] at hjo
     have hz2' : z ^ (2 : ℤ) = 1 := by rw [zpow_two, hzz]
@@ -123,7 +126,7 @@ theorem exists_surj_alt5 (hKI4 : K.KI4) (hGH : SU0.GHGroup X)
       rw [sup_comm, hy']
       exact Subgroup.mul_mem_sup (P.mul_mem hsP (P.zpow_mem hzP _)) (O.inv_mem ho)
     obtain ⟨k, hk, hkP⟩ := Gen.exists_conj_mem_of_two_element hOodd hP
-      (Gen.isPGroup_zpowers_of_pow hyn) hyP
+      (GLS.Stage1.Thm3.Sec6.G2Syl.IASL2.isPGroup_zpowers_two hyn) hyP
     exact ⟨k, hk, hkP⟩
   have hSqp : IsPGroup 2 ↥(S₀.map π) := hS₀p.map π
   have hSqidx : ¬ 2 ∣ (S₀.map π).index := fun hd =>
@@ -165,7 +168,7 @@ theorem exists_surj_alt5 (hKI4 : K.KI4) (hGH : SU0.GHGroup X)
       show π (z ^ k) = 1
       rw [map_zpow, hπz, one_zpow]
   have hRcard : Nat.card (R₀.map π) = 16 := by
-    have := Gen.card_map_mul_card_inf_ker π R₀
+    have := EvenSporadicStandard.M24Std.CResH4.natCard_map_mul_natCard_inf_ker π R₀
     rw [hRker', Nat.card_zpowers, hzord, hR32] at this
     omega
   have hSker' : S₀ ⊓ π.ker = zpowers z := by
@@ -180,7 +183,7 @@ theorem exists_surj_alt5 (hKI4 : K.KI4) (hGH : SU0.GHGroup X)
       show π (z ^ k) = 1
       rw [map_zpow, hπz, one_zpow]
   have hSq64 : Nat.card (S₀.map π) = 64 := by
-    have := Gen.card_map_mul_card_inf_ker π S₀
+    have := EvenSporadicStandard.M24Std.CResH4.natCard_map_mul_natCard_inf_ker π S₀
     rw [hSker', Nat.card_zpowers, hzord, hS128] at this
     omega
   have hsc' : ∀ r ∈ R₀.map π, ∀ hq : (X ⧸ O) ⧸ A, hq⁻¹ * r * hq ∈ (Sq : Subgroup ((X ⧸ O) ⧸ A)) →

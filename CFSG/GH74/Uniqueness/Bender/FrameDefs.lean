@@ -104,3 +104,17 @@ theorem mem_frameMonoSU {g : gramSU hU (1 : Matrix (Fin 3) (Fin 3) E)} :
 end Groups
 
 end CFSG.GH74.Uniqueness.Bender.Frame
+
+end
+
+namespace CFSG.GH74.Uniqueness.Bender.Frame.IsotropicLine
+open Matrix
+open CFSG.LocalAnalysis.ComponentInitial
+open CFSG.ClassicalGroups.UnitaryFlag
+variable {p : ℕ} {f : ℕ} {E : Type} [Field E] (hU : UnitaryFieldData p f E)
+
+public theorem herm_eq_gramForm (x y : Fin 3 → E) :
+    herm hU x y = gramForm hU (1 : Matrix (Fin 3) (Fin 3) E) x y := by
+  simp only [herm, gramForm_apply, one_mulVec, dotProduct]
+
+end CFSG.GH74.Uniqueness.Bender.Frame.IsotropicLine

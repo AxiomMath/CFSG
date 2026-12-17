@@ -44,22 +44,18 @@ theorem iso_of_card_le_sixteen (M : Model 5) (hnt : ∃ w : M.W, w ≠ 1) (hfix 
           (Nat.card B = 4 ∧ ¬ B ≤ alternatingGroup (Fin 5)))) ∨
       (Nonempty (M.Iso nat) ∧ Nat.card B = 4 ∧ B ≤ alternatingGroup (Fin 5)))
 
-private theorem sign_conj (h b : Perm (Fin 5)) : Perm.sign (h * b * h⁻¹) = Perm.sign b := by
-  rw [map_mul, map_mul, map_inv]
-  rw [mul_comm (Perm.sign h) (Perm.sign b), mul_assoc, mul_inv_cancel, mul_one]
-
 private theorem le_alt_map_conj_iff (h : Perm (Fin 5)) (B : Subgroup (Perm (Fin 5))) :
     B.map (MulAut.conj h).toMonoidHom ≤ alternatingGroup (Fin 5) ↔ B ≤ alternatingGroup (Fin 5) := by
   constructor
   · intro hB b hb
     have h1 := hB ⟨b, hb, rfl⟩
     have e : (MulAut.conj h).toMonoidHom b = h * b * h⁻¹ := rfl
-    rw [e, Perm.mem_alternatingGroup, sign_conj] at h1
+    rw [e, Perm.mem_alternatingGroup, sign_conj_five] at h1
     exact Perm.mem_alternatingGroup.mpr h1
   · rintro hB _ ⟨b, hb, rfl⟩
     have h1 := Perm.mem_alternatingGroup.mp (hB hb)
     show h * b * h⁻¹ ∈ _
-    rw [Perm.mem_alternatingGroup, sign_conj]
+    rw [Perm.mem_alternatingGroup, sign_conj_five]
     exact h1
 
 theorem OffConcl.map_conj {M : Model 5} {B : Subgroup (Perm (Fin 5))} (h : OffConcl M B)

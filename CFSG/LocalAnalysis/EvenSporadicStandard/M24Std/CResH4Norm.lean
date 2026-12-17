@@ -4,6 +4,10 @@ public import CFSG.LocalAnalysis.EvenSporadicStandard.M24Std.CResTLat
 public import CFSG.LocalAnalysis.EvenSporadicStandard.M24Std.CResH4Count
 public import Mathlib.Algebra.Order.Ring.Star
 public import Mathlib.Order.CompletePartialOrder
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Shared.Mathlib.GroupTheory.Index
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Alternating_2
 
 public section
 
@@ -35,14 +39,6 @@ theorem perm6_normal_bot_or_alt (N : Subgroup (Perm (Fin 6))) (hN : N.Normal) :
     have h1 : a * b * a⁻¹ * b⁻¹ = 1 := congrArg Subtype.val hmem
     exact (mul_inv_eq_iff_eq_mul.1 (mul_inv_eq_one.1 h1)).symm
   · exact Or.inr (subgroupOf_eq_top.1 htop)
-
-theorem card_alternatingGroup_six : Nat.card (alternatingGroup (Fin 6)) = 360 := by
-  rw [Nat.card_eq_fintype_card, card_alternatingGroup]
-  simp [Nat.factorial]
-
-theorem card_perm_six : Nat.card (Perm (Fin 6)) = 720 := by
-  rw [Nat.card_perm, Nat.card_fin]
-  rfl
 
 theorem card_ker_snd :
     Nat.card (MonoidHom.snd (Multiplicative (ZMod 2)) (Perm (Fin 6))).ker = 2 := by
@@ -89,7 +85,7 @@ theorem normal_z2s6_cases (M : Subgroup (Multiplicative (ZMod 2) × Perm (Fin 6)
     refine ⟨hA, ?_⟩
     have h360 : 360 ∣ Nat.card
         (M.map (MonoidHom.snd (Multiplicative (ZMod 2)) (Perm (Fin 6)))) := by
-      rw [← card_alternatingGroup_six]
+      rw [← ComponentClassification.CatalogueSchreierAlternating.DegreeSix.card_alternating_six]
       exact Subgroup.card_dvd_of_le hA
     have h720 : Nat.card
         (M.map (MonoidHom.snd (Multiplicative (ZMod 2)) (Perm (Fin 6)))) ∣ 720 := by

@@ -165,7 +165,7 @@ section
 
 theorem IT_TR {k : Nat} (hk : k < 10) : TR 31671 IT[k]! (tb G k) := by
   rw [IT_get hk]
-  exact tr_congr (wordT_TR' (WD_SL hk)) fun i hi => img_acts hk hi
+  exact CFSG.KC.Co2Eleven.Snd.tr_congr (wordT_TR' (WD_SL hk)) fun i hi => img_acts hk hi
 
 theorem IV_TR {k : Nat} (hk : k < 10) : TR 31671 IV[k]! (tb G k) := by
   rw [getElem!_pos IV k (by simp [imgWords_size]; exact hk), Array.getElem_map,

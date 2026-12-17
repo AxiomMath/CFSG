@@ -53,7 +53,7 @@ theorem exists_sylow_two_decomp (hI : BlockData X I) {J : Subgroup (MulAut W)}
   · have hsyl : CFSG.QuasithinUnique.IsSylowTwoOf (⨆ L ∈ I, J ⊓ L) (⨆ L ∈ I, L) :=
       GE23.isSylowTwoOf_iSup I (fun L => L) (fun L => J ⊓ L)
         (fun L hL => hI.isSylowTwoOf_inf_block hJ hL) hI.comm hI.indep
-    exact GE23.eq_of_isSylowTwoOf_le hsyl (iSup₂_le fun L _ => inf_le_left) hJ.1 hJ.2.1
+    exact H13.BenC.eq_of_isSylowTwoOf hsyl (iSup₂_le fun L _ => inf_le_left) hJ.1 hJ.2.1
   · have hcardL : Nat.card L = 6 := (S1417.card_of_actsAsNaturalL2 (hI.natural L hL)).1
     have hcard : Nat.card ↥(J ⊓ L) = 2 :=
       card_eq_two_of_isSylowTwoOf (hI.isSylowTwoOf_inf_block hJ hL) hcardL

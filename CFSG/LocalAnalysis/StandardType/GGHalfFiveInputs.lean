@@ -68,3 +68,14 @@ theorem GGTableBAut48Input.toOmega (h : GGTableBAut48Input) : GGTableBAut48Omega
 end CFSG.StandardType
 
 end
+
+namespace CFSG.StandardType
+
+public theorem ggK1CDv_fixSub_conj {G : Type*} [Group G] (g : G) :
+    ggFixSub (MulAut.conj g) = Subgroup.centralizer ({g} : Set G) := by
+  ext x
+  rw [mem_ggFixSub, Subgroup.mem_centralizer_singleton_iff, MulAut.conj_apply,
+    mul_inv_eq_iff_eq_mul]
+  exact eq_comm
+
+end CFSG.StandardType

@@ -2,6 +2,7 @@ module
 
 public import CFSG.HardMathSupport.Solomon.Coordinator.I28_5Linear
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Section23.KNoTransv.Defs
+import CFSG.Mathlib.RingTheory.Polynomial.Dickson
 
 public section
 
@@ -46,7 +47,7 @@ theorem conjClosure_le_triv_inf_fix (X : Subgroup 𝔾) {φ : Module.Dual (ZMod 
   have happ : ∀ v : M, (((g⁻¹ * tv φ a hφa * g : 𝔾)) : M →ₗ[ZMod 2] M) v =
       v + φ (((g : 𝔾) : M →ₗ[ZMod 2] M) v) • (((g⁻¹ : 𝔾) : M →ₗ[ZMod 2] M) a) := by
     intro v
-    rw [i285_mul_apply, i285_mul_apply, tv_apply, map_add, map_smul, i285_inv_apply_apply]
+    rw [i285_mul_apply, i285_mul_apply, tv_apply, map_add, map_smul, gl_inv_apply]
   constructor
   · refine (i285_mem_triv).2 ?_
     intro v

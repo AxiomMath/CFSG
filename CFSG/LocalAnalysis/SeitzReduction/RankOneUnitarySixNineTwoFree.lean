@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.SeitzReduction.RankOneUnitarySixNineSplit
 public import CFSG.LocalAnalysis.SeitzReduction.RankOneUnitarySixNineTwoLayers
+import CFSG.Mathlib.Algebra.Group.Basic
 
 public section
 
@@ -148,7 +149,7 @@ theorem mem_szT₁_of_mem_normalizer_of_card_sylow (h : U3Start G L f t T)
   have heq := Q.maximal_isPGroup.eq_of_ge hR le_sup_left
   have hyQ : y ∈ (Q : Subgroup L) := by
     rw [← heq]
-    exact mem_sup_right (mem_zpowers y)
+    exact Subgroup.mem_sup_right (mem_zpowers y)
   rw [hQ] at hyQ
   exact mem_subgroupOf.mp hyQ
 
@@ -321,7 +322,7 @@ theorem mem_centralizer_of_mem_borel_of_card_sylow (h : U3Start G L f t T)
   refine mem_centralizer_iff.mpr fun r hr => ?_
   have haA : r⁻¹ * (c * r * c⁻¹) ∈ szA₁ (szT₁ L T) := hα r hr
   have hcra : c * r * c⁻¹ = r * (r⁻¹ * (c * r * c⁻¹)) := by group
-  have hcm := conj_pow_eq_mul_pow_of_conj hcra (hcAc _ haA) m
+  have hcm := pow_conj_eq_mul_pow hcra (hcAc _ haA) m
   have hcmr : c ^ m * r * (c ^ m)⁻¹ = r := by
     rw [hR.commT₁ _ hcmT r hr, mul_inv_cancel_right]
   have ham : (r⁻¹ * (c * r * c⁻¹)) ^ m = r⁻¹ * (c * r * c⁻¹) := by
@@ -365,13 +366,13 @@ theorem mem_sup_of_comm_mem (hU : U3U1Data G L f t T R₂ U₁) (hR : U3R2 G L (
       _ = s * t * s⁻¹ * (t * t) := by group
       _ = s * t * s⁻¹ := by rw [htt, mul_one]
   have hsx : s⁻¹ * x ∈ szT₁ L T := by
-    refine hU.mem_szT₁_of_commute hR (mul_mem (inv_mem (hU.le (mem_sup_right hs))) hx) ?_
+    refine hU.mem_szT₁_of_commute hR (mul_mem (inv_mem (hU.le (Subgroup.mem_sup_right hs))) hx) ?_
     calc s⁻¹ * x * t = s⁻¹ * (x * t * x⁻¹) * x := by group
       _ = s⁻¹ * (s * t * s⁻¹) * x := by rw [hst']
       _ = t * (s⁻¹ * x) := by group
   have e : x = s * (s⁻¹ * x) := by group
   rw [e]
-  exact mul_mem (mem_sup_right hs) (mem_sup_left hsx)
+  exact mul_mem (Subgroup.mem_sup_right hs) (Subgroup.mem_sup_left hsx)
 
 theorem exists_inv_comm_mul_mem (hU : U3U1Data G L f t T R₂ U₁) (hR : U3R2 G L (szT₁ L T) R₂ t f)
     {y : G} (hy : y ∈ szT₁ L T ⊔ R₂) : ∃ z ∈ U₁, (z * t * z⁻¹ * t⁻¹)⁻¹ * y ∈ R₂ := by
@@ -441,7 +442,7 @@ theorem u3SixNineFreeInput_holds : U3SixNineFreeInput := by
           rw [hR.commT₁ _ hw₀ _ hνr, mul_inv_cancel_right]; exact hνr)) hyv
     rw [hR.inf] at hνw₀
     obtain ⟨w₁, hw₁, hw₁eq⟩ := h.exists_eq_comm_of_outer_of_card_sylow hS2 hvT hv2 hvS hw₀ hνw₀
-    refine ⟨w₁, mem_sup_left hw₁, ?_⟩
+    refine ⟨w₁, Subgroup.mem_sup_left hw₁, ?_⟩
     rw [← hw₁eq, inv_mul_cancel_left]
     exact hr
   have hfreeM : ∀ x ∈ U₁, v * x * v⁻¹ * x⁻¹ ∈ R₂ →

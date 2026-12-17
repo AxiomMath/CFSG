@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.ComponentClassification.GrSLitL34Sec4InputsFieldW
 public import CFSG.LocalAnalysis.ComponentClassification.GrSLitL34Sec4End46R3
 public import CFSG.LocalAnalysis.ComponentClassification.GrSLitL34Sec4FieldSqA
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
 
 public section
 
@@ -28,7 +29,7 @@ theorem isElemTwo_eight_of_commuting {a₁ a₂ w : G} (h11 : a₁ * a₁ = 1) (
     obtain ⟨k, rfl⟩ := mem_zpowers_iff.mp he
     exact (Commute.zpow_left hxy k)
   obtain ⟨hE₂, hc₂⟩ := isElemTwo_sup_zpowers hE₁ h22 (fun h => by
-    rcases eq_one_or_eq_of_mem_zpowers h11 h with h' | h'
+    rcases eq_one_or_eq_of_mem_zpowers_of_mul_self h11 h with h' | h'
     · exact h12 h'
     · exact h2 h') (fun e he => hcz c12 e he)
   have hE₂w : ∀ e ∈ zpowers a₁ ⊔ zpowers a₂, e * w = w * e := by
@@ -111,7 +112,7 @@ theorem l34Lemma46FieldSquareStep_of_inputs
         rwa [show b⁻¹ * (b * y * b⁻¹) * b = y by group] at h
     obtain ⟨w, hwP, hww, hwb, hwZ⟩ := hWit G J (S ⊓ J) b hJ hL34 hP hbN hbP hbb hbK
     obtain ⟨a₁, ha₁, a₂, ha₂, h11, h22, h1, h2, h12⟩ :=
-      GrS4.exists_two_involutions_of_not_isCyclic (hS2.to_le inf_le_left) hZab hnc
+      GrS4.exists_two_involutions (hS2.to_le inf_le_left) hZab hnc
     have hcw : ∀ z ∈ S ⊓ zStarIn J, z * w = w * z := fun z hz =>
       GrS4.mul_comm_of_mem_coreActionKernel hS2 (mem_inf.mp hz).1 (hZK (mem_inf.mp hz).2)
         (mem_inf.mp hwP).1 (mem_inf.mp hwP).2

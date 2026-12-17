@@ -6,6 +6,9 @@ public import CFSG.LocalAnalysis.ComponentClassification.GMS78Sec5RuSylow
 public import CFSG.LocalAnalysis.ComponentClassification.GMS78Sec5RuB1Classes
 public import CFSG.LocalAnalysis.ComponentClassification.GMS78Sec5RuB1Stage3
 public import CFSG.Sporadic.Schreier.RuB1Facts
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Sporadic.Schreier.RuLocalFacts
 
 public section
 
@@ -26,11 +29,6 @@ theorem mem_map_comap_subgroupOf_iff (φ : L₀ ≃* P) {Y : Subgroup M} {x : G}
     exact ⟨x'.2, hx'⟩
   · rintro ⟨hx, h⟩
     exact ⟨⟨x, hx⟩, h, rfl⟩
-
-theorem card_map_comap_subgroupOf (φ : L₀ ≃* P) {Y : Subgroup M} (hY : Y ≤ P) :
-    Nat.card (((Y.subgroupOf P).comap φ.toMonoidHom).map L₀.subtype) = Nat.card Y := by
-  rw [card_map_of_injective L₀.subtype_injective, comap_equiv_eq_map_symm',
-    card_map_of_injective φ.symm.injective, Nat.card_congr (subgroupOfEquivOfLe hY).toEquiv]
 
 theorem mem_map_subgroupOf_iff (φ : L₀ ≃* P) {Q : Subgroup G} {x : G} (hx : x ∈ L₀) :
     ((φ ⟨x, hx⟩ : P) : M) ∈ (Q.subgroupOf L₀).map (P.subtype.comp φ.toMonoidHom) ↔ x ∈ Q := by
@@ -75,10 +73,6 @@ theorem coe_equiv_symm (φ : L₀ ≃* P) {m : M} (hm : m ∈ P) :
     ((φ ⟨((φ.symm ⟨m, hm⟩ : L₀) : G), (φ.symm ⟨m, hm⟩).2⟩ : P) : M) = m := by
   simp
 
-theorem orderOf_coe_equiv (φ : L₀ ≃* P) {x : G} (hx : x ∈ L₀) :
-    orderOf ((φ ⟨x, hx⟩ : P) : M) = orderOf x := by
-  rw [Subgroup.orderOf_coe, MulEquiv.orderOf_eq, ← Subgroup.orderOf_coe]
-
 theorem card_inf_centralizer_equiv (φ : L₀ ≃* P) {x : G} (hx : x ∈ L₀) :
     Nat.card ↥(L₀ ⊓ centralizer ({x} : Set G)) =
       Nat.card ↥(P ⊓ centralizer ({((φ ⟨x, hx⟩ : P) : M)} : Set M)) := by
@@ -96,7 +90,7 @@ theorem card_inf_centralizer_equiv (φ : L₀ ≃* P) {x : G} (hx : x ∈ L₀) 
       exact mem_inf.mpr ⟨hyL₀, mem_centralizer_singleton_iff.mpr
         ((commute_iff_coe_equiv φ hyL₀ hx).mpr
           (mem_centralizer_singleton_iff.mp (mem_inf.mp hy).2))⟩
-  rw [heq, card_map_comap_subgroupOf φ inf_le_left]
+  rw [heq, card_map_comap φ inf_le_left]
 
 end Ident
 
@@ -152,7 +146,7 @@ theorem exists_equiv_normalized
   have hφ₁f₀ : ((φ₁ ⟨f₀, hf₀L₀⟩ : ruP) : Equiv.Perm (Fin 4060)) = ruZ :=
     coe_equiv_symm φ₁ ruZ_mem
   have hof₀ : orderOf f₀ = 2 := by
-    rw [← orderOf_coe_equiv φ₁ hf₀L₀, hφ₁f₀, orderOf_ruZ]
+    rw [← orderOf_psi φ₁ hf₀L₀, hφ₁f₀, orderOf_ruZ]
   have hcf₀ : Nat.card ↥(L₀ ⊓ centralizer ({f₀} : Set G)) = 245760 := by
     rw [card_inf_centralizer_equiv φ₁ hf₀L₀, hφ₁f₀, ← ruC_eq_centralizer, card_ruC]
   have hcf : Nat.card ↥(L₀ ⊓ centralizer ({f} : Set G)) = 245760 := by
@@ -240,11 +234,11 @@ theorem exists_b1Transport
       ((φ ⟨x, hx⟩ : ruP) : Equiv.Perm (Fin 4060)) ∈ ruS :=
     mem_map_comap_subgroupOf_iff φ
   have hS₀L₀ : S₀ ≤ L₀ := map_subtype_le _
-  have hcS₀ : Nat.card S₀ = 16384 := (card_map_comap_subgroupOf φ ruS_le).trans card_ruS
+  have hcS₀ : Nat.card S₀ = 16384 := (card_map_comap φ ruS_le).trans card_ruS
   have hS₀2 : IsPGroup 2 S₀ := IsPGroup.of_card (n := 14) (by rw [hcS₀]; norm_num)
   have hRS₀ : R ≤ S₀ := fun x hx => hmemS₀.mpr ⟨hRL₀ hx, hφR x (hRL₀ hx) hx⟩
   have hcL₀ : Nat.card L₀ = 145926144000 := by
-    rw [Nat.card_congr φ.toEquiv, card_ruP']
+    rw [Nat.card_congr φ.toEquiv, Sporadic.RuSchreier.card_ruP]
   have hS₀syl : IsSylowOf 2 S₀ L₀ := by
     refine isSylowOf_iff.mpr ⟨hS₀L₀, hS₀2, ?_⟩
     have h1 := (S₀.subgroupOf L₀).card_mul_index
@@ -439,7 +433,7 @@ theorem exists_b1Transport
     rw [← coe_equiv_mul φ (hXL₀ hx) (hXL₀ hx), ← hφ1] at h1
     exact eq_of_coe_equiv_eq φ _ _ h1
   · rw [← card_map_subgroupOf φ hXL₀, ← hX'def, hX'eq, hN.card_X]
-  · rw [← orderOf_coe_equiv φ hg5L₀, hφg5, hN.g5_order]
+  · rw [← orderOf_psi φ hg5L₀, hφg5, hN.g5_order]
   · intro x hx hcx
     have h1 := (commute_iff_coe_equiv φ hg5L₀ (hXL₀ hx)).mp hcx
     rw [hφg5] at h1
@@ -455,7 +449,7 @@ theorem exists_b1Transport
     · exact Or.inl (le_antisymm hU (zpowers_le.mpr hfU))
     right
     refine le_antisymm hUX ?_
-    obtain ⟨u, huU, hu⟩ := IsConcreteLE.not_le_iff_exists.mp hU
+    obtain ⟨u, huU, hu⟩ := not_le_iff_exists_mem_notMem.mp hU
     have huX := hUX huU
     have hu1 : ((φ ⟨u, hXL₀ huX⟩ : ruP) : Equiv.Perm (Fin 4060)) ≠ 1 := by
       intro h

@@ -216,3 +216,41 @@ structure SetK where
 end CFSG.KC.LQT.L
 
 end
+
+namespace CFSG.KC.LQT.BW.Pf
+open CFSG.KC.LQT.L
+
+public theorem lenA_eq {α : Type} (l : List α) : lenA l = l.length := by
+  induction l with
+  | nil => rfl
+  | cons x t ih =>
+    have e : lenA (x :: t) = lenA t + 1 := rfl
+    rw [e, ih]
+    rfl
+
+end CFSG.KC.LQT.BW.Pf
+
+namespace CFSG.KC.LQT.L
+
+public theorem allA_eq_true {α : Type} (l : List α) (f : α → Bool) :
+    allA l f = true ↔ ∀ x ∈ l, f x = true := by
+  induction l with
+  | nil => exact ⟨fun _ _ h => absurd h List.not_mem_nil, fun _ => rfl⟩
+  | cons x l ih =>
+    have e : allA (x :: l) f = CFSG.KC.Ord.andB (f x) (allA l f) := rfl
+    rw [e, Misc.E6Std.andB_eq', Bool.and_eq_true, ih, List.forall_mem_cons]
+
+end CFSG.KC.LQT.L
+
+namespace CFSG.KC.LQT.BW.Pf
+open CFSG.KC.Ord
+open CFSG.KC.LQT.L
+
+public theorem allA_eq {α : Type} (l : List α) (f : α → Bool) : allA l f = l.all f := by
+  induction l with
+  | nil => rfl
+  | cons x t ih =>
+    have e : allA (x :: t) f = andB (f x) (allA t f) := rfl
+    rw [e, ih, Misc.E6Std.andB_eq', List.all_cons]
+
+end CFSG.KC.LQT.BW.Pf

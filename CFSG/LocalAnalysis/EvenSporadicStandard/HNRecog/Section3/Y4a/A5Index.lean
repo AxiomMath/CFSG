@@ -1,18 +1,11 @@
 module
 
 public import Mathlib.GroupTheory.SpecificGroups.Alternating.Simple
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
 
 public section
 
 namespace CFSG.EvenSporadicStandard.HNRecog.Section3
-
-private theorem y4aA5Index_card : Nat.card ↥(alternatingGroup (Fin 5)) = 60 := by
-  rw [Nat.card_eq_fintype_card, card_alternatingGroup, Fintype.card_fin]
-  decide
-
-private theorem y4aA5Index_pow_six :
-    ∀ g : alternatingGroup (Fin 5), g ^ 6 = 1 → g ^ 2 = 1 ∨ g ^ 3 = 1 := by
-  decide +kernel
 
 theorem y4a_eq_top_of_index_le_four {H : Subgroup (alternatingGroup (Fin 5))}
     (h : H.index ≤ 4) : H = ⊤ := by
@@ -23,7 +16,7 @@ theorem y4a_eq_top_of_index_le_four {H : Subgroup (alternatingGroup (Fin 5))}
   · exfalso
     have hinj : Function.Injective φ := (MonoidHom.ker_eq_bot_iff φ).mp h0
     have hle := Nat.card_le_card_of_injective φ hinj
-    rw [Nat.card_perm, y4aA5Index_card] at hle
+    rw [Nat.card_perm, card_alternatingGroup_fin_five] at hle
     have h4 : Nat.card (↥(alternatingGroup (Fin 5)) ⧸ H) ≤ 4 := h
     have h5 := Nat.factorial_le h4
     have h24 : Nat.factorial 4 = 24 := by decide
@@ -53,7 +46,7 @@ theorem y4a_exists_not_comm_of_card_six {H : Subgroup (alternatingGroup (Fin 5))
     rw [hxy.orderOf_mul_eq_mul_orderOf_of_coprime (by rw [hx, hy]; norm_num), hx, hy]
   have hord' : orderOf ((x * y : ↥H) : alternatingGroup (Fin 5)) = 6 := by
     rw [Subgroup.orderOf_coe, hord]
-  rcases y4aA5Index_pow_six _ (by rw [← hord']; exact pow_orderOf_eq_one _) with h2 | h3
+  rcases alternatingGroup_five_pow_six _ (by rw [← hord']; exact pow_orderOf_eq_one _) with h2 | h3
   · have hd := orderOf_dvd_of_pow_eq_one h2
     rw [hord'] at hd
     norm_num at hd

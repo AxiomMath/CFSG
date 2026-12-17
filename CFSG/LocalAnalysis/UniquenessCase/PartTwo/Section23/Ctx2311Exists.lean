@@ -5,6 +5,7 @@ public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Section23.ProofsFiveRoot
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Section23.ProofsNineBasic
 public import CFSG.LocalAnalysis.UniquenessCase.UC22P20i
 public import CFSG.LocalAnalysis.QuasithinUnique.Ch1.A312ListL3
+import CFSG.Shared.Mathlib.FieldTheory.Normal.Defs
 
 public section
 
@@ -90,7 +91,7 @@ theorem isMaximalParabolicOf_preimage {L : Subgroup G} {P : Subgroup (Bar2 L)}
     exact Subgroup.map_subtype_le _
   have hXsub : X.subgroupOf L = P.comap f := by
     rw [hXdef]
-    exact CFSG.Quasithin.A4.subgroupOf_map_subtype' L (P.comap f)
+    exact subgroupOf_subtype_map L (P.comap f)
   have hXimg : (X.subgroupOf L).map f = P := by
     rw [hXsub]
     exact Subgroup.map_comap_eq_self_of_surjective (f := f) hf P
@@ -182,12 +183,12 @@ theorem Ctx23L.exists_maxParabolic_of_isSLn {D : Data G} {Ch : Choice2011 G}
         (((isSylowIn_T_inf_L c).toSylow : Sylow 2 ↥c.L) : Subgroup ↥c.L) =
           D.T.subgroupOf c.L := by
       rw [CFSG.Quasithin.IsSylowIn.coe_toSylow, Subgroup.inf_subgroupOf_right]
-    have h := CFSG.QuasithinUnique.isSylowTwoOf_top_of_sylow
+    have h := H13.L32A.C.SkPf.isSylowTwoOf_sylow
       (((isSylowIn_T_inf_L c).toSylow : Sylow 2 ↥c.L).mapSurjective hf_surj)
     simpa [Sbar, hSLcoe, Sylow.coe_mapSurjective] using h
   have hUbar_sylow : IsSylowTwoOf Ubar ⊤ := by
     obtain ⟨P, hP⟩ := exists_sylow_unitriangular (p := 2) (K := K) (n := 3) (by norm_num)
-    have h := CFSG.QuasithinUnique.isSylowTwoOf_top_of_sylow
+    have h := H13.L32A.C.SkPf.isSylowTwoOf_sylow
       (P.mapSurjective (f := e.toMonoidHom) e.surjective)
     simpa [Ubar, hP, Sylow.coe_mapSurjective] using h
   obtain ⟨g, -, hSbar_eq⟩ := hUbar_sylow.exists_conj hSbar_sylow

@@ -113,7 +113,7 @@ theorem exists_conj_eq_of_normalizes
   have hfac : (Nat.card PSL(2, GaloisField 5 1)).factorization 2 = 2 := by
     rw [psl2_card_formula _ (isOddPrimePower_of_card hK5 (by decide) one_pos), hK5,
       show (5 : ℕ) ^ 1 * ((5 ^ 1) ^ 2 - 1) / 2 = 2 ^ 2 * 15 by norm_num,
-      Nat.factorization_mul (by norm_num) (by norm_num), Finsupp.add_apply,
+      Nat.factorization_mul (by norm_num) (by norm_num), add_apply,
       Nat.Prime.factorization_pow Nat.prime_two, Finsupp.single_eq_same,
       Nat.factorization_eq_zero_of_not_dvd (by norm_num)]
   let S : Sylow 2 PSL(2, GaloisField 5 1) := Sylow.ofCard V' (by rw [hV'card, hfac]; norm_num)

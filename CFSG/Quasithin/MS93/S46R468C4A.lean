@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.MS93.S46R468B1
 public import CFSG.Quasithin.MS93.S46R468LvA
+import CFSG.Mathlib.LinearAlgebra.Dimension.Finrank
 
 public section
 
@@ -49,7 +50,7 @@ theorem map_pt0_of_mem_stabE0 {A : SL3 F} (hA : A ∈ stabE0) :
   have hlin : (Matrix.SpecialLinearGroup.toLin' A : (Fin 3 → F) →ₗ[F] (Fin 3 → F)) =
       Matrix.mulVecLin (A : Matrix (Fin 3) (Fin 3) F) := by
     refine LinearMap.ext fun v => ?_
-    rw [LinearEquiv.coe_coe, Matrix.SpecialLinearGroup.toLin'_apply, Matrix.toLin'_apply,
+    rw [LinearEquiv.coe_toLinearMap, Matrix.SpecialLinearGroup.toLin'_apply,
       Matrix.mulVecLin_apply]
   refine Submodule.eq_of_le_of_finrank_eq ?_ ?_
   · rintro _ ⟨v, hv, rfl⟩
@@ -154,13 +155,13 @@ theorem exists_coord_qv_pts (h464 : I464) (h465 : I465) (h466a : I466a) (c : Hyp
   have hneW : ∀ {ρ : Vtx (puAmalgam c.pu.le)}, (puAmalgam c.pu.le).treeGraph.Adj x ρ →
       Usup (puAmalgam c.pu.le) x ρ ≠ Usup _ x β →
       fixN (natImage ψ₀ (Qv (puAmalgam c.pu.le) β)) ≠ fixN (natImage ψ₀ (Qv _ ρ)) :=
-    fun {ρ} hxρ hne' heq => hne' ((S45.eq_iff_of_natVec_iff hψ₀ (usup_le_uloc' c.pu hfull hx hxρ)
-      (usup_le_uloc' c.pu hfull hx hxβ) (mem_usup_iff c.pu c.via h464' hsq hx hxρ hψ₀)
+    fun {ρ} hxρ hne' heq => hne' ((S45.eq_iff_of_natVec_iff hψ₀ (S46.usup_le_uloc c.pu hfull hx hxρ)
+      (S46.usup_le_uloc c.pu hfull hx hxβ) (mem_usup_iff c.pu c.via h464' hsq hx hxρ hψ₀)
       (mem_usup_iff c.pu c.via h464' hsq hx hxβ hψ₀)).mpr heq.symm)
-  have hp1 : Module.finrank F ↥p = 1 := S45.finrank_inf_eq_one
+  have hp1 : Module.finrank F ↥p = 1 := finrank_inf_of_ne
     (I466b.fixN_natImage_qv c.pu c.via h464' hsq hx hxβ hψ₀).1
     (I466b.fixN_natImage_qv c.pu c.via h464' hsq hx hxβ₁ hψ₀).1 (hneW hxβ₁ hne₁)
-  have hp1' : Module.finrank F ↥p' = 1 := S45.finrank_inf_eq_one
+  have hp1' : Module.finrank F ↥p' = 1 := finrank_inf_of_ne
     (I466b.fixN_natImage_qv c.pu c.via h464' hsq hx hxβ hψ₀).1
     (I466b.fixN_natImage_qv c.pu c.via h464' hsq hx hxβ₂ hψ₀).1 (hneW hxβ₂ hne₂)
   have hPp : ∀ u : ↥(Uloc c.pu.le L x), (u : (puAmalgam c.pu.le).Universal) ∈ P ↔
@@ -171,8 +172,8 @@ theorem exists_coord_qv_pts (h464 : I464) (h465 : I465) (h466a : I466a) (c : Hyp
       natVec hψ₀ u ∈ p' := fun u => by
     rw [hP'e, Subgroup.mem_inf, mem_usup_iff c.pu c.via h464' hsq hx hxβ hψ₀,
       mem_usup_iff c.pu c.via h464' hsq hx hxβ₂ hψ₀, Submodule.mem_inf]
-  have hPU : P ≤ Uloc c.pu.le L x := hPe ▸ inf_le_left.trans (usup_le_uloc' c.pu hfull hx hxβ)
-  have hP'U : P' ≤ Uloc c.pu.le L x := hP'e ▸ inf_le_left.trans (usup_le_uloc' c.pu hfull hx hxβ)
+  have hPU : P ≤ Uloc c.pu.le L x := hPe ▸ inf_le_left.trans (S46.usup_le_uloc c.pu hfull hx hxβ)
+  have hP'U : P' ≤ Uloc c.pu.le L x := hP'e ▸ inf_le_left.trans (S46.usup_le_uloc c.pu hfull hx hxβ)
   have hpp : p ≠ p' := fun e => hne ((S45.eq_iff_of_natVec_iff hψ₀ hPU hP'U hPp hP'p).mpr e)
   have hpW : p ≤ coordZero 0 := hW ▸ inf_le_left
   have hp'W : p' ≤ coordZero 0 := hW ▸ inf_le_left
@@ -192,7 +193,7 @@ theorem exists_coord_qv_pts (h464 : I464) (h465 : I465) (h466a : I466a) (c : Hyp
   have hlin : (Matrix.SpecialLinearGroup.toLin' A : (Fin 3 → F) →ₗ[F] (Fin 3 → F)) =
       Matrix.mulVecLin (A : Matrix (Fin 3) (Fin 3) F) := by
     refine LinearMap.ext fun v => ?_
-    rw [LinearEquiv.coe_coe, Matrix.SpecialLinearGroup.toLin'_apply, Matrix.toLin'_apply,
+    rw [LinearEquiv.coe_toLinearMap, Matrix.SpecialLinearGroup.toLin'_apply,
       Matrix.mulVecLin_apply]
   have hfix : ∀ δ, fixN (natImage (conjSL A ψ₀) (Qv (puAmalgam c.pu.le) δ)) =
       (fixN (natImage ψ₀ (Qv (puAmalgam c.pu.le) δ))).map

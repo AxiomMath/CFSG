@@ -165,16 +165,6 @@ private theorem mul_conj_apply (hN : IsElemAbelian 2 N)
   · rw [ofMul_mul, map_add, hval]
 
 omit [Finite G] in
-private theorem mem_map_subtype_iff (P : Subgroup ↥N) (n : ↥N) :
-    (n : G) ∈ P.map N.subtype ↔ n ∈ P := by
-  constructor
-  · rintro ⟨m, hm, hmn⟩
-    have : m = n := Subtype.ext hmn
-    simpa [this] using hm
-  · intro hn
-    exact ⟨n, hn, rfl⟩
-
-omit [Finite G] in
 private theorem map_coordTwo_ker_eq_commutator (hN : IsElemAbelian 2 N)
     (hSN : S ≤ Subgroup.normalizer (N : Set G))
     (hk : 2 ≤ k) (hK : Nat.card K = (2 ^ k) ^ 2)
@@ -379,19 +369,19 @@ theorem str86_flag_coords_of_ujSub {N S : Subgroup G} (hN : IsElemAbelian 2 N)
         (n : G) ∈ Subgroup.centralizer (S : Set G) := by
       rw [Subgroup.mem_inf]
       exact ⟨fun h => h.2, fun h => ⟨n.2, h⟩⟩
-    rw [← hinf, ← hP1, mem_map_subtype_iff (coordOneTwoHom Φ).ker n,
+    rw [← hinf, ← hP1, LocalAnalysis.GLTheoremA.I141F.mem_map_subtype_iff (coordOneTwoHom Φ).ker n,
       mem_coordOneTwo_ker_iff]
   refine ⟨hC, ?_, ?_, ?_, ?_⟩
   · rw [← hP2]
     rintro x ⟨n, hn, rfl⟩
     exact n.2
   · intro n
-    rw [← hP2, mem_map_subtype_iff (coordTwoHom Φ).ker n, mem_coordTwo_ker_iff]
+    rw [← hP2, LocalAnalysis.GLTheoremA.I141F.mem_map_subtype_iff (coordTwoHom Φ).ker n, mem_coordTwo_ker_iff]
   · rw [← hP1c]
     rintro x ⟨n, hn, rfl⟩
     exact n.2
   · intro n
-    rw [← hP1c, mem_map_subtype_iff (coordOneTwoHom Φ).ker n,
+    rw [← hP1c, LocalAnalysis.GLTheoremA.I141F.mem_map_subtype_iff (coordOneTwoHom Φ).ker n,
       mem_coordOneTwo_ker_iff]
 
 end CFSG.Quasithin.Stroth

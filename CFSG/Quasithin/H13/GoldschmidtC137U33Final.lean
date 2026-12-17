@@ -8,6 +8,7 @@ public import CFSG.Quasithin.Background.B5NonSQTK
 public import CFSG.Quasithin.Background.SmithB51Sp4
 public import CFSG.Quasithin.Background.SmithA36
 public import CFSG.Quasithin.Background.FFCAssembly51
+import CFSG.Shared.Quasithin.H13.VolII16SL3
 
 set_option linter.unusedSectionVars false
 
@@ -21,7 +22,7 @@ open CFSG.Quasithin
 theorem c137CaseU33_final
     (hC132 : ASInputs.AS_C_1_32) : C137CaseU33 :=
   c137CaseU33_of
-    (FFC.b51IrrInputs_of_ffc asB42_holds asI16Cover_of FFC.asB51NonsplitOffSp4_holds)
+    (FFC.b51IrrInputs_of_ffc asB42_holds VolI.asI16Cover_holds FFC.asB51NonsplitOffSp4_holds)
     asA21SQTKSection asA36NoOddCover_holds H13.VolI.g2NaturalCover_holds
     H13.g2DerivedNormalizerZorn hC132 u33G2Facts_holds
 

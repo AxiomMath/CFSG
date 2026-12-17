@@ -18,11 +18,6 @@ open CertificateChecks.KernelCU43Aut.CentG CertificateChecks.KernelCU43Aut.SylG
 open CertificateChecks.KernelKsEight.CentG8
 
 
-theorem rep_of_bind' {p : Nat} {t : Array Nat} {g : Equiv.Perm (Fin 820)}
-    (hb : bindListK 820 10 p t.toList = true) (hp : PR p g) : Rep 820 t g := by
-  rw [arr_of_bind hb]
-  exact Raw.Orb.rep_unpack hp
-
 theorem ord7_facts {r : Nat} {ρ : Equiv.Perm (Fin 820)} (hc : cK r = true) (hr : PR r ρ)
     (h : ord7K r = true) : ρ ^ 7 = 1 ∧ ρ ≠ 1 := by
   unfold ord7K at h
@@ -35,7 +30,7 @@ theorem ord7_facts {r : Nat} {ρ : Equiv.Perm (Fin 820)} (hc : cK r = true) (hr 
     exact pr_eq (pr_pc hr (pr_pc hr (pr_pc hr (pr_pc hr (pr_pc hr (pr_pc hr hr)))))) pr_pidn
       (Nat.eq_of_beq_eq_true h7)
   · rw [e] at hr
-    have hq := canon_eq hc cK_pidn hr pr_pidn
+    have hq := canon_eq hc KernelU43Cube.Glue.cK_pidn hr pr_pidn
     rw [hq, Nat.beq_refl] at h1
     exact absurd h1 (by decide)
 
@@ -52,7 +47,7 @@ theorem w7_data : ∃ γ : Equiv.Perm (Fin 820), Rep 820 w7Arr γ ∧ γ ∈ P �
   have hw := pr_conj hg hγ (Nat.eq_of_beq_eq_true g3)
   have hcard := card_of_bounds hw kUW kLW
   rw [card_inf_centralizer_conj hgP] at hcard
-  exact ⟨γ, rep_of_bind' w7Bind hγ, hγP, (ord7_facts h1 hγ h3).1, (ord7_facts h1 hγ h3).2, hcard⟩
+  exact ⟨γ, KernelKs2.G.rep_of_bind w7Bind hγ, hγP, (ord7_facts h1 hγ h3).1, (ord7_facts h1 hγ h3).2, hcard⟩
 
 theorem w7Check_true : w7Check = true := by
   obtain ⟨γ, hr, hγP, h7, h1, hcard⟩ := w7_data

@@ -36,11 +36,9 @@ public import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.SporCaseThreeGen
 public import CFSG.LocalAnalysis.AGLEmbedding.SporadicData
 public import CFSG.LocalAnalysis.GL83PartI.I_22_5.Setup
 public import CFSG.Quasithin.Background.B216Quotient
-public import CFSG.Quasithin.Background.D2
 public import CFSG.Quasithin.Background.D2Dihedral
 public import CFSG.Quasithin.Background.E3OffenderB
 public import CFSG.Quasithin.Background.G2Relaxed
-public import CFSG.Quasithin.EmptyFaithful.S14117
 public import CFSG.Quasithin.EmptyFaithful.S14117Coprime
 public import CFSG.Quasithin.EmptyFaithful.S14117Rank
 public import CFSG.Quasithin.EmptyFaithful.S152N11
@@ -74,14 +72,6 @@ open CFSG.Open CFSG.HardMathSupport.Solomon.LocalBalance CFSG.HardMathSupport.Ti
 
 section FieldA
 
-
-theorem isSimpleGroup_adjointGroup_D4 (k : Type) [Field k] [Finite k] :
-    IsSimpleGroup ↥(adjointGroup Tag.D4 k) := by
-  obtain ⟨e⟩ := nonempty_matrixProjective_equiv_adjointGroup k
-  obtain ⟨hnd, hT⟩ := regular_coordinateQuadPlus 4 k (by norm_num)
-  have : IsSimpleGroup (matrixProjectiveDerived (coordinateQuadPlus 4 k)) :=
-    CFSG.SignalizerFunctorTheorem.NonLocal.Orth.matrixProjectiveDerived_simple (by norm_num) hnd hT
-  exact e.symm.isSimpleGroup
 
 theorem three_dvd_card_adjointGroup_D4 (k : Type) [Field k] [Finite k] (hk3 : ¬ 3 ∣ Nat.card k) :
     3 ∣ Nat.card ↥(adjointGroup Tag.D4 k) := by
@@ -143,7 +133,7 @@ theorem noNormalCop_fixSub_entrywise_aux {ℓ e : ℕ} [Fact ℓ.Prime] (hℓ3 :
     (Subgroup.subgroupOfEquivOfLe (fun x hx => (fixedFieldImage_le hx).1)).trans
       (fixedFieldImageEquiv (τ := Tag.D4) (σ := T)).symm
   have : IsSimpleGroup ↥(adjointGroup Tag.D4 (fixSubfield T)) :=
-    isSimpleGroup_adjointGroup_D4 _
+    LieType.SeitzGeneration.ExcWideThree.isSimpleGroup_adjointGroup_D4 _
   have : IsSimpleGroup ↥J := eJ.isSimpleGroup
   have hJ3 : 3 ∣ Nat.card J := by
     rw [Nat.card_congr eJ.toEquiv]

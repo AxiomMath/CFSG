@@ -28,20 +28,13 @@ open CFSG.Quasithin.G2U
 @[expose] def decK (k : ℕ) : Matrix (Fin 8) (Fin 8) (ZMod 2) × Matrix (Fin 3) (Fin 3) F9 :=
   (matDec8 (k / B9), matDec3 (k % B9))
 
-private theorem dec9_inj : ∀ x < 9, ∀ y < 9, dec9 x = dec9 y → x = y := by
-  decide
-
-private theorem bz_inj : Function.Injective bz := by
-  intro a b h
-  cases a <;> cases b <;> first | rfl | exact absurd h (by decide)
-
 theorem rowDec3_injective {r r' : ℕ} (hr : r < 729) (hr' : r' < 729)
     (h : rowDec3 r = rowDec3 r') : r = r' := by
-  have e0 := dec9_inj _ (Nat.mod_lt _ (by norm_num)) _ (Nat.mod_lt _ (by norm_num))
+  have e0 := G2U.dec9_injective _ (Nat.mod_lt _ (by norm_num)) _ (Nat.mod_lt _ (by norm_num))
     (congrFun h 0)
-  have e1 := dec9_inj _ (Nat.mod_lt _ (by norm_num)) _ (Nat.mod_lt _ (by norm_num))
+  have e1 := G2U.dec9_injective _ (Nat.mod_lt _ (by norm_num)) _ (Nat.mod_lt _ (by norm_num))
     (congrFun h 1)
-  have e2 := dec9_inj _ (Nat.mod_lt _ (by norm_num)) _ (Nat.mod_lt _ (by norm_num))
+  have e2 := G2U.dec9_injective _ (Nat.mod_lt _ (by norm_num)) _ (Nat.mod_lt _ (by norm_num))
     (congrFun h 2)
   simp only [Fin.val_zero, Fin.val_one, Fin.val_two, pow_zero, pow_one, Nat.div_one] at e0 e1 e2
   norm_num at e2
@@ -51,7 +44,7 @@ theorem rowDec8_injective {r r' : ℕ} (hr : r < 256) (hr' : r' < 256)
     (h : rowDec8 r = rowDec8 r') : r = r' := by
   refine Nat.eq_of_testBit_eq fun j => ?_
   by_cases hj : j < 8
-  · exact bz_inj (congrFun h ⟨j, hj⟩)
+  · exact G2U.bz_injective (congrFun h ⟨j, hj⟩)
   · have h2 : 2 ^ 8 ≤ 2 ^ j := Nat.pow_le_pow_right (by norm_num) (not_lt.mp hj)
     rw [Nat.testBit_eq_false_of_lt (by omega), Nat.testBit_eq_false_of_lt (by omega)]
 

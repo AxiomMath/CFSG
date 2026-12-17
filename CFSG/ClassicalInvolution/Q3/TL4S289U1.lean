@@ -3,6 +3,8 @@ module
 public import CFSG.ClassicalInvolution.Q3.TL4S289Lnk
 public import CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.TwinExact
 public import CFSG.ClassicalInvolution.Q3.TL4VtxFam
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -25,15 +27,6 @@ section Coprime
 
 variable {G : Type} [Group G] [Finite G]
 
-omit [Finite G] in
-theorem conj_mem_oddCoreOf {J : Subgroup G} {c : G} (hc : c ∈ Subgroup.normalizer (J : Set G))
-    {o : G} (ho : o ∈ oddCoreOf J) : c * o * c⁻¹ ∈ oddCoreOf J := by
-  have h1 := Vtx.oddCoreOf_map_of_inj (MulAut.conj c).toMonoidHom (MulAut.conj c).injective J
-  have h2 : J.map (MulAut.conj c).toMonoidHom = J := mem_normalizer_iff_conjSub_eq.mp hc
-  rw [h2] at h1
-  rw [h1]
-  exact ⟨o, ho, rfl⟩
-
 theorem commutator_mem_oddCoreOf_of_sylow {J T : Subgroup G}
     (h2 : IsPGroup 2 (↥J ⧸ classicalInvolutionOddCore ↥J)) (hT : IsSylow2In T J) {c : G}
     (hcJ : c ∈ Subgroup.normalizer (J : Set G)) (hcT : T ≤ Subgroup.centralizer ({c} : Set G))
@@ -41,8 +34,8 @@ theorem commutator_mem_oddCoreOf_of_sylow {J T : Subgroup G}
   obtain ⟨r, hr, o, ho, rfl⟩ := Q3.PhilipHall.Frame.TwinExact.mem_mul_oddCore_of_sylow h2 hT x hx
   have hrc : r * c = c * r := Subgroup.mem_centralizer_singleton_iff.mp (hcT hr)
   have h1 : c * o * c⁻¹ * o⁻¹ ∈ oddCoreOf J :=
-    (oddCoreOf J).mul_mem (conj_mem_oddCoreOf hcJ ho) ((oddCoreOf J).inv_mem ho)
-  have h3 := conj_mem_oddCoreOf (Subgroup.le_normalizer (hT.1 hr)) h1
+    (oddCoreOf J).mul_mem (Asc77.mem_normalizer_oddCoreOf_of_mem_normalizer hcJ ho) ((oddCoreOf J).inv_mem ho)
+  have h3 := Asc77.mem_normalizer_oddCoreOf_of_mem_normalizer (Subgroup.le_normalizer (hT.1 hr)) h1
   have e : ⁅c, r * o⁆ = r * (c * o * c⁻¹ * o⁻¹) * r⁻¹ := by
     rw [commutatorElement_def]
     calc c * (r * o) * c⁻¹ * (r * o)⁻¹ = (c * r) * o * c⁻¹ * o⁻¹ * r⁻¹ := by group
@@ -67,7 +60,7 @@ theorem exists_sylow_le_centralizer_pair {J Ta Tb : Subgroup G}
   have hAJ : ⁅Subgroup.closure ({a, b} : Set G), J⁆ ≤ oddCoreOf J :=
     Subgroup.commutator_le.mpr fun y hy x hx => (hle hy).2 x hx
   obtain ⟨P, hP, hPc⟩ := AscE184Sect.exists_isSylow2In_centralizer
-    (T8.isPGroup_closure_pair ha2 hb2 hab) hAJ
+    (isPGroup_closure_pair ha2 hb2 hab) hAJ
   refine ⟨P, hP, ?_, ?_⟩
   · refine hPc.trans (Subgroup.centralizer_le fun x hx => Subgroup.subset_closure ?_)
     rw [Set.mem_singleton_iff.mp hx]
@@ -75,31 +68,6 @@ theorem exists_sylow_le_centralizer_pair {J Ta Tb : Subgroup G}
   · refine hPc.trans (Subgroup.centralizer_le fun x hx => Subgroup.subset_closure ?_)
     rw [Set.mem_singleton_iff.mp hx]
     exact Set.mem_insert_of_mem _ rfl
-
-theorem natCard_map_of_inf_ker {A B : Type} [Group A] [Group B] (f : A →* B) {H : Subgroup A}
-    (h : ∀ x ∈ H, f x = 1 → x = 1) : Nat.card ↥(H.map f) = Nat.card ↥H := by
-  have hinj : Function.Injective (f.comp H.subtype) := by
-    rw [← MonoidHom.ker_eq_bot_iff, eq_bot_iff]
-    intro x hx
-    exact Subtype.ext (h x x.2 hx)
-  rw [show H.map f = (f.comp H.subtype).range by
-    rw [MonoidHom.range_comp, Subgroup.range_subtype]]
-  exact Nat.card_congr (MonoidHom.ofInjective hinj).symm.toEquiv
-
-omit [Finite G] in
-theorem eq_one_of_two_of_odd {H N : Subgroup G} (h2 : IsPGroup 2 ↥H) (hN : Odd (Nat.card ↥N))
-    {x : G} (hxH : x ∈ H) (hxN : x ∈ N) : x = 1 := by
-  obtain ⟨k, hk⟩ := h2 ⟨x, hxH⟩
-  have hk' : x ^ 2 ^ k = 1 := by
-    have h1 := congrArg Subtype.val hk
-    rwa [Subgroup.coe_pow, Subgroup.coe_one] at h1
-  have hm : x ^ Nat.card ↥N = 1 := by
-    have h1 := congrArg Subtype.val (pow_card_eq_one' (G := ↥N) (x := ⟨x, hxN⟩))
-    rwa [Subgroup.coe_pow, Subgroup.coe_one] at h1
-  have hcop : Nat.Coprime (2 ^ k) (Nat.card ↥N) :=
-    Nat.Coprime.pow_left k (Nat.coprime_two_left.mpr hN)
-  have h3 := pow_gcd_eq_one.mpr ⟨hk', hm⟩
-  rwa [hcop.gcd_eq_one, pow_one] at h3
 
 theorem isSylow2In_of_card_ge {Pb M : Subgroup G} (hPM : Pb ≤ M) (h2 : IsPGroup 2 ↥Pb)
     (hcard : ∀ S : Subgroup G, IsSylow2In S M → Nat.card ↥S ≤ Nat.card ↥Pb) :
@@ -213,11 +181,11 @@ theorem map_le_member (hL : TightLargeHypR r n Y R S t) {J' P : Subgroup Y}
 theorem natCard_map_linkLayerHom' (hL : TightLargeHypR r n Y R S t) {P : Subgroup Y}
     (hPΛ : P ≤ linkLayer R t) (hP2 : IsPGroup 2 ↥P) :
     Nat.card ↥((P.subgroupOf (linkLayer R t)).map (linkLayerHom' hL)) = Nat.card ↥P := by
-  rw [natCard_map_of_inf_ker _ fun x hx h1 => ?_]
+  rw [soc_natCard_map _ fun x hx h1 => ?_]
   · exact Nat.card_congr (Subgroup.subgroupOfEquivOfLe hPΛ).toEquiv
   · have hxk : x ∈ (linkLayerHom' hL).ker := h1
     rw [ker_linkLayerHom hL] at hxk
-    exact eq_one_of_two_of_odd hP2.comap_subtype
+    exact eq_one_of_two_odd hP2.comap_subtype
       (CFSG.ComponentClassification.OddCore.odd_card _) hx hxk
 
 theorem exists_sylow_coreAt (hL : TightLargeHypR r n Y R S t) {J' K''' : Subgroup Y} {t' w' : Y}

@@ -1,6 +1,11 @@
 module
 
 public import CFSG.ClassicalInvolution.AschTight.S19NTr
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -12,53 +17,6 @@ open CFSG.Open CFSG.ClassicalInvolution CFSG.ClassicalInvolution.Generic
 section Group
 
 variable {G : Type} [Group G]
-
-theorem eq_left_of_mul_eq {A B : Subgroup G} (hAB : A ⊓ B = ⊥) {x₁ x₂ y₁ y₂ : G}
-    (hx₁ : x₁ ∈ A) (hx₂ : x₂ ∈ A) (hy₁ : y₁ ∈ B) (hy₂ : y₂ ∈ B) (h : x₁ * y₁ = x₂ * y₂) :
-    x₁ = x₂ := by
-  have e : x₂⁻¹ * x₁ = y₂ * y₁⁻¹ := by
-    calc x₂⁻¹ * x₁ = x₂⁻¹ * (x₁ * y₁) * y₁⁻¹ := by group
-      _ = x₂⁻¹ * (x₂ * y₂) * y₁⁻¹ := by rw [h]
-      _ = y₂ * y₁⁻¹ := by group
-  have hmem : x₂⁻¹ * x₁ ∈ A ⊓ B :=
-    ⟨A.mul_mem (A.inv_mem hx₂) hx₁, e ▸ B.mul_mem hy₂ (B.inv_mem hy₁)⟩
-  rw [hAB, Subgroup.mem_bot] at hmem
-  calc x₁ = x₂ * (x₂⁻¹ * x₁) := by group
-    _ = x₂ := by rw [hmem, mul_one]
-
-theorem eq_right_of_mul_eq {A B : Subgroup G} (hAB : A ⊓ B = ⊥) {x₁ x₂ y₁ y₂ : G}
-    (hx₁ : x₁ ∈ A) (hx₂ : x₂ ∈ A) (hy₁ : y₁ ∈ B) (hy₂ : y₂ ∈ B) (h : x₁ * y₁ = x₂ * y₂) :
-    y₁ = y₂ := by
-  rw [eq_left_of_mul_eq hAB hx₁ hx₂ hy₁ hy₂ h] at h
-  exact mul_left_cancel h
-
-theorem forall_zpow_iff {u y : G} {α : ℤ} (hyu : y * u * y⁻¹ = u ^ α) (ε : ℤ) :
-    (∀ x ∈ Subgroup.zpowers u, y * x * y⁻¹ = x ^ ε) ↔ (orderOf u : ℤ) ∣ α - ε := by
-  have key : (orderOf u : ℤ) ∣ α - ε ↔ u ^ α = u ^ ε := by
-    rw [orderOf_dvd_iff_zpow_eq_one, zpow_sub, mul_inv_eq_one]
-  rw [key]
-  constructor
-  · intro h
-    rw [← hyu]
-    exact h u (Subgroup.mem_zpowers u)
-  · intro h x hx
-    obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.mp hx
-    rw [← conj_zpow, hyu, h, ← zpow_mul, ← zpow_mul, mul_comm]
-
-theorem conj_zpow_of_eq {u y : G} {α : ℤ} (hyu : y * u * y⁻¹ = u ^ α) (k : ℤ) :
-    y * u ^ k * y⁻¹ = (u ^ k) ^ α := by
-  rw [← conj_zpow, hyu, ← zpow_mul, ← zpow_mul, mul_comm]
-
-theorem orderOf_eq_of_pow_ne_one {u x : G} {n : ℕ} (hn : 1 ≤ n) (hu : orderOf u = 2 ^ n)
-    (hx : x ∈ Subgroup.zpowers u) (hx1 : x ^ (2 ^ n / 2) ≠ 1) : orderOf x = 2 ^ n := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  obtain ⟨m, rfl⟩ : ∃ m, n = m + 1 := ⟨n - 1, by omega⟩
-  have hhalf : 2 ^ (m + 1) / 2 = 2 ^ m := by rw [pow_succ]; omega
-  rw [hhalf] at hx1
-  refine orderOf_eq_prime_pow hx1 ?_
-  obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.mp hx
-  rw [← zpow_natCast, ← zpow_mul, mul_comm, zpow_mul, zpow_natCast, ← hu, pow_orderOf_eq_one,
-    one_zpow]
 
 end Group
 
@@ -74,8 +32,8 @@ theorem exists_gens [IsSimpleGroup G] (hdT : Sec19DataT p f K z S W L t V) :
   have hI := isUniqueInvolution_of_tight hd.tight.toTightBranch
   obtain ⟨-, -, -, hcycU, -⟩ := S19B.inf_mem_USet hdT
   obtain ⟨-, -, -, hcycV, -⟩ := hdT.memV
-  obtain ⟨u, hu⟩ := S19B.exists_zpowers_eq_of_isCyclic hcycU
-  obtain ⟨v, hv⟩ := S19B.exists_zpowers_eq_of_isCyclic hcycV
+  obtain ⟨u, hu⟩ := exists_zpowers_eq hcycU
+  obtain ⟨v, hv⟩ := exists_zpowers_eq hcycV
   have hU2 : IsPGroup 2 ↥(K ⊓ W) := S.isPGroup.to_le (inf_le_right.trans hd.hWS)
   obtain ⟨n, hn⟩ := hU2.exists_card_eq
   have huo : orderOf u = 2 ^ n := by rw [← Nat.card_zpowers, hu, hn]
@@ -160,21 +118,21 @@ theorem zpow_iff [IsSimpleGroup G] (hdT : Sec19DataT p f K z S W L t V) {y : G}
       (Subgroup.mem_centralizer_iff.mpr fun w hw => (hcomm x hx.1 w (hVW hw)).symm)
   have hWsup := (S1911.etaYForm p f G K z S W L t V hdT).supU
   obtain ⟨u₁, hu₁, v₁, hv₁, hv'eq⟩ :=
-    Sec71.exists_mul_of_mem_sup hLE (show v' ∈ W ⊓ K ⊔ V by rw [← hWsup]; exact hv'W)
+    mem_sup_decomp hLE (show v' ∈ W ⊓ K ⊔ V by rw [← hWsup]; exact hv'W)
   have hu₁U : u₁ ∈ Subgroup.zpowers u := hu ▸ ⟨hu₁.2, hu₁.1⟩
   have hv₁V : v₁ ∈ Subgroup.zpowers v := hv ▸ hv₁
   obtain ⟨i, rfl⟩ := Subgroup.mem_zpowers_iff.mp hu₁U
   obtain ⟨j, rfl⟩ := Subgroup.mem_zpowers_iff.mp hv₁V
   have hc : Commute (u ^ i) (v ^ j) := hcomm _ hu₁.1 _ (hVW hv₁)
   have hcmp : (u ^ i) ^ α * (v ^ j) ^ β = (u ^ i) ^ γ * (v ^ j) ^ γ := by
-    rw [← conj_zpow_of_eq hα, ← conj_zpow_of_eq hβ, ← hc.mul_zpow, ← hv'eq, ← hγ, hv'eq]
+    rw [← conj_zpow_of_eq' hα, ← conj_zpow_of_eq' hβ, ← hc.mul_zpow, ← hv'eq, ← hγ, hv'eq]
     group
   have hUm : ∀ k : ℤ, (u ^ i) ^ k ∈ K ⊓ W := fun k => hu ▸ Subgroup.zpow_mem _
     (Subgroup.zpow_mem_zpowers u i) k
   have hVm : ∀ k : ℤ, (v ^ j) ^ k ∈ V := fun k => hv ▸ Subgroup.zpow_mem _
     (Subgroup.zpow_mem_zpowers v j) k
   have hαγ := eq_left_of_mul_eq hbot (hUm α) (hUm γ) (hVm β) (hVm γ) hcmp
-  have hβγ := eq_right_of_mul_eq hbot (hUm α) (hUm γ) (hVm β) (hVm γ) hcmp
+  have hβγ := proj_unique hbot (hUm α) (hUm γ) (hVm β) (hVm γ) hcmp
   have hm : 1 ≤ n := by
     by_contra h
     rw [show n = 0 by omega] at h4

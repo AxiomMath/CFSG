@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Basic245Lin2Act
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.CampbellNatural
 public import CFSG.LocalAnalysis.QuasithinUnique.RankOneRecognitionCover
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
+import CFSG.Shared.Mathlib.GroupTheory.Index
 
 public section
 
@@ -16,16 +18,6 @@ namespace C56
 
 variable {G : Type} [Group G]
 
-omit [Group G] in
-theorem sl2_eq_one_of_forall_smul_eq {F : Type*} [Field F] {g : Matrix.SpecialLinearGroup (Fin 2) F}
-    (h : ∀ w : Fin 2 → F, g • w = w) : g = 1 := by
-  apply Subtype.ext
-  ext i j
-  have := congrFun (h (Pi.single j 1)) i
-  rw [Matrix.SpecialLinearGroup.smul_def, Matrix.smul_eq_mulVec] at this
-  simp [Matrix.mulVec_single] at this
-  fin_cases i <;> fin_cases j <;> simp_all
-
 variable [Finite G]
 
 theorem lin2_exists_point {L T : Subgroup G} {n : ℕ} (hn : 1 ≤ n) (hT : IsSylowTwoOf T L)
@@ -36,9 +28,9 @@ theorem lin2_exists_point {L T : Subgroup G} {n : ℕ} (hn : 1 ≤ n) (hT : IsSy
       ∀ l : L, α l ∈ rootGrp p ↔ (l : G) ∈ T := by
   classical
   have hQT : blockQ L ≤ T :=
-    hT.le_of_normalizes (C1.blockQ_le L) (C1.le_normalizer_blockQ L) (C1.blockQ_isPGroup L)
+    hT.le_of_normalizes (Setup.Campbell.blockQ_le_self L) (C1.le_normalizer_blockQ L) (C1.blockQ_isPGroup L)
   have hT1 : ∀ l : L, l ∈ α.ker ↔ (l : G) ∈ blockQ L := fun l => by
-    rw [hαk]; exact (mem_blockQ_iff l).symm
+    rw [hαk]; exact (Vol2.Ch10.SecB.C11AmS.mem_blockQ_iff l).symm
   have hker_le : α.ker ≤ T.subgroupOf L := fun l hl => hQT ((hT1 l).mp hl)
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   obtain ⟨P, hP⟩ := RankOneRecog.isSylowTwoOf_iff_exists.mp hT
@@ -55,7 +47,7 @@ theorem lin2_exists_point {L T : Subgroup G} {n : ℕ} (hn : 1 ≤ n) (hT : IsSy
     have h2 : 2 ∣ (2 ^ n) ^ 2 := dvd_pow (dvd_pow_self 2 (by omega)) two_ne_zero
     have h1 : 1 ≤ (2 ^ n) ^ 2 := Nat.one_le_pow _ _ (by positivity)
     have hodd : ¬ 2 ∣ (2 ^ n) ^ 2 - 1 := by omega
-    rw [Nat.factorization_mul (by positivity) (by omega), Finsupp.add_apply,
+    rw [Nat.factorization_mul (by positivity) (by omega), add_apply,
       Nat.factorization_eq_zero_of_not_dvd hodd, Nat.Prime.factorization_pow Nat.prime_two]
     simp
   have hP'card : Nat.card (P' : Subgroup (Matrix.SpecialLinearGroup (Fin 2) F)) =
@@ -92,10 +84,10 @@ theorem lin2_module_facts {L T : Subgroup G} (hL : IsShort2 L) {n : ℕ} (hn : 1
   have : CharP F 2 :=
     CFSG.LocalAnalysis.ComponentInitial.finite_field_prime_power_characteristic Nat.prime_two hn hq
   have hUab : ∀ a ∈ blockU L, ∀ b ∈ blockU L, a * b = b * a := (C1.elemAb2_blockU hL).1
-  have hUL : blockU L ≤ L := (C1.blockU_le_blockQ hL).trans (C1.blockQ_le L)
+  have hUL : blockU L ≤ L := (H13.Ch4.G2Ru.blockU_le_blockQ hL).trans (Setup.Campbell.blockQ_le_self L)
   have hLN : L ≤ normalizer (blockU L : Set G) := C1.le_normalizer_blockU L
   have hQT : blockQ L ≤ T :=
-    hT.le_of_normalizes (C1.blockQ_le L) (C1.le_normalizer_blockQ L) (C1.blockQ_isPGroup L)
+    hT.le_of_normalizes (Setup.Campbell.blockQ_le_self L) (C1.le_normalizer_blockQ L) (C1.blockQ_isPGroup L)
   let conjL : ↥L →* MulAut ↥(blockU L) :=
     (blockU L).normalizerMonoidHom.comp (Subgroup.inclusion hLN)
   have hconjL : ∀ (l : L) (u : blockU L), ((conjL l u : blockU L) : G) = l * u * l⁻¹ :=
@@ -107,7 +99,7 @@ theorem lin2_module_facts {L T : Subgroup G} (hL : IsShort2 L) {n : ℕ} (hn : 1
     intro u
     apply Subtype.ext
     rw [hconjL, MulAut.one_apply]
-    have hlQ : (l : G) ∈ blockQ L := (mem_blockQ_iff l).mpr (hαk ▸ hl)
+    have hlQ : (l : G) ∈ blockQ L := (Vol2.Ch10.SecB.C11AmS.mem_blockQ_iff l).mpr (hαk ▸ hl)
     have := C1.blockU_comm hL u u.2 l hlQ
     rw [Subgroup.coe_inv, mul_inv_eq_iff_eq_mul]
     exact this.symm
@@ -168,13 +160,13 @@ theorem lin2_module_facts {L T : Subgroup G} (hL : IsShort2 L) {n : ℕ} (hn : 1
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   obtain ⟨p, hTp, hT2⟩ := lin2_exists_point hn hT hq α hαs hαk
   have hT1 : ∀ l : L, l ∈ α.ker ↔ (l : G) ∈ blockQ L := fun l => by
-    rw [hαk]; exact (mem_blockQ_iff l).symm
+    rw [hαk]; exact (Vol2.Ch10.SecB.C11AmS.mem_blockQ_iff l).symm
   have hker_le : α.ker ≤ T.subgroupOf L := fun l hl => hQT ((hT1 l).mp hl)
   have hR1 : L ⊓ centralizer (blockU L : Set G) = blockQ L := by
-    refine le_antisymm (fun g hg => ?_) (fun g hg => ⟨C1.blockQ_le L hg, ?_⟩)
+    refine le_antisymm (fun g hg => ?_) (fun g hg => ⟨Setup.Campbell.blockQ_le_self L hg, ?_⟩)
     · obtain ⟨hgL, hgc⟩ := hg
       have h1 : α ⟨g, hgL⟩ = 1 := by
-        apply sl2_eq_one_of_forall_smul_eq
+        apply eq_one_of_forall_smul_vec
         intro w
         obtain ⟨u, hu⟩ := hβs (Multiplicative.ofAdd w)
         have hcomm : (u : G) * g = g * u := Subgroup.mem_centralizer_iff.mp hgc u u.2

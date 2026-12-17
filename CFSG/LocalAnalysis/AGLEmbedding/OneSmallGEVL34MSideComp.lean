@@ -13,7 +13,7 @@ variable {Y : Type} [Group Y] [Finite Y]
 omit [Finite Y] in
 theorem L34MSide.comm_of_mem_two [Finite Y] {L L' : Subgroup Y} (hL : IsComponentOf L ⊤)
     (hL' : IsComponentOf L' ⊤) (hne : L ≠ L') {x : Y} (hx' : x ∈ L') :
-    ∀ l ∈ L, x * l = l * x := fun _ hl => (commute_of_mem_ne hL hL' hne hl hx').symm
+    ∀ l ∈ L, x * l = l * x := fun _ hl => (LocalAnalysis.RankFourTheoremC.PEmpty.P64Asm.component_commute hL hL' hne hl hx').symm
 
 omit [Finite Y] in
 theorem L34MSide.noncentral_conj {L : Subgroup Y} {x : Y} (hx : ∃ l ∈ L, x * l ≠ l * x)
@@ -26,14 +26,6 @@ theorem L34MSide.noncentral_conj {L : Subgroup Y} {x : Y} (hx : ∃ l ∈ L, x *
     rw [h]
   simpa [mul_assoc] using h2
 
-omit [Finite Y] in
-theorem L34MSide.normal_of_unique {L₀ : Subgroup Y} (hL₀ : IsComponentOf L₀ ⊤)
-    (huniq : ∀ L : Subgroup Y, IsComponentOf L ⊤ → L = L₀) : L₀.Normal := by
-  refine ⟨fun n hn g => ?_⟩
-  have h := huniq _ (isComponentOf_map_conj hL₀ g)
-  rw [← h]
-  exact conj_mem_map_conj g hn
-
 theorem L34MSide.unique_normal_of_mem {z : Y}
     (hzcomp : ∀ L : Subgroup Y, IsComponentOf L ⊤ → z ∉ Subgroup.centralizer (L : Set Y))
     {L₀ : Subgroup Y} (hL₀ : IsComponentOf L₀ ⊤) (hz : z ∈ L₀) :
@@ -45,7 +37,7 @@ theorem L34MSide.unique_normal_of_mem {z : Y}
     rw [Subgroup.mem_centralizer_iff]
     intro l hl
     exact (L34MSide.comm_of_mem_two hL hL₀ hne hz l hl).symm
-  exact ⟨huniq, L34MSide.normal_of_unique hL₀ huniq⟩
+  exact ⟨huniq, LocalAnalysis.RankThreeTheoremC.Generic41Spor.nf5_normal_of_unique hL₀ huniq⟩
 
 theorem L34MSide.le_of_normal_of_three_dvd {T : Subgroup Y} (S : Sylow 3 Y)
     (hcenter : ∀ x ∈ (S : Subgroup Y), (∀ y ∈ (S : Subgroup Y), x * y = y * x) → x ∈ T)

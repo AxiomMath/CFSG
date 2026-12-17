@@ -4,8 +4,8 @@ public import CFSG.YGroups.DCE.OmegaSpec
 public import CFSG.YGroups.SymmetricGenerators
 public import CFSG.YGroups.Chain233
 public import Certificates.Data.CFSGNative.YGroups.DCE.Y333Data
-public import CFSG.YGroups.CosetAction233
 public import CFSG.YGroups.Model233FBase
+public import Certificates.Certificate10095
 
 public section
 
@@ -13,22 +13,6 @@ namespace CFSG.YGroups.DCE.Y333
 
 open CFSG.Monster.B.Co2 CFSG.Monster.B.Co2.Native Pointwise
 open CFSG.Certificates.CosetEnumeration (evalWord evalWord_nil evalWord_cons)
-
-theorem size_foldl_setIfInBounds (t : Array ℕ) (l : List ℕ) (r : Array ℕ) :
-    (List.foldl (fun b a => b.setIfInBounds t[a]! a) r l).size = r.size := by
-  induction l generalizing r with
-  | nil => rfl
-  | cons a l ih => simp only [List.foldl_cons, ih, Array.size_setIfInBounds]
-
-theorem size_invCand (n : ℕ) (t : Array ℕ) : (invCand n t).size = n := by
-  unfold invCand
-  simp only [Array.set!_eq_setIfInBounds, Std.Legacy.Range.forIn_eq_forIn_range',
-    Std.Legacy.Range.size, tsub_zero, add_tsub_cancel_right, Nat.div_one,
-    List.forIn_pure_yield_eq_foldl, bind_pure, Id.run_pure, size_foldl_setIfInBounds,
-    Array.size_replicate]
-
-theorem size_idA (n : ℕ) : (idA n).size = n := by
-  simp only [idA, Array.size_ofFn]
 
 theorem size_pcomp (t u : Array ℕ) : (pcomp t u).size = u.size := by
   simp only [pcomp, Array.size_map]
@@ -220,7 +204,7 @@ theorem ncard_orbit_le
     (MulAction.orbit rho233F.range (listFinset 3510 X0)).ncard ≤ D.N := by
   rw [← orbit_eq, ← MulAction.index_stabilizer]
   have h1 := Subgroup.index_dvd_of_le (ctil_le_stabilizer_X0 hG)
-  rw [index_ctil] at h1
+  rw [Certificates.certificate10095] at h1
   rw [hG.N_eq]
   exact Nat.le_of_dvd (by norm_num) h1
 
@@ -236,7 +220,7 @@ theorem stabilizer_eq_ctil
     have := hG.N_eq
     omega
   have h := Subgroup.relIndex_mul_index hle
-  rw [hidx, index_ctil] at h
+  rw [hidx, Certificates.certificate10095] at h
   have h1 : Ctil.relIndex (MulAction.stabilizer (YGroup 2 3 3) (listFinset 3510 X0)) = 1 :=
     Nat.eq_of_mul_eq_mul_right (by norm_num) (h.trans (one_mul _).symm)
   exact le_antisymm (Subgroup.relIndex_eq_one.1 h1) hle
@@ -496,7 +480,7 @@ theorem pe_inv
     {a : Array ℕ} (ha : PE a) (h : isInvA 3510 a (invCand 3510 a) = true) :
     PE (invCand 3510 a) := by
   obtain ⟨-, ea, hea⟩ := ha
-  refine ⟨size_invCand _ _, ea⁻¹, ?_⟩
+  refine ⟨RankThree.Native.F2.invCand_size _ _, ea⁻¹, ?_⟩
   rw [map_inv]
   exact rep_inv_of_isInvA hea h
 
@@ -528,13 +512,13 @@ theorem w_inv
     (ha : W hG nodes j a) (h : isInvA 3510 a (invCand 3510 a) = true) :
     W hG nodes j (invCand 3510 a) := by
   obtain ⟨-, ea, hea, hxa⟩ := ha
-  refine ⟨size_invCand _ _, ea⁻¹, ?_, stab_inv (setup233 hG) hxa⟩
+  refine ⟨RankThree.Native.F2.invCand_size _ _, ea⁻¹, ?_, stab_inv (setup233 hG) hxa⟩
   rw [map_inv]
   exact rep_inv_of_isInvA hea h
 
 theorem w_id
     (hG : Good D X0) (nodes : Array (ℕ × ℕ)) (j : ℕ) : W hG nodes j (idA 3510) := by
-  refine ⟨size_idA _, 1, rep_congr rep_idA (map_one _).symm, ?_⟩
+  refine ⟨Sporadic.FischerOddCore.SearchSpec.idA_size _, 1, rep_congr rep_idA (map_one _).symm, ?_⟩
   rw [map_one, mul_one, mul_inv_cancel]
   exact (setup233 hG).H.one_mem
 
@@ -546,7 +530,7 @@ theorem rule_r0
   have hij : i < j := by
     have := hnodes j hj hjs
     rwa [hv] at this
-  refine ⟨hp, size_idA _, 1, rep_congr rep_idA (map_one _).symm, ?_⟩
+  refine ⟨hp, Sporadic.FischerOddCore.SearchSpec.idA_size _, 1, rep_congr rep_idA (map_one _).symm, ?_⟩
   rw [map_one, mul_one, xNode_eq hG nodes hj hn hij]
   exact SymGen.Setup.RCoset.refl _ _
 
@@ -556,7 +540,7 @@ theorem rule_r1
     V hG nodes k (act D a p) i (invCand 3510 a) := by
   obtain ⟨hp, -, e, he, hc⟩ := h
   obtain ⟨hlt, hsm⟩ := smul_pt hG he hp
-  refine ⟨hlt, size_invCand _ _, e⁻¹, ?_, ?_⟩
+  refine ⟨hlt, RankThree.Native.F2.invCand_size _ _, e⁻¹, ?_, ?_⟩
   · rw [map_inv]; exact rep_inv_of_isInvA he hinv
   · rw [← hsm]; exact core1 (setup233 hG) hc
 
@@ -579,9 +563,9 @@ theorem rule_r3
     W hG nodes k (pcomp a (invCand 3510 b)) := by
   obtain ⟨-, -, ea, hea, hca⟩ := ha
   obtain ⟨-, -, eb, heb, hcb⟩ := hb
-  refine ⟨by rw [size_pcomp]; exact size_invCand _ _, ea * eb⁻¹, ?_, core3 (setup233 hG) hca hcb⟩
+  refine ⟨by rw [size_pcomp]; exact RankThree.Native.F2.invCand_size _ _, ea * eb⁻¹, ?_, core3 (setup233 hG) hca hcb⟩
   rw [map_mul, map_inv]
-  exact rep_pcomp hea (rep_inv_of_isInvA heb hinv) (size_invCand _ _)
+  exact rep_pcomp hea (rep_inv_of_isInvA heb hinv) (RankThree.Native.F2.invCand_size _ _)
 
 theorem rule45_data
     (hG : Good D X0) {g : Array ℕ} (hg : PE g)
@@ -603,7 +587,7 @@ theorem rule45_data
   obtain ⟨hltc, hsmc⟩ := smul_pt hG hgc h0
   refine ⟨eg, heg, hgc, hlt0, hsm0, hltc, hsmc, ?_⟩
   have hginvRep : Rep 3510 (invCand 3510 g) (rho233F eg)⁻¹ := rep_inv_of_isInvA heg hginv
-  refine rep_congr (rep_pcomp hgc hginvRep (size_invCand _ _)) ?_
+  refine rep_congr (rep_pcomp hgc hginvRep (RankThree.Native.F2.invCand_size _ _)) ?_
   simp only [map_mul, map_inv]
 
 theorem rule_r4
@@ -618,9 +602,9 @@ theorem rule_r4
   obtain ⟨-, hb1, eb, heb, hc2⟩ := h2
   obtain ⟨-, hsma⟩ := smul_pt hG hea hltc
   refine ⟨hltc, ?_, eb * ea * (eg * c233 * eg⁻¹), ?_, ?_⟩
-  · rw [size_pcomp, size_pcomp]; exact size_invCand _ _
+  · rw [size_pcomp, size_pcomp]; exact RankThree.Native.F2.invCand_size _ _
   · refine rep_congr (rep_pcomp (rep_pcomp heb hea ha1) hconj
-      (by rw [size_pcomp]; exact size_invCand _ _)) ?_
+      (by rw [size_pcomp]; exact RankThree.Native.F2.invCand_size _ _)) ?_
     simp only [map_mul]
   · rw [pt_zero] at hsm0 hsmc
     rw [← hsmc]
@@ -640,9 +624,9 @@ theorem rule_r5
   obtain ⟨-, hb1, eb, heb, hc3⟩ := h3
   obtain ⟨hlta, hsma⟩ := smul_pt hG hea hltc
   refine ⟨hlta, ?_, eb * (eg * c233 * eg⁻¹) * ea⁻¹, ?_, ?_⟩
-  · rw [size_pcomp]; exact size_invCand _ _
-  · refine rep_congr (rep_pcomp (rep_pcomp heb hconj (by rw [size_pcomp]; exact size_invCand _ _))
-      (rep_inv_of_isInvA hea hainv) (size_invCand _ _)) ?_
+  · rw [size_pcomp]; exact RankThree.Native.F2.invCand_size _ _
+  · refine rep_congr (rep_pcomp (rep_pcomp heb hconj (by rw [size_pcomp]; exact RankThree.Native.F2.invCand_size _ _))
+      (rep_inv_of_isInvA hea hainv) (RankThree.Native.F2.invCand_size _ _)) ?_
     simp only [map_mul, map_inv]
   · rw [pt_zero] at hsm0 hsmc
     rw [← hsma, ← hsmc]

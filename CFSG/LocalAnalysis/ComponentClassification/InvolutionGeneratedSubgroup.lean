@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.ComponentClassification.TwoRankSylow
 public import CFSG.LocalAnalysis.ComponentClassification.ElementaryAbelianModule
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.PFAppendixIII.Basic
+import CFSG.Shared.LocalAnalysis.SectionRank.PRank
 
 public section
 
@@ -101,16 +102,6 @@ theorem eq_of_rank {G : Type*} [Group G] [Finite G] {first second : Subgroup G}
     (hle : first ≤ second) (hrank : pRank 2 first = pRank 2 second) : omega first = omega second := by
   apply Subgroup.eq_of_le_of_card_ge (mono hle)
   rw [card first hfirst, card second hsecond, hrank]
-
-theorem sylow_rank_eq {G : Type*} [Group G] [Finite G] (ambient : Subgroup G) (sylow : Sylow 2 ambient) :
-    pRank 2 ((sylow : Subgroup ambient).map ambient.subtype) = pRank 2 ambient := by
-  rw [← TwoRankTransport.subgroup, ← TwoRankTransport.subgroup]
-  let equivalence := (sylow : Subgroup ambient).equivMapOfInjective ambient.subtype ambient.subtype_injective
-  have hfirst := TwoRankTransport.injective equivalence.toMonoidHom equivalence.injective
-  have hsecond := TwoRankTransport.injective equivalence.symm.toMonoidHom equivalence.symm.injective
-  have heq : twoRank ((sylow : Subgroup ambient).map ambient.subtype) = twoRank (sylow : Subgroup ambient) :=
-    le_antisymm hsecond hfirst
-  rw [heq, TwoRankSylow.invariant]
 
 theorem two_of_elementary {G : Type*} [Group G] [Finite G] (subgroup : Subgroup G)
     (helementary : IsElemAbelian 2 subgroup) : IsPGroup 2 subgroup := by

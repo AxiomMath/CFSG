@@ -1,6 +1,8 @@
 module
 
 public import CFSG.CGT.PushingUpLit.SolKNA.R4.LinkZ2L2BigPi
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Shared.LocalAnalysis.ComponentClassification.GeneralizedFitting
 
 public section
 
@@ -116,7 +118,7 @@ theorem Z2BigLinkModel.card_le {r : ℕ} (hr : 2 ≤ r) {X : Type} [Group X] [Fi
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   obtain ⟨⟨m, hm_odd, hcard⟩, -⟩ := hm.fstar_card hr
   set N := genFittingFStar X with hN
-  have : N.Normal := CFSG.ClassicalInvolution.genFittingFStar_normal X
+  have : N.Normal := Quasithin.G11.SzG11S.B5b.fstar_normal X
   have h1 := Subgroup.relIndex_mul_card N D
   have h2 : N.relIndex D ≤ 2 := by
     have h3 := Subgroup.relIndex_dvd_index_of_normal N D
@@ -170,7 +172,7 @@ theorem conj_injective_of_mulEquiv {A B : Type} [Group A] [Group B] (φ : A ≃*
   intro a a' haa
   apply φ.injective
   apply h
-  rw [← mulAut_congr_conj φ a, ← mulAut_congr_conj φ a', haa]
+  rw [← congr_conj_eq φ a, ← congr_conj_eq φ a', haa]
 
 end Arith
 

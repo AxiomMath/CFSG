@@ -2,6 +2,8 @@ module
 
 public import CFSG.RankThree.PartOne.S13K.Sp6Refl
 public import CFSG.RankThree.PartOne.S13K.Sp6Reps
+import CFSG.Init.Core
+import CFSG.Mathlib.Logic.Equiv.Defs
 
 public section
 
@@ -69,12 +71,6 @@ theorem sg10_hg1 (hpq : p ∣ Nat.card K + 1) (π : Equiv.Perm (Fin 3)) (s : Fin
   change sgnPerm π s * x.1 * (sgnPerm π s)⁻¹ = _
   rw [hxa]
   exact sgnPerm_conj hpq π s a (sact π s a) ha (fun i => rfl)
-
-theorem exists_perm_of_ne : ∀ a b : Fin 3, a ≠ b →
-    ∃ σ : Equiv.Perm (Fin 3), σ 0 = a ∧ σ 1 = b := by decide +kernel
-
-theorem eq_or_eq_or_eq : ∀ a b c : Fin 3, a ≠ b → c ≠ a → c ≠ b →
-    ∀ j : Fin 3, j = a ∨ j = b ∨ j = c := by decide +kernel
 
 theorem sact_fun_swap : ∀ i : Fin 3, (fun j => (![true, false, false] : Fin 3 → Bool)
     ((Equiv.swap 0 i).symm j)) = fun j => decide (j = i) := by decide +kernel
@@ -167,7 +163,7 @@ theorem kfAt_tSgn_of_shape {π : Equiv.Perm (Fin 3)} {ε : Fin 3 → Bool} (hs :
       · simp [h, hj j h]
     rw [this]
     exact C.kfAt_tSgn_S i
-  · have hall := eq_or_eq_or_eq a b c' hab hca hcb
+  · have hall := fin3_cover a b c' hab hca hcb
     cases hεa : ε a
     · have : ε = fun _ => false := by
         funext j

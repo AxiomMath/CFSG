@@ -23,14 +23,14 @@ theorem card_modEq_card_inf_centralizer {p n : ℕ} [Fact p.Prime] (P : Subgroup
       Subtype.ext (by simpa using hxp)
     show (MulAut.toPerm P) (P.normalizerMonoidHom ⟨x, hx⟩) ^ p ^ n = 1
     rw [← map_pow, ← map_pow, h1, map_one, map_one]
-  have hmod := Equiv.Perm.card_compl_support_modEq hσ
+  have hmod := Equiv.Perm.card_compl_supportFinset_modEq hσ
   have hσy : ∀ y : P, ((σ y : P) : G) = x * y * x⁻¹ := fun y =>
     P.normalizerMonoidHom_apply_apply_coe ⟨x, hx⟩ y
-  have hfix : ∀ y : P, y ∈ (σ.support)ᶜ ↔ x * (y : G) * x⁻¹ = y := by
+  have hfix : ∀ y : P, y ∈ (σ.supportFinset)ᶜ ↔ x * (y : G) * x⁻¹ = y := by
     intro y
-    rw [Finset.mem_compl, Equiv.Perm.mem_support, not_not, ← hσy y]
+    rw [Finset.mem_compl, Equiv.Perm.mem_supportFinset_iff, not_not, ← hσy y]
     exact Subtype.ext_iff
-  let e : {y : P // y ∈ (σ.support)ᶜ} ≃ ↥(P ⊓ Subgroup.centralizer {x}) :=
+  let e : {y : P // y ∈ (σ.supportFinset)ᶜ} ≃ ↥(P ⊓ Subgroup.centralizer {x}) :=
     { toFun := fun y => ⟨y.1, Subgroup.mem_inf.mpr ⟨y.1.2, by
         have h := (hfix y.1).mp y.2
         rw [Subgroup.mem_centralizer_iff]
@@ -46,7 +46,7 @@ theorem card_modEq_card_inf_centralizer {p n : ℕ} [Fact p.Prime] (P : Subgroup
           _ = z.1 := by group⟩
       left_inv := fun y => rfl
       right_inv := fun z => rfl }
-  have hcard : ((σ.support)ᶜ).card = Nat.card ↥(P ⊓ Subgroup.centralizer {x}) := by
+  have hcard : ((σ.supportFinset)ᶜ).card = Nat.card ↥(P ⊓ Subgroup.centralizer {x}) := by
     rw [← Nat.card_congr e, Nat.card_eq_fintype_card, Fintype.card_coe]
   have h2 : Nat.card P = Fintype.card P := Nat.card_eq_fintype_card
   rw [h2, ← hcard]

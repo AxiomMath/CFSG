@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.Wilson.NormalizerAction.J3E27Classes
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.Wilson.NormalizerAction.J3PGL
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
 
 public section
 
@@ -17,18 +18,13 @@ set_option linter.unusedSectionVars false
 
 theorem card_cent_J3_eq {Q : Type*} [Group Q] (e : Q ≃* NativeSporadic.J3) (q : Q) :
     Nat.card (centralizer ({e q} : Set NativeSporadic.J3)) = Nat.card (centralizer ({q} : Set Q)) := by
-  have hcard1 := CFSG.RankThree.PartTwo.KFacts.K426Rest.card_centralizer_of_mulEquiv
+  have hcard1 := card_centralizer_of_mulEquiv
     Item228CensusProof.j3CarrierEquiv (e q)
-  have hcard2 := CFSG.RankThree.PartTwo.KFacts.K426Rest.card_centralizer_of_mulEquiv
+  have hcard2 := card_centralizer_of_mulEquiv
     (e.trans Item228CensusProof.j3CarrierEquiv) q
   have h3 : Nat.card (centralizer ({e q} : Set (NativeSporadic.Carrier .J3))) =
       Nat.card (centralizer ({q} : Set Q)) := hcard1.trans hcard2.symm
   exact h3
-
-theorem card_cent_conj {Q : Type*} [Group Q] (g t : Q) :
-    Nat.card (centralizer ({g * t * g⁻¹} : Set Q)) = Nat.card (centralizer ({t} : Set Q)) := by
-  rw [centralizer_conj_map' g t, Subgroup.card_map_of_injective (f := (MulAut.conj g).toMonoidHom)
-    (MulAut.conj g).injective]
 
 theorem exists_F1_of_class {X : Type} [Group X] [Finite X] (hZ3 : Nat.card (center X) = 3)
     (e : X ⧸ center X ≃* NativeSporadic.J3) {F : Subgroup X}
@@ -79,7 +75,7 @@ theorem exists_F1_of_class {X : Type} [Group X] [Finite X] (hZ3 : Nat.card (cent
     · have ht243 := hB₁3B (π s) hs ht
       by_contra hwn
       have h1080 := hB₁3A _ hw hwn
-      rw [hw', card_cent_conj, ht243] at h1080
+      rw [hw', natCard_centralizer_conj, ht243] at h1080
       omega
   · intro a haF ha hc haF₁
     have hne : π a ≠ 1 := fun h => ha ((QuotientGroup.eq_one_iff a).1 h)

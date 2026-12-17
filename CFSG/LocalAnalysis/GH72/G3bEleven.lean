@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.GH72.G3bTen
 public import CFSG.GroupTheory.InvolutionPair
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -161,7 +162,7 @@ theorem lemma_3_11 (𝔖 : Sec3Setting G) (h₁ : IsDihNonab 𝔖.S₁)
               _ = z₁ * (z₁ * v₁) * v₁ := by rw [hcommzv₁]
               _ = (z₁ * z₁) * (v₁ * v₁) := by group
               _ = 1 := by rw [hz₁sq, hv₁sq, one_mul]
-        · exact CFSG.GroupTheory.card_closure_pair_eq_four hz₁sq hv₁sq hcommzv₁ hz₁ne1 hv₁ne1
+        · exact w183k3_card_closure_pair hz₁sq hv₁sq hcommzv₁ hz₁ne1 hv₁ne1
             (Ne.symm hv1ne)
       have hV₂ : IsFourIn 𝔖.S₂ (Subgroup.closure ({z₂, v₂} : Set G)) := by
         refine ⟨?_, ?_, ?_⟩
@@ -188,7 +189,7 @@ theorem lemma_3_11 (𝔖 : Sec3Setting G) (h₁ : IsDihNonab 𝔖.S₁)
               _ = z₂ * (z₂ * v₂) * v₂ := by rw [hcommzv₂]
               _ = (z₂ * z₂) * (v₂ * v₂) := by group
               _ = 1 := by rw [hz₂sq, hv₂sq, one_mul]
-        · exact CFSG.GroupTheory.card_closure_pair_eq_four hz₂sq hv₂sq hcommzv₂ hz₂ne1 hv₂ne1
+        · exact w183k3_card_closure_pair hz₂sq hv₂sq hcommzv₂ hz₂ne1 hv₂ne1
             (Ne.symm hv2ne)
       let A : Subgroup G := Subgroup.closure ({z₁, v₁} : Set G) ⊔
         Subgroup.closure ({z₂, v₂} : Set G)

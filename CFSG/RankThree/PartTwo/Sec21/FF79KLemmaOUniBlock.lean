@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.GLTheoremB.MovingAround.Proofs.Claims1110h
 import all CFSG.HardMathSupport.Solomon.Coordinator.LieComp.UnitaryInnerExport
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 
@@ -100,13 +101,13 @@ theorem good_block_a5_false (H : UnitaryPrimaryData hK.bar B x)
             (primaryComponent (x : Module.End K V) (a : K[X])))) (AdjoinRoot (a : K[X]))))
           (fun i j => by rw [hb i j, Matrix.one_apply])
       let e4 := (e.trans e3).trans (MulEquiv.subgroupCongr (unitarySU_eq_gramSU hE _).symm)
-      have hφ := InputsL33.ker_comp_mulEquiv_le_center e4.symm g hker
+      have hφ := central_kernel_comp e4.symm g hker
       exact (su_a5_false (m := primaryMultiplicity (x : Module.End K V) (a : K[X])) hE hm
         (g.comp e4.symm.toMonoidHom) (hg.comp e4.symm.surjective) hφ hL)
   · obtain ⟨e⟩ := nonempty_specialBlock_mulEquiv_SL (pairedPrimaryBlock H a (Ne.symm hself))
     have hcard : Nat.card (AdjoinRoot (a : K[X])) = ℓ ^ (2 * (f * (a : K[X]).natDegree)) :=
       natCard_adjoinRoot hK
-    have hφ := InputsL33.ker_comp_mulEquiv_le_center e.symm g hker
+    have hφ := central_kernel_comp e.symm g hker
     obtain ⟨-, h45⟩ := sl_a5 hm2 (g.comp e.symm.toMonoidHom) (hg.comp e.symm.surjective) hφ hL
     have h3 : 3 ≤ ℓ ^ (f * (a : K[X]).natDegree) :=
       le_trans hℓ3 (Nat.le_self_pow (by omega) ℓ)

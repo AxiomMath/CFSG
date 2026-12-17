@@ -2,6 +2,9 @@ module
 
 public import CFSG.RankThree.PartTwo.Sec4.T444.Item434AltCtx
 public import CFSG.RankThree.PartTwo.Sec4.T444.Item434AltSixAut
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Alternating_3
+import CFSG.Shared.Mathlib.GroupTheory.Sylow_2
 
 public section
 
@@ -46,11 +49,6 @@ theorem mem_range_conj_of_pow_three {φ : MulAut (alternatingGroup (Fin 6))} (h�
   have hq1 : q = 1 := orderOf_eq_one_iff.mp (Nat.dvd_one.mp hd)
   rw [hq, QuotientGroup.mk'_apply, QuotientGroup.eq_one_iff] at hq1
   exact hq1
-
-theorem factorization_alternating_six :
-    (Nat.card (alternatingGroup (Fin 6))).factorization 3 = 2 := by
-  rw [CFSG.ComponentClassification.CatalogueSchreierAlternating.DegreeSix.card_alternating_six,
-    show (360 : ℕ) = 3 ^ 2 * 40 by norm_num, factorization_three_pow_mul 2 (by norm_num)]
 
 theorem false_of_alt_six (h : Ctx434Core G A M Q)
     (e : layer G ⧸ Subgroup.center (layer G) ≃* alternatingGroup (Fin 6)) : False := by

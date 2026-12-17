@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.Vol2.Ch3Sec3Lem3318E
 public import CFSG.Quasithin.Vol2.Ch3Sec3Lem3318F
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -123,7 +124,7 @@ theorem commV_le (hD : Data G T M L D n k α Φ) : ⁅vPlus L T, L⁆ ≤ L := b
   have hVT : vPlus L T ≤ T :=
     (hred.1.trans inf_le_left).trans
       (EscapingLocal.pCoreOf_le_of_isSylowTwoOf hD.hyp.toSetup331.isSylowTwoOf)
-  exact Ch3Sec3.commutator_le_right_of_le_normalizer (hVT.trans hD.TL)
+  exact commutator_le_right_of_le_normalizer (hVT.trans hD.TL)
 
 theorem mem_pCoreOf_of_mem (hD : Data G T M L D n k α Φ) {x : G} (hxL : x ∈ L)
     (hxV : x ∈ vPlus L T) : x ∈ pCoreOf 2 L := by
@@ -261,7 +262,7 @@ theorem Q_le_pCoreOf (hD : Data G T M L D n k α Φ) :
   have hYN : Y ⊔ T ≤ Subgroup.normalizer (Y : Set G) :=
     sup_le Subgroup.le_normalizer (hD.le_normalizer_Y {3})
   have hQY : c134Q (Y ⊔ T) Y ≤ Y :=
-    Ch3Sec3.commutator_le_right_of_le_normalizer
+    commutator_le_right_of_le_normalizer
       ((CFSG.LieType.BorelTits.pCoreOf_le 2 _).trans hYN)
   exact CFSG.LieType.BorelTits.le_pCoreOf_of_le_normalizer 2 hQY
     (le_sup_left.trans (MSY.le_normalizer_c134Q (hD.le_normalizer_Y {3})))

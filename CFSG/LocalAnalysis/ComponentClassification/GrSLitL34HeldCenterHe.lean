@@ -2,7 +2,8 @@ module
 
 public import CFSG.RankThree.PartOne.KS.HeFiveCentralizers
 public import CFSG.RankThree.PartOne.KS.PlaneWitnessClass
-public import Certificates.Certificate22221
+import Certificates.Kernel.HeLoc.FiveFacts
+public import Certificates.Data.GrSLitL34HeldCenterCheck
 
 public section
 
@@ -16,7 +17,7 @@ theorem noFour_parts (i : ℕ) (hi : i < heFiveC0Cert.pts.size) :
         (compA 8330 heFiveC0Cert.pts[i]! heFiveC0Cert.pts[i]!)) (idA 8330)) ||
       eqA 8330 (compA 8330 heFiveC0Cert.pts[i]! heFiveC0Cert.pts[i]!) (idA 8330) ||
       !(siftA 8330 heLevels heBase.toArray 0 heFiveC0Cert.pts[i]!)) = true := by
-  have h := Certificates.certificate22221
+  have h := CertificateChecks.KernelHeLoc.Five.noFour
   rw [heFiveNoFourOK] at h
   exact allLt_spec h hi
 
@@ -25,7 +26,7 @@ theorem not_mem_heP_of_orderOf_eq_four
     (hg : g ∈ heFiveC0) (h4 : orderOf g = 4) : g ∉ heP := by
   intro hP
   obtain ⟨-, hcent, -, -⟩ := heFive_case0_check
-  obtain ⟨i, hi, hrep⟩ := enumOK_exists_rep heFiveKeys_lt (centOKP_enum hcent) hg
+  obtain ⟨i, hi, hrep⟩ := enumOK_exists_rep CertificateChecks.KernelHeLoc.Five.keys_lt (centOKP_enum hcent) hg
   have hc := noFour_parts i hi
   have r2 : Rep 8330 (compA 8330 heFiveC0Cert.pts[i]! heFiveC0Cert.pts[i]!) (g * g) :=
     rep_compA hrep hrep

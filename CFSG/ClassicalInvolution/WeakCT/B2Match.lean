@@ -355,9 +355,9 @@ theorem b2_V_pos (hE : Steinberg.ChevalleyExtras D F x C O) {s l : Fin D.rank}
   trans_S := fun z hz w hw hzw p hp => const_transfer_s hE hdiv hcsl hcls hz hw hzw hp
   trans_L := fun z hz w hw hzw p hp => const_transfer_l hE hdiv hcsl hcls hz hw hzw hp
   swap := fun z hz w hw hzw p hp => const_swap hE hdiv hcsl hcls hz hw hzw hp
-  s_a := b2_wsign_s_one_zero hE
+  s_a := wsign_left_one_zero hE
   s_na := b2_wsign_s_neg_one_zero hE
-  l_b := b2_wsign_l_zero_one hE
+  l_b := wsign_right_zero_one hE
   l_nb := b2_wsign_l_zero_neg_one hE
   l_d := b2_wsign_l_two_one hE hdiv hcsl hcls
   l_nd := b2_wsign_l_neg_two_neg_one hE hdiv hcsl hcls

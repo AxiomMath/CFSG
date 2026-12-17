@@ -2,20 +2,13 @@ module
 
 public import CFSG.GH74.Generic.S3.LyB2Dickson
 public import CFSG.GH74.Generic.S3.LyB2Exc
+import CFSG.Mathlib.GroupTheory.IsSubnormal
 
 public section
 
 namespace CFSG.GH74.Generic.S3
 
 open CFSG CFSG.GH74.GLS CFSG.GH74.GLS.TwoThin CFSG.BenderSuzuki.MatrixGroups Subgroup
-
-theorem center_eq_bot_of_simple_nonab {S : Type} [Group S] (hS : IsSimpleGroup S)
-    (hnab : ∃ a b : S, a * b ≠ b * a) : center S = ⊥ := by
-  rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal (center S) with h | h
-  · exact h
-  · exfalso
-    obtain ⟨a, b, hab⟩ := hnab
-    exact hab (Subgroup.mem_center_iff.1 (h ▸ Subgroup.mem_top b) a)
 
 theorem false_of_exc_quotient
     {F : Type} [Field F] [Finite F] (hodd : Odd (Nat.card F)) {S₁ : Type} [Group S₁]
@@ -38,7 +31,7 @@ theorem false_of_exc_quotient
       rw [← map_mul, ← map_mul]
       congr 1
       exact Subtype.ext (Subgroup.mem_center_iff.1 hc (h : S₁))
-    rw [center_eq_bot_of_simple_nonab hsim hnab, Subgroup.mem_bot] at hcen
+    rw [center_eq_bot_of_simple' hsim hnab, Subgroup.mem_bot] at hcen
     exact hcen
   let ψ₁ : ρP.range →* K₀ ⧸ center K₀ :=
     (QuotientGroup.lift ρP.ker ψ₀ hker).comp (QuotientGroup.quotientKerEquivRange ρP).symm.toMonoidHom

@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LocalAnalysis.EvenSmallLie.UnitarySix.YamadaAutCentralizer
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Shared.Mathlib.Algebra.Group.End
 
 public section
 
@@ -56,7 +58,7 @@ theorem fusion_of_lieModel {Q : Type} [Group Q] (hQ : CFSG.Blueprint.LieModel Q 
     simp only [hα'x, MulEquiv.symm_apply_apply, MulAut.conj_apply] at this
     rw [MulAut.conj_apply, ← φ.symm_apply_apply (α x), this, map_mul, map_mul, map_inv,
       MulEquiv.symm_apply_apply])
-  obtain ⟨ω, hω⟩ := exists_omega h
+  obtain ⟨ω, hω⟩ := UnitaryFourCover.exists_omega h
   have hord : orderOf α' = 2 :=
     orderOf_eq_prime (by rw [sq, hα'2]) fun h1 => hout' 1 (by rw [h1, map_one])
   obtain ⟨A, hA⟩ := exists_conj_eq_of_orderOf_eq_two h ω hω α' hord
@@ -73,7 +75,7 @@ theorem fusion_of_lieModel {Q : Type} [Group Q] (hQ : CFSG.Blueprint.LieModel Q 
     rw [MulAut.inv_apply_self, hα'x, MulEquiv.symm_apply_apply]
   rcases hA with ⟨k, -, hk⟩ | hσ | hα1
   · refine absurd ?_ (hout' (c⁻¹ (sixProj h (tElt h k))))
-    rw [← mulAut_mul_conj_mul_inv, ← hk]
+    rw [← Fischer.mul_conj_mul_inv, ← hk]
     group
   · exact hkey _ hσ (exists_fusion_sigmaQ h hω)
   · exact hkey _ hα1 (exists_fusion_alphaOne h hω)

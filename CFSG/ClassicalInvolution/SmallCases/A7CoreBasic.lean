@@ -101,16 +101,10 @@ theorem mem_center_oddQuot_iff {K : Subgroup F} {z : F} (hK : IsClassical2A7 ⊤
   rw [hz']
   exact hcen w
 
-omit [Finite F] in
-theorem mk_mem_center_of_forall {K : Subgroup F} {a : F} (haK : a ∈ K)
-    (h : ∀ u ∈ K, ⁅a, u⁆ ∈ oddCoreOf K) :
-    (QuotientGroup.mk (⟨a, haK⟩ : ↥K) : OddQuot K) ∈ Subgroup.center (OddQuot K) :=
-  CFSG.ClassicalInvolution.Uniform.U4.mk_mem_center_of_forall haK h
-
 theorem eq_one_or_eq_of_forall_comm {K : Subgroup F} {z : F} (hK : IsClassical2A7 ⊤ K z) {a : F}
     (haK : a ∈ K) (ha2 : IsPGroup 2 (Subgroup.zpowers a)) (h : ∀ u ∈ K, ⁅a, u⁆ ∈ oddCoreOf K) :
     a = 1 ∨ a = z := by
-  rcases (mem_center_oddQuot_iff hK _).mp (mk_mem_center_of_forall haK h) with h1 | h1
+  rcases (mem_center_oddQuot_iff hK _).mp (Uniform.U4.mk_mem_center_of_forall haK h) with h1 | h1
   · left
     rw [QuotientGroup.eq_one_iff] at h1
     exact eq_one_of_isPGroup_of_mem_odd (oddCoreOf_odd_natCard K)

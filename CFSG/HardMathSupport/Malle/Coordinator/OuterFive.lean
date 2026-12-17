@@ -2,6 +2,8 @@ module
 
 public import Mathlib.GroupTheory.Index
 public import Mathlib.Tactic.Group
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Shared.Mathlib.Algebra.Group.Conj
 
 public section
 
@@ -21,9 +23,6 @@ structure OuterFiveData (P Z : Subgroup G) (φ : G) : Prop where
   fixed : ∀ y ∈ P, φ * y = y * φ → y ∈ Z
   order : φ ^ 5 = 1
 
-theorem inv_conj_pow (a b : G) (n : ℕ) : (a⁻¹ * b * a) ^ n = a⁻¹ * b ^ n * a := by
-  simpa using conj_pow (a := a⁻¹) (b := b) (i := n)
-
 namespace OuterFiveData
 
 variable {P Z : Subgroup G} {φ : G} (D : OuterFiveData P Z φ)
@@ -41,7 +40,7 @@ theorem twist_mem {p : G} (hp : p ∈ P) : p⁻¹ * (φ⁻¹ * p * φ) ∈ Z := 
   refine D.omega _ (P.mul_mem (P.inv_mem hp) hq) ?_
   have hc : Commute p⁻¹ (φ⁻¹ * p * φ) := D.commute (P.inv_mem hp) hq
   rw [hc.mul_pow, inv_pow]
-  rw [inv_conj_pow]
+  rw [Wreathed.BrauerWong.inv_conj_pow]
   have hz := D.centralizes _ (D.pow_five_mem hp)
   calc (p ^ 5)⁻¹ * (φ⁻¹ * p ^ 5 * φ) = (p ^ 5)⁻¹ * (φ⁻¹ * (p ^ 5 * φ)) := by group
     _ = (p ^ 5)⁻¹ * (φ⁻¹ * (φ * p ^ 5)) := by rw [hz]
@@ -57,7 +56,7 @@ theorem mul_pow_eq {p : G} (hp : p ∈ P) (n : ℕ) :
   have hwp : Commute w p := D.commute (D.le hwZ) hp
   have hconj : ∀ m : ℕ, φ⁻¹ * p ^ m * φ = p ^ m * w ^ m := by
     intro m
-    rw [← inv_conj_pow]
+    rw [← Wreathed.BrauerWong.inv_conj_pow]
     have : φ⁻¹ * p * φ = p * w := by rw [hw]; group
     rw [this, (hwp.symm).mul_pow]
   induction n with
@@ -191,7 +190,7 @@ theorem exists_inv_conj_eq_mul {n : G} (hn : n⁻¹ * (φ⁻¹ * n * φ) ∈ P) 
   have heq : n⁻¹ * φ * n = φ * π⁻¹ := by rw [hπ]; group
   refine ⟨π⁻¹, ?_, heq⟩
   refine (D.mul_pow_five_eq_one_iff (P.inv_mem hn)).mp ?_
-  rw [← heq, inv_conj_pow, D.order]
+  rw [← heq, Wreathed.BrauerWong.inv_conj_pow, D.order]
   group
 
 theorem card_eq_mul_card_inf_centralizer [Finite G] {N : Subgroup G} (hPN : P ≤ N)

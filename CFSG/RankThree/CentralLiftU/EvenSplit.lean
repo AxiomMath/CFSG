@@ -51,7 +51,7 @@ theorem exists_rankOne_section_SU_odd_two {p : ℕ} (hp : p.Prime) (hp3 : 3 < p)
       (unitaryInvolution_involutive (card_eq_sq_of_unitaryFieldData h)) n) k) →* E,
       ∀ g, π (φ g) = g := by
   have hF := card_eq_sq_of_unitaryFieldData h
-  have hC := CFSG.SectionRank.EvenCover.not_two_dvd_of_odd (Gen.odd_card_ker hp hp3 hpk)
+  have hC := Odd.not_two_dvd_nat (Gen.odd_card_ker hp hp3 hpk)
   by_cases hk : k.val + 1 < n / 2
   · set e := rankOneShortEquiv (hσ := unitaryInvolution_involutive hF) hk
     obtain ⟨ρ, hρ, -⟩ := CFSG.SectionRank.EvenCover.sl2_existsUnique_lift hπ hcen hC
@@ -78,7 +78,7 @@ theorem su_odd_central_large_prime_extension_splitting_two {p : ℕ} (hp : p.Pri
       ∃ e : π.ker × s.range ≃* E, ∀ a, e a = (a.1 : E) * a.2 := by
   have hF := card_eq_sq_of_unitaryFieldData h
   obtain ⟨ζ, hζ⟩ := exists_traceZero_ne_zero hF
-  have hC := CFSG.SectionRank.EvenCover.not_two_dvd_of_odd (Gen.odd_card_ker hp hp3 hpk)
+  have hC := Odd.not_two_dvd_nat (Gen.odd_card_ker hp hp3 hpk)
   have : Nonempty (Fin n) := ⟨⟨0, by omega⟩⟩
   exact exists_section_mulEquiv_of_existsUnique hcen (existsUnique_section_of_rankOne_lift
     (D := rootDatum hF n) (isCTGroupDatum hF n (by omega) ζ hζ)

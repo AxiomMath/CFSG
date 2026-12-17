@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.QuasithinUnique.Ch1.SporAutHS
 public import CFSG.Quasithin.EmptyFaithful.ModHJ2Core
 public import CFSG.Quasithin.EmptyFaithful.ModHEl
+import CFSG.Mathlib.Data.Nat.Factorization.Defs
+import Certificates.Kernel.SporSch.PairHS.Aut4052Facts
 
 public section
 
@@ -52,17 +54,6 @@ theorem card_P :
   rw [← hsP_eq_original]
   exact card_hsP
 
-theorem factorization_two_card : (44352000 : ℕ).factorization 2 = 9 := by
-  have h : (44352000 : ℕ) = 2 ^ 9 * 86625 := by norm_num
-  rw [h, Nat.factorization_mul (by norm_num) (by norm_num), Finsupp.add_apply,
-    Nat.factorization_pow, Finsupp.smul_apply, Nat.Prime.factorization_self Nat.prime_two,
-    Nat.factorization_eq_zero_of_not_dvd (by norm_num)]
-  norm_num
-
-theorem s0_le_P :
-    s0Chain.originalSubgroup ≤ hsChain.originalSubgroup :=
-  s0_le_hs
-
 theorem s0_le_centralizer_A0 :
     s0Chain.originalSubgroup ≤ Subgroup.centralizer {(A0 : Equiv.Perm (Fin 3850))} :=
   s0_le_centralizer
@@ -70,11 +61,11 @@ theorem s0_le_centralizer_A0 :
 theorem strongSylow_hsOriginal :
     StrongSylow ↥hsChain.originalSubgroup := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have hle := s0_le_P
+  have hle := CFSG.QuasithinUnique.Ch1.SporAutHS.s0_le_hs
   let T : Subgroup ↥hsChain.originalSubgroup :=
     s0Chain.originalSubgroup.subgroupOf hsChain.originalSubgroup
   have hTcard : Nat.card T = 2 ^ 9 := by
-    rw [Nat.card_congr (Subgroup.subgroupOfEquivOfLe hle).toEquiv, s0_card]
+    rw [Nat.card_congr (Subgroup.subgroupOfEquivOfLe hle).toEquiv, CertificateChecks.KernelSporSch.PHSAFacts.card_s0]
     norm_num
   let S : Sylow 2 ↥hsChain.originalSubgroup :=
     Sylow.ofCard T (by rw [hTcard, card_P, factorization_two_card])

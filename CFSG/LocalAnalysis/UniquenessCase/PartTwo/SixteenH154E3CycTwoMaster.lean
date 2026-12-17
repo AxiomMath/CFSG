@@ -6,6 +6,7 @@ public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenH154E3CycTwoCoreB
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenH154E3CycTwoIdx
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenH154E3CycTwoSelf
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenH154E3CycTwoP3M4AA2AABBAA
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -140,7 +141,7 @@ theorem s16h_e3_CycTwoMaster
   · exact s16h_e3_CycTwoIdx_not_dvd Nat.prime_three (by norm_num) (F.core_le_N D) F.N_le
       F.idx (fun n hn h3 => s16h_e3_CycTwoCoreA_mem_of_three F hSyl hn h3)
   · exact CFSG.Open.IsElemAbelian.isPGroup hP
-  · refine CFSG.SectionRank.Ccomm.nonempty_mulEquiv_of_elementary (p := 3) (n := 3) ?_ ?_ ?_
+  · refine nonempty_mulEquiv_of_elementary (p := 3) (n := 3) ?_ ?_ ?_
     · intro a b
       exact hP.1.is_comm.comm a b
     · intro x

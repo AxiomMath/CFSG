@@ -9,6 +9,7 @@ import CFSG.GroupTheory.CommutingConjugatePair
 public import CFSG.Monster.B.TwoA.Census.PermClasses
 public import CFSG.RankThree.PartTwo.Sec13.Item13Prod
 public import CFSG.RankThree.PartTwo.Sec14.Item1411HJ
+import CFSG.Shared.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -41,7 +42,7 @@ theorem eq_bot_of_le_centralizer
     refine ⟨inf_le_left, ?_⟩
     have h27 : Nat.card A = 27 := hA.2
     omega
-  have hlB : lB A (A ⊓ L) = ⊥ := Proof1518R2.lB_eq_bot_of_forall_not_le1523 h.off
+  have hlB : lB A (A ⊓ L) = ⊥ := Sec16.ProofVB167.lB_eq_bot_of_forall_not_le h.off
   have hbound := (mem_scriptQ_iff.mp hU).2.2 (A ⊓ L) hB0
   have hUB0 : U ≤ Subgroup.centralizer ((A ⊓ L : Subgroup G) : Set G) :=
     hUL.trans (Subgroup.centralizer_le inf_le_right)
@@ -88,7 +89,7 @@ theorem eq_bot_of_le_centralizer
       pPrimeCoreOf 3 (Subgroup.centralizer ({d} : Set G)) := le_inf hUNL hUM
   have hbot : U ⊓ (Subgroup.normalizer (L : Set G) ⊓
       pPrimeCoreOf 3 (Subgroup.centralizer ({d} : Set G))) = ⊥ :=
-    CFSG.GroupTheory.inf_eq_bot_of_isPGroup_two_of_odd hU2 h.odd
+    OddKernel.inf_eq_bot_of_odd hU2 h.odd
   calc U = U ⊓ (Subgroup.normalizer (L : Set G) ⊓
         pPrimeCoreOf 3 (Subgroup.centralizer ({d} : Set G))) :=
         (inf_eq_left.mpr hUinf).symm
@@ -111,7 +112,7 @@ theorem le_centralizer_of_le_normalizer
   have hU2 : IsPGroup 2 ↥U := hQ2.to_le hUQ
   have hAU' : A ≤ Subgroup.normalizer (U : Set G) := by
     rw [hUdef]
-    exact le_normalizer_commutator hAU hD.A_le_normalizer_zpowers
+    exact le_normalizer_commutator_of hAU hD.A_le_normalizer_zpowers
   have hUscript : U ∈ scriptQ A (lB A) := mem_scriptQ_of_le hQ hUQ hAU'
   have hcop : Nat.Coprime (Nat.card (Subgroup.zpowers c)) (Nat.card Q) := by
     obtain ⟨n, hn⟩ := IsPGroup.iff_card.mp hQ2

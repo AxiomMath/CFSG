@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.StandardType.GGSixStepOneCompNormal
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -126,7 +127,7 @@ theorem GGSixCtxV2.orderOf_x (h : GGSixCtxV2 p B Bs x L D J Δ t n f ψ) : order
 
 theorem GGSixCtxV2.l_isComponentOf_inf (h : GGSixCtxV2 p B Bs x L D J Δ t n f ψ) :
     IsComponentOf L (ggG0 p B x L D J ⊓ Subgroup.centralizer {x}) :=
-  CFSG.LocalAnalysis.ComponentInitial.isComponentOf_of_le h.sstar.2.2.2.1
+  IsComponentOf.of_le_of_le h.sstar.2.2.2.1
     (le_inf (le_sup_left : L ≤ ggG0 p B x L D J) h.sstar.2.2.2.1.1) inf_le_right
 
 theorem GGSixCtxV2.le_centralizer_of_isComponentOf_ne (h : GGSixCtxV2 p B Bs x L D J Δ t n f ψ)
@@ -144,7 +145,7 @@ theorem ggPow_eq_one_of_mem_sup_zpowers {p : ℕ} {a b : G} (hab : a * b = b * a
   have hnorm : Subgroup.zpowers a ≤ Subgroup.normalizer (Subgroup.zpowers b : Set G) := by
     rw [Subgroup.zpowers_le]
     refine Subgroup.centralizer_le_normalizer _ ?_
-    rw [ggCentralizer_zpowers_eq, Subgroup.mem_centralizer_singleton_iff]
+    rw [centralizer_zpowers', Subgroup.mem_centralizer_singleton_iff]
     exact hab
   have hg' : g ∈ ((Subgroup.zpowers a ⊔ Subgroup.zpowers b : Subgroup G) : Set G) := hg
   rw [Subgroup.coe_mul_of_left_le_normalizer_right _ _ hnorm] at hg'

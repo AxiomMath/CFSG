@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Quasithin.Background.RonanH143Syl
+import CFSG.Mathlib.Data.Fin.Basic
 
 public section
 
@@ -44,8 +45,6 @@ theorem one_def : (1 : PG2) = ⟨0, 0, 0⟩ := rfl
 @[ext] theorem ext' {x y : PG2} (h1 : x.t = y.t) (h2 : x.j = y.j) (h3 : x.ε = y.ε) : x = y := by
   cases x; cases y; simp_all
 
-theorem fin2_eq_zero_or_one : ∀ ε : Fin 2, ε = 0 ∨ ε = 1 := by decide
-
 theorem fin2_eq_of_iff : ∀ a b : Fin 2, (a = 0 ↔ b = 0) → a = b := by decide
 
 theorem ePerm_mul_PO (t : Fin 16) (j : Fin 8) :
@@ -58,15 +57,15 @@ theorem ePerm_mul_PO (t : Fin 16) (j : Fin 8) :
 theorem ePow_mul_PO (ε : Fin 2) (s : Fin 16) (k : Fin 8) :
     (if ε = 1 then ePerm else 1) * (koPerm s * dPerm k) =
       koPerm (cj ε s k) * dPerm k * (if ε = 1 then ePerm else 1) := by
-  rcases fin2_eq_zero_or_one ε with rfl | rfl
+  rcases fin_two_cases ε with rfl | rfl
   · simp [cj]
   · simp [cj, ePerm_mul_PO]
 
 theorem ePow_mul_ePow (ε δ : Fin 2) :
     (if ε = 1 then ePerm else 1) * (if δ = 1 then ePerm else 1) =
       if ε + δ = 1 then ePerm else 1 := by
-  rcases fin2_eq_zero_or_one ε with rfl | rfl <;>
-    rcases fin2_eq_zero_or_one δ with rfl | rfl <;> simp [ePerm_sq]
+  rcases fin_two_cases ε with rfl | rfl <;>
+    rcases fin_two_cases δ with rfl | rfl <;> simp [ePerm_sq]
 
 theorem koPerm_dPerm_mul (t : Fin 16) (j : Fin 8) (c : Fin 16) (j' : Fin 8) :
     koPerm t * dPerm j * (koPerm c * dPerm j') =
@@ -105,7 +104,7 @@ theorem toPerm_one : toPerm (1 : PG2) = 1 := by
 
 theorem toPerm_mem_PO_iff (x : PG2) : toPerm x ∈ PO ↔ x.ε = 0 := by
   obtain ⟨t, j, ε⟩ := x
-  rcases fin2_eq_zero_or_one ε with rfl | rfl
+  rcases fin_two_cases ε with rfl | rfl
   · have h0 : toPerm ⟨t, j, 0⟩ = koPerm t * dPerm j := by simp [toPerm]
     rw [h0]
     exact ⟨fun _ => rfl, fun _ => ⟨t, j, rfl⟩⟩

@@ -2,6 +2,7 @@ module
 
 public import Mathlib.Algebra.Group.End
 public import Mathlib.Tactic.Group
+import CFSG.Mathlib.Algebra.Group.Basic
 
 public section
 
@@ -37,9 +38,6 @@ structure C3Relations (a b c d e f : H) : Prop where
 @[expose] def c3Word (a b c d e f : H) (v : Fin 64) : H :=
   a ^ (v.val / 32 % 2) * b ^ (v.val / 16 % 2) * c ^ (v.val / 8 % 2) * d ^ (v.val / 4 % 2) *
     e ^ (v.val / 2 % 2) * f ^ (v.val % 2)
-
-theorem pow_mod_two_of_mul_self {x : H} (hx : x * x = 1) (n : ℕ) : x ^ n = x ^ (n % 2) := by
-  conv_lhs => rw [← Nat.mod_add_div n 2, pow_add, pow_mul, pow_two, hx, one_pow, mul_one]
 
 theorem c3Word_eq {a b c d e f : H} (v : Fin 64) :
     c3Word a b c d e f v = c3WordW a b c d (v.val / 32 % 2) (v.val / 16 % 2) (v.val / 8 % 2)
@@ -91,8 +89,8 @@ theorem wordW_mul_wordW (i j k l i' j' k' l' : ℕ) :
 theorem wordW_mod (i j k l : ℕ) :
     c3WordW a b c d i j k l = c3WordW a b c d (i % 2) (j % 2) (k % 2) (l % 2) := by
   simp only [c3WordW]
-  rw [pow_mod_two_of_mul_self h.a_sq i, pow_mod_two_of_mul_self h.b_sq j,
-    pow_mod_two_of_mul_self h.c_sq k, pow_mod_two_of_mul_self h.d_sq l]
+  rw [pow_eq_pow_mod_two h.a_sq i, pow_eq_pow_mod_two h.b_sq j,
+    pow_eq_pow_mod_two h.c_sq k, pow_eq_pow_mod_two h.d_sq l]
 
 theorem wordW_mul (i j k l i' j' k' l' : ℕ) :
     c3WordW a b c d i j k l * c3WordW a b c d i' j' k' l' =
@@ -173,8 +171,8 @@ theorem wordW_ef_mul {i j k l m n i' j' k' l' m' n' : ℕ} (hm : m < 2) (hn : n 
     _ = _ := by
         rw [hfe, h.wordW_mul]
         rw [show ∀ x y z t u : H, x * y * (z * t) * u = x * (y * z) * (t * u) from
-          fun _ _ _ _ _ => by group, ← pow_add, ← pow_add, pow_mod_two_of_mul_self h.e_sq,
-          pow_mod_two_of_mul_self h.f_sq (n + n')]
+          fun _ _ _ _ _ => by group, ← pow_add, ← pow_add, pow_eq_pow_mod_two h.e_sq,
+          pow_eq_pow_mod_two h.f_sq (n + n')]
 
 end C3Relations
 

@@ -5,6 +5,9 @@ public import CFSG.Open.PGLModelDefs
 import CFSG.RankThree.PartTwo.Sec4.ProjSLEquiv
 import CFSG.LocalAnalysis.ProperTwoGeneratedCore.LocalCriterionSquareFieldFullAutomorphism
 import CFSG.LocalAnalysis.ProperTwoGeneratedCore.LocalCriterionSquareFieldUnipotent
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
+import CFSG.Shared.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup_3
 
 public section
 
@@ -37,16 +40,6 @@ private theorem conj_zero_zero_of_upper (M z : SL(2, F)) (hM : M 1 0 = 0) (hz : 
     hM, hz]
   linear_combination (z 0 0) * hdet
 
-private theorem pow_upper_entries {y : SL(2, F)} (hy : y 1 0 = 0) (k : ℕ) :
-    (y ^ k) 1 0 = 0 ∧ (y ^ k) 0 0 = y 0 0 ^ k := by
-  induction k with
-  | zero => simp
-  | succ k ih =>
-    obtain ⟨h1, h2⟩ := ih
-    rw [pow_succ y k, pow_succ (y 0 0) k, Matrix.SpecialLinearGroup.coe_mul]
-    simp only [Matrix.mul_apply, Fin.sum_univ_two, h1, hy, h2]
-    simp
-
 private theorem sq_eq_one_of_unitri [CharP F 2] {u : SL(2, F)} (h00 : u 0 0 = 1)
     (h11 : u 1 1 = 1) (h10 : u 1 0 = 0) : u ^ 2 = 1 := by
   ext i j
@@ -61,7 +54,7 @@ private theorem diag_cube_root_of_upper [CharP F 2] {y : SL(2, F)} (hy : y 1 0 =
   rw [Matrix.det_fin_two, hy, mul_zero, sub_zero] at hdet
   have hy3 : y ^ 3 = 1 := by rw [← h3]; exact pow_orderOf_eq_one y
   have h1 : y 0 0 ^ 3 = 1 := by
-    rw [← (pow_upper_entries hy 3).2, hy3]
+    rw [← (pow_entries_of_lower_eq_zero hy 3).2, hy3]
     simp
   have h2 : y 0 0 ≠ 1 := by
     intro h
@@ -85,7 +78,7 @@ private theorem eq_one_of_conj_eq_one_sl2 [CharP F 2] {z : SL(2, F)}
       simpa [MulAut.conj_apply] using DFunLike.congr_fun h g
     calc g * z = (z * g * z⁻¹) * z := by rw [hg]
       _ = z * g := by group
-  rwa [sl2_center_eq_bot, Subgroup.mem_bot] at hz
+  rwa [ShultStronglyClosedTI.linearCover_sl_center_eq_bot, Subgroup.mem_bot] at hz
 
 end Entries
 
@@ -189,7 +182,7 @@ private theorem eq_one_of_fix_unitri (hn : n % 4 = 2) (hcard : Nat.card F = 2 ^ 
   rw [Matrix.det_fin_two, hM10, mul_zero, sub_zero] at hMdet
   have hM00 : M 0 0 = 1 := by
     have h1 : M 0 0 ^ 2 ^ a = 1 := by
-      rw [← (pow_upper_entries hM10 (2 ^ a)).2, hM2]
+      rw [← (pow_entries_of_lower_eq_zero hM10 (2 ^ a)).2, hM2]
       simp
     have hM0 : M 0 0 ≠ 0 := left_ne_zero_of_mul_eq_one hMdet
     have : Fintype F := Fintype.ofFinite F

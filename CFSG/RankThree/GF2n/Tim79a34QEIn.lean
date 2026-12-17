@@ -7,6 +7,7 @@ public import CFSG.RankThree.GF2n.Tim79a34PResidual
 public import CFSG.RankThree.GF2n.Tim79a34QESmith
 public import CFSG.RankThree.GF2n.Tim79a34QEOrder
 public import CFSG.RankThree.GF2n.Tim79a34SpOrder
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -57,7 +58,7 @@ theorem ntQEInStatement_holds : NTQEInStatement := by
   have hAmem : aG ∈ V ⊓ wOf V H := Subgroup.mem_inf.mpr ⟨haV, c8W_mem ψ a⟩
   have hAc : ∀ m ∈ M, ∀ x ∈ V ⊓ wOf V H, m * x * m⁻¹ = x := by
     intro m hm x hx
-    rcases l12_two_elt hA2 hAmem haG1 x hx with rfl | rfl
+    rcases OddStandard.Harada75.eq_one_or_eq_of_card_two hA2 hAmem haG1 x hx with rfl | rfl
     · group
     · have hmc : m ∈ Subgroup.centralizer ({aG} : Set G) := by
         rw [hcentM]

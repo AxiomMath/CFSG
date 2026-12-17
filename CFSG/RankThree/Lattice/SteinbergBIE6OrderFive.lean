@@ -107,14 +107,6 @@ theorem e6O5_det_basis : (toMat Tag.E6.rank e6O5Basis).det = 1 := by
   rw [det_toMat_eq_of_colAdds _ e6O5BasisOps (by decide +kernel) (by decide +kernel)]
   decide +kernel
 
-theorem charpoly_one_by_one' (c : ℤ) : (toMat 1 [[c]]).charpoly = X - C c := by
-  have h : toMat 1 [[c]] = Matrix.diagonal fun _ => c := by
-    ext i j
-    fin_cases i
-    fin_cases j
-    rfl
-  rw [h, Matrix.charpoly_diagonal, Fin.prod_univ_one]
-
 theorem e6O5Conj_blocks :
     lowerLeftZero 1 5 e6O5Conj = true ∧ ltopLeft 1 e6O5Conj = [[1]] ∧
       lbotRight 1 5 e6O5Conj = [[0, 0, 0, 0, 1], [1, 0, 0, 0, 0], [0, 1, 0, 0, 0],
@@ -128,7 +120,7 @@ theorem charpoly_e6O5W : e6O5W.charpoly = (X - 1) * (X ^ 5 - 1) := by
       (by rw [← toMat_lmul, e6O5Basis_mul_inv, toMat_lid]), e6O5Conj, toMat_lmul, toMat_lmul]
   obtain ⟨h₁, h₂, h₃⟩ := e6O5Conj_blocks
   have hb := charpoly_eq_mul_of_blocks (k := 1) (m := 5) e6O5Conj h₁
-  rw [h₂, h₃, charpoly_one_by_one', map_one] at hb
+  rw [h₂, h₃, CFSG.RankThree.Lattice.charpoly_toMat_one_by_one, map_one] at hb
   rw [e6O5W_eq, hc]
   refine Eq.trans (hb : (toMat Tag.E6.rank e6O5Conj).charpoly = _) (congrArg _ ?_)
   exact charpoly_eq_of_lists (cs := [-1, 0, 0, 0, 0, 1]) (by monicity!) (by compute_degree!)

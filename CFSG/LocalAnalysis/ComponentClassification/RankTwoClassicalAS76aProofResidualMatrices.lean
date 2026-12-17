@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentClassification.RankTwoClassicalAS76aProofSquareZero
+import CFSG.Mathlib.Algebra.Ring.Defs
 
 public section
 
@@ -180,10 +181,6 @@ end Two
 
 end Elements
 
-theorem one_add_mul_comm {R : Type*} [Ring R] {x y : R} (h : x * y = y * x) :
-    (1 + x) * (1 + y) = (1 + y) * (1 + x) :=
-  ((Commute.one_left (1 + y)).add_left ((Commute.one_right x).add_right h)).eq
-
 theorem exists_residual_elements {K : Type} [Field K] [CharP K 2] {n : ℕ} (hn : 5 ≤ n)
     (M : GL (Fin n) K)
     (hN : ((M : Matrix (Fin n) (Fin n) K) - 1) * ((M : Matrix (Fin n) (Fin n) K) - 1) = 0)
@@ -196,9 +193,10 @@ theorem exists_residual_elements {K : Type} [Field K] [CharP K 2] {n : ℕ} (hn 
       (u 0 * v 0) ^ 2 * (u 1 * v 1) ^ 2 = M := by
   classical
   set Nl := Matrix.toLin' ((M : Matrix (Fin n) (Fin n) K) - 1) with hNl
-  have hNl2 : Nl ∘ₗ Nl = 0 := by rw [hNl, ← Matrix.toLin'_mul, hN, map_zero]
+  have hNl2 : Nl ∘ₗ Nl = 0 := by rw [hNl, Matrix.toLin'_apply', ← Matrix.mulVecLin_mul, hN, Matrix.mulVecLin_zero]
   have hrank : finrank K (LinearMap.range Nl) = 2 := by
-    rw [← hr, Matrix.rank, hNl, Matrix.toLin'_apply']
+    rw [← hr, hNl, Matrix.toLin'_apply']
+    exact Matrix.finrank_range_mulVecLin _
   obtain ⟨r, b, hb1, hb2⟩ := exists_basis_sq_eq_zero Nl hNl2
   generalize hℓdef : finrank K (LinearMap.range Nl) = ℓ at b hb1 hb2
   rw [hrank] at hℓdef
@@ -209,8 +207,8 @@ theorem exists_residual_elements {K : Type} [Field K] [CharP K 2] {n : ℕ} (hn 
   set j₀ : Fin r := ⟨0, by omega⟩
   let ψ := Matrix.GeneralLinearGroup.toLin (n := Fin n) (R := K)
   have hM : ((ψ M : (Module.End K (Fin n → K))ˣ) : Module.End K (Fin n → K)) = 1 + Nl := by
-    rw [Matrix.GeneralLinearGroup.coe_toLin, hNl, map_sub, Matrix.toLin'_apply',
-      Matrix.toLin'_one, ← Module.End.one_eq_id, add_sub_cancel]
+    rw [Matrix.GeneralLinearGroup.coe_toLin, hNl, map_sub, Matrix.toLin'_apply', Matrix.toLin'_apply',
+      Matrix.mulVecLin_one, ← Module.End.one_eq_id, add_sub_cancel]
   let u' : Fin 2 → (Module.End K (Fin n → K))ˣ := fun k =>
     Units.ofPowEqOne _ 2 (resU_sq b j₀ k) two_ne_zero
   let v' : Fin 2 → (Module.End K (Fin n → K))ˣ := fun k =>

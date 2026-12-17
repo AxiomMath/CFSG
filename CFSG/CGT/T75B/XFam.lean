@@ -21,7 +21,7 @@ theorem comm_conj_of_involution {N : Subgroup G} (hN : IsElemAbelian 2 N) {x : G
     intro m hm
     have h1 : m * (x * m⁻¹ * x⁻¹) ∈ N := N.mul_mem hm (hxN _ (N.inv_mem hm))
     refine ⟨h1, ?_⟩
-    have hsq : (m * (x * m⁻¹ * x⁻¹)) * (m * (x * m⁻¹ * x⁻¹)) = 1 := elemAbelian_mul_self hN h1
+    have hsq : (m * (x * m⁻¹ * x⁻¹)) * (m * (x * m⁻¹ * x⁻¹)) = 1 := Sporadic.Co2Heavy.mul_self_of_isElemAbelian hN h1
     have hinv : (m * (x * m⁻¹ * x⁻¹))⁻¹ = m * (x * m⁻¹ * x⁻¹) := inv_eq_of_mul_eq_one_right hsq
     have e : x * (m * (x * m⁻¹ * x⁻¹)) * x⁻¹ = (m * (x * m⁻¹ * x⁻¹))⁻¹ := by
       have e1 : x * (m * (x * m⁻¹ * x⁻¹)) * x⁻¹ = (x * m * x⁻¹) * ((x * x) * m⁻¹ * (x * x)⁻¹) := by
@@ -83,7 +83,7 @@ theorem _root_.CFSG.CGT.Timmesfeld75.Sec4Hyp.exists_big_F
   have hTab : IsElemAbelian 2 T := h.pair.wc.1
   obtain ⟨g, hg⟩ := hTx
   have hTxWC : IsWC Tx := hg ▸ h.pair.wc.conj g
-  have hxx : x * x = 1 := elemAbelian_mul_self hTxWC.1 hxTx
+  have hxx : x * x = 1 := Sporadic.Co2Heavy.mul_self_of_isElemAbelian hTxWC.1 hxTx
   have hx1 : x ≠ 1 := fun h1 => hxnT (h1 ▸ T.one_mem)
   have hTxne : Tx ≠ T := fun h' => hxnT (h' ▸ hxTx)
   have hNT : N ≤ Subgroup.normalizer (T : Set G) := sec4N_le_normalizer_left
@@ -144,9 +144,9 @@ theorem _root_.CFSG.CGT.Timmesfeld75.Sec4Hyp.exists_big_F
     have := conj_mem_conjSubgroup x hv
     rwa [conjSubgroup_normIn_eq_of_mem_normalizer hx₁ hxT] at this
   obtain ⟨u₀, hu₀L, hu₀1, hxu₀⟩ := exists_ne_one_mem_centralizer_of_involution
-    (isElemAbelian_of_le hTab (normIn_le T T₁)) h.sec3.cfg.ne hxx hxL
+    (Quasithin.S153D.isElemAbelian_mono_152 hTab (normIn_le T T₁)) h.sec3.cfg.ne hxx hxL
   obtain ⟨u₁, hu₁L, hu₁1, hxu₁⟩ := exists_ne_one_mem_centralizer_of_involution
-    (isElemAbelian_of_le h.isWC₁.1 (normIn_le T₁ T)) h.sec3.cfg.ne₁ hxx hxL₁
+    (Quasithin.S153D.isElemAbelian_mono_152 h.isWC₁.1 (normIn_le T₁ T)) h.sec3.cfg.ne₁ hxx hxL₁
   have hu₀N : u₀ ∈ N := normIn_le_sec4N_left hu₀L
   have hu₁N : u₁ ∈ N := normIn_le_sec4N_mid hu₁L
   have hne : ∀ A ∈ S, famFS S A ≠ ⊥ := by
@@ -180,7 +180,7 @@ theorem _root_.CFSG.CGT.Timmesfeld75.Sec4Hyp.exists_big_F
   refine ⟨famFS S Tx, famFS_le hTxS, ?_, fun f hf =>
     ⟨mem_normalizer_of_mem_famFS hf hTS, mem_normalizer_of_mem_famFS hf hT₁S⟩, ?_⟩
   ·
-    have hsq := card_le_sq_centralizer (isElemAbelian_of_le hTab (normIn_le T T₁)) hxx hxL
+    have hsq := card_le_sq_centralizer (Quasithin.S153D.isElemAbelian_mono_152 hTab (normIn_le T T₁)) hxx hxL
     have hC4 : 4 ≤ Nat.card ↥(normIn T T₁ ⊓ Subgroup.centralizer ({x} : Set G)) := by
       by_contra hlt
       have h3 : Nat.card ↥(normIn T T₁ ⊓ Subgroup.centralizer ({x} : Set G)) ≤ 3 := by omega
@@ -201,8 +201,8 @@ theorem _root_.CFSG.CGT.Timmesfeld75.Sec4Hyp.exists_big_F
       (le_iSup₂ (f := fun M (_ : M ∈ S) => M) Tx hTxS) hy
     have hcard : Nat.card ↥(Q ⊓ Tx) = Nat.card ↥(Q ⊓ T) := by
       have e : Q ⊓ Tx = conjSubgroup y (Q ⊓ T) := by
-        rw [conjSubgroup_inf, hQn y hyR, ← hy']
-      rw [e, card_conjSubgroup]
+        rw [RankThree.GF2n.conjSubgroup_inf, hQn y hyR, ← hy']
+      rw [e, RankThree.GF2n.Stroth80.natCard_conjSubgroup]
     calc 4 ≤ Nat.card ↥(normIn T T₁ ⊓ Subgroup.centralizer ({x} : Set G)) := hC4
       _ ≤ Nat.card ↥(famFS S T) := Subgroup.card_le_of_le hCle
       _ = Nat.card ↥(Q ⊓ T) := by rw [hfam T hTS]

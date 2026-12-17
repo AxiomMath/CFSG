@@ -34,8 +34,8 @@ theorem simpleStmt_of_orth_plus_model (hL : OrthPlusLeviOb) (hC : OrthPlusCentOb
     have : IsSimpleGroup (spinGroup (quadPlus n F) ⧸ Subgroup.center (spinGroup (quadPlus n F))) :=
       hq.2.1
     exact eY.isSimpleGroup
-  have hqY : CFSG.IsQuasisimple Y := isQuasisimple_of_mulEquiv eY.symm hqQ
-  have hZ : Subgroup.center Y = ⊥ := center_eq_bot_of_quasisimple_simple hqY
+  have hqY : CFSG.IsQuasisimple Y := LocalCores.isQuasisimple_of_mulEquiv eY.symm hqQ
+  have hZ : Subgroup.center Y = ⊥ := EvenSporadicStandard.Induction.center_eq_bot_of_simple_isQuasisimple_row hqY
   have : Finite (spinGroup (quadPlus n F)) :=
     CFSG.LieType.Steinberg.finite_spinGroup_of_ker _ (coe_ker_spinMatrix_quadPlus)
   have hb := borelQuotient_spinPlus hn e

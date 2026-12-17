@@ -35,7 +35,7 @@ theorem gen49q_exists_sylow [Fact p.Prime] (hG : Gen5Global G) (hl : Gen5Local G
     have hlt : R''.subgroupOf R' < ⊤ :=
       lt_top_iff_ne_top.mpr fun htop => hnle (Subgroup.subgroupOf_eq_top.mp htop)
     have : Group.IsNilpotent ↥R' := hR'H.isPGroup.isNilpotent
-    obtain ⟨n, hn, hnB⟩ := IsConcreteLE.exists_of_lt
+    obtain ⟨n, hn, hnB⟩ := exists_mem_notMem_of_lt
       (Group.normalizerCondition_of_isNilpotent _ hlt)
     rw [← Subgroup.subgroupOf_normalizer_eq hR''R'] at hn
     have hnM : (n : G) ∈ M := normalizer_le_of_le_of_two_le_pRank hG.setting hG.u0 hl.sigma
@@ -45,7 +45,7 @@ theorem gen49q_exists_sylow [Fact p.Prime] (hG : Gen5Global G) (hl : Gen5Local G
     have hQR' : R'' ⊔ zpowers (n : G) ≤ R' := sup_le hR''R' (zpowers_le.mpr n.2)
     have hQ : R'' ⊔ zpowers (n : G) = R'' :=
       hR''A.eq_of_le le_sup_left hQA (hR'H.isPGroup.to_le hQR')
-    exact hnB (hQ ▸ mem_sup_right (mem_zpowers (n : G)))
+    exact hnB (hQ ▸ Subgroup.mem_sup_right (mem_zpowers (n : G)))
   exact hR'R''.trans hR''M
 
 end CFSG.LocalAnalysis.RankThreeTheoremC

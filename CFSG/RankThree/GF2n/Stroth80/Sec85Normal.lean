@@ -10,8 +10,7 @@ public section
 namespace CFSG.RankThree.GF2n.Stroth80
 
 open CFSG CFSG.CGT.Timmesfeld75 CFSG.Open CFSG.Assembly.LowTwoRank
-open CFSG.RankThree.GroupTheory.SteinbergBY
-  (isPGroup_inSubgroup_pCore le_inSubgroup_pCore le_normalizer_inSubgroup_pCore mem_normalizer_inf)
+open CFSG.RankThree.GroupTheory.SteinbergBY (le_inSubgroup_pCore)
 open scoped commutatorElement Matrix
 
 variable {G : Type} [Group G] [Finite G] {M Q Z B : Subgroup G}
@@ -63,9 +62,9 @@ theorem mem_CN_conj_of_normalizes (hc : Ctx M Q Z B) {t g x : G} (hgM : g ∈ M)
     (hx : x ∈ hc.CN t) : g * x * g⁻¹ ∈ hc.CN t := by
   obtain ⟨hxR, hxV⟩ := Ctx.mem_CN.mp hx
   refine Ctx.mem_CN.mpr ⟨?_, fun v hv => ?_⟩
-  · exact ((Subgroup.mem_normalizer_iff.mp (conjSubgroup_eq_self_iff.mp hR) x).mp hxR)
+  · exact ((Subgroup.mem_normalizer_iff.mp (LargeExtraspecial.S9.TIX.conjSubgroup_eq_self_iff.mp hR) x).mp hxR)
   · have hgv : g⁻¹ * v * g ∈ Vt M (LB M Q B) B Z t := by
-      have h := (Subgroup.mem_normalizer_iff.mp (conjSubgroup_eq_self_iff.mp hV)
+      have h := (Subgroup.mem_normalizer_iff.mp (LargeExtraspecial.S9.TIX.conjSubgroup_eq_self_iff.mp hV)
         (g⁻¹ * v * g)).mpr (by simpa [mul_assoc] using hv)
       exact h
     have h1 := hxV _ hgv
@@ -79,7 +78,7 @@ theorem conjSubgroup_CN_eq (hc : Ctx M Q Z B) {t g : G} (hgM : g ∈ M)
     (hR : conjSubgroup g (Rt M (LB M Q B) t) = Rt M (LB M Q B) t)
     (hV : conjSubgroup g (Vt M (LB M Q B) B Z t) = Vt M (LB M Q B) B Z t) :
     conjSubgroup g (hc.CN t) = hc.CN t := by
-  refine Subgroup.eq_of_le_of_card_ge (fun y hy => ?_) (by rw [card_conjSubgroup])
+  refine Subgroup.eq_of_le_of_card_ge (fun y hy => ?_) (by rw [natCard_conjSubgroup])
   have hy' := (mem_conjSubgroup).mp hy
   have := mem_CN_conj_of_normalizes hc hgM hR hV hy'
   simpa [mul_assoc] using this
@@ -98,7 +97,7 @@ theorem step85CNNormal_of_zt (hZt : Sec8ZtStatement) (h51 : Stroth51Statement)
   have hCN2 : IsPGroup 2 ↥(hc.CN t) := by
     have h := hNt G M Q Z B hc n h5.width h5.n_gt h5.noA2 h5.gen t h5.mem h5.notQ
     rw [← h]
-    exact isPGroup_inSubgroup_pCore 2 _
+    exact LocalAnalysis.GorensteinLyons.isPGroup_inSubgroup_pCore 2 _
   set π := QuotientGroup.mk' (Q.subgroupOf M) with hπ
   have hbar2 : IsPGroup 2 ↥(bar M Q (hc.CN t)) := by
     have h1 : IsPGroup 2 ↥((hc.CN t).subgroupOf M) := hCN2.comap_subtype
@@ -133,14 +132,14 @@ theorem sec85First_a (hZt : Sec8ZtStatement) (h51 : Stroth51Statement)
   have hρK : ρ ∈ NormH0 M Z Z0 := hRK hρ
   obtain ⟨hxR, -⟩ := sec8_normalizes_of_zt hZt h51 hA hc hs hZ0 hxK
   have hxρR : x * ρ * x⁻¹ ∈ Rt M (LB M Q B) t :=
-    (Subgroup.mem_normalizer_iff.mp (conjSubgroup_eq_self_iff.mp hxR) ρ).mp hρ
+    (Subgroup.mem_normalizer_iff.mp (LargeExtraspecial.S9.TIX.conjSubgroup_eq_self_iff.mp hxR) ρ).mp hρ
   have hcommR : ⁅x, ρ⁆ ∈ Rt M (LB M Q B) t := by
     have e : ⁅x, ρ⁆ = (x * ρ * x⁻¹) * ρ⁻¹ := by simp only [commutatorElement_def]
     rw [e]
     exact (Rt M (LB M Q B) t).mul_mem hxρR ((Rt M (LB M Q B) t).inv_mem hρ)
   have hcommO : ⁅x, ρ⁆ ∈ inSubgroup (pCore 2) (NormH0 M Z Z0) := by
     have h1 : ρ * x⁻¹ * ρ⁻¹ ∈ inSubgroup (pCore 2) (NormH0 M Z Z0) :=
-      (Subgroup.mem_normalizer_iff.mp (le_normalizer_inSubgroup_pCore 2 _ hρK) x⁻¹).mp
+      (Subgroup.mem_normalizer_iff.mp (LocalAnalysis.GorensteinLyons.le_normalizer_inSubgroup_pCore 2 _ hρK) x⁻¹).mp
         ((inSubgroup (pCore 2) (NormH0 M Z Z0)).inv_mem hx)
     have e : ⁅x, ρ⁆ = x * (ρ * x⁻¹ * ρ⁻¹) := by
       simp only [commutatorElement_def]
@@ -149,8 +148,8 @@ theorem sec85First_a (hZt : Sec8ZtStatement) (h51 : Stroth51Statement)
     exact (inSubgroup (pCore 2) (NormH0 M Z Z0)).mul_mem hx h1
   have hP : (inSubgroup (pCore 2) (NormH0 M Z Z0) ⊓ Rt M (LB M Q B) t) ≤
       inSubgroup (pCore 2) (Rt M (LB M Q B) t) := by
-    exact le_inSubgroup_pCore (isPGroup_inSubgroup_pCore 2 (NormH0 M Z Z0)).to_inf_left inf_le_right
-      fun r hr => mem_normalizer_inf (le_normalizer_inSubgroup_pCore 2 _ (hRK hr))
+    exact le_inSubgroup_pCore (LocalAnalysis.GorensteinLyons.isPGroup_inSubgroup_pCore 2 (NormH0 M Z Z0)).to_inf_left inf_le_right
+      fun r hr => ABGLocalTools.mem_normalizer_inf (LocalAnalysis.GorensteinLyons.le_normalizer_inSubgroup_pCore 2 _ (hRK hr))
         (Subgroup.le_normalizer hr)
   have hNt' := hNt G M Q Z B hc n h5.width h5.n_gt h5.noA2 h5.gen t h5.mem h5.notQ
   have h2 : ⁅x, ρ⁆ ∈ Nt M (LB M Q B) t := hP (Subgroup.mem_inf.mpr ⟨hcommO, hcommR⟩)
@@ -163,5 +162,22 @@ theorem step85First_of_parts (hZt : Sec8ZtStatement) (h51 : Stroth51Statement)
   have ha : ∀ ρ ∈ Rt M (LB M Q B) t, ⁅x, ρ⁆ ∈ hc.CN t := fun ρ hρ =>
     sec85First_a hZt h51 hA hNt hc hs hZ0 hx hρ
   exact ⟨ha, hFV G M Q Z B hc n t hs r hr Z0 hZ0 x hx ha⟩
+
+end CFSG.RankThree.GF2n.Stroth80
+
+end
+
+namespace CFSG.RankThree.GF2n.Stroth80
+open CFSG
+open CFSG.CGT.Timmesfeld75
+open scoped commutatorElement Matrix
+variable {G : Type} [Group G] [Finite G] {M : Subgroup G} {Q : Subgroup G} {Z : Subgroup G} {B : Subgroup G}
+
+public theorem sec715_CN_conj (hc : Ctx M Q Z B) {t : G} (ht : t ∈ LB M Q B) :
+    ∀ g ∈ Rt M (LB M Q B) t, ∀ y ∈ hc.CN t, g * y * g⁻¹ ∈ hc.CN t := by
+  intro g hg y hy
+  refine mem_CN_conj_of_normalizes hc (hc.Rt_le_M t hg) ?_ ?_ hy
+  · exact LargeExtraspecial.S9.TIX.conjSubgroup_eq_self_iff.mpr (Subgroup.le_normalizer hg)
+  · exact LargeExtraspecial.S9.TIX.conjSubgroup_eq_self_iff.mpr (hc.Rt_normalizes_Vt ht hg)
 
 end CFSG.RankThree.GF2n.Stroth80

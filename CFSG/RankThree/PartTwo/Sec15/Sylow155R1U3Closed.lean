@@ -28,7 +28,7 @@ theorem res1ZExclLeN_su3_a7_of_316
         Sec4.Sporadic.rank3II_4_15 Sec14.Ronan148M.concl142S14_holds
         Sec14.Ronan148M.concl143S14_holds Proof148FourK.item146S14_holds
         Sec14.Ronan149.item1444S14_holds Sec14.Ronan149.item145BotS14_holds
-        (item148HJS14_of_wired Sec14.Ronan148M.item148S14_holds) KFacts.kpSz hR (Or.inl hq)
+        (item148HJS14_of_wired CFSG.RankThree.PartTwo.Sec14.Ronan148M.item148S14_of_frontier) KFacts.kpSz hR (Or.inl hq)
   have hn : ∀ (G : Type) [Group G] [Finite G] (A : Subgroup G) (c : G)
       (L X K Y M T P' : Subgroup G) (Yc : Subgroup (Res1Q A L)) (z : G),
       Res1Tau (fun X _ => Nonempty (X ≃* alternatingGroup (Fin 7))) Res1OpenSU3Type A c L
@@ -69,7 +69,7 @@ theorem res1ZExclLeN_su3_m22_of_316
         Sec4.Sporadic.rank3II_4_15 Sec14.Ronan148M.concl142S14_holds
         Sec14.Ronan148M.concl143S14_holds Proof148FourK.item146S14_holds
         Sec14.Ronan149.item1444S14_holds Sec14.Ronan149.item145BotS14_holds
-        (item148HJS14_of_wired Sec14.Ronan148M.item148S14_holds) KFacts.kpSz hR (Or.inr hq)
+        (item148HJS14_of_wired CFSG.RankThree.PartTwo.Sec14.Ronan148M.item148S14_of_frontier) KFacts.kpSz hR (Or.inr hq)
   have hn : ∀ (G : Type) [Group G] [Finite G] (A : Subgroup G) (c : G)
       (L X K Y M T P' : Subgroup G) (Yc : Subgroup (Res1Q A L)) (z : G),
       Res1Tau (fun X _ => Nonempty (X ≃* CFSG.Blueprint.NativeSporadic.M22)) Res1OpenSU3Type A c L

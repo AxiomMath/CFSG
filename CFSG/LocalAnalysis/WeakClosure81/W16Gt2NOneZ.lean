@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.WeakClosure81.W16Gt2NOneLin
 public import CFSG.LocalAnalysis.WeakClosure81.W16Gt2NOneImg
 public import CFSG.LocalAnalysis.WeakClosure81.W16Gt2NOneGen
+import CFSG.Shared.GroupTheory.ElementaryAbelianTransport_2
 
 public section
 
@@ -24,7 +25,7 @@ omit [Finite G] in
 private theorem le_normalizer_inf_centralizer_I :
     H ≤ Subgroup.normalizer
       ((H ⊓ centralizer (conjClosure (U ⊔ V₀) H : Set G) : Subgroup G) : Set G) := fun _h hh =>
-  mem_normalizer_inf_centralizer_wc16 (Subgroup.le_normalizer hh)
+  mem_N_CLE (Subgroup.le_normalizer hh)
     (le_normalizer_conjClosure (U ⊔ V₀) H hh)
 
 omit [Finite G] in
@@ -173,7 +174,7 @@ theorem mem_centralizer_sup_of_comm_mem (h1 : W16One G) (h5 : W16Five G) (h15 : 
     rw [c.cex.hyp.normalizer₀]
     exact hzM
   refine NOne.mem_centralizer_of_conj_eq_complements (A₁ := U) (A₂ := V₀)
-    (B2F.isElemAbelian_mono (sup_le c.cex.le c.cex.hyp.h6.le) c.cex.hyp.h6.elemAbelian)
+    (Fan86.Sigma3.elem_mono (sup_le c.cex.le c.cex.hyp.h6.le) c.cex.hyp.h6.elemAbelian)
     c.cex.ne_bot c.cex.hyp.ne_bot c.cex.inf_eq_bot hzN hzNV₀ ?_
   intro D hDle hDinf hDsup
   obtain ⟨b, hb, hbD⟩ := exists_mem_inf_conj_eq h1 hS c hn hDle hDinf hDsup
@@ -300,7 +301,7 @@ theorem eq_zero_of_apply_eq (h1 : W16One G) (h5 : W16Five G) (h15 : W16Fifteen G
   have htw : t w = w := by
     obtain ⟨v₁, hv₁, hρv₁⟩ := Mo.mem_img.1 ht
     have hcomm : (v₁ : G) * e = e * (v₁ : G) :=
-      B2F.isElemAbelian_comm c.cex.hyp.h6.elemAbelian hv₁ (c.cex.hyp.h6.le heV₀)
+      RankThreeTheoremC.parity_comm c.cex.hyp.h6.elemAbelian hv₁ (c.cex.hyp.h6.le heV₀)
     rw [← hew, ← hρv₁, Mo.ρ_ι v₁ e heI]
     rw [show (v₁ : G) * e * (v₁ : G)⁻¹ = e by rw [hcomm]; group]
   have ht'w : t' w = w := by

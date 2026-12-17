@@ -4,6 +4,7 @@ public import CFSG.Quasithin.Background.C124L2MP
 public import CFSG.Quasithin.Background.C124B2102
 import CFSG.GroupTheory.PCore.OpenTransport
 public import CFSG.Quasithin.Background.C1GNBlockLemmas
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
 
 set_option linter.unusedSectionVars false
 
@@ -76,7 +77,7 @@ theorem hYN : Y ≤ Subgroup.normalizer (V : Set G) := s.Y_le.trans s.hVN
 theorem hR₂N : R₂ X R Y ≤ Subgroup.normalizer (V : Set G) := s.R₂_le_X.trans s.hVN
 
 theorem thompsonJ_R₂ : thompsonJ (R₂ X R Y) = thompsonJ R :=
-  B6.thompsonJ_eq_of_le ((B6.thompsonJ_le_baum R).trans s.S_le_R₂) s.R₂_le_R
+  GammaExtra.thompsonJ_eq_of_le ((C5.thompsonJ_le_baum' R).trans s.S_le_R₂) s.R₂_le_R
 
 theorem baum_R₂ : baum (R₂ X R Y) = baum R := by
   ext x
@@ -90,7 +91,7 @@ theorem R₂_inf_Y : R₂ X R Y ⊓ Y = R ⊓ Y :=
   le_antisymm (inf_le_inf_right Y s.R₂_le_R) (le_inf s.RY_le_R₂ inf_le_right)
 
 theorem sylow_R₂ : IsSylowTwoOf (R₂ X R Y) (Y ⊔ R₂ X R Y) := by
-  refine isSylowTwoOf_sup_of_normalizing s.R₂_le_normalizer s.R₂_pGroup ?_
+  refine S151S4.sylow_sup_of_normalizes s.R₂_le_normalizer s.R₂_pGroup ?_
   rw [s.R₂_inf_Y]
   exact s.RY_syl
 
@@ -98,7 +99,7 @@ theorem Y_inf_C_le_R₂ : Y ⊓ Subgroup.centralizer (V : Set G) ≤ R₂ X R Y 
   s.Y_C.trans s.Q_le_R₂
 
 theorem autI_Q : autI hV (pCoreOf 2 X) = ⊥ :=
-  autI_eq_bot_of_le_centralizer hV (pCoreOf_le_centralizer s.red)
+  autI_eq_bot_of_le_centralizer hV (H13.U3.pCoreOf_le_centralizer_of_reduced s.red)
 
 theorem autI_R₂_le : autI hV (R₂ X R Y) ≤ autI hV Y := by
   have hQ := s.Q_le_X.trans s.hVN
@@ -128,7 +129,7 @@ theorem red_P₁ (F : Type) [Field F] [Finite F] (hF : Nat.card F = 4)
   have hchar : CharP F 2 :=
     CFSG.LocalAnalysis.ComponentInitial.finite_field_prime_power_characteristic
       Nat.prime_two (by norm_num) hF4
-  have hsimple : IsSimpleGroup SL(2, F) := C126.Nat.isSimpleGroup_sl2 (by omega)
+  have hsimple : IsSimpleGroup SL(2, F) := isSimpleGroup_SL_two_of_charTwo (by omega)
   have hsY : IsSimpleGroup ↥(autI hV Y) := e.isSimpleGroup
   have hPN : Y ⊔ R₂ X R Y ≤ Subgroup.normalizer (V : Set G) := sup_le s.hYN s.hR₂N
   have hDY : autI hV D ≤ autI hV Y := s.autI_P₁ ▸ autI_mono hV hDP

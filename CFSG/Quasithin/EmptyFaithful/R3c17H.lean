@@ -31,6 +31,7 @@ public import CFSG.LocalAnalysis.QuasithinUnique.K1.ExceptionalCat
 public import TauCeti.LinearAlgebra.Dimension.IsQuadraticExtension
 public import TauCeti.LinearAlgebra.QuadraticForm.OrthogonalBasis
 public import TauCeti.LinearAlgebra.QuadraticForm.OrthogonalGroup.LowRank
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -74,7 +75,7 @@ theorem centralScalar_g2
       Subgroup.normalizer ((V.map ψ : Subgroup (ModGL Tag.G2 K)) : Set (ModGL Tag.G2 K)) := by
     rw [← hTU]
     rintro _ ⟨t, ht, rfl⟩
-    exact mem_normalizer_map_of_mem ψ (hTV ht)
+    exact map_mem_normalizer ψ (hTV ht)
   have hMne : adjointGroup Tag.G2 K ⊓
       Subgroup.normalizer ((V.map ψ : Subgroup (ModGL Tag.G2 K)) : Set (ModGL Tag.G2 K)) ≠
       adjointGroup Tag.G2 K := by
@@ -110,7 +111,7 @@ theorem centralScalar_g2
     omega
   have hyM : ψ y ∈ adjointGroup Tag.G2 K ⊓
       Subgroup.normalizer ((V.map ψ : Subgroup (ModGL Tag.G2 K)) : Set (ModGL Tag.G2 K)) :=
-    ⟨hψC y, mem_normalizer_map_of_mem ψ hyV⟩
+    ⟨hψC y, map_mem_normalizer ψ hyV⟩
   have hk' : (ψ y) ^ (3 ^ k) = 1 := by rw [← map_pow, hk, map_one]
   have hyn' : ¬ ∀ v ∈ V.map ψ, ψ y * v = v * ψ y := by
     intro h
@@ -129,7 +130,7 @@ theorem centralScalar_g2
     rw [map_mul, map_mul]
     exact ha (ψ t) (hTU ▸ Subgroup.mem_map_of_mem ψ ht) (ψ v) (Subgroup.mem_map_of_mem ψ hv)
   · intro g hg z hzT hzc hz1 hgz v hv
-    obtain ⟨l, hl⟩ := hb (ψ g) ⟨hψC g, mem_normalizer_map_of_mem ψ hg⟩
+    obtain ⟨l, hl⟩ := hb (ψ g) ⟨hψC g, map_mem_normalizer ψ hg⟩
     have hzU : ψ z ∈ posUnipotent Tag.G2 K := hTU ▸ Subgroup.mem_map_of_mem ψ hzT
     obtain ⟨c, hc⟩ := g2_center_xc hK4 hzU (fun q hq => by
       rw [← hTU] at hq

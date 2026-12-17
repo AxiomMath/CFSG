@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Quasithin.EmptyFaithful.S153QPA1
+import CFSG.Mathlib.Algebra.Field.MinimalAxioms
 
 public section
 
@@ -78,17 +79,15 @@ theorem torus12_mem (a : Fˣ) : torus12 a ∈ upperTriangular 3 F := by
 variable (h2 : (2 : F) = 0)
 include h2
 
-theorem neg_one_eq_one : (-1 : F) = 1 := by linear_combination -h2
-
 @[expose] noncomputable def swap01 : SpecialLinearGroup (Fin 3) F :=
   ⟨!![0, 1, 0; 1, 0, 0; 0, 0, 1], by
     rw [Matrix.det_fin_three]
-    simp [neg_one_eq_one h2]⟩
+    simp [neg_one_eq_one_of_two h2]⟩
 
 @[expose] noncomputable def swap12 : SpecialLinearGroup (Fin 3) F :=
   ⟨!![1, 0, 0; 0, 0, 1; 0, 1, 0], by
     rw [Matrix.det_fin_three]
-    simp [neg_one_eq_one h2]⟩
+    simp [neg_one_eq_one_of_two h2]⟩
 
 theorem swap01_mul_self : swap01 h2 * swap01 h2 = 1 := by
   apply Subtype.ext

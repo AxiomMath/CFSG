@@ -31,11 +31,6 @@ theorem dual_c5_lt : ∀ a ∈ c5, a < 2 ^ 10 := by
 theorem dual_koArr_zero : koArr ((0 : Fin 16) : ℕ) = idArr := by
   decide +kernel
 
-theorem dual_koPerm_zero : koPerm 0 = 1 := by
-  have h1 : HasArr (koPerm 0) (koArr ((0 : Fin 16) : ℕ)) := hasArr_permOfArr (koArr_ok 0).1
-  rw [dual_koArr_zero] at h1
-  exact perm_eq_of_hasArr h1 hasArr_one
-
 theorem dual_mem_mog22plus {k : P24} (hk : k ∈ fixO) : k ∈ mog22plus := by
   obtain ⟨t, rfl⟩ := (mem_fixO_iff k).1 hk
   exact mog22_le_mog22plus (koPerm_mem_mog22 t)
@@ -173,7 +168,7 @@ theorem dual_P5 {k : P24} (hk : k ∈ fixO) (hk1 : k ≠ 1) : ∃ x ∈ V5, dual
   obtain ⟨t, rfl⟩ := (mem_fixO_iff k).1 hk
   have ht : t ≠ 0 := by
     rintro rfl
-    exact hk1 dual_koPerm_zero
+    exact hk1 CFSG.Quasithin.H.Mathieu.H16Pf.koPerm_zero
   obtain ⟨m, hm, hmne⟩ := dual_check_faithful t ht
   have hlt : m < 2 ^ 10 := combos_lt dual_c5_lt m hm
   have hne : toW 10 (actC10 (koArr t) m) ≠ toW 10 m := fun h =>

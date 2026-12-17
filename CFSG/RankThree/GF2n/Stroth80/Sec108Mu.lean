@@ -39,7 +39,7 @@ private theorem piM_mem_normalizer_bar_root_iff [(Q.subgroupOf M).Normal]
       exact (Subgroup.mem_normalizer_iff.mp hx _).mp hzbar
     exact (HS6.piM_mem_bar_iff (le_sup_right : Q ≤ Y ⊔ Q)
       (M.mul_mem (M.mul_mem hgM hzM) (M.inv_mem hgM))).mp
-      (HS6.bar_mono (le_sup_left : Y ≤ Y ⊔ Q) h1)
+      (Smith23E1.B8.bar_mono_le (le_sup_left : Y ≤ Y ⊔ Q) h1)
   · intro hgYQ
     refine Subgroup.mem_normalizer_fintype fun z hz => ?_
     obtain ⟨y, hy, hyM, rfl⟩ := (HS6.mem_bar z).mp hz
@@ -59,7 +59,7 @@ theorem Sec108Data.normalizer_bar_root_le [(Q.subgroupOf M).Normal] (D : Sec108D
   have hgYQ := (piM_mem_normalizer_bar_root_iff D hgM).mp hx
   have hgRt : g ∈ Subgroup.normalizer (Rt M (LB M Q B) t : Set G) :=
     (D.mem_normalizer_root_iff_Rt hgM).mp hgYQ
-  exact HS6.piM_mem_normalizer hc.hyp.Q_normal.1 hgM (conjSubgroup_eq_self_iff.mpr hgRt)
+  exact HS6.piM_mem_normalizer hc.hyp.Q_normal.1 hgM (LargeExtraspecial.S9.TIX.conjSubgroup_eq_self_iff.mpr hgRt)
 
 theorem Sec108Data.normalizer_bar_inf_le [(Q.subgroupOf M).Normal] (D : Sec108Data hc t Y) :
     Subgroup.normalizer ((bar M Q (LB M Q B) ⊓ bar M Q (hc.CN t) : Subgroup (Mbar M Q)) :
@@ -75,7 +75,7 @@ theorem Sec108Data.normalizer_bar_inf_le [(Q.subgroupOf M).Normal] (D : Sec108Da
     exact hx
   rw [HS6.piM_of_mem hgM] at hx'
   have hgK : g ∈ Subgroup.normalizer ((LB M Q B ⊓ hc.CN t : Subgroup G) : Set G) :=
-    mem_normalizer_of_mk_mem_normalizer_bar hQK hKM ⟨g, hgM⟩ hx'
+    mem_normalizer_of_mk_mem_normalizer hQK hKM ⟨g, hgM⟩ hx'
   have hgV : g ∈ Subgroup.normalizer (Vt M (LB M Q B) B Z t : Set G) := by
     refine Subgroup.mem_normalizer_fintype fun v hv => ?_
     have hvQ : v ∈ Q := hc.Vt_le_Q t hv
@@ -168,11 +168,6 @@ private theorem crossMatrix_transpose_self {K : Type} [Field K] [CharP K 2]
   ext i j
   fin_cases i <;> fin_cases j <;>
     simp [CFSG.LinearAlgebra.crossMatrix, CharTwo.neg_eq]
-
-private theorem crossMatrix_diag {K : Type} [Field K] (a : Fin 3 → K) :
-    ∀ i, CFSG.LinearAlgebra.crossMatrix a i i = 0 := by
-  intro i
-  fin_cases i <;> simp [CFSG.LinearAlgebra.crossMatrix]
 
 omit [(Q.subgroupOf M).Normal] in
 private theorem Sec108Data.muVec_eq_zero_iff_phiMat (n : ↥(hc.CN t)) :

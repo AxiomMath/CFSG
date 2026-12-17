@@ -63,7 +63,7 @@ lemma char_indLin_eq_char_coindLin
     (H : Subgroup G) (ψ : H →* kˣ) :
     (FDRep.indLin H ψ).character =
       (FDRep.coindLin H ψ).character := by
-  exact FDRep.char_eq_of_iso
+  exact char_iso
     (FDRep.indLinCoindLinIso H ψ)
 
 open Classical in

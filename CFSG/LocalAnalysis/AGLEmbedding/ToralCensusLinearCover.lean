@@ -4,6 +4,9 @@ public import CFSG.LocalAnalysis.AGLEmbedding.ToralCensusLinearCenter
 public import CFSG.LieType.Steinberg.CentralExt.PerfectCover
 public import CFSG.CGT.PushingUpLit.CGT6X.End4L34Cover
 public import CFSG.GH74.Generic.Certificates
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -41,7 +44,7 @@ theorem surjective_and_ker_le_of_compat {L : Type*} [Group L] (hL : commutator L
       intro x _ y _
       obtain ⟨s, z, hz, rfl⟩ := hdec x
       obtain ⟨t, w, hw, rfl⟩ := hdec y
-      rw [CFSG.LieType.Steinberg.commutatorElement_mul_mul_of_mem_center hz hw,
+      rw [commutatorElement_mul_central' hz hw,
         ← map_commutatorElement]
       exact ⟨_, rfl⟩
     intro x
@@ -65,16 +68,6 @@ theorem exists_compat_of_section {L : Type} [Group L] {n : ℕ} {K : Type} [Fiel
   change centralQuotientMap e ((σ g : Matrix.SpecialLinearGroup (Fin n) K × L).2) = _
   rw [← hmem]
   exact congrArg (proj n K) (hσ g)
-
-theorem card_ne_three_of_charTwo (K : Type) [Field K] [Finite K] [CharP K 2] :
-    Nat.card K ≠ 3 := by
-  have : Fintype K := Fintype.ofFinite K
-  obtain ⟨f, -, hcard⟩ := FiniteField.card K 2
-  rw [Nat.card_eq_fintype_card, hcard]
-  intro h
-  have h3 : 2 ^ (f : ℕ) % 2 = 1 := by rw [h]
-  rw [Nat.pow_mod, Nat.mod_self, zero_pow f.ne_zero] at h3
-  exact absurd h3 (by norm_num)
 
 end ToralCensus
 

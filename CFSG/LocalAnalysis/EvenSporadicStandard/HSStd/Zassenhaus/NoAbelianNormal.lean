@@ -3,6 +3,7 @@ module
 public import Mathlib.GroupTheory.SpecificGroups.Alternating.Simple
 public import Mathlib.GroupTheory.PGroup
 import CFSG.Mathlib.GroupTheory.PermCommute
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
 
 public section
 
@@ -85,12 +86,6 @@ theorem exists_independent {Y : Type*} [Group Y] [Finite Y] (P : Subgroup Y)
     have := Nat.le_of_dvd (by norm_num) h2
     omega
   exact ⟨a, a.2, b, hbP, ha1, hb⟩
-
-theorem pow_three_eq_one_of_mem_zpowers {Y : Type*} [Group Y] {a z : Y} (ha3 : a ^ 3 = 1)
-    (hz : z ∈ zpowers a) : z ^ 3 = 1 := by
-  obtain ⟨k, rfl⟩ := hz
-  rw [← zpow_natCast, ← zpow_mul, mul_comm, zpow_mul]
-  simp [ha3]
 
 theorem zpowers_eq_of_mem_of_ne_one {Y : Type*} [Group Y] [Finite Y] {a z : Y} (ha3 : a ^ 3 = 1)
     (ha1 : a ≠ 1) (hz : z ∈ zpowers a) (hz1 : z ≠ 1) : zpowers z = zpowers a := by

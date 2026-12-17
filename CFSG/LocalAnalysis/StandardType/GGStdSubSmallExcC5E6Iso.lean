@@ -42,15 +42,6 @@ end RL
 section F
 
 
-theorem torusE6Two_not_mem_zpowers {K : Type} [Field K] (h2 : (2 : K) = 0)
-    {v w : Fin 4 → ZMod 3} (hw : ∀ k : ZMod 3, w ≠ k • v) :
-    torusE6Two (K := K) h2 (.ofAdd w) ∉ Subgroup.zpowers (torusE6Two h2 (.ofAdd v)) := by
-  intro h
-  obtain ⟨k, hk⟩ := Subgroup.mem_zpowers_iff.mp h
-  rw [← map_zpow, ← ofAdd_zsmul] at hk
-  have h' := Multiplicative.ofAdd.injective (torusE6Two_injective h2 hk)
-  exact hw k (by rw [← h', Int.cast_smul_eq_zsmul])
-
 theorem liftConj_nIso_uE6Two {K : Type} [Field K] [Finite K] [CharP K 2]
     {P : SL2 (FiniteField.Extension K 2 2)} {l : (FiniteField.Extension K 2 2)ˣ}
     (hP : P⁻¹ * Matrix.SpecialLinearGroup.map (algebraMap K _) (uSL (1 : K) * vSL 1) * P = HSL l) :
@@ -102,10 +93,10 @@ theorem ggE6TwoIsoNodeInput_holds : GGE6TwoIsoNodeInput := by
         exact rootSL2_mem_centralizer_rootSpan (isRoot_bE6 3) (isRoot_neg_bE6 3)
           (fun _ hδ => isRoot_of_mem_isoRoots hδ) (fun δ hδ => (isoRoots_spec δ hδ).2.2) _)
       with h | h
-  · exact torusE6Two_not_mem_zpowers h2 (by decide +kernel)
+  · exact torusE6Two_not_mem_zpowers_of_not_smul h2 (by decide +kernel)
       ((hcent _ ⟨_, rfl⟩).1 h)
   · rw [← hu] at h
-    exact torusE6Two_not_mem_zpowers h2 (by decide +kernel)
+    exact torusE6Two_not_mem_zpowers_of_not_smul h2 (by decide +kernel)
       ((hcent _ ⟨_, rfl⟩).1 h)
 
 end F

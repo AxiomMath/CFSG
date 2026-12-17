@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Quasithin.Vol2.Ch12Sec2OrbitCount
+import CFSG.Mathlib.Order.Hom.PowersetCard
 
 public section
 
@@ -8,15 +9,6 @@ namespace CFSG.Quasithin.H13.Orbit
 
 open CFSG.Quasithin CFSG.Quasithin.H.Mathieu CFSG.Assembly.LowTwoRank
 open scoped Matrix LinearAlgebra.Projectivization
-
-theorem units_eq_one_of_card_two {K : Type} [Field K] (hK : Nat.card K = 2) (c : Kˣ) : c = 1 := by
-  have : Finite K := Nat.finite_of_card_ne_zero (by omega)
-  have : Fintype K := Fintype.ofFinite K
-  classical
-  have h1 : Fintype.card Kˣ = 1 := by
-    rw [Fintype.card_units, ← Nat.card_eq_fintype_card, hK]
-  have : Subsingleton Kˣ := Fintype.card_le_one_iff_subsingleton.1 h1.le
-  exact Subsingleton.elim _ _
 
 theorem exists_SL_mulVec_eq {K : Type} [Field K] (hK : Nat.card K = 2) {n : ℕ}
     {x y : Fin n → K} (hx : x ≠ 0) (hy : y ≠ 0) :
@@ -28,7 +20,7 @@ theorem exists_SL_mulVec_eq {K : Type} [Field K] (hK : Nat.card K = 2) {n : ℕ}
   rw [Projectivization.smul_mk, Projectivization.mk_eq_mk_iff] at hg
   obtain ⟨c, hc⟩ := hg
   refine ⟨g, ?_⟩
-  rw [units_eq_one_of_card_two hK c, one_smul] at hc
+  rw [units_eq_one_of_card_eq_two hK c, one_smul] at hc
   exact hc.symm
 
 theorem orbitSLNatural :

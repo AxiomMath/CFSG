@@ -3,6 +3,7 @@ module
 public import Certificates.Data.Kernel.Griess13.Glue
 public import CFSG.Certificates.Kernel.Griess13.PackedSound
 import CFSG.Certificates.Kernel.Co1BInvSound
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
 
 public section
 
@@ -114,8 +115,6 @@ theorem powRows_unpackR (a : Nat) : ∀ n, powRows 24 (unpackR 24 a) n = unpackR
   | n + 1 => by
     change mulRows 24 (powRows 24 (unpackR 24 a) n) (unpackR 24 a) = unpackR 24 (mulWK (powW a n) a)
     rw [powRows_unpackR a n, mulWK_unpack]
-
-theorem idRows_eq : idRows 24 = unpackR 24 oneK := CFSG.KC.F2W.unpackR_idF.symm
 
 theorem eqRows_unpackR (a b : Nat) : eqRows (unpackR 24 a) (unpackR 24 b) = eqK a b :=
   toPR_eq a b

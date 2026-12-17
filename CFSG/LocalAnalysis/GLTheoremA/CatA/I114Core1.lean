@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.I114Grp
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.Mathlib.GroupTheory.Index_3
 
 public section
 
@@ -45,7 +47,7 @@ theorem coset_cases {B K : Subgroup Y} (hB : IsElemAbelian 3 B) {x : Y} (hxB : x
   have hcomm : ElemCommute M (Subgroup.zpowers x) := by
     intro m hm c hc
     obtain ⟨j, rfl⟩ := Subgroup.mem_zpowers_iff.1 hc
-    exact isElemAbelian_commute hB hm.2 (B.zpow_mem hxB j)
+    exact RankThreeUC.S15.tiPair_comm hB hm.2 (B.zpow_mem hxB j)
   have hcard : Nat.card M * 3 = Nat.card B := by
     have := Subgroup.relIndex_mul_card (H := N) (K := B)
     rw [hrel] at this
@@ -75,7 +77,7 @@ theorem coset_cases {B K : Subgroup Y} (hB : IsElemAbelian 3 B) {x : Y} (hxB : x
   have hsup : M ⊔ Subgroup.zpowers x = B := by
     apply Subgroup.eq_of_le_of_card_ge
     · exact sup_le inf_le_right (Subgroup.zpowers_le.2 hxB)
-    · have h1 := card_sup_mul_card_inf_of_le_normalizer (A := M) (B := Subgroup.zpowers x)
+    · have h1 := GH74.GLS.Stage1.Thm3.Sec4.M.card_sup_mul_card_inf (A := M) (B := Subgroup.zpowers x)
         (commutes_normalizer hcomm)
       rw [hinter, Subgroup.card_bot, mul_one, Nat.card_zpowers, hord] at h1
       omega
@@ -116,19 +118,6 @@ theorem cube_one_of_center {L : Subgroup Y} (hL : Nat.card (Subgroup.center ↥L
   simpa using this
 
 omit [Finite Y] in
-theorem eq_one_of_two_group_of_cube {T : Subgroup Y} (hT : IsPGroup 2 T) {t : Y} (ht : t ∈ T)
-    (h3 : t ^ 3 = 1) : t = 1 := by
-  obtain ⟨k, hk⟩ := hT ⟨t, ht⟩
-  have hk' : t ^ 2 ^ k = 1 := by
-    have := congrArg Subtype.val hk
-    simpa using this
-  have hg : t ^ Nat.gcd 3 (2 ^ k) = 1 := (pow_gcd_eq_one (a := t)).2 ⟨h3, hk'⟩
-  have hcop : Nat.gcd 3 (2 ^ k) = 1 :=
-    Nat.Coprime.gcd_eq_one (Nat.Coprime.pow_right k (by norm_num))
-  rw [hcop, pow_one] at hg
-  exact hg
-
-omit [Finite Y] in
 theorem two_group_le_pair_trivial {K K₂ K₃ T : Subgroup Y}
     (hKK₂ : ElemCommute K K₂) (hKK₃ : ElemCommute K K₃) (hK₂K₃ : ElemCommute K₂ K₃)
     (hZ₂ : Nat.card (Subgroup.center ↥K₂) = 3) (hZ₃ : Nat.card (Subgroup.center ↥K₃) = 3)
@@ -157,6 +146,6 @@ theorem two_group_le_pair_trivial {K K₂ K₃ T : Subgroup Y}
   have hbc : Commute b c := hK₂K₃ b hb c hc
   have h3 : (b * c) ^ 3 = 1 := by
     rw [hbc.mul_pow, hb3, hc3, one_mul]
-  exact eq_one_of_two_group_of_cube hTp ht h3
+  exact eq_one_of_pow_three hTp ht h3
 
 end CFSG.LocalAnalysis.GLTheoremA.I114

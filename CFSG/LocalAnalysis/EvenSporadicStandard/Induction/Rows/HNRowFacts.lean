@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Induction.Hyp.RowFacts
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Induction.Rows.HNLink
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Induction.Rows.CoverE8Rank
+import CFSG.Mathlib.Data.Nat.Factorial.Basic
 
 public section
 
@@ -92,7 +93,7 @@ theorem hyp31RowFacts_hn (hmult : OddMultTrivial .HN) (lo : LieModelOrders)
   thm24 := fun s hs => by
     rcases List.mem_singleton.1 hs with rfl
     refine Or.inr ⟨by decide, fun X _ hq hodd hX => thm24Hex_of_card lo hn_pinned_card
-      (by norm_num) (factorial_div_two_ne_of_between (n₀ := 17) (by norm_num [Nat.factorial])
+      (by norm_num) (factorial_div_two_ne_aux (n₀ := 17) (by norm_num [Nat.factorial])
         (by norm_num [Nat.factorial])) X hq hodd hX⟩
   std_row := fun G _ _ L K₁ T s hL _ hdata hq hK =>
     hn_std_row hmult inp.outer_cent L K₁ T s hL hdata hq hK

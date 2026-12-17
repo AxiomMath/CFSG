@@ -3,6 +3,8 @@ module
 public import CFSG.Walter.Bender1970.S38.Types
 public import CFSG.Walter.Bender1970.S2.Components
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Section2.FStarSubnormal
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement_2
 
 public section
 
@@ -14,20 +16,6 @@ open scoped MatrixGroups
 section CentralQuotient
 
 variable {M : Type*} [Group M] [Finite M]
-
-omit [Finite M] in
-theorem eq_one_of_mem_center_of_pow (hZ : Odd (Nat.card (Subgroup.center M))) {x : M}
-    (hx : x ∈ Subgroup.center M) {m : ℕ} (hxm : x ^ 2 ^ m = 1) : x = 1 := by
-  have h1 : orderOf (⟨x, hx⟩ : Subgroup.center M) ∣ 2 ^ m := by
-    apply orderOf_dvd_of_pow_eq_one
-    exact Subtype.ext (by simpa using hxm)
-  have h2 : orderOf (⟨x, hx⟩ : Subgroup.center M) ∣ Nat.card (Subgroup.center M) :=
-    orderOf_dvd_natCard _
-  have h3 : Nat.Coprime (2 ^ m) (Nat.card (Subgroup.center M)) :=
-    Nat.Coprime.pow_left m (Nat.coprime_two_left.mpr hZ)
-  have h4 := Nat.eq_one_of_dvd_coprimes h3 h1 h2
-  have h5 : (⟨x, hx⟩ : Subgroup.center M) = 1 := orderOf_eq_one_iff.mp h4
-  exact congrArg Subtype.val h5
 
 theorem exists_pow_eq_one_of_isPGroup {P : Subgroup M} (hP : IsPGroup 2 P) :
     ∃ k : ℕ, ∀ x ∈ P, x ^ 2 ^ k = 1 := by
@@ -149,25 +137,6 @@ end Component
 section Facts
 
 variable {G : Type} [Group G] [Finite G]
-
-theorem mem_normalizer_of_conj_mem' {S : Subgroup G} {g : G}
-    (h : ∀ x ∈ S, g * x * g⁻¹ ∈ S) : g ∈ Subgroup.normalizer (S : Set G) := by
-  have hS : S.map (MulAut.conj g).toMonoidHom = S := by
-    refine Subgroup.eq_of_le_of_card_ge ?_
-      (Subgroup.card_map_of_injective (MulAut.conj g).injective).ge
-    rintro _ ⟨x, hx, rfl⟩
-    exact h x hx
-  rw [Subgroup.mem_normalizer_iff]
-  intro x
-  refine ⟨h x, fun hx => ?_⟩
-  rw [← hS] at hx
-  obtain ⟨y, hy, hyx⟩ := hx
-  rw [MulEquiv.coe_toMonoidHom, MulAut.conj_apply] at hyx
-  have : x = y := by
-    have := congrArg (fun z => g⁻¹ * z * g) hyx
-    simpa [mul_assoc] using this.symm
-  rw [this]
-  exact hy
 
 structure Bender38Component (K Q : Subgroup G) : Prop where
   le : Q ≤ K
@@ -317,7 +286,7 @@ theorem bender38Component
       ψ n ∈ Subgroup.normalizer
         ((Pb : Subgroup (K ⧸ Subgroup.center K)) : Set (K ⧸ Subgroup.center K)) := by
     intro n hn
-    refine mem_normalizer_of_conj_mem' fun z hz => ?_
+    refine mem_normalizer_of_forall_conj_mem fun z hz => ?_
     obtain ⟨x, hx, rfl⟩ := hPb_mem z hz
     rw [← map_inv, ← map_mul, ← map_mul]
     exact hψP _ (hn x hx)
@@ -336,7 +305,7 @@ theorem bender38Component
     obtain ⟨d, rfl⟩ := hψs db
     have hdP := hconjP d hdb
     have hdN : d ∈ Subgroup.normalizer ((P : Subgroup K) : Set K) :=
-      mem_normalizer_of_conj_mem' hdP
+      mem_normalizer_of_forall_conj_mem hdP
     refine ⟨(d : G), d.2, fun x hx => (hmemQ _).mpr (hdP _ ((hmemQ ⟨x, hx.2⟩).mp hx)),
       fun n hnK hnQ => ?_, fun n hnK hnQ u hu hu1 hnu v hv => ?_⟩
     · obtain ⟨m, hm⟩ := hcyc _ (hnormPb _ (hnormQ n hnK hnQ))

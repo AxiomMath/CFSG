@@ -58,7 +58,7 @@ theorem frame {H A : Subgroup G} (hS : IsSStarIn H A) {L : Subgroup (H ⧸ golds
   have hL' : IsComponentOf L (phiK H A).range := by rw [range_phiK]; exact hL
   refine ⟨(L.subgroupOf (phiK H A).range).map ψ.symm.toMonoidHom,
     (CFSG.ComponentClassification.LocalComponents.equiv_iff ψ.symm _).mpr
-      (isComponentOf_subgroupOf hL'), fun k => ?_⟩
+      (LieType.SemisimpleCentralizers.Held.isComponentOf_subgroupOf_top_of hL'), fun k => ?_⟩
   rw [Subgroup.mem_map_equiv, MulEquiv.symm_symm, Subgroup.mem_subgroupOf, hψ,
     quotientEquivRange_mk]
 
@@ -156,10 +156,10 @@ theorem quasisimple_facts {X : Type} [Group X] [Finite X] (hX : CFSG.Open.IsQuas
   refine ⟨?_, ?_, fun L hL => ?_⟩
   · rw [eq_top_iff]
     refine le_sSup (show IsComponentOf ⊤ ⊤ from ⟨le_rfl, CFSG.Open.IsSubnormal.refl _,
-      CFSG.ComponentClassification.Components.quasisimple_of_equiv Subgroup.topEquiv hX⟩)
+      Open.IsQuasisimple.of_mulEquiv Subgroup.topEquiv hX⟩)
   · have hn := CFSG.RankThreeCoreUniqueness.Helpers.pCore_normal (G := X) 2
     apply le_antisymm
-    · rcases CFSG.ComponentClassification.Quasisimple.normal_le_center_or_eq_top hX
+    · rcases LieType.SeitzGeneration.ExcHigh.normal_central_or_top_of_isQuasisimple hX
         (CFSG.Open.pCore 2 X) with h | h
       · exact h
       · exfalso
@@ -232,7 +232,7 @@ theorem part_ab
   have hq : CFSG.Open.IsQuasisimple L' := hL'.2.2
   have hrange : μ.range = L' := by
     refine le_antisymm hrange_le ?_
-    rcases CFSG.ComponentClassification.Quasisimple.normal_le_center_or_eq_top hq
+    rcases LieType.SeitzGeneration.ExcHigh.normal_central_or_top_of_isQuasisimple hq
       (μ.range.subgroupOf L') with hcen | htop
     · exfalso
       obtain ⟨x, hx, y, hy, hxy⟩ := hF1
@@ -273,7 +273,7 @@ theorem part_ab
       refine ⟨y * o * y⁻¹, (goldschmidtOddCore_normal K').conj_mem o ho y, ?_⟩
       simp only [map_mul, map_inv, MulMemClass.coe_mul, InvMemClass.coe_inv]
       rw [hy, hon]
-    rcases CFSG.ComponentClassification.Quasisimple.normal_le_center_or_eq_top hq
+    rcases LieType.SeitzGeneration.ExcHigh.normal_central_or_top_of_isQuasisimple hq
       (N.subgroupOf L') with hcen | htop
     ·
       have hNbot : N = ⊥ := by
@@ -379,7 +379,7 @@ theorem part_ab
   · have := congrArg Subtype.val (hAc.is_comm.comm ⟨(a : G), a.2.1⟩ ⟨(b : G), b.2.1⟩)
     exact this
   have hqK : CFSG.Open.IsQuasisimple (K' ⧸ goldschmidtOddCore K') :=
-    CFSG.ComponentClassification.Components.quasisimple_of_equiv χ hq
+    Open.IsQuasisimple.of_mulEquiv χ hq
   have hm3 : (Subgroup.center (K' ⧸ goldschmidtOddCore K')).map χ.toMonoidHom =
       Subgroup.center L' := Subgroup.map_center_eq χ
   have hZK : IsPGroup 2 (Subgroup.center (K' ⧸ goldschmidtOddCore K')) :=
@@ -446,10 +446,10 @@ theorem part_ab
       · exact Subgroup.comap_map_eq_self_of_injective L'.subtype_injective _
       · have e2 : (P : Subgroup _) ⊓ L' = ((P : Subgroup _).subgroupOf L').map L'.subtype :=
           (Subgroup.subgroupOf_map_subtype _ _).symm
-        rw [e2, ← omega1_map _ L'.subtype_injective]
+        rw [e2, ← SStarTransport.omega1_map_of_injective _ L'.subtype_injective]
         exact Subgroup.comap_map_eq_self_of_injective L'.subtype_injective _
     apply Subgroup.map_injective (f := χ.toMonoidHom) χ.injective
-    rw [hm1, Subgroup.map_sup, hm3, omega1_map _ χ.injective, hm2, hm5]
+    rw [hm1, Subgroup.map_sup, hm3, SStarTransport.omega1_map_of_injective _ χ.injective, hm2, hm5]
   · have hL₀ := hcomps L₀ hL₀
     subst hL₀
     have e : (⊤ : Subgroup (K' ⧸ goldschmidtOddCore K')) ≃* L' := Subgroup.topEquiv.trans χ

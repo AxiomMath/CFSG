@@ -9,6 +9,9 @@ public import CFSG.Quasithin.Vol2.Ch11L2Q5cL34Out
 public import CFSG.Quasithin.Vol2.Ch11SecBL2F
 public import CFSG.Quasithin.Vol2.Ch11SecBL2UOver
 public import CFSG.Sporadic.Schreier.M23Base
+import CFSG.Mathlib.GroupTheory.IsPerfect
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Quasithin.Background.A3StructureDefs_16
 
 public section
 
@@ -18,20 +21,6 @@ open CFSG.Open CFSG.Blueprint CFSG.QuasithinUnique CFSG.Quasithin.H13
 open scoped IsMulCommutative
 
 variable {G : Type} [Group G] [Finite G]
-
-omit [Finite G] in
-theorem conj_mem_centralizer_of_normalizer {V : Subgroup G} {t x : G}
-    (ht : t ∈ Subgroup.normalizer (V : Set G)) (hx : x ∈ Subgroup.centralizer (V : Set G)) :
-    t * x * t⁻¹ ∈ Subgroup.centralizer (V : Set G) := by
-  rw [Subgroup.mem_centralizer_iff]
-  intro v hv
-  have hw : t⁻¹ * v * t ∈ V := by
-    have := (Subgroup.mem_normalizer_iff.mp (inv_mem ht) v).mp hv
-    simpa using this
-  have hc : t⁻¹ * v * t * x = x * (t⁻¹ * v * t) := Subgroup.mem_centralizer_iff.mp hx _ hw
-  calc v * (t * x * t⁻¹) = t * (t⁻¹ * v * t * x) * t⁻¹ := by group
-    _ = t * (x * (t⁻¹ * v * t)) * t⁻¹ := by rw [hc]
-    _ = t * x * t⁻¹ * v := by group
 
 theorem fsuL0_le_normalizer_fsuV {T Kp Ip : Subgroup G} (hfsu : FSU G T Kp Ip) :
     fsuL0 T Kp ≤ Subgroup.normalizer (fsuV T Ip : Set G) :=
@@ -71,7 +60,7 @@ theorem autOn_ne_bot_of_fsu {T Kp Ip : Subgroup G} (hfsu : FSU G T Kp Ip) :
     rw [hb, Subgroup.mem_bot] at h1
     exact A4.conjAct_eq_one_iff.mp h1
   have hC0 : fsuL0 T Kp ≤ Subgroup.centralizer (fsuV T Ip : Set G) :=
-    conjClosure_le fun t ht x hx => conj_mem_centralizer_of_normalizer (hTN ht) (hC hx)
+    conjClosure_le fun t ht x hx => EvenSporadicStandard.ThStd.normalizer_conj_mem_centralizer (hTN ht) (hC hx)
   rw [eq_bot_iff]
   rintro _ ⟨y, hy, rfl⟩
   rw [Subgroup.mem_bot]
@@ -158,11 +147,7 @@ theorem autOn_fsuL0_of_concl701Orth {T Kp Ip : Subgroup G} (hfsu : FSU G T Kp Ip
     exact SecA.card_SL_two hK
   refine ⟨m, by omega, @MulEquiv.isSimpleGroup _ _ _ _ hs
     (MulEquiv.ofBijective π ⟨hinj, hπ.1⟩).symm, ?_⟩
-  rw [hc1, hc2, ordA_one_two_pow_eq (n := 2 * m) (by omega), ← pow_mul, mul_comm (2 * m) 2]
-
-theorem card_carrier_m23 :
-    Nat.card (NativeSporadic.Carrier .M23) = 10200960 :=
-  CFSG.Sporadic.Schreier.m23_card
+  rw [hc1, hc2, ordA_one_two_pow_eq (f := 2 * m) (by omega), ← pow_mul, mul_comm (2 * m) 2]
 
 theorem false_of_surjective_simple_overgroup
     (hF : A312Facts) (h36 : A36ForSQTK) (h37 : A37ForSQTK) (h39 : A39ForSQTK)
@@ -206,7 +191,7 @@ theorem false_of_surjective_simple_overgroup
     exact h1 (Nat.card_congr e'.toEquiv)
   rcases hY with hSz | hU | hL3 | hSp
   ·
-    rcases overgroup_iso_or_c3_of_not_three hM hk2 (Or.inl hSz) (not_three_dvd_card_isSz hSz)
+    rcases overgroup_iso_or_c3_of_not_three hM hk2 (Or.inl hSz) (A6.SzCase.not_three_dvd_of_isSz hSz)
         (lt_card_isSz hSz) hKl hKpl hKKp hS.quasisimple ψ hψs h312 with he | hc3
     · exact hiso he
     · obtain ⟨f, -, h2F4, -⟩ := hc3

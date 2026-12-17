@@ -7,6 +7,11 @@ public import CFSG.LocalAnalysis.StandardType.GGDepACaseI
 public import CFSG.LocalAnalysis.StandardType.GGDepACaseII
 public import CFSG.LocalAnalysis.StandardType.GGDepARefl
 public import CFSG.LocalAnalysis.StandardType.GGResKnownGroup
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.Data.Nat.Init
+import CFSG.Mathlib.LinearAlgebra.Matrix.Cartan.Basic
+import CFSG.Mathlib.Logic.Equiv.Basic
+import CFSG.Mathlib.RingTheory.Polynomial.Dickson
 
 public section
 
@@ -15,50 +20,6 @@ namespace CFSG.StandardType
 open CFSG.Assembly
 
 attribute [-instance] instAddCommGroupOfIsSimpleAddGroupOfIsNilpotent
-
-private theorem l05nOA_ggIntCartan_A (n : ℕ) :
-    GGIntCartan (CoxeterMatrix.A n) (CartanMatrix.A n) := by
-  refine ⟨fun i => by simp [CartanMatrix.A], fun i j hij => ?_⟩
-  have hij' : (i : ℕ) ≠ j := fun h => hij (Fin.ext h)
-  simp only [CoxeterMatrix.A, CartanMatrix.A, Matrix.of_apply, Fin.ext_iff]
-  split_ifs <;> omega
-
-private lemma l05nOA_swap_mul_apply {p m : ℕ} {V : Type} [AddCommGroup V] [Module (ZMod p) V]
-    {h : Fin m → V} {α : Fin m → Module.Dual (ZMod p) V}
-    (r : Fin m → (V ≃ₗ[ZMod p] V)) (hr : ∀ i v, r i v = v - α i v • h i)
-    (hpair : ∀ i j, α i (h j) = (CartanMatrix.A m i j : ZMod p))
-    {i j : Fin m} (hij : (i : ℕ) + 1 = (j : ℕ)) :
-    r i (r j (h i)) = h j := by
-  have hji : α j (h i) = -1 := by
-    rw [hpair j i]
-    have hne : ¬ (j = i) := by
-      intro hh
-      have hval := congrArg Fin.val hh
-      omega
-    have hadj : (j : ℕ) + 1 = (i : ℕ) ∨ (i : ℕ) + 1 = (j : ℕ) := Or.inr hij
-    simp only [CartanMatrix.A, Matrix.of_apply]
-    rw [ite_eq_right hne, ite_eq_left hadj]
-    norm_num
-  have hij' : α i (h j) = -1 := by
-    rw [hpair i j]
-    have hne : ¬ (i = j) := by
-      intro hh
-      have hval := congrArg Fin.val hh
-      omega
-    have hadj : (i : ℕ) + 1 = (j : ℕ) ∨ (j : ℕ) + 1 = (i : ℕ) := Or.inl hij
-    simp only [CartanMatrix.A, Matrix.of_apply]
-    rw [ite_eq_right hne, ite_eq_left hadj]
-    norm_num
-  have hii : α i (h i) = 2 := by
-    rw [hpair i i]
-    simp [CartanMatrix.A]
-  have hrj : r j (h i) = h i + h j := by
-    rw [hr j (h i), hji]
-    module
-  have hri : r i (h i + h j) = h j := by
-    rw [map_add, hr i (h i), hr i (h j), hii, hij']
-    module
-  rw [hrj, hri]
 
 private theorem l05nOA_perm_embed_aux {p m : ℕ} [Fact p.Prime] (hp2 : p ≠ 2) (hN : 5 ≤ m + 1)
     {V : Type} [AddCommGroup V] [Module (ZMod p) V] {h : Fin m → V}
@@ -81,7 +42,7 @@ private theorem l05nOA_perm_embed_aux {p m : ℕ} [Fact p.Prime] (hp2 : p ≠ 2)
   have hCartan : GGIntCartan M (CartanMatrix.A m) := by
     dsimp only [M]
     rw [coxeterMatrix_isFiniteType_A_eq m]
-    exact l05nOA_ggIntCartan_A m
+    exact ggIntCartan_A m
   have hLift : M.IsLiftable (fun i : Fin m => Module.reflection (hα i)) :=
     isLiftable_reflection_of_intCartan hCartan h α hα hP
   let lift : M.Group →* (V ≃ₗ[ZMod p] V) :=
@@ -208,7 +169,7 @@ private theorem l05nOA_perm_embed_aux {p m : ℕ} [Fact p.Prime] (hp2 : p ≠ 2)
         h i := hc0K
     have hc0val : ρ (Equiv.swap a.castSucc a.succ * Equiv.swap b.castSucc b.succ) (h a) = h b := by
       rw [map_mul, mul_apply_eq_comp, hρsimple a, hρsimple b]
-      exact l05nOA_swap_mul_apply (i := a) (j := b) r hr hpair hab1
+      exact l04fD5_swap_mul_apply (i := a) (j := b) r hr hpair hab1
     have heq_ab : h a = h b := (hc0K' a).symm.trans hc0val
     have hc1A : Equiv.swap b.castSucc b.succ * Equiv.swap d.castSucc d.succ ∈
         alternatingGroup (Fin (m + 1)) :=
@@ -220,7 +181,7 @@ private theorem l05nOA_perm_embed_aux {p m : ℕ} [Fact p.Prime] (hp2 : p ≠ 2)
         h i := hc1K
     have hc1val : ρ (Equiv.swap b.castSucc b.succ * Equiv.swap d.castSucc d.succ) (h b) = h d := by
       rw [map_mul, mul_apply_eq_comp, hρsimple b, hρsimple d]
-      exact l05nOA_swap_mul_apply (i := b) (j := d) r hr hpair hbd1
+      exact l04fD5_swap_mul_apply (i := b) (j := d) r hr hpair hbd1
     have heq_bd : h b = h d := (hc1K' b).symm.trans hc1val
     have heq_ad : h a = h d := heq_ab.trans heq_bd
     have hcontra : (2 : ZMod p) = 0 := by
@@ -263,135 +224,6 @@ theorem ggDepAOdd_perm_embed {p N : ℕ} [Fact p.Prime] (hp2 : p ≠ 2) (hN : 5 
   obtain ⟨m, rfl⟩ : ∃ m, N = m + 1 := ⟨N - 1, by omega⟩
   exact l05nOA_perm_embed_aux hp2 hN F.pair F.x_ker r hr
 
-private lemma l05nOB_refl_invol {p : ℕ} [Fact p.Prime] {V : Type} [AddCommGroup V]
-    [Module (ZMod p) V] (r : V ≃ₗ[ZMod p] V) {h : V} {α : Module.Dual (ZMod p) V}
-    (hr : ∀ v, r v = v - α v • h) (hα : α h = 2) : r * r = 1 := by
-  ext v
-  rw [mul_apply_eq_comp, hr (r v), hr v]
-  have hαv : α (v - α v • h) = -α v := by
-    rw [map_sub, map_smul, hα, smul_eq_mul]
-    ring
-  rw [hαv, neg_smul]
-  abel
-
-private lemma l05nOB_permCongr_swap {α β : Type*} [DecidableEq α] [DecidableEq β]
-    (e : α ≃ β) (a b : α) :
-    e.permCongr (Equiv.swap a b) = Equiv.swap (e a) (e b) := by
-  ext x
-  rw [Equiv.permCongr_apply, ← Equiv.symm_trans_swap_trans a b e]
-  rfl
-
-private lemma l05nOB_adjacent_closure_top (N : ℕ) (h1 : 1 ≤ N) :
-    Subgroup.closure (Set.range fun i : Fin (N - 1) =>
-      Equiv.swap (ggDepALeft N i) (ggDepARight N i)) = ⊤ := by
-  have hfin : (N - 1) + 1 = N := Nat.sub_add_cancel h1
-  let e : Fin ((N - 1) + 1) ≃ Fin N := finCongr hfin
-  have hvalL : ∀ i : Fin (N - 1), e i.castSucc = ggDepALeft N i := by
-    intro i
-    apply Fin.ext
-    rw [finCongr_apply, Fin.val_cast, Fin.val_castSucc]
-    rfl
-  have hvalR : ∀ i : Fin (N - 1), e i.succ = ggDepARight N i := by
-    intro i
-    apply Fin.ext
-    rw [finCongr_apply, Fin.val_cast, Fin.val_succ]
-    rfl
-  have hmap : ∀ i : Fin (N - 1),
-      e.permCongrHom (Equiv.swap i.castSucc i.succ) =
-        Equiv.swap (ggDepALeft N i) (ggDepARight N i) := by
-    intro i
-    rw [Equiv.permCongrHom_coe, l05nOB_permCongr_swap e i.castSucc i.succ, hvalL i, hvalR i]
-  have hset : Set.range (fun i : Fin (N - 1) =>
-        Equiv.swap (ggDepALeft N i) (ggDepARight N i)) =
-      e.permCongrHom '' Set.range (fun i : Fin (N - 1) =>
-        Equiv.swap i.castSucc i.succ) := by
-    ext y
-    constructor
-    · rintro ⟨i, rfl⟩
-      exact ⟨Equiv.swap i.castSucc i.succ, ⟨i, rfl⟩, hmap i⟩
-    · rintro ⟨z, ⟨i, rfl⟩, rfl⟩
-      exact ⟨i, (hmap i).symm⟩
-  have htop0 : Subgroup.closure (Set.range (fun i : Fin (N - 1) =>
-      Equiv.swap i.castSucc i.succ)) = ⊤ := by
-    rw [eq_top_iff]
-    intro x _
-    exact Submonoid.closure_le.2 (fun y hy => Subgroup.subset_closure hy)
-      (by rw [Equiv.Perm.mclosure_swap_castSucc_succ (N - 1)]; trivial)
-  calc Subgroup.closure (Set.range fun i : Fin (N - 1) =>
-        Equiv.swap (ggDepALeft N i) (ggDepARight N i))
-      = Subgroup.closure (e.permCongrHom '' Set.range (fun i : Fin (N - 1) =>
-          Equiv.swap i.castSucc i.succ)) := by rw [hset]
-    _ = Subgroup.map e.permCongrHom (Subgroup.closure (Set.range (fun i : Fin (N - 1) =>
-          Equiv.swap i.castSucc i.succ))) := by
-        rw [MonoidHom.map_closure]
-        rfl
-    _ = Subgroup.map e.permCongrHom ⊤ := by rw [htop0]
-    _ = ⊤ := by
-        rw [Subgroup.map_top, MonoidHom.range_eq_top]
-        exact e.permCongrHom.surjective
-
-private lemma l05nOB_rho_mem_closure {p N : ℕ} [Fact p.Prime] {V : Type} [AddCommGroup V]
-    [Module (ZMod p) V] (r : Fin (N - 1) → (V ≃ₗ[ZMod p] V))
-    (ρ : Equiv.Perm (Fin N) →* (V ≃ₗ[ZMod p] V))
-    (hρ : ∀ i, ρ (Equiv.swap (ggDepALeft N i) (ggDepARight N i)) = r i)
-    (h1 : 1 ≤ N) (σ : Equiv.Perm (Fin N)) :
-    ρ σ ∈ Subgroup.closure (Set.range r) := by
-  have hσ : σ ∈ Subgroup.closure (Set.range fun i : Fin (N - 1) =>
-      Equiv.swap (ggDepALeft N i) (ggDepARight N i)) := by
-    rw [l05nOB_adjacent_closure_top N h1]
-    trivial
-  refine Subgroup.closure_induction
-    (p := fun x _ => ρ x ∈ Subgroup.closure (Set.range r))
-    (fun x hx => by
-      obtain ⟨i, rfl⟩ := hx
-      rw [hρ i]
-      exact Subgroup.subset_closure ⟨i, rfl⟩)
-    (by rw [map_one]; exact Subgroup.one_mem _)
-    (fun x y hx hy ihx ihy => by rw [map_mul]; exact Subgroup.mul_mem _ ihx ihy)
-    (fun x hx ih => by rw [map_inv]; exact Subgroup.inv_mem _ ih) hσ
-
-private lemma l05nOB_closure_preserves {p N : ℕ} [Fact p.Prime] {V : Type} [AddCommGroup V]
-    [Module (ZMod p) V] {h : Fin (N - 1) → V} {α : Fin (N - 1) → Module.Dual (ZMod p) V}
-    (r : Fin (N - 1) → (V ≃ₗ[ZMod p] V)) (hr : ∀ i v, r i v = v - α i v • h i)
-    (hii : ∀ i, α i (h i) = 2) :
-    ∀ g ∈ Subgroup.closure (Set.range r),
-      (∀ v ∈ Submodule.span (ZMod p) (Set.range h), g v ∈ Submodule.span (ZMod p) (Set.range h)) ∧
-      (∀ v ∈ Submodule.span (ZMod p) (Set.range h),
-        g⁻¹ v ∈ Submodule.span (ZMod p) (Set.range h)) := by
-  intro g hg
-  refine Subgroup.closure_induction (p := fun x _ =>
-    (∀ v ∈ Submodule.span (ZMod p) (Set.range h), x v ∈ Submodule.span (ZMod p) (Set.range h)) ∧
-    (∀ v ∈ Submodule.span (ZMod p) (Set.range h),
-      x⁻¹ v ∈ Submodule.span (ZMod p) (Set.range h))) ?_ ?_ ?_ ?_ hg
-  · intro x hx
-    obtain ⟨i, rfl⟩ := hx
-    have hinv : (r i)⁻¹ = r i := by
-      rw [inv_eq_iff_mul_eq_one]
-      exact l05nOB_refl_invol (r i) (hr i) (hii i)
-    refine ⟨?_, ?_⟩
-    · intro v hv
-      rw [hr i v]
-      exact Submodule.sub_mem _ hv (Submodule.smul_mem _ _ (Submodule.subset_span ⟨i, rfl⟩))
-    · intro v hv
-      rw [hinv, hr i v]
-      exact Submodule.sub_mem _ hv (Submodule.smul_mem _ _ (Submodule.subset_span ⟨i, rfl⟩))
-  · refine ⟨?_, ?_⟩
-    · intro v hv; simpa using hv
-    · intro v hv; simpa using hv
-  · intro x y hx hy ihx ihy
-    refine ⟨?_, ?_⟩
-    · intro v hv
-      exact ihx.1 (y v) (ihy.1 v hv)
-    · intro v hv
-      rw [mul_inv_rev]
-      exact ihy.2 (x⁻¹ v) (ihx.2 v hv)
-  · intro x hx ih
-    refine ⟨?_, ?_⟩
-    · exact ih.2
-    · intro v hv
-      rw [inv_inv]
-      exact ih.1 v hv
-
 theorem ggDepAOdd_perm_swap_refl {p N : ℕ} [Fact p.Prime] (_hp2 : p ≠ 2) (hN : 5 ≤ N) {V : Type}
     [AddCommGroup V] [Module (ZMod p) V] {h : Fin (N - 1) → V}
     {α : Fin (N - 1) → Module.Dual (ZMod p) V} {x : V} (F : GGDepAFrame p N h α x)
@@ -416,7 +248,7 @@ theorem ggDepAOdd_perm_swap_refl {p N : ℕ} [Fact p.Prime] (_hp2 : p ≠ 2) (hN
   obtain ⟨c, hc⟩ := isConj_iff.mp (Equiv.Perm.isConj_swap (w := ggDepALeft N i0)
     (x := ggDepARight N i0) (y := a) (z := b) hL0R0 hab)
   refine ⟨ρ c (h i0), (α i0).comp ((ρ c)⁻¹).toLinearMap, ?_, ?_, ?_⟩
-  · exact (hpres (ρ c) (l05nOB_rho_mem_closure r ρ hρ (by omega) c)).1 (h i0)
+  · exact (hpres (ρ c) (l05nDP2_rho_mem_closure r ρ hρ (by omega) c)).1 (h i0)
       (Submodule.subset_span ⟨i0, rfl⟩)
   · simp only [LinearMap.comp_apply, LinearEquiv.coe_toLinearMap]
     rw [LinearEquiv.coe_inv, LinearEquiv.symm_apply_apply]
@@ -445,21 +277,6 @@ private lemma l05nOB_lin (k : ℕ) (hk : 8 ≤ k) : k + 4 ≤ 3 ^ k := by
   have e1 : k - 8 + 12 = k + 4 := by omega
   have e2 : k - 8 + 8 = k := by omega
   rwa [e1, e2] at h
-
-private lemma l05nOB_exp (m : ℕ) (hm : 3 ≤ m) :
-    (m - 1) * (m - 2) / 2 = (m - 2) * (m - 3) / 2 + (m - 2) := by
-  have h1 : (m - 1).choose 2 = (m - 1) * (m - 2) / 2 := by
-    rw [Nat.choose_two_right, show m - 1 - 1 = m - 2 by omega]
-  have h2 : (m - 2).choose 2 = (m - 2) * (m - 3) / 2 := by
-    rw [Nat.choose_two_right, show m - 2 - 1 = m - 3 by omega]
-  have hkey : (m - 1).choose 2 = (m - 2).choose 2 + (m - 2) := by
-    have h := Nat.choose_succ_succ (m - 2) 1
-    have e : m - 2 + 1 = m - 1 := by omega
-    simp only [Nat.succ_eq_add_one, Nat.reduceAdd] at h
-    rw [e, Nat.choose_one_right] at h
-    rw [h]
-    exact Nat.add_comm _ _
-  rw [← h1, ← h2, hkey]
 
 theorem ggDepAOdd_order_ineq {p N : ℕ} (hp : 3 ≤ p) (hN : 11 ≤ N) :
     8 * (p ^ N * (6 * (p - 1) * Nat.factorial N)) < p ^ ((N - 2) * (N - 3) / 2) := by
@@ -888,15 +705,6 @@ theorem ggDepAOdd_caseI_false (hKG : GGReflClassLargeInput') {p N : ℕ} [Fact p
     Module.Finite.of_injective (Submodule.subtype U) U.subtype_injective
   exact l05nOC_exclude hKG hp2 hN F.dvd hdim AU hirr hgen hcardU ψ hψ
 
-private theorem l05nOD_cartan_adj (n : ℕ) {i j : Fin n}
-    (h : i.val + 1 = j.val ∨ j.val + 1 = i.val) (hne : i ≠ j) :
-    CartanMatrix.A n i j = -1 := by
-  simp only [CartanMatrix.A, Matrix.of_apply]
-  rw [ite_eq_right hne, ite_eq_left h]
-
-private theorem l05nOD_cartan_self (n : ℕ) (i : Fin n) : CartanMatrix.A n i i = 2 := by
-  simp [CartanMatrix.A]
-
 theorem ggDepAOdd_caseII_data {p N : ℕ} [Fact p.Prime] (hp2 : p ≠ 2) (hN : 5 ≤ N) {V : Type}
     [AddCommGroup V] [Module (ZMod p) V] [Module.Finite (ZMod p) V] {h : Fin (N - 1) → V}
     {α : Fin (N - 1) → Module.Dual (ZMod p) V} {x : V} (F : GGDepAFrame p N h α x)
@@ -981,7 +789,7 @@ theorem ggDepAOdd_caseII_data {p N : ℕ} [Fact p.Prime] (hp2 : p ≠ 2) (hN : 5
         using hαa
     | some i =>
       have hA : ((CartanMatrix.A (N - 1) i i : ℤ) : ZMod p) = 2 := by
-        rw [l05nOD_cartan_self (N - 1) i]
+        rw [ggQ2xKDa_coeff_self (N - 1) i]
         simp
       simp only [αU, hU, Option.elim_some, LinearMap.comp_apply, Submodule.subtype_apply,
         F.pair i i, hA]
@@ -1050,7 +858,7 @@ theorem ggDepAOdd_caseII_data {p N : ℕ} [Fact p.Prime] (hp2 : p ≠ 2) (hN : 5
   have haSpan : ha ∈ Submodule.span (ZMod p) (Set.range h) := by
     simpa [hHdef] using hH
   obtain ⟨bcoef, hbcoef⟩ := (Submodule.mem_span_range_iff_exists_fun (ZMod p)).mp haSpan
-  have htwo : (2 : ZMod p) ≠ 0 := zmod_two_ne_zero hp2
+  have htwo : (2 : ZMod p) ≠ 0 := two_ne_zero_of_ne_two hp2
   have hsum_ne : ∑ i : Fin (N - 1), bcoef i * αa (h i) ≠ 0 := by
     have hsum : ∑ i : Fin (N - 1), bcoef i * αa (h i) = αa ha := by
       rw [← hbcoef, map_sum]
@@ -1062,7 +870,7 @@ theorem ggDepAOdd_caseII_data {p N : ℕ} [Fact p.Prime] (hp2 : p ≠ 2) (hN : 5
   have hpair_self : ∀ i : Fin (N - 1), α i (h i) = 2 := by
     intro i
     have hA : ((CartanMatrix.A (N - 1) i i : ℤ) : ZMod p) = 2 := by
-      rw [l05nOD_cartan_self (N - 1) i]
+      rw [ggQ2xKDa_coeff_self (N - 1) i]
       simp
     rw [F.pair i i, hA]
   have hcne : α c ha ≠ 0 := by
@@ -1083,11 +891,11 @@ theorem ggDepAOdd_caseII_data {p N : ℕ} [Fact p.Prime] (hp2 : p ≠ 2) (hN : 5
       omega
     have hA1 : ((CartanMatrix.A (N - 1) (⟨k, hk⟩ : Fin (N - 1)) ⟨k + 1, hk1⟩ : ℤ) :
         ZMod p) = -1 := by
-      rw [l05nOD_cartan_adj (N - 1) (Or.inl rfl) hne]
+      rw [A_apply_of_adj (N - 1) (Or.inl rfl) hne]
       simp
     have hA2 : ((CartanMatrix.A (N - 1) (⟨k + 1, hk1⟩ : Fin (N - 1)) ⟨k, hk⟩ : ℤ) :
         ZMod p) = -1 := by
-      rw [l05nOD_cartan_adj (N - 1) (Or.inr rfl) hne.symm]
+      rw [A_apply_of_adj (N - 1) (Or.inr rfl) hne.symm]
       simp
     constructor
     · change α ⟨k, hk⟩ (h ⟨k + 1, hk1⟩) ≠ 0
@@ -1317,7 +1125,7 @@ private theorem l05nOD_end {p N : ℕ} [Fact p.Prime] (hp2 : p ≠ 2) (hN : 5 �
     (hab : a ≠ b)
     (hrestr : ∀ v ∈ Submodule.span (ZMod p) (Set.range h), ra v = ρ (Equiv.swap a b) v) :
     False := by
-  have h2 : (2 : ZMod p) ≠ 0 := zmod_two_ne_zero hp2
+  have h2 : (2 : ZMod p) ≠ 0 := two_ne_zero_of_ne_two hp2
   obtain ⟨t, β, htH, hβt, hβ⟩ := ggDepAOdd_perm_swap_refl hp2 hN F r hr ρ hρ hab
   have ht0 : t ≠ 0 := by
     intro h0

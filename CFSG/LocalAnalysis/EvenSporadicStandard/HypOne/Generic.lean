@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Finkelstein77.Criterion
 public import CFSG.LocalAnalysis.EvenSmallLie.CyclicKernelSylow
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 
@@ -194,33 +195,10 @@ theorem SmallNormalFree.of_forall_pow_four {C : Type*} [Group C] [Finite C]
     rw [← hdc, ← QuotientGroup.mk_pow, h, QuotientGroup.mk_one]
   exact hd2 (h4 _ hd4)
 
-theorem conj_injective_of_center_eq_bot {Y : Type*} [Group Y] (h : center Y = ⊥) :
-    Function.Injective (MulAut.conj : Y →* MulAut Y) := by
-  intro g k hgk
-  have hx : MulAut.conj (g⁻¹ * k) = 1 := by rw [map_mul, map_inv, hgk, inv_mul_cancel]
-  have hmem : g⁻¹ * k ∈ center Y := by
-    rw [mem_center_iff]
-    intro z
-    have := congrArg (fun φ : MulAut Y => φ z) hx
-    simp only [MulAut.conj_apply, MulAut.one_apply] at this
-    calc z * (g⁻¹ * k) = (g⁻¹ * k * z * (g⁻¹ * k)⁻¹) * (g⁻¹ * k) := by rw [this]
-      _ = g⁻¹ * k * z := by group
-  rw [h, mem_bot] at hmem
-  exact (inv_mul_eq_one.mp hmem)
-
-theorem center_eq_bot_of_isSimpleGroup {Y : Type*} [Group Y] [Finite Y] [IsSimpleGroup Y]
-    (h : ¬ (Nat.card Y).Prime) : center Y = ⊥ := by
-  rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal (center Y) with h0 | h0
-  · exact h0
-  · exfalso
-    let : CommGroup Y := { ‹Group Y› with
-      mul_comm := fun a b => (mem_center_iff.mp (h0 ▸ mem_top a) b).symm }
-    exact h (IsSimpleGroup.prime_card (α := Y))
-
 theorem hypothesisOne_of_inner_of_forall_pow_four {Y : Type*} [Group Y] [Finite Y]
     (hcenter : center Y = ⊥) (hsurj : ∀ α : MulAut Y, ∃ g : Y, α = MulAut.conj g)
     (h4 : ∀ x : Y, x ^ 4 = 1 → x ^ 2 = 1) : HypothesisOne Y :=
-  hypothesisOne_of_inner (conj_injective_of_center_eq_bot hcenter) hsurj fun y _ =>
+  hypothesisOne_of_inner (conj_injective_of_center_bot hcenter) hsurj fun y _ =>
     SmallNormalFree.of_forall_pow_four fun x hx =>
       Subtype.ext (by
         rw [SubgroupClass.coe_pow, OneMemClass.coe_one]

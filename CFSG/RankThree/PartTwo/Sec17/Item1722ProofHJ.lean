@@ -22,27 +22,6 @@ open CFSG.ABGLocalTools (IsSylowOf)
   ∀ (X : Type) [Group X] [Finite X], Nonempty (X ≃* CFSG.Blueprint.NativeSporadic.J2) →
     ∀ E : Subgroup X, Nat.card E = 9 → Subgroup.centralizer (E : Set X) ≤ E
 
-open CFSG.ComponentClassification.OuterAutomorphisms in
-theorem j2_mem_range_conj_of_pow_eq_one
-    {X : Type} [Group X]
-    (hX : Nonempty (X ≃* CFSG.Blueprint.NativeSporadic.J2)) {σ : MulAut X} {k : ℕ}
-    (hσ : σ ^ (3 ^ k) = 1) : σ ∈ (MulAut.conj : X →* MulAut X).range := by
-  obtain ⟨e⟩ := hX
-  obtain ⟨f⟩ :=
-    CFSG.ComponentClassification.J2Cover.ctuc_j2_full_automorphism_permutation_model.2.2.2.2.2
-  set φ : Outer X ≃* Multiplicative (ZMod 2) := (equivalence e).trans f
-  have hsq : ∀ y : Multiplicative (ZMod 2), y ^ 2 = 1 := by decide
-  have h1 : φ (σ : Outer X) = 1 := by
-    have h3 : φ (σ : Outer X) ^ (3 ^ k) = 1 := by
-      rw [← map_pow, ← QuotientGroup.mk_pow, hσ, QuotientGroup.mk_one, map_one]
-    have hcop : Nat.Coprime (3 ^ k) 2 := Nat.Coprime.pow_left k (by norm_num)
-    have h := Nat.dvd_gcd (orderOf_dvd_of_pow_eq_one h3) (orderOf_dvd_of_pow_eq_one (hsq _))
-    rw [hcop.gcd_eq_one, Nat.dvd_one, orderOf_eq_one_iff] at h
-    exact h
-  have h2 : (σ : Outer X) = 1 := φ.injective (h1.trans (map_one φ).symm)
-  have h4 : σ ∈ inner X := (QuotientGroup.eq_one_iff σ).mp h2
-  exact h4
-
 namespace TailProof
 
 variable {G : Type} [Group G]
@@ -113,7 +92,7 @@ theorem Sec17Std.j2_local (h : Sec17Std G A c L Y₀)
   have hA : Late.IsE27 A := Late.isE27_of_mem_partTwoE hD.mem_partTwoE
   have hLc : L ≤ Subgroup.centralizer {c} := hD.le_centralizer
   have hLtop : L ≠ ⊤ := fun htop =>
-    Sec6.centralizer_ne_top_of_ne_one h.toTheoremFourHyp hD.ne_one (top_le_iff.mp (htop ▸ hLc))
+    Proof1711.centralizer_ne_top h.toTheoremFourHyp hD.ne_one (top_le_iff.mp (htop ▸ hLc))
   have hJ2 : Nonempty (↥L ⧸ CFSG.pCore 2 ↥L ≃* CFSG.Blueprint.NativeSporadic.J2) :=
     Sec12.gap128OTwoHJ ↥L (h.toTheoremFourHyp.sectionFourHyp hLtop)
       (Sec6.isPerfect_of_mem_thetaComponentsAt hD.mem_thetaComponentsAt) hJ
@@ -129,7 +108,7 @@ theorem Sec17Std.j2_local (h : Sec17Std G A c L Y₀)
     exact Nat.card_congr (Subgroup.subgroupOfEquivOfLe (inf_le_right : A ⊓ L ≤ L)).toEquiv
   refine ⟨hJ2, h9, hAc, by rw [TailProof.card_map_of_isPGroup_three _ hker hT3, hTcard], ?_, ?_⟩
   · exact scriptQPiStar_two_eq fun U hU => (mem_scriptQ_of_hj_point h.toSec14Std hJ
-      ⟨hU.1.trans (hLc.trans (centralizer_singleton_le_normalizer_zpowers c)),
+      ⟨hU.1.trans (hLc.trans (ggCentralizer_le_normalizer_zpowers c)),
         isPiSubgroup_piCompl_three_of_piOf_two hU.2.1, hU.2.2⟩).1
   · intro V hVL hV
     rw [hAc]
@@ -152,7 +131,7 @@ theorem Sec17Y1.mem_normalizer_inf_L_of_j2 (hK : KS17J2CentralizerNine)
     rw [h9] at h9L
     exact (show 3 ∣ 9 by norm_num).trans h9L
   have htc : t ∈ Subgroup.normalizer (Subgroup.zpowers c : Set G) :=
-    centralizer_singleton_le_normalizer_zpowers c (Subgroup.mem_centralizer_singleton_iff.mpr
+    ggCentralizer_le_normalizer_zpowers c (Subgroup.mem_centralizer_singleton_iff.mpr
       (Subgroup.mem_centralizer_iff.mp htC c hs.toSec13Data.mem_A).symm)
   have htL : t ∈ Subgroup.normalizer (L : Set G) :=
     Sec15R.normalizer_zpowers_le_normalizer_L hs.toSec15R h3L htc
@@ -195,7 +174,7 @@ theorem Sec17Y1.mem_normalizer_inf_L_of_j2 (hK : KS17J2CentralizerNine)
   have hyB : y ∈ B := hK (↥L ⧸ CFSG.pCore 2 ↥L) hJ2 B hB9 hyC
   have hσSb : Sb.map σ.toMonoidHom = Sb := by
     rw [← hy]
-    exact Late.map_conj_eq_of_mem_normalizer (hBSb hyB)
+    exact LocalAnalysis.RankThreeTheoremC.TenThirteen.SolvNone.map_conj_eq_of_mem_normalizer_l28 (hBSb hyB)
   have himg : (((S ⊓ L).map (MulAut.conj t).toMonoidHom).subgroupOf L).map π = Sb := by
     rw [hπ, TailProof.map_subgroupOf_map_normalizer (CFSG.pCore 2 ↥L) inf_le_right htL]
     exact hσSb

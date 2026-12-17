@@ -40,8 +40,8 @@ theorem exists_maximalAbelian_of_maximalElem {M B : Subgroup G}
     (mem_omegaOneSub_iff hBc').mpr ⟨hB'S.2.2.2 hx, by rw [← sq]; exact hB.prop.2.2.2 x hx⟩
   have hEN : M ≤ Subgroup.normalizer (PartTwo.omegaOneSub B' : Set G) := by
     intro m hm
-    rw [← conjSubgroup_eq_self_iff, ← omegaOneSub_conj hBc' m,
-      conjSubgroup_eq_self_iff.mpr (hB'S.2.1 hm)]
+    rw [← LargeExtraspecial.S9.TIX.conjSubgroup_eq_self_iff, ← omegaOneSub_conj hBc' m,
+      LargeExtraspecial.S9.TIX.conjSubgroup_eq_self_iff.mpr (hB'S.2.1 hm)]
   have hEel : Assembly.IsElemAbelian 2 (PartTwo.omegaOneSub B') :=
     ⟨⟨⟨fun a b => Subtype.ext (hBc' _ (PartTwo.omegaOneSub_le B' a.2) _
       (PartTwo.omegaOneSub_le B' b.2))⟩⟩, fun x hx => by
@@ -68,8 +68,8 @@ theorem hypH_of_maximalAbelian [IsSimpleGroup G] (hnonab : ∃ a b : G, a * b �
   have hB'2 : IsPGroup 2 B' := (inSubgroup_pCore_two M).1.to_le hB'Q
   have hNB : Subgroup.normalizer (B : Set G) = M :=
     normalizer_eq_of_maximal hM (ne_bot_of_maximal hM.1 hB)
-      (PartTwo.Sec5.isPGroup_of_isElemAbelian hB.prop.2.2) hB.prop.2.1
-  refine ⟨CFSG.CGT.PushingUp.pCore_eq_bot_of_isSimpleGroup hnonab, hM, hF, hB'.prop.1,
+      (LocalAnalysis.GLTheoremB.isPGroup_of_isElemAbelian' hB.prop.2.2) hB.prop.2.1
+  refine ⟨CGT.PushingUpLit.SolKAb.pCore_two_eq_bot_of_simple_of_nonabelian hnonab, hM, hF, hB'.prop.1,
     hB'.prop.2.1, hBc', ?_⟩
   intro g
   by_cases hbot : B' ⊓ conjSubgroup g B' = ⊥
@@ -106,8 +106,8 @@ theorem hypH_of_maximalAbelian [IsSimpleGroup G] (hnonab : ∃ a b : G, a * b �
     rwa [hb, Subgroup.mem_bot] at this
   have hgM : g ∈ M := by
     rw [← hNB]
-    exact conjSubgroup_eq_self_iff.mp hBg
-  rw [conjSubgroup_eq_self_iff.mpr (hB'.prop.2.1 hgM), inf_idem]
+    exact LargeExtraspecial.S9.TIX.conjSubgroup_eq_self_iff.mp hBg
+  rw [LargeExtraspecial.S9.TIX.conjSubgroup_eq_self_iff.mpr (hB'.prop.2.1 hgM), inf_idem]
 
 section Trichotomy
 
@@ -123,7 +123,7 @@ theorem tim78Trichotomy_of_sec4 (hSec4 : Tim78Sec4Statement) : Tim78TrichotomySt
     by_contra hne
     have hne' : PartTwo.omegaOneSub B' ≠ B' := fun h => hne (h.symm.trans hΩ)
     have hcard : Nat.card ↥(PartTwo.omegaOneSub B') = Nat.card B := by rw [hΩ]
-    obtain ⟨k, hk⟩ := (PartTwo.Sec5.isPGroup_of_isElemAbelian hB.prop.2.2).exists_card_eq
+    obtain ⟨k, hk⟩ := (LocalAnalysis.GLTheoremB.isPGroup_of_isElemAbelian' hB.prop.2.2).exists_card_eq
     have hk2 : 2 ≤ k := by
       by_contra hlt
       have : 2 ^ k ≤ 2 ^ 1 := Nat.pow_le_pow_right (by norm_num) (by omega)
@@ -179,7 +179,7 @@ theorem tim78Trichotomy_of_sec4 (hSec4 : Tim78Sec4Statement) : Tim78TrichotomySt
       (inSubgroup (pCore 2) M ⊓ Subgroup.centralizer
         ((⨆ (g : G) (_ : conjSubgroup g B ≤ inSubgroup (pCore 2) M), conjSubgroup g B :
           Subgroup G) : Set G))
-      ⟨CFSG.CGT.PushingUp.pCore_eq_bot_of_isSimpleGroup hnonab, hM, hF, hB'max, hB2, hTI, h4, rfl,
+      ⟨CGT.PushingUpLit.SolKAb.pCore_two_eq_bot_of_simple_of_nonabelian hnonab, hM, hF, hB'max, hB2, hTI, h4, rfl,
         rfl, rfl, ⟨g, hgQ, hgne⟩, fun h => hPQ h.symm⟩
 
 end Trichotomy

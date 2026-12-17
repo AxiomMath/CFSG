@@ -5,6 +5,8 @@ public import CFSG.SignalizerFunctorTheorem.Nonsolvable.PrimeTwo
 public import CFSG.ClassicalInvolution.Balance.Delta
 public import CFSG.ClassicalInvolution.Balance.LocalBalance.Diagonal
 public import CFSG.Fischer.Classification.Recognition.PSU6
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -33,44 +35,6 @@ end Theta
 section Completion
 
 variable {G : Type} [Group G] [Finite G]
-
-theorem exists_zpowers_of_card_two {S : Subgroup G} (hS : Nat.card ↥S = 2) :
-    ∃ a ∈ S, a ≠ 1 ∧ S = zpowers a := by
-  have hnt : S ≠ ⊥ := by
-    intro h
-    rw [h, Subgroup.card_bot] at hS
-    omega
-  obtain ⟨a, ha1⟩ := Subgroup.ne_bot_iff_exists_ne_one.mp hnt
-  have haS : (a : G) ∈ S := a.2
-  have ha1' : (a : G) ≠ 1 := fun h => ha1 (Subtype.ext h)
-  have hle : zpowers (a : G) ≤ S := zpowers_le.mpr haS
-  have hdvd : Nat.card ↥(zpowers (a : G)) ∣ 2 := hS ▸ Subgroup.card_dvd_of_le hle
-  have hne1 : Nat.card ↥(zpowers (a : G)) ≠ 1 := by
-    rw [Nat.card_zpowers]
-    intro h
-    exact ha1' (orderOf_eq_one_iff.mp h)
-  have h2 : Nat.card ↥(zpowers (a : G)) = 2 := by
-    rcases (Nat.dvd_prime Nat.prime_two).mp hdvd with h | h
-    · exact absurd h hne1
-    · exact h
-  exact ⟨a, haS, ha1', (Subgroup.eq_of_le_of_card_ge hle (by rw [hS, h2])).symm⟩
-
-omit [Finite G] in
-theorem centralizer_zpowers_eq (a : G) :
-    centralizer ((zpowers a : Subgroup G) : Set G) = centralizer ({a} : Set G) := by
-  rw [zpowers_eq_closure, centralizer_closure]
-
-theorem hypB_two_of_coprime (H : Subgroup G) (h : Nat.Coprime 2 (Nat.card ↥H)) :
-    CFSG.Open.signalizerMcBrideHypothesisB 2 H := by
-  refine ⟨Nat.prime_two, h, fun K L hKH hLK _ hS hnc => ?_⟩
-  exfalso
-  have hdvd : Nat.card (↥K ⧸ L.subgroupOf K) ∣ Nat.card ↥H :=
-    (Subgroup.card_quotient_dvd_card _).trans (Subgroup.card_dvd_of_le hKH)
-  have hodd : Odd (Nat.card (↥K ⧸ L.subgroupOf K)) :=
-    Nat.coprime_two_left.mp (Nat.Coprime.coprime_dvd_right hdvd h)
-  have hsolv : Group.IsSolvable (↥K ⧸ L.subgroupOf K) := CFSG.Milestones.odd_order_solvable hodd
-  obtain ⟨a, b, hab⟩ := hnc
-  exact hab (IsSimpleGroup.comm_iff_isSolvable.mpr hsolv a b)
 
 theorem thetaGA_spec_of_elementary {A : Subgroup G}
     (hAe : CFSG.IsElementaryAbelian 2 ↥A) (h8 : 8 ≤ Nat.card ↥A)
@@ -104,7 +68,7 @@ theorem thetaGA_spec_of_elementary {A : Subgroup G}
   set Θ : Subgroup G → Subgroup G := fun S => pPrimeCoreOf 2 (centralizer (S : Set G)) with hΘ
   have hΘz : ∀ a : G, Θ (zpowers a) = pPrimeCoreOf 2 (centralizer ({a} : Set G)) := by
     intro a
-    simp only [hΘ, centralizer_zpowers_eq]
+    simp only [hΘ, centralizer_zpowers']
   have hinv : ∀ S ∈ CFSG.Open.signalizerFunctorEk 2 1 A, A ≤ normalizer (Θ S : Set G) := by
     intro S hS c hc
     have hcC : c ∈ centralizer (S : Set G) := by
@@ -123,11 +87,11 @@ theorem thetaGA_spec_of_elementary {A : Subgroup G}
     intro S hS S' hS'
     obtain ⟨a, ha, ha1, rfl⟩ := hEk S hS
     obtain ⟨b, hb, hb1, rfl⟩ := hEk S' hS'
-    rw [hΘz, hΘz, centralizer_zpowers_eq]
+    rw [hΘz, hΘz, centralizer_zpowers']
     exact (hbal a ha ha1 b hb hb1).le.trans inf_le_right
   have h := CFSG.SignalizerFunctorTheorem.signalizer_functor_theorem_two G 1 le_rfl A hAe' hrank Θ
-    (fun S _ => pPrimeCoreOf_le_self _) (fun S _ => coprime_card_pPrimeCoreOf _) hinv hbal'
-    (fun S _ => hypB_two_of_coprime _ (coprime_card_pPrimeCoreOf _))
+    (fun S _ => Stage2.Bender.Thm2.L128.pPrimeCoreOf_le _) (fun S _ => EvenCore.coprime_card_pPrimeCoreOf_two _) hinv hbal'
+    (fun S _ => SignalizerFunctorTheorem.mcBrideHypothesisB_two_of_coprime _ (EvenCore.coprime_card_pPrimeCoreOf_two _))
   obtain ⟨⟨hcopW, hnormW⟩, hcentW, -, -⟩ := h
   have hW : (⨆ (S : Subgroup G) (_ : S ∈ CFSG.Open.signalizerFunctorEk 2 1 A), Θ S) = thetaGA A := by
     apply le_antisymm
@@ -141,7 +105,7 @@ theorem thetaGA_spec_of_elementary {A : Subgroup G}
   rw [hW] at hcopW hnormW hcentW
   refine ⟨hcopW, hnormW, fun a ha ha1 => ?_⟩
   have := hcentW (zpowers a) (hEk' a ha ha1)
-  rwa [hΘz, centralizer_zpowers_eq] at this
+  rwa [hΘz, centralizer_zpowers'] at this
 
 theorem thetaGA_spec {A : Subgroup G} (hA : IsEStar A) (hr : 3 ≤ pRank 2 G) (hbal : IsBalancedWrt A) :
     Nat.Coprime 2 (Nat.card ↥(thetaGA A)) ∧ A ≤ normalizer (thetaGA A : Set G) ∧

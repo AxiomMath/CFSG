@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.ComponentInitial.OrthogonalModelOuterTwoPart
 public import CFSG.HardMathSupport.Meierfrankenfeld.FFToolkit.OuterBound
 public import CFSG.HardMathSupport.Meierfrankenfeld.LieOdd.OrthModel
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.LinearAlgebra.QuadraticForm.Basic
 
 public section
 
@@ -258,7 +260,7 @@ theorem card_sup_le_of_pomegaOdd {W : Type} [CommGroup W] [Finite W] (hW : ∀ w
     (hK : Nat.card K = p ^ e) (hr : 3 ≤ r) (hn : n = 2 * r + 1)
     (θ : ↥L ≃* StatedProj (StatedOmega (StatedQuadOdd r K))) :
     Nat.card ↥(L ⊔ E) ≤ 96 * p ^ (e * (n * (n - 1) / 2)) * e := by
-  have h2 : (2 : K) ≠ 0 := two_ne_zero_of_card hp hp2 hK
+  have h2 : (2 : K) ≠ 0 := two_ne_zero_of_card_eq hp hp2 hK
   have hM : StatedClassicalModel (StatedProj (StatedOmega (StatedQuadOdd r K))) .POmegaOdd r p e :=
     ⟨⟨hp, he, hr, hp2⟩, K, inferInstance, inferInstance, hK, ⟨MulEquiv.refl _⟩⟩
   have hout := card_outer_le_of_orthogonal _ .POmegaOdd (.inl rfl) r p e hp2 hM
@@ -282,7 +284,7 @@ theorem card_sup_le_of_pomegaPlus {W : Type} [CommGroup W] [Finite W] (hW : ∀ 
     (hK : Nat.card K = p ^ e) (hr : 4 ≤ r) (hn : n = 2 * r)
     (θ : ↥L ≃* StatedProj (StatedOmega (StatedQuadPlus r K))) :
     Nat.card ↥(L ⊔ E) ≤ 96 * p ^ (e * (n * (n - 1) / 2)) * e := by
-  have h2 : (2 : K) ≠ 0 := two_ne_zero_of_card hp hp2 hK
+  have h2 : (2 : K) ≠ 0 := two_ne_zero_of_card_eq hp hp2 hK
   have hM : StatedClassicalModel (StatedProj (StatedOmega (StatedQuadPlus r K))) .POmegaPlus r p e :=
     ⟨⟨hp, he, hr⟩, K, inferInstance, inferInstance, hK, ⟨MulEquiv.refl _⟩⟩
   have hout := card_outer_le_of_orthogonal _ .POmegaPlus (.inr (.inl rfl)) r p e hp2 hM
@@ -309,7 +311,7 @@ theorem card_sup_le_of_pomegaMinus {W : Type} [CommGroup W] [Finite W] (hW : ∀
     (hirr' : ∀ s : K, s ^ 2 + b * s + c ≠ 0)
     (θ : ↥L ≃* StatedProj (StatedOmega (StatedQuadMinus r K b c))) :
     Nat.card ↥(L ⊔ E) ≤ 96 * p ^ (e * (n * (n - 1) / 2)) * e := by
-  have h2 : (2 : K) ≠ 0 := two_ne_zero_of_card hp hp2 hK
+  have h2 : (2 : K) ≠ 0 := two_ne_zero_of_card_eq hp hp2 hK
   have hM : StatedClassicalModel (StatedProj (StatedOmega (StatedQuadMinus r K b c)))
       .POmegaMinus r p e :=
     ⟨⟨hp, he, hr⟩, K, inferInstance, inferInstance, hK, b, c, hirr', ⟨MulEquiv.refl _⟩⟩

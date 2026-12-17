@@ -16,9 +16,17 @@ public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.DefsSetting
 public import CFSG.LocalAnalysis.UniquenessCase.UC22Bridge
 public import CFSG.Quasithin.Background.E1ElevenLift
 public import CFSG.Quasithin.Background.E3OffenderB
-public import CFSG.Walter.Bender1970.S1
-public import CFSG.Walter.Bender1970.S2
-public import CFSG.Walter.PSL2Facts
+public import CFSG.Walter.Bender1970.S1.FixedPointFree
+public import CFSG.Walter.Bender1970.S1.PCoreRankTwo
+public import CFSG.Walter.Bender1970.S1.QdNotInvolved
+public import CFSG.Walter.Bender1970.S1.ZJ
+public import CFSG.Walter.Bender1970.S2.AutEven
+public import CFSG.Walter.Bender1970.S2.AutJR
+public import CFSG.Walter.Bender1970.S2.AutOdd
+public import CFSG.Walter.Bender1970.S2.Generation
+public import CFSG.Walter.Bender1970.S2.Involutions
+public import CFSG.Walter.Bender1970.S2.TwoSubgroup
+import CFSG.Shared.LocalAnalysis.UniquenessCase.UC22Bridge4
 
 public section
 
@@ -80,11 +88,6 @@ variable {G : Type} [Group G] [Finite G]
         ((H ⊓ normalizer (E1.weakClosure S Ω : Set G) : Subgroup G) : Set G)
 
 namespace TwelveShort
-
-omit [Finite G] in
-theorem mBarGT_mono {M V₀ V : Subgroup G} {m n : ℕ} (h : MBarGT M V₀ V n) (hmn : m ≤ n) :
-    MBarGT M V₀ V m :=
-  uc22br4_mBarGT_mono M V₀ V h hmn
 
 theorem one_le_k (D : Data G) : 1 ≤ D.k := by
   unfold Data.k CFSG.LocalAnalysis.RankThreeUC.kParam
@@ -159,7 +162,7 @@ theorem setting11_of_inCalV1 (D : Data G) {V : Subgroup G} (hV : InCalV1 D.M D.T
   · have hMnorm : D.M ≤ Subgroup.normalizer
         ((D.M ⊓ Subgroup.centralizer (V : Set G) : Subgroup G) : Set G) :=
       A1a.le_normalizer_inf Subgroup.le_normalizer
-        (A1a.le_normalizer_centralizer hV.1.2.2.1)
+        (le_normalizer_centralizer_of hV.1.2.2.1)
     have hsyl := D.sylowM.inf_of_le_normalizer (N := D.M ⊓ Subgroup.centralizer (V : Set G))
       inf_le_left hMnorm
     have hset : D.T ⊓ (D.M ⊓ Subgroup.centralizer (V : Set G)) =
@@ -364,7 +367,7 @@ theorem twelve_twentyOne_two (D : Data G) (h111 : W3Thm111 G) (h45 : W3Lem45_2 G
   have hSC : S ≤ normalizer
       ((H ⊓ centralizer (E3.cClos V (i + j) S : Set G) : Subgroup G) : Set G) :=
     A1a.le_normalizer_inf (hS.le.trans Subgroup.le_normalizer)
-      (A1a.le_normalizer_centralizer
+      (le_normalizer_centralizer_of
         (Subgroup.le_normalizer.trans (E3.normalizer_le_normalizer_cClos (V := V) (i := i + j) S)))
   have hmain := eq_mul_of_le_sup (H := H) (S := S)
     (C := H ⊓ centralizer (E3.cClos V (i + j) S : Set G))
@@ -384,3 +387,19 @@ theorem twelve_twentyOne_three (D : Data G) (h111 : W3Thm111 G) {V : Subgroup G}
 end CFSG.LocalAnalysis.UniquenessCase.PartTwo
 
 end
+
+namespace CFSG.LocalAnalysis.UniquenessCase.PartTwo
+open CFSG.Open
+open Subgroup
+open CFSG.LocalAnalysis.UniquenessCase.UC22
+variable {G : Type} [Group G] [Finite G]
+
+public theorem c23_card_v0_le_four (D : Data G) {V₀ V : Subgroup G} (h : Hyp16 D V₀ V) :
+    Nat.card V₀ ≤ 4 := by
+  have hcard : Nat.card V₀ = 2 ^ mSub V₀ :=
+    card_eq_two_pow_mSub h.hyp125.pairFacts.elemAbelian₀.isPGroup
+  rw [hcard]
+  calc 2 ^ mSub V₀ ≤ 2 ^ 2 := Nat.pow_le_pow_right (by norm_num) h.small
+    _ = 4 := by norm_num
+
+end CFSG.LocalAnalysis.UniquenessCase.PartTwo

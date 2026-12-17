@@ -5,6 +5,7 @@ import CFSG.RankThree.PartTwo.Sec12.Item124Bar
 import CFSG.RankThree.PartTwo.Sec13.Item131Transport
 import CFSG.RankThree.PartTwo.Sec6.Item612Local
 public import CFSG.RankThree.PartTwo.Sec12.Notation
+import CFSG.RankThree.PartTwo.Sec10.HWNormalizes
 
 public section
 
@@ -44,34 +45,6 @@ open CFSG CFSG.RankThree CFSG.RankThree.LocalRank CFSG.RankThree.PartTwo
 
 variable {G : Type} [Group G] [Finite G]
 
-theorem commutator_mem_theta_of_ne {b : G} {K₁ K₂ : Subgroup G}
-    (h₁ : K₁ ∈ thetaComponentsAt 3 b) (h₂ : K₂ ∈ thetaComponentsAt 3 b) (hne : K₁ ≠ K₂)
-    {x y : G} (hx : x ∈ K₁) (hy : y ∈ K₂) :
-    x * y * x⁻¹ * y⁻¹ ∈
-      inSubgroup (aschbacherSolvableCore 3) (Subgroup.centralizer ({b} : Set G)) := by
-  obtain ⟨K₁', hK₁', rfl⟩ := h₁
-  obtain ⟨K₂', hK₂', rfl⟩ := h₂
-  obtain ⟨hbij, -, -⟩ := theta_component_quotient_correspondence
-    (H := Subgroup.centralizer ({b} : Set G)) Nat.prime_three
-  set π := QuotientGroup.mk'
-    (aschbacherSolvableCore 3 (Subgroup.centralizer ({b} : Set G))) with hπ
-  have hne' : K₁' ≠ K₂' := fun h => hne (h ▸ rfl)
-  have hJne : K₁'.map π ≠ K₂'.map π := fun h => hne' (hbij.injOn hK₁' hK₂' h)
-  have hcomm := (LocalCores.distinct_components_commute
-    (isComponent_map_of_mem_thetaComponents Nat.prime_three hK₁')
-    (isComponent_map_of_mem_thetaComponents Nat.prime_three hK₂')).resolve_left hJne
-  obtain ⟨x', hx', rfl⟩ := hx
-  obtain ⟨y', hy', rfl⟩ := hy
-  have hcent := Subgroup.commutator_eq_bot_iff_le_centralizer.mp hcomm
-  have h1 : π y' * π x' = π x' * π y' :=
-    Subgroup.mem_centralizer_iff.mp (hcent (Subgroup.mem_map_of_mem π hx')) _
-      (Subgroup.mem_map_of_mem π hy')
-  have h2 : π (x' * y' * x'⁻¹ * y'⁻¹) = 1 := by
-    rw [map_mul, map_mul, map_mul, map_inv, map_inv, ← h1]
-    group
-  rw [hπ, QuotientGroup.mk'_apply, QuotientGroup.eq_one_iff] at h2
-  exact ⟨_, h2, rfl⟩
-
 theorem mem_thetaQuotCentralizer_of_ne {b : G} {K₁ K₂ : Subgroup G}
     (h₁ : K₁ ∈ thetaComponentsAt 3 b) (h₂ : K₂ ∈ thetaComponentsAt 3 b) (hne : K₁ ≠ K₂)
     {x : G} (hx : x ∈ K₁) (hxN : x ∈ Subgroup.normalizer (K₂ : Set G)) :
@@ -81,7 +54,7 @@ theorem mem_thetaQuotCentralizer_of_ne {b : G} {K₁ K₂ : Subgroup G}
   refine ⟨K₂.mul_mem (K₂.inv_mem hl) ((Subgroup.mem_normalizer_iff.mp hxN l).mp hl), ?_⟩
   have hlC : l⁻¹ ∈ Subgroup.centralizer ({b} : Set G) :=
     inv_mem (Sec6.le_centralizer_of_mem_thetaComponentsAt h₂ hl)
-  have h1 := Sec13.conj_mem_inSubgroup_theta hlC (commutator_mem_theta_of_ne h₁ h₂ hne hx hl)
+  have h1 := Sec13.conj_mem_inSubgroup_theta hlC (Sec10.commutator_mem_theta_of_ne h₁ h₂ hne hx hl)
   have e : l⁻¹ * (x * l * x⁻¹ * l⁻¹) * l⁻¹⁻¹ = l⁻¹ * (x * l * x⁻¹) := by group
   rwa [e] at h1
 

@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentInitial.UnitaryHigherRankTwoRestriction
+import CFSG.Mathlib.Algebra.Ring.Action.Rat
 
 public section
 
@@ -211,7 +212,7 @@ theorem unitary_rank_two_hyperbolic_rigidity (h : UnitaryFieldData p f K) (hε :
       have := congrFun h0 i
       rw [Pi.smul_apply, Pi.single_eq_same, smul_eq_mul, mul_one, Pi.zero_apply] at this
       exact hα this
-    obtain ⟨s, hs, hmaps⟩ := exists_mapsSpan_of_hdot h hφo hX hY hε (single_ne_zero j) hαi
+    obtain ⟨s, hs, hmaps⟩ := exists_mapsSpan_of_hdot h hφo hX hY hε (single_one_ne_zero j) hαi
       (hdot_single_smul_single h hij α)
     exact ⟨s, fun _ _ => ⟨hs, hmaps⟩⟩
   choose S hS using hSex
@@ -226,8 +227,8 @@ theorem unitary_rank_two_hyperbolic_rigidity (h : UnitaryFieldData p f K) (hε :
       hdot h (e₀ • Pi.single (0 : Fin 2) (1 : K)) (Pi.single (0 : Fin 2) (1 : K)) = 0 := by
     rw [hdot_smul_right, hdot_single_left, hdot_smul_left, hdot_single_left, Pi.single_eq_same,
       mul_one, mul_one, he₀tr]
-  obtain ⟨Q, hQ⟩ := exists_pt h (single_ne_zero (0 : Fin 2)) hQiso
-  obtain ⟨sQ, τ, -, hQ'⟩ := rigid_shape h hφo hX hY Q (single_ne_zero 0) hQ
+  obtain ⟨Q, hQ⟩ := exists_pt h (single_one_ne_zero (0 : Fin 2)) hQiso
+  obtain ⟨sQ, τ, -, hQ'⟩ := rigid_shape h hφo hX hY Q (single_one_ne_zero 0) hQ
   have hS01 : ∀ t : K, t ≠ 0 → S 0 1 t = h.bar sQ := by
     intro t ht
     set s := -t / h.bar e₀ with hs
@@ -261,11 +262,11 @@ theorem unitary_rank_two_hyperbolic_rigidity (h : UnitaryFieldData p f K) (hε :
         (SpecialLinearGroup.toGL (rankTwoWeyl : SpecialLinearGroup (Fin 2) K)))
         (S 0 1 (-α)) ((-α) • Pi.single 0 1), leviDual_rankTwoWeyl_mulVec, neg_neg,
       hS01 _ ht] at hmaps
-    obtain ⟨L₁, hL₁⟩ := exists_pt h (single_ne_zero (0 : Fin 2))
+    obtain ⟨L₁, hL₁⟩ := exists_pt h (single_one_ne_zero (0 : Fin 2))
       (pt_single_iso h (i := 1) (j := 0) (Ne.symm h01) α)
     have h1 := hmaps L₁ hL₁
     have h2 := (hS' 1 0 α (Ne.symm h01) hα).2 L₁ hL₁
-    have h3 := congrFun (eq_of_span_xy_eq (single_ne_zero 0) (h1.symm.trans h2)) 1
+    have h3 := congrFun (eq_of_span_xy_eq (single_one_ne_zero 0) (h1.symm.trans h2)) 1
     simp only [Pi.smul_apply, Pi.single_eq_same, smul_eq_mul, mul_one] at h3
     exact (mul_right_cancel₀ hα h3).symm
   set c := h.bar sQ with hcdef

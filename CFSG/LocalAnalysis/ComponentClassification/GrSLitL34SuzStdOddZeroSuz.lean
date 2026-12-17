@@ -49,7 +49,7 @@ theorem l34ZeroHostFree_of_inputs
       obtain ⟨f⟩ := hsuz
       exact ⟨e.trans f⟩
     have hMr : 3 ≤ pRank 2 ↥M :=
-      (three_le_pRank_of_l34Odd hPq hPodd hPL).trans (GrS5.pRank_le_of_le hPleM)
+      (three_le_pRank_of_l34Odd hPq hPodd hPL).trans (GH74.GLS.C3.Layer1.Back.pRank_mono' hPleM)
     exact false_of_isComponent_of_le_l34SuzOdd hC hSG
       (l34SuzOddSetting_of_isPComponent_suz hSch hC4 hCI hGA h13 hCSuz hEven hAS hCIT h25 hG hb
         hMb hM hMs hMr)

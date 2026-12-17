@@ -2,6 +2,9 @@ module
 
 public import CFSG.Quasithin.Vol2.Ch12Sec4C8Inv
 public import CFSG.GH74.QTGen4.DCopy.Quasithin.Vol2.Ch12Sec4Cx
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Adapters.LieModelSmallOrders
+import CFSG.Shared.LieType.Simplicity.ExceptionalConverse
 
 public section
 
@@ -34,9 +37,9 @@ theorem involFact1248_of_F4
   have hVp : IsPGroup 2 V := hyp.sylow.1.to_le hf.le_T
   have hZ2 : Nat.card ↥(V ⊓ Subgroup.centralizer (L : Set G)) = 2 := by
     rw [hf.zV, Nat.card_zpowers, hf.order]
-  have hcommGr : commV (autOn L V) = ⊤ := commV_autOn_eq_top hLV hf.commutator
+  have hcommGr : commV (autOn L V) = ⊤ := Vol2.Ch11.SecB.BK4.commV_autOn_top hLV hf.commutator
   have hfixGr : Nat.card (fixV (autOn L V)) = 2 := by
-    rw [fixV_autOn_eq hLV, card_subgroupOf_eq_card_inf, hZ2]
+    rw [Vol2.Ch11.SecA.fixV_autOn_eq_subgroupOf hLV, uc22p22w_card_subgroupOf, hZ2]
   set a := conjAct V ⟨t, htV⟩ with ha
   have ha1 : a ≠ 1 := fun h => htC (A4.conjAct_eq_one_iff.1 h)
   have ha2 : a ^ 2 = 1 := by
@@ -90,8 +93,8 @@ theorem involFact1248_of_F4
     omega
   ·
     have hsU : IsSimpleGroup (↥L ⧸ CFSG.pCore 2 ↥L) :=
-      CFSG.Timmesfeld.isSimpleGroup_of_lieModel hU
-    have h6048 := card_of_lieModel_psu_three_three hU
+      Evidence.isSimpleGroup_of_lieModel hU
+    have h6048 := LieModel.card_psu_three_three hU
     obtain ⟨eA⟩ := nonempty_autOn_mulEquiv_quotient hLV hf.pCore hsU hf.notCent
     have hGrs : IsSimpleGroup (autOn L V) := eA.isSimpleGroup
 
@@ -138,7 +141,7 @@ theorem involFact1248_of_F4
         Subgroup.centralizer (autOn L V : Set (MulAut ↥V)) = ⊥ :=
       (h12210 G T L V hyp).1.trans hZL
     have hnat : G2NaturalDerived (autOn L V) ⊤ (fixV (autOn L V)) 1 := by
-      rw [fixV_autOn_eq hLV]
+      rw [Vol2.Ch11.SecA.fixV_autOn_eq_subgroupOf hLV]
       exact hcases.2.1 hU
     set X := autOn (Subgroup.normalizer (L : Set G) ⊓ Subgroup.normalizer (V : Set G)) V
       with hXdef
@@ -160,7 +163,7 @@ theorem involFact1248_of_F4
       · intro B hB
         have hdvd : Nat.card B ∣ 2 := hA2 ▸ Subgroup.card_dvd_of_le hB
         rcases (Nat.dvd_prime Nat.prime_two).1 hdvd with h1 | h1
-        · rw [Subgroup.card_eq_one.1 h1, Subgroup.card_bot, B1.fixV_bot, Subgroup.card_top,
+        · rw [Subgroup.card_eq_one.1 h1, Subgroup.card_bot, S146zU.UF0.fixV_bot, Subgroup.card_top,
             one_mul, hA2]
           omega
         · rw [Subgroup.eq_of_le_of_card_ge hB (by rw [h1, hA2])]

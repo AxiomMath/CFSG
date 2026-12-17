@@ -63,7 +63,7 @@ theorem l34Lemma43KSylowStep_of_zOne
   have hsup : J ⊔ oddIn M = K ⊔ oddIn M := by
     rcases hcase with hsup | ⟨hKa, -⟩
     · exact hsup
-    · exact (hKa (Single.conjugate_eq_of_mem_normalizer (hKN haM))).elim
+    · exact (hKa (CGT.PushingUpLit.CGT6.Nine7.conjugate_eq_of_mem_normalizer (hKN haM))).elim
   by_cases hZ1' : S ⊓ zStarIn J = ⊥
   · exact (KSw.false_of_zOne_normal hMax hS hHS hset hZ1' hW hWodd hWB hNJ hKM hKc hsup
       hKN).elim

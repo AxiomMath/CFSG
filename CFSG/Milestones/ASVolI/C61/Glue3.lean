@@ -4,6 +4,7 @@ public import CFSG.Milestones.ASVolI.C61.Glue2
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.AppCExcl
 public import CFSG.Milestones.ASVolI.C61.CS
 public import CFSG.Milestones.ASVolI.C61.Tr3
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
 
 public section
 
@@ -20,17 +21,6 @@ variable {G : Type} [Group G] [Finite G] {H Λ K₁ : Subgroup G}
     (conjJoin S K₁ = K₁ ∧ IsAltType K₁ 3 ∧ ¬ IsA3Product H (oTwoUpper H) 2) ∨
     (conjJoin S K₁ ≠ K₁ ∧ IsAltType K₁ 3 ∧ ¬ IsBlock2 H (oTwoUpper H))
 
-omit [Finite G] in
-theorem burnsideC56_glue_map_conj_self {t : G} (ht : t ∈ H) :
-    H.map (MulAut.conj t).toMonoidHom = H := by
-  ext x
-  constructor
-  · rintro ⟨h, hh, rfl⟩
-    exact H.mul_mem (H.mul_mem ht hh) (H.inv_mem ht)
-  · intro hx
-    refine ⟨t⁻¹ * x * t, H.mul_mem (H.mul_mem (H.inv_mem ht) hx) ht, ?_⟩
-    simp [MulAut.conj_apply, mul_assoc]
-
 theorem burnsideC56_glue_A3Product (hcs : burnsideC56_CS G Λ ⊤ H (Λ ⊓ H) K₁)
     (hjoin : conjJoin (Λ ⊓ H) K₁ = oTwoUpper H) (h3 : IsAltType K₁ 3)
     (hne : conjJoin (Λ ⊓ H) K₁ ≠ K₁) : IsA3Product H (oTwoUpper H) 2 := by
@@ -42,7 +32,7 @@ theorem burnsideC56_glue_A3Product (hcs : burnsideC56_CS G Λ ⊤ H (Λ ⊓ H) K
     ?_, (burnsideC56_tr_isAltType hf K₁ 3).mpr h3,
     Subgroup.commutator_eq_bot_iff_le_centralizer.mp hcomm, by rw [← hjoin, hjoin2]⟩⟩
   have := (burnsideC56_tr_isBlock2 hf H K₁).mpr hcs.block.1
-  rwa [burnsideC56_glue_map_conj_self htH] at this
+  rwa [ggRCS_map_conj_eq_of_mem htH] at this
 
 theorem burnsideC56_glue_c2 (hcs : burnsideC56_CS G Λ ⊤ H (Λ ⊓ H) K₁)
     (hjoin : conjJoin (Λ ⊓ H) K₁ = oTwoUpper H) (hcase : burnsideC56_glue_Case H (Λ ⊓ H) K₁) :

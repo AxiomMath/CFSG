@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Quasithin.Vol2.Ch12Sec7L5zzG
+import CFSG.Mathlib.Algebra.Group.Basic
 
 public section
 
@@ -21,16 +22,6 @@ namespace CFSG.Quasithin.H13.S127
 variable {G : Type} [Group G]
 
 @[expose] def Comm (A B : Subgroup G) : Prop := ∀ x ∈ A, ∀ y ∈ B, x * y = y * x
-
-theorem comm_conj_iff (a x y : G) :
-    a * x * a⁻¹ * (a * y * a⁻¹) = a * y * a⁻¹ * (a * x * a⁻¹) ↔ x * y = y * x := by
-  rw [show a * x * a⁻¹ * (a * y * a⁻¹) = a * (x * y) * a⁻¹ by group,
-    show a * y * a⁻¹ * (a * x * a⁻¹) = a * (y * x) * a⁻¹ by group]
-  constructor
-  · intro e
-    exact mul_left_cancel (mul_right_cancel e)
-  · intro e
-    rw [e]
 
 theorem comm_central {p q x y : G} (hqx : q * x = x * q) (hpy : p * y = y * p)
     (hpq : p * q = q * p) : p * x * (q * y) = q * y * (p * x) ↔ x * y = y * x := by

@@ -7,6 +7,7 @@ import CFSG.GroupTheory.ABGLocalTools.ZJFactorization
 import CFSG.GroupTheory.ABGDGroups.WreathedDGroups
 import CFSG.GroupTheory.QuasiDihedralFusion.Structure
 import CFSG.GroupTheory.QuasiDihedralFusion.Transport
+import CFSG.Shared.GroupTheory.PCore.Defs
 
 public section
 
@@ -51,33 +52,6 @@ theorem signalizerCover_of_normal_eq_top {G : Type*} [Group G] [Finite G] (D : S
 
 section Wreathed
 
-omit [Fact p.Prime] in
-theorem oddCore_map_mulEquiv {X Y : Type*} [Group X] [Group Y] [Finite X] [Finite Y]
-    (e : X ≃* Y) : (oddCore X).map e.toMonoidHom = oddCore Y := by
-  apply le_antisymm
-  · exact le_sSup ⟨(oddCore_normal X).map _ e.surjective,
-      by rw [card_map_of_injective e.injective]; exact odd_card_oddCore⟩
-  · have hle : (oddCore Y).map e.symm.toMonoidHom ≤ oddCore X :=
-      le_sSup ⟨(oddCore_normal Y).map _ e.symm.surjective,
-        by rw [card_map_of_injective e.symm.injective]; exact odd_card_oddCore⟩
-    intro y hy
-    exact ⟨e.symm y, hle ⟨y, hy, rfl⟩, by simp⟩
-
-omit [Fact p.Prime] in
-theorem oddCore_quotient_oddCore_eq_bot : oddCore (H ⧸ oddCore H) = ⊥ := by
-  set N := (oddCore (H ⧸ oddCore H)).comap (QuotientGroup.mk' (oddCore H)) with hN
-  have hNn : N.Normal := (oddCore_normal _).comap _
-  have hNodd : Odd (Nat.card N) := by
-    rw [hN, card_comap_mk']
-    exact odd_card_oddCore.mul odd_card_oddCore
-  have hNO : N ≤ oddCore H := le_oddCore_of_normal hNn hNodd
-  rw [eq_bot_iff]
-  intro x hx
-  obtain ⟨h, rfl⟩ := QuotientGroup.mk_surjective x
-  have : h ∈ oddCore H := hNO hx
-  rw [mem_bot, QuotientGroup.eq_one_iff]
-  exact this
-
 theorem not_sq_dvd_card_quotient_oddCore_of_wreathed (hp : p ≠ 2) (hH : IsDGroup H) {n : ℕ}
     (hW : HasWreathedSylow H n) : ¬ p ^ 2 ∣ Nat.card (H ⧸ oddCore H) := by
   have hpp : p.Prime := Fact.out
@@ -87,7 +61,7 @@ theorem not_sq_dvd_card_quotient_oddCore_of_wreathed (hp : p ≠ 2) (hH : IsDGro
   let e : Shrink.{0} (H ⧸ oddCore H) ≃* H ⧸ oddCore H := Shrink.mulEquiv
   have : Finite (Shrink.{0} (H ⧸ oddCore H)) := Finite.of_equiv _ e.toEquiv.symm
   have hO₀ : oddCore (Shrink.{0} (H ⧸ oddCore H)) = ⊥ := by
-    rw [← oddCore_map_mulEquiv e.symm, oddCore_quotient_oddCore_eq_bot, Subgroup.map_bot]
+    rw [← ABGTheoremB.Setting.oddCore_map_mulEquiv_aux e.symm, SeitzReduction.F4Pilot.oddCore_quotient_eq_bot, Subgroup.map_bot]
   obtain ⟨U, -, -, ⟨eU⟩, -, -, hU6, -⟩ := CFSG.ABGDGroups.wreathed_dGroup_structure hO₀
     (hK'.map_mulEquiv e.symm) (hW'.of_mulEquiv e.symm)
   have hcard : Nat.card (H ⧸ oddCore H) = 3 * 2 ^ (2 * n + 1) := by

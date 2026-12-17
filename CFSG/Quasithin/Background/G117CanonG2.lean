@@ -29,7 +29,7 @@ theorem isG2NaturalModule_derived_zmod2 {H : Subgroup (GLV V)}
   let L : quasithinZorn (ZMod 2) →ₗ[ZMod 2] quasithinZorn (GaloisField 2 1) :=
     { L₀ with
       map_smul' := fun c x => by
-        rcases zmod2_eq_zero_or_one c with rfl | rfl <;> simp }
+        rcases zmod2_cases c with rfl | rfl <;> simp }
   have hL : ∀ x, L x = JonesParshall.zornMap e.symm x := fun _ => rfl
   have htr : ∀ {F F' : Type} [Field F] [Field F'] (σ : F ≃+* F') (x : quasithinZorn F),
       x.1 + x.2.2.2 = 0 →

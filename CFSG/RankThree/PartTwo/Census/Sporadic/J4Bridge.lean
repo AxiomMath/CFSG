@@ -3,6 +3,7 @@ module
 public import CFSG.Sporadic.Bridge.J4Surj
 public import CFSG.LocalAnalysis.QuasithinUnique.SQTK.SimpleTrick
 import all TauCeti.GroupTheory.SpecificGroups.CFSG.Sporadic.Presentation
+import CFSG.Shared.Certificates.Kernel.J4Hub.Card
 
 public section
 
@@ -23,7 +24,7 @@ theorem nonempty_mulEquiv_carrier_J4
   have : IsSimpleGroup Sporadic.j4Presentation.Group := _h
   have : Nontrivial CFSG.Sporadic.J4.J :=
     nontrivial_of_two_le_natCard (k := 86775571046077562880) (by norm_num)
-      CFSG.Sporadic.Bridge.J4.card_J.symm.le
+      CertificateChecks.KernelJ4Hub.card_J'.symm.le
   exact ⟨(mulEquivOfSurjective CFSG.Sporadic.Bridge.J4.φ
     CFSG.Sporadic.Bridge.J4.φ_surjective).trans
       (CFSG.Sporadic.J4.seedEquiv CFSG.Sporadic.J4.j4Facts.mat).symm⟩

@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.RankThreeTheoremC.D1CaseTwo3Defs
 public import CFSG.LocalAnalysis.RankThreeTheoremC.D1CaseTwo3CenterAxis
 import CFSG.LocalAnalysis.AGLEmbedding.CaseTwoNoSPOdd
 import CFSG.LocalAnalysis.AGLEmbedding.CaseTwoNFGroup
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -15,32 +16,6 @@ open CFSG.Open CFSG.Quasithin CFSG.QuasithinUnique CFSG.PreuniquenessRankFour.He
 open CFSG.RankThreeCoreUniqueness.Helpers
 
 variable {G : Type} [Group G] [Finite G]
-
-theorem mem_zpowers_of_cyclic_of_orderOf_eq_three {T : Type*} [Group T] [Finite T] [IsCyclic T]
-    {a b : T} (ha : orderOf a = 3) (hb : b ^ 3 = 1) : b ∈ Subgroup.zpowers a := by
-  classical
-  have := Fintype.ofFinite T
-  by_contra hnb
-  have hS := IsCyclic.card_pow_eq_one_le (α := T) (n := 3) (by norm_num)
-  have ha3 : a ^ 3 = 1 := by rw [← ha]; exact pow_orderOf_eq_one a
-  have hzp : ∀ x ∈ Subgroup.zpowers a, x ^ 3 = 1 := by
-    intro x hx
-    obtain ⟨i, rfl⟩ := Subgroup.mem_zpowers_iff.mp hx
-    rw [← zpow_natCast, ← zpow_mul, mul_comm, zpow_mul, zpow_natCast, ha3, one_zpow]
-  have hsub : insert b (Finset.univ.filter fun x : T => x ∈ Subgroup.zpowers a) ⊆
-      Finset.univ.filter fun x : T => x ^ 3 = 1 := by
-    intro x hx
-    simp only [Finset.mem_insert, Finset.mem_filter, Finset.mem_univ, true_and] at hx ⊢
-    rcases hx with rfl | hx
-    · exact hb
-    · exact hzp x hx
-  have hcard3 : (Finset.univ.filter fun x : T => x ∈ Subgroup.zpowers a).card = 3 := by
-    have h3 : Nat.card (Subgroup.zpowers a) = 3 := by rw [Nat.card_zpowers, ha]
-    rw [Nat.card_eq_fintype_card, Fintype.card_subtype] at h3
-    exact h3
-  have h4 := Finset.card_le_card hsub
-  rw [Finset.card_insert_of_notMem (by simpa using hnb), hcard3] at h4
-  omega
 
 theorem mk_primeComplementCore_injOn_of_isPGroup_three {R H : Subgroup G} (hR3 : IsPGroup 3 R)
     {a b : H} (ha : (a : G) ∈ R) (hb : (b : G) ∈ R)
@@ -94,7 +69,7 @@ theorem D1CaseTwoData3.conj_axis_eq_inv
         (Subgroup.inv_mem _ hr), (Subgroup.mem_normalizer_iff.mp (hKbN hr) e).mp
           (Subgroup.mem_inf.mp he).2⟩
     have hmem : r * e * r⁻¹ ∈ Subgroup.zpowers e := by
-      have h1 := mem_zpowers_of_cyclic_of_orderOf_eq_three (a := (⟨e, he⟩ : ↥((Rbar : Subgroup
+      have h1 := mem_zpowers_of_pow_three_of_isCyclic (a := (⟨e, he⟩ : ↥((Rbar : Subgroup
         (H ⧸ primeComplementCore (G := H) 3)) ⊓ Kb))) (b := ⟨r * e * r⁻¹, hr'⟩)
         (by rw [Subgroup.orderOf_mk]; exact heo)
         (Subtype.ext (by simp [conj_pow, he3]))
@@ -174,7 +149,7 @@ theorem D1CaseTwoData3.conj_axis_eq_inv
   have hY'' : w ^ (a + c * a) * (z : G) ^ (b + b) = 1 := by
     simpa [hwH] using congrArg Subtype.val hY'
   have hbot : Subgroup.zpowers w ⊓ Subgroup.zpowers (z : G) = ⊥ :=
-    zpowers_inf_eq_bot_of_not_mem' hp hwo hwz
+    zpowers_inf_eq_bot_of_notMem hp hwo hwz
   have hwpow : w ^ (a + c * a) = 1 := by
     have h1 : w ^ (a + c * a) = ((z : G) ^ (b + b))⁻¹ := eq_inv_of_mul_eq_one_left hY''
     have h2 : w ^ (a + c * a) ∈ Subgroup.zpowers w ⊓ Subgroup.zpowers (z : G) :=

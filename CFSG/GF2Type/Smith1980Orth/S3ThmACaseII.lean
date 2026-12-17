@@ -10,7 +10,6 @@ public import CFSG.CGT.Timmesfeld75.Main
 public import CFSG.Fischer.NoF25.Local
 public import CFSG.GroupTheory.ABGLocalTools.PStabilityDefs
 public import CFSG.GroupTheory.HyperplaneGeneration
-public import CFSG.LargeExtraspecial.OrthoF2
 public import CFSG.LargeExtraspecial.PSL10Fix
 public import CFSG.LargeExtraspecial.S12InspUse
 public import CFSG.LargeExtraspecial.S14C12Lit
@@ -55,10 +54,11 @@ public import CFSG.StronglyEmbedded.ParityCriterion
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.PFchapter1section1.proposition_4_c
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.SE.Proposition82
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Section2.Bender1970_18
-public import CFSG.Timmesfeld.RankOne
 public import CFSG.Timmesfeld.Special.TwoCore
 public import Certificates.Certificate43
 public import TauCeti.LinearAlgebra.QuadraticForm.OrthogonalBasis
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.RingTheory.ZMod.LocalRing
 
 public section
 
@@ -67,7 +67,6 @@ attribute [-instance] instAddCommGroupOfIsSimpleAddGroupOfIsNilpotent
 
 namespace CFSG.GF2Type.Smith1980Orth
 
-open CFSG.RankThree.Literature.FSmith (zmod2_cases)
 open Subgroup Module QuadraticMap CFSG.LargeExtraspecial CFSG.LargeExtraspecial.S4
   CFSG.RankThree.OrthogonalInvolutions
 
@@ -80,14 +79,14 @@ variable {V : Type*} [AddCommGroup V] [Module (ZMod 2) V]
 private theorem exists_sub_one {M : Type*} [AddCommGroup M] [Module (ZMod 2) M]
     (e : M ≃ₗ[ZMod 2] M) : ∃ N : M →ₗ[ZMod 2] M, ∀ u, N u = e u - u :=
   ⟨(e : M →ₗ[ZMod 2] M) - 1, fun u => by
-    rw [LinearMap.sub_apply, LinearEquiv.coe_coe, one_apply_eq_self]⟩
+    rw [LinearMap.sub_apply, LinearEquiv.coe_toLinearMap, one_apply_eq_self]⟩
 
 private theorem finrank_map_le_add_one [FiniteDimensional (ZMod 2) V] (f : V →ₗ[ZMod 2] V)
     {W W' : Submodule (ZMod 2) V} (hW : W ≤ W')
     (hdim : finrank (ZMod 2) W' ≤ finrank (ZMod 2) W + 1) :
     finrank (ZMod 2) (W'.map f) ≤ finrank (ZMod 2) (W.map f) + 1 := by
-  have h1 := S14.SMK.finrank_map_add_finrank_inf_ker f W
-  have h2 := S14.SMK.finrank_map_add_finrank_inf_ker f W'
+  have h1 := finrank_map_add_finrank_inf_ker f W
+  have h2 := finrank_map_add_finrank_inf_ker f W'
   have h3 : finrank (ZMod 2) (W ⊓ LinearMap.ker f : Submodule (ZMod 2) V) ≤
       finrank (ZMod 2) (W' ⊓ LinearMap.ker f : Submodule (ZMod 2) V) :=
     Submodule.finrank_mono (inf_le_inf_right _ hW)
@@ -203,11 +202,6 @@ private theorem finrank_cs (A : Submodule (ZMod 2) (Vt S D.g D.t)) :
 private theorem coord_sub_coord (u w u' w' : Vt S D.g D.t) :
     D.coord (u, w) - D.coord (u', w') = D.coord (u - u', w - w') := by
   rw [← map_sub]
-  rfl
-
-private theorem coord_add_coord (a b a' b' : Vt S D.g D.t) :
-    D.coord (a, b) + D.coord (a', b') = D.coord (a + a', b + b') := by
-  rw [← map_add]
   rfl
 
 private theorem coord_zero_zero : D.coord (0, 0) = 0 := by
@@ -448,7 +442,7 @@ private theorem mem_Cbar_and_fix {y : S.O} (hy : y ∈ S.Mbar) {c : D.Cbar}
   have h3 := (congrArg (· ∈ D.cs ((ZMod 2) ∙ p)) (D.coord_sub_coord _ _ _ _)).mp
     ((congrArg (· - D.coord (a', 0) ∈ D.cs ((ZMod 2) ∙ p))
       (D.Cbar_apply_coord_left ⟨y, hc'⟩ a')).mp (hy' _ (hF a' ha').1))
-  have h4 := mem_span_cl_iff.mp (D.coord_mem_cs.mp h3).1
+  have h4 := mem_span_singleton_iff.mp (D.coord_mem_cs.mp h3).1
   rcases h4 with h4 | h4
   · exact sub_eq_zero.mp h4
   · have h5 : ρV ⟨y, hc'⟩ a' = a' + p := by rw [← h4]; abel
@@ -891,7 +885,7 @@ private theorem R3_pair {k : G} (hbad : Bad S k) {c a' b' : D.Cbar}
   by_cases hu0 : u = 0
   · have hw0 : w ≠ 0 := fun h => hζ0 (by rw [hζ, hu0, h]; exact D.coord_zero_zero)
     exact key w hw hw0 (Or.inl hu0) (Or.inr rfl)
-  · exact key u hu hu0 (Or.inr rfl) ((mem_span_cl_iff.mp (by
+  · exact key u hu hu0 (Or.inr rfl) ((mem_span_singleton_iff.mp (by
       rw [← eq_span_singleton_of_mem_of_finrank_eq_one hLa1 hu hu0]; exact hw)))
 
 private theorem lbar_comm_of_R3 {k : G} (hbad : Bad S k) {c : D.Cbar}
@@ -919,9 +913,9 @@ theorem lbar_comm_of_bad {k : G} (hbad : Bad S k)
     ∀ a ∈ S.Lbar k, ∀ b ∈ S.Lbar k, a * b = b * a := by
   rcases D.residual_of_bad hbad hxC with ⟨hxz, hΔ⟩ | ⟨hxz, p, hpP, hpQ, hZp⟩ | ⟨-, hJ⟩
   · exact D.lbar_comm_of_fixQt_eq hbad.mem_M hbad.not_mem_QG hxC
-      (S14.SMK.fixQt_eq_of_not_isConj S hbad.mem_M hxz) (Or.inl hΔ)
+      (SmithTypeE.E7.fixQt_eq_of_not_isConj S hbad.mem_M hxz) (Or.inl hΔ)
   · exact D.lbar_comm_of_fixQt_eq hbad.mem_M hbad.not_mem_QG hxC
-      (S14.SMK.fixQt_eq_of_not_isConj S hbad.mem_M hxz) (Or.inr ⟨p, hpP, hpQ, hZp⟩)
+      (SmithTypeE.E7.fixQt_eq_of_not_isConj S hbad.mem_M hxz) (Or.inr ⟨p, hpP, hpQ, hZp⟩)
   · exact D.lbar_comm_of_R3 hbad (c := ⟨_, hxC⟩) rfl hJ
 
 end S2Data

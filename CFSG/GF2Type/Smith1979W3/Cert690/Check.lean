@@ -780,3 +780,38 @@ structure A8Data where
 end CFSG.GF2Type.Smith1979W3.Cert690
 
 end
+
+namespace CFSG.GF2Type.Smith1979W3.Cert690
+
+public theorem mem_outers_iff_of_pglOutersOK {D : PGLData} (h : pglOutersOK D = true) {x : ℕ} :
+    x ∈ D.outers ↔ x ∈ D.elems ∧ isInvCode x = true ∧ x ∉ D.elems0 := by
+  simp only [pglOutersOK, Bool.and_eq_true] at h
+  obtain ⟨h1, h2⟩ := h
+  constructor
+  · intro hx
+    have hxE : x ∈ D.elems :=
+      Array.contains_iff_mem.mp (Array.all_eq_true_iff_forall_mem.mp h2 x hx)
+    have h1x := Array.all_eq_true_iff_forall_mem.mp h1 x hxE
+    rw [beq_iff_eq] at h1x
+    have hxc : D.outers.contains x = true := Array.contains_eq_true_of_mem hx
+    have hboth : (isInvCode x && !(D.elems0.contains x)) = true := by
+      rw [h1x]; exact hxc
+    obtain ⟨hi, hnot⟩ := Bool.and_eq_true_iff.mp hboth
+    have hnot' : D.elems0.contains x = false := by simpa using hnot
+    refine ⟨hxE, hi, ?_⟩
+    intro hx0
+    rw [Array.contains_eq_true_of_mem hx0] at hnot'
+    simp at hnot'
+  · rintro ⟨hxE, hi, hx0⟩
+    have h1x := Array.all_eq_true_iff_forall_mem.mp h1 x hxE
+    rw [beq_iff_eq] at h1x
+    have hboth : (isInvCode x && !(D.elems0.contains x)) = true := by
+      rw [hi]
+      cases hc : D.elems0.contains x with
+      | false => rfl
+      | true => exact absurd (Array.contains_iff_mem.mp hc) hx0
+    have hxc : D.outers.contains x = true := by
+      rw [← h1x]; exact hboth
+    exact Array.contains_iff_mem.mp hxc
+
+end CFSG.GF2Type.Smith1979W3.Cert690

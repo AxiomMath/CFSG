@@ -17,7 +17,7 @@ open CFSG.Open CFSG.StandardType CFSG.LieType.Universal CFSG.LieType.Universal.S
   CFSG.ClassicalInvolution.ModelFacts
 open scoped commutatorElement
 
-private theorem com_ht_le {m : ℕ} (hm : 1 ≤ m) {γ : Fin m → ℤ}
+public theorem com_ht_le {m : ℕ} (hm : 1 ≤ m) {γ : Fin m → ℤ}
     (hγ : γ ∈ roots (isFiniteType_cartanB m) ∅) : ht γ ≤ 2 * (m : ℤ) - 1 := by
   rw [rootsB_eq] at hγ
   rcases hγ with ⟨i, j, s, t, hij, hs, ht', h⟩ | ⟨i, s, hs, h⟩

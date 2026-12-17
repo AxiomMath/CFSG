@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Quasithin.EmptyFaithful.S153PA1b
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
 
 public section
 
@@ -75,7 +76,7 @@ theorem E_normal : ∀ j ∈ Jg U y, ∀ e ∈ Eg U Mc y, j * e * j⁻¹ ∈ Eg 
 theorem cent_normalizes_E : ∀ c ∈ Subgroup.centralizer ((V0g Z y : Subgroup G) : Set G),
     c ∈ Subgroup.normalizer ((Eg U Mc y : Subgroup G) : Set G) := by
   intro c hc
-  exact PA1.mem_normalizer_of_conj (fun v hv => PA1.conj_Eg_of_cent A hc hv)
+  exact mem_normalizer_of_conj' (fun v hv => PA1.conj_Eg_of_cent A hc hv)
     (fun v hv => by simpa using PA1.conj_Eg_of_cent A (inv_mem hc) hv)
 
 theorem N_abel : ∀ a ∈ Ng U Mc y, ∀ b ∈ Ng U Mc y, ⁅a, b⁆ ∈ Eg U Mc y := by

@@ -3,6 +3,7 @@ module
 public import Certificates.Kernel.HN1408.M11Facts
 public import Certificates.Kernel.HN1408.FixRYIDefs
 public import Certificates.Kernel.HN1408.FixRDefs
+import CFSG.Init.Prelude
 
 public section
 
@@ -13,12 +14,6 @@ namespace CFSG.KD.HN1408.FixR
 open Subgroup CFSG.KC.Enum CFSG.KS CFSG.KS.Raw CFSG.KS.Prim CFSG.KS.MulH CFSG.KC.BfsPin
 open CFSG.EvenSporadicStandard.HNRecog CFSG.Sporadic.Th CFSG.Sporadic.Th.Native
 open CFSG.Sporadic.SmallOddCore CFSG.Sporadic.Schreier.Native CFSG.Sporadic.SmallOddCore.Native
-
-theorem repC_idK' : RepC idK 1 := ⟨cId, by rw [← idT_eq]; exact Rep.idT (by norm_num)⟩
-
-theorem repC_of_pt' {X : Nat} {g : Equiv.Perm (Fin 1408)} (hX : Cn X)
-    (h : ∀ x (hx : x < 1408), pt X x = (g ⟨x, hx⟩).val) : RepC X g :=
-  ⟨hX, fun x hx => by rw [ap_eq hX hx, h x hx, idx_of_lt g hx, Equiv.Perm.smul_def]⟩
 
 theorem elemW_reverse : ∀ w : List Nat, lettersOK w = true → elemW w.reverse = (elemW w)⁻¹
   | [], _ => by
@@ -46,7 +41,7 @@ theorem gHead_parts {ws : List (List Nat)} {G GI : Nat → Nat}
     ∀ j < ws.length, ∃ g ∈ P1408, RepC (G j) g ∧ RepC (GI j) g⁻¹ := by
   intro j hj
   have h1 := allN_spec h j hj
-  obtain ⟨a, b⟩ := mkA h1
+  obtain ⟨a, b⟩ := SporSch.Pf.band_t h1
   have hw := hl j hj
   have hr : lettersOK (ws.getD j []).reverse = true := by
     simp only [lettersOK, List.all_reverse] at hw ⊢
@@ -63,22 +58,22 @@ theorem yTree_parts {yws : List (List Nat)} {YG Y YI YP : Nat → Nat} {nY : Nat
     ∀ k < nY, ∃ y ∈ P1408, RepC (Y k) y ∧ RepC (YI k) y⁻¹ ∧
       y ⟨0, by norm_num⟩ = ⟨0, by norm_num⟩ := by
   unfold yTreeF at h
-  obtain ⟨h0, hall⟩ := mkA h
+  obtain ⟨h0, hall⟩ := SporSch.Pf.band_t h
   have hmem : ∀ k < nY, ∃ y ∈ P1408, RepC (Y k) y := by
     intro k
     induction k using Nat.strong_induction_on with
     | _ k ih =>
       intro hk
       have hk' := allN_spec hall k hk
-      simp only [strictB_app] at hk'
-      obtain ⟨-, hk'⟩ := mkA hk'
-      obtain ⟨-, hk'⟩ := mkA hk'
+      simp only [CFSG.KS.Raw.strictB_eq] at hk'
+      obtain ⟨-, hk'⟩ := SporSch.Pf.band_t hk'
+      obtain ⟨-, hk'⟩ := SporSch.Pf.band_t hk'
       rcases Nat.eq_zero_or_pos k with rfl | hpos
-      · exact ⟨1, one_mem _, by rw [Nat.eq_of_beq_eq_true h0]; exact repC_idK'⟩
-      · rcases mkIf hk' with ⟨hc0, -⟩ | ⟨-, hk'⟩
+      · exact ⟨1, one_mem _, by rw [Nat.eq_of_beq_eq_true h0]; exact Cent3.repC_idK⟩
+      · rcases bIf_cases hk' with ⟨hc0, -⟩ | ⟨-, hk'⟩
         · exact absurd (Nat.eq_of_beq_eq_true hc0) (by omega)
-        obtain ⟨hp, hk'⟩ := mkA hk'
-        obtain ⟨hl', he⟩ := mkA hk'
+        obtain ⟨hp, hk'⟩ := SporSch.Pf.band_t hk'
+        obtain ⟨hl', he⟩ := SporSch.Pf.band_t hk'
         have hp' := Nat.blt_eq.mp hp
         have hl'' := Nat.blt_eq.mp hl'
         obtain ⟨y, hyP, hy⟩ := ih _ hp' (by omega)
@@ -91,15 +86,15 @@ theorem yTree_parts {yws : List (List Nat)} {YG Y YI YP : Nat → Nat} {nY : Nat
   intro k hk
   obtain ⟨y, hyP, hy⟩ := hmem k hk
   have hk' := allN_spec hall k hk
-  simp only [strictB_app] at hk'
-  obtain ⟨hfix, -⟩ := mkA hk'
+  simp only [CFSG.KS.Raw.strictB_eq] at hk'
+  obtain ⟨hfix, -⟩ := SporSch.Pf.band_t hk'
   have hk2 := allN_spec hi k hk
-  simp only [strictB_app] at hk2
-  obtain ⟨hc, he⟩ := mkA hk2
-  refine ⟨y, hyP, hy, repC_of_pt' hc fun x hx => ?_, Fin.ext ?_⟩
+  simp only [CFSG.KS.Raw.strictB_eq] at hk2
+  obtain ⟨hc, he⟩ := SporSch.Pf.band_t hk2
+  refine ⟨y, hyP, hy, Cent3.repC_of_pt hc fun x hx => ?_, Fin.ext ?_⟩
   · have hb : pt (YI k) x < 1408 := pt_lt hc hx
     have e1 : pt (Y k) (pt (YI k) x) = x := by
-      rw [← pt_pc hy.1 hx, Nat.eq_of_beq_eq_true he, repC_pt repC_idK' hx]
+      rw [← pt_pc hy.1 hx, Nat.eq_of_beq_eq_true he, repC_pt Cent3.repC_idK hx]
       rfl
     rw [repC_pt hy hb] at e1
     have e2 : y ⟨pt (YI k) x, hb⟩ = ⟨x, hx⟩ := Fin.ext e1
@@ -113,13 +108,13 @@ theorem repF_parts {G GI Y YI R P : Nat → Nat} {nG nY i : Nat}
     ∃ p k j, p < i ∧ k < nY ∧ j < nG ∧ pt (R i) 0 = 0 ∧
       (R i = pc (pc (G j) (R p)) (GI j) ∨ R i = pc (pc (G j) (cyF Y YI k (R p))) (GI j)) := by
   unfold repF at h
-  simp only [strictB_app] at h
-  obtain ⟨a, h⟩ := mkA h
-  obtain ⟨b, h⟩ := mkA h
-  obtain ⟨c, h⟩ := mkA h
-  obtain ⟨d, h⟩ := mkA h
+  simp only [CFSG.KS.Raw.strictB_eq] at h
+  obtain ⟨a, h⟩ := SporSch.Pf.band_t h
+  obtain ⟨b, h⟩ := SporSch.Pf.band_t h
+  obtain ⟨c, h⟩ := SporSch.Pf.band_t h
+  obtain ⟨d, h⟩ := SporSch.Pf.band_t h
   refine ⟨_, _, _, Nat.blt_eq.mp a, Nat.blt_eq.mp b, Nat.blt_eq.mp c, Nat.eq_of_beq_eq_true d, ?_⟩
-  rcases mkIf h with ⟨-, h⟩ | ⟨-, h⟩
+  rcases bIf_cases h with ⟨-, h⟩ | ⟨-, h⟩
   · exact Or.inl (Nat.eq_of_beq_eq_true h)
   · exact Or.inr (Nat.eq_of_beq_eq_true h)
 
@@ -158,8 +153,6 @@ theorem reps_memF {G GI Y YI R P : Nat → Nat} {nG nY n : Nat} {x : Equiv.Perm 
         refine ⟨g * y * c, mul_mem (mul_mem hgP hyP) hcP, hR, Fin.ext ?_⟩
         rw [← repC_pt hR (by norm_num), hR0]
 
-theorem fx_strictN_app (y : Nat) (k : Nat → Nat) : strictN y k = k y := by cases y <;> rfl
-
 @[expose] def keyQ (g : Equiv.Perm (Fin 1408)) : Nat :=
   (g ⟨1, by norm_num⟩).val + 2048 * (g ⟨2, by norm_num⟩).val +
     4194304 * (g ⟨3, by norm_num⟩).val + 8589934592 * (g ⟨4, by norm_num⟩).val
@@ -172,7 +165,7 @@ theorem keyF_eq {Y YI : Nat → Nat} {X k : Nat} {g y : Equiv.Perm (Fin 1408)} (
     rw [← repC_pt hC hx, pt_pc (X := pc (Y k) X) (canonK_pcomp hy.1 hX.1) hx,
       pt_pc hy.1 (pt_lt hyi.1 hx)]
   unfold keyF keyQ
-  simp only [fx_strictN_app]
+  simp only [CFSG.KS.PF.strictN_eqP]
   rw [hp 1 (by norm_num), hp 2 (by norm_num), hp 3 (by norm_num), hp 4 (by norm_num)]
   simp only [Nat.add_eq, Nat.mul_eq]
   omega
@@ -206,9 +199,9 @@ theorem count_geF {Y YI R S : Nat → Nat} {nY n cnt : Nat} {x : Equiv.Perm (Fin
     intro m hm
     have h1 := hs m hm
     unfold sortFAt at h1
-    simp only [strictB_app] at h1
-    obtain ⟨a, h1⟩ := mkA h1
-    obtain ⟨b, -⟩ := mkA h1
+    simp only [CFSG.KS.Raw.strictB_eq] at h1
+    obtain ⟨a, h1⟩ := SporSch.Pf.band_t h1
+    obtain ⟨b, -⟩ := SporSch.Pf.band_t h1
     exact ⟨Nat.blt_eq.mp a, Nat.blt_eq.mp b⟩
   let e : Nat → Equiv.Perm (Fin 1408) := fun m =>
     yy (f16 (S m) 1) * r (f16 (S m) 0) * (yy (f16 (S m) 1))⁻¹
@@ -220,9 +213,9 @@ theorem count_geF {Y YI R S : Nat → Nat} {nY n cnt : Nat} {x : Equiv.Perm (Fin
     intro m hm
     have h1 := hs m (by omega)
     unfold sortFAt at h1
-    simp only [strictB_app] at h1
-    obtain ⟨-, h1⟩ := mkA h1
-    obtain ⟨-, h1⟩ := mkA h1
+    simp only [CFSG.KS.Raw.strictB_eq] at h1
+    obtain ⟨-, h1⟩ := SporSch.Pf.band_t h1
+    obtain ⟨-, h1⟩ := SporSch.Pf.band_t h1
     have e1 : Nat.blt (m + 1) cnt = true := Nat.blt_eq.mpr hm
     rw [e1] at h1
     rw [← hkey m (by omega), ← hkey (m + 1) hm]

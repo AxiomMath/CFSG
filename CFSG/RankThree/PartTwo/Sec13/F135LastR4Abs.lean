@@ -4,6 +4,7 @@ public import CFSG.Adapters.ProjectiveSpecialLinear
 public import CFSG.RankThree.LocalRank.SelectorCases
 public import CFSG.RankThree.PartTwo.Sec13.Item13Res7ProofLinAlg
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.PFAppendixIII.Basic
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
 
 public section
 
@@ -11,21 +12,6 @@ namespace CFSG.RankThree.PartTwo.Sec13.F135Last
 
 open CFSG CFSG.RankThree CFSG.RankThree.LocalRank CFSG.RankThree.PartTwo
 open scoped commutatorElement
-
-theorem r4a_fixed_of_involutive {α : Type*} [Finite α] {f : α → α} (hf : Function.Involutive f)
-    (hodd : Odd (Nat.card α)) : ∃ x, f x = x := by
-  have : Fintype α := Fintype.ofFinite α
-  have hsq : Function.Involutive.toPerm f hf * Function.Involutive.toPerm f hf = 1 :=
-    Equiv.ext fun x => hf x
-  have hσ : (Function.Involutive.toPerm f hf) ^ 2 ^ 1 = 1 := by
-    rw [pow_one, pow_two]
-    exact hsq
-  have hnd : ¬ 2 ∣ Fintype.card α := by
-    rw [← Nat.card_eq_fintype_card]
-    obtain ⟨k, hk⟩ := hodd
-    omega
-  obtain ⟨a, ha⟩ := Equiv.Perm.exists_fixed_point_of_prime (p := 2) (n := 1) hnd hσ
-  exact ⟨a, ha⟩
 
 theorem r4a_card_fiber {M : Type*} [Group M] (R : Subgroup M) [R.Normal] (g₀ : M) :
     Nat.card {x : M // (x : M ⧸ R) = (g₀ : M ⧸ R)} = Nat.card R := by
@@ -60,7 +46,7 @@ theorem r4a_lift {M : Type*} [Group M] [Finite M] (R : Subgroup M) [R.Normal]
   have hodd : Odd (Nat.card {x : M // (x : M ⧸ R) = (g₀ : M ⧸ R)}) := by
     rw [r4a_card_fiber R g₀]
     exact hR
-  obtain ⟨t, ht⟩ := r4a_fixed_of_involutive hσ hodd
+  obtain ⟨t, ht⟩ := exists_fixed_of_involutive hσ hodd
   have h1 : u * t.1 * u = t.1 := congrArg Subtype.val ht
   have h2 : u * t.1 = t.1 * u := by
     have h3 : u * t.1 * u * u = t.1 * u := by rw [h1]

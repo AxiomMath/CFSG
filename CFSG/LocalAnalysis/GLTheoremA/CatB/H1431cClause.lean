@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.GLTheoremA.CatB.H1431cTransA
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -16,42 +17,8 @@ variable {G : Type} [Group G] [Finite G]
 omit [Finite G] in
 theorem glaPrimeCoreOf_le_self' {L : Subgroup G} : GLAPPrimeCoreOf 3 L ≤ L := by
   intro g hg
-  obtain ⟨h, -, rfl⟩ := CFSG.LocalAnalysis.GLTheoremA.I137Tr.mem_glaPPrimeCoreOf_iff.1 hg
+  obtain ⟨h, -, rfl⟩ := H81.mem_glaPPrimeCoreOf_iff'.1 hg
   exact h.2
-
-omit [Finite G] in
-theorem inv_comm_of_comm {f d : G} (hf : f * d = d * f) : f⁻¹ * d = d * f⁻¹ := by
-  calc f⁻¹ * d = f⁻¹ * (d * f) * f⁻¹ := by group
-    _ = f⁻¹ * (f * d) * f⁻¹ := by rw [hf]
-    _ = d * f⁻¹ := by group
-
-omit [Finite G] in
-theorem conj_comm_of_comm {f d h : G} (hf : f * d = d * f) (hh : h * d = d * h) :
-    (f * h * f⁻¹) * d = d * (f * h * f⁻¹) := by
-  calc f * h * f⁻¹ * d = f * h * (f⁻¹ * d) := by group
-    _ = f * h * (d * f⁻¹) := by rw [inv_comm_of_comm hf]
-    _ = f * (h * d) * f⁻¹ := by group
-    _ = f * (d * h) * f⁻¹ := by rw [hh]
-    _ = (f * d) * h * f⁻¹ := by group
-    _ = d * (f * h * f⁻¹) := by rw [hf]; group
-
-omit [Finite G] in
-theorem normalizer_inf_centralizer {K : Subgroup G} {d e : G} (he : e ∈ Subgroup.normalizer (K : Set G))
-    (hed : e * d = d * e) :
-    e ∈ Subgroup.normalizer ((K ⊓ Subgroup.centralizer ({d} : Set G) : Subgroup G) : Set G) := by
-  have hed' : e⁻¹ * d = d * e⁻¹ := inv_comm_of_comm hed
-  rw [Subgroup.mem_normalizer_iff]
-  intro h
-  rw [Subgroup.mem_inf, Subgroup.mem_inf, Subgroup.mem_centralizer_singleton_iff,
-    Subgroup.mem_centralizer_singleton_iff, ← Subgroup.mem_normalizer_iff.1 he h]
-  constructor
-  · rintro ⟨hK, hc⟩
-    exact ⟨hK, conj_comm_of_comm hed hc⟩
-  · rintro ⟨hK, hc⟩
-    refine ⟨hK, ?_⟩
-    have h2 := conj_comm_of_comm hed' hc
-    have hsimp : e⁻¹ * (e * h * e⁻¹) * e⁻¹⁻¹ = h := by group
-    rwa [hsimp] at h2
 
 theorem innerOnMod_imp_inducesInnerMod {K J : Subgroup G} {d e : G}
     (he : e ∈ Subgroup.normalizer (K : Set G)) (hed : e * d = d * e)
@@ -62,7 +29,7 @@ theorem innerOnMod_imp_inducesInnerMod {K J : Subgroup G} {d e : G}
   set τ := barAut 3 K ⟨e, he⟩ with hτ
   have hJC : J ≤ C := hJ.1
   have hJK : J ≤ K := hJC.trans inf_le_left
-  have heC : e ∈ Subgroup.normalizer (C : Set G) := normalizer_inf_centralizer he hed
+  have heC : e ∈ Subgroup.normalizer (C : Set G) := fiveCyc_mem_normalizer_inf he hed
   obtain ⟨lb, hlb, hall⟩ := hinn
   have step1 : ∀ x ∈ imgK K J, τ.symm x ∈ imgK K J := by
     intro x hx

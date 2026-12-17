@@ -48,7 +48,7 @@ theorem exists_isCompleteFlag_forall_exists_eq [FiniteDimensional K V] {F : ℕ 
       ∀ h : ∃ k, ¬F k ≤ W, u ∈ F (Nat.find h) ∧ u ∉ W := by
     intro W
     by_cases h : ∃ k, ¬F k ≤ W
-    · obtain ⟨u, hu, hu'⟩ := IsConcreteLE.not_le_iff_exists.mp (Nat.find_spec h)
+    · obtain ⟨u, hu, hu'⟩ := not_le_iff_exists_mem_notMem.mp (Nat.find_spec h)
       exact ⟨u, fun _ => ⟨hu, hu'⟩⟩
     · exact ⟨0, fun h' => absurd h' h⟩
   choose next hnext using hnext
@@ -210,7 +210,7 @@ variable {ρ}
 theorem exists_apply_notMem (hρ : ContainsTransvections ρ) {W : Submodule K V} (h0 : W ≠ ⊥)
     (h1 : W ≠ ⊤) : ∃ h : H, ∃ w ∈ W, ρ h w ∉ W := by
   obtain ⟨w, hw, hw0⟩ := Submodule.exists_mem_ne_zero_of_ne_bot h0
-  obtain ⟨v, -, hv⟩ := IsConcreteLE.not_le_iff_exists.mp fun h => h1 (top_le_iff.mp h)
+  obtain ⟨v, -, hv⟩ := not_le_iff_exists_mem_notMem.mp fun h => h1 (top_le_iff.mp h)
   obtain ⟨φ, hφw, -⟩ := exists_dual_eq_one_of_notMem (W := (⊥ : Submodule K V)) (by simpa using hw0)
   obtain ⟨h, hh⟩ := hρ (v - φ v • w) φ (by simp [hφw])
   refine ⟨h, w, hw, fun hmem => hv ?_⟩
@@ -236,7 +236,7 @@ theorem exists_eq_of_flagKernel_invariant (hρ : ContainsTransvections ρ)
   | zero => exact ⟨0, le_antisymm hle (hC.zero ▸ bot_le)⟩
   | succ j =>
     have hnle : ¬W ≤ C j := Nat.find_min hex (by omega)
-    obtain ⟨w, hwW, hwC⟩ := IsConcreteLE.not_le_iff_exists.mp hnle
+    obtain ⟨w, hwW, hwC⟩ := not_le_iff_exists_mem_notMem.mp hnle
     obtain ⟨φ, hφw, hφ⟩ := exists_dual_eq_one_of_notMem hwC
     have hCW : C j ≤ W := by
       intro x hx

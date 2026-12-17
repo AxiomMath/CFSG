@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.OddStandard.AltStdSecFarCent
 public import CFSG.LocalAnalysis.OddStandard.AltStdSecLookupSeven
+import CFSG.Shared.GroupTheory.PCore.Defs_2
 
 public section
 

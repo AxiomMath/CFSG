@@ -4,6 +4,9 @@ public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.PSL2RootGroups
 import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.PSL2Cardinality
 import CFSG.Adapters.QiuzhenLegacy.BenderSuzuki.BenderLinearBorel
 public import Mathlib.LinearAlgebra.Projectivization.Cardinality
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
+import CFSG.Shared.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup_3
+import CFSG.Shared.ThirdParty.QiuzhenCFSG.BenderSuzuki.External.Huppert.II.theorem_6_14
 
 public section
 
@@ -14,23 +17,6 @@ open scoped MatrixGroups
 section CharTwo
 
 variable {K : Type*} [Field K] [CharP K 2]
-
-theorem sl2_center_eq_bot_of_charTwo :
-    Subgroup.center (Matrix.SpecialLinearGroup (Fin 2) K) = ⊥ := by
-  rw [eq_bot_iff]
-  intro A hA
-  obtain ⟨c, hc, hcA⟩ := Matrix.SpecialLinearGroup.mem_center_iff.mp hA
-  have hc1 : c = 1 := CharTwo.sq_injective (by simpa using hc)
-  rw [Subgroup.mem_bot]
-  ext i j
-  rw [← hcA, hc1]
-  simp [Matrix.one_apply]
-
-theorem sl2_inv_eq_self_of_diag_eq (B : Matrix.SpecialLinearGroup (Fin 2) K)
-    (h : B 0 0 = B 1 1) : B⁻¹ = B := by
-  rw [Matrix.SpecialLinearGroup.SL2_inv_expl]
-  ext i j
-  fin_cases i <;> fin_cases j <;> simp [CharTwo.neg_eq, h]
 
 theorem sl2_mul_self_eq_one_of_commute {A B : Matrix.SpecialLinearGroup (Fin 2) K}
     (hA1 : A ≠ 1) (hA2 : A * A = 1) (hAB : A * B = B * A) : B * B = 1 := by
@@ -61,12 +47,12 @@ theorem sl2_mul_self_eq_one_of_commute {A B : Matrix.SpecialLinearGroup (Fin 2) 
       exact (mul_left_cancel₀ h this).symm
     · have : A 1 0 * B 0 0 = A 1 0 * B 1 1 := by linear_combination h10
       exact mul_left_cancel₀ h this
-  calc B * B = B⁻¹ * B := by rw [sl2_inv_eq_self_of_diag_eq B hB]
+  calc B * B = B⁻¹ * B := by rw [sl2_equal_diagonal_inv B hB]
     _ = 1 := inv_mul_cancel B
 
 noncomputable def psl2MulEquivSL2OfCharTwo :
     PSL(2, K) ≃* Matrix.SpecialLinearGroup (Fin 2) K :=
-  (QuotientGroup.quotientMulEquivOfEq sl2_center_eq_bot_of_charTwo).trans
+  (QuotientGroup.quotientMulEquivOfEq ShultStronglyClosedTI.linearCover_sl_center_eq_bot).trans
     QuotientGroup.quotientBot
 
 theorem psl2_sq_eq_one_of_mem_centralizer_of_charTwo {t x : PSL(2, K)} (ht : orderOf t = 2)
@@ -99,11 +85,6 @@ section Even
 
 variable {f : ℕ}
 
-theorem psl2_even_card (hf : f ≠ 0) :
-    Nat.card PSL(2, GaloisField 2 f) = 2 ^ f * ((2 ^ f) ^ 2 - 1) := by
-  rw [Nat.card_congr (psl2MulEquivSL2OfCharTwo (K := GaloisField 2 f)).toEquiv,
-    GorensteinWalter.sl2_card_formula, GaloisField.card 2 f hf]
-
 theorem psl2_even_card_sylow (hf : f ≠ 0) :
     Nat.card (Sylow 2 PSL(2, GaloisField 2 f)) = 2 ^ f + 1 := by
   have hK : Nat.card (GaloisField 2 f) = 2 ^ f := GaloisField.card 2 f hf
@@ -119,7 +100,7 @@ theorem psl2_even_card_normalizer_sylow_two (hf : f ≠ 0) (U : Sylow 2 PSL(2, G
   have hidx : Nat.card (Sylow 2 PSL(2, GaloisField 2 f)) = (Subgroup.normalizer
       ((U : Subgroup PSL(2, GaloisField 2 f)) : Set PSL(2, GaloisField 2 f))).index :=
     U.card_eq_index_normalizer
-  rw [← hidx, psl2_even_card_sylow hf, psl2_even_card hf] at h
+  rw [← hidx, psl2_even_card_sylow hf, EvenSporadicStandard.J1Std.WalterArith.card_psl2_two_pow hf] at h
   have hq : 1 ≤ 2 ^ f := Nat.one_le_two_pow
   have : (2 ^ f) ^ 2 - 1 = (2 ^ f + 1) * (2 ^ f - 1) := by
     rw [← Nat.sq_sub_sq, one_pow]

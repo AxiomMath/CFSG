@@ -345,9 +345,4 @@ end CFSG.Quasithin.SzI47J2M
 
 namespace CFSG.Quasithin
 
-theorem j2KernelAlt_holds : J2KernelAlt := SzI47J2M.kernelAlt
-
-theorem j2KernelComplementExists_holds : J2KernelComplementExists :=
-  SzI47J2M.kernelComplementExists
-
 end CFSG.Quasithin

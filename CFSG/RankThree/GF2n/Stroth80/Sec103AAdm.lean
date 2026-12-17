@@ -31,7 +31,7 @@ private lemma image_imgSub_Vt_card_eq_pow
       (fun c _e he => hc.smul_mem_img_Vt hD t c he)) = Nat.card K ^ m := by
   have hVcard := hsl.card_Vt
   have hVdec := M₀.card_eq (hc.Vt_le_Q t)
-    (sec39_Z_le_Vt (M := M) (L := LB M Q B) (B := B) (Z := Z) (t := t))
+    (aux_Z_le_Vt (M := M) (L := LB M Q B) (B := B) (Z := Z) (t := t))
   have hKpos : 0 < Nat.card K := by
     have hq := hc.hyp.q4
     rw [← hD.card] at hq
@@ -146,7 +146,7 @@ theorem SLMNat.exists_mem_centralizer_not_mem_Wt_of_not_mem_Vt {hc : Ctx M Q Z B
     rw [hspan] at h
     have h2 : ({M₀.π α, b} : Finset M₀.E).card ≤ 2 := Finset.card_le_two
     simpa [P, Set.finrank] using h.trans h2
-  have hZV : Z ≤ V := sec39_Z_le_Vt (M := M) (L := LB M Q B) (B := B) (Z := Z) (t := t)
+  have hZV : Z ≤ V := aux_Z_le_Vt (M := M) (L := LB M Q B) (B := B) (Z := Z) (t := t)
   have hno : ∀ c ∈ Q, c * α = α * c → c ∈ Subgroup.centralizer (B : Set G) →
       c ∈ Wt Q V := by
     intro c hcQ hcα hcB
@@ -189,7 +189,7 @@ theorem BadA.exists_root_group_of_not_mem_Wt (D : BadA hc n t Y) {c : G} (hcQ : 
   have haV : a ∈ Vt M (LB M Q B) B Z t := by
     have e : a = a * z * z⁻¹ := by group
     rw [e]
-    exact (Vt _ _ _ _ _).mul_mem hvV ((Vt _ _ _ _ _).inv_mem (sec39_Z_le_Vt hz))
+    exact (Vt _ _ _ _ _).mul_mem hvV ((Vt _ _ _ _ _).inv_mem (aux_Z_le_Vt hz))
   have hzc : z * c = c * z := Z_central hc.hyp hz hcQ
   have hac : a * c ≠ c * a := fun h => hvc (by
     calc a * z * c = a * (z * c) := by group
@@ -264,7 +264,7 @@ theorem BadA.card_le_card_centralizer (D : BadA hc n t Y) {c : G} (hcQ : c ∈ Q
   have hAleQ : A ≤ Q := inf_le_left
   have hsurj : Function.Surjective (commHomOfLe hc hcQ A₀ hA₀leQ) := by
     intro z
-    obtain ⟨b, hbX, hbc⟩ := IsConcreteLE.not_le_iff_exists.mp hXc
+    obtain ⟨b, hbX, hbc⟩ := not_le_iff_exists_mem_notMem.mp hXc
     have hbc' : b * c ≠ c * b := fun h =>
       hbc (Subgroup.mem_centralizer_singleton_iff.mpr h)
     obtain ⟨β, hβX, hβ⟩ := hX.exists_mem_comm_eq hbX hcQ hbc' z.2
@@ -296,7 +296,7 @@ theorem BadA.exists_adm (D : BadA hc n t Y) :
     ∃ c : G, Adm103 M Q Z B t Y c ∧ ∃ X : Subgroup G, Ctx M Q Z X ∧
       X ≤ Q ⊓ QB Y ⊓ Vt M (LB M Q B) B Z t ∧ Y ≤ QB X ∧
         ¬ X ≤ Subgroup.centralizer ({c} : Set G) := by
-  obtain ⟨α, hαA, hαV⟩ := IsConcreteLE.not_le_iff_exists.mp D.hbad
+  obtain ⟨α, hαA, hαV⟩ := not_le_iff_exists_mem_notMem.mp D.hbad
   obtain ⟨c, hcQ, hcα, hcB, hcW⟩ :=
     Good101.exists_mem_centralizer_not_mem_Wt D.H D.ht hαA.1 hαV
   obtain ⟨X, hX, hXV, hYX, hXc⟩ := D.exists_root_group_of_not_mem_Wt hcQ hcW
@@ -358,13 +358,13 @@ theorem BadA.exists_shift (D : BadA hc n t Y) {c : G} (hc' : Adm103 M Q Z B t Y 
   have hc₀V : ⁅c₀, t⁆ ∈ Vt M (LB M Q B) B Z t := by
     have e : ⁅c₀, t⁆ = (⁅c₀, t⁆ * b⁻¹) * b := by group
     rw [e]
-    exact (Vt _ _ _ _ _).mul_mem (sec39_Z_le_Vt hc₀) hb.2
+    exact (Vt _ _ _ _ _).mul_mem (aux_Z_le_Vt hc₀) hb.2
   have hAc₀ : ∀ a ∈ Q ⊓ QB Y, a * c₀ = c₀ * a := fun a ha =>
     Subgroup.mem_centralizer_singleton_iff.mp
       (hc.Tt_le_centralizer_of_comm_mem D.ht.mem_LB ht2 hc₀Q hc₀V (D.inf_QB_le_Tt ha))
   obtain ⟨hCeq, hCeq0⟩ := D.exists_shift_centralizer hAc₀
   have hBV : B ≤ Vt M (LB M Q B) B Z t := by
-    have h := sec39_conjB_le_Vt (M := M) (L := LB M Q B) (B := B) (Z := Z) M.one_mem
+    have h := aux_le_Vt (M := M) (L := LB M Q B) (B := B) (Z := Z) M.one_mem
       (by rw [conjSubgroup_one]; exact D.ht.mem_LB)
     rwa [conjSubgroup_one] at h
   have hc₀B : c₀ ∈ Subgroup.centralizer (B : Set G) :=

@@ -4,6 +4,8 @@ public import Certificates.Data.Kernel.Misc.A5Norm
 public import Certificates.Data.A5GL42Norm
 public import CFSG.Certificates.Kernel.Misc.Sp4CenSound
 import CFSG.Certificates.Kernel.LocalQTPermSound
+import CFSG.Init.Data.Nat.Bitwise.Basic
+import CFSG.Mathlib.Data.Bool.Basic
 
 public section
 
@@ -21,9 +23,6 @@ theorem bitB_eq (x q : ℕ) : bitB x q = x.testBit q := by
   rw [Nat.testBit_eq_decide_div_mod_eq, Nat.and_one_is_mod, Nat.shiftRight_eq_div_pow]
   rcases Nat.mod_two_eq_zero_or_one (x / 2 ^ q) with h | h <;> rw [h] <;> rfl
 
-theorem testBit_shl1 (a c : ℕ) : (Nat.shiftLeft 1 a).testBit c = decide (a = c) := by
-  rw [Nat.shiftLeft_eq', Nat.shiftLeft_eq, one_mul, Nat.testBit_two_pow]
-
 theorem selP_bit (b : Bool) (p c : ℕ) : (selP b p).testBit c = (b && p.testBit c) := by
   cases b
   · change Nat.testBit 0 c = _
@@ -35,7 +34,7 @@ theorem dP_bit {P : ℕ → ℕ} {t : ℕ} (hP : PlaneOK P t) {c : ℕ} (hc : c 
     (dP P x y i j).testBit c = ((mul4F c x).testBit (4 * i + j) ^^ (mul4F y c).testBit (4 * i + j)) := by
   rw [mul4F_bit _ _ hi hj, mul4F_bit _ _ hi hj]
   unfold dP
-  rw [CFSG.KC.Misc.GL4.letN_eq]
+  rw [KS.PK.letN_val]
   simp only [Nat.xor_eq, Nat.testBit_xor, selP_bit, bitB_eq, Nat.add_eq, Nat.mul_eq, hP.1 _ c hc]
   have e0 : 4 * i + 0 = 4 * i := by omega
   have e1 : 4 * 0 + j = j := by omega
@@ -83,7 +82,7 @@ theorem eqP_bit {P : ℕ → ℕ} {t : ℕ} (hP : PlaneOK P t) {c : ℕ} (hc : c
       have : (dAcc P x y 16).testBit c = true := h.2 ⟨q, hq, hne⟩
       rw [this] at h1
       exact absurd h1 (by decide)
-    · rw [testBit_ge16 (mul4F_lt _ _) (by omega), testBit_ge16 (mul4F_lt _ _) (by omega)]
+    · rw [D4Q2K.pf_tb_hi16 (mul4F_lt _ _) (by omega), D4Q2K.pf_tb_hi16 (mul4F_lt _ _) (by omega)]
   · intro he
     have : (dAcc P x y 16).testBit c = false := by
       rw [Bool.eq_false_iff]
@@ -126,7 +125,7 @@ theorem mul4F_zero (c : ℕ) : mul4F 0 c = 0 := by
   · have e : 4 * (q / 4) + q % 4 = q := Nat.div_add_mod q 4
     rw [← e, mul4F_bit _ _ (by omega) (Nat.mod_lt _ (by norm_num))]
     simp
-  · rw [testBit_ge16 (mul4F_lt _ _) (by omega)]
+  · rw [D4Q2K.pf_tb_hi16 (mul4F_lt _ _) (by omega)]
     simp
 
 theorem injP_bit {P : ℕ → ℕ} {t : ℕ} (hP : PlaneOK P t) {c : ℕ} (hc : c < 65536) :
@@ -222,7 +221,7 @@ theorem planeOK_withP : PlaneOK
       intro q hq
       interval_cases q <;> simp only [List.getD_cons_succ, List.getD_cons_zero]
     rw [e q hq, CFSG.KC.Misc.Sp4Cen.pln16_bit, decide_eq_true hc, Bool.true_and]
-  · rw [List.getD_eq_default _ _ (by simp; omega), testBit_ge16 hc (by omega)]
+  · rw [List.getD_eq_default _ _ (by simp; omega), D4Q2K.pf_tb_hi16 hc (by omega)]
     simp
 
 theorem mem_iff {cs : List ℕ} (hlt : ∀ c ∈ cs, c < 65536) (g : Mat4) :
@@ -269,7 +268,7 @@ structure GrpFacts (cs : List ℕ) : Prop where
 
 theorem grpFacts_of {cs : List ℕ} (h : grpC cs = true) : GrpFacts cs := by
   unfold grpC at h
-  rw [letB_eq] at h
+  rw [E6Std.letB_eq'] at h
   simp only [andB_iff, allL_iff, anyL_iff, Nat.blt_eq, CFSG.KC.Misc.GL4.memN_iff', memB_iff,
     bitsL_bit, Nat.beq_eq] at h
   exact ⟨h.1, h.2.1, h.2.2.1, h.2.2.2.1, h.2.2.2.2⟩
@@ -395,13 +394,13 @@ theorem noInv_of {hs : List ℕ} {a b : ℕ} {P : ℕ → ℕ} {t : ℕ} (hP : P
       (CFSG.KC.Misc.Sp4Cen.sqPlane_bit hc).2 (by rw [← code4_mul, hgg, code4_one]),
       (eqP_bit hP hc a a).2 (hcm a ha), (eqP_bit hP hc b b).2 (hcm b hb)]
     rfl) (hP.2 _ hc)
-  rw [testBit_shl1, decide_eq_true_eq] at hbit
+  rw [testBit_one_shiftLeft, decide_eq_true_eq] at hbit
   rw [← ofCode_code4 g, ← hbit, ofCode_id4]
 
 theorem fixZero_of {hs : List ℕ} {a b : ℕ} (_hhs : ∀ c ∈ hs, c < 65536) (ha : a ∈ hs)
     (hb : b ∈ hs) (h : fixC a b = true) : FixZero (hs.map ofCode).toFinset := by
   intro v hv
-  obtain ⟨u, hu, rfl⟩ := vec_surj v
+  obtain ⟨u, hu, rfl⟩ := OddStandard.SmallF3.Omega.t84_exists_vecOfCode v
   unfold fixC at h
   rw [allN_iff] at h
   have e := h u hu

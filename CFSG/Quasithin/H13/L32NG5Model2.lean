@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.H13.L32NG5Model
 public import CFSG.Quasithin.H13.L32NS7Model3
+import CFSG.Mathlib.Data.List.Basic
 
 public section
 
@@ -150,9 +151,6 @@ theorem oB_spec :
   · have := p y hy
     simp only [Bool.or_eq_true, Bool.not_eq_true', beq_eq_false_iff_ne, beq_iff_eq] at this
     exact this.resolve_left (not_not.mpr hy4)
-
-theorem mem_zero_one {i : ℕ} (hi : i < 2) : i ∈ [0, 1] := by
-  interval_cases i <;> simp
 
 theorem OS_le_MS {i : ℕ} (hi : i < 2) : OS i ≤ MS i := by
   refine (Subgroup.closure_le _).mpr fun u hu => ?_

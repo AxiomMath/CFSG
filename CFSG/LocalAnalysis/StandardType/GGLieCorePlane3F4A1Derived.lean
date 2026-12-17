@@ -8,6 +8,7 @@ public import CFSG.Blueprint.LieModelAPI
 public import CFSG.LocalAnalysis.StandardType.F4ExplicitPos.RationalA1Part1
 public import CFSG.LocalAnalysis.StandardType.F4ExplicitPos.OddKernelOrbit
 public import CFSG.LocalAnalysis.StandardType.GGFamAssembly
+import CFSG.Mathlib.GroupTheory.SpecificGroups.ZGroup
 
 public section
 
@@ -42,7 +43,7 @@ theorem ggLieF4A1_derived
   · left
     have hcardK2 : Nat.card K = 2 := by simpa using hK_card
     have hsolvSL2 : Group.IsSolvable (Matrix.SpecialLinearGroup (Fin 2) K) :=
-      CFSG.StandardType.F4ExplicitPos.RationalA1.isSolvable_SL2_card_two hcardK2
+      isSolvable_SL_two hcardK2
     have hsolvStatedSL2 : Group.IsSolvable ↥(CFSG.Open.StatedSL 2 K) :=
       Group.isSolvable_of_surjective
         (f := (CFSG.Assembly.LowTwoRank.specialLinearGroupEquivStatedSL 2 K).toMonoidHom)

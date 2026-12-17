@@ -29,8 +29,8 @@ theorem piImg_le_normalizer_piImg_closureIn [Finite Ω] {p : ℕ} {N D K : Subgr
     rw [Subgroup.normalizer_eq_top]
     exact le_top
   have hXle : closureIn K N ≤ S :=
-    CFSG.LocalAnalysis.GLTheoremA.S12.closureIn_le_of_le_normalizer hKS hNS
-  have hNnorm : N ≤ Subgroup.normalizer (closureIn K N : Set Ω) := le_normalizer_closureIn K N
+    l49c_closureIn_le hKS hNS
+  have hNnorm : N ≤ Subgroup.normalizer (closureIn K N : Set Ω) := le_normalizer_closureIn_S4S K N
   let f : ↥S →* Γ := G₀.subtype.comp M.π
   have hsub : N.subgroupOf S ≤
       Subgroup.normalizer ((closureIn K N).subgroupOf S : Set ↥S) := by
@@ -170,7 +170,7 @@ theorem exists_twoGroup_normalized_by_piImg_sup_barB [Finite Ω] {p : ℕ} {N D 
     rw [Subgroup.normalizer_eq_top]
     exact le_top
   have hXle : closureIn K N ≤ S :=
-    CFSG.LocalAnalysis.GLTheoremA.S12.closureIn_le_of_le_normalizer hKS hNS
+    l49c_closureIn_le hKS hNS
   have hR2 : IsPGroup 2 (M.piImg T) := by
     intro r
     obtain ⟨t, htT, htEq⟩ := (mem_piImg M).1 r.2

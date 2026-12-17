@@ -1,6 +1,8 @@
 module
 
 public import CFSG.ClassicalInvolution.SmallCases.Hat2A7S7T21A
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Shared.ClassicalInvolution.Asc77.AscT8T12Eng
 
 public section
 
@@ -32,13 +34,13 @@ theorem alphaOf_eq_of_triangle_T (hs : Hat2A7S.Pre2A7 Ω K₀) {V W₁ W₂ : Su
   have hvw₂ : v * w₂ = w₂ * v := hT.comm hΩ 0 2
   have hw₁w₂ : w₁ * w₂ = w₂ * w₁ := hT.comm hΩ 1 2
   by_cases hind : w₂ ∈ Subgroup.closure ({v, w₁} : Set G)
-  · rcases T8.mem_closure_pair_involutions hv.sq hw₁.sq hvw hind with h | h | h | h
+  · rcases mem_closure_pair_of_comm hv.sq hw₁.sq hvw hind with h | h | h | h
     · exact absurd h hw₂.ne_one
     · exact absurd h hw₂v
     · rw [h]
-    · rw [closure_pair_eq_of_mul hv.sq h]
+    · rw [T8T.closure_pair_eq_of_mul hv.sq h]
   · have hBabel : IsElemAbelian 2 (Subgroup.closure ({v, w₁, w₂} : Set G)) :=
-      T8T.isElemAbelian_closure_three hv.sq hw₁.sq hw₂.sq hvw hvw₂ hw₁w₂
+      ConnectedA2.isElemAbelian_closure_triple hv.sq hw₁.sq hw₂.sq hvw hvw₂ hw₁w₂
     have hB8 : Nat.card ↥(Subgroup.closure ({v, w₁, w₂} : Set G)) = 8 :=
       T8T.natCard_closure_three hv.sq hw₁.sq hw₂.sq hvw hvw₂ hw₁w₂ hv.ne_one hw₁.ne_one
         (Ne.symm hw₁v) hw₂.ne_one hind
@@ -73,7 +75,7 @@ theorem alphaOf_eq_of_triangle_T (hs : Hat2A7S.Pre2A7 Ω K₀) {V W₁ W₂ : Su
       by_cases hcv : c = v
       · refine ⟨W₁, w₁, hw₁, Subgroup.subset_closure (by simp), ?_, ?_⟩
         · intro hmem
-          rcases T7A.eq_one_or_eq_of_mem_zpowers hcord hmem with h1 | h1
+          rcases eq_one_or_eq_of_mem_zpowers_two hcord hmem with h1 | h1
           · exact hw₁.ne_one h1
           · exact hw₁v (h1.trans hcv)
         · rw [hcv]
@@ -81,7 +83,7 @@ theorem alphaOf_eq_of_triangle_T (hs : Hat2A7S.Pre2A7 Ω K₀) {V W₁ W₂ : Su
       · refine ⟨V, v, hv, Subgroup.subset_closure (by simp), ?_,
           xMem_of_le_centralizerModOdd hV hB2 hleV hcB⟩
         intro hmem
-        rcases T7A.eq_one_or_eq_of_mem_zpowers hcord hmem with h1 | h1
+        rcases eq_one_or_eq_of_mem_zpowers_two hcord hmem with h1 | h1
         · exact hv.ne_one h1
         · exact hcv h1.symm
     have hDB : Subgroup.closure ({w₁, v} : Set G) ≤ Subgroup.closure ({v, w₁, w₂} : Set G) := by
@@ -146,7 +148,7 @@ theorem alphaOf_eq_of_layer_T (hs : Hat2A7S.Pre2A7 Ω K₀) {K A J : Subgroup G}
       exact htJ.eq h1
     have e : Subgroup.closure ({tJ, z} : Set G) =
         conjSub n (Subgroup.closure ({tA, z} : Set G)) := by
-      rw [T7A.conjSub_closure_pair, htJ', hOc n hn]
+      rw [Asc77.conjSub_closure_pair, htJ', hOc n hn]
     rw [e, alphaOf_conjSub]
     exact mem_normalizer_iff_conjSub_eq.mp (hOz hn)
   · have hF := Asc77.T8.LayerFam.layerSet hΩ hAx
@@ -183,7 +185,7 @@ theorem alphaOf_eq_of_layer_T (hs : Hat2A7S.Pre2A7 Ω K₀) {K A J : Subgroup G}
       have h1 := alphaOf_eq_of_triangle_T hs hK hJ hAn hJAn hz htJ htAn htJz hne
       have e : Subgroup.closure ({n * tA * n⁻¹, z} : Set G) =
           conjSub n (Subgroup.closure ({tA, z} : Set G)) := by
-        rw [T7A.conjSub_closure_pair, hOc n hn]
+        rw [Asc77.conjSub_closure_pair, hOc n hn]
       rw [e, alphaOf_conjSub, mem_normalizer_iff_conjSub_eq.mp (hOz hn)] at h1
       exact h1.symm
 
@@ -306,7 +308,7 @@ theorem sigmaNorm_le_normalizer_alpha_T (hs : Hat2A7S.Pre2A7 Ω K₀) (hA : Alph
     exact htz (mul_left_cancel (mul_right_cancel h))
   have h := hP (conjSub n J) (omegaNbr_conj hs.hyp.conjInvariant hJ n) (n * z * n⁻¹)
     (n * t * n⁻¹) (hz.conj n) (ht.conj n) hne
-  rw [← T7A.conjSub_closure_pair, alphaOf_conjSub] at h
+  rw [← Asc77.conjSub_closure_pair, alphaOf_conjSub] at h
   exact mem_normalizer_iff_conjSub_eq.mpr h
 
 end Component

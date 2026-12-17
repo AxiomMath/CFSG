@@ -2,6 +2,11 @@ module
 
 public import CFSG.ClassicalInvolution.AschTight.Sec6Gen64Ex
 public import CFSG.ClassicalInvolution.Asc77.AscT7ABasic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.GroupTheory.Index_3
 
 public section
 
@@ -12,87 +17,6 @@ open CFSG.Open CFSG.ClassicalInvolution CFSG.ClassicalInvolution.Generic
 open scoped commutatorElement
 
 variable {G : Type} [Group G]
-
-omit [Group G] in
-theorem card_sup_mul_card_inf_of_normal {G : Type*} [Group G] (A L : Subgroup G) [L.Normal] :
-    Nat.card (A ⊔ L : Subgroup G) * Nat.card (A ⊓ L : Subgroup G) = Nat.card A * Nat.card L := by
-  have h1 := Subgroup.relIndex_mul_card (H := L) (K := A ⊔ L)
-  have h2 := Subgroup.relIndex_mul_card (H := L) (K := A)
-  rw [Subgroup.relIndex_sup_right, inf_of_le_left (le_sup_right : L ≤ A ⊔ L)] at h1
-  rw [inf_comm] at h2
-  rw [← h1, ← h2]
-  ring
-
-omit [Group G] in
-theorem card_sup_mul_card_inf_of_le_normalizer {G : Type*} [Group G] {A B : Subgroup G}
-    (hB : B ≤ Subgroup.normalizer (A : Set G)) :
-    Nat.card (A ⊔ B : Subgroup G) * Nat.card (A ⊓ B : Subgroup G) = Nat.card A * Nat.card B := by
-  set N := Subgroup.normalizer (A : Set G)
-  have hAN : A ≤ N := Subgroup.le_normalizer
-  have : (A.subgroupOf N).Normal := Subgroup.normal_in_normalizer
-  have h := card_sup_mul_card_inf_of_normal (B.subgroupOf N) (A.subgroupOf N)
-  have hc : ∀ X : Subgroup G, X ≤ N → Nat.card (X.subgroupOf N) = Nat.card X := fun X hX =>
-    Nat.card_congr (Subgroup.subgroupOfEquivOfLe hX).toEquiv
-  have hsup : B.subgroupOf N ⊔ A.subgroupOf N = (A ⊔ B).subgroupOf N := by
-    rw [sup_comm]
-    exact (Subgroup.subgroupOf_sup hAN hB).symm
-  have hinf : B.subgroupOf N ⊓ A.subgroupOf N = (A ⊓ B).subgroupOf N := by
-    rw [inf_comm]
-    exact Subgroup.ext fun _ => Iff.rfl
-  rw [hsup, hinf, hc _ (sup_le hAN hB), hc _ (inf_le_left.trans hAN), hc A hAN, hc B hB] at h
-  rw [h, mul_comm]
-
-theorem natCard_isSylow2In [Finite G] {V P : Subgroup G} (h : IsSylow2In V P) :
-    Nat.card V = 2 ^ (Nat.card P).factorization 2 :=
-  CFSG.ClassicalInvolution.Asc77.AscL62.natCard_eq_pow_of_isSylow2In h
-
-theorem isPGroup_closure_pair {a b : G} (ha : a * a = 1) (hb : b * b = 1) (hab : a * b = b * a) :
-    IsPGroup 2 ↥(Subgroup.closure ({a, b} : Set G)) := by
-  have hcomm : IsMulCommutative (Subgroup.closure ({a, b} : Set G)) :=
-    Subgroup.isMulCommutative_closure (by
-      intro x hx y hy _
-      rcases hx with rfl | hx <;> rcases hy with rfl | hy
-      · exact Commute.refl _
-      · rw [Set.mem_singleton_iff.mp hy]; exact hab
-      · rw [Set.mem_singleton_iff.mp hx]; exact hab.symm
-      · rw [Set.mem_singleton_iff.mp hx, Set.mem_singleton_iff.mp hy])
-  have hsq : ∀ x ∈ Subgroup.closure ({a, b} : Set G), x * x = 1 := by
-    intro x hx
-    induction hx using Subgroup.closure_induction with
-    | mem y hy =>
-      rcases hy with rfl | hy
-      · exact ha
-      · rw [Set.mem_singleton_iff.mp hy]; exact hb
-    | one => simp
-    | mul y z hy' hz' hy hz =>
-      have hc : y * z = z * y := by
-        have h := hcomm.is_comm.comm (⟨y, hy'⟩ : Subgroup.closure ({a, b} : Set G)) ⟨z, hz'⟩
-        exact congrArg Subtype.val h
-      calc y * z * (y * z) = y * (z * y) * z := by group
-        _ = y * (y * z) * z := by rw [← hc]
-        _ = (y * y) * (z * z) := by group
-        _ = 1 := by rw [hy, hz, one_mul]
-    | inv y _ hy =>
-      calc y⁻¹ * y⁻¹ = (y * y)⁻¹ := by group
-        _ = 1 := by rw [hy, inv_one]
-  exact fun x => ⟨1, by apply Subtype.ext; simpa [sq] using hsq x x.2⟩
-
-theorem mem_normalizer_of_comm_mem {N : Subgroup G} {x : G} (h1 : ∀ l ∈ N, ⁅x, l⁆ ∈ N)
-    (h2 : ∀ l ∈ N, ⁅x⁻¹, l⁆ ∈ N) : x ∈ Subgroup.normalizer (N : Set G) := by
-  rw [Subgroup.mem_normalizer_iff]
-  intro l
-  constructor
-  · intro hl
-    have : x * l * x⁻¹ = ⁅x, l⁆ * l := by simp only [commutatorElement_def]; group
-    rw [this]
-    exact N.mul_mem (h1 l hl) hl
-  · intro hl
-    have h3 : ⁅x⁻¹, x * l * x⁻¹⁆ ∈ N := h2 _ hl
-    have : x⁻¹ * (x * l * x⁻¹) * x⁻¹⁻¹ = l := by group
-    have h4 : x⁻¹ * (x * l * x⁻¹) * x⁻¹⁻¹ = ⁅x⁻¹, x * l * x⁻¹⁆ * (x * l * x⁻¹) := by
-      simp only [commutatorElement_def]; group
-    rw [← this, h4]
-    exact N.mul_mem h3 hl
 
 theorem cent_of_normalizer {K : Subgroup G} {z : G} (hz : IsUniqueInvolution K z) {r : G}
     (hr : r ∈ Subgroup.normalizer (K : Set G)) : r * z = z * r := by
@@ -149,7 +73,7 @@ theorem comm_of_sylow (hΩ : HypOmegaGen Ω) {K J : Subgroup G} (hK : K ∈ Ω) 
     exact hxy ((Commute.zpow_zpow_self t m n).eq)
   · exfalso
     obtain ⟨R, -, -, hcyc, -⟩ := h.1
-    exact hxy (AscL62.cyclic_comm hcyc hx hy)
+    exact hxy (mul_comm_of_isCyclic hcyc hx hy)
   · exact fun v hv k hk => h.2 (Subgroup.commutator_mem_commutator hv hk)
 
 end Six
@@ -209,15 +133,15 @@ theorem inf_sup_le {K K' Q : Subgroup G} (hKK' : K' ≤ Subgroup.normalizer (K :
       have := Q.mul_mem (Q.mul_mem (Q.inv_mem hb.1) h1) hb.1
       have e : b⁻¹ * (b * a * b⁻¹) * b = a := by group
       rwa [e] at this
-  have hAB' := card_sup_mul_card_inf_of_le_normalizer hBA
-  have hX := card_sup_mul_card_inf_of_le_normalizer hKK'
+  have hAB' := GH74.GLS.Stage1.Thm3.Sec4.M.card_sup_mul_card_inf hBA
+  have hX := GH74.GLS.Stage1.Thm3.Sec4.M.card_sup_mul_card_inf hKK'
   have hAle : A ≤ Q ⊓ (K ⊔ K') := le_inf inf_le_left (inf_le_right.trans le_sup_left)
   have hBle : B ≤ Q ⊓ (K ⊔ K') := le_inf inf_le_left (inf_le_right.trans le_sup_right)
   have hle : A ⊔ B ≤ Q ⊓ (K ⊔ K') := sup_le hAle hBle
   obtain ⟨V, hV, hQV⟩ := IsSylow2In.exists_ge (P := K ⊔ K') (T := Q ⊓ (K ⊔ K'))
     (hQ.to_le inf_le_left) inf_le_right
   have hQX : Nat.card ↥(Q ⊓ (K ⊔ K')) ≤ 2 ^ (Nat.card ↥(K ⊔ K')).factorization 2 := by
-    rw [← natCard_isSylow2In hV]
+    rw [← AscL62.natCard_eq_pow_of_isSylow2In hV]
     exact Subgroup.card_le_of_le hQV
   have hKne : Nat.card K ≠ 0 := Nat.card_pos.ne'
   have hK'ne : Nat.card K' ≠ 0 := Nat.card_pos.ne'
@@ -232,7 +156,7 @@ theorem inf_sup_le {K K' Q : Subgroup G} (hKK' : K' ≤ Subgroup.normalizer (K :
     Nat.Prime.factorization_pos_of_dvd Nat.prime_two hIne hinf
   have hcardAB : Nat.card A * Nat.card B =
       2 ^ (Nat.card ↥(K ⊔ K')).factorization 2 * 2 ^ (Nat.card ↥(K ⊓ K')).factorization 2 := by
-    rw [natCard_isSylow2In hA, natCard_isSylow2In hB, ← pow_add, ← pow_add, hfac]
+    rw [AscL62.natCard_eq_pow_of_isSylow2In hA, AscL62.natCard_eq_pow_of_isSylow2In hB, ← pow_add, ← pow_add, hfac]
   have h2le : 2 ≤ 2 ^ (Nat.card ↥(K ⊓ K')).factorization 2 := by
     calc 2 = 2 ^ 1 := by norm_num
       _ ≤ _ := Nat.pow_le_pow_right (by norm_num) hpos
@@ -281,8 +205,8 @@ theorem twinFrame_u_mem_centralizerModOdd (hΩ : HypOmegaGen Ω)
   obtain ⟨Q, hQ, hTQ⟩ := IsSylow2In.exists_ge hT2 hTH
   have htQ : t ∈ Q := hTQ (Subgroup.subset_closure (Or.inl rfl))
   have huQ : u ∈ Q := hTQ (Subgroup.subset_closure (Or.inr rfl))
-  have hA : IsSylow2In (Q ⊓ K) K := Sec6Gen.isSylow2In_inf_of_le_normalizer' hQ hKH hHK
-  have hB : IsSylow2In (Q ⊓ K') K' := Sec6Gen.isSylow2In_inf_of_le_normalizer' hQ hK'H hHK'
+  have hA : IsSylow2In (Q ⊓ K) K := Sec7.isSylow2In_inf_of_normal hQ hKH hHK
+  have hB : IsSylow2In (Q ⊓ K') K' := Sec7.isSylow2In_inf_of_normal hQ hK'H hHK'
   have hcent : ∀ {M : Subgroup G}, (∀ k ∈ M, ⁅t, k⁆ ∈ oddCoreOf M) → ∀ a ∈ Q ⊓ M,
       a * t = t * a := by
     intro M hM a ha

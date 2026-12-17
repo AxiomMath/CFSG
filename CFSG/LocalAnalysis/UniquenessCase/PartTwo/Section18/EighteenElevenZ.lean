@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Section18.EighteenElevenSp4Setup
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Section18.EighteenElevenLift
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Inputs1719.Sp4TwoNatHolds
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -82,7 +83,7 @@ theorem gap_18_11_Z_of (D : Data G) {V₀ V : Subgroup G} {p : ℕ} {L : Subgrou
     rw [← hbarEq]; exact hSsyl0
   obtain ⟨b, hbH, x, hxH, Y, hbN, hborder, hbfix, hxfix, hbinv, hY, hYL2⟩ :=
     k_Sp4TwoNat_pointTorus_holds (Vtil (⊥ : Subgroup G) V hV)
-      (s15_Infra_vtil_sq_eq_one (⊥ : Subgroup G) V hV)
+      (s15_LP_vtil_sq_eq_one (⊥ : Subgroup G) V hV)
       Xbar (barSub (⊥ : Subgroup G) V hV (D.T ⊓ conjClosure D.M L)) n r
       hSpData hSsyl hr hrdvd
   obtain ⟨bG, hbGord, c, hbGact⟩ :=
@@ -183,10 +184,10 @@ theorem gap_18_11_Z_of (D : Data G) {V₀ V : Subgroup G} {p : ℕ} {L : Subgrou
     intro u
     change u ∈ V ⊓ CFSG.Quasithin.centerOf D.T ↔ _
     simp only [Subgroup.mem_inf, CFSG.Quasithin.centerOf]
-  have hVT : V ≤ D.T := uc22p22p_le_T_of_inCalV D h.hyp125.inCalV
+  have hVT : V ≤ D.T := UC22.uc22p22na_le_T_of_inCalV D h.hyp125.inCalV
   have hTV : D.T ≤ Subgroup.normalizer (V : Set G) := D.sylowM.le.trans hMnorm
   have hU0ne : U₀ ≠ ⊥ := by
-    have h := uc22p22na_inf_center_ne_bot (T := D.T) (V := V) hT2 hVT hTV
+    have h := inf_center_ne_bot' (T := D.T) (V := V) hT2 hVT hTV
       h.hyp125.pairFacts.ne_bot
     have hEq : U₀ = V ⊓ (D.T ⊓ Subgroup.centralizer (D.T : Set G)) := by
       change V ⊓ CFSG.Quasithin.centerOf D.T = _

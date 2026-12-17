@@ -2,6 +2,11 @@ module
 
 public import CFSG.LocalAnalysis.RankThreeTheoremC.KFactProofs.T29.Parrott.LThreeEpsNilp
 public import CFSG.LocalAnalysis.RankThreeTheoremC.KFactProofs.T29.Parrott.LThreeEpsPairs
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
+import CFSG.Shared.Mathlib.Algebra.Order.Star.Int
 
 public section
 
@@ -186,7 +191,7 @@ theorem LModel.commute_of_cover (M : LModel L π p f K ν) (hinj : Function.Inje
   have hv3 : v ^ 3 = 1 := by
     obtain ⟨γ, rfl⟩ := hc
     have h1 := ((mem_slPi_iff M.hπ).1 hcL).2
-    rw [det_scalar] at h1
+    rw [det_scalar_val] at h1
     have hγ : γ ^ 3 = 1 := Units.ext (by rw [Units.val_pow_eq_pow_val, h1, Units.val_one])
     have : sc ^ 3 = 1 := Subtype.ext (by
       rw [SubgroupClass.coe_pow]
@@ -209,10 +214,10 @@ theorem LModel.commute_of_cover (M : LModel L π p f K ν) (hinj : Function.Inje
     exact Nat.le_of_dvd (by norm_num) hZ3
   have hgv : g * v * g⁻¹ ∈ zpowers v := by
     rw [← hZv]
-    exact (normal_map_center_subtype L).conj_mem v hvZ g
+    exact (map_center_normal L).conj_mem v hvZ g
   by_contra hne
   have hgv' : g * v * g⁻¹ = v⁻¹ := by
-    rcases eq_of_mem_zpowers_of_pow_three hv3 hgv with h1 | h1 | h1
+    rcases mem_zpowers_cube hv3 hgv with h1 | h1 | h1
     · exfalso
       apply hv1
       calc v = g⁻¹ * (g * v * g⁻¹) * g := by group
@@ -230,11 +235,11 @@ theorem LModel.commute_of_cover (M : LModel L π p f K ν) (hinj : Function.Inje
     have := (IsCyclic.commGroup (α := ↥A)).mul_comm ⟨a, ha⟩ ⟨b, hb⟩
     exact congrArg Subtype.val this
   have hwA : w ∈ normalizer (A : Set X) := by
-    refine mem_normalizer_of_conj_mem fun a ha => ?_
+    refine mem_normalizer_of_forall fun a ha => ?_
     rw [hAeq] at ha ⊢
     exact conj_mem_centImage hw₀cm ha
   have hgA : g ∈ normalizer (A : Set X) := by
-    refine mem_normalizer_of_conj_mem fun a ha => ?_
+    refine mem_normalizer_of_forall fun a ha => ?_
     obtain ⟨haL, hax⟩ := Subgroup.mem_inf.1 ha
     refine Subgroup.mem_inf.2 ⟨hLn.conj_mem a haL g, mem_centralizer_singleton_iff.2 ?_⟩
     have h1 := mem_centralizer_singleton_iff.1 hax

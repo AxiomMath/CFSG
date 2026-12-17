@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Certificates.Kernel.Tower.Cls14Sound
+import CFSG.Mathlib.Algebra.Group.Basic
 
 public section
 
@@ -52,9 +53,9 @@ theorem s14_oe_aut (M : IsModel (⊤ : Subgroup X) n mul dec) {OT : Nat}
     (h : dec b = γ (dec a)) : oe OT b = oe OT a := by
   have hab : ∀ k, dec b ^ (2 ^ k) = 1 ↔ dec a ^ (2 ^ k) = 1 := fun k => by
     rw [h, ← map_pow, map_eq_one_iff _ γ.injective]
-  exact le_antisymm (s14_oe_le M hb ha hab (allB_eq_true.1 hord b hb) (allB_eq_true.1 hord a ha))
-    (s14_oe_le M ha hb (fun k => (hab k).symm) (allB_eq_true.1 hord a ha)
-      (allB_eq_true.1 hord b hb))
+  exact le_antisymm (s14_oe_le M hb ha hab (allB_true_iff.1 hord b hb) (allB_true_iff.1 hord a ha))
+    (s14_oe_le M ha hb (fun k => (hab k).symm) (allB_true_iff.1 hord a ha)
+      (allB_true_iff.1 hord b hb))
 
 theorem s14_card_orbit (γ : MulAut X) (x : X) :
     Nat.card (MulAction.orbit (ConjAct X) (γ x)) = Nat.card (MulAction.orbit (ConjAct X) x) := by
@@ -121,7 +122,7 @@ theorem hcOK16_of_hOK16 {t HL : Nat} (h : hOK16 n mul t HL = true) : hcOK16 n mu
 
 theorem s14_hParts {t HL : Nat} (h : hcOK16 n mul t HL = true) :
     t < n ∧ ∀ j < 256, l16 HL j < n ∧ mul (l16 HL j) t = mul t (l16 HL j) := by
-  simp only [hcOK16, Bool.and_eq_true, allB_eq_true] at h
+  simp only [hcOK16, Bool.and_eq_true, allB_true_iff] at h
   exact ⟨Nat.le_of_ble_eq_true h.1, fun j hj =>
     ⟨Nat.le_of_ble_eq_true (h.2 j hj).1, Nat.eq_of_beq_eq_true (h.2 j hj).2⟩⟩
 
@@ -140,7 +141,7 @@ theorem s14_kyParts {KY PV : Nat} (h : kyOK mul OT LB CZ GS KY PV = true) :
 theorem s14_cand {t K CL RK c u : Nat} (hc : cmOK16 n mul t OT LB CZ K CL RK c = true)
     (hu : u < n) (hK : ivOf mul OT LB CZ t u = K) : rkL RK u < c ∧ l16 CL (rkL RK u) = u := by
   have h : (!Nat.beq (ivOf mul OT LB CZ t u) K ||
-      (Nat.blt (rkL RK u) c && Nat.beq (l16 CL (rkL RK u)) u)) = true := allB_eq_true.1 hc u hu
+      (Nat.blt (rkL RK u) c && Nat.beq (l16 CL (rkL RK u)) u)) = true := allB_true_iff.1 hc u hu
   rw [hK, Nat.beq_refl, Bool.not_true, Bool.false_or, Bool.and_eq_true] at h
   exact ⟨Nat.le_of_ble_eq_true h.1, Nat.eq_of_beq_eq_true h.2⟩
 
@@ -169,8 +170,6 @@ theorem s14_conj_eq (M : IsModel (⊤ : Subgroup X) n mul dec) {a u r : Nat} (ha
   have h1 := congrArg dec h
   rw [M.dec_mul _ ha _ hu, M.dec_mul _ hr _ ha] at h1
   rw [h1, mul_inv_cancel_right]
-
-theorem s14_conj_mul (a b y : X) : a * b * y * (a * b)⁻¹ = a * (b * y * b⁻¹) * a⁻¹ := by group
 
 theorem s14_l16 (T i : Nat) : l16 T i = T / 2 ^ (16 * i) % 65536 := lane_eq T 16 i
 
@@ -254,7 +253,7 @@ theorem s14_lvl12 (M : IsModel (⊤ : Subgroup X) n mul dec) (hn : n < 32768) {t
     exact s14_ivOf_aut M hn hT hlab hord hcz β hg0 (hg 1 (by norm_num)) ht hu hβ.symm hdu
   obtain ⟨hk1, hcl1⟩ := s14_cand hc1 hu hK1
   have hw1 : e14W1 n mul HL R1 n1 (l16 CL1 (rkL RK1 u)) (lane W1 32 4294967295 (rkL RK1 u)) =
-      true := allB_eq_true.1 h1 _ hk1
+      true := allB_true_iff.1 h1 _ hk1
   rw [hcl1] at hw1
   obtain ⟨hr1, hj1, hR1, hm1⟩ := s14_w1 hw1
   generalize Nat.land (lane W1 32 4294967295 (rkL RK1 u)) 511 = r1 at hr1 hR1 hm1
@@ -277,10 +276,10 @@ theorem s14_lvl12 (M : IsModel (⊤ : Subgroup X) n mul dec) (hn : n < 32768) {t
       hR1 hu' g10.symm g11.symm hdu'
   obtain ⟨hk2, hcl2⟩ := s14_cand hc2 hu' hK2
   have hl2 : e14Lvl2 n mul OT LB CZ t HL CL2 c2 R1 R2 (pvL PV 0) n2 (W2 r1) r1 = true :=
-    allB_eq_true.1 h2 r1 hr1
+    allB_true_iff.1 h2 r1 hr1
   have hw2 : (!Nat.beq (pvOf16 mul OT LB CZ t (l16 R1 r1) (l16 CL2 (rkL RK2 u'))) (pvL PV 0) ||
       e14W2 n mul HL R1 R2 n2 r1 (l16 CL2 (rkL RK2 u'))
-        (lane (W2 r1) 32 4294967295 (rkL RK2 u'))) = true := allB_eq_true.1 hl2 _ hk2
+        (lane (W2 r1) 32 4294967295 (rkL RK2 u'))) = true := allB_true_iff.1 hl2 _ hk2
   rw [hcl2, hP, Nat.beq_refl, Bool.not_true, Bool.false_or] at hw2
   obtain ⟨hr2, hj2, hp1, hp2, hm2a, hm2b⟩ := s14_w2 hw2
   generalize Nat.land (lane (W2 r1) 32 4294967295 (rkL RK2 u')) 4095 = r2 at hr2 hp1 hp2 hm2b
@@ -290,9 +289,9 @@ theorem s14_lvl12 (M : IsModel (⊤ : Subgroup X) n mul dec) (hn : n < 32768) {t
   have ct2 := s14_conj_eq M hH2 ht ht hH2t
   have cr2 := s14_conj_eq M hH2 hR1 hR1 hm2a
   refine ⟨dec (l16 HL j2) * dec (l16 HL j1), ?_, r2, hr2, by rw [hp1]; exact hR1, hp2, ?_, ?_⟩
-  · rw [← mul_inv_eq_iff_eq_mul, s14_conj_mul, ct1, ct2]
-  · rw [hp1, s14_conj_mul, ← hγ₁, g11, cr2]
-  · rw [s14_conj_mul, ← hγ₁, ← hdu', c2]
+  · rw [← mul_inv_eq_iff_eq_mul, CFSG.conj_frob_eq, ct1, ct2]
+  · rw [hp1, CFSG.conj_frob_eq, ← hγ₁, g11, cr2]
+  · rw [CFSG.conj_frob_eq, ← hγ₁, ← hdu', c2]
 
 theorem s14_im (_M : IsModel (⊤ : Subgroup X) n mul dec) (hn : n ≤ 65536) {t u1 u2 v : Nat}
     (ht : t < n) (h1 : u1 < n) (h2 : u2 < n) (hv : v < n) (γ : MulAut X)
@@ -353,12 +352,12 @@ theorem e14_empty {n : Nat} (hn : n = 16384) (M : IsModel (⊤ : Subgroup X) n m
     exact s14_pvOf_aut M hn' hT hlab hord hcz γ (hg 0 (by norm_num)) (hg 2 (by norm_num))
       (hg 3 (by norm_num)) ht hu2 hv g0.symm g2.symm hdv
   have hl3 : e14Lvl3 n mul OT LB CZ t GS PT f R1 R2 (kyL KY 2) (pvL PV 1) (pvL PV 2) (SP r2) r2 =
-      true := allB_eq_true.1 h3 r2 hr2
+      true := allB_true_iff.1 h3 r2 hr2
   have hv3 : (!Nat.beq (ivOf mul OT LB CZ t v) (kyL KY 2) ||
       !Nat.beq (pvOf16 mul OT LB CZ t (l16 R1 (e14P1 R2 r2)) v) (pvL PV 1) ||
       !Nat.beq (pvOf16 mul OT LB CZ t (e14P2 R2 r2) v) (pvL PV 2) ||
       e14Sp mul GS PT (e14Im t (l16 R1 (e14P1 R2 r2)) (e14P2 R2 r2) v) f (l16 (SP r2) v)) = true :=
-    allB_eq_true.1 hl3 v hv
+    allB_true_iff.1 hl3 v hv
   rw [hK, hP13, hP23] at hv3
   simp only [Nat.beq_refl, Bool.not_true, Bool.false_or] at hv3
   have hIM := s14_im M (by omega) ht hu1 hu2 hv γ g0 g1 g2 hdv.symm

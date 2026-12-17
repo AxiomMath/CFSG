@@ -1,14 +1,15 @@
 module
 
 public import CFSG.LocalAnalysis.QuasithinUnique.Ch1.A312ListFlag3
+import CFSG.Mathlib.Order.Hom.PowersetCard
+import CFSG.Shared.Mathlib.FieldTheory.Finite.Basic_2
 
 public section
 
 namespace CFSG.Quasithin.L139L42
 
 open Matrix CFSG.LocalAnalysis.ComponentInitial CFSG.LocalAnalysis.ComponentInitial.LinearFlag
-open CFSG.QuasithinUnique.Vol2Native.A312L (stabilizer_entries
-  mem_stabilizer_flagSpace_of_entries eq_zero_or_eq_one_of_card_two)
+open CFSG.QuasithinUnique.Vol2Native.A312L (stabilizer_entries mem_stabilizer_flagSpace_of_entries)
 
 variable {F : Type*} [Field F]
 
@@ -57,7 +58,7 @@ theorem mulVec_e0_of_mem {g : SpecialLinearGroup (Fin 5) F}
     stabilizer_entries hg (l := 0) (by simp) (Nat.one_le_iff_ne_zero.mpr (by
       intro h; exact hk (Fin.ext h)))
   have h00 : (g : Matrix (Fin 5) (Fin 5) F) 0 0 = 1 := by
-    rcases eq_zero_or_eq_one_of_card_two hF ((g : Matrix (Fin 5) (Fin 5) F) 0 0) with h | h
+    rcases eq_zero_or_eq_one_of_natCard_two hF ((g : Matrix (Fin 5) (Fin 5) F) 0 0) with h | h
     · have hdet := Matrix.det_eq_zero_of_column_eq_zero (A := (g : Matrix (Fin 5) (Fin 5) F)) 0
         (fun k => by
           by_cases hk : k = 0
@@ -107,7 +108,7 @@ theorem mulVecT_e4_of_mem {g : SpecialLinearGroup (Fin 5) F}
       have : (l : ℕ) ≠ 4 := fun h => hl (Fin.ext h)
       omega) (by simp)
   have h44 : (g : Matrix (Fin 5) (Fin 5) F) 4 4 = 1 := by
-    rcases eq_zero_or_eq_one_of_card_two hF ((g : Matrix (Fin 5) (Fin 5) F) 4 4) with h | h
+    rcases eq_zero_or_eq_one_of_natCard_two hF ((g : Matrix (Fin 5) (Fin 5) F) 4 4) with h | h
     · have hdet := Matrix.det_eq_zero_of_row_eq_zero (A := (g : Matrix (Fin 5) (Fin 5) F)) 4
         (fun l => by
           by_cases hl : l = 4

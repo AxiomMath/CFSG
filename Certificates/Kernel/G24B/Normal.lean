@@ -4,6 +4,8 @@ public import Certificates.Kernel.G24B.Borel
 public import Certificates.Kernel.G24B.Checks733011Z
 public import CFSG.Quasithin.Recognition.St84.G24Table
 import CFSG.GroupTheory.IndexFourQuotientKernel
+import CFSG.Certificates.Kernel.SporSch.PairJ3FaithSound
+import CFSG.Init.Core
 
 public section
 
@@ -99,14 +101,14 @@ theorem okB_spec {b : ℕ} (h : okB b = true) : b = 1 ∨ b = 2 := by
   unfold okB at h
   cases h1 : Nat.beq b 1
   · rw [h1] at h
-    exact Or.inr (beq_iff'.mp h)
-  · exact Or.inl (beq_iff'.mp h1)
+    exact Or.inr (beq_eq_true.mp h)
+  · exact Or.inl (beq_eq_true.mp h1)
 
 theorem lettersK_spec {X : ℕ} : ∀ {w : List (ℕ × (ℕ × ℕ))}, lettersK X w = true →
     ∀ l ∈ w, letterK X l = true
   | [], _ => by simp
   | l :: w, h => by
-    obtain ⟨h1, h2⟩ := andB_iff.mp h
+    obtain ⟨h1, h2⟩ := KC.SortTree.andB_true_iff.mp h
     intro l' hl'
     rcases List.mem_cons.mp hl' with rfl | hl'
     · exact h1
@@ -146,35 +148,35 @@ theorem Q1_le_or_Q2_le' (hC : ChevFacts) {N : Subgroup Y} {h : Y}
   rw [H0_eq] at hhH
   obtain ⟨t, htN, hx⟩ := exists_entry_of_recOK (rH hC) hhH
   obtain ⟨s, hs, es⟩ := exists_sorted_of_entry (rH hC).h htN
-  have htor := allN_iff'.mp ch733011_torus s hs
-  rw [strictB_eq'] at htor
+  have htor := KC.FixBoundK.Pair.fbkP_allN.mp ch733011_torus s hs
+  rw [KC.SurjK.Pf.strictB_m] at htor
   cases hX : Nat.beq (sortedAt 28 12 6 2 EH.CF s) (oneF2 28)
   · rw [hX] at htor
     generalize tc.getD (nthV CFSG.KD.G24B.ht s) (0, []) = d at htor
-    obtain ⟨hd1, hd2⟩ := andB_iff.mp htor
+    obtain ⟨hd1, hd2⟩ := KC.SortTree.andB_true_iff.mp htor
     have hb := okB_spec hd1
     have hpsi : psi h = pkMat 28 (sortedAt 28 12 6 2 EH.CF s) := by rw [hx, ← es]
     have hgen : ∀ m : Fin 10, pcY d.1 m ∈ N := by
       intro m
-      obtain ⟨hl, hw⟩ := andB_iff.mp (allN_iff'.mp hd2 m.val m.2)
+      obtain ⟨hl, hw⟩ := KC.SortTree.andB_true_iff.mp (KC.FixBoundK.Pair.fbkP_allN.mp hd2 m.val m.2)
       have hlet := lettersK_spec hl
       have hb' : ∀ l ∈ d.2.getD m.val [], l.1 = 1 ∨ l.1 = 2 := fun l hl' =>
-        okB_spec (andB_iff.mp (hlet l hl')).1
+        okB_spec (KC.SortTree.andB_true_iff.mp (hlet l hl')).1
       have hprod : ((d.2.getD m.val []).map fun l => pcEltY (pcY l.1) l.2.2).prod = pcY d.1 m := by
         refine psi_injective hC ?_
-        rw [← psi_wordK hC _ hb', beq_iff'.mp hw, psi_pcY hC hb m]
+        rw [← psi_wordK hC _ hb', beq_eq_true.mp hw, psi_pcY hC hb m]
       rw [← hprod]
       apply Subgroup.list_prod_mem
       intro x hx'
       obtain ⟨l, hl', rfl⟩ := List.mem_map.mp hx'
-      obtain ⟨-, hl2⟩ := andB_iff.mp (hlet l hl')
-      rw [strictB_eq'] at hl2
+      obtain ⟨-, hl2⟩ := KC.SortTree.andB_true_iff.mp (hlet l hl')
+      rw [KC.SurjK.Pf.strictB_m] at hl2
       have heq : pcEltY (pcY l.1) l.2.1 * pcEltY (pcY l.1) l.2.2 * h =
           h * pcEltY (pcY l.1) l.2.1 := by
         refine psi_injective hC ?_
         rw [map_mul, map_mul, map_mul, hpsi, psi_pcEltY (psi_pcY hC (hb' l hl')),
           psi_pcEltY (psi_pcY hC (hb' l hl')), ← pkMat_mulF2, ← pkMat_mulF2, ← pkMat_mulF2,
-          beq_iff'.mp hl2]
+          beq_eq_true.mp hl2]
       exact mem_of_mul_eq' heq (pcY_mem_T0 (hb' l hl') hQ1T hQ2T _) hcomm
     rcases hb with h1 | h1
     · left
@@ -190,7 +192,7 @@ theorem Q1_le_or_Q2_le' (hC : ChevFacts) {N : Subgroup Y} {h : Y}
   · exfalso
     apply hne
     refine psi_injective hC ?_
-    rw [hx, ← es, beq_iff'.mp hX, pkMat_oneF2, map_one]
+    rw [hx, ← es, beq_eq_true.mp hX, pkMat_oneF2, map_one]
 
 theorem eq_Q1_or_eq_Q2' (hC : ChevFacts) (hH0 : CFSG.Quasithin.F112R.St84.G24M.H0 ≤ B0)
     (hcH0 : Nat.card CFSG.Quasithin.F112R.St84.G24M.H0 = 9)
@@ -263,20 +265,20 @@ structure CosParts : Prop where
 theorem cosParts : CosParts := by
   have h := ch733011_cosets
   unfold cosetK at h
-  obtain ⟨h0, h⟩ := andB_iff.mp h
-  obtain ⟨h1, h⟩ := andB_iff.mp h
-  obtain ⟨h2, h⟩ := andB_iff.mp h
-  obtain ⟨h3, h4⟩ := andB_iff.mp h
-  refine ⟨beq_iff'.mp h0, beq_iff'.mp h1, beq_iff'.mp h2,
-    fun i hi => beq_iff'.mp (andB_iff.mp (allN_iff'.mp h3 i hi)).1,
-    fun i hi k hk => allN_iff'.mp (andB_iff.mp (allN_iff'.mp h3 i hi)).2 k hk, fun i hi h3i => ?_⟩
-  have e := allN_iff'.mp h4 i hi
+  obtain ⟨h0, h⟩ := KC.SortTree.andB_true_iff.mp h
+  obtain ⟨h1, h⟩ := KC.SortTree.andB_true_iff.mp h
+  obtain ⟨h2, h⟩ := KC.SortTree.andB_true_iff.mp h
+  obtain ⟨h3, h4⟩ := KC.SortTree.andB_true_iff.mp h
+  refine ⟨beq_eq_true.mp h0, beq_eq_true.mp h1, beq_eq_true.mp h2,
+    fun i hi => beq_eq_true.mp (KC.SortTree.andB_true_iff.mp (KC.FixBoundK.Pair.fbkP_allN.mp h3 i hi)).1,
+    fun i hi k hk => KC.FixBoundK.Pair.fbkP_allN.mp (KC.SortTree.andB_true_iff.mp (KC.FixBoundK.Pair.fbkP_allN.mp h3 i hi)).2 k hk, fun i hi h3i => ?_⟩
+  have e := KC.FixBoundK.Pair.fbkP_allN.mp h4 i hi
   have hb : Nat.blt i 3 = false :=
     Bool.eq_false_iff.mpr fun hh => by
       have := Nat.le_of_ble_eq_true hh
       omega
-  rw [hb, strictB_eq'] at e
-  obtain ⟨e1, e2⟩ := andB_iff.mp e
+  rw [hb, KC.SurjK.Pf.strictB_m] at e
+  obtain ⟨e1, e2⟩ := KC.SortTree.andB_true_iff.mp e
   exact ⟨Nat.le_of_ble_eq_true e1, e2⟩
 
 theorem rY_mul_rvY (hC : ChevFacts) {i : ℕ} (hi : i < 36) : rY i * rvY i = 1 :=
@@ -298,8 +300,8 @@ theorem inCos_mul_gB0 (hC : ChevFacts) {x : Y} (hx : InCos x) (k : Fin 4) : InCo
   obtain ⟨i, hi, q, hq, rfl⟩ := hx
   have hcell := cosParts.cell i hi k.val k.2
   unfold cellK at hcell
-  obtain ⟨e1, e2⟩ := andB_iff.mp hcell
-  obtain ⟨e3, e4⟩ := andB_iff.mp e2
+  obtain ⟨e1, e2⟩ := KC.SortTree.andB_true_iff.mp hcell
+  obtain ⟨e3, e4⟩ := KC.SortTree.andB_true_iff.mp e2
   have hπ := Nat.le_of_ble_eq_true e1
   have hs := Nat.le_of_ble_eq_true e3
   obtain ⟨z, hz, hzpsi⟩ := exists_mem_of_sorted (rQ2 hC) hs
@@ -307,7 +309,7 @@ theorem inCos_mul_gB0 (hC : ChevFacts) {x : Y} (hx : InCos x) (k : Fin 4) : InCo
   have e : rY i * gB0 k = z * rY (rt.getD (4 * i + k.val) (0, 0)).1 := by
     refine psi_injective hC ?_
     rw [map_mul, map_mul, psi_rY hC hi, psi_rY hC hπ, hzpsi, psi_gB0 hC, ← pkMat_mulF2,
-      ← pkMat_mulF2, beq_iff'.mp e4]
+      ← pkMat_mulF2, beq_eq_true.mp e4]
   rw [mul_assoc, e, ← mul_assoc]
 
 theorem inCos_one (hC : ChevFacts) : InCos 1 := ⟨0, by norm_num, 1, Q2.one_mem, by rw [rY_zero hC, one_mul]⟩
@@ -339,7 +341,7 @@ theorem ord3GoK_spec : ∀ (L : List ℕ) (start : ℕ), ord3GoK L start = true 
     ∀ i < L.length, ord3StepK (start + i) (L.getD i 0) = true
   | [], _, _ => by simp
   | j :: L, start, h => by
-    obtain ⟨h1, h2⟩ := andB_iff.mp h
+    obtain ⟨h1, h2⟩ := KC.SortTree.andB_true_iff.mp h
     intro i hi
     rcases i with _ | i
     · simpa using h1
@@ -389,11 +391,11 @@ theorem exists_conj_k2Y' (hC : ChevFacts) (hcl : Subgroup.closure (Set.range gB0
   have hlen : o3.length = 2048 := by
     have h := ch733011_order3
     unfold ord3QK at h
-    exact beq_iff'.mp (andB_iff.mp h).1
+    exact beq_eq_true.mp (KC.SortTree.andB_true_iff.mp h).1
   have hgo : ord3GoK o3 0 = true := by
     have h := ch733011_order3
     unfold ord3QK at h
-    exact (andB_iff.mp h).2
+    exact (KC.SortTree.andB_true_iff.mp h).2
   have hstep := ord3GoK_spec o3 0 hgo (1024 * (i - 1) + s) (by omega)
   rw [zero_add] at hstep
   unfold ord3StepK at hstep
@@ -403,7 +405,7 @@ theorem exists_conj_k2Y' (hC : ChevFacts) (hcl : Subgroup.closure (Set.range gB0
   have hdiv : Nat.div (1024 * (i - 1) + s) 1024 = i - 1 := by
     change (1024 * (i - 1) + s) / 1024 = i - 1
     omega
-  rw [hmod, hdiv, strictB_eq'] at hstep
+  rw [hmod, hdiv, KC.SurjK.Pf.strictB_m] at hstep
   have hK : psi (rY i) = pkMat 28 (kPowK (i - 1)) := by
     rcases (by omega : i = 1 ∨ i = 2) with rfl | rfl
     · rw [rY_one hC, psi_k2 hC]
@@ -424,8 +426,8 @@ theorem exists_conj_k2Y' (hC : ChevFacts) (hcl : Subgroup.closure (Set.range gB0
     refine eq_of_pk (mulF2_lt' _ _) oneF2_lt ?_
     rw [pkMat_mulF2, pkMat_mulF2, ← hyp, pkMat_oneF2, ← map_mul, ← map_mul, hx3, map_one]
   rw [hcube, Nat.beq_refl] at hstep
-  obtain ⟨hj, hT⟩ := andB_iff.mp hstep
-  rw [strictB_eq', strictB_eq'] at hT
+  obtain ⟨hj, hT⟩ := KC.SortTree.andB_true_iff.mp hstep
+  rw [KC.SurjK.Pf.strictB_m, KC.SurjK.Pf.strictB_m] at hT
   refine ⟨_, Nat.le_of_ble_eq_true hj, ?_⟩
   have hor : mulF2 28 (mulF2 28 (sortedAt 28 12 6 10 EQ2.CF s) (kPowK (i - 1)))
         (pcK GQ2 (o3.getD (1024 * (i - 1) + s) 0)) =
@@ -438,8 +440,8 @@ theorem exists_conj_k2Y' (hC : ChevFacts) (hcl : Subgroup.closure (Set.range gB0
       (pcK GQ2 (o3.getD (1024 * (i - 1) + s) 0)))
       (mulF2 28 (pcK GQ2 (o3.getD (1024 * (i - 1) + s) 0)) (blowW k2))
     · rw [h1] at hT
-      exact Or.inr (beq_iff'.mp hT)
-    · exact Or.inl (beq_iff'.mp h1)
+      exact Or.inr (beq_eq_true.mp hT)
+    · exact Or.inl (beq_eq_true.mp h1)
   rcases hor with h1 | h1
   · refine ⟨k2Y, Or.inl rfl, psi_injective hC ?_⟩
     rw [map_mul, hyp, map_mul, psi_pcEltY2 hC, psi_k2 hC, ← pkMat_mulF2, ← pkMat_mulF2, h1]
@@ -452,14 +454,14 @@ theorem k2Y_commute_Z2' (hC : ChevFacts)
     ∀ z ∈ Z2, k2Y * z = z * k2Y := by
   have hcent := ch733011_cent
   unfold centK at hcent
-  obtain ⟨-, h2⟩ := andB_iff.mp hcent
-  obtain ⟨h3, -⟩ := andB_iff.mp h2
+  obtain ⟨-, h2⟩ := KC.SortTree.andB_true_iff.mp hcent
+  obtain ⟨h3, -⟩ := KC.SortTree.andB_true_iff.mp h2
   have hk : ∀ r : Fin 4, k2Y * pc2Y ⟨r.val + 6, by omega⟩ = pc2Y ⟨r.val + 6, by omega⟩ * k2Y := by
     intro r
-    have e := allN_iff'.mp h3 r.val r.2
+    have e := KC.FixBoundK.Pair.fbkP_allN.mp h3 r.val r.2
     refine psi_injective hC ?_
     rw [map_mul, map_mul, psi_k2 hC, psi_pc2 hC, ← pkMat_mulF2, ← pkMat_mulF2]
-    exact congrArg (pkMat 28) (beq_iff'.mp e)
+    exact congrArg (pkMat 28) (beq_eq_true.mp e)
   have hZ2C : Z2 ≤ Subgroup.centralizer ({k2Y} : Set Y) := by
     rw [hZ2]
     refine (Subgroup.closure_le _).mpr ?_
@@ -481,7 +483,7 @@ theorem zcGoK_spec : ∀ (L : List ℕ) (start : ℕ), zcGoK L start = true →
     ∀ i < L.length, zcStepK (start + i) (L.getD i 0) = true
   | [], _, _ => by simp
   | j :: L, start, h => by
-    obtain ⟨h1, h2⟩ := andB_iff.mp h
+    obtain ⟨h1, h2⟩ := KC.SortTree.andB_true_iff.mp h
     intro i hi
     rcases i with _ | i
     · simpa using h1
@@ -496,25 +498,25 @@ theorem mem_Z2_of_commute (hC : ChevFacts)
   obtain ⟨s, hs, es⟩ := exists_sorted_of_entry (rQ2 hC).h ht
   have hzc := ch733011_zc
   unfold zcK at hzc
-  obtain ⟨hl, hgo⟩ := andB_iff.mp hzc
-  have hstep := zcGoK_spec zc 0 hgo s (by rw [beq_iff'.mp hl]; exact hs)
+  obtain ⟨hl, hgo⟩ := KC.SortTree.andB_true_iff.mp hzc
+  have hstep := zcGoK_spec zc 0 hgo s (by rw [beq_eq_true.mp hl]; exact hs)
   rw [zero_add] at hstep
   unfold zcStepK at hstep
-  rw [strictB_eq'] at hstep
+  rw [KC.SurjK.Pf.strictB_m] at hstep
   have hpsi : psi q = pkMat 28 (sortedAt 28 12 6 10 EQ2.CF s) := by rw [hqt, ← es]
   have hcomm : commK (sortedAt 28 12 6 10 EQ2.CF s) (blowW k2) = true := by
     unfold commK
-    rw [beq_iff']
+    rw [beq_eq_true]
     refine eq_of_pk (mulF2_lt' _ _) (mulF2_lt' _ _) ?_
     rw [pkMat_mulF2, pkMat_mulF2, ← hpsi, ← psi_k2 hC, ← map_mul, ← map_mul, hqk.eq]
   rw [hcomm] at hstep
-  obtain ⟨hj, hj2⟩ := andB_iff.mp hstep
-  obtain ⟨hj64, hX⟩ := andB_iff.mp hj2
+  obtain ⟨hj, hj2⟩ := KC.SortTree.andB_true_iff.mp hstep
+  obtain ⟨hj64, hX⟩ := KC.SortTree.andB_true_iff.mp hj2
   have hqe : q = pcEltY pc2Y (zc.getD s 0) := by
     refine psi_injective hC ?_
-    rw [hpsi, psi_pcEltY2 hC, beq_iff'.mp hX]
+    rw [hpsi, psi_pcEltY2 hC, beq_eq_true.mp hX]
   rw [hqe, hZ2]
-  have hdiv : 2 ^ 6 ∣ zc.getD s 0 := Nat.dvd_of_mod_eq_zero (beq_iff'.mp hj64)
+  have hdiv : 2 ^ 6 ∣ zc.getD s 0 := Nat.dvd_of_mod_eq_zero (beq_eq_true.mp hj64)
   refine (Subgroup.closure_le _).mpr ?_ (CFSG.Quasithin.St84.G24Table.pcEltY_mem_closure_ge pc2Y hdiv)
   rintro x ⟨m, rfl⟩
   refine Subgroup.subset_closure ?_
@@ -631,11 +633,11 @@ theorem psi_gEY (hC : ChevFacts) (j : Fin 2) : psi (gEY j) = pkMat 28 (nthV GE j
     rw [gEY, vec2_mk0, GE_0, psi_xY hC, ix_val, code_one]
     rfl
   | ⟨1, _⟩ =>
-    rw [gEY, vec2_mk1, GE_1, psi_xY hC, ix_val, code_omega]
+    rw [gEY, vec2_mk1, GE_1, psi_xY hC, ix_val, Quasithin.F112R.St84.J2Model.code_ω]
     rfl
 
 theorem rE (hC : ChevFacts) : RecOK gEY 6 EE.CF (genR 28 12 6 2 EE.CF) 4 :=
-  ⟨fun j => by rw [psi_gEY hC, beq_iff'.mp (allN_iff'.mp ch733011_ePins j.val j.2)],
+  ⟨fun j => by rw [psi_gEY hC, beq_eq_true.mp (KC.FixBoundK.Pair.fbkP_allN.mp ch733011_ePins j.val j.2)],
     by norm_num, by norm_num, ch733011_eHead, ch733011_eRecs⟩
 
 theorem eParts : commK (blowW k2) (bX 1) = true ∧ commK (blowW k2) (bX 2) = true ∧
@@ -643,15 +645,15 @@ theorem eParts : commK (blowW k2) (bX 1) = true ∧ commK (blowW k2) (bX 2) = tr
       gapK 28 12 6 10 EQ2.CF 1024 (nthV ej s) (sortedAt 28 12 6 2 EE.CF s) = true := by
   have h := ch733011_e
   unfold eK at h
-  obtain ⟨h1, h⟩ := andB_iff.mp h
-  obtain ⟨h2, h3⟩ := andB_iff.mp h
+  obtain ⟨h1, h⟩ := KC.SortTree.andB_true_iff.mp h
+  obtain ⟨h2, h3⟩ := KC.SortTree.andB_true_iff.mp h
   refine ⟨h1, h2, fun s hs => ?_⟩
-  have e := allN_iff'.mp h3 s hs
-  rw [strictB_eq'] at e
+  have e := KC.FixBoundK.Pair.fbkP_allN.mp h3 s hs
+  rw [KC.SurjK.Pf.strictB_m] at e
   cases hX : Nat.beq (sortedAt 28 12 6 2 EE.CF s) (oneF2 28)
   · rw [hX] at e
     exact Or.inr e
-  · exact Or.inl (beq_iff'.mp hX)
+  · exact Or.inl (beq_eq_true.mp hX)
 
 theorem E_inf_Q2 (hC : ChevFacts) {e : Y} (heE : e ∈ Subgroup.closure (Set.range gEY))
     (heQ : e ∈ Q2) : e = 1 := by

@@ -102,9 +102,9 @@ theorem VPlus_inf_VStar {D : PGLData} (h : pglF5Of D = true) : VPlus ⊓ VStar =
   rw [mem_VStar_iff] at hv
   obtain ⟨⟨n, hn, rfl⟩, ⟨m, hm, hmn⟩⟩ := hv
   have hnm : n = m := by
-    exact vec_injective_of_lt (vPlusVecs_lt n hn) (vStarVecs_lt m hm) hmn.symm
+    exact LocalAnalysis.UniquenessCase.PartTwo.s16c1cE_vec_inj (vPlusVecs_lt n hn) (vStarVecs_lt m hm) hmn.symm
   have hn0 : n = 0 := pglF5Of_inf h n hn (hnm ▸ hm)
-  rw [hn0, vec_zero]
+  rw [hn0, LocalAnalysis.UniquenessCase.PartTwo.s16c1_vec_zero]
   exact Submodule.zero_mem _
 
 theorem VPlus_sup_VStar {D : PGLData} (h : pglF5Of D = true) : VPlus ⊔ VStar = ⊤ := by
@@ -160,5 +160,27 @@ theorem finrank_VStar {D : PGLData} (h : pglF5Of D = true) : finrank (ZMod 2) VS
   rw [htop] at hdim
   omega
 
+
+end CFSG.GF2Type.Smith1979W3.Cert690
+
+end
+
+namespace CFSG.GF2Type.Smith1979W3.Cert690
+
+public theorem natCard_KPGL0_check {D : PGLData} (hK0 : EnumCert kPGL0Gens D.elems0.toList)
+    (h3 : pglF3Of D = true) : Nat.card KPGL0 = 168 := by
+  have h := hK0.natCard
+  have hsize := (pglF3Of_facts h3).2
+  simpa [KPGL0, Array.length_toList, hsize] using h
+
+end CFSG.GF2Type.Smith1979W3.Cert690
+
+namespace CFSG.GF2Type.Smith1979W3.Cert690
+
+public theorem natCard_KPGL_check {D : PGLData} (hK : EnumCert kPGLGens D.elems.toList)
+    (h3 : pglF3Of D = true) : Nat.card KPGL = 336 := by
+  have h := hK.natCard
+  have hsize := (pglF3Of_facts h3).1
+  simpa [KPGL, Array.length_toList, hsize] using h
 
 end CFSG.GF2Type.Smith1979W3.Cert690

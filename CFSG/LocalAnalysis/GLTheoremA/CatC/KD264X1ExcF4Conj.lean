@@ -23,6 +23,8 @@ public import CFSG.Quasithin.Background.GoldschmidtRankOneFacts
 public import CFSG.Quasithin.EmptyFaithful.S1421Defs
 public import CFSG.Quasithin.Vol2.Ch11SecAFacts02
 public import CFSG.Quasithin.Vol2.Ch11SecAFacts03
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Shared.Mathlib.GroupTheory.Perm.Cycle.Type_2
 
 public section
 
@@ -35,26 +37,6 @@ open CFSG.Open CFSG.Blueprint.Chevalley CFSG.LieType.Chevalley CFSG.RankThree.Ce
 
 namespace X1F4Conj
 
-theorem prod_map_rootReflection_smul {τ : Tag}
-    (l : List (Fin τ.rank → ℤ)) (hl : ∀ β ∈ l, IsRoot τ β)
-    (v : Fin τ.rank → ℤ) :
-    (l.map rootReflection).prod • v = l.foldr (fun β u => u - corootPair β u • β) v := by
-  induction l with
-  | nil => simp
-  | cons β l ih =>
-    rw [List.map_cons, List.prod_cons, mul_smul, ih fun γ hγ => hl γ (List.mem_cons_of_mem _ hγ),
-      rootReflection_smul (hl β List.mem_cons_self), List.foldr_cons]
-
-theorem smul_eq_neg_of_forall_single {τ : Tag} {w : WeylGroup τ}
-    (h : ∀ i, w • (Pi.single i 1 : Fin τ.rank → ℤ) = -Pi.single i 1) (v : Fin τ.rank → ℤ) :
-    w • v = -v := by
-  have hlin : CFSG.LieType.RootSystem.weylAction (isFiniteType_cartan τ) w = -LinearMap.id := by
-    refine LinearMap.pi_ext fun i x => ?_
-    rw [← mul_one x, ← smul_eq_mul, Pi.single_smul, map_smul, ← smul_def, h i]
-    simp
-  rw [smul_def, hlin]
-  simp
-
 theorem frameF4_reflections_single : ∀ j : Fin Tag.F4.rank,
     (List.ofFn orthRoot).foldr (fun β u => u - corootPair β u • β)
       (Pi.single j 1 : Fin Tag.F4.rank → ℤ) = -Pi.single j 1 := by
@@ -63,7 +45,7 @@ theorem frameF4_reflections_single : ∀ j : Fin Tag.F4.rank,
 theorem frameF4_reflections
     (v : Fin Tag.F4.rank → ℤ) :
     (List.ofFn fun i : Fin 4 => rootReflection (orthRoot i)).prod • v = -v := by
-  refine smul_eq_neg_of_forall_single (fun j => ?_) v
+  refine HardMathSupport.Solomon.Coordinator.ChevQ.SeitzExcOpenRest7Aux.smul_eq_neg_of_single (fun j => ?_) v
   have e : (List.ofFn fun i : Fin 4 => rootReflection (orthRoot i)) =
       (List.ofFn orthRoot).map rootReflection := by
     rw [List.map_ofFn]
@@ -94,7 +76,7 @@ theorem exists_conj_eq_of_descent {C₁ C₂ : Type} [Group C₁] [Group C₂] [
   have hYidx : ¬ 3 ∣ ((X.map (MulAut.conj G).toMonoidHom).comap ι).index := fun h =>
     hidx (h.trans (index_comap_dvd hι G hXj))
   obtain ⟨x, hx⟩ := TableBF4.exists_conj_le_of_not_dvd_index Nat.prime_three hYidx
-    (TableB.isPGroup_of_isElemAbelian hE)
+    (GLTheoremB.isPGroup_of_isElemAbelian' hE)
   have hE'X : ((E.map (MulAut.conj x).toMonoidHom).map ι).map (MulAut.conj G⁻¹).toMonoidHom ≤
       X := by
     rintro _ ⟨_, ⟨b, hb, rfl⟩, rfl⟩
@@ -131,11 +113,6 @@ theorem exists_conj_eq_of_descent {C₁ C₂ : Type} [Group C₁] [Group C₂] [
     rw [hcc g]
     exact hg
 
-theorem torusPow_F4_eq (L : Type) [Field L]
-    (p : ℕ) :
-    TableBF4.torusPow L p = TableBExc.torusPow .F4 L p :=
-  Subgroup.ext fun _ => Iff.rfl
-
 section Frame
 
 
@@ -143,7 +120,7 @@ theorem frameProdF4_mul {L : Type} [Field L] (A B : SL2 L) :
     ExcFrameIso.frameProdF4 L (A * B) =
       ExcFrameIso.frameProdF4 L A * ExcFrameIso.frameProdF4 L B := by
   rw [ExcFrameIso.frameProdF4, ExcFrameIso.frameProdF4, ExcFrameIso.frameProdF4,
-    ← list_prod_ofFn_mul_of_ne]
+    ← ofFn_prod_mul_eq]
   · simp only [map_mul]
   · intro i j hij
     exact commute_rho hij A B
@@ -316,7 +293,7 @@ theorem commute_frameProdF4_nSL_nWord (hK : Nat.card K = 2) (ω : List (Fin Tag.
   have hc1 : c = 1 := by
     refine Subtype.ext (eq_one_of_monomial_of_frob hK hcm ?_ ?_)
     · rw [hce, map_mul, map_mul, map_mul, map_inv, map_inv, hnw, weylQuotientHom_nWord,
-        commute_of_smul_eq_neg frameF4_reflections]
+        X1Exc.mul_comm_of_smul_neg frameF4_reflections]
       group
     · have h1 := adjointMap_frob_frameProdF4_nSL (K := K)
       have h2 := adjointMap_nWord (frobHom K) (τ := .F4) ω
@@ -384,7 +361,7 @@ theorem exists_adjointMap_eq_of_frob_F4
   have hσg : baseChangeGL (frobHom K) (g : ModGL .F4 _) = g := congrArg Subtype.val hg
   have h1 : (g : ModGL .F4 _) ∈ entrywiseFixedGroup .F4 φ :=
     mem_entrywiseFixedGroup.2 ⟨g.2, by
-      rw [CFSG.RankThree.Chevalley.units_map_entrywiseHom_eq_baseChangeGL_self]; exact hσg⟩
+      rw [HardMathSupport.Curtis.NaturalModuleCensus.ExcCross.entrywise_eq_baseChangeGL]; exact hσg⟩
   rw [entrywiseFixedGroup_eq_fixedFieldImage_of_ringChar_two (Or.inr (Or.inl rfl))
     (ringChar.eq _ 2) φ, fixedFieldImage,
     map_adjointGroup_baseChangeGL_eq_of_range_eq (fixSubfield φ).subtype

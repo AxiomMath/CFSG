@@ -4,6 +4,7 @@ public import CFSG.HardMathSupport.Malle.E27Lie.ExcCross.WeylE6Check
 public import CFSG.RankThree.E6.LargePrimeStabilizers
 public import CFSG.RankThree.Lattice.SteinbergBIChecks
 public import CFSG.RankThree.PartOne.KE.CTStatement
+import CFSG.Shared.RankThree.E6.RootLatticeTools
 
 public section
 
@@ -14,23 +15,16 @@ open CFSG.Blueprint.Chevalley CFSG.LieType.Chevalley CFSG.RankThree.E6 CFSG.Rank
 section Weyl
 
 
-theorem weylMatrix_wordProd' (τ : Tag) (l : List (Fin τ.rank)) :
-    weylMatrix ((coxeterSystem τ).wordProd l) = wordMat τ l := by
-  ext i j
-  rw [weylMatrix_apply, CFSG.RankThree.PartOne.KE.wordProd_smul_eq_wordMat_mulVec,
-    Matrix.mulVec_single_one]
-  rfl
-
 @[expose] def e6SylX : WeylGroup Tag.E6 := (coxeterSystem Tag.E6).wordProd e6SylWordX
 
 @[expose] def e6SylY : WeylGroup Tag.E6 := (coxeterSystem Tag.E6).wordProd e6SylWordY
 
 theorem weylMatrix_e6SylX : weylMatrix e6SylX = toMat Tag.E6.rank e6SylMX := by
-  rw [e6SylX, weylMatrix_wordProd']
+  rw [e6SylX, Solomon.Coordinator.ChevQ.I102UniqAux.weylMatrix_wordProd]
   exact wordMat_eq_toMat Tag.E6 _ (by decide +kernel)
 
 theorem weylMatrix_e6SylY : weylMatrix e6SylY = toMat Tag.E6.rank e6SylMY := by
-  rw [e6SylY, weylMatrix_wordProd']
+  rw [e6SylY, Solomon.Coordinator.ChevQ.I102UniqAux.weylMatrix_wordProd]
   exact wordMat_eq_toMat Tag.E6 _ (by decide +kernel)
 
 theorem e6SylS_one : (1 : Matrix (Fin Tag.E6.rank) (Fin Tag.E6.rank) ℤ) ∈ e6SylS := by
@@ -128,7 +122,7 @@ theorem e6Syl_card : Nat.card e6SylP = 81 := by
 
 theorem padicValNat_three_card_weylGroup_E6 :
     (Nat.card (WeylGroup Tag.E6)).factorization 3 = 4 := by
-  rw [card_weylGroup_E6, Nat.factorization_def _ Nat.prime_three,
+  rw [Timmesfeld.Tables.T1b.card_weylGroup_E6, Nat.factorization_def _ Nat.prime_three,
     show (51840 : ℕ) = 3 ^ 4 * 640 by norm_num,
     Nat.multiplicity_mul (by norm_num) (by norm_num), Nat.multiplicity_prime_pow,
     multiplicity_eq_zero_of_not_dvd (by norm_num)]

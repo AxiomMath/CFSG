@@ -10,13 +10,6 @@ namespace CFSG.ComponentClassification.HarrisLit.P1.L43
 open Matrix Subgroup CFSG.LocalAnalysis.ComponentInitial.LinearFlag CFSG.Sporadic.SmallOddCore
   CFSG.Sporadic.Th.Native
 
-theorem exists_aut_form (α : MulAut (projectiveSL 4 (ZMod 3))) :
-    ∃ (A : GL (Fin 4) (ZMod 3)) (ε : ℕ), ε ≤ 1 ∧
-      α = conjAut 4 (ZMod 3) A * dualAut 4 (ZMod 3) ^ ε := by
-  obtain ⟨A, σ, ε, hε, rfl⟩ := (automorphism_generation (n := 4) (K := ZMod 3) (by norm_num)).2 α
-  refine ⟨A, ε, hε, ?_⟩
-  rw [Subsingleton.elim σ 1, map_one, mul_one]
-
 theorem perm_induces (A : GL (Fin 4) (ZMod 3)) {ε : ℕ} (hε : ε ≤ 1)
     (g : projectiveSL 4 (ZMod 3)) :
     perm80 A * swap80 ^ ε * pi g * (perm80 A * swap80 ^ ε)⁻¹ =

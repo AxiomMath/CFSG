@@ -2,6 +2,10 @@ module
 
 public import CFSG.HardMathSupport.Solomon.Coordinator.L3BFieldAutPSL
 public import CFSG.HardMathSupport.Solomon.Coordinator.L3BFieldPSU
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.Data.Matrix.Mul
+import CFSG.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
+import CFSG.Shared.GH74.GLS.IVK.L2.Fixed
 
 public section
 
@@ -36,29 +40,6 @@ theorem l3bDiag_mem {p f₀ : ℕ} (hp : p ^ f₀ ≠ 0) {x y z : F} (h : x * y 
     ext i j
     fin_cases i <;> fin_cases j <;>
       simp [Matrix.diagonal_apply, Matrix.mul_apply, hx, hy, hz, zero_pow hp]
-
-theorem l3bf_exists_zeta {F₀ : Type} [Field F₀] [Finite F₀] {q : ℕ} (hcard : Nat.card F₀ = q ^ 2)
-    (hq : 2 ≤ q) : ∃ ζ : F₀, orderOf ζ = q + 1 := by
-  have : Fintype F₀ := Fintype.ofFinite F₀
-  obtain ⟨g, hg⟩ := IsCyclic.exists_generator (α := F₀ˣ)
-  have hord : orderOf g = q ^ 2 - 1 := by
-    rw [orderOf_eq_card_of_forall_mem_zpowers hg, Nat.card_units, hcard]
-  have hdvd : q - 1 ∣ orderOf g := by
-    rw [hord]
-    exact ⟨q + 1, by
-      have : q ^ 2 - 1 = (q - 1) * (q + 1) := by
-        have : 1 ≤ q := by omega
-        zify [this, show 1 ≤ q ^ 2 by nlinarith]
-        ring
-      exact this⟩
-  have h1 : orderOf (g ^ (q - 1)) = q + 1 := by
-    rw [orderOf_pow_of_dvd (by omega) hdvd, hord]
-    have : q ^ 2 - 1 = (q - 1) * (q + 1) := by
-      have : 1 ≤ q := by omega
-      zify [this, show 1 ≤ q ^ 2 by nlinarith]
-      ring
-    rw [this, Nat.mul_div_cancel_left _ (by omega)]
-  exact ⟨((g ^ (q - 1) : F₀ˣ) : F₀), by rw [orderOf_units, h1]⟩
 
 theorem l3bf_fixed_of_zeta {K : Type} [Field K] [Finite K] (F₀ : Subfield K) {q : ℕ} (hq : 2 ≤ q)
     (hcard : Nat.card F₀ = q ^ 2) (τ : K ≃+* K) {ζ : F₀} (hζ : orderOf ζ = q + 1)
@@ -172,12 +153,6 @@ theorem l3bf_map_diag3 (f : K → K) (h0 : f 0 = 0) (a b c : K) :
   ext i j
   fin_cases i <;> fin_cases j <;> simp [h0]
 
-theorem l3bf_diag_entry {A : Matrix (Fin 3) (Fin 3) K} {n d : Fin 3 → K}
-    (h : A * Matrix.diagonal n = Matrix.diagonal d * A) (i j : Fin 3) :
-    A i j * n j = d i * A i j := by
-  have := congrFun (congrFun h i) j
-  simpa [Matrix.mul_diagonal, Matrix.diagonal_mul] using this
-
 theorem l3bf_psu_diag_eq (hp : p ^ f₀ ≠ 0) (A : GL (Fin 3) K) (τ : K ≃+* K)
     (H : ∀ g : unitarySU p f₀ (fixedField σ) 3,
       A * glAut τ (GeneralLinearGroup.map (fixedField σ).subtype (g : GL (Fin 3) (fixedField σ))) *
@@ -206,10 +181,6 @@ theorem l3bf_psu_diag_eq (hp : p ^ f₀ ≠ 0) (A : GL (Fin 3) K) (τ : K ≃+* 
         simp only [mul_assoc]
     _ = _ := by rw [h2]
 
-theorem l3bf_det_ne_zero (A : GL (Fin 3) K) : A.val.det ≠ 0 := by
-  rw [← Matrix.GeneralLinearGroup.val_det_apply]
-  exact (Matrix.GeneralLinearGroup.det A).ne_zero
-
 theorem l3bf_psu_tau_zeta (hp : p ^ f₀ ≠ 0) (A : GL (Fin 3) K) (τ : K ≃+* K)
     (H : ∀ g : unitarySU p f₀ (fixedField σ) 3,
       A * glAut τ (GeneralLinearGroup.map (fixedField σ).subtype (g : GL (Fin 3) (fixedField σ))) *
@@ -236,7 +207,7 @@ theorem l3bf_psu_tau_zeta (hp : p ^ f₀ ≠ 0) (A : GL (Fin 3) K) (τ : K ≃+*
       rw [this, h3] at h1
       linear_combination h1
     exact (mul_eq_zero.1 h2).resolve_right hne'
-  apply l3bf_det_ne_zero A
+  apply det_ne_zero_GL A
   rw [Matrix.det_fin_three]
   have e00 := hz0 0 0 (by decide) (by decide)
   have e01 := hz0 0 1 (by decide) (by decide)
@@ -338,7 +309,7 @@ theorem l3bf_psu_tau_scalar [Finite K] (A : GL (Fin 3) K) (τ : K ≃+* K)
     h₀.prime.two_le.trans (Nat.le_self_pow (by have := h₀.one_le; omega) p)
   have hcard : Nat.card (fixedField σ) = (p ^ f₀) ^ 2 := by
     rw [h₀.card, ← pow_mul, mul_comm]
-  obtain ⟨ζ, hord⟩ := l3bf_exists_zeta hcard h2
+  obtain ⟨ζ, hord⟩ := kaGf_exists_omega hcard h2
   have hζn : ζ ^ (p ^ f₀) * ζ = 1 := by
     rw [← pow_succ, ← hord]
     exact pow_orderOf_eq_one ζ

@@ -3,6 +3,7 @@ module
 public import CFSG.Quasithin.Background.SmithB45SL3Move
 public import CFSG.Quasithin.Background.SmithB45SL3Label
 public import CFSG.Quasithin.Background.SmithB45SL3Outer
+import CFSG.Shared.Mathlib.FieldTheory.Finiteness
 
 public section
 
@@ -12,8 +13,7 @@ namespace B45SL3
 
 open CFSG.QuasithinUnique.Setup.X7a CFSG.LocalAnalysis.ComponentInitial
   CFSG.LocalAnalysis.ComponentInitial.LinearFlag
-open CFSG.QuasithinUnique.Setup.X7 (matRep matRep_apply matMap matMap_apply
-  natCard_eq_two_pow_finrank)
+open CFSG.QuasithinUnique.Setup.X7 (matRep matRep_apply matMap matMap_apply)
 open CFSG.Semidihedral.Principal (repMultiplicity)
 open CFSG.QuasithinUnique.Setup.X7b (toMatRep repFixedSpace)
 open CFSG.Quasithin.B42SL3 (innerPart mem_innerPart exists_lift_of_inner elem_mul_self)
@@ -95,7 +95,7 @@ variable {F : Type} [Field F] [Fintype F] [CharP F 2] {f : ℕ}
 omit [Fintype F] [CharP F 2] [CFSG.IsElementaryAbelian 2 A] in
 theorem card_fix_eq :
     Nat.card {u : U // ∀ a ∈ A, a u = u} = 2 ^ Module.finrank (ZMod 2) (fixOf A) := by
-  rw [← natCard_eq_two_pow_finrank]
+  rw [← H.SL3Rep.natCard_eq_two_pow]
   exact Nat.card_congr (Equiv.subtypeEquivRight fun u => mem_fixOf.symm)
 
 omit [Fintype F] [CharP F 2] [Finite U] [CFSG.IsElementaryAbelian 2 A] in
@@ -227,7 +227,7 @@ theorem natural_or_row (hf : 2 ≤ f) (hF : Fintype.card F = 2 ^ f) (hirr : ρ.I
   set c := Module.finrank (ZMod 2) (fixOf A) with hc
   have hcU : c ≤ nU := Submodule.finrank_le _
   have h2F' : nU ≤ 2 * mA + c := by
-    rw [natCard_eq_two_pow_finrank U, hmA, card_fix_eq A, ← pow_mul, ← pow_add] at h2F
+    rw [H.SL3Rep.natCard_eq_two_pow U, hmA, card_fix_eq A, ← pow_mul, ← pow_add] at h2F
     have := (Nat.pow_le_pow_iff_right (by norm_num : 1 < 2)).mp h2F
     omega
   have hmA1 : 1 ≤ mA := by

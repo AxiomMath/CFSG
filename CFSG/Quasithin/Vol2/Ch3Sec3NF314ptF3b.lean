@@ -47,10 +47,10 @@ theorem f3_sylow_TL {G : Type} [Group G] [Finite G] {T TL : Subgroup G} {e : G}
     CFSG.LieType.BorelTits.le_pCoreOf_of_le_normalizer 2 hzpow hnorm hPG
   have he_core : e ∈ pCoreOf 2 (Subgroup.centralizer ({e} : Set G)) :=
     hzle (Subgroup.mem_zpowers e)
-  obtain ⟨S, hS, hTLS⟩ := CFSG.Quasithin.A4.exists_isSylowTwoOf_ge hTLG hTL2
+  obtain ⟨S, hS, hTLS⟩ := Loc442Q.exists_sylowTwo_ge hTLG hTL2
   have hTsyl : CFSG.QuasithinUnique.IsSylowTwoOf T ⊤ :=
     CFSG.Quasithin.isSylowTwoOf_of_quasithinIsSylowTwo hT le_top
-  obtain ⟨P, hP, hSP⟩ := CFSG.Quasithin.A4.exists_isSylowTwoOf_ge (le_top : S ≤ ⊤) hS.2.1
+  obtain ⟨P, hP, hSP⟩ := Loc442Q.exists_sylowTwo_ge (le_top : S ≤ ⊤) hS.2.1
   have hcardP : Nat.card P = Nat.card T := hP.card_eq.trans hTsyl.card_eq.symm
   have hSP_card : Nat.card S ≤ Nat.card P := Subgroup.card_le_of_le hSP
   have hle : Nat.card S ≤ Nat.card T := by omega

@@ -4,6 +4,7 @@ public import Certificates.Data.Kernel.Spor.ImgEnum
 public import CFSG.Certificates.Kernel.Spor.ONLin
 public import CFSG.Certificates.Kernel.Spor.BfsReplay
 public import CFSG.Certificates.Kernel.Spor.Loops
+import CFSG.Certificates.Kernel.Spor.PackFld
 
 public section
 
@@ -18,15 +19,9 @@ open CFSG.KC.Enum CFSG.KS CFSG.KS.ONLin CFSG.KS.BfsReplay CFSG.PSL3Four.Native
 @[expose] def elt (G : Nat → Nat → Nat) (PAR LAB : Nat → Nat) (k : Nat) : Nat → Nat :=
   eltF G PAR LAB k k
 
-theorem bIf_eq (c t e : Bool) : Bool.rec (motive := fun _ => Bool) e t c = if c = true then t else e := by
-  cases c <;> rfl
-
-theorem strictB_eq (y : Nat) (k : Nat → Bool) : strictB y k = k y := by
-  cases y <;> rfl
-
 theorem lexB_iff (a b c d : Nat) : lexB a b c d = true ↔ LexLt a b c d := by
   unfold lexB LexLt
-  rw [bIf_eq]
+  rw [ON.bIfE]
   by_cases h : a < c
   · simp [h]
   · have hb : Nat.blt a c = false := Bool.eq_false_iff.2 fun e => h (Nat.blt_eq.mp e)
@@ -47,30 +42,30 @@ theorem ieAt_spec (h0 : ieAt G P I PAR LAB POS ng cnt 0 = true) {h : Nat}
       (POS (h * ng + j) = 0 ∨ ¬ LexLt h j (PAR (POS (h * ng + j))) (LAB (POS (h * ng + j)))) := by
   have e0 := h0
   unfold ieAt at e0
-  rw [bAnd_iff, bIf_eq, ite_eq_left (by rfl)] at e0
+  rw [bAnd_iff, ON.bIfE, ite_eq_left (by rfl)] at e0
   simp only [bAnd_iff, Nat.beq_eq] at e0
   obtain ⟨⟨a1, a2, a3⟩, -⟩ := e0
   refine ⟨⟨a1, a2, fun t ht => Nat.eq_of_beq_eq_true (allN_spec a3 t ht)⟩, fun hpos => ?_, ?_⟩
   · have e := hh
     unfold ieAt at e
-    rw [bAnd_iff, bIf_eq, ite_eq_right (by simpa using Nat.pos_iff_ne_zero.1 hpos), strictB_eq,
-      strictB_eq] at e
+    rw [bAnd_iff, ON.bIfE, ite_eq_right (by simpa using Nat.pos_iff_ne_zero.1 hpos), PackFld.strictB_eqP,
+      PackFld.strictB_eqP] at e
     simp only [bAnd_iff] at e
     obtain ⟨⟨b1, b2, b3, b4⟩, -⟩ := e
     refine ⟨Nat.blt_eq.mp b1, Nat.blt_eq.mp b2,
       fun t ht => Nat.eq_of_beq_eq_true (allN_spec b3 t ht), fun hc => ?_⟩
-    rw [bIf_eq, ite_eq_left (Nat.blt_eq.mpr hc), lexB_iff] at b4
+    rw [ON.bIfE, ite_eq_left (Nat.blt_eq.mpr hc), lexB_iff] at b4
     exact b4
   · intro j hj
     have e := hh
     unfold ieAt at e
     rw [bAnd_iff] at e
     have c := allN_spec e.2 j hj
-    rw [strictB_eq] at c
+    rw [PackFld.strictB_eqP] at c
     simp only [bAnd_iff, Nat.add_eq, Nat.mul_eq] at c
     obtain ⟨c1, c2, c3⟩ := c
     refine ⟨Nat.blt_eq.mp c1, fun t ht => Nat.eq_of_beq_eq_true (allN_spec c2 t ht), ?_⟩
-    rw [bIf_eq] at c3
+    rw [ON.bIfE] at c3
     by_cases hq : POS (h * ng + j) = 0
     · exact Or.inl hq
     · rw [ite_eq_right (by simpa using hq)] at c3
@@ -134,12 +129,12 @@ theorem ieSl_spec {G : Nat → Nat → Nat} {P I PAR LAB POS : Nat → Nat} {ng 
     omega)
   unfold ieSl at hs
   have hd := allN_spec hs (k % L) (Nat.mod_lt _ hL)
-  rw [strictB_eq] at hd
+  rw [PackFld.strictB_eqP] at hd
   have e : Nat.add (Nat.mul (k / L) L) (k % L) = k := by
     simp only [Nat.add_eq, Nat.mul_eq]
     rw [Nat.mul_comm]
     exact Nat.div_add_mod k L
-  rw [e, bIf_eq, ite_eq_left (Nat.blt_eq.mpr hk)] at hd
+  rw [e, ON.bIfE, ite_eq_left (Nat.blt_eq.mpr hk)] at hd
   exact hd
 
 theorem fpF_congr {f g : Nat → Nat} : ∀ {m : Nat}, (∀ t < m, f t = g t) → fpF f m = fpF g m

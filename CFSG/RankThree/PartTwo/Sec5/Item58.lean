@@ -7,6 +7,10 @@ import CFSG.RankThree.PartTwo.Source.MinimalFaithfulCentralProduct
 import CFSG.RankThree.Literature.ThompsonDihedralCore
 import CFSG.SignalizerFunctorTheorem.MinimalAction.ElemAbelian
 import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.CardSupOfDisjointNormalizer
+import CFSG.Mathlib.GroupTheory.GroupAction.Basic
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.LocalAnalysis.SectionRank.PRank
 
 public section
 
@@ -25,11 +29,6 @@ theorem eq_one_of_eq_inv_of_pow_three {y : G} (h : y = y⁻¹) (h3 : y ^ 3 = 1) 
       _ = 1 := mul_inv_cancel y
   calc y = y ^ 3 * (y * y)⁻¹ := by group
     _ = 1 := by rw [h3, h2]; simp
-
-omit [Finite G] in
-theorem mem_centralizer_singleton_comm {a b : G}
-    (h : a ∈ Subgroup.centralizer ({b} : Set G)) : b ∈ Subgroup.centralizer ({a} : Set G) :=
-  Subgroup.mem_centralizer_singleton_iff.mpr (Subgroup.mem_centralizer_singleton_iff.mp h).symm
 
 theorem isElemAbelian_sup_zpowers_of_inv {E : Subgroup G} (hE : CFSG.Assembly.IsElemAbelian 3 E)
     {t y : G} (hEt : E ≤ Subgroup.centralizer ({t} : Set G))
@@ -95,7 +94,7 @@ theorem rank3II_5_8 {A S U : Subgroup G} (h : SectionFiveHyp A S)
     apply hHS
     rw [hHeq]
     exact inf_le_right
-  obtain ⟨a, haH, haB⟩ := IsConcreteLE.not_le_iff_exists.mp hHB
+  obtain ⟨a, haH, haB⟩ := not_le_iff_exists_mem_notMem.mp hHB
   have haA : a ∈ A := hHA haH
   have haU : a ∉ Subgroup.centralizer (U : Set G) := fun h' =>
     haB (Subgroup.mem_inf.mpr ⟨haA, h'⟩)
@@ -112,7 +111,7 @@ theorem rank3II_5_8 {A S U : Subgroup G} (h : SectionFiveHyp A S)
   have hS₂S : S₂ ≤ S := inf_le_left.trans inf_le_left
   have hS₂c : S₂ ≤ Subgroup.centralizer ({c} : Set G) := inf_le_left.trans inf_le_right
   have hS₂a : S₂ ≤ Subgroup.centralizer ({a} : Set G) := inf_le_right
-  obtain ⟨s, hsS₂, hsB⟩ := IsConcreteLE.not_le_iff_exists.mp hS₂B
+  obtain ⟨s, hsS₂, hsB⟩ := not_le_iff_exists_mem_notMem.mp hS₂B
   rw [Subgroup.mem_centralizer_iff] at hsB
   push Not at hsB
   obtain ⟨b, hbB, hbs⟩ := hsB
@@ -123,7 +122,7 @@ theorem rank3II_5_8 {A S U : Subgroup G} (h : SectionFiveHyp A S)
     exact hbs (by rw [one_mul, mul_one])
   have hbc : b ∉ Subgroup.zpowers c := by
     intro hb
-    have hcs : c ∈ Subgroup.centralizer ({s} : Set G) := mem_centralizer_singleton_comm (hS₂c hsS₂)
+    have hcs : c ∈ Subgroup.centralizer ({s} : Set G) := mem_centralizer_singleton_symm (hS₂c hsS₂)
     exact hbs (Subgroup.mem_centralizer_singleton_iff.mp (Subgroup.zpowers_le.mpr hcs hb))
   have hcb : ∀ x ∈ Subgroup.zpowers c, x * b = b * x := fun x hx =>
     congrArg Subtype.val (hBel.1.is_comm.comm ⟨x, Subgroup.zpowers_le.mpr hcB hx⟩ ⟨b, hbB⟩)
@@ -139,7 +138,7 @@ theorem rank3II_5_8 {A S U : Subgroup G} (h : SectionFiveHyp A S)
   have hCB : ∀ z : G, z ∈ Subgroup.centralizer ({c} : Set G) →
       z ∈ Subgroup.centralizer ({b} : Set G) → z ∈ Subgroup.centralizer (B : Set G) := by
     intro z hzc hzb
-    rw [← hBeq, Source.centralizer_sup_eq, Subgroup.zpowers_eq_closure,
+    rw [← hBeq, centralizer_sup_eq_inf, Subgroup.zpowers_eq_closure,
       Subgroup.zpowers_eq_closure, Subgroup.centralizer_closure, Subgroup.centralizer_closure]
     exact Subgroup.mem_inf.mpr ⟨hzc, hzb⟩
   have hbcard : Nat.card (Subgroup.zpowers b) = 3 := by
@@ -150,7 +149,7 @@ theorem rank3II_5_8 {A S U : Subgroup G} (h : SectionFiveHyp A S)
     exact Subgroup.inf_normalizer_le_normalizer_inf ⟨hAS₁ hbA,
       Subgroup.le_normalizer (hAcen b hbA a haA)⟩
   have hS₂2 : IsPGroup 2 S₂ := hS2.to_le hS₂S
-  have hS₂3 : ¬ 3 ∣ Nat.card S₂ := Source.not_three_dvd_card_of_isPGroup_two hS₂2
+  have hS₂3 : ¬ 3 ∣ Nat.card S₂ := not_three_dvd_of_isPGroup_two hS₂2
   have hidem := CFSG.RankThreeEvenClassification.Helpers.coprime_commutator_idempotent 3
     Nat.prime_three (Subgroup.zpowers b) S₂ hb3' hS₂3 hbN
   have hRbot : ⁅S₂, Subgroup.zpowers b⁆ ≠ ⊥ := by
@@ -177,7 +176,7 @@ theorem rank3II_5_8 {A S U : Subgroup G} (h : SectionFiveHyp A S)
     have hVUcomm : ∀ x ∈ V, ∀ y ∈ U, x * y = y * x := fun x hx y hy =>
       Subgroup.mem_centralizer_iff.mp (hUZ hy) x (hVS hx)
     have hTel : CFSG.Assembly.IsElemAbelian 2 (V ⊔ U) :=
-      CFSG.SignalizerFunctorTheorem.MinimalAction.isElemAbelian_sup hVel hU.elemAbelian hVUcomm
+      HardMathSupport.Solomon.LocalBalance.Lemma513Ns.isElemAbelian_sup_comm hVel hU.elemAbelian hVUcomm
     have hUV : U ≤ Subgroup.normalizer (V : Set G) := fun y hy =>
       Subgroup.centralizer_le_normalizer _
         (Subgroup.mem_centralizer_iff.mpr fun x hx => hVUcomm x hx y hy)
@@ -210,9 +209,9 @@ theorem rank3II_5_8 {A S U : Subgroup G} (h : SectionFiveHyp A S)
       set K := (V ⊔ U) ⊓ Subgroup.centralizer
         ((P ⊓ Subgroup.centralizer ({c} : Set G) : Subgroup G) : Set G) with hKdef
       have hKS : K ≤ S := inf_le_left.trans (sup_le hVS hU.le)
-      have hK3 : ¬ 3 ∣ Nat.card K := Source.not_three_dvd_card_of_isPGroup_two (hS2.to_le hKS)
+      have hK3 : ¬ 3 ∣ Nat.card K := not_three_dvd_of_isPGroup_two (hS2.to_le hKS)
       have hzc3 : IsPGroup 3 (Subgroup.zpowers c) :=
-        isPGroup_of_isElemAbelian (isElemAbelian_of_le hBel (Subgroup.zpowers_le.mpr hcB))
+        LocalAnalysis.GLTheoremB.isPGroup_of_isElemAbelian' (isElemAbelian_of_le hBel (Subgroup.zpowers_le.mpr hcB))
       have hPc3 : IsPGroup 3 ((P ⊔ Subgroup.zpowers c : Subgroup G)) :=
         IsPGroup.to_sup_of_normal_left' hP3 hzc3 (fun x _ => hNP x)
       have hKc : K ≤ Subgroup.centralizer ((Subgroup.zpowers c : Subgroup G) : Set G) := by
@@ -229,7 +228,7 @@ theorem rank3II_5_8 {A S U : Subgroup G} (h : SectionFiveHyp A S)
             ((Subgroup.zpowers c : Subgroup G) : Set G) : Subgroup G) : Set G) := by
         refine le_trans ?_ (Subgroup.centralizer_le (SetLike.coe_subset_coe.mpr
           (sup_inf_centralizer_le (fun x _ => hNP x) hzcc)))
-        rw [Source.centralizer_sup_eq, hCzc]
+        rw [centralizer_sup_eq_inf, hCzc]
         exact le_inf inf_le_right (hKc.trans hCzc.le)
       have hKP := Source.le_centralizer_of_le_centralizer_inf_centralizer hPc3 hK3 le_sup_right
         hKT hKc hfix
@@ -263,9 +262,9 @@ theorem rank3II_5_8 {A S U : Subgroup G} (h : SectionFiveHyp A S)
       have h1 := orderOf_dvd_iff_pow_eq_one.mp (Subgroup.orderOf_dvd_natCard (Ai i) (hxA i))
       rwa [hAi3 i] at h1
     have hxc : ∀ i, c ∈ Subgroup.centralizer ({x i} : Set G) := fun i =>
-      mem_centralizer_singleton_comm (Subgroup.mem_inf.mp ((hDB.le i) (hxA i))).2
+      mem_centralizer_singleton_symm (Subgroup.mem_inf.mp ((hDB.le i) (hxA i))).2
     have htc : ∀ i, c ∈ Subgroup.centralizer ({ti i} : Set G) := fun i =>
-      mem_centralizer_singleton_comm (hTc (hDB.mem i))
+      mem_centralizer_singleton_symm (hTc (hDB.mem i))
     have htx : ∀ i j, i ≠ j → x j ∈ Subgroup.centralizer ({ti i} : Set G) := fun i j hij =>
       Subgroup.mem_centralizer_singleton_iff.mpr
         (Subgroup.mem_centralizer_iff.mp (hDB.mem_centralizer i j hij) (x j) (hxA j))
@@ -347,7 +346,7 @@ theorem rank3II_5_8 {A S U : Subgroup G} (h : SectionFiveHyp A S)
       (fun u hu => (Subgroup.mem_centralizer_iff.mp (hUZ hu) z hzS).symm)
     have hEle : U ⊔ Subgroup.zpowers z ≤ S ⊓ Subgroup.centralizer (B : Set G) :=
       sup_le (le_inf hU.le hUB) (Subgroup.zpowers_le.mpr (Subgroup.mem_inf.mpr ⟨hzS, hzB⟩))
-    have h3 := le_pRank_of_elemAbelian Nat.prime_two hEle hE (k := 3)
+    have h3 := HardMathSupport.Solomon.Proving.le_pRank_of Nat.prime_two hEle hE (k := 3)
       (by simp [hEcard, hU.card_eq])
     omega
 

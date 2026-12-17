@@ -16,16 +16,16 @@ variable {k : Type*} [Field k]
   y := sl2Lower
   x_add a b := by
     refine Matrix.SpecialLinearGroup.ext _ _ fun i j => ?_
-    rw [Matrix.SpecialLinearGroup.coe_mul, coe_sl2Upper, coe_sl2Upper, coe_sl2Upper]
+    rw [Matrix.SpecialLinearGroup.coe_mul, HardMathSupport.Dickson.Sec6.I923.TriD4A2.sl2U_coe, HardMathSupport.Dickson.Sec6.I923.TriD4A2.sl2U_coe, HardMathSupport.Dickson.Sec6.I923.TriD4A2.sl2U_coe]
     fin_cases i <;> fin_cases j <;> simp [Matrix.mul_apply, Fin.sum_univ_two, add_comm]
   y_add a b := by
     refine Matrix.SpecialLinearGroup.ext _ _ fun i j => ?_
-    rw [Matrix.SpecialLinearGroup.coe_mul, coe_sl2Lower, coe_sl2Lower, coe_sl2Lower]
+    rw [Matrix.SpecialLinearGroup.coe_mul, HardMathSupport.Dickson.Sec6.I923.TriD4A2.sl2L_coe, HardMathSupport.Dickson.Sec6.I923.TriD4A2.sl2L_coe, HardMathSupport.Dickson.Sec6.I923.TriD4A2.sl2L_coe]
     fin_cases i <;> fin_cases j <;> simp [Matrix.mul_apply, Fin.sum_univ_two, add_comm]
   conj_x t ht a := by
     refine Matrix.SpecialLinearGroup.ext _ _ fun i j => ?_
-    simp only [Matrix.SpecialLinearGroup.coe_mul, Matrix.SpecialLinearGroup.coe_inv, coe_sl2Upper,
-      coe_sl2Lower]
+    simp only [Matrix.SpecialLinearGroup.coe_mul, Matrix.SpecialLinearGroup.coe_inv, HardMathSupport.Dickson.Sec6.I923.TriD4A2.sl2U_coe,
+      HardMathSupport.Dickson.Sec6.I923.TriD4A2.sl2L_coe]
     fin_cases i <;> fin_cases j <;>
       simp [Matrix.mul_apply, Fin.sum_univ_two, Matrix.adjugate_fin_two] <;> field_simp <;> ring
 
@@ -39,7 +39,7 @@ theorem coe_sl2Rels_w {t : k} (ht : t ≠ 0) :
     (((sl2Rels k).w t : SpecialLinearGroup (Fin 2) k) : Matrix (Fin 2) (Fin 2) k) =
       !![0, t; -t⁻¹, 0] := by
   rw [RankOneRels.w_def]
-  simp only [sl2Rels_x, sl2Rels_y, Matrix.SpecialLinearGroup.coe_mul, coe_sl2Upper, coe_sl2Lower]
+  simp only [sl2Rels_x, sl2Rels_y, Matrix.SpecialLinearGroup.coe_mul, CFSG.HardMathSupport.Dickson.Sec6.I923.TriD4A2.sl2U_coe, CFSG.HardMathSupport.Dickson.Sec6.I923.TriD4A2.sl2L_coe]
   ext i j
   fin_cases i <;> fin_cases j <;> simp [Matrix.mul_apply, Fin.sum_univ_two, ht]
 
@@ -164,7 +164,7 @@ theorem sl2_existsUnique_section
   have hi : ∀ a t, t ≠ 0 → (sl2Rels k).x a * (sl2Rels k).h t = 1 → a = 0 ∧ t = 1 := by
     intro a t ht h
     have h' := congrArg (fun M : SpecialLinearGroup (Fin 2) k => (M : Matrix (Fin 2) (Fin 2) k)) h
-    simp only [Matrix.SpecialLinearGroup.coe_mul, sl2Rels_x, coe_sl2Upper, coe_sl2Rels_h ht,
+    simp only [Matrix.SpecialLinearGroup.coe_mul, sl2Rels_x, CFSG.HardMathSupport.Dickson.Sec6.I923.TriD4A2.sl2U_coe, coe_sl2Rels_h ht,
       Matrix.SpecialLinearGroup.coe_one] at h'
     have h00 := congrFun (congrFun h' 0) 0
     have h01 := congrFun (congrFun h' 0) 1
@@ -175,7 +175,7 @@ theorem sl2_existsUnique_section
       (sl2Rels k).x a * (sl2Rels k).w 1 * (sl2Rels k).x b * (sl2Rels k).h t ≠ 1 := by
     intro a b t ht h
     have h' := congrArg (fun M : SpecialLinearGroup (Fin 2) k => (M : Matrix (Fin 2) (Fin 2) k)) h
-    simp only [Matrix.SpecialLinearGroup.coe_mul, sl2Rels_x, coe_sl2Upper, coe_sl2Rels_h ht,
+    simp only [Matrix.SpecialLinearGroup.coe_mul, sl2Rels_x, CFSG.HardMathSupport.Dickson.Sec6.I923.TriD4A2.sl2U_coe, coe_sl2Rels_h ht,
       coe_sl2Rels_w one_ne_zero, Matrix.SpecialLinearGroup.coe_one] at h'
     have h10 := congrFun (congrFun h' 1) 0
     simp [Matrix.mul_apply, Fin.sum_univ_two] at h10

@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.StandardType.GGNbrLangQ1TorUniDefs
 public import CFSG.LocalAnalysis.StandardType.GGE0PSUFrame
+import CFSG.Mathlib.Data.Matrix.Basic
 
 public section
 
@@ -9,11 +10,6 @@ namespace CFSG.StandardType
 
 open CFSG CFSG.Assembly CFSG.LieType.SemisimpleCentralizers
 
-
-private lemma l02qu2_scalar_mul_eq_smul {d : ℕ} {K : Type} [Field K] (c : K)
-    (M : Matrix (Fin d) (Fin d) K) : Matrix.scalar (Fin d) c * M = c • M := by
-  rw [show Matrix.scalar (Fin d) c = Matrix.diagonal (fun _ => c) from rfl,
-    Matrix.smul_eq_diagonal_mul]
 
 private theorem l02qu2_exists_pow_eq_inv_of_fixed {K : Type} [Field K] [Finite K] [CharP K 2]
     {q : ℕ} {μ : K} (hμ0 : μ ≠ 0) (hμq : μ ^ q = μ) :
@@ -54,7 +50,7 @@ theorem exists_heldGU_scalar_mul {d m : ℕ} {K : Type} [Field K] [Finite K]
     (τ : K ≃+* K) (hτ : ∀ x, τ (τ x) = x) (hτQ : ∀ x, τ x = x ^ 2 ^ m)
     {M : GL (Fin d) K} (hM : M ∈ LargeEvenGUSet (Fin d) K (2 ^ m)) :
     ∃ c : Kˣ, Matrix.GeneralLinearGroup.scalar (Fin d) c * M ∈ Held.heldGU d K τ hτ := by
-  have hF := unitaryFieldData_of_card hm hK
+  have hF := SeitzReduction.TwistedE6Pilot.unitaryFieldData_twistedE6Field hm hK
   have : CharP K 2 := hF.charP
   obtain ⟨μ, hμ0, hμq, hμ⟩ := hM
   obtain ⟨c, hc0, hcQ⟩ := l02qu2_exists_pow_eq_inv_of_fixed hμ0 hμq
@@ -62,7 +58,7 @@ theorem exists_heldGU_scalar_mul {d m : ℕ} {K : Type} [Field K] [Finite K]
   have hval : ((Matrix.GeneralLinearGroup.scalar (Fin d) (Units.mk0 c hc0) * M : GL (Fin d) K) :
       Matrix (Fin d) (Fin d) K) = c • (M : Matrix (Fin d) (Fin d) K) := by
     rw [Units.val_mul, Matrix.GeneralLinearGroup.coe_scalar, Units.val_mk0]
-    exact l02qu2_scalar_mul_eq_smul c (M : Matrix (Fin d) (Fin d) K)
+    exact scalar_mul_eq_smul_mat c (M : Matrix (Fin d) (Fin d) K)
   rw [Held.mem_heldGU, hval, show (⇑τ) = fun x : K => x ^ 2 ^ m from funext hτQ]
   exact l02qu2_herm_scalar hμ hμ0 hcQ
 

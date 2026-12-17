@@ -4,6 +4,7 @@ public import CFSG.HardMathSupport.Solomon.Coordinator.SeitzOuterCube.Exc.TOdd.P
 public import CFSG.HardMathSupport.Solomon.Coordinator.SeitzOuterCube.Exc.TOdd.L1Data
 public import CFSG.RankThree.PartTwo.Sec4.E27.D4StepALeavesAuxL1Data
 public import CFSG.RankThree.PartTwo.Sec19.SeitzTrialityTorusLayerAux
+import CFSG.Shared.Mathlib.Algebra.Group.Basic_4
 
 public section
 
@@ -30,7 +31,7 @@ theorem layer_linear_model_odd (P : D4ParOdd ℓ f X σ) (hq1 : ℓ ^ f % 3 = 1)
   unfold IsClassX at hx
   obtain ⟨hx3, hx1, g₀, hg₀⟩ := hx
   have hv3 : (g₀ * x * g₀⁻¹) ^ 3 = 1 := TorusLayerAux.conj_pow_eq_one hx3
-  have hv1 : g₀ * x * g₀⁻¹ ≠ 1 := TorusLayerAux.conj_ne_one hx1
+  have hv1 : g₀ * x * g₀⁻¹ ≠ 1 := LocalAnalysis.UniquenessCase.UC22.uc22p22qc_conj_ne_one hx1
   have hq4 : 4 ≤ ℓ ^ f := by
     have := P.five_le
     omega
@@ -63,7 +64,7 @@ theorem layer_unitary_model_odd (P : D4ParOdd ℓ f X σ) (hq2 : ℓ ^ f % 3 = 2
   unfold IsClassX at hx
   obtain ⟨hx3, hx1, g₀, hg₀⟩ := hx
   have hv3 : (g₀ * x * g₀⁻¹) ^ 3 = 1 := TorusLayerAux.conj_pow_eq_one hx3
-  have hv1 : g₀ * x * g₀⁻¹ ≠ 1 := TorusLayerAux.conj_ne_one hx1
+  have hv1 : g₀ * x * g₀⁻¹ ≠ 1 := LocalAnalysis.UniquenessCase.UC22.uc22p22qc_conj_ne_one hx1
   have hq2' : 2 < ℓ ^ f := by
     have := P.five_le
     omega

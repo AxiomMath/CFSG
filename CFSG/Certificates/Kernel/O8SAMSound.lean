@@ -16,11 +16,11 @@ theorem actsMK_sound {NS NI P M : Nat}
     (h : actsMK NS NI P M = true) :
     CFSG.EvenSmallLie.OmegaEightMinus.ActsOn (CFSG.KS.Raw.unpack 136 8 P) M := fun p hp => by
   have h1 := CFSG.KS.allN_spec h p hp
-  rw [CFSG.KLC.E8.strictB_eq', CFSG.KS.bAnd_iff] at h1
+  rw [C690.gcSB, CFSG.KS.bAnd_iff] at h1
   obtain ⟨h1, h2⟩ := h1
   have hm : CFSG.KS.mask 8 = 255 := rfl
   rw [matAppK_eq] at h2
-  rw [CFSG.KC.Misc.PairCount.unpack_get hp, hm, hNS p hp, hNI _ (CFSG.EvenSmallLie.OmegaEight.matApp_lt _ _)]
+  rw [KS.SporSch.unpack_getT hp, hm, hNS p hp, hNI _ (CFSG.EvenSmallLie.OmegaEight.matApp_lt _ _)]
   exact ⟨by simpa using h1, Nat.eq_of_beq_eq_true h2⟩
 
 end CFSG.KC.O8

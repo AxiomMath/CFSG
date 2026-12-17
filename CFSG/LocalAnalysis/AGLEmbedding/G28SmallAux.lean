@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LocalAnalysis.AGLEmbedding.SurvivorBlocks
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.Mathlib.GroupTheory.PGroup_2
 
 public section
 
@@ -53,8 +55,8 @@ theorem false_of_mem_centralizer_of_small {M L T : Subgroup G} (hL : IsTwoPrimeC
     rw [this, map_one]
   set A := Subgroup.zpowers yb ⊔ Subgroup.zpowers yb' with hA
   have hA3 : IsPGroup 3 A := by
-    refine IsPGroup.to_sup_of_normal_left' (isPGroup_zpowers_of_pow_prime_pow_eq_one hybe)
-      (isPGroup_zpowers_of_pow_prime_pow_eq_one hyb'e) ?_
+    refine IsPGroup.to_sup_of_normal_left' (isPGroup_zpowers_of_pow_eq_one hybe)
+      (isPGroup_zpowers_of_pow_eq_one hyb'e) ?_
     refine le_trans ?_ (Subgroup.centralizer_le_normalizer
       (s := (Subgroup.zpowers yb : Set (↥M ⧸ CFSG.pCore 2 ↥M))))
     rw [Subgroup.zpowers_le, Subgroup.mem_centralizer_iff]
@@ -64,7 +66,7 @@ theorem false_of_mem_centralizer_of_small {M L T : Subgroup G} (hL : IsTwoPrimeC
   have hybA : yb ∈ A := Subgroup.mem_sup_left (Subgroup.mem_zpowers yb)
   have hybn : yb ∉ Subgroup.zpowers yb' := fun h' =>
     hybC ((Subgroup.zpowers_le.mpr haC) h')
-  obtain ⟨a', ha'⟩ := (isPGroup_zpowers_of_pow_prime_pow_eq_one hyb'e).exists_card_eq
+  obtain ⟨a', ha'⟩ := (isPGroup_zpowers_of_pow_eq_one hyb'e).exists_card_eq
   obtain ⟨b, hb⟩ := hA3.exists_card_eq
   have ha'1 : a' ≠ 0 := by
     rintro rfl

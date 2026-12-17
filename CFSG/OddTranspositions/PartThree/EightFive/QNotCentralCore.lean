@@ -537,9 +537,9 @@ noncomputable def ClassInSetup.ofBase
     (commute_iff_eq _ _).mpr (Subtype.ext (by
       simpa [base.core.huX, base.core.hvX] using htri.2.2.2.2.1.eq))
   have huw : ¬ Commute base.core.uX base.core.wX := fun h =>
-    htri.2.2.2.2.2.1 (by simpa [base.core.huX, base.core.hwX] using commute_coe_iff.mpr h)
+    htri.2.2.2.2.2.1 (by simpa [base.core.huX, base.core.hwX] using commute_coe_iff_of_subgroup.mpr h)
   have hvw : ¬ Commute base.core.vX base.core.wX := fun h =>
-    htri.2.2.2.2.2.2 (by simpa [base.core.hvX, base.core.hwX] using commute_coe_iff.mpr h)
+    htri.2.2.2.2.2.2 (by simpa [base.core.hvX, base.core.hwX] using commute_coe_iff_of_subgroup.mpr h)
   have hordX : orderOf (base.core.uX * base.core.vX * base.core.wX) = 2 * n := by
     rw [← Subgroup.orderOf_coe]
     simpa [base.core.huX, base.core.hvX, base.core.hwX] using hord
@@ -592,7 +592,7 @@ theorem ClassInSetup.exists_mul_eq_of_eq_mul {u w v z : G} {n : ℕ} {S₀ : Syl
       setup.base.core.hwX] using h
   have hcomm : Commute d e := by
     have h : Commute p1 p2 := Subgroup.mem_center_iff.mp hp2.2 p1
-    have h' := commute_coe_iff.mpr h
+    have h' := commute_coe_iff_of_subgroup.mpr h
     simpa [d, e] using h'
   have hdD : d ∈ D := setup.base.core.hEXD p1 hp1E
   have hdK : d ∈ localGroup D z := setup.base.core.hXK p1.2
@@ -618,16 +618,16 @@ theorem ClassInSetup.exists_mul_eq_of_eq_mul {u w v z : G} {n : ℕ} {S₀ : Syl
     intro h
     have h' : Commute (p1 : G) (setup.base.core.wX : G) := by
       simpa [d, setup.base.core.hwX] using h
-    exact hnc (commute_coe_iff.mp h')
+    exact hnc (commute_coe_iff_of_subgroup.mp h')
   have heK : e ∈ localGroup D z := setup.base.core.hXK p2.2
   have hew : Commute e w := by
-    have h := commute_coe_iff.mpr
+    have h := commute_coe_iff_of_subgroup.mpr
       (Subgroup.mem_center_iff.mp hp2.2 setup.base.core.wX)
     simpa [e, setup.base.core.hwX] using h.symm
   have hes : ∀ s ∈ D ∩ (S₀ : Set G), Commute e s := by
     intro s hs
     have hsX : s ∈ setup.base.core.X := setup.base.core.hLX s hs
-    have h := commute_coe_iff.mpr
+    have h := commute_coe_iff_of_subgroup.mpr
       (Subgroup.mem_center_iff.mp hp2.2 ⟨s, hsX⟩)
     simpa [e] using h.symm
   exact ⟨d, e, hprod, hcomm, hdc, hdnc, heK, hew, hes⟩
@@ -687,7 +687,7 @@ noncomputable def ClassInBase.ofCore (hS : Setup G D)
         simpa [u', v', core.huX, core.hvX] using congrArg Subtype.val h))
       (by
         have h := htri.2.2.2.2.1
-        exact commute_coe_iff.mp (by simpa [u', v', core.huX, core.hvX] using h))
+        exact commute_coe_iff_of_subgroup.mp (by simpa [u', v', core.huX, core.hvX] using h))
       huvz
   exact { core := core, hnpc := hnpc, hzX := hzX }
 

@@ -4,6 +4,10 @@ public import CFSG.LieType.SeitzGeneration.ExcHigh.E7Two
 public import CFSG.LieType.SeitzGeneration.ExcHigh.E7SylowFive
 public import CFSG.LieType.SeitzGeneration.ExcHigh.E8TwoLow
 public import CFSG.LieType.SeitzGeneration.ExcHigh.SpinFrameCyclic
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.Topology.EMetricSpace.PairReduction
 
 public noncomputable section
 
@@ -155,7 +159,7 @@ theorem map_longSL2_le_of_word_e7
         Subgroup.map_mono hle
     _ = ((CurtisTits.rankOne (Spin.plusDatum 6 K hn3).rootGroup k₀).map Ψ).map
           (MulAut.conj (Ψ ((ω.map (Spin.weylD K hn3)).prod))).toMonoidHom :=
-        map_conj_map Ψ _ _
+        k330c_map_conj_map Ψ _ _
     _ = (rootPairE7 K (Pi.single (e7D6Node k₀) 1)).map
           (MulAut.conj (weylWordElt .E7 K (ω.map e7D6Node))).toMonoidHom := by
         rw [hrank k₀, hΨz]
@@ -315,38 +319,9 @@ theorem map_conj_eq_of_commute {G : Type*} [Group G] (V : Subgroup G) (x : G)
     simp only [MulEquiv.coe_toMonoidHom, MulAut.conj_apply]
     rw [(h z hz).eq, mul_inv_cancel_right]
 
-theorem map_conj_mul {G : Type*} [Group G] (V : Subgroup G) (x y : G) :
-    V.map (MulAut.conj (x * y)).toMonoidHom =
-      (V.map (MulAut.conj y).toMonoidHom).map (MulAut.conj x).toMonoidHom := by
-  rw [Subgroup.map_map]
-  congr 1
-  ext z
-  simp only [MulEquiv.coe_toMonoidHom, MulAut.conj_apply, MonoidHom.comp_apply, mul_inv_rev]
-  group
-
 end Group
 
 section Group2
-
-theorem card_map_le {G H : Type*} [Group G] [Group H] [Finite G] (f : G →* H) (E : Subgroup G) :
-    Nat.card (E.map f) ≤ Nat.card E := by
-  have hs : Function.Surjective (fun x : E => (⟨f x, ⟨x, x.2, rfl⟩⟩ : E.map f)) := by
-    rintro ⟨_, ⟨x, hx, rfl⟩⟩
-    exact ⟨⟨x, hx⟩, rfl⟩
-  exact Nat.card_le_card_of_surjective _ hs
-
-theorem card_le_card_map_prod {A B : Type*} [Group A] [Group B] [Finite A] [Finite B]
-    (F : Subgroup (A × B)) :
-    Nat.card F ≤ Nat.card (F.map (MonoidHom.fst A B)) * Nat.card (F.map (MonoidHom.snd A B)) := by
-  have hinj : Function.Injective (fun x : F =>
-      ((⟨x.1.1, ⟨x, x.2, rfl⟩⟩ : F.map (MonoidHom.fst A B)),
-        (⟨x.1.2, ⟨x, x.2, rfl⟩⟩ : F.map (MonoidHom.snd A B)))) := by
-    intro x y h
-    have h1 := congrArg (fun z => (z.1 : A)) h
-    have h2 := congrArg (fun z => (z.2 : B)) h
-    exact Subtype.ext (Prod.ext h1 h2)
-  have := Nat.card_le_card_of_injective _ hinj
-  rwa [Nat.card_prod] at this
 
 end Group2
 
@@ -376,7 +351,7 @@ theorem e7_conj_into_frame_five (hodd : Odd (Nat.card K)) (hpq : 5 ∣ Nat.card 
   have hp5p : (5 : ℕ).Prime := Nat.prime_five
   have hord := orderOf_eq_two_of_dvd_add_one hp5p (by norm_num) hpq
   have hpK : ¬ 5 ∣ Nat.card K := not_dvd_card_of_dvd_add_one hp5p hpq
-  have hpq1 := not_dvd_pred_of_dvd_add_one hp5p (by norm_num) hpq
+  have hpq1 := not_dvd_card_sub_one hp5p (by norm_num) hpq
   have : Fintype K := Fintype.ofFinite K
   obtain ⟨m, hℓ, hm⟩ := FiniteField.card K (ringChar K)
   have hK : Nat.card K = ringChar K ^ (m : ℕ) := by rw [Nat.card_eq_fintype_card]; exact hm
@@ -427,7 +402,7 @@ theorem e7_conj_into_frame_five (hodd : Odd (Nat.card K)) (hpq : 5 ∣ Nat.card 
     rw [← hEc]
     exact Nat.card_congr (Subgroup.subgroupOfEquivOfLe hE_le).toEquiv
   have hcardE' : Nat.card E' = 5 ^ 2 := by
-    rw [← card_map_eq_of_disjoint_ker ψ' hdisE', hmapE', hcardE1]
+    rw [← card_map_of_disjoint_ker ψ' hdisE', hmapE', hcardE1]
   have hlift : ∀ ε ∈ E, ∃ e ∈ E', ψ e = ε := by
     intro ε hε
     have : (⟨ε, hE_le hε⟩ : ψ.range) ∈ E1 := hε
@@ -492,7 +467,7 @@ theorem e7_conj_into_frame_five (hodd : Odd (Nat.card K)) (hpq : 5 ∣ Nat.card 
     obtain ⟨⟨a, s⟩, he, rfl⟩ := hlift ε hε
     have hs : s ∈ E₂ := ⟨(a, s), he, rfl⟩
     have hψe : ψ (a, s) = ρ a * Ψ s := rfl
-    rw [hψe, map_conj_mul, ← map_conj_map Ψ s U, hUn s hs]
+    rw [hψe, map_conj_mul_eq, ← k330c_map_conj_map Ψ s U, hUn s hs]
     exact map_conj_eq_of_commute _ _ (by
       rintro _ ⟨u, -, rfl⟩
       exact hcomm a u)

@@ -17,6 +17,7 @@ theorem im2 : imOK m2Cols (imCols m2Cols) = true ∧ (imCols m2Cols).length = 16
 theorem im3 : imOK xColumns (imCols xColumns) = true ∧ (imCols xColumns).length = 32 := by
   decide +kernel
 
+set_option maxRecDepth 100000 in
 theorem ker3 : app11 xColumns 1096 = 1096 ∧ 1096 ∉ imCols xColumns ∧
     ∀ a < 2048, app11 xColumns a = a → a ∈ imCols xColumns ∨ (a ^^^ 1096) ∈ imCols xColumns := by
   decide +kernel

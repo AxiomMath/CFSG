@@ -4,6 +4,9 @@ public import CFSG.Quasithin.EmptyFaithful.S151S9E
 public import CFSG.LocalAnalysis.QuasithinUnique.Ch1.L239PairsLieFrame
 public import CFSG.LocalAnalysis.QuasithinUnique.Ch1.L239PairsU33Abs
 public import CFSG.Sporadic.Schreier.J4SSylowBase
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
 
 public section
 
@@ -67,7 +70,7 @@ theorem C3Facts.map {X X' : Type} [Group X] [Group X'] [Finite X] [Finite X'] {U
     intro hle
     exact h.not_normal ((Subgroup.map_le_map_iff_of_injective e.injective).1 hle)
   not_centralizes := by
-    rw [centerOf_map_equiv e U, centralizer_map_equiv e (centerOf U)]
+    rw [R3c11.centerOf_map e U, fiCentralizer_map_mulEquiv e (centerOf U)]
     intro hle
     exact h.not_centralizes ((Subgroup.map_le_map_iff_of_injective e.injective).1 hle)
   maximal := by
@@ -84,8 +87,8 @@ theorem C3Facts.map {X X' : Type} [Group X] [Group X'] [Finite X] [Finite X'] {U
     have h2 := h.inv α hαU
     rw [map_comm_equiv, ← hα, h2]
   cent := by
-    rw [← Subgroup.map_equiv_normalizer_eq, centerOf_map_equiv e U,
-      centralizer_map_equiv e (centerOf U)]
+    rw [← Subgroup.map_equiv_normalizer_eq, R3c11.centerOf_map e U,
+      fiCentralizer_map_mulEquiv e (centerOf U)]
     exact Subgroup.map_mono h.cent
   norm := by
     rcases h.norm with hN | ⟨hout, hZ⟩

@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Section23.ProofsEightSzDiagonalTorus
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.TwelveTwentyThree
 public import CFSG.LocalAnalysis.UniquenessCase.UC22InE229Nb
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 
@@ -68,10 +69,10 @@ private theorem exists_diagonal_torus_data {D : Data G} {K : Subgroup G}
     Ctx23L.exists_diagonal_torus_elem hBor hAut hK hSz hc2 htT htK
   have hq : CFSG.Open.IsQuasisimple (Bar2 K) := hK.2.2
   have hZ : Subgroup.center (xbar K) = ⊥ := by
-    obtain ⟨e⟩ := uc22p21k_quotCenter_equiv (center_barInf_eq_bot hq)
-    exact CFSG.ABGLocalTools.center_eq_bot_of_mulEquiv e (center_barInf_eq_bot hq)
+    obtain ⟨e⟩ := nonempty_quotCenter_mulEquiv (center_barInf_eq_bot hq)
+    exact GorensteinWalter.center_eq_bot_of_mulEquiv e (center_barInf_eq_bot hq)
   exact ⟨r, h, d, hr, hrdvd, hr2, hhR, hhT, hhK, hhord, hdN, hdS, hθ,
-    P22y.conj_injective_of_center_eq_bot hZ⟩
+    conj_inj_of_center_bot hZ⟩
 
 private theorem orderOf_diagonal_eq_prime {D : Data G} {K : Subgroup G} {r : ℕ} {h : G}
     {d : xbar K} (hr : r.Prime) (hhK : h ∈ Subgroup.normalizer (K : Set G))

@@ -3,6 +3,9 @@ module
 public import CFSG.LocalAnalysis.GLTheoremB.MovingAround.Proofs.InputsMisc5
 public import CFSG.LocalAnalysis.RankThreeTheoremC.KFactProofs.Stroth.InnerActionLie
 import CFSG.Quasithin.Vol2.Ch11SKFIto
+import CFSG.Mathlib.GroupTheory.IsSubnormal
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Shared.Sporadic.Bridge.BBound
 
 public section
 
@@ -98,7 +101,7 @@ theorem hasNormalPComplement_fixerAut_of_hom [hp : Fact p.Prime] (hZ : Subgroup.
     obtain ⟨k, hk⟩ := hn
     have hck : (n : ↥C) ^ p ^ k = 1 := by simpa using congrArg Subtype.val hk
     have hπ1 : π n = 1 := by
-      refine InputsMisc5.eq_one_of_pow_of_coprime (k := k) hMOc n.2 ?_
+      refine eq_one_of_pow_of_coprime (a := k) hMOc n.2 ?_
       rw [← map_pow, hck, map_one]
     have hinner : ((n : ↥C) : MulAut K) ∈ inner K :=
       h _ ⟨k, by simpa using congrArg Subtype.val hck⟩ hπ1 (mem_fixerAut.1 (n : ↥C).2)
@@ -250,7 +253,7 @@ theorem input7_10_1ResOddNonab_of_residues (hPSL : ResOddPSL) (hPSU : ResOddPSU)
   intro p hp hp2 K _ _ hs hnab hcat _ P hP hPnab
   have : Fact p.Prime := ⟨hp⟩
   have : IsSimpleGroup K := hs
-  have hZ := InputsMisc5.center_eq_bot_of_simple hs hnab
+  have hZ := center_eq_bot_of_simple' hs hnab
   let S : Sylow p K := ⟨P, hP.2.1, fun {Q} hQ hle => le_of_eq (hP.2.2 Q le_top hQ hle)⟩
   have hSidx : ¬ p ∣ P.index := Sylow.not_dvd_index S
   have hP1 : P ≠ ⊥ := by
@@ -309,7 +312,7 @@ theorem input7_10_1ResOddNonab_of_residues (hPSL : ResOddPSL) (hPSU : ResOddPSU)
                 CFSG.ComponentClassification.CatLeafProof.lieOrderFormulasInput
                 CFSG.HardMathSupport.Lang.Coordinator.outerFixedOrderBoundCyc_holds
                 hadm hmodel ht hp hp2 hpK hdiv hD4' hT3 hP.2.1 hSidx hαp hαS
-  · have hbr := CFSG.Sporadic.Bridge.nonempty_carrier_mulEquiv_group
+  · have hbr := RankThree.PartOne.TCB.nonempty_carrier_mulEquiv_group
     obtain ⟨e'⟩ := hbr s
     apply hout
     rw [Nat.card_congr
@@ -341,7 +344,7 @@ theorem resOddTrivial_of_lie (hLie : ResOddTrivialLie) : ResOddTrivial := by
         exact hp2 ((Nat.prime_dvd_prime_iff_eq hp Nat.prime_two).1 (hp.dvd_of_dvd_pow hd))
       · cases h
     · exact hLie K hs hnab t n ℓ f hadm hmodel ht p hp hp2 hpK
-  · have hbr := CFSG.Sporadic.Bridge.nonempty_carrier_mulEquiv_group
+  · have hbr := RankThree.PartOne.TCB.nonempty_carrier_mulEquiv_group
     obtain ⟨e'⟩ := hbr s
     apply hasNormalPComplement_of_not_dvd_card
     rw [Nat.card_congr

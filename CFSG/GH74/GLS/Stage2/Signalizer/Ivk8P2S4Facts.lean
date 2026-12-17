@@ -9,6 +9,8 @@ public import CFSG.GH74.GLS.Stage2.Local.Basic
 import CFSG.Assembly.ComponentTypeDefs
 import CFSG.GH74.GLS.Stage2.Bender.Thm1.Basic
 import CFSG.GH74.GLS.Stage2.Bender.Thm1.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.GH74.GLS.Stage2.Bender.Thm1.Nilp
 
 public section
 
@@ -42,10 +44,6 @@ structure CtxFacts {G : Type} [Group G] [Finite G] (z : G) (M E : Subgroup G) (p
 section Nilp
 
 variable {G : Type} [Group G] [Finite G]
-
-theorem isNilpotent_of_le_Fm {M V : Subgroup G} (h : V ≤ Fm M) : Group.IsNilpotent ↥V := by
-  have : Group.IsNilpotent ↥(Fm M) := Final.Thm6.L20.Fm_isNilpotent M
-  exact Group.nilpotent_of_mulEquiv (Subgroup.subgroupOfEquivOfLe h)
 
 theorem le_Op_of_pow_eq_one {F A : Subgroup G} (hF : Group.IsNilpotent ↥F) {r : ℕ}
     (hr : r.Prime) (hAF : A ≤ F) (hA : ∀ a ∈ A, a ^ r = 1) : A ≤ Op r F := by
@@ -86,7 +84,7 @@ theorem CtxFacts.of_ctx (h171 : Prop17_1) {G : Type} [Group G] [Finite G] {z : G
     · rw [h]
       exact hp.odd_of_ne_two hctx.odd
   have hMZ : M ≤ normalizer ((omega1Z p (Op p M) : Subgroup G) : Set G) := fun m hm =>
-    mem_normalizer_of_forall_conj fun x hx => omega1Z_conj_mem (le_normalizer_Op p M hm) hx
+    mem_normalizer_of_forall_conj_mem fun x hx => omega1Z_conj_mem (Bender.Thm2.le_normalizer_Op' p M hm) hx
   have ht1 : t ≠ 1 := by
     intro h
     have := hctx.t_ord
@@ -97,10 +95,10 @@ theorem CtxFacts.of_ctx (h171 : Prop17_1) {G : Type} [Group G] [Finite G] {z : G
   have hZtop : omega1Z p (Op p M) ≠ ⊤ := by
     intro h
     apply hMc.1
-    have : (⊤ : Subgroup G) ≤ M := h ▸ (hZP.trans (Op_le p M))
+    have : (⊤ : Subgroup G) ≤ M := h ▸ (hZP.trans (Bender.Thm2.Op_le' p M))
     exact top_le_iff.mp this
   have hNZ := normalizer_eq_of_coatom hsimple hMc hZbot hZtop hMZ
-  have hVnil : Group.IsNilpotent ↥(Vof M E) := isNilpotent_of_le_Fm inf_le_left
+  have hVnil : Group.IsNilpotent ↥(Vof M E) := Bender.Thm1.isNilpotent_of_le_Fm inf_le_left
   have hEV : E ≤ Vof M E := by
     refine le_inf (hctx.E_le.trans (Op_le_Fm p hp M)) ?_
     intro e he

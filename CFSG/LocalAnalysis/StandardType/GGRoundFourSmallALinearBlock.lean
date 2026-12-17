@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.StandardType.GGLinearSemisimple
 public import CFSG.LocalAnalysis.StandardType.GGLinearTorusCompSU
 public import CFSG.LocalAnalysis.StandardType.GGLinearFusionSURepairBlock
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
 
 public section
 
@@ -43,30 +44,13 @@ theorem eq_of_isComponentOf_of_le {L₁ K H : Subgroup G} (hL : CFSG.Assembly.Is
   have hK' : CFSG.IsQuasisimple K :=
     (CFSG.ComponentClassification.AssemblyBPredicates.isQuasisimple_iff_native _).mp hK
   have hc := (CFSG.LocalAnalysis.ComponentInitial.isComponentOf_iff_isComponent_subgroupOf
-    hLK).mp (CFSG.LocalAnalysis.ComponentInitial.isComponentOf_of_le hL hLK hKH)
-  rcases CFSG.LocalAnalysis.ComponentInitial.quasisimple_subnormal_subgroups hK' hc.2 with h' | h'
+    hLK).mp (IsComponentOf.of_le_of_le hL hLK hKH)
+  rcases Monster.B.CTIB.subnormal_eq_top_or_le_center hK' hc.2 with h' | h'
   · exact le_antisymm hLK (Subgroup.subgroupOf_eq_top.mp h')
   · exfalso
-    refine LinSemisimple.false_of_isQuasisimple_of_commute hq fun x hx y hy => ?_
+    refine RootPlaneA.false_of_isQuasisimple_of_comm hq fun x hx y hy => ?_
     have hxc : (⟨x, hLK hx⟩ : K) ∈ Subgroup.center K := h' (Subgroup.mem_subgroupOf.mpr hx)
     exact (congrArg Subtype.val (Subgroup.mem_center_iff.mp hxc ⟨y, hLK hy⟩)).symm
-
-theorem three_le_of_dvd_two_pow_sub_one {p f : ℕ} (hp5 : 5 ≤ p) (hf : 1 ≤ f)
-    (hpf : p ∣ 2 ^ f - 1) : 3 ≤ f := by
-  by_contra hf3
-  interval_cases f
-  · have := Nat.le_of_dvd (by norm_num) hpf
-    norm_num at this
-    omega
-  · have := Nat.le_of_dvd (by norm_num) hpf
-    norm_num at this
-    omega
-
-theorem two_le_of_dvd_two_pow_add_one {p f : ℕ} (hp5 : 5 ≤ p) (hpf : p ∣ 2 ^ f + 1) :
-    2 ≤ f := by
-  by_contra hf
-  have hle := Nat.le_of_dvd (by positivity) hpf
-  interval_cases f <;> norm_num at hle <;> omega
 
 end Generic
 
@@ -108,7 +92,7 @@ theorem lieModel_map_blockSpecialLinear_of_card_two [Finite F] [CharP F 2] {f : 
     · intro h
       simp only [Prod.mk.injEq] at h
       omega
-  exact Or.inl ⟨by decide, CFSG.LieType.CurtisTits.statedClassicalModel_of_mulEquiv (e₂.trans e₁)
+  exact Or.inl ⟨by decide, Open.StatedAPI.statedClassicalModel_of_mulEquiv (e₂.trans e₁)
     (SpecialLinear.statedClassicalModel_center_quotient 1 F hadm hF)⟩
 
 theorem ggTypeAk_of_isComponentOf_sl [Finite G] {p f : ℕ} (hp : p.Prime) (hp5 : 5 ≤ p)
@@ -122,7 +106,7 @@ theorem ggTypeAk_of_isComponentOf_sl [Finite G] {p f : ℕ} (hp : p.Prime) (hp5 
     (hex : ¬ LieModel (↥L₁ ⧸ Subgroup.center ↥L₁) .PSL 2 2 f) : GGTypeAk f L₁ := by
   have hF : Nat.card (GaloisField 2 f) = 2 ^ f := GaloisField.card 2 f (by omega)
   have hm : 2 ≤ m := by omega
-  have hf3 : 3 ≤ f := three_le_of_dvd_two_pow_sub_one hp5 hf hpf
+  have hf3 : 3 ≤ f := three_le_of_dvd hp5 hf hpf
   have hEA : ∀ e ∈ E, ∃ A, (e, A) ∈ LinFusion.ggInducedPairs ψ := fun e he =>
     LinFusion.exists_mem_ggInducedPairs hm ψ hker (hEdiag e⁻¹ (E.inv_mem he))
   have hbig' : p ^ ((m + 1) / p + 1) < Nat.card E := by
@@ -137,7 +121,7 @@ theorem ggTypeAk_of_isComponentOf_sl [Finite G] {p f : ℕ} (hp : p.Prime) (hp5 
     LinTorus.mem_ggInducedPairs_frame hd
   have hL' : CFSG.Assembly.IsComponentOf L₁ ((ψ.comp (InnerDiagA.conjSL P⁻¹)).range ⊓
       Subgroup.centralizer (Set.range fun _ : Unit => b)) := by
-    rw [Set.range_const, LinTorus.range_comp_conjSL ψ P⁻¹]
+    rw [Set.range_const, LinSemisimple.range_comp_conjSL ψ P⁻¹]
     exact hL
   obtain ⟨i, hi⟩ := LinSemisimple.exists_eq_map_blockSpecialLinear_of_isComponentOf hker'
     (d := fun _ : Unit => d) (b := fun _ => b) (fun _ => hd') hL'
@@ -195,7 +179,7 @@ theorem lieModel_map_blockSU_of_card_two (h : UnitaryFieldData 2 f K) (hf : 2 �
     · intro h'
       simp only [Prod.mk.injEq] at h'
       omega
-  exact Or.inl ⟨by decide, CFSG.LieType.CurtisTits.statedClassicalModel_of_mulEquiv (e₂.trans e₁)
+  exact Or.inl ⟨by decide, Open.StatedAPI.statedClassicalModel_of_mulEquiv (e₂.trans e₁)
     (SpecialLinear.statedClassicalModel_center_quotient 1 _ hadm hFq)⟩
 
 theorem ggTypeAk_of_isComponentOf_su [Finite G] {p m : ℕ} (hp : p.Prime) (hp5 : 5 ≤ p)
@@ -275,7 +259,7 @@ theorem ggTypeAk_of_isComponentOf_su [Finite G] {p m : ℕ} (hp : p.Prime) (hp5 
     exact Subgroup.commutator_bot_left _
   have hKq := SURepair.isQuasisimple_map_blockSU_of_two_le h hf2 hker₂ hI2
   have hsub := isSubnormal_map_blockSU hker₂ hδb i
-  have hLeq := eq_of_isComponentOf_of_le hL hLI (isSubnormal_le_of_assembly hsub) hKq
+  have hLeq := eq_of_isComponentOf_of_le hL hLI (IsSubnormal.le hsub) hKq
   subst hLeq
   rcases (show (LinTorus.diagClass ({b} : Set G) δ i).card = 2 ∨
       3 ≤ (LinTorus.diagClass ({b} : Set G) δ i).card by omega) with h2 | h3

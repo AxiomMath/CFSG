@@ -5,6 +5,7 @@ public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Section17.SeventeenForty
 import CFSG.LocalAnalysis.ComponentInitial.LinearHigherLinearAutNormal
 import CFSG.GH74.GLS.Stage2.Signalizer.Ivk8P4S55L4Desc
 import CFSG.LocalAnalysis.SectionRank.ClassicalOdd.Basic
+import CFSG.Shared.LocalAnalysis.ComponentInitial.LinearCoverModel_2
 
 public section
 

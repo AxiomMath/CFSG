@@ -1,6 +1,9 @@
 module
 
 public import CFSG.LocalAnalysis.GLTheoremA.CatC.D3ZEps
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.Order.Hom.PowersetCard
 
 set_option linter.unusedSectionVars false
 
@@ -13,14 +16,10 @@ open CFSG.Blueprint CFSG.Blueprint.Chevalley CFSG.LieType.Chevalley
 local notation "Inn" => CFSG.ComponentClassification.OuterAutomorphisms.inner
 
 
-theorem congr_congr_symm {G H : Type*} [Group G] [Group H] (ψ : G ≃* H) (t : MulAut H) :
-    MulAut.congr ψ (MulAut.congr ψ.symm t) = t :=
-  MulEquiv.ext fun x => by simp [MulAut.congr_apply]
-
 theorem d3FieldInvolution_holds : D3FieldInvolution := by
   intro K _ _ n hK t ht3 htE z hz2 hzI hzt A hA hAt hAz
   have := charP_three_of_card hK
-  have hn : 1 ≤ n := one_le_of_card_field hK
+  have hn : 1 ≤ n := one_le_of_card_eq_pow hK
   have hrc : ringChar K ≠ 2 := by rw [ringChar.eq K 3]; norm_num
   let ψ : adjointGroup Tag.D4 K ≃* D4Model K := coordinatePlusWitnessEquiv K (isoAdj K).symm
   let φ : D4Model K ≃* adjointGroup Tag.D4 K := ψ.symm
@@ -33,7 +32,7 @@ theorem d3FieldInvolution_holds : D3FieldInvolution := by
   have hαnot : ∀ x : adjointGroup Tag.D4 K, α ≠ MulAut.conj x := by
     intro x hx
     apply htE
-    rw [htα, hx, d3f_congr_conj]
+    rw [htα, hx, congr_conj_eq]
     exact CFSG.HardMathSupport.Timmesfeld.DefChar.Orth.inner_mem_matrixProjectiveImage _ _
   obtain ⟨g, a, σ, ε, hε3, -, hαform⟩ := CFSG.HardMathSupport.Lang.D4Three.exists_cube_normal_form_sigma α hα3
   have hε0 : ε ≠ 0 := eps_ne_zero hK ht3 htE g a σ ε (by rw [htα, hαform])
@@ -46,7 +45,7 @@ theorem d3FieldInvolution_holds : D3FieldInvolution := by
     apply hzI
     refine ⟨ψ y, ?_⟩
     have h1 : z = MulAut.congr ψ ζ := (congr_congr_symm ψ z).symm
-    rw [h1, hy, d3f_congr_conj]
+    rw [h1, hy, congr_conj_eq]
   · have hA' := d3f_isElemAbelian_map φ hA
     have hfixα : ∀ x ∈ A.map φ.toMonoidHom, α x = x := by
       rintro _ ⟨x, hx, rfl⟩

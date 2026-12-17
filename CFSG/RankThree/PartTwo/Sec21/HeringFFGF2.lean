@@ -11,6 +11,7 @@ public import CFSG.RankThree.PartTwo.Sec21.HeringFF81K
 public import CFSG.RankThree.PartTwo.Sec21.HeringFFReduce
 public import CFSG.RankThree.PartTwo.Sec21.Item21Statements
 public import CFSG.RankThree.PartTwo.Sec6.Item612Local
+import CFSG.Shared.LocalAnalysis.QuasithinUnique.CharTwoTransport_2
 
 public section
 
@@ -78,7 +79,7 @@ theorem false_of_extraspecial_involution (hGF2 : GF2TypeStatementKP) (hb : Item3
   apply hst.not_inCatalog
   apply hb.inCatalog_of_gf2TypeList
   refine hGF2 G hst.nonabelian
-    (ComponentClassification.CatalogueKProper.isKProper_of_kProper hst.kProper) hchar t ht ?_
+    (LocalAnalysis.ComponentInitial.isKProper_of_kProper hst.kProper) hchar t ht ?_
   rw [hF]
   exact glaSymplecticType_of_extraspecial hT
 

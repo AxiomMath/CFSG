@@ -41,3 +41,61 @@ theorem inv (c : CexCtx L M n T T' x) : CexCtx L M n T T' x⁻¹ :=
 end CexCtx
 
 end CFSG.CGT.PushingUpLit.A78One
+
+end
+
+namespace CFSG.CGT.PushingUpLit.A78One
+open CFSG
+open CFSG.CGT.PushingUpLit
+variable {G : Type} [Group G]
+
+public theorem cj_card (g : G) (H : Subgroup G) : Nat.card (cj g H) = Nat.card H :=
+  Subgroup.card_map_of_injective (MulAut.conj g).injective
+
+end CFSG.CGT.PushingUpLit.A78One
+
+namespace CFSG.CGT.PushingUpLit.A78One
+open CFSG
+open CFSG.CGT.PushingUpLit
+variable {G : Type} [Group G]
+
+public theorem cj_sup (g : G) (A B : Subgroup G) : cj g (A ⊔ B) = cj g A ⊔ cj g B :=
+  Subgroup.map_sup _ _ _
+
+end CFSG.CGT.PushingUpLit.A78One
+
+namespace CFSG.CGT.PushingUpLit.A78One
+open CFSG
+open CFSG.CGT.PushingUpLit
+variable {G : Type} [Group G]
+
+public theorem mem_cj_iff (g : G) (H : Subgroup G) (x : G) : x ∈ cj g H ↔ g⁻¹ * x * g ∈ H := by
+  show x ∈ H.map (MulAut.conj g).toMonoidHom ↔ _
+  rw [Subgroup.mem_map_equiv]
+  simp [MulAut.conj_symm_apply]
+
+end CFSG.CGT.PushingUpLit.A78One
+
+namespace CFSG.CGT.PushingUpLit.A78One.EndSwap
+open CFSG
+variable {G : Type} [Group G] [Finite G]
+
+omit [Finite G] in
+public theorem mem_normalizer_iff_cj {g : G} {H : Subgroup G} :
+    g ∈ Subgroup.normalizer (H : Set G) ↔ cj g H = H :=
+  Subgroup.mem_normalizer_iff_map_conj_eq
+
+end CFSG.CGT.PushingUpLit.A78One.EndSwap
+
+namespace CFSG.CGT.PushingUpLit.A78One
+open CFSG
+open CFSG.CGT.PushingUpLit
+variable {G : Type} [Group G] [Finite G]
+
+omit [Finite G] in
+public theorem cj_cj_inv (g : G) (N : Subgroup G) : cj g (cj g⁻¹ N) = N := by
+  ext x
+  rw [mem_cj_iff, mem_cj_iff]
+  simp [mul_assoc]
+
+end CFSG.CGT.PushingUpLit.A78One

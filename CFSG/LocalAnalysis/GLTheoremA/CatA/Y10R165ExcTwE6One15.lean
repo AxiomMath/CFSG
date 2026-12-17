@@ -76,7 +76,7 @@ theorem twE6Model165At_one : TwE6Model165At 1 := by
         right_inv := fun x => by ext; rfl }
     rw [Nat.card_congr ee]
     exact CFSG.RankThree.PartOne.KE.card_fixSubfield_twisted Nat.prime_two (by omega)
-      (TwE6Toral.card_galoisField_two_mul n (by omega))
+      (LieKnownR2.ExcPos.excU7Cover_card_field n (by omega))
       σe (fun c => frobQ_apply 2 n c)
   have hj : ∀ x : (CFSG.RankThree.PartOne.AUTSL.fixSubfield σe),
       frobQ 2 n (algebraMap (CFSG.RankThree.PartOne.AUTSL.fixSubfield σe)
@@ -87,8 +87,8 @@ theorem twE6Model165At_one : TwE6Model165At 1 := by
     change frobQ 2 n (x : GaloisField 2 (2 * n)) = (x : GaloisField 2 (2 * n))
     exact (CFSG.RankThree.PartOne.AUTSL.mem_fixSubfield).1 x.2
   let hU : UnitaryFieldData 2 n (GaloisField 2 (2 * n)) :=
-    TwistedE6Pilot.unitaryFieldData_of_card (by omega)
-      (TwE6Toral.card_galoisField_two_mul n (by omega))
+    TwistedE6Pilot.unitaryFieldData_twistedE6Field (by omega)
+      (LieKnownR2.ExcPos.excU7Cover_card_field n (by omega))
   have hσ : ∀ c, frobQ 2 n c = c ^ 2 ^ n := fun c => frobQ_apply 2 n c
   have hfin : Finite ↥H' := inferInstance
   have hconclG : Concl165Avoid ↥H' p q AG (Subgroup.center ↥H') := by
@@ -121,7 +121,7 @@ theorem twE6Model165At_one : TwE6Model165At 1 := by
         range_twE6ThreeFrameHom_eq_model (by omega : 1 ≤ n) h3 hkk hU hζ hζo hζbar ht hσ
       have hmodel0 : ∀ (A₁ : Subgroup ↥H'), IsElemAbelian 3 A₁ →
           A₁.map (twistedIsogenyC (by omega : 1 ≤ n)
-            (TwE6Toral.card_galoisField_two_mul n (by omega)) (frobQ 2 n)
+            (LieKnownR2.ExcPos.excU7Cover_card_field n (by omega)) (frobQ 2 n)
             (fun c => frobQ_apply 2 n c)) =
             thetaTorusP (f := n) t ⊔
               (R3Levi hU 3 (by norm_num) (by norm_num) ζ hζo hζbar hσ).subgroupOf
@@ -131,7 +131,7 @@ theorem twE6Model165At_one : TwE6Model165At 1 := by
           (by omega : 1 ≤ n) hkk hj hp hp2 hq hqd hU hζo hζbar ht hA hmap
       have hA₁map' : (CFSG.Quasithin.A1b.conjSub g₁ AG).map
           (twistedIsogenyC (by omega : 1 ≤ n)
-            (TwE6Toral.card_galoisField_two_mul n (by omega)) (frobQ 2 n)
+            (LieKnownR2.ExcPos.excU7Cover_card_field n (by omega)) (frobQ 2 n)
             (fun c => frobQ_apply 2 n c)) =
           thetaTorusP (f := n) t ⊔
             (R3Levi hU 3 (by norm_num) (by norm_num) ζ hζo hζbar hσ).subgroupOf (C0 n) := by

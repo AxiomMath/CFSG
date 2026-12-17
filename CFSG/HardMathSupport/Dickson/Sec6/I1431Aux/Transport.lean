@@ -2,6 +2,8 @@ module
 
 public import CFSG.HardMathSupport.Dickson.Sec6.I1431Aux.Rank
 public import CFSG.HardMathSupport.Solomon.Coordinator.L2FldBasic
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.GroupTheory.ElementaryAbelianTransport_2
 
 public section
 
@@ -67,7 +69,7 @@ theorem rho_map_le {J₁ : Subgroup ↥I} {a : G} (ha : a ∈ Subgroup.normalize
   obtain ⟨j', hj', hjj'⟩ := h1
   have h2 : I.normalizerMonoidHom ⟨a, ha⟩ j = j' := by
     apply Subtype.ext
-    rw [normalizerMonoidHom_coe]
+    rw [nmh_coe]
     exact hjj'.symm
   exact ⟨j', hj', by rw [QuotientGroup.mk'_apply, h2]⟩
 
@@ -108,7 +110,7 @@ theorem liftEquiv_barAut {J₁ : Subgroup ↥I} {a : G} (ha : a ∈ Subgroup.nor
       (j : G) ∈ (J₁.map I.subtype : Subgroup G))
     have h2 : I.normalizerMonoidHom ⟨a, ha⟩ j = j' := by
       apply Subtype.ext
-      rw [normalizerMonoidHom_coe]
+      rw [nmh_coe]
       exact hjj'.symm
     have h3 : barAut 3 I ⟨a, ha⟩ (QuotientGroup.mk' (GLAPPrimeCore 3 ↥I) j) =
         QuotientGroup.mk' (GLAPPrimeCore 3 ↥I) j' := by
@@ -119,7 +121,7 @@ theorem liftEquiv_barAut {J₁ : Subgroup ↥I} {a : G} (ha : a ∈ Subgroup.nor
       rw [barAut_mk]
       congr 1
       apply Subtype.ext
-      rw [normalizerMonoidHom_coe]
+      rw [nmh_coe]
       exact hjj'.symm
     rw [liftEquiv_apply J₁ j hj, h4, liftEquiv_apply J₁ j' hj', inducedBarHom_mk]
     congr 1
@@ -185,7 +187,7 @@ theorem rho_comp_injective {A B : Subgroup G} {x : G} {J : Subgroup G} (hJI : J 
   have ha1 : barAut 3 I ⟨(a : G), haN⟩ = 1 := ha
   by_cases hax : (a : G) ∈ Subgroup.zpowers x
   · obtain ⟨k, hk⟩ := Subgroup.mem_zpowers_iff.1 hax
-    have hρ3 : barAut 3 I ⟨x, hxN⟩ ^ 3 = 1 := Lemma510Ns.barAut_pow_three hxN hx3
+    have hρ3 : barAut 3 I ⟨x, hxN⟩ ^ 3 = 1 := LocalAnalysis.GLTheoremA.K148F.k148f_barAut_pow_three hxN hx3
     have hρ1 : barAut 3 I ⟨x, hxN⟩ ≠ 1 := fun h => hT ⟨hxN, h⟩
     have hord : orderOf (barAut 3 I ⟨x, hxN⟩) = 3 := orderOf_eq_prime hρ3 hρ1
     have hpow : (barAut 3 I ⟨x, hxN⟩) ^ k = 1 := by
@@ -249,7 +251,7 @@ theorem cfg_of_ambient (V : InndiagVocab) {B A : Subgroup G} {x : G} {J₁ : Sub
   have hinj := rho_comp_injective (I := I) hJI hB hAB hE hx hT hfld
   refine ⟨hI, CFSG.IsKGroup.quotient hK _,
     CFSG.LocalAnalysis.GLTheoremB.glaPPrimeCore_quotient_eq_bot Nat.prime_three,
-    rkY_of_ambient hrk hE hcB hc1 hcI, isElemAbelian_ahat (c25_isElemAbelian_mono hAB hE), ?_,
+    rkY_of_ambient hrk hE hcB hc1 hcI, isElemAbelian_ahat (Lang.E6Descent.isElemAbelian_mono hAB hE), ?_,
     mem_ahat.2 ⟨x, hx, hxN, rfl⟩, fun h => hT ⟨hxN, h⟩, comp_map_fixSub hxN hx3 hJ₁,
     l2fld_isTypeL2_of_mulEquiv (liftEquiv J₁) hq, hq3, hq8, ?_, ?_⟩
   · rw [ahat, ← hA]
@@ -294,7 +296,7 @@ theorem mem_cs_iff_conj {a b : G} (hbN : b ∈ Subgroup.normalizer (I : Set G))
     (hab : a * b = b * a) (y : ↥I) :
     y ∈ (I ⊓ Cs a).subgroupOf I ↔
       (I.normalizerMonoidHom ⟨b, hbN⟩ y) ∈ (I ⊓ Cs a).subgroupOf I := by
-  rw [mem_cs_subgroupOf_iff, mem_cs_subgroupOf_iff, normalizerMonoidHom_coe]
+  rw [mem_cs_subgroupOf_iff, mem_cs_subgroupOf_iff, nmh_coe]
   have hba : b * a * b⁻¹ = a := by rw [← hab]; group
   show a * (y : G) = (y : G) * a ↔ a * (b * (y : G) * b⁻¹) = (b * (y : G) * b⁻¹) * a
   constructor
@@ -362,12 +364,12 @@ theorem conj_map_subtype {b : G} (hbN : b ∈ Subgroup.normalizer (I : Set G)) (
   · rintro ⟨_, ⟨k, hk, rfl⟩, rfl⟩
     refine ⟨k, hk, ?_⟩
     show (k : G) = b⁻¹ * ((I.normalizerMonoidHom ⟨b, hbN⟩ k : ↥I) : G) * b⁻¹⁻¹
-    rw [normalizerMonoidHom_coe]
+    rw [nmh_coe]
     group
   · rintro ⟨k, hk, hkz⟩
     refine ⟨I.normalizerMonoidHom ⟨b, hbN⟩ k, ⟨k, hk, rfl⟩, ?_⟩
     show ((I.normalizerMonoidHom ⟨b, hbN⟩ k : ↥I) : G) = z
-    rw [normalizerMonoidHom_coe]
+    rw [nmh_coe]
     have : (k : G) = b⁻¹ * z * b⁻¹⁻¹ := hkz
     rw [this]
     group

@@ -30,7 +30,7 @@ theorem rightConjugate_eq_of_psl2
   · have hEV : E ≤ gmsV L T := fun x hx => hER (mem_inf.mpr ⟨hx, hEle hx⟩)
     exact Subgroup.eq_of_le_of_card_ge hEV (by rw [hEdef, rightConjugate_card])
   · exfalso
-    obtain ⟨x, hxE, hxR⟩ := IsConcreteLE.not_le_iff_exists.mp hEle
+    obtain ⟨x, hxE, hxR⟩ := not_le_iff_exists_mem_notMem.mp hEle
     have hcard := hFr.card_le_two_mul h hf e hg hE2
     have hDC : E ⊓ R ≤ centralizer ({x} : Set G) := fun z hz =>
       mem_centralizer_singleton_iff.mpr (congrArg Subtype.val
@@ -63,7 +63,7 @@ theorem isSylowOf_top_of_psl2
   have hp : IsPGroup 2 (R ⊔ T ⊔ zpowers z : Subgroup G) :=
     S.isPGroup.to_le (sup_le hS₀S (zpowers_le.mpr hzS))
   have heq := hS₀.eq_of_le le_sup_left (sup_le hS₀.le (zpowers_le.mpr hzV)) hp
-  exact hzS₀ (heq ▸ mem_sup_right (mem_zpowers z))
+  exact hzS₀ (heq ▸ Subgroup.mem_sup_right (mem_zpowers z))
 
 theorem false_of_psl2
     (hR : Sec3.IsR L T R) (h : Sec3 G L T) (hF : Foundation)
@@ -93,11 +93,11 @@ theorem false_of_psl2
       GoldschmidtFour.goldschmidt_theorem_four_holds G S (gmsV L T) hVS hVel hwc hsc
     set U' := rightConjugate U g with hU'def
     have hU'S : U' ≤ R ⊔ T := hSc ▸ hUg
-    have hU'el : IsElemAbelian 2 U' := isElemAbelian_map _ (isElemAbelian_of_le hVel hUV)
+    have hU'el : IsElemAbelian 2 U' := isElemAbelian_map _ (OddStandard.SmallF3.HarrisU33.S4A.pt_elem_of_le hVel hUV)
     have hU'2 : ∀ x ∈ U', x * x = 1 := fun x hx => by rw [← sq]; exact hU'el.2 x hx
     have hU'R : U' ⊓ R ≤ gmsV L T := fun x hx => hinv x (mem_inf.mp hx).2 (hU'2 x (mem_inf.mp hx).1)
     have hU'Rle : ¬ U' ≤ R := fun h1 => hUgV fun x hx => hU'R (mem_inf.mpr ⟨hx, h1 hx⟩)
-    obtain ⟨w, hwU', hwR⟩ := IsConcreteLE.not_le_iff_exists.mp hU'Rle
+    obtain ⟨w, hwU', hwR⟩ := not_le_iff_exists_mem_notMem.mp hU'Rle
     have hcard := hFr.card_le_two_mul h hf e hU'S hU'2
     have hinf : gmsV L T ⊓ U' = U' ⊓ R := by
       apply le_antisymm
@@ -180,15 +180,5 @@ theorem sq_mem_gmsA
     exact one_mem _
 
 end Push28Torus
-
-omit [Finite G] in
-theorem commutator_mem_of_sq_mem' {R A : Subgroup G} (hRA : ∀ r ∈ R, ∀ a ∈ A, r * a = a * r)
-    (hsq : ∀ x ∈ R, x * x ∈ A) {x y : G} (hx : x ∈ R) (hy : y ∈ R) :
-    x * y * x⁻¹ * y⁻¹ ∈ A := by
-  have e1 : x * y * x⁻¹ * y⁻¹ = (x * y * (x * y)) * (y⁻¹ * (x * x)⁻¹ * y) * (y * y)⁻¹ := by group
-  have h1 : y⁻¹ * (x * x)⁻¹ * y = (x * x)⁻¹ := by
-    rw [mul_assoc, ← hRA y hy _ (inv_mem (hsq x hx)), ← mul_assoc, inv_mul_cancel, one_mul]
-  rw [e1, h1]
-  exact mul_mem (mul_mem (hsq _ (mul_mem hx hy)) (inv_mem (hsq x hx))) (inv_mem (hsq y hy))
 
 end CFSG.ComponentClassification.GMS78

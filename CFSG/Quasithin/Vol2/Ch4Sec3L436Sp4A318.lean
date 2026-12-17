@@ -5,6 +5,7 @@ public import CFSG.Quasithin.Background.A3Structure318
 public import CFSG.LieType.Simplicity.Classical
 public import CFSG.Quasithin.Background.InternalSecTwo
 public import CFSG.Quasithin.Vol2.Ch4Sec3L436Sp4QZ
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
 
 public section
 
@@ -164,7 +165,7 @@ theorem exists_involution {y : G} (hy3 : y ^ 3 = 1)
   classical
   set V := v432 T M L with hV
   set Q₁ := sp4Q₁ K (H ⊓ M ⊓ K) (T ⊓ H ⊓ K) (v432 T M L) with hQ₁
-  have hVab : ∀ a ∈ V, ∀ b ∈ V, a * b = b * a := mul_comm_of_exp_two s.concl.V_sq
+  have hVab : ∀ a ∈ V, ∀ b ∈ V, a * b = b * a := sq_eq_one_comm s.concl.V_sq
   obtain ⟨v₀, hv₀V, hv₀Q⟩ : ∃ v₀ ∈ V, v₀ ∉ Q₁ := by
     by_contra hno
     push Not at hno

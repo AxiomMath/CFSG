@@ -52,7 +52,7 @@ theorem mem_sup_zpowers_iff {G : Type*} [Group G] {T : Subgroup G} {a : G}
       exact T.one_mem
     exact hle hg
   · rintro (hg | hg)
-    · exact mem_sup_left hg
+    · exact Subgroup.mem_sup_left hg
     · have := mul_mem_sup hg (mem_zpowers a)
       rwa [inv_mul_cancel_right] at this
 
@@ -63,7 +63,7 @@ theorem card_sup_zpowers {G : Type*} [Group G] [Finite G] {T : Subgroup G} {a : 
   have ha : a⁻¹ = a := inv_eq_of_mul_eq_one_right haa
   have hidx : T.relIndex (T ⊔ zpowers a) = 2 := by
     rw [relIndex_eq_two_iff]
-    refine ⟨a, mem_sup_right (mem_zpowers a), fun x hx => ?_⟩
+    refine ⟨a, Subgroup.mem_sup_right (mem_zpowers a), fun x hx => ?_⟩
     rcases (mem_sup_zpowers_iff haN ha2).mp hx with hxT | hxT
     · refine Or.inr ⟨hxT, fun h => haT ?_⟩
       have := T.mul_mem (T.inv_mem hxT) h
@@ -134,9 +134,9 @@ private theorem extFun_mem (e : ↥T ≃* ↥T') (a : G) (a' : G') (g : G) :
     extFun e a a' g ∈ T' ⊔ zpowers a' := by
   by_cases hg : g ∈ T
   · rw [extFun_of_mem e a a' hg]
-    exact mem_sup_left (extTotal_mem e g)
+    exact Subgroup.mem_sup_left (extTotal_mem e g)
   · rw [extFun_of_not_mem e a a' hg]
-    exact mul_mem (mem_sup_left (extTotal_mem e _)) (mem_sup_right (mem_zpowers a'))
+    exact mul_mem (Subgroup.mem_sup_left (extTotal_mem e _)) (Subgroup.mem_sup_right (mem_zpowers a'))
 
 private theorem extFun_symm_extFun (e : ↥T ≃* ↥T') {a : G} {a' : G'} (ha'T : a' ∉ T') {g : G}
     (hg : g ∈ T ∨ g * a⁻¹ ∈ T) : extFun e.symm a' a (extFun e a a' g) = g := by

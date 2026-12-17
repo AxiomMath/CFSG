@@ -2,6 +2,7 @@ module
 
 import Mathlib.FieldTheory.Finite.Extension
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.FinalTheorem
+import CFSG.Shared.ThirdParty.QiuzhenCFSG.BenderSuzuki.External.Huppert.XI.theorem_3_3
 
 namespace CFSG
 end CFSG
@@ -16,7 +17,7 @@ open BenderSuzuki.MatrixGroups
 public theorem CFSG.psl2Model_card (n : ℕ) (hn : 2 ≤ n) :
     Nat.card (PSL2Model n) = 2 ^ n * ((2 ^ n) ^ 2 - 1) := by
   simpa [PSL2Model] using
-    BenderSuzuki.lemma115_psl2Binary_card_formula n (by omega)
+    CFSG.BenderSuzuki.lemma114_psl2Binary_card_formula n (by omega)
 
 /-- The order of the concrete `Sz(2^(2n+1))` model used by the final theorem. -/
 public theorem CFSG.szModel_card (n : ℕ) (hn : 1 ≤ n) :
@@ -25,7 +26,7 @@ public theorem CFSG.szModel_card (n : ℕ) (hn : 1 ≤ n) :
         (2 ^ (2 * n + 1)) ^ 2 *
           (2 ^ (2 * n + 1) - 1) := by
   rw [szModel_eq_suzukiMatrixGroup]
-  exact BenderSuzuki.lemma115_suzukiMatrixGroup_card_formula n (by omega)
+  exact CFSG.BenderSuzuki.lemma114_suzukiMatrixGroup_card_formula n (by omega)
 
 /-- The order of the concrete `PSU(3, 2ⁿ)` model used by the final theorem. -/
 public theorem CFSG.psu3Model_card (n : ℕ) (hn : 2 ≤ n) :

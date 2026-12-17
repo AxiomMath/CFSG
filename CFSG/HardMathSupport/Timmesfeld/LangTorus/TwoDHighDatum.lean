@@ -30,10 +30,6 @@ abbrev SpanQuot (Ψ : Set (Fin τ.rank → ℤ)) : Type :=
 
 variable {M : Type*} [CommGroup M] {χ : Multiplicative (Fin τ.rank → ℤ) →* M}
 
-theorem iform_zero_right' (x : Fin τ.rank → ℤ) : iform x 0 = 0 := by
-  have h := iform_smul_right 0 x 0
-  rwa [zero_smul, zero_mul] at h
-
 theorem kernelRoots_spanChar (i : KernelComponent χ) :
     kernelRoots (spanChar (componentRoots χ i)) = componentRoots χ i := by
   set Ψ := componentRoots χ i with hΨ
@@ -59,7 +55,7 @@ theorem kernelRoots_spanChar (i : KernelComponent χ) :
       | mem m hm =>
         obtain ⟨β, hβ, rfl⟩ := hm
         exact horth β hβ
-      | one => exact iform_zero_right' γ
+      | one => exact LieType.Chevalley.iform_zero_right γ
       | mul m n _ _ hm hn => rw [toAdd_mul, iform_add_right, hm, hn, add_zero]
       | inv m _ hm =>
         rw [toAdd_inv, ← neg_one_smul ℤ (Multiplicative.toAdd m), iform_smul_right, hm,
@@ -181,7 +177,7 @@ theorem smul_comm_of_mem_closure (hG : IsGraphTwist Ψ δ) (hΨ : IsRootComponen
         (rootReflection β • x)
       rw [hG.invol β hβΨ] at h2
       rw [← h1, ← h2]
-      have hc := commute_rootReflection_of_iform_eq_zero hβr hδβ (hG.orth β hβΨ hfix)
+      have hc := LieType.Chevalley.rootReflection_commute hβr hδβ (hG.orth β hβΨ hfix)
       rw [← mul_smul, ← mul_smul, hc.eq]
   | one => simp
   | mul a b _ _ ha hb => rw [mul_smul, mul_smul, hb, ha]
@@ -298,7 +294,7 @@ theorem exists_twoD_core (hτ : τ = .D4 ∨ τ = .E6 ∨ τ = .E7 ∨ τ = .E8)
         rw [thetaOrbit_latticeRealExt hG hα, thetaOrbit_latticeRealExt hG (simpleRoots_subset hwα),
           Set.image_pair, smul_comm_of_mem_closure hG hΨ hiso hmaps hw]
       F := F
-      map_torusGroup := map_subgroupOf_adjointGroup hF torusGroup_le_adjointGroup
+      map_torusGroup := map_subgroupOf_adjointGroup hF LocalAnalysis.RankFourTheoremC.crossExc_torusGroup_le_adjointGroup
         (map_frobTwistGL_torusGroup r e hcT)
       map_rootSubgroup := fun α hα α' h => by
         have e' : α' = δ α := toReal_injective (h.symm.trans (hθv α))

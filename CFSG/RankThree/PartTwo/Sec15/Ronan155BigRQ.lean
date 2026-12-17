@@ -34,7 +34,7 @@ theorem step155RQKWBig_of (h152 : Item152Big A (lB A))
   exact le_normalizer_of_isPGroup_of_le_normalizer_big h h152 h153 hC.mem_k hKb
     (isPerfect_of_mem_scriptY4 hX4) (ne_bot_of_mem_scriptY4 hX4) hC.le_k
     ((CFSG.LieType.BorelTits.pCoreOf_isPGroup (r := 2) _).to_le inf_le_left) inf_le_right
-    (Late.le_normalizer_inf hXQ hXN)
+    (LocalAnalysis.SteinbergBV.ConstantRank.le_normalizer_inf hXQ hXN)
 
 theorem step155RQNWBig_of (h1444 : Item1444 A (lB A)) (h146 : Item146 A (lB A))
     (hbot : ∃ B, IsHyperplane A B ∧ lB A B = ⊥) (hK : Step155RQKWBig A c L) :

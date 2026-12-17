@@ -48,19 +48,19 @@ theorem sInt_all (h0 : ∀ s < 8, sIntRun0 (s * 4) 4 = true) (h1 : sIntRun 1 15 
     refine allN_blocks fun s hs => ?_
     have := h0 s hs
     unfold sIntRun0 at this
-    simp only [strictB_eq₀] at this
+    simp only [CFSG.KC.C690.gcSB] at this
     exact this
   · by_cases hlt : a < 16
     · have := h1
       unfold sIntRun at this
-      simp only [strictB_eq₀] at this
+      simp only [CFSG.KC.C690.gcSB] at this
       have h := allN_spec this (a - 1) (by omega)
       have e : 1 + (a - 1) = a := by omega
       rw [e] at h
       exact h
     · have := h2 (a / 16 - 1) (by omega)
       unfold sIntRun at this
-      simp only [strictB_eq₀] at this
+      simp only [CFSG.KC.C690.gcSB] at this
       have h := allN_spec this (a % 16) (Nat.mod_lt a (by norm_num))
       have e : 16 + (a / 16 - 1) * 16 + a % 16 = a := by omega
       rw [e] at h
@@ -82,7 +82,7 @@ theorem t2_all (h : ∀ s < 4, t2Run (s * 4) 4 = true) :
   loop_of_blocks (N := 4) (B := 4) (by decide +kernel) fun s hs => by
     have := h s hs
     unfold t2Run at this
-    simp only [strictB_eq₀] at this
+    simp only [CFSG.KC.C690.gcSB] at this
     exact this
 
 @[expose] noncomputable def t1L (p pi : ℕ) (L : List ℕ) : Bool :=
@@ -98,7 +98,7 @@ theorem t1_all (h : ∀ s < 2, t1Run (s * 16) 16 = true) :
   loop_of_blocks (N := 2) (B := 16) (by decide +kernel) fun s hs => by
     have := h s hs
     unfold t1Run at this
-    simp only [strictB_eq₀] at this
+    simp only [CFSG.KC.C690.gcSB] at this
     exact this
 
 @[expose] noncomputable def ka1L (L : List ℕ) : Bool := strictB (prodL 693 10 (mask 10) L) ka1K
@@ -124,7 +124,7 @@ theorem ka2_all (h : ∀ s < 16, ka2Run (s * 2) 2 = true) :
   loop_of_blocks (N := 16) (B := 2) (by decide +kernel) fun s hs => by
     have := h s hs
     unfold ka2Run at this
-    simp only [strictB_eq₀] at this
+    simp only [CFSG.KC.C690.gcSB] at this
     exact this
 
 @[expose] noncomputable def normRun (lo cnt : ℕ) : Bool :=

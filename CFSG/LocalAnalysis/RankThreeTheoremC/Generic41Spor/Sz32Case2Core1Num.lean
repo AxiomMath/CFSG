@@ -2,6 +2,7 @@ module
 
 public import Mathlib.Algebra.Group.Subgroup.Lattice
 import Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
 
 public section
 
@@ -32,21 +33,6 @@ theorem szh1n_mem_sup {P₁ P₂ : Subgroup Y}
       (fun v hv => ⟨1, P₁.one_mem, v, hv, (one_mul v).symm⟩)
   exact hle hc
 
-theorem szh1n_split {P₁ P₂ : Subgroup Y} (hdisj : P₁ ⊓ P₂ = ⊥)
-    {a a' b b' : Y} (ha : a ∈ P₁) (ha' : a' ∈ P₁) (hb : b ∈ P₂) (hb' : b' ∈ P₂)
-    (h : a * b = a' * b') : a = a' ∧ b = b' := by
-  have h1 : a'⁻¹ * a = b' * b⁻¹ := by
-    rw [inv_mul_eq_iff_eq_mul, ← mul_assoc, ← h, mul_inv_cancel_right]
-  have h₁ : a'⁻¹ * a ∈ P₁ := P₁.mul_mem (P₁.inv_mem ha') ha
-  have h₂ : a'⁻¹ * a ∈ P₂ := by
-    rw [h1]
-    exact P₂.mul_mem hb' (P₂.inv_mem hb)
-  have hmem : a'⁻¹ * a ∈ P₁ ⊓ P₂ := Subgroup.mem_inf.2 ⟨h₁, h₂⟩
-  rw [hdisj, Subgroup.mem_bot] at hmem
-  refine ⟨(inv_mul_eq_one.1 hmem).symm, ?_⟩
-  rw [hmem] at h1
-  exact (mul_inv_eq_one.1 h1.symm).symm
-
 theorem szh1n_pow_five {u : Y} (h25 : u ^ 25 = 1) {m : ℤ} (hm : u ^ m = 1)
     (h : ¬ (25 : ℤ) ∣ m) : u ^ 5 = 1 := by
   have hd25 : orderOf u ∣ 25 := orderOf_dvd_of_pow_eq_one h25
@@ -74,7 +60,7 @@ theorem szh1_num_final {P₁ P₂ : Subgroup Y} {y c : Y}
     rw [← hn₁ u₁ hu₁, ← hn₂ u₂ hu₂]
     simp only [mul_assoc, inv_mul_cancel_left]
   rw [hconj, hcm.mul_zpow] at hyc
-  obtain ⟨e₁, e₂⟩ := szh1n_split hdisj (P₁.zpow_mem hu₁ n₁) (P₁.zpow_mem hu₁ ν)
+  obtain ⟨e₁, e₂⟩ := eq_of_mul_eq_of_inf_eq_bot hdisj (P₁.zpow_mem hu₁ n₁) (P₁.zpow_mem hu₁ ν)
     (P₂.zpow_mem hu₂ n₂) (P₂.zpow_mem hu₂ ν) hyc
   have f₁ : u₁ ^ (n₁ - ν) = 1 := by rw [zpow_sub, e₁, mul_inv_cancel]
   have f₂ : u₂ ^ (n₂ - ν) = 1 := by rw [zpow_sub, e₂, mul_inv_cancel]

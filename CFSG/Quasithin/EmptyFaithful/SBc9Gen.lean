@@ -4,6 +4,7 @@ public import CFSG.Quasithin.EmptyFaithful.SBc9AvgCocycle
 public import CFSG.Quasithin.EmptyFaithful.SBc9AvgCoinv
 public import CFSG.Quasithin.EmptyFaithful.SBc7Hyp
 public import CFSG.Quasithin.EmptyFaithful.SBd5Perf
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -204,7 +205,7 @@ theorem blockU_le_Yp_of_cover (c : Ctx15331 T Mc M V₁ V₂ Yp I L t) (hshort :
     intro p hp r hr
     have hpI : p ∈ M ⊓ I := ⟨hp.1, hLI hp.2⟩
     exact (Subgroup.mem_normalizer_iff.mp
-      (SBd5.mem_normalizer_commutator_of (hLQ hp.2) (hMIYp hpI)) r).mp hr
+      (mem_normalizer_commutator_of_mem (hLQ hp.2) (hMIYp hpI)) r).mp hr
   have hQPR : ⁅blockU L, M ⊓ L⁆ ≤ ⁅blockU L, Yp⁆ := by
     rw [Subgroup.commutator_le]
     intro q hq p hp

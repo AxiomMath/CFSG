@@ -5,6 +5,8 @@ public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenH154E3MixedSL8RA3
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenH154E3MixedSL8RA3BAABD
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenH154E3MixedSL8RA3BAABEA
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenH154H5JP
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.GroupTheory.ElemAbelianClosure_2
 
 public section
 
@@ -76,7 +78,7 @@ theorem s16h_sl28_seven_of_C_TZ_eq_normalizer
   have hbNormTB : b ∈ Subgroup.normalizer ((TB : Subgroup (MulAut Vt)) : Set (MulAut Vt)) :=
     hleTB hbCentTB
   have hbNormSup : b ∈ Subgroup.normalizer ((TA ⊔ TB : Subgroup (MulAut Vt)) : Set (MulAut Vt)) :=
-    s16h_normalizer_inf_le_normalizer_join (A := TA) (B := TB)
+    normalizer_inf_le_sup (A := TA) (B := TB)
       (Subgroup.mem_inf.mpr ⟨hbNormTA, hbNormTB⟩)
   have hb'CentTA : b' ∈ Subgroup.centralizer ((TA : Subgroup (MulAut Vt)) : Set (MulAut Vt)) :=
     Subgroup.centralizer_le (by intro z hz; exact hTA_syl.le hz) (hBcentLb hb'B)
@@ -86,7 +88,7 @@ theorem s16h_sl28_seven_of_C_TZ_eq_normalizer
   have hb'NormTA : b' ∈ Subgroup.normalizer ((TA : Subgroup (MulAut Vt)) : Set (MulAut Vt)) :=
     hleTA hb'CentTA
   have hb'NormSup : b' ∈ Subgroup.normalizer ((TA ⊔ TB : Subgroup (MulAut Vt)) : Set (MulAut Vt)) :=
-    s16h_normalizer_inf_le_normalizer_join (A := TA) (B := TB)
+    normalizer_inf_le_sup (A := TA) (B := TB)
       (Subgroup.mem_inf.mpr ⟨hb'NormTA, hb'NormTB⟩)
   have hbcomm : Commute b b' :=
     ((Subgroup.mem_centralizer_iff.mp (hLbCentB hbLb)) b' hb'B).symm
@@ -98,7 +100,7 @@ theorem s16h_sl28_seven_of_C_TZ_eq_normalizer
       rw [Subgroup.mem_center_iff]
       intro y
       exact Subtype.ext_iff.mpr (((Subgroup.mem_centralizer_iff.mp (hLbCentB y.2)) w hw.2).symm)
-    rw [s16h_sl28_center_eq_bot_of_isSLn_two (X := ↥Lb) (by norm_num) hLbSL] at hwcent
+    rw [S23_9_AdjData.center_eq_bot_of_isSLn_two (X := ↥Lb) (by norm_num) hLbSL] at hwcent
     exact Subtype.ext_iff.mp (Subgroup.mem_bot.mp hwcent)
   have hdisj : Subgroup.zpowers b ⊓ Subgroup.zpowers b' = ⊥ := by
     apply le_bot_iff.mp

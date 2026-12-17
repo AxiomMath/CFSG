@@ -7,6 +7,11 @@ public import CFSG.GH74.GLS.IVK.Proofs2.OddTools
 public import CFSG.GH74.GLS.IVK.Proofs2.Pgl2Three
 public import CFSG.GH74.GLS.IVK.Proofs2.Sec3S4
 public import CFSG.GH74.GLS.IVK.Prod.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.GroupTheory.Index
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.GroupTheory.IndexNormal
+import CFSG.Shared.ThirdParty.QiuzhenCFSG.GorensteinWalter.PGL2DihedralSylow
 
 public section
 
@@ -16,22 +21,6 @@ open scoped commutatorElement Pointwise
 namespace CFSG.GH74.GLS.IVK.Proofs2
 
 section Sec3Fac
-
-theorem commutator_mem_of_index_two {G : Type*} [Group G] {N : Subgroup G} (hN : N.index = 2)
-    (g h : G) : ⁅g, h⁆ ∈ N := by
-  have key : ∀ a b : G, a * b ∈ N ↔ (a ∈ N ↔ b ∈ N) := fun a b =>
-    Subgroup.mul_mem_iff_of_index_two hN
-  show g * h * g⁻¹ * h⁻¹ ∈ N
-  rw [key, key, key]
-  simp only [inv_mem_iff]
-  tauto
-
-theorem commutator_le_of_index_two {G : Type*} [Group G] {N : Subgroup G} (hN : N.index = 2) :
-    commutator G ≤ N := by
-  have : N.Normal := Subgroup.normal_of_index_eq_two hN
-  rw [commutator_def, Subgroup.commutator_le]
-  intro g _ h _
-  exact commutator_mem_of_index_two hN g h
 
 variable {H : Type} [Group H] [Finite H] {K₁ K₂ : Subgroup H} {F₁ F₂ : Type} [Field F₁] [Field F₂]
 
@@ -187,7 +176,7 @@ theorem QuotData.imK_eq_commutator (hF : IsOddPrimePower (Nat.card F₁)) (hq3 :
     pgl2_commutator_eq_psl2_range_of_card_gt_three F₁ hF hq3
   have hcidx : (commutator (PGL2 F₁)).index = 2 := by
     rw [hcomm]; exact pgl2_psl2Range_index_eq_two F₁ hF
-  have hle : commutator (PGL2 F₁) ≤ Q.imK hK := commutator_le_of_index_two hidx
+  have hle : commutator (PGL2 F₁) ≤ Q.imK hK := Wreathed.BrauerWong.commutator_le_of_index_two hidx
   symm
   apply Subgroup.eq_of_le_of_card_ge hle
   have h3 : Nat.card (Q.imK hK) * (Q.imK hK).index = Nat.card (PGL2 F₁) :=
@@ -302,20 +291,6 @@ theorem w_comm_z (h : ProdSL2 H K₁ K₂ F₁ F₂) {z w : H} (hz : z ∈ K₁ 
   have h2 := (h.inter_cases hz hz1 _ hmem).resolve_left hne
   calc w * z = (w * z * w⁻¹) * w := by group
     _ = z * w := by rw [h2]
-
-omit [Finite H] in
-theorem odd_card_left (h : ProdSL2 H K₁ K₂ F₁ F₂) [Finite F₁] {z : H} (hz : z ∈ K₁ ⊓ K₂)
-    (hz1 : z ≠ 1) : Odd (Nat.card F₁) := by
-  have hF : ringChar F₁ ≠ 2 := by
-    intro hc
-    apply (h.z_data₁ hz hz1).1
-    have := CharP.cast_eq_zero F₁ (ringChar F₁)
-    rw [hc] at this
-    exact_mod_cast this
-  have : Fintype F₁ := Fintype.ofFinite F₁
-  have h2 := FiniteField.odd_card_of_char_ne_two hF
-  rw [Nat.card_eq_fintype_card]
-  exact Nat.odd_iff.mpr h2
 
 end Facts
 
@@ -442,7 +417,7 @@ theorem QuotData.exists_twist (hF : IsOddPrimePower (Nat.card F₁)) (hq3 : 3 < 
     rw [h1]
     exact (Q.imK hK₁A).one_mem
   have hαo : orderOf α = 2 := orderOf_eq_prime (by rw [pow_two]; exact hα2) hα1
-  have hodd : Odd (Nat.card F₁) := odd_card_left h hz hz1
+  have hodd : Odd (Nat.card F₁) := Lemma31g.odd_card_fst h hz hz1
   obtain ⟨x, hx4, hαx⟩ := ivk_1_13 F₁ hodd hq3 ↥K₁ h.iso₁.some α hαo
   refine ⟨x, x.2, ?_, ?_⟩
   · have hx4' : (x : H) * x * ((x : H) * x) = 1 := by
@@ -473,7 +448,7 @@ theorem QuotData.exists_twist_three {z w : H} (hz : z ∈ K₁ ⊓ K₂) (hz1 : 
   have hfw2 : Q.f w * Q.f w = 1 := by
     rw [← Q.f_mul hwA hwA, hw2, Q.f_one]
   have hzz : z * z = 1 :=
-    CFSG.GH74.GLS.IVK.Proofs2.mul_self_eq_one_of_orderOf_eq_two (h.inter_eq hz hz1).2
+    mul_self_of_orderOf_eq_two (h.inter_eq hz hz1).2
   have hker : ∀ a ∈ K₁, Q.f a = 1 → a = 1 ∨ a = z := by
     intro a ha hfa
     exact h.inter_cases hz hz1 a ⟨ha, (Q.f_eq_one_iff (hK₁A ha)).mp hfa⟩
@@ -559,53 +534,6 @@ theorem QuotData.exists_twist_three {z w : H} (hz : z ∈ K₁ ⊓ K₂) (hz1 : 
 end FactorMain
 
 
-theorem commute_of_forall_sq' {G : Type*} [Group G] (H : Subgroup G) (hH : ∀ h ∈ H, h * h = 1)
-    {a b : G} (ha : a ∈ H) (hb : b ∈ H) : a * b = b * a := by
-  have hinv : ∀ h ∈ H, h⁻¹ = h := fun h hh => inv_eq_of_mul_eq_one_right (hH h hh)
-  calc a * b = (a * b)⁻¹ := (hinv _ (H.mul_mem ha hb)).symm
-    _ = b⁻¹ * a⁻¹ := mul_inv_rev a b
-    _ = b * a := by rw [hinv b hb, hinv a ha]
-
-theorem pgl2_card_le_four_of_sq'
-    {F : Type} [Field F] [Finite F] (hK : IsOddPrimePower (Nat.card F))
-    (E : Subgroup (PGL2 F)) (hE : ∀ e ∈ E, e * e = 1) : Nat.card E ≤ 4 := by
-  by_contra hlt
-  push Not at hlt
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have hP : IsPGroup 2 E := fun x => ⟨1, by rw [pow_one, pow_two]; exact Subtype.ext (hE x x.2)⟩
-  obtain ⟨k, hk⟩ := (IsPGroup.iff_card).mp hP
-  have h4 : 2 ^ 2 ∣ Nat.card E := by
-    rw [hk]
-    apply Nat.pow_dvd_pow
-    by_contra hk2
-    push Not at hk2
-    interval_cases k <;> simp_all
-  obtain ⟨V, hV⟩ := Sylow.exists_subgroup_card_pow_prime 2 h4
-  set V' : Subgroup (PGL2 F) := V.map E.subtype with hV'
-  have hV'card : Nat.card V' = 4 := by
-    rw [hV', Subgroup.card_map_of_injective E.subtype_injective, hV]
-    norm_num
-  have hV'E : V' ≤ E := by
-    rintro _ ⟨x, -, rfl⟩
-    exact x.2
-  have hV'K : IsKleinFour V' := by
-    have : Nontrivial V' := by
-      rw [← Finite.one_lt_card_iff_nontrivial, hV'card]
-      norm_num
-    refine ⟨hV'card, (Monoid.exponent_eq_prime_iff Nat.prime_two).mpr fun g hg => ?_⟩
-    apply orderOf_eq_prime
-    · rw [pow_two]
-      exact Subtype.ext (hE g (hV'E g.2))
-    · exact hg
-  have hEC : E ≤ centralizer (V' : Set (PGL2 F)) := by
-    intro x hx
-    rw [mem_centralizer_iff]
-    intro v hv
-    exact commute_of_forall_sq' E hE (hV'E hv) hx
-  rw [pgl2_kleinFour_centralizer_eq_self F hK V' hV'K] at hEC
-  have := Subgroup.card_le_of_le hEC
-  omega
-
 section Rank
 
 variable {A : Subgroup H} (Q : QuotData K₂ A F₁) (h : ProdSL2 H K₁ K₂ F₁ F₂) [Finite F₁]
@@ -619,7 +547,7 @@ theorem QuotData.card_le_eight
   have hEA : E ≤ A := hE.trans (sup_le hK₁A hK₂A)
   set ψ : ↥E →* PGL2 F₁ := Q.ρ.comp (Subgroup.inclusion hEA) with hψ
   have hrange : Nat.card ψ.range ≤ 4 := by
-    apply pgl2_card_le_four_of_sq' hF ψ.range
+    apply Quasithin.Background.Harris.CaseClassificationAndDescent.card_elemTwo_pgl2_le_four hF ψ.range
     rintro _ ⟨a, rfl⟩
     rw [← map_mul]
     have : a * a = 1 := Subtype.ext (hsq a a.2)

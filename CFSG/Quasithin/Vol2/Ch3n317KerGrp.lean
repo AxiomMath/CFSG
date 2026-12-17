@@ -1,6 +1,13 @@
 module
 
 public import CFSG.Quasithin.Vol2.Ch3n317A5
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.GroupTheory.GroupAction.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.GroupTheory.ElementaryAbelianTransport_2
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Lattice_2
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Pointwise
 
 public section
 
@@ -13,16 +20,6 @@ open CFSG.Open CFSG.QuasithinUnique CFSG.LieType.BorelTits
 variable {G : Type} [Group G] [Finite G]
 
 section Count
-
-omit [Finite G] in
-theorem mem_centralizer_sup {X Y : Subgroup G} {x : G}
-    (hX : x ∈ Subgroup.centralizer (X : Set G)) (hY : x ∈ Subgroup.centralizer (Y : Set G)) :
-    x ∈ Subgroup.centralizer ((X ⊔ Y : Subgroup G) : Set G) := by
-  have h1 : X ≤ Subgroup.centralizer ((Subgroup.zpowers x : Subgroup G) : Set G) :=
-    Subgroup.le_centralizer_iff.mp (Subgroup.zpowers_le.mpr hX)
-  have h2 : Y ≤ Subgroup.centralizer ((Subgroup.zpowers x : Subgroup G) : Set G) :=
-    Subgroup.le_centralizer_iff.mp (Subgroup.zpowers_le.mpr hY)
-  exact Subgroup.zpowers_le.mp (Subgroup.le_centralizer_iff.mpr (sup_le h1 h2))
 
 theorem relIndex_eq_of_le_sup {W V C : Subgroup G} (hVW : V ≤ W) (hCW : C ≤ W)
     (hW : ∀ a ∈ W, ∀ b ∈ W, a * b = b * a) (h : W ≤ C ⊔ V) :
@@ -148,7 +145,7 @@ theorem alpha_facts (hV : IsElemAbelian 2 V) (hVR : V ≤ R)
       IsMaxElemAbelian Q ((A ⊓ Subgroup.centralizer (V : Set G)) ⊔ V) := by
     intro A hA
     have hEe : IsElemAbelian 2 ((A ⊓ Subgroup.centralizer (V : Set G)) ⊔ V) :=
-      B2F.isElemAbelian_sup_of_commute (B2F.isElemAbelian_mono inf_le_left hA.2.1) hV
+      B2F.isElemAbelian_sup_of_commute (Fan86.Sigma3.elem_mono inf_le_left hA.2.1) hV
         fun a ha v hv => (Subgroup.mem_centralizer_iff.1 ha.2 v hv).symm
     have hEQ : (A ⊓ Subgroup.centralizer (V : Set G)) ⊔ V ≤ Q :=
       sup_le (le_inf (inf_le_left.trans hA.1) inf_le_right) hVQ
@@ -169,20 +166,6 @@ theorem alpha_facts (hV : IsElemAbelian 2 V) (hVR : V ≤ R)
 
 end Alpha
 
-omit [Finite G] in
-theorem exists_pow_eq_mul {N : Subgroup G} {i t : G} (hi : i ∈ N)
-    (ht : t ∈ Subgroup.normalizer (N : Set G)) : ∀ n : ℕ, ∃ j ∈ N, (i * t) ^ n = j * t ^ n := by
-  intro n
-  induction n with
-  | zero => exact ⟨1, N.one_mem, by simp⟩
-  | succ n ih =>
-    obtain ⟨j, hj, hjn⟩ := ih
-    have htn : t ^ n ∈ Subgroup.normalizer (N : Set G) := Subgroup.pow_mem _ ht n
-    refine ⟨j * (t ^ n * i * (t ^ n)⁻¹), N.mul_mem hj
-      ((Subgroup.mem_normalizer_iff.mp htn i).mp hi), ?_⟩
-    rw [pow_succ, hjn, pow_succ]
-    group
-
 section Main
 
 variable {H T M₂ V : Subgroup G}
@@ -191,7 +174,7 @@ theorem exists_mul_twoResidual (hmin : MinParabolic H T M₂) {h : G} (hh : h �
     ∃ k ∈ twoResidual H, ∃ t ∈ T, h = k * t := by
   have hsup := sup_twoResidual_eq hmin.isSylow
   rw [← hsup, sup_comm] at hh
-  exact Ch3n317A5.exists_mul_of_mem_sup_of_le_normalizer
+  exact SBd8.mem_sup_of_le_normalizer
     (hmin.isSylow.1.trans (le_normalizer_twoResidual H)) hh
 
 theorem pCoreOf_le_baum_of_facts (hmin : MinParabolic H T M₂) (hV : IsTwoReducedIn H V)
@@ -220,7 +203,7 @@ theorem pCoreOf_le_baum_of_facts (hmin : MinParabolic H T M₂) (hV : IsTwoReduc
   have hHV : ¬ H ≤ C := fun h => hJ ((B6.thompsonJ_le T).trans (hTH.trans h))
   have hQ : T ⊓ C = pCoreOf 2 H := hmin.inf_centralizer_eq_pCoreOf hV hHV
   have hVT : V ≤ T :=
-    (A4.le_pCoreOf_of_isTwoReducedIn hV).trans (pCoreOf_two_le_of_isSylowTwoOf hmin.isSylow)
+    (A4.le_pCoreOf_of_isTwoReducedIn hV).trans (F53Push.pCoreOf_le_of_sylow hmin.isSylow)
   have hJT : J ≤ T := B6.thompsonJ_le T
   have hJH : J ≤ H := hJT.trans hTH
   have hTJ : T ≤ Subgroup.normalizer (J : Set G) :=
@@ -228,7 +211,7 @@ theorem pCoreOf_le_baum_of_facts (hmin : MinParabolic H T M₂) (hV : IsTwoReduc
   obtain ⟨hVα, hEα, hαA⟩ := alpha_facts hVe hVT hcard
   set α := omegaOneCenterOf (thompsonJ (T ⊓ C)) with hαdef
   set E := omegaOneCenterOf J with hEdef
-  have hαe : IsElemAbelian 2 α := B2F.isElemAbelian_omegaOneCenterOf _
+  have hαe : IsElemAbelian 2 α := RankThree.PartTwo.Sec15.SimsBaumann.sbred_isElemAbelian _
   have hHα : H ≤ Subgroup.normalizer (α : Set G) := by
     intro h hh
     have hhQ : h ∈ Subgroup.normalizer ((T ⊓ C : Subgroup G) : Set G) := by
@@ -239,9 +222,9 @@ theorem pCoreOf_le_baum_of_facts (hmin : MinParabolic H T M₂) (hV : IsTwoReduc
       (fun φ X => by rw [omegaOneCenterOf_map_mulEquiv, thompsonJ_map_mulEquiv]) (T ⊓ C) hhQ
   have hαA' : ∀ A, IsMaxElemAbelian T A → ∀ x ∈ α, ∀ a ∈ A, x * a * x⁻¹ * a⁻¹ ∈ V := by
     intro A hA x hx a ha
-    obtain ⟨c, hc, v, hv, rfl⟩ := Ch3n317A5.exists_mul_of_mem_sup (A := A ⊓ C) (B := V)
+    obtain ⟨c, hc, v, hv, rfl⟩ := HardMathSupport.Solomon.Coordinator.i224_mem_sup_of_comm (V := A ⊓ C) (R := V)
       (fun c hc v hv => (Subgroup.mem_centralizer_iff.mp hc.2 v hv).symm) (hαA A hA hx)
-    have hca : c * a = a * c := B2F.isElemAbelian_comm hA.2.1 hc.1 ha
+    have hca : c * a = a * c := LocalAnalysis.RankThreeTheoremC.parity_comm hA.2.1 hc.1 ha
     have haN : a ∈ Subgroup.normalizer (V : Set G) := hTN (hA.1 ha)
     have hy : v * (a * v⁻¹ * a⁻¹) ∈ V :=
       V.mul_mem hv ((Subgroup.mem_normalizer_iff.mp haN _).mp (V.inv_mem hv))
@@ -312,7 +295,7 @@ theorem pCoreOf_le_baum_of_facts (hmin : MinParabolic H T M₂) (hV : IsTwoReduc
         exact hJI₀ _ (H.mul_mem hg hh)
       exact hle (B6.mem_conjSub.mpr (by simpa [mul_assoc] using hx))
     intro g hg
-    exact B6.mem_normalizer_of_forall_mem (key g hg) fun x hx => by
+    exact r5e_mem_normalizer_of_conj (key g hg) fun x hx => by
       have := key g⁻¹ (H.inv_mem hg) x hx
       simpa using this
   have hsupH : I₀ ⊔ T = H := by
@@ -326,12 +309,12 @@ theorem pCoreOf_le_baum_of_facts (hmin : MinParabolic H T M₂) (hV : IsTwoReduc
       rwa [B6.conjSub_one] at this
     have hJO : J ≤ pCoreOf 2 H :=
       hmin.le_pCoreOf_of_isPGroup_of_le_kerIn (hT2.to_le hJT) (hJI.trans hker)
-    exact hJ (hJO.trans (MinParabolic.pCoreOf_le_centralizer hV))
+    exact hJ (hJO.trans (A4.pCoreOf_le_centralizer_of_isTwoReducedIn hV))
   have hKI₀ : K ≤ I₀ := by
     refine twoResidual_le_of_isTwoQuotient hI₀H hHI₀ fun y hy => ?_
     rw [← hsupH] at hy
     obtain ⟨i, hi, t, ht, rfl⟩ :=
-      Ch3n317A5.exists_mul_of_mem_sup_of_le_normalizer (hTH.trans hHI₀) hy
+      SBd8.mem_sup_of_le_normalizer (hTH.trans hHI₀) hy
     obtain ⟨n, hn⟩ := hT2 ⟨t, ht⟩
     have htn : t ^ 2 ^ n = 1 := by
       have := congrArg Subtype.val hn
@@ -344,7 +327,7 @@ theorem pCoreOf_le_baum_of_facts (hmin : MinParabolic H T M₂) (hV : IsTwoReduc
   set W := E ⊔ V with hWdef
   have hWα : W ≤ α := sup_le hEα hVα
   have hWcomm : ∀ a ∈ W, ∀ b ∈ W, a * b = b * a := fun a ha b hb =>
-    B2F.isElemAbelian_comm hαe (hWα ha) (hWα hb)
+    LocalAnalysis.RankThreeTheoremC.parity_comm hαe (hWα ha) (hWα hb)
   have hWI₀ : ∀ w ∈ W, ∀ i ∈ I₀, i * w * i⁻¹ ∈ W := by
     intro w hw i hi
     have hv := hαI₀ w (hWα hw) i hi
@@ -355,13 +338,13 @@ theorem pCoreOf_le_baum_of_facts (hmin : MinParabolic H T M₂) (hV : IsTwoReduc
   have hkH : k ∈ H := hKH hk
   have hEJ : E ≤ Subgroup.centralizer (J : Set G) := by
     rw [hEdef, ← (omegaOne_centralizer_thompsonJ T).1]
-    exact (B2F.omegaOneOf_le _).trans inf_le_right
+    exact (omegaOneOf_le _).trans inf_le_right
   have h₁ : W ≤ (W ⊓ Subgroup.centralizer (J : Set G)) ⊔ V :=
     sup_le (le_sup_of_le_left (le_inf le_sup_left hEJ)) le_sup_right
   have h₂ : W ≤ (W ⊓ Subgroup.centralizer (B6.conjSub k J : Set G)) ⊔ V := by
     intro w hw
     have hw' : k⁻¹ * w * k⁻¹⁻¹ ∈ W := hWI₀ w hw _ (I₀.inv_mem hkI₀)
-    obtain ⟨e, he, v, hv, hev⟩ := Ch3n317A5.exists_mul_of_mem_sup (A := E) (B := V)
+    obtain ⟨e, he, v, hv, hev⟩ := HardMathSupport.Solomon.Coordinator.i224_mem_sup_of_comm (V := E) (R := V)
       (fun a ha b hb => hWcomm a (Subgroup.mem_sup_left ha) b (Subgroup.mem_sup_right hb)) hw'
     have hw2 : w = (k * e * k⁻¹) * (k * v * k⁻¹) := by
       have : w = k * (k⁻¹ * w * k⁻¹⁻¹) * k⁻¹ := by group
@@ -405,7 +388,7 @@ theorem pCoreOf_le_baum_of_facts (hmin : MinParabolic H T M₂) (hV : IsTwoReduc
       have h1 : convI hVe (y⁻¹ * ⟨k', hk'N⟩) = 1 := by rw [map_mul, map_inv, hy, inv_mul_cancel]
       exact (convI_eq_one_iff hVe _).mp h1
     have hcH : c ∈ H := H.mul_mem (H.inv_mem (hYH hyY)) (hKH hk')
-    obtain ⟨a, b, hcab, ha, hb, ⟨n, han⟩, hbo⟩ := B2F.exists_two_part_odd_part c
+    obtain ⟨a, b, hcab, ha, hb, ⟨n, han⟩, hbo⟩ := exists_two_part_odd_part c
     have hzc : Subgroup.zpowers c ≤ H ⊓ C := Subgroup.zpowers_le.mpr ⟨hcH, hcC⟩
     have hbZ : b ∈ Z := by
       refine Subgroup.subset_closure ⟨⟨?_, (hzc hb).2⟩, hbo⟩
@@ -414,7 +397,7 @@ theorem pCoreOf_le_baum_of_facts (hmin : MinParabolic H T M₂) (hV : IsTwoReduc
       have h1 : Subgroup.zpowers a ≤ kerIn M₂ H :=
         (Subgroup.zpowers_le.mpr (hzc ha)).trans (hmin.inf_centralizer_le_kerIn hV hHV)
       have h2 := hmin.le_pCoreOf_of_isPGroup_of_le_kerIn (B2F.isPGroup_zpowers han) h1
-      exact pCoreOf_two_le_of_isSylowTwoOf hmin.isSylow (h2 (Subgroup.mem_zpowers a))
+      exact F53Push.pCoreOf_le_of_sylow hmin.isSylow (h2 (Subgroup.mem_zpowers a))
     refine ⟨(y : G) * b, Y₁.mul_mem (Subgroup.mem_sup_left hyY) (Subgroup.mem_sup_right hbZ),
       a, haT, ?_⟩
     rw [mul_assoc, ← hcab, hc, mul_inv_cancel_left]
@@ -431,12 +414,12 @@ theorem pCoreOf_le_baum_of_facts (hmin : MinParabolic H T M₂) (hV : IsTwoReduc
       ((le_normalizer_twoResidual H).trans (normalizer_le_normalizer_pCoreOf 2 K))
       (pCoreOf_isPGroup 2 K)
   intro o ho
-  have hoT : o ∈ T := pCoreOf_two_le_of_isSylowTwoOf hmin.isSylow (hOK ho)
-  have hoC : o ∈ C := MinParabolic.pCoreOf_le_centralizer hV (hOK ho)
+  have hoT : o ∈ T := F53Push.pCoreOf_le_of_sylow hmin.isSylow (hOK ho)
+  have hoC : o ∈ C := A4.pCoreOf_le_centralizer_of_isTwoReducedIn hV (hOK ho)
   have hoY₁ : o ∈ Y₁ := hKY₁ (pCoreOf_le 2 K ho)
   refine ⟨hoT, Subgroup.mem_centralizer_iff.mpr fun e he => ?_⟩
-  obtain ⟨u, hu, v, hv, rfl⟩ := Ch3n317A5.exists_mul_of_mem_sup
-    (A := W ⊓ Subgroup.centralizer (Y : Set G)) (B := V)
+  obtain ⟨u, hu, v, hv, rfl⟩ := HardMathSupport.Solomon.Coordinator.i224_mem_sup_of_comm
+    (V := W ⊓ Subgroup.centralizer (Y : Set G)) (R := V)
     (fun a ha b hb => hWcomm a ha.1 b (Subgroup.mem_sup_right hb))
     (hWY (Subgroup.mem_sup_left he))
   have huo : o ∈ Subgroup.centralizer ({u} : Set G) := by

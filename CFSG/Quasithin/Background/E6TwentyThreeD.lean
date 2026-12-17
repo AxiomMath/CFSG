@@ -118,7 +118,7 @@ theorem exists_pow_mul_inv_mem_of_alt3 {B : Subgroup G} (hB3 : IsAltType B 3) {c
     apply hcQ
     have : (⟨c, hcB⟩ : ↥B) ∈ α.ker := h
     rw [hαk] at this
-    exact CFSG.Quasithin.C2Six.mem_pCore_two_iff.mp this
+    exact H13.KGFFZ.mem_pCore_iff'.mp this
   have hog : orderOf g = 3 := by
     have hdvd : orderOf g ∣ 3 := by
       have := orderOf_dvd_natCard g
@@ -136,7 +136,7 @@ theorem exists_pow_mul_inv_mem_of_alt3 {B : Subgroup G} (hB3 : IsAltType B 3) {c
   have hker : (⟨b, hb⟩ : ↥B) * (⟨c, hcB⟩ ^ k)⁻¹ ∈ α.ker := by
     rw [MonoidHom.mem_ker, map_mul, map_inv, map_pow, ← hg, hkb, mul_inv_cancel]
   rw [hαk] at hker
-  have := CFSG.Quasithin.C2Six.mem_pCore_two_iff.mp hker
+  have := H13.KGFFZ.mem_pCore_iff'.mp hker
   simpa [blockQ] using this
 
 variable [Finite G]
@@ -146,7 +146,7 @@ theorem centralizes_blockU {B : Subgroup G} {x : G} (hB : IsShort2 B)
     (hU' : ∀ u ∈ blockU B, x * u * x⁻¹ * u⁻¹ ∈ blockZ B) :
     ∀ u ∈ blockU B, x * u * x⁻¹ = u := by
   have hUab : ∀ u ∈ blockU B, ∀ v ∈ blockU B, u * v = v * u := fun u hu v hv =>
-    C1.blockU_comm hB u hu v (C1.blockU_le_blockQ hB hv)
+    C1.blockU_comm hB u hu v (H13.Ch4.G2Ru.blockU_le_blockQ hB hv)
   have hsub : blockU B ≤ Subgroup.centralizer ({x} : Set G) := by
     rw [← C1.commutator_blockU hB, Subgroup.commutator_le]
     intro u hu b hb
@@ -195,7 +195,7 @@ theorem centralizes_of_trivial {B : Subgroup G} {x : G} (hB : IsShort2 B) (hx3 :
     have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
     exact CFSG.LieType.BorelTits.pCoreOf_isPGroup 2 B
   have hmem : ∀ b ∈ B, x * b * x⁻¹ * b⁻¹ ∈ blockU B := by
-    refine mem_of_cocycle hB.1 hQ2 (C1.blockU_le_blockQ hB) ?_ ?_
+    refine mem_of_cocycle hB.1 hQ2 (H13.Ch4.G2Ru.blockU_le_blockQ hB) ?_ ?_
       (fun b => x * b * x⁻¹ * b⁻¹) hB' ?_
     · constructor
       intro n hn a
@@ -219,7 +219,7 @@ theorem mul_inv_mem_blockZ_of_card {B E : Subgroup G} {x : G} (hB : IsShort2 B)
     ∀ u ∈ blockU B, x * u * x⁻¹ * u⁻¹ ∈ blockZ B := by
   classical
   have hUab : ∀ u ∈ blockU B, ∀ v ∈ blockU B, u * v = v * u := fun u hu v hv =>
-    C1.blockU_comm hB u hu v (C1.blockU_le_blockQ hB hv)
+    C1.blockU_comm hB u hu v (H13.Ch4.G2Ru.blockU_le_blockQ hB hv)
   have hxU : x ∈ Subgroup.normalizer (blockU B : Set G) := C1.mem_normalizer_blockU hxB
   have hxZ : x ∈ Subgroup.normalizer (blockZ B : Set G) := C1.mem_normalizer_blockZ hxB
   have hcU : ∀ u ∈ blockU B, x * u * x⁻¹ ∈ blockU B := fun u hu =>

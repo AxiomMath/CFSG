@@ -199,10 +199,10 @@ theorem PartnerPatternBPair.of_toral_normal_of_exclusion_strong (hm : 4 ≤ m)
           omega
         rcases hlt' with h | h
         · exact (hjc (jj a) (jj b) h).conjSub y
-        · exact commutes_symm ((hjc (jj b) (jj a) h).conjSub y)
+        · exact Generic.Commutes.symm ((hjc (jj b) (jj a) h).conjSub y)
       pair := fun a b h => by
         obtain ⟨W, hW⟩ := hjp (jj a) (jj b) h (by have := b.isLt; show b.val + 1 < m; omega)
-        exact ⟨_, ModelFacts.linearBlockStandardPair_map_conj hW y⟩ }
+        exact ⟨_, StandardType.ggLinearBlockPair_map_conj hW y⟩ }
   have hfixed_of_ne : ∀ a : Fin (m - 1), jj a ≠ p₀ → Commutes β (nd.J a) := fun a hne => by
     have h1 := (hfixed (jj a)).1.mpr hne
     have hNt := (locAut_fixed_iff hΩ c.hP1 htz (hmemy (jj a) (hjjl a))).mpr h1

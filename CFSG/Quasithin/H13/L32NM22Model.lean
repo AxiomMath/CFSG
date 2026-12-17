@@ -1,7 +1,8 @@
 module
 
 public import CFSG.Quasithin.H13.L32NMatNGen
-public import Certificates.Certificate7189
+import Certificates.Kernel.H13.M22Facts
+public import CFSG.Quasithin.H13.L32NM22Inputs
 
 public section
 
@@ -9,13 +10,10 @@ namespace CFSG.Quasithin.H13.M22Cert
 
 open MatNCert L1442M
 
-theorem m22Check_eq : m22Check = true :=
-  Certificates.certificate7189
-
 theorem m22Check_parts :
     gG.all (validB 12) = true ∧ orbB = true ∧ s0B = true ∧ schB = true ∧ pB = true ∧
       e0B = true ∧ witB = true ∧ ovB = true ∧ oB = true ∧ m12B = true := by
-  have h := m22Check_eq
+  have h := CertificateChecks.KernelH13.m22Check_true
   simp only [m22Check, Bool.and_eq_true] at h
   obtain ⟨⟨⟨⟨⟨⟨⟨⟨⟨h1, h2⟩, h3⟩, h4⟩, h5⟩, h6⟩, h7⟩, h8⟩, h9⟩, h10⟩ := h
   exact ⟨h1, h2, h3, h4, h5, h6, h7, h8, h9, h10⟩

@@ -16,6 +16,7 @@ import CFSG.LocalAnalysis.AGLEmbedding.OneSmallGEVNormalThreeMain
 import CFSG.LocalAnalysis.AGLEmbedding.OneSmallPosT
 import CFSG.LocalAnalysis.AGLEmbedding.OneSmallSmallPFrame
 public import CFSG.LocalAnalysis.AGLEmbedding.OneSmallBOneKFacts
+import CFSG.Shared.LocalAnalysis.SectionRank.PRank
 
 public section
 

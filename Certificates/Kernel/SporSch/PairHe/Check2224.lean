@@ -17,6 +17,8 @@ public meta import CFSG.Sporadic.HeldB.CertPChainData
 public meta import Certificates.Data.CFSGNative.PairSchreier.Core
 public meta import Certificates.Data.CFSGNative.PairSchreier.Counts
 import Mathlib.Tactic
+import CFSG.Mathlib.GroupTheory.Exponent
+import CFSG.Init.Data.Nat.Basic
 
 public section
 
@@ -44,40 +46,20 @@ theorem E_rep {F : Nat} (hF : nfValidK 5 HeC.LR F = true) : RepF 8330 (PHeSn.nfp
 
 theorem hbs' : ∀ b ∈ PHeSn.bs, b < 8330 := he_bs_lt
 
-theorem blk_spec {R B N : Nat} {f : Nat → Bool} {h : Nat → Nat → Bool}
-    (hh : ∀ g r, h g r = allBlk (Nat.mul (Nat.add (Nat.mul g R) r) B) f B)
-    (hall : ∀ g < N, ∀ r < R, h g r = true) (hR : 0 < R) (hB : 0 < B) {i : Nat}
-    (hi : i < N * R * B) : f i = true := by
-  have hg : i / (R * B) < N := by
-    rw [Nat.div_lt_iff_lt_mul (Nat.mul_pos hR hB)]
-    rw [Nat.mul_assoc] at hi
-    exact hi
-  have h0 := hall (i / (R * B)) hg (i / B % R) (Nat.mod_lt _ hR)
-  rw [hh] at h0
-  have h1 := allBlk_spec h0 (i % B) (Nat.mod_lt _ hB)
-  have e : Nat.add (Nat.mul (Nat.add (Nat.mul (i / (R * B)) R) (i / B % R)) B) (i % B) = i := by
-    change (i / (R * B) * R + i / B % R) * B + i % B = i
-    have h2 : i / (R * B) * R + i / B % R = i / B := by
-      rw [Nat.mul_comm R B, ← Nat.div_div_eq_div_mul]
-      exact Nat.div_add_mod' (i / B) R
-    rw [h2]
-    exact Nat.div_add_mod' i B
-  rwa [e] at h1
-
 theorem keyL_congr (n : Nat) {f g : Nat → Nat} :
     ∀ {bs : List Nat}, (∀ b ∈ bs, f b = g b) → keyL n f bs = keyL n g bs
   | [], _ => rfl
   | b :: bs, h => by
     change strictN (keyL n f bs) (fun r => Nat.add (f b) (Nat.mul n r)) =
       strictN (keyL n g bs) (fun r => Nat.add (g b) (Nat.mul n r))
-    rw [strictN_val, strictN_val, keyL_congr n fun c hc => h c (List.mem_cons_of_mem b hc),
+    rw [QMdlK.strictN_q, QMdlK.strictN_q, keyL_congr n fun c hc => h c (List.mem_cons_of_mem b hc),
       h b List.mem_cons_self]
 
 theorem evR_unpack : ∀ (RP : List Nat), (∀ P ∈ RP, ∀ y < 8330, pg 14 (mask 14) P y < 8330) →
     ∀ x < 8330, evR (RP.map (unpack 8330 14)) x = PHeSn.wordP RP x
   | [], _, x, _ => rfl
   | P :: RP, h, x, hx => by
-    rw [List.map_cons, evR_cons, PairGen.unpack_get hx]
+    rw [List.map_cons, Dec.evR_cons, SporSch.unpack_getT hx]
     exact evR_unpack RP (fun Q hQ => h Q (List.mem_cons_of_mem P hQ)) _
       (h P List.mem_cons_self x hx)
 
@@ -85,16 +67,14 @@ theorem gen_lt (k : Nat) (hk : k < 9) (y : Nat) (hy : y < 8330) :
     pg 14 (mask 14) (HeC.S k) y < 8330 := by
   have hI := (invEqK_sound (allN_spec He2112.perm k hk)).2
   have := PairGen.lt_of_isInvA hI hy
-  rwa [PairGen.unpack_get hy] at this
+  rwa [SporSch.unpack_getT hy] at this
 
 section He
 
 theorem hH : BaseFaithful P3 PairHe.bs := he_baseFaithful
 
-theorem hbs : ∀ b ∈ PairHe.bs, b < 8330 := he_bs_lt
-
 theorem E_mem {F : Nat} (hF : nfValidK 5 HeC.LR F = true) : E F ∈ P3 :=
-  nfElt_mem heChainArrays (chainCheckFacts heChain_check.1) heChain_valid.1
+  nfElt_mem heChainArrays (chainCheckFacts He2112.facts.1) heChain_valid.1
     (nfPtT_sound tc hF).1
 
 theorem card_P3 : Nat.card P3 = 4030387200 := by
@@ -191,7 +171,7 @@ theorem tARep : RepF 8330 PHeSn.tAP (heGenPerm 0) := by
   have h := rep_heGen (k := 0) (by norm_num) ⟨x, hx⟩
   rw [PHeCheck.gen_eq 0 (by norm_num)] at h
   change (unpack 8330 14 (HeC.S 0))[x]! = _ at h
-  rw [PairGen.unpack_get hx] at h
+  rw [SporSch.unpack_getT hx] at h
   exact h
 
 theorem rpb_mem {a b P : Nat} (hP : P ∈ [b, b, b, a, b, b, b, a, b, b, b, a, b, b, b, a]) :
@@ -210,20 +190,13 @@ theorem tAMem : heGenPerm 0 ∈ P3 := heGenPerm_mem_orig (by norm_num)
 
 theorem tBMem : heT1 ∈ P3 := heT1_mem
 
-theorem tAOrd : orderOf (heGenPerm 0) = 2 :=
-  he_orderOf_of_word repW_hewA tAMem (by norm_num) PHeCheck.facts.1.1
-
-theorem tBOrd : orderOf heT1 = 2 :=
-  he_orderOf_of_word repW_hewT tBMem (by norm_num)
-    (PHeCheck.facts.2.2.1 (PairHe.wT, EB) (by simp [PairHe.cl]))
-
 theorem card_clA : Nat.card {y : P3 // IsConj (mk (heGenPerm 0) tAMem) y} = 24990 := by
-  rw [card_class_of_closed heChainArrays (chainCheckFacts heChain_check.1) heChain_valid.1
-    hH hbs he_gens hgen repW_hewA tAMem okA closedA (List.nodup_append.1 keys_nodup).1, sizeA]
+  rw [card_class_of_closed heChainArrays (chainCheckFacts He2112.facts.1) heChain_valid.1
+    hH CFSG.Sporadic.Schreier.he_bs_lt he_gens hgen repW_hewA tAMem okA closedA (List.nodup_append.1 keys_nodup).1, sizeA]
 
 theorem card_clB : Nat.card {y : P3 // IsConj (mk heT1 tBMem) y} = 187425 := by
-  rw [card_class_of_closed heChainArrays (chainCheckFacts heChain_check.1) heChain_valid.1
-    hH hbs he_gens hgen repW_hewT tBMem okB closedB (List.nodup_append.1 keys_nodup).2.1, sizeB]
+  rw [card_class_of_closed heChainArrays (chainCheckFacts He2112.facts.1) heChain_valid.1
+    hH CFSG.Sporadic.Schreier.he_bs_lt he_gens hgen repW_hewT tBMem okB closedB (List.nodup_append.1 keys_nodup).2.1, sizeB]
 
 noncomputable abbrev tAK : P3 := mk (heGenPerm 0) tAMem
 noncomputable abbrev tBK : P3 := mk heT1 tBMem
@@ -231,7 +204,7 @@ noncomputable abbrev tBK : P3 := mk heT1 tBMem
 theorem not_conj_AB : ¬IsConj tAK tBK := not_conj_of_card card_clA card_clB (by norm_num)
 
 theorem s2_row {i : Nat} (hi : i < 1024) : PHeSn.s2At i = true :=
-  blk_spec (R := 8) (B := 16) (N := 8) (h := PHeSn.s2B) (fun _ _ => rfl) PHeSn.s2B_all
+  PHSCount.blk_spec (R := 8) (B := 16) (N := 8) (h := PHeSn.s2B) (fun _ _ => rfl) PHeSn.s2B_all
     (by norm_num) (by norm_num) (by norm_num; exact hi)
 
 theorem s2_parts {i : Nat} (hi : i < 1024) :
@@ -251,7 +224,7 @@ theorem s2_parts {i : Nat} (hi : i < 1024) :
   rw [bAnd_iff, bAnd_iff, bAnd_iff] at h
   obtain ⟨h1, h2, h3, h4⟩ := h
   refine ⟨h1, fun hp => ?_, fun h0 => ?_, fun l hl => ?_, fun ho => ?_⟩
-  · rw [blt_true hp, bAnd_iff, bAnd_iff] at h2
+  · rw [CFSG.blt_t hp, bAnd_iff, bAnd_iff] at h2
     exact ⟨Nat.blt_eq.mp h2.1, Nat.blt_eq.mp h2.2.1, h2.2.2⟩
   · subst h0
     exact h2
@@ -342,13 +315,13 @@ theorem tSel_rep (c : Nat) : RepF 8330 (PHeSn.tSel c) (if c = 0 then heGenPerm 0
 
 theorem invol_conj {x : P3} (hx : orderOf x = 2) : IsConj tAK x ∨ IsConj tBK x := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  obtain ⟨g, hg⟩ := exists_conj_mem S2 (by rw [card_S2, fact2]; norm_num) (k := 1)
+  obtain ⟨g, hg⟩ := CFSG.exists_conj_mem S2 (by rw [card_S2, fact2]; norm_num) (k := 1)
     (by rw [hx, pow_one])
   obtain ⟨i, hi, he⟩ := mem_mulClosed.1 hg
   have ho : orderOf (r2E i) = 2 := by
     rw [← he, Subgroup.orderOf_coe, orderOf_conj, hx]
   obtain ⟨hd, heq⟩ := (s2_parts hi).2.2.2.2
-    ((ordPL_iff hH hbs (E_rep (s2_parts hi).1) (r2_mem hi) Nat.prime_two).2 ho)
+    ((ordPL_iff hH CFSG.Sporadic.Schreier.he_bs_lt (E_rep (s2_parts hi).1) (r2_mem hi) Nat.prime_two).2 ho)
   have hD := E_mem hd
   have hT : (if PHeSn.c2 i = 0 then heGenPerm 0 else heT1) ∈ P3 := by
     split
@@ -372,9 +345,9 @@ theorem card_two : Nat.card {x : P3 // orderOf x = 2} = 212415 := by
     Equiv.subtypeEquivRight fun x => ⟨invol_conj, fun h => by
       rcases h with h | h
       · rw [orderOf_of_isConj h, Subgroup.orderOf_mk]
-        exact tAOrd
+        exact CFSG.Sporadic.Schreier.orderOf_heGenPerm_zero
       · rw [orderOf_of_isConj h, Subgroup.orderOf_mk]
-        exact tBOrd⟩
+        exact CFSG.Sporadic.Schreier.orderOf_heT1⟩
   have hd : Disjoint (fun y : P3 => IsConj tAK y) (fun y => IsConj tBK y) := by
     rw [Pi.disjoint_iff]
     intro y

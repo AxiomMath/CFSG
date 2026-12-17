@@ -4,6 +4,7 @@ public import CFSG.GroupTheory.LocalCores.Layer
 public import CFSG.GroupTheory.LocalCores.MinimalNormal
 public import CFSG.LocalAnalysis.ComponentInitial.LocalComponents
 public import CFSG.Milestones.OO_odd_order_solvable
+import CFSG.Mathlib.Algebra.Group.Subgroup.Ker
 
 public section
 
@@ -15,27 +16,12 @@ section Images
 
 variable {F A : Type*} [Group F] [Group A]
 
-theorem map_conjugate (η : F →* A) (H : Subgroup F) (g : F) :
-    (CFSG.conjugate H g).map η = CFSG.conjugate (H.map η) (η g) := by
-  unfold CFSG.conjugate
-  rw [Subgroup.map_map, Subgroup.map_map]
-  congr 1
-  ext x
-  simp
-
 theorem conjugate_le_of_le_normal {W H : Subgroup F} [hW : W.Normal] (hHW : H ≤ W) (g : F) :
     CFSG.conjugate H g ≤ W := by
   rintro _ ⟨h, hh, rfl⟩
   simpa using hW.conj_mem h (hHW hh) g⁻¹
 
 variable {η : F →* A}
-
-theorem eq_of_inf_ker_eq_bot {W : Subgroup F} (hWK : W ⊓ η.ker = ⊥) {x y : F} (hx : x ∈ W)
-    (hy : y ∈ W) (hxy : η x = η y) : x = y := by
-  have h : x⁻¹ * y ∈ W ⊓ η.ker := mem_inf.mpr
-    ⟨mul_mem (inv_mem hx) hy, by rw [MonoidHom.mem_ker, map_mul, map_inv, hxy, inv_mul_cancel]⟩
-  rw [hWK, mem_bot] at h
-  exact inv_mul_eq_one.mp h
 
 theorem comap_centralizer_map {W L : Subgroup F} [hW : W.Normal] (hWK : W ⊓ η.ker = ⊥)
     (hLW : L ≤ W) : (centralizer (L.map η : Set A)).comap η = centralizer (L : Set F) := by
@@ -44,7 +30,7 @@ theorem comap_centralizer_map {W L : Subgroup F} [hW : W.Normal] (hWK : W ⊓ η
   constructor
   · intro hf l hl
     have h1 : η l * η f = η f * η l := hf (η l) ⟨l, hl, rfl⟩
-    have h2 : f * l * f⁻¹ = l := eq_of_inf_ker_eq_bot hWK (hW.conj_mem l (hLW hl) f) (hLW hl)
+    have h2 : f * l * f⁻¹ = l := eq_of_inf_ker hWK (hW.conj_mem l (hLW hl) f) (hLW hl)
       (by rw [map_mul, map_mul, map_inv, ← h1, mul_inv_cancel_right])
     calc l * f = f * l * f⁻¹ * f := by rw [h2]
       _ = f * l := by group
@@ -60,7 +46,7 @@ theorem comap_normalizer_map {W L : Subgroup F} [hW : W.Normal] (hWK : W ⊓ η.
   constructor
   · intro hh
     obtain ⟨l, hl, hle⟩ := (hf (η h)).mp ⟨h, hh, rfl⟩
-    have : l = f * h * f⁻¹ := eq_of_inf_ker_eq_bot hWK (hLW hl) (hW.conj_mem h (hLW hh) f)
+    have : l = f * h * f⁻¹ := eq_of_inf_ker hWK (hLW hl) (hW.conj_mem h (hLW hh) f)
       (by rw [hle, map_mul, map_mul, map_inv])
     exact this ▸ hl
   · intro hh
@@ -68,7 +54,7 @@ theorem comap_normalizer_map {W L : Subgroup F} [hW : W.Normal] (hWK : W ⊓ η.
     have hhW : h ∈ W := by
       have := hW.conj_mem _ (hLW hh) f⁻¹
       rwa [inv_inv, show f⁻¹ * (f * h * f⁻¹) * f = h by group] at this
-    exact (eq_of_inf_ker_eq_bot hWK (hLW hl) hhW hle) ▸ hl
+    exact (eq_of_inf_ker hWK (hLW hl) hhW hle) ▸ hl
 
 theorem comap_normalizer_map_of_ker_le {H : Subgroup F} (hη : Function.Surjective η)
     (hK : η.ker ≤ H) : (normalizer (H.map η : Set A)).comap η = normalizer (H : Set F) := by
@@ -82,7 +68,7 @@ theorem map_inf_of_ker_le {X Y : Subgroup F} (hη : Function.Surjective η) (hX 
 theorem exists_mulEquiv_map_of_inf_ker_eq_bot {L : Subgroup F} (hLK : L ⊓ η.ker = ⊥) :
     ∃ e : L ≃* L.map η, ∀ x : L, (e x : A) = η x := by
   have hinj : Function.Injective (η.comp L.subtype) := fun x y hxy =>
-    Subtype.ext (eq_of_inf_ker_eq_bot hLK x.2 y.2 hxy)
+    Subtype.ext (eq_of_inf_ker hLK x.2 y.2 hxy)
   have hrange : (η.comp L.subtype).range = L.map η := by
     rw [MonoidHom.range_comp, range_subtype]
   exact ⟨(MonoidHom.ofInjective hinj).trans (MulEquiv.subgroupCongr hrange), fun x => rfl⟩
@@ -244,14 +230,14 @@ theorem isStandardSubgroup_map {K W L : Subgroup F} [hKn : K.Normal] [hWn : W.No
       intro k hk
       refine ⟨g * k * g⁻¹, hKCL (hKn.conj_mem k hk g), ?_⟩
       simp [mul_assoc]
-    rw [← map_conjugate, ← map_inf_of_ker_le hηs hKCL' hKg]
+    rw [← GH74.GLS.Stage1.Thm2.Recip.IG327B.map_conjugate', ← map_inf_of_ker_le hηs hKCL' hKg]
     exact Odd.of_dvd_nat (hodd g hg) (card_map_dvd _ _)
   · rw [hC0]
     apply comap_injective hηs
     rw [hNC, hNL, hnorm]
   · intro g₀ hbot
     obtain ⟨g, rfl⟩ := hηs g₀
-    rw [← map_conjugate, ← map_commutator, Subgroup.map_eq_bot_iff, hker] at hbot
+    rw [← GH74.GLS.Stage1.Thm2.Recip.IG327B.map_conjugate', ← map_commutator, Subgroup.map_eq_bot_iff, hker] at hbot
     have hcW : ⁅L, CFSG.conjugate L g⁆ ≤ W :=
       (commutator_mono hLW (conjugate_le_of_le_normal hLW g)).trans (commutator_le_left W W)
     exact hcomm g (eq_bot_iff.mpr ((le_inf hcW hbot).trans hWK.le))
@@ -501,7 +487,7 @@ theorem odd_centralizer_semisimple_layer_faithful_standard_quotient {ι : Type*}
     refine ⟨hF, ?_⟩
     calc (⨆ g : F ⧸ K, CFSG.conjugate (L.map η) g)
         = ⨆ f : F, CFSG.conjugate (L.map η) (η f) := (hηs.iSup_comp _).symm
-      _ = ⨆ f : F, (CFSG.conjugate L f).map η := iSup_congr fun f => (map_conjugate η L f).symm
+      _ = ⨆ f : F, (CFSG.conjugate L f).map η := iSup_congr fun f => (GH74.GLS.Stage1.Thm2.Recip.IG327B.map_conjugate' η L f).symm
       _ = (⨆ f : F, CFSG.conjugate L f).map η := (Subgroup.map_iSup η _).symm
       _ = W.map η := by rw [hF]
 

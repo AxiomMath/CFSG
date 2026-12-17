@@ -3,6 +3,7 @@ module
 public import CFSG.LieType.Chevalley.EvenOddCentralizerRadicalRoots
 public import CFSG.ClassicalInvolution.ModelFacts.StandardPairDichotomyExcA2UnitaryHom
 public import CFSG.LocalAnalysis.RankTwoShapes.UnitaryFour.Bridge
+import CFSG.Mathlib.Algebra.Group.Units.Defs
 
 public section
 
@@ -44,7 +45,7 @@ theorem xOp_basis_poly (i : Fin τ.rank) (b : Label τ) :
         simp [(single_ne_neg_single i).symm]
       · refine ⟨rootVec τ R (α + Pi.single i 1), 0, fun c => ?_⟩
         have h := xOp_rootVec hτ i c hα h1 h2
-        rw [rootVec_of_isRoot hα] at h
+        rw [Blueprint.Chevalley.rootVec_eq_basisVec_of_isRoot hα] at h
         rw [h]
         simp
 
@@ -73,7 +74,7 @@ theorem yOp_basis_poly (i : Fin τ.rank) (b : Label τ) :
         simp [single_ne_neg_single i]
       · refine ⟨rootVec τ R (α - Pi.single i 1), 0, fun c => ?_⟩
         have h := yOp_rootVec hτ i c hα h2 h1
-        rw [rootVec_of_isRoot hα] at h
+        rw [Blueprint.Chevalley.rootVec_eq_basisVec_of_isRoot hα] at h
         rw [h]
         simp
 
@@ -126,10 +127,6 @@ end Operators
 section Extension
 
 variable {τ : Tag} (hτ : τ = .D4 ∨ τ = .E6 ∨ τ = .E7 ∨ τ = .E8) {F k : Type} [Field F] [Field k]
-
-theorem commute_units_iff {M : Type*} [Monoid M] (a b : Mˣ) :
-    Commute a b ↔ Commute (a : M) (b : M) :=
-  ⟨Commute.units_val, fun h => Units.ext h.eq⟩
 
 include hτ in
 theorem commute_rootSL2_baseChange (ι : F →+* k) (h2 : (2 : k) ≠ 0) (β : Fin τ.rank → ℤ)

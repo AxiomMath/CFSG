@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.StandardType.FS81.NoTransvMain
+import CFSG.Mathlib.Data.Fin.Basic
 
 public section
 
@@ -9,27 +10,6 @@ namespace CFSG.StandardType.FrameRoute.FS81
 open CFSG.Open CFSG.Assembly
 
 variable {G : Type} [Group G] [Finite G]
-
-theorem fs81Nt_exists_ne3 {n : ℕ} (hn : 3 ≤ n) (a b c : Fin (n + 1)) :
-    ∃ k : Fin (n + 1), k ≠ a ∧ k ≠ b ∧ k ≠ c := by
-  classical
-  have h : ({a, b, c} : Finset (Fin (n + 1))).card < (Finset.univ : Finset (Fin (n + 1))).card := by
-    rw [Finset.card_univ, Fintype.card_fin]
-    exact lt_of_le_of_lt Finset.card_le_three (by omega)
-  obtain ⟨k, -, hk⟩ := Finset.exists_mem_notMem_of_card_lt_card h
-  simp only [Finset.mem_insert, Finset.mem_singleton, not_or] at hk
-  exact ⟨k, hk.1, hk.2.1, hk.2.2⟩
-
-theorem fs81Nt_exists_ne4 {n : ℕ} (hn : 4 ≤ n) (a b c d : Fin (n + 1)) :
-    ∃ k : Fin (n + 1), k ≠ a ∧ k ≠ b ∧ k ≠ c ∧ k ≠ d := by
-  classical
-  have h : ({a, b, c, d} : Finset (Fin (n + 1))).card <
-      (Finset.univ : Finset (Fin (n + 1))).card := by
-    rw [Finset.card_univ, Fintype.card_fin]
-    exact lt_of_le_of_lt Finset.card_le_four (by omega)
-  obtain ⟨k, -, hk⟩ := Finset.exists_mem_notMem_of_card_lt_card h
-  simp only [Finset.mem_insert, Finset.mem_singleton, not_or] at hk
-  exact ⟨k, hk.1, hk.2.1, hk.2.2.1, hk.2.2.2⟩
 
 theorem dsign_isSign {n : ℕ} (k₀ k₁ : Fin (n + 1)) : IsSign (dsign k₀ k₁) := fun k => by
   unfold dsign
@@ -101,7 +81,7 @@ theorem orthSignData {n : ℕ} (hn : 4 ≤ n) {B : Basis3 G (n + 1)} {b₀ : G} 
   refine ⟨?_, ?_, ?_, ?_, ?_⟩
   ·
     intro i j hi hji
-    obtain ⟨k, hk0, hki, hkj⟩ := fs81Nt_exists_ne3 (by omega) 0 i j
+    obtain ⟨k, hk0, hki, hkj⟩ := exists_ne3 (by omega) 0 i j
     obtain ⟨-, -, d, hdN, hd⟩ := hsr hi hk0 (Ne.symm hki)
     refine ⟨d, hdN, ?_, ?_, ?_⟩
     · have := B.acts_spMat_one hd 0
@@ -110,7 +90,7 @@ theorem orthSignData {n : ℕ} (hn : 4 ≤ n) {B : Basis3 G (n + 1)} {b₀ : G} 
     · rw [B.acts_spMat_one hd j, dsign_of_ne hji (Ne.symm hkj), ZMod.val_one, pow_one]
   ·
     intro k l hk hl hlk
-    obtain ⟨m, hm0, hmk, hml⟩ := fs81Nt_exists_ne3 (by omega) 0 k l
+    obtain ⟨m, hm0, hmk, hml⟩ := exists_ne3 (by omega) 0 k l
     obtain ⟨hs, hs0, d, hdN, hd⟩ := hsr hk hm0 (Ne.symm hmk)
     exact ⟨d, hdN, dsign k m, hs, hs0, hd, by
       rw [dsign_of_ne hlk (Ne.symm hml), dsign_left]
@@ -131,17 +111,17 @@ theorem orthSignData {n : ℕ} (hn : 4 ≤ n) {B : Basis3 G (n + 1)} {b₀ : G} 
     intro i j k hi hj hk hji
     by_cases hki : k = i
     · subst hki
-      obtain ⟨m, hm0, hmk, hmj⟩ := fs81Nt_exists_ne3 (by omega) 0 k j
+      obtain ⟨m, hm0, hmk, hmj⟩ := exists_ne3 (by omega) 0 k j
       refine ⟨dsign j m, hsr hj hm0 (Ne.symm hmj), ?_⟩
       rw [dsign_of_ne (Ne.symm hji) (Ne.symm hmk), dsign_left, one_mul]
       exact Ne.symm hm1
     by_cases hkj : k = j
     · subst hkj
-      obtain ⟨m, hm0, hmi, hmk⟩ := fs81Nt_exists_ne3 (by omega) 0 i k
+      obtain ⟨m, hm0, hmi, hmk⟩ := exists_ne3 (by omega) 0 i k
       refine ⟨dsign i m, hsr hi hm0 (Ne.symm hmi), ?_⟩
       rw [dsign_of_ne hji (Ne.symm hmk), dsign_left, mul_one]
       exact Ne.symm hm1
-    · obtain ⟨m, hm0, hmi, hmj, hmk⟩ := fs81Nt_exists_ne4 hn 0 i j k
+    · obtain ⟨m, hm0, hmi, hmj, hmk⟩ := exists_fin_ne hn 0 i j k
       refine ⟨dsign k m, hsr hk hm0 (Ne.symm hmk), ?_⟩
       rw [dsign_left, dsign_of_ne (Ne.symm hki) (Ne.symm hmi),
         dsign_of_ne (Ne.symm hkj) (Ne.symm hmj), one_mul]

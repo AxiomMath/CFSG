@@ -149,18 +149,6 @@ theorem even_matVec_sub_of_theta_eq (m : ℕ) (hm : 2 ≤ m) (M : IntMat)
     fin_cases i <;> simp [Type100.k]; omega
   exact even_of_intCast_eq_even (n := Type100.k m i) hk1 hmeven hcoord
 
-theorem uM_mulVec (Q : Fin 3 → ℤ) :
-    Type100.uM *ᵥ Q = ![Q 0, Q 2, Q 1] := by
-  funext i
-  fin_cases i <;>
-    simp [Type100.uM, uMat, ofCols, Matrix.mulVec, dotProduct, Fin.sum_univ_three]
-
-theorem rhoM_mulVec (Q : Fin 3 → ℤ) :
-    Type100.ρM *ᵥ Q = ![Q 0 - 2 * Q 2, -Q 2, Q 1 - Q 2] := by
-  funext i
-  fin_cases i <;>
-    simp [Type100.ρM, ofCols, Matrix.mulVec, dotProduct, Fin.sum_univ_three] <;> ring
-
 theorem ofInt_one_zero_zero (m : ℕ) :
     Torus.ofInt (Type100.k m) ![1, 0, 0] = Torus.c := by
   rw [Torus.ofInt_eq_zsmul_gens]

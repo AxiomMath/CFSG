@@ -5,6 +5,8 @@ import Mathlib.GroupTheory.FixedPointFree
 import Mathlib.GroupTheory.QuotientGroup.Basic
 import CFSG.Open.StatedZModTwo
 import CFSG.GroupTheory.GL52.SylowSeven
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.GroupTheory.NoncommCoprod
 
 public section
 
@@ -96,29 +98,6 @@ theorem commutator_mem_zpowers_of_fixed {H : Type*} [Group H] [Finite H] (σ : M
     ⟨a, (hmemC a).2 ha⟩ ⟨b, (hmemC b).2 hb⟩
   exact Subgroup.mem_subgroupOf.1 key
 
-theorem exists_mul_of_mem_sup {G : Type*} [Group G] {A B : Subgroup G}
-    (h : ∀ a ∈ A, ∀ b ∈ B, a * b = b * a) {g : G} (hg : g ∈ A ⊔ B) :
-    ∃ a ∈ A, ∃ b ∈ B, a * b = g := by
-  let T : Subgroup G :=
-    { carrier := {n | ∃ a ∈ A, ∃ b ∈ B, a * b = n}
-      mul_mem' := by
-        rintro _ _ ⟨a₁, ha₁, b₁, hb₁, rfl⟩ ⟨a₂, ha₂, b₂, hb₂, rfl⟩
-        refine ⟨a₁ * a₂, A.mul_mem ha₁ ha₂, b₁ * b₂, B.mul_mem hb₁ hb₂, ?_⟩
-        have hc := h a₂ ha₂ b₁ hb₁
-        calc a₁ * a₂ * (b₁ * b₂) = a₁ * (a₂ * b₁) * b₂ := by group
-          _ = a₁ * (b₁ * a₂) * b₂ := by rw [hc]
-          _ = a₁ * b₁ * (a₂ * b₂) := by group
-      one_mem' := ⟨1, A.one_mem, 1, B.one_mem, mul_one 1⟩
-      inv_mem' := by
-        rintro _ ⟨a, ha, b, hb, rfl⟩
-        refine ⟨a⁻¹, A.inv_mem ha, b⁻¹, B.inv_mem hb, ?_⟩
-        have hc := h a ha b hb
-        calc a⁻¹ * b⁻¹ = (b * a)⁻¹ := by group
-          _ = (a * b)⁻¹ := by rw [hc] }
-  have hsup : A ⊔ B ≤ T := sup_le (fun a ha => ⟨a, ha, 1, B.one_mem, mul_one a⟩)
-    (fun b hb => ⟨1, A.one_mem, b, hb, one_mul b⟩)
-  exact hsup hg
-
 theorem nonempty_mulEquiv_gl_of_psl_two {n : ℕ} {X : Type} [Group X]
     (hX : CFSG.Open.StatedClassicalModel X .PSL n 2 1) :
     Nonempty (X ≃* GL (Fin n) (ZMod 2)) := by
@@ -145,7 +124,7 @@ theorem false_of_gl52_fix_seven (σ : MulAut (GL (Fin 5) (ZMod 2))) (hσ : σ * 
     Subgroup.le_normalizer (H := (Q : Subgroup (GL (Fin 5) (ZMod 2)))) (by
       rw [hQ]
       exact mem_zpowers y)
-  obtain ⟨x, hx, w, hw, hxw⟩ := exists_mul_of_mem_sup hcomm (hXY ▸ hyN)
+  obtain ⟨x, hx, w, hw, hxw⟩ := mem_sup_of_comm hcomm (hXY ▸ hyN)
   have hcardX : Nat.card X = 6 := by
     rw [Nat.card_congr eX.toEquiv, Nat.card_eq_fintype_card, Fintype.card_perm, Fintype.card_fin]
     rfl

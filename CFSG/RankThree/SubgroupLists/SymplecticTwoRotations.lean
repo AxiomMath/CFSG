@@ -119,8 +119,8 @@ omit [Finite K] in
 theorem pow_eq_one_or_neg_of_plusBar {x : GL V₄ K} (hxG : x ∈ G) (hxC : x ∈ stdCent K)
     {β : K} (hx : (x : Matrix V₄ V₄ K) * x = (2 * β) • (x : Matrix V₄ V₄ K) - 1)
     (hx1 : x ≠ 1) (hxm : x ≠ -1) {k : ℕ}
-    (hk : plusBar (two_ne_zero_of_charP hp2) hxG hxC ^ k = 1) : x ^ k = 1 ∨ x ^ k = -1 := by
-  have h2 := two_ne_zero_of_charP (K := K) hp2
+    (hk : plusBar (PartOne.Census3.two_ne_zero_of_charP hp2) hxG hxC ^ k = 1) : x ^ k = 1 ∨ x ^ k = -1 := by
+  have h2 := PartOne.Census3.two_ne_zero_of_charP (K := K) hp2
   have hxt := (mem_stdCent.mp hxC).2
   rw [plusBar_pow, plusBar_eq_one_iff] at hk
   simp only [Units.val_pow_eq_pow_val] at hk
@@ -191,8 +191,8 @@ theorem pow_eq_one_or_neg_of_plusBar {x : GL V₄ K} (hxG : x ∈ G) (hxC : x �
       Units.val_neg, Units.val_one]
 
 omit hneg in
-theorem not_dvd_card_plusImage : ¬ p ∣ Nat.card (plusImage (two_ne_zero_of_charP hp2) G) := by
-  have h2 := two_ne_zero_of_charP (K := K) hp2
+theorem not_dvd_card_plusImage : ¬ p ∣ Nat.card (plusImage (PartOne.Census3.two_ne_zero_of_charP hp2) G) := by
+  have h2 := PartOne.Census3.two_ne_zero_of_charP (K := K) hp2
   intro hdvd
   set C := G.subgroupOf (stdCent K)
   have hC : ¬ p ∣ Nat.card C := by
@@ -212,21 +212,21 @@ theorem not_dvd_card_plusImage : ¬ p ∣ Nat.card (plusImage (two_ne_zero_of_ch
 theorem two_lt_orderOf_plusBar_of {x : GL V₄ K} (hxG : x ∈ G) (hxC : x ∈ stdCent K)
     {β : K} (hx : (x : Matrix V₄ V₄ K) * x = (2 * β) • (x : Matrix V₄ V₄ K) - 1) {m : ℕ}
     (hxm : ∀ k, 1 ≤ k → k < m → x ^ k ≠ 1 ∧ x ^ k ≠ -1) (hm : 2 ≤ m) :
-    m ≤ orderOf (plusBar (two_ne_zero_of_charP hp2) hxG hxC) := by
+    m ≤ orderOf (plusBar (PartOne.Census3.two_ne_zero_of_charP hp2) hxG hxC) := by
   have hx1 := hxm 1 le_rfl (by omega)
   rw [pow_one] at hx1
   by_contra hlt
   push Not at hlt
-  have hpos := orderOf_pos (plusBar (two_ne_zero_of_charP hp2) hxG hxC)
-  have hk := pow_orderOf_eq_one (plusBar (two_ne_zero_of_charP hp2) hxG hxC)
+  have hpos := orderOf_pos (plusBar (PartOne.Census3.two_ne_zero_of_charP hp2) hxG hxC)
+  have hk := pow_orderOf_eq_one (plusBar (PartOne.Census3.two_ne_zero_of_charP hp2) hxG hxC)
   rcases pow_eq_one_or_neg_of_plusBar hp2 hU0 hneg hxG hxC hx hx1.1 hx1.2 hk with h | h
   · exact (hxm _ hpos hlt).1 h
   · exact (hxm _ hpos hlt).2 h
 
 omit [Finite K] hU0 hneg in
 theorem plusBar_inv {x : GL V₄ K} (hxG : x ∈ G) (hxC : x ∈ stdCent K) :
-    (plusBar (two_ne_zero_of_charP hp2) hxG hxC)⁻¹ =
-      plusBar (two_ne_zero_of_charP hp2) (G.inv_mem hxG) (inv_mem hxC) := by
+    (plusBar (PartOne.Census3.two_ne_zero_of_charP hp2) hxG hxC)⁻¹ =
+      plusBar (PartOne.Census3.two_ne_zero_of_charP hp2) (G.inv_mem hxG) (inv_mem hxC) := by
   apply Subtype.ext
   simp only [plusBar, InvMemClass.coe_inv, ← map_inv]
   rfl
@@ -246,7 +246,7 @@ theorem plusBlock_commutator_of_rotations {x y : GL V₄ K} (hxG : x ∈ G) (hxC
     (hy3 : ∀ k, 1 ≤ k → k < 3 → y ^ k ≠ 1 ∧ y ^ k ≠ -1) :
     plusBlock ((x * y * x⁻¹ * y⁻¹ : GL V₄ K) : Matrix V₄ V₄ K) = 1 ∨
       plusBlock ((x * y * x⁻¹ * y⁻¹ : GL V₄ K) : Matrix V₄ V₄ K) = -1 := by
-  have h2 := two_ne_zero_of_charP (K := K) hp2
+  have h2 := PartOne.Census3.two_ne_zero_of_charP (K := K) hp2
   obtain ⟨f, hF⟩ := card_eq_pow_of_finite (K := K) (p := p)
   have hH := not_dvd_card_plusImage hp2 hU0
   have hxo := two_lt_orderOf_plusBar_of hp2 hU0 hneg hxG hxC hx hx6 (by norm_num)
@@ -288,7 +288,7 @@ theorem minusBlock_commutator_of_rotations {x y : GL V₄ K} (hxG : x ∈ G) (hx
     (hy3 : ∀ k, 1 ≤ k → k < 3 → y ^ k ≠ 1 ∧ y ^ k ≠ -1) :
     minusBlock ((x * y * x⁻¹ * y⁻¹ : GL V₄ K) : Matrix V₄ V₄ K) = 1 ∨
       minusBlock ((x * y * x⁻¹ * y⁻¹ : GL V₄ K) : Matrix V₄ V₄ K) = -1 := by
-  have h2 := two_ne_zero_of_charP (K := K) hp2
+  have h2 := PartOne.Census3.two_ne_zero_of_charP (K := K) hp2
   set σ : GL V₄ K := swapGL
   obtain ⟨hU0', hneg'⟩ := conj_hyps σ hU0 hneg
   have hσσ : σ⁻¹ = σ := swapGL_inv
@@ -357,7 +357,7 @@ theorem commute_of_rotations_tStd {x y : GL V₄ K} (hxG : x ∈ G) (hxC : x ∈
     (hy : (y : Matrix V₄ V₄ K) * y = (2 * γ) • (y : Matrix V₄ V₄ K) - 1)
     (hx6 : ∀ k, 1 ≤ k → k < 6 → x ^ k ≠ 1 ∧ x ^ k ≠ -1)
     (hy3 : ∀ k, 1 ≤ k → k < 3 → y ^ k ≠ 1 ∧ y ^ k ≠ -1) : x * y = y * x := by
-  have h2 := two_ne_zero_of_charP (K := K) hp2
+  have h2 := PartOne.Census3.two_ne_zero_of_charP (K := K) hp2
   have hp := plusBlock_commutator_of_rotations hp2 hU0 hneg hxG hxC hyG hyC hx hy hx6 hy3
   have hm := minusBlock_commutator_of_rotations hp2 hU0 hneg hxG hxC hyG hyC hx hy hx6 hy3
   set c := x * y * x⁻¹ * y⁻¹ with hc
@@ -474,7 +474,7 @@ theorem commute_of_rotations (hGS : G ≤ StatedSp 2 K) {u : GL V₄ K} (hu : Is
     (hy : (y : Matrix V₄ V₄ K) * y = (2 * γ) • (y : Matrix V₄ V₄ K) - 1)
     (hx6 : ∀ k, 1 ≤ k → k < 6 → x ^ k ≠ 1 ∧ x ^ k ≠ -1)
     (hy3 : ∀ k, 1 ≤ k → k < 3 → y ^ k ≠ 1 ∧ y ^ k ≠ -1) : x * y = y * x := by
-  have h2 := two_ne_zero_of_charP (K := K) hp2
+  have h2 := PartOne.Census3.two_ne_zero_of_charP (K := K) hp2
   obtain ⟨h, hhS, hh⟩ := exists_conj_eq_tStd h2 hu
   set k := h⁻¹ with hk
   obtain ⟨hU0', hneg'⟩ := conj_hyps k hU0 hneg

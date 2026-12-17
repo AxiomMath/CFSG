@@ -22,7 +22,7 @@ theorem yData3_minus {m : ℕ} (hm : 4 ≤ m) (hadm : StatedLieAdmissible .POmeg
   have hp2 : (3 : ℕ) ≠ 2 := by norm_num
   have : Fact (Nat.Prime 3) := ⟨hp⟩
   have hirr := minusCoeffs_irr 3 1
-  have h2 : (2 : GaloisField 3 1) ≠ 0 := Q3W.two_ne_zero_gf3
+  have h2 : (2 : GaloisField 3 1) ≠ 0 := two_ne_zero_gf3
   have hsc : FundamentalSingleClass .POmegaMinus (modelUniv .POmegaMinus m 3 1 hp).D :=
     ModelFacts.fundamentalSingleClass .POmegaMinus m 3 1 hp trivial hadm (by decide) (by decide)
   have hk0 : (⟨0, by omega⟩ : Fin (m - 1)).val + 1 < m - 1 := by simp only; omega
@@ -120,7 +120,7 @@ theorem exists_nodes_minus3 {m : ℕ} (hm : 4 ≤ m) (c : TCtx3 .POmegaMinus m �
       · exact fun x hx y hy => (CFSG.ClassicalInvolution.WeakCT.commute_rankOne_minusDatum hirr
           (nd b) (nd a) (by simp only [nd]; omega) y hy x hx).symm)
     (fun a b hab => CFSG.ClassicalInvolution.WeakCT.linearBlockStandardPair_minusDatum hirr
-      Q3W.two_ne_zero_gf3 hm (i := nd a) (j := nd b) hab (hlong b))
+      two_ne_zero_gf3 hm (i := nd a) (j := nd b) hab (hlong b))
   refine ⟨j, fun a => ⟨(hj a).1, (hj a).2.1, (hj a).2.2.1⟩, fun a b hab => ?_, hjp, hjK,
     fun a => (hj a).2.2.2⟩
   exact hjc a b (Fin.ne_of_val_ne (by omega)) (by show ¬ (a.val + 1 = b.val); omega)

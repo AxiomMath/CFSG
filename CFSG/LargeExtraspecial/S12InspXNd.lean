@@ -41,8 +41,6 @@ public import Certificates.Certificate75
 public import Certificates.Certificate113
 public import Certificates.Certificate114
 public import Certificates.Certificate117
-public import Certificates.Certificate3139
-public import Certificates.Certificate10019
 public import CFSG.LargeExtraspecial.DW2AOutInput
 public import CFSG.LargeExtraspecial.Types
 public import CFSG.LieType.Chevalley.EvenRootCommutatorF4
@@ -62,6 +60,8 @@ public import CFSG.Sporadic.Schreier.MathieuOddCoreModel
 public import CFSG.Sporadic.Schreier.MathieuOddCoreWords
 public import CFSG.Timmesfeld.Outcome
 public import TauCeti.LinearAlgebra.QuadraticForm.Prod
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.Shared.Open.Defs_3
 
 public section
 
@@ -70,26 +70,19 @@ namespace CFSG.LargeExtraspecial.S12Insp4
 open CFSG.Open CFSG.Blueprint CFSG.Assembly.LowTwoRank
 open CFSG.ComponentClassification.OuterAutomorphisms (Outer inner equivalence)
 
-theorem sub_one_dvd_pow_sub_one (q i : ℕ) : q - 1 ∣ q ^ i - 1 :=
-  Nat.sub_one_dvd_pow_sub_one q i
-
-theorem pow_dvd_mul_div {q a P d : ℕ} (hd : d ∣ P) : q ^ a ∣ q ^ a * P / d := by
-  rw [Nat.mul_div_assoc _ hd]
-  exact dvd_mul_right _ _
-
 theorem two_pow_mul_dvd {f a N : ℕ} (h : (2 ^ f) ^ a ∣ N) : 2 ^ (f * a) ∣ N := by
   rwa [pow_mul]
 
 theorem pow_dvd_ordA {q n : ℕ} (hn : 1 ≤ n) : q ^ (n * (n + 1) / 2) ∣ ordA n q := by
   unfold ordA
   refine pow_dvd_mul_div ((Nat.gcd_dvd_right _ _).trans
-    ((sub_one_dvd_pow_sub_one q 2).trans ?_))
+    ((Nat.sub_one_dvd_pow_sub_one q 2).trans ?_))
   exact Finset.dvd_prod_of_mem (fun i => q ^ i - 1) (Finset.mem_Icc.mpr ⟨le_rfl, by omega⟩)
 
 theorem pow_dvd_ordBC {q n : ℕ} (hn : 1 ≤ n) : q ^ (n * n) ∣ ordBC n q := by
   unfold ordBC
   refine pow_dvd_mul_div ((Nat.gcd_dvd_right _ _).trans
-    ((sub_one_dvd_pow_sub_one q (2 * 1)).trans ?_))
+    ((Nat.sub_one_dvd_pow_sub_one q (2 * 1)).trans ?_))
   exact Finset.dvd_prod_of_mem (fun i => q ^ (2 * i) - 1) (Finset.mem_Icc.mpr ⟨le_rfl, hn⟩)
 
 theorem pow_dvd_ordD (q n : ℕ) : q ^ (n * (n - 1)) ∣ ordD n q := by
@@ -101,45 +94,6 @@ theorem pow_dvd_ordTwistedD (q n : ℕ) : q ^ (n * (n - 1)) ∣ ordTwistedD n q 
   unfold ordTwistedD
   rw [mul_assoc]
   exact pow_dvd_mul_div (dvd_mul_of_dvd_left (Nat.gcd_dvd_right _ _) _)
-
-theorem pow_dvd_ordG2 (q : ℕ) : q ^ 6 ∣ ordG2 q := by
-  unfold ordG2
-  rw [mul_assoc]
-  exact dvd_mul_right _ _
-
-theorem pow_dvd_ordTrialityD4 (q : ℕ) : q ^ 12 ∣ ordTrialityD4 q := by
-  unfold ordTrialityD4
-  simp only [mul_assoc]
-  exact dvd_mul_right _ _
-
-theorem pow_dvd_ordF4 (q : ℕ) : q ^ 24 ∣ ordF4 q := by
-  unfold ordF4
-  simp only [mul_assoc]
-  exact dvd_mul_right _ _
-
-theorem pow_dvd_ordE6 (q : ℕ) : q ^ 36 ∣ ordE6 q := by
-  unfold ordE6
-  simp only [mul_assoc]
-  exact pow_dvd_mul_div (dvd_mul_of_dvd_left
-    ((Nat.gcd_dvd_right _ _).trans (sub_one_dvd_pow_sub_one q 12)) _)
-
-theorem pow_dvd_ordTwistedE6 (q : ℕ) : q ^ 36 ∣ ordTwistedE6 q := by
-  unfold ordTwistedE6
-  simp only [mul_assoc]
-  refine pow_dvd_mul_div (Dvd.dvd.mul_left (dvd_mul_of_dvd_left
-    ((Nat.gcd_dvd_right _ _).trans ?_) _) _)
-  simpa using Odd.nat_add_dvd_pow_add_pow q 1 (by decide : Odd 9)
-
-theorem pow_dvd_ordE7 (q : ℕ) : q ^ 63 ∣ ordE7 q := by
-  unfold ordE7
-  simp only [mul_assoc]
-  exact pow_dvd_mul_div (dvd_mul_of_dvd_left
-    ((Nat.gcd_dvd_right _ _).trans (sub_one_dvd_pow_sub_one q 18)) _)
-
-theorem pow_dvd_ordE8 (q : ℕ) : q ^ 120 ∣ ordE8 q := by
-  unfold ordE8
-  simp only [mul_assoc]
-  exact dvd_mul_right _ _
 
 theorem false_of_two_pow_dvd {X : Type} [Group X] (h2 : ∀ k, 2 ^ k ∣ Nat.card X → k ≤ 7)
     {a : ℕ} (ha : 8 ≤ a) (hd : 2 ^ a ∣ Nat.card X) : False := by
@@ -154,7 +108,7 @@ theorem false_of_three_pow_dvd {X : Type} [Group X]
 theorem false_of_psl {X : Type} [Group X] [Finite X] {n f : ℕ} (hn : 3 ≤ n) (hf : 1 ≤ f)
     (h : LieModel X .PSL n 2 f) (h2 : ∀ k, 2 ^ k ∣ Nat.card X → k ≤ 7)
     (h3 : 3 ^ 4 ∣ Nat.card X * Nat.card (Outer X)) : False := by
-  have hcl := LieType.Steinberg.statedClassicalModel_of_lieModel (by decide) h
+  have hcl := ComponentClassification.HarrisLit.T1.F3FG.lieModel_classical (by decide) h
   have hc := (CFSG.Timmesfeld.card_statedClassicalModel_two hcl).1 rfl
   have hout := (CFSG.RankThree.OuterOrder.higher_linear_unitary_outer_order_determinant_bound
     (Or.inl rfl) hn Nat.prime_two hf hcl).1
@@ -185,23 +139,23 @@ theorem false_of_exceptional {X : Type} [Group X] {τ : CFSG.Assembly.LowTwoRank
       Finset CFSG.Assembly.LowTwoRank.StatedLieTag))
     (hG2 : τ = .G2 → 2 ≤ f) (h : LieModel X τ 0 2 f)
     (h2 : ∀ k, 2 ^ k ∣ Nat.card X → k ≤ 7) : False := by
-  have hce := DW.chevalleyExceptionalModel_of_lieModel (by revert hτ; cases τ <;> decide) h
+  have hce := ComponentClassification.HarrisLit.T1.F3FG.lieModel_exceptional (by revert hτ; cases τ <;> decide) h
   have hc := CFSG.Timmesfeld.card_chevalleyExceptionalModel_two hce
   simp only [Finset.mem_insert, Finset.mem_singleton] at hτ
   rcases hτ with rfl | rfl | rfl | rfl | rfl | rfl | rfl
   · have := hG2 rfl
     exact false_of_two_pow_dvd h2 (a := f * 6) (by omega)
-      (two_pow_mul_dvd (by rw [hc]; exact pow_dvd_ordG2 _))
+      (two_pow_mul_dvd (by rw [hc]; exact AGLEmbedding.pow_dvd_ordG2 _))
   · exact false_of_two_pow_dvd h2 (a := f * 12) (by omega)
-      (two_pow_mul_dvd (by rw [hc]; exact pow_dvd_ordTrialityD4 _))
+      (two_pow_mul_dvd (by rw [hc]; exact GH74.Generic.S3.L3Ord.pow_dvd_ordTrialityD4 _))
   · exact false_of_two_pow_dvd h2 (a := f * 24) (by omega)
       (two_pow_mul_dvd (by rw [hc]; exact pow_dvd_ordF4 _))
   · exact false_of_two_pow_dvd h2 (a := f * 36) (by omega)
-      (two_pow_mul_dvd (by rw [hc]; exact pow_dvd_ordE6 _))
+      (two_pow_mul_dvd (by rw [hc]; exact EvenSmallLie.CatalogOrders.pow_dvd_ordE6 _))
   · exact false_of_two_pow_dvd h2 (a := f * 36) (by omega)
-      (two_pow_mul_dvd (by rw [hc]; exact pow_dvd_ordTwistedE6 _))
+      (two_pow_mul_dvd (by rw [hc]; exact StandardType.ggoPowDvdOrdTwistedE6 _))
   · exact false_of_two_pow_dvd h2 (a := f * 63) (by omega)
-      (two_pow_mul_dvd (by rw [hc]; exact pow_dvd_ordE7 _))
+      (two_pow_mul_dvd (by rw [hc]; exact EvenSmallLie.CatalogOrders.pow_dvd_ordE7 _))
   · exact false_of_two_pow_dvd h2 (a := f * 120) (by omega)
       (two_pow_mul_dvd (by rw [hc]; exact pow_dvd_ordE8 _))
 
@@ -211,19 +165,19 @@ theorem false_of_outcome {X : Type} [Group X] [Finite X] (hX : CFSG.Timmesfeld.O
   rcases hX with ⟨n, f, hn, hf, h⟩ | ⟨n, f, hn, hf, h⟩ | ⟨n, f, hn, hf, h | h⟩ | ⟨f, hf, h⟩ |
     ⟨f, hf, τ, hτ, h⟩ | h | he | hJ
   · exact false_of_psl hn hf h h2 h3
-  · have hcl := LieType.Steinberg.statedClassicalModel_of_lieModel (by decide) h
+  · have hcl := ComponentClassification.HarrisLit.T1.F3FG.lieModel_classical (by decide) h
     have hc := (CFSG.Timmesfeld.card_statedClassicalModel_two hcl).2.2.1 rfl
     have h9 : 3 * 3 ≤ n * n := Nat.mul_le_mul hn hn
     have := Nat.le_mul_of_pos_left (n * n) hf
     exact false_of_two_pow_dvd h2 (a := f * (n * n)) (by omega)
       (two_pow_mul_dvd (by rw [hc]; exact pow_dvd_ordBC (by omega)))
-  · have hcl := LieType.Steinberg.statedClassicalModel_of_lieModel (by decide) h
+  · have hcl := ComponentClassification.HarrisLit.T1.F3FG.lieModel_classical (by decide) h
     have hc := (CFSG.Timmesfeld.card_statedClassicalModel_two hcl).2.2.2.1 rfl
     have h12 : 4 * 3 ≤ n * (n - 1) := Nat.mul_le_mul hn (by omega)
     have := Nat.le_mul_of_pos_left (n * (n - 1)) hf
     exact false_of_two_pow_dvd h2 (a := f * (n * (n - 1))) (by omega)
       (two_pow_mul_dvd (by rw [hc]; exact pow_dvd_ordD _ _))
-  · have hcl := LieType.Steinberg.statedClassicalModel_of_lieModel (by decide) h
+  · have hcl := ComponentClassification.HarrisLit.T1.F3FG.lieModel_classical (by decide) h
     have hc := (CFSG.Timmesfeld.card_statedClassicalModel_two hcl).2.2.2.2 rfl
     have h12 : 4 * 3 ≤ n * (n - 1) := Nat.mul_le_mul hn (by omega)
     have := Nat.le_mul_of_pos_left (n * (n - 1)) hf
@@ -233,7 +187,7 @@ theorem false_of_outcome {X : Type} [Group X] [Finite X] (hX : CFSG.Timmesfeld.O
   · exact false_of_exceptional hf (by revert hτ; cases τ <;> decide)
       (fun hG => by subst hG; exact absurd hτ (by decide)) h h2
   · obtain ⟨e⟩ := CFSG.Timmesfeld.nonempty_mulEquiv_PSU3_of_lieModel h
-    have hcl := LieType.Steinberg.statedClassicalModel_of_lieModel (by decide) h
+    have hcl := ComponentClassification.HarrisLit.T1.F3FG.lieModel_classical (by decide) h
     have hout := (CFSG.RankThree.OuterOrder.higher_linear_unitary_outer_order_determinant_bound
       (Or.inr rfl) le_rfl Nat.prime_three le_rfl hcl).1
     simp only [CFSG.RankThree.OuterOrder.determinantParameter] at hout

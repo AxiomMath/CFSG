@@ -5,6 +5,8 @@ public import CFSG.GF2Type.Aschbacher1976Full.LeafQ8
 import CFSG.GF2Type.Aschbacher1976Full.ShapeSmall
 import CFSG.Adapters.StatedPSLTwoNine
 import CFSG.Permutation.FiveTransitive.AbelianTwoCyclic
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -142,7 +144,7 @@ theorem lieModel_psl_two_seven_or_alternating_six_of_centralizer {G : Type} [Gro
   have ht : orderOf (e2 z) = 2 := (orderOf_injective e2.toMonoidHom e2.injective z).trans hz
   have hcT : Nat.card (Subgroup.centralizer
       ({e2 z} : Set (Matrix.ProjectiveSpecialLinearGroup (Fin 2) K))) = 8 := by
-    rw [LeafDihedral.card_centralizer_transport e2 z, hcard]
+    rw [OddTranspositions.PartThree.card_centralizer_mulEquiv e2 z, hcard]
   obtain ⟨h1, h3⟩ := CFSG.Walter.psl2_centralizer_involution K hKcard hodd (by omega) ht
   have hq : p ^ f = 7 ∨ p ^ f = 9 := by
     have hpodd : p ^ f % 2 = 1 := Nat.odd_iff.mp hodd.pow

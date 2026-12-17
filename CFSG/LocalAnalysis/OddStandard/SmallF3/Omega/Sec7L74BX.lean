@@ -4,6 +4,9 @@ public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec7L74Symm
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec7Helpers2
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec7Helpers3
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.OutBOm6
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.Algebra.Group.Conj
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -15,9 +18,6 @@ namespace CFSG.OddStandard.SmallF3.Omega
 open Subgroup CFSG.Blueprint
 
 variable {G : Type} [Group G]
-
-private theorem layerCent_le (L : Subgroup G) (s : G) : layerCent L s ≤ L :=
-  (Subgroup.map_subtype_le (CFSG.layer ↥(L ⊓ centralizer ({s} : Set G)))).trans inf_le_left
 
 theorem sec74_BX_le [Finite G] (h36 : Asc82Lemma36) (h72 : Asc82Lemma72) (hP : Asc82Tab6P)
     (hO : Asc82Outside) {t : G} {L S : Subgroup G} {z g : G} (hA : Sec74Ass G t L S z g)
@@ -81,7 +81,7 @@ theorem sec74_BX_typeLg [Finite G] (h73 : Asc82Lemma73) (hP : Asc82Tab6P) (hF : 
     have hzg : InducesTypeSome (CFSG.conjugate L g) (g⁻¹ * z * g) 6 1 4 1 :=
       inducesTypeSome_conjugate hz.2 g
     have hzg2 : orderOf (g⁻¹ * z * g) = 2 := by
-      rw [orderOf_conj_inv]; exact hz.1
+      rw [orderOf_kconj]; exact hz.1
     have hc : u ∈ conjClassIn (CFSG.conjugate L g) (g⁻¹ * z * g) :=
       hP.i4_one_class G (CFSG.conjugate L g) (isOm6P_conjugate hLP g)
         (g⁻¹ * z * g) u hzgLg huLg hzg2 hu2 hzg hu4g

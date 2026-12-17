@@ -20,7 +20,7 @@ public import CFSG.Sporadic.Th.Max3.Data
 public import CFSG.Sporadic.ThSchreier.RigidityInputs
 public meta import CFSG.Sporadic.ThSchreier.Enc8
 public import CFSG.Sporadic.Th.Max3.Quotient
-public import Certificates.Certificate10091Base
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -102,7 +102,7 @@ theorem comm_nfM
   apply Subtype.ext
   rw [commutatorElement_def, Subgroup.coe_mul, Subgroup.coe_mul, Subgroup.coe_mul,
     Subgroup.coe_inv, Subgroup.coe_inv]
-  rcases ExtraspecialNF.zmod_two_cases (ExtraspecialNF.bil c v w) with hb | hb
+  rcases LargeExtraspecial.A2Mod.zmodTwo_eq_zero_or_one (ExtraspecialNF.bil c v w) with hb | hb
   · rw [hb, ZMod.val_zero, pow_zero] at h ⊢
     rw [Subgroup.coe_one]
     exact h

@@ -15,7 +15,7 @@ theorem elemAbelian_of_map_injective {Q S : Type} [Group Q] [Finite Q] [Group S]
     IsElemAbelian 3 W ∧ Nat.card W = Nat.card (W.map π) := by
   have hr : (π.comp W.subtype).range = W.map π := by
     ext x
-    simp [MonoidHom.mem_range, Subgroup.mem_map]
+    simp [Subgroup.mem_map]
   have hcard : Nat.card W = Nat.card (W.map π) := by
     rw [← hr]
     exact (card_range_of_injective' _ hinj).symm

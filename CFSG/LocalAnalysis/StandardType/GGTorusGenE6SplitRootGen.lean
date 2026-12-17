@@ -15,6 +15,7 @@ public import CFSG.LieType.Chevalley.SingleEdgePerfect
 public import CFSG.LieType.Chevalley.GraphFixedE6DiagonalCubes
 public import CFSG.HardMathSupport.Timmesfeld.Tables.T1b.WeylTorusAct
 public import CFSG.HardMathSupport.Timmesfeld.CrossChar.TwCompChain
+import CFSG.Shared.LieType.Steinberg.Adjoint.Pairs
 
 public section
 
@@ -29,11 +30,11 @@ theorem split_rootSL2_HSL_eq_coroot
     {L : Type} [Field L] {γ : Fin Tag.E6.rank → ℤ} (hγ : IsRoot Tag.E6 γ) (t : Lˣ) :
     rootSL2 Tag.E6 L γ (HSL t) = TwE6Coroot.coroot γ t := by
   have h2 : CFSG.LieType.Steinberg.Adjoint.iform γ γ = 2 :=
-    CFSG.HardMathSupport.Timmesfeld.LangTorus.iform_self_eq_two (τ := Tag.E6)
+    HardMathSupport.Timmesfeld.LangTorus.outer_iform_self_of_simplyLaced (τ := Tag.E6)
       (Or.inr (Or.inl rfl)) hγ
   refine CFSG.RankThree.PartOne.rootSL2_HSL_eq_rootDiagUnit hγ _ (fun δ _ => ?_) t
   rw [h2, Int.mul_ediv_cancel_left _ two_ne_zero]
-  exact CFSG.SeitzReduction.F4Pilot.iform_eq_sum_mul_iform_single γ δ
+  exact HardMathSupport.Foote.Coordinator.SplitFrame.DetectF4.iform_expand_right γ δ
 
 theorem split_coroot_mem_rationalComponent
     {L : Type} [Field L] [IsAlgClosed L] {p₀ : ℕ} (S : LangSetup Tag.E6 L p₀)
@@ -92,9 +93,9 @@ theorem eFrame_exists_coroot_in_component
         torusGroup Tag.E6 L := rootDiagUnit_mem_torusGroup _
     have hdiagM : rootDiagUnit Tag.E6 (fun i => Units.map ι.toMonoidHom (a i)) ∈
         S.D.model := by
-      rw [← baseChangeGL_rootDiagUnit (τ := Tag.E6) ι a]
+      rw [← SeitzReduction.F4Pilot.baseChangeGL_rootDiagUnit_eq_map (τ := Tag.E6) ι a]
       exact hSmodel _ (by
-        rw [baseChangeGL_rootDiagUnit]
+        rw [SeitzReduction.F4Pilot.baseChangeGL_rootDiagUnit_eq_map]
         exact (exceptional_Lang_adjoint_diagonal_lift Tag.E6 L _).1)
     exact CFSG.RankThree.PartOne.KE.mem_twistedTorusOf.mpr
       ⟨hdiagT, (LangDatum.mem_model S.D).mp hdiagM |>.2⟩
@@ -109,7 +110,7 @@ theorem eFrame_exists_coroot_in_component
     (baseChangeGL_injective (τ := Tag.E6) (f := ι)).comp Subtype.val_injective
   have hbc_d : baseChangeGL (τ := Tag.E6) ι
       (rootDiagUnit Tag.E6 (zetaVec ζ hζ x)) = rootDiagUnit Tag.E6 aL :=
-    baseChangeGL_rootDiagUnit (τ := Tag.E6) ι (zetaVec ζ hζ x)
+    SeitzReduction.F4Pilot.baseChangeGL_rootDiagUnit_eq_map (τ := Tag.E6) ι (zetaVec ζ hζ x)
   have hd1 : rootDiagUnit Tag.E6 (zetaVec ζ hζ x) ≠ 1 := by
     intro h
     apply hx
@@ -235,7 +236,7 @@ theorem eFrame_exists_coroot_in_component
     show baseChangeGL (τ := Tag.E6) ι
         (rootDiagUnit Tag.E6 (CFSG.SeitzReduction.E6Pilot.corootTuple α s)) =
       rootDiagUnit Tag.E6 (CFSG.SeitzReduction.E6Pilot.corootTuple α sL)
-    rw [baseChangeGL_rootDiagUnit]
+    rw [SeitzReduction.F4Pilot.baseChangeGL_rootDiagUnit_eq_map]
     congr 1
     funext k
     rw [CFSG.SeitzReduction.E6Pilot.corootTuple, CFSG.SeitzReduction.E6Pilot.corootTuple]

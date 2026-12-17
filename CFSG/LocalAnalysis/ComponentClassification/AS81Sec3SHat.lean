@@ -3,6 +3,13 @@ module
 public import CFSG.LocalAnalysis.ComponentClassification.AS81Sec3SHatZ
 public import CFSG.LocalAnalysis.ComponentClassification.AS81Sec3CentZRed
 public import CFSG.LocalAnalysis.ComponentClassification.AS81Sec3PointIrr
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod_7
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Shared.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -19,15 +26,6 @@ open scoped commutatorElement Pointwise
 namespace Sec3SHat
 
 variable {G : Type} [Group G]
-
-theorem le_oddCoreIn_of_odd {N L : Subgroup G} (hNL : N ≤ L)
-    (hLN : L ≤ normalizer (N : Set G)) (hodd : Odd (Nat.card N)) : N ≤ AS76b.oddCoreIn L := by
-  have hn : (N.subgroupOf L).Normal := (normal_subgroupOf_iff_le_normalizer hNL).mpr hLN
-  have hodd' : Odd (Nat.card (N.subgroupOf L)) := by
-    rwa [Nat.card_congr (subgroupOfEquivOfLe hNL).toEquiv]
-  have h := AS76b.le_assemblyOddCore hn hodd'
-  intro x hx
-  exact ⟨⟨x, hNL hx⟩, h hx, rfl⟩
 
 theorem le_of_perfect {F C R : Subgroup G} (hF : ⁅F, F⁆ = F) (hCF : C ≤ F)
     (hFC : F ≤ normalizer (C : Set G)) (hRF : R ≤ F) [Group.IsSolvable R]
@@ -102,7 +100,7 @@ theorem comm_of_mem_pointRadical (hq : q.polarBilin.Nondegenerate) {a : V} (ha0 
 theorem mul_self_of_mem_pointRadical (hq : q.polarBilin.Nondegenerate) {a : V} (ha0 : a ≠ 0)
     (ha : q a = 0) {t : V ≃ₗ[ZMod 2] V} (ht : t ∈ pointRadical q a) : t * t = 1 := by
   obtain ⟨u, hau, rfl⟩ := (CFSG.LargeExtraspecial.mem_pointRadical_iff hq ha0 ha).mp ht
-  exact CFSG.LargeExtraspecial.eichler_mul_self hau
+  exact LargeExtraspecial.AS35YR.siegel_mul_self hau
 
 end PointRadical
 
@@ -119,11 +117,11 @@ theorem oddCoreIn_CF_le :
     AS76b.oddCoreIn (sec3F (Q₀ ⊔ Q) ⊓ centralizer ((Q₀ ⊔ Q : Subgroup G) : Set G)) ≤
       AS76b.oddCoreIn (centralizer ((Q₀ ⊔ Q : Subgroup G) : Set G)) := by
   set C₁ := sec3F (Q₀ ⊔ Q) ⊓ centralizer ((Q₀ ⊔ Q : Subgroup G) : Set G) with hC₁
-  refine Sec3SHat.le_oddCoreIn_of_odd ((AS76b.oddCoreIn_le C₁).trans inf_le_right)
+  refine Sec3SHat.le_oddCoreIn_of_odd ((Asc76X.oddCoreIn_le C₁).trans inf_le_right)
     (fun c hc => ?_) (AS76b.odd_card_oddCoreIn C₁)
   have hcN : c ∈ H.xsub.N := centralizer_le_normalizer _ hc
   exact AS76b.normalizer_le_normalizer_oddCoreIn C₁
-    (mem_normalizer_inf (H.N_le_normalizer_F hcN) (AS81.mem_normalizer_centralizer hcN))
+    (LocalAnalysis.WeakClosure81.seven_twelve_root_mem_normalizer_inf (H.N_le_normalizer_F hcN) (mem_normalizer_centralizer_of_mem_normalizer hcN))
 
 theorem oddCoreIn_le_centralizer_F (hΩ : omegaGroup H.xsub.q H.xsub.q_nondegenerate ≤ H.ρG.range)
     (hQF : Q₀ ⊔ Q ≤ sec3F (Q₀ ⊔ Q))
@@ -134,15 +132,15 @@ theorem oddCoreIn_le_centralizer_F (hΩ : omegaGroup H.xsub.q H.xsub.q_nondegene
   set Fs := sec3F (Q₀ ⊔ Q) with hFs
   set C₁ := Fs ⊓ centralizer ((Q₀ ⊔ Q : Subgroup G) : Set G) with hC₁
   set R₃ := AS76b.oddCoreIn C₁ with hR₃
-  have hR₃C₁ : R₃ ≤ C₁ := AS76b.oddCoreIn_le C₁
+  have hR₃C₁ : R₃ ≤ C₁ := Asc76X.oddCoreIn_le C₁
   have hR₃F : R₃ ≤ Fs := hR₃C₁.trans inf_le_left
   have hR₃Q : R₃ ≤ centralizer ((Q₀ ⊔ Q : Subgroup G) : Set G) := hR₃C₁.trans inf_le_right
   have hFR : Fs ≤ normalizer (R₃ : Set G) := fun f hf =>
-    AS76b.normalizer_le_normalizer_oddCoreIn C₁ (mem_normalizer_inf (le_normalizer hf)
-      (AS81.mem_normalizer_centralizer (H.F_le_N hf)))
+    AS76b.normalizer_le_normalizer_oddCoreIn C₁ (LocalAnalysis.WeakClosure81.seven_twelve_root_mem_normalizer_inf (le_normalizer hf)
+      (mem_normalizer_centralizer_of_mem_normalizer (H.F_le_N hf)))
   set C₃ := Fs ⊓ centralizer (R₃ : Set G) with hC₃
   have hFC₃ : Fs ≤ normalizer (C₃ : Set G) := fun f hf =>
-    mem_normalizer_inf (le_normalizer hf) (AS81.mem_normalizer_centralizer (hFR hf))
+    LocalAnalysis.WeakClosure81.seven_twelve_root_mem_normalizer_inf (le_normalizer hf) (mem_normalizer_centralizer_of_mem_normalizer (hFR hf))
   have hB₀C₃ : B₀ ≤ C₃ := fun b hb => mem_inf.mpr ⟨H.B₀_le_F hb,
     mem_centralizer_iff.mpr fun r hr =>
       (mem_centralizer_iff.mp (hOB (H.oddCoreIn_CF_le hr)) b hb).symm⟩
@@ -218,7 +216,7 @@ theorem U_le_SHat (hQF : Q₀ ⊔ Q ≤ sec3F (Q₀ ⊔ Q)) :
     (Q₀ ⊔ Q) ⊓ centralizer (Zs : Set G) ≤ sec3SHat (Q₀ ⊔ Q) Zs := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   refine CFSG.LieType.BorelTits.le_pCoreOf_of_le_normalizer 2 (inf_le_inf_right _ hQF)
-    (fun c hc => mem_normalizer_inf (H.F_le_N hc.1) (le_normalizer hc.2)) ?_
+    (fun c hc => LocalAnalysis.WeakClosure81.seven_twelve_root_mem_normalizer_inf (H.F_le_N hc.1) (le_normalizer hc.2)) ?_
   exact (IsPGroup.of_card (n := 9) H.card).to_le inf_le_left
 
 theorem exists_mul_of_ρF_eq_one (hQF : Q₀ ⊔ Q ≤ sec3F (Q₀ ⊔ Q)) (hZQ : Zs ≤ Q)
@@ -228,7 +226,7 @@ theorem exists_mul_of_ρF_eq_one (hQF : Q₀ ⊔ Q ≤ sec3F (Q₀ ⊔ Q)) (hZQ 
   set R₃ := AS76b.oddCoreIn (sec3F (Q₀ ⊔ Q) ⊓ centralizer ((Q₀ ⊔ Q : Subgroup G) : Set G))
     with hR₃
   have hR₃Q : R₃ ≤ centralizer ((Q₀ ⊔ Q : Subgroup G) : Set G) :=
-    (AS76b.oddCoreIn_le _).trans inf_le_right
+    (Asc76X.oddCoreIn_le _).trans inf_le_right
   have hQ₁R : Q₀ ⊔ Q ≤ normalizer (R₃ : Set G) := fun w hw =>
     centralizer_le_normalizer _ (mem_centralizer_iff.mpr fun r hr =>
       (mem_centralizer_iff.mp (hR₃Q hr) w hw).symm)
@@ -280,7 +278,7 @@ theorem ρF_mem_pointRadical (hΩ : omegaGroup H.xsub.q H.xsub.q_nondegenerate �
   obtain ⟨b, hb⟩ := CFSG.ClassicalGroups.Orthogonal.exists_polar_ne_zero H.xsub.q_nondegenerate
     (H.cl_ne_zero hZQ hz₂ hz₂z)
   have hab : polar H.xsub.q (H.xsub.cl z₂) b = 1 :=
-    CFSG.LargeExtraspecial.OrthoF2.zmod2_eq_one_of_ne_zero hb
+    zmod_two_eq_one hb
   have hle := AS81.PointIrr.le_pointRadical_of_isPGroup H.xsub.q_nondegenerate
     (by rw [H.finrank_Qt]) hab (P := (S.subgroupOf (sec3F (Q₀ ⊔ Q))).map H.ρF)
     ((hS2.comap_subtype (K := sec3F (Q₀ ⊔ Q))).map H.ρF)
@@ -339,9 +337,9 @@ theorem exists_mem_SHat_of_mem_pointRadical
   set a := H.xsub.cl z₂ with ha
   have ha0 : a ≠ 0 := H.cl_ne_zero hZQ hz₂ hz₂z
   have haq : H.xsub.q a = 0 := H.q_cl_eq_zero hZQ hz₂
-  have hR₃F : R₃ ≤ Fs := (AS76b.oddCoreIn_le _).trans inf_le_left
+  have hR₃F : R₃ ≤ Fs := (Asc76X.oddCoreIn_le _).trans inf_le_left
   have hR₃Q : R₃ ≤ centralizer ((Q₀ ⊔ Q : Subgroup G) : Set G) :=
-    (AS76b.oddCoreIn_le _).trans inf_le_right
+    (Asc76X.oddCoreIn_le _).trans inf_le_right
   have hR₃Z : R₃ ≤ centralizer (Zs : Set G) := fun r hr =>
     Subgroup.centralizer_le (hZQ.trans H.Q_le) (hR₃Q hr)
   have hρR : ∀ r (hr : r ∈ R₃), H.ρF ⟨r, hR₃F hr⟩ = 1 := fun r hr =>
@@ -360,7 +358,7 @@ theorem exists_mem_SHat_of_mem_pointRadical
     exact mem_inf.mpr ⟨hcF, hcZ⟩
   have hCPh : C ≤ normalizer (Ph : Set G) := by
     intro c hc
-    refine AS76b.mem_normalizer_of_map_conj_le ?_
+    refine mem_normalizer_of_map_le ?_
     rintro _ ⟨p, hp, rfl⟩
     obtain ⟨hpF, hpt, hpZ⟩ := hPhmem hp
     have hcF : c ∈ Fs := hc.1
@@ -420,11 +418,11 @@ theorem exists_mem_SHat_of_mem_pointRadical
   have hTc : (T : Subgroup ↥Ph).Characteristic := Sylow.characteristic_of_normal T hTn
   have hTS : (T : Subgroup ↥Ph).map Ph.subtype ≤ sec3SHat (Q₀ ⊔ Q) Zs :=
     CFSG.LieType.BorelTits.le_pCoreOf_of_le_normalizer 2 ((map_subtype_le _).trans hPhC)
-      (fun c hc => CFSG.LieType.BorelTits.normalizer_le_normalizer_map_of_characteristic
+      (fun c hc => Holt.General.NoRelevant.normalizer_le_normalizer_map
         (T : Subgroup ↥Ph) (hCPh hc)) (T.isPGroup.map _)
   have hTall : ∀ p : ↥Ph, ∀ n : ℕ, p ^ 2 ^ n = 1 → p ∈ (T : Subgroup ↥Ph) := by
     intro p n hn
-    obtain ⟨T', hT'⟩ := (AS76b.isPGroup_zpowers_of_pow_eq_one hn).exists_le_sylow
+    obtain ⟨T', hT'⟩ := (GH74.GLS.Stage1.Thm3.Sec6.G2Syl.IASL2.isPGroup_zpowers_two hn).exists_le_sylow
     have : Unique (Sylow 2 ↥Ph) := Sylow.unique_of_normal T hTn
     rw [Subsingleton.elim T' T] at hT'
     exact hT' (mem_zpowers p)
@@ -600,7 +598,7 @@ theorem centerIn_SHat (hΩ : omegaGroup H.xsub.q H.xsub.q_nondegenerate ≤ H.ρ
       H.xsub.q_nondegenerate ha0 haq (H.ρF_mem_pointRadical hΩ hQF hZQ hz₂ hz₂z (s := ⟨s, hsF⟩) hs)
     have hw : w ∈ (ZMod 2) ∙ H.xsub.cl z₂ := by
       rw [← LinearMap.BilinForm.orthogonal_orthogonal H.xsub.q_nondegenerate
-        (CFSG.LargeExtraspecial.OrthoF2.isRefl_polarBilin H.xsub.q) ((ZMod 2) ∙ H.xsub.cl z₂),
+        (omegaA2_isRefl H.xsub.q) ((ZMod 2) ∙ H.xsub.cl z₂),
         LinearMap.BilinForm.mem_orthogonal_iff]
       intro v hv
       have hva : polar H.xsub.q (H.xsub.cl z₂) v = 0 :=

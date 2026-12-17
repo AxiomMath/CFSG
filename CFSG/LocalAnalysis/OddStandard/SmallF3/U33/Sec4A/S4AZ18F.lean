@@ -29,7 +29,7 @@ theorem z18_cent_V1_Y (h : L41GPh16 t L S x₁ x₂ lam rho) {v : G}
     intro k hk
     have hkM : k ∈ l41M t x₁ x₂ rho :=
       z18_V1_le_M h.toL41GPh15 (Subgroup.mem_sup_right (Subgroup.subset_closure hk))
-    exact mem_normalizer_of_conj_mem fun q hq => h.q1facts.normal_Q1.2 k hkM q hq
+    exact HigherRank.YamadaG23.y4_mem_normalizer_of_conj_mem fun q hq => h.q1facts.normal_Q1.2 k hkM q hq
   have hv' : v ∈ ((l41Q1 t x₁ x₂ rho ⊔ closure ({t, lam} : Set G) : Subgroup G) : Set G) := hv
   rw [Subgroup.coe_mul_of_right_le_normalizer_left _ _ hKn] at hv'
   obtain ⟨q, hq, k, hk, rfl⟩ := Set.mem_mul.mp hv'

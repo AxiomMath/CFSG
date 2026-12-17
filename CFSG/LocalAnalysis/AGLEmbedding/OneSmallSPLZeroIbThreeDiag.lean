@@ -5,6 +5,7 @@ public import CFSG.LocalAnalysis.RankThreeCoreUniqueness.PrimeComplementCore
 import CFSG.LocalAnalysis.AGLEmbedding.SPLMSideOrbit
 import CFSG.GroupTheory.LocalCores.Components
 import CFSG.GroupTheory.LocalCores.PrimeSetCore
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
 
 public section
 
@@ -97,11 +98,11 @@ theorem exists_perfect_diag {Λ : Subgroup Y} (hΛ : CFSG.IsComponent Λ) {u : Y
     congr 1
     ext x
     simp [MulAut.conj_apply, mul_assoc]
-  have hne₁ : Λ₁ ≠ Λ := fun h => hun (SPLMSide.mem_normalizer_of_map_conj_eq h)
+  have hne₁ : Λ₁ ≠ Λ := fun h => hun (mem_normalizer_of_map_conj_eq_self h)
   have hne₂ : Λ₂ ≠ Λ := by
     intro h
     apply hun
-    have h2 : u ^ 2 ∈ Subgroup.normalizer (Λ : Set Y) := SPLMSide.mem_normalizer_of_map_conj_eq h
+    have h2 : u ^ 2 ∈ Subgroup.normalizer (Λ : Set Y) := mem_normalizer_of_map_conj_eq_self h
     have : u = (u ^ 2) ^ 2 := by
       rw [← pow_mul, show 2 * 2 = 3 + 1 by norm_num, pow_add, hu3, one_mul, pow_one]
     rw [this]

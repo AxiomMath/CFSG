@@ -55,9 +55,6 @@ theorem pCoreOf_le_oTwoFIn : pCoreOf 2 H ≤ oTwoFIn H := by
   rw [this]
   exact one_mem _
 
-theorem mem_pCore_two_iff {L : Subgroup G} {y : ↥L} :
-    y ∈ CFSG.pCore 2 ↥L ↔ (y : G) ∈ pCoreOf 2 L := (CFSG.mem_openPCoreOf_iff y).symm
-
 theorem exists_pow_mem_oTwoFIn_of_mem_sup (hRH : R ≤ H) (hR : IsPGroup 2 R) {x : G}
     (hx : x ∈ oTwoFIn H ⊔ R) : ∃ k : ℕ, x ^ 2 ^ k ∈ oTwoFIn H := by
   have hnorm : R ≤ Subgroup.normalizer (oTwoFIn H : Set G) := hRH.trans le_normalizer_oTwoFIn
@@ -106,23 +103,14 @@ theorem le_oTwoFIn_of_isShort2 (hRH : R ≤ H) (hR : IsPGroup 2 R) {L : Subgroup
   have : (⟨l, hl⟩ : ↥L) ∈ N := by rw [hNtop]; trivial
   exact Subgroup.mem_subgroupOf.mp this
 
-theorem natCard_pCore_quotient_of_isAltType_three {L : Subgroup G} (h : IsAltType L 3) :
-    Nat.card (↥L ⧸ CFSG.pCore 2 ↥L) = 3 := by
-  obtain ⟨α, hα, hker, -⟩ := h
-  have e : (↥L ⧸ CFSG.pCore 2 ↥L) ≃* alternatingGroup (Fin 3) :=
-    (QuotientGroup.quotientMulEquivOfEq hker.symm).trans
-      (QuotientGroup.quotientKerEquivOfSurjective α hα)
-  rw [Nat.card_congr e.toEquiv, Nat.card_eq_fintype_card, card_alternatingGroup]
-  simp [Fintype.card_fin, Nat.factorial]
-
 theorem not_isBorelOfBlock_self {L : Subgroup G} (hL3 : IsAltType L 3) : ¬ IsBorelOfBlock L L := by
   intro hB
-  have hcard := natCard_pCore_quotient_of_isAltType_three hL3
+  have hcard := H13.Sec77.card_quot_of_isAltType_three hL3
   simp only [IsBorelOfBlock, hcard, ↓reduceIte] at hB
   have htop : CFSG.pCore 2 ↥L = ⊤ := by
     rw [eq_top_iff]
     intro y _
-    exact mem_pCore_two_iff.mpr (hB y.2)
+    exact H13.KGFFZ.mem_pCore_iff'.mpr (hB y.2)
   have h1 : Nat.card (↥L ⧸ CFSG.pCore 2 ↥L) = 1 := by
     rw [htop]
     exact Subgroup.index_top
@@ -175,7 +163,7 @@ theorem mem_pCoreOf_of_pow_eq_one {x : G} (hx : x ∈ oTwoFIn H) {k : ℕ} (hk :
     have := congrArg Subtype.val h4
     simpa [hz] using this
   have h6 : (⟨x, hxH⟩ : ↥H) ∈ CFSG.pCore 2 ↥H := (QuotientGroup.eq_one_iff _).mp h5
-  exact (mem_pCore_two_iff (L := H) (y := ⟨x, hxH⟩)).mp h6
+  exact (H13.KGFFZ.mem_pCore_iff' (I := H) (k := ⟨x, hxH⟩)).mp h6
 
 theorem isSylowTwoOf_oTwoFIn_sup (hRH : R ≤ H) (hR : IsPGroup 2 R) (hP : pCoreOf 2 H ≤ R) :
     IsSylowTwoOf R (oTwoFIn H ⊔ R) := by
@@ -248,7 +236,7 @@ theorem mem_pCore_of_sq_mem {L : Subgroup G} (hLY : L ≤ oTwoFIn H) {ℓ : ↥L
     intro g hg
     exact Subgroup.inf_normalizer_le_normalizer_inf
       ⟨le_normalizer_pCoreOf 2 H (hLH hg), Subgroup.le_normalizer hg⟩
-  exact mem_pCore_two_iff.mpr (hPL ⟨hP, ℓ.2⟩)
+  exact H13.KGFFZ.mem_pCore_iff'.mpr (hPL ⟨hP, ℓ.2⟩)
 
 theorem eq_one_of_mul_self_eq_one {L : Subgroup G} (hLY : L ≤ oTwoFIn H) {K : Type*} [Group K]
     (α : ↥L →* K) (hα : Function.Surjective α) (hker : α.ker = CFSG.pCore 2 ↥L)
@@ -345,7 +333,7 @@ theorem c2_6_two (hC129 : ASC129Statement G) (h : HypC23 H R M) (hF : CharTwo (o
     have hA3 : IsAltType (Lb i) 3 := C2Six.isAltType_three_of_isChi0Block hchi (hLY i)
     refine ⟨⟨hchi.1.1, hLY i, ?_⟩, hA3, fun hLM => ?_⟩
     · have hsub : IsSubnormal (Lb i) (oTwoFIn H ⊔ R) := IsBlock2.isSubnormal hchi.1
-      exact (isSubnormal_iff_subgroupOf (hLY i)).mp (A3.subnormal_of_le_of_le hsub (hLY i) hYX)
+      exact (IsSubnormal.iff_subgroupOf (hLY i)).mp (A3.subnormal_of_le_of_le hsub (hLY i) hYX)
     · apply C2Six.not_isBorelOfBlock_self hA3
       have : Lb i ⊓ (M ⊓ (oTwoFIn H ⊔ R)) = Lb i := inf_eq_left.mpr (le_inf hLM hLX)
       rwa [this] at hBor
@@ -361,5 +349,23 @@ theorem c2_6_two (hC129 : ASC129Statement G) (h : HypC23 H R M) (hF : CharTwo (o
     exact ⟨m, ⟨hm.1, hmY⟩, y, hy, hxy⟩
 
 end Main
+
+end CFSG.Quasithin
+
+end
+
+namespace CFSG.Quasithin
+open CFSG.Open
+open CFSG.QuasithinUnique
+variable {G : Type} [Group G] [Finite G]
+
+omit [Finite G] in
+public theorem isBlock2_of_oTwoFIn {M X : Subgroup G} (hX : IsBlock2 (oTwoFIn M) X) : IsBlock2 M X := by
+  have hXF : X ≤ oTwoFIn M := hX.2.1
+  have hFM : IsSubnormal (oTwoFIn M) M :=
+    A3.subnormal_of_normal C2Six.oTwoFIn_le C2Six.normal_oTwoFIn_subgroupOf
+  have hsub : IsSubnormal X M := IsSubnormal.trans (IsBlock2.isSubnormal hX) hFM
+  exact ⟨hX.1, hXF.trans C2Six.oTwoFIn_le,
+    (IsSubnormal.iff_subgroupOf (hXF.trans C2Six.oTwoFIn_le)).mp hsub⟩
 
 end CFSG.Quasithin

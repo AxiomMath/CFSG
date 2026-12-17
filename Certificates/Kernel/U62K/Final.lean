@@ -3,6 +3,8 @@ module
 public import Certificates.Kernel.U62K.Pts
 public import Certificates.Kernel.U62K.Sound
 public import Certificates.Kernel.U62K.Assemble
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
 
 public section
 
@@ -76,13 +78,13 @@ theorem pB_E : ∀ {l : List ℕ}, (∀ a ∈ l, a ∈ CFSG.KD.U62K.D.B) → ∀
       exact h2
 
 theorem E_comm : ∀ u ∈ E, ∀ v ∈ E, u * v = v * u :=
-  CertificateChecks.U62Group.closure_comm fun x ⟨a, ha, hxa⟩ y ⟨b, hb, hyb⟩ =>
+  CFSG.GroupTheory.TwoWeights.closure_comm fun x ⟨a, ha, hxa⟩ y ⟨b, hb, hyb⟩ =>
     Subtype.ext (by
       rw [Subgroup.coe_mul, Subgroup.coe_mul, hxa, hyb]
       exact basis_spec.2.2 a ha b hb)
 
 theorem E_sq : ∀ u ∈ E, u * u = 1 :=
-  CertificateChecks.U62Group.closure_sq
+  CFSG.closure_sq
     (fun x ⟨a, ha, hxa⟩ y ⟨b, hb, hyb⟩ => Subtype.ext (by
       rw [Subgroup.coe_mul, Subgroup.coe_mul, hxa, hyb]
       exact basis_spec.2.2 a ha b hb))

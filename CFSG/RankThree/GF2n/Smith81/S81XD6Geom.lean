@@ -54,7 +54,7 @@ theorem single_mem_W0D_iff (a : Idx0) :
     have h5 := congrArg (fun f : V K => f (shift γ (a : Fin e7Data.d))) h4
     have h6 : shift γ (a : Fin e7Data.d) = (a0 : Fin e7Data.d) := by
       by_contra hne
-      simp only [Finsupp.smul_apply, Finsupp.single_apply, ite_eq_right (Ne.symm hne), ite_true, smul_eq_mul,
+      simp only [smul_apply, Finsupp.single_apply, ite_eq_right hne, ite_true, smul_eq_mul,
         mul_zero] at h5
       exact zero_ne_one h5
     have := wt_shift hγ.1 h2
@@ -105,17 +105,6 @@ theorem W0D_map_of_ULG {u : Gp K} (hu : u ∈ ULG K) {x : W K ≃ₗ[K] W K} (hx
   exact Submodule.mem_span_singleton.2 ⟨t, rfl⟩
 
 omit [CharP K 2] in
-theorem torMon_weight {t₁ t₂ n : Gp K} {σ : Fin e7Data.d → Fin e7Data.d}
-    {ρ : (Fin (Tag.rank .E7) → ℤ) → (Fin (Tag.rank .E7) → ℤ)} (ht₁ : t₁ ∈ Tor K) (ht₂ : t₂ ∈ Tor K)
-    (hn : IsMon n σ ρ) (a : Fin e7Data.d) :
-    ∃ s : K, s ≠ 0 ∧ endoE (t₁ * n * t₂) (Finsupp.single a 1) = s • Finsupp.single (σ a) 1 := by
-  obtain ⟨s₁, hs₁, h₁⟩ := tor_diag ht₁ (σ a)
-  obtain ⟨s₂, hs₂, h₂⟩ := tor_diag ht₂ a
-  refine ⟨s₂ * s₁, mul_ne_zero hs₂ hs₁, ?_⟩
-  show endoE t₁ (endoE n (endoE t₂ (Finsupp.single a 1))) = _
-  rw [h₂, map_smul, hn.weight a, map_smul, h₁, smul_smul]
-
-omit [CharP K 2] in
 theorem torMon_inv_weight {t₁ t₂ n : Gp K} {σ : Fin e7Data.d → Fin e7Data.d}
     {ρ : (Fin (Tag.rank .E7) → ℤ) → (Fin (Tag.rank .E7) → ℤ)} (ht₁ : t₁ ∈ Tor K) (ht₂ : t₂ ∈ Tor K)
     (hn : IsMon n σ ρ) (a : Fin e7Data.d) :
@@ -132,7 +121,7 @@ theorem conj_UA0_of_line {g₀ : Gp K} (hg : g₀ ∈ LamG K) {c : K} (_hc : c �
     (h : endoE g₀ (Finsupp.single b0 1) = c • Finsupp.single b0 1) :
     ∀ x ∈ UA K b0, g₀ * x * g₀⁻¹ ∈ UA K b0 := by
   obtain ⟨u₁, hu₁, t₁, ht₁, t₂, ht₂, u₂, hu₂, n, σ, ρ, hn, hgeq⟩ := bruhat_L hg
-  obtain ⟨s, hs, hM⟩ := torMon_weight ht₁ ht₂ hn b0
+  obtain ⟨s, hs, hM⟩ := D6Normalizer.weight_torMon ht₁ ht₂ hn b0
   have h0 : endoE g₀ (Finsupp.single b0 1) = s • endoE u₁ (Finsupp.single (σ b0) 1) := by
     rw [hgeq]
     show endoE u₁ (endoE (t₁ * n * t₂) (endoE u₂ (Finsupp.single b0 1))) = _
@@ -149,7 +138,7 @@ theorem conj_UA0_of_line {g₀ : Gp K} (hg : g₀ ∈ LamG K) {c : K} (_hc : c �
     have hL : (Finsupp.single (σ b0) (1 : K) : V K) (σ b0) = 1 := Finsupp.single_eq_same
     rw [h3] at hL
     have hR : ((s⁻¹ * c) • (Finsupp.single b0 1 : V K)) (σ b0) = 0 := by
-      rw [Finsupp.smul_apply, Finsupp.single_apply, ite_eq_right (Ne.symm hne), smul_zero]
+      rw [smul_apply, Finsupp.single_apply, ite_eq_right hne, smul_zero]
     rw [hR] at hL
     exact zero_ne_one hL
   intro x hx
@@ -208,7 +197,7 @@ theorem point_nf {g₀ u₁ u₂ t₁ t₂ n : Gp K} {σ : Fin e7Data.d → Fin 
     (ht₂ : t₂ ∈ Tor K) (hn : IsMon n σ ρ) (hg : g₀ = u₁ * (t₁ * n * t₂) * u₂) :
     ∃ s : K, s ≠ 0 ∧
       endoE g₀ (Finsupp.single b0 1) = s • endoE u₁ (Finsupp.single (σ b0) 1) := by
-  obtain ⟨s, hs, hM⟩ := torMon_weight ht₁ ht₂ hn b0
+  obtain ⟨s, hs, hM⟩ := D6Normalizer.weight_torMon ht₁ ht₂ hn b0
   refine ⟨s, hs, ?_⟩
   rw [hg]
   show endoE u₁ (endoE (t₁ * n * t₂) (endoE u₂ (Finsupp.single b0 1))) = _
@@ -226,19 +215,19 @@ theorem special_nf_L {g₀ u₁ u₂ t₁ t₂ n : Gp K} {σ : Fin e7Data.d → 
       group
     rw [e]
     exact mul_mem (mul_mem (inv_mem (ULG_le_LamG hu₁)) hg0) (inv_mem (ULG_le_LamG hu₂))
-  obtain ⟨s', hs', hM0⟩ := torMon_weight ht₁ ht₂ hn b0
+  obtain ⟨s', hs', hM0⟩ := D6Normalizer.weight_torMon ht₁ ht₂ hn b0
   have hV0 : (Finsupp.single b0 (1 : K) : V K) ∈ V0 K := by
     rw [mem_V0]
     intro b hb
     have hne : b ≠ b0 := fun h => hb (h ▸ mem_idx0.2 pr_b0_theta)
-    rw [Finsupp.single_apply, ite_eq_right (Ne.symm hne)]
+    rw [Finsupp.single_apply, ite_eq_right hne]
   have hσ0 : pr (σ b0) theta = 0 := by
     have h1 := Lam_stabilizes_V0 (mem_LamG.1 hM) hV0
     have h2 : endoE (t₁ * n * t₂) (Finsupp.single b0 1) ∈ V0 K := h1
     rw [hM0] at h2
     by_contra hne
     have h3 := (mem_V0.1 h2) (σ b0) (fun h => hne (mem_idx0.1 h))
-    rw [Finsupp.smul_apply, Finsupp.single_eq_same, smul_eq_mul, mul_one] at h3
+    rw [smul_apply, Finsupp.single_eq_same, smul_eq_mul, mul_one] at h3
     exact hs' h3
   refine ⟨hσ0, ?_, ?_⟩
   · intro hnear
@@ -270,14 +259,14 @@ theorem single_mem_V0_of {b : Fin e7Data.d} (hb : pr b theta = 0) :
   rw [mem_V0]
   intro b' hb'
   have hne : b' ≠ b := fun h => hb' (h ▸ mem_idx0.2 hb)
-  rw [Finsupp.single_apply, ite_eq_right (Ne.symm hne)]
+  rw [Finsupp.single_apply, ite_eq_right hne]
 
 omit [CharP K 2] in
 theorem pr_theta_of_smul_single_mem_V0 {a : Fin e7Data.d} {s : K} (hs : s ≠ 0)
     (h : s • (Finsupp.single a (1 : K) : V K) ∈ V0 K) : pr a theta = 0 := by
   by_contra hne
   have h3 := (mem_V0.1 h) a (fun h' => hne (mem_idx0.1 h'))
-  rw [Finsupp.smul_apply, Finsupp.single_eq_same, smul_eq_mul, mul_one] at h3
+  rw [smul_apply, Finsupp.single_eq_same, smul_eq_mul, mul_one] at h3
   exact hs h3
 
 theorem d6_lemmaS : ∀ g ∈ EAut0 K, SpecialAt (betaWL K) (p0 K) (rootRad0 K) g →

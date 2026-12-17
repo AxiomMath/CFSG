@@ -5,6 +5,9 @@ public import Mathlib.GroupTheory.Sylow
 import CFSG.ThirdParty.QiuzhenCFSG.Glauberman.DicksonClassification
 import CFSG.Quasithin.Recognition.St84.L2Group
 public import Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Projective
+import CFSG.Mathlib.Algebra.Ring.Parity
+import CFSG.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Projective
+import CFSG.Shared.ThirdParty.QiuzhenCFSG.BenderSuzuki.External.Huppert.II.theorem_6_14
 
 public section
 
@@ -15,26 +18,19 @@ open CFSG.Glauberman.Dickson
 private abbrev P2 (n : ℕ) :=
   Matrix.ProjectiveSpecialLinearGroup (Fin 2) (GaloisField 2 n)
 
-private lemma odd_two_pow_sub_one {n : ℕ} (hn : 1 ≤ n) : Odd (2 ^ n - 1) := by
-  have hEven : Even (2 ^ n) := Even.pow_of_ne_zero even_two (by omega)
-  exact Nat.Even.sub_odd Nat.one_le_two_pow hEven odd_one
-
-private lemma odd_two_pow_add_one {n : ℕ} (hn : 1 ≤ n) : Odd (2 ^ n + 1) :=
-  Even.add_odd (Even.pow_of_ne_zero even_two (by omega)) odd_one
-
 private lemma gcd_two_pow_sub_one_two {n : ℕ} (hn : 1 ≤ n) :
     Nat.gcd (2 ^ n - 1) 2 = 1 :=
-  Nat.Coprime.gcd_eq_one (Nat.coprime_two_right.mpr (odd_two_pow_sub_one hn))
+  Nat.Coprime.gcd_eq_one (Nat.coprime_two_right.mpr (odd_two_pow_sub_one' hn))
 
 private lemma odd_div_gcd_two_pow_sub_one {n : ℕ} (hn : 1 ≤ n) :
     Odd ((2 ^ n - 1) / Nat.gcd (2 ^ n - 1) 2) := by
   rw [gcd_two_pow_sub_one_two hn, Nat.div_one]
-  exact odd_two_pow_sub_one hn
+  exact odd_two_pow_sub_one' hn
 
 private lemma odd_div_gcd_two_pow_add_one {n : ℕ} (hn : 1 ≤ n) :
     Odd ((2 ^ n + 1) / Nat.gcd (2 ^ n - 1) 2) := by
   rw [gcd_two_pow_sub_one_two hn, Nat.div_one]
-  exact odd_two_pow_add_one hn
+  exact odd_two_pow_add_one_of_pos hn
 
 private lemma dvd_card_of_isPGroup_two {G : Type*} [Group G] {A : Subgroup G} [Finite A]
     {m : ℕ} (hA2 : IsPGroup 2 A) (hAc : 2 ^ m ≤ Nat.card A) : 2 ^ m ∣ Nat.card A := by
@@ -207,7 +203,7 @@ theorem psl2_eq_top_of_large_two_subgroup {n : ℕ} (hn : 3 ≤ n)
     obtain ⟨e⟩ := hPSL
     have hHcard : Nat.card H = Nat.card (P2 m) := Nat.card_congr e.toEquiv
     have hPSLcard : Nat.card (P2 m) = 2 ^ m * ((2 ^ m) ^ 2 - 1) := by
-      simpa using CFSG.Walter.psl2_even_card (f := m) hm0
+      simpa using EvenSporadicStandard.J1Std.WalterArith.card_psl2_two_pow (f := m) hm0
     obtain ⟨k, hk⟩ := hA2.exists_card_eq
     have hodd : Odd ((2 ^ m) ^ 2 - 1) := by
       have hEven : Even ((2 ^ m) ^ 2) :=
@@ -237,7 +233,7 @@ theorem psl2_eq_top_of_large_two_subgroup {n : ℕ} (hn : 3 ≤ n)
       omega
     refine Subgroup.eq_top_of_card_eq H ?_
     rw [hHcard, hPSLcard, hm_eq]
-    exact (CFSG.Walter.psl2_even_card (f := n) hn0).symm
+    exact (EvenSporadicStandard.J1Std.WalterArith.card_psl2_two_pow (f := n) hn0).symm
   ·
     exfalso
     obtain ⟨e⟩ := hPGL
@@ -246,7 +242,7 @@ theorem psl2_eq_top_of_large_two_subgroup {n : ℕ} (hn : 3 ≤ n)
     have hPGLcard : Nat.card (Matrix.ProjGenLinGroup (Fin 2) (GaloisField 2 m)) =
         2 ^ m * ((2 ^ m) ^ 2 - 1) := by
       simpa [GaloisField.card 2 m hm0] using
-        CFSG.BenderSuzuki.External.huppertXI13_card_pgl2 (K := GaloisField 2 m)
+        huppertXI13_card_pgl2 (K := GaloisField 2 m)
     obtain ⟨k, hk⟩ := hA2.exists_card_eq
     have hodd : Odd ((2 ^ m) ^ 2 - 1) := by
       have hEven : Even ((2 ^ m) ^ 2) :=

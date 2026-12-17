@@ -3,6 +3,9 @@ module
 public import CFSG.LargeExtraspecial.OrthoF2Pairs57
 public import CFSG.ClassicalInvolution.WeakCT.Defs
 public import CFSG.LocalAnalysis.StandardType.FS81.RootS3SuppAux
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -72,7 +75,7 @@ theorem exists_conj_of_linearBlockStandardPair {X : Type} [Group X] {W U U' : Su
       _ = ((B12 (ZMod 2)).map (MulAut.conj swapSL).toMonoidHom).map φ := by
             rw [map_conj_swapSL_B12]
       _ = ((B12 (ZMod 2)).map φ).map (MulAut.conj (φ swapSL)).toMonoidHom := by
-            rw [map_conj_map]
+            rw [map_map_conj_comm]
       _ = U.map (MulAut.conj (φ swapSL)).toMonoidHom := by rw [← hUφ]
   · have hUφ : U = (B23 (ZMod 2)).map φ := by
       rw [← hU, Subgroup.map_map]
@@ -83,7 +86,7 @@ theorem exists_conj_of_linearBlockStandardPair {X : Type} [Group X] {W U U' : Su
       _ = ((B23 (ZMod 2)).map (MulAut.conj swapSL).toMonoidHom).map φ := by
             rw [map_conj_swapSL_B23]
       _ = ((B23 (ZMod 2)).map φ).map (MulAut.conj (φ swapSL)).toMonoidHom := by
-            rw [map_conj_map]
+            rw [map_map_conj_comm]
       _ = U.map (MulAut.conj (φ swapSL)).toMonoidHom := by rw [← hUφ]
 
 theorem exists_singular_pair_of_standardPair (hq : q.polarBilin.Nondegenerate)
@@ -101,7 +104,7 @@ theorem exists_singular_pair_of_standardPair (hq : q.polarBilin.Nondegenerate)
     have hmem : x * y⁻¹ ∈ θ.ker := by
       rw [MonoidHom.mem_ker, map_mul, map_inv, hxy, mul_inv_cancel]
     have hc := hker hmem
-    rw [center_SL3_two_eq_bot, Subgroup.mem_bot] at hc
+    rw [LocalAnalysis.ComponentInitial.center_SL_three_zmod_two_eq_bot, Subgroup.mem_bot] at hc
     exact mul_inv_eq_one.mp hc
   have hφinj : Function.Injective φ := by
     intro x y hxy
@@ -287,14 +290,14 @@ theorem subCommSpace_eq_sup_of_standardPairs (hq : q.polarBilin.Nondegenerate)
   have hli₁ : LinearIndependent (ZMod 2) ![u₁, u₁'] := by
     rw [LinearIndependent.pair_iff' hu₁0]
     intro a
-    rcases OrthoF2.zmod2_eq_zero_or_eq_one a with rfl | rfl
+    rcases A2Mod.zmodTwo_eq_zero_or_one a with rfl | rfl
     · simp only [zero_smul]
       exact fun h => hu₁'0 h.symm
     · simpa only [one_smul] using hu₁ne
   have hli₂ : LinearIndependent (ZMod 2) ![u₂, u₂'] := by
     rw [LinearIndependent.pair_iff' hu₂0]
     intro a
-    rcases OrthoF2.zmod2_eq_zero_or_eq_one a with rfl | rfl
+    rcases A2Mod.zmodTwo_eq_zero_or_one a with rfl | rfl
     · simp only [zero_smul]
       exact fun h => hu₂'0 h.symm
     · simpa only [one_smul] using hu₂ne
@@ -354,7 +357,7 @@ theorem subCommSpace_eq_sup_of_standardPairs (hq : q.polarBilin.Nondegenerate)
   have hspan₂_eq : A₂ = Submodule.span (ZMod 2) {u₂, u₂'} :=
     (Submodule.eq_of_le_of_finrank_eq hspan₂ (by rw [hfin₂, hfr₂])).symm
   have hpolar₁ : QuadraticMap.polar q u₁ u₁' = 1 := by
-    apply OrthoF2.zmod2_eq_one_of_ne_zero
+    apply zmod_two_eq_one
     intro hp0
     have horth_all : ∀ b ∈ subCommSpace Z, QuadraticMap.polar q u₁ b = 0 := by
       intro b hb
@@ -373,7 +376,7 @@ theorem subCommSpace_eq_sup_of_standardPairs (hq : q.polarBilin.Nondegenerate)
       rw [QuadraticMap.polar_add_right, ha0, hd0, add_zero]
     exact hu₁0 (hndZ u₁ hu₁.1 horth_all)
   have hpolar₂ : QuadraticMap.polar q u₂ u₂' = 1 := by
-    apply OrthoF2.zmod2_eq_one_of_ne_zero
+    apply zmod_two_eq_one
     intro hp0
     have horth_all : ∀ b ∈ subCommSpace Z, QuadraticMap.polar q u₂ b = 0 := by
       intro b hb

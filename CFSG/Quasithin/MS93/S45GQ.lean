@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Quasithin.MS93.S45RG
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -23,7 +24,7 @@ theorem commutator_mem_zloc {δ : Vtx (puAmalgam c.hyp.le)} (hδ : IsMVtx _ δ)
     {g : (puAmalgam c.hyp.le).Universal} (hg : g ∈ stab (puAmalgam c.hyp.le) δ) :
     ⁅d, g⁆ ∈ Zloc c.hyp.le L δ := by
   have h := c.hyp
-  rw [stab_eq_ltil_sup_qv h c.full hδ, S45R.mem_sup_iff_mul_of_le_normalizer
+  rw [stab_eq_ltil_sup_qv h c.full hδ, mem_sup_iff_mul_of_le_normalizer
     ((ltil_le_stab h _).trans (stab_le_normalizer_qv _ _))] at hg
   obtain ⟨l, hl, t, ht, rfl⟩ := hg
   have hld : l * d = d * l := Subgroup.mem_centralizer_iff.mp hdL l hl
@@ -59,7 +60,7 @@ theorem commute_zm_of_mem_bloc {q : ℕ → Vtx (puAmalgam c.hyp.le)} {N y : ℕ
       Subgroup.normalizer (Qv (puAmalgam h.le) (q (y + 8)) : Set (puAmalgam h.le).Universal) :=
     (zm_le_stab_of_isCritical _ h20 c.bpos (c.isCritical_symm hc)).trans
       (stab_le_normalizer_qv _ _)
-  rw [S45R.mem_sup_iff_mul_of_le_normalizer hZn] at hdZQ
+  rw [mem_sup_iff_mul_of_le_normalizer hZn] at hdZQ
   obtain ⟨z', hz', t, ht, rfl⟩ := hdZQ
   have htz : t * z = z * t :=
     Subgroup.mem_centralizer_iff.mp (zm_le_centralizer_qv _ h20 hμ hz) t ht

@@ -2,6 +2,7 @@ module
 
 public import CFSG.RankThree.CentralLift.LinearScalarCover
 public import CFSG.RankThree.Classical.EvenSurvivingScalarRank
+import CFSG.Mathlib.Data.Nat.Prime.Defs
 
 public section
 
@@ -14,7 +15,7 @@ open CFSG.LocalAnalysis.ComponentInitial.LinearFlag (scalars mem_scalars project
   scalars_eq_center)
 open CFSG.RankThree.Classical (torusExp torusExp_coord torusDiag torusDiag_add torusDiag_zero
   coe_torusDiag_apply coe_diagGL det_torusDiag pow_val_add pow_val_eq_one_iff coordEquiv
-  le_localRank_of_injective five_le_of_prime)
+  le_localRank_of_injective)
 open CFSG.RankThree.CentralLift.LinearRoots (signSL signUnit signUnit_mem signUnit_notMem
   ringChar_ne_two_of_card)
 

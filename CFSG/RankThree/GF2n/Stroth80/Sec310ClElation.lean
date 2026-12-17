@@ -4,6 +4,7 @@ public import CFSG.RankThree.GF2n.Stroth80.Sec310ClReprData
 public import CFSG.RankThree.GF2n.Stroth80.Sec310ClConj
 public import CFSG.RankThree.GF2n.Stroth80.Sec310ClScalar
 public import CFSG.RankThree.GF2n.Stroth80.Sec310Count
+import CFSG.Mathlib.Data.Nat.Factorial.NatCast
 
 public section
 
@@ -58,17 +59,17 @@ theorem ReprData.mem_QB_iff (h34 : Stroth34Statement) {hc : Ctx M Q Z B} {n : �
     have hcQ : ⁅y, t⁆ ∈ Q := hc.comm_mem_Q htM hy
     rw [← M₀.π_ker _ (Q.mul_mem hcQ (Q.inv_mem hvQ)), M₀.π_mul _ hcQ _ (Q.inv_mem hvQ),
       M₀.pi_inv hvQ, hπc y hy, Classify.vec_sub_eq_add K, Classify.vec_sub_eq_add K,
-      Classify.vec_neg_eq K]
+      vec_neg_eq K]
     constructor
     · intro h0
       have h1 : τ (M₀.π y) + M₀.π y = M₀.π v := by
         rw [add_comm]
-        exact add_eq_zero_iff_eq_neg.mp h0 |>.trans (Classify.vec_neg_eq K _)
+        exact add_eq_zero_iff_eq_neg.mp h0 |>.trans (vec_neg_eq K _)
       exact h1
     · intro h0
       rw [add_comm] at h0
       rw [h0]
-      exact Classify.vec_add_self K _
+      exact vec_add_self K _
   have hb0 : b ∈ M₀.img (conjSubgroup m B) := (hbB b).mpr ⟨1, (one_smul K b).symm⟩
   obtain ⟨b', hb'C, hb'Q, hb'π⟩ := hb0
   constructor
@@ -106,7 +107,7 @@ theorem ReprData.not_Vt_le_QB_conj (h34 : Stroth34Statement) {hc : Ctx M Q Z B} 
   have hsC := sec5Hyp_conj hc hm hs ht
   have hcard := stroth_3_5 h34 hcC hsC.width hsC.n_gt hsC.noA2 hsC.gen
   obtain ⟨b₂, hb₂Y, hb₂0, -, -, hel4, -⟩ := hcC.elation_package hsC.width hsC.n_gt hsC.noA2
-    hcard.2.2.1 hcard.2.2.2 h (Y := Vt M (LB M Q B) B Z t) (sec39_conjB_le_Vt hm ht)
+    hcard.2.2.1 hcard.2.2.2 h (Y := Vt M (LB M Q B) B Z t) (aux_le_Vt hm ht)
     (le_inf (hc.Vt_le_Q t) hle) hS
   obtain ⟨φ₀, hφπ, -, -⟩ := exists_actionHom_H0 hc.hyp h
   have hLR : LB M Q (conjSubgroup m B) ≤ Rt M (LB M Q B) t := hc.LB_conj_le_Rt hm ht
@@ -151,7 +152,7 @@ theorem ReprData.elation_data (h34 : Stroth34Statement) {hc : Ctx M Q Z B} {n : 
   have hLC : LB M Q (conjSubgroup m B) = conjSubgroup m (LB M Q B) := hc.LB_conj hm
   obtain ⟨b, hb0, -, hB, -, -⟩ := hcC.dictB h
   have hbV : b ∈ imgSub M₀ (Vt M (LB M Q B) B Z t) hS :=
-    mem_imgSub.mpr (M₀.img_mono (sec39_conjB_le_Vt hm ht) ((hB b).mpr ⟨1, (one_smul K b).symm⟩))
+    mem_imgSub.mpr (M₀.img_mono (aux_le_Vt hm ht) ((hB b).mpr ⟨1, (one_smul K b).symm⟩))
   have himgY : ∀ {b' : M₀.E}, (∀ v, v ∈ M₀.img (conjSubgroup m B) ↔ ∃ s : K, v = s • b') →
       ∀ (hb'V : b' ∈ imgSub M₀ (Vt M (LB M Q B) B Z t) hS) (e : M₀.E),
         e ∈ M₀.img (Vt M (LB M Q B) B Z t ⊓ QB (conjSubgroup m B)) ↔
@@ -181,7 +182,7 @@ theorem ReprData.elation_data (h34 : Stroth34Statement) {hc : Ctx M Q Z B} {n : 
   obtain ⟨b₂, hb₂Y, hb₂0, hb₂B, hel3, hel4, -⟩ := hcC.elation_package hsC.width hsC.n_gt
     hsC.noA2 hcard.2.2.1 hcard.2.2.2 h
     (Y := Vt M (LB M Q B) B Z t ⊓ QB (conjSubgroup m B))
-    (le_inf (sec39_conjB_le_Vt hm ht) hcC.B_le_QB)
+    (le_inf (aux_le_Vt hm ht) hcC.B_le_QB)
     (inf_le_inf_right _ (hc.Vt_le_Q t)) hY
   have hle : imgSub M₀ (Vt M (LB M Q B) B Z t ⊓ QB (conjSubgroup m B)) hY ≤
       imgSub M₀ (Vt M (LB M Q B) B Z t) hS := fun e he =>

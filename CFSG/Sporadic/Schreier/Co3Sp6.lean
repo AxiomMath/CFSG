@@ -7,6 +7,12 @@ public import CFSG.Certificates.NativeSchreierCard
 public import CFSG.Sporadic.Schreier.Co3ChainUtil
 public import CFSG.LocalAnalysis.ComponentInitial.SymplecticFlagOrder
 public import CFSG.LocalAnalysis.ComponentInitial.BinaryNonsingularStabilizer
+import CFSG.Mathlib.Data.Array
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.Data.Bool.Basic
+import CFSG.Init.Data.Array.Basic
+import Certificates.Kernel.Sporadic.Co3.Sp6Facts
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod
 
 public noncomputable section
 
@@ -78,13 +84,13 @@ theorem co3Sp6Form_injective_nat {a b : ℕ} (ha : a < 64) (hb : b < 64)
 
 theorem co3A_getD_lt {r : ℕ} (hr : r < 36) : co3A.getD r 0 < 64 := by
   rw [List.getD_eq_getElem _ _ hr]
-  exact co3Sp6A_check.2.2.2 _ (List.getElem_mem _)
+  exact CertificateChecks.KernelSpor.Co3Sp6.formsList.2.2.2 _ (List.getElem_mem _)
 
 theorem co3Sp6Form_injective {r r' : ℕ} (hr : r < 36) (hr' : r' < 36)
     (h : co3Sp6Form (co3A.getD r 0) = co3Sp6Form (co3A.getD r' 0)) : r = r' := by
   have e := co3Sp6Form_injective_nat (co3A_getD_lt hr) (co3A_getD_lt hr') h
   rw [List.getD_eq_getElem _ _ hr, List.getD_eq_getElem _ _ hr'] at e
-  exact (List.Nodup.getElem_inj_iff co3Sp6A_check.1).1 e
+  exact (List.Nodup.getElem_inj_iff CertificateChecks.KernelSpor.Co3Sp6.formsList.1).1 e
 
 @[expose] def co3Sp6Lin (a : ℕ) : Module.Dual (ZMod 2) Co3V6 :=
   ∑ i : Fin 6, (if a.testBit i then 1 else 0 : ZMod 2) • LinearMap.proj (co3Coord6 i)
@@ -120,7 +126,7 @@ theorem co3Sp6_span : Submodule.span (ZMod 2)
     refine Submodule.subset_span ?_
     set i : Fin 6 := ⟨co3Idx6 c, co3Idx6_lt c⟩
     have hc : co3Coord6 i = c := co3Coord6_idx6 c
-    have hmem := co3Sp6A_check.2.2.1 i i.2
+    have hmem := CertificateChecks.KernelSpor.Co3Sp6.formsList.2.2.1 i i.2
     obtain ⟨r, hr, hrA⟩ := List.getElem_of_mem hmem
     refine ⟨co3Sp6Form (2 ^ (i : ℕ)), ⟨r, hr, ?_⟩, fun v => ?_⟩
     · rw [List.getD_eq_getElem _ _ hr, hrA]
@@ -129,13 +135,6 @@ theorem co3Sp6_span : Submodule.span (ZMod 2)
   exact Submodule.sum_mem _ fun c _ => Submodule.smul_mem _ _ (hproj c)
 
 @[expose] def co3Bil (x y : Co3V6) : ZMod 2 := (co3J6 *ᵥ y) ⬝ᵥ x
-
-theorem zmod2_mul_self' (x : ZMod 2) : x * x = x := by
-  have h := ZMod.pow_card (p := 2) x
-  rwa [sq] at h
-
-theorem zmod2_add_self (x : ZMod 2) : x + x = 0 := by
-  rw [← two_mul, show (2 : ZMod 2) = 0 from rfl, zero_mul]
 
 theorem co3J6_mulVec (y : Co3V6) (i : Fin 3) :
     (co3J6 *ᵥ y) (.inl i) = y (.inr i) ∧ (co3J6 *ᵥ y) (.inr i) = y (.inl i) := by
@@ -157,7 +156,7 @@ theorem co3Bil_comm (x y : Co3V6) : co3Bil x y = co3Bil y x := by
 theorem co3Bil_self (x : Co3V6) : co3Bil x x = 0 := by
   rw [co3Bil_eq]
   refine Finset.sum_eq_zero fun i _ => ?_
-  rw [mul_comm (x (.inl i)), zmod2_add_self]
+  rw [mul_comm (x (.inl i)), two_add_self]
 
 theorem co3Bil_add_left (x y z : Co3V6) : co3Bil (x + y) z = co3Bil x z + co3Bil y z := by
   simp only [co3Bil, dotProduct_add]
@@ -178,7 +177,7 @@ theorem co3TransvMat_mulVec (v x : Co3V6) :
 theorem co3Transv_transv (v x : Co3V6) :
     co3TransvMat v *ᵥ (co3TransvMat v *ᵥ x) = x := by
   rw [co3TransvMat_mulVec, co3TransvMat_mulVec, co3Bil_add_left, co3Bil_smul_left, co3Bil_self,
-    mul_zero, add_zero, add_assoc, ← add_smul, zmod2_add_self, zero_smul, add_zero]
+    mul_zero, add_zero, add_assoc, ← add_smul, two_add_self, zero_smul, add_zero]
 
 theorem co3Bil_transv (v x y : Co3V6) :
     co3Bil (co3TransvMat v *ᵥ x) (co3TransvMat v *ᵥ y) = co3Bil x y := by
@@ -190,7 +189,8 @@ theorem co3Bil_transv (v x y : Co3V6) :
 
 theorem matrix_ext_mulVec {M N : Matrix (Fin 3 ⊕ Fin 3) (Fin 3 ⊕ Fin 3) (ZMod 2)}
     (h : ∀ x, M *ᵥ x = N *ᵥ x) : M = N :=
-  Matrix.toLin'.injective (LinearMap.ext fun x => by rw [toLin'_apply, toLin'_apply, h])
+  Matrix.mulVecLin_injective (LinearMap.ext fun x => by
+    rw [Matrix.mulVecLin_apply, Matrix.mulVecLin_apply, h])
 
 theorem matrix_ext_dot {M N : Matrix (Fin 3 ⊕ Fin 3) (Fin 3 ⊕ Fin 3) (ZMod 2)}
     (h : ∀ x y, x ⬝ᵥ (M *ᵥ y) = x ⬝ᵥ (N *ᵥ y)) : M = N := by
@@ -214,7 +214,7 @@ theorem co3Sp6Form_transvAux (a : ℕ) (v x : Co3V6) :
   rw [co3TransvMat_mulVec]
   set c := co3Bil x v with hc
   have hB : c = ∑ i : Fin 3, (x (.inl i) * v (.inr i) + v (.inl i) * x (.inr i)) := co3Bil_eq x v
-  have hcc : c * c = c := zmod2_mul_self' c
+  have hcc : c * c = c := zmod2_mul_self c
   simp only [co3Sp6Form, Pi.add_apply, Pi.smul_apply, smul_eq_mul]
   have e1 : ∑ i : Fin 3, (x (.inl i) + c * v (.inl i)) * (x (.inr i) + c * v (.inr i)) =
       ∑ i : Fin 3, x (.inl i) * x (.inr i) +
@@ -234,19 +234,11 @@ theorem co3Sp6Form_transvAux (a : ℕ) (v x : Co3V6) :
 @[expose] def co3Lin6 (m : ℕ) (x : Co3V6) : ZMod 2 :=
   ∑ i : Fin 6, (if m.testBit i then 1 else 0 : ZMod 2) * x (co3Coord6 i)
 
-theorem bit_xor_cast (a b : Bool) :
-    ((if (a ^^ b) = true then 1 else 0 : ZMod 2)) =
-      (if a = true then 1 else 0) + (if b = true then 1 else 0) := by
-  cases a <;> cases b <;> decide
-
 theorem co3Sp6Form_xor (a m : ℕ) (x : Co3V6) :
     co3Sp6Form (a ^^^ m) x = co3Sp6Form a x + co3Lin6 m x := by
-  simp only [co3Sp6Form, co3Lin6, Nat.testBit_xor, bit_xor_cast, add_mul,
+  simp only [co3Sp6Form, co3Lin6, Nat.testBit_xor, Quasithin.D35Chk.ite_xor_zmod, add_mul,
     Finset.sum_add_distrib]
   ring
-
-theorem testBit_seven (i : ℕ) : Nat.testBit 7 i = decide (i < 3) := by
-  rw [show (7 : ℕ) = 2 ^ 3 - 1 from rfl, Nat.testBit_two_pow_sub_one]
 
 theorem co3Sp6J_testBit (v : ℕ) (i : Fin 6) :
     (co3Sp6J v).testBit i = v.testBit (if (i : ℕ) < 3 then i + 3 else i - 3) := by
@@ -284,7 +276,7 @@ theorem co3Sp36Arrs_size : co3Sp36Arrs.size = 66 := co3Field36_size' 0 rfl
 theorem co3Sp36Arrs_inv : ∀ j < co3Sp36Arrs.size,
     isInvA 36 co3Sp36Arrs[j]! (rawInvs 36 co3Sp36Arrs)[j]! = true := by
   intro j hj
-  rw [rawInvs, co3_getElem!_map hj]
+  rw [rawInvs, map_getElem! hj]
   exact isInvA_co3Field36 (f := 0) (by norm_num) hj
 
 theorem rep_co3Sp36Gen
@@ -296,7 +288,7 @@ theorem co3Sp6Form_transv
     co3Sp6Form (co3A.getD r 0) (co3TransvMat (co3Vec6 (k + 1)) *ᵥ x) =
       co3Sp6Form (co3A.getD (co3Sp36Gen k r) 0) x := by
   have e : (co3Sp36Arrs[k]!)[(r : ℕ)]! = (co3Sp36Gen k r : ℕ) := rep_co3Sp36Gen (by omega) r
-  rw [← e, (co3Sp6Sigma_check k hk r r.2).2, co3Sp6Form_transv_xor]
+  rw [← e, (CertificateChecks.KernelSpor.Co3Sp6.action k hk r r.2).2, co3Sp6Form_transv_xor]
 
 abbrev Co3GL6 : Type := LinearMap.GeneralLinearGroup (ZMod 2) Co3V6
 
@@ -428,11 +420,6 @@ theorem card_co3X36 :
     co3Sp36_check.2.1]
   rfl
 
-theorem card_statedSp_three_two : Nat.card (StatedSp 3 (ZMod 2)) = 1451520 := by
-  rw [(CFSG.LocalAnalysis.ComponentInitial.SymplecticFlag.symplectic_higher_order_and_Sylow
-    (K := ZMod 2) 2 2 (Nat.card_zmod 2) (r := 3) (by norm_num)).1]
-  decide
-
 theorem co3TransvLin_eq (k : Fin 63) :
     co3TransvLin k = Matrix.GeneralLinearGroup.toLin (co3TransvGL k) := rfl
 
@@ -455,7 +442,7 @@ theorem card_co3Sp6G :
     Matrix.GeneralLinearGroup.toLin.injective
 
 theorem card_co3SpLin : Nat.card co3SpLin = 1451520 := by
-  rw [← Nat.card_congr co3SpLinEquiv.toEquiv, card_statedSp_three_two]
+  rw [← Nat.card_congr co3SpLinEquiv.toEquiv, LocalAnalysis.GLTheoremA.CatB.U4Sp8.card_sp_three]
 
 theorem co3Sp6G_eq :
     co3Sp6G = co3SpLin := by
@@ -571,9 +558,9 @@ theorem AT_Co3_standard_Sp6_quadratic_action :
     StatedClassicalModel co3X36 .PSp 3 2 1 := by
   refine ⟨co3J6_eq,
     fun s => CFSG.LocalAnalysis.ComponentInitial.SymplecticTorusWeyl.mem_statedSp_iff,
-    co3Sp6A_check.2.2.2, fun a ha => ?_, co3A_length, co3Sp6A_check.1, co3Sp6A_check.2.1,
-    co3Sp6A_check.2.2.1, co3Sp6Equiv_spec, card_co3X36, co3X36_center, co3X36_classicalModel⟩
+    CertificateChecks.KernelSpor.Co3Sp6.formsList.2.2.2, fun a ha => ?_, co3A_length, CertificateChecks.KernelSpor.Co3Sp6.formsList.1, CertificateChecks.KernelSpor.Co3Sp6.formsList.2.1,
+    CertificateChecks.KernelSpor.Co3Sp6.formsList.2.2.1, co3Sp6Equiv_spec, card_co3X36, co3X36_center, co3X36_classicalModel⟩
   rw [card_zeros]
-  exact decide_eq_decide.1 (co3Sp6Zeros_check a ha)
+  exact decide_eq_decide.1 (CertificateChecks.KernelSpor.Co3Sp6.forms a ha)
 
 end CFSG.Sporadic.Schreier.Co3

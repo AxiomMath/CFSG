@@ -75,7 +75,7 @@ theorem strongQ (k : S8Core G) :
 
 theorem M_ne_top (k : S8Core G) : k.M ≠ ⊤ := by
   have := k.cstar.simple
-  exact CFSG.RankThreeCoreUniqueness.Helpers.twoLocal_ne_top k.cstar.nonab k.M k.maxLocal.1
+  exact RankThreeEvenClassification.Helpers.twoLocal_ne_top k.cstar.nonab k.M k.maxLocal.1
 
 theorem huniq (k : S8Core G) :
     ∀ D : Subgroup G, D ≠ ⊥ → IsPGroup 2 D →

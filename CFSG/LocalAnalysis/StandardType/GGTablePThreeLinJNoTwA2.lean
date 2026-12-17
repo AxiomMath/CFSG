@@ -11,6 +11,7 @@ import CFSG.Assembly.GL83StatedBridge
 import CFSG.LocalAnalysis.StandardType.GGLabelRigid
 import CFSG.LocalAnalysis.StandardType.Marking
 import CFSG.RankThree.PartOne.CTP.SeitzMaxSL2
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -52,7 +53,7 @@ theorem linJNoTwA2_holds :
   have : IsSimpleGroup R := hRsimple
   have hJZsimple : IsSimpleGroup (J ⧸ Subgroup.center J) := MulEquiv.isSimpleGroup θ
   have : IsSimpleGroup (J ⧸ Subgroup.center J) := hJZsimple
-  obtain ⟨k, -, hEcard⟩ := CFSG.RankThree.PartOne.CTP.exists_card_eq_two_pow E
+  obtain ⟨k, -, hEcard⟩ := spHomTriv_card E
   obtain ⟨ψ⟩ := CFSG.LocalAnalysis.GLTheoremA.Y10GInnLin.largeEvenProj_equiv_statedProj
     (a := m) (E := E) (CFSG.Assembly.largeEvenSLGroup_eq_statedSL m)
   have hiso : J ⧸ Subgroup.center J ≃* StatedProj (StatedSL m E) := φ.trans ψ

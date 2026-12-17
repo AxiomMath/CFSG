@@ -192,38 +192,6 @@ theorem perfect_of_perfOK (h : IsEnc enc) {gens : List G} {cert : List (List Com
 
 end Perfect
 
-theorem commutator_self_le {G : Type*} [Group G] (L : Subgroup G) : ⁅L, L⁆ ≤ L := by
-  rw [Subgroup.commutator_le]
-  intro x hx y hy
-  rw [commutatorElement_def]
-  exact Subgroup.mul_mem _ (Subgroup.mul_mem _ (Subgroup.mul_mem _ hx hy) (Subgroup.inv_mem _ hx))
-    (Subgroup.inv_mem _ hy)
-
-theorem isElemAbelianOfRank_of_card {V : Type*} [Group V] [Finite V]
-    (hc : ∀ x y : V, x * y = y * x) (hsq : ∀ x : V, x * x = 1) {n : ℕ}
-    (hcard : Nat.card V = 2 ^ n) : CFSG.Quasithin.IsElemAbelianOfRank 2 n V := by
-  let _ : CommGroup V := { ‹Group V› with mul_comm := hc }
-  have h2 : ∀ x : Additive V, (2 : ℕ) • x = 0 := by
-    intro x
-    have : (2 : ℕ) • Additive.ofMul (Additive.toMul x) = Additive.ofMul (Additive.toMul x ^ 2) := by
-      rw [ofMul_pow]
-    have hx : Additive.ofMul (Additive.toMul x) = x := rfl
-    rw [hx] at this
-    rw [this, pow_two, hsq]
-    rfl
-  let _ : Module (ZMod 2) (Additive V) := AddCommGroup.zmodModule h2
-  have : Finite (Additive V) := inferInstanceAs (Finite V)
-  have : Module.Finite (ZMod 2) (Additive V) := Module.Finite.of_finite
-  let b := Module.finBasis (ZMod 2) (Additive V)
-  have hd : Module.finrank (ZMod 2) (Additive V) = n := by
-    have h := Module.natCard_eq_pow_finrank (K := ZMod 2) (V := Additive V)
-    have hcard' : Nat.card (Additive V) = 2 ^ n := hcard
-    rw [hcard', Nat.card_zmod] at h
-    exact (Nat.pow_right_injective le_rfl h).symm
-  let e : Additive V ≃ₗ[ZMod 2] (Fin n → ZMod 2) :=
-    b.equivFun.trans (LinearEquiv.funCongrLeft (ZMod 2) (ZMod 2) (finCongr hd.symm))
-  exact ⟨AddEquiv.toMultiplicativeRight e.toAddEquiv⟩
-
 open CFSG.Quasithin hiding lemma_1_2_1_one lemma_1_2_1_two lemma_1_2_4_exists lemma_1_2_4_unique
   lemma_1_2_4_existsUnique normal_conjClosure_of_pCoreOf_ne_bot
 
@@ -266,7 +234,7 @@ theorem isExt_of_perfectCore_ext {G : Type} [Group G] [Finite G] {M L A : Subgro
   let eB : ↥B ≃* ↥A := (MulEquiv.subgroupCongr hBeq).trans eP
   refine ⟨V.comap eB.toMonoidHom, inferInstance, ?_, ?_⟩
   · have hE2 : IsE2 4 ↥V :=
-      isElemAbelianOfRank_of_card (fun a b => Subtype.ext (hVc a.1 a.2 b.1 b.2))
+      LocalAnalysis.UniquenessCase.PartTwo.sixteenC8SpinStabS_isElemAbelianOfRank_of_card (fun a b => Subtype.ext (hVc a.1 a.2 b.1 b.2))
         (fun a => Subtype.ext (hVsq a.1 a.2)) hVcard
     have hcongr : V.comap eB.toMonoidHom = V.map eB.symm.toMonoidHom :=
       Subgroup.comap_equiv_eq_map_symm eB V

@@ -45,10 +45,9 @@ public import Certificates.Certificate118
 public import Certificates.Certificate122
 public import Certificates.Certificate123
 public import Certificates.Certificate2264
-public import Certificates.Certificate2267
 public import Certificates.Certificate3951
 public import Certificates.Certificate8033
-public import Certificates.Certificate8064
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -107,7 +106,7 @@ theorem ggE6NonsplitCoreInput_holds : GGE6NonsplitCoreInput := by
     CFSG.LieType.Steinberg.CentralExt.FieldFour.finite_minGroup' e6Data_valid
   by_cases hpC : p ∣ Nat.card ↥(adjointGroup .E6 K)
   · obtain ⟨m, hm, hpf⟩ :=
-      exists_dvd_phi_of_dvd_card_E6 hp (not_dvd_card_field_of_ne_two hp hp2) hpC
+      exists_dvd_phi_of_dvd_card_E6 hp (not_dvd_card_of_charTwo hp hp2) hpC
     have hrow : ∀ {m : ℕ}, (m = 3 ∨ m = 4 ∨ m = 6 ∨ m = 8 ∨ m = 9 ∨ m = 12) →
         (p : ℤ) ∣ (exhaustionPhi m).eval (Nat.card K : ℤ) →
         ExcNonsplit.GGNonsplitCoreAt ↥(e6Data_valid.minGroup K) p ∧

@@ -83,7 +83,7 @@ private theorem ltrd3j5_main (h1 : CubicFieldBlockContract)
       intro a b
       apply Φ2.injective
       rw [map_mul, map_mul]
-      exact CFSG.LieType.SemisimpleCentralizers.OrderThree.mul_comm_GL_fin_of_le_one
+      exact CFSG.mul_comm_GL_of_le_one
         (by omega) _ _
     have hWleC : W ≤ C := fun x hx => (hW.1 hx).1
     have hWcomm : ∀ a b : ↥W, a * b = b * a := by
@@ -92,7 +92,7 @@ private theorem ltrd3j5_main (h1 : CubicFieldBlockContract)
       simp only [Subgroup.coe_mul]
       exact congrArg (fun z : ↥C => (z : GL (Fin d) K))
         (hCcomm ⟨a, hWleC a.2⟩ ⟨b, hWleC b.2⟩)
-    exact not_isQuasisimple_of_comm hWcomm
+    exact Quasithin.Background.Harris.CaseClassificationAndDescent.TwoComp.TensorAux.not_isQuasisimple_of_comm hWcomm
       ((CFSG.ComponentClassification.AssemblyBPredicates.isQuasisimple_iff_open ↥W).1 hW.2.2)
   have hm2 : 2 ≤ m := by omega
   let C : Subgroup (GL (Fin d) K) := Subgroup.centralizer ({S} : Set (GL (Fin d) K))
@@ -171,7 +171,7 @@ private theorem ltrd3j5_main (h1 : CubicFieldBlockContract)
     rw [← hmapCSL]
     exact Subgroup.comap_map_eq_self_of_injective CSL.subtype_injective _
   have hWD : W = D := by
-    have h := CFSG.LocalAnalysis.ComponentInitial.eq_commutator_of_isComponent hWsub hCommq
+    have h := SeitzReduction.LinearPilot.eq_commutator_of_isComponent_of_isQuasisimple hWsub hCommq
     have hWDsub : W.subgroupOf CSL = D.subgroupOf CSL := h.trans hDsubCSL.symm
     rw [← Subgroup.map_subgroupOf_eq_of_le hW.1, ← Subgroup.map_subgroupOf_eq_of_le hDleCSL,
       hWDsub]

@@ -2,6 +2,7 @@ module
 
 public import CFSG.LieType.Chevalley.LangStronglyOrthogonalCommute
 public import CFSG.GH74.Generic.Context
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -43,11 +44,6 @@ theorem g2_commute_rootSL2
       rootSL2 .G2 K g2Short B * rootSL2 .G2 K g2Long A :=
   exceptional_Lang_strongly_orthogonal_root_rank_one_commutation .G2 K isRoot_g2Long
     isRoot_g2Short iform_g2 not_isRoot_g2_add not_isRoot_g2_sub _ ⟨A, rfl⟩ _ ⟨B, rfl⟩
-
-theorem rootSL2_mem_adjoint
-    (β : Fin Tag.G2.rank → ℤ) (A : SL2 K) :
-    rootSL2 .G2 K β A ∈ adjointGroup .G2 K :=
-  (exceptional_Lang_root_rank_one_data .G2 K β).2.2.2.2.1 A
 
 theorem rootSL2_injective'
     (hK : ringChar K ≠ 2) (β : Fin Tag.G2.rank → ℤ) :
@@ -146,7 +142,7 @@ theorem rankCertified_of_lieModel_G2
   rcases hS with ⟨ht, -⟩ | ⟨-, -, hmodel⟩ | ⟨-, ht, -⟩ | ⟨-, ht, -⟩
   · exact absurd ht (by decide)
   · obtain ⟨-, K, _, _, hK, ⟨e⟩⟩ := hmodel
-    exact (rankCertified_adjointQuotient_G2 (ringChar_ne_two_of_card_eq hp hp2 hK)).of_mulEquiv
+    exact (rankCertified_adjointQuotient_G2 (ringChar_ne_two_of_card hp hp2 hK)).of_mulEquiv
       e.symm
   · exact absurd ht (by decide)
   · exact absurd ht (by decide)

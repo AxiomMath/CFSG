@@ -27,11 +27,6 @@ theorem ofA_mem_centralizer_imM_iff (hTM : T ≤ M) {F : Subgroup G} (hFM : F �
     congr 1
     exact Subtype.ext (hm f (Subgroup.mem_subgroupOf.mp hf))
 
-theorem finite_imM' (hTM : T ≤ M) (K : Subgroup G) : Finite ↥(imM hTM K) :=
-  Finite.of_surjective (fun x : ↥(K.subgroupOf M) =>
-    (⟨_, Subgroup.mem_map_of_mem (puAmalgam hTM).ofA x.2⟩ : ↥(imM hTM K)))
-    (by rintro ⟨_, ⟨m, hm, rfl⟩⟩; exact ⟨⟨m, hm⟩, rfl⟩)
-
 theorem offCentAt_base (h : PUHyp M T L) (hC : XOffCentU M T L) :
     OffCentAt (puAmalgam h.le) (baseA _) (baseB _) := by
   intro F' hF' y hy hyF hyZ
@@ -57,17 +52,13 @@ theorem offCentAt_base (h : PUHyp M T L) (hC : XOffCentU M T L) :
       simp [commutatorElement_def]
     rwa [e] at h2
   rw [puAmalgam.qv_baseA_eq_pCoreOf h.le h.isPGroup h.pCore_le,
-    ← imM_sup h.le hFM (pCoreOf_le' M)]
+    ← S33.imM_sup h.le hFM (LocalAnalysis.UniquenessCase.UC22.uc22p20b_pCoreOf_le M)]
   exact ⟨t, Subgroup.mem_subgroupOf.mpr key, rfl⟩
-
-theorem puTrans_baseA_perfect (h : PUHyp M T L) :
-    ⁅puTrans h.le L (baseA _), puTrans h.le L (baseA _)⁆ = puTrans h.le L (baseA _) := by
-  rw [puTrans_baseA h.le h.L_subgroupOf_normal, ← imM_commutator h.le h.L_le h.L_le, h.perfect]
 
 theorem stab_baseA_eq (h : PUHyp M T L) :
     stab (puAmalgam h.le) (baseA _) = puTrans h.le L (baseA _) ⊔ Qv _ (baseB _) := by
   rw [puAmalgam.stab_baseA h.le, puTrans_baseA h.le h.L_subgroupOf_normal, puAmalgam.qv_baseB,
-    ← imM_sup h.le h.L_le h.le, ← h.eq_sup]
+    ← S33.imM_sup h.le h.L_le h.le, ← h.eq_sup]
 
 theorem endSetup_base (h : PUHyp M T L) (hD : XOffData M T) (hCU : XOffCentU M T L)
     (hb : critDist (puAmalgam h.le) = 4)
@@ -93,10 +84,10 @@ theorem endSetup_base (h : PUHyp M T L) (hD : XOffData M T) (hCU : XOffCentU M T
   have key := endSetup_of h.hyp20 hb h.centHyp (fun ε ε' hc => (hstar ε ε' hc).1)
     (Lt := puTrans h.le L) (fun ε ε' hc => (hstar ε ε' hc).2)
     (fun γ ρ hγ hγρ => h.offDataAt hD hγ hγρ) hOC h8 hc
-    (by rw [puAmalgam.stab_baseA h.le]; exact finite_imM' h.le M)
+    (by rw [puAmalgam.stab_baseA h.le]; exact S33.finite_imM_of_finite h.le M)
     (puTrans_le_stab h.le L (baseA _))
     (stab_le_normalizer_puTrans h.le h.L_subgroupOf_normal (baseA _))
-    (puTrans_baseA_perfect h) (by rw [hgeo]; exact stab_baseA_eq h)
+    (S512N.perfect_puTrans h) (by rw [hgeo]; exact stab_baseA_eq h)
     (fun x hx hxQ => h.puTrans_L_le_closure (PU.isMVtx_baseA _) (adj_baseA_baseB _) (hXβ hx) hxQ)
   rwa [hgeo] at key
 
@@ -135,7 +126,7 @@ theorem e_eq_two_or_four (h : PUHyp M T L) (hD : XOffData M T)
     rw [← hgeo]
     exact xm_le_qv_geo_one _ h.hyp20 hb0 h.centHyp hc
   have hfin : Finite ↥(XM (puAmalgam h.le) α') := by
-    have : Finite ↥(imM h.le T) := finite_imM' h.le T
+    have : Finite ↥(imM h.le T) := S33.finite_imM_of_finite h.le T
     rw [puAmalgam.qv_baseB] at hXβ
     exact Finite.of_injective _ (Subgroup.inclusion_injective hXβ)
   have h2 : IsPGroup 2 ↥(XM (puAmalgam h.le) α') :=

@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.ComponentClassification.GrSLitL34FactsUnbalModel
 public import CFSG.LocalAnalysis.ComponentClassification.GrSLitL34FactsBorelModel
 public import CFSG.LocalAnalysis.ComponentClassification.GrSLitL34FactsOuter
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 

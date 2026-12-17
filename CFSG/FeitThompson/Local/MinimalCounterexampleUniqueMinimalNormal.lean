@@ -8,6 +8,7 @@ import CFSG.FeitThompson.Foundations.MinimalNormalSolvableElemAbelian
 import CFSG.FeitThompson.Local.PLengthOneDisjointKernelQuotients
 import CFSG.FeitThompson.Local.MinimalPrimeCentralizerCounterexample
 import CFSG.FeitThompson.Local.FrattiniArgumentNormalSylow
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Finite
 
 namespace CFSG.FeitThompson
 
@@ -72,7 +73,7 @@ theorem le_map_subtype_fittingRaw_of_minimal_normal_le [Finite G] [Group.IsSolva
       (ne_bot_of_minimal_normal_le hL) (forall_normal_lt_eq_bot_of_minimal_normal_le hL)
   have hpp : IsPrimePowerOrder (L.subgroupOf H) :=
     isPrimePowerOrder_iff.2
-      ⟨q, hq, d, by rw [natCard_subgroupOf_of_le (le_of_minimal_normal_le hL), hcard]⟩
+      ⟨q, hq, d, by rw [LocalAnalysis.UniquenessCase.PartTwo.card_subgroupOf_of_le (le_of_minimal_normal_le hL), hcard]⟩
   calc L = L ⊓ H := (inf_eq_left.2 (le_of_minimal_normal_le hL)).symm
     _ = (L.subgroupOf H).map H.subtype := (Subgroup.subgroupOf_map_subtype L H).symm
     _ ≤ (fittingRaw ↥H).map H.subtype :=

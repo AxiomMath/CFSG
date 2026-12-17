@@ -5,6 +5,7 @@ public import CFSG.LocalAnalysis.EvenSmallLie.OmegaEight.SpBranchL2Enum
 public import Certificates.Kernel.OmegaEight.SB3872
 public import Certificates.Kernel.OmegaEight.SB3873Data
 public import Certificates.Kernel.OmegaEight.SB3884Data
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
 
 public section
 
@@ -28,7 +29,7 @@ theorem vSArr_get (c : ℕ) : vSArr[c]! = vSK c := by
   rw [vSK, nIf_blt]
   by_cases hc : c < 65536
   · rw [ite_eq_left hc, getElem!_pos vSArr _ (by simpa [vSArr] using hc)]
-    simp only [vSArr, Array.getElem_ofFn, l127, l511, shr_eq, Nat.mul_eq]
+    simp only [vSArr, Array.getElem_ofFn, l127, l511, CFSG.sh_div, Nat.mul_eq]
     rfl
   · rw [ite_eq_right hc, getElem!_neg vSArr _ (by simpa [vSArr] using hc)]
     rfl

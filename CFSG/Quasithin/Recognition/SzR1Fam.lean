@@ -1,6 +1,9 @@
 module
 
 public import CFSG.Quasithin.Recognition.F112J2FamB
+import CFSG.Mathlib.GroupTheory.Index
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Shared.Mathlib.FieldTheory.Normal.Defs_9
 
 public section
 
@@ -43,7 +46,7 @@ theorem conjSub_V (hVn : borelOf K1 S ≤ Subgroup.normalizer (V : Set G)) (k : 
   have h := D.mem_borelOf_of_pt_eq (k := D.kf j) (k' := k) (by rw [D.kf_spec])
   have hN : (((D.kf j)⁻¹ * k : ↥K1) : G) ∈ Subgroup.normalizer (V : Set G) := hVn h
   have e : (k : G) = (D.kf j : G) * (((D.kf j)⁻¹ * k : ↥K1) : G) := by simp
-  rw [e, conjSub_mul, conjSub_eq_of_mem_normalizer hN]
+  rw [e, conjSub_mul, SzVB.OddAux.conjSub_eq_of_mem_normalizer' hN]
   rfl
 
 theorem conjSub_Vf (hVn : borelOf K1 S ≤ Subgroup.normalizer (V : Set G)) (k : ↥K1) (ω : Ω) :
@@ -157,7 +160,7 @@ theorem V_sq {x : G} (hx : x ∈ conjClosure Zs L2) : x * x = 1 := by
 
 theorem Vf_card (j : Ω) : Nat.card ↥(C.D.Vf (conjClosure Zs L2) j) = 4 := by
   unfold FamData.Vf
-  rw [CosetGeom.card_conjSub, C.h.V_card]
+  rw [Loc442Q.card_conjSub_eq, C.h.V_card]
 
 theorem Zs_le_Vf (j : Ω) : Zs ≤ C.D.Vf (conjClosure Zs L2) j := by
   intro z hz
@@ -220,7 +223,7 @@ theorem Vf_eq {j : Ω} {x : G} (hx : x ∈ C.D.Vf (conjClosure Zs L2) j) :
     x ∈ Zs ∨ (C.zf j)⁻¹ * x ∈ Zs := by
   by_cases hxZ : x ∈ Zs
   · exact Or.inl hxZ
-  · exact Or.inr (F112J2.inv_mul_mem_of_not_mem (C.index_Zs_Vf j) (C.zf_mem j) hx
+  · exact Or.inr (inv_mul_mem_of_index_two (C.index_Zs_Vf j) (C.zf_mem j) hx
       (C.zf_not_mem j) hxZ)
 
 theorem Vf_le_U (j : Ω) : C.D.Vf (conjClosure Zs L2) j ≤ vBeta K1 L2 S Zs := by
@@ -316,7 +319,7 @@ theorem cm_equivariant (k : ↥K1) (i j : Ω) :
     exact this.symm
   have hδa : ε₂ * a' = a' * ε₂ := (C.Zs_central (C.zf_mem_U _) hε₂).symm
   have hεb : ε₁ * b' = b' * ε₁ := (C.Zs_central (C.zf_mem_U _) hε₁).symm
-  rw [F112J2.commutator_mul_central hεb hεδ hδa] at h2
+  rw [commutator_mul_mul hεb hεδ hδa] at h2
   exact h2
 
 theorem cm_const {i j i' j' : Ω} (hij : i ≠ j) (hij' : i' ≠ j') : C.cm i' j' = C.cm i j := by
@@ -341,7 +344,7 @@ theorem cm_ne_one {i j : Ω} (hij : i ≠ j) : C.cm i j ≠ 1 := by
   have hU : ∀ x ∈ Subgroup.closure (insert z₁ (Set.range C.zf)),
       ∀ y ∈ Subgroup.closure (insert z₁ (Set.range C.zf)), x * y = y * x := by
     intro x hx y hy
-    refine F112J2.closure_comm (T := insert z₁ (Set.range C.zf)) ?_ hx hy
+    refine commute_of_mem_closure_of_pairwise (s := insert z₁ (Set.range C.zf)) ?_ hx hy
     rintro a (rfl | ⟨i, rfl⟩) b (rfl | ⟨j, rfl⟩)
     · rfl
     · exact (C.Zs_central (C.zf_mem_U j) hz₁).symm

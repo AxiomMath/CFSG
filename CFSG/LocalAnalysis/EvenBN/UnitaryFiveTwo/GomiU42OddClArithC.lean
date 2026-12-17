@@ -8,7 +8,7 @@ namespace CFSG.LocalAnalysis.EvenBN.UnitaryFiveTwo
 
 theorem u42_arithC_v3_pow_mul {k m : ℕ} (hm : ¬ 3 ∣ m) (hm0 : m ≠ 0) :
     (3 ^ k * m).factorization 3 = k := by
-  rw [Nat.factorization_mul (pow_ne_zero k (by norm_num : (3 : ℕ) ≠ 0)) hm0, Finsupp.add_apply,
+  rw [Nat.factorization_mul (pow_ne_zero k (by norm_num : (3 : ℕ) ≠ 0)) hm0, add_apply,
     Nat.Prime.factorization_pow Nat.prime_three, Finsupp.single_eq_same,
     Nat.factorization_eq_zero_of_not_dvd hm, add_zero]
 
@@ -58,13 +58,13 @@ theorem u42_arith_psu_split {f r s ε e C₀ : ℕ} (hf : 1 ≤ f) (hr : 1 ≤ r
       = (ε * (u42GU (3 ^ f) r * u42GU (3 ^ f) s)).factorization 3 := by rw [h]
   have hL : (C₀ * e * (3 ^ f + 1)).factorization 3
       = C₀.factorization 3 + e.factorization 3 + (3 ^ f + 1).factorization 3 := by
-    rw [Nat.factorization_mul (mul_ne_zero hC0 he0) hd0, Finsupp.add_apply,
-      Nat.factorization_mul hC0 he0, Finsupp.add_apply]
+    rw [Nat.factorization_mul (mul_ne_zero hC0 he0) hd0, add_apply,
+      Nat.factorization_mul hC0 he0, add_apply]
   have hR : (ε * (u42GU (3 ^ f) r * u42GU (3 ^ f) s)).factorization 3
       = ε.factorization 3 + ((u42GU (3 ^ f) r).factorization 3
         + (u42GU (3 ^ f) s).factorization 3) := by
-    rw [Nat.factorization_mul hε0 hprod, Finsupp.add_apply, Nat.factorization_mul hr0 hs0,
-      Finsupp.add_apply]
+    rw [Nat.factorization_mul hε0 hprod, add_apply, Nat.factorization_mul hr0 hs0,
+      add_apply]
   have hε3 : ε.factorization 3 = 0 :=
     Nat.factorization_eq_zero_of_not_dvd (by rcases hε with rfl | rfl <;> norm_num)
   have hsum : 4 = f * (r * (r - 1) / 2) + f * (s * (s - 1) / 2) := by
@@ -150,11 +150,11 @@ theorem u42_arith_psu_quad {f l ε e C₀ : ℕ} (hf : 1 ≤ f) (hl : 2 ≤ l)
       = (ε * u42GL ((3 ^ f) ^ 2) l).factorization 3 := by rw [h]
   have hL : (C₀ * e * (3 ^ f + 1)).factorization 3
       = C₀.factorization 3 + e.factorization 3 + (3 ^ f + 1).factorization 3 := by
-    rw [Nat.factorization_mul (mul_ne_zero hC0 he0) hd0, Finsupp.add_apply,
-      Nat.factorization_mul hC0 he0, Finsupp.add_apply]
+    rw [Nat.factorization_mul (mul_ne_zero hC0 he0) hd0, add_apply,
+      Nat.factorization_mul hC0 he0, add_apply]
   have hR : (ε * u42GL ((3 ^ f) ^ 2) l).factorization 3
       = ε.factorization 3 + (u42GL ((3 ^ f) ^ 2) l).factorization 3 := by
-    rw [Nat.factorization_mul hε0 hG, Finsupp.add_apply]
+    rw [Nat.factorization_mul hε0 hG, add_apply]
   have hGv : (u42GL ((3 ^ f) ^ 2) l).factorization 3 = f * 2 * (l * (l - 1) / 2) := by
     rw [← pow_mul]
     exact u42_factorization_three_u42GL (by omega) l

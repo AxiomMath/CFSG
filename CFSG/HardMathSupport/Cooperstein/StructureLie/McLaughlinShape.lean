@@ -15,29 +15,9 @@ namespace CFSG.HardMathSupport.Cooperstein.StructureLie
 open Module CFSG.ComponentClassification.OutcomeLocal CFSG.LocalAnalysis.ComponentInitial
 open scoped commutatorElement
 
-theorem commutator_le_of_relIndex_two {G : Type*} [Group G] {H L : Subgroup G}
-    (hidx : L.relIndex H = 2) : ⁅H, H⁆ ≤ L := by
-  have hN : (L.subgroupOf H).index = 2 := hidx
-  have : (L.subgroupOf H).Normal := Subgroup.normal_of_index_eq_two hN
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have hcard : Nat.card (H ⧸ L.subgroupOf H) = 2 := hN
-  have : IsCyclic (H ⧸ L.subgroupOf H) := isCyclic_of_prime_card hcard
-  have : IsMulCommutative (H ⧸ L.subgroupOf H) := inferInstance
-  rw [Subgroup.commutator_le]
-  intro x hx y hy
-  have h1 : (⁅(⟨x, hx⟩ : H), (⟨y, hy⟩ : H)⁆ : H) ∈ L.subgroupOf H := by
-    rw [← QuotientGroup.eq_one_iff]
-    have h2 := map_commutatorElement (QuotientGroup.mk' (L.subgroupOf H)) (⟨x, hx⟩ : H)
-      (⟨y, hy⟩ : H)
-    have h3 : (QuotientGroup.mk' (L.subgroupOf H)) ⁅(⟨x, hx⟩ : H), (⟨y, hy⟩ : H)⁆ = 1 := by
-      rw [h2, commutatorElement_eq_one_iff_mul_comm]
-      exact Std.Commutative.comm (op := (· * ·)) _ _
-    exact h3
-  exact h1
-
 theorem false_of_perfect_of_relIndex_two {G : Type*} [Group G] {H L : Subgroup G}
     (hidx : L.relIndex H = 2) (hperf : ⁅H, H⁆ = H) : False := by
-  have hle : H ≤ L := hperf ▸ commutator_le_of_relIndex_two hidx
+  have hle : H ≤ L := hperf ▸ Sporadic.HeldB.commutator_le_of_relIndex_two hidx
   have h1 : L.relIndex H = 1 := Subgroup.relIndex_eq_one.mpr hle
   omega
 
@@ -147,7 +127,7 @@ theorem shape_of_perfect_index_two {W : Type*} [AddCommGroup W] [Module (ZMod 2)
   have h3 : 3 ≤ finrank (ZMod 2) W := by
     by_contra hlt
     exact hL1 (eq_bot_of_isPerfect_of_finrank_le_two (by omega) L hperf)
-  refine ⟨le_antisymm ?_ (commutator_le_of_relIndex_two hidx), ?_⟩
+  refine ⟨le_antisymm ?_ (Sporadic.HeldB.commutator_le_of_relIndex_two hidx), ?_⟩
   · calc L = ⁅L, L⁆ := hperf.symm
       _ ≤ ⁅H, H⁆ := Subgroup.commutator_mono hLH hLH
   rcases mclaughlin_transvection_groups_F2 hn H hgen hirr with

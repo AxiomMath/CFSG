@@ -9,6 +9,9 @@ import CFSG.RankThree.PartTwo.Sec13.Item136Pair
 import CFSG.RankThree.PartTwo.KFacts.KS14HJBasic
 import CFSG.RankThree.PartTwo.Sec4.Sporadic.Item415
 public import CFSG.RankThree.PartTwo.Sec17.Item17TailEnd
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 
@@ -53,7 +56,7 @@ theorem setup_of_prod (h : Sec17Std G A c L Y₀)
   have h3L : 3 ∣ Nat.card L :=
     (show 3 ∣ 9 by norm_num).trans (h9 ▸ Subgroup.card_dvd_of_le inf_le_right)
   have hCL := Sec15R.centralizer_le_normalizer_L h.toSec15R h3L
-  obtain ⟨T, hT, hAT⟩ := Item134SylowBarProof.exists_isSylowOf_le
+  obtain ⟨T, hT, hAT⟩ := Ronan148D.exists_isSylowOf_ge
     h.toSec13Data.A_le_centralizer h.isE27.isPGroup
   exact ⟨hcL, hAeq, T, hT, hAT, hT.le.trans hCL, hT.inf_of_le_normalizer h.le_centralizer_c hCL⟩
 
@@ -63,7 +66,7 @@ theorem item175_of_j2 (h : Sec17Std G A c L Y₀)
     Item175 A c := by
   have hZ : Subgroup.center (↥L ⧸ aschbacherSolvableCore 3 ↥L) = ⊥ := by
     obtain ⟨φJ⟩ := hJ
-    exact center_eq_bot_of_mulEquiv φJ
+    exact GorensteinWalter.center_eq_bot_of_mulEquiv φJ
       (KFacts.KS14.center_nativeJ2_eq_bot Sec4.Sporadic.rank3II_4_15)
   obtain ⟨hcL, hAeq, T, hT, hAT, hTL, hS⟩ := setup_of_prod h hprod hZ
   obtain ⟨hi, hii⟩ := sylow_facts_of_j2 hJ h.isE27 h.mem_partTwoF hAeq h.le_centralizer_c hcL
@@ -91,11 +94,11 @@ theorem item175_of_lThreePi (h : Sec17Std G A c L Y₀) (h1511 : Item1511 A (lB 
   have hc := h.toSec13Data.orderOf_eq
   have hCH : Subgroup.centralizer ({c} : Set G) ≤
       Subgroup.normalizer (Subgroup.zpowers c : Set G) :=
-    centralizer_singleton_le_normalizer_zpowers c
+    ggCentralizer_le_normalizer_zpowers c
   have hCle : Subgroup.centralizer ({c} : Set G) ≤
       Subgroup.normalizer (Subgroup.zpowers c : Set G) ⊓ Subgroup.normalizer (Y₀ : Set G) :=
     le_inf hCH (hCH.trans h.normalizer_c_le)
-  obtain ⟨P, hP, hAP⟩ := Item134SylowBarProof.exists_isSylowOf_le
+  obtain ⟨P, hP, hAP⟩ := Ronan148D.exists_isSylowOf_ge
     (h.toSec13Data.A_le_centralizer.trans hCle) h.isE27.isPGroup
   have hAeq : A = omegaOneThree P :=
     (h1511 p e he hiso Y₀ h.mem_y0Star.prop hMeets P hAP hP).2.2.2.2

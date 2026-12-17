@@ -120,15 +120,15 @@ private theorem cjT_spec : ∀ a, a < 24 → ∀ b, b < 24 →
     cjT a b < 24 ∧ (Rm a).mul ((Rm b).mul (Rm a)) = Rm (cjT a b) := by
   decide +kernel
 
-private theorem M4_mul_assoc (x y z : M4) : (x.mul y).mul z = x.mul (y.mul z) := by
+public theorem M4_mul_assoc (x y z : M4) : (x.mul y).mul z = x.mul (y.mul z) := by
   cases x; cases y; cases z
   simp only [M4.mul, M4.mk.injEq, Int.add_mul, Int.mul_add, Int.mul_assoc]
   refine ⟨?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_⟩ <;> omega
 
-private theorem M4_mul_one (x : M4) : x.mul M4.one = x := by
+public theorem M4_mul_one (x : M4) : x.mul M4.one = x := by
   cases x; simp [M4.mul, M4.one]
 
-private theorem M4_one_mul (x : M4) : M4.one.mul x = x := by
+public theorem M4_one_mul (x : M4) : M4.one.mul x = x := by
   cases x; simp [M4.mul, M4.one]
 
 private theorem comm_ne_of_ordT {a b : Nat} (ha : a < 24) (hb : b < 24) (h : ordT a b = 2) :

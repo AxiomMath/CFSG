@@ -120,13 +120,6 @@ theorem exists_flipLang_isometry (E : QuadExt F K σ) (hn : Even n) :
 
 
 omit [Finite K] [CharP K 2] in
-private theorem fieldMap_polar (σ : K ≃+* K) (u v : Fin n ⊕ Fin n → K) :
-    polar (quadPlus n K) (fun i => σ (u i)) (fun i => σ (v i)) =
-      σ (polar (quadPlus n K) u v) := by
-  rw [polar_quadPlus, polar_quadPlus, map_sum]
-  simp only [map_add, map_mul]
-
-omit [Finite K] [CharP K 2] in
 private theorem reflect_fieldMap (hn : 0 < n) (σ : K ≃+* K)
     (v : Fin n ⊕ Fin n → K) :
     reflect (quadPlus n K) ((plusPair (K := K) ⟨0, hn⟩).e + (plusPair (K := K) ⟨0, hn⟩).f)
@@ -146,7 +139,7 @@ private theorem reflect_fieldMap (hn : 0 < n) (σ : K ≃+* K)
   have hp : polar (quadPlus n K) a (fun i => σ (v i)) =
       σ (polar (quadPlus n K) a v) := by
     nth_rw 1 [← hfa]
-    exact fieldMap_polar σ a v
+    exact StandardType.KGOm.polar_fieldMap σ a v
   have hane : quadPlus n K a ≠ 0 := by rw [ha]; exact one_ne_zero
   change reflect (quadPlus n K) a _ = _
   ext i

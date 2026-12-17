@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.GLTheoremA.CatC.KD264LieCompIdxExc2
 public import CFSG.LocalAnalysis.GLTheoremA.CatC.KD264LieCompIdxEnnolaRatDefs
+import CFSG.Mathlib.Algebra.CharP.Invertible
 
 public section
 
@@ -63,8 +64,8 @@ theorem excUntwOuterECatalogueExp_holds
     : ∀ (τ : Tag), (τ = .E7 ∨ τ = .E8) → ExcUntwOuterECatalogueExpAt τ := by
   intro τ hτ L _ _ p₀ S p hp hp2 a hT hap h1 i h6 hn hout
   have hℓp : ringChar L ≠ p := ringChar_ne_of_pow_eq_one hp hap h1
-  have hpL : ((p : ℕ) : L) ≠ 0 := natCast_ne_zero_of_ringChar_ne hp hℓp
-  have hTp := rootDiagUnit_pow_eq_one_of_forall hap
+  have hpL : ((p : ℕ) : L) ≠ 0 := famComp_natCast_ne_zero_of_ringChar_ne hp hℓp
+  have hTp := HardMathSupport.Dickson.Sec6.I1431.excOth_rootDiagUnit_pow_eq_one hap
   rcases hτ with rfl | rfl
   · exact ratCatExp_of_outer_E7 S hp hpL hT hTp i h6 hn hout
   · exact ratCatExp_of_outer_E8 S hp hpL hT hTp i h6 hn hout

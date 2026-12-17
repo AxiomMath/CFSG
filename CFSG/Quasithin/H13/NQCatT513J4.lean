@@ -5,6 +5,11 @@ public import CFSG.Quasithin.EmptyFaithful.GoldschmidtFamJ4M2Lift
 public import CFSG.Quasithin.EmptyFaithful.GoldschmidtFamJ4M3
 public import CFSG.Quasithin.H13.KGFactT3J4Lat
 public import CFSG.Quasithin.H13.NQCatT513HallS
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.GroupTheory.Nilpotent.LowerCentralSeries
+import CFSG.Mathlib.GroupTheory.Solvable
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Sporadic.J4_2
 
 public section
 
@@ -23,14 +28,6 @@ theorem isSolvable_subgroupOf {G : Type*} [Group G] {K L : Subgroup G} (h : Grou
   refine Group.isSolvable_of_isSolvable_injective (f := f) fun x y hxy => ?_
   have h1 : ((f x : ↥K) : G) = ((f y : ↥K) : G) := congrArg Subtype.val hxy
   exact Subtype.ext (Subtype.ext h1)
-
-theorem isSolvable_of_le {G : Type*} [Group G] {K L : Subgroup G} (hKL : K ≤ L)
-    (h : Group.IsSolvable ↥L) : Group.IsSolvable ↥K :=
-  Group.isSolvable_of_isSolvable_injective (Subgroup.inclusion_injective hKL)
-
-theorem isSolvable_map {G H : Type*} [Group G] [Group H] (f : G →* H) {K : Subgroup G}
-    (h : Group.IsSolvable ↥K) : Group.IsSolvable ↥(K.map f) :=
-  Group.isSolvable_of_surjective (f.subgroupMap_surjective K)
 
 theorem index_of_le_M3
     {Z : Subgroup J}
@@ -55,7 +52,7 @@ theorem index_of_le_M3
   set α : ↥M3 →* MulAut ↥V0 := V0.normalizerMonoidHom with hα
   have hker : α.ker = Dm := by
     ext x
-    rw [MonoidHom.mem_ker, hα, normalizerMonoidHom_eq_one_iff', Subgroup.mem_subgroupOf]
+    rw [MonoidHom.mem_ker, hα, normalizerMonoidHom_eq_one_iff_mem_centralizer, Subgroup.mem_subgroupOf]
   have hsplit := card_map_mul_card_ker_inf α Z'
   rw [hZ'c] at hsplit
   set x := Nat.card ↥(Z'.map α) with hx
@@ -102,7 +99,7 @@ theorem index_of_le_M3
       rw [hWc, card_Dm hF] at h
       omega
     have hWs : Group.IsSolvable ↥W :=
-      isSolvable_subgroupOf (isSolvable_of_le inf_le_right (isSolvable_subgroupOf hZs))
+      isSolvable_subgroupOf (isSolvable_of_le_of_isSolvable inf_le_right (isSolvable_subgroupOf hZs))
     set ρ : ↥Dm →* Equiv.Perm (Fin 5) := (rho3 hF).comp Dm.subtype with hρ
     have h60 : 60 ∣ Nat.card ↥ρ.range := sixty_dvd_card_rho3 hF
     set U : Subgroup ↥ρ.range := W.map ρ.rangeRestrict with hU
@@ -141,7 +138,7 @@ theorem index_of_solvable_J (hM24Lat : CFSG.QuasithinUnique.Ch1.SporLat.M24.M24L
   rw [card_P0 hF.mat hF] at hm
   have hHj : Z ≤ Hj → m = 1 ∨ 3 ∣ m := fun hZH => by
     rcases KGT3J4.card_of_le_Hj hM24Lat hPZ hZH with h | ⟨j, hj, hc⟩
-    · rw [h, card_Hj hF] at hm
+    · rw [h, J4Facts.cardHj hF] at hm
       have : m = 239085 := by omega
       rw [this]
       norm_num

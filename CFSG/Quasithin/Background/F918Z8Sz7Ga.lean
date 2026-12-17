@@ -3,6 +3,8 @@ module
 public import CFSG.Quasithin.Background.CentSecConj
 public import CFSG.Adapters.ProjectiveSpecialLinear
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.FamilySuzukiTorus
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Shared.Mathlib.GroupTheory.IsPerfect
 
 public section
 
@@ -38,42 +40,10 @@ theorem chief_perfect_fixes {X : Subgroup (MulAut Y)} (hX : commutator ↥X = �
   rw [MonoidHom.mem_ker] at this
   exact mul_inv_eq_one.1 this
 
-theorem chief_quasi_normal_le_center_or_eq_top {H : Type*} [Group H]
-    (hH : CFSG.Open.IsQuasisimple H) {N : Subgroup H} (hN : N.Normal) :
-    N ≤ Subgroup.center H ∨ N = ⊤ := by
-  obtain ⟨hp, hs⟩ := hH
-  have := hN.map (QuotientGroup.mk' (Subgroup.center H)) (QuotientGroup.mk'_surjective _)
-  rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal
-      (N.map (QuotientGroup.mk' (Subgroup.center H))) with h | h
-  · left
-    rwa [Subgroup.map_eq_bot_iff, QuotientGroup.ker_mk'] at h
-  · right
-    have hsup : N ⊔ Subgroup.center H = ⊤ := by
-      have := Subgroup.comap_map_eq (QuotientGroup.mk' (Subgroup.center H)) N
-      rw [h, Subgroup.comap_top, QuotientGroup.ker_mk'] at this
-      exact this.symm
-    have hZ : ⁅Subgroup.center H, Subgroup.center H⁆ = ⊥ :=
-      Subgroup.commutator_eq_bot_iff_le_centralizer.mpr (Subgroup.center_le_centralizer _)
-    have hmap : (⊤ : Subgroup H).map (QuotientGroup.mk' N) =
-        (Subgroup.center H).map (QuotientGroup.mk' N) := by
-      rw [← hsup, Subgroup.map_sup, QuotientGroup.map_mk'_self, bot_sup_eq]
-    have hcomm : commutator H ≤ N := by
-      rw [_root_.commutator_def, ← QuotientGroup.ker_mk' N, ← Subgroup.map_eq_bot_iff,
-        Subgroup.map_commutator, hmap, ← Subgroup.map_commutator, hZ, Subgroup.map_bot]
-    exact eq_top_iff.mpr (hp ▸ hcomm)
-
-theorem chief_commutator_self {G : Type*} [Group G] {A : Subgroup G} (hA : commutator ↥A = ⊤) :
-    ⁅A, A⁆ = A :=
-  Subgroup.isPerfect_iff.1 ⟨hA⟩
-
-theorem chief_centSec_conj_mem {I J : Subgroup Y} {g c : MulAut Y} (hgI : g ∈ stabSub I)
-    (hgJ : g ∈ stabSub J) (hc : c ∈ centSec I J) : g * c * g⁻¹ ∈ centSec I J :=
-  CFSG.Quasithin.StabLat.conj_mem_centSec hgI hgJ hc
-
 theorem chief_comm_mem_centSec {I J : Subgroup Y} {x a : MulAut Y} (hxI : x ∈ stabSub I)
     (hxJ : x ∈ stabSub J) (ha : a ∈ centSec I J) : ⁅x, a⁆ ∈ centSec I J := by
   rw [commutatorElement_def]
-  exact (centSec I J).mul_mem (chief_centSec_conj_mem hxI hxJ ha) ((centSec I J).inv_mem ha)
+  exact (centSec I J).mul_mem (n1_conj_mem_centSec hxI hxJ ha) ((centSec I J).inv_mem ha)
 
 theorem chief_faithful_aux {X A : Subgroup (MulAut Y)} {I J : Subgroup Y}
     (hq : CFSG.Open.IsQuasisimple ↥X) (hXI : X ≤ stabSub I) (hXJ : X ≤ stabSub J)
@@ -83,9 +53,9 @@ theorem chief_faithful_aux {X A : Subgroup (MulAut Y)} {I J : Subgroup Y}
   set N : Subgroup ↥X := (centSec I J).subgroupOf X with hN
   have hNn : N.Normal := ⟨fun n hn g => by
     rw [hN, Subgroup.mem_subgroupOf] at hn ⊢
-    have := chief_centSec_conj_mem (hXI g.2) (hXJ g.2) hn
+    have := n1_conj_mem_centSec (hXI g.2) (hXJ g.2) hn
     simpa using this⟩
-  rcases chief_quasi_normal_le_center_or_eq_top hq hNn with hZ | htop
+  rcases ClassicalInvolution.Q3.Q3T.normal_le_center_or_eq_top_qs hq hNn with hZ | htop
   · have hcomm : ⁅X, A ⊓ centSec I J⁆ ≤ Subgroup.centralizer (X : Set (MulAut Y)) := by
       rw [Subgroup.commutator_le]
       intro x hx a ha
@@ -107,7 +77,7 @@ theorem chief_faithful_aux {X A : Subgroup (MulAut Y)} {I J : Subgroup Y}
       · rw [Subgroup.commutator_comm (A ⊓ centSec I J) X,
           Subgroup.commutator_eq_bot_iff_le_centralizer]
         exact hcomm
-    rw [chief_commutator_self hq.1] at hrot
+    rw [commutator_self_eq_of_commutator_eq_top hq.1] at hrot
     intro a ha x hx
     have : ⁅x, a⁆ ∈ ⁅X, A ⊓ centSec I J⁆ := Subgroup.commutator_mem_commutator hx ha
     rw [hrot, Subgroup.mem_bot, commutatorElement_eq_one_iff_mul_comm] at this

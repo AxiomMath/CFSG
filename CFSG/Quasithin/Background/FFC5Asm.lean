@@ -6,6 +6,7 @@ public import CFSG.Quasithin.Background.FFC5Case1
 public import CFSG.Quasithin.Background.B5CompA
 public import CFSG.Quasithin.Background.FFC4G2
 public import CFSG.Quasithin.Background.FFC5Main
+import CFSG.Shared.Open.Defs
 
 public section
 
@@ -93,12 +94,6 @@ theorem faithful_case5 {A L : Subgroup (MulAut V)} (h : B59Case5 A L) :
   obtain ⟨-, -, -, ⟨-, ⟨K, hK, hf, hc, π, hπ⟩, -⟩, -⟩ := h
   exact faithful_on_of_realizes (FFModel.nat_faithful _) hπ
 
-omit [Finite V] in
-theorem nontrivial_of_component {G L : Subgroup (MulAut V)} (hL : CFSG.Open.IsComponentOf L G) :
-    L ≠ ⊥ := by
-  have : Nontrivial ↥L := CFSG.ComponentClassification.Quasisimple.nontrivial hL.2.2
-  exact (Subgroup.nontrivial_iff_ne_bot L).1 this
-
 theorem case1_false
     (hP4 : AsB15Part4) (hB51 : AsB51) (hA21 : AsA21SQTKSection) (hI : B58Inputs)
     {G : Subgroup (MulAut V)} (hc : B56Counterex G) {A L : Subgroup (MulAut V)}
@@ -112,7 +107,7 @@ theorem case1_false
   have hdata := b510_two hJ hL.1 hfaith (centralizes_of_normal hn hfaith) hOff
   have hs := hdata.toSplit (dich_case1 hc.hV h)
   obtain ⟨⟨n, hn1⟩, -, -⟩ := h
-  exact finish_nonexc hI hc hs (nontrivial_of_component hL) (piece_case1 hs hn1)
+  exact finish_nonexc hI hc hs (LocalAnalysis.WeakClosure81.GF2Reps136.w1369_component_ne_bot hL) (piece_case1 hs hn1)
     fun h2 => b56Case1_of_split hB51 hA21 hc hL.1 hn hLq
       (fun y hy => by rw [eq_of_bot hdata h2] at hy; exact L.pow_mem hy 2) (b56List_sl2 hn1)
 
@@ -130,7 +125,7 @@ theorem case3_false
   have hdata := b510_two hJ hL.1 hfaith (centralizes_of_normal hn hfaith) hOff
   have hs := hdata.toSplit (dich_case3 hA.1.2.2.1 hA.1.2.1 h)
   obtain ⟨⟨m, K, hK, hf, hm, hcard, hd⟩, -, -⟩ := h
-  exact finish_nonexc hI hc hs (nontrivial_of_component hL) (piece_case3 hs hm hcard hd)
+  exact finish_nonexc hI hc hs (LocalAnalysis.WeakClosure81.GF2Reps136.w1369_component_ne_bot hL) (piece_case3 hs hm hcard hd)
     fun h2 => b56Case1_of_split hB51 hA21 hc hL.1 hn hLq
       (fun y hy => by rw [eq_of_bot hdata h2] at hy; exact L.pow_mem hy 2)
       (b56List_sl3_sum hcard hd)
@@ -149,7 +144,7 @@ theorem case5_false
   have hdata := b510_two hJ hL.1 hfaith (centralizes_of_normal hn hfaith) hOff
   have hs := hdata.toSplit (dich_case5 hA.1.2.2.1 h)
   obtain ⟨hiso, -, -, ⟨-, hnat, -⟩, -⟩ := h
-  exact finish_nonexc hI hc hs (nontrivial_of_component hL) (piece_case5 hs hiso hnat)
+  exact finish_nonexc hI hc hs (LocalAnalysis.WeakClosure81.GF2Reps136.w1369_component_ne_bot hL) (piece_case5 hs hiso hnat)
     fun h2 => b56Case1_of_split hB51 hA21 hc hL.1 hn hLq
       (fun y hy => by rw [eq_of_bot hdata h2] at hy; exact L.pow_mem hy 2)
       (b56List_sl3_two hiso)
@@ -158,8 +153,8 @@ omit [Finite V] in
 theorem s3Elems_of_natural3 {L : Subgroup (MulAut V)} {U Z : Subgroup V} {m : ℕ}
     (h : BinaryNaturalSL L U Z 3 m) : S3Elems ↥L := by
   obtain ⟨K, hK, hf, hc, π, hπ⟩ := h
-  have hinj : Function.Injective π := injective_of_faithful_sec (FFModel.nat_faithful _) hπ
-  have : CharP K 2 := charP_two_of_card_pow hc
+  have hinj : Function.Injective π := FFModel.RealizesVia.injective_of_faithful_on (FFModel.nat_faithful _) hπ
+  have : CharP K 2 := HardMathSupport.Solomon.Coordinator.YS08.LieQ.charP_two_of_card_two_pow' hc
   exact s3Elems_statedSL_three.of_injective π hinj
 
 theorem case4_false
@@ -182,11 +177,11 @@ theorem case4_false
   · exact hc.not_cases (Or.inl (hcase1 hG₂))
   rcases hdich with hdec | ⟨hnat, hidx⟩
   · have hs := hdata.toSplit hdec
-    exact finish_nonexc hI hc hs (nontrivial_of_component hL) (piece_case4 hs hm hn1) hcase1
+    exact finish_nonexc hI hc hs (LocalAnalysis.WeakClosure81.GF2Reps136.w1369_component_ne_bot hL) (piece_case4 hs hm hn1) hcase1
   · have hfa : ∀ g ∈ G ⊓ centSub (commV L), (∀ v ∈ fixV L, g v = v) → g = 1 :=
       hdata.faithful_of_idx hc.hV hc.hyp.1 (le_of_eq hidx)
     have hFa := hdata.toFa hfa
-    have hgood := hFa.good hI hc (nontrivial_of_component hL) hG₂ (s3Elems_of_natural3 hn1)
+    have hgood := hFa.good hI hc (LocalAnalysis.WeakClosure81.GF2Reps136.w1369_component_ne_bot hL) hG₂ (s3Elems_of_natural3 hn1)
     exact hTail V G L _ hc hFa hG₂ hnat hidx hgood
 
 theorem centralizes_case2 {G A L : Subgroup (MulAut V)} (hV : ∀ v : V, v ^ 2 = 1)
@@ -196,7 +191,7 @@ theorem centralizes_case2 {G A L : Subgroup (MulAut V)} (hV : ∀ v : V, v ^ 2 =
     (hfaithL : ∀ x ∈ L, (∀ w ∈ commV L, x w = w) → x = 1) :
     ∀ c ∈ G, (∀ w ∈ commV L, c w = w) → ∀ x ∈ L ⊔ A, c * x = x * c := by
   have hWG : ∀ g ∈ G, ∀ w ∈ commV L, g w ∈ commV L := fun g hg w hw =>
-    commV_invariant (fun x hx => hn g hg x hx) hw
+    CGT.PushingUpLit.CGT6.commV_invariant_norm (fun x hx => hn g hg x hx) hw
   intro c hc hcw
   have hcinv : ∀ w' ∈ commV L, c⁻¹ w' = w' := fun w' hw' => by
     calc c⁻¹ w' = c⁻¹ (c w') := by rw [hcw w' hw']
@@ -272,7 +267,7 @@ theorem s5_sq_mem {L A : Subgroup (MulAut V)} (hLq : CFSG.IsQuasisimple ↥L)
   have hqP : CFSG.IsQuasisimple ↥P := CFSG.LocalCores.isQuasisimple_of_mulEquiv eP hq'
   have : Group.IsPerfect ↥P := hqP.1
   have : Nontrivial ↥P := CFSG.ComponentClassification.Quasisimple.nontrivial
-    (B1Red.isQuasisimple_to_open hqP)
+    (LocalAnalysis.GLTheoremA.T263.DX.open_of_native hqP)
   obtain ⟨-, hPA⟩ :=
     CFSG.ComponentClassification.CatalogueBAlternating.symmetric_perfect_subnormal P
       hPn.isSubnormal
@@ -316,7 +311,7 @@ theorem case2_false
   have hs := hdata.toSplit hdec
   have hsym' : SymmetricNatural (L ⊔ A) (commV L) ⊥ 5 := ⟨π, hπ⟩
   have hnA : ∀ a ∈ A, ∀ l ∈ L, a * l * a⁻¹ ∈ L := fun a ha l hl => hn a (hAG ha) l hl
-  exact finish_nonexc hI hc hs (fun hbot => nontrivial_of_component hL (by
+  exact finish_nonexc hI hc hs (fun hbot => LocalAnalysis.WeakClosure81.GF2Reps136.w1369_component_ne_bot hL (by
       rw [eq_bot_iff] at hbot ⊢
       exact (le_sup_left : L ≤ L ⊔ A).trans hbot))
     (piece_case2 hs hcomm hiso hsym')

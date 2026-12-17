@@ -4,6 +4,7 @@ public import CFSG.Quasithin.Background.E3Bar
 public import CFSG.Quasithin.Background.E3Lower
 public import CFSG.Quasithin.Background.E1Solv
 public import CFSG.Quasithin.Background.E1Twelve
+import CFSG.Shared.LocalAnalysis.QuasithinUnique.Defs
 
 public section
 
@@ -36,7 +37,7 @@ theorem e3_35_one (hV : IsElemAbelian 2 V) (hV1 : V ≠ ⊥) (hT : HypE322 T V) 
   have hjw : (j : ℕ∞) < wParam T V := lt_of_lt_of_le hn (min_le_left _ _)
   have hjr : (j : ℕ∞) < rParam V := lt_of_lt_of_le hn (min_le_right _ _)
   have hw : 0 < wParam T V := lt_of_le_of_lt zero_le hjw
-  have hV2 : IsPGroup 2 V := B2F.isPGroup_of_isElemAbelian hV
+  have hV2 : IsPGroup 2 V := G92.isPGroup_two_of_elem hV
   have hrk : 0 < rk ↥V := Nat.pos_of_ne_zero fun h0 => hV1 ((rk_eq_zero_iff_of_isPGroup hV2).1 h0)
   have hS2 : IsPGroup 2 S := hS.isPGroup
   have hWS : ∀ i ≤ j, wClos V i T ≤ S := fun i hi =>
@@ -79,9 +80,9 @@ theorem e3_35_one (hV : IsElemAbelian 2 V) (hV1 : V ≠ ⊥) (hT : HypE322 T V) 
         isPGroup_conjSubgroup hV2 (g * k⁻¹)
       have hcard' : Nat.card (conjSubgroup V (g * k⁻¹)) ≤
           2 ^ j * Nat.card ↥(conjSubgroup V (g * k⁻¹) ⊓ pCoreOf 2 K) := by
-        rw [← hA', card_conjSubgroup]
+        rw [← hA', S153E.card_conjSubgroup153]
         have e : Nat.card ↥(conjSubgroup A k⁻¹ ⊓ pCoreOf 2 K) = Nat.card ↥(A ⊓ pCoreOf 2 K) := by
-          rw [← card_conjSubgroup (A ⊓ pCoreOf 2 K) k⁻¹, conjSubgroup_inf, hconjO]
+          rw [← S153E.card_conjSubgroup153 (A ⊓ pCoreOf 2 K) k⁻¹, conjSubgroup_inf, hconjO]
         rw [e]
         exact hcardK
       set B' := conjSubgroup V (g * k⁻¹) ⊓ pCoreOf 2 K with hB'
@@ -91,7 +92,7 @@ theorem e3_35_one (hV : IsElemAbelian 2 V) (hV1 : V ≠ ⊥) (hT : HypE322 T V) 
         have := Nat.le_of_mul_le_mul_right hcard' Nat.card_pos
         exact (Nat.pow_le_pow_iff_right (by norm_num : 1 < 2)).1 this
       have hB'S : B' ≤ S := inf_le_right.trans
-        ((B6.pCoreOf_two_le_of_isSylowTwoOf hSK).trans inf_le_left)
+        ((pCoreOf_le_of_isSylowTwoOf hSK).trans inf_le_left)
       have hmem : B' ∈ gammaSet V (mQuot (conjSubgroup V (g * k⁻¹)) B') S :=
         ⟨hB'S, g * k⁻¹, inf_le_left, rfl⟩
       have hB'C : B' ≤ Subgroup.centralizer (V : Set G) := by

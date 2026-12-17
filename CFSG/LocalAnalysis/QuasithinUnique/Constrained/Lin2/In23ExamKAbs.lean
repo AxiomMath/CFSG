@@ -33,32 +33,20 @@ section ToAbs
 variable {G : Type} [Group G] [Finite G] {K B B' P R : Subgroup G} {m : ℕ}
 
 omit [Finite G] in
-theorem blockU_le_of_short {L : Subgroup G} (hL : IsShort2 L) : blockU L ≤ L :=
-  (C1.blockU_le_blockQ hL).trans (CFSG.LieType.BorelTits.pCoreOf_le 2 L)
-
-omit [Finite G] in
-theorem isElemAbelian_subgroupOf {H E : Subgroup G} (h : IsElemAbelian 2 E) :
-    IsElemAbelian 2 (E.subgroupOf H) := CFSG.Open.IsElemAbelian.subgroupOf h H
-
-omit [Finite G] in
-theorem isElemAbelian_map_subtype {H : Subgroup G} {E : Subgroup H} (h : IsElemAbelian 2 E) :
-    IsElemAbelian 2 (E.map H.subtype) := CFSG.Open.IsElemAbelian.map h _
-
-omit [Finite G] in
 theorem ExamConfig.toAbs (h : ExamConfig K B B' P R m) :
     ExamAbs ↥K ((blockU B).subgroupOf K) ((blockU B').subgroupOf K) (P.subgroupOf K)
       (R.subgroupOf K) m := by
   have hBK : B ≤ K := h.le_K
   have hB'K : B' ≤ K := h.le_K'
-  have hAK : blockU B ≤ K := (blockU_le_of_short h.short).trans hBK
-  have hA'K : blockU B' ≤ K := (blockU_le_of_short h.short').trans hB'K
+  have hAK : blockU B ≤ K := (Quasithin.s151v_blockU_le_L h.short).trans hBK
+  have hA'K : blockU B' ≤ K := (Quasithin.s151v_blockU_le_L h.short').trans hB'K
   have hRK : R ≤ K := h.R_le_K
   have hPK : P ≤ K := h.sylowP.1
   have hAR : blockU B ≤ R := h.R_eq ▸ le_sup_left
   have hA'R : blockU B' ≤ R := h.R_eq ▸ le_sup_right
   refine ⟨h.two_le, fun x hx => hAR hx, fun x hx => hA'R hx, ?_,
-    isElemAbelian_subgroupOf h.isElemAbelian_blockU,
-    isElemAbelian_subgroupOf h.isElemAbelian_blockU', ?_, ?_, ?_, fun x hx => h.R_le_P hx,
+    RankThree.GF2n.Stroth80.recog_isElemAbelian_subgroupOf h.isElemAbelian_blockU,
+    RankThree.GF2n.Stroth80.recog_isElemAbelian_subgroupOf h.isElemAbelian_blockU', ?_, ?_, ?_, fun x hx => h.R_le_P hx,
     CFSG.Quasithin.isSylowTwoOf_top_subgroupOf h.sylowP, ?_, ?_,
     fun z hz hzR => h.center_inf_R z hz hzR⟩
   · rw [h.R_eq, Subgroup.subgroupOf_sup hAK hA'K]
@@ -72,7 +60,7 @@ theorem ExamConfig.toAbs (h : ExamConfig K B B' P R m) :
       simpa using this
     exact h.strong (i : G) hi' hi2' (g : G) g.2 hg
   · intro E hER hE
-    have hE' : IsElemAbelian 2 (E.map K.subtype) := isElemAbelian_map_subtype hE
+    have hE' : IsElemAbelian 2 (E.map K.subtype) := ClassicalInvolution.isElemAbelian_map_subtype hE
     have hER' : E.map K.subtype ≤ R := by
       rintro _ ⟨x, hx, rfl⟩
       exact hER hx
@@ -105,15 +93,11 @@ theorem card_map_of_inf_ker_eq_bot {Y X : Type} [Group Y] [Group X] (H : Subgrou
     exact ⟨⟨x, hx⟩, rfl⟩
 
 omit [Finite Kg] in
-theorem isElemAbelian_map' {Y X : Type} [Group Y] [Group X] {E : Subgroup Y} (h : IsElemAbelian 2 E)
-    (f : Y →* X) : IsElemAbelian 2 (E.map f) := CFSG.SectionRank.isElemAbelian_map h _
-
-omit [Finite Kg] in
 theorem ExamAbs.exists_bar_elem (h : ExamAbs Kg A A' P R m) :
     ∃ Ab : Subgroup (Kg ⧸ Subgroup.center Kg), IsElemAbelian 2 Ab ∧
       Nat.card Ab = 2 ^ (3 * m) := by
   set π := QuotientGroup.mk' (Subgroup.center Kg) with hπ
-  refine ⟨A.map π, isElemAbelian_map' h.A_elem π, ?_⟩
+  refine ⟨A.map π, LocalAnalysis.UniquenessCase.PartTwo.Small.isElemAbelian_map h.A_elem π, ?_⟩
   rw [card_map_of_inf_ker_eq_bot A π (fun x hx hπx =>
     h.center_inf_R x ((QuotientGroup.eq_one_iff _).mp hπx) (h.A_le_R hx)), h.card_A]
 
@@ -128,8 +112,8 @@ theorem mem_of_central_two_element [Finite Kg] {z : Kg} (hP : IsSylowTwoOf P ⊤
     rw [Subgroup.coe_pow, hx, ← zpow_natCast, ← zpow_mul, mul_comm, zpow_mul, zpow_natCast, hk,
       one_zpow]
     rfl
-  obtain ⟨S, hS, hzS⟩ := EscapingLocal.exists_isSylowTwoOf_ge (le_top : Subgroup.zpowers z ≤ ⊤) hzp
-  obtain ⟨g, hg⟩ := Vol2Native.A312L.exists_conj_of_isSylowTwoOf hS hP
+  obtain ⟨S, hS, hzS⟩ := Loc442Q.exists_sylowTwo_ge (le_top : Subgroup.zpowers z ≤ ⊤) hzp
+  obtain ⟨g, hg⟩ := H13.L32A.C.SkPf.exists_map_conj_eq hS hP
   have h1 : g * z * g⁻¹ ∈ P := by
     rw [← hg]
     exact Subgroup.mem_map_of_mem _ (hzS (Subgroup.mem_zpowers z))
@@ -147,7 +131,7 @@ theorem ExamAbs.exists_Rprime (h : ExamAbs Kg A A' P R m) {X : Type} [Group X] [
       (∀ r ∈ R₀, r * r = 1 → ∀ g : X, g * r * g⁻¹ ∈ U → g * r * g⁻¹ ∈ R₀) := by
   have hP2 : IsPGroup 2 P := h.sylowP.2.1
   have hPX : IsSylowTwoOf (P.map θ) ⊤ := CFSG.Quasithin.A312.isSylowTwoOf_top_map θ hθ h.sylowP
-  obtain ⟨g, hg⟩ := Vol2Native.A312L.exists_conj_of_isSylowTwoOf hPX hU
+  obtain ⟨g, hg⟩ := H13.L32A.C.SkPf.exists_map_conj_eq hPX hU
   let Θ : Kg →* X := (MulAut.conj g).toMonoidHom.comp θ
   have hΘsurj : Function.Surjective Θ := (MulAut.conj g).surjective.comp hθ
   have hΘP : P.map Θ = U := by
@@ -256,7 +240,7 @@ theorem ExamAbs.exists_Rprime (h : ExamAbs Kg A A' P R m) {X : Type} [Group X] [
       have hm := h.two_le
       have : 2 ^ (3 * m) < 2 ^ (4 * m) := Nat.pow_lt_pow_right (by norm_num) (by omega)
       omega
-  · exact isElemAbelian_map' h.A_elem Θ
+  · exact LocalAnalysis.UniquenessCase.PartTwo.Small.isElemAbelian_map h.A_elem Θ
   · rw [card_map_of_inf_ker_eq_bot A Θ (fun x hx => hkerR x (h.A_le_R hx)), h.card_A]
   · rintro _ ⟨ρ, hρ, rfl⟩ hr2 g hg
     have hρ2 : ρ ^ 2 = 1 :=

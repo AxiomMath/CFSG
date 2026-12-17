@@ -16,6 +16,4 @@ namespace Certificates
 
 open CertificateChecks
 
-theorem certificate24859 : CFSG.EvenSporadicStandard.M24Std.SplitB.DualData := CertificateChecks.Batch24859.dualData_0
-
 end Certificates

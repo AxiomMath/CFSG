@@ -18,10 +18,10 @@ theorem coe_mem_commutator_of_commV {V A : Subgroup G} (hV : IsElemAbelian 2 V)
   have hle : @commV ↥V (commGroupOfElemAbelian hV) B ≤ (⁅V, A⁆).comap V.subtype := by
     refine (Subgroup.closure_le _).mpr ?_
     rintro _ ⟨x, hx, v, rfl⟩
-    obtain ⟨g, hgN, hgA, rfl⟩ := mem_autOn_iff_exists.mp (hB hx)
+    obtain ⟨g, hgN, hgA, rfl⟩ := FLc.mem_autOn_iff.mp (hB hx)
     rw [SetLike.mem_coe, Subgroup.mem_comap]
     have h1 : V.subtype (conjAct V ⟨g, hgN⟩ v * v⁻¹) = ⁅g, (v : G)⁆ := by
-      simp [conjAct_apply_coe', commutatorElement_def]
+      simp [AutOn.coe_conjAct_apply, commutatorElement_def]
     rw [h1, Subgroup.commutator_comm]
     exact Subgroup.commutator_mem_commutator hgA v.2
   exact hle hu
@@ -42,10 +42,10 @@ theorem claim15225F : Claim15225F := by
   refine ⟨(u : G), ?_, fun h => hu1 (Subtype.ext h), ?_⟩
   · exact coe_mem_commutator_of_commV hV (autOn_preOn_B0 hB₀).ge hu
   · intro hle
-    obtain ⟨x, hxN, hxM, rfl⟩ := mem_autOn_iff_exists.mp hc
+    obtain ⟨x, hxN, hxM, rfl⟩ := FLc.mem_autOn_iff.mp hc
     have hxz : x * (u : G) * x⁻¹ = (u : G) := by
       have := congrArg (fun a : ↥(V154 T Mc M) => (a : G)) hcu
-      simpa [conjAct_apply_coe'] using this
+      simpa [AutOn.coe_conjAct_apply] using this
     have hxC : x ∈ Subgroup.centralizer ({(u : G)} : Set G) := by
       rw [Subgroup.mem_centralizer_iff]
       intro y hy
@@ -54,7 +54,7 @@ theorem claim15225F : Claim15225F := by
         _ = x * (u : G) := by group
     have hcS : conjAct (V154 T Mc M) ⟨x, hxN⟩ ∈
         autOn (M ⊓ Subgroup.centralizer ({(u : G)} : Set G)) (V154 T Mc M) :=
-      mem_autOn_iff_exists.mpr ⟨x, hxN, ⟨hxM, hxC⟩, rfl⟩
+      FLc.mem_autOn_iff.mpr ⟨x, hxN, ⟨hxM, hxC⟩, rfl⟩
     have hcT := hle hcS
     have hT2 : IsPGroup 2 (autOn T (V154 T Mc M)) := by
       have h1 : IsPGroup 2 (T.subgroupOf (Subgroup.normalizer (V154 T Mc M : Set G))) :=

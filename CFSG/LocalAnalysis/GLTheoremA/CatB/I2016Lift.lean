@@ -5,6 +5,7 @@ public import CFSG.Assembly.ComponentTypeDefs
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.Ambient
 public import CFSG.LocalAnalysis.GLTheoremA.CatB.I2016Core
 public import CFSG.Yardstones.Md0ec50421ce4.Definitions
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
 
 public section
 
@@ -32,32 +33,6 @@ theorem mem_Mset {J : Subgroup G} {R' : Subgroup (PQ 3 J)} {h : G} :
     exact hm
   · rintro ⟨hJ, hr⟩
     exact Subgroup.mem_map.2 ⟨⟨h, hJ⟩, hr, rfl⟩
-
-theorem mem_iff_of_map_eq {Q : Type} [Group Q] (R : Subgroup Q) (α : MulAut Q)
-    (hα : R.map α.toMonoidHom = R) (q : Q) : α q ∈ R ↔ q ∈ R := by
-  constructor
-  · intro hq
-    have : α q ∈ R.map α.toMonoidHom := by rw [hα]; exact hq
-    obtain ⟨r, hr, hrq⟩ := Subgroup.mem_map.1 this
-    have : r = q := α.injective hrq
-    rw [← this]
-    exact hr
-  · intro hq
-    have : α q ∈ R.map α.toMonoidHom := Subgroup.mem_map_of_mem _ hq
-    rwa [hα] at this
-
-theorem map_conj_eq_of_mem_normalizer {Q : Type} [Group Q] {R : Subgroup Q} {x : Q}
-    (hx : x ∈ Subgroup.normalizer (R : Set Q)) : R.map (MulAut.conj x).toMonoidHom = R := by
-  apply le_antisymm
-  · rintro _ ⟨r, hr, rfl⟩
-    have := (Subgroup.mem_normalizer_iff.1 hx r).1 hr
-    simpa [MulAut.conj_apply] using this
-  · intro r hr
-    refine Subgroup.mem_map.2 ⟨x⁻¹ * r * x, ?_, ?_⟩
-    · have := (Subgroup.mem_normalizer_iff.1 hx (x⁻¹ * r * x)).2
-      apply this
-      simpa [mul_assoc] using hr
-    · simp [MulAut.conj_apply, mul_assoc]
 
 theorem normalizer_Mset {J : Subgroup G} {R' : Subgroup (PQ 3 J)} {g : G}
     (hg : g ∈ Subgroup.normalizer (J : Set G))

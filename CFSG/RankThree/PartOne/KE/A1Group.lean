@@ -37,17 +37,11 @@ public import Mathlib.Tactic.NormNum.RealSqrt
 public import Mathlib.Tactic.Polynomial.Basic
 public import Mathlib.Tactic.ReduceModChar
 public import Mathlib.Topology.Sheaves.Init
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
 namespace CFSG.RankThree.PartOne.KE
-
-theorem commutator_le_ker_of_mul_comm {G Q : Type*} [Group G] [Group Q] (f : G →* Q)
-    (hQ : ∀ a b : Q, a * b = b * a) : commutator G ≤ f.ker := by
-  rw [commutator_def, Subgroup.commutator_le]
-  intro g₁ _ g₂ _
-  rw [MonoidHom.mem_ker, map_commutatorElement]
-  exact Commute.commutator_eq (hQ _ _)
 
 theorem mul_comm_of_card_le_three {Q : Type*} [Group Q] (h0 : 0 < Nat.card Q)
     (h3 : Nat.card Q ≤ 3) (a b : Q) : a * b = b * a := by
@@ -84,7 +78,7 @@ theorem le_of_perfect_of_index_le_three {X : Type*} [Group X] (N : Subgroup X) [
   have hcard : Nat.card (X ⧸ N) = N.index := rfl
   have hcomm : ∀ a b : X ⧸ N, a * b = b * a :=
     mul_comm_of_card_le_three (by rw [hcard]; exact hN0) (by rw [hcard]; exact hN3)
-  have hle : commutator X ≤ (QuotientGroup.mk' N).ker := commutator_le_ker_of_mul_comm _ hcomm
+  have hle : commutator X ≤ (QuotientGroup.mk' N).ker := excres_commutator_le_ker _ hcomm
   have hPc : P ≤ commutator X := by
     calc P = ⁅P, P⁆ := hP.symm
       _ ≤ ⁅(⊤ : Subgroup X), ⊤⁆ := Subgroup.commutator_mono le_top le_top
@@ -141,7 +135,7 @@ theorem solvable_normal_centralizes_of_perfect {D : Type*} [Group D] (P : Subgro
             _ = (v * x * v⁻¹) * ((x : D)⁻¹ * (v * y * v⁻¹ * (y : D)⁻¹)) := by rw [mul_assoc,
                 ← hxw x y]
             _ = (v * x * v⁻¹ * (x : D)⁻¹) * (v * y * v⁻¹ * (y : D)⁻¹) := by group }
-    have hker : commutator P ≤ φ.ker := commutator_le_ker_of_mul_comm φ fun a b =>
+    have hker : commutator P ≤ φ.ker := excres_commutator_le_ker φ fun a b =>
       Subtype.ext (Subgroup.mem_center_iff.1 b.2 (a : P))
     rw [(commutator_eq_top_iff P).2 hperf] at hker
     intro x hx

@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.ComponentClassification.GMS78Sec4ElemOut
 public import CFSG.LocalAnalysis.ComponentClassification.AschbacherGoldschmidtFour
 public import CFSG.LocalAnalysis.ComponentClassification.GMS78Sec4ElemFusion
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
 
 public section
 
@@ -46,7 +47,7 @@ theorem rightConjugate_eq
   · have hEU : E ≤ U₁ := fun x hx => hEW (mem_inf.mpr ⟨hx, hEWle hx⟩)
     exact Subgroup.eq_of_le_of_card_ge hEU (by rw [hEdef, rightConjugate_card])
   · exfalso
-    obtain ⟨x, hxE, hxW⟩ := IsConcreteLE.not_le_iff_exists.mp hEWle
+    obtain ⟨x, hxE, hxW⟩ := not_le_iff_exists_mem_notMem.mp hEWle
     have hcard := hE.card_le_two_mul h hf e hg hE2
     have hDC : E ⊓ (U₁ ⊔ (T ⊓ centralizer (L : Set G))) ≤ centralizer ({x} : Set G) :=
       fun y hy => mem_centralizer_singleton_iff.mpr (congrArg Subtype.val
@@ -79,7 +80,7 @@ theorem mem_normalizer_W (hE : Sec4Elem L T U₁ (2 ^ f))
     calc c * x * c⁻¹ * b = c * (x * (c⁻¹ * b * c)) * c⁻¹ := by group
       _ = c * ((c⁻¹ * b * c) * x) * c⁻¹ := by rw [h1]
       _ = b * (c * x * c⁻¹) := by group
-  exact mem_normalizer_of_conj_mem (key a haS haA')
+  exact mem_normalizer_of_conj' (key a haS haA')
     (fun x hx => by simpa using key a⁻¹ (inv_mem haS) (by simpa using haA) x hx)
 
 theorem inf_normalizer_le
@@ -96,7 +97,7 @@ theorem inf_normalizer_le
   obtain ⟨haS, haU⟩ := mem_inf.mp haS₁
   set W := U₁ ⊔ (T ⊓ centralizer (L : Set G)) with hWdef
   have hT₀S : ∀ t ∈ T ⊓ centralizer (L : Set G), a * t * a⁻¹ ∈ U₁ ⊔ T := fun t ht =>
-    (mem_normalizer_iff.mp haN t).mp (mem_sup_right (mem_inf.mp ht).1)
+    (mem_normalizer_iff.mp haN t).mp (Subgroup.mem_sup_right (mem_inf.mp ht).1)
   by_cases hmeet : ∃ t ∈ T ⊓ centralizer (L : Set G), t ≠ 1 ∧ a * t * a⁻¹ ∈ W
   · obtain ⟨t, ht, ht1, htW⟩ := hmeet
     have htt : t * t = 1 := by rw [← sq]; exact hT₀.2 t ht
@@ -179,7 +180,7 @@ theorem isSylowOf_top
   have hle : rightConjugate U₁ z⁻¹ ≤ U₁ ⊔ T := by
     intro x hx
     rw [mem_rightConjugate_iff] at hx
-    have h1 := (mem_normalizer_iff.mp hzN _).mp (mem_sup_left hx)
+    have h1 := (mem_normalizer_iff.mp hzN _).mp (Subgroup.mem_sup_left hx)
     simpa [mul_assoc] using h1
   have hzU : z ∈ normalizer (U₁ : Set G) := by
     have h1 := (rightConjugate_eq_self_iff _ _).mp (hE.rightConjugate_eq h hF hf e hX h313 hnf hle)
@@ -211,12 +212,12 @@ theorem false_of_noFusion
       GoldschmidtFour.goldschmidt_theorem_four_holds G S U₁ hU₁S hE.elem hwc hsc
     set U' := rightConjugate U g with hU'def
     have hU'S : U' ≤ U₁ ⊔ T := hSc ▸ hUg
-    have hU'el : IsElemAbelian 2 U' := isElemAbelian_map _ (isElemAbelian_of_le hE.elem hUU₁)
+    have hU'el : IsElemAbelian 2 U' := isElemAbelian_map _ (OddStandard.SmallF3.HarrisU33.S4A.pt_elem_of_le hE.elem hUU₁)
     have hU'2 : ∀ x ∈ U', x * x = 1 := fun x hx => by rw [← sq]; exact hU'el.2 x hx
     have hU'W := hE.inf_W_le h313 hT₀ hnf hUU₁ g
     have hU'Wle : ¬ U' ≤ U₁ ⊔ (T ⊓ centralizer (L : Set G)) := fun h1 =>
       hUgU₁ fun x hx => hU'W (mem_inf.mpr ⟨hx, h1 hx⟩)
-    obtain ⟨w, hwU', hwW⟩ := IsConcreteLE.not_le_iff_exists.mp hU'Wle
+    obtain ⟨w, hwU', hwW⟩ := not_le_iff_exists_mem_notMem.mp hU'Wle
     have hcard := hE.card_le_two_mul h hf e hU'S hU'2
     have hinf : U₁ ⊓ U' = U' ⊓ (U₁ ⊔ (T ⊓ centralizer (L : Set G))) := by
       apply le_antisymm

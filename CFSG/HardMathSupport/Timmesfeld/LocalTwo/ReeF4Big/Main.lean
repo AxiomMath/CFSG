@@ -2,6 +2,7 @@ module
 
 public import CFSG.HardMathSupport.Timmesfeld.LocalTwo.ReeF4Big.Faithful
 public import CFSG.HardMathSupport.Timmesfeld.LocalTwo.CrossReeF4Fam
+import CFSG.Mathlib.Data.Int.Init
 
 public section
 
@@ -90,7 +91,7 @@ theorem innerPlaneBalance_of_plane (ha : 1 ≤ a) (hK : Nat.card K = 2 ^ (2 * a 
   have : Finite (ReeTag.F4.reeGamma K a) := Subtype.finite
   have hinj : Function.Injective
       (MulAut.conj : ReeTag.F4.reeGamma K a →* MulAut (ReeTag.F4.reeGamma K a)) :=
-    CFSG.LieType.SeitzGeneration.conj_injective_of_center_eq_bot
+    LieType.Chevalley.mulAut_conj_injective_of_center_eq_bot
       (ReeTag.large_Ree_fixed_group_center_trivial a K hK)
   have hne : ∃ x ∈ E, x ≠ 1 := by
     by_contra hall
@@ -164,7 +165,7 @@ theorem innerPlaneBalance_reeGamma_F4_of_dvd {a : ℕ} {K : Type}
   have hle : 2 ^ (a + 1) ≤ 2 ^ (2 * a + 1) := Nat.pow_le_pow_right (by norm_num) (by omega)
   rcases dvd_cases_of_dvd_pow_four_sub_one hp hdvd with h | h | h
   · have hmM : (p : ℤ) ∣ 2 ^ (2 * a + 1) - 1 := by
-      have := int_dvd_sub_one' hq1 h
+      have := int_dvd_sub_one hq1 h
       exact_mod_cast this
     obtain ⟨P⟩ := exists_plane_phi1 hK hp hp3 hmM
     exact innerPlaneBalance_of_plane ha hK hp hp3 ⟨_, sylowShape_ree_phi1 hK hp hp5 h⟩ P
@@ -180,7 +181,7 @@ theorem innerPlaneBalance_reeGamma_F4_of_dvd {a : ℕ} {K : Type}
       obtain ⟨P⟩ := exists_plane_phi4p hK hp hp3 hmM
       exact innerPlaneBalance_of_plane ha hK hp hp3 ⟨_, sylowShape_ree_phi4 hK hp hp5 h⟩ P
     · have hmM : (p : ℤ) ∣ 2 ^ (2 * a + 1) - 2 ^ (a + 1) + 1 := by
-        have := int_dvd_sub_add_one' hle h1
+        have := int_dvd_sub_add_one hle h1
         exact_mod_cast this
       obtain ⟨P⟩ := exists_plane_phi4m hK hp hp3 hmM
       exact innerPlaneBalance_of_plane ha hK hp hp3 ⟨_, sylowShape_ree_phi4 hK hp hp5 h⟩ P

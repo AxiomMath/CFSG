@@ -238,21 +238,6 @@ theorem card_comap_eq {U W : Type*} [Group U] [Group W] (ρ : U →* W) {S : Sub
     exact Nat.card_congr (Subgroup.subgroupOfEquivOfLe hle).toEquiv
   rw [← Subgroup.card_ker_mul_card_range f', hrange, hcard]
 
-theorem card_eq_card_ker_mul_card_map {U W : Type*} [Group U] [Group W] (ρ : U →* W)
-    {B : Subgroup U} (hB : ρ.ker ≤ B) :
-    Nat.card B = Nat.card ρ.ker * Nat.card (B.map ρ) := by
-  set f' : B →* W := ρ.comp B.subtype with hf'
-  have hrange : f'.range = B.map ρ := by
-    rw [hf', MonoidHom.range_comp, Subgroup.range_subtype]
-  have hker : f'.ker = ρ.ker.subgroupOf B := by
-    ext x
-    rw [MonoidHom.mem_ker, Subgroup.mem_subgroupOf, MonoidHom.mem_ker]
-    rfl
-  have hcard : Nat.card f'.ker = Nat.card ρ.ker := by
-    rw [hker]
-    exact Nat.card_congr (Subgroup.subgroupOfEquivOfLe hB).toEquiv
-  rw [← Subgroup.card_ker_mul_card_range f', hrange, hcard]
-
 theorem exists_abelian_exp_three_of_comap {U W : Type*} [Group U] [Group W] (ρ : U →* W)
     (S : Subgroup W) (hker : ρ.ker ≤ Subgroup.center U) (hZ : Nat.card ρ.ker = 3)
     (hSc : ∀ x ∈ S, ∀ y ∈ S, x * y = y * x) (hS3 : ∀ x ∈ S, x ^ 3 = 1)

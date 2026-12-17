@@ -37,7 +37,7 @@ theorem two_le_rk_commV (h : E9Z4Str X Tb P) {x : MulAut V} (hx : x ∈ X) (hx1 
     have hu2 : orderOf (x ^ 2) = 2 := by rw [orderOf_pow' _ (by norm_num), e]; norm_num
     have hrk := h.rk_commV_involution (X.pow_mem hx 2) hu2
     have hle : commV (Subgroup.zpowers (x ^ 2)) ≤ commV (Subgroup.zpowers x) :=
-      commV_mono216 (Subgroup.zpowers_le.mpr (Subgroup.pow_mem _ (Subgroup.mem_zpowers x) 2))
+      H13.Mat.commV_mono_mat (Subgroup.zpowers_le.mpr (Subgroup.pow_mem _ (Subgroup.mem_zpowers x) 2))
     have := rk_mono hle
     omega
 
@@ -51,7 +51,7 @@ theorem rk_fixV_of_orderOf_four (h : E9Z4Str X Tb P) {x : MulAut V} (hx : x ∈ 
   have hge := h.one_le_rk_fixV_of_orderOf_four hx4
   by_contra hne
   have hmono : commV (Subgroup.zpowers (x ^ 2)) ≤ commV (Subgroup.zpowers x) :=
-    commV_mono216 (Subgroup.zpowers_le.mpr (Subgroup.pow_mem _ (Subgroup.mem_zpowers x) 2))
+    H13.Mat.commV_mono_mat (Subgroup.zpowers_le.mpr (Subgroup.pow_mem _ (Subgroup.mem_zpowers x) 2))
   have heq : commV (Subgroup.zpowers (x ^ 2)) = commV (Subgroup.zpowers x) :=
     eq_of_le_of_rk_le h.sq hmono (by omega)
   have h1 : commSeries (Subgroup.zpowers x) (1 + 1) = commSeries (Subgroup.zpowers x) 1 := by

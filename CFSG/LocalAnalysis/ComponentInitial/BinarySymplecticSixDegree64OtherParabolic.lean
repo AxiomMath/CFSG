@@ -1,6 +1,9 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentInitial.BinarySymplecticSixDegree64PointTwoGroup
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.FieldTheory.Finite.Trace
+import CFSG.Shared.Mathlib.LinearAlgebra.BilinearForm.Properties_2
 
 public noncomputable section
 
@@ -39,7 +42,7 @@ theorem linOf_pointElt (w : 𝔼) (c : ZMod 2) :
         e (Sum.inr 0) + w + c • e (Sum.inl 0) := by
   obtain ⟨huw, hfw⟩ := mem_pairOrth.1 w.2
   have huf : b (e (Sum.inl 0)) (e (Sum.inr 0)) = 1 := by
-    rw [bilin_symm hb, bilin_f_u he]
+    rw [alt_comm hb, bilin_f_u he]
   refine ⟨?_, fun x hx => ?_, ?_⟩
   · change pointMap b (e (Sum.inl 0)) w c (e (Sum.inl 0)) = _
     rw [pointMap_apply, huw, hb.self_eq_zero, zero_smul, zero_smul, add_zero, add_zero]
@@ -108,7 +111,7 @@ theorem ptHomV_ptQuad (w : 𝔼) (c : ZMod 2) :
   apply pointElt_ext
   change pointMap b (e (Sum.inl 0)) (w : V) (c + ptQuad e w + ptQuad e w) =
     pointMap b (e (Sum.inl 0)) (w : V) c
-  rw [add_assoc, zmod_two_add_self_eq_zero, add_zero]
+  rw [add_assoc, two_add_self, add_zero]
 
 theorem ptHomV_r :
     ptHomV he hb (Multiplicative.ofAdd ((0 : 𝔼), (1 : ZMod 2))) =
@@ -134,7 +137,7 @@ theorem conjClass_ptSub_eq_inter [Finite G] [FiniteDimensional (ZMod 2) V]
   ext x
   constructor
   · rintro ⟨g, hg, rfl⟩
-    exact ⟨⟨g, rfl⟩, (mem_normalizer_iff.1 hg z).1 (mem_sup_right (mem_zpowers z))⟩
+    exact ⟨⟨g, rfl⟩, (mem_normalizer_iff.1 hg z).1 (Subgroup.mem_sup_right (mem_zpowers z))⟩
   · rintro ⟨⟨g, rfl⟩, hB⟩
     rw [hfull₁]
     exact conj_mem_ptSub he hb hnd φ hzC hsup hinf hz hV hB

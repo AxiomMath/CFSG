@@ -40,8 +40,9 @@ public import CFSG.RankThree.PartOne.S12.Sec1511Y1
 public import CFSG.RankThree.PartOne.S12.Sec15Items
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.External.Huppert.IV.theorem_3_3
 public import CFSG.Walter.Defs
-public import Certificates.Certificate1
-public import Certificates.Certificate2
+import CFSG.Mathlib.GroupTheory.GroupAction.ConjAct
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.Mathlib.GroupTheory.GroupAction.ConjAct_2
 
 public section
 
@@ -56,39 +57,6 @@ namespace L225
 
 section Fixed
 
-theorem unipotent_fixed_iff {K : Type} [Field K] {t : K} (ht : t ≠ 0) (p : PSL2ProjectiveLine K) :
-    psl2QuotientMap K (sl2UpperUnipotent t) • p = p ↔ p = psl2ProjectiveInfinity K := by
-  constructor
-  · induction p using Projectivization.ind with
-    | h v hv =>
-        intro hfix
-        rw [psl2QuotientMap_smul, Projectivization.smul_mk, Projectivization.mk_eq_mk_iff] at hfix
-        obtain ⟨a, ha⟩ := hfix
-        have hUv : sl2UpperUnipotent t • v = ![v 0 + t * v 1, v 1] := by
-          change (sl2UpperUnipotent t).val *ᵥ v = _
-          ext i
-          fin_cases i <;>
-            simp [sl2UpperUnipotent, Matrix.mulVec, Matrix.vecHead, Matrix.vecTail]
-        rw [hUv] at ha
-        by_cases hv1 : v 1 = 0
-        · rw [psl2ProjectiveInfinity, Projectivization.mk_eq_mk_iff']
-          refine ⟨v 0, ?_⟩
-          ext i
-          fin_cases i <;> simp [hv1]
-        · have ha1 : (a : K) = 1 := by
-            apply mul_right_cancel₀ hv1
-            simpa [Units.smul_def] using congrFun ha 1
-          have h0 : v 0 = v 0 + t * v 1 := by
-            simpa [Units.smul_def, ha1] using congrFun ha 0
-          have h1 : t * v 1 = 0 := by
-            apply add_left_cancel (a := v 0)
-            simpa using h0.symm
-          exact absurd (mul_eq_zero.1 h1) (by simp [ht, hv1])
-  · rintro rfl
-    have hu : psl2QuotientMap K (sl2UpperUnipotent t) ∈ psl2UpperUnipotentSubgroup K :=
-      (mem_psl2UpperUnipotentSubgroup_iff _).2 ⟨t, rfl⟩
-    exact MulAction.mem_stabilizer_iff.mp (psl2UpperUnipotent_le_borel hu)
-
 theorem psl2_fix5 {K : Type} [Field K] [Finite K] {f : ℕ} (hKcard : Nat.card K = 5 ^ f)
     {a : PSL2 K} (ha : orderOf a = 5) : ∃! x : PSL2ProjectiveLine K, a • x = x := by
   have : Fact (Nat.Prime 5) := ⟨by norm_num⟩
@@ -100,7 +68,7 @@ theorem psl2_fix5 {K : Type} [Field K] [Finite K] {f : ℕ} (hKcard : Nat.card K
   have hap : a ^ 5 = 1 := by
     have := pow_orderOf_eq_one a
     rwa [ha] at this
-  obtain ⟨g, hg⟩ := StrongP.exists_conj_le_sylow hUs (StrongP.isPGroup_zpowers_of_pow_eq_one hap)
+  obtain ⟨g, hg⟩ := StrongP.exists_conj_le_sylow hUs (isPGroup_zpowers_four hap)
   have hmem : g * a * g⁻¹ ∈ psl2UpperUnipotentSubgroup K :=
     hg ⟨a, Subgroup.mem_zpowers a, by simp [MulAut.conj_apply]⟩
   obtain ⟨t, ht⟩ := (mem_psl2UpperUnipotentSubgroup_iff _).1 hmem
@@ -115,7 +83,7 @@ theorem psl2_fix5 {K : Type} [Field K] [Finite K] {f : ℕ} (hKcard : Nat.card K
     have : a = g⁻¹ * (g * a * g⁻¹) * g := by group
     rw [this, ht]
     group
-  have hfix := (unipotent_fixed_iff ht0 (psl2ProjectiveInfinity K)).2 rfl
+  have hfix := (Walter.W67.Borel5.unip_fixed_iff ht0 (psl2ProjectiveInfinity K)).2 rfl
   rw [← ht] at hfix
   refine ⟨g⁻¹ • psl2ProjectiveInfinity K, ?_, ?_⟩
   · show a • (g⁻¹ • psl2ProjectiveInfinity K) = g⁻¹ • psl2ProjectiveInfinity K
@@ -132,7 +100,7 @@ theorem psl2_fix5 {K : Type} [Field K] [Finite K] {f : ℕ} (hKcard : Nat.card K
         _ = g • (a • y) := mul_smul _ _ _
         _ = g • y := by rw [hy]
     rw [ht] at h1
-    have := (unipotent_fixed_iff ht0 (g • y)).1 h1
+    have := (Walter.W67.Borel5.unip_fixed_iff ht0 (g • y)).1 h1
     exact eq_inv_smul_iff.2 this
 
 theorem psl2_fix3 {K : Type} [Field K] [Finite K] {a : PSL2 K} (ha : a ≠ 1)
@@ -258,7 +226,7 @@ theorem exists_setting {H : Type} [Group H] [Finite H] (S : Subgroup H) [S.Norma
   let ρ₀ : H →* MulAut (PSL2 K) :=
     (MulAut.congr e).toMonoidHom.comp (MulAut.conjNormal (H := S))
   have hρ₀ : Function.Injective ρ₀ :=
-    (MulAut.congr e).injective.comp (CTP.conjNormal_injective_of_centralizer S hSc)
+    (MulAut.congr e).injective.comp (conjNormal_injective_of_centralizer S hSc)
   let ρ : H →* Equiv.Perm (PSL2ProjectiveLine K) := (psl2MulAutProjectiveLine K hK).comp ρ₀
   have hρ : Function.Injective ρ := (psl2MulAutProjectiveLine_injective K hK).comp hρ₀
   let _ : MulAction H (PSL2ProjectiveLine K) := MulAction.compHom _ ρ

@@ -13,16 +13,6 @@ open scoped commutatorElement
 
 variable {G : Type} [Group G] [Finite G] {L : Subgroup G}
 
-private lemma frameWith_Sσ_eq_sup (s : Setting3 G L) (g : G) :
-    (frameWith s g).Sσ = s.fr.S ⊔ zpowers g := by
-  show closure ({s.fr.a₁, s.fr.b₁, s.fr.a₂, s.fr.b₂, s.fr.h₀, g} : Set G) =
-    s.fr.S ⊔ zpowers g
-  rw [SFrame.S, Subgroup.zpowers_eq_closure, ← Subgroup.closure_union]
-  congr 1
-  ext x
-  simp only [Set.mem_union, Set.mem_insert_iff, Set.mem_singleton_iff]
-  tauto
-
 theorem y53_jrG_T1 {c : Ctx5 G L} (hH : F33Hyp c.s c.e) (hRT : c.s.R ≠ c.s.T) :
     SecProp c.e.T₁ c.s.fr.Z (fun _Y _ _ π =>
       thompsonRank (((c.s.fr.S ⊔ zpowers c.g).subgroupOf c.e.T₁).map π) =
@@ -33,7 +23,7 @@ theorem y53_jrG_T1 {c : Ctx5 G L} (hH : F33Hyp c.s c.e) (hRT : c.s.R ≠ c.s.T) 
         (c.s.fr.A.subgroupOf (c.s.fr.S ⊔ zpowers c.g)).map π) := by
     have h15 := (hH.hLF.sigma c.g hg2 hact).2.1
     have h3' := h15.2.2.1
-    rw [frameWith_Sσ_eq_sup c.s c.g] at h3'
+    rw [frameWith_Sσ_eq c.s c.g] at h3'
     exact h3'
   refine y53_section_transport (W := c.s.fr.S ⊔ zpowers c.g) (Z := c.s.fr.Z)
     (A := c.s.fr.A) (y5_Sg_le_T1 hH hRT) ?_ ?_ (y5_Z_normal_T1 hH) h3

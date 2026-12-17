@@ -1,6 +1,10 @@
 module
 
 public import CFSG.LocalAnalysis.SeitzReduction.TwistedE6PilotCatU6Sporadic
+import CFSG.Mathlib.Algebra.Ring.Parity
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Sporadic.Th.Certificate
 
 public section
 
@@ -10,8 +14,7 @@ namespace CFSG.SeitzReduction.TwistedE6Pilot
 
 open CFSG Subgroup CFSG.Blueprint CFSG.Open CFSG.Assembly.LowTwoRank
 open CFSG.ComponentClassification.FixedCommutingProduct (fixedSubgroup)
-open CFSG.ComponentClassification.CatLeaf (MonsterInnerInput MonsterLocalComponentsInput
-  isComponent_map_mulEquiv mulAut_conj_injective_of_simple)
+open CFSG.ComponentClassification.CatLeaf (MonsterInnerInput MonsterLocalComponentsInput)
 
 theorem exists_odd_evenLieOrder_POmega_four_eq {t : StatedLieTag}
     (ht : t = .POmegaPlus ∨ t = .POmegaMinus) {f : ℕ} (hf : 1 ≤ f) :
@@ -52,17 +55,17 @@ theorem false_of_monster_POmega_four (hMinn : MonsterInnerInput)
   have := hS
   obtain ⟨u, rfl⟩ := hMinn S hS ⟨e⟩ σ
   have hu : orderOf u = 2 := by
-    rw [← orderOf_injective _ (mulAut_conj_injective_of_simple hna) u]
+    rw [← orderOf_injective _ (conj_injective_of_simple hna) u]
     exact hσ
-  let φ := MulEquiv.subgroupCongr (F4Pilot.fixedSubgroup_conj u)
-  have hB := isComponent_map_mulEquiv φ hD
+  let φ := MulEquiv.subgroupCongr (ComponentClassification.AschbacherComponentInvolution.fixed_conjugation_eq_centralizer u)
+  have hB := Quasithin.E6.Spor.isComponent_map_mulEquiv' φ hD
   obtain ⟨h41, h42⟩ := hMcomp S hS ⟨e⟩ u hu _ hB
   let eB : D ≃* D.map φ.toMonoidHom := D.equivMapOfInjective φ.toMonoidHom φ.injective
-  rw [← card_quotient_center_eq_of_mulEquiv eB, OmegaPilot.card_of_lieModel_POmega_two ht hDm]
+  rw [← card_quotient_center_congr eB, OmegaPilot.card_of_lieModel_POmega_two ht hDm]
     at h41 h42
   obtain ⟨r, hr, hO⟩ := exists_odd_evenLieOrder_POmega_four_eq ht hf
   rw [hO] at h41 h42
-  have h1 := F4Pilot.le_of_two_pow_dvd_two_pow_mul_odd hr h41
+  have h1 := StandardType.ggAKFG_le_of_two_pow_dvd hr h41
   have h2 : 12 * f < 42 := by
     by_contra h
     exact h42 ((pow_dvd_pow 2 (by omega)).trans (dvd_mul_right _ _))
@@ -112,9 +115,9 @@ theorem false_of_sporadic_POmega_four_of_two_le (hMinn : MonsterInnerInput)
   case McL => exact gen _ Sporadic.McL.card_McL (by decide)
   case He => exact gen _ Sporadic.He.fam_he_order.1 (by decide)
   case Ru => exact gen _ Sporadic.Ru.card_Ru (by decide)
-  case Ly => exact gen _ Sporadic.Ly.card_Ly (by decide)
+  case Ly => exact gen _ CFSG.Sporadic.Ly.card_Ly' (by decide)
   case Suz => exact gen _ Sporadic.Suz.card_Suz (by decide)
-  case ONan => exact gen _ Sporadic.ON.card_ON (by decide)
+  case ONan => exact gen _ CFSG.Sporadic.ON.card_ON_eq (by decide)
   case Co1 => exact gen _ Sporadic.Co1.card_Co1 (by decide)
   case Co2 => exact gen _ Sporadic.Co2.card_Co2 (by decide)
   case Co3 => exact gen _ Sporadic.Co3.card_Co3 (by decide)
@@ -122,7 +125,7 @@ theorem false_of_sporadic_POmega_four_of_two_le (hMinn : MonsterInnerInput)
   case Fi23 => exact gen _ Sporadic.Fi23.card_Fi23 (by decide)
   case Fi24Prime => exact gen _ Sporadic.Fi24.card_Fi24prime (by decide)
   case HN => exact gen _ Sporadic.HN.card_HN (by decide)
-  case Th => exact gen _ Monster.Existence.Compat.card_nativeTh (by decide)
+  case Th => exact gen _ Monster.Existence.natCard_Th_eq_monsterThOrder (by decide)
   case B =>
     have hB : Nat.card (NativeSporadic.Carrier .B) = Open.monsterBabyOrder :=
       Monster.Existence.card_nativeB

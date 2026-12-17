@@ -17,8 +17,8 @@ public import CFSG.Quasithin.EmptyFaithful.GoldschmidtA312HsInputs
 public import CFSG.Quasithin.Background.A312SporHSInputs
 public import CFSG.Quasithin.Background.A312SporE8
 public import CFSG.Quasithin.Background.A3Structure312Defs
-public import Certificates.Certificate3167
 public import Certificates.Certificate4140
+import Certificates.Kernel.LocalQT.Base.C4140
 
 public section
 
@@ -30,24 +30,17 @@ open CFSG.Open (pCoreOf)
 
 theorem hs_delta_valid : PtValid hsData.n hsDelta := by decide
 
-theorem hs_facts : Facts hsData 3 := CFSG.Sporadic.HS.hsFacts
-
 theorem hs_ta : (tab hsData.n (a hsData)).toArray = hsTa := by
   have : tab hsData.n (a hsData) = hsTa.toList := by
-    rw [tab_eq_of_rep (n := hsData.n) _ (a hsData) (rep_a hs_facts.toBaseFacts)]
+    rw [tab_eq_of_rep (n := hsData.n) _ (a hsData) (rep_a CFSG.Sporadic.HS.hsFacts.toBaseFacts)]
     simp [hsTa]
   rw [this, Array.toArray_toList]
 
 theorem hs_tb : (tab hsData.n (b hsData)).toArray = hsTb := by
   have : tab hsData.n (b hsData) = hsTb.toList := by
-    rw [tab_eq_of_rep (n := hsData.n) _ (b hsData) (rep_b hs_facts.toBaseFacts)]
+    rw [tab_eq_of_rep (n := hsData.n) _ (b hsData) (rep_b CFSG.Sporadic.HS.hsFacts.toBaseFacts)]
     simp [hsTb]
   rw [this, Array.toArray_toList]
-
-theorem hs_card : Nat.card (J hsData) = 2 ^ 9 * 86625 := by
-  have hcard0 : Nat.card (J hsData) = 44352000 :=
-    (Nat.card_congr (seedEquiv hs_facts.toBaseFacts).toEquiv).symm.trans CFSG.Sporadic.HS.card_HS
-  rw [hcard0]; norm_num
 
 theorem hs_cert' :
     BaseCertS hsData.n hsB
@@ -56,15 +49,15 @@ theorem hs_cert' :
   rw [hs_ta, hs_tb]
   have : slpTabsA hsTa hsTb hsProg = hsSLP := by simp [hsSLP]
   rw [this]
-  exact hs_cert
+  exact KD.LQT.C4140.cert
 
 @[expose] noncomputable def hsSg : List (J hsData) :=
   hsQp.map fun p => (slpElts (a hsData) (b hsData) hsProg).getD p.1 1
 
 theorem hs_sGens :
     genTabs hsData.n hsSg = hsSTabs ∧ Nat.card (Subgroup.closure {x | x ∈ hsSg}) = 2 ^ 9 := by
-  have := sGens_of_baseCertS (n := hsData.n) hsB (base_lt hs_facts) (base_property hs_facts)
-    (a hsData) (b hsData) hsProg hs_valid hsQp 164 202 206 204 208 hsEnum.1 hsEnum.2.1 hsEnum.2.2
+  have := sGens_of_baseCertS (n := hsData.n) hsB (base_lt CFSG.Sporadic.HS.hsFacts) (base_property CFSG.Sporadic.HS.hsFacts)
+    (a hsData) (b hsData) hsProg KD.LQT.C4140.valid hsQp 164 202 206 204 208 hsEnum.1 hsEnum.2.1 hsEnum.2.2
     9 hs_cert'
   refine ⟨?_, this.2⟩
   rw [hsSg, this.1, hs_ta, hs_tb]

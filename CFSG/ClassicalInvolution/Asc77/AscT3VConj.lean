@@ -2,6 +2,12 @@ module
 
 public import CFSG.ClassicalInvolution.Asc77.AscT3VAdj
 public import CFSG.ClassicalInvolution.Asc77.AscT3VNine8
+import CFSG.Mathlib.Algebra.Group.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.Algebra.Ring.Int.Parity
+import CFSG.Mathlib.GroupTheory.GroupAction.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
 
 public section
 
@@ -17,18 +23,6 @@ open scoped commutatorElement
 section Basic
 
 variable {G : Type*} [Group G]
-
-theorem zpow_pow_comm' (g : G) (i : ℤ) (n : ℕ) : (g ^ i) ^ n = (g ^ n) ^ i := by
-  rw [← zpow_natCast, ← zpow_natCast, ← zpow_mul, ← zpow_mul, mul_comm]
-
-theorem invol_zpow {y : G} (hy : y * y = 1) (m : ℤ) :
-    (Even m → y ^ m = 1) ∧ (Odd m → y ^ m = y) := by
-  have h2 : y ^ (2 : ℤ) = 1 := by rw [zpow_two]; exact hy
-  constructor
-  · rintro ⟨r, rfl⟩
-    rw [← two_mul, zpow_mul, h2, one_zpow]
-  · rintro ⟨r, rfl⟩
-    rw [zpow_add_one, zpow_mul, h2, one_zpow, one_mul]
 
 theorem eq_one_of_zpow_odd {y : G} (hy : ∃ m : ℕ, y ^ 2 ^ m = 1) {j : ℤ} (hj : Odd j)
     (h : y ^ j = 1) : y = 1 := by
@@ -178,7 +172,7 @@ theorem Std20.v_conj_t (d : Std20 p f K K' J S R R' W V z t) {a : G}
   obtain ⟨x, hxY, hxW, hxodd, hxz, hxexp⟩ := d.v_same_aut_exp haS haK hat
   have hα_v : a * (x * u * x⁻¹) * a⁻¹ = (x * u * x⁻¹) ^ κ := hxexp u huKW.2 κ hα_u
   have hvW : x * u * x⁻¹ ∈ W := (Subgroup.mem_normalizer_iff.mp hxW u).mp huKW.2
-  obtain ⟨i, j, hij⟩ := T3V.mem_sup_zpowers_of_commute huv₀ (hWgen ▸ hvW)
+  obtain ⟨i, j, hij⟩ := mem_sup_zpowers_of_commute huv₀ (hWgen ▸ hvW)
   have hvt : (x * u * x⁻¹) ^ 2 ^ k = t := by rw [conj_pow, huz, hxz]
   have hjodd : Odd j := by
     have h1 : (u ^ i * v₀ ^ j) ^ 2 ^ k = z ^ i * t ^ j := by
@@ -216,7 +210,7 @@ theorem Std20.v_conj_t (d : Std20 p f K K' J S R R' W V z t) {a : G}
     exact mul_inv_eq_one.mp this
   have hα : ∀ w ∈ W, a * w * a⁻¹ = w ^ κ := by
     intro w hw
-    obtain ⟨i', j', rfl⟩ := T3V.mem_sup_zpowers_of_commute huv₀ (hWgen ▸ hw)
+    obtain ⟨i', j', rfl⟩ := mem_sup_zpowers_of_commute huv₀ (hWgen ▸ hw)
     have e1 : a * (u ^ i' * v₀ ^ j') * a⁻¹ = (u ^ κ) ^ i' * (v₀ ^ κ) ^ j' := by
       have : a * (u ^ i' * v₀ ^ j') * a⁻¹ = (a * u ^ i' * a⁻¹) * (a * v₀ ^ j' * a⁻¹) := by group
       rw [this, ← conj_zpow, ← conj_zpow, hα_u, hv₀α]
@@ -230,7 +224,7 @@ theorem Std20.v_conj_t (d : Std20 p f K K' J S R R' W V z t) {a : G}
   have hQN : oddCoreOf D ≤ Subgroup.normalizer (W : Set G) := (oddCoreOf_le_self D).trans hDle
   have hND : ∀ g ∈ Subgroup.normalizer ((pairNormalizers K J z t : Subgroup G) : Set G),
       g ∈ Subgroup.normalizer (W : Set G) → g ∈ Subgroup.normalizer (D : Set G) :=
-    fun g hgY hgW => late_mem_normalizer_inf hgY (T3V.mem_normalizer_centralizer hgW)
+    fun g hgY hgW => LocalAnalysis.WeakClosure81.seven_twelve_root_mem_normalizer_inf hgY (mem_normalizer_centralizer_of_mem hgW)
   have haQ := mem_normalizer_oddCore_of_mem_normalizer (hND a hY hWa)
   have hxQ := mem_normalizer_oddCore_of_mem_normalizer (hND x (Subgroup.le_normalizer hxY) hxW)
   have hsx : ∃ q₂' ∈ oddCoreOf D, ∃ w₂' ∈ W, a * x * a⁻¹ = x * q₂' * w₂' := by

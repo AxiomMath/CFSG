@@ -2,6 +2,7 @@ module
 
 public import CFSG.ClassicalInvolution.Models.Transfer.Unitary
 public import CFSG.GH74.GLS.LU.StdPairUni
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
 
 public section
 
@@ -37,7 +38,7 @@ theorem exists_isClassicalSL2_of_psl3 (hodd : Odd (Nat.card K))
   have h2 : (2 : K) ≠ 0 := two_ne_zero_of_odd_natCard hodd
   have ht2 : t * t = 1 := by rw [← sq, ← ht, pow_orderOf_eq_one]
   obtain ⟨z, hz, hzt⟩ := GH74.GLS.LU.exists_involution_lift θ hker
-    GH74.GLS.LU.center_pow_three (MonoidHom.mem_range.mpr (hsurj t)) ht2
+    center_pow_three (MonoidHom.mem_range.mpr (hsurj t)) ht2
   have hz1 := ne_one_of_map_eq_of_orderOf_eq_two θ hzt ht
   exact ⟨_, IsLongRootImage.isClassicalSL2 hodd le_rfl hsurj hker (Or.inl (by norm_num))
     ⟨_, z, GH74.GLS.LU.isLongRootSL2_of_involution h2 hz hz1, rfl, hzt⟩⟩

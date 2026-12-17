@@ -2,6 +2,7 @@ module
 
 public import Mathlib.GroupTheory.IsPerfect
 import CFSG.Assembly.Defs
+import CFSG.Mathlib.Algebra.Group.Commutator
 
 public section
 
@@ -47,14 +48,6 @@ theorem center_le_commutator_of_isPerfect {K : Type} [Group K] [Finite K] [Group
 section Isotropic
 
 variable {G : Type*} [Group G]
-
-theorem commutatorElement_mul_left_eq_mul_of_commute {a b t : G} (ha : Commute a ⁅b, t⁆)
-    (hab : Commute ⁅a, t⁆ ⁅b, t⁆) : ⁅a * b, t⁆ = ⁅a, t⁆ * ⁅b, t⁆ := by
-  have h : b * t * b⁻¹ = ⁅b, t⁆ * t := by rw [commutatorElement_def]; group
-  calc ⁅a * b, t⁆ = a * (b * t * b⁻¹) * a⁻¹ * t⁻¹ := by rw [commutatorElement_def]; group
-    _ = a * ⁅b, t⁆ * t * a⁻¹ * t⁻¹ := by rw [h]; simp only [mul_assoc]
-    _ = ⁅b, t⁆ * ⁅a, t⁆ := by rw [ha.eq, commutatorElement_def a t]; simp only [mul_assoc]
-    _ = ⁅a, t⁆ * ⁅b, t⁆ := hab.eq.symm
 
 variable [Finite G]
 
@@ -121,7 +114,7 @@ theorem card_sup_le_pow_of_commute {p : ℕ} (hp : p.Prime) {T Z E : Subgroup G}
       have h' : p ^ j = p ^ (1 + n) := by rw [← hjA, ← hT, h]
       have := Nat.pow_right_injective hp.two_le h'
       omega
-    obtain ⟨t, htT, htA⟩ := IsConcreteLE.exists_of_lt hAT'
+    obtain ⟨t, htT, htA⟩ := exists_mem_notMem_of_lt hAT'
     have hBT : A ⊔ Subgroup.zpowers t ≤ T := sup_le hAT (Subgroup.zpowers_le.mpr htT)
     have hTB : T ≤ A ⊔ Subgroup.zpowers t := by
       have hB := Subgroup.card_dvd_of_le hBT

@@ -5,6 +5,7 @@ public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.AppCSL25
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.CardSupOfDisjointNormalizer
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.A5.G3J2Group
 public import CFSG.Quasithin.Vol2.Ch10SecKHA5a
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
 
 public section
 
@@ -25,8 +26,8 @@ theorem isSL25Group_of_block {B : Subgroup G} (hs : IsShort2 B) (hLa : IsAltType
   obtain ⟨Zc, hZcdef⟩ : ∃ Zc : Subgroup G, Zc = (Subgroup.center ↥B).map B.subtype := ⟨_, rfl⟩
   rw [← hZcdef] at hQ
   have hmem : ∀ x : ↥B, x ∈ CFSG.pCore 2 ↥B ↔ (x : G) ∈ blockQ B := fun x =>
-    A5.G3.mem_pCore_iff_mem_pCoreOf x
-  have hQB : blockQ B ≤ B := C1.blockQ_le B
+    szN4_mem_pCore_iff x
+  have hQB : blockQ B ≤ B := Setup.Campbell.blockQ_le_self B
   have hUQ : blockU B ≤ blockQ B := fun u hu => (hs.2.2.1.1 hu).1
   have hUC : blockU B ≤ Subgroup.centralizer (blockQ B : Set G) := fun u hu => (hs.2.2.1.1 hu).2
   have hUB : blockU B ≤ B := hUQ.trans hQB
@@ -208,7 +209,7 @@ theorem isSL25Group_of_block {B : Subgroup G} (hs : IsShort2 B) (hLa : IsAltType
     obtain ⟨b, rfl⟩ := QuotientGroup.mk_surjective g
     have hαb : α b ∈ (commutator ↥B).map α := by
       rw [commutator_def, Subgroup.map_commutator, Subgroup.map_top_of_surjective α hαs,
-        ← commutator_def, AppC.alt5_commutator_eq_top]
+        ← commutator_def, commutator_alt_five]
       exact Subgroup.mem_top _
     obtain ⟨h, hh, hhb⟩ := hαb
     have hbh : b * h⁻¹ ∈ CFSG.pCore 2 ↥B := by

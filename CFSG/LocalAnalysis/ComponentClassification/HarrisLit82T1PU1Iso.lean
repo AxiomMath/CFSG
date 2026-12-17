@@ -5,6 +5,7 @@ public import CFSG.LocalAnalysis.ComponentClassification.BurgoyneBOFrame
 public import CFSG.ClassicalInvolution.ModelFacts.Orth15Basic
 public import CFSG.LocalAnalysis.ComponentClassification.HarrisLit82T1PU1Grp
 public import CFSG.LocalAnalysis.ComponentClassification.HarrisLit82T1Spin410RO
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public noncomputable section
 
@@ -108,11 +109,11 @@ variable {K V : Type} [Field K] [AddCommGroup V] [Module K V] {Q : QuadraticForm
   LinearMap.ker ((T : V →ₗ[K] V) - LinearMap.id)
 
 theorem mem_negSpace {T : V ≃ₗ[K] V} {x : V} : x ∈ negSpace T ↔ T x = -x := by
-  rw [negSpace, LinearMap.mem_ker, LinearMap.add_apply, LinearMap.id_apply, LinearEquiv.coe_coe,
+  rw [negSpace, LinearMap.mem_ker, LinearMap.add_apply, LinearMap.id_apply, LinearEquiv.coe_toLinearMap,
     add_eq_zero_iff_eq_neg]
 
 theorem mem_fixSpace {T : V ≃ₗ[K] V} {x : V} : x ∈ fixSpace T ↔ T x = x := by
-  rw [fixSpace, LinearMap.mem_ker, LinearMap.sub_apply, LinearMap.id_apply, LinearEquiv.coe_coe,
+  rw [fixSpace, LinearMap.mem_ker, LinearMap.sub_apply, LinearMap.id_apply, LinearEquiv.coe_toLinearMap,
     sub_eq_zero]
 
 theorem mem_negSpace_fixSpace_decomp (h2 : (2 : K) ≠ 0) {T : V ≃ₗ[K] V} (hTT : ∀ v, T (T v) = v)
@@ -311,7 +312,7 @@ theorem u1_elemOn [Finite K] {p f : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) (hK : Na
       spinZ K ∈ J ∧ ¬ IsSLTwoOver (p ^ f) (↥J ⧸ pPrimeCore 2 ↥J) := by
   classical
   have hodd : Odd (Nat.card K) := hK ▸ (hp.odd_of_ne_two hp2).pow
-  have h2 : (2 : K) ≠ 0 := two_ne_zero_spin hp hp2 hK
+  have h2 : (2 : K) ≠ 0 := two_ne_zero_of_card_eq hp hp2 hK
   have : Invertible (2 : K) := invertibleOfNonzero h2
   have := finite_spinSeven h2
   have hQnd : (quadOdd 3 K).Nondegenerate := nondegenerate_quadOdd 3 K
@@ -325,7 +326,7 @@ theorem u1_elemOn [Finite K] {p f : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) (hK : Na
   have hEr : E ≤ π.range := hrange ▸ elemOn_le_elementaryGroup
   have hπO : ∀ g, π g ∈ TauCeti.QuadraticMap.orthogonalGroup (quadOdd 3 K) := fun g =>
     elementaryGroup_le_orthogonalGroup _ (hrange ▸ ⟨g, rfl⟩)
-  have hEq' : IsQuasisimple ↥E := isQuasisimple_of_openQuasisimple hEq
+  have hEq' : IsQuasisimple ↥E := ClassicalInvolution.ModelFacts.native_isQuasisimple hEq
   have h3U : 3 ≤ Module.finrank K U := by omega
   obtain ⟨P, hPe, hPf⟩ := CFSG.ClassicalInvolution.Asc77.exists_hypPair_le hodd hsp.ndS h3U
   have hW : PolarNondegOn (quadOdd 3 K) (U ⊓ P.perp) := hsp.ndS.inf_perp P hPe hPf
@@ -472,7 +473,7 @@ theorem u1_elemOn [Finite K] {p f : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) (hK : Na
       Subgroup.card_dvd_of_surjective (comapRestrict_surjective π hEr)
     rw [Nat.card_prod, hK, ← pow_two] at h1
     exact h1.trans h3
-  refine ⟨J, isTwoComponentIn_of_normal_of_pPrimeCore hJC hnorm hJq hO, hzJ,
+  refine ⟨J, P54.isTwoComponentIn_of_normal hJC hnorm hJq hO, hzJ,
     not_isSLTwoOver_of_sq_dvd hO (by have := Finite.one_lt_card (α := K); omega) hdvd⟩
 
 end ElemOn
@@ -505,7 +506,7 @@ theorem u1_of_splitInv [Finite K] {p f : ℕ} (hp : p.Prime) (hp2 : p ≠ 2)
       ∃ J : Subgroup (spinGroup (quadOdd 3 K)), IsTwoComponentIn J (fixedSubgroup α) ∧
         spinZ K ∈ J ∧ ¬ IsSLTwoOver (p ^ f) (↥J ⧸ pPrimeCore 2 ↥J) := by
   classical
-  have h2 : (2 : K) ≠ 0 := two_ne_zero_spin hp hp2 hK
+  have h2 : (2 : K) ≠ 0 := two_ne_zero_of_card_eq hp hp2 hK
   have : Invertible (2 : K) := invertibleOfNonzero h2
   have hfin : Module.finrank K (Fin 3 ⊕ Fin 3 ⊕ Unit → K) = 7 := by
     rw [Module.finrank_fintype_fun_eq_card]
@@ -550,7 +551,7 @@ theorem u1_of_splitInv [Finite K] {p f : ℕ} (hp : p.Prime) (hp2 : p ≠ 2)
       · exact Or.inl h4'
     have hU' := nondegenerate_polarBilin_restrict hsp.ndS
     have hEq : CFSG.Open.IsQuasisimple ↥(elemOn (quadOdd 3 K) U) :=
-      isQuasisimple_of_mulEquiv_open (resEquiv hU').symm (hQS U hsp.ndS hU4 hne)
+      RankThreeCoreUniqueness.Helpers.quasisimple_of_mulEquiv (resEquiv hU').symm (hQS U hsp.ndS hU4 hne)
     exact u1_elemOn hp hp2 hK ha hsp hU4 hEq hπ
 
 theorem u1_linear [Finite K] {p f : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) (hK : Nat.card K = p ^ f)
@@ -564,7 +565,7 @@ theorem u1_linear [Finite K] {p f : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) (hK : Na
         α = MulAut.conj x) ∨
       ∃ J : Subgroup (spinGroup (quadOdd 3 K)), IsTwoComponentIn J (fixedSubgroup α) ∧
         spinZ K ∈ J ∧ ¬ IsSLTwoOver (p ^ f) (↥J ⧸ pPrimeCore 2 ↥J) := by
-  have h2 : (2 : K) ≠ 0 := two_ne_zero_spin hp hp2 hK
+  have h2 : (2 : K) ≠ 0 := two_ne_zero_of_card_eq hp hp2 hK
   obtain ⟨T, l, hl0, hTO, hTT, hFT⟩ := exists_isometry_involution h2 hF hQF hc hFF
   have hFsymm : ∀ v, F.symm v = l⁻¹ • T.symm v := fun v => F.injective (by
     rw [AddEquiv.apply_symm_apply, hFT, map_smul, LinearEquiv.apply_symm_apply, smul_smul,

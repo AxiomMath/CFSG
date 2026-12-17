@@ -1,8 +1,9 @@
 module
 
 public import CFSG.Quasithin.H13.L32NS7Model
-public import Certificates.Certificate7175
 import Certificates.Kernel.H13.ElemsS8
+import Certificates.Kernel.H13.S8Facts
+public import CFSG.Quasithin.H13.L32NS8Inputs
 
 public section
 
@@ -10,13 +11,10 @@ namespace CFSG.Quasithin.H13.S8Cert
 
 open Mat8Cert CFSG.Quasithin.H13.L1442M S7Cert
 
-theorem s8Check_eq : s8Check = true :=
-  Certificates.certificate7175
-
 theorem s8Check_parts :
     s8BasicB = true ∧ stabIB = true ∧ orbB = true ∧ zB = true ∧ nB = true ∧ wB = true ∧
       fB = true := by
-  have h := s8Check_eq
+  have h := CertificateChecks.KernelH13.s8Check_true
   simp only [s8Check, Bool.and_eq_true] at h
   obtain ⟨⟨⟨⟨⟨⟨h1, h2⟩, h3⟩, h4⟩, h5⟩, h6⟩, h7⟩ := h
   exact ⟨h1, h2, h3, h4, h5, h6, h7⟩

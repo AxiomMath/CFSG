@@ -5,6 +5,10 @@ public import CFSG.GH74.Generic.S45.LSporMathA
 public import CFSG.GH74.Generic.S45.LSporMathB
 public import CFSG.LocalAnalysis.QuasithinUnique.Unconstrained.L2_5_19TabJ2
 public import CFSG.LocalAnalysis.QuasithinUnique.Unconstrained.L2_5_19IdentJ4Three
+import CFSG.Mathlib.GroupTheory.GroupAction.Iwasawa
+import CFSG.Mathlib.GroupTheory.IsSubnormal
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Sporadic.Schreier.RuAutInner
 
 public section
 
@@ -62,13 +66,6 @@ theorem forall_not_isComponent_of_isConj {X : Type*} [Group X] {a b : X} (h : Is
   subst hxa
   exact hb B' hB'
 
-theorem exists_noncomm_of_isSimpleGroup {S : Type*} [Group S] [Finite S] [IsSimpleGroup S]
-    (h : ¬ (Nat.card S).Prime) : ∃ a b : S, a * b ≠ b * a := by
-  by_contra hcon
-  push Not at hcon
-  let _ : CommGroup S := { (inferInstance : Group S) with mul_comm := fun a b => hcon a b }
-  exact h (IsSimpleGroup.prime_card (α := S))
-
 theorem j4_involution_centralizer_component_free
     {r : ↥CFSG.Sporadic.J4.J} (hsq : r * r = 1) (hne : r ≠ 1) :
     ∀ B : Subgroup ↥(Subgroup.centralizer ({r} : Set ↥CFSG.Sporadic.J4.J)),
@@ -105,12 +102,12 @@ theorem noA7Fix_j4 :
   have hsimple : IsSimpleGroup (NativeSporadic.Carrier .J4) := CFSG.Sporadic.J4.isSimpleGroup_J4
   have : Finite (NativeSporadic.Carrier .J4) := CFSG.Sporadic.J4.fam_j4_simplicity.1
   have hnc : ∃ a b : NativeSporadic.Carrier .J4, a * b ≠ b * a := by
-    refine exists_noncomm_of_isSimpleGroup ?_
+    refine RankThree.PartTwo.Sec4.Census.Karpilovsky.UniversalCoverMonster.PointSig.exists_noncomm_of_card ?_
     change ¬ (Nat.card NativeSporadic.J4).Prime
     rw [CFSG.Sporadic.J4.card_J4]
     norm_num
   have hZ : Subgroup.center (NativeSporadic.Carrier .J4) = ⊥ :=
-    Id2519.J4Row.center_eq_bot_of_simple hnc
+    GorensteinWalter.Helpers.center_eq_bot_of_noncommutative hnc
   obtain ⟨e⟩ : Nonempty (NativeSporadic.Carrier .J4 ≃* ↥CFSG.Sporadic.J4.J) :=
     ⟨CFSG.Sporadic.J4.seedEquiv CFSG.Sporadic.J4.j4Facts.mat⟩
   intro α hα2 hα1
@@ -164,7 +161,7 @@ theorem noA7Fix_ru :
     CFSG.Sporadic.RuSchreier.center_ruP α ⟨g, hg.symm⟩ hα2 hα1
   refine not_hasA7Component_of_not_dvd ?_ (hA.of_mulEquiv e)
   rw [centralizerIn]
-  rcases Id2519.MathNoLayer.ru_centralizer_card y.2 hy with h | h <;> rw [h] <;> norm_num
+  rcases GH74.Generic.S45.ru_card_centralizer_involution y.2 hy with h | h <;> rw [h] <;> norm_num
 
 end HSRu
 

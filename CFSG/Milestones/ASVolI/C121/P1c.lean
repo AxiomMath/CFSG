@@ -2,6 +2,8 @@ module
 
 public import CFSG.Milestones.ASVolI.C121.P1b
 public import CFSG.CGT.PushingUpLit.SixThreeBasic
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Shared.GroupTheory.ElementaryAbelianTransport_2
 
 public section
 
@@ -9,14 +11,6 @@ namespace CFSG.ASVolI
 
 open CFSG.Open CFSG.Quasithin CFSG.QuasithinUnique CFSG.ASVolI.ChC CFSG.LieType.BorelTits
 open scoped MatrixGroups
-
-theorem burnsideC121_le_normalizer_commutator {Ω : Type} [Group Ω] {K A B : Subgroup Ω}
-    (hA : K ≤ Subgroup.normalizer (A : Set Ω)) (hB : K ≤ Subgroup.normalizer (B : Set Ω)) :
-    K ≤ Subgroup.normalizer ((⁅A, B⁆ : Subgroup Ω) : Set Ω) := by
-  intro k hk
-  rw [Subgroup.mem_normalizer_iff_map_conj_eq, Subgroup.map_commutator,
-    Subgroup.mem_normalizer_iff_map_conj_eq.1 (hA hk),
-    Subgroup.mem_normalizer_iff_map_conj_eq.1 (hB hk)]
 
 namespace burnsideC121_YCtx
 
@@ -28,18 +22,18 @@ include c
 
 theorem commutator_commutator_W : ⁅⁅W, Y⁆, Y⁆ = ⁅W, Y⁆ :=
   CFSG.CGT.PushingUpLit.SixThree.commutator_commutator_eq c.noTwoQuotient
-    (B2F.isPGroup_of_isElemAbelian c.W_elem) c.Y_le_normalizer_W
+    (G92.isPGroup_two_of_elem c.W_elem) c.Y_le_normalizer_W
 
 omit [Finite Ω] in
 theorem commW_le_W : ⁅W, Y⁆ ≤ W := burnsideC121_commutator_le c.Y_le_normalizer_W
 
 omit [Finite Ω] in
-theorem commW_elem : IsElemAbelian 2 ⁅W, Y⁆ := B2F.isElemAbelian_mono c.commW_le_W c.W_elem
+theorem commW_elem : IsElemAbelian 2 ⁅W, Y⁆ := Fan86.Sigma3.elem_mono c.commW_le_W c.W_elem
 
 omit [Finite Ω] in
 theorem H_le_normalizer_commW :
     burnsideC121_H X T Y ≤ Subgroup.normalizer ((⁅W, Y⁆ : Subgroup Ω) : Set Ω) :=
-  burnsideC121_le_normalizer_commutator c.H_le_normalizer_W c.H_le_normalizer
+  le_normalizer_commutator_of c.H_le_normalizer_W c.H_le_normalizer
 
 omit [Finite Ω] in
 theorem commW_le_pCore_Y : ⁅W, Y⁆ ≤ pCoreOf 2 Y := by
@@ -49,7 +43,7 @@ theorem commW_le_pCore_Y : ⁅W, Y⁆ ≤ pCoreOf 2 Y := by
     exact Subgroup.le_normalizer_iff_commutator_le_left.mp
       (c.W_le_H.trans c.H_le_normalizer)
   exact le_pCoreOf_of_le_normalizer 2 hY (CFSG.ASVolI.burnsideC121_YCtx.Y_le_H.trans c.H_le_normalizer_commW)
-    (B2F.isPGroup_of_isElemAbelian c.commW_elem)
+    (G92.isPGroup_two_of_elem c.commW_elem)
 
 include D
 
@@ -80,7 +74,7 @@ theorem isTwoReducedIn_of_le {M : Subgroup Ω} (hMW : M ≤ W)
     (hYM : ¬ Y ≤ Subgroup.centralizer (M : Set Ω)) :
     IsTwoReducedIn (burnsideC121_H X T Y) M := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  refine ⟨hMW.trans c.W_le_H, hHM, B2F.isElemAbelian_mono hMW c.W_elem, ?_⟩
+  refine ⟨hMW.trans c.W_le_H, hHM, Fan86.Sigma3.elem_mono hMW c.W_elem, ?_⟩
   intro Dd hDH hHD h2
   have hCY := c.inf_centralizer_eq_of_le D hMW hHM hYM
   have hDp : IsPGroup 2 Dd := by
@@ -109,7 +103,7 @@ theorem not_le_centralizer_omega_n1 (hn : n = 1) (hYS : ¬ Y ≤ Subgroup.normal
     ¬ Y ≤ Subgroup.centralizer (omegaOneCenterOf (baum T) : Set Ω) := by
   intro hYE
   obtain ⟨-, h5⟩ := c.e23 D hn hYS
-  rw [← c.baum_P, burnsideC121_omegaOneCenter_baum] at hYE
+  rw [← c.baum_P, C1Pack.omegaOneCenterOf_baum] at hYE
   set E := omegaOneCenterOf (thompsonJ (burnsideC121_P X R T Y)) with hE
   have hcl : conjClosure E Y ≤ Subgroup.centralizer (Y : Set Ω) := by
     refine conjClosure_le fun y hy e he => ?_

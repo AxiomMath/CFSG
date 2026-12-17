@@ -2,6 +2,8 @@ module
 
 public import CFSG.RankThree.Chevalley.SteinbergCFOddInnerFieldLocalCore
 public import CFSG.RankThree.SteinbergR3EOddE7RationalStructure
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
+import CFSG.Shared.Mathlib.Algebra.Group.End
 
 public noncomputable section
 
@@ -66,7 +68,7 @@ theorem odd_entrywise_canonical_core_data_of_fixer {ℓ : ℕ} [Fact ℓ.Prime] 
   have hNδ : N ≤ Subgroup.centralizer {δ} := by
     rintro _ ⟨j, hj, rfl⟩
     refine Subgroup.mem_centralizer_iff.2 fun h hh => ?_
-    rw [Set.mem_singleton_iff.1 hh, mulAut_mul_conj, hδJ j (Subgroup.mem_subgroupOf.1 hj)]
+    rw [Set.mem_singleton_iff.1 hh, aut_mul_conj, hδJ j (Subgroup.mem_subgroupOf.1 hj)]
   have hΓC : Γ ≤ C := fun g hg => (mem_entrywiseFixedGroup.1 hg).1
   have hmemΓ : ∀ g : C, g ∈ Γ.subgroupOf C ↔ δ g = g := fun g => by
     rw [Subgroup.mem_subgroupOf, mem_entrywiseFixedGroup]
@@ -99,7 +101,7 @@ theorem odd_entrywise_canonical_core_data_of_fixer {ℓ : ℕ} [Fact ℓ.Prime] 
     obtain ⟨j, hj, hjn⟩ := Subgroup.mem_subgroupOf.1 hn
     refine Subgroup.mem_subgroupOf.2 ⟨(g : MulAut C) j, hpres g g.2 j hj, ?_⟩
     simp only [Subgroup.coe_mul, Subgroup.coe_inv, ← hjn]
-    exact (mulAut_mul_conj_mul_inv _ _).symm
+    exact (Fischer.mul_conj_mul_inv _ _).symm
   have hcent : Subgroup.centralizer {δ} ⊓ Subgroup.centralizer (N : Set (MulAut C)) =
       Subgroup.zpowers δ := by
     refine le_antisymm (fun β hβ => ?_) ?_
@@ -110,7 +112,7 @@ theorem odd_entrywise_canonical_core_data_of_fixer {ℓ : ℕ} [Fact ℓ.Prime] 
         have h1 : MulAut.conj j * β = β * MulAut.conj j :=
           Subgroup.mem_centralizer_iff.1 hβN _ hn
         have h2 : MulAut.conj (β j) = MulAut.conj j := by
-          rw [← mulAut_mul_conj_mul_inv, ← h1, mul_inv_cancel_right]
+          rw [← Fischer.mul_conj_mul_inv, ← h1, mul_inv_cancel_right]
         exact hinj h2
       obtain ⟨η, hηk, rfl⟩ := hfixer β hfix
       obtain ⟨n, rfl⟩ := Subgroup.mem_zpowers_iff.1 (mem_zpowers_of_fixed hηk)
@@ -122,17 +124,6 @@ theorem odd_entrywise_canonical_core_data_of_fixer {ℓ : ℕ} [Fact ℓ.Prime] 
           fun n hn => (Subgroup.mem_centralizer_iff.1 (hNδ hn) δ (Set.mem_singleton δ)).symm⟩)
   exact ⟨hJC, eJ.isSimpleGroup, not_commute_fixedFieldImage τ.rank_pos σ,
     ⟨(J.subgroupOf C).equivMapOfInjective _ hinj⟩, hNδ, hnormal, hcent⟩
-
-theorem eq_of_ne_one_of_card_le_two {Q : Type*} [Group Q] [Finite Q] (hQ : Nat.card Q ≤ 2)
-    {a b : Q} (ha : a ≠ 1) (hb : b ≠ 1) : a = b := by
-  classical
-  by_contra hab
-  have : Fintype Q := Fintype.ofFinite Q
-  have h3 : ({1, a, b} : Finset Q).card = 3 := by
-    rw [Finset.card_insert_of_notMem (by simp [Ne.symm ha, Ne.symm hb]), Finset.card_pair hab]
-  have h4 := Finset.card_le_univ ({1, a, b} : Finset Q)
-  rw [h3, ← Nat.card_eq_fintype_card] at h4
-  omega
 
 theorem mem_inner_of_pow_mul_eq_one {C : Type*} [Group C] [Finite C]
     {D : Subgroup (MulAut C)} [D.Normal]

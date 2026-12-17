@@ -128,7 +128,7 @@ theorem eq_augmentation_of_normal_unipotent_coordinate_adjointGroup
   have hconn' : ConnectedSpace (PrimeSpectrum Q) :=
     TauCeti.geometricallyConnectedCommHopfAlgProperty.connectedSpace (H := Q.obj) hconn
   have hred : IsReduced Q :=
-    (TauCeti.smoothCommHopfAlgProperty_iff_isReduced_of_isAlgClosed K' Q.obj).mp
+    (TauCeti.smoothCommHopfAlgProperty_iff_isReduced_of_perfectField K' Q.obj).mp
       ((TauCeti.smoothCommHopfAlgProperty_iff _).mpr hsu.1)
   exact ReductiveDescent.eq_augmentation_of_finite_quotientPoints B I hconn' hred hfin
 

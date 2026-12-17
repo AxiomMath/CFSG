@@ -29,7 +29,7 @@ theorem odd_centralizer_centralizes_of_component_sp_of_card_ge_five
   let : CharP F 2 := hFchar
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   have hcenter : Subgroup.center (StatedSp m F) = ⊥ :=
-    center_statedSp_eq_bot_of_charP_two (m := m) (by omega)
+    Timmesfeld.Transvection.center_statedSp_eq_bot (n := m) (by omega)
   have hkerbot : π.ker = ⊥ := le_bot_iff.mp (hker.trans (le_of_eq hcenter))
   have hinj : Function.Injective π := (MonoidHom.ker_eq_bot_iff π).mp hkerbot
   have hUindex : ¬ 2 ∣ U.index := by

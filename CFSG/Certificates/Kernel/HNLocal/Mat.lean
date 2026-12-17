@@ -3,15 +3,15 @@ module
 public import CFSG.Certificates.Kernel.HNLocal.Defs
 import all CFSG.Certificates.Kernel.Spor.OrdSound
 import CFSG.Certificates.Kernel.Spor.PackFld
+import CFSG.Init.Prelude
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.Shared.Mathlib.Algebra.Group.Nat.Defs_2
 
 public section
 
 namespace CFSG.KS.HNLocal.MatPf
 
 open CFSG.KC.Ord CFSG.KC.HNLocal CFSG.KS.Ord CFSG.KS.HNLocal Matrix CFSG.KS.PackFld
-
-private theorem strictN_eq' (y : Nat) (k : Nat → Nat) : CFSG.KC.Loop.strictN y k = k y := by
-  cases y <;> rfl
 
 private theorem rec_eq {x N : Nat} {F : Nat → Nat → Nat} {S : Nat → Nat} (h0 : x = S 0)
     (hs : ∀ i < N, F i (S i) = S (i + 1)) :
@@ -23,15 +23,9 @@ private theorem rec_eq {x N : Nat} {F : Nat → Nat → Nat} {S : Nat → Nat} (
     intro hn
     rw [← hs n (by omega), ← ih (by omega)]
 
-private theorem OM_lane (X : Nat) (i j : Fin 133) :
-    OM X i j = ((lane 13 X (133 * i.val + j.val) : Nat) : ZMod 5) := by
-  show ((X / 2 ^ (1729 * i.val + 13 * j.val) % 2 ^ 13 : Nat) : ZMod 5) = _
-  unfold lane
-  rw [show 13 * (133 * i.val + j.val) = 1729 * i.val + 13 * j.val by ring]
-
 private theorem OM_pk {g : Nat → Nat} (hg : ∀ t < 133 * 133, g t < 2 ^ 13) (i j : Fin 133) :
     OM (pk 13 (133 * 133) g) i j = ((g (133 * i.val + j.val) : Nat) : ZMod 5) := by
-  rw [OM_lane, lane_pk hg (idx_lt i.isLt j.isLt)]
+  rw [OM_lane, lane_pk hg (lt_mul_of_lt i.isLt j.isLt)]
 
 set_option exponentiation.threshold 229957 in
 private theorem lane_zero {X s : Nat} (hX : Canon 5 133 13 X) (hs : 133 * 133 ≤ s) :
@@ -53,15 +47,6 @@ private theorem land_val (X o : Nat) :
   change (X >>> o) &&& (2 ^ 13 - 1) = _
   rw [Nat.and_two_pow_sub_one_eq_mod, Nat.shiftRight_eq_div_pow]
 
-private theorem dm (x a b c : Nat) (h : b + c ≤ a) : x % 2 ^ a / 2 ^ b % 2 ^ c = x / 2 ^ b % 2 ^ c := by
-  apply Nat.eq_of_testBit_eq
-  intro i
-  simp only [Nat.testBit_mod_two_pow, Nat.testBit_div_two_pow]
-  by_cases hi : i < c
-  · have : i + b < a := by omega
-    simp [hi, this]
-  · simp [hi]
-
 set_option exponentiation.threshold 1729 in
 private theorem row_val (W i j : Nat) (hj : j < 133) :
     Nat.land (Nat.shiftRight (Nat.land (Nat.shiftRight W (Nat.mul (nat_lit 1729) i))
@@ -70,7 +55,7 @@ private theorem row_val (W i j : Nat) (hj : j < 133) :
   rw [land_val]
   change ((W >>> (1729 * i)) &&& ((1 <<< 1729) - 1)) / 2 ^ (13 * j) % 2 ^ 13 = _
   rw [Nat.one_shiftLeft, Nat.and_two_pow_sub_one_eq_mod, Nat.shiftRight_eq_div_pow,
-    dm _ _ _ _ (by omega), Nat.div_div_eq_div_mul, ← Nat.pow_add]
+    GatPf.mod_div_mod _ _ _ _ (by omega), Nat.div_div_eq_div_mul, ← Nat.pow_add]
   unfold lane
   rw [show 13 * (133 * i + j) = 1729 * i + 13 * j by ring]
 
@@ -141,7 +126,7 @@ private theorem trM_outer (W : Nat) : ∀ n ≤ 133,
       show (if r % 133 < 0 then tl W r else 0) * 2 ^ (13 * r) = 0
       rw [ite_eq_right (Nat.not_lt_zero _), Nat.zero_mul]).symm
   intro n hn
-  rw [strictN_eq', strictN_eq']
+  rw [Ord.strictN_eqO, Ord.strictN_eqO]
   refine (trM_inner W n hn 133 le_rfl).trans (pk_congr fun u hu => ?_)
   have : u / 133 < 133 := by omega
   exact if_congr (by omega) rfl rfl
@@ -214,7 +199,7 @@ theorem subOne_sound' {L H CM RM ONE LV HV X : Nat}
   funext i j
   rw [OM_pk (fun t _ => lt_trans (Nat.mod_lt _ (by norm_num)) (by norm_num)), Matrix.sub_apply,
     OM_pk (fun t ht => lt_trans (ha t ht) (by norm_num)), Matrix.one_apply, ZMod.natCast_mod,
-    (dm_eq (i := i.val) j.isLt).1, (dm_eq (i := i.val) j.isLt).2]
+    (Ord.dm_eq (i := i.val) j.isLt).1, (Ord.dm_eq (i := i.val) j.isLt).2]
   have h4 : (4 : ZMod 5) = -1 := by decide
   by_cases h : i = j
   · subst h

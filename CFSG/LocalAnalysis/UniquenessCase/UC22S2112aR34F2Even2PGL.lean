@@ -3,6 +3,7 @@ module
 public import CFSG.LinearAlgebra.LinearGroups.TameProjectiveSubgroups
 import CFSG.Quasithin.EmptyFaithful.GoldschmidtH23P4Mul
 import CFSG.Quasithin.Vol2.Ch3Sec3L2qFacts
+import CFSG.Mathlib.Algebra.Group.End
 
 public section
 
@@ -68,11 +69,6 @@ theorem uc22s2112r34_dihedral_exists_inv {J : Type*} [Group J] [Finite J] {z : �
     rw [DihedralGroup.sr_mul_r, DihedralGroup.sr_mul_sr]
     congr 1
     abel
-
-theorem uc22s2112r34_perm_four_exists_inv (y : Equiv.Perm (Fin 4)) (hy : y ^ 3 = 1) :
-    ∃ σ : Equiv.Perm (Fin 4), σ * y * σ⁻¹ = y⁻¹ := by
-  revert y
-  decide +kernel
 
 
 theorem uc22s2112r34_pgl_tame_cases_iso {p : ℕ} [Fact p.Prime] {k : Type*} [Field k] [Finite k]
@@ -218,7 +214,7 @@ theorem uc22s2112r34_pgl_exists_inv {p : ℕ} [Fact p.Prime] {k : Type*} [Field 
         orderOf_dvd_iff_pow_eq_one.mp
           ((Subgroup.orderOf_dvd_natCard Y hy₀Y).trans hYdvd3)
       simpa [y₀J] using h3
-    obtain ⟨τ, hτ⟩ := uc22s2112r34_perm_four_exists_inv (eS4 y₀J) (by
+    obtain ⟨τ, hτ⟩ := burnsideA315y_perm4_conj_inv (eS4 y₀J) (by
       rw [← map_pow, hy03, map_one])
     let σ : J := eS4.symm τ
     have hσ : σ * y₀J * σ⁻¹ = y₀J⁻¹ := by

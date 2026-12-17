@@ -4,6 +4,7 @@ public import CFSG.GH74.GLS.Stage2.Signalizer.Ivk8P4S55SylTools
 public import Mathlib.GroupTheory.SpecificGroups.Alternating
 public import Mathlib.GroupTheory.Perm.Centralizer
 import Mathlib.Tactic.NormNum.Prime
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -23,7 +24,7 @@ theorem threeCycle_of_comm_seven {σ c : Perm (Fin 11)} (hσ : orderOf σ = 7) (
     ⟨Multiset.card c.cycleType, Multiset.eq_replicate_card.2 hall⟩
   have hsum : 3 * k ≤ 11 := by
     have h1 := Equiv.Perm.sum_cycleType c
-    have h2 := Finset.card_le_univ c.support
+    have h2 := Finset.card_le_univ c.supportFinset
     rw [hk, Multiset.sum_replicate] at h1
     simp only [smul_eq_mul, Fintype.card_fin] at h1 h2
     omega

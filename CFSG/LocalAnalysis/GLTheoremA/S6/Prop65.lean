@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.GLTheoremA.S6.Prop65Aux
 public import CFSG.LocalAnalysis.GLTheoremA.S6.InputsShared
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
 
 public section
 
@@ -67,16 +68,16 @@ theorem not_case64i (hc : S6Ctx G p) (hin : Prop65Inputs G p) (h62 : Lemma62At G
     intro b hb
     rw [Subgroup.mem_centralizer_iff]
     intro d hd
-    exact isElemAbelian_commute hB'el (hDB' hd) hb
+    exact RankThreeUC.S15.tiPair_comm hB'el (hDB' hd) hb
   have hB'J : B' ≤ Subgroup.normalizer
       (GLAPLayer p (L ⊓ Subgroup.centralizer (D : Set G)) : Set G) :=
-    P65.le_normalizer_glaPLayer (le_normalizer_inf hBL' (fun g hg => Subgroup.le_normalizer (hBcent hg)))
+    P65.le_normalizer_glaPLayer (le_normalizer_inf' hBL' (fun g hg => Subgroup.le_normalizer (hBcent hg)))
   have hInD : InD p B' x L D (GLAPLayer p (L ⊓ Subgroup.centralizer (D : Set G))) := by
     refine ⟨⟨hDB', ?_, ?_⟩, ⟨hJcomp, hB'J, hJcent⟩, fun _ => ⟨E, hEB', ?_, hEcard, hDE, hJE⟩⟩
     · rw [hDcard]
     · rw [hDcard, hB'card]
       exact (pow_add p 2 2).symm ▸ le_rfl
-    · exact isElemAbelian_mono hB'el hEB'
+    · exact MovingAround.l1110_isElemAbelian_of_le hB'el hEB'
   have hN : IsTwoLocal (Subgroup.normalizer (U2 : Set G)) := ⟨U2, hU2ne, hU2, rfl⟩
   exact h62 q hq hq2 hqp B' x L ⟨hT', hChev⟩ D _ ⟨hInD, _, hN, hDU2, hcov⟩
 
@@ -129,14 +130,14 @@ theorem choose_DJ (hc : S6Ctx G p) (hin : Prop65Inputs G p) {q : ℕ} (hq : q.Pr
   have hDB : (Subgroup.zpowers x ⊔ Subgroup.zpowers y : Subgroup G) ≤ B :=
     sup_le (Subgroup.zpowers_le.2 hxB) (Subgroup.zpowers_le.2 hyB)
   have hDel : IsElemAbelian p (Subgroup.zpowers x ⊔ Subgroup.zpowers y : Subgroup G) :=
-    isElemAbelian_mono hEel hDE
+    MovingAround.l1110_isElemAbelian_of_le hEel hDE
   have hxL1 : Subgroup.zpowers x ⊓ L = ⊥ :=
     P65.zpowers_inf_eq_bot_of_center hp hcomp hxB hBmax.1 hx1 (center_eq_bot_of_case234 h234)
   have hyx : y ∉ Subgroup.zpowers x := fun h =>
     hy1 (Subgroup.mem_bot.1 (hxL1 ▸ (show y ∈ Subgroup.zpowers x ⊓ L from ⟨h, hyL⟩)))
   have hDcard : Nat.card (Subgroup.zpowers x ⊔ Subgroup.zpowers y : Subgroup G) = p ^ 2 :=
     P65.card_sup_zpowers hp (hBmax.1.2 x hxB) (hBmax.1.2 y hyB) hx1 hy1 hyx
-      (isElemAbelian_commute hBmax.1 hxB hyB)
+      (RankThreeUC.S15.tiPair_comm hBmax.1 hxB hyB)
   have hxD : x ∈ (Subgroup.zpowers x ⊔ Subgroup.zpowers y : Subgroup G) :=
     Subgroup.mem_sup_left (Subgroup.mem_zpowers x)
   set D : Subgroup G := Subgroup.zpowers x ⊔ Subgroup.zpowers y with hD
@@ -144,11 +145,11 @@ theorem choose_DJ (hc : S6Ctx G p) (hin : Prop65Inputs G p) {q : ℕ} (hq : q.Pr
     intro b hb
     rw [Subgroup.mem_centralizer_iff]
     intro d hd
-    exact isElemAbelian_commute hBmax.1 (hDB hd) hb
+    exact RankThreeUC.S15.tiPair_comm hBmax.1 (hDB hd) hb
   have hBJ : B ≤ Subgroup.normalizer (J : Set G) := by
     rw [← hJlay]
     exact P65.le_normalizer_glaPLayer
-      (le_normalizer_inf hBL (fun g hg => Subgroup.le_normalizer (hBcent hg)))
+      (le_normalizer_inf' hBL (fun g hg => Subgroup.le_normalizer (hBcent hg)))
   have hInD : InD p B x L D J := by
     refine ⟨⟨hDB, ?_, ?_⟩, ⟨hJcomp, hBJ, hJcent⟩, fun _ => ⟨E, hEB, hEel, hEcard, hDE, hJE⟩⟩
     · rw [hDcard]
@@ -157,7 +158,7 @@ theorem choose_DJ (hc : S6Ctx G p) (hin : Prop65Inputs G p) {q : ℕ} (hq : q.Pr
       calc p ^ 2 * p ^ 2 = p ^ 4 := by ring
         _ ≤ Nat.card B := this
   have hsub : IsSubnormal (L ⊓ Subgroup.centralizer (D : Set G)) (Subgroup.centralizer (D : Set G)) := by
-    have h1 := isSubnormal_inf hcomp.2.1 (Subgroup.centralizer (D : Set G))
+    have h1 := IsSubnormal.inf hcomp.2.1 (Subgroup.centralizer (D : Set G))
     have heq : Subgroup.centralizer ({x} : Set G) ⊓ Subgroup.centralizer (D : Set G) =
         Subgroup.centralizer (D : Set G) :=
       inf_eq_right.2 (Subgroup.centralizer_le (Set.singleton_subset_iff.2 hxD))
@@ -167,11 +168,6 @@ theorem choose_DJ (hc : S6Ctx G p) (hin : Prop65Inputs G p) {q : ℕ} (hq : q.Pr
   exact ⟨D, J, ⟨hDB, hDel, hDcard, hxD, hInD, hcompD,
     h234.elim (fun h => Or.inl (hii h)) (fun h => Or.inr (h34 h)), h34⟩⟩
 
-
-theorem core_le_of_component (hp : p.Prime) {X K : Subgroup G} (hK : GLAPComponent p X K) :
-    GLAPPrimeCoreOf p K ≤ GLAPPrimeCoreOf p X := by
-  rw [← glaPPrimeCoreOf_inf_eq_of_isSubnormal hp hK.2.1]
-  exact inf_le_right
 
 theorem commutator_le_core_single (hc : S6Ctx G p) (hin : Prop65Inputs G p) (h64 : Lemma64At G p)
     {q : ℕ} (hq : q.Prime) (hq2 : q ≠ 2) (hqp : q ≠ p) {B : Subgroup G} {x : G} {L D J : Subgroup G}
@@ -208,7 +204,7 @@ theorem commutator_le_core_single (hc : S6Ctx G p) (hin : Prop65Inputs G p) (h64
   ·
     have hDcm : D ≤ centModSubgroup p K := by
       rw [hDeq]
-      exact sup_le (Subgroup.zpowers_le.2 (centMod_iff.1 (centMod_of_mem_centralizer haK)))
+      exact sup_le (Subgroup.zpowers_le.2 (centMod_iff.1 (Yardstones.Md0ec50421ce4.centMod_of_mem_centralizer haK)))
         (Subgroup.zpowers_le.2 (centMod_iff.1 hcx))
     have hScm := P65.le_centMod_of_comm_eq hSK hDcm hSD
     exact Subgroup.commutator_le.2 fun j hj s hs => (hScm hs).2 j (hJK hj)
@@ -232,7 +228,7 @@ theorem commutator_le_core_single (hc : S6Ctx G p) (hin : Prop65Inputs G p) (h64
     have hDcmx : D ≤ Subgroup.zpowers x ⊔ centModSubgroup p K := by
       rw [hDeq]
       exact sup_le (le_sup_of_le_right
-        (Subgroup.zpowers_le.2 (centMod_iff.1 (centMod_of_mem_centralizer haK)))) le_sup_left
+        (Subgroup.zpowers_le.2 (centMod_iff.1 (Yardstones.Md0ec50421ce4.centMod_of_mem_centralizer haK)))) le_sup_left
     have hTS : ⁅T, S⁆ ≤ centModSubgroup p K := by
       refine le_trans (Subgroup.commutator_le.2 fun t ht s hs => ?_) bot_le
       have h1 : t * s = s * t := Subgroup.mem_centralizer_iff.1 (hST hs) t ht
@@ -290,7 +286,7 @@ theorem commutator_le_core (hc : S6Ctx G p) (hin : Prop65Inputs G p) (h64 : Lemm
   rcases P65.closure_single_or_multi hp hin.i183 hCaK hDeq hDB hBmax.1 hDJ.comp hBK with
     hKc | ⟨L₁, hL₁, hKL₁, hxL₁⟩
   · exact (commutator_le_core_single hc hin h64 hq hq2 hqp hT hCP hDJ haD hax hDeq hTsyl hS2 hDS hSD
-      hSa hST hKc hJK hBK hJKx).trans (core_le_of_component hp hKc)
+      hSa hST hKc hJK hBK hJKx).trans (S11.core_le_core hp hKc)
   · exfalso
     have hrank : ∀ (B' U : Subgroup G), B' ≤ Subgroup.centralizer ({a} : Set G) → IsElemAbelian p B' →
         U ≤ Subgroup.centralizer ({a} : Set G) → U ≠ ⊥ → IsPGroup 2 U →

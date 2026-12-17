@@ -3,6 +3,7 @@ module
 public import CFSG.Quasithin.Background.E6Twelve
 public import CFSG.Quasithin.Background.E6ElevenComp
 public import CFSG.Quasithin.EmptyFaithful.List115Native
+import CFSG.Shared.LocalAnalysis.QuasithinUnique.Ch1.InnerCoverTop
 
 public section
 
@@ -13,7 +14,7 @@ open CFSG.Open CFSG.QuasithinUnique
 
 theorem e611ComponentCase_proved
     (hE68 : E68ComponentFacts) : E611ComponentCase :=
-  e611ComponentCase_of hE68 lemma115_3_List_native
+  e611ComponentCase_of hE68 QuasithinUnique.list115_proved
 
 variable {G : Type} [Group G] [Finite G]
 

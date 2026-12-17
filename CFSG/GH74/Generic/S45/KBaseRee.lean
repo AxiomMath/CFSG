@@ -12,10 +12,6 @@ public import CFSG.GH74.Generic.OuterRank
 public import CFSG.LocalAnalysis.ComponentClassification.CatalogueBGeneralLinear
 public import CFSG.Sporadic.Ly.Simple
 public import CFSG.LocalAnalysis.QuasithinUnique.Setting
-public import CFSG.Sporadic.LyBase
-public import CFSG.Sporadic.Ly.CertificateBase
-public import Certificates.Certificate3085Base
-public import CFSG.Sporadic.McL
 public import CFSG.Sporadic.Ly.ActionBase
 public import CFSG.Sporadic.HN.LevelChainSpec
 public import CFSG.Sporadic.Bridge.TableSurj
@@ -23,7 +19,6 @@ public import CFSG.LocalAnalysis.ComponentInitial.SylowPointRecovery
 public import CFSG.Sporadic.Ly.OrbitSpec
 public import CFSG.Sporadic.Schreier.LyChain11
 public import CFSG.Sporadic.Ly.FaithSpec
-public import CFSG.Sporadic.Presentation.Ly
 public import CFSG.Fischer.Uniq.CompTau
 public import CFSG.Sporadic.Presentation.Common
 public import CFSG.Certificates.CosetTableShort
@@ -140,6 +135,7 @@ public import TauCeti.LinearAlgebra.Matrix.GeneralLinearGroup.GraphAutomorphism
 public import TauCeti.LinearAlgebra.Matrix.GeneralLinearGroup.Symplectic.Levi
 public import TauCeti.LinearAlgebra.SymplecticGroup
 public import TauCeti.RepresentationTheory.Spin.Polarization.Split.Even
+public import CFSG.Sporadic.Presentation.LyInputs
 
 public section
 

@@ -29,7 +29,7 @@ theorem clause1_psu3 {L Γ A : Subgroup (GLV V)} {m : ℕ} (h : G93Hyp Γ A L L 
   have : Fact p.Prime := ⟨hp⟩
   have hp3 : p = 3 := oddU3_reduce hp2 h hm
   subst hp3
-  have hodd := odd_card_center_of_irr' h.H_irr
+  have hodd := Background.Harris.CaseClassificationAndDescent.odd_card_center_of_irr h.H_irr
   have hm' := hm
   obtain ⟨hadm, K, hK1, hK2, hK, ⟨e0⟩⟩ := hm
   have hK9 : Nat.card K = 9 := hK.trans (by norm_num)
@@ -53,7 +53,7 @@ theorem clause1_psu3 {L Γ A : Subgroup (GLV V)} {m : ℕ} (h : G93Hyp Γ A L L 
   have hZbot : Subgroup.center ↥L = ⊥ := hker ▸ hker1
   let eL : ↥L ≃* (↥L ⧸ Subgroup.center ↥L) := mulEquiv_of_center_eq_bot hZbot (MulEquiv.refl _)
   have hmL : StatedClassicalModel ↥L .PSU 3 3 1 :=
-    CFSG.Quasithin.RonanG72.statedClassicalModel_of_mulEquiv eL hm'
+    SectionRank.statedClassicalModel_of_mulEquiv eL hm'
   have : IsSimpleGroup (↥L ⧸ Subgroup.center ↥L) := hq.2.1
   have hsimp : IsSimpleGroup ↥L := eL.isSimpleGroup
   have hs := CFSG.Quasithin.G11.Harris.OneCompSetting.of_g93Hyp h

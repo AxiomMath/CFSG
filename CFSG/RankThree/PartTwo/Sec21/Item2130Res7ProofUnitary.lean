@@ -4,6 +4,8 @@ public import CFSG.RankThree.PartTwo.Sec21.Item2130Res6ProofB
 public import CFSG.RankThree.PartTwo.Sec21.Item2130Res7ProofUMat
 import CFSG.RankThree.PartTwo.Sec6.Item612Core
 import CFSG.RankThree.PartTwo.Sec16.Item1613StepsProofFixMat
+import CFSG.Mathlib.Data.Matrix.Mul
+import CFSG.Walter.J1.Normalizer
 
 public section
 
@@ -96,7 +98,7 @@ theorem false_of_typeC_model_unitary (hcfg : Config2130 G A E U c L)
   have hEU0 : E ≤ Subgroup.normalizer (U₀ : Set G) := (mem_fourGroups_iff.mp hC.u_mem.1).1
   have hUC : U₀ ⊓ thetaQuotCentralizer Y = ⊥ := by
     have hEC : E ≤ Subgroup.normalizer ((thetaQuotCentralizer Y : Subgroup G) : Set G) :=
-      fun x hx => normalizer_le_normalizer_thetaQuotCentralizer Y (hEN hx)
+      fun x hx => Sec13.RonanStep131b.s1gen_normalizer_le_quot Y (hEN hx)
     rcases hirrU _ inf_le_left ((le_inf hEU0 hEC).trans
         Subgroup.inf_normalizer_le_normalizer_inf) with h | h
     · exact h
@@ -187,13 +189,13 @@ theorem false_of_typeC_model_unitary (hcfg : Config2130 G A E U c L)
       exact SetLike.coe_injective hset.symm
     have hcb : c ∈ Subgroup.zpowers b := hCA ▸ (⟨hcA, hcC⟩ : c ∈ A ⊓ thetaQuotCentralizer Y)
     exact hcfg.not_mem ((Subgroup.zpowers_le.mpr hC.b_mem.2) hcb)
-  obtain ⟨u₁, hu₁, -, -, hu₁1, -, -⟩ := exists_two_of_card_four hU04
+  obtain ⟨u₁, hu₁, -, -, hu₁1, -, -⟩ := Walter.J1.JankoHyp.exists_two_of_card_four hU04
   obtain ⟨l₁, hl₁S, hl₁, hl₁2, hl₁c⟩ := hlift u₁ hu₁
   set N : Matrix (Fin 3) (Fin 3) K :=
     ((g⁻¹ * l₁ * g : GL (Fin 3) K) : Matrix (Fin 3) (Fin 3) K) with hNdef
   have hNd : N * Matrix.diagonal d = Matrix.diagonal d * N := hmd l₁ hl₁c
   have zN : ∀ {r s : Fin 3}, d r ≠ d s → N r s = 0 := fun h =>
-    Item2130Res6Proof.entry_eq_zero_of_commute_diagonal hNd h
+    entry_eq_zero_of_commute_diagonal hNd h
   have hEframe : ∀ x ∈ E, ∃ yx : GL (Fin 3) K, ActsVia Y ε x yx ∧ yx ∈ D ∧
       ∃ (lx : Kˣ) (δ : Fin 3 → K),
         ((g⁻¹ * yx * g : GL (Fin 3) K) : Matrix (Fin 3) (Fin 3) K) = Matrix.diagonal δ ∧

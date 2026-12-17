@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.Rk2Tab.UpperE8Levi
 public import CFSG.LocalAnalysis.ComponentClassification.CatLeafProofE6Levi
+import CFSG.Mathlib.Order.Hom.PowersetCard
 
 public section
 
@@ -63,7 +64,7 @@ theorem card_le_pow_four_subsystemGroup_e6D4 {F : Type} [Field F] [Finite F] [Ch
   have : Fact p.Prime := ⟨hp⟩
   obtain ⟨n, -, hF⟩ := FiniteField.card F 2
   have hFn : Nat.card F = 2 ^ (n : ℕ) := by rw [← Fintype.card_eq_nat_card]; exact hF
-  have hn : 1 ≤ (n : ℕ) := CFSG.Quasithin.R3c2.one_le_of_natCard_eq_two_pow hFn
+  have hn : 1 ≤ (n : ℕ) := one_le_of_card_field hFn
   obtain ⟨O, C, hE'⟩ := exists_e6_chevalleyExtras F
   obtain ⟨ρ, hρ, hcomm, hψ⟩ := exists_levi_frame hE' rfl e6D4Node e6D4_adj e6D4_nadj
   have hadm : StatedLieAdmissible .POmegaPlus 4 2 (n : ℕ) :=

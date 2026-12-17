@@ -3,6 +3,7 @@ module
 
 public import CFSG.Quasithin.EmptyFaithful.S151S9TCen
 public import CFSG.LocalAnalysis.QuasithinUnique.Ch1.SporLatHe
+import Certificates.Kernel.LocalQT.Base.C4141H
 
 public section
 
@@ -44,7 +45,7 @@ theorem he_centre
     have : (heCtx hHe).k = 10 := rfl
     omega
   obtain ⟨z₀, hz2, hZ, hzT⟩ := centre_of_baseCertS_base (heCtx hHe) hk heB he_base_lt he_base_property
-    CFSG.Sporadic.He.a CFSG.Sporadic.He.b heProg he_valid heQp 170 249 253 251 255 heEnum.1
+    CFSG.Sporadic.He.a CFSG.Sporadic.He.b heProg KD.LQT.C4141.valid heQp 170 249 253 251 255 heEnum.1
     heEnum.2.1 heEnum.2.2 10 he_cert' rfl
   refine ⟨z₀, hz2, hZ, ?_⟩
   rw [hzT, he_ta, he_tb]

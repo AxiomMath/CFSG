@@ -17,15 +17,6 @@ open CFSG.Open CFSG.RankThreeCoreUniqueness.Helpers Subgroup
 
 variable {G : Type} [Group G] [Finite G]
 
-omit [Finite G] in
-private theorem isElemAbelian_of_le' {p : ℕ} {E F : Subgroup G} (hE : IsElemAbelian p E)
-    (hFE : F ≤ E) : IsElemAbelian p F := CFSG.Open.IsElemAbelian.mono hE hFE
-
-private theorem exists_card_eq_pow {X : Type*} [Group X] [Finite X] {p : ℕ} [Fact p.Prime]
-    {A : Subgroup X} (hA : IsElemAbelian p A) : ∃ k, Nat.card A = p ^ k :=
-  (show IsPGroup p A from
-    fun x => ⟨1, by rw [pow_one]; exact Subtype.ext (hA.2 x x.2)⟩).exists_card_eq
-
 theorem pRank_le_add_pRank_autI {V M : Subgroup G} (hV : IsElemAbelian 2 V)
     (hMV : M ≤ normalizer (V : Set G)) {p : ℕ} (hp : p.Prime) :
     CFSG.Open.pRank p M ≤ CFSG.Open.pRank p (M ⊓ centralizer (V : Set G)) +
@@ -65,9 +56,9 @@ theorem pRank_le_add_pRank_autI {V M : Subgroup G} (hV : IsElemAbelian 2 V)
         exact hE.2 _ x.2)
       rw [← map_pow, hxp, map_one]
   have hEC : IsElemAbelian p (E ⊓ centralizer (V : Set G) : Subgroup G) :=
-    isElemAbelian_of_le' hE inf_le_left
-  obtain ⟨a', ha'⟩ := exists_card_eq_pow hEC
-  obtain ⟨b', hb'⟩ := exists_card_eq_pow hrangeE
+    GLTheoremB.MovingAround.l1110_isElemAbelian_of_le hE inf_le_left
+  obtain ⟨a', ha'⟩ := RankFourTheoremC.exists_card_eq_pow_of_isElemAbelian hEC
+  obtain ⟨b', hb'⟩ := RankFourTheoremC.exists_card_eq_pow_of_isElemAbelian hrangeE
   have h1 : a' ≤ CFSG.Open.pRank p (M ⊓ centralizer (V : Set G)) :=
     CFSG.SectionRank.le_pRank hp.one_lt (inf_le_inf_right _ hEM) hEC ha'
   have h2 : b' ≤ CFSG.Open.pRank p (CFSG.Quasithin.autI hV M) :=
@@ -93,24 +84,6 @@ structure FFDatum {G : Type} [Group G] [Finite G] (p : ℕ) (M T : Subgroup G) :
   good_cT : 2 ≤ CFSG.Open.pRank p
     (M ⊓ normalizer ((T ⊓ centralizer (uCore M T : Set G) : Subgroup G) : Set G))
   strong : CFSG.RankThree.PartOne.IsStronglyPEmbedded p M
-
-omit [Finite G] in
-theorem omegaOneCenterIn_characteristic (T : Subgroup G) :
-    ((CFSG.RankThree.PartOne.omegaOneCenterIn T).subgroupOf T).Characteristic := by
-  rw [Subgroup.characteristic_iff_le_comap]
-  intro φ x hx
-  obtain ⟨-, hc, hsq⟩ := CFSG.RankThree.PartOne.Sec15Final.mem_omegaOneCenterIn_iff.mp
-    (Subgroup.mem_subgroupOf.mp hx)
-  refine Subgroup.mem_subgroupOf.mpr (CFSG.RankThree.PartOne.Sec15Final.mem_omegaOneCenterIn_iff.mpr
-    ⟨(φ x).2, fun k hk => ?_, ?_⟩)
-  · have h := hc (φ.symm ⟨k, hk⟩ : T) (φ.symm ⟨k, hk⟩).2
-    have h' : (⟨k, hk⟩ : T) * φ x = φ x * ⟨k, hk⟩ := by
-      have := congrArg φ (Subtype.ext h : (φ.symm ⟨k, hk⟩ : T) * x = x * φ.symm ⟨k, hk⟩)
-      simpa using this
-    exact congrArg Subtype.val h'
-  · have hx2 : x ^ 2 = 1 := Subtype.ext (by simpa using hsq)
-    have h2 : (φ x) ^ 2 = 1 := by rw [← map_pow, hx2, map_one]
-    simpa using congrArg Subtype.val h2
 
 namespace IsWitness
 

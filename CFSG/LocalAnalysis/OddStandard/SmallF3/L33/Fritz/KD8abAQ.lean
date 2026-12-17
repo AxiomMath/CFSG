@@ -1,6 +1,10 @@
 module
 
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.L33.Fritz.KD8abAP
+import CFSG.Mathlib.Algebra.Category.Grp.FiniteGrp
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.GroupTheory.GroupAction.Basic
 
 public noncomputable section
 
@@ -48,7 +52,7 @@ variable (P : D.PD)
 
 theorem S₁_le_R₂ : H.G.D₁.S₁ ≤ P.R₂ := le_sup_left
 
-theorem p_mem_R₂ : P.p ∈ P.R₂ := mem_sup_right (mem_zpowers _)
+theorem p_mem_R₂ : P.p ∈ P.R₂ := Subgroup.mem_sup_right (mem_zpowers _)
 
 theorem isPGroup_R₂ : IsPGroup 2 P.R₂ :=
   IsPGroup.to_sup_of_normal_left' H.G.D₁.isPGroup_S₁ (isPGroup_zpowers_of_pow P.hpow)
@@ -81,12 +85,12 @@ theorem p_sq_mem_S₁ : P.p * P.p ∈ H.G.D₁.S₁ := by
   have hle : H.G.D₁.S₁ ⊔ zpowers (P.p * P.p) ≤ P.R₂ :=
     sup_le P.S₁_le_R₂ (zpowers_le.mpr (mul_mem P.p_mem_R₂ P.p_mem_R₂))
   have hmax := H.S₁_max_K₁ _ (P.isPGroup_R₂.to_le hle) le_sup_left
-    (sup_le le_sup_right (zpowers_le.mpr (mem_sup_left hC)))
+    (sup_le le_sup_right (zpowers_le.mpr (Subgroup.mem_sup_left hC)))
   rw [← hmax]
-  exact mem_sup_right (mem_zpowers _)
+  exact Subgroup.mem_sup_right (mem_zpowers _)
 
 theorem mem_R₂ {g : X} (hg : g ∈ P.R₂) : g ∈ H.G.D₁.S₁ ∨ g * P.p⁻¹ ∈ H.G.D₁.S₁ :=
-  Sec7.mem_or_of_mem_sup_zpowers P.hN (by rw [pow_two]; exact P.p_sq_mem_S₁) hg
+  mem_or_of_mem_sup_zpowers P.hN (by rw [pow_two]; exact P.p_sq_mem_S₁) hg
 
 theorem mem_S₁_of_comm_t {g : X} (hg : g ∈ P.R₂) (hgt : g * t = t * g) :
     g ∈ H.G.D₁.S₁ := by
@@ -107,7 +111,7 @@ theorem mem_S₁_of_comm_t {g : X} (hg : g ∈ P.R₂) (hgt : g * t = t * g) :
 
 theorem R₂_le_normalizer_C : P.R₂ ≤ normalizer (centralizer (H.R : Set X) : Set X) := by
   refine sup_le H.S₁_le_normalizer_C (zpowers_le.mpr ?_)
-  refine mem_normalizer_of_conj_le fun c hc => conj_mem_centralizer (fun τ hτ => ?_) hc
+  refine od_mem_normalizer_of_conj_subset fun c hc => conj_mem_centralizer (fun τ hτ => ?_) hc
   obtain ⟨a, ha, rfl⟩ := H.mem_R_iff.mp hτ
   have h1 : P.p⁻¹ * H.ι a * P.p = H.ι (pAct D.e D.c₂ a) := by
     have h2 := P.p_conj_ι (pAct_T1 D.e D.c₂ D.hc₂ a)
@@ -132,12 +136,12 @@ theorem R₂_max_K₂ : ∀ Q : Subgroup X, IsPGroup 2 Q → P.R₂ ≤ Q → Q 
   obtain ⟨c, hc, r, hr, rfl⟩ := P.mem_K₂ (hQK hq)
   rcases P.mem_R₂ hr with h | h
   · have : c * r ∈ Q ⊓ H.K₁ :=
-      Subgroup.mem_inf.mpr ⟨hq, mul_mem (mem_sup_left hc) (mem_sup_right h)⟩
+      Subgroup.mem_inf.mpr ⟨hq, mul_mem (Subgroup.mem_sup_left hc) (Subgroup.mem_sup_right h)⟩
     rw [hQ₁] at this
     exact P.S₁_le_R₂ this
   · have hpQ : P.p ∈ Q := hle P.p_mem_R₂
     have : c * r * P.p⁻¹ ∈ Q ⊓ H.K₁ := Subgroup.mem_inf.mpr ⟨mul_mem hq (inv_mem hpQ), by
-      rw [mul_assoc]; exact mul_mem (mem_sup_left hc) (mem_sup_right h)⟩
+      rw [mul_assoc]; exact mul_mem (Subgroup.mem_sup_left hc) (Subgroup.mem_sup_right h)⟩
     rw [hQ₁] at this
     have := mul_mem (P.S₁_le_R₂ this) P.p_mem_R₂
     rwa [inv_mul_cancel_right] at this
@@ -147,7 +151,7 @@ theorem p_inv_mul_g₁ : P.p⁻¹ * D.g₁ ∈ centralizer (H.R : Set X) :=
 
 theorem g₁_mem_K₂ : D.g₁ ∈ P.K₂ := by
   rw [show D.g₁ = P.p * (P.p⁻¹ * D.g₁) by group]
-  exact mul_mem (mem_sup_right P.p_mem_R₂) (mem_sup_left P.p_inv_mul_g₁)
+  exact mul_mem (Subgroup.mem_sup_right P.p_mem_R₂) (Subgroup.mem_sup_left P.p_inv_mul_g₁)
 
 theorem d₀_conj_R {τ : X} (hτ : τ ∈ H.R) : D.d₀ * τ * D.d₀⁻¹ ∈ H.R := by
   obtain ⟨a, ha, rfl⟩ := H.mem_R_iff.mp hτ
@@ -165,7 +169,7 @@ theorem conj_R₂_le_K₂ : P.R₂.map (MulAut.conj D.d₀).toMonoidHom ≤ P.K�
     simp only [MonoidHom.coe_comp, Function.comp_apply, MulEquiv.coe_toMonoidHom,
       MulAut.conj_apply]
     have hT : ∀ a : MA, MA.inT1 a = true → D.d₀ * H.ι a * D.d₀⁻¹ ∈ P.K₂ := fun a ha => by
-      rw [← D.conj a ha]; exact mem_sup_right (P.S₁_le_R₂ (H.ι_mem_S₁ _))
+      rw [← D.conj a ha]; exact Subgroup.mem_sup_right (P.S₁_le_R₂ (H.ι_mem_S₁ _))
     simp only [MA.gens, List.mem_cons, List.not_mem_nil, or_false] at hg
     rcases hg with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl
     · exact P.g₁_mem_K₂
@@ -189,7 +193,7 @@ theorem conj_R₂_le_K₂ : P.R₂.map (MulAut.conj D.d₀).toMonoidHom ≤ P.K�
         _ = D.d₀ * (D.g₁ * (D.d₀⁻¹ * τ * D.d₀) * D.g₁⁻¹) * D.d₀⁻¹ := by rw [h1]
         _ = D.d₀ * D.g₁ * D.d₀⁻¹ * τ * (D.d₀ * D.g₁ * D.d₀⁻¹)⁻¹ := by group
     rw [show D.d₀ * P.p * D.d₀⁻¹ = s₀ * (s₀⁻¹ * (D.d₀ * P.p * D.d₀⁻¹)) by group]
-    exact mul_mem (mem_sup_right (P.S₁_le_R₂ hs₀S)) (mem_sup_left hC)
+    exact mul_mem (Subgroup.mem_sup_right (P.S₁_le_R₂ hs₀S)) (Subgroup.mem_sup_left hC)
 
 theorem conj_inv_of_conj {g : X} (hg : ∀ τ ∈ H.R, g * τ * g⁻¹ = D.d₀ * τ * D.d₀⁻¹) {τ : X}
     (hτ : τ ∈ H.R) : g⁻¹ * τ * g = D.d₀⁻¹ * τ * D.d₀ := by
@@ -217,7 +221,7 @@ theorem exists_d₃ : ∃ d₃ g : X, d₃ ∈ normalizer (P.R₂ : Set X) ∧
   have hι : H.ι (tE D.e ^ j) ∈ P.R₂ := P.S₁_le_R₂ (H.ι_mem_S₁ _)
   have hιN : H.ι (tE D.e ^ j) ∈ normalizer (P.R₂ : Set X) := le_normalizer hι
   refine ⟨(H.ι (tE D.e ^ j))⁻¹ * g, g, mul_mem (inv_mem hιN) hgN, hgN, ⟨a, hpow⟩,
-    mul_mem (inv_mem (mem_sup_left hι)) (mem_sup_right (mem_zpowers g)), fun τ hτ => ?_⟩
+    mul_mem (inv_mem (Subgroup.mem_sup_left hι)) (Subgroup.mem_sup_right (mem_zpowers g)), fun τ hτ => ?_⟩
   have h1 := (conj_pow_eq_of_conj_eq hT hcR (2 * j + 1) τ hτ).1
   rw [show (H.ι (tE D.e ^ j))⁻¹ * g * τ * ((H.ι (tE D.e ^ j))⁻¹ * g)⁻¹ =
     (H.ι (tE D.e ^ j))⁻¹ * (g * τ * g⁻¹) * H.ι (tE D.e ^ j) by group, h1, hdm]
@@ -245,7 +249,7 @@ theorem nonempty_TD_of {d : X} (hdN : d ∈ normalizer (P.R₂ : Set X))
     Nonempty H.TD := by
   refine ⟨⟨D.e, D.c₂, D.hc₂, d, hsq, fun a ha => by rw [D.conj a ha, hd _ (H.ι_mem_R ha)], ?_⟩⟩
   have hR₂ : d * H.ι MA.w₂ * d⁻¹ ∈ P.R₂ :=
-    Sec7.conj_mem_of_mem_normalizer hdN (P.S₁_le_R₂ (H.ι_mem_S₁ _))
+    conj_mem_of_normalizer hdN (P.S₁_le_R₂ (H.ι_mem_S₁ _))
   have hact : ∀ τ ∈ H.R, (d * H.ι MA.w₂ * d⁻¹) * τ * (d * H.ι MA.w₂ * d⁻¹)⁻¹ =
       P.p * τ * P.p⁻¹ := by
     intro τ hτ
@@ -288,10 +292,10 @@ theorem nonempty_TD : Nonempty H.TD := by
     have hle : P.R₂ ⊔ zpowers (d₃ * d₃) ≤ P.K₂ := by
       refine sup_le le_sup_right (zpowers_le.mpr ?_)
       rw [show d₃ * d₃ = H.ι (tE D.e) * ((H.ι (tE D.e))⁻¹ * (d₃ * d₃)) by group]
-      exact mul_mem (mem_sup_right hιR₂) (mem_sup_left hc₀)
+      exact mul_mem (Subgroup.mem_sup_right hιR₂) (Subgroup.mem_sup_left hc₀)
     have hmax := P.R₂_max_K₂ _
       (hQ.to_le (sup_le le_sup_left (zpowers_le.mpr (mul_mem hd₃g hd₃g)))) le_sup_left hle
-    rw [← hmax]; exact mem_sup_right (mem_zpowers _)
+    rw [← hmax]; exact Subgroup.mem_sup_right (mem_zpowers _)
   have ht : t ∈ H.R := by
     have h1 := H.ι_mem_R (a := MA.t) (by decide +kernel)
     rwa [H.ι_t] at h1

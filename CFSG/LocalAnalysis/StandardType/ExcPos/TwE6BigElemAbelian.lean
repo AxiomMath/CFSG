@@ -215,7 +215,7 @@ theorem exists_big_elemAbelian_of_model {f : ℕ} {k K : Type} [Field k] [Field 
       ⟨r, by rw [← hr]⟩
   set Esu : Subgroup (ModGL TwistTag.E6.tag K) := Subgroup.zpowers x' ⊔ R with hEsu
   have hEsu_el : IsElemAbelian 3 Esu := by
-    refine (isElemAbelian_zpowers hx'3).sup_of_commute hRel ?_
+    refine (Quasithin.isElemAbelian_zpowers_of_pow_eq_one hx'3).sup_of_commute hRel ?_
     intro a ha b hb
     obtain ⟨i, rfl⟩ := Subgroup.mem_zpowers_iff.mp ha
     exact (Commute.zpow_left (hxb b (hRsu hb)) i).eq

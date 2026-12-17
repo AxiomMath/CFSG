@@ -8,6 +8,7 @@ import CFSG.GroupTheory.PerfectResidualNodes
 import CFSG.RankThree.PartTwo.Sec5.Tools
 import CFSG.LocalAnalysis.RankThreeEvenClassification.InvariantSylow
 import CFSG.LocalAnalysis.RankThreeEvenClassification.InvariantSylowContainment
+import CFSG.Mathlib.GroupTheory.Sylow
 
 public section
 
@@ -48,27 +49,6 @@ theorem le_sylow_sup_of_forall_pow_mem [Finite G] {p : ℕ} [Fact p.Prime] {Y N 
   rw [hy']
   exact Subgroup.mul_mem_sup ⟨r, hr, rfl⟩ (Subgroup.mem_subgroupOf.mp hrn)
 
-theorem exists_le_conj_sylow [Finite G] {p : ℕ} [Fact p.Prime] {Y Q : Subgroup G}
-    (P : Sylow p Y) (hQY : Q ≤ Y) (hQ : IsPGroup p Q) :
-    ∃ y ∈ Y, Q ≤ ((P : Subgroup Y).map Y.subtype).map (MulAut.conj y).toMonoidHom := by
-  have hT : IsPGroup p (Q.subgroupOf Y) := hQ.comap_of_injective Y.subtype Y.subtype_injective
-  obtain ⟨R, hTR⟩ := IsPGroup.exists_le_sylow hT
-  obtain ⟨y, hy⟩ := MulAction.exists_smul_eq Y P R
-  have hR : ((R : Subgroup Y).map Y.subtype) =
-      ((P : Subgroup Y).map Y.subtype).map (MulAut.conj (y : G)).toMonoidHom := by
-    rw [← hy, Sylow.coe_subgroup_smul]
-    ext z
-    simp only [Subgroup.mem_map, Subgroup.mem_smul_pointwise_iff_exists]
-    constructor
-    · rintro ⟨w, ⟨b, hb, rfl⟩, rfl⟩
-      exact ⟨b, ⟨b, hb, rfl⟩, by simp [MulAut.smul_def, MulAut.conj_apply]⟩
-    · rintro ⟨_, ⟨b, hb, rfl⟩, rfl⟩
-      exact ⟨_, ⟨b, hb, rfl⟩, by simp [MulAut.smul_def, MulAut.conj_apply]⟩
-  refine ⟨y, y.2, ?_⟩
-  rw [← hR]
-  intro z hz
-  exact ⟨⟨z, hQY hz⟩, hTR (Subgroup.mem_subgroupOf.mpr hz), rfl⟩
-
 theorem exists_invariant_two_subgroup_not_le_theta [Finite G] {L E V : Subgroup G}
     (hE3 : IsPGroup 3 E) (hEL : E ≤ Subgroup.normalizer (L : Set G)) (hV2 : IsPGroup 2 V)
     (hEV : E ≤ Subgroup.normalizer (V : Set G)) (hVL : V ≤ Subgroup.normalizer (L : Set G))
@@ -103,7 +83,7 @@ theorem exists_invariant_two_subgroup_not_le_theta [Finite G] {L E V : Subgroup 
   set W := RG ⊔ θL with hW
   have hWL : W ≤ L := sup_le (hRGY.trans hYL) (theta_le L)
   have hRGW : RG ≤ Subgroup.normalizer (W : Set G) := by
-    apply le_normalizer_sup_of_conj
+    apply LocalAnalysis.RankThreeTheoremC.TenThirteen.le_normalizer_sup
     · intro r hr x hx
       exact Subgroup.mem_sup_left ((Subgroup.mem_normalizer_iff.mp (Subgroup.le_normalizer hr) x).mp
         hx)
@@ -111,7 +91,7 @@ theorem exists_invariant_two_subgroup_not_le_theta [Finite G] {L E V : Subgroup 
       exact Subgroup.mem_sup_right ((Subgroup.mem_normalizer_iff.mp
         (le_normalizer_theta L (hYL (hRGY hr))) x).mp hx)
   have hZW : Z ≤ Subgroup.normalizer (W : Set G) := by
-    apply le_normalizer_sup_of_conj
+    apply LocalAnalysis.RankThreeTheoremC.TenThirteen.le_normalizer_sup
     · intro z hz x hx
       have hxL : x ∈ L := hYL (hRGY hx)
       have h1 := (mem_thetaQuotCentralizer_iff.mp hz.1).2 x hxL
@@ -124,14 +104,14 @@ theorem exists_invariant_two_subgroup_not_le_theta [Finite G] {L E V : Subgroup 
   have hEC : E ≤ Subgroup.normalizer (C : Set G) := hEL.trans hCN
   have hEY : E ≤ Subgroup.normalizer (Y : Set G) := by
     have h1 : E ≤ Subgroup.normalizer ((V ⊔ C : Subgroup G) : Set G) := by
-      apply le_normalizer_sup_of_conj
+      apply LocalAnalysis.RankThreeTheoremC.TenThirteen.le_normalizer_sup
       · intro e he x hx
         exact Subgroup.mem_sup_left ((Subgroup.mem_normalizer_iff.mp (hEV he) x).mp hx)
       · intro e he x hx
         exact Subgroup.mem_sup_right ((Subgroup.mem_normalizer_iff.mp (hEC he) x).mp hx)
     exact (le_inf h1 hEL).trans Subgroup.inf_normalizer_le_normalizer_inf
   have hEW : E ≤ Subgroup.normalizer (W : Set G) := by
-    apply le_normalizer_sup_of_conj
+    apply LocalAnalysis.RankThreeTheoremC.TenThirteen.le_normalizer_sup
     · intro e he x hx
       set Re := RG.map (MulAut.conj e).toMonoidHom
       have hReY : Re ≤ Y := by
@@ -148,7 +128,7 @@ theorem exists_invariant_two_subgroup_not_le_theta [Finite G] {L E V : Subgroup 
     · intro e he x hx
       exact Subgroup.mem_sup_right ((Subgroup.mem_normalizer_iff.mp (hθN (hEL he)) x).mp hx)
   have hW3 : ¬ 3 ∣ Nat.card W := not_dvd_card_sup_of_isPGroup Nat.prime_three (by norm_num) hRG2
-    ((hRGY.trans hYL).trans (le_normalizer_theta L)) (theta_solvable_and_not_dvd L).2
+    ((hRGY.trans hYL).trans (le_normalizer_theta L)) (Item422Proof.inSubgroup_theta_solvable_coprime L).2
   obtain ⟨Q, hEQ⟩ :=
     CFSG.RankThreeEvenClassification.Helpers.exists_normalized_sylow_in_prime_complement_subgroup
       3 Nat.prime_three E W hE3 hW3 hEW 2 Nat.prime_two
@@ -199,16 +179,16 @@ theorem inf_thetaQuotCentralizer_le_of_invariant [Finite G] (he : CFSG.Assembly.
   set F := E ⊔ (A ⊓ C) with hF
   have hFA : F ≤ A := sup_le hEA inf_le_left
   have hFab : CFSG.Assembly.IsElemAbelian 3 F := Sec5.isElemAbelian_of_le hA hFA
-  have hF3 : IsPGroup 3 F := Sec5.isPGroup_of_isElemAbelian hFab
+  have hF3 : IsPGroup 3 F := LocalAnalysis.GLTheoremB.isPGroup_of_isElemAbelian' hFab
   set M := U ⊔ θL with hM
   have hFM : F ≤ Subgroup.normalizer (M : Set G) := by
     apply sup_le
-    · apply le_normalizer_sup_of_conj
+    · apply LocalAnalysis.RankThreeTheoremC.TenThirteen.le_normalizer_sup
       · intro e he x hx
         exact Subgroup.mem_sup_left ((Subgroup.mem_normalizer_iff.mp (hEU he) x).mp hx)
       · intro e he x hx
         exact Subgroup.mem_sup_right ((Subgroup.mem_normalizer_iff.mp (hθN (hEL he)) x).mp hx)
-    · apply le_normalizer_sup_of_conj
+    · apply LocalAnalysis.RankThreeTheoremC.TenThirteen.le_normalizer_sup
       · intro d hd x hx
         have h1 := (mem_thetaQuotCentralizer_iff.mp hd.2).2 x (hUL hx)
         rw [show d * x * d⁻¹ = x * (x⁻¹ * (d * x * d⁻¹)) by group]
@@ -217,7 +197,7 @@ theorem inf_thetaQuotCentralizer_le_of_invariant [Finite G] (he : CFSG.Assembly.
         exact Subgroup.mem_sup_right ((Subgroup.mem_normalizer_iff.mp
           (hθN (thetaQuotCentralizer_le_normalizer L hd.2)) x).mp hx)
   have hM3 : ¬ 3 ∣ Nat.card M := not_dvd_card_sup_of_isPGroup Nat.prime_three (by norm_num) hU2
-    (hUL.trans (le_normalizer_theta L)) (theta_solvable_and_not_dvd L).2
+    (hUL.trans (le_normalizer_theta L)) (Item422Proof.inSubgroup_theta_solvable_coprime L).2
   obtain ⟨R, hFR⟩ :=
     CFSG.RankThreeEvenClassification.Helpers.exists_normalized_sylow_in_prime_complement_subgroup
       3 Nat.prime_three F M hF3 hM3 hFM 2 Nat.prime_two
@@ -348,11 +328,6 @@ theorem commutator_eq_bot_of_mem_partTwoS [Finite G] {A : Subgroup G} (hA : A �
   exact Subgroup.eq_bot_of_card_eq _ hk
 
 
-theorem isPerfect_inSubgroup_perfectResidual [Finite G] (X : Subgroup G) :
-    Group.IsPerfect (inSubgroup perfectResidual X) := by
-  obtain ⟨-, -, hperf, -⟩ := perfect_residual_characterization (G := X)
-  exact Group.IsPerfect.map X.subtype
-
 theorem theta_ne_of_mem_thetaComponentsAt [Finite G] {c : G} {L : Subgroup G}
     (hL : L ∈ thetaComponentsAt 3 c) : inSubgroup (aschbacherSolvableCore 3) L ≠ L := by
   intro h
@@ -417,7 +392,7 @@ theorem mem_lStar_of_inf_le_zpowers [Finite G] {A L : Subgroup G} {c : G}
     rw [hJbot, bot_sup_eq] at h1
     exact theta_ne_of_mem_thetaComponentsAt hL h1.symm
   have hJp : Group.IsPerfect (J.subgroupOf H) := by
-    have := isPerfect_inSubgroup_perfectResidual (L ⊓ K)
+    have := PartOne.EmbeddingFixedResidual.isPerfect_inSubgroup_perfectResidual (L ⊓ K)
     exact Group.IsPerfect.ofSurjective (f := (Subgroup.subgroupOfEquivOfLe hJH).symm.toMonoidHom)
       (MulEquiv.surjective _)
   have heq : L.subgroupOf H = K.subgroupOf H :=
@@ -431,3 +406,48 @@ theorem mem_lStar_of_inf_le_zpowers [Finite G] {A L : Subgroup G} {c : G}
     ⟨c, hcA, hc1, hL⟩)
 
 end CFSG.RankThree.PartTwo.Sec6
+
+end
+
+namespace CFSG.RankThree.PartTwo.Sec11
+open CFSG
+open CFSG.RankThree
+open CFSG.RankThree.LocalRank
+open CFSG.RankThree.PartTwo
+variable {G : Type} [Group G] [Finite G]
+
+public theorem _root_.CFSG.RankThree.PartTwo.Sec6.mem_thetaQuotCentralizer_of_mem_thetaComponentsAt {c : G} {L : Subgroup G} (hL : L ∈ thetaComponentsAt 3 c) :
+    c ∈ Sec4.thetaQuotCentralizer L := by
+  have hLc := Sec6.le_centralizer_of_mem_thetaComponentsAt hL
+  have hcN : c ∈ Subgroup.normalizer (L : Set G) := Subgroup.centralizer_le_normalizer _
+    (Subgroup.mem_centralizer_iff.mpr fun y hy =>
+      Subgroup.mem_centralizer_singleton_iff.mp (hLc hy))
+  refine Sec6.mem_thetaQuotCentralizer_iff.mpr ⟨hcN, fun l hl => ?_⟩
+  rw [← Subgroup.mem_centralizer_singleton_iff.mp (hLc hl), mul_inv_cancel_right,
+    inv_mul_cancel]
+  exact Subgroup.one_mem _
+
+end CFSG.RankThree.PartTwo.Sec11
+
+namespace CFSG.RankThree.PartTwo.Sec21.Item233Res3Proof
+open CFSG
+open CFSG.RankThree
+open CFSG.RankThree.LocalRank
+open CFSG.RankThree.PartTwo
+open Matrix
+open CFSG.Assembly (IsElemAbelian)
+open CFSG.Assembly.RankThreeEven (projSL projSU projSp)
+variable {G : Type} [Group G]
+
+public theorem mem_of_commute_of_max [Finite G] {A : Subgroup G} (hAe : IsElemAbelian 3 A)
+    (hAmax : ∀ B : Subgroup G, IsElemAbelian 3 B → A ≤ B → B = A) {x : G} (hx : x ^ 3 = 1)
+    (hxA : ∀ a ∈ A, a * x = x * a) : x ∈ A := by
+  have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
+  by_contra hxn
+  have h := (Sec5.isElemAbelian_sup_zpowers hAe hxn hx hxA).1
+  have heq := hAmax _ h le_sup_left
+  have hmem : x ∈ A ⊔ Subgroup.zpowers x := Subgroup.mem_sup_right (Subgroup.mem_zpowers x)
+  rw [heq] at hmem
+  exact hxn hmem
+
+end CFSG.RankThree.PartTwo.Sec21.Item233Res3Proof

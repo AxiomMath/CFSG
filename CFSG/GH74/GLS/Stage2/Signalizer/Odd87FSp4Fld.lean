@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentClassification.CatFactsSp4FixQS
+import CFSG.Mathlib.Algebra.Star.Rat
 
 public noncomputable section
 
@@ -14,17 +15,6 @@ open CFSG.ComponentClassification.CatalogueBHigherLinearField (glFieldEquiv)
 
 section Quadratic
 
-theorem ringEquiv_apply_apply_of_sq_eq_one {F : Type} [Field F] (σ : F ≃+* F) (hσ2 : σ ^ 2 = 1)
-    (x : F) : σ (σ x) = x := by
-  have := congrArg (fun f : F ≃+* F => f x) hσ2
-  simpa [pow_two] using this
-
-theorem exists_apply_ne_of_ne_one {F : Type} [Field F] (σ : F ≃+* F) (hσ1 : σ ≠ 1) :
-    ∃ x : F, σ x ≠ x := by
-  by_contra h
-  push Not at h
-  exact hσ1 (RingEquiv.ext fun x => h x)
-
 theorem hilbert90_of_sq_eq_one {F : Type} [Field F] (σ : F ≃+* F) (hσ1 : σ ≠ 1) (hσ2 : σ ^ 2 = 1)
     {ν : F} (hν0 : ν ≠ 0) (hν : ν * σ ν = 1) : ∃ l : F, l ≠ 0 ∧ σ l = ν * l := by
   have hσσ := ringEquiv_apply_apply_of_sq_eq_one σ hσ2
@@ -35,7 +25,7 @@ theorem hilbert90_of_sq_eq_one {F : Type} [Field F] (σ : F ≃+* F) (hσ1 : σ 
     field_simp
     ring
   by_cases h1 : (1 : F) + ν⁻¹ * σ 1 = 0
-  · obtain ⟨e, he⟩ := exists_apply_ne_of_ne_one σ hσ1
+  · obtain ⟨e, he⟩ := exists_ne_of_ne_one σ hσ1
     have hν1 : ν⁻¹ = -1 := by
       rw [map_one, mul_one] at h1
       exact eq_neg_of_add_eq_zero_right h1
@@ -125,15 +115,6 @@ end Quadratic
 section Transvection
 
 variable {F : Type} [Field F]
-
-theorem symplectic_of_ωJ_mulVec {M : Matrix (Fin 2 ⊕ Fin 2) (Fin 2 ⊕ Fin 2) F}
-    (h : ∀ x y, ωJ F (M *ᵥ x) (M *ᵥ y) = ωJ F x y) : Mᵀ * formJ 2 F * M = formJ 2 F := by
-  apply Matrix.toBilin'.injective
-  rw [← Matrix.toBilin'_comp]
-  apply LinearMap.ext₂
-  intro x y
-  have := h x y
-  simpa [ωJ] using this
 
 theorem ωJ_mulVec_of_similitude {a : Matrix (Fin 2 ⊕ Fin 2) (Fin 2 ⊕ Fin 2) F} {μ : F}
     (ha : aᵀ * formJ 2 F * a = μ • formJ 2 F) (x y : Fin 2 ⊕ Fin 2 → F) :
@@ -231,7 +212,7 @@ theorem symTransvSp_mem_fixOf (A : gsp 2 F) (σ : F ≃+* F) {ρ l : F} (hρ : �
     apply Matrix.toLin'.injective
     apply LinearMap.ext
     intro y
-    simpa [Matrix.toLin'_mul, Matrix.toLin'_apply] using hkey y
+    simpa [Matrix.toLin'_apply', Matrix.mulVecLin_mul, Matrix.mulVecLin_apply] using hkey y
   rw [mem_fixOf]
   apply sp_ext
   change ((A : GL (Fin 2 ⊕ Fin 2) F) * ((fieldSp 2 F σ (symTransvSp l v) : StatedSp 2 F) : GL _ F) *
@@ -315,7 +296,7 @@ theorem exists_eigen_data {F : Type} [Field F] [Finite F] (A : gsp 2 F) (σ : F 
   have hl' : σ l * ρ ^ 2 = μ * l := by
     rw [hl]
     field_simp
-  obtain ⟨ε₀, hε⟩ := exists_apply_ne_of_ne_one σ hσ1
+  obtain ⟨ε₀, hε⟩ := exists_ne_of_ne_one σ hσ1
   have hσρinv : σ ρ⁻¹ * (d : F) = ρ := by
     rw [map_inv₀, ← hρ]
     field_simp
@@ -445,7 +426,7 @@ theorem field_centralizer_scalar {F : Type} [Field F] [Finite F] (hodd : ringCha
     apply Matrix.toLin'.injective
     apply LinearMap.ext
     intro y
-    simp [Matrix.toLin'_apply, hXy y]
+    simp [Matrix.toLin'_apply', hXy y]
   have hsq : c₀ * c₀ = 1 := by
     have h := symplectic_of_mem x
     rw [← hX, hXmat] at h

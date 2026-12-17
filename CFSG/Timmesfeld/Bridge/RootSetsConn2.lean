@@ -3,6 +3,7 @@ module
 public import CFSG.Timmesfeld.Bridge.RootSetsConn1
 public import CFSG.Timmesfeld.Bridge.Asc72Basic
 public import CFSG.Timmesfeld.Bridge.RootSetsQuot
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
 
 public section
 
@@ -11,19 +12,6 @@ namespace CFSG.Timmesfeld.Bridge
 open CFSG.Timmesfeld CFSG.Timmesfeld.Connectivity
 
 variable {G : Type} [Group G] {D : Set G}
-
-theorem mem_normalizer_of_conj_mem [Finite G] {H : Subgroup G} {g : G}
-    (h : ∀ x ∈ H, g * x * g⁻¹ ∈ H) : g ∈ Subgroup.normalizer (H : Set G) := by
-  apply RootSubgroup.mem_normalizer_of_map_eq
-  apply le_antisymm
-  · rintro _ ⟨x, hx, rfl⟩
-    exact h x hx
-  · have hle : H.map (MulAut.conj g).toMonoidHom ≤ H := by
-      rintro _ ⟨x, hx, rfl⟩
-      exact h x hx
-    have hcard : Nat.card (H.map (MulAut.conj g).toMonoidHom) = Nat.card H :=
-      Subgroup.card_map_of_injective (MulAut.conj g).injective
-    exact (Subgroup.eq_of_le_of_card_ge hle hcard.ge).ge
 
 theorem exists_mem_normalizer_of_closure_ne [Finite G] {p : ℕ} [Fact p.Prime] {P : Subgroup G}
     (hP : IsPGroup p P) {S : Set G} (hSn : ∀ g ∈ P, ∀ s ∈ S, g * s * g⁻¹ ∈ S)
@@ -92,7 +80,7 @@ theorem exists_mem_normalizer_of_closure_ne [Finite G] {p : ℕ} [Fact p.Prime] 
     exact hM'neU (le_antisymm hM'U (hUV.trans hVM'))
   have hnorm : ∀ g ∈ U, g ∈ Subgroup.normalizer (H : Set G) := by
     intro g hg
-    apply mem_normalizer_of_conj_mem
+    apply mem_normalizer_of_forall_conj_mem
     intro h hh
     rw [← hVH] at hh ⊢
     rw [hV] at hh ⊢

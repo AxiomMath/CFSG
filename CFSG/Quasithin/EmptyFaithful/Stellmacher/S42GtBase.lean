@@ -41,13 +41,13 @@ theorem vβ (hs : Sit H M S α a₂ a₃ β) : vtype β = true := by
   · rfl
 
 theorem swap₁₂ (hs : Sit H M S α a₂ a₃ β) : Sit H M S a₂ α a₃ β := by
-  have hv₂ : vtype a₂ = false := vtype_false_of_nbr hs.vβ hs.tri.hb
+  have hv₂ : vtype a₂ = false := Kleidman.F204.vtype_nbr_false hs.vβ hs.tri.hb
   have hv := hs.vα.trans hv₂.symm
   exact ⟨hs.amalg, hs.h28, hs.b1, (hs.tri.hb : (graph (H ⊔ M) H M).Adj β a₂).symm, hv₂,
     (bAt_eq_of_vtype_eq hv.symm).trans hs.bα, hs.hz, hs.tri.swap₁₂⟩
 
 theorem vtype₂ (hs : Sit H M S α a₂ a₃ β) : vtype a₂ = false :=
-  vtype_false_of_nbr hs.vβ hs.tri.hb
+  Kleidman.F204.vtype_nbr_false hs.vβ hs.tri.hb
 
 theorem sup_Qv (hs : Sit H M S α a₂ a₃ β) : Qv α ⊔ Qv β = stab α ⊓ stab β :=
   hs.h28 hs.b1 α β hs.adj hs.bα
@@ -77,8 +77,8 @@ theorem R_eq₁ (hs : Sit H M S α a₂ a₃ β) : Zv α ⊓ Zv a₂ = Zv α ⊓
     rw [Subgroup.mem_centralizer_iff]
     intro x hx
     exact (Subgroup.mem_centralizer_iff.mp (Zv_le_centerOf_Qv hs.amalg α hx.1).2 q hqα).symm
-  have h1 := conjSub_eq_of_mem_normalizer hnorm
-  rw [conjSub_inf, conjSub_eq_of_mem_normalizer (stab_le_normalizer_Zv hs.amalg α hqa), e2] at h1
+  have h1 := SzVB.OddAux.conjSub_eq_of_mem_normalizer' hnorm
+  rw [conjSub_inf, SzVB.OddAux.conjSub_eq_of_mem_normalizer' (stab_le_normalizer_Zv hs.amalg α hqa), e2] at h1
   exact h1.symm
 
 theorem R_eq₂ (hs : Sit H M S α a₂ a₃ β) : Zv α ⊓ Zv a₂ = Zv a₂ ⊓ Zv a₃ := by
@@ -108,8 +108,8 @@ theorem R_normal (hs : Sit H M S α a₂ a₃ β) :
     have e2 := (Zv_smul (⟨g, hgH⟩ : ↥(H ⊔ M)) a₂).symm
     rw [conjSub_inf]
     refine Eq.trans (congrArg₂ (· ⊓ ·) e1 e2) ?_
-    exact hs.inf_eq_R (smul_mem_nbrs_of_mem_stab hg hs.n₁)
-      (smul_mem_nbrs_of_mem_stab hg hs.tri.hb)
+    exact hs.inf_eq_R (smul_mem_nbrs hg hs.n₁)
+      (smul_mem_nbrs hg hs.tri.hb)
       (fun h => hs.tri.hab (MulAction.injective (⟨g, hgH⟩ : ↥(H ⊔ M)) h))
   rw [Subgroup.mem_normalizer_iff]
   intro y

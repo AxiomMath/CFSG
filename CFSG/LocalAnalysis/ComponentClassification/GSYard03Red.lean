@@ -15,14 +15,6 @@ section Core
 
 variable {K₁ Q : Type} [Group K₁] [Group Q]
 
-private theorem isKleinFour_map_inj {X Y : Type} [Group X] [Group Y] {f : X →* Y}
-    (hf : Function.Injective f) {E : Subgroup X} (hE : IsKleinFour E) :
-    IsKleinFour (E.map f) := by
-  refine FooteLit.isKleinFour_of_card_eq_four ?_ fun x hx => ?_
-  · rw [Subgroup.card_map_of_injective hf, hE.card_four]
-  · obtain ⟨v, hv, rfl⟩ := hx
-    rw [← map_pow, FooteLit.sq_eq_one_of_isKleinFour hE hv, map_one]
-
 private noncomputable abbrev indHom (φ : K₁ →* Q) (N₁ : Subgroup K₁) [N₁.Normal]
     (Ō : Subgroup Q) [Ō.Normal] (hker : ∀ k, φ k ∈ Ō ↔ k ∈ N₁) : K₁ ⧸ N₁ →* Q ⧸ Ō :=
   QuotientGroup.map N₁ Ō φ fun k hk => (hker k).mpr hk
@@ -100,7 +92,7 @@ theorem not_isTwoDisconnected_of_central_quot [Finite Q] (hJ : CentralInvolution
         simp only [map_mul]
         exact h
       obtain ⟨A₀, hA₀, hA₀c⟩ := hF1 x₀ hx₀
-      refine ⟨A₀.map ι, isKleinFour_map_inj hι hA₀, Subgroup.map_le_range ι A₀, ?_⟩
+      refine ⟨A₀.map ι, k2_isKleinFour_map_inj hι hA₀, Subgroup.map_le_range ι A₀, ?_⟩
       rintro _ ⟨a, ha, rfl⟩
       rw [mem_centralizer_iff]
       rintro _ rfl
@@ -148,7 +140,7 @@ theorem not_isTwoDisconnected_of_leaves_Qprime (hJ : CentralInvolutionJoin)
   have hQM : Q ≤ oddTwoCoreIn N ⊔ twoLayerIn N := inf_le_left
   have : ((oddCoreIn K).subgroupOf Q).Normal :=
     normal_subgroupOf_oddCoreIn (le_normalizer_of_le_sup hK.1 hQM)
-  obtain ⟨τ, hτ, hτ2⟩ := exists_orderOf_eq_two_mem_center
+  obtain ⟨τ, hτ, hτ2⟩ := GH74.Uniqueness.SU.K.R6.exists_central_involution
     (CFSG.pPrimeCore_quotient_pPrimeCore_eq_bot (G := ↥K) 2) hZ
   have h3top : 3 ≤ CFSG.Open.pRank 2 (⊤ : Subgroup ↥K) := by
     rw [← SectionRank.pRank_eq_open_pRank_top, pRank_coe_eq]

@@ -3,6 +3,12 @@ module
 public import CFSG.LocalAnalysis.AGLEmbedding.ToralCensusHub
 public import CFSG.LocalAnalysis.AGLEmbedding.BlockToralCensusDefs
 public import CFSG.LocalAnalysis.AGLEmbedding.BlockFactReductionsIICenter
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
+import CFSG.Mathlib.Algebra.Ring.Parity
+import CFSG.Mathlib.Data.Nat.Prime.Defs
+import CFSG.Adapters.LinearCatalogStated
+import CFSG.Shared.Mathlib.Algebra.Group.Nat.Defs_2
 
 public section
 
@@ -12,11 +18,6 @@ open CFSG.Blueprint.Multiplier (genericOrders exceptionalOrders)
 open CFSG.Assembly.LowTwoRank
 
 namespace ToralCensus
-
-theorem card_multiplicative_zmod_prod (a b : ℕ) :
-    Nat.card (Multiplicative (ZMod a) × Multiplicative (ZMod b)) = a * b := by
-  rw [Nat.card_prod, Nat.card_congr Multiplicative.toAdd, Nat.card_congr Multiplicative.toAdd,
-    Nat.card_zmod, Nat.card_zmod]
 
 theorem card_center_dvd_multiplierOrders (hGA : CFSG.Open.GriessAllModelsStatement)
     {A X : Type} [Group A] [Group X] [Finite A] [Group.IsPerfect A]
@@ -46,32 +47,20 @@ theorem prime_dvd_genericOrders_fst (hGA : CFSG.Open.GriessAllModelsStatement) {
   · have h16 : ℓ ∣ 2 ^ 4 := h2.trans (exceptionalOrders_mul_dvd_sixteen_of_two t n f)
     exact absurd ((Nat.prime_dvd_prime_iff_eq hℓ Nat.prime_two).1 (hℓ.dvd_of_dvd_pow h16)) hℓ2
 
-theorem odd_two_pow_pred {f : ℕ} (hf : 1 ≤ f) : Odd (2 ^ f - 1) := by
-  have h2 : 2 ≤ 2 ^ f := Nat.le_self_pow (by omega) 2
-  obtain ⟨k, hk⟩ : Even (2 ^ f) := (Nat.even_pow' (by omega)).2 even_two
-  exact ⟨k - 1, by omega⟩
-
-theorem gcd_four_eq_one_of_odd {m : ℕ} (hm : Odd m) : Nat.gcd 4 m = 1 := by
-  have h : Nat.Coprime (2 ^ 2) m := Nat.Coprime.pow_left 2 (Nat.coprime_two_left.2 hm)
-  simpa using h
-
 theorem genericOrders_fst_eq_one_of_two {t : StatedLieTag} {n f : ℕ} (hf : 1 ≤ f)
     (ht : t = .PSp ∨ t = .POmegaPlus ∨ (t = .POmegaMinus ∧ 1 ≤ n) ∨ t = .G2) :
     (genericOrders t n 2 f).1 = 1 := by
   have hq : Even (2 ^ f) := (Nat.even_pow' (by omega)).2 even_two
   rcases ht with rfl | rfl | ⟨rfl, hn⟩ | rfl
-  · have h := odd_two_pow_pred hf
+  · have h := odd_two_pow_sub_one' hf
     simp only [genericOrders]
     exact Nat.Coprime.symm (Nat.coprime_two_right.2 h)
   · simp [genericOrders, hq]
   · simp only [genericOrders]
-    refine gcd_four_eq_one_of_odd ?_
+    refine Timmesfeld.ClassicalOrders.gcd_four_eq_one ?_
     have : Even ((2 ^ f) ^ n) := (Nat.even_pow' (by omega)).2 hq
     exact this.add_one
   · simp [genericOrders]
-
-theorem false_of_prime_dvd_one {ℓ : ℕ} (hℓ : ℓ.Prime) (h : ℓ ∣ 1) : False :=
-  hℓ.not_dvd_one h
 
 open TauCeti in
 theorem prime_dvd_torus_of_dvd_card_center (hGA : CFSG.Open.GriessAllModelsStatement) {A : Type}
@@ -88,7 +77,7 @@ theorem prime_dvd_torus_of_dvd_card_center (hGA : CFSG.Open.GriessAllModelsState
   cases d with
   | A r q =>
     change q.p = 2 at hd
-    have hc := statedClassicalModel_of_typeA hv (MulEquiv.refl _)
+    have hc := Open.StatedAPI.statedClassicalModel_of_mulEquiv_typeA hv (MulEquiv.refl _)
     have hm : CFSG.Models.LieModel _ _ _ _ _ := ⟨hc.1, Or.inl hc⟩
     rw [hd] at hm
     have h := key hm
@@ -116,14 +105,14 @@ theorem prime_dvd_torus_of_dvd_card_center (hGA : CFSG.Open.GriessAllModelsState
       rw [hd] at hm
       have h := key hm
       rw [genericOrders_fst_eq_one_of_two hm.1.2.1 (Or.inl rfl)] at h
-      exact false_of_prime_dvd_one hℓ h
+      exact contra_one hℓ h
     · have hc := CFSG.RankThree.PartTwo.Census.statedClassicalModel_typeB_even r q hv hd hr3
         (MulEquiv.refl _)
       have hm : CFSG.Models.LieModel _ _ _ _ _ := ⟨hc.1, Or.inl hc⟩
       rw [hd] at hm
       have h := key hm
       rw [genericOrders_fst_eq_one_of_two hm.1.2.1 (Or.inl rfl)] at h
-      exact false_of_prime_dvd_one hℓ h
+      exact contra_one hℓ h
   | D r q =>
     change q.p = 2 at hd
     exfalso
@@ -132,7 +121,7 @@ theorem prime_dvd_torus_of_dvd_card_center (hGA : CFSG.Open.GriessAllModelsState
     rw [hd] at hm
     have h := key hm
     rw [genericOrders_fst_eq_one_of_two hm.1.2.1 (Or.inr (Or.inl rfl))] at h
-    exact false_of_prime_dvd_one hℓ h
+    exact contra_one hℓ h
   | twistedD r q =>
     change q.p = 2 at hd
     exfalso
@@ -143,7 +132,7 @@ theorem prime_dvd_torus_of_dvd_card_center (hGA : CFSG.Open.GriessAllModelsState
     have h := key hm
     rw [genericOrders_fst_eq_one_of_two hm.1.2.1
       (Or.inr (Or.inr (Or.inl ⟨rfl, by have : 4 ≤ r := hrange; omega⟩)))] at h
-    exact false_of_prime_dvd_one hℓ h
+    exact contra_one hℓ h
   | G2 q =>
     change q.p = 2 at hd
     exfalso
@@ -154,11 +143,8 @@ theorem prime_dvd_torus_of_dvd_card_center (hGA : CFSG.Open.GriessAllModelsState
     rw [hd] at hm
     have h := key hm
     rw [genericOrders_fst_eq_one_of_two hm.1.2.1 (Or.inr (Or.inr (Or.inr rfl)))] at h
-    exact false_of_prime_dvd_one hℓ h
+    exact contra_one hℓ h
   | _ => exact hd.elim
-
-theorem card_add_one_dvd_sq_sub_one (q : ℕ) : q + 1 ∣ q ^ 2 - 1 :=
-  ⟨q - 1, by rw [← Nat.sq_sub_sq q 1, one_pow]⟩
 
 theorem not_dvd_card_center_of_index (hGA : CFSG.Open.GriessAllModelsStatement) {A : Type}
     [Group A] [Finite A] [Group.IsPerfect A] (d : TauCeti.ValidLieTypeIndex)
@@ -171,14 +157,14 @@ theorem not_dvd_card_center_of_index (hGA : CFSG.Open.GriessAllModelsStatement) 
   · rw [hdq] at ht
     rcases ht with h2 | h1
     · rw [h2] at h
-      exact false_of_prime_dvd_one hp h
+      exact contra_one hp h
     · exact h1 h
   · rw [hdq] at ht
     rcases ht with h2 | h1
     · rw [h2] at h
       have := Nat.le_of_dvd (by norm_num) h
       omega
-    · exact h1 (h.trans (card_add_one_dvd_sq_sub_one _))
+    · exact h1 (h.trans (RankThree.PartTwo.Sec13.K135GL12.gl12kE_add_one_dvd _))
 
 theorem card_center_eq_one_of_index (hGA : CFSG.Open.GriessAllModelsStatement) {A : Type}
     [Group A] [Finite A] [Group.IsPerfect A] (d : TauCeti.ValidLieTypeIndex)
@@ -201,12 +187,6 @@ theorem rest_index {P : TauCeti.LieTypeIndex → Prop}
   rcases hP with rfl | rfl | rfl | rfl <;> cases d <;>
     simp_all [IdxB, IdxD, IdxTwistedD, IdxG2, IsClassicalOrG2Index]
 
-theorem eq_one_of_odd_of_dvd_two {z : ℕ} (hodd : Odd z) (h : z ∣ 2) : z = 1 := by
-  rcases (Nat.dvd_prime Nat.prime_two).1 h with h1 | h2
-  · exact h1
-  · rw [h2] at hodd
-    exact absurd hodd (by decide)
-
 open TauCeti in
 theorem card_center_of_small
     (hGA : CFSG.Open.GriessAllModelsStatement) {A : Type} [Group A] [Finite A]
@@ -224,7 +204,7 @@ theorem card_center_of_small
       (CFSG.Alternating.Multipliers.schurAlternatingMultiplierInput n hn5).2] at hdvd
     rcases hn with rfl | rfl | rfl
     · rw [ite_eq_right (by decide)] at hdvd
-      exact Or.inl (eq_one_of_odd_of_dvd_two hodd hdvd)
+      exact Or.inl (odd_dvd_two hodd hdvd)
     · rw [ite_eq_left (by decide)] at hdvd
       have hle := Nat.le_of_dvd (by norm_num) hdvd
       have hpos := Nat.pos_of_dvd_of_pos hdvd (by norm_num)
@@ -237,18 +217,18 @@ theorem card_center_of_small
       · exact absurd hdvd (by decide)
       · exact absurd hodd (by decide)
     · rw [ite_eq_right (by decide)] at hdvd
-      exact Or.inl (eq_one_of_odd_of_dvd_two hodd hdvd)
+      exact Or.inl (odd_dvd_two hodd hdvd)
   · simp only at hdq
     subst hdq
     obtain ⟨hp, hf⟩ : q.p = 7 ∧ q.exponent = 1 := by
       rw [PrimePower.card_def] at hq7
       exact (Nat.Prime.pow_eq_iff (by norm_num)).1 hq7
-    have hc := statedClassicalModel_of_typeA hv (MulEquiv.refl _)
+    have hc := Open.StatedAPI.statedClassicalModel_of_mulEquiv_typeA hv (MulEquiv.refl _)
     have hm : CFSG.Models.LieModel _ _ _ _ _ := ⟨hc.1, Or.inl hc⟩
     rw [hp, hf] at hm
     have h := card_center_dvd_multiplierOrders hGA e hm
     simp only [genericOrders, exceptionalOrders] at h
-    exact Or.inl (eq_one_of_odd_of_dvd_two hodd (by simpa using h))
+    exact Or.inl (odd_dvd_two hodd (by simpa using h))
   · simp only at hdq
     subst hdq
     obtain ⟨hp, hf⟩ : q.p = 3 ∧ q.exponent = 1 := by

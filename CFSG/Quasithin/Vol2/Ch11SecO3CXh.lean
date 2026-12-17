@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Quasithin.Vol2.Ch11SecO3CXg
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
 
 public section
 
@@ -9,7 +10,6 @@ namespace CFSG.Quasithin.Vol2.Ch11.SecF.O3CX
 open CFSG.Quasithin CFSG.Quasithin.H13 Matrix
 open CFSG.Quasithin.Vol2.KGNat (IsCoord linModelNat gmapSp spLine spHyp vec4 spJ spB_e0 spB_mat
   v0_ne_zero mat_mulVec_inv mat_inv_mulVec)
-open CFSG.Quasithin.Vol2.KGNat.KA (gconj_mulVec_sp)
 open CFSG.Assembly.LowTwoRank (StatedSp)
 open CFSG.LieType.Universal.Symplectic.SpExtras (mat)
 open CFSG.LocalAnalysis.ComponentInitial.SymplecticTorusWeyl (torusHom)
@@ -17,15 +17,6 @@ open CFSG.Quasithin.Vol2.Ch11.SecB.K7 (trv trv_zero trv_conj trv_smul bil_comm)
 open scoped IsMulCommutative
 
 variable {G : Type} [Group G]
-
-theorem mem_centralizer_of_conjV_eq_one {V : Subgroup G} {h : G}
-    (hh : h ∈ Subgroup.normalizer (V : Set G)) (h1 : SecA.conjV V h hh = 1) :
-    h ∈ Subgroup.centralizer (V : Set G) := by
-  rw [Subgroup.mem_centralizer_iff]
-  intro v hv
-  have e1 := congrArg (fun φ : MulAut ↥V => ((φ ⟨v, hv⟩ : ↥V) : G)) h1
-  simp only [SecA.conjV_apply_coe, MulAut.one_apply] at e1
-  exact (mul_inv_eq_iff_eq_mul.mp e1).symm
 
 theorem conjV_one {V : Subgroup G} (h1 : (1 : G) ∈ Subgroup.normalizer (V : Set G)) :
     SecA.conjV V 1 h1 = 1 := by
@@ -115,9 +106,9 @@ theorem eq_smul_of_mem_normalizer
     rw [hw, one_smul]⟩
   have h2 : ((SecA.conjV (fsuV T I) x hx w : ↥(fsuV T I)) : G) ∈ conjSubgroup V₁ y := by
     rw [SecA.conjV_apply_coe]
-    exact conj_mem_of_mem_normalizer hxN h1
+    exact conj_mem_of_normalizer hxN h1
   obtain ⟨μ, hμ⟩ := (mem_conj_iff hf hV₁ hy hγ _).mp h2
-  rw [hxa, hf.act4, hw, gconj_mulVec_sp] at hμ
+  rw [hxa, hf.act4, hw, SecA.C11P9B.mat_conj_mulVec] at hμ
   have h3 := congrArg (fun v => mat 2 K g'⁻¹ *ᵥ v) hμ
   simp only [mat_inv_mulVec, Matrix.mulVec_smul] at h3
   have hv2 : (mat 2 K g'⁻¹ *ᵥ u) (.inr 0) = Matrix.toBilin' (spJ K) (mat 2 K g *ᵥ vec4 1 0 0 0) u
@@ -144,7 +135,7 @@ theorem exists_trv_full {V W : Subgroup G} (ρ : StatedSp 2 K →* MulAut ↥V) 
         SecA.conjV V t ht = ρ (g' * torusHom (Pi.mulSingle 0 a) * g'⁻¹)) (c : K) :
     ∃ w ∈ W, ∃ hw : w ∈ Subgroup.normalizer (V : Set G),
       SecA.conjV V w hw = ρ (trv (mat 2 K g *ᵥ vec4 1 0 0 0) c) := by
-  obtain ⟨w₀, hw₀, hw₀C⟩ := IsConcreteLE.not_le_iff_exists.mp hWC
+  obtain ⟨w₀, hw₀, hw₀C⟩ := not_le_iff_exists_mem_notMem.mp hWC
   obtain ⟨hw₀V, c₀, hc₀⟩ := htrv w₀ hw₀
   have hc₀0 : c₀ ≠ 0 := by
     rintro rfl
@@ -159,10 +150,10 @@ theorem exists_trv_full {V W : Subgroup G} (ρ : StatedSp 2 K →* MulAut ↥V) 
     rw [mul_zero, div_eq_zero_iff] at hr
     exact hr.elim (fun h => hc h) fun h => hc₀0 h
   obtain ⟨t, htW, htV, ht⟩ := hX (Units.mk0 r hr0)
-  refine ⟨t * w₀ * t⁻¹, conj_mem_of_mem_normalizer htW hw₀, Subgroup.mul_mem _
+  refine ⟨t * w₀ * t⁻¹, conj_mem_of_normalizer htW hw₀, Subgroup.mul_mem _
     (Subgroup.mul_mem _ htV hw₀V) (Subgroup.inv_mem _ htV), ?_⟩
   rw [conjV_mul3 htV hw₀V (Subgroup.inv_mem _ htV), SecA.conjV_inv _ htV, ht, hc₀, ← map_inv,
-    ← map_mul, ← map_mul, trv_conj, gconj_mulVec_sp, ← hg', mat_inv_mulVec, torus_mulVec_e0,
+    ← map_mul, ← map_mul, trv_conj, SecA.C11P9B.mat_conj_mulVec, ← hg', mat_inv_mulVec, torus_mulVec_e0,
     Matrix.mulVec_smul, Units.val_mk0, trv_smul]
   congr 2
   rw [sq, ← hr, div_mul_cancel₀ c hc₀0]

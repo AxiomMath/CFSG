@@ -48,7 +48,7 @@ theorem Q₀_le_closure : Q₀ ≤ Subgroup.closure (Set.range rootElt) := by
       rw [f4PosList, List.mem_ofFn] at hi
       obtain ⟨j, rfl⟩ := hi
       exact ⟨j, rfl⟩
-    rcases card_two_cases (K := ZMod 2) (by simp) (c (24 + j)) with h0 | h1
+    rcases ClassicalInvolution.WeakCT.eq_zero_or_one_of_card_two (K := ZMod 2) (by simp) (c (24 + j)) with h0 | h1
     · have : y (24 + j) = 1 := Subtype.ext (by
         show f4x (ZMod 2) (24 + j) (c (24 + j)) = 1
         rw [h0, f4x_zero])

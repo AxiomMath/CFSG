@@ -54,7 +54,7 @@ theorem chain_twin_five3
         (Rtw.map (spinAction (quadPlus 5 (GaloisField 3 1)))) j → i = j := by
   classical
   have hm3 : 3 ≤ 5 := by omega
-  have hodd : Odd (Nat.card (GaloisField 3 1)) := odd_gf3
+  have hodd : Odd (Nat.card (GaloisField 3 1)) := Quasithin.Ch3E213M.OLB.odd_card_gf3
   have hfr : Module.finrank (GaloisField 3 1) (Fin 5 ⊕ Fin 5 → GaloisField 3 1) = 10 := by
     rw [finrank_plus]
   have hdim : 9 ≤ Module.finrank (GaloisField 3 1) (Fin 5 ⊕ Fin 5 → GaloisField 3 1) := by
@@ -77,10 +77,10 @@ theorem chain_twin_five3
       (R0.map (spinAction (quadPlus 5 (GaloisField 3 1)))) := (cq.commutes_iff hRM).mpr hM0
   have cM1 : Commutes (R1.map (spinAction (quadPlus 5 (GaloisField 3 1))))
       (RM.map (spinAction (quadPlus 5 (GaloisField 3 1)))) :=
-    (cq.commutes_iff hR1).mpr (commutes_symm hM1)
+    (cq.commutes_iff hR1).mpr (Commutes.symm hM1)
   have cM2 : Commutes (Rtw.map (spinAction (quadPlus 5 (GaloisField 3 1))))
       (RM.map (spinAction (quadPlus 5 (GaloisField 3 1)))) :=
-    (cq.commutes_iff hRtw).mpr (commutes_symm hM2)
+    (cq.commutes_iff hRtw).mpr (Commutes.symm hM2)
   have o12 : ∀ x ∈ negSpace i1, ∀ y ∈ negSpace i2,
       polar (quadPlus 5 (GaloisField 3 1)) x y = 0 := by
     rcases orth_or_twin hodd hi1 hi2 c12 with h | h
@@ -237,7 +237,7 @@ theorem toralNormalD3_of_nodes_five {G : Type} [Group G] [Finite G] {Ω : Set (S
     exact nd.commutes_of_not_adj (Gaps.fin_ne_of_val_ne (by fr_idx5)) (by fr_idx5)
   have hmemz : ∀ a (h : a < 5), 2 ≤ a → nd.J ⟨a, h⟩ ∈ centralizingMembers Ω {z} :=
     fun a h ha => mem_centralizingMembers_of_commutes (nd.mem _) c.hz.mem
-      (commutes_symm (hKJ a h ha))
+      (Commutes.symm (hKJ a h ha))
   have hnb : ∀ a (h : a < 5), 2 ≤ a →
       ∃ b, ∃ hb : b < 5, 2 ≤ b ∧ DNodes3.Adj (⟨a, h⟩ : Fin 5) ⟨b, hb⟩ := by
     intro a h ha
@@ -301,7 +301,7 @@ theorem toralNormalD3_of_nodes_five {G : Type} [Group G] [Finite G] {Ω : Set (S
     exact nd.commutes_of_not_adj (Gaps.fin_ne_of_val_ne (by fr_idx5)) (by fr_idx5)
   have hMβ : Commutes β M := by
     rw [← h1]
-    exact commutes_symm (nd.commK _)
+    exact Commutes.symm (nd.commK _)
   have hstab2 : (locImg Ω z (nd.J ⟨2, by omega⟩)).map (locAut hΩ.conjInvariant htz).toMonoidHom =
       locImg Ω z (nd.J ⟨2, by omega⟩) := by
     rw [locAut_locImg hΩ.conjInvariant htz]
@@ -458,13 +458,13 @@ theorem adapted_pattern_D53
           nd.conjSub_w (by idx_tac5)⟩
         ⟨nd.ne_J (by idx_tac5), nd.not_commutes_of_adj (by idx_tac5), nd.commute_w _ _,
           nd.conjSub_w (by idx_tac5)⟩
-        ⟨(hβJ _).symm, fun h => hmov (commutes_symm h), hsymm, hnorm⟩
-        ⟨hKne.symm, fun h => hnKβ (commutes_symm h), hzt.symm,
-          conjSub_eq_of_standardPair h2 (linearBlockStandardPair_symm hW) c.hz.mem
+        ⟨(hβJ _).symm, fun h => hmov (Commutes.symm h), hsymm, hnorm⟩
+        ⟨hKne.symm, fun h => hnKβ (Commutes.symm h), hzt.symm,
+          conjSub_eq_of_standardPair h2 (Generic.linearBlockStandardPair_symm hW) c.hz.mem
             c.hz.orderOf_eq_two⟩
-        (nd.commutes_of_not_adj (by idx_tac5) (by idx_tac5)) (commutes_symm (hfix _ (by idx_tac5)))
-        (commutes_symm (nd.commK _)) (commutes_symm (hfix _ (by idx_tac5)))
-        (commutes_symm (nd.commK _)) (commutes_symm (nd.commK _))
+        (nd.commutes_of_not_adj (by idx_tac5) (by idx_tac5)) (Commutes.symm (hfix _ (by idx_tac5)))
+        (Commutes.symm (nd.commK _)) (Commutes.symm (hfix _ (by idx_tac5)))
+        (Commutes.symm (nd.commK _)) (Commutes.symm (nd.commK _))
     ·
       obtain ⟨cx⟩ := c.exists_ctx_member hsingle (nd.mem ⟨0, by omega⟩)
         (nd.cl ⟨0, by omega⟩)
@@ -482,13 +482,13 @@ theorem adapted_pattern_D53
           nd.conjSub_w (by idx_tac5)⟩
         ⟨nd.ne_J (by idx_tac5), nd.not_commutes_of_adj (by idx_tac5), nd.commute_w _ _,
           nd.conjSub_w (by idx_tac5)⟩
-        ⟨(hβJ _).symm, fun h => hmov (commutes_symm h), hsymm, hnorm⟩
-        ⟨hKne.symm, fun h => hnKβ (commutes_symm h), hzt.symm,
-          conjSub_eq_of_standardPair h2 (linearBlockStandardPair_symm hW) c.hz.mem
+        ⟨(hβJ _).symm, fun h => hmov (Commutes.symm h), hsymm, hnorm⟩
+        ⟨hKne.symm, fun h => hnKβ (Commutes.symm h), hzt.symm,
+          conjSub_eq_of_standardPair h2 (Generic.linearBlockStandardPair_symm hW) c.hz.mem
             c.hz.orderOf_eq_two⟩
-        (nd.commutes_of_not_adj (by idx_tac5) (by idx_tac5)) (commutes_symm (hfix _ (by idx_tac5)))
-        (commutes_symm (nd.commK _)) (commutes_symm (hfix _ (by idx_tac5)))
-        (commutes_symm (nd.commK _)) (commutes_symm (nd.commK _))
+        (nd.commutes_of_not_adj (by idx_tac5) (by idx_tac5)) (Commutes.symm (hfix _ (by idx_tac5)))
+        (Commutes.symm (nd.commK _)) (Commutes.symm (hfix _ (by idx_tac5)))
+        (Commutes.symm (nd.commK _)) (Commutes.symm (nd.commK _))
   refine ⟨hp0, ?_⟩
   refine scenario_C3 hF c hsingle nd hβ ht ⟨W, hW⟩ (pp := pp) (b := ⟨2, by omega⟩) hfix hmov
     hnorm ?_ ?_ <;>

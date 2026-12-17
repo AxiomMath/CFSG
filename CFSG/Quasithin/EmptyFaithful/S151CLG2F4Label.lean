@@ -101,7 +101,7 @@ theorem LeviDataSL.lieModel_quotient {S : Type} [Group S] [Finite S] {P : Subgro
       Odd (Nat.card (Outer (ModO2 (perfectCore P)))) := by
   obtain ⟨K, hF, hFin, hCh, hK, g, hg, hker⟩ := h
   have hmodel := (sl2_quotient hK h2 g hg hker).1
-  exact ⟨CFSG.Quasithin.RonanF918.lieModel_of_isPSL hmodel,
+  exact ⟨H13.T326.lieModel_of_isPSL hmodel,
     CFSG.Quasithin.H13.NQCore.odd_outer_of_psl2_two hn hmodel⟩
 
 theorem rankTwoParG_model_f4_labelled

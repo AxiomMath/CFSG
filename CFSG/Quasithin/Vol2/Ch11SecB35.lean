@@ -11,6 +11,8 @@ public import CFSG.Quasithin.Vol2.Ch3Sec1Thm318
 public import CFSG.Quasithin.Background.C2Nine
 public import CFSG.Quasithin.Background.BlueprintB2Bridge
 public import CFSG.Quasithin.Vol2.Ch11SecBBasic
+import CFSG.Mathlib.Algebra.Group.Nat.Even
+import CFSG.Shared.LocalAnalysis.QuasithinUnique.Defs
 
 public section
 
@@ -35,7 +37,7 @@ theorem oTwoUpper_eq_conjClosure {H K T : Subgroup G} (hK : ⁅K, K⁆ = K) (hT 
         (hHK.le.trans (sup_le ((le_conjClosure K H).trans le_sup_right) le_sup_left))
     exact B6.isTwoQuotient_of_sup_eq hT (le_normalizer_conjClosure K H) hsup
   · refine conjClosure_le fun h hh z hz => ?_
-    have hzO : z ∈ oTwoUpper H := perfect_le_oTwoUpper hKH (Subgroup.isPerfect_iff.2 hK) hz
+    have hzO : z ∈ oTwoUpper H := B1Red.perfect_le_oTwoUpper' hKH (Subgroup.isPerfect_iff.2 hK) hz
     exact (Subgroup.mem_normalizer_iff.mp (le_normalizer_oTwoUpper H hh) z).mp hzO
 
 omit [Finite G] in
@@ -50,18 +52,6 @@ theorem commutator_quotient_eq_top {K : Subgroup G} (hK : ⁅K, K⁆ = K) (N : S
     _ = Subgroup.map (QuotientGroup.mk' N) ⁅(⊤ : Subgroup ↥K), ⊤⁆ :=
         (Subgroup.map_commutator _ _ _).symm
     _ = ⊤ := by rw [← commutator_def, hXp, Subgroup.map_top_of_surjective _ hsurj]
-
-omit [Finite G] in
-theorem even_of_three_dvd {n : ℕ} (h : 3 ∣ 2 ^ n - 1) : Even n := by
-  rcases Nat.even_or_odd n with he | ⟨m, rfl⟩
-  · exact he
-  · exfalso
-    have h1 : 2 ^ (2 * m + 1) % 3 = 2 := by
-      rw [pow_succ, pow_mul, Nat.mul_mod, Nat.pow_mod]
-      norm_num
-    have h2 : 1 ≤ 2 ^ (2 * m + 1) := Nat.one_le_two_pow
-    generalize 2 ^ (2 * m + 1) = x at h h1 h2
-    omega
 
 end General
 
@@ -78,7 +68,7 @@ theorem eq_commutator_thompsonJ_of_moves (hC58 : TheoremC58) (h317 : AS317Sylow)
   have h318 : Hyp318 T (Subgroup.normalizer (L : Set G)) L (fsuV T I) :=
     { inM := ⟨isMaxTwoLocal_M h331 hyp, hyp.normal⟩
       nonempty := ⟨H, hH⟩
-      perfect := (C2Nine.oTwoUpper_eq_of_perfect hyp.fsu.faithful.1.2.1.2.1).symm
+      perfect := (A5.oTwoUpper_eq_of_perfect' hyp.fsu.faithful.1.2.1.2.1).symm
       le_M := Subgroup.le_normalizer
       normal := le_rfl
       unique := isUniqueM_LT h331 hyp
@@ -219,7 +209,7 @@ theorem stmt11_3_5_of (hNF : NatFacts) (hE22 : E2.E22Statement) (hSchur : InputS
     isSylowTwoOf_of_quasithinIsSylowTwo hyp.fsu.sylow hTX
   have hDpT : (Dp : Set G) * (T : Set G) = (T : Set G) * (Dp : Set G) :=
     mul_comm_sylow_of_normalizes (CFSG.LieType.BorelTits.le_normalizer_pCoreOf 2 (H ⊓ M))
-      (B6.pCoreOf_two_le_of_isSylowTwoOf hTS) hTX (fun x hx => hD.1 (mem_torsionSub.mp hx).1)
+      (pCoreOf_le_of_isSylowTwoOf hTS) hTX (fun x hx => hD.1 (mem_torsionSub.mp hx).1)
       hTD hNDp
   have htDp : t ∈ Subgroup.normalizer (Dp : Set G) := hNDp ⟨htT, htD⟩
   obtain ⟨r, hr⟩ := hCP G L (fsuV T I) T Dp n p (isElemAbelian_fsuV hyp) hyp.one_lt

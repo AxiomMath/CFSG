@@ -2,6 +2,7 @@ module
 
 public import CFSG.Sporadic.SuzOddCore.Outer
 public import CFSG.Sporadic.SuzOddCore.SylowFusion
+import Certificates.Kernel.Sporadic.Suz.Order2306
 
 public noncomputable section
 
@@ -140,7 +141,7 @@ theorem CTUC_Suz_small_full_automorphism_model :
     (∀ (t : suzT) (s : Blueprint.NativeSporadic.Suz),
       suzEquivM (suzConjTSuz t s) = suzConjT t (suzEquivM s)) := by
   refine ⟨smallChain_valid, smallChain_originalSubgroup, smallChain_base_toList,
-    smallChain_orbitSizes, suzM_transitive, suzM_centralizer, suzV_sq, suzV_ne_one,
+    CertificateChecks.KernelSpor.Suz2306.orbits, suzM_transitive, suzM_centralizer, suzV_sq, suzV_ne_one,
     suzV_not_mem, suzV_conj_eq, suzConjT_bijective, suzConjT_apply, suzConjT_map_suzM,
     suzM_le_suzT, suzM_normal_T, suzT_semidirect.1, suzT_semidirect.2, suzT_card, suzT_quot,
     suzConjTSuz_bijective, fun t s => ?_⟩

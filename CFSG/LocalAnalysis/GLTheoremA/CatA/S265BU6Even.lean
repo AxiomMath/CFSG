@@ -42,7 +42,7 @@ theorem twE6U6Even_holds : TwE6U6Even := by
   have hKS : K ≤ S := hKd.1.trans inf_le_left
   have hSN : ∀ g : Ω, g ∈ Subgroup.normalizer (S : Set Ω) := fun g =>
     (Subgroup.normalizer_eq_top_iff.2 hc.normal) ▸ Subgroup.mem_top g
-  have hdp := isPGroup_zpowers_of_pow_eq_one hd3
+  have hdp := ggIsPGroup_zpowers hd3
   have hβ1 : chevAut 3 S ⟨d, hSN d⟩ ≠ 1 := fun h1 =>
     hdx ((hc.centB d (hpre.1 hdD)).1 ((chevAut_eq_one_iff hp hc.comp (hSN d)).1 h1))
   obtain ⟨F, _, _, σ, hF, hσ, e, h, hh3, hh1, _L, _i, hβe, -, -, hcomp, ⟨e3⟩⟩ :=

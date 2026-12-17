@@ -46,7 +46,7 @@ theorem str86_caseIIb_false
   · exact P1_le_normalizer_baum_of_caseII hF hSB hB1 hII
   · intro hbQ
     exact not_thompsonJ_le_Q2_of_caseII hF hSB hB1 hII
-      ((CFSG.Quasithin.B6.thompsonJ_le_baum S).trans hbQ)
+      ((C5.thompsonJ_le_baum' S).trans hbQ)
 
 end CFSG.Quasithin.Stroth
 

@@ -68,7 +68,7 @@ theorem canonicalRep_mem_normalizer_of_image {a : ι → Fin τ.rank → Kˣ} {w
     (hw : (fun α => w • α) '' familyKernel a = familyKernel a) :
     canonicalRep (coxeterSystem τ) K w ∈
       Subgroup.normalizer (familyGroup (K := K) a : Set (ModGL τ K)) := by
-  have hT := map_conj_eq_of_mem_normalizer (canonicalRep_mem_normalizer (R := K) w)
+  have hT := LocalAnalysis.RankThreeTheoremC.TenThirteen.SolvNone.map_conj_eq_of_mem_normalizer_l28 (canonicalRep_mem_normalizer (R := K) w)
   have hS := (canonical_weyl_root_transport τ K).1 w (familyKernel a) fun α hα => hα.1
   rw [hw] at hS
   have hmap : (familyGroup (K := K) a).map
@@ -291,3 +291,48 @@ theorem familyCentralizer_le_mul (τ : Tag) (K : Type) [Field K] {ι : Type}
 end Factors
 
 end CFSG.HardMathSupport.Timmesfeld.Torality
+
+end
+
+namespace CFSG.LieType.SeitzGeneration.ExcWideThree.HeisA
+open CFSG.Blueprint
+open CFSG.Blueprint.Chevalley
+open CFSG.LieType.Chevalley
+open CFSG.LocalAnalysis.ComponentInitial.FourGroupChevalley
+open CFSG.HardMathSupport.Timmesfeld.Torality
+set_option linter.unusedSectionVars false
+variable {L : Type} [Field L]
+
+public theorem familyKernel_unit (a : Fin Tag.E6.rank → Lˣ) :
+    familyKernel (fun _ : Unit => a) = rootCharKernel a := by
+  ext β
+  simp [familyKernel, rootCharKernel]
+
+end CFSG.LieType.SeitzGeneration.ExcWideThree.HeisA
+
+namespace CFSG.LieType.SeitzGeneration.ExcHighThree
+open CFSG.LieType.Chevalley
+open CFSG.Blueprint.Chevalley
+open CFSG.LocalAnalysis.ComponentInitial.FourGroupChevalley
+open CFSG.HardMathSupport.Timmesfeld.Torality
+variable {τ : Tag}
+
+public theorem neg_mem_familyKernel {L : Type} [Field L] {ι : Type} (a : ι → Fin τ.rank → Lˣ)
+    {γ : Fin τ.rank → ℤ} (hγ : γ ∈ familyKernel a) : -γ ∈ familyKernel a := by
+  refine ⟨CFSG.LieType.Chevalley.IsRoot.neg hγ.1, fun i => ?_⟩
+  rw [show -γ = (-1 : ℤ) • γ by simp, HardMathSupport.Solomon.Coordinator.ChevQ.E6ThreeInner.fd_rootChar_zsmul, hγ.2 i, one_zpow]
+
+end CFSG.LieType.SeitzGeneration.ExcHighThree
+
+namespace CFSG.LieType.SeitzGeneration.ExcHighThree
+open CFSG.LieType.Chevalley
+open CFSG.Blueprint.Chevalley
+open CFSG.HardMathSupport.Timmesfeld.Torality
+variable {τ : Tag}
+
+public theorem familyGroup_le_adjoint {L : Type} [Field L] {ι : Type} (a : ι → Fin τ.rank → Lˣ) :
+    familyGroup (K := L) a ≤ adjointGroup τ L := by
+  unfold familyGroup
+  exact sup_le LocalAnalysis.RankFourTheoremC.crossExc_torusGroup_le_adjointGroup (HardMathSupport.Timmesfeld.LangTorus.outer_rootSpan_le_adjoint _)
+
+end CFSG.LieType.SeitzGeneration.ExcHighThree

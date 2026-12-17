@@ -8,6 +8,8 @@ public import CFSG.RankThree.PartTwo.Sec4.Item422Proof
 public import CFSG.RankThree.PartOne.K1320.Pair
 public import CFSG.LocalAnalysis.RankFourTheoremC.PPointSetup
 public import CFSG.GroupTheory.PElementSubgroup
+import CFSG.Shared.LocalAnalysis.PreuniquenessRankFour.SamePrimeAction
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -35,12 +37,6 @@ theorem pCoreOf_ne_bot_of_mem_calC {M L : Subgroup G}
     CFSG.Open.IsQuasisimple.of_mulEquiv e.symm hL.2.2
   exact CFSG.RankThreeEvenClassification.Helpers.charTwoType_no_local_component hchar M hM L
     ⟨CFSG.Open.IsSubnormal.le hL.1, hL.1, hq⟩
-
-theorem isL2_field_unique {X : Type} [Group X] [Finite X] {n m : ℕ}
-    (h1 : IsL2 X n) (h2 : IsL2 X m) : n = m :=
-  CFSG.RankThree.PartOne.K1320.psl_two_degree_eq
-    (LieModel.statedClassicalModel_of_ne_zero (by decide : (2 : ℕ) ≠ 0) h1)
-    (LieModel.statedClassicalModel_of_ne_zero (by decide : (2 : ℕ) ≠ 0) h2)
 
 theorem dvd_card_bar2_of_isL2_of_dvd_two_pow_sub_one {L : Subgroup G} {n r : ℕ}
     (hL2 : IsL2 (Bar2 L) n) (hrdvd : r ∣ 2 ^ n - 1) : r ∣ Nat.card (Bar2 L) := by
@@ -83,7 +79,7 @@ theorem exists_elemAbelian_sq_of_mem_calC_ne {X L L' A : Subgroup G} {n r : ℕ}
   have hbA : b ∉ A := by
     intro hbA
     have hbO2 : b ∈ pCoreOf 2 L := hinf ⟨hbA, Subgroup.mem_zpowers b⟩
-    have h2grp : IsPGroup 2 ↥(pCoreOf 2 L) := uc22p20b_isPGroup_pCoreOf L
+    have h2grp : IsPGroup 2 ↥(pCoreOf 2 L) := Quasithin.H13.I1277.pcore_isPGroup L
     exact hrodd (CFSG.QuasithinUnique.L246C127.eq_two_of_orderOf_eq_prime h2grp hbO2 hr hborder)
   have hcommAB : ∀ a ∈ A, a * b = b * a := by
     intro a ha
@@ -142,7 +138,7 @@ theorem exists_mem_uniqueSet_of_isL2_ne {D : Data G} {V₀ V : Subgroup G} {n r 
     IsPGroup.of_card (n := 1) (by rw [pow_one]; exact hBcard)
   have : Fact (Nat.Prime r) := ⟨hr⟩
   obtain ⟨P, hP, hBP⟩ :=
-    CFSG.LocalAnalysis.UniquenessCase.UC6.exists_isSylowOf_ge (K := D.M) hBM hBgroup
+    RankThreeTheoremC.zje_exists_isSylowOf_ge (K := D.M) hBM hBgroup
   have hrankEq : CFSG.Open.pRank r P = CFSG.Open.pRank r D.M :=
     CFSG.LocalAnalysis.RankFourTheoremC.pRank_eq_of_isSylowOf hr hP
   obtain ⟨E0, hE0X, hE0el, hE0card⟩ :=
@@ -181,7 +177,7 @@ theorem exists_mem_uniqueSet_of_isL2_ne {D : Data G} {V₀ V : Subgroup G} {n r 
       Subgroup.mem_centralizer_iff.mpr (fun a ha => (hcommA a ha).symm)
     exact hN (Subgroup.centralizer_le_normalizer (A : Set G) hcentA)
   have hginvM : g⁻¹ ∈ D.M :=
-    CFSG.LocalAnalysis.UniquenessCase.UC22.uc22p22r_mem_of_conj_le_of_unique D hEunique
+    S19.mem_M_of_forall_conj_mem D hEunique
       (g := g⁻¹) (by
         intro y hy
         have := CFSG.LocalAnalysis.UniquenessCase.UC6.mem_uniqueFourConj_iff.mp (hEconj hy)
@@ -198,7 +194,7 @@ theorem exists_D3_of_self {D : Data G} (h8107 : F08.R8107 D) {p : ℕ} {L : Subg
   have hLthin : F08.Thin8 L := thin8_of_isL2 hL2m
   obtain ⟨KA, KB, hKA, hKB, hKA2, hKBshape, hneAB⟩ :=
     exists_two_calC_of_p1642 hm hHinf
-  have hm2 : 2 ≤ m := uc22p20g_two_le_of_isL2 hKA2
+  have hm2 : 2 ≤ m := UC22.two_le_of_isL2 hKA2
   have hsecond : ∃ K : Subgroup G, K ∈ calC D.M ∧ K ≠ L ∧
       (IsL2 (Bar2 K) m ∨ IsU3 (Bar2 K) m) ∧ CFSG.Open.pRank 3 K = 1 := by
     by_cases hKAL : KA = L

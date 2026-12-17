@@ -4,6 +4,7 @@ public import CFSG.CGT.PushingUpLit.Transport
 public import CFSG.LocalAnalysis.SeitzReduction.EPilotPosition
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenResultsB
 public import CFSG.LocalAnalysis.UniquenessCase.UC22P22f
+import CFSG.Shared.Mathlib.GroupTheory.Sylow_3
 
 public section
 
@@ -12,24 +13,6 @@ namespace CFSG.LocalAnalysis.UniquenessCase.PartTwo
 open CFSG.Quasithin CFSG.Open Subgroup CFSG.LocalAnalysis.UniquenessCase.UC22
 
 variable {G : Type} [Group G] [Finite G]
-
-private theorem c23ne_exists_mem_normalizer_of_lt {H P : Subgroup G} (hP : IsPGroup 2 P)
-    (hHP : H ≤ P) (hne : H ≠ P) :
-    ∃ x ∈ P, x ∉ H ∧ x ∈ Subgroup.normalizer (H : Set G) := by
-  set IP : Subgroup P := H.subgroupOf P with hIP
-  have hIPlt : IP < ⊤ := by
-    refine lt_of_le_of_ne le_top fun htop => hne (le_antisymm hHP fun x hx => ?_)
-    have : (⟨x, hx⟩ : P) ∈ IP := by rw [htop]; trivial
-    exact Subgroup.mem_subgroupOf.mp this
-  have hnc : NormalizerCondition P :=
-    Group.normalizerCondition_of_isNilpotent (G := P) (h := hP.isNilpotent)
-  have hlt : IP < Subgroup.normalizer (IP : Set P) := hnc IP hIPlt
-  obtain ⟨x, hxN, hxnot⟩ := _root_.IsConcreteLE.exists_of_lt hlt
-  refine ⟨x, x.2, fun hx => hxnot (Subgroup.mem_subgroupOf.mpr hx), ?_⟩
-  have hxsub : x ∈ (Subgroup.normalizer (H : Set G)).subgroupOf P := by
-    rw [Subgroup.subgroupOf_normalizer_eq hHP]
-    exact hxN
-  exact Subgroup.mem_subgroupOf.mp hxsub
 
 private theorem c23ne_conj_wClos_prop (D : Data G) (h63 : R16_63 D) {V₀ V L : Subgroup G}
     {hV : IsElemAbelian 2 V} (hS : Sect16 D V₀ V L hV) (hsit : Sit1663 D V₀ V hV L)
@@ -71,7 +54,7 @@ theorem c23ne_odd_relIndex_centralizer (D : Data G) (h63 : R16_63 D) {V₀ V L :
   have hST' : S ≤ T' := by
     intro x hx
     exact ⟨⟨x, hSM hx⟩, hQle (Subgroup.mem_subgroupOf.mpr hx), rfl⟩
-  obtain ⟨k, hk, hT'eq⟩ := uc22p22f_exists_conj_sylow D.sylowM hT'M
+  obtain ⟨k, hk, hT'eq⟩ := RankThreeUC.S15.normalizer_inf_le_of_sylow_aux2 D.sylowM hT'M
   have hT'conj : T' = conjSubgroup D.T k⁻¹ := by
     rw [hT'eq]
     simp only [conjSubgroup, inv_inv]
@@ -113,7 +96,7 @@ theorem c23ne_odd_relIndex_centralizer (D : Data G) (h63 : R16_63 D) {V₀ V L :
     have hRS : R = S := by
       by_contra hne
       obtain ⟨x, hxR, hxS, hxN⟩ :=
-        c23ne_exists_mem_normalizer_of_lt hRH.isPGroup hSR (fun h => hne h.symm)
+        sec11_exists_normalizing_of_lt hRH.isPGroup hSR (fun h => hne h.symm)
       have hxH : x ∈ H := hRH.le hxR
       have hxM : x ∈ D.M := hNS hxN
       have hxCM : x ∈ H ⊓ D.M := Subgroup.mem_inf.mpr ⟨hxH, hxM⟩

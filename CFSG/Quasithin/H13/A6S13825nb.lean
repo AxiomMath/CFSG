@@ -1,6 +1,8 @@
 module
 
 public import CFSG.Quasithin.H13.A6S13825b
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.FieldTheory.Normal.Defs_2
 
 public section
 
@@ -27,7 +29,7 @@ theorem L13825.exists_std_equiv_A6 (h21 : Lem13821)
   have hTH : T ≤ H := le_sup_right.trans hH.1.1
   have hL1H : S.L1 ≤ H := le_sup_left.trans hH.1.1
   have hL1K : S.L1 ≤ K := (h21 G T L V S hS H hH K hK).1
-  have hTsyl : IsSylowTwoOf T H := isSylowTwoOf_of_quasithinIsSylowTwo S.h13.sylow hTH
+  have hTsyl : IsSylowTwoOf T H := isSylowTwoOf_of_isSylowTwo S.h13.sylow hTH
   have hKleH : S.KSt H T ≤ S.KSt H K ↔ T ≤ K ⊔ pCoreOf 2 H := S.kst_le_iff hF hTH hKH
   have hLK : S.KSt H S.L1 ≤ S.KSt H K := S.kst_mono hF hL1K hKH
   have hBK : S.KSt H S.L1 ⊔ (S.KSt H T ⊓ S.KSt H K) ≤ S.KSt H K := sup_le hLK inf_le_right
@@ -49,7 +51,7 @@ theorem L13825.exists_std_equiv_A6 (h21 : Lem13821)
   have hTN : ∀ t ∈ S.KSt H T, ∀ {X : Subgroup G}, X ≤ H →
       T ≤ Subgroup.normalizer (X : Set G) →
       t ∈ Subgroup.normalizer ((S.KSt H X ⊔ (S.KSt H T ⊓ S.KSt H K) : Subgroup _) : Set _) :=
-    fun t ht X hXH hTX => mem_normalizer_sup (S.kst_le_normalizer hF hXH hTH hTX ht)
+    fun t ht X hXH hTX => mem_normalizer_sup_of_mem (S.kst_le_normalizer hF hXH hTH hTX ht)
       (Subgroup.inf_normalizer_le_normalizer_inf ⟨Subgroup.le_normalizer ht, hHsN (hTsHs ht)⟩)
   have h9 : ¬ 9 ∣ Nat.card ↥(flagStabilizer 4 (ZMod 2)
       (borelOvergroupCuts (toSL e (S.KSt H S.L1 ⊔ (S.KSt H T ⊓ S.KSt H K))))) := by

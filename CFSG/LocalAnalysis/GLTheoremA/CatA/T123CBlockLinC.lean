@@ -30,10 +30,13 @@ public import CFSG.LocalAnalysis.GLTheoremA.S9.Lemma94
 public import CFSG.LocalAnalysis.GLTheoremA.S9.Lemma95A
 public import CFSG.LocalAnalysis.GLTheoremA.Sec5Setup
 public import CFSG.LocalAnalysis.GLTheoremB.Lemma911Proof
-public import CFSG.LocalAnalysis.SignalizerFunctor
 public import CFSG.Quasithin.Background.A3ComponentsAmbient
 public import CFSG.RankThree.PartOne.S11d.LayerDecomp
-public import CFSG.SignalizerFunctorTheorem.Nonsolvable.SolComponent
+import CFSG.Mathlib.Data.Nat.Factorial.NatCast
+import CFSG.Mathlib.GroupTheory.IsPerfect
+import CFSG.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
+import CFSG.Mathlib.GroupTheory.Solvable
+import CFSG.Shared.Mathlib.GroupTheory.IsPerfect
 
 public section
 
@@ -47,12 +50,6 @@ section GeneralLinear
 open scoped _root_.Classical
 
 variable {n : ℕ} {K : Type} [Field K]
-
-theorem commute_toLin'_of_mul_eq {g h : GL (Fin n) K} (hgh : g * h = h * g) :
-    Commute (Matrix.toLin' (g : Matrix (Fin n) (Fin n) K))
-      (Matrix.toLin' (h : Matrix (Fin n) (Fin n) K)) := by
-  rw [← toLinAlgEquiv'_eq_toLin', ← toLinAlgEquiv'_eq_toLin']
-  exact (Commute.units_val hgh).map Matrix.toLinAlgEquiv'
 
 theorem comap_toGL_of_le {X : Set (SpecialLinearGroup (Fin n) K)} {G : Subgroup (GL (Fin n) K)}
     (hr : G ≤ (SpecialLinearGroup.toGL : SpecialLinearGroup (Fin n) K →* GL (Fin n) K).range)
@@ -90,7 +87,7 @@ theorem dvd_card_comap_toGL {p : ℕ} {G : Subgroup (GL (Fin n) K)}
   have h := card_center_quot_map SpecialLinearGroup.toGL (fun g hg => by
       rw [SpecialLinearGroup.toGL_injective (hg.trans (map_one _).symm)]
       exact Subgroup.one_mem _)
-    (I142N.comm_self_eq_of_commutator_top hq.1.commutator_eq_top)
+    (commutator_self_eq_of_commutator_eq_top hq.1.commutator_eq_top)
   rw [Subgroup.map_comap_eq_self hr] at h
   rwa [← h]
 
@@ -122,33 +119,6 @@ theorem goodBlock_of_le_blockImage [Finite K] {y : Module.End K (Fin n → K)}
 end GeneralLinear
 
 section Perfect
-
-private theorem exists_derivedSeries_succ_eq (G : Type*) [Group G] [Finite G] :
-    ∃ k : ℕ, Subgroup.derivedSeries G (k + 1) = Subgroup.derivedSeries G k := by
-  by_contra h
-  push Not at h
-  have hlt : ∀ k, Nat.card (Subgroup.derivedSeries G (k + 1)) < Nat.card (Subgroup.derivedSeries G k) := by
-    intro k
-    have hle : Subgroup.derivedSeries G (k + 1) ≤ Subgroup.derivedSeries G k := by
-      rw [Subgroup.derivedSeries_succ]
-      exact Subgroup.commutator_le_left _ _
-    exact Subgroup.card_lt_of_lt (lt_of_le_of_ne hle (h k))
-  have hbound : ∀ k, Nat.card (Subgroup.derivedSeries G k) + k ≤ Nat.card G := by
-    intro k
-    induction k with
-    | zero => simp
-    | succ k ih =>
-      have := hlt k
-      omega
-  have h1 := hbound (Nat.card G + 1)
-  have h2 : 0 < Nat.card (Subgroup.derivedSeries G (Nat.card G + 1)) := Nat.card_pos
-  omega
-
-private theorem exists_isPerfect_ne_bot {G : Type*} [Group G] [Finite G]
-    (h : ¬ Group.IsSolvable G) : ∃ D : Subgroup G, Group.IsPerfect ↥D ∧ D ≠ ⊥ := by
-  obtain ⟨k, hk⟩ := exists_derivedSeries_succ_eq G
-  refine ⟨Subgroup.derivedSeries G k, ?_, fun hbot => h ⟨⟨k, hbot⟩⟩⟩
-  rw [Subgroup.isPerfect_iff, ← Subgroup.derivedSeries_succ, hk]
 
 end Perfect
 
@@ -396,7 +366,7 @@ theorem slInnerBlockAt [Finite K] {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) (hpK 
       (act (planeRep E0) e) := by
     rintro _ ⟨d, -, rfl⟩ e
     refine commute_toLin'_of_mul_eq
-      (h := SpecialLinearGroup.toGL (e : SpecialLinearGroup (Fin n) K)) ?_
+      (S := SpecialLinearGroup.toGL (e : SpecialLinearGroup (Fin n) K)) ?_
     simp only [MonoidHom.comp_apply, Subgroup.coe_subtype]
     rw [← map_mul, ← map_mul, Subgroup.mem_centralizer_iff.mp d.2 e e.2]
   obtain ⟨M₁, hM₁, hM₁0, hâM₁⟩ := exists_active_not_mem hP hpK hâ1
@@ -545,7 +515,7 @@ theorem innerBlockAt_projectiveSL_of_dvd_succ [Finite K] {p : ℕ} (hp : p.Prime
     intro h0
     obtain ⟨m, hm⟩ := hdvd
     have h1 : ((Nat.card K + 1 : ℕ) : K) = 0 := by rw [hm, Nat.cast_mul, h0, zero_mul]
-    rw [Nat.cast_add, Nat.cast_one, Nat.card_eq_fintype_card, FiniteField.cast_card_eq_zero,
+    rw [Nat.cast_add, Nat.cast_one, Nat.card_eq_fintype_card, Nat.cast_card_eq_zero,
       zero_add] at h1
     exact one_ne_zero h1
   refine innerBlockAt_projectiveSL_of_sl hp hn (fun c hc _ => ?_)

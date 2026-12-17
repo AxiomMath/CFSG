@@ -9,7 +9,6 @@ public meta import CFSG.Monster.B.TwoA.Co2Inv.ConjCert
 public meta import CFSG.Monster.B.TwoA.Census.NatCert
 public meta import Certificates.Data.CFSGNative.MonsterB.Co2Matrix
 public import CFSG.Monster.B.TwoA.Co2Inv.SixCertInputs
-public import Certificates.Certificate3056
 public import Certificates.Data.CFSGNative.MonsterB.Short
 public import Certificates.Data.CFSGNative.Mathieu.M24
 public import CFSG.Certificates.Kernel.AxisPlane.Orbit
@@ -22,6 +21,7 @@ public import CFSG.Monster.B.TwoA.Base.WCls
 public import CFSG.Monster.B.TwoA.Census.PermBFS
 public import CFSG.Monster.B.TwoA.Co2Inv.Data
 public import CFSG.Monster.B.TwoA.Co2Inv.RowsInputs
+public import Certificates.Certificate3056Base
 
 public noncomputable section
 
@@ -34,13 +34,10 @@ open CFSG.Monster CFSG.Monster.Code CFSG.Monster.B.Co2 CFSG.Monster.VisCert CFSG
   CFSG.Monster.Visible CFSG.Monster.ScalarKernel CFSG.Monster.VisQuot CFSG.Monster.SpinLattice
   CFSG.Monster.B.TwoA CFSG.Monster.B.TwoA.Census
 
-theorem sixCheck_eq_true : sixCheck = true :=
-  Certificates.certificate3056
-
 theorem sixCheck_parts : natCertOK act6 20 valid6 root6 sixCert =
     true ∧
     sixCert.pts.size = 23040 ∧ ∀ t < 6, rowOf root6 t = zBasis[t]! := by
-  have h := sixCheck_eq_true
+  have h := CertificateChecks.Batch3056.six
   simp only [sixCheck, Bool.and_eq_true, beq_iff_eq, List.all_eq_true, List.mem_range] at h
   exact ⟨h.1.1, h.1.2, h.2⟩
 

@@ -2,6 +2,7 @@ module
 
 public import CFSG.Assembly.Defs
 import CFSG.RankThree.PartTwo.Sec5.Tools
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -35,19 +36,13 @@ section Base
 
 variable {z : Fin 3 → H} {t : H}
 
-theorem pow_val_add {x : H} (hx : x ^ 3 = 1) (a b : ZMod 3) :
-    x ^ (a + b).val = x ^ a.val * x ^ b.val := by
-  rw [← pow_add, ZMod.val_add]
-  conv_rhs => rw [← Nat.mod_add_div (a.val + b.val) 3]
-  rw [pow_add, pow_mul, hx, one_pow, mul_one]
-
 theorem commute_pow (hf : WreathFacts z t) (i j : Fin 3) (m n : ℕ) :
     Commute (z i ^ m) (z j ^ n) :=
   Commute.pow_pow (hf.comm_z i j) m n
 
 theorem vecElt_add (hf : WreathFacts z t) (v w : Fin 3 → ZMod 3) :
     vecElt z (v + w) = vecElt z v * vecElt z w := by
-  simp only [vecElt, Pi.add_apply, pow_val_add (hf.pow_z _)]
+  simp only [vecElt, Pi.add_apply, pow_val_add_of_pow_three (hf.pow_z _)]
   set p0 := z 0 ^ (v 0).val
   set p1 := z 1 ^ (v 1).val
   set p2 := z 2 ^ (v 2).val
@@ -92,9 +87,9 @@ theorem baseA_eq_range (hf : WreathFacts z t) : baseA z = (vecHom hf).range := b
       ⟨Multiplicative.ofAdd (Pi.single i 1), vecElt_single_one i⟩
     exact sup_le (sup_le (zpowers_le.mpr (hz 0)) (zpowers_le.mpr (hz 1))) (zpowers_le.mpr (hz 2))
   · rintro _ ⟨v, rfl⟩
-    exact mul_mem (mul_mem (pow_mem (mem_sup_left (mem_sup_left (mem_zpowers _))) _)
-      (pow_mem (mem_sup_left (mem_sup_right (mem_zpowers _))) _))
-      (pow_mem (mem_sup_right (mem_zpowers _)) _)
+    exact mul_mem (mul_mem (pow_mem (Subgroup.mem_sup_left (Subgroup.mem_sup_left (mem_zpowers _))) _)
+      (pow_mem (Subgroup.mem_sup_left (Subgroup.mem_sup_right (mem_zpowers _))) _))
+      (pow_mem (Subgroup.mem_sup_right (mem_zpowers _)) _)
 
 theorem mem_baseA_iff (hf : WreathFacts z t) {x : H} : x ∈ baseA z ↔ ∃ v, vecElt z v = x := by
   rw [baseA_eq_range hf]
@@ -105,9 +100,9 @@ theorem vecElt_mem_baseA (hf : WreathFacts z t) (v : Fin 3 → ZMod 3) : vecElt 
 
 theorem z_mem_baseA (i : Fin 3) : z i ∈ baseA z := by
   fin_cases i
-  · exact mem_sup_left (mem_sup_left (mem_zpowers _))
-  · exact mem_sup_left (mem_sup_right (mem_zpowers _))
-  · exact mem_sup_right (mem_zpowers _)
+  · exact Subgroup.mem_sup_left (Subgroup.mem_sup_left (mem_zpowers _))
+  · exact Subgroup.mem_sup_left (Subgroup.mem_sup_right (mem_zpowers _))
+  · exact Subgroup.mem_sup_right (mem_zpowers _)
 
 theorem card_baseA (hf : WreathFacts z t) : Nat.card (baseA z) = 27 := by
   rw [baseA_eq_range hf, ← Nat.card_congr (MonoidHom.ofInjective (vecHom_injective hf)).toEquiv,
@@ -246,7 +241,7 @@ theorem t_notMem_baseA (hf : WreathFacts z t) : t ∉ baseA z := by
   rintro ⟨v, hv⟩
   exact hf.t_ne v hv
 
-theorem t_mem_wreathW : t ∈ wreathW z t := mem_sup_right (mem_zpowers _)
+theorem t_mem_wreathW : t ∈ wreathW z t := Subgroup.mem_sup_right (mem_zpowers _)
 
 theorem isPGroup_wreathW (hf : WreathFacts z t) : IsPGroup 3 (wreathW z t) := by
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩

@@ -13,6 +13,7 @@ import CFSG.LocalAnalysis.GLTheoremA.CatA.T171ShapeSetup
 import CFSG.LocalAnalysis.GLTheoremA.CatA.T171ShapeU6Mark
 import CFSG.LocalAnalysis.GLTheoremA.CatA.T171ShapeU6Size
 import CFSG.LocalAnalysis.GLTheoremA.CatA.T171ShapeU6Type9Frame
+import CFSG.Shared.Mathlib.GroupTheory.Index_3
 
 public section
 
@@ -41,9 +42,9 @@ private theorem exists_big_elem_abelian_pow {Ω : Type} [Group Ω] [Finite Ω] {
   have hcomm : ∀ a ∈ E₀, ∀ b ∈ Subgroup.zpowers x, a * b = b * a := fun a _ b hb =>
     Subgroup.mem_center_iff.1 (hCz hb) a
   refine ⟨E₀ ⊔ Subgroup.zpowers x,
-    IsElemAbelian.sup_of_commute hE₀ (isElemAbelian_zpowers hx3) hcomm,
+    IsElemAbelian.sup_of_commute hE₀ (Quasithin.isElemAbelian_zpowers_of_pow_eq_one hx3) hcomm,
     sup_le_sup_right hE₀S _, ?_⟩
-  have h2 := card_sup_mul_card_inf_of_le_normalizer hCN
+  have h2 := GH74.GLS.Stage1.Thm3.Sec4.M.card_sup_mul_card_inf hCN
   rw [hC3] at h2
   have h3 : Nat.card ↥(E₀ ⊓ Subgroup.zpowers x) ≤
       Nat.card ↥(E₀ ⊓ Subgroup.centralizer (S : Set Ω)) :=
@@ -99,7 +100,7 @@ theorem qsF3U38_of_t171 (hShape : T171.T171ShapeFact) (hNoAct : T171Sh.TwE6NoAct
   have cfg := h.cfg
   have : Nontrivial (PSimple 3 K) := (isSimple_of_isU3eight hU).toNontrivial
   have hKc := (h.nlAct (T123C.dvd_card_of_nontrivial_pSimple Nat.prime_three inferInstance)).comp
-  have hChev : IsChevSimple 2 (PSimple 3 K) := isChevTwo_of_isU3eight hU
+  have hChev : IsChevSimple 2 (PSimple 3 K) := S10.lemma103_chev2_of_isU3eight hU
   obtain ⟨β, hβB, hβD, hni⟩ := SG.exists_not_innDiagOn_of_u38 h hU hB
   have hCfg := S265D.cfg_of_qsnl h
   have hMax := S265D.maxG_of_qsnl h
@@ -136,7 +137,7 @@ theorem qsF3U38_of_t171 (hShape : T171.T171ShapeFact) (hNoAct : T171Sh.TwE6NoAct
         (fun g _ => Subgroup.mem_centralizer_singleton_iff.2 (cfg.xcen g)) cfg.two cfg.bnorm
       have hc : ⁅t, b⁆ ∈ Subgroup.centralizer (S : Set Ω) :=
         hTB (Subgroup.commutator_mem_commutator ht hb)
-      exact hnc (centMod_iff.1 (centMod_of_mem_centralizer hc))
+      exact hnc (centMod_iff.1 (Yardstones.Md0ec50421ce4.centMod_of_mem_centralizer hc))
     · have := hmaxE E hEel
       omega
 

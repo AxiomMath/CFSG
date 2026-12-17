@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Monster.B.TwoA.Amalgam.LocalBldClassical
+import CFSG.Init.Data.Fin.Basic
 
 public noncomputable section
 
@@ -16,7 +17,7 @@ open CFSG.Monster CFSG.Monster.B CFSG.Monster.B.TwoA CFSG.Monster.B.Geometry
 theorem Pc_le_iSup_Qam
     (i : Fin 4) :
     Pc i ≤ ⨆ (j : Fin 4) (_ : j ∈ {j : Fin 4 | j ≠ i}), Qam j := by
-  rcases E6.StdF4.fin4_cases i with rfl | rfl | rfl | rfl
+  rcases fin4_cases i with rfl | rfl | rfl | rfl
   · exact unit_residue.2.2.2.2.1
   · exact plane4_residue.2.2.2.2
   · exact plane2_residue.2.2.2.2
@@ -51,7 +52,7 @@ theorem cosetCS_connected :
 theorem isResidueBuilding_base
     (i : Fin 4) :
     cosetCS.IsResidueBuilding nativeCoxeterSystem {j | j ≠ i} baseChamber := by
-  rcases E6.StdF4.fin4_cases i with rfl | rfl | rfl | rfl
+  rcases fin4_cases i with rfl | rfl | rfl | rfl
   · exact unit_residue.2.2.2.1
   · exact plane4_residue.2.2.2.1
   · exact plane2_residue.2.2.2.1

@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.ComponentInitial.ProjectiveOrthogonalLocalComponentSplit
 public import CFSG.LocalAnalysis.ComponentInitial.ProjectiveSymplecticLocalComponentPaired
+import CFSG.Mathlib.LinearAlgebra.Multilinear.TensorProduct
 
 public section
 
@@ -18,11 +19,6 @@ section Frame
 
 variable {B : LinearMap.BilinForm K V} {m : ℕ} {b d : Fin m → V}
 
-theorem bilin_left_sum_symm (hbb : ∀ i j, B (b i) (b j) = 0)
-    (hbd : ∀ i j, B (b i) (d j) = if i = j then 1 else 0) (c : Fin m ⊕ Fin m → K) (i : Fin m) :
-    B (b i) (∑ a, c a • Sum.elim b d a) = c (Sum.inr i) := by
-  simp [map_sum, Fintype.sum_sum_type, hbb, hbd]
-
 theorem bilin_right_sum_symm (hdd : ∀ i j, B (d i) (d j) = 0)
     (hdb : ∀ i j, B (d i) (b j) = if i = j then 1 else 0) (c : Fin m ⊕ Fin m → K) (i : Fin m) :
     B (d i) (∑ a, c a • Sum.elim b d a) = c (Sum.inl i) := by
@@ -36,7 +32,7 @@ theorem linearIndependent_sumElim_symm (hbb : ∀ i j, B (b i) (b j) = 0)
   intro c hc a
   rcases a with i | i
   · rw [← bilin_right_sum_symm hdd hdb c i, hc, map_zero]
-  · rw [← bilin_left_sum_symm hbb hbd c i, hc, map_zero]
+  · rw [← bilin_left_sum hbb hbd c i, hc, map_zero]
 
 variable {bV : Basis (Fin m ⊕ Fin m) K V}
 
@@ -44,13 +40,6 @@ theorem repr_inl_symm (hdd : ∀ i j, B (d i) (d j) = 0)
     (hdb : ∀ i j, B (d i) (b j) = if i = j then 1 else 0) (hbV : ⇑bV = Sum.elim b d) (v : V)
     (i : Fin m) : bV.repr v (Sum.inl i) = B (d i) v := by
   have h1 := bilin_right_sum_symm hdd hdb (bV.repr v) i
-  rw [← hbV, bV.sum_repr] at h1
-  exact h1.symm
-
-theorem repr_inr_symm (hbb : ∀ i j, B (b i) (b j) = 0)
-    (hbd : ∀ i j, B (b i) (d j) = if i = j then 1 else 0) (hbV : ⇑bV = Sum.elim b d) (v : V)
-    (i : Fin m) : bV.repr v (Sum.inr i) = B (b i) v := by
-  have h1 := bilin_left_sum_symm hbb hbd (bV.repr v) i
   rw [← hbV, bV.sum_repr] at h1
   exact h1.symm
 
@@ -68,7 +57,7 @@ theorem pairedHermForm_id_eq_bilin (hbb : ∀ i j, B (b i) (b j) = 0)
       Sum.elim_inr, smul_eq_mul, smul_eq_mul]
   rw [pairedHermForm_eq, Basis.equivFun_symm_apply, Basis.equivFun_symm_apply, hbV, key]
   refine Finset.sum_congr rfl fun i _ => ?_
-  rw [bilin_left_sum_symm hbb hbd, bilin_right_sum_symm hdd hdb]
+  rw [bilin_left_sum hbb hbd, bilin_right_sum_symm hdd hdb]
   rfl
 
 end Frame
@@ -123,7 +112,7 @@ theorem paired_case {ℓ f : ℕ} (hℓ : ℓ.Prime) (hℓ2 : ℓ ≠ 2) (hf : 1
     intro x i j
     rw [hF]
     exact LinearMap.toMatrixAlgEquiv_apply bP _ i j
-  have hL' : CFSG.IsComponent (L.map F.toMonoidHom) := isComponent_map_of_isComponent F hL
+  have hL' : CFSG.IsComponent (L.map F.toMonoidHom) := LocalCores.isComponent_map_mulEquiv F hL
   have : Group.IsPerfect (L.map F.toMonoidHom) := hL'.1.1
   have : Nontrivial (L.map F.toMonoidHom) := CFSG.LocalCores.isQuasisimple_nontrivial hL'.1
   have hSL : L.map F.toMonoidHom = CatalogueBGeneralLinear.specialLinearRange m K := by
@@ -153,8 +142,8 @@ theorem paired_case {ℓ f : ℕ} (hℓ : ℓ.Prime) (hℓ2 : ℓ ≠ 2) (hf : 1
     hBP _ (bP i).2 _ (bP j).2
   have hdd : ∀ i j, Q.polarBilin (d i) (d j) = 0 := fun i j => hBN _ (hdN i) _ (hdN j)
   have hdb : ∀ i j, Q.polarBilin (d i) (bP j : V) = if i = j then 1 else 0 := fun i j => by
-    rw [hdB i (bP j), Basis.coord_apply, Basis.repr_self, Finsupp.single_apply]
-    exact if_congr eq_comm rfl rfl
+    rewrite [hdB i (bP j), Basis.coord_apply, Basis.repr_self, Finsupp.single_apply]
+    exact rfl
   have hbd : ∀ i j, Q.polarBilin (bP i : V) (d j) = if i = j then 1 else 0 := fun i j => by
     rw [QuadraticMap.polarBilin_apply_apply, QuadraticMap.polar_comm,
       ← QuadraticMap.polarBilin_apply_apply, hdb j i]
@@ -223,7 +212,7 @@ theorem paired_case {ℓ f : ℕ} (hℓ : ℓ.Prime) (hℓ2 : ℓ ≠ 2) (hf : 1
     have h21 : P.toBlocks₂₁ = 0 := by
       ext i j
       change P (Sum.inr i) (Sum.inl j) = 0
-      rw [hPe, hbV, Sum.elim_inl, repr_inr_symm (b := fun i => (bP i : V)) hbb hbd hbV]
+      rw [hPe, hbV, Sum.elim_inl, ProjectiveSymplectic.repr_inr' (b := fun i => (bP i : V)) hbb hbd hbV]
       exact hBP _ (bP i).2 _ (mem_positiveSquareKernel_of_commute hxT (bP j).2)
     have hblocks : fromBlocks (M : Matrix (Fin m) (Fin m) K) 0 0 P.toBlocks₂₂ = P := by
       calc fromBlocks (M : Matrix (Fin m) (Fin m) K) 0 0 P.toBlocks₂₂ =

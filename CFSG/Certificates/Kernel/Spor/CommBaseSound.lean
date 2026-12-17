@@ -12,10 +12,6 @@ open CFSG.KC.Enum CFSG.KS CFSG.KS.Raw.Orb CFSG.ComponentClassification.M12Cover
 
 variable {n w nL : ℕ} {L : ℕ → ℕ} {ℓ : ℕ → Equiv.Perm (Fin n)}
 
-theorem bIf_eqC (c t e : Bool) :
-    Bool.rec (motive := fun _ => Bool) e t c = (if c = true then t else e) := by
-  cases c <;> rfl
-
 theorem notB_true {b : Bool} (h : notB b = true) : b = false := by
   cases b
   · rfl
@@ -35,7 +31,7 @@ theorem anyL_iff {α : Type} {f : α → Bool} {l : List α} :
   | nil => exact ⟨fun h => absurd h Bool.false_ne_true, fun ⟨a, ha, _⟩ => absurd ha List.not_mem_nil⟩
   | cons a l ih =>
     change bIf(f a, true, anyL f l) = true ↔ _
-    rw [bIf_eqC]
+    rw [Raw.Orb.bIf_eq]
     by_cases h : f a = true
     · simp [h]
     · simp [h, ih]
@@ -43,18 +39,6 @@ theorem anyL_iff {α : Type} {f : α → Bool} {l : List α} :
 theorem lettersOK_iff {W : List ℕ} : lettersOK nL W = true ↔ ∀ z ∈ W, z < nL := by
   rw [lettersOK, allL_iff]
   exact forall₂_congr fun z _ => by rw [Nat.blt_eq]
-
-theorem prep_unique {P : ℕ} {g h : Equiv.Perm (Fin n)} (hg : PRep n w P g) (hh : PRep n w P h) :
-    g = h :=
-  Equiv.ext fun y => Fin.ext (by rw [← hg y, ← hh y])
-
-theorem prep_inv_of_permOK {P Q : ℕ} {g : Equiv.Perm (Fin n)} (hg : PRep n w P g)
-    (h : permOK n w (mask w) (n * w) P Q = true) : PRep n w Q g⁻¹ := by
-  intro y
-  have e := ((permOK_facts h).2.2 (g⁻¹ y) (g⁻¹ y).2).2
-  have hy : g (g⁻¹ y) = y := by simp
-  rw [hg (g⁻¹ y), hy] at e
-  exact e
 
 @[expose] def word (ℓ : ℕ → Equiv.Perm (Fin n)) (W : List ℕ) : Equiv.Perm (Fin n) :=
   (W.map ℓ).prod
@@ -64,7 +48,7 @@ theorem wapp_eq (hL : ∀ z < nL, PRep n w (L z) (ℓ z)) :
   | [], _, y => rfl
   | z :: W, hW, y => by
     change strictN (wapp w (mask w) L W y) (fun v => pg w (mask w) (L z) v) = _
-    rw [strictN_eq, wapp_eq hL (fun a ha => hW a (List.mem_cons_of_mem z ha)) y,
+    rw [QMdlK.strictN_q, wapp_eq hL (fun a ha => hW a (List.mem_cons_of_mem z ha)) y,
       hL z (hW z List.mem_cons_self)]
     simp only [word, List.map_cons, List.prod_cons, Equiv.Perm.mul_apply]
 
@@ -81,7 +65,7 @@ theorem allowed_cases {b pr y : ℕ} {ex : List (ℕ × ℕ)} {sw : List (ℕ ×
     (h : allowed b ex sw pr y = true) :
     y = b ∨ (pr = b ∧ ((∃ e ∈ ex, e.1 = y) ∨ ∃ t ∈ sw, t.1 = y)) ∨ (pr ≠ b ∧ y = pr) := by
   unfold allowed at h
-  rw [bIf_eqC, bIf_eqC, bIf_eqC] at h
+  rw [Raw.Orb.bIf_eq, Raw.Orb.bIf_eq, Raw.Orb.bIf_eq] at h
   by_cases h1 : y = b
   · exact Or.inl h1
   rw [ite_eq_right (by rwa [Nat.beq_eq])] at h
@@ -123,7 +107,7 @@ theorem sq_fix_of_baseOK (hL : ∀ z < nL, PRep n w (L z) (ℓ z)) {x : Equiv.Pe
   replace hall : ∀ y < n, fixAll w (mask w) L ss y = true → allowed b ex sw pr y = true :=
     fun y hy hf => by
       have := hall y hy
-      rwa [bIf_eqC, ite_eq_left hf] at this
+      rwa [Raw.Orb.bIf_eq, ite_eq_left hf] at this
   refine ⟨hb, ?_⟩
   set B : Fin n := ⟨b, hb⟩
   have hS : ∀ s ∈ ss, word ℓ s B = B := fun s hs =>
@@ -179,7 +163,7 @@ theorem eq_one_of_forestOK (hL : ∀ z < nL, PRep n w (L z) (ℓ z)) {X : Equiv.
     | _ d ih =>
       intro p hp
       have hq := h p p.2
-      rw [strictB_eq, bIf_eqC] at hq
+      rw [strictB_eq, Raw.Orb.bIf_eq] at hq
       by_cases hqp : Nat.beq (pg w (mask w) PF p) p = true
       · rw [ite_eq_left hqp, anyL_iff] at hq
         obtain ⟨r, hr, hr1⟩ := hq

@@ -51,6 +51,7 @@ public import Certificates.Certificate121
 public import Certificates.Certificate122
 public import Certificates.Certificate123
 public import CFSG.ClassicalInvolution.RouteD.TWT9Typed
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement_3
 
 public section
 
@@ -136,13 +137,13 @@ theorem leaf_twin_group (hp2 : p ≠ 2) (hq : 5 ≤ p ^ f) (hΩ : InClass p f Ω
   obtain ⟨J₁, hJ₁, hJ₁R⟩ := e.comp RJ hRJ
   obtain ⟨J₂, hJ₂, hJ₂R⟩ := e.comp RJ' hRJ'
   have hKJ₁ : Commutes K J₁ :=
-    commutes_symm ((e.commutes_iff hY hΩ hP1 hJ₁ hK hRJ hJ₁R hKR).mpr cJ0)
+    Commutes.symm ((e.commutes_iff hY hΩ hP1 hJ₁ hK hRJ hJ₁R hKR).mpr cJ0)
   have hKJ₂ : Commutes K J₂ :=
-    commutes_symm ((e.commutes_iff hY hΩ hP1 hJ₂ hK hRJ' hJ₂R hKR).mpr cJ'0)
+    Commutes.symm ((e.commutes_iff hY hΩ hP1 hJ₂ hK hRJ' hJ₂R hKR).mpr cJ'0)
   have hTJ₁ : Commutes T J₁ :=
-    commutes_symm ((e.commutes_iff hY hΩ hP1 hJ₁ hT hRJ hJ₁R hTR).mpr cJT)
+    Commutes.symm ((e.commutes_iff hY hΩ hP1 hJ₁ hT hRJ hJ₁R hTR).mpr cJT)
   have hTJ₂ : Commutes T J₂ :=
-    commutes_symm ((e.commutes_iff hY hΩ hP1 hJ₂ hT hRJ' hJ₂R hTR).mpr cJ'T)
+    Commutes.symm ((e.commutes_iff hY hΩ hP1 hJ₂ hT hRJ' hJ₂R hTR).mpr cJ'T)
   have hJJ : Commutes J₁ J₂ := (e.commutes_iff hY hΩ hP1 hJ₁ hJ₂ hRJ hJ₁R hJ₂R).mpr cJJ'
   have hJne : J₁ ≠ J₂ := fun h => by
     rw [← h] at hJJ

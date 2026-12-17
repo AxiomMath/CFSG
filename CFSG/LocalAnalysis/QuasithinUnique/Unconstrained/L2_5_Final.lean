@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LocalAnalysis.QuasithinUnique.Unconstrained.A6FinalSC
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -44,11 +46,11 @@ theorem final_contra_of_sq (h : Lv2527 N t zK)
   have hsupL : E ≤ E ⊔ CFSG.conjugate E N.x := le_sup_left
   have hsupR : CFSG.conjugate E N.x ≤ E ⊔ CFSG.conjugate E N.x := le_sup_right
   have hxN : N.x ∈ Subgroup.normalizer ((E ⊔ CFSG.conjugate E N.x : Subgroup G) : Set G) := by
-    apply mem_normalizer_of_conj_mem
-    apply closed_sup_of
+    apply mem_normalizer_of_forall_conj_mem
+    apply conj_mem_sup_of
     · intro y hy
       have hw : N.x⁻¹ * y * N.x ∈ CFSG.conjugate E N.x := by
-        rw [BenderBranch.mem_conjugate_iff]
+        rw [ComponentClassification.SolAltLit.mem_conjugate_iff_conj]
         have : N.x * (N.x⁻¹ * y * N.x) * N.x⁻¹ = y := by group
         rw [this]; exact hy
       have h1 := C.normS_conj hE hxxS hxx _ hw
@@ -56,11 +58,11 @@ theorem final_contra_of_sq (h : Lv2527 N t zK)
       rw [e1]
       exact hsupR h1
     · intro y hy
-      exact hsupL (BenderBranch.mem_conjugate_iff.mp hy)
+      exact hsupL (ComponentClassification.SolAltLit.mem_conjugate_iff_conj.mp hy)
   have hS2 : IsPGroup 2 ↥N.S := N.tuple.sylow.isPGroup
   have hAS : E ⊔ CFSG.conjugate E N.x ≤ N.S := by
     refine sup_le (fun y hy => N.SK_le_S (hE.hEK hy)) (fun g hg => ?_)
-    have h1 : N.x * g * N.x⁻¹ ∈ E := BenderBranch.mem_conjugate_iff.mp hg
+    have h1 : N.x * g * N.x⁻¹ ∈ E := ComponentClassification.SolAltLit.mem_conjugate_iff_conj.mp hg
     have h2 := N.x_conj_S' (N.SK_le_S (hE.hEK h1))
     simpa [mul_assoc] using h2
   have hA2 : IsPGroup 2 ↥(E ⊔ CFSG.conjugate E N.x) := hS2.to_le hAS

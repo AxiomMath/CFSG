@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.GLTheoremA.CatA.I167CDefs
 
 import CFSG.Open.StatedZModTwo
 import CFSG.RankThree.PartTwo.Sec21.HeringFFLOut
+import CFSG.Mathlib.Order.Hom.PowersetCard
 
 public section
 
@@ -55,18 +56,6 @@ theorem i167CLin_bb_inner {S : Type} [Group S] {K : Type} [Field K] [Finite K] (
     rw [hy, CFSG.ComponentClassification.OuterAutomorphisms.congr_conj,
       MulEquiv.apply_symm_apply])⟩
 
-private lemma i167CLin_tilde_basic_aux1 {S : Type} [Group S] (hcen : Subgroup.center S = ⊥) :
-    Function.Injective (MulAut.conj : S →* MulAut S) := by
-  rw [← MonoidHom.ker_eq_bot_iff, eq_bot_iff]
-  intro z hz
-  rw [MonoidHom.mem_ker] at hz
-  rw [← hcen, Subgroup.mem_center_iff]
-  intro g
-  have h := congrArg (fun φ : MulAut S => φ g) hz
-  simp only [MulAut.conj_apply, MulAut.one_apply] at h
-  calc g * z = z * g * z⁻¹ * z := by rw [h]
-    _ = z * g := by group
-
 private lemma i167CLin_tilde_basic_aux2 {S : Type} [Group S]
     {α : MulAut S} {K : Type} [Field K] [Finite K] {d : ℕ}
     (e : S ≃* LargeEvenProj (StatedSL d K)) (φ : GL (Fin d) K ≃* S)
@@ -109,7 +98,7 @@ theorem i167CLin_tilde_basic {S : Type} [Group S] (hcen : Subgroup.center S = �
       MulAut.congr e α (LargeEvenProjMk (StatedSL d K) h) = LargeEvenProjMk (StatedSL d K) h')
     (Ã : Subgroup (GL (Fin d) K)) (hÃ : ∀ x, x ∈ Ã ↔ (MulAut.conj (φ x) : MulAut S) ∈ Bb) :
     IsElemAbelian 3 Ã ∧ g ∈ Ã ∧ α = MulAut.conj (φ g) := by
-  have hinj : Function.Injective (MulAut.conj : S →* MulAut S) := i167CLin_tilde_basic_aux1 hcen
+  have hinj : Function.Injective (MulAut.conj : S →* MulAut S) := conj_inj_of_center_bot hcen
   have hα : α = MulAut.conj (φ g) := i167CLin_tilde_basic_aux2 e φ hφ g hgr
   have hinjψ : Function.Injective
       (fun x : GL (Fin d) K => (MulAut.conj (φ x) : MulAut S)) := hinj.comp φ.injective
@@ -164,14 +153,6 @@ theorem i167CLin_tilde_max {S : Type} [Group S] {Bb : Subgroup (MulAut S)} (hSc 
   have hconj : MulAut.conj σ ∈ Bb := hSc σ hcent hσ3
   rw [hÃ]
   simpa [hσ] using hconj
-
-private theorem i167CLin_tilde_centJ_aux1 {K : Type*} [Field K] [Finite K] (hK : Nat.card K = 2) :
-    (2 : K) = 0 := by
-  let := Fintype.ofFinite K
-  have hcard : Fintype.card K = 2 := by rw [← Nat.card_eq_fintype_card]; exact hK
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have : CharP K 2 := charP_of_card_eq_prime hcard
-  exact_mod_cast CharP.cast_eq_zero K 2
 
 private theorem i167CLin_tilde_centJ_aux2 {K : Type} [Field K] {V : Type} [AddCommGroup V] [Module K V]
     (A G : V →ₗ[K] V) (h2 : (2 : K) = 0) (hG : G ^ 3 = 1) (hAG : A * G = G * A) :
@@ -287,29 +268,6 @@ private theorem i167CLin_tilde_centJ_aux4 {K : Type} [Field K] {d : ℕ} {g a m 
   have := congrArg (fun f : (Fin d → K) →ₗ[K] (Fin d → K) => LinearMap.toMatrixAlgEquiv' f) hcomm
   simpa [A, M] using this
 
-private theorem i167CLin_tilde_centJ_aux5 {S : Type} [Group S] (hcen : Subgroup.center S = ⊥) :
-    Function.Injective (MulAut.conj : S →* MulAut S) := by
-  intro x y hxy
-  have h : ∀ z : S, x * z * x⁻¹ = y * z * y⁻¹ := by
-    intro z
-    have := congrArg (fun f : MulAut S => f z) hxy
-    simpa using this
-  have hcent : y⁻¹ * x ∈ Subgroup.center S := by
-    rw [Subgroup.mem_center_iff]
-    intro z
-    have hz := congrArg (fun w => y⁻¹ * w) (h z)
-    have hz' : y⁻¹ * x * z * x⁻¹ = z * y⁻¹ := by simpa [mul_assoc] using hz
-    calc z * (y⁻¹ * x) = z * y⁻¹ * x := by simp [mul_assoc]
-      _ = (y⁻¹ * x * z * x⁻¹) * x := by rw [← hz']
-      _ = y⁻¹ * x * z := by simp [mul_assoc]
-  have h1 : y⁻¹ * x = 1 := by
-    have := hcent
-    rwa [hcen, Subgroup.mem_bot] at this
-  have : x = y := by
-    have := congrArg (fun w => y * w) h1
-    simpa [mul_assoc] using this
-  exact this
-
 private theorem i167CLin_tilde_centJ_aux6 {S : Type} [Group S] {K : Type} [Field K] {d : ℕ}
     (e : S ≃* LargeEvenProj (StatedSL d K)) (φ : GL (Fin d) K ≃* S)
     (hφ : ∀ x : GL (Fin d) K, ∃ hx : x ∈ StatedSL d K, e (φ x) = LargeEvenProjMk (StatedSL d K) ⟨x, hx⟩)
@@ -353,7 +311,7 @@ private theorem i167CLin_tilde_centJ_aux7 {S : Type} [Group S] (hcen : Subgroup.
     a ∈ Subgroup.zpowers g := by
   obtain ⟨k, hk⟩ := Subgroup.mem_zpowers_iff.mp h
   have hconj : MulAut.conj ((φ g) ^ k) = MulAut.conj (φ a) := by rw [map_zpow]; exact hk
-  have hxy : (φ g) ^ k = φ a := i167CLin_tilde_centJ_aux5 hcen hconj
+  have hxy : (φ g) ^ k = φ a := conj_inj_of_center_bot hcen hconj
   exact Subgroup.mem_zpowers_iff.mpr ⟨k, φ.injective (by rw [map_zpow]; exact hxy)⟩
 
 theorem i167CLin_tilde_centJ {S : Type} [Group S] (hcen : Subgroup.center S = ⊥) {Bb : Subgroup (MulAut S)}
@@ -370,7 +328,7 @@ theorem i167CLin_tilde_centJ {S : Type} [Group S] (hcen : Subgroup.center S = �
     ∀ a ∈ Ã, (∀ v ∈ LinearMap.ker (Matrix.toLin' ((g : Matrix (Fin d) (Fin d) K) - 1)),
       (a : Matrix (Fin d) (Fin d) K) *ᵥ v = v) → a ∈ Subgroup.zpowers g := by
   intro a ha hker
-  have h2 : (2 : K) = 0 := i167CLin_tilde_centJ_aux1 hK
+  have h2 : (2 : K) = 0 := two_eq_zero_of_natCard_two hK
   have haW : ∀ v : Fin d → K, Matrix.toLin' ((g : Matrix (Fin d) (Fin d) K) - 1) v = 0 →
       (a : Matrix (Fin d) (Fin d) K) *ᵥ v = v :=
     fun v hv => hker v (LinearMap.mem_ker.mpr hv)

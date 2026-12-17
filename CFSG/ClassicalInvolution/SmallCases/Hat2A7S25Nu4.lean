@@ -23,18 +23,12 @@ variable {G : Type} [Group G] [Finite G] [IsSimpleGroup G] {Ω : Set (Subgroup G
   {π : OddQuot K →* A7} {zE : OddQuot K}
 
 
-theorem swap_inv (hsw : C25I.IsSwap K K' z t₀) : t₀⁻¹ = t₀ := inv_eq_of_mul_eq_one_right hsw.sq
-
-theorem swap_swapK' (hsw : C25I.IsSwap K K' z t₀) : conjSub t₀ K' = K := by
-  have h1 : conjSub (t₀ * t₀) K = K := by rw [hsw.sq, conjSub_one]
-  rwa [conjSub_mul, hsw.swapK] at h1
-
 theorem swap_conj_mem_normalizer (h : Hyp25T Ω K K' W S R R' z t u₁ u₂ t')
     (hsw : C25I.IsSwap K K' z t₀) {x : G} (hxz : x * z = z * x) (hxK : conjSub x K = K) :
     t₀ * x * t₀ ∈ Subgroup.normalizer (K : Set G) := by
   have hxK' : conjSub x K' = K' := (N.cz_fix_iff h hxz).mp hxK
   refine mem_normalizer_iff_conjSub_eq.mpr ?_
-  rw [conjSub_mul, conjSub_mul, hsw.swapK, hxK', swap_swapK' hsw]
+  rw [conjSub_mul, conjSub_mul, hsw.swapK, hxK', C25I.IsSwap.swapK' hsw]
 
 theorem swap_cover (h : Hyp25T Ω K K' W S R R' z t u₁ u₂ t') (hsw : C25I.IsSwap K K' z t₀)
     {g : G} (hg : g * z = z * g) : conjSub g K = K ∨ conjSub (g * t₀) K = K := by
@@ -53,7 +47,7 @@ theorem triv_of_triv_swap (h : Hyp25T Ω K K' W S R R' z t u₁ u₂ t') (cov : 
   have hwz : (t₀ * t') * z = z * (t₀ * t') :=
     ((show Commute t₀ z from hsw.comm).mul_left (show Commute t' z from htz)).eq
   have hwK : conjSub (t₀ * t') K = K := by
-    rw [conjSub_mul, N.conjSub_t'_K h, swap_swapK' hsw]
+    rw [conjSub_mul, N.conjSub_t'_K h, C25I.IsSwap.swapK' hsw]
   have hwN : t₀ * t' ∈ Subgroup.normalizer (K : Set G) := mem_normalizer_iff_conjSub_eq.mpr hwK
   have hct : t₀ * (t₀ * t') * t₀ ∈ Subgroup.normalizer (K : Set G) :=
     swap_conj_mem_normalizer h hsw hwz hwK
@@ -61,7 +55,7 @@ theorem triv_of_triv_swap (h : Hyp25T Ω K K' W S R R' z t u₁ u₂ t') (cov : 
   obtain ⟨hN, hz, hN', hν, hν'⟩ := hy
   obtain ⟨-, -, hN2, -, hν2⟩ := hy2
   have e1 : t' * y * t' = t₀ * ((t₀ * t') * y * (t₀ * t')⁻¹) * t₀ := by
-    rw [mul_inv_rev, h.ht'inv, swap_inv hsw]
+    rw [mul_inv_rev, h.ht'inv, C25I.IsSwap.inv hsw]
     calc t' * y * t' = (t₀ * t₀) * t' * y * t' * (t₀ * t₀) := by rw [hsw.sq]; group
       _ = t₀ * (t₀ * t' * y * (t' * t₀)) * t₀ := by group
   refine ⟨hN, hz, ?_, hν, ?_⟩
@@ -110,7 +104,7 @@ theorem exists_triv_conj' (h : Hyp25T Ω K K' W S R R' z t u₁ u₂ t') (cov : 
   have hsq : z * z = 1 := h.hz.sq
   have htz : t₀ * z = z * t₀ := hsw.comm
   have ht2 : t₀ * t₀ = 1 := hsw.sq
-  have hti : t₀⁻¹ = t₀ := swap_inv hsw
+  have hti : t₀⁻¹ = t₀ := C25I.IsSwap.inv hsw
   obtain ⟨k, hkK, hkν⟩ := exists_k_nuG' h cov haK hnK hn'K hε
   obtain ⟨n', hn'⟩ : ∃ n' : G, n' = t₀ * n * t₀ := ⟨_, rfl⟩
   rw [← hn'] at hn'K hkν

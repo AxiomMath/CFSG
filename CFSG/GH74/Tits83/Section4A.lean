@@ -2,6 +2,7 @@ module
 
 public import CFSG.GH74.BNPair.Dihedral
 public import CFSG.GH74.Tits83.Section3D
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Lattice_3
 
 public section
 
@@ -138,7 +139,7 @@ structure OctFrame (T : TitsSystem G 8) where
   e8_ne : e8 ≠ 1
 
 theorem exists_octFrame {T : TitsSystem G 8} (hT : T.Normalized) : Nonempty (OctFrame T) := by
-  obtain ⟨e1, he1, he1'⟩ := Subgroup.exists_mem_ne_one_of_ne_bot (T.ne_bot 1)
+  obtain ⟨e1, he1, he1'⟩ := exists_ne_one_of_ne_bot (T.ne_bot 1)
   obtain ⟨e8, he8, he8'⟩ := T.exists_Uprime hT (j := 8) ⟨4, by norm_num⟩
   exact ⟨⟨hT, e1, e8, he1, he1', he8, he8'⟩⟩
 

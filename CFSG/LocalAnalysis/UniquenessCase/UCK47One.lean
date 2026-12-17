@@ -2,6 +2,10 @@ module
 
 public import CFSG.LocalAnalysis.UniquenessCase.UCK41
 public import CFSG.GroupTheory.ElemAbelianClosure
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Mathlib.RepresentationTheory.Basic
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Lattice_2
 
 public section
 
@@ -32,17 +36,6 @@ private lemma conjSub_zpowers {G : Type*} [Group G] (g x : G) :
     conjSub g (Subgroup.zpowers x) = Subgroup.zpowers (g * x * g⁻¹) := by
   rw [conjSub, MonoidHom.map_zpowers, MulEquiv.coe_toMonoidHom, MulAut.conj_apply]
 
-private lemma zmod_two_eq_zero_or_one (μ : ZMod 2) : μ = 0 ∨ μ = 1 := by
-  revert μ; decide
-
-private lemma apply_inv_apply {G V : Type*} [Group G] [AddCommGroup V] [Module (ZMod 2) V]
-    (ρ : Representation (ZMod 2) G V) (g : G) (x : V) : ρ g⁻¹ (ρ g x) = x := by
-  rw [← mul_apply_eq_comp, ← map_mul, inv_mul_cancel, map_one, one_apply_eq_self]
-
-private lemma apply_apply_inv {G V : Type*} [Group G] [AddCommGroup V] [Module (ZMod 2) V]
-    (ρ : Representation (ZMod 2) G V) (g : G) (x : V) : ρ g (ρ g⁻¹ x) = x := by
-  rw [← mul_apply_eq_comp, ← map_mul, mul_inv_cancel, map_one, one_apply_eq_self]
-
 private lemma fixSub_conjSub {G V : Type*} [Group G] [AddCommGroup V] [Module (ZMod 2) V]
     (ρ : Representation (ZMod 2) G V) (g : G) (A : Subgroup G) :
     fixSub ρ (conjSub g A) = (fixSub ρ A).map (ρ g) := by
@@ -59,48 +52,17 @@ private lemma fixSub_conjSub {G V : Type*} [Group G] [AddCommGroup V] [Module (Z
       have h2 : ρ g (ρ a (ρ g⁻¹ w)) = w := by
         simpa only [map_mul, mul_apply_eq_comp] using h
       calc ρ a (ρ g⁻¹ w) = ρ g⁻¹ (ρ g (ρ a (ρ g⁻¹ w))) :=
-            (apply_inv_apply ρ g (ρ a (ρ g⁻¹ w))).symm
+            (repInvApply ρ g (ρ a (ρ g⁻¹ w))).symm
         _ = ρ g⁻¹ w := by rw [h2]
-    · exact apply_apply_inv ρ g w
+    · exact repApplyInv ρ g w
   · rintro ⟨u, hu, rfl⟩ y hy
     rw [mem_conjSub_iff] at hy
     have h1 : ρ g⁻¹ (ρ y (ρ g u)) = u := by
       have hya : ρ (g⁻¹ * y * g) u = u := hu (g⁻¹ * y * g) hy
       simpa only [map_mul, mul_apply_eq_comp] using hya
     calc ρ y (ρ g u) = ρ g (ρ g⁻¹ (ρ y (ρ g u))) :=
-          (apply_apply_inv ρ g (ρ y (ρ g u))).symm
+          (repApplyInv ρ g (ρ y (ρ g u))).symm
       _ = ρ g u := by rw [h1]
-
-private lemma isElemAbelian_zpowers {G : Type*} [Group G] {p : ℕ} {x : G} (hx : x ^ p = 1) :
-    CFSG.Open.IsElemAbelian p (Subgroup.zpowers x) := by
-  rw [Subgroup.zpowers_eq_closure]
-  exact CFSG.Open.IsElemAbelian.closure_of_commute
-    (by rintro a rfl b rfl; rfl) (by rintro a rfl; exact hx)
-
-private lemma mem_sup_of_commute {G : Type*} [Group G] {A B : Subgroup G}
-    (hc : ∀ a ∈ A, ∀ b ∈ B, a * b = b * a) {x : G} (hx : x ∈ A ⊔ B) :
-    ∃ a ∈ A, ∃ b ∈ B, x = a * b := by
-  rw [← Subgroup.closure_eq A, ← Subgroup.closure_eq B, ← Subgroup.closure_union] at hx
-  induction hx using Subgroup.closure_induction with
-  | mem y hy =>
-    rcases hy with hy | hy
-    · exact ⟨y, hy, 1, B.one_mem, (mul_one y).symm⟩
-    · exact ⟨1, A.one_mem, y, hy, (one_mul y).symm⟩
-  | one => exact ⟨1, A.one_mem, 1, B.one_mem, (mul_one 1).symm⟩
-  | mul y z _ _ hy hz =>
-    obtain ⟨a, ha, b, hb, rfl⟩ := hy
-    obtain ⟨a', ha', b', hb', rfl⟩ := hz
-    refine ⟨a * a', A.mul_mem ha ha', b * b', B.mul_mem hb hb', ?_⟩
-    have hba : b * a' = a' * b := (hc a' ha' b hb).symm
-    calc a * b * (a' * b') = a * (b * a') * b' := by group
-      _ = a * (a' * b) * b' := by rw [hba]
-      _ = a * a' * (b * b') := by group
-  | inv y _ hy =>
-    obtain ⟨a, ha, b, hb, rfl⟩ := hy
-    refine ⟨a⁻¹, A.inv_mem ha, b⁻¹, B.inv_mem hb, ?_⟩
-    have hba : b * a = a * b := (hc a ha b hb).symm
-    calc (a * b)⁻¹ = b⁻¹ * a⁻¹ := by group
-      _ = a⁻¹ * b⁻¹ := by rw [← mul_inv_rev, ← mul_inv_rev, hba]
 
 private lemma conj_pow_mul_eq {G : Type*} [Group G] {d z c : G}
     (hcd : c * d * c⁻¹ = z * d) (hcZ : c * z = z * c) :
@@ -154,8 +116,8 @@ private lemma hyperplane_eq_zpowers_or_conj {G : Type*} [Group G] [Finite G] {r 
     rw [← hi, ← hj]
     exact (hdzc.zpow_zpow i j).eq
   have hXel : CFSG.Open.IsElemAbelian r X :=
-    CFSG.Open.IsElemAbelian.sup_of_commute (isElemAbelian_zpowers hd_pow)
-      (isElemAbelian_zpowers hzr) hcross
+    CFSG.Open.IsElemAbelian.sup_of_commute (Quasithin.isElemAbelian_zpowers_of_pow_eq_one hd_pow)
+      (Quasithin.isElemAbelian_zpowers_of_pow_eq_one hzr) hcross
   have hinf : D0 ⊓ Z = ⊥ := by
     have hdvd : Nat.card (D0 ⊓ Z : Subgroup G) ∣ Nat.card Z := by
       have h := Subgroup.card_subgroup_dvd_card ((D0 ⊓ Z).subgroupOf Z)
@@ -210,7 +172,7 @@ private lemma hyperplane_eq_zpowers_or_conj {G : Type*} [Group G] [Finite G] {r 
       rw [hBsup]
       exact (le_sup_left : D0 ≤ D0 ⊔ Z) (Subgroup.mem_zpowers d)
     obtain ⟨b, hbB, z', hz'Z, hdb⟩ :=
-      mem_sup_of_commute (A := B) (B := Z)
+      HardMathSupport.Solomon.Coordinator.i224_mem_sup_of_comm (V := B) (R := Z)
         (fun x hx y hy => hXel.comm (hBX hx) (hZle hy)) hdX
     rw [hZ] at hz'Z
     obtain ⟨m, hm⟩ := Subgroup.mem_zpowers_iff.mp hz'Z
@@ -362,8 +324,8 @@ theorem k47_one {G : Type} [Group G] [Finite G]
     rw [← hi, ← hj]
     exact (hdzc.zpow_zpow i j).eq
   have hXel : CFSG.Open.IsElemAbelian r (D0 ⊔ Z) :=
-    CFSG.Open.IsElemAbelian.sup_of_commute (isElemAbelian_zpowers hd_pow)
-      (isElemAbelian_zpowers hzr) hcross'
+    CFSG.Open.IsElemAbelian.sup_of_commute (Quasithin.isElemAbelian_zpowers_of_pow_eq_one hd_pow)
+      (Quasithin.isElemAbelian_zpowers_of_pow_eq_one hzr) hcross'
   have hXne : D0 ⊔ Z ≠ ⊥ := by
     intro hbot
     have hdX' : d ∈ D0 ⊔ Z :=
@@ -394,7 +356,7 @@ theorem k47_one {G : Type} [Group G] [Finite G]
     exact hz1 (hρ (by rw [hz_id, map_one]))
   push Not at harith
   obtain ⟨i, hi⟩ := harith
-  simp only [_root_.IsConcreteLE.le_iff] at hi
+  simp only [_root_.IsMemLE.le_iff_mem_imp_mem] at hi
   push Not at hi
   obtain ⟨w, hwB, hwZ⟩ := hi
   have hzw : ρ z w ≠ w := by
@@ -461,13 +423,13 @@ theorem k47_one {G : Type} [Group G] [Finite G]
     apply hzu
     rw [← hμ, hμ1, one_smul]
   have hμ0 : μ = 0 := by
-    have h : μ = 0 ∨ μ = 1 := zmod_two_eq_zero_or_one μ
+    have h : μ = 0 ∨ μ = 1 := zmod2_cases μ
     tauto
   have hz0 : ρ z v = 0 := by rw [← hμ, hμ0, zero_smul]
   have hzinj : Function.Injective (ρ z) := by
     intro a b hab
     have h1 := congrArg (ρ z⁻¹) hab
-    rw [apply_inv_apply ρ z a, apply_inv_apply ρ z b] at h1
+    rw [repInvApply ρ z a, repInvApply ρ z b] at h1
     exact h1
   exact hv_ne (hzinj (hz0.trans (map_zero (ρ z)).symm))
 

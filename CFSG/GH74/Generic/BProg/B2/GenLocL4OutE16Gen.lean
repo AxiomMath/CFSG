@@ -1,6 +1,8 @@
 module
 
 public import CFSG.GH74.Generic.BProg.B2.GenLocL5Gen
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 
@@ -45,7 +47,7 @@ theorem not_sectional_of_E16 {J : Type} [Group J] [Finite J] {A : Type} [Group A
   have hW'card : Nat.card ↥W' = Nat.card ↥W :=
     Nat.card_congr (Subgroup.subgroupOfEquivOfLe hWinn).toEquiv
   have hW'ea : CFSG.IsElementaryAbelian 2 ↥W' := by
-    refine WeakSigGen.isElementaryAbelian_of_forall (G := ↥(innJoin α)) (fun x hx y hy => ?_)
+    refine GLS.Stage2.Signalizer.Odd87.isElementaryAbelian_two_of_forall (G := ↥(innJoin α)) (fun x hx y hy => ?_)
       (fun x hx => ?_)
     · apply Subtype.ext
       exact congrArg (fun z : ↥W => (z : MulAut J)) (mul_comm' (⟨x.1, hx⟩ : W) ⟨y.1, hy⟩)
@@ -61,12 +63,6 @@ theorem not_sectional_of_E16 {J : Type} [Group J] [Finite J] {A : Type} [Group A
 section E16
 
 variable {J : Type} [Group J]
-
-theorem conj_eq_one_of_mem_center {z : J} (hz : z ∈ Subgroup.center J) : (MulAut.conj z : MulAut J) = 1 := by
-  ext x
-  have h := Subgroup.mem_center_iff.1 hz x
-  rw [MulAut.conj_apply, ← h, mul_inv_cancel_right]
-  rfl
 
 theorem conj_comm_of_mul_eq {z g h : J} (hz : z ∈ Subgroup.center J) (hgh : g * h = z * (h * g)) :
     (MulAut.conj g : MulAut J) * MulAut.conj h = MulAut.conj h * MulAut.conj g := by
@@ -225,17 +221,6 @@ section E16e
 
 variable {J : Type} [Group J] [Finite J] {z : J}
 
-theorem two_mul_card_le {G : Type*} [Group G] [Finite G] {H K : Subgroup G} (h : H < K) :
-    2 * Nat.card ↥H ≤ Nat.card ↥K := by
-  have h1 := Subgroup.card_lt_of_lt h
-  obtain ⟨k, hk⟩ := Subgroup.card_dvd_of_le h.le
-  have hk2 : 2 ≤ k := by
-    by_contra hk2
-    push Not at hk2
-    interval_cases k <;> simp at hk <;> omega
-  calc 2 * Nat.card ↥H ≤ k * Nat.card ↥H := Nat.mul_le_mul_right _ hk2
-    _ = Nat.card ↥K := by rw [hk, mul_comm]
-
 theorem VE_card (hz2 : z * z = 1) (hz1 : z ≠ 1) (g : Fin 4 → J)
     (h01 : g 0 * g 1 = z * (g 1 * g 0)) (h23 : g 2 * g 3 = z * (g 3 * g 2))
     (h02 : g 0 * g 2 = g 2 * g 0) (h03 : g 0 * g 3 = g 3 * g 0) (h12 : g 1 * g 2 = g 2 * g 1)
@@ -311,10 +296,10 @@ theorem VE_card (hz2 : z * z = 1) (hz1 : z ≠ 1) (g : Fin 4 → J)
     rw [this] at h1
     simp at h1
     exact hz1 h1
-  have c1 := two_mul_card_le s1
-  have c2 := two_mul_card_le s2
-  have c3 := two_mul_card_le s3
-  have c4 := two_mul_card_le s4
+  have c1 := two_mul_card_le_of_lt s1
+  have c2 := two_mul_card_le_of_lt s2
+  have c3 := two_mul_card_le_of_lt s3
+  have c4 := two_mul_card_le_of_lt s4
   rw [Subgroup.card_bot] at c1
   omega
 
@@ -336,7 +321,7 @@ theorem exists_E16 {J : Type} [Group J] [Finite J] {z : J} (hz : z ∈ Subgroup.
   refine ⟨VE g, VE_le_range g, ?_, VE_card hz2 hz1 g h01 h23 h02 h03 h12 h13, fun u hu => VE_commute hz g u hu⟩
   have hc := VE_comm hz g hrel
   have hs := VE_sq hz g hrel hsq
-  exact WeakSigGen.isElementaryAbelian_of_forall hc hs
+  exact GLS.Stage2.Signalizer.Odd87.isElementaryAbelian_two_of_forall hc hs
 
 end Pack
 

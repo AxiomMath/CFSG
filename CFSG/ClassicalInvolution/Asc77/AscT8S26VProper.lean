@@ -14,7 +14,7 @@ variable {G : Type} [Group G] {Ω : Set (Subgroup G)}
 
 theorem s26_omegaNbrGen_le_sigmaNorm (hΩ : ConjInvariant Ω) {K : Subgroup G} (hK : K ∈ Ω) :
     omegaNbrGen Ω K ≤ sigmaNorm Ω K :=
-  iSup₂_le fun _ hM => s26_le_sigmaNorm_of_mem_dComp hΩ hK (T8.mem_dComp_of_mem_omegaNbr hM)
+  iSup₂_le fun _ hM => T7A.le_sigmaNorm_of_mem_dComp hΩ hK (T7A.mem_dComp_of_mem_omegaNbr hM)
 
 variable {p f : ℕ} [Fact p.Prime]
 

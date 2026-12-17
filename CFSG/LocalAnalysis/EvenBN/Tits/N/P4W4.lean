@@ -18,7 +18,7 @@ variable {G : Type} [Group G] [Finite G] {d : Data G} {z₀ : G}
 
 theorem Us_fixes_z0 (h49 : d.Thm49Statement) (hd : d.Hyp) (hz : d.S56Z0 z₀) (h10 : Node10 d z₀)
     (h17s : Node17s d z₀) {u : MulAut ↥d.s56V} (hu : u ∈ Us d) : u (z0V hz) = z0V hz :=
-  (fix_Us_iff h49 hd hz h10 h17s.2.1 hz.mem_V).2 (mem_sup_right (mem_zpowers z₀)) u hu
+  (fix_Us_iff h49 hd hz h10 h17s.2.1 hz.mem_V).2 (Subgroup.mem_sup_right (mem_zpowers z₀)) u hu
 
 theorem Us_le_W1s (h49 : d.Thm49Statement) (hd : d.Hyp) (hz : d.S56Z0 z₀) (h09 : Node09 d z₀)
     (h10 : Node10 d z₀) (h17s : Node17s d z₀) (h17 : Node17 d z₀) (h18 : Node18 d) :
@@ -37,7 +37,7 @@ theorem W1s_centralizer_x (h49 : d.Thm49Statement) (hd : d.Hyp) (hz : d.S56Z0 z�
   have htU : ∀ u ∈ Us d, star d d.t * u = u * star d d.t := fun u hu =>
     hCt u (IsF20.U_le_Pgrp _ _ _ hu)
   have htx : star d d.t * star d d.x₅ = star d d.x₅ * star d d.t :=
-    hCt _ (mem_sup_right (mem_sup_left (mem_zpowers _)))
+    hCt _ (Subgroup.mem_sup_right (Subgroup.mem_sup_left (mem_zpowers _)))
   obtain ⟨haW, haz0⟩ := (mem_W1s_iff hz).1 ha
   have h1 : star d d.t ∈ DeltaS d := by
     rw [h18.2.2.2]

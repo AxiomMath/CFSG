@@ -38,11 +38,6 @@ private theorem endg_h1_eq_bot_of_map {Y : Subgroup X} (S : Subgroup ↥Y)
   exact Subtype.ext h1
 
 omit [Finite X] in
-private theorem endg_h1_le_pCore {Y : Subgroup X} (hY : Y.Normal) (hp : IsPGroup 2 Y) :
-    Y ≤ pCore 2 X :=
-  le_sSup ⟨hY, hp⟩
-
-omit [Finite X] in
 theorem endg_pCore_eq_bot_of_normal (ho : pCore 2 X = ⊥) {Y : Subgroup X} (hY : Y.Normal) :
     pCore 2 ↥Y = ⊥ := by
   have hstab : ∀ g : X, ∀ u ∈ pCore 2 ↥Y, endg_h1_conjEquiv hY g u ∈ pCore 2 ↥Y := by
@@ -56,7 +51,7 @@ theorem endg_pCore_eq_bot_of_normal (ho : pCore 2 X = ⊥) {Y : Subgroup X} (hY 
   have hnorm := endg_h1_map_normal hY (pCore 2 ↥Y) hstab
   have hp : IsPGroup 2 ((pCore 2 ↥Y).map Y.subtype) :=
     IsPGroup.map CFSG.pCore_isPGroup Y.subtype
-  have hle : (pCore 2 ↥Y).map Y.subtype ≤ pCore 2 X := endg_h1_le_pCore hnorm hp
+  have hle : (pCore 2 ↥Y).map Y.subtype ≤ pCore 2 X := Quasithin.Stellmacher.PU.L3YC.le_pCore_two' hnorm hp
   rw [ho, le_bot_iff] at hle
   exact endg_h1_eq_bot_of_map _ hle
 
@@ -112,7 +107,7 @@ theorem endg_eq_bot_of_normal_abelian {H : Subgroup X} (ho : pCore 2 X = ⊥)
       Subgroup.mem_map_of_mem _ (MonoidHom.mem_range.mpr ⟨g, rfl⟩)
     rw [hObot, Subgroup.mem_bot] at hmem
     exact Subtype.ext hmem
-  have hle : Y ≤ pCore 2 X := endg_h1_le_pCore hY hYp
+  have hle : Y ≤ pCore 2 X := Quasithin.Stellmacher.PU.L3YC.le_pCore_two' hY hYp
   rw [ho, le_bot_iff] at hle
   exact hle
 

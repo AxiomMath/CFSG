@@ -4,6 +4,7 @@ public import CFSG.RankThree.GF2n.Stroth80.GriessLinear
 public import CFSG.GroupTheory.PerfectCoverProduct
 public import CFSG.Quasithin.Background.P3OrthoOm4
 public import CFSG.Adapters.StatedSLPerfect
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
 
 public section
 
@@ -50,19 +51,13 @@ section Omega
 
 variable {K : Type} [Field K] [Finite K] [CharP K 2] {E : Type} [Group E] [Finite E]
 
-private theorem nonempty_mulEquiv_statedOmegaPlus_four (h4 : 4 ≤ Nat.card K) :
-    Nonempty (↥(StatedOmega (StatedQuadPlus 2 K)) ≃* ↥(StatedSL 2 K) × ↥(StatedSL 2 K)) := by
-  obtain ⟨e⟩ := CFSG.Quasithin.G11.P3Ortho.Om4.iso_of_card K h4
-  exact ⟨e.trans (MulEquiv.prodCongr (specialLinearGroupEquivStatedSL 2 K)
-    (specialLinearGroupEquivStatedSL 2 K))⟩
-
 theorem statedOmegaPlus_four_ker_exponent (hGA : GriessAllModelsStatement) {f : ℕ} (hf : 2 ≤ f)
     (hK : Nat.card K = 2 ^ f) (hE : Group.IsPerfect E) (π : E →* GL (Fin 2 ⊕ Fin 2) K)
     (hrange : π.range = StatedOmega (StatedQuadPlus 2 K)) (hker : π.ker ≤ Subgroup.center E) :
     ∀ y ∈ π.ker, y ^ (if f = 2 then 2 else 1) = 1 := by
-  have h4 : 4 ≤ Nat.card K := hK ▸ two_pow_ge_four hf
+  have h4 : 4 ≤ Nat.card K := hK ▸ four_le_two_pow hf
   obtain ⟨π₁, hπ₁, hk₁⟩ := exists_surjective_codRestrict π hrange
-  obtain ⟨e⟩ := nonempty_mulEquiv_statedOmegaPlus_four h4
+  obtain ⟨e⟩ := LocalAnalysis.UniquenessCase.PartTwo.nonempty_statedOmegaFour_mulEquiv_prod h4
   let π₂ : E →* ↥(StatedSL 2 K) × ↥(StatedSL 2 K) := e.toMonoidHom.comp π₁
   have hπ₂ : Function.Surjective π₂ := e.surjective.comp hπ₁
   have hk₂ : π₂.ker = π.ker := by

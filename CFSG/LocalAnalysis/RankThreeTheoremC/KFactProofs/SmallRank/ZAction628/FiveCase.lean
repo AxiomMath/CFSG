@@ -4,6 +4,11 @@ public import CFSG.LocalAnalysis.RankThreeTheoremC.KFactProofs.SmallRank.ZAction
 public import CFSG.LocalAnalysis.RankThreeTheoremC.KFactProofs.SmallRank.ZAction628.Q8D8
 public import CFSG.LocalAnalysis.RankThreeTheoremC.GL83SmallRank62xDefs
 public import CFSG.LocalAnalysis.RankThreeTheoremC.KFactProofs.SmallRank.ZAction629.Shapes
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Mathlib.Algebra.Group.Commutator
 
 public section
 
@@ -17,25 +22,6 @@ open scoped commutatorElement
 variable {K : Type} [Group K] [Finite K]
 
 omit [Finite K] in
-theorem q8d8_inv_eq {x : K} (hx : x ^ 2 = 1) : x⁻¹ = x := by
-  rw [inv_eq_iff_mul_eq_one, ← pow_two]
-  exact hx
-
-omit [Finite K] in
-theorem q8d8_swap {x y t : K} (h : ⁅x, y⁆ = t) : x * y = t * (y * x) := by
-  rw [← h, commutatorElement_def]
-  group
-
-omit [Finite K] in
-theorem q8d8_comm_of_swap {x y t : K} (h : x * y = t * (y * x)) : ⁅x, y⁆ = t := by
-  rw [commutatorElement_def, h]
-  group
-
-omit [Finite K] in
-theorem q8d8_tt {t : K} (ht2 : t ^ 2 = 1) (w : K) : t * (t * w) = w := by
-  rw [← mul_assoc, ← pow_two, ht2, one_mul]
-
-omit [Finite K] in
 theorem q8d8_swap_symm {x y t : K} (ht2 : t ^ 2 = 1) (h : x * y = t * (y * x)) :
     y * x = t * (x * y) := by
   rw [h, q8d8_tt ht2]
@@ -43,7 +29,7 @@ theorem q8d8_swap_symm {x y t : K} (ht2 : t ^ 2 = 1) (h : x * y = t * (y * x)) :
 omit [Finite K] in
 theorem q8d8_sq {x y t : K} (hx : x ^ 2 = 1) (hy : y ^ 2 = 1) (h : ⁅x, y⁆ = t) :
     (x * y) ^ 2 = t := by
-  rw [← h, commutatorElement_def, q8d8_inv_eq hx, q8d8_inv_eq hy, pow_two]
+  rw [← h, commutatorElement_def, sq_eq_one_inv hx, sq_eq_one_inv hy, pow_two]
   simp only [mul_assoc]
 
 omit [Finite K] in
@@ -80,30 +66,6 @@ theorem q8d8_anti_prod {x y z t : K} (ht2 : t ^ 2 = 1) (hxt : x * t = t * x)
       _ = t * (x * z) := by rw [h4]
   rw [h1, h2, q8d8_tt ht2]
 
-omit [Finite K] in
-theorem q8d8_closure_comm {S T : Set K} (h : ∀ x ∈ S, ∀ y ∈ T, x * y = y * x) :
-    ∀ g ∈ Subgroup.closure S, ∀ h' ∈ Subgroup.closure T, g * h' = h' * g := by
-  intro g hg h' hh'
-  have h1 : Subgroup.closure T ≤ Subgroup.centralizer (Subgroup.closure S : Set K) := by
-    rw [Subgroup.closure_le]
-    intro y hy
-    rw [SetLike.mem_coe, Subgroup.mem_centralizer_iff]
-    intro g' hg'
-    have h2 : Subgroup.closure S ≤ Subgroup.centralizer ({y} : Set K) := by
-      rw [Subgroup.closure_le]
-      intro x hx
-      rw [SetLike.mem_coe, Subgroup.mem_centralizer_iff]
-      intro z hz
-      rw [Set.mem_singleton_iff] at hz
-      rw [hz]
-      exact (h x hx y hy).symm
-    have h3 := h2 hg'
-    rw [Subgroup.mem_centralizer_iff] at h3
-    exact (h3 y rfl).symm
-  have h3 := h1 hh'
-  rw [Subgroup.mem_centralizer_iff] at h3
-  exact h3 g hg
-
 theorem q8d8_assemble {R A B : Subgroup K} {t : K} (hR : IsExt2 R t)
     (hcard : Nat.card R = 32) (hQ : Nonempty (A ≃* QuaternionGroup 2))
     (hD : Nonempty (B ≃* DihedralGroup 4)) (hA8 : Nat.card A = 8) (hB8 : Nat.card B = 8)
@@ -121,7 +83,7 @@ theorem q8d8_assemble {R A B : Subgroup K} {t : K} (hR : IsExt2 R t)
     rw [hinf, Nat.card_zpowers]
     exact orderOf_eq_prime hR.t_sq hR.t_ne
   have hcsup : Nat.card ↥(A ⊔ B) = 32 := by
-    have h := shape5_card_sup_mul_inf hAB
+    have h := y7a_card_sup_mul_inf hAB
     rw [hcardinf, hA8, hB8] at h
     omega
   have hsup : A ⊔ B = R :=
@@ -157,7 +119,7 @@ theorem q8d8_of_five_involutions {R : Subgroup K} {t : K} (hR : IsExt2 R t)
     · exact (hcm 4 0 1 (by decide) (by decide)).symm
     · exact (hcm 3 1 2 (by decide) (by decide)).symm
     · exact (hcm 4 1 2 (by decide) (by decide)).symm
-  have hAB := q8d8_closure_comm hgen
+  have hAB := d4_closure_commute hgen
   have hmemA : ∀ x ∈ ({s 0 * s 1, s 1 * s 2} : Set K),
       x ∈ Subgroup.closure ({s 0 * s 1, s 1 * s 2} : Set K) := fun x hx =>
     Subgroup.subset_closure hx
@@ -198,44 +160,18 @@ open scoped commutatorElement
 variable {K : Type} [Group K] [Finite K]
 
 omit [Finite K] in
-theorem fiveInv_zpowers_cases {t x : K} (ht2 : t ^ 2 = 1) (hx : x ∈ zpowers t) :
-    x = 1 ∨ x = t := by
-  obtain ⟨n, rfl⟩ := Subgroup.mem_zpowers_iff.mp hx
-  have hn : n = 2 * (n / 2) + n % 2 := (Int.mul_ediv_add_emod n 2).symm
-  have h2 : t ^ (2 : ℤ) = 1 := by simpa using ht2
-  rcases Int.emod_two_eq_zero_or_one n with h | h
-  · left
-    rw [hn, h, add_zero, zpow_mul, h2, one_zpow]
-  · right
-    rw [hn, h, zpow_add, zpow_mul, h2, one_zpow, one_mul, zpow_one]
-
-omit [Finite K] in
-theorem fiveInv_mul_self {t x : K} (ht2 : t ^ 2 = 1) (hx : x ∈ zpowers t) : x * x = 1 := by
-  rcases fiveInv_zpowers_cases ht2 hx with rfl | rfl
-  · simp
-  · simpa [pow_two] using ht2
-
-omit [Finite K] in
-theorem fiveInv_inv_eq {t x : K} (ht2 : t ^ 2 = 1) (hx : x ∈ zpowers t) : x⁻¹ = x :=
-  inv_eq_of_mul_eq_one_right (fiveInv_mul_self ht2 hx)
-
-omit [Finite K] in
 theorem fiveInv_commute_of_mem {R : Subgroup K} {t x r : K} (hR : IsExt2 R t) (hx : x ∈ zpowers t)
     (hr : r ∈ R) : r * x = x * r := by
-  rcases fiveInv_zpowers_cases hR.t_sq hx with rfl | rfl
+  rcases eq_one_or_eq_of_mem_zpowers_of_sq hR.t_sq hx with rfl | rfl
   · simp
   · exact hR.t_comm r hr
 
 omit [Finite K] in
 theorem fiveInv_conj_zpowers {t z x : K} (ht2 : t ^ 2 = 1) (hzt : z * t = t * z)
     (hx : x ∈ zpowers t) : z * x * z⁻¹ = x := by
-  rcases fiveInv_zpowers_cases ht2 hx with rfl | rfl
+  rcases eq_one_or_eq_of_mem_zpowers_of_sq ht2 hx with rfl | rfl
   · simp
   · rw [hzt, mul_inv_cancel_right]
-
-omit [Finite K] in
-theorem fiveInv_comm_swap (a b : K) : a * b = ⁅a, b⁆ * (b * a) := by
-  simp only [commutatorElement_def]; group
 
 omit [Finite K] in
 theorem fiveInv_comm_mul_right {R : Subgroup K} {t a b c : K} (hR : IsExt2 R t) (ha : a ∈ R)
@@ -346,7 +282,7 @@ omit [Finite K] in
 theorem fiveInv_fixed_of_conj {R : Subgroup K} {t z P u : K} (hR : IsExt2 R t) (hz : z ^ 5 = 1)
     (hzt : z * t = t * z) (hfix : ∀ r ∈ R, z * r = r * z → r ∈ zpowers t) (hPR : P ∈ R)
     (hu : u ∈ zpowers t) (h : z * P * z⁻¹ = u * P) : P ∈ zpowers t := by
-  rcases fiveInv_zpowers_cases hR.t_sq hu with h1 | h1
+  rcases eq_one_or_eq_of_mem_zpowers_of_sq hR.t_sq hu with h1 | h1
   · rw [h1, one_mul] at h
     exact hfix P hPR (by rw [← mul_inv_eq_iff_eq_mul]; exact h)
   · exfalso
@@ -402,8 +338,8 @@ theorem fiveInv_eq_of_prod {t b1 b2 : K} (ht2 : t ^ 2 = 1) (ht1 : t ≠ 1) (hb1 
     (h : b1 * (b2 * b1) * (b2 * b2 * b1) * (b1 * b2 * b2 * b1) = 1) : b1 = b2 := by
   have htt : t * t = 1 := by rw [← pow_two]; exact ht2
   have htt' : ∀ x : K, t * (t * x) = x := fun x => by rw [← mul_assoc, htt, one_mul]
-  rcases fiveInv_zpowers_cases ht2 hb1 with h1 | h1 <;>
-    rcases fiveInv_zpowers_cases ht2 hb2 with h2 | h2
+  rcases eq_one_or_eq_of_mem_zpowers_of_sq ht2 hb1 with h1 | h1 <;>
+    rcases eq_one_or_eq_of_mem_zpowers_of_sq ht2 hb2 with h2 | h2
   · rw [h1, h2]
   · exfalso
     rw [h1, h2] at h
@@ -414,22 +350,6 @@ theorem fiveInv_eq_of_prod {t b1 b2 : K} (ht2 : t ^ 2 = 1) (ht1 : t ≠ 1) (hb1 
     apply ht1
     simpa [mul_assoc, htt, htt'] using h
   · rw [h1, h2]
-
-omit [Finite K] in
-theorem fiveInv_conj_closure {S : Set K} {g : K}
-    (hg : ∀ x ∈ S, g * x * g⁻¹ ∈ Subgroup.closure S) {x : K} (hx : x ∈ Subgroup.closure S) :
-    g * x * g⁻¹ ∈ Subgroup.closure S := by
-  induction hx using Subgroup.closure_induction with
-  | mem x hx => exact hg x hx
-  | one => simp
-  | mul x y hx hy ihx ihy =>
-    have : g * (x * y) * g⁻¹ = (g * x * g⁻¹) * (g * y * g⁻¹) := by group
-    rw [this]
-    exact Subgroup.mul_mem _ ihx ihy
-  | inv x hx ih =>
-    have : g * x⁻¹ * g⁻¹ = (g * x * g⁻¹)⁻¹ := by group
-    rw [this]
-    exact Subgroup.inv_mem _ ih
 
 omit [Finite K] in
 theorem fiveInv_not_abelian {R : Subgroup K} {t z : K}
@@ -500,13 +420,13 @@ theorem fiveInv_main {R : Subgroup K} {t z : K} (hR : IsExt2 R t) (hz : z ^ 5 = 
   obtain ⟨b1, b2, hb1, hb2, htab, hsq⟩ := fiveInv_table hR hzt haR ha2 hsucc hper
   have hP := fiveInv_prod_mem hR hz hzt hfix haR ha2 hsucc hper
   have hP2 : (a 0 * a 1 * a 2 * a 3 * a 4) ^ 2 = 1 := by
-    rcases fiveInv_zpowers_cases hR.t_sq hP with h | h
+    rcases eq_one_or_eq_of_mem_zpowers_of_sq hR.t_sq hP with h | h
     · rw [h, one_pow]
     · rw [h, hR.t_sq]
   rw [hsq] at hP2
   have hb : b1 = b2 := fiveInv_eq_of_prod hR.t_sq hR.t_ne hb1 hb2 hP2
   have hb1t : b1 = t := by
-    rcases fiveInv_zpowers_cases hR.t_sq hb1 with h | h
+    rcases eq_one_or_eq_of_mem_zpowers_of_sq hR.t_sq hb1 with h | h
     · exfalso
       refine fiveInv_not_abelian hfix hstar haR ha0 hsucc hper ?_
       intro i j hi hj

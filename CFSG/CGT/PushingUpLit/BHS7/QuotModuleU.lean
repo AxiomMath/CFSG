@@ -5,6 +5,7 @@ public import CFSG.CGT.PushingUpLit.BHS5.FiveSixAsm
 public import CFSG.CGT.PushingUpLit.BHS6.Basic
 public import CFSG.CGT.PushingUpLit.BHS7.QuotAutOn
 public import CFSG.CGT.PushingUpLit.Transport
+import CFSG.Mathlib.GroupTheory.QuotientGroup.Defs
 
 public section
 
@@ -187,7 +188,7 @@ theorem relIndex_ker_le_secFix (hV : ∀ v : V, v ^ 2 = 1)
     ((secActOf ψ hψ).ker ⊓ B).relIndex B ≤ (secFix (B.map ψ) X Y).relIndex X := by
   set u := secActOf ψ hψ with hu
   have hU2 : ∀ x : SecMod X Y, x ^ 2 = 1 :=
-    BHS5.quot_sq_eq_one (fun v : ↥X => Subtype.ext (hV v)) _
+    quot_sq_of (fun v : ↥X => Subtype.ext (hV v)) _
   have hmin' := BHS5.MinPar.map_of_ker_le u hmin hker
   have hO2' := BHS5.pCoreOf_map_eq_bot_of_ker_le u hmin hker hO2
   have hBU : B.map u ≤ T'.map u := Subgroup.map_mono hBT

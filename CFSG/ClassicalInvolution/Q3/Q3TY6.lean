@@ -2,6 +2,7 @@ module
 
 public import CFSG.ClassicalInvolution.Q3.Q3TY4
 public import CFSG.ClassicalInvolution.Q3.Q3TY5
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -31,7 +32,7 @@ theorem twistedB2BlockPair_of_locImg3 {G : Type} [Group G] [Finite G] {Ω : Set 
     Subtype.ext (by simpa using hA12 (a : G) (Subgroup.mem_subgroupOf.mp ha))
   obtain ⟨W', hW'⟩ := twistedB2BlockPair_lift3 hirr hg6
     (O := classicalInvolutionOddCore ↥(locLayer Ω x)) hP1
-    (CFSG.ComponentClassification.OddCore.odd_card _) hO3 hexp (perfect_subgroupOf hB hBp) h
+    (CFSG.ComponentClassification.OddCore.odd_card _) hO3 hexp (typeU_perfect_subgroupOf hB hBp) h
   have := twistedB2BlockPair_map hirr hW' (locLayer Ω x).subtype (locLayer Ω x).subtype_injective
   rw [Subgroup.subgroupOf_map_subtype, Subgroup.subgroupOf_map_subtype, inf_eq_left.mpr hA,
     inf_eq_left.mpr hB] at this
@@ -65,7 +66,7 @@ theorem exists_nodes_typeTwistedD3 {m : ℕ} (hm : 4 ≤ m)
       (∀ a b : Fin (m - 1), a.val + 3 = m → b.val + 2 = m →
         ∃ W, TwistedB2BlockPair (minusCoeffs_irr 3 1) W (j a) (j b)) := by
   have hirr := minusCoeffs_irr 3 1
-  have h2 : (2 : GaloisField 3 1) ≠ 0 := Q3W.two_ne_zero_gf3
+  have h2 : (2 : GaloisField 3 1) ≠ 0 := two_ne_zero_gf3
   have := fact_shortField hirr
   have := finite_shortField (b := (minusCoeffs 3 1).1) (c := (minusCoeffs 3 1).2)
   obtain ⟨jL, hjLmem, hjLc, hjLp, hjLK, hjLimg⟩ := c.exists_nodes_minus3 hm
@@ -94,13 +95,13 @@ theorem exists_nodes_typeTwistedD3 {m : ℕ} (hm : 4 ≤ m)
   have hjL12 : ∀ a, ∀ x ∈ jL a, x ^ 12 = 1 := fun a => by
     obtain ⟨zL, hzL⟩ := c.hΩ.classical (jL a) (hjLmem a).1.1
     exact pow_twelve_of_exact hzL (c.hex _ (hjLmem a).1.1)
-  have hKjs : Commutes K js := RouteD.Gaps.commutes_symm
+  have hKjs : Commutes K js := Commutes.symm
     (commutes_of_commutes_locImg_perfect c.hP1 hjsY hKY hjsperf fun x hx y hy => by
       rw [hjsimg] at hx
       obtain ⟨r, -, rfl⟩ := hx
       exact (c.d.comm₀ y (c.hQ₀ hy) _ ⟨r, rfl⟩).symm)
   have hLjs : ∀ a : Fin (m - 2), a.val + 1 < m - 2 → Commutes (jL a) js := fun a ha =>
-    RouteD.Gaps.commutes_symm (commutes_of_commutes_locImg_perfect c.hP1 hjsY (hjLY a) hjsperf (by
+    Commutes.symm (commutes_of_commutes_locImg_perfect c.hP1 hjsY (hjLY a) hjsperf (by
       rw [hjLimg a, hjsimg]
       refine (commutes_map_hom c.d.ψ ?_).symm
       exact fun x hx y hy => commute_rankOne_minusDatum hirr

@@ -59,7 +59,7 @@ theorem exists_hall_cartan (hE22 : E2.E22StatementC) {T M H : Subgroup G}
     (isSylowTwoOf_top_subgroupOf hS)
   have hdM : (d : E2.StarQuot X H) ∈ E2.star X H (X ⊓ K) := by
     rw [hBor]
-    exact ⟨d.2, coe_mem_normalizer hS.1 hdN⟩
+    exact ⟨d.2, OddStandard.Solomon75.ec_mem_normalizer_of_subgroupOf hS.1 hdN⟩
   obtain ⟨⟨x, hxH⟩, hx, hxe⟩ := hdM
   have hxXK : x ∈ X ⊓ K := hx
   have hdvd : 2 ^ n - 1 ∣ orderOf x := by
@@ -95,8 +95,8 @@ theorem nParam_le_nPrime_of_e22 (hE22 : E2.E22StatementC) {T V M H : Subgroup G}
     rw [← Subgroup.relIndex_top_right]
     exact h322.sylow.2.2⟩
   have hTN : T ≤ Subgroup.normalizer (V : Set G) := h322.normal
-  have hTM : T ≤ M := (B2F.le_normalizer_inf Subgroup.le_normalizer
-    (B2F.le_normalizer_centralizer hTN)).trans hM.1.2
+  have hTM : T ≤ M := (LocalAnalysis.SteinbergBV.ConstantRank.le_normalizer_inf Subgroup.le_normalizer
+    (B6.le_normalizer_centralizer hTN)).trans hM.1.2
   obtain ⟨n, hnH, B, hB, hBab, hBT, b, hb, hbo⟩ :=
     exists_hall_cartan hE22 hsq hT hTM hH hn
   have hXN : H ⊓ M ≤ Subgroup.normalizer (V : Set G) := heq.le.trans inf_le_right

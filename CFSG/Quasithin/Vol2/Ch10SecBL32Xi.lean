@@ -20,10 +20,6 @@ theorem ka_noncomm : ∃ d : Γ, IsU d ∧ ∃ k : Γ, IsKa k ∧ ¬ IsEa (d * k
 theorem kb_noncomm : ∃ d : Γ, IsU d ∧ ∃ k : Γ, IsKb k ∧ ¬ IsEb (d * k * d⁻¹ * k⁻¹) := by
   decide +kernel
 
-theorem card_Ka' : Nat.card Ka = 12 := by
-  rw [Nat.card_eq_fintype_card, ← card_Ka]
-  exact Fintype.card_subtype (· ∈ Ka)
-
 theorem card_Kb' : Nat.card Kb = 12 := by
   rw [Nat.card_eq_fintype_card, ← card_Kb]
   exact Fintype.card_subtype (· ∈ Kb)

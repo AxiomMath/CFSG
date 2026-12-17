@@ -16,12 +16,6 @@ section Tv
 variable {L' : Type} [Group L'] {Z : Subgroup L'} {A : Subgroup (MulAut L')}
   {Φ : A →* Multiplicative (Fin 6 → ZMod 3)} {T : Subgroup L'} {w : Fin 6 → L'}
 
-private lemma adAct_zero_E6 (u : WeylGroup .E6) :
-    adAct .E6 3 u (0 : Fin Tag.E6.rank → ZMod 3) = 0 := by
-  funext i
-  simp only [adAct]
-  exact Finset.sum_eq_zero fun j _ => by simp
-
 private lemma card_fixed_congr {X Y : Type} (e : X ≃ Y) (f : X → X) (g : Y → Y)
     (h : ∀ x : X, e (f x) = g (e x)) :
     Nat.card {x : X // f x = x} = Nat.card {y : Y // g y = y} :=
@@ -106,7 +100,7 @@ theorem GGE6ThreeData.not_isTransvection
         map_zero' := by
           apply Subtype.ext
           show c • adAct .E6 3 u (0 : Fin Tag.E6.rank → ZMod 3) = 0
-          rw [adAct_zero_E6, smul_zero]
+          rw [adAct_zero, smul_zero]
         map_add' := by
           intro x y
           apply Subtype.ext

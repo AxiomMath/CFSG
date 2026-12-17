@@ -2,6 +2,7 @@ module
 
 public import CFSG.Milestones.ASVolI.F4TISets
 import all CFSG.Milestones.ASVolI.F4
+import CFSG.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
 
 public noncomputable section
 
@@ -26,7 +27,7 @@ theorem burnsideF4jb_coords {f : ℕ} {E : Type} [Group E] {Gp M₁ M₂ : Subgr
   have hK : Nat.card marking.field = 2 ^ f := by
     have := marking.field_card
     simpa using this
-  have : CharP marking.field 2 := burnsideF4gSp_charP_of_card hK
+  have : CharP marking.field 2 := HardMathSupport.Solomon.Coordinator.YS08.LieQ.charP_two_of_card_two_pow' hK
   have hbasis : marking.basis = 1 := marking.basis_compatible
   let φ : StatedSp 2 marking.field →* E := Gp.subtype.comp marking.transport
   have hφinj : Function.Injective φ := by
@@ -62,7 +63,7 @@ theorem burnsideF4jb_coords {f : ℕ} {E : Type} [Group E] {Gp M₁ M₂ : Subgr
               marking.field).mulVec vector) ''
           coordinateSpace (if b then flagTwo .Sp4 else flagOne .Sp4 : Set (Coord .Sp4))) :=
       Iff.rfl
-    rw [h1, burnsideF4gSp_mem_rawStabilizer, burnsideF4gSp_image_one, Q2]
+    rw [h1, ChF.burnsideF4c_mem_rawStabilizer, burnsideF4c_image_one, Q2]
     refine Iff.trans ?_
       (burnsideF4gSp_mem_stabilizer_iff (r := 2) (K := marking.field) _ g).symm
     cases b
@@ -149,7 +150,7 @@ theorem burnsideF4jb_F_4_42_Sp4 {f : ℕ} {E : Type} [Group E] {Gp M₁ M₂ : S
     exact Subgroup.mem_map_of_mem φ (burnsideF4gSpInv_mem_Xs.2 ⟨1, rfl⟩)
   refine ⟨t, ?_, ?_, ?_⟩
   ·
-    rw [ht, hM₂, CFSG.Quasithin.H13.F431.pCoreOf_map_of_injective φ hφinj]
+    rw [ht, hM₂, burnsideB46_pCoreOf_map φ hφinj]
     exact Subgroup.mem_map_of_mem φ (burnsideF4gSpInv_xs_mem_pCoreOf 1)
   ·
     refine ⟨f, hyp.amalgam.toHypF_4_4g.chart, hM, ?_, ht1, htsq, fun h => absurd h (by decide),

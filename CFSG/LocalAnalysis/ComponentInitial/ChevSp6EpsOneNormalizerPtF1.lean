@@ -1,6 +1,14 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentInitial.ChevSp6EpsOneNormalizerPtBasic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.Data.ZMod.Basic
+import CFSG.Shared.Mathlib.FieldTheory.Finite.Basic_4
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.SetTheory.Cardinal.Finite_2
 
 public noncomputable section
 
@@ -74,15 +82,7 @@ theorem conj_mem_of_characteristic {D K : Subgroup X} (hK : (K.subgroupOf D).Cha
 theorem normalizer_le_of_characteristic [Finite X] {D K : Subgroup X}
     (hK : (K.subgroupOf D).Characteristic) (hKD : K ≤ D) :
     normalizer (D : Set X) ≤ normalizer (K : Set X) := fun _ hg =>
-  mem_normalizer_of_conj_mem fun _ hx => conj_mem_of_characteristic hK hKD hg hx
-
-theorem pow_val_add_four {t : X} (ht : t ^ 4 = 1) (i j : ZMod 4) :
-    t ^ (i + j).val = t ^ i.val * t ^ j.val := by
-  rw [ZMod.val_add, ← pow_eq_pow_mod _ ht, pow_add]
-
-theorem pow_val_neg_four {t : X} (ht : t ^ 4 = 1) (i : ZMod 4) :
-    t ^ (-i).val = (t ^ i.val)⁻¹ := by
-  rw [eq_inv_iff_mul_eq_one, ← pow_val_add_four ht, neg_add_cancel, ZMod.val_zero, pow_zero]
+  mem_normalizer_of_forall fun _ hx => conj_mem_of_characteristic hK hKD hg hx
 
 private def dihedralFourHom {t s : X} (ht : t ^ 4 = 1) (hs : s ^ 2 = 1)
     (hst : s * t * s⁻¹ = t⁻¹) : DihedralGroup 4 →* X where
@@ -136,7 +136,7 @@ local notation "𝒵₁" => Subgroup.map C₁.subtype (center C₁)
 namespace PtF1
 
 theorem zB₁ : z ∈ ℬ₁ :=
-  mem_sup_right (mem_zpowers z)
+  Subgroup.mem_sup_right (mem_zpowers z)
 
 theorem zF₁ (h : PtBase he hb φ hzC hz D₂ C₂ E₂ ν₂ σ D₁ C₁ F₁ ν₁) : z ∈ F₁ :=
   h.hBF₁ zB₁
@@ -162,40 +162,32 @@ theorem z_not_mem_C₁' (h : PtBase he hb φ hzC hz D₂ C₂ E₂ ν₂ σ D₁
     rw [h.hC₁B] at h1
     exact z_not_mem_ptA hb φ h.hinf hz h1
 
-theorem z_inv {x : G} (hx : orderOf x = 2) : x⁻¹ = x :=
-  inv_eq_of_mul_eq_one_right (by rw [← sq, ← hx]; exact pow_orderOf_eq_one x)
-
 theorem I₁_comm (h : PtBase he hb φ hzC hz D₂ C₂ E₂ ν₂ σ D₁ C₁ F₁ ν₁) {i x : G}
     (hi : i ∈ zpowers 𝐛₁) (hx : x ∈ 𝒩₁) : i * x = x * i := by
   obtain ⟨n, rfl⟩ := mem_zpowers_iff.1 hi
   exact Commute.zpow_left (h.hb₁c x hx).symm n
 
-theorem sq_mem_of_mem_C₁ (h : PtBase he hb φ hzC hz D₂ C₂ E₂ ν₂ σ D₁ C₁ F₁ ν₁) {c : G}
-    (hc : c ∈ C₁) : c ^ 2 ∈ zpowers 𝐛₁ := by
-  rw [← h.hC₁sq]
-  exact subset_closure ⟨c, hc, rfl⟩
-
 theorem mem_D₁ [Finite G] (h : PtBase he hb φ hzC hz D₂ C₂ E₂ ν₂ σ D₁ C₁ F₁ ν₁) {x : G}
     (hx : x ∈ D₁) : x ∈ C₁ ∨ ∃ c ∈ C₁, x = z * c := by
   have hzN : zpowers z ≤ normalizer (C₁ : Set G) :=
-    zpowers_le.2 (mem_normalizer_of_conj_mem fun c hc => h.hC₁n z (zN₁ h) c hc)
+    zpowers_le.2 (mem_normalizer_of_forall fun c hc => h.hC₁n z (zN₁ h) c hc)
   have hxD : x ∈ ((zpowers z ⊔ C₁ : Subgroup G) : Set G) := by
     rw [h.hC₁z]
     exact hx
   rw [coe_mul_of_left_le_normalizer_right _ _ hzN] at hxD
   obtain ⟨s, hs, c, hc, rfl⟩ := hxD
-  rcases eq_one_or_eq_of_mem_zpowers hz hs with rfl | rfl
+  rcases GH72.eq_one_or_eq_of_mem_zpowers hz hs with rfl | rfl
   · left
     simpa using hc
   · exact Or.inr ⟨c, hc, rfl⟩
 
 theorem sq_zc_mem_iff (h : PtBase he hb φ hzC hz D₂ C₂ E₂ ν₂ σ D₁ C₁ F₁ ν₁) {c : G}
     (hc : c ∈ C₁) : (z * c) ^ 2 ∈ zpowers 𝐛₁ ↔ c ∈ F₁ := by
-  have hc2 := sq_mem_of_mem_C₁ h hc
+  have hc2 := PtBase.ptN_sq_mem h hc
   have hzc : z * c ∈ 𝒩₁ := mul_mem (zN₁ h) (h.hD₁N (h.hC₁D hc))
   have hcomm := I₁_comm h (inv_mem hc2) hzc
   have hγ : z⁻¹ * (c⁻¹ * z * c) = (z * c) ^ 2 * (c ^ 2)⁻¹ := by
-    calc z⁻¹ * (c⁻¹ * z * c) = z * (c * (c ^ 2)⁻¹) * z * c := by rw [z_inv hz]; group
+    calc z⁻¹ * (c⁻¹ * z * c) = z * (c * (c ^ 2)⁻¹) * z * c := by rw [z_inv_eq hz]; group
       _ = z * c * ((c ^ 2)⁻¹ * (z * c)) := by group
       _ = z * c * ((z * c) * (c ^ 2)⁻¹) := by rw [hcomm]
       _ = (z * c) ^ 2 * (c ^ 2)⁻¹ := by rw [sq (z * c)]; group
@@ -216,7 +208,7 @@ theorem mem_F₁_of_sq_mem [Finite G] (h : PtBase he hb φ hzC hz D₂ C₂ E₂
 theorem sq_mem_of_mem_F₁ [Finite G] (h : PtBase he hb φ hzC hz D₂ C₂ E₂ ν₂ σ D₁ C₁ F₁ ν₁)
     {x : G} (hx : x ∈ F₁) : x ^ 2 ∈ zpowers 𝐛₁ := by
   rcases mem_D₁ h (h.hFD₁ hx) with hc | ⟨c, hc, rfl⟩
-  · exact sq_mem_of_mem_C₁ h hc
+  · exact PtBase.ptN_sq_mem h hc
   · refine (sq_zc_mem_iff h hc).2 ?_
     have h1 := mul_mem (inv_mem (zF₁ h)) hx
     rwa [inv_mul_cancel_left] at h1
@@ -224,7 +216,7 @@ theorem sq_mem_of_mem_F₁ [Finite G] (h : PtBase he hb φ hzC hz D₂ C₂ E₂
 theorem le_F₁_of_not_le [Finite G] (h : PtBase he hb φ hzC hz D₂ C₂ E₂ ν₂ σ D₁ C₁ F₁ ν₁)
     {X : Subgroup G} (hXD : X ≤ D₁) (hXsq : ∀ x ∈ X, x ^ 2 ∈ zpowers 𝐛₁) (hXC : ¬ X ≤ C₁) :
     X ≤ F₁ := by
-  obtain ⟨x, hx, hxC⟩ := IsConcreteLE.not_le_iff_exists.1 hXC
+  obtain ⟨x, hx, hxC⟩ := not_le_iff_exists_mem_notMem.1 hXC
   have hxF := mem_F₁_of_sq_mem h (hXD hx) hxC (hXsq x hx)
   intro y hy
   by_cases hyC : y ∈ C₁
@@ -286,7 +278,7 @@ theorem PtBase.characteristic_C₁ [Finite G]
     (h : PtBase he hb φ hzC hz D₂ C₂ E₂ ν₂ σ D₁ C₁ F₁ ν₁) : (C₁.subgroupOf D₁).Characteristic :=
   PtF1.characteristic_subgroupOf_of_map h.hC₁D fun ϕ =>
     PtF1.eq_C₁_of_sq h (map_subtype_le _) (by rw [PtF1.card_map_aut h.hC₁D, h.hC₁card])
-      (fun _ hx => PtF1.sq_mem_map_aut h ϕ (fun _ hy => PtF1.sq_mem_of_mem_C₁ h hy) hx)
+      (fun _ hx => PtF1.sq_mem_map_aut h ϕ (fun _ hy => PtBase.ptN_sq_mem h hy) hx)
 
 theorem PtBase.characteristic_F₁ [Finite G]
     (h : PtBase he hb φ hzC hz D₂ C₂ E₂ ν₂ σ D₁ C₁ F₁ ν₁) : (F₁.subgroupOf D₁).Characteristic :=
@@ -356,7 +348,7 @@ theorem t_sq [Finite G] (h : PtBase he hb φ hzC hz D₂ C₂ E₂ ν₂ σ D₁
   have h1 : t ^ 2 ∈ (zpowers 𝐛₁ : Set G) := by
     rw [← h.sq_center_C₁]
     exact ⟨t, ht, rfl⟩
-  rcases eq_one_or_eq_of_mem_zpowers (orderOf_ptB₁ he hb φ hzC hz) h1 with h2 | h2
+  rcases GH72.eq_one_or_eq_of_mem_zpowers (orderOf_ptB₁ he hb φ hzC hz) h1 with h2 | h2
   · exact absurd h2 (sq_ne_one_of_orderOf h htZ)
   · exact h2
 
@@ -364,7 +356,7 @@ theorem t_mem_F₁ (h : PtBase he hb φ hzC hz D₂ C₂ E₂ ν₂ σ D₁ C₁
     t ∈ F₁ := by
   have h1 : t ∈ C₁ ⊓ F₁ := by
     rw [h.hE₁]
-    exact mem_sup_right ht
+    exact Subgroup.mem_sup_right ht
   exact (mem_inf.1 h1).2
 
 theorem t_not_mem_A₁ (h : PtBase he hb φ hzC hz D₂ C₂ E₂ ν₂ σ D₁ C₁ F₁ ν₁) (ht : t ∈ 𝒵₁)
@@ -372,7 +364,7 @@ theorem t_not_mem_A₁ (h : PtBase he hb φ hzC hz D₂ C₂ E₂ ν₂ σ D₁ 
   have h1 : t ∈ 𝒵₁ ⊓ 𝒜₁ := mem_inf.2 ⟨ht, htA⟩
   rw [h.hZ₁A] at h1
   apply sq_ne_one_of_orderOf h htZ
-  rcases eq_one_or_eq_of_mem_zpowers (orderOf_ptB₁ he hb φ hzC hz) h1 with rfl | rfl
+  rcases GH72.eq_one_or_eq_of_mem_zpowers (orderOf_ptB₁ he hb φ hzC hz) h1 with rfl | rfl
   · exact one_pow 2
   · exact b₁_sq
 
@@ -410,7 +402,7 @@ theorem F₁_eq [Finite G] (h : PtBase he hb φ hzC hz D₂ C₂ E₂ ν₂ σ D
   have hE : C₁ ⊓ F₁ ≤ 𝒜₁ ⊔ closure ({z, t} : Set G) := by
     rw [h.hE₁, ← htZ]
     exact sup_le_sup_left (zpowers_le.2 (subset_closure htS)) _
-  have hzX : z ∈ 𝒜₁ ⊔ closure ({z, t} : Set G) := mem_sup_right (subset_closure hzS)
+  have hzX : z ∈ 𝒜₁ ⊔ closure ({z, t} : Set G) := Subgroup.mem_sup_right (subset_closure hzS)
   have h64 : 64 ∣ Nat.card (𝒜₁ ⊔ closure ({z, t} : Set G) : Subgroup G) := by
     rw [← h.hE₁card]
     exact Subgroup.card_dvd_of_le hE
@@ -435,7 +427,7 @@ theorem z_conj_t [Finite G] (h : PtBase he hb φ hzC hz D₂ C₂ E₂ ν₂ σ 
     (ht : t ∈ 𝒵₁) (htZ : zpowers t = 𝒵₁) : z * t * z⁻¹ = t⁻¹ := by
   have htF := t_mem_F₁ h ht
   have hγ : z⁻¹ * (t⁻¹ * z * t) ∈ zpowers 𝐛₁ := (h.hγF₁ t (h.hFD₁ htF)).2 htF
-  rcases eq_one_or_eq_of_mem_zpowers (orderOf_ptB₁ he hb φ hzC hz) hγ with h1 | h1
+  rcases GH72.eq_one_or_eq_of_mem_zpowers (orderOf_ptB₁ he hb φ hzC hz) hγ with h1 | h1
   · exfalso
     have hzt : t * z = z * t := by
       have h2 : t⁻¹ * z * t = z := by
@@ -460,13 +452,13 @@ theorem z_conj_t [Finite G] (h : PtBase he hb φ hzC hz D₂ C₂ E₂ ν₂ σ 
       calc z⁻¹ * t⁻¹ * z = z⁻¹ * (t⁻¹ * z * t) * t⁻¹ := by group
         _ = t ^ 2 * t⁻¹ := by rw [h1, t_sq h ht htZ]
         _ = t := by group
-    calc z * t * z⁻¹ = z⁻¹ * t * z := by rw [z_inv hz]
+    calc z * t * z⁻¹ = z⁻¹ * t * z := by rw [z_inv_eq hz]
       _ = (z⁻¹ * t⁻¹ * z)⁻¹ := by group
       _ = t⁻¹ := by rw [h2]
 
 theorem zt_sq [Finite G] (h : PtBase he hb φ hzC hz D₂ C₂ E₂ ν₂ σ D₁ C₁ F₁ ν₁)
     (ht : t ∈ 𝒵₁) (htZ : zpowers t = 𝒵₁) : (z * t) ^ 2 = 1 := by
-  calc (z * t) ^ 2 = (z * t * z⁻¹) * t := by rw [sq, z_inv hz]; group
+  calc (z * t) ^ 2 = (z * t * z⁻¹) * t := by rw [sq, z_inv_eq hz]; group
     _ = 1 := by rw [z_conj_t h ht htZ, inv_mul_cancel]
 
 theorem mem_E₁ [Finite G] (h : PtBase he hb φ hzC hz D₂ C₂ E₂ ν₂ σ D₁ C₁ F₁ ν₁)
@@ -533,10 +525,10 @@ theorem card_A₁_zt [Finite G] (h : PtBase he hb φ hzC hz D₂ C₂ E₂ ν₂
     rw [eq_bot_iff]
     intro x hx
     obtain ⟨hxA, hxZ⟩ := mem_inf.1 hx
-    rcases eq_one_or_eq_of_mem_zpowers hord hxZ with rfl | rfl
+    rcases GH72.eq_one_or_eq_of_mem_zpowers hord hxZ with rfl | rfl
     · exact one_mem _
     · exact absurd hxA (zt_not_mem_A₁ h ht)
-  rw [card_sup_eq_mul hT hinf, card_A₁' h, Nat.card_zpowers, hord]
+  rw [card_sup_of_commute hT hinf, card_A₁' h, Nat.card_zpowers, hord]
 
 theorem elem_eq [Finite G] (h : PtBase he hb φ hzC hz D₂ C₂ E₂ ν₂ σ D₁ C₁ F₁ ν₁)
     (ht : t ∈ 𝒵₁) (htZ : zpowers t = 𝒵₁) {X : Subgroup G} (hXF : X ≤ F₁)
@@ -550,8 +542,8 @@ theorem elem_eq [Finite G] (h : PtBase he hb φ hzC hz D₂ C₂ E₂ ν₂ σ D
     obtain ⟨a₀, ha₀, hx₀⟩ := hzA
     refine Subgroup.eq_of_le_of_card_ge (fun y hy => ?_) (by rw [hXcard, card_B₁ h])
     rcases hcases y hy with hyA | ⟨a, ha, rfl⟩ | ⟨a, ha, rfl⟩
-    · exact mem_sup_left hyA
-    · exact mul_mem (mem_sup_right (mem_zpowers z)) (mem_sup_left ha)
+    · exact Subgroup.mem_sup_left hyA
+    · exact mul_mem (Subgroup.mem_sup_right (mem_zpowers z)) (Subgroup.mem_sup_left ha)
     · exfalso
       have hm := hX2 _ (mul_mem hx₀ hy)
       have heq : z * a₀ * (z * (a * t)) = (a₀ * a) * t := by
@@ -564,12 +556,12 @@ theorem elem_eq [Finite G] (h : PtBase he hb φ hzC hz D₂ C₂ E₂ ν₂ σ D
     push Not at hzA
     refine Subgroup.eq_of_le_of_card_ge (fun y hy => ?_) (by rw [hXcard, card_A₁_zt h ht htZ])
     rcases hcases y hy with hyA | ⟨a, ha, rfl⟩ | ⟨a, ha, rfl⟩
-    · exact mem_sup_left hyA
+    · exact Subgroup.mem_sup_left hyA
     · exact absurd hy (hzA a ha)
     · have heq : z * (a * t) = a * (z * t) := by
         rw [← mul_assoc, z_comm_A₁ (hzC := hzC) ha, mul_assoc]
       rw [heq]
-      exact mul_mem (mem_sup_left ha) (mem_sup_right (mem_zpowers _))
+      exact mul_mem (Subgroup.mem_sup_left ha) (Subgroup.mem_sup_right (mem_zpowers _))
 
 theorem F₁_iso [Finite G] (h : PtBase he hb φ hzC hz D₂ C₂ E₂ ν₂ σ D₁ C₁ F₁ ν₁)
     (ht : t ∈ 𝒵₁) (htZ : zpowers t = 𝒵₁) :
@@ -615,7 +607,7 @@ theorem F₁_iso [Finite G] (h : PtBase he hb φ hzC hz D₂ C₂ E₂ ν₂ σ 
       have hI : t ^ i.val ∈ zpowers 𝐛₁ := by
         rw [← h.hZ₁A]
         exact mem_inf.2 ⟨by rw [← htZ]; exact pow_mem (mem_zpowers t) _, hδA⟩
-      rcases eq_one_or_eq_of_mem_zpowers (orderOf_ptB₁ he hb φ hzC hz) hI with h1 | h1
+      rcases GH72.eq_one_or_eq_of_mem_zpowers (orderOf_ptB₁ he hb φ hzC hz) hI with h1 | h1
       · have hi : i = 0 := by
           have h2 := orderOf_dvd_of_pow_eq_one h1
           rw [orderOf_t h htZ] at h2
@@ -629,7 +621,7 @@ theorem F₁_iso [Finite G] (h : PtBase he hb φ hzC hz D₂ C₂ E₂ ν₂ σ 
       · exfalso
         have hw : α w = 𝐛₁ := by
           rw [h1] at hdw
-          rw [eq_inv_of_mul_eq_one_right hdw, z_inv (orderOf_ptB₁ he hb φ hzC hz)]
+          rw [eq_inv_of_mul_eq_one_right hdw, z_inv_eq (orderOf_ptB₁ he hb φ hzC hz)]
         rw [hα, ptB₁, ptHom_pt] at hw
         have h2 := ptHomV_injective he hb (φ.symm.injective (Subtype.ext hw))
         have h3 := congrArg (fun v => (Multiplicative.toAdd v).2) h2
@@ -680,14 +672,6 @@ theorem exists_gen [Finite G] (h : PtBase he hb φ hzC hz D₂ C₂ E₂ ν₂ �
   rw [card_Z₁ h, Nat.card_zpowers, Subgroup.orderOf_coe, Subgroup.orderOf_coe,
     MulEquiv.orderOf_eq, orderOf_ofAdd_eq_addOrderOf, ZMod.addOrderOf_one]
 
-theorem mem_map_conj {g x : G} {H : Subgroup G} :
-    x ∈ H.map (MulAut.conj g).toMonoidHom ↔ g⁻¹ * x * g ∈ H := by
-  rw [mem_map_equiv, MulAut.conj_symm_apply]
-
-theorem card_map_conj (g : G) (H : Subgroup G) :
-    Nat.card (H.map (MulAut.conj g).toMonoidHom) = Nat.card H :=
-  Subgroup.card_map_of_injective (f := (MulAut.conj g).toMonoidHom) (MulAut.conj g).injective
-
 theorem sq_B₁ (h : PtBase he hb φ hzC hz D₂ C₂ E₂ ν₂ σ D₁ C₁ F₁ ν₁) {y : G} (hy : y ∈ ℬ₁) :
     y ^ 2 = 1 := by
   have := (ptSub_facts he hb h.hnd φ hzC h.hinf hz).2.1
@@ -700,11 +684,11 @@ theorem conj_B₁_cases [Finite G] (h : PtBase he hb φ hzC hz D₂ C₂ E₂ ν
   refine elem_eq h ht htZ ?_ ?_ ?_
   · rintro _ ⟨y, hy, rfl⟩
     exact (mem_normalizer_iff.1 hg y).1 (h.hBF₁ hy)
-  · refine elemAbelian_of_sq_eq_one ?_
+  · refine GH74.GLS.IVK.Lifted.isElementaryAbelian_two_of_sq_eq_one ?_
     rintro _ ⟨y, hy, rfl⟩
     rw [MulEquiv.coe_toMonoidHom, MulAut.conj_apply, conj_pow, sq_B₁ h hy, mul_one,
       mul_inv_cancel]
-  · rw [card_map_conj, card_B₁ h]
+  · rw [Quasithin.F53.card_map_conj, card_B₁ h]
 
 theorem mem_N₁_iff [Finite G] {g : G} :
     g ∈ 𝒩₁ ↔ Subgroup.map (MulAut.conj g).toMonoidHom ℬ₁ = ℬ₁ := by
@@ -713,9 +697,9 @@ theorem mem_N₁_iff [Finite G] {g : G} :
     refine Subgroup.eq_of_le_of_card_ge ?_ ?_
     · rintro _ ⟨y, hy, rfl⟩
       exact (mem_normalizer_iff.1 hg y).1 hy
-    · rw [card_map_conj]
+    · rw [Quasithin.F53.card_map_conj]
   · intro hg
-    refine mem_normalizer_of_conj_mem fun y hy => ?_
+    refine mem_normalizer_of_forall fun y hy => ?_
     rw [← hg]
     exact ⟨y, hy, rfl⟩
 
@@ -725,18 +709,18 @@ theorem inv_mul_mem_N₁ [Finite G] (h : PtBase he hb φ hzC hz D₂ C₂ E₂ �
   obtain ⟨t, ht, htZ⟩ := exists_gen h
   have hg' := (conj_B₁_cases h ht htZ hg).resolve_left fun h1 => hgN (mem_N₁_iff.2 h1)
   have hk' := (conj_B₁_cases h ht htZ hk).resolve_left fun h1 => hkN (mem_N₁_iff.2 h1)
-  refine mem_normalizer_of_conj_mem fun y hy => ?_
+  refine mem_normalizer_of_forall fun y hy => ?_
   have h1 : k * y * k⁻¹ ∈ Subgroup.map (MulAut.conj g).toMonoidHom ℬ₁ := by
     rw [hg', ← hk']
     exact ⟨y, hy, rfl⟩
-  have h2 := mem_map_conj.1 h1
+  have h2 := burnsideJ27_mem_map_conj.1 h1
   have h3 : g⁻¹ * k * y * (g⁻¹ * k)⁻¹ = g⁻¹ * (k * y * k⁻¹) * g := by group
   rw [h3]
   exact h2
 
 theorem N₁_le_normalizer_F₁ [Finite G] (h : PtBase he hb φ hzC hz D₂ C₂ E₂ ν₂ σ D₁ C₁ F₁ ν₁) :
     𝒩₁ ≤ normalizer (F₁ : Set G) := fun n hn =>
-  mem_normalizer_of_conj_mem fun f hf => h.hF₁n n hn f hf
+  mem_normalizer_of_forall fun f hf => h.hF₁n n hn f hf
 
 theorem conj_mem_N₁ [Finite G] (h : PtBase he hb φ hzC hz D₂ C₂ E₂ ν₂ σ D₁ C₁ F₁ ν₁)
     {g n : G} (hg : g ∈ normalizer (F₁ : Set G)) (hn : n ∈ 𝒩₁) : g * n * g⁻¹ ∈ 𝒩₁ := by
@@ -770,7 +754,7 @@ theorem normalizer_F₁_le [Finite G] (h : PtBase he hb φ hzC hz D₂ C₂ E₂
     group
   have hle := le_pCoreOf 2 hKN hKn (hp.map _)
   rw [← h.hD₁] at hle
-  exact mem_normalizer_of_conj_mem fun d hd => hle ⟨d, hd, rfl⟩
+  exact mem_normalizer_of_forall fun d hd => hle ⟨d, hd, rfl⟩
 
 theorem relIndex_le_two [Finite G] (h : PtBase he hb φ hzC hz D₂ C₂ E₂ ν₂ σ D₁ C₁ F₁ ν₁) :
     (𝒩₁).relIndex (normalizer (F₁ : Set G)) ≤ 2 := by
@@ -813,7 +797,7 @@ theorem PtBase.normalizer_D₁ [Finite G] (h : PtBase he hb φ hzC hz D₂ C₂ 
     le_antisymm (PtF1.normalizer_le_of_characteristic h.characteristic_F₁ h.hFD₁)
       (PtF1.normalizer_F₁_le h)
   refine ⟨hDF, PtF1.normalizer_le_of_characteristic h.characteristic_C₁ h.hC₁D,
-    fun n hn => mem_normalizer_of_conj_mem fun d hd => h.hD₁n n hn d hd, ?_⟩
+    fun n hn => mem_normalizer_of_forall fun d hd => h.hD₁n n hn d hd, ?_⟩
   rw [hDF]
   exact PtF1.relIndex_le_two h
 

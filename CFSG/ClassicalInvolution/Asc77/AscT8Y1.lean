@@ -33,7 +33,7 @@ theorem oddCoreOf_layerJoin_le_of_good (hΩ : HypOmegaMod p f Ω) {x : G} {E J :
     (hgood : ∀ e ∈ E, e ≠ 1 → Subgroup.centralizer ({e} : Set G) ≤ J) :
     oddCoreOf (layerJoin Ω x) ≤ J :=
   CFSG.Goldschmidt.LemmaX.le_of_forall_inf_centralizer_le hEcomm hEexp hE4
-    (fun _ hw => mem_normalizer_oddCoreOf_layerJoin hΩ (hEx hw)) (odd_natCard_oddCoreOf _)
+    (fun _ hw => mem_normalizer_oddCoreOf_layerJoin hΩ (hEx hw)) (oddCoreOf_odd_natCard _)
     (fun e he he1 => inf_le_right.trans (hgood e he he1))
 
 theorem oddCoreOf_layerJoin_le_of_good_pair (hΩ : HypOmegaMod p f Ω) {x u v : G} {J : Subgroup G}

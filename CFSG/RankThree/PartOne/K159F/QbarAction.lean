@@ -46,7 +46,7 @@ theorem qbarAction_of_mem (p : ℕ) (X : Subgroup G) (y : G) (hy : y ∈ X) :
         (QuotientGroup.mk (⟨y, hy⟩ : ↥X))) := by
   unfold qbarAction
   rw [MonoidHom.comp_apply, thetaQuotientConj_of_mem p X y hy]
-  exact centerQuotient_conj _
+  exact ComponentClassification.PerfectAutomorphisms.centerQuotientHom_conj _
 
 theorem map_qbarAction_eq_inner (p : ℕ) (X : Subgroup G) :
     (X.subgroupOf (Subgroup.normalizer (X : Set G))).map (qbarAction p X) = inner (Qbar p X) := by

@@ -102,3 +102,13 @@ theorem s16h_H5_natNorm_statedSL_two_four_elemAbelian
     exact hq3 (dvd_trans (pow_dvd_pow q hk3) hdiv)
 
 end CFSG.LocalAnalysis.UniquenessCase.PartTwo
+
+end
+
+namespace CFSG.LocalAnalysis.UniquenessCase.PartTwo
+open CFSG.Quasithin
+open CFSG.Quasithin.H
+open CFSG.Open
+open Subgroup
+
+end CFSG.LocalAnalysis.UniquenessCase.PartTwo

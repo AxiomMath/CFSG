@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentInitial.OrthogonalSplitRootData
+import CFSG.Shared.Mathlib.LinearAlgebra.QuadraticForm.Basic
 
 public section
 
@@ -254,7 +255,7 @@ theorem toMatrix'_eichler_inl_inr {i j : Fin r} (hij : i ≠ j) (t : K) :
   have hv : polar (quadPlus r K) (Pi.single (Sum.inl i) 1) ((-t) • Pi.single (Sum.inr j) 1) = 0 :=
     polar_single_smul_single (by simpa using Ne.symm hij) _
   ext a b
-  rw [LinearMap.toMatrix'_apply, LinearEquiv.coe_coe, eichler_apply (quadPlus_single_inl i) hv]
+  rw [LinearMap.toMatrix'_apply, LinearEquiv.coe_toLinearMap, eichler_apply (quadPlus_single_inl i) hv]
   rcases a with a | a <;> rcases b with b | b <;>
     simp [polar_single, Pi.single_apply, Matrix.single_apply, Matrix.one_apply, map_smul_eq_sq,
       quadPlus_single] <;> split_ifs <;> simp_all
@@ -267,7 +268,7 @@ theorem toMatrix'_eichler_inl_inl {i j : Fin r} (hij : i ≠ j) (t : K) :
   have hv : polar (quadPlus r K) (Pi.single (Sum.inl i) 1) ((-t) • Pi.single (Sum.inl j) 1) = 0 :=
     polar_single_smul_single (by simp) _
   ext a b
-  rw [LinearMap.toMatrix'_apply, LinearEquiv.coe_coe, eichler_apply (quadPlus_single_inl i) hv]
+  rw [LinearMap.toMatrix'_apply, LinearEquiv.coe_toLinearMap, eichler_apply (quadPlus_single_inl i) hv]
   rcases a with a | a <;> rcases b with b | b <;>
     simp [polar_single, Pi.single_apply, Matrix.single_apply, Matrix.one_apply, map_smul_eq_sq,
       quadPlus_single] <;> split_ifs <;> simp_all
@@ -277,7 +278,7 @@ theorem toMatrix'_torusElt (d : Fin r → Kˣ) :
         (Fin r ⊕ Fin r → K) →ₗ[K] (Fin r ⊕ Fin r → K)) =
       fromBlocks (diagonal fun i => (d i : K)) 0 0 (diagonal fun i => ((d i)⁻¹ : Kˣ)) := by
   ext a b
-  rw [LinearMap.toMatrix'_apply, LinearEquiv.coe_coe, torusElt_apply]
+  rw [LinearMap.toMatrix'_apply, LinearEquiv.coe_toLinearMap, torusElt_apply]
   rcases a with a | a <;> rcases b with b | b <;>
     simp [Pi.single_apply, diagonal_apply, eq_comm]
 
@@ -496,7 +497,7 @@ theorem orthogonal_geometry_split_maximal_stabilizer_matrices :
   have hmat : LinearMap.toMatrix' ((Matrix.toLinearEquiv' M ‹_› :
       (Fin r ⊕ Fin r → K) ≃ₗ[K] (Fin r ⊕ Fin r → K)) :
         (Fin r ⊕ Fin r → K) →ₗ[K] (Fin r ⊕ Fin r → K)) = M := by
-    rw [Matrix.toLinearEquiv'_apply, LinearMap.toMatrix'_toLin']
+    rw [Matrix.toLinearEquiv'_apply, Matrix.toMatrix'_mulVecLin]
   exact ⟨_, mem_maxStab_of_toMatrix' A C hC hd hmat, hmat⟩
 
 end CFSG.LocalAnalysis.ComponentInitial.OrthogonalSplit

@@ -77,7 +77,7 @@ theorem coeffMap_mul (l : k →ₗ[k₀] k₀) (P : MvPolynomial σ k) {R : MvPo
 
 theorem coeffMap_bind₁ (l : k →ₗ[k₀] k₀) {Ψ : τ → MvPolynomial σ k}
     (hΨ : ∀ i, CoeffsIn k₀ (Ψ i)) (Q : MvPolynomial τ k) :
-    coeffMap l (bind₁ Ψ Q) = bind₁ Ψ (coeffMap l Q) := by
+    coeffMap l (aeval Ψ Q) = aeval Ψ (coeffMap l Q) := by
   classical
   induction Q using MvPolynomial.induction_on' with
   | monomial u a =>
@@ -89,7 +89,8 @@ theorem coeffMap_bind₁ (l : k →ₗ[k₀] k₀) {Ψ : τ → MvPolynomial σ 
       ext m
       rw [coeff_coeffMap, coeff_monomial, coeff_monomial]
       split_ifs <;> simp
-    rw [bind₁_monomial, coeffMap_C_mul l a hprod, hmono, bind₁_monomial]
+    rw [aeval_monomial, algebraMap_eq, Finsupp.prod, coeffMap_C_mul l a hprod, hmono,
+      aeval_monomial, algebraMap_eq, Finsupp.prod]
   | add p q hp hq => simp only [map_add, hp, hq]
 
 variable (k₀) in
@@ -147,9 +148,9 @@ theorem isGeneratedOver_of_coeffMap_mem {I : Ideal (MvPolynomial σ k)}
 
 theorem IsGeneratedOver.comap_bind₁ {J : Ideal (MvPolynomial σ k)} (hJ : IsGeneratedOver k₀ J)
     {Ψ : τ → MvPolynomial σ k} (hΨ : ∀ i, CoeffsIn k₀ (Ψ i)) :
-    IsGeneratedOver k₀ (Ideal.comap (bind₁ Ψ) J) :=
+    IsGeneratedOver k₀ (Ideal.comap (aeval Ψ).toRingHom J) :=
   isGeneratedOver_of_coeffMap_mem fun l Q hQ => by
-    rw [Ideal.mem_comap] at hQ ⊢
+    rw [Ideal.mem_comap, AlgHom.toRingHom_eq_coe, AlgHom.coe_toRingHom] at hQ ⊢
     rw [← coeffMap_bind₁ l hΨ]
     exact hJ.coeffMap_mem l hQ
 
@@ -160,9 +161,9 @@ theorem IsGeneratedOver.sup {I J : Ideal (MvPolynomial σ k)} (hI : IsGeneratedO
   exact ⟨S ∪ T, fun P hP => hP.elim (hS P) (hT P), Ideal.span_union S T⟩
 
 theorem IsGeneratedOver.map_rename (f : σ → τ) {I : Ideal (MvPolynomial σ k)}
-    (hI : IsGeneratedOver k₀ I) : IsGeneratedOver k₀ (Ideal.map (rename f) I) := by
+    (hI : IsGeneratedOver k₀ I) : IsGeneratedOver k₀ (Ideal.map (rename f).toRingHom I) := by
   obtain ⟨S, hS, rfl⟩ := hI
-  refine ⟨rename f '' S, ?_, (Ideal.map_span (rename f) S).symm⟩
+  refine ⟨rename f '' S, ?_, (Ideal.map_span (rename f).toRingHom S).symm⟩
   rintro _ ⟨P, hP, rfl⟩
   have hP' : P ∈ (MvPolynomial.map k₀.subtype).range := (coeffsIn_iff_mem_range k₀).1 (hS P hP)
   obtain ⟨P₀, hP₀⟩ := hP'
@@ -204,8 +205,8 @@ variable [IsAlgClosed k] [Finite σ₁] [Finite σ₂]
 
 theorem vanishingIdeal_image2_sumElim (S₁ : Set (σ₁ → k)) (S₂ : Set (σ₂ → k)) :
     vanishingIdeal k (Set.image2 (fun x y => Sum.elim x y) S₁ S₂) =
-      Ideal.map (rename Sum.inl) (vanishingIdeal k S₁) ⊔
-        Ideal.map (rename Sum.inr) (vanishingIdeal k S₂) := by
+      Ideal.map (rename Sum.inl).toRingHom (vanishingIdeal k S₁) ⊔
+        Ideal.map (rename Sum.inr).toRingHom (vanishingIdeal k S₂) := by
   set I₁ := vanishingIdeal k S₁
   set I₂ := vanishingIdeal k S₂
   refine le_antisymm (fun Q hQ => ?_) (sup_le ?_ ?_)
@@ -264,10 +265,11 @@ theorem vanishingIdeal_image2_sumElim (S₁ : Set (σ₁ → k)) (S₂ : Set (σ
       · rw [← hy, AlgHom.comp_apply, Ideal.Quotient.mkₐ_eq_mk,
           Ideal.Quotient.eq_zero_iff_mem.2 hp, map_zero]
     have hker : ∀ {σ : Type} (I : Ideal (MvPolynomial σ k)),
-        RingHom.ker (Ideal.Quotient.mkₐ k I) = I := fun I => by
+        RingHom.ker (RingHomClass.toRingHom (Ideal.Quotient.mkₐ k I)) = I := fun I => by
       ext p
-      rw [RingHom.mem_ker, Ideal.Quotient.mkₐ_eq_mk, Ideal.Quotient.eq_zero_iff_mem]
-    have hmem : e.symm Q ∈ RingHom.ker Φ := hΦ
+      rw [RingHom.mem_ker, RingHom.coe_coe, Ideal.Quotient.mkₐ_eq_mk,
+        Ideal.Quotient.eq_zero_iff_mem]
+    have hmem : e.symm Q ∈ RingHom.ker (RingHomClass.toRingHom Φ) := hΦ
     rw [Algebra.TensorProduct.map_ker _ _ (Ideal.Quotient.mkₐ_surjective k I₁)
       (Ideal.Quotient.mkₐ_surjective k I₂), hker, hker] at hmem
     have hL : ∀ p : MvPolynomial σ₁ k, e ((Algebra.TensorProduct.includeLeft :
@@ -284,29 +286,32 @@ theorem vanishingIdeal_image2_sumElim (S₁ : Set (σ₁ → k)) (S₂ : Set (σ
           MvPolynomial σ₂ k →ₐ[k] MvPolynomial σ₁ k ⊗[k] MvPolynomial σ₂ k) = rename Sum.inr :=
         MvPolynomial.algHom_ext fun s => by simp [e]
       exact fun p => congrArg (fun f : MvPolynomial σ₂ k →ₐ[k] _ => f p) this
-    have hle : Ideal.map (Algebra.TensorProduct.includeLeft : MvPolynomial σ₁ k →ₐ[k] _) I₁ ⊔
-        Ideal.map (Algebra.TensorProduct.includeRight : MvPolynomial σ₂ k →ₐ[k] _) I₂ ≤
-        Ideal.comap e (Ideal.map (rename Sum.inl) I₁ ⊔ Ideal.map (rename Sum.inr) I₂) := by
+    have hle : Ideal.map (Algebra.TensorProduct.includeLeft :
+          MvPolynomial σ₁ k →ₐ[k] MvPolynomial σ₁ k ⊗[k] MvPolynomial σ₂ k) I₁ ⊔
+        Ideal.map (Algebra.TensorProduct.includeRight :
+          MvPolynomial σ₂ k →ₐ[k] MvPolynomial σ₁ k ⊗[k] MvPolynomial σ₂ k) I₂ ≤
+        Ideal.comap (RingHomClass.toRingHom e) (Ideal.map (rename Sum.inl).toRingHom I₁ ⊔
+          Ideal.map (rename Sum.inr).toRingHom I₂) := by
       refine sup_le ?_ ?_
       · rw [Ideal.map_le_iff_le_comap]
         intro p hp
-        rw [Ideal.mem_comap, Ideal.mem_comap, hL]
+        rw [Ideal.mem_comap, Ideal.mem_comap, RingHom.coe_coe, RingHom.coe_coe, hL]
         exact Ideal.mem_sup_left (Ideal.mem_map_of_mem _ hp)
       · rw [Ideal.map_le_iff_le_comap]
         intro p hp
-        rw [Ideal.mem_comap, Ideal.mem_comap, hR]
+        rw [Ideal.mem_comap, Ideal.mem_comap, RingHom.coe_coe, RingHom.coe_coe, hR]
         exact Ideal.mem_sup_right (Ideal.mem_map_of_mem _ hp)
     have := hle hmem
-    rwa [Ideal.mem_comap, AlgEquiv.apply_symm_apply] at this
+    rwa [Ideal.mem_comap, RingHom.coe_coe, AlgEquiv.apply_symm_apply] at this
   · rw [Ideal.map_le_iff_le_comap]
     intro P hP
-    rw [Ideal.mem_comap, mem_vanishingIdeal_iff]
+    rw [Ideal.mem_comap, AlgHom.toRingHom_eq_coe, AlgHom.coe_toRingHom, mem_vanishingIdeal_iff]
     rintro _ ⟨x, hx, y, -, rfl⟩
     rw [aeval_rename]
     exact hP x hx
   · rw [Ideal.map_le_iff_le_comap]
     intro P hP
-    rw [Ideal.mem_comap, mem_vanishingIdeal_iff]
+    rw [Ideal.mem_comap, AlgHom.toRingHom_eq_coe, AlgHom.coe_toRingHom, mem_vanishingIdeal_iff]
     rintro _ ⟨x, -, y, hy, rfl⟩
     rw [aeval_rename]
     exact hP y hy
@@ -372,7 +377,7 @@ theorem coeffsIn_invSubst (v : ι × ι ⊕ Unit) : CoeffsIn k₀ (invSubst ι k
     rfl
 
 theorem eval_bind₁_invSubst (g : ZariskiGL ι k) (P : MvPolynomial (ι × ι ⊕ Unit) k) :
-    eval g (bind₁ (invSubst ι k) P) = eval g⁻¹ P := by
+    eval g (aeval (invSubst ι k) P) = eval g⁻¹ P := by
   have hadj : ∀ i j, eval g ((genMatrix ι k).adjugate i j) =
       (toGL g : Matrix ι ι k).adjugate i j := by
     intro i j
@@ -384,14 +389,14 @@ theorem eval_bind₁_invSubst (g : ZariskiGL ι k) (P : MvPolynomial (ι × ι �
   have hinv : ((toGL g⁻¹ : Matrix.GeneralLinearGroup ι k) : Matrix ι ι k) =
       (toGL g : Matrix ι ι k)⁻¹ := by
     rw [map_inv, Matrix.coe_units_inv]
-  have h : (eval g).comp (bind₁ (invSubst ι k)) = eval g⁻¹ := by
+  have h : (eval g).comp (aeval (invSubst ι k)) = eval g⁻¹ := by
     refine MvPolynomial.algHom_ext fun v => ?_
     rcases v with ⟨i, j⟩ | ⟨⟩
-    · rw [AlgHom.comp_apply, bind₁_X_right, eval_X_inl, hinv, Matrix.inv_def,
+    · rw [AlgHom.comp_apply, aeval_X, eval_X_inl, hinv, Matrix.inv_def,
         Ring.inverse_eq_inv']
       simp only [invSubst, Sum.elim_inl, map_mul, eval_X_inr, hadj, Matrix.smul_apply,
         smul_eq_mul]
-    · rw [AlgHom.comp_apply, bind₁_X_right, eval_X_inr, hinv, Matrix.det_nonsing_inv,
+    · rw [AlgHom.comp_apply, aeval_X, eval_X_inr, hinv, Matrix.det_nonsing_inv,
         Ring.inverse_eq_inv', inv_inv]
       simp only [invSubst, Sum.elim_inr, hdet]
   exact congrArg (fun f : MvPolynomial (ι × ι ⊕ Unit) k →ₐ[k] k => f P) h
@@ -401,17 +406,17 @@ theorem isDefinedOver_mapSubgroup {G : Subgroup (ZariskiGL ι k)} {H : Subgroup 
     IsDefinedOver k₀ (mapSubgroup φ G : Set (ZariskiGL κ k)) := by
   choose P hP0 hP using hφ
   set D : MvPolynomial (ι × ι ⊕ Unit) k :=
-    (Matrix.of fun a b => bind₁ (invSubst ι k) (P a b)).det with hD
+    (Matrix.of fun a b => aeval (invSubst ι k) (P a b)).det with hD
   set Ψ : κ × κ ⊕ Unit → MvPolynomial (ι × ι ⊕ Unit) k :=
     Sum.elim (fun p => P p.1 p.2) fun _ => D with hΨdef
-  have hbind : ∀ a b, bind₁ (invSubst ι k) (P a b) ∈ (MvPolynomial.map k₀.subtype).range := by
+  have hbind : ∀ a b, aeval (invSubst ι k) (P a b) ∈ (MvPolynomial.map k₀.subtype).range := by
     intro a b
     obtain ⟨Q₀, hQ₀⟩ := RingHom.mem_range.1 ((coeffsIn_iff_mem_range k₀).1 (hP0 a b))
     choose S₀ hS₀ using fun v : ι × ι ⊕ Unit =>
       RingHom.mem_range.1 ((coeffsIn_iff_mem_range k₀).1 (coeffsIn_invSubst (k₀ := k₀) v))
-    refine ⟨bind₁ S₀ Q₀, ?_⟩
+    refine ⟨aeval S₀ Q₀, ?_⟩
     have hS : (fun i => MvPolynomial.map k₀.subtype (S₀ i)) = invSubst ι k := funext hS₀
-    rw [map_bind₁, hQ₀, hS]
+    rw [map_aeval_eq_aeval_map_map, hQ₀, hS]
   have hΨ : ∀ v, CoeffsIn k₀ (Ψ v) := by
     rintro (⟨a, b⟩ | ⟨⟩)
     · exact hP0 a b
@@ -432,7 +437,7 @@ theorem isDefinedOver_mapSubgroup {G : Subgroup (ZariskiGL ι k)} {H : Subgroup 
     · exact (hP a b g).symm
     · show eval (g : ZariskiGL ι k) D = ((toGL (φ g : ZariskiGL κ k) : Matrix κ κ k).det)⁻¹
       rw [hD, AlgHom.map_det, AlgHom.mapMatrix_apply]
-      have hmat : (Matrix.of fun a b => bind₁ (invSubst ι k) (P a b)).map
+      have hmat : (Matrix.of fun a b => aeval (invSubst ι k) (P a b)).map
           (eval (g : ZariskiGL ι k)) = (toGL (φ g⁻¹ : ZariskiGL κ k) : Matrix κ κ k) := by
         ext a b
         rw [Matrix.map_apply, Matrix.of_apply, eval_bind₁_invSubst, hP a b g⁻¹]
@@ -440,17 +445,18 @@ theorem isDefinedOver_mapSubgroup {G : Subgroup (ZariskiGL ι k)} {H : Subgroup 
       rw [hmat, map_inv φ, Subgroup.coe_inv, map_inv, Matrix.coe_units_inv,
         Matrix.det_nonsing_inv, Ring.inverse_eq_inv']
   have heq : vanishingIdeal (mapSubgroup φ G : Set (ZariskiGL κ k)) =
-      Ideal.comap (bind₁ Ψ) (vanishingIdeal (G : Set (ZariskiGL ι k))) := by
+      Ideal.comap (aeval Ψ).toRingHom (vanishingIdeal (G : Set (ZariskiGL ι k))) := by
     ext Q
-    rw [Ideal.mem_comap, mem_vanishingIdeal, mem_vanishingIdeal]
+    rw [Ideal.mem_comap, AlgHom.toRingHom_eq_coe, AlgHom.coe_toRingHom, mem_vanishingIdeal,
+      mem_vanishingIdeal]
     constructor
     · intro hQ g hg
-      rw [eval_eq_aeval, aeval_bind₁, hΨg ⟨g, hg⟩]
+      rw [eval_eq_aeval, comp_aeval_apply, hΨg ⟨g, hg⟩]
       exact hQ _ (mem_mapSubgroup.2 ⟨⟨g, hg⟩, hg, rfl⟩)
     · intro hQ y hy
       obtain ⟨g, hg, rfl⟩ := mem_mapSubgroup.1 hy
       have h := hQ g hg
-      rwa [eval_eq_aeval, aeval_bind₁, hΨg g] at h
+      rwa [eval_eq_aeval, comp_aeval_apply, hΨg g] at h
   rw [IsDefinedOver, heq]
   exact hG.comap_bind₁ hΨ
 
@@ -477,18 +483,19 @@ variable [IsAlgClosed k]
 
 theorem isDefinedOver_mul {S T : Set (ZariskiGL ι k)} (hS : IsDefinedOver k₀ S)
     (hT : IsDefinedOver k₀ T) : IsDefinedOver k₀ (S * T) := by
-  have heq : vanishingIdeal (S * T) = Ideal.comap (bind₁ (mulSubst ι k))
+  have heq : vanishingIdeal (S * T) = Ideal.comap (aeval (mulSubst ι k)).toRingHom
       (MvPolynomial.vanishingIdeal k
         (Set.image2 (fun x y => Sum.elim x y) (glVec '' S) (glVec '' T))) := by
     ext Q
-    rw [Ideal.mem_comap, mem_vanishingIdeal, MvPolynomial.mem_vanishingIdeal_iff]
+    rw [Ideal.mem_comap, AlgHom.toRingHom_eq_coe, AlgHom.coe_toRingHom, mem_vanishingIdeal,
+      MvPolynomial.mem_vanishingIdeal_iff]
     constructor
     · rintro hQ _ ⟨_, ⟨s, hs, rfl⟩, _, ⟨t, ht, rfl⟩, rfl⟩
-      rw [aeval_bind₁, aeval_mulSubst]
+      rw [comp_aeval_apply, aeval_mulSubst]
       exact hQ _ (Set.mul_mem_mul hs ht)
     · rintro hQ _ ⟨s, hs, t, ht, rfl⟩
       have h := hQ _ ⟨_, ⟨s, hs, rfl⟩, _, ⟨t, ht, rfl⟩, rfl⟩
-      rwa [aeval_bind₁, aeval_mulSubst] at h
+      rwa [comp_aeval_apply, aeval_mulSubst] at h
   rw [IsDefinedOver, heq, vanishingIdeal_image2_sumElim]
   exact IsGeneratedOver.comap_bind₁ (IsGeneratedOver.sup (hS.map_rename _) (hT.map_rename _))
     (coeffsIn_mulSubst (k₀ := k₀))
@@ -496,16 +503,17 @@ theorem isDefinedOver_mul {S T : Set (ZariskiGL ι k)} (hS : IsDefinedOver k₀ 
 omit [IsAlgClosed k] in
 theorem isDefinedOver_one : IsDefinedOver k₀ ({1} : Set (ZariskiGL ι k)) := by
   have heq : vanishingIdeal ({1} : Set (ZariskiGL ι k)) =
-      Ideal.comap (bind₁ fun v => (C (glVec (1 : ZariskiGL ι k) v) :
-        MvPolynomial (ι × ι ⊕ Unit) k)) (⊥ : Ideal (MvPolynomial (ι × ι ⊕ Unit) k)) := by
+      Ideal.comap (aeval fun v => (C (glVec (1 : ZariskiGL ι k) v) :
+        MvPolynomial (ι × ι ⊕ Unit) k)).toRingHom (⊥ : Ideal (MvPolynomial (ι × ι ⊕ Unit) k)) := by
     ext Q
-    rw [Ideal.mem_comap, mem_vanishingIdeal, Set.forall_mem_singleton, Ideal.mem_bot]
-    have hbind : (bind₁ (fun v => C (glVec (1 : ZariskiGL ι k) v)) Q :
+    rw [Ideal.mem_comap, AlgHom.toRingHom_eq_coe, AlgHom.coe_toRingHom, mem_vanishingIdeal,
+      Set.forall_mem_singleton, Ideal.mem_bot]
+    have hbind : (aeval (fun v => C (glVec (1 : ZariskiGL ι k) v)) Q :
         MvPolynomial (ι × ι ⊕ Unit) k) = C (aeval (glVec (1 : ZariskiGL ι k)) Q) := by
-      have : (bind₁ fun v => C (glVec (1 : ZariskiGL ι k) v) :
+      have : (aeval fun v => C (glVec (1 : ZariskiGL ι k) v) :
           MvPolynomial (ι × ι ⊕ Unit) k →ₐ[k] MvPolynomial (ι × ι ⊕ Unit) k) =
           (Algebra.ofId k _).comp (aeval (glVec (1 : ZariskiGL ι k))) :=
-        MvPolynomial.algHom_ext fun v => by simp
+        MvPolynomial.algHom_ext fun v => by simp [aeval_X]
       exact congrArg (fun f : MvPolynomial (ι × ι ⊕ Unit) k →ₐ[k] _ => f Q) this
     rw [hbind, C_eq_zero, eval_eq_aeval]
   rw [IsDefinedOver, heq]

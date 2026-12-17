@@ -4,6 +4,7 @@ module
 public import CFSG.HardMathSupport.Timmesfeld.SporadicBalance.Fi24ThreeTables
 public import CFSG.HardMathSupport.Timmesfeld.SporadicBalance.Fi24Sep
 public import CFSG.HardMathSupport.Timmesfeld.SporadicBalance.Fi24ThreeFacts
+import CFSG.Init.Data.Array.Basic
 
 public section
 
@@ -104,10 +105,6 @@ theorem card_dvd_of_fix_lvl3 {y : ℕ} {T : Tree}
   exact (Subgroup.card_dvd_of_le hle).trans h3
 
 end Level
-
-theorem getElem!_map_lt {α β : Type} [Inhabited α] [Inhabited β] (a : Array α) (f : α → β)
-    {i : ℕ} (hi : i < a.size) : (a.map f)[i]! = f a[i]! := by
-  rw [getElem!_pos _ i (by simpa using hi), Array.getElem_map, getElem!_pos a i hi]
 
 theorem mem_filter_fix {S : Table} {x : ℕ} :
     x ∈ (Array.range nPts).filter (fun i => ap S i == i) ↔ x < 306936 ∧ ap S x = x := by
@@ -220,7 +217,7 @@ theorem fixFacts_of_check {w : List ℕ} {m y : ℕ} {T : Array ℕ} {gp : Array
         F[ib]! = b.val → cls a * cls b = cls b * cls a →
         ∃ j < T.size, (vecOf ctx T a)[j]! ≠ (vecOf ctx T b)[j]! := by
       intro a b ia ib hab hb ha' hb' hcab
-      have := (allIn_eq_true.1 ((allIn_eq_true.1 hsep) ia (Nat.zero_le _) (by omega)))
+      have := (KS.PK.mth_allIn_iff.1 ((KS.PK.mth_allIn_iff.1 hsep) ia (Nat.zero_le _) (by omega)))
         ib (by omega) hb
       rw [Bool.or_eq_true, bne_iff_ne, Bool.not_eq_true'] at this
       rcases this with hv | hcomm
@@ -286,7 +283,7 @@ theorem fixFacts_of_check {w : List ℕ} {m y : ℕ} {T : Array ℕ} {gp : Array
       exact absurd this (by decide)
   ·
     intro k hk hc
-    have hb := allIn_eq_true.1 hB k (Nat.zero_le _) k.2
+    have hb := KS.PK.mth_allIn_iff.1 hB k (Nat.zero_le _) k.2
     rw [Bool.or_eq_true, Bool.or_eq_true, beq_iff_eq, Bool.not_eq_true'] at hb
     have hsk' : ap (wordTab ctx w) k ≠ k := by
       intro e; apply hk; apply Fin.ext; rw [hsk, e]
@@ -325,10 +322,6 @@ end Facts
 
 section Class
 
-theorem cls_mul_self (k : Fin 306936) : cls k * cls k = 1 := by
-  have h := pow_orderOf_eq_one (cls k)
-  rwa [CFSG.Sporadic.Fi24.orderOf_mem_D24 (CFSG.Sporadic.Fi24.cls_mem k), pow_two] at h
-
 theorem cls_cube {k l : Fin 306936}
     (h : cls k * cls l ≠ cls l * cls k) :
     cls k * cls l * (cls k * cls l) * (cls k * cls l) = 1 := by
@@ -344,8 +337,8 @@ theorem cls_cube {k l : Fin 306936}
     have h3 := pow_orderOf_eq_one (cls k * cls l)
     rw [h1, sq] at h3
     have E : cls k * cls l * (cls k * cls l) = 1 := h3
-    have hkk := cls_mul_self k
-    have hll := cls_mul_self l
+    have hkk := CFSG.Sporadic.Fi24.cls_mul_cls k
+    have hll := CFSG.Sporadic.Fi24.cls_mul_cls l
     symm
     calc cls l * cls k = cls l * cls k * (cls k * cls l * (cls k * cls l)) := by rw [E, mul_one]
       _ = cls l * (cls k * cls k) * cls l * (cls k * cls l) := by simp only [mul_assoc]
@@ -360,8 +353,8 @@ theorem cls_mul_cls_smul {k l : Fin 306936}
   apply CFSG.Sporadic.Fi24.cls_injective
   rw [CFSG.Sporadic.Fi24.cls_smul_R]
   have h3 := cls_cube h
-  have hk := cls_mul_self k
-  have hl := cls_mul_self l
+  have hk := CFSG.Sporadic.Fi24.cls_mul_cls k
+  have hl := CFSG.Sporadic.Fi24.cls_mul_cls l
   have hki : (cls k)⁻¹ = cls k := inv_eq_of_mul_eq_one_right hk
   have hli : (cls l)⁻¹ = cls l := inv_eq_of_mul_eq_one_right hl
   rw [mul_inv_rev, hki, hli]
@@ -401,7 +394,7 @@ theorem gLAPPrimeCoreOf_fix_of_fixFacts {w : List ℕ} {y : ℕ} (hF : FixFacts 
   set D₀ : Set R := {x | ∃ k : Fin 306936, s • k = k ∧ x = cls k} with hD₀
   have key := @commute_of_sepThree J (inferInstance : Group J) R (inferInstance : Group R)
     this jR CFSG.Sporadic.Fi24.jR_injective N hcop D₀
-    (by rintro _ ⟨k, -, rfl⟩; exact cls_mul_self k)
+    (by rintro _ ⟨k, -, rfl⟩; exact CFSG.Sporadic.Fi24.cls_mul_cls k)
     (by
       rintro _ ⟨k, -, rfl⟩ _ ⟨l, -, rfl⟩ h
       exact cls_cube h)
@@ -535,7 +528,7 @@ theorem exists_noncomm_of_pair {s : J} {k e : Fin 306936} (hk : s • k = k) (he
   rw [ht]
   intro h
   apply hne
-  have hkk := cls_mul_self k
+  have hkk := CFSG.Sporadic.Fi24.cls_mul_cls k
   calc cls k * cls e = cls k * cls e * (cls k * cls k) := by rw [hkk, mul_one]
     _ = (cls k * cls e * cls k) * cls k := by simp only [mul_assoc]
     _ = (cls k * (cls k * cls e)) * cls k := by rw [h]

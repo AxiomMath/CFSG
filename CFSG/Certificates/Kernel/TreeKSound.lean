@@ -1,6 +1,7 @@
 module
 
 public import Certificates.Data.Kernel.TreeK
+import CFSG.Init.Prelude
 
 public section
 
@@ -180,12 +181,6 @@ theorem passGo_perm : ∀ (rs : List (List Nat)) (o : Option (List Nat)),
     change (mergeK a r ++ (passGo rs none).flatten).Perm (a ++ (r ++ rs.flatten))
     rw [← List.append_assoc]
     exact (mergeK_perm a r).append (passGo_perm rs none)
-
-theorem flatten_singletons : ∀ (l : List Nat), (l.map fun x => [x]).flatten = l
-  | [] => rfl
-  | x :: l => by
-    rw [List.map_cons, List.flatten_cons, flatten_singletons l]
-    rfl
 
 theorem sortP_perm (np : Nat) (xs : List Nat) : (sortP np xs).Perm xs := by
   have key : ∀ n, (Nat.rec (motive := fun _ => List (List Nat)) (List.map (fun x => [x]) xs)

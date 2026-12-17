@@ -37,7 +37,6 @@ public import CFSG.Open.MonsterY443Defs
 public import CFSG.Quasithin.Background.A1cA132Action
 public import CFSG.Quasithin.Background.A1cA133Three
 public import CFSG.Quasithin.Background.A3Structure319
-public import CFSG.Quasithin.Background.B1
 public import CFSG.Quasithin.Background.B216Quotient
 public import CFSG.Quasithin.Background.C124AsmClassify
 public import CFSG.Quasithin.Background.C124L2PClass
@@ -48,9 +47,7 @@ public import CFSG.Quasithin.Background.C126Defs
 public import CFSG.Quasithin.Background.C1GNC124
 public import CFSG.Quasithin.Background.C1GNSolvConnect
 public import CFSG.Quasithin.Background.C1PackS1531Top
-public import CFSG.Quasithin.Background.D2
 public import CFSG.Quasithin.Background.E2Statements
-public import CFSG.Quasithin.Background.E3
 public import CFSG.Quasithin.Background.E3Nprime
 public import CFSG.Quasithin.Background.E3Uniq
 public import CFSG.Quasithin.Background.F6Amalgams
@@ -134,25 +131,6 @@ theorem subCommHom_apply {G : Type*} [Group G] {Q H : Subgroup G} {x : G}
     (hval : ∀ s ∈ Q, ⁅x, s⁆ ∈ H) (hcomm : H ≤ Subgroup.centralizer (Q : Set G)) (s : ↥Q) :
     subCommHom Q H x hval hcomm s = ⁅x, (s : G)⁆ := rfl
 
-theorem commutatorElement_mul_left_eq {G : Type*} [Group G] (a b c : G) :
-    ⁅a * b, c⁆ = a * ⁅b, c⁆ * a⁻¹ * ⁅a, c⁆ := by
-  simp only [commutatorElement_def]
-  group
-
-theorem le_normalizer_sup_of_comm_le {G : Type*} [Group G] {Z Y W : Subgroup G}
-    (hW : Z ≤ Subgroup.normalizer (W : Set G)) (hY : ⁅Y, Z⁆ ≤ Y ⊔ W) :
-    Z ≤ Subgroup.normalizer ((Y ⊔ W : Subgroup G) : Set G) := by
-  refine le_normalizer_of_map_conj_le fun z hz => ?_
-  rw [Subgroup.map_sup, map_conj_eq_of_mem_normalizer (hW hz)]
-  refine sup_le ?_ le_sup_right
-  rintro _ ⟨y, hy, rfl⟩
-  have e : (MulAut.conj z).toMonoidHom y = ⁅z, y⁆ * y := by
-    simp [commutatorElement_def]
-  rw [e]
-  refine Subgroup.mul_mem _ (hY ?_) (Subgroup.mem_sup_left hy)
-  rw [Subgroup.commutator_comm]
-  exact Subgroup.commutator_mem_commutator hz hy
-
 end General
 
 section Ctx
@@ -208,7 +186,7 @@ theorem hb : 2 < critDist 𝔛 := c.hyp.2.1
 
 theorem charP : CharP F 2 := by
   obtain ⟨n, hn⟩ := c.via.1
-  exact FFC.charP_two_of_card_pow (by rw [Nat.card_eq_fintype_card, hn])
+  exact HardMathSupport.Solomon.Coordinator.YS08.LieQ.charP_two_of_card_two_pow' (by rw [Nat.card_eq_fintype_card, hn])
 
 theorem b6 : 6 ≤ critDist 𝔛 := by
   obtain ⟨α, α', hs⟩ := c.ex
@@ -279,7 +257,7 @@ theorem usup_le_uloc {μ ν : Vtx 𝔛} (hμ : IsMVtx 𝔛 μ) (hμν : 𝔄 μ 
     Usup 𝔛 μ ν ≤ Uloc h.le L μ := by
   rw [usup_eq_commutator_uloc h c.full hμ hμν]
   exact Subgroup.le_normalizer_iff_commutator_le_left.mp ((qv_le_stab_of_adj _ hμν.symm).trans
-    (stab_le_normalizer_puTrans h.le (S4A.Uq_normal h) μ))
+    (stab_le_normalizer_puTrans h.le (S36.Uq_normal h) μ))
 
 theorem card_uloc_inf_zh {μ ν : Vtx 𝔛} (hμ : IsMVtx 𝔛 μ) (hμν : 𝔄 μ ν) :
     Nat.card ↥(Uloc h.le L μ ⊓ ZH 𝔛 ν) = Fintype.card F ^ 2 := by
@@ -297,7 +275,7 @@ theorem card_uloc_inf_zh {μ ν : Vtx 𝔛} (hμ : IsMVtx 𝔛 μ) (hμν : 𝔄
     ((zloc_le_centralizer_stab h c.full hμ).trans (Subgroup.centralizer_le
       ((uloc_le_zm h c.full hμ).trans ((zm_le_qv_self _ hμ hb0).trans (qv_le_stab _ μ)))))
     (uloc_inf_zloc h c.full μ)] at hrel
-  have hmul := relIndex_mul_card_inf (ZH 𝔛 ν) (Uloc h.le L μ)
+  have hmul := Subgroup.relIndex_mul_card (ZH 𝔛 ν) (Uloc h.le L μ)
   rw [hrel, card_eq_of_natural hψ, Nat.card_eq_fintype_card (α := F)] at hmul
   have hqpos : 0 < Fintype.card F := Fintype.card_pos
   rw [inf_comm]
@@ -383,11 +361,11 @@ theorem mem_nablaSet_geo_two {a a' : Vtx 𝔛} (hc : IsCritical 𝔛 a a') :
     exact zv_le_vv h hdγ.le
   rw [stab_eq_ltil_sup_qv h c.full hγ, xm_eq_zm h c.full hγ]
   refine sup_le ?_ ?_
-  · refine le_normalizer_sup_of_comm_le
+  · refine le_normalizer_sup_of_commutator_le
       ((ltil_le_stab h _).trans (stab_le_normalizer_zm _ _)) ?_
     exact ((Subgroup.commutator_mono hZB le_rfl).trans (commutator_bloc_le h c.hb hγ)).trans
       le_sup_right
-  · refine le_normalizer_sup_of_comm_le ((qv_le_stab _ _).trans
+  · refine le_normalizer_sup_of_commutator_le ((qv_le_stab _ _).trans
       (stab_le_normalizer_zm _ _)) ?_
     exact ((Subgroup.commutator_mono hZV le_rfl).trans (c.commutator_vv_qv_le_zm hγ)).trans
       le_sup_right
@@ -400,7 +378,7 @@ theorem uloc_inf_zm_le_usup {β δ l : Vtx 𝔛} (hβ : ¬ IsMVtx 𝔛 β) (hβ�
     (hne : ¬ Qv 𝔛 l ≤ Qv 𝔛 δ) : Uloc h.le L δ ⊓ ZM 𝔛 l ≤ Usup 𝔛 δ β := by
   have hδ : IsMVtx 𝔛 δ := by have := isMVtx_iff_of_adj _ hβδ; tauto
   have hl : IsMVtx 𝔛 l := by have := isMVtx_iff_of_adj _ hβl; tauto
-  obtain ⟨x, hxl, hxδ⟩ := IsConcreteLE.not_le_iff_exists.mp hne
+  obtain ⟨x, hxl, hxδ⟩ := not_le_iff_exists_mem_notMem.mp hne
   rintro u ⟨hu, huZ⟩
   exact c.mem_usup_of_commute hδ hβδ.symm (qv_le_qv _ h.hyp20 hl hβl.symm hxl) hxδ hu
     (Subgroup.mem_centralizer_iff.mp (zm_le_centralizer_qv _ h.hyp20 hl huZ) x hxl)
@@ -421,7 +399,7 @@ theorem commutator_mem_zloc_of_dloc {l : Vtx 𝔛} (hl : IsMVtx 𝔛 l) {d : �
     have he : ⁅y, d⁆ = ⁅d, y⁆⁻¹ := by rw [commutatorElement_inv]
     rw [he]
     exact Subgroup.inv_mem _ this
-  rw [commutatorElement_mul_left_eq, hxd, mul_one]
+  rw [commutatorElement_mul_left_eq_conj_mul, hxd, mul_one]
   have hxs : x ∈ stab 𝔛 l := ltil_le_stab h l hx
   have hc := Subgroup.mem_centralizer_iff.mp (zloc_le_centralizer_stab h c.full hl hyd) x hxs
   rw [hc, mul_inv_cancel_right]
@@ -500,7 +478,7 @@ theorem usup_le_zloc_of_ne {β δ l : Vtx 𝔛} (hβ : ¬ IsMVtx 𝔛 β) (hβδ
     rw [← commutatorElement_inv]
     exact Subgroup.inv_mem _ this
   have hsplit : ∀ s ∈ Qv 𝔛 β, ⁅u * d, s⁆ = ⁅d, s⁆ * ⁅u, s⁆ := fun s hs => by
-    rw [commutatorElement_mul_left_eq]
+    rw [commutatorElement_mul_left_eq_conj_mul]
     have hc := Subgroup.mem_centralizer_iff.mp (hZcen (hds s hs)) u
       (puTrans_le_stab h.le _ l hu)
     rw [hc, mul_inv_cancel_right]

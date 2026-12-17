@@ -84,7 +84,7 @@ theorem fix_or_fix_of_isComponent [Finite K] {L : Subgroup (centralizer {T})}
       ∀ x ∈ L, ∀ a ∈ (splitMatrixOperator T).eigenspace c.val,
         ((x : GL (Fin n) K) : Matrix (Fin n) (Fin n) K) *ᵥ a = a := by
   set e := matrixCentralizerSplitEquiv T c htwo hsq
-  have hL' := isComponent_map_of_isComponent e hL
+  have hL' := LocalCores.isComponent_map_mulEquiv e hL
   set L' := L.map e.toMonoidHom
   have hN₁ := Subgroup.prod_normal (⊤ : Subgroup (GL (Fin (positiveMatrixDimension T c.val)) K))
     (⊥ : Subgroup (GL (Fin (negativeMatrixDimension T c.val)) K))

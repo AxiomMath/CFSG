@@ -83,7 +83,7 @@ theorem ggTorsion_E6eps_uniqueCompLabel
   obtain ⟨hp, hp2, hδp, hδ1, hcomp, hmark⟩ := hdat
   obtain ⟨hXc, lab, hlab, hraw⟩ := hmark
   have hQlab : Q lab :=
-    largeEvenRawDatum_elim_const
+    GGDichotomy.rawDatum_elim_const
       (largeEvenRawDatum_mono (fun R _ I F h => h.2.2.elim fun _ hh => hh.1) hraw)
   have htag : lab.tag = .E6 ∨ lab.tag = .twE6 := hQ lab hQlab
   have hrawMM : LargeEvenRawDatumLegacy lab

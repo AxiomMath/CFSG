@@ -3,6 +3,10 @@ module
 public import CFSG.Quasithin.H13.NQS1312F
 public import CFSG.GH74.QTGen4.DCopy.Quasithin.H13.NQS1312H
 public import CFSG.GH74.QTGen4.DCopy.Quasithin.H13.U3E61
+import CFSG.Mathlib.GroupTheory.Index
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.GroupTheory.Index
+import CFSG.Shared.Quasithin.Background.C2Defs
 
 public section
 
@@ -64,7 +68,7 @@ theorem two_le_rParam_F4
     have hCM := u3_hyperplane_centralizer_F4 h1332 h311 hH hU3 hF hUV hidx
     have hU1 : U ≠ ⊥ := by
       intro h
-      have h1 := card_mul_relIndex hUV
+      have h1 := ComponentClassification.AutL2Facts.card_mul_relIndex hUV
       rw [hidx, hV64, h, card_bot] at h1
       norm_num at h1
     apply hUN
@@ -72,12 +76,12 @@ theorem two_le_rParam_F4
     rcases hTIM c (hCM hc) with h | h
     · rw [mem_normalizer_iff]
       intro x
-      rw [← mem_conjugate_iff', h]
+      rw [← GH74.Uniqueness.Bender.mem_conjugate_iff_mul_inv, h]
     · exfalso
       apply hU1
       rw [eq_bot_iff, ← h]
       intro f hf
-      refine ⟨hUV hf, mem_conjugate_iff'.2 ?_⟩
+      refine ⟨hUV hf, GH74.Uniqueness.Bender.mem_conjugate_iff_mul_inv.2 ?_⟩
       rw [← (mem_centralizer_iff.1 hc) f hf, mul_inv_cancel_right]
       exact hUV hf
 
@@ -199,7 +203,7 @@ theorem oTwoFIn_le_line_F4
   have hS : IsSylowIn 2 Q X := hQX
 
   have hXsolv : Group.IsSolvable ↥X :=
-    isSolvable_sup_line (isSolvable_oTwoFIn_line H) hQp (hQH.trans C2Six.le_normalizer_oTwoFIn)
+    isSolvable_sup_line (isSolvable_oTwoFIn H) hQp (hQH.trans C2Six.le_normalizer_oTwoFIn)
   have hn1 : E1.nParam X ≤ 1 := E1.solvable_nParam_le_one hXsolv
   have hn0 : ¬ E1.nParam X ≤ 0 := by
     intro h0

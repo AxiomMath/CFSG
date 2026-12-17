@@ -9,6 +9,15 @@ import CFSG.SignalizerFunctorTheorem.CatalogBridge.BenderSection
 import CFSG.FeitThompson.OddOrderTheorem
 public import CFSG.Open.BenderStronglyEmbeddedMilestoneDefs
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.SE.StrongEmbeddingOddCore
+import CFSG.Mathlib.Algebra.Group.Action.Units
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.GroupTheory.Sylow
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Quaternion
+import CFSG.Shared.Open.FusionDefs_4
 
 public section
 
@@ -18,13 +27,6 @@ open MulAction CFSG.Open
 open scoped MatrixGroups LinearAlgebra.Projectivization
 
 variable {K : Type*} [Group K] {Ω : Type*} [MulAction K Ω]
-
-theorem commute_of_sq_eq_one {V : Subgroup K} (hV2 : ∀ v ∈ V, v ^ 2 = 1) {v w : K}
-    (hv : v ∈ V) (hw : w ∈ V) : Commute v w := by
-  have key : ∀ x ∈ V, x⁻¹ = x := fun x hx =>
-    inv_eq_of_mul_eq_one_right (by rw [← pow_two]; exact hV2 x hx)
-  change v * w = w * v
-  rw [← key _ (V.mul_mem hv hw), mul_inv_rev, key v hv, key w hw]
 
 theorem exists_mem_ne_one_of_card_eq_four {V : Subgroup K} (hV : Nat.card V = 4) :
     ∃ v ∈ V, v ≠ 1 := by
@@ -41,16 +43,13 @@ theorem even_card_of_card_eq_four [Finite K] {V : Subgroup K} (hV : Nat.card V =
   rw [hV] at h
   exact even_iff_two_dvd.mpr (dvd_trans (by norm_num) h)
 
-theorem isPGroup_of_sq_eq_one {V : Subgroup K} (hV2 : ∀ v ∈ V, v ^ 2 = 1) : IsPGroup 2 V :=
-  fun v => ⟨1, by rw [pow_one]; exact Subtype.ext (hV2 v v.2)⟩
-
 theorem exists_le_stabilizer_of_fourGroup
     (hinv : ∀ g : K, orderOf g = 2 → ∃! ω : Ω, g • ω = ω)
     {V : Subgroup K} (hV : Nat.card V = 4) (hV2 : ∀ v ∈ V, v ^ 2 = 1) :
     ∃ α : Ω, V ≤ stabilizer K α := by
   obtain ⟨v, hvV, hv1⟩ := exists_mem_ne_one_of_card_eq_four hV
   obtain ⟨α, hα⟩ := exists_fixes_exactly (hinv v (orderOf_eq_prime (hV2 v hvV) hv1))
-  exact ⟨α, fun w hw => smul_eq_of_commute hα (commute_of_sq_eq_one hV2 hw hvV)⟩
+  exact ⟨α, fun w hw => smul_eq_of_commute hα (commute_of_sq_eq_one_of_mem hV2 hw hvV)⟩
 
 theorem nontrivial_of_faithfulSMul [FaithfulSMul K Ω] {v : K} (hv : v ≠ 1) : Nontrivial Ω := by
   by_contra h
@@ -88,20 +87,6 @@ theorem fusionOddCore_eq_bot [FaithfulSMul K Ω] [IsPretransitive K Ω]
   unfold fusionOddCore
   exact sSup_eq_bot.mpr fun R hR => eq_bot_of_normal_of_odd_card hinv hV hV2 hR.1 hR.2
 
-theorem le_of_isPGroup_of_odd_index {N : Subgroup K} [N.Normal] (hN : Odd N.index)
-    {P : Subgroup K} (hP : IsPGroup 2 P) : P ≤ N := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  obtain ⟨n, hn⟩ := (hP.map (QuotientGroup.mk' N)).exists_card_eq
-  have hdvd : Nat.card (P.map (QuotientGroup.mk' N)) ∣ Nat.card (K ⧸ N) :=
-    Subgroup.card_subgroup_dvd_card _
-  rw [hn] at hdvd
-  have hn0 : n = 0 := by
-    by_contra h0
-    exact Nat.not_even_iff_odd.mpr (hN.of_dvd_nat hdvd) ((Nat.even_pow' h0).mpr even_two)
-  rw [hn0, pow_zero] at hn
-  have hbot := Subgroup.card_eq_one.mp hn
-  rwa [Subgroup.map_eq_bot_iff, QuotientGroup.ker_mk'] at hbot
-
 omit [Finite K] in
 theorem isPretransitive_of_normal [Finite Ω] [IsPretransitive K Ω] {N : Subgroup K}
     (hN : N.Normal) {v : K} (hv : orderOf v = 2) (hvN : v ∈ N) (hfix : ∃! ω : Ω, v • ω = ω) :
@@ -114,8 +99,8 @@ theorem isPretransitive_of_normal [Finite Ω] [IsPretransitive K Ω] {N : Subgro
   let d : N := ⟨g * v * g⁻¹, hN.conj_mem v hvN g⟩
   have hd : orderOf d = 2 := by
     rw [← Subgroup.orderOf_coe]
-    exact (orderOf_eq_of_isConj (isConj_iff.mpr ⟨g, rfl⟩)).symm.trans hv
-  refine ⟨Subgroup.zpowers d, isPGroup_zpowers_of_orderOf_eq_two hd, ?_⟩
+    exact (EvenSporadicStandard.HNRecog.Section3.orderOf_eq_of_isConj_five (isConj_iff.mpr ⟨g, rfl⟩)).symm.trans hv
+  refine ⟨Subgroup.zpowers d, isPGroup_zpowers_of_orderOf_two hd, ?_⟩
   ext ω
   rw [fixSet_zpowers, mem_fixedBy, Set.mem_singleton_iff, Subgroup.smul_def]
   exact conj_smul_eq_self_iff hα g ω
@@ -126,7 +111,7 @@ theorem false_of_fourGroup_le_isCyclic {V C : Subgroup K} (hV : Nat.card V = 4)
   have : Finite V := Nat.finite_of_card_ne_zero (by rw [hV]; norm_num)
   let e := Subgroup.subgroupOfEquivOfLe hVC
   have : IsCyclic V := isCyclic_of_surjective e e.surjective
-  exact CFSG.BenderSuzuki.noncyclic_of_card_four_and_sq_one hV
+  exact noncyclic_of_card_four_and_sq_one hV
     (fun u => Subtype.ext (hV2 u u.2)) this
 
 omit [Finite K] in
@@ -135,7 +120,7 @@ theorem not_forall_sylow_cyclic_or_quaternion {V : Subgroup K} (hV : Nat.card V 
     ¬ ∀ S : Sylow 2 K, IsCyclic (S : Subgroup K) ∨
       ∃ r : ℕ, 3 ≤ r ∧ Nonempty ((S : Subgroup K) ≃* QuaternionGroup (2 ^ (r - 2))) := by
   intro h
-  obtain ⟨S, hVS⟩ := (isPGroup_of_sq_eq_one hV2).exists_le_sylow
+  obtain ⟨S, hVS⟩ := (AGLEmbeddingD2.Tits.GN516.isPGroup_two_of_sq hV2).exists_le_sylow
   rcases h S with hcyc | ⟨r, -, ⟨e⟩⟩
   · exact false_of_fourGroup_le_isCyclic hV hV2 hVS
   · have : NeZero (2 ^ (r - 2)) := ⟨pow_ne_zero _ two_ne_zero⟩
@@ -189,14 +174,14 @@ theorem existsUnique_fixed_quotient (hH : fusionStronglyEmbedded H) {t : X}
       ← H.inv_mem_iff (x := (t * a)⁻¹ * a)]
     simp only [mul_inv_rev, inv_inv, mul_assoc]
   obtain ⟨P, hPH⟩ := CFSG.Timmesfeld.Bridge.exists_sylow_le hH
-  obtain ⟨g, hg⟩ := CFSG.Timmesfeld.Bridge.exists_conj_mem_sylow P (n := 1)
+  obtain ⟨g, hg⟩ := exists_conj_mem_of_pow P (n := 1)
     (by rw [pow_one, ← ht, pow_orderOf_eq_one])
   refine ⟨((g⁻¹ : X) : X ⧸ H), (key _).mpr (by rw [inv_inv]; exact hPH hg), ?_⟩
   intro y hy
   obtain ⟨b, rfl⟩ := QuotientGroup.mk_surjective y
   rw [QuotientGroup.eq]
   refine CFSG.Timmesfeld.Bridge.mem_of_involution_mem hH (hPH hg) ?_
-    ((orderOf_eq_of_isConj (isConj_iff.mpr ⟨g, rfl⟩)).symm.trans ht)
+    ((EvenSporadicStandard.HNRecog.Section3.orderOf_eq_of_isConj_five (isConj_iff.mpr ⟨g, rfl⟩)).symm.trans ht)
   convert (key b).mp hy using 1
   group
 
@@ -276,7 +261,7 @@ theorem exists_sylow_le_stabilizer [Finite K] [Finite Ω] (h : IsBenderNormal Ω
   obtain ⟨ω₀, hω₀⟩ := fixSet_nonempty_of_odd h.odd_card Q₀.isPGroup
   obtain ⟨n, rfl⟩ := exists_smul_eq N ω₀ ω
   refine ⟨n • Q₀, fun x hx => ?_⟩
-  have hx' := hω₀ _ (mem_smul_sylow_iff.mp hx)
+  have hx' := hω₀ _ (Timmesfeld.Bridge.OddTransp.mem_conj_sylow_iff.mp hx)
   rw [mul_smul, mul_smul, inv_smul_eq_iff] at hx'
   exact hx'
 

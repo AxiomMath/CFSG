@@ -52,7 +52,7 @@ theorem thm1_L39core_of_rel (hP31a : Thm1P31a_rel) (h33c : B_thm1_L33c'_rel)
   by_cases hJeq : pumpJ K f₁ = layerI K f₁ ⊔ pPrimeCoreOf 2 (pumpJ K f₁)
   · exact F.false_of_sup_eq h33c h33d hL32 hG hN h5 hJeq
   · have hlt : layerI K f₁ ⊔ pPrimeCoreOf 2 (pumpJ K f₁) < pumpJ K f₁ :=
-      lt_of_le_of_ne (sup_le (Thm1.layerI_le_pumpJ K f₁) (Thm1.pPrimeCoreOf_le_self _))
+      lt_of_le_of_ne (sup_le (Thm1.layerI_le_pumpJ K f₁) (Stage2.Bender.Thm2.L128.pPrimeCoreOf_le _))
         (Ne.symm hJeq)
     obtain ⟨w₁, hw₁, h5J, hcard'⟩ := F.exists_third_data h34a hL32 hP31c hG hN h5 hnotA7 h8 hlt
     exact F.false_of_third h38 h3rd hL32 hG hN h5 hnotA7 hKnorm hzu hlt hw₁ h5J hcard'

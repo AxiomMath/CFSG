@@ -6,6 +6,7 @@ public import CFSG.HardMathSupport.Curtis.NaturalModuleCensus.SPLCellG2
 public import CFSG.LocalAnalysis.RankFourTheoremC.InvariantTwo.KFacts.I294CrossExcG2
 public import CFSG.RankThree.PartOne.KF.F122G2
 public import CFSG.HardMathSupport.Solomon.Coordinator.SeitzOuterCube.Exc.FixPlaneSmall
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
 
 public section
 
@@ -44,7 +45,7 @@ theorem false_of_kF135Hyp_G2_of_not_E2 {S : Type} [Group S] [Finite S] {p : ℕ}
   by_cases h2 : p ∣ q.card ^ 2 - 1
   ·
     have hplus : p ∣ q.card + 1 := by
-      rw [sq_sub_one_eq_mul hq1] at h2
+      rw [outerResidual_sq_sub_one hq1] at h2
       exact ((Nat.Prime.dvd_mul hp).mp h2).resolve_left h1
     have hn : ¬ p ∣ q.exponent := fun hn => hres ⟨hn, hplus⟩
     have hn2 : 2 ≤ q.exponent := by

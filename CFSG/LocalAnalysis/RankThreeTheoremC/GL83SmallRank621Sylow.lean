@@ -146,7 +146,7 @@ theorem exists_two_group_sylow_three_normalizing (hS : Setting G) {P : Sylow 3 G
   obtain ⟨T, c, hST, hT2, hcD, hcB, hYT⟩ := sylow621_exists_conj hS hsit hsolv hx hz hSB
   have hPM := sylow621_le_maximal hS hsit
   have hcM : c ∈ M := CFSG.AGLEmbedding.glbPrimeCore_le 3 M hcD
-  have hzc : z * c = c * z := mem_centralizer_iff.mp hcB z (mem_sup_right (mem_zpowers z))
+  have hzc : z * c = c * z := mem_centralizer_iff.mp hcB z (Subgroup.mem_sup_right (mem_zpowers z))
   have hzφ : (MulAut.conj c).toMonoidHom z = z := sylow621_conj_fixed hzc
   refine ⟨T, (P : Subgroup G).map (MulAut.conj c).toMonoidHom, hST, hT2, P.isPGroup.map _, ?_,
     ?_, ⟨z, hz.mem, hzφ⟩, sylow621_centralizes_map hzφ hz.centralizes, hYT,

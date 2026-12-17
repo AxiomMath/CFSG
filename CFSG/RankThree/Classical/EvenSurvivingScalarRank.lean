@@ -6,6 +6,8 @@ public import CFSG.RankThree.Classical.OrthogonalOrderThree
 public import CFSG.ClassicalGroups.UnitaryFlag.GroupData
 public import CFSG.Adapters.ProjectiveSpecialLinear
 import CFSG.LocalAnalysis.SectionRank.SubgroupRank
+import CFSG.Mathlib.Data.Nat.Prime.Defs
+import CFSG.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
 
 public section
 
@@ -18,12 +20,9 @@ section LocalRank
 
 variable {G : Type*} [Group G] [Finite G]
 
-theorem pRank_le_natCard {p : ℕ} (hp : 1 < p) (X : Subgroup G) : pRank p X ≤ Nat.card G :=
-  CFSG.SectionRank.pRank_le_card_of_one_lt hp X
-
 theorem pRank_le_localRank {p : ℕ} (hp : 1 < p) {X : Subgroup G} (hX : IsTwoLocal X) :
     pRank p X ≤ localRank p G :=
-  le_csSup ⟨Nat.card G, by rintro _ ⟨Y, -, rfl⟩; exact pRank_le_natCard hp Y⟩ ⟨X, hX, rfl⟩
+  le_csSup ⟨Nat.card G, by rintro _ ⟨Y, -, rfl⟩; exact SectionRank.pRank_le_card_of_one_lt hp Y⟩ ⟨X, hX, rfl⟩
 
 theorem le_localRank_of_injective {p : ℕ} (hp : 1 < p) {A : Type*} [Group A]
     (hcomm : ∀ a b : A, a * b = b * a) (hpow : ∀ a : A, a ^ p = 1) {k : ℕ}
@@ -309,12 +308,6 @@ theorem prime_dvd_orderOf_of_pow_mem {G : Type*} [Group G] {B : Subgroup G} {p :
   obtain ⟨k, hk⟩ := exists_pow_eq_self_of_coprime ((Nat.Prime.coprime_iff_not_dvd hp).mpr hdvd)
   exact hzB (hk ▸ B.pow_mem hzp k)
 
-theorem five_le_of_prime {p : ℕ} (hp : p.Prime) (hp3 : 3 < p) : 5 ≤ p := by
-  have : p ≠ 4 := fun h => by
-    rw [h] at hp
-    exact absurd hp (by decide)
-  omega
-
 variable {K : Type} [Field K]
 
 theorem orderOf_scalar {n : ℕ} (hn : 1 ≤ n) (c : Kˣ) :
@@ -324,12 +317,6 @@ theorem orderOf_scalar {n : ℕ} (hn : 1 ≤ n) (c : Kˣ) :
   have := congrArg Units.val hab
   rw [Matrix.GeneralLinearGroup.coe_scalar, Matrix.GeneralLinearGroup.coe_scalar] at this
   exact Matrix.scalar_inj.mp this
-
-theorem det_scalar_eq {n : ℕ} (c : Kˣ) :
-    ((Matrix.GeneralLinearGroup.scalar (Fin n) c : GL (Fin n) K) : Matrix (Fin n) (Fin n) K).det =
-      (c : K) ^ n := by
-  rw [Matrix.GeneralLinearGroup.coe_scalar, Matrix.scalar_apply, Matrix.det_diagonal,
-    Finset.prod_const, Finset.card_univ, Fintype.card_fin]
 
 theorem det_torusDiag {p : ℕ} [NeZero p] (hp : Odd p) {ζ : Kˣ} (hζ : orderOf ζ = p) {m : ℕ}
     (y : Fin m → ZMod p) :
@@ -393,7 +380,7 @@ theorem even_linear_surviving_scalar_local_rank {p f n : ℕ} (hp : p.Prime) (hp
     have : ((z : GL (Fin n) k) : Matrix (Fin n) (Fin n) k).det = 1 := by
       rw [← hg]
       exact g.2
-    rwa [hc', det_scalar_eq] at this
+    rwa [hc', det_coe_scalar] at this
   have hcn : orderOf c ∣ n := orderOf_dvd_of_pow_eq_one (Units.ext (by
     rw [Units.val_pow_eq_pow_val, Units.val_one]; exact hdet))
   have hcq : orderOf c ∣ 2 ^ f - 1 := by

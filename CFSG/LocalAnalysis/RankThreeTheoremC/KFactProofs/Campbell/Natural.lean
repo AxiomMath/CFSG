@@ -2,6 +2,10 @@ module
 
 public import CFSG.LocalAnalysis.RankThreeTheoremC.KFactProofs.Campbell.GL32Facts
 public import CFSG.LocalAnalysis.RankThreeTheoremC.KFactProofs.Campbell.Commutator
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Shared.Mathlib.FieldTheory.Normal.Defs_2
+import CFSG.Shared.Open.LocalVocabulary_7
 
 public section
 
@@ -110,10 +114,6 @@ open scoped Pointwise
 
 variable {A : Type} [Group A] [Finite A] {X K R P : Subgroup A}
 
-theorem natIndex_card_vec : Nat.card (Multiplicative (Fin 3 → ZMod 2)) = 8 := by
-  rw [Nat.card_congr Multiplicative.toAdd, Nat.card_eq_fintype_card]
-  simp
-
 omit [Finite A] in
 theorem natIndex_relIndex_eight {B₀ D C₀ : Subgroup A} (hB₀D : B₀ ≤ D)
     (b : ↥D →* Multiplicative (Fin 3 → ZMod 2)) (hbker : b.ker = C₀.subgroupOf D)
@@ -126,7 +126,7 @@ theorem natIndex_relIndex_eight {B₀ D C₀ : Subgroup A} (hB₀D : B₀ ≤ D)
     intro x _
     obtain ⟨u, hu, hux⟩ := hbB₀ (Multiplicative.toAdd x)
     exact ⟨u, hu, by simpa using hux⟩
-  rw [h1, ← hbker, relIndex_ker, hmap, Subgroup.card_top, natIndex_card_vec]
+  rw [h1, ← hbker, relIndex_ker, hmap, Subgroup.card_top, card_fin_three]
 
 theorem CampbellHyp.relIndex_eight_of_hasNatSection (h : CampbellHyp X K R P) {D C₀ : Subgroup A}
     (hZD : CFSG.Quasithin.centerOf (CFSG.Quasithin.c134Q X K) ≤ D)
@@ -326,7 +326,7 @@ theorem CampbellHyp.faithful_of_hasNatSection (h : CampbellHyp X K R P) {D C₀ 
     ∀ g ∈ X, (∀ u ∈ ⁅omegaCenter (K ⊓ pCoreOf 2 X), K⁆,
       g * u * g⁻¹ * u⁻¹ ∈ ⁅omegaCenter (K ⊓ pCoreOf 2 X), K⁆ ⊓ C₀) → g ∈ pCoreOf 2 X := by
   obtain ⟨a, b, ha, hker, hbker, hequiv, hB₀D, hbB₀⟩ := h.natData_B0 hZD hC₀K hN
-  refine natFaith_faithful h.K_le h.K_normal (normalizer_pCoreOf X) (pCoreOf_le_self X)
+  refine natFaith_faithful h.K_le h.K_normal (AGLEmbeddingD2.le_normalizer_twoCore X) (UniquenessCase.UC22.uc22p20b_pCoreOf_le X)
     h.normalizer_B0 hC₀X h.commutator_W_le ?_ (fun g hg => h.mem_X_iff.1 hg) a ha ?_
     (natFaith_coord D b) ?_ ?_ ?_ ?_
   · intro w hw c hc
@@ -358,7 +358,7 @@ theorem CampbellHyp.conclusion_of_hasNatSection (h : CampbellHyp X K R P) {D C�
     (hC₀K : K ≤ centralizer (C₀ : Set A)) (hC₀X : X ≤ normalizer (C₀ : Set A))
     (hN : HasNatSection K D C₀) : CampbellConclusion X K := by
   refine ⟨⁅omegaCenter (K ⊓ pCoreOf 2 X), K⁆ ⊓ C₀, ⁅omegaCenter (K ⊓ pCoreOf 2 X), K⁆,
-    inf_le_left, h.commutator_W_le, normalizer_inf_of_normalizes h.normalizer_B0 hC₀X,
+    inf_le_left, h.commutator_W_le, le_normalizer_inf_of h.normalizer_B0 hC₀X,
     h.normalizer_B0, ?_, fun w hw k hk => Subgroup.commutator_mem_commutator hw hk,
     h.relIndex_eight_of_hasNatSection hZD hC₀K hN,
     h.faithful_of_hasNatSection hZD hC₀K hC₀X hN⟩

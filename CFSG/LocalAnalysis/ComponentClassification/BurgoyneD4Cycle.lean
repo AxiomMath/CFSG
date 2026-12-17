@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.CatalogueBOrthogonalPointPlusSwapOrbit
 public import Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
 
 public section
 
@@ -98,17 +99,6 @@ theorem exists_smul_of_cycle {α : MulAut G} {F₁ F₂ F₃ : Set (Subgroup G)}
   rcases hc with ⟨h1, h2, -⟩ | ⟨h1, h2, -⟩
   · exact ⟨Or.inl h1, Or.inr (by rw [mul_smul, h1, h2])⟩
   · exact ⟨Or.inr (by rw [mul_smul, h1, h2]), Or.inl h1⟩
-
-theorem map_eq_of_fix {β : MulAut G} {H : Subgroup G} (hH : ∀ h ∈ H, β h = h) :
-    H.map β.toMonoidHom = H := by
-  ext x
-  constructor
-  · rintro ⟨h, hh, rfl⟩
-    change β h ∈ H
-    rw [hH h hh]
-    exact hh
-  · intro hx
-    exact ⟨x, hx, hH x hx⟩
 
 theorem exists_le_of_smul {β : MulAut G} {F F' : Set (Subgroup G)} (hβ : β • F = F')
     {H : Subgroup G} (hH : ∀ h ∈ H, β h = h) {M : Subgroup G} (hM : M ∈ F) (hHM : H ≤ M) :

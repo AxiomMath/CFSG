@@ -7,6 +7,7 @@ import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.CardSupOfDisjointNormalizer
 import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Section2.CentralizerZpowers
 import CFSG.RankThree.PartTwo.Sec16.Item162Res7PushA7
 import CFSG.RankThree.PartTwo.KFacts.KS14MathieuAutCore
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
 
 public section
 
@@ -232,7 +233,7 @@ private theorem y0_mem_normalizer_sup_of_a7Rep {A K S Q : Subgroup G} {k y : G}
         _ = k * (k⁻¹ * (y * k * y⁻¹ * k⁻¹) * k) := by group
   have hDk : D ≤ Subgroup.normalizer ((Subgroup.zpowers k : Subgroup G) : Set G) := by
     intro d hd
-    refine CFSG.GorensteinWalter.centralizer_singleton_le_normalizer_zpowers k ?_
+    refine ggSix_centralizer_le_normalizer_zpowers k ?_
     exact Subgroup.mem_centralizer_singleton_iff.mpr (congrArg Subtype.val
       (hA.1.is_comm.comm ⟨d, (Subgroup.mem_inf.mp hd).1⟩ ⟨k, hk⟩))
   have hdecomp : ∀ a ∈ A, ∃ d ∈ D, ∃ m : ℤ, d * k ^ m = a := by

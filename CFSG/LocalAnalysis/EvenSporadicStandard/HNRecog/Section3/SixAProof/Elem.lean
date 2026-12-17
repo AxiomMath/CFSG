@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HNRecog.Section3.SixAProof.Basic
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HNRecog.Section3.Fusion3.Conj
+import CFSG.Mathlib.Algebra.Group.Conj
 
 public section
 
@@ -10,20 +11,6 @@ namespace CFSG.EvenSporadicStandard.HNRecog.Section3
 open CFSG.EvenSporadicStandard.HNRecog
 
 variable {G : Type} [Group G] {a z x : G}
-
-private theorem sixA_isConj_conj {u v k : G} (h : IsConj u v) : IsConj u (k * v * k⁻¹) :=
-  h.trans (isConj_iff.2 ⟨k, rfl⟩)
-
-private theorem sixA_conj_fix {y k : G} (hk : k ∈ Gx y) : k * y * k⁻¹ = y := by
-  have h : k * y = y * k := (mem_Gx.mp hk).symm
-  rw [h, mul_assoc, mul_inv_cancel, mul_one]
-
-theorem sixA_not_isConj (hT : TableVFacts a z) : ¬ IsConj a z := by
-  intro hac
-  obtain ⟨c, hc⟩ := (hT.partition.orbit 0).nonempty
-  have hc' : c ∈ orb2A a a := hc
-  exact Set.disjoint_left.mp (hT.partition.disjoint 0 1 (by decide)) hc
-    ⟨hc'.1, hac.symm.trans hc'.2⟩
 
 theorem sixA_not_both (hnc : ¬ IsConj a z) {w : G} (h1 : IsConj a w) (h2 : IsConj z w) : False :=
   hnc (h1.trans h2.symm)

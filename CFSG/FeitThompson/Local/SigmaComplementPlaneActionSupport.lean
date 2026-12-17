@@ -2,6 +2,9 @@ module
 
 public import CFSG.FeitThompson.Statements.NonabelianAmbientPlaneStatements
 import CFSG.FeitThompson.Foundations.NormalCommuteModIntersection
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.GroupTheory.Index
+import CFSG.Shared.Mathlib.GroupTheory.Index
 
 namespace CFSG.FeitThompson.Proofs
 
@@ -20,15 +23,6 @@ theorem isHallSubgroup_of_isHallPiSubgroup {π : Set ℕ} {H : Subgroup X}
     (h : IsHallPiSubgroup π H) : IsHallSubgroup π H :=
   ⟨isPiNumber_iff.2 (isPiSubgroup_iff.1 h.isPiSubgroup),
     isPiNumber_iff.2 fun q hq => h.notMem_of_mem_primeFactors_index q hq⟩
-
-theorem natCard_subgroupOf {H K : Subgroup X} (h : H ≤ K) :
-    Nat.card (H.subgroupOf K) = Nat.card H :=
-  Nat.card_congr (Subgroup.subgroupOfEquivOfLe h).toEquiv
-
-theorem natCard_mul_relIndex {H K : Subgroup X} (h : H ≤ K) :
-    Nat.card H * H.relIndex K = Nat.card K := by
-  rw [Subgroup.relIndex, ← natCard_subgroupOf h]
-  exact Subgroup.card_mul_index _
 
 theorem subgroupOf_inf_centralizer {H K : Subgroup X} (h : H ≤ K) :
     (K ⊓ centralizer (H : Set X)).subgroupOf K
@@ -65,7 +59,7 @@ theorem relIndex_sup_eq_natCard_of_tauHall [Finite X] {M E E₁ E₂ E₃ : Subg
     rw [sup_comm]; exact hsd.natCard_eq_mul
   have hcardE : Nat.card ↥E = Nat.card ↥E₃ * (Nat.card ↥E₂ * Nat.card ↥E₁) := by
     rw [hE.natCard_eq_mul, hE₂₁.natCard_eq_mul]
-  have hkey := natCard_mul_relIndex (sup_le hE₂.1 hE₃.1 : E₂ ⊔ E₃ ≤ E)
+  have hkey := ComponentClassification.AutL2Facts.card_mul_relIndex (sup_le hE₂.1 hE₃.1 : E₂ ⊔ E₃ ≤ E)
   rw [hcard32, hcardE, mul_assoc] at hkey
   exact Nat.eq_of_mul_eq_mul_left Nat.card_pos
     (Nat.eq_of_mul_eq_mul_left Nat.card_pos hkey)

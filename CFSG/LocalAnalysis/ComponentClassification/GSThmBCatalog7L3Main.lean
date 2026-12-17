@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.ComponentClassification.GSThmBCatalog7StdL3
 public import CFSG.LocalAnalysis.ComponentClassification.GSThmBCatalog7StdSp4Row
 public import CFSG.LocalAnalysis.ComponentClassification.GSThmBCatalog7L3Uni
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
 
 public noncomputable section
 
@@ -46,7 +47,7 @@ theorem l3EpsL2Input : L3EpsL2Input := by
   have : (generalizedFitting H).Normal := LocalCores.generalized_fitting_characteristic.2
   set C := centralizer ({x} : Set H) with hCdef
   obtain ⟨-, F', _, _, hF', ⟨eF'⟩⟩ :=
-    LieType.Steinberg.statedClassicalModel_of_lieModel (by decide) hLm
+    HarrisLit.T1.F3FG.lieModel_classical (by decide) hLm
   have hQodd : Odd (p' ^ f') := (hp'.odd_of_ne_two hp'2).pow
   let eB : L ⧸ pPrimeCore 2 L ≃* GorensteinWalter.PSL2 F' :=
     eF'.trans (projectiveSpecialLinearGroupEquivStatedProj 2 F').symm
@@ -56,7 +57,7 @@ theorem l3EpsL2Input : L3EpsL2Input := by
   have hLq : CFSG.IsQuasisimple L := by
     rcases hm with hm | hm
     · obtain ⟨-, K, _, _, hK, ⟨φ⟩⟩ :=
-        LieType.Steinberg.statedClassicalModel_of_lieModel (by decide) hm
+        HarrisLit.T1.F3FG.lieModel_classical (by decide) hm
       have : CharP K p := finite_field_prime_power_characteristic hp hf hK
       have hK2 : ringChar K ≠ 2 := by rw [ringChar.eq K p]; exact hp2
       let φ' : ↥(generalizedFitting H) ≃* LinearFlag.projectiveSL 3 K :=
@@ -67,7 +68,7 @@ theorem l3EpsL2Input : L3EpsL2Input := by
         CatalogueBLinearHigherB.odd_higher_linear_involution_fixed_p_components 3 K hK2
           (le_refl 3) α hα1 hα2 2 Nat.prime_two L' hL'
     · obtain ⟨-, K, _, _, hK, ⟨e⟩⟩ :=
-        LieType.Steinberg.statedClassicalModel_of_lieModel (by decide) hm
+        HarrisLit.T1.F3FG.lieModel_classical (by decide) hm
       have hud : UnitaryFieldData p f K := ⟨hp, hf, by rw [hK, ← pow_mul, mul_comm]⟩
       let θ : ↥(generalizedFitting H) ≃* unitaryPSU hud 3 :=
         e.trans (unitaryPSUEquiv hud (by norm_num)).symm
@@ -77,7 +78,7 @@ theorem l3EpsL2Input : L3EpsL2Input := by
           (orderOf_eq_prime hα2 hα1) 2 Nat.prime_two L' hL'
   have hcore : pPrimeCore 2 L = center L := by
     apply le_antisymm
-    · rcases CFSG.LieType.CurtisTits.le_center_or_eq_top_of_isQuasisimple hLq (pPrimeCore 2 L)
+    · rcases HardMathSupport.Solomon.Coordinator.ChevQ.E6Three.shiftQs_normal_dichotomy hLq (pPrimeCore 2 L)
         with h | h
       · exact h
       · exfalso
@@ -105,9 +106,9 @@ theorem l3EpsL2Input : L3EpsL2Input := by
     exact Nat.odd_iff.mpr (Nat.two_dvd_ne_zero.mp h)
   let eZ : L ⧸ center L ≃* L ⧸ pPrimeCore 2 L := QuotientGroup.quotientMulEquivOfEq hcore.symm
   have hLmZ : Blueprint.LieModel (L ⧸ center L) .PSL 2 p' f' :=
-    CFSG.LieType.CurtisTits.lieModel_of_mulEquiv eZ.symm hLm
+    Blueprint.LieModel.of_mulEquiv eZ.symm hLm
   have hsrc : StatedClassicalModel (L ⧸ center L) .PSL 2 p' f' :=
-    LieType.Steinberg.statedClassicalModel_of_lieModel (by decide) hLmZ
+    HarrisLit.T1.F3FG.lieModel_classical (by decide) hLmZ
   have hLC : CFSG.Assembly.IsComponentOf L C := by
     have hsub : (L.subgroupOf C).IsSubnormal := hL.choose_spec.2.1
     have hq : CFSG.IsQuasisimple (L.subgroupOf C) :=
@@ -117,7 +118,7 @@ theorem l3EpsL2Input : L3EpsL2Input := by
       Nat.card k₀ = p ^ f ∧ 3 < Nat.card k₀ ∧ Nonempty (L ≃* GorensteinWalter.PSL2 k₀) := by
     rcases hm with hm | hm
     · obtain ⟨-, K, _, _, hK, ⟨φ⟩⟩ :=
-        LieType.Steinberg.statedClassicalModel_of_lieModel (by decide) hm
+        HarrisLit.T1.F3FG.lieModel_classical (by decide) hm
       let φ' : ↥(generalizedFitting H) ≃* LinearFlag.projectiveSL 3 K :=
         φ.trans ((projectiveSpecialLinearGroupEquivStatedProj 3 K).symm.trans
           (LinearCover.projectiveSpecialLinearEquivProjectiveSL 3 K))
@@ -125,7 +126,7 @@ theorem l3EpsL2Input : L3EpsL2Input := by
         hsrc hp hp2 hf hK φ'
       exact ⟨K, inferInstance, inferInstance, hK, h3, hiso⟩
     · obtain ⟨-, K, _, _, hK, ⟨e⟩⟩ :=
-        LieType.Steinberg.statedClassicalModel_of_lieModel (by decide) hm
+        HarrisLit.T1.F3FG.lieModel_classical (by decide) hm
       have hWnab : ∃ u v : ↥(generalizedFitting H), u * v ≠ v * u := by
         obtain ⟨a, b, hab⟩ := hLq.2.2
         obtain ⟨a', rfl⟩ := QuotientGroup.mk_surjective a
@@ -137,7 +138,7 @@ theorem l3EpsL2Input : L3EpsL2Input := by
           simpa using h2
         rw [← QuotientGroup.mk_mul, ← QuotientGroup.mk_mul, h1]
       have hLCW : CFSG.Assembly.IsComponentOf L (generalizedFitting H ⊓ C) :=
-        isComponentOf_of_le hLC (le_inf hLF hLC.1) inf_le_right
+        Assembly.IsComponentOf.of_le_of_le hLC (le_inf hLF hLC.1) inf_le_right
       exact OddClassSelector.Catalog7L3.psu3_component_iso hsimp hWnab hC hx hLCW
         (Or.inl ⟨p', f', hp', hp'2, hf', h5, hLmZ, hZodd⟩) hp hp2 hf hK rfl e
   have hZL : center L = ⊥ := by
@@ -155,10 +156,10 @@ theorem l3EpsL2Input : L3EpsL2Input := by
   have hQ : p' ^ f' = p ^ f := by
     have h1 := hcardL.symm.trans hcardL'
     have h2 : p' ^ f' * ((p' ^ f') ^ 2 - 1) = p ^ f * ((p ^ f) ^ 2 - 1) := by
-      have ha := two_dvd_mul_sq_sub (p' ^ f')
-      have hb := two_dvd_mul_sq_sub (p ^ f)
+      have ha := two_dvd_cubeSub (p' ^ f')
+      have hb := two_dvd_cubeSub (p ^ f)
       omega
-    exact eq_of_mul_sq_sub_eq (Nat.one_le_pow _ _ hp'.pos) (Nat.one_le_pow _ _ hp.pos) h2
+    exact eq_of_mul_sq_sub_one_eq (Nat.one_le_pow _ _ hp'.pos) (Nat.one_le_pow _ _ hp.pos) h2
   have hpp : p' = p := by
     have h1 : p' ∣ p ^ f := hQ ▸ dvd_pow_self p' (by omega)
     exact (Nat.prime_dvd_prime_iff_eq hp' hp).mp (hp'.dvd_of_dvd_pow h1)

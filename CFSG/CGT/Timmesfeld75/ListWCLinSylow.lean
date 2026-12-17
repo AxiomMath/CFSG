@@ -4,6 +4,7 @@ public import CFSG.CGT.Timmesfeld75.ListWCLinBasic
 public import CFSG.LocalAnalysis.QuasithinUnique.K1.EvenClassicalLinearBasic
 public import CFSG.CGT.Timmesfeld75.ListWCBasic
 public import CFSG.LocalAnalysis.ComponentInitial.LinearFlagOrder
+import CFSG.Mathlib.GroupTheory.Sylow
 
 public section
 
@@ -62,7 +63,7 @@ theorem exists_tv_mem_of_isWC (hm : 3 ≤ m) {T : Subgroup SL(m, K)} (hT : IsWC 
     (hT1 : T ≠ ⊥) :
     ∃ t ∈ T, ∃ c φ : Fin m → K, c ≠ 0 ∧ φ ≠ 0 ∧ φ ⬝ᵥ c = 0 ∧
       (t : Matrix (Fin m) (Fin m) K) = 1 + vecMulVec c φ := by
-  obtain ⟨P, hTP⟩ := (isPGroup_two_of_isElemAbelian hT.1).exists_le_sylow
+  obtain ⟨P, hTP⟩ := (Quasithin.G92.isPGroup_two_of_elem hT.1).exists_le_sylow
   have hPN : (P : Subgroup SL(m, K)) ≤ Subgroup.normalizer (T : Set SL(m, K)) :=
     hT.le_normalizer_of_le_pGroup P.isPGroup hTP
   have hnorm : (T.subgroupOf (P : Subgroup SL(m, K))).Normal :=

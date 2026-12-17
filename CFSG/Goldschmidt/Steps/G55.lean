@@ -5,6 +5,20 @@ import CFSG.Walter.Bender1970.S5.Normalizer
 public import CFSG.Goldschmidt.StatementsG
 public import CFSG.Goldschmidt.StatementsG2
 public import CFSG.Walter.Bender1970.S3.PGroupFStar
+import CFSG.Mathlib.Algebra.Group.Commutator
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.GroupTheory.GroupAction.Basic
+import CFSG.Mathlib.GroupTheory.IsSubnormal
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Goldschmidt.BasicG
+import CFSG.Shared.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
 
 public section
 
@@ -15,37 +29,13 @@ open scoped commutatorElement
 
 variable {G : Type} [Group G] [Finite G]
 
-omit [Finite G] in
-theorem mul_self_eq_one_of_mem {A : Subgroup G} (hA : CFSG.Open.IsElemAbelian 2 A) {a : G}
-    (ha : a ∈ A) :
-    a * a = 1 := by
-  rw [← pow_two]
-  exact hA.2 a ha
-
-omit [Finite G] in
-theorem isNormalIn_map_subtype (X : Subgroup G) (N : Subgroup X) [hN : N.Normal] :
-    IsNormalIn (N.map X.subtype) X := by
-  refine ⟨Subgroup.map_subtype_le N, fun h hh k hk => ?_⟩
-  obtain ⟨k', hk', rfl⟩ := hk
-  exact ⟨⟨h, hh⟩ * k' * ⟨h, hh⟩⁻¹, hN.conj_mem k' hk' ⟨h, hh⟩, rfl⟩
-
-omit [Finite G] in
-theorem inf_le_normalClosureIn (X A : Subgroup G) : A ⊓ X ≤ normalClosureIn X A := by
-  rintro a ⟨haA, haX⟩
-  exact ⟨⟨a, haX⟩, Subgroup.subset_normalClosure (show (⟨a, haX⟩ : X) ∈ A.subgroupOf X from haA),
-    rfl⟩
-
-omit [Finite G] in
-theorem normalClosureIn_isNormalIn (X A : Subgroup G) : IsNormalIn (normalClosureIn X A) X :=
-  isNormalIn_map_subtype X _
-
 theorem mem_qCoreOf_of_mem_fitting {H : Subgroup G} {p : ℕ} {x : G}
     (hx : x ∈ CFSG.fittingSubgroupOf H) (hxp : IsPGroup p (Subgroup.zpowers x)) :
     x ∈ qCoreOf H p := by
   have hzF : Subgroup.zpowers x ≤ CFSG.fittingSubgroupOf H := Subgroup.zpowers_le.mpr hx
   have hsn : ((Subgroup.zpowers x).subgroupOf H).IsSubnormal :=
     isSubnormal_subgroupOf_trans hzF
-      (isSubnormal_of_nilpotent (CFSG.fittingSubgroupOf_isNilpotent H) _ hzF)
+      (isSubnormal_of_nilpotent (OddStandard.HigherRank.YamadaG23.litFit_nilpotent H) _ hzF)
       (isSubnormal_subgroupOf_of_isNormalIn (fittingSubgroupOf_isNormalIn H))
   exact le_qCoreOf_of_isSubnormal_isPGroup H _ p
     (hzF.trans (fittingSubgroupOf_isNormalIn H).1) hsn hxp (Subgroup.mem_zpowers x)
@@ -98,7 +88,7 @@ theorem eq_of_le_isCyclic {C Z₁ Z₂ : Subgroup G} {p : ℕ} (hp : p.Prime) (h
     exact congrArg Subtype.val (hCab.is_comm.comm ⟨y, h₂ hy⟩ ⟨x, h₁ hx⟩)
   have hsup := isElemAbelian_sup (hel Z₁ h₁ hc₁) (hel Z₂ h₂ hc₂) h12
   have hcard := Bender35.card_le_of_isCyclic_of_pow_eq_one hp
-    (isCyclic_of_le (sup_le h₁ h₂) hC) hsup.2
+    (burnsideA315x_cyclic_of_le (sup_le h₁ h₂) hC) hsup.2
   have e₁ : Z₁ = Z₁ ⊔ Z₂ := Subgroup.eq_of_le_of_card_ge le_sup_left (hc₁ ▸ hcard)
   have e₂ : Z₂ = Z₁ ⊔ Z₂ := Subgroup.eq_of_le_of_card_ge le_sup_right (hc₂ ▸ hcard)
   rw [e₁, ← e₂]
@@ -112,7 +102,7 @@ theorem mul_pow_eq_one {X : Subgroup G} {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2)
   have hcz : Commute ⁅z, y⁆ z := ((Subgroup.mem_centralizer_iff.mp hc) z hz).symm
   rw [mul_pow_of_commute_commutator hcy hcz p, hyp, hzp, one_mul, one_mul]
   have hcp : ⁅z, y⁆ ^ p = 1 := by
-    rw [← commutatorElement_pow_left hcz, hzp, commutatorElement_one_left]
+    rw [← commutator_pow_left_of_commute hcz, hzp, commutatorElement_one_left]
   have hdvd : p ∣ p.choose 2 := by
     rw [Nat.choose_two_right]
     obtain ⟨k, hk⟩ := hp.odd_of_ne_two hp2
@@ -197,9 +187,9 @@ theorem componentLayerOf_le_centralizer (h52 : S_G52) (h53 : S_G53) (hS : GoldSe
   have hmap : ∀ g ∈ Subgroup.centralizer ({a} : Set G), ∀ L ∈ 𝒦,
       L.map (MulAut.conj g).toMonoidHom ∈ 𝒦 := by
     intro g hg L hL
-    refine ⟨fstar_isComponentOf_conjugateSubgroup_of_mem hL.1 g (hCH hg), fun h => hL.2 ?_⟩
+    refine ⟨GorensteinWalter.isComponentOf_conjugateSubgroup_of_mem hL.1 g (hCH hg), fun h => hL.2 ?_⟩
     have h' := Subgroup.map_mono (f := (MulAut.conj g⁻¹).toMonoidHom) h
-    rwa [map_conj_map_conj_inv, map_conj_eq_self_of_mem (Subgroup.inv_mem _ hg)] at h'
+    rwa [wj_map_conj_map_conj_inv, ggRCS_map_conj_eq_of_mem (Subgroup.inv_mem _ hg)] at h'
   have hVC : Subgroup.centralizer ({a} : Set G) ≤ Subgroup.normalizer (V : Set G) :=
     fun c hc => mem_normalizer_sSup_of_map_mem (hmap c hc) (hmap c⁻¹ (Subgroup.inv_mem _ hc))
   have hYH : Y ≤ H := hY.2.1.trans (generalizedFittingSubgroupOf_le H)
@@ -207,7 +197,7 @@ theorem componentLayerOf_le_centralizer (h52 : S_G52) (h53 : S_G53) (hS : GoldSe
     isSubnormal_subgroupOf_of_isSubnormal_generalizedFitting hY.2.1 hY.2.2.1
   have hVY : V ≤ Subgroup.normalizer (Y : Set G) :=
     hVE.trans ((componentLayerOf_le_sup_centralizer hYH hYsnH).trans
-      (sup_centralizer_le_normalizer Y))
+      (primary_centralizer_join_le_normalizer Y))
   have haC : a ∈ Subgroup.centralizer ({a} : Set G) :=
     Subgroup.mem_centralizer_singleton_iff.mpr rfl
   have hVa : ⁅V, Subgroup.zpowers a⁆ = V := by
@@ -216,7 +206,7 @@ theorem componentLayerOf_le_centralizer (h52 : S_G52) (h53 : S_G53) (hS : GoldSe
     rcases G55.le_commutator_or_eq_bot hL.1 haH with h | h
     · exfalso
       apply hL.2
-      rw [Subgroup.commutator_eq_bot_iff_le_centralizer, centralizer_zpowers_eq'] at h
+      rw [Subgroup.commutator_eq_bot_iff_le_centralizer, centralizer_zpowers_om] at h
       exact h
     · exact h.trans (Subgroup.commutator_mono (le_sSup hL) le_rfl)
   have hV1 := eq_bot_of_isBad h52 h53 hS haA ha1 hH hY hVF hVsn hVY hVC hVa
@@ -240,7 +230,7 @@ theorem mem_qCoreOf_two_of_le_centralizer (h31 : S_G31) (hS : GoldSetting G S A)
   have hKH := normalClosureIn_isNormalIn H A₁
   set N := CFSG.Goldschmidt.oddCoreOf (CFSG.fittingSubgroupOf K) with hNdef
   have hNF : N ≤ CFSG.fittingSubgroupOf K := Subgroup.map_subtype_le _
-  have hNnil : Group.IsNilpotent N := isNilpotent_of_le (CFSG.fittingSubgroupOf_isNilpotent K) hNF
+  have hNnil : Group.IsNilpotent N := isNilpotent_of_le (OddStandard.HigherRank.YamadaG23.litFit_nilpotent K) hNF
   have hNodd : Odd (Nat.card N) := by
     rw [hNdef, oddCoreOf_eq]
     exact CFSG.Walter.odd_card_oddCoreOf _
@@ -293,12 +283,12 @@ theorem commutator_inf_fstarZero_ne_bot (hPa : ⁅qCoreOf H p, Subgroup.zpowers 
     ⁅qCoreOf H p ⊓ fstarZero H, Subgroup.zpowers a⁆ ≠ ⊥ := by
   intro h
   apply hPa
-  have hPN := le_normalizer_of_isNormalIn (qCoreOf_normal_in H p)
+  have hPN := GorensteinWalter.le_normalizer_of_isNormalIn_local (qCoreOf_normal_in H p)
   have h11 := bender1970_1_1_thompson p hp (qCoreOf H p ⊓ fstarZero H) (Subgroup.zpowers a)
     (qCoreOf H p) ((qCoreOf_isPGroup H p).to_le inf_le_left) (qCoreOf_isPGroup H p)
     (Bender35.pResidualOf_zpowers_eq hp (coprime_orderOf hp hp2 ha2))
     (fun x hx => hPN ((qCoreOf_normal_in H p).1 hx.1))
-    (Subgroup.zpowers_le.mpr (le_normalizer_of_isNormalIn (qCoreOf_normal_in H p) haH)) h
+    (Subgroup.zpowers_le.mpr (GorensteinWalter.le_normalizer_of_isNormalIn_local (qCoreOf_normal_in H p) haH)) h
     (le_bot_iff.mp (h ▸ Subgroup.commutator_mono
       (le_inf inf_le_left (inf_centralizer_le_fstarZero H hp)) le_rfl))
   rw [Subgroup.commutator_comm, Subgroup.commutator_eq_bot_iff_le_centralizer]
@@ -317,10 +307,10 @@ theorem exists_inverted_mem_normalizer {Y : Subgroup G} (hYF0 : Y ≤ fstarZero 
   have hP₀p : IsPGroup p P₀ := (qCoreOf_isPGroup H p).to_le inf_le_left
   have hBp : IsPGroup p B := hP₀p.to_le inf_le_left
   have haP₀ : a ∈ Subgroup.normalizer (P₀ : Set G) :=
-    mem_normalizer_inf (le_normalizer_of_isNormalIn (qCoreOf_normal_in H p) haH)
+    LocalAnalysis.WeakClosure81.seven_twelve_root_mem_normalizer_inf (GorensteinWalter.le_normalizer_of_isNormalIn_local (qCoreOf_normal_in H p) haH)
       (le_normalizer_fstarZero H haH)
   have haB : a ∈ Subgroup.normalizer (B : Set G) :=
-    mem_normalizer_inf haP₀ (Subgroup.le_normalizer haY)
+    LocalAnalysis.WeakClosure81.seven_twelve_root_mem_normalizer_inf haP₀ (Subgroup.le_normalizer haY)
   have hBa : ⁅B, Subgroup.zpowers a⁆ ≠ ⊥ := by
     intro h
     apply hP₀a
@@ -355,30 +345,23 @@ theorem exists_inverted_mem_normalizer {Y : Subgroup G} (hYF0 : Y ≤ fstarZero 
     rw [hwdef, Ne, commutatorElement_eq_one_iff_mul_comm]
     exact fun h => hca h
   obtain ⟨x, hxw, hxo, hax⟩ := G55.exists_orderOf_eq_prime_of_conj_eq_inv hp hBp hwB hw1
-    (conj_commutatorElement_eq_inv ha2 c)
+    (inverted_commutator ha2 c)
   exact ⟨x, (Subgroup.zpowers_le.mpr hwB) hxw, hxo, hax⟩
 
 end PCore
 
 omit [Finite G] in
-theorem conj_eq_inv_of_mem_zpowers {t w : G} (h : t * w * t⁻¹ = w⁻¹) {y : G}
-    (hy : y ∈ Subgroup.zpowers w) : t * y * t⁻¹ = y⁻¹ := by
-  obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.mp hy
-  rw [← MulAut.conj_apply, map_zpow, MulAut.conj_apply, h, inv_zpow']
-  rw [zpow_neg]
-
-omit [Finite G] in
 theorem commutator_zpowers_eq_of_conj_eq_inv {t w : G} (h : t * w * t⁻¹ = w⁻¹)
     (hw : Odd (orderOf w)) : ⁅Subgroup.zpowers w, Subgroup.zpowers t⁆ = Subgroup.zpowers w :=
-  commutator_zpowers_eq_self_of_conj_eq_inv (Bender35.mem_normalizer_zpowers_of_conj_eq_inv h)
-    (fun _ hy => conj_eq_inv_of_mem_zpowers h hy) (by rwa [Nat.card_zpowers])
+  commutator_zpowers_eq_self_of_conj_eq_inv (mem_normalizer_zpowers_of_inv h)
+    (fun _ hy => burnsideJ49B_inv_zpowers h hy) (by rwa [Nat.card_zpowers])
 
 omit [Finite G] in
 theorem centralizer_le_normalizer_zpowers {K : Subgroup G} {x : G} (hx : x ∈ K) :
     Subgroup.centralizer (K : Set G) ≤ Subgroup.normalizer
       ((Subgroup.zpowers x : Subgroup G) : Set G) := by
   refine le_trans ?_ (Subgroup.centralizer_le_normalizer _)
-  rw [centralizer_zpowers_eq']
+  rw [centralizer_zpowers_om]
   exact Subgroup.centralizer_le (Set.singleton_subset_iff.mpr hx)
 
 section Reduced
@@ -391,7 +374,7 @@ theorem isBad_zpowers (h53 : S_G53) (hS : GoldSetting G S A) (haA : a ∈ A) (ha
     (hxo : orderOf x = p) (hax : a * x * a⁻¹ = x⁻¹) : IsBad a H (Subgroup.zpowers x) := by
   have hzP : Subgroup.zpowers x ≤ qCoreOf H p := Subgroup.zpowers_le.mpr hxP
   obtain ⟨hzF, hzsn⟩ := Bender35.le_and_isSubnormal hp hzP
-  have haz := Bender35.mem_normalizer_zpowers_of_conj_eq_inv hax
+  have haz := mem_normalizer_zpowers_of_inv hax
   have hx1 : x ≠ 1 := fun h => hp.one_lt.ne' (by rw [← hxo, h, orderOf_one])
   refine ⟨by rwa [Ne, Subgroup.zpowers_eq_bot], hzF, hzsn, haz, ?_⟩
   exact not_mem_goldA_of_isBad h53 hS haA ha1 hH hY hzF hzsn haz (Subgroup.zpowers_le.mpr hxY)
@@ -419,19 +402,19 @@ theorem centralizer_props {K : Subgroup G} (hKP : K ≤ qCoreOf H p)
       IsCyclic (qCoreOf H p ⊓ Subgroup.centralizer (K : Set G) : Subgroup G) := by
   have _ := hax
   have hCH := centralizer_le_of_mem_benderM hH
-  have ha2 : a * a = 1 := mul_self_eq_one_of_mem hS.elem haA
+  have ha2 : a * a = 1 := ClassicalInvolution.Q3.PhilipHall.Frame.FrameAEmptyPf.elem_sq hS.elem haA
   have hao : orderOf a = 2 := orderOf_eq_prime (hS.elem.2 a haA) ha1
   have haC : a ∈ Subgroup.centralizer ({a} : Set G) :=
     Subgroup.mem_centralizer_singleton_iff.mpr rfl
   set P := qCoreOf H p
   set C := P ⊓ Subgroup.centralizer (K : Set G) with hCdef
   have hPN : Subgroup.centralizer ({a} : Set G) ≤ Subgroup.normalizer (P : Set G) :=
-    hCH.trans (le_normalizer_of_isNormalIn (qCoreOf_normal_in H p))
+    hCH.trans (GorensteinWalter.le_normalizer_of_isNormalIn_local (qCoreOf_normal_in H p))
   have hCC : Subgroup.centralizer ({a} : Set G) ≤ Subgroup.normalizer (C : Set G) := fun c hc =>
-    mem_normalizer_inf (hPN hc) (Bender35.mem_normalizer_centralizer (hKC hc))
+    LocalAnalysis.WeakClosure81.seven_twelve_root_mem_normalizer_inf (hPN hc) (mem_normalizer_centralizer_of_mem_normalizer (hKC hc))
   have hzN : Subgroup.centralizer ({a} : Set G) ≤
       Subgroup.normalizer ((Subgroup.zpowers a : Subgroup G) : Set G) := by
-    rw [← centralizer_zpowers_eq']
+    rw [← centralizer_zpowers_om]
     exact Subgroup.centralizer_le_normalizer _
   have hCx : Subgroup.centralizer (K : Set G) ≤
       Subgroup.normalizer ((Subgroup.zpowers x : Subgroup G) : Set G) :=
@@ -442,7 +425,7 @@ theorem centralizer_props {K : Subgroup G} (hKP : K ≤ qCoreOf H p)
     obtain ⟨hVF, hVsn⟩ := Bender35.le_and_isSubnormal hp (hVC.trans inf_le_left)
     have hV := eq_bot_of_isBad h52 h53 hS haA ha1 hH hYx hVF hVsn
       ((hVC.trans inf_le_right).trans hCx)
-      (fun c hc => mem_normalizer_commutator (hCC hc) (hzN hc))
+      (fun c hc => mem_normalizer_commutator' (hCC hc) (hzN hc))
       (Bender35.commutator_commutator_eq hp hp2 inf_le_left hao (hCC haC))
     rw [hVdef, Subgroup.commutator_comm, commutator_zpowers_eq_bot_iff] at hV
     intro c hc
@@ -452,7 +435,7 @@ theorem centralizer_props {K : Subgroup G} (hKP : K ≤ qCoreOf H p)
     have hKaK : ⁅K, Subgroup.zpowers a⁆ ≤ K := commutator_zpowers_le_of_mem_normalizer (hKC haC)
     obtain ⟨hF, hsn⟩ := Bender35.le_and_isSubnormal hp (hKaK.trans hKP)
     refine h52 G S A hS a haA ha1 H hH _ ?_ hF hsn
-      (fun c hc => mem_normalizer_commutator (hKC hc) (hzN hc))
+      (fun c hc => mem_normalizer_commutator' (hKC hc) (hzN hc))
     intro h
     apply hYx.1
     rw [← commutator_zpowers_eq_of_conj_eq_inv hax (hxo ▸ hp.odd_of_ne_two hp2), eq_bot_iff, ← h]
@@ -463,7 +446,7 @@ theorem centralizer_props {K : Subgroup G} (hKP : K ≤ qCoreOf H p)
     obtain ⟨hzF, hzsn⟩ := Bender35.le_and_isSubnormal hp hzP
     have haz : a ∈ Subgroup.normalizer ((Subgroup.zpowers z : Subgroup G) : Set G) := by
       refine Subgroup.centralizer_le_normalizer _ ?_
-      rw [centralizer_zpowers_eq', Subgroup.mem_centralizer_singleton_iff]
+      rw [centralizer_zpowers_om, Subgroup.mem_centralizer_singleton_iff]
       exact (Subgroup.mem_centralizer_singleton_iff.mp (h1 hz)).symm
     have hKaK : ⁅K, Subgroup.zpowers a⁆ ≤ K := commutator_zpowers_le_of_mem_normalizer (hKC haC)
     obtain ⟨hF, hsn⟩ := Bender35.le_and_isSubnormal hp (hKaK.trans hKP)
@@ -471,7 +454,7 @@ theorem centralizer_props {K : Subgroup G} (hKP : K ≤ qCoreOf H p)
       (Subgroup.le_centralizer_iff.mp
         (Subgroup.zpowers_le.mpr hz.2)).trans (Subgroup.centralizer_le_normalizer _)
     exact h53 G S A hS a haA ha1 H hH _ _ (by rwa [Ne, Subgroup.zpowers_eq_bot]) hzF hzsn haz hF
-      hsn (mem_normalizer_commutator (hKC haC) (hzN haC)) (hKaK.trans hKz)
+      hsn (mem_normalizer_commutator' (hKC haC) (hzN haC)) (hKaK.trans hKz)
       (Or.inl ⟨Bender35.commutator_commutator_eq hp hp2 hKP hao (hKC haC), hKa⟩)
   by_contra hcyc
   obtain ⟨E, hEC, hE, hEc⟩ :=
@@ -500,8 +483,8 @@ theorem centralizer_inf_fstarZero_props :
         Subgroup.centralizer ((qCoreOf H p ⊓ fstarZero H : Subgroup G) : Set G) : Subgroup G) := by
   have hCH := centralizer_le_of_mem_benderM hH
   refine centralizer_props h52 h53 hS haA ha1 hH hp hp2 hxo hax hYx inf_le_left
-    (fun c hc => mem_normalizer_inf
-      (le_normalizer_of_isNormalIn (qCoreOf_normal_in H p) (hCH hc))
+    (fun c hc => LocalAnalysis.WeakClosure81.seven_twelve_root_mem_normalizer_inf
+      (GorensteinWalter.le_normalizer_of_isNormalIn_local (qCoreOf_normal_in H p) (hCH hc))
       (le_normalizer_fstarZero H (hCH hc))) ⟨hxP, hxF0⟩
 
 theorem commutator_le_centralizer :
@@ -511,7 +494,7 @@ theorem commutator_le_centralizer :
     hYx hxF0
   set P := qCoreOf H p
   set P' := ⁅P, P⁆
-  have hP'P : P' ≤ P := Bender35.commutator_self_le P
+  have hP'P : P' ≤ P := sd_commutator_self_le P
   have hZ : P' ⊓ Subgroup.centralizer (P' : Set G) ≤
       P ⊓ Subgroup.centralizer ((P ⊓ fstarZero H : Subgroup G) : Set G) :=
     le_inf (inf_le_left.trans hP'P) ((center_commutator_le_centralizer_fstarZero H hp).trans
@@ -519,7 +502,7 @@ theorem commutator_le_centralizer :
   have hcyc : IsCyclic P' := by
     by_contra h
     exact not_isCyclic_center_commutator hp hp2 (qCoreOf_isPGroup H p) h
-      (isCyclic_of_le hZ h2)
+      (burnsideA315x_cyclic_of_le hZ h2)
   have hab : P' ≤ Subgroup.centralizer (P' : Set G) := by
     have hcomm : IsMulCommutative P' := hcyc.isMulCommutative
     intro y hy
@@ -548,19 +531,19 @@ theorem centralizer_eq_center :
       IsCyclic (qCoreOf H p ⊓ Subgroup.centralizer ({a} : Set G) : Subgroup G) := by
   have hCH := centralizer_le_of_mem_benderM hH
   have haH := mem_of_mem_benderM hH
-  have ha2 : a * a = 1 := mul_self_eq_one_of_mem hS.elem haA
+  have ha2 : a * a = 1 := ClassicalInvolution.Q3.PhilipHall.Frame.FrameAEmptyPf.elem_sq hS.elem haA
   set P := qCoreOf H p
   set P₁ := ⁅P, Subgroup.zpowers a⁆ with hP₁def
   have haP : a ∈ Subgroup.normalizer (P : Set G) :=
-    le_normalizer_of_isNormalIn (qCoreOf_normal_in H p) haH
+    GorensteinWalter.le_normalizer_of_isNormalIn_local (qCoreOf_normal_in H p) haH
   have hzN : Subgroup.centralizer ({a} : Set G) ≤
       Subgroup.normalizer ((Subgroup.zpowers a : Subgroup G) : Set G) := by
-    rw [← centralizer_zpowers_eq']
+    rw [← centralizer_zpowers_om]
     exact Subgroup.centralizer_le_normalizer _
   have hP₁ := centralizer_props h52 h53 hS haA ha1 hH hp hp2 hxo hax hYx (K := P₁)
     (commutator_zpowers_le_of_mem_normalizer haP)
-    (fun c hc => mem_normalizer_commutator
-      (le_normalizer_of_isNormalIn (qCoreOf_normal_in H p) (hCH hc)) (hzN hc))
+    (fun c hc => mem_normalizer_commutator'
+      (GorensteinWalter.le_normalizer_of_isNormalIn_local (qCoreOf_normal_in H p) (hCH hc)) (hzN hc))
     (mem_commutator_of_conj_eq_inv hxP (hxo ▸ hp.odd_of_ne_two hp2) hax)
   have h3 := commutator_commutator_centralizer_eq_bot h52 h53 hS haA ha1 hH hp hp2 hxP hxo hax
     hYx hxF0
@@ -570,7 +553,7 @@ theorem centralizer_eq_center :
     rw [Subgroup.commutator_comm, Subgroup.commutator_eq_bot_iff_le_centralizer] at h3
     exact h3
   have hcyc : IsCyclic (P ⊓ Subgroup.centralizer ({a} : Set G) : Subgroup G) :=
-    isCyclic_of_le hCP₁ hP₁.2
+    burnsideA315x_cyclic_of_le hCP₁ hP₁.2
   refine ⟨le_antisymm ?_ ?_, hcyc⟩
   ·
     have hab : IsMulCommutative (P ⊓ Subgroup.centralizer ({a} : Set G) : Subgroup G) :=
@@ -591,7 +574,7 @@ theorem false_of_isBad_zpowers (h37 : S_G37) (h54 : S_G54) : False := by
   have haH := mem_of_mem_benderM hH
   have hHco := isCoatom_of_mem_benderM hH
   have := hS.isSimpleGroup
-  have ha2 : a * a = 1 := mul_self_eq_one_of_mem hS.elem haA
+  have ha2 : a * a = 1 := ClassicalInvolution.Q3.PhilipHall.Frame.FrameAEmptyPf.elem_sq hS.elem haA
   have hao : orderOf a = 2 := orderOf_eq_prime (hS.elem.2 a haA) ha1
   have haC : a ∈ Subgroup.centralizer ({a} : Set G) :=
     Subgroup.mem_centralizer_singleton_iff.mpr rfl
@@ -601,11 +584,11 @@ theorem false_of_isBad_zpowers (h37 : S_G37) (h54 : S_G54) : False := by
   set P := qCoreOf H p with hPdef
   have hPp : IsPGroup p P := qCoreOf_isPGroup H p
   have hPH : IsNormalIn P H := qCoreOf_normal_in H p
-  have hPN : H ≤ Subgroup.normalizer (P : Set G) := le_normalizer_of_isNormalIn hPH
+  have hPN : H ≤ Subgroup.normalizer (P : Set G) := GorensteinWalter.le_normalizer_of_isNormalIn_local hPH
   have haP : a ∈ Subgroup.normalizer (P : Set G) := hPN haH
   have hzN : Subgroup.centralizer ({a} : Set G) ≤
       Subgroup.normalizer ((Subgroup.zpowers a : Subgroup G) : Set G) := by
-    rw [← centralizer_zpowers_eq']
+    rw [← centralizer_zpowers_om]
     exact Subgroup.centralizer_le_normalizer _
   obtain ⟨hCZ, hZcyc⟩ := centralizer_eq_center h52 h53 hS haA ha1 hH hp hp2 hxP hxo hax hYx hxF0
   have hP' := (commutator_le_centralizer h52 h53 hS haA ha1 hH hp hp2 hxP hxo hax hYx hxF0).1
@@ -631,12 +614,12 @@ theorem false_of_isBad_zpowers (h37 : S_G37) (h54 : S_G54) : False := by
   set P₁ := ⁅P, Subgroup.zpowers a⁆ with hP₁def
   have hP₁P : P₁ ≤ P := commutator_zpowers_le_of_mem_normalizer haP
   have hP₁C : Subgroup.centralizer ({a} : Set G) ≤ Subgroup.normalizer (P₁ : Set G) :=
-    fun c hc => mem_normalizer_commutator (hPN (hCH hc)) (hzN hc)
+    fun c hc => mem_normalizer_commutator' (hPN (hCH hc)) (hzN hc)
   have hcen : ∀ u ∈ P₁, ∀ v ∈ P₁, ⁅u, v⁆ ∈ Subgroup.centralizer (P : Set G) := by
     intro u hu v hv
     have hc := Subgroup.commutator_mem_commutator (hP₁P hu) (hP₁P hv)
     have h1 : ⁅u, v⁆ ∈ P ⊓ Subgroup.centralizer ({a} : Set G) :=
-      ⟨Bender35.commutator_self_le P hc, hP' hc⟩
+      ⟨sd_commutator_self_le P hc, hP' hc⟩
     rw [hCZ] at h1
     exact h1.2
   have hcen₁ : ∀ u ∈ P₁, ∀ v ∈ P₁, ⁅u, v⁆ ∈ Subgroup.centralizer (P₁ : Set G) :=
@@ -672,7 +655,7 @@ theorem false_of_isBad_zpowers (h37 : S_G37) (h54 : S_G54) : False := by
     exact hx1 (Subgroup.mem_bot.mp hxP₂)
   have hZ₂1 : Z₂ ≠ ⊥ :=
     inf_centralizer_ne_bot_of_isPGroup hp hP₂p hP₂p (Subgroup.le_normalizer) hP₂1
-  have hZ₂cyc : IsCyclic Z₂ := isCyclic_of_le hZ₂C₂ hC₂cyc
+  have hZ₂cyc : IsCyclic Z₂ := burnsideA315x_cyclic_of_le hZ₂C₂ hC₂cyc
   have hZ₂card : Nat.card Z₂ = p := by
     have hle := Bender35.card_le_of_isCyclic_of_pow_eq_one hp hZ₂cyc (fun y hy => hexp y hy.1)
     obtain ⟨k, hk⟩ := (hP₂p.to_le (inf_le_left : Z₂ ≤ P₂)).exists_card_eq
@@ -687,7 +670,7 @@ theorem false_of_isBad_zpowers (h37 : S_G37) (h54 : S_G54) : False := by
   have hcommle : ⁅P₂, P₂⁆ ≤ Z₂ := by
     rw [Subgroup.commutator_le]
     intro u hu v hv
-    exact ⟨Bender35.commutator_self_le P₂ (Subgroup.commutator_mem_commutator hu hv),
+    exact ⟨sd_commutator_self_le P₂ (Subgroup.commutator_mem_commutator hu hv),
       Subgroup.centralizer_le hP₂P (hcen u (hP₂P₁ hu) v (hP₂P₁ hv))⟩
   have hP₂na : ⁅P₂, P₂⁆ ≠ ⊥ := by
     intro h
@@ -709,11 +692,11 @@ theorem false_of_isBad_zpowers (h37 : S_G37) (h54 : S_G54) : False := by
   set Y₁ := P₂ ⊓ Subgroup.centralizer ({x} : Set G) with hY₁def
   set Y₂ := ⁅Y₁, Subgroup.zpowers a⁆ with hY₂def
   have haxN : a ∈ Subgroup.normalizer ((Subgroup.zpowers x : Subgroup G) : Set G) :=
-    Bender35.mem_normalizer_zpowers_of_conj_eq_inv hax
+    mem_normalizer_zpowers_of_inv hax
   have haY₁ : a ∈ Subgroup.normalizer (Y₁ : Set G) := by
-    refine mem_normalizer_inf (hP₂C haC) ?_
-    rw [← centralizer_zpowers_eq']
-    exact Bender35.mem_normalizer_centralizer haxN
+    refine LocalAnalysis.WeakClosure81.seven_twelve_root_mem_normalizer_inf (hP₂C haC) ?_
+    rw [← centralizer_zpowers_om]
+    exact mem_normalizer_centralizer_of_mem_normalizer haxN
   have hY₁P : Y₁ ≤ P := inf_le_left.trans hP₂P
   have hxY₁ : x ∈ Y₁ := ⟨hxP₂, Subgroup.mem_centralizer_singleton_iff.mpr rfl⟩
   have hxY₂ : x ∈ Y₂ := mem_commutator_of_conj_eq_inv hxY₁ hxodd hax
@@ -721,10 +704,10 @@ theorem false_of_isBad_zpowers (h37 : S_G37) (h54 : S_G54) : False := by
   have hY₂P : Y₂ ≤ P := hY₂Y₁.trans hY₁P
   obtain ⟨hY₂F, hY₂sn⟩ := Bender35.le_and_isSubnormal hp hY₂P
   have haY₂ : a ∈ Subgroup.normalizer (Y₂ : Set G) :=
-    mem_normalizer_commutator haY₁ (Subgroup.le_normalizer (Subgroup.mem_zpowers a))
+    mem_normalizer_commutator' haY₁ (Subgroup.le_normalizer (Subgroup.mem_zpowers a))
   have hY₂x : Y₂ ≤ Subgroup.normalizer ((Subgroup.zpowers x : Subgroup G) : Set G) := by
     refine (hY₂Y₁.trans inf_le_right).trans ?_
-    rw [← centralizer_zpowers_eq']
+    rw [← centralizer_zpowers_om]
     exact Subgroup.centralizer_le_normalizer _
   have hY₂a : ⁅Y₂, Subgroup.zpowers a⁆ = Y₂ :=
     Bender35.commutator_commutator_eq hp hp2 hY₁P hao haY₁
@@ -738,10 +721,10 @@ theorem false_of_isBad_zpowers (h37 : S_G37) (h54 : S_G54) : False := by
     have hHZ : H ≤ Subgroup.normalizer (Z₂ : Set G) := by
       intro h hh
       have hhZ : h ∈ Subgroup.normalizer ((P ⊓ Subgroup.centralizer (P : Set G) : Subgroup G) :
-          Set G) := mem_normalizer_inf (hPN hh) (Bender35.mem_normalizer_centralizer (hPN hh))
-      apply Bender35.mem_normalizer_of_map_conj_eq
+          Set G) := LocalAnalysis.WeakClosure81.seven_twelve_root_mem_normalizer_inf (hPN hh) (mem_normalizer_centralizer_of_mem_normalizer (hPN hh))
+      apply mem_normalizer_of_map_conj_eq_self
       refine eq_of_le_isCyclic hp (hCZ ▸ hZcyc) ?_ hZ₂Z ?_ hZ₂card
-      · rw [← Bender37.map_conj_eq_of_mem_normalizer hhZ]
+      · rw [← map_conj_eq_self hhZ]
         exact Subgroup.map_mono hZ₂Z
       · rw [Subgroup.card_map_of_injective (MulAut.conj h).injective, hZ₂card]
     have hNZtop : Subgroup.normalizer (Z₂ : Set G) ≠ ⊤ := by
@@ -758,18 +741,18 @@ theorem false_of_isBad_zpowers (h37 : S_G37) (h54 : S_G54) : False := by
       (hY₂Y₁.trans inf_le_left) (hY₂Y₁.trans inf_le_left)).trans hcommle) hna
     have hNY₂ : Subgroup.normalizer (Y₂ : Set G) ≤ H := fun g hg => by
       rw [← hNZ, ← hY₂Z]
-      exact mem_normalizer_commutator hg hg
+      exact mem_normalizer_commutator' hg hg
     refine ⟨hY₂1, hY₂F, hY₂sn, haY₂, fun M hM hNM => Or.inr ⟨p, hp, ?_, hFp⟩⟩
     have haM : a ∈ M := hNM haY₂
     obtain ⟨g, hAg, hSS⟩ := hS.sstar M hM.1
     have haA₂ : a ∈ conjSub g A ⊓ M := ⟨hAg ⟨haA, haM⟩, haM⟩
     set X := P ⊓ M with hXdef
     have hXC : M ⊓ Subgroup.centralizer ({a} : Set G) ≤ Subgroup.normalizer (X : Set G) :=
-      fun c hc => mem_normalizer_inf (hPN (hCH hc.2)) (M.le_normalizer hc.1)
+      fun c hc => LocalAnalysis.WeakClosure81.seven_twelve_root_mem_normalizer_inf (hPN (hCH hc.2)) (M.le_normalizer hc.1)
     have hXeq := eq_componentLayerOf_sup_oddCoreOf hp hp2 (hPp.to_le (inf_le_left : X ≤ P))
     obtain ⟨⟨hXaF, hXasn⟩, -⟩ := h37 G M (conjSub g A ⊓ M) hSS
       (isElemAbelian_conjSub_inf hS.elem g M) a haA₂ ha1 X inf_le_right hXC hXeq
-    have haX : a ∈ Subgroup.normalizer (X : Set G) := mem_normalizer_inf haP (M.le_normalizer haM)
+    have haX : a ∈ Subgroup.normalizer (X : Set G) := LocalAnalysis.WeakClosure81.seven_twelve_root_mem_normalizer_inf haP (M.le_normalizer haM)
     have hXaO : ⁅X, Subgroup.zpowers a⁆ ≤ qCoreOf M p :=
       le_qCoreOf_of_isSubnormal_isPGroup M _ p (hXaF.trans (generalizedFittingSubgroupOf_le M))
         (isSubnormal_subgroupOf_of_isSubnormal_generalizedFitting hXaF hXasn)
@@ -795,7 +778,7 @@ theorem false_of_isBad_zpowers (h37 : S_G37) (h54 : S_G54) : False := by
       have h := Subgroup.commutator_mem_commutator u.2 v.2
       rw [hY₂ab, Subgroup.mem_bot, commutatorElement_eq_one_iff_mul_comm] at h
       exact h
-    have hsup := Bender35.isMulCommutative_sup hZab hY₂c
+    have hsup := isMulCommutative_sup hZab hY₂c
       (inf_le_right.trans (Subgroup.centralizer_le hY₂P))
     have hY₁le : Y₁ ≤ (P ⊓ Subgroup.centralizer (P : Set G)) ⊔ Y₂ := by
       intro y hy
@@ -847,11 +830,11 @@ theorem false_of_isBad_zpowers (h37 : S_G37) (h54 : S_G54) : False := by
     intro w hw
     refine ⟨hw.1.1, ?_⟩
     rw [← hsupY]
-    refine fstar_centralizer_of_centralizes_join ?_ ?_
+    refine FeitThompson.mem_centralizer_sup ?_ ?_
     · rw [Subgroup.mem_centralizer_iff]
       intro v hv
       exact ((Subgroup.mem_centralizer_iff.mp (hY₁ab hv)) w hw.1).symm
-    · rw [centralizer_zpowers_eq', Subgroup.mem_centralizer_singleton_iff]
+    · rw [centralizer_zpowers_om, Subgroup.mem_centralizer_singleton_iff]
       exact Subgroup.mem_centralizer_singleton_iff.mp hw.2
   have hP₂3 : Nat.card P₂ ≤ p ^ 3 :=
     calc Nat.card P₂ ≤ p * Nat.card Y₁ := hcardP₂
@@ -866,17 +849,17 @@ theorem false_of_isBad_zpowers (h37 : S_G37) (h54 : S_G54) : False := by
     rw [Subgroup.mem_centralizer_singleton_iff]
     exact congrArg Subtype.val (hBel.1.is_comm.comm ⟨b, hb⟩ ⟨a, haB⟩)
   have hBN : B ≤ Subgroup.normalizer (P₂ : Set G) := hBa.trans hP₂C
-  have hB2 : ∀ e ∈ B, e * e = 1 := fun e he => mul_self_eq_one_of_mem hBel he
+  have hB2 : ∀ e ∈ B, e * e = 1 := fun e he => ClassicalInvolution.Q3.PhilipHall.Frame.FrameAEmptyPf.elem_sq hBel he
   have hFH := generalizedFittingSubgroupOf_isNormalIn H
   have hFP : generalizedFittingSubgroupOf H ≤ P :=
     le_qCoreOf_of_normal_isPGroup H _ p hFH.1
-      ((Subgroup.normal_subgroupOf_iff_le_normalizer hFH.1).mpr (le_normalizer_of_isNormalIn hFH))
+      ((Subgroup.normal_subgroupOf_iff_le_normalizer hFH.1).mpr (GorensteinWalter.le_normalizer_of_isNormalIn_local hFH))
       hFp
   have hfaith : ∀ e ∈ B, P₂ ≤ Subgroup.centralizer ({e} : Set G) → e = 1 := by
     intro e he heP₂
     have heH : e ∈ H := hCH (hBa he)
     have heC₂N : e ∈ Subgroup.normalizer (C₂ : Set G) :=
-      mem_normalizer_inf (hPN heH) (Bender35.mem_normalizer_centralizer (hBN he))
+      LocalAnalysis.WeakClosure81.seven_twelve_root_mem_normalizer_inf (hPN heH) (mem_normalizer_centralizer_of_mem_normalizer (hBN he))
     have heC₂ : C₂ ≤ Subgroup.centralizer ({e} : Set G) :=
       le_centralizer_of_isCyclic hp hp2 (hPp.to_le inf_le_left) hC₂cyc hZ₂C₂ hZ₂card (hB2 e he)
         heC₂N (inf_le_left.trans heP₂)
@@ -895,7 +878,7 @@ theorem false_of_isBad_zpowers (h37 : S_G37) (h54 : S_G54) : False := by
     have heF : e ∈ generalizedFittingSubgroupOf H :=
       Bender35.inf_centralizer_le_generalizedFitting H ⟨heH, Subgroup.centralizer_le hFP heCP⟩
     have heo : Odd (orderOf e) := Bender35.odd_orderOf_of_mem hp hp2 (hFP heF)
-    obtain ⟨k, hk⟩ := exists_pow_sq_eq heo
+    obtain ⟨k, hk⟩ := ClassicalInvolution.Q3.Sec13.U34.exists_pow_sq_eq heo
     rw [← hk, pow_two, hB2 e he, one_pow]
   have hE4 := card_le_four_of_faithful hp hp2 hP₂p hexp hZ₂card hP₂3 hcomm hBN hBel.1 hB2 hfaith
   omega
@@ -917,7 +900,7 @@ theorem G55_of (h31 : S_G31) (h37 : S_G37) (h52 : S_G52) (h53 : S_G53) (h54 : S_
   obtain ⟨hYF, hYsn⟩ := isSubnormal_of_fstarZero hYF0 hYsn0
   have hY : IsBad a H Y := ⟨hY1, hYF, hYsn, haY, hYA⟩
   have haH := mem_of_mem_benderM hH
-  have haa : a * a = 1 := mul_self_eq_one_of_mem hS.elem haA
+  have haa : a * a = 1 := ClassicalInvolution.Q3.PhilipHall.Frame.FrameAEmptyPf.elem_sq hS.elem haA
   have hE := componentLayerOf_le_centralizer h52 h53 hS haA ha1 hH hY
   obtain ⟨p, hp, hp2, hPa⟩ : ∃ p : ℕ, p.Prime ∧ p ≠ 2 ∧
       ⁅qCoreOf H p, Subgroup.zpowers a⁆ ≠ ⊥ := by

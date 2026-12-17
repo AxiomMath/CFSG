@@ -1,6 +1,7 @@
 module
 
 public import CFSG.RankThree.PartTwo.KFacts.AutKindsStd
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -62,12 +63,6 @@ theorem thetaQuotMap_iff_of_injective (φ : G →* G') (hφ : Function.Injective
   · intro hl
     exact ⟨l, hl, rfl⟩
 
-omit [Finite G] [Finite G'] in
-theorem map_mem_normalizer_map (φ : G →* G') {L : Subgroup G} {x : G}
-    (hx : x ∈ Subgroup.normalizer (L : Set G)) :
-    φ x ∈ Subgroup.normalizer ((L.map φ : Subgroup G') : Set G') :=
-  Subgroup.le_normalizer_map φ (Subgroup.mem_map_of_mem φ hx)
-
 theorem inducedAutHom_map (φ : G →* G') (L : Subgroup G)
     (h : ∀ l : L, φ.subgroupMap L l ∈ aschbacherSolvableCore 3 (L.map φ) ↔
       l ∈ aschbacherSolvableCore 3 L)
@@ -102,7 +97,7 @@ theorem inducedAutHom_eq_of_conj_eq {L : Subgroup G} {M : Type*} [Group M]
     inducedAutHom L e ⟨x, hx⟩ = inducedAutHom L e ⟨y, hy⟩ := by
   have hc : compAction L ⟨x, hx⟩ = compAction L ⟨y, hy⟩ :=
     MulEquiv.ext fun l => Subtype.ext (by
-      simpa [compAction, normalizerMonoidHom_apply_coe] using hxy l l.2)
+      simpa [compAction, CFSG.StandardType.GGRootNorm.coe_normalizerMonoidHom] using hxy l l.2)
   rw [inducedAutHom_apply, inducedAutHom_apply, hc]
 
 section Transport
@@ -127,7 +122,7 @@ theorem InducesKind.map {M : Type*} [Group M] {P : PinnedAut M}
     (hk : InducesKind L P e x k) :
     InducesKind (L.map φ) P ((thetaQuotEquivOfMap φ L h).symm.trans e) (φ x) k := by
   obtain ⟨hx, hP⟩ := hk
-  exact ⟨map_mem_normalizer_map φ hx, by rwa [inducedAutHom_map_symm φ L h e hx]⟩
+  exact ⟨map_mem_normalizer φ hx, by rwa [inducedAutHom_map_symm φ L h e hx]⟩
 
 include h in
 theorem InducesKind.of_map {M : Type*} [Group M] {P : PinnedAut M}
@@ -145,11 +140,11 @@ theorem InducesStdKind.map {x : G} {k : AutKind} (hk : InducesStdKind L x k) :
   | psl n K hn hK => obtain ⟨e, he⟩ := hK; exact .psl n K hn ⟨_, he.map φ L h⟩
   | sl n K hn hK =>
     obtain ⟨e, hx, hR⟩ := hK
-    exact .sl n K hn ⟨_, map_mem_normalizer_map φ hx, by rwa [inducedAutHom_map_symm φ L h e hx]⟩
+    exact .sl n K hn ⟨_, map_mem_normalizer φ hx, by rwa [inducedAutHom_map_symm φ L h e hx]⟩
   | psu3 hK hq hK' => obtain ⟨e, he⟩ := hK'; exact .psu3 hK hq ⟨_, he.map φ L h⟩
   | su3 hK hq hK' =>
     obtain ⟨e, hx, hR⟩ := hK'
-    exact .su3 hK hq ⟨_, map_mem_normalizer_map φ hx, by rwa [inducedAutHom_map_symm φ L h e hx]⟩
+    exact .su3 hK hq ⟨_, map_mem_normalizer φ hx, by rwa [inducedAutHom_map_symm φ L h e hx]⟩
   | psp r K hr hK => obtain ⟨e, he⟩ := hK; exact .psp r K hr ⟨_, he.map φ L h⟩
   | psp4even F hK => obtain ⟨e, he⟩ := hK; exact .psp4even F ⟨_, he.map φ L h⟩
   | g2 K hK3 hK4 hK => obtain ⟨e, he⟩ := hK; exact .g2 K hK3 hK4 ⟨_, he.map φ L h⟩
@@ -157,7 +152,7 @@ theorem InducesStdKind.map {x : G} {k : AutKind} (hk : InducesStdKind L x k) :
   | triality f hf K hK σ hσ hK' =>
     obtain ⟨e, hx, hR⟩ := hK'
     exact .triality f hf K hK σ hσ
-      ⟨_, map_mem_normalizer_map φ hx, by rwa [inducedAutHom_map_symm φ L h e hx]⟩
+      ⟨_, map_mem_normalizer φ hx, by rwa [inducedAutHom_map_symm φ L h e hx]⟩
   | largeRee a ha K hK hK' => obtain ⟨e, he⟩ := hK'; exact .largeRee a ha K hK ⟨_, he.map φ L h⟩
 
 include h in

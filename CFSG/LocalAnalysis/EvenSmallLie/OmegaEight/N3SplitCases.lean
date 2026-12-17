@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.EvenSmallLie.OmegaEight.Stage2Cases
+import CFSG.Mathlib.Algebra.Category.Grp.FiniteGrp
 
 public section
 
@@ -232,7 +233,7 @@ theorem degenerate_or_exists [Finite G] (h : Stage2Hyp M t TH W φ) (hF : SCaseF
     (fun k hk => conj_mem_C2_of_case h hF hm₀X hm₀ hk)
   have hm₁X : c * m₀ ∈ Xof W φ := (Xof W φ).mul_mem (C2_le_X h hF hcC) hm₀X
   have hm₁ := case_mul hF hcC hm₀
-  obtain ⟨r, hr, a, ha⟩ := exists_odd_pow (c * m₀)
+  obtain ⟨r, hr, a, ha⟩ := exists_odd_pow_two (c * m₀)
   have hm₂X : (c * m₀) ^ r ∈ Xof W φ := (Xof W φ).pow_mem hm₁X r
   have hm₂ := case_pow hF hm₁ hr
   have hsq := sq_commute_of_case hF hm₂

@@ -27,7 +27,7 @@ theorem a10y_not_le_centralizer (h : A10YData Y P x t₁ t₂ J₁ J₂ F) {J A 
       rw [Nat.card_zpowers, ht5]
     exact h1 ▸ Subgroup.card_dvd_of_le hzA
   have hAsn : IsSubnormal A (Subgroup.centralizer ({x} : Set Y)) :=
-    CFSG.LocalAnalysis.GLTheoremB.isSubnormal_of_le_of_le hA.2.1 hAC le_top
+    Quasithin.A3.subnormal_of_le_of_le hA.2.1 hAC le_top
   have hAcomp : GLAPComponent 5 (Subgroup.centralizer ({x} : Set Y)) A :=
     CFSG.HardMathSupport.Solomon.UniquenessMaximal.glaPComponent_of_simple (by norm_num) hAC
       hAsn hsimple hnab h5A
@@ -48,7 +48,7 @@ theorem a10y_inner_action (hInn : KFactInnerAction) (h : A10YData Y P x t₁ t�
   obtain ⟨_, hSimple, hNonab, hCat⟩ := a10y_comp_simple h hA
   obtain ⟨S, hSP⟩ := h.sylow
   have hsub : A.IsSubnormal :=
-    CFSG.ComponentClassification.Components.mathlib_subnormal_of_chain hA.2.1
+    IsSubnormal.mathlib hA.2.1
       Subgroup.IsSubnormal.top
   obtain ⟨SA, hSA⟩ := CFSG.Walter.exists_sylow_map_eq_inf_of_isSubnormal S hsub
   rw [hSP] at hSA

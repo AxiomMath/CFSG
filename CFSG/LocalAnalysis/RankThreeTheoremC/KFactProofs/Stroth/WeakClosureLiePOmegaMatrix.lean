@@ -4,6 +4,8 @@ public import CFSG.LocalAnalysis.RankThreeTheoremC.KFactProofs.Stroth.WeakClosur
 public import CFSG.LocalAnalysis.RankThreeTheoremC.KFactProofs.Stroth.WeakClosureLiePOmegaFrameData
 import CFSG.ClassicalInvolution.Orders.OrthogonalIndex
 import CFSG.LocalAnalysis.RankThreeTheoremC.KFactProofs.Stroth.WeakClosureLiePslNonab
+import CFSG.TauCeti.LinearAlgebra.QuadraticForm.OrthogonalGroup.Basic
+import CFSG.Mathlib.Data.ZMod.Defs
 
 public section
 
@@ -41,7 +43,7 @@ theorem factorization_card_commutator (hp2 : p ≠ 2) {O : Type*} [Group O] [Fin
   have h := (commutator O).index_mul_card
   have hi : (commutator O).index ≠ 0 := Subgroup.index_ne_zero_of_finite
   have hc : Nat.card (commutator O) ≠ 0 := Nat.card_pos.ne'
-  rw [← h, Nat.factorization_mul hi hc, Finsupp.add_apply,
+  rw [← h, Nat.factorization_mul hi hc, add_apply,
     Nat.factorization_eq_zero_of_not_dvd hdvd, zero_add]
 
 theorem factorization_card_of_surjective (hp2 : p ≠ 2) {G H : Type} [Group G] [Group H] [Finite G]
@@ -60,7 +62,7 @@ theorem factorization_card_of_surjective (hp2 : p ≠ 2) {G H : Type} [Group G] 
     exact hp2 ((Nat.prime_dvd_prime_iff_eq Fact.out Nat.prime_two).1 h2)
   have hH : Nat.card H ≠ 0 := Nat.card_pos.ne'
   have hK0 : Nat.card π.ker ≠ 0 := Nat.card_pos.ne'
-  rw [hcard, Nat.factorization_mul hH hK0, Finsupp.add_apply,
+  rw [hcard, Nat.factorization_mul hH hK0, add_apply,
     Nat.factorization_eq_zero_of_not_dvd hZ, add_zero]
 
 end Abstract

@@ -5,6 +5,7 @@ public import Mathlib.LinearAlgebra.Reflection
 import CFSG.LocalAnalysis.StandardType.GGWitSlpmConjAux
 import TauCeti.LinearAlgebra.Reflection
 import CFSG.LocalAnalysis.StandardType.GGWitSlpm
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -16,7 +17,7 @@ variable {p : ℕ} [Fact p.Prime] {U : Type} [AddCommGroup U] [Module (ZMod p) U
 
 theorem isRefl_reflection (hp : p ≠ 2) {a : U} {φ : Dual (ZMod p) U} (hφ : φ a = 2) :
     IsRefl p (reflection hφ) := by
-  have h2 : (2 : ZMod p) ≠ 0 := wSlpmC_two_ne_zero hp
+  have h2 : (2 : ZMod p) ≠ 0 := two_ne_zero_of_ne_two hp
   have ha : a ≠ 0 := fun h => h2 (by rw [h, map_zero] at hφ; exact hφ.symm)
   refine ⟨?_, ?_⟩
   · simpa [Module.reflection_inv] using mul_inv_cancel (Module.reflection hφ)
@@ -49,7 +50,7 @@ theorem isRefl_iff [Module.Finite (ZMod p) U] (hp : p ≠ 2) (t : U ≃ₗ[ZMod 
     IsRefl p t ↔ ∃ (a : U) (φ : Dual (ZMod p) U) (hφ : φ a = 2), t = reflection hφ := by
   constructor
   · intro ht
-    obtain ⟨a, φ, hφ, hφv⟩ := wSlpmC_isRefl_form (wSlpmC_two_ne_zero hp) t ht
+    obtain ⟨a, φ, hφ, hφv⟩ := wSlpmC_isRefl_form (two_ne_zero_of_ne_two hp) t ht
     exact ⟨a, φ, hφ, LinearEquiv.ext fun v => by rw [hφv v, Module.reflection_apply]⟩
   · rintro ⟨a, φ, hφ, rfl⟩
     exact isRefl_reflection hp hφ

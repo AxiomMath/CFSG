@@ -1,6 +1,8 @@
 module
 
 public import CFSG.RankThree.PartTwo.KFacts.K71SU3AutFacts
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Shared.Mathlib.Algebra.Group.End
 
 public noncomputable section
 
@@ -83,16 +85,6 @@ theorem pow_nine_eq_one_of_diagonal (h : UnitaryFieldData 2 3 K) {g : GL (Fin 3)
   congr 1
   funext i
   exact hentry i
-
-theorem exists_orderOf_eq_nine (h : UnitaryFieldData 2 3 K) : ∃ μ : Kˣ, orderOf μ = 9 := by
-  have := h.finite
-  obtain ⟨g, hg⟩ := IsCyclic.exists_generator (α := Kˣ)
-  have hcard : Nat.card Kˣ = 63 := by
-    rw [Nat.card_units, h.card]
-    norm_num
-  have hog : orderOf g = 63 := by rw [orderOf_eq_card_of_forall_mem_zpowers hg, hcard]
-  refine ⟨g ^ 7, ?_⟩
-  rw [orderOf_pow_of_dvd (by norm_num) (by rw [hog]; norm_num), hog]
 
 end Diagonal
 
@@ -324,7 +316,7 @@ theorem eq_bot_of_commute_conj (h : UnitaryFieldData 2 3 K) {u : unitarySU 2 3 K
   have hu : u = suConj h G₀ D := by
     rw [hDdef, ← MulAut.mul_apply, ← map_mul, mul_inv_cancel, map_one, MulAut.one_apply]
   have hε : MulAut.conj u = suConj h G₀ * MulAut.conj D * (suConj h G₀)⁻¹ := by
-    rw [mul_conj_mul_inv, ← hu]
+    rw [Fischer.mul_conj_mul_inv, ← hu]
   exact eq_bot_of_conj hε (fun N₀ hc h3 hn => eq_bot_of_commute_conj_diagonal h hD hde hd hc h3 hn)
     hNc hN3 hNn
 

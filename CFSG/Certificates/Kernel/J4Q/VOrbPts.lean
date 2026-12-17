@@ -123,7 +123,7 @@ theorem vorbit_pts_iff (_hK : Consts c rm one pad t0 t1 t2 t3 t4 t5 t6) {mats : 
       · rw [← heq, hact _ (hat' _ (by omega)).1.1 _ hlab]
         exact hclA _ (ih _ hpq (by omega)) _ (by omega)
   have hnd : (O.pts.toList.map v2N).Nodup := by
-    refine List.Nodup.map (fun a b h => VOrbBFS.v2N_inj h) ?_
+    refine List.Nodup.map (fun a b h => CFSG.KC.J4Q.v2N_inj h) ?_
     rw [List.nodup_iff_injective_get]
     intro i j hij
     have hi : i.1 < O.pts.size := by simp
@@ -150,7 +150,7 @@ theorem vorbit_pts_iff (_hK : Consts c rm one pad t0 t1 t2 t3 t4 t5 t6) {mats : 
     exact ⟨(hat' i (by omega)).1.1, hfwd i (by omega)⟩
   · rintro ⟨-, hv⟩
     obtain ⟨u, hu, huv⟩ := List.mem_map.1 (hperm.symm.subset hv)
-    rw [← VOrbBFS.v2N_inj huv]
+    rw [← CFSG.KC.J4Q.v2N_inj huv]
     exact Array.mem_toList_iff.1 hu
 
 end CFSG.KC.J4Q

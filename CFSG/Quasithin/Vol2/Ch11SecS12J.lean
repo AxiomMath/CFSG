@@ -3,6 +3,7 @@ module
 public import CFSG.Quasithin.Vol2.Ch11SecS12I
 public import CFSG.Quasithin.Vol2.Ch11SecS12B
 public import CFSG.Quasithin.Vol2.Ch11SecS12G
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
 
 public section
 
@@ -83,7 +84,7 @@ theorem isLabFactor_top (hn : 2 ≤ n) (hV₁V : V₁ ≤ V)
     le_inf hV₁U (hV₁V.trans hVS)
   exact isLabFactor_of_nat (NatData3'.alpha0_surjective St.D hn hV₁V) hL₁Y inf_le_left
     (le_normalizer_of_comm hV₁W inf_le_left le_rfl hUab)
-    (fun y hy => mem_normalizer_inf_of (hNU (hYN hy)) (hNS (hYN hy))) (hYN.trans hNU)
+    (fun y hy => LocalAnalysis.WeakClosure81.seven_twelve_root_mem_normalizer_inf (hNU (hYN hy)) (hNS (hYN hy))) (hYN.trans hNU)
     (natEig_top St hV₁V (hYN hxY).1 hxc)
 
 theorem exists_labSeries (hn : 2 ≤ n) (hV₁V : V₁ ≤ V)
@@ -156,10 +157,10 @@ theorem exists_labSeries (hn : 2 ≤ n) (hV₁V : V₁ ≤ V)
   have hNU : L ⊓ Subgroup.normalizer (V₁ : Set G) ≤ Subgroup.normalizer (U : Set G) :=
     hNH.trans (le_normalizer_conjClosure V H)
   have hNW : L ⊓ Subgroup.normalizer (V₁ : Set G) ≤ Subgroup.normalizer (W : Set G) :=
-    fun a ha => mem_normalizer_inf_of (hNU ha) (hNS ha)
+    fun a ha => LocalAnalysis.WeakClosure81.seven_twelve_root_mem_normalizer_inf (hNU ha) (hNS ha)
   have hNW₃ : L ⊓ Subgroup.normalizer (V₁ : Set G) ≤
       Subgroup.normalizer ((W ⊓ sThree W g h : Subgroup G) : Set G) :=
-    fun a ha => mem_normalizer_inf_of (hNW ha) (hNS₃ ha)
+    fun a ha => LocalAnalysis.WeakClosure81.seven_twelve_root_mem_normalizer_inf (hNW ha) (hNS₃ ha)
   have hNQ : ∀ i, L ⊓ Subgroup.normalizer (V₁ : Set G) ≤
       Subgroup.normalizer ((qFil φ₆ i : Subgroup G) : Set G) := fun i =>
     le_normalizer_of_conj_mem fun a ha y hy => by
@@ -206,7 +207,7 @@ theorem exists_labSeries (hn : 2 ≤ n) (hV₁V : V₁ ≤ V)
     fun k hk d hd => by
       have hkL : k ∈ L := NatData3'.lOf_le hk
       have hkW : k ∈ Subgroup.normalizer (W : Set G) :=
-        mem_normalizer_inf_of (lOf_le_normalizer_U St hk) (hIS (hLI hkL))
+        LocalAnalysis.WeakClosure81.seven_twelve_root_mem_normalizer_inf (lOf_le_normalizer_U St hk) (hIS (hLI hkL))
       exact comm_mem_of_seven (k := ⟨k, hkL⟩) h₇ hc₇ inf_le_right (hIS (hLI hkL)) hkW
         (NatData3'.theta_mem_stab0 St.D hV₁V ⟨k, hk⟩) hd
   have fU := isLabFactor_top St hn hV₁V hNH hL₁Y hYN hxY hxc

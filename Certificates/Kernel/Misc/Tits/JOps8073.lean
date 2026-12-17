@@ -29,7 +29,7 @@ theorem mulT {i j : ℕ} (hi : i < 512) (hj : j < 512) :
   exact ⟨hk, ek⟩
 
 theorem invT {i : ℕ} (hi : i < 512) : jInvT[i]! < 512 ∧ el jInvT[i]! = (el i)⁻¹ := by
-  obtain ⟨k, hk, ek, ik⟩ := jIdx_of (rep_invCandJ (el_rep hi)) (inv_mem (el_mem hi))
+  obtain ⟨k, hk, ek, ik⟩ := jIdx_of (CFSG.KS.Raw.rep_invCand (el_rep hi)) (inv_mem (el_mem hi))
   have e : jInvT[i]! = k := by
     rw [jInvT, getElem!_ofFn_of_lt _ hi]
     exact ik
@@ -59,7 +59,7 @@ theorem hGen_norm {k : ℕ} (hk : k < 3) {x : Equiv.Perm (Fin 1755)} (hx : x ∈
   simpa only [gK, hk, ↓reduceIte] using this
 
 theorem ccT {i : ℕ} (hi : i < 512) : jCcT[i]! < 512 ∧ el jCcT[i]! = cc * el i * cc⁻¹ := by
-  have r := rep_compA (rep_compA cFacts.2.2.1 (el_rep hi)) (rep_invCandJ cFacts.2.2.1)
+  have r := rep_compA (rep_compA cFacts.2.2.1 (el_rep hi)) (CFSG.KS.Raw.rep_invCand cFacts.2.2.1)
   obtain ⟨k, hk, ek, ik⟩ := jIdx_of r (cc_norm (el_mem hi))
   have e : jCcT[i]! = k := by
     rw [jCcT, getElem!_ofFn_of_lt _ hi]
@@ -70,7 +70,7 @@ theorem ccT {i : ℕ} (hi : i < 512) : jCcT[i]! < 512 ∧ el jCcT[i]! = cc * el 
 theorem cjT {k i : ℕ} (hk : k < 3) (hi : i < 512) :
     (jCjT[k]!)[i]! < 512 ∧ el (jCjT[k]!)[i]! = hGen k * el i * (hGen k)⁻¹ := by
   have ha := (hGenArr hk).2
-  have r := rep_compA (rep_compA ha (el_rep hi)) (rep_invCandJ ha)
+  have r := rep_compA (rep_compA ha (el_rep hi)) (CFSG.KS.Raw.rep_invCand ha)
   obtain ⟨m, hm, em, im⟩ := jIdx_of r (hGen_norm hk (el_mem hi))
   have e : (jCjT[k]!)[i]! = m := by
     rw [jCjT, getElem!_ofFn_of_lt _ hk, getElem!_ofFn_of_lt _ hi]

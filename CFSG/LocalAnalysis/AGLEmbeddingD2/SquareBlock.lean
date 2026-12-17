@@ -19,8 +19,8 @@ theorem kFactBlockAltFiveSquareParabolic_of (h86 : Asc81bEightSix)
   have hSL := h86 G M S hK hA _ hL.component
   have hQ := InnerStep.hasSubquotient_parabImage hSL hB hUM hUN hUL φ hφ hφ1
   rw [← hJ] at hQ
-  have hq : CFSG.IsQuasisimple ↥(barM M L) := isQuasisimple_of_open' hL.component.2.2
-  obtain ⟨T', hT'⟩ := exists_sylow_of_isSylowTwoOf_top hT
+  have hq : CFSG.IsQuasisimple ↥(barM M L) := Quasithin.B1Red.isQuasisimple_of_open hL.component.2.2
+  obtain ⟨T', hT'⟩ := Quasithin.wj_sylow_of_top hT
   have h3 := three_le_pRank_of_classical hTL hSp hSU hDp hDm hq hcl T' J (hT' ▸ hNJ) hJtop hQ
   have hcomap : J.comap (QuotientGroup.mk' (Subgroup.center ↥(barM M L))) =
       (blockPL M S L).subgroupOf (barM M L) := by

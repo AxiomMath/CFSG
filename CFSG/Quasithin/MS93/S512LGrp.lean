@@ -2,6 +2,9 @@ module
 
 public import Mathlib.GroupTheory.Commutator.Basic
 public import Mathlib.Tactic.Group
+import CFSG.Mathlib.Algebra.Group.Commutator
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Defs
 
 public section
 
@@ -10,36 +13,6 @@ namespace CFSG.Quasithin.MS93.S512L
 open scoped commutatorElement
 
 variable {Γ : Type*} [Group Γ]
-
-theorem commutatorElement_mem {H : Subgroup Γ} {x y : Γ} (hx : x ∈ H) (hy : y ∈ H) :
-    ⁅x, y⁆ ∈ H := by
-  rw [commutatorElement_def]
-  exact mul_mem (mul_mem (mul_mem hx hy) (inv_mem hx)) (inv_mem hy)
-
-theorem commutatorElement_mul_left_of_comm {x y z : Γ} (h : x * ⁅y, z⁆ = ⁅y, z⁆ * x) :
-    ⁅x * y, z⁆ = ⁅y, z⁆ * ⁅x, z⁆ := by
-  have e : ⁅x * y, z⁆ = x * ⁅y, z⁆ * x⁻¹ * ⁅x, z⁆ := by
-    simp only [commutatorElement_def]
-    group
-  rw [e, h, mul_inv_cancel_right]
-
-theorem commutatorElement_mul_right_of_comm {x y z : Γ} (h : y * ⁅x, z⁆ = ⁅x, z⁆ * y) :
-    ⁅x, y * z⁆ = ⁅x, y⁆ * ⁅x, z⁆ := by
-  have e : ⁅x, y * z⁆ = ⁅x, y⁆ * (y * ⁅x, z⁆ * y⁻¹) := by
-    simp only [commutatorElement_def]
-    group
-  rw [e, h, mul_inv_cancel_right]
-
-theorem commutatorElement_inv_left_of_comm {x z : Γ} (h : x * ⁅x, z⁆ = ⁅x, z⁆ * x) :
-    ⁅x⁻¹, z⁆ = ⁅x, z⁆⁻¹ := by
-  have e : ⁅x⁻¹, z⁆ = x⁻¹ * ⁅x, z⁆⁻¹ * x := by
-    simp only [commutatorElement_def]
-    group
-  have h' : x⁻¹ * ⁅x, z⁆⁻¹ = ⁅x, z⁆⁻¹ * x⁻¹ := by
-    calc x⁻¹ * ⁅x, z⁆⁻¹ = (⁅x, z⁆ * x)⁻¹ := by group
-      _ = (x * ⁅x, z⁆)⁻¹ := by rw [h]
-      _ = ⁅x, z⁆⁻¹ * x⁻¹ := by group
-  rw [e, h', inv_mul_cancel_right]
 
 theorem commutator_le_commutator_self {K V₀ Lt : Subgroup Γ}
     (hV₀K : V₀ ≤ K) (hKL : ⁅K, Lt⁆ ≤ V₀) (hV₀L : V₀ ≤ ⁅V₀, Lt⁆)

@@ -88,15 +88,15 @@ variable {r n m : ℕ} {Y : Type} [Group Y] [Finite Y] {R : Subgroup Y} {S : Syl
 theorem map_linkGrp_secAct (hL : TightLargeHypR r n Y R S t) {y : Y}
     (hy : y ∈ Subgroup.centralizer ({t} : Set Y)) :
     (pSpan (coreLinkFam R t)).map
-        (secAct (conjInvariant_conjClass (tightCore R)) hy).toMonoidHom =
+        (secAct (Asc77.conjInvariant_conjClass (tightCore R)) hy).toMonoidHom =
       pSpan (coreLinkFam R t) := by
-  set σ := secAct (conjInvariant_conjClass (tightCore R)) hy with hσ
+  set σ := secAct (Asc77.conjInvariant_conjClass (tightCore R)) hy with hσ
   have hle : (pSpan (coreLinkFam R t)).map σ.toMonoidHom ≤ pSpan (coreLinkFam R t) := by
     rw [Subgroup.map_le_iff_le_comap]
     refine TC.Thin.pSpan_le fun Lb hLb => ?_
     obtain ⟨J, hJ, rfl⟩ := hLb
     rw [← Subgroup.map_le_iff_le_comap, hσ,
-      ← secImg_conjSub_eq_map (conjInvariant_conjClass (tightCore R)) hy J]
+      ← secImg_conjSub_eq_map (Asc77.conjInvariant_conjClass (tightCore R)) hy J]
     exact le_pSpan ⟨conjSub y J, conjSub_mem_omegaNbr_core hL hJ hy, rfl⟩
   refine Subgroup.eq_of_le_of_card_ge hle ?_
   exact (Subgroup.card_map_of_injective (K := pSpan (coreLinkFam R t)) (f := σ.toMonoidHom)
@@ -104,31 +104,31 @@ theorem map_linkGrp_secAct (hL : TightLargeHypR r n Y R S t) {y : Y}
 
 @[expose] noncomputable def linkAct (hL : TightLargeHypR r n Y R S t) {y : Y}
     (hy : y ∈ Subgroup.centralizer ({t} : Set Y)) : MulAut ↥(pSpan (coreLinkFam R t)) :=
-  ((secAct (conjInvariant_conjClass (tightCore R)) hy).subgroupMap
+  ((secAct (Asc77.conjInvariant_conjClass (tightCore R)) hy).subgroupMap
     (pSpan (coreLinkFam R t))).trans (MulEquiv.subgroupCongr (map_linkGrp_secAct hL hy))
 
 theorem coe_linkAct (hL : TightLargeHypR r n Y R S t) {y : Y}
     (hy : y ∈ Subgroup.centralizer ({t} : Set Y)) (x : ↥(pSpan (coreLinkFam R t))) :
     ((linkAct hL hy x : ↥(pSpan (coreLinkFam R t))) :
       SecQuot (CoreAssembly.conjClass (tightCore R)) t) =
-      secAct (conjInvariant_conjClass (tightCore R)) hy x :=
+      secAct (Asc77.conjInvariant_conjClass (tightCore R)) hy x :=
   rfl
 
 theorem coe_linkAct_pow (hL : TightLargeHypR r n Y R S t) {y : Y}
     (hy : y ∈ Subgroup.centralizer ({t} : Set Y)) (k : ℕ) (x : ↥(pSpan (coreLinkFam R t))) :
     (((linkAct hL hy ^ k) x : ↥(pSpan (coreLinkFam R t))) :
       SecQuot (CoreAssembly.conjClass (tightCore R)) t) =
-      (secAct (conjInvariant_conjClass (tightCore R)) hy ^ k) x := by
+      (secAct (Asc77.conjInvariant_conjClass (tightCore R)) hy ^ k) x := by
   induction k generalizing x with
   | zero => rfl
   | succ k ih =>
     rw [pow_succ' (linkAct hL hy) k, MulAut.mul_apply, coe_linkAct, ih,
-      pow_succ' (secAct (conjInvariant_conjClass (tightCore R)) hy) k, MulAut.mul_apply]
+      pow_succ' (secAct (Asc77.conjInvariant_conjClass (tightCore R)) hy) k, MulAut.mul_apply]
 
 theorem linkAct_pow_eq_one (hL : TightLargeHypR r n Y R S t) {y : Y}
     (hy : y ∈ Subgroup.centralizer ({t} : Set Y)) {k : ℕ} (hk : y ^ k = 1) :
     linkAct hL hy ^ k = 1 := by
-  have hσ : secAct (conjInvariant_conjClass (tightCore R)) hy ^ k = 1 := by
+  have hσ : secAct (Asc77.conjInvariant_conjClass (tightCore R)) hy ^ k = 1 := by
     show s26Act _ _ ^ k = 1
     rw [← map_pow]
     convert map_one (s26Act (layerY (CoreAssembly.conjClass (tightCore R)) t))
@@ -160,7 +160,7 @@ theorem inducedAutOf_linkAct_memberPerm (hL : TightLargeHypR r n Y R S t) (hm : 
     rw [hgl, MulEquiv.coe_toMonoidHom, hβ, I.inducedAutOf_apply hm, ← hlab₂]
     refine Subgroup.mem_map.mpr ⟨linkAct hL hy l, ?_, rfl⟩
     rw [Subgroup.mem_subgroupOf, coe_linkAct,
-      secImg_conjSub_eq_map (conjInvariant_conjClass (tightCore R)) hy L]
+      secImg_conjSub_eq_map (Asc77.conjInvariant_conjClass (tightCore R)) hy L]
     exact ⟨(l : SecQuot (CoreAssembly.conjClass (tightCore R)) t),
       Subgroup.mem_subgroupOf.mp hl, rfl⟩
   refine Subgroup.eq_of_le_of_card_ge hle (le_of_eq ?_)

@@ -10,43 +10,6 @@ open Subgroup
 
 variable {G : Type} [Group G] [Finite G] {t : G} {L S : Subgroup G} {x₁ x₂ lam rho tau : G}
 
-omit [Finite G] in
-private lemma t_mem_ctxX (t tau x₁ x₂ : G) : t ∈ ctxX t tau x₁ x₂ := by
-  rw [ctxX]; exact Subgroup.subset_closure (by simp)
-
-omit [Finite G] in
-private lemma y_mem_ctxX (t tau x₁ x₂ : G) : x₁ ^ 2 ∈ ctxX t tau x₁ x₂ := by
-  rw [ctxX]; exact Subgroup.subset_closure (by simp)
-
-omit [Finite G] in
-private lemma z_mem_ctxX (t tau x₁ x₂ : G) : (x₁ * x₂) ^ 2 ∈ ctxX t tau x₁ x₂ := by
-  rw [ctxX]; exact Subgroup.subset_closure (by simp)
-
-omit [Finite G] in
-private lemma tau_mem_ctxX (t tau x₁ x₂ : G) : tau ∈ ctxX t tau x₁ x₂ := by
-  rw [ctxX]; exact Subgroup.subset_closure (by simp)
-
-omit [Finite G] in
-private lemma ctxE_le_ctxX' (t tau x₁ x₂ : G) : ctxE t x₁ x₂ ≤ ctxX t tau x₁ x₂ := by
-  rw [ctxE]
-  refine (Subgroup.closure_le (K := ctxX t tau x₁ x₂)).mpr ?_
-  intro a ha
-  simp only [Set.mem_insert_iff, Set.mem_singleton_iff] at ha
-  rcases ha with h | h | h
-  · rw [h]; exact t_mem_ctxX t tau x₁ x₂
-  · rw [h]; exact y_mem_ctxX t tau x₁ x₂
-  · rw [h]; exact z_mem_ctxX t tau x₁ x₂
-
-private lemma ctxE_le_Pl' (h : Ctx0 t L S x₁ x₂ lam rho) : ctxE t x₁ x₂ ≤ twoCore t ⊔ L := by
-  rw [ctxE]
-  refine (Subgroup.closure_le (K := twoCore t ⊔ L)).mpr ?_
-  intro a ha
-  simp only [Set.mem_insert_iff, Set.mem_singleton_iff] at ha
-  rcases ha with rfl | rfl | rfl
-  · exact Subgroup.mem_sup_left h.hyp.mem_twoCore
-  · exact Subgroup.mem_sup_right (y_z_mem_L h).1
-  · exact Subgroup.mem_sup_right (y_z_mem_L h).2
-
 private lemma x1x2_commute_ctxE (h : Ctx t L S x₁ x₂ lam rho tau) :
     ∀ g ∈ ctxE t x₁ x₂, Commute (x₁ * x₂) g := by
   have hx1x2_L : x₁ * x₂ ∈ L :=
@@ -80,7 +43,7 @@ theorem false_of_swap_elem (h : Ctx t L S x₁ x₂ lam rho tau) (h44 : tau ^ 2 
   have htau_not_Y : tau ∉ ctxYt t tau x₁ x₂ := by
     intro htauY
     rcases mem_ctxYt_cases h h44 htauY with hE | ⟨a, haE, haeq⟩
-    · exact h.tau_not_mem (ctxE_le_Pl' h.toCtx0 hE)
+    · exact h.tau_not_mem (ctxE_le_Pl h.toCtx0 hE)
     ·
       have h1 : (x₁ * x₂) * a = 1 := by
         have h := congrArg (fun g => tau⁻¹ * g) haeq
@@ -94,7 +57,7 @@ theorem false_of_swap_elem (h : Ctx t L S x₁ x₂ lam rho tau) (h44 : tau ^ 2 
   have hτ'_not_E : β * tau * β⁻¹ ∉ ctxE t x₁ x₂ := by
     intro hτ'E
     have hmem : β * (β * tau * β⁻¹) * β⁻¹ ∈ ctxYt t tau x₁ x₂ :=
-      hswap (β * tau * β⁻¹) (ctxE_le_ctxX' t tau x₁ x₂ hτ'E)
+      hswap (β * tau * β⁻¹) (ctxE_le_ctxX t tau x₁ x₂ hτ'E)
     have hconj : β * (β * tau * β⁻¹) * β⁻¹ = tau := by
       rw [hβinv]
       calc β * (β * tau * β) * β = (β * β) * tau * (β * β) := by group

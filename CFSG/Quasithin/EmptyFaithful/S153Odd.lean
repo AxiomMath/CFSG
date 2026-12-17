@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.EmptyFaithful.S153OfourFacts
 public import CFSG.Quasithin.EmptyFaithful.S1417NaturalMore
+import CFSG.Mathlib.GroupTheory.Index
 
 public section
 
@@ -272,7 +273,7 @@ theorem card_oTwoUpper (h : OfourStruct X L₁ L₂ t) {T' : Subgroup (MulAut W)
   set P := oTwoUpper X with hP
   have hPn : T' ≤ Subgroup.normalizer (P : Set (MulAut W)) :=
     hT.1.trans (le_normalizer_oTwoUpper X)
-  have h1 := A4.relIndex_sup_eq_of_le_normalizer' hPn
+  have h1 := relIndex_sup_of_le_normalizer_ctl hPn
   rw [sup_comm, h.sup_oTwoUpper_eq hT] at h1
   have hinf : P ⊓ T' = ⊥ := by
     have hp2 : IsPGroup 2 ↥(P ⊓ T') := hT.2.1.to_inf_right

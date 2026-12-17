@@ -2,6 +2,7 @@ module
 
 public import CFSG.RankThree.GF2n.Stroth78.QuadraticForm
 public import CFSG.RankThree.GF2n.Stroth78.Sec2Defs
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -61,7 +62,7 @@ noncomputable def conjQbar (S : Setting z E F) (h : ↥(H z)) :
     Additive (QbarOf S) ≃ₗ[ZMod 2] Additive (QbarOf S) :=
   (MulEquiv.toAdditive (conjQbarMul S h)).toLinearEquiv (by
     intro c x
-    rcases CFSG.RankThree.Literature.FSmith.zmod2_cases c with rfl | rfl <;> simp)
+    rcases zmod2_cases c with rfl | rfl <;> simp)
 
 theorem conjQbar_apply_mk (S : Setting z E F) (h : ↥(H z)) (x : ↥(Q z)) :
     conjQbar S h (Additive.ofMul (QuotientGroup.mk x)) =
@@ -109,9 +110,9 @@ theorem conjQbar_mem_orthogonal (S : Setting z E F) (h : ↥(H z)) :
       q S (QuotientGroup.mk y) = 0 := by
     rw [q_eq_zero_iff, q_eq_zero_iff]
     exact hsq
-  rcases CFSG.RankThree.Literature.FSmith.zmod2_cases
+  rcases zmod2_cases
       (q S (QuotientGroup.mk (conjAutQ S h y))) with h1 | h1 <;>
-    rcases CFSG.RankThree.Literature.FSmith.zmod2_cases
+    rcases zmod2_cases
       (q S (QuotientGroup.mk y)) with h2 | h2
   · rw [h1, h2]
   · exfalso

@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Section17.SeventeenTwentyOneM22Bar
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Section17.SeventeenTwentyOneM22Bound
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Section18.EighteenSixFix
+import CFSG.Shared.LocalAnalysis.SectionRank.SQT_2
 
 public section
 
@@ -30,7 +31,7 @@ theorem fixV_barSub_eq_bot_of_M22
   have hnt : ¬ F08.Thin8 L := by
     obtain ⟨hm3, -, -⟩ := h17_20 L c
     refine Inputs1719.not_thin_of_pRank_three ?_
-    rw [← CFSG.Quasithin.BlueprintB2.pRank_eq_open_pRank]
+    rw [← SectionRank.pRank_coe_eq_openPRank]
     omega
   have hL1 : barSub V₀ V hV.isElemAbelian L ≠ ⊥ := by
     by_cases hV0 : V₀ = ⊥
@@ -71,7 +72,7 @@ theorem iSup_irrSet_eq_top_of_M22
   have hnt : ¬ F08.Thin8 L := by
     obtain ⟨hm3, -, -⟩ := h17_20 L c
     refine Inputs1719.not_thin_of_pRank_three ?_
-    rw [← CFSG.Quasithin.BlueprintB2.pRank_eq_open_pRank]
+    rw [← SectionRank.pRank_coe_eq_openPRank]
     omega
   have hL1 : barSub V₀ V hV.isElemAbelian L ≠ ⊥ := by
     by_cases hV0 : V₀ = ⊥
@@ -129,7 +130,7 @@ theorem isIrrOn_barSub_of_M22
     barSub_subgroupOf_mbar_normal hV.isElemAbelian c.mem_calC.1.le
       ((Subgroup.normal_subgroupOf_iff_le_normalizer c.mem_calC.1.le).1 hN)
   have hsq : ∀ w : Vtil V₀ V hV.isElemAbelian, w ^ 2 = 1 :=
-    s15_Infra_vtil_sq_eq_one V₀ V hV.isElemAbelian
+    s15_LP_vtil_sq_eq_one V₀ V hV.isElemAbelian
   have hb : bBar L D.M V₀ V hV.isElemAbelian + 3 ≤ mBar D.M V₀ V hV.isElemAbelian :=
     hRed (W := Vtil V₀ V hV.isElemAbelian) hsq
       (Mbar D.M V₀ V hV.isElemAbelian) (barSub V₀ V hV.isElemAbelian L)

@@ -2,6 +2,10 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.GSThmB516LeafExcOrd
 public import CFSG.LocalAnalysis.ComponentClassification.GSThmB516LeafSp4C
+import CFSG.Mathlib.Data.Nat.Prime.Defs
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.Mathlib.Algebra.BigOperators.Group.Finset.Defs
+import CFSG.Shared.Adapters.StatedClassicalSmallOrders
 
 public section
 
@@ -78,9 +82,9 @@ theorem false_of_l4u4_of_excCompTag (hO : LieOrderFormulasInput) {X : Type} [Gro
     (hX : (p ^ f % 4 = 3 ∧ LieModel X .PSL 4 p f) ∨ (p ^ f % 4 = 1 ∧ LieModel X .PSU 4 p f)) :
     False := by
   have hp : p.Prime := hadm'.1
-  have hQ3 : 3 ≤ p ^ f' := three_le_pow hp hp2 hadm'.2.1
+  have hQ3 : 3 ≤ p ^ f' := three_le_prime_pow hp hp2 hadm'.2.1
   have hQ2 : 2 ≤ p ^ f' := by omega
-  have hq3 : 3 ≤ p ^ f := three_le_pow hp hp2 hf
+  have hq3 : 3 ≤ p ^ f := three_le_prime_pow hp hp2 hf
   have s1 : ∀ k, (p ^ f') ^ k - 1 ≤ (p ^ f') ^ k := fun k => Nat.sub_le _ _
   have a1 : ∀ k, (p ^ f') ^ k + 1 ≤ (p ^ f') ^ (k + 1) := pow_add_one_le hQ2
   have hl : ∀ k, 3 ≤ k → 16 * 1 ^ 2 < (p ^ f') ^ k := fun k hk => sixteen_lt_pow hQ3 hk
@@ -95,7 +99,7 @@ theorem false_of_l4u4_of_excCompTag (hO : LieOrderFormulasInput) {X : Type} [Gro
   rcases ht with ⟨rfl, rfl | rfl | rfl⟩ | ⟨rfl, rfl | rfl⟩ | ⟨rfl, rfl | rfl⟩ | ⟨rfl, rfl⟩ |
     ⟨rfl, rfl | rfl | rfl⟩ | ⟨rfl, rfl⟩ | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl
   ·
-    have h1 := card_psl2_mul_two hp hp2 hX'
+    have h1 := CF23I.Sp4.card_mul_two_of_lieModel hp hp2 hX'
     have h2 := (CatLeafProof.X10Sp.lieOrder_of_lieModel (Or.inl rfl) hp2 (by norm_num) hX').2
     simp only [lieSylowExponent] at h2
     have hf' : f' = 6 * f := by omega
@@ -118,12 +122,12 @@ theorem false_of_l4u4_of_excCompTag (hO : LieOrderFormulasInput) {X : Type} [Gro
     exact absurd (Nat.le_of_mul_le_mul_left this hq0) (not_le.mpr hlt)
   · have hb : lieOrderCofactor .PSL 6 (p ^ f') ≤ 1 * (p ^ f') ^ 20 := by
       rw [one_mul]
-      exact (prod_pow_sub_one_le _ _ fun i => i).trans_eq (by rfl)
+      exact (prod_sub_one_le _ _ fun i => i).trans_eq (by rfl)
     exact false_of_l4u4_of_cofactor_le (N := 15) (C := 20) (c := 1) hO hp2 hf hadm' hX' hX rfl
       hb fun _ => ⟨by norm_num, hl _ (by norm_num)⟩
   · have hb : lieOrderCofactor .PSL 8 (p ^ f') ≤ 1 * (p ^ f') ^ 35 := by
       rw [one_mul]
-      exact (prod_pow_sub_one_le _ _ fun i => i).trans_eq (by rfl)
+      exact (prod_sub_one_le _ _ fun i => i).trans_eq (by rfl)
     exact false_of_l4u4_of_cofactor_le (N := 28) (C := 35) (c := 1) hO hp2 hf hadm' hX' hX rfl
       hb fun _ => ⟨by norm_num, hl _ (by norm_num)⟩
   ·
@@ -149,40 +153,40 @@ theorem false_of_l4u4_of_excCompTag (hO : LieOrderFormulasInput) {X : Type} [Gro
       hb fun _ => ⟨by norm_num, hl _ (by norm_num)⟩
   · have hb : lieOrderCofactor .PSp 3 (p ^ f') ≤ 1 * (p ^ f') ^ 12 := by
       rw [one_mul]
-      exact (prod_pow_sub_one_le _ _ fun i => 2 * i).trans_eq (by rfl)
+      exact (prod_sub_one_le _ _ fun i => 2 * i).trans_eq (by rfl)
     exact false_of_l4u4_of_cofactor_le (N := 9) (C := 12) (c := 1) hO hp2 hf hadm' hX' hX rfl
       hb fun _ => ⟨by norm_num, hl _ (by norm_num)⟩
   · have hb : lieOrderCofactor .PSp 4 (p ^ f') ≤ 1 * (p ^ f') ^ 20 := by
       rw [one_mul]
-      exact (prod_pow_sub_one_le _ _ fun i => 2 * i).trans_eq (by rfl)
+      exact (prod_sub_one_le _ _ fun i => 2 * i).trans_eq (by rfl)
     exact false_of_l4u4_of_cofactor_le (N := 16) (C := 20) (c := 1) hO hp2 hf hadm' hX' hX rfl
       hb fun _ => ⟨by norm_num, hl _ (by norm_num)⟩
   · have hb : lieOrderCofactor .POmegaOdd 4 (p ^ f') ≤ 1 * (p ^ f') ^ 20 := by
       rw [one_mul]
-      exact (prod_pow_sub_one_le _ _ fun i => 2 * i).trans_eq (by rfl)
+      exact (prod_sub_one_le _ _ fun i => 2 * i).trans_eq (by rfl)
     exact false_of_l4u4_of_cofactor_le (N := 16) (C := 20) (c := 1) hO hp2 hf hadm' hX' hX rfl
       hb fun _ => ⟨by norm_num, hl _ (by norm_num)⟩
   · have hb : lieOrderCofactor .POmegaPlus 5 (p ^ f') ≤ 1 * (p ^ f') ^ 25 := by
       rw [one_mul]
-      exact (mul_le_pow (s1 5) (prod_pow_sub_one_le _ _ fun i => 2 * i)).trans_eq
+      exact (mul_le_pow_add (s1 5) (prod_sub_one_le _ _ fun i => 2 * i)).trans_eq
         (by rfl)
     exact false_of_l4u4_of_cofactor_le (N := 20) (C := 25) (c := 1) hO hp2 hf hadm' hX' hX rfl
       hb fun _ => ⟨by norm_num, hl _ (by norm_num)⟩
   · have hb : lieOrderCofactor .POmegaPlus 6 (p ^ f') ≤ 1 * (p ^ f') ^ 36 := by
       rw [one_mul]
-      exact (mul_le_pow (s1 6) (prod_pow_sub_one_le _ _ fun i => 2 * i)).trans_eq
+      exact (mul_le_pow_add (s1 6) (prod_sub_one_le _ _ fun i => 2 * i)).trans_eq
         (by rfl)
     exact false_of_l4u4_of_cofactor_le (N := 30) (C := 36) (c := 1) hO hp2 hf hadm' hX' hX rfl
       hb fun _ => ⟨by norm_num, hl _ (by norm_num)⟩
   · have hb : lieOrderCofactor .POmegaPlus 8 (p ^ f') ≤ 1 * (p ^ f') ^ 64 := by
       rw [one_mul]
-      exact (mul_le_pow (s1 8) (prod_pow_sub_one_le _ _ fun i => 2 * i)).trans_eq
+      exact (mul_le_pow_add (s1 8) (prod_sub_one_le _ _ fun i => 2 * i)).trans_eq
         (by rfl)
     exact false_of_l4u4_of_cofactor_le (N := 56) (C := 64) (c := 1) hO hp2 hf hadm' hX' hX rfl
       hb fun _ => ⟨by norm_num, hl _ (by norm_num)⟩
   · have hb : lieOrderCofactor .POmegaMinus 5 (p ^ f') ≤ 1 * (p ^ f') ^ 26 := by
       rw [one_mul]
-      exact (mul_le_pow (a1 5) (prod_pow_sub_one_le _ _ fun i => 2 * i)).trans_eq
+      exact (mul_le_pow_add (a1 5) (prod_sub_one_le _ _ fun i => 2 * i)).trans_eq
         (by rfl)
     exact false_of_l4u4_of_cofactor_le (N := 20) (C := 26) (c := 1) hO hp2 hf hadm' hX' hX rfl
       hb fun _ => ⟨by norm_num, hl _ (by norm_num)⟩
@@ -197,30 +201,30 @@ theorem false_of_l4u4_of_excCompTag (hO : LieOrderFormulasInput) {X : Type} [Gro
     omega
   · have hb : lieOrderCofactor .F4 n' (p ^ f') ≤ 1 * (p ^ f') ^ 28 := by
       rw [one_mul]
-      exact mul_le_pow (mul_le_pow (mul_le_pow (s1 12) (s1 8)) (s1 6)) (s1 2)
+      exact mul_le_pow_add (mul_le_pow_add (mul_le_pow_add (s1 12) (s1 8)) (s1 6)) (s1 2)
     exact false_of_l4u4_of_cofactor_le (N := 24) (C := 28) (c := 1) hO hp2 hf hadm' hX' hX rfl
       hb fun _ => ⟨by norm_num, hl _ (by norm_num)⟩
   · have hb : lieOrderCofactor .E6 n' (p ^ f') ≤ 1 * (p ^ f') ^ 42 := by
       rw [one_mul]
-      exact mul_le_pow (mul_le_pow (mul_le_pow (mul_le_pow (mul_le_pow (s1 12) (s1 9))
+      exact mul_le_pow_add (mul_le_pow_add (mul_le_pow_add (mul_le_pow_add (mul_le_pow_add (s1 12) (s1 9))
         (s1 8)) (s1 6)) (s1 5)) (s1 2)
     exact false_of_l4u4_of_cofactor_le (N := 36) (C := 42) (c := 1) hO hp2 hf hadm' hX' hX rfl
       hb fun _ => ⟨by norm_num, hl _ (by norm_num)⟩
   · have hb : lieOrderCofactor .E7 n' (p ^ f') ≤ 1 * (p ^ f') ^ 70 := by
       rw [one_mul]
-      exact mul_le_pow (mul_le_pow (mul_le_pow (mul_le_pow (mul_le_pow (mul_le_pow
+      exact mul_le_pow_add (mul_le_pow_add (mul_le_pow_add (mul_le_pow_add (mul_le_pow_add (mul_le_pow_add
         (s1 18) (s1 14)) (s1 12)) (s1 10)) (s1 8)) (s1 6)) (s1 2)
     exact false_of_l4u4_of_cofactor_le (N := 63) (C := 70) (c := 1) hO hp2 hf hadm' hX' hX rfl
       hb fun _ => ⟨by norm_num, hl _ (by norm_num)⟩
   · have hb : lieOrderCofactor .E8 n' (p ^ f') ≤ 1 * (p ^ f') ^ 128 := by
       rw [one_mul]
-      exact mul_le_pow (mul_le_pow (mul_le_pow (mul_le_pow (mul_le_pow (mul_le_pow
-        (mul_le_pow (s1 30) (s1 24)) (s1 20)) (s1 18)) (s1 14)) (s1 12)) (s1 8)) (s1 2)
+      exact mul_le_pow_add (mul_le_pow_add (mul_le_pow_add (mul_le_pow_add (mul_le_pow_add (mul_le_pow_add
+        (mul_le_pow_add (s1 30) (s1 24)) (s1 20)) (s1 18)) (s1 14)) (s1 12)) (s1 8)) (s1 2)
     exact false_of_l4u4_of_cofactor_le (N := 120) (C := 128) (c := 1) hO hp2 hf hadm' hX' hX rfl
       hb fun _ => ⟨by norm_num, hl _ (by norm_num)⟩
   · have hb : lieOrderCofactor .twistedE6 n' (p ^ f') ≤ 1 * (p ^ f') ^ 44 := by
       rw [one_mul]
-      exact mul_le_pow (mul_le_pow (mul_le_pow (mul_le_pow (mul_le_pow (s1 12) (a1 9))
+      exact mul_le_pow_add (mul_le_pow_add (mul_le_pow_add (mul_le_pow_add (mul_le_pow_add (s1 12) (a1 9))
         (s1 8)) (s1 6)) (a1 5)) (s1 2)
     exact false_of_l4u4_of_cofactor_le (N := 36) (C := 44) (c := 1) hO hp2 hf hadm' hX' hX rfl
       hb fun _ => ⟨by norm_num, hl _ (by norm_num)⟩

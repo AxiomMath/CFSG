@@ -4,6 +4,7 @@ module
 public import Certificates.Kernel.J4Count.FixCBase
 
 public import Certificates.Kernel.J4Count.FixCPair
+import CFSG.Certificates.Kernel.Spor.PackFld
 
 @[expose] public section
 
@@ -29,29 +30,29 @@ section Words
 theorem letter_inv_smul (c s : ℕ) :
     (letter x y (codeL c))⁻¹ • toRow (toVecD 112 s) =
       toRow (toVecD 112 (CFSG.KC.J4Q.vecJ CFSG.KD.J4Q.rm s (letM (R 1) (R 10) (R 2) (R 11) c))) := by
-  have hx := rep_x matFacts
-  have hy := rep_y matFacts
+  have hx := rep_x KernelJ4Q.matFacts
+  have hy := rep_y KernelJ4Q.matFacts
   rw [letM_eq]
   rcases c with _ | _ | _ | c
   · have e : letter x y (codeL 0) = x := by simp [letter, codeL]
     rw [e, inv_smul_toRow hx]
     change toRow (toVecD 112 (vecMulN 112 Xn.1 s)) = _
-    rw [CFSG.KS.SporSch.J4B.vec_enc J4Real.hK J4Regs.hX.1.1, J4Regs.hX.1.2]
+    rw [CFSG.KS.SporSch.J4B.vec_enc' J4Real.hK J4Regs.hX.1.1, J4Regs.hX.1.2]
     rfl
   · have e : letter x y (codeL 1) = x⁻¹ := by simp [letter, codeL]
     rw [e, inv_smul_toRow (rep_invP hx)]
     change toRow (toVecD 112 (vecMulN 112 Xn.2 s)) = _
-    rw [CFSG.KS.SporSch.J4B.vec_enc J4Real.hK J4Regs.hX.2.1, J4Regs.hX.2.2]
+    rw [CFSG.KS.SporSch.J4B.vec_enc' J4Real.hK J4Regs.hX.2.1, J4Regs.hX.2.2]
     rfl
   · have e : letter x y (codeL 2) = y := by simp [letter, codeL]
     rw [e, inv_smul_toRow hy]
     change toRow (toVecD 112 (vecMulN 112 Yn.1 s)) = _
-    rw [CFSG.KS.SporSch.J4B.vec_enc J4Real.hK J4Regs.hY.1.1, J4Regs.hY.1.2]
+    rw [CFSG.KS.SporSch.J4B.vec_enc' J4Real.hK J4Regs.hY.1.1, J4Regs.hY.1.2]
     rfl
   · have e : letter x y (codeL (c + 3)) = y⁻¹ := by simp [letter, codeL]
     rw [e, inv_smul_toRow (rep_invP hy), ite_eq_right (by omega), ite_eq_right (by omega), ite_eq_right (by omega)]
     change toRow (toVecD 112 (vecMulN 112 Yn.2 s)) = _
-    rw [CFSG.KS.SporSch.J4B.vec_enc J4Real.hK J4Regs.hY.2.1, J4Regs.hY.2.2]
+    rw [CFSG.KS.SporSch.J4B.vec_enc' J4Real.hK J4Regs.hY.2.1, J4Regs.hY.2.2]
     rfl
 
 theorem walk_sound : ∀ (w : List ℕ) (s : ℕ),
@@ -66,7 +67,7 @@ theorem walk_sound : ∀ (w : List ℕ) (s : ℕ),
       simp [signedWord, toI]
     rw [e, mul_inv_rev, mul_smul, letter_inv_smul, walk_sound w]
     change _ = toRow (toVecD 112 (CFSG.KC.Enum.strictN _ (walkK _ _ _ _ _ w)))
-    rw [sN]
+    rw [CFSG.KS.QMdlK.strictN_q]
 
 theorem gsl_rep {l : ℕ} (hl : l < 7) (i : ℕ) :
     PairRep (nth 1 (gsl l) i) (nth pidP (GP l) i) ∧

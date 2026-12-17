@@ -13,35 +13,6 @@ open CFSG CFSG.RankThree CFSG.RankThree.LocalRank CFSG.RankThree.PartTwo
   CFSG.RankThree.PartTwo.Sec14 CFSG.GH74.GLS
 open scoped commutatorElement Pointwise
 
-theorem commutatorElement_eq_of_div_mem_centralizer {G : Type*} [Group G] {H : Subgroup G}
-    {a b h : G} (hbN : b ∈ Subgroup.normalizer (H : Set G))
-    (hab : a / b ∈ Subgroup.centralizer (H : Set G)) (hh : h ∈ H) :
-    ⁅h, a⁆ = ⁅h, b⁆ := by
-  let c : G := a / b
-  have ha : a = c * b := by
-    simp [c, div_eq_mul_inv, mul_assoc]
-  have hcH : c ∈ Subgroup.centralizer (H : Set G) := hab
-  have hhc : h * c = c * h :=
-    Subgroup.mem_centralizer_iff.mp hcH h hh
-  have hcommH : ⁅h, b⁆ ∈ H := by
-    have hzb : Subgroup.zpowers b ≤ Subgroup.normalizer (H : Set G) :=
-      Subgroup.zpowers_le.mpr hbN
-    have hrev : ⁅Subgroup.zpowers b, H⁆ ≤ H :=
-      Subgroup.le_normalizer_iff_commutator_le_right.mp hzb
-    have hle : ⁅H, Subgroup.zpowers b⁆ ≤ H := by
-      simpa [Subgroup.commutator_comm] using hrev
-    exact hle (Subgroup.commutator_mem_commutator hh (Subgroup.mem_zpowers b))
-  have hkc : ⁅h, b⁆ * c = c * ⁅h, b⁆ :=
-    Subgroup.mem_centralizer_iff.mp hcH ⁅h, b⁆ hcommH
-  rw [ha]
-  simp only [commutatorElement_def, mul_inv_rev]
-  calc
-    h * (c * b) * h⁻¹ * (b⁻¹ * c⁻¹) =
-        (h * c) * b * h⁻¹ * b⁻¹ * c⁻¹ := by group
-    _ = (c * h) * b * h⁻¹ * b⁻¹ * c⁻¹ := by rw [hhc]
-    _ = c * (h * b * h⁻¹ * b⁻¹) * c⁻¹ := by group
-    _ = h * b * h⁻¹ * b⁻¹ := by rw [← commutatorElement_def, ← hkc]; group
-
 theorem commutator_commutator_le {G : Type*} [Group G] {P Q O W X : Subgroup G} {c d : G}
     (hQP : Q ≤ P) (hcP : c ∈ Subgroup.normalizer (P : Set G))
     (hdP : d ∈ Subgroup.normalizer (P : Set G)) (hcO : c ∈ Subgroup.normalizer (O : Set G))

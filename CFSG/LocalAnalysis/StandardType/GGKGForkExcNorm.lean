@@ -163,7 +163,7 @@ theorem ggKGExc_normalizer_weyl
           _ = g := by group
       exact ggKGEx_familyCentralizer_le_torus a hker hstab hfam
     · intro g hg
-      refine Subgroup.mem_inf.2 ⟨torusGroup_le_adjointGroup' hg, ?_⟩
+      refine Subgroup.mem_inf.2 ⟨LocalAnalysis.RankFourTheoremC.crossExc_torusGroup_le_adjointGroup hg, ?_⟩
       rw [Subgroup.mem_centralizer_iff]
       intro z hz
       obtain ⟨e, he, rfl⟩ := hz
@@ -225,8 +225,8 @@ theorem ggKGExc_normalizer_weyl
       canonicalRep (coxeterSystem τ) L (F.w * v * F.w⁻¹) := by
     rw [hΦnv, F.n_eq]
     rw [canonicalRep_inv_of_charTwo (M := L) F.w,
-      ← canonicalRep_mul_of_charTwo (M := L) F.w v,
-      ← canonicalRep_mul_of_charTwo (M := L) (F.w * v) F.w⁻¹]
+      ← KG87B.canonicalRep_mul_two (K := L) F.w v,
+      ← KG87B.canonicalRep_mul_two (K := L) (F.w * v) F.w⁻¹]
   have hstep_h : y = (F.D.n * F.D.Φ h * F.D.n⁻¹) *
       canonicalRep (coxeterSystem τ) L (F.w * v * F.w⁻¹) := by
     calc y = F.D.n * F.D.Φ y * F.D.n⁻¹ := hstep.symm
@@ -268,7 +268,7 @@ theorem ggKGExc_normalizer_weyl
     have hrew : canonicalRep (coxeterSystem τ) L ((F.w * v * F.w⁻¹) * v⁻¹) =
         canonicalRep (coxeterSystem τ) L (F.w * v * F.w⁻¹) *
           (canonicalRep (coxeterSystem τ) L v)⁻¹ := by
-      rw [canonicalRep_mul_of_charTwo (M := L) (F.w * v * F.w⁻¹) v⁻¹,
+      rw [KG87B.canonicalRep_mul_two (K := L) (F.w * v * F.w⁻¹) v⁻¹,
         canonicalRep_inv_of_charTwo (M := L) v]
     rw [hrew]
     exact hHn'

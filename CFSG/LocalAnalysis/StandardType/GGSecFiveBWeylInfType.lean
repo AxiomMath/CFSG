@@ -9,6 +9,7 @@ import CFSG.LocalAnalysis.StandardType.GGSpJoinReflAlgebra
 import CFSG.LocalAnalysis.StandardType.GGPZWeylB
 import CFSG.LocalAnalysis.StandardType.GGSecFiveWeylE6QTwoRowE
 import CFSG.LocalAnalysis.StandardType.GGSecFiveKGPosBridge
+import CFSG.Mathlib.GroupTheory.Coxeter.Matrix
 
 public section
 
@@ -91,11 +92,6 @@ theorem refl_mul_pow_eq_one_of_le_three {Bs : Subgroup G} (hp : p.Prime) (hp2 : 
     ⟨h, j, congrArg Subtype.val hbs⟩
 
 variable {B Bs : Subgroup G} {x : G} {L D J : Subgroup G} {𝒦 : Finset (Subgroup G)}
-
-private theorem ggCoxeterMatrixA_M_le_three (n : ℕ) (i j : Fin n) (hij : i ≠ j) :
-    (CoxeterMatrix.A n).M i j ≤ 3 := by
-  simp only [CoxeterMatrix.A, Matrix.of_apply, ite_eq_right hij]
-  split_ifs <;> omega
 
 theorem GGSecFiveRouteCfg.exists_card_eq_of_typeB (hR : GGSecFiveRouteCfg p B Bs x L D J 𝒦)
     (hTBF : GGTBFixInput) (hWI : GGNbrInnerWeylInput) {ι : Type} {M : CoxeterMatrix ι}

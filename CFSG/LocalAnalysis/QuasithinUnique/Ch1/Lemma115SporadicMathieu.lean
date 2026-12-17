@@ -7,6 +7,8 @@ public import CFSG.Sporadic.Schreier.MathieuOddCoreM12Outer
 public import CFSG.Sporadic.Schreier.MathieuOddCoreM22Outer
 public import CFSG.Sporadic.Schreier.MathieuOddCoreM23
 public import CFSG.Sporadic.Schreier.MathieuOddCoreM24
+import Certificates.Kernel.SporSch.Mathieu.M22OFacts
+import CFSG.Shared.Sporadic.Mathieu.M24
 
 public section
 
@@ -19,37 +21,6 @@ open CFSG.Blueprint CFSG.QuasithinUnique CFSG.Certificates CFSG.Sporadic.Mathieu
 section Cosets
 
 variable {M : Type*} [Group M]
-
-theorem centralizer_card_of_reps {n : ℕ} (hn : n < 2 ^ 32) (Q : RawSchreierDatum n)
-    (hQ : ValidSchreier Q) {gens gensInv : Array Table} {gg : ℕ → Equiv.Perm (Fin n)}
-    (hg : ∀ l < gens.size,
-      Rep n gens[l]! (gg l) ∧ Rep n gensInv[l]! (gg l)⁻¹ ∧ gg l ∈ Q.originalSubgroup)
-    (g₀ : Equiv.Perm (Fin n))
-    (hg₀ : ∀ h ∈ Q.originalSubgroup, g₀⁻¹ * h * g₀ ∈ Q.originalSubgroup)
-    (data : List (Equiv.Perm (Fin n) × Subgroup (Equiv.Perm (Fin n))))
-    (hreps : ∀ d ∈ data, g₀⁻¹ * d.1 ∈ Q.originalSubgroup ∧ orderOf d.1 = 2) (cap : ℕ)
-    (hok : repsOK n gens gensInv (cosetOrderTables Q g₀ 2) (data.map fun d => toTable d.1) cap =
-      true)
-    (hK : ∀ d ∈ data, d.2 ≤ centralizerIn Q.originalSubgroup d.1 ∧
-      (conjClosure n gens gensInv (toTable d.1) cap).1.size * Nat.card d.2 =
-        Nat.card Q.originalSubgroup) :
-    ∀ u, g₀⁻¹ * u ∈ Q.originalSubgroup → orderOf u = 2 →
-      ∃ d ∈ data, Nat.card (centralizerIn Q.originalSubgroup u) = Nat.card d.2 := by
-  have hok' : repsOK n gens gensInv (cosetOrderTables Q g₀ 2)
-      ((data.map Prod.fst).map toTable) cap = true := by
-    rw [List.map_map]
-    exact hok
-  obtain ⟨hcov, hsize⟩ := exists_conj_of_repsOK hn Q hQ hg g₀ hg₀ (by norm_num)
-    (data.map Prod.fst) (fun r hr => by
-      obtain ⟨d, hd, rfl⟩ := List.mem_map.1 hr
-      exact hreps d hd) cap hok'
-  intro u hu ho
-  obtain ⟨r, hr, c, hc, rfl⟩ := hcov u hu ho
-  obtain ⟨d, hd, rfl⟩ := List.mem_map.1 hr
-  obtain ⟨hKle, hKcard⟩ := hK d hd
-  have hcent := centralizerIn_eq_of_le Q.originalSubgroup d.1 hKle (hsize _ hr) hKcard
-  refine ⟨d, hd, ?_⟩
-  rw [centralizerIn_conj _ hc, hcent, Subgroup.card_map_of_injective (MulAut.conj c).injective]
 
 theorem outer_fixSub_card (N : Subgroup M) [Finite N] (δ : M)
     (hδ : ∀ h ∈ N, δ * h * δ⁻¹ ∈ N) (hδ2 : δ * δ ∈ N) (hcenter : Subgroup.center N = ⊥)
@@ -142,17 +113,17 @@ section OutTrivial
 
 theorem m11_all_inner
     : ∀ α : MulAut NativeSporadic.M11, α ∈ inner NativeSporadic.M11 := fun α => by
-  rw [inner_eq_top_of_card_le m11_center_eq_bot' m11_mulAut_card]
+  rw [inner_eq_top_of_card_le ComponentClassification.RankTwoSporadic.M11.m11_center_eq_bot m11_mulAut_card]
   trivial
 
 theorem m23_all_inner
     : ∀ α : MulAut NativeSporadic.M23, α ∈ inner NativeSporadic.M23 := fun α => by
-  rw [inner_eq_top_of_card_le m23_center_eq_bot' m23_mulAut_card]
+  rw [inner_eq_top_of_card_le ComponentClassification.RankTwoSporadic.M23.m23_center_eq_bot m23_mulAut_card]
   trivial
 
 theorem m24_all_inner
     : ∀ α : MulAut NativeSporadic.M24, α ∈ inner NativeSporadic.M24 := fun α => by
-  rw [inner_eq_top_of_card_le m24_center_eq_bot' m24_mulAut_card]
+  rw [inner_eq_top_of_card_le RankThree.PartTwo.Sec21.Item21Early2Proof.center_nativeM24_eq_bot m24_mulAut_card]
   trivial
 
 end OutTrivial
@@ -165,7 +136,7 @@ theorem m22_outer_card
       Nat.card (centralizerIn NativeSporadic.M22 u) = 1344 := by
   have hn : (22 : ℕ) < 2 ^ 32 := by norm_num
   have hQ : ValidSchreier m22Certificate := m22Certificate_check
-  obtain ⟨hok, hsz, -⟩ := m22_outer_cover
+  obtain ⟨hok, hsz, -⟩ := CertificateChecks.KernelSporSch.M22OC.ocover
   obtain ⟨hr1, hro1, hK1, hKc1, -⟩ := m22_out_rep_data1
   obtain ⟨hr2, hro2, hK2, hKc2, -⟩ := m22_out_rep_data2
   have hA : m22gA ∈ m22Certificate.originalSubgroup := m22_gens_mem _ (by simp)
@@ -178,7 +149,7 @@ theorem m22_outer_card
     exact inv_conj_mem _ m22_delta_normalizes m22_delta_sq
   rw [← m22Certificate_originalSubgroup]
   intro u hu ho
-  obtain ⟨d, hd, hcard⟩ := centralizer_card_of_reps hn m22Certificate hQ
+  obtain ⟨d, hd, hcard⟩ := GH74.Generic.S45.LAlt.card_centralizerIn_of_reps hn m22Certificate hQ
     (pairTables_spec hn hA hB) m22Delta hg₀
     [(m22OutRep1, m22OutCentQ1.originalSubgroup), (m22OutRep2, m22OutCentQ2.originalSubgroup)]
     (by
@@ -194,10 +165,10 @@ theorem m22_outer_card
       rcases hd with rfl | rfl
       · refine ⟨hK1, ?_⟩
         dsimp only
-        rw [hsz.1, hKc1, m22Certificate_originalSubgroup, m22_card]
+        rw [hsz.1, hKc1, m22Certificate_originalSubgroup, CFSG.Sporadic.Mathieu.card_M22]
       · refine ⟨hK2, ?_⟩
         dsimp only
-        rw [hsz.2, hKc2, m22Certificate_originalSubgroup, m22_card])
+        rw [hsz.2, hKc2, m22Certificate_originalSubgroup, CFSG.Sporadic.Mathieu.card_M22])
     u hu ho
   simp only [List.mem_cons, List.not_mem_nil, or_false] at hd
   rcases hd with rfl | rfl
@@ -209,7 +180,7 @@ theorem m22_outer_fixSub_card
     (hα : α ∉ inner NativeSporadic.M22) :
     Nat.card (fixSub α) ∈ ({320, 1344} : Set ℕ) :=
   outer_fixSub_card NativeSporadic.M22 m22Delta m22_delta_normalizes m22_delta_sq
-    m22_center_eq_bot' m22_delta_outer m22_mulAut_card
+    Quasithin.H13.J4.center_M22 m22_delta_outer m22_mulAut_card
     (fun u hu ho => by simpa using m22_outer_card u hu ho) α hα2 hα
 
 end M22
@@ -233,7 +204,7 @@ theorem m12D_outer_card
   have hKc : Nat.card m12SigmaCentQ.originalSubgroup = 120 := by
     rw [← m12SigmaCentQ.orderCertificate_eq_card hc, ho]
   intro u hu ho2
-  obtain ⟨d, hd, hcard⟩ := centralizer_card_of_reps hn m12D m12D_check.1
+  obtain ⟨d, hd, hcard⟩ := GH74.Generic.S45.LAlt.card_centralizerIn_of_reps hn m12D m12D_check.1
     (pairTables_spec hn hA hB) m12Sigma (inv_conj_mem _ m12D_sigma_normalizes m12D_sigma_sq)
     [(m12Sigma, m12SigmaCentQ.originalSubgroup)]
     (by
@@ -294,7 +265,7 @@ theorem sporadicAutInner_of_residual
     refine autInner_of_equiv_of_outer_card e (m := 443520) (S := ({320, 1344} : Set ℕ)) ?_ ?_ ?_
       β hβ hP
     · rw [Nat.card_congr e.toEquiv]
-      exact m22_card
+      exact CFSG.Sporadic.Mathieu.card_M22
     · intro c hc k i hk hki
       have hc' : c = 320 ∨ c = 1344 := by simpa using hc
       have hk8 : 2 ^ k ≤ 1344 := by

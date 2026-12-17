@@ -3,6 +3,8 @@ module
 public import Certificates.Data.Kernel.Spor.Pc2Base
 public import CFSG.Certificates.Kernel.Spor.CommBaseSound
 public import CFSG.Certificates.Kernel.Common.PcChain
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.Mathlib.Data.Bool.Basic
 
 public section
 
@@ -302,34 +304,6 @@ theorem wfrom_two_pow (x : ℕ → G) {j : ℕ} :
     · rw [ite_eq_right (by simp only [decide_eq_true_eq]; exact hjk)]
       exact wfrom_two_pow x K (k + 1) (by omega) (by omega)
 
-theorem mod_two_pow_succ_xor (v t : ℕ) :
-    v % 2 ^ (t + 1) = v % 2 ^ t ^^^ (if v.testBit t then 2 ^ t else 0) := by
-  apply Nat.eq_of_testBit_eq
-  intro i
-  rw [Nat.testBit_xor, Nat.testBit_mod_two_pow, Nat.testBit_mod_two_pow]
-  split
-  · rw [Nat.testBit_two_pow]
-    rcases Nat.lt_trichotomy i t with h | h | h
-    · have h1 : i < t + 1 := by omega
-      have h2 : t ≠ i := by omega
-      simp [h, h1, h2]
-    · subst h
-      simp_all
-    · have h1 : ¬ i < t := by omega
-      have h2 : ¬ i < t + 1 := by omega
-      have h3 : t ≠ i := by omega
-      simp [h1, h2, h3]
-  · rename_i hb
-    rw [Nat.zero_testBit, Bool.xor_false]
-    rcases Nat.lt_trichotomy i t with h | h | h
-    · have h1 : i < t + 1 := by omega
-      simp [h, h1]
-    · subst h
-      simp_all
-    · have h1 : ¬ i < t := by omega
-      have h2 : ¬ i < t + 1 := by omega
-      simp [h1, h2]
-
 end NormalForms
 
 section Abelian
@@ -345,7 +319,7 @@ variable {G : Type*} [Group G] (x : ℕ → G) (m K : ℕ)
 theorem foldX_succ (c : ℕ → ℕ) (v t : ℕ) :
     foldX c v (t + 1) = foldX c v t ^^^ (if v.testBit t then c t else 0) := by
   change Nat.xor (foldX c v t) (nIf(bit v t, c t, nat_lit 0)) = _
-  rw [nIf_eq, bit_eq]
+  rw [SlpM.chk_nIf, bit_eq]
   rfl
 
 theorem mx_eq (R : List (List ℕ)) (n m k v : ℕ) :
@@ -404,9 +378,6 @@ theorem hom_av (φ : G →* G) {c : ℕ → ℕ} (hφ : ∀ i < K, φ (x (m + i)
   rw [← key K le_rfl, av_mod]
 
 end Abelian
-
-theorem testBit_ite (p : Bool) (c i : ℕ) : (if p = true then c else 0).testBit i = (p && c.testBit i) := by
-  cases p <;> simp
 
 theorem foldX_xor (c : ℕ → ℕ) (a b : ℕ) :
     ∀ t, foldX c (a ^^^ b) t = foldX c a t ^^^ foldX c b t

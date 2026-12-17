@@ -76,6 +76,6 @@ theorem centralizer_le_sup_zpowers_of_inner {G : Type} [Group G] {L : Subgroup G
     exact mem_inf.2 ⟨hmemL, hmemt⟩
   have hgeq : g = l * (l⁻¹ * g) := by group
   rw [hgeq]
-  exact mul_mem (mem_sup_left hl) (mem_sup_right hz)
+  exact mul_mem (Subgroup.mem_sup_left hl) (Subgroup.mem_sup_right hz)
 
 end CFSG.SeitzReduction.LinearPilot

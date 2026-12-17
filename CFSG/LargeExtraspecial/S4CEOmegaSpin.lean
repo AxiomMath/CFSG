@@ -48,30 +48,6 @@ open CFSG.LieType.RootSystem CFSG.LieType.CurtisTits CFSG.LieType.Universal.Spin
 
 variable {F : Type} [Field F] {b c : F} (hirr : ∀ s : F, s ^ 2 + b * s + c ≠ 0)
 
-theorem elementaryGroup_le_map_iSup_minusRootGroup_three :
-    elementaryGroup (quadMinus 3 F b c) ≤
-      (⨆ γ ∈ roots (isFiniteType_cartanB (3 - 1)) ∅, minusRootGroup 3 hirr γ).map
-        (spinAction (quadMinus 3 F b c)) := by
-  refine (minusFrame 3 b c).toHypFrame.elementaryGroup_le_map_spinAction ?_ ?_ ?_
-  · intro i j hij s t x
-    have hγ := mem_roots_of_toStdB_eq_long 3 hij s t
-      (toStdB_ofStdB (3 - 1) (Pi.single i (boolSign s) + Pi.single j (boolSign t)))
-    exact Subgroup.mem_iSup_of_mem _ (Subgroup.mem_iSup_of_mem hγ
-      (longRoot_mem_minusRootGroup 3 hirr hij s t (toStdB_ofStdB (3 - 1) _) x))
-  · intro i s v hv
-    rw [eq_planeVec_of_polar_minusVec 3 b c hv, minusFrame_vec,
-      ← spinAction_twShortRoot_eq_eichler 3 hirr i s]
-    have hγ := mem_roots_of_toStdB_eq_short 3 i s
-      (toStdB_ofStdB (3 - 1) (Pi.single i (boolSign s)))
-    exact Subgroup.mem_map_of_mem _ (Subgroup.mem_iSup_of_mem _ (Subgroup.mem_iSup_of_mem hγ
-      (twShortRoot_mem_minusRootGroup 3 hirr i s (toStdB_ofStdB (3 - 1) _) _)))
-  · intro v hv hQ
-    rw [eq_planeVec_of_polar_minusVec 3 b c hv] at hQ ⊢
-    rw [quadMinus_planeVec'] at hQ
-    by_contra h0
-    refine planeNorm_ne_zero hirr (fun hw => h0 ?_) hQ
-    rw [hw, planeVec_zero]
-
 theorem iSup_minusRootGroup_three_eq_top [Finite F] [CharP F 2] :
     ⨆ γ ∈ roots (isFiniteType_cartanB (3 - 1)) ∅, minusRootGroup 3 hirr γ = ⊤ := by
   have := isCentral_cliffordAlgebra_quadMinus 3 b c hirr
@@ -88,7 +64,7 @@ theorem iSup_minusRootGroup_three_eq_top [Finite F] [CharP F 2] :
   intro g _
   have hg : spinAction (quadMinus 3 F b c) g ∈ elementaryGroup (quadMinus 3 F b c) :=
     hrange ▸ MonoidHom.mem_range.mpr ⟨g, rfl⟩
-  obtain ⟨r, hr, hrg⟩ := elementaryGroup_le_map_iSup_minusRootGroup_three hirr hg
+  obtain ⟨r, hr, hrg⟩ := ClassicalInvolution.WeakCT.elementaryGroup_le_map_iSup_three hirr hg
   rwa [(MonoidHom.ker_eq_bot_iff _).mp hker hrg] at hr
 
 theorem minusDatum_isCTGroupDatum_three_charTwo [Finite F] [CharP F 2] :
@@ -117,7 +93,7 @@ theorem spinMinusThree_central_odd_extension_splitting
   have := finite_shortField (b := b) (c := c)
   have : CharP (ShortField b c) 2 :=
     charP_of_injective_algebraMap (algebraMap k (ShortField b c)).injective _
-  have hC := not_two_dvd_of_odd hodd
+  have hC := Odd.not_two_dvd_nat hodd
   suffices hex : ∃! σ : spinGroup (quadMinus 3 k b c) →* E, ∀ x, π (σ x) = x by
     obtain ⟨σ, hσ, -⟩ := hex
     exact ⟨σ, hσ⟩

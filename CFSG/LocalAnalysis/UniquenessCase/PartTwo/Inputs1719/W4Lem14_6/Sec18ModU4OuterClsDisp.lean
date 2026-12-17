@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Inputs1719.W4Lem14_6.Sec18ModU4OuterClsWedge
+import CFSG.Mathlib.Data.Nat.Factorial.NatCast
 
 public section
 
@@ -16,21 +17,12 @@ open CFSG.SeitzReduction.F4Pilot (omIsoGroup statedOmega_le_omIsoGroup)
 open CFSG.QuasithinUnique.Setup.Family (card_range_displacement)
 open scoped commutatorElement Pointwise Matrix
 
-private theorem adjWedge_base_ne_zero {F : Type} [Field F] [Finite F] [CharP F 2] {b c : F}
-    (hirr : ∀ s : F, s ^ 2 + b * s + c ≠ 0) : b ≠ 0 := by
-  intro hb
-  have hring : ringChar F = 2 := (ringChar.eq F 2)
-  obtain ⟨s, hs⟩ := FiniteField.isSquare_of_char_two hring c
-  apply hirr s
-  rw [hb, zero_mul, add_zero, hs, pow_two]
-  exact CharTwo.add_self_eq_zero (s * s)
-
 theorem four_mul_le_rkIdx_adjAct {F : Type} [Field F] [Finite F] [CharP F 2] {b c : F} {n : ℕ}
     (hF : Nat.card F = 2 ^ n) (hirr : ∀ s : F, s ^ 2 + b * s + c ≠ 0)
     {g : ↥(omIsoGroup (StatedQuadMinus 3 F b c))} (hg : g * g = 1) (hg1 : g ≠ 1) :
     4 * n ≤ rkIdx (fixV (Subgroup.zpowers (adjAct F b c g))) := by
   classical
-  have hb : b ≠ 0 := adjWedge_base_ne_zero hirr
+  have hb : b ≠ 0 := ne_zero_of_irr hirr
   let t : MulAut (Multiplicative ↥(adjOmega6 F b)) := adjAct F b c g
   let M : Matrix Om6Idx Om6Idx F := ((g : GL Om6Idx F) : Matrix Om6Idx Om6Idx F)
   have hM : M * M = 1 := by

@@ -53,22 +53,6 @@ theorem conj_mem_cComp {H K : Subgroup G} {t : G} (ht : t ∈ H) (hK : K ∈ cCo
     mem_normalizer_iff_map_conj_eq.1 (le_normalizer ht)
   rwa [hH] at h
 
-theorem le_normalizer_pCore (L : Subgroup G) :
-    L ≤ normalizer (((CFSG.pCore 2 L).map L.subtype : Subgroup G) : Set G) := by
-  intro x hx
-  rw [mem_normalizer_iff]
-  intro g
-  constructor
-  · rintro ⟨y, hy, rfl⟩
-    exact ⟨⟨x, hx⟩ * y * ⟨x, hx⟩⁻¹, CFSG.pCore_normal.conj_mem y hy ⟨x, hx⟩, rfl⟩
-  · rintro ⟨y, hy, hyg⟩
-    refine ⟨⟨x, hx⟩⁻¹ * y * ⟨x, hx⟩, ?_, ?_⟩
-    · have := CFSG.pCore_normal.conj_mem y hy ⟨x, hx⟩⁻¹
-      simpa using this
-    · simp only [Subgroup.coe_subtype, Subgroup.coe_mul, Subgroup.coe_inv] at hyg ⊢
-      rw [hyg]
-      group
-
 theorem eq_of_map_le [Finite G] {H L J J' : Subgroup G} (hJ : J ∈ cComp H) (hJ' : J' ∈ cComp H)
     (hJL : J ≤ L) (hJ'L : J' ≤ L) (hLH : L ≤ H)
     (hle : (J.subgroupOf L).map (QuotientGroup.mk' (CFSG.pCore 2 L)) ≤
@@ -81,14 +65,14 @@ theorem eq_of_map_le [Finite G] {H L J J' : Subgroup G} (hJ : J ∈ cComp H) (hJ
     have h1 : a = (b : G) * ((b⁻¹ * ⟨a, hJL ha⟩ : L) : G) := by
       simp
     rw [h1]
-    exact mul_mem (mem_sup_left hb) (mem_sup_right ⟨_, hba, rfl⟩)
+    exact mul_mem (Subgroup.mem_sup_left hb) (Subgroup.mem_sup_right ⟨_, hba, rfl⟩)
   have hQs : Group.IsSolvable QG := by
     have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
     have hp : IsPGroup 2 QG := CFSG.pCore_isPGroup.map _
     have := hp.isNilpotent
     infer_instance
   have hcore := (cComp_commutator_perfectCore hJ' ((map_subtype_le _).trans hLH) hQs
-    (hJ'L.trans (le_normalizer_pCore L))).2
+    (hJ'L.trans (NQRigid.le_normalizer_pCore_map L))).2
   have hJJ' : J ≤ J' := by
     calc J = perfectCore J := (perfectCore_eq_self_of_perfect (perfect_of_mem_cComp hJ)).symm
       _ ≤ perfectCore (J' ⊔ QG) := perfectCore_mono hJle
@@ -269,7 +253,7 @@ theorem rankOne_overgroups {G : Type} [Group G] [Finite G]
       inf_normalizer_le_normalizer_inf ⟨inf_normalizer_le_normalizer_inf
         ⟨le_normalizer (hTH ht), le_normalizer (hTS ht)⟩, hTL ht⟩
     rw [hMeq, sup_comm]
-    exact A3.isSolvable_sup_of_le_normalizer hTM
+    exact B1Red.isSolvable_sup_of_isSolvable_of_le_normalizer hTM
   ·
     by_cases hYN : Y ≤ normalizer (S : Set G)
     · exact Or.inr hYN

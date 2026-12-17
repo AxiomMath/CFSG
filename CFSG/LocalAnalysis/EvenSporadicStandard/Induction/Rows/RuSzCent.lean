@@ -153,7 +153,7 @@ theorem card_DK_le : Nat.card DK ≤ 4 := by
     _ = 4 := by rw [Nat.card_eq_fintype_card, Fintype.card_coe, hT]
 
 theorem ruA0_mem_DK : ruA0 ∈ DK :=
-  mem_DK.2 ⟨ruA0_mem, fun k hk => (ruA0_comm_K0 k hk).symm⟩
+  mem_DK.2 ⟨TMemRu.tmA0_mem, fun k hk => (ruA0_comm_K0 k hk).symm⟩
 
 theorem bG_mem_DK : bG ∈ DK :=
   mem_DK.2 ⟨ruL_le rep_b.2, fun k hk => (bG_comm_K0 k hk).symm⟩

@@ -2,6 +2,8 @@ module
 
 public import CFSG.GH74.Uniqueness.SU.SU8Glob
 public import CFSG.Goldschmidt.Steps.Fusion
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.GroupTheory.Solvable
 
 public section
 
@@ -13,20 +15,6 @@ open Subgroup CFSG.GH74.Uniqueness.Bender CFSG.GH74.Uniqueness.SU.SU4
 namespace Lem203
 
 variable {G : Type} [Group G]
-
-theorem perfect_of_simple [IsSimpleGroup G] (hnab : ∃ a b : G, a * b ≠ b * a) :
-    _root_.commutator G = ⊤ := by
-  rcases (Subgroup.commutator_normal (⊤ : Subgroup G) (⊤ : Subgroup G)).eq_bot_or_eq_top with h | h
-  · obtain ⟨a, b, hab⟩ := hnab
-    exact (hab ((isMulCommutative_iff.mp ((commutator_eq_bot_iff G).mp h)) a b)).elim
-  · exact h
-
-omit [Group G] in
-theorem conj_comm {M : Type} [Group M] (X x y : M) (hxy : x * y = y * x) :
-    X * x * X⁻¹ * (X * y * X⁻¹) = X * y * X⁻¹ * (X * x * X⁻¹) := by
-  calc X * x * X⁻¹ * (X * y * X⁻¹) = X * (x * y) * X⁻¹ := by group
-    _ = X * (y * x) * X⁻¹ := by rw [hxy]
-    _ = X * y * X⁻¹ * (X * x * X⁻¹) := by group
 
 theorem conj_mem_centralizerBar {H L : Subgroup G} (hL : H ≤ normalizer (L : Set G)) {h v : G}
     (hh : h ∈ H) (hv : v ∈ centralizerBar H L) : h * v * h⁻¹ ∈ centralizerBar H L := by
@@ -42,7 +30,7 @@ theorem conj_mem_centralizerBar {H L : Subgroup G} (hL : H ≤ normalizer (L : S
     apply Subtype.ext; simp
   rw [hl', e2]
   simp only [map_mul, map_inv]
-  exact conj_comm _ _ _ h1
+  exact dec_conj_commute _ _ _ h1
 
 end Lem203
 
@@ -137,7 +125,7 @@ theorem Hyp20A.no_index_two (hyp : Hyp20A z S L A) :
   obtain ⟨S', hAS, hcl⟩ := hyp.A_strongly_closed
   have := hyp.simple
   exact CFSG.Goldschmidt.N5c G S' A (normalizer (A : Set G)) hAS hyp.A_elem.1 hcl
-    (Lem203.perfect_of_simple hyp.nonab) le_rfl
+    (commutator_eq_top_of_nonabelian hyp.nonab) le_rfl
 
 structure Out203 (z : G) (S L A : Subgroup G) : Prop where
   bender : ∃ i e, BenderType ↥(hbarImage (Hz z) L) 2 i e

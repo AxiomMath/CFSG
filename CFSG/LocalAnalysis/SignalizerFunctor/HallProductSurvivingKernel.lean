@@ -4,6 +4,8 @@ public import CFSG.LocalAnalysis.SignalizerFunctor.AmbientFixedCommutators
 public import CFSG.LocalAnalysis.SignalizerFunctor.HallProductLocalKernelIntersection
 public import CFSG.LocalAnalysis.SignalizerFunctor.HallProductCentralizerTrap
 public import CFSG.LocalAnalysis.SignalizerFunctor.CommutatorExtension
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -22,7 +24,7 @@ theorem commutator_le_normal_overgroup (parent normal first second : Subgroup Gr
     ((Subgroup.normal_subgroupOf_iff_le_normalizer normal_le).mp normal_internal)
   apply (Subgroup.commutator_mono le_rfl second_le).trans
   rw [Subgroup.commutator_comm]
-  exact commutator_le_of_normalizing normal first normalized
+  exact commutator_le_of_normalized normal first normalized
 
 variable [Finite GroupType]
 variable {prime rank groupPrime : ℕ} {actor parent complement factor : Subgroup GroupType}

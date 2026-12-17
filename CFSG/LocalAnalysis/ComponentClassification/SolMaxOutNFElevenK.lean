@@ -32,7 +32,7 @@ theorem signalizerCaseOneConjugateElevenFormInput_of_kernelForm
     have hx1 : x ≠ 1 := by
       rintro rfl
       have h1 : ρ ⟨1, le_normalizer hxM⟩ = 1 := map_one ρ
-      rw [h1, Perm.support_one, Finset.card_empty] at hx4
+      rw [h1, Perm.supportFinset_one, Finset.card_empty] at hx4
       omega
     have hx'1 : g * x * g⁻¹ ≠ 1 := by
       intro h
@@ -44,7 +44,7 @@ theorem signalizerCaseOneConjugateElevenFormInput_of_kernelForm
   · exfalso
     have hs2 := S.mul_self_eq_one_of_conjugate hD2 hMH hMpc hHN hsup hρ hQK hQ2 hQcard hA hNT ha hs
       hsNQ hσ2 hσ1
-    by_cases h5 : 5 ≤ 11 - (ρ ⟨g * x * g⁻¹, hHN hx'⟩).support.card
+    by_cases h5 : 5 ≤ 11 - (ρ ⟨g * x * g⁻¹, hHN hx'⟩).supportFinset.card
     · exact S.false_of_conjugate_outside_of_five hD2 (by norm_num) hMH hMpc hHN hsup hρ hQK hQ2
         hQcard hA hNT ha hgH hs hsNQ hσ2 hσ1 hxM hxo hx2 hx4 hx' h5
     · have ha1 : a ≠ 1 := by
@@ -53,11 +53,11 @@ theorem signalizerCaseOneConjugateElevenFormInput_of_kernelForm
         have h1 : (⟨g⁻¹ * 1 * g, hHN hs⟩ : ↥(normalizer (M : Set X))) = 1 :=
           Subtype.ext (show g⁻¹ * 1 * g = 1 by group)
         rw [h1, map_one]
-      have hcard : (ρ ⟨g * x * g⁻¹, hHN hx'⟩).support.card ≤ 11 := by
-        have := Finset.card_le_univ (ρ ⟨g * x * g⁻¹, hHN hx'⟩).support
+      have hcard : (ρ ⟨g * x * g⁻¹, hHN hx'⟩).supportFinset.card ≤ 11 := by
+        have := Finset.card_le_univ (ρ ⟨g * x * g⁻¹, hHN hx'⟩).supportFinset
         rwa [Fintype.card_fin] at this
-      have hev : 2 ∣ (ρ ⟨g * x * g⁻¹, hHN hx'⟩).support.card := by
-        refine Perm.two_dvd_card_support ?_
+      have hev : 2 ∣ (ρ ⟨g * x * g⁻¹, hHN hx'⟩).supportFinset.card := by
+        refine Perm.two_dvd_card_supportFinset ?_
         rw [sq, ← map_mul]
         have h1 : (⟨g * x * g⁻¹, hHN hx'⟩ : ↥(normalizer (M : Set X))) * ⟨g * x * g⁻¹, hHN hx'⟩ =
             1 := Subtype.ext hx'2

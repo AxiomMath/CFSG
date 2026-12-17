@@ -6,6 +6,7 @@ import CFSG.GH74.GLS.IVK.Proofs2.Ivk93Cls
 import CFSG.GH74.GLS.IVK.Proofs2.Ivk93M12Cls
 import CFSG.GH74.GLS.IVK.Proofs2.Ivk93M12Lift
 public import CFSG.Sporadic.Mathieu.M12
+import CFSG.Mathlib.Algebra.Group.Conj
 
 public section
 
@@ -25,12 +26,6 @@ open Subgroup CFSG CFSG.GH74 CFSG.GH74.GLS CFSG.GH74.GLS.Stage12 CFSG.GH74.GLS.S
         (∀ y ∈ ρ.ker, Odd (orderOf y)) →
         ρ ⟨x, Subgroup.mem_centralizer_singleton_iff.2 rfl⟩ = zc →
           NativeSporadic.IsSporadic ↥(generalizedFitting X) .M12
-
-theorem factorization_95040 : (95040 : ℕ).factorization 2 = 6 := by
-  rw [Nat.factorization_def _ Nat.prime_two]
-  have h : (95040 : ℕ) = 2 ^ 6 * 1485 := by norm_num
-  rw [h, Nat.multiplicity_mul (by norm_num) (by norm_num), Nat.multiplicity_prime_pow,
-    multiplicity_eq_zero_of_not_dvd (by norm_num)]
 
 theorem card_S_m12 {G : Type} [Group G] [Finite G] {z : G} {S : Subgroup G}
     (hctx : Stage2Ctx G z Kind.m12 S) : Nat.card ↥S = 64 := by
@@ -92,7 +87,7 @@ theorem ivk93KindM12_of_J
   have hTJ : (T : Subgroup (HBar H)) ≤ generalizedFitting (HBar H) := by
     obtain ⟨Q, hQ⟩ := CFSG.Glauberman.sylow_inf_normal T (N := generalizedFitting (HBar H))
     have hQc : Nat.card ↥(Q : Subgroup ↥(generalizedFitting (HBar H))) = 64 := by
-      rw [Sylow.card_eq_multiplicity Q, hJcard, factorization_95040]; norm_num
+      rw [Sylow.card_eq_multiplicity Q, hJcard, EvenSporadicStandard.Co3Std.CentT.factorization_95040_two]; norm_num
     have hTc64 : Nat.card ↥(T : Subgroup (HBar H)) = 64 := by
       rw [hT, card_barIn_S hctx hCH, card_S_m12 hctx]
     have hinf : Nat.card ↥((T : Subgroup (HBar H)) ⊓ generalizedFitting (HBar H)) = 64 := by
@@ -105,7 +100,7 @@ theorem ivk93KindM12_of_J
       Subgroup.eq_of_le_of_card_ge inf_le_left (by rw [hinf, hTc64])
     rw [← heq]
     exact inf_le_right
-  obtain ⟨x, hx2, hzx, hcl⟩ := (m12_data' hctx).two_classes
+  obtain ⟨x, hx2, hzx, hcl⟩ := (Stage2.Final.L26.m12_data hctx).two_classes
   have hS := (CFSG.ABGLocalTools.isSylowOf_iff).1 hctx.sylow_top
   have hidx : ¬ 2 ∣ S.index := by
     have := hS.2.2
@@ -146,9 +141,9 @@ theorem ivk93KindM12_of_J
         ((MulEquiv.orderOf_eq eJ a).trans ha2) ((MulEquiv.orderOf_eq eJ v).trans hv2)
         ((MulEquiv.orderOf_eq eJ u).trans hu)
       rcases h3 with h | h | h
-      · exact absurd (isConj_of_equiv' eJ h) hav
-      · exact Or.inl (isConj_of_equiv' eJ h)
-      · exact Or.inr (isConj_of_equiv' eJ h)
+      · exact absurd (isConj_of_equiv eJ h) hav
+      · exact Or.inl (isConj_of_equiv eJ h)
+      · exact Or.inr (isConj_of_equiv eJ h)
   obtain ⟨y, hy⟩ := hJcl
   exact ⟨fus_of_J_two_classes hzH hx'H hz2 hx'2 hzx' hcl' T hTJ hzbJ hy, ⟨eJ⟩⟩
 

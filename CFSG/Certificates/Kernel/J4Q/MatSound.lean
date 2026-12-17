@@ -5,101 +5,13 @@ public import CFSG.Certificates.Kernel.J4Q.Rep
 public import CFSG.Sporadic.J4.Setup
 import CFSG.Certificates.Kernel.J4Q.RepQT2B
 import CFSG.Certificates.Kernel.SporSch.J4SBigSound
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
 
 public section
 
 namespace CFSG.KC.J4Q
 
 open CFSG.Sporadic.J4 CFSG.Sporadic.J4.Native
-
-private theorem lt64 (x : UInt64) : x.toNat < 2 ^ 64 := x.toNat_lt
-
-private theorem v2N_testBit (v : V2) (k : Nat) :
-    (v2N v).testBit k = if k < 64 then v.lo.toNat.testBit k else v.hi.toNat.testBit (k - 64) := by
-  change (v.lo.toNat ||| (v.hi.toNat <<< 64)).testBit k = _
-  rw [Nat.testBit_or, Nat.testBit_shiftLeft]
-  by_cases hk : k < 64
-  · have h1 : ¬ k ≥ 64 := by omega
-    simp [hk, h1]
-  · have h1 : k ≥ 64 := by omega
-    have h2 : v.lo.toNat.testBit k = false :=
-      Nat.testBit_lt_two_pow (Nat.lt_of_lt_of_le (lt64 v.lo) (Nat.pow_le_pow_right (by omega) h1))
-    simp [hk, h1, h2]
-
-private theorem shl_one_toNat (j : Nat) :
-    ((1 : UInt64) <<< UInt64.ofNat (j % 64)).toNat = 2 ^ (j % 64) := by
-  have hj : j % 64 < 64 := Nat.mod_lt _ (by omega)
-  rw [UInt64.toNat_shiftLeft, UInt64.toNat_ofNat']
-  have e1 : j % 64 % 2 ^ 64 % 64 = j % 64 := by
-    rw [Nat.mod_eq_of_lt (Nat.lt_of_lt_of_le hj (by decide)), Nat.mod_eq_of_lt hj]
-  rw [e1, UInt64.toNat_one, Nat.one_shiftLeft]
-  exact Nat.mod_eq_of_lt (Nat.pow_lt_pow_right (by omega) hj)
-
-private theorem setBit_bits (v : V2) {j : Nat} (hj : j < 112) (k : Nat) :
-    (v2N (v.setBit j)).testBit k = ((v2N v).testBit k || decide (k = j)) := by
-  unfold V2.setBit
-  by_cases h : j / 64 = 0
-  · simp only [h, ↓reduceIte]
-    rw [v2N_testBit, v2N_testBit]
-    have hj' : j < 64 := by omega
-    have hm : j % 64 = j := Nat.mod_eq_of_lt hj'
-    by_cases hk : k < 64
-    · simp only [hk, ↓reduceIte]
-      rw [UInt64.toNat_or, shl_one_toNat, hm, Nat.testBit_or, Nat.testBit_two_pow]
-      by_cases e : k = j
-      · subst e
-        simp
-      · have e' : ¬ j = k := fun h => e h.symm
-        simp [e, e']
-    · simp only [hk, ↓reduceIte]
-      have e : ¬ k = j := by omega
-      simp [e]
-  · simp only [h, ↓reduceIte]
-    rw [v2N_testBit, v2N_testBit]
-    have hj' : 64 ≤ j := by omega
-    by_cases hk : k < 64
-    · simp only [hk, ↓reduceIte]
-      have e : ¬ k = j := by omega
-      simp [e]
-    · simp only [hk, ↓reduceIte]
-      rw [UInt64.toNat_or, shl_one_toNat, Nat.testBit_or, Nat.testBit_two_pow]
-      by_cases e : k = j
-      · subst e
-        have : k % 64 = k - 64 := by omega
-        simp [this]
-      · have e' : ¬ j % 64 = k - 64 := by omega
-        simp [e, e']
-
-private theorem ofFn_bits (f : Nat → Bool) (k : Nat) :
-    (v2N (V2.ofFn f)).testBit k = (decide (k < 112) && f k) := by
-  have key : ∀ m ≤ 112, (v2N ((List.range m).foldl
-      (fun v j => if f j then v.setBit j else v) V2.zero)).testBit k = (decide (k < m) && f k) := by
-    intro m
-    induction m with
-    | zero =>
-      intro _
-      have : v2N V2.zero = 0 := rfl
-      simp [this]
-    | succ m ih =>
-      intro hm
-      rw [List.range_succ, List.foldl_append, List.foldl_cons, List.foldl_nil]
-      by_cases hf : f m
-      · simp only [hf, ↓reduceIte]
-        rw [setBit_bits _ (by omega), ih (by omega)]
-        by_cases e : k = m
-        · subst e
-          simp [hf]
-        · have h1 : (k < m + 1) ↔ k < m := by omega
-          simp [e, h1]
-      · have hf' : f m = false := by simpa using hf
-        simp only [hf', Bool.false_eq_true, ↓reduceIte]
-        rw [ih (by omega)]
-        by_cases e : k = m
-        · subst e
-          simp [hf]
-        · have h1 : (k < m + 1) ↔ k < m := by omega
-          simp [h1]
-  exact key 112 (Nat.le_refl _)
 
 private theorem ofBits_bits (f : Nat → Bool) (k : Nat) :
     (CFSG.Sporadic.SmallF2.Native.ofBits 112 f).testBit k = (decide (k < 112) && f k) := by
@@ -132,7 +44,7 @@ private theorem ofBits_bits (f : Nat → Bool) (k : Nat) :
 
 private theorem v2N_ofFn (f : Nat → Bool) :
     v2N (V2.ofFn f) = CFSG.Sporadic.SmallF2.Native.ofBits 112 f :=
-  Nat.eq_of_testBit_eq fun k => by rw [ofFn_bits, ofBits_bits]
+  Nat.eq_of_testBit_eq fun k => by rw [CFSG.KC.J4Q.ofFn_bits, ofBits_bits]
 
 private theorem enc_congr {X : Array V2} {Y : Array Nat}
     (h : ∀ i < 112, v2N (X.getD i V2.zero) = Y.getD i 0) :
@@ -166,7 +78,7 @@ private theorem seed_enc {c rm one pad t0 t1 t2 t3 t4 t5 t6 : Nat}
     intro i hi
     rw [Array.getElem_ofFn]
     exact wf_of_bits (fun k hk => by
-      rw [ofFn_bits]
+      rw [CFSG.KC.J4Q.ofFn_bits]
       have : ¬ k < 112 := by omega
       simp [this])
   · rw [← hE]
@@ -387,7 +299,7 @@ private theorem canB_mulJ (hK : Consts c rm one pad t0 t1 t2 t3 t4 t5 t6) (a b :
   obtain ⟨hc, hrm⟩ := consts_c hK
   subst hc hrm
   unfold mulJ
-  rw [strictN_eq, strictN_eq]
+  rw [KS.Ord.strictN_eqO, KS.Ord.strictN_eqO]
   have hstep : ∀ n, CanB (Nat.rec (motive := fun _ => Nat) (nat_lit 0)
       (fun k acc => mstep (rep 1 128 112) (2 ^ 112 - 1) a b acc k) n) := by
     intro n
@@ -449,28 +361,13 @@ private theorem canonJ_of_canB (hK : Consts c rm one pad t0 t1 t2 t3 t4 t5 t6) {
   unfold canonJ andB
   simp only [h1, h2]
 
-private theorem andB_split {a b : Bool} (h : andB a b = true) : a = true ∧ b = true := andB_true h
-
 private theorem eqRows_enc {X Y : Array V2} (hX : WfA X) (hY : WfA Y) {b : Bool}
     (h : Nat.beq (encR X) (encR Y) = b) : eqRows X Y = b := by
   rw [eqRows_eq hX hY, h]
 
-private theorem wfA_mem {X : Array V2} (h : WfA X) : ∀ x ∈ X, x.wf = true := by
-  intro x hx
-  obtain ⟨i, hi, rfl⟩ := Array.mem_iff_getElem.mp hx
-  exact Array.all_eq_true.mp h.2 i hi
-
-private theorem idRows_mul {X : Array V2} (hX : WfA X) : mulRows (idRows ()) X = X := by
-  have hW := wf_mulRows wf_idRows hX
-  apply eqRows_iff.mp
-  cases h : eqRows (mulRows (idRows ()) X) X
-  · exact absurd (by rw [rowsMatrix_mulRows, rowsMatrix_idRows, one_mul])
-      (rowsMatrix_ne_of_eqRows_false hW.1 hX.1 (wfA_mem hW) (wfA_mem hX) h)
-  · rfl
-
 private theorem pow2 {X : Array V2} (hX : WfA X) : powRows X 2 = mulRows X X := by
   change mulRows (mulRows (idRows ()) X) X = _
-  rw [idRows_mul hX]
+  rw [idRows_mulRows hX]
 
 private theorem invsOK_of (hK : Consts c rm one pad t0 t1 t2 t3 t4 t5 t6)
     {mats invs : Array (Array V2)} {ms is : List Nat} (hs : mats.size = invs.size)
@@ -522,7 +419,7 @@ theorem matFacts_sound (D : MatData) (_hA : seedA = String.ofList D.LA)
   obtain ⟨hcan, hmul⟩ := andB_true _hi
   obtain ⟨hmA, hmB⟩ := andB_true hmul
   have hlen : (localWords ()).length = 3 := rfl
-  rw [MatData.pows, strictB_eq] at _hp
+  rw [MatData.pows, J4NPV.vj_strictB_eq] at _hp
   obtain ⟨p1, _hp⟩ := andB_true _hp
   obtain ⟨p2, _hp⟩ := andB_true _hp
   obtain ⟨p3, _hp⟩ := andB_true _hp
@@ -531,7 +428,7 @@ theorem matFacts_sound (D : MatData) (_hA : seedA = String.ofList D.LA)
   have hAB : WfA (mulRows (rowsA ()) (rowsB ())) ∧
       encR (mulRows (rowsA ()) (rowsB ())) = mulJ D.c D.rm D.A D.B :=
     ⟨wf_mulRows hA.1 hB.1, by rw [enc_mulRows hK hA.1 hB.1, hA.2, hB.2]⟩
-  rw [MatData.conj, strictB_eq] at _hj
+  rw [MatData.conj, J4NPV.vj_strictB_eq] at _hj
   obtain ⟨j1, _hj⟩ := andB_true _hj
   obtain ⟨j2, _hj⟩ := andB_true _hj
   obtain ⟨j2a, j2b⟩ := andB_true j2

@@ -14,6 +14,8 @@ import CFSG.FeitThompson.Local.SelfCentralizingFrattiniPrimeCore
 import CFSG.FeitThompson.Local.FittingMonoNormal
 import CFSG.FeitThompson.Local.RankThreeNormalAbelianSelfCentralizing
 import CFSG.FeitThompson.Local.FrattiniQuotientPPowerElementaryAbelian
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Shared.Mathlib.GroupTheory.Index
 
 namespace CFSG.FeitThompson
 
@@ -97,7 +99,7 @@ theorem hasPLengthLeOne_of_quotient_of_pComplCore_eq_bot [Fact p.Prime] {F : Sub
     (IsPGroup.of_card (n := a + b) ?_) ?_
   · have hc := Subgroup.card_eq_card_quotient_mul_card_subgroup (F.subgroupOf T)
     rw [natCard_quotient_subgroupOf, hTdef, relIndex_comap_mk' F S,
-      natCard_subgroupOf_of_le hFT, ha, hb, ← pow_add] at hc
+      LocalAnalysis.UniquenessCase.PartTwo.card_subgroupOf_of_le hFT, ha, hb, ← pow_add] at hc
     exact hc
   · rw [hTdef, Subgroup.index_comap_of_surjective _ (QuotientGroup.mk'_surjective F)]
     exact hSidx

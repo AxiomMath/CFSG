@@ -2,6 +2,8 @@ module
 
 public import CFSG.Quasithin.MS93.S38EFF
 public import CFSG.Quasithin.MS93.S38EIrr
+import CFSG.Mathlib.GroupTheory.Index
+import CFSG.Shared.Mathlib.GroupTheory.Index_3
 
 public section
 
@@ -13,14 +15,6 @@ open scoped commutatorElement
 section General
 
 variable {Γ : Type*} [Group Γ]
-
-theorem relIndex_sup_of_le_normalizer {H K : Subgroup Γ}
-    (hH : H ≤ Subgroup.normalizer (K : Set Γ)) : K.relIndex (H ⊔ K) = K.relIndex H := by
-  set P := Subgroup.normalizer (K : Set Γ)
-  have hK : K ≤ P := Subgroup.le_normalizer
-  have : (K.subgroupOf P).Normal := Subgroup.normal_in_normalizer
-  rw [← Subgroup.relIndex_subgroupOf (sup_le hH hK), ← Subgroup.relIndex_subgroupOf hH,
-    Subgroup.subgroupOf_sup hH hK, Subgroup.relIndex_sup_right]
 
 end General
 
@@ -123,7 +117,7 @@ theorem endSetup_of (h : Hyp20 X) (hb : critDist X = 4) (hC : CentHyp X) (hN : S
     · rw [inf_comm, Subgroup.inf_relIndex_right]
       have h1 : (Qv X μ).relIndex ((XM X α').map (MulAut.conj g).toMonoidHom ⊔ Qv X μ) =
           (Qv X α).relIndex (XM X α') := by
-        rw [relIndex_sup_of_le_normalizer hFn, ← hgα, qv_smul,
+        rw [QuasithinUnique.C5.relIndex_sup_eq_of_le_normalizer hFn, ← hgα, qv_smul,
           Subgroup.relIndex_map_map_of_injective _ _ (MulAut.conj g).injective]
       rw [← h1]
       refine Subgroup.relIndex_le_of_le_right hVF ?_

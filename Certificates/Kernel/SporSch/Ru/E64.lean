@@ -24,6 +24,10 @@ public import CFSG.Sporadic.Schreier.RuTreeElt
 import CFSG.Certificates.Kernel.Misc.RuInvHash
 import CFSG.Certificates.Kernel.Spor.ClassOneH
 import CFSG.Certificates.Kernel.Spor.RawOrbGrp
+import CFSG.Init.Data.List.Basic
+import CFSG.Init.Prelude
+import CFSG.Mathlib.Data.List.Basic
+import CFSG.Certificates.Kernel.F2WordSound
 
 public section
 
@@ -35,11 +39,6 @@ open CFSG.KC.Enum CFSG.KS CFSG.KS.Raw CFSG.KC.RuE64 CertificateChecks.KernelSpor
 open CFSG.Quasithin.H13.Ch4.G2Ru CFSG.Sporadic.RuSchreier CFSG.Monster.B.Co2
   CFSG.Monster.B.Co2.Native CFSG.Certificates CFSG.Certificates.Native
 open CFSG.KLie.CT (bit popc sumN anyN)
-
-theorem bit_eq (X j : Nat) : bit X j = X.testBit j := by
-  have e : bit X j = Nat.beq ((X >>> j) &&& 1) 1 := rfl
-  rw [e, Nat.and_one_is_mod, Nat.testBit_eq_decide_div_mod_eq, Nat.shiftRight_eq_div_pow]
-  rcases Nat.mod_two_eq_zero_or_one (X / 2 ^ j) with h | h <;> rw [h] <;> rfl
 
 theorem popc_eq (w X : Nat) : popc w X = (List.range w).countP (X.testBit ·) := by
   induction w with
@@ -60,44 +59,12 @@ theorem sumN_eq (n : Nat) (f : Nat → Bool) :
     rw [ih, List.range_succ, List.countP_append, List.countP_singleton, Nat.add_comm]
     cases f n <;> rfl
 
-theorem anyN_eq (n : Nat) (f : Nat → Bool) : anyN n f = (List.range n).any f := by
-  induction n with
-  | zero => rfl
-  | succ n ih =>
-    change CFSG.KLie.CT.orB (f n) (anyN n f) = _
-    rw [ih, List.range_succ, List.any_append, List.any_cons, List.any_nil, Bool.or_false,
-      Bool.or_comm]
-    cases f n <;> rfl
-
 theorem allN_eq (n : Nat) (f : Nat → Bool) : allN n f = allLt n f := by
   apply Bool.eq_iff_iff.mpr
   rw [CFSG.KS.Raw.Orb.allN_iff, allLt_iff]
 
-theorem countP_range_congr {n : Nat} {f g : Nat → Bool} (h : ∀ i < n, f i = g i) :
-    (List.range n).countP f = (List.range n).countP g :=
-  List.countP_congr fun i hi => by rw [h i (List.mem_range.1 hi)]
-
-theorem any_range_congr {n : Nat} {f g : Nat → Bool} (h : ∀ i < n, f i = g i) :
-    (List.range n).any f = (List.range n).any g := by
-  apply Bool.eq_iff_iff.mpr
-  simp only [List.any_eq_true, List.mem_range]
-  exact ⟨fun ⟨i, hi, e⟩ => ⟨i, hi, (h i hi) ▸ e⟩, fun ⟨i, hi, e⟩ => ⟨i, hi, (h i hi).symm ▸ e⟩⟩
-
-theorem allLt_congr {n : Nat} {f g : Nat → Bool} (h : ∀ i < n, f i = g i) :
-    allLt n f = allLt n g := by
-  apply Bool.eq_iff_iff.mpr
-  rw [allLt_iff, allLt_iff]
-  exact ⟨fun hf i hi => (h i hi) ▸ hf i hi, fun hg i hi => (h i hi).symm ▸ hg i hi⟩
-
 theorem eqB_true {a b : Bool} (h : eqB a b = true) : a = b := by
   cases a <;> cases b <;> first | rfl | exact absurd h (by decide)
-
-theorem filterMap_ite {α β : Type} (p : α → Bool) (f : α → β) :
-    ∀ l : List α, l.filterMap (fun b => if p b = true then some (f b) else none) = (l.filter p).map f
-  | [] => rfl
-  | a :: l => by
-    rw [List.filterMap_cons, List.filter_cons, filterMap_ite p f l]
-    cases p a <;> rfl
 
 theorem flatMap_filterMap {α : Type} (k : Nat) (hk : 0 < k) (P : Nat → Nat → Bool)
     (F : Nat → Nat → α) : ∀ m : Nat,
@@ -110,7 +77,7 @@ theorem flatMap_filterMap {α : Type} (k : Nat) (hk : 0 < k) (P : Nat → Nat �
       show k * (m + 1) = k * m + k by ring, List.range_add, List.filter_append,
       List.map_append, List.flatMap_singleton]
     congr 1
-    rw [List.filter_map, List.map_map, filterMap_ite]
+    rw [List.filter_map, List.map_map, CFSG.filterMap_ite]
     have e1 : ∀ b ∈ List.range k, (k * m + b) / k = m ∧ (k * m + b) % k = b := by
       intro b hb
       have hb' := List.mem_range.1 hb
@@ -130,7 +97,7 @@ theorem flatMap_filterMap {α : Type} (k : Nat) (hk : 0 < k) (P : Nat → Nat �
 theorem eq_of_base {g h : Equiv.Perm (Fin 4060)} (hg : g ∈ ruS) (hh : h ∈ ruS)
     (h1 : g 1 = h 1) (h0 : g 0 = h 0) : g = h := by
   have hA := ruChainS4060_arrays
-  have hQ := (validSchreier_of_chainOK hA (by norm_num : 0 < 4) ruInv_check.1).1
+  have hQ := (validSchreier_of_chainOK hA (by norm_num : 0 < 4) Certificates.certificate2250.1).1
   rw [← ruChainS4060_sub] at hg hh
   have hd := (ruChainS4060.schreier_base_image_decoding hQ
     (fun i => g (ruChainS4060.base.get i))).2.1
@@ -162,7 +129,7 @@ theorem sizes2_of {β : Type} [Inhabited β] {sz : β → ℕ} {L : Array β} {a
 theorem lev_size : (ChainArrays.lev 4060 (ruField4060 4) (ruBaseArr 4060 ruS4060ChainBase) 0).pts.size
       = 2048 ∧
     (ChainArrays.lev 4060 (ruField4060 4) (ruBaseArr 4060 ruS4060ChainBase) 1).pts.size = 8 := by
-  have h := ruInv_check.2.1
+  have h := Certificates.certificate2250.2.1
   rw [rawOrbitSizes] at h
   rw [ChainArrays.lev, ChainArrays.lev]
   exact sizes2_of h
@@ -171,14 +138,14 @@ theorem gC_mem {c : Nat} (hc : c < 16384) : gC c ∈ ruS := by
   have hA := ruChainS4060_arrays
   rw [← ruChainS4060_sub]
   exact Subgroup.mul_mem _
-    (chain_levT_mem_original hA (by norm_num) ruInv_check.1 (by decide)
+    (chain_levT_mem_original hA (by norm_num) Certificates.certificate2250.1 (by decide)
       (by rw [lev_size.1]; omega))
-    (chain_levT_mem_original hA (by norm_num) ruInv_check.1 (by decide)
+    (chain_levT_mem_original hA (by norm_num) Certificates.certificate2250.1 (by decide)
       (by rw [lev_size.2]; omega))
 
 theorem rep_gC {c : Nat} (hc : c < 16384) :
     Rep 4060 (prod2A 4060 ruLevS (c / 8) (c % 8)) (gC c) :=
-  chain_rep_prod2A ruChainS4060_arrays ruInv_check.1 (by rw [ruChainS4060_baseCount])
+  chain_rep_prod2A ruChainS4060_arrays Certificates.certificate2250.1 (by rw [ruChainS4060_baseCount])
     (by rw [lev_size.1]; omega) (by rw [lev_size.2]; omega)
 
 theorem tr_pt {i k : Nat} (hi : i < 2) (hk : k < (ChainArrays.lev 4060 (ruField4060 4)
@@ -191,7 +158,7 @@ theorem tr_pt {i k : Nat} (hi : i < 2) (hk : k < (ChainArrays.lev 4060 (ruField4
     rw [← hsz]
     exact hk
   obtain ⟨g, hr, hp⟩ := hP k hk'
-  have hr' := (ruChainS4060_arrays.rep_levT (chainCheckFacts ruInv_check.1)
+  have hr' := (ruChainS4060_arrays.rep_levT (chainCheckFacts Certificates.certificate2250.1)
     (by rw [ruChainS4060_baseCount]; omega) hk)
   rw [Rep.unique hr' hr]
   exact hp x
@@ -214,24 +181,11 @@ theorem ev0 {c : Nat} (hc : c < 16384) : evK LR TR c 0 = (gC c 0 : ℕ) := ev_eq
 
 theorem fin_eq_iff {a b : Fin 4060} : a = b ↔ (a : ℕ) = b := Fin.ext_iff
 
-theorem beq_dec (a b : Nat) : Nat.beq a b = decide (a = b) := by
-  rw [Bool.eq_iff_iff, decide_eq_true_iff, Nat.beq_eq]
-
-theorem bAnd_eq' (a b : Bool) : bAnd(a, b) = (a && b) := by cases a <;> rfl
-
-theorem bNot_eq (c : Bool) : bIf(c, false, true) = !c := by cases c <;> rfl
-
-theorem blt_dec (a b : Nat) : Nat.blt a b = decide (a < b) := by
-  rw [Bool.eq_iff_iff, decide_eq_true_iff, Nat.blt_eq]
-
-theorem ble_dec (a b : Nat) : Nat.ble a b = decide (a ≤ b) := by
-  rw [Bool.eq_iff_iff, decide_eq_true_iff, Nat.ble_eq]
-
 theorem invK_form (a1 a0 b1 b0 : Nat) :
     bAnd(Nat.beq b1 1, bAnd(Nat.beq b0 0, bIf(bAnd(Nat.beq a1 1, Nat.beq a0 0), false, true))) =
       true ↔ ((b1 = 1 ∧ b0 = 0) ∧ ¬(a1 = 1 ∧ a0 = 0)) := by
   by_cases h1 : b1 = 1 <;> by_cases h0 : b0 = 0 <;> by_cases g1 : a1 = 1 <;>
-    by_cases g0 : a0 = 0 <;> simp [beq_dec, h1, h0, g1, g0]
+    by_cases g0 : a0 = 0 <;> simp [CFSG.KS.Raw.Orb.beq_dec, h1, h0, g1, g0]
 
 theorem invol_eq {c : Nat} (hc : c < 16384) :
     ruIsInvolA (prod2A 4060 ruLevS (c / 8) (c % 8)) = invK LR TR c := by
@@ -296,7 +250,7 @@ theorem com_eq {i j : Nat} (hi : i < 687) (hj : j < 687) :
   unfold comK
   rw [ev1 (cd_lt hj), ev0 (cd_lt hj), ev1 (cd_lt hi), ev0 (cd_lt hi), ev_eq (cd_lt hi),
     ev_eq (cd_lt hi), ev_eq (cd_lt hj), ev_eq (cd_lt hj)]
-  simp only [bAnd_eq', beq_dec, Bool.and_eq_true, decide_eq_true_iff, ← fin_eq_iff]
+  simp only [Orb.bAnd_eq, CFSG.KS.Raw.Orb.beq_dec, Bool.and_eq_true, decide_eq_true_iff, ← fin_eq_iff]
   constructor
   · intro h
     exact ⟨by rw [← Equiv.Perm.mul_apply, h, Equiv.Perm.mul_apply],
@@ -309,7 +263,7 @@ theorem com_eq {i j : Nat} (hi : i < 687) (hj : j < 687) :
 theorem ap_of_rep {T : Nat} {g : Equiv.Perm (Fin 4060)} (h : Rep 4060 (unpack 4060 12 T) g)
     {i : Nat} (hi : i < 4060) : ap T i = (g ⟨i, hi⟩ : ℕ) := by
   have a := h.apply hi
-  rw [CFSG.KS.Raw.Orb.unpack_get hi] at a
+  rw [SporSch.unpack_getT hi] at a
   exact a
 
 theorem conj_ap {s t y : Nat} {x : Fin 4060} {σ τ : Equiv.Perm (Fin 4060)}
@@ -376,7 +330,7 @@ theorem inW_eq {r j : Nat} (hr : r < 4) (hj : j < 687) : (g2InWM[r]!)[j]! = bit 
   have hw := eqB_true (CFSG.KS.Raw.Orb.allN_iff.1 (w_rows hr) j hj)
   rw [hw, g2InWM_get hr (by rw [g2Inv_size]; exact hj)]
   unfold inWK
-  rw [anyN_eq]
+  rw [CFSG.KC.BfsPin.anyN_eq]
   have hsz : (g2WrArr[r]!).size = 64 := by
     rw [g2WrArr, getElem!_pos _ r (by simpa using hr), Array.getElem_ofFn]
     simp [g2WArr]
@@ -419,9 +373,9 @@ theorem cn_eq {i j : Nat} (hi : i < 687) (hj : j < 687) :
     g2Cn i j = popc 687 (Nat.land (R i) (R j)) := by
   unfold g2Cn
   rw [g2Inv_size, popc_eq]
-  apply countP_range_congr
+  apply CFSG.countP_range_congr
   intro k hk
-  rw [com_bit hi hk, com_bit hj hk, bit_eq, bit_eq]
+  rw [com_bit hi hk, com_bit hj hk, CFSG.KC.F2W.bit_eq, CFSG.KC.F2W.bit_eq]
   exact (Nat.testBit_and _ _ _).symm
 
 theorem keep_bit {i j : Nat} (hi : i < 687) (hj : j < 687) : (g2KeepM[i]!)[j]! = bit (K i) j := by
@@ -429,7 +383,7 @@ theorem keep_bit {i j : Nat} (hi : i < 687) (hj : j < 687) : (g2KeepM[i]!)[j]! =
     g2KeepM_get (by rw [g2Inv_size]; exact hi) (by rw [g2Inv_size]; exact hj), com_bit hi hj,
     cn_eq hi hj]
   unfold keepK
-  rw [beq_dec, bNot_eq, ble_dec, bAnd_eq', bAnd_eq']
+  rw [CFSG.KS.Raw.Orb.beq_dec, CFSG.KC.TitsDSound.bNotD, CFSG.ble_dec, Orb.bAnd_eq, Orb.bAnd_eq]
   by_cases hij : i = j
   · simp [hij]
   · simp [hij, Bool.and_assoc]
@@ -437,48 +391,48 @@ theorem keep_bit {i j : Nat} (hi : i < 687) (hj : j < 687) : (g2KeepM[i]!)[j]! =
 theorem deg_eq {i : Nat} (hi : i < 687) : g2DegA[i]! = deg i := by
   rw [g2DegA_get (by rw [g2Inv_size]; exact hi), g2Inv_size,
     Nat.eq_of_beq_eq_true (CFSG.KS.Raw.Orb.allN_iff.1 degC i hi), popc_eq]
-  apply countP_range_congr
+  apply CFSG.countP_range_congr
   intro j hj
-  rw [keep_bit hi hj, bit_eq]
+  rw [keep_bit hi hj, CFSG.KC.F2W.bit_eq]
 
 theorem multi_eq {i : Nat} (hi : i < 687) : g2Multi i = multiK W i := by
   unfold g2Multi multiK
   rw [sumN_eq]
   have e : (List.range 4).countP (fun r => (g2InWM[r]!)[i]!) =
       (List.range 4).countP (fun r => bit (W r) i) :=
-    countP_range_congr fun r hr => inW_eq hr hi
-  rw [e, ble_dec]
+    CFSG.countP_range_congr fun r hr => inW_eq hr hi
+  rw [e, CFSG.ble_dec]
 
 theorem local_eq {i : Nat} (hi : i < 687) : g2E64Local i = localK 687 K deg W i := by
   unfold g2E64Local localK
-  rw [deg_eq hi, multi_eq hi, anyN_eq, g2Inv_size]
+  rw [deg_eq hi, multi_eq hi, CFSG.KC.BfsPin.anyN_eq, g2Inv_size]
   have e : (List.range 4).any (fun r => (g2InWM[r]!)[i]! && allLt 687 fun j =>
       !(g2KeepM[i]!)[j]! || decide (g2DegA[j]! < 62) || (g2InWM[r]!)[j]!) =
       (List.range 4).any (fun r => bAnd(bit (W r) i, allN 687 fun j =>
         bIf(bit (K i) j, bIf(Nat.blt (deg j) 62, true, bit (W r) j), true))) := by
-    apply any_range_congr
+    apply KernelS63.P4237.any_congr'
     intro r hr
     rw [inW_eq hr hi, allN_eq]
     have e2 : allLt 687 (fun j => !(g2KeepM[i]!)[j]! || decide (g2DegA[j]! < 62) ||
         (g2InWM[r]!)[j]!) = allLt 687 (fun j => bIf(bit (K i) j, bIf(Nat.blt (deg j) 62, true,
           bit (W r) j), true)) := by
-      apply allLt_congr
+      apply KernelSpor.SuzFb.allLt_congr'
       intro j hj
-      rw [keep_bit hi hj, deg_eq hj, inW_eq hr hj, blt_dec]
+      rw [keep_bit hi hj, deg_eq hj, inW_eq hr hj, CFSG.KS.Raw.Orb.blt_dec]
       cases decide (deg j < 62) <;> cases bit (K i) j <;> rfl
     rw [e2]
     cases bit (W r) i <;> rfl
-  rw [e, blt_dec]
+  rw [e, CFSG.KS.Raw.Orb.blt_dec]
   cases decide (deg i < 62) <;> cases multiK W i <;> rfl
 
 theorem check_eq : g2E64Check = e64K 687 K deg W := by
   unfold g2E64Check e64K
   rw [g2Inv_size, allN_eq, sumN_eq]
   have e1 : allLt 687 g2E64Local = allLt 687 (localK 687 K deg W) :=
-    allLt_congr fun i hi => local_eq hi
+    KernelSpor.SuzFb.allLt_congr' fun i hi => local_eq hi
   have e2 : (List.range 687).countP g2Multi = (List.range 687).countP (multiK W) :=
-    countP_range_congr fun i hi => multi_eq hi
-  rw [e1, e2, ble_dec, bAnd_eq']
+    CFSG.countP_range_congr fun i hi => multi_eq hi
+  rw [e1, e2, CFSG.ble_dec, Orb.bAnd_eq]
 
 theorem e64Check : g2E64Check = true := by
   rw [check_eq]

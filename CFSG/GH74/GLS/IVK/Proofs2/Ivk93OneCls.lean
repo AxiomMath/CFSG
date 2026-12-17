@@ -28,8 +28,6 @@ public import CFSG.GH74.GLS.IVK.L2.Lemma13fc
 public import CFSG.GH74.GLS.IVK.L2.Lemma14f
 public import CFSG.GH74.GLS.IVK.L2.Lemma19b
 public import CFSG.GH74.GLS.IVK.Prod.Lemma31
-public import CFSG.GH74.GLS.IVK.Proofs
-public import CFSG.GH74.GLS.IVK.Statements
 public import CFSG.GroupTheory.PCore.PrimeSetCore
 public import CFSG.LocalAnalysis.Asc75.Conj
 public import CFSG.LocalAnalysis.ComponentClassification.AschbacherTightEmbeddingPartOne
@@ -56,13 +54,29 @@ public import CFSG.LocalAnalysis.SectionRank.KGroupSectionClosure
 public import CFSG.LocalAnalysis.ShultStronglyClosedTI.HullNativeRecognition
 public import CFSG.LocalAnalysis.ShultStronglyClosedTI.MinimalLocalFailureUnitaryHullsFrame
 public import CFSG.LocalAnalysis.ShultStronglyClosedTI.UnitaryRootAutomorphism
-public import CFSG.LocalAnalysis.SignalizerFunctor
 public import CFSG.RankThree.GroupTheory.SteinbergBYSectionNineResidual
 public import CFSG.RankThree.GroupTheory.SteinbergCEPrimeDimScalarCentralizer
 public import CFSG.RankThree.LocalRank.SelectorCases
 public import CFSG.RankThree.PartOne.Assembly
 public import CFSG.RankThree.PartOne.S9.MinTwoAction.QuotientRep
 public import CFSG.Walter.W67.Section5.Lemma57
+import CFSG.Mathlib.GroupTheory.IsPerfect
+public import CFSG.GH74.GLS.IVK.Statements.Sec11
+public import CFSG.LocalAnalysis.SignalizerFunctor.AxiomaticZJCharacteristic
+public import CFSG.LocalAnalysis.SignalizerFunctor.CoprimeElementaryProjectiveRank
+public import CFSG.LocalAnalysis.SignalizerFunctor.ElementaryAutomorphismEnd
+public import CFSG.LocalAnalysis.SignalizerFunctor.FrattiniQuotientActions
+public import CFSG.LocalAnalysis.SignalizerFunctor.LinearPrimeExtension
+public import CFSG.LocalAnalysis.SignalizerFunctor.LinearScalarExtension
+public import CFSG.LocalAnalysis.SignalizerFunctor.MinimalIncomplete
+public import CFSG.LocalAnalysis.SignalizerFunctor.PGroupFrattini
+public import CFSG.LocalAnalysis.SignalizerFunctor.RankTransport
+public import CFSG.LocalAnalysis.SignalizerFunctor.SignalizerNormalizerFactorizationComplete
+public import CFSG.LocalAnalysis.SignalizerFunctor.SolvableConjugatePairCore
+public import CFSG.LocalAnalysis.SignalizerFunctor.SurjectiveSylowLifting
+public import CFSG.LocalAnalysis.SignalizerFunctor.TwoQuadraticEigenvectorSpan
+import CFSG.Shared.FeitThompson.OddOrderTheorem_2
+import CFSG.Shared.Mathlib.GroupTheory.IsPerfect
 
 public section
 
@@ -83,7 +97,7 @@ theorem card_le_of_surj_of_odd_kernel {P K R : Type} [Group P] [Finite P] [Group
     rintro _ ⟨x, hx, rfl⟩
     exact (hρ x hx).of_dvd_nat (orderOf_map_dvd π x)
   have hZle : Z ≤ pPrimeCore 2 K :=
-    GroupTheory.le_pPrimeCore_of_normal hZn
+    LocalAnalysis.ComponentInitial.le_pPrimeCore hZn
       (Nat.coprime_two_left.2 (odd_card_of_forall_odd Z hZodd))
   let ψ : P →* K ⧸ Z := (QuotientGroup.mk' Z).comp π
   have hψ : Function.Surjective ψ := (QuotientGroup.mk'_surjective Z).comp hπ
@@ -123,10 +137,6 @@ theorem perfect_le_oPrimePResidual (Q : Type) [Group Q] [Finite Q] {K : Subgroup
     _ ≤ (oResidual 2 ↥(oPrimeResidual 2 Q)).map (oPrimeResidual 2 Q).subtype :=
         Subgroup.map_mono h1
 
-theorem perfect_le_LC {G : Type} [Group G] [Finite G] (z : G) (hI : PerfInner z) {P : Subgroup G}
-    (hP : P ≤ Cen z) (hperf : Group.IsPerfect ↥P) : P ≤ LC z :=
-  perfect_le_LC_of z hI hP hperf
-
 theorem card_perfect_le_of_one_class {G : Type} [Group G] [Finite G] {z : G} (hI : PerfInner z)
     (hz2 : orderOf z = 2)
     (hone : ∀ u v : G, orderOf u = 2 → orderOf v = 2 → IsConj u v)
@@ -137,7 +147,7 @@ theorem card_perfect_le_of_one_class {G : Type} [Group G] [Finite G] {z : G} (hI
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   have hodd : ∀ w ∈ (mkH H).ker, Odd (orderOf w) := by
     intro w hw
-    exact odd_orderOf_of_mem_pPrimeCore ((QuotientGroup.eq_one_iff w).1 hw)
+    exact Ivk93M12.odd_orderOf_of_mem_pPrimeCore' ((QuotientGroup.eq_one_iff w).1 hw)
   obtain ⟨yt, hyt2, hyty⟩ := exists_involution_lift (mkH H) hodd hy
     (by rw [MonoidHom.range_eq_top_of_surjective _ (QuotientGroup.mk'_surjective _)]; trivial)
   have huH : (yt : G) ∈ H := yt.2
@@ -176,7 +186,7 @@ theorem card_perfect_le_of_one_class {G : Type} [Group G] [Finite G] {z : G} (hI
   have hQle : P.map κA ≤ Cen z := by
     rintro _ ⟨a, -, rfl⟩
     exact hκCen a
-  have hQL : P.map κA ≤ LC z := perfect_le_LC z hI hQle hQperf
+  have hQL : P.map κA ≤ LC z := Stage2.Local.perfect_le_LC_of z hI hQle hQperf
   let κ₁ : ↥A →* ↥(Cen z) := κA.codRestrict (Cen z) hκCen
   let ρ : ↥P →* CentralizerBar z := ((toBar z).comp κ₁).comp P.subtype
   let π : ↥P →* ↥K := (f.comp P.subtype).codRestrict K (fun p => by
@@ -192,7 +202,7 @@ theorem card_perfect_le_of_one_class {G : Type} [Group G] [Finite G] {z : G} (hI
     intro x hx
     have h1 : toBar z (κ₁ (P.subtype x)) = 1 := MonoidHom.mem_ker.1 hx
     have h2 : κ₁ (P.subtype x) ∈ pPrimeCore 2 ↥(Cen z) := (QuotientGroup.eq_one_iff _).1 h1
-    have h3 := odd_orderOf_of_mem_pPrimeCore h2
+    have h3 := Ivk93M12.odd_orderOf_of_mem_pPrimeCore' h2
     have h4 : orderOf (κ₁ (P.subtype x)) = orderOf x := by
       rw [orderOf_injective κ₁ hκ₁inj, orderOf_injective P.subtype (Subgroup.subtype_injective P)]
     rwa [h4] at h3
@@ -224,7 +234,7 @@ theorem quasisimple_image_bounds {Q X : Type} [Group Q] [Finite Q] [Group X]
   ·
     set N : Subgroup ↥ψ.range := pPrimeCore 2 ↥ψ.range with hN
     have hNodd : Odd (Nat.card ↥N) :=
-      odd_card_of_forall_odd N (fun y hy => odd_orderOf_of_mem_pPrimeCore hy)
+      odd_card_of_forall_odd N (fun y hy => Ivk93M12.odd_orderOf_of_mem_pPrimeCore' hy)
     have hNn : (N.comap ψ.rangeRestrict).Normal := Subgroup.Normal.comap inferInstance _
     rcases LocalCores.quasisimple_normal_subgroups hQ hNn with htop | hcen
     · exfalso
@@ -235,7 +245,7 @@ theorem quasisimple_image_bounds {Q X : Type} [Group Q] [Finite Q] [Group X]
         exact this
       have hodd : Odd (Nat.card ↥ψ.range) := by
         have h1 := odd_card_of_forall_odd (⊤ : Subgroup ↥ψ.range)
-          (fun r _ => odd_orderOf_of_mem_pPrimeCore (hall r))
+          (fun r _ => Ivk93M12.odd_orderOf_of_mem_pPrimeCore' (hall r))
         rwa [Subgroup.card_top] at h1
       have hsolv : Group.IsSolvable ↥ψ.range := CFSG.FeitThompson.isSolvable_of_odd_natCard _ hodd
       have : Group.IsPerfect ↥ψ.range :=
@@ -269,20 +279,6 @@ open scoped MatrixGroups commutatorElement
 variable {G : Type} [Group G] [Finite G] {z : G} {S : Subgroup G} {q : ℕ}
   {L₁ L₂ : Subgroup (CentralizerBar z)}
 
-theorem isPerfect_of_simple_noncomm {K : Type*} [Group K] [IsSimpleGroup K]
-    (hK : ∃ x y : K, x * y ≠ y * x) : Group.IsPerfect K := by
-  rw [Group.isPerfect_def]
-  rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal (commutator K) with h | h
-  · exfalso
-    obtain ⟨x, y, hxy⟩ := hK
-    apply hxy
-    have hmem : ⁅x, y⁆ ∈ commutator K := by
-      rw [commutator_eq_closure]
-      exact Subgroup.subset_closure (commutator_mem_commutatorSet x y)
-    rw [h, Subgroup.mem_bot] at hmem
-    exact commutatorElement_eq_one_iff_mul_comm.mp hmem
-  · exact h
-
 theorem false_of_big_simple_centralizer (hp : Stage1Pair G z S q L₁ L₂) (hz2 : orderOf z = 2)
     (hone : ∀ u v : G, orderOf u = 2 → orderOf v = 2 → IsConj u v)
     {H : Subgroup G} {y : HBar H} (hy : orderOf y = 2) {K : Subgroup (HBar H)}
@@ -291,14 +287,14 @@ theorem false_of_big_simple_centralizer (hp : Stage1Pair G z S q L₁ L₂) (hz2
     (hbig : (q * (q ^ 2 - 1)) ^ 2 < 2 * Nat.card ↥K) : False := by
   classical
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have hperf : Group.IsPerfect ↥K := isPerfect_of_simple_noncomm hKn
+  have hperf : Group.IsPerfect ↥K := Sporadic.Fi24I301Cover.isPerfect_of_isSimpleGroup hKn
   have hcore : pPrimeCore 2 ↥K = ⊥ := by
     rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal (pPrimeCore 2 ↥K) with h | h
     · exact h
     · exfalso
       have hodd : Odd (Nat.card ↥K) := by
         have h1 := odd_card_of_forall_odd (⊤ : Subgroup ↥K)
-          (fun r _ => odd_orderOf_of_mem_pPrimeCore (h ▸ Subgroup.mem_top r))
+          (fun r _ => Ivk93M12.odd_orderOf_of_mem_pPrimeCore' (h ▸ Subgroup.mem_top r))
         rwa [Subgroup.card_top] at h1
       have hsolv : Group.IsSolvable ↥K := CFSG.FeitThompson.isSolvable_of_odd_natCard _ hodd
       have : Nontrivial ↥K := by
@@ -326,7 +322,7 @@ theorem false_of_sl2_centralizer (hp : Stage1Pair G z S q L₁ L₂) (hz2 : orde
   have hEodd : Odd (Nat.card E) := by
     rw [hE]
     exact (Nat.odd_iff.2 (by omega : q % 2 = 1)).pow
-  have hchar : ringChar E ≠ 2 := CFSG.ABGLocalTools.ringChar_ne_two_of_odd_card hEodd
+  have hchar : ringChar E ≠ 2 := RankTwoOddLie.ringChar_ne_two_of_odd hEodd
   have hQ : CFSG.IsQuasisimple SL(2, E) := GHInv.isQuasisimple_sl2 hE4
   have hZ : Nat.card ↥(center SL(2, E)) = 2 := CFSG.LieType.SteinbergBR.card_center_SL2_eq_two hchar
   obtain ⟨hbound, -⟩ := quasisimple_image_bounds hQ hZ ψ hψ

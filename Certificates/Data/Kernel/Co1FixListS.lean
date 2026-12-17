@@ -1,21 +1,13 @@
 module
 
 public import Certificates.Data.Kernel.Co1FixList
+import CFSG.Init.Prelude
 
 public section
 
 namespace CFSG.KC.Co1Fix
 
 open CFSG.KC.Co1F2 CFSG.KC.M1F2 CFSG.KLie.CT CFSG.KC.Loop
-
-theorem strictN_eq (y : Nat) (k : Nat → Nat) : strictN y k = k y := by
-  cases y <;> rfl
-
-theorem fget_zero (i w : Nat) : fget 0 i w = 0 := by
-  unfold fget
-  show (0 >>> (i * w)) &&& maskN w = 0
-  rw [Nat.zero_shiftRight]
-  exact Nat.zero_and _
 
 theorem bit_zero (j : Nat) : bit 0 j = false := by
   unfold bit
@@ -60,13 +52,13 @@ theorem qCountK_zero (d : Nat) (F : List Nat) (acc : Nat) : qCountK d 0 F acc = 
   | cons f F ih =>
     show strictN (qCountK d 0 F acc)
       (fun a => strictN (qCountK d 0 F (Nat.xor acc f)) fun b => Nat.add a b) = 0
-    rw [strictN_eq, strictN_eq, ih, ih]
+    rw [KS.Ord.strictN_eqO, KS.Ord.strictN_eqO, ih, ih]
 
 theorem qCountK_consS (d Qt f : Nat) (G : List Nat) (acc : Nat) :
     qCountK d Qt (f :: G) acc = Nat.add (qCountK d Qt G acc) (qCountK d Qt G (Nat.xor acc f)) := by
   show strictN (qCountK d Qt G acc)
     (fun a => strictN (qCountK d Qt G (Nat.xor acc f)) fun b => Nat.add a b) = _
-  rw [strictN_eq, strictN_eq]
+  rw [KS.Ord.strictN_eqO, KS.Ord.strictN_eqO]
 
 theorem qCountK_split2 (d Qt : Nat) (acc : Nat) : ∀ (F : List Nat), 2 ≤ F.length →
     qCountK d Qt F acc =
@@ -84,10 +76,6 @@ theorem qCountK_split2 (d Qt : Nat) (acc : Nat) : ∀ (F : List Nat), 2 ≤ F.le
 @[expose] noncomputable def fixP (TB : Nat) (W : List Nat) (y : Nat) : Bool :=
   !(vmF 24 TB y == y) || W.contains y
 
-theorem andT {a b : Bool} (ha : a = true) (hb : b = true) : (a && b) = true := by
-  rw [ha, hb]
-  rfl
-
 theorem all_spanK_cons (P : Nat → Bool) (f : Nat) (G : List Nat) (a : Nat) :
     (spanK (f :: G) a).all P = ((spanK G a).all P && (spanK G (a ^^^ f)).all P) := by
   rw [spanK, List.all_append]
@@ -102,7 +90,7 @@ theorem fixListK_split {TA TB : Nat} {W : List Nat} :
   | f1 :: f2 :: G, _, h0, h1, h2, h3, h4 => by
     show (fixHead TA TB W && (spanK (f1 :: f2 :: G) 0).all (fixP TB W)) = true
     rw [all_spanK_cons, all_spanK_cons, all_spanK_cons, h0]
-    exact andT rfl (andT (andT h1 h2) (andT h3 h4))
+    exact cen_and rfl (cen_and (cen_and h1 h2) (cen_and h3 h4))
 
 end CFSG.KC.Co1Fix
 

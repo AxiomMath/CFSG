@@ -422,7 +422,7 @@ theorem tau_eq : ∀ k < 16, zprod gg 21 (fun d => (taus.getD k []).getD d 0) = 
 
 theorem z₁_eq_one {k : ℕ} (hk : k < 16) : z₁ k = 1 := by
   rw [← gg_rel hk, ← tau_eq k hk]
-  refine (zprod_eq_single (by omega) ?_ fun d hd hdk => ?_).symm
+  refine (CFSG.Certificates.LabZ.zprod_eq_single (by omega) ?_ fun d hd hdk => ?_).symm
   · rcases tau_shape k hk k (by omega) with h | h
     · simp only [h, ↓reduceIte]
     · omega

@@ -9,20 +9,6 @@ namespace CFSG.Semidihedral
 
 open CFSG.Open
 
-theorem conjugate_orderOf_eq {G : Type*} [Group G] {x y : G}
-    (h : IsConj x y) : orderOf x = orderOf y := by
-  apply orderOf_eq_orderOf_iff.mpr
-  intro k
-  constructor
-  · intro hx
-    have hc := h.pow k
-    rw [hx, isConj_one_right] at hc
-    exact hc
-  · intro hy
-    have hc := h.symm.pow k
-    rw [hy, isConj_one_right] at hc
-    exact hc
-
 theorem modulus_ge_eight (n : ℕ) (hn : 4 ≤ n) : 8 ≤ modulus n := by
   have he : n - 1 = (n - 4) + 3 := by omega
   have hp : 0 < 2 ^ (n - 4) := pow_pos (by decide) _

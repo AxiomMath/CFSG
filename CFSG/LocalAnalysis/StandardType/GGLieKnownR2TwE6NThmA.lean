@@ -16,16 +16,8 @@ private theorem teNThmA_cartan_mul_alpha_rat (l : Fin (Tag.rank .F4)) :
       if l = twE6Last then 1 else 0 := by
   fin_cases l <;> decide +kernel
 
-private theorem teNThmA_level_le_two :
-    ∀ v ∈ rootFinset Tag.F4, v twE6Last ≤ 2 := by decide +kernel
-
 private theorem teNThmA_level_pos_of_positive :
     ∀ v ∈ rootFinset Tag.F4, 0 < (∑ i, v i) → 0 ≤ v twE6Last := by decide +kernel
-
-private theorem teNThmA_alpha_level : twE6Alpha twE6Last = 2 := by decide +kernel
-
-private theorem teNThmA_alpha_isRoot : IsRoot .F4 twE6Alpha :=
-  mem_rootFinset.1 (by decide +kernel)
 
 private theorem teNThmA_linDep_minors :
     ∀ v ∈ rootFinset Tag.F4, ∀ w ∈ rootFinset Tag.F4,
@@ -61,37 +53,6 @@ private theorem teNThmA_linIndepPair_of_ne_neg {v w : Fin (Tag.rank .F4) → ℤ
   · exact h1 h
   · exact h2 h
 
-private theorem teNThmA_form_alpha_eq
-    (v : Fin (Tag.rank .F4) → ℤ) :
-    form (CFSG.LieType.Chevalley.isFiniteType_cartan .F4) (toRat v) (toRat twE6Alpha) =
-      symmetrizer (CFSG.LieType.Chevalley.isFiniteType_cartan .F4) twE6Last *
-        (v twE6Last : ℚ) := by
-  have hsingle : ∀ l : Fin (Tag.rank .F4),
-      form (CFSG.LieType.Chevalley.isFiniteType_cartan .F4) (toRat twE6Alpha) (Pi.single l 1) =
-        symmetrizer (CFSG.LieType.Chevalley.isFiniteType_cartan .F4) l *
-          (if l = twE6Last then 1 else 0) := by
-    intro l
-    rw [form_single_right]
-    congr 1
-    simp only [toRat_apply]
-    exact teNThmA_cartan_mul_alpha_rat l
-  calc form (CFSG.LieType.Chevalley.isFiniteType_cartan .F4) (toRat v) (toRat twE6Alpha)
-      = form (CFSG.LieType.Chevalley.isFiniteType_cartan .F4) (toRat twE6Alpha) (toRat v) :=
-        form_comm _ _ _
-    _ = ∑ l, (toRat v) l * form (CFSG.LieType.Chevalley.isFiniteType_cartan .F4)
-          (toRat twE6Alpha) (Pi.single l 1) := form_eq_sum _ _ _
-    _ = ∑ l, (v l : ℚ) * (symmetrizer (CFSG.LieType.Chevalley.isFiniteType_cartan .F4) l *
-          (if l = twE6Last then 1 else 0)) := by
-        refine Finset.sum_congr rfl fun l _ => ?_
-        rw [hsingle l]
-        simp only [toRat_apply]
-    _ = symmetrizer (CFSG.LieType.Chevalley.isFiniteType_cartan .F4) twE6Last *
-          (v twE6Last : ℚ) := by
-        rw [Finset.sum_eq_single twE6Last]
-        · simp [mul_comm]
-        · intro l _ hl; simp [hl]
-        · intro h; exact absurd (Finset.mem_univ twE6Last) h
-
 private theorem teNThmA_weylAction_last_eq_of_fix_alpha
     {k : Type} [Field k] (θ : k →+* k)
     (w : twE6W k θ)
@@ -105,8 +66,8 @@ private theorem teNThmA_weylAction_last_eq_of_fix_alpha
   have hform :=
     form_weylAction (CFSG.LieType.Chevalley.isFiniteType_cartan .F4) w γ twE6Alpha
   rw [hw'] at hform
-  rw [teNThmA_form_alpha_eq (weylAction (CFSG.LieType.Chevalley.isFiniteType_cartan .F4) w γ),
-    teNThmA_form_alpha_eq γ] at hform
+  rw [form_toRat_twE6Alpha (weylAction (CFSG.LieType.Chevalley.isFiniteType_cartan .F4) w γ),
+    form_toRat_twE6Alpha γ] at hform
   have hd : symmetrizer (CFSG.LieType.Chevalley.isFiniteType_cartan .F4) twE6Last ≠ 0 :=
     ne_of_gt (symmetrizer_pos _ _)
   exact Int.cast_injective (mul_left_cancel₀ hd hform)
@@ -230,7 +191,7 @@ private theorem teNThmA_weylAction_fix_alpha_of_conj
     (hx : b₁ * twE6N θ hθ w * b₂ ∈ twE6NA θ) :
     weylAction (twistedDatum k θ).isFiniteType w twE6Alpha = twE6Alpha := by
   have hαmem : twE6Alpha ∈ (twistedDatum k θ).roots := by
-    rw [twistedDatum_roots]; exact teNThmA_alpha_isRoot
+    rw [twistedDatum_roots]; exact twE6Alpha_isRoot
   have hRAne : twE6RA θ ≠ ⊥ := (twistedDatum_steinbergExtras θ hθ).ne_bot twE6Alpha hαmem
   have hYVa : twE6Cj b₂ (twE6RA θ) ≤ twE6Va θ := twE6_conj_alpha_le_Va θ hθ hb₂
   have hYV : twE6Cj b₂ (twE6RA θ) ⊓ twE6V θ = ⊥ := twE6_conj_alpha_inf_V θ hθ hb₂
@@ -283,26 +244,26 @@ private theorem teNThmA_rootGroup_le_normalizer_alpha
   · exact mul_mem (mul_mem hx hy) (inv_mem hx)
   · have hγroot : IsRoot .F4 γ := isRoot_of_mem_twistedDatum_roots θ hγ
     have hαmem : twE6Alpha ∈ (twistedDatum k θ).roots := by
-      rw [twistedDatum_roots]; exact teNThmA_alpha_isRoot
+      rw [twistedDatum_roots]; exact twE6Alpha_isRoot
     have hne_neg : γ ≠ -twE6Alpha := by
       intro h
       have hlast : γ twE6Last = -twE6Alpha twE6Last := by rw [h]; rfl
-      have := teNThmA_alpha_level
+      have := teRad_alpha_level
       omega
     have hlin : LinIndepPair γ twE6Alpha :=
       teNThmA_linIndepPair_of_ne_neg (mem_rootFinset.2 hγroot)
-        (mem_rootFinset.2 teNThmA_alpha_isRoot) hne hne_neg
+        (mem_rootFinset.2 twE6Alpha_isRoot) hne hne_neg
     have hcu := commutator_mem_iSup_twistedRootGroup hlin hx hy
     have hempty : openCone {β : Fin (Tag.rank .F4) → ℤ | IsRoot .F4 β} γ twE6Alpha = ∅ := by
       rw [Set.eq_empty_iff_forall_notMem]
       intro ε hε
       obtain ⟨hεroot, a, b, ha, hb, rfl⟩ := hε
-      have hle := teNThmA_level_le_two (a • γ + b • twE6Alpha) (mem_rootFinset.2 hεroot)
+      have hle := teRad_f4_level_le_two (a • γ + b • twE6Alpha) (mem_rootFinset.2 hεroot)
       have hlev : (a • γ + b • twE6Alpha) twE6Last =
           (a : ℤ) * γ twE6Last + (b : ℤ) * twE6Alpha twE6Last := by
         simp only [Pi.add_apply, Pi.smul_apply]
         rw [nsmul_eq_mul, nsmul_eq_mul]
-      rw [hlev, teNThmA_alpha_level] at hle
+      rw [hlev, teRad_alpha_level] at hle
       have ha1 : (1 : ℤ) ≤ (a : ℤ) := by exact_mod_cast ha
       have hb1 : (1 : ℤ) ≤ (b : ℤ) := by exact_mod_cast hb
       nlinarith

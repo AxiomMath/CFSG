@@ -10,7 +10,6 @@ public import CFSG.LocalAnalysis.SectionRank.QTK.Insp443.PermKit
 public import Certificates.Data.CFSGNative.Insp443.PermTests
 public import CFSG.Certificates.Kernel.Spor.PrimSound
 public import CFSG.Certificates.Kernel.Spor.RawCard
-public import CFSG.Foundations
 public import CFSG.GroupTheory.Fitting.CharacteristicP
 public import CFSG.LocalAnalysis.ComponentClassification.CatalogueKProper
 public import CFSG.LocalAnalysis.ComponentClassification.DisjointSolvableKernels
@@ -25,17 +24,14 @@ public import CFSG.LocalAnalysis.SectionRank.LargeRee.SuzukiData
 public import CFSG.LocalAnalysis.SectionRank.OddCover.CatalogOdd
 public import CFSG.LocalAnalysis.SectionRank.QTK.Insp443.Hyp
 public import CFSG.LocalAnalysis.SectionRank.SectionAssemblyBase
-public import CFSG.LocalAnalysis.SectionRank.Sporadic.J4LocalBase
 public import CFSG.LocalAnalysis.SectionRank.Sporadic.MathieuLocalBase
 public import CFSG.LocalAnalysis.SectionRank.TitsCover
-public import CFSG.Quasithin.Background.A3Components
 public import CFSG.Quasithin.Background.A3ComponentsAmbient
 public import CFSG.Quasithin.Background.A3Structure38Facts
 public import CFSG.Quasithin.Background.B2Thompson
 public import CFSG.Quasithin.Vol2.Ch4Sec1Lem415
 public import CFSG.Quasithin.Vol2.Ch4Sec4Lem445
 public import CFSG.Sporadic.J4.Simple
-public import CFSG.Sporadic.J4Base
 public import CFSG.Sporadic.Mathieu.M12
 public import CFSG.Sporadic.Mathieu.M24
 public import CFSG.Sporadic.Schreier.J1CountCheckInputs
@@ -43,6 +39,9 @@ public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.External.Huppert.IV.Compl
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.PFchapter1section1.proposition_4_c
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.SE.Proposition82
 public import Certificates.Certificate43
+public import CFSG.Foundations.Catalog
+public import Certificates.Data.CFSGNative.SectionRank.J4Local
+public meta import Certificates.Data.CFSGNative.SectionRank.J4Local
 
 public section
 
@@ -132,7 +131,7 @@ theorem inSp_of_mprod (hn : n < 2 ^ 32) {Ws : List Table} {x : Nat → Equiv.Per
   unfold inSp spanTabs
   rw [List.any_eq_true]
   exact ⟨maskProd n Ws s, List.mem_map.mpr ⟨s, List.mem_range.mpr hs, rfl⟩,
-    (tblEq_iff_eq (maskProd_rep hn hx s) hT).mpr hg⟩
+    (Tbl.tblEq_iff_eq (maskProd_rep hn hx s) hT).mpr hg⟩
 
 theorem laneK_shr (nw P j : Nat) : laneK nw P j >>> nw = 0 := by
   have e : laneK nw P j = (P >>> (nw * j)) % 2 ^ nw := by
@@ -205,7 +204,7 @@ theorem memPK_iff (hw : 0 < w) {S G : Nat} {y : Nat → Equiv.Perm (Fin n)}
       constructor
       · intro h
         rw [h] at hyc
-        exact SporSch.MOC.prep_unique hyc hG
+        exact Suz27216.suzPrep_eq hyc hG
       · intro h
         refine PF.eq_of_fields hw (laneK_shr _ _ _) sG fun i hi => ?_
         rw [hyc ⟨i, hi⟩, hG ⟨i, hi⟩, h]
@@ -236,7 +235,7 @@ theorem maskPK_prep (hn : n < 2 ^ 32) {nw idn P mk : Nat} {x : Nat → Equiv.Per
           nIf(Nat.beq (Nat.land (Nat.shiftRight mk c) (nat_lit 1)) (nat_lit 0), q,
             pcomp n w (mask w) q (laneK nw P c))) := rfl
     have ih := maskPK_prep hn (mk := mk) hid c (fun j hj => hx j (by omega))
-    rw [e, Orb.strictN_eq, Orb.nIf_eq, mprod_succ]
+    rw [e, QMdlK.strictN_q, KC.SlpM.chk_nIf, mprod_succ]
     unfold bitSel
     by_cases hb : Nat.land (Nat.shiftRight mk c) 1 = 0
     · rw [ite_eq_left (by rw [hb]; rfl), ite_eq_left hb, mul_one]
@@ -266,15 +265,6 @@ theorem spanPK_prep (hn : n < 2 ^ 32) {nw idn P S c : Nat} {x : Nat → Equiv.Pe
   rw [Nat.eq_of_beq_eq_true (Orb.allN_iff.1 h s hs')]
   exact maskPK_prep hn hid c hx
 
-theorem prep_inv_of_permOK {P Q : Nat} {g : Equiv.Perm (Fin n)}
-    (h : permOK n w (mask w) (n * w) P Q = true) (hP : PRep n w P g) : PRep n w Q g⁻¹ := by
-  obtain ⟨-, -, h3⟩ := Orb.permOK_facts h
-  intro x
-  have e := (h3 (g⁻¹ x) (g⁻¹ x).2).2
-  have hgx : g (g⁻¹ x) = x := by simp
-  rw [hP (g⁻¹ x), hgx] at e
-  exact e
-
 theorem wordNK_prep (hn : n < 2 ^ 32) {idn : Nat} {S SI : Nat → Nat}
     {gs : Nat → Equiv.Perm (Fin n)} {H : Subgroup (Equiv.Perm (Fin n))} (hid : PRep n w idn 1)
     (hS : ∀ j < 2, PRep n w (S j) (gs j)) (hSI : ∀ j < 2, PRep n w (SI j) (gs j)⁻¹)
@@ -288,7 +278,7 @@ theorem wordNK_prep (hn : n < 2 ^ 32) {idn : Nat} {S SI : Nat → Nat}
     have e : wordNK n w (mask w) idn S SI (l :: wd) = strictN (wordNK n w (mask w) idn S SI wd)
         (fun q => pcomp n w (mask w) (nIf(Nat.blt l (nat_lit 2), S l, SI (Nat.sub l (nat_lit 2))))
           q) := rfl
-    rw [e, Orb.strictN_eq, Orb.nIf_eq]
+    rw [e, QMdlK.strictN_q, KC.SlpM.chk_nIf]
     by_cases hl : l < 2
     · rw [ite_eq_left (by rw [Nat.blt_eq]; exact hl)]
       exact ⟨gs l * x, H.mul_mem (hH l hl) hx, prep_pcomp hn (hS l hl) hpx⟩
@@ -350,7 +340,7 @@ theorem centTestS_false_of_cnt (hn : 1 ≤ n) (hn32 : n < 2 ^ 32) (hw : 0 < w)
   have hup := conjPK_prep hn32 hc hci hcu hu
   have hwp := conjPK_prep hn32 hc hci hcw hx
   have hsP := spanPK_prep hn32 hid hsp hwp
-  have hrr : r = mprod (fun j => c⁻¹ * u j * c) uM a := SporSch.MOC.prep_unique hr (maskPK_prep hn32 hid a hup)
+  have hrr : r = mprod (fun j => c⁻¹ * u j * c) uM a := Suz27216.suzPrep_eq hr (maskPK_prep hn32 hid a hup)
   rw [← Bool.not_eq_true]
   intro hcent
   unfold centTestS at hcent
@@ -408,7 +398,7 @@ theorem centTestS_false_of_cnt (hn : 1 ≤ n) (hn32 : n < 2 ^ 32) (hw : 0 < w)
           bIf(memPK (n * w) SP (Nat.shiftLeft (nat_lit 1) b) G, false, true))) k (nat_lit 0) idn
         (nat_lit 0) := by
       unfold centCntK
-      rw [Orb.strictN_eq, Orb.strictN_eq, Orb.strictN_eq, Orb.strictN_eq]
+      rw [QMdlK.strictN_q, QMdlK.strictN_q, QMdlK.strictN_q, QMdlK.strictN_q]
     rw [← e]
     exact hcnt
   rw [enumFrom_spec hQ hp k 0 (by omega) idn 1 0 hid sid, Nat.zero_add] at hcnt'

@@ -29,7 +29,7 @@ theorem bor_of_isSL3 {X : Type} [Group X] [Finite X] (h : IsSL3 4 X) {U : Subgro
     A ≤ Subgroup.normalizer (U : Set X) := by
   obtain ⟨X', _, _, π, hπ, hker, hker3, hX'⟩ := FFC.exists_isPSL_of_isSL3 h
   obtain ⟨P, -, hE⟩ := Rk2.rank2PkgExt_exists_psl3 le_rfl hX'
-    (FFC.isSylowTwoOf_map_of_surjective hU hπ)
+    (Ch4.L3M.isSylowTwoOf_map_top hU hπ)
   have hAs : Group.IsSolvable ↥(A.map π) :=
     Group.isSolvable_of_surjective (π.subgroupMap_surjective A)
   have hAN := hE.solvable_le_normalizer (A.map π) (Subgroup.map_mono hUA) hAs

@@ -45,3 +45,31 @@ section KGPos
 end KGPos
 
 end CFSG.StandardType
+
+end
+
+namespace CFSG.StandardType
+open CFSG.LieType.Universal
+open CFSG.LieType.RootSystem
+variable {K : Type} {G : Type} [Group K] [Group G]
+
+public lemma ggRootLevi_map_conj_weylLift (D : UniversalRootDatum K) (ν : GGWeyl D →* K)
+    (hν : GGWeylLift D ν) (ψ : K →* G) (u : GGWeyl D) (i : Fin D.rank) :
+    (ggRootLevi D (weylAction D.isFiniteType u (Pi.single i 1))).map ψ =
+      ((ggRootLevi D (Pi.single i 1 : Fin D.rank → ℤ)).map ψ).map
+        (MulAut.conj (ψ (ν u))).toMonoidHom := by
+  have hsingle : (Pi.single i 1 : Fin D.rank → ℤ) ∈ D.roots :=
+    (isCTRootSystem D.isFiniteType D.divisible).single_mem i
+  have h1 := rootGroup_map_conj_weylLift D ν hν ψ u (Pi.single i 1) hsingle
+  have hsingle' : -(Pi.single i 1 : Fin D.rank → ℤ) ∈ D.roots :=
+    CFSG.LieType.Steinberg.OfCartan.neg_mem_roots D.isFiniteType hsingle
+  have h2 := rootGroup_map_conj_weylLift D ν hν ψ u (-(Pi.single i 1)) hsingle'
+  change (D.rootGroup (weylAction D.isFiniteType u (Pi.single i 1)) ⊔
+      D.rootGroup (-(weylAction D.isFiniteType u (Pi.single i 1)))).map ψ =
+    ((D.rootGroup (Pi.single i 1) ⊔ D.rootGroup (-(Pi.single i 1))).map ψ).map
+      (MulAut.conj (ψ (ν u))).toMonoidHom
+  rw [← map_neg (weylAction D.isFiniteType u) (Pi.single i 1)]
+  rw [Subgroup.map_sup, Subgroup.map_sup, Subgroup.map_sup, Subgroup.map_map, Subgroup.map_map,
+    h1, h2]
+
+end CFSG.StandardType

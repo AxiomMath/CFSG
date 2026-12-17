@@ -5,6 +5,7 @@ public import CFSG.LocalAnalysis.StandardType.GGSecFivePhanNSPosDefs
 import CFSG.LocalAnalysis.StandardType.GGSecFivePhanNSPosCommAux
 import CFSG.LocalAnalysis.StandardType.GGSecFivePhanNSPosRank
 import CFSG.LocalAnalysis.StandardType.GGSecFivePhanNSPosPermAux9
+import CFSG.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
 
 public section
 
@@ -14,13 +15,6 @@ open CFSG.Assembly CFSG.Assembly.LowTwoRank CFSG.Blueprint CFSG.LieType.Universa
   CFSG.LieType.Universal.Unitary CFSG.LieType.BorelTits Matrix
 
 open scoped MatrixGroups
-
-private theorem ggNSPosLE_mem_center_iff {K : Type} [Field K] {n : ℕ} {A : GL (Fin n) K} :
-    A ∈ Subgroup.center (GL (Fin n) K) ↔
-      ∃ c : Kˣ, A = Matrix.GeneralLinearGroup.scalar (Fin n) c := by
-  rw [Matrix.GeneralLinearGroup.center_eq_range_scalar]
-  simp only [MonoidHom.mem_range]
-  exact ⟨fun ⟨c, hc⟩ => ⟨c, hc.symm⟩, fun ⟨c, hc⟩ => ⟨c, hc.symm⟩⟩
 
 private theorem ggNSPosLE_scalar_ne_zero {K : Type} [Field K] {n : ℕ} (hn : 0 < n)
     {g : GL (Fin n) K} {c : K}
@@ -34,7 +28,7 @@ private theorem ggNSPosLE_scalar_ne_zero {K : Type} [Field K] {n : ℕ} (hn : 0 
   intro h0
   exact hdet (by rw [h0, zero_pow (by omega)])
 
-private theorem ggNSPosLE_induces_inv {G : Type} [Group G] {K : Type} [Field K] [Finite K] [CharP K 2]
+public theorem ggNSPosLE_induces_inv {G : Type} [Group G] {K : Type} [Field K] [Finite K] [CharP K 2]
     {f n : ℕ} {ψ : Su K 2 f n →* G} {b : G} {g : GL (Fin n) K}
     (hg : GGInducesUnitary (p := 2) (f := f) ψ b g) :
     GGInducesUnitary (p := 2) (f := f) ψ b⁻¹ g⁻¹ := by
@@ -68,7 +62,7 @@ private theorem ggNSPosLE_commutator_mem_center {G : Type} [Group G] [Finite G] 
   rw [Units.val_mul, Units.val_mul, hz]
   simp
 
-private theorem ggNSPosLE_lift_pow_scalar {G : Type} [Group G] [Finite G] {p : ℕ}
+public theorem ggNSPosLE_lift_pow_scalar {G : Type} [Group G] [Finite G] {p : ℕ}
     {B Bs : Subgroup G} {K : Type} [Field K] [Finite K] [CharP K 2] {f n : ℕ}
     {ψ : Su K 2 f n →* G} (h : GGNSLocalHyp p B Bs K f n ψ) {b : G}
     (hb : b ∈ Bs) {g : GL (Fin n) K} (hg : GGInducesUnitary (p := 2) (f := f) ψ b g) :
@@ -103,11 +97,11 @@ private theorem ggNSPosLE_mk_eq_of_same_lift {G : Type} [Group G] [Finite G] {p 
       QuotientGroup.mk' (Subgroup.center (GL (Fin n) K)) g₂ := by
   have hz := ggNSPosPA_conj_inv_mul_of_same_action (ψ := ψ) h₁ h₂
   have hzU : ggIsUnitaryMat (p := 2) (f := f) (g₁⁻¹ * g₂) :=
-    ggNSPosPA_ggIsUnitaryMat_mul (ggNSPosPA_ggIsUnitaryMat_inv h₁.1) h₂.1
+    ggNSPosPE_isUnitaryMat_mul (ggNSPosPA_ggIsUnitaryMat_inv h₁.1) h₂.1
   obtain ⟨c, hc⟩ := ggNSPosPA_scalar_of_conj_trivial h hzU hz
   have hc0 : c ≠ 0 := ggNSPosLE_scalar_ne_zero (n := n) (by have := h.four_le; omega) hc
   have hmem : g₁⁻¹ * g₂ ∈ Subgroup.center (GL (Fin n) K) :=
-    (ggNSPosLE_mem_center_iff).mpr ⟨Units.mk0 c hc0, by
+    (HardMathSupport.Timmesfeld.LinearRank.mem_center_iff).mpr ⟨Units.mk0 c hc0, by
       apply Units.ext
       rw [Matrix.GeneralLinearGroup.coe_scalar]
       exact hc⟩
@@ -151,7 +145,7 @@ theorem ggNSPosLE_exists_E {G : Type} [Group G] [Finite G] {p : ℕ} {B Bs : Sub
         simpa using ggNSPosPA_induces_self (ψ := ψ) (1 : Su K 2 f n)⟩
       mul_mem' := by
         rintro a b ⟨b₁, hb₁, ha⟩ ⟨b₂, hb₂, hb⟩
-        exact ⟨b₁ * b₂, Bs.mul_mem hb₁ hb₂, ggNSPosPA7_induces_mul ha hb⟩
+        exact ⟨b₁ * b₂, Bs.mul_mem hb₁ hb₂, ggNSPosPE_induces_mul ha hb⟩
       inv_mem' := by
         rintro a ⟨b, hb, ha⟩
         exact ⟨b⁻¹, Bs.inv_mem hb, ggNSPosLE_induces_inv ha⟩ }
@@ -178,7 +172,7 @@ theorem ggNSPosLE_exists_E {G : Type} [Group G] [Finite G] {p : ℕ} {B Bs : Sub
         have h1 : GGInducesUnitary (p := 2) (f := f) ψ ((b₁ * b₂ : ↥B) : G) (lift (b₁ * b₂)) :=
           hlift (b₁ * b₂)
         have h2 : GGInducesUnitary (p := 2) (f := f) ψ ((b₁ * b₂ : ↥B) : G) (lift b₁ * lift b₂) := by
-          have hm := ggNSPosPA7_induces_mul (hlift b₁) (hlift b₂)
+          have hm := ggNSPosPE_induces_mul (hlift b₁) (hlift b₂)
           simpa only [Subgroup.coe_mul] using hm
         rw [ggNSPosLE_mk_eq_of_same_lift h h1 h2, map_mul] }
   have hrange_le : ρ.range ≤ E := by
@@ -194,7 +188,7 @@ theorem ggNSPosLE_exists_E {G : Type} [Group G] [Finite G] {p : ℕ} {B Bs : Sub
       have h1 : mk (lift b) = 1 := hρb
       rw [hmk (lift b), QuotientGroup.eq_one_iff] at h1
       exact h1
-    obtain ⟨c, hc⟩ := (ggNSPosLE_mem_center_iff).mp hmem
+    obtain ⟨c, hc⟩ := (HardMathSupport.Timmesfeld.LinearRank.mem_center_iff).mp hmem
     exact ggNSPosLE_centralizer_of_scalar_lift (hlift b) ⟨c, hc⟩
   have hcardmap : Nat.card (Subgroup.map (Subgroup.subtype B) ρ.ker) = Nat.card ρ.ker :=
     Subgroup.card_map_of_injective (K := ρ.ker) (f := Subgroup.subtype B) (fun a b hab => Subtype.ext hab)
@@ -252,7 +246,7 @@ theorem ggNSPosLE_exists_E {G : Type} [Group G] [Finite G] {p : ℕ} {B Bs : Sub
         _ = mk (Matrix.GeneralLinearGroup.scalar (Fin n) c) := by rw [hc]
         _ = 1 := by
           rw [hmk, QuotientGroup.eq_one_iff]
-          exact (ggNSPosLE_mem_center_iff).mpr ⟨c, rfl⟩
+          exact (HardMathSupport.Timmesfeld.LinearRank.mem_center_iff).mpr ⟨c, rfl⟩
   · intro b hb g hg
     exact Subgroup.mem_map_of_mem mk ⟨b, hb, hg⟩
   · intro x hx
@@ -263,7 +257,7 @@ theorem ggNSPosLE_exists_E {G : Type} [Group G] [Finite G] {p : ℕ} {B Bs : Sub
         rw [← hmk u, ← hmk x]
         exact hu
       exact QuotientGroup.eq.mp h1
-    obtain ⟨c, hc⟩ := (ggNSPosLE_mem_center_iff).mp hux
+    obtain ⟨c, hc⟩ := (HardMathSupport.Timmesfeld.LinearRank.mem_center_iff).mp hux
     refine ⟨b, hb, u, hbind, c, ?_⟩
     rw [← hc]
     group

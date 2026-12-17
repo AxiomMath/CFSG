@@ -4,6 +4,7 @@ public import CFSG.HardMathSupport.Solomon.Coordinator.ChevQ.E6ThreeTwNotAll24Ty
 public import CFSG.HardMathSupport.Solomon.Coordinator.ChevQ.E6ThreeTwNotAll24Plane
 public import CFSG.HardMathSupport.Solomon.Coordinator.ChevQ.E6ThreeTwNotAll24Red
 public import CFSG.LieType.SeitzGeneration.SeitzStatus
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
 
 public section
 
@@ -83,7 +84,7 @@ theorem twE6NotAll24Plane_of_eight (hS : AGLEmbeddingD2.KFactSeitzRankTwo)
     have hfI : f ∈ twistedE6Inn K σ := hs' ▸ ⟨s', rfl⟩
     have hmem : f ∈ Subgroup.zpowers (MulAut.conj s : MulAut (twistedE6RootGroup K σ)) :=
       KSNotAll24.mem_zpowers_of_mem_inf hFc hFi hsF ⟨s, rfl⟩ hc1 hc3 hfF hfI
-    rcases KSNotAll24.eq_or_eq_inv_of_mem_zpowers hc3 hc1 hmem hf1 with h | h
+    rcases eq_or_eq_inv_of_mem_zpowers hc3 hc1 hmem hf1 with h | h
     · rw [hconj s' s (hs'.symm.trans h)]
       exact hs24
     · rw [hconj s' s⁻¹ (hs'.symm.trans (h.trans (map_inv _ s).symm)), KSNotAll24.twE6FixDim_inv]

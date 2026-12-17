@@ -5,6 +5,7 @@ public import CFSG.LocalAnalysis.UniquenessCase.PartOne.Section8.K328.Assembly
 public import CFSG.LocalAnalysis.UniquenessCase.PartOne.Section8.K328.Transport
 public import CFSG.LocalAnalysis.UniquenessCase.PartOne.Section8.K328.Unified
 public import CFSG.LocalAnalysis.UniquenessCase.UC6K332K33
+import CFSG.Shared.LocalAnalysis.ComponentClassification.GeneralizedFitting
 
 public section
 
@@ -28,7 +29,7 @@ theorem rankThreeGamma_eq_top_of_eq_normal {G : Type} [Group G] [Finite G] (K : 
         rw [← hc]; group
       rw [this]; exact hn⟩
     have hpg : IsPGroup 3 (Z.subgroupOf K) :=
-      IsPGroup.of_card (n := 1) (by rw [card_subgroupOf_of_le hZK, hZ, pow_one])
+      IsPGroup.of_card (n := 1) (by rw [PartTwo.s16c4v1_shp_card_subgroupOf hZK, hZ, pow_one])
     have hle := hpg.le_sylow_of_normal Q
     intro z hz
     rw [← hQ]
@@ -81,14 +82,14 @@ theorem isSylowOf_subgroupOf_of_le {G : Type} [Group G] [Finite G] {K P X : Subg
   have hPK : P ≤ K := hP.le.trans hXK
   refine CFSG.ABGLocalTools.isSylowOf_of_card
     (fun x hx => Subgroup.mem_subgroupOf.2 (hP.le (Subgroup.mem_subgroupOf.1 hx))) ?_
-  rw [card_subgroupOf_of_le hPK, card_subgroupOf_of_le hXK]
+  rw [PartTwo.s16c4v1_shp_card_subgroupOf hPK, PartTwo.s16c4v1_shp_card_subgroupOf hXK]
   exact hP.card_eq
 
 theorem k328_holds
     (hGA : CFSG.Open.GriessAllModelsStatement) :
     CFSG.LocalAnalysis.UniquenessCase.PartOne.Section8.K328 := by
   intro G _ _ hq hKG hrank Z X P hZ hZX hXC hsub hXq hXZ hXt hP
-  have hKn : (genFittingFStar G).Normal := CFSG.ClassicalInvolution.genFittingFStar_normal G
+  have hKn : (genFittingFStar G).Normal := Quasithin.G11.SzG11S.B5b.fstar_normal G
   set K : Subgroup G := genFittingFStar G with hK
   have hXK : X ≤ K := hXC.trans inf_le_right
   by_cases hXe : X = K

@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.FFE8Def
+import CFSG.Mathlib.Data.Fin.Basic
 
 public section
 
@@ -22,22 +23,8 @@ private lemma fk3_inl_notMem_ffE8Hat {J : Finset (Fin 4)} {m : Fin 2} :
     Sum.inl m ∉ ffE8Hat J := by
   simp [ffE8Hat]
 
-omit [FiniteDimensional (ZMod 3) V] in
-private lemma fk3_apply_apply {e : OGroup Q} (he : e * e = 1) (v : V) :
-    (e : V ≃ₗ[ZMod 3] V) ((e : V ≃ₗ[ZMod 3] V) v) = v := by
-  have h : (e : V ≃ₗ[ZMod 3] V) * (e : V ≃ₗ[ZMod 3] V) = 1 := by
-    simpa using congrArg (fun g : OGroup Q => (g : V ≃ₗ[ZMod 3] V)) he
-  rw [← mul_apply_eq_comp, h, FunLike.coe_one_eq_id, id]
-
 private lemma fk3_sq_eq_one (x : ZMod 3) (hx : x * x = 1) : x = 1 ∨ x = -1 :=
   (by decide : ∀ y : ZMod 3, y * y = 1 → y = 1 ∨ y = -1) x hx
-
-private lemma fk3_fin2_eq (m : Fin 2) : m = 0 ∨ m = 1 := by
-  revert m; decide
-
-private lemma fk3_fin2_ne {m m' : Fin 2} (h : m ≠ m') :
-    (m = 0 ∧ m' = 1) ∨ (m = 1 ∧ m' = 0) := by
-  revert m m'; decide
 
 omit [FiniteDimensional (ZMod 3) V] in
 theorem ffOutFFE8Frame_eq_signChange {ι : Type} [Fintype ι] [DecidableEq ι] {c : ι → ZMod 3}
@@ -117,14 +104,14 @@ theorem ffOutFFE8Frame_basis (hdim : Module.finrank (ZMod 3) V = 6) {t : OGroup 
           · rw [hB1v, hB0v]; exact hba
       | inr l =>
           rw [hB2v l]
-          rcases fk3_fin2_eq m with rfl | rfl
+          rcases fin_two_cases m with rfl | rfl
           · rw [hB0v]; exact hpol_a l
           · rw [hB1v]; exact hpol_b l
   | inr k =>
       cases j with
       | inl m =>
           rw [hB2v k]
-          rcases fk3_fin2_eq m with rfl | rfl
+          rcases fin_two_cases m with rfl | rfl
           · rw [hB0v]; exact hpol_fa k
           · rw [hB1v]; exact hpol_fb k
       | inr l =>
@@ -158,7 +145,7 @@ theorem ffOutFFE8Frame_mem_group (hQ : Q.Nondegenerate) {ε : ZMod 3} (_hε : ε
   choose c hc using hsc
   have hc_sq : ∀ k, c k * c k = 1 := by
     intro k
-    have h1 := fk3_apply_apply hsq (fr.b (Sum.inr k))
+    have h1 := aux_apply_apply hsq (fr.b (Sum.inr k))
     rw [hc k, map_smul, hc k, smul_smul] at h1
     have h1' : (c k * c k) • fr.b (Sum.inr k) = (1 : ZMod 3) • fr.b (Sum.inr k) := by
       rw [one_smul]; exact h1

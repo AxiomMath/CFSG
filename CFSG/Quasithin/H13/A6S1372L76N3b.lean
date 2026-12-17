@@ -2,6 +2,9 @@ module
 
 public import CFSG.Quasithin.H13.A6S1372L76Oe2
 public import CFSG.Quasithin.H13.A6S1372L76Of2
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.Order.Hom.PowersetCard
+import CFSG.Shared.Mathlib.RingTheory.RegularLocalRing.Defs
 
 public section
 
@@ -55,10 +58,6 @@ theorem index_lineW [Finite M] (hM2 : ∀ m : M, m * m = 1) (h8 : Nat.card M = 8
   have h := (lineW hM2 x y).card_mul_index
   rw [card_lineW hM2 hx hy hxy, h8] at h
   omega
-
-theorem apply_three {a : MulAut M} (ha3 : a ^ 3 = 1) (m : M) : a (a (a m)) = m := by
-  have h := congrArg (fun f : MulAut M => f m) ha3
-  simpa [pow_succ, MulAut.mul_apply] using h
 
 theorem apply_mem_lineW (hM2 : ∀ m : M, m * m = 1) {x y : M} {a : MulAut M} (hax : a x = y)
     (hay : a y = x * y) {m : M} (hm : m ∈ lineW hM2 x y) : a m ∈ lineW hM2 x y := by
@@ -163,18 +162,6 @@ open CFSG.LocalAnalysis.ComponentInitial.LinearFlag (unitriangular)
 
 variable {F : Type} [Field F]
 
-theorem eq_zero_or_eq_one [Finite F] (hF : Nat.card F = 2) (c : F) : c = 0 ∨ c = 1 := by
-  classical
-  have : Fintype F := Fintype.ofFinite F
-  by_contra h
-  push Not at h
-  have h3 : ({0, 1, c} : Finset F).card = 3 := by
-    rw [Finset.card_insert_of_notMem (by simp [h.1.symm]),
-      Finset.card_insert_of_notMem (by simp [h.2.symm]), Finset.card_singleton]
-  have h4 := Finset.card_le_univ ({0, 1, c} : Finset F)
-  rw [h3, ← Nat.card_eq_fintype_card, hF] at h4
-  omega
-
 theorem natHom_injective : Function.Injective (natHom (F := F)) := by
   intro γ δ h
   apply Subtype.ext
@@ -214,7 +201,7 @@ theorem eq_of_fix_sylow [Finite F] (hF : Nat.card F = 2) {P : Subgroup ↥(State
       rw [← hv, toAdd_eq_zero, MulEquiv.map_eq_one_iff] at h0
       exact h0
     rw [hv]
-    rcases eq_zero_or_eq_one hF (v 0) with h | h
+    rcases eq_zero_or_one_of_card_two hF (v 0) with h | h
     · exfalso
       apply hv0
       funext i
@@ -254,7 +241,7 @@ theorem false_of_natSL32 {W : Type*} [CommGroup W] {Y : Subgroup (MulAut W)}
       (hu : ((π γ : ↥Y) : MulAut W) (u : W) ∈ commV Y), β ⟨_, hu⟩ = natHom γ (β u) :=
     fun γ u hu => hβe0 γ u hu
   have hinj : Function.Injective π :=
-    FFC.injective_of_faithful_sec (FFModel.nat_faithful _) hπ
+    FFModel.RealizesVia.injective_of_faithful_on (FFModel.nat_faithful _) hπ
   have h2 : ∀ m : Multiplicative (Fin 3 → F), m * m = 1 := fun m => by
     apply Multiplicative.toAdd.injective
     rw [toAdd_mul, toAdd_one]
@@ -265,9 +252,9 @@ theorem false_of_natSL32 {W : Type*} [CommGroup W] {Y : Subgroup (MulAut W)}
       Nat.card_fun, hF, Nat.card_fin]
     norm_num
   have hv₂c : v₂ ∈ commV Y := by
-    have h := A6L76Oe.gen_mem_commV haY (a v₂)
+    have h := AGLEmbeddingD2.GN.mem_commV_gen' haY (a v₂)
     rwa [ha2, mul_inv_cancel_right] at h
-  have hav₂c : a v₂ ∈ commV Y := A6L76Oe.apply_mem_commV haY hv₂c
+  have hav₂c : a v₂ ∈ commV Y := commV_apply_mem_of_mem haY hv₂c
   obtain ⟨γa, hγa⟩ := hs ⟨a, haY⟩
   have hπa : ∀ w, ((π γa : ↥Y) : MulAut W) w = a w := fun w =>
     congrArg (fun f : MulAut W => f w) (congrArg Subtype.val hγa)

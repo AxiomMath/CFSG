@@ -55,38 +55,6 @@ theorem eq_zero_of_mem_span_of_orthogonal {V : Set (G → ℂ)} {h : G → ℂ}
         rw [this, mul_left_comm, ha, mul_zero] }
   exact (Submodule.span_le.mpr horth : Submodule.span ℂ V ≤ W) hh
 
-theorem blocksInnerProduct_comm (f g : G → ℂ) :
-    BlocksInnerProduct f g = starRingEnd ℂ (BlocksInnerProduct g f) := by
-  unfold BlocksInnerProduct
-  rw [map_mul, map_sum, map_inv₀, Complex.conj_natCast]
-  congr 1
-  refine Finset.sum_congr rfl fun x _ => ?_
-  rw [map_mul, Complex.conj_conj, mul_comm]
-
-theorem blocksInnerProduct_right_add (f g h : G → ℂ) :
-    BlocksInnerProduct f (g + h) = BlocksInnerProduct f g + BlocksInnerProduct f h := by
-  unfold BlocksInnerProduct
-  rw [← mul_add, ← Finset.sum_add_distrib]
-  congr 1
-  refine Finset.sum_congr rfl fun x _ => ?_
-  rw [Pi.add_apply, map_add, mul_add]
-
-theorem blocksInnerProduct_right_sub (f g h : G → ℂ) :
-    BlocksInnerProduct f (g - h) = BlocksInnerProduct f g - BlocksInnerProduct f h := by
-  unfold BlocksInnerProduct
-  rw [← mul_sub, ← Finset.sum_sub_distrib]
-  congr 1
-  refine Finset.sum_congr rfl fun x _ => ?_
-  rw [Pi.sub_apply, map_sub, mul_sub]
-
-theorem blocksInnerProduct_left_smul (c : ℂ) (f g : G → ℂ) :
-    BlocksInnerProduct (c • f) g = c * BlocksInnerProduct f g := by
-  unfold BlocksInnerProduct
-  rw [Finset.mul_sum, Finset.mul_sum, Finset.mul_sum]
-  refine Finset.sum_congr rfl fun x _ => ?_
-  simp only [Pi.smul_apply, smul_eq_mul]
-  ring
-
 theorem blocksInnerProduct_mask_left (D : Set G) (f g : G → ℂ) (hg : ∀ x, x ∉ D → g x = 0) :
     BlocksInnerProduct (characterFunctionMask D f) g = BlocksInnerProduct f g := by
   unfold BlocksInnerProduct
@@ -115,7 +83,7 @@ theorem eq_on_of_pairings (π : C →* S) (D : Set C) {ι : Type*} (b : ι → C
     · rw [hspan]
       exact Submodule.sub_mem _ hf hF
     · rintro _ ⟨i, rfl⟩
-      rw [blocksInnerProduct_left_sub, blocksInnerProduct_mask_left D _ _ (hbsupp i),
+      rw [GL2OddKernel.ip_sub_left, blocksInnerProduct_mask_left D _ _ (hbsupp i),
         blocksInnerProduct_mask_left D _ _ (hbsupp i), hpair i, sub_self]
   intro x hx
   have h := congrFun hzero x
@@ -146,7 +114,7 @@ theorem comp_mem_principal_span (π : C →* S) (hπ : Function.Surjective π)
     χ ∘ π ∈ coefficientCharacterSpace basisC
       (coefficientBlock basisC (localizedComplexIntegerRing ideal) principalC) := by
   obtain ⟨basisS⟩ := finiteIrreducibleCharacterBasis_exists (G := S)
-  obtain ⟨principalS, hprincipalS⟩ := finiteIrreducibleCharacterBasis_exists_principal_label basisS
+  obtain ⟨principalS, hprincipalS⟩ := FiveKernel.exists_principal_label basisS
   rw [blocksIrr_eq_irreducible_characters] at hχ
   obtain ⟨data, hdata, rfl⟩ := hχ
   obtain ⟨θ, hθ⟩ := finiteIrreducibleCharacterBasis_contains_irreducible basisS data hdata
@@ -166,7 +134,7 @@ theorem exists_inflation_of_mem_principal_span (π : C →* S) (hπ : Function.S
       (coefficientBlock basisC (localizedComplexIntegerRing ideal) principalC)) :
     ∃ F : S → ℂ, BlocksIsClassFunction F ∧ f = F ∘ π := by
   obtain ⟨basisS⟩ := finiteIrreducibleCharacterBasis_exists (G := S)
-  obtain ⟨principalS, hprincipalS⟩ := finiteIrreducibleCharacterBasis_exists_principal_label basisS
+  obtain ⟨principalS, hprincipalS⟩ := FiveKernel.exists_principal_label basisS
   have hblock := (normal_prime_kernel_principal_block_inflation_of_surjective π hπ basisC ideal 2
     hodd.not_two_dvd_nat basisS principalC hprincipalC principalS hprincipalS).1
   induction hf using Submodule.span_induction with
@@ -329,53 +297,53 @@ theorem dihedral_principal_block_exhaustion_of_normalHall {G : Type} [Group G] [
   have hφφ : ∀ i j : Fin 4, BlocksInnerProduct (dihedralLinearCharacter r s M i)
       (dihedralLinearCharacter r s M j) = if i = j then 1 else 0 := by
     intro i j
-    rw [blocksInnerProduct_of_mem_blocksIrr (hφirr i) (hφirr j)]
+    rw [SmallDefect.blocksInnerProduct_irr (hφirr i) (hφirr j)]
     exact if_congr hφinj.eq_iff rfl rfl
   have hφγS : ∀ (i : Fin 4), ∀ k ∈ dihedralIndexSet M, BlocksInnerProduct
       (dihedralLinearCharacter r s M i) (dihedralRotationCharacter r s M k) = 0 := by
     intro i k hk
-    rw [blocksInnerProduct_of_mem_blocksIrr (hφirr i) (hγirr k hk)]
+    rw [SmallDefect.blocksInnerProduct_irr (hφirr i) (hγirr k hk)]
     exact ite_eq_right_iff.mpr fun h => absurd h (hφγ i k hk)
   have hγφS : ∀ k ∈ dihedralIndexSet M, ∀ (i : Fin 4), BlocksInnerProduct
       (dihedralRotationCharacter r s M k) (dihedralLinearCharacter r s M i) = 0 := by
     intro k hk i
-    rw [blocksInnerProduct_of_mem_blocksIrr (hγirr k hk) (hφirr i)]
+    rw [SmallDefect.blocksInnerProduct_irr (hγirr k hk) (hφirr i)]
     exact ite_eq_right_iff.mpr fun h => absurd h.symm (hφγ i k hk)
   have hγγS : ∀ k ∈ dihedralIndexSet M, ∀ l ∈ dihedralIndexSet M, BlocksInnerProduct
       (dihedralRotationCharacter r s M k) (dihedralRotationCharacter r s M l) =
         if k = l then 1 else 0 := by
     intro k hk l hl
-    rw [blocksInnerProduct_of_mem_blocksIrr (hγirr k hk) (hγirr l hl)]
+    rw [SmallDefect.blocksInnerProduct_irr (hγirr k hk) (hγirr l hl)]
     exact if_congr ⟨fun h => hγinj hk hl h, fun h => h ▸ rfl⟩ rfl rfl
   have hφθ : ∀ i : Fin 4, BlocksInnerProduct (dihedralLinearCharacter r s M i)
       (dihedralTheta r s M) = (if i = 0 then 1 else 0) + (if i = 1 then 1 else 0) -
         (if i = 2 then 1 else 0) - (if i = 3 then 1 else 0) := by
     intro i
-    simp only [dihedralTheta, blocksInnerProduct_right_add, blocksInnerProduct_right_sub, hφφ]
+    simp only [dihedralTheta, Wreathed.SquareRootSmallCharacterRigidity.innerProduct_add_right, Wreathed.SquareRootSmallCharacterRigidity.innerProduct_sub_right, hφφ]
   have hφη : ∀ (i : Fin 4), ∀ k ∈ dihedralIndexSet M, BlocksInnerProduct
       (dihedralLinearCharacter r s M i) (dihedralEta r s M k) =
         (if i = 0 then 1 else 0) + (if i = 1 then 1 else 0) := by
     intro i k hk
-    simp only [dihedralEta, blocksInnerProduct_right_add, blocksInnerProduct_right_sub, hφφ,
+    simp only [dihedralEta, Wreathed.SquareRootSmallCharacterRigidity.innerProduct_add_right, Wreathed.SquareRootSmallCharacterRigidity.innerProduct_sub_right, hφφ,
       hφγS i k hk, sub_zero]
   have hγθ : ∀ l ∈ dihedralIndexSet M, BlocksInnerProduct (dihedralRotationCharacter r s M l)
       (dihedralTheta r s M) = 0 := by
     intro l hl
-    simp only [dihedralTheta, blocksInnerProduct_right_add, blocksInnerProduct_right_sub,
+    simp only [dihedralTheta, Wreathed.SquareRootSmallCharacterRigidity.innerProduct_add_right, Wreathed.SquareRootSmallCharacterRigidity.innerProduct_sub_right,
       hγφS l hl, add_zero, sub_zero]
   have hγη : ∀ l ∈ dihedralIndexSet M, ∀ k ∈ dihedralIndexSet M, BlocksInnerProduct
       (dihedralRotationCharacter r s M l) (dihedralEta r s M k) =
         -(if l = k then 1 else 0) := by
     intro l hl k hk
-    simp only [dihedralEta, blocksInnerProduct_right_add, blocksInnerProduct_right_sub,
+    simp only [dihedralEta, Wreathed.SquareRootSmallCharacterRigidity.innerProduct_add_right, Wreathed.SquareRootSmallCharacterRigidity.innerProduct_sub_right,
       hγφS l hl, hγγS l hl k hk, add_zero, zero_sub]
-  have hirr1 : (1 : G → ℂ) ∈ BlocksIrr G := principal_mem_blocksIrr G
+  have hirr1 : (1 : G → ℂ) ∈ BlocksIrr G := DirectProduct.one_mem_blocksIrr G
   have hpair1 : ∀ ξ : BlocksIrr G, BlocksInnerProduct (1 : G → ℂ) ξ =
       if (1 : G → ℂ) = ξ then 1 else 0 :=
-    fun ξ => blocksInnerProduct_of_mem_blocksIrr hirr1 ξ.2
+    fun ξ => SmallDefect.blocksInnerProduct_irr hirr1 ξ.2
   have hpairχ : ∀ χ ξ : BlocksIrr G, BlocksInnerProduct (χ : G → ℂ) ξ =
       if (χ : G → ℂ) = ξ then 1 else 0 :=
-    fun χ ξ => blocksInnerProduct_of_mem_blocksIrr χ.2 ξ.2
+    fun χ ξ => SmallDefect.blocksInnerProduct_irr χ.2 ξ.2
   have hΘpair : ∀ ξ : BlocksIrr G, BlocksInnerProduct
       (inducedFunction (Subgroup.centralizer {t}) (dihedralTheta r s M ∘ π)) ξ =
         (if (1 : G → ℂ) = ξ then 1 else 0) + δ₁ * (if (χ₁ : G → ℂ) = ξ then 1 else 0) +
@@ -383,14 +351,14 @@ theorem dihedral_principal_block_exhaustion_of_normalHall {G : Type} [Group G] [
           δ₃ * (if (χ₃ : G → ℂ) = ξ then 1 else 0) := by
     intro ξ
     rw [hΘ]
-    simp only [blocksInnerProduct_left_add, blocksInnerProduct_left_smul, hpair1, hpairχ]
+    simp only [GL2OddKernel.ip_add_left, blocksInnerProduct_left_smul, hpair1, hpairχ]
   have hEpair : ∀ (k : dihedralIndexSet M) (ξ : BlocksIrr G), BlocksInnerProduct
       (inducedFunction (Subgroup.centralizer {t}) (dihedralEta r s M k ∘ π)) ξ =
         (if (1 : G → ℂ) = ξ then 1 else 0) + δ₁ * (if (χ₁ : G → ℂ) = ξ then 1 else 0) +
           ε * (if (ψ k : G → ℂ) = ξ then 1 else 0) := by
     intro k ξ
     rw [hE k]
-    simp only [blocksInnerProduct_left_add, blocksInnerProduct_left_smul, hpair1, hpairχ]
+    simp only [GL2OddKernel.ip_add_left, blocksInnerProduct_left_smul, hpair1, hpairχ]
   have c1χ₁ : (1 : G → ℂ) ≠ χ₁ := fun h => h1 h.symm
   have c1χ₂ : (1 : G → ℂ) ≠ χ₂ := fun h => h2 h.symm
   have c1χ₃ : (1 : G → ℂ) ≠ χ₃ := fun h => h3 h.symm
@@ -439,7 +407,7 @@ theorem dihedral_principal_block_exhaustion_of_normalHall {G : Type} [Group G] [
     fun F hF => mask_comp_mem_sectionQuotientSpace π DC _ hDA hAinv hF
   obtain ⟨basisC⟩ := finiteIrreducibleCharacterBasis_exists (G := Subgroup.centralizer {t})
   obtain ⟨principalC, hprincipalC⟩ :=
-    finiteIrreducibleCharacterBasis_exists_principal_label basisC
+    FiveKernel.exists_principal_label basisC
   have hS2 : IsPGroup 2 (S : Subgroup G) := S.isPGroup
   have hinflspan : ∀ χ : ↥(S : Subgroup G) → ℂ, χ ∈ BlocksIrr (S : Subgroup G) →
       χ ∘ π ∈ coefficientCharacterSpace basisC
@@ -546,13 +514,13 @@ theorem dihedral_principal_block_exhaustion_of_normalHall {G : Type} [Group G] [
         starRingEnd ℂ (BlocksInnerProduct (inducedFunction (Subgroup.centralizer {t})
           (dihedralSectionFamily π r s M o)) (basisG.representation ℓ).character) := by
     intro ℓ o
-    rw [blocksInnerProduct_comm,
+    rw [Wreathed.bip_comm,
       blocksInnerProduct_inducedFunction_left _ _ _ (hclassG ℓ)]
   have hclassφ : ∀ i : Fin 4, BlocksIsClassFunction (dihedralLinearCharacter r s M i) :=
-    fun i => blocksIrr_isClassFunction (hφirr i)
+    fun i => Wreathed.blocksIrr_classFunction (hφirr i)
   have hclassγ : ∀ k ∈ dihedralIndexSet M,
       BlocksIsClassFunction (dihedralRotationCharacter r s M k) :=
-    fun k hk => blocksIrr_isClassFunction (hγirr k hk)
+    fun k hk => Wreathed.blocksIrr_classFunction (hγirr k hk)
   have hsmulclass : ∀ (c : ℂ) (F : ↥(S : Subgroup G) → ℂ), BlocksIsClassFunction F →
       BlocksIsClassFunction (c • F) := by
     intro c F hF g h

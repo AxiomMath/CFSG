@@ -92,13 +92,6 @@ theorem phi12_orbit : ∀ m : Fin 72,
       e6RootVec m := by
   decide +kernel
 
-theorem natCast_ne_zero_of_two {p : ℕ} [Fact p.Prime] (hp : 3 < p) : (2 : ZMod p) ≠ 0 := by
-  intro h
-  have h' : ((2 : ℤ) : ZMod p) = 0 := by exact_mod_cast h
-  rw [ZMod.intCast_zmod_eq_zero_iff_dvd] at h'
-  have := Int.le_of_dvd (by norm_num) h'
-  omega
-
 section Regular
 
 variable {R : Type*} [CommRing R]

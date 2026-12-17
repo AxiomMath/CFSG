@@ -24,6 +24,7 @@ import CFSG.FeitThompson.Foundations.SolvableHomImageSolvable
 import CFSG.FeitThompson.Foundations.SubgroupOrderAndIndex
 import CFSG.FeitThompson.Local.CoprimeSolvableFixedCosetLifting
 import Mathlib
+import CFSG.Shared.Mathlib.SetTheory.Cardinal.Finite
 
 namespace CFSG.FeitThompson.Proofs
 
@@ -64,7 +65,7 @@ theorem elementaryAbelianPRank_le_alphaCore {L : Type*} [Group L] [Finite L] {r 
   obtain ⟨H, ⟨e⟩⟩ := mem_elementaryAbelianRanks.1
     (elementaryAbelianPRank_mem_elementaryAbelianRanks (X := L) (p := r) hrp.one_lt)
   have hcard : Nat.card ↥H = r ^ elementaryAbelianPRank r L := by
-    rw [Nat.card_congr e.toEquiv, card_pi_multiplicative_zmod]
+    rw [Nat.card_congr e.toEquiv, StandardType.FrameBs.card_zmodFrame]
   have hpi : IsPiSubgroup (alphaPrimes L) H := by
     rw [isPiSubgroup_iff]
     intro q hq

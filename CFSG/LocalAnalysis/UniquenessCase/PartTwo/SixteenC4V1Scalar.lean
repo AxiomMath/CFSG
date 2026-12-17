@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.Background.HM22RowAbs
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenC4V1Setup
+import CFSG.Mathlib.Algebra.Field.Defs
 
 public section
 
@@ -32,21 +33,6 @@ private theorem s16c4v1_scl_scal_pow (S : s16c4v1_Sit D V L hV) {z : G} {ω : S.
   | succ n ih =>
     have h := s16c4v1_scl_scal_mul S hz.1 ih hz.2.2
     simpa [pow_succ] using h
-
-private theorem s16c4v1_scl_cube_pow_three {K : Type} [Field K] {a : K}
-    (h : a ^ 2 + a + 1 = 0) : a ^ 3 = 1 := by
-  have hfac : a ^ 3 - 1 = (a - 1) * (a ^ 2 + a + 1) := by ring
-  rw [h, mul_zero] at hfac
-  exact sub_eq_zero.mp hfac
-
-private theorem s16c4v1_scl_cube_sq_cube {K : Type} [Field K] {a : K}
-    (h : a ^ 2 + a + 1 = 0) : (a ^ 2) ^ 2 + a ^ 2 + 1 = 0 := by
-  have ha3 : a ^ 3 = 1 := s16c4v1_scl_cube_pow_three h
-  have ha4 : a ^ 4 = a := by
-    rw [show (4 : ℕ) = 3 + 1 by norm_num, pow_succ, ha3, one_mul]
-  calc (a ^ 2) ^ 2 + a ^ 2 + 1 = a ^ 4 + a ^ 2 + 1 := by ring
-    _ = a + a ^ 2 + 1 := by rw [ha4]
-    _ = 0 := by linear_combination h
 
 theorem s16c4v1_scalar_cube (S : s16c4v1_Sit D V L hV) {z : G} {ω : S.F.K}
     (hz : s16c4v1_ScalarOf S z ω) : ω ^ 2 + ω + 1 = 0 := by
@@ -80,14 +66,14 @@ theorem s16c4v1_scalar_cube (S : s16c4v1_Sit D V L hV) {z : G} {ω : S.F.K}
   · exact absurd h hω0
   · exact absurd h hz.2.1
   · rw [h]; exact hω₀
-  · rw [h]; exact s16c4v1_scl_cube_sq_cube hω₀
+  · rw [h]; exact sq_root_omega hω₀
 
 theorem s16c4v1_scalar_pow_three (S : s16c4v1_Sit D V L hV) (h1217 : R1217 D) {z : G}
     {ω : S.F.K} (hz : s16c4v1_ScalarOf S z ω) :
     ∀ v ∈ V, z ^ 3 * v * (z ^ 3)⁻¹ = v := by
   have hz3M : z ^ 3 ∈ D.M := D.M.pow_mem hz.1 3
   have hscal : s16c4v1_Scal S (z ^ 3) (ω ^ 3) := s16c4v1_scl_scal_pow S hz 3
-  have hω3 : ω ^ 3 = 1 := s16c4v1_scl_cube_pow_three (s16c4v1_scalar_cube S hz)
+  have hω3 : ω ^ 3 = 1 := omega_cube (s16c4v1_scalar_cube S hz)
   refine (s16c4v1_centralizes_iff S h1217 hz3M).1 ?_
   intro v hv
   have hv' : z ^ 3 * v * (z ^ 3)⁻¹ ∈ V := s16c4v1_conj_mem S hz3M hv
@@ -362,7 +348,7 @@ theorem s16c4v1_lin_of_cent_V1 (S : s16c4v1_Sit D V L hV) (h1217 : R1217 D) {z :
   have hφN : φ ∈ normalizer (lBar (v1Sub D.M ⊥ V hV L) V hV L :
       Set (MulAut (Vtil (v1Sub D.M ⊥ V hV L) V hV))) :=
     Sixteen24.actTil_v1Sub_mem_normalizer D h1217 S.sect.setting.hyp151 hV hm hmN hms
-  have hω3 : ω ^ 3 = 1 := s16c4v1_scl_cube_pow_three (s16c4v1_scalar_cube S hz)
+  have hω3 : ω ^ 3 = 1 := omega_cube (s16c4v1_scalar_cube S hz)
   have hz3 : ∀ w ∈ V, z ^ 3 * w * (z ^ 3)⁻¹ = w :=
     s16c4v1_scalar_pow_three S h1217 hz
   have hlin : S.F.IsLin φ := by

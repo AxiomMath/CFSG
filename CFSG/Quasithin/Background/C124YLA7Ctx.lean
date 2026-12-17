@@ -26,9 +26,6 @@ variable (α : ↥(alternatingGroup (Fin 8)) ≃* Matrix.GeneralLinearGroup (Fin
   map_one' := MulEquiv.ext (a7Act_one α)
   map_mul' σ τ := MulEquiv.ext (a7Act_mul_act α σ τ)
 
-theorem altLift7_inj : Function.Injective altLift7 := fun _ _ h =>
-  Subtype.ext (Equiv.Perm.viaEmbeddingHom_injective _ (congrArg Subtype.val h))
-
 theorem rhoA_injective : Function.Injective (rhoA α) := by
   rw [← MonoidHom.ker_eq_bot_iff, eq_bot_iff]
   intro σ hσ

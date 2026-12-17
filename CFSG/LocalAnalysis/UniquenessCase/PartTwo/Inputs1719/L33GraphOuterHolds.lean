@@ -309,7 +309,7 @@ private theorem l33g_model :
       exact l33g_mem_S0.1 (hRS (hRx r hr).1)
     · rw [← l33g_conj_inv_img]
       exact l33g_mem_S0.1 (hRS (hRx r hr).2)
-  obtain ⟨a, ha, haP⟩ := IsConcreteLE.not_le_iff_exists.1 hAP
+  obtain ⟨a, ha, haP⟩ := not_le_iff_exists_mem_notMem.1 hAP
   have hsq : ∀ b ∈ A, l33g_comp (l33g_img b) (l33g_img b) = l33g_cid := by
     intro b hb
     rw [← l33g_img_mul, ← l33g_img_one, ← sq, hA.2 b hb]
@@ -455,7 +455,7 @@ private theorem l33g_embed {Y : Type} [Group Y] [Finite Y]
     refine isSylowIn_of_card_eq le_top ?_
     have hfac : (11232 : ℕ).factorization 2 = 5 := by
       have h1 : (11232 : ℕ) = 2 ^ 5 * 351 := by norm_num
-      rw [h1, Nat.factorization_mul (by norm_num) (by norm_num), Finsupp.add_apply,
+      rw [h1, Nat.factorization_mul (by norm_num) (by norm_num), add_apply,
         Nat.factorization_pow_self (by norm_num : Nat.Prime 2),
         Nat.factorization_eq_zero_of_not_dvd (by norm_num : ¬ 2 ∣ (351 : ℕ))]
     rw [hS'card, Subgroup.card_top, hYcard, hfac]
@@ -529,7 +529,7 @@ theorem k_L33GraphOuter_holds :
       refine ⟨Subgroup.mem_map.mpr ⟨x * r * x⁻¹, (Subgroup.mem_normalizer_iff.mp hxN r).mp hr,
         by simp [hx]⟩, Subgroup.mem_map.mpr ⟨x⁻¹ * r * x⁻¹⁻¹,
         (Subgroup.mem_normalizer_iff.mp hxN' r).mp hr, by simp [hx]⟩⟩
-    obtain ⟨a, haA, haK⟩ := IsConcreteLE.not_le_iff_exists.1 hAK
+    obtain ⟨a, haA, haK⟩ := not_le_iff_exists_mem_notMem.1 hAK
     have hAP : ¬ A.map f ≤ QP.originalSubgroup := fun hle =>
       haK ((hfP a).1 (hle (Subgroup.mem_map_of_mem f haA)))
     obtain ⟨hcard, b', hb', hne⟩ := hmodel (R.map f) (A.map f)
@@ -783,7 +783,7 @@ private theorem l33w_model
       exact l33g_mem_S0.1 (hRS (hRx r hr).1)
     · rw [← l33g_conj_inv_img]
       exact l33g_mem_S0.1 (hRS (hRx r hr).2)
-  obtain ⟨a, ha, haP⟩ := IsConcreteLE.not_le_iff_exists.1 hAP
+  obtain ⟨a, ha, haP⟩ := not_le_iff_exists_mem_notMem.1 hAP
   have hsq : ∀ b ∈ A, l33g_comp (l33g_img b) (l33g_img b) = l33g_cid := by
     intro b hb
     rw [← l33g_img_mul, ← l33g_img_one, ← sq, hA.2 b hb]
@@ -863,7 +863,7 @@ theorem k_L33GraphOuterW_holds :
         by simp [hx]⟩, Subgroup.mem_map.mpr ⟨x⁻¹ * r * x⁻¹⁻¹,
         (Subgroup.mem_normalizer_iff.mp hxN' r).mp hr, by simp [hx]⟩⟩
     have hAP : ¬ A.map f ≤ QP.originalSubgroup := by
-      obtain ⟨a, haA, haK⟩ := IsConcreteLE.not_le_iff_exists.1 hAK
+      obtain ⟨a, haA, haK⟩ := not_le_iff_exists_mem_notMem.1 hAK
       exact fun hle => haK ((hfP a).1 (hle (Subgroup.mem_map_of_mem f haA)))
     obtain ⟨c, hc, hcS⟩ := l33w_model (R.map f) (A.map f) (hfS ▸ Subgroup.map_mono hRS) hRstab
       (Subgroup.map_mono hAR) (hA.map f) hAP
@@ -909,7 +909,7 @@ theorem k_L33GraphOuterW_holds :
           obtain ⟨r, hr, rfl⟩ := Subgroup.mem_map.mp hr'
           exact Subgroup.mem_map.mpr ⟨s' * r * s'⁻¹,
             (Subgroup.mem_normalizer_iff.mp (hSN' hs') r).mp hr, by simp⟩
-      obtain ⟨a, haA, haK⟩ := IsConcreteLE.not_le_iff_exists.1 hAK
+      obtain ⟨a, haA, haK⟩ := not_le_iff_exists_mem_notMem.1 hAK
       have ha' : x'⁻¹ * a * x' ∈ R' := hAR' (by
         rw [CFSG.Quasithin.mem_conjSubgroup_iff]
         simpa [mul_assoc] using haA)

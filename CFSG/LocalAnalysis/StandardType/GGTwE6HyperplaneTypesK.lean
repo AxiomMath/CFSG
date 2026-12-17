@@ -4,6 +4,8 @@ public import CFSG.HardMathSupport.Malle.E27Lie.ExcCross.E6TwoPack
 public import CFSG.LocalAnalysis.StandardType.GGTableBExcSylow
 public import CFSG.LocalAnalysis.StandardType.GGTableBExcE6ThreeModel
 public import CFSG.Blueprint.ChevalleyRoots
+import CFSG.Init.Prelude
+import CFSG.Shared.Init.Prelude
 
 public section
 
@@ -64,7 +66,7 @@ theorem eqK_sound {l l' : List (Fin Tag.E6.rank)} {j : Fin Tag.E6.rank}
 theorem neK_sound {l : List (Fin Tag.E6.rank)} {j : Fin Tag.E6.rank}
     (h : neK l j.val = true) : TableBExc.wordAct .E6 l (Pi.single j 1) ≠ Pi.single j 1 := by
   unfold neK at h
-  rw [bandK_eq, Bool.and_eq_true, Nat.blt_eq, brec_eq] at h
+  rw [bandK_eq, Bool.and_eq_true, Nat.blt_eq, bool_rec_eq] at h
   obtain ⟨h1, h2⟩ := h
   intro he
   rw [← actK_single h1] at he

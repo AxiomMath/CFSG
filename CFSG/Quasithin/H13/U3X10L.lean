@@ -5,6 +5,10 @@ public import CFSG.Quasithin.Background.C1PackS15212A
 public import CFSG.Quasithin.H13.L32NModule
 public import CFSG.Quasithin.H13.L32NSet14Act
 public import CFSG.Quasithin.H13.U3C137
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
+import CFSG.Adapters.LieModelSmallOrders
+import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.FamilySmallLieModel
+import CFSG.Shared.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Card_2
 
 public section
 
@@ -109,7 +113,7 @@ theorem L₁T_eq {z : G} (hz : z ∈ fsuV1 T V) (hz1 : z ≠ 1) :
       have h' : oTwoRes (L ⊓ normalizer (fsuV1 T V : Set G)) ⊔ (T ⊓ L) ≤
           L₁Of L (fsuV1 T V) ⊔ T := sup_le_sup_left inf_le_left _
       exact h' hlN
-    exact mul_mem hl' (mem_sup_right ht)
+    exact mul_mem hl' (Subgroup.mem_sup_right ht)
 
 theorem L₁T_max {z : G} (hz : z ∈ fsuV1 T V) (hz1 : z ≠ 1) (H : Subgroup G)
     (hPH : L₁Of L (fsuV1 T V) ⊔ T ≤ H) (hHX : H ≤ L ⊔ T) :
@@ -118,7 +122,7 @@ theorem L₁T_max {z : G} (hz : z ∈ fsuV1 T V) (hz1 : z ≠ 1) (H : Subgroup G
   · left
     exact le_antisymm (by rw [S.L₁T_eq hz hz1]; exact le_inf hHX hHz) hPH
   right
-  obtain ⟨h, hhH, hhz⟩ := IsConcreteLE.not_le_iff_exists.1 hHz
+  obtain ⟨h, hhH, hhz⟩ := not_le_iff_exists_mem_notMem.1 hHz
   have hzV : z ∈ V := (mem_inf.mp hz).1
   have hXV : L ⊔ T ≤ normalizer (V : Set G) := sup_le S.LV S.TV
   have hhN := hXV (hHX hhH)
@@ -141,7 +145,7 @@ theorem L₁T_max {z : G} (hz : z ∈ fsuV1 T V) (hz1 : z ≠ 1) (H : Subgroup G
     obtain ⟨g, hgL, hgz, hgw⟩ := S.exists_conj_eq hz hw hv hw1 hwz hv1 hvz
     have hgH : g ∈ H := hPH (by
       rw [hP]
-      exact ⟨mem_sup_left hgL, mem_centralizer_singleton_iff.2 (by
+      exact ⟨Subgroup.mem_sup_left hgL, mem_centralizer_singleton_iff.2 (by
         calc g * z = g * z * g⁻¹ * g := by group
           _ = z * g := by rw [hgz])⟩)
     refine ⟨g * h, mul_mem hgH hhH, ?_⟩
@@ -149,7 +153,7 @@ theorem L₁T_max {z : G} (hz : z ∈ fsuV1 T V) (hz1 : z ≠ 1) (H : Subgroup G
       _ = l * z * l⁻¹ := hgw
   have hkl : k⁻¹ * l ∈ L₁Of L (fsuV1 T V) ⊔ T := by
     rw [hP]
-    refine mem_inf.2 ⟨mul_mem (inv_mem (hHX hkH)) (mem_sup_left hl),
+    refine mem_inf.2 ⟨mul_mem (inv_mem (hHX hkH)) (Subgroup.mem_sup_left hl),
       mem_centralizer_singleton_iff.2 ?_⟩
     calc k⁻¹ * l * z = k⁻¹ * (l * z * l⁻¹) * l := by group
       _ = k⁻¹ * (k * z * k⁻¹) * l := by rw [hkz]
@@ -161,32 +165,14 @@ end L32NSet14.Setting
 
 namespace U3
 
-theorem card_autOn_dvd [Finite G] {L V : Subgroup G} (hLV : L ≤ normalizer (V : Set G))
-    (hO : pCoreOf 2 L ≤ centralizer (V : Set G)) :
-    Nat.card ↥(autOn L V) ∣ Nat.card (↥L ⧸ CFSG.pCore 2 ↥L) := by
-  have hO2 : CFSG.pCore 2 ↥L ≤ (A6.autOnHom hLV).ker := by
-    intro x hx
-    rw [MonoidHom.mem_ker]
-    have hxC : (x : G) ∈ centralizer (V : Set G) := hO (coe_mem_pCoreOf_iff.2 hx)
-    exact Subtype.ext (by
-      rw [A6.autOnHom_apply]
-      exact A1b.conjAct_eq_one_iff.2 hxC)
-  let φ₁ : (↥L ⧸ CFSG.pCore 2 ↥L) →* ↥(autOn L V) :=
-    QuotientGroup.lift (CFSG.pCore 2 ↥L) (A6.autOnHom hLV) hO2
-  have hφ₁ : Function.Surjective φ₁ := by
-    intro y
-    obtain ⟨x, rfl⟩ := A6.autOnHom_surjective hLV y
-    exact ⟨(x : ↥L ⧸ CFSG.pCore 2 ↥L), rfl⟩
-  exact Subgroup.card_dvd_of_surjective hφ₁
-
 theorem stmt13_3_10_L32 (h1332 : Stmt13_3_2) (h1222 : Stmt12_2_2) (h1334 : A6.Stmt13_3_4)
     (hC137 : C137Statement) [Finite G] {T L V : Subgroup G} (hH : QTH13 G T L)
     (hV : IsIrrPlusIn L (reducedAggregate (L ⊔ T)) T V) (hZV : V ⊓ centralizer (L : Set G) = ⊥)
     (hlin : LieModel (↥L ⧸ CFSG.pCore 2 ↥L) .PSL 3 2 1) :
     CharNormal (baum (pCoreOf 2 (L₁Of L (fsuV1 T V) ⊔ T))) (L ⊔ T) ∨ IsLnBlock L 3 := by
   have hcL : Nat.card (↥L ⧸ CFSG.pCore 2 ↥L) = 168 := by
-    obtain ⟨e⟩ := nonempty_equiv_SL32_of_lieModel hlin
-    rw [Nat.card_congr e.toEquiv, HSType.card_SL_three_two]
+    obtain ⟨e⟩ := LieModel.nonempty_mulEquiv_SL_three_two hlin
+    rw [Nat.card_congr e.toEquiv, E9P2.FinL3.card_sl3]
   obtain ⟨-, ⟨hTL, -, -, -⟩, ⟨-, hall⟩, -⟩ := h1332 G T L hH L hH.faithful
   obtain ⟨-, -, -, hab, hmod⟩ := hall V hV
   have hLV : L ≤ normalizer (V : Set G) := hV.2.2.1
@@ -200,13 +186,13 @@ theorem stmt13_3_10_L32 (h1332 : Stmt13_3_2) (h1222 : Stmt12_2_2) (h1334 : A6.St
       ∃ _ : IsMulCommutative ↥V, BinaryNaturalSL (V := ↥V) (autOn L V) ⊤ ⊥ 3 1 := by
     rcases hmod with ⟨h5, -⟩ | ⟨h6, -⟩ | ⟨-, hc2, -⟩ | ⟨-, hn, -⟩ | ⟨hu, -, -⟩
     · exfalso
-      obtain ⟨e⟩ := A6.nonempty_mulEquiv_of_realizes (A6.altDn_faithful (by norm_num)) h5
+      obtain ⟨e⟩ := A6.nonempty_mulEquiv_of_realizes (altDn_faithful_of_five_le (by norm_num)) h5
       have e' : ↥(autOn L V) ≃* ↥(alternatingGroup (Fin 5)) := e
       rw [Nat.card_congr e'.toEquiv, nat_card_alternatingGroup, Nat.card_eq_fintype_card,
         Fintype.card_fin] at hdvd
       norm_num [Nat.factorial] at hdvd
     · exfalso
-      obtain ⟨e⟩ := A6.nonempty_mulEquiv_of_realizes (A6.altDn_faithful (by norm_num)) h6
+      obtain ⟨e⟩ := A6.nonempty_mulEquiv_of_realizes (altDn_faithful_of_five_le (by norm_num)) h6
       have e' : ↥(autOn L V) ≃* ↥(alternatingGroup (Fin 6)) := e
       rw [Nat.card_congr e'.toEquiv, nat_card_alternatingGroup, Nat.card_eq_fintype_card,
         Fintype.card_fin] at hdvd
@@ -216,7 +202,7 @@ theorem stmt13_3_10_L32 (h1332 : Stmt13_3_2) (h1222 : Stmt12_2_2) (h1334 : A6.St
       exact absurd hc2 (by norm_num)
     · exact ⟨hab, hn⟩
     · exfalso
-      have := card_of_lieModel_PSU_three_three hu
+      have := LieModel.card_psu_three_three hu
       omega
   have h1281 := L32NSet14.hyp1281One h1332 hH hV hlin hnat
   have hV1 := L32NSet14.isTSub_V1 h1332 h1334 hH hV hZV

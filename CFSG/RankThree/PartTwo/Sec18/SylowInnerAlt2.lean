@@ -2,6 +2,8 @@ module
 
 public import CFSG.RankThree.PartTwo.Sec18.Item18ResProofTools
 import CFSG.RankThree.PartTwo.Sec18.Item18ResProofAlt1C
+import CFSG.RankThree.PartTwo.Sec4.T444.L34Shape
+import CFSG.Shared.RankThree.PartTwo.KFacts.L34Sections
 
 public section
 
@@ -58,8 +60,8 @@ theorem false_of_alt2_of_centralizer_le {X K J L : Subgroup G} (hLX : L ≤ X) (
     hQXK ⟨Sec19.Step1910Proof.commutator_mem_pCoreOf hJ hK (Ne.symm hKJne) hj hk,
       K.mul_mem ((Subgroup.mem_normalizer_iff.mp (hJK hj) k).mp hk) (K.inv_mem hk)⟩
   have hcKJ : (K ⊔ J).map (MulAut.conj c).toMonoidHom = K ⊔ J := by
-    rw [← hLXeq, Subgroup.map_commutator, Late.map_conj_eq_of_mem_normalizer hcN,
-      Late.map_conj_eq_of_mem_normalizer (Subgroup.le_normalizer hcX)]
+    rw [← hLXeq, Subgroup.map_commutator, LocalAnalysis.RankThreeTheoremC.TenThirteen.SolvNone.map_conj_eq_of_mem_normalizer_l28 hcN,
+      LocalAnalysis.RankThreeTheoremC.TenThirteen.SolvNone.map_conj_eq_of_mem_normalizer_l28 (Subgroup.le_normalizer hcX)]
   have hcomp : ∀ S ∈ oTwoComponentsIn X, S ≤ K ⊔ J → S = K ∨ S = J := by
     intro S hS hSKJ
     by_contra hne
@@ -94,7 +96,7 @@ theorem false_of_alt2_of_centralizer_le {X K J L : Subgroup G} (hLX : L ≤ X) (
       le_iSup₂_of_le (J.map (MulAut.conj x).toMonoidHom) ⟨x, hx, rfl⟩ le_rfl
     have hJ1 : J ≤ ⨆ S ∈ 𝓢, S :=
       le_iSup₂_of_le J
-        ⟨1, X.one_mem, (Late.map_conj_eq_of_mem_normalizer (Subgroup.one_mem _)).symm⟩ le_rfl
+        ⟨1, X.one_mem, (LocalAnalysis.RankThreeTheoremC.TenThirteen.SolvNone.map_conj_eq_of_mem_normalizer_l28 (Subgroup.one_mem _)).symm⟩ le_rfl
     have hKle : K ≤ (⨆ S ∈ 𝓢, S) ⊔ QX := by
       have h1 : ⁅L, X⁆ ≤ (⨆ S ∈ 𝓢, S) ⊔ QX := by
         rw [Subgroup.commutator_le]
@@ -124,7 +126,7 @@ theorem false_of_alt2_of_centralizer_le {X K J L : Subgroup G} (hLX : L ≤ X) (
     · obtain ⟨x, hx, hKx⟩ := hK𝓢
       have hLx : L.map (MulAut.conj x).toMonoidHom ≤ K ⊔ QX := by
         have h1 := Subgroup.map_mono (f := (MulAut.conj x).toMonoidHom) hLJX
-        rwa [Subgroup.map_sup, ← hKx, Late.map_conj_eq_of_mem_normalizer (hXQX hx)] at h1
+        rwa [Subgroup.map_sup, ← hKx, LocalAnalysis.RankThreeTheoremC.TenThirteen.SolvNone.map_conj_eq_of_mem_normalizer_l28 (hXQX hx)] at h1
       obtain ⟨eLx⟩ := nonempty_quotient_map_conj x eL
       exact false_of_le_sup_pCoreOf hK eK eLx hLx
     · exact false_of_le_iSup_sup_pCoreOf hK 𝓢 h𝓢mem hK𝓢 hKle
@@ -146,7 +148,7 @@ theorem false_of_alt2_of_centralizer_le {X K J L : Subgroup G} (hLX : L ≤ X) (
     have e : x * l * x⁻¹ * l⁻¹ = x * (l * x⁻¹ * l⁻¹) := by group
     rw [e]
     exact K.mul_mem hx.1 h1
-  have : IsSimpleGroup (projSL 3 (GaloisField 2 2)) := isSimpleGroup_projSL_three_four
+  have : IsSimpleGroup (projSL 3 (GaloisField 2 2)) := Sec20.isSimpleGroup_projSL_three_galois_four
   have hsimple : IsSimpleGroup (L ⧸ CFSG.pCore 2 L) := eL.isSimpleGroup
   set π : L →* L ⧸ CFSG.pCore 2 L := QuotientGroup.mk' (CFSG.pCore 2 L) with hπ
   have hDn : (D.subgroupOf L).Normal :=
@@ -158,7 +160,7 @@ theorem false_of_alt2_of_centralizer_le {X K J L : Subgroup G} (hLX : L ≤ X) (
       intro d hd
       have h1 : π ⟨d, hd.2⟩ ∈ (D.subgroupOf L).map π := ⟨⟨d, hd.2⟩, hd, rfl⟩
       rw [hbot, Subgroup.mem_bot, hπ, QuotientGroup.mk'_apply, QuotientGroup.eq_one_iff,
-        mem_pCore_iff_mem_pCoreOf] at h1
+        Sec15.Push153.mem_pCore_iff_mem_pCoreOf] at h1
       exact h1
     have hK₁ : ∀ x ∈ K ⊓ C, ∀ k ∈ K, x * k * x⁻¹ * k⁻¹ ∈ QK := fun x hx =>
       commutator_mem_pCoreOf_of_diag hJK hKJ hJKc hKp hLKJ hLp eK eL hLJ
@@ -192,7 +194,7 @@ theorem false_of_alt2_of_centralizer_le {X K J L : Subgroup G} (hLX : L ≤ X) (
       obtain ⟨d, hd, hdl⟩ := h1
       have h2 : (d : G)⁻¹ * l ∈ QL := by
         rw [hπ, QuotientGroup.mk'_apply, QuotientGroup.mk'_apply, QuotientGroup.eq,
-          mem_pCore_iff_mem_pCoreOf] at hdl
+          Sec15.Push153.mem_pCore_iff_mem_pCoreOf] at hdl
         simpa using hdl
       have e : l = (d : G) * ((d : G)⁻¹ * l) := by group
       rw [e]

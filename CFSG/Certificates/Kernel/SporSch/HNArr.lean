@@ -5,6 +5,7 @@ public import CFSG.Sporadic.HNSchreier.Faithful
 public import CFSG.Sporadic.HNSchreier.LocalCheckInputs
 public import CFSG.Certificates.Kernel.Spor.PWord
 public import CFSG.Sporadic.Schreier.ONPermArr
+import CFSG.Init.Data.Array.Basic
 
 public section
 
@@ -40,7 +41,7 @@ theorem gi_inv' (g : JH) {x : ℕ} (hx : x < nPts) : gi g (gi g⁻¹ x) = x := b
 theorem arrJ_size (g : JH) : (arrJ g).size = nPts := by simp [arrJ]
 
 theorem arrJ_get (g : JH) {x : ℕ} (hx : x < nPts) : (arrJ g)[x]! = gi g x :=
-  ofFn_get' (f := gi g) hx
+  ofFnGet (f := gi g) hx
 
 theorem arrJ_ext {a : Array ℕ} {g : JH} (hs : a.size = nPts) (h : ∀ x < nPts, a[x]! = gi g x) :
     a = arrJ g :=
@@ -62,28 +63,10 @@ theorem pcomp_arrJ (g h : JH) : pcomp nPts (arrJ g) (arrJ h) = arrJ (g * h) := b
 theorem pid_arrJ : pid nPts = arrJ 1 :=
   arrJ_ext (by simp [pid]) fun x hx => by rw [pid_get' hx, gi_one hx]
 
-theorem pinvCand_size (n : ℕ) (t : Array ℕ) : (pinvCand n t).size = n := by
-  have heq : pinvCand n t =
-      (List.range' 0 n).foldl (fun p i => p.set! t[i]! i) (Array.replicate n 0) := by
-    unfold pinvCand
-    simp [Std.Legacy.Range.forIn_eq_forIn_range', Std.Legacy.Range.size,
-      List.forIn_pure_yield_eq_foldl]
-  rw [heq]
-  have : ∀ (l : List ℕ) (p : Array ℕ), (l.foldl (fun p i => p.set! t[i]! i) p).size = p.size := by
-    intro l
-    induction l with
-    | nil => intro p; rfl
-    | cons a l ih => intro p; rw [List.foldl_cons, ih]; simp
-  rw [this]
-  simp
-
 theorem pinvCand_arrJ (g : JH) : pinvCand nPts (arrJ g) = arrJ g⁻¹ := by
-  refine arrJ_ext (pinvCand_size _ _) fun x hx => ?_
+  refine arrJ_ext (CertificateChecks.KernelSpor.ONOrd.pinvCand_size _ _) fun x hx => ?_
   exact CFSG.KS.CB.pinvCand_get (T := gi g) (U := gi g⁻¹) (fun y hy => gi_lt g hy)
     (fun y hy => gi_inv g hy) hx
-
-theorem peq_refl (n : ℕ) (a : Array ℕ) : peq n a a = true :=
-  CFSG.ONSchreier.allBelowN_iff.2 fun _ _ => beq_self_eq_true _
 
 theorem pisInv_arrJ (g : JH) : pisInv nPts (arrJ g) (arrJ g⁻¹) = true := by
   refine CFSG.ONSchreier.allBelowN_iff.2 fun x hx => ?_
@@ -143,10 +126,6 @@ theorem foldr_GZ {m : ℕ} {gs : ℕ → JH} :
       gi_mul _ _ hx]
     unfold GZ lJ
     split_ifs <;> rfl
-
-theorem plettersOK_iff {j : ℕ} {w : List ℤ} :
-    plettersOK j w = true ↔ ∀ l ∈ w, l ≠ 0 ∧ l.natAbs ≤ j := by
-  simp [plettersOK, List.all_eq_true]
 
 theorem progRegs_arrJ : ∀ (prog : List (ℕ × ℕ × ℕ)) (regs : Array (Array ℕ)) (G : ℕ → JH),
     (∀ t ∈ prog, t.1 < 11 ∧ t.2.1 < 11 ∧ t.2.2 < 11) → regs.size = 11 →
@@ -253,7 +232,7 @@ theorem strongOK_arrJ {W : Array (List ℤ)} {g0 g1 : JH} {s : ℕ} (hs : W.size
     rcases Nat.lt_or_ge j 2 with h | h
     · simp [h]
     · have hw := hW j h hj
-      rw [plettersOK_iff.2 hw, pword_arrJ strong_arrs W[j]! fun l hl =>
+      rw [EvenSporadicStandard.Solomon78.plettersOK_iff.2 hw, pword_arrJ strong_arrs W[j]! fun l hl =>
         ⟨(hw l hl).1, by have := (hw l hl).2; omega⟩, strong_get hj, ← sJ_two h hw]
       simp [peq_refl]
 

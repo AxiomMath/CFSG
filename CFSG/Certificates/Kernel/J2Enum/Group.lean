@@ -4,6 +4,7 @@ public import CFSG.Certificates.Kernel.Spor.RawSiftK
 import CFSG.Certificates.Kernel.Spor.SiftKComplete
 import CFSG.Certificates.Kernel.Spor.PackFld
 import all CFSG.Certificates.Kernel.U6Sec3.ProdAll
+import CFSG.Shared.Certificates.Data.CFSGNative.MonsterB.Co2Chain
 
 public section
 
@@ -66,11 +67,11 @@ private theorem rep_of_siftA {n : ℕ} {O S : Array (Array ℕ)} {base : Array �
     obtain ⟨hk, h⟩ := h
     have rI := (CFSG.KC.U6Sec3.ProdPf.rep_T hF hlb hk).2
     obtain ⟨γ', hγ'⟩ := ih (l + 1) (by omega) _ (fun i hi => by
-      rw [compA_get hi]
+      rw [CertificateChecks.KernelSpor.OddCore.compA_get hi]
       exact rI.lt (hg i hi)) h
     refine ⟨levT n S base l ((lev n S base l).pos[g[base[l]!]!]!) * γ', fun x => ?_⟩
     have e1 := hγ' x
-    rw [compA_get x.2] at e1
+    rw [CertificateChecks.KernelSpor.OddCore.compA_get x.2] at e1
     have e2 : γ' x = (levT n S base l ((lev n S base l).pos[g[base[l]!]!]!))⁻¹
         ⟨g[(x : ℕ)]!, hg x x.2⟩ :=
       Fin.ext (by rw [← e1, rI.apply (hg x x.2)])
@@ -140,8 +141,8 @@ theorem group3 {n w kS kO BP NS CH : ℕ} {PS PSI LR TR TRI : ℕ → ℕ} {D : 
     · intro h
       have hsA := siftK_sound hb hp hl rfl hr h
       obtain ⟨γ, hγ⟩ := rep_of_siftA hF base.size 0 (by simp) _
-        (fun i hi => by rw [Raw.Orb.unpack_get hi]; exact hXr i hi) hsA
-      refine ⟨γ, ?_, fun z => by rw [← Raw.Orb.unpack_get z.2]; exact hγ z⟩
+        (fun i hi => by rw [SporSch.unpack_getT hi]; exact hXr i hi) hsA
+      refine ⟨γ, ?_, fun z => by rw [← SporSch.unpack_getT z.2]; exact hγ z⟩
       rw [hGH]
       exact CFSG.KC.U6Sec3.ProdPf.mem_of_sift hF (Nat.zero_le _) hγ hsA
     · rintro ⟨γ, hγ, hP⟩

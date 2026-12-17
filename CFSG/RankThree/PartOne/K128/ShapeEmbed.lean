@@ -49,7 +49,7 @@ theorem sylowShape_of_embeds {p e m₁ m₂ : ℕ} (hp : p.Prime) {L : Type*} [F
     have hidx0 : S.index ≠ 0 := Subgroup.index_ne_zero_of_finite
     have h2 := congrArg (fun n => n.factorization p) h1
     rw [Nat.factorization_mul (Nat.card_pos.ne') hidx0, hk, Nat.Prime.factorization_pow hp] at h2
-    simp only [Finsupp.add_apply, Finsupp.single_eq_same,
+    simp only [add_apply, Finsupp.single_eq_same,
       Nat.factorization_eq_zero_of_not_dvd hidx, add_zero] at h2
     omega
   obtain ⟨Φ, hΦ, hΦm⟩ := h S hS

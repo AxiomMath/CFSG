@@ -3,6 +3,7 @@ module
 public import CFSG.GH74.GLS.Stage1.Thm3.Sec4.Equiv
 public import CFSG.Adapters.ProjectiveSpecialLinear
 public import CFSG.GH74.GLS.Stage1.Thm3.Sec4.Basic
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -26,32 +27,19 @@ theorem syl2In_of_isSylowOf [Finite G] {P H : Subgroup G}
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   exact CFSG.ABGLocalTools.isSylowOf_iff.1 h
 
-theorem le_pPrimeCoreOf' {N X : Subgroup G} (hNX : N ≤ X)
-    (hnorm : ∀ x ∈ X, ∀ n ∈ N, x * n * x⁻¹ ∈ N) (hodd : Odd (Nat.card ↥N)) :
-    N ≤ pPrimeCoreOf 2 X := by
-  have hnormal : (N.subgroupOf X).Normal := ⟨fun a ha h => by
-    rw [Subgroup.mem_subgroupOf] at ha ⊢
-    simpa using hnorm (h : G) h.2 (a : G) ha⟩
-  have hcop' : Nat.Coprime 2 (Nat.card ↥(N.subgroupOf X)) := by
-    rw [Nat.card_congr (Subgroup.subgroupOfEquivOfLe hNX).toEquiv]
-    exact Nat.coprime_two_left.2 hodd
-  have hle : N.subgroupOf X ≤ pPrimeCore 2 ↥X := le_sSup ⟨hnormal, hcop'⟩
-  rw [← Subgroup.map_subgroupOf_eq_of_le hNX]
-  exact Subgroup.map_mono hle
-
 theorem isOddCore_pPrimeCoreOf [Finite G] (X : Subgroup G) :
     M.IsOddCore X (pPrimeCoreOf 2 X) where
-  le := TwoThin.pPrimeCoreOf_le X
+  le := Stage2.Bender.Thm2.L128.pPrimeCoreOf_le X
   normal := fun _ hx _ hn => TwoThin.pPrimeCoreOf_normalized X hx hn
-  odd := TwoThin.card_pPrimeCoreOf_odd X
+  odd := Stage2.Signalizer.L52Two.odd_card_O X
   max := fun _ hNX hnorm hodd => le_pPrimeCoreOf' hNX hnorm hodd
 
 theorem rk1_of_pRank_one [Finite G] {K : Subgroup G} (hr : pRank 2 ↥K = 1) : M.Rk1 K := by
   intro a ha b hb ha2 hb2 hab
   by_contra hne
   push Not at hne
-  exact hne.2.2 (eq_of_pRank_one hr ha hb (orderOf_eq_two_of_mul_self_eq_one ha2 hne.1)
-    (orderOf_eq_two_of_mul_self_eq_one hb2 hne.2.1) hab)
+  exact hne.2.2 (eq_of_pRank_one hr ha hb (orderOf_eq_two' ha2 hne.1)
+    (orderOf_eq_two' hb2 hne.2.1) hab)
 
 theorem nonab_of_isPCompIn [Finite G] {X K : Subgroup G} (hK : IsPCompIn 2 X K) :
     ∃ a ∈ K, ∃ b ∈ K, ⁅a, b⁆ ∉ pPrimeCoreOf 2 K := by

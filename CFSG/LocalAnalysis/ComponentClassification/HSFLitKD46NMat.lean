@@ -123,7 +123,7 @@ theorem mul_central {n e : X} {c : Fin 4 → V4} (h : I.Mat n c)
 theorem central_mul {n e : X} {c : Fin 4 → V4} (h : I.Mat n c)
     (he : e ∈ centralizer (I.E : Set X)) : I.Mat (e * n) c := by
   have := (of_mem_centralizer he).mul h
-  rwa [show comp bas c = c from funext fun i => lin_bas_self (c i)] at this
+  rwa [show comp bas c = c from funext fun i => CFSG.ComponentClassification.HSFLit.A7Base.Inst.lin_bas_self (c i)] at this
 
 theorem pw {n : X} {c : Fin 4 → V4} (h : I.Mat n c) (e : Fin 2) :
     I.Mat (n ^ (e : ℕ)) (HSFLit.pw c e) :=

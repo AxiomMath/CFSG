@@ -4,6 +4,9 @@ public import CFSG.SignalizerFunctorTheorem.McBride.Models.NearSolvable.Sections
 public import CFSG.SignalizerFunctorTheorem.McBride.Models.NearSolvable.Orders
 import CFSG.SignalizerFunctorTheorem.McBride.Models.NearSolvable.Arith
 import CFSG.SignalizerFunctorTheorem.NearModels.Unitary.Basic
+import CFSG.Mathlib.Algebra.Ring.Parity
+import CFSG.Shared.SignalizerFunctorTheorem.McBride.Models.NearSolvable.Arith
+import CFSG.Shared.ThirdParty.QiuzhenCFSG.BenderSuzuki.External.Huppert.II.theorem_6_14
 
 public section
 
@@ -19,7 +22,7 @@ theorem isSolvable_of_lt_top_psl2Even {p : ℕ} (hp : p.Prime)
     (H : Subgroup (Matrix.ProjectiveSpecialLinearGroup (Fin 2) (GaloisField 2 p)))
     (hH : H ≠ ⊤) : Group.IsSolvable H := by
   by_contra hns
-  have hcard := card_psl2_even hp.ne_zero
+  have hcard := EvenSporadicStandard.J1Std.WalterArith.card_psl2_two_pow hp.ne_zero
   have hcop := hY.1
   rw [hcard] at hcop
   have hp2 : p ≠ 2 := by
@@ -87,7 +90,7 @@ theorem isSolvable_of_lt_top_sz {n : ℕ} (hp : (2 * n + 1).Prime)
   have hp2 : 2 * n + 1 ≠ 2 := by omega
   have hodd : Odd (2 * n + 1) := odd_two_mul_add_one n
   have hp1 : 1 ≤ 2 * n + 1 := by omega
-  have h3 := two_pow_mod_three hodd
+  have h3 := two_pow_mod_three_odd hodd
   obtain ⟨S, _, hSmodel, hSdvd⟩ := exists_model_card_dvd_of_not_isSolvable hY H hns
   have hdvd := hSdvd.trans (Subgroup.card_subgroup_dvd_card H)
   rw [hcard] at hdvd
@@ -120,15 +123,15 @@ theorem exists_dvd_psl2Even_of_not_isSolvable_unitary
     norm_num
   have hodd : Odd p := hp.odd_of_ne_two hp2
   have hcard := card_psu3_of_odd hodd
-  have h3 := two_pow_mod_three hodd
-  have h5 := two_pow_mod_five hodd
+  have h3 := two_pow_mod_three_odd hodd
+  have h5 := two_pow_odd_mod_five hodd
   have h9 := two_pow_mod_nine (prime_mod_six hp hp2 hp3)
   have hp3le : 3 ≤ p := by have := hp.two_le; omega
   obtain ⟨S, _, hSmodel, hSdvd⟩ := exists_model_card_dvd_of_not_isSolvable hY H hns
   have hdvd := hSdvd.trans (Subgroup.card_subgroup_dvd_card H)
   rw [hcard] at hdvd
   rcases nearSimpleModel_card hp hp2 hSmodel with h | h | h | h
-  · rw [card_psl2_even hp.ne_zero, ← h]
+  · rw [EvenSporadicStandard.J1Std.WalterArith.card_psl2_two_pow hp.ne_zero, ← h]
     exact hSdvd
   · rw [h] at hdvd
     exact (not_twentyseven_dvd_psu3 h9

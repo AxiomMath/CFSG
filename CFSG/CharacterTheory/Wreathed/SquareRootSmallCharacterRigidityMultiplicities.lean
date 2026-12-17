@@ -90,20 +90,10 @@ theorem signedTest_mem_virtual (ε : ℤ) (A B D : BlocksIrr G) :
     signedTest ε A B D ∈ BlocksVChar G := by
   exact (BlocksVChar G).add_mem
     ((BlocksVChar G).sub_mem
-      ((BlocksVChar G).sub_mem (AddSubgroup.subset_closure (principal_mem_blocksIrr G))
+      ((BlocksVChar G).sub_mem (AddSubgroup.subset_closure (DirectProduct.one_mem_blocksIrr G))
         ((BlocksVChar G).zsmul_mem (AddSubgroup.subset_closure A.property) ε))
       (AddSubgroup.subset_closure B.property))
     ((BlocksVChar G).zsmul_mem (AddSubgroup.subset_closure D.property) ε)
-
-theorem innerProduct_sub_right [Fintype G] (f g h : G → ℂ) :
-    BlocksInnerProduct f (g - h) = BlocksInnerProduct f g - BlocksInnerProduct f h := by
-  simp only [BlocksInnerProduct, Pi.sub_apply, map_sub, mul_sub,
-    Finset.sum_sub_distrib, mul_sub]
-
-theorem innerProduct_add_right [Fintype G] (f g h : G → ℂ) :
-    BlocksInnerProduct f (g + h) = BlocksInnerProduct f g + BlocksInnerProduct f h := by
-  simp only [BlocksInnerProduct, Pi.add_apply, map_add, mul_add,
-    Finset.sum_add_distrib, mul_add]
 
 theorem innerProduct_zsmul_right [Fintype G] (f g : G → ℂ) (ε : ℤ) :
     BlocksInnerProduct f (ε • g) = (ε : ℂ) * BlocksInnerProduct f g := by
@@ -150,7 +140,7 @@ theorem character_eq_of_agree_on_signed_support [Fintype G]
     rwa [hdegreeμ]
   have hμA := multiplicity_eq_zero_of_degree_lt μ A hbound hA
   have hμD := multiplicity_eq_zero_of_degree_lt μ D hbound hD
-  let P : BlocksIrr G := ⟨1, principal_mem_blocksIrr G⟩
+  let P : BlocksIrr G := ⟨1, DirectProduct.one_mem_blocksIrr G⟩
   have hBP : B ≠ P := fun h => hB (congrArg Subtype.val h)
   have hBA : B ≠ A := by
     intro h

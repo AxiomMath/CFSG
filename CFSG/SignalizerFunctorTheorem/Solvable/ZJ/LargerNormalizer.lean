@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.SignalizerFunctor.SignalizerFactorization
 public import CFSG.LocalAnalysis.SignalizerFunctor.ThompsonSubgroupTransport
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 

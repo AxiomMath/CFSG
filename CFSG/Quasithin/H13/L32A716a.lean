@@ -1,6 +1,8 @@
 module
 
 public import CFSG.Quasithin.H13.L32A715k
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -73,7 +75,7 @@ theorem exists_frame : ∃ a b c y : ↥(hz T V) ⧸ CFSG.pCore 2 ↥(hz T V),
     exact Heis.center_ne_top hK (eq_top_iff.mpr fun x _ => hno x)
   set a : ↥(hz T V) ⧸ CFSG.pCore 2 ↥(hz T V) := a'.1 with hadef
   have haK : a ∈ modO2Image (hz T V) (oTwoUpper H) := a'.2
-  obtain ⟨b', hb'⟩ := Heis.exists_comm_ne_one_of_not_mem ha'
+  obtain ⟨b', hb'⟩ := exists_comm_ne_one_of_not_mem ha'
   set b : ↥(hz T V) ⧸ CFSG.pCore 2 ↥(hz T V) := b'.1 with hbdef
   have hbK : b ∈ modO2Image (hz T V) (oTwoUpper H) := b'.2
   set ζ := a⁻¹ * b⁻¹ * a * b with hζ
@@ -94,7 +96,7 @@ theorem exists_frame : ∃ a b c y : ↥(hz T V) ⧸ CFSG.pCore 2 ↥(hz T V),
         (a * b) * a⁻¹ * b⁻¹ := rfl
       _ = 1 := by rw [e']; group
   obtain ⟨n, hn⟩ := Subgroup.mem_zpowers_iff.mp hζZ
-  obtain ⟨s, hs3, hs⟩ := Heis.exists_pow_lt_three_of_zpow hc3 n
+  obtain ⟨s, hs3, hs⟩ := exists_pow_eq_zpow hc3 n
   have hs0 : s % 3 ≠ 0 := by
     rw [Nat.mod_eq_of_lt hs3]
     intro e
@@ -107,7 +109,7 @@ theorem exists_frame : ∃ a b c y : ↥(hz T V) ⧸ CFSG.pCore 2 ↥(hz T V),
   have hinva := hinv a haK
   rw [← hcz] at hinva
   obtain ⟨n', hn'⟩ := Subgroup.mem_zpowers_iff.mp hinva
-  obtain ⟨k, -, hk⟩ := Heis.exists_pow_lt_three_of_zpow hc3 n'
+  obtain ⟨k, -, hk⟩ := exists_pow_eq_zpow hc3 n'
   have hyinv : (y ^ 2)⁻¹ = y ^ 2 := inv_eq_of_mul_eq_one_right hy22
   have hck : c ^ k * a⁻¹ = a⁻¹ * c ^ k := by
     have h1 := ((show Commute a c from hcent a haK).pow_right k).eq

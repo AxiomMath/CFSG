@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.ComponentClassification.GS82PCSporSL2
 public import CFSG.LocalAnalysis.ComponentClassification.GS82PCSporOrd
 public import CFSG.LocalAnalysis.ComponentClassification.SolMaxFiveFHeA
+import CFSG.Adapters.LieModelSmallOrders
+import CFSG.HardMathSupport.Foote.Coordinator.SplitFrame.Components
 
 public section
 
@@ -110,21 +112,6 @@ theorem exists_involution_commute_seven {C : Type*} [Group C] [Finite C]
   · rw [Subgroup.orderOf_coe, hr, hR7]
   · exact (mem_centralizer_iff.mp hgk r r.2).symm
 
-theorem exists_ne_of_quasisimple {Q : Type*} [Group Q] (hQ : IsQuasisimple Q) :
-    ∃ a b : Q, a * b ≠ b * a := by
-  obtain ⟨-, -, a, b, hab⟩ := hQ
-  obtain ⟨a, rfl⟩ := QuotientGroup.mk_surjective a
-  obtain ⟨b, rfl⟩ := QuotientGroup.mk_surjective b
-  exact ⟨a, b, fun h => hab (by rw [← QuotientGroup.mk_mul, ← QuotientGroup.mk_mul, h])⟩
-
-theorem isSimpleGroup_of_quasisimple {Q : Type*} [Group Q] (hQ : IsQuasisimple Q)
-    (hZ : center Q = ⊥) : IsSimpleGroup Q := by
-  have : IsSimpleGroup (Q ⧸ center Q) := hQ.2.1
-  have : Nontrivial Q := LocalCores.isQuasisimple_nontrivial hQ
-  exact IsSimpleGroup.isSimpleGroup_of_surjective
-    ((QuotientGroup.quotientMulEquivOfEq hZ).trans QuotientGroup.quotientBot).toMonoidHom
-    (MulEquiv.surjective _)
-
 theorem isSimpleGroup_of_mulEquiv' {A B : Type*} [Group A] [Group B] [IsSimpleGroup A]
     [Nontrivial B] (e : A ≃* B) : IsSimpleGroup B :=
   IsSimpleGroup.isSimpleGroup_of_surjective e.toMonoidHom e.surjective
@@ -134,7 +121,7 @@ section M22
 
 theorem card_of_lieModel_psl_two_seven {X : Type} [Group X] (hL : LieModel X .PSL 2 7 1) :
     Nat.card X = 168 := by
-  have ha := SeitzReduction.F4Pilot.statedLieAdmissible_of_lieModel hL
+  have ha := LieModel.admissible hL
   obtain ⟨-, h1, -⟩ := CatLeafProof.lieOrderFormulasInput X .PSL 2 7 1 ha hL
   have hd : CatLeaf.lieOrderDivisor .PSL 2 (7 ^ 1) = 2 := by decide
   have hn : CatLeaf.lieOrderNumerator .PSL 2 (7 ^ 1) = 336 := by decide
@@ -175,7 +162,7 @@ theorem false_of_m22_commute {S : Type} [Group S] [Finite S] [IsSimpleGroup S]
     rw [SporFix.card_fixedSubgroup_eq e, hα]
     exact h384
   have hrmem : r ∈ fixedSubgroup (MulAut.conj c) := by
-    rw [LocalAnalysis.ComponentInitial.mem_fixedSubgroup_iff, MulAut.conj_apply, hcr,
+    rw [CatFC.nfdc_mem_fixedSubgroup, MulAut.conj_apply, hcr,
       mul_inv_cancel_right]
   have h7 := orderOf_dvd_natCard (⟨r, hrmem⟩ : fixedSubgroup (MulAut.conj c))
   rw [Subgroup.orderOf_mk, hr, hcard] at h7
@@ -228,11 +215,11 @@ theorem false_of_m22 (hGA : TBLit.GriessMultipliersAllModels)
     · exfalso
       have h20160 : Nat.card (T ⧸ center T) = 20160 := by
         rw [← hcT, card_fusionZStar_eq]
-        exact OddStandard.GlueL34.card_eq_of_lieModel_psl34 hL
+        exact LieModel.card_psl_three_four hL
       omega
   have h168 : Nat.card (T ⧸ center T) = 168 := card_of_lieModel_psl_two_seven hL
   obtain ⟨t, hSL, -⟩ := exists_sl2Facts hGA hGC hI.quasiT
-    (isPGroup_center_of_pPrimeCore_eq_bot hI.oddCoreT) hI.centerT (p := 7) (f := 1)
+    (Sol78.center_isPGroup_two hI.oddCoreT) hI.centerT (p := 7) (f := 1)
     (by norm_num) (by norm_num) hL
   have hT336 : Nat.card T = 336 := by
     have h1 := Subgroup.card_eq_card_quotient_mul_card_subgroup (center T)
@@ -247,12 +234,12 @@ theorem false_of_m22 (hGA : TBLit.GriessMultipliersAllModels)
       have h1 := Subgroup.card_eq_card_quotient_mul_card_subgroup (center P)
       rw [hP168, ← hI.card, h168] at h1
       exact Subgroup.eq_bot_of_card_eq _ (by omega)
-    have hPs : IsSimpleGroup P := isSimpleGroup_of_quasisimple hI.quasiP hZP
+    have hPs : IsSimpleGroup P := Quasithin.S153G93D.isSimpleGroup_of_quasisimple_center hI.quasiP hZP
     set P' := P.subgroupOf (fixedSubgroup σ)
     have ePP' : P ≃* P' := (subgroupOfEquivOfLe hI.proper.2.1).symm
     have : Nontrivial P' := (LocalCores.isQuasisimple_nontrivial hI.compP.1)
     have hP's : IsSimpleGroup P' := isSimpleGroup_of_mulEquiv' ePP'
-    have hnab : ∃ a b : P', a * b ≠ b * a := exists_ne_of_quasisimple hI.compP.1
+    have hnab : ∃ a b : P', a * b ≠ b * a := HardMathSupport.Solomon.Coordinator.ChevQ.E6Three.shiftQs_exists_noncomm hI.compP.1
     have hP'card : Nat.card P' = 168 := by rw [← Nat.card_congr ePP'.toEquiv, hP168]
     have hC : Nat.card (fixedSubgroup σ) = 1344 := by
       have h7 : 168 ∣ Nat.card (fixedSubgroup σ) := hP168 ▸ hPC

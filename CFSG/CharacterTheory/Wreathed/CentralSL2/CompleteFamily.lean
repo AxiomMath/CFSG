@@ -18,14 +18,6 @@ section Completeness
 
 variable {K : Type} [Group K]
 
-theorem blocksIrr_one_eq_natCast {θ : K → ℂ} (hθ : θ ∈ BlocksIrr K) :
-    ∃ d : ℕ, 0 < d ∧ θ 1 = d := by
-  have hpos : 0 < (θ 1).re := blocksIrr_identity_re_pos ⟨θ, hθ⟩
-  obtain ⟨V, _, _, _, ρ, -, rfl⟩ := hθ
-  refine ⟨Module.finrank ℂ V, ?_, Representation.char_one ρ⟩
-  rw [Representation.char_one, Complex.natCast_re] at hpos
-  exact_mod_cast hpos
-
 theorem blocksIrr_eq_of_sum_sq [Fintype K] (s : Finset (K → ℂ))
     (hs : ∀ θ ∈ s, θ ∈ BlocksIrr K) (hsum : ∑ θ ∈ s, θ 1 ^ 2 = Nat.card K) :
     BlocksIrr K = ↑s := by
@@ -38,10 +30,10 @@ theorem blocksIrr_eq_of_sum_sq [Fintype K] (s : Finset (K → ℂ))
     linear_combination h
   have hempty : I \ s = ∅ := by
     by_contra hne
-    obtain ⟨θ, hθ⟩ := Finset.nonempty_iff_ne_empty.mpr hne
+    obtain ⟨θ, hθ⟩ := Finset.ne_empty_iff_nonempty.mp hne
     have hdeg : ∀ χ ∈ I \ s, 0 < (χ 1 ^ 2).re := by
       intro χ hχ
-      obtain ⟨d, hd, hχd⟩ := blocksIrr_one_eq_natCast
+      obtain ⟨d, hd, hχd⟩ := Walter.Ward.exists_deg
         ((Set.Finite.mem_toFinset _).mp (Finset.mem_sdiff.mp hχ).1)
       rw [hχd, ← Nat.cast_pow, Complex.natCast_re]
       exact_mod_cast pow_pos hd 2

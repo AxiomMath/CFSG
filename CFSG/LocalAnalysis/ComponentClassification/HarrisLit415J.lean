@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.ComponentClassification.HarrisLit415Dih
 public import CFSG.LocalAnalysis.ComponentClassification.HarrisLit415AutInputs
 public import CFSG.LocalAnalysis.ComponentClassification.HarrisLit415W0Sylow
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
 
 public noncomputable section
 
@@ -181,8 +182,8 @@ theorem sq_eq_of_mem_commutator (hA : AutPSL2RDerivedInput) {p n : ℕ} (hp : p.
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   have hN₂ : P ⊓ normalizer (K₁ : Set G) ≤ normalizer (K₂ : Set G) := by
     intro g hg
-    rw [mem_normalizer_iff_map]
-    exact h.map_K₂_of_map_K₁ hE ((mem_normalizer_iff_map _ _).mp (mem_inf.mp hg).2)
+    rw [mem_normalizer_iff_map_eq]
+    exact h.map_K₂_of_map_K₁ hE ((mem_normalizer_iff_map_eq _ _).mp (mem_inf.mp hg).2)
   have hK₁P₀ : P ⊓ K₁ ≤ P ⊓ normalizer (K₁ : Set G) := inf_le_inf_left _ le_normalizer
   have hK₂P₀ : P ⊓ K₂ ≤ P ⊓ normalizer (K₁ : Set G) :=
     inf_le_inf_left _ (h.K₂_le.trans h.le_normalizer₁)
@@ -192,7 +193,7 @@ theorem sq_eq_of_mem_commutator (hA : AutPSL2RDerivedInput) {p n : ℕ} (hp : p.
   obtain ⟨a, ha⟩ := conj_eq_of_mem_commutator hA hp hp2 hlie hP.isPGroup
     (h.isSylowOf_inf_K₁ hE hP) h8 inf_le_left inf_le_right hK₁P₀ hδ₁ hδ₁o hy
   obtain ⟨b, hb⟩ := conj_eq_of_mem_commutator hA hp hp2
-    (GSThmB.OddQuot.lieModel_of_equiv h.equivK₂ hlie) hP.isPGroup hS₂ (hcard₂ ▸ h8) inf_le_left
+    (Blueprint.LieModel.of_mulEquiv h.equivK₂ hlie) hP.isPGroup hS₂ (hcard₂ ▸ h8) inf_le_left
     hN₂ hK₂P₀ hδ₂ hδ₂o hy
   set A := δ₁ ^ a with hA'
   set B := δ₂ ^ b with hB'

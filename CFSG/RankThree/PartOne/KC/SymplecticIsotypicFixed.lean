@@ -104,3 +104,25 @@ theorem exists_smul_of_commute_sesqUnitaryGroup_alt {B : LinearMap.BilinForm K W
   exact ⟨c, fun w => by rw [hc]; simp⟩
 
 end CFSG.RankThree.PartOne.KCSpIsotypic
+
+end
+
+namespace CFSG.OddTranspositions.PartThree
+open CFSG.RankThree.Classical
+variable {k : ℕ} {F : Type} [Field F] [Fintype F]
+
+omit [Fintype F] in
+public theorem _root_.CFSG.LieType.SeitzGeneration.RootPair.spForm_antisymm (u v : Fin k ⊕ Fin k → F) : spForm k F v u = - spForm k F u v :=
+  (LinearMap.IsAlt.neg (B := spForm k F) spForm_isAlt u v).symm
+
+end CFSG.OddTranspositions.PartThree
+
+namespace CFSG.OddTranspositions.PartThree
+open CFSG.RankThree.Classical
+variable {k : ℕ} {F : Type} [Field F] [Fintype F]
+
+omit [Fintype F] in
+public theorem _root_.CFSG.ClassicalInvolution.ModelFacts.TG3.form_self_zero (u : Fin k ⊕ Fin k → F) : spForm k F u u = 0 :=
+  spForm_isAlt u
+
+end CFSG.OddTranspositions.PartThree

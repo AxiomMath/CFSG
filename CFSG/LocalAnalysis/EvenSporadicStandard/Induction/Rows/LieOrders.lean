@@ -16,10 +16,6 @@ open CFSG.Blueprint CFSG.Assembly.LowTwoRank
     (∀ (X : Type) [Group X], SuzukiModel X 2 3 → Nat.card X = 29120) ∧
     ∀ (X : Type) [Group X], LieModel X .G2 0 2 2 → Nat.card X = 251596800
 
-theorem card_of_lieModel_psl_three_two_two {X : Type} [Group X] (h : LieModel X .PSL 3 2 2) :
-    Nat.card X = 20160 :=
-  CFSG.Blueprint.LieModel.card_psl_three_four h
-
 theorem card_of_suzukiModel_two_three {X : Type} [Group X]
     (h : SuzukiModel X 2 3) : Nat.card X = 29120 := by
   obtain ⟨-, a, ha, K, _, _, hf, hK, ⟨e⟩⟩ := h
@@ -43,7 +39,7 @@ theorem card_of_lieModel_g_two_two_two
 
 theorem lieModelOrders :
     LieModelOrders :=
-  ⟨fun _ _ h => card_of_lieModel_psl_three_two_two h,
+  ⟨fun _ _ h => LieModel.card_psl_three_four h,
     fun _ _ h => card_of_suzukiModel_two_three h,
     fun _ _ h => card_of_lieModel_g_two_two_two h⟩
 

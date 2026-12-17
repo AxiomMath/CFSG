@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.WreathLinBase
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -21,7 +23,7 @@ theorem pow_two_pow_mem_of_sup_eq {H J T : Subgroup (V ≃ₗ[k] V)} (hJH : J �
   have hTn : T ≤ Subgroup.normalizer (J : Set (V ≃ₗ[k] V)) :=
     hTH.trans ((Subgroup.normal_subgroupOf_iff_le_normalizer hJH).1 hJn)
   have hg' : g ∈ J ⊔ T := by rw [hsup]; exact hg
-  obtain ⟨j, hj, t, ht, rfl⟩ := mem_sup_mul hTn hg'
+  obtain ⟨j, hj, t, ht, rfl⟩ := exists_mul_of_sup hTn hg'
   let q : ↥H →* ↥H ⧸ J.subgroupOf H := QuotientGroup.mk' (J.subgroupOf H)
   have hjH : j ∈ H := hJH hj
   have htH : t ∈ H := hTH ht

@@ -107,7 +107,7 @@ theorem aParam_le_one_of_free_of_card_fixV {U : Type} [CommGroup U] [Finite U]
   · exact hAne (Subgroup.eq_bot_of_card_eq A (by rw [hkA]; norm_num))
   ·
     have h := hfixB ⊥ bot_le (by rw [Subgroup.card_bot, hkA]; norm_num)
-    rw [CFSG.Quasithin.B1.fixV_bot] at h
+    rw [S146zU.UF0.fixV_bot] at h
     apply ha1
     apply MulEquiv.ext
     intro u
@@ -127,7 +127,7 @@ theorem aParam_le_one_of_free_of_card_fixV {U : Type} [CommGroup U] [Finite U]
     have hJP : Subgroup.zpowers c ⊔ A = P := Subgroup.eq_of_le_of_card_ge
       (sup_le (Subgroup.zpowers_le.mpr hcP) hAP) (by rw [hJ, hP8, hkA]; norm_num)
     have h2 := hpair a haN ha2 c (hsq c hcP) (hcomm a (hAP haA) c hcP)
-    rw [← hJP, CFSG.Quasithin.B1.fixV_sup, ← h1, inf_comm] at hPfix
+    rw [← hJP, RankThree.S4Free.Stell.fixV_sup_eq_inf, ← h1, inf_comm] at hPfix
     omega
   ·
     have hAP' : A = P := Subgroup.eq_of_le_of_card_ge hAP (by rw [hP8, hkA]; norm_num)
@@ -150,7 +150,7 @@ theorem aParam_le_one_of_free_of_card_fixV {U : Type} [CommGroup U] [Finite U]
     have hJB : Subgroup.zpowers b ⊔ Subgroup.zpowers a = B := Subgroup.eq_of_le_of_card_ge
       (sup_le (Subgroup.zpowers_le.mpr hbB) haB) (by rw [hJ, hB4, hza]; norm_num)
     have h1 := hfixB B hBA (by rw [hkA, hB4]; norm_num)
-    rw [← hJB, CFSG.Quasithin.B1.fixV_sup] at h1
+    rw [← hJB, RankThree.S4Free.Stell.fixV_sup_eq_inf] at h1
     have h2 := hpair a haN ha2 b (hsq b hbP) (hcomm a (hAP haA) b hbP)
     rw [← hAP', ← h1, inf_comm] at hPfix
     omega

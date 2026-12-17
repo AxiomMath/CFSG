@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.SeitzReduction.LinearPilotSwapFactorNormalTypes
 public import CFSG.LocalAnalysis.SeitzReduction.LinearPilotSwapFactorNormal
+import CFSG.Mathlib.Data.Nat.Factorization.Defs
 
 public section
 
@@ -39,7 +40,7 @@ theorem factorization_two_lt_and {f : ℕ} (hf : 1 ≤ f) :
   rintro ⟨a, rfl⟩
   have ha : a ≠ 0 := by omega
   have h1 : (a + a).factorization 2 = 1 + a.factorization 2 := by
-    rw [← two_mul, Nat.factorization_mul two_ne_zero ha, Finsupp.add_apply,
+    rw [← two_mul, Nat.factorization_mul two_ne_zero ha, add_apply,
       Nat.Prime.factorization_self Nat.prime_two]
   have h2 : a.factorization 2 < a := Nat.factorization_lt 2 ha
   omega
@@ -60,7 +61,7 @@ theorem le_four_mul_factorization_card_fixedSubgroup (hn : 4 ≤ n) {f : ℕ} (h
     f * ((n - 1) * (n - n % 2)) ≤ 4 * (Nat.card (fixedSubgroup θ)).factorization 2 := by
   obtain ⟨s, hs, hn'⟩ := exists_eq_two_mul_add hn
   rcases involution_types hn (by omega) hK hθ hθ1 with ⟨y, hy, rfl⟩ | ⟨A, rfl⟩ | hF
-  · rw [fixedSubgroup_mulAut_conj_eq]
+  · rw [ComponentClassification.AschbacherComponentInvolution.fixed_conjugation_eq_centralizer]
     have h := le_two_mul_factorization_card_centralizer_projectiveSL (by omega) hK (by omega) hy
     rw [hs, show s + 2 - 1 = s + 1 by omega] at h
     rcases hn' with rfl | rfl
@@ -92,7 +93,7 @@ theorem factorization_add_le_of_mul_dvd {θ₁ θ₂ : MulAut (projectiveSL n K)
     (Nat.card (fixedSubgroup θ₁)).factorization 2 + (Nat.card (fixedSubgroup θ₂)).factorization 2
       ≤ M.factorization 2 := by
   have h1 := factorization_two_le_of_dvd h hM
-  rwa [Nat.factorization_mul Nat.card_pos.ne' Nat.card_pos.ne', Finsupp.add_apply] at h1
+  rwa [Nat.factorization_mul Nat.card_pos.ne' Nat.card_pos.ne', add_apply] at h1
 
 theorem false_of_inner_pair (hn : 4 ≤ n) {f : ℕ} (hf : 2 ≤ f) (hK : Nat.card K = 2 ^ f)
     {θ₂ : MulAut (projectiveSL n K)} (hθ₂ : θ₂ * θ₂ = 1) (hθ₂1 : θ₂ ≠ 1)
@@ -100,11 +101,11 @@ theorem false_of_inner_pair (hn : 4 ≤ n) {f : ℕ} (hf : 2 ≤ f) (hK : Nat.ca
     (hC1 : Nat.card (fixedSubgroup (MulAut.conj y)) * Nat.card (fixedSubgroup θ₂) ∣
       2 * Nat.card (MulAut (projectiveSL n K))) : False := by
   have h3 := factorization_add_le_of_mul_dvd (mul_ne_zero two_ne_zero Nat.card_pos.ne') hC1
-  rw [Nat.factorization_mul two_ne_zero Nat.card_pos.ne', Finsupp.add_apply,
+  rw [Nat.factorization_mul two_ne_zero Nat.card_pos.ne', add_apply,
     Nat.Prime.factorization_self Nat.prime_two] at h3
   have hA := factorization_card_mulAut_projectiveSL_le (K := K) (by omega : 3 ≤ n) (by omega) hK
   have h2 := le_four_mul_factorization_card_fixedSubgroup hn hf hK hθ₂ hθ₂1
-  rw [fixedSubgroup_mulAut_conj_eq] at h3
+  rw [ComponentClassification.AschbacherComponentInvolution.fixed_conjugation_eq_centralizer] at h3
   have h1 := le_two_mul_factorization_card_centralizer_projectiveSL (by omega) hK (by omega) hy
   have hw := (factorization_two_lt_and (by omega : 1 ≤ f)).1
   obtain ⟨s, hs, hn'⟩ := exists_eq_two_mul_add hn

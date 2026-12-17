@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Milestones.ASVolI.C61.Tr1
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -51,7 +52,7 @@ theorem burnsideC56_tr_quotHas (L N : Subgroup A) (P : ∀ (Y : Type) [Group Y],
       simpa using hy
 
 theorem burnsideC56_tr_blockQ (L : Subgroup A) : blockQ (L.map f) = (blockQ L).map f :=
-  burnsideC56_tr_pCoreOf hf 2 L
+  H13.U4Par.pCoreOf_map_of_inj hf 2 L
 
 theorem burnsideC56_tr_blockU (L : Subgroup A) : blockU (L.map f) = (blockU L).map f := by
   unfold blockU
@@ -59,7 +60,7 @@ theorem burnsideC56_tr_blockU (L : Subgroup A) : blockU (L.map f) = (blockU L).m
 
 theorem burnsideC56_tr_blockZ (L : Subgroup A) : blockZ (L.map f) = (blockZ L).map f := by
   unfold blockZ
-  rw [burnsideC56_tr_blockU hf, ← burnsideC56_tr_centralizer hf]
+  rw [burnsideC56_tr_blockU hf, ← map_inf_centralizer_subgroup hf]
 
 omit hf in
 theorem burnsideC56_tr_noTwoQuot {X Y : Type} [Group X] [Group Y] (e : X ≃* Y)
@@ -94,7 +95,7 @@ theorem burnsideC56_tr_irr_fwd {L : Subgroup A}
   rw [Subgroup.map_le_map_iff_of_injective hf] at hZW hWU
   have hLW₀ : L ≤ Subgroup.normalizer ((W.comap f : Subgroup A) : Set A) := by
     have h1 : (L ⊓ Subgroup.normalizer ((W.comap f : Subgroup A) : Set A)).map f = L.map f := by
-      rw [burnsideC56_tr_normalizer hf]
+      rw [burnsideA315y_map_inf_normalizer hf]
       exact inf_eq_left.mpr hLW
     have h2 := (Subgroup.map_injective hf) (h1.trans (by rfl))
     exact inf_eq_left.mp h2
@@ -110,7 +111,7 @@ theorem burnsideC56_tr_irr_bwd {L : Subgroup A}
   intro W hZW hWU hLW
   have hLW' : L.map f ≤ Subgroup.normalizer ((W.map f : Subgroup B) : Set B) := by
     have := Subgroup.map_mono (f := f) (le_inf le_rfl hLW)
-    rw [burnsideC56_tr_normalizer hf] at this
+    rw [burnsideA315y_map_inf_normalizer hf] at this
     exact this.trans inf_le_right
   rcases h (W.map f) (by rw [burnsideC56_tr_blockZ hf]; exact Subgroup.map_mono hZW)
     (by rw [burnsideC56_tr_blockU hf]; exact Subgroup.map_mono hWU) hLW' with h3 | h3
@@ -123,7 +124,7 @@ theorem burnsideC56_tr_isShort2 (L : Subgroup A) : IsShort2 (L.map f) ↔ IsShor
   let e : L ≃* (L.map f) := L.equivMapOfInjective f hf
   unfold IsShort2
   rw [burnsideC56_tr_charTwo hf, burnsideC56_tr_blockU hf, burnsideC56_tr_blockQ hf,
-    burnsideC56_tr_blockZ hf, ← burnsideC56_tr_centralizer hf,
+    burnsideC56_tr_blockZ hf, ← map_inf_centralizer_subgroup hf,
     Subgroup.map_le_map_iff_of_injective hf, Subgroup.map_lt_map_iff_of_injective hf]
   have hsq : (∀ x ∈ (blockU L).map f, x ^ 2 = 1) ↔ ∀ x ∈ blockU L, x ^ 2 = 1 := by
     constructor

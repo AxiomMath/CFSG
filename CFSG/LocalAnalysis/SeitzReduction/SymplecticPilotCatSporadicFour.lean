@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.SeitzReduction.OmegaPilotCatSporadicAllData
 public import CFSG.LocalAnalysis.SeitzReduction.SymplecticPilotCatInputsSporadic
+import CFSG.Shared.Adapters.LieModelSimple
 
 public section
 
@@ -33,7 +34,7 @@ theorem card_quotient_center_of_lieModel_PSp {X : Type} [Group X] {D : Subgroup 
     (hD : IsComponent D) {m f : ℕ} (hDm : LieModel D .PSp m 2 f) :
     Nat.card (D ⧸ center D) = Open.ordBC m (2 ^ f) := by
   have hZ : center D = ⊥ :=
-    F4Pilot.center_eq_bot_of_isQuasisimple hD.1 (F4Pilot.isSimpleGroup_of_lieModel_PSp hDm)
+    GH74.L5U5.center_eq_bot_of_isQuasisimple_of_isSimpleGroup hD.1 (ComponentClassification.GSThmB.Seven.isSimpleGroup_of_lieModel_psp hDm)
   rw [Nat.card_congr (F4Pilot.mulEquivCenterQuotient hZ).toEquiv]
   exact card_of_lieModel_PSp_two_pow hDm
 

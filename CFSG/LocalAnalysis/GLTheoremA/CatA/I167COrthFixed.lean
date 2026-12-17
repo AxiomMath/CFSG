@@ -16,11 +16,11 @@ public import CFSG.LocalAnalysis.GLTheoremA.P55.Dihedral
 public import CFSG.LocalAnalysis.GLTheoremA.S10.Lemma106107
 public import CFSG.LocalAnalysis.GLTheoremA.S3.Lemma35
 public import CFSG.RankThree.PartOne.FOC.CompCommutator
-public import CFSG.SignalizerFunctorTheorem.Nonsolvable.SolComponent
 import CFSG.HardMathSupport.Dickson.Bal207.OrthD4Loc
 import CFSG.RankThree.PartOne.KC.OrthogonalSubfieldCentralizer
 import CFSG.RankThree.PartOne.S15K.FixedWitt
 import CFSG.RankThree.PartOne.S15K.LayerModel
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -45,7 +45,7 @@ theorem i167COrth_fixed_special (hD : COrthLabelDict) (hRig : GGLabelRigidInput)
     (hJs : J = (specialBlock Q (g : V ≃ₗ[F] V) h).subgroupOf (orthDerived Q))
     (hJq : CFSG.Open.IsQuasisimple ↥J) (hJp : Nonempty (↥J ⧸ Subgroup.center ↥J ≃* PSimple p J))
     (hJt : Type167J p J) : False := by
-  obtain ⟨f, hf, hcard⟩ := exists_natCard_eq_two_pow F
+  obtain ⟨f, hf, hcard⟩ := spHomTriv_card F
   have hm4 := i167COrth_hm4 hp hp2 hpq hQ hg hh hne hq
   have hU : catalogIs (PSimple p J) (isUnA (primaryMultiplicity (g : V ≃ₗ[F] V).toLinearMap h)
       (Nat.card F)) := by
@@ -72,7 +72,7 @@ theorem i167COrth_fixed_space (hD : COrthLabelDict) (hRig : GGLabelRigidInput)
   have hpl : p ≠ ringChar F := by rw [ringChar.eq F 2]; exact hp2
   have hx : OddOrderIsometry Q p (g : V ≃ₗ[F] V) := oddOrderIsometry_of_orthDerived hp hpl hQ g hg
   have hR := hx.polarBilin_fixed_nondegenerate
-  obtain ⟨f, hf, hcard⟩ := exists_natCard_eq_two_pow F
+  obtain ⟨f, hf, hcard⟩ := spHomTriv_card F
   subst hJe
   by_cases hplus : IsPlusType (Q.comp (fixedSpace (g : V ≃ₗ[F] V)).subtype)
   · have h2 := catalogIs_pSimple_supportedFixedDerived hx

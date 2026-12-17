@@ -2,6 +2,9 @@ module
 
 public import CFSG.Assembly.ComponentTypeDefs
 public import CFSG.LocalAnalysis.GLTheoremA.Lemma44
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Shared.Mathlib.GroupTheory.Commutator.Basic_2
+import CFSG.Shared.Mathlib.GroupTheory.IsPerfect
 
 public section
 
@@ -14,28 +17,6 @@ open scoped commutatorElement
 section Perfect
 
 variable {M : Type*} [Group M]
-
-theorem commutator_eq_top_of_self_eq {B : Subgroup M} (h : ⁅B, B⁆ = B) :
-    commutator B = ⊤ := by
-  apply Subgroup.map_injective (f := B.subtype) B.subtype_injective
-  have hB : (⊤ : Subgroup B).map B.subtype = B := by
-    rw [← MonoidHom.range_eq_map, Subgroup.range_subtype]
-  rw [commutator_def, Subgroup.map_commutator, hB, h]
-
-theorem self_eq_of_commutator_eq_top {B : Subgroup M} (h : commutator B = ⊤) :
-    ⁅B, B⁆ = B := by
-  have hB : (⊤ : Subgroup B).map B.subtype = B := by
-    rw [← MonoidHom.range_eq_map, Subgroup.range_subtype]
-  have h1 : (commutator B).map B.subtype = ⁅B, B⁆ := by
-    rw [commutator_def, Subgroup.map_commutator, hB]
-  rw [h, hB] at h1
-  exact h1.symm
-
-theorem commutator_eq_top_of_mulEquiv {A C : Type*} [Group A] [Group C] (e : A ≃* C)
-    (h : commutator C = ⊤) : commutator A = ⊤ := by
-  apply Subgroup.map_injective (f := e.toMonoidHom) e.injective
-  rw [commutator_def, Subgroup.map_commutator, Subgroup.map_top_of_surjective _ e.surjective]
-  exact h
 
 end Perfect
 
@@ -77,7 +58,7 @@ theorem commutator_barX_layer_self (p : ℕ) (X : Subgroup G) :
     intro K hK
     have hKI : K ≤ GLAPLayer p X := le_sSup hK
     have hq : CFSG.Open.IsQuasisimple ↥(barX p X K) := hK.2.2.1.2.2
-    have hself := self_eq_of_commutator_eq_top hq.1
+    have hself := commutator_self_eq_of_commutator_eq_top hq.1
     calc barX p X K = ⁅barX p X K, barX p X K⁆ := hself.symm
       _ ≤ ⁅barX p X (GLAPLayer p X), barX p X (GLAPLayer p X)⁆ :=
         Subgroup.commutator_mono (barX_mono p hKI) (barX_mono p hKI)
@@ -87,12 +68,12 @@ theorem glaPLayer_isComponent_of_isSimple {p : ℕ} (hp : p.Prime) {X : Subgroup
     GLAPComponent p X (GLAPLayer p X) := by
   have hIX : GLAPLayer p X ≤ X := sSup_le fun K hK => hK.1
   have hnorm : X ≤ Subgroup.normalizer (GLAPLayer p X : Set G) := fun g hg =>
-    mem_normalizer_glaPLayer (Subgroup.le_normalizer hg)
+    HardMathSupport.Solomon.UniquenessMaximal.Sec7.mem_normalizer_glaPLayer (Subgroup.le_normalizer hg)
   have hsn : IsSubnormal (GLAPLayer p X) X := IsSubnormal.step hIX
     ((Subgroup.normal_subgroupOf_iff_le_normalizer hIX).2 hnorm) (IsSubnormal.refl X)
   have hperf : commutator (PQuot p (GLAPLayer p X)) = ⊤ :=
-    commutator_eq_top_of_mulEquiv (quotEquivBarX hp hIX hsn)
-      (commutator_eq_top_of_self_eq (commutator_barX_layer_self p X))
+    commutator_eq_top_of_mulEquiv' (quotEquivBarX hp hIX hsn)
+      (Quasithin.H13.Ch4.E443.F4411.commutator_eq_top_of_perfect (commutator_barX_layer_self p X))
   have hQ : CFSG.Open.IsQuasisimple (PQuot p (GLAPLayer p X)) := ⟨hperf, hs⟩
   obtain ⟨hL, huniq, -⟩ := glaPLayer_of_isQuasisimple hQ
   have hLX : GLAPComponent p X (GLAPLayer p (GLAPLayer p X)) :=

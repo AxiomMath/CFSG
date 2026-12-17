@@ -2,6 +2,7 @@ module
 
 public import CFSG.GH74.GLS.C3.Layer1.Th2P617P
 public import CFSG.GH74.GLS.C3.Layer1.Th2P617M
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -32,7 +33,7 @@ theorem false_of_adapted
   have hUP : U ≤ T ⊓ K := hU.1
   have hUB : U ≤ B := hBdef ▸ le_sup_left
   have hEB : E ≤ B := hBdef ▸ le_sup_right
-  obtain ⟨u, hu, e, he, hbue⟩ := exists_mul_of_mem_sup_of_commute
+  obtain ⟨u, hu, e, he, hbue⟩ := exists_mul_of_mem_sup_of_comm
     (fun u hu q hq => hBc u (hUB hu) q (hEB hq)) (hBdef ▸ hobs.mem : b ∈ U ⊔ E)
   have huc : ∀ p ∈ T ⊓ K, p * u = u * p := by
     intro p hp

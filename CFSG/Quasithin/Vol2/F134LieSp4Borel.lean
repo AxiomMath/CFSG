@@ -6,7 +6,6 @@ public import CFSG.LocalAnalysis.ComponentInitial.SymplecticHigherSylow
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Lin2.In23FiveTauGrp
 public import CFSG.Quasithin.Vol2.Ch1Sec3E9Basic
 public import CFSG.Quasithin.Vol2.F134Basic
-public import CFSG.Foundations
 public import CFSG.LocalAnalysis.ComponentClassification.CatalogueKProper
 public import CFSG.LocalAnalysis.ComponentClassification.CatalogueKProperGroups
 public import CFSG.LocalAnalysis.ComponentClassification.DisjointSolvableKernels
@@ -22,17 +21,16 @@ public import CFSG.LocalAnalysis.SectionRank.Sporadic.MathieuLocalBase
 public import CFSG.Milestones.CL_LIT_SQTK_simple_list
 public import CFSG.Monster.Code.Weights
 public import CFSG.Quasithin.Background.A1cModuleCoprime
-public import CFSG.Quasithin.Background.A3Components
 public import CFSG.Quasithin.Background.B4Statement
 public import CFSG.Quasithin.Background.B5Statement
 public import CFSG.Quasithin.Background.OrderingMax
 public import CFSG.Quasithin.Vol2.Ch1Local
-public import CFSG.Sporadic.J4Base
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.External.Huppert.IV.ComplementTransfer
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.PFchapter1section1.proposition_4_c
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.SE.Proposition82
 public import Certificates.Certificate43
-public import Certificates.Certificate8026Base
+import CFSG.Shared.LocalAnalysis.ComponentInitial.SymplecticFlagOrder
+import CFSG.Shared.LocalAnalysis.ComponentInitial.SymplecticTorusWeylMatrices
 
 public section
 
@@ -60,18 +58,6 @@ theorem mem_flag_one_iff {v : Fin 2 ⊕ Fin 2 → K} :
     · fin_cases j
       · simp at hj
       · exact h2
-
-theorem mem_flag_two_iff {v : Fin 2 ⊕ Fin 2 → K} :
-    v ∈ flag 2 K 2 ↔ v (Sum.inr 0) = 0 ∧ v (Sum.inr 1) = 0 := by
-  rw [mem_flag_of_le le_rfl, mem_isoFlag]
-  constructor
-  · rintro ⟨h1, -⟩
-    exact ⟨h1 0, h1 1⟩
-  · rintro ⟨h0, h1⟩
-    refine ⟨fun j => ?_, fun j hj => absurd hj (by omega)⟩
-    fin_cases j
-    · exact h0
-    · exact h1
 
 theorem eq_smul_e1_of_mem_flag_one {v : Fin 2 ⊕ Fin 2 → K} (hv : v ∈ flag 2 K 1) :
     v = v (Sum.inl 0) • (Pi.single (Sum.inl 0) 1 : Fin 2 ⊕ Fin 2 → K) := by
@@ -116,15 +102,15 @@ theorem mem_stabilizer_two_iff {g : StatedSp 2 K} : g ∈ stabilizer 2 K (flag 2
   constructor
   · intro hg i j
     have he : (Pi.single (Sum.inl j) 1 : Fin 2 ⊕ Fin 2 → K) ∈ flag 2 K 2 :=
-      mem_flag_two_iff.mpr (by simp)
-    have h := mem_flag_two_iff.mp (mulVec_mem_of_mem_stabilizer hg he)
+      GH74.GLS.Stage2.Signalizer.Ivk8.mem_flag_two_two.mpr (by simp)
+    have h := GH74.GLS.Stage2.Signalizer.Ivk8.mem_flag_two_two.mp (mulVec_mem_of_mem_stabilizer hg he)
     fin_cases i
     · simpa using h.1
     · simpa using h.2
   · intro h
     refine mem_stabilizer_of_mulVec_mem' fun v hv => ?_
-    obtain ⟨h0, h1⟩ := mem_flag_two_iff.mp hv
-    rw [mem_flag_two_iff]
+    obtain ⟨h0, h1⟩ := GH74.GLS.Stage2.Signalizer.Ivk8.mem_flag_two_two.mp hv
+    rw [GH74.GLS.Stage2.Signalizer.Ivk8.mem_flag_two_two]
     simp [mulVec, dotProduct, Fintype.sum_sum_type, Fin.sum_univ_two, h, h0, h1]
 
 theorem mem_borelSubgroup_iff {g : StatedSp 2 K} : g ∈ borelSubgroup 2 K ↔
@@ -332,7 +318,7 @@ theorem false_of_le_stabilizer_two [Finite K] [CharP K 2] {P : Subgroup (StatedS
 theorem lam_mulVec_of_mem_flag_two (a : K) {v : Fin 2 ⊕ Fin 2 → K} (hv : v ∈ flag 2 K 2) :
     M[lam a] *ᵥ v = fun i => Sum.elim ![v (Sum.inl 0) + a * v (Sum.inl 1), v (Sum.inl 1)]
       (fun _ => 0) i := by
-  obtain ⟨h0, h1⟩ := mem_flag_two_iff.mp hv
+  obtain ⟨h0, h1⟩ := GH74.GLS.Stage2.Signalizer.Ivk8.mem_flag_two_two.mp hv
   rw [coe_lam]
   ext i
   rcases i with i | i <;> fin_cases i <;>
@@ -345,7 +331,7 @@ theorem le_stabilizer_one_of_le_stabilizer_two [Finite K] {P : Subgroup (StatedS
   set e := (Pi.single (Sum.inl 0) 1 : Fin 2 ⊕ Fin 2 → K) with he
   have he0 : e ≠ 0 := single_inl_zero_ne_zero
   have heF : e ∈ flag 2 K 2 := by
-    rw [mem_flag_two_iff]
+    rw [GH74.GLS.Stage2.Signalizer.Ivk8.mem_flag_two_two]
     simp [he]
   suffices hfix : ∀ y ∈ P, M[y] *ᵥ e ∈ flag 2 K 1 by
     intro y hy
@@ -356,7 +342,7 @@ theorem le_stabilizer_one_of_le_stabilizer_two [Finite K] {P : Subgroup (StatedS
   obtain ⟨y₀, hy₀, hv₀⟩ := not_forall₂.mp hne
   set v := M[y₀] *ᵥ e with hv
   have hvF : v ∈ flag 2 K 2 := mulVec_mem_of_mem_stabilizer (hPF hy₀) heF
-  obtain ⟨hv0, hv1⟩ := mem_flag_two_iff.mp hvF
+  obtain ⟨hv0, hv1⟩ := GH74.GLS.Stage2.Signalizer.Ivk8.mem_flag_two_two.mp hvF
   have hvl : v (Sum.inl 1) ≠ 0 := fun h => hv₀ (mem_flag_one_iff.mpr ⟨hv0, hv1, h⟩)
   set p₀ := SpPoint.ofVec e he0
   have hsmul : ∀ y : P, y • p₀ = SpPoint.ofVec (M[(y : StatedSp 2 K)] *ᵥ e)
@@ -375,7 +361,7 @@ theorem le_stabilizer_one_of_le_stabilizer_two [Finite K] {P : Subgroup (StatedS
         apply hM
         rw [line_ofVec]
         exact mem_span_singleton_self w
-      obtain ⟨hw0, hw1⟩ := mem_flag_two_iff.mp hwF
+      obtain ⟨hw0, hw1⟩ := GH74.GLS.Stage2.Signalizer.Ivk8.mem_flag_two_two.mp hwF
       by_cases hwl : w (Sum.inl 1) = 0
       · have hw' : w = w (Sum.inl 0) • e := eq_smul_e1_of_mem_flag_one
           (mem_flag_one_iff.mpr ⟨hw0, hw1, hwl⟩)
@@ -457,14 +443,6 @@ theorem map_tauEquiv_borelSubgroup :
   rw [Subgroup.card_map_of_injective (f := (tauEquiv (F := K)).toMonoidHom)
     (tauEquiv (F := K)).injective]
 
-theorem isSylowTwoOf_unipotent :
-    CFSG.QuasithinUnique.IsSylowTwoOf (unipotent 2 K) (⊤ : Subgroup (StatedSp 2 K)) := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  obtain ⟨S, hS⟩ := exists_sylow_unipotent (K := K) 2 2
-  refine ⟨le_top, hS ▸ S.isPGroup, ?_⟩
-  rw [← Subgroup.relIndex, Subgroup.relIndex_top_right, ← hS]
-  exact S.not_dvd_index
-
 theorem map_tauEquiv_unipotent :
     (unipotent 2 K).map (tauEquiv (F := K)).toMonoidHom = unipotent 2 K := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
@@ -475,7 +453,7 @@ theorem map_tauEquiv_unipotent :
       Subgroup.normalizer (unipotent 2 K : Set (StatedSp 2 K)) := by
     rw [normalizer_unipotent, ← map_tauEquiv_borelSubgroup]
     exact Subgroup.map_mono unipotent_le_borelSubgroup
-  have hle := CFSG.Quasithin.P134.le_of_isSylowTwoOf hU le_sup_right le_top
+  have hle := H13.NQCore.le_of_sylowTwo hU le_sup_right le_top
     (hτU.to_sup_of_normal_right' hU.2.1 hN)
   refine Subgroup.eq_of_le_of_card_ge (le_sup_left.trans hle) ?_
   rw [Subgroup.card_map_of_injective (f := (tauEquiv (F := K)).toMonoidHom)

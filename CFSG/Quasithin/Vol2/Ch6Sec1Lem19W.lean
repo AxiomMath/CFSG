@@ -1,6 +1,9 @@
 module
 
 public import CFSG.Quasithin.Vol2.Ch6Sec1Lem19Q
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.GroupTheory.Index
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -13,17 +16,11 @@ variable {G : Type} [Group G] [Finite G] {T M L V H : Subgroup G} {n : ℕ} {y :
 
 theorem mem_normalizer_of_conjSub_le' {g : G} {S : Subgroup G} (h : conjSub g S ≤ S) :
     g ∈ Subgroup.normalizer (S : Set G) := by
-  have heq : conjSub g S = S := Subgroup.eq_of_le_of_card_ge h (by rw [card_conjSub'])
+  have heq : conjSub g S = S := Subgroup.eq_of_le_of_card_ge h (by rw [GH74.QTGen4.DSGen4.dsa6_card_conjSub])
   refine B6.mem_normalizer_of_conjSub_le h ?_
   have := congrArg (conjSub g⁻¹) heq
   rw [conjSub_conjSub_inv] at this
   exact this.symm.le
-
-theorem mem_normalizer_of_forall_conj_mem_of_le {g : G} {S : Subgroup G}
-    (h : ∀ s ∈ S, g * s * g⁻¹ ∈ S) : g ∈ Subgroup.normalizer (S : Set G) := by
-  refine mem_normalizer_of_conjSub_le' fun x hx => ?_
-  have := h _ (mem_conjSub.mp hx)
-  simpa [mul_assoc] using this
 
 theorem le_sup_pCoreOf_of_central {X Z₁ R : Subgroup G} (hZX : Z₁ ≤ X) (hRX : R ≤ X)
     (hRN : X ≤ Subgroup.normalizer (R : Set G))
@@ -49,9 +46,9 @@ theorem le_sup_pCoreOf_of_central {X Z₁ R : Subgroup G} (hZX : Z₁ ≤ X) (hR
       have := Subgroup.inv_mem _ (hc k hk x hx)
       have e' : (k * x * k⁻¹ * x⁻¹)⁻¹ = x * k * x⁻¹ * k⁻¹ := by group
       rwa [e'] at this
-    · have := (conjSub_eq_of_mem_normalizer' (hXA hx)).le
+    · have := (zl_conjSub_eq (hXA hx)).le
       exact this.trans le_sup_right
-  obtain ⟨S, hS, -⟩ := A4.exists_isSylowTwoOf_ge (bot_le : (⊥ : Subgroup G) ≤ R) IsPGroup.of_bot
+  obtain ⟨S, hS, -⟩ := Loc442Q.exists_sylowTwo_ge (bot_le : (⊥ : Subgroup G) ≤ R) IsPGroup.of_bot
   have hSR : S ≤ R := hS.1
   have hRQS : R ≤ (R ⊓ (Z₁ ⊔ pCoreOf 2 X)) ⊔ S := by
     refine F7.isSylowTwoOf_le_sup_of_two_power hS ?_ fun r hr => ?_
@@ -73,7 +70,7 @@ theorem le_sup_pCoreOf_of_central {X Z₁ R : Subgroup G} (hZX : Z₁ ≤ X) (hR
         group
       rw [e]
       exact Subgroup.mul_mem _ (Subgroup.mem_sup_right (hgs s hs)) (Subgroup.mem_sup_left hs)
-    · exact (conjSub_eq_of_mem_normalizer' (hXA hg)).le.trans le_sup_right
+    · exact (zl_conjSub_eq (hXA hg)).le.trans le_sup_right
   have hZ₁N : Z₁ ≤ Subgroup.normalizer ((S ⊔ pCoreOf 2 X : Subgroup G) : Set G) := by
     intro k hk
     exact hconjS k (hZX hk) fun s hs => hc k hk s (hRX (hSR hs))
@@ -90,25 +87,25 @@ theorem le_sup_pCoreOf_of_central {X Z₁ R : Subgroup G} (hZX : Z₁ ≤ X) (hR
     refine mem_normalizer_of_conjSub_le' ?_
     unfold conjSub
     rw [Subgroup.map_sup]
-    exact sup_le ((conjSub_eq_of_mem_normalizer' (Subgroup.le_normalizer hs)).le.trans le_sup_left)
-      ((conjSub_eq_of_mem_normalizer' (hXA (hRX (hSR hs)))).le.trans le_sup_right)
+    exact sup_le ((zl_conjSub_eq (Subgroup.le_normalizer hs)).le.trans le_sup_left)
+      ((zl_conjSub_eq (hXA (hRX (hSR hs)))).le.trans le_sup_right)
   have hRN' : R ≤ Subgroup.normalizer ((S ⊔ pCoreOf 2 X : Subgroup G) : Set G) :=
     hRQS.trans (sup_le (inf_le_right.trans (sup_le hZ₁N hAN)) hSN)
   have hXN : X ≤ Subgroup.normalizer ((S ⊔ pCoreOf 2 X : Subgroup G) : Set G) := by
     intro x hx
     have hxS : conjSub x S ≤ R := by
       have := conjSub_mono x hSR
-      rwa [conjSub_eq_of_mem_normalizer' (hRN hx)] at this
+      rwa [zl_conjSub_eq (hRN hx)] at this
     obtain ⟨r, hr, hle⟩ := F7.isSylowTwoOf_exists_conj_le hS hxS (hS.2.1.map _)
     refine mem_normalizer_of_conjSub_le' ?_
     calc conjSub x (S ⊔ pCoreOf 2 X) = conjSub x S ⊔ conjSub x (pCoreOf 2 X) := by
           unfold conjSub; rw [Subgroup.map_sup]
       _ ≤ conjSub r S ⊔ pCoreOf 2 X :=
-          sup_le_sup hle (conjSub_eq_of_mem_normalizer' (hXA hx)).le
+          sup_le_sup hle (zl_conjSub_eq (hXA hx)).le
       _ ≤ conjSub r (S ⊔ pCoreOf 2 X) :=
           sup_le (conjSub_mono r le_sup_left)
-            ((conjSub_eq_of_mem_normalizer' (hXA (hRX hr))).ge.trans (conjSub_mono r le_sup_right))
-      _ = S ⊔ pCoreOf 2 X := conjSub_eq_of_mem_normalizer' (hRN' hr)
+            ((zl_conjSub_eq (hXA (hRX hr))).ge.trans (conjSub_mono r le_sup_right))
+      _ = S ⊔ pCoreOf 2 X := zl_conjSub_eq (hRN' hr)
   have hSA2 : IsPGroup 2 (S ⊔ pCoreOf 2 X : Subgroup G) :=
     IsPGroup.to_sup_of_normal_right' hS.2.1 hA2 ((hSR.trans hRX).trans hXA)
   have hSAle : S ⊔ pCoreOf 2 X ≤ pCoreOf 2 X :=
@@ -155,7 +152,7 @@ theorem ZE_le_W {z : G} (hz1 : z ≠ 1)
     le_inf (inf_le_right.trans inf_le_right)
       ((inf_le_right.trans inf_le_left).trans c.conjClosure_le)
   have hVB2 : IsPGroup 2 ↥(V ⊓ (conjClosure V H ⊓ Subgroup.normalizer (conjSub y V : Set G))) :=
-    (B2F.isPGroup_of_isElemAbelian h.toHyp611.isElemAbelian).to_le inf_le_left
+    (G92.isPGroup_two_of_elem h.toHyp611.isElemAbelian).to_le inf_le_left
   have hne : ⁅conjSub y V, V ⊓ (conjClosure V H ⊓ Subgroup.normalizer (conjSub y V : Set G))⁆ ≠
       ⊥ := by
     intro h0
@@ -210,9 +207,9 @@ theorem commutator_W_E (h6110 : Stmt6_1_10)
         conjClosure (ch6ZS T L V) (Subgroup.centralizer ({z} : Set G))) ⊓ conjSub y V :=
     lt_of_le_not_ge (le_inf hZEW (conjSub_mono y inf_le_left)) hne
   have hEcard : Nat.card (conjSub y V) = 16 := by
-    rw [card_conjSub', h.toHyp611Nat.natural.card_eq, c.n_eq]; norm_num
+    rw [GH74.QTGen4.DSGen4.dsa6_card_conjSub, h.toHyp611Nat.natural.card_eq, c.n_eq]; norm_num
   have hZEcard : Nat.card (conjSub y (ch6ZS T L V)) = 4 := by
-    rw [card_conjSub', h.toHyp611Nat.card_ZS, c.n_eq]; norm_num
+    rw [GH74.QTGen4.DSGen4.dsa6_card_conjSub, h.toHyp611Nat.card_ZS, c.n_eq]; norm_num
   set WE := (conjClosure V (Subgroup.centralizer (ch6ZS T L V : Set G)) ⊓
     conjClosure (ch6ZS T L V) (Subgroup.centralizer ({z} : Set G))) ⊓ conjSub y V with hWE
   have hcardWE : 4 < Nat.card WE := by
@@ -222,7 +219,7 @@ theorem commutator_W_E (h6110 : Stmt6_1_10)
       exact hne (Subgroup.eq_of_le_of_card_ge hlt.le (by rw [h4, hZEcard])).ge
     omega
   have hidx : WE.relIndex (conjSub y V) ≤ 2 := by
-    have h1 := card_mul_relIndex_of_le (inf_le_right : WE ≤ conjSub y V)
+    have h1 := card_mul_relIndex' (inf_le_right : WE ≤ conjSub y V)
     rw [hEcard] at h1
     have hdvd : Nat.card WE ∣ 16 := hEcard ▸ Subgroup.card_dvd_of_le inf_le_right
     have h8 : 8 ≤ Nat.card WE := by
@@ -236,7 +233,7 @@ theorem commutator_W_E (h6110 : Stmt6_1_10)
         _ = 16 := h1
     omega
   have hE2 : IsPGroup 2 (conjSub y V) :=
-    (B2F.isPGroup_of_isElemAbelian h.toHyp611.isElemAbelian).map _
+    (G92.isPGroup_two_of_elem h.toHyp611.isElemAbelian).map _
   have hm := mQuot_le_one_of_relIndex_le_two hE2 hidx
   have hcomm : ∀ a ∈ WE, ∀ v ∈ V, a * v = v * a :=
     fun a ha v hv => hW0ab a ha.1.1 v (hVW0 hv)
@@ -271,7 +268,7 @@ theorem K1_le_normalizer_ZE {z : G} (hz1 : z ≠ 1)
           conjClosure (ch6ZS T L V) (Subgroup.centralizer ({z} : Set G))) ≤
       Subgroup.normalizer (conjSub y (ch6ZS T L V) : Set G) := by
   intro k hk
-  refine mem_normalizer_of_forall_conj_mem_of_le fun x hx => ?_
+  refine od_mem_normalizer_of_conj_subset fun x hx => ?_
   have h1 := hk.2.2 x (c.ZE_le_W h hz1 hzZ hVBF hx)
   have h2 : Subgroup.zpowers z ≤ conjSub y (ch6ZS T L V) := hzZ ▸ inf_le_right
   have e : k * x * k⁻¹ = (k * x * k⁻¹ * x⁻¹) * x := by group
@@ -296,7 +293,7 @@ theorem pCoreOf_inf_K1_le {z : G} (hz1 : z ≠ 1)
       Subgroup.normalizer (Subgroup.zpowers z : Set G) := by
     intro i hi
     have hiz : i ∈ Subgroup.centralizer ((Subgroup.zpowers z : Subgroup G) : Set G) := by
-      rw [centralizer_zpowers_eq, Subgroup.mem_centralizer_singleton_iff]
+      rw [centralizer_zpowers', Subgroup.mem_centralizer_singleton_iff]
       exact (Subgroup.mem_centralizer_iff.mp hi z hzmem.1).symm
     exact Subgroup.centralizer_le_normalizer _ hiz
   have hIK1 := le_normalizer_centralizerMod hIz (Subgroup.le_normalizer)
@@ -350,7 +347,7 @@ theorem not_le_K2 (h6110 : Stmt6_1_10)
   have heI := c.le_centralizer he
   have hez : e ∈ Subgroup.normalizer (Subgroup.zpowers z : Set G) := by
     have hiz : e ∈ Subgroup.centralizer ((Subgroup.zpowers z : Subgroup G) : Set G) := by
-      rw [centralizer_zpowers_eq, Subgroup.mem_centralizer_singleton_iff]
+      rw [centralizer_zpowers', Subgroup.mem_centralizer_singleton_iff]
       exact (Subgroup.mem_centralizer_iff.mp heI z hzmem.1).symm
     exact Subgroup.centralizer_le_normalizer _ hiz
   refine ⟨heI, hez, fun w hw => ?_⟩

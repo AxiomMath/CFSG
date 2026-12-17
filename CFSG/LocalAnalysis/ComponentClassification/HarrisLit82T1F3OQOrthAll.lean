@@ -5,6 +5,8 @@ public import CFSG.LocalAnalysis.ComponentClassification.HarrisLit82T1POddOut
 public import CFSG.RankThree.SteinbergR3EOrthogonalCoprimeCyclic
 public import CFSG.RankThree.PartOne.KC.OrthogonalCommutatorCore
 public import CFSG.LocalAnalysis.ComponentClassification.HarrisLit82T1F3OQGen
+import CFSG.Mathlib.Algebra.Group.Defs
+import CFSG.Mathlib.GroupTheory.Index
 
 public noncomputable section
 
@@ -44,7 +46,7 @@ theorem outNoA4_of_relIndex_chain {T : Type*} [Group T] [Finite (MulAut T)]
   have e₁ := forall_eq_one_of_cyclic (R := R) (φ := φ) _ k₁ hφ hinn
   have e₂ := forall_eq_one_of_cyclic (R := R) (φ := φ) _ k₂ hφ e₁
   have e₃ := forall_eq_one_of_cyclic (R := R) (φ := φ) _ k₃ hφ e₂
-  exact false_of_forall_eq_one_ker (QuotientGroup.mk' L₃) (fun _ _ => mul_comm_of_isCyclic _ _)
+  exact false_of_forall_eq_one_ker (QuotientGroup.mk' L₃) (fun _ _ => comm_of_isCyclic _ _)
     hφ fun r hr => e₃ r (by rwa [QuotientGroup.mk'_apply, QuotientGroup.eq_one_iff] at hr)
 
 section Orth

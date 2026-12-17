@@ -2,6 +2,7 @@ module
 
 public import CFSG.RankThree.PartTwo.Sec14.Item142L3Res3ProofDickson
 public import CFSG.LieType.SeitzGeneration.UnitaryHeisGU2
+import CFSG.Mathlib.GroupTheory.Coset.Card
 
 public section
 
@@ -11,17 +12,6 @@ open scoped MatrixGroups
 
 open Matrix CFSG.BenderSuzuki.MatrixGroups CFSG.LieType.SeitzGeneration
   CFSG.LocalAnalysis.ComponentInitial CFSG.ClassicalGroups.UnitaryFlag
-
-theorem card_map_eq_card_quotient_ker {G H : Type*} [Group G] [Group H] (φ : G →* H)
-    (Y : Subgroup G) : Nat.card (Y.map φ) = Nat.card (Y ⧸ (φ.comp Y.subtype).ker) := by
-  rw [Nat.card_congr (QuotientGroup.quotientKerEquivRange (φ.comp Y.subtype)).toEquiv,
-    MonoidHom.range_comp, Subgroup.range_subtype]
-
-theorem card_map_eq_of_ker_eq {G H₁ H₂ : Type*} [Group G] [Group H₁] [Group H₂]
-    (φ₁ : G →* H₁) (φ₂ : G →* H₂) (hk : φ₁.ker = φ₂.ker) (Y : Subgroup G) :
-    Nat.card (Y.map φ₁) = Nat.card (Y.map φ₂) := by
-  rw [card_map_eq_card_quotient_ker φ₁, card_map_eq_card_quotient_ker φ₂, ← MonoidHom.comap_ker,
-    ← MonoidHom.comap_ker, hk]
 
 variable {ℓ f : ℕ} {K : Type} [Field K]
 
@@ -35,7 +25,7 @@ theorem ker_gu2ProjE (h : UnitaryFieldData ℓ f K) : (gu2ProjE h).ker = (gu2Pro
 
 theorem card_map_gu2ProjE (h : UnitaryFieldData ℓ f K) (Y : Subgroup (gu2 h)) :
     Nat.card (Y.map (gu2ProjE h)) = Nat.card (Y.map (gu2Proj h)) :=
-  card_map_eq_of_ker_eq _ _ (ker_gu2ProjE h) Y
+  LieType.SeitzGeneration.ug82_card_map_eq_of_ker_eq _ _ (ker_gu2ProjE h) Y
 
 theorem range_gu2ProjE_le (h : UnitaryFieldData ℓ f K) :
     (gu2ProjE h).range ≤

@@ -66,11 +66,11 @@ end KLevel
 
 theorem kfix_isPSLn_of_mulEquiv {A B : Type*} [Group A] [Group B] (e : A ≃* B) {n r : ℕ}
     (h : IsPSLn n r B) : IsPSLn n r A :=
-  p9b_isPSLn_congr e.symm h
+  Lemma514CoverNs.p4a_psln_equiv e.symm h
 
 theorem kfix_isPSUn_of_mulEquiv {A B : Type*} [Group A] [Group B] (e : A ≃* B) {n r : ℕ}
     (h : IsPSUn n r B) : IsPSUn n r A :=
-  p9b_isPSUn_congr e.symm h
+  Lemma514CoverNs.p4a_psun_equiv e.symm h
 
 @[expose] def InputL3fixCore : Prop :=
   ∀ (G : Type) [Group G] [Finite G] (K : Subgroup G) (g : G) (r : ℕ),
@@ -85,7 +85,7 @@ theorem kfix_isPSUn_of_mulEquiv {A B : Type*} [Group A] [Group B] (e : A ≃* B)
 theorem inputL3fixCore_holds (hiso : InputL3iso) : InputL3fixCore := by
   intro G _ _ K g r hq hr hg3 hfld hT
   obtain ⟨hx, hfa⟩ := hfld
-  have hα3 := Lemma510Ns.barAut_pow_three hx hg3
+  have hα3 := LocalAnalysis.GLTheoremA.K148F.k148f_barAut_pow_three hx hg3
   have hα1 : barAut 3 K ⟨g, hx⟩ ≠ 1 := fun h => hT ⟨hx, h⟩
   have hcore : GLAPPrimeCore 3 (barOf 3 K) = ⊥ := glaPPrimeCore_quotient_eq_bot Nat.prime_three
   obtain ⟨r0, hr0, h⟩ := kfix_yfix hq hcore hiso hr hα3 hα1 hfa

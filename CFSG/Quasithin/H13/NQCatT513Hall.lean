@@ -3,6 +3,7 @@ module
 public import CFSG.Quasithin.H13.NQCatT513Gen
 public import CFSG.GroupTheory.WielandtProductFinal
 public import CFSG.Sporadic.Schreier.J4SSylowBase
+import CFSG.Mathlib.Algebra.Pointwise.Stabilizer
 
 public section
 
@@ -30,30 +31,6 @@ theorem isSolvable_sup_of_perm {G : Type} [Group G] [Finite G] {H K : Subgroup G
     obtain ⟨a, ha, b, hb, rfl⟩ := hg'
     exact ⟨⟨a, hHle ha⟩, Subgroup.mem_subgroupOf.mpr ha, ⟨b, hKle hb⟩,
       Subgroup.mem_subgroupOf.mpr hb, rfl⟩
-
-theorem card_of_isSylowTwoOf_top {X : Type} [Group X] [Finite X] {S₀ : Subgroup X}
-    (hS₀ : IsSylowTwoOf S₀ ⊤) {a m : ℕ} (hX : Nat.card X = 2 ^ a * m) (hm : ¬ 2 ∣ m) :
-    Nat.card ↥S₀ = 2 ^ a := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  obtain ⟨b, hb⟩ := (IsPGroup.iff_card).1 hS₀.2.1
-  have hidx := Subgroup.card_mul_index S₀
-  have hodd : ¬ 2 ∣ S₀.index := by
-    have e : (S₀.subgroupOf ⊤).index = S₀.index := Subgroup.relIndex_top_right _
-    rw [← e]
-    exact hS₀.2.2
-  rw [hb, hX] at hidx
-  have hm0 : m ≠ 0 := fun h => hm (h ▸ dvd_zero 2)
-  have hi0 : S₀.index ≠ 0 := fun h => by
-    rw [h, mul_zero] at hidx
-    exact (Nat.mul_ne_zero (pow_ne_zero a two_ne_zero) hm0) hidx.symm
-  have h1 := congrArg (padicValNat 2) hidx
-  simp only [Nat.padicValNat_def] at h1
-  rw [Nat.multiplicity_mul (pow_ne_zero b two_ne_zero) hi0,
-    Nat.multiplicity_mul (pow_ne_zero a two_ne_zero) hm0, Nat.multiplicity_prime_pow,
-    Nat.multiplicity_prime_pow, multiplicity_eq_zero_of_not_dvd hodd,
-    multiplicity_eq_zero_of_not_dvd hm] at h1
-  rw [hb]
-  simpa using h1
 
 theorem exists_hall_two_p {Q : Type} [Group Q] [Finite Q] {S Z : Subgroup Q}
     (hS : IsPGroup 2 ↥S) (hSZ : S ≤ Z) (hZs : Group.IsSolvable ↥Z) {p : ℕ} (hp : p.Prime) :

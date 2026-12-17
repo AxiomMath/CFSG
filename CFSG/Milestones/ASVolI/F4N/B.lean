@@ -147,7 +147,7 @@ theorem burnsideF4nB_F420_G2d (h46 : F_4_6) (h419 : F_4_19) :
       burnsideF4nB_Z_le_Qu hyp β a₀ hd1 hd2 (hZQ hdZ) (hZc d hdZ), ?_⟩
     have hdd : f1 (c := β) (burnsideF4nB_mk1 M₁ M₂ d hd1) =
         f2 (c := β) (burnsideF4nB_mk2 M₁ M₂ d hd2) :=
-      burnsideF4nB_f1_alpha1 β (burnsideF4nB_mk12 M₁ M₂ d (Subgroup.mem_inf.2 ⟨hd1, hd2⟩))
+      burnsideF4n_f1_alpha1 β (burnsideF4nB_mk12 M₁ M₂ d (Subgroup.mem_inf.2 ⟨hd1, hd2⟩))
     rw [hdd, ← map_inv, ← map_mul, ← map_mul]
     congr 1
     apply burnsideF4nB_v2_injective

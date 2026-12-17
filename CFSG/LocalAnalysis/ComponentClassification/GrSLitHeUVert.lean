@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.ComponentClassification.GrSLitWGroup
 public import CFSG.LocalAnalysis.ComponentClassification.GrSLitHeSteps
 public import CFSG.LocalAnalysis.ComponentClassification.GrSLitL34Sec5Std
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -40,10 +41,10 @@ theorem wGroup_eq_bot_of_le {X : Type} [Group X] [Finite X] {L E : Subgroup X}
     (hE : IsElemTwo E) (hEL : E ≤ normalizer (L : Set X)) : wGroup E = ⊥ := by
   rw [eq_bot_iff, wGroup_eq_iSup_deltaCore]
   refine iSup_le fun B => iSup_le fun hB => iSup_le fun h4 => iSup_le fun _ => ?_
-  obtain ⟨F, hFB, hF4⟩ := exists_le_card_four ((hE.mono hB).isPGroup) h4
+  obtain ⟨F, hFB, hF4⟩ := LocalAnalysis.WeakClosure81.exists_subgroup_card_four ((hE.mono hB).isPGroup) h4
   have hFe : IsElemTwo F := hE.mono (hFB.trans hB)
   have h := hW F ((hFB.trans hB).trans hEL) (isFourGroup_of_card hFe hF4)
-  calc deltaCore B ≤ deltaCore F := deltaCore_anti hFB
+  calc deltaCore B ≤ deltaCore F := ClassicalInvolution.Balance.Bootstrap.deltaCore_anti hFB
     _ ≤ wGroup F := by
       rw [wGroup_eq_iSup_deltaCore]
       exact le_iSup_of_le F (le_iSup_of_le le_rfl (le_iSup_of_le (by rw [hF4])
@@ -168,7 +169,7 @@ theorem central_of_invariant (hS : SchreierFor Blueprint.Catalog)
     have hVE : V ≤ E := le_sup_left
     have hne : V.subgroupOf E ≠ ⊤ := by
       intro h
-      have hmem : (⟨a, mem_sup_right (mem_zpowers a)⟩ : E) ∈ V.subgroupOf E := h ▸ mem_top _
+      have hmem : (⟨a, Subgroup.mem_sup_right (mem_zpowers a)⟩ : E) ∈ V.subgroupOf E := h ▸ mem_top _
       exact haL (hVL hmem)
     have hidx : 2 ≤ (V.subgroupOf E).index := by
       have h1 : (V.subgroupOf E).index ≠ 1 := fun h => hne (index_eq_one.mp h)
@@ -190,7 +191,7 @@ theorem central_of_invariant (hS : SchreierFor Blueprint.Catalog)
   have haN : a ∈ normalizer (M : Set X) := by
     rw [mem_normalizer_iff]
     intro y
-    rw [← UnbalancedLayer.mem_conjugate_iff, hMa]
+    rw [← SolAltLit.mem_conjugate_iff_conj, hMa]
   have hEN : E ≤ normalizer (M : Set X) :=
     sup_le (hVM.trans le_normalizer) (zpowers_le.mpr haN)
   have haC : ∀ m ∈ M, a * m * a⁻¹ * m⁻¹ ∈ (pPrimeCore 2 ↥M).map M.subtype := by

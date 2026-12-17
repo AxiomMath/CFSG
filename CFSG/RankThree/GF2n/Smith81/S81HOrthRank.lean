@@ -4,6 +4,8 @@ public import CFSG.LinearAlgebra.SchurElemAbelianTwo
 public import CFSG.HardMathSupport.Foote.ModuleExclusions.OrthCW
 public import CFSG.RankThree.Classical.SemilinearFixedBasis
 public import CFSG.LocalAnalysis.SeitzReduction.F4PilotLeviSp6
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -67,12 +69,8 @@ private theorem polar_iso (hiso : ∀ g v, Q (ρ g v) = Q v) (g : G) (x y : V) :
     polar Q (ρ g x) (ρ g y) = polar Q x y := by
   simp only [polar, ← map_add, hiso]
 
-omit [Finite k] [FiniteDimensional k V] in
-private theorem polar_self_eq_zero (x : V) : polar Q x x = 0 := by
-  rw [polar_self, two_smul, CharTwo.add_self_eq_zero]
-
 omit [Finite k] [CharP k 2] [FiniteDimensional k V] in
-private theorem exists_polar_eq_one (hQ : Q.polarBilin.Nondegenerate) {x : V} (hx : x ≠ 0) :
+public theorem exists_polar_eq_one (hQ : Q.polarBilin.Nondegenerate) {x : V} (hx : x ≠ 0) :
     ∃ y, polar Q x y = 1 := by
   by_contra h
   push Not at h
@@ -114,7 +112,7 @@ private theorem exists_pair (hQ : Q.polarBilin.Nondegenerate) (hdim : 5 ≤ finr
     rw [hmemU] at hx ⊢
     rw [hTapp]
     refine ⟨?_, ?_⟩
-    · rw [polar_sub_left, polar_smul_left, polar_self_eq_zero, smul_zero, sub_zero, hpv]
+    · rw [polar_sub_left, polar_smul_left, PartOne.K159.polar_self_zero, smul_zero, sub_zero, hpv]
       exact hx.1
     · rw [polar_sub_right, polar_smul_right, hc₀v, smul_eq_mul, mul_one, sub_self]
   let ρU : Representation k G U :=
@@ -305,14 +303,14 @@ theorem card_le_of_semilinear_involution {K : Type} [Field K] {f : ℕ} (hf : 1 
     (hcomm : ∀ g v, ρ g (T v) = T (ρ g v)) (h2 : ∀ g : G, g * g = 1) :
     Nat.card G ≤ 2 ^ (13 * f) := by
   classical
-  have : Finite K := SeitzReduction.F4Pilot.finite_of_natCard_eq_two_pow hK
+  have : Finite K := finite_of_card_eq_two_pow hK
   obtain ⟨hdvd, S, hS, hScard, b, hb, C, hC, ⟨b₀, -⟩, hCfin, -⟩ :=
     RankThree.Classical.semilinear_fixed_basis Nat.prime_two hf hK σ hσ hV T hT fun v => hTT v
   have : FiniteDimensional S C := Module.Finite.of_basis b₀
   obtain ⟨e, rfl⟩ := hdvd
   have hScard' : Nat.card S = 2 ^ e := by
     rw [hScard, Nat.mul_div_cancel_left e (by norm_num : 0 < 2)]
-  have : CharP S 2 := SeitzReduction.F4Pilot.charP_two_of_natCard_eq_two_pow hScard'
+  have : CharP S 2 := charTwo_of_natCard_eq_two_pow hScard'
   have hmemS : ∀ c : K, σ c = c → c ∈ S := fun c hc => by
     rw [← SetLike.mem_coe, hS]
     exact hc

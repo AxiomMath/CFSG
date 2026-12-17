@@ -7,6 +7,18 @@ public import CFSG.Quasithin.H13.A6S4L0
 public import CFSG.Quasithin.H13.L32NModule
 public import CFSG.Quasithin.H13.U3FrameKernel
 public import CFSG.Quasithin.EmptyFaithful.S1422Basic
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.GroupTheory.IsSubnormal
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
+import CFSG.Adapters.LieModelSmallOrders
+import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.FamilySmallLieModel
+import CFSG.Shared.LieType.Simplicity.Classical
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Alternating_2
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Card_2
 
 public section
 
@@ -60,16 +72,9 @@ theorem cert_a6_mod : ∀ σ : Perm (Fin 6), (∀ y : P6, (InW4 y ∧ InW3 y) �
     [1, 0, 2, 0, 2, 0], [0, 0, 1, 2, 0, 1], [1, 2, 0, 2, 0, 2], [0, 1, 2, 0, 2], [0, 0, 2, 0],
     [0, 1, 0, 2, 0], [2, 0, 1, 0, 2, 0], [0, 2, 0, 1, 2], [0, 0, 2, 2, 0]]
 
-theorem cert_a6_gen : ∀ σ : Perm (Fin 6), σ.support.card = 3 →
+theorem cert_a6_gen : ∀ σ : Perm (Fin 6), σ.supportFinset.card = 3 →
     ∃ w ∈ a6cycWords, (w.map a6gen).prod = σ := by
   decide +kernel
-
-theorem inW4_of_inW2 : ∀ y : P6, InW2 y → InW4 y := by
-  decide +kernel
-
-theorem alt6_nonabelian : ∃ a b : ↥(alternatingGroup (Fin 6)), a * b ≠ b * a :=
-  ⟨⟨c[0, 1, 2], Equiv.Perm.mem_alternatingGroup.2 (by decide)⟩,
-    ⟨c[1, 2, 3], Equiv.Perm.mem_alternatingGroup.2 (by decide)⟩, by decide⟩
 
 variable {G : Type} [Group G] [Finite G]
 
@@ -94,37 +99,37 @@ theorem a6CentralQuotient_of_isA6On {L V : Subgroup G} (hLV : L ≤ normalizer (
     obtain ⟨x, rfl⟩ := hφ y
     exact ⟨(x : ↥L ⧸ CFSG.pCore 2 ↥L), rfl⟩
   have hle : 360 ≤ Nat.card (↥L ⧸ CFSG.pCore 2 ↥L) := by
-    rw [← card_alt6]
+    rw [← ComponentClassification.CatalogueSchreierAlternating.DegreeSix.card_alternating_six]
     exact Nat.card_le_card_of_surjective φ₁ hφ₁
   rcases h5 with he5 | h32 | he6 | hhat | hu
   · obtain ⟨e5⟩ := he5
-    rw [Nat.card_congr e5.toEquiv, card_alt5] at hle
+    rw [Nat.card_congr e5.toEquiv, card_alternatingGroup_fin_five] at hle
     omega
-  · obtain ⟨e3⟩ := nonempty_equiv_SL32_of_lieModel h32
-    rw [Nat.card_congr e3.toEquiv, HSType.card_SL_three_two] at hle
+  · obtain ⟨e3⟩ := LieModel.nonempty_mulEquiv_SL_three_two h32
+    rw [Nat.card_congr e3.toEquiv, E9P2.FinL3.card_sl3] at hle
     omega
   · obtain ⟨e6⟩ := he6
     have hs : IsSimpleGroup ↥(alternatingGroup (Fin 6)) :=
       alternatingGroup.isSimpleGroup (by simp)
     have hsQ : IsSimpleGroup (↥L ⧸ CFSG.pCore 2 ↥L) := (MulEquiv.isSimpleGroup_congr e6).2 hs
     have hna : ∃ a b : ↥L ⧸ CFSG.pCore 2 ↥L, a * b ≠ b * a := by
-      obtain ⟨a, b, hab⟩ := alt6_nonabelian
+      obtain ⟨a, b, hab⟩ := LocalAnalysis.GLTheoremB.Prop95Iv.alt_six_nonabelian
       exact ⟨e6.symm a, e6.symm b, fun h => hab (by simpa using congrArg e6 h)⟩
-    have hcen := center_eq_bot_of_isSimpleGroup hna
+    have hcen := GorensteinWalter.Helpers.center_eq_bot_of_noncommutative hna
     exact ⟨(QuotientGroup.quotientMulEquivOfEq hcen).trans (QuotientGroup.quotientBot.trans e6)⟩
   · exact hhat.2.2
-  · have hc := card_of_lieModel_PSU_three_three hu
-    have hs : IsSimpleGroup (↥L ⧸ CFSG.pCore 2 ↥L) := isSimpleGroup_of_lieModel_PSU hu
+  · have hc := LieModel.card_psu_three_three hu
+    have hs : IsSimpleGroup (↥L ⧸ CFSG.pCore 2 ↥L) := OddStandard.SmallF3.Omega.l515S_simple_of_u33 hu
     rcases hs.eq_bot_or_eq_top_of_normal φ₁.ker with h | h
     · have := Nat.card_le_card_of_injective φ₁ ((MonoidHom.ker_eq_bot_iff φ₁).1 h)
-      rw [hc, card_alt6] at this
+      rw [hc, ComponentClassification.CatalogueSchreierAlternating.DegreeSix.card_alternating_six] at this
       omega
     · exfalso
       have hall : ∀ y : ↥(alternatingGroup (Fin 6)), y = 1 := by
         intro y
         obtain ⟨x, rfl⟩ := hφ₁ y
         exact (MonoidHom.mem_ker).1 (h ▸ Subgroup.mem_top x)
-      obtain ⟨a, b, hab⟩ := alt6_nonabelian
+      obtain ⟨a, b, hab⟩ := LocalAnalysis.GLTheoremB.Prop95Iv.alt_six_nonabelian
       exact hab (by rw [hall a, hall b])
 
 open scoped IsMulCommutative in
@@ -138,7 +143,7 @@ theorem setting4_of_case_b (h1332 : Stmt13_3_2) {T L V : Subgroup G} [IsMulCommu
     ⟨⟨hMmax, sup_le le_normalizer hTN⟩, fun M' hM' => huniq M' hM'.1 hM'.2⟩
   obtain ⟨hVT, hTV, hfsu, -, -⟩ := hall V hV
   have hLV : L ≤ normalizer (V : Set G) := hV.2.2.1
-  have ha6 : IsA6On L V := nonempty_mulEquiv_of_realizes (altDn_faithful (by norm_num)) hnat
+  have ha6 : IsA6On L V := nonempty_mulEquiv_of_realizes (altDn_faithful_of_five_le (by norm_num)) hnat
   have hVf := fun v (hv : v ∈ V) => mem_reducedAggregate' (hV.1 hv)
   have hO : pCoreOf 2 L ≤ centralizer (V : Set G) := by
     refine (pCoreOf_le_pCoreOf_sup hTN).trans ?_
@@ -154,7 +159,7 @@ theorem setting4_of_case_b (h1332 : Stmt13_3_2) {T L V : Subgroup G} [IsMulCommu
   have hV2 : IsPGroup 2 V := IsPGroup.of_card (n := 4) (by rw [hcard]; norm_num)
   have hLTV : L ⊔ T ≤ normalizer (V : Set G) := sup_le hLV hTV
   have hNL : normalizer (V : Set G) ≤ normalizer (L : Set G) := by
-    obtain ⟨M', hM', hM'le⟩ := exists_maxTwoLocal_ge
+    obtain ⟨M', hM', hM'le⟩ := NQBlock.exists_maxTwoLocal_ge_of_isTwoLocal
       (⟨V, hV.2.1, hV2, rfl⟩ : IsTwoLocal (normalizer (V : Set G)))
     have := uniqueM.2 M' ⟨hM', hLTV.trans hM'le⟩
     exact this ▸ hM'le
@@ -175,13 +180,9 @@ theorem setting4_of_case_b (h1332 : Stmt13_3_2) {T L V : Subgroup G} [IsMulCommu
     centralQuot := hA6
     frame := F }⟩
 
-theorem mul_mul_of_cube {Q : Type*} [Group Q] {a : Q} (ha : a ^ 3 = 1) : a * a * (a * a) = a := by
-  calc a * a * (a * a) = a ^ 3 * a := by simp only [pow_succ, pow_zero, one_mul, mul_assoc]
-    _ = a := by rw [ha, one_mul]
-
 theorem pow_two_pow_of_cube {Q : Type*} [Group Q] {a : Q} (ha : a ^ 3 = 1) (e : ℕ) :
     a ^ 2 ^ e = a ∨ a ^ 2 ^ e = a * a := by
-  have h4 : a * a * (a * a) = a := mul_mul_of_cube ha
+  have h4 : a * a * (a * a) = a := pow_two_mul ha
   induction e with
   | zero => left; rw [pow_zero, pow_one]
   | succ e ih =>
@@ -230,7 +231,7 @@ theorem isPGroup_X_ker
   have hxN : x ∈ normalizer (V : Set G) := S.frame.L_le hxL
   have hfix : ∀ y : P6, InW2 y → act4f (S.frame.ρ ⟨x, hxN⟩) y = y := by
     intro y hy
-    have h1 := L15A.fix_of_centralizer S ⟨x, hxN⟩ hx.2 ⟨y, inW4_of_inW2 y hy⟩ hy
+    have h1 := L15A.fix_of_centralizer S ⟨x, hxN⟩ hx.2 ⟨y, CFSG.Quasithin.H13.A6.inW4_of_inW2 y hy⟩ hy
     have h2 := congrArg Subtype.val h1
     rwa [act4_coe] at h2
   have hsq := cert_a6_C2 _
@@ -265,7 +266,7 @@ theorem V3_eq {V₃ : Subgroup G} (h23 : S.V2 ≤ V₃) (h3V : V₃ ≤ V)
   have : Fintype ↥V₃ := Fintype.ofFinite _
   have hW2 : ∀ w : P6, InW2 w → ∃ u : ↥V₃, f u = w := by
     intro w hw
-    obtain ⟨v, hv⟩ := S.frame.ψ.surjective ⟨w, inW4_of_inW2 w hw⟩
+    obtain ⟨v, hv⟩ := S.frame.ψ.surjective ⟨w, CFSG.Quasithin.H13.A6.inW4_of_inW2 w hw⟩
     have hvV2 : (v : G) ∈ S.V2 := S.mem_pre.2 ⟨v.2, by
       show S.frame.ψ v ∈ W2sub
       rw [hv]
@@ -322,11 +323,11 @@ theorem gen_A6 {X : Subgroup G} (hXL : X ≤ L)
   obtain ⟨hn1, hn2, hi1, hi2⟩ := cert_a6_n
   have hs : a6s3 ∈ Ab := by
     obtain ⟨x, hxX, hx, hrho⟩ := hX
-    have hx' := hmem (mem_sup_left hxX) hx
+    have hx' := hmem (Subgroup.mem_sup_left hxX) hx
     rcases hrho with h | h
     · rwa [h] at hx'
     · rw [h] at hx'
-      rw [← mul_mul_of_cube hs3]
+      rw [← pow_two_mul hs3]
       exact mul_mem hx' hx'
   have hnN : ∀ σ : Perm (Fin 6), Perm.sign σ = 1 → (∀ y : P6, InW4 y → InW3 y → InW3 (act4f σ y)) →
       σ ∈ Ab := by
@@ -338,7 +339,7 @@ theorem gen_A6 {X : Subgroup G} (hXL : X ≤ L)
       rw [act4_coe, hg]
       exact hinv _ y.2 hy
     rw [← hg]
-    exact hmem (mem_sup_right ⟨hgL, hgV3⟩) g.2
+    exact hmem (Subgroup.mem_sup_right ⟨hgL, hgV3⟩) g.2
   have hgen : ∀ i, a6gen i ∈ Ab := fun i =>
     match i with
     | 0 => hs
@@ -347,7 +348,7 @@ theorem gen_A6 {X : Subgroup G} (hXL : X ≤ L)
   have hA6 : alternatingGroup (Fin 6) ≤ Ab := by
     rw [← Equiv.Perm.closure_three_cycles_eq_alternating, closure_le]
     intro σ hσ
-    obtain ⟨w, -, hw⟩ := cert_a6_gen σ (Equiv.Perm.IsThreeCycle.card_support hσ)
+    obtain ⟨w, -, hw⟩ := cert_a6_gen σ (Equiv.Perm.IsThreeCycle.card_supportFinset hσ)
     rw [← hw]
     refine list_prod_mem fun y hy => ?_
     obtain ⟨i, -, rfl⟩ := List.mem_map.1 hy
@@ -468,7 +469,7 @@ theorem exists_TL_tau : ∃ t : ↥(normalizer (V : Set G)), (t : G) ∈ T ⊓ L
   have hQcard : Nat.card (Q : Subgroup ↥(alternatingGroup (Fin 6))) = 8 := by
     obtain ⟨k, hk⟩ := IsPGroup.iff_card.1 Q.isPGroup
     have h1 := Subgroup.card_mul_index (Q : Subgroup ↥(alternatingGroup (Fin 6)))
-    rw [hk, card_alt6] at h1
+    rw [hk, ComponentClassification.CatalogueSchreierAlternating.DegreeSix.card_alternating_six] at h1
     have h2 := Q.not_dvd_index
     have hk9 : k < 9 := by
       by_contra h
@@ -543,7 +544,7 @@ theorem exists_X_hat
     rw [hρw]
     rcases hρy with h | h
     · right; rw [h]
-    · left; rw [h, mul_mul_of_cube hs3]
+    · left; rw [h, pow_two_mul hs3]
   obtain ⟨e', m', hm', hnm'⟩ := Nat.exists_eq_two_pow_mul_odd (orderOf_pos w).ne'
   set x := w ^ 2 ^ e' with hx
   have hxm : x ^ m' = 1 := by rw [hx, ← pow_mul, ← hnm', pow_orderOf_eq_one]
@@ -559,7 +560,7 @@ theorem exists_X_hat
         rw [← pow_two, ← pow_mul, show 2 * 3 = 3 * 2 by rfl, pow_mul, hs3, one_pow]
       rcases pow_two_pow_of_cube h3 e' with h' | h'
       · right; exact h'
-      · left; rw [h', mul_mul_of_cube hs3]
+      · left; rw [h', pow_two_mul hs3]
   refine ⟨x, hxX, ?_, ?_, hxN, hρx⟩
   ·
     have hx3C : x ^ 3 ∈ L ⊓ centralizer (V : Set G) := by

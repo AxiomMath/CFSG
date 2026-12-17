@@ -4,6 +4,8 @@ public import CFSG.RankThree.PartOne.KC.OrthogonalSupportedScalarDefs
 import CFSG.LocalAnalysis.GLTheoremA.CatA.S172CRankWitt
 import CFSG.Adapters.ProjectiveSpecialLinear
 import CFSG.RankThree.PartOne.KC.OrthogonalSupportedScalarCentralizer
+import CFSG.Mathlib.RingTheory.Ideal.Lattice
+import CFSG.Shared.Mathlib.LinearAlgebra.QuadraticForm.Basic
 
 public section
 
@@ -70,7 +72,7 @@ private theorem ker_polarMap_eq_span {W : Submodule K V}
     rw [LinearMap.mem_ker]
     have hfe : f ⟨e, he⟩ = polar Q e e := by
       simp [f, polarBilin_apply_apply]
-    rw [hfe, polar_self_eq_two_mul, CharTwo.two_eq_zero, zero_mul]
+    rw [hfe, HardMathSupport.Solomon.Coordinator.LBID4.polar_self_eq, CharTwo.two_eq_zero, zero_mul]
   have hle : Submodule.span K {(⟨e, he⟩ : W)} ≤ LinearMap.ker f := by
     rw [Submodule.span_le]
     intro y hy
@@ -188,7 +190,7 @@ theorem apply_eq_of_involution_commute_supportedDerived_anisotropic_plane [Finit
   have hdisp : ∀ x : V, ρ x - x ∈ W := by
     intro x
     obtain ⟨w, hw, p, hp, hwpx⟩ :=
-      suppExists_add_of_isCompl (isCompl_suppPerp hWon) x
+      exists_add_eq_of_isCompl (isCompl_suppPerp hWon) x
     have hρp : ρ p = p := supportedDerived_apply_perp hρ hp
     have hρw : ρ w ∈ W := supportedDerived_apply_mem hρ hw
     have hx : ρ x - x = ρ w - w := by

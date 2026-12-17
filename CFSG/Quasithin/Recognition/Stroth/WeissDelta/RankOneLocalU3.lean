@@ -48,14 +48,6 @@ namespace UnitaryPointStructure
 
 variable {G Ω : Type*} [Group G] [MulAction G Ω] {α β : Ω} {U T B : Subgroup G}
 
-theorem map_conj_map {A B : Type*} [Group A] [Group B] (e : A ≃* B) (C : Subgroup A) (x : A) :
-    (C.map (MulAut.conj x).toMonoidHom).map e.toMonoidHom =
-      (C.map e.toMonoidHom).map (MulAut.conj (e x)).toMonoidHom := by
-  rw [Subgroup.map_map, Subgroup.map_map]
-  congr 1
-  ext c
-  simp [MulAut.conj_apply]
-
 theorem regular_map_conj {G Ω : Type*} [Group G] [MulAction G Ω] {U : Subgroup G} {α : Ω}
     (h : ∀ x y : Ω, x ≠ α → y ≠ α → ∃! u : U, (u : G) • x = y) (g : G) :
     ∀ x y : Ω, x ≠ g • α → y ≠ g • α →

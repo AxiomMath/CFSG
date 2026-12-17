@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.H13.A5W1622x
 public import CFSG.Quasithin.H13.A5W1620Ta
+import CFSG.LocalAnalysis.SectionRank.OddCover.DegreeThreeSU
 
 public section
 
@@ -79,7 +80,7 @@ theorem kbar_cases_L32
           _ ≤ p ^ e := Nat.le_self_pow (by omega) p
       cases s
       · obtain ⟨K', _, _, hK', ⟨eK⟩⟩ := hSL
-        have h2 := card_statedSU_three_of hK'
+        have h2 := SectionRank.OddCover.card_statedSU_three_of_card_eq_sq hK'
         rw [← Nat.card_congr eK.toEquiv, h504] at h2
         exact (sl3_su3_card_ne hq2 (Or.inl rfl)).2 h2.symm
       · obtain ⟨K', _, _, hK', ⟨eK⟩⟩ := hSL

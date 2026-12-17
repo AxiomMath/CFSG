@@ -124,7 +124,7 @@ theorem liftFun_apply (hβs : Function.Surjective β)
   show (b : MulAut W) (s : W) * ((b : MulAut W) (u : W))⁻¹ ∈ fixV Y ⊓ commV Y
   rw [← map_inv, ← map_mul]
   obtain ⟨hf, hc⟩ := (hβk _).1 h1
-  exact ⟨A6L76Of.apply_mem_fixV_of_conj (conj_inv_mem_of_normalizer b.2) hf,
+  exact ⟨B69.mem_fixV_of_conj (conj_inv_mem_of_normalizer b.2) hf,
     A6L76Of.apply_mem_commV_of_conj (conj_mem_of_normalizer b.2) hc⟩
 
 @[expose] noncomputable def liftHom (hβs : Function.Surjective β)

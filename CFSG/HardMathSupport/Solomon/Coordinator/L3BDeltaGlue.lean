@@ -3,6 +3,7 @@ module
 public import CFSG.HardMathSupport.Solomon.Coordinator.L3BDeltaPSL
 public import CFSG.HardMathSupport.Solomon.Coordinator.L3BDeltaTransport
 public import CFSG.HardMathSupport.Solomon.Coordinator.L3BAutAbelian
+import CFSG.Mathlib.Algebra.Group.End
 
 public section
 
@@ -11,10 +12,6 @@ namespace CFSG.HardMathSupport.Solomon.Coordinator
 open CFSG.HardMathSupport.Solomon.LocalBalance CFSG.LocalAnalysis.ComponentInitial
   CFSG.LocalAnalysis.ComponentInitial.LinearFlag CFSG.RankThree.PartTwo.KFacts
   CFSG.Assembly.LowTwoRank
-
-theorem congr_apply_apply {A B : Type*} [Group A] [Group B] (e : A ≃* B) (f : MulAut A) (w : A) :
-    MulAut.congr e f (e w) = e (f w) := by
-  simp [MulAut.congr_apply]
 
 theorem exists_conjAut_of_isConjByGL (F : Type) [Field F]
     (φ : MulAut (StatedProj (StatedSL 3 F))) (h : LocalBalance.Lemma53Ns.IsConjByGL (StatedSL 3 F) φ) :
@@ -52,7 +49,7 @@ theorem isInnDiagPSL3_eq_one {Y : Type*} [Group Y] [Finite Y] (hperf : commutato
   let e : (Y ⧸ Subgroup.center Y) ≃* projectiveSL 3 F := θ.trans (psiPSL F)
   refine eq_one_of_transport hperf e hD hH hα
     (φ := MulAut.congr (psiPSL F) φ) (fun y => ?_) (fun D' H' hD' hc hH' hmem => ?_)
-  · exact (congrArg (psiPSL F) (hcomp y)).trans (congr_apply_apply (psiPSL F) φ _).symm
+  · exact (congrArg (psiPSL F) (hcomp y)).trans (mulAut_congr_apply_apply (psiPSL F) φ _).symm
   · rw [hA] at hmem ⊢
     exact conjAut_eq_one_of_mem_localDeltaIn hD' hc hH' hmem
 

@@ -4,6 +4,7 @@ public import CFSG.CGT.PushingUpLit.SolKNA.R4.LinkZ2L2BigC3
 public import CFSG.CGT.PushingUpLit.SolKNA.R4.LinkZ2L2BigPi
 public import CFSG.CGT.PushingUpLit.SolKNA.R4.LinkZ2L2Big18
 public import CFSG.CGT.PushingUpLit.SolKNA.R4.RonanAlphaNoNbrHyp51
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
 
 public section
 
@@ -33,10 +34,6 @@ theorem card_uSet (hr : 2 ≤ r) (hs : Z2SetR r n R S t J u R₀ T₀ P) {U : Su
   rw [Nat.add_sub_cancel]
   rw [pow_succ] at hcard
   omega
-
-private theorem actsTriv_one {Y : Type} [Group Y] (Λ : Subgroup Y) : ActsTriv Λ 1 := by
-  intro z hz
-  simp
 
 theorem star_of_pi (hr : 4 ≤ r) (hs : Z2SetR r n R S t J u R₀ T₀ P) {p f : ℕ}
     (hm : Z2BigLinkModel r ↥(linkGrp R t) p f) (hCyc : Z2BigModelPiCyc r) {L : Subgroup Y}
@@ -136,15 +133,15 @@ theorem star_of_pi (hr : 4 ≤ r) (hs : Z2SetR r n R S t J u R₀ T₀ P) {p f :
           simpa [w, hsub] using hwu
         have hulike : ActsLike (linkLayerAt (CoreAssembly.conjClass (tightCore R)) J u) w t := by
           simpa [w, hsub] using hs.pi_u_cyc hr hCyc hm hgA (K := r - 1) hKlt h1u h2u
-        exact key t htE (actsTriv_mul_of_comm hΛt hwt)
-          (actsTriv_mul_of_actsLike htΛ ht.sq hulike)
+        exact key t htE (Z2W.actsTriv_mul_of_comm hΛt hwt)
+          (Z2W.actsTriv_mul_of_actsLike htΛ ht.sq hulike)
     · have h2t : ¬ ActsTriv (linkLayer R t) ((g : Y) ^ 2 ^ (r - 1 - 1)) := by
         simpa [w, hsub] using hwt
       have htlike : ActsLike (linkLayer R t) w u := by
         simpa [w, hsub] using hs.pi_t_cyc hr hCyc hm hgA (K := r - 1) hKlt h1t h2t
       by_cases hwu : ActsTriv (linkLayerAt (CoreAssembly.conjClass (tightCore R)) J u) w
-      · exact key u huE (actsTriv_mul_of_actsLike huΛ hs.hu.sq htlike)
-          (actsTriv_mul_of_comm hΛu hwu)
+      · exact key u huE (Z2W.actsTriv_mul_of_actsLike huΛ hs.hu.sq htlike)
+          (Z2W.actsTriv_mul_of_comm hΛu hwu)
       · have h2u : ¬ ActsTriv (linkLayerAt (CoreAssembly.conjClass (tightCore R)) J u)
             ((g : Y) ^ 2 ^ (r - 1 - 1)) := by
           simpa [w, hsub] using hwu
@@ -152,9 +149,9 @@ theorem star_of_pi (hr : 4 ≤ r) (hs : Z2SetR r n R S t J u R₀ T₀ P) {p f :
           simpa [w, hsub] using hs.pi_u_cyc hr hCyc hm hgA (K := r - 1) hKlt h1u h2u
         refine key (u * t) (Subgroup.mul_mem _ huE htE) ?_ ?_
         · rw [← mul_assoc]
-          exact actsTriv_mul_of_comm hΛt (actsTriv_mul_of_actsLike huΛ hs.hu.sq htlike)
+          exact Z2W.actsTriv_mul_of_comm hΛt (Z2W.actsTriv_mul_of_actsLike huΛ hs.hu.sq htlike)
         · rw [← ctu, ← mul_assoc]
-          exact actsTriv_mul_of_comm hΛu (actsTriv_mul_of_actsLike htΛ ht.sq hulike)
+          exact Z2W.actsTriv_mul_of_comm hΛu (Z2W.actsTriv_mul_of_actsLike htΛ ht.sq hulike)
   have hgy : w = y := by
     have hw2 : w * w = 1 := by
       have he : 2 ^ (r - 2) * 2 = 2 ^ (r - 1) := by
@@ -174,7 +171,7 @@ theorem star_of_pi (hr : 4 ≤ r) (hs : Z2SetR r n R S t J u R₀ T₀ P) {p f :
       exact absurd (Nat.le_of_dvd (by positivity) hdvd) (not_le.mpr hlt)
     · exact h
   rw [hgy] at hsq
-  rcases Thompson.eq_of_mem_closure_pair ht.sq hs.hu.sq ctu hsq with h | h | h | h
+  rcases fzfus_mem_four ht.sq hs.hu.sq ctu hsq with h | h | h | h
   · exact absurd h hy.ne_one
   · exact Or.inl h
   · exact Or.inr h

@@ -1,6 +1,7 @@
 module
 
 public import CFSG.GH74.KGroups.L3EpsLinAut
+import CFSG.Mathlib.Algebra.Group.End
 
 public section
 
@@ -191,7 +192,7 @@ theorem no_normal_minus_one {r : ℕ} (hc : LinCtx F r) (A : Subgroup (MulAut (p
         have hjA : MulAut.conj j ∈ A := hconjA j (Jexp_le_Pexp r hj)
         have h1 : MulAut.conj (β j * j⁻¹) =
             β * (MulAut.conj j * β⁻¹ * (MulAut.conj j)⁻¹) := by
-          rw [map_mul, map_inv, ← mulAut_conj_conj β j]
+          rw [map_mul, map_inv, ← mul_conj_mul_inv β j]
           group
         rw [h1]
         exact M.mul_mem hβ (hnormA _ hjA _ (M.inv_mem hβ))
@@ -238,7 +239,7 @@ theorem no_normal_minus_one {r : ℕ} (hc : LinCtx F r) (A : Subgroup (MulAut (p
               ({(a₁ : MulAut (projectiveSL 3 F)), (b₁ : MulAut (projectiveSL 3 F)),
                 ((a₁ * b₁ : M) : MulAut (projectiveSL 3 F))} : Set (MulAut (projectiveSL 3 F))) := by
           intro c x hx
-          rw [mulAut_conj_conj]
+          rw [mul_conj_mul_inv]
           rcases hconj1 _ hx with h | h | h
           · left; rw [h, ha₁]
           · right; left; rw [h, hb₁]

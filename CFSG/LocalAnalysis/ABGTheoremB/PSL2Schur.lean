@@ -3,6 +3,7 @@ module
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Classification
 import CFSG.LocalAnalysis.SectionRank.OddCover.PSL2
 import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.PSL2PerfectOfCard
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -15,15 +16,6 @@ universe u
 section Helpers
 
 variable {X : Type*} [Group X]
-
-private theorem commutatorElement_mul_mul_of_mem_center {a b z w : X}
-    (hz : z ∈ Subgroup.center X) (hw : w ∈ Subgroup.center X) : ⁅a * z, b * w⁆ = ⁅a, b⁆ := by
-  rw [Subgroup.mem_center_iff] at hz hw
-  rw [commutatorElement_def, commutatorElement_def]
-  calc a * z * (b * w) * (a * z)⁻¹ * (b * w)⁻¹
-      = a * (b * w * z) * z⁻¹ * a⁻¹ * w⁻¹ * b⁻¹ := by rw [hz (b * w)]; group
-    _ = a * b * (a⁻¹ * w) * w⁻¹ * b⁻¹ := by rw [hw a⁻¹]; group
-    _ = a * b * a⁻¹ * b⁻¹ := by group
 
 private theorem map_commutator_eq_top_psl2 {F : Type} [Field F] [Finite F] (h3 : 3 < Nat.card F)
     (φ : X →* Matrix.ProjectiveSpecialLinearGroup (Fin 2) F) (hφ : Function.Surjective φ) :
@@ -53,7 +45,7 @@ private theorem commutator_inf_ker_eq_bot_psl2 [Finite X] {F : Type} [Field F] [
     obtain ⟨e₂, he₂, hk₂⟩ := hdecomp b
     have ha : a = e₁ * (e₁⁻¹ * a) := by group
     have hb : b = e₂ * (e₂⁻¹ * b) := by group
-    rw [ha, hb, commutatorElement_mul_mul_of_mem_center (hcen hk₁) (hcen hk₂)]
+    rw [ha, hb, commutatorElement_mul_center (hcen hk₁) (hcen hk₂)]
     exact Subgroup.commutator_mem_commutator he₁ he₂
   have : Group.IsPerfect (commutator X) := Subgroup.isPerfect_iff.mpr hperf
   let ρ : commutator X →* Matrix.ProjectiveSpecialLinearGroup (Fin 2) F :=

@@ -3,6 +3,7 @@ module
 public import CFSG.RankThree.PartTwo.Sec21.Item22DStar
 public import CFSG.RankThree.PartTwo.Sec21.Item22Refl
 import CFSG.RankThree.PartTwo.Sec21.Item22L2
+import CFSG.Mathlib.GroupTheory.GroupAction.Basic
 
 public section
 
@@ -138,21 +139,6 @@ theorem eq_sup_inf_centralizer_kOf [Finite G] (h222 : Item222) {A E U L : Subgro
   exact Subgroup.pow_mem _ (Subgroup.mul_mem _ (Subgroup.mem_sup_left hb)
     (Subgroup.mem_sup_right hw)) 2
 
-theorem centralizer_sup (X Y : Subgroup G) :
-    Subgroup.centralizer ((X ⊔ Y : Subgroup G) : Set G) =
-      Subgroup.centralizer (X : Set G) ⊓ Subgroup.centralizer (Y : Set G) := by
-  apply le_antisymm
-  · exact le_inf (Subgroup.centralizer_le (SetLike.coe_subset_coe.mpr le_sup_left))
-      (Subgroup.centralizer_le (SetLike.coe_subset_coe.mpr le_sup_right))
-  · intro g hg
-    have hle : X ⊔ Y ≤ Subgroup.centralizer ({g} : Set G) :=
-      sup_le (fun x hx => Subgroup.mem_centralizer_singleton_iff.mpr
-          (Subgroup.mem_centralizer_iff.mp hg.1 x hx))
-        (fun y hy => Subgroup.mem_centralizer_singleton_iff.mpr
-          (Subgroup.mem_centralizer_iff.mp hg.2 y hy))
-    exact Subgroup.mem_centralizer_iff.mpr fun h hh =>
-      Subgroup.mem_centralizer_singleton_iff.mp (hle hh)
-
 theorem card_eq_nine_mul_inf_centralizer_kOf [Finite G] (h222 : Item222)
     {A E U L : Subgroup G} {c : G} (hpair : Sec21Pair G A E U c L) (hK : KOfWellDefined A)
     {φ ψ : MulAut A} (hφ : φ ∈ dStar A) (hψ : ψ ∈ dStar A) (hne : φ ≠ ψ) :
@@ -162,7 +148,7 @@ theorem card_eq_nine_mul_inf_centralizer_kOf [Finite G] (h222 : Item222)
   have hAc : ∀ a b : A, a * b = b * a := hpair.mem_S.1.1.1.is_comm.comm
   have hinf : A ⊓ Subgroup.centralizer ((kOf A φ ⊔ kOf A ψ : Subgroup G) : Set G) =
       (fixedSubgroupOf φ ⊓ fixedSubgroupOf ψ).map A.subtype := by
-    rw [centralizer_sup, Subgroup.map_inf_eq _ _ _ A.subtype_injective]
+    rw [LocalAnalysis.UniquenessCase.UC22.InS3.UC49.centralizer_sup_eq_inf, Subgroup.map_inf_eq _ _ _ A.subtype_injective]
     change _ = fixedInG A φ ⊓ fixedInG A ψ
     rw [← inf_centralizer_kOf_eq h222 hpair hK hφ, ← inf_centralizer_kOf_eq h222 hpair hK hψ]
     ext x

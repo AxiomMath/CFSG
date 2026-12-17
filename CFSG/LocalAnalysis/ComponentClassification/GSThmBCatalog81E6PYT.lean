@@ -3,6 +3,7 @@ module
 public import CFSG.Sporadic.SmallOddCore.Assembly
 public import CFSG.LocalAnalysis.ComponentClassification.ClassicalModelStatedBridge
 public import CFSG.LocalAnalysis.ComponentClassification.GSThmBCatalog81E6PXT
+import CFSG.Mathlib.GroupTheory.GroupAction.ConjAct
 
 public section
 
@@ -14,18 +15,13 @@ open CFSG Subgroup CFSG.ComponentClassification.UnbalancedLayer P211 P211X
 
 variable {X : Type} [Group X]
 
-theorem outer_solvable_of_equiv {G P : Type*} [Group G] [Group P] (e : G ≃* P)
-    (h : Group.IsSolvable (OuterAutomorphisms.Outer P)) :
-    Group.IsSolvable (OuterAutomorphisms.Outer G) :=
-  (LocalAnalysis.ComponentInitial.outer_isomorphism e).2.2 h
-
 theorem le_fstar_of_solvable (hC : centralizer (generalizedFitting X : Set X) = ⊥)
     (hsolv : Group.IsSolvable (OuterAutomorphisms.Outer ↥(generalizedFitting X)))
     {b : X} {K : Subgroup X} (hKC : K ≤ centralizer ({b} : Set X))
     (hK : IsPComponent 2 (K.subgroupOf (centralizer ({b} : Set X)))) :
     K ≤ generalizedFitting X := by
   obtain ⟨N, hN⟩ := exists_derivedSeries_le_of_isSolvable (OuterAutomorphisms.inner _) hsolv
-  exact le_fstar_of_perfect hC (MulEquiv.refl _) hN (commutator_eq_of_isPComp hKC hK)
+  exact le_fstar_of_perfect hC (MulEquiv.refl _) hN (GH74.GLS.Stage2.Final.Thm6.L2011.perfect_of_pCompIn hKC hK)
 
 theorem conjNormal_eq_self_iff (N : Subgroup X) [N.Normal] (b : X) (y : N) :
     MulAut.conjNormal b y = y ↔ (y : X) ∈ centralizer ({b} : Set X) := by
@@ -43,15 +39,6 @@ theorem card_fixed_conjNormal (N : Subgroup X) [N.Normal] (b : X) :
       left_inv := fun _ => rfl
       right_inv := fun _ => rfl }
 
-theorem card_fixed_congr {S T : Type*} [Group S] [Group T] (e : S ≃* T) (α : MulAut S) :
-    Nat.card {x : T // MulAut.congr e α x = x} = Nat.card {y : S // α y = y} := by
-  refine (Nat.card_congr (Equiv.subtypeEquiv e.toEquiv fun y => ?_)).symm
-  have h : MulAut.congr e α (e y) = e (α y) := by
-    rw [MulAut.congr_apply]
-    simp
-  change α y = y ↔ MulAut.congr e α (e y) = e y
-  rw [h, e.injective.eq_iff]
-
 theorem p211_of_fixed_lt [Finite X] (hC : centralizer (generalizedFitting X : Set X) = ⊥)
     (hsolv : Group.IsSolvable (OuterAutomorphisms.Outer ↥(generalizedFitting X)))
     (hfix : ∀ α : MulAut ↥(generalizedFitting X), α * α = 1 → α ≠ 1 →
@@ -67,7 +54,7 @@ theorem p211_of_fixed_lt [Finite X] (hC : centralizer (generalizedFitting X : Se
       (1 : MulAut ↥(generalizedFitting X)) := by
     rw [← map_mul, hb, map_one]
   have hα1 : (MulAut.conjNormal b : MulAut ↥(generalizedFitting X)) ≠ 1 := fun h =>
-    hb1 (conjNormal_injective' _ hC (h.trans (map_one _).symm))
+    hb1 (conjNormal_injective_of_centralizer_eq_bot _ hC (h.trans (map_one _).symm))
   have h1 := hfix _ hα2 hα1
   rw [card_fixed_conjNormal] at h1
   have h2 := le_card_of_socle hp hp2 hf hKt

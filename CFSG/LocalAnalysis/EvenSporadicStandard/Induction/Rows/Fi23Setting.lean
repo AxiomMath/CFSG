@@ -9,6 +9,7 @@ public import CFSG.Fischer.Aut.Generate
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Induction.Rows.FiDefs
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Induction.Rows.Mult
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Solomon78.F23LInputs
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
 
 public section
 
@@ -70,23 +71,6 @@ theorem fi23_card_centralizer_le_mul {G : Type*} [Group G] [Finite G] {D : Set G
     rfl
   rw [h3] at h1
   exact h1.trans (Nat.mul_le_mul_left _ h2)
-
-theorem fi23_card_inf_centralizer_eq {H Y : Type} [Group H] [Group Y] {L : Subgroup H}
-    (ψ : ↥L ≃* Y) {u : H} (hu : u ∈ L) :
-    Nat.card ↥(L ⊓ Subgroup.centralizer ({u} : Set H)) =
-      Nat.card ↥(Subgroup.centralizer ({ψ ⟨u, hu⟩} : Set Y)) := by
-  have h1 : (L ⊓ Subgroup.centralizer ({u} : Set H)).subgroupOf L =
-      Subgroup.centralizer ({(⟨u, hu⟩ : ↥L)} : Set ↥L) := by
-    ext x
-    rw [Subgroup.mem_subgroupOf, Subgroup.mem_inf, Subgroup.mem_centralizer_singleton_iff,
-      Subgroup.mem_centralizer_singleton_iff]
-    constructor
-    · rintro ⟨-, h⟩
-      exact Subtype.ext h
-    · intro h
-      exact ⟨x.2, congrArg Subtype.val h⟩
-  rw [← Nat.card_congr (CFSG.Fischer.centralizerEquiv ψ ⟨u, hu⟩).toEquiv, ← h1]
-  exact (Nat.card_congr (Subgroup.subgroupOfEquivOfLe inf_le_left).toEquiv).symm
 
 section MatrixGroup
 
@@ -155,12 +139,12 @@ theorem fi23J_card_centralizer_le {x : J} (hx : orderOf x = 2) :
   have hx1 : x ≠ 1 := fun h => by rw [h, orderOf_one] at hx; exact absurd hx (by norm_num)
   rcases involution_cover x hx2 hx1 with h | h | h
   · obtain ⟨c, rfl⟩ := isConj_iff.1 h
-    rw [CFSG.Fischer.card_centralizer_conj, card_centralizer_d]
+    rw [natCard_centralizer_conj, card_centralizer_d]
   · obtain ⟨c, rfl⟩ := isConj_iff.1 h
-    rw [CFSG.Fischer.card_centralizer_conj]
+    rw [natCard_centralizer_conj]
     exact fi23J_card_centralizer_d_mul_d1_le.le
   · obtain ⟨c, rfl⟩ := isConj_iff.1 h
-    rw [CFSG.Fischer.card_centralizer_conj]
+    rw [natCard_centralizer_conj]
     exact fi23_card_centralizer_t2.trans (by norm_num)
 
 theorem fi23J_isConj_d_of_card {x : J} (hx : orderOf x = 2)
@@ -171,12 +155,12 @@ theorem fi23J_isConj_d_of_card {x : J} (hx : orderOf x = 2)
   · exact h
   · exfalso
     obtain ⟨c, rfl⟩ := isConj_iff.1 h
-    rw [CFSG.Fischer.card_centralizer_conj] at hc
+    rw [natCard_centralizer_conj] at hc
     have := fi23J_card_centralizer_d_mul_d1_le
     omega
   · exfalso
     obtain ⟨c, rfl⟩ := isConj_iff.1 h
-    rw [CFSG.Fischer.card_centralizer_conj] at hc
+    rw [natCard_centralizer_conj] at hc
     have := fi23_card_centralizer_t2
     omega
 

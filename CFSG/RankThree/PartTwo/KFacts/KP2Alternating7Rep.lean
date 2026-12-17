@@ -145,14 +145,14 @@ theorem a7Rep_eq_one_iff (K : Subgroup G)
         (g : G) * y * (g : G)⁻¹ * y⁻¹ := by
       simp [a, yK, div_eq_mul_inv, mul_assoc]
     rw [← hcoe]
-    exact (CFSG.mem_openPCoreOf_iff (p := 2) (H := K) (a / yK)).mpr hmem
+    exact (Sec17.PropU.pu_mem_pCoreOf_iff (p := 2) (H := K) (a / yK)).mpr hmem
   · intro h yK
     let a : ↥K := ⟨g * yK * g⁻¹,
       (Subgroup.mem_normalizer_iff.mp g.2 yK).mp yK.2⟩
     have hmemG : (g : G) * (yK : G) * (g : G)⁻¹ * (yK : G)⁻¹ ∈
         CFSG.Open.pCoreOf 2 K := h (yK : G) yK.2
     have hmem : a / yK ∈ CFSG.pCore 2 ↥K := by
-      refine (CFSG.mem_openPCoreOf_iff (p := 2) (H := K) (a / yK)).mp ?_
+      refine (Sec17.PropU.pu_mem_pCoreOf_iff (p := 2) (H := K) (a / yK)).mp ?_
       simpa [a, div_eq_mul_inv, mul_assoc] using hmemG
     exact congrArg φ ((QuotientGroup.eq_iff_div_mem).mpr hmem)
 

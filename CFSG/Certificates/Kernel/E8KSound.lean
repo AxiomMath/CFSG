@@ -8,6 +8,9 @@ import CFSG.GroupTheory.CommuteOfSqEqOne
 import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec10ElemAbList
 import Mathlib.Algebra.Order.Ring.Star
 import Mathlib.Topology.Sheaves.Presheaf
+import CFSG.Init.Core
+import CFSG.Certificates.Kernel.LocalQTPermSound
+import CFSG.Shared.Mathlib.Algebra.Group.Basic
 
 public section
 
@@ -27,7 +30,7 @@ theorem allW_iff (W : List Wit) (f : Wit → Bool) : allW W f = true ↔ ∀ w �
   | nil => simp [allW]
   | cons w W ih =>
     change andB (f w) (allW W f) = true ↔ _
-    rw [andB_iff, ih]
+    rw [P.andB_iff, ih]
     simp
 
 theorem anyW_iff (W : List Wit) (f : Wit → Bool) : anyW W f = true ↔ ∃ w ∈ W, f w = true := by
@@ -35,7 +38,7 @@ theorem anyW_iff (W : List Wit) (f : Wit → Bool) : anyW W f = true ↔ ∃ w �
   | nil => simp [anyW]
   | cons w W ih =>
     change orB (f w) (anyW W f) = true ↔ _
-    rw [orB_iff, ih]
+    rw [KS.SlpPc.slw_or, ih]
     simp
 
 theorem allP_iff (L : PL) (f : ℕ → List ℕ → Bool) :
@@ -44,7 +47,7 @@ theorem allP_iff (L : PL) (f : ℕ → List ℕ → Bool) :
   | nil => simp [allP]
   | cons p L ih =>
     change andB (f p.1 p.2) (allP L f) = true ↔ _
-    rw [andB_iff, ih]
+    rw [P.andB_iff, ih]
     simp
 
 theorem anyP_iff (L : PL) (f : ℕ → List ℕ → Bool) :
@@ -53,7 +56,7 @@ theorem anyP_iff (L : PL) (f : ℕ → List ℕ → Bool) :
   | nil => simp [anyP]
   | cons p L ih =>
     change orB (f p.1 p.2) (anyP L f) = true ↔ _
-    rw [orB_iff, ih]
+    rw [KS.SlpPc.slw_or, ih]
     simp
 
 theorem nthP_get (L : PL) (f : ℕ → List ℕ → ℕ) {i : ℕ} (hi : i < L.length) :
@@ -78,7 +81,7 @@ theorem eqB_iff {a b : Bool} : eqB a b = true ↔ (a = true ↔ b = true) := by
 
 theorem bit_iff (m i : ℕ) : bit m i = true ↔ m.testBit i = true := by
   change Nat.beq ((m >>> i) &&& 1) 1 = true ↔ _
-  rw [beq_true_iff, Nat.and_one_is_mod, Nat.shiftRight_eq_div_pow, Nat.testBit_eq_decide_div_mod_eq,
+  rw [beq_eq_true, Nat.and_one_is_mod, Nat.shiftRight_eq_div_pow, Nat.testBit_eq_decide_div_mod_eq,
     decide_eq_true_iff]
 
 theorem bit_land (a b i : ℕ) : bit (Nat.land a b) i = true ↔ bit a i = true ∧ bit b i = true := by
@@ -102,9 +105,9 @@ theorem nodupL_nodup {L : List ℕ} (h : nodupL L = true) : L.Nodup := by
   | nil => exact List.nodup_nil
   | cons x t ih =>
     change andB (notB (P.anyL t fun y => Nat.beq y x)) (nodupL t) = true at h
-    obtain ⟨h1, h2⟩ := andB_iff.1 h
+    obtain ⟨h1, h2⟩ := P.andB_iff.1 h
     exact List.nodup_cons.2
-      ⟨fun hx => notB_iff.1 h1 ((anyL_iff _ _).2 ⟨x, hx, Nat.beq_refl x⟩), ih h2⟩
+      ⟨fun hx => P.notB_iff.1 h1 ((P.anyL_iff _ _).2 ⟨x, hx, Nat.beq_refl x⟩), ih h2⟩
 
 theorem spanL_eq (a b c ab ac bc abc : ℕ) :
     spanL a b c ab ac bc abc = [0, a, b, c, ab, ac, bc, abc] := rfl
@@ -120,7 +123,7 @@ theorem pos_eq (hn : n ≤ 32) {T : Subgroup (Perm (Fin n))} {N : ℕ} {E : ℕ 
 
 theorem inv_sound (hn : n ≤ 32) {E MK : ℕ → ℕ} {k : ℕ} (h : invAt n E MK k = true)
     {x : Perm (Fin n)} (hx : pcode x = E k) : inI MK k = true ↔ 0 < k ∧ x ^ 2 = 1 := by
-  rw [invAt, eqB_iff, andB_iff, Nat.blt_eq, beq_true_iff, ← hx, pcode_mul hn, pcode_one hn,
+  rw [invAt, eqB_iff, P.andB_iff, Nat.blt_eq, beq_eq_true, ← hx, pcode_mul hn, pcode_one hn,
     pcode_inj hn, ← pow_two] at h
   exact h
 
@@ -129,22 +132,22 @@ theorem cell_sound (hn : n ≤ 32) {N : ℕ} {E MK R : ℕ → ℕ} {k l : ℕ}
     {x y : Perm (Fin n)} (hx : pcode x = E k) (hy : pcode y = E l) :
     (bit (MK k) l = true ↔ inI MK l = true ∧ x * y = y * x) ∧
       (inI MK l = true → x * y = y * x → fd (R k) l < N ∧ pcode (x * y) = E (fd (R k) l)) := by
-  have h := (allN_iff _ _).1 (impB_iff.1 hp hik) l hl
-  simp only [cellAt, letB_eq, andB_iff, eqB_iff, impB_iff] at h
+  have h := (allN_iff _ _).1 (P.impB_iff.1 hp hik) l hl
+  simp only [cellAt, Misc.E6Std.letB_eq', P.andB_iff, eqB_iff, P.impB_iff] at h
   obtain ⟨h1, h2⟩ := h
   have hc : P.comm n (E k) (E l) = true ↔ x * y = y * x := by
     rw [← hx, ← hy]
     exact comm_iff hn x y
   rcases Bool.eq_false_or_eq_true (Nat.beq (fd (R k) l) (nat_lit 255)) with hb | hb
   · simp only [hb, notB_true, Bool.false_eq_true, and_false, iff_false] at h1 h2
-    exact ⟨⟨fun hb' => absurd hb' h1, fun ⟨hi, hxy⟩ => absurd (hc.2 hxy) (notB_iff.1 (h2 hi))⟩,
-      fun hi hxy => absurd (hc.2 hxy) (notB_iff.1 (h2 hi))⟩
+    exact ⟨⟨fun hb' => absurd hb' h1, fun ⟨hi, hxy⟩ => absurd (hc.2 hxy) (P.notB_iff.1 (h2 hi))⟩,
+      fun hi hxy => absurd (hc.2 hxy) (P.notB_iff.1 (h2 hi))⟩
   · simp only [hb, notB_false, and_true] at h1 h2
     have h3 : inI MK l = true →
         fd (R k) l < N ∧ pcode (x * y) = E (fd (R k) l) ∧ x * y = y * x := by
       intro hi
-      obtain ⟨h4, h5, h6⟩ := And.imp_right andB_iff.1 (andB_iff.1 (h2 hi))
-      refine ⟨Nat.blt_eq.mp h4, ((beq_true_iff.1 h5).trans ?_).symm, hc.1 h6⟩
+      obtain ⟨h4, h5, h6⟩ := And.imp_right P.andB_iff.1 (P.andB_iff.1 (h2 hi))
+      refine ⟨Nat.blt_eq.mp h4, ((beq_eq_true.1 h5).trans ?_).symm, hc.1 h6⟩
       rw [← hx, ← hy, pcode_mul hn]
     exact ⟨⟨fun hb' => ⟨h1.1 hb', (h3 (h1.1 hb')).2.2⟩, fun ⟨hi, _⟩ => h1.2 hi⟩,
       fun hi _ => ⟨(h3 hi).1, (h3 hi).2.1⟩⟩
@@ -155,7 +158,7 @@ theorem wit_span (hn : n ≤ 32) {A : ℕ → ℕ} {nA s N : ℕ} {E MK R : ℕ 
     (h : witAt n A nA s N E MK R w = true) :
     ∃ L : List ℕ, L.Nodup ∧ L.length = 8 ∧ (∀ k ∈ L, k < N) ∧ Wit.mask w = maskL L := by
   obtain ⟨⟨a, b, c, o, M⟩, ⟨cent, cw⟩, ⟨cj, jw⟩, ⟨three, ow⟩⟩ := w
-  simp only [witAt, letB_eq, andB_iff] at h
+  simp only [witAt, Misc.E6Std.letB_eq', P.andB_iff] at h
   obtain ⟨⟨⟨ha, hb, hc⟩, hia, hib, hic⟩, ⟨hab, hac, hbc⟩, ⟨hnd, hM⟩, -⟩ := h
   have ha' : a < N := Nat.blt_eq.mp ha
   have hb' : b < N := Nat.blt_eq.mp hb
@@ -185,7 +188,7 @@ theorem wit_span (hn : n ≤ 32) {A : ℕ → ℕ} {nA s N : ℕ} {E MK R : ℕ 
   have hiab := (inv_sound hn (hi _ hab') heab).2 ⟨h0ab, hsqab⟩
   have Cabc := cell_sound hn (hp _ hab') hiab hc' heab hxc
   obtain ⟨habc', -⟩ := Cabc.2 hic (Commute.mul_left hcac hcbc)
-  refine ⟨_, hnd', rfl, ?_, beq_true_iff.1 hM⟩
+  refine ⟨_, hnd', rfl, ?_, beq_eq_true.1 hM⟩
   intro k hk
   rw [spanL_eq] at hk
   simp only [List.mem_cons, List.not_mem_nil, or_false] at hk
@@ -229,10 +232,10 @@ theorem gensK_mem (hn : n ≤ 32) (gs : List (Perm (Fin n))) {A : ℕ → ℕ}
     rw [hlen] at hi
     simp [ys, List.getD_eq_getElem?_getD, hi, hfe i hi]
   intro j hj
-  obtain ⟨h1, h2⟩ := andB_iff.1 ((allN_iff _ _).1 h j hj)
+  obtain ⟨h1, h2⟩ := P.andB_iff.1 ((allN_iff _ _).1 h j hj)
   rw [← hlen] at h1 h2
   obtain ⟨g, hg, he⟩ := word_mem hn ys hB' h1
-  rw [← (pcode_inj hn).1 (he.trans ((beq_true_iff.1 h2).trans (hA j hj)))]
+  rw [← (pcode_inj hn).1 (he.trans ((beq_eq_true.1 h2).trans (hA j hj)))]
   refine Subgroup.closure_mono ?_ hg
   intro y hy
   obtain ⟨i, hi, rfl⟩ := List.mem_map.1 hy
@@ -250,9 +253,9 @@ theorem s0_exact (hn : n ≤ 32) (gs : List (Perm (Fin n))) {A : ℕ → ℕ}
   classical
   have hw : ∀ l < nG, ∃ g ∈ Subgroup.closure {g | g ∈ gs}, pcode g = G l := by
     intro l hl
-    obtain ⟨h1, h2⟩ := andB_iff.1 (hg l hl)
+    obtain ⟨h1, h2⟩ := P.andB_iff.1 (hg l hl)
     obtain ⟨g, hg, he⟩ := word_mem hn gs hA h1
-    exact ⟨g, hg, he.trans (beq_true_iff.1 h2)⟩
+    exact ⟨g, hg, he.trans (beq_eq_true.1 h2)⟩
   choose! f hfQ hfe using hw
   let sgs : List (Perm (Fin n)) := (List.range nG).map f
   have hlen : sgs.length = nG := by simp [sgs]
@@ -328,8 +331,8 @@ theorem tri_sound (hn : n ≤ 32) {T : Subgroup (Perm (Fin n))} {N : ℕ} {E MK 
   have hiab := hinv hpab heab hab1 hab2
   have Cabc := cell_sound hn (hp _ hpab) hiab hpc heab hec
   obtain ⟨hpabc, heabc⟩ := Cabc.2 hic (Commute.mul_left (hac : Commute a c) hbc)
-  have ht := impB_iff.1 (htr pa hpa) hia
-  simp only [letB_eq, impB_iff, allN_iff, andB_iff, notB_iff, orB_iff, beq_true_iff,
+  have ht := P.impB_iff.1 (htr pa hpa) hia
+  simp only [Misc.E6Std.letB_eq', P.impB_iff, allN_iff, P.andB_iff, P.notB_iff, KS.SlpPc.slw_or, beq_eq_true,
     anyW_iff, bit_land] at ht
   obtain ⟨hXS, w, hwW, hwS⟩ := ht pb hpb ⟨Cab.1.2 ⟨hib, hab⟩, hne hpb hpa heb hea hba⟩ pc hpc
     ⟨⟨Cac.1.2 ⟨hic, hac⟩, Cbc.1.2 ⟨hic, hbc⟩⟩, by
@@ -418,19 +421,19 @@ theorem wit_sound (hn : n ≤ 32) (gs : List (Perm (Fin n))) {A : ℕ → ℕ}
     have h := hE.2.2 k hk 0 (Nat.zero_lt_of_lt hk) (by rw [← hx, h1, he1])
     omega
   obtain ⟨⟨a, b, c, o, M⟩, ⟨cent, cw⟩, ⟨cj, jw⟩, ⟨three, ow⟩⟩ := w
-  simp only [witAt, letB_eq, andB_iff] at h
+  simp only [witAt, Misc.E6Std.letB_eq', P.andB_iff] at h
   obtain ⟨-, -, -, hcent, hgc, hcj, hgj, hthree, hcov, hoM, hol, how, hodd⟩ := h
   refine ⟨gensK_mem hn gs hA (fun i hi => ?_) hgc, gensK_mem hn gs hA (fun i hi => ?_) hgj,
     ?_, ?_⟩
-  · obtain ⟨hb, h0, hl, hc⟩ := (And.imp_right (fun h => And.imp_right andB_iff.1 (andB_iff.1 h))
-      (andB_iff.1 ((allP_iff _ _).1 hcent cent[i] (List.getElem_mem hi))))
+  · obtain ⟨hb, h0, hl, hc⟩ := (And.imp_right (fun h => And.imp_right P.andB_iff.1 (P.andB_iff.1 h))
+      (P.andB_iff.1 ((allP_iff _ _).1 hcent cent[i] (List.getElem_mem hi))))
     obtain ⟨y, hyQ, hy⟩ := word_mem hn gs hA hl
     obtain ⟨x, hx, hxe⟩ := helt _ hb
     refine ⟨y, ⟨hyQ, x, hx, hne1 (hbitN _ hb) hxe (Nat.blt_eq.mp h0), ?_⟩, ?_⟩
     · rw [← hxe, ← hy, comm_iff hn] at hc
       exact hc.symm
     · rw [nthP_get _ _ hi, hy]
-  · obtain ⟨hb, hl⟩ := andB_iff.1 ((allP_iff _ _).1 hcj cj[i] (List.getElem_mem hi))
+  · obtain ⟨hb, hl⟩ := P.andB_iff.1 ((allP_iff _ _).1 hcj cj[i] (List.getElem_mem hi))
     obtain ⟨g, hgQ, hg⟩ := word_mem hn gs hA hl
     obtain ⟨x, hx, hxe⟩ := helt _ hb
     refine ⟨g * x * g⁻¹, ⟨x, hx, g, hgQ, rfl⟩, ?_⟩
@@ -439,19 +442,19 @@ theorem wit_sound (hn : n ≤ 32) (gs : List (Perm (Fin n))) {A : ℕ → ℕ}
     rw [← hg, ← hxe, pcode_inv hn, pcode_mul hn, pcode_mul hn]
   · rintro x ⟨k, hk, hbk, hxk⟩ hx1
     have h0 : 0 < k := Nat.pos_of_ne_zero fun h0 => hx1 ((pcode_inj hn).1 (by rw [hxk, h0, he1]))
-    obtain ⟨p, hp3, hpk⟩ := (anyP_iff _ _).1 (impB_iff.1 ((allN_iff _ _).1 hcov k hk)
-      (andB_iff.2 ⟨hbk, Nat.blt_eq.mpr h0⟩))
+    obtain ⟨p, hp3, hpk⟩ := (anyP_iff _ _).1 (P.impB_iff.1 ((allN_iff _ _).1 hcov k hk)
+      (P.andB_iff.2 ⟨hbk, Nat.blt_eq.mpr h0⟩))
     have h3 := (allP_iff _ _).1 hthree p hp3
-    simp only [andB_iff, notB_iff] at h3
+    simp only [P.andB_iff, P.notB_iff] at h3
     obtain ⟨-, hl, ht1, ht3, htc⟩ := h3
     obtain ⟨t, htQ, ht⟩ := word_mem hn gs hA hl
-    rw [beq_true_iff.1 hpk] at htc
+    rw [beq_eq_true.1 hpk] at htc
     rw [← ht, ← hxk, comm_iff hn] at htc
     rw [← ht, pcode_one hn, beq_iff hn] at ht1
     rw [← ht, pcode_mul hn, pcode_mul hn, pcode_one hn, beq_iff hn] at ht3
     exact ⟨t, htQ, ht1, by rw [pow_three]; exact ht3, htc.symm⟩
   · obtain ⟨x, hx, hxe⟩ := helt o hoM
-    exact ⟨x, hx, ow, hol, hxe.trans (beq_true_iff.1 how).symm, hodd⟩
+    exact ⟨x, hx, ow, hol, hxe.trans (beq_eq_true.1 how).symm, hodd⟩
 
 theorem exists_e8Triple (A : Subgroup (Perm (Fin n)))
     (hA2 : ∀ a ∈ A, a ^ 2 = 1) (hA8 : 8 ≤ Nat.card A) :
@@ -461,7 +464,7 @@ theorem exists_e8Triple (A : Subgroup (Perm (Fin n)))
   classical
   have hAexp : ∀ g : A, g ^ 2 = 1 := fun g => Subtype.ext (by simpa using hA2 g g.2)
   have hcomm : ∀ x ∈ A, ∀ y ∈ A, x * y = y * x := fun x hx y hy =>
-    CFSG.commute_of_sq_eq_one (hA2 x hx) (hA2 y hy) (hA2 _ (A.mul_mem hx hy))
+    mul_comm_of_sq (hA2 x hx) (hA2 y hy) (hA2 _ (A.mul_mem hx hy))
   have hApg : IsPGroup 2 A := by
     rw [isPGroup_iff_pow_pow_eq_one]
     intro g
@@ -513,7 +516,7 @@ theorem exists_wit (hn : n ≤ 32) {T : Subgroup (Perm (Fin n))} {N : ℕ} {E MK
   obtain ⟨w, hwW, -, -, -, hsub, hall, hcard⟩ := tri_sound hn hE hE0 hi hp htr hw (hBT ha)
     (hBT hb) (hBT hc) (hB2 a ha) (hB2 b hb) (hB2 c hc) ha1 hb1 hc1 hab hac hbc
   have hcomm : ∀ x ∈ B, ∀ y ∈ B, x * y = y * x := fun x hx y hy =>
-    CFSG.commute_of_sq_eq_one (hB2 x hx) (hB2 y hy) (hB2 _ (B.mul_mem hx hy))
+    mul_comm_of_sq (hB2 x hx) (hB2 y hy) (hB2 _ (B.mul_mem hx hy))
   have hset : (B : Set (Perm (Fin n))) = mset n E N (Wit.mask w) := by
     ext x
     constructor
@@ -734,7 +737,7 @@ theorem not_le_of_checks {K : Subgroup (Perm (Fin n))} (hs' : s < gs.length)
     | cons l u ih =>
       intro hl
       change andB (Nat.blt l (gs.length + gs.length)) (lettersK gs.length u) = true at hl
-      obtain ⟨hl1, hl2⟩ := andB_iff.1 hl
+      obtain ⟨hl1, hl2⟩ := P.andB_iff.1 hl
       have hl' : l < gs.length + gs.length := Nat.blt_eq.mp hl1
       obtain ⟨x, hxQ, hxc, hxP⟩ := ih hl2
       have hmem : ∀ a < gs.length, gs.getD a 1 ∈ Q := fun a ha =>
@@ -754,7 +757,7 @@ theorem not_le_of_checks {K : Subgroup (Perm (Fin n))} (hs' : s < gs.length)
             rw [hA _ hlt, pcode_inv hn]
           · rw [inv_mem_iff]
             by_cases hj : l - gs.length = s
-            · have : Nat.beq l (s + gs.length) = true := beq_true_iff.2 (by omega)
+            · have : Nat.beq l (s + gs.length) = true := beq_eq_true.2 (by omega)
               simp only [this, Bool.or_true, Bool.true_eq_false, iff_false]
               rw [hj]
               exact hsP

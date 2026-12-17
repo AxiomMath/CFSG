@@ -148,7 +148,7 @@ public theorem CFSG.section10_sylow_subgroupOf_normalizer_isHall
       change IsPGroup p.val ((P : Subgroup G).subgroupOf N)
       exact P.isPGroup.of_equiv
         (Subgroup.subgroupOfEquivOfLe hP_le_N).symm
-    exact section8_isPiSubgroup_singleton_of_isPGroup hPsubp q hq_dvd
+    exact CFSG.isPiSubgroup_singleton_of_isPGroup hPsubp q hq_dvd
   · intro q hq_mem hq_dvd_index
     have hq_eq : q = p := by simpa using hq_mem
     subst q
@@ -164,7 +164,7 @@ private theorem CFSG.section10_sylow_le_ambientDerived_normalizer
   have hNproper : N ≠ ⊤ := by
     simpa [N] using section10_sylow_normalizer_ne_top_of_ne_bot (G := G) P hPne
   obtain ⟨M, hMcont⟩ :=
-    section10_exists_maximalSubgroupsContaining_of_ne_top (G := G) hNproper
+    CFSG.section9_exists_maximalSubgroupsContaining_of_ne_top (G := G) hNproper
   have hM : M ∈ section9MaximalSubgroups G := hMcont.1
   have hNM : N ≤ M := hMcont.2
   have hP_le_N : (P : Subgroup G) ≤ N := by

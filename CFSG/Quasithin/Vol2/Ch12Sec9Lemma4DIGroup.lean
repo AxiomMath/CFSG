@@ -1,15 +1,12 @@
 module
 
 public import Mathlib.GroupTheory.Nilpotent
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
 namespace CFSG.Quasithin.H13.C1294
-
-theorem conj_orderOf {K : Type} [Group K] (g x : K) : orderOf (g * x * g⁻¹) = orderOf x := by
-  have hinj : Function.Injective (MulAut.conj g).toMonoidHom := (MulAut.conj g).injective
-  have := orderOf_injective (MulAut.conj g).toMonoidHom hinj x
-  simpa [MulAut.conj_apply] using this
 
 theorem subsingleton_of_perfect_isPGroup {Q : Type} [Group Q] [Finite Q] (hp : IsPGroup 2 Q)
     (hperf : ⁅(⊤ : Subgroup Q), (⊤ : Subgroup Q)⁆ = ⊤) : Subsingleton Q := by
@@ -44,7 +41,7 @@ theorem closure_three_eq_top {K : Type} [Group K] [Finite K] (P : Subgroup K) [P
       | mem x hx =>
         apply Subgroup.subset_closure
         obtain ⟨k, hk⟩ := hx
-        exact ⟨k, by rw [conj_orderOf]; exact hk⟩
+        exact ⟨k, by rw [ClassicalInvolution.Asc77.orderOf_conj_mul_inv_eq]; exact hk⟩
       | one => simp
       | mul x y _ _ hx hy =>
         have : g * (x * y) * g⁻¹ = (g * x * g⁻¹) * (g * y * g⁻¹) := by group

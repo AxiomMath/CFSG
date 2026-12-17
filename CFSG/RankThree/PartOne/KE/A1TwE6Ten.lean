@@ -7,6 +7,8 @@ public import CFSG.RankThree.Chevalley.SteinbergBTE6HighestRootGraph
 public import CFSG.RankThree.Lattice.SteinbergBIE6OrderFive
 public import CFSG.RankThree.PartOne.KE.A1Action
 public import CFSG.RankThree.PartOne.KE.A1Torus
+import CFSG.Mathlib.Data.ZMod.Defs
+import CFSG.Mathlib.Algebra.Homology.HasNoLoop
 
 public noncomputable section
 
@@ -52,10 +54,10 @@ theorem twE6Ten_data {p q : ℕ} (hp : p.Prime) (hp5 : 5 < p)
   have h5 : x ^ 5 + 1 = 0 := by linear_combination (x + 1) * hx
   have h10 : x ^ 10 = 1 := by linear_combination (x ^ 5 - 1) * h5
   have hnm1 : x + 1 ≠ 0 := fun h1 =>
-    CTE6.natCast_ne_zero_of_lt (by norm_num) hp5 (by
+    natCast_zmod_ne_zero (by norm_num) hp5 (by
       have := five_eq_zero_of_phi10 x hx h1
       exact_mod_cast this)
-  have h2ne : ((2 : ℕ) : ZMod p) ≠ 0 := CTE6.natCast_ne_zero_of_lt (by norm_num) (by omega)
+  have h2ne : ((2 : ℕ) : ZMod p) ≠ 0 := natCast_zmod_ne_zero (by norm_num) (by omega)
   have hord : orderOf x = 10 := by
     refine orderOf_eq_of_pow_and_pow_div_prime h10 fun ℓ hℓ hdvd => ?_
     have h10' : ℓ ∣ 2 * 5 := hdvd

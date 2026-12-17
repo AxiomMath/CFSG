@@ -40,7 +40,7 @@ theorem fiveReflection_neg_one_notMem_of_notMem_d (hC : HypothesisC D)
     (-1 : GL (Fin (k + 1)) (ZMod 5)) ∉ fiveReflectionGroup k ε π := by
   classical
   intro hneg
-  obtain ⟨r, hrD, hrcomm, hrinj, hrprod⟩ := exists_frame_of_neg_one_mem hk hneg
+  obtain ⟨r, hrD, hrcomm, hrinj, hrprod⟩ := CFSG.OddTranspositions.PartThree.exists_frame_of_neg_one_mem_aux hk hneg
   let ri : Fin (k + 1) → fiveReflectionGroup k ε π :=
     fun i => ⟨r i, Subgroup.subset_closure (hrD i)⟩
   have hri_inj : Function.Injective ri := fun i j hij => hrinj (Subtype.ext_iff.mp hij)

@@ -7,6 +7,9 @@ import CFSG.LocalAnalysis.StandardType.ZS.ReflQuotient
 public import CFSG.LocalAnalysis.StandardType.ZS.ExcMatrices
 public import CFSG.LocalAnalysis.StandardType.ZS.ImpExtSetting
 public import CFSG.LocalAnalysis.StandardType.ZS.ImprimSystem
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.FieldTheory.PrimeField
+import CFSG.Mathlib.RingTheory.ZMod.LocalRing
 
 attribute [-instance] instAddCommGroupOfIsSimpleAddGroupOfIsNilpotent
 
@@ -416,14 +419,6 @@ private lemma zs4h_p_facts {lam : (ZMod p)ˣ} (hlam : orderOf lam = 5) :
   · simpa using key 5 Nat.prime_five (by omega)
   · simpa using key 37 (by norm_num) (by omega)
 
-private lemma zs4h_two_ne_zero (hp : p ≠ 2) : (2 : ZMod p) ≠ 0 := by
-  intro h
-  have h' : ((2 : ℕ) : ZMod p) = 0 := by exact_mod_cast h
-  have hd : p ∣ 2 := (ZMod.natCast_eq_zero_iff 2 p).mp h'
-  rcases (Nat.dvd_prime Nat.prime_two).mp hd with h1 | h1
-  · exact (Fact.out : p.Prime).ne_one h1
-  · exact hp h1
-
 private lemma zs4h_pow_cayley {G : Matrix (Fin 4) (Fin 4) (ZMod p)} {v : Fin 4 → ZMod p}
     {t : ZMod p} (h : G.mulVec (G.mulVec v) = t • G.mulVec v - v) :
     (G ^ 2).mulVec v = t • G.mulVec v - (1 : ZMod p) • v ∧
@@ -495,7 +490,7 @@ private theorem zs4h_ord (hp : p ≠ 2) {S R : Matrix (Fin 4) (Fin 4) (ZMod p)}
     (hind : ∀ α β : ZMod p, α • r + β • r' = 0 → α = 0 ∧ β = 0)
     {m : ℕ} (hm1 : 1 ≤ m) (hm5 : m ≤ 5) (hG : (S * R) ^ m = 1) :
     (u = 0 ∧ w = 0) ∨ (u * w - 1) * (u * w - 2) * ((u * w) ^ 2 - 3 * (u * w) + 1) = 0 := by
-  have h2 : (2 : ZMod p) ≠ 0 := zs4h_two_ne_zero hp
+  have h2 : (2 : ZMod p) ≠ 0 := two_ne_zero_of_ne_two hp
   obtain ⟨hG1, hG2, hC1, hC2⟩ := zs4h_ord_act hS1 hS2 hR1 hR2
   obtain ⟨c2, c3, c4, c5⟩ := zs4h_pow_cayley hC1
   obtain ⟨d2, d3, d4, d5⟩ := zs4h_pow_cayley hC2
@@ -926,7 +921,7 @@ private lemma zs4h_cb_hz00 (h : FourThreeData f lam a₁ a₂ a₃ a₄ K F) {z 
     exact neg_mem (HardMathSupport.Kantor79.movedSpace_le_commutatorSpace h.a₁_mem ⟨f 0, rfl⟩)
   have h1 := congrArg (fun v => f.repr v 0) (hz _ hmoved)
   have h2 : f.repr (z (f 0 - f 1)) 0 = Z 0 0 - Z 0 1 := by
-    simp only [map_sub, Finsupp.sub_apply, ← hZ 0 0, ← hZ 0 1]
+    simp only [map_sub, sub_apply, ← hZ 0 0, ← hZ 0 1]
   have h3 : f.repr (-(f 0 - f 1)) 0 = -1 := by
     simp [Module.Basis.repr_self]
   rw [h2, h3] at h1
@@ -962,10 +957,6 @@ theorem toMatrix_centre_block (h : FourThreeData f lam a₁ a₂ a₃ a₄ K F) 
       | exact o20 | exact o21 | exact o30 | exact o31
       | (exfalso; simp at hj)
 
-private lemma zs4h_finite_equiv : Finite (U ≃ₗ[ZMod p] U) := by
-  have : Finite U := Module.finite_of_finite (ZMod p)
-  exact Finite.of_injective (fun e : U ≃ₗ[ZMod p] U => (e : U → U)) DFunLike.coe_injective
-
 private theorem zs4h_pair (hp : p ≠ 2) (h : FourThreeData f lam a₁ a₂ a₃ a₄ K F)
     {x y : U ≃ₗ[ZMod p] U} (hx : x ∈ K) (hy : y ∈ K) (hxr : IsRefl p x) (hyr : IsRefl p y)
     {r r' φ φ' : Fin 4 → ZMod p}
@@ -977,7 +968,7 @@ private theorem zs4h_pair (hp : p ≠ 2) (h : FourThreeData f lam a₁ a₂ a₃
       (dotProduct φ r' * dotProduct φ' r - 1) * (dotProduct φ r' * dotProduct φ' r - 2) *
         ((dotProduct φ r' * dotProduct φ' r) ^ 2 - 3 * (dotProduct φ r' * dotProduct φ' r) + 1)
         = 0 := by
-  have hfin : Finite (U ≃ₗ[ZMod p] U) := zs4h_finite_equiv
+  have hfin : Finite (U ≃ₗ[ZMod p] U) := CFSG.finite_linearEquiv_zla
   have hle := h.dmax.1 x hx y hy hxr hyr
   have hpos : 0 < orderOf (x * y) := orderOf_pos _
   obtain ⟨m, hm⟩ : ∃ m, m = orderOf (x * y) := ⟨_, rfl⟩
@@ -1034,13 +1025,6 @@ private lemma zs4h_diag_pij02 {l α : ZMod p} (hl : l ≠ 0) :
   ext i j
   fin_cases i <;> fin_cases j <;>
     simp [Matrix.mul_apply, Fin.sum_univ_four, Matrix.diagonal, pijMat, hl]
-
-private lemma zs4h_conj_pij01 :
-    pijMat (1 : Fin 4) (2 : Fin 4) (1 : ZMod p) * pijMat (0 : Fin 4) (1 : Fin 4) 1 *
-      pijMat (1 : Fin 4) (2 : Fin 4) 1 = pijMat 0 2 1 := by
-  ext i j
-  fin_cases i <;> fin_cases j <;>
-    simp [Matrix.mul_apply, Fin.sum_univ_four, pijMat]
 
 omit [Module.Finite (ZMod p) U] in
 private theorem zs4h_mem_pij12 (h : FourThreeData f lam a₁ a₂ a₃ a₄ K F) (k : ℕ) :
@@ -1168,16 +1152,16 @@ private theorem zs4h_ev_ker (h : FourThreeData f lam a₁ a₂ a₃ a₄ K F) {z
     (hZ : LinearMap.toMatrix f f z.toLinearMap =
       !![-1, 0, 0, 0; 0, -1, 0, 0; 0, 0, -1, b; 0, 0, 0, d]) {v : U} (hv : z v = -v) :
     f.repr v 3 = 0 := by
-  have h2 := zs4h_two_ne_zero (zs4h_p_ne_two h)
+  have h2 := two_ne_zero_of_ne_two (zs4h_p_ne_two h)
   by_contra hv3
   obtain ⟨-, -, c2, c3⟩ := zs4h_ev_coords hZ v
   have e2 : b * f.repr v 3 = 0 := by
     have := congrArg (fun w => f.repr w 2) hv
-    simp only [c2, map_neg, Finsupp.neg_apply] at this
+    simp only [c2, map_neg, neg_apply] at this
     linear_combination this
   have e3 : (d + 1) * f.repr v 3 = 0 := by
     have := congrArg (fun w => f.repr w 3) hv
-    simp only [c3, map_neg, Finsupp.neg_apply] at this
+    simp only [c3, map_neg, neg_apply] at this
     linear_combination this
   have hb : b = 0 := (mul_eq_zero.mp e2).resolve_right hv3
   have hd : d = -1 := by
@@ -1439,7 +1423,7 @@ private theorem zs4h_Z22 (hp : p ≠ 2) (h : FourThreeData f lam a₁ a₂ a₃ 
   by_contra ha
   obtain ⟨hl0, -, -, hΦ⟩ := zs4h_lam_facts h.orderOf_lam
   obtain ⟨h3, h5, h37⟩ := zs4h_p_facts h.orderOf_lam
-  have h2 := zs4h_two_ne_zero hp
+  have h2 := two_ne_zero_of_ne_two hp
   obtain ⟨s, hsdef⟩ : ∃ s : ZMod p, s = (lam : ZMod p) + (lam : ZMod p)⁻¹ := ⟨_, rfl⟩
   have hs : s * s + s - 1 = 0 := by rw [hsdef]; exact zs4h_s_rel hl0 hΦ
   have hr1 := zs4h_nm_rel1 hp h hzK hzz hZ hB hsdef
@@ -1467,7 +1451,7 @@ private lemma zs4h_toMatrix_unitsSMul (f : Module.Basis (Fin 4) (ZMod p) U)
     LinearMap.toMatrix (f.unitsSMul w) (f.unitsSMul w) x.toLinearMap i j =
       ((w i)⁻¹ : (ZMod p)ˣ) * LinearMap.toMatrix f f x.toLinearMap i j * (w j : ZMod p) := by
   simp only [LinearMap.toMatrix_apply, Module.Basis.repr_unitsSMul, Module.Basis.unitsSMul_apply,
-    Units.smul_def, map_smul, Finsupp.smul_apply, smul_eq_mul]
+    Units.smul_def, map_smul, smul_apply, smul_eq_mul]
   ring
 
 omit [Module.Finite (ZMod p) U] in
@@ -1537,16 +1521,6 @@ private theorem zs4h_Z_anti (hp : p ≠ 2) (h : FourThreeData f lam a₁ a₂ a�
   have hd : d = 0 := (mul_eq_zero.mp (by linear_combination e2 : b * d = 0)).resolve_left hb
   subst hd
   exact ⟨b, c, hbc, hZ⟩
-
-omit [Module.Finite (ZMod p) U] in
-private lemma zs4h_comm_of_orderOf_two {x y : U ≃ₗ[ZMod p] U} (hx : x * x = 1) (hy : y * y = 1)
-    (h : orderOf (x * y) = 2) : x * y = y * x := by
-  have h1 : (x * y) * (x * y) = 1 := by
-    have := pow_orderOf_eq_one (x * y)
-    rwa [h, sq] at this
-  have e1 : (x * y)⁻¹ = x * y := inv_eq_of_mul_eq_one_right h1
-  rw [mul_inv_rev, inv_eq_of_mul_eq_one_right hx, inv_eq_of_mul_eq_one_right hy] at e1
-  exact e1.symm
 
 private lemma zs4h_fin_uw {x u w τ ν : ZMod p} (h2 : (2 : ZMod p) ≠ 0) (hxν : x = 1 + ν)
     (hτν : τ * ν = 1)
@@ -1628,7 +1602,7 @@ private theorem zs4h_fin_sum (hp : p ≠ 2) (h : FourThreeData f lam a₁ a₂ a
       1 - Matrix.vecMulVec ![-1, -1, -u * τ, -u * τ] ![ν, ν, w, w]) : False := by
   obtain ⟨hl0, -, hl5, hΦ⟩ := zs4h_lam_facts h.orderOf_lam
   obtain ⟨h3, h5, -⟩ := zs4h_p_facts h.orderOf_lam
-  have h2 := zs4h_two_ne_zero hp
+  have h2 := two_ne_zero_of_ne_two hp
   have hss : s * s + s - 1 = 0 := by rw [hs]; exact zs4h_s_rel hl0 hΦ
   have hR : ∀ k : ℕ, ((lam : ZMod p) ^ k * u + ((lam : ZMod p) ^ k)⁻¹ * w) *
       (((lam : ZMod p) ^ k * u + ((lam : ZMod p) ^ k)⁻¹ * w) - 1) *
@@ -1683,7 +1657,7 @@ private theorem zs4h_final_core (hp : p ≠ 2) (h : FourThreeData f lam a₁ a�
       Matrix (Fin 4) (Fin 4) (ZMod p)) *
       !![x, x - 1, w, w; x - 1, x, w, w; u, u, 1 - x, -x; u, u, -x, 1 - x] = 1 := by
     rw [← hM, ← zs4h_toMatrix_mul, h.isRefl_a₄.1]; simp
-  have huwτ := zs4h_fin_uw (zs4h_two_ne_zero hp) hxν hτν hmul
+  have huwτ := zs4h_fin_uw (two_ne_zero_of_ne_two hp) hxν hτν hmul
   rw [zs4h_fin_S4 hxν hτν huwτ] at hM
   exact zs4h_fin_sum hp h hs hτ hτν huwτ hM
 

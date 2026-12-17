@@ -38,7 +38,7 @@ theorem cfAutSmallQuotient : CFAutSmallQuotient := by
   rw [MonoidHom.mem_ker, mem_subgroupOf, MonoidHom.comp_apply, ← mem_D_sup_P_iff_inner h hZ s]
   constructor
   · intro hψ
-    obtain ⟨k, hk⟩ := isPGroup_S h s
+    obtain ⟨k, hk⟩ := Hyp52.isPGroup_S h s
     exact hker _ ⟨k, by rw [← map_pow, hk, map_one]⟩ hψ
   · rintro ⟨y, hy⟩
     rw [← hy]

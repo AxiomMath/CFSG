@@ -61,3 +61,68 @@ structure Setting (p : ℕ) (A : Subgroup G) (θ : Subgroup G → Subgroup G) : 
   ⨆ B ∈ Coprime.hyperplanes p A, hyperplaneMeet p q A B θ
 
 end CFSG.SignalizerFunctorTheorem.Glauberman
+
+end
+
+namespace CFSG.SignalizerFunctorTheorem.Glauberman.Steps678
+open CFSG.SignalizerFunctor.Helpers
+variable {G : Type*} [Group G] [Finite G]
+
+omit [Finite G] in
+public theorem primeCoreIn_le (π : Set ℕ) (H : Subgroup G) : primeCoreIn π H ≤ H :=
+  Subgroup.map_subtype_le _
+
+end CFSG.SignalizerFunctorTheorem.Glauberman.Steps678
+
+namespace CFSG.SignalizerFunctorTheorem.Glauberman
+variable {G : Type*} [Group G] [Finite G] {p : ℕ} {A : Subgroup G} {θ : Subgroup G → Subgroup G}
+
+omit [Finite G] in
+public theorem Setting.large_one (h : Setting p A θ) : p ^ 1 ≤ Nat.card A :=
+  (Nat.pow_le_pow_right h.prime.pos (by norm_num)).trans h.large
+
+end CFSG.SignalizerFunctorTheorem.Glauberman
+
+namespace CFSG.SignalizerFunctorTheorem.Glauberman
+variable {G : Type*} [Group G] [Finite G] {p : ℕ} {A : Subgroup G} {θ : Subgroup G → Subgroup G}
+
+omit [Finite G] in
+public theorem Setting.large_two (h : Setting p A θ) : p ^ (1 + 1) ≤ Nat.card A :=
+  (Nat.pow_le_pow_right h.prime.pos (by norm_num)).trans h.large
+
+end CFSG.SignalizerFunctorTheorem.Glauberman
+
+namespace CFSG.SignalizerFunctorTheorem.Glauberman
+open CFSG.SignalizerFunctor.Helpers
+variable {G : Type*} [Group G] [Finite G] {p : ℕ} {A : Subgroup G} {θ : Subgroup G → Subgroup G}
+
+omit [Finite G] in
+public theorem Setting.p_ne (h : Setting p A θ) {ℓ : ℕ} (hℓ : ℓ = 2 ∨ ℓ = 3) : p ≠ ℓ := by
+  intro hpℓ
+  have hmem := signalizer_spectrum_prime_excluded p 1 h.prime A θ h.conditions.coprime
+  rw [h.spectrum] at hmem
+  apply hmem
+  rcases hℓ with hℓ | hℓ <;> simp [hpℓ, hℓ]
+
+end CFSG.SignalizerFunctorTheorem.Glauberman
+
+namespace CFSG.SignalizerFunctorTheorem.Glauberman
+open CFSG.Open
+open CFSG.SignalizerFunctor.Helpers
+variable {G : Type*} [Group G] [Finite G] {p : ℕ} {A : Subgroup G} {θ : Subgroup G → Subgroup G}
+
+public theorem Setting.coprime_card (h : Setting p A θ) {X : Subgroup G}
+    (hX : signalizerCompatible p 1 A θ X) : Nat.Coprime p (Nat.card X) :=
+  signalizer_subgroup_coprime p 1 h.prime A h.elementary h.large_one θ h.conditions.coprime X
+    hX.1 hX.2
+
+end CFSG.SignalizerFunctorTheorem.Glauberman
+
+namespace CFSG.SignalizerFunctorTheorem.Glauberman
+variable {G : Type*} [Group G]
+
+public theorem _root_.CFSG.SignalizerFunctorTheorem.MinimalAction.EightSetting.mem_omegaCenter_iff {q : ℕ} {T : Subgroup G} {z : G} :
+    z ∈ omegaCenter q T ↔ z ∈ T ∧ (∀ t ∈ T, z * t = t * z) ∧ z ^ q = 1 :=
+  Iff.rfl
+
+end CFSG.SignalizerFunctorTheorem.Glauberman

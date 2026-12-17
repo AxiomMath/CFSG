@@ -3,6 +3,7 @@ module
 public import CFSG.Quasithin.H13.A6S13821M22a
 public import CFSG.Quasithin.H13.A6S13821Hat6c
 public import CFSG.Quasithin.H13.A6S13821g
+import CFSG.Mathlib.GroupTheory.Index
 
 public section
 
@@ -77,7 +78,7 @@ theorem prime_dvd_card_L1_sup {X : Subgroup G}
   have : Fact p.Prime := ⟨hp⟩
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   have h1 := Subgroup.relIndex_mul_card S.L1 (X ⊔ S.L1)
-  rw [inf_eq_left.mpr le_sup_right, A4.relIndex_sup_eq_of_le_normalizer' hXN] at h1
+  rw [inf_eq_left.mpr le_sup_right, relIndex_sup_of_le_normalizer_ctl hXN] at h1
   rw [← h1] at hpd
   rcases (Nat.Prime.dvd_mul hp).mp hpd with h | h
   ·

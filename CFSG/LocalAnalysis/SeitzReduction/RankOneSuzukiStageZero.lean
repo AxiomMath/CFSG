@@ -5,6 +5,11 @@ import CFSG.Blueprint.LieModelAPI
 public import CFSG.LocalAnalysis.ProperTwoGeneratedCore.SuzukiOuterOdd
 public import CFSG.LocalAnalysis.SeitzReduction.SeitzFamilies
 public import CFSG.RankThree.SteinbergR3ESuzukiInvolutionCentralizers
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.GroupTheory.Sylow
+import CFSG.Goldschmidt.Steps.G37Proj
+import CFSG.Shared.Blueprint.LieModelAPI
 
 public section
 
@@ -17,44 +22,6 @@ open CFSG.ComponentClassification.OuterAutomorphisms (Outer equivalence)
 section General
 
 variable {G : Type*} [Group G]
-
-theorem inf_centralizer_eq_bot_of_center_eq_bot {L : Subgroup G} (hZ : center L = ⊥) :
-    L ⊓ centralizer (L : Set G) = ⊥ := by
-  rw [eq_bot_iff_forall]
-  intro x hx
-  obtain ⟨hxL, hxC⟩ := mem_inf.1 hx
-  have hmem : (⟨x, hxL⟩ : L) ∈ center L := by
-    rw [mem_center_iff]
-    intro l
-    exact Subtype.ext (mem_centralizer_iff.1 hxC l l.2)
-  rw [hZ, mem_bot] at hmem
-  exact congrArg Subtype.val hmem
-
-theorem le_normalizer_centralizer_of_le_normalizer {L S : Subgroup G}
-    (hSN : S ≤ normalizer (L : Set G)) : S ≤ normalizer (centralizer (L : Set G) : Set G) := by
-  intro g hg
-  have hgN := hSN hg
-  rw [mem_normalizer_iff]
-  intro h
-  constructor
-  · intro hh
-    rw [mem_centralizer_iff] at hh ⊢
-    intro z hz
-    have hz' : g⁻¹ * z * g ∈ L := (mem_normalizer_iff''.1 hgN z).1 hz
-    have e := hh _ hz'
-    calc z * (g * h * g⁻¹) = g * ((g⁻¹ * z * g) * h) * g⁻¹ := by group
-      _ = g * (h * (g⁻¹ * z * g)) * g⁻¹ := by rw [e]
-      _ = g * h * g⁻¹ * z := by group
-  · intro hh
-    rw [mem_centralizer_iff] at hh ⊢
-    intro z hz
-    have hz' : g * z * g⁻¹ ∈ L := (mem_normalizer_iff.1 hgN z).1 hz
-    have e := hh _ hz'
-    have e' : g * (z * h) * g⁻¹ = g * (h * z) * g⁻¹ := by
-      calc g * (z * h) * g⁻¹ = (g * z * g⁻¹) * (g * h * g⁻¹) := by group
-        _ = (g * h * g⁻¹) * (g * z * g⁻¹) := e
-        _ = g * (h * z) * g⁻¹ := by group
-    exact mul_left_cancel (mul_right_cancel e')
 
 theorem isPGroup_inf_sup_of_commute {p : ℕ} {A B S : Subgroup G}
     (hAB : ∀ a ∈ A, ∀ b ∈ B, a * b = b * a) (hdisj : A ⊓ B = ⊥) (hS : IsPGroup p S)
@@ -134,7 +101,7 @@ theorem commute_of_sq_eq_one_of_le_normalizer {L : Subgroup G} (hZ : center L = 
       rwa [sup_comm] at hmem
   obtain ⟨l₁, hl₁, k₁, hk₁, rfl, hl₁2, hk₁2, hl₁S, hk₁S⟩ := decomp x hx hx2
   obtain ⟨l₂, hl₂, k₂, hk₂, rfl, hl₂2, hk₂2, hl₂S, hk₂S⟩ := decomp y hy hy2
-  have hSC : S ≤ normalizer (C : Set G) := le_normalizer_centralizer_of_le_normalizer hSN
+  have hSC : S ≤ normalizer (C : Set G) := seven_eight_core_mod_le_normalizer_centralizer hSN
   have hQL : IsPGroup 2 (L ⊓ (S ⊔ C) : Subgroup G) :=
     isPGroup_inf_sup_of_commute hcomm hLC hS hSC
   have hQC : IsPGroup 2 (C ⊓ (S ⊔ L) : Subgroup G) :=
@@ -163,35 +130,15 @@ theorem commute_of_isPGroup_of_isCyclic_sylow [Finite G] {C : Subgroup G}
   set x' : C := ⟨x, hQC hx⟩
   set y' : C := ⟨y, hQC hy⟩
   have hx' : g⁻¹ * x' * g ∈ (P : Subgroup C) :=
-    (CFSG.RankThree.mem_smul_sylow_iff P g x').1 (hP' (mem_subgroupOf.2 hx))
+    (mem_sylow_smul_iff_inv_mul_mul_mem P g x').1 (hP' (mem_subgroupOf.2 hx))
   have hy' : g⁻¹ * y' * g ∈ (P : Subgroup C) :=
-    (CFSG.RankThree.mem_smul_sylow_iff P g y').1 (hP' (mem_subgroupOf.2 hy))
+    (mem_sylow_smul_iff_inv_mul_mul_mem P g y').1 (hP' (mem_subgroupOf.2 hy))
   have key : (g⁻¹ * x' * g) * (g⁻¹ * y' * g) = (g⁻¹ * y' * g) * (g⁻¹ * x' * g) :=
     congrArg Subtype.val (mul_comm' (⟨_, hx'⟩ : (P : Subgroup C)) ⟨_, hy'⟩)
   have e1 : (g⁻¹ * x' * g) * (g⁻¹ * y' * g) = g⁻¹ * (x' * y') * g := by group
   have e2 : (g⁻¹ * y' * g) * (g⁻¹ * x' * g) = g⁻¹ * (y' * x') * g := by group
   rw [e1, e2] at key
   exact congrArg Subtype.val (mul_left_cancel (mul_right_cancel key))
-
-theorem normalizer_zpowers_le_centralizer_of_orderOf_eq_two [Finite G] {t : G}
-    (ht : orderOf t = 2) : normalizer (zpowers t : Set G) ≤ centralizer {t} := by
-  classical
-  intro g hg
-  rw [mem_centralizer_iff]
-  intro z hz
-  rw [Set.mem_singleton_iff] at hz
-  subst hz
-  have h1 : g * z * g⁻¹ ∈ zpowers z := (mem_normalizer_iff.1 hg z).1 (mem_zpowers z)
-  rw [mem_zpowers_iff_mem_range_orderOf, ht, Finset.mem_image] at h1
-  obtain ⟨k, hk, hkeq⟩ := h1
-  rw [Finset.mem_range] at hk
-  interval_cases k
-  · exfalso
-    rw [pow_zero, eq_comm, mul_inv_eq_one, mul_eq_left] at hkeq
-    rw [hkeq, orderOf_one] at ht
-    exact absurd ht (by norm_num)
-  · rw [pow_one, eq_comm, mul_inv_eq_iff_eq_mul] at hkeq
-    exact hkeq.symm
 
 end General
 
@@ -264,8 +211,8 @@ theorem commute_of_isPGroup_suzukiGroup_of_sq_eq_one [Finite K]
   let P₀ := Sylow.ofCard (suzukiU a K) (CFSG.RankThree.card_suzukiU_eq hK)
   obtain ⟨P, hP⟩ := hQ.exists_le_sylow
   obtain ⟨g, rfl⟩ := MulAction.exists_smul_eq (suzukiGroup a K) P₀ P
-  have hx₀ : g⁻¹ * x * g ∈ suzukiU a K := (CFSG.RankThree.mem_smul_sylow_iff P₀ g x).1 (hP hx)
-  have hy₀ : g⁻¹ * y * g ∈ suzukiU a K := (CFSG.RankThree.mem_smul_sylow_iff P₀ g y).1 (hP hy)
+  have hx₀ : g⁻¹ * x * g ∈ suzukiU a K := (mem_sylow_smul_iff_inv_mul_mul_mem P₀ g x).1 (hP hx)
+  have hy₀ : g⁻¹ * y * g ∈ suzukiU a K := (mem_sylow_smul_iff_inv_mul_mul_mem P₀ g y).1 (hP hy)
   have hx₀2 : (g⁻¹ * x * g) ^ 2 = 1 := by
     have e : (g⁻¹ * x * g) ^ 2 = g⁻¹ * x ^ 2 * g := by rw [sq, sq]; group
     rw [e, hx2, mul_one, inv_mul_cancel]
@@ -277,20 +224,16 @@ theorem commute_of_isPGroup_suzukiGroup_of_sq_eq_one [Finite K]
 
 end Suzuki
 
-theorem suzukiModel_of_lieModel_twistedB2 {Y : Type} [Group Y] {p f : ℕ}
-    (h : LieModel Y .twistedB2 0 p f) : SuzukiModel Y p f :=
-  (CFSG.Blueprint.LieModel.suzukiModel h).2
-
 theorem odd_card_outer_of_lieModel_twistedB2 {Y : Type} [Group Y]
     {f : ℕ} (h : LieModel Y .twistedB2 0 2 f) : Odd (Nat.card (Outer Y)) := by
-  obtain ⟨-, a, ha, K, _, _, rfl, hK, ⟨e⟩⟩ := suzukiModel_of_lieModel_twistedB2 h
+  obtain ⟨-, a, ha, K, _, _, rfl, hK, ⟨e⟩⟩ := RankThree.GF2n.suzukiModel_of_lieModel h
   rw [Nat.card_congr (equivalence e).toEquiv]
   exact CFSG.ProperTwoGeneratedCore.HighRankPair.odd_card_outer_suzukiGroup ha hK
 
 theorem commute_of_isPGroup_of_lieModel_twistedB2 {Y : Type}
     [Group Y] {f : ℕ} (h : LieModel Y .twistedB2 0 2 f) {Q : Subgroup Y} (hQ : IsPGroup 2 Q)
     {x y : Y} (hx : x ∈ Q) (hy : y ∈ Q) (hx2 : x ^ 2 = 1) : x * y = y * x := by
-  obtain ⟨-, a, ha, K, _, _, rfl, hK, ⟨e⟩⟩ := suzukiModel_of_lieModel_twistedB2 h
+  obtain ⟨-, a, ha, K, _, _, rfl, hK, ⟨e⟩⟩ := RankThree.GF2n.suzukiModel_of_lieModel h
   have key := commute_of_isPGroup_suzukiGroup_of_sq_eq_one hK (hQ.map e.toMonoidHom)
     (mem_map_of_mem e.toMonoidHom hx) (mem_map_of_mem e.toMonoidHom hy)
     (by rw [MulEquiv.coe_toMonoidHom, ← map_pow, hx2, map_one])
@@ -329,7 +272,7 @@ theorem not_exists_sylow_eq_suzuki_of_le_normalizer_zpowers_of_goldschmidt
     (ht : orderOf t = 2) (hN : centralizer {t} ≤ normalizer (L : Set G)) {T : Subgroup G}
     (hT : T ≤ normalizer (zpowers t : Set G)) : ¬ ∃ S : Sylow 2 G, (S : Subgroup G) = T :=
   not_exists_sylow_eq_suzuki_of_goldschmidt hGold h hL
-    ((hT.trans (normalizer_zpowers_le_centralizer_of_orderOf_eq_two ht)).trans hN)
+    ((hT.trans (ggSix_normalizer_zpowers_le_centralizer ht)).trans hN)
 
 theorem not_exists_sylow_eq_suzuki_of_le_normalizer_zpowers
     {G : Type} [Group G] [Finite G] {L : Subgroup G} (h : SeitzSetting G L) {f : ℕ}

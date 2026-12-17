@@ -14,10 +14,8 @@ public import CFSG.LocalAnalysis.SectionRank.EvenCover.Catalog
 public import CFSG.LocalAnalysis.SectionRank.LargeRee.SuzukiData
 public import CFSG.LocalAnalysis.SectionRank.OddCover.CatalogOdd
 public import CFSG.LocalAnalysis.SectionRank.SectionAssemblyBase
-public import CFSG.LocalAnalysis.SectionRank.Sporadic.J4LocalBase
 public import CFSG.LocalAnalysis.SectionRank.Sporadic.MathieuLocalBase
 public import CFSG.LocalAnalysis.SectionRank.TitsCover
-public import CFSG.Quasithin.Background.A3Components
 public import CFSG.Quasithin.Background.A3ComponentsAmbient
 public import CFSG.Quasithin.Background.B1MoreElevenD
 public import CFSG.Quasithin.Background.B1MoreElevenF
@@ -27,7 +25,6 @@ public import CFSG.Quasithin.Background.B4ModelsIso
 public import CFSG.Quasithin.Background.C2Basic
 public import CFSG.Quasithin.Background.D2Conj
 public import CFSG.Quasithin.Background.D2Cyclic
-public import CFSG.Quasithin.Background.E1
 public import CFSG.Quasithin.Background.E1Sec4
 public import CFSG.Quasithin.Background.E1Sec5
 public import CFSG.Quasithin.Background.E1Sec8
@@ -37,12 +34,14 @@ public import CFSG.Quasithin.Background.E3Cent
 public import CFSG.Quasithin.EmptyFaithful.Setting
 public import CFSG.Quasithin.EmptyFaithfulMultiple.InputB19Proof
 public import CFSG.Sporadic.J4.Simple
-public import CFSG.Sporadic.J4Base
 public import CFSG.Sporadic.Mathieu.M12
 public import CFSG.Sporadic.Mathieu.M24
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.PFchapter1section1.proposition_4_c
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.SE.Proposition82
 public import Certificates.Certificate43
+import CFSG.Mathlib.Algebra.Group.End
+public import Certificates.Data.CFSGNative.SectionRank.J4Local
+public meta import Certificates.Data.CFSGNative.SectionRank.J4Local
 
 public section
 
@@ -167,16 +166,12 @@ theorem pv_eq_pv : ∀ a b c d : Fin 7, a ≠ b → B45Alt7.pv a b = B45Alt7.pv 
   unfold B45Alt7.pv
   decide +kernel
 
-theorem permAct_pv' (σ : Perm (Fin 7)) (a b : Fin 7) :
-    G6.permAct 7 σ (Multiplicative.ofAdd (B45Alt7.pv a b)) =
-      Multiplicative.ofAdd (B45Alt7.pv (σ a) (σ b)) := B45Alt7.permAct_pv σ a b
-
 theorem fix456_of_fix {σ : Perm (Fin 7)}
     (h45 : G6.permAct 7 σ (Multiplicative.ofAdd (B45Alt7.pv 4 5)) =
       Multiplicative.ofAdd (B45Alt7.pv 4 5))
     (h46 : G6.permAct 7 σ (Multiplicative.ofAdd (B45Alt7.pv 4 6)) =
       Multiplicative.ofAdd (B45Alt7.pv 4 6)) : σ 4 = 4 ∧ σ 5 = 5 ∧ σ 6 = 6 := by
-  rw [permAct_pv'] at h45 h46
+  rw [CFSG.Quasithin.B45Alt7.permAct_pv] at h45 h46
   have e45 := pv_eq_pv 4 5 (σ 4) (σ 5) (by decide) (Multiplicative.ofAdd.injective h45).symm
   have e46 := pv_eq_pv 4 6 (σ 4) (σ 6) (by decide) (Multiplicative.ofAdd.injective h46).symm
   rcases e45 with ⟨h4, h5⟩ | ⟨h4, h5⟩ <;> rcases e46 with ⟨h4', h6⟩ | ⟨h4', h6⟩
@@ -204,12 +199,10 @@ theorem not_quad_K4 {σ τ : Perm (Fin 7)} (hσ : InK4 σ) (hτ : InK4 τ) (hne 
   rcases hσ with rfl | rfl | rfl <;> rcases hτ with rfl | rfl | rfl <;>
     first | exact absurd rfl hne | decide +kernel
 
-theorem pow_twelve_four : ∀ τ : Perm (Fin 4), τ ^ 12 = 1 := by decide +kernel
-
 theorem pow_four_of_fix {σ : Perm (Fin 7)} (h4 : σ 4 = 4) (h5 : σ 5 = 5) (h6 : σ 6 = 6)
     {k : ℕ} (hk : σ ^ 2 ^ k = 1) : σ ^ 4 = 1 := by
   obtain ⟨τ, rfl⟩ := exists_ι4 h4 h5 h6
-  have h12 : (ι4 τ) ^ 12 = 1 := by rw [← map_pow, pow_twelve_four, map_one]
+  have h12 : (ι4 τ) ^ 12 = 1 := by rw [← map_pow, perm4_pow_twelve, map_one]
   obtain ⟨j, hj, hjo⟩ := (Nat.dvd_prime_pow Nat.prime_two).1 (orderOf_dvd_of_pow_eq_one hk)
   have hd := orderOf_dvd_of_pow_eq_one h12
   rw [hjo] at hd
@@ -221,13 +214,6 @@ theorem pow_four_of_fix {σ : Perm (Fin 7)} (h4 : σ 4 = 4) (h5 : σ 5 = 5) (h6 
   apply orderOf_dvd_iff_pow_eq_one.1
   rw [hjo]
   interval_cases j <;> simp_all
-
-theorem eq_one_of_pow_three {M : Type*} [Monoid M] {w : M} (h3 : w ^ 3 = 1) {k : ℕ}
-    (hk : w ^ 2 ^ k = 1) : w = 1 := by
-  have h1 := orderOf_dvd_of_pow_eq_one h3
-  have h2 := orderOf_dvd_of_pow_eq_one hk
-  exact orderOf_eq_one_iff.1 (Nat.Coprime.eq_one_of_dvd
-    (Nat.Coprime.coprime_dvd_left h1 (Nat.Coprime.pow_right k (by norm_num))) h2)
 
 end A7F
 

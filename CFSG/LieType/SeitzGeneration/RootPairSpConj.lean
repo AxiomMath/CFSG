@@ -3,6 +3,7 @@ module
 public import CFSG.LieType.SeitzGeneration.RootPairSL2
 public import CFSG.RankThree.PartOne.KC.SymplecticSubfieldSemilinear
 public import CFSG.RankThree.PartOne.CTP.SeitzMaxSp
+import CFSG.Shared.RankThree.PartOne.KC.SymplecticFullCentralizerTransvection
 
 public section
 

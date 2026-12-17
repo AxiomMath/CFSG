@@ -2,6 +2,13 @@ module
 
 public import Certificates.Kernel.BabyMonster.CTIB.CosetQOrb
 public import Mathlib.Algebra.BigOperators.Group.Finset.Basic
+import CFSG.Init.Core
+import CFSG.Init.Data.Nat.Basic
+import CFSG.Init.Data.Nat.Bitwise.Basic
+import CFSG.Init.Prelude
+import CFSG.Mathlib.Data.Nat.Init
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.Shared.Init.Prelude
 
 public section
 
@@ -12,9 +19,6 @@ open CFSG.KC.BM CFSG.KC.BM.CosetQ CFSG.Monster.B.CTIB.Native CertificateChecks.K
 set_option exponentiation.threshold 1024
 
 variable {G : Array ℕ} {AP k Bs T : ℕ}
-
-theorem land_pow (x k : ℕ) : Nat.land x (Nat.sub (Nat.shiftLeft 1 k) 1) = x % 2 ^ k := by
-  rw [shl_eq, Nat.shiftLeft_eq, Nat.one_mul, sub_eq, land_eq, Nat.and_two_pow_sub_one_eq_mod]
 
 @[expose] noncomputable def ptIdxC (LO A k Bs T VT PT u : ℕ) : ℕ :=
   if xorFields T (u % 2 ^ 22) >>> (22 - k) = 0 ∧ vInv VT (xorFields T (u % 2 ^ 22) >>> k) then
@@ -29,13 +33,13 @@ theorem ptIdxK_eq (LO A k Bs T VT PT u : ℕ) :
     ptIdxK LO A k Bs T VT PT u = ptIdxC LO A k Bs T VT PT u := by
   unfold ptIdxK ptIdxC vEnt0 vEnt1 vSpl vInv
   beta_reduce
-  simp only [land_mod, land_pow]
-  simp only [brec_eq, andB_eq, Bool.and_eq_true, beq_true, shr_eq, sub_eq, xor_eq, shl_eq]
+  simp only [land_mod, CFSG.land_mask]
+  simp only [CFSG.bool_rec_eq, SL.andB_eq, Bool.and_eq_true, CFSG.beq_eq_true, Nat.shiftRight_eq, CFSG.r_sub, CFSG.raw_xor, CFSG.r_shl]
 
 theorem labOfK_eq (LO A k Bs T VT PT u : ℕ) : labOfK LO A k Bs T VT PT u =
     if ptIdxK LO A k Bs T VT PT u = 1024 then 8 else labOf PT (ptIdxK LO A k Bs T VT PT u) := by
   unfold labOfK
-  simp only [brec_eq, beq_true]
+  simp only [CFSG.bool_rec_eq, CFSG.beq_eq_true]
 
 theorem labOf_lt (PT p : ℕ) : labOf PT p < 8 := lt_of_le_of_lt Nat.and_le_right (by decide)
 
@@ -52,7 +56,7 @@ theorem closOK_spec {LO A Bs VT PT : ℕ} {Gs Ds : List ℕ} {off q t : ℕ} (ht
   have e2 : Nat.add off (Nat.mod (q * 15 + t) 15) = off + t := by
     change off + (q * 15 + t) % 15 = off + t
     omega
-  rw [e1, e2, beq_true, labOfK_eq] at h
+  rw [e1, e2, CFSG.beq_eq_true, labOfK_eq] at h
   by_cases h0 : ptIdxK LO A k Bs T VT PT (mulQ LO (nthN Ds (off + t)) (autQ LO (nthN Gs (off + t))
       (repOf PT q))) = 1024
   · rw [ite_eq_left h0] at h
@@ -74,22 +78,22 @@ theorem trOK_spec {LO A Bs VT PT TR RT npts : ℕ} {Gs Ds : List ℕ} {off q : �
         (autQ LO (nthN Gs (off + trGen TR q)) (repOf PT (trPar TR q)))) = q) := by
   unfold trOK at h
   beta_reduce at h
-  rw [brec_eq] at h
+  rw [CFSG.bool_rec_eq] at h
   by_cases he : fld32 TR q = 0
-  · rw [ite_eq_left (beq_true.2 he), andB_true, allLt_true] at h
+  · rw [ite_eq_left (CFSG.beq_eq_true.2 he), andB_true, allLt_true] at h
     refine ⟨fun _ q' hq' e => ?_, fun h' => absurd he h'⟩
     have h2 := h.2 q' hq'
     rw [notB_true, e, Nat.beq_refl] at h2
     exact absurd h2 (by decide)
-  · rw [ite_eq_right (fun h' => he (beq_true.1 h'))] at h
-    simp only [andB_true, blt_true, beq_true] at h
+  · rw [ite_eq_right (fun h' => he (CFSG.beq_eq_true.1 h'))] at h
+    simp only [andB_true, CFSG.blt_eq_true, CFSG.beq_eq_true] at h
     exact ⟨fun h' => absurd h' he, fun _ => h⟩
 
 theorem dOK_spec {LO A GP d : ℕ} (h : dOK LO A GP d = true) : d < 2 ^ 23 ∧
     ∀ i < 22, mulQ LO d (autQ LO GP (fld32 A i)) = mulQ LO (autQ LO A (fld32 GP i)) d := by
   unfold dOK at h
-  rw [andB_true, blt_true, allLt_true] at h
-  exact ⟨h.1, fun i hi => beq_true.1 (h.2 i hi)⟩
+  rw [andB_true, CFSG.blt_eq_true, allLt_true] at h
+  exact ⟨h.1, fun i hi => CFSG.beq_eq_true.1 (h.2 i hi)⟩
 
 theorem incOK_mono {PT n : ℕ} (h : incOK PT n = true) {p q : ℕ} (hpq : p ≤ q) (hq : q < n) :
     repOf PT p ≤ repOf PT q := by
@@ -99,7 +103,7 @@ theorem incOK_mono {PT n : ℕ} (h : incOK PT n = true) {p q : ℕ} (hpq : p ≤
   | zero => rw [Nat.le_zero.1 hpq]
   | succ q ih =>
     rcases Nat.lt_or_eq_of_le hpq with h1 | h1
-    · have h2 := blt_true.1 (h q (by change q < n - 1; omega))
+    · have h2 := CFSG.blt_eq_true.1 (h q (by change q < n - 1; omega))
       exact le_trans (ih (by omega) (by omega)) (Nat.le_of_lt h2)
     · rw [h1]
 
@@ -108,7 +112,7 @@ theorem incOK_inj {PT n : ℕ} (h : incOK PT n = true) {p q : ℕ} (hp : p < n) 
   have hs : ∀ a b, a < b → b < n → repOf PT a < repOf PT b := fun a b hab hb => by
     unfold incOK at h
     rw [allLt_true] at h
-    have h2 := blt_true.1 (h a (by change a < n - 1; omega))
+    have h2 := CFSG.blt_eq_true.1 (h a (by change a < n - 1; omega))
     exact lt_of_lt_of_le h2 (incOK_mono (by unfold incOK; rw [allLt_true]; exact h) hab hb)
   rcases Nat.lt_trichotomy p q with h1 | h1 | h1
   · exact absurd he (Nat.ne_of_lt (hs p q h1 hq))
@@ -228,7 +232,7 @@ theorem pt_target (R : RankOK G AP k Bs T w VT PT TR RT npts Gs Ds off) {u : QC 
     have hvec : ∀ p, vixOf k T PT p = xorFields T (u.1 % 2 ^ 22) >>> k →
         xorFields T ((u.1 % 2 ^ 22) ^^^ repOf PT p % 2 ^ 22) < 2 ^ k := fun p hp => by
       unfold vixOf at hp
-      rw [shr_eq, land_mod] at hp
+      rw [Nat.shiftRight_eq, land_mod] at hp
       rw [xorFields_xor T (hm22 _) (hm22 _)]
       exact xor_lt_iff.2 hp.symm
     have hsplitw : ∀ p, p < npts → splitOf PT p = 1 →

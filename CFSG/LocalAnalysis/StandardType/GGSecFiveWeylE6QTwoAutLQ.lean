@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.StandardType.GGUSixTwoTorus
 public import CFSG.LocalAnalysis.StandardType.GGOneFiveDefs
 public import CFSG.LocalAnalysis.StandardType.GGSecFiveWeylE6QTwoAutLQAux2
 public import Certificates.Kernel.ThCent.Leaves
+import CFSG.Mathlib.GroupTheory.SpecificGroups.ZGroup
 
 public section
 
@@ -23,7 +24,7 @@ theorem le_card_ggAutomizer_of_isPGroup (hK : Nat.card K = 4) {Bs L : Subgroup G
     (hBs : IsElemAbelian 3 Bs) (hcard : Nat.card Bs = 3 ^ 5) (hx : x ∈ Bs) (hxL : x ∉ L)
     (hLx : L ≤ Subgroup.centralizer {x}) :
     720 ≤ Nat.card (ggAutomizer L Bs) := by
-  obtain ⟨ω, hω⟩ := USixTwo.exists_root_omega hK
+  obtain ⟨ω, hω⟩ := LocalAnalysis.GLTheoremA.u42_exists_cube_root hK
   have : Finite (MulAut ↥Bs) :=
     Finite.of_injective (fun f : MulAut ↥Bs => (f : ↥Bs → ↥Bs)) DFunLike.coe_injective
   have hinj : Function.Injective (fun σ : Equiv.Perm (Fin 6) =>
@@ -48,7 +49,7 @@ theorem apply_eq_one_of_forall_ggAutomizer_of_isPGroup (hK : Nat.card K = 4)
     (hLx : L ≤ Subgroup.centralizer {x}) (f : ↥Bs →* Multiplicative (ZMod 3))
     (hf : ∀ ψ ∈ ggAutomizer L Bs, ∀ b, f (ψ b) = f b) {b : ↥Bs} (hb : (b : G) ∈ L) :
     f b = 1 := by
-  obtain ⟨ω, hω⟩ := USixTwo.exists_root_omega hK
+  obtain ⟨ω, hω⟩ := LocalAnalysis.GLTheoremA.u42_exists_cube_root hK
   let g : ↥sumZeroSubgroup →* Multiplicative (ZMod 3) :=
     f.comp (bsOfHom hK θ hZ2 hBs hmap hω)
   have hinv : ∀ (σ : Equiv.Perm (Fin 6)) (v : ↥sumZeroSubgroup), g (permX σ v) = g v := by

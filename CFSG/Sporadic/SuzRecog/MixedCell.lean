@@ -21,12 +21,12 @@ variable {G : Type} [Group G] [Finite G] {S : CFSG.LargeExtraspecial.Setting G}
 
 omit
   [Finite G] in
-theorem sig_t1 (σ : S.M ≃* invE 1) : sig σ ⟨suzInv 1, t1_mem_C1⟩ = S.z := by
-  have hc : (⟨suzInv 1, t1_mem_C1⟩ : ↥(invE 1)) ∈ center ↥(invE 1) :=
+theorem sig_t1 (σ : S.M ≃* invE 1) : sig σ ⟨suzInv 1, CFSG.ComponentClassification.AS81.SuzB0.suzInv_mem_invE⟩ = S.z := by
+  have hc : (⟨suzInv 1, CFSG.ComponentClassification.AS81.SuzB0.suzInv_mem_invE⟩ : ↥(invE 1)) ∈ center ↥(invE 1) :=
     mem_center_iff.2 fun g => Subtype.ext (comm_t1' g.2)
-  have h1 : (⟨suzInv 1, t1_mem_C1⟩ : ↥(invE 1)) ≠ 1 := fun h =>
+  have h1 : (⟨suzInv 1, CFSG.ComponentClassification.AS81.SuzB0.suzInv_mem_invE⟩ : ↥(invE 1)) ≠ 1 := fun h =>
     suzInv_ne_one (by norm_num : 1 < 4) (congrArg Subtype.val h)
-  have e : σ.symm ⟨suzInv 1, t1_mem_C1⟩ = S.zM := by
+  have e : σ.symm ⟨suzInv 1, CFSG.ComponentClassification.AS81.SuzB0.suzInv_mem_invE⟩ = S.zM := by
     rw [← map_zM_eq S σ hc h1, MulEquiv.symm_apply_apply]
   rw [sig_apply, e]
   rfl
@@ -56,7 +56,7 @@ theorem disc_bound {σ : S.M ≃* invE 1} {ψ : Model.NR0 →* G} {ζ : centM wP
   have hz : D * S.z = S.z * D := by
     have h := hcomm _ hw1
     have e : (⟨evalWord genM ((boundW (2 * j.val)).getD 1 []), hbm _ hw1⟩ : ↥(invE 1)) =
-        ⟨suzInv 1, t1_mem_C1⟩ := Subtype.ext (bound_one_val j)
+        ⟨suzInv 1, CFSG.ComponentClassification.AS81.SuzB0.suzInv_mem_invE⟩ := Subtype.ext (bound_one_val j)
     rwa [e, sig_t1] at h
   have hDM : D ∈ S.M := (S.mem_M_iff).2 hz
   set d := σ ⟨D, hDM⟩ with hd
@@ -254,7 +254,7 @@ theorem wP_mem_centM : wP ∈ centM wP :=
   mem_inf.2 ⟨mem_centralizer_singleton_iff.2 rfl, invE_le_suzM' wP_mem⟩
 
 theorem t1_mem_centM : suzInv 1 ∈ centM wP := by
-  refine mem_centM_wP t1_mem_C1 ?_
+  refine mem_centM_wP CFSG.ComponentClassification.AS81.SuzB0.suzInv_mem_invE ?_
   exact (LevelTwo.commute_aP_p1).symm
 
 theorem t1_conj_sP : suzInv 1 * sP * (suzInv 1)⁻¹ = sP * wP := by
@@ -272,7 +272,7 @@ theorem conj_z_sP {S : CFSG.LargeExtraspecial.Setting G} [Finite G] {σ : S.M �
     ((MulAut.conj S.z).toMonoidHom.comp ζ) ⟨sP, sP_mem_centM⟩ =
       ζ ⟨sP, sP_mem_centM⟩ * sig σ ⟨wP, wP_mem⟩ := by
   rw [MonoidHom.comp_apply, MulEquiv.coe_toMonoidHom, MulAut.conj_apply, ← sig_t1 σ, sig_apply,
-    ← hζ _ t1_mem_C1 t1_mem_centM, sig_apply, ← hζ _ wP_mem wP_mem_centM, ← map_inv, ← map_mul,
+    ← hζ _ CFSG.ComponentClassification.AS81.SuzB0.suzInv_mem_invE t1_mem_centM, sig_apply, ← hζ _ wP_mem wP_mem_centM, ← map_inv, ← map_mul,
     ← map_mul, ← map_mul]
   refine congrArg ζ (Subtype.ext ?_)
   simp only [Subgroup.coe_mul, InvMemClass.coe_inv]
@@ -305,7 +305,7 @@ theorem bad_cell {σ : M ≃* invE 1} {ψ : Model.NR0 →* G} {ζ₀ ζ₁ : cen
   have hb1 : b ∈ invE 1 := mul_mem (mul_mem hC' hx) (inv_mem hC')
   have haw : a ∈ centM wP := mem_centM_wP ha1 hap
   have has1 : sP⁻¹ * a * sP ∈ invE 1 :=
-    ModelGroups.mem_invE_one_iff.2 ⟨hat.eq, (mem_inf.1 (mul_mem (mul_mem (inv_mem hsP) haw)
+    CFSG.Sporadic.SuzRecog.C1Model.mem_invE_iff.2 ⟨hat.eq, (mem_inf.1 (mul_mem (mul_mem (inv_mem hsP) haw)
       hsP)).2⟩
   have hasw : sP⁻¹ * a * sP ∈ centM wP := mul_mem (mul_mem (inv_mem hsP) haw) hsP
   set X := sig σ ⟨xM, hx⟩ with hX

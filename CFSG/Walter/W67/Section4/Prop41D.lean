@@ -10,6 +10,10 @@ import CFSG.Walter.W67.Section4.Cor44
 public import CFSG.Walter.PSL2Facts.Odd
 public import CFSG.Walter.ReeOrder.JT.Section2
 public import CFSG.Walter.W67.Interface
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Shared.Mathlib.GroupTheory.Index_3
 
 public section
 
@@ -77,7 +81,7 @@ theorem odd_card_centralizer_K {ℓ : ℕ} [Fact ℓ.Prime]
     GaloisField.card _ _ s.f_pos.ne'
   obtain ⟨h1, h3⟩ := psl2_centralizer_involution (GaloisField s.p s.f) hKcard s.odd_p s.f_pos
     (t := s.iso t') (by rw [MulEquiv.orderOf_eq, ht'2])
-  have hmap := CFSG.centralizer_singleton_map s.iso t'
+  have hmap := map_centralizer_singleton_eq s.iso t'
   have hcard : Nat.card (Subgroup.centralizer ({t'} : Set s.K)) =
       Nat.card (Subgroup.centralizer ({s.iso t'} : Set PSL(2, GaloisField s.p s.f))) := by
     rw [← hmap, Subgroup.card_map_of_injective s.iso.injective]
@@ -108,8 +112,8 @@ theorem factorization_two_centralizer
   have hYodd : Odd (Nat.card Y) := by
     have hYN : Y ≤ Subgroup.normalizer (s.K : Set G) :=
       (inf_le_left.trans hKEH).trans s.H_le_normalizer
-    have hc := card_sup_mul_card_inf_of_le_normalizer hYN
-    have hc2 := card_sup_mul_card_inf_of_le_normalizer hEN
+    have hc := GroupTheory.card_sup_mul_card_inf_of_normalizes hYN
+    have hc2 := GroupTheory.card_sup_mul_card_inf_of_normalizes hEN
     rw [s.fr.K_inf_E, Subgroup.card_bot, mul_one] at hc2
     have hdvd : Nat.card (s.K ⊔ Y : Subgroup G) ∣ Nat.card (s.K ⊔ s.fr.E : Subgroup G) :=
       Subgroup.card_dvd_of_le (sup_le le_sup_left inf_le_left)
@@ -220,7 +224,7 @@ theorem center_le_K
   rintro x ⟨hxP, hxC⟩
   have hsup := s.sup_eq hℓ2 hP₀E hP₀card hPH hPℓ hPcard hP₀P
   have hN : P₀ ≤ Subgroup.normalizer ((P ⊓ s.K : Subgroup G) : Set G) := fun z hz =>
-    normalizer_inf_normalizer_le P s.K ⟨Subgroup.le_normalizer (hP₀P hz),
+    normalizer_inf_le_inf P s.K ⟨Subgroup.le_normalizer (hP₀P hz),
       s.H_le_normalizer (hPH (hP₀P hz))⟩
   have hx' : x ∈ (P ⊓ s.K) ⊔ P₀ := by rw [hsup]; exact hxP
   obtain ⟨a, ha, b, hb, rfl⟩ := (mem_sup_iff_of_le_normalizer hN).mp hx'
@@ -285,7 +289,7 @@ theorem false_of_odd_torus
   have hP₀N : P₀ ≤ Subgroup.normalizer (Q₀ : Set G) := fun x hx =>
     Subgroup.centralizer_le_normalizer _ (Subgroup.mem_centralizer_iff.mpr fun y hy =>
       (Subgroup.mem_centralizer_iff.mp (hQ₀C hy) x hx).symm)
-  have hc := card_sup_mul_card_inf_of_le_normalizer hP₀N
+  have hc := GroupTheory.card_sup_mul_card_inf_of_normalizes hP₀N
   have hinf : Q₀ ⊓ P₀ = ⊥ := by
     rw [eq_bot_iff]
     rintro x ⟨hx1, hx2⟩
@@ -317,7 +321,7 @@ theorem false_of_odd_torus
   set M := Subgroup.centralizer ({z} : Set G) ⊓ Subgroup.normalizer (P : Set G) with hM
   have hPC : P ≤ Subgroup.centralizer ({s.J} : Set G) := hPH
   have hJP : s.J ∈ Subgroup.normalizer (P : Set G) := by
-    refine JT.mem_normalizer_of_conj_mem fun a ha => ?_
+    refine CGT.PushingUpLit.T2KSW.mem_normalizer_of_forall_conj_mem fun a ha => ?_
     have h1 := Subgroup.mem_centralizer_singleton_iff.mp (hPC ha)
     rw [show s.J * a * s.J⁻¹ = a by rw [← h1, mul_inv_cancel_right]]
     exact ha
@@ -340,14 +344,14 @@ theorem false_of_odd_torus
   have hJ1 : (⟨s.J, hJM⟩ : M) ≠ 1 := fun h => s.J_ne_one (congrArg Subtype.val h)
   have hJ2 : (⟨s.J, hJM⟩ : M) * ⟨s.J, hJM⟩ = 1 := Subtype.ext s.J_mul_J
   obtain ⟨R, hJR⟩ := exists_sylow_mem_normalizer_of_two hℓ2 hM2 hJ1 hJ2
-  have hPn : (P.subgroupOf M).Normal := normal_subgroupOf_of_le_normalizer inf_le_right
+  have hPn : (P.subgroupOf M).Normal := normal_subgroupOf_of_le_normalizer' inf_le_right
   have hPMℓ : IsPGroup ℓ (P.subgroupOf M) := hPℓ.comap_subtype
   have hPR : P.subgroupOf M ≤ R := hPMℓ.le_sylow_of_normal R
   have hPR' : P ≤ (R : Subgroup M).map M.subtype := fun x hx =>
     ⟨⟨x, hPM hx⟩, hPR (Subgroup.mem_subgroupOf.mpr hx), rfl⟩
   have hJR' :
       s.J ∈ Subgroup.normalizer (((R : Subgroup M).map M.subtype : Subgroup G) : Set G) := by
-    refine JT.mem_normalizer_of_conj_mem fun x hx => ?_
+    refine CGT.PushingUpLit.T2KSW.mem_normalizer_of_forall_conj_mem fun x hx => ?_
     obtain ⟨y, hy, rfl⟩ := hx
     exact ⟨⟨s.J, hJM⟩ * y * (⟨s.J, hJM⟩ : M)⁻¹, (Subgroup.mem_normalizer_iff.mp hJR y).mp hy, rfl⟩
   have hPeq := s.eq_of_mem_normalizer_J hℓ2 hPH hPcard hP₀P hsyl (R.isPGroup.map _) hPR' hJR'

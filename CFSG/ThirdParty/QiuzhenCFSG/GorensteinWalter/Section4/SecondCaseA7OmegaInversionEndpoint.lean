@@ -36,7 +36,7 @@ public theorem secondCase_a7_omega_inversion_eq
   have hcopU : Nat.Coprime 2 (Nat.card c.U) :=
     Nat.coprime_two_left.mpr hUodd
   have hsU : ∀ x : G, x ∈ c.U → s * x * s⁻¹ ∈ c.U :=
-    (centralizerSetup_U_isNormalIn_H c).2 s od.s_mem_H
+    (U_isNormalIn_H c).2 s od.s_mem_H
   obtain ⟨I, _hIdef, hIeq, _hInormal, hIleFU⟩ :=
     secondCase_a7_omega_invertedElements_le_fitting
       c w d od hFnotleQ hinvQ

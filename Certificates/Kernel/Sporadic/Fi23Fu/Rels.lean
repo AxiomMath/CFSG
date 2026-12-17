@@ -29,14 +29,6 @@ public import CFSG.LocalAnalysis.RankThreeEvenClassification.ComponentCore
 public import CFSG.LocalAnalysis.SectionRank.Framework.SylowRank
 public import CFSG.LocalAnalysis.SectionRank.Sporadic.MathieuLocalBase
 public import CFSG.Monster.AxisCount.HSIdentBaby
-public import CFSG.Monster.AxisCount.HSIdentRec0
-public import CFSG.Monster.AxisCount.HSIdentRec1
-public import CFSG.Monster.AxisCount.HSIdentRec2
-public import CFSG.Monster.AxisCount.HSIdentRec3
-public import CFSG.Monster.AxisCount.HSIdentRec4
-public import CFSG.Monster.AxisCount.HSIdentRec5
-public import CFSG.Monster.AxisCount.HSIdentRec6
-public import CFSG.Monster.AxisCount.HSIdentRec7
 public import CFSG.Monster.AxisCount.HSIdentSmall
 public import CFSG.Quasithin.Background.Basic
 public import CFSG.RankThree.GroupTheory.SteinbergBYSectionNineResidual
@@ -45,15 +37,9 @@ public import CFSG.RankThree.PartOne.Assembly
 public import CFSG.RankThree.PartOne.CTP.StrongPSylow
 public import CFSG.RankThree.PartOne.S10.ThetaContract
 public import CFSG.RankThree.PartOne.S12.InputsBase
-public import CFSG.Sporadic.Bridge.M11CheckInputs
 public import CFSG.Sporadic.Co2Schreier.ThirdChain
-public import CFSG.Sporadic.Fi22
 public import CFSG.Sporadic.FischerOddCore.Fi23T2Card
-public import CFSG.Sporadic.Presentation.Co2Base
-public import CFSG.Sporadic.Presentation.Co2Cover
-public import CFSG.Sporadic.Presentation.Co2Fusion
 public import CFSG.Sporadic.Presentation.Co2FusionInputs
-public import CFSG.Sporadic.Presentation.McLExactData
 public import CFSG.Sporadic.Presentation.McLExactInputs
 public import CFSG.Sporadic.Schreier.J1QT
 public import CFSG.Sporadic.Schreier.LyFixedSet
@@ -63,17 +49,14 @@ public import CFSG.Sporadic.ThSchreier.ThSchreierCase
 public import CFSG.Walter.JRFacts
 public import CFSG.YGroups.DCE.B433Check
 public import Certificates.Certificate10027
-public import Certificates.Certificate10107
-public import Certificates.Certificate10108
-public import Certificates.Certificate10110
-public import Certificates.Certificate10111
-public import Certificates.Certificate131101Base
-public import Certificates.Certificate13620Base
 public import Certificates.Certificate16018
 public import Certificates.Certificate2323
 public import Certificates.Certificate6006
-public import Certificates.Certificate8026Base
 public import Certificates.Certificate9124
+public import CFSG.YGroups.Y443.Native.BrayWords
+public import Certificates.Certificate9102
+public import Certificates.Certificate9103
+public import CFSG.Certificates.KernelBound
 
 public section
 
@@ -124,19 +107,6 @@ theorem letF {x : Nat × Bool} (hx : x.1 < 24) :
 theorem N_br {k : Nat} (hk : k < 12) : N (k + 1) = Fi23Rels.M (k + 1) := by
   interval_cases k <;> rfl
 
-theorem mat_list_prod (l : List CFSG.Sporadic.Fi23.J) : mat l.prod = (l.map mat).prod := by
-  induction l with
-  | nil => rfl
-  | cons x l ih => rw [List.prod_cons, mat_mul, ih, List.map_cons, List.prod_cons]
-
-theorem mat_inv (g : CFSG.Sporadic.Fi23.J) : mat g⁻¹ = (mat g)⁻¹ := by
-  simp [mat, Matrix.coe_units_inv]
-
-theorem mat_genG (z : Int) : mat (genG z) =
-    if z = 1 then mA else if z = -1 then mA⁻¹ else if z = 2 then mB else mB⁻¹ := by
-  unfold genG
-  split_ifs <;> simp only [mat_inv, mat_a, mat_b]
-
 theorem mat_img {k : Nat} (hk : k < 10) :
     mat (CFSG.Sporadic.Bridge.Fi23.img k) = Fi23Rels.M (k + 1) := by
   have hk' : k < CFSG.KD.BrFi23.IT.W.length := by rw [Fi23Rels.IT_len]; exact hk
@@ -145,12 +115,12 @@ theorem mat_img {k : Nat} (hk : k < 10) :
       (by rw [List.size_toArray]; exact hk'), List.getElem_toArray]
   rw [← Fi23Rels.word_eq (by omega) (Fi23Rels.img_mem hk), List.map_map]
   unfold CFSG.Sporadic.Bridge.Fi23.img
-  rw [wordG, mat_list_prod, List.map_map, e]
+  rw [wordG, CFSG.Sporadic.Bridge.Fi23.mat_list_prod, List.map_map, e]
   congr 1
   apply List.map_congr_left
   intro z _
   simp only [Function.comp_apply]
-  rw [Fi23Rels.seedL_mat, mat_genG]
+  rw [Fi23Rels.seedL_mat, CFSG.Sporadic.Bridge.Fi23.mat_genG]
 
 @[expose] noncomputable def genJ (g : Nat) : CFSG.Sporadic.Fi23.J :=
   if g < 10 then CFSG.Sporadic.Bridge.Fi23.img g else if g = 10 then a else if g = 11 then b
@@ -162,16 +132,13 @@ theorem chainWords_letters : ∀ j < 12, ∀ z ∈ (CFSG.Sporadic.Fi23.Native.ch
     z ≠ 0 ∧ (z.natAbs ≤ 2 ∨ z.natAbs - 3 < j) := by
   decide
 
-theorem chainWords_size : (CFSG.Sporadic.Fi23.Native.chainWords ()).size = 12 := by
-  decide
-
 theorem chain_mem {j : Nat} (hj : j < 12) :
     (CFSG.Sporadic.Fi23.Native.chainWords ())[j]!.map chainL ++ [(j + 12, false)] ∈ relsF := by
   unfold relsF
   apply List.mem_append_left
   rw [List.mem_map]
   have hs : j < (CFSG.Sporadic.Fi23.Native.chainWords ()).size := by
-    rw [chainWords_size]
+    rw [CFSG.Sporadic.Fi23.chainWords_size]
     exact hj
   refine ⟨((CFSG.Sporadic.Fi23.Native.chainWords ())[j], j),
     List.mem_zipIdx_iff_getElem?.2 (by simp [hs]), ?_⟩
@@ -206,7 +173,7 @@ theorem N_gs : ∀ j < 12, N (j + 12 + 1) = mat (gs j) := by
   induction j using Nat.strong_induction_on with
   | _ j ih =>
     intro hj
-    rw [← word_eqF (by omega) (chain_mem hj), gs, slpG_eq, wordG, mat_list_prod, List.map_map,
+    rw [← word_eqF (by omega) (chain_mem hj), gs, slpG_eq, wordG, CFSG.Sporadic.Bridge.Fi23.mat_list_prod, List.map_map,
       List.map_map]
     congr 1
     apply List.map_congr_left
@@ -220,7 +187,7 @@ theorem N_gs : ∀ j < 12, N (j + 12 + 1) = mat (gs j) := by
     unfold chainL
     simp only [decide_eq_true_eq]
     by_cases h2 : z.natAbs ≤ 2
-    · rw [ite_eq_left h2, mat_genG]
+    · rw [ite_eq_left h2, CFSG.Sporadic.Bridge.Fi23.mat_genG]
       have hz4 : z = 1 ∨ z = -1 ∨ z = 2 ∨ z = -2 := by omega
       rcases hz4 with rfl | rfl | rfl | rfl <;> norm_num [N_A, N_B]
     · have h3 : z.natAbs - 3 < j := by omega
@@ -230,7 +197,7 @@ theorem N_gs : ∀ j < 12, N (j + 12 + 1) = mat (gs j) := by
       by_cases hp : 0 < z
       · rw [ite_eq_left hp, ite_eq_left hp]
         rfl
-      · rw [ite_eq_right hp, ite_eq_right hp, mat_inv]
+      · rw [ite_eq_right hp, ite_eq_right hp, CFSG.Sporadic.Bridge.Fi23.mat_inv]
         rfl
 
 theorem N_gen {g : Nat} (hg : g < 24) : N (g + 1) = mat (genJ g) := by
@@ -256,12 +223,12 @@ theorem N_gen {g : Nat} (hg : g < 24) : N (g + 1) = mat (genJ g) := by
 theorem letF_J {x : Nat × Bool} (hx : x.1 < 24) : Mt (letM RF 24 x) = mat (letJ x) := by
   rw [letF hx, letJ, N_gen hx]
   cases x.2
-  · rw [ite_eq_right Bool.false_ne_true, ite_eq_right Bool.false_ne_true, mat_inv]
+  · rw [ite_eq_right Bool.false_ne_true, ite_eq_right Bool.false_ne_true, CFSG.Sporadic.Bridge.Fi23.mat_inv]
   · rw [ite_eq_left rfl, ite_eq_left rfl]
 
 theorem relJ {v : List (Nat × Bool)} (hv : v ∈ relsF) : (v.map letJ).prod = 1 := by
   apply mat_injective
-  rw [mat_list_prod, mat_one, List.map_map, ← facts.2 v hv]
+  rw [CFSG.Sporadic.Bridge.Fi23.mat_list_prod, mat_one, List.map_map, ← facts.2 v hv]
   congr 1
   apply List.map_congr_left
   intro x hx

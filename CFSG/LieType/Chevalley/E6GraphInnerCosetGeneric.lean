@@ -2,6 +2,8 @@ module
 
 public import CFSG.LieType.Chevalley.E6GraphLeviIntersections
 public import CFSG.LieType.Chevalley.E6GraphRootSL2Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public noncomputable section
 
@@ -10,31 +12,6 @@ namespace CFSG.LieType.Chevalley.E6GraphInnerCoset
 section Generic
 
 variable {M : Type*} [Group M]
-
-theorem isPGroup_iff_forall_mem {p : ℕ} {H : Subgroup M} :
-    IsPGroup p ↥H ↔ ∀ h ∈ H, ∃ n : ℕ, h ^ p ^ n = 1 := by
-  constructor
-  · intro hH h hh
-    obtain ⟨n, hn⟩ := hH ⟨h, hh⟩
-    exact ⟨n, by simpa using congrArg Subtype.val hn⟩
-  · intro hH h
-    obtain ⟨n, hn⟩ := hH h h.2
-    exact ⟨n, Subtype.ext (by simpa using hn)⟩
-
-theorem inv_pow_mul_pow_mem {Q : Subgroup M} {x q : M}
-    (hx : x ∈ Subgroup.normalizer (Q : Set M)) (hq : q ∈ Q) (m : ℕ) :
-    (x ^ m)⁻¹ * (x * q) ^ m ∈ Q := by
-  induction m with
-  | zero => simp
-  | succ m ih =>
-    have h1 : x⁻¹ * ((x ^ m)⁻¹ * (x * q) ^ m) * x ∈ Q :=
-      (Subgroup.mem_normalizer_iff''.1 hx _).1 ih
-    have e : (x ^ (m + 1))⁻¹ * (x * q) ^ (m + 1) =
-        (x⁻¹ * ((x ^ m)⁻¹ * (x * q) ^ m) * x) * q := by
-      rw [pow_succ, pow_succ, mul_inv_rev]
-      group
-    rw [e]
-    exact mul_mem h1 hq
 
 theorem isPGroup_sup_of_isPGroup_sup_conj {p : ℕ} {Q L A B : Subgroup M} (hQL : Q ⊓ L = ⊥)
     (hLQ : L ≤ Subgroup.normalizer (Q : Set M)) (hA : A ≤ L) (hB : B ≤ L) {q : M}
@@ -61,7 +38,7 @@ theorem isPGroup_sup_of_isPGroup_sup_conj {p : ℕ} {Q L A B : Subgroup M} (hQL 
       have e : (q * b * q⁻¹)⁻¹ * b = q * (b⁻¹ * q⁻¹ * b) := by group
       rw [e]
       exact mul_mem hq ((Subgroup.mem_normalizer_iff''.1 (hLQ (hB hb)) _).1 (inv_mem hq))⟩
-  rw [isPGroup_iff_forall_mem] at h ⊢
+  rw [Quasithin.RonanD33.isPGroup_iff_forall_mem] at h ⊢
   intro x hx
   obtain ⟨hxL, x₁, hx₁, hxq⟩ := hle hx
   obtain ⟨n, hn⟩ := h x₁ hx₁
@@ -73,7 +50,7 @@ theorem isPGroup_sup_of_isPGroup_sup_conj {p : ℕ} {Q L A B : Subgroup M} (hQL 
       exact mul_mem (mul_mem (hQN hq) (hLQ (hB hb))) (inv_mem (hQN hq))
     exact this hx₁
   refine ⟨n, ?_⟩
-  have h1 := inv_pow_mul_pow_mem hx₁N hxq (p ^ n)
+  have h1 := ABGTheoremB.inv_pow_mul_pow_mem hx₁N hxq (p ^ n)
   rw [hn, inv_one, one_mul, show x₁ * (x₁⁻¹ * x) = x by group] at h1
   have h2 : x ^ p ^ n ∈ Q ⊓ L := Subgroup.mem_inf.2 ⟨h1, pow_mem hxL _⟩
   rwa [hQL, Subgroup.mem_bot] at h2

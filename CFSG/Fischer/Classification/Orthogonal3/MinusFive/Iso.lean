@@ -3,6 +3,7 @@ module
 public import CFSG.Fischer.Classification.Orthogonal3.MinusFive.Data
 public import CFSG.Fischer.Classification.Orthogonal2.Pair
 public import CFSG.Sporadic.Suz.Simple
+import CFSG.Shared.ClassicalGroups.Orthogonal.Derived
 
 public section
 
@@ -82,7 +83,7 @@ theorem mElt_bijective : Function.Bijective mElt := by
 
 theorem tM_eq (a b : Fin (2 * 3) → ZMod 2) (ha : qMinusSix a = 1) :
     reflect qMinusSix a b = tM a b := by
-  rw [reflect_apply_of_map_eq_one ha]
+  rw [LocalAnalysis.ComponentInitial.BinaryStabilizer.reflect_apply_eq_add_of_map_eq_one ha]
   rfl
 
 theorem mElt_tau (i j : Fin 36) :

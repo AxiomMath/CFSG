@@ -14,10 +14,6 @@ open CFSG.LocalAnalysis.ComponentInitial.SymplecticHigher CFSG.LocalAnalysis.Com
 open CFSG.ComponentClassification CFSG.ComponentClassification.CatFactsSp4
 open CFSG.ComponentClassification.CatalogueBHigherLinearField (glFieldEquiv)
 
-theorem fieldAlpha_proj {F : Type} [Field F] (A : gsp 2 F) (σ : F ≃+* F) (g : StatedSp 2 F) :
-    (conjAut 2 F A * fieldAut 2 F σ) (proj 2 F g) = proj 2 F ((conjSp 2 F A * fieldSp 2 F σ) g) := by
-  rw [MulAut.mul_apply, MulAut.mul_apply, fieldAut_proj, conjAut_proj]
-
 theorem coreField_defining {F : Type} [Field F] [Finite F] (A : gsp 2 F) (σ : F ≃+* F) (hσ1 : σ ≠ 1)
     (hσ2 : σ ^ 2 = 1) (d : Fˣ)
     (hd : (A : GL (Fin 2 ⊕ Fin 2) F) * glFieldEquiv (Fin 2 ⊕ Fin 2) σ (A : GL (Fin 2 ⊕ Fin 2) F) =

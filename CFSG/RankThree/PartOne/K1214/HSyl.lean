@@ -5,6 +5,7 @@ import CFSG.RankThree.PartOne.S12.Sec127
 import CFSG.RankThree.PartOne.S12.Sec12Three
 import CFSG.RankThree.PartOne.S9.Vanishing.Basic
 public import CFSG.RankThree.PartOne.K1214.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -39,22 +40,6 @@ theorem centralizes_of_pElement (hp : p.Prime)
     rfl
   rw [h4] at h3
   exact h3.symm
-
-omit [Finite G] in
-theorem le_normalizer_centralizer_of_le_normalizer {P E : Subgroup G}
-    (hPE : P ≤ Subgroup.normalizer (E : Set G)) :
-    P ≤ Subgroup.normalizer (Subgroup.centralizer (E : Set G) : Set G) := by
-  intro x hx
-  have h1 : conjBy x (Subgroup.centralizer (E : Set G)) = Subgroup.centralizer (E : Set G) := by
-    rw [← Equivariance.centralizer_conjBy, Equivariance.conjBy_eq_of_mem_normalizer (hPE hx)]
-  rw [Subgroup.mem_normalizer_iff]
-  intro g
-  have h2 : x * g * x⁻¹ ∈ conjBy x (Subgroup.centralizer (E : Set G)) ↔
-      g ∈ Subgroup.centralizer (E : Set G) := by
-    rw [Equivariance.mem_conjBy]
-    simp [mul_assoc]
-  rw [h1] at h2
-  exact h2.symm
 
 theorem kf1214HSyl_of_u5 (hU5 : KF1214U5) : KF1214HSyl := by
   intro G _ _ p A c L E ctx b K I X P Q hL hC hF hc

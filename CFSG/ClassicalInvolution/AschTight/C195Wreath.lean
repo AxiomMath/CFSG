@@ -1,6 +1,8 @@
 module
 
 public import CFSG.ClassicalInvolution.AschTight.TzConj
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Shared.Mathlib.GroupTheory.GroupAction.Basic
 
 public section
 
@@ -26,7 +28,7 @@ theorem exists_abelian_of_isWreathed [Finite G] {R V J : Subgroup G} {t : G}
     rw [show b * (a ^ i * c ^ j) * b⁻¹ = (b * a * b⁻¹) ^ i * (b * c * b⁻¹) ^ j by
       rw [conj_zpow, conj_zpow]; group, hbac, hbca]
   have hbB : b ∈ Subgroup.normalizer (B : Set G) := by
-    refine mem_normalizer_of_mul_self_eq_one hb2 fun x hx => ?_
+    refine normalizer_of_stable hb2 fun x hx => ?_
     obtain ⟨i, j, rfl⟩ := exists_zpow_mul_zpow_of_mem_sup hac (hB ▸ hx)
     rw [hconj, ← hB]
     exact Subgroup.mul_mem _

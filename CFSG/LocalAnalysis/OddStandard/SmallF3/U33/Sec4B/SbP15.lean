@@ -59,8 +59,8 @@ theorem mem_sup_zpowers_iff (hτ2 : τ ^ 2 = 1) (hinv : ∀ a ∈ Q, τ * a * τ
   · intro hx
     exact hle hx
   · rintro (hx | ⟨q, hq, rfl⟩)
-    · exact mem_sup_left hx
-    · exact mul_mem (mem_sup_left hq) (mem_sup_right (mem_zpowers τ))
+    · exact Subgroup.mem_sup_left hx
+    · exact mul_mem (Subgroup.mem_sup_left hq) (Subgroup.mem_sup_right (mem_zpowers τ))
 
 omit [Finite G] in
 theorem card_sup_zpowers_inv (hτ2 : τ ^ 2 = 1) (hinv : ∀ a ∈ Q, τ * a * τ⁻¹ = a⁻¹)
@@ -83,7 +83,7 @@ theorem card_sup_zpowers_inv (hτ2 : τ ^ 2 = 1) (hinv : ∀ a ∈ Q, τ * a * �
       rw [mul_assoc, hττ, mul_one]
       exact hq
   have hrel : Q.relIndex (Q ⊔ zpowers τ) = 2 :=
-    Subgroup.relIndex_eq_two_iff.mpr ⟨τ, mem_sup_right (mem_zpowers τ), hxor⟩
+    Subgroup.relIndex_eq_two_iff.mpr ⟨τ, Subgroup.mem_sup_right (mem_zpowers τ), hxor⟩
   have hcard := Subgroup.relIndex_mul_card (H := Q) (K := Q ⊔ zpowers τ)
   have hinf : Q ⊓ (Q ⊔ zpowers τ) = Q := inf_eq_left.mpr le_sup_left
   rw [hinf] at hcard

@@ -16,12 +16,6 @@ open CFSG Subgroup CFSG.Blueprint.Chevalley CFSG.LieType.Chevalley
 
 variable {τ : Tag} {K : Type} [Field K]
 
-theorem mem_of_pow_mem_of_coprime {G : Type*} [Group G] {S : Subgroup G} {x : G} {n : ℕ}
-    (hn : Nat.Coprime n (orderOf x)) (hx : x ^ n ∈ S) : x ∈ S := by
-  obtain ⟨m, hm⟩ := exists_pow_eq_self_of_coprime hn
-  rw [← hm]
-  exact pow_mem hx m
-
 theorem le_center_of_odd_normal_of_isQuasisimple
     {G : Type*} [Group G] [Finite G]
     (hq : CFSG.IsQuasisimple G) (D : Subgroup G) [hD : D.Normal]

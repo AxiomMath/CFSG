@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.StandardType.GGQTwoVACSplit
 public import CFSG.LocalAnalysis.StandardType.GGHalfCentralizer
 public import CFSG.LocalAnalysis.StandardType.GGTableBStdSub
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -12,14 +13,6 @@ open CFSG CFSG.Assembly
 
 variable {G : Type} [Group G] [Finite G] {p : ℕ} {B Bs : Subgroup G} {x : G}
   {L D J : Subgroup G}
-
-theorem centralizer_closure_pair_eq_inf {G : Type*} [Group G] (x z : G) :
-    Subgroup.centralizer (Subgroup.closure ({x, z} : Set G)) =
-      Subgroup.centralizer ({x} : Set G) ⊓ Subgroup.centralizer ({z} : Set G) := by
-  rw [Subgroup.centralizer_closure]
-  ext w
-  simp only [Subgroup.mem_inf, Subgroup.mem_centralizer_iff, Set.mem_insert_iff,
-    Set.mem_singleton_iff, forall_eq_or_imp, forall_eq]
 
 theorem ggQ2Lin_exists_z (hS : GGQTwoSetting p B Bs x L D J) (hp : p = 3) :
     ∃ z : G, z ∈ D ∧ z ∉ Subgroup.zpowers x ∧ D = Subgroup.closure ({x, z} : Set G) := by

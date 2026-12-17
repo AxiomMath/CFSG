@@ -1,6 +1,7 @@
 module
 
 public import Certificates.Kernel.Sporadic.J3C.GlueP
+import CFSG.Init.Data.Array.Basic
 
 set_option maxRecDepth 400000
 
@@ -58,7 +59,7 @@ theorem klPair {h x : Nat} (hh : h < 2) (hx : x < 20520) :
 theorem isInvK : ∀ h < 2, isInvA 20520 kStrong[h]! kInv[h]! = true := by
   intro h hh
   have e : kInv[h]! = invCand 20520 kStrong[h]! :=
-    J3CqBind.map_get _ _ (by rw [J3CqBind.kStrong_size]; exact hh)
+    CFSG.arr_map_get! _ _ (by rw [J3CqBind.kStrong_size]; exact hh)
   rw [e]
   refine CFSG.KC.Co2Mem.isInvA_invCand (fun i hi => ?_) (fun i j hi hj hij => ?_)
   · rw [kGet hh hi]

@@ -1,6 +1,7 @@
 module
 
 public import CFSG.ClassicalGroups.F2Fixed
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -142,10 +143,6 @@ theorem mem_matrixOf_conj_iff {S S' : Subgroup H} (A : X)
     refine mem_matrixOf_iff.mpr ⟨hB, ?_⟩
     rw [key hB hB'] at hmem
     exact (hS _).mpr hmem
-
-theorem comap_toMonoidHom_eq_map_symm {N G' : Type*} [Group N] [Group G'] (f : N ≃* G')
-    (S : Subgroup G') : S.comap f.toMonoidHom = S.map f.symm.toMonoidHom :=
-  Subgroup.comap_equiv_eq_map_symm f S
 
 theorem matrixOf_sup (S S' : Subgroup H) :
     matrixOf X e (S ⊔ S') = matrixOf X e S ⊔ matrixOf X e S' := by

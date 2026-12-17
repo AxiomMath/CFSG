@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.GLTheoremA.CatA.S267P3ModelA
 import CFSG.LocalAnalysis.GLTheoremA.CatA.S267Omega268
 import CFSG.GroupTheory.ElementaryAbelianTransport
 import CFSG.GH74.Uniqueness.SU.SU7Gen3
+import CFSG.Shared.Mathlib.GroupTheory.Index
 
 public section
 
@@ -92,7 +93,7 @@ theorem P3Hyp.exists_outer_mem (H : P3Hyp q S B) {X : Type} [Group X] [Finite X]
     · rintro ⟨hb, hc⟩
       exact ⟨hb, (hker b).2 fun s hs => H.comm_of_mem_centMod hc hs⟩
   have hcard : Nat.card (B.map Γ) = 3 ^ 3 := by
-    have h := CFSG.GH74.Uniqueness.SU.SU7.Gen.card_map_mul_card_inf_ker Γ B
+    have h := EvenSporadicStandard.M24Std.CResH4.natCard_map_mul_natCard_inf_ker Γ B
     rw [hBker, H.cent, H.card] at h
     have h' : Nat.card (B.map Γ) * 3 = 3 ^ 3 * 3 := by rw [h]; norm_num
     exact Nat.eq_of_mul_eq_mul_right (by norm_num) h'

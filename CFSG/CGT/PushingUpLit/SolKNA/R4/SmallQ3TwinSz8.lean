@@ -2,6 +2,7 @@ module
 
 public import CFSG.CGT.PushingUpLit.SolKNA.R4.SmallQ3TwinBase
 public import CFSG.ClassicalInvolution.Q3.TA3Twin3Sz8
+import CFSG.Shared.LocalAnalysis.ComponentClassification.GeneralizedFitting
 
 public section
 
@@ -18,7 +19,7 @@ theorem false_of_sz8_q8
     (hH : TwinFr.TwinHyp (genFittingFStar Y) R S t)
     (hS : GH74.E2.Shape2Sz8 ↥(genFittingFStar Y)) : False := by
   set L := genFittingFStar Y
-  have : L.Normal := genFittingFStar_normal Y
+  have : L.Normal := Quasithin.G11.SzG11S.B5b.fstar_normal Y
   have hperf : Group.IsPerfect L := hS.1.1
   obtain ⟨ι, -, -, ht⟩ := hq
   have hq8 : ∀ q : QuaternionGroup 2, q ^ 2 ^ 3 = 1 := by decide

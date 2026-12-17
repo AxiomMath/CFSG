@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.ComponentClassification.GSThmB7QPUClQuot
 public import CFSG.Blueprint.Catalog
 public import CFSG.LieType.Simplicity.Classical
+import CFSG.Mathlib.GroupTheory.IsPerfect
 
 public section
 
@@ -19,25 +20,6 @@ open CFSG Subgroup
     Blueprint.LieModel (↥J ⧸ pPrimeCore 2 ↥J) .PSL 2 p f ∧
     J₀ ≤ L ∧ J₀ ≤ J ∧ J₀ ⊔ (pPrimeCore 2 ↥J).map J.subtype = J
 
-theorem center_eq_bot_of_simple_perfect' {X : Type*} [Group X] [IsSimpleGroup X]
-    [Group.IsPerfect X] : center X = ⊥ := by
-  rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal (center X) with h | h
-  · exact h
-  · exfalso
-    have hc : commutator X = ⊥ := by
-      rw [eq_bot_iff, commutator_def, commutator_le]
-      intro a _ b _
-      rw [mem_bot, commutatorElement_eq_one_iff_mul_comm]
-      exact (mem_center_iff.1 (h ▸ mem_top b) a)
-    have htop := Group.IsPerfect.commutator_eq_top (G := X)
-    rw [hc] at htop
-    obtain ⟨a, b, hab⟩ := exists_pair_ne X
-    apply hab
-    have ha : a ∈ (⊥ : Subgroup X) := htop ▸ mem_top a
-    have hb : b ∈ (⊥ : Subgroup X) := htop ▸ mem_top b
-    rw [mem_bot] at ha hb
-    rw [ha, hb]
-
 theorem center_eq_bot_of_lieModel {X : Type} [Group X] [Group.IsPerfect X]
     {t : Assembly.LowTwoRank.StatedLieTag} {n p f : ℕ} (ht : t = .PSL ∨ t = .PSp)
     (h : Blueprint.LieModel X t n p f) : center X = ⊥ := by
@@ -47,9 +29,9 @@ theorem center_eq_bot_of_lieModel {X : Type} [Group X] [Group.IsPerfect X]
     all_goals rcases ht with rfl | rfl <;> exact absurd htag (by decide)
   rcases ht with rfl | rfl
   · have := (LieType.Simplicity.fam_PSL_simplicity X n p f hcl).2
-    exact center_eq_bot_of_simple_perfect'
+    exact center_eq_bot_of_isSimpleGroup_of_isPerfect
   · have := ClassicalGroups.Symplectic.isSimpleGroup_of_statedClassicalModel_PSp X n p f hcl
-    exact center_eq_bot_of_simple_perfect'
+    exact center_eq_bot_of_isSimpleGroup_of_isPerfect
 
 variable {M : Type} [Group M] [Finite M]
 

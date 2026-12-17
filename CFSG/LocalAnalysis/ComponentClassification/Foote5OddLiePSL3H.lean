@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.Foote5OddLiePSL3F
 public import CFSG.LocalAnalysis.ComponentClassification.Foote5OddLieCoreX
+import CFSG.Mathlib.Algebra.Ring.Parity
+import CFSG.Mathlib.Order.Hom.PowersetCard
 
 public section
 
@@ -60,7 +62,7 @@ theorem fixed_of_odd (hk : Nat.card k = 3) {Ψ : SL(n, k) →* X}
   have hzm : z ^ m = 1 := by
     have := congrArg (· * (y ^ m)⁻¹) h2
     simpa using this
-  have hz1 : z = 1 := eq_one_of_mul_self (center_mul_self hk hzc) hm hzm
+  have hz1 : z = 1 := eq_one_of_sq_of_odd (center_mul_self hk hzc) hm hzm
   rw [hDy, hz1, one_mul]
 
 theorem transvection_pow_three (hk : Nat.card k = 3) {ι : Type*} [Fintype ι] [DecidableEq ι]
@@ -107,7 +109,7 @@ theorem conj_mem_blockTwo :
     ∀ t ∈ oddClosure (Ψ.range ⊓ centralizer ({f} : Set X)),
       ∀ h ∈ (coordBlockSL k (coordSet σ b)).map Ψ,
         t * h * t⁻¹ ∈ (coordBlockSL k (coordSet σ b)).map Ψ := by
-  have h2 := two_ne_zero_of_card hk
+  have h2 := two_ne_zero_of_card_three hk
   set H := (coordBlockSL k (coordSet σ b)).map Ψ with hH
   have hle : oddClosure (Ψ.range ⊓ centralizer ({f} : Set X)) ≤ normalizer (H : Set X) := by
     rw [oddClosure, closure_le]

@@ -2,6 +2,8 @@ module
 
 public import CFSG.RankThree.PartOne.KC.OrthogonalSupportedScalarDefs
 public import CFSG.LocalAnalysis.ComponentInitial.OrthogonalWittFlags
+import CFSG.Shared.Mathlib.LinearAlgebra.QuadraticForm.Basic
+import TauCeti.LinearAlgebra.QuadraticForm.Basic
 
 public section
 

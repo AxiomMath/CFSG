@@ -38,7 +38,7 @@ theorem alt_exists_cycle_split {α : Type*} [Fintype α] [DecidableEq α] {σ : 
     (h3 : σ ^ 3 = 1) {x : α} (hx : σ x ≠ x) :
     ∃ c z : Perm α, σ = c * z ∧ Equiv.Perm.Disjoint c z ∧ c ^ 3 = 1 ∧ c.IsCycle ∧ c x ≠ x := by
   have hmem : σ.cycleOf x ∈ σ.cycleFactorsFinset :=
-    cycleOf_mem_cycleFactorsFinset_iff.mpr (mem_support.mpr hx)
+    cycleOf_mem_cycleFactorsFinset_iff.mpr (mem_supportFinset_iff.mpr hx)
   have hdisj : Equiv.Perm.Disjoint (σ * (σ.cycleOf x)⁻¹) (σ.cycleOf x) :=
     disjoint_mul_inv_of_mem_cycleFactorsFinset hmem
   refine ⟨σ.cycleOf x, σ * (σ.cycleOf x)⁻¹, ?_, hdisj.symm, ?_, isCycle_cycleOf σ hx, ?_⟩
@@ -70,15 +70,15 @@ theorem alt_exists_conj_commute {α : Type*} [Fintype α] [DecidableEq α]
       rw [hσ, mul_one]
       exact hcyc
     have hthree : σ.IsThreeCycle :=
-      card_support_eq_three_iff.mp (by rw [← hcyc'.orderOf, orderOf_eq_prime h3 h1])
-    have hcard3 : σ.support.card = 3 := hthree.card_support
-    have hcompl : 2 < σ.supportᶜ.card := by
+      card_supportFinset_eq_three_iff.mp (by rw [← hcyc'.orderOf, orderOf_eq_prime h3 h1])
+    have hcard3 : σ.supportFinset.card = 3 := hthree.card_supportFinset
+    have hcompl : 2 < σ.supportFinsetᶜ.card := by
       rw [Finset.card_compl, hcard3]
       omega
     obtain ⟨a, ha, b, hb, d, hd, hab, had, hbd⟩ := Finset.two_lt_card.mp hcompl
-    have ha' : σ a = a := Equiv.Perm.notMem_support.mp (Finset.mem_compl.mp ha)
-    have hb' : σ b = b := Equiv.Perm.notMem_support.mp (Finset.mem_compl.mp hb)
-    have hd' : σ d = d := Equiv.Perm.notMem_support.mp (Finset.mem_compl.mp hd)
+    have ha' : σ a = a := Equiv.Perm.notMem_supportFinset_iff.mp (Finset.mem_compl.mp ha)
+    have hb' : σ b = b := Equiv.Perm.notMem_supportFinset_iff.mp (Finset.mem_compl.mp hb)
+    have hd' : σ d = d := Equiv.Perm.notMem_supportFinset_iff.mp (Finset.mem_compl.mp hd)
     obtain ⟨τ, hτ⟩ : ∃ τ : Perm α, τ = Equiv.swap a b * Equiv.swap a d := ⟨_, rfl⟩
     have hτ3 : τ.IsThreeCycle := by
       rw [hτ]

@@ -14,7 +14,7 @@ open Subgroup CFSG.Blueprint Equiv
 private theorem isSimple_of_lieModel {Q : Type} [Group Q] {t : Open.StatedLieTag} {n p f : ℕ}
     (hn : n ≠ 0) (h : LieModel Q t n p f) : IsSimpleGroup Q :=
   (CFSG.LieType.Simplicity.fam_classical_converse Q
-    ⟨t, n, p, f, GH74.statedClassicalModel_of_lieModel hn h⟩).2.2
+    ⟨t, n, p, f, LieModel.statedClassicalModel_of_ne_zero hn h⟩).2.2
 
 private theorem center_eq_bot_of_simple_of_quot {Q : Type} [Group Q] [IsSimpleGroup Q]
     (h : 1 < Nat.card (Q ⧸ center Q)) : center Q = ⊥ := by
@@ -103,8 +103,8 @@ theorem a2l_doubleSwap_sq {n : ℕ} {p q s t : Fin n} (hpq : p ≠ q) (hst : s �
     (hpt : p ≠ t) (hqs : q ≠ s) (hqt : q ≠ t) :
     (swap p q * swap s t) * (swap p q * swap s t) = (1 : Perm (Fin n)) := by
   have hd : (swap p q).Disjoint (swap s t) := by
-    rw [Equiv.Perm.disjoint_iff_disjoint_support, Equiv.Perm.support_swap hpq,
-      Equiv.Perm.support_swap hst, Finset.disjoint_left]
+    rw [Equiv.Perm.disjoint_iff_disjoint_supportFinset, Equiv.Perm.supportFinset_swap hpq,
+      Equiv.Perm.supportFinset_swap hst, Finset.disjoint_left]
     intro x hx hx'
     simp only [Finset.mem_insert, Finset.mem_singleton] at hx hx'
     rcases hx with rfl | rfl <;> rcases hx' with rfl | rfl <;> simp_all

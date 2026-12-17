@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.RankThreeTheoremC.Generic41Spor.GroupA10Perm
 import all CFSG.LocalAnalysis.RankThreeTheoremC.Generic41Spor.GroupA10Perm
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
 
 public section
 
@@ -39,18 +40,6 @@ theorem a10c_card_centralizer_perm_five_five (σ : Perm (Fin 10)) (h : σ.cycleT
     Nat.card (centralizer ({σ} : Set (Perm (Fin 10)))) = 50 := by
   rw [Equiv.Perm.nat_card_centralizer, h]
   decide
-
-theorem a10c_card_centralizer_equiv {K L : Type} [Group K] [Group L] (e : K ≃* L) (k : K) :
-    Nat.card (centralizer ({k} : Set K)) = Nat.card (centralizer ({e k} : Set L)) := by
-  refine Nat.card_congr (e.toEquiv.subtypeEquiv fun x => ?_)
-  simp only [mem_centralizer_singleton_iff, commute_iff_eq]
-  constructor
-  · intro h
-    have := congrArg e h
-    simpa [map_mul] using this
-  · intro h
-    apply e.injective
-    simpa [map_mul] using h
 
 theorem a10c_card_centralizer_alt (u : alternatingGroup (Fin 10)) (τ : Perm (Fin 10))
     (hτ : sign τ = -1) (hcomm : τ * (u : Perm (Fin 10)) = (u : Perm (Fin 10)) * τ) :
@@ -95,7 +84,7 @@ theorem a10c_cycleType_formPerm (l : List (Fin 10)) (hl : l.Nodup) (hn : l.lengt
     intro x h
     rw [h] at hn
     simp at hn
-  rw [hcyc.cycleType, List.support_formPerm_of_nodup l hl hne, List.toFinset_card_of_nodup hl, hn]
+  rw [hcyc.cycleType, List.supportFinset_formPerm_of_nodup l hl hne, List.toFinset_card_of_nodup hl, hn]
 
 theorem a10c_exists_odd_of_conj {σ σ₀ τ₀ : Perm (Fin 10)} (hc : IsConj σ σ₀) (hτ₀ : sign τ₀ = -1)
     (hcomm : τ₀ * σ₀ = σ₀ * τ₀) : ∃ τ : Perm (Fin 10), sign τ = -1 ∧ τ * σ = σ * τ := by
@@ -190,7 +179,7 @@ theorem a10_cycleType_of_centralizer_card_equiv {K : Type} [Group K]
         ((e k : alternatingGroup (Fin 10)) : Perm (Fin 10)).cycleType = {5}) := by
   have h5 : (e k) ^ 5 = 1 := by rw [← map_pow, hk, map_one]
   have h1 : e k ≠ 1 := fun h => hk1 (e.injective (by rw [h, map_one]))
-  rw [a10c_card_centralizer_equiv e k]
+  rw [card_centralizer_mulEquiv_ex e k]
   exact a10_cycleType_of_centralizer_card (e k) h5 h1
 
 theorem a10_shape_of_centralizer_card {X : Type} [Group X] (K R U₀ : Subgroup X)
@@ -210,12 +199,12 @@ theorem a10c_card_of_fixed {u : alternatingGroup (Fin 10)} (hu : u ^ 5 = 1) (hu1
   · exfalso
     have hs := Equiv.Perm.sum_cycleType (u : Perm (Fin 10))
     rw [h] at hs
-    have hsupp : (u : Perm (Fin 10)).support = Finset.univ := by
+    have hsupp : (u : Perm (Fin 10)).supportFinset = Finset.univ := by
       apply Finset.eq_univ_of_card
       rw [← hs]
       simp
-    have hmem : p ∈ (u : Perm (Fin 10)).support := hsupp ▸ Finset.mem_univ p
-    exact (Equiv.Perm.mem_support.1 hmem) hp
+    have hmem : p ∈ (u : Perm (Fin 10)).supportFinset := hsupp ▸ Finset.mem_univ p
+    exact (Equiv.Perm.mem_supportFinset_iff.1 hmem) hp
 
 theorem a10c_card_of_noFixed {u : alternatingGroup (Fin 10)} (hu : u ^ 5 = 1) (hu1 : u ≠ 1)
     (hp : ∀ p : Fin 10, (u : Perm (Fin 10)) p ≠ p) :
@@ -224,7 +213,7 @@ theorem a10c_card_of_noFixed {u : alternatingGroup (Fin 10)} (hu : u ^ 5 = 1) (h
   · exfalso
     have hs := Equiv.Perm.sum_cycleType (u : Perm (Fin 10))
     rw [h] at hs
-    have hsupp : (u : Perm (Fin 10)).support = Finset.univ := by
+    have hsupp : (u : Perm (Fin 10)).supportFinset = Finset.univ := by
       ext p
       simp [hp p]
     rw [hsupp] at hs
@@ -319,12 +308,12 @@ theorem a10_centFacts : ∀ (K : Type) [Group K] [Finite K], IsA10Type 5 K → A
     rw [hmem]
     exact (hψ x).symm
   · rintro i (rfl | rfl) a ha ha1
-    · rw [a10c_card_centralizer_equiv ψ a]
+    · rw [card_centralizer_mulEquiv_ex ψ a]
       exact a10c_card_line₁ ((hmem _ a).1 ha) (hne1 a ha1)
-    · rw [a10c_card_centralizer_equiv ψ a]
+    · rw [card_centralizer_mulEquiv_ex ψ a]
       exact a10c_card_line₂ ((hmem _ a).1 ha) (hne1 a ha1)
   · intro s hs h1 h2 _
-    rw [a10c_card_centralizer_equiv ψ s]
+    rw [card_centralizer_mulEquiv_ex ψ s]
     exact a10c_card_diag ((hψ s).1 hs) (fun h => h1 ((hmem _ s).2 h)) (fun h => h2 ((hmem _ s).2 h))
 
 end CFSG.LocalAnalysis.RankThreeTheoremC.Generic41Spor

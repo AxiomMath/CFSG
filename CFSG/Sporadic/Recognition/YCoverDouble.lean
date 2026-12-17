@@ -3,6 +3,8 @@ module
 public import CFSG.Sporadic.Recognition.YCoverLift
 public import CFSG.Monster.Schur.CentralEps
 public import Mathlib.Order.CompletePartialOrder
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
 
 public section
 
@@ -75,7 +77,7 @@ theorem exists_centralKernel_of_card_ker {π : E →* G} (hk : Nat.card π.ker =
   obtain ⟨z, hzK, -, hzall⟩ := CFSG.Monster.Schur.exists_ker_elem π hk
   refine ⟨z, ?_, ?_, by simpa using hzK, hzall⟩
   · exact fun x => Subgroup.mem_center_iff.mp
-      (CFSG.Monster.Schur.mem_center_of_mem_ker π hk hzK) x
+      (mem_center_of_mem_ker π hk hzK) x
   · rw [← sq]; exact CFSG.Monster.Schur.sq_eq_one_of_mem_ker π hk hzK
 
 theorem identities_of_Y (D : FlagData p q r) {F : YGroup p q r}
@@ -90,7 +92,7 @@ theorem identities_of_Y (D : FlagData p q r) {F : YGroup p q r}
   · apply conjIdentity_of_eq D hinv Y
     have e1 : evalWord (yGen p q r) ([D.q₁, D.q₂, D.q₃, D.q₄] ++ (List.replicate 9 D.Fw).flatten) =
         evalWord (yGen p q r) [D.q₁, D.q₂, D.q₃, D.q₄] * F := by
-      rw [evalWord_append, evalWord_replicate_flatten', hFdef]
+      rw [evalWord_append, YGroups.Y443.evalWord_replicate_flatten, hFdef]
     rw [e1] at hid2
     have h3 := congrArg (ρ.comp (quotMk F)) hid2
     have h4 : (ρ.comp (quotMk F)) F = 1 := by simp [quotMk_self]
@@ -130,7 +132,7 @@ theorem nonempty_mulEquiv_quot_of_doubleCover (D : FlagData p q r) {F : YGroup p
     (hk : Nat.card φ.ker = 2) : Nonempty (E ≃* QuotY p q r F) := by
   obtain ⟨z, hz⟩ := exists_centralKernel_of_card_ker hk
   have hcardE : Nat.card (QuotY p q r F) ≤ Nat.card E := by
-    rw [CFSG.Monster.Schur.card_eq_mul_card_ker φ hφ, hk, mul_comm]
+    rw [card_eq_mul_card_ker φ hφ, hk, mul_comm]
     exact hcard
   exact nonempty_mulEquiv_of_cover D hFdef hz hφ hρ hYlt hY h1 (Group.isPerfect_def.1 hperf)
     hcardE

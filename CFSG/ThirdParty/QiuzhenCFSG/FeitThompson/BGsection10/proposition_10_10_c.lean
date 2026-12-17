@@ -26,16 +26,6 @@ section Section10
 
 variable {G : Type*} [Group G] [Finite G] [IsMinCE G]
 
-private theorem CFSG.section10_normalizer_ne_top_of_ne_bot_ne_top_for_10_10
-    {Q : Subgroup G} (hQbot : Q ≠ ⊥) (hQtop : Q ≠ ⊤) :
-    Subgroup.normalizer (Q : Set G) ≠ ⊤ := by
-  intro hnorm_top
-  have hQnormal : Q.Normal := Subgroup.normalizer_eq_top_iff.mp hnorm_top
-  let : IsSimpleGroup G := IsMinCE.simple
-  rcases (haveI := hQnormal; IsSimpleGroup.eq_bot_or_eq_top_of_normal Q) with hbot | htop
-  · exact hQbot hbot
-  · exact hQtop htop
-
 omit [Group G] [Finite G] [IsMinCE G] in
 private theorem CFSG.section10_derivedSubgroup_isPGroup_of_theorem_5_5_a
     {r : ℕ} [Fact r.Prime] (hrodd : r ≠ 2)
@@ -106,7 +96,7 @@ public theorem CFSG.section10_le_centralizer_of_le_derived_normalizer_of_narrow
     have : Group.IsSolvable N :=
       IsMinCE.proper_subgroups_solvable N (lt_top_iff_ne_top.2 hNproper)
     have hNodd : Odd (Nat.card N) :=
-      odd_of_card_dvd IsMinCE.odd_order (Subgroup.card_subgroup_dvd_card N)
+      Odd.of_dvd_nat IsMinCE.odd_order (Subgroup.card_subgroup_dvd_card N)
     have hq_dvd_Q : q.val ∣ Nat.card Q := by
       rcases hQq.card_eq_or_dvd with hcard | hdiv
       · exact False.elim (hQbot ((Subgroup.card_eq_one (H := Q)).mp hcard))
@@ -126,7 +116,7 @@ public theorem CFSG.section10_le_centralizer_of_le_derived_normalizer_of_narrow
     let φ : N →* MulAut QN := MulAut.conjNormal (H := QN)
     let A : Subgroup (MulAut QN) := φ.range
     have hAodd : Odd (Nat.card A) :=
-      odd_of_card_dvd hNodd (Subgroup.card_range_dvd φ)
+      Odd.of_dvd_nat hNodd (Subgroup.card_range_dvd φ)
     have : Group.IsSolvable A :=
       Group.isSolvable_of_surjective (f := φ.rangeRestrict) φ.rangeRestrict_surjective
     have hderAq : IsPGroup q.val (derivedSubgroup A) :=
@@ -237,7 +227,7 @@ public theorem CFSG.proposition_10_10_c
   obtain ⟨P, hAP, hPder⟩ := proposition_10_10_b (G := G) hpq hA hQ hqC
   have hQπ : IsPiSubgroup (G := G) ({q} : Set Nat.Primes) Q := hQ.1.2.1
   have hQq : IsPGroup q.val Q :=
-    section8_isPGroup_of_isPiSubgroup_singleton (G := G) hQπ
+    CFSG.isPGroup_of_isPiSubgroup_singleton (G := G) hQπ
   have hq_dvd_G : q.val ∣ Nat.card G :=
     dvd_trans hqC (Subgroup.card_subgroup_dvd_card (Subgroup.centralizer (A : Set G)))
   have hqodd : q.val ≠ 2 := Odd.ne_two_of_dvd_nat IsMinCE.odd_order hq_dvd_G

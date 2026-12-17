@@ -3,7 +3,9 @@ module
 public import CFSG.HardMathSupport.Dickson.I271.SporGenAux.ElevenGenerate
 public import CFSG.HardMathSupport.Dickson.I271.SporGenAux.CentGenPair
 public import CFSG.HardMathSupport.Timmesfeld.SporadicBalance.MonsterEleven
-public import Certificates.Certificate17420
+import Certificates.Kernel.KDenseP.Norton17420
+import Certificates.Kernel.KDenseP.Norton41508
+public import CFSG.HardMathSupport.Dickson.I271.SporGenAux.ElevenX5Inputs
 
 public section
 
@@ -18,17 +20,12 @@ open CFSG.Monster CFSG.Monster.Generated CFSG.Monster.AxisCount CFSG.YGroups.Y44
   CFSG.HardMathSupport.Timmesfeld.SporadicBalance
   CFSG.HardMathSupport.Timmesfeld.SporadicBalance.MonsterEleven
 
-private theorem gw_eq_of_agreeC_x5
-    {w₁ w₂ : List Native.Gen}
-    (h : agreeC (Native.mkCtx ()) (aV ()) (bV ()) (wV ()) w₁ w₂ = true) : gw w₁ = gw w₂ :=
-  agree_sound (by rwa [agreeC_eq] at h)
-
 theorem x5_y_fact :
     gw gen11W4 * gw gen11W1 = gw gen11W1 ^ 3 * gw gen11W4 := by
-  have h : elevenX5yCheck () = true := Certificates.certificate17420
+  have h : elevenX5yCheck () = true := CertificateChecks.KernelKDenseP.Norton17420.c17420
   unfold elevenX5yCheck at h
-  have := gw_eq_of_agreeC_x5 h
-  simp only [gw_append, gw_powL'] at this
+  have := MON11_13.gw_eq_of_agreeC h
+  simp only [gw_append, MON11_13.gw_powL] at this
   exact this
 
 theorem centGen_Gmat_eleven
@@ -41,7 +38,7 @@ theorem centGen_Gmat_eleven
   obtain ⟨hx, hy, hxy, hx1, hA, hB, hC, hT⟩ := eleven_gw_facts
   have hy3 := eleven_data_facts.1
   have hrot := CFSG.LocalAnalysis.RankThreeTheoremC.KFactProofs.Stroth.WeakClosure.eleven_rot_fact
-    Certificates.certificate41508
+    CertificateChecks.KernelKDenseP.Norton41508.c41508
   have hy5 := x5_y_fact
   have hc : Commute (gw gen11W0) (gw gen11W1) := hxy
   have h3x : gw gen11W2 * gw gen11W0 * (gw gen11W2)⁻¹ = gw gen11W0 ^ 6 * gw gen11W1 ^ 3 := by

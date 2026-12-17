@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.WeakClosure81.NineTwoE
 public import CFSG.CharacterTheory.Burnside
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -26,31 +27,6 @@ structure Nine3Seed (V T A K S X : Subgroup G) (p : ℕ) : Prop where
   mem : X ∈ calP V
   comm : ¬ X ≤ E1.tauOf K K A
 
-omit [Finite G] in
-private theorem nine3_card_mul {S X K : Subgroup G} {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2)
-    (hS : IsPGroup 2 S) (hX : IsPGroup p X) (hSK : S ≤ K) (hXK : X ≤ K)
-    (hKSX : (K : Set G) = (S : Set G) * (X : Set G)) :
-    Nat.card ↥K = Nat.card ↥S * Nat.card ↥X := by
-  have : Fact p.Prime := ⟨hp⟩
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have hS' : IsPGroup 2 (S.subgroupOf K) := hS.comap_subtype
-  have hX' : IsPGroup p (X.subgroupOf K) := hX.comap_subtype
-  have hdisj' : Disjoint (S.subgroupOf K) (X.subgroupOf K) :=
-    IsPGroup.disjoint_of_ne 2 p (Ne.symm hp2) _ _ hS' hX'
-  have hSX' : (S.subgroupOf K : Set ↥K) * (X.subgroupOf K : Set ↥K) = Set.univ := by
-    ext q
-    simp only [Set.mem_mul, Set.mem_univ, iff_true]
-    have hq : (q : G) ∈ (S : Set G) * (X : Set G) := by
-      rw [← hKSX]
-      exact q.2
-    obtain ⟨s, hs, x, hx, hsx⟩ := hq
-    exact ⟨⟨s, hSK hs⟩, hs, ⟨x, hXK hx⟩, hx, Subtype.ext hsx⟩
-  have h1 : Nat.card ↥(S.subgroupOf K) * Nat.card ↥(X.subgroupOf K) = Nat.card ↥K :=
-    (Subgroup.isComplement'_of_disjoint_and_mul_eq_univ hdisj' hSX').card_mul_card
-  rw [Nat.card_congr (Subgroup.subgroupOfEquivOfLe hSK).toEquiv,
-    Nat.card_congr (Subgroup.subgroupOfEquivOfLe hXK).toEquiv] at h1
-  exact h1.symm
-
 theorem nine3_extract (h9 : Hyp9 V T) (hA : IsGConj V A) (hAT : A ≤ T)
     (hsyl : IsSylowIn 2 (T ⊓ centralizer (A : Set G))
       (normalizer (V : Set G) ⊓ centralizer (A : Set G)))
@@ -68,7 +44,7 @@ theorem nine3_extract (h9 : Hyp9 V T) (hA : IsGConj V A) (hAT : A ≤ T)
     rw [← SetLike.mem_coe, hKX]
     exact ⟨1, (T ⊓ K).one_mem, x, hx, one_mul x⟩
   have hKcard : Nat.card ↥K = Nat.card ↥(T ⊓ K) * Nat.card ↥X :=
-    nine3_card_mul hp' hp'2 hS.isPGroup hXp' hSK hXK hKX
+    nineThree_card_mul hp' hp'2 hS.isPGroup hXp' hSK hXK hKX
   obtain ⟨a, ha⟩ := hXp'.exists_card_eq
   obtain ⟨b, hb⟩ := hS.isPGroup.exists_card_eq
   have hcard : Nat.card ↥K = 2 ^ b * p' ^ a := by rw [hKcard, ha, hb]
@@ -141,7 +117,7 @@ theorem nine3_extract (h9 : Hyp9 V T) (hA : IsGConj V A) (hAT : A ≤ T)
       oTwoPTwo := hoTwo
       sylowTwo := hS
       sylowP := hXsyl }
-  have hVp : IsPGroup 2 V := B2F.isPGroup_of_isElemAbelian h9.hyp7.1
+  have hVp : IsPGroup 2 V := G92.isPGroup_two_of_elem h9.hyp7.1
   have hVnorm : (V.subgroupOf (normalizer (V : Set G))).Normal :=
     (Subgroup.normal_subgroupOf_iff_le_normalizer Subgroup.le_normalizer).2 le_rfl
   have hVT : V ≤ T := h9.sylow.le_of_normal Subgroup.le_normalizer hVnorm hVp
@@ -177,7 +153,7 @@ theorem nine3_extract (h9 : Hyp9 V T) (hA : IsGConj V A) (hAT : A ≤ T)
     rintro _ ⟨x', hx', rfl⟩ _ ⟨a', ha', rfl⟩
     have hx := hXτ hx'
     have h1 : ⁅(x' : G), (a' : G)⁆ ∈ pCoreOf 2 K := (E1.mem_tauOf.mp hx).2.2 _ ha'
-    have h2 : ⁅x', a'⁆ ∈ CFSG.pCore 2 ↥K := (CFSG.mem_openPCoreOf_iff _).mp h1
+    have h2 : ⁅x', a'⁆ ∈ CFSG.pCore 2 ↥K := (RankThree.PartTwo.Sec17.PropU.pu_mem_pCoreOf_iff _).mp h1
     have h3 : (QuotientGroup.mk' (CFSG.pCore 2 ↥K)) ⁅x', a'⁆ = 1 :=
       (QuotientGroup.eq_one_iff _).mpr h2
     rw [map_commutatorElement] at h3

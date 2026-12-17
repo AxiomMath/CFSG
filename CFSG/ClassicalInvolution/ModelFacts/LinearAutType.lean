@@ -1,6 +1,7 @@
 module
 
 public import CFSG.ClassicalInvolution.ModelFacts.LinearAutBlock
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
 
 public section
 
@@ -22,7 +23,7 @@ variable {F : Type} [Field F] {n : ℕ}
 theorem transvection_ne_one {i j : Fin n} (hij : i ≠ j) {s : F} (hs : s ≠ 0) :
     (transvection hij s : SL(n, F)) ≠ 1 := fun h => hs (by
   have := congrArg (fun g : SL(n, F) => (g : Matrix (Fin n) (Fin n) F) i j) h
-  simpa [transvection_apply_self, Matrix.one_apply_ne hij] using this)
+  simpa [tv_apply_ne, Matrix.one_apply_ne hij] using this)
 
 theorem coe_transvection_mul_apply {i j : Fin n} (hij : i ≠ j) (b c : F) :
     ((transvection hij.symm c * transvection hij b : SL(n, F)) : Matrix (Fin n) (Fin n) F) j j =
@@ -140,7 +141,7 @@ theorem not_isU_and_isL {α : SL(n, F) →* SL(n, F)} (hα : Function.Injective 
   obtain ⟨c, hc⟩ := hL 1
   have h1 := congrArg (fun g : SL(n, F) => (g : Matrix (Fin n) (Fin n) F) i j) (hb.symm.trans hc)
   have hb0 : b = 0 := by
-    simpa [transvection_apply_self, coe_transvection_eq hij.symm, Matrix.single_apply,
+    simpa [tv_apply_ne, coe_transvection_eq hij.symm, Matrix.single_apply,
       Matrix.one_apply_ne hij, hij, hij.symm] using h1
   subst hb0
   rw [Matrix.SpecialLinearGroup.transvection_coeff_zero] at hb

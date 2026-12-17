@@ -1,6 +1,7 @@
 module
 
 public import CFSG.HardMathSupport.Solomon.Coordinator.ChevQ.E6ThreeTwNotAll24CentreHom
+import CFSG.Shared.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -41,7 +42,7 @@ theorem pinned_commutator_mem {G V U : Type*} [Group G] [Group V] [Group U] (Fs 
     (Subgroup.mem_center_iff.1 hw y).symm
   have hfixc : T ⁅X, X'⁆ = ⁅X, X'⁆ := by
     rw [map_commutatorElement, hX, hX']
-    exact CycFamily.commutatorElement_central_mul (hcomm c hc X) (hcomm c hc X')
+    exact commutatorElement_central_mul (hcomm c hc X) (hcomm c hc X')
       (hcomm c hc c') (hcomm c' hc' X) (hcomm c' hc' X')
   obtain ⟨u₀, hu₀⟩ := hrange _ hfixc
   refine ⟨u₀, ?_⟩
@@ -49,15 +50,6 @@ theorem pinned_commutator_mem {G V U : Type*} [Group G] [Group V] [Group U] (Fs 
   simp only [commutatorElement_def, map_mul, map_inv]
   group
 
-
-theorem pinned_center_of_inj {U V : Type*} [Group U] [Group V] (ι : U →* V)
-    (hinj : Function.Injective ι) {u : U} (h : ι u ∈ Subgroup.center V) :
-    u ∈ Subgroup.center U := by
-  rw [Subgroup.mem_center_iff]
-  intro u'
-  apply hinj
-  rw [map_mul, map_mul]
-  exact Subgroup.mem_center_iff.1 h (ι u')
 
 section Frame
 

@@ -4,6 +4,7 @@ public import CFSG.LieType.Steinberg.Adjoint.Datum
 public import Certificates.Certificate113
 public import Certificates.Certificate114
 public import Certificates.Certificate117
+import CFSG.Mathlib.Algebra.Group.Monoid
 
 public noncomputable section
 
@@ -36,19 +37,6 @@ theorem mem_expPairs_iff (hτ : NoG2 τ) {Φ : CFSG.LieType.Steinberg.RootSystem
   · rintro ⟨hp, h3⟩
     simp only [pairs₀, List.mem_cons, List.not_mem_nil, or_false] at hp
     rcases hp with rfl | rfl | rfl <;> exact ⟨by norm_num, by norm_num, h3⟩
-
-theorem prod_map_filter_of_eq_one {X G : Type*} [Monoid G] (L : List X) (q : X → Bool)
-    (f : X → G) (h : ∀ x ∈ L, q x = false → f x = 1) :
-    ((L.filter q).map f).prod = (L.map f).prod := by
-  induction L with
-  | nil => rfl
-  | cons a L ih =>
-    have ih' := ih fun x hx => h x (List.mem_cons_of_mem a hx)
-    by_cases ha : q a = true
-    · rw [List.filter_cons_of_pos ha, List.map_cons, List.map_cons, List.prod_cons,
-        List.prod_cons, ih']
-    · rw [List.filter_cons_of_neg ha, List.map_cons, List.prod_cons,
-        h a (by simp) (by simpa using ha), one_mul, ih']
 
 theorem prod_map_commOrder_list (hτ : NoG2 τ) {Φ : CFSG.LieType.Steinberg.RootSystem (Fin τ.rank)}
     (hΦ : Φ.roots = {γ | IsRoot τ γ}) (O : CommOrder Φ) {α β : Fin τ.rank → ℤ}

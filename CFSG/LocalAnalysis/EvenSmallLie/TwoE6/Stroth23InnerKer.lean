@@ -9,19 +9,18 @@ public import Certificates.Certificate16003
 public import Certificates.Certificate16010
 public import Certificates.Certificate16023
 public import Certificates.Certificate16042
-public import Certificates.Certificate3029
 public import Certificates.Certificate3030
 public import Certificates.Certificate3031
-public import Certificates.Certificate3033
 public import Certificates.Certificate3034
 public import Certificates.Certificate3035
 public import Certificates.Certificate3036
-public import Certificates.Certificate3065
-public import Certificates.Certificate3066
-public import Certificates.Certificate3067
 public import Certificates.Certificate3032
-public import Certificates.Certificate3068
 public import Certificates.Certificate3069
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Center_3
 
 public section
 
@@ -114,7 +113,7 @@ theorem commute_iff (hρ : IsCompatLocal cv0 ρ iv) (y : vStab cv0)
 
 theorem eq_one_or_eq_cV0 (hρ : IsCompatLocal cv0 ρ iv) {y : vStab cv0} (hy : ρ y = 1) :
     y = 1 ∨ y = cV0 :=
-  CFSG.Monster.B.CTIB.eq_one_or_eq_of_mem_zpowers (orderOf_cStab cv0)
+  ProperTwoGeneratedCore.involution_zpowers_elements (orderOf_cStab cv0)
     (ker_eq_zpowers_cStab hρ.2.1 ▸ MonoidHom.mem_ker.2 hy)
 
 theorem mem_commutator_iff (hρ : IsCompatLocal cv0 ρ iv) (y : vStab cv0) :
@@ -215,7 +214,7 @@ theorem mem_HS_of_centralizes_zero {k : Shat} (hk : k ∈ triKer 0)
     (hc : ∀ x ∈ triKer 0, x ∈ HS → Commute k x) : k ∈ HS := by
   by_contra hkH
   have hz : k ∈ (center (triKer 0)).map (triKer 0).subtype := by
-    refine mem_map_center_iff.2 ⟨hk, fun x hx => ?_⟩
+    refine Quasithin.SteinbergBQ.mem_map_center_subtype.2 ⟨hk, fun x hx => ?_⟩
     by_cases hxH : x ∈ HS
     · exact (hc x hx hxH).eq.symm
     · have h1 : k⁻¹ * x ∈ HS := mul_mem_HS_of_not_mem (inv_mem hk.1.1) hx.1.1

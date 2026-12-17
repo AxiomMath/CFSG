@@ -99,7 +99,7 @@ theorem TData.normal {g : G} (hg : g ∈ N0 θ hn z) {x : G} (hx : x ∈ T) :
   have h1 : g * x * g⁻¹ = (p * (o * (t * o⁻¹ * t⁻¹)) * p⁻¹) * (p * t * p⁻¹) := by
     rw [htdef, hh]; group
   rw [h1]
-  exact mul_mem (mem_sup_right (hOle (hS.O_norm p hpN _ ho'))) (mem_sup_left (hT.conj_P p hp t hhx))
+  exact mul_mem (Subgroup.mem_sup_right (hOle (hS.O_norm p hpN _ ho'))) (Subgroup.mem_sup_left (hT.conj_P p hp t hhx))
 
 omit hF hS in
 theorem TData.gen {g : G} (hg : g ∈ N0 θ hn z) :
@@ -116,7 +116,7 @@ theorem TData.gen {g : G} (hg : g ∈ N0 θ hn z) :
       _ = z * (t⁻¹ * g) := by group
   have : g = t * (t⁻¹ * g) := by group
   rw [this]
-  exact mul_mem (mem_sup_left (mem_sup_left ht)) (mem_sup_right hc)
+  exact mul_mem (Subgroup.mem_sup_left (Subgroup.mem_sup_left ht)) (Subgroup.mem_sup_right hc)
 
 theorem TData.n0Data : N0Data θ hn z T where
   le := fun _ hx => P_le_N0 hn hS (hT.le_P hx)

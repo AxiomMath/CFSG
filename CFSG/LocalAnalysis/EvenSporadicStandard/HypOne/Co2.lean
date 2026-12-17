@@ -4,11 +4,12 @@ public import CFSG.LocalAnalysis.EvenSporadicStandard.HypOne.Rows
 public import CFSG.Sporadic.Co2Schreier.OddCore
 public import CFSG.Sporadic.Co2Schreier.FullAut
 public import CFSG.Sporadic.SmallOddCore.TableFacts
-public import Certificates.Certificate24444
-public import Certificates.Certificate24445
 public import Certificates.Certificate24446
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HypOne.Models
 public import CFSG.Sporadic.SmallOddCore.CentSpec
+import CFSG.Mathlib.Algebra.Group.End
+import Certificates.Kernel.Sporadic.Co2.HypGlue
+import CFSG.Mathlib.GroupTheory.GroupAction.Iwasawa
 
 public section
 
@@ -18,10 +19,10 @@ open CFSG.Blueprint CFSG.Blueprint.NativeSporadic Subgroup
 open CFSG.LocalAnalysis.ComponentInitial.Finkelstein1977
 open CFSG.ComponentClassification.M12Cover CFSG.Sporadic.Schreier
 open CFSG.Sporadic.Th CFSG.Sporadic.Th.Native
-open CFSG.Sporadic.SmallOddCore (commTT_iff rep_tp rep_arrayMap_ofNat co2Rep_natArr_iff)
+open CFSG.Sporadic.SmallOddCore (commTT_iff rep_tp co2Rep_natArr_iff)
 open CFSG.Sporadic.Co2Cert (co2P co2PermEquiv co2Q_chainArrays co2Chain_check
   co2Q_originalSubgroup)
-open CFSG.Sporadic.Co2Schreier (locZ locT locU zP tP uP rep_z rep_t rep_u locC_eq_centralizer
+open CFSG.Sporadic.Co2Schreier (locZ locT locU zP tP uP rep_z rep_u locC_eq_centralizer
   locD_eq_centralizer card_locC card_locD card_locH3 invol_cases
   CTUC_Co2_all_involution_centralizers_odd_core_free)
 
@@ -51,27 +52,15 @@ theorem involution_cover :
   · obtain ⟨c, hc, e⟩ := key uP h
     exact ⟨locU, by simp, c, hc, e⟩
 
-theorem fourClassesLarge_z :
-    FourClassesLarge ↥(centralizerIn co2P locZ) :=
-  Certificates.certificate24444
-
-theorem fourClassesLarge_t :
-    FourClassesLarge ↥(centralizerIn co2P locT) :=
-  Certificates.certificate24445
-
-theorem fourClassesLarge_u :
-    FourClassesLarge ↥(centralizerIn co2P locU) :=
-  Certificates.certificate24446.1
-
 theorem fourClassesLarge_centralizerIn :
     ∀ v ∈ co2P, orderOf v = 2 → FourClassesLarge (centralizerIn co2P v) := by
   refine fourClassesLarge_centralizerIn_of_reps co2P [locZ, locT, locU] involution_cover ?_
   intro r hr
   simp only [List.mem_cons, List.not_mem_nil, or_false] at hr
   rcases hr with rfl | rfl | rfl
-  · exact fourClassesLarge_z
-  · exact fourClassesLarge_t
-  · exact fourClassesLarge_u
+  · exact CertificateChecks.KernelSpor.Co2HG.fourClassesLarge_z
+  · exact CertificateChecks.KernelSpor.Co2HG.fourClassesLarge_t
+  · exact CertificateChecks.KernelSpor.Co2HG.fourClassesLarge_u
 
 theorem oddCore_centralizerIn :
     ∀ v ∈ co2P, orderOf v = 2 → CFSG.oddCore ↥(centralizerIn co2P v) = ⊥ := by
@@ -86,7 +75,7 @@ theorem oddCore_centralizerIn :
 theorem center_native :
     Subgroup.center NativeSporadic.Co2 = ⊥ := by
   obtain ⟨hf, -, hs⟩ := CFSG.Sporadic.Co2.fam_co2_simplicity
-  exact center_eq_bot_of_isSimpleGroup (by rw [CFSG.Sporadic.Co2.card_Co2]; norm_num)
+  exact ComponentClassification.StandardRecognition.center_eq_bot_of_not_prime (by rw [CFSG.Sporadic.Co2.card_Co2]; norm_num)
 
 theorem allInner_native :
     ∀ α : MulAut NativeSporadic.Co2, ∃ g : NativeSporadic.Co2, α = MulAut.conj g :=

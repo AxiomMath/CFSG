@@ -3,6 +3,7 @@ module
 public import Certificates.Data.Kernel.Tower.Out
 public import CFSG.Certificates.Kernel.Tower.ChiSound
 public import CFSG.Certificates.Kernel.Tower.L1Sound
+import CFSG.Mathlib.GroupTheory.GroupAction.CardCommute
 
 public section
 
@@ -122,7 +123,7 @@ theorem outB_parts (h : outB mul2 bc G U S HD LB IL HL = true) :
       oMaskAll HD IL (l16 HD 4) = S ∧ (∀ l < l16 HD 4, oLab mul2 G HD LB IL l = true) ∧
       ∀ m < 3, l16 HD (5 + m) < l16 HD 4 →
         oRep mul2 bc S (l16 IL (oSt HD (l16 HD (5 + m)))) (HL m) = true := by
-  simp only [outB, Bool.and_eq_true, allB_eq_true] at h
+  simp only [outB, Bool.and_eq_true, allB_true_iff] at h
   obtain ⟨⟨⟨h1, h2⟩, h3⟩, h4⟩ := h
   refine ⟨fun i hi => ⟨Nat.le_of_ble_eq_true (h1 i hi).1, Nat.eq_of_beq_eq_true (h1 i hi).2⟩,
     Nat.eq_of_beq_eq_true h2, h3, fun m hm hlt => ?_⟩
@@ -134,7 +135,7 @@ theorem outB_parts (h : outB mul2 bc G U S HD LB IL HL = true) :
 theorem oLab_parts {l : Nat} (h : oLab mul2 G HD LB IL l = true) :
     oLen HD l ≤ 128 ∧ (oLen HD l = 128 → ∃ m < 3, l16 HD (5 + m) = l) ∧
       ∀ q < oLen HD l, oEnt mul2 G HD LB l (l16 IL (oSt HD l + q)) = true := by
-  simp only [oLab, Bool.and_eq_true, allB_eq_true, Bool.or_eq_true] at h
+  simp only [oLab, Bool.and_eq_true, allB_true_iff, Bool.or_eq_true] at h
   obtain ⟨⟨h1, h2⟩, h3⟩ := h
   refine ⟨Nat.le_of_ble_eq_true h1, fun he => ?_, h3⟩
   rcases h2 with h2 | h2
@@ -145,7 +146,7 @@ theorem oLab_parts {l : Nat} (h : oLab mul2 G HD LB IL l = true) :
 
 theorem oEnt_parts {l c : Nat} (h : oEnt mul2 G HD LB l c = true) :
     c < 16384 ∧ l8 LB c = l ∧ ∀ i < 4, l8 LB (oConj mul2 G HD c i) = l := by
-  simp only [oEnt, Bool.and_eq_true, allB_eq_true] at h
+  simp only [oEnt, Bool.and_eq_true, allB_true_iff] at h
   exact ⟨Nat.le_of_ble_eq_true h.1.1, Nat.eq_of_beq_eq_true h.1.2,
     fun i hi => Nat.eq_of_beq_eq_true (h.2 i hi)⟩
 
@@ -195,24 +196,6 @@ theorem card_ext (M : IsModel (⊤ : Subgroup Y) 16384 mul2 dec) (D' : ExtData Y
   refine ⟨Finite.of_equiv _ e.symm, ?_⟩
   rw [Nat.card_congr e, Nat.card_prod, hY, Nat.card_eq_fintype_card, Fintype.card_bool]
 
-theorem card_cent_mul {X : Type*} [Group X] [Finite X] (x : X) :
-    Nat.card (MulAction.orbit (ConjAct X) x) * Nat.card (centralizer {x} : Subgroup X) =
-      Nat.card X := by
-  have e : MulAction.stabilizer (ConjAct X) x ≃ (centralizer {x} : Subgroup X) :=
-    { toFun := fun c => ⟨ConjAct.ofConjAct c.1, by
-        have h := MulAction.mem_stabilizer_iff.1 c.2
-        rw [ConjAct.smul_def] at h
-        rw [mem_centralizer_singleton_iff]
-        rw [mul_inv_eq_iff_eq_mul] at h
-        exact h⟩,
-      invFun := fun c => ⟨ConjAct.toConjAct c.1, by
-        rw [MulAction.mem_stabilizer_iff, ConjAct.smul_def, ConjAct.ofConjAct_toConjAct,
-          mul_inv_eq_iff_eq_mul]
-        exact mem_centralizer_singleton_iff.1 c.2⟩,
-      left_inv := fun _ => rfl, right_inv := fun _ => rfl }
-  rw [← Nat.card_congr e, Nat.card_coe_set_eq, ← MulAction.index_stabilizer, mul_comm,
-    Subgroup.card_mul_index, Nat.card_congr ConjAct.ofConjAct.toEquiv]
-
 theorem sq_ext_false (D' : ExtData Y) (h : Y) :
     (⟨h, false⟩ : CycExt D') ^ 2 = 1 ↔ h * h = 1 := by
   rw [pow_two, CycExt.mk_mul_mk, CycExt.one_def]
@@ -225,7 +208,7 @@ theorem oRep_sound (M : IsModel (⊤ : Subgroup Y) 16384 mul2 dec) (D' : ExtData
     ¬ PInv (centralizer {(⟨dec r, true⟩ : CycExt D')} : Subgroup (CycExt D')) := by
   classical
   obtain ⟨hfin, hcard⟩ := card_ext M D'
-  simp only [oRep, Bool.and_eq_true, allB_eq_true, Bool.not_eq_true'] at hR
+  simp only [oRep, Bool.and_eq_true, allB_true_iff, Bool.not_eq_true'] at hR
   obtain ⟨⟨hH, hinc⟩, hn⟩ := hR
   have hlt : ∀ q < 128, l16 H q < 16384 := fun q hq => Nat.le_of_ble_eq_true (hH q hq).1.1
   have hcm : ∀ q < 128, dec (l16 H q) * dec r = dec r * D'.α (dec (l16 H q)) := by
@@ -490,7 +473,7 @@ theorem outB_sound (M : IsModel (⊤ : Subgroup Y) 16384 mul2 dec) (D' : ExtData
         group
       rw [e, hb]
       exact hcl _ _ x hxE
-  have hO := card_cent_mul x
+  have hO := CFSG.card_cent_mul x
   rw [hPC.1, hcard] at hO
   have hO128 : Nat.card (MulAction.orbit (ConjAct (CycExt D')) x) = 128 := by
     have h256 : (2 : Nat) ^ 8 = 256 := by norm_num

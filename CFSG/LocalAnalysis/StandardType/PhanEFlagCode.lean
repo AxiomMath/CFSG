@@ -79,22 +79,22 @@ omit [Finite K] [CharP K 2] in
 theorem PhanCode.R0_nonempty (code : PhanCode) : (code.R0 K).Nonempty := by
   induction code with
   | a1far => exact ⟨stdFlag K 2, stdFlag_mem_refSet q2cFCo_isCut_012⟩
-  | a1moved => exact ⟨stdFlag K 2, stdFlag_mem_refSet q2cFCo_isCut_02⟩
+  | a1moved => exact ⟨stdFlag K 2, stdFlag_mem_refSet Res.pls2a_isCut_02⟩
   | a2chamber => exact ⟨stdFlag K 3, stdFlag_mem_refSet q2cFCo_isCut_0123⟩
-  | a2panel => exact ⟨stdFlag K 3, stdFlag_mem_refSet q2cFCo_isCut_013⟩
+  | a2panel => exact ⟨stdFlag K 3, stdFlag_mem_refSet CFSG.ClassicalInvolution.Phan.PhanE.Flag.q2cFA2_isCut_013⟩
   | a2coll => exact ⟨stdFlag K 3, stdFlag_mem_refSet q2cFCo_isCut_03⟩
   | a2pol => exact ⟨stdFlag K 3, stdFlag_mem_refSet q2cFCo_isCut_03⟩
   | a3_1111 => exact ⟨stdFlag K 4, stdFlag_mem_refSet q2cFCo_isCut_01234⟩
   | a3_211 => exact ⟨stdFlag K 4, stdFlag_mem_refSet q2cFCo_isCut_0234⟩
   | a3_121 => exact ⟨stdFlag K 4, stdFlag_mem_refSet q2cFCo_isCut_0134⟩
-  | a3_22p => exact ⟨stdFlag K 4, stdFlag_mem_refSet q2cFCo_isCut_024⟩
-  | a3_22x => exact ⟨stdFlag K 4, stdFlag_mem_refSet q2cFCo_isCut_024⟩
+  | a3_22p => exact ⟨stdFlag K 4, stdFlag_mem_refSet CFSG.ClassicalInvolution.Phan.PhanE.Flag.isCut_22⟩
+  | a3_22x => exact ⟨stdFlag K 4, stdFlag_mem_refSet CFSG.ClassicalInvolution.Phan.PhanE.Flag.isCut_22⟩
   | a3_13c => exact ⟨stdFlag K 4, stdFlag_mem_refSet q2cFCo_isCut_014⟩
   | a3_13p => exact ⟨stdFlag K 4, stdFlag_mem_refSet q2cFCo_isCut_014⟩
   | a3_4c => exact ⟨stdFlag K 4, stdFlag_mem_refSet q2cFCo_isCut_04⟩
   | a3_4p => exact ⟨stdFlag K 4, stdFlag_mem_refSet q2cFCo_isCut_04⟩
   | exchA1A1 => exact ⟨(stdFlag K 2, stdFlag K 2), Set.mem_univ _⟩
-  | exchA2A1 => exact ⟨(stdFlag K 3, stdFlag K 2), stdFlag_mem_refSet q2cFCo_isCut_013⟩
+  | exchA2A1 => exact ⟨(stdFlag K 3, stdFlag K 2), stdFlag_mem_refSet CFSG.ClassicalInvolution.Phan.PhanE.Flag.q2cFA2_isCut_013⟩
   | prod c c' ihc ihc' =>
       obtain ⟨x, hx⟩ := ihc
       obtain ⟨y, hy⟩ := ihc'
@@ -108,11 +108,11 @@ theorem PhanCode.exists_diam_psi (hK : Nat.card K = (2 ^ f) ^ 2) (hq : 4 ≤ 2 ^
   | a1far =>
       exact q2cFCo_exists_diam_psi_block hK hq 1 (by norm_num) [0, 1, 2] q2cFCo_isCut_012 []
   | a1moved =>
-      exact q2cFCo_exists_diam_psi_block hK hq 1 (by norm_num) [0, 2] q2cFCo_isCut_02 [false]
+      exact q2cFCo_exists_diam_psi_block hK hq 1 (by norm_num) [0, 2] Res.pls2a_isCut_02 [false]
   | a2chamber =>
       exact q2cFCo_exists_diam_psi_block hK hq 2 (by norm_num) [0, 1, 2, 3] q2cFCo_isCut_0123 []
   | a2panel =>
-      exact q2cFCo_exists_diam_psi_block hK hq 2 (by norm_num) [0, 1, 3] q2cFCo_isCut_013 []
+      exact q2cFCo_exists_diam_psi_block hK hq 2 (by norm_num) [0, 1, 3] CFSG.ClassicalInvolution.Phan.PhanE.Flag.q2cFA2_isCut_013 []
   | a2coll =>
       exact q2cFCo_exists_diam_psi_block hK hq 2 (by norm_num) [0, 3] q2cFCo_isCut_03 [false]
   | a2pol =>
@@ -125,7 +125,7 @@ theorem PhanCode.exists_diam_psi (hK : Nat.card K = (2 ^ f) ^ 2) (hq : 4 ≤ 2 ^
   | a3_121 =>
       exact q2cFCo_exists_diam_psi_block hK hq 3 (by norm_num) [0, 1, 3, 4] q2cFCo_isCut_0134 []
   | a3_22p =>
-      exact q2cFCo_exists_diam_psi_block hK hq 3 (by norm_num) [0, 2, 4] q2cFCo_isCut_024 []
+      exact q2cFCo_exists_diam_psi_block hK hq 3 (by norm_num) [0, 2, 4] CFSG.ClassicalInvolution.Phan.PhanE.Flag.isCut_22 []
   | a3_22x =>
       obtain ⟨x, hx, hxlong⟩ := exists_opp_flagPsiX (K := K) (f := f) hK
       refine ⟨x, hx, fun y hy z hz => ?_⟩
@@ -133,7 +133,7 @@ theorem PhanCode.exists_diam_psi (hK : Nat.card K = (2 ^ f) ^ 2) (hq : 4 ≤ 2 ^
           = (symCox 3).length (flagδ 3 y z) := (length_flagδ_eq_cdist 3 y z).symm
         _ ≤ (symCox 3).length (longest (symCox 3) (cutTypes 3 [0, 2, 4])) :=
             (isLongest_longest (cutTypes 3 [0, 2, 4])).2 _
-              (flagδ_mem_parabolic_of_mem_refSet q2cFCo_isCut_024 hy hz)
+              (flagδ_mem_parabolic_of_mem_refSet CFSG.ClassicalInvolution.Phan.PhanE.Flag.isCut_22 hy hz)
         _ = cdist (flagSys K 3) x (flagPsiX hK x) := by
             rw [← hxlong, length_flagδ_eq_cdist]
   | a3_13c =>
@@ -166,16 +166,16 @@ theorem PhanCode.exists_diam_psi (hK : Nat.card K = (2 ^ f) ^ 2) (hq : 4 ≤ 2 ^
         have h1 : cdist (flagSys K 1) (stdFlag K 2, F).1
             (psiA1A1 hK (stdFlag K 2, F)).1 = 1 := by
           show cdist (flagSys K 1) (stdFlag K 2) (flagSg hK F) = 1
-          refine q2cFCo_cdist_eq_one_of_adj ?_ (q2cFCo_adj_flagSys_one _ _ 0)
+          refine q2cFCo_cdist_eq_one_of_adj ?_ (q2cFPr_flagSys_one_adj _ _ 0)
           intro h
           have h' := congrArg (flagSg hK) h
-          rw [q2cFCo_flagSg_stdFlag hK 2, flagSg_flagSg hK F] at h'
+          rw [Res.flagSg_stdFlag hK 2, flagSg_flagSg hK F] at h'
           exact hFne h'.symm
         have h2 : cdist (flagSys K 1) (stdFlag K 2, F).2
             (psiA1A1 hK (stdFlag K 2, F)).2 = 1 := by
           show cdist (flagSys K 1) F (flagSg hK (stdFlag K 2)) = 1
-          refine q2cFCo_cdist_eq_one_of_adj ?_ (q2cFCo_adj_flagSys_one _ _ 0)
-          rw [q2cFCo_flagSg_stdFlag hK 2]
+          refine q2cFCo_cdist_eq_one_of_adj ?_ (q2cFPr_flagSys_one_adj _ _ 0)
+          rw [Res.flagSg_stdFlag hK 2]
           exact hFne
         rw [h1, h2]
       exact le_trans hbound (le_of_eq hxval.symm)
@@ -192,14 +192,14 @@ theorem PhanCode.exists_diam_psi (hK : Nat.card K = (2 ^ f) ^ 2) (hq : 4 ≤ 2 ^
         rw [h1', finrank_bot] at h2
         omega
       have hxmem : (stdFlag K 3) ∈ refSet K 3 [0, 1, 3] :=
-        stdFlag_mem_refSet q2cFCo_isCut_013
+        stdFlag_mem_refSet CFSG.ClassicalInvolution.Phan.PhanE.Flag.q2cFA2_isCut_013
       refine ⟨(stdFlag K 3, F), hxmem, fun y hy z hz => ?_⟩
       have hbound : cdist ((flagSys K 2).prod (flagSys K 1)) y z ≤ 2 := by
         have h := cdist_prod (flagSys_connected K 2) (flagSys_connected K 1) y z
         have h1 : cdist (flagSys K 2) y.1 z.1 ≤ 1 :=
           q2cFCo_cdist_le_one_of_adj (q2cFCo_adj_refSet_013 y.1 z.1 hy hz)
         have h2 : cdist (flagSys K 1) y.2 z.2 ≤ 1 :=
-          q2cFCo_cdist_le_one_of_adj (q2cFCo_adj_flagSys_one y.2 z.2 0)
+          q2cFCo_cdist_le_one_of_adj (q2cFPr_flagSys_one_adj y.2 z.2 0)
         have hb : cdist (flagSys K 2) y.1 z.1 + cdist (flagSys K 1) y.2 z.2 ≤ 2 := by omega
         exact le_trans (le_of_eq h) hb
       have hxval : cdist ((flagSys K 2).prod (flagSys K 1)) (stdFlag K 3, F)
@@ -235,7 +235,7 @@ theorem PhanCode.exists_diam_psi (hK : Nat.card K = (2 ^ f) ^ 2) (hq : 4 ≤ 2 ^
         have h2 : cdist (flagSys K 1) (stdFlag K 3, F).2
             (psiA2A1 hK (stdFlag K 3, F)).2 = 1 := by
           show cdist (flagSys K 1) F (psiA2A1 hK (stdFlag K 3, F)).2 = 1
-          refine q2cFCo_cdist_eq_one_of_adj ?_ (q2cFCo_adj_flagSys_one _ _ 0)
+          refine q2cFCo_cdist_eq_one_of_adj ?_ (q2cFPr_flagSys_one_adj _ _ 0)
           intro heq
           apply hFne
           rw [heq, hz2]
@@ -259,13 +259,13 @@ theorem PhanCode.intrSet_eq (hK : Nat.card K = (2 ^ f) ^ 2) (hq : 4 ≤ 2 ^ f) (
       exact q2cFCo_intrSet_block hK hq 1 (by norm_num) [0, 1, 2] q2cFCo_isCut_012 [] 1
         (by norm_num)
   | a1moved =>
-      exact q2cFCo_intrSet_block hK hq 1 (by norm_num) [0, 2] q2cFCo_isCut_02 [false] 1
+      exact q2cFCo_intrSet_block hK hq 1 (by norm_num) [0, 2] Res.pls2a_isCut_02 [false] 1
         (by norm_num)
   | a2chamber =>
       exact q2cFCo_intrSet_block hK hq 2 (by norm_num) [0, 1, 2, 3] q2cFCo_isCut_0123 [] 3
         (by norm_num)
   | a2panel =>
-      exact q2cFCo_intrSet_block hK hq 2 (by norm_num) [0, 1, 3] q2cFCo_isCut_013 [] 3
+      exact q2cFCo_intrSet_block hK hq 2 (by norm_num) [0, 1, 3] CFSG.ClassicalInvolution.Phan.PhanE.Flag.q2cFA2_isCut_013 [] 3
         (by norm_num)
   | a2coll =>
       exact q2cFCo_intrSet_block hK hq 2 (by norm_num) [0, 3] q2cFCo_isCut_03 [false] 3
@@ -283,7 +283,7 @@ theorem PhanCode.intrSet_eq (hK : Nat.card K = (2 ^ f) ^ 2) (hq : 4 ≤ 2 ^ f) (
       exact q2cFCo_intrSet_block hK hq 3 (by norm_num) [0, 1, 3, 4] q2cFCo_isCut_0134 [] 6
         (by norm_num)
   | a3_22p =>
-      exact q2cFCo_intrSet_block hK hq 3 (by norm_num) [0, 2, 4] q2cFCo_isCut_024 [] 6
+      exact q2cFCo_intrSet_block hK hq 3 (by norm_num) [0, 2, 4] CFSG.ClassicalInvolution.Phan.PhanE.Flag.isCut_22 [] 6
         (by norm_num)
   | a3_22x => exact intrSet_flagSys_eq_set22x (K := K) (f := f) hK
   | a3_13c =>

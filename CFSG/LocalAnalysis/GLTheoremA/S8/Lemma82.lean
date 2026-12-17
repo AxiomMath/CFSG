@@ -4,6 +4,8 @@ public import CFSG.LocalAnalysis.GLTheoremA.S8.Common
 public import CFSG.LocalAnalysis.GLTheoremA.S8.Inputs
 public import CFSG.LocalAnalysis.GLTheoremA.S4S.Common
 public import CFSG.HardMathSupport.Timmesfeld.Coordinator.LocalThreeSporadicRank
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Shared.Mathlib.FieldTheory.Normal.Defs_7
 
 public section
 
@@ -42,7 +44,7 @@ theorem le_cx_of_isElemAbelian {B : Subgroup G} {x : G} (hB : IsElemAbelian p B)
     B ≤ cx x := by
   intro b hb
   rw [Subgroup.mem_centralizer_singleton_iff]
-  exact isElemAbelian_commute hB hb hx
+  exact RankThreeUC.S15.tiPair_comm hB hb hx
 
 omit [Finite G] in
 theorem barX_conj_eq {p : ℕ} {X L J : Subgroup G} (_hLX : L ≤ X) (hJX : J ≤ X)
@@ -144,7 +146,7 @@ theorem not_mem_of_cyclic_sylow {p : ℕ} (hp : p.Prime) {X J : Subgroup G} (hJ 
     exact ((Nat.Prime.coprime_iff_not_dvd hp).1 CFSG.pPrimeCore_coprime_card) h6
   · let Xh : ↥f.ker := ⟨π x₀, hxhk⟩
     have hXhp : IsPGroup p (Subgroup.zpowers Xh) := by
-      refine (CFSG.Open.isElemAbelian_zpowers (p := p) (x := Xh) ?_).isPGroup
+      refine (Quasithin.isElemAbelian_zpowers_of_pow_eq_one (p := p) (x := Xh) ?_).isPGroup
       apply Subtype.ext
       simp only [Subgroup.coe_pow, OneMemClass.coe_one, Xh]
       rw [← map_pow, hx₀p, map_one]
@@ -198,7 +200,7 @@ theorem unique_pcomponent (hc : S8Ctx G p) {B : Subgroup G} {x : G} {L : Subgrou
     (Subgroup.mem_centralizer_singleton_iff.1 (hJ.1 hy)).symm
   have hxJ : x ∉ J := fun hxJ => not_mem_of_cyclic_sylow hp hJ hcycJ hxord hxJ hxcen
   have hpd : p ∣ Nat.card J := by
-    refine (dvd_card_pQuot_of_component hp hJ).trans ?_
+    refine (P51.dvd_card_pQuot hp hJ).trans ?_
     exact Subgroup.card_quotient_dvd_card _
   obtain ⟨y, hyord⟩ := exists_prime_orderOf_dvd_card' (G := ↥J) p hpd
   set j : G := (y : G) with hjdef
@@ -208,7 +210,7 @@ theorem unique_pcomponent (hc : S8Ctx G p) {B : Subgroup G} {x : G} {L : Subgrou
   have hjcm : CentMod p L j := hJcm j hjJ
   have hxj : x * j = j * x := hxcen j hjJ
   have hxcm : CentMod p L x :=
-    centMod_of_mem_centralizer (Subgroup.mem_centralizer_iff.2 fun l hl =>
+    Yardstones.Md0ec50421ce4.centMod_of_mem_centralizer (Subgroup.mem_centralizer_iff.2 fun l hl =>
       (Subgroup.mem_centralizer_singleton_iff.1 (hL.1 hl)))
   have hjx : j ∉ Subgroup.zpowers x := by
     intro hj
@@ -222,8 +224,8 @@ theorem unique_pcomponent (hc : S8Ctx G p) {B : Subgroup G} {x : G} {L : Subgrou
     exact (Subgroup.zpowers_le.2 hjJ) this
   set S : Subgroup G := Subgroup.zpowers x ⊔ Subgroup.zpowers j with hS
   have hSel : IsElemAbelian p S :=
-    CFSG.Open.IsElemAbelian.sup_of_commute (CFSG.Open.isElemAbelian_zpowers hx5)
-      (CFSG.Open.isElemAbelian_zpowers hj5) (fun a ha b hb => by
+    CFSG.Open.IsElemAbelian.sup_of_commute (Quasithin.isElemAbelian_zpowers_of_pow_eq_one hx5)
+      (Quasithin.isElemAbelian_zpowers_of_pow_eq_one hj5) (fun a ha b hb => by
         obtain ⟨m, rfl⟩ := Subgroup.mem_zpowers_iff.1 ha
         obtain ⟨n, rfl⟩ := Subgroup.mem_zpowers_iff.1 hb
         exact ((Commute.zpow_zpow (show Commute x j from hxj) m n)).eq)
@@ -243,19 +245,8 @@ theorem unique_pcomponent (hc : S8Ctx G p) {B : Subgroup G} {x : G} {L : Subgrou
     have : p ^ k ≤ p ^ 1 := Nat.pow_le_pow_right hp.pos (by omega)
     rw [pow_one] at this
     omega
-  exact S3.not_isCyclic_of_card hp hSel (by
+  exact UniquenessCase.PartTwo.s16c7_not_isCyclic_of_elemAbelian hp hSel (by
     rw [hk]; exact Nat.pow_le_pow_right hp.pos hk2) hcycS
-
-omit [Finite G] in
-theorem normalizer_of_unique {X L : Subgroup G} (hL : GLAPComponent p X L)
-    (huniq : ∀ J : Subgroup G, GLAPComponent p X J → J = L) :
-    X ≤ Subgroup.normalizer (L : Set G) := by
-  intro g hg
-  rw [mem_normalizer_iff_gLBConj_eq]
-  have hX : GLBConj g X = X := mem_normalizer_iff_gLBConj_eq.1 (Subgroup.le_normalizer hg)
-  have h1 := glaPComponent_gLBConj hL g
-  rw [hX] at h1
-  exact huniq _ h1
 
 open CFSG.HardMathSupport.Solomon.LocalBalance CFSG.ComponentClassification.PerfectAutomorphisms
   CFSG.ComponentClassification.OuterAutomorphisms in
@@ -267,7 +258,7 @@ theorem inducesInnerMod_of_inner' {J : Subgroup G}
   obtain ⟨m, hm⟩ := h
   obtain ⟨u, rfl⟩ := QuotientGroup.mk'_surjective (Subgroup.center (PQuot p J)) m
   have hu : barAut p J ⟨g⁻¹, Subgroup.inv_mem _ hg⟩ = MulAut.conj u :=
-    (centerQuotientHom_injective (PQuot p J)) (hm.symm.trans (centerQuotient_conj u).symm)
+    (centerQuotientHom_injective (PQuot p J)) (hm.symm.trans (ComponentClassification.PerfectAutomorphisms.centerQuotientHom_conj u).symm)
   obtain ⟨w, rfl⟩ := QuotientGroup.mk_surjective u
   set γ : ↥(Subgroup.normalizer (J : Set G)) := ⟨g⁻¹, Subgroup.inv_mem _ hg⟩ with hγ
   refine ⟨((w : ↥J) : G)⁻¹, J.inv_mem w.2, fun y hy => ?_⟩
@@ -496,8 +487,8 @@ theorem mem_zpowers_of_cyclic {p : ℕ} (hp : p.Prime) {L : Subgroup G} {x c : G
   have hxc : x * c = c * x := (Subgroup.mem_centralizer_singleton_iff.1 hcx).symm
   set S : Subgroup G := Subgroup.zpowers x ⊔ Subgroup.zpowers c with hS
   have hSel : IsElemAbelian p S :=
-    CFSG.Open.IsElemAbelian.sup_of_commute (CFSG.Open.isElemAbelian_zpowers hx5)
-      (CFSG.Open.isElemAbelian_zpowers hcp) (fun a ha b hb => by
+    CFSG.Open.IsElemAbelian.sup_of_commute (Quasithin.isElemAbelian_zpowers_of_pow_eq_one hx5)
+      (Quasithin.isElemAbelian_zpowers_of_pow_eq_one hcp) (fun a ha b hb => by
         obtain ⟨m, rfl⟩ := Subgroup.mem_zpowers_iff.1 ha
         obtain ⟨n, rfl⟩ := Subgroup.mem_zpowers_iff.1 hb
         exact ((Commute.zpow_zpow (show Commute x c from hxc) m n)).eq)
@@ -514,7 +505,7 @@ theorem mem_zpowers_of_cyclic {p : ℕ} (hp : p.Prime) {L : Subgroup G} {x c : G
       have : p ^ k ≤ p ^ 1 := Nat.pow_le_pow_right hp.pos (by omega)
       rw [pow_one] at this
       omega
-    exact S3.not_isCyclic_of_card hp hSel (by rw [hk]; exact Nat.pow_le_pow_right hp.pos hk2) hcycS
+    exact UniquenessCase.PartTwo.s16c7_not_isCyclic_of_elemAbelian hp hSel (by rw [hk]; exact Nat.pow_le_pow_right hp.pos hk2) hcycS
   have hcard1 : Nat.card (Subgroup.zpowers x) = p := by rw [Nat.card_zpowers, hx]
   have heq : Subgroup.zpowers x = S :=
     Subgroup.eq_of_le_of_card_ge le_sup_left (by rw [hcard1]; exact hcard)
@@ -708,7 +699,7 @@ theorem decomp_in_zpowers (hc : S8Ctx G p) (h66 : I66At) {B : Subgroup G} {x : G
   have hc1 : c ^ p = 1 := pow_eq_one_of_decomp hc h66 h hsp hb hl hcm hcp hbo
   have hxord : orderOf x = p := orderOf_eq_of_isElemAbelian hp hB.1 hxB hx1
   have hxcm : CentMod p L x :=
-    centMod_of_mem_centralizer (Subgroup.mem_centralizer_iff.2 fun l hl =>
+    Yardstones.Md0ec50421ce4.centMod_of_mem_centralizer (Subgroup.mem_centralizer_iff.2 fun l hl =>
       (Subgroup.mem_centralizer_singleton_iff.1 (hL.1 hl)))
   have hcz : c ∈ Subgroup.zpowers x := mem_zpowers_of_cyclic hp hcyc hxord hxcm hcx hcm hc1
   obtain ⟨i, rfl⟩ := Subgroup.mem_zpowers_iff.1 hcz
@@ -733,7 +724,7 @@ theorem exists_T (hc : S8Ctx G p) {B : Subgroup G} {x : G} {L : Subgroup G}
   obtain ⟨-, -, T₀, hT₀x, hT₀2, hBT₀, hne, -⟩ := h.1.1.1.2.1
   have hp := hc.ctx.prime
   have : Fact p.Prime := ⟨hp⟩
-  have hle : (⁅T₀, B⁆ : Subgroup G) ≤ T₀ := commutator_le_left_of_normalizes hBT₀
+  have hle : (⁅T₀, B⁆ : Subgroup G) ≤ T₀ := commutator_le_left_of_le_normalizer hBT₀
   have hcop : Nat.Coprime p (Nat.card T₀) := by
     obtain ⟨k, hk⟩ := hT₀2.exists_card_eq
     rw [hk]
@@ -742,13 +733,13 @@ theorem exists_T (hc : S8Ctx G p) {B : Subgroup G} {x : G} {L : Subgroup G}
       Nat.Coprime p (N.subgroupOf B).index → N = B := by
     intro N hNB _ hcopi
     have hdvd : (N.subgroupOf B).index ∣ Nat.card B := Subgroup.index_dvd_card _
-    obtain ⟨m, hm⟩ := (isPGroup_of_isElemAbelian hB.1).exists_card_eq
+    obtain ⟨m, hm⟩ := (RankThreeTheoremC.isPGroup_of_openIsElemAbelian hB.1).exists_card_eq
     rw [hm] at hdvd
     have h1 : (N.subgroupOf B).index = 1 :=
       Nat.Coprime.eq_one_of_dvd (Nat.Coprime.pow_left m hcopi).symm hdvd
     have h2 : N.subgroupOf B = ⊤ := Subgroup.index_eq_one.1 h1
     exact le_antisymm hNB (Subgroup.subgroupOf_eq_top.1 h2)
-  refine ⟨⁅T₀, B⁆, hle.trans hT₀x, hT₀2.of_injective (Subgroup.inclusion hle) (Subgroup.inclusion_injective hle), le_normalizer_commutator hBT₀ Subgroup.le_normalizer,
+  refine ⟨⁅T₀, B⁆, hle.trans hT₀x, hT₀2.of_injective (Subgroup.inclusion hle) (Subgroup.inclusion_injective hle), le_normalizer_commutator_of hBT₀ Subgroup.le_normalizer,
     ?_, ?_⟩
   · exact i321UsedAt_holds p hp T₀ B hcop hBT₀ hres
   · exact hne
@@ -818,7 +809,7 @@ theorem lemma82 (hc : S8Ctx G p) (hOut : SporadicOuterLeTwo) (h66 : I66At) {B : 
     Sp82 G p B x L := by
   obtain ⟨hB, hxB, hx1, hL, hBN, hcent, hcyc, hodd⟩ := sStarFacts hc h
   have huniq := unique_pcomponent hc h
-  have hLn := normalizer_of_unique hL huniq
+  have hLn := le_normalizer_of_unique_glaPComponent hL huniq
   have hinn := inducesInner_spor hc hOut h hsp
   have hdec := exists_decomp_mod_core hc h hinn
   have hel := decomp_in_zpowers hc h66 h hsp hdec

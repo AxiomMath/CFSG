@@ -27,6 +27,7 @@ public import Mathlib
 import CFSG.FeitThompson.Representations.AlgebraicIntegersRing
 import CFSG.FeitThompson.Representations.NormalInducedSupportBasis
 import CFSG.FeitThompson.Representations.SchurLemmaIntertwiningMaps
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 namespace CFSG.FeitThompson
 
@@ -102,7 +103,7 @@ theorem maxElementaryAbelianPRank_hallCoreIn_le_two
   have hLH : (zpowers w : Subgroup G) ≤ hallCoreIn M := by rw [hHS]; exact hLX.trans hXS
   have heq : centralizerWithin (hallCoreIn M) (zpowers w) = hallCoreIn M := by
     rw [centralizerWithin_eq]
-    exact inf_eq_left.2 (le_centralizer_of_isMulCommutative_of_le habelian hLH)
+    exact inf_eq_left.2 (commutative_subgroup_le_centralizer habelian hLH)
   rwa [heq] at hbound
 
 theorem commutator_commutator_eq_bot_of_isMulCommutative
@@ -114,7 +115,7 @@ theorem commutator_commutator_eq_bot_of_isMulCommutative
   have := hY.isMulCommutative
   have hF : IsMulCommutative ↥(mixedFitting M) := hprod.isMulCommutative
   rw [Subgroup.commutator_eq_bot_iff_le_centralizer]
-  exact hM'F.trans (le_centralizer_of_isMulCommutative_of_le hF hM'F)
+  exact hM'F.trans (commutative_subgroup_le_centralizer hF hM'F)
 
 theorem kappaPrimes_eq_empty_of_commutator_commutator_eq_bot
     (h₂ : _root_.CFSG.FeitThompson.Statements.FBG_nonnilpotent_sigma_core_hall_structure.{u})
@@ -124,7 +125,7 @@ theorem kappaPrimes_eq_empty_of_commutator_commutator_eq_bot
     (hG : IsFBGAmbient G) (hM : IsCoatom M)
     (hM'' : ⁅(⁅M, M⁆ : Subgroup G), (⁅M, M⁆ : Subgroup G)⁆ = ⊥) : kappaPrimes M = ∅ := by
   by_contra hne
-  obtain ⟨q, hq⟩ := Set.nonempty_iff_ne_empty.2 hne
+  obtain ⟨q, hq⟩ := Set.ne_empty_iff_nonempty.1 hne
   have hqp : q.Prime := prime_of_mem_kappaPrimes hq
   have : Group.IsSolvable ↥M := hG.isSolvable M hM.1
   obtain ⟨K₀, hK₀⟩ := exists_isHallSubgroup (X := ↥M) (kappaPrimes M)
@@ -173,7 +174,7 @@ theorem FBG_abelian_fitting_overlap_rank_two
     (h₈ : Statements.FTS_proper_subgroup_p_length_one.{u}) :
     Statements.FBG_abelian_fitting_overlap_rank_two.{u} := by
   intro G _ _ hG M X g hsetup habelian
-  obtain ⟨Y, hY⟩ := exists_isSylowProduct (CFSG.FeitThompson.mixedFitting M)
+  obtain ⟨Y, hY⟩ := LocalTypeIAlternative.exists_isSylowProduct (CFSG.FeitThompson.mixedFitting M)
     {p : ℕ | p.Prime ∧ p ∉ CFSG.FeitThompson.sigmaPrimes M}
   obtain ⟨-, hHS, hXS, -, hM'F, hprod, hYcyc, -⟩ :=
     FBG_nonti_fitting_nilpotent_core_and_beta_exclusion h₁ h₂ h₃ h₈ G hG M X g hsetup Y hY

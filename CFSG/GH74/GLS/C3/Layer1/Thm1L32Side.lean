@@ -3,6 +3,8 @@ module
 public import CFSG.GH74.GLS.C3.Layer1.Thm1AutA7
 public import CFSG.GH74.GLS.IVK.Proofs2.Lemma14h
 public import CFSG.Assembly.GL83LieDefs
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Shared.Mathlib.Algebra.Group.End
 
 public section
 
@@ -14,18 +16,13 @@ namespace CFSG.GH74.GLS.C3.Layer1.Thm1L32
 
 namespace Side
 
-theorem mul_conj_mul_inv'' {G : Type*} [Group G] (φ : MulAut G) (k : G) :
-    φ * MulAut.conj k * φ⁻¹ = MulAut.conj (φ k) := by
-  ext a
-  simp [MulAut.conj_apply]
-
 theorem mem_centralizer_conj_of_fix {Kb : Type} [Group Kb] (I : Subgroup Kb) (γ : MulAut Kb)
     (hγ : ∀ i ∈ I, γ i = i) :
     γ ∈ centralizer ((I.map (MulAut.conj : Kb →* MulAut Kb) : Subgroup (MulAut Kb)) :
       Set (MulAut Kb)) := by
   rw [mem_centralizer_iff]
   rintro _ ⟨i, hi, rfl⟩
-  have h := mul_conj_mul_inv'' γ i
+  have h := Fischer.mul_conj_mul_inv γ i
   rw [hγ i hi] at h
   calc (MulAut.conj : Kb →* MulAut Kb) i * γ = (γ * MulAut.conj i * γ⁻¹) * γ := by rw [h]
     _ = γ * (MulAut.conj : Kb →* MulAut Kb) i := by group

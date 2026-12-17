@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.StandardType.FS81.TwD5Defs
 public import CFSG.LocalAnalysis.StandardType.FS81.RowOutTwD7
 public import CFSG.GroupTheory.SupCommute
+import CFSG.Mathlib.Topology.EMetricSpace.PairReduction
 
 public section
 
@@ -10,7 +11,7 @@ namespace CFSG.StandardType.FrameRoute.FS81
 
 open CFSG.Open CFSG.Assembly CFSG.SignalizerFunctorTheorem
 
-private theorem realized_centralizer_subset_evenFix0_of_recOutTwD5 {G : Type} [Group G] [Finite G]
+public theorem realized_centralizer_subset_evenFix0_of_recOutTwD5 {G : Type} [Group G] [Finite G]
     {b₀ : G} {B : Basis3 G (5 + 1)} (hb0 : B.b 0 = b₀) (hrec : RecOutTwD5 B b₀) :
     B.realized (Subgroup.centralizer ({b₀} : Set G)) ⊆ evenFix0 5 := by
   intro A hA

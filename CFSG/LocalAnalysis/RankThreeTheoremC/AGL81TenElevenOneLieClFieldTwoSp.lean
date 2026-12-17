@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.RankThreeTheoremC.AGL81TenElevenOneLieClFieldTwoSL
 import CFSG.LocalAnalysis.RankThreeTheoremC.KFactProofs.Stroth.I294CrossThreeAbelian
+import CFSG.Mathlib.Data.Nat.Prime.Defs
 
 public section
 
@@ -142,7 +143,7 @@ theorem three_le_pRank_sp4 {X K : Type} [Group X] [Finite X] [Field K] [Finite K
     hnot τ hτ1 (by have := hinnΨ _ h; rwa [hβ, Ψ.apply_symm_apply] at this)
   refine three_le_pRank_of_abelian hc hinn hab hβH hβ3 hβn
     (e.symm.toMonoidHom.comp ((proj 2 K).comp FieldTwoE9.spEHom2))
-    (e.symm.injective.comp FieldTwoE9.projE2_injective) FieldTwoE9.pow_three_eq_one
+    (e.symm.injective.comp FieldTwoE9.projE2_injective) Setup.X3.pow_three_multiplicative
     FieldTwoE9.card_e9 ?_ (D := (MulAut.conj : X →* MulAut X).range) (fun δ hδ _ => hδ) ?_
     hEH hE hEc
   · intro a
@@ -187,7 +188,7 @@ theorem three_le_pRank_typeB2 {X : Type} [Group X] [Finite X] {d : TauCeti.Valid
   have : CharP K 2 := charP_of_card_eq_prime_pow (by rw [← Nat.card_eq_fintype_card, hK])
   have h3 : ¬ 3 ∣ Nat.card K := by
     rw [hK]
-    exact KFactProofs.Stroth.Bal3.I294Cross.not_three_dvd_pow Nat.prime_two (by norm_num)
+    exact not_three_dvd_pow Nat.prime_two (by norm_num)
   exact three_le_pRank_sp4 (card_ringAut_and_isCyclic Nat.prime_two K hK).2 e' hc
     (comm_of_sylow_comm e' (KFactProofs.Stroth.Bal3.I294Cross.sylow_comm_psp_two h3)) hinn hαH
     hαk hαn hEH hE hEc

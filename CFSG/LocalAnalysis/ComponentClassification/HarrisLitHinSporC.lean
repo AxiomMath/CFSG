@@ -6,6 +6,10 @@ public import CFSG.GH74.Generic.S45.LSporJ2
 public import CFSG.GH74.Generic.S45.LSporJ3
 public import CFSG.Walter.J1Props.Aut
 public import CFSG.Walter.Models
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Shared.LocalAnalysis.ComponentClassification.HarrisLitKGField
 
 public section
 
@@ -45,41 +49,6 @@ theorem false_of_layer_dvd {N q c : ℕ} (hc : c = 192 ∨ c = 240 ∨ c = 1920 
   interval_cases q <;> norm_num at h16 <;>
     rcases hc with rfl | rfl | rfl | rfl <;> norm_num at hN
 
-theorem card_fixedPoints_congr {Y Z : Type} [Group Y] [Group Z] (φ : Y ≃* Z) (τ : MulAut Y) :
-    Nat.card (fixedPoints τ) = Nat.card (fixedPoints (MulAut.congr φ τ)) := by
-  have hmap : (fixedPoints τ).map φ.toMonoidHom = fixedPoints (MulAut.congr φ τ) := by
-    ext z
-    rw [Subgroup.mem_map_equiv, mem_fixedPoints, mem_fixedPoints]
-    change τ (φ.symm z) = φ.symm z ↔ φ (τ (φ.symm z)) = z
-    constructor
-    · intro h
-      rw [h, MulEquiv.apply_symm_apply]
-    · intro h
-      apply φ.injective
-      rw [MulEquiv.apply_symm_apply]
-      exact h
-  rw [← hmap, Subgroup.card_map_of_injective φ.injective]
-
-theorem card_centralizer_congr {Y Z : Type} [Group Y] [Group Z] (φ : Y ≃* Z) (t : Y) :
-    Nat.card (centralizer ({t} : Set Y)) = Nat.card (centralizer ({φ t} : Set Z)) := by
-  have hmap : (centralizer ({t} : Set Y)).map φ.toMonoidHom = centralizer ({φ t} : Set Z) := by
-    ext z
-    rw [Subgroup.mem_map_equiv, mem_centralizer_singleton_iff, mem_centralizer_singleton_iff]
-    constructor
-    · intro h
-      have := congrArg φ h
-      rwa [map_mul, map_mul, MulEquiv.apply_symm_apply] at this
-    · intro h
-      apply φ.injective
-      rw [map_mul, map_mul, MulEquiv.apply_symm_apply]
-      exact h
-  rw [← hmap, Subgroup.card_map_of_injective φ.injective]
-
-theorem congr_conj {Y Z : Type} [Group Y] [Group Z] (φ : Y ≃* Z) (y : Y) :
-    MulAut.congr φ (MulAut.conj y) = MulAut.conj (φ y) := by
-  ext z
-  simp [MulAut.congr_apply, MulAut.conj_apply]
-
 variable {Y : Type} [Group Y] [Finite Y]
 
 theorem false_of_inner_card {p m : ℕ} (hp : p.Prime)
@@ -104,11 +73,6 @@ theorem false_of_inner_card {p m : ℕ} (hp : p.Prime)
   exact false_of_layer_dvd hc (Subgroup.card_dvd_of_le hLC) (Subgroup.card_lt_of_lt hlt) hq7
     hq16 hq
 
-theorem fixSub_eq_fixedPoints' {Y : Type} [Group Y] (α : MulAut Y) :
-    Sporadic.Schreier.fixSub α = fixedPoints α := by
-  ext y
-  rfl
-
 theorem hinFor_spor_J1 :
     HinFor fun Y _ => Blueprint.NativeSporadic.IsSporadic Y .J1 := by
   intro Y _ _ _ ⟨e⟩ hnab p m hp hp2 hm h16 _ τ hτ hL
@@ -117,14 +81,14 @@ theorem hinFor_spor_J1 :
   obtain ⟨g, hg⟩ := Walter.J1Props.J3_aut (MulAut.congr φ τ)
   have hτg : τ = MulAut.conj (φ.symm g) := by
     apply (MulAut.congr φ).injective
-    rw [hg, congr_conj, MulEquiv.apply_symm_apply]
+    rw [hg, congr_conj', MulEquiv.apply_symm_apply]
   set t := φ.symm g
   have hZ : center Y = ⊥ := (LocalCores.isQuasisimple_of_isSimpleGroup hnab).2
   have ht2 : orderOf t = 2 := by
-    rw [← orderOf_injective _ (conj_injective_of_center hZ) t, ← hτg]
+    rw [← orderOf_injective _ (conj_inj_of_center_bot hZ) t, ← hτg]
     exact hτ
   have h120 : Nat.card (centralizer ({t} : Set Y)) = 120 := by
-    rw [card_centralizer_congr φ t]
+    rw [card_centralizer_mulEquiv_ex φ t]
     exact Walter.J1Props.card_centralizer_of_orderOf_eq_two (by rwa [MulEquiv.orderOf_eq])
   have hLC : GSThmB.layerIn (fixedPoints τ) ≤ centralizer ({t} : Set Y) := by
     rw [hτg, centralizer_eq_fixedPoints_conj]
@@ -141,12 +105,12 @@ theorem hinFor_spor_J2 :
     obtain ⟨t, rfl⟩ := hinn
     have hZ : center Y = ⊥ := (LocalCores.isQuasisimple_of_isSimpleGroup hnab).2
     have ht2 : orderOf t = 2 := by
-      rw [← orderOf_injective _ (conj_injective_of_center hZ) t]
+      rw [← orderOf_injective _ (conj_inj_of_center_bot hZ) t]
       exact hτ
     let φ := e.trans J2Cover.nativeEquivP
     have hc := GH74.Generic.S45.j2_involution_data (p := φ t) (by rwa [MulEquiv.orderOf_eq])
     refine false_of_inner_card hp hp2 hm h16 hτ hL rfl ?_
-    rw [card_centralizer_congr φ t]
+    rw [card_centralizer_mulEquiv_ex φ t]
     rcases hc with ⟨h, -⟩ | ⟨h, -⟩
     · exact Or.inr (Or.inl h)
     · exact Or.inr (Or.inr (Or.inl h))
@@ -190,11 +154,11 @@ theorem hinFor_spor_M12 :
   by_cases hinn : τ ∈ innAut Y
   · obtain ⟨t, rfl⟩ := hinn
     have ht2 : orderOf t = 2 := by
-      rw [← orderOf_injective _ (conj_injective_of_center hZ) t]
+      rw [← orderOf_injective _ (conj_inj_of_center_bot hZ) t]
       exact hτ
     have hc := GH74.Generic.S45.LAlt.m12_involution_data (e t) ((MulEquiv.orderOf_eq e t).trans ht2)
     refine false_of_inner_card hp hp2 hm h16 hτ hL rfl ?_
-    rw [card_centralizer_congr e t]
+    rw [card_centralizer_mulEquiv_ex e t]
     rcases hc with h | ⟨h, -⟩
     · exact Or.inl h
     · exact Or.inr (Or.inl h)
@@ -203,7 +167,7 @@ theorem hinFor_spor_M12 :
       rintro ⟨g, hg⟩
       apply hinn
       refine ⟨e.symm g, (MulAut.congr e).injective ?_⟩
-      rw [congr_conj]
+      rw [congr_conj']
       convert hg using 2
       exact e.apply_symm_apply g
     obtain ⟨γ, hγ⟩ := GH74.Generic.S45.LAlt.m12_outer_involution _ hsq' hout'
@@ -211,10 +175,10 @@ theorem hinFor_spor_M12 :
       ext z
       simp [MulAut.congr_apply, MulAut.mul_apply]
     have h3 : Nat.card (fixedPoints M12Cover.beta) = 120 := by
-      rw [← fixSub_eq_fixedPoints']
+      rw [← fixSub_eq_fixedPoints]
       exact M12Cover.card_fixSub_beta
     have hcard : Nat.card (fixedPoints τ) = 120 := by
-      rw [card_fixedPoints_congr e τ, hγ, ← hγβ, ← card_fixedPoints_congr γ, h3]
+      rw [N36.card_fixedPoints_congr' e τ, hγ, ← hγβ, ← N36.card_fixedPoints_congr' γ, h3]
     have hle := Subgroup.card_le_of_le (map_subtype_le (pLayer ↥(fixedPoints τ) 2))
     have h168 := le_card_of_lieModel_psl2_sixteen hp2 h16 hL
     change 168 ≤ Nat.card ↥((pLayer ↥(fixedPoints τ) 2).map (fixedPoints τ).subtype) at h168

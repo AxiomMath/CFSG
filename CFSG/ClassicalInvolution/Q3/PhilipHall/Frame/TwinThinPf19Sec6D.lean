@@ -3,6 +3,8 @@ module
 public import CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.TwinThinPf19Sec6Five
 public import CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.TwinThinPf19Sec6Yu
 public import CFSG.ClassicalInvolution.Q3.TL3T41
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Shared.ClassicalInvolution.Q3.TL3T36
 
 public section
 
@@ -64,7 +66,7 @@ theorem thin_Yu {u : G} (hu : PairInv K K' z π g u)
 theorem exists_five_X {m : ℕ} (hm : 5 ≤ m) (J : AEIdent (fam K (conjSub g (piGen π))) m) :
     ∃ x : G, x ∈ piGen π ∧ x ^ 5 = 1 ∧ x ≠ 1 := by
   have hk : IsPGroup 2 J.φ.ker := J.isPGroup_ker S.hOdd
-  obtain ⟨x', hx5, w, hxw⟩ := TwinThinPf19.exists_pow_five_not_comm J hm hk
+  obtain ⟨x', hx5, w, hxw⟩ := AEIdent.exists_pow_five_not_comm J hm hk
   have hx'X : (x' : G) ∈ conjSub g (piGen π) := (SetLike.ext_iff.mp S.fam_gen (x' : G)).mp x'.2
   have hxX : g⁻¹ * (x' : G) * g ∈ piGen π := by
     have := mem_conjSub_iff.mp hx'X
@@ -111,7 +113,7 @@ theorem d2_Yu {n : ℕ} (hP : TL4.TightBelowRPlus 3 n) (hG : Nat.card G ≤ n)
   have hPΩ : P ⊆ CoreAssembly.conjClass K₀ := fun L hL => hL.1
   have hspan : pSpan P = Yu := rfl
   have hcard : Nat.card ↥(pSpan P) < n :=
-    lt_of_lt_of_le (natCard_lt_of_ne_top (S.centLayer_ne_top hS hnab hu.2.2.2.1)) hG
+    lt_of_lt_of_le (card_lt_of_ne_top (S.centLayer_ne_top hS hnab hu.2.2.2.1)) hG
   have htrans : ∀ L ∈ P, ∀ L' ∈ P, ∃ x ∈ pSpan P, conjSub x L = L' := by
     intro L hL L' hL'
     obtain ⟨a, ha, rfl⟩ := horb L hL
@@ -134,10 +136,10 @@ theorem d2_Yu {n : ℕ} (hP : TL4.TightBelowRPlus 3 n) (hG : Nat.card G ≤ n)
   have hE2' : ∀ L ∈ P, ∀ t : G, IsUniqueInvolution L t → ∃ Q : Subgroup G, Q ≤ pSpan P ∧
       (∀ x ∈ pSpan P, ∀ q ∈ Q, x * q * x⁻¹ ∈ Q) ∧ IsPGroup 2 Q ∧ t ∈ Q := by
     intro L hL t ht
-    refine ⟨pCoreOf 2 Yu, CFSG.RankThreeEvenClassification.Helpers.pCoreOf_le 2 Yu,
+    refine ⟨pCoreOf 2 Yu, RankThreeCoreUniqueness.Helpers.pCoreOf_le 2 Yu,
       fun x hx q hq => ?_, CFSG.RankThreeEvenClassification.Helpers.pCoreOf_isPGroup 2 Yu,
       hE2 L hL t ht⟩
-    have := hPcore.conj_mem ⟨q, CFSG.RankThreeEvenClassification.Helpers.pCoreOf_le 2 Yu hq⟩
+    have := hPcore.conj_mem ⟨q, RankThreeCoreUniqueness.Helpers.pCoreOf_le 2 Yu hq⟩
       (Subgroup.mem_subgroupOf.mpr hq) ⟨x, hx⟩
     exact Subgroup.mem_subgroupOf.mp this
   have h8 := S.card8

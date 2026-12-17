@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.WeakClosure81.W19ElevenZ
 public import CFSG.LocalAnalysis.WeakClosure81.W19ElevenSyl
 public import CFSG.LocalAnalysis.WeakClosure81.Eleven
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
 
 public section
 
@@ -36,7 +37,7 @@ theorem eq_one_of_conj_mem (c : MinCex193 D V₀ V p X) (h2 : Nat.card V₀ = 2)
   have hYnc : ¬ IsCyclic ↥(P₁ ⊔ P₂) := not_isCyclic_sup_of_ne hP₁ hP₂ hne
   have hcn : ∀ y : G, y * w = w * y → y ∈ normalizer (Subgroup.zpowers w : Set G) := by
     intro y hy
-    refine mem_normalizer_of_conj_mem_fin fun x hx => ?_
+    refine mem_normalizer_of_forall_conj_mem fun x hx => ?_
     obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.1 hx
     have : y * w * y⁻¹ = w := by rw [hy]; group
     rw [← conj_zpow, this]

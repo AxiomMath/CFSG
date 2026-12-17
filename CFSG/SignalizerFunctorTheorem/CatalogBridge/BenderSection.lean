@@ -7,6 +7,8 @@ import CFSG.FeitThompson.OddOrderTheorem
 import CFSG.Dihedral.BrauerSuzuki
 import CFSG.GroupTheory.CyclicSylowNormalOddComplement
 import CFSG.LocalAnalysis.QuasithinUnique.RankOneRecognitionCover
+import CFSG.Shared.FeitThompson.OddOrderTheorem_9
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -88,16 +90,6 @@ theorem stronglyEmbedded_subgroupOf {G : Type*} [Group G] [Finite G] {E : Subgro
       exact Subgroup.card_dvd_of_le hle
     exact hodd.of_dvd_nat hdvd
 
-theorem eq_one_of_mem_odd_subgroup_of_pow_two_pow {H : Type*} [Group H] {N : Subgroup H}
-    (hN : Odd (Nat.card N)) {c : H} (hcN : c ∈ N) {k : ℕ} (hk : c ^ 2 ^ k = 1) : c = 1 := by
-  have h1 : orderOf c ∣ 2 ^ k := orderOf_dvd_of_pow_eq_one hk
-  have h2 : orderOf c ∣ Nat.card N := by
-    have := orderOf_dvd_natCard (⟨c, hcN⟩ : N)
-    rwa [Subgroup.orderOf_mk] at this
-  have hcop : Nat.Coprime (orderOf c) (2 ^ k) :=
-    Nat.Coprime.pow_right k (Nat.coprime_two_right.mpr (hN.of_dvd_nat h2))
-  exact orderOf_eq_one_iff.mp (Nat.Coprime.eq_one_of_dvd hcop h1)
-
 theorem centralizer_sup_eq_top_of_odd_normal {H : Type*} [Group H] [Finite H]
     (N : Subgroup H) [N.Normal] (hN : Odd (Nat.card N)) {z : H} (hz : orderOf z = 2)
     (hc : ∀ x : H, ⁅x, z⁆ ∈ N) :
@@ -137,7 +129,7 @@ theorem centralizer_sup_eq_top_of_odd_normal {H : Type*} [Group H] [Finite H]
     have h3 : ⁅g, z⁆ = 1 := by
       obtain ⟨p, hp, hpc⟩ := h2
       obtain ⟨k, hk⟩ := P0.isPGroup ⟨p, hp⟩
-      refine eq_one_of_mem_odd_subgroup_of_pow_two_pow hN (hc g) (k := k) ?_
+      refine eq_one_of_mem_odd hN (hc g) (a := k) ?_
       rw [← hpc]
       have := congrArg (fun u : (P0 : Subgroup Y) => ((u : Y) : H)) hk
       simpa using this
@@ -175,31 +167,6 @@ theorem isSolvable_of_centralizer_isSolvable {K : Type*} [Group K] [Finite K]
     simpa using hn
   exact Group.isSolvable_of_subgroup_quotient N
 
-theorem isSolvable_of_isCyclic_sylow_two {K : Type*} [Group K] [Finite K] (P : Sylow 2 K)
-    (hP : IsCyclic P) : Group.IsSolvable K := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  obtain ⟨-, -, -, ⟨hnormal, hodd, hindex, -⟩, -⟩ := cyclic_sylow_normal_odd_complement P hP
-  have hs1 : Group.IsSolvable (pPrimeCore 2 K) := CFSG.FeitThompson.isSolvable_of_odd_natCard _ hodd
-  have : (pPrimeCore 2 K).Normal := hnormal
-  have hs2 : Group.IsSolvable (K ⧸ pPrimeCore 2 K) := by
-    obtain ⟨n, hn⟩ := P.isPGroup.exists_card_eq
-    have hq : IsPGroup 2 (K ⧸ pPrimeCore 2 K) :=
-      IsPGroup.of_card (n := n) (by rw [← Subgroup.index_eq_card, hindex, hn])
-    have := hq.isNilpotent
-    infer_instance
-  exact Group.isSolvable_of_subgroup_quotient (pPrimeCore 2 K)
-
-theorem odd_card_oddCore_of_finite (H : Type*) [Group H] [Finite H] :
-    Odd (Nat.card (oddCore H)) := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have h : oddCore H = pPrimeCore 2 H := by
-    unfold oddCore pPrimeCore
-    congr 1
-    ext N
-    simp [Nat.coprime_two_left]
-  rw [h]
-  exact Nat.coprime_two_left.mp pPrimeCore_coprime_card
-
 theorem isSolvable_of_quaternion_sylow {K : Type*} [Group K] [Finite K]
     (hC : ∀ z : K, orderOf z = 2 → Group.IsSolvable (Subgroup.centralizer ({z} : Set K)))
     (P : Sylow 2 K) {r : ℕ} (hr : 3 ≤ r)
@@ -215,7 +182,7 @@ theorem isSolvable_of_quaternion_sylow {K : Type*} [Group K] [Finite K]
   have hcent := CFSG.BrauerSuzuki.brauer_suzuki r hr P hquat (z0 : K) z0.2 hz
   have hcomm : ∀ x : K, ⁅x, (z0 : K)⁆ ∈ oddCore K :=
     CFSG.BrauerSuzuki.Helpers.quotient_mk_mem_center_iff.mp hcent
-  exact isSolvable_of_centralizer_isSolvable (oddCore K) (odd_card_oddCore_of_finite K) hz hcomm
+  exact isSolvable_of_centralizer_isSolvable (oddCore K) (ClassicalInvolution.QuaternionStructure.odd_natCard_oddCore K) hz hcomm
     (hC _ hz)
 
 theorem isSolvable_centralizer_of_involution {G : Type*} [Group G] [Finite G] {q k : ℕ}
@@ -254,16 +221,9 @@ theorem isSolvable_of_sylow_cyclic_or_quaternion {G : Type*} [Group G] [Finite G
     Group.IsSolvable K := by
   obtain ⟨P⟩ : Nonempty (Sylow 2 K) := inferInstance
   rcases h P with hcyc | ⟨r, hr, hquat⟩
-  · exact isSolvable_of_isCyclic_sylow_two P hcyc
+  · exact ComponentClassification.Asc75T4.RankOne.isSolvable_of_isCyclic_sylow P hcyc
   · exact isSolvable_of_quaternion_sylow
       (fun z hz => isSolvable_centralizer_of_involution hB K hz) P hr hquat
-
-theorem even_card_of_simple_of_not_comm {S : Type*} [Group S] [Finite S] (hs : IsSimpleGroup S)
-    (hna : ∃ a b : S, a * b ≠ b * a) : Even (Nat.card S) := by
-  by_contra h
-  have hodd : Odd (Nat.card S) := Nat.not_even_iff_odd.mp h
-  obtain ⟨a, b, hab⟩ := hna
-  exact hab (IsSimpleGroup.comm_iff_isSolvable.mpr (CFSG.FeitThompson.isSolvable_of_odd_natCard S hodd) a b)
 
 theorem nonempty_mulEquiv_of_simple_section {X : Type*} [Group X] [Finite X]
     {M N L : Subgroup X} [M.Normal] [N.Normal] [L.Normal] [(M.subgroupOf N).Normal]
@@ -354,7 +314,7 @@ theorem isBenderGroup_of_simple_section
     rw [hord] at this
     exact even_iff_two_dvd.mpr this
   have hSE := stronglyEmbedded_subgroupOf (hB Q).1 K hKE heven
-  rcases CFSG.Open.Thm.bender_strongly_embedded K _ hSE with
+  rcases Milestones.ctgms_bender_1971_even_rank_one_model_and_strong_embedding_input_3 K _ hSE with
     halt | ⟨M, N, hM, hN, hMN', -, hMo, hNo, hBN⟩
   · exact absurd (isSolvable_of_sylow_cyclic_or_quaternion hB K halt) hKns
   · have := hM

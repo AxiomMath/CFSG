@@ -3,6 +3,7 @@ module
 public import CFSG.HardMathSupport.Timmesfeld.FieldBonus.SU3Core
 public import CFSG.HardMathSupport.Lang.UnitaryAutomorphisms.PGlue
 public import CFSG.RankThree.SteinbergR3EUnitaryFieldDescent
+import CFSG.Mathlib.Algebra.Ring.Parity
 
 public section
 
@@ -20,9 +21,6 @@ variable {f : ℕ} {K : Type} [Field K]
     ∀ H : Subgroup (MulAut (primeFormP h ((1 : GL (Fin 3) K) : Matrix (Fin 3) (Fin 3) K))),
       H ≤ primeFormD h ((1 : GL (Fin 3) K) : Matrix (Fin 3) (Fin 3) K) → IsElemAbelian 3 H →
         Nat.card H ≠ 27
-
-theorem isPrimeFormGram_one3 : IsPrimeFormGram (1 : GL (Fin 3) K) :=
-  CFSG.HardMathSupport.Lang.UnitaryAutomorphisms.isPrimeFormGram_idGL
 
 theorem not_three_two_of_three_le {f : ℕ} (hf3 : 3 ≤ f) : ¬(3 = 3 ∧ 2 ^ f = 2) := by
   rintro ⟨-, h⟩
@@ -67,12 +65,12 @@ theorem PhiAut_conjSU (hZ : Z3 h = Subgroup.center (S3 h))
 
 omit [Finite K] in
 theorem PhiAut_fieldSU (hZ : Z3 h = Subgroup.center (S3 h)) (σ : K ≃+* K) :
-    PhiAut h hZ (primeFormFieldSU h isPrimeFormGram_one3 σ : MulAut (S3 h)) =
-      primeFormFieldHom h isPrimeFormGram_one3 σ := by
+    PhiAut h hZ (primeFormFieldSU h LocalAnalysis.RankThreeTheoremC.KFactProofs.Stroth.AlmostSimple.isPrimeFormGram_one_three σ : MulAut (S3 h)) =
+      primeFormFieldHom h LocalAnalysis.RankThreeTheoremC.KFactProofs.Stroth.AlmostSimple.isPrimeFormGram_one_three σ := by
   ext x
   obtain ⟨g, rfl⟩ := QuotientGroup.mk_surjective x
   rw [PhiAut_mk]
-  exact (primeFormFieldAut_mk h isPrimeFormGram_one3 σ g).symm
+  exact (primeFormFieldAut_mk h LocalAnalysis.RankThreeTheoremC.KFactProofs.Stroth.AlmostSimple.isPrimeFormGram_one_three σ g).symm
 
 omit [Finite K] in
 theorem PhiAut_conj (hZ : Z3 h = Subgroup.center (S3 h)) (g : S3 h) :
@@ -93,7 +91,7 @@ theorem fieldBonus_su3 (hD : SU3DiagonalRank) (hf : Odd f) (hf3 : 3 ≤ f)
   have hZ0 := Z3_eq_center h hf hZ
   have hinj := PhiAut_injective h hZ0 hf3
   have hne := not_three_two_of_three_le hf3
-  have hC1 : IsPrimeFormGram (1 : GL (Fin 3) K) := isPrimeFormGram_one3
+  have hC1 : IsPrimeFormGram (1 : GL (Fin 3) K) := LocalAnalysis.RankThreeTheoremC.KFactProofs.Stroth.AlmostSimple.isPrimeFormGram_one_three
   have hex : ∃ ψ ∈ H, primeFormFieldFactor h hC1 le_rfl hne (PhiAut h hZ0 ψ) ≠ 1 := by
     by_contra hcon
     push Not at hcon

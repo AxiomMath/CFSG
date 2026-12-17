@@ -1,6 +1,7 @@
 module
 
 public import CFSG.ThirdParty.QiuzhenCFSG.FeitThompson.BGsection12.theorem_12_7_e
+import CFSG.ThirdParty.QiuzhenCFSG.FeitThompson.BGsection10.corollary_10_7_a
 
 namespace CFSG
 end CFSG
@@ -79,7 +80,7 @@ public theorem CFSG.section12_fitting_le_centralizer_of_normal_pSubgroup_abelian
   have hA_le_F : A ≤ F := by
     have hA_nil : Group.IsNilpotent A := hAp.isNilpotent
     simpa [F, section8FittingSubgroup] using
-      section12_le_fittingSubgroupOf_of_normalIn_nilpotent
+      SignalizerFunctorTheorem.McBride.FrameItems.le_fittingSubgroupOf_of_normal_subgroupOf
         (G := G) (H := H) (N := A) hAnorm.1 hAnorm.2 hA_nil
   let A0 : Subgroup F := A.subgroupOf F
   have hA0p : IsPGroup p.val A0 :=
@@ -200,57 +201,6 @@ public theorem CFSG.section12_all_sylow_comm_of_one_pre
   rw [← hg]
   exact hconj_comm
 
-omit [IsMinCE G] in
-public theorem CFSG.section12_sylow_subgroupOf_normalizer_isHall_pre
-    {p : Nat.Primes} (P : Sylow p.val G) :
-    IsHallSubgroup ({p} : Set Nat.Primes)
-      ((P : Subgroup G).subgroupOf
-        (Subgroup.normalizer (((P : Subgroup G) : Set G)))) := by
-  classical
-  have : Fact p.val.Prime := ⟨p.property⟩
-  let N : Subgroup G := Subgroup.normalizer (((P : Subgroup G) : Set G))
-  let Psub : Subgroup N := (P : Subgroup G).subgroupOf N
-  let PN : Sylow p.val N := P.subtype (by
-    simpa [N] using (Subgroup.le_normalizer : (P : Subgroup G) ≤
-      Subgroup.normalizer (((P : Subgroup G) : Set G))))
-  have hPsub_eq : Psub = (PN : Subgroup N) := by
-    ext x
-    simp [Psub, PN, Sylow.subtype, N, Subgroup.mem_subgroupOf]
-  refine isHallSubgroup_of (G := N) (π := ({p} : Set Nat.Primes)) (H := Psub) ?_ ?_
-  · intro q hq_dvd
-    have hPsubp : IsPGroup p.val Psub := by
-      rw [hPsub_eq]
-      exact PN.isPGroup
-    exact section8_isPiSubgroup_singleton_of_isPGroup hPsubp q hq_dvd
-  · intro q hq_mem hq_dvd_index
-    have hq_eq : q = p := by simpa using hq_mem
-    subst q
-    exact PN.not_dvd_index (by simpa [hPsub_eq] using hq_dvd_index)
-
-omit [IsMinCE G] in
-public theorem CFSG.section12_exists_complementInNormalizer_pre
-    {p : Nat.Primes} (P : Sylow p.val G) :
-    ∃ V : Subgroup G, section10ComplementInNormalizer P V := by
-  classical
-  have : Fact p.val.Prime := ⟨p.property⟩
-  let N : Subgroup G := Subgroup.normalizer (((P : Subgroup G) : Set G))
-  let Psub : Subgroup N := (P : Subgroup G).subgroupOf N
-  have hHall : IsHallSubgroup ({p} : Set Nat.Primes) Psub := by
-    simpa [Psub, N] using section12_sylow_subgroupOf_normalizer_isHall_pre (G := G) P
-  obtain ⟨Vsub, hVsub⟩ :=
-    Subgroup.exists_right_complement'_of_coprime
-      (N := Psub) hHall.card_coprime_index
-  refine ⟨Vsub.map N.subtype, ?_⟩
-  refine ⟨?_, ?_⟩
-  · intro x hx
-    rcases Subgroup.mem_map.mp hx with ⟨y, _hy, rfl⟩
-    exact y.property
-  · have hVsub_eq : ((Vsub.map N.subtype).subgroupOf N) = Vsub := by
-      simpa [N] using (subgroupOf_map_subtype_eq (K := N) Vsub)
-    change Psub.IsComplement' ((Vsub.map N.subtype).subgroupOf N)
-    rw [hVsub_eq]
-    exact hVsub
-
 public theorem CFSG.section12_lemma_12_8_c_core_pre
     {M E E₁₂ E₁ E₂ E₃ A : Subgroup G} {p : Nat.Primes} {S : Sylow p.val G}
     (hM : M ∈ section9MaximalSubgroups G)
@@ -305,18 +255,18 @@ public theorem CFSG.section12_lemma_12_8_c_core_pre
     exact (Subgroup.normal_subgroupOf_iff_le_normalizer hFNA_le_E).2 hE_le_norm_FNA
   have hFNA_le_FE : section8FittingSubgroup NA ≤ section8FittingSubgroup E := by
     simpa [section8FittingSubgroup] using
-      section12_le_fittingSubgroupOf_of_normalIn_nilpotent
+      SignalizerFunctorTheorem.McBride.FrameItems.le_fittingSubgroupOf_of_normal_subgroupOf
         (G := G) (H := E) (N := section8FittingSubgroup NA)
         hFNA_normE.1 hFNA_normE.2 (section8FittingSubgroup_isNilpotent NA)
   have hNA_ne_top : NA ≠ ⊤ := by
     simpa [NA] using
-      section12_normalizer_ne_top_of_ne_bot_ne_top_pre
+      CFSG.section10_normalizer_ne_top_of_ne_bot_ne_top_for_10_10
         (G := G) (Q := A) (section12_rankTwo_ne_bot hA)
         (section12_rankTwo_ne_top_of_minCE_pre hA)
   have hNAsolv : Group.IsSolvable NA :=
     IsMinCE.proper_subgroups_solvable NA (lt_top_iff_ne_top.2 hNA_ne_top)
   have hNAodd : Odd (Nat.card NA) :=
-    odd_of_card_dvd IsMinCE.odd_order (Subgroup.card_subgroup_dvd_card NA)
+    Odd.of_dvd_nat IsMinCE.odd_order (Subgroup.card_subgroup_dvd_card NA)
   have hFNA_rank : groupRank (fittingSubgroup NA) ≤ 2 := by
     let FNA : Subgroup G := section8FittingSubgroup NA
     let eFNA : fittingSubgroup NA ≃* FNA :=
@@ -327,9 +277,9 @@ public theorem CFSG.section12_lemma_12_8_c_core_pre
     let eFNAE : FNAE ≃* FNA := Subgroup.subgroupOfEquivOfLe (H := FNA) (K := E)
       (by simpa [FNA] using hFNA_le_E)
     have hFNA_rank_le_E : groupRank FNA ≤ groupRank E :=
-      (section12_groupRank_le_of_equiv eFNAE).trans
-        (section8_groupRank_le_of_subgroup FNAE)
-    exact (section12_groupRank_le_of_equiv eFNA.symm).trans
+      (CFSG.groupRank_le_of_equiv eFNAE).trans
+        (CFSG.groupRank_le_of_subgroup FNAE)
+    exact (CFSG.groupRank_le_of_equiv eFNA.symm).trans
       (hFNA_rank_le_E.trans (section12_groupRank_E_le_two hM hE.1))
   have hDerNA_nil : Group.IsNilpotent (derivedSubgroup NA) :=
     theorem_4_20_a (G := NA) hNAsolv hNAodd (Or.inr hFNA_rank)
@@ -384,7 +334,7 @@ public theorem CFSG.section12_lemma_12_8_c_core_pre
       simpa [section12OmegaOneSubgroup] using
         congrArg (fun K : Subgroup G => (K : Set G)) hOmegaS
     simpa [NA, hΩset_eq] using hleΩ
-  obtain ⟨V, hVcomp⟩ := section12_exists_complementInNormalizer_pre (G := G) S
+  obtain ⟨V, hVcomp⟩ := CFSG.section10_exists_complementInNormalizer (G := G) S
   have hS_le_der :
       (S : Subgroup G) ≤ ambientDerivedSubgroup
         (Subgroup.normalizer ((S : Subgroup G) : Set G)) :=
@@ -392,7 +342,7 @@ public theorem CFSG.section12_lemma_12_8_c_core_pre
   have hDerNS_le_FE :
       ambientDerivedSubgroup (Subgroup.normalizer ((S : Subgroup G) : Set G)) ≤
         section8FittingSubgroup E :=
-    (section12_ambientDerivedSubgroup_mono hNS_le_NA).trans hDerNA_le_FE
+    (CFSG.section10_ambientDerivedSubgroup_le_of_le hNS_le_NA).trans hDerNA_le_FE
   have hS_le_FE : (S : Subgroup G) ≤ section8FittingSubgroup E :=
     hS_le_der.trans hDerNS_le_FE
   have hFE_le_CS :
@@ -503,7 +453,7 @@ public theorem CFSG.section12_tau2_core_fitting_eq_E2_of_abelian_sylow_pre
     hK_le_F.trans (by simpa [F] using section8FittingSubgroup_le E)
   have hE_norm_K : E ≤ Subgroup.normalizer (K : Set G) := by
     simpa [K, F] using
-      section8_le_normalizer_piCoreIn_of_le_normalizer
+      CFSG.le_normalizer_piCoreIn_of_le_normalizer
         (G := G) (π := π) (H := F) (P := E)
         (by simpa [F] using section10_le_normalizer_fitting (G := G) E)
   have hK_normE : (K.subgroupOf E).Normal :=
@@ -511,7 +461,7 @@ public theorem CFSG.section12_tau2_core_fitting_eq_E2_of_abelian_sylow_pre
   have hKπE : IsPiSubgroup (G := E) π (K.subgroupOf E) := by
     intro q hqcard
     have hcard : Nat.card (K.subgroupOf E) = Nat.card K :=
-      natCard_subgroupOf_eq K E hK_le_E
+      CFSG.rankThree_card_subgroupOf_eq K E hK_le_E
     exact (piCoreIn_isPiSubgroup (G := G) π F) q (by simpa [K, hcard] using hqcard)
   have : (K.subgroupOf E).Normal := hK_normE
   have hK_le_E2 : K ≤ E₂ := by
@@ -571,7 +521,7 @@ public theorem CFSG.lemma_12_8_a
     exact piCoreIn_le (G := G) (section12Tau2Primes M) F
   have hE_norm_K : E ≤ Subgroup.normalizer (K : Set G) := by
     simpa [K, F] using
-      section8_le_normalizer_piCoreIn_of_le_normalizer
+      CFSG.le_normalizer_piCoreIn_of_le_normalizer
         (G := G) (π := section12Tau2Primes M) (H := F) (P := E)
         (by simpa [F] using section10_le_normalizer_fitting (G := G) E)
   have hE2norm : section10NormalIn E₂ E := by

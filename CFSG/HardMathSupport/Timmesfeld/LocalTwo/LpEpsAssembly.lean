@@ -4,6 +4,8 @@ public import CFSG.HardMathSupport.Timmesfeld.LocalTwo.LpEpsUpper
 public import CFSG.HardMathSupport.Timmesfeld.LocalTwo.LpEpsLower
 public import CFSG.HardMathSupport.Timmesfeld.LocalTwo.LpEpsLift
 public import CFSG.HardMathSupport.Timmesfeld.Balance.Alt.Assembly
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.Shared.LocalAnalysis.GLTheoremB.BarXTools
 
 public section
 

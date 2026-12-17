@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Walter.Ree.Bombieri.PolyList
+import CFSG.Mathlib.Algebra.BigOperators.Group.Finset.Defs
 
 public section
 

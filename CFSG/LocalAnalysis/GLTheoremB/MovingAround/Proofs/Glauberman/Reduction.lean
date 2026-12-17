@@ -129,7 +129,7 @@ theorem chief_pow_mem {P X Y : Subgroup G} (hPn : P.Normal) (hPp : IsPGroup p P)
   have hYn : Y.Normal := hc.1
   have hXn : X.Normal := hc.2.1
   have hXY : X < Y := hc.2.2.1
-  have hYY : ⁅Y, Y⁆ ≤ X := comm_self_le_of_chief hPp.isNilpotent hPn hYP hc
+  have hYY : ⁅Y, Y⁆ ≤ X := GH74.GLS.Stage2.Signalizer.L53.comm_self_le hPp.isNilpotent hPn hYP hc
   have hcommX : ∀ a ∈ Y, ∀ b ∈ Y,
       Commute (QuotientGroup.mk' X a) (QuotientGroup.mk' X b) := by
     intro a ha b hb
@@ -162,7 +162,7 @@ theorem chief_pow_mem {P X Y : Subgroup G} (hPn : P.Normal) (hPp : IsPGroup p P)
   have hW₀Y : W₀ ≤ Y := fun y hy => hy.1
   have hW₀X : W₀ ≠ X := by
     intro heq
-    obtain ⟨y, hyY, hyX⟩ := _root_.IsConcreteLE.exists_of_lt hXY
+    obtain ⟨y, hyY, hyX⟩ := _root_.exists_mem_notMem_of_lt hXY
     have hex : ∃ k, y ^ p ^ k ∈ X := by
       obtain ⟨k, hk⟩ := hPp ⟨y, hYP hyY⟩
       refine ⟨k, ?_⟩

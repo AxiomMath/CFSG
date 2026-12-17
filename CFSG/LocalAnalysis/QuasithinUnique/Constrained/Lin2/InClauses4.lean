@@ -3,6 +3,9 @@ module
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Lin2.InSinger
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Lin2.InClauses2
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Lin2.InPartII4
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.GroupTheory.ElementaryAbelianTransport_2
 
 public section
 
@@ -12,26 +15,6 @@ open CFSG.Open CFSG.Quasithin
 open scoped Pointwise commutatorElement
 
 variable {G : Type} [Group G] [Finite G] {T M H S L D : Subgroup G} {n : ℕ}
-
-omit [Finite G] in
-theorem commute_of_sup {A B : Subgroup G} (hA : ∀ a ∈ A, ∀ a' ∈ A, a * a' = a' * a)
-    (hB : ∀ b ∈ B, ∀ b' ∈ B, b * b' = b' * b) (hAB : ∀ a ∈ A, ∀ b ∈ B, a * b = b * a) :
-    ∀ x ∈ A ⊔ B, ∀ y ∈ A ⊔ B, x * y = y * x := by
-  have hN : B ≤ Subgroup.normalizer (A : Set G) := le_normalizer_of_commute hAB
-  intro x hx y hy
-  obtain ⟨a, ha, b, hb, rfl⟩ := (mem_sup_iff_of_le_normalizer hN).1 hx
-  obtain ⟨a', ha', b', hb', rfl⟩ := (mem_sup_iff_of_le_normalizer hN).1 hy
-  have e1 : a * a' = a' * a := hA a ha a' ha'
-  have e2 : b * b' = b' * b := hB b hb b' hb'
-  have e3 : a * b' = b' * a := hAB a ha b' hb'
-  have e4 : a' * b = b * a' := hAB a' ha' b hb
-  calc a * b * (a' * b') = a * (b * a') * b' := by group
-    _ = a * (a' * b) * b' := by rw [e4]
-    _ = (a * a') * (b * b') := by group
-    _ = (a' * a) * (b' * b) := by rw [e1, e2]
-    _ = a' * (a * b') * b := by group
-    _ = a' * (b' * a) * b := by rw [e3]
-    _ = a' * b' * (a * b) := by group
 
 section Clauses4
 
@@ -98,7 +81,7 @@ theorem Lin2Cfg.exists_mem_normalizer_not_mem_S {B : Subgroup G}
   push Not at hcon
   have : T ≤ S := by
     rw [← h8]
-    exact sup_le (thompsonJ_le_self S) (fun t ht => hcon t ht.1 ht.2)
+    exact sup_le (Setup.Campbell.thompsonJ_le_self' S) (fun t ht => hcon t ht.1 ht.2)
   exact h.S_ne_T (le_antisymm h.S_le_T this)
 
 theorem Lin2Data.B_abelian_of_Z_ne_bot {B : Subgroup G} (hZ : blockZ L ≠ ⊥)
@@ -113,7 +96,7 @@ theorem Lin2Data.B_abelian_of_Z_ne_bot {B : Subgroup G} (hZ : blockZ L ≠ ⊥)
   have hEN := h11 x hx hxS
   have hEN' := h11 x⁻¹ hx' hxS'
   have hDN : D ≤ Subgroup.normalizer ((conjR D x : Subgroup G) : Set G) := by
-    refine le_normalizer_of_conj_mem fun d hd e he => ?_
+    refine le_normalizer_of_forall_conj fun d hd e he => ?_
     rw [mem_conjR] at he ⊢
     have h1 : x * d * x⁻¹ ∈ conjR D x⁻¹ := by
       rw [mem_conjR]
@@ -139,7 +122,7 @@ theorem Lin2Data.B_abelian_of_Z_ne_bot {B : Subgroup G} (hZ : blockZ L ≠ ⊥)
       _ = e * d := by group
   intro a ha b hb
   rw [hBeq] at ha hb
-  exact commute_of_sup (fun a ha a' ha' => h.D_comm ha ha')
+  exact comm_sup_of (fun a ha a' ha' => h.D_comm ha ha')
     (fun b hb b' hb' => h.conjR_D_comm hb hb') hcomm a ha b hb
 
 theorem Lin2Data.card_center_R_of_Z_bot (hZ : blockZ L = ⊥) :
@@ -264,7 +247,7 @@ theorem Lin2Data.B_abelian_of_Z_bot {B : Subgroup G} (hZ : blockZ L = ⊥)
     exact centerOf_normalized (hBN hb)
   have hZel : IsElemAbelian 2 (centerOf (thompsonJ S)) := by
     rw [← dat.U_inf_conjU_eq_center h hxT hxS]
-    exact IsElemAbelian.mono inf_le_left (dat.U_elem h)
+    exact Fan86.Sigma3.elem_mono inf_le_left (dat.U_elem h)
   have hZcard := dat.card_center_R_of_Z_bot h hZ
   have hZne : centerOf (thompsonJ S) ≠ ⊥ := by
     intro hbot
@@ -298,7 +281,7 @@ theorem Lin2Data.B_abelian_of_Z_bot {B : Subgroup G} (hZ : blockZ L = ⊥)
     hEfree (by rw [card_conjR]; exact h.card_D)
   intro a ha b hb
   rw [hBeq] at ha hb
-  exact commute_of_sup (fun a ha a' ha' => h.D_comm ha ha')
+  exact comm_sup_of (fun a ha a' ha' => h.D_comm ha ha')
     (fun b hb b' hb' => h.conjR_D_comm hb hb') hcomm a ha b hb
 
 theorem Lin2Data.exists_B : ∃ B : Subgroup G, Lin2BProps T S (thompsonJ S) D B := by

@@ -1,6 +1,7 @@
 module
 
 public import CFSG.RankThree.PartTwo.Sec15.Item1518Res2ProofCent
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
 
 public section
 
@@ -27,16 +28,6 @@ open CFSG CFSG.RankThree CFSG.RankThree.PartTwo CFSG.RankThree.PartTwo.Sec13
             ∃ E : Subgroup G, E ≤ A ⊓ Y₀ ∧ Nat.card E = 9
 
 namespace Proof1518R2
-
-theorem not_modNine_of_not_three_dvd {f : ℕ} (h : ¬ 3 ∣ f) :
-    ¬ (2 ^ f % 9 = 1 ∨ 2 ^ f % 9 = 8) := by
-  have key : 2 ^ f % 9 = 2 ^ (f % 6) % 9 := by
-    conv_lhs => rw [← Nat.div_add_mod f 6, pow_add, pow_mul]
-    rw [Nat.mul_mod, Nat.pow_mod]
-    norm_num
-  rw [key]
-  have hf : f % 6 = 1 ∨ f % 6 = 2 ∨ f % 6 = 4 ∨ f % 6 = 5 := by omega
-  rcases hf with h1 | h1 | h1 | h1 <;> rw [h1] <;> norm_num
 
 theorem not_sign_or_dvd_of_isChoice1519 {m p f : ℕ} (hch : IsChoice1519 m p) (hp3 : 3 < p)
     (hf : 1 ≤ f) (hmf : m = 2 * f) : ¬ ((2 : ZMod p) ^ f = sign1519 f p ∨ p ∣ f) := by
@@ -131,7 +122,7 @@ theorem step1519HessE9_of (hD : Step1519Y0E9) (hK : KS1519HessCentAut) : Step151
   rw [autQuotTwo_eq_conj e heY]
   intro hp
   exact not_sign_or_dvd_of_isChoice1519 hch hp3 hf hmf
-    (hK _ f hf hisoY (not_modNine_of_not_three_dvd h3f) _ hord p hch.1 hp3 hp)
+    (hK _ f hf hisoY (not_two_pow_mod_nine h3f) _ hord p hch.1 hp3 hp)
 
 theorem step1519CentAut_of_y0E9 (hD : Step1519Y0E9) (hK : KS1519HessCentAut) :
     Step1519CentAut :=

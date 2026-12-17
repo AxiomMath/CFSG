@@ -1,6 +1,7 @@
 module
 
 public import CFSG.RankThree.PartOne.S11c.Sec66Glue
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
 
 public section
 
@@ -21,34 +22,6 @@ theorem mem_center_of_centerQuotientConj_eq_one {L : Subgroup G} (hL : Group.IsP
   rw [Subgroup.mem_center_iff]
   intro g
   exact Subtype.ext (this g).symm
-
-theorem exists_pow_mul_eq {L : Subgroup G} {g : G} (hg : g ∈ Subgroup.normalizer (L : Set G))
-    {l : G} (hl : l ∈ L) (n : ℕ) : ∃ l' ∈ L, (l * g) ^ n = l' * g ^ n := by
-  induction n with
-  | zero => exact ⟨1, L.one_mem, by simp⟩
-  | succ n ih =>
-    obtain ⟨l', hl', h⟩ := ih
-    refine ⟨l' * (g ^ n * l * (g ^ n)⁻¹), L.mul_mem hl' ?_, ?_⟩
-    · have hgn : g ^ n ∈ Subgroup.normalizer (L : Set G) := Subgroup.pow_mem _ hg n
-      exact (Subgroup.mem_normalizer_iff.mp hgn l).mp hl
-    · rw [pow_succ, h]
-      group
-
-theorem pow_apply_eq_of_fix {T : Type} [Group T] {β : MulAut T} {r : T} (h : β r = r) (k : ℕ) :
-    (β ^ k) r = r := by
-  induction k with
-  | zero => simp
-  | succ k ih =>
-    rw [pow_succ, MulAut.mul_apply, h, ih]
-
-theorem pow_apply_mem_of_inv {T : Type} [Group T] {β : MulAut T} {U : Subgroup T}
-    (h : ∀ u ∈ U, β u ∈ U) (k : ℕ) : ∀ u ∈ U, (β ^ k) u ∈ U := by
-  induction k with
-  | zero => intro u hu; simpa using hu
-  | succ k ih =>
-    intro u hu
-    rw [pow_succ, MulAut.mul_apply]
-    exact ih _ (h u hu)
 
 variable [Finite G]
 
@@ -76,7 +49,7 @@ theorem exists_lift_pElement {p : ℕ} (hp : p.Prime) {L : Subgroup G} (hL : Gro
   have hymem : y ∈ L ⊔ Subgroup.zpowers x :=
     Subgroup.mul_mem _ (Subgroup.mem_sup_left l.2)
       (Subgroup.mem_sup_right (Subgroup.pow_mem _ (Subgroup.mem_zpowers x) j))
-  obtain ⟨l', hl', hl'y⟩ := exists_pow_mul_eq (L := L) (Subgroup.pow_mem _ hx j) l.2 p
+  obtain ⟨l', hl', hl'y⟩ := pow_mul_mem_coset (K := L) (Subgroup.pow_mem _ hx j) l.2 p
   have hypL : y ^ p ∈ L := by
     have h1 : (x ^ j) ^ p = 1 := by rw [← pow_mul, mul_comm, pow_mul, hxp, one_pow]
     rw [hy, hl'y, h1, mul_one]

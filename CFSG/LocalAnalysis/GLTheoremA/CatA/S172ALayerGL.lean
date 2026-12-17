@@ -1,6 +1,10 @@
 module
 
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.S172ALayerF4
+import CFSG.Mathlib.GroupTheory.IsSubnormal
+import CFSG.Mathlib.FieldTheory.PrimeField
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.LinearAlgebra.DFinsupp
 
 public section
 
@@ -30,13 +34,13 @@ theorem Nsub_isQuasisimple_c {c : ℕ} (hc3 : 3 ≤ c) (h3 : e ^ 3 = 1)
     (hc : Module.finrank (ZMod 2) (fixSp e) = c) : CFSG.Open.IsQuasisimple (Nsub h3) := by
   obtain ⟨hs, hn⟩ := Nsub_simple_nonab_c hc3 h3 hc
   have := hs
-  exact isQuasisimple_of_simple_nonab hn
+  exact HardMathSupport.Solomon.Coordinator.b3Lie_isQuasisimple_of_simple hn
 
 theorem Nsub_center_c {c : ℕ} (hc3 : 3 ≤ c) (h3 : e ^ 3 = 1)
     (hc : Module.finrank (ZMod 2) (fixSp e) = c) : Subgroup.center (Nsub h3) = ⊥ := by
   obtain ⟨hs, hn⟩ := Nsub_simple_nonab_c hc3 h3 hc
   have := hs
-  exact center_eq_bot_of_simple_nonab hn
+  exact GorensteinWalter.Helpers.center_eq_bot_of_noncommutative hn
 
 theorem three_dvd_card_Nsub_c {k : ℕ} (hk : 1 ≤ k) (h3 : e ^ 3 = 1)
     (hc : Module.finrank (ZMod 2) (fixSp e) = 2 * k + 1) : 3 ∣ Nat.card (Nsub h3) := by
@@ -61,7 +65,7 @@ theorem card_le_three_pow (E : Subgroup (V ≃ₗ[ZMod 2] V)) (hE : IsElemAbelia
     Nat.card E ≤ 3 ^ (Module.finrank (ZMod 2) V / 2) := by
   classical
   have : Fintype E := Fintype.ofFinite E
-  obtain ⟨kE, hkE⟩ := card_eq_pow_three hE
+  obtain ⟨kE, hkE⟩ := HardMathSupport.Timmesfeld.Tables.T1b.exists_card_pow_of_isElemAbelian hE
   have hodd : Odd (Fintype.card E) := by
     rw [← Nat.card_eq_fintype_card, hkE]
     exact Odd.pow (by decide)
@@ -151,7 +155,7 @@ theorem pointwise_ker_le_cent {d : V ≃ₗ[ZMod 2] V} (h3 : d ^ 3 = 1)
   have hc := isCompl_fixSp_comSp h3
   apply LinearEquiv.ext
   intro v
-  obtain ⟨u, u', rfl⟩ := exists_decomp hc v
+  obtain ⟨u, u', rfl⟩ := exists_decomp_glue hc v
   simp only [mul_apply_eq_comp, map_add]
   rw [hg _ (hh.2 _ u.2), hh.1 _ u'.2, hg _ u.2, hh.1 _ (cent_com hgd u'.2)]
 
@@ -169,7 +173,7 @@ theorem glue_resFix_of_mem_Nsub (h3 : e ^ 3 = 1) {n : V ≃ₗ[ZMod 2] V} (hn : 
   rw [mem_Nsub] at hn
   apply LinearEquiv.ext
   intro v
-  obtain ⟨u, u', rfl⟩ := exists_decomp hc v
+  obtain ⟨u, u', rfl⟩ := exists_decomp_glue hc v
   rw [map_add, map_add, glue_apply_left, glue_apply_right, hn.1 u' u'.2]
   rfl
 
@@ -183,7 +187,7 @@ theorem conj_glue (h3 : e ^ 3 = 1) (g : Subgroup.centralizer ({e} : Set (V ≃�
     Subgroup.mem_centralizer_singleton_iff.1 ((Subgroup.centralizer _).inv_mem g.2)
   apply LinearEquiv.ext
   intro v
-  obtain ⟨u, u', rfl⟩ := exists_decomp hc v
+  obtain ⟨u, u', rfl⟩ := exists_decomp_glue hc v
   simp only [mul_apply_eq_comp, map_add]
   have hu : ((g : V ≃ₗ[ZMod 2] V)⁻¹ (u : V)) ∈ fixSp e := cent_fix hgi u.2
   have hu' : ((g : V ≃ₗ[ZMod 2] V)⁻¹ (u' : V)) ∈ comSp e := cent_com hgi u'.2
@@ -197,7 +201,7 @@ theorem conj_glue (h3 : e ^ 3 = 1) (g : Subgroup.centralizer ({e} : Set (V ≃�
   rw [glue_apply_left, glue_apply_right]
   rw [mul_apply_eq_comp, mul_apply_eq_comp, e1, resFix_apply]
   congr 1
-  exact apply_inv_apply (g : V ≃ₗ[ZMod 2] V) (u' : V)
+  exact Quasithin.SzN31.CntLin.apply_inv_apply (g : V ≃ₗ[ZMod 2] V) (u' : V)
 
 theorem glue_comm_of_comm (h3 : e ^ 3 = 1) {d : V ≃ₗ[ZMod 2] V}
     (hd : d ∈ Subgroup.centralizer ({e} : Set (V ≃ₗ[ZMod 2] V)))
@@ -208,7 +212,7 @@ theorem glue_comm_of_comm (h3 : e ^ 3 = 1) {d : V ≃ₗ[ZMod 2] V}
   have hde : d * e = e * d := Subgroup.mem_centralizer_singleton_iff.1 hd
   apply LinearEquiv.ext
   intro v
-  obtain ⟨u, u', rfl⟩ := exists_decomp hc v
+  obtain ⟨u, u', rfl⟩ := exists_decomp_glue hc v
   simp only [mul_apply_eq_comp, map_add]
   have hdu : d (u : V) ∈ fixSp e := cent_fix hde u.2
   have hdu' : d (u' : V) ∈ comSp e := cent_com hde u'.2

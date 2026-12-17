@@ -89,7 +89,7 @@ theorem twinFamily_fundSet_of_ctx3 [Finite (spinGroup Q)] (c : SpinCtx3 Q 𝓕)
     have := c.hdim
     omega
   have : Nontrivial (ι → 𝔽₃) := Module.finrank_pos_iff.mp hpos
-  have hcorr := spin_fund_correspondence odd_natCard_galoisField_three c.hQ hR₀ hconj
+  have hcorr := spin_fund_correspondence Quasithin.Ch3E213M.OLB.odd_card_gf3 c.hQ hR₀ hconj
     (fun R hR => hsingle _ hR₀ R hR) fr₀ himg hperp
   refine twinFamily_of_central3 (spinAction Q) (ker_spinAction_le_center Q) ?_ c.hG3 hcorr.1
     hcorr.2 hT
@@ -107,7 +107,7 @@ theorem modelTwinClass_odd3 {n a : ℕ} (hadm : StatedLieAdmissible .POmegaOdd n
     (h : ModelTwinClass 3 .POmegaOdd n 1 a) : a = 2 := by
   have hn3 : 3 ≤ n := hadm.2.2.1
   have h3 : (3 : ℕ) ^ 1 = 3 := by norm_num
-  have hodd := odd_natCard_galoisField_three
+  have hodd := Quasithin.Ch3E213M.OLB.odd_card_gf3
   have hM : modelUniv .POmegaOdd n 3 1 Fact.out =
       ⟨spinGroup (quadOdd n (GaloisField 3 1)), oddDatum n (GaloisField 3 1)⟩ := rfl
   have hsingle : FundamentalSingleClass .POmegaOdd (modelUniv .POmegaOdd n 3 1 Fact.out).D :=
@@ -156,7 +156,7 @@ theorem modelTwinClass_minus3 {n a : ℕ} (hadm : StatedLieAdmissible .POmegaMin
     (ha : 2 ≤ a) (h : ModelTwinClass 3 .POmegaMinus n 1 a) : a = 2 := by
   have hn4 : 4 ≤ n := hadm.2.2
   have h3 : (3 : ℕ) ^ 1 = 3 := by norm_num
-  have hodd := odd_natCard_galoisField_three
+  have hodd := Quasithin.Ch3E213M.OLB.odd_card_gf3
   have h2 : (2 : 𝔽₃) ≠ 0 := IsFundamental.two_ne_zero_of_odd hodd
   have hM : modelUniv .POmegaMinus n 3 1 Fact.out =
       ⟨spinGroup (quadMinus n (GaloisField 3 1) (minusCoeffs 3 1).1 (minusCoeffs 3 1).2),
@@ -201,7 +201,7 @@ theorem modelTwinClass_minus3 {n a : ℕ} (hadm : StatedLieAdmissible .POmegaMin
   · subst hn
     exact twinFamily_le_two_of_noOrth hodd
       (fun F₀ F₁ hF => false_of_orth_quadMinus_four3 h2 (minusCoeffs_irr 3 1)
-        (by rw [natCard_galoisField_three]; norm_num) F₀ F₁ hF) hG
+        (by rw [Q3Z.natCard_galoisField_three]; norm_num) F₀ F₁ hF) hG
   · exact twinFamily_le_two_of_nine_le hodd ctx.hQ (by omega) hG
 
 end Minus
@@ -213,7 +213,7 @@ theorem modelTwinClass_plus3 {n a : ℕ} (hadm : StatedLieAdmissible .POmegaPlus
   have hn4 : 4 ≤ n := hadm.2.2
   have hn3 : 3 ≤ n := by omega
   have h3 : (3 : ℕ) ^ 1 = 3 := by norm_num
-  have hodd := odd_natCard_galoisField_three
+  have hodd := Quasithin.Ch3E213M.OLB.odd_card_gf3
   have hM : modelUniv .POmegaPlus n 3 1 Fact.out =
       ⟨spinGroup (quadPlus n (GaloisField 3 1)), plusDatum n (GaloisField 3 1) hn3⟩ :=
     (rfl : modelUniv .POmegaPlus n 3 1 Fact.out =

@@ -16,14 +16,6 @@ section ETwoCore
 
 variable {Q : Type*} [Group Q] [Finite Q]
 
-omit [Finite Q] in
-theorem component_not_isSolvable {K : Subgroup Q} (hK : CFSG.IsComponent K) :
-    ¬ Group.IsSolvable K := by
-  intro hs
-  have : Nontrivial K := CFSG.LocalCores.isQuasisimple_nontrivial hK.1
-  have : Group.IsPerfect K := hK.1.1
-  exact Group.IsPerfect.not_isSolvable K inferInstance
-
 theorem exists_component_le_of_normal (hrad : CFSG.solvableRadical Q = ⊥) {N : Subgroup Q}
     [N.Normal] (hN : N ≠ ⊥) : ∃ K : Subgroup Q, CFSG.IsComponent K ∧ K ≤ N := by
   obtain ⟨M₀, ⟨hM₀n, hM₀1, hM₀N⟩, hM₀min⟩ := (Set.toFinite {M : Subgroup Q |
@@ -33,7 +25,7 @@ theorem exists_component_le_of_normal (hrad : CFSG.solvableRadical Q = ⊥) {N :
       le_antisymm hle (hM₀min ⟨hM, hM1, hle.trans hM₀N⟩ hle)
   have hF := CFSG.LocalCores.le_generalizedFitting_of_minimal hM₀n hM₀1 hmin
   have hFit : CFSG.fittingSubgroup Q = ⊥ := by
-    refine le_bot_iff.1 (hrad ▸ A3.le_solvableRadical
+    refine le_bot_iff.1 (hrad ▸ Timmesfeld.Bridge.le_solvableRadical'
       (CFSG.LocalCores.fitting_nilpotent (G := Q)).2.1 ?_)
     have := (CFSG.LocalCores.fitting_nilpotent (G := Q)).1
     infer_instance
@@ -51,11 +43,7 @@ theorem exists_component_le_of_normal (hrad : CFSG.solvableRadical Q = ⊥) {N :
     (Subgroup.mem_centralizer_iff.1 (hlc (hlayer ha)) b hb).symm
   have hsolv : Group.IsSolvable M₀ :=
     Group.isSolvable_of_comm fun a b => Subtype.ext (hab a a.2 b b.2)
-  exact hM₀1 (le_bot_iff.1 (hrad ▸ A3.le_solvableRadical hM₀n hsolv))
-
-theorem pCore_two_le_solvableRadical : CFSG.Open.pCore 2 Q ≤ CFSG.solvableRadical Q :=
-  A3.le_solvableRadical inferInstance
-    (E1.isSolvable_of_isPGroup_two (CFSG.LieType.BorelTits.pCore_isPGroup 2))
+  exact hM₀1 (le_bot_iff.1 (hrad ▸ Timmesfeld.Bridge.le_solvableRadical' hM₀n hsolv))
 
 theorem eTwo_core {S B : Subgroup Q} (hE : E1.ETwo Q S B) {N : Subgroup Q} [N.Normal]
     (hNB : IsPGroup 2 ↥⁅B, N⁆) : N ≤ CFSG.solvableRadical Q := by
@@ -114,8 +102,8 @@ theorem eTwo_core {S B : Subgroup Q} (hE : E1.ETwo Q S B) {N : Subgroup Q} [N.No
     rintro _ ⟨a, ha, rfl⟩
     have h1 : ⁅s, a⁆ ∈ CFSG.Open.pCore 2 Q := by
       have := (E1.mem_tauOf.1 hs).2.2 a ha
-      rwa [E1.pCoreOf_top_eq] at this
-    have h3 : π ⁅s, a⁆ = 1 := (QuotientGroup.eq_one_iff _).2 (pCore_two_le_solvableRadical h1)
+      rwa [B6.pCoreOf_top] at this
+    have h3 : π ⁅s, a⁆ = 1 := (QuotientGroup.eq_one_iff _).2 (Timmesfeld.Bridge.pCore_le_solvableRadical h1)
     rw [map_commutatorElement] at h3
     exact commutatorElement_eq_one_iff_mul_comm.1 h3
   have hLB : ∀ x ∈ L, ∀ b ∈ Bb, x * b = b * x := by
@@ -179,7 +167,7 @@ theorem eTwo_closed {S B : Subgroup Q} (hE : E1.ETwo Q S B) {N : Subgroup Q} [N.
   have hS : IsSylowIn 2 (P₀ ⊓ N) N :=
     hP₀.inf_normal hNR (Subgroup.Normal.subgroupOf inferInstance _)
   have hO2 : CFSG.Open.pCore 2 Q ≤ P₀ :=
-    E1.le_of_isSylowIn_of_normal hP₀ hP₀n pCore_two_le_solvableRadical
+    E1.le_of_isSylowIn_of_normal hP₀ hP₀n Timmesfeld.Bridge.pCore_le_solvableRadical
       (CFSG.LieType.BorelTits.pCore_isPGroup 2)
   have h12 : P₀ ⊓ N ≤ CFSG.Open.pCore 2 Q := by
     have hX2 : IsPGroup 2 ↥(P₀ ⊓ N) := hP₀.isPGroup.to_le inf_le_left

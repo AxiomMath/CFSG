@@ -6,7 +6,6 @@ public meta import CFSG.Sporadic.Co1Block.IotaData
 public meta import CFSG.Sporadic.Co1Block.Iota
 public meta import CFSG.Sporadic.Co1Block.CentCheck
 public meta import CFSG.Sporadic.Schreier.Co1ChainCheck
-public meta import CFSG.Sporadic.Schreier.Co1StabCheck
 public meta import CFSG.Sporadic.Schreier.Co1ThreeLocal
 public meta import CFSG.Sporadic.Schreier.Co1StabData
 public meta import Certificates.Data.CFSGNative.Co1Schreier.Base
@@ -125,7 +124,7 @@ theorem roots_get {i : Nat} (hi : i < 3) :
     bfsPosK QT.P QT.S QT.N (rowsKey (twoCRoots.getD i #[])) < QT.N ∧
       unpack 24 24 (RK i) = twoCRoots.getD i #[] := by
   have h := MatL.allN_iff.1 kR i hi
-  rw [MatL.strictB_eq, MatL.bAnd_eq, Bool.and_eq_true, Nat.blt_eq, beq_iff_eq] at h
+  rw [CFSG.KC.C690.gcSB, CFSG.KC.C690.gcBA, Bool.and_eq_true, Nat.blt_eq, beq_iff_eq] at h
   exact h
 
 theorem roots_len : twoCRoots.length = 3 := rfl
@@ -134,15 +133,11 @@ theorem root_getD {i : Nat} (hi : i < 3) : twoCRoots.getD i (one ()) = unpack 24
   rw [(roots_get hi).2, List.getD_eq_getElem _ _ (by rw [roots_len]; exact hi),
     List.getD_eq_getElem _ _ (by rw [roots_len]; exact hi)]
 
-theorem inv_of {X Y : Nat} (h : invOKK X Y = true) :
-    mul (unpack 24 24 X) (unpack 24 24 Y) = one () ∧ inv (unpack 24 24 X) = unpack 24 24 Y :=
-  invOKK_sound h
-
 theorem level_ok {i : Nat} (hi : i < 3) {P PAR LAB W S : Nat → Nat} {N : Nat}
     (h : levelK i P PAR LAB W S N = true) :
     conjLevelOK SL twoCRoots twoCCGens twoCCSizes i = true := by
   unfold levelK at h
-  rw [MatL.bAnd_eq, MatL.bAnd_eq, Bool.and_eq_true, Bool.and_eq_true, MatL.allN_iff] at h
+  rw [CFSG.KC.C690.gcBA, CFSG.KC.C690.gcBA, Bool.and_eq_true, Bool.and_eq_true, MatL.allN_iff] at h
   obtain ⟨hjs, hgen, hct⟩ := h
   have hjlt : ∀ l (hl : l < (twoCCGens.getD i []).length), (twoCCGens.getD i [])[l] < 42 :=
     fun l hl => by simpa using List.all_eq_true.1 hjs _ (List.getElem_mem hl)
@@ -155,8 +150,8 @@ theorem level_ok {i : Nat} (hi : i < 3) {P PAR LAB W S : Nat → Nat} {N : Nat}
       ∀ k < i, CFSG.KC.Co1B.mulWK (GM i l) (RK k) = CFSG.KC.Co1B.mulWK (RK k) (GM i l) := by
     intro l hl
     have h1 := hgen l hl
-    rw [MatL.bAnd_eq, Bool.and_eq_true, MatL.allN_iff] at h1
-    exact ⟨inv_of h1.1, fun k hk => Nat.eq_of_beq_eq_true (h1.2 k hk)⟩
+    rw [CFSG.KC.C690.gcBA, Bool.and_eq_true, MatL.allN_iff] at h1
+    exact ⟨CFSG.KS.SporSch.M24.MatL.invOK_of h1.1, fun k hk => Nat.eq_of_beq_eq_true (h1.2 k hk)⟩
   have hG : ((twoCCGens.getD i []).map fun j => SL.getD j (one ())).toArray =
       gensArr (twoCCGens.getD i []).length (GM i) := by
     apply Array.ext (by simp [gensArr])
@@ -221,8 +216,8 @@ theorem twoC_q_check : qCheckOf iotaCRows twoCD1 twoCBray twoCD2 twoCQRows 2048 
   · obtain ⟨i, hi, rfl⟩ := List.mem_map.1 hg
     have hi8 : i < 8 := by simpa [twoCBray] using hi
     have hb := MatL.allN_iff.1 kB i hi8
-    rw [MatL.bAnd_eq, Bool.and_eq_true, MatL.allN_iff] at hb
-    obtain ⟨h1, h2⟩ := inv_of hb.1
+    rw [CFSG.KC.C690.gcBA, Bool.and_eq_true, MatL.allN_iff] at hb
+    obtain ⟨h1, h2⟩ := CFSG.KS.SporSch.M24.MatL.invOK_of hb.1
     rw [h2, h1]
     refine ⟨beq_self_eq_true _, ?_⟩
     intro q hq

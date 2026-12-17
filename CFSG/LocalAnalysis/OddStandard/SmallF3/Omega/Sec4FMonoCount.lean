@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec4IBSpin
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -14,11 +16,6 @@ private def sec4FOffSet (a b : Fin 7) : Finset (Fin 7) :=
 
 private def sec4FPairSet (a b : Fin 7) (v : Fin 7 → ZMod 2) : Finset (Fin 7) :=
   Finset.univ.filter fun i => (i = a ∨ i = b) ∧ v i ≠ 0
-
-private lemma sec4F_zmod2_eq_one_of_ne_zero {x : ZMod 2} (hx : x ≠ 0) : x = 1 := by
-  fin_cases x
-  · exact absurd rfl hx
-  · rfl
 
 private lemma sec4FOffSet_card (a b : Fin 7) (hab : a ≠ b) : (sec4FOffSet a b).card = 5 := by
   have h : sec4FOffSet a b = (Finset.univ.erase a).erase b := by
@@ -159,9 +156,9 @@ theorem sec4F_mono_count {a b : Fin 7} (hab : a ≠ b) {u v : Fin 7 → ZMod 2} 
           have huk : u k ≠ 0 := hoffu k hk.1 hk.2
           constructor
           · intro huv
-            have hu1 : u k = 1 := sec4F_zmod2_eq_one_of_ne_zero huk
+            have hu1 : u k = 1 := zmod_two_eq_one huk
             by_contra hvk
-            exact huv (by rw [Pi.add_apply, hu1, sec4F_zmod2_eq_one_of_ne_zero hvk]; decide)
+            exact huv (by rw [Pi.add_apply, hu1, zmod_two_eq_one hvk]; decide)
           · intro hvk
             rw [Pi.add_apply, hvk, add_zero]
             exact huk
@@ -187,7 +184,7 @@ theorem sec4F_mono_count {a b : Fin 7} (hab : a ≠ b) {u v : Fin 7 → ZMod 2} 
       · exact hv0 k hka hkb
   · right
     funext k
-    have hca : v a = 1 := sec4F_zmod2_eq_one_of_ne_zero hc
+    have hca : v a = 1 := zmod_two_eq_one hc
     by_cases hka : k = a
     · subst hka
       rw [hca, Pi.add_apply, Pi.single_eq_same, Pi.single_eq_of_ne hab, add_zero]

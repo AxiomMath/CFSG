@@ -72,8 +72,8 @@ theorem D2L34BetaConf3.normalizer_le_of_char_cover_of_nine' {d : TauCeti.ValidLi
       QuotientGroup.mk' (primeComplementCore (G := H) 3) ⟨a, ha⟩ = k) :
     Subgroup.normalizer (V : Set G) ≤ H := by
   have hVC : Subgroup.normalizer (V : Set G) ≤ Subgroup.normalizer (C : Set G) := by
-    have h1 := CFSG.LieType.BorelTits.normalizer_le_normalizer_map_of_characteristic
-      (H := V) (C.subgroupOf V)
+    have h1 := Holt.General.NoRelevant.normalizer_le_normalizer_map
+      (M := V) (C.subgroupOf V)
     rwa [Subgroup.map_subgroupOf_eq_of_le hCV] at h1
   exact hVC.trans (D2L34BetaConf3.normalizer_le_of_cover_of_nine' hc hR9 hrk hOnly hC1
     (hV.to_le hCV) hcov)

@@ -24,9 +24,6 @@ theorem cartan_offDiag (hτ : τ = .E7 ∨ τ = .E8) (i j : Fin τ.rank) (h : i 
     rcases hτ with rfl | rfl <;> decide
   exact key (i, j) h
 
-theorem symmetrizer_diag (hτ : τ = .E7 ∨ τ = .E8) (i : Fin τ.rank) : τ.symmetrizer i i = 1 := by
-  rcases hτ with rfl | rfl <;> revert i <;> decide
-
 theorem symmetrizedCartan_eq (hτ : τ = .E7 ∨ τ = .E8) (i j : Fin τ.rank) :
     τ.symmetrizedCartan i j = τ.cartan i j := by
   rcases hτ with rfl | rfl <;> simp [Tag.symmetrizedCartan, Tag.symmetrizer]
@@ -45,12 +42,6 @@ theorem iform_self_eq_sum (hτ : τ = .E7 ∨ τ = .E8) (u : Fin τ.rank → ℤ
     iform u u = ∑ i, u i * ∑ j, τ.cartan i j * u j := by
   simp only [iform, symmetrizedCartan_eq hτ, Finset.mul_sum]
   exact Finset.sum_congr rfl fun i _ => Finset.sum_congr rfl fun j _ => by ring
-
-theorem iform_self_nonneg (x : Fin τ.rank → ℤ) : 0 ≤ iform x x := by
-  by_cases hx : x = 0
-  · subst hx
-    simp [iform]
-  · exact (iform_self_pos hx).le
 
 theorem even_iform_self (hτ : τ = .E7 ∨ τ = .E8) (v : Fin τ.rank → ℤ) : Even (iform v v) := by
   classical
@@ -134,7 +125,7 @@ theorem isRoot_of_nonneg_iform_eq_two (hτ : τ = .E7 ∨ τ = .E8) :
         rw [hw, iform_sub_left, iform_sub_right, iform_sub_right, iform_comm u (Pi.single i 1),
           hpair, hu2, iform_single_single_eq hτ]
         ring
-      have hnn := iform_self_nonneg w
+      have hnn := SeitzReduction.EPilot.iform_self_nonneg w
       have hk2' : k = 2 := by omega
       have hw0 : w = 0 := by
         by_contra hne

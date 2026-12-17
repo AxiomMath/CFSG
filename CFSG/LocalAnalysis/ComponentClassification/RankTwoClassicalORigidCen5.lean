@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentClassification.RankTwoClassicalAS76aProofOLayer
+import CFSG.Mathlib.Algebra.CharP.Invertible
+import CFSG.Shared.Mathlib.RingTheory.RegularLocalRing.Defs_16
 
 public section
 
@@ -40,9 +42,9 @@ theorem noNormalTwo_centralizer_oBarTwo_sup_oBarOne (hinj : Function.Injective (
     refine ⟨g, rfl, exists_oKappaGL_of_commute (hQ := hQ) (hSL := hSL) ht0 ht1
       (fun A => hinj ?_) (fun B => hinj ?_)⟩
     · rw [map_mul, map_mul]
-      exact (mem_centralizer_iff.mp hr _ (mem_sup_left ⟨A, rfl⟩)).symm
+      exact (mem_centralizer_iff.mp hr _ (Subgroup.mem_sup_left ⟨A, rfl⟩)).symm
     · rw [map_mul, map_mul]
-      exact (mem_centralizer_iff.mp hr _ (mem_sup_right ⟨B, rfl⟩)).symm
+      exact (mem_centralizer_iff.mp hr _ (Subgroup.mem_sup_right ⟨B, rfl⟩)).symm
   have hLC : f.range ≤ centralizer ((oBarTwo oe hQ hSL ⊔ oBarOne oe hQ hSL : Subgroup _) :
       Set (StatedProj (StatedOmega Q))) := by
     rw [le_centralizer_iff]

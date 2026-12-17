@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.H13.L32AC41a
 public import CFSG.GH74.QTGen4.DCopy.Quasithin.H13.L32AC36g
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -69,7 +70,7 @@ theorem l1T_le_normalizer_szS1_F4 (hN1 : LieSylowOver3) (h1222 : Stmt12_2_2_F4) 
         (isSylowTwoOf_subgroupOf hS) (fun x hx => hSY hx)
         (by rw [Subgroup.relIndex_subgroupOf hYK]; exact h3)
       intro y hy
-      exact (mem_normalizer_subgroupOf_iff hS.le ⟨y, hYK hy⟩).mp
+      exact (mem_normalizer_subgroupOf_iff_coe_mem hS.le ⟨y, hYK hy⟩).mp
         (h (show (⟨y, hYK hy⟩ : ↥Kb) ∈ Y₀.subgroupOf Kb from hy))
 
   set P := ((Subgroup.normalizer (S₁ : Set (↥H ⧸ CFSG.pCore 2 ↥H))).comap

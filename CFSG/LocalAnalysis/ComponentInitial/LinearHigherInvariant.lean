@@ -36,17 +36,6 @@ theorem transvection_mulVec {i j : Fin n} (c : K) (v : Fin n → K) :
   rw [transvection, add_mulVec, one_mulVec, single_mulVec]
   rfl
 
-theorem transvection_mem_unitriangular {i j : Fin n} (h : i < j) (c : K) :
-    SpecialLinearGroup.transvection h.ne c ∈ unitriangular n K := by
-  rw [mem_unitriangular, SpecialLinearGroup.transvection_coe]
-  refine ⟨fun r s hrs => ?_, fun r => ?_⟩
-  · rw [Matrix.add_apply, one_apply_ne hrs.ne', single_apply, ite_eq_right_iff.mpr, add_zero]
-    rintro ⟨rfl, rfl⟩
-    exact absurd (h.trans hrs) (lt_irrefl _)
-  · rw [Matrix.add_apply, one_apply_eq, single_apply, ite_eq_right_iff.mpr, add_zero]
-    rintro ⟨rfl, rfl⟩
-    exact absurd h (lt_irrefl _)
-
 theorem flagSpace_invariant (i : ℕ) {u : SpecialLinearGroup (Fin n) K}
     (hu : u ∈ upperTriangular n K) {v : Fin n → K} (hv : v ∈ flagSpace n K i) :
     (u : Matrix (Fin n) (Fin n) K) *ᵥ v ∈ flagSpace n K i := by
@@ -78,7 +67,7 @@ theorem eq_flagSpace_of_invariant {W : Submodule K (Fin n → K)}
     exact absurd (S.le_max' k hkS) (not_le.mpr hk)
   have hlow : ∀ i : Fin n, i < j₀ → (Pi.single i (1 : K) : Fin n → K) ∈ W := by
     intro i hi
-    have h1 := hW _ (transvection_mem_unitriangular hi 1) v hv
+    have h1 := hW _ (QuasithinUnique.K1.transvection_mem_unitriangular hi 1) v hv
     rw [SpecialLinearGroup.transvection_coe, ← transvection, transvection_mulVec, one_mul] at h1
     have h2 : (Pi.single i (v j₀) : Fin n → K) ∈ W := by
       have := W.sub_mem h1 hv
@@ -140,7 +129,7 @@ theorem unitriangular_invariant_subspaces :
     constructor
     · intro hv j hj
       have hj0 : (⟨0, by omega⟩ : Fin n) < j := by rw [Fin.lt_def]; simp; omega
-      have h := hv _ (transvection_mem_unitriangular hj0 1)
+      have h := hv _ (QuasithinUnique.K1.transvection_mem_unitriangular hj0 1)
       rw [SpecialLinearGroup.transvection_coe, ← transvection, transvection_mulVec, one_mul,
         add_eq_left] at h
       simpa using congrFun h ⟨0, by omega⟩
@@ -164,3 +153,57 @@ theorem unitriangular_invariant_subspaces :
 end LinearFlag
 
 end CFSG.LocalAnalysis.ComponentInitial
+
+end
+
+namespace CFSG.ASVolI
+open CFSG.LocalAnalysis.ComponentInitial
+open CFSG.LocalAnalysis.ComponentInitial.LinearFlag
+variable {K : Type} [Field K]
+
+public theorem burnsideF411_mem_flag2 {w : Fin 3 → K} : w ∈ flagSpace 3 K 2 ↔ w 2 = 0 := by
+  rw [mem_flagSpace]
+  constructor
+  · intro h
+    exact h 2 le_rfl
+  · intro h2 j hj
+    fin_cases j
+    · simp at hj
+    · simp at hj
+    · exact h2
+
+end CFSG.ASVolI
+
+namespace CFSG.RankThree.PartTwo.Sec19.Step1910Proof
+open Matrix
+open CFSG.LocalAnalysis.ComponentInitial.LinearFlag
+variable {F : Type} [Field F]
+
+public theorem _root_.CFSG.Quasithin.H13.A6.Aut20.comm_mem_unitriangular20 {r t : SpecialLinearGroup (Fin 3) F}
+    (hr : r ∈ upperTriangular 3 F) (ht : t ∈ upperTriangular 3 F) :
+    r * t * r⁻¹ * t⁻¹ ∈ unitriangular 3 F := by
+  have hrT := mem_upperTriangular_iff_isUpperTriangular.mp hr
+  have htT := mem_upperTriangular_iff_isUpperTriangular.mp ht
+  have hriT := coe_inv_isUpperTriangular hrT
+  have htiT := coe_inv_isUpperTriangular htT
+  refine ⟨(upperTriangular 3 F).mul_mem ((upperTriangular 3 F).mul_mem
+    ((upperTriangular 3 F).mul_mem hr ht) ((upperTriangular 3 F).inv_mem hr))
+    ((upperTriangular 3 F).inv_mem ht), fun i => ?_⟩
+  change ((r : Matrix (Fin 3) (Fin 3) F) * (t : Matrix (Fin 3) (Fin 3) F) *
+    ((r⁻¹ : SpecialLinearGroup (Fin 3) F) : Matrix (Fin 3) (Fin 3) F) *
+    ((t⁻¹ : SpecialLinearGroup (Fin 3) F) : Matrix (Fin 3) (Fin 3) F)) i i = 1
+  rw [mul_apply_self_of_isUpperTriangular ((hrT.mul htT).mul hriT) htiT,
+    mul_apply_self_of_isUpperTriangular (hrT.mul htT) hriT,
+    mul_apply_self_of_isUpperTriangular hrT htT]
+  have h1 := coe_inv_apply_self_of_isUpperTriangular hrT i
+  have h2 := coe_inv_apply_self_of_isUpperTriangular htT i
+  calc (r : Matrix (Fin 3) (Fin 3) F) i i * (t : Matrix (Fin 3) (Fin 3) F) i i *
+        ((r⁻¹ : SpecialLinearGroup (Fin 3) F) : Matrix (Fin 3) (Fin 3) F) i i *
+        ((t⁻¹ : SpecialLinearGroup (Fin 3) F) : Matrix (Fin 3) (Fin 3) F) i i =
+      ((r : Matrix (Fin 3) (Fin 3) F) i i *
+        ((r⁻¹ : SpecialLinearGroup (Fin 3) F) : Matrix (Fin 3) (Fin 3) F) i i) *
+      ((t : Matrix (Fin 3) (Fin 3) F) i i *
+        ((t⁻¹ : SpecialLinearGroup (Fin 3) F) : Matrix (Fin 3) (Fin 3) F) i i) := by ring
+    _ = 1 := by rw [h1, h2, one_mul]
+
+end CFSG.RankThree.PartTwo.Sec19.Step1910Proof

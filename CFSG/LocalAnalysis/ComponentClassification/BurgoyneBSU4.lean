@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.BurgoyneBSL4
 public import CFSG.LocalAnalysis.ComponentClassification.BurgoyneUSlice
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Mathlib.Data.Finset.Insert
 
 public noncomputable section
 
@@ -10,8 +12,7 @@ namespace CFSG.ComponentClassification.Burgoyne.B
 open Matrix CFSG Subgroup CFSG.Assembly.LowTwoRank CFSG.LocalAnalysis.ComponentInitial
 open CFSG.ComponentClassification.TBLit
 open CFSG.ComponentClassification.Burgoyne.Proj CFSG.ComponentClassification.Burgoyne.U
-open CFSG.ComponentClassification.Burgoyne.PSL (compInd signMat commute_signMat_iff
-  exists_not_mem_pair)
+open CFSG.ComponentClassification.Burgoyne.PSL (compInd signMat commute_signMat_iff)
 open scoped MatrixGroups
 
 variable {n : ℕ} {K : Type} [Field K]
@@ -47,17 +48,6 @@ theorem mat_commute_of_disjoint {I I' : Finset (Fin n)} (hII : Disjoint I I')
   rw [hGH, hHG, e1, e2]
 
 variable {p f : ℕ} (h : UnitaryFieldData p f K)
-
-include h in
-theorem utwo_ne_zero (hp2 : p ≠ 2) : (2 : K) ≠ 0 := by
-  have : Fact p.Prime := ⟨h.prime⟩
-  have := h.charP
-  intro e
-  have e' : ((2 : ℕ) : K) = 0 := by exact_mod_cast e
-  rw [CharP.cast_eq_zero_iff K p] at e'
-  have := Nat.le_of_dvd (by norm_num) e'
-  have := h.prime.two_le
-  exact hp2 (by omega)
 
 theorem ringChar_fixedSubfield_ne_two [Finite K] [Fact p.Prime] [CharP K p] (h2 : (2 : K) ≠ 0) :
     ringChar (CFSG.LieType.Steinberg.fixedSubfield K p f) ≠ 2 := by
@@ -149,7 +139,7 @@ theorem uslice_inter
   rw [hZ] at hxZ
   have hu2 : conjProjH (StatedSU 4 (p ^ f) K) (uPairSign h hab) ^ 2 = 1 := by
     rw [pow_two, ← map_mul, uPairSign_mul_self, map_one]
-  exact eq_one_or_eq_of_mem_zpowers hu2 hxZ
+  exact mem_zpowers_of_sq hu2 hxZ
 
 theorem uslice_isPComponent (hp2 : p ≠ 2) (h5 : 5 ≤ p ^ f) (hn : 3 ≤ n)
     (hinj : Function.Injective (MulAut.conj : StatedProj (StatedSU n (p ^ f) K) →*

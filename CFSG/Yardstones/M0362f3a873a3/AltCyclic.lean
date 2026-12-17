@@ -4,6 +4,8 @@ public import CFSG.LocalAnalysis.OddStandard.RouteWStdEleven
 public import CFSG.LocalAnalysis.OddStandard.AltStdSecTenL44
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HSStd.Section5Hered
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Frontier.Child7
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
+import CFSG.Shared.LocalAnalysis.ComponentClassification.CatLeafProofOddInnerPSp
 
 public section
 
@@ -30,7 +32,7 @@ theorem false_of_stdHyp_hs_ten_of_hsSection5
     obtain ⟨φ⟩ := h7 G K hK h2 hq
     obtain ⟨e⟩ := h.iso
     have hCz := card_centralizer_eq_two_mul_factorial h d T.card T.cent T.outer T.sq e
-    rw [card_centralizer_mulEquiv φ z] at hCz
+    rw [card_centralizer_congr φ z] at hCz
     have hord : orderOf (φ z) = 2 := by rw [MulEquiv.orderOf_eq]; exact d.order
     exact hn_card_centralizer_ne (φ z) hord hCz
 

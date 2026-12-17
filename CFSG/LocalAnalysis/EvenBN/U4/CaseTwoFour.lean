@@ -1,6 +1,11 @@
 module
 
 public import CFSG.LocalAnalysis.EvenBN.U4.CaseTwoThree
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Shared.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -8,8 +13,7 @@ namespace CFSG.LocalAnalysis.EvenBN.U4
 
 open Subgroup CFSG.Open CFSG.LocalAnalysis CFSG.LocalAnalysis.ComponentInitial
   CFSG.ClassicalGroups.UnitaryFlag CFSG.LocalAnalysis.ComponentInitial.UnitaryHigher
-open CFSG.LocalAnalysis.EvenBN.Common (prodFactorOne prodFactorTwo mem_normalizer_inf
-  mem_normalizer_sup)
+open CFSG.LocalAnalysis.EvenBN.Common (prodFactorOne prodFactorTwo)
 open scoped MatrixGroups Pointwise
 
 namespace Setting
@@ -121,16 +125,16 @@ theorem mem_centralizer_K1'_of_mem_J2 [Fintype k] (hS : Setting h L η t Q T)
   have hjX' : j ∈ normalizer (prodFactorOne ψ : Set G) := mem_normalizer_of_mem_centralizer' hjX
   have hjK : j ∈ normalizer ((𝓨t ⊔ prodFactorOne ψ : Subgroup G) : Set G) := by
     rw [← hS.commutator_K1 hk hψA hψt hZ]
-    have hjK1 := mem_normalizer_sup (hJF1 hj) hjX'
-    exact mem_normalizer_commutator hjK1 hjK1
+    have hjK1 := BenderSuzuki.PFchapter2.chapter2_claim15_mem_normalizer_sup_of_normalizes (hJF1 hj) hjX'
+    exact mem_normalizer_commutator' hjK1 hjK1
   have hjY : j ∈ normalizer ((𝓨t : Subgroup G) : Set G) := by
     rw [← hS.F1_inf_K1' hψt]
-    exact mem_normalizer_inf (hJF1 hj) hjK
+    exact mem_normalizer_inf_of_mem (hJF1 hj) hjK
   set V₀ := (𝓨t : Subgroup G) ⊓ centralizer ({j} : Set G) with hV₀
   have hKV : miyamotoF1G h L η t ⊔ prodFactorOne ψ ≤ normalizer (V₀ : Set G) := by
     refine sup_le (hS.le_normalizer_of_le_F1 (inf_le_left.trans hS.Yt_le_F1) le_rfl) ?_
     intro x hx
-    refine mem_normalizer_inf (hS.X1_le_normalizer_Yt hψt hx) (le_normalizer ?_)
+    refine mem_normalizer_inf_of_mem (hS.X1_le_normalizer_Yt hψt hx) (le_normalizer ?_)
     exact mem_centralizer_singleton_iff.2 (mem_centralizer_iff.1 hjX x hx)
   rcases (hS.sec5_1_two hk hψA hψt hZ).2 V₀ inf_le_left hKV with h0 | h1
   · exfalso

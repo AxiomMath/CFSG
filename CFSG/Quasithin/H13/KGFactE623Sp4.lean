@@ -89,8 +89,8 @@ theorem false_of_sp44_block (hSp : Sp44OrderThreeCent) {Y : Type} [Group Y] [Fin
       rw [← hs, map_one]
     obtain ⟨x, hx, hx3, hxC, w₁, hw₁, w₂, hw₂, hxw₁, hxw₂, hw₁C, hw₂C, hw₁₂C⟩ :=
       exists_elements hS hA
-    have hw₁B : w₁ ∈ B := C1.blockQ_le B (C1.blockU_le_blockQ hS hw₁)
-    have hw₂B : w₂ ∈ B := C1.blockQ_le B (C1.blockU_le_blockQ hS hw₂)
+    have hw₁B : w₁ ∈ B := Setup.Campbell.blockQ_le_self B (Ch4.G2Ru.blockU_le_blockQ hS hw₁)
+    have hw₂B : w₂ ∈ B := Setup.Campbell.blockQ_le_self B (Ch4.G2Ru.blockU_le_blockQ hS hw₂)
     have hw₁₂B : w₁ * w₂ ∈ B := mul_mem hw₁B hw₂B
     set y := φ ⟨x, hBX hx⟩ with hy
     set p := φ ⟨w₁, hBX hw₁B⟩ with hp
@@ -150,7 +150,7 @@ theorem false_of_sp44_block (hSp : Sp44OrderThreeCent) {Y : Type} [Group Y] [Fin
     have hpqc : p * q = q * p := by
       rw [hp, hq, ← map_mul, ← map_mul]
       congr 1
-      exact Subtype.ext (C1.blockU_comm hS w₁ hw₁ w₂ (C1.blockU_le_blockQ hS hw₂))
+      exact Subtype.ext (C1.blockU_comm hS w₁ hw₁ w₂ (Ch4.G2Ru.blockU_le_blockQ hS hw₂))
     have hyp : y * p = p * y := by
       rw [hy, hp, ← map_mul, ← map_mul]
       congr 1

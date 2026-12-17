@@ -2,6 +2,9 @@ module
 
 public import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.ONanSmallFamAltPerm
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.AltSurvivor
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Cyclic_3
 
 public section
 
@@ -12,16 +15,6 @@ open Equiv Equiv.Perm
 variable {Ω : Type} [DecidableEq Ω] {p : ℕ}
 
 @[expose] def blockLabel (O : Finset Ω) (x : Ω) : ZMod 2 := if x ∈ O then 0 else 1
-
-theorem zmod_two_aux : ∀ a b c : ZMod 2, a = b + c → b = a + c := by decide
-
-omit [DecidableEq Ω] in
-theorem perm_inv_apply_self' (σ : Perm Ω) (x : Ω) : σ⁻¹ (σ x) = x := Equiv.symm_apply_apply σ x
-
-omit [DecidableEq Ω] in
-theorem perm_apply_inv_self' (σ : Perm Ω) (x : Ω) : σ (σ⁻¹ x) = x := Equiv.apply_symm_apply σ x
-
-theorem zmod_two_cases : ∀ c : ZMod 2, c = 0 ∨ c = 1 := by decide
 
 theorem blockLabel_eq_iff {O : Finset Ω} {a b : Ω} :
     blockLabel O a = blockLabel O b ↔ (a ∈ O ↔ b ∈ O) := by
@@ -38,8 +31,8 @@ theorem blockLabel_eq_iff {O : Finset Ω} {a b : Ω} :
     rintro σ ⟨c, hc⟩
     refine ⟨c, fun x => ?_⟩
     have h := hc (σ⁻¹ x)
-    rw [perm_apply_inv_self'] at h
-    exact zmod_two_aux _ _ _ h
+    rw [sylApplyInv] at h
+    exact zmod_two_swap _ _ _ h
 
 theorem zmod_two_ne : ∀ a : ZMod 2, a + 1 ≠ a := by decide
 
@@ -47,7 +40,7 @@ theorem mem_blockStab_iff {O : Finset Ω} {σ : Perm Ω} :
     σ ∈ blockStab O ↔ (∀ x, x ∈ O ↔ σ x ∈ O) ∨ (∀ x, x ∈ O ↔ σ x ∉ O) := by
   constructor
   · rintro ⟨c, hc⟩
-    rcases zmod_two_cases c with rfl | rfl
+    rcases zmod2_cases c with rfl | rfl
     · left
       intro x
       rw [← blockLabel_eq_iff, hc x, add_zero]
@@ -104,19 +97,6 @@ theorem swapChar_eq_one_iff (O : Finset Ω) (x₀ : Ω) (σ : blockStab O) :
     rw [hc x₀] at h1
     have : c = 0 := by linear_combination h1
     exact ofAdd_eq_one.2 this
-
-open scoped commutatorElement in
-theorem eq_one_of_perfect {G : Type*} [Group G] {V : Subgroup G} (hV : ⁅V, V⁆ = V)
-    {A : Type*} [CommGroup A] (f : ↥V →* A) (v : ↥V) : f v = 1 := by
-  have hle : ⁅V, V⁆ ≤ f.ker.map V.subtype := by
-    refine Subgroup.commutator_le.2 fun g₁ h₁ g₂ h₂ => ?_
-    refine ⟨⁅(⟨g₁, h₁⟩ : V), (⟨g₂, h₂⟩ : V)⁆, ?_, rfl⟩
-    rw [SetLike.mem_coe, MonoidHom.mem_ker, map_commutatorElement]
-    exact (Commute.all _ _).commutator_eq
-  obtain ⟨w, hw, hwv⟩ := (le_of_eq hV.symm).trans hle v.2
-  have : w = v := Subtype.ext hwv
-  rw [← this]
-  exact hw
 
 structure TwoCycles (p : ℕ) (a₁ a₂ : Perm Ω) (O₁ O₂ : Finset Ω) : Prop where
   prime : p.Prime
@@ -222,7 +202,7 @@ theorem exists_mem_apply_eq_map {τ : Perm Ω} (hτ : τ ∈ Subgroup.normalizer
     {x y : Ω} (hxy : ∃ u ∈ Q, u x = y) : ∃ u ∈ Q, u (τ x) = τ y := by
   obtain ⟨u, hu, rfl⟩ := hxy
   exact ⟨τ * u * τ⁻¹, (Subgroup.mem_normalizer_iff.1 hτ u).1 hu, by
-    rw [Perm.mul_apply, Perm.mul_apply, perm_inv_apply_self']⟩
+    rw [Perm.mul_apply, Perm.mul_apply, sylInvApply]⟩
 
 theorem preserves_of_fixes_other (h : TwoCycles p a₁ a₂ O₁ O₂)
     (hQ₁ : ∀ q ∈ Q, q * a₁ = a₁ * q) (hQ₂ : ∀ q ∈ Q, q * a₂ = a₂ * q)
@@ -250,7 +230,7 @@ theorem preserves_of_fixes_other (h : TwoCycles p a₁ a₂ O₁ O₂)
   rw [← hD x, ← hD (σ x)]
   refine ⟨hDmap σ hσ x, fun hx => ?_⟩
   have := hDmap σ⁻¹ (Subgroup.inv_mem _ hσ) (σ x) hx
-  rw [perm_inv_apply_self'] at this
+  rw [sylInvApply] at this
   exact this
 
 theorem preserves_of_moves_both (h : TwoCycles p a₁ a₂ O₁ O₂)
@@ -287,7 +267,7 @@ theorem preserves_of_moves_both (h : TwoCycles p a₁ a₂ O₁ O₂)
     · intro hx
       obtain ⟨u, hu, hux⟩ := htrans₁ (σ x₀) h1 (σ x) hx
       obtain ⟨u', hu', hu'x⟩ := exists_mem_apply_eq_map hσ' ⟨u, hu, hux⟩
-      rw [perm_inv_apply_self', perm_inv_apply_self'] at hu'x
+      rw [sylInvApply, sylInvApply] at hu'x
       rw [← hu'x]
       exact (hpres₁ u' hu' _).1 hx₀
   · right
@@ -302,7 +282,7 @@ theorem preserves_of_moves_both (h : TwoCycles p a₁ a₂ O₁ O₂)
       have hx2 : σ x ∈ O₂ := (h.mem_snd_iff _).2 hx
       obtain ⟨u, hu, hux⟩ := htrans₂ (σ x₀) h2 (σ x) hx2
       obtain ⟨u', hu', hu'x⟩ := exists_mem_apply_eq_map hσ' ⟨u, hu, hux⟩
-      rw [perm_inv_apply_self', perm_inv_apply_self'] at hu'x
+      rw [sylInvApply, sylInvApply] at hu'x
       rw [← hu'x]
       exact (hpres₁ u' hu' _).1 hx₀
 

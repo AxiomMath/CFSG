@@ -18,11 +18,6 @@ attribute [-instance] instAddCommGroupOfIsSimpleAddGroupOfIsNilpotent
 
 attribute [local irreducible] CFSG.KD.Fi24Fix.TG CFSG.KD.Fi24P7.TB
 
-theorem act_xw_fix_iff {w : List ℕ} (hw : ∀ g ∈ w, g < 12) {r : ℕ} (hr : r < N) :
-    act (xw w) (ψ r) = ψ r ↔ walk CFSG.KD.Fi24Fix.TG w r = r := by
-  rw [← act_inv_eq_iff, act_xw_inv hw hr]
-  exact ⟨ψ_inj (walk_lt hw hr) hr, fun h => by rw [h]⟩
-
 theorem card_ptFix_xw {w : List ℕ} (hw : ∀ g ∈ w, g < 12) :
     Nat.card (ptFix (xw w)) =
       ((Finset.range 306936).filter fun r => walk CFSG.KD.Fi24Fix.TG w r = r).card := by
@@ -34,11 +29,11 @@ theorem card_ptFix_xw {w : List ℕ} (hw : ∀ g ∈ w, g < 12) :
     constructor
     · rintro ⟨hp, hV⟩
       obtain ⟨r, hr, rfl⟩ := (isPt_iff V).1 hp
-      exact ⟨r, Finset.mem_filter.2 ⟨Finset.mem_range.2 hr, (act_xw_fix_iff hw hr).1 hV⟩, rfl⟩
+      exact ⟨r, Finset.mem_filter.2 ⟨Finset.mem_range.2 hr, (KernelFi24F3d.act_xw_iff hw hr).1 hV⟩, rfl⟩
     · rintro ⟨r, hr, rfl⟩
       obtain ⟨hr1, hr2⟩ := Finset.mem_filter.1 hr
       have hrN : r < N := Finset.mem_range.1 hr1
-      exact ⟨(isPt_iff _).2 ⟨r, hrN, rfl⟩, (act_xw_fix_iff hw hrN).2 hr2⟩
+      exact ⟨(isPt_iff _).2 ⟨r, hrN, rfl⟩, (KernelFi24F3d.act_xw_iff hw hrN).2 hr2⟩
   rw [e, Nat.card_coe_set_eq, Set.ncard_coe_finset, Finset.card_image_of_injOn]
   intro r hr r' hr' h
   simp only [Finset.coe_filter, Finset.mem_range, Set.mem_ofPred_eq] at hr hr'
@@ -97,7 +92,7 @@ theorem chunk_spec {f : ℕ → Bool} {m k : ℕ} (h : ∀ c < k, chunk f m c = 
   have h0 := h (j / 1024) (by omega)
   unfold chunk at h0
   have h1 := allBelow_spec h0 (by norm_num) (j % 1024) (Nat.mod_lt _ (by norm_num))
-  rw [letB_eqE] at h1
+  rw [CFSG.KS.Fi24Net.letB_eq'] at h1
   have e : Nat.add (Nat.mul 1024 (j / 1024)) (j % 1024) = j := Nat.div_add_mod j 1024
   rw [e] at h1
   have hb : Nat.blt j m = true := by simpa using hj

@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.Tits.MsidePrelim.EscapeCover
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.Tits.MsideParabolicEscape.NonConstrainedStructure
+import CFSG.Mathlib.GroupTheory.GroupAction.ConjAct
+import CFSG.Shared.Mathlib.FieldTheory.Normal.Defs_4
 
 public section
 
@@ -66,16 +68,10 @@ variable {X : Type} [Group X] [Finite X]
       Nonempty (↥(autImage N) ≃* Equiv.Perm (Fin 6))) ∧
     (StatedClassicalModel ↥N .PSL 3 2 1 → (innSub ↥N).relIndex (autImage N) = 1)
 
-omit [Finite X] in
-theorem conjNormal_coe_eq {N : Subgroup X} [N.Normal] (n : ↥N) :
-    (MulAut.conjNormal (H := N) (n : X)) = MulAut.conj n := by
-  ext m
-  simp [MulAut.conjNormal_apply, MulAut.conj_apply]
-
 theorem isSylowTwoOf_sup_of_inf {N V : Subgroup X} [N.Normal] (hV2 : IsPGroup 2 V)
     (hVN : IsSylowTwoOf (V ⊓ N) N) : IsSylowTwoOf V (V ⊔ N) := by
   refine ⟨le_sup_left, hV2, ?_⟩
-  have hcs := CFSG.RankThree.PartOne.K1214.card_sup_mul_card_inf_of_normal V N
+  have hcs := card_sup_mul_card_inf_of_normal' V N
   have hr := Subgroup.relIndex_mul_card (H := V) (K := V ⊔ N)
   rw [inf_of_le_left (le_sup_left : V ≤ V ⊔ N)] at hr
   have hVpos : 0 < Nat.card V := Nat.card_pos
@@ -107,7 +103,7 @@ theorem exists_permuting_of_kfact (hK : KFactRankTwoSylowPermute) {N V : Subgrou
   set Y : Subgroup (MulAut ↥N) := Λ.map φ with hY
   have hInnY : innSub ↥N ≤ Y := by
     rintro _ ⟨n, rfl⟩
-    exact ⟨(n : X), (le_sup_right : N ≤ V ⊔ N) n.2, conjNormal_coe_eq n⟩
+    exact ⟨(n : X), (le_sup_right : N ≤ V ⊔ N) n.2, conjNormal_coe n⟩
   have hYx : Y ≤ autImage N := by
     rintro _ ⟨x, -, rfl⟩
     exact ⟨x, rfl⟩
@@ -208,7 +204,7 @@ theorem exists_permuting_of_kfact (hK : KFactRankTwoSylowPermute) {N V : Subgrou
         intro x hx
         refine ⟨⟨x, hx.2⟩, ?_, rfl⟩
         show f ⟨x, hx.2⟩ ∈ V.map φ
-        exact ⟨x, hx.1, (conjNormal_coe_eq (N := N) ⟨x, hx.2⟩)⟩
+        exact ⟨x, hx.1, (conjNormal_coe (Y := N) ⟨x, hx.2⟩)⟩
       have hSXN : SV.map N.subtype ≤ N := by
         rintro _ ⟨y, -, rfl⟩
         exact y.2

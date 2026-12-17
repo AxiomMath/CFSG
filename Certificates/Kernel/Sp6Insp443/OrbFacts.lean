@@ -3,6 +3,7 @@ module
 public import Certificates.Kernel.Sp6Insp443.OrbGlue
 public import Certificates.Kernel.Sp6Insp443.OrbSift
 public import CFSG.GH74.Generic.S45.LEvSporSpec
+import CFSG.Sporadic.Recognition.LyonsAmalgamInv
 
 public section
 
@@ -23,7 +24,7 @@ theorem map_tabP {n w c : Nat} (hlt : ∀ i < n, pg w (mask w) c i < 2 ^ 32) :
   refine Array.ext (by rw [Array.size_map, tabP_size, hs]) fun i h1 h2 => ?_
   have hi : i < n := hs ▸ h2
   rw [Array.getElem_map, ← getElem!_pos (tabP n w c) i (by rw [tabP_size]; exact hi),
-    tabP_get hi, ← getElem!_pos (unpack n w c) i h2, CFSG.KC.Child3.unpack_get' hi,
+    tabP_get hi, ← getElem!_pos (unpack n w c) i h2, SporSch.unpack_getT hi,
     UInt32.toNat_ofNat',
     Nat.mod_eq_of_lt (hlt i hi)]
 
@@ -42,9 +43,9 @@ theorem tabOK_tabP {c : Nat} (hc : PP 36 6 c) :
   have hT : Rep 36 (tabP 36 6 c) (CFSG.KC.HeGlueK.sg 36 6 c) := by
     rw [tabP_eq hc]
     exact rep_toTable hn _
-  have hR := CFSG.GH74.Generic.S45.EvSpor.rep_invT_of_rep hn hT
+  have hR := CFSG.Sporadic.Th.rep_invT_of_rep hn hT
   unfold tabOK
-  refine allIn_eq_true.mpr fun i _ hi => ?_
+  refine PK.mth_allIn_iff.mpr fun i _ hi => ?_
   rw [Bool.and_eq_true, decide_eq_true_eq, beq_iff_eq, hT i hi]
   refine ⟨idx_lt _ hi, ?_⟩
   rw [hR _ (idx_lt _ hi), idx_inv_idx]

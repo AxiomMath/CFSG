@@ -8,9 +8,6 @@ namespace CFSG.ComponentClassification.HSFLit.KD46
 
 open CFSG Subgroup Equiv L2K L2KD
 
-theorem word_ψ_inj : ∀ i l i' l' : Fin 2,
-    z8 ^ (i : ℕ) * k8 ^ (l : ℕ) = z8 ^ (i' : ℕ) * k8 ^ (l' : ℕ) → i = i' ∧ l = l' := by decide
-
 variable {X : Type} [Group X] [Finite X] {t : X} {L : Subgroup X} {A : L2Data t L}
   {C : A.CaseKD} (S : KDBase A C)
 
@@ -35,8 +32,8 @@ theorem B_word_inj {i j l i' j' l' : ℕ} (hi : i < 2) (hj : j < 2) (hl : l < 2)
     exact mul_right_cancel (mul_left_cancel h)
   interval_cases j <;> interval_cases j'
   · rfl
-  · exact absurd (by simpa using ht) (t_ne_one' (A := A)).symm
-  · exact absurd (by simpa using ht) (t_ne_one' (A := A))
+  · exact absurd (by simpa using ht) (L2K.t_ne_one (A := A)).symm
+  · exact absurd (by simpa using ht) (L2K.t_ne_one (A := A))
   · rfl
 
 @[expose] def orbT : Set X := {b | ∃ n ∈ normalizer (S.TE : Set X), n * t * n⁻¹ = b}
@@ -52,7 +49,7 @@ omit [Finite X] in
 include A in
 theorem not_conjTo_one : ¬ ConjTo t (1 : X) := by
   rintro ⟨g, hg⟩
-  apply t_ne_one' (A := A)
+  apply L2K.t_ne_one (A := A)
   calc t = g⁻¹ * (g * t * g⁻¹) * g := by group
     _ = 1 := by rw [hg]; group
 
@@ -98,7 +95,7 @@ theorem exists_T₁ (hnot : ¬ SectRank4 X) :
     have hwN' : w ∈ N := normalizer_T_le S hwN
     have hle : A.T ⊔ zpowers w ≤ N := sup_le hTN (zpowers_le.mpr hwN')
     have hlt' : A.T < A.T ⊔ zpowers w :=
-      lt_of_le_of_ne le_sup_left fun h => hwT (h ▸ mem_sup_right (mem_zpowers w))
+      lt_of_le_of_ne le_sup_left fun h => hwT (h ▸ Subgroup.mem_sup_right (mem_zpowers w))
     have h1 := card_lt_of_lt hlt'
     obtain ⟨m, hm⟩ := hwp.exists_card_eq
     have hdvd : Nat.card (A.T ⊔ zpowers w : Subgroup X) ∣ Nat.card N :=

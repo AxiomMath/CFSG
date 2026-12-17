@@ -68,14 +68,6 @@ theorem inv_mul_rhoPair_mul (p : Pvis) (r : Q) : p⁻¹ * rhoPair r * p = rhoPai
   show p.1.2⁻¹ * 1 * p.1.2 = 1
   rw [mul_one, inv_mul_cancel]
 
-theorem thetaEquiv_conj_rhoEquiv (p : Pvis) (r : Q) :
-    thetaEquiv p * rhoEquiv r * (thetaEquiv p)⁻¹ = rhoEquiv (conjQ p r) := by
-  calc thetaEquiv p * rhoEquiv r * (thetaEquiv p)⁻¹
-      = thetaEquiv p * (thetaEquiv (rhoPair r) * thetaEquiv p⁻¹) := by
-        rw [thetaEquiv_inv, mul_assoc]; rfl
-    _ = thetaEquiv (p⁻¹ * rhoPair r * p) := by rw [thetaEquiv_mul, thetaEquiv_mul]
-    _ = rhoEquiv (conjQ p r) := by rw [inv_mul_rhoPair_mul]; rfl
-
 section Generic
 
 variable {G : Type*} [Group G]
@@ -107,8 +99,6 @@ end Generic
 theorem projQ_eq_ofAdd_coordOf (r : Q) : projQ r = Multiplicative.ofAdd (coordOf r) :=
   (congrArg projQ (spinEquiv.apply_symm_apply r).symm).trans (projQ_spinEquiv (spinEquiv.symm r))
 
-theorem zQ_mem_center : zQ ∈ center Q := center_Q ▸ mem_zpowers zQ
-
 theorem not_mem_center_of_isShortCoord {s : Q} (hs : IsShortCoord (coordOf s)) :
     s ∉ center Q := by
   intro hc
@@ -125,11 +115,6 @@ theorem exists_conj_eq_zQ_mul {s : Q} (hs : s ∉ center Q) : ∃ q : Q, q⁻¹ 
     exact mem_top _
   obtain ⟨q, hq⟩ := hmem
   exact ⟨q, conj_eq_mul_of_commutatorElement zQ_mem_center (congrArg Subtype.val hq)⟩
-
-theorem zQ_mul_zQ : zQ * zQ = 1 := by
-  have h := pow_orderOf_eq_one zQ
-  rw [orderOf_zQ, pow_two] at h
-  exact h
 
 theorem eq_or_eq_zQ_mul_of_coordOf_eq {r s : Q} (h : coordOf r = coordOf s) :
     r = s ∨ r = zQ * s := by
@@ -160,7 +145,7 @@ theorem exists_Gvis_conj_rho_axis {r s : Q} (hr : IsShortCoord (coordOf r))
     ∃ f ∈ Gvis, f * rhoEquiv r * f⁻¹ = rhoEquiv s ∧ f (axis r) = axis s := by
   obtain ⟨p', hp', -⟩ := exists_conjQ_eq hs p h
   refine ⟨thetaEquiv p', thetaEquiv_mem_Gvis p', ?_, ?_⟩
-  · rw [thetaEquiv_conj_rhoEquiv, hp']
+  · rw [Visible.thetaEquiv_conj_rhoEquiv, hp']
   · rw [thetaEquiv_axis p' hr, hp']
 
 end CFSG.Monster.B.Short

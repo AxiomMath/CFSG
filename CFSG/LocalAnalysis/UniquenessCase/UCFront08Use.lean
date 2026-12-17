@@ -75,7 +75,7 @@ theorem uc22p2214_faith_of_R869N (D : Data G) (Ch : Choice2011 G) (h869N : F08.R
     have hcb := uc22p2214_centralizesBar_of_comm c.hVM hO2 hK'C hK'V (hfix K' hK' ha)
       (hall' K' hK')
     have h1 : a * k * a⁻¹ * k⁻¹ ∈ pCoreOf 2 D.M :=
-      uc22p22r_pCoreOf_le_of_isSubnormal hK'C.1 (hcb.2 k hk)
+      Quasithin.H13.A5.pCoreOf_two_le_of_subnormal hK'C.1 (hcb.2 k hk)
     have hkX : k ∈ conjClosure D.M K :=
       le_iSup₂_of_le (f := fun A (_ : A ∈ conjSetOf D.M K) => A) K' hK' le_rfl hk
     have h2 : a * k * a⁻¹ * k⁻¹ ∈ conjClosure D.M K :=

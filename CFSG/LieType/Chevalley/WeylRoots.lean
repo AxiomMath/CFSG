@@ -38,12 +38,11 @@ theorem isFiniteType_cartan : ∀ τ : Tag, TauCeti.IsFiniteType τ.cartan
     rw [h, ← TauCeti.DynkinType.cartanMatrix_F4]
     exact TauCeti.DynkinType.isFiniteType_cartanMatrix_F4.transpose
   | .D4 => by
-    have h : Tag.cartan .D4 =
-        (CartanMatrix.D 4).submatrix (Equiv.swap (1 : Fin 4) 2) (Equiv.swap (1 : Fin 4) 2) := by
+    have h : Tag.cartan .D4 = CartanMatrix.D 4 := by
       ext i j
       fin_cases i <;> fin_cases j <;> rfl
     rw [h]
-    exact (TauCeti.isFiniteType_cartanMatrix_D 4).submatrix (Equiv.swap _ _).injective
+    exact TauCeti.isFiniteType_cartanMatrix_D 4
   | .E6 => by
     change TauCeti.IsFiniteType (Tag.cartanE 6)
     rw [cartanE_eq, ← TauCeti.DynkinType.cartanMatrix_E6]
@@ -254,3 +253,403 @@ theorem exists_height_neg_of_ne_one {w : WeylGroup τ} (hw : w ≠ 1) :
     lt_of_le_of_ne (h i) (IsRoot.smul (isRoot_single τ i) w).height_ne_zero.symm)
 
 end CFSG.LieType.Chevalley
+
+end
+
+namespace CFSG.StandardType
+open CFSG.Blueprint.Chevalley
+open CFSG.LieType.Chevalley
+open CFSG.LieType.RootSystem
+
+public theorem pnx_wordProd_smul {τ : Tag} (ω : List (Fin τ.rank))
+    (v : Fin τ.rank → ℤ) :
+    (coxeterSystem τ).wordProd ω • v = ω.foldr (fun i v => reflect τ i v) v := by
+  induction ω with
+  | nil => rw [CoxeterSystem.wordProd_nil, one_smul]; rfl
+  | cons i ω ih =>
+    rw [CoxeterSystem.wordProd_cons, mul_smul, ih]
+    exact simple_smul i _
+
+end CFSG.StandardType
+
+namespace CFSG.Quasithin.B42G2Cur
+open CFSG.Blueprint.Chevalley
+open CFSG.LieType.Chevalley
+
+public theorem wordProd_smul_G2 (l : List (Fin Tag.G2.rank)) (v : Fin Tag.G2.rank → ℤ) :
+    (coxeterSystem .G2).wordProd l • v = l.foldr (reflect .G2) v := by
+  induction l with
+  | nil => rw [CoxeterSystem.wordProd_nil, one_smul, List.foldr_nil]
+  | cons i l ih => rw [CoxeterSystem.wordProd_cons, mul_smul, ih, simple_smul, List.foldr_cons]
+
+end CFSG.Quasithin.B42G2Cur
+
+namespace CFSG.StandardType.TablePThreeKG
+open CFSG
+open CFSG.Blueprint.Chevalley
+open CFSG.LieType.Chevalley
+
+public theorem closure_conj_subset {S T : Set (WeylGroup Tag.E6)} {u : WeylGroup Tag.E6}
+    (h : ∀ s ∈ S, u * s * u⁻¹ ∈ T) :
+    ∀ w ∈ Subgroup.closure S, u * w * u⁻¹ ∈ Subgroup.closure T := by
+  have hle : Subgroup.closure S ≤
+      (Subgroup.closure T).comap (MulAut.conj u).toMonoidHom := by
+    rw [Subgroup.closure_le]
+    intro s hs
+    exact (Subgroup.mem_comap).2 (Subgroup.subset_closure (h s hs))
+  intro w hw
+  simpa [MulAut.conj_apply] using hle hw
+
+end CFSG.StandardType.TablePThreeKG
+
+namespace CFSG.LieType.SeitzGeneration.ExcHigh
+open CFSG
+open CFSG.LieType
+open CFSG.LieType.Chevalley
+open CFSG.Blueprint.Chevalley
+open scoped MatrixGroups
+
+public theorem smul_inv_neg_of {τ : Tag} {w0 : WeylGroup τ} (hw0 : ∀ u : Fin τ.rank → ℤ, w0 • u = -u)
+    (u : Fin τ.rank → ℤ) : w0⁻¹ • u = -u := by
+  have h := hw0 (w0⁻¹ • u)
+  rw [smul_inv_smul] at h
+  exact neg_eq_iff_eq_neg.mp h.symm
+
+end CFSG.LieType.SeitzGeneration.ExcHigh
+
+namespace CFSG.HardMathSupport.Foote.Coordinator.SplitFrame.DetectE8
+open CFSG.Blueprint
+open CFSG.Blueprint.Chevalley
+open CFSG.LieType.Chevalley
+set_option linter.unusedSectionVars false
+
+public theorem _root_.CFSG.HardMathSupport.Timmesfeld.CrossChar.wordProd_smul_E8 (ω : List (Fin Tag.E8.rank)) (v : Fin Tag.E8.rank → ℤ) :
+    (coxeterSystem Tag.E8).wordProd ω • v = ω.foldr (reflect .E8) v := by
+  induction ω with
+  | nil => simp
+  | cons i ω ih =>
+    rw [CoxeterSystem.wordProd_cons, mul_smul, ih, simple_smul]
+    rfl
+
+end CFSG.HardMathSupport.Foote.Coordinator.SplitFrame.DetectE8
+
+namespace CFSG.StandardType
+open CFSG.Blueprint.Chevalley
+open CFSG.LieType.Chevalley
+open CFSG.LieType.RootSystem
+
+public theorem pnx_mul_comm_of_neg {τ : Tag} {w₀ : WeylGroup τ}
+    (hw₀ : ∀ v : Fin τ.rank → ℤ, w₀ • v = -v) (w : WeylGroup τ) : w * w₀ = w₀ * w := by
+  refine ext_single fun i => ?_
+  rw [mul_smul, mul_smul, hw₀, hw₀, smul_neg]
+
+end CFSG.StandardType
+
+namespace CFSG.StandardType.GGFinModel.G5
+open CFSG.Blueprint
+open CFSG.Blueprint.Chevalley
+open CFSG.LieType.Chevalley
+open CFSG.LieType.RootSystem
+
+public theorem g5_wordProd_smul_foldr (ω : List (Fin (Tag.rank .F4)))
+    (v : Fin (Tag.rank .F4) → ℤ) :
+    (coxeterSystem Tag.F4).wordProd ω • v = ω.foldr (reflect Tag.F4) v := by
+  induction ω with
+  | nil => simp
+  | cons i ω ih =>
+    rw [CoxeterSystem.wordProd_cons, mul_smul, ih, simple_smul]
+    rfl
+
+end CFSG.StandardType.GGFinModel.G5
+
+namespace CFSG.StandardType.GGFinModel.G5
+open CFSG.Blueprint
+open CFSG.Blueprint.Chevalley
+open CFSG.LieType.Chevalley
+open CFSG.LieType.RootSystem
+
+public lemma g5_edge_conj {τ : Tag} {i j : Fin τ.rank}
+    (hij : τ.cartan i j = -1) (hji : τ.cartan j i = -1) :
+    ∃ u : WeylGroup τ, u • (Pi.single i 1 : Fin τ.rank → ℤ) = Pi.single j 1 := by
+  have hne : i ≠ j := by
+    intro h
+    subst h
+    have hdiag := (isFiniteType_cartan τ).isGeneralizedCartan.diag i
+    rw [hdiag] at hij
+    norm_num at hij
+  have h1 : reflect τ j (Pi.single i 1 : Fin τ.rank → ℤ) =
+      Pi.single i 1 + Pi.single j 1 := by
+    rw [← reflection_cartan, reflection_apply_coroot, coroot_single, hji]
+    module
+  have h2 : reflect τ i (Pi.single i 1 + Pi.single j 1 : Fin τ.rank → ℤ) = Pi.single j 1 := by
+    rw [← reflection_cartan, reflection_apply_coroot]
+    have hc : coroot τ.cartan i (Pi.single i 1 + Pi.single j 1 : Fin τ.rank → ℤ) = 1 := by
+      rw [map_add, coroot_single, coroot_single, (isFiniteType_cartan τ).isGeneralizedCartan.diag i, hij]
+      norm_num
+    rw [hc, one_smul]
+    module
+  exact ⟨simple τ i * simple τ j, by rw [mul_smul, simple_smul, simple_smul, h1, h2]⟩
+
+end CFSG.StandardType.GGFinModel.G5
+
+namespace CFSG.StandardType
+open CFSG.Blueprint.Chevalley
+open CFSG.LieType.Chevalley
+open CFSG.LieType.RootSystem
+
+public theorem pnx_smul_zsmul {τ : Tag} (w : WeylGroup τ) (n : ℤ) (x : Fin τ.rank → ℤ) :
+    w • (n • x) = n • (w • x) :=
+  AddMonoidHom.map_zsmul
+    (DistribMulAction.toAddMonoidEnd (WeylGroup τ) (Fin τ.rank → ℤ) w) n x
+
+end CFSG.StandardType
+
+namespace CFSG.LieType.SeitzGeneration.ExcWideThree
+open CFSG.LieType.Chevalley
+open CFSG.Blueprint.Chevalley
+
+public theorem _root_.CFSG.LieType.SeitzGeneration.ExcWideThree.rf_wordProd_smul_eq_foldr
+    (ω : List (Fin Tag.E6.rank)) (v : Fin Tag.E6.rank → ℤ) :
+    ((coxeterSystem Tag.E6).wordProd ω) • v = ω.foldr (fun j x => reflect Tag.E6 j x) v := by
+  induction ω with
+  | nil => simp
+  | cons j ω ih =>
+    rw [CoxeterSystem.wordProd_cons, mul_smul, ih, List.foldr_cons, simple_smul]
+
+end CFSG.LieType.SeitzGeneration.ExcWideThree
+
+namespace CFSG.HardMathSupport.Timmesfeld.CrossChar
+open CFSG.Blueprint.Chevalley
+open CFSG.LieType.Chevalley
+set_option linter.unusedSectionVars false
+
+public theorem wordProd_inv_smul_E6 (ω : List (Fin Tag.E6.rank)) (v : Fin Tag.E6.rank → ℤ) :
+    ((coxeterSystem Tag.E6).wordProd ω)⁻¹ • v = ω.foldl (fun x j => reflect Tag.E6 j x) v := by
+  rw [← CoxeterSystem.wordProd_reverse]
+  induction ω generalizing v with
+  | nil => simp
+  | cons j ω ih =>
+    rw [List.reverse_cons, CoxeterSystem.wordProd_append, mul_smul, List.foldl_cons, ← ih,
+      CoxeterSystem.wordProd_singleton, simple_smul]
+
+end CFSG.HardMathSupport.Timmesfeld.CrossChar
+
+namespace CFSG.LieType.SeitzGeneration.ExcWideThree.E6Order3
+open CFSG.Blueprint.Chevalley
+open CFSG.LieType.Chevalley
+
+public theorem _root_.CFSG.HardMathSupport.Solomon.Coordinator.ChevQ.E6Three.e6Conj_simple_inv (i : Fin Tag.E6.rank) : (simple Tag.E6 i)⁻¹ = simple Tag.E6 i :=
+  inv_eq_of_mul_eq_one_right ((coxeterSystem Tag.E6).simple_mul_simple_self i)
+
+end CFSG.LieType.SeitzGeneration.ExcWideThree.E6Order3
+
+namespace CFSG.RankThree.PartOne.TCX.E
+open CFSG.Blueprint
+open CFSG.Blueprint.Chevalley
+open CFSG.LieType.Chevalley
+open scoped MatrixGroups Pointwise
+variable {τ : Tag}
+
+public theorem _root_.CFSG.LieType.AlgebraicGroups.pow_smul_mem_of_forall {w : WeylGroup τ} {S : Set (Fin τ.rank → ℤ)}
+    (h : ∀ r ∈ S, w • r ∈ S) : ∀ (k : ℕ), ∀ r ∈ S, (w ^ k) • r ∈ S := by
+  intro k
+  induction k with
+  | zero => intro r hr; simpa using hr
+  | succ k ih =>
+    intro r hr
+    rw [pow_succ, mul_smul]
+    exact ih _ (h r hr)
+
+end CFSG.RankThree.PartOne.TCX.E
+
+namespace CFSG.StandardType.WeylE8Bound
+open CFSG.Blueprint.Chevalley
+open CFSG.LieType.Chevalley
+
+public theorem _root_.CFSG.StandardType.l6m5_smul_int (w : WeylGroup .E8) (c : ℤ) (v : Fin Tag.E8.rank → ℤ) :
+    w • (c • v) = c • (w • v) :=
+  smul_comm w c v
+
+end CFSG.StandardType.WeylE8Bound
+
+namespace CFSG.LieType.Chevalley
+open CFSG.Blueprint.Chevalley
+open scoped Pointwise
+variable {τ : Tag}
+
+public theorem orderOf_simple
+    (i : Fin τ.rank) : orderOf (simple τ i) = 2 := by
+  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
+  refine orderOf_eq_prime ((coxeterSystem τ).simple_sq i) fun h => ?_
+  have := (coxeterSystem τ).length_simple i
+  rw [show (coxeterSystem τ).simple i = 1 from h, (coxeterSystem τ).length_one] at this
+  exact zero_ne_one this
+
+end CFSG.LieType.Chevalley
+
+namespace CFSG.LieType.Chevalley
+open CFSG.Blueprint.Chevalley
+open scoped Pointwise
+variable {τ : Tag}
+
+public theorem smul_nsmul_add_nsmul
+    (w : WeylGroup τ) (a b : ℕ) (α β : Fin τ.rank → ℤ) :
+    w • (a • α + b • β) = a • (w • α) + b • (w • β) := by
+  rw [smul_add, smul_comm w a α, smul_comm w b β]
+
+end CFSG.LieType.Chevalley
+
+namespace CFSG.StandardType.E6OutdiagPpd
+open CFSG.Blueprint.Chevalley
+open CFSG.LieType.Chevalley
+
+public theorem _root_.CFSG.HardMathSupport.Malle.SeitzCube.wordProd_smul_E6 (l : List (Fin Tag.E6.rank)) (v : Fin Tag.E6.rank → ℤ) :
+    (coxeterSystem Tag.E6).wordProd l • v = l.foldr (reflect Tag.E6) v := by
+  induction l with
+  | nil => rw [CoxeterSystem.wordProd_nil, one_smul, List.foldr_nil]
+  | cons i l ih => rw [CoxeterSystem.wordProd_cons, mul_smul, ih, simple_smul, List.foldr_cons]
+
+end CFSG.StandardType.E6OutdiagPpd
+
+namespace CFSG.LocalAnalysis.GLTheoremA.KD264Lie.X1Exc
+open CFSG.Blueprint.Chevalley
+open CFSG.LieType.Chevalley
+
+public theorem mul_comm_of_smul_neg {τ : Tag} {w : WeylGroup τ} (hw : ∀ x : Fin τ.rank → ℤ, w • x = -x)
+    (q : WeylGroup τ) : w * q = q * w := by
+  refine eq_of_smul_eq_smul (α := Fin τ.rank → ℤ) fun x => ?_
+  rw [mul_smul, mul_smul, hw (q • x), hw x, smul_neg]
+
+end CFSG.LocalAnalysis.GLTheoremA.KD264Lie.X1Exc
+
+namespace CFSG.LieType.SeitzGeneration.ExcWideThree
+open CFSG.Blueprint.Chevalley
+open CFSG.LieType.Chevalley
+
+public theorem rf_smul_apply (w : WeylGroup Tag.E6) (v : Fin Tag.E6.rank → ℤ) (i : Fin Tag.E6.rank) :
+    (w • v) i = ∑ j, v j * (w • (Pi.single j 1 : Fin Tag.E6.rank → ℤ)) i := by
+  have hv : v = ∑ j, v j • (Pi.single j 1 : Fin Tag.E6.rank → ℤ) := by
+    funext x
+    simp [Finset.sum_apply, Pi.single_apply]
+  conv_lhs => rw [hv]
+  rw [smul_def, map_sum, Finset.sum_apply]
+  refine Finset.sum_congr rfl fun j _ => ?_
+  rw [map_smul]
+  rfl
+
+end CFSG.LieType.SeitzGeneration.ExcWideThree
+
+namespace CFSG.HardMathSupport.Solomon.Coordinator.ChevQ.SeitzExcOpenRest7Aux
+open CFSG.Blueprint.Chevalley
+open CFSG.LieType.Chevalley
+open scoped Matrix
+set_option linter.unusedSectionVars false
+
+public theorem smul_eq_neg_of_single {τ : Tag} {w : WeylGroup τ}
+    (h : ∀ k : Fin τ.rank, w • (Pi.single k 1 : Fin τ.rank → ℤ) = -Pi.single k 1)
+    (u : Fin τ.rank → ℤ) : w • u = -u := by
+  classical
+  have hu : u = ∑ k, u k • (Pi.single k 1 : Fin τ.rank → ℤ) := by
+    ext i
+    simp [Finset.sum_apply, Pi.single_apply]
+  conv_lhs => rw [hu]
+  conv_rhs => rw [hu]
+  rw [Finset.smul_sum, ← Finset.sum_neg_distrib]
+  refine Finset.sum_congr rfl fun k _ => ?_
+  rw [smul_comm, h k, smul_neg]
+
+end CFSG.HardMathSupport.Solomon.Coordinator.ChevQ.SeitzExcOpenRest7Aux
+
+namespace CFSG.LieType.Chevalley
+open CFSG.Blueprint.Chevalley
+open CFSG.LieType.RootSystem
+variable {τ : Tag}
+
+public theorem _root_.CFSG.StandardType.GGK0LC.KacPt.lk0xlcrefl_simple_mul_self
+    (i : Fin τ.rank) : simple τ i * simple τ i = 1 :=
+  (coxeterSystem τ).simple_mul_simple_self i
+
+end CFSG.LieType.Chevalley
+
+namespace CFSG.RankThree.Lattice
+open CFSG.Blueprint.Chevalley
+open CFSG.LieType.Chevalley
+
+public theorem three_dvd_ncard_of_free {τ : Tag} {S : Set (Fin τ.rank → ℤ)} (hS : S.Finite)
+    {w : WeylGroup τ} (hw3 : w ^ 3 = 1) (hmaps : ∀ x ∈ S, w • x ∈ S)
+    (hfree : ∀ x ∈ S, w • x ≠ x) : 3 ∣ S.ncard := by
+  classical
+  have : Fintype S := hS.fintype
+  have hthree : ∀ x : Fin τ.rank → ℤ, w • w • w • x = x := fun x => by
+    rw [smul_smul, smul_smul, ← pow_three', hw3, one_smul]
+  have hmem : ∀ x, w • x ∈ S ↔ x ∈ S := fun x =>
+    ⟨fun h => by
+      have h2 := hmaps _ (hmaps _ h)
+      rwa [hthree] at h2, fun h => hmaps x h⟩
+  let σ : Equiv.Perm S := (MulAction.toPerm w).subtypePerm fun x => hmem x
+  have hσ : ∀ x : S, (σ x : Fin τ.rank → ℤ) = w • (x : Fin τ.rank → ℤ) := fun x => rfl
+  have hσ3 : σ ^ 3 ^ 1 = 1 := by
+    refine Equiv.ext fun x => Subtype.ext ?_
+    rw [pow_one, pow_succ, pow_succ, pow_one, Equiv.Perm.mul_apply, Equiv.Perm.mul_apply, hσ, hσ,
+      hσ, hthree]
+    rfl
+  have hsupp : σ.supportFinsetᶜ.card = 0 := by
+    rw [Finset.card_eq_zero, Finset.eq_empty_iff_forall_notMem]
+    intro x hx
+    rw [Finset.mem_compl, Equiv.Perm.mem_supportFinset_iff, not_not] at hx
+    exact hfree x x.2 (congrArg Subtype.val hx ▸ (hσ x).symm)
+  have hmod := Equiv.Perm.card_compl_supportFinset_modEq (p := 3) (n := 1) hσ3
+  rw [hsupp] at hmod
+  rw [← Nat.card_coe_set_eq, Nat.card_eq_fintype_card]
+  exact (Nat.modEq_zero_iff_dvd.1 hmod.symm)
+
+end CFSG.RankThree.Lattice
+
+namespace CFSG.LieType.Chevalley
+open CFSG.Blueprint.Chevalley
+open scoped RealInnerProductSpace
+
+public theorem _root_.CFSG.HardMathSupport.Cooperstein.Coordinator.CurtisExc.wordProd_smul' {τ : Tag} (ω : List (Fin τ.rank)) (v : Fin τ.rank → ℤ) :
+    (coxeterSystem τ).wordProd ω • v = ω.foldr (reflect τ) v := by
+  induction ω with
+  | nil => simp
+  | cons i ω ih =>
+    rw [CoxeterSystem.wordProd_cons, mul_smul, ih, simple_smul]
+    rfl
+
+end CFSG.LieType.Chevalley
+
+namespace CFSG.GF2Type.SmithTypeE.E8.F
+open CFSG.Blueprint
+open CFSG.Blueprint.Chevalley
+open CFSG.LieType.Chevalley
+set_option linter.unusedSectionVars false
+set_option linter.unusedVariables false
+
+public theorem isRoot_neg {β : Fin (Tag.rank .E7) → ℤ} (hβ : IsRoot .E7 β) : IsRoot .E7 (-β) :=
+  CFSG.LieType.Chevalley.IsRoot.neg hβ
+
+end CFSG.GF2Type.SmithTypeE.E8.F
+
+namespace CFSG.HardMathSupport.Cooperstein.Coordinator.CurtisExc
+open CFSG.Blueprint.Chevalley
+open CFSG.LieType.Chevalley
+open CoxeterSystem
+set_option linter.unusedSectionVars false
+
+public theorem wordProd_smul_neg_of_single
+    {τ : Tag} {l : List (Fin τ.rank)}
+    (h : ∀ i : Fin τ.rank, l.foldr (reflect τ) (Pi.single i 1) = -Pi.single i 1)
+    (α : Fin τ.rank → ℤ) : (coxeterSystem τ).wordProd l • α = -α := by
+  have hf : ∀ i : Fin τ.rank, ∀ c : ℤ,
+      (coxeterSystem τ).wordProd l • (Pi.single i c : Fin τ.rank → ℤ) =
+        -(Pi.single i c : Fin τ.rank → ℤ) := by
+    intro i c
+    have e : (Pi.single i c : Fin τ.rank → ℤ) = c • Pi.single i 1 := by
+      rw [← Pi.single_smul, smul_eq_mul, mul_one]
+    rw [e, smul_comm, wordProd_smul', h, smul_neg]
+  conv_lhs => rw [← Finset.univ_sum_single α]
+  rw [Finset.smul_sum]
+  simp only [hf, Finset.sum_neg_distrib, Finset.univ_sum_single]
+
+end CFSG.HardMathSupport.Cooperstein.Coordinator.CurtisExc

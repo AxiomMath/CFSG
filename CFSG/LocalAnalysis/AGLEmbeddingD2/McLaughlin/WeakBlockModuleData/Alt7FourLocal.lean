@@ -1,6 +1,10 @@
 module
 
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.McLaughlin.WeakBlockModuleData.Alt7FourTransv
+import CFSG.Mathlib.FieldTheory.Finite.Basic
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Mathlib.RingTheory.TotallySplit
 
 public section
 
@@ -25,16 +29,6 @@ structure Alt7Hyp (G : Type*) [Group G] : Prop where
 
 variable {G : Type*} [Group G] [Finite G] {Q : Type} [AddCommGroup Q] [Module (ZMod 2) Q]
   [Finite Q]
-
-theorem natCard_submodule_zmod2 (p : Submodule (ZMod 2) Q) :
-    Nat.card p = 2 ^ finrank (ZMod 2) p := by
-  have := Module.natCard_eq_pow_finrank (K := ZMod 2) (V := p)
-  rwa [Nat.card_zmod] at this
-
-theorem natCard_space_four (hdim : finrank (ZMod 2) Q = 4) : Nat.card Q = 16 := by
-  have := Module.natCard_eq_pow_finrank (K := ZMod 2) (V := Q)
-  rw [Nat.card_zmod, hdim] at this
-  simpa using this
 
 open MulAction in
 theorem card_eq_orbit_mul {G : Type*} [Group G] [Finite G] (K : Subgroup G) (t : G) :
@@ -113,7 +107,7 @@ theorem card_R_eq_four {R : Subgroup G} (hR1 : R ≠ ⊥) (hRab : ∀ a ∈ R, �
   have ht1' : t ≠ 1 := fun h => ht1 (Subtype.ext h)
   have hfin := finrank_fix_le_two ρ hρ hdim H htR ht1' (hR2 t htR)
   have hcard : Nat.card (fixSub ρ R) ≤ 4 := by
-    rw [natCard_submodule_zmod2]
+    rw [natCard_submodule_eq]
     calc 2 ^ finrank (ZMod 2) (fixSub ρ R) ≤ 2 ^ 2 := Nat.pow_le_pow_right (by norm_num) hfin
       _ = 4 := by norm_num
   have hR4 := H.card_le R hRab hR2
@@ -128,7 +122,7 @@ theorem fix_eq_ker {R : Subgroup G} (hR1 : R ≠ ⊥) (hRab : ∀ a ∈ R, ∀ b
     fixSub ρ R = LinearMap.ker (nilMap ρ t) := by
   have hc := (card_R_eq_four ρ hρ hdim H hR1 hRab hR2 hoff).2
   have hfr : finrank (ZMod 2) (fixSub ρ R) = 2 := by
-    rw [natCard_submodule_zmod2] at hc
+    rw [natCard_submodule_eq] at hc
     have : (2 : ℕ) ^ finrank (ZMod 2) (fixSub ρ R) = 2 ^ 2 := by rw [hc]; norm_num
     exact Nat.pow_right_injective (le_refl 2) this
   refine Submodule.eq_of_le_of_finrank_le (fix_le_ker ρ htR) ?_
@@ -201,8 +195,8 @@ theorem fixF_sq (hρ : Function.Injective ρ) {g : G} (hg : g ∈ fixF ρ ℓ) :
   have e := fix_aux ρ ℓ hg1 hg2 q
   calc ρ g (ρ g q) = (ρ g q - q) + ρ g q := e
     _ = (ρ g q + ρ g q) - q := by abel
-    _ = -q := by rw [two_smul_zmod2, zero_sub]
-    _ = q := neg_eq_self_zmod2 q
+    _ = -q := by rw [add_self_V, zero_sub]
+    _ = q := neg_V q
 
 omit [Finite G] [Finite Q] in
 theorem fixF_comm (hρ : Function.Injective ρ) {g h : G} (hg : g ∈ fixF ρ ℓ) (hh : h ∈ fixF ρ ℓ) :

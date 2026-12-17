@@ -3,6 +3,7 @@ module
 public import CFSG.Sporadic.SmallOddCore.J3
 public import CFSG.RankThree.PartOne.KS.PKitLines
 public import Certificates.Certificate12625
+import CFSG.Shared.Mathlib.Data.Nat.Factorization.Defs
 
 public section
 
@@ -17,7 +18,7 @@ theorem no_E9_of_element_order_nine {H : Type*} [Group H] [Finite H] (hcard : Na
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
   have hfac : (Nat.card H).factorization 3 = 2 := by
     rw [hcard, show (2448 : ℕ) = 3 ^ 2 * 272 by norm_num]
-    exact CFSG.RankThree.PartOne.factorization_pow_mulG Nat.prime_three (by norm_num)
+    exact factorization_pow_mul Nat.prime_three (by norm_num)
   have hSc : Nat.card (zpowers h) = 3 ^ (Nat.card H).factorization 3 := by
     rw [Nat.card_zpowers, ho, hfac]; norm_num
   let S : Sylow 3 H := Sylow.ofCard (zpowers h) hSc

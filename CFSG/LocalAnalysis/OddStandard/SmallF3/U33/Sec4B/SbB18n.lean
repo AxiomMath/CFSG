@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.U33.Sec4B.SbB18a
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.U33.Sec4B.SbS18d
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.U33.Sec4B.SbS18c
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Pointwise
 
 public section
 
@@ -14,23 +15,6 @@ open scoped commutatorElement
 
 variable {G : Type} [Group G] [Finite G] {t : G} {L S : Subgroup G}
   {x₁ x₂ lam rho tau om : G} {𝒮 : Subgroup G}
-
-omit [Finite G] in
-private lemma conj_commutator_mem {A B : Subgroup G} {g : G}
-    (hA : ∀ a ∈ A, g * a * g⁻¹ ∈ A) (hB : ∀ b ∈ B, g * b * g⁻¹ ∈ B) :
-    ∀ n ∈ ⁅A, B⁆, g * n * g⁻¹ ∈ ⁅A, B⁆ := by
-  have hA' : A.map (MulAut.conj g : G →* G) ≤ A := by
-    rintro x ⟨a, ha, rfl⟩
-    simpa using hA a ha
-  have hB' : B.map (MulAut.conj g : G →* G) ≤ B := by
-    rintro x ⟨b, hb, rfl⟩
-    simpa using hB b hb
-  intro n hn
-  have hmem : (MulAut.conj g : G →* G) n ∈
-      (⁅A, B⁆ : Subgroup G).map (MulAut.conj g : G →* G) :=
-    Subgroup.mem_map_of_mem _ hn
-  rw [Subgroup.map_commutator] at hmem
-  exact Subgroup.commutator_mono hA' hB' hmem
 
 omit [Finite G] in
 private lemma conj_zpowers_mem {g h : G} (hh : g * h * g⁻¹ = h⁻¹) :
@@ -100,7 +84,7 @@ theorem l18_Xi_normal (hc : Ctx13 t L S x₁ x₂ lam rho tau om) :
         have hZn : ∀ b ∈ zpowers rho, lam * b * lam⁻¹ ∈ zpowers rho :=
           conj_zpowers_mem hc.lam_rho
         exact Subgroup.mem_normalizer_fintype
-          (fun n hn => conj_commutator_mem hOKn hZn n hn)
+          (fun n hn => normalizer_conj_commutator_mem hOKn hZn n hn)
   intro g hg m hm
   exact (Subgroup.mem_normalizer_iff.mp (hK hg) m).mp hm
 
@@ -148,7 +132,7 @@ theorem l18_OK_eq (hc : Ctx18B t L S x₁ x₂ lam rho tau om 𝒮) :
   have hj11 : j ≤ 11 := by omega
   have hOKle : Nat.card ↥(ctxOK t tau x₁ x₂ rho) ≤ 2 ^ 11 := by
     rw [hj]
-    exact pow_le_pow_right' (a := 2) (by norm_num) hj11
+    exact pow_le_pow_right (a := 2) (by norm_num) hj11
   refine le_antisymm ?_ hle
   exact le_of_eq (Subgroup.eq_of_le_of_card_ge hle (by rw [hcardsup]; exact hOKle)).symm
 

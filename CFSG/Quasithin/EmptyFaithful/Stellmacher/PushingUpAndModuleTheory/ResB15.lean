@@ -21,7 +21,7 @@ variable {δ μ : Geo H M} {U : Subgroup G}
 theorem Oo_comm (hA : F53Amalgam H M S) (h : ConfR δ μ U) :
     ∀ a ∈ OoOf δ, ∀ b ∈ OoOf δ, a * b = b * a := by
   obtain ⟨c, V₀, -, -, -, -, -, -, -, -, -, hel, -⟩ := h.A3 hA
-  exact fun a ha b hb => isElemAbelian_comm hel ha hb
+  exact fun a ha b hb => StandardType.a8nr_comm_of_mem hel ha hb
 
 theorem relIndex_Oo_eq_aZ (hA : F53Amalgam H M S) (h : ConfR δ μ U) {i j : Geo H M}
     (hi : i ∈ nbrs μ) (hj : j ∈ nbrs μ) (hij : j ≠ i) :
@@ -86,7 +86,7 @@ theorem false_of_a2 (hA : F53Amalgam H M S) (h : ConfR δ μ U)
   have hne : OoOf n ⊓ Qv n' ≠ OoOf n := fun e => by
     have := Subgroup.relIndex_eq_one.mpr (le_of_eq e.symm)
     rw [this] at hX'i; omega
-  obtain ⟨a, haO, haX⟩ := IsConcreteLE.exists_of_lt (lt_of_le_of_ne inf_le_left hne)
+  obtain ⟨a, haO, haX⟩ := exists_mem_notMem_of_lt (lt_of_le_of_ne inf_le_left hne)
   have hac : a ∉ Subgroup.centralizer (OoOf n' : Set G) := by
     intro hc
     apply haX

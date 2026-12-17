@@ -34,7 +34,7 @@ theorem le_of_inf_normalizer_le [Finite G] {p : ℕ} [Fact p.Prime] {A V E : Sub
       htop ▸ Subgroup.mem_top _
     exact Subgroup.mem_subgroupOf.mp hmem
   obtain ⟨u, hu, hnu⟩ :=
-    IsConcreteLE.exists_of_lt (Group.normalizerCondition_of_isNilpotent A' hlt)
+    exists_mem_notMem_of_lt (Group.normalizerCondition_of_isNilpotent A' hlt)
   have huA : (u : G) ∈ Subgroup.normalizer (A : Set G) := by
     refine Subgroup.mem_normalizer_fintype fun z hz => ?_
     have hz' : (⟨z, Subgroup.mem_sup_left hz⟩ : (A ⊔ V : Subgroup G)) ∈ A' :=
@@ -68,7 +68,7 @@ theorem inf_thetaQuotCentralizer_le (h45 : Sec4.Item4_5) (h : Sec11Data G A c L 
   have he1 : e ≠ 1 := fun he => hecd (he ▸ Subgroup.one_mem _)
   have hAQ : A ≤ Q := by
     intro z hz
-    refine hTQ ⟨Item1119Proof.R_le_P R g (Item1115Proof.A_le_R h.toHyp91 hz), ?_⟩
+    refine hTQ ⟨Item1119Proof.R_le_P R g (le_R_of_hyp91 h.toHyp91 hz), ?_⟩
     exact Subgroup.mem_centralizer_singleton_iff.mpr
       (congrArg Subtype.val (hAe.1.is_comm.comm ⟨z, hz⟩ ⟨e, heA⟩))
   have hAY' : A ≤ Subgroup.normalizer (Y' : Set G) :=

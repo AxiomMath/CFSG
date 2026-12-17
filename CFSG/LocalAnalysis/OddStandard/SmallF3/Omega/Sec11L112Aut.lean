@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec11Steps
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec10KS1
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec11L112Cls
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec11L112QA
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 

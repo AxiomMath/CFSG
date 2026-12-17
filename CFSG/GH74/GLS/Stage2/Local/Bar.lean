@@ -14,14 +14,10 @@ section Bar
 
 variable {G : Type} [Group G]
 
-theorem LC_le_Cen (z : G) : LC z ≤ Cen z := Subgroup.map_subtype_le _
-
 theorem mem_Cen_self (z : G) : z ∈ Cen z :=
   Subgroup.mem_centralizer_iff.mpr fun h hh => by rw [Set.mem_singleton_iff.mp hh]
 
 theorem ker_toBar (z : G) : (toBar z).ker = pPrimeCore 2 ↥(Cen z) := QuotientGroup.ker_mk' _
-
-theorem toBar_surjective (z : G) : Function.Surjective (toBar z) := QuotientGroup.mk'_surjective _
 
 theorem odd_card_ker_toBar [Finite G] (z : G) : Odd (Nat.card (toBar z).ker) := by
   rw [ker_toBar]
@@ -30,7 +26,7 @@ theorem odd_card_ker_toBar [Finite G] (z : G) : Odd (Nat.card (toBar z).ker) := 
 theorem toBar_z_mem_center (z : G) : toBar z ⟨z, mem_Cen_self z⟩ ∈ center (CentralizerBar z) := by
   rw [Subgroup.mem_center_iff]
   intro y
-  obtain ⟨c, rfl⟩ := toBar_surjective z y
+  obtain ⟨c, rfl⟩ := Stage1.Thm6.Prod.toBar_surj z y
   rw [← map_mul, ← map_mul]
   congr 1
   apply Subtype.ext

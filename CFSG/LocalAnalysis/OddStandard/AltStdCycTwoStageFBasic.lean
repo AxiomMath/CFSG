@@ -156,7 +156,7 @@ theorem Inner.exists_common_involution_norm (c : Inner G L Q n z) {R : Subgroup 
     exact this
   have hgrow := Group.normalizerCondition_of_isNilpotent (G := (S : Subgroup G))
     (R.subgroupOf (S : Subgroup G)) hlt
-  obtain ⟨⟨x, hxS⟩, hxN, hxH⟩ := IsConcreteLE.exists_of_lt hgrow
+  obtain ⟨⟨x, hxS⟩, hxN, hxH⟩ := exists_mem_notMem_of_lt hgrow
   have hxR : x ∉ R := fun hx => hxH hx
   have hconj : ∀ r ∈ R, x * r * x⁻¹ ∈ R := fun r hr =>
     (mem_normalizer_iff.1 hxN ⟨r, hRS hr⟩).1 hr

@@ -2,6 +2,8 @@ module
 
 public import CFSG.Quasithin.Vol2.Ch10SecD33D
 public import CFSG.Quasithin.Vol2.Ch10SecD33B
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -30,7 +32,7 @@ theorem isSolvable_of_barSub {K₁ Y : Subgroup G} (hY : Y ≤ K₁)
     refine ⟨k, Subtype.ext (Subtype.ext ?_)⟩
     have := congrArg (fun u : ↥(CFSG.pCore 2 ↥K₁) => (u : ↥K₁)) hk
     simpa using this
-  have : Group.IsSolvable ↥g.ker := E1.isSolvable_of_isPGroup_two hker
+  have : Group.IsSolvable ↥g.ker := S126T2.isSolvable_of_isPGroup hker
   have : Group.IsSolvable ↥(Y'.map π) := h
   have : Group.IsSolvable ↥Y' := Group.isSolvable_of_ker_le_range g.ker.subtype g (by simp)
   exact Group.isSolvable_of_surjective (f := (Subgroup.subgroupOfEquivOfLe hY).toMonoidHom)
@@ -48,14 +50,14 @@ theorem not_isSolvable_barSub_proj (hK : LocalSQTK G) (h37 : Vol2Native.A37ForSQ
   have hP := isSolvable_of_barSub inf_le_left hsol
   have hY := isSolvable_of_inf_sup hK h37 hX hK₁ hs hsn hsK
     (Y := H ⊓ (K₁ ⊔ CFSG.conjugate K₁ s)) inf_le_right
-    (mem_normalizer_inf (Subgroup.le_normalizer hsH) hsK) hP
+    (LocalAnalysis.WeakClosure81.seven_twelve_root_mem_normalizer_inf (Subgroup.le_normalizer hsH) hsK) hP
   have hOs : Group.IsSolvable ↥(oTwoUpper H) :=
     Group.isSolvable_of_isSolvable_injective
       (Subgroup.inclusion_injective (le_inf (oTwoUpper_le H) hO))
-  have hT2 : Group.IsSolvable ↥T := E1.isSolvable_of_isPGroup_two hTs.2.1
+  have hT2 : Group.IsSolvable ↥T := S126T2.isSolvable_of_isPGroup hTs.2.1
   have hall : Group.IsSolvable ↥(oTwoUpper H ⊔ T) :=
-    A3.isSolvable_sup_of_le_normalizer (hTs.1.trans (le_normalizer_oTwoUpper H))
-  rw [oTwoUpper_sup_eq hTs] at hall
+    B1Red.isSolvable_sup_of_isSolvable_of_le_normalizer (hTs.1.trans (le_normalizer_oTwoUpper H))
+  rw [C1Pack12.oTwoUpper_sup_eq_of_sylow hTs] at hall
   exact hHns hall
 
 theorem conj_mem_barSub_inf (hK : LocalSQTK G) (h37 : Vol2Native.A37ForSQTKCat)
@@ -75,7 +77,7 @@ theorem conj_mem_barSub_inf (hK : LocalSQTK G) (h37 : Vol2Native.A37ForSQTKCat)
   rw [← map_inv, ← map_mul, ← map_mul]
   have hp' : (p : G) ∈ (H ⊓ (K₁ ⊔ K₂)) ⊔ K₂ := (Subgroup.mem_subgroupOf.mp hp).2
   obtain ⟨h, hh, k₂, hk₂, hpe⟩ :=
-    exists_mul_of_mem_sup_of_le_normalizer (inf_le_right.trans hKN2) hp'
+    mem_sup_decomp (inf_le_right.trans hKN2) hp'
   have ha'G : (a' : G) ∈ H ⊓ K₁ := Subgroup.mem_subgroupOf.mp ha'
   have hc : (a' : G)⁻¹ * k₂ * a' * k₂⁻¹ ∈ pCoreOf 2 K₁ := by
     have := Subgroup.commutator_mem_commutator (K₁.inv_mem a'.2) hk₂
@@ -86,7 +88,7 @@ theorem conj_mem_barSub_inf (hK : LocalSQTK G) (h37 : Vol2Native.A37ForSQTKCat)
     ⟨H.mul_mem (H.mul_mem hh.1 ha'G.1) (H.inv_mem hh.1),
       (Subgroup.mem_normalizer_iff.mp hhN _).mp a'.2⟩
   have hc' : h * ((a' : G)⁻¹ * k₂ * a' * k₂⁻¹) * h⁻¹ ∈ pCoreOf 2 K₁ :=
-    (Subgroup.mem_normalizer_iff.mp (mem_normalizer_pCoreOf hhN) _).mp hc
+    (Subgroup.mem_normalizer_iff.mp (zb_normalizes_pCoreOf hhN) _).mp hc
   have hc'K : h * ((a' : G)⁻¹ * k₂ * a' * k₂⁻¹) * h⁻¹ ∈ K₁ := Subgroup.map_subtype_le _ hc'
   have he : (p : G) * a' * (p : G)⁻¹ =
       (h * a' * h⁻¹) * (h * ((a' : G)⁻¹ * k₂ * a' * k₂⁻¹) * h⁻¹) := by
@@ -109,7 +111,7 @@ theorem conj_mem_barSub_inf (hK : LocalSQTK G) (h37 : Vol2Native.A37ForSQTKCat)
 theorem exists_sylow_barSub {X K₁ T : Subgroup G} (hK₁ : K₁ ∈ cComp X) (hT : IsSylowTwoOf T X) :
     ∃ U : Sylow 2 (↥K₁ ⧸ CFSG.pCore 2 ↥K₁), (U : Subgroup _) = barSub K₁ (T ⊓ K₁) := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have hTK := A312.isSylowTwoOf_inf_of_subnormal (subnormal_of_mem_cComp hK₁) hT
+  have hTK := L246C127.isSylowTwoOf_inf_of_isSubnormal' (subnormal_of_mem_cComp hK₁) hT
   exact ⟨(A4.toSylow hTK).mapSurjective (QuotientGroup.mk'_surjective _), rfl⟩
 
 theorem le_of_barSub_inf_eq_top {X K₁ H T : Subgroup G} (hK₁ : K₁ ∈ cComp X)

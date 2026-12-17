@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LieType.Universal.Spin.Datum
+import CFSG.Mathlib.Algebra.Ring.Int.Units
 
 public section
 
@@ -40,19 +41,6 @@ theorem ofStdB_single_mem (i : Fin n) (s : Bool) :
     ofStdB n (Pi.single i (boolSign s)) ∈ roots (isFiniteType_cartanB n) ∅ :=
   ofStdB_mem_rootsB n (Or.inr ⟨i, boolSign s, boolSign_eq_one_or_eq_neg_one s, rfl⟩)
 
-theorem exists_oddRootGroup_eq {γ : Fin n → ℤ} (hγ : γ ∈ roots (isFiniteType_cartanB n) ∅) :
-    (∃ (i j : Fin n) (hij : i ≠ j) (s t : Bool),
-      toStdB n γ = Pi.single i (boolSign s) + Pi.single j (boolSign t) ∧
-        oddRootGroup n K γ = ((oddFrame n K).longRoot hij s t).range) ∨
-    ∃ (i : Fin n) (s : Bool), toStdB n γ = Pi.single i (boolSign s) ∧
-      oddRootGroup n K γ = ((oddFrame n K).shortRoot i s).range := by
-  rcases mem_rootsB_iff.mp hγ with ⟨i, j, hij, s, t, h⟩ | ⟨i, s, h⟩
-  · exact Or.inl ⟨i, j, hij, s, t, h, oddRootGroup_eq_long hij s t h⟩
-  · exact Or.inr ⟨i, s, h, oddRootGroup_eq_short i s h⟩
-
-theorem boolSign_mul_self (s : Bool) : boolSign s * boolSign s = 1 := by
-  cases s <;> rfl
-
 theorem dotProduct_toStdB_of_mem {γ : Fin n → ℤ} (hγ : γ ∈ roots (isFiniteType_cartanB n) ∅) :
     toStdB n γ ⬝ᵥ toStdB n γ = 1 ∨ toStdB n γ ⬝ᵥ toStdB n γ = 2 := by
   rcases mem_rootsB_iff.mp hγ with ⟨i, j, hij, s, t, h⟩ | ⟨i, s, h⟩
@@ -60,10 +48,10 @@ theorem dotProduct_toStdB_of_mem {γ : Fin n → ℤ} (hγ : γ ∈ roots (isFin
     rw [h]
     simp only [add_dotProduct, dotProduct_add, single_dotProduct, Pi.single_eq_same,
       Pi.single_eq_of_ne hij, Pi.single_eq_of_ne hij.symm, add_zero, zero_add, mul_zero,
-      boolSign_mul_self]
+      SpinFrame.boolSign_mul_self]
     norm_num
   · left
-    rw [h, single_dotProduct, Pi.single_eq_same, boolSign_mul_self]
+    rw [h, single_dotProduct, Pi.single_eq_same, SpinFrame.boolSign_mul_self]
 
 theorem eq_one_or_eq_neg_one_of_smul_mem {γ : Fin n → ℤ} {c : ℤ}
     (hγ : γ ∈ roots (isFiniteType_cartanB n) ∅) (hcγ : c • γ ∈ roots (isFiniteType_cartanB n) ∅) :
@@ -79,14 +67,6 @@ theorem eq_one_or_eq_neg_one_of_smul_mem {γ : Fin n → ℤ} {c : ℤ}
   have hge : -1 ≤ c := by
     rcases h₁ with h₁ | h₁ <;> rcases h₂ with h₂ | h₂ <;> rw [h₁] at h₂ <;> nlinarith
   omega
-
-theorem eq_smul_single_of_support {γ : Fin n → ℤ} {i : Fin n} (h : ∀ k, k ≠ i → γ k = 0) :
-    γ = γ i • Pi.single i 1 := by
-  funext k
-  by_cases hk : k = i
-  · subst hk
-    simp
-  · simp [h k hk, hk]
 
 theorem single_mem_rootsB (i : Fin n) :
     (Pi.single i 1 : Fin n → ℤ) ∈ roots (isFiniteType_cartanB n) ∅ :=
@@ -128,7 +108,7 @@ theorem oddDatum_two_smul_le : ∀ γ ∈ (oddDatum n K).roots, 2 • γ ∈ (od
 theorem oddDatum_le_rankOne : ∀ i : Fin n, ∀ γ ∈ roots (isFiniteType_cartanB n) ∅,
     (∀ k, k ≠ i → γ k = 0) → oddRootGroup n K γ ≤ rankOne (oddRootGroup n K) i := by
   intro i γ hγ hsupp
-  have hγi := eq_smul_single_of_support hsupp
+  have hγi := eq_of_support_self hsupp
   rw [hγi] at hγ
   rcases eq_one_or_eq_neg_one_of_smul_mem (single_mem_rootsB i) hγ with h | h
   · rw [hγi, h, one_smul]

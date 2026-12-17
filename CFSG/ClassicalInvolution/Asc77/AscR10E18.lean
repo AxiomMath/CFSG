@@ -9,6 +9,8 @@ public import CFSG.ClassicalInvolution.ModelFacts.StandardPairDichotomyExcA2TwMa
 public import CFSG.ClassicalInvolution.ModelFacts.StandardPairDichotomyExcA2UnitaryTwMain
 public import CFSG.ClassicalInvolution.ModelFacts.StandardPairDichotomyExcA2InterfaceTw
 public import CFSG.ClassicalInvolution.ModelFacts.StandardPairDichotomyExcA2IsogenyE6
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -47,7 +49,7 @@ theorem conj_stdRankE6_of_commute_three (hp2 : p ≠ 2) (he : 1 ≤ e) (hq3 : p 
       (map_conj_mem_longestFundamental u hθ))
     (genSq_of_mem_longestFundamental3 (t := .twistedE6) hq3 trivial hadm (by decide)
         (by decide) hθ) ?_
-  rw [map_conj_map_of_hom, phi_stdRankE6_eq hp2 he,
+  rw [map_map_conj_comm, phi_stdRankE6_eq hp2 he,
     Subgroup.map_inf _ _ _ (MulAut.conj (LeviE6.phiE6 p e u)).injective,
     map_conj_rootRankOne_of_mem_h1E6 hH, map_conj_range_eq _ ⟨u, rfl⟩]
 
@@ -145,10 +147,10 @@ theorem linearBlockStandardPair_of_split_TwE6_three (hp2 : p ≠ 2) (he : 1 ≤ 
   obtain ⟨W₁, hW₁⟩ := linearBlockStandardPair_theta_deltaTwE6 hadm
   have hxinv : (stdRankOne (twistedE6Datum p e) (proj thetaE6)).map
       (MulAut.conj x⁻¹).toMonoidHom = stdRankOne (twistedE6Datum p e) (proj thetaE6) := by
-    have := a2_map_conj_inv_map_conj x (stdRankOne (twistedE6Datum p e) (proj thetaE6))
+    have := map_conj_inv_map_conj_eq x (stdRankOne (twistedE6Datum p e) (proj thetaE6))
     rwa [hx] at this
-  have hfin := linearBlockStandardPair_map_conj hW₁ x⁻¹
-  rw [hxinv, ← hR₂x, a2_map_conj_inv_map_conj] at hfin
+  have hfin := StandardType.ggLinearBlockPair_map_conj hW₁ x⁻¹
+  rw [hxinv, ← hR₂x, map_conj_inv_map_conj_eq] at hfin
   exact ⟨_, hfin⟩
 
 theorem not_commute_rootSL2_of_not_commute_TwE6_three (hp2 : p ≠ 2) (he : 1 ≤ e) (hq3 : p ^ e = 3)

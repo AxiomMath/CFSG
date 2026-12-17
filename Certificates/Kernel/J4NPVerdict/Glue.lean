@@ -15,17 +15,9 @@ open CFSG.Sporadic.J4 CFSG.Sporadic.J4.Native CFSG.Sporadic.J4.QT CFSG.Sporadic.
   CFSG.KD.J4NPV CFSG.KC.J4NPV CertificateChecks.KernelJ4Q CFSG.Quasithin.J4M2
   CFSG.Quasithin.KGC31.J4M4
 
-theorem vjg_getN_eq (d : Nat) : ∀ (l : List Nat) (i : Nat), getN d l i = l.getD i d
-  | [], _ => rfl
-  | _ :: _, 0 => rfl
-  | _ :: l, i + 1 => vjg_getN_eq d l i
-
 theorem vjg_getN_lt {l : List Nat} {i : Nat} (h : i < l.length) (d d' : Nat) :
     getN d l i = l.getD i d' := by
-  rw [vjg_getN_eq, List.getD_eq_getElem _ _ h, List.getD_eq_getElem _ _ h]
-
-theorem vjg_getN_ge {d : Nat} {l : List Nat} {i : Nat} (h : l.length ≤ i) : getN d l i = d := by
-  rw [vjg_getN_eq, List.getD_eq_default _ _ h]
+  rw [CertificateChecks.KernelJ4M4F.getN_eq', List.getD_eq_getElem _ _ h, List.getD_eq_getElem _ _ h]
 
 theorem vjg_takeK {α : Type} : ∀ (n : Nat) (l : List α), takeK n l = l.take n
   | 0, [] => rfl

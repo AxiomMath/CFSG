@@ -5,6 +5,8 @@ public import CFSG.RankThree.PartTwo.Sec12.ONanKS128Reduce
 public import CFSG.RankThree.PartTwo.Sec12.ONanKS128Inner
 public import CFSG.RankThree.PartTwo.Sec12.ONanKS128Field
 import CFSG.RankThree.PartTwo.Sec13.Item131Transport
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 
@@ -33,7 +35,7 @@ theorem exists_u_slPi {π : Bool} {p f : ℕ} {K : Type} [Field K] (hK : PiField
 theorem ks128TypeCMove : KS128TypeCMove := by
   intro X _ _ hXq hX x hxZ hx3 Y hY hY9 hxY hfix
   obtain ⟨π, p, f, K, _, hK, hq, hq2, ⟨e₀⟩⟩ := Sec4.exists_slPi_model (L := (⊤ : Subgroup X))
-    (Sec13.isSLThreePi_of_mulEquiv Subgroup.topEquiv.symm hX)
+    (Sec19.SimsC198.iso_isSLThreePi Subgroup.topEquiv.symm hX)
     (LocalCores.isQuasisimple_of_mulEquiv Subgroup.topEquiv.symm hXq)
   let e : X ≃* slPi π 3 (p ^ f) K := Subgroup.topEquiv.symm.trans e₀
   have hZ3 : Nat.card (Subgroup.center X) = 3 := by
@@ -55,13 +57,13 @@ theorem ks128TypeCMove : KS128TypeCMove := by
     refine Subgroup.mem_zpowers_iff.2 ⟨k, (MulAut.congr e).injective ?_⟩
     rw [map_zpow, hk]
   have hxZ' : e x ∉ Subgroup.center (slPi π 3 (p ^ f) K) := fun h =>
-    hxZ (by simpa using mem_center_of_mulEquiv e.symm h)
+    hxZ (by simpa using mem_center_map e.symm h)
   have hx3' : (e x) ^ 3 = 1 := by rw [← map_pow, hx3, map_one]
   obtain ⟨u₀, h1, h2, h3, h4⟩ := exists_u_slPi hK hq hq2 hxZ' hx3' hζ3 hζx hζA
   have hσu : e (σ₀ (e.symm u₀) * (e.symm u₀)⁻¹) = MulAut.congr e σ₀ u₀ * u₀⁻¹ := by
     simp [MulAut.congr_apply]
   have h1' : e.symm u₀ * x * (e.symm u₀)⁻¹ * x⁻¹ ∈ Subgroup.center X := by
-    simpa using mem_center_of_mulEquiv e.symm h1
+    simpa using mem_center_map e.symm h1
   have h2' : e.symm u₀ * x * (e.symm u₀)⁻¹ ≠ x := by
     intro h
     apply h2
@@ -77,7 +79,7 @@ theorem ks128TypeCMove : KS128TypeCMove := by
       exact h3
     exact (Subgroup.mem_map_iff_mem e.injective).1 h3''
   have h4' : σ₀ (e.symm u₀) * (e.symm u₀)⁻¹ ∉ Subgroup.center X := fun h =>
-    h4 (by rw [← hσu]; exact mem_center_of_mulEquiv e h)
+    h4 (by rw [← hσu]; exact mem_center_map e h)
   obtain ⟨hA, hB⟩ := move_of_one_generator hx3 hxZ hZ3 (fun σ hσ => hY.2 σ hσ) hY9 hxY hfix
     hσ₀Y hσ₀A h1' h3' h4'
   exact ⟨e.symm u₀, h1', h2', hA, hB⟩

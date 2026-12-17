@@ -5,6 +5,7 @@ public import CFSG.Assembly.OddCoreElimination.CentralizerContainmentKernel
 public import CFSG.Assembly.RankThreeEvenDefs
 public import CFSG.LocalAnalysis.AGLEmbedding.ResidualTools
 public import CFSG.LocalAnalysis.AGLEmbedding.TheoremZAux
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
 
 public section
 
@@ -13,48 +14,6 @@ namespace CFSG.LocalAnalysis.RankThreeTheoremC
 open CFSG.Open CFSG.RankThreeCoreUniqueness.Helpers CFSG.AGLEmbedding
 
 section Tools
-
-theorem kl5_normal_le_center_or_eq_top {Q : Type*} [Group Q]
-    (hQ : CFSG.Open.IsQuasisimple Q) (W : Subgroup Q) [W.Normal] :
-    W ≤ Subgroup.center Q ∨ W = ⊤ := by
-  obtain ⟨hperf, hsimple⟩ := hQ
-  have hnorm : (W.map (QuotientGroup.mk' (Subgroup.center Q))).Normal :=
-    Subgroup.Normal.map inferInstance _ (QuotientGroup.mk'_surjective _)
-  rcases @IsSimpleGroup.eq_bot_or_eq_top_of_normal (Q ⧸ Subgroup.center Q) _ hsimple
-    (W.map (QuotientGroup.mk' (Subgroup.center Q))) hnorm with h0 | h1
-  · left
-    intro n hn
-    have : QuotientGroup.mk' (Subgroup.center Q) n ∈ (⊥ : Subgroup (Q ⧸ Subgroup.center Q)) := by
-      rw [← h0]
-      exact ⟨n, hn, rfl⟩
-    simpa using this
-  · right
-    have hcov : ∀ g : Q, ∃ c ∈ Subgroup.center Q,
-        (QuotientGroup.mk g : Q ⧸ W) = QuotientGroup.mk c := by
-      intro g
-      have hg : QuotientGroup.mk' (Subgroup.center Q) g ∈
-          W.map (QuotientGroup.mk' (Subgroup.center Q)) := by rw [h1]; trivial
-      obtain ⟨n, hn, hng⟩ := hg
-      have hc : n⁻¹ * g ∈ Subgroup.center Q := by
-        have : (QuotientGroup.mk' (Subgroup.center Q)) (n⁻¹ * g) = 1 := by
-          rw [map_mul, map_inv, hng, inv_mul_cancel]
-        exact (QuotientGroup.eq_one_iff _).mp this
-      refine ⟨n⁻¹ * g, hc, ?_⟩
-      rw [QuotientGroup.eq]
-      have := ‹W.Normal›.conj_mem n⁻¹ (W.inv_mem hn) g⁻¹
-      simpa [mul_assoc] using this
-    have hcomm : IsMulCommutative (Q ⧸ W) := by
-      refine ⟨⟨fun x y => ?_⟩⟩
-      induction x using QuotientGroup.induction_on with | _ a => ?_
-      induction y using QuotientGroup.induction_on with | _ b => ?_
-      obtain ⟨c, hc, hca⟩ := hcov a
-      obtain ⟨d, hd, hdb⟩ := hcov b
-      rw [hca, hdb, ← QuotientGroup.mk_mul, ← QuotientGroup.mk_mul,
-        (Subgroup.mem_center_iff.mp hd) c]
-    have hle : commutator Q ≤ W :=
-      Subgroup.Normal.quotient_commutative_iff_commutator_le.mp hcomm
-    rw [hperf] at hle
-    exact top_le_iff.mp hle
 
 variable {Y : Type*} [Group Y]
 
@@ -99,7 +58,7 @@ theorem kl5_range_le_or_le_centralizer {Γ Λ : Type*} [Group Γ] [Group Λ] {ρ
     have h1 : φ (a⁻¹ * b) = 1 := hker (by rw [MonoidHom.mem_ker, map_mul, map_inv, hab,
       inv_mul_cancel])
     rwa [map_mul, map_inv, inv_mul_eq_one] at h1
-  rcases kl5_normal_le_center_or_eq_top hΛ ((B.comap φ).map ρ) with hz | htop
+  rcases LieType.SeitzGeneration.ExcHigh.normal_central_or_top_of_isQuasisimple hΛ ((B.comap φ).map ρ) with hz | htop
   · right
     refine kl5_le_centralizer_of_perfect hperf hLB hBL ?_
     rintro _ ⟨hxB, w, rfl⟩
@@ -179,7 +138,7 @@ theorem not_dvd_card_barM_of_le_inf {p : ℕ} [Fact p.Prime] {P : Sylow p G}
   have hLB : φ.range ≤ Subgroup.normalizer (B : Set (H ⧸ primeComplementCore (G := H) p)) :=
     hY₀le.trans hY₀B
   have hBL : B ≤ Subgroup.normalizer (φ.range : Set (H ⧸ primeComplementCore (G := H) p)) := by
-    refine le_normalizer_of_forall_mul_mul_inv_mem ?_
+    refine le_normalizer_of_forall_conj ?_
     rintro _ ⟨x, hx, rfl⟩ _ ⟨l, rfl⟩
     have hxl : (x : G) * (l : G) * (x : G)⁻¹ ∈ L :=
       (Subgroup.mem_normalizer_iff.mp (hXL (Subgroup.mem_subgroupOf.mp hx)) _).mp l.2

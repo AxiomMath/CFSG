@@ -4,6 +4,8 @@ public import CFSG.LocalAnalysis.OddStandard.Harada75Pres
 public import CFSG.LocalAnalysis.OddStandard.Harada75Dual
 public import CFSG.LocalAnalysis.OddStandard.Harada75Ord8
 public import CFSG.LocalAnalysis.OddStandard.Harada75Normal
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.Data.Set.Card
 
 public section
 
@@ -13,26 +15,6 @@ open Subgroup
 open scoped commutatorElement
 
 variable {S : Type} [Group S]
-
-private theorem caseIa_card_le_finset {G : Type} [Group G] [Finite G] (U : Subgroup G)
-    (F : Finset G) (h : ∀ x ∈ U, x ∈ F) : Nat.card U ≤ F.card := by
-  have h1 : (U : Set G) ⊆ (F : Set G) := fun x hx => h x hx
-  have h2 := Set.ncard_le_ncard h1 (Finset.finite_toSet F)
-  rw [Set.ncard_coe_finset] at h2
-  rwa [← Nat.card_coe_set_eq] at h2
-
-private theorem caseIa_comm_of_eq_one {a b : S} (h : a * b * a⁻¹ * b⁻¹ = 1) : a * b = b * a := by
-  have h1 : a * b * a⁻¹ = b := mul_inv_eq_one.mp h
-  calc a * b = a * b * a⁻¹ * a := by group
-    _ = b * a := by rw [h1]
-
-private theorem caseIa_sup_norm {X Y : Subgroup S} {n : S} (hX : ∀ x ∈ X, n * x * n⁻¹ ∈ X)
-    (hY : ∀ y ∈ Y, n * y * n⁻¹ ∈ Y) : ∀ p ∈ X ⊔ Y, n * p * n⁻¹ ∈ X ⊔ Y := by
-  have hX' : X ≤ (X ⊔ Y).comap (MulAut.conj n).toMonoidHom := fun x hx =>
-    Subgroup.mem_sup_left (hX x hx)
-  have hY' : Y ≤ (X ⊔ Y).comap (MulAut.conj n).toMonoidHom := fun y hy =>
-    Subgroup.mem_sup_right (hY y hy)
-  exact fun p hp => sup_le hX' hY' hp
 
 private theorem caseIa_mem_sup {A E : Subgroup S} (hE : ∀ s : S, ∀ e ∈ E, s * e * s⁻¹ ∈ E)
     {x : S} (hx : x ∈ A ⊔ E) : ∃ a ∈ A, ∃ e ∈ E, a * e = x := by
@@ -237,8 +219,8 @@ private theorem caseIa_sup_eq [Finite S] (hS : IsPGroup 2 S) {A E B : Subgroup S
       (fun a ha => by rw [pow_two]; exact h.A_sq a ha) h.A_card hX hAnorm h8
     exact ⟨x, hx, y, hy, by rwa [h.centralizer_eq] at hxy⟩
   exact eq_of_card_sixteen_of_nonabelian hN h.A_card hAN hAnorm hnc le_sup_left
-    (sup_le hAN hEN) (fun n hn => caseIa_sup_norm (hAnorm n hn) (hEnorm n hn)) hPcard
-    le_sup_left (sup_le hAN hBN) (fun n hn => caseIa_sup_norm (hAnorm n hn) (hB.norm n hn))
+    (sup_le hAN hEN) (fun n hn => keyRR_fwd (hAnorm n hn) (hEnorm n hn)) hPcard
+    le_sup_left (sup_le hAN hBN) (fun n hn => keyRR_fwd (hAnorm n hn) (hB.norm n hn))
     hP'card
 
 private theorem caseIa_inf_le_conj [Finite S] {A E B : Subgroup S} (h : Cfg S A E)
@@ -310,7 +292,7 @@ private theorem caseIa_inf_eq {A E B : Subgroup S} [Finite S] (h : Cfg S A E)
   intro x
   constructor
   · intro hx
-    exact eq_one_or_eq_of_card_two h2 (u := z) ⟨hzA, hzB⟩ hz1 x hx
+    exact eq_one_or_eq_of_card_two h2 (g := z) ⟨hzA, hzB⟩ hz1 x hx
   · rintro (hx | hx)
     · rw [hx]
       exact ⟨A.one_mem, B.one_mem⟩
@@ -348,7 +330,7 @@ private theorem caseIa_final [Finite S] (hS : IsPGroup 2 S) {A E B : Subgroup S}
   obtain ⟨f₁, hf₁, hf₁1, hf₁z⟩ : ∃ f₁ ∈ A ⊓ E, f₁ ≠ 1 ∧ f₁ ≠ z := by
     by_contra hno
     push Not at hno
-    have h1 := caseIa_card_le_finset (A ⊓ E) ({1, z} : Finset S) (by
+    have h1 := dual_card_le_finset (A ⊓ E) ({1, z} : Finset S) (by
       intro x hx
       by_cases h1 : x = 1
       · simp [h1]
@@ -365,7 +347,7 @@ private theorem caseIa_final [Finite S] (hS : IsPGroup 2 S) {A E B : Subgroup S}
   have hcomm : ∀ a ∈ A, ∀ b ∈ B, a * b = b * a ∨ a * b = b * a * z := by
     intro a ha b hb
     have hc := caseIa_comm_mem_inf hB ha hb
-    rcases eq_one_or_eq_of_card_two h2 (u := z) ⟨hzA, hzB⟩ hz1 _ hc with h' | h'
+    rcases eq_one_or_eq_of_card_two h2 (g := z) ⟨hzA, hzB⟩ hz1 _ hc with h' | h'
     · exact Or.inl (caseIa_comm_of_eq_one h')
     · refine Or.inr ?_
       calc a * b = (a * b * a⁻¹ * b⁻¹) * (b * a) := by group

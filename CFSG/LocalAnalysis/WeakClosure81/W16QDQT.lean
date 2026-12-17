@@ -15,17 +15,6 @@ open scoped Pointwise
 variable {G : Type} [Group G] [Finite G]
 
 omit [Finite G] in
-private theorem w16q_conj_mem_centralizer {A : Subgroup G} {g z : G}
-    (hg : g ∈ normalizer (A : Set G)) (hz : z ∈ centralizer (A : Set G)) :
-    g * z * g⁻¹ ∈ centralizer (A : Set G) := by
-  rw [Subgroup.mem_centralizer_iff] at hz ⊢
-  intro w hw
-  have hgw : g⁻¹ * w * g ∈ A := (Subgroup.mem_normalizer_iff''.mp hg w).1 hw
-  calc w * (g * z * g⁻¹) = g * ((g⁻¹ * w * g) * z) * g⁻¹ := by group
-    _ = g * (z * (g⁻¹ * w * g)) * g⁻¹ := by rw [hz (g⁻¹ * w * g) hgw]
-    _ = (g * z * g⁻¹) * w := by group
-
-omit [Finite G] in
 private theorem w16q_commutator_mul_identity (a c d : G) :
     a * c * a⁻¹ * c⁻¹ =
       (a * (c * d) * a⁻¹ * (c * d)⁻¹) *
@@ -164,7 +153,7 @@ theorem exists_borel_elt [Finite X] (d : DichCfg M V₀ V U S H φ) (hB : Borel1
     have hconjTK : y * (a : G) * y⁻¹ ∈ TK := hyT (a : G) haTK
     have hconjS : y * (a : G) * y⁻¹ ∈ S := hconjTK.1
     have hconjC : y * (a : G) * y⁻¹ ∈ centralizer (V₀ : Set G) :=
-      w16q_conj_mem_centralizer (by rw [d.cfg.cex.hyp.normalizer₀]; exact hyM) haT'.2
+      EvenSporadicStandard.ThStd.normalizer_conj_mem_centralizer (by rw [d.cfg.cex.hyp.normalizer₀]; exact hyM) haT'.2
     have hconjA : y * (a : G) * y⁻¹ ∈ T ⊓ TK := ⟨⟨hconjS, hconjC⟩, hconjTK⟩
     have hφ : φ (k₀ * a * k₀⁻¹) = hbor * φ a * hbor⁻¹ := by
       rw [map_mul, map_mul, map_inv, hk₀]
@@ -254,10 +243,10 @@ theorem qSub16_le_tSub16_of_borel_elt (d : DichCfg M V₀ V U S H φ) {y : G}
     have hcommQ : y * q * y⁻¹ * q⁻¹ ∈ centralizer (V₀ : Set G) :=
       (d.cfg.iSub16_le_tSub16.trans inf_le_right) (d.comm_mem_qSub16 hq hyK)
     have hyb : y * b * y⁻¹ * b⁻¹ ∈ centralizer (V₀ : Set G) :=
-      (centralizer (V₀ : Set G)).mul_mem (w16q_conj_mem_centralizer hyN hbC)
+      (centralizer (V₀ : Set G)).mul_mem (EvenSporadicStandard.ThStd.normalizer_conj_mem_centralizer hyN hbC)
         ((centralizer (V₀ : Set G)).inv_mem hbC)
     have hayb : a * (y * b * y⁻¹ * b⁻¹) * a⁻¹ ∈ centralizer (V₀ : Set G) :=
-      w16q_conj_mem_centralizer haN hyb
+      EvenSporadicStandard.ThStd.normalizer_conj_mem_centralizer haN hyb
     have hcommA : y * a * y⁻¹ * a⁻¹ ∈ centralizer (V₀ : Set G) := by
       have hident := w16q_commutator_mul_identity y a b
       rw [hab] at hident

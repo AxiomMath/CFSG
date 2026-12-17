@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.CatLeafProofF4B4Roots
 public import CFSG.ClassicalInvolution.WeakCT.SpinOddWeak
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.Topology.EMetricSpace.PairReduction
 
 public noncomputable section
 
@@ -13,7 +15,7 @@ open CFSG CFSG.LieType CFSG.LieType.Universal CFSG.LieType.Steinberg
 open CFSG.ClassicalInvolution.WeakCT (LinearBlockStandardPair)
 open CFSG.ClassicalInvolution.Models.SymplecticPairs (SymplecticBlockStandardPair
   SymplecticBlockPair linearBlockStandardPair_subgroupOf linearBlockStandardPair_le_sup
-  symplecticBlockPair_subgroupOf symplecticBlockPair_le_sup iSup_subgroupOf_eq_top)
+  symplecticBlockPair_subgroupOf symplecticBlockPair_le_sup)
 open CFSG.ClassicalInvolution.Generic (Commutes)
 open scoped MatrixGroups
 
@@ -31,23 +33,6 @@ theorem fin4_adj_cases : ∀ i j : Fin 4, i.val + 1 = j.val → j.val + 1 < 4 �
 
 theorem fin4_end_cases : ∀ i j : Fin 4, i.val + 2 = 4 → j.val + 1 = 4 → i = 2 ∧ j = 3 := by
   decide
-
-theorem f4Node_zero_ne_one : f4Node 0 ≠ f4Node 1 := by decide
-
-theorem f4_cartan_01 : Tag.cartan .F4 (f4Node 0) (f4Node 1) = -1 := by decide
-
-theorem f4_cartan_10 : Tag.cartan .F4 (f4Node 1) (f4Node 0) = -1 := by decide
-
-theorem f4_sl3_witness_01 :
-    ¬ (3 : ℤ) ∣ Tag.cartan .F4 (f4Node 0) (f4Node 2) +
-      2 * Tag.cartan .F4 (f4Node 1) (f4Node 2) := by
-  decide
-
-theorem conj_mul_toMonoidHom {G : Type*} [Group G] (a b : G) :
-    (MulAut.conj (a * b)).toMonoidHom =
-      (MulAut.conj a).toMonoidHom.comp (MulAut.conj b).toMonoidHom := by
-  ext x
-  simp [mul_assoc]
 
 theorem exists_psi_B4_F4
     {K : Type} [Field K] [Finite K] {p f : ℕ} (hp : p.Prime)
@@ -76,8 +61,8 @@ theorem exists_psi_B4_F4
   have hlin : ∃ W, LinearBlockStandardPair K W (rankOne (f4Datum K).rootGroup (f4Node 0))
       (rankOne (f4Datum K).rootGroup (f4Node 1)) := by
     obtain ⟨emb, hinj, -, hv⟩ := ClassicalInvolution.WeakCT.exists_sl3Levi hE rfl
-      (i := f4Node 0) (j := f4Node 1) (k := f4Node 2) f4Node_zero_ne_one f4_cartan_01
-      f4_cartan_10 f4_sl3_witness_01
+      (i := f4Node 0) (j := f4Node 1) (k := f4Node 2) ClassicalInvolution.Q3.Q3V.f4Node_zero_ne_one ClassicalInvolution.Q3.Q3V.f4_cartan_01
+      ClassicalInvolution.Q3.Q3V.f4_cartan_10 ClassicalInvolution.Q3.Q3V.f4_sl3_witness_01
     refine ⟨emb.range, ClassicalInvolution.ModelFacts.linearBlockStandardPair_rankOne
       (f4Datum K).rootGroup (f4Par K) (hset _ (hΦ.single_mem _)) (hset _ (hneg _))
       (hset _ (hΦ.single_mem _)) (hset _ (hneg _)) emb ?_ hv⟩
@@ -85,7 +70,7 @@ theorem exists_psi_B4_F4
     exact bot_le
   have hlinB : ∃ W, LinearBlockStandardPair K W (b4Chain K 0) (b4Chain K 1) := by
     obtain ⟨W, hW⟩ := hlin
-    have h := ClassicalInvolution.ModelFacts.linearBlockStandardPair_map_conj hW
+    have h := StandardType.ggLinearBlockPair_map_conj hW
       (weylElement .F4 K (f4Node 3) * weylElement .F4 K (f4Node 2))
     have e0 : (rankOne (f4Datum K).rootGroup (f4Node 0)).map
         (MulAut.conj (weylElement .F4 K (f4Node 3) * weylElement .F4 K (f4Node 2))).toMonoidHom =
@@ -124,7 +109,7 @@ theorem exists_psi_B4_F4
   have hUle : ∀ k, b4Chain K k ≤ Gs := fun k => le_iSup (b4Chain K) k
   obtain ⟨Ψ', hsurj, hker, hqs, -, hlie, -⟩ := ClassicalInvolution.WeakCT.weakCT_spinOdd_of_pair
     hadm hK hq (X := ↥Gs) (fun k => (b4Chain K k).subgroupOf Gs)
-    (iSup_subgroupOf_eq_top (b4Chain K))
+    (iSup_subgroupOf_self (b4Chain K))
     (fun i j hij x hx y hy => by
       refine Subtype.ext ?_
       rcases fin4_lt_cases i j hij with ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩

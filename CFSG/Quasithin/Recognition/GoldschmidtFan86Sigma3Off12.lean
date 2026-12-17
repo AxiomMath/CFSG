@@ -49,7 +49,7 @@ theorem Hyp3.s4Data (h : Hyp3 H S x) : S4Data S x := by
   have hn₂N : n₂ ∈ nQ H x := hn₂ ▸ hNn.conj_mem n₁ hn₁ t
   have hsq : ∀ y ∈ nQ H x, y * y = 1 := fun y hy => (mem_oneCenter.1 (nQ_le x hy)).2.1
   have hcomm : ∀ y ∈ nQ H x, ∀ z ∈ nQ H x, y * z = z * y := fun y hy z hz =>
-    elem_comm (nQ_elem x) hy hz
+    LocalAnalysis.RankThreeTheoremC.parity_comm (nQ_elem x) hy hz
   have htinv : t⁻¹ = t := inv_eq_of_mul_eq_one_right ht2
   have hn₁inv : n₁⁻¹ = n₁ := inv_eq_of_mul_eq_one_right (hsq n₁ hn₁)
   have hn₁1 : n₁ ≠ 1 := by

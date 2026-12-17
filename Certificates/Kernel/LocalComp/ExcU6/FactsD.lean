@@ -6,6 +6,7 @@ public import Certificates.Kernel.LocalComp.ExcU6.D1
 public import Certificates.Kernel.LocalComp.ExcU6.D2
 public import Certificates.Kernel.LocalComp.ExcU6.D3
 import CFSG.Certificates.Kernel.Common.Harness
+import CFSG.Mathlib.Data.List.Basic
 
 public section
 
@@ -40,7 +41,7 @@ theorem derivs_all {reps : List (Equiv.Perm (Fin 693))} {ds : List (List (ℕ ×
     (hi : ∀ i < c, imageList (reps.getD i 1) = (unpack 693 10 (E i)).toList)
     (hk : ∀ i < c, dOK X E forbid ds i = true) :
     (reps.zip ds).all (fun p => schreierPermEq p.1 x || derivCheck forbid [x, p.1] p.2) = true := by
-  refine all_zip_of fun i hr hd => ?_
+  refine CFSG.all_zip_of fun i hr hd => ?_
   have hc : i < c := hl ▸ hr
   have himg := hi i hc
   rw [List.getD_eq_getElem _ _ hr] at himg

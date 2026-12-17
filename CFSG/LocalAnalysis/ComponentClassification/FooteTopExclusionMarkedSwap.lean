@@ -86,8 +86,8 @@ theorem balanced_centralizer_of_swap {T : Type} [Group T] {𝓢 : Set (Subgroup 
   classical
   have hsC : s ∈ centralizer ({z} : Set G) := mem_centralizer_singleton_iff.mpr hzs.symm
   have hYsz : IsTwoComponentIn (conjugate Y s) (centralizer ({z} : Set G)) :=
-    ⟨FooteMarked.conjugate_le_of_mem hYz.1 hsC,
-      FooteMarked.isPComponent_conjugate_subgroupOf hsC hYz.2⟩
+    ⟨UnbalancedCorr.conjugate_le_of_mem hYz.1 hsC,
+      UnbalancedCorr.isPComponent_conjugate_subgroupOf hsC hYz.2⟩
   have hsub : ({Y, conjugate Y s} : Set (Subgroup G)) ⊆
       FooteMarked.markedComponents 𝓢 T (centralizer ({z} : Set G)) := by
     intro K hK
@@ -100,7 +100,7 @@ theorem balanced_centralizer_of_swap {T : Type} [Group T] {𝓢 : Set (Subgroup 
     calc 2 = ({Y, conjugate Y s} : Set (Subgroup G)).ncard := (Set.ncard_pair hYs.symm).symm
       _ ≤ _ := Set.ncard_le_ncard hsub (Set.toFinite _)
   have hzK : z ∈ FooteMarked.baseKernel 𝓢 T (centralizer ({z} : Set G)) :=
-    ⟨mem_sup_left (mem_oddTwoCoreIn_of_central (mem_centralizer_singleton_iff.mpr rfl)
+    ⟨Subgroup.mem_sup_left (mem_oddTwoCoreIn_of_central (mem_centralizer_singleton_iff.mpr rfl)
         (fun n hn => mem_centralizer_singleton_iff.mp hn) hz),
       GSLit.mem_coreActionKernel_of_le_centralizer (FooteMarked.markedLayer_le 𝓢 T _)⟩
   have hdvd := Subgroup.orderOf_dvd_natCard _ hzK

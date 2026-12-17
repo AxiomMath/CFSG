@@ -13,6 +13,7 @@ public import CFSG.Sporadic.ONOddCore.ONan
 public import CFSG.Sporadic.Co2Schreier.ModelSimple
 public import CFSG.Sporadic.SmallOddCore.Co3Catalogue
 public import CFSG.LocalAnalysis.ComponentClassification.Foote5EndKGEven
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -36,7 +37,7 @@ theorem false_of_card_quotient_center_eq_20160 (hK : IsTwoComponentAt z K)
     (hcore : CFSG.oddCore (centralizer ({z} : Set X)) = ⊥)
     (h : Nat.card (K ⧸ center K) = 20160) : False := by
   obtain ⟨hs, hna, hZ⟩ := simple_of_oddCore hK hKs hKt hcore
-  have hZK : center K = Open.fusionZStar K := (center_eq_bot_of_isSimpleGroup hna).trans hZ.symm
+  have hZK : center K = Open.fusionZStar K := (GorensteinWalter.Helpers.center_eq_bot_of_noncommutative hna).trans hZ.symm
   rw [Nat.card_congr (QuotientGroup.quotientMulEquivOfEq hZK).toEquiv] at h
   rcases card_of_footeFamilyType hKt with h2 | ⟨q, hq, h5, h2⟩
   · exact not_footeOrder_20160 (Or.inl (h ▸ h2))
@@ -71,7 +72,7 @@ theorem endKnownGroupsInputOn_He
   refine endKnownGroupsInputOn_of_false fun X _ _ _ ⟨e⟩ z K D hK hKs hKt hD hDd hD8 => ?_
   let ψ : X ≃* Sporadic.HeldB.heP := e.trans Sporadic.HeldB.heEquivP
   have hcore : CFSG.oddCore (centralizer ({z} : Set X)) = ⊥ :=
-    Sporadic.HeldB.oddCore_eq_bot_of_mulEquiv
+    EvenSporadicStandard.Induction.oddCore_eq_bot_of_equiv
       ((RestrictedStd.Spor.centralizerEquiv ψ z).trans
         (RestrictedStd.Spor.centralizerSubtypeEquiv _ (ψ z)))
       (Sporadic.HeldB.heP_centralizerIn_oddCore (ψ z).2

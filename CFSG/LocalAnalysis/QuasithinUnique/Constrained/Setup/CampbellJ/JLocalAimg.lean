@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.CampbellJ.JLocalTr
 import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.CampbellJ.JBasic
+import CFSG.Shared.Open.LocalVocabulary
 
 public section
 
@@ -14,7 +15,7 @@ variable {G : Type*} [Group G] [Finite G] {k : Type*} [Field k] [Finite k] {S : 
 
 section Translates
 
-private theorem commutator_thompsonJ_aimgJ_Fcore_aux (h : IsSeed S ρ (Ecore G) ψ)
+public theorem commutator_thompsonJ_aimgJ_Fcore_aux (h : IsSeed S ρ (Ecore G) ψ)
     (α : MulAut ↥(CFSG.Quasithin.thompsonJ (S : Subgroup G))) :
     ⁅CFSG.Quasithin.thompsonJ (S : Subgroup G),
       aimg (CFSG.Quasithin.thompsonJ (S : Subgroup G)) α (Fcore G)⁆ =
@@ -38,7 +39,7 @@ private theorem partnerCoreJ_commA (h : IsSeed S ρ (Ecore G) ψ)
   have hA0S : CFSG.Quasithin.IsMaxElemAbelian (S : Subgroup G)
       (aimg (CFSG.Quasithin.thompsonJ (S : Subgroup G)) α.symm A) :=
     (isMaxElemAbelian_JS_iff _).mp hA0T
-  have hAle : A ≤ CFSG.Quasithin.thompsonJ (S : Subgroup G) := maxElem_le_thompsonJ hA
+  have hAle : A ≤ CFSG.Quasithin.thompsonJ (S : Subgroup G) := Quasithin.B6.le_thompsonJ hA
   have hAF : ⁅aimg (CFSG.Quasithin.thompsonJ (S : Subgroup G)) α.symm A, Fcore G⁆ = ⊥ ∨
       ⁅aimg (CFSG.Quasithin.thompsonJ (S : Subgroup G)) α.symm A, Fcore G⁆ = Zfix S := by
     by_cases hQ : aimg (CFSG.Quasithin.thompsonJ (S : Subgroup G)) α.symm A ≤ CFSG.pCore 2 G
@@ -63,7 +64,7 @@ private theorem partnerCoreJ_sup_max (h : IsSeed S ρ (Ecore G) ψ)
             Subgroup G) : Set G))) := by
   have hAT : CFSG.Quasithin.IsMaxElemAbelian (CFSG.Quasithin.thompsonJ (S : Subgroup G)) A :=
     (isMaxElemAbelian_JS_iff A).mpr hA
-  have hAle : A ≤ CFSG.Quasithin.thompsonJ (S : Subgroup G) := maxElem_le_thompsonJ hA
+  have hAle : A ≤ CFSG.Quasithin.thompsonJ (S : Subgroup G) := Quasithin.B6.le_thompsonJ hA
   have hA0T : CFSG.Quasithin.IsMaxElemAbelian (CFSG.Quasithin.thompsonJ (S : Subgroup G))
       (aimg (CFSG.Quasithin.thompsonJ (S : Subgroup G)) α.symm A) :=
     isMaxElemAbelian_aimg (S := CFSG.Quasithin.thompsonJ (S : Subgroup G)) α.symm hAT
@@ -152,7 +153,7 @@ theorem aimgJ_Fcore_le_thompsonJ_core (h : IsSeed S ρ (Ecore G) ψ)
     aimg (CFSG.Quasithin.thompsonJ (S : Subgroup G)) α (Fcore G) ≤
       CFSG.Quasithin.thompsonJ (CFSG.pCore 2 G) := by
   obtain ⟨A, hA, hle⟩ := adm_core_aimgJ_Fcore h α hV
-  exact hle.trans (maxElem_le_thompsonJ hA)
+  exact hle.trans (Quasithin.B6.le_thompsonJ hA)
 
 theorem aimgJ_Zfix_le_Fcore (h : IsSeed S ρ (Ecore G) ψ)
     (α : MulAut ↥(CFSG.Quasithin.thompsonJ (S : Subgroup G))) :
@@ -160,15 +161,8 @@ theorem aimgJ_Zfix_le_Fcore (h : IsSeed S ρ (Ecore G) ψ)
   intro z hz
   exact mem_Fcore_of_JS_central_involution h (aimg_le hz)
     (fun t ht => (aimgJ_Zfix_central α ht hz).symm)
-    ((isElemAbelian_iff.mp (isElemAbelian_aimg
+    ((Quasithin.B6.isElemAbelian_iff.mp (isElemAbelian_aimg
       (S := CFSG.Quasithin.thompsonJ (S : Subgroup G)) α isElemAbelian_Zfix)).2 z hz)
-
-theorem commutator_thompsonJ_aimgJ_Fcore (h : IsSeed S ρ (Ecore G) ψ)
-    (α : MulAut ↥(CFSG.Quasithin.thompsonJ (S : Subgroup G))) :
-    ⁅CFSG.Quasithin.thompsonJ (S : Subgroup G),
-      aimg (CFSG.Quasithin.thompsonJ (S : Subgroup G)) α (Fcore G)⁆ =
-        aimg (CFSG.Quasithin.thompsonJ (S : Subgroup G)) α (Zfix S) :=
-  commutator_thompsonJ_aimgJ_Fcore_aux h α
 
 theorem tr_Fcore_le_thompsonJ_coreJ (h : IsSeed S ρ (Ecore G) ψ)
     (α : MulAut ↥(CFSG.Quasithin.thompsonJ (S : Subgroup G))) (g : G)

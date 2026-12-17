@@ -42,3 +42,19 @@ structure FzF {G : Type} [Group G] (t x₁ x₂ : G)
   ker : f.ker = (ctxW t x₁ x₂).subgroupOf (fzN2 t x₁ x₂)
 
 end CFSG.OddStandard.SmallF3.FritzII
+
+end
+
+namespace CFSG.OddStandard.SmallF3.FritzII
+open Subgroup
+open CFSG.OddStandard.SmallF3.HarrisU33
+variable {G : Type} [Group G] [Finite G] {t : G} {x₁ : G} {x₂ : G}
+
+omit [Finite G] in
+public lemma fzl_f_eq_one_of_mem_W {f : ↥(fzN2 t x₁ x₂) →* FzZ2xSigma4}
+    (hF : FzF t x₁ x₂ f) {w : G} (hw : w ∈ fzN2 t x₁ x₂) (hwW : w ∈ ctxW t x₁ x₂) :
+    f ⟨w, hw⟩ = 1 := by
+  rw [← MonoidHom.mem_ker, hF.ker, Subgroup.mem_subgroupOf]
+  exact hwW
+
+end CFSG.OddStandard.SmallF3.FritzII

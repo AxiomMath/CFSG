@@ -7,6 +7,7 @@ public import CFSG.RankThree.PartOne.LIT.RankPSL3
 public import CFSG.RankThree.PartOne.CTP.SeitzToral
 import CFSG.Adapters.ProjectiveSpecialLinear
 import CFSG.LocalAnalysis.ComponentClassification.ClassicalModelStatedBridge
+import CFSG.Mathlib.GroupTheory.IsSubnormal
 
 public section
 
@@ -27,7 +28,7 @@ theorem statedProj_card_le_sq_of_sl3 {K : Type} [Field K] [Finite K] {p : ℕ} (
   have hdet : ∀ g ∈ M, ((g : GL (Fin 3) K) : Matrix (Fin 3) (Fin 3) K).det = 1 := by
     intro g hg
     have h1 : g ∈ StatedSL 3 K := hM hg
-    rw [LIT.statedSL_eq_det_ker] at h1
+    rw [Open.StatedAPI.statedSL_eq_ker_det] at h1
     have := MonoidHom.mem_ker.1 h1
     have h2 := congrArg (fun u : Kˣ => (u : K)) this
     simpa using h2
@@ -101,7 +102,7 @@ theorem goodRes_statedProj_three {K : Type} [Field K] [Finite K] {p : ℕ} (hp :
     (hOut : ¬ p ∣ Nat.card (Outer (StatedProj M))) : GoodRes p (StatedProj M) := by
   classical
   have : Fact p.Prime := ⟨hp⟩
-  have hZ : Subgroup.center (StatedProj M) = ⊥ := center_eq_bot_of_simple_nonabelian hne
+  have hZ : Subgroup.center (StatedProj M) = ⊥ := center_eq_bot_of_nonabelian hne
   have hin : ∀ E : Subgroup (MulAut (StatedProj M)), IsPGroup p E → E ≤ inner (StatedProj M) :=
     fun E hE => le_inner_of_isPGroup_of_not_dvd_outer hp hOut hE
   by_cases hpK : (p : K) = 0

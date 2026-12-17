@@ -31,7 +31,7 @@ structure Adm (b : Amb 5 → Amb 5) : Prop where
 theorem Adm.gens {b : Amb 5 → Amb 5} (h : Adm b) :
     b e1 = e1 ∧ (b e2 = e2 ∨ b e2 = e1 * e2) ∧ (b f2 = f2 ∨ b f2 = f1 * f2) := by
   obtain ⟨hb, H1, H2, H3⟩ := h
-  obtain ⟨m1, m2, m3, m4, m5, m6, m7, m8⟩ := elt_mem
+  obtain ⟨m1, m2, m3, m4, m5, m6, m7, m8⟩ := CertificateChecks.Batch5091.elt_mem_1
   have he1 : e1 ∈ T5 := mem_T5_of_b m1
   have he2 : e2 ∈ T5 := mem_T5_of_b m2
   have hf1 : f1 ∈ T5 := mem_T5_of_b m3
@@ -40,11 +40,11 @@ theorem Adm.gens {b : Amb 5 → Amb 5} (h : Adm b) :
   have he2f1 : e2 * f1 ∈ T5 := mem_T5_of_b m6
   have he12 : e1 * e2 ∈ T5 := mem_T5_of_b m7
   have hf12 : f1 * f2 ∈ T5 := mem_T5_of_b m8
-  obtain ⟨i1, i2, i3, i4, i5⟩ := elt_invol
-  obtain ⟨n1, n2, n3, n4, n5⟩ := elt_ne
-  obtain ⟨-, n7, n8, n9, -⟩ := elt_ne'
-  obtain ⟨-, n12⟩ := elt_ne''
-  obtain ⟨c1, -, -, c4, c5⟩ := elt_misc
+  obtain ⟨i1, i2, i3, i4, i5⟩ := CertificateChecks.Batch5091.elt_invol_2
+  obtain ⟨n1, n2, n3, n4, n5⟩ := CertificateChecks.Batch5091.elt_ne_4
+  obtain ⟨-, n7, n8, n9, -⟩ := CertificateChecks.Batch5091.elt_ne'_5
+  obtain ⟨-, n12⟩ := CertificateChecks.Batch5091.elt_ne''_6
+  obtain ⟨c1, -, -, c4, c5⟩ := CertificateChecks.Batch5091.elt_misc_7
   have hinj : ∀ {p q : Amb 5}, p ∈ T5 → q ∈ T5 → b p = b q → p = q :=
     fun hp hq h => hb.inj _ hp _ hq h
   have hb1 : b 1 = 1 := hb.one
@@ -53,10 +53,10 @@ theorem Adm.gens {b : Amb 5 → Amb 5} (h : Adm b) :
     obtain ⟨t, ht, rfl⟩ := hb.surj s hs
     rw [← hb.mul e1 he1 t ht, ← hb.mul t ht e1 he1]
     congr 1
-    exact e1_central t (mem_allT5.2 ht)
+    exact CertificateChecks.Batch5091.e1_central_11 t (mem_allT5.2 ht)
   have hbe1 : b e1 = e1 ∨ b e1 = e1 * f1 := by
     have hbe1T : b e1 ∈ T5 := hb.mem _ he1
-    rcases center_T5 (b e1) (mem_allT5.2 hbe1T) (fun s hs => hcen s (mem_allT5.1 hs)) with
+    rcases CertificateChecks.Batch5091.center_T5_12 (b e1) (mem_allT5.2 hbe1T) (fun s hs => hcen s (mem_allT5.1 hs)) with
       h | h | h | h
     · exact absurd (hinj he1 (one_mem _) (h.trans hb1.symm)) n1
     · exact Or.inl h
@@ -65,14 +65,14 @@ theorem Adm.gens {b : Amb 5 → Amb 5} (h : Adm b) :
   have hbmul1 : ∀ p ∈ T5, b (p * f1) = b p * f1 := fun p hp => by
     rw [hb.mul p hp f1 hf1, H1]
   have h2a : nmE (b e1) = nmE (b e2) := by
-    obtain ⟨g1, g2, g3⟩ := conj_e1_e2
+    obtain ⟨g1, g2, g3⟩ := CertificateChecks.Batch5091.conj_e1_e2_9
     exact H2 e1 he1 e2 he2 i1 n1 i2 n2 ⟨_, mem_Fgrp5.2 g1, g2⟩
   have h2b : nmE (b e1 * f1) = nmE (b e2 * f1) := by
-    obtain ⟨g1, g2, g3⟩ := conj_e1_e2
+    obtain ⟨g1, g2, g3⟩ := CertificateChecks.Batch5091.conj_e1_e2_9
     have := H2 (e1 * f1) he1f1 (e2 * f1) he2f1 i3 n3 i4 n4 ⟨_, mem_Fgrp5.2 g1, g3⟩
     rwa [hbmul1 e1 he1, hbmul1 e2 he2] at this
   have h2c : nmE (b e1) = nmE (b e1 * b e2) := by
-    obtain ⟨g1, g2⟩ := conj_e1_e12
+    obtain ⟨g1, g2⟩ := CertificateChecks.Batch5091.conj_e1_e12_10
     have := H2 e1 he1 (e1 * e2) he12 i1 n1 i5 n5 ⟨_, mem_Fgrp5.2 g1, g2⟩
     rwa [hb.mul e1 he1 e2 he2] at this
   have hW := W1 (b e1) (by rcases hbe1 with h | h <;> simp [h]) (b e2)
@@ -90,31 +90,16 @@ theorem Adm.gens {b : Amb 5 → Amb 5} (h : Adm b) :
     (mem_allT5.2 (hb.mem _ hf2))
   exact ⟨hbe1', hbe2, hU ⟨hne1, hne2, h4a, h4b, hcomm⟩⟩
 
-theorem mk4_mem_Rlist5 :
-    ∀ a b c d : Bool, mk4 e1 e2 f1 f2 a b c d ∈ Rlist5 :=
-  Certificates.certificate5073.1
-
-theorem Rlist5_mk4_chk :
-    Rlist5.all (fun r => decide (∃ a b c d : Bool,
-    r = mk4 e1 e2 f1 f2 a b c d)) = true :=
-  Certificates.certificate5073.2.1
-
 theorem Rlist5_mk4 :
     ∀ r ∈ Rlist5, ∃ a b c d : Bool, r = mk4 e1 e2 f1 f2 a b c d := by
-  have h := Rlist5_mk4_chk
+  have h := CertificateChecks.Batch5073.Rlist5_mk4_chk_1
   simpa only [List.all_eq_true, decide_eq_true_eq] using h
-
-theorem R_check_chk :
-    [e2, e1 * e2].all (fun β => [f2, f1 * f2].all fun γ =>
-    decide (∀ a b c d : Bool, nmE (mk4 e1 β f1 γ a b c d) = nmE (mk4 e1 e2 f1 f2 a b c d) ∧
-      mk4 e1 β f1 γ a b c d ∈ Rlist5)) = true :=
-  Certificates.certificate5073.2.2.1
 
 theorem R_check :
     ∀ β ∈ [e2, e1 * e2], ∀ γ ∈ [f2, f1 * f2], ∀ a b c d : Bool,
     nmE (mk4 e1 β f1 γ a b c d) = nmE (mk4 e1 e2 f1 f2 a b c d) ∧
       mk4 e1 β f1 γ a b c d ∈ Rlist5 := by
-  have h := R_check_chk
+  have h := CertificateChecks.Batch5073.R_check_chk_2
   simpa only [List.all_eq_true, decide_eq_true_eq] using h
 
 theorem R_check'
@@ -124,25 +109,15 @@ theorem R_check'
       nmE (mk4 e1 β f1 γ a b c d) = nmE (mk4 e1 e2 f1 f2 a b c d) :=
   (R_check β hβ γ hγ a b c d).symm
 
-theorem R_surj_chk :
-    [e2, e1 * e2].all (fun β => [f2, f1 * f2].all fun γ => Rlist5.all fun q =>
-    decide (∃ a b c d : Bool, q = mk4 e1 β f1 γ a b c d)) = true :=
-  Certificates.certificate5073.2.2.2.1
-
 theorem R_surj :
     ∀ β ∈ [e2, e1 * e2], ∀ γ ∈ [f2, f1 * f2], ∀ q ∈ Rlist5,
     ∃ a b c d : Bool, q = mk4 e1 β f1 γ a b c d := by
-  have h := R_surj_chk
+  have h := CertificateChecks.Batch5073.R_surj_chk_3
   simpa only [List.all_eq_true, decide_eq_true_eq] using h
-
-theorem nm_outside_R_chk :
-    allT5.all (fun t => imp (decide (t * t = 1)) (imp (decide (t ≠ 1))
-    (imp (decide (t ∉ Rlist5)) (decide (nmE t = 4))))) = true :=
-  Certificates.certificate5073.2.2.2.2
 
 theorem nm_outside_R :
     ∀ t ∈ allT5, t * t = 1 → t ≠ 1 → t ∉ Rlist5 → nmE t = 4 := by
-  have h := nm_outside_R_chk
+  have h := CertificateChecks.Batch5073.nm_outside_R_chk_4
   simpa only [List.all_eq_true, imp_eq_true, decide_eq_true_eq] using h
 
 theorem autMk4 {b : Amb 5 → Amb 5} (hb : IsAutOn b) {g1 g2 g3 g4 : Amb 5} (h1 : g1 ∈ T5)
@@ -164,11 +139,11 @@ theorem autMk4 {b : Amb 5 → Amb 5} (hb : IsAutOn b) {g1 g2 g3 g4 : Amb 5} (h1 
   rw [hb.mul _ (mul_mem (mul_mem m1 m2) m3) _ m4, hb.mul _ (mul_mem m1 m2) _ m3,
     hb.mul _ m1 _ m2, e1', e2', e3', e4']
 
-theorem e2_mem_T5 : e2 ∈ T5 := mem_T5_of_b elt_mem.2.1
+theorem e2_mem_T5 : e2 ∈ T5 := mem_T5_of_b CertificateChecks.Batch5091.elt_mem_1.2.1
 
-theorem e1_mem_T5 : e1 ∈ T5 := mem_T5_of_b elt_mem.1
+theorem e1_mem_T5 : e1 ∈ T5 := mem_T5_of_b CertificateChecks.Batch5091.elt_mem_1.1
 
-theorem f2_mem_T5 : f2 ∈ T5 := mem_T5_of_b elt_mem.2.2.2.1
+theorem f2_mem_T5 : f2 ∈ T5 := mem_T5_of_b CertificateChecks.Batch5091.elt_mem_1.2.2.2.1
 
 theorem Adm.R
     {b : Amb 5 → Amb 5} (h : Adm b) :
@@ -195,7 +170,7 @@ theorem Adm.not_R
     exact hq
   have h3 : t = mk4 e1 e2 f1 f2 a b' c d := h.aut.inj t ht _ h1.1 h2
   rw [h3]
-  exact mk4_mem_Rlist5 a b' c d
+  exact CertificateChecks.Batch5073.mk4_mem_Rlist5_0 a b' c d
 
 theorem Adm.keyB
     {b : Amb 5 → Amb 5} (h : Adm b) {t : Amb 5} (ht : t ∈ T5) (hsq : t * t = 1)
@@ -217,15 +192,12 @@ theorem Adm.vhat
   show b (e1 * f1) = e1 * f1
   rw [h.aut.mul e1 he1 f1 hf1, h.gens.1, h.H1]
 
-theorem vhat5_central
-    {t : Amb 5} (ht : t ∈ T5) : t * vhat5 = vhat5 * t := T5_comm_vhat5 ht
-
 theorem sq_mul_vhat5 {p : Amb 5} (hp : p ∈ T5) (hsq : p * p = 1) :
     (p * vhat5) * (p * vhat5) = 1 := by
   calc p * vhat5 * (p * vhat5) = p * (vhat5 * p) * vhat5 := by group
-    _ = p * (p * vhat5) * vhat5 := by rw [← vhat5_central hp]
+    _ = p * (p * vhat5) * vhat5 := by rw [← CFSG.GH74.GLS.C3.Layer2.L5.T5_comm_vhat5 hp]
     _ = (p * p) * (vhat5 * vhat5) := by group
-    _ = 1 := by rw [hsq, vhat5_sq, one_mul]
+    _ = 1 := by rw [hsq, CertificateChecks.Batch5072.vhat5_sq_13, one_mul]
 
 theorem mul_vhat5_ne
     {p : Amb 5} (hp : p ≠ vhat5) : p * vhat5 ≠ 1 := by
@@ -233,7 +205,7 @@ theorem mul_vhat5_ne
   apply hp
   calc p = p * vhat5 * vhat5⁻¹ := by group
     _ = vhat5⁻¹ := by rw [h, one_mul]
-    _ = vhat5 := inv_eq_of_mul_eq_one_right vhat5_sq
+    _ = vhat5 := inv_eq_of_mul_eq_one_right CertificateChecks.Batch5072.vhat5_sq_13
 
 theorem Adm.mem_E5_iff
     {b : Amb 5 → Amb 5} (h : Adm b) {p : Amb 5} (hp : p ∈ T5) :

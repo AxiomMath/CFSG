@@ -46,7 +46,7 @@ theorem j_caseA {r e : ℕ} (hr : r.Prime) (hr2 : r ≠ 2) (he : 1 ≤ e)
   have hmis : Blueprint.LieModel (L ⧸ center L) .PSL 2 r e → False := by
     intro h1
     have h3 := pow_eq_of_lieModel_psl_two hp hp2 hr hr2 hJZ
-      (LieType.CurtisTits.lieModel_of_mulEquiv eJ.symm h1)
+      (Blueprint.LieModel.of_mulEquiv eJ.symm h1)
     rw [hpf] at h3
     nlinarith
   by_cases h3 : finrank K U = 3
@@ -87,7 +87,7 @@ theorem j_caseB {r e : ℕ} (hr : r.Prime) (hr2 : r ≠ 2) (he : 1 ≤ e)
   obtain ⟨hq, hLM⟩ := hT _ hMε
   obtain ⟨hqJ, ⟨eJ⟩⟩ := centerQuotient_equiv Da ι M hq
   have h3 := pow_eq_of_lieModel_psl_two hp hp2 hr hr2 (lieModel_center_of_pPrimeCore hqJ hJm)
-    (LieType.CurtisTits.lieModel_of_mulEquiv eJ.symm hLM)
+    (Blueprint.LieModel.of_mulEquiv eJ.symm hLM)
   have h4 : (r ^ e) ^ 2 = ((r ^ e) ^ 2) ^ 2 := by
     calc (r ^ e) ^ 2 = p ^ f := hpf.symm
       _ = r ^ (2 * (2 * e)) := h3

@@ -3,6 +3,9 @@ module
 public import CFSG.GH74.Generic.S1.TPairFacts
 public import CFSG.GH74.Generic.S1.TDualUni
 public import CFSG.GH74.Generic.S1.TYClause
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Quaternion
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Quaternion_2
 
 public section
 
@@ -39,24 +42,6 @@ theorem no_central_involution_subgroupOf {L S : Subgroup G} (hLS : L ≤ S)
   have h2 : orderOf (z : G) = 2 := orderOf_eq_prime (by rw [sq]; exact hz2') hz1'
   rw [h2] at hodd
   exact absurd hodd (by decide)
-
-omit [Finite G] in
-theorem normalizer_of_subgroupOf_normal {L S : Subgroup G} (hLS : L ≤ S)
-    (hnorm : (L.subgroupOf S).Normal) : S ≤ normalizer (L : Set G) := by
-  intro n hn
-  rw [mem_normalizer_iff]
-  intro g
-  have hn' : n⁻¹ ∈ S := S.inv_mem hn
-  constructor
-  · intro hg
-    have hgS : g ∈ S := hLS hg
-    have := hnorm.conj_mem ⟨g, hgS⟩ (mem_subgroupOf.2 hg) ⟨n, hn⟩
-    exact mem_subgroupOf.1 this
-  · intro hg
-    have hgS : n * g * n⁻¹ ∈ S := hLS hg
-    have := hnorm.conj_mem ⟨n * g * n⁻¹, hgS⟩ (mem_subgroupOf.2 hg) ⟨n⁻¹, hn'⟩
-    have h2 := mem_subgroupOf.1 this
-    simpa [mul_assoc] using h2
 
 omit [Finite G] in
 theorem sup_comm_three {J : Fin 4 → Subgroup G}
@@ -198,7 +183,7 @@ theorem normal_of_component_gen4 (hS : Gen4 S) {B : Subgroup S} (hBc : IsCompone
     intro a ha
     have hac : ∀ a' : QuaternionGroup 2, a * a' = a' * a := fun a' =>
       hq8 (by rw [map_mul, map_mul]; exact ha _ (hq8B a'))
-    rcases CFSG.LocalAnalysis.ComponentInitial.QuaternionMatrices.quaternion_center a hac with h1 | h1
+    rcases ClassicalInvolution.Q3.PhilipHall.Frame.TwinPerpV3.WF.q8_central a hac with h1 | h1
     · exact h1
     · exfalso
       subst h1
@@ -231,11 +216,11 @@ theorem normal_of_component_gen4 (hS : Gen4 S) {B : Subgroup S} (hBc : IsCompone
     (Subgroup.mem_zpowers c)
   obtain ⟨g1, g2⟩ := g
   have hg1 : g1 = 1 ∨ g1 = QuaternionGroup.a 2 :=
-    CFSG.LocalAnalysis.ComponentInitial.QuaternionMatrices.quaternion_center g1 (fun x => by
+    ClassicalInvolution.Q3.PhilipHall.Frame.TwinPerpV3.WF.q8_central g1 (fun x => by
       have := congrArg Prod.fst (hgz (x, 1))
       simpa using this)
   have hg2 : g2 = 1 ∨ g2 = QuaternionGroup.a 2 :=
-    CFSG.LocalAnalysis.ComponentInitial.QuaternionMatrices.quaternion_center g2 (fun x => by
+    ClassicalInvolution.Q3.PhilipHall.Frame.TwinPerpV3.WF.q8_central g2 (fun x => by
       have := congrArg Prod.snd (hgz (1, x))
       simpa using this)
   rw [hφ] at hgc
@@ -306,7 +291,7 @@ theorem normalizer_of_component_gen4 (hG : Gen4 G) {L : Subgroup G} (hLq : IsQua
   have hnorm : (L.subgroupOf S).Normal :=
     normal_of_component_gen4 (Gen4.subgroup S hG) hBc (no_central_involution_subgroupOf hLS hLc) q8S
       hq8S hq8SB hcS (Subtype.ext hcz) (fun h => hc1 (congrArg Subtype.val h))
-  exact normalizer_of_subgroupOf_normal hLS hnorm
+  exact normalizer_of_normal_subgroupOf hLS hnorm
 
 @[expose] def S1LeafCompHigh : Prop :=
   ∀ (G : Type) [Group G] [Finite G] (x : G) (K : Subgroup (CentralizerBar x)), S1Setup G x K →
@@ -328,7 +313,7 @@ theorem s1CompNormal_of_leafComp (hExact : S1LiftExactProp) (hA : S1LeafCompHigh
   have hsub := hA G x K hset hfront hbigK u hu hf hsym c hcJ hc2 hcc
   rcases id hsym with ⟨F, _, _, hF, hlin⟩ | ⟨q, F, _, _, hF, hq, huni⟩
   · have h4 : 3 < Nat.card F := three_lt_card_of_largeModel hbigK hF (sym_model_four hfront hlin)
-    have h2 : (2 : F) ≠ 0 := two_ne_zero_of_odd_card (Nat.odd_iff.2 (by omega))
+    have h2 : (2 : F) ≠ 0 := ClassicalInvolution.Models.two_ne_zero_of_odd_natCard (Nat.odd_iff.2 (by omega))
     obtain ⟨⟨hcomm, hpair⟩, q8, hq8, hq8J⟩ := sym_a4_lin hExact hset hf hF h4 hlin
     obtain ⟨W01, hW01⟩ := hpair 0 1 rfl
     obtain ⟨hWe, -⟩ := lin_pair_fusion h2 hW01
@@ -352,7 +337,7 @@ theorem s1CompNormal_of_leafComp (hExact : S1LiftExactProp) (hA : S1LeafCompHigh
 theorem s1CompNormal3_of_leafComp (hA : S1LeafComp3) : S1CompNormal3 := by
   intro G _ _ x K hset hfront u hu hf F hFld hFin hF3 hlin hodd c hcJ hc2 hcc
   have hsub := hA G x K hset hfront u hu hf F hFld hFin hF3 hlin hodd c hcJ hc2 hcc
-  have h2 : (2 : F) ≠ 0 := two_ne_zero_of_odd_card (by rw [hF3]; exact ⟨1, rfl⟩)
+  have h2 : (2 : F) ≠ 0 := ClassicalInvolution.Models.two_ne_zero_of_odd_natCard (by rw [hF3]; exact ⟨1, rfl⟩)
   obtain ⟨⟨hcomm, hpair⟩, q8, hq8, hq8J⟩ := sym_a4_q3 hset hf hF3 hlin hodd
   obtain ⟨W01, hW01⟩ := hpair 0 1 rfl
   obtain ⟨hWe, -⟩ := lin_pair_fusion h2 hW01

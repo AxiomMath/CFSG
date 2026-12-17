@@ -262,17 +262,6 @@ theorem not_dvd_of_rank_u5 {Q : TauCeti.PrimePower} (hc : Q.card = 4) {z : ℕ}
   rw [ite_eq_right this] at h
   omega
 
-theorem dvd_sq_sub_one_of_dvd_add_one_s15 {p Q : ℕ} (h : p ∣ Q + 1) : p ∣ Q ^ 2 - 1 := by
-  rcases Nat.eq_zero_or_pos Q with rfl | hQ
-  · simp
-  · have h2 : Q ^ 2 - 1 = (Q + 1) * (Q - 1) := by
-      obtain ⟨k, rfl⟩ : ∃ k, Q = k + 1 := ⟨Q - 1, by omega⟩
-      simp only [Nat.add_sub_cancel]
-      ring_nf
-      omega
-    rw [h2]
-    exact Dvd.dvd.mul_right h _
-
 theorem dvd_add_one_of_dvd_sq_sub_one {p Q : ℕ} (hp : p.Prime) (hQ : 1 ≤ Q) (h : p ∣ Q ^ 2 - 1)
     (h1 : ¬ p ∣ Q - 1) : p ∣ Q + 1 := by
   have h2 : Q ^ 2 - 1 = (Q + 1) * (Q - 1) := by

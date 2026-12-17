@@ -6,6 +6,7 @@ public import CFSG.RankThree.PartOne.S9.OddCore.TorsionBridge
 public import CFSG.RankThree.GroupTheory.SteinbergBMMinimalExtraspecialModule
 public import CFSG.Assembly.LowTwoRankDefs
 public import CFSG.Assembly.RankThreeEvenDefs
+import CFSG.Mathlib.Combinatorics.Additive.FreimanHom
 
 public section
 
@@ -55,7 +56,7 @@ theorem frattini_module_geometry {G : Type} [Group G] [Finite G] {q : ℕ} (hq :
   obtain ⟨φ⟩ := hS
   obtain ⟨hcard32, hext, -, -⟩ :=
     SteinbergBY.quaternion_dihedral_extraspecial_involution_generation
-  have hSext : IsExtraspecialPGroup 2 ↥S := isExtraspecialPGroup_of_mulEquiv φ.symm hext
+  have hSext : IsExtraspecialPGroup 2 ↥S := FixedRank36.isExtraspecialPGroup_of_equiv φ.symm hext
   have hS32 : Nat.card ↥S = 2 ^ (1 + 2 * 2) := by
     rw [Nat.card_congr φ.toEquiv, hcard32]
     norm_num

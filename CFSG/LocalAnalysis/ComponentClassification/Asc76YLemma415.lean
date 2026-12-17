@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.Asc76YSec4Tools
 public import CFSG.LocalAnalysis.ComponentClassification.AschbacherTheorem3Shapes
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -50,7 +52,7 @@ theorem one_lt_pRank {K : Subgroup G} (hK : K ∈ Ω) : 1 < CFSG.Open.pRank 2 K 
 
 theorem inf_eq_bot {K J P Q : Subgroup G} (hK : K ∈ Ω) (hJ : J ∈ Ω) (hKJ : K ≠ J)
     (hP : IsPGroup 2 P) (hPK : P ≤ K) (hQJ : Q ≤ J) : P ⊓ Q = ⊥ :=
-  eq_bot_of_isPGroup_of_odd (hP.to_le inf_le_left)
+  eq_bot_of_two_group_odd (hP.to_le inf_le_left)
     ((hΩ.inter K hK J hJ hKJ).of_dvd_nat (card_dvd_of_le (inf_le_inf hPK hQJ)))
 
 theorem exists_fourGroup {K R : Subgroup G} (hK : K ∈ Ω) (hR : IsSylowOf 2 R K) :
@@ -71,7 +73,7 @@ theorem ne_weakClosure {K R T : Subgroup G} {s : G} (hsK : s ∈ K) (hsR : s ∈
     rw [mem_rightConjugate_iff] at hx
     have : x = s⁻¹ * (s * x * s⁻¹) * s := by group
     rw [this]
-    exact mul_mem (mul_mem (inv_mem (mem_sup_left hsR)) (mem_sup_right hx)) (mem_sup_left hsR)
+    exact mul_mem (mul_mem (inv_mem (Subgroup.mem_sup_left hsR)) (Subgroup.mem_sup_right hx)) (Subgroup.mem_sup_left hsR)
   have hW : AschbacherTightEmbedding.rightConjugate T s ≤
       ⨆ (k : G) (_ : k ∈ K) (_ : AschbacherTightEmbedding.rightConjugate T k ≤ R ⊔ T),
         AschbacherTightEmbedding.rightConjugate T k :=
@@ -185,25 +187,6 @@ theorem le_normalizer_of_sylow (h22 : Asc76Lemma22) (hΩ : Assumption41 Ω) {K J
   obtain ⟨ER, hER, hER2, hER4⟩ := Assumption41.exists_fourGroup hΩ hK hR
   exact ⟨le_normalizer_of_commutator_le (Assumption41.tightlyEmbedded hΩ hK) hR.isPGroup hR.le
     (hR.le.trans hKJn) hcJ hER hER2 hER4, hKJn⟩
-
-omit [Finite G] in
-theorem mem_normalizer_of_commute' {V : Subgroup G} {c : G} (hc : ∀ u ∈ V, u * c = c * u) :
-    c ∈ normalizer (V : Set G) := by
-  rw [mem_normalizer_iff]
-  intro u
-  constructor
-  · intro hu
-    have : c * u * c⁻¹ = u := by rw [← hc u hu]; group
-    rw [this]
-    exact hu
-  · intro hu
-    have h := hc _ hu
-    have : u = c * u * c⁻¹ := by
-      calc u = c⁻¹ * ((c * u * c⁻¹) * c) := by group
-        _ = c⁻¹ * (c * (c * u * c⁻¹)) := by rw [h]
-        _ = c * u * c⁻¹ := by group
-    rw [this]
-    exact hu
 
 section Cases
 
@@ -437,16 +420,16 @@ theorem case_cyclic (h22 : Asc76Lemma22) (hΩ : Assumption41 Ω) (hs : Setting22
       have hPnc : ¬ IsMulCommutative ↥(R ⊔ V) := fun hc => hU.not_isMulCommutative
         ⟨⟨fun x y => Subtype.ext (by
           have := congrArg Subtype.val
-            (hc.is_comm.comm (⟨x, mem_sup_left x.2⟩ : ↥(R ⊔ V)) ⟨y, mem_sup_left y.2⟩)
+            (hc.is_comm.comm (⟨x, Subgroup.mem_sup_left x.2⟩ : ↥(R ⊔ V)) ⟨y, Subgroup.mem_sup_left y.2⟩)
           exact this)⟩⟩
       obtain ⟨C, hC⟩ := exists_isDihedralRot hD hPnc
       obtain ⟨zC, -, -, -, hzCuniq, -⟩ := hC.exists_involution
       obtain ⟨ρ, hρ, hρo⟩ := hU.exists_gen
       have hρU : ρ ∈ U := hρ ▸ mem_zpowers ρ
       have hUC : U ≤ C := hρ ▸ (zpowers_le).mpr
-        (hC.mem_of_mul_self_ne_one (mem_sup_left (hU.le hρU)) (hU.gen_mul_self_ne_one hρo))
+        (hC.mem_of_mul_self_ne_one (Subgroup.mem_sup_left (hU.le hρU)) (hU.gen_mul_self_ne_one hρo))
       have hVC : V ≤ C := hg ▸ (zpowers_le).mpr
-        (hC.mem_of_mul_self_ne_one (mem_sup_right hgV) hgg)
+        (hC.mem_of_mul_self_ne_one (Subgroup.mem_sup_right hgV) hgg)
       obtain ⟨z, hzU, hz1, hzz, -, -⟩ := hU.exists_involution
       have h2V : 2 ∣ Nat.card V := by
         obtain ⟨n, hn⟩ := hVp.exists_card_eq
@@ -495,7 +478,7 @@ theorem case_two (h22 : Asc76Lemma22) (hΩ : Assumption41 Ω) (hs : Setting22 Ω
     refine ⟨hvv, hvR, hzpow, fun x hx hxv => ?_⟩
     have hxN : x ∈ R ⊓ normalizer (V : Set G) := mem_inf.mpr ⟨hx, by
       rw [← hzpow]
-      exact mem_normalizer_of_commute' (fun u hu => by
+      exact sixH_mem_normalizer_of_comm (fun u hu => by
         obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.mp hu
         exact ((Commute.zpow_left (Commute.symm hxv) k)).eq)⟩
     have hxx : x * x = 1 := by
@@ -522,7 +505,7 @@ theorem case_two (h22 : Asc76Lemma22) (hΩ : Assumption41 Ω) (hs : Setting22 Ω
       · exact h
     have hzN : z ∈ R ⊓ normalizer (V : Set G) := mem_inf.mpr ⟨hU.le hzU, by
       rw [← hzpow]
-      exact mem_normalizer_of_commute' (fun u hu => by
+      exact sixH_mem_normalizer_of_comm (fun u hu => by
         obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.mp hu
         have hzv : v * z = z * v := by
           calc v * z = v * z * v⁻¹ * v := by group
@@ -608,24 +591,24 @@ theorem case_two (h22 : Asc76Lemma22) (hΩ : Assumption41 Ω) (hs : Setting22 Ω
     rw [← hw, ← pow_two]
     exact pow_mem (mem_zpowers _) 2
   have hUw : U ≤ zpowers (s * v) := hgen.trans ((zpowers_le).mpr hu₀w)
-  have hsP : s ∈ R ⊔ V := mem_sup_left hsR
-  have hwP : s * v ∈ R ⊔ V := mul_mem hsP (mem_sup_right hvV)
+  have hsP : s ∈ R ⊔ V := Subgroup.mem_sup_left hsR
+  have hwP : s * v ∈ R ⊔ V := mul_mem hsP (Subgroup.mem_sup_right hvV)
   have hgenP : zpowers (s * v) ⊔ zpowers s = R ⊔ V := by
     apply le_antisymm
     · exact sup_le ((zpowers_le).mpr hwP) ((zpowers_le).mpr hsP)
     · apply sup_le
       · intro r hr
         by_cases hrU : r ∈ U
-        · exact mem_sup_left (hUw hrU)
+        · exact Subgroup.mem_sup_left (hUw hrU)
         · have hsr : s⁻¹ * r ∈ U :=
             hU.mul_mem_of_not_mem (inv_mem hsR) hr (fun h => hsU (by simpa using inv_mem h)) hrU
           have : r = s * (s⁻¹ * r) := by group
           rw [this]
-          exact mul_mem (mem_sup_right (mem_zpowers s)) (mem_sup_left (hUw hsr))
+          exact mul_mem (Subgroup.mem_sup_right (mem_zpowers s)) (Subgroup.mem_sup_left (hUw hsr))
       · rw [← hzpow]
         apply (zpowers_le).mpr
         have : s * (s * v) ∈ zpowers (s * v) ⊔ zpowers s :=
-          mul_mem (mem_sup_right (mem_zpowers s)) (mem_sup_left (mem_zpowers _))
+          mul_mem (Subgroup.mem_sup_right (mem_zpowers s)) (Subgroup.mem_sup_left (mem_zpowers _))
         rwa [← mul_assoc, hss, one_mul] at this
   have hconj : s * (s * v) * s⁻¹ = (s * v)⁻¹ := by
     calc s * (s * v) * s⁻¹ = (s * s) * v * s⁻¹ := by group
@@ -665,7 +648,7 @@ theorem case_two (h22 : Asc76Lemma22) (hΩ : Assumption41 Ω) (hs : Setting22 Ω
     have hc : IsMulCommutative ↥(R ⊔ V) := inferInstance
     exact ⟨⟨fun x y => Subtype.ext (by
       have := congrArg Subtype.val
-        (hc.is_comm.comm (⟨x, mem_sup_left x.2⟩ : ↥(R ⊔ V)) ⟨y, mem_sup_left y.2⟩)
+        (hc.is_comm.comm (⟨x, Subgroup.mem_sup_left x.2⟩ : ↥(R ⊔ V)) ⟨y, Subgroup.mem_sup_left y.2⟩)
       exact this)⟩⟩
   · rwa [sup_comm] at hD
 
@@ -689,7 +672,7 @@ theorem lemma415 (h22 : Asc76Lemma22) (hΩ : Assumption41 Ω) {K J R U V : Subgr
       rwa [inf_eq_left.mpr le_normalizer] at h1
     exact ⟨hV', le_normalizer, le_normalizer⟩
   have hs : Setting22 Ω K J V R := ⟨hK, hJ, hKJ, hV, hV1, hR, hVR⟩
-  obtain ⟨T, hT, hVT⟩ := exists_isSylowOf_le hV.isPGroup (hV.le.trans inf_le_left)
+  obtain ⟨T, hT, hVT⟩ := LocalAnalysis.RankThreeTheoremC.GL83P3A6Off.exists_isSylowOf_of_le hV.isPGroup (hV.le.trans inf_le_left)
   have hTR : Nat.card T = Nat.card R := Assumption41.card_sylow_eq hΩ hJ hK hT hR
   have hVle : Nat.card V ≤ Nat.card R := hTR ▸ card_le_of_le hVT
   by_cases hVeq : Nat.card V = Nat.card R

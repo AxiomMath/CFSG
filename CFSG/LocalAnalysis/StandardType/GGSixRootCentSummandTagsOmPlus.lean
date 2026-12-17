@@ -20,7 +20,7 @@ theorem ggRCSLayer_POmegaPlus {G : Type} [Group G] [Finite G] {p n f : ℕ}
   obtain ⟨-, hf1, hn4⟩ := hadm
   have hn : 3 ≤ n := by omega
   revert ψ
-  rw [ggU_POmegaPlus_eq hn]
+  rw [ggU_pOmegaPlus hn]
   intro ψ hker hr
   have hinj : Function.Injective ψ := by
     rw [← MonoidHom.ker_eq_bot_iff, eq_bot_iff]

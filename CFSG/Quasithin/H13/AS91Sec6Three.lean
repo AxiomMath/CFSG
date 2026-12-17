@@ -6,6 +6,8 @@ public import CFSG.Quasithin.H13.AS91Sec6M24
 public import CFSG.Quasithin.H13.AS91Sec6Kzero
 public import CFSG.GroupTheory.TIFusion
 public import CFSG.Quasithin.H13.AS91ResHolds
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -149,28 +151,14 @@ theorem card_inter_le_four (hI : Sec7Inputs) (hJ : HypJ4 G z) (hmax : Stmt5_Max1
     Nat.card_congr (Subgroup.subgroupOfEquivOfLe (inf_le_left : I ≤ c.E)).toEquiv] at h4
   exact h4
 
-theorem zpow_eq_one_or_self {W : Type*} [Group W] {a : W} (ha : a * a = 1) (m : ℤ) :
-    a ^ m = 1 ∨ a ^ m = a := by
-  by_cases ha1 : a = 1
-  · left
-    rw [ha1, one_zpow]
-  have hord : orderOf a = 2 := orderOf_eq_prime (by rw [pow_two]; exact ha) ha1
-  have hmod : a ^ (m % 2) = a ^ m := by
-    rw [show (2 : ℤ) = ((orderOf a : ℕ) : ℤ) by rw [hord]; rfl, zpow_mod_orderOf]
-  rcases Int.emod_two_eq_zero_or_one m with h | h
-  · left
-    rw [← hmod, h, zpow_zero]
-  · right
-    rw [← hmod, h, zpow_one]
-
 theorem mem_closure_pair_of_sq {W : Type*} [CommGroup W] {a b w : W} (ha : a * a = 1)
     (hb : b * b = 1) :
     w ∈ Subgroup.closure ({a, b} : Set W) ↔ w = 1 ∨ w = a ∨ w = b ∨ w = a * b := by
   rw [Subgroup.mem_closure_pair]
   constructor
   · rintro ⟨m, n, rfl⟩
-    rcases zpow_eq_one_or_self ha m with h1 | h1 <;>
-      rcases zpow_eq_one_or_self hb n with h2 | h2 <;>
+    rcases ComponentClassification.HarrisLit.Hin.zpow_eq_one_or_eq ha m with h1 | h1 <;>
+      rcases ComponentClassification.HarrisLit.Hin.zpow_eq_one_or_eq hb n with h2 | h2 <;>
       simp [h1, h2]
   · rintro (rfl | rfl | rfl | rfl)
     · exact ⟨0, 0, by simp⟩
@@ -198,7 +186,7 @@ theorem card_closure_pair_of_sq {W : Type*} [CommGroup W] [DecidableEq W] {a b :
 theorem mem_triadSp {k : Fin 24} {w : W11} : w ∈ triadSp k ↔
     w = 1 ∨ w = M24G.setClass {0, 1} ∨ w = M24G.setClass {0, k} ∨
       w = M24G.setClass {0, 1} * M24G.setClass {0, k} :=
-  mem_closure_pair_of_sq (M24G.W11_mul_self _) (M24G.W11_mul_self _)
+  mem_closure_pair_of_sq (EvenSporadicStandard.TwoFi22.DS81.RouteP.W11_mul_self _) (EvenSporadicStandard.TwoFi22.DS81.RouteP.W11_mul_self _)
 
 theorem setClass01_mul (k : Fin 24) (hk0 : k ≠ 0) (hk1 : k ≠ 1) :
     M24G.setClass {0, 1} * M24G.setClass {0, k} = M24G.setClass {1, k} := by
@@ -264,7 +252,7 @@ theorem card_triadSp {k : Fin 24} (hk0 : k ≠ 0) (hk1 : k ≠ 1) : Nat.card (tr
   have h6 : M24G.setClass {0, k} ≠ M24G.setClass {0, 1} * M24G.setClass {0, k} := by
     rw [hab]
     exact setClass_ne_of_ne h0k h1k hne3
-  exact card_closure_pair_of_sq (M24G.W11_mul_self _) (M24G.W11_mul_self _)
+  exact card_closure_pair_of_sq (EvenSporadicStandard.TwoFi22.DS81.RouteP.W11_mul_self _) (EvenSporadicStandard.TwoFi22.DS81.RouteP.W11_mul_self _)
     (M24G.setClass_ne_one_of_card_two h01) (M24G.setClass_ne_one_of_card_two h0k) h3
     (setClass_ne_of_ne h01 h0k hne1) h5 h6
 
@@ -721,7 +709,7 @@ theorem mem_zpowers_tE {n : G} : n ∈ zpowers r.tE ↔ n = 1 ∨ n = r.tE := by
   constructor
   · intro hn
     obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.mp hn
-    exact zpow_eq_one_or_self (E_sq r.tE_mem) k
+    exact ComponentClassification.HarrisLit.Hin.zpow_eq_one_or_eq (E_sq r.tE_mem) k
   · rintro (rfl | rfl)
     · exact Subgroup.one_mem _
     · exact Subgroup.mem_zpowers _
@@ -842,7 +830,7 @@ theorem exists_UE_le_map_conj (hI : Sec7Inputs) (hJ : HypJ4 G z) (hmax : Stmt5_M
     rcases hDk with rfl | rfl
     · exact ⟨v, hv, hvE, hDv.symm⟩
     · refine ⟨r.tE * v, htvI, htvE, ?_⟩
-      rw [htvc, ← setClass01_mul k hk0 hk1, ← mul_assoc, M24G.W11_mul_self, one_mul]
+      rw [htvc, ← setClass01_mul k hk0 hk1, ← mul_assoc, EvenSporadicStandard.TwoFi22.DS81.RouteP.W11_mul_self, one_mul]
   obtain ⟨w, hwI, hwE, hwc⟩ := h0k
   have hmemV : ∀ {x : G} (hx : x ∈ c.E ⊓ c.E.map (MulAut.conj g).toMonoidHom),
       r.todd ⟨x, (Subgroup.mem_inf.mp hx).1⟩ ∈

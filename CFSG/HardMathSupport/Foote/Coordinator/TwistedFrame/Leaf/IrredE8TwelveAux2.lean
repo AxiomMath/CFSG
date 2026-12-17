@@ -140,12 +140,4 @@ theorem exists_rational_levi {u : ModGL Tag.E8 D.L} (hu : u ∈ Lθ Tag.E8 D.L)
   rw [hlx]
   exact hxL
 
-theorem mem_frame_iff' (S : Set (Fin Tag.E8.rank → ℤ)) (x : ModGL Tag.E8 K) :
-    x ∈ D.frame S ↔ x ∈ adjointGroup Tag.E8 K ∧
-      D.g⁻¹ * baseChangeGL (algebraMap K D.L) x * D.g ∈ rootSpan Tag.E8 D.L S := by
-  unfold LangLevi.frame
-  rw [Subgroup.mem_inf, Subgroup.mem_comap]
-  simp only [MonoidHom.coe_comp, Function.comp_apply, MulEquiv.coe_toMonoidHom,
-    MulAut.conj_apply, inv_inv]
-
 end CFSG.HardMathSupport.Foote.Coordinator.TwistedFrame.IrE8

@@ -5,6 +5,9 @@ public import Mathlib.Algebra.BigOperators.Ring.Finset
 import CFSG.RankThree.PartTwo.KFacts.AutPSpOrderThree
 import CFSG.GroupTheory.ABGLocalTools.SL2FieldAutSemilinear
 import CFSG.LocalAnalysis.RankThreeEvenClassification.ComponentCore
+import CFSG.Mathlib.Data.Matrix.Basic
+import CFSG.Mathlib.Data.Matrix.Mul
+import CFSG.Mathlib.Tactic.Determinant.Bird.Meta
 
 public section
 
@@ -28,29 +31,9 @@ theorem twNorm_succ (σ : k ≃+* k) (M : Matrix ι ι k) (j : ℕ) :
   rfl
 
 omit [Fintype ι] [DecidableEq ι] in
-theorem map_map_ringEquiv (σ τ : k ≃+* k) (X : Matrix ι ι k) :
-    (X.map τ).map σ = X.map ⇑(σ * τ) := by
-  rw [Matrix.map_map]
-  rfl
-
-omit [Fintype ι] [DecidableEq ι] in
 theorem map_pow_zero (σ : k ≃+* k) (X : Matrix ι ι k) : X.map ⇑(σ ^ 0) = X := by
   ext i j
   rfl
-
-omit [DecidableEq ι] in
-theorem map_mul_ringEquiv (σ : k ≃+* k) (X Y : Matrix ι ι k) : (X * Y).map σ = X.map σ * Y.map σ :=
-  Matrix.map_mul (f := (σ : k →+* k))
-
-omit [Fintype ι] [DecidableEq ι] in
-theorem map_smul_ringEquiv (σ : k ≃+* k) (a : k) (X : Matrix ι ι k) :
-    (a • X).map σ = σ a • X.map σ := by
-  ext i j
-  simp
-
-omit [Fintype ι] in
-theorem map_one_ringEquiv (σ : k ≃+* k) : (1 : Matrix ι ι k).map σ = 1 :=
-  Matrix.map_one _ (map_zero σ) (map_one σ)
 
 theorem twNorm_succ' (σ : k ≃+* k) (M : Matrix ι ι k) (j : ℕ) :
     twNorm σ M (j + 1) = twNorm σ M j * M.map ⇑(σ ^ j) := by
@@ -58,7 +41,7 @@ theorem twNorm_succ' (σ : k ≃+* k) (M : Matrix ι ι k) (j : ℕ) :
   | zero => rw [twNorm_succ, twNorm_zero, map_one_ringEquiv, Matrix.mul_one, Matrix.one_mul,
       map_pow_zero]
   | succ j ih =>
-    rw [twNorm_succ, ih, map_mul_ringEquiv, map_map_ringEquiv, ← pow_succ', ← Matrix.mul_assoc,
+    rw [twNorm_succ, ih, map_mul_ringEquiv', map_map_ringEquiv, ← pow_succ', ← Matrix.mul_assoc,
       ← twNorm_succ, ih]
 
 theorem twNorm_smul (σ : k ≃+* k) (c : k) (M : Matrix ι ι k) (j : ℕ) :

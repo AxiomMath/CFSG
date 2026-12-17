@@ -1,10 +1,17 @@
 module
 
-public import CFSG.Sporadic.SuzRecog.C1ModelCert
 public import CFSG.Sporadic.SuzRecog.ModelBase
 public import CFSG.Sporadic.SuzRecog.LocalRFusionModel
 public import CFSG.Sporadic.SuzRecog.Fibre
 public import CFSG.LocalAnalysis.ComponentClassification.PSL3FourL34Check
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
+import Certificates.Kernel.Sporadic.OddCore.SuzC1BF
+public import Certificates.Certificate15098
+import CFSG.Shared.LocalAnalysis.ComponentClassification.PSL3FourEnumSpec
+import CFSG.Shared.Mathlib.Data.Fintype.Card
+import CFSG.Shared.Sporadic.SuzOddCore.InvCentralizers
 
 public section
 
@@ -38,11 +45,6 @@ open Subgroup CFSG.ComponentClassification.AS81.SuzB0 CFSG.Monster.B.Co2
 
 @[expose] noncomputable def decPerm (d : List ℕ × ℕ) : Equiv.Perm (Fin 1782) := wPerm d.1 * qE d.2
 
-theorem tabRep_comp' {n : ℕ} {t s : Tab} {g h : Equiv.Perm (Fin n)} (ht : Rep n t g)
-    (hs : Rep n s h) : TabRep (comp n t s) (g * h) :=
-  ⟨Array.size_ofFn, fun i => by
-    rw [TabRep.comp_getElem!, hs i, ht (h i), Equiv.Perm.mul_apply]⟩
-
 theorem cWord_size (w : List ℕ) : (cWord w).size = 1782 := by
   cases w with
   | nil =>
@@ -70,87 +72,11 @@ theorem tabRep_wordTab {n : ℕ} {gens : Array Tab} {f : ℕ → Equiv.Perm (Fin
     exact tabRep_comp' (hf k (hw k List.mem_cons_self))
       (tabRep_wordTab hf w fun j hj => hw j (List.mem_cons_of_mem k hj)).2
 
-theorem getElem!_pair_zero {α : Type} [Inhabited α] (a b : α) : (#[a, b] : Array α)[0]! = a := rfl
-
-theorem getElem!_pair_one {α : Type} [Inhabited α] (a b : α) : (#[a, b] : Array α)[1]! = b := rfl
-
 theorem wordProd_mem {G : Type*} [Group G] {K : Subgroup G} {f : ℕ → G} (hf : ∀ k, f k ∈ K)
     (w : List ℕ) : (w.map f).prod ∈ K :=
   list_prod_mem fun x hx => by
     obtain ⟨k, -, rfl⟩ := List.mem_map.mp hx
     exact hf k
-
-theorem mem_closure_pair_iff {G : Type*} [Group G] {a b : G} (ha : a * a = 1) (hb : b * b = 1)
-    (hab : a * b = b * a) {g : G} :
-    g ∈ closure ({a, b} : Set G) ↔ g = 1 ∨ g = a ∨ g = b ∨ g = a * b := by
-  have hba : b * a = a * b := hab.symm
-  have e1 : a * (a * b) = b := by rw [← mul_assoc, ha, one_mul]
-  have e2 : b * (a * b) = a := by rw [← mul_assoc, hba, mul_assoc, hb, mul_one]
-  have e3 : a * b * a = b := by rw [mul_assoc, hba, ← mul_assoc, ha, one_mul]
-  have e4 : a * b * b = a := by rw [mul_assoc, hb, mul_one]
-  have e5 : a * b * (a * b) = 1 := by rw [mul_assoc, e2, ha]
-  have ia : a⁻¹ = a := inv_eq_of_mul_eq_one_right ha
-  have ib : b⁻¹ = b := inv_eq_of_mul_eq_one_right hb
-  have iab : (a * b)⁻¹ = a * b := inv_eq_of_mul_eq_one_right e5
-  constructor
-  · intro hg
-    induction hg using closure_induction with
-    | mem x hx =>
-      rcases hx with rfl | rfl
-      · exact Or.inr (Or.inl rfl)
-      · exact Or.inr (Or.inr (Or.inl rfl))
-    | one => exact Or.inl rfl
-    | mul x y _ _ hx hy =>
-      rcases hx with rfl | rfl | rfl | rfl <;> rcases hy with rfl | rfl | rfl | rfl <;>
-        simp only [one_mul, mul_one, ha, hb, hba, e1, e2, e3, e4, e5, true_or, or_true]
-    | inv x _ hx =>
-      rcases hx with rfl | rfl | rfl | rfl
-      · exact Or.inl inv_one
-      · exact Or.inr (Or.inl ia)
-      · exact Or.inr (Or.inr (Or.inl ib))
-      · exact Or.inr (Or.inr (Or.inr iab))
-  · rintro (rfl | rfl | rfl | rfl)
-    · exact one_mem _
-    · exact subset_closure (Set.mem_insert _ _)
-    · exact subset_closure (Set.mem_insert_of_mem _ rfl)
-    · exact mul_mem (subset_closure (Set.mem_insert _ _))
-        (subset_closure (Set.mem_insert_of_mem _ rfl))
-
-theorem mem_normalizer_of_forall_conj_mem {G : Type*} [Group G] {H : Subgroup G} [Finite H]
-    {x : G} (key : ∀ y ∈ H, x * y * x⁻¹ ∈ H) : x ∈ normalizer (H : Set G) := by
-  rw [mem_normalizer_iff]
-  intro y
-  refine ⟨key y, fun hy => ?_⟩
-  let f : H → H := fun z => ⟨x * z * x⁻¹, key z z.2⟩
-  have hf : Function.Injective f := fun z z' hzz' => Subtype.ext (by
-    have := congrArg Subtype.val hzz'
-    simpa [f] using this)
-  obtain ⟨z, hz⟩ := (Finite.injective_iff_surjective.mp hf) ⟨x * y * x⁻¹, hy⟩
-  have : (z : G) = y := by
-    have := congrArg Subtype.val hz
-    simpa [f] using this
-  exact this ▸ z.2
-
-theorem card_centralizer_inf_conj {G : Type*} [Group G] (K : Subgroup G) {c : G} (hc : c ∈ K)
-    (x : G) : Nat.card ↥(centralizer ({c * x * c⁻¹} : Set G) ⊓ K) =
-      Nat.card ↥(centralizer ({x} : Set G) ⊓ K) := by
-  refine Nat.card_congr
-    { toFun := fun y => ⟨c⁻¹ * y * c, mem_inf.mpr ⟨?_,
-        mul_mem (mul_mem (inv_mem hc) (mem_inf.mp y.2).2) hc⟩⟩
-      invFun := fun y => ⟨c * y * c⁻¹, mem_inf.mpr ⟨?_,
-        mul_mem (mul_mem hc (mem_inf.mp y.2).2) (inv_mem hc)⟩⟩
-      left_inv := fun y => Subtype.ext (by simp only; group)
-      right_inv := fun y => Subtype.ext (by simp only; group) }
-  · have h := mem_centralizer_singleton_iff.1 (mem_inf.mp y.2).1
-    rw [mem_centralizer_singleton_iff]
-    calc c⁻¹ * ↑y * c * x = c⁻¹ * (↑y * (c * x * c⁻¹)) * c := by group
-      _ = c⁻¹ * (c * x * c⁻¹ * ↑y) * c := by rw [h]
-      _ = x * (c⁻¹ * ↑y * c) := by group
-  · have h := mem_centralizer_singleton_iff.1 (mem_inf.mp y.2).1
-    rw [mem_centralizer_singleton_iff]
-    calc c * ↑y * c⁻¹ * (c * x * c⁻¹) = c * (↑y * x) * c⁻¹ := by group
-      _ = c * (x * ↑y) * c⁻¹ := by rw [h]
-      _ = c * x * c⁻¹ * (c * ↑y * c⁻¹) := by group
 
 section Base
 
@@ -167,7 +93,7 @@ theorem base_parts :
       comp 1782 bwI bwT = idTab 1782 ∧ comp 1782 zT w0T = comp 1782 w0T zT ∧
       comp 1782 zT r1T = comp 1782 r1T zT ∧ comp 1782 zT rhoT = comp 1782 rhoT zT ∧
       comp 1782 hT (tArr 0) = comp 1782 w0T hT := by
-  have h := c1Base_check
+  have h := CertificateChecks.KernelSpor.SuzC1BF.baseCheck_true
   simp only [baseCheck, Bool.and_eq_true, beq_iff_eq, Bool.not_eq_true', beq_eq_false_iff_ne,
     and_assoc] at h
   exact h
@@ -237,10 +163,6 @@ theorem rho1_mem_invE : Model.rho1 ∈ invE 1 := by
   rw [rho1_eq]
   exact mul_mem (mul_mem (wPerm_mem (by decide)) (qVec_mem_invE 30)) suzInv_mem_invE
 
-theorem invE_le_suzM : invE 1 ≤ suzM := by
-  rw [invE_eq_centM (by norm_num)]
-  exact inf_le_right
-
 theorem mem_invE_iff {g : Equiv.Perm (Fin 1782)} : g ∈ invE 1 ↔ g * suzInv 1 = suzInv 1 * g ∧ g ∈ suzM := by
   rw [invE_eq_centM (by norm_num), centM, mem_inf, mem_centralizer_singleton_iff,
     commute_iff_eq]
@@ -280,7 +202,7 @@ theorem R0_eq : Model.R0 = closure {Model.w0, r1} := rfl
 
 theorem mem_R0_iff {g : Equiv.Perm (Fin 1782)} :
     g ∈ Model.R0 ↔ g = 1 ∨ g = Model.w0 ∨ g = r1 ∨ g = r2 := by
-  rw [R0_eq, mem_closure_pair_iff w0_mul_self r1_mul_self w0_comm_r1, r2_eq]
+  rw [R0_eq, mem_four_iff w0_mul_self r1_mul_self w0_comm_r1, r2_eq]
 
 theorem w0_mem_R0 : Model.w0 ∈ Model.R0 := mem_R0_iff.mpr (Or.inr (Or.inl rfl))
 
@@ -362,7 +284,7 @@ theorem rho1_conj_r2 : Model.rho1 * r2 * Model.rho1⁻¹ = Model.w0 := by
 
 theorem mem_normalizer_R0 {x : Equiv.Perm (Fin 1782)} (h0 : x * Model.w0 * x⁻¹ ∈ Model.R0)
     (h1 : x * r1 * x⁻¹ ∈ Model.R0) : x ∈ normalizer (Model.R0 : Set (Equiv.Perm (Fin 1782))) := by
-  refine mem_normalizer_of_forall_conj_mem fun y hy => ?_
+  refine StandardType.GGL48TW.Cent.mem_normalizer_of_conj_mem fun y hy => ?_
   rcases mem_R0_iff.mp hy with rfl | rfl | rfl | rfl
   · rw [mul_one, mul_inv_cancel]
     exact one_mem _
@@ -433,9 +355,9 @@ theorem mem_V0_iff {g : Equiv.Perm (Fin 1782)} : g ∈ V0 ↔ g * Model.w0 = Mod
   rw [V0, mem_inf, mem_centralizer_singleton_iff, commute_iff_eq]
 
 theorem card_V0 : Nat.card V0 = 512 := by
-  rw [V0, w0_eq_conj_lambda4, card_centralizer_inf_conj (invE 1) (c := wPerm [6, 9, 2]) gc_mem_invE,
+  rw [V0, w0_eq_conj_lambda4, card_centralizer_inf_conj_mem (invE 1) (c := wPerm [6, 9, 2]) gc_mem_invE,
     inf_comm,
-    ← LocalR.card_centralizer_coe, LocalR.card_centralizer_lambda4]
+    ← CFSG.card_centralizer_subgroup, LocalR.card_centralizer_lambda4]
 
 theorem w0_mem_V0 : Model.w0 ∈ V0 := mem_V0_iff.mpr ⟨rfl, w0_mem_invE⟩
 
@@ -473,7 +395,7 @@ theorem exists_conj_suzInv_zero {r : Equiv.Perm (Fin 1782)} (hr : r ∈ Model.R0
 
 theorem card_centralizer_w0 :
     Nat.card ↥(centralizer ({Model.w0} : Set (Equiv.Perm (Fin 1782))) ⊓ suzM) = 161280 := by
-  rw [← hB_conj, card_centralizer_inf_conj _ hB_mem_suzM, ← centM,
+  rw [← hB_conj, card_centralizer_inf_conj_mem _ hB_mem_suzM, ← centM,
     ← invE_eq_centM (by norm_num), card_invE (by norm_num)]
   rfl
 

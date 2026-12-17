@@ -2,23 +2,13 @@ module
 
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenC1R925Defs
 public import CFSG.Quasithin.EmptyFaithful.A38c15Core
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
 
 public section
 
 namespace CFSG.LocalAnalysis.UniquenessCase.PartTwo.OddIdx
 
 open CFSG.Quasithin CFSG.Quasithin.A38c15 Subgroup
-
-private theorem oicore_three_dvd_sq_sub_one_of_not_dvd {q : ℕ} (h : ¬ 3 ∣ q) :
-    3 ∣ q ^ 2 - 1 := by
-  have h0 : 0 < q := Nat.pos_of_ne_zero (by rintro rfl; exact h (dvd_zero 3))
-  have h1 : q ^ 2 % 3 = 1 := by
-    have hne : q % 3 ≠ 0 := fun h0 => h (Nat.dvd_of_mod_eq_zero h0)
-    have hlt : q % 3 < 3 := Nat.mod_lt q (by norm_num)
-    have : q % 3 = 1 ∨ q % 3 = 2 := by omega
-    rcases this with h | h <;> rw [Nat.pow_mod, h]
-  have : 1 ≤ q ^ 2 := Nat.one_le_pow _ _ h0
-  omega
 
 theorem conclusion_of_levi {Γ : Type} [Group Γ] [Finite Γ] {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2)
     (hp3 : p ≠ 3) {N Y : Subgroup Γ} (hYN : Y ≤ N) (hY : IsPerfA5Cover ↥Y)
@@ -67,7 +57,7 @@ theorem conclusion_of_levi {Γ : Type} [Group Γ] [Finite Γ] {p : ℕ} (hp : p.
     exact hsl
   have h3dvd : 3 ∣ Nat.card (Matrix.ProjectiveSpecialLinearGroup (Fin 2) (ZMod p)) := by
     have h3sq : 3 ∣ p ^ 2 - 1 :=
-      oicore_three_dvd_sq_sub_one_of_not_dvd fun h => hp3
+      rest_three_dvd_sq_sub_one fun h => hp3
         ((Nat.prime_dvd_prime_iff_eq Nat.prime_three hp).mp h).symm
     have h3mul : 3 ∣ Nat.card (Matrix.ProjectiveSpecialLinearGroup (Fin 2) (ZMod p)) * 2 := by
       rw [hcard]

@@ -6,6 +6,12 @@ import CFSG.RankThree.PartTwo.Sec4.Item417Res6ProofSp4
 import CFSG.RankThree.PartOne.KF.R9Perm
 import CFSG.GH74.GLS.Stage2.Signalizer.Odd87FU3Card
 import CFSG.RankThree.PartOne.TCX.Plane
+import CFSG.Mathlib.Algebra.Ring.Parity
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
+import CFSG.Mathlib.RingTheory.RootsOfUnity.PrimitiveRoots
+import CFSG.Shared.ClassicalGroups.UnitaryFlag.GroupData
 
 public section
 
@@ -22,24 +28,10 @@ open CFSG.RankThree.PartTwo.Sec21.Item2130Res4Proof (blk3SU blk3SUEquiv commutat
   blk3SU_le_uS blk3SU_le_centralizer mem_blk3SU_diagonal statedSU_eq_uS)
 open CFSG.Assembly.RankThreeEven (projSU)
 
-theorem two_pow_mod_five {n : ℕ} (hn : Odd n) : 2 ^ n % 5 = 2 ∨ 2 ^ n % 5 = 3 := by
-  obtain ⟨m, rfl⟩ := hn
-  have h4 : ∀ m : ℕ, 4 ^ m % 5 = 1 ∨ 4 ^ m % 5 = 4 := by
-    intro m
-    induction m with
-    | zero => left; norm_num
-    | succ m ih =>
-      rw [pow_succ]
-      rcases ih with h | h <;> omega
-  have : 2 ^ (2 * m + 1) = 2 * 4 ^ m := by
-    rw [pow_succ, pow_mul]; norm_num; ring
-  rw [this]
-  rcases h4 m with h | h <;> omega
-
 theorem not_five_dvd_orders {n : ℕ} (hn : Odd n) :
     ¬ 5 ∣ (2 ^ n) ^ 3 * ((2 ^ n) ^ 2 - 1) * ((2 ^ n) ^ 3 + 1) ∧
       ¬ 5 ∣ 2 ^ n * ((2 ^ n) ^ 2 - 1) := by
-  have hq := two_pow_mod_five hn
+  have hq := two_pow_odd_mod_five hn
   generalize 2 ^ n = q at hq ⊢
   have hq2 : q ^ 2 % 5 = 4 := by
     rcases hq with h | h <;> simp [Nat.pow_mod, h]
@@ -117,7 +109,7 @@ theorem not_five_dvd_typeB (h : UnitaryFieldData 2 f K) (hf : Odd f) {ω : Kˣ} 
   have hJN : J ≤ blkSU2 f K := hperf ▸ (Subgroup.commutator_mono hJC hJC).trans hcomm
   obtain ⟨φ⟩ := nonempty_blkSU2_mulEquiv h
   have hcard : Nat.card (blkSU2 f K) = 2 ^ f * ((2 ^ f) ^ 2 - 1) := by
-    rw [Nat.card_congr φ.toEquiv, CFSG.RankThree.PartOne.TCX.card_SL2', h.card_fixedField]
+    rw [Nat.card_congr φ.toEquiv, card_specialLinearGroup_two, h.card_fixedField]
   intro h5
   exact (not_five_dvd_orders hf).2 (hcard ▸ h5.trans (Subgroup.card_dvd_of_le hJN))
 
@@ -139,9 +131,9 @@ theorem not_five_dvd_typeC (h : UnitaryFieldData 2 f K) (hf : Odd f) {ω : Kˣ} 
   obtain ⟨φ₁⟩ := nonempty_blkSU2_mulEquiv h
   obtain ⟨φ₂⟩ := nonempty_blkSU2L_mulEquiv h
   have hcard₁ : Nat.card (blkSU2 f K) = 2 ^ f * ((2 ^ f) ^ 2 - 1) := by
-    rw [Nat.card_congr φ₁.toEquiv, CFSG.RankThree.PartOne.TCX.card_SL2', h.card_fixedField]
+    rw [Nat.card_congr φ₁.toEquiv, card_specialLinearGroup_two, h.card_fixedField]
   have hcard₂ : Nat.card (blkSU2L f K) = 2 ^ f * ((2 ^ f) ^ 2 - 1) := by
-    rw [Nat.card_congr φ₂.toEquiv, CFSG.RankThree.PartOne.TCX.card_SL2', h.card_fixedField]
+    rw [Nat.card_congr φ₂.toEquiv, card_specialLinearGroup_two, h.card_fixedField]
   have hcomm : ∀ (a : blkSU2 f K) (b : blkSU2L f K),
       Commute ((blkSU2 f K).subtype a) ((blkSU2L f K).subtype b) := by
     rintro ⟨_, X, -, rfl⟩ ⟨_, Y, -, rfl⟩
@@ -167,9 +159,9 @@ theorem not_five_dvd_of_diag (h : UnitaryFieldData 2 f K) (hf : Odd f) (_h3 : 3 
   have := h.finite
   have hdvd : 3 ∣ Nat.card K - 1 := by
     rw [h.card]
-    have h4 := Res419Two.three_dvd_two_pow_sq_sub_one f
+    have h4 := three_dvd_sq_sub_one f
     rwa [← pow_mul, mul_comm] at h4
-  obtain ⟨ζ, hζ⟩ := Res417Six.exists_primitiveRoot_three hdvd
+  obtain ⟨ζ, hζ⟩ := exists_primitiveRoot_three hdvd
   obtain ⟨σ, ω, hω3, hω1, hnf⟩ := exists_perm_normal_form hζ hv3 hvp hv1
   set P : GL (Fin 4) K := permGL σ with hP
   have hPU : P ∈ unitarySU 2 f K 4 := permGL_mem_unitarySU h σ
@@ -186,7 +178,7 @@ theorem not_five_dvd_of_diag (h : UnitaryFieldData 2 f K) (hf : Odd f) (_h3 : 3 
       group
   have hmapC : (Subgroup.centralizer ({diagU v} : Set (GL (Fin 4) K))).map ι =
       Subgroup.centralizer {diagU (v ∘ σ.symm)} := by
-    rw [hι, map_centralizer_singleton]
+    rw [hι, Wreathed.TwoCommutingComponentCover.centralizer_map_equiv]
     congr 2
     change P * diagU v * P⁻¹ = diagU (v ∘ σ.symm)
     exact permGL_conj_diagU σ v
@@ -222,7 +214,7 @@ theorem not_five_dvd_of_perfect_le_centralizer {n : ℕ} (hn : Odd n) {x : projS
   set K := GaloisField 2 (2 * n) with hKdef
   have hU : UnitaryFieldData 2 n K := ⟨Nat.prime_two, hn1, GaloisField.card 2 (2 * n) (by omega)⟩
   have := hU.finite
-  have h3 : 3 ∣ 2 ^ n + 1 := Res417Six.three_dvd_two_pow_add_one hn
+  have h3 : 3 ∣ 2 ^ n + 1 := three_dvd_two_pow_add_one hn
   set ψ₀ := Res417Six.unitarySUEquivProjSU hn1
   have hFexp : ∀ y ∈ Subgroup.zpowers x, y ^ 3 = 1 := by
     rintro _ ⟨i, rfl⟩
@@ -252,11 +244,11 @@ theorem not_five_dvd_of_perfect_le_centralizer {n : ℕ} (hn : Odd n) {x : projS
   set P₂ : Subgroup (GL (Fin 4) K) := P₁.map (unitarySU 2 n K 4).subtype with hP₂
   have hP₁C : P₁ ≤ Subgroup.centralizer ({s} : Set (unitarySU 2 n K 4)) := by
     have := Subgroup.map_mono (f := ψ.symm.toMonoidHom) hPC
-    rwa [map_centralizer_singleton] at this
+    rwa [Wreathed.TwoCommutingComponentCover.centralizer_map_equiv] at this
   have hP₂C : P₂ ≤ unitarySU 2 n K 4 ⊓ Subgroup.centralizer {diagU v} := by
     have h1 : P₂ ≤ (Subgroup.centralizer ({s} : Set (unitarySU 2 n K 4))).map
         (unitarySU 2 n K 4).subtype := Subgroup.map_mono hP₁C
-    rw [map_subtype_centralizer_singleton, ← hvs] at h1
+    rw [map_subtype_centralizer, ← hvs] at h1
     exact h1
   set e₂ : P ≃* P₂ := (P.equivMapOfInjective ψ.symm.toMonoidHom ψ.symm.injective).trans
     (P₁.equivMapOfInjective (unitarySU 2 n K 4).subtype (unitarySU 2 n K 4).subtype_injective)

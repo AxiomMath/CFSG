@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.U33.Sec4B.SbQ13d6a
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.U33.Sec4B.SbQ13d5c
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.U33.Sec4B.SbQ13d5b
+import CFSG.Shared.LocalAnalysis.OddStandard.SmallF3.U33.Sec4A.S4ADefs
 
 public section
 
@@ -17,7 +18,7 @@ theorem q13d_card_L_eq_mul (h : Q13Om t L S x₁ x₂ lam rho tau om)
     (hB : Q13Bs t x₁ x₂ lam tau) :
     Nat.card ↥(q13L t tau x₁ x₂ rho om)
       = (conjIn (q13L t tau x₁ x₂ rho om) t).ncard * (3 * 2 ^ 7) := by
-  rw [card_eq_ncard_conjIn_mul (q13L t tau x₁ x₂ rho om) t,
+  rw [L34Z.card_eq_ncard_conjIn_mul (q13L t tau x₁ x₂ rho om) t,
     q13d_CL_t h hB, q13d_card_CM_t h]
 
 theorem q13d_ncard_tL_le (h : Q13Om t L S x₁ x₂ lam rho tau om)

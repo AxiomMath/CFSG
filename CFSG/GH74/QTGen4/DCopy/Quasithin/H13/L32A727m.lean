@@ -3,6 +3,8 @@ module
 public import CFSG.Quasithin.H13.L32A727m
 public import CFSG.GH74.QTGen4.DCopy.Quasithin.H13.L32A727f
 public import CFSG.GH74.QTGen4.DCopy.Quasithin.H13.L32A727g
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Shared.Quasithin.Background.A1bPGroups
 
 public section
 
@@ -312,7 +314,7 @@ theorem exists_move_F4 (S : Setting147 G T L V H) (h1222 : Stmt12_2_2_F4)
   have hk3 : k ^ 3 = 1 := by
     obtain ⟨x, hx, rfl⟩ := hk
     simpa using congrArg Subtype.val (hXs.pow_eq_one x hx)
-  have hkinv := E9.ne_inv_of_three hk3 hk1
+  have hkinv := ne_inv_of_three hk3 hk1
   by_contra h
   push Not at h
   have hle : modO2Image H (l1 T L V) ≤

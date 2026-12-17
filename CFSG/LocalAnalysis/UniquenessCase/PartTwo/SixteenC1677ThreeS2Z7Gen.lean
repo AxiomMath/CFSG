@@ -14,6 +14,8 @@ public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenNineBCase11
 public import CFSG.Quasithin.Background.OddCoprimeFixV
 public import CFSG.Quasithin.EmptyFaithful.T1515C4Mod
 public import CFSG.RankThree.PartTwo.Sec4.Census.Item44TwoCoverModels
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Shared.LocalAnalysis.SectionRank.SQT_2
 
 public section
 

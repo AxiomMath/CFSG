@@ -375,7 +375,7 @@ private theorem exists_triple (hS : Sec6Hyp M V) :
     have hc : Nat.card ↥(Subgroup.zpowers u) = Nat.card ↥(⊤ : Subgroup ↥V) := by rw [htop]
     rw [Nat.card_zpowers, huord, Subgroup.card_top] at hc
     omega
-  obtain ⟨v, -, hvnot⟩ := _root_.IsConcreteLE.exists_of_lt hproper
+  obtain ⟨v, -, hvnot⟩ := _root_.exists_mem_notMem_of_lt hproper
   have hv1 : v ≠ 1 := fun h => hvnot (h ▸ Subgroup.one_mem _)
   have hvu : u ≠ v := fun h => hvnot (h ▸ Subgroup.mem_zpowers _)
   have huv1 : u * v ≠ 1 := by
@@ -532,7 +532,7 @@ private theorem exists_common_neighbour (hS : Sec6Hyp M V)
   classical
   have hAle : ¬ A ≤ Subgroup.centralizer (B : Set G) := fun hle =>
     hcomm ((Subgroup.commutator_eq_bot_iff_le_centralizer).mpr hle)
-  obtain ⟨a, haA, haC⟩ := IsConcreteLE.not_le_iff_exists.mp hAle
+  obtain ⟨a, haA, haC⟩ := not_le_iff_exists_mem_notMem.mp hAle
   rw [Subgroup.mem_centralizer_iff] at haC
   push Not at haC
   obtain ⟨b, hbB, hab⟩ := haC

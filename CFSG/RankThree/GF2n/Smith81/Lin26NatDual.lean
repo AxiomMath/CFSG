@@ -34,7 +34,7 @@ theorem exists_eq_of_preserves_det (hn : 3 ≤ n)
   have hA₀ : ∀ x, T (C.inl x) = C.inl (A₀ x) := hTl
   set Amat : Matrix (Fin n) (Fin n) F := LinearMap.toMatrix' A₀ with hAmat
   have hAmatv : ∀ x, Amat *ᵥ x = A₀ x := fun x => by
-    rw [← Matrix.toLin'_apply, hAmat, Matrix.toLin'_toMatrix']
+    rw [← Matrix.mulVecLin_apply, hAmat, LinearMap.mulVecLin_toMatrix']
   have hdetA : Amat.det = 1 := hdet Amat fun x => (hAmatv x).symm
   let A : GL (Fin n) F := Matrix.GeneralLinearGroup.mkOfDetNeZero Amat (by
     rw [hdetA]; exact one_ne_zero)

@@ -34,7 +34,7 @@ theorem exists_Y_U {G : Type} [Group G] [Finite G] {p : ℕ} (hp : p.Prime) (hp2
   have hAH : A ≤ H := hAP.trans inf_le_right
   have hRp : ¬ p ∣ Nat.card R := by
     intro hdvd
-    obtain ⟨k, hk⟩ := (IsPGroup.iff_card.1 (isPGroup_pCoreOf 2 H))
+    obtain ⟨k, hk⟩ := (IsPGroup.iff_card.1 (RankThreeEvenClassification.Helpers.pCoreOf_isPGroup 2 H))
     rw [hk] at hdvd
     exact hp2 ((Nat.prime_dvd_prime_iff_eq hp Nat.prime_two).1 (hp.dvd_of_dvd_pow hdvd))
   have hAR : A ≤ Subgroup.normalizer (R : Set G) := by
@@ -47,7 +47,7 @@ theorem exists_Y_U {G : Type} [Group G] [Finite G] {p : ℕ} (hp : p.Prime) (hp2
     have hH2 : CFSG.Open.IsTwoLocal H := gb_isTwoLocal_centralizer hu1 hu
     have hZR : Z ≤ R := fun z hz => hchar2 H hH2 ⟨hAH (hZA hz), hZc hz⟩
     have hZp : IsPGroup p Z := hDp.to_le ((hZA.trans hAP).trans inf_le_left)
-    have hZ2 : IsPGroup 2 Z := (isPGroup_pCoreOf 2 H).to_le hZR
+    have hZ2 : IsPGroup 2 Z := (RankThreeEvenClassification.Helpers.pCoreOf_isPGroup 2 H).to_le hZR
     apply hZ1
     obtain ⟨a, ha⟩ := IsPGroup.iff_card.1 hZp
     obtain ⟨b, hb⟩ := IsPGroup.iff_card.1 hZ2

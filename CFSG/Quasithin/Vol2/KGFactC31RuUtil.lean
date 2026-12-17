@@ -2,6 +2,7 @@ module
 
 public import CFSG.Sporadic.Schreier.RuArrays
 public import CFSG.Quasithin.Vol2.KGFactC31OrbSound
+import CFSG.Shared.Certificates.Data.CFSGNative.MonsterB.Co2Chain
 
 public section
 
@@ -88,7 +89,7 @@ theorem commA_iff {a b : Array ℕ} {g h : Equiv.Perm (Fin 4060)} (ha : Rep 4060
     have hi' : i < 4060 := by have := List.mem_range.1 hi; omega
     have h1 := (rep_compA ha hb).apply hi'
     have h2 := (rep_compA hb ha).apply hi'
-    rw [compA_get hi'] at h1 h2
+    rw [CertificateChecks.KernelSpor.OddCore.compA_get hi'] at h1 h2
     rw [beq_iff_eq, h1, h2, he]
 
 theorem rep_sqIterA {t : Array ℕ} {g : Equiv.Perm (Fin 4060)} (ht : Rep 4060 t g) :
@@ -106,3 +107,18 @@ theorem rep_cjA {h hi t : Array ℕ} {hg tg : Equiv.Perm (Fin 4060)} (hh : Rep 4
 end CFSG.Quasithin.KGC31.Ru
 
 end
+
+namespace CertificateChecks.KernelMisc.RuCov
+open CFSG.Monster.B.Co2
+open CFSG.Monster.B.Co2.Native
+open CFSG.Certificates
+open CFSG.Certificates.Native
+open CFSG.Sporadic.RuSchreier
+open CFSG.Quasithin.KGC31
+open CFSG.Quasithin.KGC31.Ru
+set_option maxRecDepth 100000
+
+public theorem g6I_eq : g6IA = rawInvs 4060 g6A := by
+  simp [g6IA, g6A, rawInvs, ruInv]
+
+end CertificateChecks.KernelMisc.RuCov

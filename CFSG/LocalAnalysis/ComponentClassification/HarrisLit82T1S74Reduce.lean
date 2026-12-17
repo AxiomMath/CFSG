@@ -12,7 +12,7 @@ open CFSG Subgroup CFSG.ComponentClassification.UnbalancedLayer Assembly.LowTwoR
 theorem isCoverOf_congr {τ : StatedLieTag} {n p f c : ℕ} {A B : Type} [Group A] [Group B]
     (e : A ≃* B) (h : IsCoverOf τ n p f c A) : IsCoverOf τ n p f c B := by
   obtain ⟨hq, hc, hm⟩ := h
-  refine ⟨LocalCores.isQuasisimple_of_mulEquiv e hq, ?_, LieType.CurtisTits.lieModel_of_mulEquiv
+  refine ⟨LocalCores.isQuasisimple_of_mulEquiv e hq, ?_, Blueprint.LieModel.of_mulEquiv
     (QuotientGroup.congr _ _ e (Subgroup.map_center_eq e)) hm⟩
   rw [← Subgroup.map_center_eq e, Subgroup.card_map_of_injective e.injective, hc]
 

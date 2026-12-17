@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentClassification.PerfectAutomorphisms
+public import CFSG.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 
@@ -13,28 +14,14 @@ namespace AutQuot
 variable {Λ Q : Type*} [Group Λ] [Group Q] (π : Λ →* Q) (hπ : Function.Surjective π)
   (hker : π.ker = center Λ)
 
-theorem apply_mem_center (σ : MulAut Λ) {x : Λ} (hx : x ∈ center Λ) : σ x ∈ center Λ := by
-  rw [mem_center_iff] at hx ⊢
-  intro g
-  obtain ⟨h, rfl⟩ := σ.surjective g
-  rw [← map_mul, ← map_mul, hx h]
-
-include hker in
-theorem ker_le_ker_comp (σ : MulAut Λ) : π.ker ≤ (π.comp σ.toMonoidHom).ker := by
-  intro x hx
-  rw [hker] at hx
-  have h := apply_mem_center σ hx
-  rw [← hker] at h
-  exact h
-
 @[expose] noncomputable def inducedHom (σ : MulAut Λ) : Q →* Q :=
   (π.liftOfRightInverse (Function.surjInv hπ) (Function.rightInverse_surjInv hπ))
-    ⟨π.comp σ.toMonoidHom, ker_le_ker_comp π hker σ⟩
+    ⟨π.comp σ.toMonoidHom, ker_le_ker_comp_of_eq_center π hker σ⟩
 
 theorem inducedHom_apply (σ : MulAut Λ) (x : Λ) :
     inducedHom π hπ hker σ (π x) = π (σ x) :=
   MonoidHom.liftOfRightInverse_comp_apply π (Function.surjInv hπ)
-    (Function.rightInverse_surjInv hπ) ⟨π.comp σ.toMonoidHom, ker_le_ker_comp π hker σ⟩ x
+    (Function.rightInverse_surjInv hπ) ⟨π.comp σ.toMonoidHom, ker_le_ker_comp_of_eq_center π hker σ⟩ x
 
 @[expose] noncomputable def inducedAut : MulAut Λ →* MulAut Q where
   toFun σ := MonoidHom.toMulEquiv (inducedHom π hπ hker σ) (inducedHom π hπ hker σ⁻¹)

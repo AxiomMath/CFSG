@@ -13,7 +13,7 @@ theorem pgl2_outer_involutions_conj {F : Type} [Field F] [Finite F] (hodd : Odd 
     (v v' : M) (hv : v * v = 1) (hv' : v' * v' = 1) (hvL : v ∉ L) (hv'L : v' ∉ L) :
     ∃ l ∈ L, l * v * l⁻¹ = v' := by
   have hK : CFSG.GorensteinWalter.IsOddPrimePower (Nat.card F) :=
-    PGL2Cartan.isOddPrimePower_of_odd hodd
+    ABGLocalTools.isOddPrimePower_card hodd
   have hLI : (L.map e.toMonoidHom).index = 2 := (Subgroup.index_map_equiv L e).trans hL
   have hLmap : L.map e.toMonoidHom =
       (Matrix.ProjectiveSpecialLinearGroup.toPGL (n := Fin 2) (R := F)).range :=

@@ -1,6 +1,7 @@
 module
 
 public import CFSG.GH74.GLS.C3.Layer1.St1RigDiag3
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
 
 public section
 
@@ -54,26 +55,18 @@ theorem exists_mul_mem_centralizer_of_odd {P N₀ : Subgroup G} (hP : IsPGroup 2
       _ = g * p := by rw [h2]
   simpa using h3
 
-theorem exists_isSylowOf_ge {C Q : Subgroup G} (hQC : Q ≤ C) (hQ : IsPGroup 2 Q) :
-    ∃ R : Subgroup G, IsSylowOf 2 R C ∧ Q ≤ R := by
-  have hQ' : IsPGroup 2 (Q.subgroupOf C) := hQ.comap_subtype
-  obtain ⟨S, hS⟩ := hQ'.exists_le_sylow
-  refine ⟨(S : Subgroup C).map C.subtype, ⟨S, rfl⟩, fun q hq => ?_⟩
-  have : (⟨q, hQC hq⟩ : C) ∈ Q.subgroupOf C := hq
-  exact ⟨⟨q, hQC hq⟩, hS this, rfl⟩
-
 variable [Finite G]
 
 theorem exists_invariant_sylow {C Q V : Subgroup G} (hQC : Q ≤ C) (hQ : IsPGroup 2 Q)
     (hV : IsPGroup 2 V) (hVC : V ≤ normalizer (C : Set G)) (hVQ : V ≤ normalizer (Q : Set G)) :
     ∃ Q' : Subgroup G, IsSylowOf 2 Q' C ∧ Q ≤ Q' ∧ V ≤ normalizer (Q' : Set G) := by
   have hQV : IsPGroup 2 ↥(Q ⊔ V) := hQ.to_sup_of_normal_left' hV hVQ
-  obtain ⟨S, hS, hQVS⟩ := exists_isSylowOf_ge (C := C ⊔ V) (Q := Q ⊔ V)
+  obtain ⟨S, hS, hQVS⟩ := Stage2.Local.P27.exists_isSylowOf_ge_of_le' (N := C ⊔ V) (T := Q ⊔ V)
     (sup_le (hQC.trans le_sup_left) le_sup_right) hQV
   refine ⟨S ⊓ C, hS.inf_of_le_normalizer le_sup_left (sup_le Subgroup.le_normalizer hVC),
     le_inf (le_sup_left.trans hQVS) hQC, fun v hv => ?_⟩
   have hvS : v ∈ S := hQVS ((le_sup_right : V ≤ Q ⊔ V) hv)
-  exact TwoThin.mem_normalizer_inf (Subgroup.le_normalizer hvS) (hVC hv)
+  exact LocalAnalysis.WeakClosure81.seven_twelve_root_mem_normalizer_inf (Subgroup.le_normalizer hvS) (hVC hv)
 
 theorem exists_central_involution {P Q : Subgroup G} (hP : IsPGroup 2 P) (hQP : Q ≤ P)
     (hPQ : P ≤ normalizer (Q : Set G)) (hQ : Q ≠ ⊥) :
@@ -113,26 +106,15 @@ section Residual
 
 variable {G : Type} [Group G]
 
-theorem oPrimeResidualOf_eq_closure (p : ℕ) (K : Subgroup G) :
-    oPrimeResidualOf p K = Subgroup.closure {x | x ∈ K ∧ ∃ k : ℕ, x ^ p ^ k = 1} := by
-  rw [oPrimeResidualOf, oPrimeResidual, MonoidHom.map_closure]
-  congr 1
-  ext x
-  constructor
-  · rintro ⟨y, ⟨k, hk⟩, rfl⟩
-    exact ⟨y.2, k, by rw [Subgroup.coe_subtype, ← Subgroup.coe_pow, hk, Subgroup.coe_one]⟩
-  · rintro ⟨hx, k, hk⟩
-    exact ⟨⟨x, hx⟩, ⟨k, Subtype.ext (by rw [Subgroup.coe_pow, Subgroup.coe_one, hk])⟩, rfl⟩
-
 theorem mem_oPrimeResidualOf {X : Subgroup G} {g : G} (hg : g ∈ X) {k : ℕ} (hk : g ^ 2 ^ k = 1) :
     g ∈ oPrimeResidualOf 2 X := by
-  rw [oPrimeResidualOf_eq_closure]
+  rw [Stage4.Rest.t2C_oPrimeResidualOf_eq_closure]
   exact Subgroup.subset_closure ⟨hg, k, hk⟩
 
 theorem oPrimeResidualOf_mono_of_two_elt {X X' : Subgroup G}
     (h : ∀ g ∈ X, ∀ k : ℕ, g ^ 2 ^ k = 1 → g ∈ X') :
     oPrimeResidualOf 2 X ≤ oPrimeResidualOf 2 X' := by
-  rw [oPrimeResidualOf_eq_closure, Subgroup.closure_le]
+  rw [Stage4.Rest.t2C_oPrimeResidualOf_eq_closure, Subgroup.closure_le]
   rintro g ⟨hg, k, hk⟩
   exact mem_oPrimeResidualOf (h g hg k hk) hk
 
@@ -141,7 +123,7 @@ theorem oPrimeResidualOf_le_self (p : ℕ) (X : Subgroup G) : oPrimeResidualOf p
 
 theorem le_normalizer_oPrimeResidualOf {H K : Subgroup G} (hHK : H ≤ normalizer (K : Set G)) :
     H ≤ normalizer (oPrimeResidualOf 2 K : Set G) := by
-  rw [oPrimeResidualOf_eq_closure]
+  rw [Stage4.Rest.t2C_oPrimeResidualOf_eq_closure]
   intro h hh
   have key : ∀ g ∈ H, ∀ y ∈ Subgroup.closure {x | x ∈ K ∧ ∃ k : ℕ, x ^ 2 ^ k = 1},
       g * y * g⁻¹ ∈ Subgroup.closure {x | x ∈ K ∧ ∃ k : ℕ, x ^ 2 ^ k = 1} := by
@@ -169,39 +151,11 @@ theorem le_normalizer_oPrimeResidualOf {H K : Subgroup G} (hHK : H ≤ normalize
     have := key h⁻¹ (inv_mem hh) _ hy
     simpa [mul_assoc] using this
 
-theorem mem_normalizer_centralizer {Q : Subgroup G} {s : G} (hs : s ∈ normalizer (Q : Set G)) :
-    s ∈ normalizer ((centralizer (Q : Set G) : Subgroup G) : Set G) := by
-  have key : ∀ s ∈ normalizer (Q : Set G), ∀ c ∈ centralizer (Q : Set G),
-      s * c * s⁻¹ ∈ centralizer (Q : Set G) := by
-    intro s hs c hc
-    rw [Subgroup.mem_centralizer_iff]
-    intro q hq
-    have hq' : s⁻¹ * q * s ∈ Q := by
-      have := (Subgroup.mem_normalizer_iff.mp (inv_mem hs) q).mp hq
-      simpa using this
-    have h := Subgroup.mem_centralizer_iff.mp hc (s⁻¹ * q * s) hq'
-    calc q * (s * c * s⁻¹) = s * ((s⁻¹ * q * s) * c) * s⁻¹ := by group
-      _ = s * (c * (s⁻¹ * q * s)) * s⁻¹ := by rw [h]
-      _ = (s * c * s⁻¹) * q := by group
-  rw [Subgroup.mem_normalizer_iff]
-  intro c
-  constructor
-  · exact key s hs c
-  · intro h
-    have := key s⁻¹ (inv_mem hs) _ h
-    simpa [mul_assoc] using this
-
 end Residual
 
 section Components
 
 variable {G : Type} [Group G] [Finite G]
-
-theorem isPCompIn_of_le {W W' Λ : Subgroup G} (h : IsPCompIn 2 W Λ) (hΛ : Λ ≤ W') (hW' : W' ≤ W) :
-    IsPCompIn 2 W' Λ := by
-  obtain ⟨-, h2⟩ := isPCompIn_two_iff.mp h
-  exact isPCompIn_two_iff.mpr ⟨hΛ, ComponentClassification.TwoComponentTransport.restrict_nested
-    Λ W' W hΛ hW' h2⟩
 
 theorem isPCompIn_conj_of_mem_normalizer {X K : Subgroup G} (h : IsPCompIn 2 X K) {s : G}
     (hs : s ∈ normalizer (X : Set G)) : IsPCompIn 2 X (K.map (MulAut.conj s).toMonoidHom) := by
@@ -220,7 +174,7 @@ theorem eq_of_isPCompIn_of_cover {Y K₁ K₂ P : Subgroup G} (h₁ : IsPCompIn 
     intro p hp b
     obtain ⟨b', rfl⟩ := hatMk_surjective K₁ b
     have h1 : ⁅(b' : G), p⁆ ∈ pPrimeCoreOf 2 K₁ := (hc (hP₂ hp)).2.2 (b' : G) b'.2
-    have hmem : ⁅(b' : G), p⁆ ∈ K₁ := TwoThin.pPrimeCoreOf_le K₁ h1
+    have hmem : ⁅(b' : G), p⁆ ∈ K₁ := Stage2.Bender.Thm2.L128.pPrimeCoreOf_le K₁ h1
     have h2 : hatMk K₁ ⟨⁅(b' : G), p⁆, hmem⟩ = 1 := (hatMk_eq_one_iff K₁ _).mpr h1
     have h3 : (⟨⁅(b' : G), p⁆, hmem⟩ : ↥K₁) = ⁅b', ⟨p, hP₁ hp⟩⁆ := rfl
     rw [h3, map_commutatorElement] at h2
@@ -230,8 +184,8 @@ theorem eq_of_isPCompIn_of_cover {Y K₁ K₂ P : Subgroup G} (h₁ : IsPCompIn 
     obtain ⟨k, rfl⟩ := hatMk_surjective K₁ y
     obtain ⟨p, hp, o, ho, hk⟩ := hcov k k.2
     refine ⟨p, hp, ?_⟩
-    have h1 : hatMk K₁ ⟨o, TwoThin.pPrimeCoreOf_le K₁ ho⟩ = 1 := (hatMk_eq_one_iff K₁ _).mpr ho
-    have : k = ⟨p, hP₁ hp⟩ * ⟨o, TwoThin.pPrimeCoreOf_le K₁ ho⟩ := Subtype.ext hk
+    have h1 : hatMk K₁ ⟨o, Stage2.Bender.Thm2.L128.pPrimeCoreOf_le K₁ ho⟩ = 1 := (hatMk_eq_one_iff K₁ _).mpr ho
+    have : k = ⟨p, hP₁ hp⟩ * ⟨o, Stage2.Bender.Thm2.L128.pPrimeCoreOf_le K₁ ho⟩ := Subtype.ext hk
     rw [this, map_mul, h1, mul_one]
   obtain ⟨p, hp, rfl⟩ := hall a
   exact hab (hcentral p hp b).symm
@@ -246,7 +200,7 @@ theorem exists_two_elt_mul {K' D : Subgroup G} (hD : D ≤ K') {t d o' : G} (ht 
     (hd : d ∈ D) (ho' : o' ∈ pPrimeCoreOf 2 K') (htd : t = d * o') {a : ℕ} (hta : t ^ 2 ^ a = 1) :
     ∃ e ∈ D, e ^ 2 ^ a = 1 ∧ ∃ o ∈ pPrimeCoreOf 2 K', t = e * o := by
   have hdK : d ∈ K' := hD hd
-  have ho'K : o' ∈ K' := TwoThin.pPrimeCoreOf_le K' ho'
+  have ho'K : o' ∈ K' := Stage2.Bender.Thm2.L128.pPrimeCoreOf_le K' ho'
   have hdO : d ^ 2 ^ a ∈ pPrimeCoreOf 2 K' := by
     have h1 : hatMk K' ⟨o', ho'K⟩ = 1 := (hatMk_eq_one_iff K' _).mpr ho'
     have h2 : (⟨t, ht⟩ : ↥K') = ⟨d, hdK⟩ * ⟨o', ho'K⟩ := Subtype.ext htd
@@ -258,7 +212,7 @@ theorem exists_two_elt_mul {K' D : Subgroup G} (hD : D ≤ K') {t d o' : G} (ht 
     have h5 : hatMk K' (⟨d, hdK⟩ ^ 2 ^ a) = 1 := by rw [map_pow]; exact h3
     exact (hatMk_eq_one_iff K' (⟨d, hdK⟩ ^ 2 ^ a)).mp h5
   set O := pPrimeCoreOf 2 K' with hO
-  have hodd : Odd (Nat.card O) := TwoThin.card_pPrimeCoreOf_odd K'
+  have hodd : Odd (Nat.card O) := Stage2.Signalizer.L52Two.odd_card_O K'
   have hgr : (d ^ 2 ^ a) ^ Nat.card O = 1 := by
     have h := pow_card_eq_one' (G := O) (x := ⟨d ^ 2 ^ a, hdO⟩)
     have h' := congrArg Subtype.val h
@@ -283,50 +237,6 @@ theorem exists_two_elt_mul {K' D : Subgroup G} (hD : D ≤ K') {t d o' : G} (ht 
           congr 2
           ring
     rw [htd, ← mul_assoc, ← hd']
-
-theorem inf_pPrimeCoreOf_le {A B : Subgroup G} (hAB : A ≤ B) :
-    A ⊓ pPrimeCoreOf 2 B ≤ pPrimeCoreOf 2 A := by
-  intro k hk
-  obtain ⟨hkA, hkO⟩ := Subgroup.mem_inf.mp hk
-  have hkB : k ∈ B := hAB hkA
-  refine PumpRigid.mem_pPrimeCoreOf_of_barMk_eq_one' (Y' := B) hAB hkA hkB ?_
-  exact (hatMk_eq_one_iff B ⟨k, hkB⟩).mpr hkO
-
-theorem pPrimeCoreOf_le_of_cover {P K' : Subgroup G} (hPK : P ≤ K')
-    (hcov : ∀ k ∈ K', ∃ p ∈ P, ∃ o ∈ pPrimeCoreOf 2 K', k = p * o) :
-    pPrimeCoreOf 2 P ≤ pPrimeCoreOf 2 K' := by
-  set π := hatMk K' with hπ
-  set M : Subgroup ↥K' := (pPrimeCoreOf 2 P).subgroupOf K' with hM
-  have hMK : pPrimeCoreOf 2 P ≤ K' := (TwoThin.pPrimeCoreOf_le P).trans hPK
-  set Mb : Subgroup (Hat K') := M.map π with hMb
-  have hnorm : Mb.Normal := by
-    refine ⟨fun y hy g => ?_⟩
-    obtain ⟨m, hm, rfl⟩ := hy
-    obtain ⟨k, rfl⟩ := hatMk_surjective K' g
-    obtain ⟨p, hp, o, ho, hk⟩ := hcov k k.2
-    have hπo : π ⟨o, TwoThin.pPrimeCoreOf_le K' ho⟩ = 1 := (hatMk_eq_one_iff K' _).mpr ho
-    have hkp : π k = π ⟨p, hPK hp⟩ := by
-      have : k = ⟨p, hPK hp⟩ * ⟨o, TwoThin.pPrimeCoreOf_le K' ho⟩ := Subtype.ext hk
-      rw [this, map_mul, hπo, mul_one]
-    have hmM : (m : G) ∈ pPrimeCoreOf 2 P := Subgroup.mem_subgroupOf.mp hm
-    have hconj : p * (m : G) * p⁻¹ ∈ pPrimeCoreOf 2 P := TwoThin.pPrimeCoreOf_normalized P hp hmM
-    refine ⟨⟨p * (m : G) * p⁻¹, hMK hconj⟩, Subgroup.mem_subgroupOf.mpr hconj, ?_⟩
-    rw [hkp, ← map_inv, ← map_mul, ← map_mul]
-    rfl
-  have hodd : Nat.Coprime 2 (Nat.card Mb) := by
-    have h1 : Nat.card Mb ∣ Nat.card M := Subgroup.card_map_dvd _ _
-    have h2 : Nat.card M = Nat.card (pPrimeCoreOf 2 P) :=
-      Nat.card_congr (Subgroup.subgroupOfEquivOfLe hMK).toEquiv
-    have h3 : Odd (Nat.card Mb) := Odd.of_dvd_nat (h2 ▸ TwoThin.card_pPrimeCoreOf_odd P) h1
-    exact Nat.coprime_two_left.mpr h3
-  have hMb : Mb ≤ pPrimeCore 2 (Hat K') := le_sSup ⟨hnorm, hodd⟩
-  have hbot : pPrimeCore 2 (Hat K') = ⊥ := pPrimeCore_quotient_eq_bot ↥K'
-  intro m hm
-  have hmK : m ∈ K' := hMK hm
-  have hm1 : π ⟨m, hmK⟩ ∈ Mb := ⟨⟨m, hmK⟩, Subgroup.mem_subgroupOf.mpr hm, rfl⟩
-  have := hMb hm1
-  rw [hbot, Subgroup.mem_bot] at this
-  exact (hatMk_eq_one_iff K' ⟨m, hmK⟩).mp this
 
 end Cores
 

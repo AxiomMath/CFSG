@@ -6,6 +6,7 @@ import CFSG.Quasithin.Recognition.Stroth.Str86ZNotLeB2D
 import CFSG.Quasithin.Recognition.Stroth.Str86ZNotLeB2Tools
 import CFSG.Quasithin.Recognition.Stroth.Str86U3SylowNonab
 import CFSG.Quasithin.Recognition.Stroth.Str86ZTwoBound
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Pointwise_2
 
 public section
 
@@ -30,7 +31,7 @@ theorem str86_q2_le_normalizer_D {L1 L2 S : Subgroup G} {h : G} (hh : h ∈ P2 L
   have hxQ1h : x ∈ Subgroup.normalizer ((MulAut.conj h • Q1 L1 L2 S : Subgroup G) : Set G) := by
     rw [Subgroup.mem_normalizer_iff]
     intro y
-    simp only [mem_conj_smul_iff']
+    simp only [H13.AS91.mem_conj_smul]
     have e : h⁻¹ * (x * y * x⁻¹) * h =
         (h⁻¹ * x * h) * (h⁻¹ * y * h) * (h⁻¹ * x * h)⁻¹ := by group
     rw [e]
@@ -106,7 +107,7 @@ theorem str86_b2_false_of_relIndex_D_eq_cube
     apply hsQ2
     have hsinv : s⁻¹ ∈ S ⊓ (MulAut.conj h • bigB L1 L2 S) := by
       refine Subgroup.mem_inf.mpr ⟨S.inv_mem hs, ?_⟩
-      rw [mem_conj_smul_iff']
+      rw [H13.AS91.mem_conj_smul]
       have e : h⁻¹ * s⁻¹ * h = h'⁻¹ * h := by rw [hh'def]; group
       rw [e]
       exact hc
@@ -118,10 +119,10 @@ theorem str86_b2_false_of_relIndex_D_eq_cube
     obtain ⟨hxA, hxA'⟩ := Subgroup.mem_inf.mp hx
     obtain ⟨hx1, -⟩ := Subgroup.mem_inf.mp hxA
     obtain ⟨hx2, -⟩ := Subgroup.mem_inf.mp hxA'
-    rw [mem_conj_smul_iff'] at hx1 hx2
+    rw [H13.AS91.mem_conj_smul] at hx1 hx2
     have hy : h'⁻¹ * x * h' ∈ Q1 L1 L2 S ⊓ (MulAut.conj (h'⁻¹ * h) • Q1 L1 L2 S) := by
       refine Subgroup.mem_inf.mpr ⟨hx2, ?_⟩
-      rw [mem_conj_smul_iff']
+      rw [H13.AS91.mem_conj_smul]
       have e : (h'⁻¹ * h)⁻¹ * (h'⁻¹ * x * h') * (h'⁻¹ * h) = h⁻¹ * x * h := by group
       rw [e]
       exact hx1

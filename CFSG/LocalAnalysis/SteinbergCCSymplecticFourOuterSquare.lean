@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.X7bCent
+import CFSG.Mathlib.GroupTheory.IsPerfect
 
 public section
 
@@ -31,12 +32,6 @@ theorem map_residual {H H' : Type} [Group H] [Group H'] (e : H ≃* H') :
 
 variable {K : Type} [Field K] [CharP K 2] [Finite K]
 
-theorem minorAut_w : minorAut K (uElt 1 1 1 1) = uElt 1 1 1 1 := by
-  have h2 : (2 : K) = 0 := CharTwo.two_eq_zero
-  apply antiSp_ext
-  rw [glMat_minorAut, glMat_uElt, minorMap_uMat]
-  congr 1 <;> first | ring1 | linear_combination h2
-
 theorem minorAut_pow_w (n : ℕ) : (minorAut K ^ n) (uElt 1 1 1 1) = uElt 1 1 1 1 := by
   induction n with
   | zero => rfl
@@ -46,12 +41,6 @@ omit [Finite K] in
 theorem w_sq : (uElt (1 : K) 1 1 1) ^ 2 = uElt 0 1 1 0 := by
   rw [sq, uElt_mul_self]
   congr 1 <;> ring
-
-theorem minorAut_mem_antiUnipotent {g : antiSp K} (hg : g ∈ antiUnipotent K) :
-    minorAut K g ∈ antiUnipotent K := by
-  obtain ⟨a, b, c, d, rfl⟩ := hg
-  refine ⟨d, c + a * b + a ^ 2 * d, b ^ 2 + a * b * d + c * d, a ^ 2, antiSp_ext ?_⟩
-  rw [glMat_minorAut, glMat_uElt, minorMap_uMat, glMat_uElt]
 
 theorem minorAut_pow_mem_antiUnipotent (n : ℕ) {g : antiSp K} (hg : g ∈ antiUnipotent K) :
     (minorAut K ^ n) g ∈ antiUnipotent K := by
@@ -129,7 +118,7 @@ theorem center_square_mem_residual
       have hstable : Subgroup.derivedSeries (fixedSubgroup (minorAut K ^ (2 * 1))) (1 + 1) =
           Subgroup.derivedSeries (fixedSubgroup (minorAut K ^ (2 * 1))) 1 := by
         rw [Subgroup.derivedSeries_succ, Subgroup.derivedSeries_one]
-        exact commutator_self_of_perfect _ hperf
+        exact UniquenessCase.PartTwo.Seven.ksu3s_commutator_eq_self _ hperf
       rw [residual_eq_of_stable hstable, Subgroup.derivedSeries_one, ← hcomm, commutator_def]
       exact Subgroup.commutator_mem_commutator (Subgroup.mem_top _) (Subgroup.mem_top _)
   · have hm : 1 ≤ m := by omega
@@ -163,7 +152,7 @@ theorem even_symplectic_four_outer_involution_fixed_central_square
   have hθw₀ : θ₀ w₀ = w₀ := minorAut_pow_w n
   have hz₀ : w₀ ^ 2 = uElt 0 1 1 0 := w_sq
   have hz₀ne : uElt (0 : K) 1 1 0 ≠ 1 := by
-    rw [← uElt_zero_eq_one]
+    rw [← EvenBN.UnitaryFiveTwo.Gomi1P.uElt_zero_eq_one]
     intro h
     exact one_ne_zero (uElt_inj h).2.1
   have hθapp : ∀ x, (Ψ * θ₀ * Ψ⁻¹) (Ψ x) = Ψ (θ₀ x) := by
@@ -198,7 +187,7 @@ theorem even_symplectic_four_outer_involution_fixed_central_square
       rw [pow_one, hz₀]
       exact hz₀ne) (by
       rw [show 2 ^ (1 + 1) = 2 * 2 by norm_num, pow_mul, hz₀, sq, uElt_mul]
-      rw [← uElt_zero_eq_one]
+      rw [← EvenBN.UnitaryFiveTwo.Gomi1P.uElt_zero_eq_one]
       congr 1 <;> first | ring1 | linear_combination h2)
     simpa using h
   have hword : orderOf (Ψ w₀) = 4 :=

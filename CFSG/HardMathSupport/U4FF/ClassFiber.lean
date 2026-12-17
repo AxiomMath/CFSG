@@ -1,6 +1,7 @@
 module
 
 public import CFSG.HardMathSupport.U4FF.ClassDigits
+import CFSG.Mathlib.Algebra.BigOperators.Group.Finset.Defs
 
 public section
 

@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Assembly.OddCoreBalance
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -29,26 +30,12 @@ theorem oddCoreSpan_mono {A B : Subgroup G} (hBA : B ≤ A) :
   refine iSup_le fun b => iSup_le fun hb => iSup_le fun hne => ?_
   exact involutionOddCore_le_span A (hBA hb) hne
 
-private theorem centralizer_singleton_map (e : G ≃* X) (a : G) :
-    (Subgroup.centralizer ({a} : Set G)).map e.toMonoidHom =
-      Subgroup.centralizer ({e a} : Set X) := by
-  ext x
-  constructor
-  · rintro ⟨y, hy, rfl⟩
-    exact Subgroup.mem_centralizer_singleton_iff.mpr
-      ((Subgroup.mem_centralizer_singleton_iff.mp hy).map e.toMonoidHom)
-  · intro hx
-    refine ⟨e.symm x, ?_, e.apply_symm_apply x⟩
-    exact Subgroup.mem_centralizer_singleton_iff.mpr
-      (Commute.of_map (f := e.toMonoidHom) e.injective (by
-        simpa using Subgroup.mem_centralizer_singleton_iff.mp hx))
-
 theorem involutionOddCore_map (e : G ≃* X) (a : G) :
     (involutionOddCore a).map e.toMonoidHom = involutionOddCore (e a) := by
   let C := Subgroup.centralizer ({a} : Set G)
   let D := Subgroup.centralizer ({e a} : Set X)
   let f : C ≃* D := (e.subgroupMap C).trans
-    (MulEquiv.subgroupCongr (centralizer_singleton_map e a))
+    (MulEquiv.subgroupCongr (map_centralizer_singleton_eq e a))
   have hf : D.subtype.comp f.toMonoidHom = e.toMonoidHom.comp C.subtype := by
     ext x
     rfl
@@ -84,3 +71,56 @@ theorem normalizer_le_oddCoreSpan_normalizer (A : Subgroup G) :
   simpa only [MulEquiv.toMonoidHom_eq_coe, heq] using oddCoreSpan_map (MulAut.conj g) A
 
 end CFSG.Assembly.Dichotomy
+
+end
+
+namespace CFSG.GH74.GLS.Prop27
+open CFSG
+open Subgroup
+open CFSG.Assembly.Dichotomy
+
+public theorem conj_mem_involutionOddCore' {Y : Type} [Group Y] {v a h : Y}
+    (ha : a ∈ centralizer ({v} : Set Y)) (hh : h ∈ involutionOddCore v) :
+    a * h * a⁻¹ ∈ involutionOddCore v := by
+  obtain ⟨h₀, hh₀, rfl⟩ := hh
+  exact ⟨⟨a, ha⟩ * h₀ * ⟨a, ha⟩⁻¹,
+    (CFSG.Assembly.oddCore_normal _).conj_mem h₀ hh₀ ⟨a, ha⟩, rfl⟩
+
+end CFSG.GH74.GLS.Prop27
+
+namespace CFSG.GH74.GLS.Prop27
+open CFSG
+open Subgroup
+open CFSG.Assembly.Dichotomy
+
+public theorem _root_.CFSG.ClassicalInvolution.ModelFacts.Orth15.involutionOddCore_le_centralizer' {Y : Type} [Group Y] (v : Y) :
+    involutionOddCore v ≤ centralizer ({v} : Set Y) :=
+  Subgroup.map_subtype_le _
+
+end CFSG.GH74.GLS.Prop27
+
+namespace CFSG.GH74.GLS.Prop27
+open CFSG
+open Subgroup
+open CFSG.Assembly.Dichotomy
+
+public theorem involutionOddCore_eq_bot_iff' {Y : Type} [Group Y] (v : Y) :
+    involutionOddCore v = ⊥ ↔ pPrimeCore 2 ↥(centralizer ({v} : Set Y)) = ⊥ := by
+  unfold involutionOddCore
+  rw [Subgroup.map_eq_bot_iff_of_injective _ (Subgroup.subtype_injective _),
+    CFSG.Assembly.Dichotomy.oddCore_eq_pPrimeCore]
+
+end CFSG.GH74.GLS.Prop27
+
+namespace CFSG.Assembly.Dichotomy.CentralizerContainment
+open scoped commutatorElement
+variable {G : Type*} [Group G]
+
+public theorem _root_.CFSG.ClassicalInvolution.Balance.conj_mem_involutionOddCore {u a h : G}
+    (ha : a ∈ Subgroup.centralizer ({u} : Set G)) (hh : h ∈ involutionOddCore u) :
+    a * h * a⁻¹ ∈ involutionOddCore u := by
+  obtain ⟨h₀, hh₀, rfl⟩ := hh
+  exact ⟨⟨a, ha⟩ * h₀ * ⟨a, ha⟩⁻¹,
+    (CFSG.Assembly.oddCore_normal _).conj_mem h₀ hh₀ ⟨a, ha⟩, rfl⟩
+
+end CFSG.Assembly.Dichotomy.CentralizerContainment

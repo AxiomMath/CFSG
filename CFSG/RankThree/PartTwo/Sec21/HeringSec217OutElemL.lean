@@ -2,6 +2,8 @@ module
 
 public import CFSG.RankThree.PartTwo.Sec21.HeringSec217OutTrans
 public import CFSG.RankThree.PartTwo.Sec21.HeringSec217OutElemJ3
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.GroupTheory.GroupAction.ConjAct
 
 public section
 
@@ -10,16 +12,6 @@ namespace CFSG.AGLEmbeddingD2.Wilson.NormalizerAction
 open Subgroup CFSG CFSG.RankThree CFSG.RankThree.LocalRank CFSG.RankThree.PartTwo
   CFSG.RankThree.PartTwo.Sec21 CFSG.Blueprint
 open scoped commutatorElement
-
-theorem mem_normalizer_of_conj_mem_out {Y : Type*} [Group Y] [Finite Y] {K : Subgroup Y} {u : Y}
-    (h : ∀ x ∈ K, u * x * u⁻¹ ∈ K) : u ∈ normalizer (K : Set Y) := by
-  have hle : K.map (MulAut.conj u).toMonoidHom ≤ K := by
-    rintro _ ⟨x, hx, rfl⟩
-    exact h x hx
-  have heq := map_conj_eq_of_le hle
-  rw [Subgroup.mem_normalizer_iff]
-  intro x
-  exact (mem_map_conj_iff_of_eq heq).symm
 
 section ElemL
 
@@ -130,7 +122,7 @@ theorem CoverOut.exists_u (h45 : Sec4.Item4_5) (h : CoverOut A E U c L) {a : G}
   have h5 : 5 ∣ Nat.card (centralizer ({h.equivJ3 hZ l} : Set NativeSporadic.J3)) := by
     rw [h.equivJ3_apply hZ]; exact h5q
   have hFel : CFSG.IsElementaryAbelian 3 ((A ⊓ L).subgroupOf L) := by
-    refine CFSG.RankThree.Asc83Table.isElementaryAbelian_iff.2
+    refine PartOne.Sec9B.isElementaryAbelian_iff_forall.2
       ⟨fun x hx y hy => Subtype.ext ?_, fun x hx => Subtype.ext ?_⟩
     · exact hab.1 _ (Subgroup.mem_subgroupOf.1 hx).1 _ (Subgroup.mem_subgroupOf.1 hy).1
     · have := hab.2 _ (Subgroup.mem_subgroupOf.1 hx).1
@@ -167,17 +159,17 @@ theorem CoverOut.exists_u (h45 : Sec4.Item4_5) (h : CoverOut A E U c L) {a : G}
         _ = ((u : G) * f * (u : G)⁻¹) * c ^ k := by rw [huc k]
     rw [this]
     exact A.mul_mem h2 (Subgroup.zpow_mem _ h.c_mem_A k)
-  have huN : (u : G) ∈ Subgroup.normalizer (A : Set G) := mem_normalizer_of_conj_mem_out huA
+  have huN : (u : G) ∈ Subgroup.normalizer (A : Set G) := mem_normalizer_of_forall huA
   have hcomm' : ∀ x ∈ Subgroup.zpowers (l : G), ∀ y ∈ Subgroup.zpowers c, x * y = y * x := by
     intro x hx y hy
     obtain ⟨j, rfl⟩ := Subgroup.mem_zpowers_iff.1 hx
     obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.1 hy
     exact ((show Commute (l : G) c from hab.1 _ hlA c h.c_mem_A).zpow_zpow j k).eq
   have huD : (u : G) ∈ Subgroup.normalizer ((dGroup a c : Subgroup G) : Set G) := by
-    apply mem_normalizer_of_conj_mem_out
+    apply mem_normalizer_of_forall
     intro x hx
     rw [hDeq] at hx ⊢
-    obtain ⟨p, hp, q, hq, rfl⟩ := (mem_sup_of_commute hcomm').1 hx
+    obtain ⟨p, hp, q, hq, rfl⟩ := (GL83.CompFam.mem_sup_of_commute hcomm').1 hx
     obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.1 hq
     have : (u : G) * (p * c ^ k) * (u : G)⁻¹ = ((u : G) * p * (u : G)⁻¹) * c ^ k := by
       calc (u : G) * (p * c ^ k) * (u : G)⁻¹
@@ -213,14 +205,14 @@ theorem CoverOut.exists_u (h45 : Sec4.Item4_5) (h : CoverOut A E U c L) {a : G}
         I'.map (MulAut.conj u).toMonoidHom := by
       rw [← Subgroup.map_commutator, hI'perf]
     have hle := hI'max _ hPC hPperf
-    apply mem_normalizer_of_conj_mem_out
+    apply mem_normalizer_of_forall
     intro x hx
     exact hle ⟨x, hx, rfl⟩
   have huIc : (u : G) ∈ Subgroup.normalizer ((iCore L a : Subgroup G) : Set G) := by
     rw [hI]
     exact Subgroup.le_normalizer_map L.subtype ⟨u, huI', rfl⟩
   have huAI : (u : G) ∈ Subgroup.normalizer ((A ⊓ iCore L a : Subgroup G) : Set G) :=
-    mem_normalizer_inf_out huN huIc
+    mem_normalizer_inf_of_mem huN huIc
   have hu4' : (u : G) ^ 4 ∉ Subgroup.centralizer ((iCore L a : Subgroup G) : Set G) := by
     intro hc
     have hy2 : orderOf (u ^ 4) = 2 := by
@@ -236,7 +228,7 @@ theorem CoverOut.exists_u (h45 : Sec4.Item4_5) (h : CoverOut A E U c L) {a : G}
         _ = (l : G) * ((u : G) ^ 4) := by rw [hyl']
     have hy' : (u ^ 4 : ↥L) ∈ Subgroup.zpowers l ⊔ I' := by rw [hCeq]; exact hyC
     obtain ⟨d, hd, i₁, hi₁, hdi⟩ :=
-      (mem_sup_of_commute (fun x hx z hz => hDcomm x hx z (hI'C hz))).1 hy'
+      (GL83.CompFam.mem_sup_of_commute (fun x hx z hz => hDcomm x hx z (hI'C hz))).1 hy'
     have hi₁cen : (⟨i₁, hi₁⟩ : ↥I') ∈ Subgroup.center ↥I' := by
       rw [Subgroup.mem_center_iff]
       intro w

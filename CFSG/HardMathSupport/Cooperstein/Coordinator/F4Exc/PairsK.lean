@@ -117,9 +117,6 @@ theorem smallG_digitF : smallG digitF = true := by decide +kernel
 theorem strictBP_eq (y : ℕ) (k : ℕ → Bool) : strictBP y k = k y := by
   cases y <;> rfl
 
-theorem bAnd_eqP (a b : Bool) : Bool.rec (motive := fun _ => Bool) false b a = (a && b) := by
-  cases a <;> rfl
-
 theorem forceL_eq (l : List ℕ) (k : List ℕ → Bool) : forceL l k = k l := by
   induction l generalizing k with
   | nil => rfl
@@ -139,7 +136,7 @@ theorem allP_spec {α : Type} (f : α → Bool) (L : List α) (h : allP f L = tr
   induction L with
   | nil => simp
   | cons b L ih =>
-    have e : allP f (b :: L) = (f b && allP f L) := bAnd_eqP _ _
+    have e : allP f (b :: L) = (f b && allP f L) := KC.C690.gcBA _ _
     rw [e, Bool.and_eq_true] at h
     intro a ha
     rcases List.mem_cons.1 ha with rfl | ha
@@ -153,7 +150,7 @@ theorem disj_spec (L : List (List ℕ)) (h : disj L = true) :
   | cons r rs ih =>
     have e : disj (r :: rs) = (allP (fun x => allP (fun r' => allP (fun y =>
         Bool.rec (motive := fun _ => Bool) true false (Nat.beq x y)) r') rs) r && disj rs) :=
-      bAnd_eqP _ _
+      KC.C690.gcBA _ _
     rw [e, Bool.and_eq_true] at h
     refine List.Pairwise.cons (fun r' hr' x hx y hy hxy => ?_) (ih h.2)
     have h1 := allP_spec _ _ (allP_spec _ _ (allP_spec _ _ h.1 x hx) r' hr') y hy

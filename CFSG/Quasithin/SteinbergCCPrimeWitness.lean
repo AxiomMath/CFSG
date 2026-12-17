@@ -31,10 +31,6 @@ theorem frattiniQuotConj_mk (X : Subgroup H) [X.Normal] (h : H) (v : X ⧸ CFSG.
         (X ⧸ CFSG.pCore 2 X) ⧸ frattini (X ⧸ CFSG.pCore 2 X)) :=
   rfl
 
-theorem le_pCore_of_normal_of_isPGroup {G : Type*} [Group G] {p : ℕ} {N : Subgroup G}
-    (hN : N.Normal) (hNp : IsPGroup p N) : N ≤ CFSG.pCore p G :=
-  le_sSup ⟨hN, hNp⟩
-
 theorem conj_mem_commutator_left {X Y : Subgroup H} {z : H} (hz : z ∈ X) {c : H}
     (hc : c ∈ ⁅X, Y⁆) : z * c * z⁻¹ ∈ ⁅X, Y⁆ := by
   have hle : ⁅X, Y⁆ ≤ ⁅X, Y⁆.comap (MulAut.conj z).toMonoidHom := by

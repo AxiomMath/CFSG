@@ -5,6 +5,8 @@ public import CFSG.LieType.Simplicity.Classical
 public import CFSG.LocalAnalysis.ComponentClassification.UnbalancingLocalSmallSource
 public import CFSG.Assembly.GL83LieDefs
 public import CFSG.Quasithin.Background.A3StructureDefs
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Alternating_2
 
 public section
 
@@ -19,11 +21,6 @@ open CFSG.Open CFSG.Quasithin CFSG.QuasithinUnique Subgroup
 
 section Orders
 
-theorem card_alternating_fin (n : ℕ) (hn : 2 ≤ n) :
-    Nat.card (alternatingGroup (Fin n)) = n.factorial / 2 := by
-  have : Nontrivial (Fin n) := Fin.nontrivial_iff_two_le.2 hn
-  rw [nat_card_alternatingGroup, Nat.card_fin]
-
 theorem odd_card_ker_of_le_center {X Y : Type} [Group X] [Group Y] [Finite X]
     (hZ : Odd (Nat.card (center X))) {φ : X →* Y} (hφ : Function.Surjective φ)
     (hker : φ.ker ≤ center X) :
@@ -37,7 +34,7 @@ theorem not_list1222_of_card {X : Type} [Group X] [Finite X] (hZ : Odd (Nat.card
   rintro (h | ⟨n, hn5, hn8, φ, hφ, hker⟩)
   · rcases h with h | h | h <;> omega
   · obtain ⟨hodd, hc⟩ := odd_card_ker_of_le_center hZ hφ hker
-    rw [card_alternating_fin n (by omega)] at hc
+    rw [Vol2.Ch10.SecA.card_alt n (by omega)] at hc
     exact h2 n _ hn5 hn8 hodd (by rw [← hX, ← hc, mul_comm])
 
 theorem forall_ne_alt_mul_odd {v : ℕ}
@@ -75,25 +72,13 @@ theorem not_list1222_of_psl_three_four
   rintro (h | ⟨n, hn5, hn8, φ, hφ, hker⟩)
   · rcases h with h | h | h <;> omega
   · obtain ⟨hodd, hc2⟩ := odd_card_ker_of_le_center hZ hφ hker
-    rw [card_alternating_fin n (by omega), hc] at hc2
+    rw [Vol2.Ch10.SecA.card_alt n (by omega), hc] at hc2
     obtain ⟨rfl, hk8⟩ := eq_eight_of_mul_factorial hn5 hn8 hodd hc2 (Or.inl rfl)
     have hk : Nat.card φ.ker = 1 := by omega
     have hinj : Function.Injective φ := by
       rw [← MonoidHom.ker_eq_bot_iff, ← Subgroup.card_eq_one]
       exact hk
     exact (hA (Fin 8) (by simp)).false (MulEquiv.ofBijective φ ⟨hinj, hφ⟩)
-
-theorem statedScalars_subgroupOf_le_center {ι : Type} [Fintype ι] [DecidableEq ι] {K : Type}
-    [Field K] (H : Subgroup (GL ι K)) :
-    (Assembly.LowTwoRank.StatedScalars ι K).subgroupOf H ≤ center ↥H := by
-  intro x hx
-  rw [Subgroup.mem_subgroupOf, Assembly.LowTwoRank.StatedScalars,
-    ← Matrix.GeneralLinearGroup.center_eq_range_scalar] at hx
-  rw [Subgroup.mem_center_iff]
-  intro y
-  apply Subtype.ext
-  simp only [Subgroup.coe_mul]
-  exact (Subgroup.mem_center_iff.1 hx (y : GL ι K))
 
 theorem not_list1222_of_sl_three_four
     (hZ : Odd (Nat.card (center X))) (hX : IsSL3 4 X) : ¬ List1222 X := by
@@ -117,7 +102,7 @@ theorem not_list1222_of_sl_three_four
   have hψk : ψ.ker ≤ center X := by
     intro x hx
     have hx' : e x ∈ N := (QuotientGroup.eq_one_iff _).1 hx
-    have hc := statedScalars_subgroupOf_le_center S hx'
+    have hc := StatedAPI.statedScalars_subgroupOf_le_center S hx'
     rw [Subgroup.mem_center_iff] at hc ⊢
     intro y
     apply e.injective
@@ -130,7 +115,7 @@ theorem not_list1222_of_sl_three_four
   rintro (h | ⟨n, hn5, hn8, φ, hφ, hker⟩)
   · rcases h with h | h | h <;> omega
   · obtain ⟨hodd, hc2⟩ := odd_card_ker_of_le_center hZ hφ hker
-    rw [card_alternating_fin n (by omega), hcX] at hc2
+    rw [Vol2.Ch10.SecA.card_alt n (by omega), hcX] at hc2
     obtain ⟨rfl, hk8⟩ := eq_eight_of_mul_factorial hn5 hn8 hodd hc2 (Or.inr rfl)
     ·
       have hZk : center X ≤ φ.ker := by
@@ -204,10 +189,10 @@ theorem not_list1222_of_psl_two_prime {p : ℕ} (hp : p.Prime) (hp11 : 11 ≤ p)
           exact (MonoidHom.mem_ker).1 (h ▸ mem_top x)
         have h2 : Nat.card (alternatingGroup (Fin n)) = 1 :=
           Nat.card_eq_one_iff_unique.2 ⟨⟨fun a b => (h1 a).trans (h1 b).symm⟩, inferInstance⟩
-        rw [card_alternating_fin n (by omega)] at h2
+        rw [Vol2.Ch10.SecA.card_alt n (by omega)] at h2
         interval_cases n <;> simp [Nat.factorial] at h2
     have hc : Nat.card X = n.factorial / 2 := by
-      rw [← card_alternating_fin n (by omega)]
+      rw [← Vol2.Ch10.SecA.card_alt n (by omega)]
       exact Nat.card_congr (Equiv.ofBijective φ ⟨hinj, hφ⟩)
     rw [hc] at hpX
     have h1 : p ∣ n.factorial := hpX.trans (Nat.div_dvd_of_dvd (Nat.dvd_factorial (by norm_num)
@@ -218,3 +203,22 @@ theorem not_list1222_of_psl_two_prime {p : ℕ} (hp : p.Prime) (hp11 : 11 ≤ p)
 end Linear
 
 end CFSG.Quasithin.H13.A7
+
+end
+
+namespace CFSG.Quasithin.H13.NotLie
+open CFSG.Quasithin
+open CFSG.Assembly.LowTwoRank
+
+public theorem card_sl35_quot {X : Type} [Group X] (h : IsSL3 5 X) :
+    Nat.card (X ⧸ Subgroup.center X) = 372000 := by
+  obtain ⟨K, _, _, hK, ⟨eK⟩⟩ := h
+  let e₁ : X ≃* Matrix.SpecialLinearGroup (Fin 3) K :=
+    eK.trans (specialLinearGroupEquivStatedSL 3 K).symm
+  let e₂ : X ⧸ Subgroup.center X ≃* Matrix.ProjectiveSpecialLinearGroup (Fin 3) K :=
+    QuotientGroup.congr _ _ e₁ (Subgroup.map_center_eq e₁)
+  rw [Nat.card_congr (e₂.trans (projectiveSpecialLinearGroupEquivStatedProj 3 K)).toEquiv,
+    CFSG.Timmesfeld.ClassicalOrders.card_statedProj_statedSL (by norm_num), hK]
+  decide
+
+end CFSG.Quasithin.H13.NotLie

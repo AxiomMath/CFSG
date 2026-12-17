@@ -66,12 +66,12 @@ theorem ggTorusRootGenAvoidKG_symplecticNs
       have h := Subgroup.mem_center_iff.mp hz (spEquiv g)
       apply (spEquiv : StatedSp n K ≃* Gsp (spForm n K)).injective
       simp only [map_mul, MulEquiv.apply_symm_apply, h]
-    rw [center_statedSp_eq_bot_of_charP_two (by omega : 1 ≤ n), Subgroup.mem_bot] at hz'
+    rw [Timmesfeld.Transvection.center_statedSp_eq_bot (by omega : 1 ≤ n), Subgroup.mem_bot] at hz'
     rw [Subgroup.mem_bot, ← (spEquiv : StatedSp n K ≃* Gsp (spForm n K)).apply_symm_apply z, hz',
       map_one]
   refine ggTorusRootGenAvoidKG_of_mulEquiv e (fun φ hφ => ?_)
     (SpNsRootGen.ggTorusRootGenAvoidKG_gsp spForm_isAlt spForm_nondegenerate hp hp2 hpq h4
-      finrank_spSpace hn (fun L' _ _ ψ hψ hker hperf => ?_) hZ r)
+      LocalAnalysis.ComponentInitial.OrthogonalSplit.finrank_split hn (fun L' _ _ ψ hψ hker hperf => ?_) hZ r)
   · obtain ⟨x, rfl⟩ := sp_I_subset_inn hφ
     refine ⟨e x, MulEquiv.ext fun y => ?_⟩
     simp only [MulAut.congr_apply, MulEquiv.trans_apply, MulAut.conj_apply, map_mul, map_inv,

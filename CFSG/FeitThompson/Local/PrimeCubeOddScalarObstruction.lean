@@ -7,6 +7,7 @@ public import CFSG.FeitThompson.Local.CentralCommutatorPowers
 import Mathlib.Algebra.Field.ZMod
 import Mathlib.GroupTheory.PGroup
 import Mathlib.Tactic.LinearCombination
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -26,12 +27,6 @@ theorem commutatorElement_mul_left_of_mem_center {a b c : R}
   rw [commutatorElement_mul_left_eq_conj_mul,
     show a * ⁅b, c⁆ * a⁻¹ = ⁅b, c⁆ from by rw [Subgroup.mem_center_iff.mp h₂ a]; group]
   exact Subgroup.mem_center_iff.mp h₁ ⁅b, c⁆
-
-theorem commutatorElement_mul_right_of_mem_center {a b c : R}
-    (h : ⁅a, c⁆ ∈ Subgroup.center R) : ⁅a, b * c⁆ = ⁅a, b⁆ * ⁅a, c⁆ := by
-  rw [commutatorElement_mul_right_eq_mul_conj,
-    show ⁅a, b⁆ * b * ⁅a, c⁆ * b⁻¹ = ⁅a, b⁆ * (b * ⁅a, c⁆ * b⁻¹) from by group,
-    show b * ⁅a, c⁆ * b⁻¹ = ⁅a, c⁆ from by rw [Subgroup.mem_center_iff.mp h b]; group]
 
 theorem commutatorElement_mul_mul_of_mem_center {a b c d : R}
     (hac : ⁅a, c⁆ ∈ Subgroup.center R) (had : ⁅a, d⁆ ∈ Subgroup.center R)

@@ -4,6 +4,8 @@ public import CFSG.Quasithin.Vol2.E2NineTIBase
 public import CFSG.Quasithin.Vol2.E2SevenKG3
 public import CFSG.Quasithin.Vol2.Ch11SecBRootLiftAux
 public import CFSG.LocalAnalysis.ComponentClassification.AschbacherToolkitBenderBasic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Shared.Quasithin.Background.A3StructureDefs_2
 
 public section
 
@@ -95,19 +97,6 @@ theorem exists_conj_center_of_isBenderOf_top {X : Type} [Group X] [Finite X] {n 
   exact CFSG.ComponentClassification.AschbacherToolkit.Bender.normalizer_transitive_center hSE hsq
     hz₁ hz₂ h₁ h₂
 
-omit [Finite Y] in
-theorem isSylowTwoOf_subgroupOf_top_of {K S : Subgroup Y} (hS : IsSylowTwoOf S K) :
-    IsSylowTwoOf (S.subgroupOf K) (⊤ : Subgroup ↥K) := by
-  refine ⟨le_top, ?_, ?_⟩
-  · have e : ↥(S.subgroupOf K) ≃* ↥S := Subgroup.subgroupOfEquivOfLe hS.1
-    exact hS.2.1.of_injective e.toMonoidHom e.injective
-  · have h := hS.2.2
-    have e : ((S.subgroupOf K).subgroupOf (⊤ : Subgroup ↥K)).index = (S.subgroupOf K).index :=
-      Subgroup.index_comap_of_surjective (S.subgroupOf K) (f := (⊤ : Subgroup ↥K).subtype)
-        (fun x => ⟨⟨x, Subgroup.mem_top x⟩, rfl⟩)
-    rw [e]
-    exact h
-
 theorem exists_conj_center_of_isBenderOf {K S : Subgroup Y} {n : ℕ} (hBen : IsBenderOf n ↥K)
     (hS : IsSylowTwoOf S K) :
     Nat.card ↥(S ⊓ Subgroup.centralizer (S : Set Y)) = 2 ^ n ∧
@@ -115,7 +104,7 @@ theorem exists_conj_center_of_isBenderOf {K S : Subgroup Y} {n : ℕ} (hBen : Is
         z₁ ≠ 1 → z₂ ≠ 1 → ∃ m ∈ K ⊓ Subgroup.normalizer (S : Set Y), m⁻¹ * z₁ * m = z₂ := by
   set S' := S.subgroupOf K with hS'def
   obtain ⟨hcard, htr⟩ := exists_conj_center_of_isBenderOf_top hBen
-    (isSylowTwoOf_subgroupOf_top_of hS)
+    (isSylowTwoOf_top_subgroupOf' hS)
   have hto : ∀ (z : Y) (hz : z ∈ S ⊓ Subgroup.centralizer (S : Set Y)),
       (⟨z, hS.1 hz.1⟩ : ↥K) ∈ S' ⊓ Subgroup.centralizer (S' : Set ↥K) := by
     intro z hz
@@ -256,7 +245,7 @@ theorem le_nParam_of_bender_ti
     calc 4 = 2 ^ 2 := by norm_num
       _ ≤ 2 ^ n := Nat.pow_le_pow_right (by norm_num) hBen.1
   have hTU : Ts ≤ Subgroup.normalizer (U : Set (StarQuot M H)) := fun t ht =>
-    mem_normalizer_inf_of_mem (Subgroup.le_normalizer ht) (hLN (Subgroup.mem_top t))
+    LocalAnalysis.WeakClosure81.seven_twelve_root_mem_normalizer_inf (Subgroup.le_normalizer ht) (hLN (Subgroup.mem_top t))
   have hNU : (⊤ : Subgroup (StarQuot M H)) ⊓ Subgroup.normalizer (U : Set (StarQuot M H)) ≤ Ms := by
     refine hmpY.le_of_lt (le_inf le_top hTU) (lt_of_le_of_ne inf_le_left fun heq => ?_)
     have hUN : (⊤ : Subgroup (StarQuot M H)) ≤ Subgroup.normalizer (U : Set (StarQuot M H)) :=
@@ -352,7 +341,7 @@ theorem le_nParam_of_bender_ti
       refine hNU ⟨Subgroup.mem_top x, ?_⟩
       have hxD : cjSub x (star M H K' ⊓ L) = star M H K' ⊓ L :=
         Subgroup.mem_normalizer_iff_map_conj_eq.mp
-          (mem_normalizer_inf_of_mem (Subgroup.le_normalizer hx) (hLN (Subgroup.mem_top x)))
+          (LocalAnalysis.WeakClosure81.seven_twelve_root_mem_normalizer_inf (Subgroup.le_normalizer hx) (hLN (Subgroup.mem_top x)))
       have hcj : cjSub x U ≤ star M H K' ⊓ L := by
         rw [← hxD]
         exact cjSub_mono (le_inf hUK' hS.1)

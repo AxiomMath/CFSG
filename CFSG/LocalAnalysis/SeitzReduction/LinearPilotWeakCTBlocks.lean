@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.SeitzReduction.LinearPilotRoots
 public import CFSG.ClassicalInvolution.WeakCT.Standard
+import CFSG.Mathlib.Data.Finset.Card
 
 public section
 
@@ -50,10 +51,6 @@ theorem disjoint_nodePair_of_lt {m : ℕ} (i j : Fin m) (hij : (i : ℕ) + 1 < j
   simp only [Finset.mem_insert, Finset.mem_singleton, Fin.ext_iff, Fin.val_castSucc,
     Fin.val_succ] at ha hb
   omega
-
-theorem card_nodePair {m : ℕ} (i : Fin m) :
-    ({i.castSucc, i.succ} : Finset (Fin (m + 1))).card = 2 :=
-  Finset.card_pair (show i.castSucc < i.succ from Fin.castSucc_lt_succ).ne
 
 theorem card_union_nodePair_le {m : ℕ} (i j : Fin m) :
     (({i.castSucc, i.succ} : Finset (Fin (m + 1))) ∪ {j.castSucc, j.succ}).card ≤ 4 := by

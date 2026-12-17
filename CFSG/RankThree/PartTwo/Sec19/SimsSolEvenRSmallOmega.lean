@@ -3,6 +3,9 @@ module
 public import CFSG.RankThree.PartTwo.Sec19.SimsSolEvenRSmallII
 public import CFSG.RankThree.PartTwo.Sec19.SimsSolEvenRSmallLen
 public import CFSG.CGT.PushingUpLit.SolK.CaseII
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.Algebra.Ring.Parity
+import CFSG.Mathlib.Data.Fin.Basic
 
 public section
 
@@ -88,22 +91,10 @@ theorem C_le_K (C : Cfg G M X n) {c : G} (hc : c ∈ Subgroup.centralizer (X : S
     group)
   rw [this]
 
-theorem eq_one_of_odd_of_two_pow {H : Type*} [Group H] {r : H} {m j : ℕ} (hm : Odd m)
-    (h1 : r ^ m = 1) (h2 : r ^ (2 ^ j) = 1) : r = 1 := by
-  have h := pow_gcd_eq_one.2 ⟨h1, h2⟩
-  rwa [((Nat.coprime_two_right.2 hm).pow_right j).gcd_eq_one, pow_one] at h
-
 theorem pi_commutator_eq_one {C : Cfg G M X n} (D : C.PiData) (y q : ↥C.K) :
     D.π (y * q * y⁻¹ * q⁻¹) = 1 := by
   rw [map_mul, map_mul, map_mul, map_inv, map_inv, mul_right_comm (D.π y), mul_inv_cancel,
     one_mul, mul_inv_cancel]
-
-omit [Finite G] in
-theorem swap_ne_one_of_ne {a b : Fin n} (hab : a ≠ b) : swap a b ≠ 1 := by
-  intro h
-  have := congrArg (fun f : Perm (Fin n) => f a) h
-  simp only [swap_apply_left, Perm.one_apply] at this
-  exact hab this.symm
 
 theorem presPair_of_mem_conj (C : Cfg G M X n) {g : G} (hTM : conjSubgroup g (Rc X) ≤ M)
     {a b : Fin n} (hab : a ≠ b)
@@ -119,7 +110,7 @@ theorem presPair_of_mem_conj (C : Cfg G M X n) {g : G} (hTM : conjSubgroup g (Rc
   rcases hall _ h1 with h2 | h2
   · exfalso
     rw [e] at h2
-    apply swap_ne_one_of_ne hab
+    apply swap_ne_one_n hab
     have := congrArg (fun x => (C.θ ⟨h, hh⟩)⁻¹ * x * C.θ ⟨h, hh⟩) h2
     simpa [mul_assoc] using this
   · rw [← e]
@@ -219,7 +210,7 @@ theorem false_of_caseII (C : Cfg G M X n) (D : C.PiData) (hn : 6 ≤ n)
           rcases hall' _ hyτ with h2 | h2
           · exfalso
             rw [hθyτ, h1] at h2
-            apply swap_ne_one_of_ne hab'
+            apply swap_ne_one_n hab'
             have := congrArg (fun x => (C.θ ⟨y', hy'M⟩)⁻¹ * x * C.θ ⟨y', hy'M⟩) h2
             simpa [mul_assoc] using this
           · exact h2
@@ -290,18 +281,18 @@ theorem false_of_caseII (C : Cfg G M X n) (D : C.PiData) (hn : 6 ≤ n)
         have hr1 : r ^ orderOf y = 1 := by
           have := congrArg (fun z => z * q⁻¹) hq'
           simpa using this.symm
-        obtain ⟨j, hj⟩ := isPGroup_pCoreOf' (Subgroup.centralizer (X : Set G)) ⟨r, hrR⟩
+        obtain ⟨j, hj⟩ := LocalAnalysis.UniquenessCase.UC6S846.isPGroup_pCoreOf (Subgroup.centralizer (X : Set G)) ⟨r, hrR⟩
         have hj' : r ^ (2 ^ j) = 1 := by simpa using congrArg Subtype.val hj
-        have hr : r = 1 := eq_one_of_odd_of_two_pow hoy hr1 hj'
+        have hr : r = 1 := eq_one_of_odd_of_two hoy hr1 hj'
         calc y * q = r * (q * y) := by rw [hrdef]; group
           _ = q * y := by rw [hr, one_mul]
       have hyQ' : y ∈ Q := C.S.charTwo M C.S.maxLocal.1 ⟨hyM,
         Subgroup.mem_centralizer_iff.2 fun q hq => (hyQ q hq).symm⟩
-      obtain ⟨j, hj⟩ := isPGroup_pCoreOf' M ⟨y, hyQ'⟩
+      obtain ⟨j, hj⟩ := LocalAnalysis.UniquenessCase.UC6S846.isPGroup_pCoreOf M ⟨y, hyQ'⟩
       have hj' : y ^ (2 ^ j) = 1 := by simpa using congrArg Subtype.val hj
-      exact eq_one_of_odd_of_two_pow hoy (pow_orderOf_eq_one y) hj'
+      exact eq_one_of_odd_of_two hoy (pow_orderOf_eq_one y) hj'
     have hcop : Nat.Coprime m' (2 ^ k) := (Nat.coprime_two_right.2 hm').pow_right k
-    exact mem_of_pow_mem_of_coprime R hcop h1 (by rw [h2]; exact R.one_mem)
+    exact Sec16.ProofKSL3Two.mem_of_pow_mem_of_coprime R hcop h1 (by rw [h2]; exact R.one_mem)
   have hKQ : C.K ≤ Q := by
     refine le_pCoreOf_of_normalized C.K_le (fun m hm k hk => K_normalized C hm hk) ?_
     rintro ⟨k, hk⟩
@@ -312,7 +303,7 @@ theorem false_of_caseII (C : Cfg G M X n) (D : C.PiData) (hn : 6 ≤ n)
         rw [← map_mul]
         rfl
       rw [e, toAdd_mul, permBar_add_self, toAdd_one]
-    obtain ⟨j, hj⟩ := isPGroup_pCoreOf' (Subgroup.centralizer (X : Set G)) ⟨k * k, hk2⟩
+    obtain ⟨j, hj⟩ := LocalAnalysis.UniquenessCase.UC6S846.isPGroup_pCoreOf (Subgroup.centralizer (X : Set G)) ⟨k * k, hk2⟩
     refine ⟨j + 1, Subtype.ext ?_⟩
     have hj' : (k * k) ^ (2 ^ j) = 1 := by simpa using congrArg Subtype.val hj
     simp only [SubgroupClass.coe_pow, OneMemClass.coe_one]
@@ -354,7 +345,7 @@ theorem false_of_caseII (C : Cfg G M X n) (D : C.PiData) (hn : 6 ≤ n)
               rw [show s * r * s⁻¹ = r by rw [hsr]; group]
           _ = r := h1
     have hsr : g⁻¹ * s * g ∈ R := mem_conjSubgroup.1 hsT
-    apply swap_ne_one_of_ne hab
+    apply swap_ne_one_n hab
     rw [← hsθ]
     refine (C.theta_eq_one_iff C.S.five_le_degree _).2 fun u v hv => ?_
     have h1 := hMR _ (hQg _ (C.S.W_le_Q u.2)) _ hsr
@@ -422,7 +413,7 @@ theorem false_of_caseII (C : Cfg G M X n) (D : C.PiData) (hn : 6 ≤ n)
   have hθq : C.θ ⟨g⁻¹ * q * g, hQg q hq⟩ = 1 ∨ C.θ ⟨g⁻¹ * q * g, hQg q hq⟩ = swap a' b' := by
     set N : Subgroup (Perm (Fin n)) := ((conjSubgroup g⁻¹ Q).comap M.subtype).map C.θ with hNdef
     have hN2 : IsPGroup 2 N :=
-      (((isPGroup_pCoreOf' M).map (MulAut.conj g⁻¹).toMonoidHom).comap_subtype).map C.θ
+      (((LocalAnalysis.UniquenessCase.UC6S846.isPGroup_pCoreOf M).map (MulAut.conj g⁻¹).toMonoidHom).comap_subtype).map C.θ
     have hNab : ∀ τ ∈ N, PresPair τ a' b' := by
       rintro τ ⟨y, hy, rfl⟩
       have hy' : g * (y : G) * g⁻¹ ∈ Q := by simpa using mem_conjSubgroup.1 hy
@@ -449,7 +440,7 @@ theorem false_of_caseII (C : Cfg G M X n) (D : C.PiData) (hn : 6 ≤ n)
       rw [mem_conjSubgroup]
       simpa [mul_assoc] using hq
     obtain ⟨c₁, hc₁a, hc₁b⟩ :=
-      CFSG.HardMathSupport.RichardWeiss.Proving.exists_ne_pair_heart (by omega) a b
+      exists_ne_ne (by omega) a b
     obtain ⟨c₂, hc₂a, hc₂b, hc₂c₁⟩ : ∃ c₂ : Fin n, c₂ ≠ a ∧ c₂ ≠ b ∧ c₂ ≠ c₁ := by
       have hlt : ({a, b, c₁} : Finset (Fin n)).card < (Finset.univ : Finset (Fin n)).card := by
         rw [Finset.card_univ, Fintype.card_fin]
@@ -492,9 +483,9 @@ theorem false_of_caseII (C : Cfg G M X n) (D : C.PiData) (hn : 6 ≤ n)
     have hψ1 : C.θ ⟨g⁻¹ * x * g, hyM⟩ ≠ 1 := by
       intro h1
       have hyQ : g⁻¹ * x * g ∈ Q := hKQ (C.mem_K.2 ⟨hyM, h1⟩)
-      obtain ⟨j, hj⟩ := isPGroup_pCoreOf' M ⟨_, hyQ⟩
+      obtain ⟨j, hj⟩ := LocalAnalysis.UniquenessCase.UC6S846.isPGroup_pCoreOf M ⟨_, hyQ⟩
       have hj' : (g⁻¹ * (x : G) * g) ^ (2 ^ j) = 1 := by simpa using congrArg Subtype.val hj
-      have hy1 := eq_one_of_odd_of_two_pow (by decide : Odd 3) hy3 hj'
+      have hy1 := eq_one_of_odd_of_two (by decide : Odd 3) hy3 hj'
       have hx1 : (x : G) = 1 := by
         have e : (x : G) = g * (g⁻¹ * x * g) * g⁻¹ := by group
         rw [e, hy1]
@@ -719,7 +710,7 @@ theorem false_of_caseII (C : Cfg G M X n) (D : C.PiData) (hn : 6 ≤ n)
       rw [e6, (D.ker ⟨g * t₁' * g⁻¹, C_le_K C (hRC _ hu)⟩).2 (hRC _ hu), mul_one]
   obtain ⟨a'', ha''⟩ := hπe'
   have hCe' := centralizer_le_of_length_one C D (by omega) hKQ he'Q ha''
-  obtain ⟨c₁, hc₁a, hc₁b⟩ := CFSG.HardMathSupport.RichardWeiss.Proving.exists_ne_pair_heart
+  obtain ⟨c₁, hc₁a, hc₁b⟩ := exists_ne_ne
     (by omega) a b
   obtain ⟨c₂, hc₂⟩ : ∃ c₂ : Fin n, c₂ ≠ a ∧ c₂ ≠ b ∧ c₂ ≠ c₁ := by
     have hlt : ({a, b, c₁} : Finset (Fin n)).card < (Finset.univ : Finset (Fin n)).card := by

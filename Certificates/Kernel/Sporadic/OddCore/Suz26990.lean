@@ -53,13 +53,6 @@ open CFSG.KLie.CT (andB orB notB)
 
 @[expose] noncomputable def CA (u v : Nat) : Nat := pc (pc (pc u v) (pinv u)) (pinv v)
 
-theorem andB_tt {a b : Bool} (h : andB a b = true) : a = true ∧ b = true := by
-  cases a <;> cases b
-  · exact absurd h (by decide)
-  · exact absurd h (by decide)
-  · exact absurd h (by decide)
-  · exact ⟨rfl, rfl⟩
-
 theorem kInvA : andB (ok PA) (ok PB) = true := by
   quickRfl
 
@@ -81,13 +74,13 @@ theorem kInv : andB (ok PA) (andB (ok PB) (andB (ok (WK suzWordU1)) (andB (ok (W
     (andB (ok (WK suzWordU2)) (andB (ok (WK suzWordV2)) (andB (ok (W3 suzWordC))
     (andB (ok (W3 suzWordD)) (andB (cn (WK suzWordE1)) (andB (cn (WK suzWordE2))
     (andB (cn (WK suzWordE3)) (cn (SuzTP 0)))))))))))) = true := by
-  obtain ⟨a1, a2⟩ := andB_tt kInvA
-  obtain ⟨b1, b⟩ := andB_tt kInvB
-  obtain ⟨b2, b⟩ := andB_tt b
-  obtain ⟨b3, b4⟩ := andB_tt b
-  obtain ⟨c1, c⟩ := andB_tt kInvC
-  obtain ⟨c2, c3⟩ := andB_tt c
-  obtain ⟨e1, e2⟩ := andB_tt kInvE
+  obtain ⟨a1, a2⟩ := CFSG.KC.Co1LeafP.lp_andB kInvA
+  obtain ⟨b1, b⟩ := CFSG.KC.Co1LeafP.lp_andB kInvB
+  obtain ⟨b2, b⟩ := CFSG.KC.Co1LeafP.lp_andB b
+  obtain ⟨b3, b4⟩ := CFSG.KC.Co1LeafP.lp_andB b
+  obtain ⟨c1, c⟩ := CFSG.KC.Co1LeafP.lp_andB kInvC
+  obtain ⟨c2, c3⟩ := CFSG.KC.Co1LeafP.lp_andB c
+  obtain ⟨e1, e2⟩ := CFSG.KC.Co1LeafP.lp_andB kInvE
   rw [a1, a2, b1, b2, b3, b4, kInvD, e1, c1, c2, c3, e2]
   rfl
 

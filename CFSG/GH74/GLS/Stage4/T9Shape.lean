@@ -2,6 +2,11 @@ module
 
 public import CFSG.GH74.GLS.Stage4.T9Syl
 public import CFSG.GH74.GLS.Stage4.S6Core
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Pointwise
+import CFSG.Shared.Mathlib.FieldTheory.Normal.Defs
 
 public section
 
@@ -66,13 +71,13 @@ theorem t9_hinv_shape {N : T2N3 G} {u : G} {p : ℕ} (h : T6Ctx N u p) {A : Subg
     · exact le_inf (hAeq ▸ le_sup_left) (hA₁K)
     · rintro x ⟨hxA, hxK⟩
       rw [hAeq] at hxA
-      obtain ⟨a₁, ha₁, a₂, ha₂, rfl⟩ := (mem_sup_iff_of_comm hcomm _).1 hxA
+      obtain ⟨a₁, ha₁, a₂, ha₂, rfl⟩ := (mem_sup_iff_of_comm' hcomm _).1 hxA
       have ha₂K₁ : a₂ ∈ N.K₁ := by
         have : a₂ = a₁⁻¹ * (a₁ * a₂) := by group
         rw [this]
         exact N.K₁.mul_mem (N.K₁.inv_mem (hA₁K ha₁)) hxK
       have ha₂A : a₂ ∈ A := hAeq ▸ Subgroup.mem_sup_right ha₂
-      rcases t2C_zpowers_cases h.ctx.zz (hloc.K_inter ⟨ha₂K₁, hA₂K ha₂⟩) with h1 | h1
+      rcases zpowers_cases h.ctx.zz (hloc.K_inter ⟨ha₂K₁, hA₂K ha₂⟩) with h1 | h1
       · rw [h1, mul_one]; exact ha₁
       · exact absurd (h1 ▸ ha₂A) (z_not_mem_pGroup h hAp)
   have hA₂eq : A₂ = A ⊓ N.K₂ := by
@@ -80,13 +85,13 @@ theorem t9_hinv_shape {N : T2N3 G} {u : G} {p : ℕ} (h : T6Ctx N u p) {A : Subg
     · exact le_inf (hAeq ▸ le_sup_right) (hA₂K)
     · rintro x ⟨hxA, hxK⟩
       rw [hAeq] at hxA
-      obtain ⟨a₁, ha₁, a₂, ha₂, rfl⟩ := (mem_sup_iff_of_comm hcomm _).1 hxA
+      obtain ⟨a₁, ha₁, a₂, ha₂, rfl⟩ := (mem_sup_iff_of_comm' hcomm _).1 hxA
       have ha₁K₂ : a₁ ∈ N.K₂ := by
         have : a₁ = (a₁ * a₂) * a₂⁻¹ := by group
         rw [this]
         exact N.K₂.mul_mem hxK (N.K₂.inv_mem (hA₂K ha₂))
       have ha₁A : a₁ ∈ A := hAeq ▸ Subgroup.mem_sup_left ha₁
-      rcases t2C_zpowers_cases h.ctx.zz (hloc.K_inter ⟨hA₁K ha₁, ha₁K₂⟩) with h1 | h1
+      rcases zpowers_cases h.ctx.zz (hloc.K_inter ⟨hA₁K ha₁, ha₁K₂⟩) with h1 | h1
       · rw [h1, one_mul]; exact ha₂
       · exact absurd (h1 ▸ ha₁A) (z_not_mem_pGroup h hAp)
   have hA₁H : ∀ x ∈ N.H, ∀ y ∈ A₁, x * y * x⁻¹ ∈ A₁ := by
@@ -234,7 +239,7 @@ theorem t9_RB_conj_K {N : T2N3 G} {u : G} {p : ℕ} (h : T6Ctx N u p) {r : G}
       apply orderOf_dvd_of_pow_eq_one
       rw [conj_pow, pow_orderOf_eq_one]
       group
-    exact Odd.of_dvd_nat (t6_odd_of_pGroup h.prime h.p_ne_two hpg hr.1) hdvd
+    exact Odd.of_dvd_nat (odd_orderOf_of_isPGroup h.prime h.p_ne_two hpg hr.1) hdvd
   refine t6_pelt_K h ?_ hodd (v := u) h.sec5.loc.u_mem_S ?_
   · calc N.a ^ 2 * r * (N.a ^ 2)⁻¹ * N.z
         = N.a ^ 2 * r * (N.a ^ 2)⁻¹ * (N.a ^ 2 * (N.z * u) * (N.a ^ 2)⁻¹) := by rw [e1]
@@ -284,7 +289,7 @@ theorem t9_P_split {N4 : T2N4 G} {u : G} (h : T6Ctx N4.toT2N3 u N4.p) (hS6 : S6S
     exact hS6.K₁_normR₂ y (hX₁K hy) r hr
   have hP : N4.P = R₂ N4.toT2N3 N4.p ⊔ N4.X₁ := hS6.P_eq
   rw [hP] at hx
-  obtain ⟨r, hr, y, hy, rfl⟩ := t2P53_split hnorm hx
+  obtain ⟨r, hr, y, hy, rfl⟩ := Quasithin.SBd8.mem_sup_of_le_normalizer hnorm hx
   exact ⟨r, hr, y, hy, rfl⟩
 
 omit [Finite G] in
@@ -299,7 +304,7 @@ theorem t9_X₁_le_P {N4 : T2N4 G} (hS6 : S6Shape N4.toCh6) : N4.X₁ ≤ N4.P :
 
 theorem t9_X₁_odd {N4 : T2N4 G} {u : G} (h : T6Ctx N4.toT2N3 u N4.p) (hS6 : S6Shape N4.toCh6)
     {y : G} (hy : y ∈ N4.X₁) : Odd (orderOf y) :=
-  t6_odd_of_pGroup h.prime h.p_ne_two hS6.P_pGroup (t9_X₁_le_P hS6 hy)
+  odd_orderOf_of_isPGroup h.prime h.p_ne_two hS6.P_pGroup (t9_X₁_le_P hS6 hy)
 
 theorem t9_cent_P {N4 : T2N4 G} {u : G} (h : T6Ctx N4.toT2N3 u N4.p) (hS6 : S6Shape N4.toCh6) {v : G}
     (hvM : v ∈ M₂ N4.toT2N3) (hv : ∀ y ∈ N4.X₁, v * y * v⁻¹ = y⁻¹) :
@@ -357,7 +362,7 @@ theorem t9_X₂_zu_fix {N : T2N3 G} {u : G} {p : ℕ} (h : T6Ctx N u p) {x : G} 
     have : x = x⁻¹ := by rw [← h1, h2]
     calc x * x = x * x⁻¹ := by rw [← this]
       _ = 1 := by group
-  have hodd := t6_odd_of_pGroup h.prime h.p_ne_two hpg (X₂_le_R₂ h hx)
+  have hodd := odd_orderOf_of_isPGroup h.prime h.p_ne_two hpg (X₂_le_R₂ h hx)
   have hdvd : orderOf x ∣ 2 := orderOf_dvd_of_pow_eq_one (by rw [pow_two]; exact h3)
   rcases (Nat.dvd_prime Nat.prime_two).1 hdvd with h4 | h4
   · exact orderOf_eq_one_iff.1 h4
@@ -475,7 +480,7 @@ theorem t9_prod_inj {N : T2N3 G} {u : G} {p : ℕ} (h : T6Ctx N u p) {x x' s s' 
       _ = (t * c⁻¹) * t := by group
       _ = (c * t) * t := by rw [hr2]
       _ = c * (t * t) := by group
-  have hodd_t : Odd (orderOf t) := t6_odd_of_pGroup h.prime h.p_ne_two hpg htR
+  have hodd_t : Odd (orderOf t) := odd_orderOf_of_isPGroup h.prime h.p_ne_two hpg htR
   obtain ⟨k, hk⟩ := hodd_t
   have htt : (t * t) ^ (k + 1) = t := by
     have e : (t * t) ^ (k + 1) = t ^ (2 * k + 1) * t := by
@@ -491,7 +496,7 @@ theorem t9_prod_inj {N : T2N3 G} {u : G} {p : ℕ} (h : T6Ctx N u p) {x x' s s' 
     calc c * c = c * c⁻¹ := by rw [← h5]
       _ = 1 := by group
   have hc1 : c = 1 := by
-    have hodd := t6_odd_of_pGroup h.prime h.p_ne_two (RA_pGroup h) hcA
+    have hodd := odd_orderOf_of_isPGroup h.prime h.p_ne_two (RA_pGroup h) hcA
     have hdvd : orderOf c ∣ 2 := orderOf_dvd_of_pow_eq_one (by rw [pow_two]; exact hcc)
     rcases (Nat.dvd_prime Nat.prime_two).1 hdvd with h4 | h4
     · exact orderOf_eq_one_iff.1 h4
@@ -575,7 +580,7 @@ theorem t9_mem_conj_sup {N : T2N3 G} {u : G} {p : ℕ} (h : T6Ctx N u p) (g : G)
     ∃ x₁ ∈ BNPair.conjBy g (if a then N.X₁' else N.X₁), ∃ x₂ ∈ BNPair.conjBy g (if b then N.X₂' else N.X₂),
       x = x₁ * x₂ := by
   rw [t9_mem_conjBy] at hx
-  obtain ⟨a₁, ha₁, b₁, hb₁, hab⟩ := (mem_sup_iff_of_comm (fun x hx y hy =>
+  obtain ⟨a₁, ha₁, b₁, hb₁, hab⟩ := (mem_sup_iff_of_comm' (fun x hx y hy =>
     h.sec5.loc.K_comm x (t9_A_le h a hx) y (t9_B_le h b hy)) _).1 hx
   refine ⟨g⁻¹ * a₁ * g, ?_, g⁻¹ * b₁ * g, ?_, ?_⟩
   · rw [t9_mem_conjBy]

@@ -1,6 +1,10 @@
 module
 
 public import CFSG.ClassicalInvolution.AschTight.Sec7L98J
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.FieldTheory.Normal.Defs_2
 
 public section
 
@@ -17,53 +21,9 @@ section Elementary
 
 variable {G : Type} [Group G]
 
-theorem late_natCard_conjSubE (n : G) (A : Subgroup G) :
-    Nat.card ↥(conjSub n A) = Nat.card ↥A :=
-  Subgroup.card_map_of_injective (MulAut.conj n).injective
-
-theorem late_conjSub_infE (n : G) (A B : Subgroup G) :
-    conjSub n (A ⊓ B) = conjSub n A ⊓ conjSub n B :=
-  Subgroup.map_inf_eq A B (MulAut.conj n).toMonoidHom (MulAut.conj n).injective
-
-theorem late_conjSub_supE (n : G) (A B : Subgroup G) :
-    conjSub n (A ⊔ B) = conjSub n A ⊔ conjSub n B :=
-  Subgroup.map_sup _ _ _
-
-theorem late_mem_normalizer_infE {A B : Subgroup G} {n : G}
-    (hA : n ∈ Subgroup.normalizer (A : Set G)) (hB : n ∈ Subgroup.normalizer (B : Set G)) :
-    n ∈ Subgroup.normalizer ((A ⊓ B : Subgroup G) : Set G) := by
-  rw [mem_normalizer_iff_conjSub_eq] at hA hB ⊢
-  rw [late_conjSub_infE, hA, hB]
-
-theorem late_mem_normalizer_supE {A B : Subgroup G} {n : G}
-    (hA : n ∈ Subgroup.normalizer (A : Set G)) (hB : n ∈ Subgroup.normalizer (B : Set G)) :
-    n ∈ Subgroup.normalizer ((A ⊔ B : Subgroup G) : Set G) := by
-  rw [mem_normalizer_iff_conjSub_eq] at hA hB ⊢
-  rw [late_conjSub_supE, hA, hB]
-
 theorem late_conjSub_eq_of_leE {A B : Subgroup G} [Finite G] {n : G} (h : conjSub n A ≤ B)
     (hc : Nat.card ↥B ≤ Nat.card ↥A) : conjSub n A = B :=
-  Subgroup.eq_of_le_of_card_ge h (by rw [late_natCard_conjSubE]; exact hc)
-
-theorem late_le_normalizer_of_comm_leE {A K : Subgroup G} (h : ⁅A, K⁆ ≤ K) :
-    A ≤ Subgroup.normalizer (K : Set G) := by
-  intro v hv
-  rw [Subgroup.mem_normalizer_iff]
-  intro k
-  have e : ∀ a k : G, a * k * a⁻¹ = ⁅a, k⁆ * k := fun a k => by
-    rw [commutatorElement_def]; group
-  constructor
-  · intro hk
-    rw [e]
-    exact K.mul_mem (h (Subgroup.commutator_mem_commutator hv hk)) hk
-  · intro hk
-    have h1 : v⁻¹ * (v * k * v⁻¹) * v = k := by group
-    have h2 := e v⁻¹ (v * k * v⁻¹)
-    rw [inv_inv] at h2
-    have h3 : ⁅v⁻¹, v * k * v⁻¹⁆ ∈ K := h (Subgroup.commutator_mem_commutator (A.inv_mem hv) hk)
-    rw [h1] at h2
-    rw [h2]
-    exact K.mul_mem h3 hk
+  Subgroup.eq_of_le_of_card_ge h (by rw [NDB.NDBG.card_conjSub]; exact hc)
 
 end Elementary
 
@@ -183,7 +143,7 @@ theorem Std20F.late_conj_iff (d : Std20F K K' J S R R' W V z t) {g : G}
 theorem Std20F.late_cent_le_normalizer_sup (d : Std20F K K' J S R R' W V z t) :
     Subgroup.centralizer ({z} : Set G) ≤ Subgroup.normalizer ((K ⊔ K' : Subgroup G) : Set G) := by
   intro g hg
-  rw [mem_normalizer_iff_conjSub_eq, late_conjSub_supE]
+  rw [mem_normalizer_iff_conjSub_eq, Sec7.conjSub_sup_eq]
   rcases d.late_conj_K hg with h | h
   · rw [h, (d.late_conj_iff hg).mp h]
   · rcases d.late_conj_K' hg with h' | h'
@@ -196,7 +156,7 @@ theorem Std20F.late_S_inf_sup (d : Std20F K K' J S R R' W V z t) :
     have := Sec7.isSylow2In_sup_of_sylow d.late_K'_le d.hR d.hR'
       (fun g hg => by
         rw [d.late_R_eq]
-        exact late_mem_normalizer_infE (d.late_K'_le (d.hR'.1 hg))
+        exact LocalAnalysis.WeakClosure81.seven_twelve_root_mem_normalizer_inf (d.late_K'_le (d.hR'.1 hg))
           (Subgroup.le_normalizer (d.hR'S hg)))
       (fun g hg => by
         rw [d.late_R_eq]
@@ -210,7 +170,7 @@ theorem Std20F.late_isSylow2In_RR' (d : Std20F K K' J S R R' W V z t) :
   Sec7.isSylow2In_sup_of_sylow d.late_K'_le d.hR d.hR'
     (fun g hg => by
       rw [d.late_R_eq]
-      exact late_mem_normalizer_infE (d.late_K'_le (d.hR'.1 hg))
+      exact LocalAnalysis.WeakClosure81.seven_twelve_root_mem_normalizer_inf (d.late_K'_le (d.hR'.1 hg))
         (Subgroup.le_normalizer (d.hR'S hg)))
     (fun g hg => by
       rw [d.late_R_eq]
@@ -279,7 +239,7 @@ theorem Std20F.late_isSylow2In_JW (d : Std20F K K' J S R R' W V z t)
     exact hV₀
   · exfalso
     have hN : V₀ ≤ Subgroup.normalizer (K : Set G) :=
-      late_le_normalizer_of_comm_leE (h.2.trans (oddCoreOf_le_self K))
+      late_le_normalizer_of_comm_le (h.2.trans (oddCoreOf_le_self K))
     exact d.viol.not_nbr ⟨d.late_mem_J, d.late_J_ne_K, V₀, h.1, hV₀.1.trans inf_le_left, hN⟩
 
 theorem Std20F.late_isSylow2In_P (d : Std20F K K' J S R R' W V z t)
@@ -293,11 +253,11 @@ theorem Std20F.late_isSylow2In_P (d : Std20F K K' J S R R' W V z t)
     have hgS := hVS hg
     have h1 : g ∈ Subgroup.normalizer (R : Set G) := by
       rw [d.late_R_eq]
-      exact late_mem_normalizer_infE (d.late_JW_le_N_K hJW hg) (Subgroup.le_normalizer hgS)
+      exact LocalAnalysis.WeakClosure81.seven_twelve_root_mem_normalizer_inf (d.late_JW_le_N_K hJW hg) (Subgroup.le_normalizer hgS)
     have h2 : g ∈ Subgroup.normalizer (R' : Set G) := by
       rw [d.late_R'_eq]
-      exact late_mem_normalizer_infE (d.late_JW_le_N_K' hJW hg) (Subgroup.le_normalizer hgS)
-    exact late_mem_normalizer_supE h1 h2
+      exact LocalAnalysis.WeakClosure81.seven_twelve_root_mem_normalizer_inf (d.late_JW_le_N_K' hJW hg) (Subgroup.le_normalizer hgS)
+    exact mem_normalizer_sup_of_mem h1 h2
   · rw [← d.late_S_inf_sup]
     exact le_inf (inf_le_left.trans hVS) inf_le_right
 
@@ -325,7 +285,7 @@ theorem Std20F.late_P_inv (d : Std20F K K' J S R R' W V z t)
     · rw [inf_comm]
       exact le_sup_right
   have hle : conjSub x (R ⊔ R' ⊔ (J ⊓ W)) ≤ R ⊔ R' ⊔ (J ⊓ W) := by
-    rw [late_conjSub_supE, late_conjSub_supE, hR, hR']
+    rw [Sec7.conjSub_sup_eq, Sec7.conjSub_sup_eq, hR, hR']
     refine sup_le le_sup_left ?_
     refine le_trans ?_ hWP
     calc conjSub x (J ⊓ W) ≤ conjSub x W := conjSub_mono inf_le_right

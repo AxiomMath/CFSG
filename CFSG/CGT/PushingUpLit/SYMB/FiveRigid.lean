@@ -3,6 +3,8 @@ module
 public import CFSG.CGT.PushingUpLit.SYMB.FiveStrict
 public import CFSG.CGT.PushingUpLit.SYMB.FiveMult
 public import CFSG.CGT.PushingUpLit.SYMB.FiveReduce
+import CFSG.Mathlib.GroupTheory.GroupAction.Basic
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
 
 public section
 
@@ -56,7 +58,7 @@ theorem symFiveRigid : SymFiveRigid := by
   classical
   obtain ⟨a, b, c, d, hab, hcd, hac, had, hbc, hbd, hT'⟩ := exists_points S
   have hY : imgG G φ (baum T) = Subgroup.zpowers (swap a b) ⊔ Subgroup.zpowers (swap c d) := by
-    rw [S.baum, hT', closure_pair_eq_sup]
+    rw [S.baum, hT', closure_pair_eq]
   have hp : Pts G T φ a b c d := ⟨hab, hcd, hac, had, hbc, hbd, hY⟩
   have hker : kerG G φ ≤ T := h.ker_le_T
   have hV : V1Iso S ⁅V, E⁆ := h.v1Iso
@@ -109,9 +111,9 @@ theorem symFiveRigid : SymFiveRigid := by
     exact ⟨conjOn B t htB x', hch ⟨x', hx', rfl⟩, rfl⟩
   have hGN : G ≤ Subgroup.normalizer (Smu : Set Γ) := by
     refine h.sup.trans (sup_le (fun e he => ?_) (fun t ht => ?_))
-    · exact B6.mem_normalizer_of_forall_mem (hEN e he) fun x hx => by
+    · exact r5e_mem_normalizer_of_conj (hEN e he) fun x hx => by
         simpa using hEN e⁻¹ (E.inv_mem he) x hx
-    · exact B6.mem_normalizer_of_forall_mem (hTN t ht) fun x hx => by
+    · exact r5e_mem_normalizer_of_conj (hTN t ht) fun x hx => by
         simpa using hTN t⁻¹ (T.inv_mem ht) x hx
   have hSB : Smu ≤ B := Subgroup.map_subtype_le _
   have hS0 : Smu ≠ ⊥ := by

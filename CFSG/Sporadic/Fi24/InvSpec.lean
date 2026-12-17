@@ -1,6 +1,9 @@
 module
 
 public import CFSG.Sporadic.Fi24.RRefSpec
+import CFSG.Mathlib.Data.Bool.Basic
+import CFSG.Init.Control.Id
+import CFSG.Shared.Init.Data.Nat.Bitwise.Basic
 
 public section
 
@@ -40,8 +43,6 @@ theorem forIn_id_eq {α β : Type} (l : List α) (init : β) {f : α → β → 
   | nil => rfl
   | cons x l ih => rw [List.forIn_cons, h]; exact ih _
 
-theorem id_bind {α β : Type} (x : Id α) (k : α → Id β) : (x >>= k) = k x := rfl
-
 theorem invW_eq (d : ℕ) (M : Array W) :
     invW d M = ((List.range' 0 d).foldl (invCol d) (M, idW d)).2 := by
   unfold invW
@@ -52,7 +53,7 @@ theorem invW_eq (d : ℕ) (M : Array W) :
   intro c s
   unfold invCol invPiv
   rw [forIn_id_eq _ _ (fun i p => if p == d && s.1[i]!.nz (c >>> 6) (1 <<< (c &&& 63).toUInt64) then i else p)]
-  · simp only [id_bind]
+  · simp only [CFSG.idBind]
     generalize List.foldl _ d (List.range' c (d - c)) = p
     by_cases hp : p < d
     · rw [ite_eq_left hp, ite_eq_left hp]
@@ -86,23 +87,23 @@ theorem testBit_bitOf_pow (c : ℕ) : ((1 : UInt64) <<< (c &&& 63).toUInt64).toN
 
 theorem and_bit_ne (y : UInt64) (c : ℕ) :
     (y &&& (1 : UInt64) <<< (c &&& 63).toUInt64 != 0) = y.toNat.testBit (c % 64) := by
-  rw [CFSG.Sporadic.Fi23.Native.uint64_ne_zero, UInt64.toNat_and, testBit_bitOf_pow,
+  rw [KS.Fi22LH.bne_toNat, UInt64.toNat_and, testBit_bitOf_pow,
     Nat.and_two_pow]
   cases y.toNat.testBit (c % 64) <;> simp
 
 theorem limbP_bit (x : W) (c : ℕ) :
     (x.limbP (c >>> 6) &&& (1 : UInt64) <<< (c &&& 63).toUInt64 != 0) = x.bitP c := by
-  rw [and_bit_ne, W.bitP_eq, CFSG.Sporadic.Fi23.Native.shiftRight_six]
+  rw [and_bit_ne, W.bitP_eq, KC.FzUT.shr6]
 
 theorem limbM_bit (x : W) (c : ℕ) :
     (x.limbM (c >>> 6) &&& (1 : UInt64) <<< (c &&& 63).toUInt64 != 0) = x.bitM c := by
-  rw [and_bit_ne, W.bitM_eq, CFSG.Sporadic.Fi23.Native.shiftRight_six]
+  rw [and_bit_ne, W.bitM_eq, KC.FzUT.shr6]
 
 theorem nz_bit (x : W) (c : ℕ) :
     x.nz (c >>> 6) ((1 : UInt64) <<< (c &&& 63).toUInt64) = (x.bitP c || x.bitM c) := by
   unfold W.nz
   rw [and_bit_ne, UInt64.toNat_or, Nat.testBit_or, W.bitP_eq, W.bitM_eq,
-    CFSG.Sporadic.Fi23.Native.shiftRight_six]
+    KC.FzUT.shr6]
 
 theorem val_eq_one_of_bitP {x : W} (hx : x.wf = true) {c : ℕ} (h : x.bitP c = true) :
     x.val c = 1 := by

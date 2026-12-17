@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HNRecog.Section3.Shapes
 import CFSG.ThirdParty.QiuzhenCFSG.Theory.AutAlternating
+import CFSG.Mathlib.Algebra.Group.End
 
 public section
 
@@ -10,12 +11,6 @@ namespace CFSG.EvenSporadicStandard.HNRecog.Section3
 open CFSG.EvenSporadicStandard.HNRecog
 
 open scoped Pointwise
-
-private lemma mulAut_congr_apply' {G H : Type*} [Group G] [Group H] (ϕ : G ≃* H)
-    (f : MulAut G) (h : H) : (MulAut.congr ϕ f) h = ϕ (f (ϕ.symm h)) := rfl
-
-private lemma mulAut_congr_symm_apply' {G H : Type*} [Group G] [Group H] (ϕ : G ≃* H)
-    (f : MulAut H) (g : G) : ((MulAut.congr ϕ).symm f) g = ϕ.symm (f (ϕ g)) := rfl
 
 theorem inner_or_nonempty_mulEquiv_sym_eight {H : Type} [Group H] (K : Subgroup H)
     (φ : alternatingGroup (Fin 8) ≃* ↥K) (c : H) (hc2 : c * c = 1) (_hcK : c ∉ K)
@@ -66,7 +61,7 @@ theorem inner_or_nonempty_mulEquiv_sym_eight {H : Type} [Group H] (K : Subgroup 
         ((g x y : ↥K) : H) = x.1 * y.1 * x.1⁻¹ := by
       intro x y
       have hgx : g x = MulAut.congr e (MulAut.conjNormal x) := rfl
-      rw [hgx, mulAut_congr_apply']
+      rw [hgx, Co2Std.Exclusion.mulAut_congr_apply]
       change (((MulAut.conjNormal x) (e.symm y) : L) : H) = x.1 * y.1 * x.1⁻¹
       rw [congrArg (fun t : L => (t : H)) (MulAut.conjNormal_apply x (e.symm y))]
       rfl
@@ -77,7 +72,7 @@ theorem inner_or_nonempty_mulEquiv_sym_eight {H : Type} [Group H] (K : Subgroup 
       apply MulEquiv.ext
       intro a
       have hθ : θ x = (MulAut.congr φ).symm (g x) := rfl
-      rw [hθ, mulAut_congr_symm_apply']
+      rw [hθ, mfc_mulAut_congr_symm]
       set z : alternatingGroup (Fin 8) := φ.symm (⟨x.1, hxK⟩ : ↥K) with hz_def
       have hgxa : (g x) (φ a) = φ (z * a * z⁻¹) := by
         apply Subtype.ext
@@ -213,7 +208,7 @@ theorem inner_or_nonempty_mulEquiv_sym_eight {H : Type} [Group H] (K : Subgroup 
       have hL : (((MulAut.congr φ)
             (MulAut.conjNormal (H := alternatingGroup (Fin 8)) (σc : Sym 8))) yy : H)
           = (φ σc : H) * y * (φ σc : H)⁻¹ := by
-        rw [mulAut_congr_apply']
+        rw [Co2Std.Exclusion.mulAut_congr_apply]
         have hconjA : MulAut.conjNormal (H := alternatingGroup (Fin 8)) (σc : Sym 8)
               (φ.symm yy) = σc * (φ.symm yy) * σc⁻¹ :=
           Subtype.ext (MulAut.conjNormal_apply (σc : Sym 8) (φ.symm yy))

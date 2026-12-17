@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.SeitzReduction.HypothesisOneClassCascade
 public import CFSG.LocalAnalysis.SeitzReduction.HypothesisOneClassD4Torus
 public import CFSG.LieType.Chevalley.LargeReeAmbientPositiveCentralizer
+import CFSG.Mathlib.Algebra.CharP.Invertible
+import CFSG.Shared.Mathlib.RingTheory.SimpleRing.Principal
 
 public section
 
@@ -35,11 +37,6 @@ theorem f4DescFrameOK_sound {J : List (Fin Tag.F4.rank)} {F : List ℕ}
   exact ⟨h1, fun j hj => by rw [← cascPairL_eq]; exact h2 j hj⟩
 
 variable {K : Type} [Field K]
-
-theorem f4Desc_eq_one_of_mul_self [CharP K 2] {ε : K} (h : ε * ε = 1) : ε = 1 := by
-  have h2 : (2 : K) = 0 := CharTwo.two_eq_zero
-  have h' : (ε + 1) * (ε + 1) = 0 := by linear_combination h + (ε + 1) * h2
-  rw [eq_neg_of_add_eq_zero_left (mul_self_eq_zero.1 h'), CharTwo.neg_eq]
 
 section Basic
 
@@ -82,11 +79,6 @@ theorem f4DescProd_commute {g : ModGL .F4 K} (F : List ℕ)
     have hp := h p List.mem_cons_self
     simp only [f4DescProd, List.map_cons, List.prod_cons] at ih' ⊢
     rw [← mul_assoc, hp, mul_assoc, ih', mul_assoc]
-
-theorem f4Desc_single_mem_parabolicPosRoots {τ : Tag} {J : Set (Fin τ.rank)} {i : Fin τ.rank}
-    (hi : i ∈ J) : (Pi.single i 1 : Fin τ.rank → ℤ) ∈ parabolicPosRoots τ J :=
-  ⟨⟨isRoot_single τ i, fun l hl => Pi.single_eq_of_ne (by rintro rfl; exact hl hi) 1⟩,
-    isRoot_single τ i, by rw [height_single]; exact one_pos⟩
 
 theorem f4Desc_iform_single_long {i : Fin Tag.F4.rank} (hlong : i ∈ classKillLongSimple .F4) :
     iform (Pi.single i 1 : Fin Tag.F4.rank → ℤ) (Pi.single i 1) = 4 := by
@@ -241,7 +233,7 @@ theorem f4Desc_frameStep [Finite K] [CharP K 2] (J : List (Fin Tag.F4.rank)) (F 
   obtain ⟨ω, hω, γ, hγ, hdom, hlen, ε, hε, z, hz, he₃⟩ :=
     f4Desc_exists_prod_weylElt_conj_eq_dominant {j | j ∈ J}
       (f4Desc_single_mem_parabolicPosRoots (J := {j | j ∈ J}) hi) c hu''
-  rw [f4Desc_eq_one_of_mul_self hε, one_mul] at he₃
+  rw [RankThree.PartTwo.Census.eq_one_of_mul_self_eq_one hε, one_mul] at he₃
   rw [f4Desc_iform_single_long hlong] at hlen
   set P := (ω.map fun j => weylElt .F4 K j 1).prod with hP
   obtain ⟨h, hhC, hh1, hhfix⟩ := f4Desc_exists_torus_conj (K := K) hγ.2.1 hc

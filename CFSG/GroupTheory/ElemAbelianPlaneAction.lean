@@ -2,6 +2,8 @@ module
 
 public import CFSG.Open.LocalVocabulary
 import CFSG.GroupTheory.PGroupFixedPointCongruence
+import CFSG.Mathlib.Algebra.Ring.Parity
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -20,11 +22,6 @@ theorem sum_apply_end {ι : Type*} (s : Finset ι) (f : ι → AddMonoid.End V) 
       map_zero' := rfl
       map_add' := fun _ _ => rfl }
   exact map_sum ev f s
-
-theorem odd_nsmul_eq_self (h2 : ∀ v : V, v + v = 0) {n : ℕ} (hn : Odd n) (v : V) :
-    n • v = v := by
-  obtain ⟨k, rfl⟩ := hn
-  rw [two_mul, add_nsmul, add_nsmul, h2, zero_add, one_nsmul]
 
 theorem pow_apply_of_apply_eq {x : AddMonoid.End V} {v : V} (hv : x v = v) (n : ℕ) :
     (x ^ n) v = v := by
@@ -48,7 +45,7 @@ theorem geomSum_apply_of_apply_eq (h2 : ∀ v : V, v + v = 0) (hp : Odd p) {x : 
     {v : V} (hv : x v = v) : (∑ i ∈ range p, x ^ i) v = v := by
   rw [sum_apply_end]
   simp only [pow_apply_of_apply_eq hv, sum_const, card_range]
-  exact odd_nsmul_eq_self h2 hp v
+  exact nsmul_odd_eq h2 hp v
 
 theorem geomSum_mul_apply_of_apply_eq {h y : AddMonoid.End V} (hc : Commute h y) {v : V}
     (hv : h v = v) : (∑ i ∈ range p, (h * y) ^ i) v = (∑ i ∈ range p, y ^ i) v := by
@@ -170,11 +167,6 @@ open Subgroup CFSG.Open
 
 variable {A : Type*} [Group A] {E : Subgroup A} {p : ℕ}
 
-theorem conj_mem_centralizer_singleton_iff (c x g : A) :
-    c * x * c⁻¹ ∈ centralizer {c * g * c⁻¹} ↔ x ∈ centralizer {g} := by
-  rw [mem_centralizer_singleton_iff, mem_centralizer_singleton_iff]
-  exact Commute.conj_iff c
-
 theorem mem_fixedBy_normalizer_iff (g : normalizer (E : Set A)) (x : E) :
     x ∈ MulAction.fixedBy E g ↔ (x : A) ∈ centralizer {(g : A)} := by
   rw [MulAction.mem_fixedBy, mem_centralizer_singleton_iff, Subtype.ext_iff]
@@ -230,7 +222,7 @@ theorem card_eq_card_inf_centralizer_pow (hE : IsElemAbelian 2 E) (hp : p.Prime)
   change x ∈ E ⊓ centralizer {b} ↔
     w ^ (i : ℕ) * x * (w ^ (i : ℕ))⁻¹ ∈ E ⊓ centralizer {b * z ^ (i : ℕ)}
   rw [Subgroup.mem_inf, Subgroup.mem_inf, ← pow_mul_mul_inv_pow hwb hwz,
-    conj_mem_centralizer_singleton_iff, ← mem_normalizer_iff.mp hwi x]
+    CFSG.conj_mem_centralizer_singleton_iff, ← mem_normalizer_iff.mp hwi x]
 
 theorem card_inf_centralizer_modEq_one [Finite A] (hp : p.Prime) {b z : A}
     (hz : z ∈ normalizer (E : Set A)) (hbz : Commute b z) (hzp : z ^ p = 1)
@@ -245,7 +237,7 @@ theorem card_inf_centralizer_modEq_one [Finite A] (hp : p.Prime) {b z : A}
   · rw [zpowers_le, mem_normalizer_iff]
     intro x
     have hC : z * x * z⁻¹ ∈ centralizer {b} ↔ x ∈ centralizer {b} := by
-      simpa only [hzb] using conj_mem_centralizer_singleton_iff z x b
+      simpa only [hzb] using CFSG.conj_mem_centralizer_singleton_iff z x b
     rw [Subgroup.mem_inf, Subgroup.mem_inf, ← mem_normalizer_iff.mp hz x, hC]
   · rw [eq_bot_iff, ← hfix]
     exact fun x hx => ⟨hx.1.1, centralizer_le (Set.singleton_subset_iff.mpr (mem_zpowers z)) hx.2⟩
@@ -278,14 +270,5 @@ theorem two_pow_le_card_of_fpf [Finite A] (hp : p.Prime) (hp2 : p ≠ 2) (hE : I
     (card_inf_centralizer_modEq_one hp hz hbz hzp hfix) hne
 
 end Subgroup
-
-theorem orderOf_two_zmod_three : orderOf (2 : ZMod 3) = 2 :=
-  (orderOf_eq_iff two_pos).mpr ⟨by decide, by decide⟩
-
-theorem orderOf_two_zmod_five : orderOf (2 : ZMod 5) = 4 :=
-  (orderOf_eq_iff (by norm_num)).mpr ⟨by decide, by decide⟩
-
-theorem orderOf_two_zmod_seven : orderOf (2 : ZMod 7) = 3 :=
-  (orderOf_eq_iff (by norm_num)).mpr ⟨by decide, by decide⟩
 
 end CFSG.GroupTheory.PlaneAction

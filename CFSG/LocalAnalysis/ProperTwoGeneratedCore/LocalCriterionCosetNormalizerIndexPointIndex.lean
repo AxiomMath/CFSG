@@ -17,11 +17,6 @@ universe u
 
 variable {G : Type u} [Group G]
 
-theorem original_coset_degree_eq_index (H : Subgroup G) :
-    Nat.card (pointRightCosetSpace H) = H.index := by
-  rw [Subgroup.index_eq_card]
-  exact Nat.card_congr (QuotientGroup.quotientRightRelEquivQuotientLeftRel H)
-
 theorem original_coset_degree_odd [Finite G] {H : Subgroup G} {z : G}
     (h : InvolutionPointLocalEmbedding H z) : Odd (Nat.card (pointRightCosetSpace H)) := by
   rw [original_coset_degree_eq_index]

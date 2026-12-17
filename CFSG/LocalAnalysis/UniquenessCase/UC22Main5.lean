@@ -28,12 +28,8 @@ public import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.ONanCharPGenAt
 public import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.ONanP1ThreeLieDefs
 public import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.ONanParabAutIrrHom
 public import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.ONanParabAutIrrXGen
-public import CFSG.LocalAnalysis.AGLEmbedding.MSideAtFusion
-public import CFSG.LocalAnalysis.AGLEmbedding.MSideAtInner
 public import CFSG.LocalAnalysis.AGLEmbedding.OneLieMSideDefsAux
 public import CFSG.LocalAnalysis.AGLEmbedding.OneSmallGEVCoreL34
-public import CFSG.LocalAnalysis.AGLEmbedding.OneSmallGEVIbL34Cover
-public import CFSG.LocalAnalysis.AGLEmbedding.OneSmallGEVIbL34Esc
 public import CFSG.LocalAnalysis.AGLEmbedding.OneSmallGEVIbThreeMain
 public import CFSG.LocalAnalysis.AGLEmbedding.OneSmallGEVIbThreePerf
 public import CFSG.LocalAnalysis.AGLEmbedding.OneSmallGEVL34FF
@@ -41,8 +37,6 @@ public import CFSG.LocalAnalysis.AGLEmbedding.ReeF4CompPerfect
 public import CFSG.LocalAnalysis.AGLEmbedding.Sp48Closed
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.L2MSide
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.L34BetaHPara
-public import CFSG.LocalAnalysis.AGLEmbeddingD2.McLaughlin.OrdinaryProofs.CommutatorFixed
-public import CFSG.LocalAnalysis.AGLEmbeddingD2.McLaughlin.OrdinaryProofs.FixedPointsTwo
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.McLaughlin.PairSepAssembly
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.McLaughlin.TightPairAndPureRank.TRAssemble
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.McLaughlin.TightPairAndPureRank.TightSep
@@ -74,17 +68,13 @@ public import CFSG.LocalAnalysis.RankThreeTheoremC.D1CaseTwo3ThreeA6Sylow
 public import CFSG.LocalAnalysis.RankThreeTheoremC.D1KlingenIdent
 public import CFSG.LocalAnalysis.RankThreeTheoremC.D2KFactLeavesCoreF
 public import CFSG.LocalAnalysis.RankThreeTheoremC.D2L34Msd3AutImage
-public import CFSG.LocalAnalysis.RankThreeTheoremC.D2L34Msd3Cover
 public import CFSG.LocalAnalysis.RankThreeTheoremC.D2L34Msd3Impure
 public import CFSG.LocalAnalysis.RankThreeTheoremC.D2L34Msd3InvTwo
-public import CFSG.LocalAnalysis.RankThreeTheoremC.D2L34Msd3Kmax
 public import CFSG.LocalAnalysis.RankThreeTheoremC.D2L34Msd3Leaves14
 public import CFSG.LocalAnalysis.RankThreeTheoremC.D2L34Msd3Leaves17
 public import CFSG.LocalAnalysis.RankThreeTheoremC.D2L34Msd3NoncycFactor
-public import CFSG.LocalAnalysis.RankThreeTheoremC.D2L34Msd3TwoEscA
 public import CFSG.LocalAnalysis.RankThreeTheoremC.D2L34Msd3TwoEscB
 public import CFSG.LocalAnalysis.RankThreeTheoremC.D2L34Msd3TwoLocalI811
-public import CFSG.LocalAnalysis.RankThreeTheoremC.D2L34Port3CoreFree
 public import CFSG.LocalAnalysis.RankThreeTheoremC.D2SporDatum3
 public import CFSG.LocalAnalysis.RankThreeTheoremC.GL83Generic4_1P3A6Residues
 public import CFSG.LocalAnalysis.RankThreeTheoremC.GL83Generic4_1P3L28PartsS
@@ -122,8 +112,6 @@ public import CFSG.RankThree.SteinbergR3EOrthogonalCoprimeCyclic
 public import CFSG.Yardstones.M9cbf837c48cf.Definitions
 public import CFSG.Yardstones.Me2c15c2c995a.Definitions
 public import Certificates.Kernel.J4Count.FixCE
-public import Certificates.Kernel.J4Count.FixCPairBase1
-public import Certificates.Kernel.J4Count.KFactsBase
 
 public section
 

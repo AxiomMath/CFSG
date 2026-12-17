@@ -81,7 +81,7 @@ theorem k146FFSz_holds : K146FFSz := by
   have hρ : Function.Injective ρ :=
     (CFSG.RankThree.FFModules.autRep_injective (E := W)).comp Y.subtype_injective
   have hcomp : IsComponentOf (L.subgroupOf Y) ⊤ :=
-    CFSG.Quasithin.RonanF615.isComponentOf_subgroupOf hL
+    ASVolI.burnside_isComponentOf_subgroupOf hL
   have hSz' : IsSz ↥(L.subgroupOf Y) n :=
     LieModel.of_mulEquiv (Subgroup.subgroupOfEquivOfLe hL.1).symm hSz
   have hAcal : A.subgroupOf Y ∈ CFSG.LocalAnalysis.UniquenessCase.UC22.Ext.calP ρ :=
@@ -103,13 +103,13 @@ theorem k146FFU54_holds :
   have hρ : Function.Injective ρ :=
     (CFSG.RankThree.FFModules.autRep_injective (E := W)).comp Y.subtype_injective
   have hcomp : IsComponentOf (L.subgroupOf Y) ⊤ :=
-    CFSG.Quasithin.RonanF615.isComponentOf_subgroupOf hL
+    ASVolI.burnside_isComponentOf_subgroupOf hL
   have hU' : LieModel ↥(L.subgroupOf Y) .PSU 5 2 2 :=
     LieModel.of_mulEquiv (Subgroup.subgroupOfEquivOfLe hL.1).symm hU
   have hAcal : A.subgroupOf Y ∈ CFSG.LocalAnalysis.UniquenessCase.UC22.Ext.calP ρ :=
     mem_calP_subgroupOf hA
   have hXq : CFSG.IsQuasisimple ↥(L.subgroupOf Y) :=
-    CFSG.LocalAnalysis.UniquenessCase.UC22.K148.ExcAux.isQuasisimple_of_isComponentOf hcomp
+    GLTheoremB.Prop95I1921.isQuasisimple_of_comp hcomp
   have hcomm := CFSG.LocalAnalysis.UniquenessCase.UC22.K148.commute_calP_of_noSectionOffender
     (ρ := ρ) hρ hcomp
     (fun V _ _ Lb Eb hV hirr hq hE0 hEe hEq hEN ⟨ψ, hψ⟩ =>

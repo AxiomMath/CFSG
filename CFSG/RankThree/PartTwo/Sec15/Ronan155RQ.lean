@@ -89,7 +89,7 @@ theorem exists_p_of_ctx155 {A : Subgroup G} {c : G} {L : Subgroup G} (h : Sec14S
     refine Proof155w2.le_normalizer_of_isPGroup_of_le_normalizer h h152 h153 hC.mem_k
       (isPerfect_of_mem_scriptY4 hX4) (ne_bot_of_mem_scriptY4 hX4) hC.le_k
       (hQ2.to_le inf_le_left) inf_le_right ?_
-    exact Late.le_normalizer_inf hXQ
+    exact LocalAnalysis.SteinbergBV.ConstantRank.le_normalizer_inf hXQ
       ((hC.le_k.trans (Subgroup.le_normalizer.trans (normalizer_le_n155w h153 hC.mem_k))).trans
         Subgroup.le_normalizer)
   have hRQN : Q ⊓ n155 A K ≤ R :=
@@ -101,11 +101,11 @@ theorem exists_p_of_ctx155 {A : Subgroup G} {c : G} {L : Subgroup G} (h : Sec14S
   have hQR : Q ≤ R := by
     have hQ𝓠' : Q ∈ scriptQ A (lB A) := hQ𝓠
     have hAQ : A ≤ Subgroup.normalizer (Q : Set G) :=
-      (le_normalizer_sup hP.prop.1.1.1.2.2 hJ0.1.1.2).trans
+      (Quasithin.H13.Ch4.CentK.le_normalizer_sup_centKU5 hP.prop.1.1.1.2.2 hJ0.1.1.2).trans
         (CFSG.LieType.BorelTits.normalizer_le_normalizer_pCoreOf 2 _)
     have hNQ𝓠 : Q ⊓ Subgroup.normalizer (R : Set G) ∈ scriptQ A (lB A) :=
       mem_scriptQ_of_le hQ𝓠' inf_le_left
-        (Late.le_normalizer_inf hAQ (hAR.trans (Sec6.normalizer_le_normalizer_normalizer R)))
+        (LocalAnalysis.SteinbergBV.ConstantRank.le_normalizer_inf hAQ (hAR.trans (normalizer_le_normalizer_normalizer R)))
     have hNQN : Q ⊓ Subgroup.normalizer (R : Set G) ≤ n155 A K :=
       (le_delta hNQ𝓠 inf_le_right).trans (hclaim R hR1 le_rfl hRchar)
     exact le_of_inf_normalizer_le155 hR2 hQ2 hRQn ((le_inf inf_le_left hNQN).trans hRQN)

@@ -3,6 +3,8 @@ module
 public import CFSG.GH74.Generic.S3.LyDiagE
 public import CFSG.GH74.Generic.S3.LyVertCore
 public import CFSG.GH74.Generic.S3.LyVertFusion
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.GroupTheory.IsSubnormal
 
 public section
 
@@ -66,7 +68,7 @@ theorem lyVertTrivial_of_sl2 (hSL2 : LyVertB2SL2) : LyVertTrivial := by
   have hgen : Gen4 (barQ Y) := (gen4Cen_barQ hset.gen4 hnd.y_inv).gen4
   have hΔq : CFSG.IsQuasisimple ↥(S45.barSub y Iv) := hnd.barSub_isQuasisimple
   have hΔs : ((S45.barSub y Iv).subgroupOf (centralizer ({s} : Set (barQ Y)))).IsSubnormal :=
-    CFSG.ComponentClassification.Components.mathlib_subnormal_of_chain
+    Open.IsSubnormal.mathlib
       (isPCompIn_two_iff.mp hnd.isPCompIn_barSub).2.1 Subgroup.IsSubnormal.top
   have hΔC : S45.barSub y Iv ≤ centralizer ({s} : Set (barQ Y)) := hnd.isPCompIn_barSub.1
   by_cases hcentr : ∀ l ∈ L, l * s = s * l
@@ -74,12 +76,12 @@ theorem lyVertTrivial_of_sl2 (hSL2 : LyVertB2SL2) : LyVertTrivial := by
     have hLC : L ≤ centralizer ({s} : Set (barQ Y)) := fun l hl =>
       mem_centralizer_singleton_iff.2 (hcentr l hl)
     have hsubL : ((S45.barSub y Iv).subgroupOf L).IsSubnormal :=
-      CFSG.GH74.GLS.TwoThin.isSubnormal_inf_subgroupOf hΔs hLC
-    rcases quasisimple_subnormal_subgroups hL.1 hsubL with htop | hcen
+      isSubnormal_inf_subgroupOf hΔs hLC
+    rcases Monster.B.CTIB.subnormal_eq_top_or_le_center hL.1 hsubL with htop | hcen
     · rw [Subgroup.subgroupOf_eq_top] at htop
       exact le_antisymm hle htop
     · exfalso
-      obtain ⟨a, b, hab⟩ := S45.exists_noncomm_of_isQuasisimple hΔq
+      obtain ⟨a, b, hab⟩ := HardMathSupport.Solomon.Coordinator.ChevQ.E6Three.shiftQs_exists_noncomm hΔq
       apply hab
       have ha : (⟨a.1, hle a.2⟩ : ↥L) ∈ center ↥L := hcen (show _ ∈ (S45.barSub y Iv).subgroupOf L from a.2)
       have := Subgroup.mem_center_iff.1 ha ⟨b.1, hle b.2⟩
@@ -115,7 +117,7 @@ theorem lyVertTrivial_of_sl2 (hSL2 : LyVertB2SL2) : LyVertTrivial := by
       rwa [inv_inv] at this
     have hout : autOf e hsN ∉ (glConjHom (F := F₁)).range := by
       intro hrange
-      obtain ⟨a, b, hab⟩ := S45.exists_noncomm_of_isQuasisimple hΔq
+      obtain ⟨a, b, hab⟩ := HardMathSupport.Solomon.Coordinator.ChevQ.E6Three.shiftQs_exists_noncomm hΔq
       have hfix : ∀ c : ↥(S45.barSub y Iv),
           autOf e hsN (e ⟨c.1, hle c.2⟩) = e ⟨c.1, hle c.2⟩ := by
         intro c
@@ -162,7 +164,7 @@ theorem lyVertTrivial_of_sl2 (hSL2 : LyVertB2SL2) : LyVertTrivial := by
       exact h1.symm
     obtain ⟨ℓ'', hℓ''⟩ := QuotientGroup.mk_surjective (ℓ' : barQ Y)
     let xY : Y := ⟨x, hxY⟩
-    let yY : Y := ⟨y, NbrData.y_mem_centralizer_y y⟩
+    let yY : Y := ⟨y, mem_centralizer_self y⟩
     have hxY2 : xY * xY = 1 := Subtype.ext hnd.x_sq
     have hyY2 : yY * yY = 1 := Subtype.ext hnd.y_sq
     have hv2 : (yY * xY) * (yY * xY) = 1 := by

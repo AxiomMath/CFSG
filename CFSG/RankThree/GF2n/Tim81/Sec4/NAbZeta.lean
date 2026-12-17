@@ -117,7 +117,7 @@ theorem mem_W0_of_mem_conj_inf_xOf_of_commutator_mem
   obtain ⟨y, hyH, hPy, -, hHy⟩ := h.exists_mem_conj_eq_of_eq_sup hPH hH
   have hHinv : H = Pc M V ⊔ conjSubgroup y⁻¹ (Pc M V) := by
     have h := congrArg (conjSubgroup y⁻¹) hHy
-    rw [conjSubgroup_eq_self_iff.mpr (Subgroup.le_normalizer (H.inv_mem hyH)),
+    rw [LargeExtraspecial.S9.TIX.conjSubgroup_eq_self_iff.mpr (Subgroup.le_normalizer (H.inv_mem hyH)),
       conjSubgroup_sup_eq_sup, conjSubgroup_conjSubgroup, inv_mul_cancel, conjSubgroup_one] at h
     exact h.trans (sup_comm _ _)
   have hv'P : y⁻¹ * v * y ∈ Pc M V := by

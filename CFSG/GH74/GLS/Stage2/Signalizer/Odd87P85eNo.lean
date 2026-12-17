@@ -4,6 +4,8 @@ public import CFSG.GH74.GLS.Stage2.Signalizer.Odd87P85eBar
 public import CFSG.GH74.GLS.Stage2.Signalizer.Odd87P85eCfgMap
 public import CFSG.GH74.GLS.Stage2.Signalizer.Odd87P85eAltCon
 public import CFSG.GH74.GLS.Stage2.Final.M12Odd
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.GH74.GLS.Stage2.Local.Bar
 
 public section
 
@@ -134,13 +136,6 @@ end M12
 section Sporadic
 
 variable {G : Type} [Group G] [Finite G] {z : G}
-
-theorem toBar_inj_on_pgroup {Q : Subgroup ↥(Cen z)} (hQ : IsPGroup 2 Q) {x y : ↥(Cen z)} (hx : x ∈ Q)
-    (hy : y ∈ Q) (h : toBar z x = toBar z y) : x = y := by
-  have hker : x⁻¹ * y ∈ (toBar z).ker := by
-    rw [MonoidHom.mem_ker, map_mul, map_inv, h, inv_mul_cancel]
-  have := eq_one_of_pgroup_of_odd hQ (odd_card_ker_toBar z) (Q.mul_mem (Q.inv_mem hx) hy) hker
-  rwa [inv_mul_eq_one] at this
 
 omit [Finite G] in
 theorem exists_pi_alt {n : ℕ} (hcov : IsDoubleCoverOfAlt (CentralizerBar z) n) :

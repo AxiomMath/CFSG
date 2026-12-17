@@ -255,7 +255,7 @@ theorem aSet_seven_eq_empty_natNorm_diag_su4
   have hAle : A ≤ Y := hA.1
   have hA1 : A ≠ ⊥ := hA.2.1
   have hAel : IsElemAbelian2 A := hA.2.2.1
-  have hApg : IsPGroup 2 A := E3.isPGroup_of_isElemAbelian2 hAel
+  have hApg : IsPGroup 2 A := IsElemAbelian2.isPGroup hAel
   have hform : ∀ a ∈ A, ∃ (A' : MulAut (StdMod (Fin 4) K)) (σ : K ≃+* K) (B : GL (Fin 2) K),
       IsSemilinear A' σ ∧ ∀ (v : Fin 2 × Fin 4 → K) (p : Fin 2 × Fin 4),
         toAddMap a v p = toAddMap A' (fun i => ∑ j, (B : Matrix (Fin 2) (Fin 2) K) p.1 j *

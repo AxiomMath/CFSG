@@ -6,6 +6,7 @@ public import Certificates.Kernel.Misc.Sp6Transv.FactsQ
 public import Certificates.Kernel.Misc.Sp6Transv.FactsN
 import CFSG.Certificates.Kernel.Misc.PermClosProof
 import CFSG.RankThree.PartTwo.Census.Carrier.G2Three
+import CFSG.Certificates.Kernel.LocalQTPermSound
 
 public section
 
@@ -18,17 +19,11 @@ open CFSG.RankThree.PartTwo.Census.Carrier.Sp6Two CFSG.Quasithin.G2U
 open CFSG.RankThree.PartTwo.Sec21.FF81.Sp6SR CFSG.RankThree.PartTwo.Sec4.Item434SmallTwoIII
 open CFSG.RankThree.PartTwo.Sec21.FF81.Sp6Transv
 open CertificateChecks.KernelMisc.Sp6SR
-open CertificateChecks.KernelMisc.Sp6Transv.Facts (enc_ofCode orB_true commF_iff tree_mem)
-
-theorem emul (a b : H6) : enc6 (a * b) = MULF (enc6 a) (enc6 b) := enc6_enc.enc_mul a b
-
-theorem eq_of_enc {a b : H6} (h : enc6 a = enc6 b) : a = b := enc6_enc.inj h
-
-theorem enc_one : enc6 1 = ONE := enc6_enc.enc_one
+open CertificateChecks.KernelMisc.Sp6Transv.Facts (enc_ofCode commF_iff tree_mem)
 
 theorem comm_of {g h : H6} {a b : ℕ} (hg : enc6 g = a) (hh : enc6 h = b)
     (e : MULF a b = MULF b a) : g * h = h * g :=
-  eq_of_enc (by rw [emul, emul, hg, hh]; exact e)
+  CertificateChecks.KernelMisc.Sp6Transv.Facts.eq_of_enc (by rw [CertificateChecks.KernelMisc.Sp6Transv.Facts.emul, CertificateChecks.KernelMisc.Sp6Transv.Facts.emul, hg, hh]; exact e)
 
 theorem mem_cen_of {g h : H6} {a b : ℕ} (hg : enc6 g = a) (hh : enc6 h = b)
     (e : MULF a b = MULF b a) : g ∈ Subgroup.centralizer ({h} : Set H6) := by
@@ -37,11 +32,11 @@ theorem mem_cen_of {g h : H6} {a b : ℕ} (hg : enc6 g = a) (hh : enc6 h = b)
 
 theorem inv_of_mul {g h : H6} {a b : ℕ} (hg : enc6 g = a) (hh : enc6 h = b) (e : MULF a b = ONE) :
     h = g⁻¹ :=
-  eq_inv_of_mul_eq_one_right (eq_of_enc (by rw [emul, hg, hh, enc_one]; exact e))
+  eq_inv_of_mul_eq_one_right (CertificateChecks.KernelMisc.Sp6Transv.Facts.eq_of_enc (by rw [CertificateChecks.KernelMisc.Sp6Transv.Facts.emul, hg, hh, CertificateChecks.KernelMisc.Sp6Transv.Facts.enc_one]; exact e))
 
 theorem inv_eq_sq {g : H6} {a : ℕ} (hg : enc6 g = a) (e : MULF a (MULF a a) = ONE) :
     g⁻¹ = g * g :=
-  inv_eq_of_mul_eq_one_right (eq_of_enc (by rw [emul, emul, hg, enc_one]; exact e))
+  inv_eq_of_mul_eq_one_right (CertificateChecks.KernelMisc.Sp6Transv.Facts.eq_of_enc (by rw [CertificateChecks.KernelMisc.Sp6Transv.Facts.emul, CertificateChecks.KernelMisc.Sp6Transv.Facts.emul, hg, CertificateChecks.KernelMisc.Sp6Transv.Facts.enc_one]; exact e))
 
 theorem ne_of_enc {g h : H6} {a b : ℕ} (hg : enc6 g = a) (hh : enc6 h = b) (e : a ≠ b) : g ≠ h :=
   fun h' => e (by rw [← hg, ← hh, h'])
@@ -115,39 +110,39 @@ theorem Hyp.ez2 (H : Hyp z s) : enc6 (z 2) = KY 3 := by
   rw [enc6_of (H.hz 2) (by decide +kernel)]; decide +kernel
 
 theorem Hyp.eu (H : Hyp z s) : enc6 (z 1 * z 2) = KY 4 := by
-  rw [emul, H.ez1, H.ez2]; decide +kernel
+  rw [CertificateChecks.KernelMisc.Sp6Transv.Facts.emul, H.ez1, H.ez2]; decide +kernel
 
 theorem Hyp.ew (H : Hyp z s) : enc6 (z 1 * z 2 ^ 2) = KY 5 := by
-  rw [pow_two, emul, emul, H.ez1, H.ez2]; decide +kernel
+  rw [pow_two, CertificateChecks.KernelMisc.Sp6Transv.Facts.emul, CertificateChecks.KernelMisc.Sp6Transv.Facts.emul, H.ez1, H.ez2]; decide +kernel
 
 theorem Hyp.ex2 (H : Hyp z s) : enc6 (z 0 * (z 1 * z 2)) = KY 6 := by
-  rw [emul, H.ez0, H.eu]; decide +kernel
+  rw [CertificateChecks.KernelMisc.Sp6Transv.Facts.emul, H.ez0, H.eu]; decide +kernel
 
 theorem Hyp.z_inv0 (H : Hyp z s) : (z 0)⁻¹ = z 0 * z 0 := inv_eq_sq H.ez0 (by decide +kernel)
 
 theorem Hyp.ex3 (H : Hyp z s) : enc6 ((z 0)⁻¹ * (z 1 * z 2)) = KY 7 := by
-  rw [H.z_inv0, emul, emul, H.ez0, H.eu]; decide +kernel
+  rw [H.z_inv0, CertificateChecks.KernelMisc.Sp6Transv.Facts.emul, CertificateChecks.KernelMisc.Sp6Transv.Facts.emul, H.ez0, H.eu]; decide +kernel
 
 theorem Hyp.w_inv (H : Hyp z s) : (z 1 * z 2 ^ 2)⁻¹ = z 1 * z 2 ^ 2 * (z 1 * z 2 ^ 2) :=
   inv_eq_sq H.ew (by decide +kernel)
 
 theorem Hyp.ew2 (H : Hyp z s) : enc6 (z 1 * z 2 ^ 2 * (z 1 * z 2 ^ 2)) = KY 8 := by
-  rw [emul, H.ew]; decide +kernel
+  rw [CertificateChecks.KernelMisc.Sp6Transv.Facts.emul, H.ew]; decide +kernel
 
 theorem Hyp.s_sq (H : Hyp z s) : s * s = 1 :=
-  eq_of_enc (by rw [emul, H.es, enc_one]; decide +kernel)
+  CertificateChecks.KernelMisc.Sp6Transv.Facts.eq_of_enc (by rw [CertificateChecks.KernelMisc.Sp6Transv.Facts.emul, H.es, CertificateChecks.KernelMisc.Sp6Transv.Facts.enc_one]; decide +kernel)
 
 theorem Hyp.s_inv (H : Hyp z s) : s⁻¹ = s := inv_eq_of_mul_eq_one_right H.s_sq
 
 theorem Hyp.rels (H : Hyp z s) :
     s * s = 1 ∧ s ≠ 1 ∧ s * z 0 = z 0 * s ∧ s * (z 1 * z 2) = z 1 * z 2 * s ∧
       s * (z 1 * z 2 ^ 2) * s⁻¹ = (z 1 * z 2 ^ 2)⁻¹ := by
-  refine ⟨H.s_sq, ne_of_enc H.es enc_one (by decide +kernel), comm_of H.es H.ez0 (by decide +kernel),
+  refine ⟨H.s_sq, ne_of_enc H.es CertificateChecks.KernelMisc.Sp6Transv.Facts.enc_one (by decide +kernel), comm_of H.es H.ez0 (by decide +kernel),
     comm_of H.es H.eu (by decide +kernel), ?_⟩
   rw [H.s_inv, H.w_inv]
   generalize hw : z 1 * z 2 ^ 2 = w
   have ew : enc6 w = KY 5 := by rw [← hw]; exact H.ew
-  exact eq_of_enc (by simp only [emul, H.es, ew]; decide +kernel)
+  exact CertificateChecks.KernelMisc.Sp6Transv.Facts.eq_of_enc (by simp only [CertificateChecks.KernelMisc.Sp6Transv.Facts.emul, H.es, ew]; decide +kernel)
 
 @[expose] noncomputable def csl (i : ℕ) : H6 :=
   ![cg0, cg1, cg0⁻¹, cg1⁻¹] ⟨i % 4, Nat.mod_lt _ (by norm_num)⟩
@@ -216,7 +211,7 @@ theorem closed_T : ∀ k < 512, closedAt MULF TG tgs.length 512 TE TC k = true :
 theorem T_facts :
     (∀ k < 512, ∃ g ∈ TSub, enc6 g = TE k) ∧ Nat.card TSub = 512 ∧
       ∀ g ∈ TSub, ∃ k < 512, enc6 g = TE k := by
-  obtain ⟨h1, -, h3⟩ := clos_card_proved enc6_enc tgs tgs_enc (by norm_num) tree_T sort_T
+  obtain ⟨h1, -, h3⟩ := CFSG.KC.Misc.Clos.clos_card enc6_enc tgs tgs_enc (by norm_num) tree_T sort_T
   obtain ⟨h4, h5⟩ := h3 closed_T
   exact ⟨h1, h4, h5⟩
 
@@ -233,8 +228,8 @@ theorem z_parts :
     (∀ k < 9, closedAt MULF (fun l => KY (Nat.add 1 (Nat.mul 3 l))) 2 9 EZ CZ k = true) := by
   have h : zB 0 = true := chZ.all 0 (by norm_num)
   unfold zB at h
-  obtain ⟨h1, h⟩ := andB_eq_true h
-  obtain ⟨h2, h3⟩ := andB_eq_true h
+  obtain ⟨h1, h⟩ := CFSG.KS.Mat3.andB_true3 h
+  obtain ⟨h2, h3⟩ := CFSG.KS.Mat3.andB_true3 h
   have r : ∀ {n : ℕ} {f : ℕ → Bool}, allR 0 n f = true → ∀ i < n, f i = true :=
     fun h i hi => (allR_iff _ _ _).1 h i (Nat.zero_le _) (by omega)
   exact ⟨r h1, r h2, r h3⟩
@@ -251,7 +246,7 @@ theorem Hyp.E9_facts (H : Hyp z s) :
     rcases (by omega : j = 0 ∨ j = 1) with rfl | rfl
     · exact H.ez0.symm
     · exact H.eu.symm
-  obtain ⟨h1, -, h3⟩ := clos_card_proved enc6_enc [z 0, z 1 * z 2] hG (by norm_num) z_parts.1
+  obtain ⟨h1, -, h3⟩ := CFSG.KC.Misc.Clos.clos_card enc6_enc [z 0, z 1 * z 2] hG (by norm_num) z_parts.1
     z_parts.2.1
   exact ⟨h1, (h3 z_parts.2.2).1⟩
 
@@ -268,7 +263,7 @@ theorem Hyp.card_cen_le (H : Hyp z s) :
     Nat.card (Subgroup.centralizer ({s} : Set H6)) * 315 ≤ Nat.card H6 := by
   have hob : sB 0 = true := chS.all 0 (by norm_num)
   unfold sB at hob
-  obtain ⟨h1, h2⟩ := andB_eq_true hob
+  obtain ⟨h1, h2⟩ := CFSG.KS.Mat3.andB_true3 hob
   have ht := (allR_iff _ _ _).1 h1
   have hs := (allR_iff _ _ _).1 h2
   have hc := conj_tree (G := fun l => if l = 0 then ha else hb) (x₀ := s) (N := 315) (E := SE)
@@ -282,7 +277,7 @@ theorem Hyp.card_cen_le (H : Hyp z s) :
       · exact enc_ha.2.symm
       · exact enc_hb.2.symm)
     (by rw [H.es]; exact fun k hk => ht k (Nat.zero_le _) hk)
-  have hd := sort_distinct_proved (fun i hi => hs i (Nat.zero_le _) hi)
+  have hd := CFSG.KC.Misc.Clos.sort_distinct (fun i hi => hs i (Nat.zero_le _) hi)
   choose! h hh using hc
   refine CFSG.RankThree.PartTwo.Census.Carrier.G2Three.card_centralizer_mul_le
     (fun k : Fin 315 => h k * s * (h k)⁻¹) ?_ fun k => ⟨h k, rfl⟩
@@ -334,16 +329,16 @@ theorem in_parts : CI 0 < 9 ∧ CI 1 < 9 ∧ EZ (CI 0) = KY 6 ∧ MULF (EZ (CI 0
     ∀ k < 512, interN 512 128 TE TS (rt 2) NB (EZ (CI 0)) (EZ (CI 1)) k = true := by
   have h0 : inB 0 = true := chIn.all 0 (by norm_num)
   unfold inB at h0
-  obtain ⟨ha, -⟩ := andB_eq_true h0
-  obtain ⟨h1, ha⟩ := andB_eq_true ha
-  obtain ⟨h2, ha⟩ := andB_eq_true ha
-  obtain ⟨h3, h4⟩ := andB_eq_true ha
+  obtain ⟨ha, -⟩ := CFSG.KS.Mat3.andB_true3 h0
+  obtain ⟨h1, ha⟩ := CFSG.KS.Mat3.andB_true3 ha
+  obtain ⟨h2, ha⟩ := CFSG.KS.Mat3.andB_true3 ha
+  obtain ⟨h3, h4⟩ := CFSG.KS.Mat3.andB_true3 ha
   refine ⟨Nat.blt_eq.mp h1, Nat.blt_eq.mp h2, Nat.eq_of_beq_eq_true h3, Nat.eq_of_beq_eq_true h4,
     ?_⟩
   have h := forall_of_chunks 256 2 _ (fun c hc => by
     have e := chIn.all c hc
     unfold inB at e
-    exact (andB_eq_true e).2)
+    exact (CFSG.KS.Mat3.andB_true3 e).2)
   exact fun k hk => h k (by omega)
 
 theorem Hyp.code_R3 (H : Hyp z s) {R : Subgroup H6}
@@ -370,24 +365,24 @@ theorem Hyp.code_R3 (H : Hyp z s) {R : Subgroup H6}
   rw [MulEquiv.coe_toMonoidHom, MulAut.conj_apply] at hyx
   obtain ⟨k', hk', ek'⟩ := T_facts.2.2 y hy
   have h := hin k hk
-  simp only [interN, letB_eq] at h
+  simp only [interN, CFSG.KC.Misc.E6Std.letB_eq'] at h
   cases hb : Nat.ble 1048576 (NB k)
   · rw [hb] at h
-    obtain ⟨hr, h⟩ := andB_eq_true h
-    obtain ⟨hlo, hhi⟩ := andB_eq_true h
+    obtain ⟨hr, h⟩ := CFSG.KS.Mat3.andB_true3 h
+    obtain ⟨hlo, hhi⟩ := CFSG.KS.Mat3.andB_true3 h
     have hr' : NB k ≤ 512 := Nat.ble_eq.mp hr
     have hy' : MULF (MULF (EZ (CI 1)) (TE k)) (EZ (CI 0)) = enc6 y := by
-      rw [← ek, ← eci, ← enc_c, ← emul, ← emul, ← hyx]
+      rw [← ek, ← eci, ← enc_c, ← CertificateChecks.KernelMisc.Sp6Transv.Facts.emul, ← CertificateChecks.KernelMisc.Sp6Transv.Facts.emul, ← hyx]
       exact congrArg enc6 (by group)
     have hne := not_mem_of_gap
       (y := MULF (MULF (EZ (CI 1)) (TE k)) (EZ (CI 0))) sort_T hr'
       (fun h0 => by
-        have h' := Nat.blt_eq.mp (impB_eq_true hlo (Nat.blt_eq.mpr h0))
+        have h' := Nat.blt_eq.mp (CFSG.KC.LQT.PH.impB_true hlo (Nat.blt_eq.mpr h0))
         rwa [Nat.pred_eq_sub_one] at h')
-      (fun h1 => Nat.blt_eq.mp (impB_eq_true hhi (Nat.blt_eq.mpr h1))) k' hk'
+      (fun h1 => Nat.blt_eq.mp (CFSG.KC.LQT.PH.impB_true hhi (Nat.blt_eq.mpr h1))) k' hk'
     exact absurd (ek'.symm.trans hy'.symm) hne
   · rw [hb] at h
-    obtain ⟨hj, he⟩ := andB_eq_true h
+    obtain ⟨hj, he⟩ := CFSG.KS.Mat3.andB_true3 h
     exact ⟨_, Nat.blt_eq.mp hj, ek.trans (Nat.eq_of_beq_eq_true he).symm⟩
 
 theorem Hyp.card_le (H : Hyp z s) {R : Subgroup H6}
@@ -399,7 +394,7 @@ theorem Hyp.card_le (H : Hyp z s) {R : Subgroup H6}
   have hinj : Function.Injective fun x : R => (⟨j x, hj x x.2⟩ : Fin 128) := by
     intro a b e
     have e' : j a = j b := congrArg Fin.val e
-    exact Subtype.ext (eq_of_enc (by rw [ej a a.2, ej b b.2, e']))
+    exact Subtype.ext (CertificateChecks.KernelMisc.Sp6Transv.Facts.eq_of_enc (by rw [ej a a.2, ej b b.2, e']))
   have := Nat.card_le_card_of_injective _ hinj
   rwa [Nat.card_eq_fintype_card (α := Fin 128), Fintype.card_fin] at this
 

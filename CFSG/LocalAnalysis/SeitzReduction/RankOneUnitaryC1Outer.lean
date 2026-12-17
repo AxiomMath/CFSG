@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.SeitzReduction.RankOneUnitaryC1Stage
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
 
 public section
 
@@ -199,7 +200,7 @@ theorem exists_sq_eq_t_of_card_sylow (h : U3Start G L f t T)
       _ = t⁻¹ := by rw [h1, one_mul]
       _ = t := inv_eq_of_mul_eq_one_right htt
   · rw [show s = n * (n⁻¹ * s) by group]
-    exact mul_mem (mem_sup_left hn) hmS
+    exact mul_mem (Subgroup.mem_sup_left hn) hmS
 
 theorem conj_szA₁_of_sq_mem_centralizer_of_card_sylow
     (h : U3Start G L f t T) (hS2 : ∀ S : Sylow 2 (centralizer (L : Set G)), Nat.card S = 2)
@@ -312,11 +313,11 @@ theorem false_of_inv_of_no_outer_involution (h : U3Start G L f t T)
     (hR : U3R2 G L (szT₁ L T) R₂ t f) (hinv : ∀ r ∈ R₂, t * r * t⁻¹ = r⁻¹)
     (hne : ∃ r ∈ R₂, r ^ 2 ≠ 1) (hT : ¬ T ≤ szT₁ L T ⊔ zpowers t)
     (hno : ∀ v ∈ T, v ^ 2 = 1 → v ∈ szT₁ L T ⊔ zpowers t) : False := by
-  obtain ⟨x, hxT, hxS⟩ := IsConcreteLE.not_le_iff_exists.mp hT
+  obtain ⟨x, hxT, hxS⟩ := not_le_iff_exists_mem_notMem.mp hT
   obtain ⟨j, hsS, hs2⟩ := StrongClosureMod.exists_pow_not_mem h.isPGroup hxT hxS
   have hsT : x ^ 2 ^ j ∈ T := pow_mem hxT _
   obtain ⟨y, hy, z, hz, hyz⟩ := exists_mul_eq_of_mem_sup_zpowers h.mem_centralizer_szT₁ hs2
-  rcases mem_zpowers_involution_eq_one_or_eq h.sq_eq_one hz with hz1 | hz1
+  rcases mem_zpowers_of_sq h.sq_eq_one hz with hz1 | hz1
   · rw [hz1, mul_one] at hyz
     obtain ⟨v, hvT, hv2, hvS⟩ :=
       h.exists_outer_involution_of_card_sylow hS2 hsT (hyz ▸ hy) hsS

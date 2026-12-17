@@ -2,6 +2,8 @@ module
 
 public import CFSG.GH74.QTGen4.DCopy.Quasithin.H13.L32NLem1442a
 public import CFSG.Quasithin.H13.L32NLem14324l
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Shared.Mathlib.GroupTheory.Index_4
 
 public section
 
@@ -34,7 +36,7 @@ theorem false_of_concl8S8_F4
 
   have hV₂4 : Nat.card V₂ = 4 := hV₂.1.2.1
   have hlt2 : V₂ < V := lt_of_le_of_ne hV₂.1.1 fun he => by rw [he] at hV₂4; omega
-  obtain ⟨c, hcV, hc2⟩ := IsConcreteLE.exists_of_lt hlt2
+  obtain ⟨c, hcV, hc2⟩ := exists_mem_notMem_of_lt hlt2
   have haV₂ := C.aV₂
   have ha1 := C.a1
   have haV : a ∈ V := hV₂.1.1 haV₂
@@ -104,14 +106,14 @@ theorem false_of_concl8S8_F4
     rw [D.ρ_π ⟨y, hyN⟩ c (hVU hcV)]
     have h1 : y * c * y⁻¹ ∈ V := (hconj (hTV hy) c).mpr hcV
     have h2 : y * c * y⁻¹ ∉ V₂ := fun hm => hc2 ((hconj (hTV₂ hy) c).mp hm)
-    have h3 := L14324.inv_mul_mem_of_card hV₂.1.1 hcard2 hcV h1 hc2 h2
+    have h3 := OddStandard.Harada75.inv_mul_mem_of_card hV₂.1.1 hcard2 hcV h1 hc2 h2
     have e : y * c * y⁻¹ = c * (c⁻¹ * (y * c * y⁻¹)) := by group
     rw [e, hπmul _ hcV _ (hV₂.1.1 h3)]
     by_cases hq : c⁻¹ * (y * c * y⁻¹) ∈ fsuV1 T V
     · left
       rw [(L128A.HatU.π_eq_zero_iff D (hVU (hV₂.1.1 h3))).mpr (hV1Z _ hq), add_zero]
     · right
-      have h4 := L14324.inv_mul_mem_of_card hV1V2 hcard12 haV₂ h3 ha1 hq
+      have h4 := OddStandard.Harada75.inv_mul_mem_of_card hV1V2 hcard12 haV₂ h3 ha1 hq
       rw [← (D.π_eq_iff _ (hVU haV) _ (hVU (hV₂.1.1 h3))).mpr (hV1Z _ h4)]
 
   have hΓcard : Nat.card (D.img (l32nH T V)) = 40320 := by

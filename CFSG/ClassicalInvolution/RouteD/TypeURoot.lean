@@ -56,7 +56,7 @@ theorem hf : f ≠ 0 := by
 
 theorem card_eq : Nat.card (GaloisField p (2 * f)) = (p ^ f) ^ 2 := typeU_card_field c.hq
 
-theorem h2 : (2 : GaloisField p (2 * f)) ≠ 0 := two_ne_zero_of_charP_ne_two c.hp2
+theorem h2 : (2 : GaloisField p (2 * f)) ≠ 0 := RankThree.PartOne.Census3.two_ne_zero_of_charP c.hp2
 
 theorem hn : 2 ≤ m + 1 := by have := c.hm; omega
 
@@ -101,7 +101,7 @@ theorem commutes_iff_root {L L' : Subgroup G} (hL : L ∈ centralizingMembers Ω
   · intro h
     refine commutes_of_commutes_locImg c.hΩ c.hP1 hL hL' ?_
     rw [hLR, hLR']
-    exact commutes_map_of_commutes _ h
+    exact commutes_map_hom _ h
 
 theorem rel_dichotomy {L L' : Subgroup G} (hL : L ∈ centralizingMembers Ω {z})
     (hL' : L' ∈ centralizingMembers Ω {z}) (hLK : L ≠ K) (hL'K : L' ≠ K) (hne : L ≠ L')

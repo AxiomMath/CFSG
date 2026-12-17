@@ -25,7 +25,7 @@ theorem triD4C3_noGLAP3 {f : ℕ} (hf : 1 ≤ f) {K : Type} [Field K] [Finite K]
     ∀ A : Subgroup (graphFixedRootGroup TwistTag.D4 K σ.toRingHom),
       ¬ GLAPComponent 3 (fixSubgroup (MulAut.conj (longElt σ (Or.inr (Or.inr rfl)) c hc) *
         fieldActor (t := TwistTag.D4) σ σ)) A := by
-  have := finite_graphFixedRootGroup_D4 σ
+  have := Bal207.Fam3D42.finite_graphFixedRootGroup σ
   have : Finite (adjointGroup Tag.G2 (fixSubfield σ)) := generated_group_finite Tag.G2 _
   rw [fixSubgroup_conj_mul_fieldActor_eq hf hK σ hσ hc hc0]
   have hzJ := R2Aux.longElt_mem_fix hf hK σ hσ (Or.inr (Or.inr rfl)) hc

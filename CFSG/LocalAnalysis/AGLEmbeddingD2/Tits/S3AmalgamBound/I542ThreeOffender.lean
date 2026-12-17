@@ -5,6 +5,7 @@ public import CFSG.HardMathSupport.Meierfrankenfeld.AGL81.ComponentExclusion
 public import CFSG.HardMathSupport.Meierfrankenfeld.GeneralFF.RGroupExclusion
 public import CFSG.HardMathSupport.Meierfrankenfeld.Coordinator.FStar
 public import CFSG.Quasithin.H13.NQCatSubnormalCore
+import CFSG.Shared.ThirdParty.QiuzhenCFSG.FeitThompson.PCore.PCore_2
 
 public section
 
@@ -42,7 +43,7 @@ theorem thompsonJ_star_le_centralizer
     rcases Coordinator.exists_pCore_or_component_of_not_le_centralizer hF with
       ⟨p, hp, hpA⟩ | ⟨K, hK, hKA⟩
     · apply hpA
-      have hle := CFSG.Quasithin.H13.NQCat.map_pCore_le_pCore_of_isSubnormal' (p := p)
+      have hle := LyonsUnitaryFour.map_pCore_le_pCore_of_isSubnormal (p := p)
         (X := E') (Subgroup.Normal.isSubnormal hE)
       by_cases hp2 : p = 2
       · subst hp2

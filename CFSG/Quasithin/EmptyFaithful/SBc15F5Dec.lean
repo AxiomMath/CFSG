@@ -15,9 +15,6 @@ namespace SBc15
 
 namespace AltFive
 
-theorem dec_sq : ∀ g : Perm (Fin 5), Perm.sign g = 1 → g ^ 4 = 1 → g * g = 1 := by
-  decide +kernel
-
 theorem dec_card_klein : ∀ x : Fin 5,
     (Finset.univ.filter fun g : Perm (Fin 5) => Perm.sign g = 1 ∧ g x = x ∧ g * g = 1).card = 4 := by
   decide +kernel

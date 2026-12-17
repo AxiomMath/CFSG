@@ -25,18 +25,6 @@ private theorem cb_polar_sub_smul_left (u p z : Fin d → K) (α : K) :
     polar Q (u - α • p) z = polar Q u z - α * polar Q p z := by
   rw [sub_eq_add_neg, polar_add_left, polar_neg_left, polar_smul_left_eq, sub_eq_add_neg]
 
-private theorem cb_isRat_smul {α : K} {p : Fin d → K} (hα : α ∈ k) (hp : IsRat k p) :
-    IsRat k (α • p) := by
-  intro i
-  rw [Pi.smul_apply, smul_eq_mul]
-  exact k.mul_mem hα (hp i)
-
-private theorem cb_isRat_add {p q : Fin d → K} (hp : IsRat k p) (hq : IsRat k q) :
-    IsRat k (p + q) := by
-  intro i
-  rw [Pi.add_apply]
-  exact k.add_mem (hp i) (hq i)
-
 private theorem cb_exists_minor_ne (hnd : (polarBilin Q).Nondegenerate) {x y : Fin d → K}
     (hind : LinearIndependent K ![x, y]) :
     ∃ i j : Fin d, polar Q x (Pi.single i 1) * polar Q y (Pi.single j 1) -
@@ -233,7 +221,7 @@ theorem perp_mem_span_R (hk : Nat.card k = 2) (hext : IsExtension k Q₀ Q)
       obtain ⟨a, b, ha, hb, ha1, ha2⟩ :=
         exists_adjust S hk hext htail hbad hx hy hQx hQy hxy hΔ hur hux huy
       have hr : IsRat k (u + a • x + b • y) :=
-        cb_isRat_add (cb_isRat_add hur (cb_isRat_smul ha hx)) (cb_isRat_smul hb hy)
+        IsRat.add (IsRat.add hur (cb_isRat_smul ha hx)) (cb_isRat_smul hb hy)
       have hxx : polar Q x x = 0 := by rw [polar_self, hQx, smul_zero]
       have hyy : polar Q y y = 0 := by rw [polar_self, hQy, smul_zero]
       have hyx : polar Q y x = 0 := by rw [polar_comm]; exact hxy

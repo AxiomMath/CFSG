@@ -2,6 +2,8 @@ module
 
 public import CFSG.GF2Type.Smith1979.CaseIIA8
 public import CFSG.LargeExtraspecial.S45QLin
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod_2
 
 public section
 
@@ -85,12 +87,12 @@ theorem mem_Rder_or_mul_t (hCE : S4.CentralExtInput.{u}) :
   by_cases h : χ ⟨r, hr⟩ = 1
   · exact Or.inl (mem_Rprime.mpr ⟨hr, h⟩)
   · right
-    have h1 : χ ⟨r, hr⟩ = Multiplicative.ofAdd 1 := (mult_zmod2_cases _).resolve_left h
+    have h1 : χ ⟨r, hr⟩ = Multiplicative.ofAdd 1 := (zmodTwo_cases _).resolve_left h
     have hrt : r * t ∈ Rbar S g t := mul_mem hr (Lbar_le_Rbar D.ht D.ht)
     refine mem_Rprime.mpr ⟨hrt, ?_⟩
     have e : (⟨r * t, hrt⟩ : ↥(Rbar S g t)) = ⟨r, hr⟩ * D.tR := rfl
     rw [e, map_mul, h1, hχ]
-    exact mult_zmod2_mul_self _
+    exact z2_mul_self _
 
 end Data
 
@@ -123,7 +125,7 @@ theorem psiP_surjective (hCE : S4.CentralExtInput.{u}) (hle : Rder S g t ≤ Rba
   · exact ⟨⟨x.1, h⟩, hx⟩
   · refine ⟨⟨x.1 * t, h⟩, ?_⟩
     have htN : resV D.H.conj_mem t D.tR = 1 :=
-      (resV_eq_one_iff D.H.conj_mem D.tR).mpr (self_mem_Nbar D.H D.ht)
+      (resV_eq_one_iff D.H.conj_mem D.tR).mpr (S5.mem_Nbar_self D.H D.ht)
     have e2 : (Subgroup.inclusion hle ⟨x.1 * t, h⟩ : ↥(Rbar S g t)) = x * D.tR :=
       Subtype.ext rfl
     show resV D.H.conj_mem t (Subgroup.inclusion hle ⟨x.1 * t, h⟩) = e
@@ -159,7 +161,7 @@ theorem Nbar_central_of (hCE : S4.CentralExtInput.{u})
   have htc : r * t = t * r := commute_of_mem_Rbar D.H.conj_mem hr
   rcases D.mem_Rder_or_mul_t hCE n (Nbar_le_Rbar hn) with h | h
   · exact hS n ⟨h, hn⟩ r hr
-  · have hnt : n * t ∈ Nbar S g t := mul_mem hn (self_mem_Nbar D.H D.ht)
+  · have hnt : n * t ∈ Nbar S g t := mul_mem hn (S5.mem_Nbar_self D.H D.ht)
     have hs : r * (n * t) = n * t * r := hS (n * t) ⟨h, hnt⟩ r hr
     calc r * n = r * n * t * t⁻¹ := by group
       _ = n * t * r * t⁻¹ := by rw [mul_assoc r n t, hs]

@@ -5,6 +5,8 @@ public import CFSG.Milestones.ASVolI.A3Aut.SBD4
 public import CFSG.Milestones.ASVolI.A2OddAut
 public import CFSG.Milestones.ASVolI.A3Aut.Fam
 public import CFSG.Milestones.ASVolI.A3Aut.Util
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
 
 public section
 
@@ -50,7 +52,7 @@ theorem burnsideAut_d5d4_coprime {G : Type} [Group G] [Finite G]
     finite_graph_field_parameter_fields TwistTag.D4 Nat.prime_two hf K hK
   have hσσ' : σ' = σ := RingEquiv.ext fun c => by rw [hσ', hσ]
   rw [hσσ'] at hσ'ord
-  have : CharP K 2 := burnsideA26_charP_two (n := 3 * f) (by rw [hK, ← pow_mul, mul_comm])
+  have : CharP K 2 := HardMathSupport.Solomon.Coordinator.YS08.LieQ.charP_two_of_card_two_pow' (f := 3 * f) (by rw [hK, ← pow_mul, mul_comm])
   have hK2 : ringChar K = 2 := ringChar.eq K 2
   obtain ⟨-, hNF, -, hcyc, hcardAut, -, hZC, -⟩ :=
     even_triality_exact_automorphism_normal_form hf K hK σ hσ
@@ -159,7 +161,7 @@ theorem burnsideAut_a315_3D4 {G : Type} [Group G] {L T B : Subgroup G}
     h.sqtk.sqt 3 Nat.prime_three (by norm_num)
   obtain ⟨hf, K, _, _, σ, hK, hσ, ⟨e₀⟩⟩ :=
     CFSG.QuasithinUnique.Setup.X6.exists_mulEquiv_triality_model hL
-  have : CharP K 2 := burnsideA26_charP_two (n := 3 * n) (by rw [hK, ← pow_mul, mul_comm])
+  have : CharP K 2 := HardMathSupport.Solomon.Coordinator.YS08.LieQ.charP_two_of_card_two_pow' (f := 3 * n) (by rw [hK, ← pow_mul, mul_comm])
   have : Finite (ModGL TwistTag.D4.tag K) := finite_modGL
   obtain ⟨hactEq, hNF, ⟨Θ, hΘ, -, hΘker, -⟩, hcyc, hcardAut, hHC, hZC, -⟩ :=
     even_triality_exact_automorphism_normal_form hf K hK σ hσ
@@ -180,7 +182,7 @@ theorem burnsideAut_a315_3D4 {G : Type} [Group G] {L T B : Subgroup G}
     map_graphFixedEntrywiseAut_subgroupOf (ringEquiv_comm_of_finite σ δ)
       (graphFixedPosUnipotent_le_graphFixedRootGroup _ _ _)
       (map_units_map_entrywiseHom_graphFixedPosUnipotent (ringEquiv_comm_of_finite σ δ))
-  obtain ⟨e, he⟩ := burnsideAut_exists_equiv_sylow e₀
+  obtain ⟨e, he⟩ := Quasithin.Stellmacher.L3YC.exists_iso_sylow_eq e₀
     (burnsideAut_isSylowTwoOf_subgroupOf h.sylow) hUsyl
   have hLa : ∀ a, 4 ≤ Nat.card (orbitField TwistTag.D4 K σ.toRingHom a) := by
     obtain ⟨σ', hσ', -, hcard, -, -⟩ :=
@@ -204,7 +206,7 @@ theorem burnsideAut_a315_3D4 {G : Type} [Group G] {L T B : Subgroup G}
   · exact burnsideAut_map_inn_le_innDiag e
   · rintro _ ⟨δ₁, rfl⟩ _ ⟨δ₂, rfl⟩
     rw [← map_mul, ← map_mul, CFSG.LocalAnalysis.ComponentInitial.ringAut_mul_comm K δ₁ δ₂]
-  · have := burnsideAut_inn_normal' ↥(graphFixedRootGroup TwistTag.D4 K σ.toRingHom)
+  · have := normal_range_conj ↥(graphFixedRootGroup TwistTag.D4 K σ.toRingHom)
     rw [Subgroup.normalizer_eq_top]
     exact le_top
   · rw [eq_bot_iff]
@@ -216,7 +218,7 @@ theorem burnsideAut_a315_3D4 {G : Type} [Group G] {L T B : Subgroup G}
     rw [h1, map_one]
     exact Subgroup.one_mem _
   · rintro _ ⟨δ, rfl⟩
-    exact burnsideAut_mem_normalizer_map_conj' (hφU δ)
+    exact burnsideAut_mem_normalizer_map_conj (hφU δ)
   · intro b _
     obtain ⟨⟨g, δ⟩, hgδ, -⟩ := hNF (MulAut.congr e (MulAut.conjNormal b))
     rw [hgδ]
@@ -256,7 +258,7 @@ theorem burnsideAut_a315_3D4 {G : Type} [Group G] {L T B : Subgroup G}
         rw [← hxδ']
         change (MulAut.congr ε (MulAut.congr ε.symm (MulAut.conj c)))⁻¹ *
           MulAut.congr ε (MulAut.congr ε.symm (fieldActorHom (t := TwistTag.D4) σ δ')) = _
-        rw [burnsideA26_congr_congr_symm, burnsideA26_congr_congr_symm, map_inv]
+        rw [congr_congr_symm, congr_congr_symm, map_inv]
       have key : Θ (MulAut.congr ε (MulAut.conjNormal b)) = δ' := hΘ _ _ _ h1
       have hcop := burnsideAut_d5d4_coprime hSQT3 L hf hK σ hσ Θ hΘ hΘker ε b
       rw [key] at hcop

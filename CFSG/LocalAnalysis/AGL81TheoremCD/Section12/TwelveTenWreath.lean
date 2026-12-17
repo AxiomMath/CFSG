@@ -16,13 +16,9 @@ private def wCoord : W3 := ⟨fun x => x, 1⟩
 
 private def wSwap : W3 := ⟨1, Multiplicative.ofAdd 1⟩
 
-private theorem ofAdd_one_ne_one : (Multiplicative.ofAdd (1 : ZMod 3) : M3) ≠ 1 := by
-  intro h
-  exact one_ne_zero (Multiplicative.ofAdd.injective h)
-
 private theorem wSwap_not_mem : wSwap ∉ wBase := by
   rw [mem_wBase]
-  exact ofAdd_one_ne_one
+  exact RankThree.PartTwo.Sec4.Ronan430L3.ofAdd_one_ne_one
 
 private theorem center_le_wBase : Subgroup.center W3 ≤ wBase := by
   intro z hz
@@ -30,7 +26,7 @@ private theorem center_le_wBase : Subgroup.center W3 ≤ wBase := by
   have hzr : z.right ≠ 1 := fun h => hzB (mem_wBase.mpr h)
   have hcomm : wCoord * z = z * wCoord := Subgroup.mem_center_iff.mp hz wCoord
   have hconst := left_const_of_commute hzr rfl hcomm 1 (Multiplicative.ofAdd 1)
-  exact ofAdd_one_ne_one (by simpa [wCoord] using hconst.symm)
+  exact RankThree.PartTwo.Sec4.Ronan430L3.ofAdd_one_ne_one (by simpa [wCoord] using hconst.symm)
 
 private theorem mem_center_of_mem_wBase_of_left_const {A : W3} (hA : A ∈ wBase)
     (hc : ∀ x y : M3, A.left x = A.left y) : A ∈ Subgroup.center W3 := by

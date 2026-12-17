@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.RankThreeUC.AGL81S15K534Group
 public import CFSG.HardMathSupport.Meierfrankenfeld.AGL81.I542.A6Gen
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
 
 public section
 
@@ -258,11 +260,6 @@ section Quotient
 
 open CFSG.ComponentClassification.PerfectAutomorphisms
 
-theorem congr_conj {G H : Type*} [Group G] [Group H] (e : G ≃* H) (g : G) :
-    MulAut.congr e (MulAut.conj g) = MulAut.conj (e g) := by
-  ext x
-  simp [MulAut.congr_apply, MulAut.conj_apply]
-
 end Quotient
 
 section Main
@@ -283,7 +280,7 @@ theorem q3a6_short_gen
       Module.finrank (ZMod 2) S ≤ m * (Module.finrank (ZMod 2) S -
         Module.finrank (ZMod 2) ↥(CFSG.LocalAnalysis.CommutingFactor.fixedSub A)) := by
   classical
-  have : Group.IsPerfect ↥Y := isPerfect_of_isQuasisimple hq
+  have : Group.IsPerfect ↥Y := AGLEmbedding.OutElemRank.isPerfect_of_quasisimple hq
   have hDN : Y ⊔ A ≤ Subgroup.normalizer (Y : Set (Module.End (ZMod 2) S)ˣ) :=
     sup_le Subgroup.le_normalizer hAN
   have hZ3 : ∀ w ∈ Y, (∀ y ∈ Y, w * y = y * w) → w ^ 3 = 1 := by
@@ -292,7 +289,7 @@ theorem q3a6_short_gen
       rw [Subgroup.mem_center_iff]
       intro g
       exact Subtype.ext (hc g g.2).symm
-    exact congrArg Subtype.val (pow_three_eq_one_of_mem_center hZ hcen)
+    exact congrArg Subtype.val (cover_cube_center hZ hcen)
   have hcentr := mem_of_commute_of_irreducible hirr hAN hZ3 hA2
   let Φ := conjOn hDN (MulEquiv.refl ↥Y)
   let π : ↥Y →* alternatingGroup (Fin 6) :=
@@ -359,7 +356,7 @@ theorem q3a6_short_gen
       (conjOn hDN (MulEquiv.refl ↥Y) ⟨(y : (Module.End (ZMod 2) S)ˣ), _⟩)) = _
     rw [h1]
     simp only [MulEquiv.refl_apply]
-    rw [CFSG.ComponentClassification.PerfectAutomorphisms.centerQuotientHom_conj, congr_conj]
+    rw [CFSG.ComponentClassification.PerfectAutomorphisms.centerQuotientHom_conj, congr_conj_eq]
     rfl
   set H : Subgroup (Module.End (ZMod 2) S)ˣ := Subgroup.closure (⋃ i,
     ((A.map (MulAut.conj ((t i : ↥Y) : (Module.End (ZMod 2) S)ˣ)).toMonoidHom :

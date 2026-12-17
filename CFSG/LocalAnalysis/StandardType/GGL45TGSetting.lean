@@ -1,13 +1,14 @@
 module
 
 public import CFSG.LocalAnalysis.StandardType.GGL45TALinRecipe
+import CFSG.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
 
 public section
 
 namespace CFSG.StandardType.GGL45TG
 
 open CFSG CFSG.Assembly CFSG.StandardType.LinearFieldFix CFSG.LocalAnalysis.GLTheoremA
-open GGL45TA (scalar_mem_center coe_scalar_mul map_scalar scalar_injective)
+open GGL45TA (scalar_mem_center map_scalar)
 
 structure GData (d : ℕ) (k : Type) [Field k] where
   H : Subgroup (GL (Fin d) k)
@@ -216,10 +217,10 @@ theorem exists_lift (S : GSetting p q₀ d k D K ψ E) {e : MulAut K} (he : e �
   obtain ⟨c, hc⟩ := S.exists_map_tau_eq he hxA hx
   have hd1 : 1 ≤ d := le_trans (by norm_num) S.three_le
   have : Nonempty (Fin d) := ⟨⟨0, hd1⟩⟩
-  obtain ⟨μ, B, hB⟩ := exists_descend_of_map_eq_smul S.τ x c (by rw [hc, coe_scalar_mul])
+  obtain ⟨μ, B, hB⟩ := exists_descend_of_map_eq_smul S.τ x c (by rw [hc, scalarGL_mul_coe])
   set x' : GL (Fin d) k := Matrix.GeneralLinearGroup.map (FQ.fixF S.τ).subtype B with hx'def
   have hx'eq : x' = Matrix.GeneralLinearGroup.scalar (Fin d) μ * x :=
-    Units.ext (by rw [coe_scalar_mul]; exact hB)
+    Units.ext (by rw [scalarGL_mul_coe]; exact hB)
   have hx'A : x' ∈ D.A := by rw [hx'eq]; exact D.A.mul_mem (D.scalar_mem μ) hxA
   have hx'impl : Implements S.π e x' := by rw [hx'eq]; exact hx.scalar_mul ⟨μ, rfl⟩
   have hx'fix : Matrix.GeneralLinearGroup.map S.τ.toRingHom x' = x' := FQ.glMap_subtype_fixed S.τ B
@@ -228,13 +229,13 @@ theorem exists_lift (S : GSetting p q₀ d k D K ψ E) {e : MulAut K} (he : e �
     rwa [S.elem.2 e he] at h
   obtain ⟨ν, hν⟩ := mem_scalars_of_implements_one S.ker_le (D.A.pow_mem hx'A p) hpow
   have hντ : Units.map S.τ.toRingHom.toMonoidHom ν = ν := by
-    apply scalar_injective hd1
+    apply scalar_injective_of_pos hd1
     rw [← map_scalar, hν, map_pow, hx'fix]
   have hνq : ν ^ ((1 : ℤ) * q₀) = ν := by
     apply Units.ext
     have h := congrArg Units.val hντ
     simp only [Units.coe_map, RingHom.toMonoidHom_eq_coe, _root_.MonoidHom.coe_ofClass,
-      RingEquiv.toRingHom_eq_coe, RingEquiv.coe_toRingHom, S.τ_apply] at h
+      RingEquiv.toRingHom_eq_coe, RingHom.coe_coe, S.τ_apply] at h
     rw [one_mul, zpow_natCast, Units.val_pow_eq_pow_val]
     exact h
   obtain ⟨ν', hν'⟩ := ggL45TA_exists_pow_eq_of_fixed (C := kˣ) S.hp S.hp2 (Or.inl rfl)

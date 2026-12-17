@@ -1,6 +1,9 @@
 module
 
 public import CFSG.Quasithin.Background.P4InspSpBasic
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Mathlib.RingTheory.TotallySplit
 
 public section
 
@@ -15,29 +18,9 @@ namespace S143W
 
 variable {V : Type} [AddCommGroup V] [Module (ZMod 2) V]
 
-private theorem zmod2_cases (a : ZMod 2) : a = 0 ∨ a = 1 := by
-  revert a; decide
-
-private theorem vec_add_self (u : V) : u + u = 0 := by
-  rw [← two_smul (ZMod 2) u]
-  have h : (2 : ZMod 2) = 0 := by decide
-  rw [h, zero_smul]
-
-private theorem vec_neg_eq (u : V) : -u = u := neg_eq_of_add_eq_zero_left (vec_add_self u)
-
-private theorem B_symm {B : LinearMap.BilinForm (ZMod 2) V} (hB : IsSymplectic B) (x y : V) :
-    B x y = B y x := by
-  have h := hB.1 (x + y)
-  simp only [map_add, LinearMap.add_apply, hB.1 x, hB.1 y, zero_add, add_zero] at h
-  revert h
-  generalize B x y = a
-  generalize B y x = b
-  revert a b
-  decide
-
 private theorem eq_zero_of_forall_B {B : LinearMap.BilinForm (ZMod 2) V} (hB : IsSymplectic B)
     {z : V} (h : ∀ x, B x z = 0) : z = 0 :=
-  hB.2 z fun y => by rw [B_symm hB]; exact h y
+  hB.2 z fun y => by rw [IsSymplectic.symm' hB]; exact h y
 
 private theorem exists_B_eq_one {B : LinearMap.BilinForm (ZMod 2) V} (hB : IsSymplectic B)
     {v : V} (hv : v ≠ 0) : ∃ y, B y v = 1 := by
@@ -119,7 +102,7 @@ private theorem eq_transvection {B : LinearMap.BilinForm (ZMod 2) V} (hB : IsSym
     have e1 : γ x = x + y₀ - γ y₀ := eq_sub_of_add_eq h3
     calc γ x = x + y₀ - γ y₀ := e1
       _ = x - (γ y₀ - y₀) := by abel
-      _ = x + v := by rw [hy₀v, sub_eq_add_neg, vec_neg_eq]
+      _ = x + v := by rw [hy₀v, sub_eq_add_neg, neg_V]
       _ = x + B x v • v := by rw [h1, one_smul]
 
 private theorem comm_transvection {B : LinearMap.BilinForm (ZMod 2) V} (hB : IsSymplectic B)
@@ -129,14 +112,14 @@ private theorem comm_transvection {B : LinearMap.BilinForm (ZMod 2) V} (hB : IsS
   have hiso : ∀ x y, B (e x) (e y) = B x y := he
   have hvv : B v v = 0 := hB.1 v
   have hcc : B (e v) (e v) = 0 := hB.1 _
-  have hvc : B v (e v) = 0 := by rw [B_symm hB]; exact hev
+  have hvc : B v (e v) = 0 := by rw [IsSymplectic.symm' hB]; exact hev
   have hγγ : ∀ x, γ (γ x) = x := by
     intro x
     have h1 : B (γ x) v = B x v := by
       rw [hγ x]
       simp only [map_add, LinearMap.add_apply, map_smul, LinearMap.smul_apply, smul_eq_mul, hvv,
         mul_zero, add_zero]
-    rw [hγ (γ x), h1, hγ x, add_assoc, vec_add_self, add_zero]
+    rw [hγ (γ x), h1, hγ x, add_assoc, add_self_V, add_zero]
   have hγ2 : γ * γ = 1 := LinearEquiv.ext fun x => hγγ x
   have hinv : γ⁻¹ = γ := inv_eq_of_mul_eq_one_right hγ2
   have hinvapp : ∀ x, e (e⁻¹ x) = x := fun x => LinearEquiv.apply_symm_apply e x
@@ -167,7 +150,7 @@ private theorem comm_transvection {B : LinearMap.BilinForm (ZMod 2) V} (hB : IsS
     rw [hg (g x), hB1, hB2, hg x]
     calc x + B x v • v + B x (e v) • e v + B x v • v + B x (e v) • e v
         = x + ((B x v • v + B x v • v) + (B x (e v) • e v + B x (e v) • e v)) := by abel
-      _ = x := by rw [vec_add_self, vec_add_self, add_zero, add_zero]
+      _ = x := by rw [add_self_V, add_self_V, add_zero, add_zero]
   refine ⟨?_, ?_⟩
   · rw [pow_two]
     exact LinearEquiv.ext fun x => hgg x
@@ -239,7 +222,7 @@ theorem fixedPointFree_of_card_nine [Finite V] {B : LinearMap.BilinForm (ZMod 2)
     obtain ⟨g, hg, hgc, -⟩ :=
       CFSG.LocalAnalysis.ComponentInitial.SymplecticFlag.exists_isometry_apply_pair (B := B)
         hB.1 hnd hf hf'
-    exact ⟨⟨g, LinearMap.BilinForm.mem_isometryGroup_iff.1 hg⟩, hgc⟩
+    exact ⟨⟨g, LinearMap.mem_isometryGroup_iff.1 hg⟩, hgc⟩
   have horb : MulAction.orbit ↥(spSub B) c = {u : V | u ≠ 0} := by
     ext u
     rw [MulAction.mem_orbit_iff]
@@ -356,7 +339,7 @@ theorem eq_one_of_fixes_perp [Finite V] {B : LinearMap.BilinForm (ZMod 2) V}
     ∀ γ ∈ Γ, (∀ x : V, B x v = 0 → γ x = x) → γ = 1 := by
   intro γ hγΓ hfix
   by_contra hne
-  have : Finite (GLV V) := G11.P4InspSp.p4inspsp_finite_glv
+  have : Finite (GLV V) := SzG11S.M12Vec.finite_glv
   have hEB : E ≤ spSub B := hEΓ.trans hΓ
   have hγ : ∀ x, γ x = x + B x v • v := eq_transvection hB (hΓ hγΓ) hv hfix hne
   have hR3 : ∀ e ∈ E, e v = v ∨ B (e v) v = 1 := by

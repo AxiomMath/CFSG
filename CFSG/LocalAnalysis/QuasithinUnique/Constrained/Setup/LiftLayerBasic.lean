@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.SL2ModulesCentralQuotient
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -36,8 +38,8 @@ theorem center_eq_bot_of_odd_central_extension
       calc ⁅l₁, l₂⁆ = ⁅(l₁ * (s (π l₁))⁻¹) * s (π l₁), (l₂ * (s (π l₂))⁻¹) * s (π l₂)⁆ := by
             rw [inv_mul_cancel_right, inv_mul_cancel_right]
         _ = ⁅s (π l₁), (l₂ * (s (π l₂))⁻¹) * s (π l₂)⁆ :=
-            commutator_central_left (hdec l₁) _ _
-        _ = ⁅s (π l₁), s (π l₂)⁆ := commutator_central_right (hdec l₂) _ _
+            commutatorElement_central_mul_left (hdec l₁) _ _
+        _ = ⁅s (π l₁), s (π l₂)⁆ := comm_central_mul_right (hdec l₂) _ _
     rw [key, ← map_commutatorElement]
     exact ⟨_, rfl⟩
   have hRtop : s.range = ⊤ := by

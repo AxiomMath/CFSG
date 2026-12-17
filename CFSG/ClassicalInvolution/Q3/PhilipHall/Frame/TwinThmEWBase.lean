@@ -69,7 +69,7 @@ theorem e18_3Q8 : E18_3Q8 := by
   obtain ⟨RJ, hRJmem, hRJ, -⟩ :=
     exists_mem_RSet_ge hJ (IsPGroup.of_bot : IsPGroup 2 (⊥ : Subgroup G)) bot_le
   obtain ⟨Q, hQ⟩ := IsPGroup.exists_le_sylow hRJ.2.1
-  obtain ⟨y, hy⟩ := exists_conjSub_eq_of_sylow S Q
+  obtain ⟨y, hy⟩ := AscP1Nine3.exists_conjSub_eq_sylow S Q
   set J' : Subgroup G := conjSub y⁻¹ J with hJ'def
   set R' : Subgroup G := conjSub y⁻¹ RJ with hR'def
   have hJ'Ω : J' ∈ Ω := hΩc y⁻¹ J hJ

@@ -56,7 +56,7 @@ theorem theoremG112FixS_of_inputs
     g10_15 h10 h11 h12 h13 h1212 outerGLInput inspect_simple inspect_outer inspect_sylow
       (SzG11.sectionSQTInput_of_asA21 hA21)
   have hApply : G93ApplyStmt := g93_apply h.g93
-  have hII : G116IIStmt := g116_II h.g93 outerSL34Input
+  have hII : G116IIStmt := CFSG.Quasithin.G11.g116_II_of_inputs h.g93 outerSL34Input
   have h6 : G116Stmt := g11_6 h15 hII g116_III
   have h7 : G117Stmt :=
     g11_7 hApply e11 h.m12 noConfigL2 (noConfigOm4Minus_of_two h.om4Minus)

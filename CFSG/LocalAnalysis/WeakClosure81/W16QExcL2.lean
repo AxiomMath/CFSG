@@ -46,7 +46,7 @@ private theorem w16q_le_sup_of_sup_conj_eq_top (e : Exc1616 M V₀ V U S H φ) {
     conjClosure V H ≤ V ⊔ conjSubgroup V k ⊔ iSub16 V H := by
   have hVK : V ≤ conjClosure V H := le_conjClosure V H
   have hIK : iSub16 V H ≤ conjClosure V H := e.cfg.iSub16_le_conjClosure
-  have hcK : conjSubgroup V k ≤ conjClosure V H := w16q_conjSubgroup_le_of_le hVK hk
+  have hcK : conjSubgroup V k ≤ conjClosure V H := nineTwoA_conjSubgroup_le_of_le hVK hk
   have hmap : ((V ⊔ conjSubgroup V k ⊔ iSub16 V H).subgroupOf (conjClosure V H)).map φ = ⊤ := by
     have hsub : (V ⊔ conjSubgroup V k ⊔ iSub16 V H).subgroupOf (conjClosure V H) =
         V.subgroupOf (conjClosure V H) ⊔ (conjSubgroup V k).subgroupOf (conjClosure V H) ⊔
@@ -130,7 +130,7 @@ theorem mQuot_ne_zero (e : Exc1616 M V₀ V U S H φ) : E3.mQuot V (iSub16 V H) 
   have hVp : IsPGroup 2 V := e.cfg.cex.hyp.isPGroup
   have hle : V ⊓ iSub16 V H ≤ V := inf_le_left
   have hEq : V ⊓ iSub16 V H = V :=
-    (E3.mQuot_eq_zero_iff hVp hle).1 (by rw [w16q_mQuot_inf]; exact h0)
+    (E3.mQuot_eq_zero_iff hVp hle).1 (by rw [mQuot_inf_left]; exact h0)
   have hVI : V ≤ iSub16 V H := hEq.ge.trans inf_le_right
   exact e.cfg.not_le (hVI.trans (Cex16.iSub16_le_pCoreOf e.cfg.cex e.cfg.min.fam16))
 
@@ -171,7 +171,7 @@ theorem isL2Pair_map (e : Exc1616 M V₀ V U S H φ) :
   have hcancel : Nat.card ((V.subgroupOf (conjClosure V H)).map φ) =
       2 ^ E3.mQuot V (V ⊓ iSub16 V H) :=
     Nat.eq_of_mul_eq_mul_right Nat.card_pos hcard'
-  rwa [w16q_mQuot_inf] at hcancel
+  rwa [mQuot_inf_left] at hcancel
 
 theorem exists_gen (e : Exc1616 M V₀ V U S H φ) : ∃ k : G, Gen1616 M V₀ V U S H k := by
   have hL := e.isL2Pair_map
@@ -276,9 +276,9 @@ theorem exists_sup_eq (e : Exc1616 M V₀ V U S H φ) {k₁ k₂ : G} (hk₁ : k
   obtain ⟨vK, hvK, hvφ⟩ := Subgroup.mem_map.1
     (((V.subgroupOf (conjClosure V H)).map φ).inv_mem hsP)
   have hAK : conjSubgroup V k₂ ⊔ iSub16 V H ≤ conjClosure V H :=
-    sup_le (w16q_conjSubgroup_le_of_le hVK hk₂) e.cfg.iSub16_le_conjClosure
+    sup_le (nineTwoA_conjSubgroup_le_of_le hVK hk₂) e.cfg.iSub16_le_conjClosure
   have hBK : conjSubgroup V (k₁ * (vK : G)) ⊔ iSub16 V H ≤ conjClosure V H :=
-    sup_le (w16q_conjSubgroup_le_of_le hVK ((conjClosure V H).mul_mem hk₁ vK.2))
+    sup_le (nineTwoA_conjSubgroup_le_of_le hVK ((conjClosure V H).mul_mem hk₁ vK.2))
       e.cfg.iSub16_le_conjClosure
   have hmapA : ((conjSubgroup V k₂ ⊔ iSub16 V H).subgroupOf (conjClosure V H)).map φ =
       CFSG.CGT.Timmesfeld75.conjSubgroup (φ ⟨k₂, hk₂⟩)⁻¹
@@ -286,7 +286,7 @@ theorem exists_sup_eq (e : Exc1616 M V₀ V U S H φ) {k₁ k₂ : G} (hk₁ : k
     have hsup : (conjSubgroup V k₂ ⊔ iSub16 V H).subgroupOf (conjClosure V H) =
         (conjSubgroup V k₂).subgroupOf (conjClosure V H) ⊔
           (iSub16 V H).subgroupOf (conjClosure V H) :=
-      Subgroup.subgroupOf_sup (w16q_conjSubgroup_le_of_le hVK hk₂)
+      Subgroup.subgroupOf_sup (nineTwoA_conjSubgroup_le_of_le hVK hk₂)
         e.cfg.iSub16_le_conjClosure
     rw [hsup, Subgroup.map_sup, w16q_map_conjSubgroup φ hVK hk₂,
       show (iSub16 V H).subgroupOf (conjClosure V H) = φ.ker from e.ker.symm,
@@ -300,7 +300,7 @@ theorem exists_sup_eq (e : Exc1616 M V₀ V U S H φ) {k₁ k₂ : G} (hk₁ : k
         (conjSubgroup V (k₁ * (vK : G))).subgroupOf (conjClosure V H) ⊔
           (iSub16 V H).subgroupOf (conjClosure V H) :=
       Subgroup.subgroupOf_sup
-        (w16q_conjSubgroup_le_of_le hVK ((conjClosure V H).mul_mem hk₁ vK.2))
+        (nineTwoA_conjSubgroup_le_of_le hVK ((conjClosure V H).mul_mem hk₁ vK.2))
         e.cfg.iSub16_le_conjClosure
     rw [hsup, Subgroup.map_sup,
       w16q_map_conjSubgroup φ hVK ((conjClosure V H).mul_mem hk₁ vK.2),

@@ -51,12 +51,8 @@ private theorem isCycle_periodic {a : V} {w : Γ.Walk a a} (hw : w.IsCycle) :
         simpa using this
       have := Nat.le_of_dvd (by norm_num) hdvd
       omega
-    have hr : i % w.length ≤ w.length - 1 := by
-      have := Nat.mod_lt i hpos
-      omega
-    have hs : (i + 2) % w.length ≤ w.length - 1 := by
-      have := Nat.mod_lt (i + 2) hpos
-      omega
+    have hr : i % w.length ∈ Set.Iio w.length := Nat.mod_lt i hpos
+    have hs : (i + 2) % w.length ∈ Set.Iio w.length := Nat.mod_lt (i + 2) hpos
     exact hne (hw.getVert_injOn' hr hs h)
   · intro i
     rw [Nat.add_mod_right]

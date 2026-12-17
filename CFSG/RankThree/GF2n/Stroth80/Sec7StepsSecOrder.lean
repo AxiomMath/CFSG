@@ -61,7 +61,7 @@ theorem sec7WVSecOrder_of_points (hPts : Sec5NatPointsOmegaStatement) :
   refine ⟨fun hMinus => ?_, fun hPlus hm3 => ?_⟩
   · have hMinus' := hMinus
     obtain ⟨K₀, _, _, hK₀, b₀, c₀, hirr₀, hrep₀⟩ := hMinus
-    have hcard₀ := card_of_naturalRep hrep₀ sec39_Z_le_Vt hK₀
+    have hcard₀ := card_of_naturalRep hrep₀ aux_Z_le_Vt hK₀
     have hι₀ : Fintype.card (Fin (m - 1) ⊕ Fin (m - 1) ⊕ Fin 2) = 2 * m := by
       simp only [Fintype.card_sum, Fintype.card_fin]
       omega
@@ -72,7 +72,7 @@ theorem sec7WVSecOrder_of_points (hPts : Sec5NatPointsOmegaStatement) :
     · exfalso
       have hnat : NaturalRep (ι := Fin m' ⊕ Fin m') K (StatedOmega (StatedQuadPlus m' K))
           (Rt M (LB M Q B) t) (Vt M (LB M Q B) B Z t) Z (hc.CN t) := ⟨φ, hrange, hker, hsec⟩
-      have hcard := card_of_naturalRep hnat sec39_Z_le_Vt hKZ
+      have hcard := card_of_naturalRep hnat aux_Z_le_Vt hKZ
       have hι : Fintype.card (Fin m' ⊕ Fin m') = 2 * m' := by
         simp only [Fintype.card_sum, Fintype.card_fin]
         omega
@@ -82,7 +82,7 @@ theorem sec7WVSecOrder_of_points (hPts : Sec5NatPointsOmegaStatement) :
     · have hnat : NaturalRep (ι := Fin (m' - 1) ⊕ Fin (m' - 1) ⊕ Fin 2) K
           (StatedOmega (StatedQuadMinus m' K b c)) (Rt M (LB M Q B) t)
           (Vt M (LB M Q B) B Z t) Z (hc.CN t) := ⟨φ, hrange, hker, hsec⟩
-      have hcard := card_of_naturalRep hnat sec39_Z_le_Vt hKZ
+      have hcard := card_of_naturalRep hnat aux_Z_le_Vt hKZ
       have hι : Fintype.card (Fin (m' - 1) ⊕ Fin (m' - 1) ⊕ Fin 2) = 2 * m' := by
         simp only [Fintype.card_sum, Fintype.card_fin]
         omega
@@ -96,7 +96,7 @@ theorem sec7WVSecOrder_of_points (hPts : Sec5NatPointsOmegaStatement) :
       exact sec7_secOrder_ge hVP hq (Nat.one_le_two_pow) hk
   · have hPlus' := hPlus
     obtain ⟨K₀, _, _, hK₀, hrep₀⟩ := hPlus
-    have hcard₀ := card_of_naturalRep hrep₀ sec39_Z_le_Vt hK₀
+    have hcard₀ := card_of_naturalRep hrep₀ aux_Z_le_Vt hK₀
     have hι₀ : Fintype.card (Fin m ⊕ Fin m) = 2 * m := by
       simp only [Fintype.card_sum, Fintype.card_fin]
       omega
@@ -106,7 +106,7 @@ theorem sec7WVSecOrder_of_points (hPts : Sec5NatPointsOmegaStatement) :
       ⟨m', b, c, hm', hirr, φ, u, u', hu, hu', hu0, hu0', huu', hrange, hker, hsec, hLu, hLu'⟩
     · have hnat : NaturalRep (ι := Fin m' ⊕ Fin m') K (StatedOmega (StatedQuadPlus m' K))
           (Rt M (LB M Q B) t) (Vt M (LB M Q B) B Z t) Z (hc.CN t) := ⟨φ, hrange, hker, hsec⟩
-      have hcard := card_of_naturalRep hnat sec39_Z_le_Vt hKZ
+      have hcard := card_of_naturalRep hnat aux_Z_le_Vt hKZ
       have hι : Fintype.card (Fin m' ⊕ Fin m') = 2 * m' := by
         simp only [Fintype.card_sum, Fintype.card_fin]
         omega
@@ -122,7 +122,7 @@ theorem sec7WVSecOrder_of_points (hPts : Sec5NatPointsOmegaStatement) :
       have hnat : NaturalRep (ι := Fin (m' - 1) ⊕ Fin (m' - 1) ⊕ Fin 2) K
           (StatedOmega (StatedQuadMinus m' K b c)) (Rt M (LB M Q B) t)
           (Vt M (LB M Q B) B Z t) Z (hc.CN t) := ⟨φ, hrange, hker, hsec⟩
-      have hcard := card_of_naturalRep hnat sec39_Z_le_Vt hKZ
+      have hcard := card_of_naturalRep hnat aux_Z_le_Vt hKZ
       have hι : Fintype.card (Fin (m' - 1) ⊕ Fin (m' - 1) ⊕ Fin 2) = 2 * m' := by
         simp only [Fintype.card_sum, Fintype.card_fin]
         omega

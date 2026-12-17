@@ -3,6 +3,8 @@ module
 public import CFSG.Quasithin.H13.GoldschmidtM22CaseBS5b
 public import CFSG.Quasithin.H13.GoldschmidtM22CaseBCover
 public import CFSG.Quasithin.H13.GoldschmidtM22CaseBSetup
+import CFSG.Mathlib.GroupTheory.Perm.Sign
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
 
 public section
 
@@ -85,7 +87,7 @@ theorem card_rho_T : Nat.card (c.ρ.restr c.T_le_N).range = 8 := by
       MonoidHom.range_eq_top.mpr fun σ => by
         obtain ⟨x, hx, hσ⟩ := c.ρ.exists_eq σ
         exact ⟨⟨x, hx⟩, by rw [PermRho.restr_apply]; exact hσ⟩
-    rw [this, Subgroup.card_top, card_perm_fin_five] at h1
+    rw [this, Subgroup.card_top, card_perm_five] at h1
     exact h1
   have hT : Nat.card (Subgroup.centralizer (V : Set G)) * Nat.card (c.ρ.restr c.T_le_N).range =
       Nat.card T := by
@@ -141,7 +143,7 @@ theorem exists_noncomm {a : G} (haT : a ∈ T) (has : Equiv.Perm.sign (c.ρ a) =
       calc c.ρ a * c.ρ t = c.ρ a * c.ρ t * (c.ρ a * c.ρ a) := by rw [ha2, mul_one]
         _ = (c.ρ a * c.ρ t * c.ρ a) * c.ρ a := by rw [mul_assoc (c.ρ a * c.ρ t)]
         _ = c.ρ t * c.ρ a := by rw [h2]
-  obtain ⟨x, y, hxy, hτ⟩ := perm5_isSwap_of_odd_involution ha2 has
+  obtain ⟨x, y, hxy, hτ⟩ := isSwap_of_mul_self_of_sign ha2 has
   have hle : (c.ρ.restr c.T_le_N).range ≤
       Subgroup.centralizer ({c.ρ a} : Set (Equiv.Perm (Fin 5))) := by
     rintro _ ⟨t, rfl⟩

@@ -10,24 +10,11 @@ namespace CFSG.Quasithin.H13.L32A.C
 
 open CFSG.Open CFSG.Blueprint CFSG.QuasithinUnique CFSG.LieType.BorelTits CFSG.Quasithin
 
-theorem eq_zpowers_of_card_three {X : Type*} [Group X] [Finite X] {A : Subgroup X}
-    (hA : Nat.card A = 3) {x : X} (hx : x ∈ A) (hx1 : x ≠ 1) : A = Subgroup.zpowers x := by
-  have hle : Subgroup.zpowers x ≤ A := Subgroup.zpowers_le.mpr hx
-  have hdvd : orderOf x ∣ 3 := by
-    rw [← hA, ← Subgroup.orderOf_mk x hx]
-    exact orderOf_dvd_natCard _
-  have ho : orderOf x = 3 := by
-    rcases (Nat.dvd_prime Nat.prime_three).mp hdvd with h | h
-    · exact absurd (orderOf_eq_one_iff.mp h) hx1
-    · exact h
-  refine (Subgroup.eq_of_le_of_card_ge hle ?_).symm
-  rw [Nat.card_zpowers, ho, hA]
-
 theorem mul_comm_of_card_three {X : Type*} [Group X] [Finite X] {A : Subgroup X}
     (hA : Nat.card A = 3) {a b : X} (ha : a ∈ A) (hb : b ∈ A) : a * b = b * a := by
   by_cases ha1 : a = 1
   · rw [ha1, one_mul, mul_one]
-  rw [eq_zpowers_of_card_three hA ha ha1] at hb
+  rw [AGLEmbeddingD2.McLaughlin.OddIndex.eq_zpowers_of_card_three hA ha ha1] at hb
   obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.mp hb
   rw [← zpow_one_add, ← zpow_add_one, add_comm]
 
@@ -68,7 +55,7 @@ theorem comm_mem {y : G} (hy : y ∈ l1 T L V) {k : G} (hk : k ∈ K) :
       ((⟨y, hyH⟩ : ↥H) * ⟨k, hkH⟩ * (⟨y, hyH⟩ : ↥H)⁻¹ * (⟨k, hkH⟩ : ↥H)⁻¹) = 1 := by
     rw [map_mul, map_mul, map_mul, map_inv, map_inv, ← h1]
     group
-  exact (mk_pCore_eq_one_iff _).mp h2
+  exact (NF314pt.yo2_mk_one_iff _).mp h2
 
 theorem lbNormal (h1332 : Stmt13_3_2) : (modO2Image H (l1 T L V)).Normal := by
   have hcm : ∀ y ∈ l1 T L V, ∀ k ∈ K, y * k * y⁻¹ * k⁻¹ ∈ pCoreOf 2 H :=
@@ -227,7 +214,7 @@ theorem pRank_kb (h1222 : Stmt12_2_2) (h1332 : Stmt13_3_2) (h1334 : A6.Stmt13_3_
       rw [this, map_one]
     have hy1 : y ≠ 1 := by
       intro h
-      have heO : e ∈ pCoreOf 2 H := (mk_pCore_eq_one_iff _).mp h
+      have heO : e ∈ pCoreOf 2 H := (NF314pt.yo2_mk_one_iff _).mp h
       obtain ⟨k, hk⟩ := (pCoreOf_isPGroup 2 H) ⟨e, heO⟩
       have hk' : e ^ 2 ^ k = 1 := by simpa using congrArg Subtype.val hk
       have hcop : Nat.Coprime (2 ^ k) 3 := Nat.Coprime.pow_left k (by norm_num)
@@ -408,7 +395,7 @@ theorem mem_cent_cases (h28 : Lemma14_7_28) (h1222 : Stmt12_2_2) (h1332 : Stmt13
   classical
   have hcard := C.card_lb h1222 h1332 h1334
   have hLbN : (modO2Image H (l1 T L V)).Normal := C.lbNormal h1332
-  have hLz := eq_zpowers_of_card_three hcard hx hx1
+  have hLz := AGLEmbeddingD2.McLaughlin.OddIndex.eq_zpowers_of_card_three hcard hx hx1
   have hN := C.cent_inf_cent h28 h1222 h1332 h1334 hLie
   have hx3 : x ^ 3 = 1 := by
     have hd : orderOf x ∣ 3 := by

@@ -9,6 +9,8 @@ public import CFSG.Certificates.Kernel.Spor.TabWords
 public import CFSG.Certificates.Kernel.Co1PTextSound
 public import CFSG.Sporadic.Th.TableSpec
 public import CFSG.Certificates.Kernel.SporSch.TblSound
+import CFSG.Init.Data.Array.Basic
+import CFSG.Certificates.Kernel.Spor.PackFld
 
 public section
 
@@ -59,21 +61,10 @@ theorem nw_eq : parseWords (nWordsStr ()) = NWL.toArray := by
   rw [NW.eq, parseWords_eq]
   rfl
 
-theorem compT_TR {n : Nat} {P Q : Table} {f g : Nat → Nat} (hP : TR n P f) (hQ : TR n Q g) :
-    TR n (compT n P Q) fun x => f (g x) := by
-  refine ⟨by simp [compT], fun i hi => ?_⟩
-  obtain ⟨q1, q2⟩ := hQ.2 i hi
-  obtain ⟨p1, p2⟩ := hP.2 _ q2
-  refine ⟨?_, p2⟩
-  unfold ap compT
-  rw [getElem!_pos _ i (by simpa using hi), Array.getElem_ofFn]
-  unfold ap at q1 p1
-  rw [q1, p1]
-
 theorem tabEq_true {n : Nat} {P Q : Table} {f g : Nat → Nat} (hP : TR n P f) (hQ : TR n Q g)
     (h : ∀ i < n, f i = g i) : tabEq n P Q = true := by
   unfold tabEq
-  rw [allIn_eq_true]
+  rw [PK.mth_allIn_iff]
   intro i _ hi
   rw [(hP.2 i hi).1, (hQ.2 i hi).1, h i hi]
   exact beq_self_eq_true _
@@ -81,7 +72,7 @@ theorem tabEq_true {n : Nat} {P Q : Table} {f g : Nat → Nat} (hP : TR n P f) (
 theorem tabEq_false {n : Nat} {P Q : Table} {f g : Nat → Nat} (hP : TR n P f) (hQ : TR n Q g)
     {i : Nat} (hi : i < n) (h : f i ≠ g i) : tabEq n P Q = false := by
   unfold tabEq
-  rw [Bool.eq_false_iff, ne_eq, allIn_eq_true]
+  rw [Bool.eq_false_iff, ne_eq, PK.mth_allIn_iff]
   intro H
   have := H i (Nat.zero_le _) hi
   rw [(hP.2 i hi).1, (hQ.2 i hi).1] at this
@@ -126,7 +117,7 @@ theorem be_TR : TR 1540 (genTables OJ 2) (r32 BE) := by
 
 theorem conj_TR (w : List Int) :
     TR 1540 (CFSG.Sporadic.J1.Sylow.Native.conjT 1540 (genTables OJ) (genTables OJ 2) w) (xp w) := by
-  have h := compT_TR (word_TR w) (compT_TR be_TR (word_TR (invWord w)))
+  have h := RelTR.compT_TR (word_TR w) (RelTR.compT_TR be_TR (word_TR (invWord w)))
   exact h
 
 theorem nodupB_spec : ∀ (l : List Nat) (s : Nat), nodupB l s = true →
@@ -169,10 +160,6 @@ theorem lens : TWL.length = 2926 ∧ NWL.length = 60 ∧ TWL.head? = some [] := 
   unfold shapeOK at h
   simp only [Bool.and_eq_true, beq_iff_eq] at h
   exact ⟨h.1.1, h.1.2, h.2⟩
-
-theorem get!_map {α β : Type} [Inhabited α] [Inhabited β] (a : Array α) (f : α → β) {i : Nat}
-    (hi : i < a.size) : (a.map f)[i]! = f a[i]! := by
-  rw [getElem!_pos _ i (by simpa using hi), Array.getElem_map, getElem!_pos a i hi]
 
 theorem get!_list {α : Type} [Inhabited α] (l : List α) (d : α) {i : Nat} (hi : i < l.length) :
     l.toArray[i]! = l.getD i d := by
@@ -229,7 +216,7 @@ theorem slice_spec {L N K : Nat} {p : Nat → Bool} (hK : N ≤ K * L)
     rw [Nat.div_lt_iff_lt_mul hL]
     omega
   have h' := allN_spec (h (i / L) hs) (i % L) (Nat.mod_lt _ hL)
-  rw [strictB_eq] at h'
+  rw [PackFld.strictB_eqP] at h'
   have e : Nat.add (Nat.mul (i / L) L) (i % L) = i := by
     change i / L * L + i % L = i
     have := Nat.div_add_mod i L
@@ -295,12 +282,12 @@ theorem expK_rule (n k : Nat) :
 theorem ruleOK_spec {k : Nat} (h : ruleOK k = true) : ruA k < k + 5 ∧ ruB k < k + 5 ∧
     ∀ x < 1540, tabS (ruB k) x < 1540 ∧ tabS (k + 5) x = tabS (ruA k) (tabS (ruB k) x) := by
   unfold ruleOK at h
-  rw [strictB_eq, strictB_eq] at h
+  rw [PackFld.strictB_eqP, PackFld.strictB_eqP] at h
   have h1 := (bAnd_iff _ _).1 h
   have h2 := (bAnd_iff _ _).1 h1.2
   refine ⟨Eq.mp Nat.blt_eq h1.1, Eq.mp Nat.blt_eq h2.1, fun x hx => ?_⟩
   have h3 := allN_spec h2.2 x hx
-  rw [strictB_eq] at h3
+  rw [PackFld.strictB_eqP] at h3
   have h4 := (bAnd_iff _ _).1 h3
   exact ⟨Eq.mp Nat.blt_eq h4.1, Nat.eq_of_beq_eq_true h4.2⟩
 
@@ -332,7 +319,7 @@ theorem tabS_spec : ∀ (n s : Nat), s < n + 5 → s < 231 → ∀ x < 1540,
 theorem words_spec {i : Nat} (hi : i < 60) : wsV i < 231 ∧ wsI i < 231 ∧
     expK 300 (wsV i) = NWL.getD i [] ∧ expK 300 (wsI i) = invWord (NWL.getD i []) := by
   have h := allN_spec wordsOK_ok i hi
-  rw [strictB_eq, strictB_eq] at h
+  rw [PackFld.strictB_eqP, PackFld.strictB_eqP] at h
   have h1 := (bAnd_iff _ _).1 h
   have h2 := (bAnd_iff _ _).1 h1.2
   have h3 := (bAnd_iff _ _).1 h2.2
@@ -354,7 +341,7 @@ theorem norm_pt {i : Nat} (hi : i < 60) :
     rw [h3.2, h1.2]
   have hn := slice_spec (L := 15) (N := 60) (K := 4) (p := normK) (by norm_num) normAll i hi
   unfold normK at hn
-  rw [strictB_eq, strictB_eq] at hn
+  rw [PackFld.strictB_eqP, PackFld.strictB_eqP] at hn
   cases h1 : normAtK (wsV i) (wsI i) 1
   · rw [h1] at hn
     refine Or.inr fun x hx => ?_
@@ -368,7 +355,7 @@ theorem sy_hTW : ∀ p < 2926, TR 1540 ((TWL.toArray.map
     (CFSG.Sporadic.J1.Sylow.Native.conjT 1540 (genTables OJ) (genTables OJ 2)))[p]!)
       (xp (TWL.getD p [])) := fun p hp => by
   obtain ⟨hl1, -, -⟩ := lens
-  rw [get!_map _ _ (by simpa [hl1] using hp), get!_list TWL [] (by omega)]
+  rw [CFSG.getElem!_map_lt _ _ (by simpa [hl1] using hp), get!_list TWL [] (by omega)]
   exact conj_TR _
 
 theorem sy_hTW2 : ∀ p < 2926, TR 1540 (((TWL.toArray.map
@@ -376,23 +363,23 @@ theorem sy_hTW2 : ∀ p < 2926, TR 1540 (((TWL.toArray.map
       fun t => compT 1540 t t)[p]!) (fun x => xp (TWL.getD p []) (xp (TWL.getD p []) x)) :=
   fun p hp => by
     obtain ⟨hl1, -, -⟩ := lens
-    rw [get!_map _ _ (by simpa [hl1] using hp)]
-    exact compT_TR (sy_hTW p hp) (sy_hTW p hp)
+    rw [CFSG.getElem!_map_lt _ _ (by simpa [hl1] using hp)]
+    exact RelTR.compT_TR (sy_hTW p hp) (sy_hTW p hp)
 
 theorem sy_hV : ∀ i < 60, TR 1540 ((NWL.toArray.map (wordT 1540 (genTables OJ)))[i]!)
     (wp (NWL.getD i [])) := fun i hi => by
   obtain ⟨-, hl2, -⟩ := lens
-  rw [get!_map _ _ (by simpa [hl2] using hi), get!_list NWL [] (by omega)]
+  rw [CFSG.getElem!_map_lt _ _ (by simpa [hl2] using hi), get!_list NWL [] (by omega)]
   exact word_TR _
 
 theorem sy_hVi : ∀ i < 60, TR 1540 ((NWL.toArray.map fun w => wordT 1540 (genTables OJ) (invWord w))[i]!)
     (wp (invWord (NWL.getD i []))) := fun i hi => by
   obtain ⟨-, hl2, -⟩ := lens
-  rw [get!_map _ _ (by simpa [hl2] using hi), get!_list NWL [] (by omega)]
+  rw [CFSG.getElem!_map_lt _ _ (by simpa [hl2] using hi), get!_list NWL [] (by omega)]
   exact word_TR _
 
 theorem sy_hb2 : TR 1540 (compT 1540 (genTables OJ 2) (genTables OJ 2)) fun x => r32 BE (r32 BE x) :=
-  compT_TR be_TR be_TR
+  RelTR.compT_TR be_TR be_TR
 
 theorem sy_hkey : ∀ p < 2926, ∀ q < 2926, p < q →
     keyOf (xp (TWL.getD p []) 0) (xp (TWL.getD p []) 1) ∉ keys2 (TWL.getD q []) := by
@@ -423,9 +410,9 @@ theorem sy_pair : pairCheck 1540 (TWL.toArray.map
     ((TWL.toArray.map (CFSG.Sporadic.J1.Sylow.Native.conjT 1540 (genTables OJ) (genTables OJ 2))).map
       fun t => compT 1540 t t) = true := by
   unfold pairCheck
-  rw [allIn_eq_true]
+  rw [PK.mth_allIn_iff]
   intro p _ hp
-  rw [allIn_eq_true]
+  rw [PK.mth_allIn_iff]
   intro q hpq hq
   simp only [Bool.and_eq_true, Bool.not_eq_true']
   refine ⟨tabEq_false_key (by norm_num) (sy_hTW p (by omega)) (sy_hTW q hq) fun e => ?_,
@@ -439,12 +426,12 @@ theorem sy_norm : normCheck 1540 (genTables OJ 2) (compT 1540 (genTables OJ 2) (
   obtain ⟨-, hl2, -⟩ := lens
   unfold normCheck
   simp only [Bool.and_eq_true]
-  refine ⟨allIn_eq_true.2 fun i _ hi => ?_, allIn_eq_true.2 fun i _ hi => ?_⟩
-  · have hT := compT_TR (sy_hV i hi) (compT_TR be_TR (sy_hVi i hi))
+  refine ⟨PK.mth_allIn_iff.2 fun i _ hi => ?_, PK.mth_allIn_iff.2 fun i _ hi => ?_⟩
+  · have hT := RelTR.compT_TR (sy_hV i hi) (RelTR.compT_TR be_TR (sy_hVi i hi))
     rcases norm_pt hi with h | h
     · exact Bool.or_eq_true_iff.2 (Or.inl (tabEq_true hT be_TR h))
     · exact Bool.or_eq_true_iff.2 (Or.inr (tabEq_true hT sy_hb2 h))
-  · rw [allIn_eq_true]
+  · rw [PK.mth_allIn_iff]
     intro j hij hj
     simp only [Bool.not_eq_true']
     refine tabEq_false_key (by norm_num) (sy_hV i (by omega)) (sy_hV j hj) fun e => ?_
@@ -472,10 +459,10 @@ theorem sy_f : fCheck 1540 (NWL.toArray.map (wordT 1540 (genTables OJ)))[fIdx ()
   have hFi : TR 1540 ((NWL.toArray.map fun w => wordT 1540 (genTables OJ) (invWord w))[17]!)
       (wp (invWord fW)) := sy_hVi 17 (by norm_num)
   simp only [Bool.and_eq_true, Bool.not_eq_true']
-  refine ⟨⟨?_, ?_⟩, allIn_eq_true.2 fun p h1 hp => ?_⟩
+  refine ⟨⟨?_, ?_⟩, PK.mth_allIn_iff.2 fun p h1 hp => ?_⟩
   · have hP : TR 1540 (powT 1540 5 ((NWL.toArray.map (wordT 1540 (genTables OJ)))[17]!))
         fun x => wp fW (wp fW (wp fW (wp fW (wp fW x)))) :=
-      compT_TR hF (compT_TR hF (compT_TR hF (compT_TR hF (compT_TR hF (idT_TR (by norm_num))))))
+      RelTR.compT_TR hF (RelTR.compT_TR hF (RelTR.compT_TR hF (RelTR.compT_TR hF (RelTR.compT_TR hF (idT_TR (by norm_num))))))
     exact tabEq_true hP (idT_TR (by norm_num)) fun x hx =>
       Nat.eq_of_beq_eq_true (hf1 x hx)
   · have hm : ¬ (wp fW 0 = 0 ∧ wp fW 1 = 1) := fun ⟨a, b⟩ => by
@@ -488,7 +475,7 @@ theorem sy_f : fCheck 1540 (NWL.toArray.map (wordT 1540 (genTables OJ)))[fIdx ()
     · exact tabEq_false hF (idT_TR (by norm_num)) (i := 1) (by norm_num) fun e => hm ⟨h0, e⟩
     · exact tabEq_false hF (idT_TR (by norm_num)) (i := 0) (by norm_num) h0
   · have hmv := sy_hfm p hp h1
-    have hC := compT_TR hF (compT_TR (sy_hTW p hp) hFi)
+    have hC := RelTR.compT_TR hF (RelTR.compT_TR (sy_hTW p hp) hFi)
     simp only [Bool.and_eq_true, Bool.not_eq_true']
     exact ⟨tabEq_false_key (by norm_num) hC (sy_hTW p hp) fun e => hmv (by rw [e]; exact List.mem_cons_self),
       tabEq_false_key (by norm_num) hC (sy_hTW2 p hp) fun e =>
@@ -500,10 +487,10 @@ theorem sy_b : bCheck 1540 (genTables OJ 2) (compT 1540 (genTables OJ 2) (genTab
       fun t => compT 1540 t t) = true := by
   obtain ⟨hl1, -, -⟩ := lens
   unfold bCheck
-  rw [allIn_eq_true]
+  rw [PK.mth_allIn_iff]
   intro p h1 hp
   have hmv := movesAll_spec b_ok _ (tail_mem h1 (by omega))
-  have hC := compT_TR be_TR (compT_TR (sy_hTW p hp) sy_hb2)
+  have hC := RelTR.compT_TR be_TR (RelTR.compT_TR (sy_hTW p hp) sy_hb2)
   simp only [Bool.and_eq_true, Bool.not_eq_true']
   exact ⟨tabEq_false_key (by norm_num) hC (sy_hTW p hp) fun e => hmv (by rw [e]; exact List.mem_cons_self),
     tabEq_false_key (by norm_num) hC (sy_hTW2 p hp) fun e =>

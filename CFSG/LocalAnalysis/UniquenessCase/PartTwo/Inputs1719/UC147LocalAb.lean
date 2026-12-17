@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Inputs1719.UC147LocalLift
 import CFSG.GroupTheory.ABGLocalTools.FrobeniusFixedPoints
 import CFSG.HardMathSupport.Solomon.UniquenessMaximal.Sec7L710YBasic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
 
 public section
 
@@ -369,20 +371,6 @@ theorem closure_fixed_conj_eq_top {H W : Type*} [Group H] [Group W] [Finite H] [
   exact Subgroup.map_top_of_surjective e.toMonoidHom e.surjective
 
 
-theorem zpowers_eq_of_card_three {H : Type*} [Group H] [Finite H] {B : Subgroup H}
-    (hB : Nat.card ↥B = 3) {b : H} (hb : b ∈ B) (hb1 : b ≠ 1) :
-    Subgroup.zpowers b = B := by
-  have hdvd : orderOf b ∣ 3 := by
-    have h := orderOf_dvd_natCard (⟨b, hb⟩ : ↥B)
-    rwa [hB, Subgroup.orderOf_mk] at h
-  have hord : orderOf b = 3 := by
-    rcases Nat.prime_three.eq_one_or_self_of_dvd (orderOf b) hdvd with h1 | h3
-    · exact absurd h1 (orderOf_eq_one_iff.not.mpr hb1)
-    · exact h3
-  have hcard : Nat.card (↥(Subgroup.zpowers b)) = 3 := by
-    rw [Nat.card_zpowers, hord]
-  exact Subgroup.eq_of_le_of_card_ge (Subgroup.zpowers_le.mpr hb) (by rw [hcard, hB])
-
 
 namespace Ctx147
 
@@ -415,8 +403,8 @@ theorem le_M_of_section_elemAbelian (c : Ctx147 D L n r p A X B R)
     simpa using hxbot
   have hHcard : Nat.card ↥H = 21 := by
     have h :=
-      CFSG.HardMathSupport.Solomon.UniquenessMaximal.Sec7L710.card_sup_mul_card_inf_of_le_normalizer
-        (A := B) (N := R₁) hBR1
+      nfCard_sup_mul_card_inf
+        (A := B) (B := R₁) hBR1
     rw [hdisjBR₁, c.card_B, hR1card] at h
     simpa [H] using h
   have hqH : ¬ q ∣ Nat.card ↥H := by

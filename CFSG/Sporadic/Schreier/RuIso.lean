@@ -1,9 +1,11 @@
 module
 
-public import CFSG.Sporadic.Schreier.RuCheckIso
 public import CFSG.Sporadic.Ru
 import all CFSG.Blueprint.NativeSporadic
 public import CFSG.Sporadic.Schreier.RuReps
+import CFSG.Mathlib.Algebra.Group.End
+import Certificates.Kernel.SporSch.Ru.Sig2251T
+public import CFSG.Sporadic.Schreier.RuCheckIsoInputs
 
 public noncomputable section
 
@@ -21,7 +23,7 @@ theorem ruD_n : ruD.n = 4060 := rfl
 @[expose] def ruTau : Equiv.Perm (Fin 4060) := CFSG.Monster.B.Co2.permOfArr 4060 ruSigmaA
 
 theorem rep_ruTau : CFSG.Monster.B.Co2.Rep 4060 ruSigmaA ruTau :=
-  (CFSG.Monster.B.Co2.rep_permOfArr ruIso_check.1).1
+  (CFSG.Monster.B.Co2.rep_permOfArr CertificateChecks.KernelSporSch.RuSig.facts_proved.1).1
 
 @[expose] def ruJPerm : J ruD →* Equiv.Perm (Fin 4060) :=
   (Equiv.permCongrHom (finCongr ruD_n)).toMonoidHom.comp (MulAction.toPermHom (J ruD) (Fin ruD.n))
@@ -41,9 +43,6 @@ theorem ruJPerm_apply (g : J ruD) (x : Fin 4060) :
 theorem perm_conj_inv_apply {α : Type*} (τ f : Equiv.Perm α) (x : α) :
     (MulAut.conj τ⁻¹ f) x = τ⁻¹ (f (τ x)) := by
   rw [MulAut.conj_apply, Equiv.Perm.mul_apply, Equiv.Perm.mul_apply, inv_inv]
-
-theorem perm_inv_apply_self {α : Type*} (τ : Equiv.Perm α) (x : α) : τ⁻¹ (τ x) = x :=
-  τ.symm_apply_apply x
 
 theorem ruJtoP_apply_conj (g : J ruD) (x : Fin 4060) :
     ruJtoP g x = (MulAut.conj ruTau⁻¹ (ruJPerm g)) x := by
@@ -69,15 +68,15 @@ theorem ruJtoP_gen
     apply Fin.ext
     rw [ruJPerm_apply, ← hT _ (lt_of_lt_of_eq (ruTau x).2 ruD_n.symm), ← rep_ruTau x, ← h x x.2,
       ha x, rep_ruTau (A x)]
-  rw [ruJtoP_apply, h1, perm_inv_apply_self]
+  rw [ruJtoP_apply, h1, pinv_apply_self]
 
 theorem ruJtoP_a :
     ruJtoP (a ruD) = ruA0 :=
-  ruJtoP_gen (rep_a ruD_base) rep_ruA0 fun i hi => (ruIso_check.2 i hi).1
+  ruJtoP_gen (rep_a ruD_base) rep_ruA0 fun i hi => (CertificateChecks.KernelSporSch.RuSig.facts_proved.2 i hi).1
 
 theorem ruJtoP_b :
     ruJtoP (b ruD) = ruA1 :=
-  ruJtoP_gen (rep_b ruD_base) rep_ruA1 fun i hi => (ruIso_check.2 i hi).2
+  ruJtoP_gen (rep_b ruD_base) rep_ruA1 fun i hi => (CertificateChecks.KernelSporSch.RuSig.facts_proved.2 i hi).2
 
 theorem ruJtoP_injective : Function.Injective ruJtoP := by
   have := faithful ruD_base
@@ -102,11 +101,6 @@ def ruSeedEquiv :
 def ruEquivP :
 
     CFSG.Blueprint.NativeSporadic.Ru ≃* ruP := ruSeedEquiv.trans ruJEquivP
-
-theorem card_ruP' :
-    Nat.card ruP = 145926144000 := by
-  rw [← Nat.card_congr (MulEquiv.toEquiv ruEquivP)]
-  exact CFSG.Sporadic.Ru.card_Ru
 
 theorem isSimpleGroup_ruJ : IsSimpleGroup (J ruD) :=
   isSimpleGroup_J CFSG.Sporadic.Ru.ruFacts (by decide) (by decide) (k := 2) rfl (by decide)

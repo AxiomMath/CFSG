@@ -9,14 +9,6 @@ namespace CFSG.LieType.Ree
 
 open CFSG.Blueprint CFSG.Blueprint.Chevalley CFSG.LieType.Chevalley CFSG.LieType.Simplicity
 
-theorem label_position_injective
-    {τ : Tag} : Function.Injective (Label.position (τ := τ)) := by
-  intro a b h
-  by_contra hab
-  rcases Label.precedes_or_precedes hab with h' | h'
-  · exact (Label.position_lt_position h').ne h
-  · exact (Label.position_lt_position h').ne h.symm
-
 namespace ReeTag
 
 abbrev titsGamma :
@@ -120,7 +112,7 @@ theorem card_label_F4 : Fintype.card (Label F4.tag) = 52 := by
 @[expose] def titsLabelEquiv : Label F4.tag ≃ Fin 52 :=
   Equiv.ofBijective (fun a => ⟨a.position, lt_of_lt_of_eq a.position_lt_card card_label_F4⟩)
     ((Fintype.bijective_iff_injective_and_card _).2
-      ⟨fun _ _ h => label_position_injective (congrArg Fin.val h), by
+      ⟨fun _ _ h => TauCetiBridge.BigCell.position_injective (congrArg Fin.val h), by
         rw [card_label_F4, Fintype.card_fin]⟩)
 
 theorem coe_titsLabelEquiv

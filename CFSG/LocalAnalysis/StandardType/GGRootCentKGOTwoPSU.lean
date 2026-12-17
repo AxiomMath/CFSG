@@ -13,6 +13,9 @@ import CFSG.LieType.SeitzGeneration.ExcWideThree.Parrott.D4Graph.A2Split.SylowAb
 import CFSG.LocalAnalysis.StandardType.GGRootDetectSUDiag
 import CFSG.LocalAnalysis.StandardType.GGRootCentKGOTwoPSUCent
 import CFSG.LocalAnalysis.StandardType.GGRootCentKGOTwoPSULevi
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.Data.Matrix.Basis
+import CFSG.Shared.Open.LocalVocabulary
 
 public section
 
@@ -31,18 +34,6 @@ variable {f m : ℕ} {K : Type} [Field K] [Finite K] [CharP K 2]
 private abbrev gramJm (m : ℕ) : Matrix (Fin (m + 1)) (Fin (m + 1)) K :=
   AutPSU.gramJ (K := K) (m + 1)
 
-private theorem diag_comm_one_add_single {K : Type} [Field K] {n : ℕ} (t : Fin n → K)
-    {i j : Fin n} (h : t i = t j) :
-    Matrix.diagonal t * (1 + Matrix.single i j (1 : K)) =
-      (1 + Matrix.single i j (1 : K)) * Matrix.diagonal t := by
-  rw [Matrix.add_mul, Matrix.mul_add, Matrix.one_mul, Matrix.mul_one]
-  ext a c
-  simp only [Matrix.add_apply, Matrix.mul_diagonal, Matrix.diagonal_mul, Matrix.single_apply]
-  split_ifs with hac
-  · obtain ⟨rfl, rfl⟩ := hac
-    rw [h, mul_one, one_mul]
-  · simp
-
 private theorem diagGL_comm_rootU (_h : UnitaryFieldData 2 f K) (hm : 1 ≤ m)
     {t : Fin (m + 1) → K} (ht : ∀ a, t a ≠ 0) (h0 : t 0 = 1) (hl : t (Fin.last m) = 1) :
     (RootDetectSU.diagGL t ht : GL (Fin (m + 1)) K) *
@@ -51,7 +42,7 @@ private theorem diagGL_comm_rootU (_h : UnitaryFieldData 2 f K) (hm : 1 ≤ m)
         (RootDetectSU.diagGL t ht : GL (Fin (m + 1)) K) := by
   apply Units.ext
   rw [Units.val_mul, Units.val_mul, RootDetectSU.coe_diagGL, AutPSU.coe_rootU hm]
-  exact diag_comm_one_add_single t (by rw [h0, hl])
+  exact CFSG.diag_comm_one_add_single t (by rw [h0, hl])
 
 private theorem diagGL_comm_lroot (_h : UnitaryFieldData 2 f K)
     {hi₀ : (0 : Fin (m + 1)) ≠ Fin.rev 0}
@@ -63,7 +54,7 @@ private theorem diagGL_comm_lroot (_h : UnitaryFieldData 2 f K)
   apply Units.ext
   rw [Units.val_mul, Units.val_mul, RootDetectSU.coe_diagGL, AutPSU.coe_lroot]
   have hrev : (Fin.rev (0 : Fin (m + 1))) = Fin.last m := rfl
-  exact diag_comm_one_add_single t (by rw [h0, hrev, hl])
+  exact CFSG.diag_comm_one_add_single t (by rw [h0, hrev, hl])
 
 theorem pCoreOf_le_range_of_rootU (h : UnitaryFieldData 2 f K) (hm : 3 ≤ m)
     {G : Type} [Group G] {ψ : AutPSU.PJ h (m + 1) →* G}
@@ -88,7 +79,7 @@ theorem pCoreOf_le_range_of_rootU (h : UnitaryFieldData 2 f K) (hm : 3 ≤ m)
     AutPSU.projU h (AutPSU.lroot (unitaryInvolution K 2 f) hi₀) with hy₀
   have haM : a ∈ Subgroup.normalizer (ψ.range : Set G) ⊓
       Subgroup.centralizer {ψ r₀} := by
-    have := GGRootNorm.pCoreOf_le (Subgroup.normalizer (ψ.range : Set G) ⊓
+    have := RCKC1.rckGL1_pCoreOf_le (Subgroup.normalizer (ψ.range : Set G) ⊓
       Subgroup.centralizer {ψ (AutPSU.projU h (AutPSU.rootU (f := f) m))}) ha
     simpa [hr₀] using this
   have ha_norm : a ∈ Subgroup.normalizer (ψ.range : Set G) := haM.1
@@ -210,7 +201,7 @@ theorem pCoreOf_le_range_of_rootU (h : UnitaryFieldData 2 f K) (hm : 3 ≤ m)
   have hα2 : ∃ n, α ^ 2 ^ n = 1 := by
     have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
     obtain ⟨n, hn⟩ := (IsPGroup.iff_orderOf.mp
-      (GGRootNorm.isPGroup_pCoreOf (Subgroup.normalizer (ψ.range : Set G) ⊓
+      (ASVolI.burnsideI23x_pCoreOf_isPGroup (Subgroup.normalizer (ψ.range : Set G) ⊓
         Subgroup.centralizer {ψ r₀})))
       (⟨a, ha⟩ : ↥(pCoreOf 2 (Subgroup.normalizer (ψ.range : Set G) ⊓
         Subgroup.centralizer {ψ r₀})))
@@ -242,7 +233,7 @@ theorem pCoreOf_le_range_of_rootU (h : UnitaryFieldData 2 f K) (hm : 3 ≤ m)
   let Inn : Subgroup (MulAut (AutPSU.PJ h (m + 1))) :=
     (MulAut.conj : AutPSU.PJ h (m + 1) →* MulAut (AutPSU.PJ h (m + 1))).range
   have hInn_normal : Inn.Normal :=
-    CFSG.LieType.SeitzGeneration.ExcWideThree.Parrott.D4Graph.normal_range_conj
+    mulAut_conj_range_normal
   have hInn_le : Inn ≤ AutPSU.inndiag h := AutPSU.inn_le_inndiag h
   have : (Inn.subgroupOf (AutPSU.inndiag h)).Normal := hInn_normal.subgroupOf _
   let q : (AutPSU.inndiag h) ⧸ (Inn.subgroupOf (AutPSU.inndiag h)) :=
@@ -320,7 +311,7 @@ theorem ggRootCentOTwoTag_PSU : GGRootCentOTwoTag .PSU := by
     have hK : Nat.card (GaloisField 2 (2 * f)) = (2 ^ f) ^ 2 :=
       card_galoisField_two_mul 2 f hf
     have h : UnitaryFieldData 2 f (GaloisField 2 (2 * f)) :=
-      RootDetectSU.unitaryFieldData_two hK hf
+      SeitzReduction.SymplecticPilot.ctua_unitaryFieldData hK hf
     have hC' : Subgroup.centralizer (ψ.range : Set G) = ⊥ := hC
     obtain ⟨w, hw⟩ := AutPSU.exists_conj_rootU_of_rootInvolution (f := f) (m := m)
       (K := GaloisField 2 (2 * f)) hK hr

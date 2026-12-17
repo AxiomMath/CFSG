@@ -2,6 +2,12 @@ module
 
 public import CFSG.Quasithin.EmptyFaithful.S151TCQ
 public import CFSG.Quasithin.EmptyFaithful.S151TBDef
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -11,40 +17,6 @@ open CFSG.Open CFSG.QuasithinUnique CFSG.LieType.BorelTits CFSG.Quasithin CFSG.Q
 open scoped commutatorElement
 
 variable {G : Type} [Group G]
-
-theorem eq_top_of_isPGroup_quotient_of_perfect [Finite G] {L : Subgroup G} (hperf : ⁅L, L⁆ = L)
-    (N : Subgroup ↥L) [N.Normal] (hN : IsPGroup 2 (↥L ⧸ N)) : N = ⊤ := by
-  have : Group.IsPerfect ↥L := Subgroup.isPerfect_iff.mpr hperf
-  by_contra hne
-  have : Nontrivial (↥L ⧸ N) := QuotientGroup.nontrivial_iff.mpr hne
-  have : Group.IsNilpotent (↥L ⧸ N) := hN.isNilpotent
-  exact Group.IsPerfect.not_isNilpotent (↥L ⧸ N) ‹_›
-
-theorem conj_eq_of_card_two {Z : Subgroup G} (hZ : Nat.card ↥Z = 2) {g : G}
-    (hg : g ∈ Subgroup.normalizer (Z : Set G)) {z : G} (hz : z ∈ Z) : g * z * g⁻¹ = z := by
-  by_cases hz1 : z = 1
-  · subst hz1
-    simp
-  · obtain ⟨y, -, hy⟩ := (Nat.card_eq_two_iff' (1 : ↥Z)).1 hZ
-    have h1 : (⟨z, hz⟩ : ↥Z) = y := hy _ (fun h => hz1 (congrArg Subtype.val h))
-    have hgz : g * z * g⁻¹ ∈ Z := (Subgroup.mem_normalizer_iff.1 hg z).1 hz
-    have hne : g * z * g⁻¹ ≠ 1 := fun h => hz1 (by simpa using h)
-    have h2 : (⟨g * z * g⁻¹, hgz⟩ : ↥Z) = y := hy _ (fun h => hne (congrArg Subtype.val h))
-    exact congrArg Subtype.val (h2.trans h1.symm)
-
-theorem sq_eq_one_of_card_two {Z : Subgroup G} (hZ : Nat.card ↥Z = 2) {z : G} (hz : z ∈ Z) :
-    z ^ 2 = 1 := by
-  have h := pow_card_eq_one' (G := ↥Z) (x := ⟨z, hz⟩)
-  rw [hZ] at h
-  exact congrArg Subtype.val h
-
-theorem mem_normalizer_inf {A B : Subgroup G} {g : G} (hA : g ∈ Subgroup.normalizer (A : Set G))
-    (hB : g ∈ Subgroup.normalizer (B : Set G)) :
-    g ∈ Subgroup.normalizer ((A ⊓ B : Subgroup G) : Set G) := by
-  rw [Subgroup.mem_normalizer_iff] at hA hB ⊢
-  intro x
-  simp only [Subgroup.mem_inf]
-  exact and_congr (hA x) (hB x)
 
 theorem blockU_le_omegaOneCenterOf [Finite G] {L R : Subgroup G} (hperf : ⁅L, L⁆ = L)
     (hRN : R ≤ Subgroup.normalizer (L : Set G))
@@ -71,7 +43,7 @@ theorem blockU_le_omegaOneCenterOf [Finite G] {L R : Subgroup G} (hperf : ⁅L, 
   have hcardZ : Nat.card ↥(blockZ L) = 2 := hZ ▸ hcard
   have hUN : G₀ ≤ Subgroup.normalizer (blockU L : Set G) := fun x hx => by
     rw [hU]
-    exact normalizer_commutator (hPN hx) (hG₀N hx)
+    exact mem_normalizer_commutator' (hPN hx) (hG₀N hx)
   have hUP : blockU L ≤ P := by
     rw [hU, Subgroup.commutator_le]
     intro x hx l hl
@@ -83,14 +55,14 @@ theorem blockU_le_omegaOneCenterOf [Finite G] {L R : Subgroup G} (hperf : ⁅L, 
     rw [e]
     exact P.mul_mem hx h1
   have hZN : G₀ ≤ Subgroup.normalizer (blockZ L : Set G) := fun x hx =>
-    mem_normalizer_inf (hUN hx) (s151v_mem_normalizer_centralizer (hG₀N hx))
+    LocalAnalysis.WeakClosure81.seven_twelve_root_mem_normalizer_inf (hUN hx) (mem_normalizer_centralizer_of_mem (hG₀N hx))
   have hZV : blockZ L ≤ V := by
     intro z hz
     have hzC : z ∈ Subgroup.centralizer (P : Set G) := by
       rw [Subgroup.mem_centralizer_iff]
       intro h hh
       exact mul_inv_eq_iff_eq_mul.1 (conj_eq_of_card_two hcardZ (hZN (hPG₀ hh)) hz)
-    exact Subgroup.subset_closure ⟨⟨hUP hz.1, hzC⟩, sq_eq_one_of_card_two hcardZ hz⟩
+    exact Subgroup.subset_closure ⟨⟨hUP hz.1, hzC⟩, pow_two_eq_one_of_card_eq_two hcardZ hz⟩
   have hV₀V : ⁅V, L⁆ ≤ V := by
     rw [Subgroup.commutator_le]
     intro v hv l hl
@@ -105,7 +77,7 @@ theorem blockU_le_omegaOneCenterOf [Finite G] {L R : Subgroup G} (hperf : ⁅L, 
     rw [hU]
     exact Subgroup.commutator_mono hVP le_rfl
   have hLV₀ : L ≤ Subgroup.normalizer ((⁅V, L⁆ : Subgroup G) : Set G) := fun x hx =>
-    normalizer_commutator (hVN (hLG₀ hx)) (Subgroup.le_normalizer hx)
+    mem_normalizer_commutator' (hVN (hLG₀ hx)) (Subgroup.le_normalizer hx)
   have hLW : L ≤ Subgroup.normalizer ((⁅V, L⁆ ⊔ blockZ L : Subgroup G) : Set G) := fun x hx =>
     Subgroup.inf_normalizer_le_normalizer_sup _ _ ⟨hLV₀ hx, hZN (hLG₀ hx)⟩
   have hZU : blockZ L ≤ blockU L := inf_le_left
@@ -142,7 +114,7 @@ theorem isShort2_of_case5 {G : Type} [Group G] [Finite G] {L R : Subgroup G}
       (fun x hx => ?_) (pCoreOf_isPGroup 2 L)
     exact normalizer_le_normalizer_pCoreOf 2 L (hG₀N hx)
   have hLQ : L ≤ Subgroup.normalizer (blockQ L : Set G) := le_normalizer_pCoreOf 2 L
-  refine ⟨eq_top_of_isPGroup_quotient_of_perfect hperf, hchar, ⟨?_, ?_⟩, Or.inl hq, hlt, hirr⟩
+  refine ⟨noTwoQuotient_of_perfect hperf, hchar, ⟨?_, ?_⟩, Or.inl hq, hlt, hirr⟩
   · refine le_inf ?_ ?_
     ·
       rw [blockU, Subgroup.commutator_le]
@@ -155,7 +127,7 @@ theorem isShort2_of_case5 {G : Type} [Group G] [Finite G] {L R : Subgroup G}
       rw [e]
       exact (blockQ L).mul_mem hx h1
     ·
-      exact (hUV.trans ((A4.omegaOneCenterOf_le_centerOf _).trans
+      exact (hUV.trans ((RankThree.PartTwo.Sec15.SimsBaumann.sbred_omegaOneCenterOf_le _).trans
         (A4.centerOf_le_centralizer _))).trans (Subgroup.centralizer_le hOP)
   · exact fun x hx => A4.sq_eq_one_of_mem_omegaOneCenterOf (hUV hx)
 

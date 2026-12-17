@@ -1,6 +1,9 @@
 module
 
 public import CFSG.Quasithin.Vol2.Ch11SecO6S5
+import CFSG.Mathlib.Data.Nat.Prime.Defs
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
 
 public section
 
@@ -57,7 +60,7 @@ theorem card_mulAut_dvd_gl8 {E : Type} [Group E] [Finite E] (hcomm : ∀ a b : E
   have hm8 : m ≤ 8 := by
     rw [hm] at hcard
     exact (Nat.pow_le_pow_iff_right (by norm_num)).mp hcard
-  obtain ⟨e⟩ := CFSG.SectionRank.Ccomm.nonempty_mulEquiv_of_elementary hcomm hpow hm
+  obtain ⟨e⟩ := nonempty_mulEquiv_of_elementary hcomm hpow hm
   rw [CFSG.SectionRank.Ccomm.card_mulAut_eq_card_GL e]
   exact card_GL_two_dvd m hm8
 
@@ -80,7 +83,7 @@ theorem factCase1GL8_holds : FactCase1GL8 := by
   have hOF : CFSG.oddCore (KBar K) = CFSG.fittingSubgroup (KBar K) := oddCore_eq hD
   have hKb : ⁅(⊤ : Subgroup (KBar K)), (⊤ : Subgroup (KBar K))⁆ = ⊤ :=
     commutator_top_eq_top hKperf
-  have h2p := two_ne_zero_zmod hp5
+  have h2p := two_ne_zero_of_five_le hp5
   have hcard4 : 4 ≤ Nat.card (ZMod p) := by rw [Nat.card_zmod]; omega
   set F := CFSG.fittingSubgroup (KBar K) with hFdef
   have hmemF : ∀ x : KBar K, φ x = 1 → x ∈ F := fun x hx => by
@@ -89,7 +92,7 @@ theorem factCase1GL8_holds : FactCase1GL8 := by
   obtain ⟨s, hφs1, e, hse⟩ := exists_two_elt_neg_one hφs
   have hsF : s ∉ F := fun h => by
     rw [← hOF, ← hφk, MonoidHom.mem_ker, hφs1] at h
-    exact neg_one_ne_one h2p h
+    exact neg_one_ne_one_sl2 h2p h
   have hs2 : s ^ 2 ∈ F := hmemF _ (by rw [map_pow, hφs1, neg_one_sq])
   have hsc' : ∀ x : KBar K, x⁻¹ * (MulAut.conj s) x ∈ F := fun x => hmemF _ (by
     rw [MulAut.conj_apply, map_mul, map_mul, map_mul, map_inv, map_inv, hφs1,
@@ -150,7 +153,7 @@ theorem factCase1GL8_holds : FactCase1GL8 := by
         exact orderOf_dvd_natCard _
       have h2 : Odd (Nat.card F) := by
         rw [← hOF]
-        exact Quasithin.A312.odd_card_oddCore _
+        exact ClassicalInvolution.QuaternionStructure.odd_natCard_oddCore _
       exact h2.of_dvd_nat h1
     obtain ⟨j, hj⟩ := hodd
     have e : y = (y ^ 2) ^ (j + 1) := by
@@ -223,9 +226,9 @@ theorem factCase1GL8_holds : FactCase1GL8 := by
         (QuotientGroup.quotientKerEquivOfSurjective φ hφs)⟩
     subst hp5eq
     rcases (h4.2.2.2 r hr hrF).1 with h | h | h
-    · exact not_sq_dvd_gl8 hr (SecE.eleven_le_of_mod_five hr (Or.inl h))
+    · exact not_sq_dvd_gl8 hr (eleven_le_of_mod_five hr (Or.inl h))
         ((dvd_mul_right _ _).trans hdiv)
-    · exact not_sq_dvd_gl8 hr (SecE.eleven_le_of_mod_five hr (Or.inr h))
+    · exact not_sq_dvd_gl8 hr (eleven_le_of_mod_five hr (Or.inr h))
         ((dvd_mul_right _ _).trans hdiv)
     · subst h
       exact not_five_cube_dvd_gl8 ((show 5 ^ 3 ∣ 5 ^ 2 * (5 * (5 ^ 2 - 1)) by norm_num).trans hdiv)
@@ -236,7 +239,7 @@ theorem factCase1GL8_holds : FactCase1GL8 := by
     have hrq : r = q :=
       (Nat.prime_dvd_prime_iff_eq hr hq).mp (hr.dvd_of_dvd_pow (hcardF ▸ hrF))
     subst hrq
-    exact not_sq_dvd_gl8 hr (SecE.eleven_le_of_mod_five hr hq5) ((dvd_mul_right _ _).trans hdiv)
+    exact not_sq_dvd_gl8 hr (eleven_le_of_mod_five hr hq5) ((dvd_mul_right _ _).trans hdiv)
 
 end GL8
 

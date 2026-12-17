@@ -64,3 +64,30 @@ theorem bridgePB_image : ∀ i : Fin 24, (bridgePB i : ℕ) = bridgePBImage.getD
   B (bridgeDiffIdx t) + permWord (bridgeGen (bridgeDiffGen t)) (B (bridgeDiffIdx t))
 
 end CFSG.Monster.Code
+
+end
+
+namespace CFSG.Monster.B.TwoA
+open CFSG.Monster.Code
+open scoped Pointwise
+
+public theorem bridgeQ_one : bridgeQ 1 = 1 := by decide
+
+end CFSG.Monster.B.TwoA
+
+namespace CFSG.Monster.B.TwoA
+open CFSG.Monster.Code
+open scoped Pointwise
+
+public theorem bridgeQ_inv_apply (i : Fin 24) : bridgeQ⁻¹ (bridgeQ i) = i := by
+  rw [← Equiv.Perm.mul_apply, inv_mul_cancel, Equiv.Perm.one_apply]
+
+end CFSG.Monster.B.TwoA
+
+namespace CFSG.Monster.B.TwoA
+open CFSG.Monster.Code
+open scoped Pointwise
+
+public theorem bridgeQ_zero : bridgeQ 0 = 0 := by decide
+
+end CFSG.Monster.B.TwoA

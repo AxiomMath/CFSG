@@ -27,7 +27,7 @@ theorem nonempty_equiv_alt_five_of_quasisimple {Kb : Type} [Group Kb] [Finite Kb
     omega
   · obtain ⟨-, -, -, -, -, ⟨f⟩, -⟩ :=
       CFSG.Semidihedral.Principal.odd_central_alternating_five_extension_splits_over_derived_subgroup
-        (α := Fin 5) (by simp) (pPrimeCore 2 Kb) h (odd_card_pPrimeCore Kb) ⟨e⟩
+        (α := Fin 5) (by simp) (pPrimeCore 2 Kb) h (EvenSporadicStandard.M24Std.KForm.Mod.odd_natCard_pPrimeCore Kb) ⟨e⟩
     have htop : commutator Kb = ⊤ := hq.1.commutator_eq_top
     exact ⟨((MulEquiv.subgroupCongr htop).trans Subgroup.topEquiv).symm.trans f⟩
 
@@ -65,7 +65,7 @@ theorem p85_bar_data {G : Type} [Group G] [Finite G] {x y : G} {K T S M L : Subg
     (mem_centralizer_iff.1 hxC k hk).symm
   have hcompIn : IsCompIn (centralizer ({barMk ↥M ⟨x, hxM⟩} : Set (Mb M))) (imgM M K) :=
     hs.terminal _ hxb2 hcomm
-  have hKq : CFSG.IsQuasisimple ↥(imgM M K) := isQuasisimple_of_isCompIn' hcompIn
+  have hKq : CFSG.IsQuasisimple ↥(imgM M K) := Stage2.Signalizer.Ivk8.K0.quasisimple_of_isCompIn hcompIn
   obtain ⟨e⟩ := hK5
   have hKev : 2 ∣ Nat.card ↥(imgM M K) := by
     have h1 : Nat.card (↥(imgM M K) ⧸ pPrimeCore 2 ↥(imgM M K)) ∣ Nat.card ↥(imgM M K) :=
@@ -79,13 +79,13 @@ theorem p85_bar_data {G : Type} [Group G] [Finite G] {x y : G} {K T S M L : Subg
   have hrank : 2 ≤ pRank 2 ↥(imgM M (T ⊓ CxK x K)) := by
     obtain ⟨f⟩ := equiv_imgM hQM hQ.isPGroup
     have hE : CFSG.IsElementaryAbelian 2 ↥(imgM M (T ⊓ CxK x K)) :=
-      CFSG.GH74.Generic.S45.IsElementaryAbelian.of_mulEquiv f.symm hs.Qelem
+      Quasithin.H13.NQBlock.isElementaryAbelian_of_mulEquiv_symm f.symm hs.Qelem
     have hE' : CFSG.IsElementaryAbelian 2 ↥(⊤ : Subgroup ↥(imgM M (T ⊓ CxK x K))) :=
-      CFSG.GH74.Generic.S45.IsElementaryAbelian.of_mulEquiv Subgroup.topEquiv hE
+      Quasithin.H13.NQBlock.isElementaryAbelian_of_mulEquiv_symm Subgroup.topEquiv hE
     have hc : Nat.card ↥(⊤ : Subgroup ↥(imgM M (T ⊓ CxK x K))) = 2 ^ 2 := by
       rw [Subgroup.card_top, ← Nat.card_congr f.toEquiv, hs.Qcard]
       norm_num
-    exact CFSG.LieType.SteinbergBR.le_pRank_of_card Nat.one_lt_two _ hE' hc
+    exact RankThree.PartOne.le_pRank_of_elementaryAbelian Nat.one_lt_two _ hE' hc
   exact ⟨nonempty_equiv_alt_five_of_quasisimple hKq e, hsyl, hrank, hxbQ, hxb2,
     isPCompIn_two_of_isCompIn_of_even hcompIn hKev⟩
 

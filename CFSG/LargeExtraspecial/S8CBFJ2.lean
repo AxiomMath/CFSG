@@ -84,7 +84,7 @@ theorem relNormalTwoDatum_j2P {τ : Equiv.Perm (Fin 315)} (hτP : τ ∈ j2P) (h
     RelNormalTwoDatum j2P τ := by
   obtain ⟨-, -, -, hrows, hcover, -, -, -⟩ :=
     ctuc_j2_all_involution_fixed_subgroups_odd_core_trivial
-  obtain ⟨r, hr, g, hg, rfl⟩ := hcover τ (j2P_le_j2R hτP) hτ
+  obtain ⟨r, hr, g, hg, rfl⟩ := hcover τ (GH74.GLS.Stage2.Signalizer.Ivk8.BT.FinJ2.le_j2R hτP) hτ
   have htrP : tp 315 r.rep ∈ j2P := by
     have := j2P.mul_mem (j2P.mul_mem (j2P.inv_mem hg) hτP) hg
     rwa [show g⁻¹ * (g * tp 315 r.rep * g⁻¹) * g = tp 315 r.rep by group] at this

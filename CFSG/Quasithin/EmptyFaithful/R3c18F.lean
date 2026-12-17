@@ -6,6 +6,7 @@ public import CFSG.Quasithin.EmptyFaithful.R3c18G
 public import CFSG.Quasithin.EmptyFaithful.R3c18Q
 public import CFSG.Quasithin.Background.A318PF4Frame
 public import CFSG.LieType.Chevalley.OddF4CosetDescent
+import CFSG.Mathlib.Data.Nat.Prime.Defs
 
 public section
 
@@ -32,15 +33,6 @@ section BaseChange
 set_option linter.unusedSectionVars false
 
 variable {τ : Tag} {K₀ K : Type} [Field K₀] [Field K]
-
-theorem baseChangeGL_mem_adj (ι : K₀ →+* K) {g : ModGL τ K₀} (hg : g ∈ adjointGroup τ K₀) :
-    baseChangeGL ι g ∈ adjointGroup τ K := by
-  have h : baseChangeGL ι g ∈ (adjointGroup τ K₀).map (baseChangeGL ι) := ⟨g, hg, rfl⟩
-  rw [map_baseChangeGL_adjointGroup] at h
-  refine (Subgroup.closure_le (adjointGroup τ K)).2 ?_ h
-  rintro _ ⟨i, c, rfl | rfl⟩
-  · exact (xElement i (ι c)).2
-  · exact (yElement i (ι c)).2
 
 @[expose] noncomputable def baseChangeAdj (ι : K₀ →+* K) :
     adjointGroup τ K₀ →* adjointGroup τ K :=
@@ -146,7 +138,7 @@ theorem reeGammaFieldAut_reeGammaMap (h0 : ∀ c : K₀, ι (c ^ 2 ^ a₀) = (ι
     (hσ : ∀ c : K₀, σ (ι c) = ι c) (g : ReeTag.F4.reeGamma K₀ a₀) :
     ReeTag.F4.reeGammaFieldAut K a σ (reeGammaMap h0 h1 g) = reeGammaMap h0 h1 g := by
   apply Subtype.ext
-  rw [coe_reeGammaFieldAut, coe_reeGammaMap, units_map_entrywiseHom_eq_baseChangeGL,
+  rw [coe_reeGammaFieldAut, coe_reeGammaMap, HardMathSupport.Curtis.NaturalModuleCensus.ExcCross.entrywise_eq_baseChangeGL,
     baseChangeGL_baseChangeGL]
   congr 2
   exact RingHom.ext hσ
@@ -220,10 +212,10 @@ set_option linter.unusedSectionVars false
       · refine Or.inl ?_
         have h' : p ∣ ((2 ^ f₀) ^ p) ^ 1 - 1 := by rwa [pow_one]
         simpa using (dvd_pow_sub_one_iff_of_pow hp hq0 1).1 h'
-      · exact Or.inr (Or.inl (dvd_add_one_of_dvd_pow_add_one hp h))
+      · exact Or.inr (Or.inl (dvd_succ_of_dvd_pow_succ hp h))
       · refine Or.inr (Or.inr ?_)
         have h' : p ∣ ((2 ^ f₀) ^ 2) ^ p + 1 := by rwa [← pow_mul, mul_comm, pow_mul] at h
-        exact dvd_add_one_of_dvd_pow_add_one hp h'
+        exact dvd_succ_of_dvd_pow_succ hp h'
     have : CharP k ReeTag.F4.prime := RingHom.charP k.subtype k.subtype.injective ReeTag.F4.prime
     have hrk₀ : 2 ≤ CFSG.pRank p ↥(ReeTag.F4.reeGamma k a₀) := hrk hK₀ hp hp5 hcl₀
     obtain ⟨E₀, hE₀, hE₀el⟩ := exists_sq_of_two_le_pRank hp hrk₀

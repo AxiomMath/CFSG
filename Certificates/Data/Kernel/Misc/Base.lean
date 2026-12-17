@@ -39,3 +39,10 @@ open CFSG.KC.Ord
 end CFSG.KC.Misc
 
 end
+
+namespace CFSG.KS.PK
+
+public theorem letN_val (y : Nat) (k : Nat → Nat) : CFSG.KC.Misc.letN y k = k y := by
+  cases y <;> rfl
+
+end CFSG.KS.PK

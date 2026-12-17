@@ -108,7 +108,7 @@ theorem chevTwoOuterFixesPair_G2_geFive :
     exact FixesIndepPair.of_mulEquiv θ
       (fixesPair_adjointG2 hf2 K hK2 hp hp5 (not_rankLE1_of_sq hp hE hEc)
         (α := MulAut.congr θ α) (by rw [← map_pow, hαp, map_one])
-        ((congr_mem_inner_iff θ α).not.2 hα))
+        ((HardMathSupport.Dickson.Sec6.I923.congr_mem_inner_iff_of_equiv θ α).not.2 hα))
   | A _ _ => exact absurd hF (by simp [LieIndexG2])
   | twistedA _ _ => exact absurd hF (by simp [LieIndexG2])
   | B _ _ => exact absurd hF (by simp [LieIndexG2])

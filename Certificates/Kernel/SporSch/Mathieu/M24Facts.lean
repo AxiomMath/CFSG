@@ -8,6 +8,7 @@ public import CFSG.Certificates.Kernel.SporSch.MathieuOC2Sound
 public import CFSG.Certificates.Kernel.Spor.BindList
 import CFSG.Certificates.Kernel.Common.Harness
 import Mathlib.Tactic.IntervalCases
+import CFSG.Shared.Monster.B.Mathieu.Order
 
 public section
 
@@ -90,33 +91,24 @@ theorem tA_eq : tA = imageList m24gA := by decide
 
 theorem tB_eq : tB = imageList m24gB := by decide
 
-theorem img_of_bind {g : Equiv.Perm (Fin 24)} {l : List Nat} {P : Nat} (hl : l = imageList g)
-    (h : bindListK 24 5 P l = true) : imageList g = (unpack 24 5 P).toList := by
-  rw [← hl, ← toArray_eq_of_bindListK h]
+theorem imgA : imageList m24gA = (unpack 24 5 (M24Q.S 0)).toList := KernelAS91Sx.Sx664OC.img_of_bind tA_eq bindA
 
-theorem imgA : imageList m24gA = (unpack 24 5 (M24Q.S 0)).toList := img_of_bind tA_eq bindA
-
-theorem imgB : imageList m24gB = (unpack 24 5 (M24Q.S 1)).toList := img_of_bind tB_eq bindB
-
-theorem getD_map_eval (ws : List (List Int)) (S : List (Equiv.Perm (Fin 24))) (j : Nat) :
-    (ws.map (evalCodes S)).getD j 1 = evalCodes S (ws.getD j []) := by
-  rw [List.getD_eq_getElem?_getD, List.getD_eq_getElem?_getD, List.getElem?_map]
-  cases ws[j]? <;> rfl
+theorem imgB : imageList m24gB = (unpack 24 5 (M24Q.S 1)).toList := KernelAS91Sx.Sx664OC.img_of_bind tB_eq bindB
 
 theorem img_word {wd : List Int} {P : Nat} (hw : abOK wd = true)
     (h : Nat.beq (abWordK 24 5 (mask 5) (pidn 24 5) (M24Q.S 0) (M24Q.SI 0) (M24Q.S 1) (M24Q.SI 1)
       wd) P = true) :
     imageList (evalCodes [m24gA, m24gB] wd) = (unpack 24 5 P).toList := by
-  rw [abWordK_rep szOK' imgA imgB pA pB hw, Nat.eq_of_beq_eq_true h]
+  rw [SporSch.MOC.abWordK_rep' szOK' imgA imgB pA pB hw, Nat.eq_of_beq_eq_true h]
 
 theorem imgRep0 : imageList (m24InvReps.getD 0 1) =
     (unpack 24 5 (M24CK.getD 0 clsD0).R).toList := by
-  rw [m24InvReps, getD_map_eval]
+  rw [m24InvReps, M12MOC.getD_map_eval]
   exact img_word rep0a rep0b
 
 theorem imgRep1 : imageList (m24InvReps.getD 1 1) =
     (unpack 24 5 (M24CK.getD 1 clsD0).R).toList := by
-  rw [m24InvReps, getD_map_eval]
+  rw [m24InvReps, M12MOC.getD_map_eval]
   exact img_word rep1a rep1b
 
 theorem elems_of_blocks {f : Nat → Bool} {c nb : Nat} (hc : c ≤ nb * 256)
@@ -165,7 +157,7 @@ theorem chainC1 : ChainK 24 5 (m24CentWords1.map (evalCodes [m24gA, m24gB]))
   refine ⟨by norm_num, by norm_num, by norm_num, fun j hj => ?_, by decide, M24C1.head, M24C1.hl,
     by norm_num, .inl M24C1.hs⟩
   have hj3 : j < 3 := by simpa [m24CentWords1] using hj
-  rw [getD_map_eval]
+  rw [M12MOC.getD_map_eval]
   exact img_word (allN_spec gensC1a j hj3) (allN_spec gensC1b j hj3)
 
 theorem chainC2 : ChainK 24 5 (m24CentWords2.map (evalCodes [m24gA, m24gB]))
@@ -175,7 +167,7 @@ theorem chainC2 : ChainK 24 5 (m24CentWords2.map (evalCodes [m24gA, m24gB]))
   refine ⟨by norm_num, by norm_num, by norm_num, fun j hj => ?_, by decide, M24C2.head, M24C2.hl,
     by norm_num, .inl M24C2.hs⟩
   have hj3 : j < 2 := by simpa [m24CentWords2] using hj
-  rw [getD_map_eval]
+  rw [M12MOC.getD_map_eval]
   exact img_word (allN_spec gensC2a j hj3) (allN_spec gensC2b j hj3)
 
 theorem classEq : ClassEqK 24 5 M24Q.LR M24Q.TR M24Q.TRI M24Q.BP 7 M24B.XL M24B.CL :=
@@ -284,10 +276,10 @@ theorem checksQ : m24Certificate.check = true ∧
 theorem wordOrders : ordTest 24 2 (toTable m24gA) = true ∧
     ordTest 24 3 (toTable m24gB) = true ∧
     pairTest 24 23 12 2 3 (toTable m24gA) (toTable m24gB) = true := by
-  refine ⟨ordTest_of_ordIs szOK' imgA cA (by norm_num) ordA,
-    ordTest_of_ordIs szOK' imgB cB (by norm_num) ordB, ?_⟩
+  refine ⟨SporSch.MOC.ordTest_of_ordIs' szOK' imgA cA (by norm_num) ordA,
+    SporSch.MOC.ordTest_of_ordIs' szOK' imgB cB (by norm_num) ordB, ?_⟩
   rw [← pair_of_words]
-  exact wordsTest_of_wordOrdK szOK' imgA imgB wordsP
+  exact SporSch.MOC.wordsTest_of_wordOrdK' szOK' imgA imgB wordsP
 
 theorem counts : (orderTables m24Certificate 2).length = 43263 ∧
       (orderTables m24Certificate 3).length = 712448 ∧
@@ -344,7 +336,7 @@ theorem comm_of {ws : List (List Int)} {P : Nat → Nat} {R c : Nat} {r : Equiv.
   obtain ⟨j, hj, rfl⟩ := List.getElem_of_mem hh
   have himg := hg j hj
   rw [List.getD_eq_getElem _ _ hj] at himg
-  exact commT_of_commK himg hr (allN_spec hk j (by simpa [hc] using hj))
+  exact SporSch.MOC.commT_of_commK' himg hr (allN_spec hk j (by simpa [hc] using hj))
 
 theorem cent1 : m24CentQ1.check = true ∧ m24CentQ1.orderCertificate = 7680 ∧
       (m24CentWords1.map (evalCodes [m24gA, m24gB])).all
@@ -367,9 +359,9 @@ theorem aut : ordTest 24 2 (toTable m24gA) = true ∧ ordTest 24 3 (toTable m24g
       repsTotal 24 (pairTables m24gA m24gB) (pairTables m24gA⁻¹ m24gB⁻¹)
         (m24InvReps.map toTable) (orderTables m24Certificate 3) 40000
         (wordsTest 24 2 3 m24AutWords) = 244823040 := by
-  refine ⟨ordTest_of_ordIs szOK' imgA cA (by norm_num) ordA,
-    ordTest_of_ordIs szOK' imgB cB (by norm_num) ordB,
-    wordsTest_of_wordOrdK szOK' imgA imgB wordsAB, ?_⟩
+  refine ⟨SporSch.MOC.ordTest_of_ordIs' szOK' imgA cA (by norm_num) ordA,
+    SporSch.MOC.ordTest_of_ordIs' szOK' imgB cB (by norm_num) ordB,
+    SporSch.MOC.wordsTest_of_wordOrdK' szOK' imgA imgB wordsAB, ?_⟩
   exact (zReps_sound (by decide) (by decide) chainQ classEq (by norm_num) tA_eq tB_eq clsOK2
     siftR hR (by norm_num) (by norm_num) (by norm_num) (by decide) scansZA).trans
     (Nat.eq_of_beq_eq_true totA)

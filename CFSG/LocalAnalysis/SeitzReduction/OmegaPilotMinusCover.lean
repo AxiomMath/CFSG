@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.SeitzReduction.OmegaPilotMinusCoverLevi
 public import CFSG.LocalAnalysis.SeitzReduction.OmegaPilotPieces
 public import CFSG.LocalAnalysis.SeitzReduction.OmegaPilotLeviFactFour
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -399,7 +400,7 @@ theorem MinusFieldCover.exists_theta [Finite F] (C : MinusFieldCover e ι k) (hF
       (A.subgroupOf M).map ρ =
         ((A.subgroupOf E).map C.π).map (StatedOmega (StatedQuadPlus (r + 1) F)).subtype := by
     intro A hAM
-    rw [← map_inclusion_subgroupOf hAM hME, Subgroup.map_map, Subgroup.map_map]
+    rw [← AGLEmbedding.map_inclusion_subgroupOf hAM hME, Subgroup.map_map, Subgroup.map_map]
   refine exists_theta_of_central hF hUM hVM hUp hVp (modelTheta_injective a ha P) ρ ?_ ?_ ?_ ?_
   · rw [MonoidHom.range_eq_map, ← Subgroup.subgroupOf_self, hmap M le_rfl, hM,
       range_modelTheta]
@@ -421,7 +422,7 @@ theorem MinusFieldCover.le_centralizer (C : MinusFieldCover e ι k) {A B : Subgr
     A ≤ centralizer (B : Set G) := by
   set E := minusNeighbourCore e k
   have hc := le_centralizer_of_map_commute C.ker_comp_subtype_le (A := A.subgroupOf E)
-    (B := B.subgroupOf E) (commutator_subgroupOf_eq_of_le_perfect hB hBp)
+    (B := B.subgroupOf E) (commutator_subgroupOf_self hB hBp)
     (fun a ha b hb => (h _ ⟨C.π a, ⟨a, ha, rfl⟩, rfl⟩ _ ⟨C.π b, ⟨b, hb, rfl⟩, rfl⟩).eq)
   intro a ha
   rw [mem_centralizer_iff]

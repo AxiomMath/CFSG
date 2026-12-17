@@ -1,6 +1,10 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentClassification.SolMaxCoverBasic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Pointwise
 
 public section
 
@@ -13,22 +17,6 @@ open scoped commutatorElement
 section Grp
 
 variable {H : Type} [Group H]
-
-theorem commutatorElement_mul_central_left {x y z : H} (hz : z ∈ center H) :
-    ⁅x * z, y⁆ = ⁅x, y⁆ := by
-  have hzy : z * y = y * z := (mem_center_iff.mp hz y).symm
-  rw [commutatorElement_def, commutatorElement_def, mul_inv_rev]
-  calc x * z * y * (z⁻¹ * x⁻¹) * y⁻¹ = x * (z * y) * z⁻¹ * x⁻¹ * y⁻¹ := by group
-    _ = x * (y * z) * z⁻¹ * x⁻¹ * y⁻¹ := by rw [hzy]
-    _ = x * y * x⁻¹ * y⁻¹ := by group
-
-theorem commutatorElement_mul_central_right {x y z : H} (hz : z ∈ center H) :
-    ⁅x, y * z⁆ = ⁅x, y⁆ := by
-  have hzx : z * x⁻¹ = x⁻¹ * z := (mem_center_iff.mp hz x⁻¹).symm
-  rw [commutatorElement_def, commutatorElement_def, mul_inv_rev]
-  calc x * (y * z) * x⁻¹ * (z⁻¹ * y⁻¹) = x * y * (z * x⁻¹) * z⁻¹ * y⁻¹ := by group
-    _ = x * y * (x⁻¹ * z) * z⁻¹ * y⁻¹ := by rw [hzx]
-    _ = x * y * x⁻¹ * y⁻¹ := by group
 
 theorem le_of_map_le_of_perfect {H₁ : Type*} [Group H₁] (f : H →* H₁) (hf : f.ker ≤ center H)
     {K L : Subgroup H} (hK : ⁅K, K⁆ = K) (hKL : K.map f ≤ L.map f) : K ≤ L := by
@@ -45,9 +33,9 @@ theorem le_of_map_le_of_perfect {H₁ : Type*} [Group H₁] (f : H →* H₁) (h
     _ ≤ L := by
       rw [commutator_le]
       intro a ha b hb
-      obtain ⟨l₁, hl₁, n₁, hn₁, rfl⟩ := Sol76.exists_mul_of_mem_sup_normalizer hker ha
-      obtain ⟨l₂, hl₂, n₂, hn₂, rfl⟩ := Sol76.exists_mul_of_mem_sup_normalizer hker hb
-      rw [commutatorElement_mul_central_left (hf hn₁), commutatorElement_mul_central_right (hf hn₂),
+      obtain ⟨l₁, hl₁, n₁, hn₁, rfl⟩ := Quasithin.SBd8.mem_sup_of_le_normalizer hker ha
+      obtain ⟨l₂, hl₂, n₂, hn₂, rfl⟩ := Quasithin.SBd8.mem_sup_of_le_normalizer hker hb
+      rw [commutator_mul_central_left (hf hn₁), commutator_mul_center_right (hf hn₂),
         commutatorElement_def]
       exact mul_mem (mul_mem (mul_mem hl₁ hl₂) (inv_mem hl₁)) (inv_mem hl₂)
 
@@ -135,7 +123,7 @@ theorem card_lt_card_inf_comap {Y N : Subgroup H} [N.Normal] (hYn : Y.Normal) {x
     intro S
     rw [← relIndex_mul_card (H := f.ker) (K := S), relIndex_ker, hfk]
   set S := Y ⊓ P'.comap f with hS
-  have hSmap : S.map f = Y₁ ⊓ P' := GSThmB.TwoQuot.map_inf_comap f Y P'
+  have hSmap : S.map f = Y₁ ⊓ P' := map_inf_comap_eq f Y P'
   have hNS : N ⊓ Q ≤ N ⊓ S := by
     refine le_inf inf_le_left (le_inf (inf_le_right.trans hQY) ?_)
     intro n hn

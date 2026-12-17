@@ -3,6 +3,7 @@ module
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.PSL2Contragredient
 public import Mathlib.LinearAlgebra.Projectivization.Action
 public import Mathlib.LinearAlgebra.Projectivization.Cardinality
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
 
 namespace CFSG
 end CFSG
@@ -51,23 +52,19 @@ public def psl2ProjectiveZero
     (K : Type u) [Field K] : PSL2ProjectiveLine K :=
   Projectivization.mk K ![0, 1] psl2_e1_ne_zero
 
-private theorem sl2_smul_eq_mulVec
-    {K : Type u} [Field K]
-    (A : SL(2, K)) (v : Fin 2 → K) : A • v = A.val *ᵥ v := rfl
-
 private theorem sl2_smul_e0
     {K : Type u} [Field K] (A : SL(2, K)) :
     A • (![1, 0] : Fin 2 → K) = ![A.val 0 0, A.val 1 0] := by
   ext i
   fin_cases i <;>
-    simp [sl2_smul_eq_mulVec, Matrix.mulVec, Matrix.vecHead, Matrix.vecTail]
+    simp [CFSG.slTwoAct_def, Matrix.mulVec, Matrix.vecHead, Matrix.vecTail]
 
 private theorem sl2_smul_e1
     {K : Type u} [Field K] (A : SL(2, K)) :
     A • (![0, 1] : Fin 2 → K) = ![A.val 0 1, A.val 1 1] := by
   ext i
   fin_cases i <;>
-    simp [sl2_smul_eq_mulVec, Matrix.mulVec, Matrix.vecHead, Matrix.vecTail]
+    simp [CFSG.slTwoAct_def, Matrix.mulVec, Matrix.vecHead, Matrix.vecTail]
 
 /-- An `SL₂` matrix fixes infinity exactly when its lower-left entry is zero. -/
 public theorem sl2_mem_stabilizer_infinity_iff
@@ -186,7 +183,7 @@ public theorem mem_sl2UpperUnipotentSubgroup_iff
     {K : Type u} [Field K] (A : SL(2, K)) :
     A ∈ sl2UpperUnipotentSubgroup K ↔
       ∃ x : K, A = sl2UpperUnipotent x := by
-  simp [sl2UpperUnipotentSubgroup, MonoidHom.mem_range,
+  simp [sl2UpperUnipotentSubgroup, 
     sl2UpperUnipotentHom]
   exact ⟨fun ⟨x, hx⟩ => ⟨x, hx.symm⟩,
     fun ⟨x, hx⟩ => ⟨x, hx.symm⟩⟩
@@ -310,7 +307,7 @@ public theorem mem_psl2UpperUnipotentSubgroup_iff
     {K : Type u} [Field K] (g : PSL2 K) :
     g ∈ psl2UpperUnipotentSubgroup K ↔
       ∃ x : K, g = psl2QuotientMap K (sl2UpperUnipotent x) := by
-  simp [psl2UpperUnipotentSubgroup, MonoidHom.mem_range,
+  simp [psl2UpperUnipotentSubgroup, 
     psl2UpperUnipotentHom, sl2UpperUnipotentHom]
   exact ⟨fun ⟨x, hx⟩ => ⟨x, hx.symm⟩,
     fun ⟨x, hx⟩ => ⟨x, hx.symm⟩⟩
@@ -372,3 +369,215 @@ public theorem psl2UpperUnipotentSubgroup_card
     _ = Nat.card K := Nat.card_congr Multiplicative.toAdd
 
 end CFSG.GorensteinWalter
+
+end
+
+namespace CFSG.LocalAnalysis.RankFourTheoremC.PPointFrobenius
+open Subgroup
+open scoped MatrixGroups
+open Matrix
+open CFSG.GorensteinWalter
+variable {G : Type} [Group G] [Finite G] {x : G} {K : Type*} [Field K]
+
+public theorem tlUnipPow (x : K) (n : ℕ) :
+    psl2QuotientMap K (sl2UpperUnipotent x) ^ n =
+      psl2QuotientMap K (sl2UpperUnipotent ((n : K) * x)) := by
+  induction n with
+  | zero => simp
+  | succ n ih =>
+    rw [pow_succ, ih, ← map_mul, sl2UpperUnipotent_mul, Nat.cast_succ, add_mul, one_mul]
+
+end CFSG.LocalAnalysis.RankFourTheoremC.PPointFrobenius
+
+namespace CFSG.LocalAnalysis.RankFourTheoremC.PPointFrobenius
+open Subgroup
+open scoped MatrixGroups
+open Matrix
+open CFSG.GorensteinWalter
+variable {G : Type} [Group G] [Finite G] {x : G} {K : Type*} [Field K]
+
+public theorem tlUnipInj {x y : K}
+    (h : psl2QuotientMap K (sl2UpperUnipotent x) = psl2QuotientMap K (sl2UpperUnipotent y)) :
+    x = y := by
+  have hcenter : sl2UpperUnipotent (x - y) ∈ Subgroup.center (SL(2, K)) := by
+    have hq : psl2QuotientMap K (sl2UpperUnipotent (x - y)) = 1 := by
+      rw [sub_eq_add_neg, ← sl2UpperUnipotent_mul, map_mul, ← sl2UpperUnipotent_inv, map_inv, h,
+        mul_inv_cancel]
+    exact (QuotientGroup.eq_one_iff _).mp hq
+  have hscalar :=
+    Matrix.SpecialLinearGroup.scalar_eq_self_of_mem_center hcenter (0 : Fin 2)
+  have h01 := congrFun (congrFun hscalar (0 : Fin 2)) (1 : Fin 2)
+  apply sub_eq_zero.mp
+  simpa [sl2UpperUnipotent] using h01.symm
+
+end CFSG.LocalAnalysis.RankFourTheoremC.PPointFrobenius
+
+namespace CFSG.Quasithin.Vol2.Ch11.SecD.BK10.L2
+open Matrix
+open CFSG.GorensteinWalter
+open scoped MatrixGroups
+variable {K : Type} [Field K]
+
+public theorem _root_.CFSG.Walter.psl2QuotientMap_injective_of_charTwo [CharP K 2] : Function.Injective (psl2QuotientMap K) := by
+  rw [← MonoidHom.ker_eq_bot_iff]
+  change (QuotientGroup.mk' (Subgroup.center (SL(2, K)))).ker = ⊥
+  rw [QuotientGroup.ker_mk', center_SL2_eq_bot']
+
+end CFSG.Quasithin.Vol2.Ch11.SecD.BK10.L2
+
+namespace CFSG.LocalAnalysis.RankFourTheoremC.PEmpty.P64Asm
+open CFSG.GorensteinWalter
+open scoped MatrixGroups
+variable {K : Type} [Field K]
+
+public theorem sl2UpperUnipotent_pow (β : K) (n : ℕ) :
+    sl2UpperUnipotent β ^ n = sl2UpperUnipotent ((n : K) * β) := by
+  induction n with
+  | zero => simp
+  | succ n ih => rw [pow_succ, ih, sl2UpperUnipotent_mul, Nat.cast_succ, add_mul, one_mul]
+
+end CFSG.LocalAnalysis.RankFourTheoremC.PEmpty.P64Asm
+
+namespace CFSG.LocalAnalysis.RankFourTheoremC.PPointFrobenius
+open Subgroup
+open scoped MatrixGroups
+open Matrix
+open CFSG.GorensteinWalter
+variable {G : Type} [Group G] [Finite G] {x : G} {K : Type*} [Field K]
+
+public theorem tlConjMemUnip {A : SL(2, K)} (hA : A ∈ sl2Borel K) {h : PSL2 K}
+    (hh : h ∈ psl2UpperUnipotentSubgroup K) :
+    psl2QuotientMap K A * h * (psl2QuotientMap K A)⁻¹ ∈ psl2UpperUnipotentSubgroup K := by
+  obtain ⟨x, rfl⟩ := (mem_psl2UpperUnipotentSubgroup_iff h).1 hh
+  rw [← map_inv, ← map_mul, ← map_mul, sl2Borel_conj_upperUnipotent hA]
+  exact (mem_psl2UpperUnipotentSubgroup_iff _).2 ⟨_, rfl⟩
+
+end CFSG.LocalAnalysis.RankFourTheoremC.PPointFrobenius
+
+namespace CFSG.LocalAnalysis.RankFourTheoremC.PPointFrobenius
+open Subgroup
+open scoped MatrixGroups
+open Matrix
+open CFSG.GorensteinWalter
+variable {G : Type} [Group G] [Finite G] {p : ℕ} {x : G} {K : Type*} [Field K]
+
+public theorem tlExistsNotMemConj (p : ℕ) [Fact p.Prime]
+    (σ : PSL2 K) (s : K) (hs : ∀ k : ℕ, s ≠ k)
+    (hσ : ∀ x : K, σ * psl2QuotientMap K (sl2UpperUnipotent x) * σ⁻¹ =
+      psl2QuotientMap K (sl2UpperUnipotent (s * x)))
+    (H : Subgroup (PSL2 K)) (hHU : H ≤ psl2UpperUnipotentSubgroup K)
+    (hH : Nat.card H = p) :
+    ∃ h ∈ H, σ * h * σ⁻¹ ∉ H := by
+  by_contra hcon
+  push Not at hcon
+  have hp : p ≠ 0 := (Fact.out : p.Prime).ne_zero
+  have hfin : Finite H := Nat.finite_of_card_ne_zero (by rw [hH]; exact hp)
+  have hnt : Nontrivial H :=
+    Finite.one_lt_card_iff_nontrivial.mp (by rw [hH]; exact (Fact.out : p.Prime).one_lt)
+  obtain ⟨⟨h, hh⟩, hne⟩ := exists_ne (1 : H)
+  obtain ⟨x0, rfl⟩ := (mem_psl2UpperUnipotentSubgroup_iff h).1 (hHU hh)
+  have hx0 : x0 ≠ 0 := by
+    rintro rfl
+    exact hne (Subtype.ext (by simp))
+  obtain ⟨k, hk⟩ := (Submonoid.mem_powers_iff _ _).1
+    (mem_powers_of_prime_card hH hne (g' := ⟨σ * _ * σ⁻¹, hcon _ hh⟩))
+  have hk' := congrArg Subtype.val hk
+  simp only [Subgroup.coe_pow] at hk'
+  rw [tlUnipPow, hσ] at hk'
+  exact hs k (mul_right_cancel₀ hx0 (tlUnipInj hk')).symm
+
+end CFSG.LocalAnalysis.RankFourTheoremC.PPointFrobenius
+
+namespace CFSG.Walter.W67.Borel5
+open scoped MatrixGroups
+open CFSG.GorensteinWalter
+variable {F : Type} [Field F]
+
+public theorem fieldAut_quotientMap (σ : F ≃+* F) (A : SL(2, F)) :
+    psl2FieldAut F σ (psl2QuotientMap F A) =
+      psl2QuotientMap F (Matrix.SpecialLinearGroup.map σ.toRingHom A) := by
+  rw [psl2FieldAut_apply]
+  exact psl2RingEquiv_mk σ A
+
+end CFSG.Walter.W67.Borel5
+
+namespace CFSG.Quasithin.Vol2.Ch11.SecC.B51
+
+public theorem card_SL3_eq_pow {K : Type} [Field K] [Finite K] {m : ℕ} (hK : Nat.card K = 2 ^ m) :
+    Nat.card (Matrix.SpecialLinearGroup (Fin 3) K) =
+      2 ^ (3 * m) * ((2 ^ (3 * m) - 1) * (2 ^ (2 * m) - 1)) := by
+  rw [card_SL_three_field, hK, ← pow_mul, ← pow_mul, mul_comm m 3,
+    mul_comm m 2, mul_assoc]
+
+end CFSG.Quasithin.Vol2.Ch11.SecC.B51
+
+namespace CFSG.LocalAnalysis.RankFourTheoremC.PPointFrobenius
+open Subgroup
+open scoped MatrixGroups
+open Matrix
+open CFSG.GorensteinWalter
+variable {K : Type*} [Field K]
+
+public theorem tlMemNormalizer {A : SL(2, K)} (hA : A ∈ sl2Borel K) :
+    psl2QuotientMap K A ∈
+      Subgroup.normalizer (psl2UpperUnipotentSubgroup K : Set (PSL2 K)) := by
+  rw [Subgroup.mem_set_normalizer_iff]
+  intro h
+  refine ⟨fun hh => tlConjMemUnip hA hh, fun hh => ?_⟩
+  have := tlConjMemUnip (inv_mem hA) hh
+  simpa [mul_assoc] using this
+
+end CFSG.LocalAnalysis.RankFourTheoremC.PPointFrobenius
+
+namespace CFSG.Quasithin.C41Pf.SL3N
+open Matrix
+open scoped commutatorElement
+variable {K : Type} [Field K]
+
+public theorem exists_sl3_mulVec_eq {v w : Fin 3 → K} (hv : v ≠ 0) (hw : w ≠ 0) :
+    ∃ A : SpecialLinearGroup (Fin 3) K, (A : Matrix (Fin 3) (Fin 3) K) *ᵥ v = w := by
+  obtain ⟨a, ha⟩ := exists_SL_mulVec hv
+  obtain ⟨b, hb⟩ := exists_SL_mulVec hw
+  refine ⟨b * a⁻¹, ?_⟩
+  have hinv : ((a⁻¹ : SpecialLinearGroup (Fin 3) K) : Matrix (Fin 3) (Fin 3) K) *ᵥ v =
+      (Pi.single 0 1 : Fin 3 → K) := by
+    rw [← ha, Matrix.mulVec_mulVec]
+    have e : ((a⁻¹ : SpecialLinearGroup (Fin 3) K) : Matrix (Fin 3) (Fin 3) K) *
+        (a : Matrix (Fin 3) (Fin 3) K) = 1 :=
+      congrArg Subtype.val (inv_mul_cancel a)
+    rw [e, Matrix.one_mulVec]
+  have e2 : ((b * a⁻¹ : SpecialLinearGroup (Fin 3) K) : Matrix (Fin 3) (Fin 3) K) =
+      (b : Matrix (Fin 3) (Fin 3) K) * ((a⁻¹ : SpecialLinearGroup (Fin 3) K) :
+        Matrix (Fin 3) (Fin 3) K) := rfl
+  rw [e2, ← Matrix.mulVec_mulVec, hinv, hb]
+
+end CFSG.Quasithin.C41Pf.SL3N
+
+namespace CFSG.HardMathSupport.Solomon.LocalBalance.Lemma27Ns.I1433
+open scoped MatrixGroups
+set_option maxRecDepth 100000
+set_option linter.unusedSectionVars false
+variable {L : Type} [Field L]
+
+public theorem exists_cube_root [IsAlgClosed L] (u : Lˣ) : ∃ w : Lˣ, w ^ 3 = u := by
+  obtain ⟨z, hz⟩ := IsAlgClosed.exists_pow_nat_eq (u : L) (by norm_num : 0 < 3)
+  have hz0 : z ≠ 0 := by
+    rintro rfl
+    rw [zero_pow (by norm_num)] at hz
+    exact u.ne_zero hz.symm
+  exact ⟨Units.mk0 z hz0, Units.ext (by simpa using hz)⟩
+
+end CFSG.HardMathSupport.Solomon.LocalBalance.Lemma27Ns.I1433
+
+namespace CFSG.ClassicalInvolution.ModelFacts.Levi
+open scoped MatrixGroups
+variable {k : Type} [Field k] [IsAlgClosed k]
+
+public theorem exists_unit_pow_eq (x : kˣ) {n : ℕ} (hn : 0 < n) : ∃ z : kˣ, z ^ n = x := by
+  obtain ⟨z, hz⟩ := IsAlgClosed.exists_pow_nat_eq (x : k) hn
+  have hz0 : z ≠ 0 := fun h => by
+    rw [h, zero_pow hn.ne'] at hz
+    exact x.ne_zero hz.symm
+  exact ⟨Units.mk0 z hz0, Units.ext (by simpa using hz)⟩
+
+end CFSG.ClassicalInvolution.ModelFacts.Levi

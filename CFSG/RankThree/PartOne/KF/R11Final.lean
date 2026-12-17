@@ -6,6 +6,7 @@ public import CFSG.RankThree.PartOne.KF.Reduction123
 public import CFSG.RankThree.PartOne.KF.SymCtxMatrix
 public import CFSG.RankThree.PartOne.KF.SymCtxQuot
 public import CFSG.RankThree.PartOne.KF.UnitaryModel
+import CFSG.Mathlib.Algebra.Group.End
 
 public section
 

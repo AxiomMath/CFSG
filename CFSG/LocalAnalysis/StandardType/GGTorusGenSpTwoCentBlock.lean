@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.StandardType.GGSpNonsplitFrameTorusField
 public import CFSG.LocalAnalysis.StandardType.GGTableBSymplecticBstar
 import CFSG.GH74.GLS.Stage2.Signalizer.Odd87P47PGLMat
+import CFSG.Mathlib.Order.Hom.PowersetCard
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement_3
 
 public section
 
@@ -37,7 +39,7 @@ theorem card_adjoinRoot_eq_four
     (hK : Nat.card K = 2) (hgd : g ∣ cyclotomic 3 K) : Nat.card (AdjoinRoot g) = 4 := by
   have hp : (3 : ℕ).Prime := by norm_num
   have hp2 : 3 ≠ 2 := by norm_num
-  have hpK : (3 : K) ≠ 0 := TableBSymp.natCast_ne_zero_of_charTwo hp hp2
+  have hpK : (3 : K) ≠ 0 := natCast_ne_zero_of_odd hp hp2
   have hpq : 3 ∣ Nat.card K + 1 := by rw [hK]
   have hdimL : Module.finrank K (AdjoinRoot g) = 2 := by
     rw [(CoordSL.rootPB g).finrank, rootPB_dim_eq_two hp hp2 hpK hgd hpq]
@@ -49,7 +51,7 @@ theorem adjoinRoot_pow_three_eq_one
     {K : Type} [Field K] [Finite K] [CharP K 2] {g : K[X]} [Fact (Irreducible g)]
     (hK : Nat.card K = 2) (hgd : g ∣ cyclotomic 3 K) {x : AdjoinRoot g} (hx : x ≠ 0) :
     x ^ 3 = 1 := by
-  have h := GH74.GLS.Stage2.Signalizer.Odd87.P47PGL.cube_eq_one_of_card_four
+  have h := unit_pow_three
     (card_adjoinRoot_eq_four hK hgd) (Units.mk0 x hx)
   simpa using congrArg Units.val h
 

@@ -24,10 +24,6 @@ theorem isSolvable_of_twoNilp {D : Type} [Group D] [Finite D] (h : TwoNilp D) :
   have : Group.IsSolvable (D ⧸ N) := inferInstance
   exact Group.isSolvable_of_subgroup_quotient N
 
-theorem isSolvable_of_hasNormal2Compl {X : Subgroup G} (h : HasNormal2Compl X) :
-    Group.IsSolvable ↥X :=
-  isSolvable_of_twoNilp ((hasNormal2Compl_iff_twoNilp X).mp h)
-
 end Solvable
 
 end CFSG.GH74.GLS.Stage2.Signalizer.Odd87

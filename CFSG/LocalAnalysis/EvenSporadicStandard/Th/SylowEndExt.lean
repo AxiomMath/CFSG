@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Th.SylowEndProj
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Th.SylowEndRho
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Cyclic.Subgroup
 
 public section
 
@@ -84,7 +86,7 @@ theorem ThCyc.ext_extremal_of_card
   have hSP' : S ≤ P := le_sup_left.trans hSP
   have hDP : D ≤ P := (H.D_le_Bp W W2 hD).trans hBpP
   have hND : normalizer ((W5 A t : Subgroup G) : Set G) ≤ normalizer (D : Set G) :=
-    le_normalizer_of_conj_mem hD.norm
+    le_normalizer_of_conj hD.norm
   have hPD : P ≤ normalizer (D : Set G) := hPN.trans hND
   have hPcard := H.card_P_mul W hP hSP' hBpP hPN
   have hSpos : 0 < Nat.card S := Nat.card_pos
@@ -109,7 +111,7 @@ theorem ThCyc.ext_extremal_of_card
     · rintro ⟨hd, hc⟩
       exact ⟨⟨hDP hd, hc⟩, hd⟩
   have hRnorm : R' ≤ normalizer (D : Set G) := inf_le_left.trans hPD
-  have hprod := SylowEnd.card_sup_mul_card_inf hRnorm
+  have hprod := LocalAnalysis.UniquenessCase.PartTwo.s16t3_card_sup_mul_card_inf_of_le_normalizer hRnorm
   rw [hRD, hD.card] at hprod
   have hRDP : R' ⊔ D ≤ P := sup_le inf_le_left hDP
   have hle : Nat.card ↥(R' ⊔ D) ≤ Nat.card P := Subgroup.card_le_of_le hRDP
@@ -117,7 +119,7 @@ theorem ThCyc.ext_extremal_of_card
   have hK0ub : Nat.card K0 ≤ 2 ^ 8 := by
     have hM : K0 ⊔ zpowers u ≤ centralizer ({u} : Set G) :=
       sup_le inf_le_right (zpowers_le.2 (mem_centralizer_singleton_iff.2 rfl))
-    have hvM : u ∈ K0 ⊔ zpowers u := mem_sup_right (mem_zpowers u)
+    have hvM : u ∈ K0 ⊔ zpowers u := Subgroup.mem_sup_right (mem_zpowers u)
     have hK0u : u ∉ K0 := fun h => huD h.1
     have hab : ∀ x ∈ K0 ⊔ zpowers u, ∀ y ∈ K0 ⊔ zpowers u, x * y = y * x :=
       SylowEnd.sup_zpowers_comm hK0c (fun x hx y hy => hD.comm x hx.1 y hy.1)

@@ -2,6 +2,12 @@ module
 
 public import CFSG.GH74.Generic.BProg.B3.S1FinalJ3
 public import CFSG.GH74.Generic.BProg.B3.S1L3Pkg
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Lattice_2
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -33,7 +39,7 @@ theorem exists_d (H : JSetup x K A a D J J₁ J₂) (hL : B1.QShape3SD (J0 a J))
       rw [map_mul, map_mul, rho_xa H] at this
       exact this
     have h2 : MulAut.conj (γ (beta0 H)) = MulAut.conj (beta0 H) := by
-      rw [← aut_mul_conj_mul_inv, h1, mul_assoc, mul_inv_cancel, mul_one]
+      rw [← mul_conj_mul_inv, h1, mul_assoc, mul_inv_cancel, mul_one]
     exact conj_injective H h2
   obtain ⟨δ, hδ2, hδβ, hδc, hγδ⟩ :=
     l3_outer_involution_commuting hL (orderOf_beta0 H) γ hγ2 hγβ hcout
@@ -120,17 +126,6 @@ theorem d_not_mem_A (H : JSetup x K A a D J J₁ J₂) {c : G} (hcA : c ∈ A)
 abbrev Theta (A : Subgroup G) (d : G) (J₂ : Subgroup G) : Subgroup G :=
   (A ⊔ zpowers d) ⊓ centralizerSection J₂ (pPrimeCoreOf 2 J₂)
 
-theorem card_le_two_of_forall {Y : Type} [Group Y] (K : Subgroup Y) (y : Y)
-    (h : ∀ k ∈ K, k = 1 ∨ k = y) : Nat.card ↥K ≤ 2 := by
-  have hsub : (K : Set Y) ⊆ {1, y} := fun k hk => by
-    rcases h k hk with rfl | rfl <;> simp
-  have h1 := Set.ncard_le_ncard hsub (Set.toFinite _)
-  have h2 : ({1, y} : Set Y).ncard ≤ 2 := by
-    have := Set.ncard_insert_le (1 : Y) ({y} : Set Y)
-    rwa [Set.ncard_singleton] at this
-  have h3 : Nat.card ↥K = (K : Set Y).ncard := Nat.card_coe_set_eq (K : Set Y)
-  omega
-
 theorem card_Theta_le_four (H : JSetup x K A a D J J₁ J₂) (hL : B1.QShape3SD (J0 a J))
     (hodd : Odd (Nat.card (center ↥(PumpCalc.bar a J)))) {c : G} (hcA : c ∈ A)
     (hcout : rhoA H ⟨c, hcA⟩ ∉ (MulAut.conj : J0 a J →* MulAut (J0 a J)).range) {d : ↥J}
@@ -156,11 +151,11 @@ theorem card_Theta_le_four (H : JSetup x K A a D J J₁ J₂) (hL : B1.QShape3SD
     sup_le (A_le_NJ H) (Subgroup.zpowers_le.2 hdN)
   have hBdec : ∀ e ∈ A ⊔ zpowers (d : G), e ∈ A ∨ ∃ e₀ ∈ A, e = e₀ * d := by
     intro e he
-    obtain ⟨e₀, he₀, b, hb, rfl⟩ := B1.PilotS5.mem_sup_of_commute (A := A) (B := zpowers (d : G))
+    obtain ⟨e₀, he₀, b, hb, rfl⟩ := HardMathSupport.Solomon.Coordinator.i224_mem_sup_of_comm (V := A) (R := zpowers (d : G))
       (fun u hu b hb => by
         obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.1 hb
         exact ((Commute.zpow_right (show Commute u (d : G) from hdA u hu) k)).eq) he
-    rcases B1.PilotS5.mem_zpowers_of_two hdord hb with rfl | rfl
+    rcases ProperTwoGeneratedCore.involution_zpowers_elements hdord hb with rfl | rfl
     · left; simpa using he₀
     · right; exact ⟨e₀, he₀, rfl⟩
   have hBsq : ∀ e ∈ A ⊔ zpowers (d : G), e * e = 1 := by
@@ -240,8 +235,8 @@ theorem card_Theta_le_four (H : JSetup x K A a D J J₁ J₂) (hL : B1.QShape3SD
     show sigma2 H.hJa H.hJ₂ n * _ = _
     rw [hn1, one_mul]
   have h1 : Nat.card ↥(ρΘ.ker.map (Theta A (d : G) J₂).subtype) ≤ 2 :=
-    card_le_two_of_forall _ a hkerle
-  have h2 : Nat.card ↥ρΘ.range ≤ 2 := card_le_two_of_forall _ (MulAut.conj (beta0 H)) hrangele
+    sec5c_card_le_two _ a hkerle
+  have h2 : Nat.card ↥ρΘ.range ≤ 2 := sec5c_card_le_two _ (MulAut.conj (beta0 H)) hrangele
   have hcardker : Nat.card ↥(ρΘ.ker.map (Theta A (d : G) J₂).subtype) = Nat.card ρΘ.ker :=
     Subgroup.card_map_of_injective (Subgroup.subtype_injective _)
   have hcard : Nat.card ↥(Theta A (d : G) J₂) = Nat.card ρΘ.ker * Nat.card ↥ρΘ.range := by

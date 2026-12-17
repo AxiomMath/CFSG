@@ -112,7 +112,7 @@ theorem bridgeSpin_of_omega (hodd : Odd (Nat.card (GaloisField p f)))
   have hperf : ⁅T₁.map (MulAut.conj r).toMonoidHom, T₁.map (MulAut.conj r).toMonoidHom⁆ =
       T₁.map (MulAut.conj r).toMonoidHom := by
     rw [← Subgroup.map_commutator, cq.perf T₁ h₁]
-  have heq := CFSG.ClassicalInvolution.ModelFacts.eq_of_map_eq_of_isPerfect (spinAction Q)
+  have heq := StandardType.TableCRes.tcPerfect_eq_of_map_eq (spinAction Q)
     cq.ker_le hperf (cq.perf T₁ h₁) hmap
   rw [← heq]
   exact ⟨y, hy, rfl⟩

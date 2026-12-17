@@ -96,7 +96,7 @@ theorem phi4_caseB_contra (hm : 1 ≤ m) (hK : Nat.card K = 2 ^ (2 * m + 1)) {p 
     obtain ⟨c, rfl⟩ := (mem_zTwo_iff z).1 hz
     refine inTwoA_sylowB_zero hK ?_
     rintro rfl
-    exact hz1 phi4_sylowB_zero_zero
+    exact hz1 phi4ml_sylowB_zero
   have hcls₃ : ∀ z₁ ∈ conjSub (zTwo m K) (szNw K), ∀ z₂ ∈ zTwo m K, z₁ ≠ 1 → z₂ ≠ 1 →
       ¬ inTwoA m K (z₁ * z₂) := by
     intro z₁ hz₁ z₂ hz₂ h₁ h₂
@@ -106,7 +106,7 @@ theorem phi4_caseB_contra (hm : 1 ≤ m) (hK : Nat.card K = 2 ^ (2 * m + 1)) {p 
     · rintro rfl
       exact h₁ phi4_centralZ_zero
     · rintro rfl
-      exact h₂ phi4_sylowB_zero_zero
+      exact h₂ phi4ml_sylowB_zero
   have hcls₄ : ∀ x ∈ rankOneGroupTwo K m, x * x = 1 → x ≠ 1 → inTwoA m K x :=
     fun x hx hx2 hx1 => inTwoA_of_involution_rankOneGroupTwo hm hK hx hx2 hx1
   have hB : ∀ z ∈ conjSub (zTwo m K) (szNw K), z ≠ 1 → ∀ x ∈ phi4D m K a₀, x * z = z * x →

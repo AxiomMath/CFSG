@@ -31,7 +31,7 @@ theorem commEquiv_symm_val (hL : L ≤ Subgroup.normalizer (V : Set G))
 
 theorem comm_blockZ (hVL : ⁅V, L⁆ ≤ blockU L) {a b : G} (ha : a ∈ ⁅V, L⁆) (hb : b ∈ blockZ L) :
     a * b = b * a :=
-  Subgroup.mem_centralizer_iff.mp hb.2 a (blockU_le L (hVL ha))
+  Subgroup.mem_centralizer_iff.mp hb.2 a (HardMathSupport.Curtis.Proving.blockU_le_L L (hVL ha))
 
 theorem exists_mul_of_blockU (hVL : ⁅V, L⁆ ≤ blockU L) (hU : blockU L = ⁅V, L⁆ ⊔ blockZ L)
     {u : G} (hu : u ∈ blockU L) : ∃ a ∈ (⁅V, L⁆ : Subgroup G), ∃ b ∈ blockZ L, u = a * b := by
@@ -69,7 +69,7 @@ theorem exists_blockHom (hL : L ≤ Subgroup.normalizer (V : Set G))
           (v : G) = ℓ * u * ℓ⁻¹ → β u = QuotientGroup.mk m →
           β v = QuotientGroup.mk ⟨D.act γ m, hm⟩ := by
   obtain ⟨-, -, -, hUinv, -, -, -, β', hβ's, hβ'k, hβ'e⟩ := hπ
-  have hWL : ∀ a ∈ (⁅V, L⁆ : Subgroup G), a ∈ L := fun a ha => blockU_le L (hVL ha)
+  have hWL : ∀ a ∈ (⁅V, L⁆ : Subgroup G), a ∈ L := fun a ha => HardMathSupport.Curtis.Proving.blockU_le_L L (hVL ha)
   let f : ↥(⁅V, L⁆ : Subgroup G) →* ↥D.sec ⧸ D.ker.subgroupOf D.sec :=
     β'.comp (commEquiv hV hL).symm.toMonoidHom
   have hfix : ∀ (a : G) (ha : a ∈ (⁅V, L⁆ : Subgroup G)),

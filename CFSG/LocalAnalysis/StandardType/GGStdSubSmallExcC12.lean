@@ -5,6 +5,7 @@ public import CFSG.LocalAnalysis.StandardType.GGStdSubSmallOrthBstar
 public import CFSG.LocalAnalysis.StandardType.GGStdSubIOneProperRestExc
 public import CFSG.LocalAnalysis.StandardType.GGStdSubIOneProperMoreE6
 public import CFSG.LocalAnalysis.StandardType.GGTableBExcSplitLLineE6
+import CFSG.Shared.Mathlib.GroupTheory.Perm.Cycle.Type_2
 
 public section
 

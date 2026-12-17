@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenEightF8TwoCoord
 public import CFSG.HardMathSupport.Seitz.Proving.SL2PrimeOrder
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenEightF8TwoPair
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -51,18 +52,6 @@ theorem s16g_pairGL_mem_statedSL {n : ℕ} {a b : Fin n} (hab : a ≠ b)
   rw [CFSG.Open.StatedAPI.mem_statedSL_iff, coe_pairGL, s16g_det_pairMat hab]
   exact g.2
 
-theorem s16g_exists_units_orderOf {p : ℕ} (hp : p.Prime) (hpK : p ∣ Nat.card K - 1) :
-    ∃ ζ : Kˣ, orderOf ζ = p := by
-  have : Fact p.Prime := ⟨hp⟩
-  exact exists_prime_orderOf_dvd_card' (G := Kˣ) p (by rwa [Nat.card_units])
-
-omit [Finite K] in
-private theorem s16g_sl2Diag_injective : Function.Injective (sl2Diag (k := K)) := by
-  intro a b h
-  have h' := congrArg (fun g : Matrix.SpecialLinearGroup (Fin 2) K =>
-    (g : Matrix (Fin 2) (Fin 2) K) 0 0) h
-  exact Units.ext (by simpa [coe_sl2Diag] using h')
-
 omit [Finite K] in
 theorem s16g_pairGL_sl2Diag_commute {ι : Type} [Fintype ι] [DecidableEq ι] {a b c : ι}
     (hab : a ≠ b) (hbc : b ≠ c) (ζ : Kˣ) :
@@ -95,15 +84,6 @@ theorem s16g_pairGL_sl2Diag_not_mem {ι : Type} [Fintype ι] [DecidableEq ι] {a
   have h1 : (ζ⁻¹ : Kˣ) = 1 := Units.ext (by simpa using hmat.symm)
   exact hζ (inv_eq_one.mp h1)
 
-private theorem s16g_fin_ne {n i j : ℕ} (hi : i < n) (hj : j < n) (h : i ≠ j) :
-    (⟨i, hi⟩ : Fin n) ≠ ⟨j, hj⟩ := fun e => h (Fin.mk.inj_iff.1 e)
-
-omit [Finite K] in
-private theorem s16g_single_ne_zero {ι : Type} [DecidableEq ι] (i : ι) :
-    (Pi.single i 1 : ι → K) ≠ 0 := fun h => by
-  have h1 := congrFun h i
-  simp at h1
-
 theorem s16g_fixNc_statedSL_blocks {n : ℕ} (hn : 5 ≤ n) {p : ℕ} (hp : p.Prime)
     (hpK : p ∣ Nat.card K ^ 2 - 1) : FixNc (StatedSL n K) p := by
   obtain ⟨g, hg⟩ := CFSG.HardMathSupport.Seitz.Proving.exists_orderOf_eq_prime_SL2 hp hpK
@@ -111,23 +91,23 @@ theorem s16g_fixNc_statedSL_blocks {n : ℕ} (hn : 5 ≤ n) {p : ℕ} (hp : p.Pr
     rintro rfl
     rw [orderOf_one] at hg
     exact hp.one_lt.ne hg
-  have h01 := s16g_fin_ne (n := n) (i := 0) (j := 1) (by omega) (by omega) (by omega)
-  have h23 := s16g_fin_ne (n := n) (i := 2) (j := 3) (by omega) (by omega) (by omega)
-  have h02 := s16g_fin_ne (n := n) (i := 0) (j := 2) (by omega) (by omega) (by omega)
-  have h03 := s16g_fin_ne (n := n) (i := 0) (j := 3) (by omega) (by omega) (by omega)
-  have h12 := s16g_fin_ne (n := n) (i := 1) (j := 2) (by omega) (by omega) (by omega)
-  have h13 := s16g_fin_ne (n := n) (i := 1) (j := 3) (by omega) (by omega) (by omega)
-  have h04 := s16g_fin_ne (n := n) (i := 0) (j := 4) (by omega) (by omega) (by omega)
-  have h14 := s16g_fin_ne (n := n) (i := 1) (j := 4) (by omega) (by omega) (by omega)
-  have h24 := s16g_fin_ne (n := n) (i := 2) (j := 4) (by omega) (by omega) (by omega)
-  have h34 := s16g_fin_ne (n := n) (i := 3) (j := 4) (by omega) (by omega) (by omega)
+  have h01 := s16g_fin_ne (k := n) (a := 0) (b := 1) (by omega) (by omega) (by omega)
+  have h23 := s16g_fin_ne (k := n) (a := 2) (b := 3) (by omega) (by omega) (by omega)
+  have h02 := s16g_fin_ne (k := n) (a := 0) (b := 2) (by omega) (by omega) (by omega)
+  have h03 := s16g_fin_ne (k := n) (a := 0) (b := 3) (by omega) (by omega) (by omega)
+  have h12 := s16g_fin_ne (k := n) (a := 1) (b := 2) (by omega) (by omega) (by omega)
+  have h13 := s16g_fin_ne (k := n) (a := 1) (b := 3) (by omega) (by omega) (by omega)
+  have h04 := s16g_fin_ne (k := n) (a := 0) (b := 4) (by omega) (by omega) (by omega)
+  have h14 := s16g_fin_ne (k := n) (a := 1) (b := 4) (by omega) (by omega) (by omega)
+  have h24 := s16g_fin_ne (k := n) (a := 2) (b := 4) (by omega) (by omega) (by omega)
+  have h34 := s16g_fin_ne (k := n) (a := 3) (b := 4) (by omega) (by omega) (by omega)
   refine s16g_fixNc_of_fixed_pair (StatedSL n K) hp
     (fun x y hx hy => CFSG.ClassicalGroups.SpecialLinear.exists_statedSL_mulVec_eq (by omega) hx hy)
     (s16g_pairGL_mem_statedSL h01 g) (s16g_pairGL_mem_statedSL h23 g)
     (s16g_pairGL_commute h01 h23 h02 h03 h12 h13 g g)
     ((orderOf_injective _ (s16g_pairGL_injective h01) g).trans hg)
     ((orderOf_injective _ (s16g_pairGL_injective h23) g).trans hg) ?_
-    (s16g_single_ne_zero (⟨4, by omega⟩ : Fin n))
+    (s16k_single_ne_zero_om (⟨4, by omega⟩ : Fin n))
     (s16g_pairGL_mulVec_single h01 h04.symm h14.symm g)
     (s16g_pairGL_mulVec_single h23 h24.symm h34.symm g)
   intro hmem
@@ -137,19 +117,19 @@ theorem s16g_fixNc_statedSL_blocks {n : ℕ} (hn : 5 ≤ n) {p : ℕ} (hp : p.Pr
 
 theorem s16g_fixNc_statedSL_torus {n : ℕ} (hn : 4 ≤ n) {p : ℕ} (hp : p.Prime)
     (hpK : p ∣ Nat.card K - 1) : FixNc (StatedSL n K) p := by
-  obtain ⟨ζ, hζ⟩ := s16g_exists_units_orderOf hp hpK
+  obtain ⟨ζ, hζ⟩ := RankThree.Chevalley.exists_units_orderOf_eq_of_dvd_card_sub_one hp hpK
   have hζ1 : ζ ≠ 1 := by
     rintro rfl
     rw [orderOf_one] at hζ
     exact hp.one_lt.ne hζ
   have hord : orderOf (sl2Diag ζ : Matrix.SpecialLinearGroup (Fin 2) K) = p := by
-    rw [orderOf_injective sl2Diag s16g_sl2Diag_injective ζ, hζ]
-  have h01 := s16g_fin_ne (n := n) (i := 0) (j := 1) (by omega) (by omega) (by omega)
-  have h12 := s16g_fin_ne (n := n) (i := 1) (j := 2) (by omega) (by omega) (by omega)
-  have h02 := s16g_fin_ne (n := n) (i := 0) (j := 2) (by omega) (by omega) (by omega)
-  have h03 := s16g_fin_ne (n := n) (i := 0) (j := 3) (by omega) (by omega) (by omega)
-  have h13 := s16g_fin_ne (n := n) (i := 1) (j := 3) (by omega) (by omega) (by omega)
-  have h23 := s16g_fin_ne (n := n) (i := 2) (j := 3) (by omega) (by omega) (by omega)
+    rw [orderOf_injective sl2Diag UC22.KAdjE.sl2Diag_injective_C04 ζ, hζ]
+  have h01 := s16g_fin_ne (k := n) (a := 0) (b := 1) (by omega) (by omega) (by omega)
+  have h12 := s16g_fin_ne (k := n) (a := 1) (b := 2) (by omega) (by omega) (by omega)
+  have h02 := s16g_fin_ne (k := n) (a := 0) (b := 2) (by omega) (by omega) (by omega)
+  have h03 := s16g_fin_ne (k := n) (a := 0) (b := 3) (by omega) (by omega) (by omega)
+  have h13 := s16g_fin_ne (k := n) (a := 1) (b := 3) (by omega) (by omega) (by omega)
+  have h23 := s16g_fin_ne (k := n) (a := 2) (b := 3) (by omega) (by omega) (by omega)
   exact s16g_fixNc_of_fixed_pair (StatedSL n K) hp
     (fun x y hx hy => CFSG.ClassicalGroups.SpecialLinear.exists_statedSL_mulVec_eq (by omega) hx hy)
     (s16g_pairGL_mem_statedSL h01 _) (s16g_pairGL_mem_statedSL h12 _)
@@ -157,20 +137,20 @@ theorem s16g_fixNc_statedSL_torus {n : ℕ} (hn : 4 ≤ n) {p : ℕ} (hp : p.Pri
     ((orderOf_injective _ (s16g_pairGL_injective h01) _).trans hord)
     ((orderOf_injective _ (s16g_pairGL_injective h12) _).trans hord)
     (s16g_pairGL_sl2Diag_not_mem h01 h12 h02 hζ1)
-    (s16g_single_ne_zero (⟨3, by omega⟩ : Fin n))
+    (s16k_single_ne_zero_om (⟨3, by omega⟩ : Fin n))
     (s16g_pairGL_mulVec_single h01 h03.symm h13.symm _)
     (s16g_pairGL_mulVec_single h12 h13.symm h23.symm _)
 
 theorem s16g_fixOrd_statedSL {n : ℕ} (hn : 3 ≤ n) {p : ℕ} (hp : p.Prime)
     (hpK : p ∣ Nat.card K ^ 2 - 1) : FixOrd (StatedSL n K) p := by
   obtain ⟨g, hg⟩ := CFSG.HardMathSupport.Seitz.Proving.exists_orderOf_eq_prime_SL2 hp hpK
-  have h01 := s16g_fin_ne (n := n) (i := 0) (j := 1) (by omega) (by omega) (by omega)
-  have h02 := s16g_fin_ne (n := n) (i := 0) (j := 2) (by omega) (by omega) (by omega)
-  have h12 := s16g_fin_ne (n := n) (i := 1) (j := 2) (by omega) (by omega) (by omega)
+  have h01 := s16g_fin_ne (k := n) (a := 0) (b := 1) (by omega) (by omega) (by omega)
+  have h02 := s16g_fin_ne (k := n) (a := 0) (b := 2) (by omega) (by omega) (by omega)
+  have h12 := s16g_fin_ne (k := n) (a := 1) (b := 2) (by omega) (by omega) (by omega)
   exact s16g_fixOrd_of_fixed_vector (StatedSL n K)
     (fun x y hx hy => CFSG.ClassicalGroups.SpecialLinear.exists_statedSL_mulVec_eq (by omega) hx hy)
     (s16g_pairGL_mem_statedSL h01 g) ((orderOf_injective _ (s16g_pairGL_injective h01) g).trans hg)
-    (s16g_single_ne_zero (⟨2, by omega⟩ : Fin n))
+    (s16k_single_ne_zero_om (⟨2, by omega⟩ : Fin n))
     (s16g_pairGL_mulVec_single h01 h02.symm h12.symm g)
 
 end CFSG.LocalAnalysis.UniquenessCase.PartTwo

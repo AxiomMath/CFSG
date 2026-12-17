@@ -40,9 +40,6 @@ theorem group_comm_pair {G : Type*} [Group G] {A1 A2 B1 B2 X Y : G} (h21 : Commu
 
 variable {k : Type} [Field k] (θ : k →+* k) (hθ : ∀ c, θ (θ c) = c)
 
-theorem rho_add (a b : Fin (Tag.rank .E6) → ℤ) : rho (a + b) = rho a + rho b :=
-  rhoHom.map_add a b
-
 theorem xFixed_mem_of_pairs (h2 : (2 : k) ≠ 0) (hne : ∃ w : k, θ w ≠ w)
     {a b c : Fin (Tag.rank .E6) → ℤ} (ha : IsRoot .E6 a) (hb : IsRoot .E6 b) (hc : IsRoot .E6 c)
     (hρa : rho a ≠ a) (hρb : rho b ≠ b) (hρc : rho c = c) (hab : a + b = c)
@@ -53,7 +50,7 @@ theorem xFixed_mem_of_pairs (h2 : (2 : k) ≠ 0) (hne : ∃ w : k, θ w ≠ w)
     (hv : θ v = v) : xFixed θ hc hρc v hv ∈ S := by
   have hab0 : a + b ≠ 0 := by rw [hab]; exact hc.ne_zero
   have habr : IsRoot .E6 (a + b) := hab ▸ hc
-  have hrab : rho a + rho b = c := by rw [← rho_add, hab, hρc]
+  have hrab : rho a + rho b = c := by rw [← StandardType.LieKnownR2.Short.teCenter_rho_add, hab, hρc]
   have hρab0 : rho a + rho b ≠ 0 := by rw [hrab]; exact hc.ne_zero
   have hρabr : IsRoot .E6 (rho a + rho b) := hrab ▸ hc
   set N₁ : ℤ := e6Data_valid.commSign k a b with hN₁
@@ -137,12 +134,6 @@ variable {k : Type} [Field k] (θ : k →+* k) (hθ : ∀ c, θ (θ c) = c)
 
 @[expose] def shortSetE6 : Set (Fin 4 → ℤ) := {![1, 0, 0, 0], ![-1, 0, 0, 0]} ∪ shortSetF4
 
-theorem not_isRoot_E6_of_false {v : Fin (Tag.rank .E6) → ℤ}
-    (h : RootOps.isRootB .E6 v = false) : ¬ IsRoot .E6 v := fun hr => by
-  have := RootOps.isRootB_iff.2 hr
-  rw [h] at this
-  exact Bool.noConfusion this
-
 abbrev e6a : Fin (Tag.rank .E6) → ℤ := Pi.single (nd 2) 1 + Pi.single (nd 3) 1
 
 abbrev e6b : Fin (Tag.rank .E6) → ℤ := -Pi.single (nd 2) 1
@@ -178,13 +169,13 @@ theorem iSup_shortSetE6_eq_top (hθ : ∀ c, θ (θ c) = c) (h2 : (2 : k) ≠ 0)
     have : g = xFixed θ hrootc hfixc v hv := Subtype.ext hgv
     rw [this]
     exact xFixed_mem_of_pairs θ hθ h2 hne ha hb hrootc hρa hρb hfixc hab
-      (not_isRoot_E6_of_false (by decide)) (fun h => by
+      (HardMathSupport.Lang.AlphaThree.E6Gen.not_isRoot_of_isRootB (by decide)) (fun h => by
         have := congrFun h (nd 4); revert this; decide)
-      (not_isRoot_E6_of_false (by decide)) (fun h => by
+      (HardMathSupport.Lang.AlphaThree.E6Gen.not_isRoot_of_isRootB (by decide)) (fun h => by
         have := congrFun h (nd 4); revert this; decide)
-      (not_isRoot_E6_of_false (by decide)) (fun h => by
+      (HardMathSupport.Lang.AlphaThree.E6Gen.not_isRoot_of_isRootB (by decide)) (fun h => by
         have := congrFun h (nd 3); revert this; decide)
-      (not_isRoot_E6_of_false (by decide)) (fun h => by
+      (HardMathSupport.Lang.AlphaThree.E6Gen.not_isRoot_of_isRootB (by decide)) (fun h => by
         have := congrFun h (nd 3); revert this; decide)
       (fun s => by
         have := hle (shortF4 2) (mshort 2) (hpa ▸ xPair_mem θ hθ ha hρa s)
@@ -208,13 +199,13 @@ theorem iSup_shortSetE6_eq_top (hθ : ∀ c, θ (θ c) = c) (h2 : (2 : k) ≠ 0)
     have : g = xFixed θ hrootc' hfixc' v hv := Subtype.ext hgv
     rw [this]
     exact xFixed_mem_of_pairs θ hθ h2 hne ha hb hrootc' hρa hρb hfixc' hab
-      (not_isRoot_E6_of_false (by decide)) (fun h => by
+      (HardMathSupport.Lang.AlphaThree.E6Gen.not_isRoot_of_isRootB (by decide)) (fun h => by
         have := congrFun h (nd 4); revert this; decide)
-      (not_isRoot_E6_of_false (by decide)) (fun h => by
+      (HardMathSupport.Lang.AlphaThree.E6Gen.not_isRoot_of_isRootB (by decide)) (fun h => by
         have := congrFun h (nd 4); revert this; decide)
-      (not_isRoot_E6_of_false (by decide)) (fun h => by
+      (HardMathSupport.Lang.AlphaThree.E6Gen.not_isRoot_of_isRootB (by decide)) (fun h => by
         have := congrFun h (nd 3); revert this; decide)
-      (not_isRoot_E6_of_false (by decide)) (fun h => by
+      (HardMathSupport.Lang.AlphaThree.E6Gen.not_isRoot_of_isRootB (by decide)) (fun h => by
         have := congrFun h (nd 3); revert this; decide)
       (fun s => by
         have := hle (shortF4 3) (mshort 3) (hpa ▸ xPair_mem θ hθ ha hρa s)

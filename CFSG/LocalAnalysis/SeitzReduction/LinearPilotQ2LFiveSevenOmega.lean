@@ -35,7 +35,7 @@ theorem two_pow_dvd_card_orthogonalGroup_of_component {k W : Type} [Field k] [Fi
       · exact CatalogueBOrthogonal.orthogonal_zero_solvable Q₀ h
       · exact CatalogueBOrthogonal.orthogonal_one_solvable Q₀ h
       · exact CatalogueBOrthogonal.orthogonal_two_solvable Q₀ h2 hQ₀ h
-    exact CatLeafProof.OddInner.not_isComponent_of_isSolvable M hM
+    exact GH74.Uniqueness.SU.SU0.not_isComponent_of_isSolvable M hM
   obtain ⟨he1, hd⟩ := sevenOrthComponentInput_holds k W e he hk Q₀ hQ₀ h3 M hM hMm
   subst he1
   refine ⟨rfl, ?_⟩
@@ -111,18 +111,18 @@ theorem two_pow_dvd_of_orthogonalOperatorCentralizer_component {f : ℕ} (hf : 1
       let eP := positiveSquareKernelCentralizerEquiv Q A d μ b d.ne_zero hb h2 hsquare hroot hsim
         hpos
       have hL' := LocalCores.isComponent_map_mulEquiv eP hL
-      have hL'm := RankOne.FiveList.lieModel_centerQuotient_of_mulEquiv
+      have hL'm := lieModel_quotient_center_congr
         (L.equivMapOfInjective eP.toMonoidHom eP.injective) hLm
       rw [Nat.card_congr eP.toEquiv, Nat.card_prod, ← Submodule.finrank_add_eq_of_isCompl hc]
       rcases RankOne.FiveList.exists_component_factor hL' with ⟨M, hM, ⟨eM⟩⟩ | ⟨M, hM, ⟨eM⟩⟩
       · have h1 := (two_pow_dvd_card_orthogonalGroup_of_component hf hK _
           (by rw [hres]; exact hndP) hM
-          (RankOne.FiveList.lieModel_centerQuotient_of_mulEquiv eM hL'm)).2
+          (lieModel_quotient_center_congr eM hL'm)).2
         rw [add_right_comm, pow_add]
         exact Nat.mul_dvd_mul h1 (RankOne.ClTwoPart.two_pow_finrank_dvd_card_orthogonalGroup h2 _)
       · have h1 := (two_pow_dvd_card_orthogonalGroup_of_component hf hK _
           (by rw [hres]; exact hndM) hM
-          (RankOne.FiveList.lieModel_centerQuotient_of_mulEquiv eM hL'm)).2
+          (lieModel_quotient_center_congr eM hL'm)).2
         rw [add_assoc, pow_add]
         exact Nat.mul_dvd_mul (RankOne.ClTwoPart.two_pow_finrank_dvd_card_orthogonalGroup h2 _) h1
     ·
@@ -132,7 +132,7 @@ theorem two_pow_dvd_of_orthogonalOperatorCentralizer_component {f : ℕ} (hf : 1
       let e' := (negativeSquareKernelCentralizerEquiv Q hQ A d μ b d.ne_zero hb h2 hsquare hroot
         hsim hneg).trans (CatalogueBAlternatingIsometry.basisMatrixEquiv (Module.finBasis K _))
       have hL' := LocalCores.isComponent_map_mulEquiv e' hL
-      have hL'm := RankOne.FiveList.lieModel_centerQuotient_of_mulEquiv
+      have hL'm := lieModel_quotient_center_congr
         (L.equivMapOfInjective e'.toMonoidHom e'.injective) hLm
       obtain ⟨h22, -⟩ := eq_of_component_GL hf hK (by omega) hL' hL'm
       omega
@@ -151,7 +151,7 @@ theorem two_pow_dvd_of_orthogonalOperatorCentralizer_component {f : ℕ} (hf : 1
       have hadj := positive_square_adjoint Q A d μ d.ne_zero hsquare hsim hpos
       let e' := actualPositiveCentralizerEquiv Q A.toLinearMap d d.ne_zero hsq hs hadj h2
       have hL' := LocalCores.isComponent_map_mulEquiv e' hL
-      have hL'm := RankOne.FiveList.lieModel_centerQuotient_of_mulEquiv
+      have hL'm := lieModel_quotient_center_congr
         (L.equivMapOfInjective e'.toMonoidHom e'.injective) hLm
       have h1 := (sevenOrthComponentInput_holds _ _ (2 * f) (by omega)
         (by rw [hE, ← pow_mul, mul_comm]) _
@@ -178,7 +178,7 @@ theorem two_pow_dvd_of_orthogonalOperatorCentralizer_component {f : ℕ} (hf : 1
         exact conjugation_eq_card_power A.toLinearMap d hsq hs h2 z
       let e' := actualNegativeCentralizerEquiv Q A.toLinearMap d d.ne_zero hsq hs hadj h2
       have hL' := LocalCores.isComponent_map_mulEquiv e' hL
-      have hL'm := RankOne.FiveList.lieModel_centerQuotient_of_mulEquiv
+      have hL'm := lieModel_quotient_center_congr
         (L.equivMapOfInjective e'.toMonoidHom e'.injective) hLm
       obtain ⟨h22, -⟩ := eq_of_component_unitary hf hE (by omega) _
         (actualNegativeHermitian_isSymm Q A.toLinearMap d d.ne_zero hsq hs hadj)
@@ -212,17 +212,17 @@ theorem false_of_linear_omega {K : Type} [Field K] [Finite K] {d f : ℕ} (hf : 
   have hsim := matrix_similarity Q g hg
   let Φ := linearFixedEquiv Q (exists_ne_zero_of_polarBilin_nondegenerate Q hQ (by omega)) g hg
   have hL' := LocalCores.isComponent_map_mulEquiv Φ hL
-  have hL'm := RankOne.FiveList.lieModel_centerQuotient_of_mulEquiv
+  have hL'm := lieModel_quotient_center_congr
     (L.equivMapOfInjective Φ.toMonoidHom Φ.injective) hLm
   obtain ⟨M, hM, ⟨eLM⟩⟩ := CatLeafProof.exists_component_of_normalQuotientFixed
     (orthogonalDerived Q) (scalarSigns Q) (scalarSigns_central Q)
     (similarityConjugation Q A (multiplier Q g) hsim)
     (orthogonalDerived_invariant Q A (multiplier Q g) hsim)
     (scalarSigns_invariant Q A (multiplier Q g) hsim) hL'
-  have hMm := LieType.CurtisTits.lieModel_of_mulEquiv eLM hL'm
+  have hMm := LieModel.of_mulEquiv eLM hL'm
   let eC := fixedCentralizerEquiv Q A (multiplier Q g) hsim
   have hN := LocalCores.isComponent_map_mulEquiv eC hM
-  have hNm := RankOne.FiveList.lieModel_centerQuotient_of_mulEquiv
+  have hNm := lieModel_quotient_center_congr
     (M.equivMapOfInjective eC.toMonoidHom eC.injective) hMm
   have h2d := two_pow_dvd_of_orthogonalOperatorCentralizer_component hf hK
     (by rw [Module.finrank_fin_fun]; omega) Q hQ A c (multiplier Q g) hsq
@@ -341,7 +341,7 @@ theorem false_of_field_omega {K : Type} [Field K] [Finite K] {d f n : ℕ} (hf :
     (QuotientGroup.congr _ _ (CatLeafProof.commutatorEquiv Θ)
       (Subgroup.map_center_eq (CatLeafProof.commutatorEquiv Θ)))
   have hmod : LieModel (L ⧸ center L) τ' n' 7 (f / 2) :=
-    LieType.CurtisTits.lieModel_of_mulEquiv eTot.symm hlie
+    LieModel.of_mulEquiv eTot.symm hlie
   obtain ⟨h1, -, -⟩ := eq_seven_of_lieModel_PSL_three_two hLm (by norm_num) hadm hmod
   exact hne h1
 
@@ -388,10 +388,10 @@ theorem lFiveSevenListFamilyInput_POmegaOdd_holds : LFiveSevenListFamilyInput .P
   have hm : 3 ≤ m := hadm.2.2.1
   have h5 := sevenL3Group_of_hyp hD hDm h2'
   have hC : StatedClassicalModel J .POmegaOdd m 7 f :=
-    EvenOrthSelector.statedModel_of_lieModel (by decide) hJm
+    HarrisLit.T1.F3FG.lieModel_classical (by decide) hJm
   obtain ⟨-, K, _, _, hK, ⟨e⟩⟩ := hC
   have hrep := odd_orthogonal_involution_semilinear_representation .POmegaOdd (Or.inl rfl)
-    (EvenOrthSelector.statedModel_of_lieModel (by decide) hJm) K hK e
+    (HarrisLit.T1.F3FG.lieModel_classical (by decide) hJm) K hK e
   obtain ⟨g, hσ2, hord, hg5⟩ := SevenList.sevenL3_of_semilinearRepresentation hrep
     (coordinateOddWitnessEquiv K e) τ hτ h5
   have hstated : StatedClassicalModel (StatedProj (StatedOmega (StatedQuadOdd m K))) .POmegaOdd
@@ -427,10 +427,10 @@ theorem lFiveSevenListFamilyInput_POmegaPlus_holds : LFiveSevenListFamilyInput .
   have hm : 4 ≤ m := hadm.2.2
   have h5 := sevenL3Group_of_hyp hD hDm h2'
   have hC : StatedClassicalModel J .POmegaPlus m 7 f :=
-    EvenOrthSelector.statedModel_of_lieModel (by decide) hJm
+    HarrisLit.T1.F3FG.lieModel_classical (by decide) hJm
   obtain ⟨-, K, _, _, hK, ⟨e⟩⟩ := hC
   have hrep := odd_orthogonal_involution_semilinear_representation .POmegaPlus
-    (Or.inr (Or.inl rfl)) (EvenOrthSelector.statedModel_of_lieModel (by decide) hJm) K hK e
+    (Or.inr (Or.inl rfl)) (HarrisLit.T1.F3FG.lieModel_classical (by decide) hJm) K hK e
   obtain ⟨g, hσ2, hord, hg5⟩ := SevenList.sevenL3_of_semilinearRepresentation hrep
     (coordinatePlusWitnessEquiv K e) τ hτ h5
   have hstated : StatedClassicalModel (StatedProj (StatedOmega (StatedQuadPlus m K))) .POmegaPlus
@@ -467,10 +467,10 @@ theorem lFiveSevenListFamilyInput_POmegaMinus_holds : LFiveSevenListFamilyInput 
   have hn : 1 ≤ m := by omega
   have h5 := sevenL3Group_of_hyp hD hDm h2'
   have hC : StatedClassicalModel J .POmegaMinus m 7 f :=
-    EvenOrthSelector.statedModel_of_lieModel (by decide) hJm
+    HarrisLit.T1.F3FG.lieModel_classical (by decide) hJm
   obtain ⟨-, K, _, _, hK, b, c, hirr, ⟨e⟩⟩ := hC
   have hrep := odd_orthogonal_involution_semilinear_representation .POmegaMinus
-    (Or.inr (Or.inr rfl)) (EvenOrthSelector.statedModel_of_lieModel (by decide) hJm) hn K hK b c
+    (Or.inr (Or.inr rfl)) (HarrisLit.T1.F3FG.lieModel_classical (by decide) hJm) hn K hK b c
     hirr e
   obtain ⟨g, hσ2, hord, hg5⟩ := SevenList.sevenL3_of_semilinearRepresentation hrep
     (coordinateMinusWitnessEquiv K hn b c e) τ hτ h5

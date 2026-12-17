@@ -8,25 +8,6 @@ namespace CFSG.ClassicalInvolution.ModelFacts
 
 open CFSG.Open CFSG.ClassicalInvolution CFSG.ClassicalInvolution.Generic CFSG.ComponentClassification
 
-theorem native_isQuasisimple {G : Type*} [Group G] (h : CFSG.Open.IsQuasisimple G) :
-    CFSG.IsQuasisimple G :=
-  ⟨⟨h.1⟩, h.2, ComponentClassification.Helpers.quasisimple_central_quotient_nonabelian G h⟩
-
-theorem eq_or_le_center_of_isSubnormal {X : Type*} [Group X] {A B : Subgroup X}
-    (h : IsSubnormal A B) (hB : CFSG.IsQuasisimple B) :
-    A = B ∨ A ≤ (Subgroup.center B).map B.subtype := by
-  induction h with
-  | refl A => exact Or.inl rfl
-  | step hAM hn _ ih =>
-    rename_i A M
-    rcases ih hB with hMB | hM
-    · subst hMB
-      rcases CFSG.LocalCores.quasisimple_normal_subgroups hB hn with h | h
-      · exact Or.inl (le_antisymm hAM (Subgroup.subgroupOf_eq_top.mp h))
-      · refine Or.inr fun x hx => ⟨⟨x, hAM hx⟩, h ?_, rfl⟩
-        exact hx
-    · exact Or.inr (hAM.trans hM)
-
 variable {p f : ℕ} [Fact p.Prime] {G : Type} [Group G] [Finite G]
 
 theorem eq_of_le_sup_of_isClassicalMember (hq4 : 4 ≤ p ^ f) {L A B : Subgroup G} {z : G}
@@ -59,12 +40,12 @@ theorem eq_of_le_sup_of_isClassicalMember (hq4 : 4 ≤ p ^ f) {L A B : Subgroup 
           CFSG.Open.IsQuasisimple ↥C → IsComponentOf (C.subgroupOf Y) ⊤ := by
         intro C hCY hN hCq
         refine ⟨le_top, ?_, ?_⟩
-        · refine isSubnormal_of_normal_subgroupOf le_top ?_
+        · refine Quasithin.A3.subnormal_of_normal le_top ?_
           rw [Subgroup.normal_subgroupOf_iff le_top]
           intro x k hx _
           have hx' : (x : G) ∈ C := hx
           exact (Subgroup.mem_normalizer_iff.mp (hN k.2) x).mp hx'
-        · exact Components.quasisimple_of_equiv (Subgroup.subgroupOfEquivOfLe hCY) hCq
+        · exact Open.IsQuasisimple.of_mulEquiv (Subgroup.subgroupOfEquivOfLe hCY) hCq
       have hTA := hcomp hAY hYA hAq
       have hTB := hcomp hBY hYB hBq
       have hsup : A.subgroupOf Y ⊔ B.subgroupOf Y = ⊤ := by
@@ -102,7 +83,7 @@ theorem eq_of_le_sup_of_isClassicalMember (hq4 : 4 ≤ p ^ f) {L A B : Subgroup 
             exact this (Subgroup.mem_top g)
           exact Subgroup.mem_centralizer_singleton_iff.mp hg
   have hsubA : IsSubnormal L A := by
-    have h1 := isSubnormal_inf h.subnormal A
+    have h1 := IsSubnormal.inf h.subnormal A
     rwa [inf_eq_left.mpr hLA, inf_eq_right.mpr hAC] at h1
   rcases eq_or_le_center_of_isSubnormal hsubA (native_isQuasisimple hAq) with h1 | h1
   · exact h1

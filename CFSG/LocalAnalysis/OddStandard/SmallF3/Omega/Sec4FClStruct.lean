@@ -8,10 +8,12 @@ public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec4IPocketL
 public import Certificates.Kernel.ThCent.Leaves
 public import CFSG.CGT.Timmesfeld75.L2Pair
 public import CFSG.CGT.Timmesfeld75.ListWCBasic
-public import CFSG.ClassicalGroups
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Lemma32
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec2FiveInv
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec3L34Syl
+public import CFSG.ClassicalGroups.SpecialLinear.InvolutionTransvectionClass
+public import CFSG.ClassicalGroups.SpecialLinear.TransvectionConjugacy
+public import CFSG.ClassicalGroups.Symplectic.Perfect
 
 public section
 

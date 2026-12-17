@@ -149,15 +149,10 @@ theorem sep_short {u v : Fin n → ℤ} {i j : Fin n} (hij : i ≠ j) {s s' : �
         _ = |v i| + |v j| := by rw [abs_mul, hss, one_mul]
         _ ≤ 2 := hv2
 
-theorem toStd_zsmul (a : ℤ) (v : Fin n → ℤ) : toStd n (a • v) = a • toStd n v := by
-  funext b
-  simp only [toStd, Pi.smul_apply, smul_eq_mul]
-  split_ifs <;> ring
-
 theorem linIndepPair_toStd {γ δ : Fin n → ℤ} (h : LinIndepPair γ δ) :
     LinIndepPair (toStd n γ) (toStd n δ) := fun a b hab =>
   h a b (toStd_inj (by
-    rw [toStd_add', toStd_zsmul, toStd_zsmul, hab]
+    rw [toStd_add', SpExtras.toStd_zsmul', SpExtras.toStd_zsmul', hab]
     funext c
     simp [toStd]))
 

@@ -13,6 +13,8 @@ public import CFSG.Quasithin.EmptyFaithful.S146zYFacts
 public import CFSG.Quasithin.EmptyFaithful.S146zYRes
 public import CFSG.Quasithin.H13.NQCoreP134Main
 public import CFSG.Quasithin.Vol2.Ch1Sec3E9Inputs
+import CFSG.Mathlib.Algebra.CharP.Invertible
+import CFSG.Mathlib.Algebra.Polynomial.Basic
 
 public section
 
@@ -48,7 +50,7 @@ theorem spFixedFactor_eq_bot_of_spFixedDim_eq_zero [CharP F 2] {d : ↥(StatedSp
     (hd3 : d ^ 3 = 1) (hd : spFixedDim d = 0) : spFixedFactor d = ⊥ := by
   have hsq : Squarefree (minpoly F (spEnd d)) :=
     (CFSG.RankThree.Classical.altPrimaryData_spLin (p := 3) (x := d)
-      (three_ne_zero_of_charP_two (F := F)) hd3).squarefree
+      (three_ne_zero_char_two (K := F)) hd3).squarefree
   have hbot : primaryComponent (spEnd d) (X - 1) = ⊥ := by
     rw [spFixedDim] at hd
     exact Submodule.finrank_eq_zero.mp hd
@@ -119,7 +121,7 @@ theorem spSupported_unitary_le_centralizer_fixed_commutator [CharP F 2]
   intro y hy
   have hO : Disjoint ({X ^ 2 + X + 1} : Set F[X]) {X - 1} := by
     rw [Set.disjoint_singleton_left, Set.mem_singleton_iff]
-    exact fun h => CFSG.HardMathSupport.Dickson.Bal207.X_sq_add_X_add_one_ne h
+    exact fun h => phi_ne h
   have hcomm : ∀ u ∈ spSupported d ({X - 1} : Set F[X]), y * u = u * y := fun u hu =>
     commute_spSupported_of_disjoint hd3 hO hy hu
   have hle : ⁅spSupported d ({X - 1} : Set F[X]),
@@ -189,7 +191,7 @@ theorem commute_fixed_of_fixes [CharP F 2] (hF : Nat.card F = 2)
     a * g = g * a := by
   have hsq : Squarefree (minpoly F (spEnd d)) :=
     (CFSG.RankThree.Classical.altPrimaryData_spLin (p := 3) (x := d)
-      (three_ne_zero_of_charP_two (F := F)) hd3).squarefree
+      (three_ne_zero_char_two (K := F)) hd3).squarefree
   have hsa : Commute (spEnd a) (spEnd d) := by
     show spEnd a * spEnd d = spEnd d * spEnd a
     rw [← spEnd_mul, ← spEnd_mul, had]
@@ -201,7 +203,7 @@ theorem commute_fixed_of_fixes [CharP F 2] (hF : Nat.card F = 2)
     by_cases hmem : (X ^ 2 + X + 1 : F[X]) ∈ primaryFactors (spEnd d)
     · exact (mem_spSupported.mp hg).2 _ hmem (by
         rw [Set.mem_singleton_iff]
-        exact CFSG.HardMathSupport.Dickson.Bal207.X_sq_add_X_add_one_ne) w hw
+        exact phi_ne) w hw
     · have hbot := primaryComponent_eq_bot_of_not_mem
         (CFSG.HardMathSupport.Dickson.Bal207.irreducible_X_sq_add_X_add_one_of_card hF
           (Or.inl rfl)) (by monicity!) hmem

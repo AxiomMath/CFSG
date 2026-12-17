@@ -2,6 +2,10 @@ module
 
 public import CFSG.RankThree.PartTwo.Sec10.Sec10XProofThirteen
 public import CFSG.RankThree.PartTwo.Sec10.Sec10XProofSym
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.RankThree.PartTwo.Sec5.Item56
 
 public section
 
@@ -43,20 +47,6 @@ section Transport
 
 variable {G : Type} [Group G]
 
-theorem mem_normalizer_of_mem_normalizer_subgroupOf {K H : Subgroup G} (hKH : K ≤ H) {x : H}
-    (hx : x ∈ Subgroup.normalizer ((K.subgroupOf H : Subgroup H) : Set H)) :
-    (x : G) ∈ Subgroup.normalizer (K : Set G) := by
-  have := mem_normalizer_map_subtype hx
-  rwa [Subgroup.subgroupOf_map_subtype, inf_eq_left.mpr hKH] at this
-
-theorem mem_normalizer_subgroupOf_of_mem_normalizer {K H : Subgroup G} {x : H}
-    (hx : (x : G) ∈ Subgroup.normalizer (K : Set G)) :
-    x ∈ Subgroup.normalizer ((K.subgroupOf H : Subgroup H) : Set H) := by
-  rw [Subgroup.mem_normalizer_iff] at hx ⊢
-  intro y
-  rw [Subgroup.mem_subgroupOf, Subgroup.mem_subgroupOf]
-  simpa using hx y
-
 end Transport
 
 section Std
@@ -68,12 +58,12 @@ theorem pRank_centralizer_eq_three (h : Sec10Std G A c L a R) {H : Subgroup G} (
     CFSG.Open.pRank 3 (Subgroup.centralizer ((A.subgroupOf H : Subgroup H) : Set H)) = 3 := by
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
   apply IsGreatest.csSup_eq
-  refine ⟨⟨A.subgroupOf H, ?_, isElemAbelian_subgroupOf H h.mem_partTwoF.1, ?_⟩, ?_⟩
+  refine ⟨⟨A.subgroupOf H, ?_, LocalAnalysis.RankThreeTheoremC.SmallRankE3.Parrott.P614.P614B1.isElemAbelian_subgroupOf H h.mem_partTwoF.1, ?_⟩, ?_⟩
   · intro x hx
     rw [Subgroup.mem_centralizer_iff]
     intro y hy
     exact Subtype.ext (h.comm (Subgroup.mem_subgroupOf.mp hy) (Subgroup.mem_subgroupOf.mp hx))
-  · rw [card_subgroupOf_of_le hAH, h.card_eq]
+  · rw [LocalAnalysis.UniquenessCase.PartTwo.s16c4v1_shp_card_subgroupOf hAH, h.card_eq]
     norm_num
   · rintro k ⟨E, hE, hEe, hEk⟩
     have hEA : E.map H.subtype ≤ A := by
@@ -144,12 +134,12 @@ theorem rank3II_10_10 (h462 : Sec4.Item4_62) (h97 : Sec9.Item97) (h108 : Item108
   have hAC : A ≤ Ca := le_centralizer_of_mem h h.a_mem
   have haC : a ∈ Ca := Subgroup.mem_centralizer_singleton_iff.mpr rfl
   have hsec4 : SectionFourHyp Ca := h.toTheoremFourHyp.sectionFourHyp
-    (Sec6.centralizer_ne_top_of_ne_one h.toTheoremFourHyp h.a_ne_one)
+    (Sec17.Proof1711.centralizer_ne_top h.toTheoremFourHyp h.a_ne_one)
   set A' := A.subgroupOf Ca with hA'
   have hA'map : A'.map Ca.subtype = A := by
     rw [hA', Subgroup.subgroupOf_map_subtype, inf_eq_left.mpr hAC]
   have hA'E : Late.IsE27 A' :=
-    ⟨isElemAbelian_subgroupOf Ca h.mem_partTwoF.1, (card_subgroupOf_of_le hAC).trans h.card_eq⟩
+    ⟨LocalAnalysis.RankThreeTheoremC.SmallRankE3.Parrott.P614.P614B1.isElemAbelian_subgroupOf Ca h.mem_partTwoF.1, (LocalAnalysis.UniquenessCase.PartTwo.s16c4v1_shp_card_subgroupOf hAC).trans h.card_eq⟩
   set a' : Ca := ⟨a, haC⟩ with ha'
   have ha'A : a' ∈ A' := Subgroup.mem_subgroupOf.mpr h.a_mem
   have ha'Z : a' ∈ Subgroup.center Ca := Subgroup.mem_center_iff.mpr fun y =>
@@ -166,7 +156,7 @@ theorem rank3II_10_10 (h462 : Sec4.Item4_62) (h97 : Sec9.Item97) (h108 : Item108
   have hB'A' : B' ≤ A' := fun x hx =>
     Subgroup.mem_subgroupOf.mpr (hBA (Subgroup.mem_subgroupOf.mp hx))
   have hB'card : Nat.card B' = 9 := by
-    rw [card_subgroupOf_of_le hBC, hB, Set.pair_comm]
+    rw [LocalAnalysis.UniquenessCase.PartTwo.s16c4v1_shp_card_subgroupOf hBC, hB, Set.pair_comm]
     exact card_closure_a_c h
   have hUL : U ≤ L ⊓ Ca := Subgroup.map_subtype_le _
   have hUC : U ≤ Ca := hUL.trans inf_le_right
@@ -175,8 +165,8 @@ theorem rank3II_10_10 (h462 : Sec4.Item4_62) (h97 : Sec9.Item97) (h108 : Item108
     rw [hU', Subgroup.subgroupOf_map_subtype, inf_eq_left.mpr hUC]
   obtain ⟨⟨-, hUe, hU4⟩, hUA⟩ := hU
   have hU'K : IsKleinFour U' :=
-    Sec6.isKleinFour_of_isElemAbelian (isElemAbelian_subgroupOf Ca hUe)
-      ((card_subgroupOf_of_le hUC).trans hU4)
+    Sec5.isKleinFour_of_isElemAbelian (LocalAnalysis.RankThreeTheoremC.SmallRankE3.Parrott.P614.P614B1.isElemAbelian_subgroupOf Ca hUe)
+      ((LocalAnalysis.UniquenessCase.PartTwo.s16c4v1_shp_card_subgroupOf hUC).trans hU4)
   have hU'A : ⁅U', A'⁆ = U' := by
     apply Subgroup.map_injective Ca.subtype_injective
     rw [Subgroup.map_commutator, hU'map, hA'map]
@@ -185,7 +175,7 @@ theorem rank3II_10_10 (h462 : Sec4.Item4_62) (h97 : Sec9.Item97) (h108 : Item108
     Subgroup.centralizer_le (Set.singleton_subset_iff.mpr (Subgroup.subset_closure (by simp)))
   have hU'eq : U' = inSubgroup (CFSG.pCore 2) (Subgroup.centralizer (B' : Set Ca)) := by
     apply Subgroup.map_injective Ca.subtype_injective
-    rw [hU'map, hB', centralizer_subgroupOf hBC,
+    rw [hU'map, hB', partIM_centralizer_subgroupOf hBC,
       GroupTheory.SteinbergBY.map_inSubgroup_pCore_of_injective 2 Ca.subtype Ca.subtype_injective,
       Subgroup.map_subgroupOf_eq_of_le hCB]
     exact hUeq
@@ -211,7 +201,7 @@ theorem rank3II_10_10 (h462 : Sec4.Item4_62) (h97 : Sec9.Item97) (h108 : Item108
   have hND : Subgroup.normalizer (A' : Set Ca) ≤ Subgroup.normalizer (D' : Set Ca) := by
     intro x hx
     exact mem_normalizer_subgroupOf_of_mem_normalizer
-      (h108 G A c L a R h d hdL (mem_normalizer_of_mem_normalizer_subgroupOf hAC hx))
+      (h108 G A c L a R h d hdL (ggMem_normalizer_of_mem_normalizer_subgroupOf hAC hx))
   rcases h462 Ca hsec4 A' hA'E a' ha'A ha'Z ha'1 B' hB'A' hB'card U' hU'K hU'A hU'eq D' hD'A'
       hB'D' hB'D'sup hND (pRank_centralizer_eq_three h hAC) with h1 | ⟨Y', hY', hUY', hiso, hcomm⟩
   · left
@@ -228,7 +218,7 @@ theorem rank3II_10_10 (h462 : Sec4.Item4_62) (h97 : Sec9.Item97) (h108 : Item108
       · obtain ⟨e⟩ := he
         exact Or.inr (Or.inr ⟨eY.trans e⟩)
     · have hmap := Subgroup.map_mono (f := Ca.subtype) hcomm
-      rw [Subgroup.map_commutator, centralizer_subgroupOf hUC,
+      rw [Subgroup.map_commutator, partIM_centralizer_subgroupOf hUC,
         GroupTheory.SteinbergBY.map_inSubgroup_pCore_of_injective 2 Ca.subtype Ca.subtype_injective,
         Subgroup.subgroupOf_map_subtype, hB'map] at hmap
       exact hmap

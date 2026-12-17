@@ -3,6 +3,10 @@ module
 public import CFSG.LocalAnalysis.UniquenessCase.UC6C626Cent
 public import CFSG.LocalAnalysis.UniquenessCase.UC6C626L2
 public import CFSG.LocalAnalysis.UniquenessCase.UC6AutL2
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Mathlib.Order.Hom.PowersetCard
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 
@@ -32,7 +36,7 @@ theorem sup_zpowers_eq_top_of_lieModel_three {S : Type} [Group S] [Finite S] {r 
   have hodd : Odd (Nat.card F) := by
     rw [hFq]
     exact (Nat.prime_three.odd_of_ne_two (by norm_num)).pow
-  have h2 : (2 : F) ≠ 0 := CFSG.GH74.GLS.IVK.L2Borel.two_ne_zero_of_odd_card hodd
+  have h2 : (2 : F) ≠ 0 := two_ne_zero_of_odd_card' hodd
   have : Fintype F := Fintype.ofFinite F
   obtain ⟨c, hc⟩ := exists_conj_eq_unipotent hFq W'
   have hNW' : Subgroup.normalizer ((W' : Subgroup (PSL(2, F))) : Set (PSL(2, F))) =
@@ -79,7 +83,7 @@ theorem c626gen_of_lieModel_three (h619 : m.C619) (h620 : m.C620) (hr3 : m.r = 3
       (by rw [hα]; exact hp.odd_of_ne_two hp2)
     refine ⟨s, hs, ?_⟩
     rw [← hα, hs]
-    exact (orderOf_injective _ (conj_injective_of_center_eq_bot hcen) s).symm
+    exact (orderOf_injective _ (conj_inj_of_center_bot hcen) s).symm
   · intro K hK x hxK hxp hx2 hxr
     have hEbne : m.Ebar ≠ ⊥ := by
       intro h

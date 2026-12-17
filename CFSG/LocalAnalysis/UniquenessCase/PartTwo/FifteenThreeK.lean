@@ -11,6 +11,8 @@ public import CFSG.Monster.B.Fischer.Fi22Order
 public import CFSG.Quasithin.Background.B6Sections
 public import CFSG.RankThree.PartOne.S11d.OutAbstract
 public import CFSG.RankThree.PartTwo.Sec4.Census.Item44TwoCoverModels
+import CFSG.Shared.LocalAnalysis.SectionRank.SQT_2
+import CFSG.Shared.Open.Defs
 
 public section
 
@@ -46,68 +48,15 @@ theorem s15KNatPerf.shape {V : Type} [CommGroup V] {X : Type} [Group X] {K : Sub
     s15PerfShape Y → 2 < CFSG.Open.pRank 3 (⊤ : Subgroup Y) →
       2 < CFSG.Open.pRank 3 (⊤ : Subgroup X)
 
-theorem s15_Three_odd_center {X : Type} [Group X] [Finite X] (h : CFSG.pCore 2 X = ⊥) :
-    Odd (Nat.card (Subgroup.center X)) := by
-  by_contra hodd
-  have h2 : 2 ∣ Nat.card (Subgroup.center X) := by
-    rcases Nat.even_or_odd (Nat.card (Subgroup.center X)) with he | ho
-    · exact even_iff_two_dvd.1 he
-    · exact absurd ho hodd
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  obtain ⟨z, hz⟩ := exists_prime_orderOf_dvd_card' 2 h2
-  have hzc : ((z : Subgroup.center X) : X) ∈ Subgroup.center X := z.2
-  have hN : (Subgroup.zpowers ((z : Subgroup.center X) : X)).Normal := by
-    constructor
-    intro n hn g
-    obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.1 hn
-    have hk : ((z : Subgroup.center X) : X) ^ k ∈ Subgroup.center X :=
-      Subgroup.zpow_mem _ hzc k
-    have h1 := Subgroup.mem_center_iff.1 hk g
-    rw [h1, mul_inv_cancel_right]
-    exact Subgroup.zpow_mem_zpowers _ k
-  have hP : IsPGroup 2 (Subgroup.zpowers ((z : Subgroup.center X) : X)) := by
-    refine IsPGroup.of_card (n := 1) ?_
-    rw [Nat.card_zpowers]
-    rw [Subgroup.orderOf_coe, hz, pow_one]
-  have hle : Subgroup.zpowers ((z : Subgroup.center X) : X) ≤ CFSG.pCore 2 X :=
-    le_sSup ⟨hN, hP⟩
-  rw [h] at hle
-  have hz1 : ((z : Subgroup.center X) : X) = 1 :=
-    Subgroup.mem_bot.1 (hle (Subgroup.mem_zpowers _))
-  have : z = 1 := Subtype.ext hz1
-  rw [this, orderOf_one] at hz
-  exact absurd hz (by norm_num)
-
-theorem s15_Three_qs_of_open {X : Type} [Group X] (h : CFSG.Open.IsQuasisimple X) :
-    CFSG.IsQuasisimple X := by
-  obtain ⟨hperf, hsimple⟩ := h
-  refine ⟨Group.isPerfect_def.mpr hperf, hsimple, ?_⟩
-  by_contra hcomm
-  have hc : ∀ a b : X ⧸ Subgroup.center X, a * b = b * a := fun a b =>
-    by_contra fun hne => hcomm ⟨a, b, hne⟩
-  have hle : commutator X ≤ Subgroup.center X := by
-    rw [_root_.commutator_def, Subgroup.commutator_le]
-    intro x _ y _
-    have h1 := map_commutatorElement (QuotientGroup.mk' (Subgroup.center X)) x y
-    rw [commutatorElement_eq_one_iff_mul_comm.2 (hc _ _)] at h1
-    exact (QuotientGroup.eq_one_iff _).1 h1
-  have := hsimple
-  obtain ⟨a, ha⟩ := exists_ne (1 : X ⧸ Subgroup.center X)
-  obtain ⟨x, rfl⟩ := QuotientGroup.mk_surjective a
-  have hx : x ∈ commutator X := by
-    rw [hperf]
-    exact Subgroup.mem_top x
-  exact ha ((QuotientGroup.eq_one_iff x).2 (hle hx))
-
 theorem s15_Three_bar2_facts {M K : Subgroup G} (hK : K ∈ calC M) :
     CFSG.Open.IsQuasisimple (Bar2 K) ∧ Odd (Nat.card (Subgroup.center (Bar2 K))) := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  exact ⟨hK.2.2, s15_Three_odd_center CFSG.ABGLocalTools.pCore_quotient_pCore_eq_bot⟩
+  exact ⟨hK.2.2, GroupTheory.odd_card_center_of_pCore CFSG.ABGLocalTools.pCore_quotient_pCore_eq_bot⟩
 
 theorem s15_Three_hyp81_of_rank {M K : Subgroup G} (hK : K ∈ calC M)
     (h3 : 2 < CFSG.Open.pRank 3 (⊤ : Subgroup (Bar2 K))) : F08.Hyp81 M K := by
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
-  refine ⟨hK.1, hK.2.1, ?_, Or.inl (s15_Three_qs_of_open hK.2.2)⟩
+  refine ⟨hK.1, hK.2.1, ?_, Or.inl (E2.isQuasisimple_of_open hK.2.2)⟩
   have hN : ¬ 3 ∣ Nat.card (CFSG.pCore 2 ↥K) := by
     obtain ⟨n, hn⟩ := (CFSG.pCore_isPGroup (G := ↥K) (p := 2)).exists_card_eq
     rw [hn]

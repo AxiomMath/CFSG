@@ -99,3 +99,28 @@ theorem isTwoRadicalIn_of_le_of_normalizer_le {H K R : Subgroup G} (hHK : H ≤ 
   exact hR.2.2
 
 end CFSG.Quasithin
+
+end
+
+namespace CFSG.QuasithinUnique.L246.C123
+open CFSG.Quasithin
+open scoped commutatorElement
+variable {G : Type} [Group G] [Finite G]
+
+omit [Finite G] in
+public theorem le_cgsIn_of_char {H S C : Subgroup G} (hCS : C ≤ S) (hC : C ≠ ⊥)
+    (hchar : (C.subgroupOf S).Characteristic) :
+    H ⊓ Subgroup.normalizer (C : Set G) ≤ cgsIn H S :=
+  le_iSup_of_le C (le_iSup_of_le hCS (le_iSup_of_le hC (le_iSup_of_le hchar le_rfl)))
+
+end CFSG.QuasithinUnique.L246.C123
+
+namespace CFSG.AGLEmbedding.AscEightFour
+open CFSG.Quasithin
+variable {G : Type} [Group G]
+
+public theorem cgsIn_mono {H X S : Subgroup G} (h : H ≤ X) : cgsIn H S ≤ cgsIn X S :=
+  iSup_mono fun _ => iSup_mono fun _ => iSup_mono fun _ => iSup_mono fun _ =>
+    inf_le_inf_right _ h
+
+end CFSG.AGLEmbedding.AscEightFour

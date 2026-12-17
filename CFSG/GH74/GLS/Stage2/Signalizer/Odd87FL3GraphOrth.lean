@@ -2,6 +2,8 @@ module
 
 public import CFSG.GH74.GLS.Stage2.Signalizer.Odd87FL3GraphThree
 public import CFSG.GH74.GLS.Stage2.Signalizer.Odd87Orth3Mod
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
+import CFSG.Mathlib.Order.Hom.PowersetCard
 
 public section
 
@@ -37,15 +39,6 @@ theorem fl3g_ringEquiv_eq_one_of_sq {σ : F ≃+* F} (h2 : (2 : F) ≠ 0)
   ext y
   exact hone y
 
-theorem fl3g_two_ne_zero [Finite F] (hodd : Odd (Nat.card F)) : (2 : F) ≠ 0 := by
-  have : Fintype F := Fintype.ofFinite F
-  have hF2 : ringChar F ≠ 2 := fun h2 => by
-    have h' := (FiniteField.even_card_iff_char_two (F := F)).1 h2
-    rw [Nat.card_eq_fintype_card] at hodd
-    obtain ⟨k, hk⟩ := hodd
-    omega
-  exact Ring.two_ne_zero hF2
-
 theorem fl3GraphOrth_of_omega3 [Finite F] (hodd : Odd (Nat.card F)) (h5 : 5 ≤ Nat.card F)
     (R : GL (Fin 3) F) (hR : (R : Matrix (Fin 3) (Fin 3) F)ᵀ = R) :
     FL3GraphOrth R (omega3 R) where
@@ -54,7 +47,7 @@ theorem fl3GraphOrth_of_omega3 [Finite F] (hodd : Odd (Nat.card F)) (h5 : 5 ≤ 
   irred := fun W hW => omega3_irreducible hodd h5 R hR W hW
   comm := fun T hT => omega3_commutant hodd h5 R hR T hT
   traces := fun σ hσ => by
-    refine fl3g_ringEquiv_eq_one_of_sq (fl3g_two_ne_zero hodd) fun t => ?_
+    refine fl3g_ringEquiv_eq_one_of_sq (two_ne_zero_of_odd_card' hodd) fun t => ?_
     obtain ⟨g, hg, hgt⟩ := omega3_trace_exists hodd h5 R hR t
     have := hσ g hg
     rwa [hgt] at this

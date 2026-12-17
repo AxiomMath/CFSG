@@ -79,7 +79,7 @@ theorem spor_m12
         simp only [MulAut.conj_apply, MulAut.one_apply] at this
         calc x * (g * g) = (g * g * x * (g * g)⁻¹) * (g * g) := by rw [this]
           _ = g * g * x := by group
-      rw [m12_center, Subgroup.mem_bot] at hc
+      rw [CFSG.Sporadic.Schreier.m12_center_eq_bot', Subgroup.mem_bot] at hc
       exact hc
     have hg1 : g ≠ 1 := by
       rintro rfl

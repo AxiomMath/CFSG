@@ -38,7 +38,7 @@ private noncomputable def yHom : ↥(Vsub h) →* Multiplicative (Matrix (Fin 2)
   toFun v := Multiplicative.ofAdd (Yof (v : hypSU h 2 1))
   map_one' := by
     rw [Subgroup.coe_one]
-    exact congrArg Multiplicative.ofAdd (Yof_one_Vsub (h := h))
+    exact congrArg Multiplicative.ofAdd (H13.U5Par.Yof_one (h := h))
   map_mul' v w := by
     rw [Subgroup.coe_mul]
     exact congrArg Multiplicative.ofAdd (Yof_mul v.2 w.2)

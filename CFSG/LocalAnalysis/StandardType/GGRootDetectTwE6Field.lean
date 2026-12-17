@@ -42,9 +42,9 @@ theorem cases_of_cubic_on (F : Subfield K) (δ : K →* K) {d e₁ e₂ e₃ : K
     ring
   have h0 := linearIndependent_iff.mp hli l hl
   have hχ := congrArg (fun m : (F →* K) →₀ K => m χ) h0
-  simp only [l, Finsupp.coe_sub, Pi.sub_apply, Finsupp.single_eq_same,
+  simp only [l, FunLike.coe_sub, Pi.sub_apply, Finsupp.single_eq_same,
     Finsupp.single_eq_of_ne h1, Finsupp.single_eq_of_ne h2, Finsupp.single_eq_of_ne h3,
-    Finsupp.coe_zero, Pi.zero_apply, sub_zero] at hχ
+    FunLike.coe_zero, Pi.zero_apply, sub_zero] at hχ
   exact hd hχ
 
 theorem exists_eq_pow_mul_pow (θ δ : K →* K) {d : K} (hd : d ≠ 0) (e : ℕ → ℕ → K)
@@ -70,8 +70,8 @@ theorem exists_eq_pow_mul_pow (θ δ : K →* K) {d : K} (hd : d ≠ 0) (e : ℕ
     rw [h t, sub_self]
   have h0 := linearIndependent_iff.mp hli L hL
   have hδ := congrArg (fun m : (K →* K) →₀ K => m δ) h0
-  simp only [L, Finsupp.coe_sub, Finsupp.coe_finsetSum, Pi.sub_apply, Finset.sum_apply,
-    Finsupp.single_eq_same, Finsupp.coe_zero, Pi.zero_apply] at hδ
+  simp only [L, FunLike.coe_sub, FunLike.coe_sum, Pi.sub_apply, Finset.sum_apply,
+    Finsupp.single_eq_same, FunLike.coe_zero, Pi.zero_apply] at hδ
   rw [Finset.sum_eq_zero fun k hk => Finset.sum_eq_zero fun l hl =>
     Finsupp.single_eq_of_ne (hne' k hk l hl).symm, sub_zero] at hδ
   exact hd hδ
@@ -224,3 +224,16 @@ theorem eq_one_of_fixed_or_sq (θ : K →+* K) (hθ : ∀ x, θ (θ x) = x) {δ 
 end RootDetectTwE6
 
 end CFSG.StandardType
+
+end
+
+namespace CFSG
+
+public lemma neg_eq_v {K : Type} [Field K] [CharP K 2] {V : Type}
+    [AddCommGroup V] [Module K V] (x : V) : -x = x := by
+  have hK : (-1 : K) = 1 := CharTwo.neg_eq 1
+  calc -x = (-1 : K) • x := (neg_one_smul K x).symm
+    _ = 1 • x := by simpa using congrArg (fun a : K => a • x) hK
+    _ = x := one_smul _ _
+
+end CFSG

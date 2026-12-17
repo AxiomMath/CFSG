@@ -5,6 +5,7 @@ public import CFSG.GH74.GLS.Stage2.Final.Thm6.L20_14Layer
 public import CFSG.GroupTheory.ABGLocalTools.CoreLemmas
 public import CFSG.GH74.GLS.Stage2.Final.Thm6.L20_14Diag
 public import CFSG.GH74.GLS.Stage2.Final.Thm6.Lemmas2
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -18,14 +19,9 @@ variable {G : Type} [Group G]
 
 variable {G : Type} [Group G]
 
-theorem mem_conjugate_iff {H : Subgroup G} {g x : G} : x ∈ conjugate H g ↔ g * x * g⁻¹ ∈ H := by
-  unfold conjugate
-  rw [Subgroup.mem_map_equiv]
-  simp
-
 theorem Cen_zc_eq (z g : G) : Cen (zc z g) = conjugate (Cen z) g := by
   ext x
-  rw [mem_conjugate_iff, Subgroup.mem_centralizer_singleton_iff, Subgroup.mem_centralizer_singleton_iff]
+  rw [ASVolI.ChIJK.burnsideI2BN_mem_conjugate, Subgroup.mem_centralizer_singleton_iff, Subgroup.mem_centralizer_singleton_iff]
   unfold zc
   constructor
   · intro h
@@ -36,34 +32,6 @@ theorem Cen_zc_eq (z g : G) : Cen (zc z g) = conjugate (Cen z) g := by
     calc x * (g⁻¹ * z * g) = g⁻¹ * (g * x * g⁻¹ * z) * g := by group
       _ = g⁻¹ * (z * (g * x * g⁻¹)) * g := by rw [h]
       _ = (g⁻¹ * z * g) * x := by group
-
-theorem isCoatom_conjugate {K : Subgroup G} (hK : IsCoatom K) (g : G) : IsCoatom (conjugate K g) := by
-  refine ⟨fun htop => hK.1 ?_, fun b hb => ?_⟩
-  · rw [eq_top_iff]
-    intro y _
-    have : g⁻¹ * y * g ∈ conjugate K g := by rw [htop]; trivial
-    rw [mem_conjugate_iff] at this
-    have e : g * (g⁻¹ * y * g) * g⁻¹ = y := by group
-    rwa [e] at this
-  · set b' : Subgroup G := b.comap (MulAut.conj g⁻¹).toMonoidHom with hb'
-    have hmem : ∀ w, w ∈ b' ↔ g⁻¹ * w * g ∈ b := by
-      intro w; simp [hb']
-    have hKb' : K < b' := by
-      refine lt_of_le_of_ne (fun k hk => ?_) (fun heq => ?_)
-      · rw [hmem]
-        apply hb.le
-        rw [mem_conjugate_iff]
-        simpa [mul_assoc] using hk
-      · obtain ⟨x, hxb, hxn⟩ := Set.exists_of_ssubset hb
-        have : g * x * g⁻¹ ∈ b' := by rw [hmem]; simpa [mul_assoc] using hxb
-        rw [← heq] at this
-        exact hxn (mem_conjugate_iff.mpr this)
-    have htop := hK.2 _ hKb'
-    rw [eq_top_iff]
-    intro y _
-    have : g * y * g⁻¹ ∈ b' := by rw [htop]; trivial
-    rw [hmem] at this
-    simpa [mul_assoc] using this
 
 section Odd
 
@@ -96,7 +64,7 @@ theorem oddA_y (hK : CompData z K₁ K₂ L₁ L₂) {g : G} (hz2 : z * z = 1) (
     calc t * t = g * (z * z) * g⁻¹ := by simp only [ht]; group
       _ = 1 := by rw [hz2]; group
   have hx₀C : g * x * g⁻¹ ∈ Cen z := by
-    have := (mem_conjugate_iff (H := Cen z) (g := g) (x := x)).mp (by rw [← Cen_zc_eq]; exact hxC)
+    have := (ASVolI.ChIJK.burnsideI2BN_mem_conjugate (X := Cen z) (g := g) (x := x)).mp (by rw [← Cen_zc_eq]; exact hxC)
     exact this
   have hx₀odd : Odd (orderOf (g * x * g⁻¹)) := by
     have : orderOf (g * x * g⁻¹) = orderOf x := by
@@ -110,22 +78,22 @@ theorem oddA_y (hK : CompData z K₁ K₂ L₁ L₂) {g : G} (hz2 : z * z = 1) (
     have hle : K₁' ⊔ K₂' ≤ Cen y := by
       rw [Cen_zc_eq]
       refine sup_le (fun b hb => ?_) (fun b hb => ?_)
-      · rw [mem_conjugate_iff] at hb ⊢; exact hK.le₁ hb
-      · rw [mem_conjugate_iff] at hb ⊢; exact hK.le₂ hb
+      · rw [ASVolI.ChIJK.burnsideI2BN_mem_conjugate] at hb ⊢; exact hK.le₁ hb
+      · rw [ASVolI.ChIJK.burnsideI2BN_mem_conjugate] at hb ⊢; exact hK.le₂ hb
     exact hle hb
   have hs₁' : ∀ b ∈ K₁', z * b * z⁻¹ ∈ K₂' := by
     intro b hb
-    rw [mem_conjugate_iff] at hb ⊢
+    rw [ASVolI.ChIJK.burnsideI2BN_mem_conjugate] at hb ⊢
     have e : g * (z * b * z⁻¹) * g⁻¹ = t * (g * b * g⁻¹) * t⁻¹ := by simp only [ht]; group
     rw [e]; exact ht₁ _ hb
   have hs₂' : ∀ b ∈ K₂', z * b * z⁻¹ ∈ K₁' := by
     intro b hb
-    rw [mem_conjugate_iff] at hb ⊢
+    rw [ASVolI.ChIJK.burnsideI2BN_mem_conjugate] at hb ⊢
     have e : g * (z * b * z⁻¹) * g⁻¹ = t * (g * b * g⁻¹) * t⁻¹ := by simp only [ht]; group
     rw [e]; exact ht₂ _ hb
   have hc' : ∀ b ∈ K₁', ∀ b' ∈ K₂', b * b' = b' * b := by
     intro b hb b' hb'
-    rw [mem_conjugate_iff] at hb hb'
+    rw [ASVolI.ChIJK.burnsideI2BN_mem_conjugate] at hb hb'
     have := hK.comm _ hb _ hb'
     have e : g * (b * b') * g⁻¹ = (g * b * g⁻¹) * (g * b' * g⁻¹) := by group
     have e' : g * (b' * b) * g⁻¹ = (g * b' * g⁻¹) * (g * b * g⁻¹) := by group
@@ -159,7 +127,7 @@ theorem oddA_y (hK : CompData z K₁ K₂ L₁ L₂) {g : G} (hz2 : z * z = 1) (
   have hI₀ : ∀ a ∈ K₁, a * (t * a * t⁻¹) ∈ I.map (MulAut.conj g).toMonoidHom := by
     intro a ha
     have hb : g⁻¹ * a * g ∈ K₁' := by
-      rw [mem_conjugate_iff]
+      rw [ASVolI.ChIJK.burnsideI2BN_mem_conjugate]
       have e : g * (g⁻¹ * a * g) * g⁻¹ = a := by group
       rwa [e]
     have hmem := hΔI ⟨⟨g⁻¹ * a * g, hb⟩, rfl⟩
@@ -176,16 +144,10 @@ theorem oddA_y (hK : CompData z K₁ K₂ L₁ L₂) {g : G} (hz2 : z * z = 1) (
       _ = g * (i * x) * g⁻¹ := by rw [this]
       _ = g * i * g⁻¹ * (g * x * g⁻¹) := by group)
   have hxA := hK.odd_mem _ hx₀C hx₀odd h1 h2
-  rw [mem_conjugate_iff]
+  rw [ASVolI.ChIJK.burnsideI2BN_mem_conjugate]
   exact hxA
 
 end Odd
-
-theorem conjugate_conjugate_inv (B : Subgroup G) (g : G) : conjugate (conjugate B g) g⁻¹ = B := by
-  ext x
-  rw [mem_conjugate_iff, mem_conjugate_iff]
-  have e : g * (g⁻¹ * x * g⁻¹⁻¹) * g⁻¹ = x := by group
-  simp [mul_assoc]
 
 section OpConj
 
@@ -197,11 +159,11 @@ theorem Op_ne_bot_conjugate (r : ℕ) {B : Subgroup G} (g : G) (h : Op r B ≠ �
   apply h
   have hWle : conjugate (Op r B) g ≤ conjugate B g := by
     intro w hw
-    rw [mem_conjugate_iff] at hw ⊢
+    rw [ASVolI.ChIJK.burnsideI2BN_mem_conjugate] at hw ⊢
     exact (Subgroup.map_subtype_le _) hw
   have hWn : ∀ b ∈ conjugate B g, ∀ w ∈ conjugate (Op r B) g, b * w * b⁻¹ ∈ conjugate (Op r B) g := by
     intro b hb w hw
-    rw [mem_conjugate_iff] at hb hw ⊢
+    rw [ASVolI.ChIJK.burnsideI2BN_mem_conjugate] at hb hw ⊢
     have hn := Op_conj_mem (C := B) r (fun c hc b hb => B.mul_mem (B.mul_mem hc hb) (B.inv_mem hc)) hb hw
     have e : g * (b * w * b⁻¹) * g⁻¹ = (g * b * g⁻¹) * (g * w * g⁻¹) * (g * b * g⁻¹)⁻¹ := by group
     rw [e]; exact hn
@@ -212,7 +174,7 @@ theorem Op_ne_bot_conjugate (r : ℕ) {B : Subgroup G} (g : G) (h : Op r B ≠ �
   rw [eq_bot_iff]
   intro x hx
   have h1 : g⁻¹ * x * g ∈ conjugate (Op r B) g := by
-    rw [mem_conjugate_iff]
+    rw [ASVolI.ChIJK.burnsideI2BN_mem_conjugate]
     have e : g * (g⁻¹ * x * g) * g⁻¹ = x := by group
     rwa [e]
   have h2 := hW h1
@@ -225,7 +187,7 @@ theorem Op_ne_bot_conjugate (r : ℕ) {B : Subgroup G} (g : G) (h : Op r B ≠ �
 theorem Op_ne_bot_of_conjugate (r : ℕ) {B : Subgroup G} (g : G) (h : Op r (conjugate B g) ≠ ⊥) :
     Op r B ≠ ⊥ := by
   have := Op_ne_bot_conjugate r g⁻¹ h
-  rwa [conjugate_conjugate_inv] at this
+  rwa [Quasithin.H13.conjugate_conjugate_inv'] at this
 
 end OpConj
 
@@ -276,7 +238,7 @@ theorem Iy_le_conj (hK : CompData z K₁ K₂ L₁ L₂) (g : G) :
   have h1 := hK.perfect P₀ hP₀C hP₀perf
   rw [hK.layer] at h1
   intro p hp
-  rw [mem_conjugate_iff]
+  rw [ASVolI.ChIJK.burnsideI2BN_mem_conjugate]
   exact h1 ⟨p, hp, rfl⟩
 
 end IyConj
@@ -330,7 +292,7 @@ theorem prime_step (hK : CompData z K₁ K₂ L₁ L₂) (hz2 : z * z = 1) (hcoa
   have hBC_z : OddCore z ≤ Cen z := Subgroup.map_subtype_le _
   have hBnorm_z : ∀ c ∈ Cen z, ∀ b ∈ OddCore z, c * b * c⁻¹ ∈ OddCore z := fun c hc b hb =>
     (Subgroup.mem_normalizer_iff.mp
-      (le_normalizer_map_subtype (Cen z) (pPrimeCore 2 ↥(Cen z)) hc) b).mp hb
+      (uc22s218_le_normalizer_map_subtype (Cen z) (pPrimeCore 2 ↥(Cen z)) hc) b).mp hb
   have hBH_z : OddCore z ≤ H := by
     intro a ha
     rw [hH, Hy]
@@ -339,17 +301,17 @@ theorem prime_step (hK : CompData z K₁ K₂ L₁ L₂) (hz2 : z * z = 1) (hcoa
   have hz := core_growth (Ĉ := Cen z) (B := OddCore z) (H := H) (X := X) r hcoat hsimple hBC_z
     hBnorm_z hBH_z hXH hXp (fun x hx hxC =>
       oddA_z hK hyC hy2 hsw hxC (odd_orderOf_of_mem_Op hr hr2 hx) (hxHI x hx))
-  have hcoat_y : IsCoatom (Cen y) := by rw [hy, Cen_zc_eq]; exact isCoatom_conjugate hcoat g
+  have hcoat_y : IsCoatom (Cen y) := by rw [hy, Cen_zc_eq]; exact Bender.Thm1.isCoatom_conjugate hcoat g
   have hBC_y : Ag z g ≤ Cen y := by
     intro a ha
-    rw [hy, Cen_zc_eq, mem_conjugate_iff]
-    exact hBC_z (mem_conjugate_iff.mp ha)
+    rw [hy, Cen_zc_eq, ASVolI.ChIJK.burnsideI2BN_mem_conjugate]
+    exact hBC_z (ASVolI.ChIJK.burnsideI2BN_mem_conjugate.mp ha)
   have hBnorm_y : ∀ c ∈ Cen y, ∀ b ∈ Ag z g, c * b * c⁻¹ ∈ Ag z g := by
     intro c hc b hb
-    rw [hy, Cen_zc_eq, mem_conjugate_iff] at hc
-    have hb' := mem_conjugate_iff.mp hb
+    rw [hy, Cen_zc_eq, ASVolI.ChIJK.burnsideI2BN_mem_conjugate] at hc
+    have hb' := ASVolI.ChIJK.burnsideI2BN_mem_conjugate.mp hb
     show c * b * c⁻¹ ∈ conjugate (OddCore z) g
-    rw [mem_conjugate_iff]
+    rw [ASVolI.ChIJK.burnsideI2BN_mem_conjugate]
     have e : g * (c * b * c⁻¹) * g⁻¹ = (g * c * g⁻¹) * (g * b * g⁻¹) * (g * c * g⁻¹)⁻¹ := by group
     rw [e]
     exact hBnorm_z _ hc _ hb'
@@ -357,8 +319,8 @@ theorem prime_step (hK : CompData z K₁ K₂ L₁ L₂) (hz2 : z * z = 1) (hcoa
     intro a ha
     rw [hH, Hy]
     refine Subgroup.mem_centralizer_iff.mpr fun i hi => ?_
-    have hi' : g * i * g⁻¹ ∈ K₁ ⊔ K₂ := mem_conjugate_iff.mp (Iy_le_conj hK g (hIy ▸ hi))
-    have hcomm := hK.oddcomm (g * a * g⁻¹) (mem_conjugate_iff.mp ha) (g * i * g⁻¹) (by rwa [hK.layer])
+    have hi' : g * i * g⁻¹ ∈ K₁ ⊔ K₂ := ASVolI.ChIJK.burnsideI2BN_mem_conjugate.mp (Iy_le_conj hK g (hIy ▸ hi))
+    have hcomm := hK.oddcomm (g * a * g⁻¹) (ASVolI.ChIJK.burnsideI2BN_mem_conjugate.mp ha) (g * i * g⁻¹) (by rwa [hK.layer])
     have e1 : i * a = g⁻¹ * ((g * i * g⁻¹) * (g * a * g⁻¹)) * g := by group
     have e2 : a * i = g⁻¹ * ((g * a * g⁻¹) * (g * i * g⁻¹)) * g := by group
     rw [e1, e2, hcomm]

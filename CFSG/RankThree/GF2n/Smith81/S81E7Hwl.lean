@@ -93,11 +93,11 @@ theorem presFil_of_presPiece {F : Module.End K (V K)} (h : PresPiece F) : PresFi
   have e : F v = ∑ a ∈ v.support, F (Finsupp.single a (v a)) := by
     conv_lhs => rw [hsum]
     exact map_sum F _ _
-  rw [e, _root_.Finsupp.finsetSum_apply]
+  rw [e, sum_apply]
   refine Finset.sum_eq_zero fun a ha => ?_
   have hmem : Finsupp.single a (v a) ∈ Piece K (pr a theta) := by
     refine mem_Piece_iff.2 fun b' hb' => ?_
-    have hab : ¬ (a = b') := fun hab => hb' (by rw [hab])
+    have hab : ¬ (b' = a) := fun hab => hb' (by rw [hab])
     rw [Finsupp.single_apply, ite_eq_right hab]
   have hP := h (pr a theta) _ hmem
   exact mem_Piece_iff.1 hP b (fun h' => by have := hvi a ha; omega)
@@ -218,7 +218,7 @@ theorem FF_conj_NN {f q : (Module.End K (V K))ˣ} (hf : f ∈ FF K) (hq : q ∈ 
 theorem pr_shift_neg_theta{γ : Fin (Tag.rank .E7) → ℤ} (hγ : IsRoot .E7 γ) {b : Fin e7Data.d}
     (h : pr b γ = 1) : pr (shift (-γ) b) theta = pr b theta - MinData.toWeight γ ⬝ᵥ theta := by
   have h1 : pr b (-γ) = -1 := by rw [pr_neg, h]
-  have h3 := pr_shift (isRoot_neg hγ) h1 theta
+  have h3 := pr_shift (GF2Type.SmithTypeE.E8.F.isRoot_neg hγ) h1 theta
   rw [MinData.toWeight_neg, neg_dotProduct] at h3
   omega
 
@@ -233,7 +233,7 @@ theorem xu_raises [CharP K 2] {γ : Fin (Tag.rank .E7) → ℤ} (hγ : IsRoot .E
     RaisesFil ((e7Data_valid.xu K γ c : (Module.End K (V K))ˣ) : Module.End K (V K)) := by
   intro i v hv
   refine mem_Fil_iff.2 fun b hb => ?_
-  rw [Finsupp.sub_apply, xu_apply_coord hγ c v b]
+  rw [sub_apply, xu_apply_coord hγ c v b]
   by_cases h : pr b γ = 1
   · rw [ite_eq_left h]
     have hlt : pr (shift (-γ) b) theta < i := by
@@ -340,7 +340,7 @@ theorem raises_coord_eq {q : Module.End K (V K)} (hq : RaisesFil q) {i : ℤ} {z
     (q z) b = z b := by
   have h1 : q z - z ∈ Fil K (i + 1) := hq i z (piece_mem_fil hz)
   have h2 : (q z - z) b = 0 := mem_Fil_iff.1 h1 b (by omega)
-  rw [Finsupp.sub_apply] at h2
+  rw [sub_apply] at h2
   exact sub_eq_zero.1 h2
 
 theorem endoE_eq_zero_of {g : ↥(e7Data_valid.minGroup K)} {x : V K} (h0 : endoE g x = 0) :
@@ -384,7 +384,7 @@ theorem hwVec_V0 [CharP K 2] {g : ↥(e7Data_valid.minGroup K)} (h : endoE g w0 
   rw [hX] at h
   have hsingle : (Finsupp.single μ' 1 : V K) ∈ Piece K (pr μ' theta) := by
     refine mem_Piece_iff.2 fun b hb => ?_
-    have hne : μ' ≠ b := fun hμb => hb (by rw [hμb])
+    have hne : b ≠ μ' := fun hμb => hb (by rw [hμb])
     rw [Finsupp.single_apply, ite_eq_right hne]
   have hz_piece : (u' : Module.End K (V K)) (Finsupp.single μ' 1) ∈ Piece K (pr μ' theta) :=
     hpp (pr μ' theta) _ hsingle
@@ -403,7 +403,7 @@ theorem hwVec_V0 [CharP K 2] {g : ↥(e7Data_valid.minGroup K)} (h : endoE g w0 
     exact hb₀ (mem_Piece_iff.1 hz_piece b₀ hne)
   have hXb₀ : ((c₂ * ct) • (q : Module.End K (V K)) ((u' : Module.End K (V K))
       (Finsupp.single μ' 1))) b₀ ≠ 0 := by
-    rw [Finsupp.smul_apply, smul_eq_mul, raises_coord_eq hqR hz_piece hb₀deg]
+    rw [smul_apply, smul_eq_mul, raises_coord_eq hqR hz_piece hb₀deg]
     exact mul_ne_zero hc hb₀
   have hb₀0 : pr b₀ theta = 0 := by
     by_contra hne
@@ -420,12 +420,12 @@ theorem hwVec_V0 [CharP K 2] {g : ↥(e7Data_valid.minGroup K)} (h : endoE g w0 
           (u' : Module.End K (V K)) (Finsupp.single μ' 1) ∈ Fil K (0 + 1) :=
         hqR 0 _ (piece_mem_fil hz0)
       have h2 := mem_Fil_iff.1 h1 b (by omega)
-      rw [Finsupp.sub_apply] at h2
+      rw [sub_apply] at h2
       exact sub_eq_zero.1 h2
     · have hXb : ((c₂ * ct) • (q : Module.End K (V K)) ((u' : Module.End K (V K))
           (Finsupp.single μ' 1))) b = 0 :=
         mem_V0.1 h b fun hm => hb (mem_idx0.1 hm)
-      rw [Finsupp.smul_apply, smul_eq_mul] at hXb
+      rw [smul_apply, smul_eq_mul] at hXb
       have hqb : (q : Module.End K (V K)) ((u' : Module.End K (V K)) (Finsupp.single μ' 1)) b = 0 :=
         (mul_eq_zero.1 hXb).resolve_left hc
       rw [hqb, mem_Piece_iff.1 hz0 b hb]

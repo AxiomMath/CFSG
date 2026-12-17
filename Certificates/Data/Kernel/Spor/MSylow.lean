@@ -116,3 +116,10 @@ open CFSG.KC.Enum CFSG.KS.PCnt
 end CFSG.KS.MSyl
 
 end
+
+namespace CFSG.KS.MSyl
+
+public theorem strictL_eq (y : Nat) (k : Nat → List Nat) : strictL y k = k y := by
+  cases y <;> rfl
+
+end CFSG.KS.MSyl

@@ -11,9 +11,6 @@ attribute [-instance] instAddCommGroupOfIsSimpleAddGroupOfIsNilpotent
 
 namespace CFSG.OddStandard.SmallF3.Omega
 
-theorem a6c_autCentChain3 : Asc82AutCentChain3 :=
-  Certificates.certificate442275
-
 theorem a6c_autCentOmega5 : Asc82AutCentOmega5 :=
   a6c_autCentOmega5_of_check Certificates.certificate442276
 

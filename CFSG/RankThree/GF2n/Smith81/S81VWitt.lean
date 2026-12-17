@@ -2,6 +2,7 @@ module
 
 public import CFSG.RankThree.GF2n.Smith81.S81XU2
 public import CFSG.RankThree.GF2n.Smith81.S81VDefs
+import CFSG.Mathlib.LinearAlgebra.ExteriorPower.Basic
 
 public section
 

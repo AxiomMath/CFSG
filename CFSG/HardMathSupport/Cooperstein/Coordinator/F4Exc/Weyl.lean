@@ -16,62 +16,6 @@ section Lin
 
 variable {τ : Tag}
 
-theorem mExp_combF (i : Fin τ.rank) (a b : ℤ) (x y : Fin τ.rank → ℤ) :
-    mExp τ i (a • x - b • y) = a * mExp τ i x - b * mExp τ i y := by
-  unfold mExp
-  simp only [Pi.sub_apply, Pi.smul_apply, smul_eq_mul]
-  rw [Finset.mul_sum, Finset.mul_sum, ← Finset.sum_sub_distrib]
-  exact Finset.sum_congr rfl fun j _ => by ring
-
-theorem mExp_subF (i : Fin τ.rank) (x y : Fin τ.rank → ℤ) :
-    mExp τ i (x - y) = mExp τ i x - mExp τ i y := by
-  have := mExp_combF i 1 1 x y
-  simpa using this
-
-theorem mExp_singleF (i s : Fin τ.rank) :
-    mExp τ i (Pi.single s (1 : ℤ)) = τ.cartan i s := by
-  unfold mExp
-  simp [Pi.single_apply]
-
-theorem reflect_combF (i : Fin τ.rank) (a b : ℤ) (x y : Fin τ.rank → ℤ) :
-    reflect τ i (a • x - b • y) = a • reflect τ i x - b • reflect τ i y := by
-  have hs : ∑ j, τ.cartan i j * (a • x - b • y) j =
-      a * ∑ j, τ.cartan i j * x j - b * ∑ j, τ.cartan i j * y j := by
-    simp only [Pi.sub_apply, Pi.smul_apply, smul_eq_mul]
-    rw [Finset.mul_sum, Finset.mul_sum, ← Finset.sum_sub_distrib]
-    exact Finset.sum_congr rfl fun j _ => by ring
-  unfold reflect
-  rw [hs]
-  ext c
-  simp only [Pi.sub_apply, Pi.smul_apply, smul_eq_mul]
-  ring
-
-theorem weyl_smul_combF
-    (w : WeylGroup τ) (a b : ℤ) (x y : Fin τ.rank → ℤ) :
-    w • (a • x - b • y) = a • (w • x) - b • (w • y) := by
-  obtain ⟨l, -, rfl⟩ := (coxeterSystem τ).exists_isReduced w
-  simp only [wordProd_smul']
-  induction l with
-  | nil => rfl
-  | cons i l ih => rw [List.foldr_cons, List.foldr_cons, List.foldr_cons, ih, reflect_combF]
-
-theorem reflect_dvdF (i : Fin τ.rank) (d : ℤ) (x : Fin τ.rank → ℤ) (h : ∀ c, d ∣ x c) :
-    ∀ c, d ∣ reflect τ i x c := by
-  intro c
-  unfold reflect
-  simp only [Pi.sub_apply, Pi.smul_apply, smul_eq_mul]
-  exact dvd_sub (h c) (dvd_mul_of_dvd_left
-    (Finset.dvd_sum fun j _ => dvd_mul_of_dvd_right (h j) _) _)
-
-theorem weyl_dvdF
-    (w : WeylGroup τ) (d : ℤ) (x : Fin τ.rank → ℤ) (h : ∀ c, d ∣ x c) :
-    ∀ c, d ∣ (w • x) c := by
-  obtain ⟨l, -, rfl⟩ := (coxeterSystem τ).exists_isReduced w
-  simp only [wordProd_smul']
-  induction l with
-  | nil => exact h
-  | cons i l ih => rw [List.foldr_cons]; exact reflect_dvdF i d _ ih
-
 end Lin
 
 theorem mExp_f4Omega : ∀ i s : Fin Tag.F4.rank, mExp .F4 i (f4Omega s) = if i = s then 1 else 0 := by

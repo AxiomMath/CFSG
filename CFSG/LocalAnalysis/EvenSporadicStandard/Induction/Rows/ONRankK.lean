@@ -39,7 +39,7 @@ theorem three_le_pRank_of_L34' {Q : Type} [Group Q] [Finite Q]
     (hL : LieModel (Q ⧸ center Q) .PSL 3 2 2) {z : Q} (hzZ : z ∈ center Q)
     (hz2 : orderOf z = 2) : 3 ≤ CFSG.pRank 2 Q := by
   obtain ⟨-, K, _, _, hK, ⟨e⟩⟩ :=
-    CFSG.LieType.Steinberg.CentralExt.GriessNative.classical_of_lieModel hL (by decide)
+    LieModel.statedClassicalModel hL (by decide)
   have : CharP K 2 := CFSG.LieType.Steinberg.CentralExt.GriessNative.charP_two_of_card
     (by norm_num) hK rfl
   have hK4 : Nat.card K = 4 := by rw [hK]; norm_num

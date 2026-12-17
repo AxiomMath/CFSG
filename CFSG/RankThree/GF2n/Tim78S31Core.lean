@@ -97,7 +97,7 @@ omit [Finite G] in
 theorem card_omega_conj (h : G) :
     Nat.card ↥(PartTwo.omegaOneSub (conjSubgroup h U)) =
       Nat.card ↥(PartTwo.omegaOneSub U) := by
-  rw [K.omega_conj h, card_conjSubgroup]
+  rw [K.omega_conj h, Stroth80.natCard_conjSubgroup]
 
 omit [Finite G] in
 theorem exists_ne_one_omega (h : G) : ∃ a ∈ PartTwo.omegaOneSub (conjSubgroup h U), a ≠ 1 := by
@@ -155,7 +155,7 @@ theorem exists_noncomm (hCen : BenderCenterInput) (hU : UnitaryTwoGenerationInpu
   set W := ⨆ i : ↥A₀, conjSubgroup (i : G) U with hW
   have hA₀W : A₀ ≤ Subgroup.normalizer (W : Set G) := by
     intro a ha
-    rw [← conjSubgroup_eq_self_iff]
+    rw [← LargeExtraspecial.S9.TIX.conjSubgroup_eq_self_iff]
     have hle : ∀ b ∈ A₀, conjSubgroup b W ≤ W := by
       intro b hb
       rw [conjSubgroup, Subgroup.map_le_iff_le_comap]

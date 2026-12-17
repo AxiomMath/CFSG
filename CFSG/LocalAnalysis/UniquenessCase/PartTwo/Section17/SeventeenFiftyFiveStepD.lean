@@ -8,6 +8,7 @@ public import CFSG.LocalAnalysis.UniquenessCase.UC22P2251a
 public import CFSG.LocalAnalysis.UniquenessCase.UC22P22u
 public import CFSG.LocalAnalysis.UniquenessCase.UC22P22yg
 public import CFSG.GroupTheory.NormalizerInfCentralizer
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
 
 public section
 
@@ -460,7 +461,7 @@ theorem mem_barSub_Q0_of_commute_1755 (D : Data G) {V : Subgroup G}
     · rw [heq]
       exact L.mul_mem (CFSG.LieType.BorelTits.pCoreOf_le 2 L hcommO2) htL
   have hm'NT : m' ∈ normalizer ((D.T ⊓ L : Subgroup G) : Set G) := by
-    refine CFSG.RankThree.GroupTheory.SteinbergBY.mem_normalizer_of_map_conj_eq ?_
+    refine mem_normalizer_of_map_conj_eq' ?_
     refine Subgroup.eq_of_le_of_card_ge hmapTL ?_
     rw [Subgroup.card_map_of_injective (MulAut.conj m').injective]
   have hm'Q : m' ∈ Q0_1755 D L hNL := by

@@ -8,6 +8,7 @@ public import CFSG.LocalAnalysis.SeitzReduction.EPilotPosition
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenC165ExclCard
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenC165ExclDirect
 public import CFSG.Quasithin.Background.A3Structure314Excl
+import CFSG.Shared.LocalAnalysis.UniquenessCase.UC22Defs_4
 
 public section
 
@@ -54,18 +55,6 @@ private theorem s168e3_normalizer_of_directProd {A : Type*} [Group A] {L K N : S
   · rw [Subgroup.le_normalizer_iff_commutator_le_right, Subgroup.commutator_comm]
     rw [hdir.2.2.1 K (s15_T7_mem_conjSet_self K N) X hX (Ne.symm hXK)]
     exact bot_le
-
-private theorem s168e3_isSimpleGroup_of_isAlt5 {X : Type} [Group X] (h : UC22.IsAlt X 5) :
-    IsSimpleGroup X := by
-  obtain ⟨e⟩ := h
-  have : IsSimpleGroup ↥(alternatingGroup (Fin 5)) :=
-    alternatingGroup.isSimpleGroup (by simp)
-  exact e.isSimpleGroup
-
-private theorem s168e3_isSimpleGroup_of_isL3 {X : Type} [Group X] (h : IsL3 X 1) :
-    IsSimpleGroup X :=
-  (CFSG.LieType.Simplicity.fam_PSL_simplicity X 3 2 1
-    (CFSG.Blueprint.LieModel.statedClassicalModel h (by decide))).2
 
 private theorem s168e3_simple_normal_factor {G : Type*} [Group G]
     {K Y₁ Y₂ : Subgroup G} (hKs : IsSimpleGroup ↥K) (hKnorm : K.Normal)
@@ -450,12 +439,12 @@ theorem s168e3_153_2_tensor_fix [Finite W] {A L K₀ : Subgroup (MulAut W)}
     · obtain ⟨K, _, _, hKcard, hReal⟩ := hT
       have hK4 : Nat.card K = 4 := by rw [hKcard]; norm_num
       have hK0 : Nat.card ↥K₀ = Nat.card ↥(StatedSL 2 K) := by
-        rw [CFSG.Quasithin.A314.card_isAlt_five hAlt,
+        rw [H13.L32A.C.card_of_isAlt_five hAlt,
           CFSG.Open.StatedAPI.card_statedSL_two, hK4]
         norm_num
-      have hK0s : IsSimpleGroup ↥K₀ := s168e3_isSimpleGroup_of_isAlt5 hAlt
+      have hK0s : IsSimpleGroup ↥K₀ := S19.nineteen_seven_case_one_isSimpleGroup_of_isAlt hAlt
       have hK0cardnp : ¬ (Nat.card ↥K₀).Prime := by
-        rw [CFSG.Quasithin.A314.card_isAlt_five hAlt]; norm_num
+        rw [H13.L32A.C.card_of_isAlt_five hAlt]; norm_num
       exact s168e3_153_2_tensor_fix_of_model hdir h2 hK0 hK0s hK0cardnp
         (fun c hc => s168e3_no_fix_statedSL_two_four (a := c) hK4 hc) hReal hx hxp
     · exact absurd h75 (by norm_num)

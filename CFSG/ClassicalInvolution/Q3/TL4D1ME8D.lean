@@ -3,6 +3,8 @@ module
 public import CFSG.ClassicalInvolution.Q3.TL4D1ME8C
 public import CFSG.ClassicalInvolution.Q3.TL4D1MAGLE
 public import CFSG.ClassicalInvolution.Q3.TL4D1ML32D
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Shared.LinearAlgebra.LinearGroups.ProjectiveSimple
 
 public section
 
@@ -75,7 +77,7 @@ theorem e8PerfectFact : E8PerfectFact := by
     rw [commutatorElement_def]
     exact X.mul_mem (X.mul_mem (X.mul_mem ha hb) (X.inv_mem ha)) (X.inv_mem hb)
   have hCn : ∀ x ∈ X, ∀ y ∈ ⁅X, X⁆, x * y * x⁻¹ ∈ ⁅X, X⁆ := fun x hx y hy =>
-    conj_mem_commutator_self hx hy
+    mul_mul_inv_mem_commutator_of_mem hx hy
   rcases e8NormalFact G X E hE _ hCX hCn with h2 | h
   · exfalso
     have hCE := hE.core _ hCX hCn h2

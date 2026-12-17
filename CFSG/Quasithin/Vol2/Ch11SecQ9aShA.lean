@@ -4,6 +4,9 @@ public import CFSG.Quasithin.Vol2.Ch11SecSFacts4
 public import CFSG.LocalAnalysis.QuasithinUnique.Ch1.A312ListRank2
 public import CFSG.Quasithin.Vol2.Ch11SecQ9aL3A
 public import CFSG.Quasithin.Vol2.Ch11SecSQuot
+import CFSG.Mathlib.GroupTheory.Solvable
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
+import CFSG.Shared.LocalAnalysis.QuasithinUnique.Constrained.Setup.X6Residual
 
 public section
 
@@ -32,7 +35,7 @@ theorem le_card_of_isL24Sub [Finite Q] {X : Subgroup Q} (hX : IsL24Sub S X) :
     60 ≤ Nat.card ↥X := by
   obtain ⟨-, -, -, F, _, _, hF, ⟨e⟩⟩ := hX
   have h1 := (CFSG.pCore 2 ↥X).card_eq_card_quotient_mul_card_subgroup
-  rw [Nat.card_congr e.toEquiv, card_SL2_four hF] at h1
+  rw [Nat.card_congr e.toEquiv, card_sl2_four hF] at h1
   rw [h1]
   exact Nat.le_mul_of_pos_right _ Nat.card_pos
 
@@ -41,7 +44,7 @@ theorem top_not_of_pCore [Finite Q] (hpc : CFSG.pCore 2 ↥(⊤ : Subgroup Q) = 
   intro X hX hXt htop
   obtain ⟨-, -, -, F, _, _, hF, ⟨e⟩⟩ := htop
   have h1 := (CFSG.pCore 2 ↥(⊤ : Subgroup Q)).card_eq_card_quotient_mul_card_subgroup
-  rw [Nat.card_congr e.toEquiv, card_SL2_four hF, hpc, Subgroup.card_bot, mul_one,
+  rw [Nat.card_congr e.toEquiv, card_sl2_four hF, hpc, Subgroup.card_bot, mul_one,
     Subgroup.card_top] at h1
   have h2 := le_card_of_isL24Sub hX
   have h3 : Nat.card ↥X < Nat.card Q := by
@@ -98,17 +101,6 @@ theorem parabTwo [Finite Q] (h : ParabPair S B) {B₁ B₂ B₃ : Subgroup Q} (h
     | exact h13 (e1.trans e3.symm)
     | exact h23 (e2.trans e3.symm)
 
-omit [Group Q] in
-theorem sup_perfect {G : Type*} [Group G] {X Y : Subgroup G} (hX : ⁅X, X⁆ = X)
-    (hY : ⁅Y, Y⁆ = Y) : ⁅X ⊔ Y, X ⊔ Y⁆ = X ⊔ Y := by
-  refine le_antisymm ?_ ?_
-  · rw [Subgroup.commutator_le]
-    intro a ha b hb
-    exact mul_mem (mul_mem (mul_mem ha hb) (inv_mem ha)) (inv_mem hb)
-  · calc X ⊔ Y = ⁅X, X⁆ ⊔ ⁅Y, Y⁆ := by rw [hX, hY]
-      _ ≤ ⁅X ⊔ Y, X ⊔ Y⁆ := sup_le (Subgroup.commutator_mono le_sup_left le_sup_left)
-        (Subgroup.commutator_mono le_sup_right le_sup_right)
-
 theorem parabGen (h : ParabPair S B) {B₁ B₂ : Subgroup Q} (hne : B₁ ≠ B₂)
     (h₁ : B₁ ≠ ⊥) (h₂ : B₂ ≠ ⊥) (hp₁ : ⁅B₁, B₁⁆ = B₁) (hp₂ : ⁅B₂, B₂⁆ = B₂)
     (hS₁ : S ≤ Subgroup.normalizer (B₁ : Set Q)) (hS₂ : S ≤ Subgroup.normalizer (B₂ : Set Q)) :
@@ -135,7 +127,7 @@ theorem parabGen (h : ParabPair S B) {B₁ B₂ : Subgroup Q} (hne : B₁ ≠ B�
       · subst f
         exact absurd (eq_top_iff.mpr hXj) (h.ne_top j)
     exact hne ((hnt B₁ hl₁ h₁ hp₁ hS₁).trans (hnt B₂ hl₂ h₂ hp₂ hS₂).symm)
-  rcases h.classify _ hb (sup_perfect hp₁ hp₂) hN with e | e | e
+  rcases h.classify _ hb (commutator_sup_eq_of_perfect hp₁ hp₂) hN with e | e | e
   · exact absurd e (key 0)
   · exact absurd e (key 1)
   · exact e
@@ -179,7 +171,7 @@ theorem parabPair_of_residual_of [Finite Q] {S : Subgroup Q}
   refine ⟨fun j e => (hcov j).lt.ne (eq_top_iff.mpr (e ▸ dInf_le (P j))), hinc 0 1 (by decide),
     hinc 1 0 (by decide), ?_, htop, hperf, hB, fun j => ?_⟩
   swap
-  · rw [CFSG.QuasithinUnique.Vol2Native.A312L.dInf_eq_perfectCore]
+  · rw [QuasithinUnique.A5.Kc3G2.dInf_eq_perfectCore']
     exact (hSP j).trans (Subgroup.le_normalizer.trans (normalizer_le_normalizer_perfectCore _))
   intro X hX1 hXp hSX
   have hcore : perfectCore (X ⊔ S) = X := perfectCore_sup_eq hXp hSs hSX
@@ -192,7 +184,7 @@ theorem parabPair_of_residual_of [Finite Q] {S : Subgroup Q}
   · have hns : ¬ Group.IsSolvable ↥(X ⊔ S) := fun hsol =>
       hX1 (eq_bot_of_perfect_of_le_solvable hXp le_sup_left hsol)
     obtain ⟨j, -, hdj⟩ := hC2 (X ⊔ S) le_sup_right htop' hns
-    rw [CFSG.QuasithinUnique.Vol2Native.A312L.dInf_eq_perfectCore, hcore] at hdj
+    rw [QuasithinUnique.A5.Kc3G2.dInf_eq_perfectCore', hcore] at hdj
     fin_cases j
     · exact Or.inl hdj
     · exact Or.inr (Or.inl hdj)

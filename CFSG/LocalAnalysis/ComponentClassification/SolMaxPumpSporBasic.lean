@@ -5,6 +5,8 @@ public import CFSG.LocalAnalysis.ComponentClassification.RestrictedSporLocal
 public import CFSG.Fischer.Classification.Recognition.PSU6
 public import CFSG.LocalAnalysis.ComponentClassification.RestrictedSporAut
 public import CFSG.LocalAnalysis.ComponentClassification.SolMaxPumpNotLie
+import CFSG.Mathlib.Data.Nat.Factorial.Basic
+import CFSG.Shared.LocalAnalysis.ComponentClassification.CatLeafBasic
 
 public section
 
@@ -28,12 +30,6 @@ open CFSG.ComponentClassification.OuterAutomorphisms (inner)
 theorem isoInvariant_noOddAltBelow (N : ℕ) : IsoInvariant (NoOddAltBelow N) := by
   intro Y Y' _ _ e h m hm hm7 hmN
   exact ⟨fun f => (h m hm hm7 hmN).false (e.symm.trans f)⟩
-
-theorem dvd_factorial_div_two {m : ℕ} (hm : 7 ≤ m) : 2520 ∣ m.factorial / 2 := by
-  obtain ⟨k, hk⟩ := Nat.factorial_dvd_factorial hm
-  rw [hk, show (7 : ℕ).factorial = 2 * 2520 by decide, mul_assoc,
-    Nat.mul_div_cancel_left _ two_pos]
-  exact dvd_mul_right _ _
 
 theorem factorial_div_two_ne_of_lt {c K m : ℕ} (hK : c < K.factorial / 2) (hm : K ≤ m) :
     m.factorial / 2 ≠ c := by
@@ -69,7 +65,7 @@ theorem compsSatisfy_noOddAltBelow_of_quasisimple {N : ℕ} {X : Type} [Group X]
     (hX : IsQuasisimple X) (hZ : center X ≠ ⊥) : CompsSatisfy X (NoOddAltBelow N) := by
   intro B hB m hm hm7 _
   refine ⟨fun f => hZ ?_⟩
-  have hBt := RestrictedStd.Spor.eq_top_of_isComponent_of_isQuasisimple hX hB
+  have hBt := OddSelector.eq_top_of_isComponent_quasisimple hX hB
   let g : X ≃* alternatingGroup (Fin m) :=
     (Subgroup.topEquiv.symm.trans (MulEquiv.subgroupCongr hBt.symm)).trans f
   have h1 := Subgroup.map_center_eq g
@@ -82,7 +78,7 @@ theorem dvd_card_of_alt {S : Type} [Group S] [Finite S] {P : Subgroup S} {m : �
   have h1 : m.factorial / 2 ∣ Nat.card P := by
     rw [← card_of_mulEquiv_alt (by omega) eP]
     exact Subgroup.card_quotient_dvd_card _
-  exact ⟨h1, (dvd_factorial_div_two hm7).trans h1⟩
+  exact ⟨h1, (dvd_card_alt hm7).trans h1⟩
 
 theorem exact_component_of_oddCore {S : Type} [Group S] [Finite S] {σ : MulAut S}
     {P : Subgroup S} (h : ProperFixedComponent σ P)
@@ -96,7 +92,7 @@ theorem exact_component_of_oddCore {S : Type} [Group S] [Finite S] {σ : MulAut 
   set L := P.subgroupOf (fixedSubgroup σ) with hL
   have hL0 : pPrimeCore 2 L = ⊥ := by
     rw [CatalogueBHeldSmallCore.primeCore_subnormal_intersection 2 L hcomp.2,
-      ← Sporadic.HeldB.oddCore_eq_pPrimeCore_two', hcore, bot_subgroupOf]
+      ← BMCase.gmat_oddCore_eq_pPrimeCore_two, hcore, bot_subgroupOf]
   let eLP : L ≃* P := subgroupOfEquivOfLe h.2.1
   have hP0 : pPrimeCore 2 P = ⊥ := by
     rw [← pPrimeCore_map_iso 2 eLP, hL0, Subgroup.map_bot]
@@ -125,15 +121,15 @@ theorem false_of_noOddAlt_comps {S : Type} [Group S] [Finite S] [IsSimpleGroup S
   · obtain ⟨ht2, -, -, -⟩ := h.inner hna ht
     have hfix : fixedSubgroup σ = centralizer ({t} : Set S) := by
       rw [ht]
-      exact fixedSubgroup_conj_eq t
+      exact AschbacherComponentInvolution.fixed_conjugation_eq_centralizer t
     let φ := MulEquiv.subgroupCongr hfix
-    exact (hin t ht2 _ (isComponent_map_mulEquiv φ hcomp) m hm hm7 hmN).false
+    exact (hin t ht2 _ (Quasithin.E6.Spor.isComponent_map_mulEquiv' φ hcomp) m hm hm7 hmN).false
       ((L.equivMapOfInjective φ.toMonoidHom φ.injective).symm.trans (eL.trans eP))
   · have hfix : Sporadic.Schreier.fixSub σ = fixedSubgroup σ := by
       ext x
       exact Iff.rfl
     let φ := MulEquiv.subgroupCongr hfix.symm
-    exact (hout σ hσσ hout' _ (isComponent_map_mulEquiv φ hcomp) m hm hm7 hmN).false
+    exact (hout σ hσσ hout' _ (Quasithin.E6.Spor.isComponent_map_mulEquiv' φ hcomp) m hm hm7 hmN).false
       ((L.equivMapOfInjective φ.toMonoidHom φ.injective).symm.trans (eL.trans eP))
 
 theorem altPumpSporClauseFor_of_comps {s : TauCeti.SporadicName}
@@ -148,7 +144,7 @@ theorem altPumpSporClauseFor_of_comps {s : TauCeti.SporadicName}
   intro S _ _ _ hna ⟨e⟩ σ P h hex m hm hm7 ⟨eP⟩
   exact false_of_noOddAlt_comps hna
     (fun σ hσ => oddCore_fixedSubgroup_eq_bot_of_mulAut hna
-      (mulAut_oddCore_eq_bot_of_sporadicOddCoreFree hfree hna e) hσ)
+      (HarrisLit.N36.mulAut_oddCore_eq_bot hfree hna e) hσ)
     (hin S inferInstance hna ⟨e⟩) (hout S inferInstance hna ⟨e⟩) h hex hm hm7 eP
 
 theorem outer_noOddAlt_of_forall_inner {s : TauCeti.SporadicName}

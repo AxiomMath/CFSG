@@ -38,7 +38,7 @@ theorem dvd_card_of_threeTenHyp_of_isSLType_of_not_dvd_sub_one {H : Type} [Group
     exact h.trans (Subgroup.card_subgroup_dvd_card _)
   have hcenter : Subgroup.center (projectiveSL 3 (ZMod p)) = ⊥ := by
     have : Group.IsPerfect (SpecialLinearGroup (Fin 3) (ZMod p)) :=
-      CFSG.LinearGroups.special_linear_dimension_at_least_three_perfect (by norm_num)
+      ClassicalModels.specialLinear_isPerfect_of_three_le (by norm_num)
     have h := Group.IsPerfect.center_quotient_center_eq_bot
       (G := SpecialLinearGroup (Fin 3) (ZMod p))
     have hmap := Subgroup.map_center_eq

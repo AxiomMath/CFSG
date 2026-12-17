@@ -3,6 +3,8 @@ module
 public import Certificates.Data.TwinPerpSmSp1Wit
 public import CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.TwinPerpSmSp1Base
 public import CFSG.LocalAnalysis.ComponentClassification.RankTwoSporadicDefs
+import CFSG.Mathlib.Data.Array
+import CFSG.Shared.LocalAnalysis.ComponentClassification.GeneralizedFitting
 
 public section
 
@@ -176,10 +178,10 @@ theorem q8Wit_sound (D : Q8WitData) (h : q8WitCheck D = true) {ξ η : Equiv.Per
   obtain ⟨-, -, hval⟩ := enumOK_spec hqk hQenum
   have hsqi : ((qCert D.syl).pts.map fun y => compA D.syl.n y y)[i]! =
       compA D.syl.n (qCert D.syl).pts[i]! (qCert D.syl).pts[i]! :=
-    CFSG.RankThree.PartTwo.Sec4.Item434SporE81.getElem!_map' (qCert D.syl).pts _ hi
+    getElem!_map_arr (qCert D.syl).pts _ hi
   have hsqj : ((qCert D.syl).pts.map fun y => compA D.syl.n y y)[j]! =
       compA D.syl.n (qCert D.syl).pts[j]! (qCert D.syl).pts[j]! :=
-    CFSG.RankThree.PartTwo.Sec4.Item434SporE81.getElem!_map' (qCert D.syl).pts _ hj
+    getElem!_map_arr (qCert D.syl).pts _ hj
   have hx2 := rep_compA hxi hxi
   have hy2 := rep_compA hyj hyj
   have hxinv : Rep D.syl.n (invCand D.syl.n (qCert D.syl).pts[i]!) ξ⁻¹ := by
@@ -385,9 +387,9 @@ theorem noTwinS_of_q8Wit {n d : ℕ} {P R : Subgroup (Equiv.Perm (Fin d))}
   intro Y _ _ R' S t h _ hF
   obtain ⟨⟨θ⟩, hK2⟩ := hPr Y R' S t h hF
   have := h.core.simple
-  have : (genFittingFStar Y).Normal := genFittingFStar_normal Y
+  have : (genFittingFStar Y).Normal := Quasithin.G11.SzG11S.B5b.fstar_normal Y
   have hC : Subgroup.centralizer ((genFittingFStar Y : Subgroup Y) : Set Y) = ⊥ :=
-    Nobq.centralizer_genFittingFStar_eq_bot h.core.nonab
+    centralizer_genFittingFStar_eq_bot h.core.nonab
   have hιinj : Function.Injective (hM.embed (genFittingFStar Y) θ) :=
     hM.embed_injective (genFittingFStar Y) θ hC
   obtain ⟨p, q, hpq, hKeq⟩ := exists_q8Pair_core h hK2

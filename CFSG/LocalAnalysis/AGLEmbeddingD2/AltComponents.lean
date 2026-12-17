@@ -9,6 +9,7 @@ import CFSG.LocalAnalysis.AGLEmbedding.A15ComponentsAux
 import CFSG.LocalAnalysis.AGLEmbedding.BlockInnerNormalizer
 import CFSG.LocalAnalysis.AGLEmbedding.GapROneBSAux
 import CFSG.LocalAnalysis.AGLEmbedding.ResidualFiveComponents
+import CFSG.Shared.ThirdParty.QiuzhenCFSG.FeitThompson.PCore.PCore
 
 public section
 
@@ -64,7 +65,7 @@ theorem le_normalizer_component (h : AGLPair p M H R) (hD1 : D1For G) (hα : KFa
     have hidx := le_pRank_of_injective_conj_of_normalizer inf_le_right hq hq2 hLb
       (barM_mono hLK) hyL hyq hlL hyl g
       (fun j => Subgroup.le_normalizer (barM_mono hWK (hg j))) hinj
-    exact le_of_relIndex_le_four_of_perfect (commutator_barM_eq_self (hWK.trans inf_le_right) hW)
+    exact le_of_relIndex_le_four_of_perfect (McLaughlin.WeakBlockModuleData.barM_perfect (hWK.trans inf_le_right) hW)
       (hidx.trans ((h.pRank_inf_le_three hD1 hq hq2).trans (by norm_num)))
 
 theorem le_sup_centralizer_component (h : AGLPair p M H R) (hD1 : D1For G)
@@ -74,7 +75,7 @@ theorem le_sup_centralizer_component (h : AGLPair p M H R) (hD1 : D1For G)
     {Lb : Subgroup (↥M ⧸ CFSG.pCore 2 ↥M)} (hLb : IsComponentOf Lb ⊤) :
     barM M W ≤ Lb ⊔ Subgroup.centralizer (Lb : Set (↥M ⧸ CFSG.pCore 2 ↥M)) :=
   perfect_le_sup_centralizer_of_outer (h.isSolvable_outer_component hSch hLb)
-    (commutator_barM_eq_self (hWK.trans inf_le_right) hW)
+    (McLaughlin.WeakBlockModuleData.barM_perfect (hWK.trans inf_le_right) hW)
     (h.le_normalizer_component hD1 hα hB3 hWK hW hLb)
 
 end AGLPair
@@ -122,7 +123,7 @@ theorem exists_not_le_centralizer (h : D2AltData p M H R X) (h84 : Asc81bEightFo
     {U : Subgroup (↥M ⧸ CFSG.pCore 2 ↥M)} (hUX : U ≤ barM M X) (hU : U ≠ ⊥) :
     ∃ Lb : Subgroup (↥M ⧸ CFSG.pCore 2 ↥M), IsComponentOf Lb ⊤ ∧
       ¬ U ≤ Subgroup.centralizer (Lb : Set (↥M ⧸ CFSG.pCore 2 ↥M)) :=
-  exists_not_le_centralizer_of_pCore_eq_bot (pCore_quotient_pCore_eq_bot' 2)
+  exists_not_le_centralizer_of_pCore_eq_bot (SteinbergBS.pCore_quotient_pCore_eq_bot 2)
     (h.pCore_eq_bot h84 hD2) (h.isPGroup_barM_X.to_le hUX)
     (fun s hs hs2 hsp => hUX.trans (hodd s hs hs2 hsp)) hU
 

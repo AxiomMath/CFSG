@@ -2,6 +2,7 @@ module
 
 public import Certificates.Kernel.Sporadic.OddCore.J2CnF
 public import CFSG.LocalAnalysis.SeitzReduction.SporadicRefineJTwoCertData
+import CFSG.Init.Data.List.Basic
 
 public section
 
@@ -57,12 +58,12 @@ theorem get_eq {i : Nat} (hi : i < 256) : j2SylEnum[i]! = tabT (unpack 315 9 (T 
 
 theorem invoOK_eq {x : Nat} (hx : canonK 315 9 (mask 9) (315 * 9) x = true) :
     invoOK 315 (tabT (unpack 315 9 x)) = invoK x := by
-  rw [invoOK_eq' (by norm_num), compT_unpack hx hx, hid, tblEq_unpack (CFSG.KC.BfsPin.canonK_pcomp hx hx) hidc]
+  rw [invoOK_eq' (by norm_num), compT_unpack hx hx, CertificateChecks.KernelSpor.J2Loc.hid, tblEq_unpack (CFSG.KC.BfsPin.canonK_pcomp hx hx) CertificateChecks.KernelSpor.J2Loc.hidc]
   rfl
 
 theorem idEq {x : Nat} (hx : canonK 315 9 (mask 9) (315 * 9) x = true) :
     tblEq 315 (tabT (unpack 315 9 x)) (idT 315) = Nat.beq x idK := by
-  rw [hid, tblEq_unpack hx hidc]
+  rw [CertificateChecks.KernelSpor.J2Loc.hid, tblEq_unpack hx CertificateChecks.KernelSpor.J2Loc.hidc]
   rfl
 
 theorem moved_eq {x : Nat} (hx : canonK 315 9 (mask 9) (315 * 9) x = true) :
@@ -73,18 +74,6 @@ theorem moved_eq {x : Nat} (hx : canonK 315 9 (mask 9) (315 * 9) x = true) :
   rw [ap_tabT _ (unpack_lt hx), CFSG.KS.Raw.unpack, getElem!_pos _ i (by simpa using hi),
     Array.getElem_ofFn]
 
-theorem all_congr' {l : List Nat} {p q : Nat → Bool} (h : ∀ x ∈ l, p x = q x) :
-    l.all p = l.all q :=
-  Bool.eq_iff_iff.2 (by
-    rw [List.all_eq_true, List.all_eq_true]
-    exact forall₂_congr fun x hx => by rw [h x hx])
-
-theorem any_congr' {l : List Nat} {p q : Nat → Bool} (h : ∀ x ∈ l, p x = q x) :
-    l.any p = l.any q :=
-  Bool.eq_iff_iff.2 (by
-    rw [List.any_eq_true, List.any_eq_true]
-    exact exists_congr fun x => and_congr_right fun hx => by rw [h x hx])
-
 theorem closed_eq {I : List Nat} (hI : ∀ y ∈ I, y < 256) :
     idxClosedOK 315 j2SylEnum I = closedK I := by
   unfold idxClosedOK closedK
@@ -94,7 +83,7 @@ theorem closed_eq {I : List Nat} (hI : ∀ y ∈ I, y < 256) :
     rw [size_eq]
     exact decide_eq_true (hI y hy)
   rw [h1, Bool.true_and]
-  refine all_congr' fun y hy => all_congr' fun z hz => any_congr' fun t ht => ?_
+  refine CFSG.all_congr_mem fun y hy => CFSG.all_congr_mem fun z hz => CFSG.any_mem fun t ht => ?_
   rw [get_eq (hI y hy), get_eq (hI z hz), get_eq (hI t ht),
     compT_unpack (canonT (hI y hy)) (canonT (hI z hz)),
     tblEq_unpack (CFSG.KC.BfsPin.canonK_pcomp (canonT (hI y hy)) (canonT (hI z hz))) (canonT (hI t ht))]
@@ -104,7 +93,7 @@ theorem count_eq (I₁ I₂ : List Nat) :
     eaCountOK 315 j2Sift j2SylEnum I₁ I₂ = (List.range 256).all (countAt I₁ I₂) := by
   unfold eaCountOK centInvolIdx countAt
   rw [size_eq]
-  refine all_congr' fun i hi => ?_
+  refine CFSG.all_congr_mem fun i hi => ?_
   rw [List.mem_range] at hi
   have hf : ((List.range 256).filter fun y => j2Sift j2SylEnum[y]! && invoOK 315 j2SylEnum[y]! &&
       commTT 315 j2SylEnum[y]! j2SylEnum[i]!) =
@@ -119,7 +108,7 @@ theorem supp_eq {I₁ I₂ : List Nat} (h₁ : ∀ y ∈ I₁, y < 256) (h₂ : 
     eaSupportOK 315 j2Sift j2SylEnum I₁ I₂ = (List.range 256).all (suppAt I₁ I₂) := by
   unfold eaSupportOK suppAt
   rw [size_eq]
-  refine all_congr' fun m hm => ?_
+  refine CFSG.all_congr_mem fun m hm => ?_
   rw [List.mem_range] at hm
   have hc := canonT hm
   rw [get_eq hm, sift_eq hc, involF hc]
@@ -131,7 +120,7 @@ theorem supp_eq {I₁ I₂ : List Nat} (h₁ : ∀ y ∈ I₁, y < 256) (h₂ : 
     have e1 : (I.all fun y => I.any fun t => tblEq 315 (compT 315 j2SylEnum[m]! j2SylEnum[y]!)
         (compT 315 j2SylEnum[t]! j2SylEnum[m]!)) =
         I.all fun y => I.any fun t => Nat.beq (pc (T m) (T y)) (pc (T t) (T m)) := by
-      refine all_congr' fun y hy => any_congr' fun t ht => ?_
+      refine CFSG.all_congr_mem fun y hy => CFSG.any_mem fun t ht => ?_
       rw [get_eq hm, get_eq (hb y hy), get_eq (hb t ht), compT_unpack hc (canonT (hb y hy)),
         compT_unpack (canonT (hb t ht)) hc,
         tblEq_unpack (CFSG.KC.BfsPin.canonK_pcomp hc (canonT (hb y hy))) (CFSG.KC.BfsPin.canonK_pcomp (canonT (hb t ht)) hc)]
@@ -142,7 +131,7 @@ theorem supp_eq {I₁ I₂ : List Nat} (h₁ : ∀ y ∈ I₁, y < 256) (h₂ : 
         movedCount 315 j2SylEnum[a]! != movedCount 315 j2SylEnum[b]!) =
         I.any fun a => I.any fun b => commK (T a) (T m) && commK (T b) (T m) &&
           !Nat.beq (T a) idK && !Nat.beq (T b) idK && movK (T a) != movK (T b) := by
-      refine any_congr' fun a ha => any_congr' fun b hb' => ?_
+      refine CFSG.any_mem fun a ha => CFSG.any_mem fun b hb' => ?_
       have ca := canonT (hb a ha)
       have cb := canonT (hb b hb')
       rw [get_eq hm, get_eq (hb a ha), get_eq (hb b hb'), commF ca hc, commF cb hc, idEq ca,

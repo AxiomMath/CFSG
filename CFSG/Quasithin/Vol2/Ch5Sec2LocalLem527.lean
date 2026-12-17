@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.Vol2.Ch5Sec2LocalProp526
 public import CFSG.Quasithin.Vol2.Ch5Sec2LocalLem524
+import CFSG.Mathlib.GroupTheory.Index
 
 public section
 
@@ -19,24 +20,6 @@ section General
 
 variable {G : Type} [Group G]
 
-theorem relIndex_sup_dvd_card_of_le_normalizer {N K : Subgroup G}
-    (hK : K ≤ Subgroup.normalizer (N : Set G)) :
-    N.relIndex (N ⊔ K) ∣ Nat.card K := by
-  have hNX : N ≤ N ⊔ K := le_sup_left
-  have hKX : K ≤ N ⊔ K := le_sup_right
-  have : (N.subgroupOf (N ⊔ K)).Normal :=
-    (Subgroup.normal_subgroupOf_iff_le_normalizer hNX).mpr (sup_le Subgroup.le_normalizer hK)
-  have htop : K.subgroupOf (N ⊔ K) ⊔ N.subgroupOf (N ⊔ K) = ⊤ := by
-    rw [← Subgroup.subgroupOf_sup hKX hNX, sup_comm, Subgroup.subgroupOf_self]
-  have h2 : (N.subgroupOf (N ⊔ K)).index =
-      (N.subgroupOf (N ⊔ K)).relIndex (K.subgroupOf (N ⊔ K)) := by
-    rw [← Subgroup.relIndex_sup_right, htop, Subgroup.relIndex_top_right]
-  have hcK : Nat.card ↥(K.subgroupOf (N ⊔ K)) = Nat.card K :=
-    Nat.card_congr (Subgroup.subgroupOfEquivOfLe hKX).toEquiv
-  show (N.subgroupOf (N ⊔ K)).index ∣ Nat.card K
-  rw [h2, ← hcK]
-  exact Subgroup.relIndex_dvd_card _ _
-
 theorem pCoreOf_sup_eq_of_odd [Finite G] {P Q : Subgroup G} (hP : IsPGroup 2 P)
     (hQP : Q ≤ Subgroup.normalizer (P : Set G)) (hQ : Odd (Nat.card Q)) :
     pCoreOf 2 (P ⊔ Q) = P := by
@@ -44,7 +27,7 @@ theorem pCoreOf_sup_eq_of_odd [Finite G] {P Q : Subgroup G} (hP : IsPGroup 2 P)
   · refine F7.isSylowTwoOf_pCoreOf_le (F7.isSylowTwoOf_of_relIndex le_sup_left hP ?_)
     intro h2
     exact (Nat.not_even_iff_odd.mpr
-      (Odd.of_dvd_nat hQ (relIndex_sup_dvd_card_of_le_normalizer hQP)))
+      (Odd.of_dvd_nat hQ (CFSG.relIndex_sup_dvd_card hQP)))
       (even_iff_two_dvd.mpr h2)
   · exact le_pCoreOf_of_le_normalizer 2 le_sup_left (sup_le Subgroup.le_normalizer hQP) hP
 

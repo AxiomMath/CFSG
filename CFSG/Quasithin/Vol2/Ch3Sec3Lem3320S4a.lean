@@ -28,16 +28,6 @@ theorem pCoreOf_conj (g : G) (K : Subgroup G) :
   CFSG.LieType.BorelTits.pCoreOf_map_mulEquiv 2 (MulAut.conj g) K
 
 omit [Finite G] in
-theorem pCoreOf_subgroupOf_map {K I : Subgroup G} (hKI : K ≤ I) :
-    (pCoreOf 2 (K.subgroupOf I)).map I.subtype = pCoreOf 2 K := by
-  let e := Subgroup.subgroupOfEquivOfLe hKI
-  have hc : I.subtype.comp (K.subgroupOf I).subtype = K.subtype.comp e.toMonoidHom := by
-    ext x
-    rfl
-  unfold pCoreOf
-  rw [Subgroup.map_map, hc, ← Subgroup.map_map, CFSG.LieType.BorelTits.map_pCore_mulEquiv 2 e]
-
-omit [Finite G] in
 theorem le_normalizer_conjByElt {K L : Subgroup G} {d : G}
     (hL : L ≤ Subgroup.normalizer (K : Set G)) (hd : ∀ t ∈ L, d⁻¹ * t * d ∈ L) :
     L ≤ Subgroup.normalizer (conjByElt d K : Set G) := by
@@ -48,10 +38,6 @@ theorem le_normalizer_conjByElt {K L : Subgroup G} {d : G}
   have e : d⁻¹ * (t * y * t⁻¹) * d = (d⁻¹ * t * d) * (d⁻¹ * y * d) * (d⁻¹ * t * d)⁻¹ := by group
   rw [e]
   exact Subgroup.mem_normalizer_iff.mp (hL (hd t ht)) _
-
-omit [Finite G] in
-theorem card_conjByElt (g : G) (K : Subgroup G) : Nat.card ↥(conjByElt g K) = Nat.card ↥K :=
-  (Nat.card_congr ((MulAut.conj g).subgroupMap K).toEquiv).symm
 
 namespace Hyp3320
 
@@ -96,7 +82,7 @@ theorem mem_normalizer_of_le {g : G} (hg : g ∈ D) (hle : X ≤ conjByElt g X �
     g ∈ Subgroup.normalizer (X : Set G) := by
   have h1 : X ≤ conjByElt g X :=
     le_of_le_sup_pgroup H.hXX (H.T_le_normalizer_conj H.hTX hg) H.h.sylow.1 hle
-  have h2 : X = conjByElt g X := Subgroup.eq_of_le_of_card_ge h1 (card_conjByElt g X).le
+  have h2 : X = conjByElt g X := Subgroup.eq_of_le_of_card_ge h1 (C116Two.card_conjByElt g X).le
   exact Subgroup.mem_normalizer_iff_map_conj_eq.mpr h2.symm
 
 theorem inf_conj_eq {g : G} (hg : g ∈ D) (hgX : g ∉ Subgroup.normalizer (X : Set G)) :
@@ -186,8 +172,8 @@ theorem f618 (hF : F6.TheoremF618Cat) {g : G} (hg : g ∈ D)
   · exact h
   · exfalso
     apply hgR
-    have e1 := pCoreOf_subgroupOf_map (le_sup_left : X ⊔ T ≤ gZero X T g)
-    have e2 := pCoreOf_subgroupOf_map (le_sup_right : conjByElt g (X ⊔ T) ≤ gZero X T g)
+    have e1 := LocalAnalysis.RankFourTheoremC.PEmpty.FongSporLocal.pCoreOf_subtype_map (le_sup_left : X ⊔ T ≤ gZero X T g)
+    have e2 := LocalAnalysis.RankFourTheoremC.PEmpty.FongSporLocal.pCoreOf_subtype_map (le_sup_right : conjByElt g (X ⊔ T) ≤ gZero X T g)
     rw [h₁] at e1
     rw [h₂, pCoreOf_conj] at e2
     rw [Subgroup.mem_normalizer_iff_map_conj_eq]

@@ -1,7 +1,16 @@
 module
 
-public import CFSG.Quasithin.Vol2.Ch6Sec1Lem4TCheck
 public import CFSG.Sporadic.Schreier.TitsInv
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Certificates.Kernel.Spor.RawTreeDefs
+import Certificates.Kernel.SporSch.Tits.Central2263
+import Certificates.Kernel.SporSch.Tits.T614
+import Certificates.Kernel.SporSch.Tits.T614A
+import Certificates.Kernel.SporSch.Tits.T614N
+import Certificates.Kernel.Sporadic.Tits.Final2268
+public import CFSG.Quasithin.Vol2.Ch6Sec1Lem4TInputs
+public meta import CFSG.Quasithin.Vol2.Ch6Sec1Lem4TInputs
+import CFSG.Shared.Mathlib.Data.Fintype.Card
 
 public noncomputable section
 
@@ -11,54 +20,13 @@ open CFSG.Sporadic.Schreier.Tits CFSG.Certificates CFSG.Certificates.Native CFSG
   CFSG.Monster.B.Co2.Native CFSG.Certificates.ChainArrays
 open scoped commutatorElement
 
-theorem invCand_eq_foldl614 (n : ℕ) (t : Array ℕ) :
-    invCand n t = (List.range n).foldl (fun r i => r.set! t[i]! i) (Array.replicate n 0) := by
-  unfold invCand
-  simp only [Id.run, Std.Legacy.Range.forIn_eq_forIn_range', List.forIn_pure_yield_eq_foldl,
-    Std.Legacy.Range.size]
-  simp only [Nat.sub_zero, Nat.add_sub_cancel, Nat.div_one, bind_pure, List.range_eq_range']
-  rfl
-
-theorem rep_invCand614 {n : ℕ} {t : Array ℕ} {g : Equiv.Perm (Fin n)} (ht : Rep n t g) :
-    Rep n (invCand n t) g⁻¹ := by
-  have key : ∀ k ≤ n, ((List.range k).foldl (fun r i => r.set! t[i]! i)
-      (Array.replicate n 0)).size = n ∧ ∀ i < k, ((List.range k).foldl (fun r i => r.set! t[i]! i)
-      (Array.replicate n 0))[t[i]!]! = i := by
-    intro k
-    induction k with
-    | zero => intro _; simp
-    | succ k ih =>
-      intro hk
-      obtain ⟨hs, hi⟩ := ih (by omega)
-      rw [List.range_succ, List.foldl_append, List.foldl_cons, List.foldl_nil]
-      set r := (List.range k).foldl (fun r i => r.set! t[i]! i) (Array.replicate n 0)
-      have htk : t[k]! < n := ht.lt (by omega)
-      refine ⟨by rw [Array.size_set!, hs], fun i hik => ?_⟩
-      rcases Nat.lt_succ_iff_lt_or_eq.1 hik with hlt | rfl
-      · have hne : t[i]! ≠ t[k]! := by
-          intro e
-          rw [ht.apply (by omega : i < n), ht.apply (by omega : k < n)] at e
-          have := g.injective (Fin.ext e)
-          simp at this
-          omega
-        rw [Array.getElem!_set!_ne _ _ _ _ (Ne.symm hne)]
-        exact hi i hlt
-      · rw [Array.getElem!_set!_self _ _ _ (by rw [hs]; exact htk)]
-  intro x
-  obtain ⟨hs, hi⟩ := key n le_rfl
-  rw [invCand_eq_foldl614]
-  have e : t[(g⁻¹ x : Fin n).val]! = x.val := by
-    rw [ht.apply (g⁻¹ x).2]
-    simp
-  rw [← e, hi _ (g⁻¹ x).2]
-
 theorem rep_conjArr614 {g x : Array ℕ} {u v : Equiv.Perm (Fin 1755)} (hg : Rep 1755 g u)
     (hx : Rep 1755 x v) : Rep 1755 (conjArr g x) (u * v * u⁻¹) :=
-  rep_compA (rep_compA hg hx) (rep_invCand614 hg)
+  rep_compA (rep_compA hg hx) (KS.Raw.rep_invCand hg)
 
 theorem rep_commArr614 {n : ℕ} {u v : Array ℕ} {x y : Equiv.Perm (Fin n)} (hu : Rep n u x)
     (hv : Rep n v y) : Rep n (commArr n u v) (tcomm x y) :=
-  rep_compA (rep_compA (rep_compA (rep_invCand614 hu) (rep_invCand614 hv)) hu) hv
+  rep_compA (rep_compA (rep_compA (KS.Raw.rep_invCand hu) (KS.Raw.rep_invCand hv)) hu) hv
 
 theorem rep_of_eqA614 {n : ℕ} {a c : Array ℕ} {g : Equiv.Perm (Fin n)} (he : eqA n a c = true)
     (ha : Rep n a g) : Rep n c g := fun x => by
@@ -90,22 +58,22 @@ theorem exists_mem_of_anyEq614 {L : List (Array ℕ)} {a : Array ℕ} {g : Equiv
 
 theorem hGen_rep {i : ℕ} (hi : i < 9) :
     Rep 1755 titsHArrs[i]! (hGen i) :=
-  rep_of_allPermsOK titsLocalData_check.2.2.2.2.2.2.2.2.2.2.2.2.2.2.1
+  rep_of_allPermsOK CertificateChecks.KernelSpor.Tits2268.data.2.2.2.2.2.2.2.2.2.2.2.2.2.2.1
     (by rw [titsHArrs_size]; omega)
 
 theorem jGen_rep {i : ℕ} (hi : i < 9) :
     Rep 1755 titsJArrs[i]! (jGen i) :=
-  rep_of_allPermsOK titsLocalData_check.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.1
+  rep_of_allPermsOK CertificateChecks.KernelSpor.Tits2268.data.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.1
     (by rw [titsJArrs_size]; omega)
 
 theorem kGen_rep {i : ℕ} (hi : i < 7) :
     Rep 1755 titsKArrs[i]! (kGen i) :=
-  rep_of_allPermsOK titsLocalData_check.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.1
+  rep_of_allPermsOK CertificateChecks.KernelSpor.Tits2268.data.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.1
     (by rw [titsKArrs_size]; omega)
 
 theorem nGen_rep {i : ℕ} (hi : i < 10) :
     Rep 1755 titsNArrs[i]! (nGen i) :=
-  rep_of_allPermsOK titsLocalData_check.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.1
+  rep_of_allPermsOK CertificateChecks.KernelSpor.Tits2268.data.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.1
     (by rw [titsNArrs_size]; omega)
 
 theorem titsH_eq_closure614 :
@@ -147,23 +115,23 @@ theorem mem_titsJ_iff_sift614
     {a : Array ℕ} {g : Equiv.Perm (Fin 1755)} (ha : Rep 1755 a g) :
     inJ a = true ↔ g ∈ titsJ := by
   rw [← titsQJ_facts.2.2.1]
-  exact siftA_iff_mem_ofArrays titsLocalData_check.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.1
-    (by norm_num : 0 < 4) titsLocalChains_check.2.2.2.1 ha
+  exact siftA_iff_mem_ofArrays CertificateChecks.KernelSpor.Tits2268.data.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.1
+    (by norm_num : 0 < 4) CertificateChecks.KernelSpor.Tits2268.chains.2.2.2.1 ha
 
 @[expose] def pElt : Equiv.Perm (Fin 1755) := wordIn 3 hGen pWord
 
 theorem pElt_rep :
     Rep 1755 pArr pElt :=
   rep_wordArr (by rw [titsHArrs_size]; norm_num) (fun _ hi => hGen_rep (by omega))
-    (fun _ hi => isInvA_of_allPermsOK titsLocalData_check.2.2.2.2.2.2.2.2.2.2.2.2.2.2.1
-      (by rw [titsHArrs_size]; omega)) p_check.1
+    (fun _ hi => isInvA_of_allPermsOK CertificateChecks.KernelSpor.Tits2268.data.2.2.2.2.2.2.2.2.2.2.2.2.2.2.1
+      (by rw [titsHArrs_size]; omega)) CertificateChecks.KernelSporSch.T614.p_check_k.1
 
 theorem pElt_mem : pElt ∈ titsH :=
   wordIn_mem (fun _ hi => hGen_mem hi) _
 
 theorem pElt_pow_five :
     pElt ^ 5 = 1 :=
-  eq_of_eqA (rep_pow5Arr614 pElt_rep) rep_idA p_check.2
+  eq_of_eqA (rep_pow5Arr614 pElt_rep) rep_idA CertificateChecks.KernelSporSch.T614.p_check_k.2
 
 @[expose] def eX (i : ℕ) : Equiv.Perm (Fin 1755) := wordIn 4 jGen (eXWord i)
 
@@ -179,18 +147,18 @@ theorem pElt_pow_five :
 
 theorem jGen_isInv {i : ℕ} (hi : i < 4) :
     isInvA 1755 titsJArrs[i]! (invCand 1755 titsJArrs[i]!) = true :=
-  isInvA_of_allPermsOK titsLocalData_check.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.1
+  isInvA_of_allPermsOK CertificateChecks.KernelSpor.Tits2268.data.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.1
     (by rw [titsJArrs_size]; omega)
 
 theorem eX_rep {i : ℕ}
     (hi : i < 5) : Rep 1755 (eXArr i) (eX i) :=
   rep_wordArr (by rw [titsJArrs_size]; norm_num) (fun _ hj => jGen_rep (by omega))
-    (fun _ hj => jGen_isInv hj) (e_check.1 i hi).1
+    (fun _ hj => jGen_isInv hj) (CertificateChecks.KernelSporSch.T614.e_check_k.1 i hi).1
 
 theorem eY_rep {i : ℕ}
     (hi : i < 5) : Rep 1755 (eYArr i) (eY i) :=
   rep_wordArr (by rw [titsJArrs_size]; norm_num) (fun _ hj => jGen_rep (by omega))
-    (fun _ hj => jGen_isInv hj) (e_check.1 i hi).2
+    (fun _ hj => jGen_isInv hj) (CertificateChecks.KernelSporSch.T614.e_check_k.1 i hi).2
 
 theorem eGen_rep {i : ℕ}
     (hi : i < 5) : Rep 1755 (eGenArr i) (eGen i) :=
@@ -240,7 +208,7 @@ theorem mem_eArrs {c : Array ℕ} : c ∈ eArrs ↔ ∃ v < 32, eProdArr v = c :
 
 theorem mem_titsE614_iff_eProd
     {g : Equiv.Perm (Fin 1755)} : g ∈ titsE614 ↔ ∃ v < 32, eProd v = g := by
-  obtain ⟨-, h0, hgen, hmul, hinv, -, -, -, -, -⟩ := e_check
+  obtain ⟨-, h0, hgen, hmul, hinv, -, -, -, -, -⟩ := CertificateChecks.KernelSporSch.T614.e_check_k
   have hlist : ∀ {a : Array ℕ} {g : Equiv.Perm (Fin 1755)}, Rep 1755 a g → inE a = true →
       ∃ v < 32, eProd v = g := by
     intro a g ha h
@@ -285,7 +253,7 @@ theorem mem_titsE614_iff_inE
 
 theorem card_titsE614 :
     Nat.card titsE614 = 32 := by
-  obtain ⟨-, -, -, -, -, hdist, -, -, -, -⟩ := e_check
+  obtain ⟨-, -, -, -, -, hdist, -, -, -, -⟩ := CertificateChecks.KernelSporSch.T614.e_check_k
   have hinj : Set.InjOn eProd (Set.Iio 32) := by
     intro v hv w hw hvw
     by_contra hne
@@ -309,7 +277,7 @@ theorem card_titsE614 :
 
 theorem titsE614_comm
     {a b : Equiv.Perm (Fin 1755)} (ha : a ∈ titsE614) (hb : b ∈ titsE614) : a * b = b * a := by
-  obtain ⟨-, -, -, hmul, -, -, -, -, -, -⟩ := e_check
+  obtain ⟨-, -, -, hmul, -, -, -, -, -, -⟩ := CertificateChecks.KernelSporSch.T614.e_check_k
   obtain ⟨v, hv, rfl⟩ := mem_titsE614_iff_eProd.mp ha
   obtain ⟨w, hw, rfl⟩ := mem_titsE614_iff_eProd.mp hb
   exact eq_of_eqA (rep_compA (eProd_rep v) (eProd_rep w)) (rep_compA (eProd_rep w) (eProd_rep v))
@@ -317,7 +285,7 @@ theorem titsE614_comm
 
 theorem titsE614_le_J :
     titsE614 ≤ titsJ := by
-  obtain ⟨-, -, -, -, -, -, -, hJK, -, -⟩ := e_check
+  obtain ⟨-, -, -, -, -, -, -, hJK, -, -⟩ := CertificateChecks.KernelSporSch.T614.e_check_k
   intro g hg
   obtain ⟨v, hv, rfl⟩ := mem_titsE614_iff_eProd.mp hg
   exact (mem_titsJ_iff_sift614 (eProd_rep v)).mp
@@ -325,7 +293,7 @@ theorem titsE614_le_J :
 
 theorem titsE614_le_K :
     titsE614 ≤ titsK := by
-  obtain ⟨-, -, -, -, -, -, -, hJK, -, -⟩ := e_check
+  obtain ⟨-, -, -, -, -, -, -, hJK, -, -⟩ := CertificateChecks.KernelSporSch.T614.e_check_k
   intro g hg
   obtain ⟨v, hv, rfl⟩ := mem_titsE614_iff_eProd.mp hg
   exact (mem_titsK_iff_sift (eProd_rep v)).mp (Bool.and_eq_true_iff.mp (allLt_spec hJK hv)).2
@@ -338,12 +306,12 @@ theorem titsE614_le_commutator :
 
 theorem titsZ_mem_titsE614 :
     titsZ ∈ titsE614 :=
-  (mem_titsE614_iff_inE titsZ_rep).mp e_check.2.2.2.2.2.2.2.2.2
+  (mem_titsE614_iff_inE titsZ_rep).mp CertificateChecks.KernelSporSch.T614.e_check_k.2.2.2.2.2.2.2.2.2
 
 theorem pElt_mem_normalizer_E :
     pElt ∈ Subgroup.normalizer (titsE614 : Set (Equiv.Perm (Fin 1755))) := by
-  obtain ⟨-, -, -, -, -, -, -, -, hp, -⟩ := e_check
-  apply mem_normalizer_of_conj
+  obtain ⟨-, -, -, -, -, -, -, -, hp, -⟩ := CertificateChecks.KernelSporSch.T614.e_check_k
+  apply StandardType.GGL48TW.Cent.mem_normalizer_of_conj_mem
   have hle : titsE614 ≤ titsE614.comap (MulAut.conj pElt).toMonoidHom := by
     rw [titsE614, Subgroup.closure_le]
     rintro _ ⟨i, rfl⟩
@@ -353,19 +321,9 @@ theorem pElt_mem_normalizer_E :
   have := Subgroup.mem_comap.mp (hle hr)
   rwa [MulEquiv.coe_toMonoidHom, MulAut.conj_apply] at this
 
-theorem titsS_baseCount614 :
-    titsQS.baseCount = 5 := by
-  show (finList 1755 titsSBase).length = 5
-  simp [finList, titsCentral_check.1]
-
-theorem titsH_baseCount614 :
-    titsQH.baseCount = 5 := by
-  show (finList 1755 titsHBase).length = 5
-  simp [finList, titsCentral_check.2.1]
-
 theorem fix_titsR614
     {x : Fin 1755} (hx : ∀ r ∈ titsR, r x = x) : (x : ℕ) < 3 := by
-  have h := allLt_spec fix_check x.2
+  have h := allLt_spec CertificateChecks.KernelSporSch.T614.fix_check_k x.2
   by_contra hge
   have hge' : decide ((x : ℕ) < 3) = false := decide_eq_false hge
   rw [hge', Bool.false_or, Bool.not_eq_true'] at h
@@ -381,7 +339,7 @@ theorem eq_of_mem_titsJ_of_commute614
     x = 1 ∨ x = titsZ := by
   have hxS : x ∈ titsQS.originalSubgroup := by rw [titsQS_facts.2.2.1]; exact titsJ_le_titsS hx
   obtain ⟨a, ha, hp⟩ := all5_spec titsS_chainArrays (by norm_num : 0 < 4)
-    titsLocalChains_check.2.1 titsS_baseCount614 cjp_check hxS
+    CertificateChecks.KernelSpor.Tits2268.chains.2.1 titsQS_baseCount CertificateChecks.KernelSporSch.T614.cjp_check_k hxS
   have hJ := (mem_titsJ_iff_sift614 ha).mpr hx
   have hc := (eqA_iff (rep_compA ha pElt_rep) (rep_compA pElt_rep ha)).mpr hxp.symm
   simp only [hJ, hc, Bool.not_true, Bool.false_or, Bool.or_eq_true] at hp
@@ -394,7 +352,7 @@ theorem mem_titsS_of_normalizes614
     (hh : h ∈ titsH) (hn : ∀ s ∈ titsS, h * s * h⁻¹ ∈ titsS) : h ∈ titsS := by
   have hhQ : h ∈ titsQH.originalSubgroup := by rw [titsQH_facts.2.2.1]; exact hh
   obtain ⟨a, ha, hp⟩ := all5_spec titsH_chainArrays (by norm_num : 0 < 4)
-    titsLocalChains_check.1 titsH_baseCount614 nhs_check hhQ
+    CertificateChecks.KernelSpor.Tits2268.chains.1 LocalAnalysis.EvenBN.Tits.Model.titsQH_baseCount_five CertificateChecks.KernelSporSch.T614.nhs_check_k hhQ
   have hall : (allLt 3 fun i => inS (conjArr a titsSArrs[i]!)) = true := by
     rw [allLt_iff]
     intro i hi
@@ -450,10 +408,10 @@ theorem rep_sPowArr614 : ∀ k,
 theorem mem_titsJ_of_conj614
     {s : Equiv.Perm (Fin 1755)}
     (hs : s ∈ titsS) (hps : pElt⁻¹ * s * pElt ∈ titsS) : s ∈ titsJ := by
-  obtain ⟨hJg, hR⟩ := ssp_check
+  obtain ⟨hJg, hR⟩ := CertificateChecks.KernelSporSch.T614.ssp_check_k
   have hcR : ∀ {a : Array ℕ} {g : Equiv.Perm (Fin 1755)}, Rep 1755 a g →
       Rep 1755 (compA 1755 (compA 1755 (invCand 1755 pArr) a) pArr) (pElt⁻¹ * g * pElt) :=
-    fun ha => rep_compA (rep_compA (rep_invCand614 pElt_rep) ha) pElt_rep
+    fun ha => rep_compA (rep_compA (KS.Raw.rep_invCand pElt_rep) ha) pElt_rep
   have hJ : ∀ j ∈ titsJ, pElt⁻¹ * j * pElt ∈ titsS := by
     have hle : titsJ ≤ titsS.comap (MulAut.conj pElt⁻¹).toMonoidHom := by
       rw [titsJ_eq_closure614, Subgroup.closure_le]
@@ -508,7 +466,7 @@ theorem conjE_of_check614 {a : Array ℕ} {g : Equiv.Perm (Fin 1755)} (ha : Rep 
   · rwa [inv_inv] at this
   rintro _ ⟨i, rfl⟩
   rw [inv_inv]
-  exact (mem_titsE614_iff_inE (rep_compA (rep_compA (rep_invCand614 ha) (eGen_rep i.2)) ha)).mp
+  exact (mem_titsE614_iff_inE (rep_compA (rep_compA (KS.Raw.rep_invCand ha) (eGen_rep i.2)) ha)).mp
     (allLt_spec h i.2)
 
 theorem conjK_of_check614 {a : Array ℕ} {g : Equiv.Perm (Fin 1755)} (ha : Rep 1755 a g)
@@ -518,7 +476,7 @@ theorem conjK_of_check614 {a : Array ℕ} {g : Equiv.Perm (Fin 1755)} (ha : Rep 
   · rwa [inv_inv] at this
   rintro _ ⟨i, rfl⟩
   rw [inv_inv]
-  exact (mem_titsK_iff_sift (rep_compA (rep_compA (rep_invCand614 ha) (eGen_rep i.2)) ha)).mp
+  exact (mem_titsK_iff_sift (rep_compA (rep_compA (KS.Raw.rep_invCand ha) (eGen_rep i.2)) ha)).mp
     (allLt_spec h i.2)
 
 @[expose] def ouRep (k : ℕ) : Equiv.Perm (Fin 1755) :=
@@ -546,7 +504,7 @@ theorem ouRep_rep {k : ℕ} (hk : k < 64) :
 
 theorem exists_ouRep614 {s : Equiv.Perm (Fin 1755)} (hs : s ∈ titsS) :
     ∃ k < 64, (ouRep k)⁻¹ * s ∈ titsE614 := by
-  have hcov := outer_check.2.2.2.1
+  have hcov := CertificateChecks.KernelSporSch.T614.outer_check_k.2.2.2.1
   have step : ∀ g < 3, ∀ y : Equiv.Perm (Fin 1755), (∃ k < 64, (ouRep k)⁻¹ * y ∈ titsE614) →
       ∃ k < 64, (ouRep k)⁻¹ * (titsSGen g * y) ∈ titsE614 := by
     rintro g hg y ⟨k, hk, hy⟩
@@ -588,7 +546,7 @@ theorem outer_facts614
     (hs : s ∈ titsS) (hE : ∀ i < 3, tcomm (s * titsGen 1) (hGen i) ∈ titsE614) :
     (∀ j < 2, s * titsGen 1 * kGen j * (s * titsGen 1)⁻¹ ∈ titsK) ∧
       ∀ j < 4, tcomm (s * titsGen 1) (nGen j) ∈ titsK := by
-  obtain ⟨ha, hb, hn, -, hrep⟩ := outer_check
+  obtain ⟨ha, hb, hn, -, hrep⟩ := CertificateChecks.KernelSporSch.T614.outer_check_k
   obtain ⟨k, hk, he⟩ := exists_ouRep614 hs
   obtain ⟨e', he', hu⟩ : ∃ e' ∈ titsE614, s * titsGen 1 = ouRep k * titsGen 1 * e' :=
     ⟨_, conjE_of_check614 titsGen1_rep ha he, by group⟩

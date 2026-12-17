@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.OddStandard.HigherRank.YamadaG23.Y54D
 public import CFSG.LocalAnalysis.OddStandard.HigherRank.YamadaG23.Y54X0a
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Shared.LocalAnalysis.OddStandard.HigherRank.YamadaG23.YTrBasic
 
 public section
 
@@ -13,12 +15,8 @@ open scoped commutatorElement
 
 variable {G : Type} [Group G] [Finite G] {L : Subgroup G}
 
-private theorem y54_t_sq (s : Setting3 G L) : s.t ^ 2 = 1 := by
+public theorem y54_t_sq (s : Setting3 G L) : s.t ^ 2 = 1 := by
   simpa [s.t_order] using pow_orderOf_eq_one s.t
-
-omit [Finite G] in
-private theorem y54_gg_eq_one {g : G} (hg2 : g ^ 2 = 1) : g * g = 1 := by
-  rw [← pow_two]; exact hg2
 
 private theorem y54_ft_mul {s : Setting3 G L} {e : Setting3.Ext s} (_hH : F33Hyp s e) {f f' : G}
     (_hf : f ∈ s.fr.F) (hf' : f' ∈ s.fr.F) :
@@ -31,7 +29,7 @@ private theorem y54_ft_mul {s : Setting3 G L} {e : Setting3.Ext s} (_hH : F33Hyp
 private theorem y54_P_sq {s : Setting3 G L} {e : Setting3.Ext s} (hH : F33Hyp s e) :
     ∀ p ∈ f4P s, p ^ 2 = 1 := by
   intro p hp
-  obtain hpF | ⟨f, hf, rfl⟩ := y54_mem_P s hp
+  obtain hpF | ⟨f, hf, rfl⟩ := y54_mem_P' s hp
   · exact y54_F_sq hH p hpF
   · rw [pow_two]
     calc (f * s.t) * (f * s.t) = (f * f) * (s.t * s.t) := y54_ft_mul hH hf hf
@@ -41,7 +39,7 @@ private theorem y5_g_comm_P {s : Setting3 G L} {e : Setting3.Ext s} (hH : F33Hyp
     (hg2 : g ^ 2 = 1) (hact : ActsAs L g s.fr'.σ) (hgT : g ∈ s.T) :
     ∀ p ∈ f4P s, g * p = p * g := by
   intro p hp
-  obtain hpF | ⟨f, hf, rfl⟩ := y54_mem_P s hp
+  obtain hpF | ⟨f, hf, rfl⟩ := y54_mem_P' s hp
   · have h := y5_g_cent_F hH hg2 hact p hpF
     calc g * p = (g * p * g⁻¹) * g := by group
       _ = p * g := by rw [h]
@@ -63,12 +61,12 @@ private theorem y5_gp_sq {s : Setting3 G L} {e : Setting3.Ext s} (hH : F33Hyp s 
     _ = g * ((g * p) * p) := by rw [(hgp p hp).symm]
     _ = (g * g) * (p * p) := by group
     _ = 1 := by
-        rw [y54_gg_eq_one hg2, ← pow_two, y54_P_sq hH p hp, mul_one]
+        rw [SmallF3.HarrisU33.S4B.mul_self_eq_one_of_sq hg2, ← pow_two, y54_P_sq hH p hp, mul_one]
 
 private theorem y54_d_comm_P (c : Ctx5 G L) (hH : F33Hyp c.s c.e) :
     ∀ p ∈ f4P c.s, ⁅c.d, p⁆ ∈ c.s.fr.F := by
   intro p hp
-  obtain hpF | ⟨f, hf, rfl⟩ := y54_mem_P c.s hp
+  obtain hpF | ⟨f, hf, rfl⟩ := y54_mem_P' c.s hp
   · have h := y54_d_cent_F c p hpF
     rw [commutatorElement_def, h]
     simp
@@ -95,7 +93,7 @@ theorem y54_X0_sq (c : Ctx5 G L) (hH : F33Hyp c.s c.e) : ∀ x ∈ f4X0 c.s, x ^
     rcases y54_X0_cases_g c hH hRT x hx with hxP | hxgx
     · exact y54_P_sq hH x hxP
     · have hxeq : x = c.g * (c.g * x) := by
-        rw [← mul_assoc, y54_gg_eq_one hg2, one_mul]
+        rw [← mul_assoc, SmallF3.HarrisU33.S4B.mul_self_eq_one_of_sq hg2, one_mul]
       rw [hxeq, pow_two]
       exact y5_gp_sq hH hg2 hgp hxgx
 
@@ -109,7 +107,7 @@ theorem y54_d_comm_X0 (c : Ctx5 G L) (hH : F33Hyp c.s c.e) :
     rcases y54_X0_cases_g c hH hRT x hx with hxP | hxgx
     · exact y54_d_comm_P c hH x hxP
     · have hxeq : x = c.g * (c.g * x) := by
-        rw [← mul_assoc, y54_gg_eq_one hg2, one_mul]
+        rw [← mul_assoc, SmallF3.HarrisU33.S4B.mul_self_eq_one_of_sq hg2, one_mul]
       have hdg : c.d * c.g = c.g * c.d := by
         have h : c.g * c.d = c.d * c.g := by
           calc c.g * c.d = (c.g * c.d * c.g⁻¹) * c.g := by group

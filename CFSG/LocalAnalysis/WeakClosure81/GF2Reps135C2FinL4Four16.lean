@@ -9,6 +9,7 @@ import CFSG.LocalAnalysis.WeakClosure81.GF2Reps135C2Gen
 public import CFSG.LocalAnalysis.WeakClosure81.GF2Reps135C2Defs
 public import CFSG.LocalAnalysis.WeakClosure81.GF2Reps135C2FinL4Four16Pair
 public import CFSG.LocalAnalysis.WeakClosure81.GF2Reps135C2FinLinearModel
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
 
 public section
 

@@ -3,6 +3,14 @@ module
 public import CFSG.RankThree.PartTwo.KFacts.K71L28Model
 public import CFSG.RankThree.PartTwo.KFacts.K71SU3AutFacts
 import CFSG.RankThree.PartTwo.KFacts.K71Item93b
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.Algebra.Group.Monoid
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.FieldTheory.Finite.GaloisField
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
+import CFSG.Shared.Mathlib.Algebra.Group.End
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup_3
 
 public noncomputable section
 
@@ -76,7 +84,7 @@ theorem exists_conj_of_pow_eq_one_psl28 {ν : MulAut PSL(2, GaloisField 2 3)} {n
   MulEquiv.ofBijective (QuotientGroup.mk' (Subgroup.center _))
     ⟨(injective_iff_map_eq_one _).mpr fun t ht => by
       rw [QuotientGroup.mk'_apply, QuotientGroup.eq_one_iff] at ht
-      have h1 := (Subgroup.ext_iff.mp CFSG.Walter.sl2_center_eq_bot_of_charTwo t).mp ht
+      have h1 := (Subgroup.ext_iff.mp ShultStronglyClosedTI.linearCover_sl_center_eq_bot t).mp ht
       exact Subgroup.mem_bot.mp h1,
     QuotientGroup.mk'_surjective _⟩
 
@@ -97,7 +105,7 @@ theorem eq_one_of_conj_eq_one_psl28 {y : PSL(2, GaloisField 2 3)} (hy : MulAut.c
     congr 1
     calc s' * y = y * s' * y⁻¹ * y := by rw [h1]
       _ = y * s' := by group
-  have hc' := (Subgroup.ext_iff.mp CFSG.Walter.sl2_center_eq_bot_of_charTwo (φ y)).mp hc
+  have hc' := (Subgroup.ext_iff.mp ShultStronglyClosedTI.linearCover_sl_center_eq_bot (φ y)).mp hc
   rw [Subgroup.mem_bot] at hc'
   exact (map_eq_one_iff φ φ.injective).1 hc'
 
@@ -127,12 +135,6 @@ theorem eq_zero_or_eq_one_of_fixed {σ : GaloisField 2 3 ≃+* GaloisField 2 3}
   rcases mul_eq_zero.mp h3 with h | h
   · exact Or.inl h
   · exact Or.inr (sub_eq_zero.mp h)
-
-theorem pow_card_eq_one_of_mem {M : Type*} [Group M] {N : Subgroup M} {ν : M} (hν : ν ∈ N) :
-    ν ^ Nat.card N = 1 := by
-  have h1 := pow_card_eq_one' (G := N) (x := ⟨ν, hν⟩)
-  have h2 := congrArg Subtype.val h1
-  rwa [Subgroup.coe_pow, Subgroup.coe_one] at h2
 
 end Aut
 
@@ -280,7 +282,7 @@ theorem psl28_eq_bot_of_commute_field {σ : GaloisField 2 3 ≃+* GaloisField 2 
   have hyσ : psl2FieldAut _ σ y = y := by
     have h1 := hNc _ hν
     have h2 : MulAut.conj y = MulAut.conj (psl2FieldAut _ σ y) := by
-      rw [← mul_conj_mul_inv, ← h1, mul_inv_cancel_right]
+      rw [← Fischer.mul_conj_mul_inv, ← h1, mul_inv_cancel_right]
     have h3 : MulAut.conj (psl2FieldAut _ σ y * y⁻¹) = 1 := by
       rw [map_mul, map_inv, ← h2, mul_inv_cancel]
     exact (mul_inv_eq_one.mp (eq_one_of_conj_eq_one_psl28 h3))
@@ -316,7 +318,7 @@ theorem eq_bot_of_hyp91_psl28 {A : Subgroup G} {c a : G} {R : Subgroup G}
   have hσf3 : psl2FieldAut (GaloisField 2 3) σ ^ 3 = 1 := by rw [← map_pow, hσ3', map_one]
   have hx3' : MulAut.conj x ^ 3 = 1 := by rw [← map_pow, hx3, map_one]
   have hxσ : Commute (MulAut.conj x) (psl2FieldAut (GaloisField 2 3) σ) := by
-    have h1 := mul_conj_mul_inv (psl2FieldAut (GaloisField 2 3) σ) x
+    have h1 := Fischer.mul_conj_mul_inv (psl2FieldAut (GaloisField 2 3) σ) x
     rw [hσx] at h1
     change MulAut.conj x * psl2FieldAut _ σ = psl2FieldAut _ σ * MulAut.conj x
     calc MulAut.conj x * psl2FieldAut _ σ =
@@ -325,7 +327,7 @@ theorem eq_bot_of_hyp91_psl28 {A : Subgroup G} {c a : G} {R : Subgroup G}
   have hε : MulAut.congr e' (thetaQuotMulAut L (compAction L ⟨e, he⟩)) =
       MulAut.conj (x ^ (i % 3)) * psl2FieldAut (GaloisField 2 3) σ ^ (j % 3) := by
     rw [← inducedAutHom_apply, show (⟨e, he⟩ : Subgroup.normalizer (L : Set G)) = ⟨e, hAL heA⟩
-      from rfl, hij, mulAut_pow_mod_three hx3' i, mulAut_pow_mod_three hσf3 j, map_pow]
+      from rfl, hij, pow_eq_pow_mod_three hx3' i, pow_eq_pow_mod_three hσf3 j, map_pow]
   have hε1 : MulAut.conj (x ^ (i % 3)) * psl2FieldAut (GaloisField 2 3) σ ^ (j % 3) ≠ 1 := by
     intro h1
     apply hec

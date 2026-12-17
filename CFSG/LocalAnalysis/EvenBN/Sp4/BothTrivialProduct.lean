@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.EvenBN.Sp4.BothTrivialCases
 public import CFSG.LocalAnalysis.EvenBN.Sp4.BothTrivialProductAxis
 public import CFSG.LocalAnalysis.EvenBN.Common.ProductClosure
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Center_3
 
 public section
 
@@ -153,21 +155,21 @@ theorem exists_perfect_commuting_factor (h : FCHyp L K n φ t)
       ⁅P, P.map (MulAut.conj t).toMonoidHom⁆ = ⊥ ∧
       ∀ Q : Subgroup G, Q ≤ prodFst ρ → ⁅Q, Q⁆ = Q → Q ≤ P := by
   have hf := closureSetupFacts h hbt i
-  have hrM := sup_le_NC (t := t) i (mem_sup_left (s_mem_CU h i (weylSL2 K)))
+  have hrM := sup_le_NC (t := t) i (Subgroup.mem_sup_left (s_mem_CU h i (weylSL2 K)))
   have hPS := (BothTrivialSlice.S_inf_C h hbt).symm.le.trans inf_le_left
   have hScard := (card_barSub hf.X_le_S hf.S_le).symm
   rw [hf.card_S] at hScard
   exact Common.exists_perfect_commuting_factor_of_prodClosure (m := n) h.setup.card_K
     h.setup.two_le ρ hρ hker hf.NC_normal.1 (fun x hx => X_mul_self h hbt i hx)
     (fun x hx y hy => comm_of_mul_self (fun _ hz => X_mul_self h hbt i hz) hx hy)
-    (mem_normalizer_of_conj_le fun z hz => conj_mem_NC i (t_mem_normalizer_X h i) hz)
+    (mem_normalizer_of_forall fun z hz => conj_mem_NC i (t_mem_normalizer_X h i) hz)
     h.setup.t_mul_t hswap (B := (upperSL2 K).map β.toMonoidHom)
     (by rw [card_map_of_injective β.injective, card_upperSL2, h.setup.card_K])
     hf.S_le_NC hf.X_le_S
     (IsPGroup.of_card (n := 8 * n) (by rw [hScard, hf.card_X]; ring)) hScard
     (fun b hb => by
       obtain ⟨u, hu, rfl⟩ := hb
-      have hsN := sup_le_NC (t := t) i (mem_sup_left (s_mem_CU h i u))
+      have hsN := sup_le_NC (t := t) i (Subgroup.mem_sup_left (s_mem_CU h i u))
       exact ⟨⟨_, hsN⟩, hPS (symm_mem_pull.mpr (sHom_upper_le_antiUnipotent i ⟨u, hu, rfl⟩)),
         hβ u hsN⟩)
     (T_le_normalizer_S h hbt (t_mem_T h)) (X_elem h hbt i.swap) (X_sup_X_swap i) hrM
@@ -176,7 +178,7 @@ theorem exists_perfect_commuting_factor (h : FCHyp L K n φ t)
     le_sup_left
     (fun f hf' => mem_centralizer_iff.mpr fun s hs => BothTrivialHeisenberg.F_comm_S h hbt hf' hs)
     (H_le_normalizer_F h t_mem_H)
-    (fun x hx => (BothTrivialHeisenberg.center_S h hbt).le (mem_center_map_iff.mpr
+    (fun x hx => (BothTrivialHeisenberg.center_S h hbt).le (Quasithin.SteinbergBQ.mem_map_center_subtype.mpr
       ⟨hf.X_le_S hx.1, fun y hy => mem_centralizer_iff.mp hx.2 y hy⟩))
     hf.card_X (by rw [FullCenterTorus.card_F h, h.setup.card_K])
     (card_F_inf_map_conj_sHom_weylSL2 h i)

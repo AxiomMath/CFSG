@@ -5,6 +5,8 @@ public import CFSG.ClassicalInvolution.Q3.TL4E3S3GenDefs
 public import CFSG.ClassicalInvolution.Q3.TL4E3S3ZB
 public import CFSG.ClassicalInvolution.Q3.TL4MF163M12A
 public import CFSG.ClassicalInvolution.Q3.TL4VtxE4All
+import CFSG.Mathlib.GroupTheory.Index
+import CFSG.Shared.LocalAnalysis.ComponentClassification.GeneralizedFitting
 
 public section
 
@@ -15,20 +17,6 @@ open CFSG.ClassicalInvolution.Asc77 CFSG.ClassicalInvolution.Disconnected.AschTi
 open CFSG.Blueprint
 
 namespace E3S3NBG
-
-theorem mul_self_mem_of_index_dvd_six {G : Type} [Group G] [Finite G] {N : Subgroup G} [N.Normal]
-    (h6 : N.index ∣ 6) {g : G} (hg : g ^ 4 = 1) : g * g ∈ N := by
-  set π := QuotientGroup.mk' N with hπ
-  have h1 : orderOf (π g) ∣ 4 := orderOf_dvd_of_pow_eq_one (by rw [← map_pow, hg, map_one])
-  have h2 : orderOf (π g) ∣ 6 := (orderOf_dvd_natCard (π g)).trans h6
-  have h3 : orderOf (π g) ∣ 2 := by
-    have := Nat.dvd_gcd h1 h2
-    norm_num at this
-    exact this
-  have h4 : π (g * g) = 1 := by
-    rw [map_mul, ← pow_two]
-    exact orderOf_dvd_iff_pow_eq_one.mp h3
-  exact (QuotientGroup.eq_one_iff (g * g)).mp h4
 
 variable {Y : Type} [Group Y]
 
@@ -134,14 +122,14 @@ theorem sup_centralizer_of_edgeless_exit {n : ℕ} (hL2 : E3C269L2) (hL3 : E3S3G
       have h1 := TightDatum.center_genFittingFStar_le hm.datum hcb hE2b
       rw [hZb, le_bot_iff] at h1
       exact (Subgroup.map_eq_bot_iff_of_injective _ (genFittingFStar _).subtype_injective).mp h1
-    obtain ⟨hs, -⟩ := isSimpleGroup_of_quasisimple_of_center_eq_bot hq hZF
+    obtain ⟨hs, -⟩ := LocalAnalysis.UniquenessCase.UC22.uc22p22th_simple hq hZF
     have hlt : Nat.card (Y ⧸ Z) < n :=
       lt_of_le_of_lt (Nat.card_le_card_of_surjective _ (QuotientGroup.mk'_surjective _)) hY
     obtain ⟨ι, hι, -, hιz⟩ := MF163.exists_quat_of_member hm
     have hq4 : ∀ q : QuaternionGroup 2, q ^ 4 = 1 := by decide
     have ha2 : (QuaternionGroup.a 2 : QuaternionGroup 2) =
         QuaternionGroup.a 1 * QuaternionGroup.a 1 := by decide
-    have hFn : (genFittingFStar (Y ⧸ Z)).Normal := genFittingFStar_normal _
+    have hFn : (genFittingFStar (Y ⧸ Z)).Normal := Quasithin.G11.SzG11S.B5b.fstar_normal _
     have hsF : π t ∈ genFittingFStar (Y ⧸ Z) → π s ∈ genFittingFStar (Y ⧸ Z) := fun htF => by
       rw [hg₀, map_mul, map_mul, map_inv]
       exact hFn.conj_mem _ htF _
@@ -154,11 +142,11 @@ theorem sup_centralizer_of_edgeless_exit {n : ℕ} (hL2 : E3C269L2) (hL3 : E3S3G
         exact E3C269G.mul_self_mem_of_index_le_two hi _
       · have htF : π t ∈ genFittingFStar (Y ⧸ Z) := by
           rw [← hιz, ha2, map_mul]
-          exact mul_self_mem_of_index_dvd_six hi6 (by rw [← map_pow, hq4, map_one])
+          exact sq_mem_of_index_dvd_six hi6 (by rw [← map_pow, hq4, map_one])
         exact hL3 _ hs p f hp hp2 hl (π t) (π s) htb2 hsb2 htF (hsF htF) htsb hsZ
       · have htF : π t ∈ genFittingFStar (Y ⧸ Z) := by
           rw [← hιz, ha2, map_mul]
-          exact mul_self_mem_of_index_dvd_six hi6 (by rw [← map_pow, hq4, map_one])
+          exact sq_mem_of_index_dvd_six hi6 (by rw [← map_pow, hq4, map_one])
         exact hU3 _ hs p f hp hp2 hl (π t) (π s) htb2 hsb2 htF (hsF htF) htsb hsZ
       · exact absurd (hA _ _ _ _ hm hs hi hm12) h3b
   ·

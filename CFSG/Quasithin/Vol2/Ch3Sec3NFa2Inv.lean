@@ -1,6 +1,8 @@
 module
 
 public import CFSG.Quasithin.Vol2.Ch3Sec3NFa2Basic
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Shared.Mathlib.Algebra.Group.Basic
 
 public section
 
@@ -31,17 +33,6 @@ theorem a2_W3_sq_inverts_N0 :
     ∀ w : W3, w ^ 4 = 1 → w ^ 2 ≠ 1 → ∀ n ∈ W3.N0, w ^ 2 * n * (w ^ 2)⁻¹ * n = 1 := by
   decide +kernel
 
-theorem a2_comm_of_sq_eq_one {A : Type*} [Group A] {α β : A} (hα : α ^ 2 = 1) (hβ : β ^ 2 = 1)
-    (hαβ : (α * β) ^ 2 = 1) : α * β = β * α := by
-  have h1 : α * α = 1 := (pow_two α).symm.trans hα
-  have h2 : β * β = 1 := (pow_two β).symm.trans hβ
-  have h3 : α * β * (α * β) = 1 := (pow_two (α * β)).symm.trans hαβ
-  have ha : α⁻¹ = α := inv_eq_of_mul_eq_one_right h1
-  have hb : β⁻¹ = β := inv_eq_of_mul_eq_one_right h2
-  calc α * β = (α * β)⁻¹ := eq_inv_of_mul_eq_one_left h3
-    _ = β⁻¹ * α⁻¹ := mul_inv_rev α β
-    _ = β * α := by rw [ha, hb]
-
 omit [Finite G] in
 theorem a2_piH_comm_term (φ : OTwoQuot H ≃* S152N.W3) {A B Y : ↥H}
     (h : Lem3313.piH φ A * Lem3313.piH φ B = Lem3313.piH φ B * Lem3313.piH φ A) :
@@ -63,7 +54,7 @@ theorem exists_sq_ne_one_of_iso (hT : IsSylowTwoOf T H) (φ : OTwoQuot H ≃* S1
   have hbaH : b * a ∈ H := H.mul_mem hbH haH
   have hcomm : Lem3313.piH φ (⟨a, haH⟩ : ↥H) * Lem3313.piH φ (⟨b, hbH⟩ : ↥H) =
       Lem3313.piH φ (⟨b, hbH⟩ : ↥H) * Lem3313.piH φ (⟨a, haH⟩ : ↥H) := by
-    refine a2_comm_of_sq_eq_one (hcon (⟨a, haH⟩ : ↥H) ha) (hcon (⟨b, hbH⟩ : ↥H) hb) ?_
+    refine mul_comm_of_sq (hcon (⟨a, haH⟩ : ↥H) ha) (hcon (⟨b, hbH⟩ : ↥H) hb) ?_
     rw [← map_mul]
     exact hcon ((⟨a, haH⟩ : ↥H) * (⟨b, hbH⟩ : ↥H)) (T.mul_mem ha hb)
   have hE := a2_piH_comm_term φ (A := (⟨a, haH⟩ : ↥H)) (B := (⟨b, hbH⟩ : ↥H))

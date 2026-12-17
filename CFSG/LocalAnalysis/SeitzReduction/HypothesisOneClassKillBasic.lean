@@ -2,6 +2,7 @@ module
 
 public import CFSG.LieType.Chevalley.EvenRootCommutatorRows
 public import CFSG.LieType.Chevalley.ParabolicRootFactorData
+import CFSG.Shared.LieType.Chevalley.PositiveRootCollection
 
 public section
 
@@ -251,16 +252,6 @@ theorem one_le_classKillDeg
   simp only [hji, ite_false] at hle
   omega
 
-theorem classKill_parabolicPosRoots_closed {J : Set (Fin τ.rank)} {γ δ : Fin τ.rank → ℤ}
-    (hγ : γ ∈ parabolicPosRoots τ J) (hδ : δ ∈ parabolicPosRoots τ J) {a b : ℕ} (ha : 1 ≤ a)
-    (hb : 1 ≤ b) (hr : IsRoot τ (a • γ + b • δ)) : a • γ + b • δ ∈ parabolicPosRoots τ J := by
-  refine ⟨⟨hr, fun l hl => ?_⟩, hr, ?_⟩
-  · simp [hγ.1.2 l hl, hδ.1.2 l hl]
-  · rw [height_nsmul_add_nsmul]
-    have ha' : (1 : ℤ) ≤ a := by exact_mod_cast ha
-    have hb' : (1 : ℤ) ≤ b := by exact_mod_cast hb
-    nlinarith [hγ.2.2, hδ.2.2]
-
 theorem classKill_add_smul_single_mem
     {J : Set (Fin τ.rank)} {i : Fin τ.rank} (hi : i ∈ J) {δ : Fin τ.rank → ℤ}
     (hδ : δ ∈ parabolicPosRoots τ J \ {Pi.single i 1}) {m : ℤ}
@@ -305,7 +296,7 @@ theorem classKillPerp_closed {J : Set (Fin τ.rank)} {i : Fin τ.rank} :
     ∀ γ ∈ classKillPerp τ J i, ∀ δ ∈ classKillPerp τ J i, ∀ a b : ℕ, 1 ≤ a → 1 ≤ b →
       IsRoot τ (a • γ + b • δ) → a • γ + b • δ ∈ classKillPerp τ J i := by
   rintro γ ⟨hγ, hγp⟩ δ ⟨hδ, hδp⟩ a b ha hb hr
-  refine ⟨classKill_parabolicPosRoots_closed hγ hδ ha hb hr, ?_⟩
+  refine ⟨LieType.Chevalley.add_mem_parabolicPosRoots hγ hδ ha hb hr, ?_⟩
   rw [classKillPair_add, classKillPair_nsmul, classKillPair_nsmul, hγp, hδp]
   ring
 
@@ -313,7 +304,7 @@ theorem classKillAdmissible_top
     {J : Set (Fin τ.rank)} {i : Fin τ.rank} (hi : i ∈ J) :
     ClassKillAdmissible τ J i (parabolicPosRoots τ J \ {Pi.single i 1}) := by
   refine ⟨subset_rfl, fun γ hγ δ hδ a b ha hb hr => ?_, fun δ hδ hr => ?_⟩
-  · refine ⟨classKill_parabolicPosRoots_closed hγ hδ.1 ha hb hr, fun h => ?_⟩
+  · refine ⟨LieType.Chevalley.add_mem_parabolicPosRoots hγ hδ.1 ha hb hr, fun h => ?_⟩
     have hdeg := congrArg (classKillDeg i) (Set.mem_singleton_iff.1 h)
     rw [classKillDeg_add, classKillDeg_nsmul, classKillDeg_nsmul, classKillDeg_single] at hdeg
     have h1 := classKillDeg_nonneg (i := i) hγ.2.1 hγ.2.2
@@ -496,15 +487,6 @@ theorem not_isRoot_add_sub_of_classKillPair {J : Set (Fin τ.rank)} {i : Fin τ.
 
 variable {K : Type} [Field K]
 
-theorem classKill_pinnedX_mem {S : Set (Fin τ.rank → ℤ)} {β : Fin τ.rank → ℤ} (hβ : β ∈ S)
-    (c : K) : pinnedX τ K β c ∈ rootSpan τ K S :=
-  (le_iSup₂_of_le β hβ le_rfl : rootSubgroup τ K β ≤ rootSpan τ K S)
-    (Subgroup.subset_closure ⟨c, rfl⟩)
-
-theorem classKill_rootSpan_mono {S T : Set (Fin τ.rank → ℤ)} (h : S ⊆ T) :
-    rootSpan τ K S ≤ rootSpan τ K T :=
-  iSup₂_le fun β hβ => le_iSup₂_of_le β (h hβ) le_rfl
-
 theorem classKill_pinnedX_mul_self [CharP K 2] (β : Fin τ.rank → ℤ) (c : K) :
     pinnedX τ K β c * pinnedX τ K β c = 1 := by
   rw [← pinnedX_add, CharTwo.add_self_eq_zero, pinnedX_zero]
@@ -514,7 +496,7 @@ theorem classKill_list_prod_mem {S : Set (Fin τ.rank → ℤ)} {ι : Type*} (L 
     (L.map fun f => pinnedX τ K (γ f) (e f)).prod ∈ rootSpan τ K S := by
   refine Subgroup.list_prod_mem _ fun x hx => ?_
   obtain ⟨f, hf, rfl⟩ := List.mem_map.1 hx
-  exact classKill_pinnedX_mem (hL f hf) _
+  exact LieType.Chevalley.pinnedX_mem_rootSpan (hL f hf) _
 
 
 
@@ -608,7 +590,7 @@ theorem classKill_split {S : Set (Fin τ.rank → ℤ)} (hS : ∀ β ∈ S, IsRo
   rw [← hc', hsplit, inv_mul_cancel_left]
   refine Subgroup.list_prod_mem _ fun x hx => ?_
   obtain ⟨j, rfl⟩ := List.mem_ofFn.1 hx
-  exact classKill_pinnedX_mem (hγS j) _
+  exact LieType.Chevalley.pinnedX_mem_rootSpan (hγS j) _
 
 theorem classKill_rootSpan_inf_le_inter {S T : Set (Fin τ.rank → ℤ)}
     (hS : ∀ β ∈ S, IsRoot τ β ∧ 0 < height β)
@@ -629,7 +611,7 @@ theorem classKill_rootSpan_inf_le_inter {S T : Set (Fin τ.rank → ℤ)}
   have hyT : y ∈ rootSpan τ K T := by
     have e : y = x * (y⁻¹ * x)⁻¹ := by group
     rw [e]
-    exact mul_mem hxT (inv_mem (classKill_rootSpan_mono Set.inter_subset_right hd))
+    exact mul_mem hxT (inv_mem (HardMathSupport.Foote.Coordinator.SplitFrame.Heis.rootSpan_mono_of_subset Set.inter_subset_right hd))
   obtain ⟨l, t, ht⟩ :=
     ((finite_setOf_isRoot τ).subset fun β (hβ : β ∈ T) => (hT β hβ).1).fin_embedding
   have htT : ∀ j, t j ∈ T := fun j => ht ▸ Set.mem_range_self j
@@ -699,7 +681,7 @@ theorem classKill_commutator_mem {J : Set (Fin τ.rank)} {i : Fin τ.rank}
     refine commutator_closure_le_of_le_normalizer (G₀ := rootSpan τ K (parabolicPosRoots τ J))
       ?_ ?_ ?_ ?_
     · rw [← rootSpan_eq_closure]
-      exact classKill_rootSpan_mono Set.sdiff_subset
+      exact HardMathSupport.Foote.Coordinator.SplitFrame.Heis.rootSpan_mono_of_subset Set.sdiff_subset
     · exact le_iSup₂_of_le (f := fun γ (_ : γ ∈ parabolicPosRoots τ J) => rootSubgroup τ K γ)
         β hβ le_rfl
     · intro v hv

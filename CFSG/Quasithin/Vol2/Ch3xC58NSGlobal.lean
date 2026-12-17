@@ -5,6 +5,15 @@ public import CFSG.Quasithin.Vol2.Ch3xC58NSA5Mate
 public import CFSG.Quasithin.Background.C58Global
 public import CFSG.Quasithin.Background.C58Blocks
 public import CFSG.Quasithin.Vol2.Ch3xC58NSGamma
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.LocalAnalysis.QuasithinUnique.Defs
+import CFSG.Shared.LocalAnalysis.QuasithinUnique.PushingUp.Blocks
+import CFSG.Shared.Mathlib.GroupTheory.Index
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Alternating_3
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
+import CFSG.Shared.Quasithin.Background.A4Defs
 
 public section
 
@@ -30,7 +39,7 @@ theorem isSylowTwoOf_Y [Finite G] :
   exact isSylowTwoOf_of_le hT hs.le_normalizer_T₁
 
 theorem pCoreOf_le_normalizer [Finite G] : pCoreOf 2 H ≤ normalizer (K₁ : Set G) := by
-  have hUK := blockU_le hs.cfg.short
+  have hUK := s151v_blockU_le_L hs.cfg.short
   have key : ∀ q ∈ pCoreOf 2 H, ∀ k ∈ K₁, q * k * q⁻¹ ∈ K₁ := by
     intro q hq k hk
     have h1 := hs.cfg.QH q hq k⁻¹ (inv_mem hk)
@@ -38,14 +47,14 @@ theorem pCoreOf_le_normalizer [Finite G] : pCoreOf 2 H ≤ normalizer (K₁ : Se
     rw [e]
     exact mul_mem hk (hUK h1)
   intro q hq
-  exact B6.mem_normalizer_of_forall_mem (fun k hk => key q hq k hk)
+  exact r5e_mem_normalizer_of_conj (fun k hk => key q hq k hk)
     (fun k hk => by simpa using key q⁻¹ (inv_mem hq) k hk)
 
 theorem charTwo_γ [Finite G] : CharTwo (K₁ ⊔ (T ⊓ normalizer (K₁ : Set G))) := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   have hTsylH : IsSylowTwoOf T H :=
     ⟨hs.TH, hs.sylow.1, fun h => hs.sylow.2 (h.trans (Subgroup.relIndex_dvd_index_of_le hs.TH))⟩
-  have hQT : pCoreOf 2 H ≤ T := B6.pCoreOf_two_le_of_isSylowTwoOf hTsylH
+  have hQT : pCoreOf 2 H ≤ T := pCoreOf_le_of_isSylowTwoOf hTsylH
   have hle : K₁ ⊔ (T ⊓ normalizer (K₁ : Set G)) ≤ H :=
     sup_le hs.cfg.le_H (inf_le_left.trans hs.TH)
   have hP : pCoreOf 2 H ≤ K₁ ⊔ (T ⊓ normalizer (K₁ : Set G)) :=
@@ -74,13 +83,13 @@ theorem not_inf_le_blockQ [Finite G] : ¬ (T ⊓ normalizer (K₁ : Set G)) ⊓ 
     have hK₀2 : IsPGroup 2 (((T ⊓ normalizer (K₁ : Set G)) ⊓ K₁).subgroupOf K₁) :=
       hSyl.2.1.of_equiv (Subgroup.subgroupOfEquivOfLe inf_le_right).symm
     let Pp : Sylow 2 ↥K₁ := hK₀2.toSylow hSyl.2.2
-    have hcard := card_sylow_alternating_five (Pp.mapSurjective hα)
+    have hcard := SteinbergCB.nat_card_sylow_two_alternating_five (Pp.mapSurjective hα)
     have htriv : ((Pp.mapSurjective hα : Sylow 2 (alternatingGroup (Fin 5))) :
         Subgroup (alternatingGroup (Fin 5))) = ⊥ := by
       rw [Sylow.coe_mapSurjective, eq_bot_iff]
       rintro _ ⟨k, hk, rfl⟩
       rw [Subgroup.mem_bot, ← MonoidHom.mem_ker, hαk]
-      exact (AppC.mem_pCore_iff_mem_blockQ k).mpr (h (Subgroup.mem_subgroupOf.mp hk))
+      exact (ModA5.mem_pCore_iff_mem_blockQ' k).mpr (h (Subgroup.mem_subgroupOf.mp hk))
     rw [htriv, Subgroup.card_bot] at hcard
     norm_num at hcard
 
@@ -123,10 +132,10 @@ theorem minParabolic_γ [Finite G] {M : Subgroup G} (hmin : MinParabolic H T M) 
     intro h
     apply hs.not_inf_le_blockQ
     exact CFSG.LieType.BorelTits.le_pCoreOf_of_le_normalizer 2 inf_le_right
-      (fun k hk => mem_normalizer_inf (h ((le_sup_left : K₁ ≤ P) hk)) (Subgroup.le_normalizer hk))
+      (fun k hk => mem_normalizer_inf_of_mem (h ((le_sup_left : K₁ ≤ P) hk)) (Subgroup.le_normalizer hk))
       (hT₁2.to_le inf_le_left)
   have hKT : oTwoUpper H ⊔ T = H := by
-    rw [sup_comm, ← F6.twoResidual_eq_oTwoUpper]
+    rw [sup_comm, ← H13.twoResidual_eq_oTwoUpper_bridge]
     exact sup_twoResidual_eq hmin.isSylow
   have hPM : ¬ P ≤ M := by
     intro h
@@ -144,13 +153,13 @@ theorem minParabolic_γ [Finite G] {M : Subgroup G} (hmin : MinParabolic H T M) 
     have e : t * s = (t * s * t⁻¹) * t := by group
     rw [e, ← conjSubgroup_conjSubgroup, conjSubgroup_eq_iff_mem_normalizer.mpr hts.2]
   have hK₁K₂ : K₁ ≤ normalizer (K₂ : Set G) :=
-    le_normalizer_of_commute fun a ha b hb => hs.comm_K₂ a ha b hb
+    shift_le_normalizer_of_comm fun a ha b hb => hs.comm_K₂ a ha b hb
   have hPK₂ : P ≤ normalizer (K₂ : Set G) := sup_le hK₁K₂ hT₁K₂
   have hPK₂T : P ⊓ K₂ ≤ T₁ := by
     refine hsylP.le_of_normalizes inf_le_left
-      (fun g hg => mem_normalizer_inf (Subgroup.le_normalizer hg) (hPK₂ hg)) ?_
+      (fun g hg => mem_normalizer_inf_of_mem (Subgroup.le_normalizer hg) (hPK₂ hg)) ?_
     rintro ⟨g, hg⟩
-    obtain ⟨a, ha⟩ := C1.exists_pow_mem_of_mem_sup hT₁2 (inf_le_right :
+    obtain ⟨a, ha⟩ := exists_pow_mem hT₁2 (inf_le_right :
       T₁ ≤ normalizer (K₁ : Set G)) hg.1
     have h1 : g ^ 2 ^ a ∈ blockQ K₁ := hs.inf_K₂_le ⟨ha, pow_mem hg.2 _⟩
     obtain ⟨b, hb⟩ := (C1.blockQ_isPGroup K₁) ⟨g ^ 2 ^ a, h1⟩
@@ -184,7 +193,7 @@ theorem minParabolic_γ [Finite G] {M : Subgroup G} (hmin : MinParabolic H T M) 
       refine oTwoUpper_le_of_pow_mem fun k hk => ?_
       have hkH : k ∈ (Y ⊔ conjSubgroup Y t) ⊔ zpowers t := by
         rw [hΞH]; exact hs.cfg.le_H hk
-      exact C1.exists_pow_mem_of_mem_sup (hT2.to_le (zpowers_le.mpr hs.tT))
+      exact exists_pow_mem (hT2.to_le (zpowers_le.mpr hs.tT))
         (zpowers_le.mpr htΞ) hkH
     have hYK₂ : Y ≤ normalizer (K₂ : Set G) := hYP.le.trans hPK₂
     have hYt : conjSubgroup Y t ≤ Y ⊔ K₂ := by
@@ -194,7 +203,7 @@ theorem minParabolic_γ [Finite G] {M : Subgroup G} (hmin : MinParabolic H T M) 
       exact h1.trans (sup_le le_sup_right (hT₁Y.trans le_sup_left))
     intro k hk
     obtain ⟨y, hy, k₂, hk₂, hyk⟩ :=
-      mem_sup_of_le_normalizer hYK₂ ((sup_le le_sup_left hYt) (hKΞ hk))
+      mem_sup_of_normalizer hYK₂ ((sup_le le_sup_left hYt) (hKΞ hk))
     have hk₂P : k₂ ∈ P := by
       have e : k₂ = y⁻¹ * k := by rw [hyk]; group
       rw [e]
@@ -217,7 +226,7 @@ theorem false_of_embed [Finite G] (hsimple : IsSimpleGroup G)
     False := by
   classical
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have hUK := blockU_le hs.cfg.short
+  have hUK := s151v_blockU_le_L hs.cfg.short
   set U₁ := blockU K₁ with hU₁
   set T₁ := T ⊓ normalizer (K₁ : Set G) with hT₁
   set Y := normalizer (T₁ : Set G) with hY
@@ -243,7 +252,7 @@ theorem false_of_embed [Finite G] (hsimple : IsSimpleGroup G)
   have htN₁ : t ∉ N₁ := by
     intro htN
     have h1 : zpowers t ≤ T₁ :=
-      le_of_isPGroup_of_normal hsylN₁ hN₁T₁ (zpowers_le.mpr htN)
+      E2.le_of_normal_sylow' hsylN₁ hN₁T₁ (zpowers_le.mpr htN)
         (hT2.to_le (zpowers_le.mpr hs.tT))
     exact htT₁ (h1 (mem_zpowers t))
   have hidxY : (N₁.subgroupOf Y).index = 2 := hidxN₁
@@ -320,7 +329,7 @@ theorem false_of_embed [Finite G] (hsimple : IsSimpleGroup G)
       rw [e]
       exact mul_mem (hUV (mul_mem hku (inv_mem hu))) hv
     intro k hk
-    exact B6.mem_normalizer_of_forall_mem (fun v hv => key k hk v hv)
+    exact r5e_mem_normalizer_of_conj (fun v hv => key k hk v hv)
       (fun v hv => by simpa using key k⁻¹ (inv_mem hk) v hv)
   set X := N₁ ⊔ K₁ with hX
   have hXV : X ≤ normalizer (V : Set G) := sup_le hN₁V hKV
@@ -347,8 +356,8 @@ theorem false_of_embed [Finite G] (hsimple : IsSimpleGroup G)
     rw [h] at hz
     exact hz1 hz
   have hNVc : CharTwo (normalizer (V : Set G)) :=
-    CT.charTwo_normalizer_of_inf_center hs.even hTtop hV2 hVZ
-  obtain ⟨S', hS', hT₁S'⟩ := A4.exists_isSylowTwoOf_ge (hT₁N₁.trans hN₁V) hT₁2
+    QuasithinUnique.charTwo_normalizer_of_inf_center hs.even hTtop hV2 hVZ
+  obtain ⟨S', hS', hT₁S'⟩ := Loc442Q.exists_sylowTwo_ge (hT₁N₁.trans hN₁V) hT₁2
   have hS'card : Nat.card S' ≤ Nat.card T := by
     obtain ⟨P, hP'⟩ := hS'.2.1.exists_le_sylow
     have h1 : Nat.card S' ≤ Nat.card P := Subgroup.card_le_of_le hP'
@@ -369,7 +378,7 @@ theorem false_of_embed [Finite G] (hsimple : IsSimpleGroup G)
     have h0 : T₁.relIndex S' ≠ 0 := Subgroup.index_ne_zero_of_finite (H := T₁.subgroupOf S')
     exact (Nat.le_of_dvd (Nat.pos_of_ne_zero h0) h1).trans h2
   have hsylX : IsSylowTwoOf T₁ X := by
-    obtain ⟨S'', hS'', hT₁S''⟩ := A4.exists_isSylowTwoOf_ge hT₁X hT₁2
+    obtain ⟨S'', hS'', hT₁S''⟩ := Loc442Q.exists_sylowTwo_ge hT₁X hT₁2
     by_cases heq : T₁ = S''
     · rw [heq]; exact hS''
     exfalso
@@ -380,9 +389,9 @@ theorem false_of_embed [Finite G] (hsimple : IsSimpleGroup G)
         exact this
     have : Group.IsNilpotent S'' := hS''.2.1.isNilpotent
     have hlt' := Group.normalizerCondition_of_isNilpotent _ hlt
-    obtain ⟨g, hgN, hgT⟩ := IsConcreteLE.exists_of_lt hlt'
+    obtain ⟨g, hgN, hgT⟩ := exists_mem_notMem_of_lt hlt'
     have hgY : (g : G) ∈ Y := by
-      refine B6.mem_normalizer_of_forall_mem (fun a ha => ?_) (fun a ha => ?_)
+      refine r5e_mem_normalizer_of_conj (fun a ha => ?_) (fun a ha => ?_)
       · have := (mem_normalizer_iff.mp hgN ⟨a, hT₁S'' ha⟩).mp (by simpa [mem_subgroupOf] using ha)
         simpa [mem_subgroupOf] using this
       · have := (mem_normalizer_iff.mp (inv_mem hgN) ⟨a, hT₁S'' ha⟩).mp
@@ -392,7 +401,7 @@ theorem false_of_embed [Finite G] (hsimple : IsSimpleGroup G)
     have hgN₁ : (g : G) ∉ N₁ := by
       intro h
       have h1 : zpowers (g : G) ≤ T₁ :=
-        le_of_isPGroup_of_normal hsylN₁ hN₁T₁ (zpowers_le.mpr h)
+        E2.le_of_normal_sylow' hsylN₁ hN₁T₁ (zpowers_le.mpr h)
           (hS''.2.1.to_le (zpowers_le.mpr g.2))
       exact hgT₁ (h1 (mem_zpowers _))
     have hgN₁' : (g : G)⁻¹ ∉ N₁ := fun h => hgN₁ (by simpa using inv_mem h)

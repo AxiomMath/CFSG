@@ -1,6 +1,7 @@
 module
 
 public import CFSG.ClassicalInvolution.Q3.Q3NMAut
+import CFSG.Mathlib.Algebra.Group.End
 
 public section
 
@@ -14,15 +15,11 @@ section Coprime
 variable {Y : Type} [Group Y] [Finite Y]
 
 omit [Finite Y] in
-theorem apply_apply_of_mul_eq_one {σ : MulAut Y} (hσ : σ * σ = 1) (y : Y) : σ (σ y) = y := by
-  simpa using congrArg (fun τ : MulAut Y => τ y) hσ
-
-omit [Finite Y] in
 theorem exists_fixed_mul_of_inv_mul_mem (σ : MulAut Y) (hσ : σ * σ = 1) {P : Subgroup Y}
     (hP : Odd (Nat.card P)) {y : Y} (hy : y⁻¹ * σ y ∈ P) :
     ∃ p ∈ P, σ (y * p) = y * p := by
   set y' : Y := y⁻¹ * σ y with hy'
-  have hσσ := apply_apply_of_mul_eq_one hσ
+  have hσσ := aut_apply_apply hσ
   have hinv : σ y' = y'⁻¹ := by
     rw [hy', map_mul, map_inv, hσσ, mul_inv_rev, inv_inv]
   have hodd : Odd (orderOf y') :=
@@ -58,7 +55,7 @@ theorem quotAut_mul_self (P : Subgroup Y) [P.Normal] (σ : MulAut Y) (hσ : σ *
   ext x
   obtain ⟨y, rfl⟩ := QuotientGroup.mk_surjective x
   show QuotientGroup.mk (σ (σ y)) = QuotientGroup.mk y
-  rw [apply_apply_of_mul_eq_one hσ]
+  rw [aut_apply_apply hσ]
 
 theorem exists_fixed_lift (P : Subgroup Y) [P.Normal] (hP : Odd (Nat.card P)) (σ : MulAut Y)
     (hσ : σ * σ = 1) (hσP : P.map (σ : Y →* Y) = P) {x : Y ⧸ P}

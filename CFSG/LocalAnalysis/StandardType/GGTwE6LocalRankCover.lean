@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LocalAnalysis.StandardType.GGTwE6LocalRankTorus
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.Shared.Mathlib.Algebra.Group.Nat.Defs_2
 
 public section
 
@@ -22,7 +24,7 @@ theorem exists_cover_localRank {n : ℕ} (hn : 1 ≤ n) (h3 : 3 ∣ 2 ^ n + 1) :
     Nat.finite_of_card_ne_zero (by rw [GaloisField.card 2 (2 * n) (by omega)]; positivity)
   have hdvd : 3 ∣ Nat.card (GaloisField 2 (2 * n))ˣ := by
     rw [card_units_galoisField hn]
-    exact h3.trans (add_one_dvd_sq_sub_one _)
+    exact h3.trans (RankThree.PartTwo.Sec13.K135GL12.gl12kE_add_one_dvd _)
   obtain ⟨ζ, hζ⟩ := exists_prime_orderOf_dvd_card' 3 hdvd
   obtain ⟨l, hl⟩ := exists_frobQ_ne hn
   have hm : ζ ^ ((2 : ℤ) ^ n + 1) = 1 := by

@@ -20,7 +20,7 @@ theorem baum_le_normalizer_of_fixedVector {T V L : Subgroup G} (hVe : IsElemAbel
   obtain ⟨u, huV, ⟨l, hl, hlu⟩, hJu, hx⟩ := hfv
   intro x hxB
   by_contra hxN
-  have huΩ := C116Two.mem_omegaOneCenter_of_centralizes hVe hVT huV hJu
+  have huΩ := AGLEmbeddingD2.Tits.S3AmalgamBound.mem_omegaOneCenter_of_centralizes hVe hVT huV hJu
   have hux : u * x = x * u := Subgroup.mem_centralizer_iff.mp hxB.2 u huΩ
   have hxinvN : x⁻¹ ∉ Subgroup.normalizer (L : Set G) := fun hh =>
     hxN (by simpa using (Subgroup.inv_mem_iff _).mp hh)

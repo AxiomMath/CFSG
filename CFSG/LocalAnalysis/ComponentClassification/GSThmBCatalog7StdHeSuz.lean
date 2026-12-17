@@ -6,6 +6,8 @@ public import CFSG.Sporadic.SmallOddCore.Assembly
 public import CFSG.Sporadic.HeldB.AutModel
 public import CFSG.Sporadic.HeldB.InnerClass
 public import CFSG.Sporadic.SuzOddCore.SmallAut
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
+import CFSG.Shared.Sporadic.SuzOddCore.SmallAut
 
 public noncomputable section
 
@@ -42,28 +44,6 @@ theorem pow_dvd_card_inf_centralizer {M : Type*} [Group M] [Finite M] {P R : Sub
   have hQC : Q.map C.subtype ≤ C := map_subtype_le _
   have hdvd' : q ^ n ∣ Nat.card ↥(S ⊓ C) := hQ' ▸ Subgroup.card_dvd_of_le (le_inf hQS hQC)
   rwa [Nat.card_congr (h.centralizerEquiv S θ hC t).toEquiv] at hdvd'
-
-theorem card_inf_centralizer_conj_normalizing {M : Type*} [Group M] {A : Subgroup M} {g : M}
-    (hg : ∀ y ∈ A, g * y * g⁻¹ ∈ A) (hg' : ∀ y ∈ A, g⁻¹ * y * g ∈ A) (v : M) :
-    Nat.card ↥(A ⊓ centralizer ({g * v * g⁻¹} : Set M)) =
-      Nat.card ↥(A ⊓ centralizer ({v} : Set M)) := by
-  refine Nat.card_congr
-    { toFun := fun y => ⟨g⁻¹ * y.1 * g, ?_⟩
-      invFun := fun y => ⟨g * y.1 * g⁻¹, ?_⟩
-      left_inv := fun y => by apply Subtype.ext; show g * (g⁻¹ * y.1 * g) * g⁻¹ = y.1; group
-      right_inv := fun y => by apply Subtype.ext; show g⁻¹ * (g * y.1 * g⁻¹) * g = y.1; group }
-  · obtain ⟨y, hyA, hyv⟩ := y
-    have hyv' := mem_centralizer_singleton_iff.mp hyv
-    refine ⟨hg' y hyA, mem_centralizer_singleton_iff.mpr ?_⟩
-    calc g⁻¹ * y * g * v = g⁻¹ * (y * (g * v * g⁻¹)) * g := by group
-      _ = g⁻¹ * ((g * v * g⁻¹) * y) * g := by rw [hyv']
-      _ = v * (g⁻¹ * y * g) := by group
-  · obtain ⟨y, hyA, hyv⟩ := y
-    have hyv' := mem_centralizer_singleton_iff.mp hyv
-    refine ⟨hg y hyA, mem_centralizer_singleton_iff.mpr ?_⟩
-    calc g * y * g⁻¹ * (g * v * g⁻¹) = g * (y * v) * g⁻¹ := by group
-      _ = g * (v * y) * g⁻¹ := by rw [hyv']
-      _ = (g * v * g⁻¹) * (g * y * g⁻¹) := by group
 
 theorem card_bar_of_lieModel {X : Type} [Group X] {p f Q : ℕ} (hQ : Odd Q) (hpf : p ^ f = Q ^ 2)
     (hK : Blueprint.LieModel X .PSL 2 p f) : Nat.card X = ordL2sq Q := by
@@ -148,23 +128,6 @@ section Suz
 
 open CFSG.Sporadic.SuzOddCore
 
-theorem suzAutModelStd :
-    AutModel suzM suzT where
-  le := suzM_le_suzT
-  conj_mem := fun _ hx _ hp => suzT_conj_mem_suzM hx hp
-  surj := fun α => by
-    obtain ⟨t, ht⟩ := suzConjT_bijective.2 α
-    refine ⟨t, t.2, fun p => ?_⟩
-    rw [← ht, suzConjT_apply]
-  inj := fun x hx hc => by
-    have h1 : suzConjT ⟨x, hx⟩ = suzConjT 1 := by
-      refine MulEquiv.ext fun m => Subtype.ext ?_
-      rw [suzConjT_apply, map_one, MulAut.one_apply]
-      show x * (m : Equiv.Perm (Fin 1782)) * x⁻¹ = m
-      rw [hc m m.2]
-      group
-    exact congrArg Subtype.val (suzConjT_injective h1)
-
 theorem card_suzM_inf_centralizer_of_involution
     {x : Equiv.Perm (Fin 1782)} (hxT : x ∈ suzT)
     (hx2 : orderOf x = 2) : ∃ i < 4,
@@ -190,8 +153,8 @@ theorem suzL2Input :
     exact h1.trans (Subgroup.card_dvd_of_le hKC)
   have : (generalizedFitting H).Normal := CFSG.LocalCores.generalized_fitting_characteristic.2
   let θ : ↥(generalizedFitting H) ≃* suzM := (Classical.choice hs).trans suzEquivM
-  have hM := suzAutModelStd
-  have hidx : Nat.card suzT ≤ 2 * Nat.card suzM := by rw [suzT_card, suzM_card_chain]
+  have hM := HardMathSupport.Dickson.LocalTwoBalance.suz_autModel
+  have hidx : Nat.card suzT ≤ 2 * Nat.card suzM := by rw [suzT_card, CFSG.Sporadic.SuzOddCore.suzM_card]
   have hdvd := pow_dvd_card_inf_centralizer hM hidx _ θ hC b (by norm_num) (by norm_num) h13
   have hx2 : orderOf (hM.embed (generalizedFitting H) θ b) = 2 := by
     rw [orderOf_injective _ (hM.embed_injective _ θ hC) b, hb]

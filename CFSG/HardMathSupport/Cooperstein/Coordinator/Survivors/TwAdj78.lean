@@ -241,12 +241,6 @@ theorem neg_single_ne_neg_single' (h : i ≠ j) :
   have := congrFun h' i
   simp [h] at this
 
-theorem single_ne_single' (h : i ≠ j) :
-    (Pi.single i 1 : Fin TwistTag.E6.tag.rank → ℤ) ≠ Pi.single j 1 := by
-  intro h'
-  have := congrFun h' i
-  simp [h] at this
-
 theorem single_ne_neg_single' (i j : Fin TwistTag.E6.tag.rank) :
     (Pi.single i 1 : Fin TwistTag.E6.tag.rank → ℤ) ≠ -Pi.single j 1 := fun h =>
   neg_single_ne_single' j i h.symm
@@ -270,13 +264,13 @@ theorem Bop_Bop_of_orth (h : OrthPair i j) (w : RootModule TwistTag.E6.tag K) :
 theorem Dop_rootVec_single_of_ne (h : i ≠ j) :
     Dop TwistTag.E6.tag K i (rootVec TwistTag.E6.tag K (Pi.single j 1)) =
       rootVec TwistTag.E6.tag K (Pi.single j 1 + Pi.single i 1) :=
-  Dop_rootVec_of_ne adjHyp_E6 i (isRoot_single _ j) (single_ne_single' h.symm)
+  Dop_rootVec_of_ne adjHyp_E6 i (isRoot_single _ j) (SeitzReduction.twKill_single_ne h.symm)
     (single_ne_neg_single' j i)
 
 theorem Dop_Bop_of_orth (h : OrthPair i j) (w : RootModule TwistTag.E6.tag K) :
     Dop TwistTag.E6.tag K i (Bop TwistTag.E6.tag K j w) = 0 := by
   rw [Bop_apply, map_smul, Dop_rootVec_single_of_ne h.1, add_comm,
-    rootVec_eq_zero h.2.1, smul_zero]
+    Chevalley.rootVec_of_not_isRoot h.2.1, smul_zero]
 
 theorem Dop_rootVec_neg_single_of_ne (h : i ≠ j) :
     Dop TwistTag.E6.tag K j (rootVec TwistTag.E6.tag K (-Pi.single i 1)) =
@@ -294,7 +288,7 @@ theorem xx_neg_left (h : OrthPair i j) :
       rootVec TwistTag.E6.tag K (-Pi.single i 1) =
       hVec TwistTag.E6.tag K i + rootVec TwistTag.E6.tag K (Pi.single i 1) := by
   have h1 : Dop TwistTag.E6.tag K j (rootVec TwistTag.E6.tag K (-Pi.single i 1)) = 0 := by
-    rw [Dop_rootVec_neg_single_of_ne h.1, rootVec_eq_zero h.2.2.1]
+    rw [Dop_rootVec_neg_single_of_ne h.1, Chevalley.rootVec_of_not_isRoot h.2.2.1]
   rw [xOp_one_eq, xOp_one_eq, h1, map_add, map_zero, add_zero, Dop_rootVec_neg_single]
   abel
 
@@ -304,11 +298,11 @@ theorem xx_neg_right (h : OrthPair i j) :
       rootVec TwistTag.E6.tag K (-Pi.single j 1) =
       hVec TwistTag.E6.tag K j + rootVec TwistTag.E6.tag K (Pi.single j 1) := by
   have h1 : Dop TwistTag.E6.tag K i (rootVec TwistTag.E6.tag K (-Pi.single j 1)) = 0 := by
-    rw [Dop_rootVec_neg_single_of_ne h.1.symm, rootVec_eq_zero h.2.2.2.1]
+    rw [Dop_rootVec_neg_single_of_ne h.1.symm, Chevalley.rootVec_of_not_isRoot h.2.2.2.1]
   have h2 : Dop TwistTag.E6.tag K i (hVec TwistTag.E6.tag K j) = 0 := by
     rw [Dop_hVec, h.2.2.2.2.2]; simp
   have h3 : Dop TwistTag.E6.tag K i (rootVec TwistTag.E6.tag K (Pi.single j 1)) = 0 := by
-    rw [Dop_rootVec_single_of_ne h.1, add_comm, rootVec_eq_zero h.2.1]
+    rw [Dop_rootVec_single_of_ne h.1, add_comm, Chevalley.rootVec_of_not_isRoot h.2.1]
   rw [xOp_one_eq j, xOp_one_eq i, Dop_rootVec_neg_single, map_add, map_add, h1, h2, h3]
   abel
 
@@ -520,7 +514,7 @@ theorem weylList_rootVec (l : List (Fin TwistTag.E6.tag.rank)) {β : Fin TwistTa
     obtain ⟨h1, h2⟩ := ih
     refine ⟨IsRoot.reflect j h1, ?_⟩
     simp only [List.map_cons, List.prod_cons, mul_apply_eq_comp, List.foldr_cons]
-    rw [h2, weylElt_one_rootVec' j h1]
+    rw [h2, Min.weylElt_one_rootVec' j h1]
 
 include hf hK hσ in
 theorem orbitSpan_twAdj :
@@ -584,7 +578,7 @@ theorem orbitSpan_twAdj :
     (fun c _ h => Submodule.smul_mem _ c h) hh (fun α => ?_) v
   by_cases hα : IsRoot TwistTag.E6.tag α
   · exact hroot α hα
-  · rw [rootVec_eq_zero hα]; exact zero_mem _
+  · rw [Chevalley.rootVec_of_not_isRoot hα]; exact zero_mem _
 
 abbrev twA1 : Fin TwistTag.E6.foldedTag.rank := ⟨3, by decide⟩
 
@@ -738,7 +732,7 @@ theorem twAdj_xnC_a1 (c : orbitField TwistTag.E6 K σ twA1) :
         (c : K) • rootVec TwistTag.E6.tag K e6Theta := by
   rw [map_mul, mul_apply_eq_comp, twAdj_nC, orbit_twA1_data.2.2]
   simp only [List.map_cons, List.map_nil, List.prod_cons, List.prod_nil, mul_one]
-  rw [weylElt_one_rootVec' _ adjTop_E6.root, adjTop_E6.reflect_node, twAdj_xC_card_one σ twA1
+  rw [Min.weylElt_one_rootVec' _ adjTop_E6.root, adjTop_E6.reflect_node, twAdj_xC_card_one σ twA1
     orbit_twA1_data.2.1, xkOp]
   simp only [pow_zero, Equiv.Perm.coe_one, id_eq, RingHom.coe_one]
   rw [orbit_twA1_data.1]

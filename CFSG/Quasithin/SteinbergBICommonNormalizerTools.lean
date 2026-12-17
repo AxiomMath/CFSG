@@ -43,19 +43,4 @@ theorem map_eq_iff_forall {H : Subgroup G} {α : MulAut G} :
       refine ⟨α.symm x, (h _).1 ?_, by simp⟩
       simpa using hx
 
-theorem card_comap_of_surjective [Finite G] {G' : Type*} [Group G'] {f : G →* G'}
-    (hf : Function.Surjective f) (L : Subgroup G') :
-    Nat.card (L.comap f) = Nat.card f.ker * Nat.card L := by
-  have : Finite G' := Finite.of_surjective f hf
-  have h1 := (L.comap f).card_mul_index
-  rw [Subgroup.index_comap_of_surjective L hf] at h1
-  have h2 := L.card_mul_index
-  have h3 : Nat.card G = Nat.card G' * Nat.card f.ker := by
-    rw [f.ker.card_eq_card_quotient_mul_card_subgroup,
-      Nat.card_congr (QuotientGroup.quotientKerEquivOfSurjective f hf).toEquiv]
-  have hidx : 0 < L.index := Nat.pos_of_ne_zero Subgroup.index_ne_zero_of_finite
-  refine Nat.eq_of_mul_eq_mul_right hidx ?_
-  rw [h1, h3, ← h2]
-  ring
-
 end CFSG.Quasithin.SteinbergBI

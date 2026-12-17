@@ -107,7 +107,7 @@ variable {G : Type} [Group G] [Finite G]
 theorem pCoreOf_M_le_of_T_le {D : Data G} {H : Subgroup G} (hTH : D.T ≤ H)
     (hHM : H ≤ D.M) :
     CFSG.Open.pCoreOf 2 D.M ≤ CFSG.Open.pCoreOf 2 H := by
-  have hO2T : CFSG.Open.pCoreOf 2 D.M ≤ D.T := uc22p22e_pCoreOf_le_T D
+  have hO2T : CFSG.Open.pCoreOf 2 D.M ≤ D.T := UC22.uc22p22c_pCoreOf_le_T D
   have hleH : CFSG.Open.pCoreOf 2 D.M ≤ H := hO2T.trans hTH
   refine CFSG.LieType.BorelTits.le_pCoreOf 2 hleH ?_ ?_
   · exact (Subgroup.normal_subgroupOf_iff_le_normalizer hleH).mpr
@@ -120,12 +120,12 @@ theorem comm_conj_of_not_mem_normalizer {D : Data G} {L : Subgroup G} (hL : L �
     ⁅X, X.map (MulAut.conj t).toMonoidHom⁆ ≤ CFSG.Open.pCoreOf 2 D.M := by
   have htM : t ∈ D.M := D.sylowM.le ht
   have hMt : D.M.map (MulAut.conj t).toMonoidHom = D.M :=
-    UC6S846.mem_normalizer_iff_map_conj.mp (Subgroup.le_normalizer htM)
+    sz32b_mem_normalizer_iff_map.mp (Subgroup.le_normalizer htM)
   have hLt : L.map (MulAut.conj t).toMonoidHom ∈ calC D.M :=
     UC6S846.calC_map D.M (MulAut.conj t) hMt hL
   have hne : L ≠ L.map (MulAut.conj t).toMonoidHom := by
     intro h
-    exact hnt (UC6S846.mem_normalizer_iff_map_conj.mpr h.symm)
+    exact hnt (sz32b_mem_normalizer_iff_map.mpr h.symm)
   rw [Subgroup.commutator_le]
   intro x hx y hy
   obtain ⟨z, hz, rfl⟩ := Subgroup.mem_map.mp hy

@@ -3,6 +3,9 @@ module
 public import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.ONanOneLieNonUnitaryLin
 public import CFSG.ThirdParty.QiuzhenCFSG.Glauberman.Theorem5_1
 public import CFSG.HardMathSupport.RichardWeiss.RecognitionPresentation.StrongThree.Gls3Plus
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Mathlib.GroupTheory.Sylow
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
 
 public section
 
@@ -23,19 +26,19 @@ variable {F : Type} [Field F]
 theorem borel_eq_sup (_hF : ringChar F ≠ 2) : borel F = unipotent F ⊔ (diagPSL (F := F)).range := by
   apply le_antisymm
   · rintro g ⟨A, hA, rfl⟩
-    have hdet := det_entries A
+    have hdet := det_two A
     have h10 : (A : Matrix (Fin 2) (Fin 2) F) 1 0 = 0 := hA
     rw [h10, mul_zero, sub_zero] at hdet
     have h0 : (A : Matrix (Fin 2) (Fin 2) F) 0 0 ≠ 0 := left_ne_zero_of_mul_eq_one hdet
     let a : Fˣ := Units.mk0 _ h0
     have hA' : A = unip ((A : Matrix (Fin 2) (Fin 2) F) 0 1 * (A : Matrix (Fin 2) (Fin 2) F) 0 0) *
         diag a := by
-      apply SL_ext
-      · simp [mul_apply_SL, a]
-      · simp [mul_apply_SL, a]
+      apply SL_ext_entries
+      · simp [sl_mul_apply, a]
+      · simp [sl_mul_apply, a]
         field_simp
-      · simp [mul_apply_SL, h10, a]
-      · simp [mul_apply_SL, a]
+      · simp [sl_mul_apply, h10, a]
+      · simp [sl_mul_apply, a]
         exact eq_inv_of_mul_eq_one_right hdet
     rw [hA', map_mul]
     exact Subgroup.mul_mem_sup (mk_unip_mem_unipotent _) ⟨a, rfl⟩
@@ -48,21 +51,6 @@ theorem borel_eq_sup (_hF : ringChar F ≠ 2) : borel F = unipotent F ⊔ (diagP
 end Model
 
 section Normalizer
-
-theorem normalizer_map_conj {G : Type*} [Group G] (g : G) (S : Subgroup G) :
-    Subgroup.normalizer ((S.map (MulAut.conj g).toMonoidHom : Subgroup G) : Set G) =
-      (Subgroup.normalizer (S : Set G)).map (MulAut.conj g).toMonoidHom := by
-  ext x
-  rw [Subgroup.mem_map_equiv, Subgroup.mem_normalizer_iff, Subgroup.mem_normalizer_iff]
-  constructor
-  · intro h y
-    have := h (g * y * g⁻¹)
-    simp only [Subgroup.mem_map_equiv, MulAut.conj_symm_apply] at this
-    simpa [mul_assoc] using this
-  · intro h y
-    simp only [Subgroup.mem_map_equiv, MulAut.conj_symm_apply, mul_assoc]
-    have := h (g⁻¹ * y * g)
-    simpa [mul_assoc] using this
 
 theorem psl2GF_normalizer_eq_sup_cyclic {p n : ℕ} [Fact p.Prime] (hp2 : p ≠ 2) (hn : 1 ≤ n)
     (T : Sylow p (PSL2GF p n)) :
@@ -83,26 +71,12 @@ theorem psl2GF_normalizer_eq_sup_cyclic {p n : ℕ} [Fact p.Prime] (hp2 : p ≠ 
     exact isCyclic_of_surjective
       (((MulAut.conj g).toMonoidHom.subgroupMap (diagPSL (F := GaloisField p n)).range))
       (MonoidHom.subgroupMap_surjective _ _)
-  · rw [hT, normalizer_map_conj, normalizer_unipotent_eq_borel hF, borel_eq_sup hF,
+  · rw [hT, AGLEmbeddingD2.normalizer_map_conj, normalizer_unipotent_eq_borel hF, borel_eq_sup hF,
       Subgroup.map_sup]
 
 end Normalizer
 
 section Transport
-
-theorem normalizer_map_equiv {A B : Type*} [Group A] [Group B] (f : A ≃* B) (S : Subgroup A) :
-    Subgroup.normalizer ((S.map f.toMonoidHom : Subgroup B) : Set B) =
-      (Subgroup.normalizer (S : Set A)).map f.toMonoidHom := by
-  ext x
-  rw [Subgroup.mem_map_equiv, Subgroup.mem_normalizer_iff, Subgroup.mem_normalizer_iff]
-  constructor
-  · intro h a
-    have := h (f a)
-    simp only [Subgroup.mem_map_equiv, MulEquiv.symm_apply_apply, map_mul, map_inv] at this
-    exact this
-  · intro h b
-    simp only [Subgroup.mem_map_equiv, map_mul, map_inv]
-    exact h _
 
 theorem normalizer_eq_sup_cyclic_of_equiv {K : Type} [Group K] [Finite K] {p n : ℕ} [Fact p.Prime]
     (hp2 : p ≠ 2) (hn : 1 ≤ n) (e : K ≃* PSL2GF p n) (T : Sylow p K) :
@@ -127,25 +101,6 @@ end Transport
 section Row
 
 variable {X : Type} [Group X] [Finite X]
-
-theorem sylow_le_of_index {K : Subgroup X} [K.Normal] (P : Sylow 3 X) (hidx : ¬ 3 ∣ K.index) :
-    (P : Subgroup X) ≤ K := by
-  have hp : IsPGroup 3 ((P : Subgroup X).map (QuotientGroup.mk' K)) :=
-    P.isPGroup.map (QuotientGroup.mk' K)
-  obtain ⟨k, hk⟩ := (IsPGroup.iff_card).1 hp
-  have hdvd : Nat.card ((P : Subgroup X).map (QuotientGroup.mk' K)) ∣ K.index :=
-    Subgroup.card_subgroup_dvd_card _
-  rw [hk] at hdvd
-  have hk0 : k = 0 := by
-    by_contra h
-    exact hidx ((dvd_pow_self 3 h).trans hdvd)
-  rw [hk0, pow_zero] at hk
-  have hbot := Subgroup.card_eq_one.1 hk
-  intro x hx
-  have : QuotientGroup.mk' K x ∈ ((P : Subgroup X).map (QuotientGroup.mk' K)) :=
-    Subgroup.mem_map_of_mem _ hx
-  rw [hbot, Subgroup.mem_bot] at this
-  exact (QuotientGroup.eq_one_iff x).1 this
 
 omit [Finite X] in
 theorem isElemAbelian_of_subgroupOf {p : ℕ} {K S : Subgroup X} (hS : S ≤ K)

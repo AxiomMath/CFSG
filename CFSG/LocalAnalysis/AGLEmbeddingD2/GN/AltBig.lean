@@ -53,7 +53,7 @@ theorem exists_naturalOn_of_gf2EightFive (hGF : GF2EightFive) (hX : GNSetting X 
     rintro _ ⟨q, hq, rfl⟩ _ ⟨l, hl, rfl⟩
     have := (Subgroup.mem_normalizer_iff.mp (hAN hq) l).mp hl
     exact ⟨_, this, by simp⟩
-  have hA1N : A1 ≤ Subgroup.normalizer (L1 : Set _) := le_normalizer_of_conj hA1n
+  have hA1N : A1 ≤ Subgroup.normalizer (L1 : Set _) := LocalAnalysis.EvenBN.G2.le_normalizer_of_conj_mem hA1n
   have hHN : H ≤ Subgroup.normalizer (L1 : Set _) := sup_le Subgroup.le_normalizer hA1N
   have hLn : ∀ h ∈ H, ∀ l ∈ L1, h * l * h⁻¹ ∈ L1 :=
     fun h hh l hl => (Subgroup.mem_normalizer_iff.mp (hHN hh) l).mp hl

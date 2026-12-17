@@ -2,6 +2,7 @@ module
 
 public import CFSG.HardMathSupport.Solomon.Coordinator.ChevQ.Seitz2313Even
 public import CFSG.HardMathSupport.Solomon.Coordinator.ChevQ.D44
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -31,26 +32,6 @@ theorem isTwistedE6FourIndex_evenScope {d : TauCeti.LieTypeIndex} (h : IsTwisted
     Seitz2313Cover.EvenScope d := by
   cases d <;> simp_all [IsTwistedE6FourIndex, IsTwoPow, Seitz2313Cover.EvenScope]
 
-theorem isQuasisimple_of_open_aux {Q : Type*} [Group Q] (h : CFSG.Open.IsQuasisimple Q) :
-    CFSG.IsQuasisimple Q := by
-  obtain ⟨h1, h2⟩ := h
-  refine ⟨⟨h1⟩, h2, ?_⟩
-  by_contra hc
-  push Not at hc
-  have hZ : commutator Q ≤ Subgroup.center Q := by
-    rw [commutator_def, Subgroup.commutator_le]
-    intro x _ y _
-    rw [← QuotientGroup.eq_one_iff]
-    change QuotientGroup.mk' (Subgroup.center Q) ⁅x, y⁆ = 1
-    rw [map_commutatorElement, commutatorElement_eq_one_iff_mul_comm]
-    exact hc _ _
-  rw [h1] at hZ
-  have hall : ∀ q : Q ⧸ Subgroup.center Q, q = 1 := fun q => by
-    obtain ⟨x, rfl⟩ := QuotientGroup.mk_surjective q
-    exact (QuotientGroup.eq_one_iff x).mpr (hZ (Subgroup.mem_top x))
-  obtain ⟨a, b, hab⟩ := exists_pair_ne (Q ⧸ Subgroup.center Q)
-  exact hab ((hall a).trans (hall b).symm)
-
 theorem twE64_center (hGA : GriessAllModelsStatement) {Y : Type} [Group Y] [Finite Y]
     (hq : CFSG.Open.IsQuasisimple Y) (hQ : IsLieQuot Y IsTwistedE6FourIndex) :
     Subgroup.center Y = ⊥ := by
@@ -63,7 +44,7 @@ theorem twE64_center (hGA : GriessAllModelsStatement) {Y : Type} [Group Y] [Fini
       ⟨⟨q.prime_p, q.exponent_pos, rfl⟩, Or.inr ⟨rfl, ⟨.twistedE6 q, hv⟩, ⟨rfl, rfl⟩,
         ⟨MulEquiv.refl _⟩⟩⟩
     rw [hq2, hqe] at hm
-    have h := center_dvd_table hGA (isQuasisimple_of_open_aux hq) e hm
+    have h := center_dvd_table hGA (Quasithin.B1Red.isQuasisimple_of_open hq) e hm
     have h1 : (genericOrders .twistedE6 0 2 2).1 * (genericOrders .twistedE6 0 2 2).2 *
         ((exceptionalOrders .twistedE6 0 2 2).1 * (exceptionalOrders .twistedE6 0 2 2).2) = 1 := by
       decide
@@ -71,22 +52,6 @@ theorem twE64_center (hGA : GriessAllModelsStatement) {Y : Type} [Group Y] [Fini
     exact Subgroup.eq_bot_of_card_eq _ (Nat.dvd_one.1 h)
   | _ => exact absurd hd (by simp [IsTwistedE6FourIndex])
 
-
-theorem exists_sub_card_pow {G : Type*} [Group G] [Finite G] {p m k : ℕ} (hp : p.Prime)
-    {A : Subgroup G} (hA : Nat.card A = p ^ m) (hk : k ≤ m) :
-    ∃ E : Subgroup G, E ≤ A ∧ Nat.card E = p ^ k := by
-  have : Fact p.Prime := ⟨hp⟩
-  obtain ⟨D, hD⟩ := Sylow.exists_subgroup_card_pow_prime p
-    (show p ^ k ∣ Nat.card A by rw [hA]; exact pow_dvd_pow p hk)
-  refine ⟨D.map A.subtype, Subgroup.map_subtype_le D, ?_⟩
-  rw [Subgroup.card_map_of_injective A.subtype_injective]
-  exact hD
-
-theorem pRank_bot_eq_zero' {G : Type*} [Group G] [Finite G] {p : ℕ} (hp : p.Prime) :
-    CFSG.Open.pRank p (⊥ : Subgroup G) = 0 :=
-  i271_pRank_eq hp (E := ⊥) ⟨inferInstance, fun y hy => by
-    rw [Subgroup.mem_bot] at hy
-    rw [hy, one_pow]⟩ (by rw [Subgroup.card_bot, pow_zero])
 
 theorem closure_plane_eq_top_of_hyperGamma {S : Type*} [Group S] {p : ℕ} (hp : p.Prime)
     {E : Subgroup (MulAut S)} (hcard : Nat.card E = p ^ 2) (h : seitzHyperGamma p E = ⊤) :
@@ -116,7 +81,7 @@ theorem chevQTwistedE6Four_of_inputs (hGA : GriessAllModelsStatement) (hOut : Tw
   have hperf : commutator ↥K = ⊤ := hq.1
   have hZ : Subgroup.center ↥K = ⊥ := twE64_center hGA hq hLie
   have hZ1 : CFSG.Open.pRank 3 (Subgroup.center ↥K) ≤ 1 := by
-    rw [hZ, pRank_bot_eq_zero' Nat.prime_three]
+    rw [hZ, AGLEmbedding.pRank_bot_eq_zero Nat.prime_three]
     exact Nat.zero_le _
   obtain ⟨d, hd, ⟨e⟩⟩ := hLie
   have hs : Seitz2313Cover.EvenScope d.1 := isTwistedE6FourIndex_evenScope hd

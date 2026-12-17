@@ -7,6 +7,9 @@ public import CFSG.CGT.PushingUpLit.Transport
 public import CFSG.Fischer.Classification.Recognition.PSU6
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.Ambient
 public import CFSG.LocalAnalysis.RankTwoShapes.UnitaryFour.Bridge
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Mathlib.Algebra.Group.Int.Units
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement_11
 
 public section
 
@@ -32,12 +35,6 @@ set_option maxRecDepth 100000 in
 theorem a4_irreducible : ∀ v w : alternatingGroup (Fin 4), v * v = 1 → v ≠ 1 → w * w = 1 → w ≠ 1 →
     w = v ∨ w = a4c3 * v * a4c3⁻¹ ∨ w = a4c3 * a4c3 * v * a4c3⁻¹ * a4c3⁻¹ := by
   decide
-
-theorem a4_gen_odd : ∀ g : alternatingGroup (Fin 4),
-    ∃ a b : alternatingGroup (Fin 4), a ^ 3 = 1 ∧ b ^ 3 = 1 ∧ g = a * b := by
-  decide
-
-theorem a4_pow_two_or_three : ∀ g : alternatingGroup (Fin 4), g ^ 2 = 1 ∨ g ^ 3 = 1 := by decide
 
 end A4Model
 
@@ -135,7 +132,7 @@ theorem mem_V_of_two_pow (e : Z ≃* alternatingGroup (Fin 4)) {y : G} (hy : y �
   set zy : Z := ⟨y, hy⟩
   have hzk : zy ^ (2 ^ k) = 1 := Subtype.ext (by simpa [zy] using hk)
   have hek : (e zy) ^ (2 ^ k) = 1 := by rw [← map_pow, hzk, map_one]
-  rcases a4_pow_two_or_three (e zy) with h2 | h3
+  rcases alt4_pow (e zy) with h2 | h3
   · have : e zy * e zy = 1 := by rw [← pow_two]; exact h2
     have h4 : zy * zy = 1 := e.injective (by simpa using this)
     simpa [zy] using congrArg Subtype.val h4
@@ -171,15 +168,6 @@ theorem oTwoUpper_eq_of_a4 (e : Z ≃* alternatingGroup (Fin 4)) : oTwoUpper Z =
     (mem_oTwoUpper_of_odd (e.symm b).2 (hodd b hb))
 
 end Transport
-
-theorem eq_one_of_pow_three_of_pow_two {G : Type*} [Group G] {y : G} (h3 : y ^ 3 = 1) {k : ℕ}
-    (h2 : y ^ (2 ^ k) = 1) : y = 1 := by
-  have hd1 : orderOf y ∣ 3 := orderOf_dvd_of_pow_eq_one h3
-  have hd2 : orderOf y ∣ 2 ^ k := orderOf_dvd_of_pow_eq_one h2
-  have hc : Nat.Coprime 3 (2 ^ k) := Nat.Coprime.pow_right k (by norm_num)
-  have h6 := Nat.dvd_gcd hd1 hd2
-  rw [hc.gcd_eq_one] at h6
-  exact orderOf_eq_one_iff.mp (Nat.dvd_one.mp h6)
 
 
 theorem noA4 {G : Type} [Group G] [Finite G] {X₁ L R Q Z : Subgroup G}

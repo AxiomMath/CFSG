@@ -49,7 +49,7 @@ instance (x : P6) : Decidable (x ∈ W4) := decidable_of_iff _ mem_W4.symm
 theorem nrm_permAct_nrm (σ : Perm (Fin 6)) (y : P6) :
     nrm (G6.permAct 6 σ (nrm y)) = nrm (G6.permAct 6 σ y) := by
   rcases nrm_eq_or y with h | h <;> rw [h]
-  rw [map_mul, permAct_allOnes, nrm_mul_allOnes]
+  rw [map_mul, U3.GC137.permAct_allOnes_eq, nrm_mul_allOnes]
 
 @[expose] def act4f (σ : Perm (Fin 6)) (x : P6) : P6 := nrm (G6.permAct 6 σ x)
 
@@ -315,3 +315,15 @@ theorem exists_perm_of_normalizes_W4 (ρ : MulAut ↥W4)
   rw [hq 1 (by decide), hq 2 (by decide), hq 3 (by decide), hq 4 (by decide)]
 
 end CFSG.Quasithin.H13.A6
+
+end
+
+namespace CFSG.Quasithin.H13.A6.A6Fin
+open Equiv
+
+public theorem act4f_one_eq (σ : Perm (Fin 6)) : act4f σ 1 = 1 := by
+  unfold act4f
+  rw [map_one]
+  exact nrm_of_five 1 (by decide)
+
+end CFSG.Quasithin.H13.A6.A6Fin

@@ -5,6 +5,7 @@ public import CFSG.LocalAnalysis.ComponentClassification.Sol76R12Local
 public import CFSG.LocalAnalysis.ComponentClassification.Sol76Setting
 public import CFSG.LocalAnalysis.ComponentClassification.Sol76Thm13Aux
 public import CFSG.LocalAnalysis.RankTwoShapes.UnitaryFour.Bridge
+import CFSG.Shared.LocalAnalysis.SectionRank.SQT_2
 
 public section
 

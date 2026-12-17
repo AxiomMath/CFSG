@@ -2,6 +2,8 @@ module
 
 public import CFSG.CharacterTheory.Wreathed.BrauerWongInvolutions
 public import CFSG.CharacterTheory.Wreathed.BrauerWongOmega
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Mathlib.Algebra.Group.Conj
 
 public noncomputable section
 
@@ -41,10 +43,6 @@ theorem base_conj_x2_cases (n : ℕ) (w : Wreath (2 ^ n)) :
   exact h
 
 end Model
-
-theorem inv_conj_pow (s w : G) (k : ℕ) : (s⁻¹ * w * s) ^ k = s⁻¹ * w ^ k * s := by
-  have h := conj_pow (a := s⁻¹) (b := w) (i := k)
-  rwa [inv_inv] at h
 
 variable {n : ℕ} (S : Sylow 2 G) (e : S ≃* Wreath (2 ^ n))
 
@@ -172,7 +170,7 @@ theorem sq_mem_modelCenter_of_not_mem (hn : 1 ≤ n) {w : G} (hw : w ∈ (S : Su
   change element _ c d f ∉ baseSubgroup _ at hwB
   change element _ c d f ^ 2 ∈ _
   rw [element_mem_base] at hwB
-  rw [(swap_exponent_cases f).resolve_left hwB]
+  rw [(zmod2_cases f).resolve_left hwB]
   exact element_swap_sq_mem_Z n hn c d
 
 theorem classInvariant_sylow_conj (hn : 2 ≤ n) {w s : G} (hw : w ∈ (S : Subgroup G))
@@ -347,7 +345,7 @@ theorem exists_isConj_mem_modelBase (hn : 2 ≤ n)
     obtain ⟨⟨c, d, f⟩, rfl⟩ := (coordinateEquiv (2 ^ n)).symm.surjective w
     change wreathModelHom S e (element _ c d f) = _ at hw
     rw [← hw, mem_modelBase_iff, element_mem_base] at hyB
-    have hf : f = 1 := (swap_exponent_cases f).resolve_left hyB
+    have hf : f = 1 := (zmod2_cases f).resolve_left hyB
     subst hf
     rw [← hw, orderOf_injective _ (wreathModelHom_injective S e)] at hyord
     obtain ⟨k', rfl⟩ : ∃ k', n = k' + 1 := ⟨n - 1, by omega⟩

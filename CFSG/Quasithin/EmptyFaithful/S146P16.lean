@@ -5,6 +5,11 @@ public import CFSG.LieType.BorelTits.Kempf
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.A5.Kc3J4D4Data
 public import CFSG.Quasithin.Background.F7Basic
 public import CFSG.Quasithin.EmptyFaithful.S146P7
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
+import CFSG.Shared.Mathlib.Tactic.Group_3
 
 public section
 
@@ -16,28 +21,6 @@ open scoped commutatorElement
 section ThreeNormalizes
 
 variable {Γ : Type*} [Group Γ]
-
-theorem le_normalizer_of_commute_P16 {A B : Subgroup Γ} (h : ∀ a ∈ A, ∀ b ∈ B, a * b = b * a) :
-    A ≤ Subgroup.normalizer (B : Set Γ) := by
-  intro g hg
-  rw [Subgroup.mem_normalizer_iff]
-  intro y
-  constructor
-  · intro hy
-    have h0 := h g hg y hy
-    have : g * y * g⁻¹ = y := by
-      calc g * y * g⁻¹ = (y * g) * g⁻¹ := by rw [h0]
-        _ = y := by group
-    rw [this]
-    exact hy
-  · intro hy
-    have h1 := h g⁻¹ (A.inv_mem hg) _ hy
-    have : y = g * y * g⁻¹ := by
-      calc y = (g⁻¹ * (g * y * g⁻¹)) * g := by group
-        _ = ((g * y * g⁻¹) * g⁻¹) * g := by rw [h1]
-        _ = g * y * g⁻¹ := by group
-    rw [this]
-    exact hy
 
 theorem mem_axis_of_inv_P16 {a₁ a₂ s₁ w : Γ} (ha₁ : a₁ ^ 3 = 1) (ha₂ : a₂ ^ 3 = 1)
     (hcomm : Commute a₁ a₂)
@@ -52,7 +35,7 @@ theorem mem_axis_of_inv_P16 {a₁ a₂ s₁ w : Γ} (ha₁ : a₁ ^ 3 = 1) (ha�
     obtain ⟨n, rfl⟩ := Subgroup.mem_zpowers_iff.mp hv
     exact (hcomm.zpow_zpow m n).eq
   have hmul := Subgroup.coe_mul_of_left_le_normalizer_right (Subgroup.zpowers a₁)
-    (Subgroup.zpowers a₂) (le_normalizer_of_commute_P16 hcom)
+    (Subgroup.zpowers a₂) (shift_le_normalizer_of_comm hcom)
   have hw' : w ∈ ((Subgroup.zpowers a₁ ⊔ Subgroup.zpowers a₂ : Subgroup Γ) : Set Γ) := hw
   rw [hmul] at hw'
   obtain ⟨u, hu, v, hv, rfl⟩ := Set.mem_mul.mp hw'
@@ -114,33 +97,10 @@ theorem mem_axis_of_inv_P16 {a₁ a₂ s₁ w : Γ} (ha₁ : a₁ ^ 3 = 1) (ha�
     rw [hv1, mul_one]
     exact hu
 
-theorem zpow_eq_emod_P16 {g : Γ} (hg : g ^ 3 = 1) (n : ℤ) : g ^ n = g ^ (n % 3) := by
-  have h3 : g ^ (3 : ℤ) = 1 := by simpa using hg
-  conv_lhs => rw [← Int.emod_add_mul_ediv n 3]
-  rw [zpow_add, zpow_mul, h3, one_zpow, mul_one]
-
-theorem mem_zpowers_of_ne_one_P16 {a g : Γ} (ha : a ^ 3 = 1) (hg : g ∈ Subgroup.zpowers a)
-    (hg1 : g ≠ 1) : a ∈ Subgroup.zpowers g := by
-  obtain ⟨m, rfl⟩ := Subgroup.mem_zpowers_iff.mp hg
-  rw [zpow_eq_emod_P16 ha m] at hg1 ⊢
-  have hm : m % 3 = 0 ∨ m % 3 = 1 ∨ m % 3 = 2 := by omega
-  rcases hm with h0 | h1 | h2
-  · rw [h0] at hg1
-    exact absurd (by simp) hg1
-  · rw [h1]
-    simp [Subgroup.mem_zpowers]
-  · rw [h2]
-    refine ⟨2, ?_⟩
-    show (a ^ (2 : ℤ)) ^ (2 : ℤ) = a
-    have h3 : a ^ (3 : ℤ) = 1 := by simpa using ha
-    calc (a ^ (2 : ℤ)) ^ (2 : ℤ) = a ^ (4 : ℤ) := by rw [← zpow_mul]; norm_num
-      _ = a ^ (3 : ℤ) * a := by rw [show (4 : ℤ) = 3 + 1 by norm_num, zpow_add, zpow_one]
-      _ = a := by rw [h3, one_mul]
-
 theorem conj_eq_of_mem_zpowers_P16 {a x : Γ} (ha : a ^ 3 = 1) (ha1 : a ≠ 1) (hx3 : x ^ 3 = 1)
     (h : x * a * x⁻¹ ∈ Subgroup.zpowers a) : x * a * x⁻¹ = a := by
   obtain ⟨m, hm⟩ := Subgroup.mem_zpowers_iff.mp h
-  rw [zpow_eq_emod_P16 ha m] at hm
+  rw [GH74.GLS.Stage4.Rest.F1Loc.zpow_mod_three ha m] at hm
   have hm' : m % 3 = 0 ∨ m % 3 = 1 ∨ m % 3 = 2 := by omega
   rcases hm' with h0 | h1 | h2
   · rw [h0] at hm
@@ -210,7 +170,7 @@ theorem three_normalizes_pair_P16 {a₁ a₂ s₁ x : Γ} {S : Subgroup Γ}
   rcases hw₁ with h1 | h1 <;> rcases hw₂ with h2 | h2
   ·
     exfalso
-    have hgen : a₁ ∈ Subgroup.zpowers (x * a₁ * x⁻¹) := mem_zpowers_of_ne_one_P16 ha₁ h1 hw₁ne
+    have hgen : a₁ ∈ Subgroup.zpowers (x * a₁ * x⁻¹) := mem_zpowers_of_mem_zpowers_of_ne_one ha₁ h1 hw₁ne
     have hle : Subgroup.zpowers a₁ ≤ Subgroup.zpowers (x * a₁ * x⁻¹) :=
       (Subgroup.zpowers_le).mpr hgen
     obtain ⟨e, he⟩ := Subgroup.mem_zpowers_iff.mp (hle h2)
@@ -242,7 +202,7 @@ theorem three_normalizes_pair_P16 {a₁ a₂ s₁ x : Γ} {S : Subgroup Γ}
       exact Subgroup.zpow_mem _ (Subgroup.zpow_mem_zpowers a₂ m) _))
   ·
     exfalso
-    have hgen : a₂ ∈ Subgroup.zpowers (x * a₂ * x⁻¹) := mem_zpowers_of_ne_one_P16 ha₂ h2 hw₂ne
+    have hgen : a₂ ∈ Subgroup.zpowers (x * a₂ * x⁻¹) := mem_zpowers_of_mem_zpowers_of_ne_one ha₂ h2 hw₂ne
     have hle : Subgroup.zpowers a₂ ≤ Subgroup.zpowers (x * a₂ * x⁻¹) :=
       (Subgroup.zpowers_le).mpr hgen
     obtain ⟨e, he⟩ := Subgroup.mem_zpowers_iff.mp (hle h1)
@@ -264,7 +224,7 @@ theorem eq_one_of_centralized_P16 {a₁ a₂ s₁ s₂ u : Γ} (ha₁ : a₁ ^ 3
     obtain ⟨n, rfl⟩ := Subgroup.mem_zpowers_iff.mp hv
     exact (hcomm.zpow_zpow m n).eq
   have hmul := Subgroup.coe_mul_of_left_le_normalizer_right (Subgroup.zpowers a₁)
-    (Subgroup.zpowers a₂) (le_normalizer_of_commute_P16 hcom)
+    (Subgroup.zpowers a₂) (shift_le_normalizer_of_comm hcom)
   have hu' : u ∈ ((Subgroup.zpowers a₁ ⊔ Subgroup.zpowers a₂ : Subgroup Γ) : Set Γ) := hu
   rw [hmul] at hu'
   obtain ⟨p, hp, q, hq, rfl⟩ := Set.mem_mul.mp hu'

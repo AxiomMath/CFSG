@@ -22,7 +22,7 @@ theorem sylow_card_eq_prime_of_card_eq_prime_mul
       (p * m).factorization p = 1 := by
     rw [Nat.factorization_mul
         (Fact.out : Nat.Prime p).ne_zero hm,
-      Finsupp.add_apply,
+      add_apply,
       (Fact.out : Nat.Prime p).factorization,
       Finsupp.single_eq_same,
       Nat.factorization_eq_zero_of_not_dvd hnotP]
@@ -108,7 +108,7 @@ abbrev OrderPrimeSupportElements
     (P : Subgroup (Equiv.Perm X)) (p d : ℕ) :=
   {u : P //
     orderOf u = p ∧
-      (u.1 : Equiv.Perm X).support.card = d}
+      (u.1 : Equiv.Perm X).supportFinset.card = d}
 
 abbrev OrderPrimeSupportFixesEmbedding
     (X : Type) [Fintype X] [DecidableEq X]
@@ -124,7 +124,7 @@ abbrev LocalOrderPrimeSupportElements
   {u : fixingSubgroup P s //
     orderOf u = p ∧
       ((((u : fixingSubgroup P s) : P) :
-        Equiv.Perm X).support.card = d)}
+        Equiv.Perm X).supportFinset.card = d)}
 
 @[expose] noncomputable def localOrderPrimeSupportEquiv
     (X : Type) [Fintype X] [DecidableEq X]
@@ -184,8 +184,8 @@ private noncomputable def orderPrimeSupportFixesEmbeddingConjEquiv
           change
             ((((g : P) : Equiv.Perm X) *
               (u.1.1 : P) *
-              ((g : P) : Equiv.Perm X)⁻¹).support.card) = d
-          rw [Equiv.Perm.card_support_conj]
+              ((g : P) : Equiv.Perm X)⁻¹).supportFinset.card) = d
+          rw [Equiv.Perm.card_supportFinset_conj]
           exact u.1.2.2⟩⟩,
       Set.conj_mem_fixingSubgroup
         (smul_range_fiveEmbedding g e) u.2⟩
@@ -198,8 +198,8 @@ private noncomputable def orderPrimeSupportFixesEmbeddingConjEquiv
           change
             ((((g⁻¹ : P) : Equiv.Perm X) *
               (u.1.1 : P) *
-              ((g⁻¹ : P) : Equiv.Perm X)⁻¹).support.card) = d
-          rw [Equiv.Perm.card_support_conj]
+              ((g⁻¹ : P) : Equiv.Perm X)⁻¹).supportFinset.card) = d
+          rw [Equiv.Perm.card_supportFinset_conj]
           exact u.1.2.2⟩⟩,
       by
         apply Set.conj_mem_fixingSubgroup
@@ -352,8 +352,8 @@ instance orderPrimeSupportElementsSMul
               Equiv.Perm X) *
             (u.1 : P) *
             ((ConjAct.ofConjAct g : P) :
-              Equiv.Perm X)⁻¹).support.card) = d)
-        rw [Equiv.Perm.card_support_conj]
+              Equiv.Perm X)⁻¹).supportFinset.card) = d)
+        rw [Equiv.Perm.card_supportFinset_conj]
         exact u.2.2⟩⟩
 
 instance orderPrimeSupportElementsMulAction

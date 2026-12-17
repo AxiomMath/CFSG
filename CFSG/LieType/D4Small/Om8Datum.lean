@@ -7,6 +7,8 @@ public import CFSG.ClassicalGroups.Orthogonal.RootGroupGLEichler
 public import CFSG.LieType.Steinberg.Classical.SpinFrame.Commutator
 import Mathlib.Tactic.Ring
 public import CFSG.ClassicalGroups.Orthogonal.RootGroupFixedCard
+import CFSG.Mathlib.Algebra.CharP.Invertible
+import CFSG.Mathlib.Algebra.Ring.Int.Units
 
 public section
 
@@ -71,7 +73,7 @@ theorem lv_apply_left {i j : Fin 4} (hij : i ≠ j) (s t : Bool) :
 
 theorem lv_apply_right {i j : Fin 4} (hij : i ≠ j) (s t : Bool) :
     lv i j s t j = boolSign t :=
-  single_add_single_apply_right hij _ _
+  ggDPair_apply_right hij _ _
 
 theorem lv_apply_of_ne {i j k : Fin 4} (hki : k ≠ i) (hkj : k ≠ j) (s t : Bool) :
     lv i j s t k = 0 :=
@@ -327,7 +329,7 @@ theorem act_weyl8_other {i j k : Fin 4} (hij : i ≠ j) (hki : k ≠ i) (hkj : k
 omit [Finite K] [CharP K 2] in
 theorem eq_of_act_pvec {x y : Om8 K}
     (h : ∀ k r, D4Rank.act x (AutOm.pvec k r) = D4Rank.act y (AutOm.pvec k r)) : x = y := by
-  refine L613KG.om8_ext fun v => ?_
+  refine OrdPTriLayer.eq_of_act fun v => ?_
   have hW : ∀ k r, AutOm.pvec k r ∈ LinearMap.ker (D4Rank.omRep x - D4Rank.omRep y) := by
     intro k r
     rw [LinearMap.mem_ker, LinearMap.sub_apply, sub_eq_zero]
@@ -486,7 +488,7 @@ theorem dgHom_conj_X8 {α : Fin 4 → ℤ} (hα : IsD4Root α) (c : K) (t : Fin 
     rw [hαeq, torusChar_lv, Units.val_mul, Units.val_zpow_eq_zpow_val,
       Units.val_zpow_eq_zpow_val]
     ring
-  refine L613KG.om8_ext fun y => ?_
+  refine OrdPTriLayer.eq_of_act fun y => ?_
   have hX : ∀ z, D4Rank.act (X8 (fromStd α) c) z =
       AutOm.eichlerC (coordinateQuadPlus 4 K) (AutOm.pvec j v) (c • AutOm.pvec i u) z :=
     fun z => X8_mulVec hij hto c z

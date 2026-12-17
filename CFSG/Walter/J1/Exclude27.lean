@@ -1,6 +1,9 @@
 module
 
 public import CFSG.Walter.J1.Exclude
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -23,7 +26,7 @@ theorem oddPart_eq_of_good {A : Subgroup G} (habel : ∀ y ∈ A, ∀ z ∈ A, y
   have hAC : A ≤ Subgroup.centralizer (X : Set G) := fun y hy =>
     Subgroup.mem_centralizer_iff.mpr fun z hz => habel z (hXA hz) y hy
   have hAAX : A ≤ AX := fun y hy =>
-    hAXodd y (hAC hy) (odd_orderOf_of_mem (by rw [hA]; decide) hy)
+    hAXodd y (hAC hy) (ABGTheoremB.odd_orderOf_of_mem (by rw [hA]; decide) hy)
   have hAXeq : AX = A := by
     refine (Subgroup.eq_of_le_of_card_ge hAAX ?_).symm
     have := Subgroup.card_dvd_of_le hAAX
@@ -75,10 +78,10 @@ theorem exists_commute_of_mem_normalizer {A : Subgroup G}
     (Subgroup.mem_centralizer_singleton_iff.mp (hXx hy))
   have hCN : ∀ y ∈ C, y ∈ Subgroup.normalizer (A : Set G) := by
     intro y hy
-    refine mem_normalizer_of_conj_mem fun z hz => hodd _ (C.mul_mem (C.mul_mem hy (hAC hz))
+    refine mem_normalizer_of_forall fun z hz => hodd _ (C.mul_mem (C.mul_mem hy (hAC hz))
       (C.inv_mem hy)) ?_
     rw [← MulAut.conj_apply, MulEquiv.orderOf_eq]
-    exact odd_orderOf_of_mem (by rw [hA]; decide) hz
+    exact ABGTheoremB.odd_orderOf_of_mem (by rw [hA]; decide) hz
   have haC : ∀ y ∈ C, a * y * a⁻¹ ∈ C := by
     intro y hy
     refine Subgroup.mem_centralizer_iff.mpr fun z hz => ?_
@@ -94,7 +97,7 @@ theorem exists_commute_of_mem_normalizer {A : Subgroup G}
     rw [Nat.card_congr (Subgroup.subgroupOfEquivOfLe hAC).toEquiv, hA, hC54] at this
     omega
   have hxA : x ∉ A := fun hxA => by
-    have := odd_orderOf_of_mem (by rw [hA]; decide) hxA
+    have := ABGTheoremB.odd_orderOf_of_mem (by rw [hA]; decide) hxA
     rw [hx] at this
     exact absurd this (by decide)
   have haxA : a * x * a⁻¹ ∉ A := fun h1 => hxA (by
@@ -121,14 +124,14 @@ theorem exists_commute_of_mem_normalizer {A : Subgroup G}
   have hab₀ : a * b₀ * a⁻¹ = b₀⁻¹ := by
     simp only [b₀]
     rw [hainv]
-    have hx2 : x⁻¹ = x := inv_eq_of_mul_eq_one_right ((orderOf_eq_two_iff).mp hx).1
+    have hx2 : x⁻¹ = x := inv_eq_of_mul_eq_one_right ((orderOf_two_iff).mp hx).1
     rw [hx2]
     calc a * (a * x * a * x) * a = (a * a) * x * a * x * a := by group
       _ = x * a * x * a := by rw [ha, one_mul]
       _ = (a * x * a * x)⁻¹ := by
         rw [mul_inv_rev, mul_inv_rev, mul_inv_rev, hx2, hainv]
         group
-  have hb₀odd : Odd (orderOf b₀) := odd_orderOf_of_mem (by rw [hA]; decide) hb₀A
+  have hb₀odd : Odd (orderOf b₀) := ABGTheoremB.odd_orderOf_of_mem (by rw [hA]; decide) hb₀A
   obtain ⟨k, hk⟩ := hb₀odd
   set c := b₀ ^ (k + 1)
   have hcA : c ∈ A := A.pow_mem hb₀A _

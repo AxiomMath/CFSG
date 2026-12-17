@@ -199,7 +199,7 @@ theorem card_orbit_le_two_of_smul_eq (hT : T.Connected) {c : V} (hc : T.degree c
       push Not at h
       have h4 : 4 ≤ 2 ^ n := by
         calc 4 = 2 ^ 2 := by norm_num
-          _ ≤ 2 ^ n := pow_le_pow_right' (by norm_num) h
+          _ ≤ 2 ^ n := pow_le_pow_right (by norm_num) h
       omega
     have hn01 : n = 0 ∨ n = 1 := by omega
     rcases hn01 with rfl | rfl <;> norm_num

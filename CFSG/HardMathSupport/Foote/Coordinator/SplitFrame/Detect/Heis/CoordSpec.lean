@@ -454,3 +454,166 @@ theorem exists_heisCoord : ∃ coord : ModGL τ K → (Fin τ.rank → ℤ) → 
   exact ⟨CoordAux.coordFn L, ⟨h_mul, h_deg1, h_high, h_eq0, h_supp, h_surj, h_comm⟩⟩
 
 end CFSG.HardMathSupport.Foote.Coordinator.SplitFrame.Heis
+
+end
+
+namespace CFSG.HardMathSupport.Foote.Coordinator.TwistedFrame.IrredE6Aux
+open CFSG.Blueprint
+open CFSG.Blueprint.Chevalley
+open CFSG.LieType.Chevalley
+open CFSG.HardMathSupport.Foote.Coordinator.SplitFrame
+open CFSG.HardMathSupport.Foote.Coordinator.SplitFrame.Heis
+set_option linter.unusedSectionVars false
+
+public theorem exists_radList (σ : Tag) : ∃ l : List (Fin σ.rank → ℤ), l.Nodup ∧
+    ∀ α, α ∈ l ↔ α ∈ parabolicRadicalRoots σ (Jθ σ) :=
+  exists_list_of_finite ((finite_setOf_isRoot σ).subset fun _ h => h.1.1)
+
+end CFSG.HardMathSupport.Foote.Coordinator.TwistedFrame.IrredE6Aux
+
+namespace CFSG.HardMathSupport.Foote.Coordinator.TwistedFrame.E8Two
+open CFSG.Blueprint
+open CFSG.Blueprint.Chevalley
+open CFSG.LieType.Chevalley
+open CFSG.HardMathSupport.Foote.Coordinator.SplitFrame
+open CFSG.HardMathSupport.Foote.Coordinator.SplitFrame.Heis
+set_option linter.unusedSectionVars false
+variable {τ : Tag} {K : Type} [Field K]
+
+public theorem Uθ_comm_Qθ {u q : ModGL τ K} (hu : u ∈ Uθ τ K) (hq : q ∈ Qθ τ K) : u * q = q * u :=
+  CoordAux.Uθ_comm hu (parabolicRadical_le_posUnipotent (Jθ τ) hq)
+
+end CFSG.HardMathSupport.Foote.Coordinator.TwistedFrame.E8Two
+
+namespace CFSG.HardMathSupport.Foote.Coordinator.TwistedFrame.CoordsAux
+open CFSG.Blueprint
+open CFSG.Blueprint.Chevalley
+open CFSG.LieType.Chevalley
+open CFSG.SeitzReduction
+open CFSG.HardMathSupport.Foote.Coordinator.SplitFrame
+open CFSG.HardMathSupport.Foote.Coordinator.SplitFrame.Heis
+open scoped commutatorElement
+set_option linter.unusedSectionVars false
+variable {τ : Tag}
+
+public theorem degθ_smul_of_fix {w : WeylGroup τ} (hw : w • highRoot τ = highRoot τ)
+    (β : Fin τ.rank → ℤ) : (w • β) (iθ τ) = β (iθ τ) := by
+  have h := CFSG.LieType.Chevalley.iform_smul w (highRoot τ) β
+  rw [hw, iform_highRoot_apply, iform_highRoot_apply] at h
+  exact mul_left_cancel₀ (cθ_ne_zero τ) h
+
+end CFSG.HardMathSupport.Foote.Coordinator.TwistedFrame.CoordsAux
+
+namespace CFSG.HardMathSupport.Foote.Coordinator.TwistedFrame.IrE8.HeisActAux
+open CFSG.Blueprint
+open CFSG.Blueprint.Chevalley
+open CFSG.LieType.Chevalley
+open CFSG.SeitzReduction
+open CFSG.HardMathSupport.Foote.Coordinator.SplitFrame
+open CFSG.HardMathSupport.Foote.Coordinator.SplitFrame.Heis
+set_option linter.unusedSectionVars false
+variable {τ : Tag} {F : Type} [Field F]
+
+end CFSG.HardMathSupport.Foote.Coordinator.TwistedFrame.IrE8.HeisActAux
+
+namespace CFSG.HardMathSupport.Foote.Coordinator.TwistedFrame.IrredE6Aux
+open CFSG.Blueprint
+open CFSG.Blueprint.Chevalley
+open CFSG.LieType.Chevalley
+open CFSG.SeitzReduction
+open CFSG.HardMathSupport.Foote.Coordinator.SplitFrame
+open CFSG.HardMathSupport.Foote.Coordinator.SplitFrame.Heis
+set_option linter.unusedSectionVars false
+variable {τ : Tag} {K : Type} [Field K]
+
+public theorem _root_.CFSG.HardMathSupport.Foote.Coordinator.TwistedFrame.IrredF4Aux.Aux5.Xθ_mem (t : K) : pinnedX τ K (highRoot τ) t ∈ Qθ τ K :=
+  pinnedX_mem_rootSpan ((CoordAux.mem_radRoots_iff (highRoot τ)).2 (Or.inr rfl)) t
+
+end CFSG.HardMathSupport.Foote.Coordinator.TwistedFrame.IrredE6Aux
+
+namespace CFSG.HardMathSupport.Foote.Coordinator.TwistedFrame.IrE8.HeisAux1
+open CFSG.Blueprint
+open CFSG.Blueprint.Chevalley
+open CFSG.LieType.Chevalley
+open CFSG.SeitzReduction
+open CFSG.HardMathSupport.Foote.Coordinator.SplitFrame
+open CFSG.HardMathSupport.Foote.Coordinator.SplitFrame.Heis
+set_option linter.unusedSectionVars false
+variable {τ : Tag}
+
+end CFSG.HardMathSupport.Foote.Coordinator.TwistedFrame.IrE8.HeisAux1
+
+namespace CFSG.HardMathSupport.Foote.Coordinator.TwistedFrame.IrredF4Aux.Aux5
+open CFSG.Blueprint
+open CFSG.Blueprint.Chevalley
+open CFSG.LieType.Chevalley
+open CFSG.SeitzReduction
+open CFSG.HardMathSupport.Foote.Coordinator.SplitFrame
+open CFSG.HardMathSupport.Foote.Coordinator.SplitFrame.Heis
+set_option linter.unusedSectionVars false
+variable {τ : Tag} {K : Type} [Field K]
+
+public theorem Xθ_comm {q : ModGL τ K} (hq : q ∈ Qθ τ K) (s : K) :
+    pinnedX τ K (highRoot τ) s * q = q * pinnedX τ K (highRoot τ) s :=
+  CoordAux.Uθ_comm (mem_rootSubgroup.2 ⟨s, rfl⟩) (parabolicRadical_le_posUnipotent (Jθ τ) hq)
+
+end CFSG.HardMathSupport.Foote.Coordinator.TwistedFrame.IrredF4Aux.Aux5
+
+namespace CFSG.HardMathSupport.Foote.Coordinator.TwistedFrame.CoordsAux
+open CFSG.Blueprint
+open CFSG.Blueprint.Chevalley
+open CFSG.LieType.Chevalley
+open CFSG.SeitzReduction
+open CFSG.HardMathSupport.Foote.Coordinator.SplitFrame
+open CFSG.HardMathSupport.Foote.Coordinator.SplitFrame.Heis
+open scoped commutatorElement
+set_option linter.unusedSectionVars false
+
+public theorem isRoot_highRoot_sub {τ : Tag} {β : Fin τ.rank → ℤ} (hβ : β ∈ Deg1 τ) :
+    IsRoot τ (highRoot τ - β) := by
+  have hθ := isRoot_highRoot τ
+  have hcp : corootPair (highRoot τ) β = 1 := by
+    have h := corootPair_mul hθ β
+    rw [iform_highRoot_apply, iform_highRoot_apply, (CoordAux.mem_Deg1.1 hβ).2,
+      CoordAux.highRoot_degree] at h
+    have hne : cθ τ * 2 ≠ 0 := mul_ne_zero (cθ_ne_zero τ) two_ne_zero
+    exact mul_right_cancel₀ hne (h.trans (by ring))
+  have h := IsRoot.neg (IsRoot.smul (CoordAux.mem_Deg1.1 hβ).1 (rootReflection (highRoot τ)))
+  rwa [rootReflection_smul hθ, hcp, one_smul, neg_sub] at h
+
+end CFSG.HardMathSupport.Foote.Coordinator.TwistedFrame.CoordsAux
+
+namespace CFSG.HardMathSupport.Foote.Coordinator.TwistedFrame.IrE8.HeisActAux
+open CFSG.Blueprint
+open CFSG.Blueprint.Chevalley
+open CFSG.LieType.Chevalley
+open CFSG.HardMathSupport.Foote.Coordinator.SplitFrame
+open CFSG.HardMathSupport.Foote.Coordinator.SplitFrame.Heis
+set_option linter.unusedSectionVars false
+variable {τ : Tag} {F : Type} [Field F]
+
+public theorem _root_.CFSG.HardMathSupport.Foote.Coordinator.TwistedFrame.Lθ_conj_mem_Qθ {l q : ModGL τ F} (hl : l ∈ Lθ τ F) (hq : q ∈ Qθ τ F) :
+    l * q * l⁻¹ ∈ Qθ τ F :=
+  (Subgroup.mem_normalizer_iff.1 (parabolicSubgroup_le_normalizer_parabolicRadical (τ := τ)
+    (K := F) (Jθ τ) (parabolicLevi_le_parabolicSubgroup (Jθ τ) hl)) q).1 hq
+
+end CFSG.HardMathSupport.Foote.Coordinator.TwistedFrame.IrE8.HeisActAux
+
+namespace CFSG.HardMathSupport.Foote.Coordinator.TwistedFrame.CentralAux
+open CFSG.Blueprint
+open CFSG.Blueprint.Chevalley
+open CFSG.SeitzReduction
+open CFSG.HardMathSupport.Foote.Coordinator.SplitFrame
+open CFSG.HardMathSupport.Foote.Coordinator.SplitFrame.Heis
+set_option linter.unusedSectionVars false
+variable {τ : Tag}
+
+public theorem theta_sub_mem_Deg1 {δ : Fin τ.rank → ℤ} (hδ : δ ∈ Deg1 τ) :
+    highRoot τ - δ ∈ Deg1 τ := by
+  refine ⟨CoordsAux.isRoot_highRoot_sub hδ, ?_⟩
+  have hd : δ (iθ τ) = 1 := hδ.2
+  show (highRoot τ - δ) (iθ τ) = 1
+  rw [Pi.sub_apply, CoordAux.highRoot_degree, hd]
+  norm_num
+
+end CFSG.HardMathSupport.Foote.Coordinator.TwistedFrame.CentralAux

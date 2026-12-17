@@ -1,6 +1,8 @@
 module
 
 public import CFSG.HardMathSupport.Dickson.Sec6.I923Fam.TriD4Aux.Basic
+import CFSG.Mathlib.GroupTheory.IsSubnormal
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -46,7 +48,7 @@ theorem not_typeL2_of_arith {S : Type} [Group S] [Finite S] [IsSimpleGroup S]
   intro hT
   obtain ⟨-, hodd, heven⟩ := CFSG.HardMathSupport.Solomon.Proving.typeL2_card S hT
   have hcard : Nat.card (S ⧸ Subgroup.center S) = Nat.card S := by
-    rw [center_eq_bot_of_simple hnab]
+    rw [GorensteinWalter.Helpers.center_eq_bot_of_noncommutative hnab]
     exact Nat.card_congr (QuotientGroup.quotientBot (G := S)).toEquiv
   exact l2_arith_false hx hxS hSC hkey hr (fun h => by rw [← hcard]; exact hodd h)
     (fun h => by rw [← hcard]; exact (heven h).1)

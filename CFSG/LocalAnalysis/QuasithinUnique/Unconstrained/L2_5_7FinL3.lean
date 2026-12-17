@@ -5,6 +5,7 @@ public import CFSG.LocalAnalysis.QuasithinUnique.EscapingLocalAux
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.X7aOvergroup
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.X7aAut
 public import CFSG.LieType.BorelTits.Basic
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
 
 public section
 
@@ -277,12 +278,6 @@ theorem yMat_zero : yMat (0 : F) = 1 := by
   ext i j
   fin_cases i <;> fin_cases j <;> simp [yMat, yM]
 
-omit [CharP F 2] in
-theorem wMat_zero : wMat (0 : F) = 1 := by
-  apply Subtype.ext
-  ext i j
-  fin_cases i <;> fin_cases j <;> simp [wMat, wM]
-
 theorem xMat_one_mul_self : (xMat (1 : F)) * xMat 1 = 1 := by
   rw [← xMat_add, CharTwo.add_self_eq_zero, xMat_zero]
 
@@ -464,15 +459,6 @@ theorem cent_V2 (g : projectiveSL 3 F)
   obtain ⟨-, -, h10, h22'⟩ := entries_comm_w hAw
   exact proj_mem_V2_of_entries h10 h20 h21 h01 (by rw [← h22', h22]) h22'
 
-theorem mem_normalizer_of_conj {G : Type*} [Group G] (H : Subgroup G) {g : G}
-    (h : ∀ v ∈ H, g * v * g⁻¹ ∈ H) (h' : ∀ v ∈ H, g⁻¹ * v * g ∈ H) :
-    g ∈ Subgroup.normalizer (H : Set G) := by
-  rw [Subgroup.mem_normalizer_iff]
-  intro v
-  refine ⟨h v, fun hv => ?_⟩
-  have := h' _ hv
-  simpa [mul_assoc] using this
-
 theorem yP_mul_xP (a b : F) : yP b * xP a = wP (a * b) * xP a * yP b := by
   have h : xP a * yP b = wP (a * b) * yP b * xP a := (projRoots (K := F)).x_mul_y a b
   have hw : wP (a * b) * wP (a * b) = 1 := wP_mul_self _
@@ -551,17 +537,6 @@ theorem diag_ne_zero {d : Matrix.SpecialLinearGroup (Fin 3) F}
   rw [h1, Matrix.det_diagonal, Fin.prod_univ_three] at h2
   intro h
   fin_cases i <;> simp at h <;> simp [h] at h2
-
-omit [CharP F 2] in
-theorem isDiag_inv {d : Matrix.SpecialLinearGroup (Fin 3) F}
-    (hd : Matrix.IsDiag (d : Matrix (Fin 3) (Fin 3) F)) :
-    Matrix.IsDiag ((d⁻¹ : Matrix.SpecialLinearGroup (Fin 3) F) : Matrix (Fin 3) (Fin 3) F) := by
-  rw [Matrix.SpecialLinearGroup.coe_inv]
-  have h1 : (d : Matrix (Fin 3) (Fin 3) F) =
-      Matrix.diagonal (fun i => (d : Matrix (Fin 3) (Fin 3) F) i i) :=
-    (Matrix.IsDiag.diagonal_diag hd).symm
-  rw [h1, Matrix.adjugate_diagonal]
-  exact Matrix.isDiag_diagonal _
 
 omit [CharP F 2] in
 theorem diag_offdiag {d : Matrix.SpecialLinearGroup (Fin 3) F}
@@ -993,3 +968,47 @@ theorem core_V2 [Finite F] : pCoreOf 2 (Subgroup.normalizer ((V2 : Subgroup (pro
 end L3
 
 end CFSG.QuasithinUnique.Fin257
+
+end
+
+namespace CFSG.GH74.QTGen4.DSGen4.L34
+open CFSG.QuasithinUnique.Fin257.L3
+open CFSG.LocalAnalysis.ComponentInitial.LinearFlag
+open CFSG.LocalAnalysis.ComponentInitial.LinearFieldFour
+
+public theorem yP_mul_wP_inj {F : Type} [Field F] [CharP F 2] {b c b' c' : F}
+    (h : yP b * wP c = yP b' * wP c') : b = b' ∧ c = c' := by
+  have h1 : yP (b' + b) * wP c = wP c' := by
+    calc yP (b' + b) * wP c = yP b' * (yP b * wP c) := by rw [yP_add, mul_assoc]
+      _ = yP b' * (yP b' * wP c') := by rw [h]
+      _ = wP c' := by rw [← mul_assoc, yP_mul_self, one_mul]
+  have h2 : xP 0 * wP c' = yP (b' + b) * wP c := by
+    rw [xP_zero, one_mul]
+    exact h1.symm
+  obtain ⟨-, hB, hc⟩ := xP_wP_eq_yP_wP h2
+  exact ⟨by linear_combination hB - CharTwo.add_self_eq_zero b', hc.symm⟩
+
+end CFSG.GH74.QTGen4.DSGen4.L34
+
+namespace CFSG.QuasithinUnique.Fin257.L3
+open CFSG.LocalAnalysis.ComponentInitial
+open CFSG.LocalAnalysis.ComponentInitial.LinearFlag
+open CFSG.LocalAnalysis.ComponentInitial.LinearFieldFour
+open scoped commutatorElement
+variable {F : Type} [Field F] [CharP F 2]
+
+public theorem xP_wP_inj {a c a' c' : F} (h : xP a * wP c = xP a' * wP c') : a = a' ∧ c = c' := by
+  have hsq : (xP a * wP c) * (xP a' * wP c') = 1 := by
+    rw [← h]
+    have h2 := isElemAbelian_V1.2 _ (mem_V1.mpr ⟨a, c, rfl⟩ : xP a * wP c ∈ (V1 : Subgroup (projectiveSL 3 F)))
+    simpa [pow_two] using h2
+  rw [V1_mul] at hsq
+  have haa : a + a' = 0 := by
+    by_contra hne
+    exact xP_wP_ne (a + a') (c + c') 0 hne (by rw [hsq, wP_zero])
+  have ha : a = a' := CharTwo.add_eq_zero.mp haa
+  subst ha
+  rw [haa, xP_zero, one_mul] at hsq
+  exact ⟨rfl, CharTwo.add_eq_zero.mp ((wP_eq_one_iff _).mp hsq)⟩
+
+end CFSG.QuasithinUnique.Fin257.L3

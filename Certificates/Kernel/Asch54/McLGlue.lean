@@ -3,6 +3,9 @@ module
 public import Certificates.Kernel.Asch54.McLChecks
 public import Certificates.Kernel.Sporadic.McLC.Syl
 public import CFSG.LocalAnalysis.WeakClosure81.GF2RepsAsch54SporMcLZ2
+import CFSG.Mathlib.Data.Nat.Init
+import CFSG.Init.Core
+import CFSG.Certificates.Kernel.Spor.PackFld
 
 public section
 
@@ -37,7 +40,7 @@ theorem rep_pc {p q : Nat} (hp : cKS p = true) (hq : cKS q = true) {g h : Equiv.
 theorem beq_iff {p q : Nat} (hp : cKS p = true) (hq : cKS q = true) {g h : Equiv.Perm (Fin 275)}
     (hg : Rep 275 (tb p) g) (hh : Rep 275 (tb q) h) : Nat.beq p q = true ↔ g = h := by
   rw [← tblEq_unpack hp hq]
-  exact tblEq_iff_eq hg hh
+  exact Tbl.tblEq_iff_eq hg hh
 
 theorem rep_inv {p r : Nat} (hp : cKS p = true) (hr : cKS r = true)
     (h : invEqK 275 9 (mask 9) (275 * 9) p r = true) {g : Equiv.Perm (Fin 275)}
@@ -51,7 +54,7 @@ theorem cKS_pidn : cKS (pidn 275 9) = true := sylBase.2.1
 theorem rep_pidn : Rep 275 (tb (pidn 275 9)) (1 : Equiv.Perm (Fin 275)) := by
   change Rep 275 (tabT (unpack 275 9 (pidn 275 9))) (1 : Equiv.Perm (Fin 275))
   rw [← hid]
-  exact Rep.idT McLProof.hn
+  exact Rep.idT McLC.lt32
 
 theorem comm_iff {x t a : Equiv.Perm (Fin 275)} :
     (x * t * x⁻¹ * t⁻¹ = 1 ∨ x * t * x⁻¹ * t⁻¹ = a) ↔ (x * t = t * x ∨ x * t = a * (t * x)) := by
@@ -81,7 +84,7 @@ theorem sT_canon {i : Nat} (hi : i < 128) : cKS (sT i) = true :=
 
 theorem s_facts : (∀ i < 128, Rep 275 (tb (sT i)) (sP i) ∧ sP i ∈ McLProof.S) ∧
     (∀ x ∈ McLProof.S, ∃ i < 128, x = sP i) := by
-  obtain ⟨-, hrep, hcov, -⟩ := enumOK_spec McLProof.hn McLProof.sgens_perm enum_ok
+  obtain ⟨-, hrep, hcov, -⟩ := enumOK_spec McLC.lt32 McLProof.sgens_perm enum_ok
   rw [closure_eq.1, hRec_size, cnt_S] at hrep hcov
   refine ⟨fun i hi => ?_, fun x hx => ?_⟩
   · have h := hrep i hi
@@ -156,15 +159,15 @@ theorem center_S : ∀ x ∈ McLProof.S, (∀ t ∈ McLProof.S, x * t = t * x) �
   have hci := sT_canon hi
   have h := allN_spec cen_ok i hi
   unfold cenK at h
-  rw [bIf_iff] at h
+  rw [CFSG.bIf_iff] at h
   rcases h with ⟨h1, -⟩ | ⟨-, h⟩
   · exact Or.inl ((beq_iff hci cKS_pidn hr rep_pidn).1 h1)
-  rw [bIf_iff] at h
+  rw [CFSG.bIf_iff] at h
   rcases h with ⟨h1, -⟩ | ⟨-, h⟩
   · exact Or.inr ((beq_iff hci aT_canon hr rep_aT).1 h1)
   obtain ⟨j, hj, hn⟩ := List.any_eq_true.1 h
   obtain ⟨hgc, hgr, hgS⟩ := gS_facts (List.mem_range.1 hj)
-  rw [bIf_iff] at hn
+  rw [CFSG.bIf_iff] at hn
   rcases hn with ⟨-, hf⟩ | ⟨hcomm, -⟩
   · exact absurd hf Bool.false_ne_true
   · have e : Nat.beq (pc (sT i) (McLCS.GI j)) (pc (McLCS.GI j) (sT i)) = true :=
@@ -178,7 +181,7 @@ theorem z2K_iff {x s : Nat} (hx : cKS x = true) (hs : cKS s = true) {g h : Equiv
     (hg : Rep 275 (tb x) g) (hh : Rep 275 (tb s) h) :
     z2K aT x s = true ↔ (g * h = h * g ∨ g * h = McLProof.pa * (h * g)) := by
   unfold z2K
-  rw [strictB_eq'', strictB_eq'', bIf_iff]
+  rw [PackFld.strictB_eqP, PackFld.strictB_eqP, CFSG.bIf_iff]
   have e1 := beq_iff (cKS_pc hx hs) (cKS_pc hs hx) (rep_pc hx hs hg hh) (rep_pc hs hx hh hg)
   have e2 := beq_iff (cKS_pc hx hs) (cKS_pc aT_canon (cKS_pc hs hx)) (rep_pc hx hs hg hh)
     (rep_pc aT_canon (cKS_pc hs hx) rep_aT (rep_pc hs hx hh hg))
@@ -219,7 +222,7 @@ theorem mem_z2Set {x : Equiv.Perm (Fin 275)} : x ∈ z2Set ↔ ∃ q ∈ vPL, x 
     have hci := sT_canon hi
     have h := allN_spec z2out_ok i hi
     unfold z2outK at h
-    rw [bIf_iff] at h
+    rw [CFSG.bIf_iff] at h
     rcases h with ⟨h1, -⟩ | ⟨-, h⟩
     · obtain ⟨w, hw, hb⟩ := List.any_eq_true.1 h1
       obtain ⟨q, hq, rfl⟩ := mem_vL hw
@@ -227,7 +230,7 @@ theorem mem_z2Set {x : Equiv.Perm (Fin 275)} : x ∈ z2Set ↔ ∃ q ∈ vPL, x 
       exact ⟨q, hq, (beq_iff hci qc hr qr).1 hb⟩
     · obtain ⟨j, hj, hn⟩ := List.any_eq_true.1 h
       obtain ⟨hgc, hgr, hgS⟩ := gS_facts (List.mem_range.1 hj)
-      rw [bIf_iff] at hn
+      rw [CFSG.bIf_iff] at hn
       rcases hn with ⟨-, hf⟩ | ⟨hz2, -⟩
       · exact absurd hf Bool.false_ne_true
       · have := (z2K_iff hci hgc hr hgr).2 (comm_iff.1 (hz _ hgS))
@@ -361,7 +364,7 @@ theorem eGens_perm : ∀ g ∈ eGens, CFSG.Sporadic.SmallOddCore.permOK 275 g = 
   · exact permOK_of_rep (eGI (j := 0) (by norm_num)).2
   · exact permOK_of_rep (eGI (j := 1) (by norm_num)).2
 
-theorem card_E : Nat.card (genOf 275 eGens) = 9 := (enumOK_spec McLProof.hn eGens_perm e_enum).1
+theorem card_E : Nat.card (genOf 275 eGens) = 9 := (enumOK_spec McLC.lt32 eGens_perm e_enum).1
 
 theorem E_le_NN : genOf 275 eGens ≤ NN := by
   rw [closure_le]
@@ -422,7 +425,7 @@ theorem u_conj : ∀ i < 210, cKS (McLAU.T i) = true ∧
   induction i using Nat.strong_induction_on with
   | _ i ih =>
     intro hi
-    have sp := penumPt_specH (u_pt hi)
+    have sp := PEnum.penumPt_spec (u_pt hi)
     refine ⟨sp.1, ?_⟩
     rcases Nat.eq_zero_or_pos i with rfl | hpos
     · refine ⟨1, one_mem _, ?_⟩
@@ -445,8 +448,8 @@ theorem u_conj : ∀ i < 210, cKS (McLAU.T i) = true ∧
       simpa only [mul_inv_rev, mul_assoc] using this
 
 theorem u_inj : ∀ a < 210, ∀ b < 210, McLAU.T a = McLAU.T b → a = b := by
-  have h := inj_of_sortH (cnt := McLAU.cnt) (T := McLAU.T) (S := r32 McLAU.SRT)
-    (SI := r32 McLAU.SRI) fun i hi => (penumPt_specH (u_pt (by rw [← uBase.2.2.1]; exact hi))).2.2.2
+  have h := CFSG.inj_of_sort (cnt := McLAU.cnt) (T := McLAU.T) (S := r32 McLAU.SRT)
+    (SI := r32 McLAU.SRI) fun i hi => (PEnum.penumPt_spec (u_pt (by rw [← uBase.2.2.1]; exact hi))).2.2.2
   rw [uBase.2.2.1] at h
   exact h
 

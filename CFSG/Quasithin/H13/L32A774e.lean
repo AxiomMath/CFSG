@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Quasithin.H13.L32A774d
+import CFSG.Mathlib.Algebra.Group.End
 
 public section
 
@@ -10,21 +11,6 @@ open CFSG.Open CFSG.Blueprint CFSG.QuasithinUnique CFSG.LieType.BorelTits
 open scoped IsMulCommutative
 
 variable {G : Type} [Group G] [Finite G]
-
-theorem perm5_center : ∀ σ : Equiv.Perm (Fin 5), (∀ τ : Equiv.Perm (Fin 5), σ * τ = τ * σ) →
-    σ = 1 := by
-  decide +kernel
-
-theorem not_mem_pCoreOf_of_pow_three {H : Subgroup G} {x : G} (hx3 : x ^ 3 = 1)
-    (hx1 : x ≠ 1) : x ∉ pCoreOf 2 H := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  intro hxQ
-  obtain ⟨k, hk'⟩ := (CFSG.LieType.BorelTits.pCoreOf_isPGroup 2 H) ⟨x, hxQ⟩
-  have h2k : x ^ 2 ^ k = 1 := by simpa using congrArg Subtype.val hk'
-  have hord : orderOf x = 1 :=
-    Nat.eq_one_of_dvd_coprimes (Nat.Coprime.pow_right k (by norm_num : Nat.Coprime 3 2))
-      (orderOf_dvd_of_pow_eq_one hx3) (orderOf_dvd_of_pow_eq_one h2k)
-  exact hx1 (orderOf_eq_one_iff.mp hord)
 
 namespace Ctx73
 
@@ -36,7 +22,7 @@ theorem mem_QH_of {n : G} (hnH : n ∈ hz T V) (hnU : ∀ u ∈ fsuU T V, n * u 
   obtain ⟨φ, hs, hk⟩ := exists_phi C.hyp C.h63
   have hHU := C.hz_le_normalizer_fsuU
   have hφ1 : ∀ h : ↥(hz T V), φ h = 1 ↔ (h : G) ∈ pCoreOf 2 (hz T V) := fun h => by
-    rw [← MonoidHom.mem_ker, hk, ← mem_pCoreOf_iff']
+    rw [← MonoidHom.mem_ker, hk, ← Stroth.mem_pCoreOf_iff_mem_pCore]
   let N : Subgroup ↥(hz T V) :=
     { carrier := {h | ∀ u ∈ fsuU T V, (h : G) * u = u * h}
       one_mem' := fun u _ => by simp
@@ -101,7 +87,7 @@ theorem mem_QH_of {n : G} (hnH : n ∈ hz T V) (hnU : ∀ u ∈ fsuU T V, n * u 
       exact (Subgroup.mem_inf.mp hu1).1
   have hMc : ∀ σ ∈ N.map φ, σ = 1 := by
     intro σ hσ
-    refine perm5_center σ fun τ => ?_
+    refine sym5_center σ fun τ => ?_
     have h1 : σ * τ * σ⁻¹ * τ⁻¹ ∈ N.map φ := by
       have := hM.conj_mem _ (inv_mem hσ) τ
       rw [show τ * σ⁻¹ * τ⁻¹ = (τ * σ⁻¹ * τ⁻¹) by rfl] at this
@@ -133,7 +119,7 @@ theorem T_inf_kz_le_R1 : T ⊓ kz T V ≤ pCoreOf 2 (L₁Of L (fsuV1 T V) ⊔ T)
     exact Dvd.dvd.mul_right hd _
   have h8 := relIndex_phi_sylow hs hk hTH hT.1 hTi
   have hφ1 : ∀ h : ↥(hz T V), φ h = 1 ↔ (h : G) ∈ pCoreOf 2 (hz T V) := fun h => by
-    rw [← MonoidHom.mem_ker, hk, ← mem_pCoreOf_iff']
+    rw [← MonoidHom.mem_ker, hk, ← Stroth.mem_pCoreOf_iff_mem_pCore]
   set ΦT := (T.subgroupOf (hz T V)).map φ with hΦT
   set ΦR := ((pCoreOf 2 (L₁Of L (fsuV1 T V) ⊔ T)).subgroupOf (hz T V)).map φ with hΦR
   have hcT : Nat.card ↥ΦT = 8 := by rw [card_map_phi hk hTH, h8]

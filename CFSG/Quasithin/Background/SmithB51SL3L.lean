@@ -140,7 +140,7 @@ theorem SL3Split.hLD (μ : s.K) : L ≤ stabSub (s.D μ) := by
     rw [hγ] at this
     exact ⟨_, this.symm⟩
   intro l hl
-  exact mem_stabSub_of_inv (key l hl) (key l⁻¹ (L.inv_mem hl))
+  exact LocalAnalysis.RankThreeUC.mem_stabSub_of_inv (key l hl) (key l⁻¹ (L.inv_mem hl))
 
 theorem SL3Split.D_ne_I (μ : s.K) : s.D μ ≠ s.I := by
   intro h
@@ -331,7 +331,7 @@ theorem SL3Split.exists_fixed_natural {B : Subgroup (MulAut V)} (hB2 : IsPGroup 
         rw [← MulAut.mul_apply, ← mul_assoc, ← mul_assoc, mul_inv_cancel, one_mul,
           MulAut.mul_apply]
       intro l hl
-      exact mem_stabSub_of_inv (key l hl) (key l⁻¹ (L.inv_mem hl))
+      exact LocalAnalysis.RankThreeUC.mem_stabSub_of_inv (key l hl) (key l⁻¹ (L.inv_mem hl))
     · rw [Subgroup.card_map_of_injective (b : MulAut V).injective, hJ]
   have hSeq : S = insert s.I (Set.range s.D) := by
     ext J
@@ -371,7 +371,7 @@ theorem SL3Split.exists_fixed_natural {B : Subgroup (MulAut V)} (hB2 : IsPGroup 
   refine ⟨J, hJ.1, hJ.2.1, fun b hb => ?_, s.exists_natSec hJ.1 hJ.2.1 hJ.2.2⟩
   have h1 := hBJ b hb
   have h2 := hBJ b⁻¹ (B.inv_mem hb)
-  refine mem_stabSub_of_inv (fun x hx => ?_) (fun x hx => ?_)
+  refine LocalAnalysis.RankThreeUC.mem_stabSub_of_inv (fun x hx => ?_) (fun x hx => ?_)
   · rw [← h1]
     exact ⟨x, hx, rfl⟩
   · rw [← h2]

@@ -1,6 +1,8 @@
 module
 
 public import CFSG.Quasithin.EmptyFaithful.SzPS8PLift
+import CFSG.Mathlib.GroupTheory.Solvable
+import CFSG.Shared.Quasithin.Vol2.Ch12Sec8Basic
 
 public section
 
@@ -151,7 +153,7 @@ theorem conj_cZU_lift (h : Hyp1281Two G T M (yOfL22 T M)) (D : HatModel T M) {X 
       simpa [mul_assoc] using this⟩
   refine ⟨?_, ?_⟩
   · have h1 := cComp_map_mulEquiv (MulAut.conj t) hL
-    rwa [A38.map_conj_eq_iff.mpr htX] at h1
+    rwa [LocalAnalysis.WeakClosure81.NGM.map_conj_eq_self_iff.mpr htX] at h1
   · rw [← hLρ]
     ext γ
     constructor

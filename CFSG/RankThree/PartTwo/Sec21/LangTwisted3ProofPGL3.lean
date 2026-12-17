@@ -3,6 +3,8 @@ module
 public import CFSG.RankThree.PartTwo.Sec8.Item812Res8ProofShift
 public import CFSG.RankThree.PartTwo.Sec21.LangTwisted3ProofPGL3Lin
 public import CFSG.RankThree.PartOne.KF.UnitaryDiag
+import CFSG.Mathlib.Algebra.CharP.Invertible
+import CFSG.Mathlib.Algebra.Field.Defs
 
 public section
 
@@ -13,17 +15,6 @@ open CFSG.Assembly.RankThreeEven (projImage)
 open scoped MatrixGroups
 
 variable {K : Type} [Field K]
-
-theorem charP_two_of_piField {π : Bool} {m : ℕ} (hF : Sec4.PiField π 2 m K) : CharP K 2 := by
-  have : Finite K := hF.finite
-  have : Fintype K := Fintype.ofFinite K
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have hc := hF.card
-  cases π
-  · exact charP_of_card_eq_prime_pow (f := m * 2)
-      (by rw [← Nat.card_eq_fintype_card, hc, Sec4.piCard, Bool.cond_false, ← pow_mul])
-  · exact charP_of_card_eq_prime_pow (f := m)
-      (by rw [← Nat.card_eq_fintype_card, hc, Sec4.piCard, Bool.cond_true])
 
 theorem three_dvd_card_sub_one {π : Bool} {m : ℕ} (hF : Sec4.PiField π 2 m K)
     (hmod : Sec4.ModThree π (2 ^ m)) : 3 ∣ Nat.card K - 1 := by
@@ -54,15 +45,6 @@ theorem exists_primitive_cube_root [Finite K] (h3 : 3 ∣ Nat.card K - 1) :
   refine ⟨ζ, ?_⟩
   have h : ((ζ : K) - 1) * ((ζ : K) ^ 2 + ζ + 1) = 0 := by linear_combination hζ3
   exact (mul_eq_zero.1 h).resolve_left (sub_ne_zero.2 hζ1)
-
-theorem cube_eq_one_of_sq_add {ω : K} (hω : ω ^ 2 + ω + 1 = 0) : ω ^ 3 = 1 := by
-  linear_combination (ω - 1) * hω
-
-theorem ne_one_of_sq_add [CharP K 2] {ω : K} (hω : ω ^ 2 + ω + 1 = 0) : ω ≠ 1 := by
-  rintro rfl
-  have h2 : (2 : K) = 0 := CharP.cast_eq_zero K 2
-  have : (1 : K) = 0 := by linear_combination hω - h2
-  exact one_ne_zero this
 
 theorem eq_or_eq_sq_of_cube {ω ζ : K} (hω : ω ^ 2 + ω + 1 = 0) (hζ3 : ζ ^ 3 = 1)
     (hζ1 : ζ ≠ 1) : ζ = ω ∨ ζ = ω ^ 2 := by
@@ -210,8 +192,8 @@ theorem exists_diagonalizing {π : Bool} {m : ℕ} (hF : Sec4.PiField π 2 m K)
     rw [hMd, diagonal_pow, diagonal_apply_eq, Matrix.one_apply_eq] at h3
     exact h3
   ·
-    have hω3 : ω ^ 3 = 1 := cube_eq_one_of_sq_add hω
-    have hω1 : ω ≠ 1 := ne_one_of_sq_add hω
+    have hω3 : ω ^ 3 = 1 := omega_cube hω
+    have hω1 : ω ≠ 1 := omega_ne_one hω
     have h3 : (3 : K) ≠ 0 := by
       have h2 : (2 : K) = 0 := CharP.cast_eq_zero K 2
       intro h
@@ -507,7 +489,7 @@ theorem exists_conj_delta {π : Bool} {m : ℕ} (hF : Sec4.PiField π 2 m K)
     rw [map_mul, map_mul, hSs, hgu]
     exact congrArg Subtype.val hsu
   obtain ⟨Q, hQ, ζ, hζ, c, hc0, hgQ⟩ := exists_frame hF hmod hω hg hg3 hgc hS2 hSc hSg
-  have hω3 : (ω : K) ^ 3 = 1 := cube_eq_one_of_sq_add hω
+  have hω3 : (ω : K) ^ 3 = 1 := omega_cube hω
   have key : ∀ ζu : Kˣ, (ζu : K) = ζ →
       (u : PGL(3, K)) = ProjGenLinGroup.mk Q * ProjGenLinGroup.mk (dOmega ζu) *
         (ProjGenLinGroup.mk Q)⁻¹ := by
@@ -544,7 +526,7 @@ theorem kFPGL3Ord3Classes_holds : KFPGL3Ord3Classes := by
   have : Finite K := hF.finite
   have : CharP K 2 := charP_two_of_piField hF
   obtain ⟨ω, hω⟩ := exists_primitive_cube_root (three_dvd_card_sub_one hF hmod)
-  have hω3 : (ω : K) ^ 3 = 1 := cube_eq_one_of_sq_add hω
+  have hω3 : (ω : K) ^ 3 = 1 := omega_cube hω
   set δ : projImage (Sec4.glPi π 3 (2 ^ m) K) :=
     ⟨ProjGenLinGroup.mk (dOmega ω), dOmega ω, dOmega_mem hF hmod hω3, rfl⟩
   have hsub : ∀ v : projImage (Sec4.glPi π 3 (2 ^ m) K), orderOf v = 3 →

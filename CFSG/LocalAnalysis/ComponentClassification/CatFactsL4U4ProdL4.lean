@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.ComponentClassification.HarrisLitC3H
 public import CFSG.LocalAnalysis.ComponentClassification.CatFactsL4U4Cover82A
 public import CFSG.LocalAnalysis.ComponentClassification.CatFactsSp4Prod
+import CFSG.Mathlib.Data.Nat.Prime.Defs
 
 public section
 
@@ -51,21 +52,6 @@ theorem comm_of_mk_mem_perfect {G : Type*} [Group G] {N : Subgroup G} [N.Normal]
     _ = (Y * k) * (Y⁻¹ * X) := by group
     _ = k * X := by rw [hYk]; group
 
-theorem five_le_pow {p f : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) (hf : 1 ≤ f)
-    (hq3 : ¬ (p = 3 ∧ f = 1)) : 5 ≤ p ^ f := by
-  have h3 : 3 ≤ p ^ f := Cover82.three_le_pow hp hp2 hf
-  obtain ⟨k, hk⟩ : Odd (p ^ f) := (hp.odd_of_ne_two hp2).pow
-  by_contra hlt
-  have heq : p ^ f = 3 := by omega
-  apply hq3
-  have hpd : p ∣ 3 := by
-    rw [← heq]
-    exact dvd_pow_self p (by omega)
-  have hp3 : p = 3 := (Nat.prime_dvd_prime_iff_eq hp Nat.prime_three).mp hpd
-  subst hp3
-  exact ⟨rfl, Nat.pow_right_injective (by norm_num : 2 ≤ 3)
-    (show 3 ^ f = 3 ^ 1 by rw [heq, pow_one])⟩
-
 theorem exists_of_isSubnormal_sl2_card {Y : Type} [Group Y] [Finite Y] {u : Y} (hu : u * u = 1)
     (hu1 : u ≠ 1) {N : Subgroup Y} (hNC : N ≤ centralizer ({u} : Set Y))
     (hNsn : (N.subgroupOf (centralizer ({u} : Set Y))).IsSubnormal) (huN : u ∈ N)
@@ -103,7 +89,7 @@ theorem cfL4U4Prod_L4 {Y : Type} [Group Y] [Finite Y] {p f : ℕ} (hp : p.Prime)
       ∃ p' n : ℕ, ∃ _ : Fact p'.Prime, p' ≠ 2 ∧ 0 < n ∧
         Nonempty (↥N ⧸ pPrimeCore 2 ↥N ≃* SL(2, GaloisField p' n)) ∧ p' ^ n = p ^ f := by
   classical
-  obtain ⟨-, F, _, _, hF, ⟨e⟩⟩ := statedClassicalModel_of_lieModel_ne_zero (by norm_num) hL
+  obtain ⟨-, F, _, _, hF, ⟨e⟩⟩ := Blueprint.LieModel.statedClassicalModel_of_ne_zero (by norm_num) hL
   let : Fintype F := Fintype.ofFinite F
   have hFq : Fintype.card F = p ^ f := by rw [Fintype.card_eq_nat_card, hF]
   have hF4 : Fintype.card F % 4 = 3 := by rw [hFq]; exact hq
@@ -172,7 +158,7 @@ theorem cfL4U4Prod_L4 {Y : Type} [Group Y] [Finite Y] {p f : ℕ} (hp : p.Prime)
       Matrix (Fin 4) (Fin 4) F)) hXk
     simpa using h1
   have hdet : (Km * Xm).det = 1 := by
-    rw [det_mul, det_eq_one_of_mem_statedSL k.2, det_eq_one_of_mem_statedSL X.2, mul_one]
+    rw [det_mul, Quasithin.H13.det_eq_one_of_mem_statedSL_ch615 k.2, Quasithin.H13.det_eq_one_of_mem_statedSL_ch615 X.2, mul_one]
   set T : SpecialLinearGroup (Fin 4) F := ⟨Km * Xm, hdet⟩ with hT
   have hTT : (T : Matrix (Fin 4) (Fin 4) F) * T = (1 : F) • 1 := by
     rw [one_smul]
@@ -247,7 +233,7 @@ theorem cfL4U4Prod_L4 {Y : Type} [Group Y] [Finite Y] {p f : ℕ} (hp : p.Prime)
       exact mul_self_eq_one_iff.mp this
     have htP : (T : Matrix (Fin 4) (Fin 4) F) * (P : Matrix (Fin 4) (Fin 4) F) =
         (P : Matrix (Fin 4) (Fin 4) F) * X1 l := by
-      rw [X1_eq_smul l, Matrix.mul_smul, ← hP, Matrix.smul_mul, smul_smul, mul_inv_cancel₀ hl0,
+      rw [Catalog7L4.X1_eq_smul l, Matrix.mul_smul, ← hP, Matrix.smul_mul, smul_smul, mul_inv_cancel₀ hl0,
         one_smul]
     set θ' := θ.comp (CatalogueBHigherLinearAction.slConjugation 4 F P).toMonoidHom with hθ'
     set t₀ := CatalogueBHigherLinearAction.slConjugation 4 F P⁻¹ T with ht₀
@@ -275,7 +261,7 @@ theorem cfL4U4Prod_L4 {Y : Type} [Group Y] [Finite Y] {p f : ℕ} (hp : p.Prime)
     have hF'n : Nat.card F' = p ^ f := by rw [Nat.card_eq_fintype_card, hF'c, hF]
     obtain ⟨hpc, p', n, hp', hp'2, hn, he, hpn⟩ := ProdL4U4.exists_of_isSubnormal_sl2_card htw2
       htw1 h₁ hs₁ htwX (LieType.Steinberg.ringChar_ne_two_of_card_eq_pow hp hp2 hF'n)
-      (by rw [hF'n]; exact (ProdL4U4.five_le_pow hp hp2 hf hq3).trans' (by norm_num)) eN
+      (by rw [hF'n]; exact (five_le_pow_of_ne_three_one hp hp2 hf hq3).trans' (by norm_num)) eN
     exact ⟨X₁, h₁, hpc, htwX, p', n, hp', hp'2, hn, he, hpn.trans hF'n⟩
   · exfalso
     have hdet1 : (l⁻¹ • (T : Matrix (Fin 4) (Fin 4) F)).det = 1 := by

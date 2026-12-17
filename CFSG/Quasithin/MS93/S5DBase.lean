@@ -3,6 +3,9 @@ module
 public import CFSG.Quasithin.MS93.S5DThom
 public import CFSG.Quasithin.Recognition.M12AmalAutIso
 public import CFSG.Quasithin.MS93.S5DCore
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -19,7 +22,7 @@ variable {G E : Type} [Group G] [Group E]
 theorem baum_map_of_injective (f : G →* E) (hf : Function.Injective f) (H : Subgroup G) :
     baum (H.map f) = (baum H).map f := by
   unfold baum
-  rw [AmalTransport.thompsonJ_map_of_injective f hf, PU.omegaOneCenterOf_map hf]
+  rw [AmalTransport.thompsonJ_map_of_injective f hf, omegaOneCenterOf_map_of_injective hf]
   ext y
   simp only [Subgroup.mem_inf, Subgroup.mem_map, Subgroup.mem_centralizer_iff]
   constructor
@@ -46,14 +49,14 @@ theorem thompsonJ_imM (h : PUHyp M T L) :
     have := AmalTransport.thompsonJ_map_of_injective M.subtype M.subtype_injective (T.subgroupOf M)
     rwa [Subgroup.map_subgroupOf_eq_of_le h.le] at this
   rw [imM, imM, AmalTransport.thompsonJ_map_of_injective _ (puAmalgam h.le).ofA_injective, hJ,
-    PU.map_subtype_subgroupOf]
+    map_subtype_subgroupOf_eq]
 
 theorem baum_imM (h : PUHyp M T L) : baum (imM h.le T) = imM h.le (baum T) := by
   have hB : baum T = (baum (T.subgroupOf M)).map M.subtype := by
     have := baum_map_of_injective M.subtype M.subtype_injective (T.subgroupOf M)
     rwa [Subgroup.map_subgroupOf_eq_of_le h.le] at this
   rw [imM, imM, baum_map_of_injective _ (puAmalgam h.le).ofA_injective, hB,
-    PU.map_subtype_subgroupOf]
+    map_subtype_subgroupOf_eq]
 
 theorem liftT_imSp_eq (h : PUHyp M T L) (hd : S5.IsSp4Data M T L 1 F a) {K : Subgroup G}
     (hKT : K ≤ T) (hQK : pCoreOf 2 M ≤ K) : S5.liftT T a (S5.imSp a K) = K := by
@@ -79,30 +82,6 @@ theorem imSp_le_of_le_vPre (h : PUHyp M T L) {K : Subgroup G} {Y : Subgroup ↥(
     (hK : imM h.le K ≤ S5.vPre h.le a Y) : S5.imSp a K ≤ Y := by
   rw [imM, S5.vPre, Subgroup.map_le_map_iff_of_injective (puAmalgam h.le).ofA_injective] at hK
   exact Subgroup.map_le_iff_le_comap.2 hK
-
-omit [Finite G] in
-theorem card_mul_card_le_card_sup' {Γ : Type*} [Group Γ] {A B : Subgroup Γ}
-    [Finite ↥(A ⊔ B)] (hAB : A ⊓ B = ⊥) : Nat.card ↥A * Nat.card ↥B ≤ Nat.card ↥(A ⊔ B) := by
-  rw [← Nat.card_prod]
-  refine Nat.card_le_card_of_injective
-    (fun p => ⟨(p.1 : Γ) * p.2, Subgroup.mul_mem_sup p.1.2 p.2.2⟩) ?_
-  rintro ⟨x, y⟩ ⟨x', y'⟩ heq
-  have heq' : (x : Γ) * y = x' * y' := congrArg Subtype.val heq
-  have h1 : (x' : Γ)⁻¹ * x = y' * (y : Γ)⁻¹ := by
-    calc (x' : Γ)⁻¹ * x = (x' : Γ)⁻¹ * (x * y) * (y : Γ)⁻¹ := by group
-      _ = (x' : Γ)⁻¹ * (x' * y') * (y : Γ)⁻¹ := by rw [heq']
-      _ = y' * (y : Γ)⁻¹ := by group
-  have hmem : (x' : Γ)⁻¹ * x ∈ A ⊓ B :=
-    ⟨A.mul_mem (A.inv_mem x'.2) x.2, h1 ▸ B.mul_mem y'.2 (B.inv_mem y.2)⟩
-  rw [hAB, Subgroup.mem_bot] at hmem
-  have hx : x = x' := Subtype.ext (by
-    calc (x : Γ) = x' * ((x' : Γ)⁻¹ * x) := by group
-      _ = x' := by rw [hmem, mul_one])
-  have hy : y = y' := Subtype.ext (by
-    have h2 : y' * (y : Γ)⁻¹ = 1 := h1 ▸ hmem
-    calc (y : Γ) = (y' * (y : Γ)⁻¹)⁻¹ * y' := by group
-      _ = y' := by rw [h2, inv_one, one_mul])
-  rw [hx, hy]
 
 theorem false_of_base (h : PUHyp M T L) (hb : 2 < critDist (puAmalgam h.le))
     (hd : S5.IsSp4Data M T L 1 F a) (hXL : ⁅Xq M, L⁆ ≤ Uq M T L)
@@ -134,20 +113,20 @@ theorem false_of_base (h : PUHyp M T L) (hb : 2 < critDist (puAmalgam h.le))
   have hJ₀T : J₀ ≤ T := iSup₂_le fun E hE => (S5.offSetM_le 2 hE)
   have hQB : Qv _ (baseB (puAmalgam h.le)) = imM h.le T := puAmalgam.qv_baseB h.le
   have hJαB : Jα ≤ Qv _ (baseB (puAmalgam h.le)) := by rw [hJα₀, hQB]; exact imM_mono h.le hJ₀T
-  obtain ⟨K₀, hK₀T, hK₀M, hK₀⟩ := S5B.exists_eq_imM h.le (hQB ▸ (inf_le_right.trans hJαB) :
+  obtain ⟨K₀, hK₀T, hK₀M, hK₀⟩ := S5.exists_eq_imM h.le (hQB ▸ (inf_le_right.trans hJαB) :
     Jδ ⊓ Jα ≤ imM h.le T)
   have hαβ := adj_baseA_baseB (puAmalgam h.le)
   have hδβ : (puAmalgam h.le).treeGraph.Adj (x • baseA (puAmalgam h.le)) (baseB _) := by
     rw [← hxB]
     exact (adj_smul _ x _ _).mpr hαβ
   have hδM : IsMVtx _ (x • baseA (puAmalgam h.le)) :=
-    (isMVtx_smul _ x _).mpr (isMVtx_baseA _)
+    (PU.isMVtx_smul _ x _).mpr (PU.isMVtx_baseA _)
   have hQαJα : Qv _ (baseA (puAmalgam h.le)) ≤ Jα := S5B.qv_le_jOff h (by norm_num)
-    (isMVtx_baseA _) hαβ
+    (PU.isMVtx_baseA _) hαβ
   have hQδJδ : Qv _ (x • baseA (puAmalgam h.le)) ≤ Jδ := S5B.qv_le_jOff h (by norm_num) hδM hδβ
-  have hQA : Qv _ (baseA (puAmalgam h.le)) = imM h.le (pCoreOf 2 M) := S5B.qv_baseA_eq h
+  have hQA : Qv _ (baseA (puAmalgam h.le)) = imM h.le (pCoreOf 2 M) := S5.qv_baseA_eq h
   have hQK₀ : pCoreOf 2 M ≤ K₀ := by
-    rw [← imM_le_imM_iff h.le (pCoreOf_le' M), ← hQA, ← hK₀]
+    rw [← imM_le_imM_iff h.le (LocalAnalysis.UniquenessCase.UC22.uc22p20b_pCoreOf_le M), ← hQA, ← hK₀]
     exact le_inf hQα hQαJα
   have hK₀J₀ : K₀ ≤ J₀ := by
     rw [← imM_le_imM_iff h.le hK₀M, ← hK₀, ← hJα₀]
@@ -158,7 +137,7 @@ theorem false_of_base (h : PUHyp M T L) (hb : 2 < critDist (puAmalgam h.le))
     rw [← S5.vIm_imM h, ← hK₀]
     exact Subgroup.map_mono (Subgroup.comap_mono (le_inf hQδJδ hQδ))
   have hcK₀ : Nat.card (S5.imSp a K₀) ≤ 4 := by
-    rw [hd.card_imSp h hK₀T, ← S5B.relIndex_imM h.le hK₀M, ← hQA, ← hK₀]
+    rw [hd.card_imSp h hK₀T, ← S33.relIndex_imM h.le hK₀M, ← hQA, ← hK₀]
     exact hidx
   have hcX : 4 ≤ Nat.card ↥(MSP.xPoint s ⊔ MSP.xPoint s') := by
     have h1 := card_mul_card_le_card_sup' (S5.xPoint_inf_xPoint hs hs' hss)
@@ -191,7 +170,7 @@ theorem false_of_base (h : PUHyp M T L) (hb : 2 < critDist (puAmalgam h.le))
         rw [hJα₀, hJK, ← hK₀]
         exact inf_le_left
       have : Finite ↥(Qv _ (baseB (puAmalgam h.le))) :=
-        finite_qv _ h.hyp20 (not_isMVtx_baseB _)
+        finite_qv _ h.hyp20 (PU.not_isMVtx_baseB _)
       have hJδB : Jδ ≤ Qv _ (baseB (puAmalgam h.le)) := S5B.jOff_le_qv h.le L _ _ _
       have : Finite ↥Jδ := Finite.of_injective _ (Subgroup.inclusion_injective hJδB)
       have hcd : Nat.card Jδ = Nat.card Jα := by
@@ -206,29 +185,29 @@ theorem false_of_base (h : PUHyp M T L) (hb : 2 < critDist (puAmalgam h.le))
   have hbaum₀ : baum T ≤ J₀ := hJ₀eq ▸ baum_le_liftT_qLine h hd hXL hne hl hTl₀ hlT
   have hxN : x ∈ Subgroup.normalizer (imM h.le T : Set (puAmalgam h.le).Universal) :=
     hQB ▸ stab_le_normalizer_qv _ _ hx
-  have hJT : thompsonJ T ≤ M := (C1GN.thompsonJ_le T).trans h.le
+  have hJT : thompsonJ T ≤ M := (Setup.Campbell.thompsonJ_le_self' T).trans h.le
   have hBT : baum T ≤ M := inf_le_left.trans h.le
   have hthomK : thompsonJ T ≤ K₀ := by
     rw [← imM_le_imM_iff h.le hJT, ← hK₀, ← thompsonJ_imM h]
     have hN : x ∈ Subgroup.normalizer (thompsonJ (imM h.le T) : Set _) :=
-      S51.normalizer_le_of_char (C1GN.thompsonJ_le (imM h.le T))
+      normalizer_le_normalizer_of_characteristic (Setup.Campbell.thompsonJ_le_self' (imM h.le T))
         (QuasithinUnique.Setup.characteristic_thompsonJ (imM h.le T)) hxN
     have h1 : thompsonJ (imM h.le T) ≤ Jα := by
       rw [thompsonJ_imM h, hJα₀]
       exact imM_mono h.le hthom₀
     refine le_inf ?_ h1
-    rw [← map_conj_eq_of_mem_normalizer hN, hJδmap]
+    rw [← LocalAnalysis.RankThreeTheoremC.TenThirteen.SolvNone.map_conj_eq_of_mem_normalizer_l28 hN, hJδmap]
     exact Subgroup.map_mono h1
   have hbaumK : baum T ≤ K₀ := by
     rw [← imM_le_imM_iff h.le hBT, ← hK₀, ← baum_imM h]
     have hN : x ∈ Subgroup.normalizer (baum (imM h.le T) : Set _) :=
-      S51.normalizer_le_of_char (inf_le_left : baum (imM h.le T) ≤ imM h.le T)
+      normalizer_le_normalizer_of_characteristic (inf_le_left : baum (imM h.le T) ≤ imM h.le T)
         (C1GN.characteristic_baum (imM h.le T)) hxN
     have h1 : baum (imM h.le T) ≤ Jα := by
       rw [baum_imM h, hJα₀]
       exact imM_mono h.le hbaum₀
     refine le_inf ?_ h1
-    rw [← map_conj_eq_of_mem_normalizer hN, hJδmap]
+    rw [← LocalAnalysis.RankThreeTheoremC.TenThirteen.SolvNone.map_conj_eq_of_mem_normalizer_l28 hN, hJδmap]
     exact Subgroup.map_mono h1
   exact false_of_xPoint hd h hb hs hs' hK₀T hK₀eq hK₀a hthomK hbaumK
 

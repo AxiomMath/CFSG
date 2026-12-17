@@ -4,6 +4,8 @@ public import CFSG.Quasithin.EmptyFaithful.S1421Q9A
 public import CFSG.Quasithin.EmptyFaithful.S1421Q9B
 public import CFSG.Quasithin.EmptyFaithful.S1421Q9D
 public import CFSG.Quasithin.Vol2.Ch1Eight
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
 
 public section
 
@@ -25,7 +27,7 @@ theorem exists_mem_not_mem_normalizer (hlt : S1421.sOf T K1 < T) :
 theorem lt_conjClosure_of_not_mem_normalizer {K1 T : Subgroup G} {t : G} (ht : t ∈ T)
     (htn : t ∉ Subgroup.normalizer (K1 : Set G)) : K1 < conjClosure K1 T := by
   refine lt_of_le_of_ne (le_conjClosure K1 T) fun h => htn ?_
-  apply mem_normalizer_of_conj_le
+  apply mem_normalizer_of_forall_conj_mem
   intro k hk
   have h1 := mem_conjClosure ht hk
   rwa [← h] at h1
@@ -79,7 +81,7 @@ theorem two_le_pRank_conjClosure (h37 : A37ForSQTK) (h38 : A38ForSQTK)
     exact htn (hle (st.hyp.toQTFE14.t_le_mc htT))
   · obtain ⟨r', hr'mem, hr'⟩ := Subgroup.mem_map.mp htbT
     set π := QuotientGroup.mk' (CFSG.pCore 2 ↥(mcOf T)) with hπ
-    have haMc : a ∈ mcOf T := k1_le_mcOf st haK1
+    have haMc : a ∈ mcOf T := S1421.K1_le_mcOf st haK1
     let a' : ↥(mcOf T) := ⟨a, haMc⟩
     let b' : ↥(mcOf T) := r' * a' * r'⁻¹
     have hrT1 : (r' : G) ∈ T1 := hr'mem
@@ -87,7 +89,7 @@ theorem two_le_pRank_conjClosure (h37 : A37ForSQTK) (h38 : A38ForSQTK)
     have hπb : π b' = tb * π a' * tb⁻¹ := by
       simp only [b', map_mul, map_inv, hr']
     have hbq : π b' ∈ (modO2Image (mcOf T) Kc).map (MulAut.conj tb).toMonoidHom := by
-      rw [A38.mem_map_conj]
+      rw [burnsideJ27_mem_map_conj]
       have h1 : tb⁻¹ * π b' * tb = π a' := by
         rw [hπb]
         group
@@ -152,7 +154,7 @@ theorem two_le_pRank_conjClosure (h37 : A37ForSQTK) (h38 : A38ForSQTK)
       exact ⟨by exact_mod_cast h4, by exact_mod_cast h5⟩
     have hMcX : conjClosure K1 T1 ≤ mcOf T :=
       conjClosure_le fun h hh z hz => (mcOf T).mul_mem
-        ((mcOf T).mul_mem (hT1.1 hh) (k1_le_mcOf st hz)) ((mcOf T).inv_mem (hT1.1 hh))
+        ((mcOf T).mul_mem (hT1.1 hh) (S1421.K1_le_mcOf st hz)) ((mcOf T).inv_mem (hT1.1 hh))
     have hXR : conjClosure K1 T1 ≤ Subgroup.normalizer (pCoreOf 2 (mcOf T) : Set G) :=
       hMcX.trans (le_normalizer_pCoreOf 2 (mcOf T))
     have haX : a ∈ conjClosure K1 T1 := le_conjClosure K1 T1 haK1
@@ -172,7 +174,7 @@ theorem case2 (h37 : A37ForSQTK) (h38 : A38ForSQTK) (h39 : A39ForSQTK) (h128One 
     show K1 ∈ cComp (K1 ⊔ T)
     rw [sup_eq_hStar st]
     exact hK1
-  obtain ⟨Kc, hKc, hKKc⟩ := exists_cComp_mcOf h37 h39 st hBl (k1_le_mcOf st)
+  obtain ⟨Kc, hKc, hKKc⟩ := exists_cComp_mcOf h37 h39 st hBl (S1421.K1_le_mcOf st)
   refine ⟨Kc, hKc, hKKc, ?_, ?_⟩
   · calc oTwoUpper H ≤ H := oTwoUpper_le H
       _ = K1 ⊔ T := (sup_eq_hStar st).symm

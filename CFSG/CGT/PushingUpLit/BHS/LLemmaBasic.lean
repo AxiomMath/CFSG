@@ -2,6 +2,7 @@ module
 
 public import CFSG.CGT.PushingUpLit.NineChoiceJ
 public import CFSG.Quasithin.Background.A1bBasic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -54,12 +55,9 @@ theorem mem_normalizer_starIn {X A U : Subgroup Γ} {x : Γ} (hx : x ∈ X)
   rw [MulEquiv.toMonoidHom_eq_coe] at h2
   exact Subgroup.mem_normalizer_iff_map_conj_eq.mpr h2
 
-theorem card_conjSub (g : Γ) (H : Subgroup Γ) : Nat.card (conjSub g H) = Nat.card H :=
-  Subgroup.card_map_of_injective (MulAut.conj g).injective
-
 theorem card_starIn_conjSub {X A U : Subgroup Γ} {h : Γ} (hh : h ∈ X) :
     Nat.card (starIn X A (conjSub h U)) = Nat.card (starIn X A U) := by
-  rw [starIn_conjSub hh, card_conjSub]
+  rw [starIn_conjSub hh, BHS7.OMS.card_conjSub_eq]
 
 theorem conjSub_self_of_mem {H : Subgroup Γ} {a : Γ} (ha : a ∈ H) : conjSub a H = H := by
   ext x
@@ -71,46 +69,13 @@ theorem conjSub_self_of_mem {H : Subgroup Γ} {a : Γ} (ha : a ∈ H) : conjSub 
   · intro hx
     exact H.mul_mem (H.mul_mem (H.inv_mem ha) hx) ha
 
-theorem conjSub_sup (g : Γ) (H K : Subgroup Γ) :
-    conjSub g (H ⊔ K) = conjSub g H ⊔ conjSub g K :=
-  Subgroup.map_sup _ _ _
-
-theorem mem_sup_iff_of_le_normalizer {K R : Subgroup Γ}
-    (h : K ≤ Subgroup.normalizer (R : Set Γ)) {x : Γ} :
-    x ∈ K ⊔ R ↔ ∃ k ∈ K, ∃ r ∈ R, x = k * r := by
-  constructor
-  · intro hx
-    let P : Subgroup Γ :=
-      { carrier := {x | ∃ k ∈ K, ∃ r ∈ R, x = k * r}
-        one_mem' := ⟨1, K.one_mem, 1, R.one_mem, by simp⟩
-        mul_mem' := by
-          rintro _ _ ⟨k₁, hk₁, r₁, hr₁, rfl⟩ ⟨k₂, hk₂, r₂, hr₂, rfl⟩
-          refine ⟨k₁ * k₂, K.mul_mem hk₁ hk₂, k₂⁻¹ * r₁ * k₂ * r₂, ?_, by group⟩
-          refine R.mul_mem ?_ hr₂
-          have := (Subgroup.mem_normalizer_iff.mp (h (K.inv_mem hk₂)) r₁).mp hr₁
-          simpa [mul_assoc] using this
-        inv_mem' := by
-          rintro _ ⟨k, hk, r, hr, rfl⟩
-          refine ⟨k⁻¹, K.inv_mem hk, k * r⁻¹ * k⁻¹, ?_, by group⟩
-          have := (Subgroup.mem_normalizer_iff.mp (h hk) r⁻¹).mp (R.inv_mem hr)
-          simpa [mul_assoc] using this }
-    have hKP : K ≤ P := fun k hk => ⟨k, hk, 1, R.one_mem, by simp⟩
-    have hRP : R ≤ P := fun r hr => ⟨1, K.one_mem, r, hr, by simp⟩
-    exact sup_le hKP hRP hx
-  · rintro ⟨k, hk, r, hr, rfl⟩
-    exact (K ⊔ R).mul_mem (Subgroup.mem_sup_left hk) (Subgroup.mem_sup_right hr)
-
-theorem conjSub_inf (g : Γ) (H K : Subgroup Γ) :
-    conjSub g (H ⊓ K) = conjSub g H ⊓ conjSub g K :=
-  Subgroup.map_inf _ _ _ (MulAut.conj g).injective
-
 theorem isPGroup_conjSub {p : ℕ} {H : Subgroup Γ} (hH : IsPGroup p H) (g : Γ) :
     IsPGroup p (conjSub g H) :=
   hH.map _
 
 theorem conjSub_eq_of_conjSub_le [Finite Γ] {x : Γ} {H : Subgroup Γ} (h : conjSub x H ≤ H) :
     conjSub x H = H :=
-  Subgroup.eq_of_le_of_card_ge h (by rw [card_conjSub])
+  Subgroup.eq_of_le_of_card_ge h (by rw [BHS7.OMS.card_conjSub_eq])
 
 theorem conjSub_lt_of_lt [Finite Γ] {X M : Subgroup Γ} (hMX : M < X) {x : Γ} (hx : x ∈ X) :
     conjSub x M < X := by
@@ -118,9 +83,9 @@ theorem conjSub_lt_of_lt [Finite Γ] {X M : Subgroup Γ} (hMX : M < X) {x : Γ} 
     have := conjSub_mono x hMX.le
     rwa [conjSub_self_of_mem hx] at this
   refine lt_of_le_of_ne h1 fun h => ?_
-  have h2 := Nine.card_lt_of_lt hMX
+  have h2 := r889_card_lt_of_lt hMX
   have h3 : Nat.card (conjSub x M) = Nat.card X := by rw [h]
-  rw [card_conjSub] at h3
+  rw [BHS7.OMS.card_conjSub_eq] at h3
   omega
 
 theorem isSylowOf_of_le_of_le {X Y T : Subgroup Γ} (hT : IsSylowOf 2 T X) (hTY : T ≤ Y)

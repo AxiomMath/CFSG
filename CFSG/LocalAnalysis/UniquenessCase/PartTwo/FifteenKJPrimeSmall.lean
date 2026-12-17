@@ -7,6 +7,7 @@ public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.FifteenKJPrimeSym4
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.FifteenKJPrimeO4
 import CFSG.Quasithin.Background.B5FinSp
 import CFSG.ClassicalInvolution.SmallCases.UpgradeCoverClassical
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -18,58 +19,6 @@ private theorem s15k_jp_stab {W : Type} [CommGroup W] {D : FFModel} {J : Subgrou
     {R Z : Subgroup W} (h : D.Realizes J R Z) : ∀ j ∈ J, ∀ r ∈ R, j r ∈ R := by
   obtain ⟨π, -, -, -, hUinv, -⟩ := h
   exact fun j hj r hr => hUinv ⟨j, hj⟩ r hr
-
-private theorem s15k_jp_card_eq {W : Type} [CommGroup W] {D : FFModel}
-    {J : Subgroup (MulAut W)} {R : Subgroup W} (h : D.Realizes J R ⊥) (hker : D.ker = ⊥) :
-    Nat.card R = Nat.card D.sec := by
-  obtain ⟨π, -, -, -, -, -, -, -, β, hβs, hβk, -⟩ := h
-  have hker' : D.ker.subgroupOf D.sec = ⊥ := by rw [hker, Subgroup.bot_subgroupOf]
-  have hinj : Function.Injective β := by
-    rw [injective_iff_map_eq_one]
-    intro u hu
-    exact Subtype.ext (Subgroup.mem_bot.1 ((hβk u).1 hu))
-  rw [Nat.card_congr (Equiv.ofBijective β ⟨hinj, hβs⟩)]
-  exact Nat.card_congr ((QuotientGroup.quotientMulEquivOfEq hker').trans
-    QuotientGroup.quotientBot).toEquiv
-
-private theorem s15k_jp_core_card_three : Nat.card (G6.coreMod 3) = 4 := by
-  show Nat.card {x : G6.PermMod 3 // ∑ i, Multiplicative.toAdd x i = 0} = 4
-  rw [Nat.card_eq_fintype_card]
-  decide +kernel
-
-private theorem s15k_jp_ker_three : (FFModel.symDn 3).ker = ⊥ := by
-  show Subgroup.zpowers (G6.allOnes 3) ⊓ G6.coreMod 3 = ⊥
-  rw [eq_bot_iff]
-  rintro z ⟨hz1, hz2⟩
-  rw [Subgroup.mem_bot]
-  obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.1 hz1
-  have hsq : G6.allOnes 3 * G6.allOnes 3 = 1 := by decide +kernel
-  have hnot : G6.allOnes 3 ∉ G6.coreMod 3 := by
-    rw [G6.mem_coreMod]
-    decide +kernel
-  have hord : orderOf (G6.allOnes 3) = 2 := by
-    have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-    exact orderOf_eq_prime (by rw [pow_two]; exact hsq) (by decide +kernel)
-  have hmod := zpow_mod_orderOf (G6.allOnes 3) k
-  rw [hord] at hmod
-  simp only [Nat.cast_ofNat] at hmod
-  rw [← hmod]
-  rcases Int.emod_two_eq_zero_or_one k with h | h
-  · rw [h, zpow_zero]
-  · exfalso
-    apply hnot
-    rw [← hmod, h, zpow_one] at hz2
-    exact hz2
-
-private theorem s15k_jp_symDn3_faithful : (FFModel.symDn 3).Faithful := by
-  have key : ∀ σ : Equiv.Perm (Fin 3), (∀ m : G6.PermMod 3, ∑ i, Multiplicative.toAdd m i = 0 →
-      G6.permAct 3 σ m * m⁻¹ = 1) → σ = 1 := by
-    decide +kernel
-  intro σ hσ
-  refine key σ fun m hm => ?_
-  have h1 : G6.permAct 3 σ m * m⁻¹ ∈ Subgroup.zpowers (G6.allOnes 3) ⊓ G6.coreMod 3 := hσ m hm
-  have h2 : Subgroup.zpowers (G6.allOnes 3) ⊓ G6.coreMod 3 = ⊥ := s15k_jp_ker_three
-  rwa [h2, Subgroup.mem_bot] at h1
 
 theorem s15k_jp_sym_three {W : Type} [CommGroup W] [Finite W] (hW : ∀ w : W, w ^ 2 = 1)
     {J : Subgroup (MulAut W)} {R : Subgroup W} (h : SymmetricNatural J R ⊥ 3)
@@ -141,20 +90,6 @@ theorem s15k_jp_sp_four {W : Type} [CommGroup W] {J : Subgroup (MulAut W)} {R : 
   exact s15k_jp_sym_five (by norm_num)
     (B5FinSp.symmetricNatural_six_of_binaryNaturalSp4 ⟨K, hF, hfin, hcard, hreal⟩)
 
-private theorem s15k_jp_bc_eq_one {K : Type} [Field K] (e : K ≃+* ZMod 2) {b c : K}
-    (hpoly : ∀ s : K, s ^ 2 + b * s + c ≠ 0) : e b = 1 ∧ e c = 1 := by
-  have hpoly' : ∀ t : ZMod 2, t ^ 2 + e b * t + e c ≠ 0 := by
-    intro t h0
-    apply hpoly (e.symm t)
-    apply e.injective
-    simpa using h0
-  have h0 := hpoly' 0
-  have h1 := hpoly' 1
-  generalize e b = x at h0 h1 ⊢
-  generalize e c = y at h0 h1 ⊢
-  revert x y
-  decide
-
 theorem s15k_jp_orth_minus_four {W : Type} [CommGroup W] {J : Subgroup (MulAut W)}
     {R : Subgroup W} (h : NatOrthMinus J R ⊥ 4 1) : SymmetricNatural J R ⊥ 5 := by
   obtain ⟨-, K, hF, hfin, b, c, hcard, hpoly, hreal⟩ := h
@@ -162,7 +97,7 @@ theorem s15k_jp_orth_minus_four {W : Type} [CommGroup W] {J : Subgroup (MulAut W
   have : Fintype K := Fintype.ofFinite K
   have hK' : Fintype.card K = 2 := by rwa [← Nat.card_eq_fintype_card]
   let e : K ≃+* ZMod 2 := (ZMod.ringEquivOfPrime K Nat.prime_two hK').symm
-  obtain ⟨hb, hc⟩ := s15k_jp_bc_eq_one e hpoly
+  obtain ⟨hb, hc⟩ := bc_of_irred e hpoly
   have hmap := CFSG.ClassicalInvolution.Upgrade.map_closure_preserving
     (QK := StatedQuadMinus 2 K b c) (QL := StatedQuadMinus 2 (ZMod 2) 1 1) e
     (fun v => CFSG.ClassicalInvolution.Upgrade.statedQuadMinus_comp e hb hc v)

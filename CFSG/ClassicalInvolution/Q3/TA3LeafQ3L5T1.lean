@@ -4,6 +4,8 @@ public import CFSG.ClassicalInvolution.Q3.TA3LeafQ3L5SL
 public import CFSG.ClassicalInvolution.Q3.TA3LeafQ5Sp4Fix
 public import CFSG.LocalAnalysis.ComponentClassification.CatalogueBGeneralLinearSmall
 public import CFSG.ClassicalInvolution.Q3.TA3LeafQ3L5Blk
+import CFSG.Mathlib.GroupTheory.IsPerfect
+import CFSG.Shared.Mathlib.GroupTheory.IsPerfect
 
 public noncomputable section
 
@@ -89,7 +91,7 @@ theorem perfect_le_H₁ (M : Subgroup SL(2 + 3, ZMod 3)) (hM : M ≤ Subgroup.ce
     CFSG.ComponentClassification.CatalogueBGeneralLinear.generalLinear_two_small_solvable (ZMod 3)
       (Or.inr (Nat.card_zmod 3))
   let α : M →* GL (Fin 2) (ZMod 3) := (blkHom₁ M hM).toHomUnits
-  have hα := eq_one_of_isPerfect_of_isSolvable α
+  have hα := hom_eq_one α
   intro g hg
   have hc := comm_of_mem_u₁ (hM hg)
   have h1 : p₁ (k := 2) (m := 3) (g : Mat (2 + 3)) = 1 := by

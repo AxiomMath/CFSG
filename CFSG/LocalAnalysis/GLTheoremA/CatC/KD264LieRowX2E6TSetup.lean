@@ -29,6 +29,7 @@ public import CFSG.LocalAnalysis.GLTheoremA.S9.Inputs
 public import CFSG.LocalAnalysis.GLTheoremA.Sec5Setup
 public import CFSG.RankThree.Chevalley.SteinbergBID4CentralKernel
 public import CFSG.RankThree.PartOne.KE.E8D4Family
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
 
 public section
 
@@ -187,11 +188,6 @@ theorem iInf_fixSubgroup_eq_comap [IsAlgClosed Ω] (hK : Nat.card K = (2 ^ 1) ^ 
         _ = _ := by group
     exact h2
 
-theorem natCard_quotCenter_eq {A B : Type*} [Group A] [Group B] (e : A ≃* B) :
-    Nat.card (A ⧸ Subgroup.center A) = Nat.card (B ⧸ Subgroup.center B) :=
-  Nat.card_congr (QuotientGroup.congr (Subgroup.center A) (Subgroup.center B) e
-    (Subgroup.map_center_eq e)).toEquiv
-
 @[expose] noncomputable def jgEquiv {A B : Type*} [Group A] [Group B] (J : Subgroup B)
     (φ : A →* B) (hφ : Function.Injective φ) (hJ : J ≤ φ.range) : ↥(J.comap φ) ≃* ↥J :=
   (Subgroup.equivMapOfInjective (J.comap φ) φ hφ).trans
@@ -231,7 +227,7 @@ theorem exists_component_of_lang [IsAlgClosed Ω] (hK : Nat.card K = (2 ^ 1) ^ 2
       rw [this, top_inf_eq]
     rwa [h2] at h1
   · exact (CFSG.Open.IsQuasisimple.congr (jgEquiv Jg φ hinj hJle)).2 hq
-  · rw [natCard_quotCenter_eq (jgEquiv Jg φ hinj hJle)]
+  · rw [card_quotient_center_congr (jgEquiv Jg φ hinj hJle)]
     exact h3
 
 end Setup

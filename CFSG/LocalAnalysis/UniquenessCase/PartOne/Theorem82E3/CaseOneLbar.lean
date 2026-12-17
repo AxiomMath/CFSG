@@ -8,6 +8,7 @@ import CFSG.Foundations.SteinbergCADefinitionNodes
 import CFSG.GroupTheory.ABGLocalTools.OddOrderLocal
 import CFSG.GroupTheory.PGroup.CardCoprime
 import CFSG.LocalAnalysis.SectionRank.AmbientRank
+import CFSG.Shared.LocalAnalysis.SectionRank.SQT_2
 
 public section
 

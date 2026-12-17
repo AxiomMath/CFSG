@@ -3,6 +3,7 @@ module
 public import CFSG.GH74.Generic.BProg.B2.GenLocU3Lift
 import CFSG.GH74.Generic.BProg.B2.GenLocDiagU
 public import CFSG.LocalAnalysis.ComponentInitial.UnitaryHigherPrimeForm
+import CFSG.Mathlib.LinearAlgebra.Matrix.IsDiag
 
 public section
 
@@ -25,15 +26,15 @@ theorem exists_frame (h : UnitaryFieldData p f F) (hp2 : p ≠ 2) (hq : 3 ≤ p 
   classical
   have hFin : Finite F := h.finite
   have : Finite J := Finite.of_surjective θ hθ.surj
-  obtain ⟨hab, hsq⟩ := WeakSigGen.forall_of_isElementaryAbelian hD
-  have h2 := GenLocU3Desc.two_ne_zero' h hp2
+  obtain ⟨hab, hsq⟩ := GLS.C3.Layer1.Back.forall_of_isElementaryAbelian hD
+  have h2 := B3.S45EvenN5D8.two_ne_zero_of_prime_ne_two h hp2
   have hker : θ.ker ≤ Subgroup.center ↥(unitarySU p f F 3) := by
     rw [hθ.ker]; exact unitaryScalars_le_center h 3
   have hPerf : Group.IsPerfect ↥(unitarySU p f F 3) :=
     (CFSG.GH74.Generic.S45.isPerfect_and_center_unitarySU' h hp2 (le_refl 3)).1
   set E : Subgroup J := D.comap (MulAut.conj : J →* MulAut J) with hEdef
   have hE : CFSG.IsElementaryAbelian 2 ↥E := by
-    refine WeakSigGen.isElementaryAbelian_of_forall
+    refine GLS.Stage2.Signalizer.Odd87.isElementaryAbelian_two_of_forall
       (fun a ha b hb => hinj ?_) (fun a ha => hinj ?_)
     · rw [map_mul, map_mul]; exact hab _ ha _ hb
     · rw [map_mul, map_one]; exact hsq _ ha
@@ -118,10 +119,10 @@ theorem exists_frame_inner (h : UnitaryFieldData p f F) (hp2 : p ≠ 2) (hθ : I
   classical
   have hFin : Finite F := h.finite
   have : Finite J := Finite.of_surjective θ hθ.surj
-  obtain ⟨hab, hsq⟩ := WeakSigGen.forall_of_isElementaryAbelian hD
+  obtain ⟨hab, hsq⟩ := GLS.C3.Layer1.Back.forall_of_isElementaryAbelian hD
   set E : Subgroup J := D.comap (MulAut.conj : J →* MulAut J) with hEdef
   have hE : CFSG.IsElementaryAbelian 2 ↥E := by
-    refine WeakSigGen.isElementaryAbelian_of_forall
+    refine GLS.Stage2.Signalizer.Odd87.isElementaryAbelian_two_of_forall
       (fun a ha b hb => hinj ?_) (fun a ha => hinj ?_)
     · rw [map_mul, map_mul]; exact hab _ ha _ hb
     · rw [map_mul, map_one]; exact hsq _ ha

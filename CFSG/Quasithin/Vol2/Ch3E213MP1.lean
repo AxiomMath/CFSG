@@ -3,6 +3,7 @@ module
 public import CFSG.Quasithin.Vol2.Ch3E213MShare
 public import CFSG.Quasithin.Vol2.Ch3E213MFam
 public import CFSG.Quasithin.H13.QRCPairedSection
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -11,21 +12,6 @@ namespace CFSG.Quasithin.Ch3E213M
 open CFSG.Open CFSG.QuasithinUnique B6
 open CFSG.LocalAnalysis.ComponentInitial.LinearFlag (projectiveSL)
 open CFSG.QuasithinUnique.Setup (oddResidualPreimage)
-
-theorem card_quotient_pCore_eq {I L : Type*} [Group I] [Group L] {ψ : I →* L}
-    (hψ : Function.Surjective ψ) (hker : ψ.ker = CFSG.pCore 2 I) :
-    Nat.card (I ⧸ CFSG.pCore 2 I) = Nat.card L :=
-  Nat.card_congr ((QuotientGroup.quotientMulEquivOfEq hker.symm).trans
-    (QuotientGroup.quotientKerEquivOfSurjective ψ hψ)).toEquiv
-
-theorem exists_orderOf_nine_of_surjective {G : Type} [Group G] [Finite G] {H : Subgroup G}
-    {I : Subgroup H} {L : Type*} [Group L] {ψ : I →* L} (hψ : Function.Surjective ψ) {c : L}
-    (hc : orderOf c = 9) : ∃ x ∈ I.map H.subtype, orderOf x = 9 := by
-  obtain ⟨y, rfl⟩ := hψ c
-  have hdvd : 9 ∣ orderOf y := hc ▸ orderOf_map_dvd ψ y
-  have hz : orderOf (y ^ (orderOf y / 9)) = 9 := orderOf_pow_orderOf_div (orderOf_pos y).ne' hdvd
-  refine ⟨((y ^ (orderOf y / 9) : I) : H), ⟨_, (y ^ (orderOf y / 9)).2, rfl⟩, ?_⟩
-  rw [Subgroup.orderOf_coe, Subgroup.orderOf_coe, hz]
 
 theorem pkgL2Paired
     (h38 : CFSG.QuasithinUnique.Vol2Native.A38ForSQTKCat) : PkgL2Paired := by
@@ -65,7 +51,7 @@ theorem pkgL2Paired
     exact Subgroup.comap_map_eq_self_of_injective (Subgroup.subtype_injective _) _
   have hcard : (kerIn (M ⊓ Ch3n.pairI V (g : G)⁻¹) (Ch3n.pairI V (g : G)⁻¹)).relIndex
       (Ch3n.pairI V (g : G)⁻¹) = Nat.card L₁ := by
-    rw [hker, ← hIX, relIndex_pCoreOf_map_subtype, card_quotient_pCore_eq hψs hψk']
+    rw [hker, ← hIX, relIndex_pCoreOf_map_subtype, P3.card_quotient_pCore_eq hψs hψk']
   refine ⟨(g : G)⁻¹, H.inv_mem g.2, hpair, hc2, hne, ?_⟩
   rcases Nat.lt_or_ge r 2 with hr | hr
   · obtain ⟨-, -, p, hp, hp2, ⟨eD⟩, -⟩ := hr1c (by omega)

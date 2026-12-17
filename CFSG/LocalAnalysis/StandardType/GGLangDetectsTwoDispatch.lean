@@ -17,13 +17,6 @@ open CFSG.Open CFSG.Blueprint CFSG.Blueprint.Chevalley CFSG.LieType.Chevalley
   CFSG.LocalAnalysis.ComponentInitial.FourGroupChevalley
   CFSG.HardMathSupport.Timmesfeld.LangTorus
 
-private theorem j4fNotSolv {C : Type*} [Group C] (hQ : CFSG.IsQuasisimple C) :
-    ¬ Group.IsSolvable C := by
-  obtain ⟨hperf, hsimple, -⟩ := hQ
-  have : IsSimpleGroup (C ⧸ Subgroup.center C) := hsimple
-  have : Nontrivial C := (QuotientGroup.mk_surjective (s := Subgroup.center C)).nontrivial
-  exact Group.IsPerfect.not_isSolvable C
-
 theorem langRatCentralizerDetectsPTwo_holds :
     LangRatCentralizerDetectsPTwo := by
   classical
@@ -47,7 +40,7 @@ theorem langRatCentralizerDetectsPTwo_holds :
   have hq1 : S.D.q = 2 ^ 1 := by rw [hq]; norm_num
   have hnot : ¬ LangSmallSolv S.D.q S.ρ (rootCharHom a) i := by
     intro hs
-    exact j4fNotSolv hqs
+    exact RankThree.PartTwo.Sec11.fieldCent_not_isSolvable hqs
       (isSolvable_rationalComponent_of_latSolv S hq1 hp hpL π ε hε hpε hρ ha hap i
         (latSolv_of_langSmallSolv S hq1 hp hpL π ε hε hpε hρ ha hap i hs))
   obtain ⟨hs0, hs, hmin⟩ := outer_componentOrbitLength_spec S ha i

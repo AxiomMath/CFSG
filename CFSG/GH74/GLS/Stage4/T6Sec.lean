@@ -12,17 +12,6 @@ open scoped commutatorElement
 
 variable {G : Type} [Group G] [Finite G]
 
-omit [Finite G] in
-theorem t6_coord_equiv {F : Type} [Field F] {φ : SL2 F →* G} (hinj : Function.Injective φ) {K : Subgroup G}
-    (hrange : φ.range = K) {z : G} (hz : φ (negOne F) = z) (hzK : z ∈ K) :
-    ∃ e : ↥K ≃* SL2 F, e ⟨z, hzK⟩ = negOne F := by
-  refine ⟨(MulEquiv.subgroupCongr hrange.symm).trans (MonoidHom.ofInjective hinj).symm, ?_⟩
-  show (MonoidHom.ofInjective hinj).symm (MulEquiv.subgroupCongr hrange.symm ⟨z, hzK⟩) = negOne F
-  rw [MulEquiv.symm_apply_eq]
-  apply Subtype.ext
-  show z = φ (negOne F)
-  rw [hz]
-
 structure T6Mod (N : T2N3 G) (p m : ℕ) : Prop where
   card : ∀ A B : Subgroup G, B ≤ A → (∀ k ∈ N.K₁, ∀ a ∈ A, k * a * k⁻¹ ∈ A) →
     (∀ k ∈ N.K₁, ∀ b ∈ B, k * b * k⁻¹ ∈ B) → (∀ a ∈ A, ∀ a' ∈ A, ⁅a, a'⁆ ∈ B) →

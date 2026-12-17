@@ -21,7 +21,7 @@ noncomputable abbrev levTwoS4b_a {G : Type} [Group G] [Finite G] (c : levTwoS4b_
 theorem levTwoS4b_a_self {G : Type} [Group G] [Finite G] (c : levTwoS4b_Ctx G) (k : c.ιL) :
     levTwoS4b_a c k k = 2 := by
   rw [levTwoS4b_a, weylAction_inv_apply_apply, coroot_single]
-  exact c.T.rootFT.apply_self _
+  exact c.T.rootFT.isGeneralizedCartan.diag _
 
 theorem levTwoS4b_beta_ne {G : Type} [Group G] [Finite G] (c : levTwoS4b_Ctx G) {k l : c.ιL}
     (hkl : k ≠ l) :
@@ -57,7 +57,7 @@ theorem levTwoS4b_pairing_abstract {ι κ : Type} [Fintype ι] [DecidableEq ι]
   have hmemC : C k l * C l k ∈ ({0, 1, 2, 3} : Set ℤ) := hC.apply_mul_apply_mem_of_ne hkl
   have hM : M.M k l = TauCeti.coxeterOrder (C k l * C l k) := by
     rw [← hcox]
-    exact CFSG.LieType.RootSystem.coxeterMatrixOfCartanMatrix_apply C hC.apply_self
+    exact CFSG.LieType.RootSystem.coxeterMatrixOfCartanMatrix_apply C hC.isGeneralizedCartan.diag
       (fun i j h => hC.apply_mul_apply_mem_of_ne h) k l
   apply coxeterOrder_injOn hmem hmemC
   rw [← hord', hord, hM]

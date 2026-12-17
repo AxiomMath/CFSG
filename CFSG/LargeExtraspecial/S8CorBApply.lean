@@ -146,13 +146,13 @@ theorem Nbar_le_zpowers_of_oddCore (H : Hyp4 S g) {t : S.O} (ht : t ∈ S.Lbar g
   have htM : t ∈ S.Mbar := S.Lbar_le_Mbar g ht
   set tX : S.Mbar := ⟨t, htM⟩ with htX
   have hKO : K ≤ timmesfeldOddCore S.Mbar := le_sSup ⟨hKN, hKodd⟩
-  have hOn' := S5.timmesfeldOddCore_normal S.Mbar
+  have hOn' := GF2Type.Smith1979.W4O83.normal_timmesfeldOddCore S.Mbar
   refine le_zpowers_of_conj_mem (X := S.Mbar) (O := (timmesfeldOddCore S.Mbar).map
     S.Mbar.subtype) (L := S.Lbar g) htM htt ht1
     (fun P hP h2 => S5.eq_bot_of_isSubnormal_Mbar S hP h2) (map_subtype_le _) ?_ ?_ ?_
-    (S.Lbar_le_Mbar g) (fun a ha b hb => Lbar_comm S haQ ha hb)
+    (S.Lbar_le_Mbar g) (fun a ha b hb => Setting.Lbar_comm S haQ ha hb)
     (fun l hl => mul_self_of_mem_Lbar S haQ hl) ht ?_ ?_ Nbar_le_Rbar ?_ hN2
-    (self_mem_Nbar H ht)
+    (S5.mem_Nbar_self H ht)
   · intro x hx o' ho'
     obtain ⟨o, ho, ho'o⟩ := Subgroup.mem_map.mp ho'
     have h1 : (⟨x, hx⟩ : S.Mbar) * o * (⟨x, hx⟩ : S.Mbar)⁻¹ ∈ timmesfeldOddCore S.Mbar :=
@@ -330,6 +330,6 @@ theorem false_of_corB (hCorB : TimmesfeldCorBInput) (hFacts : CorBListFacts)
   refine le_antisymm (inf_le_right.trans (Nbar_le_zpowers_of_corB_of_subset hCorB hFacts hCE hIrr
     H hNo C hn ht ht1 hN2 hXR hsimp hnab hin hcomm h2)) ?_
   rw [zpowers_le]
-  exact ⟨ht, self_mem_Nbar H ht⟩
+  exact ⟨ht, S5.mem_Nbar_self H ht⟩
 
 end CFSG.LargeExtraspecial.S8

@@ -14,17 +14,6 @@ namespace CFSG.ClassicalModels
 
 open Matrix TauCeti
 
-theorem typeA_specialLinearSteinberg_eq_frobenius
-    (r : ℕ) (q : PrimePower) (hv : (LieTypeIndex.A r q).Valid) :
-    (TypeALieIndex.ofA r q hv).specialLinearSteinberg =
-      SpecialLinearGroup.map (n := Fin ((TypeALieIndex.ofA r q hv).1.rank + 1))
-        (iterateFrobenius (TypeALieIndex.ofA r q hv).1.Closure
-          (TypeALieIndex.ofA r q hv).1.characteristic
-          (TypeALieIndex.ofA r q hv).1.fieldExponent) := by
-  unfold TypeALieIndex.specialLinearSteinberg TypeALieIndex.specialLinearFrobenius
-  rw [TypeALieIndex.specialLinearGraphAut_ofA]
-  rfl
-
 @[expose] def typeALinearEquivFixedPoints
     (r : ℕ) (q : PrimePower) (hv : (LieTypeIndex.A r q).Valid) :
     SpecialLinearGroup (Fin ((TypeALieIndex.ofA r q hv).1.rank + 1))
@@ -36,7 +25,7 @@ theorem typeA_specialLinearSteinberg_eq_frobenius
       d.specialLinearSteinberg.comp d.carrierEquivSpecialLinear.toMonoidHom := by
     exact MonoidHom.ext fun g => d.carrierEquivSpecialLinear_steinberg g
   let e := TauCeti.fixedSubgroupCongr d.carrierEquivSpecialLinear hintertwine
-  have hF := typeA_specialLinearSteinberg_eq_frobenius r q hv
+  have hF := TypeALieIndex.specialLinearSteinberg_ofA r q hv
   let eF : ↥(fixedSubgroup d.specialLinearSteinberg) ≃*
       fixedSubgroup (SpecialLinearGroup.map (n := Fin (d.1.rank + 1))
         (iterateFrobenius d.1.Closure d.1.characteristic d.1.fieldExponent)) :=

@@ -4,6 +4,11 @@ public import CFSG.LocalAnalysis.SteinbergSFOddHigherLinearFixedRootSelector
 public import CFSG.LocalAnalysis.EvenBN.GMSK.Selector
 public import CFSG.LocalAnalysis.ComponentInitial.SteinbergBUProjectivePlaneLinearField
 public import CFSG.LocalAnalysis.SteinbergSFOddOrthogonalScalarQuotientSL2
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
+import CFSG.LieType.Steinberg.CentralExt.Model
+import CFSG.Shared.LocalAnalysis.ComponentInitial.LocalComponents
 
 public noncomputable section
 
@@ -26,7 +31,7 @@ theorem FixedRootTwoConfig.of_mulEquiv {P P' : Type*} [Group P] [Group P'] {K : 
     [Field K] (e : P ≃* P') {β : MulAut P} {β' : MulAut P'} (hint : ∀ x, e (β x) = β' (e x))
     (h : FixedRootTwoConfig β K) : FixedRootTwoConfig β' K := by
   obtain ⟨S, hSn, hSs, ⟨a, b, hab⟩, ⟨φ⟩, hr⟩ := h
-  have hfix := OddClassSelector.map_fixedSubgroup_of_comm e β β' hint
+  have hfix := CatalogueBOrthogonalFixedTransfer.fixedSubgroup_map_of_intertwining e β β' hint
   let eF : fixedSubgroup β ≃* fixedSubgroup β' :=
     ((fixedSubgroup β).equivMapOfInjective e.toMonoidHom e.injective).trans
       (MulEquiv.subgroupCongr hfix)
@@ -39,7 +44,7 @@ theorem FixedRootTwoConfig.of_mulEquiv {P P' : Type*} [Group P] [Group P'] {K : 
       (fixedSubgroup β').subtype : Subgroup P') : Set P') =
       (fixedSubgroup β ⊓ centralizer ((S.map (fixedSubgroup β).subtype : Subgroup P) :
         Set P)).map e.toMonoidHom := by
-    rw [hmapS, ← SymplecticFourStandard.map_centralizer_mulEquiv, ← hfix,
+    rw [hmapS, ← map_centralizer_of_equiv, ← hfix,
       ← map_inf_eq _ _ _ e.injective]
   refine ⟨S.map eF.toMonoidHom, hSn.map _ eF.surjective, eS.symm.isSimpleGroup,
     ⟨eS a, eS b, fun h' => hab (eS.injective (by rw [map_mul, map_mul, h']))⟩,
@@ -85,17 +90,6 @@ theorem isSimpleGroup_SL2_of_card {K : Type*} [Field K] [Fintype K] {n : ℕ} (h
     CFSG.LinearGroups.linear_projective_simple (K := K) (n := 2) le_rfl (Or.inr ⟨s, hs⟩)
   exact (CFSG.Walter.psl2MulEquivSL2OfCharTwo (K := K)).symm.isSimpleGroup
 
-theorem exists_mul_ne_SL2 (K : Type*) [Field K] :
-    ∃ a b : Matrix.SpecialLinearGroup (Fin 2) K, a * b ≠ b * a := by
-  let a : Matrix.SpecialLinearGroup (Fin 2) K := ⟨!![1, 1; 0, 1], by simp [Matrix.det_fin_two]⟩
-  let b : Matrix.SpecialLinearGroup (Fin 2) K := ⟨!![1, 0; 1, 1], by simp [Matrix.det_fin_two]⟩
-  refine ⟨a, b, fun h => ?_⟩
-  have h00 := congrArg (fun g : Matrix.SpecialLinearGroup (Fin 2) K =>
-    (g : Matrix (Fin 2) (Fin 2) K) 0 0) h
-  change ((a : Matrix (Fin 2) (Fin 2) K) * (b : Matrix (Fin 2) (Fin 2) K)) 0 0 =
-    ((b : Matrix (Fin 2) (Fin 2) K) * (a : Matrix (Fin 2) (Fin 2) K)) 0 0 at h00
-  simp [a, b, Matrix.mul_apply, Fin.sum_univ_two] at h00
-
 theorem subgroupOf_fixedRoot_data {D : Type*} [Group D] {n : ℕ} (hn : 2 ≤ n) {K : Type*}
     [Field K] [Fintype K] (hK : Fintype.card K = 2 ^ n) {α : MulAut D} {S : Subgroup D}
     (hSα : S ≤ α.toMonoidHom.eqLocus (MonoidHom.id D))
@@ -109,7 +103,7 @@ theorem subgroupOf_fixedRoot_data {D : Type*} [Group D] {n : ℕ} (hn : 2 ≤ n)
   obtain ⟨φ⟩ := hSK
   let e := (Subgroup.subgroupOfEquivOfLe hSα).trans φ
   have := isSimpleGroup_SL2_of_card hn hK
-  obtain ⟨a, b, hab⟩ := exists_mul_ne_SL2 K
+  obtain ⟨a, b, hab⟩ := SL2_not_comm K
   refine ⟨e.isSimpleGroup, ⟨e.symm a, e.symm b, fun h => hab (e.symm.injective (by
     rw [map_mul, map_mul, h]))⟩, ⟨e⟩, ?_⟩
   rw [subgroupOf_map_subtype, inf_of_le_left hSα]
@@ -123,10 +117,6 @@ theorem two_bound_of_fixedRootRankOne {D : Type*} [Group D] {α : MulAut D} {S :
   intro W hW hWp
   rw [subgroupOf_map_subtype, inf_of_le_left hSα] at hW
   exact (hr W hW hWp).1
-
-theorem statedClassicalModel_of_lieModel {D : Type} [Group D] {t : StatedLieTag} {m p f : ℕ}
-    (ht : t ∈ classicalTags) (h : LieModel D t m p f) : StatedClassicalModel D t m p f :=
-  CFSG.Blueprint.LieModel.statedClassicalModel h ht
 
 end OddClassicalRankOne
 
@@ -181,7 +171,7 @@ theorem symmetric_case_two {ℓ e : ℕ} (hℓ : ℓ.Prime) (hℓ2 : ℓ ≠ 2) 
       CatalogueBAlternatingIsometry.basisMatrixEquiv (Pi.basisFun F (Fin d))
         (y : (Fin d → F) ≃ₗ[F] (Fin d → F)) := fun y => rfl
   set Y := (Xh.subgroupOf O).map eO.symm.toMonoidHom
-  have hY : CFSG.IsComponent Y := isComponent_map_of_isComponent eO.symm
+  have hY : CFSG.IsComponent Y := LocalCores.isComponent_map_mulEquiv eO.symm
     ((isComponentOf_iff_isComponent_subgroupOf hXh.1).mp hXh)
   set ψ : Y →* MulAut (projectiveSL d F) :=
     (conjAut d F).comp (O.subtype.comp (eO.toMonoidHom.comp Y.subtype))
@@ -233,7 +223,7 @@ theorem symmetric_case_two {ℓ e : ℕ} (hℓ : ℓ.Prime) (hℓ2 : ℓ ≠ 2) 
       rw [← conjAut_toGL]
       change conjAut d F (SpecialLinearGroup.toGL g) = conjAut d F ((eO t : O) : GL (Fin d) F)
       exact congrArg _ (Units.ext rfl)
-    have hconj := OddClassSelector.conj_injective hZ
+    have hconj := conj_injective_of_center_bot hZ
     set W := φT.range.comap (MulAut.conj : projectiveSL d F →* MulAut (projectiveSL d F))
     have hWcard : Nat.card W = Nat.card φT.range := by
       rw [← Subgroup.card_map_of_injective hconj, Subgroup.map_comap_eq_self hinn]
@@ -296,14 +286,14 @@ theorem projective_selector_two {ℓ e : ℕ} (hℓ : ℓ.Prime) (hℓ2 : ℓ �
     obtain ⟨x, y, hxy⟩ := hSnab
     exact ⟨((x : fixedSubgroup β) : projectiveSL d F), ((y : fixedSubgroup β) : projectiveSL d F),
       fun h => hxy (Subtype.ext (Subtype.ext h))⟩
-  have hZ : center (projectiveSL d F) = ⊥ := ComponentInitial.center_eq_bot_of_isSimpleGroup hnabP
-  have hconj := OddClassSelector.conj_injective hZ
+  have hZ : center (projectiveSL d F) = ⊥ := HardMathSupport.Solomon.Coordinator.b3Lie_center_eq_bot hnabP
+  have hconj := conj_injective_of_center_bot hZ
   set ι := (MulAut.conj : projectiveSL d F →* MulAut (projectiveSL d F)).comp
     (fixedSubgroup β).subtype
   have hιi : Function.Injective ι := hconj.comp (Subgroup.subtype_injective _)
   set X := S.map ι
   have hX : CFSG.Assembly.IsComponentOf X (inner (projectiveSL d F) ⊓ centralizer {β}) := by
-    have h1 := SymmetricLocal.isComponentOf_map_of_injective _ hconj
+    have h1 := StandardType.E6ThreeModel.isComponentOf_map_of_injective _ hconj
       (isComponentOf_map_subtype S hSn hSs hSnab)
     rwa [Subgroup.map_map, OddClassSelector.map_conj_fixedSubgroup hconj β] at h1
   have eX : X ≃* Matrix.SpecialLinearGroup (Fin 2) K :=
@@ -411,6 +401,6 @@ theorem fixedRootSelector_oddHigherLinear :
 theorem fixedRootSelector_oddHigherLinear_lieModel :
     FixedRootSelector fun D _ => ∃ d p f : ℕ, p ≠ 2 ∧ 3 ≤ d ∧ LieModel D .PSL d p f :=
   fixedRootSelector_oddHigherLinear.mono fun _ _ _ _ ⟨d, p, f, hp, hd, h⟩ =>
-    ⟨d, p, f, hp, hd, statedClassicalModel_of_lieModel (by decide) h⟩
+    ⟨d, p, f, hp, hd, HarrisLit.T1.F3FG.lieModel_classical (by decide) h⟩
 
 end CFSG.LocalAnalysis.EvenBN.GMSK

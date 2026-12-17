@@ -4,6 +4,8 @@ public import CFSG.Quasithin.Vol2.Ch8Sec2L827B
 public import CFSG.Quasithin.Vol2.Ch8Sec2L828D
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.PSL2Cardinality
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.External.Huppert.II.theorem_6_13
+import CFSG.Mathlib.Data.Nat.Prime.Defs
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating.Simple
 
 public section
 
@@ -12,24 +14,6 @@ namespace CFSG.Quasithin.H13
 open CFSG.Open CFSG.Quasithin
 
 section L827F
-
-theorem not_isSolvable_alt6_827 : ¬ Group.IsSolvable ↥(alternatingGroup (Fin 6)) := by
-  have : IsSimpleGroup ↥(alternatingGroup (Fin 6)) :=
-    alternatingGroup.isSimpleGroup (by rw [Nat.card_eq_fintype_card, Fintype.card_fin]; norm_num)
-  intro hs
-  have hc := IsSimpleGroup.comm_iff_isSolvable.mpr hs
-  have ha : Equiv.swap (0 : Fin 6) 1 * Equiv.swap 1 2 ∈ alternatingGroup (Fin 6) := by
-    rw [Equiv.Perm.mem_alternatingGroup, Equiv.Perm.sign_mul, Equiv.Perm.sign_swap (by decide),
-      Equiv.Perm.sign_swap (by decide)]
-    decide
-  have hb : Equiv.swap (1 : Fin 6) 2 * Equiv.swap 2 3 ∈ alternatingGroup (Fin 6) := by
-    rw [Equiv.Perm.mem_alternatingGroup, Equiv.Perm.sign_mul, Equiv.Perm.sign_swap (by decide),
-      Equiv.Perm.sign_swap (by decide)]
-    decide
-  have h := congrArg Subtype.val (hc ⟨_, ha⟩ ⟨_, hb⟩)
-  simp only [MulMemClass.mk_mul_mk] at h
-  revert h
-  decide
 
 theorem false_of_code24_827 {Γ W : Type} [Group Γ] [Finite Γ] [CommGroup W] [Finite W]
     (hW2 : ∀ w : W, w ^ 2 = 1) (hW : Nat.card W = 16) (ψ : Γ →* MulAut W)
@@ -61,7 +45,7 @@ theorem false_of_code24_827 {Γ W : Type} [Group Γ] [Finite Γ] [CommGroup W] [
       rw [Subgroup.mem_bot]
       exact congrArg Subtype.val h1
   have hX₆s : ¬ Group.IsSolvable ↥X₆ := fun h =>
-    not_isSolvable_alt6_827 (Group.isSolvable_of_isSolvable_injective hπAi)
+    not_isSolvable_alt_six (Group.isSolvable_of_isSolvable_injective hπAi)
   have hX₆c : Nat.card ↥X₆ = 360 := by
     rw [← Nat.card_congr (Equiv.ofBijective πA ⟨hπAi, hπAs⟩), Nat.card_eq_fintype_card,
       card_alternatingGroup, Fintype.card_fin]
@@ -181,7 +165,7 @@ theorem false_of_code24_827 {Γ W : Type} [Group Γ] [Finite Γ] [CommGroup W] [
   have hPd : Nat.card (Matrix.ProjectiveSpecialLinearGroup (Fin 2) (ZMod s)) ∣ 20160 := by
     rw [← card_mulAut_827 (fun a b => mul_comm a b) hW2 hW]
     exact (Dvd.intro _ hY.symm).trans (Subgroup.card_subgroup_dvd_card ψ.range)
-  rcases prime_dvd_20160_827 hs (hsP.trans hPd) with rfl | rfl | rfl | rfl
+  rcases prime_dvd_L34 hs (hsP.trans hPd) with rfl | rfl | rfl | rfl
   · omega
   · omega
   · rw [hPSL] at h360

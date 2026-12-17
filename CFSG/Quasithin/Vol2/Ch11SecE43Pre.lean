@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Quasithin.Vol2.Ch11SecEFacts4
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -13,7 +14,7 @@ variable {G : Type} [Group G]
 
 theorem normalizer_zpowers_eq_centralizer {z : G} (hz : z ^ 2 = 1) :
     Subgroup.normalizer (Subgroup.zpowers z : Set G) = Subgroup.centralizer ({z} : Set G) := by
-  refine le_antisymm (fun g hg => ?_) (centralizer_le_normalizer_zpowers z)
+  refine le_antisymm (fun g hg => ?_) (ggCentralizer_le_normalizer_zpowers z)
   rw [Subgroup.mem_centralizer_singleton_iff]
   by_cases hz1 : z = 1
   · rw [hz1]
@@ -46,7 +47,7 @@ theorem cComp_of_le_of_normal {X N K : Subgroup G} (hXN : X ≤ N)
     quasithinIsCComponent K X := by
   refine ⟨hK.1, hK.2.1, A3.subnormal_of_le_of_le hK.2.2.1 hKX hXN, ?_⟩
   intro J hJK hJ1 hJp hJX
-  exact hK.2.2.2 J hJK hJ1 hJp (A3.subnormal_trans hJX (A3.subnormal_of_normal hXN
+  exact hK.2.2.2 J hJK hJ1 hJp (LocalAnalysis.GLTheoremA.I142N.isSubnormal_trans' hJX (A3.subnormal_of_normal hXN
     ((Subgroup.normal_subgroupOf_iff_le_normalizer hXN).mpr hX)))
 
 variable [Finite G] {T L I : Subgroup G} {n : ℕ}
@@ -92,7 +93,7 @@ theorem kOf_le_centralizer_V₁ (hP : SecB.PointFacts) (h1102 : Stmt11_0_2) (h :
     KOf L V₁ V₁ ≤ Subgroup.centralizer (V₁ : Set G) := by
   have hL₁ := SecB.lOf_le_centralizer hP h1102 h hV₁
   refine conjClosure_le fun g hg x hx => ?_
-  exact (Subgroup.mem_normalizer_iff.mp (SecA.mem_normalizer_centralizer hg) x).mp (hL₁ hx)
+  exact (Subgroup.mem_normalizer_iff.mp (mem_normalizer_centralizer_of_mem_normalizer hg) x).mp (hL₁ hx)
 
 theorem kOf_le_centralizer_of (hP : SecB.PointFacts) (hF : Facts43) (h1102 : Stmt11_0_2)
     (h1142 : Stmt11_4_2) (h : Hyp11 G T L I n)
@@ -105,7 +106,7 @@ theorem kOf_le_centralizer_of (hP : SecB.PointFacts) (hF : Facts43) (h1102 : Stm
   have hzV₁ := mem_V₁_of_mem_centralizer hF h1102 h hcV hV₁ hz.1 hz.2
   have hL₁ := SecB.lOf_le_centralizer hP h1102 h hV₁
   have hL₁z : LOf L V₁ ≤ Subgroup.normalizer (Subgroup.zpowers z : Set G) := fun l hl =>
-    centralizer_le_normalizer_zpowers z (Subgroup.mem_centralizer_singleton_iff.mpr
+    ggCentralizer_le_normalizer_zpowers z (Subgroup.mem_centralizer_singleton_iff.mpr
       ((Subgroup.mem_centralizer_iff.mp (hL₁ hl) z hzV₁).symm))
   have heq := h1142 G T L I n V₁ h hV₁ z hz hz1
   rw [← heq, ← normalizer_zpowers_eq_centralizer hz2]
@@ -119,7 +120,7 @@ theorem out2Closed_kOf (hF : Facts43) (h1110 : Stmt11_1_0) (h1111 : Stmt11_1_1)
   have hK := SecD.kOf_cComp h1110 h1112 h hV₁
   have hKC' : quasithinIsCComponent (KOf L V₁ V₁) (Subgroup.centralizer (V₁ : Set G)) :=
     cComp_of_le_of_normal (Subgroup.centralizer_le_normalizer (V₁ : Set G))
-      (fun t ht => SecA.mem_normalizer_centralizer ht) hK hKC
+      (fun t ht => mem_normalizer_centralizer_of_mem_normalizer ht) hK hKC
   by_cases heq : LOf L V₁ = KOf L V₁ V₁
   · rw [← heq]
     obtain ⟨F, _, _, hF4, ⟨e⟩⟩ := (h1110 G T L I n h).2.1 1 (Or.inl rfl) V₁ hV₁

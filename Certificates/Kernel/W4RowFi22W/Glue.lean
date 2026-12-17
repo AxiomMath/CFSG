@@ -28,13 +28,6 @@ open CFSG.ComponentClassification.RankTwoSporadic.Fi22 CFSG.EvenSporadicStandard
 
 @[expose] noncomputable def vE (i : ℕ) : Equiv.Perm (Fin 3510) := ev ℓF CFSG.KD.W4F22.E i
 
-theorem gen_mem {k : ℕ} (hk : k < 2) : fi22GenPerm k ∈ fi22P := by
-  have hmem : fi22Chain.original.get ⟨k, hk⟩ ∈ fi22P :=
-    Subgroup.subset_closure (schreier_vector_get_mem_toList fi22Chain.original ⟨k, hk⟩)
-  rwa [fi22Chain_original_get] at hmem
-
-theorem strictB_eq' (y : ℕ) (k : ℕ → Bool) : strictB y k = k y := by cases y <;> rfl
-
 theorem band_left {a b : Bool} (h : Bool.rec (motive := fun _ => Bool) false b a = true) :
     a = true := by
   cases a
@@ -55,7 +48,7 @@ theorem inv_table {A B : ℕ} {g : Equiv.Perm (Fin 3510)}
   set q : Fin 3510 := g⁻¹ ⟨p, hp⟩ with hq
   have h := CFSG.KS.Raw.Orb.allN_iff.1 hc q.val q.isLt
   beta_reduce at h
-  rw [strictB_eq'] at h
+  rw [CFSG.KS.PF.strictB_eqP] at h
   have h' : Bool.rec (motive := fun _ => Bool) false (Nat.beq (at' 12 B (at' 12 A q.val)) q.val)
       (Nat.blt (at' 12 A q.val) 3510) = true := h
   have e : at' 12 A q.val = p := by
@@ -77,14 +70,9 @@ theorem t_mem_R {k : ℕ} (hk : k < 6) : fi22ExtRep k ∈ fi22R := by
   · exact fi22P_le_R (CTUC_Fi22_all_extension_involutions_covered.1 k h3)
   · exact fi22ExtRep_mem_R h3 hk
 
-theorem conj_mem_P {t c : Equiv.Perm (Fin 3510)} (ht : t ∈ fi22R) (hc : c ∈ fi22P) :
-    t * c * t⁻¹ ∈ fi22P := by
-  have h := fi22P_normal.conj_mem ⟨c, fi22P_le_R hc⟩ (Subgroup.mem_subgroupOf.2 hc) ⟨t, ht⟩
-  exact Subgroup.mem_subgroupOf.1 h
-
 theorem dih_mem {k : ℕ} (hk : k < 6) {c : Equiv.Perm (Fin 3510)} (hc : c ∈ fi22P) :
     fi22ExtRep k * c * fi22ExtRep k * c⁻¹ ∈ fi22P := by
-  have h := conj_mem_P (t_mem_R hk) hc
+  have h := CFSG.EvenSporadicStandard.HypOne.Fi22.conj_mem_P (t_mem_R hk) hc
   rw [t_inv hk] at h
   exact fi22P.mul_mem h (fi22P.inv_mem hc)
 
@@ -235,10 +223,10 @@ theorem actPerm_mem :
     rcases Nat.lt_or_ge k 8 with h | h
     · have hk2 : k < 2 := by omega
       simp only [ℓF, ℓ0, ite_eq_left h, ite_eq_left hk2]
-      exact gen_mem hk2
+      exact Fi22Nine.pPerm_mem hk2
     · have hk2 : k - 8 < 2 := by omega
       simp only [ℓF, ℓ0, ite_eq_right (show ¬ k < 8 by omega), ite_eq_left hk2]
-      exact fi22P.inv_mem (gen_mem hk2)
+      exact fi22P.inv_mem (Fi22Nine.pPerm_mem hk2)
 
 theorem vE_mem {i : ℕ} (hi : 6 ≤ i) : vE i ∈ fi22P := by
   rw [vE, ev, getD_drop6 hi]
@@ -408,7 +396,7 @@ theorem inv_of {i k h x : ℕ} (hk : k < 6) (hh : 6 ≤ h) (hx : 6 ≤ x)
     rw [(rp_invR k h x).1]
     change vE k * (vE h * vE x * (vE h)⁻¹) * (vE k)⁻¹ ∈ fi22P
     rw [vE_T hk]
-    exact conj_mem_P (t_mem_R hk) hm
+    exact CFSG.EvenSporadicStandard.HypOne.Fi22.conj_mem_P (t_mem_R hk) hm
   have h2 : refsPerm ℓF CFSG.KD.W4F22.E (invR k h x).2 ∈ fi22P := by
     rw [(rp_invR k h x).2]
     exact fi22P.inv_mem hm

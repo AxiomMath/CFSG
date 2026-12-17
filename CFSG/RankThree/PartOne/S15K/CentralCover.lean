@@ -1,6 +1,8 @@
 module
 
 public import CFSG.RankThree.PartOne.KC.UnitaryCrossPrimeGroup
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -38,20 +40,6 @@ theorem eq_of_perfect_of_map_eq {Q : Type*} [Group Q] (Φ : H →* C) (hker : Φ
   exact inv_mul_eq_one.mp h1
 
 
-theorem commutator_mul_central_left {z : H} (hz : z ∈ Subgroup.center H) (g h : H) :
-    ⁅g * z, h⁆ = ⁅g, h⁆ := by
-  have hzh : z * h = h * z := (Subgroup.mem_center_iff.mp hz h).symm
-  have h1 : z * h * z⁻¹ = h := by rw [hzh, mul_inv_cancel_right]
-  calc ⁅g * z, h⁆ = g * (z * h * z⁻¹) * g⁻¹ * h⁻¹ := by simp only [commutatorElement_def]; group
-    _ = ⁅g, h⁆ := by rw [h1]; rfl
-
-theorem commutator_mul_central_right {z : H} (hz : z ∈ Subgroup.center H) (g h : H) :
-    ⁅g, h * z⁆ = ⁅g, h⁆ := by
-  have hzg : z * g⁻¹ = g⁻¹ * z := (Subgroup.mem_center_iff.mp hz g⁻¹).symm
-  have h1 : z * g⁻¹ * z⁻¹ = g⁻¹ := by rw [hzg, mul_inv_cancel_right]
-  calc ⁅g, h * z⁆ = g * h * (z * g⁻¹ * z⁻¹) * h⁻¹ := by simp only [commutatorElement_def]; group
-    _ = ⁅g, h⁆ := by rw [h1]; rfl
-
 variable {Φ : H →* C}
 
 theorem map_commutator_comap (hΦ : Function.Surjective Φ) {F : Subgroup C} (hF : ⁅F, F⁆ = F) :
@@ -64,7 +52,7 @@ theorem commutator_comap_perfect (hΦ : Function.Surjective Φ) (hker : Φ.ker �
   set R : Subgroup H := F.comap Φ with hR
   set Q : Subgroup H := ⁅R, R⁆ with hQ
   have hmap : Q.map Φ = F := map_commutator_comap hΦ hF
-  refine le_antisymm (KCUnitary.commutator_self_le Q) ?_
+  refine le_antisymm (Subgroup.commutator_le_self Q) ?_
   refine Subgroup.commutator_le.mpr fun r₁ hr₁ r₂ hr₂ => ?_
   have hlift : ∀ r ∈ R, ∃ q ∈ Q, ∃ z ∈ Subgroup.center H, r = q * z := by
     intro r hr
@@ -74,7 +62,7 @@ theorem commutator_comap_perfect (hΦ : Function.Surjective Φ) (hker : Φ.ker �
     rw [MonoidHom.mem_ker, map_mul, map_inv, hqr, inv_mul_cancel]
   obtain ⟨q₁, hq₁, z₁, hz₁, rfl⟩ := hlift r₁ hr₁
   obtain ⟨q₂, hq₂, z₂, hz₂, rfl⟩ := hlift r₂ hr₂
-  rw [commutator_mul_central_left hz₁, commutator_mul_central_right hz₂]
+  rw [commutatorElement_mul_center_left hz₁, commutator_mul_central_right hz₂]
   exact Subgroup.commutator_mem_commutator hq₁ hq₂
 
 theorem isQuasisimple_commutator_comap (hΦ : Function.Surjective Φ)
@@ -86,7 +74,7 @@ theorem isQuasisimple_commutator_comap (hΦ : Function.Surjective Φ)
   have hmap : Q.map Φ = F := map_commutator_comap hΦ hFp
   have hQp : ⁅Q, Q⁆ = Q := commutator_comap_perfect hΦ hker hFp
   have hQperf : Group.IsPerfect ↥Q := Subgroup.isPerfect_iff.2 hQp
-  have hQR : Q ≤ R := KCUnitary.commutator_self_le R
+  have hQR : Q ≤ R := Subgroup.commutator_le_self R
   let Ψ : ↥Q →* ↥F :=
     ((Φ.comp Q.subtype).codRestrict F fun q => hQR q.2)
   have hΨ : Function.Surjective Ψ := by
@@ -124,7 +112,7 @@ theorem isQuasisimple_commutator_comap (hΦ : Function.Surjective Φ)
     (QuotientGroup.quotientMulEquivOfEq hcen.symm).trans (QuotientGroup.quotientKerEquivOfSurjective f' hf')
   have hsimple : IsSimpleGroup (↥Q ⧸ Subgroup.center ↥Q) :=
     (MulEquiv.isSimpleGroup_congr e).mpr hF.2.1
-  exact KCUnitary.isQuasisimple_of_perfect_of_simple hQperf hsimple
+  exact ComponentClassification.GrSLit.isQuasisimple_of_perfect_of_simple_quot hQperf hsimple
 
 
 theorem isSubnormal_commutator_comap {F : Subgroup C} (hF : F.IsSubnormal) :
@@ -132,8 +120,8 @@ theorem isSubnormal_commutator_comap {F : Subgroup C} (hF : F.IsSubnormal) :
   set R : Subgroup H := F.comap Φ with hR
   have hRs : R.IsSubnormal := hF.comap Φ
   have hn : (⁅R, R⁆.subgroupOf R).Normal :=
-    ⟨fun n hn g => KCUnitary.conj_mem_commutator_self g.2 hn⟩
-  exact Subgroup.IsSubnormal.trans (KCUnitary.commutator_self_le R) hn.isSubnormal hRs
+    ⟨fun n hn g => twE6Two_conj_mem_commutator g.2 hn⟩
+  exact Subgroup.IsSubnormal.trans (Subgroup.commutator_le_self R) hn.isSubnormal hRs
 
 theorem le_iSup_of_isPerfect_of_map_le {ι : Type*} (hker : Φ.ker ≤ Subgroup.center H)
     {Q : ι → Subgroup H} {F : ι → Subgroup C} (hQF : ∀ i, (Q i).map Φ = F i) {Y : Subgroup H}
@@ -153,8 +141,8 @@ theorem le_iSup_of_isPerfect_of_map_le {ι : Type*} (hker : Φ.ker ≤ Subgroup.
       refine Subgroup.commutator_le.mpr fun y₁ h₁ y₂ h₂ => ?_
       obtain ⟨n₁, hn₁, z₁, hz₁, rfl⟩ := hy y₁ h₁
       obtain ⟨n₂, hn₂, z₂, hz₂, rfl⟩ := hy y₂ h₂
-      rw [commutator_mul_central_left hz₁, commutator_mul_central_right hz₂]
-      exact KCUnitary.commutator_self_le N (Subgroup.commutator_mem_commutator hn₁ hn₂)
+      rw [commutatorElement_mul_center_left hz₁, commutator_mul_central_right hz₂]
+      exact Subgroup.commutator_le_self N (Subgroup.commutator_mem_commutator hn₁ hn₂)
 
 theorem exists_inner_of_map_eq_conj (hker : Φ.ker ≤ Subgroup.center H) {Q : Subgroup H}
     {F : Subgroup C} (hQ : ⁅Q, Q⁆ = Q) (hQF : Q.map Φ = F) (τ : H →* H) {x : C} (hx : x ∈ F)

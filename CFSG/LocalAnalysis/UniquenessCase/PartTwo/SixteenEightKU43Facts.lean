@@ -13,50 +13,6 @@ namespace CFSG.LocalAnalysis.UniquenessCase.PartTwo
 
 open CFSG.Quasithin CFSG.Open Subgroup
 
-private theorem s16k_card_of_elemAbelianOfRank {A : Type} [Group A] {p r : ℕ}
-    (hp : p.Prime) (h : IsElemAbelianOfRank p r A) : Nat.card A = p ^ r := by
-  have : Fact p.Prime := ⟨hp⟩
-  obtain ⟨e⟩ := h
-  rw [Nat.card_congr e.toEquiv]
-  simp [Nat.card_eq_fintype_card]
-
-private theorem s16k_isPGroup_of_elemAbelianOfRank {A : Type} [Group A] {p r : ℕ}
-    (hp : p.Prime) (h : IsElemAbelianOfRank p r A) : IsPGroup p A := by
-  have : Fact p.Prime := ⟨hp⟩
-  exact IsPGroup.of_card (s16k_card_of_elemAbelianOfRank hp h)
-
-private theorem s16k_not_isCyclic_of_elemAbelianOfRank {A : Type} [Group A] {p r : ℕ}
-    (hp : p.Prime) (hr : 2 ≤ r) (h : IsElemAbelianOfRank p r A) : ¬ IsCyclic A := by
-  have : Fact p.Prime := ⟨hp⟩
-  obtain ⟨e⟩ := h
-  intro hc
-  have hc' : IsCyclic (Multiplicative (Fin r → ZMod p)) := e.isCyclic.1 hc
-  obtain ⟨g, hg⟩ := IsCyclic.exists_generator (α := Multiplicative (Fin r → ZMod p))
-  have hord : orderOf g = p ^ r := by
-    rw [orderOf_eq_card_of_forall_mem_zpowers hg, Nat.card_eq_fintype_card]
-    simp
-  have hg1 : g ^ p = 1 := by
-    have h0 : p • (Multiplicative.toAdd g) = 0 := by
-      funext i
-      simp [nsmul_eq_mul]
-    calc g ^ p = Multiplicative.ofAdd (p • Multiplicative.toAdd g) := rfl
-      _ = 1 := by rw [h0]; rfl
-  have hdvd : p ^ r ∣ p := hord ▸ orderOf_dvd_of_pow_eq_one hg1
-  have hle : p ^ r ≤ p := Nat.le_of_dvd hp.pos hdvd
-  have h2 : p ^ 2 ≤ p ^ r := Nat.pow_le_pow_right hp.pos hr
-  nlinarith [hp.two_le]
-
-private theorem s16k_not_isCyclic_of_elemAbelian {A : Type} [Group A] [Finite A] {p : ℕ}
-    (hp : p.Prime) {C : Subgroup A} (hC : IsElemAbelian p C) (hcard : p ^ 2 ≤ Nat.card C) :
-    ¬ IsCyclic ↥C := by
-  intro hcyc
-  obtain ⟨g, hg⟩ := hcyc.exists_generator
-  have hord : orderOf g = Nat.card C := orderOf_eq_card_of_forall_mem_zpowers hg
-  have hgp : g ^ p = 1 := Subtype.ext (by simpa using hC.2 g g.2)
-  have hle : orderOf g ≤ p := Nat.le_of_dvd hp.pos (orderOf_dvd_of_pow_eq_one hgp)
-  rw [hord] at hle
-  nlinarith [hp.two_le]
-
 private theorem s16k_exists_nc_of_sub {W : Type} [Group W] {p : ℕ} {H X : Subgroup (MulAut W)}
     {w : W} (hXH : X ≤ H) (hXstab : X ≤ MulAction.stabilizer (MulAut W) w)
     {B₀ : Subgroup X} (hB₀p : IsPGroup p ↥B₀) (hB₀nc : ¬ IsCyclic ↥B₀) :
@@ -154,27 +110,6 @@ private theorem s16k_finite_of_lieModel_u43 {S : Type} [Group S]
   let : Finite K := hKfinite
   exact Finite.of_injective e.toEquiv e.toEquiv.injective
 
-private theorem s16k_card_outer_u43 {S : Type} [Group S]
-    (h : CFSG.Blueprint.LieModel S .PSU 4 3 1) :
-    Nat.card (CFSG.ComponentClassification.OuterAutomorphisms.Outer S) ∣ 2 ^ 3 := by
-  have hcl : StatedClassicalModel S .PSU 4 3 1 := h.statedClassicalModel (by decide)
-  have hcard :=
-    (CFSG.LocalAnalysis.ComponentInitial.unitary_model_outer_two_part_bound S 4 3 1 hcl).2.2.1
-  norm_num at hcard
-  rw [hcard]
-  norm_num
-
-private theorem s16k_card_mulAut_dvd {S : Type} [Group S] [Finite S]
-    (hout : Nat.card (CFSG.ComponentClassification.OuterAutomorphisms.Outer S) ∣ 2 ^ 3) :
-    Nat.card (MulAut S) ∣ Nat.card S * 2 ^ 3 := by
-  have hinner : Nat.card (CFSG.ComponentClassification.OuterAutomorphisms.inner S) ∣
-      Nat.card S := by
-    unfold CFSG.ComponentClassification.OuterAutomorphisms.inner
-    exact Subgroup.card_range_dvd _
-  rw [← Subgroup.card_mul_index
-    (CFSG.ComponentClassification.OuterAutomorphisms.inner S), Subgroup.index_eq_card]
-  exact mul_dvd_mul hinner hout
-
 private theorem s16k_not_dvd_sq_u43 {p : ℕ} (hp : p.Prime) (hp5 : 5 ≤ p) :
     ¬ p ^ 2 ∣ (2 ^ 7 * 3 ^ 6 * 5 * 7) * 2 ^ 3 := by
   have heq : (2 ^ 7 * 3 ^ 6 * 5 * 7) * 2 ^ 3 = 2 ^ 10 * 3 ^ 6 * 5 * 7 := by norm_num
@@ -217,7 +152,7 @@ theorem s16k_pRank_aut_u43 {X : Type} [Group X] [Finite X] {S : Type} [Group S]
     rw [Subgroup.card_top]
     intro hdiv
     refine s16k_not_dvd_sq_u43 hp hp5 (hcardS ▸ ?_)
-    exact hdiv.trans (s16k_card_mulAut_dvd (s16k_card_outer_u43 hS))
+    exact hdiv.trans (s16k_card_mulAut_dvd (OddStandard.SmallF3.Omega.aor_card_outer_dvd_of_psu_four hS))
   exact CFSG.GroupTheory.pRank_le_of_not_dvd_pow_succ hp hnot
 
 end CFSG.LocalAnalysis.UniquenessCase.PartTwo

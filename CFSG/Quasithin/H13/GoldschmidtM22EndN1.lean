@@ -4,6 +4,7 @@ public import CFSG.Quasithin.H13.GoldschmidtM22EndN1b
 public import CFSG.Quasithin.Vol2.Ch1Prop121
 public import CFSG.Quasithin.Background.A3StructureListNative
 public import CFSG.Quasithin.Background.G6Basic
+import CFSG.Mathlib.GroupTheory.Index
 
 public section
 
@@ -26,7 +27,7 @@ theorem rep_eq_of_mem_V (h6211 : Stmt6_2_11) (a b : ↥(HH T)) (haV : (a : G) �
   have hinv : (a : G)⁻¹ ∈ CHU T L V → (a : G) ∈ CHU T L V := fun hh => by
     simpa using (CHU T L V).inv_mem hh
   have hA : (a : G)⁻¹ * b ∈ V ⊓ CHU T L V :=
-    mul_mem_of_relIndex_two hidx (V.inv_mem haV) hbV
+    index_two_mul_mem hidx (V.inv_mem haV) hbV
       (fun hh => ha ((rep_eq_one_iff a).mpr (hinv (Subgroup.mem_inf.mp hh).2)))
       (fun hh => hb ((rep_eq_one_iff b).mpr (Subgroup.mem_inf.mp hh).2))
   have h1 : rep T L V (a⁻¹ * b) = 1 :=

@@ -5,6 +5,7 @@ public import CFSG.LocalAnalysis.OddStandard.HigherRank.YamadaG23.Lit2.L2OutPsl
 public import CFSG.LocalAnalysis.OddStandard.HigherRank.YamadaG23.Lit2.L2OutPsu
 public import CFSG.LocalAnalysis.OddStandard.HigherRank.YamadaG23.Lit2.L2OutSuA
 public import CFSG.LocalAnalysis.OddStandard.HigherRank.YamadaG23.Lit2.L2OutSuB
+import CFSG.Shared.GroupTheory.PCore.Defs_2
 
 public section
 

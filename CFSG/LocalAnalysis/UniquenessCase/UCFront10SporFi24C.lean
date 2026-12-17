@@ -8,6 +8,7 @@ public import CFSG.LocalAnalysis.RankThreeUC.Asc1930
 public import CFSG.Quasithin.Background.A1bGroups
 public import CFSG.RankThree.PartOne.S10.ThetaContract
 public import CFSG.RankThree.PartOne.S12.InputsBase
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -111,7 +112,7 @@ theorem k105In_centralizer_fi24z_of
       (QuotientGroup.quotientKerEquivOfSurjective ψ hψs) hL
   obtain ⟨g, hg⟩ := isConj_iff.1 isConj_fi24R2_fi24z
   have hCg : fi24C.map (MulAut.conj g).toMonoidHom = Subgroup.centralizer {fi24z} := by
-    rw [← centralizer_conj g fi24R2, hg]
+    rw [← centralizer_conj_eq g fi24R2, hg]
   have hmapC := hC0.map_mulEquiv (MulAut.conj g)
   rw [hCg] at hmapC
   refine hmapC.of_isSylowTwoOf ?_ ?_ ?_ isSylowTwoOf_fi24T

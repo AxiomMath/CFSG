@@ -10,9 +10,6 @@ open CFSG.Blueprint.Chevalley CFSG.LieType.Chevalley CFSG.LieType.Steinberg.Adjo
   CFSG.HardMathSupport.Timmesfeld.Steinberg CFSG.HardMathSupport.Timmesfeld.CrossChar
 
 
-theorem e6O2Regular_holds : E6O2Regular :=
-  Certificates.certificate214104
-
 theorem e6O2_fix_shift_of_congr {q : ℕ} (hq : q % 3 = 2) (w : WeylGroup Tag.E6)
     (k m : Fin Tag.E6.rank → ℤ) (hm : ∀ j, ∑ l, Tag.E6.cartan l j * m l = 3 * k j)
     (h9 : ∀ l, (9 : ℤ) ∣ (q : ℤ) * (w • m) l + m l) :

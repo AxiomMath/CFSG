@@ -5,6 +5,8 @@ public import CFSG.Assembly.RankThreeEvenDefs
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.Ambient
 public import CFSG.LocalAnalysis.RankThreeTheoremC.KFactProofs.Stroth.AlmostSimpleBInnerGLMain
 public import CFSG.LocalAnalysis.RankTwoShapes.UnitaryFour.Bridge
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
+import CFSG.Shared.Mathlib.SetTheory.Cardinal.Finite
 
 public section
 
@@ -78,11 +80,6 @@ section Sp
 
 variable {K : Type} [Field K] [Finite K] [CharP K 2]
 
-omit [Finite K] in
-theorem center_statedSp_eq_bot (s : ℕ) : Subgroup.center (StatedSp s K) = ⊥ := by
-  rw [CFSG.LieType.Universal.Symplectic.center_eq s K]
-  exact CFSG.Open.StatedAPI.statedScalars_subgroupOf_statedSp_eq_bot
-
 theorem oddPCoreInClosure_statedSp {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) (s : ℕ) :
     OddPCoreInClosure p ↥(StatedSp s K) := by
   have hcard := SymplecticFlag.card_statedSp (K := K) s
@@ -148,7 +145,7 @@ theorem oddPCoreInClosure_statedSp {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) (s :
         · rw [h1]
           exact odd_one
         · exfalso
-          have hcen := le_center_of_normal_of_natCard_eq_two N h2
+          have hcen := Semidihedral.GL2IndexThree.normal_card_two_le_center N h2
           rw [hbot, le_bot_iff] at hcen
           rw [hcen, Subgroup.card_bot] at h2
           omega

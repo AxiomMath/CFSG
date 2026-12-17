@@ -5,6 +5,9 @@ public import CFSG.LocalAnalysis.EvenSporadicStandard.RuStd.S2.RuFiveModelCount
 public import CFSG.LocalAnalysis.EvenSporadicStandard.RuStd.S2.RuFiveTransfer
 public import CFSG.LocalAnalysis.EvenSporadicStandard.TwoRu.Assemble
 public import CFSG.LocalAnalysis.EvenSporadicStandard.RuStd.S2.RuFiveChecks
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import Certificates.Kernel.RuFive.Base
+import Certificates.Kernel.RuFive.FactsQ
 
 public section
 
@@ -74,7 +77,7 @@ theorem lineP_zero_not_mem : lineP 0 ∉ zpowers (lineP 1) := by
   have h2 : zpowers (ruFiveLine 0) = zpowers (ruFiveLine 1) := by
     have := congrArg (Subgroup.map ruP.subtype) heq
     rwa [MonoidHom.map_zpowers, MonoidHom.map_zpowers] at this
-  have hinj := (linesOK_lines ruFiveKeys_lt ruFive_lines_ok).2
+  have hinj := (linesOK_lines CertificateChecks.KernelRuFive.keys_lt CertificateChecks.KernelRuFive.lines).2
   exact absurd (hinj h2) (by decide)
 
 theorem y_unique_ruP (q : ruP)
@@ -120,7 +123,7 @@ theorem nonempty_fiveData :
   refine ⟨{
     Q := S
     Q_exp := fun q hq => Subtype.ext (by
-      simpa using linesOK_pow ruFiveKeys_lt ruFive_lines_ok ((hmemS q).1 hq))
+      simpa using linesOK_pow CertificateChecks.KernelRuFive.keys_lt CertificateChecks.KernelRuFive.lines ((hmemS q).1 hq))
     x₀ := lineP 0
     x₁ := lineP 1
     x₀_mem := (hmemS _).2 (ruFiveLine_mem_Q 0)

@@ -2,6 +2,8 @@ module
 
 public import CFSG.GH74.GLS.Stage2.Signalizer.Odd87Open
 public import CFSG.GH74.GLS.Stage2.Signalizer.Odd87GenCell
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -9,15 +11,6 @@ namespace CFSG.GH74.GLS.Stage2.Signalizer.Ivk8
 
 open Subgroup CFSG CFSG.GH74.GLS.Stage2.Signalizer.Odd87
 open scoped commutatorElement
-
-theorem ka_commutator_top_of_perfect {G : Type*} [Group G] (R : Subgroup G) (hR : ⁅R, R⁆ = R) :
-    commutator ↥R = ⊤ := by
-  have h1 := Subgroup.map_commutator (H₁ := (⊤ : Subgroup R)) (H₂ := ⊤) (f := R.subtype)
-  have h2 : (⊤ : Subgroup R).map R.subtype = R := by
-    rw [← MonoidHom.range_eq_map, Subgroup.range_subtype]
-  rw [h2, hR] at h1
-  rw [commutator_def]
-  exact Subgroup.map_injective R.subtype_injective (h1.trans h2.symm)
 
 theorem ka_perfect_closure_odd {R : Type*} [Group R] [Finite R] (hR : commutator R = ⊤) :
     Subgroup.closure {x : R | Odd (orderOf x)} = ⊤ := by
@@ -101,17 +94,6 @@ theorem ka_gen_odd_of_perfect {G : Type*} [Group G] [Finite G] (R : Subgroup G)
   · refine ka_perfect_le_of_odd R hR _ fun x hx hodd => ?_
     exact Subgroup.subset_closure ⟨hx, hodd⟩
 
-theorem ka_odd_mem_of_sq_mem {G : Type*} [Group G] {R : Subgroup G} {c : G}
-    (hc : c * c ∈ R) (hodd : Odd (orderOf c)) : c ∈ R := by
-  obtain ⟨k, hk⟩ := hodd
-  have h1 : c ^ (2 * k + 1) = 1 := by rw [← hk]; exact pow_orderOf_eq_one c
-  have h2 : c = (c * c) ^ (k + 1) := by
-    calc c = c ^ (2 * k + 1) * c := by rw [h1, one_mul]
-      _ = c ^ (2 * (k + 1)) := by rw [← pow_succ]; congr 1
-      _ = (c * c) ^ (k + 1) := by rw [pow_mul, sq]
-  rw [h2]
-  exact R.pow_mem hc _
-
 section Gen
 
 variable {Y : Type} [Group Y]
@@ -122,11 +104,6 @@ variable {Y : Type} [Group Y]
 theorem mem_kaInner {E : Subgroup (MulAut Y)} {y : Y} : y ∈ kaInner E ↔ MulAut.conj y ∈ E :=
   Iff.rfl
 
-theorem conj_apply_aut (α : MulAut Y) (y : Y) :
-    α * MulAut.conj y * α⁻¹ = MulAut.conj (α y) := by
-  ext z
-  simp [MulAut.conj_apply]
-
 theorem kaInner_le_fixSub (hinj : Function.Injective (MulAut.conj : Y →* MulAut Y))
     {α : MulAut Y} {E : Subgroup (MulAut Y)} (hE : ∀ e ∈ E, e * α = α * e) :
     kaInner E ≤ fixSub α := by
@@ -134,7 +111,7 @@ theorem kaInner_le_fixSub (hinj : Function.Injective (MulAut.conj : Y →* MulAu
   rw [mem_fixSub]
   have h1 : α * MulAut.conj y = MulAut.conj y * α := (hE _ hy).symm
   have h2 : MulAut.conj (α y) = MulAut.conj y := by
-    rw [← conj_apply_aut, h1]
+    rw [← mul_conj_mul_inv, h1]
     group
   exact hinj h2
 
@@ -161,7 +138,7 @@ theorem ka_fix_of_perfect [Finite Y]
   have hx : ∀ r ∈ R, r * (e r)⁻¹ ∈ kaInner P := by
     intro r hr
     rw [mem_kaInner, map_mul, map_inv]
-    have h1 : e * MulAut.conj r * e⁻¹ = MulAut.conj (e r) := conj_apply_aut e r
+    have h1 : e * MulAut.conj r * e⁻¹ = MulAut.conj (e r) := mul_conj_mul_inv e r
     have h2 : MulAut.conj r * (MulAut.conj (e r))⁻¹ =
         (MulAut.conj r * e * (MulAut.conj r)⁻¹) * e⁻¹ := by
       rw [← h1]; group
@@ -252,17 +229,6 @@ theorem ka_normalizes_of_gen {α : MulAut Y} {P : Subgroup (MulAut Y)}
   have hle : R ≤ H := ka_le_of_gen_odd R hRgen H fun x hx hodd => hP x (hRC hx) hodd
   exact fun r hr => hle hr
 
-theorem ka_odd_of_mem_pGroup {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) {X : Subgroup Y}
-    (hX : IsPGroup p ↥X) {x : Y} (hx : x ∈ X) : Odd (orderOf x) := by
-  obtain ⟨k, hk⟩ := hX ⟨x, hx⟩
-  have hd : orderOf (⟨x, hx⟩ : ↥X) ∣ p ^ k := orderOf_dvd_of_pow_eq_one hk
-  obtain ⟨j, -, hj⟩ := (Nat.dvd_prime_pow hp).1 hd
-  have h1 : orderOf x = p ^ j := by
-    rw [← Subgroup.orderOf_coe (⟨x, hx⟩ : ↥X)] at hj
-    exact hj
-  rw [h1]
-  exact (hp.odd_of_ne_two hp2).pow
-
 theorem ka_kaInner_eq_bot (hinj : Function.Injective (MulAut.conj : Y →* MulAut Y)) {α : MulAut Y}
     {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) {P : Subgroup (MulAut Y)} (hPp : IsPGroup p ↥P)
     (hcomm : ∀ e ∈ P, e * α = α * e)
@@ -275,7 +241,7 @@ theorem ka_kaInner_eq_bot (hinj : Function.Injective (MulAut.conj : Y →* MulAu
   have hRN := ka_normalizes_of_gen hP hRC hRgen
   have hXp : IsPGroup p ↥(kaInner P) := kaInner_isPGroup hinj hPp
   have hXC := kaInner_le_fixSub hinj hcomm
-  have hXR : kaInner P ≤ R := fun x hx => hodd x (hXC hx) (ka_odd_of_mem_pGroup hp hp2 hXp hx)
+  have hXR : kaInner P ≤ R := fun x hx => hodd x (hXC hx) (odd_orderOf_of_isPGroup hp hp2 hXp hx)
   exact hRp _ hXp hXR fun r hr => mem_normalizer_kaInner (hRN r hr)
 
 theorem ka_all_of_oddcore (hinj : Function.Injective (MulAut.conj : Y →* MulAut Y))
@@ -407,7 +373,7 @@ theorem ka_central_of_quasisimple_image {Q Y : Type} [Group Q] [Group Y] [Finite
     show φ (g * n * g⁻¹) ∈ M
     rw [map_mul, map_mul, map_inv]
     exact (Subgroup.mem_normalizer_iff.1 (hMn (φ g) ⟨g, rfl⟩) (φ n)).1 hn⟩
-  rcases CFSG.LieType.CurtisTits.le_center_or_eq_top_of_isQuasisimple hQ N with hN | hN
+  rcases HardMathSupport.Solomon.Coordinator.ChevQ.E6Three.shiftQs_normal_dichotomy hQ N with hN | hN
   · intro m hm l hl
     obtain ⟨q, rfl⟩ := hMR hm
     obtain ⟨q', rfl⟩ := hl
@@ -456,7 +422,7 @@ theorem ka_all_of_torus (hinj : Function.Injective (MulAut.conj : Y →* MulAut 
   have hX0p : IsPGroup p ↥(kaInner P) := kaInner_isPGroup hinj hPp
   have hX0C : kaInner P ≤ fixSub α := kaInner_le_fixSub hinj hcomm
   have hX0R : kaInner P ≤ R₀ := fun x hx =>
-    hodd x (hX0C hx) (ka_odd_of_mem_pGroup hp hp2 hX0p hx)
+    hodd x (hX0C hx) (odd_orderOf_of_isPGroup hp hp2 hX0p hx)
   have hX0c : ∀ x ∈ kaInner P, ∀ l ∈ L, x * l = l * x :=
     ka_centralizes_of_perfect L (kaInner P) hLperf (fun l hl => mem_normalizer_kaInner (hLN l hl))
       (fun x hx => hLn x (hX0R hx)) hX0p (hLp p hp hp2)
@@ -492,7 +458,7 @@ theorem ka_all_of_torus_fix (hinj : Function.Injective (MulAut.conj : Y →* Mul
   have hX0p : IsPGroup p ↥(kaInner P) := kaInner_isPGroup hinj hPp
   have hX0C : kaInner P ≤ fixSub α := kaInner_le_fixSub hinj hcomm
   have hX0R : kaInner P ≤ R₀ := fun x hx =>
-    hodd x (hX0C hx) (ka_odd_of_mem_pGroup hp hp2 hX0p hx)
+    hodd x (hX0C hx) (odd_orderOf_of_isPGroup hp hp2 hX0p hx)
   have hX0c : ∀ x ∈ kaInner P, ∀ l ∈ L, x * l = l * x :=
     ka_centralizes_of_perfect L (kaInner P) hLperf (fun l hl => mem_normalizer_kaInner (hLN l hl))
       (fun x hx => hLn x (hX0R hx)) hX0p (hLp p hp hp2)
@@ -502,11 +468,6 @@ theorem ka_all_of_torus_fix (hinj : Function.Injective (MulAut.conj : Y →* Mul
 end Torus
 
 section Transport
-
-theorem ka_congr_conj {Y Y' : Type} [Group Y] [Group Y'] (e : Y ≃* Y') (y : Y) :
-    MulAut.congr e (MulAut.conj y) = MulAut.conj (e y) := by
-  ext z
-  simp [MulAut.congr_apply, MulAut.conj_apply]
 
 theorem KAAll.of_mulEquiv {Y Y' : Type} [Group Y] [Group Y'] (e : Y ≃* Y') {α : MulAut Y}
     (h : KAAll α) : KAAll (MulAut.congr e α) := by
@@ -536,7 +497,7 @@ theorem KAAll.of_mulEquiv {Y Y' : Type} [Group Y] [Group Y'] (e : Y ≃* Y') {α
         rw [mem_fixSub, h1, (mem_fixSub.1 hc)]
       have h2 : orderOf (e c) = orderOf c := orderOf_injective e.toMonoidHom e.injective c
       have hN := hnorm (e c) hc' (by rw [h2]; exact hodd)
-      have hconj : f (MulAut.conj c) = MulAut.conj (e c) := ka_congr_conj e c
+      have hconj : f (MulAut.conj c) = MulAut.conj (e c) := congr_conj' e c
       rw [Subgroup.mem_normalizer_iff] at hN ⊢
       intro x
       show f x ∈ P' ↔ f (MulAut.conj c * x * (MulAut.conj c)⁻¹) ∈ P'
@@ -548,7 +509,7 @@ theorem KAAll.of_mulEquiv {Y Y' : Type} [Group Y] [Group Y'] (e : Y ≃* Y') {α
     obtain ⟨x, rfl⟩ := hfsurj x'
     obtain ⟨y, hy⟩ := hOut x
     refine ⟨e y, ?_⟩
-    rw [← ka_congr_conj, hy]
+    rw [← congr_conj', hy]
     exact map_commutatorElement (MulAut.congr e) x α
   · let g : ↥P →* ↥P' := (f.comp P.subtype).codRestrict P' (fun x => x.2)
     have hg : Function.Surjective g := by

@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.RankFourTheoremC.FischerPending.Centralizer
 public import CFSG.LocalAnalysis.RankThreeTheoremC.InvariantTwoConstrained
 import CFSG.LocalAnalysis.AGLEmbedding.Signalizer
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -44,7 +45,7 @@ theorem ObstructionSetting.gl83InvariantTwoWithin_of_nonConstrained (hS : Obstru
     have hDP : D ≤ (P : Subgroup G) := hext.obstruction.2.1
     have hCD : centralizer (D : Set G) ≤ M :=
       (centralizer_le (Set.singleton_subset_iff.mpr hzD)).trans
-        ((centralizer_singleton_le_normalizer_zpowers z).trans hN₀M)
+        ((ggCentralizer_le_normalizer_zpowers z).trans hN₀M)
     have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
     obtain ⟨k, hk⟩ := IsPGroup.iff_card.mp hT.2.1
     have hTcop : p.Coprime (Nat.card T) := by

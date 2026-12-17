@@ -59,7 +59,7 @@ theorem KConfig.exists_u5_coords
         Subgroup.normalizer
           ((S.map e.toMonoidHom : Subgroup (hypPSU hKm 2 1)) : Set (hypPSU hKm 2 1)) :=
       Subgroup.map_normalizer_eq_of_bijective S (f := e.toMonoidHom) e.bijective
-    rw [he, CFSG.Quasithin.H13.Sec53F.Unit.normalizer_hypProjUnitriangular_five] at hmap
+    rw [he, H13.F431.Un.normalizer_U_eq_borel_Y] at hmap
     rw [← hmap]
     exact Subgroup.map_mono hNS'
   set A : Subgroup (hypSU hKm 2 1) :=
@@ -108,7 +108,7 @@ theorem KConfig.exists_u5_coords
         (Subgroup.map_mono hc.le_MK).trans
           (hle12.trans (le_of_eq (u5PtP_inf_u5LnP (h := hKm))))
       have : Group.IsSolvable ↥(hypProjBorel hKm 2 1) := by
-        rw [← CFSG.Quasithin.H13.Sec53F.Unit.normalizer_hypProjUnitriangular_five]
+        rw [← H13.F431.Un.normalizer_U_eq_borel_Y]
         exact (borelBase_u5 hKm).isSolvable_B
       have hsolv : Group.IsSolvable ↥(L.map e.toMonoidHom) := by
         have : Group.IsSolvable

@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.ComponentClassification.GSThmBCatalog7L4ERowSForm
 public import CFSG.LocalAnalysis.ComponentClassification.OddSelectorAut
 public import CFSG.LocalAnalysis.ComponentClassification.CatalogueBProjectiveInvolutionNonsquareComponents
+import CFSG.TauCeti.LinearAlgebra.Matrix.GeneralLinearGroup.InverseTranspose
 
 public noncomputable section
 
@@ -98,14 +99,6 @@ theorem graphAlt_coset (A C Y : GL (Fin 4) k) :
   simp only [mul_assoc]
   rw [← mul_assoc (dualAut 4 k) (dualAut 4 k), dualAut_mul_self, one_mul, ← map_mul]
 
-omit [Finite k] in
-theorem det_inverseTranspose (X : GL (Fin 4) k) :
-    GeneralLinearGroup.det (GeneralLinearGroup.inverseTranspose X) =
-      (GeneralLinearGroup.det X)⁻¹ := by
-  apply Units.ext
-  rw [GeneralLinearGroup.val_det_apply, GeneralLinearGroup.coe_inverseTranspose, det_transpose,
-    ← GeneralLinearGroup.val_det_apply, map_inv]
-
 theorem exists_rowS_involution (ν : kˣ) [Fact (¬ IsSquare (ν : k))] (hk2 : ringChar k ≠ 2)
     (Ψ : (Fin 2 → extension (ν : k)) ≃ₗ[k] (Fin 4 → k)) (C A : GL (Fin 4) k)
     (hsA : ∃ s : kˣ, GeneralLinearGroup.det A = s ^ 2) :
@@ -159,7 +152,7 @@ theorem exists_rowS_involution (ν : kˣ) [Fact (¬ IsSquare (ν : k))] (hk2 : r
     simpa only [mul_assoc] using this
   · rw [graphAlt_coset, conjAut_mem_inner_iff (by norm_num)]
     refine ⟨1, ?_⟩
-    rw [one_pow, map_mul, det_inverseTranspose, map_mul, map_mul, map_inv, map_inv, map_inv]
+    rw [one_pow, map_mul, ka_outc_det_inverseTranspose, map_mul, map_mul, map_inv, map_inv, map_inv]
     have hdetY : (GeneralLinearGroup.det Y : k) = Algebra.norm k (θ : extension (ν : k)) ^ 2 *
         pf ^ 2 := by
       rw [GeneralLinearGroup.val_det_apply, hYm, hYθ, traceGram_eq, det_mul, det_transpose,

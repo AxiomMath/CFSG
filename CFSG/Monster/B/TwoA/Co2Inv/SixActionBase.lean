@@ -135,13 +135,13 @@ theorem bZ_nondegenerate : bZ.Nondegenerate :=
       (mem_nonZeroDivisors_of_ne_zero gramMat_det_ne_zero))
 
 theorem natCard_isometryGroup_bZ :
-    Nat.card (LinearMap.BilinForm.isometryGroup bZ) = 1451520 := by
+    Nat.card (LinearMap.isometryGroup bZ) = 1451520 := by
   rw [CFSG.LocalAnalysis.ComponentInitial.SymplecticFlag.card_isometryGroup 3 bZ bZ_isAlt
     bZ_nondegenerate finrank_Zsp, Nat.card_zmod]
   decide
 
 instance finite_isometryGroup_bZ :
-    Finite (LinearMap.BilinForm.isometryGroup bZ) :=
+    Finite (LinearMap.isometryGroup bZ) :=
   Nat.finite_of_card_ne_zero (by rw [natCard_isometryGroup_bZ]; norm_num)
 
 def resLin
@@ -176,13 +176,9 @@ theorem bZ_map_eq_of_basis (φ : Zsp ≃ₗ[ZMod 2] Zsp)
     (F₂ := bZ) h
   exact LinearMap.congr_fun₂ e x y
 
-theorem natCard_ker_mul_range {G N : Type*} [Group G] [Group N] (f : G →* N) :
-    Nat.card f.ker * Nat.card f.range = Nat.card G := by
-  rw [← Subgroup.index_ker, Subgroup.card_mul_index]
-
 theorem nonempty_isometryGroup_bZ_equiv :
     Nonempty
-    (LinearMap.BilinForm.isometryGroup bZ ≃* CFSG.Assembly.LowTwoRank.StatedSp 3 (ZMod 2)) := by
+    (LinearMap.isometryGroup bZ ≃* CFSG.Assembly.LowTwoRank.StatedSp 3 (ZMod 2)) := by
   obtain ⟨m, b, hm, hb⟩ :=
     CFSG.ComponentClassification.CatalogueBAlternatingIsometry.exists_symplectic_basis bZ bZ_isAlt
       bZ_nondegenerate

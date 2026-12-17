@@ -8,6 +8,9 @@ public import CFSG.LocalAnalysis.AGLEmbeddingD2.Tits.MsideParabolicEscape.ExcAdj
 import CFSG.LocalAnalysis.AGLEmbeddingD2.Tits.GN516.GOrbCentral
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.L238BridgeAlt57Sp4
 public import CFSG.Monster.B.TwoA.Census.PermClasses
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.GroupTheory.Solvable
+import CFSG.Shared.Quasithin.Background.E1Util
 
 public section
 
@@ -18,55 +21,11 @@ open CFSG.Open CFSG.Quasithin CFSG.LieType.Universal CFSG.LieType.CurtisTits
 
 variable {K : Type} [Group K] [Finite K] {D : UniversalRootDatum K}
 
-private theorem le_of_perfect_of_twoQuotient {G : Type*} [Group G] [Finite G] {L N : Subgroup G}
-    (hL : ⁅L, L⁆ = L) (hLN : L ≤ Subgroup.normalizer (N : Set G))
-    (h2 : ∀ y ∈ L, ∃ k : ℕ, y ^ 2 ^ k ∈ N) : L ≤ N := by
-  have : Group.IsPerfect L := Subgroup.isPerfect_iff.mpr hL
-  have hMn : ((L ⊓ N).subgroupOf L).Normal := by
-    rw [Subgroup.normal_subgroupOf_iff inf_le_left]
-    intro h k hh hk
-    exact ⟨L.mul_mem (L.mul_mem hk hh.1) (L.inv_mem hk),
-      (Subgroup.mem_normalizer_iff.mp (hLN hk) h).mp hh.2⟩
-  have hQ2 : IsPGroup 2 (L ⧸ (L ⊓ N).subgroupOf L) := by
-    intro q
-    obtain ⟨y, rfl⟩ := QuotientGroup.mk_surjective q
-    obtain ⟨k, hk⟩ := h2 (y : G) y.2
-    refine ⟨k, ?_⟩
-    rw [← QuotientGroup.mk_pow, QuotientGroup.eq_one_iff, Subgroup.mem_subgroupOf]
-    exact ⟨(y ^ 2 ^ k).2, by simpa using hk⟩
-  have : Group.IsPerfect (L ⧸ (L ⊓ N).subgroupOf L) :=
-    Group.IsPerfect.ofSurjective (f := QuotientGroup.mk' _) (QuotientGroup.mk'_surjective _)
-  have hQs : Subsingleton (L ⧸ (L ⊓ N).subgroupOf L) := by
-    by_contra hns
-    have : Nontrivial (L ⧸ (L ⊓ N).subgroupOf L) := not_subsingleton_iff_nontrivial.mp hns
-    exact Group.IsPerfect.not_isNilpotent _ (IsPGroup.isNilpotent hQ2)
-  exact (Subgroup.subgroupOf_eq_top.mp (QuotientGroup.subsingleton_iff.mp hQs)).trans inf_le_right
-
-theorem twoResidual_eq_self_of_perfect {G : Type*} [Group G] [Finite G] {X : Subgroup G}
-    (h : ⁅X, X⁆ = X) : twoResidual X = X :=
-  le_antisymm (twoResidual_le X)
-    (le_iInf₂ fun _N hN => le_of_perfect_of_twoQuotient h hN.2.1 hN.2.2)
-
 omit [Finite K] in
 theorem edgeLevi_symm {u v : Fin D.rank} (h : EdgeLevi D u v) : EdgeLevi D v u := by
   unfold EdgeLevi at h ⊢
   rw [sup_comm]
   exact h
-
-private theorem card_eq_two_or_four_le (F : Type) [Field F] [Finite F] [CharP F 2] :
-    Nat.card F = 2 ∨ 4 ≤ Nat.card F := by
-  have : Fintype F := Fintype.ofFinite F
-  obtain ⟨n, -, hn⟩ := FiniteField.card F 2
-  rw [Nat.card_eq_fintype_card, hn]
-  have hpos := n.pos
-  rcases Nat.lt_or_ge (n : ℕ) 2 with h | h
-  · left
-    have h1 : (n : ℕ) = 1 := by omega
-    rw [h1]
-    norm_num
-  · right
-    calc 4 = 2 ^ 2 := by norm_num
-      _ ≤ 2 ^ (n : ℕ) := Nat.pow_le_pow_right (by norm_num) h
 
 theorem edgeLevi_of_sl3 {F : Type} [Field F] [Finite F] [CharP F 2] {u v : Fin D.rank}
     (l : SpecialLinearGroup (Fin 3) F →* K) (hl : Function.Injective l)
@@ -82,7 +41,7 @@ theorem edgeLevi_of_sl3 {F : Type} [Field F] [Finite F] [CharP F 2] {u v : Fin D
     exact h1.symm
   have hres : twoResidual (rankOne D.rootGroup u ⊔ rankOne D.rootGroup v) =
       rankOne D.rootGroup u ⊔ rankOne D.rootGroup v :=
-    twoResidual_eq_self_of_perfect hXperf
+    C126.Nat.twoResidual_eq_of_perfect hXperf
   have e : SpecialLinearGroup (Fin 3) F ≃* ↥(rankOne D.rootGroup u ⊔ rankOne D.rootGroup v) :=
     (MonoidHom.ofInjective hl).trans (MulEquiv.subgroupCongr hr)
   have hX : IsQuasisimpleTwoNonab ↥(rankOne D.rootGroup u ⊔ rankOne D.rootGroup v) :=
@@ -131,7 +90,7 @@ theorem edgeLevi_of_sp4 {F : Type} [Field F] [Finite F] [CharP F 2] {u v : Fin D
       twoResidual (rankOne D.rootGroup u ⊔ rankOne D.rootGroup v) := by
     rw [CFSG.AGLEmbeddingD2.Tits.GN516.map_twoResidual, ← MonoidHom.range_eq_map, hr]
   have hS : IsQuasisimpleTwoNonab ↥(twoResidual (⊤ : Subgroup (StatedSp 2 F))) := by
-    rcases card_eq_two_or_four_le F with hq | hq
+    rcases natCard_eq_two_or_four_le F with hq | hq
     ·
       have hK : Fintype.card F = 2 := by rw [← Nat.card_eq_fintype_card]; exact hq
       let e₀ : StatedSp 2 F ≃* Equiv.Perm (Fin 6) :=
@@ -150,7 +109,7 @@ theorem edgeLevi_of_sp4 {F : Type} [Field F] [Finite F] [CharP F 2] {u v : Fin D
           refine ⟨1, ?_⟩
           rw [Equiv.Perm.mem_alternatingGroup, map_pow, pow_one, Int.units_sq]
         · refine le_iInf₂ fun N hN => ?_
-          exact le_of_perfect_of_twoQuotient hperfA6 (le_trans le_top hN.2.1)
+          exact le_of_perfect_of_two_quotient hperfA6 (le_trans le_top hN.2.1)
             (fun y _ => hN.2.2 y (Subgroup.mem_top y))
       have hmap : (twoResidual (⊤ : Subgroup (StatedSp 2 F))).map e₀.toMonoidHom =
           alternatingGroup (Fin 6) := by
@@ -163,7 +122,7 @@ theorem edgeLevi_of_sp4 {F : Type} [Field F] [Finite F] [CharP F 2] {u v : Fin D
     ·
       obtain ⟨hperf, -, -⟩ := CFSG.LieType.Universal.Symplectic.isQuasisimple 2 F (by norm_num)
         (Or.inl (Or.inr hq))
-      rw [twoResidual_eq_self_of_perfect (X := (⊤ : Subgroup (StatedSp 2 F)))
+      rw [C126.Nat.twoResidual_eq_of_perfect (L := (⊤ : Subgroup (StatedSp 2 F)))
         hperf.commutator_eq_top]
       exact IsQuasisimpleTwoNonab.of_mulEquiv Subgroup.topEquiv.symm
         (isQuasisimpleTwoNonab_sp4 F hq)

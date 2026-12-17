@@ -3,6 +3,7 @@ module
 public import CFSG.ClassicalInvolution.RouteD.LocalTwin
 public import CFSG.ClassicalInvolution.RouteD.LocalRoot
 public import CFSG.ClassicalInvolution.ModelFacts.StandardPair
+import CFSG.Mathlib.GroupTheory.IsPerfect
 
 public section
 
@@ -132,12 +133,6 @@ theorem LocalShapeT.nonempty_dictT [Finite G] {tY : StatedLieTag} {nY : ℕ}
     exact Nat.card_le_card_of_surjective ψ₀.rangeRestrict ψ₀.rangeRestrict_surjective
 
 
-theorem perfect_of_le_commutator {X : Type} [Group X] {H : Subgroup X} (h : H ≤ ⁅H, H⁆) :
-    Group.IsPerfect ↥H := by
-  refine Subgroup.isPerfect_iff.mpr (le_antisymm ?_ h)
-  exact Subgroup.commutator_le.mpr fun a ha b hb =>
-    H.mul_mem (H.mul_mem (H.mul_mem ha hb) (H.inv_mem ha)) (H.inv_mem hb)
-
 structure YData (p f : ℕ) [Fact p.Prime] (tY : StatedLieTag) (nY : ℕ) : Prop where
   ne_d4 : tY ≠ .trialityD4
   sc : FundamentalSingleClass tY (modelUniv tY nY p f Fact.out).D
@@ -212,7 +207,7 @@ theorem locImg_self_le_Q₀ : locImg Ω z K ≤ c.d.Q₀ := by
         (centralizingLayer_le_centralizer Ω {z} w'.2)
     have hrc : r ∈ Subgroup.center (modelUniv tY nY p f Fact.out).K := by
       have := c.hY.perfK
-      refine mem_center_of_comm_mem_center fun s => c.d.ker_le ?_
+      refine CFSG.mem_center_of_forall_commutator_mem_center fun s => c.d.ker_le ?_
       rw [MonoidHom.mem_ker, map_commutatorElement, hr]
       rw [commutatorElement_def, ← hcentral (c.d.ψ s), mul_inv_cancel_right, mul_inv_cancel]
     have hr1 : r = 1 := c.hY.central R hR r hrR hrc
@@ -304,7 +299,7 @@ theorem mem_center_of_map_mem_center (θ : SL(3, F) →* X)
     x ∈ Subgroup.center SL(3, F) := by
   have : Group.IsPerfect SL(3, F) :=
     CFSG.ClassicalModels.specialLinear_isPerfect_of_three_le (by norm_num)
-  refine mem_center_of_comm_mem_center fun s => hker ?_
+  refine CFSG.mem_center_of_forall_commutator_mem_center fun s => hker ?_
   rw [MonoidHom.mem_ker, map_commutatorElement]
   have h := Subgroup.mem_center_iff.mp hx (θ s)
   rw [commutatorElement_def, ← h]
@@ -417,7 +412,7 @@ theorem exists_partner_transport (c : ETCtx p f tY nY Ω K z)
   obtain ⟨W', hW'⟩ := c.stdPair_of_fund hK'm hβ'm hW hKR₀ hβ'img
   refine ⟨conjSub g β', c.hΩ.conjInvariant g β' hβ'm.1, ⟨conjSub g W', ?_⟩, ?_⟩
   · have h : LinearBlockStandardPair (GaloisField p f) (conjSub g W') (conjSub g (conjSub g⁻¹ K))
-        (conjSub g β') := ModelFacts.linearBlockStandardPair_map_conj hW' g
+        (conjSub g β') := StandardType.ggLinearBlockPair_map_conj hW' g
     rwa [conjSub_conjSub_inv] at h
   · rw [hg]
     exact (commutes_conjSub_iff g).mpr (c.commutes_K_of_ne hβ'm hβ'K).symm

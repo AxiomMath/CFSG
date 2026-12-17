@@ -13,24 +13,6 @@ open scoped commutatorElement
 
 variable {G : Type} [Group G] [Finite G] {T L V H : Subgroup G}
 
-omit [Finite G] in
-theorem mem_normalizer_sup'' {A B : Subgroup G} {x : G}
-    (hA : x ∈ Subgroup.normalizer (A : Set G)) (hB : x ∈ Subgroup.normalizer (B : Set G)) :
-    x ∈ Subgroup.normalizer ((A ⊔ B : Subgroup G) : Set G) := by
-  have key : ∀ y : G, y ∈ Subgroup.normalizer (A : Set G) →
-      y ∈ Subgroup.normalizer (B : Set G) → ∀ z ∈ A ⊔ B, y * z * y⁻¹ ∈ A ⊔ B := by
-    intro y hyA hyB z hz
-    have hle : (A ⊔ B).map (MulAut.conj y).toMonoidHom ≤ A ⊔ B := by
-      rw [Subgroup.map_sup]
-      exact sup_le_sup (fun _ ⟨a, ha, hae⟩ => hae ▸ (Subgroup.mem_normalizer_iff.mp hyA a).mp ha)
-        (fun _ ⟨b, hb, hbe⟩ => hbe ▸ (Subgroup.mem_normalizer_iff.mp hyB b).mp hb)
-    exact hle ⟨z, hz, rfl⟩
-  rw [Subgroup.mem_normalizer_iff]
-  intro z
-  refine ⟨key x hA hB z, fun h => ?_⟩
-  have := key x⁻¹ (Subgroup.inv_mem _ hA) (Subgroup.inv_mem _ hB) _ h
-  simpa [mul_assoc] using this
-
 theorem sl2_facts : (∀ s : Matrix.SpecialLinearGroup (Fin 2) (ZMod 2), s ^ 6 = 1) ∧
     ∀ s r : Matrix.SpecialLinearGroup (Fin 2) (ZMod 2), s ^ 2 = 1 → r ^ 3 = 1 → s ≠ 1 →
       s * r * s⁻¹ * r = 1 := by
@@ -82,7 +64,7 @@ theorem exists_T_L_not_triv {V₂ : Subgroup G} [IsMulCommutative ↥V]
     rw [← zpow_natCast, ← zpow_mul, mul_comm, zpow_mul, zpow_natCast, hm', one_zpow]
   obtain ⟨Q, hQ⟩ := hyp.exists_le_sylow
   obtain ⟨g, hg⟩ := MulAction.exists_smul_eq ↥(L32NSet14.nX T V) Q (hTp.toSylow hTidx)
-  have hmem : g * ⟨y, hyX⟩ * g⁻¹ ∈ g • Q := L32NSet14.mem_smul_sylow.mpr (by
+  have hmem : g * ⟨y, hyX⟩ * g⁻¹ ∈ g • Q := mem_smul_sylow_iff_inv_mul_mul_mem.mpr (by
     rw [show g⁻¹ * (g * ⟨y, hyX⟩ * g⁻¹) * g = ⟨y, hyX⟩ by group]
     exact hQ (Subgroup.mem_zpowers _))
   rw [hg] at hmem

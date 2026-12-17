@@ -2,6 +2,9 @@ module
 
 public import CFSG.RankThree.PartTwo.Sec14.Notation
 public import CFSG.RankThree.PartTwo.Late.Transitivity
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -22,17 +25,13 @@ theorem rank3II_14_4_2 {a b : G} {Q : Subgroup G}
     Q ∈ collectionIn (scriptQ A LB) (Subgroup.centralizer {b}) :=
   ⟨hQ.1, hQb⟩
 
-theorem map_conj_eq_of_mem_normalizer' {w : G} (hw : w ∈ Subgroup.normalizer (A : Set G)) :
-    A.map (MulAut.conj w).toMonoidHom = A :=
-  CFSG.RankThree.PartTwo.Late.map_conj_eq_of_mem_normalizer hw
-
 theorem map_conj_qBound (hnat : IsNaturalFamily A LB) {w : G}
     (hw : w ∈ Subgroup.normalizer (A : Set G)) {B : Subgroup G} (hB : IsHyperplane A B) :
     (qBound A LB B).map (MulAut.conj w).toMonoidHom =
       qBound A LB (B.map (MulAut.conj w).toMonoidHom) := by
   unfold qBound
   rw [Subgroup.map_sup, Subgroup.map_sup, map_pPrimeCoreOf, map_pPrimeCoreOf,
-    map_conj_centralizer, map_conj_centralizer, map_conj_eq_of_mem_normalizer' hw,
+    burnsideMag568_map_conj_centralizer, burnsideMag568_map_conj_centralizer, map_conj_eq_of_mem_normalizer' hw,
     hnat w hw B hB]
 
 theorem rank3II_14_4_5 (hnat : IsNaturalFamily A LB) {w : G}
@@ -49,8 +48,8 @@ theorem rank3II_14_4_5 (hnat : IsNaturalFamily A LB) {w : G}
     have hB : IsHyperplane A B := hB'.map_conj (inv_mem hw)
     have hBB' : B.map (MulAut.conj w).toMonoidHom = B' := by
       rw [hBdef, CFSG.RankThree.PartTwo.Late.map_conj_map_conj, mul_inv_cancel,
-        CFSG.RankThree.PartTwo.Late.map_conj_one]
-    rw [← hBB', ← map_conj_centralizer,
+        LieType.Steinberg.map_conj_one]
+    rw [← hBB', ← burnsideMag568_map_conj_centralizer,
       ← Subgroup.map_inf_eq _ _ _ (MulAut.conj w).injective, ← map_conj_qBound hnat hw hB]
     exact Subgroup.map_mono (hQB B hB)
 
@@ -75,7 +74,7 @@ theorem mem_normalizer_deltaZero (hnat : IsNaturalFamily A LB) {w : G}
     refine le_deltaZero (rank3II_14_4_5_zero hnat hvA hQ.1) ?_
     calc Q.map (MulAut.conj v).toMonoidHom ≤ Y.map (MulAut.conj v).toMonoidHom :=
           Subgroup.map_mono hQ.2
-      _ = Y := CFSG.RankThree.PartTwo.Late.map_conj_eq_of_mem_normalizer hvY
+      _ = Y := LocalAnalysis.RankThreeTheoremC.TenThirteen.SolvNone.map_conj_eq_of_mem_normalizer_l28 hvY
   have h₁ := key w hw hwY
   have h₂ := key w⁻¹ (inv_mem hw) (inv_mem hwY)
   rw [Subgroup.mem_normalizer_iff]

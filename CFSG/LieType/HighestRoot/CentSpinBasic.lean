@@ -12,12 +12,6 @@ open scoped MatrixGroups
 
 variable {K V : Type} [Field K] [AddCommGroup V] [Module K V] {Q : QuadraticForm K V} {m : ℕ}
 
-theorem hypFrame_vec_ne_zero (F₀ : HypFrame Q m) (i : Fin m) (s : Bool) : F₀.vec i s ≠ 0 := by
-  intro h
-  have := F₀.polar_vec_not i s
-  rw [h, polar_zero_left] at this
-  exact zero_ne_one this
-
 theorem coe_ne_neg_coe (h2 : (2 : K) ≠ 0) (x : spinGroup Q) :
     (x : CliffordAlgebra Q) ≠ -(x : CliffordAlgebra Q) := by
   intro h
@@ -140,7 +134,7 @@ theorem conj_mem_range_longSL2 [FiniteDimensional K V] (h2 : (2 : K) ≠ 0) (hQ 
     {x : spinGroup Q} (hx : x ∈ (F₀.longSL2 hij s t).range) :
     c * x * c⁻¹ ∈ (F₀.longSL2 hij s t).range := by
   have : Invertible (2 : K) := invertibleOfNonzero h2
-  have : Nontrivial V := ⟨⟨F₀.vec i s, 0, hypFrame_vec_ne_zero F₀ i s⟩⟩
+  have : Nontrivial V := ⟨⟨F₀.vec i s, 0, OrthAut.polar_vec_ne_zero F₀ i s⟩⟩
   have hc' := Subgroup.mem_centralizer_singleton_iff.mp hc
   have hgO : spinAction Q c ∈ TauCeti.QuadraticMap.orthogonalGroup Q :=
     TauCeti.QuadraticMap.mem_orthogonalGroup_iff.mpr (map_spinAction Q c)

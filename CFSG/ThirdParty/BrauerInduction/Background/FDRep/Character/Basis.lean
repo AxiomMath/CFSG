@@ -44,7 +44,7 @@ theorem character_mem_span_simple_characters
 
   let : Fintype ι := hι
 
-  rw [FDRep.char_eq_of_iso e]
+  rw [char_iso e]
   rw [FDRep.char_biproduct]
 
   exact Submodule.sum_mem _ fun i _ =>

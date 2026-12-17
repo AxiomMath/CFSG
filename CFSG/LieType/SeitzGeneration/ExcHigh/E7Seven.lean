@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LieType.SeitzGeneration.ExcHigh.E7Low
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -140,7 +141,7 @@ theorem seitzExcHighE7One_seven :
     rw [PrimePower.card_def]
     exact Nat.one_le_pow _ _ q.prime_p.pos
   exact absurd (normalizesRSubgroup_E7_A6_of_not_dvd_index q hv hp
-    (not_dvd_index_A6_of_dvd_sub_one hp hp5 hq (dvd_sub_one_of_orderOf_eq_one hq hord))
+    (not_dvd_index_A6_of_dvd_sub_one hp hp5 hq (dvd_sub_one_of_orderOf_eq_one' hq hord))
     (IsPGroup.of_card hc) hin) hn
 
 theorem seitzExcHighE7One : SeitzExcHighE7One :=

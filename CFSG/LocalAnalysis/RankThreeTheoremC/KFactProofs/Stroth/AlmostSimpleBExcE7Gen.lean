@@ -179,7 +179,7 @@ theorem centTorus_pair {r : Fin Tag.E7.rank → ℤ} (hr : IsRoot .E7 r) : CentT
     rcases hα with rfl | rfl
     exacts [hr, IsRoot.neg hr]
   have hrange : rootSpan .E7 L {r, -r} = (rootSL2 .E7 L r).range := by
-    rw [rootSpan, iSup_insert, iSup_singleton, ← range_rootSL2_of_isRoot hr]
+    rw [rootSpan, iSup_insert, iSup_singleton, ← ComponentClassification.ExcSelector.range_rootSL2_eq hr]
   have e := Subgroup.coe_mul_of_left_le_normalizer_right (torusGroup .E7 L)
     (rootSpan .E7 L {r, -r}) (CFSG.RankThree.PartOne.KE.torusGroup_le_normalizer_rootSpan hroots)
   have hy' : y ∈ ((torusGroup .E7 L ⊔ rootSpan .E7 L {r, -r} : Subgroup (ModGL .E7 L)) :

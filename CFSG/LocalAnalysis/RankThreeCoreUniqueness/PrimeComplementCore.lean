@@ -208,3 +208,133 @@ theorem rank_two_nontransitive_pair_overgroup_not_prime_constrained
     hconstraint hcontains)
 
 end CFSG.RankThreeCoreUniqueness.Helpers
+
+end
+
+namespace CFSG.LocalAnalysis.RankThreeTheoremC
+open CFSG.Open
+open CFSG.RankThreeCoreUniqueness.Helpers
+open Subgroup
+variable {G : Type} [Group G] [Finite G]
+
+public theorem stepA_primeCore_eq_map (p : ℕ) (M : Subgroup G) :
+    rankThreePrimeCore p M = (primeComplementCore (G := M) p).map M.subtype := by
+  apply le_antisymm
+  · refine sSup_le fun N hN => ?_
+    obtain ⟨hNM, hnormal, hcop⟩ := hN
+    rw [← map_subgroupOf_eq_of_le hNM]
+    refine map_mono (normal_coprime_le_primeComplementCore p _ hnormal ?_)
+    rwa [Nat.card_congr (subgroupOfEquivOfLe hNM).toEquiv]
+  · refine le_sSup ⟨map_subtype_le _, ?_, ?_⟩
+    · rw [show ((primeComplementCore (G := M) p).map M.subtype).subgroupOf M =
+          primeComplementCore (G := M) p from
+          comap_map_eq_self_of_injective M.subtype_injective _]
+      infer_instance
+    · rw [card_map_of_injective M.subtype_injective]
+      exact primeComplementCore_coprime p
+
+end CFSG.LocalAnalysis.RankThreeTheoremC
+
+namespace CFSG.LocalAnalysis.RankThreeTheoremC.GL83P3L28Red
+open CFSG.RankThreeCoreUniqueness.Helpers
+open Subgroup
+variable {X : Type} [Group X] [Finite X]
+
+end CFSG.LocalAnalysis.RankThreeTheoremC.GL83P3L28Red
+
+namespace CFSG.LocalAnalysis.RankThreeTheoremC
+open CFSG.RankThreeCoreUniqueness.Helpers
+open Subgroup
+
+public theorem u3q_mk_inj {C : Type*} [Group C] [Finite C] {T : Subgroup C} (hT : IsPGroup 3 T)
+    {a b : C} (ha : a ∈ T) (hb : b ∈ T)
+    (h : QuotientGroup.mk' (primeComplementCore (G := C) 3) a =
+      QuotientGroup.mk' (primeComplementCore (G := C) 3) b) : a = b := by
+  have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
+  have hO : a⁻¹ * b ∈ primeComplementCore (G := C) 3 := QuotientGroup.eq.mp h
+  obtain ⟨k, hk⟩ := IsPGroup.iff_orderOf.mp hT ⟨a⁻¹ * b, T.mul_mem (T.inv_mem ha) hb⟩
+  rw [Subgroup.orderOf_mk] at hk
+  have h1 : orderOf (a⁻¹ * b) = 1 := Nat.eq_one_of_dvd_coprimes
+    (Nat.Coprime.pow_left k (primeComplementCore_coprime 3)) (dvd_of_eq hk)
+    (Subgroup.orderOf_dvd_natCard _ hO)
+  rwa [orderOf_eq_one_iff, inv_mul_eq_one] at h1
+
+end CFSG.LocalAnalysis.RankThreeTheoremC
+
+namespace CFSG.LocalAnalysis.RankFourTheoremC
+open CFSG.RankThreeCoreUniqueness.Helpers
+open Subgroup
+variable {Y : Type*} [Group Y] [Finite Y]
+
+omit [Finite Y] in
+public theorem eq_bot_of_normalized_coprime (hcore : primeComplementCore (G := Y) 3 = ⊥)
+    {O : Subgroup Y} (hcop : Nat.Coprime 3 (Nat.card O)) (hn : ∀ g : Y, ∀ o ∈ O, g * o * g⁻¹ ∈ O) :
+    O = ⊥ := by
+  have hnormal : O.Normal := ⟨fun o ho g => hn g o ho⟩
+  have := normal_coprime_le_primeComplementCore 3 O hnormal hcop
+  rwa [hcore, le_bot_iff] at this
+
+end CFSG.LocalAnalysis.RankFourTheoremC
+
+namespace CFSG.LocalAnalysis.RankFourTheoremC
+open CFSG.RankThreeCoreUniqueness.Helpers
+open Subgroup
+variable {Y : Type*} [Group Y] [Finite Y]
+
+public theorem eq_bot_of_normal_in_normal (hcore : primeComplementCore (G := Y) 3 = ⊥)
+    {C D : Subgroup Y} [C.Normal] (hDC : D ≤ C) (hcop : Nat.Coprime 3 (Nat.card D))
+    (hn : ∀ c ∈ C, ∀ d ∈ D, c * d * c⁻¹ ∈ D) : D = ⊥ := by
+  set A : Subgroup C := primeComplementCore (G := C) 3 with hA
+  have : A.Characteristic := primeComplementCore_characteristic 3
+  have hD' : (D.subgroupOf C).Normal :=
+    ⟨fun d hd c => Subgroup.mem_subgroupOf.mpr (hn c c.2 d (Subgroup.mem_subgroupOf.mp hd))⟩
+  have hDA : D.subgroupOf C ≤ A := by
+    refine normal_coprime_le_primeComplementCore 3 _ hD' ?_
+    rw [Nat.card_congr (Subgroup.subgroupOfEquivOfLe hDC).toEquiv]
+    exact hcop
+  have hAn : (A.map C.subtype).Normal := ConjAct.normal_of_characteristic_of_normal
+  have hAcop : Nat.Coprime 3 (Nat.card (A.map C.subtype)) := by
+    rw [Subgroup.card_map_of_injective C.subtype_injective]
+    exact primeComplementCore_coprime 3
+  have hAbot : A.map C.subtype = ⊥ := by
+    have := normal_coprime_le_primeComplementCore 3 _ hAn hAcop
+    rwa [hcore, le_bot_iff] at this
+  rw [eq_bot_iff]
+  intro d hd
+  have h1 : (⟨d, hDC hd⟩ : C) ∈ A := hDA (Subgroup.mem_subgroupOf.mpr hd)
+  have h2 : d ∈ A.map C.subtype := ⟨⟨d, hDC hd⟩, h1, rfl⟩
+  rw [hAbot] at h2
+  exact h2
+
+end CFSG.LocalAnalysis.RankFourTheoremC
+
+namespace CFSG.LocalAnalysis.RankThreeUC.AGL81C
+open Subgroup
+variable {G : Type} [Group G] [Finite G]
+
+public theorem relPPrimeCore_eq_map_self {p : ℕ} (_hp : p.Prime) (C : Subgroup G) :
+    CFSG.Open.relPPrimeCore p C =
+      (CFSG.RankThreeCoreUniqueness.Helpers.primeComplementCore (G := ↥C) p).map C.subtype := by
+  have : Fact p.Prime := ⟨_hp⟩
+  apply le_antisymm
+  · refine sSup_le fun N hN => ?_
+    obtain ⟨hNC, hNn, hNc⟩ := hN
+    have h1 : N.subgroupOf C ≤
+        CFSG.RankThreeCoreUniqueness.Helpers.primeComplementCore (G := ↥C) p := by
+      refine le_sSup ⟨hNn, ?_⟩
+      rw [Nat.card_congr (Subgroup.subgroupOfEquivOfLe hNC).toEquiv]
+      exact hNc
+    calc N = (N.subgroupOf C).map C.subtype := (Subgroup.map_subgroupOf_eq_of_le hNC).symm
+      _ ≤ _ := Subgroup.map_mono h1
+  · refine le_sSup ⟨?_, ?_, ?_⟩
+    · rintro _ ⟨y, -, rfl⟩
+      exact y.2
+    · show (Subgroup.comap C.subtype
+        ((CFSG.RankThreeCoreUniqueness.Helpers.primeComplementCore (G := ↥C) p).map
+          C.subtype)).Normal
+      rw [Subgroup.comap_map_eq_self_of_injective C.subtype_injective]
+      infer_instance
+    · rw [Subgroup.card_map_of_injective C.subtype_injective]
+      exact CFSG.RankThreeCoreUniqueness.Helpers.primeComplementCore_coprime p
+
+end CFSG.LocalAnalysis.RankThreeUC.AGL81C

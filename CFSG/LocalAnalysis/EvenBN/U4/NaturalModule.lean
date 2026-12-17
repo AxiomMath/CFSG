@@ -2,6 +2,9 @@ module
 
 public import CFSG.LocalAnalysis.EvenBN.U4.TorusExclusion
 public import CFSG.LocalAnalysis.EvenBN.Common.NaturalModule
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
 
 public section
 
@@ -9,8 +12,7 @@ namespace CFSG.LocalAnalysis.EvenBN.U4
 
 open Subgroup CFSG.Open CFSG.LocalAnalysis CFSG.LocalAnalysis.ComponentInitial
   CFSG.ClassicalGroups.UnitaryFlag CFSG.LocalAnalysis.ComponentInitial.UnitaryHigher
-open CFSG.LocalAnalysis.EvenBN.Common (prodFactorOne prodFactorTwo mem_normalizer_inf
-  card_sup_mul_card_inf_eq)
+open CFSG.LocalAnalysis.EvenBN.Common (prodFactorOne prodFactorTwo)
 open scoped MatrixGroups
 
 namespace Setting
@@ -30,7 +32,7 @@ theorem F1_inf_centralizer_W1_le (_hS : Setting h L η t Q T) :
       CFSG.centerIn 𝓤 := by
   intro y hy
   obtain ⟨hyF, hyC⟩ := mem_inf.1 hy
-  refine mem_inf.2 ⟨mem_sup_left hyF, ?_⟩
+  refine mem_inf.2 ⟨Subgroup.mem_sup_left hyF, ?_⟩
   have hC : 𝓤 ≤ centralizer ({y} : Set G) := by
     refine sup_le (fun u hu => ?_) (fun w hw => ?_)
     · exact mem_centralizer_singleton_iff.2 (_hS.F1_comm hu hyF)
@@ -55,7 +57,7 @@ theorem F1_inf_centralizer_M1 (hS : Setting h L η t Q T) :
     mem_centralizer_iff.1 hzC _ hS.R1G_mem_M1
   rw [← hS.E_r1_inf_F]
   refine mem_inf.2 ⟨?_, hS.E_le_F hzE⟩
-  rw [mem_map_conj_inv_iff, hr, mul_inv_cancel_right]
+  rw [mem_conjMap, hr, mul_inv_cancel_right]
   exact hzE
 
 theorem F1_inf_centralizer_X1 [Fintype k] (hS : Setting h L η t Q T)
@@ -70,8 +72,8 @@ theorem F1_inf_centralizer_X1 [Fintype k] (hS : Setting h L η t Q T)
   have hYZ : Y ≤ CFSG.centerIn 𝓤 := fun y hy => hS.F1_inf_centralizer_W1_le (mem_inf.2
     ⟨(mem_inf.1 hy).1, centralizer_le (SetLike.coe_subset_coe.2 inf_le_right) (mem_inf.1 hy).2⟩)
   have hX2Y : prodFactorTwo ψ ≤ normalizer (Y : Set G) := fun x hx =>
-    mem_normalizer_inf (hS.M1_le_normalizer_F1 (Common.prodFactorTwo_le ψ hx))
-      (mem_normalizer_centralizer (mem_normalizer_of_mem_centralizer'
+    mem_normalizer_inf_of_mem (hS.M1_le_normalizer_F1 (Common.prodFactorTwo_le ψ hx))
+      (mem_normalizer_centralizer_of_mem (mem_normalizer_of_mem_centralizer'
         (Common.prodFactorTwo_le_centralizer ψ hx)))
   have hY2 : IsPGroup 2 Y :=
     hS.isPGroup_RG.to_le (inf_le_left.trans (le_sup_left.trans hS.P1_le_miyamotoRG))

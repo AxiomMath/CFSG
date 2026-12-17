@@ -2,6 +2,7 @@ module
 
 public import CFSG.RankThree.PartTwo.Sec4.T444.Item434SmallTwoIVTorus
 public import CFSG.RankThree.PartTwo.Sec4.T444.Item434KitWreath
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -19,7 +20,7 @@ section Zeta
 variable {ω : U52Fieldˣ}
 
 theorem zeta_add (h3 : ω ^ 3 = 1) (a b : ZMod 3) : u52Zeta ω (a + b) = u52Zeta ω a * u52Zeta ω b :=
-  CFSG.RankThree.PartTwo.Sec4.Item434Kit.pow_val_add h3 a b
+  pow_val_add_of_pow_three h3 a b
 
 theorem zeta_zero : u52Zeta ω 0 = 1 := by
   simp [u52Zeta]

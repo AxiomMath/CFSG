@@ -64,10 +64,10 @@ private theorem seventeenFourTorus_dvd_card_of_perm {X : Type*} [Finite X]
   classical
   let : Fintype X := Fintype.ofFinite X
   rw [Nat.card_eq_fintype_card]
-  have hsupp : σ.support = Finset.univ := by
+  have hsupp : σ.supportFinset = Finset.univ := by
     rw [Finset.eq_univ_iff_forall]
     intro x
-    rw [Equiv.Perm.mem_support]
+    rw [Equiv.Perm.mem_supportFinset_iff]
     exact hno x
   have hsum : σ.cycleType.sum = Fintype.card X := by
     rw [Equiv.Perm.sum_cycleType, hsupp, Finset.card_univ]
@@ -78,14 +78,14 @@ private theorem seventeenFourTorus_dvd_card_of_perm {X : Type*} [Finite X]
   rw [Equiv.Perm.cycleType_def] at hd
   simp only [Multiset.mem_map, Finset.mem_val, Function.comp_apply] at hd
   obtain ⟨c, hc, hcd⟩ := hd
-  have hcycOn : σ.IsCycleOn (c.support : Set X) :=
-    Equiv.Perm.isCycleOn_support_of_mem_cycleFactorsFinset hc
-  have hdpos : 0 < c.support.card := by
+  have hcycOn : σ.IsCycleOn (c.supportFinset : Set X) :=
+    Equiv.Perm.isCycleOn_supportFinset_of_mem_cycleFactorsFinset hc
+  have hdpos : 0 < c.supportFinset.card := by
     rw [hcd]
     omega
   obtain ⟨x, hx⟩ := Finset.card_pos.mp hdpos
-  have hpow : (σ ^ c.support.card) x = x := hcycOn.pow_card_apply hx
-  have := hcyc c.support.card x hpow
+  have hpow : (σ ^ c.supportFinset.card) x = x := hcycOn.pow_card_apply hx
+  have := hcyc c.supportFinset.card x hpow
   simpa [hcd] using this
 
 private theorem seventeenFourTorus_cimg_z_mem_orbit (h113 : PartThree.Theorem11_3)

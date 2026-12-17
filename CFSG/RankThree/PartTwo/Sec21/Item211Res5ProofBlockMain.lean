@@ -1,6 +1,9 @@
 module
 
 public import CFSG.RankThree.PartTwo.Sec21.Item211Res5ProofBlocks
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
+import CFSG.RankThree.PartTwo.Sec4.Census.Item44EndLin
+import CFSG.Shared.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup_3
 
 public section
 
@@ -45,34 +48,6 @@ theorem ordThree_ne_one : ordThree F ≠ 1 := by
   intro h
   have e := congrArg (fun A : SL(2, F) => (A : Matrix (Fin 2) (Fin 2) F) 0 0) h
   simp [ordThree] at e
-
-theorem le_center_of_normal_isPGroup {Q : Type*} [Group Q] [Finite Q] (hQ : CFSG.IsQuasisimple Q)
-    {N : Subgroup Q} (hN : N.Normal) (h2 : IsPGroup 2 N) : N ≤ Subgroup.center Q := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  set Z := Subgroup.center Q
-  set π : Q →* Q ⧸ Z := QuotientGroup.mk' Z
-  have hsimple : IsSimpleGroup (Q ⧸ Z) := hQ.2.1
-  have hnorm : (N.map π).Normal := hN.map π (QuotientGroup.mk'_surjective Z)
-  rcases hsimple.eq_bot_or_eq_top_of_normal (N.map π) with hbot | htop
-  · intro x hx
-    have hxmap : π x ∈ N.map π := Subgroup.mem_map_of_mem π hx
-    rw [hbot, Subgroup.mem_bot] at hxmap
-    exact (QuotientGroup.eq_one_iff x).mp hxmap
-  · exfalso
-    have hp : IsPGroup 2 (Q ⧸ Z) := by
-      intro g
-      obtain ⟨n, hn, rfl⟩ : g ∈ N.map π := htop ▸ Subgroup.mem_top g
-      obtain ⟨k, hk⟩ := h2 ⟨n, hn⟩
-      exact ⟨k, by rw [← map_pow]; rw [show n ^ 2 ^ k = 1 from congrArg Subtype.val hk,
-        map_one]⟩
-    have := hsimple.toNontrivial
-    have hcen : Nontrivial (Subgroup.center (Q ⧸ Z)) := hp.center_nontrivial
-    rcases hsimple.eq_bot_or_eq_top_of_normal (Subgroup.center (Q ⧸ Z)) with h | h
-    · exact (Subgroup.nontrivial_iff_ne_bot _).mp hcen h
-    · obtain ⟨a, b, hab⟩ := hQ.2.2
-      apply hab
-      have hb : b ∈ Subgroup.center (Q ⧸ Z) := h ▸ Subgroup.mem_top b
-      exact (Subgroup.mem_center_iff.mp hb a)
 
 end Small
 
@@ -120,7 +95,7 @@ theorem BlockPair.minus {p : ℕ} (hp : p.Prime) (hp5 : 5 ≤ p) (hF : Nat.card 
   have hQ2 : IsPGroup 2 Q := (CFSG.pCore_isPGroup).map H.subtype
   have hQH : Q ≤ H := Subgroup.map_subtype_le _
   have hHQ : H ≤ Subgroup.normalizer (Q : Set G) :=
-    CFSG.RankThree.GroupTheory.SteinbergBY.le_normalizer_inSubgroup_pCore 2 H
+    LocalAnalysis.GorensteinLyons.le_normalizer_inSubgroup_pCore 2 H
   have hthree : threeGen (Subgroup.centralizer ({z} : Set G)) ≤
       Subgroup.centralizer ({z} : Set G) :=
     (Subgroup.closure_le _).mpr fun y hy => hy.1
@@ -176,7 +151,7 @@ theorem BlockPair.plusPart {p : ℕ} (hp : p.Prime) (hp5 : 5 ≤ p) (hF : Nat.ca
   have hQ2 : IsPGroup 2 Q := (CFSG.pCore_isPGroup).map H.subtype
   have hQH : Q ≤ H := Subgroup.map_subtype_le _
   have hHQ : H ≤ Subgroup.normalizer (Q : Set G) :=
-    CFSG.RankThree.GroupTheory.SteinbergBY.le_normalizer_inSubgroup_pCore 2 H
+    LocalAnalysis.GorensteinLyons.le_normalizer_inSubgroup_pCore 2 H
   have hDcomm : ∀ y ∈ D, ∀ w ∈ D, y * w = w * y := fun y hy w hw =>
     congrArg Subtype.val (hDe.1.is_comm.comm ⟨y, hy⟩ ⟨w, hw⟩)
   have hDCd : D ≤ Cd := fun y hy =>
@@ -299,7 +274,7 @@ theorem BlockPair.plus {p : ℕ} (hp : p.Prime) (hp5 : 5 ≤ p) (hF : Nat.card F
   set Q := inSubgroup (CFSG.pCore 2) H with hQ
   have hQ2 : IsPGroup 2 Q := (CFSG.pCore_isPGroup).map H.subtype
   have hHQ : H ≤ Subgroup.normalizer (Q : Set G) :=
-    CFSG.RankThree.GroupTheory.SteinbergBY.le_normalizer_inSubgroup_pCore 2 H
+    LocalAnalysis.GorensteinLyons.le_normalizer_inSubgroup_pCore 2 H
   have hDz : ∀ y ∈ D, y * z = z * y := fun y hy =>
     Subgroup.mem_centralizer_iff.mp (hTD hzT) y hy
   obtain ⟨a₀, b₀, hd, ha₀3, hb₀3⟩ := hB.cube_decomp (hDz d hdD) (hDe.2 d hdD)
@@ -375,7 +350,7 @@ theorem plus_bot_of_commutator {F : Type} [Field F] [Finite F] (hF4 : 4 ≤ Nat.
     apply hinj
     rw [map_mul, map_mul, hc]
     exact (hcen _ hwQ c').symm
-  rcases Item211Lie2Proof.eq_one_or_eq_neg_one_of_mem_center hcZ with h1 | h1
+  rcases GH74.GLS.IVK.Proofs2.Ivk47ab.eq_one_or_neg_one_of_mem_center hcZ with h1 | h1
   · rw [h1, map_one] at hc
     calc q * y = q * y * q⁻¹ * y⁻¹ * (y * q) := by group
       _ = y * q := by rw [← hc, one_mul]
@@ -428,7 +403,7 @@ theorem plus_bot_of_quasisimple [Finite G] {D : Subgroup G} (hDe : IsElemAbelian
     obtain ⟨k, hk⟩ := hQ2 ⟨g, g.2⟩
     exact ⟨k, Subtype.ext (Subtype.ext (by
       simpa using congrArg Subtype.val hk))⟩
-  have hle := le_center_of_normal_isPGroup hqs hnorm hQ2'
+  have hle := Sec4.Census.le_center_of_isPGroup_two_of_isQuasisimple hqs hnorm hQ2'
   intro y hy
   rw [Subgroup.mem_centralizer_iff]
   intro q hq

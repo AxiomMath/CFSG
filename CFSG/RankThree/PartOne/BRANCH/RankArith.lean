@@ -11,17 +11,6 @@ public section
 
 namespace CFSG.RankThree.PartOne.BRANCH
 
-theorem two_pow_mod_three (f : ℕ) : (2 ^ f % 3 = 1 ∧ Even f) ∨ (2 ^ f % 3 = 2 ∧ Odd f) := by
-  rcases Nat.even_or_odd' f with ⟨k, rfl | rfl⟩
-  · left
-    refine ⟨?_, ⟨k, by ring⟩⟩
-    rw [pow_mul, Nat.pow_mod]
-    norm_num
-  · right
-    refine ⟨?_, ⟨k, rfl⟩⟩
-    rw [pow_succ, pow_mul, Nat.mul_mod, Nat.pow_mod]
-    norm_num
-
 theorem zmod_nine_cases_one {Q : ℕ} (h3 : Q % 3 = 1) :
     (Q : ZMod 9) = 1 ∨ (Q : ZMod 9) = 4 ∨ (Q : ZMod 9) = 7 := by
   have : Q % 9 = 1 ∨ Q % 9 = 4 ∨ Q % 9 = 7 := by omega

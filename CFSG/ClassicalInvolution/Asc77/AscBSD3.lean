@@ -1,6 +1,8 @@
 module
 
 public import CFSG.ClassicalInvolution.Asc77.AscBSD2
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 
@@ -15,22 +17,14 @@ section Transport
 
 variable {X Y : Type*} [Group X] [Group Y]
 
-theorem map_mem_center (φ : X ≃* Y) {c : X} (hc : c ∈ Subgroup.center X) :
-    φ c ∈ Subgroup.center Y := by
-  rw [Subgroup.mem_center_iff] at hc ⊢
-  intro y
-  have h := hc (φ.symm y)
-  have h' := congrArg φ h
-  simpa using h'
-
 theorem CentralSqOne.of_mulEquiv (φ : X ≃* Y) (h : CentralSqOne Y) : CentralSqOne X := by
   intro c hc hc2
-  have h1 : φ c = 1 := h (φ c) (map_mem_center φ hc) (by rw [← map_mul, hc2, map_one])
+  have h1 : φ c = 1 := h (φ c) (mem_center_map φ hc) (by rw [← map_mul, hc2, map_one])
   exact φ.injective (by rw [h1, map_one])
 
 theorem CentralSqCard.of_mulEquiv (φ : X ≃* Y) (h : CentralSqCard Y) : CentralSqCard X := by
   intro c₁ c₂ h₁ h₂ e₁ e₂
-  rcases h (φ c₁) (φ c₂) (map_mem_center φ h₁) (map_mem_center φ h₂)
+  rcases h (φ c₁) (φ c₂) (mem_center_map φ h₁) (mem_center_map φ h₂)
       (by rw [← map_mul, e₁, map_one]) (by rw [← map_mul, e₂, map_one]) with h | h | h
   · exact Or.inl (φ.injective (by rw [h, map_one]))
   · exact Or.inr (Or.inl (φ.injective (by rw [h, map_one])))
@@ -48,7 +42,7 @@ theorem su_three_centralSqOne (hK : Nat.card K = (p ^ f) ^ 2) (hp : p ≠ 2) (hq
   rcases eq_one_or_suMat_eq_neg_one hK hq (by norm_num) hz hz2 with h | h
   · exact h
   · exfalso
-    have h2 : (2 : K) ≠ 0 := two_ne_zero_of_charP_ne_two (K := K) hp
+    have h2 : (2 : K) ≠ 0 := RankThree.PartOne.Census3.two_ne_zero_of_charP (K := K) hp
     have hdet := det_suMat z
     rw [h] at hdet
     simp [Matrix.det_neg] at hdet
@@ -69,7 +63,7 @@ theorem longRootSU_eq_of_mem_inv (hK : Nat.card K = (p ^ f) ^ 2) (hp : p ≠ 2) 
     (htL' : t ∈ L') (ht : orderOf t = 2) : L = L' := by
   obtain ⟨i, hi⟩ := hL
   obtain ⟨i', hi'⟩ := hL'
-  have h2 : (2 : K) ≠ 0 := two_ne_zero_of_charP_ne_two (K := K) hp
+  have h2 : (2 : K) ≠ 0 := RankThree.PartOne.Census3.two_ne_zero_of_charP (K := K) hp
   have e : t = i := hi.eq_of_orderOf_eq_two hK hp htL ht
   have e' : t = i' := hi'.eq_of_orderOf_eq_two hK hp htL' ht
   rw [hi.eq_longRootGroupSU h2, hi'.eq_longRootGroupSU h2, ← e, ← e']

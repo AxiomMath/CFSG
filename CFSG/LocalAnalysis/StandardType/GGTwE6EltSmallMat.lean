@@ -12,7 +12,6 @@ public import CFSG.HardMathSupport.Solomon.Coordinator.LieSemisimple.ExcTamePrim
 public import CFSG.HardMathSupport.Solomon.Coordinator.I14_20Alt
 public import CFSG.HardMathSupport.Solomon.Coordinator.L3C143AltMain
 public import CFSG.HardMathSupport.Solomon.Coordinator.LieComp.Exc.Basic
-public import CFSG.HardMathSupport.Solomon.Coordinator.LieComp.Exc.Certs
 public import CFSG.HardMathSupport.Solomon.Coordinator.LieSemisimple.ExcInnerLang
 public import CFSG.HardMathSupport.Solomon.Coordinator.ONCAutSix
 public import CFSG.HardMathSupport.Solomon.Coordinator.ONNotIso
@@ -27,13 +26,13 @@ public import CFSG.HardMathSupport.Solomon.UniquenessMaximal.Sec6E66
 public import CFSG.LieType.SteinbergBROddSylowCore
 public import CFSG.Quasithin.Background.A3Structure319
 public import CFSG.Quasithin.Background.GoldschmidtRankOneFacts
-public import CFSG.Quasithin.H13.J4Order
 public import CFSG.Quasithin.Vol2.Ch11SecAFacts02
 public import CFSG.Quasithin.Vol2.Ch11SecAFacts03
 public import CFSG.Quasithin.Vol2.Ch11StatementsB
 public import CFSG.Quasithin.Vol2.Ch11StatementsC
-public import Certificates.Certificate10050
 public import Certificates.Certificate8117
+public import Certificates.Certificate7014
+public import CFSG.RankThree.PartOne.KE.TitsFiveCheckInputs
 
 public section
 
@@ -124,7 +123,7 @@ theorem false_of_isComponentOf_fixSubgroup {K : Type} [Field K] [Finite K] {n : 
     rw [MulAut.conj_apply, map_mul, map_mul, map_inv, hιa]
   obtain ⟨i, -, hQi⟩ := CFSG.HardMathSupport.Solomon.Coordinator.LieComp.components_of_langSetup S
     hp ι hι hrange (MulAut.conj a) hβc hT hap h1
-    (CFSG.HardMathSupport.Solomon.Coordinator.LieSemisimple.langSetup_hTame_of_prime S hp hpL
+    (HardMathSupport.Solomon.Coordinator.LieSemisimple.langSetup_tame_of_prime S hp hpL
       (fun h => absurd h (by decide)) hT hap h1) hQ
   have hQR : ∀ {y}, ι y ∈ rationalComponent S.ρ S.Γ (rootCharHom aT) i → y ∈ Q := fun hy => by
     rw [← hQi] at hy

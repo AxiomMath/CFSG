@@ -1,7 +1,14 @@
 module
 
-public import CFSG.LocalAnalysis.ComponentClassification.M12CoverAutCentralizerCheck
 public import Certificates.Certificate11004
+import CFSG.Mathlib.Algebra.Group.Conj
+public import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import Certificates.Kernel.LocalComp.M12Cent.Facts
+import Certificates.Kernel.SporSch.Mathieu.M12Facts
+import Certificates.Kernel.Sporadic.M12Count
+public meta import CFSG.LocalAnalysis.ComponentClassification.M12CoverAutCentralizerData
+public import CFSG.LocalAnalysis.ComponentClassification.M12CoverAutFusion
+public meta import CFSG.LocalAnalysis.ComponentClassification.M12CoverAutFusion
 
 public section
 
@@ -22,19 +29,13 @@ variable {G H : Type*} [Group G] [Group H]
   ∀ N : Subgroup G, N.Normal → IsEmpty (N ≃* Multiplicative (ZMod 4)) ∧
     IsEmpty (N ≃* Multiplicative (ZMod 2) × Multiplicative (ZMod 4))
 
-theorem isConj_iff_of_mulEquiv (e : G ≃* H) (x y : G) : IsConj (e x) (e y) ↔ IsConj x y := by
-  constructor
-  · intro h
-    simpa using e.symm.toMonoidHom.map_isConj h
-  · exact e.toMonoidHom.map_isConj
-
 theorem FourClassesLarge.of_mulEquiv (e : G ≃* H) (h : FourClassesLarge H) :
     FourClassesLarge G := by
   intro x hx4 hx2
   have h' := h (e x) (by rw [← map_pow, hx4, map_one]) (fun h2 => hx2 (e.injective (by
     rw [map_pow, h2, map_one])))
   refine h'.trans (le_of_eq (Nat.card_congr ?_))
-  exact (e.toEquiv.subtypeEquiv fun y => (isConj_iff_of_mulEquiv e x y).symm).symm
+  exact (e.toEquiv.subtypeEquiv fun y => (isConj_equiv_iff e x y).symm).symm
 
 theorem isEmpty_of_fourClassesLarge [Finite G] (hG : FourClassesLarge G) (N : Subgroup G)
     [N.Normal] {T : Type*} [Group T] [Finite T] (t₀ : T) (ht4 : t₀ ^ 4 = 1) (ht2 : t₀ ^ 2 ≠ 1)
@@ -95,7 +96,7 @@ theorem FourClassesLarge.noNormalFour [Finite G] (hG : FourClassesLarge G) : NoN
 @[expose] noncomputable def centralizerEquiv (e : G ≃* H) (t : G) :
     Subgroup.centralizer ({t} : Set G) ≃* Subgroup.centralizer ({e t} : Set H) :=
   ((Subgroup.centralizer ({t} : Set G)).equivMapOfInjective e.toMonoidHom e.injective).trans
-    (MulEquiv.subgroupCongr (map_centralizer_equiv e t))
+    (MulEquiv.subgroupCongr (map_centralizer_singleton_eq e t))
 
 @[expose] noncomputable def centralizerSubgroupEquiv (K : Subgroup G) (t : K) :
     Subgroup.centralizer ({t} : Set K) ≃* centralizerIn K (t : G) :=
@@ -190,9 +191,6 @@ theorem fourClassesLarge_of_repsOK (hn : n < 2 ^ 32) (Q : RawSchreierDatum n)
 
 end Chain
 
-theorem m12Rep1_eq : m12Rep1 = m12gA :=
-  Certificates.certificate11004.1
-
 theorem m12_reps_mem : ∀ r ∈ [m12Rep1, m12Rep2], r ∈ NativeSporadic.M12 ∧ orderOf r = 2 := by
   intro r hr
   obtain ⟨h1, h2, -⟩ := m12_rep_data1
@@ -210,11 +208,11 @@ theorem m12_involution_cover :
       (pairTables m12gA⁻¹ m12gB⁻¹) (toTable r) 1000).1.size ≤
         (conjClass NativeSporadic.M12 r).ncard := by
   have hn : (12 : ℕ) < 2 ^ 32 := by norm_num
-  obtain ⟨hok, -, -⟩ := m12_oddcore_cover
+  obtain ⟨hok, -, -⟩ := CertificateChecks.KernelSporSch.M12OC.cover
   rw [m12InvReps_eq] at hok
   have hA : m12gA ∈ m12Certificate.originalSubgroup := m12_gens_mem _ (by simp)
   have hB : m12gB ∈ m12Certificate.originalSubgroup := m12_gens_mem _ (by simp)
-  have h := exists_conj_of_repsOK hn m12Certificate m12Certificate_check
+  have h := exists_conj_of_repsOK hn m12Certificate CertificateChecks.KernelSpor.M12Count.check
     (pairTables_spec hn hA hB) 1 (fun h hh => by rw [inv_one, one_mul, mul_one]; exact hh)
     (by norm_num) [m12Rep1, m12Rep2] (fun r hr => by
       rw [inv_one, one_mul, m12Certificate_originalSubgroup]
@@ -225,22 +223,22 @@ theorem m12_involution_cover :
 theorem centralizerIn_m12Rep1 :
     centralizerIn NativeSporadic.M12 m12Rep1 = m12CentQ1.originalSubgroup := by
   obtain ⟨-, -, hK, hKc, -⟩ := m12_rep_data1
-  obtain ⟨-, hsz, -⟩ := m12_oddcore_cover
+  obtain ⟨-, hsz, -⟩ := CertificateChecks.KernelSporSch.M12OC.cover
   rw [m12InvReps_eq] at hsz
   simp only [repSizes, List.map_cons, List.map_nil, List.cons.injEq, and_true] at hsz
   rw [m12Certificate_originalSubgroup] at hK
   refine centralizerIn_eq_of_le _ _ hK (m12_involution_cover.2 _ (by simp)) ?_
-  rw [hsz.1, hKc, m12_card]
+  rw [hsz.1, hKc, CFSG.Sporadic.Mathieu.card_M12]
 
 theorem centralizerIn_m12Rep2 :
     centralizerIn NativeSporadic.M12 m12Rep2 = m12CentQ2.originalSubgroup := by
   obtain ⟨-, -, hK, hKc, -⟩ := m12_rep_data2
-  obtain ⟨-, hsz, -⟩ := m12_oddcore_cover
+  obtain ⟨-, hsz, -⟩ := CertificateChecks.KernelSporSch.M12OC.cover
   rw [m12InvReps_eq] at hsz
   simp only [repSizes, List.map_cons, List.map_nil, List.cons.injEq, and_true] at hsz
   rw [m12Certificate_originalSubgroup] at hK
   refine centralizerIn_eq_of_le _ _ hK (m12_involution_cover.2 _ (by simp)) ?_
-  rw [hsz.2, hKc, m12_card]
+  rw [hsz.2, hKc, CFSG.Sporadic.Mathieu.card_M12]
 
 theorem card_centralizerIn_m12Rep1 : Nat.card (centralizerIn NativeSporadic.M12 m12Rep1) = 192 := by
   rw [centralizerIn_m12Rep1]
@@ -253,13 +251,13 @@ theorem card_centralizerIn_m12Rep2 : Nat.card (centralizerIn NativeSporadic.M12 
 theorem fourClassesLarge_m12Rep1 : FourClassesLarge (centralizerIn NativeSporadic.M12 m12Rep1) := by
   have hn : (12 : ℕ) < 2 ^ 32 := by norm_num
   rw [centralizerIn_m12Rep1]
-  have h := checkK1_eq
+  have h := CertificateChecks.KernelLC.M12Cent.checkK1_eq
   simp only [checkK1, Bool.and_eq_true] at h
   obtain ⟨⟨hok, hsz⟩, hord⟩ := h
   have hgs : ∀ g ∈ k1Gens, g ∈ m12CentQ1.originalSubgroup := fun g hg => by
     rw [m12CentQ1, certificate_originalSubgroup]
     exact Subgroup.subset_closure hg
-  refine fourClassesLarge_of_repsOK hn m12CentQ1 m12_oddcore_cent1.1 k1Gens hgs k1Reps
+  refine fourClassesLarge_of_repsOK hn m12CentQ1 CertificateChecks.KernelSporSch.M12OC.cent1.1 k1Gens hgs k1Reps
     (fun r hr => ⟨?_, ?_⟩) 1000 hok fun r hr => ?_
   · obtain ⟨w, -, rfl⟩ := List.mem_map.1 hr
     exact evalCodes_mem _ hgs w
@@ -271,13 +269,13 @@ theorem fourClassesLarge_m12Rep1 : FourClassesLarge (centralizerIn NativeSporadi
 theorem fourClassesLarge_m12Rep2 : FourClassesLarge (centralizerIn NativeSporadic.M12 m12Rep2) := by
   have hn : (12 : ℕ) < 2 ^ 32 := by norm_num
   rw [centralizerIn_m12Rep2]
-  have h := checkK3_eq
+  have h := CertificateChecks.KernelLC.M12Cent.checkK3_eq
   simp only [checkK3, Bool.and_eq_true] at h
   obtain ⟨⟨hok, hsz⟩, hord⟩ := h
   have hgs : ∀ g ∈ k3Gens, g ∈ m12CentQ2.originalSubgroup := fun g hg => by
     rw [m12CentQ2, certificate_originalSubgroup]
     exact Subgroup.subset_closure hg
-  refine fourClassesLarge_of_repsOK hn m12CentQ2 m12_oddcore_cent2.1 k3Gens hgs k3Reps
+  refine fourClassesLarge_of_repsOK hn m12CentQ2 CertificateChecks.KernelSporSch.M12OC.cent2.1 k3Gens hgs k3Reps
     (fun r hr => ⟨?_, ?_⟩) 1000 hok fun r hr => ?_
   · obtain ⟨w, -, rfl⟩ := List.mem_map.1 hr
     exact evalCodes_mem _ hgs w
@@ -360,19 +358,8 @@ theorem modelGens_mem (ws : List (List ℤ)) :
   · rw [List.mem_singleton.1 hg]
     exact sigma_mem_autModel
 
-theorem gz_conj : permZ = evalCodes [m12gA, m12gB] gzWord * m12Rep2 *
-    (evalCodes [m12gA, m12gB] gzWord)⁻¹ :=
-  Certificates.certificate11004.2.1
-
-theorem m12_gens_mem' : ∀ g ∈ [m12gA, m12gB], g ∈ NativeSporadic.M12 := by
-  intro g hg
-  simp only [List.mem_cons, List.not_mem_nil, or_false] at hg
-  rcases hg with rfl | rfl
-  · exact m12a.2
-  · exact m12b.2
-
 theorem card_centralizerIn_permZ : Nat.card (centralizerIn NativeSporadic.M12 permZ) = 240 := by
-  rw [gz_conj, ← Nat.card_congr (centralizerInConjEquiv NativeSporadic.M12
+  rw [CertificateChecks.Batch11004.gz_conj_1, ← Nat.card_congr (centralizerInConjEquiv NativeSporadic.M12
     (evalCodes_mem _ m12_gens_mem' gzWord) m12Rep2).toEquiv, card_centralizerIn_m12Rep2]
 
 theorem fourClassesLarge_of_check {Q : RawSchreierDatum 24} (hQ : ValidSchreier Q)
@@ -400,7 +387,7 @@ theorem fourClassesLarge_of_check {Q : RawSchreierDatum 24} (hQ : ValidSchreier 
 
 theorem q2Q_spec : q2Q.originalSubgroup = centralizerIn autModel m12A1 ∧
     Nat.card q2Q.originalSubgroup = 384 ∧ FourClassesLarge q2Q.originalSubgroup := by
-  have h := checkQ2_eq
+  have h := CertificateChecks.KernelLC.M12Cent.checkQ2_eq
   simp only [checkQ2, Bool.and_eq_true, beq_iff_eq] at h
   obtain ⟨⟨⟨⟨⟨hc, ho⟩, hcomm⟩, hok⟩, hsz⟩, hord⟩ := h
   have hcard : Nat.card q2Q.originalSubgroup = 384 := by
@@ -412,7 +399,7 @@ theorem q2Q_spec : q2Q.originalSubgroup = centralizerIn autModel m12A1 ∧
     (by rw [q2Q, certificate_originalSubgroup]) (fun r hr => ?_) hok hsz hord⟩
   · have := card_centralizerIn_autModel_le m12a
     rw [m12EquivD_m12a, show ((m12a : NativeSporadic.M12) : Equiv.Perm (Fin 12)) = m12Rep1 from
-      m12Rep1_eq.symm, card_centralizerIn_m12Rep1] at this
+      CertificateChecks.Batch11004.m12Rep1_eq_0.symm, card_centralizerIn_m12Rep1] at this
     rw [hcard]
     exact this
   · obtain ⟨w, -, rfl⟩ := List.mem_map.1 hr
@@ -420,7 +407,7 @@ theorem q2Q_spec : q2Q.originalSubgroup = centralizerIn autModel m12A1 ∧
 
 theorem q4Q_spec : q4Q.originalSubgroup = centralizerIn autModel (blockHom (permZ, permZ)) ∧
     Nat.card q4Q.originalSubgroup = 480 ∧ FourClassesLarge q4Q.originalSubgroup := by
-  have h := checkQ4_eq
+  have h := CertificateChecks.KernelLC.M12Cent.checkQ4_eq
   simp only [checkQ4, Bool.and_eq_true, beq_iff_eq] at h
   obtain ⟨⟨⟨⟨⟨hc, ho⟩, hcomm⟩, hok⟩, hsz⟩, hord⟩ := h
   have hcard : Nat.card q4Q.originalSubgroup = 480 := by
@@ -446,7 +433,7 @@ theorem q4Q_spec : q4Q.originalSubgroup = centralizerIn autModel (blockHom (perm
 
 theorem q5Q_spec : q5Q.originalSubgroup = centralizerIn autModel m12Sigma ∧
     Nat.card q5Q.originalSubgroup = 240 ∧ FourClassesLarge q5Q.originalSubgroup := by
-  have h := checkQ5_eq
+  have h := CertificateChecks.KernelLC.M12Cent.checkQ5_eq
   simp only [checkQ5, Bool.and_eq_true, beq_iff_eq] at h
   obtain ⟨⟨⟨hc, ho⟩, hcomm⟩, hok⟩ := h
   have hcard : Nat.card q5Q.originalSubgroup = 240 := by
@@ -468,7 +455,7 @@ theorem q5Q_spec : q5Q.originalSubgroup = centralizerIn autModel m12Sigma ∧
 @[expose] def elemGz : NativeSporadic.M12 :=
   ⟨evalCodes [m12gA, m12gB] gzWord, evalCodes_mem _ m12_gens_mem' gzWord⟩
 
-theorem elemZ_eq_conj : elemZ = elemGz * elemRep2 * elemGz⁻¹ := Subtype.ext gz_conj
+theorem elemZ_eq_conj : elemZ = elemGz * elemRep2 * elemGz⁻¹ := Subtype.ext CertificateChecks.Batch11004.gz_conj_1
 
 theorem fourClassesLarge_m12 {v : Equiv.Perm (Fin 12)} (hv : v ∈ NativeSporadic.M12)
     (h2 : orderOf v = 2) : FourClassesLarge (centralizerIn NativeSporadic.M12 v) := by
@@ -495,7 +482,7 @@ theorem autModel_involution_cover {δ : Equiv.Perm (Fin 24)} (hδ : δ ∈ autMo
       blockGroup_le_autModel (m12EquivD ⟨c, hc⟩).2
     simp only [List.mem_cons, List.not_mem_nil, or_false] at hr
     rcases hr with rfl | rfl
-    · have hr' : (⟨m12Rep1, hrM⟩ : NativeSporadic.M12) = m12a := Subtype.ext m12Rep1_eq
+    · have hr' : (⟨m12Rep1, hrM⟩ : NativeSporadic.M12) = m12a := Subtype.ext CertificateChecks.Batch11004.m12Rep1_eq_0
       refine ⟨m12A1, by simp, _, hcm, ?_⟩
       rw [hδv, hv', hr', map_mul, map_mul, map_inv, Subgroup.coe_mul, Subgroup.coe_mul,
         Subgroup.coe_inv, m12EquivD_m12a]
@@ -609,38 +596,26 @@ theorem oddCore_centralizer (J : Subgroup (MulAut NativeSporadic.M12))
     ((Subgroup.subgroupOfEquivOfLe hJ).trans innerEquiv.symm) (centralizer_inner_subgroupOf J hJ)
     u hu
 
-theorem permA0_conj : permA0 = permG0 * m12gA * permG0⁻¹ :=
-  Certificates.certificate11004.2.2.1
-
-theorem permA1_conj : permA1 = permG1 * permZ * permG1⁻¹ :=
-  Certificates.certificate11004.2.2.2.1
-
-theorem permA0_apply : ∀ i, permA0 i = ![0, 1, 11, 4, 3, 5, 6, 10, 9, 8, 7, 2] i :=
-  Certificates.certificate11004.2.2.2.2.1
-
-theorem permA1_apply : ∀ i, permA1 i = ![1, 0, 3, 2, 11, 6, 5, 8, 7, 10, 9, 4] i :=
-  Certificates.certificate11004.2.2.2.2.2
-
 @[expose] def elemG0 : NativeSporadic.M12 := ⟨permG0, evalCodes_mem _ m12_gens_mem' g0Word⟩
 
 @[expose] def elemG1 : NativeSporadic.M12 := ⟨permG1, evalCodes_mem _ m12_gens_mem' g1Word⟩
 
 @[expose] def elemA0 : NativeSporadic.M12 := ⟨permA0, by
-  rw [permA0_conj]
+  rw [CertificateChecks.Batch11004.permA0_conj_2]
   exact mul_mem (mul_mem elemG0.2 m12a.2) (inv_mem elemG0.2)⟩
 
 @[expose] def elemA1 : NativeSporadic.M12 := ⟨permA1, by
-  rw [permA1_conj]
+  rw [CertificateChecks.Batch11004.permA1_conj_3]
   exact mul_mem (mul_mem elemG1.2 elemZ.2) (inv_mem elemG1.2)⟩
 
-theorem elemA0_eq : elemA0 = elemG0 * m12a * elemG0⁻¹ := Subtype.ext permA0_conj
+theorem elemA0_eq : elemA0 = elemG0 * m12a * elemG0⁻¹ := Subtype.ext CertificateChecks.Batch11004.permA0_conj_2
 
-theorem elemA1_eq : elemA1 = elemG1 * elemZ * elemG1⁻¹ := Subtype.ext permA1_conj
+theorem elemA1_eq : elemA1 = elemG1 * elemZ * elemG1⁻¹ := Subtype.ext CertificateChecks.Batch11004.permA1_conj_3
 
 theorem orderOf_m12a : orderOf m12a = 2 := by
   rw [← Subgroup.orderOf_coe]
   change orderOf m12gA = 2
-  rw [← m12Rep1_eq]
+  rw [← CertificateChecks.Batch11004.m12Rep1_eq_0]
   exact (m12_reps_mem _ (by simp)).2
 
 theorem orderOf_elemA0 : orderOf elemA0 = 2 := by
@@ -653,15 +628,15 @@ theorem card_centralizer_elemA0 :
     Nat.card (Subgroup.centralizer ({elemA0} : Set NativeSporadic.M12)) = 192 := by
   rw [card_centralizer_eq_centralizerIn NativeSporadic.M12 elemA0]
   change Nat.card (centralizerIn NativeSporadic.M12 permA0) = 192
-  rw [permA0_conj, ← Nat.card_congr (centralizerInConjEquiv NativeSporadic.M12
-    (show permG0 ∈ NativeSporadic.M12 from elemG0.2) m12gA).toEquiv, ← m12Rep1_eq,
+  rw [CertificateChecks.Batch11004.permA0_conj_2, ← Nat.card_congr (centralizerInConjEquiv NativeSporadic.M12
+    (show permG0 ∈ NativeSporadic.M12 from elemG0.2) m12gA).toEquiv, ← CertificateChecks.Batch11004.m12Rep1_eq_0,
     card_centralizerIn_m12Rep1]
 
 theorem card_centralizer_elemA1 :
     Nat.card (Subgroup.centralizer ({elemA1} : Set NativeSporadic.M12)) = 240 := by
   rw [card_centralizer_eq_centralizerIn NativeSporadic.M12 elemA1]
   change Nat.card (centralizerIn NativeSporadic.M12 permA1) = 240
-  rw [permA1_conj, ← Nat.card_congr (centralizerInConjEquiv NativeSporadic.M12
+  rw [CertificateChecks.Batch11004.permA1_conj_3, ← Nat.card_congr (centralizerInConjEquiv NativeSporadic.M12
     (show permG1 ∈ NativeSporadic.M12 from elemG1.2) permZ).toEquiv, card_centralizerIn_permZ]
 
 theorem card_centralizer_mulAut (α : MulAut NativeSporadic.M12) :
@@ -701,7 +676,7 @@ theorem m12_involution_conj_a0_a1 (v : NativeSporadic.M12) (hv : orderOf v = 2) 
   · have hr' : (⟨m12Rep1, (m12_reps_mem _ (by simp)).1⟩ : NativeSporadic.M12) =
         elemG0⁻¹ * elemA0 * elemG0 := by
       rw [elemA0_eq, show m12a = ⟨m12Rep1, (m12_reps_mem _ (by simp)).1⟩ from
-        Subtype.ext m12Rep1_eq.symm]
+        Subtype.ext CertificateChecks.Batch11004.m12Rep1_eq_0.symm]
       group
     refine ⟨⟨c, hc⟩ * elemG0⁻¹, Or.inl ?_⟩
     rw [hv', hr']
@@ -740,8 +715,62 @@ theorem ctss_m12_automorphism_involution_centralizers_exclude_small_normal_four_
     Nat.card (Subgroup.centralizer ({beta} : Set (MulAut NativeSporadic.M12))) = 240 :=
   ⟨fun _ hJ => eq_inner_or_top hJ, fun J hJ u hu => ⟨oddCore_centralizer J hJ u hu,
       (fourClassesLarge_centralizer J hJ u hu).noNormalFour⟩,
-    permA0_apply, permA1_apply, orderOf_elemA0, orderOf_elemA1, m12_involution_conj_a0_a1,
+    CertificateChecks.Batch11004.permA0_apply_4, CertificateChecks.Batch11004.permA1_apply_5, orderOf_elemA0, orderOf_elemA1, m12_involution_conj_a0_a1,
     card_centralizer_elemA0, card_centralizer_elemA1, card_centralizer_conj_elemA0,
     card_centralizer_conj_elemA1, card_centralizer_beta⟩
 
 end CFSG.ComponentClassification.M12Cover
+
+end
+
+namespace CFSG.HardMathSupport.Dickson.LocalTwoBalance
+open CFSG.Blueprint
+open CFSG.Sporadic.Schreier
+
+public theorem card_centralizerIn_m12_involution
+    {v : Equiv.Perm (Fin 12)}
+    (hv : v ∈ NativeSporadic.M12) (h2 : orderOf v = 2) :
+    Nat.card (centralizerIn NativeSporadic.M12 v) = 192 ∨
+      Nat.card (centralizerIn NativeSporadic.M12 v) = 240 := by
+  obtain ⟨r, hr, c, hc, rfl⟩ := CFSG.ComponentClassification.M12Cover.m12_involution_cover.1 v
+    (by rw [inv_one, one_mul]; exact hv) h2
+  rw [← Nat.card_congr
+    (CFSG.ComponentClassification.M12Cover.centralizerInConjEquiv NativeSporadic.M12 hc r).toEquiv]
+  simp only [List.mem_cons, List.not_mem_nil, or_false] at hr
+  rcases hr with rfl | rfl
+  · exact Or.inl CFSG.ComponentClassification.M12Cover.card_centralizerIn_m12Rep1
+  · exact Or.inr CFSG.ComponentClassification.M12Cover.card_centralizerIn_m12Rep2
+
+end CFSG.HardMathSupport.Dickson.LocalTwoBalance
+
+namespace CFSG.EvenSporadicStandard.HypOne.BabyHyp
+open Subgroup
+open CFSG.ComponentClassification.M12Cover
+
+public theorem noNormalFour_of_mulEquiv {A A' : Type*} [Group A] [Group A'] (e : A ≃* A')
+    (h : NoNormalFour A) : NoNormalFour A' := by
+  intro N hN
+  have hN' : (N.comap e.toMonoidHom).Normal := hN.comap _
+  have eN : N.comap e.toMonoidHom ≃* N :=
+    (e.subgroupMap _).trans
+      (MulEquiv.subgroupCongr (map_comap_eq_self_of_surjective e.surjective N))
+  obtain ⟨h1, h2⟩ := h _ hN'
+  exact ⟨⟨fun f => h1.false (eN.trans f)⟩, ⟨fun f => h2.false (eN.trans f)⟩⟩
+
+end CFSG.EvenSporadicStandard.HypOne.BabyHyp
+
+namespace CFSG.EvenSporadicStandard.HypOne.BabyHyp
+open Subgroup
+open CFSG.ComponentClassification.M12Cover
+
+public theorem noNormalFour_centralizer_of_isConj {Y : Type*} [Group Y] {y y' : Y} (h : IsConj y y')
+    (hy : NoNormalFour (centralizer ({y} : Set Y))) :
+    NoNormalFour (centralizer ({y'} : Set Y)) := by
+  obtain ⟨c, hc⟩ := isConj_iff.1 h
+  have e := centralizerEquiv (MulAut.conj c) y
+  have hcy : (MulAut.conj c) y = y' := by
+    rw [MulAut.conj_apply, hc]
+  rw [hcy] at e
+  exact noNormalFour_of_mulEquiv e hy
+
+end CFSG.EvenSporadicStandard.HypOne.BabyHyp

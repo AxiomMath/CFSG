@@ -79,7 +79,7 @@ theorem not_upD42Pumpup_d4_off_semilinear
   intro hx
   obtain ⟨E, hE, hc⟩ := hx.exists_elemAbelian_81_fixed
   let ι := (fixSubgroup β).subtype
-  have hE' := isElemAbelian_map_up34 ι (fixSubgroup β).subtype_injective hE
+  have hE' := LocalAnalysis.UniquenessCase.UC22.uc22p20d_isElemAbelian_map ι (fixSubgroup β).subtype_injective hE
   have hfix : ∀ a ∈ E.map ι, β a = a := by
     rintro _ ⟨a, -, rfl⟩
     exact a.2

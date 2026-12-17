@@ -61,12 +61,6 @@ theorem ambient_sylow_pointFixedSet_card_eq
   rw [← hconj, pointFixedSet_rightConjugate_card]
 
 omit [Finite G] in
-theorem pointRightCosetSpace_card_eq_index (H : Subgroup G) :
-    Nat.card (pointRightCosetSpace H) = H.index := by
-  rw [Subgroup.index_eq_card]
-  exact Nat.card_congr (QuotientGroup.quotientRightRelEquivQuotientLeftRel H)
-
-omit [Finite G] in
 theorem point_stabilizer_index (H : Subgroup G) (a : pointRightCosetSpace H) :
     (rightCosetStabilizer H a).index = H.index := by
   refine Quotient.inductionOn a ?_
@@ -82,7 +76,7 @@ theorem two_fixed_points_point_indices_prime_to
     (hP : IsPGroup p P) (hfixed : Nat.card (pointFixedSet H P) = 2) :
     ¬ p ∣ H.index ∧ ∀ a : pointRightCosetSpace H, ¬ p ∣ (rightCosetStabilizer H a).index := by
   have hmod := pointFixedSet_card_modEq p hp H P hP
-  rw [hfixed, pointRightCosetSpace_card_eq_index] at hmod
+  rw [hfixed, LocalCriterionCosetNormalizerIndex.original_coset_degree_eq_index] at hmod
   have hp2 : ¬ p ∣ 2 := by
     intro hdvd
     have heq : p = 2 := (Nat.dvd_prime Nat.prime_two).mp hdvd |>.resolve_left hp.ne_one

@@ -246,7 +246,7 @@ theorem sp0_notin_span : sp0 K ∉ Submodule.span K {p0 K} := by
   intro h
   obtain ⟨c, hc⟩ := Submodule.mem_span_singleton.1 h
   have h1 := congrArg (fun w : W K => w a1W) hc
-  simp only [Finsupp.smul_apply, smul_eq_mul, sp0_eq, p0] at h1
+  simp only [smul_apply, smul_eq_mul, sp0_eq, p0] at h1
   rw [Finsupp.single_eq_same, Finsupp.single_eq_of_ne a1W_ne_a0] at h1
   simp at h1
 

@@ -3,6 +3,8 @@ module
 public import CFSG.RankThree.PartTwo.Sec4.Vocabulary
 public import CFSG.RankThree.PartTwo.KFacts.AutKindsStd
 public import CFSG.RankThree.PartTwo.Sec4.Statements
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Alternating_2
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
 
 public section
 
@@ -107,3 +109,41 @@ open CFSG.Assembly.RankThreeEven (projSL projSU projSp)
         InducesStdKind L c .graphField)
 
 end CFSG.RankThree.PartTwo.Sec4
+
+end
+
+namespace CFSG.RankThree.PartTwo.J2Residue
+open CFSG
+variable {G : Type} [Group G] [Finite G]
+
+omit [Finite G] in
+public theorem _root_.CFSG.RankThree.PartTwo.Sec13.Item134Arg128Fail.card_inf_centralizer_of_heis {S : Subgroup G} (hS : Sec4.IsHeisThree S) :
+    Nat.card ↥(S ⊓ Subgroup.centralizer (S : Set G)) = 3 := by
+  rw [← CFSG.center_map_subtype_eq_inf_centralizer S,
+    Subgroup.card_map_of_injective S.subtype_injective]
+  exact hS.1.2.2.2
+
+end CFSG.RankThree.PartTwo.J2Residue
+
+namespace CFSG.RankThree.PartTwo.Sec15.Proof15Res8Diag
+
+public theorem isQuasisimple_tripleCover {X : Type*} [Group X] (hX : Group.IsPerfect X)
+    (htc : Sec4.IsTripleCover X (alternatingGroup (Fin 6))) : IsQuasisimple X := by
+  obtain ⟨-, ⟨φ⟩⟩ := htc
+  have : IsSimpleGroup (alternatingGroup (Fin 6)) := alternatingGroup.isSimpleGroup (by simp)
+  obtain ⟨a, b, hab⟩ := LocalAnalysis.GLTheoremB.Prop95Iv.alt_six_nonabelian
+  refine ⟨hX, φ.isSimpleGroup, φ.symm a, φ.symm b, fun h => hab ?_⟩
+  have h1 := congrArg φ h
+  simpa using h1
+
+end CFSG.RankThree.PartTwo.Sec15.Proof15Res8Diag
+
+namespace CFSG.RankThree.PartTwo.Sec15.Proof1520
+
+public theorem _root_.CFSG.RankThree.PartTwo.Sec14.isoLThreePi_of_mulEquiv148 {S T : Type} [Group S] [Group T] (e : S ≃* T) {p n : ℕ}
+    [Fact p.Prime] (h : Sec4.IsoLThreePi T p n) : Sec4.IsoLThreePi S p n := by
+  rcases h with ⟨h1, ⟨f⟩⟩ | ⟨h2, ⟨f⟩⟩
+  · exact Or.inl ⟨h1, ⟨e.trans f⟩⟩
+  · exact Or.inr ⟨h2, ⟨e.trans f⟩⟩
+
+end CFSG.RankThree.PartTwo.Sec15.Proof1520

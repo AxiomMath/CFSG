@@ -1,6 +1,9 @@
 module
 
 public import CFSG.Quasithin.Vol2.GoldschmidtF431L3Local
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.Quasithin.Background.F7Basic_2
 
 public section
 
@@ -115,7 +118,7 @@ theorem Good.no_inv_cent_B (hG : D.Good) {y : G} (hy2 : y ^ 2 = 1) (hy1 : y ≠ 
   have hdisj : ∀ x ∈ conjSub a D.S, x ∈ D.B → x = 1 := fun x hx hxB =>
     eq_one_of_pgroup_of_odd (F7.isPGroup_conjSub D.S_pgroup) D.B_odd hx hxB
   have hcard : Nat.card (conjSub a (M₁ ⊓ M₂)) = Nat.card (conjSub a D.S) * Nat.card D.B := by
-    rw [card_conjSub, card_conjSub]; exact card_H
+    rw [GH74.QTGen4.DSGen4.dsa6_card_conjSub, GH74.QTGen4.DSGen4.dsa6_card_conjSub]; exact card_H
   have hdec := exists_mul_eq_of_card hNH hBH hdisj hcard
   have hconjB : ∀ b' ∈ conjSub a D.B, b' * y = y * b' := by
     intro b' hb'
@@ -128,7 +131,7 @@ theorem Good.no_inv_cent_B (hG : D.Good) {y : G} (hy2 : y ^ 2 = 1) (hy1 : y ≠ 
       _ = (n * y) * b := by rw [mul_assoc]
       _ = (y * n) * b := by rw [h1]
       _ = y * (n * b) := by rw [mul_assoc]
-  have hy'1 : a⁻¹ * y * a ≠ 1 := conj_ne_one' hy1
+  have hy'1 : a⁻¹ * y * a ≠ 1 := inv_conj_ne_one hy1
   have hBy' : ∀ b ∈ D.B, b * (a⁻¹ * y * a) = (a⁻¹ * y * a) * b := by
     intro b hb
     have := hconjB (a * b * a⁻¹) (mul_mem_conjSub hb)
@@ -168,12 +171,12 @@ theorem Good.H_inf_Hg (hG : D.Good) {g : G} (hgW : g ∈ D.Wn)
   obtain ⟨hxH, hxg⟩ := Subgroup.mem_inf.mp hx
   obtain ⟨s, hs, b, hb, rfl⟩ := D.mul_SB x hxH
   have hBg : D.B ≤ conjSub g (M₁ ⊓ M₂) := by
-    have : conjSub g D.B = D.B := conjSub_eq_of_mem_normalizer hgW
+    have : conjSub g D.B = D.B := conjSub_eq_self152 hgW
     rw [← this]; exact conjSub_mono g D.B_le
   have hsg : s ∈ conjSub g (M₁ ⊓ M₂) := by
     have := (conjSub g (M₁ ⊓ M₂)).mul_mem hxg ((conjSub g (M₁ ⊓ M₂)).inv_mem (hBg hb))
     simpa [mul_assoc] using this
-  obtain ⟨k, hk⟩ := exists_pow_two_eq_one D.S_pgroup hs
+  obtain ⟨k, hk⟩ := St84.Setup.exists_pow_two_of_mem D.S_pgroup hs
   have hsS : s ∈ conjSub g D.S := hG.two_elt_conj_H hsg hk
   have : s ∈ D.S ⊓ conjSub g D.S := Subgroup.mem_inf.mpr ⟨hs, hsS⟩
   rw [hbot, Subgroup.mem_bot] at this
@@ -272,19 +275,19 @@ theorem Good.caseT1 (hG : D.Good) {g : G} (hgW : g ∈ D.Wn) (hbot : D.S ⊓ con
         calc y * z' = w * ((w⁻¹ * y * w) * z) * w⁻¹ := by rw [hz'eq]; group
           _ = w * (z * (w⁻¹ * y * w)) * w⁻¹ := by rw [hxz]
           _ = z' * y := by rw [hz'eq]; group
-      obtain ⟨k₀, hk₀⟩ := exists_pow_two_eq_one D.S_pgroup hy
+      obtain ⟨k₀, hk₀⟩ := St84.Setup.exists_pow_two_of_mem D.S_pgroup hy
       have hyk : y ^ (2 ^ k₀) = 1 := by
         have e := conj_pow (a := w) (b := w⁻¹ * y * w) (i := 2 ^ k₀)
         rw [hk₀, show w * (w⁻¹ * y * w) * w⁻¹ = y by group] at e
         rw [e]; group
       exact hG.two_elt_conj hz'Z hz'1 hycomm hyk
-    · rw [card_conjSub, card_conjSub]
+    · rw [GH74.QTGen4.DSGen4.dsa6_card_conjSub, GH74.QTGen4.DSGen4.dsa6_card_conjSub]
   have hH : conjSub w (M₁ ⊓ M₂) = conjSub g (M₁ ⊓ M₂) := by
     rw [← normalizer_S_eq hG, ← conjSub_normalizer, ← conjSub_normalizer, hwS]
   have hH2 : conjSub w (conjSub g (M₁ ⊓ M₂)) = M₁ ⊓ M₂ := by
     rw [← hH, ← conjSub_mul, hww, conjSub_one]
   have hBg : D.B ≤ conjSub g (M₁ ⊓ M₂) := by
-    have : conjSub g D.B = D.B := conjSub_eq_of_mem_normalizer hgW
+    have : conjSub g D.B = D.B := conjSub_eq_self152 hgW
     rw [← this]; exact conjSub_mono g D.B_le
   have hHg_B : (M₁ ⊓ M₂) ⊓ conjSub g (M₁ ⊓ M₂) = D.B := by
     apply le_antisymm
@@ -292,10 +295,10 @@ theorem Good.caseT1 (hG : D.Good) {g : G} (hgW : g ∈ D.Wn) (hbot : D.S ⊓ con
     · intro x hx; exact Subgroup.mem_inf.mpr ⟨D.B_le hx, hBg hx⟩
   have hwB : conjSub w D.B = D.B := by
     rw [← hHg_B, conjSub_inf, hH, hH2, inf_comm]
-  have hwW : w ∈ D.Wn := mem_normalizer_of_conjSub_eq hwB
+  have hwW : w ∈ D.Wn := mem_normalizer_of_conjSub_eq152 hwB
   have hgw : g⁻¹ * w ∈ M₁ ⊓ M₂ := by
     rw [← normalizer_S_eq hG]
-    apply mem_normalizer_of_conjSub_eq
+    apply mem_normalizer_of_conjSub_eq152
     rw [conjSub_mul, hwS, conjSub_conjSub_inv]
   have hgwW : g⁻¹ * w ∈ D.Wn := D.Wn.mul_mem (D.Wn.inv_mem hgW) hwW
   have hgwB : g⁻¹ * w ∈ D.B := mem_B_of_mem_H_Wn hgw hgwW
@@ -432,7 +435,7 @@ theorem Good.inj_aux (hG : D.Good) {Qa Qb Mb : Subgroup G} {sa sb : G}
     apply hne
     have hle' : conjSub g D.Z ≤ conjSub sa D.Z := by
       rw [← hSP]; exact le_inf hle (conjSub_mono g D.Z_le_S)
-    exact (Subgroup.eq_of_le_of_card_ge hle' (by rw [card_conjSub, card_conjSub])).symm
+    exact (Subgroup.eq_of_le_of_card_ge hle' (by rw [GH74.QTGen4.DSGen4.dsa6_card_conjSub, GH74.QTGen4.DSGen4.dsa6_card_conjSub])).symm
   have hYcomm : ∀ u ∈ conjSub sa D.Z, u * y = y * u := fun u hu => comm_conj_Z hu hy
   have hZgb : conjSub g D.Z ≤ conjSub g Qb := conjSub_mono g hZb
   have hZga : conjSub g D.Z ≤ conjSub g Qa := conjSub_mono g hZa

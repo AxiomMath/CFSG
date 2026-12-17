@@ -13,30 +13,6 @@ open Subgroup CFSG.Open CFSG.OddStandard.HigherRank.G2Three
 
 variable {G : Type} [Group G] [Finite G] {L : Subgroup G}
 
-private lemma jf_isE_comm {A : Type} [Group A] (hA : IsE 3 A) : ∀ a b : A, a * b = b * a := by
-  have : IsMulCommutative (⊤ : Subgroup A) := hA.1.1
-  intro a b
-  exact congrArg Subtype.val (mul_comm' (⟨a, Subgroup.mem_top a⟩ : ↥(⊤ : Subgroup A))
-    ⟨b, Subgroup.mem_top b⟩)
-
-private lemma jf_exists_ne_two {α : Type*} [Finite α] (h : 3 ≤ Nat.card α) (a b : α) :
-    ∃ c : α, c ≠ a ∧ c ≠ b := by
-  classical
-  have : Fintype α := Fintype.ofFinite α
-  by_contra hcon
-  push Not at hcon
-  have hsub : (Finset.univ : Finset α) ⊆ {a, b} := by
-    intro c _
-    by_cases h : c = a
-    · exact Finset.mem_insert.mpr (Or.inl h)
-    · exact Finset.mem_insert.mpr (Or.inr (Finset.mem_singleton.mpr (hcon c h)))
-  have hcard : Fintype.card α ≤ 2 :=
-    calc Fintype.card α = (Finset.univ : Finset α).card := Finset.card_univ.symm
-      _ ≤ ({a, b} : Finset α).card := Finset.card_le_card hsub
-      _ ≤ 2 := Finset.card_le_two
-  rw [Fintype.card_eq_nat_card] at hcard
-  omega
-
 theorem y7n_jf_eq {s : Setting3 G L} {e : Setting3.Ext s} (hH : F33Hyp s e) :
     JF s = normIn L s.fr.F := by
   obtain ⟨hY, -⟩ := hH.hLF.fact18.2.2.2.2.2.2.1
@@ -86,7 +62,7 @@ theorem y7n_jf_ext26 {s : Setting3 G L} {e : Setting3.Ext s} (hH : F33Hyp s e) :
     intro a ha
     rw [Subgroup.mem_centralizer_iff]
     intro b hb
-    exact congrArg Subtype.val (jf_isE_comm hF ⟨b, hb⟩ ⟨a, ha⟩)
+    exact congrArg Subtype.val (isE_three_comm hF ⟨b, hb⟩ ⟨a, ha⟩)
   have hC : normIn L s.fr.F ⊓ centralizer (s.fr.F : Set G) = s.fr.F := by
     refine le_antisymm ?_ (le_inf hFN hFcent)
     calc normIn L s.fr.F ⊓ centralizer (s.fr.F : Set G)

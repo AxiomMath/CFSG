@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.ComponentClassification.AschbacherTheorem5FusionClosed
 public import CFSG.LocalAnalysis.ComponentClassification.AschbacherTheorem5SevenFourCentral
 public import CFSG.LocalAnalysis.ComponentClassification.AschbacherKnownGroupLemma38
+import CFSG.Shared.LocalAnalysis.ComponentClassification.OddCore
 
 public section
 

@@ -26,20 +26,10 @@ theorem centralizer_le_of_inCalV (D : Data G) {V : Subgroup G} (hV : InCalV D.M 
   rw [← normalizer_eq_of_inCalV D hV]
   exact Subgroup.centralizer_le_normalizer (V : Set G)
 
-private theorem exists_isMaxTwoLocal_ge {H : Subgroup G} (hH : CFSG.Open.IsTwoLocal H) :
-    ∃ N : Subgroup G, CFSG.Open.rankThreeIsMaxTwoLocal N ∧ H ≤ N := by
-  classical
-  set S : Set (Subgroup G) := {N | CFSG.Open.IsTwoLocal N ∧ H ≤ N} with hS
-  obtain ⟨N, ⟨hN, hHN⟩, hmax⟩ :=
-    Set.exists_max_image S (fun N => Nat.card N) (Set.toFinite S) ⟨H, hH, le_rfl⟩
-  refine ⟨N, ⟨hN, fun K hK hNK => ?_⟩, hHN⟩
-  have hKS : K ∈ S := ⟨hK, hHN.trans hNK⟩
-  exact (Subgroup.eq_of_le_of_card_ge hNK (hmax K hKS)).symm
-
 theorem le_of_noncyclic_of_isTwoLocal (D : Data G) (h61 : UC6.R6_1 D) {p : ℕ} (hp : p ∈ D.sig)
     {X H : Subgroup G} (hXM : X ≤ D.M) (hXp : IsPGroup p X) (hXc : ¬ IsCyclic X)
     (hH : CFSG.Open.IsTwoLocal H) (hXH : X ≤ H) : H ≤ D.M := by
-  obtain ⟨N, hN, hHN⟩ := exists_isMaxTwoLocal_ge hH
+  obtain ⟨N, hN, hHN⟩ := RankThreeUC.Section12.NonTI.exists_max_above hH
   have hNmem : N ∈ calMOf X := ⟨hN, hXH.trans hHN⟩
   rw [h61 p hp X hXM hXp hXc] at hNmem
   have hNM : N = D.M := Set.mem_singleton_iff.mp hNmem
@@ -68,3 +58,21 @@ theorem normalizer_le_of_noncyclic (D : Data G) (h61 : UC6.R6_1 D) {p : ℕ} (hp
   le_of_noncyclic_of_isTwoLocal D h61 hp hXM hXp hXc ⟨Q, hQ, hQ2, rfl⟩ hXQ
 
 end CFSG.LocalAnalysis.UniquenessCase.PartTwo
+
+end
+
+namespace CFSG.LocalAnalysis.UniquenessCase.PartTwo.S17
+open Subgroup
+open CFSG.Open
+open CFSG.LocalAnalysis.UniquenessCase.UC22
+open scoped commutatorElement Pointwise
+variable {G : Type} [Group G] [Finite G]
+
+public theorem inCalWStar_of_hyp125 (D : Data G) {V₀ V : Subgroup G} (hV : Hyp125 D V₀ V)
+    (h0 : V₀ = ⊥) : InCalWStar D.M D.T V := by
+  rcases hV.1 with ⟨hW, -⟩ | ⟨hV0, -, -⟩
+  · exact hW
+  · rw [h0] at hV0
+    exact absurd rfl hV0.1.1
+
+end CFSG.LocalAnalysis.UniquenessCase.PartTwo.S17

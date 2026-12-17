@@ -6,6 +6,8 @@ public import Certificates.Kernel.SporSch.Ru.C2253P
 public import CFSG.Certificates.Kernel.SporSch.RuOrbSound
 import CFSG.Certificates.Kernel.Common.Harness
 import Mathlib.Tactic.IntervalCases
+import CFSG.Certificates.Kernel.SporSch.RuOrbKS
+import CFSG.Init.Data.List.BasicAux
 
 public section
 
@@ -63,16 +65,11 @@ theorem onps_eq : ruNOrbitPos = (List.range 3).map fun k => unpack 4060 12 (ONP 
 
 theorem labC : ruLabTab 4060 ruCOrbits = unpack 4060 12 LABC ∧
     labListsOK 4060 ruCOrbits (unpack 4060 12 LABC) ruCOrbitPos = true :=
-  labK_sound ocs_eq ocps_eq labCK
+  RuOrbKS.ruLabTab_of_labK ocs_eq ocps_eq labCK
 
 theorem labN : ruLabTab 4060 ruNOrbits = unpack 4060 12 LABN ∧
     labListsOK 4060 ruNOrbits (unpack 4060 12 LABN) ruNOrbitPos = true :=
-  labK_sound ons_eq onps_eq labNK
-
-theorem getD_range {α : Type} {m k : Nat} (hk : k < m) (g : Nat → α) (d : α) :
-    ((List.range m).map g).getD k d = g k := by
-  rw [List.getD_eq_getElem?_getD, List.getElem?_map, List.getElem?_range hk]
-  rfl
+  RuOrbKS.ruLabTab_of_labK ons_eq onps_eq labNK
 
 theorem rootsC_bind : ruCRoots.size = 4 ∧ ∀ t < 4, ruCRoots[t]! = pg 12 (mask 12) QC t := by
   refine ⟨by simp [ruCRoots, ruCOrbits], fun t ht => ?_⟩
@@ -81,7 +78,7 @@ theorem rootsC_bind : ruCRoots.size = 4 ∧ ∀ t < 4, ruCRoots[t]! = pg 12 (mas
     simp [ruCOrbits]
   have hp : 0 < szC t := by
     interval_cases t <;> decide
-  rw [e, oc_eq ht, unpack_getPg hp]
+  rw [e, oc_eq ht, SporSch.unpack_getT hp]
   exact (Nat.eq_of_beq_eq_true (allN_spec rootsC t ht)).symm
 
 theorem rootsN_bind : ruNRoots.size = 3 ∧ ∀ t < 3, ruNRoots[t]! = pg 12 (mask 12) QN t := by
@@ -91,14 +88,14 @@ theorem rootsN_bind : ruNRoots.size = 3 ∧ ∀ t < 3, ruNRoots[t]! = pg 12 (mas
     simp [ruNOrbits]
   have hp : 0 < szN t := by
     interval_cases t <;> decide
-  rw [e, on_eq ht, unpack_getPg hp]
+  rw [e, on_eq ht, SporSch.unpack_getT hp]
   exact (Nat.eq_of_beq_eq_true (allN_spec rootsN t ht)).symm
 
 theorem forest_eqC : ruCForest = (unpack 4060 12 DEPC, unpack 4060 12 PARC, unpack 4060 12 GLC) :=
-  forestK_sound c0_eq c1_eq rootsC_bind (by norm_num) (allN_spec fC) (allN_spec eC)
+  RuOrbKS.orbitForest_of_checks c0_eq c1_eq rootsC_bind (by norm_num) (allN_spec fC) (allN_spec eC)
 
 theorem forest_eqN : ruNForest = (unpack 4060 12 DEPN, unpack 4060 12 PARN, unpack 4060 12 GLN) :=
-  forestK_sound ns0_eq ns1_eq rootsN_bind (by norm_num) (allN_spec fN) (allN_spec eN)
+  RuOrbKS.orbitForest_of_checks ns0_eq ns1_eq rootsN_bind (by norm_num) (allN_spec fN) (allN_spec eN)
 
 theorem facts : ptPosOK 4060 ruF ruFPos = true ∧ ptPosOK 4060 ruY ruYPos = true ∧
     ruF = ruCOrbit 0 ∧ ruY = ruCOrbit 2 ∧
@@ -121,9 +118,9 @@ theorem facts : ptPosOK 4060 ruF ruFPos = true ∧ ptPosOK 4060 ruY ruYPos = tru
     rw [RuF.f_eq, oc_eq (by omega), Nat.eq_of_beq_eq_true fOC, e]
   · have e : szC 2 = 80 := rfl
     rw [RuCe.y_eq, oc_eq (by omega), Nat.eq_of_beq_eq_true yOC, e]
-  · rw [ocps_eq, getD_range hk, oc_eq hk]
+  · rw [ocps_eq, CFSG.getD_rangeR hk, oc_eq hk]
     exact posK_ptPos (allN_spec ocpK k hk)
-  · rw [onps_eq, getD_range hk, on_eq hk]
+  · rw [onps_eq, CFSG.getD_rangeR hk, on_eq hk]
     exact posK_ptPos (allN_spec onpK k hk)
   · rw [hlC]
     exact labC.2
@@ -131,10 +128,10 @@ theorem facts : ptPosOK 4060 ruF ruFPos = true ∧ ptPosOK 4060 ruY ruYPos = tru
     exact labN.2
   · rw [hlC, forest_eqC]
     dsimp only
-    exact partK_sound c0_eq c1_eq rootsC_bind (allN_spec pC) (allN_spec rC)
+    exact RuOrbKS.orbitPartOK_of_checks c0_eq c1_eq rootsC_bind (allN_spec pC) (allN_spec rC)
   · rw [hlN, forest_eqN]
     dsimp only
-    exact partK_sound ns0_eq ns1_eq rootsN_bind (allN_spec pN) (allN_spec rN)
+    exact RuOrbKS.orbitPartOK_of_checks ns0_eq ns1_eq rootsN_bind (allN_spec pN) (allN_spec rN)
 
 end CertificateChecks.KernelSporSch.RuOr
 

@@ -19,6 +19,7 @@ public import CFSG.RankThree.GroupTheory.SteinbergBYSectionNineResidual
 public import CFSG.RankThree.GroupTheory.SteinbergCEQuaternionDihedral
 public import CFSG.RankThree.LocalRank.SelectorCases
 public import CFSG.RankThree.PartOne.Assembly
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -46,7 +47,7 @@ private theorem main65_exists_commutative {M B F : Subgroup G} [Group.IsSolvable
   have hlt : _root_.commutator ↥K < ⊤ := Group.IsSolvable.commutator_lt_top_of_nontrivial ↥K
   have hN : normalizer (K : Set G) ≤
       normalizer (((_root_.commutator ↥K).map K.subtype : Subgroup G) : Set G) :=
-    CFSG.LieType.BorelTits.normalizer_le_normalizer_map_of_characteristic (_root_.commutator ↥K)
+    Holt.General.NoRelevant.normalizer_le_normalizer_map (_root_.commutator ↥K)
   have hne' : (_root_.commutator ↥K).map K.subtype ≠ ⊥ := by
     rwa [Ne, Subgroup.map_eq_bot_iff_of_injective _ K.subtype_injective]
   refine hmin _ ⟨(Subgroup.map_subtype_le _).trans hKF, hne', hBK.trans hN,
@@ -81,7 +82,7 @@ theorem exists_pGroup_counterexample {P : Sylow 3 G} {M : Subgroup G} {x z : G}
   obtain ⟨S⟩ : Nonempty (Sylow f ↥K) := inferInstance
   have : IsMulCommutative ↥K := hcomm
   have hSc : (S : Subgroup ↥K).Characteristic := Sylow.characteristic_of_normal S inferInstance
-  have hN := CFSG.LieType.BorelTits.normalizer_le_normalizer_map_of_characteristic
+  have hN := Holt.General.NoRelevant.normalizer_le_normalizer_map
     (S : Subgroup ↥K)
   have hS1 : (S : Subgroup ↥K) ≠ ⊥ := by
     intro hbot
@@ -94,16 +95,6 @@ theorem exists_pGroup_counterexample {P : Sylow 3 G} {M : Subgroup G} {x z : G}
     (Subgroup.map_subtype_le _).trans hKF, ?_, hBK.trans hN, fun hle => hKnot (hN.trans hle)⟩
   rwa [Ne, Subgroup.map_eq_bot_iff_of_injective _ K.subtype_injective]
 
-private theorem main65_exists_max {C : Subgroup G → Prop} (hne : ∃ F, C F) :
-    ∃ F, C F ∧ ∀ F', C F' → Nat.card F' ≤ Nat.card F := by
-  obtain ⟨F, hF, hmin⟩ := (measure (fun F : Subgroup G => Nat.card G - Nat.card F)).wf.has_min
-    {F | C F} hne
-  refine ⟨F, hF, fun F' hF' => ?_⟩
-  have h1 : ¬ Nat.card G - Nat.card F' < Nat.card G - Nat.card F := hmin F' hF'
-  have h2 := Subgroup.card_le_card_group F
-  have h3 := Subgroup.card_le_card_group F'
-  omega
-
 theorem prop65_of_kfacts (hS : Setting G) (hU0 : FullCoreLocal G)
     (hK1 : KFactRankTwoUniqueness) (hK2 : KFactRankThreeStructure) : GL83SmallRankProp65 G := by
   intro P M hsit hsolv he x z hx hz F₀ hF₀M hF₀1 hF₀6 hBF₀
@@ -114,7 +105,7 @@ theorem prop65_of_kfacts (hS : Setting G) (hU0 : FullCoreLocal G)
     IsPGroup.of_card (n := 2) hpl.card_eq
   obtain ⟨f₀, hf₀, hf₀5, F₁, hF₁p, hF₁F, hF₁1, hBF₁, hF₁not⟩ :=
     exists_pGroup_counterexample h hF₀M hF₀1 hF₀6 hBF₀ hF₀not
-  obtain ⟨F, ⟨⟨f, hf, hf5, hFp⟩, hFM, hF1, hBF, hHM⟩, hmax⟩ := main65_exists_max
+  obtain ⟨F, ⟨⟨f, hf, hf5, hFp⟩, hFM, hF1, hBF, hHM⟩, hmax⟩ := p65_exists_max
     (C := fun F : Subgroup G => (∃ f : ℕ, f.Prime ∧ 5 ≤ f ∧ IsPGroup f F) ∧ F ≤ M ∧ F ≠ ⊥ ∧
       zpowers x ⊔ zpowers z ≤ normalizer (F : Set G) ∧ ¬ normalizer (F : Set G) ≤ M)
     ⟨F₁, ⟨f₀, hf₀, hf₀5, hF₁p⟩, hF₁F.trans hF₀M, hF₁1, hBF₁, hF₁not⟩
@@ -132,7 +123,7 @@ theorem prop65_of_kfacts (hS : Setting G) (hU0 : FullCoreLocal G)
   · subst heq
     exact false_of_sylow_normalizer h hK2 hf hf5 hFp hF1 hFD hsyl hBF hHM
   · have hr2 : 2 ≤ CFSG.Open.pRank 3 (normalizer (F : Set G)) :=
-      le_pRank_of_isElemAbelian Nat.prime_three hBF hpl.isElemAbelian hpl.card_eq
+      GLTheoremA.S11.y10xE_le_pRank Nat.prime_three hBF hpl.isElemAbelian hpl.card_eq
     obtain ⟨E, hFE, hEp, hBE, hEO, hOM⟩ : ∃ E : Subgroup G, F < E ∧ IsPGroup f E ∧
         zpowers x ⊔ zpowers z ≤ normalizer (E : Set G) ∧
         E ≤ rankThreePrimeCore 3 (normalizer (F : Set G)) ∧

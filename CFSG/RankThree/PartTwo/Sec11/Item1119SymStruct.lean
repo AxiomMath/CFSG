@@ -10,6 +10,7 @@ public import CFSG.RankThree.PartTwo.Sec11.Item1119SymToolSmallPure1
 public import CFSG.RankThree.PartTwo.Sec11.Item1119SymToolMForm
 public import CFSG.RankThree.PartTwo.Sec11.Item1119SymToolFixR
 public import CFSG.RankThree.PartTwo.Sec11.Item1119SymToolCommW0
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
 
 public section
 
@@ -32,17 +33,9 @@ theorem sym1119_r_mem_R (h : Sec11Data G A c L a R Y d x s r g) : r ∈ R := by
 theorem sym1119_s_mem_R (h : Sec11Data G A c L a R Y d x s r g) : s ∈ R := by
   rw [h.R_eq]; exact Subgroup.subset_closure (by simp)
 
-theorem sym1119_pow_R (h : Sec11Data G A c L a R Y d x s r g) {u : G} (hu : u ∈ R) :
-    ∃ k : ℕ, u ^ 3 ^ k = 1 := Item1116Proof.exists_pow_eq_one_of_mem h hu
-
 theorem sym1119_R_comm_c (h : Sec11Data G A c L a R Y d x s r g) :
     ∀ _u ∈ R, _u * c = c * _u :=
   fun _u hu => Subgroup.mem_centralizer_singleton_iff.mp (Item1119Proof.R_le_centralizer_c h hu)
-
-theorem sym1119_g_comm_a (h : Sec11Data G A c L a R Y d x s r g) : g * a = a * g := by
-  have hg : g ∈ Y := (h.g_mem).1
-  have hYC := Sec6.le_centralizer_of_mem_thetaComponentsAt h.mem_thetaComponentsAt_Y hg
-  exact Subgroup.mem_centralizer_singleton_iff.mp hYC
 
 theorem sym1119_x_a_action (h45 : Sec4.Item4_5) (h : Sec11Data G A c L a R Y d x s r g) :
     ∃ m : ℤ, ¬ (3 : ℤ) ∣ m ∧ x * a * x⁻¹ = d ^ m * a := by
@@ -269,7 +262,7 @@ theorem sym1119_yr_facts (h45 : Sec4.Item4_5) (h113 : Item113) (h117 : Item117)
   have hcd : c * d = d * c := Item1117Proof.commute_of_mem_A h h.mem_A (Item1117Proof.d_mem_A h)
   have ha3 : a ^ 3 = 1 := Item1117Proof.pow_three_of_mem_A h h.a_mem
   have hd3 : d ^ 3 = 1 := Item1117Proof.pow_three_of_mem_A h (Item1117Proof.d_mem_A h)
-  obtain ⟨i, j, hij⟩ := Sec12.exists_zpow_mul_zpow_of_mem_closure_pair hac hf
+  obtain ⟨i, j, hij⟩ := exists_zpow_mul_zpow_of_mem_closure_pair hac hf
   have hi : ¬ (3 : ℤ) ∣ i := by
     rintro ⟨k, rfl⟩
     apply hfc
@@ -281,7 +274,7 @@ theorem sym1119_yr_facts (h45 : Sec4.Item4_5) (h113 : Item113) (h117 : Item117)
     Item1119Sym.not_commute_of_mem_closure_pair a c d x f i j m hij hi hxa hm hxc hxd had hcd hac
       hd3 (sym1119_d_ne_one h)
   obtain ⟨h1, h2, h3⟩ := Item1119Sym.comm_pow3_of_normalizes x r f hx27 hx9
-    (sym1119_pow_R h hrR) hrx hr9 hr3 hfx
+    (Item1116Proof.exists_pow_eq_one_of_mem h hrR) hrx hr9 hr3 hfx
   refine ⟨h1, ?_, ?_⟩
   · have e : x ^ 3 * r * (x ^ 3)⁻¹ * r⁻¹ = (r * x ^ 3 * r⁻¹ * (x ^ 3)⁻¹)⁻¹ := by group
     rw [e]

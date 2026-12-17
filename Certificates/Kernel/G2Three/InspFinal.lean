@@ -2,6 +2,10 @@ module
 
 public import Certificates.Kernel.G2Three.InspChecks
 public import Certificates.Kernel.G2Three.S7Final
+import CFSG.Init.Data.List.Basic
+import CFSG.Init.Prelude
+import CFSG.Mathlib.Data.List.Basic
+import CFSG.Shared.Init.Data.List.Lemmas
 
 public section
 
@@ -17,12 +21,9 @@ theorem insp_k1s : ∀ a ∈ k1s, a < 64 := by decide
 
 theorem insp_k2s : ∀ a ∈ k2s, a < 64 := by decide
 
-theorem insp_beq_comm (a b : ℕ) : Nat.beq a b = Nat.beq b a :=
-  Bool.eq_iff_iff.2 (by rw [Nat.beq_eq, Nat.beq_eq]; exact eq_comm)
-
 theorem insp_closedL {ks : List ℕ} (hks : ∀ a ∈ ks, a < 64) : closedL ks = closedK XS ks := by
   unfold closedL closedK
-  refine all_congr' fun a ha => all_congr' fun b hb => any_congr' fun c hc => ?_
+  refine all_eq_of fun a ha => all_eq_of fun b hb => KTabPack.any_congr_mem fun c hc => ?_
   have e := mulE consts_ok (insp_es (hks a ha)) (insp_es (hks b hb))
   rw [beq_pk e.1 (insp_es (hks c hc)).1, e.2, (insp_es (hks c hc)).2]
 
@@ -36,8 +37,8 @@ theorem insp_contains {c : List ℕ} (hc : canon14 c = true) :
   rw [← tX.2, ← Array.contains_toList, List.contains_eq_any_beq]
   unfold memK
   rw [List.any_map]
-  refine any_congr' fun y hy => ?_
-  rw [Function.comp_apply, beq_pk hc (tX.1 y hy), insp_beq_comm]
+  refine KTabPack.any_congr_mem fun y hy => ?_
+  rw [Function.comp_apply, beq_pk hc (tX.1 y hy), beq_comm']
 
 theorem insp_foldl {f : List ℕ → List ℕ → List ℕ} {F : ℕ → ℕ → ℕ}
     (hf : ∀ a w, canon14 a = true → canon14 w = true →
@@ -105,7 +106,7 @@ theorem insp_c0 : c0 () = true := by
     rw [tabS.1]
     decide
   have hany : (k2s.any fun b => es b == es 1) = k2s.any fun b => Nat.beq (XS b) (XS 1) :=
-    any_congr' fun b hb => by
+    KTabPack.any_congr_mem fun b hb => by
       rw [beq_pk (insp_es (insp_k2s b hb)).1 (insp_es (by omega)).1,
         (insp_es (insp_k2s b hb)).2, (insp_es (by omega)).2]
   unfold c0
@@ -118,23 +119,23 @@ theorem insp_c0 : c0 () = true := by
 theorem insp_c1 : c1 () = true := by
   rw [← insp1_ok]
   unfold c1 c1K
-  refine all_congr' fun a ha => all_congr' fun b hb => ?_
+  refine all_eq_of fun a ha => all_eq_of fun b hb => ?_
   rw [q8RelC_pk (insp_es (List.mem_range.1 ha)) (insp_es (List.mem_range.1 hb))]
 
 theorem insp_c2 : c2 () = true := by
   rw [← insp2_ok]
   unfold c2 c2K
-  refine all_congr' fun ks hks => ?_
+  refine all_eq_of fun ks hks => ?_
   have hk : ∀ a ∈ ks, a < 64 := by
     simp only [List.mem_cons, List.not_mem_nil, or_false] at hks
     rcases hks with rfl | rfl
     · exact insp_k1s
     · exact insp_k2s
   rw [← insp_gensX.2, List.all_map]
-  refine all_congr' fun y hy => ?_
+  refine all_eq_of fun y hy => ?_
   have cy := insp_gensX.1 y hy
   rw [Function.comp_apply]
-  refine all_congr' fun k hk' => any_congr' fun k' hk'' => ?_
+  refine all_eq_of fun k hk' => KTabPack.any_congr_mem fun k' hk'' => ?_
   rw [beq_pk (canon14_mul14 _ _) (canon14_mul14 _ _), pkm cy (insp_es (hk k hk')).1,
     pkm (insp_es (hk k' hk'')).1 cy, (insp_es (hk k hk')).2, (insp_es (hk k' hk'')).2]
 

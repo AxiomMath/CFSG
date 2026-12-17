@@ -23,13 +23,6 @@ abbrev S3 : Type := projectiveSL 3 PSL3Four.F4
 theorem frob_mul_frob : frob * frob = 1 :=
   RingEquiv.ext fun x => frob.left_inv x
 
-theorem frob_ne_one : frob ≠ 1 := by
-  intro h
-  have := congrArg (fun σ : PSL3Four.F4 ≃+* PSL3Four.F4 => σ PSL3Four.F4.ω) h
-  simp only [PSL3Four.frob_apply] at this
-  revert this
-  decide
-
 theorem dual_sq : dualAut 3 PSL3Four.F4 * dualAut 3 PSL3Four.F4 = 1 :=
   (standard_automorphism_transport (n := 3) (K := PSL3Four.F4)).2.2.2.1
 
@@ -41,7 +34,7 @@ theorem dual_not_mem : dualAut 3 PSL3Four.F4 ∉ linearAutGroup 3 PSL3Four.F4 :=
     (linearAutGroup_le_semilinearAutGroup h)
 
 theorem field_not_mem : fieldAut 3 PSL3Four.F4 frob ∉ linearAutGroup 3 PSL3Four.F4 := fun h =>
-  frob_ne_one ((CFSG.RankThree.PartTwo.KFacts.fieldAut_mem_linearAutGroup_iff (le_refl 3)).1 h)
+  HarrisLit.Hin.SporX.frob_ne_one ((CFSG.RankThree.PartTwo.KFacts.fieldAut_mem_linearAutGroup_iff (le_refl 3)).1 h)
 
 theorem reduce_df {G : Type*} [Group G] {d f : G} (hd : d * d = 1) (hf : f * f = 1)
     (hdf : d * f = f * d) {e₁ e₂ e₃ : G} (h₁ : e₁ = d ∨ e₁ = f) (h₂ : e₂ = d ∨ e₂ = f)

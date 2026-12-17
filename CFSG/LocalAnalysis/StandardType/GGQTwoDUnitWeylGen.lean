@@ -6,18 +6,9 @@ public section
 
 namespace CFSG.StandardType.QTwo
 
-private lemma qtwoDB34_smul_basis_inj {m : ℕ} {c c' : ZMod 3} {i j : Fin m}
-    (hc : c ≠ 0) (h : c • dBasis m i = c' • dBasis m j) : i = j := by
-  by_contra hne
-  have hval := congrFun h i
-  rw [Pi.smul_apply, Pi.smul_apply, smul_eq_mul, smul_eq_mul] at hval
-  simp only [dBasis, Pi.basisFun_apply] at hval
-  rw [Pi.single_eq_same, Pi.single_eq_of_ne hne, mul_zero, mul_one] at hval
-  exact hc hval
-
-private lemma qtwoDB34_smul_basis_eq {m : ℕ} {c c' : ZMod 3} {i j : Fin m} (hc : c ≠ 0)
+public lemma qtwoDB34_smul_basis_eq {m : ℕ} {c c' : ZMod 3} {i j : Fin m} (hc : c ≠ 0)
     (h : c • dBasis m i = c' • dBasis m j) : i = j ∧ c = c' := by
-  have hij : i = j := qtwoDB34_smul_basis_inj hc h
+  have hij : i = j := qtwoDB32_smul_basis_inj hc h
   refine ⟨hij, ?_⟩
   rw [← hij] at h
   have hval := congrFun h i

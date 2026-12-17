@@ -4,6 +4,8 @@ public import CFSG.ClassicalInvolution.Balance.BootstrapAlphaDelta
 public import CFSG.ClassicalInvolution.Balance.BootstrapDelta
 public import CFSG.ClassicalInvolution.Balance.BootstrapClosure
 import CFSG.GroupTheory.CentralizerMap
+import CFSG.Mathlib.Logic.Relation
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -144,26 +146,6 @@ section Conjugates
 
 variable {G : Type} [Group G] {A : Subgroup G}
 
-theorem isElemAbelian_two_map {A : Subgroup G} (hA : IsElemAbelian 2 A) (g : G) :
-    IsElemAbelian 2 (A.map (MulAut.conj g).toMonoidHom) := by
-  refine ⟨⟨⟨fun x y => ?_⟩⟩, ?_⟩
-  · apply Subtype.ext
-    have hx := mem_conjSub_iff.mp x.2
-    have hy := mem_conjSub_iff.mp y.2
-    have h := congrArg Subtype.val (hA.1.is_comm.comm (⟨_, hx⟩ : A) ⟨_, hy⟩)
-    simp only [Subgroup.coe_mul] at h ⊢
-    have h2 : g * ((g⁻¹ * x.1 * g) * (g⁻¹ * y.1 * g)) * g⁻¹ =
-        g * ((g⁻¹ * y.1 * g) * (g⁻¹ * x.1 * g)) * g⁻¹ := by rw [h]
-    simpa [mul_assoc] using h2
-  · intro x hx
-    have hx' := mem_conjSub_iff.mp hx
-    have h := hA.2 _ hx'
-    have : (g⁻¹ * x * g) ^ 2 = g⁻¹ * x ^ 2 * g := by simp only [pow_two]; group
-    rw [this] at h
-    have h3 : x ^ 2 = g * (g⁻¹ * x ^ 2 * g) * g⁻¹ := by group
-    rw [h3, h]
-    group
-
 
 theorem weakBalanced_map (h : WeakBalanced A) (g : G) :
     WeakBalanced (A.map (MulAut.conj g).toMonoidHom) := by
@@ -175,12 +157,12 @@ theorem weakBalanced_map (h : WeakBalanced A) (g : G) :
   have h2 := Subgroup.map_mono (f := (MulAut.conj g).toMonoidHom) (h a ha ha1 b hb hb1)
   rw [Subgroup.map_commutator, Subgroup.map_inf _ _ (f := (MulAut.conj g).toMonoidHom)
     (MulAut.conj g).injective, involutionOddCore_map, involutionOddCore_map,
-    centralizer_singleton_map] at h2
+    CFSG.map_centralizer_singleton_eq] at h2
   simpa using h2
 
 theorem rankThreeBalance_map (h : RankThreeBalance A) (g : G) :
     RankThreeBalance (A.map (MulAut.conj g).toMonoidHom) :=
-  ⟨isElemAbelian_two_map h.elem g, by
+  ⟨GMS78.isElemAbelian_map_mulAutConj h.elem g, by
     rw [Subgroup.card_map_of_injective (MulAut.conj g).injective]
     exact h.card, weakBalanced_map h.weak g, twoBalancedWrt_map h.two g⟩
 
@@ -367,7 +349,7 @@ theorem reflTransGen_shareFour_map_of_mem_rankTwoSpan {𝒯 : Set (Subgroup G)}
         have h1 := hmapchain x⁻¹ (show Relation.ReflTransGen r A (A.map (MulAut.conj x).toMonoidHom)
           from hx)
         rw [hmap_map x x⁻¹ A, inv_mul_cancel, hmap_one] at h1
-        exact reflTransGen_symm_of_symm hsymm h1 }
+        exact reflTransGen_symm hsymm h1 }
   have hle : rankTwoSpan A ≤ H := by
     refine iSup₂_le fun F hF y hy => ?_
     show Relation.ReflTransGen r A (A.map (MulAut.conj y).toMonoidHom)
@@ -409,7 +391,7 @@ theorem connected_conjClass_of_rankTwoSpan_eq_top {A : Subgroup G} (htop : rankT
     rintro B ⟨g, rfl⟩
     exact reflTransGen_shareFour_map_of_mem_rankTwoSpan hinv hA (htop ▸ Subgroup.mem_top g)
   intro B hB B' hB'
-  exact (reflTransGen_symm_of_symm hsymm (hreach B hB)).trans (hreach B' hB')
+  exact (reflTransGen_symm hsymm (hreach B hB)).trans (hreach B' hB')
 
 end Vertex
 

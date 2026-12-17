@@ -56,8 +56,8 @@ theorem isomorphicFamily_forwardFamily_of_B2Setting {a : G} {J S : Subgroup G}
     obtain ⟨e, L₀, g₀, -, -, hL₀, -, rfl⟩ := reach_conjugate_isoTarget_weak h hJL
     have hC := (gsIsoCorr_conjugate hL₀ (g₀ * g)).1
     refine ⟨(g₀ * g)⁻¹ * e * (g₀ * g), hC.2.1, ?_, ?_⟩
-    · simpa only [conjugate_conjugate] using hC.2.2.2.2.2.1
-    · simpa only [conjugate_conjugate] using hC.2.2.2.2.2.2.1
+    · simpa only [Quasithin.H13.A7.conjugate_conjugate_eq_conjugate_mul] using hC.2.2.2.2.2.1
+    · simpa only [Quasithin.H13.A7.conjugate_conjugate_eq_conjugate_mul] using hC.2.2.2.2.2.2.1
   · rintro M ⟨L, hJL, g, rfl⟩
     obtain ⟨eL⟩ := nonempty_oddCore_equiv_of_weakReach_of_B2Setting h hJL
     obtain ⟨eT⟩ := hJT
@@ -66,7 +66,7 @@ theorem isomorphicFamily_forwardFamily_of_B2Setting {a : G} {J S : Subgroup G}
     let eQ := QuotientGroup.congr _ _ e (pPrimeCore_map_iso 2 e)
     exact ⟨eQ.symm.trans (eL.trans eT)⟩
   · rintro M ⟨L, hJL, g, rfl⟩ x
-    exact ⟨L, hJL, g * x, conjugate_conjugate L g x⟩
+    exact ⟨L, hJL, g * x, Quasithin.H13.A7.conjugate_conjugate_eq_conjugate_mul L g x⟩
   · rintro s t M ⟨L, hJL, g, rfl⟩ N hC
     have hC' := gsWeakCorr_conjugate hC g⁻¹
     rw [conjugate_conjugate_inv] at hC'
@@ -83,8 +83,8 @@ theorem isomorphicFamily_forwardFamily_of_B2Setting {a : G} {J S : Subgroup G}
     have hnormal : conjugate N s = N := le_antisymm (le_sup_right.trans hjoin.le) ?_
     · exact ⟨hNfam, hnormal, hcover⟩
     · have h1 : conjugate (conjugate N s) s = N := by
-        rw [conjugate_conjugate, show s * s = 1 by
-          simpa only [hC.1, pow_two] using pow_orderOf_eq_one s, conjugate_one]
+        rw [Quasithin.H13.A7.conjugate_conjugate_eq_conjugate_mul, show s * s = 1 by
+          simpa only [hC.1, pow_two] using pow_orderOf_eq_one s, LiteratureLocal.conjugate_one']
       calc N = conjugate (conjugate N s) s := h1.symm
         _ ≤ conjugate N s := map_mono (le_sup_right.trans hjoin.le)
 

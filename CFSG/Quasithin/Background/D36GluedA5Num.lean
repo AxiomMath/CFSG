@@ -3,6 +3,7 @@ module
 public import CFSG.Quasithin.Background.F918Z4bL2
 public import CFSG.Quasithin.Background.F918Z4c1PSL
 public import CFSG.Quasithin.Background.D36GluedNDBase
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 

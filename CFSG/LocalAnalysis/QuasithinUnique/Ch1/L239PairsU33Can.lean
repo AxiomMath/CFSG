@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LocalAnalysis.QuasithinUnique.Ch1.L239PairsU33Abs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -18,28 +20,6 @@ variable {Γ Γ' : Type*} [Group Γ] [Group Γ']
   S ⊓ Subgroup.centralizer ((⁅S, S⁆ : Subgroup Γ) : Set Γ)
 
 @[expose] def canK2 (S : Subgroup Γ) : Subgroup Γ := Subgroup.normalizer (canA S : Set Γ)
-
-theorem mem_map_equiv_iff (σ : Γ ≃* Γ') (H : Subgroup Γ) (x : Γ) :
-    σ x ∈ H.map σ.toMonoidHom ↔ x ∈ H := by
-  simp
-
-theorem mem_centralizer_image_iff (σ : Γ ≃* Γ') (X : Set Γ) (x : Γ) :
-    σ x ∈ Subgroup.centralizer (σ '' X) ↔ x ∈ Subgroup.centralizer X := by
-  simp only [Subgroup.mem_centralizer_iff, Set.forall_mem_image, ← map_mul,
-    EmbeddingLike.apply_eq_iff_eq]
-
-theorem mem_normalizer_map_iff (σ : Γ ≃* Γ') (H : Subgroup Γ) (x : Γ) :
-    σ x ∈ Subgroup.normalizer ((H.map σ.toMonoidHom : Subgroup Γ') : Set Γ') ↔
-      x ∈ Subgroup.normalizer (H : Set Γ) := by
-  rw [Subgroup.mem_normalizer_iff, Subgroup.mem_normalizer_iff]
-  constructor
-  · intro h y
-    have := h (σ y)
-    rwa [mem_map_equiv_iff, ← map_inv, ← map_mul, ← map_mul, mem_map_equiv_iff] at this
-  · intro h y'
-    obtain ⟨y, rfl⟩ := σ.surjective y'
-    rw [mem_map_equiv_iff, ← map_inv, ← map_mul, ← map_mul, mem_map_equiv_iff]
-    exact h y
 
 theorem canZ_map (σ : Γ ≃* Γ') (S : Subgroup Γ) :
     canZ (S.map σ.toMonoidHom) = (canZ S).map σ.toMonoidHom := by

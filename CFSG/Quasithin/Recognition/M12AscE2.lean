@@ -22,35 +22,6 @@ theorem outerAlpha_sig3 : outerAlpha sig3 = TA 3 * TA 2 := by
   rw [map_mul]
   exact congrArg₂ (· * ·) (outerAlpha_gen 3) (outerAlpha_gen 2)
 
-theorem sign_pa : Equiv.Perm.sign pa = 1 :=
-  Certificates.certificate17009.1
-theorem sign_sig3 : Equiv.Perm.sign sig3 = 1 :=
-  Certificates.certificate17009.2.1
-
-theorem pa_not_norm : NormDb pa = false :=
-  Certificates.certificate17009.2.2.1
-theorem sig3_not_norm : NormDb sig3 = false :=
-  Certificates.certificate17009.2.2.2.1
-theorem pa_sig3_not_norm : NormDb (pa⁻¹ * sig3) = false :=
-  Certificates.certificate17009.2.2.2.2.1
-
-theorem stab_D : ∀ τ : Perm (Fin 6), Equiv.Perm.sign τ = 1 → NormDb τ = true →
-    NormDb (pa⁻¹ * τ * pa) = true → NormDb (sig3⁻¹ * τ * sig3) = true → τ = 1 :=
-  Certificates.certificate17009.2.2.2.2.2.1
-
-theorem stab_E : ∀ τ : Perm (Fin 6), Equiv.Perm.sign τ = 1 → NormEb τ = true →
-    NormEb (pa⁻¹ * τ * (TA 2 * TA 4)) = true → NormEb (sig3⁻¹ * τ * (TA 3 * TA 2)) = true →
-    False :=
-  Certificates.certificate17009.2.2.2.2.2.2.1
-
-theorem card_H_D : Nat.card {τ : Perm (Fin 6) // Equiv.Perm.sign τ = 1 ∧ NormDb τ = true ∧
-    NormDb (pa⁻¹ * τ * pa) = true} = 4 :=
-  Certificates.certificate17009.2.2.2.2.2.2.2.1
-
-theorem card_H_E : Nat.card {τ : Perm (Fin 6) // Equiv.Perm.sign τ = 1 ∧ NormEb τ = true ∧
-    NormEb (pa⁻¹ * τ * (TA 2 * TA 4)) = true} = 4 :=
-  Certificates.certificate17009.2.2.2.2.2.2.2.2
-
 namespace OuterData
 
 variable {m : AscModel z} {c : AscCox m} {y : G}

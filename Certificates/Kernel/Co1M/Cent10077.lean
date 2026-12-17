@@ -43,7 +43,7 @@ theorem c77_valid (i : Nat) : CFSG.Sporadic.Co1.InvNative.validRows (rrB i) = tr
   rw [c77_rrB]
   cases h : (RB77.map (unpackR 24)).toArray[i]? with
   | none =>
-    rw [Option.getD_none, CertificateChecks.KernelCo1B.idRows_eq]
+    rw [Option.getD_none, CFSG.KC.Co1BSpin.idRows_eq']
     exact validRows_unpackR _
   | some a =>
     rw [Option.getD_some]

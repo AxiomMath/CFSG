@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.PartOneThree
 public import CFSG.LocalAnalysis.UniquenessCase.UCKInputs
 import CFSG.LocalAnalysis.UniquenessCase.UC6S9
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Shared.LocalAnalysis.UniquenessCase.UC6R2
 
 public section
 
@@ -19,111 +21,6 @@ open CFSG.RankThree.PartOne (IsStronglyPEmbedded)
         (3 < q ∧ (3 ∣ Nat.card X → ∃ N : Subgroup X, IsStronglyPEmbedded 3 N))
 
 variable {G : Type} [Group G] [Finite G]
-
-omit [Finite G] in
-private theorem map_normalizer_subtype_le {H : Subgroup G} (Q : Subgroup ↥H) :
-    (Subgroup.normalizer (Q : Set ↥H)).map H.subtype ≤
-      Subgroup.normalizer (Q.map H.subtype : Set G) := by
-  rintro _ ⟨x, hx, rfl⟩
-  show ∀ n, n ∈ Q.map H.subtype ↔ H.subtype x * n * (H.subtype x)⁻¹ ∈ Q.map H.subtype
-  intro y
-  constructor
-  · rintro ⟨y', hy', rfl⟩
-    exact Subgroup.mem_map.mpr ⟨x * y' * x⁻¹, (hx y').1 hy', by simp [map_mul]⟩
-  · rintro ⟨y', hy', hy'eq⟩
-    refine Subgroup.mem_map.mpr ⟨x⁻¹ * y' * x, (hx (x⁻¹ * y' * x)).2 ?_, ?_⟩
-    · have : x * (x⁻¹ * y' * x) * x⁻¹ = y' := by group
-      rw [this]; exact hy'
-    · rw [map_mul, map_mul, map_inv, hy'eq]
-      group
-
-omit [Finite G] in
-private theorem pCoreOf_map_subtype {H : Subgroup G} (p : ℕ) (K : Subgroup ↥H) :
-    (pCoreOf p K).map H.subtype = pCoreOf p (K.map H.subtype) := by
-  let e : ↥K ≃* ↥(K.map H.subtype) := K.equivMapOfInjective H.subtype H.subtype_injective
-  have hcomp : (H.subtype : ↥H →* G).comp K.subtype =
-      (K.map H.subtype).subtype.comp e.toMonoidHom := MonoidHom.ext fun x =>
-    Subgroup.coe_equivMapOfInjective_apply K H.subtype H.subtype_injective x
-  simp only [pCoreOf]
-  rw [Subgroup.map_map, hcomp, ← Subgroup.map_map, CFSG.pCore_map_iso p e]
-
-private theorem isGraphFieldAut_conj {K K' : Type} [Group K] [Group K'] (φ : K ≃* K')
-    {β : K ≃* K} (h : CFSG.ASVolI.ChIJK.IsGraphFieldAut β) :
-    CFSG.ASVolI.ChIJK.IsGraphFieldAut (φ.symm.trans (β.trans φ)) := by
-  obtain ⟨e, c, he⟩ := h
-  let q := QuotientGroup.congr (Subgroup.center K) (Subgroup.center K') φ
-    (Subgroup.map_center_eq φ)
-  refine ⟨q.symm.trans e, c, fun k' => ?_⟩
-  have h1 : ((φ.symm.trans (β.trans φ)) k' : K' ⧸ Subgroup.center K') =
-      q (((β (φ.symm k') : K) : K ⧸ Subgroup.center K)) := by
-    rw [QuotientGroup.congr_apply]
-    rfl
-  have hq : q.symm = QuotientGroup.congr (Subgroup.center K') (Subgroup.center K) φ.symm
-      ((Subgroup.map_symm_eq_iff_map_eq _).mpr (Subgroup.map_center_eq φ)) := by
-    rw [QuotientGroup.congr_symm]
-  have hL : (q.symm.trans e) (((φ.symm.trans (β.trans φ)) k' : K') : K' ⧸ Subgroup.center K') =
-      e (((β (φ.symm k') : K) : K ⧸ Subgroup.center K)) := by
-    rw [MulEquiv.trans_apply, h1, MulEquiv.symm_apply_apply]
-  have hR : (q.symm.trans e) (k' : K' ⧸ Subgroup.center K') =
-      e ((φ.symm k' : K) : K ⧸ Subgroup.center K) := by
-    rw [MulEquiv.trans_apply, hq, QuotientGroup.congr_apply]
-    rfl
-  rw [hL, he (φ.symm k'), hR]
-
-omit [Finite G] in
-private theorem conjOn_map_subtype_apply {H : Subgroup G} (L : Subgroup ↥H) {t : ↥H}
-    (ht : t ∈ Subgroup.normalizer (L : Set ↥H))
-    (ht' : (t : G) ∈ Subgroup.normalizer (L.map H.subtype : Set G)) (x : ↥L) :
-    (Subgroup.equivMapOfInjective L H.subtype H.subtype_injective) (UC6.conjOn L ht x) =
-      UC6.conjOn (L.map H.subtype) ht'
-        ((Subgroup.equivMapOfInjective L H.subtype H.subtype_injective) x) := by
-  apply Subtype.ext
-  show H.subtype (t * x * t⁻¹) =
-    (t : G) * (Subgroup.equivMapOfInjective L H.subtype H.subtype_injective x : G) * (t : G)⁻¹
-  rw [Subgroup.coe_equivMapOfInjective_apply, map_mul, map_mul, map_inv]
-  rfl
-
-omit [Finite G] in
-private theorem inducesGraphField_map_subtype {H : Subgroup G} {L : Subgroup ↥H} {t : ↥H}
-    (h : UC6.InducesGraphField t L) :
-    UC6.InducesGraphField (t : G) (L.map H.subtype) := by
-  obtain ⟨ht, hauto⟩ := h
-  have ht' : (t : G) ∈ Subgroup.normalizer (L.map H.subtype : Set G) :=
-    map_normalizer_subtype_le L (Subgroup.mem_map.mpr ⟨t, ht, rfl⟩)
-  refine ⟨ht', ?_⟩
-  have hconj : UC6.conjOn (L.map H.subtype) ht' =
-      (Subgroup.equivMapOfInjective L H.subtype H.subtype_injective).symm.trans
-        ((UC6.conjOn L ht).trans (Subgroup.equivMapOfInjective L H.subtype H.subtype_injective)) := by
-    apply MulEquiv.ext
-    intro x
-    calc UC6.conjOn (L.map H.subtype) ht' x
-        = UC6.conjOn (L.map H.subtype) ht'
-            ((Subgroup.equivMapOfInjective L H.subtype H.subtype_injective)
-              ((Subgroup.equivMapOfInjective L H.subtype H.subtype_injective).symm x)) := by
-          rw [MulEquiv.apply_symm_apply]
-      _ = (Subgroup.equivMapOfInjective L H.subtype H.subtype_injective)
-            (UC6.conjOn L ht ((Subgroup.equivMapOfInjective L H.subtype H.subtype_injective).symm x)) :=
-          (conjOn_map_subtype_apply L ht ht' _).symm
-      _ = ((Subgroup.equivMapOfInjective L H.subtype H.subtype_injective).symm.trans
-            ((UC6.conjOn L ht).trans
-              (Subgroup.equivMapOfInjective L H.subtype H.subtype_injective))) x := by
-          rw [MulEquiv.trans_apply, MulEquiv.trans_apply]
-  rw [hconj]
-  exact isGraphFieldAut_conj (Subgroup.equivMapOfInjective L H.subtype H.subtype_injective) hauto
-
-omit [Finite G] in
-private theorem inducesTransposition_map_subtype {H : Subgroup G} {L : Subgroup ↥H} {t : ↥H}
-    (h : UC6.InducesTransposition t L) :
-    UC6.InducesTransposition (t : G) (L.map H.subtype) := by
-  obtain ⟨ht, e, τ, hτ, he⟩ := h
-  have ht' : (t : G) ∈ Subgroup.normalizer (L.map H.subtype : Set G) :=
-    map_normalizer_subtype_le L (Subgroup.mem_map.mpr ⟨t, ht, rfl⟩)
-  let eL := Subgroup.equivMapOfInjective L H.subtype H.subtype_injective
-  refine ⟨ht', eL.symm.trans e, τ, hτ, fun x => ?_⟩
-  have hx : UC6.conjOn (L.map H.subtype) ht' x = eL (UC6.conjOn L ht (eL.symm x)) := by
-    rw [conjOn_map_subtype_apply L ht ht' (eL.symm x), MulEquiv.apply_symm_apply]
-  rw [hx]
-  simpa only [MulEquiv.trans_apply, MulEquiv.symm_apply_apply] using he (eL.symm x)
 
 omit [Finite G] in
 private theorem graphFieldShape_map_subtype {H : Subgroup G} {t : ↥H} {L : Subgroup ↥H}
@@ -167,14 +64,14 @@ private theorem le_subgroupOf_of_isTwoLocal {D : Data G} {H : Subgroup G} {E : S
   have hP₀ne : P.map H.subtype ≠ ⊥ := fun h =>
     hPne (Subgroup.map_eq_bot_iff_of_injective P H.subtype_injective |>.1 h)
   have hP₀2 : IsPGroup 2 (P.map H.subtype) := hP2.map H.subtype
-  obtain ⟨N', hN'max, hN'⟩ := UC6.exists_rankThreeIsMaxTwoLocal_ge_uc6
+  obtain ⟨N', hN'max, hN'⟩ := RankThreeUC.Section12.NonTI.exists_max_above
     (show IsTwoLocal (Subgroup.normalizer (P.map H.subtype : Set G)) from
       ⟨_, hP₀ne, hP₀2, rfl⟩)
   have hEN' : E ≤ N' := by
     have h2 : E = (E.subgroupOf H).map H.subtype :=
       (Subgroup.map_subgroupOf_eq_of_le hEH).symm
     rw [h2]
-    exact (Subgroup.map_mono hE'N).trans ((map_normalizer_subtype_le P).trans hN')
+    exact (Subgroup.map_mono hE'N).trans ((map_subtype_normalizer_le P).trans hN')
   have hN'eq : N' = D.M := by
     have hmem : N' ∈ calMOf E := ⟨hN'max, hEN'⟩
     have hEq : calMOf E = {D.M} := h63 r hr hr2 E hEM hEel hEcard hΓ
@@ -182,7 +79,7 @@ private theorem le_subgroupOf_of_isTwoLocal {D : Data G} {H : Subgroup G} {E : S
     simpa using hmem
   intro x hx
   have hx' : (x : G) ∈ D.M :=
-    (hN'eq ▸ hN') ((map_normalizer_subtype_le P) (Subgroup.mem_map.mpr ⟨x, hx, rfl⟩))
+    (hN'eq ▸ hN') ((map_subtype_normalizer_le P) (Subgroup.mem_map.mpr ⟨x, hx, rfl⟩))
   exact Subgroup.mem_subgroupOf.mpr hx'
 
 private theorem calMOf_subgroupOf_eq_singleton {D : Data G} {H : Subgroup G} {E : Subgroup G}
@@ -235,7 +132,7 @@ private theorem twoLocalPrimeRank_subgroupOf_le_evenRank (H : Subgroup G) {q : �
       (Subgroup.normalizer (P : Set ↥H))
   have h2 : CFSG.Open.pRank q ((Subgroup.normalizer (P : Set ↥H)).map H.subtype) ≤
       CFSG.Open.pRank q (Subgroup.normalizer (P.map H.subtype : Set G)) :=
-    CFSG.SectionRank.pRank_mono hq.one_lt (map_normalizer_subtype_le P)
+    CFSG.SectionRank.pRank_mono hq.one_lt (map_subtype_normalizer_le P)
   exact h1.trans (h2.trans
     (CFSG.RankThreeCoreUniqueness.Helpers.local_pRank_le_evenRank q hq hq2 _ hloc))
 
@@ -250,7 +147,7 @@ theorem r6_7_of_K36 (D : Data G) (hK : UCK.K36) (h63 : UC6.R6_3 D)
     apply hQ
     have h2 : (pCoreOf 2 (D.M.subgroupOf H)).map H.subtype =
         (⊥ : Subgroup ↥H).map H.subtype := by rw [h]
-    rw [Subgroup.map_bot, pCoreOf_map_subtype, hmap_eq] at h2
+    rw [Subgroup.map_bot, UCK.pCoreOf_map_subtype', hmap_eq] at h2
     exact h2
   have hE'el : IsElemAbelian r (E.subgroupOf H) := hEel.subgroupOf H
   have hE'card : Nat.card (E.subgroupOf H) = r ^ 2 := by
@@ -271,7 +168,7 @@ theorem r6_7_of_K36 (D : Data G) (hK : UCK.K36) (h63 : UC6.R6_3 D)
         (Y.map H.subtype) hY0E hY0rank
     intro x hx
     have hx' : (x : G) ∈ D.M :=
-      hNle ((map_normalizer_subtype_le Y) (Subgroup.mem_map.mpr ⟨x, hx, rfl⟩))
+      hNle ((map_subtype_normalizer_le Y) (Subgroup.mem_map.mpr ⟨x, hx, rfl⟩))
     exact Subgroup.mem_subgroupOf.mpr hx'
   have hcal : calMOf (E.subgroupOf H) = {D.M.subgroupOf H} :=
     calMOf_subgroupOf_eq_singleton hr hr2 h63 hEM hEel hEcard hΓ hEH hQ'
@@ -281,7 +178,7 @@ theorem r6_7_of_K36 (D : Data G) (hK : UCK.K36) (h63 : UC6.R6_3 D)
   refine ⟨hr3, (t : G), ?_, ?_, ?_⟩
   · exact (orderOf_injective H.subtype H.subtype_injective t).trans htord
   · have h := congrArg (Subgroup.map H.subtype) hpceq
-    rwa [pCoreOf_map_subtype, hmap_eq, MonoidHom.map_zpowers] at h
+    rwa [UCK.pCoreOf_map_subtype', hmap_eq, MonoidHom.map_zpowers] at h
   · refine ⟨L.map H.subtype, Subgroup.map_subtype_le L, ?_, ?_, ?_⟩
     · have hsub : (L.map H.subtype).subgroupOf H = L := by
         rw [← Subgroup.comap_subtype,
@@ -318,7 +215,7 @@ theorem r6_7_of_K36_at (D : Data G) (hK : UCK.K36) (h63 : UC6.R6_3 D) (hstar : S
     apply hQ
     have h2 : (pCoreOf 2 (D.M.subgroupOf H)).map H.subtype =
         (⊥ : Subgroup ↥H).map H.subtype := by rw [h]
-    rw [Subgroup.map_bot, pCoreOf_map_subtype, hmap_eq] at h2
+    rw [Subgroup.map_bot, UCK.pCoreOf_map_subtype', hmap_eq] at h2
     exact h2
   have hE'el : IsElemAbelian r (E.subgroupOf H) := hEel.subgroupOf H
   have hE'card : Nat.card (E.subgroupOf H) = r ^ 2 := by
@@ -339,7 +236,7 @@ theorem r6_7_of_K36_at (D : Data G) (hK : UCK.K36) (h63 : UC6.R6_3 D) (hstar : S
         (Y.map H.subtype) hY0E hY0rank
     intro x hx
     have hx' : (x : G) ∈ D.M :=
-      hNle ((map_normalizer_subtype_le Y) (Subgroup.mem_map.mpr ⟨x, hx, rfl⟩))
+      hNle ((map_subtype_normalizer_le Y) (Subgroup.mem_map.mpr ⟨x, hx, rfl⟩))
     exact Subgroup.mem_subgroupOf.mpr hx'
   have hcal : calMOf (E.subgroupOf H) = {D.M.subgroupOf H} :=
     calMOf_subgroupOf_eq_singleton hr hr2 h63 hEM hEel hEcard hΓ hEH hQ'
@@ -349,7 +246,7 @@ theorem r6_7_of_K36_at (D : Data G) (hK : UCK.K36) (h63 : UC6.R6_3 D) (hstar : S
   refine ⟨hr3, (t : G), ?_, ?_, ?_⟩
   · exact (orderOf_injective H.subtype H.subtype_injective t).trans htord
   · have h := congrArg (Subgroup.map H.subtype) hpceq
-    rwa [pCoreOf_map_subtype, hmap_eq, MonoidHom.map_zpowers] at h
+    rwa [UCK.pCoreOf_map_subtype', hmap_eq, MonoidHom.map_zpowers] at h
   · refine ⟨L.map H.subtype, Subgroup.map_subtype_le L, ?_, ?_, ?_⟩
     · have hsub' : (L.map H.subtype).subgroupOf H = L := by
         rw [← Subgroup.comap_subtype,

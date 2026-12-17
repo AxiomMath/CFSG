@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentClassification.FooteLitCF23Base
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
 
 public section
 
@@ -36,15 +38,6 @@ theorem embed_mem_iff {M : Type*} [Group M] {P R : Subgroup M} (h : AutModel P R
     rw [show g = ((⟨g, hg⟩ : N) : G) from rfl, h.embed_coe]
     exact (θ _).2
 
-theorem conj_mem_iff {M : Type*} [Group M] {P : Subgroup M} {g : M} (hg : g ∈ P) (t : M) :
-    g * t * g⁻¹ ∈ P ↔ t ∈ P := by
-  constructor
-  · intro h
-    have := P.mul_mem (P.mul_mem (P.inv_mem hg) h) hg
-    rwa [show g⁻¹ * (g * t * g⁻¹) * g = t by group] at this
-  · intro h
-    exact P.mul_mem (P.mul_mem hg h) (P.inv_mem hg)
-
 theorem coset_of_table {M : Type*} [Group M] {P R : Subgroup M} (hPR : P ≤ R) {ι : Type*}
     (rep : ι → M) (hcls : ∀ t ∈ R, orderOf t = 2 → ∃ i, ∃ g ∈ P, t = g * rep i * g⁻¹)
     (hinj : ∀ i j, (rep i ∈ P ↔ rep j ∈ P) → i = j) :
@@ -54,7 +47,7 @@ theorem coset_of_table {M : Type*} [Group M] {P R : Subgroup M} (hPR : P ≤ R) 
   obtain ⟨j, g', hg', he⟩ := hcls _ (R.mul_mem ht (hPR hs)) hts
   have hij : i = j := by
     apply hinj
-    rw [← conj_mem_iff hg, ← conj_mem_iff hg' (rep j), ← he]
+    rw [← conj_mem_iff_u4 hg, ← conj_mem_iff_u4 hg' (rep j), ← he]
     exact ⟨fun h => P.mul_mem h hs, fun h => by simpa using P.mul_mem h (P.inv_mem hs)⟩
   subst hij
   refine ⟨g * g'⁻¹, P.mul_mem hg (P.inv_mem hg'), ?_⟩

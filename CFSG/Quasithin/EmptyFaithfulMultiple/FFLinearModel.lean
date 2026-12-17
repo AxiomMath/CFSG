@@ -182,7 +182,7 @@ theorem exists_fix_of_hom [Finite V] {L S : Subgroup (MulAut V)} (hS : IsSylowTw
   · rintro _ ⟨τ, -, rfl⟩
     exact hψ τ
   · intro l hl u hu
-    exact G6.apply_mem_commV (fun x hx => L.mul_mem (L.mul_mem hl hx) (L.inv_mem hl)) hu
+    exact commV_apply_mem_of_normalizes (fun x hx => L.mul_mem (L.mul_mem hl hx) (L.inv_mem hl)) hu
   · intro v hv hT
     exact hfix v hv fun τ hτ => hT _ ⟨τ, hτ, rfl⟩
 

@@ -3,6 +3,8 @@ module
 public import CFSG.RankThree.GroupTheory.SteinbergCDCentralElementaryRank
 public import CFSG.RankThree.GroupTheory.SteinbergBYMinimalCoprimeAction
 public import CFSG.RankThree.GroupTheory.SteinbergBYCentralQuotientTheta
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -11,25 +13,11 @@ namespace CFSG.RankThree.GroupTheory.SteinbergBY
 open CFSG Subgroup
 open scoped commutatorElement
 
-theorem le_pRank_of_elementaryAbelian_card {p : ℕ} (hp : 1 < p) {H : Type*} [Group H]
-    [Finite H] {E : Subgroup H} (hE : IsElementaryAbelian p E) {k : ℕ}
-    (hk : Nat.card E = p ^ k) : k ≤ pRank p H := by
-  refine le_csSup ⟨Nat.card H, ?_⟩ ⟨E, hE, hk⟩
-  rintro r ⟨B, -, hB⟩
-  calc r ≤ p ^ r := (Nat.lt_pow_self hp).le
-    _ = Nat.card B := hB.symm
-    _ ≤ Nat.card H := Subgroup.card_le_card_group B
-
 theorem pRank_subgroup_le_pRank {p : ℕ} (hp : 1 < p) {Y : Type*} [Group Y] [Finite Y]
     (F : Subgroup Y) : pRank p F ≤ pRank p Y := by
   rw [SectionRank.pRank_eq_open_pRank_top, SectionRank.pRank_eq_open_pRank_top]
   exact (SectionRank.pRank_le_map hp F.subtype F.subtype_injective ⊤).trans
     (SectionRank.pRank_mono hp le_top)
-
-theorem commutatorElement_pow_left_of_le_center {F : Type*} [Group F]
-    (hc : commutator F ≤ center F) (x y : F) (n : ℕ) : ⁅x ^ n, y⁆ = ⁅x, y⁆ ^ n := by
-  rw [← commutatorElement_inv, commutatorElement_pow_right_of_le_center hc,
-    ← commutatorElement_inv y x, inv_pow]
 
 variable {Y T : Type*} [Group Y] [Group T] [Finite Y]
 
@@ -118,14 +106,14 @@ theorem le_pRank_of_central_cover_of_power_action {ℓ : ℕ} (hℓ : ℓ.Prime)
     intro x y
     set c : Y := ⁅(x : Y), (y : Y)⁆ with hcdef
     have hcl : c ^ ℓ = 1 := by
-      have h := commutatorElement_pow_left_of_le_center hFc x y ℓ
+      have h := class_two_commutator_pow_left hFc x y ℓ
       have h' := congrArg (fun z : F => (z : Y)) h
       simp only [key, Subgroup.coe_pow] at h'
       rw [hcdef, ← h', commutatorElement_eq_one_iff_mul_comm]
       exact (Subgroup.mem_center_iff.mp (hker (hpowker x)) (y : Y)).symm
     have hcs : c ^ (s * s) = c := by
       have h1 : ⁅(x : Y) ^ s, (y : Y) ^ s⁆ = c ^ (s * s) := by
-        have h := commutatorElement_pow_left_of_le_center hFc x (y ^ s) s
+        have h := class_two_commutator_pow_left hFc x (y ^ s) s
         rw [commutatorElement_pow_right_of_le_center hFc x y s, ← pow_mul] at h
         have h' := congrArg (fun z : F => (z : Y)) h
         simp only [key, Subgroup.coe_pow] at h'

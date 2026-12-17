@@ -14,7 +14,6 @@ public meta import CFSG.GH74.GLS.C3.Layer2.NumMoved
 public import CFSG.GH74.GLS.C3.Layer2.FinModelFactsDataInputs
 public meta import CFSG.GH74.GLS.C3.Layer2.FinModelFactsDataInputs
 public import Certificates.Certificate5040
-public import Certificates.Certificate5040Base
 
 public section
 

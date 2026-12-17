@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.LyonsUnitaryFour.SylowColumns.Restriction
 public import CFSG.LocalAnalysis.LyonsUnitaryFour.Blocks.NoninvertingSection
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -169,9 +170,9 @@ theorem lyons_order_four_principal_column [Fintype G] {T : Type} [Group T]
       IsPGroup.of_card (n := 4) (by rw [← Subgroup.index_eq_card, hKidx]; norm_num),
       by rw [← Subgroup.index_eq_card, hKidx]⟩
   have hcomp' := hcomp
-  rw [centralizer_singleton_eq_zpowers] at hcomp
+  rw [centralizer_singleton_eq_centralizer_zpowers] at hcomp
   obtain ⟨K, hKn, hKcop, hKp, hKcard⟩ := hcomp
-  rw [centralizer_singleton_eq_zpowers, ← centralizer_zpowers_inv] at hcomp'
+  rw [centralizer_singleton_eq_centralizer_zpowers, ← centralizer_zpowers_inv] at hcomp'
   obtain ⟨K', hK'n, hK'cop, hK'p, -⟩ := hcomp'
   have hconst : ∀ label ∈ B, ∀ r ∈ Subgroup.centralizer ({t} : Set G), Odd (orderOf r) →
       (basis.representation label).character (t * r) =

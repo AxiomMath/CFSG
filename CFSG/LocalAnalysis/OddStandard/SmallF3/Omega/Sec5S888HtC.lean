@@ -110,15 +110,15 @@ theorem heart_block_cases {φ : (Fin 8 → ZMod 2) → G} {A M : Subgroup G}
       · exact hv1 (funext fun i => key (v i) (congrFun h' i))
     have hxz : φ v ≠ φ heartZVec := by
       intro h
-      rcases hd.inj v heartZVec hv.1 isEvenVec_heartZVec h with h' | h'
+      rcases hd.inj v heartZVec hv.1 s888ZVec_even h with h' | h'
       · exact hvc h'.symm
       · exact hvc1 (funext fun i => key2 (v i) (heartZVec i) (congrFun h' i))
     obtain ⟨w, hwE, hwφ, hw2⟩ := hcls _ (hA't _ hv.2 hx1 hxz)
     rcases hd.inj w v hwE hv.1 hwφ with h' | h'
     · exact Or.inl (by rw [h', hw2])
     · exact Or.inr (by rw [h', sec5b_vecWeight_add_one, hw2])
-  have hdich := comb_dichotomy P (fun v hv => hv.1) ⟨isEvenVec_heartZVec, hz⟩
-    (fun u v hu hv => ⟨sec5b_isEvenVec_add hu.1 hv.1, by
+  have hdich := comb_dichotomy P (fun v hv => hv.1) ⟨s888ZVec_even, hz⟩
+    (fun u v hu hv => ⟨sec5cn_isEvenVec_add hu.1 hv.1, by
       rw [hd.add u v hu.1 hv.1]; exact A'.mul_mem hu.2 hv.2⟩) hPw
   have hsub : ∀ x ∈ A', ∃ v, P v ∧ φ v = x := fun x hx => by
     obtain ⟨v, hv, hvx⟩ := hd.surj x (hA'A hx)
@@ -135,7 +135,7 @@ theorem heart_block_cases {φ : (Fin 8 → ZMod 2) → G} {A M : Subgroup G}
     obtain ⟨v, hv, rfl⟩ := hsub x hx
     rcases hF v hv with h | h
     · exact ⟨v, ⟨hv.1, h⟩, rfl⟩
-    · refine ⟨v + 1, ⟨sec5b_isEvenVec_add hv.1 sec5b_isEvenVec_one, fun i hi => ?_⟩,
+    · refine ⟨v + 1, ⟨sec5cn_isEvenVec_add hv.1 sec5b_isEvenVec_one, fun i hi => ?_⟩,
         hd.add_one v hv.1⟩
       show v i + 1 = 0
       rw [h i hi]
@@ -147,7 +147,7 @@ theorem heart_block_cases {φ : (Fin 8 → ZMod 2) → G} {A M : Subgroup G}
     obtain ⟨v, hv, rfl⟩ := hsub x hx
     rcases hS v hv with h | h
     · exact ⟨v, ⟨hv.1, h⟩, rfl⟩
-    · refine ⟨v + 1, ⟨sec5b_isEvenVec_add hv.1 sec5b_isEvenVec_one, fun i hi => ?_⟩,
+    · refine ⟨v + 1, ⟨sec5cn_isEvenVec_add hv.1 sec5b_isEvenVec_one, fun i hi => ?_⟩,
         hd.add_one v hv.1⟩
       show v i + 1 = 0
       rw [h i hi]

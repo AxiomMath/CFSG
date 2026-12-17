@@ -2,6 +2,7 @@ module
 
 public import CFSG.GH74.QTGen4.Recog.Ku.OpenLeaves
 public import CFSG.GH74.QTGen4.Recog.Ku.HStructG
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
 
 public section
 
@@ -45,11 +46,6 @@ private theorem cardKuA_comm_eq_one {u z t : G} (huz : Commute u z) (ht : t ∈ 
     exact (huz.zpow_right k).eq.symm
   rw [hcomm]
   group
-
-private theorem cardKuA_mul_self_eq_one {z c : G} (hz : z * z = 1) (hc : c ∈ Subgroup.zpowers z) :
-    c * c = 1 := by
-  obtain ⟨k, hk⟩ := Subgroup.mem_zpowers_iff.mp hc
-  rw [← hk, ← zpow_add, show k + k = 2 * k by ring, zpow_mul, zpow_two, hz, one_zpow]
 
 private theorem cardKuA_comm_mul {a b u z : G} (haz : Commute a z)
     (hb : b * u * b⁻¹ * u⁻¹ ∈ Subgroup.zpowers z) :
@@ -191,7 +187,7 @@ theorem exists_mem_kuA_not_mem_P (h : KuHyp G T M H P z) : ∃ u ∈ kuA P H, u 
       h.zP_comm (P.mul_mem hrP hr1P)) c2
     have h3 := cardKuA_comm_mul (show Commute r z from h.zP_comm hrP) c1
     rw [h2, h3, e2, e1] at h1
-    have hcc := cardKuA_mul_self_eq_one hzz c0
+    have hcc := mul_self_of_mem_zpowers hzz c0
     rw [hcc, mul_one] at h1
     exact h1
   refine ⟨u, Subgroup.mem_inf.mpr ⟨hu, Subgroup.mem_centralizer_iff.mpr fun w hw => ?_⟩, hnu⟩

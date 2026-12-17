@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.EmptyFaithful.A38c17RedLine
 public import CFSG.LocalAnalysis.SectionRank.OddCover.DegreeThree
+import CFSG.Mathlib.Data.Matrix.Mul
 
 public section
 
@@ -26,7 +27,7 @@ theorem sub_mem_span_of_fixes_isotropic (F : ReflForm K (Fin 3 → K)) {w : Fin 
     have h1 := F.finrank_perp W
     rw [Module.finrank_fin_fun, hW1] at h1
     omega
-  obtain ⟨m, hmP, hmW⟩ := IsConcreteLE.exists_of_lt
+  obtain ⟨m, hmP, hmW⟩ := exists_mem_notMem_of_lt
     (Submodule.lt_of_le_of_finrank_lt_finrank hW (by omega) : W < F.perp W)
   have hwm : F.β w m = 0 := F.mem_perp_span_singleton.mp hmP
   obtain ⟨v₀, hv₀⟩ : ∃ v₀, F.β w v₀ ≠ 0 := by
@@ -125,12 +126,6 @@ theorem sub_mem_span_of_fixes_isotropic (F : ReflForm K (Fin 3 → K)) {w : Fin 
   rw [e]
   exact W.smul_mem _ hWw
 
-theorem fin_three_eq_zero_of_forall_mulVec_eq_zero {B : Matrix (Fin 3) (Fin 3) K}
-    (h : ∀ x, B *ᵥ x = 0) : B = 0 := by
-  apply Matrix.toLin'.injective
-  refine LinearMap.ext fun x => ?_
-  simp [h]
-
 theorem sub_one_pow_three_eq_zero_of_fixes_isotropic (F : ReflForm K (Fin 3 → K))
     {v : Fin 3 → K} (hv : v ≠ 0) (hvv : F.β v v = 0) {A : Matrix (Fin 3) (Fin 3) K}
     (hA : ∀ u w, F.β (A *ᵥ u) (A *ᵥ w) = F.β u w) (hdet : A.det = 1) (hAv : A *ᵥ v = v) :
@@ -140,9 +135,9 @@ theorem sub_one_pow_three_eq_zero_of_fixes_isotropic (F : ReflForm K (Fin 3 → 
     have := hA v x
     rwa [hAv] at this
   have hsub := sub_mem_span_of_fixes_isotropic F hv hvv (Matrix.toLin' A)
-    (by rw [Matrix.toLin'_apply]; exact hAv)
-    (fun u x => by simpa only [Matrix.toLin'_apply] using hA u x)
-    (by rw [LinearMap.det_toLin']; exact hdet)
+    (by rw [Matrix.toLin'_apply', Matrix.mulVecLin_apply]; exact hAv)
+    (fun u x => by simpa only [Matrix.toLin'_apply', Matrix.mulVecLin_apply] using hA u x)
+    (by rw [Matrix.toLin'_apply', Matrix.det_mulVecLin]; exact hdet)
   have hN : ∀ x, (A - 1) *ᵥ x = A *ᵥ x - x := fun x => by
     rw [Matrix.sub_mulVec, Matrix.one_mulVec]
   have hN1 : ∀ x, F.β v ((A - 1) *ᵥ x) = 0 := by
@@ -151,12 +146,12 @@ theorem sub_one_pow_three_eq_zero_of_fixes_isotropic (F : ReflForm K (Fin 3 → 
   have hN2 : ∀ x, F.β v x = 0 → (A - 1) *ᵥ x ∈ K ∙ v := by
     intro x hx
     rw [hN]
-    simpa only [Matrix.toLin'_apply] using hsub x hx
+    simpa only [Matrix.toLin'_apply', Matrix.mulVecLin_apply] using hsub x hx
   have hN3 : ∀ w ∈ K ∙ v, (A - 1) *ᵥ w = 0 := by
     intro w hw
     obtain ⟨c, rfl⟩ := Submodule.mem_span_singleton.mp hw
     rw [Matrix.mulVec_smul, hN, hAv, sub_self, smul_zero]
-  apply fin_three_eq_zero_of_forall_mulVec_eq_zero
+  apply eq_zero_of_forall_mulVec
   intro x
   rw [pow_three, ← Matrix.mulVec_mulVec, ← Matrix.mulVec_mulVec]
   exact hN3 _ (hN2 _ (hN1 _))
@@ -187,7 +182,7 @@ theorem su3_pow_eq_one_of_fixes_isotropic (hp2 : p ≠ 2) (hK : Nat.card K = p ^
     simpa only [unitaryInvolution_apply, pow_one] using hiso
   have hN := sub_one_pow_three_eq_zero_of_fixes_isotropic
     (unitaryForm p 1 (su3_card_eq_pow_one_sq hK) 3) hv hvv (su3_preserves_form hK g.2)
-    (CFSG.LieType.Universal.Unitary.det_eq_one_of_mem_statedSU g.2) hgv
+    (GF2Type.Smith1979.Case2.U43SU.det_eq_one_of_mem_stated g.2) hgv
   have hpow := pow_prime_eq_one_of_sub_one_pow_three_eq_zero hp2 hN
   apply Subtype.ext
   apply Units.ext

@@ -3,6 +3,7 @@ module
 public import CFSG.Quasithin.EmptyFaithful.QTKELocal
 public import CFSG.Quasithin.EmptyFaithful.S152He9Q
 public import CFSG.Quasithin.EmptyFaithful.S152He9Y1
+import CFSG.Shared.LocalAnalysis.QuasithinUnique.QTKECore
 
 public section
 

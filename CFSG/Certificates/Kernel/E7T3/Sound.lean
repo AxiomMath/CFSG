@@ -1,6 +1,10 @@
 module
 
 public import Certificates.Data.Kernel.E7T3.Defs
+import CFSG.Init.Data.List.Basic
+import CFSG.Init.Prelude
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.Shared.Init.Prelude
 
 public section
 
@@ -12,10 +16,6 @@ theorem bandK_eq (a b : Bool) : bandK a b = (a && b) := by cases a <;> rfl
 
 theorem beqB_eq_true {a b : Bool} (h : beqB a b = true) : (a = true ↔ b = true) := by
   cases a <;> cases b <;> simp_all [beqB]
-
-theorem brec_eq {α : Sort _} (f t : α) (b : Bool) :
-    (Bool.rec f t b : α) = if b = true then t else f := by
-  cases b <;> rfl
 
 theorem allL_iff {α : Type} (p : α → Bool) (l : List α) :
     allL p l = true ↔ ∀ x ∈ l, p x = true := by
@@ -31,7 +31,7 @@ theorem anyL_iff {α : Type} (p : α → Bool) (l : List α) :
   | nil => simp [anyL]
   | cons a l ih =>
     change (Bool.rec (anyL p l) true (p a) : Bool) = true ↔ _
-    rw [brec_eq]
+    rw [bool_rec_eq]
     by_cases h : p a = true
     · rw [ite_eq_left h]
       exact ⟨fun _ => ⟨a, List.mem_cons_self, h⟩, fun _ => rfl⟩
@@ -63,7 +63,7 @@ theorem memK_iff (x : ℕ) (l : List ℕ) : memK x l = true ↔ x ∈ l := by
   | nil => simp [memK]
   | cons a l ih =>
     change (Bool.rec (memK x l) true (Nat.beq x a) : Bool) = true ↔ _
-    rw [brec_eq, List.mem_cons, ← ih]
+    rw [bool_rec_eq, List.mem_cons, ← ih]
     by_cases h : x = a
     · rw [ite_eq_left (by rw [h]; exact Nat.beq_refl a)]
       exact ⟨fun _ => Or.inl h, fun _ => rfl⟩
@@ -75,7 +75,7 @@ theorem memLoK_iff (e : ℕ) (l : List ℕ) : memLoK e l = true ↔ ∃ q ∈ l,
   | nil => simp [memLoK]
   | cons a l ih =>
     change (Bool.rec (memLoK e l) true (Nat.beq e (loK a)) : Bool) = true ↔ _
-    rw [brec_eq]
+    rw [bool_rec_eq]
     by_cases h : e = loK a
     · rw [ite_eq_left (by rw [h]; exact Nat.beq_refl _)]
       exact ⟨fun _ => ⟨a, List.mem_cons_self, h⟩, fun _ => rfl⟩
@@ -103,8 +103,6 @@ theorem lnK_eq (x s : ℕ) : lnK x s = x / 2 ^ s % 256 := by
   rw [Nat.and_two_pow_sub_one_eq_mod, Nat.shiftRight_eq_div_pow]
 
 theorem BAD_eq : BAD = 2 ^ 56 := rfl
-
-theorem shl_eq (a b : ℕ) : Nat.shiftLeft a b = a * 2 ^ b := Nat.shiftLeft_eq a b
 
 theorem ofFn_seven {α : Type} (f : Fin Tag.E7.rank → α) :
     List.ofFn f = [f (0 : Fin 7), f (1 : Fin 7), f (2 : Fin 7), f (3 : Fin 7), f (4 : Fin 7),
@@ -161,23 +159,16 @@ theorem setK_spec {x s old c plus : ℕ} (h : setK x s old c plus < BAD) :
     x < BAD ∧ old + c ≤ plus ∧ plus - (old + c) < 256 ∧
       setK x s old c plus = x - old * 2 ^ s + (plus - (old + c)) * 2 ^ s := by
   unfold setK at h ⊢
-  simp only [brec_eq, Nat.blt_eq, Nat.ble_eq, Nat.add_eq, Nat.sub_eq] at h ⊢
+  simp only [bool_rec_eq, Nat.blt_eq, Nat.ble_eq, Nat.add_eq, Nat.sub_eq] at h ⊢
   by_cases h1 : x < BAD
   · by_cases h2 : old + c ≤ plus
     · by_cases h3 : plus - (old + c) < 256
       · simp only [h1, h2, h3, ite_true]
         refine ⟨trivial, trivial, trivial, ?_⟩
-        simp only [updK, Nat.add_eq, Nat.sub_eq, shl_eq]
+        simp only [updK, Nat.add_eq, Nat.sub_eq, k7_shl]
       · simp [h1, h2, h3] at h
     · simp [h1, h2] at h
   · simp [h1] at h
-
-theorem cartanE7_apply : ∀ i j : Fin 7, Tag.E7.cartan i j =
-    ![![2, 0, -1, 0, 0, 0, 0], ![0, 2, 0, -1, 0, 0, 0], ![-1, 0, 2, -1, 0, 0, 0],
-      ![0, -1, -1, 2, -1, 0, 0], ![0, 0, 0, -1, 2, -1, 0], ![0, 0, 0, 0, -1, 2, -1],
-      ![0, 0, 0, 0, 0, -1, 2]] i j := by
-  intro i j
-  fin_cases i <;> fin_cases j <;> rfl
 
 theorem reflect_apply (i j : Fin 7) (v : Fin Tag.E7.rank → ℤ) :
     reflect Tag.E7 i v j = v j - (v (0 : Fin 7) * Tag.E7.cartan i (0 : Fin 7) +
@@ -405,22 +396,22 @@ theorem perm3K_spec (x : ℕ) (hx : x < BAD) :
   obtain ⟨-, l1, l2, -, l4, -, l6⟩ := lnK_pk h0 h1 h2 h3 h4 h5 h6
   have e1 : perm3K (pk a0 a1 a2 a3 a4 a5 a6) 8 48 32 = pk a0 a4 a2 a3 a6 a5 a1 := by
     simp only [perm3K, updK, l1, l4, l6]
-    simp only [Nat.add_eq, Nat.sub_eq, shl_eq, Nat.reducePow]
+    simp only [Nat.add_eq, Nat.sub_eq, k7_shl, Nat.reducePow]
     unfold pk
     omega
   have e2 : perm3K (pk a0 a1 a2 a3 a4 a5 a6) 8 32 48 = pk a0 a6 a2 a3 a1 a5 a4 := by
     simp only [perm3K, updK, l1, l4, l6]
-    simp only [Nat.add_eq, Nat.sub_eq, shl_eq, Nat.reducePow]
+    simp only [Nat.add_eq, Nat.sub_eq, k7_shl, Nat.reducePow]
     unfold pk
     omega
   have e3 : perm3K (pk a0 a1 a2 a3 a4 a5 a6) 8 32 16 = pk a0 a2 a4 a3 a1 a5 a6 := by
     simp only [perm3K, updK, l1, l2, l4]
-    simp only [Nat.add_eq, Nat.sub_eq, shl_eq, Nat.reducePow]
+    simp only [Nat.add_eq, Nat.sub_eq, k7_shl, Nat.reducePow]
     unfold pk
     omega
   have e4 : perm3K (pk a0 a1 a2 a3 a4 a5 a6) 8 16 32 = pk a0 a4 a1 a3 a2 a5 a6 := by
     simp only [perm3K, updK, l1, l2, l4]
-    simp only [Nat.add_eq, Nat.sub_eq, shl_eq, Nat.reducePow]
+    simp only [Nat.add_eq, Nat.sub_eq, k7_shl, Nat.reducePow]
     unfold pk
     omega
   rw [e1, e2, e3, e4]
@@ -439,7 +430,7 @@ theorem permK_spec (k : ℕ) (rot : Bool) (x : ℕ) (hx : x < BAD) :
     permK k rot x < BAD ∧ decL (permK k rot x) = e7T3Perm k rot (decL x) := by
   obtain ⟨p1, p2, p3, p4⟩ := perm3K_spec x hx
   unfold permK e7T3Perm
-  simp only [brec_eq, Nat.beq_eq]
+  simp only [bool_rec_eq, Nat.beq_eq]
   by_cases h1 : k = 1
   · cases rot <;> simp [h1, p1, p2]
   · by_cases h2 : k = 2
@@ -515,14 +506,6 @@ theorem compK_spec {S : List ℕ} {k : ℕ} (hS : S.map decL = e7StdRoots (e7T3N
   rw [← eP, lmulVec_decL_mat, lmulVec_decL_mat, ← eD, ← heq, eA, eB, eC, wordMat_append,
     wordMat_append, Matrix.mulVec_mulVec, Matrix.mulVec_mulVec, Matrix.mul_assoc]
 
-theorem flatMap_congr' {α β : Type} {l : List α} {f g : α → List β}
-    (h : ∀ x ∈ l, f x = g x) : l.flatMap f = l.flatMap g := by
-  induction l with
-  | nil => rfl
-  | cons a l ih =>
-    rw [List.flatMap_cons, List.flatMap_cons, h a List.mem_cons_self,
-      ih fun x hx => h x (List.mem_cons_of_mem _ hx)]
-
 theorem good_of_goodK {s0 s1 s2 s3 roots : List ℕ} (hD : DataOK s0 s1 s2 s3 roots)
     {c : E7T3Cert} {R : List ℕ} (h : goodK s0 s1 s2 s3 roots c R = true) : c.Good := by
   unfold goodK at h
@@ -535,7 +518,7 @@ theorem good_of_goodK {s0 s1 s2 s3 roots : List ℕ} (hD : DataOK s0 s1 s2 s3 ro
     exact ⟨q, hq, rfl, (rootsK_spec hD.rk hq).1⟩
   have hRL : c.rootList = R.map decL := by
     rw [hR, rlK, List.map_flatMap, E7T3Cert.rootList]
-    refine flatMap_congr' fun cm hcm => ?_
+    refine flatMap_congr_mem fun cm hcm => ?_
     rw [← hD.std cm.kind, List.map_map, List.map_map]
     refine List.map_congr_left fun p hp => ?_
     have hmem : actK c.w p ∈ R := by

@@ -2,6 +2,10 @@ module
 
 public import CFSG.Quasithin.EmptyFaithful.SBc15WDefs
 public import CFSG.Quasithin.EmptyFaithful.SBc15F3Prod
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Mathlib.GroupTheory.SpecificGroups.ZGroup
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod_2
 
 public section
 
@@ -17,8 +21,6 @@ variable {L : Type} [Group L]
 
 def pairFun (a b : L) : Multiplicative (ZMod 2) → L := fun q => if q = 1 then a else b
 
-theorem Z2_inv_one : (1 : Multiplicative (ZMod 2))⁻¹ = 1 := by decide
-
 def wrEmbed : L × L →* L ≀ᵣ Multiplicative (ZMod 2) where
   toFun p := ⟨pairFun p.1 p.2, 1⟩
   map_one' := by
@@ -32,14 +34,6 @@ def wrEmbed : L × L →* L ≀ᵣ Multiplicative (ZMod 2) where
       pairFun p.1 p.2 x * pairFun q.1 q.2 ((1 : Multiplicative (ZMod 2))⁻¹ * x)
     rw [Z2_inv_one, one_mul]
     by_cases hx : x = 1 <;> simp [pairFun, hx]
-
-theorem Z2_cases (x : Multiplicative (ZMod 2)) : x = 1 ∨ x = Multiplicative.ofAdd 1 := by
-  revert x
-  decide
-
-theorem Z2_eq_of_ne_one (a b : Multiplicative (ZMod 2)) (hb : b ≠ 1) : a = 1 ∨ a = b := by
-  revert a b
-  decide
 
 theorem wrEmbed_injective : Function.Injective (wrEmbed : L × L →* _) := by
   intro p q h
@@ -63,7 +57,7 @@ theorem range_wrEmbed : (wrEmbed : L × L →* _).range = wrPerf (⊤ : Subgroup
     refine ⟨(w.left 1, w.left (Multiplicative.ofAdd 1)), ?_⟩
     refine RegularWreathProduct.ext ?_ h.symm
     funext x
-    rcases Z2_cases x with rfl | rfl
+    rcases zmodTwo_cases x with rfl | rfl
     · simp [wrEmbed, pairFun]
     · have hne : (Multiplicative.ofAdd (1 : ZMod 2)) ≠ 1 := by decide
       simp [wrEmbed, pairFun, hne]
@@ -105,9 +99,9 @@ theorem wr_first {L : Type} [Group L] [Finite L] (T : Subgroup (L ≀ᵣ Multipl
     have h2 : (wrPerf (⊤ : Subgroup L)).index ∣ T.index := Subgroup.index_dvd_of_le hle
     rw [index_wrPerf_top] at h2
     exact hidx h2
-  obtain ⟨t, htT, htP⟩ := IsConcreteLE.not_le_iff_exists.mp hnot
+  obtain ⟨t, htT, htP⟩ := not_le_iff_exists_mem_notMem.mp hnot
   rw [mem_wrPerf_top] at htP
-  rcases Z2_eq_of_ne_one g.right t.right htP with hg | hg
+  rcases HSType.zmod2_eq_one_or g.right t.right htP with hg | hg
   · exact ⟨g, mem_wrPerf_top.mpr hg, 1, T.one_mem, by simp⟩
   · refine ⟨g * t⁻¹, mem_wrPerf_top.mpr ?_, t, htT, by simp⟩
     simp [hg]
@@ -169,7 +163,7 @@ theorem weakW_top_of_local {L : Type} [Group L] [Finite L] (h9 : ¬ 9 ∣ Nat.ca
       (Subgroup.map_mono (CFSG.LieType.BorelTits.pCoreOf_le 2 _)) ?_
       ((CFSG.LieType.BorelTits.pCoreOf_isPGroup 2 _).map ι)
     exact (Subgroup.map_mono (CFSG.LieType.BorelTits.le_normalizer_pCoreOf 2 _)).trans
-      (map_normalizer_le ι _)
+      (om8_map_normalizer_le ι _)
   have hk' : ∀ w ∈ pCoreOf 2 (X' ⊔ T'), k' * w * k'⁻¹ ∈ T' := by
     intro w hw
     have h1 := hk (ι w) (hpc (Subgroup.mem_map_of_mem ι hw))

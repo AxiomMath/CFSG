@@ -14,10 +14,11 @@ import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.CampbellJ.Six4b
 import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.CampbellExclTools
 import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.CampbellElem
 import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.CampbellUtil
-public import CFSG.Foundations
 public import CFSG.GroupTheory.LocalCores.Fitting
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.CampbellLocal
 import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.CampbellDouble
+public import CFSG.Foundations.Catalog
+import CFSG.Shared.Open.LocalVocabulary
 
 public section
 
@@ -29,13 +30,6 @@ variable {G : Type*} [Group G] [Finite G] {k : Type*} [Field k] [Finite k] {S : 
   {ρ : G →* Matrix.SpecialLinearGroup (Fin 2) k} {ψ : Ecore G →* Multiplicative (Fin 2 → k)}
   {Λ : Subgroup (MulAut ↥(CFSG.Quasithin.thompsonJ (S : Subgroup G)))}
   {α : MulAut ↥(CFSG.Quasithin.thompsonJ (S : Subgroup G))} {A : Subgroup G} {g : G}
-
-private theorem aimgJ_Fcore_ne_Seven6 (c : DoubleSetupJ S ρ ψ Λ α A g) :
-    aimg (CFSG.Quasithin.thompsonJ (S : Subgroup G)) α (Fcore G) ≠ Fcore G := by
-  intro e
-  apply c.hα
-  rw [e, c.seed.commutator_Hone_Fcore]
-  exact Vmod_le_Ecore.trans c.seed.Ecore_le_Fcore
 
 omit [Finite G] in
 private theorem cj_eq_of_le_centralizer_Hone_Seven6 {N : Subgroup G}
@@ -61,14 +55,6 @@ private theorem cj_eq_of_le_centralizer_Hone_Seven6 {N : Subgroup G}
         _ = x := by group
     rw [hx']; exact hx
 
-private theorem cj_aimgJ_Zfix_Seven6 (c : DoubleSetupJ S ρ ψ Λ α A g) :
-    cj (aimg (CFSG.Quasithin.thompsonJ (S : Subgroup G)) α (Zfix S)) g =
-      aimg (CFSG.Quasithin.thompsonJ (S : Subgroup G)) α (Zfix S) :=
-  cj_eq_of_le_centralizer_Hone_Seven6
-    (fun x hx => (aimgJ_Zfix_le_center_Hone c.seed α (c.lam.vmod α c.hαΛ)
-      (aimgJ_Fcore_ne_Seven6 c) (x := x) hx).2)
-    c.hgH
-
 omit [Finite G] [Finite k] in
 private theorem isElemAbelian_Ysub_Seven6 (_c : DoubleSetupJ S ρ ψ Λ α A g) :
     CFSG.Open.IsElemAbelian 2 (YsubJ S α g) :=
@@ -89,7 +75,7 @@ private theorem cj_Bb_g_le_J_Seven6 (c : DoubleSetupJ S ρ ψ Λ α A g) :
   have h1 : CFSG.Quasithin.IsMaxElemAbelian (CFSG.pCore 2 G) (cj (BbJ S α A g) g) := by
     have h2 := isMaxElemAbelian_cj g hBQ
     rwa [cj_eq_self_of_normal (Y := CFSG.pCore 2 G)] at h2
-  exact maxElem_le_thompsonJ (c.seed.max_core_facts.1 _ h1)
+  exact Quasithin.B6.le_thompsonJ (c.seed.max_core_facts.1 _ h1)
 
 private theorem aimgJ_cj_Bb_g_le_core_Seven6 (c : DoubleSetupJ S ρ ψ Λ α A g) :
     aimg (CFSG.Quasithin.thompsonJ (S : Subgroup G)) α (cj (BbJ S α A g) g) ≤
@@ -99,8 +85,8 @@ private theorem aimgJ_cj_Bb_g_le_core_Seven6 (c : DoubleSetupJ S ρ ψ Λ α A g
   have hBS : CFSG.Quasithin.IsMaxElemAbelian (S : Subgroup G) (BbJ S α A g) :=
     c.seed.max_core_facts.1 _ hBQ
   have hBP : ⁅BbJ S α A g, PminusJ S α g⁆ = ⊥ :=
-    commutator_eq_bot_of_commute fun b hb y hy =>
-      (isElemAbelian_iff.mp hBS.2.1).1 b hb y (Subgroup.mem_sup_left hy)
+    ClassicalInvolution.ModelFacts.Orth15.commutator_eq_bot_of_comm fun b hb y hy =>
+      (Quasithin.B6.isElemAbelian_iff.mp hBS.2.1).1 b hb y (Subgroup.mem_sup_left hy)
   have hPg : cj (PminusJ S α g) g =
       aimg (CFSG.Quasithin.thompsonJ (S : Subgroup G)) α.symm (Fcore G) := by
     rw [PminusJ, cj_cj, c.hg2, cj_one]
@@ -116,7 +102,7 @@ private theorem aimgJ_cj_Bb_g_le_core_Seven6 (c : DoubleSetupJ S ρ ψ Λ α A g
       Subgroup.centralizer ((aimg (CFSG.Quasithin.thompsonJ (S : Subgroup G)) α.symm
         (Fcore G) : Subgroup G) : Set G) :=
     le_inf hBgJ fun x hx => Subgroup.mem_centralizer_iff.mpr fun w hw =>
-      (mul_comm_of_commutator_eq_bot hBgFi hx hw).symm
+      (RankThree.PartTwo.Sec14.Item148PtRes.commute_of_commutator_eq_bot hBgFi hx hw).symm
   have h1 := aimg_mono (S := CFSG.Quasithin.thompsonJ (S : Subgroup G)) (α := α) hBgC
   rw [aimg_centralizer (S := CFSG.Quasithin.thompsonJ (S : Subgroup G)) (α := α) hFiJ,
     aimg_self (S := CFSG.Quasithin.thompsonJ (S : Subgroup G)) (α := α),
@@ -167,7 +153,7 @@ private theorem E_le_J_Seven6 (c : DoubleSetupJ S ρ ψ Λ α A g) :
       (aimg (CFSG.Quasithin.thompsonJ (S : Subgroup G)) α (cj (BbJ S α A g) g) ⊓
         Subgroup.centralizer ((tr (CFSG.Quasithin.thompsonJ (S : Subgroup G)) α g
           (Fcore G) : Subgroup G) : Set G)) ≤ CFSG.Quasithin.thompsonJ (S : Subgroup G) :=
-  maxElem_le_thompsonJ (c.seed.max_core_facts.1 _ (E_isMax_Seven6 c))
+  Quasithin.B6.le_thompsonJ (c.seed.max_core_facts.1 _ (E_isMax_Seven6 c))
 
 private theorem cj_Bb_eq_Seven6 (c : DoubleSetupJ S ρ ψ Λ α A g) :
     ∀ a ∈ A, cj (BbJ S α A g) a = BbJ S α A g := by
@@ -258,11 +244,11 @@ private theorem cj_Y_le_sup_Seven6 (c : DoubleSetupJ S ρ ψ Λ α A g) :
   have hYC₁max := YsupC1_isMax_Seven6 c
   have hYQ := Ysub_le_core_Seven6 c
   have hYel := isElemAbelian_Ysub_Seven6 c
-  have hx2 : x ^ 2 = 1 := (isElemAbelian_iff.mp c.hA.2.1).2 x hx
+  have hx2 : x ^ 2 = 1 := (Quasithin.B6.isElemAbelian_iff.mp c.hA.2.1).2 x hx
   have hg2 : g ^ 2 = 1 := by rw [pow_two]; exact c.hg2
   have hcomm : ⁅cj (YsubJ S α g) x, YsubJ S α g⁆ = ⊥ := by
     have h := (mixed_conjugation_calculusJ_def c.seed c.lam c.hαΛ c.hgH c.hgM hg2
-      c.hgH c.hgM hg2 (maxElem_le_thompsonJ c.hA hx) hxQ hx2).2.1
+      c.hgH c.hgM hg2 (Quasithin.B6.le_thompsonJ c.hA hx) hxQ hx2).2.1
     rw [YsubJ, cj_cj]
     exact h
   refine maxElem_le_of_commute hYC₁max (cj_le_core hYQ x) (isElemAbelian_cj hYel x) ?_
@@ -271,7 +257,7 @@ private theorem cj_Y_le_sup_Seven6 (c : DoubleSetupJ S ρ ψ Λ α A g) :
     fun x hx y hy => Subgroup.mem_centralizer_iff.mp hy.2 x hx
   intro y hy u hu
   obtain ⟨y₁, hy₁, c₁, hc₁, rfl⟩ := mem_sup_of_commute hYC hu
-  have h1 : y * y₁ = y₁ * y := mul_comm_of_commutator_eq_bot hcomm hy hy₁
+  have h1 : y * y₁ = y₁ * y := RankThree.PartTwo.Sec14.Item148PtRes.commute_of_commutator_eq_bot hcomm hy hy₁
   have h2 : y * c₁ = c₁ * y :=
     Subgroup.mem_centralizer_iff.mp (C1_le_centralizer_cj_Seven6 c x hx hc₁) y hy
   calc y * (y₁ * c₁) = (y * y₁) * c₁ := by group
@@ -289,7 +275,7 @@ private theorem cj_YsupC1_le_Seven6 (c : DoubleSetupJ S ρ ψ Λ α A g) :
   have hC₁inv := cj_C1_eq_Seven6 c
   have hYx := cj_Y_le_sup_Seven6 c
   by_cases haQ : a ∈ CFSG.pCore 2 G
-  · obtain ⟨x₀, hx₀, hx₀Q⟩ := IsConcreteLE.not_le_iff_exists.mp c.hAQ
+  · obtain ⟨x₀, hx₀, hx₀Q⟩ := not_le_iff_exists_mem_notMem.mp c.hAQ
     have hy₀ : x₀⁻¹ * a ∈ A := mul_mem (A.inv_mem hx₀) ha
     have hy₀Q : x₀⁻¹ * a ∉ CFSG.pCore 2 G := by
       intro hQ
@@ -340,7 +326,7 @@ private theorem commutator_B_YsupC1_Seven6 (c : DoubleSetupJ S ρ ψ Λ α A g) 
   apply le_antisymm
   · rw [Subgroup.commutator_comm, Subgroup.commutator_comm (BbJ S α A g) (YsubJ S α g)]
     exact commutator_sup_of_commute hYC fun y hy w hw =>
-      (isElemAbelian_iff.mp hBS.2.1).1 y hy.1 w hw
+      (Quasithin.B6.isElemAbelian_iff.mp hBS.2.1).1 y hy.1 w hw
   · exact Subgroup.commutator_mono le_rfl le_sup_left
 
 private theorem cj_commutator_B_Y_Seven6 (c : DoubleSetupJ S ρ ψ Λ α A g) :
@@ -372,7 +358,7 @@ private theorem commutator_B_Y_ne_bot_Seven6 (c : DoubleSetupJ S ρ ψ Λ α A g
   apply c.Y_not_le_B
   exact maxElem_le_of_commute ((c.facts71).2.2.1) (Ysub_le_core_Seven6 c)
     (isElemAbelian_Ysub_Seven6 c) fun y hy b hb' =>
-      (mul_comm_of_commutator_eq_bot hb hb' hy).symm
+      (RankThree.PartTwo.Sec14.Item148PtRes.commute_of_commutator_eq_bot hb hb' hy).symm
 
 private theorem aimgJ_commutator_cj_B_U_Seven6 (c : DoubleSetupJ S ρ ψ Λ α A g) :
     aimg (CFSG.Quasithin.thompsonJ (S : Subgroup G)) α
@@ -390,7 +376,7 @@ private theorem commutator_cj_B_U_le_J_Seven6 (c : DoubleSetupJ S ρ ψ Λ α A 
       aimg (CFSG.Quasithin.thompsonJ (S : Subgroup G)) α.symm
         (cj (aimg (CFSG.Quasithin.thompsonJ (S : Subgroup G)) α (Fcore G)) g)⁆ ≤
       CFSG.Quasithin.thompsonJ (S : Subgroup G) :=
-  commutator_le_of_le (cj_Bb_g_le_J_Seven6 c) aimg_le
+  Subgroup.commutator_le_of_le (cj_Bb_g_le_J_Seven6 c) aimg_le
 
 private theorem ne_bot_aimgJ_cj_B_commutator_Seven6 (c : DoubleSetupJ S ρ ψ Λ α A g) :
     ⁅aimg (CFSG.Quasithin.thompsonJ (S : Subgroup G)) α (cj (BbJ S α A g) g),
@@ -428,7 +414,7 @@ private theorem cj_B_U_eq_Zfix_Seven6 (c : DoubleSetupJ S ρ ψ Λ α A g) :
       (c.seed.isMaxElemAbelian_cj_of_core hαBgmax g)
   have hcomm := (tr_commutator_eq_of_ne_botJ c.seed α g hA' hne).1
   have hZaeq : tr (CFSG.Quasithin.thompsonJ (S : Subgroup G)) α g (Zfix S) =
-      aimg (CFSG.Quasithin.thompsonJ (S : Subgroup G)) α (Zfix S) := cj_aimgJ_Zfix_Seven6 c
+      aimg (CFSG.Quasithin.thompsonJ (S : Subgroup G)) α (Zfix S) := cj_Za_Seven2 c
   rw [hZaeq] at hcomm
   have h2 := aimgJ_commutator_cj_B_U_Seven6 c
   have h7 : aimg (CFSG.Quasithin.thompsonJ (S : Subgroup G)) α
@@ -465,7 +451,7 @@ private theorem commutator_B_Y_eq_cj_Zfix_Seven6 (c : DoubleSetupJ S ρ ψ Λ α
     _ = cj (Zfix S) g := by rw [inv_eq_of_mul_eq_one_right c.hg2]
 
 theorem DoubleSetupJ.absurd (c : DoubleSetupJ S ρ ψ Λ α A g) : False := by
-  obtain ⟨a₀, ha₀, ha₀Q⟩ := IsConcreteLE.not_le_iff_exists.mp c.hAQ
+  obtain ⟨a₀, ha₀, ha₀Q⟩ := not_le_iff_exists_mem_notMem.mp c.hAQ
   have hcj : cj (cj (Zfix S) g) a₀ = cj (Zfix S) g := by
     rw [← commutator_B_Y_eq_cj_Zfix_Seven6 c]
     exact cj_eq_of_forall_mem (c.commutator_B_Y_invariant a₀ ha₀)

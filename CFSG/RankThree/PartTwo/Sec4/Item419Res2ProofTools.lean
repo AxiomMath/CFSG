@@ -30,7 +30,7 @@ theorem pCore_two_eq_bot {G : Type} [Group G] [Finite G] (hG : SectionFourHyp G)
     have : (CFSG.pCore 2 G).Normal := CFSG.pCore_normal
     exact ⟨CFSG.pCore 2 G, hne, CFSG.pCore_isPGroup, (Subgroup.normalizer_eq_top _).symm⟩
   have h4 : 4 ≤ CFSG.Assembly.pRank 3 (⊤ : Subgroup G) :=
-    le_csSup (CFSG.RankThreeEvenClassification.Helpers.pRank_bddAbove 3 Nat.prime_three ⊤)
+    le_csSup (PreuniquenessRankFour.Helpers.pRank_bddAbove 3 Nat.prime_three ⊤)
       ⟨A, le_top, hA, h81⟩
   have h1 := CFSG.RankThree.Classical.pRank_le_localRank (by norm_num : 1 < 3) hloc
   have h2 := CFSG.RankThree.OddKernel.localRank_le_evenRank (G := G) Nat.prime_three

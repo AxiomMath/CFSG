@@ -14,12 +14,6 @@ section PermQ2
 
 variable {W : Type} [CommGroup W]
 
-private theorem map_inv_of_map_eqQ2 {x : MulAut W} {J J' : Subgroup W}
-    (h : J.map x.toMonoidHom = J') : J'.map x⁻¹.toMonoidHom = J := by
-  rw [← h, ← map_mul_aut', inv_mul_cancel]
-  ext u
-  simp
-
 private def permSubQ2 (U U' : Subgroup W) : Subgroup (MulAut W) where
   carrier := {x | (U.map x.toMonoidHom = U ∧ U'.map x.toMonoidHom = U') ∨
     (U.map x.toMonoidHom = U' ∧ U'.map x.toMonoidHom = U)}
@@ -58,13 +52,6 @@ private theorem mem_permSubQ2 {U U' : Subgroup W} {x : MulAut W}
     subst this
     exact Or.inl ⟨h1, h1⟩
 
-theorem le_stabSub_of_forall_memQ2 {X : Subgroup (MulAut W)} {Y : Subgroup W}
-    (h : ∀ x ∈ X, ∀ w ∈ Y, x w ∈ Y) : X ≤ stabSub Y := by
-  intro x hx u
-  refine ⟨fun hu => ?_, fun hu => h x hx u hu⟩
-  have := h x⁻¹ (X.inv_mem hx) _ hu
-  simpa using this
-
 theorem map_subgroupOf_resHomQ2 {Y J : Subgroup W} (x : stabSub Y) :
     (J.subgroupOf Y).map (resHom Y x).toMonoidHom =
       (J.map (x : MulAut W).toMonoidHom).subgroupOf Y := by
@@ -77,10 +64,10 @@ theorem map_subgroupOf_resHomQ2 {Y J : Subgroup W} (x : stabSub Y) :
     have hjY : j ∈ Y := (x.2 j).mp (hjv ▸ v.2)
     exact ⟨⟨j, hjY⟩, hj, Subtype.ext hjv⟩
 
-private theorem map_commSub_of_stabQ2 {Y : Subgroup W} {L : Subgroup (MulAut W)} {x : MulAut W}
+public theorem map_commSub_of_stabQ2 {Y : Subgroup W} {L : Subgroup (MulAut W)} {x : MulAut W}
     (hx : x ∈ stabSub Y) : (commSub Y L).map x.toMonoidHom = commSub Y (conjAutSub x L) := by
   have h := commSub_conjBy x Y L
-  rw [mem_stabSub_iff_map_eq.mp hx] at h
+  rw [StabLat.mem_stabSub_iff_map.mp hx] at h
   exact h.symm
 
 end PermQ2
@@ -95,15 +82,12 @@ private theorem clauseQ2 (hL38 : D3L38) (n : D36Norm M Mp T L V t) :
   have h := hL38 W M Mp T L V n.std t n.tT n.tn n.Mp_eq
   ⟨h.2.1, h.2.2.2⟩
 
-private theorem L_le_MpQ2 (n : D36Norm M Mp T L V t) : L ≤ Mp := by
-  rw [n.Mp_eq]; exact le_sup_left
-
-private theorem T_le_normalizer_MpQ2 (n : D36Norm M Mp T L V t) :
+public theorem T_le_normalizer_MpQ2 (n : D36Norm M Mp T L V t) :
     T ≤ Subgroup.normalizer (Mp : Set (MulAut W)) := by
   rw [n.std.hyp.Mp_eq]; exact le_normalizer_conjClosure L T
 
 theorem Mp_le_stab_orbSupQ2 (n : D36Norm M Mp T L V t) : Mp ≤ stabSub (orbSup T V) := by
-  refine le_stabSub_of_forall_memQ2 fun x hx w hw => ?_
+  refine RonanD34.leStab_of_inv fun x hx w hw => ?_
   have key : orbSup T V ≤ (orbSup T V).comap x.toMonoidHom := by
     refine orbSup_le fun s hs => ?_
     rintro _ ⟨v, hv, rfl⟩
@@ -115,7 +99,7 @@ theorem Mp_le_stab_orbSupQ2 (n : D36Norm M Mp T L V t) : Mp ≤ stabSub (orbSup 
     exact map_le_orbSup hs ⟨_, n.std.hyp.irr.2.1 ⟨_, hx'⟩ v hv, rfl⟩
   exact key hw
 
-private theorem Mp_le_normalizerQ2 (hL38 : D3L38) (n : D36Norm M Mp T L V t) :
+public theorem Mp_le_normalizerQ2 (hL38 : D3L38) (n : D36Norm M Mp T L V t) :
     Mp ≤ Subgroup.normalizer (L : Set (MulAut W)) := by
   have hc := (clauseQ2 hL38 n).1
   rw [n.Mp_eq]
@@ -124,11 +108,11 @@ private theorem Mp_le_normalizerQ2 (hL38 : D3L38) (n : D36Norm M Mp T L V t) :
   have := Subgroup.commutator_eq_bot_iff_le_centralizer.mp hc hh
   exact ((Subgroup.mem_centralizer_iff.mp this) y hy).symm
 
-private theorem U_le_orbSupQ2 (n : D36Norm M Mp T L V t) :
+public theorem U_le_orbSupQ2 (n : D36Norm M Mp T L V t) :
     commSub (orbSup T V) L ≤ orbSup T V :=
-  commSub_le_of_invariant fun _ hx w hw => ((Mp_le_stab_orbSupQ2 n (L_le_MpQ2 n hx)) w).mpr hw
+  commSub_le_of_invariant fun _ hx w hw => ((Mp_le_stab_orbSupQ2 n (d36_L_le_Mp n hx)) w).mpr hw
 
-private theorem Ut_le_orbSupQ2 (n : D36Norm M Mp T L V t) :
+public theorem Ut_le_orbSupQ2 (n : D36Norm M Mp T L V t) :
     (commSub (orbSup T V) L).map t.toMonoidHom ≤ orbSup T V := by
   rintro _ ⟨u, hu, rfl⟩
   exact mem_orbSup_of_mem_map n.tT (U_le_orbSupQ2 n hu)
@@ -192,7 +176,7 @@ theorem d36_perm_Y (hL38 : D3L38) (n : D36Norm M Mp T L V t) :
   intro g hg
   obtain ⟨x, hxX, rfl⟩ := mem_autSub.mp hg
   have hxP := sup_le (Mp_le_permQ2 hL38 n) (T_le_permQ2 hL38 n) hxX
-  rw [mem_stabSub_iff_map_eq, mem_stabSub_iff_map_eq, map_subgroupOf_resHomQ2,
+  rw [StabLat.mem_stabSub_iff_map, StabLat.mem_stabSub_iff_map, map_subgroupOf_resHomQ2,
     map_subgroupOf_resHomQ2]
   rcases mem_permSubQ2_iff.mp hxP with ⟨h1, h2⟩ | ⟨h1, h2⟩
   · exact Or.inl ⟨by rw [h1], by rw [h2]⟩
@@ -217,5 +201,27 @@ theorem d36_swap_Y (hL38 : D3L38) (n : D36Norm M Mp T L V t) :
     exact congrArg (fun J => J.subgroupOf (orbSup T V)) htt
 
 end Plumbing
+
+end CFSG.Quasithin
+
+end
+
+namespace CFSG.Quasithin
+variable {W : Type} [CommGroup W] [Finite W] {M : Subgroup (MulAut W)} {Mp : Subgroup (MulAut W)} {T : Subgroup (MulAut W)} {L : Subgroup (MulAut W)} {V : Subgroup W} {t : MulAut W}
+
+public theorem map_t_UM6 (n : D36Norm M Mp T L V t) :
+    (commSub (orbSup T V) L).map t.toMonoidHom = commSub (orbSup T V) (conjAutSub t L) :=
+  map_commSub_of_stabQ2 (le_stabSub_orbSup T V n.tT)
+
+end CFSG.Quasithin
+
+namespace CFSG.Quasithin
+variable {W : Type} [CommGroup W] [Finite W] {M : Subgroup (MulAut W)} {Mp : Subgroup (MulAut W)} {T : Subgroup (MulAut W)} {L : Subgroup (MulAut W)} {V : Subgroup W} {t : MulAut W}
+
+public theorem L_le_stabUM6 (n : D36Norm M Mp T L V t) :
+    L ≤ stabSub (commSub (orbSup T V) L) := fun l hl => by
+  have h : conjAutSub l L = L :=
+    Subgroup.mem_normalizer_iff_map_conj_eq.mp (Subgroup.le_normalizer hl)
+  rw [StabLat.mem_stabSub_iff_map, map_commSub_of_stabQ2 (Mp_le_stab_orbSupQ2 n (d36_L_le_Mp n hl)), h]
 
 end CFSG.Quasithin

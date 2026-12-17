@@ -34,9 +34,9 @@ theorem sec10T_two_elem_K0 [Finite G] (hK0 : Asc82Lemma10K0) (h36 : Asc82Lemma36
   have hcOK : ∀ h ∈ oddCoreIn (centralizer ({t} : Set G)), ∀ k ∈ K1 ⊔ K2, h * k = k * h := by
     intro h hh k hk
     exact (Subgroup.mem_centralizer_iff.mp (hOleC hh) k (hKsupL hk)).symm
-  obtain ⟨o, hoO, k, hkK, hvk⟩ := exists_mul_of_mem_sup_of_commute hcOK hvO
+  obtain ⟨o, hoO, k, hkK, hvk⟩ := LocalAnalysis.RankThreeTheoremC.u3l42_decomp hcOK hvO
   have hc12 : ∀ a ∈ K1, ∀ b ∈ K2, a * b = b * a := sec10Z_comm hP5 hpsp hctx
-  obtain ⟨a, haK1, b, hbK2, hkab⟩ := exists_mul_of_mem_sup_of_commute hc12 hkK
+  obtain ⟨a, haK1, b, hbK2, hkab⟩ := LocalAnalysis.RankThreeTheoremC.u3l42_decomp hc12 hkK
   obtain ⟨m, hm⟩ := hv2
   have hoc : Commute o k := hcOK o hoO k hkK
   have hprod : o ^ (2 ^ m) * k ^ (2 ^ m) = 1 := by

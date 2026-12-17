@@ -4,7 +4,9 @@ public import CFSG.Quasithin.Background.F7TwoInvSporModel
 public import CFSG.Quasithin.Background.F7TwoInvL2Model
 public import CFSG.RankThree.PartOne.KS.HeKit
 public import CFSG.Sporadic.HeldB.InnerClass
-public import Certificates.Certificate7417
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import Certificates.Kernel.Co2Chain.He7417
+public import CFSG.Quasithin.Background.F7TwoInvSporHeInputs
 
 public section
 
@@ -40,7 +42,7 @@ theorem heInvChk_spec :
     heAutU * heGenPerm 0 = heGenPerm 0 * heAutU ∧
     (∀ n : ℕ, (heAutU * (heGenPerm 1 * heGenPerm 0) * heAutU⁻¹ *
       (heGenPerm 1 * heGenPerm 0)⁻¹) ^ 2 ^ n ≠ 1) := by
-  have h := Certificates.certificate7417
+  have h := CertificateChecks.KernelCo2Chain.He7417.check
   simp only [heInvChk, Bool.and_eq_true, and_assoc] at h
   obtain ⟨h1, h2, h3, h4, h5⟩ := h
   have rA : Rep 8330 (heGen 0) (heGenPerm 0) := rep_heGen (by norm_num)
@@ -75,7 +77,7 @@ theorem invAutGen_heP :
   have hga : heGenPerm 0 ∈ heP := heGenPerm_mem (by norm_num)
   have hgb : heGenPerm 1 ∈ heP := heGenPerm_mem (by norm_num)
   have hgen0 : Subgroup.closure ({⟨heGenPerm 0, hga⟩, ⟨heGenPerm 1, hgb⟩} : Set heP) = ⊤ :=
-    CFSG.Sporadic.Mathieu.closure_pair_eq_top (by rw [heP]) hga hgb
+    closure_pair_top (by rw [heP]) hga hgb
   have hgen : Subgroup.closure
       ({⟨heGenPerm 0, hga⟩, ⟨heGenPerm 1 * heGenPerm 0, heP.mul_mem hgb hga⟩} : Set heP) = ⊤ := by
     rw [eq_top_iff, ← hgen0, Subgroup.closure_le]

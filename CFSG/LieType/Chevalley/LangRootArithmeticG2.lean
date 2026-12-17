@@ -3,6 +3,7 @@ module
 public import CFSG.LieType.Chevalley.GraphFixedF4Intertwiner
 public import CFSG.LieType.Chevalley.RootOps.Cert.G2Simple
 public import CFSG.LieType.Chevalley.RootOps.Cert.G2Tab
+import CFSG.Mathlib.Algebra.BigOperators.Group.Finset.Defs
 
 public noncomputable section
 
@@ -116,11 +117,6 @@ variable (L : Type) [Field L]
 @[expose] def g2NilCol (g q : ℕ) : List (ℕ × ℤ) :=
   (List.range 3).flatMap fun k => coeffVec .G2 (g2GenY g) (g2GenI g) (k + 1) [(q, 1)]
 
-theorem simpleRow_G2
-    (j : Fin Tag.G2.rank) : simpleRow .G2 j = true := by
-  fin_cases j
-  exacts [g2_simpleRow_0, g2_simpleRow_1]
-
 theorem g2Gen_eq_sum (g : ℕ) :
     g2Gen L g = ∑ k ∈ Finset.range 4, coeffOp Tag.G2 L (g2GenY g) (g2GenI g) k := by
   unfold g2Gen coeffOp
@@ -139,7 +135,7 @@ theorem validVec_g2NilCol
     ValidVec Tag.G2 (g2NilCol g q) := by
   intro x hx
   obtain ⟨k, hk, hxk⟩ := List.mem_flatMap.1 hx
-  exact (coeffOp_vecOf (k := k + 1) simpleRow_G2 g2_allValid ℤ _ _
+  exact (coeffOp_vecOf (k := k + 1) simpleRow_G2 CertificateChecks.Batch75.g2_allValid ℤ _ _
     (by have := List.mem_range.1 hk; omega) (validVec_single hq)).2 x hxk
 
 theorem g2Gen_posVec
@@ -150,7 +146,7 @@ theorem g2Gen_posVec
   congr 1
   refine Finset.sum_congr rfl fun k hk => ?_
   rw [posVec_eq_vecOf_single]
-  exact (coeffOp_vecOf (k := k + 1) simpleRow_G2 g2_allValid L _ _
+  exact (coeffOp_vecOf (k := k + 1) simpleRow_G2 CertificateChecks.Batch75.g2_allValid L _ _
     (by have := Finset.mem_range.1 hk; omega) (validVec_single hq)).1
 
 @[expose] def coefAt (p : ℕ) (v : List (ℕ × ℤ)) : ℤ :=
@@ -193,11 +189,11 @@ theorem eq_sum_posCoord_smul_posVec
   rw [← dim_G2]
   ext b
   obtain ⟨p0, hp0, rfl⟩ := posLabel_surjective b
-  rw [Finsupp.finsetSum_apply, Finset.sum_eq_single p0]
-  · rw [Finsupp.smul_apply, posVec_eq_single hp0, Finsupp.single_eq_same, smul_eq_mul, mul_one]
-    simp only [posCoord, hp0, ↓reduceDIte, Finsupp.lapply_apply]
+  rw [sum_apply, Finset.sum_eq_single p0]
+  · rw [smul_apply, posVec_eq_single hp0, Finsupp.single_eq_same, smul_eq_mul, mul_one]
+    simp only [posCoord, hp0, ↓reduceDIte, FunLike.evalLinearMap_apply]
   · intro p hp hne
-    rw [Finsupp.smul_apply, posVec_eq_single (Finset.mem_range.1 hp),
+    rw [smul_apply, posVec_eq_single (Finset.mem_range.1 hp),
       Finsupp.single_eq_of_ne' fun h => hne (posLabel_injective _ _ h), smul_zero]
   · exact fun h => absurd (Finset.mem_range.2 hp0) h
 
@@ -215,10 +211,6 @@ theorem g2Entries_apply
 theorem formEval_append (x : ℕ → L) (e e' : List (ℕ × ℤ)) :
     formEval x (e ++ e') = formEval x e + formEval x e' := by
   simp only [formEval, List.map_append, List.sum_append]
-
-theorem sum_range_eq_list_sum {M : Type*} [AddCommMonoid M] (f : ℕ → M) (n : ℕ) :
-    ∑ r ∈ Finset.range n, f r = ((List.range n).map f).sum :=
-  rfl
 
 theorem formEval_g2Form
     (M : Module.End L (RootModule Tag.G2 L)) {g : ℕ}
@@ -251,7 +243,7 @@ theorem formEval_g2Form
   have h2 : formEval (g2Entries M) ((List.range 14).map fun r =>
       (14 * r + q, -coefAt p (g2NilCol g r))) =
       -∑ r ∈ Finset.range 14, c r * (coefAt p (g2NilCol g r) : L) := by
-    rw [← Finset.sum_neg_distrib, sum_range_eq_list_sum, formEval, List.map_map]
+    rw [← Finset.sum_neg_distrib, sum_range_list, formEval, List.map_map]
     refine congrArg List.sum (List.map_congr_left fun r _ => ?_)
     simp only [Function.comp_apply]
     rw [g2Entries_apply M hq]
@@ -352,3 +344,21 @@ theorem G2_char_three_commutant
 end G2
 
 end CFSG.LieType.Chevalley
+
+end
+
+namespace CFSG.HardMathSupport.Timmesfeld.CrossChar
+open CFSG.Blueprint.Chevalley
+open CFSG.LieType.Chevalley
+open scoped MatrixGroups Matrix
+variable {L : Type} [Field L]
+
+public theorem ext_posVec_G2 {M : Type*} [AddCommGroup M] [Module L M]
+    {f g : RootModule Tag.G2 L →ₗ[L] M}
+    (h : ∀ p, p < 14 → f (RootOps.posVec Tag.G2 L p) = g (RootOps.posVec Tag.G2 L p)) : f = g := by
+  refine Finsupp.lhom_ext' fun b => LinearMap.ext_ring ?_
+  obtain ⟨p, hp, rfl⟩ := RootOps.posLabel_surjective b
+  have hp' : p < 14 := by rw [← CFSG.LieType.Chevalley.dim_G2]; exact hp
+  simpa [RootOps.posVec_eq_single hp] using h p hp'
+
+end CFSG.HardMathSupport.Timmesfeld.CrossChar

@@ -5,6 +5,7 @@ import CFSG.GroupTheory.PCore.OpenTransport
 public import CFSG.Quasithin.Background.B2FactorizationResidual
 public import CFSG.Quasithin.Vol2.Ch11SecDGroup
 public import CFSG.Quasithin.Vol2.Ch11StatementsC
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
 
 public section
 
@@ -27,9 +28,6 @@ theorem mem_oTwoTwoPrime_iff {K : Subgroup G} (y : ↥K) :
 theorem oTwoTwoPrime_le (K : Subgroup G) : oTwoTwoPrime K ≤ K :=
   Subgroup.map_subtype_le _
 
-theorem pCoreOf_subgroupOf (K : Subgroup G) :
-    (pCoreOf 2 K).subgroupOf K = CFSG.pCore 2 ↥K := CFSG.openPCoreOf_subgroupOf 2 K
-
 theorem pCoreOf_le_oTwoTwoPrime (K : Subgroup G) : pCoreOf 2 K ≤ oTwoTwoPrime K := by
   rintro _ ⟨y, hy, rfl⟩
   show (y : G) ∈ oTwoTwoPrime K
@@ -39,14 +37,11 @@ theorem pCoreOf_le_oTwoTwoPrime (K : Subgroup G) : pCoreOf 2 K ≤ oTwoTwoPrime 
 
 variable [Finite G]
 
-theorem odd_card_oddCore (X : Type) [Group X] [Finite X] : Odd (Nat.card (CFSG.oddCore X)) :=
-  CFSG.ComponentClassification.OddCore.odd_card X
-
 theorem mem_pCoreOf_of_mem_oTwoTwoPrime {K : Subgroup G} {x : G} (hx : x ∈ oTwoTwoPrime K)
     {k : ℕ} (hk : x ^ 2 ^ k = 1) : x ∈ pCoreOf 2 K := by
   obtain ⟨y, hy, rfl⟩ := hx
   set π := QuotientGroup.mk' (CFSG.pCore 2 ↥K)
-  have hodd := odd_card_oddCore (↥K ⧸ CFSG.pCore 2 ↥K)
+  have hodd := OddStandard.SmallF3.Omega.ff_odd_card_oddCore (↥K ⧸ CFSG.pCore 2 ↥K)
   have h1 : (⟨π y, hy⟩ : ↥(CFSG.oddCore (↥K ⧸ CFSG.pCore 2 ↥K))) ^ 2 ^ k = 1 := by
     apply Subtype.ext
     simp only [SubgroupClass.coe_pow, OneMemClass.coe_one]
@@ -133,7 +128,7 @@ theorem normalizer_le_normalizer_oTwoTwoPrime (K : Subgroup G) :
       exact ⟨_, hy, rfl⟩
     exact (mem_oTwoTwoPrime_iff (c y)).mpr hy'
   intro g hg
-  refine mem_normalizer_of_conj (key g hg) (fun x hx => ?_)
+  refine mem_normalizer_of_conj' (key g hg) (fun x hx => ?_)
   have := key g⁻¹ (Subgroup.inv_mem _ hg) x hx
   simpa using this
 

@@ -7,28 +7,13 @@ public import CFSG.LocalAnalysis.StandardType.GGSecFiveBarBridge
 public import CFSG.LocalAnalysis.StandardType.GGSecFiveLRankThree
 public import CFSG.LocalAnalysis.StandardType.GGSecFiveWeylPath
 public import CFSG.LocalAnalysis.StandardType.GGSecFiveNarrowInputs
+import CFSG.Mathlib.Algebra.Group.Basic
 
 public section
 
 namespace CFSG.StandardType
 
 open CFSG CFSG.Assembly
-
-private lemma bar_ggInducedSubgroup_mono {G : Type} [Group G] {H H' : Subgroup G} (Bs : Subgroup G)
-    (h : H ≤ H') : ggInducedSubgroup H Bs ≤ ggInducedSubgroup H' Bs := by
-  rintro φ ⟨g, hg, hgN, hφ⟩
-  exact ⟨g, h hg, hgN, hφ⟩
-
-private lemma bar_ggAInf_le_induced {G : Type} [Group G] [Finite G] (p : ℕ) (B Bs : Subgroup G)
-    (x : G) (L D J : Subgroup G) :
-    ggAInf p B Bs x L D J ≤ ggInducedSubgroup ⊤ Bs := by
-  simp only [ggAInf]
-  refine sup_le ?_ ?_
-  · rw [ggAutomizer_eq]
-    exact bar_ggInducedSubgroup_mono Bs le_top
-  · refine iSup_le fun y => iSup_le fun K => iSup_le fun _ => ?_
-    rw [ggAutomizer_eq]
-    exact bar_ggInducedSubgroup_mono Bs le_top
 
 private lemma bar_hnotr {G : Type} [Group G] [Finite G] {p : ℕ} [Fact p.Prime] {B Bs : Subgroup G}
     {x : G} {L D J : Subgroup G} {V : Type} [AddCommGroup V] [Module (ZMod p) V] [Finite V]
@@ -41,16 +26,6 @@ private lemma bar_hnotr {G : Type} [Group G] [Finite G] {p : ℕ} [Fact p.Prime]
   have htr : GGIsTransvection p φ :=
     (ggIsTransvection_iff_ggLin (p := p) ι φ).mpr h
   exact hNT φ (bar_ggAInf_le_induced p B Bs x L D J hφ) htr
-
-private lemma mul_comm_of_sq_eq_one {G : Type*} [Group G] {x y : G}
-    (hx : x * x = 1) (hy : y * y = 1) (h : (x * y) ^ 2 = 1) : x * y = y * x := by
-  have h' : (x * y) * (x * y) = 1 := by simpa [pow_two] using h
-  have h2 : y * x = x * y := by
-    calc y * x = (x * x) * (y * x) * (y * y) := by rw [hx, hy]; group
-      _ = x * ((x * y) * (x * y)) * y := by group
-      _ = x * 1 * y := by rw [h']
-      _ = x * y := by group
-  exact h2.symm
 
 theorem ggSecFive_bar_three_le_finrank
     (hPump : GGSecFivePumpReadInput) (hFix : GGSecFiveFixInput) (hJA2 : GGSecFiveJA2Input)
@@ -88,7 +63,7 @@ theorem ggSecFive_bar_three_le_finrank
     exact (ggIsReflection_iff_ggLinRefl (p := p) hp2 ι (F (M.simple b))).mp
       (by simpa [F] using hrefl b)
   have hcomm_simple : M.simple a * M.simple b = M.simple b * M.simple a := by
-    refine mul_comm_of_sq_eq_one ?_ ?_ ?_
+    refine vtri_comm_of_sq ?_ ?_ ?_
     · simpa [CoxeterMatrix.toCoxeterSystem_simple] using
         (CoxeterSystem.simple_mul_simple_self M.toCoxeterSystem a)
     · simpa [CoxeterMatrix.toCoxeterSystem_simple] using

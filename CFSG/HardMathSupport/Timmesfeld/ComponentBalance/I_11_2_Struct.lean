@@ -6,6 +6,9 @@ import CFSG.Quasithin.Background.F918V5GComp
 import CFSG.LocalAnalysis.GLTheoremB.LayerTools
 import CFSG.HardMathSupport.Timmesfeld.ComponentBalance.I_6_9_1
 public import CFSG.LocalAnalysis.GLTheoremB.ComponentTools
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.GroupTheory.ElemAbelianClosure
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
 
 public section
 
@@ -53,7 +56,7 @@ theorem i112_normalizer_inf_gLBConj (hB : IsElemAbelian p B) {g : X} (hg : g ∈
   rw [Subgroup.mem_inf, Subgroup.mem_inf, normalizer_gLBConj, mem_gLBConj]
   refine and_congr_left fun hb => ?_
   have : g * b * g⁻¹ = b := by
-    rw [i116pI_comm hB hg hb]; group
+    rw [IsElemAbelian.comm hB hg hb]; group
   rw [this]
 
 theorem i112_normalizer_inf_of_mem (hB : IsElemAbelian p B) {M : Subgroup X}
@@ -73,7 +76,7 @@ variable [Finite X]
 theorem i112_relIndex_eq_pow (hp : p.Prime) (hB : IsElemAbelian p B)
     (hnL : ¬ B ≤ Subgroup.normalizer (L : Set X)) :
     ∃ r : ℕ, 1 ≤ r ∧ (Subgroup.normalizer (L : Set X)).relIndex B = p ^ r := by
-  obtain ⟨k, hk⟩ := exists_card_eq_of_isElemAbelian hp hB
+  obtain ⟨k, hk⟩ := isElemAbelian_exists_card_eq_pow hp hB
   have hdvd : (Subgroup.normalizer (L : Set X)).relIndex B ∣ p ^ k := by
     rw [← hk]
     exact Subgroup.index_dvd_card _
@@ -190,9 +193,9 @@ theorem i112_isPGroup_inf_centralizer (hp : p.Prime) (hO : GLAPPrimeCore p X = �
     exact ((Commute.pow_right (hgC n hn) (p ^ k)).zpow_right z).eq
   have hnorm : ((Subgroup.zpowers q).subgroupOf N).Normal :=
     (Subgroup.normal_subgroupOf_iff_le_normalizer hUN).2
-      fun n hn => i116pI_mem_normalizer_of_commute (hcen n hn)
+      fun n hn => mem_normalizer_of_commutes (hcen n hn)
   have hsub : IsSubnormal (Subgroup.zpowers q) ⊤ :=
-    isSubnormal_trans' (IsSubnormal.step hUN hnorm (IsSubnormal.refl N)) hN
+    LocalAnalysis.GLTheoremA.I142N.isSubnormal_trans' (IsSubnormal.step hUN hnorm (IsSubnormal.refl N)) hN
   have hcop : Nat.Coprime p (Nat.card (Subgroup.zpowers q)) := by
     rw [Nat.card_zpowers, hq]
     exact (Nat.Prime.coprime_iff_not_dvd hp).2 hm
@@ -239,3 +242,19 @@ theorem i112_card_fam (hp : p.Prime) (hB : IsElemAbelian p B)
 end Sub
 
 end CFSG.HardMathSupport.Timmesfeld.ComponentBalance
+
+end
+
+namespace CFSG.LocalAnalysis.GLTheoremB.MovingAround.Inputs272b
+open CFSG.Open
+
+public theorem isPGroup_center {p : ℕ} (hp : p.Prime) {Y : Type} [Group Y] [Finite Y]
+    (hO : GLAPPrimeCore p Y = ⊥) : IsPGroup p (Subgroup.center Y) := by
+  have h := CFSG.HardMathSupport.Timmesfeld.ComponentBalance.i112_isPGroup_inf_centralizer hp hO
+    (N := ⊤) (CFSG.Open.IsSubnormal.refl ⊤)
+  have e : (⊤ : Subgroup Y) ⊓ Subgroup.centralizer ((⊤ : Subgroup Y) : Set Y) =
+      Subgroup.center Y := by
+    rw [top_inf_eq, Subgroup.coe_top, Subgroup.centralizer_univ]
+  rwa [e] at h
+
+end CFSG.LocalAnalysis.GLTheoremB.MovingAround.Inputs272b

@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.U33.Sec4B.SbZ4SB
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.U33.Sec4B.SbZ4SD
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Pointwise
 
 public section
 
@@ -54,10 +56,10 @@ theorem cent_M_Y :
       (fun c hc a ha => hg.normal_Q.2 c (hcl hc) a ha) hkO
     have hqY : ∀ a ∈ ctxYq t tau x₁ x₂ rho, a * q = q * a := fun a ha =>
       hg.Q_comm a (CFSG.OddStandard.SmallF3.HarrisU33.Z4Pre.Y_le_Q ha) q hq
-    rcases (S4B.mem_closure_pair_of_invol hg.t_mul_self hg.tau_mul_self hg.t_comm_tau).mp hc with
+    rcases (mem_closure_pair_of_invol hg.t_mul_self hg.tau_mul_self hg.t_comm_tau).mp hc with
       h | h | h | h
     · rw [h, mul_one]
-      exact mem_sup_left hq
+      exact Subgroup.mem_sup_left hq
     · exfalso
       apply hg.not_cent_t_Y
       intro a ha
@@ -71,7 +73,7 @@ theorem cent_M_Y :
           _ = q * (t * a) := by rw [mul_assoc]
       exact (mul_left_cancel h2).symm
     · rw [h]
-      exact mul_mem (mem_sup_left hq) (mem_sup_right (mem_zpowers tau))
+      exact mul_mem (Subgroup.mem_sup_left hq) (Subgroup.mem_sup_right (mem_zpowers tau))
     · exfalso
       apply hg.not_cent_t_Y
       intro a ha

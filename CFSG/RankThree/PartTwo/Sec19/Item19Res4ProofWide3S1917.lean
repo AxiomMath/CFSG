@@ -11,6 +11,8 @@ import CFSG.RankThree.PartTwo.Sec19.Step1914Tri
 public import CFSG.RankThree.PartTwo.Sec19.Step1915W
 public import CFSG.RankThree.PartTwo.Sec19.Step1917ProofDefs
 public import CFSG.RankThree.PartTwo.Sec19.Step1918ProofEnd
+import CFSG.Mathlib.GroupTheory.IsPerfect
+import CFSG.Mathlib.Algebra.Group.Int.Units
 
 public section
 
@@ -52,8 +54,8 @@ theorem false_of_isTripleA6_of_alt1915W
     exact hz1 hlZ
   ·
     obtain ⟨hs, -⟩ := Step1914TriProof.isSimpleGroup_of_isoLThreePi (by omega) hiso
-    have hbot := Step1914TriProof.center_eq_bot_of_isSimpleGroup_of_isPerfect
-      (X := K ⧸ CFSG.pCore 2 K)
+    have hbot := center_eq_bot_of_isSimpleGroup_of_isPerfect
+      (W := K ⧸ CFSG.pCore 2 K)
     rw [hbot, Subgroup.mem_bot] at hz
     exact hz1 hz
   · exact not_isTripleA6_of_trialityD4 htriple hD4
@@ -81,7 +83,7 @@ theorem gammaOne_le_of_W_wide3
   have hDE : D ≤ E := inf_le_right
   have hgam : ∀ X : Subgroup G, X ≤ E → 9 ≤ Nat.card X →
       Subgroup.normalizer (X : Set G) ≤ M := fun X hXE hX9 =>
-    (normalizer_le_gamma hXE (two_le_pRank_of_elemAbelian (isElemAbelian_of_le hE.1 hXE)
+    (normalizer_le_gamma hXE (two_le_pRank_of_elemAbelian (Sec5.isElemAbelian_of_le hE.1 hXE)
       hX9)).trans hctx.mem_scriptM.2
   have hAM : A ≤ M := fun a ha => hgam D hDE hD9.ge
     ((Subgroup.centralizer_le_normalizer (D : Set G))
@@ -124,7 +126,7 @@ theorem gammaOne_le_of_W_wide3
     have hxO : x ∈ CFSG.Open.pCoreOf 2 M := hctx.charTwoType M hM2 ⟨hPM hx, hxC⟩
     obtain ⟨j, hj⟩ := CFSG.LieType.BorelTits.pCoreOf_isPGroup 2 M ⟨x, hxO⟩
     obtain ⟨k, hk⟩ := hP3 ⟨x, hx⟩
-    exact eq_one_of_pow_two_pow_of_pow_three_pow (by simpa using congrArg Subtype.val hj)
+    exact Quasithin.Vol2.Ch10.SecC.KRS.eq_one_of_two_three (by simpa using congrArg Subtype.val hj)
       (by simpa using congrArg Subtype.val hk)
   have hO2 := two_lt_card_of_mem_upperCentralSeries hP3
     (CFSG.LieType.BorelTits.pCoreOf_isPGroup 2 M)

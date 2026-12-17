@@ -25,7 +25,7 @@ theorem comm_t_mul {w₁ w₂ : G} (hw₁ : w₁ ∈ Sy ⊓ Wt) (hw₂ : w₂ �
   have hRW : R ≤ Sy ⊓ Wt := H.sit.S.W_le_inf_Wt H.sit.hSy H.sit.hWt
   have hab := H.sit.S.elem_inf_Wt H.sit.hSy H.sit.hWt
   have hc : w₁⁻¹ * (t * w₂ * t⁻¹ * w₂⁻¹) = (t * w₂ * t⁻¹ * w₂⁻¹) * w₁⁻¹ :=
-    L34.comm_of_isElemAbelian hab ((Sy ⊓ Wt).inv_mem hw₁) (hRW (H.comm_t_mem_R hw₂))
+    LocalAnalysis.RankThreeTheoremC.parity_comm hab ((Sy ⊓ Wt).inv_mem hw₁) (hRW (H.comm_t_mem_R hw₂))
   calc t * (w₁ * w₂) * t⁻¹ * (w₁ * w₂)⁻¹
       = (t * w₁ * t⁻¹) * (t * w₂ * t⁻¹ * w₂⁻¹) * w₁⁻¹ := by group
     _ = (t * w₁ * t⁻¹) * (w₁⁻¹ * (t * w₂ * t⁻¹ * w₂⁻¹)) := by rw [mul_assoc _ _ (w₁⁻¹), ← hc]
@@ -164,7 +164,7 @@ theorem exists_mul_of_mem {w : G} (hw : w ∈ Sy ⊓ Wt) :
       mem_centralizer_singleton_iff.mpr hcomm⟩
   rw [hS.inf_Wt_inf_centralizer_t H.sit.hSy H.sit.hWt] at hwj
   refine ⟨j, hj, w * j⁻¹, hwj, ?_⟩
-  have hjw' : j * w = w * j := L34.comm_of_isElemAbelian hab hjW hw
+  have hjw' : j * w = w * j := LocalAnalysis.RankThreeTheoremC.parity_comm hab hjW hw
   calc w = (w * j) * j⁻¹ := by group
     _ = (j * w) * j⁻¹ := by rw [hjw']
     _ = j * (w * j⁻¹) := by group
@@ -196,7 +196,7 @@ theorem O_le_centralizer_W : O ≤ centralizer ((Sy ⊓ Wt : Subgroup G) : Set G
   intro w hw
   obtain ⟨j, hj, r, hr, rfl⟩ := H.exists_mul_of_mem hw
   have hjo : o * j = j * o := mem_centralizer_iff.mp (h4 hj) o ho
-  have hro : r * o = o * r := (hS.O_comm ho (mem_sup_left hr)).symm
+  have hro : r * o = o * r := (hS.O_comm ho (Subgroup.mem_sup_left hr)).symm
   calc j * r * o = j * (r * o) := by rw [mul_assoc]
     _ = j * (o * r) := by rw [hro]
     _ = (j * o) * r := by rw [mul_assoc]
@@ -248,14 +248,14 @@ theorem normalizer_A_R_le_normalizer_E :
   refine Subgroup.mem_normalizer_fintype fun e he => ?_
   have he' : e ∈ R ⊔ zpowers t := he
   rcases (H.sit.S.mem_E_iff).mp he' with heR | ⟨r, hr, rfl⟩
-  · exact mem_sup_left ((mem_normalizer_iff.mp haR e).mp heR)
+  · exact Subgroup.mem_sup_left ((mem_normalizer_iff.mp haR e).mp heR)
   · have : a * (r * t) * a⁻¹ = (a * r * a⁻¹) * t := by
       calc a * (r * t) * a⁻¹ = a * r * a⁻¹ * (a * t * a⁻¹) := by group
         _ = (a * r * a⁻¹) * t := by rw [hat]; group
     show a * (r * t) * a⁻¹ ∈ R ⊔ zpowers t
     rw [this]
-    exact mul_mem (mem_sup_left ((mem_normalizer_iff.mp haR r).mp hr))
-      (mem_sup_right (mem_zpowers t))
+    exact mul_mem (Subgroup.mem_sup_left ((mem_normalizer_iff.mp haR r).mp hr))
+      (Subgroup.mem_sup_right (mem_zpowers t))
 
 theorem normalizer_A_R_le_normalizer_W :
     A ⊓ normalizer (R : Set G) ≤ normalizer ((Sy ⊓ Wt : Subgroup G) : Set G) :=
@@ -278,7 +278,7 @@ theorem mem_inf_X_of_two_power {x : G} (hx : x ∈ X) (h2 : ∃ k : ℕ, orderOf
     refine sup_le (fun w hw => ?_) (zpowers_le.mpr ?_)
     · exact mem_centralizer_singleton_iff.mpr
         (mem_centralizer_iff.mp (H.O_le_centralizer_W ho) w hw)
-    · exact mem_centralizer_singleton_iff.mpr (hS.O_comm ho (mem_sup_right (mem_zpowers t))).symm
+    · exact mem_centralizer_singleton_iff.mpr (hS.O_comm ho (Subgroup.mem_sup_right (mem_zpowers t))).symm
   have hcomm : p * o = o * p := mem_centralizer_singleton_iff.mp (hle hpE)
   have hv : ∃ n : ℕ, orderOf p = 2 ^ n := by
     obtain ⟨n, hn⟩ := IsPGroup.iff_orderOf.mp hSy.isPGroup ⟨p, (mem_inf.mp hp).1⟩
@@ -305,7 +305,7 @@ theorem eq_W_of_elem {D : Subgroup G} (hDC : D ≤ centralizer (R : Set G))
         rw [← mem_centralizer_iff.mp (hDC hd) e heR, mul_inv_cancel_right]
       show d * e * d⁻¹ ∈ R ⊔ zpowers t
       rw [this]
-      exact mem_sup_left heR
+      exact Subgroup.mem_sup_left heR
     · have hc : ⁅d, t⁆ ∈ R := hDcomm ▸ commutator_mem_commutator hd (mem_zpowers t)
       have h1 : d * (r * t) * d⁻¹ = r * ⁅d, t⁆ * t := by
         have hrd : d * r * d⁻¹ = r := by
@@ -314,7 +314,7 @@ theorem eq_W_of_elem {D : Subgroup G} (hDC : D ≤ centralizer (R : Set G))
           _ = r * ⁅d, t⁆ * t := by rw [hrd, commutatorElement_def]
       show d * (r * t) * d⁻¹ ∈ R ⊔ zpowers t
       rw [h1]
-      exact mul_mem (mul_mem (mem_sup_left hr) (mem_sup_left hc)) (mem_sup_right (mem_zpowers t))
+      exact mul_mem (mul_mem (Subgroup.mem_sup_left hr) (Subgroup.mem_sup_left hc)) (Subgroup.mem_sup_right (mem_zpowers t))
   have hDX : D ≤ X := fun d hd =>
     hS.normalizer_inf_centralizer_le (mem_inf.mpr ⟨hDN hd, hDC hd⟩)
   have hDT : D ≤ (Sy ⊓ Wt) ⊔ zpowers t := by
@@ -366,8 +366,8 @@ theorem eq_W_of_elem {D : Subgroup G} (hDC : D ≤ centralizer (R : Set G))
       obtain ⟨huD, huW⟩ := mem_inf.mp hu
       rw [← hDt]
       refine mem_inf.mpr ⟨huD, mem_centralizer_singleton_iff.mpr ?_⟩
-      have h1 : u * d₀ = d₀ * u := L34.comm_of_isElemAbelian hDe huD hd₀
-      have h2 : u * w₀ = w₀ * u := L34.comm_of_isElemAbelian (hS.elem_inf_Wt hSy hWt) huW hw₀
+      have h1 : u * d₀ = d₀ * u := LocalAnalysis.RankThreeTheoremC.parity_comm hDe huD hd₀
+      have h2 : u * w₀ = w₀ * u := LocalAnalysis.RankThreeTheoremC.parity_comm (hS.elem_inf_Wt hSy hWt) huW hw₀
       rw [hd₀eq] at h1
       have h3 : w₀ * (u * t) = w₀ * (t * u) := by
         calc w₀ * (u * t) = (w₀ * u) * t := by rw [mul_assoc]

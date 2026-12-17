@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.GLTheoremA.CatC.KD264LieRowY1KerA4UKern
 public import CFSG.RankThree.PartOne.KF.UnitaryDiag
 public import CFSG.LocalAnalysis.GLTheoremA.CatC.KD264LieRowY1KerA4Lift
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -191,7 +192,7 @@ theorem lift_of_elemAbelian_U [Finite K] (h : UnitaryFieldData p f K)
     apply Subgroup.eq_of_le_of_card_ge
     · rintro _ ⟨x, hx, rfl⟩
       exact hPmem x hx
-    · rw [card_map_eq_of_injOn (piU K p f) P hinj, hcardP, hc]
+    · rw [card_map_injOn (piU K p f) P hinj, hcardP, hc]
   exact ⟨P, hmapE, hcomm, hpow, hcardP⟩
 
 theorem kerConcl_PSU4 [Finite K] (h : UnitaryFieldData p f K) (hdiv : 3 ∣ p ^ f + 1)

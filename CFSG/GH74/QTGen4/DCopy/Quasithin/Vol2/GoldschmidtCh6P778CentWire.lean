@@ -40,12 +40,12 @@ theorem lem614OrthFour_ofC_F4 (h331 : Stmt3_3_1_F4) (h432 : Stmt4_3_2_F4) (h512 
   set Z := quasithinOmegaOneCenter T with hZdef
   have hH₀Z := h.le_centralizer_of_isHStar_ch6_F4 h5172 hJN hH₀
 
-  have hZT : Z ≤ T ⊓ Subgroup.centralizer (T : Set G) := quasithinOmegaOneCenter_le_inf T
+  have hZT : Z ≤ T ⊓ Subgroup.centralizer (T : Set G) := SzF53B2.B2Base.zb_le_S T
   have hZ2 : IsPGroup 2 Z := h.sylow.1.to_le (hZT.trans inf_le_left)
   have hZZ : Z ≤ Subgroup.centralizer (Z : Set G) :=
     fun z hz => Subgroup.centralizer_le (hZT.trans inf_le_left) (hZT hz).2
   have hZ1 : Z ≠ ⊥ := fun h0 =>
-    inf_omegaOneCenter_ne_bot h.sylow.1 h.isElemAbelian h.le_T h.T_le_normalizer h.ne_bot
+    Vol2.Ch11.SecS.inf_omegaOneCenter_ne_bot' h.sylow.1 h.isElemAbelian h.le_T h.T_le_normalizer h.ne_bot
       (by rw [← hZdef, h0, inf_bot_eq])
   have hCZ : pCoreOf 2 (Subgroup.centralizer (Z : Set G)) ≠ ⊥ := fun h0 => hZ1 (le_bot_iff.mp
     (h0 ▸ CFSG.LieType.BorelTits.le_pCoreOf_of_le_normalizer 2 hZZ
@@ -80,7 +80,7 @@ theorem lem614OrthFour_ofC_F4 (h331 : Stmt3_3_1_F4) (h432 : Stmt4_3_2_F4) (h512 
   have hXK₁ : X ≤ Subgroup.normalizer (K₁ : Set G) := by
     refine (Subgroup.closure_le _).mpr fun x hx => ?_
     exact mem_normalizer_of_prop121_ch6 hP121 h.simple h.nonabelian hq
-      (pCoreOf_ne_bot_of_isTwoLocal hM₁.1) hK₁ (hXM₁ (Subgroup.subset_closure hx))
+      (NQCore.pCoreOf_ne_bot_of_isTwoLocal hM₁.1) hK₁ (hXM₁ (Subgroup.subset_closure hx))
       (hx.2 ▸ pow_orderOf_eq_one x)
 
   have hnot := h.not_le_normalizer_inf_ch6C_F4 h432 hH11 horth hr hM₁ hXT

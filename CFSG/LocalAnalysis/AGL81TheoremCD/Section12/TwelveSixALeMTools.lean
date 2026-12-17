@@ -9,6 +9,7 @@ import CFSG.LocalAnalysis.RankThreeTheoremC.GL83P3A6Case2Sylow
 import CFSG.CGT.Timmesfeld75.Sec4TwoBender
 import CFSG.GH74.QTGen4.U42.VertexGen4B
 import CFSG.LocalAnalysis.AGLEmbeddingD2.CyclicSylowGL
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -74,48 +75,6 @@ theorem exists_mul_mem_normalizer_of_not_three_dvd {O W : Subgroup G} {s : G}
     rw [Subgroup.card_map_of_injective (MulAut.conj o).injective,
       Subgroup.card_map_of_injective (MulAut.conj s).injective]
   exact Subgroup.eq_of_le_of_card_ge hconj (by rw [hcard])
-
-omit [Finite G] in
-private lemma eq_one_or_eq_or_eq_inv_of_mem_of_card_three {W : Subgroup G}
-    (hW : Nat.card W = 3) {w : G} (hwW : w ∈ W) (hw1 : w ≠ 1) {x : G} (hxW : x ∈ W) :
-    x = 1 ∨ x = w ∨ x = w⁻¹ := by
-  have : Finite W := Nat.finite_of_card_ne_zero (by rw [hW]; norm_num)
-  have hordw : orderOf w = 3 := by
-    have hdvd := Subgroup.orderOf_dvd_natCard W hwW
-    rw [hW] at hdvd
-    rcases (Nat.dvd_prime Nat.prime_three).mp hdvd with h | h
-    · exact absurd (orderOf_eq_one_iff.mp h) hw1
-    · exact h
-  have hwinv : w⁻¹ ≠ w := by
-    intro h
-    have h2 : w ^ 2 = 1 := by
-      rw [pow_two]
-      calc w * w = w⁻¹ * w := by rw [h]
-        _ = 1 := inv_mul_cancel w
-    have hdvd : orderOf w ∣ 2 := orderOf_dvd_iff_pow_eq_one.mpr h2
-    rw [hordw] at hdvd
-    norm_num at hdvd
-  have hset : ({1, w, w⁻¹} : Set G) = (W : Set G) := by
-    refine Set.eq_of_subset_of_ncard_le ?_ ?_ (Set.toFinite (W : Set G))
-    · intro y hy
-      simp only [Set.mem_insert_iff, Set.mem_singleton_iff] at hy
-      rcases hy with rfl | rfl | rfl
-      · exact W.one_mem
-      · exact hwW
-      · exact W.inv_mem hwW
-    · have h1 : (W : Set G).ncard = 3 := by
-        rw [← Nat.card_coe_set_eq]
-        exact hW
-      have h2 : ({1, w, w⁻¹} : Set G).ncard = 3 := by
-        rw [Set.ncard_eq_three]
-        refine ⟨1, w, w⁻¹, hw1.symm, ?_, hwinv.symm, rfl⟩
-        intro h
-        exact hw1 (by simpa using (congrArg Inv.inv h).symm)
-      omega
-  have hx : x ∈ ({1, w, w⁻¹} : Set G) := by
-    rw [hset]
-    exact hxW
-  simpa only [Set.mem_insert_iff, Set.mem_singleton_iff] using hx
 
 omit [Finite G] in
 private lemma mem_centralizer_of_maps_gen {W : Subgroup G} (hW : Nat.card W = 3)
@@ -232,7 +191,7 @@ theorem le_sup_relPPrimeCore_of_starImg_le (hp : p.Prime) {H A B : Subgroup G} (
         · rw [Subgroup.subgroupOf_map_subtype]
           exact inf_le_left.trans le_sup_left
         · have hker : π.ker = O := QuotientGroup.ker_mk' O
-          rw [hker, ← nineTenGen_relPPrimeCore_eq_map hp H]
+          rw [hker, ← RankThreeUC.AGL81C.relPPrimeCore_eq_map_self hp H]
           exact le_sup_right
 
 theorem lt_finrank_of_dvd_card_linearEquiv {K : Type*} [Field K] [Finite K] {S : Type*}

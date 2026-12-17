@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.OddStandard.SmallF3.U33.Ctx
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.U33.CtxCommute
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.U33.WreathB
 public import CFSG.LocalAnalysis.ComponentClassification.UFrontierCoreBranches
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
 
 public section
 
@@ -55,7 +56,7 @@ theorem exists_elemAbelian_eight_of_ctx0 {t : G} {L S : Subgroup G} {x₁ x₂ l
       rw [htP, orderOf_one] at this
       exact absurd this (by norm_num)
   refine ⟨zpowers t ⊔ fourGrp x₁ x₂, ⟨?_, ?_⟩, ?_⟩
-  · exact isMulCommutative_sup_of_commute hcomm inferInstance hfel.1
+  · exact isMulCommutative_sup_of_elementwise_commute hcomm inferInstance hfel.1
   · intro x hx
     obtain ⟨a, ha, b, hb, rfl⟩ := (mem_sup_iff_of_commute hcomm).1 hx
     have ha2 : a ^ 2 = 1 := by

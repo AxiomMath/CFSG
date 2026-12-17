@@ -14,10 +14,10 @@ variable {S : Type*} [Group S]
 
 theorem factorization_five_three_pow_mul_forty (a : ℕ) : (3 ^ a * 40).factorization 5 = 1 := by
   have h40 : (40 : ℕ) = 2 ^ 3 * 5 := by norm_num
-  rw [Nat.factorization_mul (by positivity) (by norm_num), Finsupp.add_apply,
+  rw [Nat.factorization_mul (by positivity) (by norm_num), add_apply,
     Nat.Prime.factorization_pow (by norm_num)]
   have : (40 : ℕ).factorization 5 = 1 := by
-    rw [h40, Nat.factorization_mul (by norm_num) (by norm_num), Finsupp.add_apply,
+    rw [h40, Nat.factorization_mul (by norm_num) (by norm_num), add_apply,
       Nat.Prime.factorization_pow Nat.prime_two]
     simp [Nat.Prime.factorization_self (by norm_num : Nat.Prime 5)]
   rw [this]
@@ -150,7 +150,7 @@ theorem gLAPPrimeCoreOf_eq_bot_of_card_forty [Finite S] {C : Subgroup S} {a : �
     have hPcard : Nat.card P = 3 ^ a := by
       rw [hP, Subgroup.card_map_of_injective C.subtype_injective, Sylow.card_eq_multiplicity, hC,
         Nat.factorization_mul (pow_ne_zero _ (by norm_num)) hr0,
-        Nat.Prime.factorization_pow Nat.prime_three, Finsupp.add_apply, Finsupp.single_eq_same,
+        Nat.Prime.factorization_pow Nat.prime_three, add_apply, Finsupp.single_eq_same,
         Nat.factorization_eq_zero_of_not_dvd (by norm_num), add_zero]
     have hcls : conjClass P w ⊆ (L : Set S) := by
       rintro _ ⟨g, hg, rfl⟩

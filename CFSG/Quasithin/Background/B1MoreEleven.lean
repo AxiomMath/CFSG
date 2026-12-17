@@ -3,6 +3,7 @@ module
 public import CFSG.Quasithin.Background.B1MoreElevenF
 public import CFSG.Quasithin.Background.B1MoreElevenD
 public import CFSG.Quasithin.Background.B1MoreElevenE
+import CFSG.Shared.Open.Defs
 
 public section
 
@@ -40,7 +41,7 @@ theorem B1_11 {V : Type*} [CommGroup V] [Finite V] (hV : ∀ v : V, v ^ 2 = 1)
       H ⊓ centSec I (I ⊓ fixV L) ≤ Subgroup.centralizer (L : Set (MulAut V)) ∧
       ∀ J : Subgroup V, (∀ x ∈ L, ∀ w ∈ J, x w ∈ J) → I ⊓ fixV L ≤ J → J ≤ I →
         J = I ⊓ fixV L ∨ J = I := by
-  have hLo : CFSG.Open.IsQuasisimple ↥L := isQuasisimple_to_open hL
+  have hLo : CFSG.Open.IsQuasisimple ↥L := LocalAnalysis.GLTheoremA.T263.DX.open_of_native hL
   have hLperf : Group.IsPerfect ↥L := ⟨hLo.1⟩
   have hLnt : Nontrivial ↥L := CFSG.ComponentClassification.Quasisimple.nontrivial hLo
   have hAel : IsElemAbelian2 A := hA.2.2.1
@@ -51,7 +52,7 @@ theorem B1_11 {V : Type*} [CommGroup V] [Finite V] (hV : ∀ v : V, v ^ 2 = 1)
   have hH₀G : H₀ ≤ G := sup_le hLG hA.1
   have hH₀n : ∀ x ∈ H₀, ∀ l ∈ L, x * l * x⁻¹ ∈ L := by
     intro x hx l hl
-    obtain ⟨l', hl', a, ha, rfl⟩ := (B19Aux.mem_sup_iff_of_le_normalizer hAnL).1 hx
+    obtain ⟨l', hl', a, ha, rfl⟩ := (SignalizerFunctorTheorem.McBride.Near.mem_sup_iff_mul_of_le_normalizer' hAnL).1 hx
     have e : l' * a * l * (l' * a)⁻¹ = l' * (a * l * a⁻¹) * l'⁻¹ := by group
     rw [e]
     exact L.mul_mem (L.mul_mem hl' (hAn a ha l hl)) (L.inv_mem hl')
@@ -115,7 +116,7 @@ theorem B1_11 {V : Type*} [CommGroup V] [Finite V] (hV : ∀ v : V, v ^ 2 = 1)
   have hHG : H ≤ G := (preimageAut_le _ _ _).trans hH₀G
   obtain ⟨hLinvIb, -, -, -⟩ := (mem_irrPlus_top_iff).1 hIb
   have hHb₁stab : Hb₁ ≤ stabSub Ib :=
-    sup_le (B1.le_stabSub_of_invariant hLinvIb) (B1.le_stabSub_of_invariant hBbfix)
+    sup_le (le_stabSub_of_forall hLinvIb) (le_stabSub_of_forall hBbfix)
   have hHstab : H ≤ stabSub I := by
     intro h hh
     obtain ⟨hhH₀, hhU, hhm⟩ := mem_preimageAut.1 hh
@@ -141,7 +142,7 @@ theorem B1_11 {V : Type*} [CommGroup V] [Finite V] (hV : ∀ v : V, v ^ 2 = 1)
     rwa [hC] at this
   obtain ⟨hLinvI, hcommI, hltI, hirr⟩ := (mem_irrPlus_top_iff).1 hIrr
   have hLstabC : L ≤ stabSub (I ⊓ fixV L) :=
-    B1.le_stabSub_of_invariant (isInv_inf hLinvI (isInv_fixV L))
+    le_stabSub_of_forall (isInv_inf hLinvI (isInv_fixV L))
   have hcent : H ⊓ centSec I (I ⊓ fixV L) ≤ Subgroup.centralizer (L : Set (MulAut V)) := by
     set N := H ⊓ centSec I (I ⊓ fixV L) with hN
     have hNH : N ≤ H := inf_le_left
@@ -158,7 +159,7 @@ theorem B1_11 {V : Type*} [CommGroup V] [Finite V] (hV : ∀ v : V, v ^ 2 = 1)
     have hLNn : ∀ l ∈ L, ∀ n ∈ N, l * n * l⁻¹ ∈ N := by
       intro l hl n hn
       exact ⟨H.mul_mem (H.mul_mem (hHL hl) (hNH hn)) (H.inv_mem (hHL hl)),
-        conj_mem_centSec (hHstab (hHL hl)) (hLstabC hl) hn.2⟩
+        StabLat.conj_mem_centSec (hHstab (hHL hl)) (hLstabC hl) hn.2⟩
     have hcomm := commute_of_normal_not_le hLo hNLn hLNn hnle
     exact fun n hn => Subgroup.mem_centralizer_iff.2 fun l hl => (hcomm n hn l hl).symm
   exact ⟨H, I, hHL, hHG, hIrr, hHstab, hFFfinal, hcent, hirr⟩

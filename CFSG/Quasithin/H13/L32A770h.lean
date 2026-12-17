@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.H13.L32A770g
 public import CFSG.Quasithin.H13.L32A770f
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 

@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LargeExtraspecial.DWCaseIIBBound
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -27,7 +28,7 @@ theorem sub_eq_polar_smul {t : S.O} {c w v : S.Qt}
   rw [htv, polar_add_left, polar_smul_left, hcw, smul_eq_mul, mul_one] at h1
   rw [polar_sub_right, ← h1]
   ring_nf
-  rcases zmod2_dichotomy μ with rfl | rfl <;> decide
+  rcases zmod2_cases μ with rfl | rfl <;> decide
 
 namespace MaxEA
 

@@ -29,21 +29,21 @@ theorem f1_dihedral_of_check {n : ℕ} {P : Subgroup (Equiv.Perm (Fin n))} {pg :
     have := sq_eq_one_of_invoOK Rτ hτ2
     rwa [pow_two] at this
   have hτinv : (tp n τT)⁻¹ = tp n τT := inv_eq_of_mul_eq_one_right hτ2'
-  have ha8 : tp n ρT ^ 8 = 1 := (tblEq_iff_eq (Rep.powT hn Rρ 8) (Rep.idT hn)).1 h8
+  have ha8 : tp n ρT ^ 8 = 1 := (KS.Tbl.tblEq_iff_eq (Rep.powT hn Rρ 8) (Rep.idT hn)).1 h8
   have ha4 : tp n ρT ^ 4 ≠ 1 := fun hh => by
-    have := (tblEq_iff_eq (Rep.powT hn Rρ 4) (Rep.idT hn)).2 hh
+    have := (KS.Tbl.tblEq_iff_eq (Rep.powT hn Rρ 4) (Rep.idT hn)).2 hh
     rw [this] at h4
     exact Bool.noConfusion h4
   have hba : tp n τT * tp n ρT * (tp n τT)⁻¹ = (tp n ρT)⁻¹ := by
     rw [hτinv]
-    exact (tblEq_iff_eq (Rep.compT (Rep.compT Rτ Rρ) Rτ) Rρi).1 hτρ
+    exact (KS.Tbl.tblEq_iff_eq (Rep.compT (Rep.compT Rτ Rρ) Rτ) Rρi).1 hτρ
   have hb : ∀ i : ℕ, tp n τT ≠ tp n ρT ^ i := by
     intro i hi
     have hmod : tp n ρT ^ i = tp n ρT ^ (i % 8) := by
       conv_lhs => rw [← Nat.mod_add_div i 8, pow_add, pow_mul, ha8, one_pow, mul_one]
     have h1 := hnot (i % 8) (Nat.mod_lt _ (by norm_num))
     have h2 : tblEq n τT (powT n (i % 8) ρT) = true :=
-      (tblEq_iff_eq Rτ (Rep.powT hn Rρ (i % 8))).2 (hi.trans hmod)
+      (KS.Tbl.tblEq_iff_eq Rτ (Rep.powT hn Rρ (i % 8))).2 (hi.trans hmod)
     rw [h2] at h1
     exact Bool.noConfusion h1
   exact ⟨tp n ρT, tp n τT, (hD.sift _ _ Rρ).1 hsρ, (hD.sift _ _ Rτ).1 hsτ,

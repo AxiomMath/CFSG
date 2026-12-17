@@ -1,20 +1,13 @@
 module
 
 public import CFSG.LocalAnalysis.ShultStronglyClosedTI.SuzukiCoverTorus
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
 
 public section
 
 namespace CFSG.ProperTwoGeneratedCore.BenderFacts
 
 open CFSG.ShultStronglyClosedTI CFSG.BenderSuzuki.MatrixGroups CFSG.BenderSuzuki.PFAppendixIII
-
-theorem card_sq_eq_congr {A B : Type*} [Group A] [Group B] (θ : A ≃* B) (z : A) :
-    Nat.card {x : A // x ^ 2 = z} = Nat.card {y : B // y ^ 2 = θ z} :=
-  Nat.card_congr
-    { toFun := fun x => ⟨θ x, by rw [← map_pow, x.2]⟩
-      invFun := fun y => ⟨θ.symm y, by rw [← map_pow, y.2, MulEquiv.symm_apply_apply]⟩
-      left_inv := fun x => Subtype.ext (θ.symm_apply_apply x)
-      right_inv := fun y => Subtype.ext (θ.apply_symm_apply y) }
 
 theorem nonempty_sylow_mulEquiv_of_mulEquiv {p : ℕ} [Fact p.Prime] {J G : Type*} [Group J]
     [Group G] [Finite J] (e : J ≃* G) (R : Sylow p J) (P : Sylow p G) :

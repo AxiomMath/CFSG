@@ -7,6 +7,11 @@ import CFSG.RankThree.PartTwo.Sec14.Item147
 import CFSG.RankThree.PartTwo.Sec12.Item128Bar
 import CFSG.RankThree.PartTwo.Sec17.Item17ParaS
 import CFSG.Goldschmidt.Steps.G310Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.Algebra.Pointwise.Stabilizer
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -31,32 +36,6 @@ namespace Proof1418Res3
 variable {G : Type} [Group G] [Finite G]
 
 omit [Finite G] in
-theorem mul_pow_mul_inv_mem {M : Subgroup G} {m x : G} (hm : m ∈ M)
-    (hx : x ∈ Subgroup.normalizer (M : Set G)) (n : ℕ) : (m * x) ^ n * (x ^ n)⁻¹ ∈ M := by
-  induction n with
-  | zero => simp
-  | succ n ih =>
-    have hxn : x ^ n ∈ Subgroup.normalizer (M : Set G) := pow_mem hx n
-    have h1 : x ^ n * m * (x ^ n)⁻¹ ∈ M := (Subgroup.mem_normalizer_iff.mp hxn m).mp hm
-    have e : (m * x) ^ (n + 1) * (x ^ (n + 1))⁻¹ =
-        ((m * x) ^ n * (x ^ n)⁻¹) * (x ^ n * m * (x ^ n)⁻¹) := by
-      rw [pow_succ, pow_succ]
-      group
-    rw [e]
-    exact mul_mem ih h1
-
-omit [Finite G] in
-theorem mem_of_pow_mem_of_coprime {M : Subgroup G} {x : G} {a b : ℕ} (ha : x ^ a ∈ M)
-    (hb : x ^ b ∈ M) (hab : Nat.Coprime a b) : x ∈ M := by
-  have hab' : Nat.gcd a b = 1 := hab
-  have h := Nat.gcd_eq_gcd_ab a b
-  rw [hab', Nat.cast_one] at h
-  have e : x = (x ^ a) ^ (Nat.gcdA a b) * (x ^ b) ^ (Nat.gcdB a b) := by
-    rw [← zpow_natCast, ← zpow_natCast, ← zpow_mul, ← zpow_mul, ← zpow_add, ← h, zpow_one]
-  rw [e]
-  exact mul_mem (zpow_mem ha _) (zpow_mem hb _)
-
-omit [Finite G] in
 theorem le_of_le_sup_of_odd {M X S : Subgroup G} (hXM : X ≤ Subgroup.normalizer (M : Set G))
     (hX : ¬ 2 ∣ Nat.card X) (hS : IsPGroup 2 S) (hSMX : S ≤ M ⊔ X) : S ≤ M := by
   intro s hs
@@ -75,7 +54,7 @@ theorem le_of_le_sup_of_odd {M X S : Subgroup G} (hXM : X ≤ Subgroup.normalize
     exact one_mem _
   have hcop : Nat.Coprime (2 ^ k) (Nat.card X) :=
     Nat.Coprime.pow_left k ((Nat.prime_two.coprime_iff_not_dvd).mpr hX)
-  exact mul_mem hm (mem_of_pow_mem_of_coprime h1 h2 hcop)
+  exact mul_mem hm (Quasithin.H13.mem_of_pow_mem_of_coprime_5113 h1 h2 hcop)
 
 theorem fusionIsSylowIn_sup_of_odd {D O S₀ : Subgroup G}
     (hDO : D ≤ Subgroup.normalizer (O : Set G)) (hO : ¬ 2 ∣ Nat.card O)
@@ -109,7 +88,7 @@ theorem map_conj_mem_scriptQPiStar_centralizer {A : Subgroup G} {a x : G} (haA :
     (pPrimeCoreOf_le 3 _).trans (Subgroup.centralizer_le (Set.singleton_subset_iff.mpr haA))
   refine maximal_map_conj (W := xA A) (fun V hV y hy => ?_) hS hx
   refine ⟨⟨rank3II_14_4_5 (isNaturalFamily_lB A) (hXA hy) hV.1.1, ?_⟩, ?_⟩
-  · rw [← Proof1418Res3.map_conj_eq_of_mem_normalizer (Subgroup.le_normalizer (hXa hy))]
+  · rw [← map_conj_eq_of_mem_normalizer' (Subgroup.le_normalizer (hXa hy))]
     exact Subgroup.map_mono hV.1.2
   · intro q hq
     exact hV.2 q (by rwa [Subgroup.card_map_of_injective (MulAut.conj y).injective] at hq)
@@ -139,7 +118,7 @@ theorem exists_conj_le_of_gamma (h422 : Sec4.Item4_22) (h45 : Sec4.Item4_5)
   have hSa : S ≤ Subgroup.centralizer ({a} : Set G) := hS.prop.1.2
   have hS2 : IsPGroup 2 S := isPGroup_of_mem_scriptQPi Nat.prime_two hS.prop
   have hAS : A ≤ Subgroup.normalizer (S : Set G) := hSq.1.2.2
-  have hSK : S ≤ K := le_delta hSq (hSa.trans (centralizer_singleton_le_normalizer_zpowers a))
+  have hSK : S ≤ K := le_delta hSq (hSa.trans (ggCentralizer_le_normalizer_zpowers a))
   have hKH : K ≤ H := delta_le H
   have hKLa : K ≤ Subgroup.normalizer (La : Set G) :=
     hKH.trans (Sec17.Sec15R.normalizer_zpowers_le_normalizer_L hRa h3)
@@ -159,7 +138,7 @@ theorem exists_conj_le_of_gamma (h422 : Sec4.Item4_22) (h45 : Sec4.Item4_5)
     le_pPrimeCoreOf hOHK (hKH.trans (le_normalizer_pPrimeCoreOf 3 H))
       (coprime_card_pPrimeCoreOf 3 H)
   have hXM : X ≤ Subgroup.normalizer ((La ⊔ O : Subgroup G) : Set G) := fun x hx =>
-    Proof1418Res3.mem_normalizer_sup (hKLa (hXK hx)) (hKO (hXK hx))
+    conj_sup_mem (hKLa (hXK hx)) (hKO (hXK hx))
   have hSLO : S ≤ La ⊔ O := by
     refine le_of_le_sup_of_odd hXM hXodd hS2 (hSK.trans ?_)
     rw [hK]
@@ -184,21 +163,21 @@ theorem exists_conj_le_of_gamma (h422 : Sec4.Item4_22) (h45 : Sec4.Item4_5)
   have hDOY : Dd ⊔ O ≤ Y := sup_le inf_le_left le_sup_right
   have hYeq : Y = Dd ⊔ O := le_antisymm hYDO hDOY
   have hAY : A ≤ Subgroup.normalizer (Y : Set G) := fun x hx =>
-    Proof1418Res3.mem_normalizer_sup (hAS hx) (hAO hx)
+    conj_sup_mem (hAS hx) (hAO hx)
   have hAD : A ≤ Subgroup.normalizer (Dd : Set G) := fun x hx =>
-    Proof1418Res3.mem_normalizer_inf (hAY hx) (hALa hx)
+    LocalAnalysis.EvenBN.TrialityD4.mem_normalizer_inf_D4 (hAY hx) (hALa hx)
   have hO3 : ¬ 3 ∣ Nat.card O := (Nat.Prime.coprime_iff_not_dvd Nat.prime_three).mp
     (coprime_card_pPrimeCoreOf 3 K)
   have hY3 : ¬ 3 ∣ Nat.card Y := by
     intro h
     have hdvd := h.trans (card_sup_dvd_card_mul hSO)
     rcases (Nat.Prime.dvd_mul Nat.prime_three).mp hdvd with h1 | h1
-    · exact Proof1418Res3.not_three_dvd_of_two hS2 h1
+    · exact not_three_dvd_of_isPGroup_two hS2 h1
     · exact hO3 h1
   have hD3 : ¬ 3 ∣ Nat.card Dd := fun h => hY3 (h.trans (Subgroup.card_dvd_of_le inf_le_left))
   obtain ⟨S₀, hS₀, -, hAS₀⟩ := CFSG.Goldschmidt.G310.exists_invariant_sylow_containing
     Nat.prime_three Nat.prime_two hA3 hD3 hAD (inf_le_right : S ⊓ Dd ≤ Dd)
-    (hS2.to_le inf_le_left) (fun x hx => Proof1418Res3.mem_normalizer_inf (hAS hx) (hAD hx))
+    (hS2.to_le inf_le_left) (fun x hx => LocalAnalysis.EvenBN.TrialityD4.mem_normalizer_inf_D4 (hAS hx) (hAD hx))
   have hDO : Dd ≤ Subgroup.normalizer (O : Set G) := inf_le_left.trans (hYK.trans hKO)
   have hS₀Y : CFSG.Open.fusionIsSylowIn 2 S₀ Y := by
     rw [hYeq]
@@ -231,7 +210,7 @@ theorem exists_conj_le_of_gamma (h422 : Sec4.Item4_22) (h45 : Sec4.Item4_5)
     refine le_pPrimeCoreOf_centralizer (hbot G A a La h') ?_ inf_le_right
     refine Proof1413Res7.mem_scriptQ_of_point h142 h' (inf_le_left.trans (hYK.trans hKH))
       (fun h => hY3 (h.trans (Subgroup.card_dvd_of_le inf_le_left))) ?_
-    exact fun x hx => Proof1418Res3.mem_normalizer_inf (hAY hx) (Subgroup.le_normalizer (hAC hx))
+    exact fun x hx => LocalAnalysis.EvenBN.TrialityD4.mem_normalizer_inf_D4 (hAY hx) (Subgroup.le_normalizer (hAC hx))
   refine ⟨y, hCYA hy, ?_⟩
   rw [← hyS]
   exact hS₀.1.trans inf_le_right

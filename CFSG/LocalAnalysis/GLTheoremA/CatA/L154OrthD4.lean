@@ -4,6 +4,8 @@ public import CFSG.LocalAnalysis.GLTheoremA.CatA.L154Orth2
 public import CFSG.RankThree.PartOne.S11d.OrthDicksonOmega
 public import CFSG.RankThree.Classical.SteinbergBJOrthogonalDerivedCentralizer
 public import CFSG.LocalAnalysis.StandardType.GGRecipeFieldOmegaModel
+import CFSG.Mathlib.GroupTheory.IsPerfect
+import CFSG.Mathlib.RingTheory.Ideal.Lattice
 
 public section
 
@@ -46,14 +48,11 @@ theorem orthTwist_toLinEquiv (σ : K ≃+* K) (A : GL ι K) :
     ((CFSG.ClassicalGroups.Orthogonal.toLinEquiv ι K).symm (CFSG.ClassicalGroups.Orthogonal.toLinEquiv ι K A))) = _
   rw [MulEquiv.symm_apply_apply]
 
-theorem orth_coe_glFieldAut (σ : K ≃+* K) (A : GL ι K) :
-    ((glFieldAut ι K σ A : GL ι K) : Matrix ι ι K) = (A : Matrix ι ι K).map σ := rfl
-
 theorem orthTwist_apply (σ : K ≃+* K) (X : (ι → K) ≃ₗ[K] (ι → K)) (v : ι → K) :
     orthTwist σ X v = orthCoordFieldMap σ (X ((orthCoordFieldMap σ).symm v)) := by
   obtain ⟨A, rfl⟩ := (CFSG.ClassicalGroups.Orthogonal.toLinEquiv ι K).surjective X
   rw [orthTwist_toLinEquiv, CFSG.ClassicalGroups.Orthogonal.toLinEquiv_apply,
-    CFSG.ClassicalGroups.Orthogonal.toLinEquiv_apply, orth_coe_glFieldAut]
+    CFSG.ClassicalGroups.Orthogonal.toLinEquiv_apply, AGLEmbedding.ParabAutIrr.glFieldAut_val]
   funext i
   rw [orthCoordFieldMap_apply, Matrix.mulVec, Matrix.mulVec, dotProduct, dotProduct, map_sum]
   refine Finset.sum_congr rfl fun j _ => ?_
@@ -134,11 +133,6 @@ theorem orthTwist_mem_orthogonalGroup (σ : K ≃+* K) {X : (Fin n ⊕ Fin n →
   intro v
   rw [orthTwist_apply, quadPlus_orthCoordFieldMap, hX, quadPlus_orthCoordFieldMap_symm,
     RingEquiv.apply_symm_apply]
-
-theorem orth_quadPlus_single (j : Fin n ⊕ Fin n) : quadPlus n K (Pi.single j 1) = 0 := by
-  rw [quadPlus_apply]
-  refine Finset.sum_eq_zero fun i _ => ?_
-  rcases j with j | j <;> simp [Pi.single_apply]
 
 theorem orth_polar_quadPlus_single (i : Fin n) :
     polar (quadPlus n K) (Pi.single (Sum.inl i) 1) (Pi.single (Sum.inr i) 1) = 1 := by
@@ -666,7 +660,7 @@ theorem orth_fieldOn_of_decomp {Ω : Type} [Group Ω] [Finite Ω] {p : ℕ} (hp 
           ∀ ω : ↥J₀, φ (Θ₁ ω) = Θ₁ ⟨L * ω * L⁻¹, hL ω ω.2⟩) ∧
         ∃ u ∈ I, ∃ f ∈ F, ∀ ω : ↥J₀, (u * f) (Θ₁ ω) = Θ₁ (Γ ω)) :
     FieldOn p y J := by
-  have hperfJ : commutator ↥J = ⊤ := orth_commutator_eq_top_of_glaPComponent hJ
+  have hperfJ : commutator ↥J = ⊤ := S9.basic_commutator_top hJ
   have hperf0 : commutator ↥J₀ = ⊤ := orth_commutator_eq_top_of_surjective hperfJ ρ hρs
   have hperfQ : commutator (PQuot p J) = ⊤ := (isQuasisimple_pQuot_of_glaPComponent hp hJ).1
   refine ⟨hy, hperfQ, lab, hlab, Canonical.largeEvenRawDatum_mono ?_ hraw⟩
@@ -676,7 +670,7 @@ theorem orth_fieldOn_of_decomp {Ω : Type} [Group Ω] [Finite Ω] {p : ℕ} (hp 
   have hΘker : Θ.ker ≤ Subgroup.center ↥J := by
     intro l hl
     have h1 : ρ l ∈ Subgroup.center ↥J₀ := hΘk hl
-    refine Y10GInnLin.mem_center_of_commutator_mem_center hperfJ fun j => hρk ?_
+    refine ggrk_mem_center_of_commutator_mem_center hperfJ fun j => hρk ?_
     rw [MonoidHom.mem_ker, map_commutatorElement]
     exact commutatorElement_eq_one_iff_mul_comm.2 (Subgroup.mem_center_iff.1 h1 (ρ j)).symm
   obtain ⟨e, he⟩ := l154_exists_pSimple_equiv hp hJ hs Θ hΘsurj hΘker
@@ -717,7 +711,7 @@ theorem orth_fieldOn_of_decomp {Ω : Type} [Group Ω] [Finite Ω] {p : ℕ} (hp 
       (fun g => ⟨_, hdisp g, rfl⟩) ω
     simpa [MulAut.conj_apply] using key
   have hpow : (u * f) ^ p = 1 := by
-    rw [← hα, ← map_pow, l154_indAut_pow_eq_one hy hyp, map_one]
+    rw [← hα, ← map_pow, FP.indAut_pow_eq_one hy hyp, map_one]
   obtain ⟨f', hf', u', hu', hord, heq⟩ := hCB hs hna u hu f (Subgroup.subset_closure hf) hnot hpow
   exact ⟨hs, hna, e, Or.inl htri, f', hf', u', hu', hord,
     (MI.induces_indRel_iff hy e).2 (by rw [← heq, hα])⟩
@@ -877,7 +871,7 @@ theorem orthD4Fact_holds : OrthD4Fact := by
   obtain ⟨u, hu, f', hf', huf⟩ := orth_d4_decomp hx (by norm_num) ψ g hg hσ hσ3 hstab hΓ3 Γ hΓv
   refine ⟨K, inferInstance, inferInstance, hK, hsimp, hna,
     RecipeFieldOmega.ggRawFieldConj_omegaPlus (K := K) (m := 4) (by norm_num) Nat.prime_three (by norm_num),
-    Θ₁, hΘs, orth_ker_mk'_comp_le_center e _ (orth_statedScalars_subgroupOf_le_center _), ?_, u, hu, f', hf',
+    Θ₁, hΘs, orth_ker_mk'_comp_le_center e _ (StatedAPI.statedScalars_subgroupOf_le_center _), ?_, u, hu, f', hf',
     huf⟩
   intro φ hφ
   obtain ⟨r, rfl⟩ := hφ

@@ -293,7 +293,7 @@ theorem burnsideF48t_u52e_chart {E : Type} [Group E] {Gp M₁ M₂ : Subgroup E}
   have := hyp.normal
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   have := burnsideF48t_u52e_normal
-  have hP := burnsideF48_parabolics_of_compat ChF.nativeChartCompatibility hyp
+  have hP := burnsideF4j_parabolics ChF.nativeChartCompatibility hyp
   obtain ⟨ε₀⟩ := burnsideF48t_u52_equiv_X' hyp.model
   obtain ⟨ε, hεB, hε⟩ := burnsideF48t_identify ε₀ burnsideF48t_u52_sylow burnsideF48t_u52_B_eq
     burnsideF48t_u52_P1_ne_P2 burnsideF48t_u52_P1_max burnsideF48t_u52_P2_max hP

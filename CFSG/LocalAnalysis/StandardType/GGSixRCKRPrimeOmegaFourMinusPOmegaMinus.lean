@@ -145,9 +145,10 @@ theorem rckF_POmegaMinus_not_omegaFourMinus
     simpa only [W, Matrix.mulVecLin_apply] using
       (LinearMap.IsIdempotentElem.mem_range_iff (p := Matrix.mulVecLin ε) hidem (x := x))
   have hdimW : Module.finrank F W = 4 := by
-    simpa only [W, Matrix.rank] using hm4.1
+    rw [show W = LinearMap.range (Matrix.mulVecLin ε) from rfl, Matrix.finrank_range_mulVecLin]
+    exact hm4.1
   have hGdet : IsUnit (LinearMap.toMatrix₂' F (QuadraticMap.polarBilin Q)).det :=
-    CFSG.StandardType.ClassicalPosition.Geo.isUnit_det_toMatrix₂'_polarBilin Q
+    polarGram_isUnit_det Q
       (Spin.nondegenerate_polarBilin_quadMinus_of_finite n F hirr)
   have hself : ∀ x y : V, QuadraticMap.polar Q (ε.mulVec x) y =
       QuadraticMap.polar Q x (ε.mulVec y) := by
@@ -252,10 +253,10 @@ theorem rckF_POmegaMinus_not_omegaFourMinus
     have hMε : ((Spin.spinMatrix Q (ℓ b) : GL (Fin (n - 1) ⊕ Fin (n - 1) ⊕ Fin 2) F) :
         Matrix (Fin (n - 1) ⊕ Fin (n - 1) ⊕ Fin 2) (Fin (n - 1) ⊕ Fin (n - 1) ⊕ Fin 2) F) *
           ε = ε := by
-      apply Matrix.toLin'.injective
+      apply Matrix.mulVecLin_injective
       apply LinearMap.ext
       intro v
-      rw [Matrix.toLin'_apply, Matrix.toLin'_apply, ← Matrix.mulVec_mulVec,
+      rw [Matrix.mulVecLin_apply, Matrix.mulVecLin_apply, ← Matrix.mulVec_mulVec,
         Spin.spinMatrix_mulVec]
       exact hfixW ⟨ε.mulVec v, ⟨v, rfl⟩⟩
     have hkey : ∀ u ∈ J', ℓ b * toS u = toS u * ℓ b := by

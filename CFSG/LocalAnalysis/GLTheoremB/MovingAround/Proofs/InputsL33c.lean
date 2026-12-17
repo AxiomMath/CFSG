@@ -7,6 +7,11 @@ import CFSG.HardMathSupport.Solomon.Coordinator.LieSemisimple.SympAut
 import CFSG.HardMathSupport.Solomon.Coordinator.LieComp.FactorSp
 public import CFSG.LocalAnalysis.QuasithinUnique.SQTK.TypeB2Carrier
 public import CFSG.Monster.B.TwoA.Base.ElemAut
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.GroupTheory.IsPerfect
+import CFSG.Mathlib.GroupTheory.IsSubnormal
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -16,8 +21,8 @@ open CFSG.Open CFSG.LocalAnalysis.GLTheoremB CFSG.LocalAnalysis.GLTheoremB.Movin
 open CFSG.HardMathSupport.Solomon.Coordinator (fixSubgroup mem_fixSubgroup)
 open CFSG.LocalAnalysis.ComponentInitial
 open CFSG.LocalAnalysis.GLTheoremB.MovingAround.InputsL33 (isLpType_of_mulEquiv
-  card_of_isLpType_three_three exists_card_eq_three_pow sl_l33 su_l33_false
-  isComponentOf_map_congr isLpType_center_map congr_self_eq exists_card_eq_pow_ringChar)
+  card_of_isLpType_three_three exists_card_eq_three_pow sl_l33 su_l33_false isComponentOf_map_congr
+  isLpType_center_map)
 
 section Central
 
@@ -28,13 +33,6 @@ theorem not_isLpType_of_surj {X H : Type*} [Group X] [Group H] (hX : commutator 
   obtain ⟨e⟩ := CFSG.HardMathSupport.Solomon.Coordinator.LieComp.nonempty_centralQuotient_mulEquiv
     hX f hf hk
   exact hno (isLpType_of_mulEquiv e hL)
-
-theorem ker_mulEquiv_le_center {X H : Type*} [Group X] [Group H] (e : X ≃* H) :
-    e.toMonoidHom.ker ≤ Subgroup.center X := by
-  intro x hx
-  have : x = 1 := e.injective (by rw [map_one]; exact hx)
-  rw [this]
-  exact one_mem _
 
 theorem not_isLpType_of_equiv_sl_two {E : Type} [Field E] [Finite E] (hE : ringChar E = 3)
     {G : Type} [Group G] (e : Matrix.SpecialLinearGroup (Fin 2) E ≃* G) :
@@ -117,20 +115,6 @@ theorem l33Good_of_isQuasisimple {H : Type} [Group H] (hq : CFSG.IsQuasisimple H
     (CFSG.LocalCores.isQuasisimple_of_mulEquiv e.symm hq) fun hL => hno ?_
   exact isLpType_of_mulEquiv (QuotientGroup.congr _ _ e (Subgroup.map_center_eq e)).symm hL
 
-theorem commutator_eq_ker_of_perfect {G A : Type*} [Group G] [CommGroup A] (D : G →* A)
-    (hperf : Group.IsPerfect ↥D.ker) : commutator G = D.ker := by
-  have hle : commutator G ≤ D.ker := by
-    rw [_root_.commutator_def, Subgroup.commutator_le]
-    intro a _ b _
-    rw [MonoidHom.mem_ker, map_commutatorElement]
-    exact commutatorElement_eq_one_iff_commute.mpr (Commute.all _ _)
-  have hge : D.ker ≤ commutator G := by
-    have h1 := Subgroup.isPerfect_iff.mp hperf
-    calc D.ker = ⁅D.ker, D.ker⁆ := h1.symm
-      _ ≤ ⁅(⊤ : Subgroup G), ⊤⁆ := Subgroup.commutator_mono le_top le_top
-      _ = commutator G := (_root_.commutator_def G).symm
-  exact le_antisymm hle hge
-
 theorem dich_of_l33Good {X : Type} [Group X] (A : Subgroup X) (h : L33Good ↥A) :
     (CFSG.IsQuasisimple ↥⁅A, A⁆ ∧ ¬ IsLpType 3 3 (↥⁅A, A⁆ ⧸ Subgroup.center ↥⁅A, A⁆)) ∨
       Group.IsSolvable ↥A := by
@@ -184,7 +168,7 @@ theorem l33Good_matrixGL {E : Type} [Field E] [Finite E] (hE : ringChar E = 3)
     (h4 : 4 ≤ Nat.card E) (m : ℕ) : L33Good (Matrix.GeneralLinearGroup (Fin m) E) := by
   by_cases hm : 2 ≤ m
   · have h4' : ∃ s : Finset E, s.card = 4 :=
-      CFSG.RankThree.PartOne.KCSpIsotypic.exists_finset_card_four_of_card h4
+      exists_finset_card_four_of_le h4
     have hSL : CFSG.IsQuasisimple (Matrix.SpecialLinearGroup (Fin m) E) :=
       CFSG.RankThree.PartOne.KCUnitary.isQuasisimple_SL hm (Or.inr h4')
     let eK : Matrix.SpecialLinearGroup (Fin m) E ≃* ↥(Matrix.GeneralLinearGroup.det :
@@ -413,33 +397,6 @@ section SpCatalogue
 
 open SymplecticHigher
 
-theorem center_eq_bot_of_simple {S : Type} [Group S] [IsSimpleGroup S]
-    (hna : ∃ a b : S, a * b ≠ b * a) : Subgroup.center S = ⊥ := by
-  rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal (Subgroup.center S) with h | h
-  · exact h
-  · exfalso
-    obtain ⟨a, b, hab⟩ := hna
-    have ha : a ∈ Subgroup.center S := h ▸ Subgroup.mem_top a
-    exact hab (Subgroup.mem_center_iff.1 ha b).symm
-
-theorem pow_eq_one_of_conj_pow {S : Type} [Group S] (hZ : Subgroup.center S = ⊥) {p : ℕ}
-    {a : S} (h : MulAut.conj a ^ p = 1) : a ^ p = 1 := by
-  have hc : a ^ p ∈ Subgroup.center S := by
-    rw [Subgroup.mem_center_iff]
-    intro g
-    have h1 := congrArg (fun φ : MulAut S => φ g)
-      (show MulAut.conj (a ^ p) = 1 by rw [map_pow]; exact h)
-    simp only [MulAut.conj_apply, MulAut.one_apply] at h1
-    calc g * a ^ p = a ^ p * g * (a ^ p)⁻¹ * a ^ p := by rw [h1]
-      _ = a ^ p * g := by group
-  rw [hZ, Subgroup.mem_bot] at hc
-  exact hc
-
-theorem congr_conj_apply {S G : Type} [Group S] [Group G] (e : S ≃* G) (s : S) :
-    MulAut.congr e (MulAut.conj s) = MulAut.conj (e s) := by
-  ext y
-  simp [MulAut.congr_apply, MulAut.conj_apply]
-
 theorem exists_model_psp {S : Type} [Group S] (idx : TauCeti.ValidLieTypeIndex)
     (hsp : (∃ q, idx.1 = .B 2 q) ∨ ∃ r q, idx.1 = .C r q) (hc3 : idx.1.characteristic = 3)
     (hfo : idx.1.fieldOrder ≠ 3) (e : S ≃* (TauCeti.CFSGIndex.lie idx).Group) :
@@ -511,9 +468,9 @@ theorem noL33_symplectic {S : Type} [Group S] [Finite S] (hs : IsSimpleGroup S)
       hp13 (by norm_num) hD hβ'
     have hαs : α = MulAut.conj (e'.symm t) := by
       apply (MulAut.congr e').injective
-      rw [← ht, congr_conj_apply, MulEquiv.apply_symm_apply]
+      rw [← ht, congr_conj', MulEquiv.apply_symm_apply]
     have hs13 : (e'.symm t) ^ 13 = 1 :=
-      pow_eq_one_of_conj_pow (center_eq_bot_of_simple hna) (by rw [← hαs]; exact hα)
+      pow_eq_one_of_conj_pow_d4cls (center_eq_bot_of_nonabelian hna) (by rw [← hαs]; exact hα)
     have ht13 : t ^ 13 = 1 := by
       have := congrArg e' hs13
       rwa [map_pow, MulEquiv.apply_symm_apply, map_one] at this
@@ -527,7 +484,7 @@ theorem noL33_symplectic {S : Type} [Group S] [Finite S] (hs : IsSimpleGroup S)
     have hord : orderOf (MulAut.congr e' α) = 13 := orderOf_eq_prime hβ' hne1
     obtain ⟨-, σ, hσ, h, -, hβeq⟩ := hO.descent 13 hp13 _ hE hD hord
     have hβφ : MulAut.congr (h⁻¹ : MulAut _) (MulAut.congr e' α) = fieldAut r k σ := by
-      rw [congr_self_eq, hβeq]
+      rw [mulAut_congr_eq, hβeq]
       group
     have hK2 := isComponentOf_map_congr (h⁻¹ : MulAut _) hK1
     rw [hβφ] at hK2

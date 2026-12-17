@@ -18,8 +18,6 @@ theorem closure_le_of_words {G : Type*} [Group G] {A B : List G} (ws : List (Lis
   rw [h k hk]
   exact evalW_mem_closure B _
 
-theorem len_eq : (cert.tGens :: cert.lat).length = 6 := by simp [cert, lat]
-
 abbrev hexGens : List (Perm (Fin 22)) := (cert.tGens :: cert.lat)[3]'(by rw [len_eq]; norm_num)
 
 abbrev hex : Subgroup (Perm (Fin 22)) := Subgroup.closure {g | g ∈ hexGens}
@@ -112,7 +110,7 @@ theorem exists_hexad {Y : Type} [Group Y] [Finite Y]
     change ¬ 2 ∣ (S.map e.toMonoidHom).relIndex ⊤
     rw [Subgroup.relIndex_top_right] at h ⊢
     rwa [show (S.map e.toMonoidHom).index = S.index from Subgroup.index_map_equiv (H := S) e]
-  obtain ⟨c, hc⟩ := exists_conj_of_isSylowTwoOf hS' hU
+  obtain ⟨c, hc⟩ := SkPf.exists_map_conj_eq hS' hU
   let φ : Y ≃* ↥Mgrp := e.trans (MulAut.conj c)
   have hSφ : S.map φ.toMonoidHom = Ugrp := by
     rw [← hc, Subgroup.map_map]

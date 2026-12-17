@@ -1,6 +1,8 @@
 module
 
 public import CFSG.Quasithin.Background.G12Stmts
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -13,27 +15,6 @@ attribute [-instance] instCommGroupOfIsSimpleGroupOfIsNilpotent
 
 variable {V : Type} [AddCommGroup V] [Module (ZMod 2) V]
 
-theorem g12_add_self (a : ZMod 2) : a + a = 0 := by revert a; decide
-
-theorem g12_add_eq_one_of_ne : ∀ c c' : ZMod 2, c ≠ c' → c + c' = 1 := by decide
-
-theorem g12_eq_zero_or_one : ∀ c : ZMod 2, c = 0 ∨ c = 1 := by decide
-
-theorem g12_eq_one_of_ne_zero : ∀ c : ZMod 2, c ≠ 0 → c = 1 := by decide
-
-theorem g12_vadd_self (x : V) : x + x = 0 := by
-  rw [← two_smul (ZMod 2) x, show (2 : ZMod 2) = 0 from rfl, zero_smul]
-
-theorem IsSymplectic.symm' {B : LinearMap.BilinForm (ZMod 2) V} (h : IsSymplectic B) (x y : V) :
-    B x y = B y x := by
-  have h1 := h.1 (x + y)
-  simp only [map_add, LinearMap.add_apply, h.1 x, h.1 y, zero_add, add_zero] at h1
-  have : B x y + B y x = 0 := by rw [add_comm]; exact h1
-  have h2 := g12_add_self (B y x)
-  calc B x y = B x y + (B y x + B y x) := by rw [h2, add_zero]
-      _ = (B x y + B y x) + B y x := by rw [add_assoc]
-      _ = B y x := by rw [this, zero_add]
-
 theorem IsSymplectic.isRefl {B : LinearMap.BilinForm (ZMod 2) V} (h : IsSymplectic B) :
     B.IsRefl := fun x y hxy => by
   rw [h.symm']; exact hxy
@@ -43,13 +24,10 @@ theorem IsSymplectic.nondegenerate {B : LinearMap.BilinForm (ZMod 2) V} (h : IsS
   refine ⟨fun x hx => h.2 x hx, fun y hy => h.2 y fun x => ?_⟩
   rw [h.symm']; exact hy x
 
-theorem mem_perp_iff {B : LinearMap.BilinForm (ZMod 2) V} {v x : V} : x ∈ perp B v ↔ B v x = 0 :=
-  LinearMap.mem_ker
-
 theorem perp_eq_orthogonal (B : LinearMap.BilinForm (ZMod 2) V) (v : V) :
     perp B v = B.orthogonal (Submodule.span (ZMod 2) {v}) := by
   ext x
-  simp only [mem_perp_iff, LinearMap.BilinForm.mem_orthogonal_iff, Submodule.mem_span_singleton]
+  simp only [mem_perp_iff_decomp, LinearMap.BilinForm.mem_orthogonal_iff, Submodule.mem_span_singleton]
   constructor
   · rintro hx _ ⟨c, rfl⟩
     simp [hx]
@@ -83,7 +61,7 @@ theorem IsSymplectic.exists_B_eq_one (h : IsSymplectic B) {v : V} (hv : v ≠ 0)
   intro y
   rw [h.symm']
   by_contra hy
-  exact hcon y (g12_eq_one_of_ne_zero _ hy)
+  exact hcon y (zmod2_eq_one _ hy)
 
 theorem IsSymplectic.exists_rep (h : IsSymplectic B) (F : V →ₗ[ZMod 2] ZMod 2) :
     ∃ a, ∀ x, B x a = F x := by
@@ -138,8 +116,8 @@ theorem radLin_invol (h : IsSymplectic B) (hva : B v a = 0) (x : V) :
     simp only [map_add, LinearMap.add_apply, map_smul, LinearMap.smul_apply, smul_eq_mul, haa,
       hva, mul_zero, add_zero]
   rw [radLin_apply B v a c (radLin B v a c x), e1, e2, radLin_apply]
-  have h1 := g12_vadd_self (B x v • a)
-  have h2 := g12_vadd_self ((B x a + c * B x v) • v)
+  have h1 := add_self_V (B x v • a)
+  have h2 := add_self_V ((B x a + c * B x v) • v)
   calc x + B x v • a + (B x a + c * B x v) • v + B x v • a + (B x a + c * B x v) • v
       = x + (B x v • a + B x v • a) + ((B x a + c * B x v) • v + (B x a + c * B x v) • v) := by
         abel
@@ -208,7 +186,7 @@ theorem radE_zero_zero (h : IsSymplectic B) : radE B v 0 0 = 1 := by
 
 theorem radE_mul_self (h : IsSymplectic B) (hva : B v a = 0) :
     radE B v a c * radE B v a c = 1 := by
-  rw [radE_mul h hva hva, g12_vadd_self a, g12_add_self c, h.1 a, add_zero]
+  rw [radE_mul h hva hva, add_self_V a, g12_add_self c, h.1 a, add_zero]
   exact radE_zero_zero h
 
 theorem radE_unique (h : IsSymplectic B) (hva : B v a = 0) {Γ : Subgroup (GLV V)}
@@ -217,7 +195,7 @@ theorem radE_unique (h : IsSymplectic B) (hva : B v a = 0) {Γ : Subgroup (GLV V
   by_contra hne
   apply hΓ
   have := Γ.mul_mem h1 h2
-  rw [radE_mul h hva hva, g12_vadd_self a, h.1 a, add_zero] at this
+  rw [radE_mul h hva hva, add_self_V a, h.1 a, add_zero] at this
   have hc : c + c' = 1 := g12_add_eq_one_of_ne c c' hne
   rwa [hc] at this
 
@@ -236,12 +214,12 @@ omit [Finite V] in
 theorem radE_mem_QSub (h : IsSymplectic B) {v a : V} {c : ZMod 2} (hva : B v a = 0)
     (hΓ : radE B v a c ∈ Γ) : radE B v a c ∈ QSub Γ v (perp B v) := by
   refine ⟨hΓ, radE_apply_v h hva, fun x hx => ?_⟩
-  have hxv : B x v = 0 := by rw [h.symm']; exact mem_perp_iff.1 hx
+  have hxv : B x v = 0 := by rw [h.symm']; exact mem_perp_iff_decomp.1 hx
   have e : radE B v a c x = x + B x a • v := by
     rw [radE_apply h hva, hxv]; simp
   rw [e]
   refine ⟨?_, ?_⟩
-  · rw [mem_perp_iff, map_add, map_smul, mem_perp_iff.1 hx, h.1 v]; simp
+  · rw [mem_perp_iff_decomp, map_add, map_smul, mem_perp_iff_decomp.1 hx, h.1 v]; simp
   · rw [add_sub_cancel_left]; exact Submodule.smul_mem _ _ (Submodule.mem_span_singleton_self v)
 
 theorem eq_radE_of_fix (h : IsSymplectic B) {v a : V} (hva : B v a = 0)
@@ -256,16 +234,16 @@ theorem eq_radE_of_fix (h : IsSymplectic B) {v a : V} (hva : B v a = 0)
       simp
     rw [h1]
     refine LinearEquiv.ext fun x => ?_
-    have := hyu x (by simp [mem_perp_iff])
+    have := hyu x (by simp [mem_perp_iff_decomp])
     simpa using this
   have hr0 : radE B v a 0 ∈ spSub B := radE_mem_spSub h hva
   have hy' : radE B v a 0 * y ∈ spSub B := (spSub B).mul_mem hr0 hy
   have hfix : ∀ u ∈ perp B v, (radE B v a 0 * y) u = u := by
     intro u hu
-    have huv : B u v = 0 := by rw [h.symm']; exact mem_perp_iff.1 hu
+    have huv : B u v = 0 := by rw [h.symm']; exact mem_perp_iff_decomp.1 hu
     show radE B v a 0 (y u) = u
     rw [hyu u hu, map_add, map_smul, radE_apply_v h hva, radE_apply h hva, huv]
-    have h2 := g12_vadd_self (B u a • v)
+    have h2 := add_self_V (B u a • v)
     calc u + (0 : ZMod 2) • a + (B u a + 0 * 0) • v + B u a • v
         = u + (B u a • v + B u a • v) := by simp [add_assoc]
       _ = u := by rw [h2, add_zero]
@@ -282,7 +260,7 @@ theorem eq_radE_of_fix (h : IsSymplectic B) {v a : V} (hva : B v a = 0)
   have hall : ∀ x, (radE B v a 0 * y) x = x + (t * B x v) • v := by
     intro x
     have hmem : x - B x v • x0 ∈ perp B v := by
-      rw [mem_perp_iff, map_sub, map_smul, smul_eq_mul, h.symm' v x0, hx0, mul_one, h.symm' v x,
+      rw [mem_perp_iff_decomp, map_sub, map_smul, smul_eq_mul, h.symm' v x0, hx0, mul_one, h.symm' v x,
         sub_self]
     have h1 := hfix _ hmem
     have h2 : (radE B v a 0 * y) x0 = x0 + t • v := by
@@ -319,7 +297,7 @@ theorem isStarVec_iff_rad (h : IsSymplectic B) (hΓ : Γ ≤ spSub B) {v : V} :
     obtain ⟨y, hy, hyu⟩ := hft.2 f hf
     exact exists_radE_of_fix h hΓ hva hy.1 (fun u hu => hyu ⟨u, hu⟩)
   · rintro ⟨hv0, H⟩
-    have hv : v ∈ perp B v := mem_perp_iff.2 (h.1 v)
+    have hv : v ∈ perp B v := mem_perp_iff_decomp.2 (h.1 v)
     refine ⟨hv0, hv, ?_, ?_⟩
     · intro y hy
       obtain ⟨x0, hx0⟩ := h.exists_B_eq_one hv0
@@ -338,7 +316,7 @@ theorem isStarVec_iff_rad (h : IsSymplectic B) (hΓ : Γ ≤ spSub B) {v : V} :
       obtain ⟨a, hva, ha⟩ := h.exists_rep_perp hv f hf
       obtain ⟨c, hc⟩ := H a hva
       refine ⟨radE B v a c, radE_mem_QSub h hva hc, fun u => ?_⟩
-      have huv : B u v = 0 := by rw [h.symm']; exact mem_perp_iff.1 u.2
+      have huv : B u v = 0 := by rw [h.symm']; exact mem_perp_iff_decomp.1 u.2
       rw [radE_apply h hva, huv, ha u]
       simp
 
@@ -381,21 +359,21 @@ theorem IsSymplectic.exists_perp_one (h : IsSymplectic B) {v w : V} (hw : w ≠ 
   have hvb : B v b = 1 := by
     by_contra hne
     exact hcon b (by
-      rcases g12_eq_zero_or_one (B v b) with h0 | h1
+      rcases zmod2_cases (B v b) with h0 | h1
       · exact h0
       · exact absurd h1 hne) hb'
   have key : ∀ a, B v a = B w a := by
     intro a
-    rcases g12_eq_zero_or_one (B v a) with h0 | h1
+    rcases zmod2_cases (B v a) with h0 | h1
     · have h2 : B w a ≠ 1 := hcon a h0
       rw [h0, show B w a = 0 from by
-        rcases g12_eq_zero_or_one (B w a) with h3 | h3
+        rcases zmod2_cases (B w a) with h3 | h3
         · exact h3
         · exact absurd h3 h2]
     · rw [h1]
       by_contra hne
       have h4 : B w a = 0 := by
-        rcases g12_eq_zero_or_one (B w a) with h3 | h3
+        rcases zmod2_cases (B w a) with h3 | h3
         · exact h3
         · exact absurd h3.symm hne
       have h5 : B v (a + b) = 0 := by
@@ -408,7 +386,7 @@ theorem IsSymplectic.exists_perp_one (h : IsSymplectic B) {v w : V} (hw : w ≠ 
     apply h.2 (v + w)
     intro y
     rw [map_add, LinearMap.add_apply, key y, g12_add_self]
-  calc v = v + (w + w) := by rw [g12_vadd_self, add_zero]
+  calc v = v + (w + w) := by rw [add_self_V, add_zero]
     _ = (v + w) + w := by rw [add_assoc]
     _ = w := by rw [this, zero_add]
 
@@ -416,8 +394,8 @@ theorem IsSymplectic.exists_B_eq_one_one (h : IsSymplectic B) {v w : V} (hv : v 
     ∃ x, B x v = 1 ∧ B x w = 1 := by
   obtain ⟨x, hx⟩ := h.exists_B_eq_one hv
   obtain ⟨y, hy⟩ := h.exists_B_eq_one hw
-  rcases g12_eq_zero_or_one (B x w) with h0 | h1
-  · rcases g12_eq_zero_or_one (B y v) with h2 | h3
+  rcases zmod2_cases (B x w) with h0 | h1
+  · rcases zmod2_cases (B y v) with h2 | h3
     · refine ⟨x + y, ?_, ?_⟩
       · rw [map_add, LinearMap.add_apply, hx, h2]; decide
       · rw [map_add, LinearMap.add_apply, h0, hy]; decide

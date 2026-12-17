@@ -11,6 +11,7 @@ public import CFSG.LocalAnalysis.StandardType.GGE6ThreeModelRecipeID
 public import CFSG.LocalAnalysis.StandardType.GGE6ThreeModelE6Kernel
 public import CFSG.LocalAnalysis.StandardType.GGE6ThreeModelModule
 public import CFSG.LocalAnalysis.StandardType.GGCorFiveTwentyRootGenAvoidKG
+import CFSG.Shared.Mathlib.GroupTheory.Perm.Cycle.Type_2
 
 public section
 
@@ -117,7 +118,7 @@ theorem isComponentOf_excComp_map_conj_e6
   rw [himg, hcen]
   simp only [← MulEquiv.toMonoidHom_eq_coe]
   rw [hcm]
-  have h := CFSG.StandardType.isComponentOf_map_mulEquiv' (MulAut.conj ⟨g, hg⟩) hcomp
+  have h := SporadicShape.gk1_isComponentOf_map_mulEquiv (MulAut.conj ⟨g, hg⟩) hcomp
   exact h
 
 theorem dvd_card_excComp_map_conj_e6

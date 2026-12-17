@@ -1,6 +1,8 @@
 module
 
 public import CFSG.Quasithin.H13.L32A773j
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Cyclic.Subgroup
 
 public section
 
@@ -10,11 +12,6 @@ open CFSG.Open CFSG.Blueprint CFSG.QuasithinUnique CFSG.LieType.BorelTits
 open scoped IsMulCommutative
 
 variable {G : Type} [Group G] [Finite G]
-
-theorem sl24_fix : ∀ v : Fin 2 → RuType.F4,
-    (∀ A : Matrix.SpecialLinearGroup (Fin 2) RuType.F4,
-      (A : Matrix (Fin 2) (Fin 2) RuType.F4).mulVec v = v) → v = 0 := by
-  decide +kernel
 
 omit [Finite G] in
 theorem IsL24Section.mem_of_comm {K X Y : Subgroup G} (h : IsL24Section K X Y) {x : G}
@@ -38,7 +35,7 @@ theorem IsL24Section.mem_of_comm {K X Y : Subgroup G} (h : IsL24Section K X Y) {
     have := congrArg Multiplicative.toAdd h1
     rw [toAdd_ofAdd] at this
     exact this.symm
-  have h0 := sl24_fix _ hfix
+  have h0 := sl24_fix_all _ hfix
   have h1 : β ⟨x, hx⟩ = 1 := by
     rw [← ofAdd_toAdd (β ⟨x, hx⟩), h0]
     rfl
@@ -57,14 +54,14 @@ theorem CU_le_sL : pCoreOf 2 (hz T V) ⊓ Subgroup.centralizer (fsuU T V : Set G
   refine Subgroup.mem_inf.mpr ⟨pCoreOf_le_of_le C.hyp hTH hcQ, ?_⟩
   rw [Subgroup.mem_centralizer_iff]
   intro v hv
-  exact Subgroup.mem_centralizer_iff.mp hcU v (v_le_fsuU hv)
+  exact Subgroup.mem_centralizer_iff.mp hcU v (L1447.V_le_U hv)
 
 theorem hz_le_normalizer_CU : hz T V ≤ Subgroup.normalizer
     ((pCoreOf 2 (hz T V) ⊓ Subgroup.centralizer (fsuU T V : Set G) : Subgroup G) : Set G) :=
-  le_normalizer_of_conj_mem' fun _ hh c hc => Subgroup.mem_inf.mpr
+  le_normalizer_of_conj fun _ hh c hc => Subgroup.mem_inf.mpr
     ⟨(Subgroup.mem_normalizer_iff.mp (le_normalizer_pCoreOf 2 _ hh) c).mp
       (Subgroup.mem_inf.mp hc).1,
-      conj_mem_centralizer_of_mem_normalizer (C.hz_le_normalizer_fsuU hh)
+      EvenSporadicStandard.ThStd.normalizer_conj_mem_centralizer (C.hz_le_normalizer_fsuU hh)
         (Subgroup.mem_inf.mp hc).2⟩
 
 theorem fsuU_le_CU :
@@ -75,14 +72,14 @@ theorem fsuU_le_CU :
     show u ∈ Subgroup.centralizer (fsuV1 T V : Set G)
     rw [Subgroup.mem_centralizer_iff]
     intro w hw
-    exact F7.isElemAbelian_comm hUe (v_le_fsuU (Subgroup.mem_inf.mp hw).1) hu
+    exact StandardType.a8nr_comm_of_mem hUe (L1447.V_le_U (Subgroup.mem_inf.mp hw).1) hu
   have hUp : IsPGroup 2 ↥(fsuU T V) := fun x => ⟨1, Subtype.ext (by
     simpa using F7.isElemAbelian_pow_eq_one hUe x.2)⟩
   refine le_inf (le_pCoreOf_of_le_normalizer 2 hUH C.hz_le_normalizer_fsuU hUp) ?_
   intro u hu
   rw [Subgroup.mem_centralizer_iff]
   intro w hw
-  exact F7.isElemAbelian_comm hUe hw hu
+  exact StandardType.a8nr_comm_of_mem hUe hw hu
 
 variable {k : G} (hk : k ∈ kz T V) (hkM : k ∉ m1 T L V)
 include hk
@@ -119,12 +116,12 @@ theorem comm_mem_fsuU_of_mem_inf {x : G}
         exact (Subgroup.mem_normalizer_iff.mp (C.hz_le_normalizer_fsuU (inv_mem ha.1)) _).mp
           (inv_mem ha.2)⟩ }
   have hSY : sL T L V ≤ Y := fun s hs => ⟨oTwoUpper_le _ (C.sL_le_kz hs),
-    v_le_fsuU (C.comm_mem C.u0_eq hs hxS)⟩
+    L1447.V_le_U (C.comm_mem C.u0_eq hs hxS)⟩
   have hSkY : (sL T L V).map (MulAut.conj k).toMonoidHom ≤ Y := by
     rintro _ ⟨s, hs, rfl⟩
     refine ⟨mul_mem (mul_mem hkH (oTwoUpper_le _ (C.sL_le_kz hs))) (inv_mem hkH), ?_⟩
     have h1 : s * (k⁻¹ * x * k) * s⁻¹ * (k⁻¹ * x * k)⁻¹ ∈ fsuU T V :=
-      v_le_fsuU (C.comm_mem C.u0_eq hs hxSk')
+      L1447.V_le_U (C.comm_mem C.u0_eq hs hxSk')
     have h2 := (Subgroup.mem_normalizer_iff.mp (C.hz_le_normalizer_fsuU hkH) _).mp h1
     show k * s * k⁻¹ * x * (k * s * k⁻¹)⁻¹ * x⁻¹ ∈ fsuU T V
     convert h2 using 1
@@ -145,7 +142,7 @@ theorem sL_inf_conj_eq : sL T L V ⊓ (sL T L V).map (MulAut.conj k).toMonoidHom
       le_inf (le_conjClosure _ _) (C.fsuU_le_conj hk)
     have hxQ : x ∈ pCoreOf 2 (kz T V) := by
       refine le_pCoreOf_of_le_normalizer 2 (inf_le_left.trans C.sL_le_kz)
-        (le_normalizer_of_conj_mem' fun g hg y hy => ?_)
+        (le_normalizer_of_conj fun g hg y hy => ?_)
         ((pCoreOf_isPGroup 2 (L ⊔ T)).to_le (inf_le_left.trans C.sL_le_Q)) hx
       have h1 := hUle (C.comm_mem_fsuU_of_mem_inf hk hkM hy hg)
       rw [show g * y * g⁻¹ = (g * y * g⁻¹ * y⁻¹) * y by group]

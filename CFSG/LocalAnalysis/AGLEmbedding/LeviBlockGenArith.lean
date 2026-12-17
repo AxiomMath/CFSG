@@ -2,6 +2,7 @@ module
 
 public import CFSG.Open.Defs
 import CFSG.ClassicalInvolution.RouteD.TWRExoticArith
+import CFSG.Mathlib.Data.Nat.Init
 
 public section
 
@@ -24,11 +25,6 @@ theorem two_le_two_pow_mul {e m : ℕ} (hm : m % 2 = 1) (he : 1 ≤ e) : 2 ≤ 2
   calc 2 = 2 ^ 1 := rfl
     _ ≤ 2 ^ e := Nat.pow_le_pow_right (by norm_num) he
     _ ≤ 2 ^ e * m := Nat.le_mul_of_pos_right _ (by omega)
-
-theorem le_triangle (n : ℕ) : n ≤ n * (n + 1) / 2 := by
-  rcases Nat.eq_zero_or_pos n with rfl | hn
-  · simp
-  exact (Nat.le_div_iff_mul_le (by norm_num)).mpr (Nat.mul_le_mul le_rfl (by omega))
 
 theorem ordA_zero (q : ℕ) : ordA 0 q = 1 := by simp [ordA]
 
@@ -59,13 +55,6 @@ theorem ordD_one (n : ℕ) : ordD n 1 = 0 := by simp [ordD]
 
 theorem ordTwistedD_zero (q : ℕ) : ordTwistedD 0 q = 1 := by simp [ordTwistedD]
 
-theorem ordTwistedD_one_le (n : ℕ) : ordTwistedD n 1 ≤ 1 := by
-  unfold ordTwistedD
-  rcases Nat.lt_or_ge n 2 with hn | hn
-  · interval_cases n <;> simp
-  · rw [Finset.prod_eq_zero (i := 1) (Finset.mem_Icc.mpr ⟨le_rfl, by omega⟩) (by simp)]
-    simp
-
 theorem ordA_two_part {n q f e m : ℕ} (hq : q = 2 ^ f) (hm : m % 2 = 1) (he : 1 ≤ e)
     (h : ordA n q = 2 ^ e * m) :
     1 ≤ n ∧ n ≤ e ∧ 1 ≤ f ∧ f ≤ e ∧ f * (n * (n + 1) / 2) = e := by
@@ -75,7 +64,7 @@ theorem ordA_two_part {n q f e m : ℕ} (hq : q = 2 ^ f) (hm : m % 2 = 1) (he : 
   rcases Nat.eq_zero_or_pos f with rfl | hf
   · rw [hq, pow_zero, ordA_one hn] at h; omega
   have hv := eq_of_padicValNat_two (padicValNat_ordA hq hf hn) h hm
-  have hN := le_triangle n
+  have hN := le_tri n
   exact ⟨hn, hN.trans (Nat.le_mul_of_pos_left _ hf) |>.trans hv.le, hf,
     (Nat.le_mul_of_pos_right _ (by omega)).trans hv.le, hv⟩
 
@@ -88,7 +77,7 @@ theorem ordTwistedA_two_part {n q f e m : ℕ} (hq : q = 2 ^ f) (hm : m % 2 = 1)
   rcases Nat.eq_zero_or_pos f with rfl | hf
   · rw [hq, pow_zero, ordTwistedA_one hn] at h; omega
   have hv := eq_of_padicValNat_two (padicValNat_ordTwistedA hq hf hn) h hm
-  have hN := le_triangle n
+  have hN := le_tri n
   exact ⟨hn, hN.trans (Nat.le_mul_of_pos_left _ hf) |>.trans hv.le, hf,
     (Nat.le_mul_of_pos_right _ (by omega)).trans hv.le, hv⟩
 
@@ -128,7 +117,7 @@ theorem ordTwistedD_two_part {n q f e m : ℕ} (hq : q = 2 ^ f) (hm : m % 2 = 1)
   rcases Nat.eq_zero_or_pos n with rfl | hn
   · rw [ordTwistedD_zero] at h; omega
   rcases Nat.eq_zero_or_pos f with rfl | hf
-  · have := ordTwistedD_one_le n
+  · have := StandardType.ordTwistedD_one_le_one n
     rw [hq, pow_zero] at h
     omega
   have hv := eq_of_padicValNat_two (padicValNat_ordTwistedD hq hf hn) h hm

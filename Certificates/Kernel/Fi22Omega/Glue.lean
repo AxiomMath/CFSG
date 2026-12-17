@@ -5,6 +5,7 @@ public import Certificates.Kernel.I242.Gens
 public import CFSG.Certificates.Kernel.BfsPinSetSound
 public import CFSG.HardMathSupport.Solomon.Coordinator.I24_2Fi22D4
 public import CFSG.Certificates.Kernel.Fi22Omega.Sound
+import CFSG.Mathlib.Data.Array
 
 public section
 
@@ -69,48 +70,11 @@ theorem yArr_eq {r : Nat} (hr : r < 8) : i242YArr r = unpack 3510 12 (Y.S r) := 
   rw [← yArrs.2 r hr]
   simp [i242YArrs, hr]
 
-theorem i242Y_le_stab :
-    i242Y ≤ MulAction.stabilizer (Perm (Fin 3510)) (ptSet 3510 fi22OmegaU0) := by
-  rw [i242Y_eq, Subgroup.closure_le]
-  rintro _ ⟨r, hr, rfl⟩
-  rw [SetLike.mem_coe, MulAction.mem_stabilizer_iff, u0_eq]
-  refine smul_eq_of_maps fun x hx => ?_
-  obtain ⟨k, hk, hO⟩ := mem_orb hx
-  have hm := mapsOK_sound (allN_spec (allN_spec yFix r hr) k hk) x (mem_u0L hx) hO
-  have hy : ((i242y r) x : Nat) = pg 12 4095 (Y.S r) x := by
-    rw [← i242_rep_y hr x, yArr_eq hr, unpack_get3510 x.2]
-  rw [wordPt_one, ← hy] at hm
-  exact orb_sub hk hm
-
-theorem lit2_get0 (a b : Array Nat) : (#[a, b] : Array (Array Nat))[0]! = a := rfl
-
-theorem fiveQGen_size : fi22FiveQGenArrs.size = 2 := by
-  rw [fi22FiveQGenArrs]
-  rfl
-
 theorem fiveQGen_eq {k : Nat} (hk : k < 2) : fi22FiveQGenArrs[k]! = unpack 3510 12 (H.F k) := by
   rw [← fiveArr_eq (by omega), fi22FiveQGenArrs]
   interval_cases k
-  · rw [lit2_get0, fi22FiveQ1Arr]
-  · rw [lit2_get1, fi22FiveQ2Arr]
-
-theorem fiveQ_le_stab :
-    fi22FiveQ ≤ MulAction.stabilizer (Perm (Fin 3510)) (ptSet 3510 fi22OmegaU0) := by
-  rw [fi22FiveQ, Subgroup.closure_le]
-  rintro _ ⟨k, hk, rfl⟩
-  have hk2 : k < 2 := by
-    have := hk
-    rw [Set.mem_ofPred_eq, fiveQGen_size] at this
-    exact this
-  rw [SetLike.mem_coe, MulAction.mem_stabilizer_iff, u0_eq]
-  refine smul_eq_of_maps fun x hx => ?_
-  have hc := cpK_iff (band_true (allN_spec lets k hk2)).2
-  have hv := validA_unpack hc.2.1
-  have hm := mapsOK_sound (allN_spec qFix k hk2) x (mem_u0L hx) hx
-  have hq : ((permOfArr 3510 fi22FiveQGenArrs[k]!) x : Nat) = pg 12 4095 (H.F k) x := by
-    rw [fiveQGen_eq hk2, ← (rep_of_validA hv) x, unpack_get3510 x.2]
-  rw [wordPt_one, ← hq] at hm
-  exact hm
+  · rw [CFSG.KC.Co2SmithS.get2_zero, fi22FiveQ1Arr]
+  · rw [CFSG.KC.Co2SmithS.get2_one, fi22FiveQ2Arr]
 
 end CertificateChecks.KernelFi22Omega
 

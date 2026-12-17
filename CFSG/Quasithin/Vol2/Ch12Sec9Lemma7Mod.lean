@@ -12,19 +12,6 @@ open scoped IsMulCommutative commutatorElement
 
 namespace L1297
 
-theorem open_pCore_eq (p : ℕ) (A : Type*) [Group A] : CFSG.Open.pCore p A = CFSG.pCore p A :=
-  (CFSG.pCore_eq_open A p).symm
-
-theorem comap_pCore_eq_of_isPGroup_ker {A B : Type*} [Group A] [Group B] [Finite A] {p : ℕ}
-    (f : A →* B) (hf : Function.Surjective f) (hk : IsPGroup p f.ker) :
-    (CFSG.pCore p B).comap f = CFSG.pCore p A := by
-  apply le_antisymm
-  · exact le_sSup ⟨(CFSG.pCore_normal (p := p) (G := B)).comap f,
-      (CFSG.pCore_isPGroup (p := p) (G := B)).comap_of_ker_isPGroup f hk⟩
-  · rw [← Subgroup.map_le_iff_le_comap]
-    exact le_sSup ⟨(CFSG.pCore_normal (p := p) (G := A)).map f hf,
-      (CFSG.pCore_isPGroup (p := p) (G := A)).map f⟩
-
 theorem exists_pCore_quotient_mulEquiv {A B : Type*} [Group A] [Group B] [Finite A] {p : ℕ}
     (f : A →* B) (hf : Function.Surjective f) (hk : IsPGroup p f.ker) :
     Nonempty ((A ⧸ CFSG.pCore p A) ≃* (B ⧸ CFSG.pCore p B)) := by

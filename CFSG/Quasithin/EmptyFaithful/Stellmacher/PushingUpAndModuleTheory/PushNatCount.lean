@@ -105,7 +105,7 @@ theorem offender (h : PushHyp X S Z) {A : Subgroup G} (hA : IsMaxElemAbelian S A
     (A.subgroupOf X).map Ψ = S5T ∧ (A ⊓ pCoreOf 2 X).relIndex A ≤ 4 ∧
       4 ≤ (Z ⊓ Subgroup.centralizer (A : Set G)).relIndex Z := by
   have hAX : A ≤ X := hA.1.trans h.le_self
-  obtain ⟨a, haA, haQ⟩ := IsConcreteLE.not_le_iff_exists.mp hAQ
+  obtain ⟨a, haA, haQ⟩ := not_le_iff_exists_mem_notMem.mp hAQ
   have haX : a ∈ X := hAX haA
   have hΨa : Ψ ⟨a, haX⟩ ≠ 1 := fun h1 => haQ (d.ker _ h1)
   have hmem : Ψ ⟨a, haX⟩ ∈ (A.subgroupOf X).map Ψ :=
@@ -159,8 +159,8 @@ theorem residual_le (h : PushHyp X S Z) {A : Subgroup G} (hA : IsMaxElemAbelian 
 theorem zOne_ge (h : PushHyp X S Z) (hJ : ¬ thompsonJ S ≤ pCoreOf 2 X) :
     4 ≤ (zOne X S Z).relIndex Z := by
   have hLZ : zZero X Z ≤ Z := inf_le_left
-  obtain ⟨j, hjJ, hjQ⟩ := IsConcreteLE.not_le_iff_exists.mp hJ
-  have hjX : j ∈ X := h.le_self (thompsonJ_le_self S hjJ)
+  obtain ⟨j, hjJ, hjQ⟩ := not_le_iff_exists_mem_notMem.mp hJ
+  have hjX : j ∈ X := h.le_self (Setup.Campbell.thompsonJ_le_self' S hjJ)
   have hΨj : Ψ ⟨j, hjX⟩ ≠ 1 := fun h1 => hjQ (d.ker _ h1)
   have hle : zOne X S Z ≤ fixSecIn (Subgroup.zpowers j) (zZero X Z) Z := by
     intro z hz
@@ -183,7 +183,7 @@ theorem generated (h : PushHyp X S Z) (hJ : ¬ thompsonJ S ≤ pCoreOf 2 X) :
       pResidualOf 2 X ≤ (thompsonJ S ⊔ cj g (thompsonJ S)) ⊔ pCoreOf 2 X := by
   obtain ⟨A₀, hA₀, hA₀Q⟩ := exists_offender hJ
   have hBA₀ := (d.offender h hA₀ hA₀Q).1
-  have hJX : thompsonJ S ≤ X := (thompsonJ_le_self S).trans h.le_self
+  have hJX : thompsonJ S ≤ X := (Setup.Campbell.thompsonJ_le_self' S).trans h.le_self
   obtain ⟨x, hx⟩ := d.surj S5c sign_S5c
   obtain ⟨k, hk⟩ := exists_pow_mem_pResidualOf X x.2
   set g : G := (x : G) ^ 2 ^ k with hgdef
@@ -203,7 +203,7 @@ theorem generated (h : PushHyp X S Z) (hJ : ¬ thompsonJ S ≤ pCoreOf 2 X) :
     rw [← hBA₀] at hτ
     obtain ⟨a, ha, rfl⟩ := hτ
     exact ⟨a, Subgroup.mem_subgroupOf.mpr (Subgroup.mem_sup_left
-      (le_thompsonJ_of_isMax hA₀ (Subgroup.mem_subgroupOf.mp ha))), rfl⟩
+      (B6.le_thompsonJ hA₀ (Subgroup.mem_subgroupOf.mp ha))), rfl⟩
   have hKc : cj (Ψ ⟨g, hgX⟩) S5T ≤ K := by
     intro τ hτ
     rw [mem_cj, ← hBA₀] at hτ
@@ -211,7 +211,7 @@ theorem generated (h : PushHyp X S Z) (hJ : ¬ thompsonJ S ≤ pCoreOf 2 X) :
     refine ⟨⟨g, hgX⟩ * a * ⟨g, hgX⟩⁻¹, Subgroup.mem_subgroupOf.mpr
       (Subgroup.mem_sup_right ?_), ?_⟩
     · rw [mem_cj]
-      have := le_thompsonJ_of_isMax hA₀ (Subgroup.mem_subgroupOf.mp ha)
+      have := B6.le_thompsonJ hA₀ (Subgroup.mem_subgroupOf.mp ha)
       show g⁻¹ * (g * (a : G) * g⁻¹) * g ∈ thompsonJ S
       simpa [mul_assoc] using this
     · rw [map_mul, map_mul, map_inv, hax]; group
@@ -243,3 +243,47 @@ theorem natCounts_of_secData [Finite G] {X S Z : Subgroup G} (h : PushHyp X S Z)
   exact d.natCounts h hJ
 
 end CFSG.Quasithin.F53Push
+
+end
+
+namespace CFSG.Quasithin.F53.Stellmacher.S29.S29Step7
+variable {G : Type} [Group G] [Finite G]
+
+public theorem oTwoRes_eq_pResidualOf (X : Subgroup G) : oTwoRes X = pResidualOf 2 X := by
+  rw [← oTwoUpper_eq_pResidualOf]
+  unfold oTwoRes oTwoUpper
+  congr 1
+  ext x
+  constructor
+  · rintro ⟨hx, m, hm, hxm⟩
+    exact ⟨hx, Odd.of_dvd_nat hm (orderOf_dvd_of_pow_eq_one hxm)⟩
+  · rintro ⟨hx, ho⟩
+    exact ⟨hx, orderOf x, ho, pow_orderOf_eq_one x⟩
+
+end CFSG.Quasithin.F53.Stellmacher.S29.S29Step7
+
+namespace CFSG.Quasithin.St84.Setup
+open CFSG.Quasithin
+open scoped Pointwise commutatorElement
+variable {G : Type} [Group G]
+
+public theorem mem_normalizer_conjJoin_of_cj {H Z : Subgroup G} {t : G}
+    (hHnR : H ≤ Subgroup.normalizer
+      (CFSG.Quasithin.F53Push.conjJoin H Z : Set G))
+    (hctH : CFSG.Quasithin.F53Push.cj t H ≤ H)
+    (hZfix : CFSG.Quasithin.F53Push.cj t Z = Z) (ht2 : t ^ 2 ∈ H) :
+    t ∈ Subgroup.normalizer
+      (CFSG.Quasithin.F53Push.conjJoin H Z : Set G) := by
+  set R : Subgroup G := CFSG.Quasithin.F53Push.conjJoin H Z with hRdef
+  have hctR : CFSG.Quasithin.F53Push.cj t R ≤ R := by
+    simpa [hRdef] using cj_conjJoin_le_of_le hctH (le_of_eq hZfix)
+  have hqN : (t ^ 2)⁻¹ ∈ Subgroup.normalizer (R : Set G) :=
+    (Subgroup.normalizer (R : Set G)).inv_mem (by rw [hRdef]; exact hHnR ht2)
+  have hctinvR : CFSG.Quasithin.F53Push.cj t⁻¹ R ≤ R := by
+    have htinv : t⁻¹ = t * (t ^ 2)⁻¹ := by group
+    rw [htinv, ← CFSG.Quasithin.F53Push.cj_cj,
+      CFSG.Quasithin.F53Push.cj_eq_of_mem_normalizer hqN]
+    exact hctR
+  simpa [hRdef] using F7.mem_normalizer_of_conj_le hctR hctinvR
+
+end CFSG.Quasithin.St84.Setup

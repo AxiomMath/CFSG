@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.ProperTwoGeneratedCore.AschbacherEscapingRankTwo
+import CFSG.Shared.LocalAnalysis.RankThreeCoreUniqueness.CoprimeQuotientRank
 
 public section
 
@@ -59,17 +60,6 @@ theorem exists_involution_lift (hN : Odd (Nat.card N)) {y : K ⧸ N} (hy : order
     ∃ c : K, orderOf c = 2 ∧ QuotientGroup.mk' N c = y := by
   obtain ⟨c, rfl⟩ := QuotientGroup.mk'_surjective N y
   exact ⟨_, orderOf_pow_card_eq_two hN hy⟩
-
-theorem orderOf_mk_eq_two (hN : Odd (Nat.card N)) {a : K} (ha : orderOf a = 2) :
-    orderOf (QuotientGroup.mk' N a) = 2 := by
-  refine orderOf_eq_prime (by rw [← map_pow, ← ha, pow_orderOf_eq_one, map_one]) ?_
-  intro h1
-  have haN : a ∈ N := by
-    rw [← QuotientGroup.eq_one_iff, ← QuotientGroup.mk'_apply]
-    exact h1
-  have hdvd : orderOf a ∣ Nat.card N := Subgroup.orderOf_dvd_natCard N haN
-  rw [ha] at hdvd
-  exact (Nat.not_even_iff_odd.mpr hN) (even_iff_two_dvd.mpr hdvd)
 
 theorem exists_conj_of_mk_eq (hN : Odd (Nat.card N)) {a b : K} (ha : orderOf a = 2)
     (hb : orderOf b = 2) (hab : QuotientGroup.mk' N a = QuotientGroup.mk' N b) :
@@ -179,7 +169,7 @@ theorem escaping_exists_lift (x : G) {y : EscapingQuotient x} (hy : orderOf y = 
 
 theorem escaping_orderOf_mk (x : G) {a : Subgroup.centralizer ({x} : Set G)}
     (ha : orderOf a = 2) : orderOf (escapingMk x a) = 2 :=
-  orderOf_mk_eq_two (escaping_oddCore_odd x) ha
+  ComponentClassification.UnbalancedLayer.orderOf_mk_eq_two (escaping_oddCore_odd x) ha
 
 theorem escaping_conj_of_mk_eq (x : G) {a b : Subgroup.centralizer ({x} : Set G)}
     (ha : orderOf a = 2) (hb : orderOf b = 2) (hab : escapingMk x a = escapingMk x b) :
@@ -347,5 +337,23 @@ theorem exists_isConj_mk_ne_bar (hsimple : IsSimpleGroup G) (hnonab : ∃ a b : 
   rw [← pow_two, ← hvx, pow_orderOf_eq_one]
 
 end Escaping
+
+end CFSG.ProperTwoGeneratedCore.Assembly
+
+end
+
+namespace CFSG.ProperTwoGeneratedCore.Assembly
+variable {G : Type} [Group G] [Finite G] {x : G}
+
+public theorem escapingMk_injOn_twoGroup {P : Subgroup G} (hP : IsPGroup 2 P)
+    {a b : Subgroup.centralizer ({x} : Set G)} (ha : (a : G) ∈ P) (hb : (b : G) ∈ P)
+    (hab : escapingMk x a = escapingMk x b) : a = b := by
+  have hO : a⁻¹ * b ∈ pPrimeCore 2 (Subgroup.centralizer ({x} : Set G)) := QuotientGroup.eq.mp hab
+  have hPab : ((a⁻¹ * b : Subgroup.centralizer ({x} : Set G)) : G) ∈ P := by
+    simpa using P.mul_mem (P.inv_mem ha) hb
+  obtain ⟨k, hk⟩ := hP ⟨_, hPab⟩
+  have hk' : (a⁻¹ * b) ^ 2 ^ k = 1 := Subtype.ext (by simpa using congrArg Subtype.val hk)
+  have h1 := eq_one_of_two_elem (escaping_oddCore_odd x) hO hk'
+  rwa [inv_mul_eq_one] at h1
 
 end CFSG.ProperTwoGeneratedCore.Assembly

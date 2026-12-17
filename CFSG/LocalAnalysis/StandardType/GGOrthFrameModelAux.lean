@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.StandardType.GGTBJCoordRefl
 public import CFSG.LocalAnalysis.StandardType.GGOrthRk1Defs
+import CFSG.Shared.Mathlib.SetTheory.Cardinal.Finite
 
 public section
 
@@ -12,19 +13,6 @@ namespace CFSG.StandardType
 namespace OrthTorus
 
 open SpCoord NbrOrth
-
-theorem ggOFM_permAut_swap_eq_self_of_eq {p r : ℕ} {i j : Fin r}
-    {f : Fin r → Multiplicative (ZMod p)} (h : f i = f j) :
-    SpCoord.permAut (Equiv.swap i j) f = f := by
-  funext x
-  rw [SpCoord.permAut_apply, Function.comp_apply, Equiv.swap_inv]
-  by_cases hxi : x = i
-  · rw [hxi, Equiv.swap_apply_left]
-    exact h.symm
-  · by_cases hxj : x = j
-    · rw [hxj, Equiv.swap_apply_right]
-      exact h
-    · rw [Equiv.swap_apply_of_ne_of_ne hxi hxj]
 
 theorem ggOFM_eq_of_permAut_swap_eq_self {p r : ℕ} {i j : Fin r}
     {f : Fin r → Multiplicative (ZMod p)}
@@ -86,7 +74,7 @@ theorem ggOFM_card_ker_mul_card {p r : ℕ}
     {φ : (Fin r → Multiplicative (ZMod p)) →* Multiplicative (ZMod p)}
     (hφ : Function.Surjective φ) :
     Nat.card ↥(MonoidHom.ker φ) * p = p ^ r := by
-  have hcardG : Nat.card (Fin r → Multiplicative (ZMod p)) = p ^ r := ggTBJSpC_card_coord p r
+  have hcardG : Nat.card (Fin r → Multiplicative (ZMod p)) = p ^ r := FrameBs.card_zmodFrame p r
   have hrange : Nat.card ↥φ.range = p := by
     rw [MonoidHom.range_eq_top.mpr hφ]
     calc

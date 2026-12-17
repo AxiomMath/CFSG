@@ -17,7 +17,7 @@ theorem Sec5Hyp.commutator_Pc_conj (hS : Sec5Hyp M V) (hC : C ∈ sigmaSet M V)
     {p : G} (hp : p ∈ Pc M V) : ⁅Pc M V, conjSubgroup p C⁆ = ⁅Pc M V, C⁆ := by
   have hpM : p ∈ M := hS.toRootHyp.toHyp.Pc_le_M hp
   have hPc : conjSubgroup p (Pc M V) = Pc M V :=
-    conjSubgroup_eq_self_iff.mpr (hS.toRootHyp.toHyp.le_normalizer_Pc hpM)
+    LargeExtraspecial.S9.TIX.conjSubgroup_eq_self_iff.mpr (hS.toRootHyp.toHyp.le_normalizer_Pc hpM)
   have hconj : ∀ q ∈ Pc M V, ∀ x ∈ (⁅Pc M V, C⁆ : Subgroup G), q * x * q⁻¹ ∈ ⁅Pc M V, C⁆ := by
     intro q hq x hx
     have hxP : x ∈ Pc M V := hS.commutator_le_Pc hC hx
@@ -38,7 +38,7 @@ theorem Sec5Hyp.commutator_Pc_conj (hS : Sec5Hyp M V) (hC : C ∈ sigmaSet M V)
       rw [inv_inv] at hx'
       rwa [show p⁻¹ * (p * x * p⁻¹) * p = x by group] at hx'⟩
   have hself : conjSubgroup p ⁅Pc M V, C⁆ = ⁅Pc M V, C⁆ :=
-    conjSubgroup_eq_self_iff.mpr hnorm
+    LargeExtraspecial.S9.TIX.conjSubgroup_eq_self_iff.mpr hnorm
   have hmap : conjSubgroup p ⁅Pc M V, C⁆ = ⁅Pc M V, conjSubgroup p C⁆ := by
     unfold conjSubgroup
     rw [Subgroup.map_commutator]

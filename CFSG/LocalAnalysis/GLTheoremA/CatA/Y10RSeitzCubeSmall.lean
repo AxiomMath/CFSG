@@ -7,6 +7,7 @@ public import CFSG.RankThree.PartOne.KE.TitsPlaneLocalCores
 public import CFSG.HardMathSupport.Solomon.Coordinator.LieComp.SRTSolvable
 public import CFSG.ClassicalInvolution.SmallCases.UpgradeCoverClassical
 public import CFSG.HardMathSupport.Dickson.LocalTwoBalance.Cross.TitsAux.Local
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Alternating_3
 
 public section
 
@@ -102,26 +103,6 @@ theorem seitzSimpleStmt_alternatingGroup_six : SeitzSimpleStmt (alternatingGroup
     exact (Subgroup.map_eq_bot_iff_of_injective U inner_conjugation_injective).mp hTbot
 
 
-private theorem map_conj_le_normalizer_of_invariant {K : Type} [Group K]
-    {E : Subgroup (MulAut K)} {U : Subgroup K}
-    (hUinv : ∀ φ ∈ E, ∀ u ∈ U, φ u ∈ U) :
-    E ≤ Subgroup.normalizer
-      ((U.map (MulAut.conj : K →* MulAut K) : Subgroup (MulAut K)) : Set (MulAut K)) := by
-  intro φ hφ
-  rw [Subgroup.mem_normalizer_iff_map_conj_eq]
-  ext t
-  constructor
-  · rintro ⟨s, hs, rfl⟩
-    obtain ⟨u, hu, rfl⟩ := hs
-    exact ⟨φ u, hUinv φ hφ u hu, by
-      ext z
-      simp [MulAut.conj_apply, map_mul]⟩
-  · intro ht
-    obtain ⟨u, hu, rfl⟩ := ht
-    refine ⟨MulAut.conj (φ.symm u), ⟨φ.symm u, hUinv φ.symm (E.inv_mem hφ) u hu, rfl⟩, ?_⟩
-    ext z
-    simp [MulAut.conj_apply, map_mul]
-
 section TitsCerts
 
 
@@ -172,7 +153,7 @@ theorem seitzSimpleStmt_titsD : SeitzSimpleStmt titsD := by
     have hT2 : IsPGroup 2 T := hU2.map _
     have hET : E ≤ Subgroup.normalizer (T : Set (MulAut titsD)) := by
       rw [hT]
-      exact map_conj_le_normalizer_of_invariant hUinv
+      exact t2021Layer_le_normalizer_map_conj hUinv
     have hTnot3 : ¬ 3 ∣ Nat.card T := by
       obtain ⟨k, hk⟩ := hT2.exists_card_eq
       rw [hk]

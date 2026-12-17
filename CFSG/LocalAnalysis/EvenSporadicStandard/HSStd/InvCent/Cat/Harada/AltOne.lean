@@ -4,6 +4,9 @@ public import CFSG.LocalAnalysis.EvenSporadicStandard.HSStd.InvCent.Cat.Harada.S
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HSStd.InvCent.Cat.Harada.AutBasic
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HSStd.InvCent.Cat.Harada.AltData
 import CFSG.LocalAnalysis.ComponentClassification.CatFC.AltFixedCard
+import CFSG.Mathlib.GroupTheory.GroupAction.ConjAct
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
 
 public section
 
@@ -38,14 +41,14 @@ theorem alt_arm_prelim {G : Type} [Group G] [Finite G] {S : Subgroup G} (hSn : S
       60 ∣ Nat.card ↥(S ⊓ centralizer ({t} : Set G)) ∧
       Nat.card ↥(S ⊓ centralizer ({t} : Set G)) ∣ Nat.card ↥(centralizer ({t} : Set G)) := by
   have := hSn
-  have ht2 : t * t = 1 := mul_self_eq_one_of_orderOf_eq_two ht
+  have ht2 : t * t = 1 := mul_self_of_orderOf_eq_two ht
   set σ : MulAut ↥S := MulAut.conjNormal t with hσdef
   have hσ2 : σ * σ = 1 := by
     refine MulEquiv.ext fun y => ?_
-    exact conjNormal_involutive ht2 y
+    exact conjNormal_conjNormal ht2 y
   have hσ1 : σ ≠ 1 := by
     intro h1
-    apply ne_one_of_orderOf_eq_two ht
+    apply fendel_ne_one ht
     apply conjNormal_injective_of_centralizer hcent
     rw [map_one]
     exact h1
@@ -61,7 +64,7 @@ theorem alt_arm_prelim {G : Type} [Group G] [Finite G] {S : Subgroup G} (hSn : S
     have hle : centralizerDerived t ≤ S ⊓ centralizer ({t} : Set G) :=
       le_inf hPS (centralizerDerived_le t)
     have h60 : Nat.card ↥(centralizerDerived t) = 60 := by
-      rw [Nat.card_congr e5.toEquiv, natCard_alternatingGroup_five]
+      rw [Nat.card_congr e5.toEquiv, card_alternatingGroup_fin_five]
     rw [← h60]
     exact Subgroup.card_dvd_of_le hle
   · exact Subgroup.card_dvd_of_le inf_le_right
@@ -71,17 +74,6 @@ theorem dvd_cases_240 {d : ℕ} (h60 : 60 ∣ d) (h240 : d ∣ 240) : d = 60 ∨
   have hj : 60 * j ≤ 240 := Nat.le_of_dvd (by norm_num) h240
   have hj4 : j ≤ 4 := by omega
   interval_cases j <;> first | omega
-
-theorem card_alt_seven : Nat.card (alternatingGroup (Fin 7)) = 2520 := by
-  rw [nat_card_alternatingGroup, Nat.card_fin]
-  rfl
-
-theorem card_mulAut_alt_seven : Nat.card (MulAut (alternatingGroup (Fin 7))) = 5040 := by
-  have hb := CFSG.GroupTheory.AutAlternating.aut_alternatingGroup_bijective_conj 7 (by norm_num)
-    (by norm_num)
-  rw [← Nat.card_eq_of_bijective _ hb, Nat.card_eq_fintype_card, Fintype.card_perm,
-    Fintype.card_fin]
-  rfl
 
 theorem alt_arm_one {G : Type} [Group G] [Finite G] {S : Subgroup G} (hSn : S.Normal)
     (hcent : centralizer (S : Set G) = ⊥) {t : G} (ht : orderOf t = 2) {m : ℕ} (hm : Odd m)
@@ -94,7 +86,7 @@ theorem alt_arm_one {G : Type} [Group G] [Finite G] {S : Subgroup G} (hSn : S.No
   obtain ⟨rfl, -, -⟩ := alt_numeric_one hm hm7 hr1 hr2 hd (dvd_cases_240 h60 hdvd)
   have hS7 : Nat.card ↥S = 2520 := by
     rw [Nat.card_congr θ.toEquiv]
-    exact card_alt_seven
+    exact card_alt7
   have hMA : Nat.card (MulAut ↥S) = 5040 := by
     rw [Nat.card_congr (MulAut.congr θ).toEquiv]
     exact card_mulAut_alt_seven

@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.WeakClosure81.GF2Reps135C2OmPlusWeyl
+import CFSG.Mathlib.Data.Fintype.Parity
 
 public section
 
@@ -110,21 +111,6 @@ private theorem ompOrb_stdReflD_omHalfVec {n : ℕ} {h k : Fin n} (hh : n ≤ h.
     · exact ompOrb_stdReflD_omHalfVec_of_lt hspin hlt hk2
     · exact ompOrb_stdReflD_omHalfVec_of_not_lt hspin hlt
   · exact ompOrb_stdReflD_omHalfVec_of_ne hh hspin hk
-
-private theorem ompOrb_prod_spSgnOn {n : ℕ} (T : Finset (Fin n)) :
-    ∏ a, spSgnOn T a = (-1 : ℤ) ^ T.card := by
-  rw [show (∏ a, spSgnOn T a) = ∏ a, (if a ∈ T then (-1 : ℤ) else 1) from
-    Finset.prod_congr rfl (fun a _ => rfl)]
-  rw [Fintype.prod_ite_mem, Finset.prod_const]
-
-private theorem ompOrb_prod_spSgnOn_eq_one {n : ℕ} {T : Finset (Fin n)} (hT : Even T.card) :
-    ∏ a, spSgnOn T a = 1 := by
-  rw [ompOrb_prod_spSgnOn, hT.neg_one_pow]
-
-private theorem ompOrb_even_card_pair {α : Type*} [DecidableEq α] {a b : α} (h : a ≠ b) :
-    Even ({a, b} : Finset α).card := by
-  rw [Finset.card_insert_of_notMem (by simpa using h), Finset.card_singleton]
-  exact ⟨1, rfl⟩
 
 private theorem ompOrb_prod_mul_spSgnOn {n : ℕ} {h : Fin n}
     (hc : SpIsSign (ompOrb_omHalfVec n h)) (T : Finset (Fin n)) :

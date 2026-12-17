@@ -10,6 +10,8 @@ public import CFSG.Quasithin.Vol2.Ch10SecV1SK
 public import CFSG.Quasithin.EmptyFaithful.R3cBlocks
 public import CFSG.Quasithin.Vol2.Ch11SecAKE14
 public import CFSG.Quasithin.H13.A6S1372L76M
+import CFSG.Mathlib.Algebra.Group.Subgroup.Ker
+import CFSG.Mathlib.Order.Hom.PowersetCard
 
 public section
 
@@ -90,24 +92,13 @@ theorem natRealizes_clean {W : Type*} [CommGroup W] {Y : Subgroup (MulAut W)} {U
     rw [← hm]
     rfl
 
-theorem exists_hom_range {A B C : Type*} [Group A] [Group B] [Group C] (f : A →* B)
-    (g : A →* C) (h : f.ker ≤ g.ker) : ∃ ψ : ↥f.range →* C, ∀ a, ψ ⟨f a, a, rfl⟩ = g a := by
-  refine ⟨(QuotientGroup.lift f.ker g h).comp
-    (QuotientGroup.quotientKerEquivRange f).symm.toMonoidHom, fun a => ?_⟩
-  have e : (QuotientGroup.quotientKerEquivRange f).symm ⟨f a, a, rfl⟩ =
-      (a : A ⧸ f.ker) := by
-    rw [MulEquiv.symm_apply_eq]
-    rfl
-  rw [MonoidHom.comp_apply, MulEquiv.coe_toMonoidHom, e]
-  rfl
-
 theorem ker_eq_pCore_of_statedSL3 {X : Type*} [Group X] [Finite X] [Finite F] {n : ℕ}
     (hn : Even n) (hF : Nat.card F = 2 ^ n)
     (ψ : X →* ↥(CFSG.Assembly.LowTwoRank.StatedSL 3 F)) (hψ : Function.Surjective ψ)
     (hk : IsPGroup 2 ψ.ker) : ψ.ker = CFSG.pCore 2 X := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   refine le_antisymm (le_sSup ⟨MonoidHom.normal_ker ψ, hk⟩) ?_
-  have hn1 := R3c2.one_le_of_natCard_eq_two_pow hF
+  have hn1 := one_le_of_card_field hF
   have h4 : 4 ≤ Nat.card F := by
     obtain ⟨m, hm⟩ := hn
     rw [hF]
@@ -119,7 +110,7 @@ theorem ker_eq_pCore_of_statedSL3 {X : Type*} [Group X] [Finite X] [Finite F] {n
   have hPp : IsPGroup 2 ((CFSG.pCore 2 X).map ψ) := CFSG.pCore_isPGroup.map ψ
   have hbot : (CFSG.pCore 2 X).map ψ = ⊥ := by
     obtain ⟨k, hk'⟩ := hPp.exists_card_eq
-    rcases CFSG.ComponentClassification.Quasisimple.normal_le_center_or_eq_top
+    rcases LieType.SeitzGeneration.ExcHigh.normal_central_or_top_of_isQuasisimple
       ⟨Group.isPerfect_def.1 hq.1, hq.2.1⟩ ((CFSG.pCore 2 X).map ψ) with hc | ht
     · have hd : Nat.card ↥((CFSG.pCore 2 X).map ψ) ∣ 3 := by
         refine (Subgroup.card_dvd_of_le hc).trans ?_
@@ -278,7 +269,7 @@ theorem a319Hyp_of_even (hNS : ¬ LieModel G .PSp 3 2 1)
     exact Subtype.ext hκ
   have hrange : (q.comp (K.subgroupOf H).subtype).range = Kh := by
     rw [MonoidHom.range_comp, Subgroup.range_subtype]
-  obtain ⟨ψ₁, hψ₁⟩ := A6L76Z.exists_hom_range _ ψ₀ hle
+  obtain ⟨ψ₁, hψ₁⟩ := exists_hom_range _ ψ₀ hle
   set ψ : ↥Kh →* ↥(CFSG.Assembly.LowTwoRank.StatedSL 3 F) :=
     ψ₁.comp (MulEquiv.subgroupCongr hrange).symm.toMonoidHom with hψ
   have hψmk : ∀ (x : ↥(K.subgroupOf H)) (hx : q x ∈ Kh), ψ ⟨q x, hx⟩ = ψ₀ x := fun x hx =>
@@ -383,7 +374,7 @@ theorem lem1376L1KSmallEven_of (hF : A318Facts)
     ((fsuV1 T V).subgroupOf (conjClosure S.V3 H)) with hKt
   obtain ⟨F, _, _, hF2, π₀, hR⟩ := id hSL
   set π : ↥(CFSG.Assembly.LowTwoRank.StatedSL 3 F) →* ↥Kt := π₀ with hπ
-  have hπi : Function.Injective π := FFC.injective_of_faithful_sec (FFModel.nat_faithful _) hR
+  have hπi : Function.Injective π := FFModel.RealizesVia.injective_of_faithful_on (FFModel.nat_faithful _) hR
   obtain ⟨hπs, hKU, β, hβs, hβk, hβe⟩ := A6L76Z.natRealizes_clean (π := π) hR
   obtain ⟨ω, hω3, hω1⟩ := R3c.exists_cube_root_of_card_two_pow hn hF2
   have hω1' : (ω : F) ≠ 1 := fun h => hω1 (Units.ext h)

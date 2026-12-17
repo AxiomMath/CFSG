@@ -17,14 +17,6 @@ open CFSG.Blueprint CFSG.Blueprint.Chevalley CFSG.LieType.Chevalley CFSG.RankThr
   CFSG.HardMathSupport.Solomon.Coordinator.ChevQ.E6ThreeF4Close
 
 
-theorem coe_embE6F4 {L : Type} [Field L] (y : adjointGroup Tag.F4 L) :
-    ((embE6F4 L y : adjointGroup .E6 L) : ModGL Tag.E6 L) =
-      (((e6FixedF4EquivAll L).symm y :
-        twistedFixedGroup TwistTag.E6 L (RingHom.id L)) : ModGL TwistTag.E6.tag L) := by
-  unfold embE6F4 isoE6F4
-  simp only [MonoidHom.comp_apply, MulEquiv.coe_toMonoidHom, Subgroup.coe_subtype]
-  rfl
-
 private theorem e6_frobenius_fixed_f4_point {K : Type} [Field K] [Finite K] [CharP K 2] {f : ℕ}
     (hK : Nat.card K = 2 ^ f) {p : ℕ}
     {b : ModGL TwistTag.E6.tag K} (hb : b ∈ twistedFixedGroup TwistTag.E6 K (RingHom.id K))
@@ -64,7 +56,7 @@ private theorem e6_frobenius_fixed_f4_point {K : Type} [Field K] [Finite K] [Cha
     rw [← Subgroup.coe_pow, ← map_pow, hbLp, map_one]; rfl
   have hfix : entrywiseFrobGL Tag.F4 L 2 f (u : ModGL Tag.F4 L) = u := by
     change Units.map (entrywiseHom Fr) (u : ModGL Tag.F4 L) = u
-    rw [units_map_entrywiseHom_eq_baseChangeGL_self, coe_e6FixedF4EquivAll,
+    rw [HardMathSupport.Curtis.NaturalModuleCensus.ExcCross.entrywise_eq_baseChangeGL, coe_e6FixedF4EquivAll,
       ← e6FixedToF4_baseChangeGL Fr bL]
     have hsub : (⟨baseChangeGL Fr (bL : ModGL TwistTag.E6.tag L),
         baseChangeGL_mem_twistedFixedGroup Fr bL.2⟩ :
@@ -114,15 +106,15 @@ private theorem e6_antidiagonal_decomposition {K : Type} [Field K] [Finite K] [C
       (e6FixedF4EquivAll L bL : ModGL Tag.F4 L) (e6FixedF4EquivAll L bL).2 hup hfix
   have hΦ' : D.Φ = Units.map (entrywiseHom Fr) := by rw [hΦ, hFr₀]
   obtain ⟨t, ht, htu⟩ := hmem
-  obtain ⟨c, rfl⟩ := exists_rootDiagUnit_of_mem_torusGroup ((mem_twistedTorusOf.1 ht).1)
+  obtain ⟨c, rfl⟩ := ggKGEc_exists_rootDiagUnit_of_mem_torusGroup ((mem_twistedTorusOf.1 ht).1)
   obtain ⟨ω, -, hgP, hn, hlang, hconj, -⟩ :=
     CFSG.StandardType.E6GraphNoneSteps.f4LangDatum_transport D Fr hΦ'
-  have hc := rootDiagUnit_mem_adjointGroup_of_isAlgClosed (τ := Tag.F4) (L := L) c
+  have hc := ExcFrames.rootDiagUnit_mem_adjointGroup (τ := Tag.F4) (L := L) c
   have hbg := hconj c hc
   have hy : (⟨D.g0, D.g0_mem⟩ * ⟨_, hc⟩ * ⟨D.g0, D.g0_mem⟩⁻¹ :
       adjointGroup Tag.F4 L) = e6FixedF4EquivAll L bL :=
     Subtype.ext (by rw [Subgroup.coe_mul, Subgroup.coe_mul, Subgroup.coe_inv]; exact htu)
-  rw [hy, coe_embE6F4, MulEquiv.symm_apply_apply] at hbg
+  rw [hy, embE6F4_coe_eq_twistedFixedGroup, MulEquiv.symm_apply_apply] at hbg
   exact ⟨_, ω, c, (embE6F4 L ⟨D.g0, D.g0_mem⟩).2, hgP, hn, hlang, hbg⟩
 
 private theorem e6_moved_centralizer_of_antidiagonal {K : Type} [Field K] [Finite K]
@@ -257,14 +249,14 @@ private theorem twisted_e6_frobenius_fixed_f4_point {K : Type} [Field K] [Finite
     rw [← Subgroup.coe_pow, ← map_pow, hbLp, map_one]; rfl
   have hfix : entrywiseFrobGL Tag.F4 L 2 n (u : ModGL Tag.F4 L) = u := by
     change Units.map (entrywiseHom Fr) (u : ModGL Tag.F4 L) = u
-    rw [units_map_entrywiseHom_eq_baseChangeGL_self, coe_e6FixedF4EquivAll,
+    rw [HardMathSupport.Curtis.NaturalModuleCensus.ExcCross.entrywise_eq_baseChangeGL, coe_e6FixedF4EquivAll,
       ← e6FixedToF4_baseChangeGL Fr bL]
     have hsub : (⟨baseChangeGL Fr (bL : ModGL TwistTag.E6.tag L),
         baseChangeGL_mem_twistedFixedGroup Fr bL.2⟩ :
           twistedFixedGroup TwistTag.E6 L (RingHom.id L)) = bL :=
       Subtype.ext (by
         change baseChangeGL Fr (baseChangeGL ι b) = baseChangeGL ι b
-        rw [← units_map_entrywiseHom_eq_baseChangeGL_self, hbFr])
+        rw [← HardMathSupport.Curtis.NaturalModuleCensus.ExcCross.entrywise_eq_baseChangeGL, hbFr])
     rw [hsub]
   exact ⟨bL, hbL, hup, hfix⟩
 

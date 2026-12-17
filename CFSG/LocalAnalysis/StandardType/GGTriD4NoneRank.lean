@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.StandardType.GGTriD4NoneMarking
+import CFSG.Shared.Mathlib.GroupTheory.Index
 
 public section
 

@@ -4,6 +4,7 @@ public import CFSG.Quasithin.Background.C22PfA
 public import CFSG.Quasithin.Background.A3StructureBasic
 public import CFSG.Quasithin.Vol2.Ch1ModO2
 public import CFSG.Quasithin.Background.C2Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
 
 public section
 
@@ -21,17 +22,6 @@ theorem mem_modO2Image_iff {H A : Subgroup G} {x : ↥H ⧸ CFSG.pCore 2 ↥H} :
   rw [modO2Image, Subgroup.mem_map]
   exact ⟨fun ⟨a, ha, h⟩ => ⟨a, Subgroup.mem_subgroupOf.mp ha, h⟩,
     fun ⟨a, ha, h⟩ => ⟨a, Subgroup.mem_subgroupOf.mpr ha, h⟩⟩
-
-omit [Finite G] in
-theorem mk_eq_one_iff {H : Subgroup G} (h : ↥H) :
-    QuotientGroup.mk' (CFSG.pCore 2 ↥H) h = 1 ↔ (h : G) ∈ pCoreOf 2 H := by
-  rw [QuotientGroup.mk'_apply, QuotientGroup.eq_one_iff]
-  constructor
-  · intro hy
-    exact ⟨h, hy, rfl⟩
-  · rintro ⟨z, hz, hzy⟩
-    have : z = h := Subtype.ext hzy
-    rwa [this] at hz
 
 omit [Finite G] in
 theorem mem_of_mk_mem {H A : Subgroup G} (hQ : pCoreOf 2 H ≤ A) {h : ↥H}
@@ -75,28 +65,11 @@ theorem mk_mem_normalizer {H A : Subgroup G} {x : ↥H}
     · rw [map_mul, map_mul, map_inv, hae]
       group
 
-theorem mem_normalizer_of_conj_mem {Γ : Type*} [Group Γ] [Finite Γ] {A : Subgroup Γ} {g : Γ}
-    (h : ∀ a ∈ A, g * a * g⁻¹ ∈ A) : g ∈ Subgroup.normalizer (A : Set Γ) := by
-  let f : A → A := fun a => ⟨g * a * g⁻¹, h a a.2⟩
-  have hf : Function.Injective f := by
-    intro a b hab
-    apply Subtype.ext
-    have := congrArg Subtype.val hab
-    simpa [f] using this
-  have hsurj := Finite.surjective_of_injective hf
-  rw [Subgroup.mem_normalizer_iff]
-  intro a
-  refine ⟨fun ha => h a ha, fun ha => ?_⟩
-  obtain ⟨b, hb⟩ := hsurj ⟨_, ha⟩
-  have := congrArg Subtype.val hb
-  simp only [f, mul_left_inj, mul_right_inj] at this
-  exact this ▸ b.2
-
 theorem mem_normalizer_of_mk {H R : Subgroup G} (hRH : R ≤ H) (hQ : pCoreOf 2 H ≤ R) {x : ↥H}
     (hx : QuotientGroup.mk' (CFSG.pCore 2 ↥H) x ∈ Subgroup.normalizer
       ((modO2Image H R : Subgroup (↥H ⧸ CFSG.pCore 2 ↥H)) : Set (↥H ⧸ CFSG.pCore 2 ↥H))) :
     (x : G) ∈ Subgroup.normalizer (R : Set G) := by
-  refine mem_normalizer_of_conj_mem fun r hr => ?_
+  refine mem_normalizer_of_forall fun r hr => ?_
   have hrH : r ∈ H := hRH hr
   have h1 : QuotientGroup.mk' (CFSG.pCore 2 ↥H) (x * ⟨r, hrH⟩ * x⁻¹) ∈ modO2Image H R := by
     rw [map_mul, map_mul, map_inv]
@@ -145,7 +118,7 @@ theorem eq_pCoreOf_normalizer_modO2Image {H R : Subgroup G} (hR : IsTwoRadicalIn
       exact ⟨y.2, mem_normalizer_of_mk hRH hQ ((pCoreOf_le 2 N) hy)⟩
     have hnorm : H ⊓ Subgroup.normalizer (R : Set G) ≤ Subgroup.normalizer (P : Set G) := by
       intro g hg
-      refine mem_normalizer_of_conj_mem fun p hp => ?_
+      refine mem_normalizer_of_forall fun p hp => ?_
       obtain ⟨y, hy, rfl⟩ := hp
       have hgN : QuotientGroup.mk' (CFSG.pCore 2 ↥H) ⟨g, hg.1⟩ ∈ N :=
         mk_mem_normalizer (A := R) hg.2

@@ -8,6 +8,7 @@ public import CFSG.RankThree.PartOne.K1214.Basic
 import CFSG.GroupTheory.NormalizerInfCentralizer
 public import CFSG.GH74.QTGen4.DSGen4.Statements
 public import CFSG.Quasithin.Background.A1cA133
+import CFSG.Shared.Mathlib.GroupTheory.Index_3
 
 public section
 
@@ -191,7 +192,7 @@ private theorem exists_k_of_side [Finite G] {L P B Q : Subgroup G}
   have hCinf : C ⊓ L = Q := by
     refine le_antisymm ?_ (le_inf hQC hQL)
     rintro x ⟨hxC, hxL⟩
-    have hxcomm : ∀ l ∈ L, ⁅x, l⁆ ∈ Q := (dsa6_mem_K.mp hxC).2.2
+    have hxcomm : ∀ l ∈ L, ⁅x, l⁆ ∈ Q := (DSBS3.mem_centMod.mp hxC).2.2
     have hxpc : x ∈ pCoreOf 2 L := by
       refine dsa6_K_inf (Q := Q) hquot ?_ hxL hxcomm
       rw [hQdef]
@@ -219,7 +220,7 @@ private theorem exists_k_of_side [Finite G] {L P B Q : Subgroup G}
       ext p
       rw [MonoidHom.mem_ker, Subgroup.mem_subgroupOf]
       show CFSG.Quasithin.Stroth.oTwoQuotConj L ⟨(p : G), hPL p.2⟩ = 1 ↔ (p : G) ∈ C
-      rw [CFSG.Quasithin.Stroth.oTwoQuotConj_eq_one_iff, hCdef, dsa6_mem_K]
+      rw [CFSG.Quasithin.Stroth.oTwoQuotConj_eq_one_iff, hCdef, DSBS3.mem_centMod]
       constructor
       · intro hh
         refine ⟨p.2, hPQ p.2, fun l hl => ?_⟩
@@ -264,7 +265,7 @@ private theorem exists_k_of_side [Finite G] {L P B Q : Subgroup G}
       intro hle
       exact hCne ((inf_eq_left.mpr hle).symm.trans hCinf)
     have h1 : C ⊔ L ≤ P :=
-      sup_le (fun x hx => (dsa6_mem_K.mp (hCdef ▸ hx)).1) hLP
+      sup_le (fun x hx => (DSBS3.mem_centMod.mp (hCdef ▸ hx)).1) hLP
     have h2 : L ≤ C ⊔ L := le_sup_right
     have h3 : L.relIndex P = L.relIndex (C ⊔ L) * (C ⊔ L).relIndex P :=
       (Subgroup.relIndex_mul_relIndex L (C ⊔ L) P h2 h1).symm
@@ -282,9 +283,9 @@ private theorem exists_k_of_side [Finite G] {L P B Q : Subgroup G}
       omega
     exact le_antisymm h1 (Subgroup.relIndex_eq_one.mp h5)
   have hCNL : C ≤ Subgroup.normalizer (L : Set G) :=
-    fun c hc => hPL (dsa6_mem_K.mp (hCdef ▸ hc)).1
+    fun c hc => hPL (DSBS3.mem_centMod.mp (hCdef ▸ hc)).1
   have hCcard : Nat.card C = 3 * Nat.card Q := by
-    have h := CFSG.RankThree.PartOne.K1214.card_sup_mul_card_inf_of_le_normalizer
+    have h := GH74.GLS.Stage1.Thm3.Sec4.M.card_sup_mul_card_inf
       (A := L) (B := C) hCNL
     rw [show L ⊔ C = P by rw [sup_comm, hCsup], inf_comm, hCinf] at h
     have hPL3 : Nat.card P = 3 * Nat.card L := by
@@ -326,7 +327,7 @@ private theorem exists_k_of_side [Finite G] {L P B Q : Subgroup G}
             omega
           exact le_antisymm hXP (Subgroup.relIndex_eq_one.mp hXP1)
     have hCBle : C ⊔ B ≤ P :=
-      sup_le (fun c hc => (dsa6_mem_K.mp (hCdef ▸ hc)).1) hBP
+      sup_le (fun c hc => (DSBS3.mem_centMod.mp (hCdef ▸ hc)).1) hBP
     have hlt : C ⊔ B ≠ B := by
       intro heq
       exact hle (fun c hc => by
@@ -336,7 +337,7 @@ private theorem exists_k_of_side [Finite G] {L P B Q : Subgroup G}
       rcases hBmax (C ⊔ B) le_sup_right hCBle with h | h
       · exact absurd h hlt
       · exact h
-    have hcardCB := CFSG.RankThree.PartOne.K1214.card_sup_mul_card_inf_of_le_normalizer
+    have hcardCB := GH74.GLS.Stage1.Thm3.Sec4.M.card_sup_mul_card_inf
       (A := C) (B := B) hBNC
     rw [hsupCB] at hcardCB
     have hPQC : Nat.card P = 180 * Nat.card Q := by
@@ -373,7 +374,7 @@ private theorem exists_k_of_side [Finite G] {L P B Q : Subgroup G}
     exact Subgroup.mem_subgroupOf.mp (hcomm hy)
   have hLCcomm : ⁅L, C⁆ ≤ Q := by
     refine Subgroup.commutator_le.mpr fun l hl c hc => ?_
-    have h := (dsa6_mem_K.mp (hCdef ▸ hc)).2.2 l hl
+    have h := (DSBS3.mem_centMod.mp (hCdef ▸ hc)).2.2 l hl
     have h' : ⁅c, l⁆⁻¹ ∈ Q := Q.inv_mem h
     simpa [commutatorElement_inv] using h'
   have h3dvd : 3 ∣ Nat.card C := by

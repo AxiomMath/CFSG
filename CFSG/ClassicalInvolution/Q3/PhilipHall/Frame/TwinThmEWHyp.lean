@@ -23,7 +23,7 @@ theorem CentralizersPrinted.conj (hΩ : ConjInvariant Ω) {K W H : Subgroup G}
     rwa [conjSub_inv_conjSub] at this
   have haJ' : g⁻¹ * a * g ∈ K ⊔ conjSub g⁻¹ J := by
     have := conj_mem_conjSub (n := g⁻¹) haJ
-    rwa [conjSub_sup, inv_inv, conjSub_inv_conjSub] at this
+    rwa [Disconnected.AschTight.Sec7.conjSub_sup_eq, inv_inv, conjSub_inv_conjSub] at this
   have haW' : g⁻¹ * a * g ∈ W := by
     have := conj_mem_conjSub (n := g⁻¹) haW
     rwa [inv_inv, conjSub_inv_conjSub] at this
@@ -54,11 +54,6 @@ namespace TwinThmEW
 
 variable {G : Type} [Group G] {Ω : Set (Subgroup G)}
 
-theorem conjSub_inf' (g : G) (A B : Subgroup G) :
-    conjSub g (A ⊓ B) = conjSub g A ⊓ conjSub g B := by
-  ext x
-  simp only [mem_conjSub_iff, Subgroup.mem_inf]
-
 @[expose] def CentAll (Ω : Set (Subgroup G)) (W H : Subgroup G) : Prop :=
   ∀ M ∈ Ω, M ⊓ W ∈ USet Ω → TwinDisc.CentralizersPrinted Ω M W H
 
@@ -82,7 +77,7 @@ theorem CentPairs.conj (hΩ : ConjInvariant Ω) {S W H : Subgroup G} (h : CentPa
   have hM' : conjSub g⁻¹ M ∈ Ω := hΩ g⁻¹ M hM
   have hMW' : conjSub g⁻¹ M ⊓ W ∈ USet Ω := by
     have := USet.conj hΩ hMW g⁻¹
-    rwa [conjSub_inf', conjSub_inv_conjSub] at this
+    rwa [T3CII.late_conjSub_infE, conjSub_inv_conjSub] at this
   have hJ' : conjSub g⁻¹ J ∈ KPerp Ω (conjSub g⁻¹ M) := KPerp_conj hΩ hJ g⁻¹
   have hS' : ∀ {R : Subgroup G}, R ≤ conjSub g S → conjSub g⁻¹ R ≤ S := fun {R} hR => by
     have := conjSub_mono (n := g⁻¹) hR
@@ -93,7 +88,7 @@ theorem CentPairs.conj (hΩ : ConjInvariant Ω) {S W H : Subgroup G} (h : CentPa
     · exact Or.inr (by rw [h1])
   have haR' : g⁻¹ * a * g ∈ conjSub g⁻¹ R₁ ⊔ conjSub g⁻¹ R₂ := by
     have := conj_mem_conjSub (n := g⁻¹) haR
-    rwa [conjSub_sup, inv_inv] at this
+    rwa [Disconnected.AschTight.Sec7.conjSub_sup_eq, inv_inv] at this
   have haW' : g⁻¹ * a * g ∈ W := by
     have := conj_mem_conjSub (n := g⁻¹) haW
     rwa [inv_inv, conjSub_inv_conjSub] at this

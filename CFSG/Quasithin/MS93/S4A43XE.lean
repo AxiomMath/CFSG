@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.MS93.S4A43XD
 public import CFSG.LocalAnalysis.ComponentInitial.LinearHigherMaximalParabolics
+import CFSG.Mathlib.LinearAlgebra.Dimension.Finrank
 
 public section
 
@@ -34,10 +35,10 @@ variable {F : Type} [Field F]
     rintro s ⟨hs1, hs2⟩
     refine ⟨fun p hp => ?_, fun v => ?_⟩
     · have := congrArg (((s⁻¹ : SL3 F) : Matrix (Fin 3) (Fin 3) F) *ᵥ ·) (hs1 p hp)
-      simp only [S46.inv_mulVec_mulVec_SL3] at this
+      simp only [mulVec_inv_mulVec] at this
       exact this.symm
     · have h := hs2 (((s⁻¹ : SL3 F) : Matrix (Fin 3) (Fin 3) F) *ᵥ v)
-      rw [S46.mulVec_inv_mulVec_SL3] at h
+      rw [mulVec_mulVec_inv] at h
       have := P.neg_mem h
       rwa [neg_sub] at this
 
@@ -62,69 +63,22 @@ theorem card_transvGrp_le [Finite F] {P : Submodule F (Fin 3 → F)}
       (t⁻¹ * s).2.1 w hw
     have hv₀k : (((t⁻¹ * s : ↥(transvGrp P)) : SL3 F) : Matrix (Fin 3) (Fin 3) F) *ᵥ v₀ = v₀ := by
       rw [Subgroup.coe_mul, Subgroup.coe_inv, coe_mul_SL3, ← Matrix.mulVec_mulVec, he,
-        S46.inv_mulVec_mulVec_SL3]
+        mulVec_inv_mulVec]
     rw [Matrix.mulVec_add, Matrix.mulVec_smul, hwk, hv₀k]
   have h1 : t⁻¹ * s = 1 := Subtype.ext (eq_one_of_mulVec_eq_self hk)
   rw [← mul_left_cancel_iff (a := t⁻¹), h1, inv_mul_cancel]
-
-theorem mulVec_mem_of_mem_stabilizer {P : Submodule F (Fin 3 → F)} {s : SL3 F}
-    (hs : s ∈ Stab₃ P) {v : Fin 3 → F} (hv : v ∈ P) :
-    ((s : SL3 F) : Matrix (Fin 3) (Fin 3) F) *ᵥ v ∈ P := by
-  have hs' : P.map (Matrix.mulVecLin ((s : SL3 F) : Matrix (Fin 3) (Fin 3) F)) = P := hs
-  rw [← hs']
-  exact ⟨v, hv, rfl⟩
 
 theorem conj_mem_transvGrp {P : Submodule F (Fin 3 → F)} {s g : SL3 F} (hs : s ∈ Stab₃ P)
     (hg : g ∈ transvGrp P) : s * g * s⁻¹ ∈ transvGrp P := by
   have hsi : s⁻¹ ∈ Stab₃ P := Subgroup.inv_mem _ hs
   refine ⟨fun p hp => ?_, fun v => ?_⟩
   · rw [coe_mul_SL3, coe_mul_SL3, ← Matrix.mulVec_mulVec, ← Matrix.mulVec_mulVec,
-      hg.1 _ (mulVec_mem_of_mem_stabilizer hsi hp), S46.mulVec_inv_mulVec_SL3]
-  · have h := mulVec_mem_of_mem_stabilizer hs
+      hg.1 _ (D432.mulVec_mem_of_mem_stabilizer' hsi hp), mulVec_mulVec_inv]
+  · have h := D432.mulVec_mem_of_mem_stabilizer' hs
       (hg.2 (((s⁻¹ : SL3 F) : Matrix (Fin 3) (Fin 3) F) *ᵥ v))
-    rw [Matrix.mulVec_sub, S46.mulVec_inv_mulVec_SL3] at h
+    rw [Matrix.mulVec_sub, mulVec_mulVec_inv] at h
     rw [coe_mul_SL3, coe_mul_SL3, ← Matrix.mulVec_mulVec, ← Matrix.mulVec_mulVec]
     exact h
-
-theorem eq_top_of_stabilizer_le {P : Submodule F (Fin 3 → F)} (hP : Module.finrank F P = 2)
-    {A : Subgroup (SL3 F)} (hA : Stab₃ P ≤ A) (hne : ¬ A ≤ Stab₃ P) : A = ⊤ := by
-  obtain ⟨g₀, hg₀⟩ := CFSG.LocalAnalysis.ComponentInitial.LinearFlag.exists_map_flagSpace_eq P
-  rw [hP] at hg₀
-  have hconj := CFSG.LocalAnalysis.ComponentInitial.LinearFlag.stabilizer_map_conj g₀ (Flag₃ 3 F 2)
-  rw [hg₀] at hconj
-  set A' := A.map (MulAut.conj g₀⁻¹ : SL3 F →* SL3 F) with hA'
-  have hle : Stab₃ (Flag₃ 3 F 2) ≤ A' := by
-    intro x hx
-    refine ⟨g₀ * x * g₀⁻¹, hA ?_, ?_⟩
-    · rw [← hconj]
-      exact ⟨x, hx, rfl⟩
-    · simp [mul_assoc]
-  rcases CFSG.LocalAnalysis.ComponentInitial.LinearFlag.eq_of_stabilizer_flagSpace_le A' hle with
-    h1 | h1
-  · exfalso
-    apply hne
-    intro a ha
-    have : g₀⁻¹ * a * g₀ ∈ A' := ⟨a, ha, by simp⟩
-    rw [h1] at this
-    rw [← hconj]
-    exact ⟨_, this, by simp [mul_assoc]⟩
-  · rw [eq_top_iff]
-    intro a _
-    have : g₀⁻¹ * a * g₀ ∈ A' := by rw [h1]; exact Subgroup.mem_top _
-    obtain ⟨b, hb, hbe⟩ := this
-    have : b = a := by
-      have := congrArg (fun y => g₀ * y * g₀⁻¹) hbe
-      simpa [mul_assoc] using this
-    rw [← this]
-    exact hb
-
-theorem le_of_finrank_eq_one {r H : Submodule F (Fin 3 → F)} (hr : Module.finrank F r = 1)
-    {x : Fin 3 → F} (hx : x ∈ r) (hx0 : x ≠ 0) (hxH : x ∈ H) : r ≤ H := by
-  have hspan : Submodule.span F {x} = r :=
-    Submodule.eq_of_le_of_finrank_eq ((Submodule.span_singleton_le_iff_mem _ _).mpr hx)
-      (by rw [finrank_span_singleton hx0, hr])
-  rw [← hspan]
-  exact (Submodule.span_singleton_le_iff_mem _ _).mpr hxH
 
 theorem exists_mem_not_mem_span_ne {P r : Submodule F (Fin 3 → F)} (hP : Module.finrank F P = 2)
     (hr : Module.finrank F r = 1) (hrP : r ≤ P) (m : Submodule F (Fin 3 → F)) :
@@ -218,14 +172,14 @@ theorem natImage_map_conj (g : ↥K) {A : Subgroup G} :
   constructor
   · intro hs
     obtain ⟨a, ha, rfl⟩ := mem_natImage.mp hs
-    rw [mem_map_conj] at ha
+    rw [mem_map_conj_iff'] at ha
     refine ⟨toSL3 φ (g⁻¹ * a * g), mem_natImage.mpr ⟨g⁻¹ * a * g, ha, rfl⟩, ?_⟩
     simp [map_mul, mul_assoc]
   · rintro ⟨t, ht, rfl⟩
     obtain ⟨a, ha, rfl⟩ := mem_natImage.mp ht
     refine mem_natImage.mpr ⟨g * a * g⁻¹, ?_, by simp [map_mul]⟩
     simp only [Subgroup.coe_mul, Subgroup.coe_inv]
-    exact conj_mem_map_conj ha
+    exact conj_mem_map ha
 
 end NatImage
 
@@ -330,7 +284,7 @@ theorem eq_stab_of_gab_le (hsurj : Function.Surjective ψ) {ρ : Vtx 𝔛} (hα�
     exact mem_natImage.mpr ⟨g, hgab (c.mem_gab_of_mem_stabilizer hα hψ hαρ hs), rfl⟩
   have hne : ¬ natImage ψ K ≤ Stab₃ (commN (natImage ψ (Qv 𝔛 ρ))) := fun hle =>
     hz (hle (mem_natImage.mpr ⟨z, hzK, rfl⟩))
-  have htop := eq_top_of_stabilizer_le (c.finrank_commN_qv hα hψ hαρ) hA hne
+  have htop := D432.eq_top_of_stabilizer_le' (c.finrank_commN_qv hα hψ hαρ) hA hne
   refine le_antisymm hK fun g hg => ?_
   have hmem : toSL3 ψ ⟨g, hg⟩ ∈ natImage ψ K := htop ▸ Subgroup.mem_top _
   obtain ⟨k, hk, hke⟩ := mem_natImage.mp hmem
@@ -379,12 +333,12 @@ theorem exists_gen_ne {α α' : Vtx 𝔛} (hs : Star 𝔛 α α') {ρ₀ : Vtx �
       (Fin 3 → F) →ₗ[F] (Fin 3 → F)) =
         Matrix.mulVecLin ((s : SL3 F) : Matrix (Fin 3) (Fin 3) F) := by
     ext x
-    simp [Matrix.SpecialLinearGroup.toLin'_apply, Matrix.toLin'_apply]
+    simp [Matrix.SpecialLinearGroup.toLin'_apply]
   have hPρ : commN (natImage ψ (Qv 𝔛 ((g : 𝔘) • geo 𝔛 α α' 1))) =
       Submodule.span F {v} ⊔ Submodule.span F {w} := by
     rw [qv_smul, natImage_map_conj, commN_map_conj, hg, hlin, hsH]
   refine ⟨_, hαρ, ?_, fun heq => ?_⟩
-  · obtain ⟨z, hzZ, hzQ⟩ := IsConcreteLE.not_le_iff_exists.mp (c.not_zm_le_qv hs)
+  · obtain ⟨z, hzZ, hzQ⟩ := not_le_iff_exists_mem_notMem.mp (c.not_zm_le_qv hs)
     have hzs : z ∈ stab 𝔛 α := hZs hzZ
     refine c.eq_stab_of_gab_le hα hψ hsurj hαρ (sup_le inf_le_left hZs) le_sup_left
       (z := ⟨z, hzs⟩) (le_sup_right (a := Gab 𝔛 α _) hzZ) ?_
@@ -408,7 +362,7 @@ theorem exists_gen_ne {α α' : Vtx 𝔛} (hs : Star 𝔛 α α') {ρ₀ : Vtx �
       rw [Matrix.mulVec_add, Matrix.mulVec_smul, htT.1 p hp, heq]
     have hwH : w ∈ Submodule.span F {v} ⊔ Submodule.span F {w} :=
       Submodule.mem_sup_right (Submodule.mem_span_singleton_self w)
-    have hdiff := Submodule.sub_mem _ (mulVec_mem_of_mem_stabilizer hstab hwH) hwH
+    have hdiff := Submodule.sub_mem _ (D432.mulVec_mem_of_mem_stabilizer' hstab hwH) hwH
     have hrH := le_of_finrank_eq_one hr htr (sub_ne_zero.mpr htw) hdiff
     apply hvr
     have hle : commN (natImage ψ (ZM 𝔛 α')) ≤ Submodule.span F {v} := hHP ▸ le_inf hrH hrP₀

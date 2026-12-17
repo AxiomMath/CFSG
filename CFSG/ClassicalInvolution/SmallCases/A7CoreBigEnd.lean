@@ -1,6 +1,7 @@
 module
 
 public import CFSG.ClassicalInvolution.SmallCases.A7CoreBig
+import CFSG.Mathlib.Algebra.Group.Basic
 
 public section
 
@@ -24,7 +25,7 @@ theorem big_order_contradiction {K : Subgroup F} {z : F} (hK : IsClassical2A7 �
   have hz2 : z * z = 1 := hKz.sq
   have ht2 : t * t = 1 := hJt.sq
   have hvK : conjSub v⁻¹ K ≠ K := conjSub_inv_ne hv
-  have hvz' : v⁻¹ * z * v = z := conj_eq_of_comm hvz
+  have hvz' : v⁻¹ * z * v = z := conj_eq_of_commute hvz
   have htz : z * t = t * z := by
     have h := hKz.conj_eq (conjSub_eq_of_mem_normalizer htK)
     exact (mul_inv_eq_iff_eq_mul.mp h).symm

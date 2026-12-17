@@ -2,6 +2,9 @@ module
 
 public import CFSG.ClassicalGroups.Orthogonal.Eichler
 public import CFSG.ClassicalGroups.Orthogonal.Hyperbolic
+import CFSG.Mathlib.Algebra.CharP.Invertible
+import CFSG.Mathlib.LinearAlgebra.QuadraticForm.Basic
+import CFSG.Shared.Mathlib.LinearAlgebra.QuadraticForm.Basic
 
 public section
 
@@ -12,15 +15,6 @@ open QuadraticMap CFSG.ClassicalGroups.Orthogonal Module Submodule
 namespace FlagRadical
 
 variable {K V : Type*} [Field K] [AddCommGroup V] [Module K V] {Q : QuadraticForm K V}
-
-theorem polar_map_semilinear {σ : K ≃+* K} {T : V ≃+ V} (hTQ : ∀ v, Q (T v) = σ (Q v))
-    (x y : V) : polar Q (T x) (T y) = σ (polar Q x y) := by
-  rw [polar, polar, ← map_add T, hTQ, hTQ, hTQ, map_sub, map_sub]
-
-theorem symm_smul {σ : K ≃+* K} {T : V ≃+ V} (hTs : ∀ (a : K) v, T (a • v) = σ a • T v)
-    (a : K) (v : V) : T.symm (a • v) = σ.symm a • T.symm v := by
-  apply T.injective
-  rw [T.apply_symm_apply, hTs, RingEquiv.apply_symm_apply, T.apply_symm_apply]
 
 theorem indep3_of_not_mem_span {p q r : V} (hpq : LinearIndependent K ![p, q])
     (hr : r ∉ span K {p, q}) :
@@ -49,7 +43,7 @@ theorem exists_pair_of_two_le {L : Submodule K V} (hL : 2 ≤ finrank K L) {w : 
     have := finrank_span_singleton (K := K) hw0
     rw [h] at this
     omega
-  obtain ⟨u, huL, hu⟩ := IsConcreteLE.exists_of_lt hlt
+  obtain ⟨u, huL, hu⟩ := exists_mem_notMem_of_lt hlt
   refine ⟨u, huL, LinearIndependent.pair_iff.2 fun s t hst => ?_⟩
   by_cases ht : t = 0
   · subst ht
@@ -79,7 +73,7 @@ theorem exists_third_of_three_le {L : Submodule K V} (hL : 3 ≤ finrank K L) {p
     have := finrank_span_eq_card hpq
     rw [Matrix.range_cons_cons_empty, Fintype.card_fin, h] at this
     omega
-  obtain ⟨r, hrL, hr⟩ := IsConcreteLE.exists_of_lt hlt
+  obtain ⟨r, hrL, hr⟩ := exists_mem_notMem_of_lt hlt
   exact ⟨r, hrL, indep3_of_not_mem_span hpq hr⟩
 
 theorem exists_eq_smul_of_mem_inter {p q r x : V}
@@ -257,11 +251,6 @@ theorem semilinear_scalar_mod {σ : K ≃+* K} {T : V ≃+ V}
   have h5 : σ a * lam = a * lam := by rw [mul_comm a]; exact sub_eq_zero.1 h4
   exact mul_right_cancel₀ hlam0 h5
 
-theorem eq_one_of_mul_self_eq_one [CharP K 2] {x : K} (hx : x * x = 1) : x = 1 := by
-  rcases mul_self_eq_one_iff.mp hx with h | h
-  · exact h
-  · rw [h, CharTwo.neg_eq]
-
 theorem pow_four_of_flag [CharP K 2] {W Z : Submodule K V}
     (hWiso : ∀ x ∈ W, ∀ y ∈ W, polar Q x y = 0) {T : V ≃+ V}
     (hTB : ∀ x y, polar Q (T x) (T y) = polar Q x y) (hTZ : ∀ z ∈ Z, T z = z)
@@ -354,7 +343,7 @@ theorem semilinear_commute_eichler [Finite K] [CharP K 2] [FiniteDimensional K V
     · obtain ⟨c, hc'⟩ := isSquare_of_charTwo' (Q b * (Q a)⁻¹)
       refine ⟨b + c • a, W.add_mem hbW (W.smul_mem c haW), ?_, fun h => ?_⟩
       · have hc2 : c ^ 2 * Q a = Q b := by rw [pow_two, ← hc', inv_mul_cancel_right₀ hQa]
-        rw [QuadraticMap.map_add Q, map_smul_eq_sq, polar_smul_right_eq, polar_comm,
+        rw [QuadraticMap.map_add Q, ClassicalGroups.Orthogonal.map_smul_eq_sq, polar_smul_right_eq, polar_comm,
           hWiso a haW b hbW, mul_zero, add_zero, hc2]
         exact CharTwo.add_self_eq_zero (Q b)
       · have := LinearIndependent.pair_iff.1 hab c 1 (by rw [one_smul, add_comm]; exact h)
@@ -409,7 +398,7 @@ theorem semilinear_commute_eichler [Finite K] [CharP K 2] [FiniteDimensional K V
       hlam0
       (hTu w₁ (hWL hw₁W)) ⟨0, by rw [hTu w₂ (hWL hw₂W), zero_smul, add_zero]⟩
       (hc w₁ hw₁W hw₁ w₂ (hWL hw₂W))
-    have hlam1 : lam = 1 := eq_one_of_mul_self_eq_one h1
+    have hlam1 : lam = 1 := eq_one_of_mul_self_charTwo h1
     exact ⟨hσ, pow_four_of_flag hWiso hTB (Z := (⊥ : Submodule K V))
       (fun z hz => by rw [(mem_bot K).1 hz, map_zero])
       (fun u hu => by rw [hTu u hu, hlam1, one_smul, sub_self]; exact zero_mem _)⟩
@@ -481,11 +470,11 @@ theorem semilinear_commute_eichler [Finite K] [CharP K 2] [FiniteDimensional K V
     have hTw₁ : T w₁ = lam • w₁ + μ • w₀ := by rw [hμ]; abel
     have h2 : lam * lam = 1 := by
       have h3 := hTQ w₁
-      rw [hσ, hTw₁, QuadraticMap.map_add Q, map_smul_eq_sq, map_smul_eq_sq, hw₀,
+      rw [hσ, hTw₁, QuadraticMap.map_add Q, ClassicalGroups.Orthogonal.map_smul_eq_sq, ClassicalGroups.Orthogonal.map_smul_eq_sq, hw₀,
         polar_smul_left_eq, polar_smul_right_eq, hWiso w₁ hw₁W w₀ hw₀W] at h3
       have h4 : (lam * lam) * Q w₁ = 1 * Q w₁ := by linear_combination h3
       exact mul_right_cancel₀ hw₁Q h4
-    have hlam1 : lam = 1 := eq_one_of_mul_self_eq_one h2
+    have hlam1 : lam = 1 := eq_one_of_mul_self_charTwo h2
     have hc₀1 : c₀ = 1 := by rwa [hlam1, one_mul] at h1
     refine ⟨hσ, pow_four_of_flag hWiso hTB (Z := K ∙ w₀) ?_ ?_⟩
     · intro z hz

@@ -4,6 +4,10 @@ public import CFSG.LocalAnalysis.RankThreeTheoremC.KFactProofs.SmallRank.ZAction
 public import CFSG.LocalAnalysis.RankThreeTheoremC.KFactProofs.SmallRank.ZAction628.Halving
 public import CFSG.LocalAnalysis.SectionRank.Ccomm.Critical
 public import CFSG.LocalAnalysis.RankThreeTheoremC.GL83SmallRank62yDefs
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -336,7 +340,7 @@ theorem orderFive_aux {f : ℕ} (hf : f.Prime) (hexp : ∀ x : G, x ^ f = 1)
       calc (Subgroup.centralizer (B : Set G)).index * Nat.card B
           ≤ Nat.card (Subgroup.center G) ^ j * Nat.card B := Nat.mul_le_mul_right _ h2
         _ ≤ f ^ 5 := orderFive_arith hf.two_le hz (by rw [mul_comm]; exact h1) (hrank B hB)
-    · rw [IsConcreteLE.not_le_iff_exists] at hcB
+    · rw [not_le_iff_exists_mem_notMem] at hcB
       obtain ⟨x, hxC, hxB⟩ := hcB
       have hxc : ∀ b ∈ B, b * x = x * b := by
         intro b hb
@@ -528,27 +532,6 @@ theorem commutator_pow_le_frattini {f : ℕ} [Fact f.Prime] {C : Subgroup K} (hC
   subst this
   exact hy
 
-omit [Finite K] in
-theorem frattini_zpow_eq_one_or {t : K} (ht2 : t ^ 2 = 1) (n : ℤ) : t ^ n = 1 ∨ t ^ n = t := by
-  have hn : n = 2 * (n / 2) + n % 2 := (Int.mul_ediv_add_emod n 2).symm
-  have h2 : t ^ (2 : ℤ) = 1 := by simpa using ht2
-  rcases Int.emod_two_eq_zero_or_one n with h | h
-  · left
-    rw [hn, h, add_zero, zpow_mul, h2, one_zpow]
-  · right
-    rw [hn, h, zpow_add, zpow_mul, h2, one_zpow, one_mul, zpow_one]
-
-omit [Finite K] in
-theorem frattini_isPGroup_zpowers {t : K} (ht2 : t ^ 2 = 1) : IsPGroup 2 (zpowers t) := by
-  intro g
-  obtain ⟨n, hn⟩ := Subgroup.mem_zpowers_iff.mp g.2
-  refine ⟨1, ?_⟩
-  apply Subtype.ext
-  have h2 : t ^ (2 : ℤ) = 1 := by simpa using ht2
-  change (g : K) ^ (2 ^ 1) = 1
-  rw [← hn, pow_one, ← zpow_natCast, ← zpow_mul, mul_comm, zpow_mul]
-  simpa using congrArg (fun a => a ^ n) h2
-
 theorem eq_of_trivial_on_quotient {f : ℕ} [Fact f.Prime] (hf2 : f ≠ 2) {C M₀ : Subgroup K}
     (hC : IsPGroup f C) (hM : M₀ ≤ C) (_hMn : ∀ x ∈ C, ∀ m ∈ M₀, x * m * x⁻¹ ∈ M₀)
     (hfr : M₀.subgroupOf C ≤ frattini ↥C) {t : K} (ht2 : t ^ 2 = 1)
@@ -567,7 +550,7 @@ theorem eq_of_trivial_on_quotient {f : ℕ} [Fact f.Prime] (hf2 : f ≠ 2) {C M�
       (zpowers_le.mpr htM) hq (x := x) (by
         intro s hs
         obtain ⟨n, rfl⟩ := Subgroup.mem_zpowers_iff.mp hs
-        rcases frattini_zpow_eq_one_or ht2 n with h | h
+        rcases rankBound_zpow_cases ht2 n with h | h
         · rw [h]; simp
         · rw [h]; exact htriv x hx)
     exact ⟨m, hm, hfix t (mem_zpowers t)⟩
@@ -680,26 +663,11 @@ open scoped commutatorElement
 variable {K : Type} [Group K] [Finite K]
 
 omit [Finite K] in
-theorem critSection_mem_normalizer {H : Subgroup K} {g : K} (h1 : ∀ x ∈ H, g * x * g⁻¹ ∈ H)
-    (h2 : ∀ x ∈ H, g⁻¹ * x * g ∈ H) : g ∈ normalizer (H : Set K) := by
-  rw [mem_normalizer_iff]
-  intro x
-  exact ⟨h1 x, fun hx => by simpa [mul_assoc] using h2 _ hx⟩
-
-omit [Finite K] in
-theorem critSection_conj_mem {X : Subgroup K} {C₀ : Subgroup ↥X} (hC₀ : C₀.Characteristic) {g : K}
-    (hg : g ∈ normalizer (X : Set K)) {c : K} (hc : c ∈ C₀.map X.subtype) :
-    g * c * g⁻¹ ∈ C₀.map X.subtype := by
-  obtain ⟨c₀, hc₀, rfl⟩ := Subgroup.mem_map.mp hc
-  have h := CFSG.SectionRank.Ccomm.char_apply_mem hC₀ (X.normalizerMonoidHom ⟨g, hg⟩) hc₀
-  exact Subgroup.mem_map.mpr ⟨_, h, rfl⟩
-
-omit [Finite K] in
 theorem critSection_normalizes_critical {X G : Subgroup K} (hG : G ≤ normalizer (X : Set K))
     {C₀ : Subgroup ↥X} (hC₀ : C₀.Characteristic) {g : K} (hg : g ∈ G) :
     g ∈ normalizer ((C₀.map X.subtype : Subgroup K) : Set K) :=
-  critSection_mem_normalizer (fun _ hx => critSection_conj_mem hC₀ (hG hg) hx)
-    (fun _ hx => by simpa using critSection_conj_mem hC₀ (hG (inv_mem hg)) hx)
+  mem_normalizer_of_conj' (fun _ hx => pu_conj_mem hC₀ (hG hg) hx)
+    (fun _ hx => by simpa using pu_conj_mem hC₀ (hG (inv_mem hg)) hx)
 
 omit [Finite K] in
 theorem critSection_M0_conj_mem {f : ℕ} {C : Subgroup K} {g : K} (hg : g ∈ normalizer (C : Set K))
@@ -715,11 +683,11 @@ theorem critSection_M0_conj_mem {f : ℕ} {C : Subgroup K} {g : K} (hg : g ∈ n
       have e : g * ⁅a, b⁆ * g⁻¹ = ⁅g * a * g⁻¹, g * b * g⁻¹⁆ := by
         simp only [commutatorElement_def]; group
       rw [mem_comap, MulEquiv.coe_toMonoidHom, MulAut.conj_apply, e]
-      exact mem_sup_left (commutator_mem_commutator (hC a ha) (hC b hb))
+      exact Subgroup.mem_sup_left (commutator_mem_commutator (hC a ha) (hC b hb))
     · rw [closure_le]
       rintro _ ⟨y, hy, rfl⟩
       rw [SetLike.mem_coe, mem_comap, MulEquiv.coe_toMonoidHom, MulAut.conj_apply, ← conj_pow]
-      exact mem_sup_right (subset_closure ⟨_, hC y hy, rfl⟩)
+      exact Subgroup.mem_sup_right (subset_closure ⟨_, hC y hy, rfl⟩)
   exact key hm
 
 omit [Finite K] in
@@ -765,7 +733,7 @@ theorem exists_critical_section {p f : ℕ} {S X N : Subgroup K} {z : K} (h : Se
   have : Fact f.Prime := ⟨h.hf⟩
   obtain ⟨⟨C₀, hC₀⟩, -⟩ := CFSG.SectionRank.Ccomm.thompson_critical_subgroup (p := f) h.hX
   obtain ⟨C, hCdef⟩ : ∃ C : Subgroup K, C = C₀.map X.subtype := ⟨_, rfl⟩
-  have hRX : R ≤ normalizer (X : Set K) := fun g hg => h.hSX (mem_sup_left (hRS hg))
+  have hRX : R ≤ normalizer (X : Set K) := fun g hg => h.hSX (Subgroup.mem_sup_left (hRS hg))
   have hCX : C ≤ X := hCdef ▸ Subgroup.map_subtype_le C₀
   have hCp : IsPGroup f ↥C := h.hX.to_le hCX
   have hRC : ∀ g ∈ R, g ∈ normalizer (C : Set K) := fun g hg =>
@@ -787,12 +755,12 @@ theorem exists_critical_section {p f : ℕ} {S X N : Subgroup K} {z : K} (h : Se
   have hMn : ∀ x ∈ C, ∀ m ∈ M₀, x * m * x⁻¹ ∈ M₀ := fun x hx m hm =>
     critSection_M0_conj_mem (Subgroup.le_normalizer hx) hm
   have hRM : ∀ g ∈ R, g ∈ normalizer (M₀ : Set K) := fun g hg =>
-    critSection_mem_normalizer (fun _ hx => critSection_M0_conj_mem (hRC g hg) hx)
+    mem_normalizer_of_conj' (fun _ hx => critSection_M0_conj_mem (hRC g hg) hx)
       (fun _ hx => by simpa using critSection_M0_conj_mem (hRC g⁻¹ (inv_mem hg)) hx)
   obtain ⟨W, iA, iM, iF, π, ρ, hadd, hker, hsurj, hπρ⟩ :=
     exists_elemSection (f := f) (Y := C) (M := M₀) (G := R) hM₀C hMn
-      (fun x hx y hy => mem_sup_left (commutator_mem_commutator hx hy))
-      (fun x hx => mem_sup_right (subset_closure ⟨x, hx, rfl⟩)) hRC hRM
+      (fun x hx y hy => Subgroup.mem_sup_left (commutator_mem_commutator hx hy))
+      (fun x hx => Subgroup.mem_sup_right (subset_closure ⟨x, hx, rfl⟩)) hRC hRM
   have hnt : ∃ w : W, ρ ⟨t, htR⟩ w ≠ w := by
     by_contra hcon'
     have hcon : ∀ w : W, ρ ⟨t, htR⟩ w = w := fun w => not_not.mp fun hne => hcon' ⟨w, hne⟩
@@ -922,20 +890,6 @@ open scoped commutatorElement
 
 variable {K : Type} [Group K] [Finite K]
 
-omit [Finite K] in
-theorem rankBound_zpow_cases {y : K} (hy2 : y ^ 2 = 1) (n : ℤ) : y ^ n = 1 ∨ y ^ n = y := by
-  have h2 : y ^ (2 : ℤ) = 1 := by exact_mod_cast hy2
-  have hn : y ^ n = (y ^ (2 : ℤ)) ^ (n / 2) * y ^ (n % 2) := by
-    rw [← zpow_mul, ← zpow_add]
-    congr 1
-    omega
-  rw [hn, h2, one_zpow, one_mul]
-  rcases Int.emod_two_eq_zero_or_one n with h0 | h1
-  · left
-    rw [h0, zpow_zero]
-  · right
-    rw [h1, zpow_one]
-
 theorem rankBound_not_two_dvd {f : ℕ} [Fact f.Prime] (hf2 : f ≠ 2) {M : Subgroup K}
     (hM : IsPGroup f M) : ¬ 2 ∣ Nat.card M := by
   obtain ⟨n, hn⟩ := hM.exists_card_eq
@@ -944,22 +898,11 @@ theorem rankBound_not_two_dvd {f : ℕ} [Fact f.Prime] (hf2 : f ≠ 2) {M : Subg
   have h' := Nat.Prime.dvd_of_dvd_pow Nat.prime_two h
   exact hf2 ((Nat.prime_dvd_prime_iff_eq Nat.prime_two Fact.out).mp h').symm
 
-omit [Finite K] in
-theorem rankBound_isPGroup_zpowers {y : K} (hy2 : y ^ 2 = 1) : IsPGroup 2 (zpowers y) := by
-  intro g
-  refine ⟨1, ?_⟩
-  obtain ⟨g, hg⟩ := g
-  obtain ⟨n, rfl⟩ := mem_zpowers_iff.mp hg
-  apply Subtype.ext
-  show (y ^ n) ^ (2 ^ 1) = 1
-  rw [pow_one, ← zpow_natCast, ← zpow_mul, mul_comm, zpow_mul]
-  simp [hy2]
-
 theorem rankBound_fixed_lift {f : ℕ} [Fact f.Prime] (hf2 : f ≠ 2) {M₀ : Subgroup K} {y : K}
     (hM₀ : IsPGroup f M₀) (hy2 : y ^ 2 = 1) (hyM : y ∈ normalizer (M₀ : Set K)) {x₀ : K}
     (hx : x₀⁻¹ * (y * x₀ * y⁻¹) ∈ M₀) : ∃ m ∈ M₀, y * (x₀ * m) = x₀ * m * y := by
   obtain ⟨m, hm, hfix⟩ := exists_fixed_in_coset (q := 2) (T := zpowers y) (M := M₀)
-    (rankBound_isPGroup_zpowers hy2) (zpowers_le.mpr hyM) (rankBound_not_two_dvd hf2 hM₀) (x := x₀)
+    (frattini_isPGroup_zpowers hy2) (zpowers_le.mpr hyM) (rankBound_not_two_dvd hf2 hM₀) (x := x₀)
     (by
       intro s hs
       obtain ⟨n, rfl⟩ := mem_zpowers_iff.mp hs

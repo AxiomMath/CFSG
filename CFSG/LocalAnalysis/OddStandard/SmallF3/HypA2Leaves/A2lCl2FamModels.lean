@@ -11,6 +11,7 @@ public import CFSG.ClassicalInvolution.Models.SymplecticPairs.RootSp2
 public import CFSG.LieType.HighestRoot.CentChevalleySLThree
 public import CFSG.LieType.Universal.Symplectic
 public import CFSG.LieType.Universal.SpecialLinear
+import CFSG.Mathlib.Data.Nat.Prime.Defs
 
 public noncomputable section
 
@@ -45,8 +46,8 @@ theorem cl24_oddLie_statedSp {k : Type} [Field k] [Finite k] {p j : ℕ} (hp : p
     by_cases h3 : p ^ j = 3
     · have : Group.IsSolvable (StatedSp 1 k) :=
         LieType.HighestRoot.isSolvable_of_mulEquiv (hk.trans h3) e.symm
-      exact absurd hL (not_isComponent_of_isSolvable L)
-    · have hq5 := five_le_pow hp hp2 hj h3
+      exact absurd hL (GH74.Uniqueness.SU.SU0.not_isComponent_of_isSolvable L)
+    · have hq5 := five_le_pow_of_ne_three hp hp2 hj h3
       have hadm : StatedLieAdmissible .PSL 2 p j :=
         admissible_PSL hp hj le_rfl (Or.inr (by omega)) (Or.inr h3)
       have hSL := CatalogueBGeneralLinear.specialLinear_quasisimple 2 k le_rfl
@@ -77,7 +78,7 @@ theorem cl24_oddLie_GL {k : Type} [Field k] [Finite k] {p j : ℕ} (hp : p.Prime
     Cl24Q p Rel L := by
   by_cases hsmall : n = 1 ∨ n = 2 ∧ (Nat.card k = 2 ∨ Nat.card k = 3)
   · have := CatalogueBGeneralLinear.generalLinear_small_solvable n k hsmall
-    exact absurd hL (not_isComponent_of_isSolvable L)
+    exact absurd hL (GH74.Uniqueness.SU.SU0.not_isComponent_of_isSolvable L)
   obtain ⟨hn2, h22, h23⟩ := CatalogueBGeneralLinear.retained_parameters n k hn hsmall
   have : Group.IsPerfect L := hL.1.1
   have : Nontrivial L := LocalCores.isQuasisimple_nontrivial hL.1
@@ -96,15 +97,15 @@ theorem cl24_oddLie_unitary {E W : Type} [Field E] [Finite E] [AddCommGroup W] [
     {L : Subgroup (CatalogueBUnitaryIsometry.isometryGroup h)} (hL : IsComponent L)
     {Rel : ℕ → Prop} (hRel : ∀ f', f' = e → Rel f' := by cl24_rel) :
     Cl24Q ℓ Rel L := by
-  have hq3 := three_le_pow hℓ hℓ2 he
+  have hq3 := three_le_prime_pow hℓ hℓ2 he
   have hfix := card_fixedSubfield hsigma hne hE
   rcases Nat.lt_or_ge (Module.finrank E W) 3 with hW3 | hW3
   · have hd : Module.finrank E W = 2 := by omega
     by_cases h3 : ℓ ^ e = 3
     · have := CatalogueBUnitaryIsometry.isometry_two_three_solvable h hsym hnd hsigma hne hd
         (hfix.trans h3)
-      exact absurd hL (not_isComponent_of_isSolvable L)
-    · have hq5 := five_le_pow hℓ hℓ2 he h3
+      exact absurd hL (GH74.Uniqueness.SU.SU0.not_isComponent_of_isSolvable L)
+    · have hq5 := five_le_pow_of_ne_three hℓ hℓ2 he h3
       have hquasi := CatalogueBUnitaryIsometry.specialIsometry_two_quasisimple h hsym hnd hsigma
         hne hd (by rw [hfix]; omega) (by rw [hfix]; exact h3)
       obtain ⟨-, -, eSL, -⟩ := CatalogueBUnitaryTwo.exists_unitary_two_special_linear_isomorphism

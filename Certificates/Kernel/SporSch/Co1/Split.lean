@@ -14,19 +14,14 @@ open CFSG.KC.Enum CFSG.KS CFSG.KS.Raw CFSG.KS.SporSch.M24 CFSG.KS.SporSch.Orb CF
 open CFSG.Sporadic.Co1Schreier CFSG.Sporadic.Co1Schreier.Native
 open CertificateChecks.KernelSporSch.Co1Packed CertificateChecks.KernelSporSch.Co1Elem
 
-theorem ngetL_eq : ∀ (l : List (List Nat)) (i : Nat), ngetL l i = l.getD i []
-  | [], _ => rfl
-  | _ :: _, 0 => rfl
-  | _ :: l, i + 1 => ngetL_eq l i
-
 theorem a_eq : aR = unpack 24 24 (AB 0) := by rw [aR_u, Nat.eq_of_beq_eq_true kAB0]
 theorem b_eq : bR = unpack 24 24 (AB 1) := by rw [bR_u, Nat.eq_of_beq_eq_true kAB1]
 theorem ai_eq : inv aR = unpack 24 24 (ABI 0) := by
   rw [aR_u]
-  exact (invOKK_sound ((bAnd_iff (invOKK PA (ABI 0)) (invOKK PB (ABI 1))).1 kab).1).2
+  exact (CFSG.KS.SporSch.M24.MatL.invOK_of ((bAnd_iff (invOKK PA (ABI 0)) (invOKK PB (ABI 1))).1 kab).1).2
 theorem bi_eq : inv bR = unpack 24 24 (ABI 1) := by
   rw [bR_u]
-  exact (invOKK_sound ((bAnd_iff (invOKK PA (ABI 0)) (invOKK PB (ABI 1))).1 kab).2).2
+  exact (CFSG.KS.SporSch.M24.MatL.invOK_of ((bAnd_iff (invOKK PA (ABI 0)) (invOKK PB (ABI 1))).1 kab).2).2
 
 theorem ab_list : [unpack 24 24 (AB 0), unpack 24 24 (AB 1)] =
     (List.range 2).map fun i => unpack 24 24 (AB i) := rfl
@@ -41,7 +36,7 @@ theorem amb_eq : hAmbRows = (List.range 2).map fun i => unpack 24 24 (SG.M i) :=
   · intro i h1 h2
     have hi : i < 2 := by simpa using h2
     have hk := allN_spec kAmb i hi
-    rw [ngetL_eq] at hk
+    rw [StabL.ngetL_eq] at hk
     simp only [List.getElem_map, List.getElem_range]
     rw [← wordSK_sound hk, List.getD_eq_getElem _ _ (by simpa using h1)]
 

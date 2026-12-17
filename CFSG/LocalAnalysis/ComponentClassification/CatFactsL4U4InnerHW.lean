@@ -4,6 +4,8 @@ public import CFSG.LocalAnalysis.ComponentClassification.CatFactsL4U4InnerCase
 public import CFSG.LocalAnalysis.ComponentClassification.CatFactsL4U4OutU
 public import CFSG.LocalAnalysis.ComponentClassification.GSThmB5aConjFixHWA
 public import CFSG.LocalAnalysis.ComponentClassification.GSThmB5bTypesHW
+import CFSG.Adapters.StatedPSLTwo
+import CFSG.Shared.Adapters.StatedPSLTwo
 
 public section
 
@@ -46,7 +48,7 @@ theorem imJB_commutator_eq (hKa : conjugate h.K h.a = h.K) : ⁅imJB h, imJB h�
 
 theorem a_mem_normalizer_K (hKa : conjugate h.K h.a = h.K) :
     h.a ∈ normalizer (h.K : Set H) :=
-  mem_normalizer_of_conjugate_eq hKa
+  LocalAnalysis.SteinbergBV.ConstantRank.mem_normalizer_of_conjugate_eq hKa
 
 theorem oddBarConj_a_apply_of_mem_imJB (hKa : conjugate h.K h.a = h.K) {x : OddBar h.K}
     (hx : x ∈ imJB h) : oddBarConj h.K ⟨h.a, a_mem_normalizer_K h hKa⟩ x = x := by
@@ -94,7 +96,7 @@ theorem oddBarConj_a_ne_one (hKa : conjugate h.K h.a = h.K) :
 theorem exists_oddBarConj_a_eq_conj (hKa : conjugate h.K h.a = h.K)
     (hin : h.a ∈ h.K ⊔ coreActionKernel h.K) :
     ∃ l : OddBar h.K, oddBarConj h.K ⟨h.a, a_mem_normalizer_K h hKa⟩ = MulAut.conj l := by
-  obtain ⟨k, hk, c, hc, hkc⟩ := exists_mul_of_mem_sup_coreActionKernel' hin
+  obtain ⟨k, hk, c, hc, hkc⟩ := B5a.exists_mul_of_mem_sup_coreActionKernel hin
   have hkN : k ∈ normalizer (h.K : Set H) := le_normalizer hk
   have hcN : c ∈ normalizer (h.K : Set H) := (mem_coreActionKernel.mp hc).1
   refine ⟨QuotientGroup.mk ⟨k, hk⟩, ?_⟩
@@ -247,7 +249,7 @@ theorem inner_data {p f : ℕ} (hp : p.Prime) (hp2 : p ≠ 2)
         by_contra hf0
         have hf0' : f = 0 := by omega
         have := card_of_lieModel_psl_two hp2 hJ
-        obtain ⟨⟨-, hf', -⟩, -⟩ := statedClassicalModel_of_lieModel_ne_zero (by norm_num) hJ
+        obtain ⟨⟨-, hf', -⟩, -⟩ := Blueprint.LieModel.statedClassicalModel_of_ne_zero (by norm_num) hJ
         omega
       calc 3 ≤ p := hp3
         _ = p ^ 1 := (pow_one p).symm
@@ -267,9 +269,9 @@ theorem inner_data {p f : ℕ} (hp : p.Prime) (hp2 : p ≠ 2)
       exact Dvd.dvd.mul_right hsq _
     exact (Nat.Coprime.dvd_of_dvd_mul_left
       ((Nat.coprime_primes hs Nat.prime_two).2 hs2) h4)
-  · have : IsSimpleGroup (OddBar h.J) := isSimpleGroup_of_lieModel_psl_two hJ
+  · have : IsSimpleGroup (OddBar h.J) := Blueprint.LieModel.isSimpleGroup_psl_two hJ
     have hZJ : center (OddBar h.J) = ⊥ :=
-      center_eq_bot_of_isSimpleGroup_of_isQuasisimple h.isQuasisimple_J
+      Quasithin.SmithD37.center_eq_bot_b h.isQuasisimple_J
     intro x hx hc h2
     exact eq_one_of_central_sq h hKa hZJ hx hc h2
 
@@ -285,7 +287,7 @@ theorem inner_structure (hrow : h.Row516) (hin : h.a ∈ h.K ⊔ coreActionKerne
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   have hperf : Group.IsPerfect (OddBar h.K) := h.isQuasisimple_K.1
   have hZ2 : IsPGroup 2 (center (OddBar h.K)) :=
-    isPGroup_two_center_of_pPrimeCore_eq_bot (pPrimeCore_quotient_pPrimeCore_eq_bot 2)
+    Sol78.center_isPGroup_two (pPrimeCore_quotient_pPrimeCore_eq_bot 2)
   obtain ⟨eZ⟩ := nonempty_quotient_center_equiv_zStarBar h.K
   obtain ⟨ℓ, -, hℓZ, hℓ2, hJC, hJp, hJc, ⟨s, hs, hs2, hsq, -, hsJ⟩, hnc⟩ :=
     inner_data h hp hp2 hJ hKa hin
@@ -300,7 +302,7 @@ theorem inner_structure (hrow : h.Row516) (hin : h.a ∈ h.K ⊔ coreActionKerne
     ⟨(QuotientGroup.quotientBot.symm.trans (QuotientGroup.quotientMulEquivOfEq hZ.symm)).trans
       (eZ.trans eM)⟩
   rcases hK with hL | hU | ⟨e', rfl, hO8⟩
-  · obtain ⟨-, F, _, _, hF, ⟨eL⟩⟩ := statedClassicalModel_of_lieModel_ne_zero (by norm_num) hL
+  · obtain ⟨-, F, _, _, hF, ⟨eL⟩⟩ := Blueprint.LieModel.statedClassicalModel_of_ne_zero (by norm_num) hL
     let : Fintype F := Fintype.ofFinite F
     have hFq : Fintype.card F = p ^ f := by rw [Fintype.card_eq_nat_card, hF]
     have hqF : Odd (Fintype.card F) := hFq ▸ hq
@@ -311,7 +313,7 @@ theorem inner_structure (hrow : h.Row516) (hin : h.a ∈ h.K ⊔ coreActionKerne
     have := card_mod_four_of_inner_L4 hZ2 hqF (eZ.trans eL) hℓZ hℓ2 hs hs2
       (by rw [hFq]; exact hsq) hy hyℓ
     rwa [hFq] at this
-  · obtain ⟨-, K', _, _, hK', ⟨eU⟩⟩ := statedClassicalModel_of_lieModel_ne_zero (by norm_num) hU
+  · obtain ⟨-, K', _, _, hK', ⟨eU⟩⟩ := Blueprint.LieModel.statedClassicalModel_of_ne_zero (by norm_num) hU
     have hUF : UnitaryFieldData p f K' := ⟨hp, hf, by rw [hK', ← pow_mul, mul_comm]⟩
     have hZ := center_eq_bot_of_inner_U4 hUF hZ2 hp2 (eZ.trans eU) hℓZ hℓ2 hJC hJp hJc hs hs2
       hsq hsJ hnc
@@ -319,7 +321,7 @@ theorem inner_structure (hrow : h.Row516) (hin : h.a ∈ h.K ⊔ coreActionKerne
     exact card_mod_four_of_inner_U4 hUF hZ2 hp2 (eZ.trans eU) hℓZ hℓ2 hs hs2 hsq hy hyℓ
   · exfalso
     obtain ⟨-, K', _, _, hK', b, c, hbc, ⟨eO⟩⟩ :=
-      statedClassicalModel_of_lieModel_ne_zero (by norm_num) hO8
+      Blueprint.LieModel.statedClassicalModel_of_ne_zero (by norm_num) hO8
     let : Fintype K' := Fintype.ofFinite K'
     have hKq : Fintype.card K' = p ^ e' := by rw [Fintype.card_eq_nat_card, hK']
     have h4 : (p ^ e') ^ 4 = (p ^ (2 * e')) ^ 2 := by rw [← pow_mul, ← pow_mul]; ring_nf

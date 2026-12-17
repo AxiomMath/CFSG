@@ -29,7 +29,7 @@ theorem twE6B_conj_twistHom_rootDiagUnit {L : Type} [Field L] (Fr : L →+* L) {
   refine ((rootDiagUnit_eq_conj_canonicalRep_iff a _ v).2 fun u => ?_).symm
   have hρ3 : ∀ z : Fin TwistTag.E6.tag.rank → ℤ,
       permLattice TwistTag.E6.perm.symm z = permLattice TwistTag.E6.perm z := fun z => by
-    rw [twE6_perm_symm]
+    rw [CFSG.LieType.Chevalley.E6_perm_symm_eq]
   have h1 : rootChar (fun i => Units.map Fr.toMonoidHom (a (TwistTag.E6.perm.symm i))) u =
       Units.map Fr.toMonoidHom (rootChar a (permLattice TwistTag.E6.perm u)) := by
     rw [rootChar_map_tuple Fr (fun i => a (TwistTag.E6.perm.symm i)) u, ← hρ3,
@@ -37,7 +37,7 @@ theorem twE6B_conj_twistHom_rootDiagUnit {L : Type} [Field L] (Fr : L →+* L) {
   rw [h1]
   have h2 : rootChar a (v • u) = rootChar a (-permLattice TwistTag.E6.perm u) := by
     rw [← hwa (v • u), hw' (v • u), inv_smul_smul]
-  rw [h2, twE6_rootChar_neg, ← twE6_pow_eq_inv_of_dvd (twE6_rootChar_pow_three a ha3 _) h3q]
+  rw [h2, ClassicalInvolution.G2D4Models.rootChar_neg_inv, ← twE6_pow_eq_inv_of_dvd (twE6_rootChar_pow_three a ha3 _) h3q]
   exact Units.ext (by simp [hFr])
 
 theorem twE6B_twistHom_conj_eq {L : Type} [Field L] (Fr : L →+* L) {v : WeylGroup TwistTag.E6.tag}
@@ -85,7 +85,7 @@ theorem twE6B_decomp {K L : Type} [Field K] [Field L] [Algebra K L] [IsAlgClosur
   have hpp : ∀ i : Fin TwistTag.E6.tag.rank,
       TwistTag.E6.perm (TwistTag.E6.perm i) = i := fun i => by
     have := Equiv.symm_apply_apply TwistTag.E6.perm i
-    rwa [twE6_perm_symm] at this
+    rwa [CFSG.LieType.Chevalley.E6_perm_symm_eq] at this
   have hbK : ∀ i, ∃ x : Kˣ, Units.map (algebraMap K L).toMonoidHom x = b i := by
     intro i
     have h1 : (b (TwistTag.E6.perm i) : L) = Fr (b i : L) := congrArg Units.val (hcompat i)
@@ -108,7 +108,7 @@ theorem twE6B_decomp {K L : Type} [Field K] [Field L] [Algebra K L] [IsAlgClosur
   have hbfun : (fun i => Units.map (algebraMap K L).toMonoidHom (b' i)) = b := funext hb'
   have hbd : baseChangeGL (algebraMap K L) (rootDiagUnit TwistTag.E6.tag b') =
       rootDiagUnit TwistTag.E6.tag b := by
-    rw [baseChangeGL_rootDiagUnit, hbfun]
+    rw [SeitzReduction.F4Pilot.baseChangeGL_rootDiagUnit_eq_map, hbfun]
   refine ⟨b', u₀, hu₀, ?_⟩
   apply baseChangeGL_injective (algebraMap K L)
   rw [map_mul, hbd]
@@ -124,7 +124,7 @@ theorem twE6B_mem_iff_sigma_fixed_lift {K : Type} [Field K] [Finite K] (σ : K �
     have : Fintype K := Fintype.ofFinite K
     have h := FiniteField.pow_card c
     rw [← Nat.card_eq_fintype_card, hK, sq] at h
-    simp only [RingEquiv.toRingHom_eq_coe, RingEquiv.coe_toRingHom, hσ, ← pow_mul]
+    simp only [RingEquiv.toRingHom_eq_coe, RingHom.coe_coe, hσ, ← pow_mul]
     exact h
   have hk4 : 4 ≤ Nat.card K := by
     have h2 : 2 ≤ ℓ ^ f := (hℓ.two_le).trans (Nat.le_self_pow (by omega) ℓ)
@@ -161,7 +161,7 @@ theorem twE6LiftBridge_holds : TwE6LiftBridge := by
   have hσℓ : ∀ c, σ.toRingHom c = c ^ (ringChar K ^ f) := fun c => by rw [← hqf]; exact hσ c
   have hFrℓ : ∀ c, Fr c = c ^ (ringChar K ^ f) := fun c => by rw [← hqf]; exact hFr c
   have hdaL : rootDiagUnit TwistTag.E6.tag a ∈ adjointGroup TwistTag.E6.tag L :=
-    rootDiagUnit_mem_adjointGroup_of_isAlgClosed a
+    StandardType.ExcFrames.rootDiagUnit_mem_adjointGroup a
   have hyC : baseChangeGL ι₀ y ∈ adjointGroup TwistTag.E6.tag L := by
     rw [hy]
     exact mul_mem (mul_mem hg0C hdaL) (inv_mem hg0C)

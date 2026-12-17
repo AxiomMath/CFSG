@@ -1,6 +1,8 @@
 module
 
 public import CFSG.SignalizerFunctorTheorem.McBride.Nonsolv.TheoremA
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -15,12 +17,12 @@ theorem isFunctor_of_isSignalizerFunctor {p : ℕ} (hp : p.Prime) {A : Subgroup 
     (hA : IsElemAbelian p A) {Θ : Subgroup G → Subgroup G} (hΘ : IsSignalizerFunctor p 1 A Θ) :
     IsFunctor p A (fun a => Θ (Subgroup.zpowers a)) where
   le_centralizer a ha ha1 := by
-    rw [← centralizer_zpowers]
+    rw [← centralizer_zpowers']
     exact hΘ.central _ (zpowers_mem_E1 hp hA ha ha1)
   coprime a ha ha1 := hΘ.coprime _ (zpowers_mem_E1 hp hA ha ha1)
   normalized a ha ha1 := hΘ.normalized _ (zpowers_mem_E1 hp hA ha ha1)
   balance a ha ha1 b hb hb1 := by
-    rw [← centralizer_zpowers]
+    rw [← centralizer_zpowers']
     exact hΘ.balanced _ (zpowers_mem_E1 hp hA ha ha1) _ (zpowers_mem_E1 hp hA hb hb1)
 
 theorem mcBrideRankOneTheoremAt_of_odd
@@ -37,7 +39,7 @@ theorem mcBrideRankOneTheoremAt_of_odd
     intro S hS
     refine ⟨hΘ.normalized S hS, hΘ.coprime S hS, fun a ha ha1 => ?_, hK S hS⟩
     change Θ S ⊓ Subgroup.centralizer {a} ≤ Θ (Subgroup.zpowers a)
-    rw [← centralizer_zpowers]
+    rw [← centralizer_zpowers']
     exact hΘ.balanced S hS _ (zpowers_mem_E1 hp hA ha ha1)
   have hle : completion p 1 A Θ ≤ W := completion_le fun S hS => hWmax _ (hval S hS)
   have hge : W ≤ completion p 1 A Θ := by
@@ -47,10 +49,10 @@ theorem mcBrideRankOneTheoremAt_of_odd
     refine iSup₂_le fun S hS => ?_
     obtain ⟨a, haS, ha1⟩ := exists_ne_one_of_mem_E1 hp hS
     have hSa : Subgroup.zpowers a = S :=
-      eq_zpowers_of_card_eq_prime hp (by rw [hS.2, pow_one]) haS ha1
+      zpowers_eq_of_card_prime hp (by rw [hS.2, pow_one]) haS ha1
     have ha : a ∈ A := hS.1 haS
     calc W ⊓ Subgroup.centralizer (S : Set G)
-        = W ⊓ Subgroup.centralizer {a} := by rw [← hSa, centralizer_zpowers]
+        = W ⊓ Subgroup.centralizer {a} := by rw [← hSa, centralizer_zpowers']
       _ ≤ θ a := hWc a ha ha1
       _ = Θ S := by rw [hθdef]; exact congrArg Θ hSa
       _ ≤ completion p 1 A Θ := le_completion hS
@@ -58,8 +60,8 @@ theorem mcBrideRankOneTheoremAt_of_odd
   refine ⟨⟨by rw [hWeq]; exact hWcop, fun S hS => le_antisymm ?_ ?_⟩, by rw [hWeq]; exact hWB⟩
   · obtain ⟨a, haS, ha1⟩ := exists_ne_one_of_mem_E1 hp hS
     have hSa : Subgroup.zpowers a = S :=
-      eq_zpowers_of_card_eq_prime hp (by rw [hS.2, pow_one]) haS ha1
-    rw [hWeq, ← hSa, centralizer_zpowers]
+      zpowers_eq_of_card_prime hp (by rw [hS.2, pow_one]) haS ha1
+    rw [hWeq, ← hSa, centralizer_zpowers']
     exact hWc a (hS.1 haS) ha1
   · exact le_inf (le_completion hS) (hΘ.central S hS)
 

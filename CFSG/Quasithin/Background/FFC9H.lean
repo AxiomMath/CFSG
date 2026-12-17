@@ -139,7 +139,7 @@ theorem hasNoncentralThree_g2_derived (K : Type) [Field K] [CharP K 2] :
 theorem hasNoncentralThree_of_realizes {W : Type*} [CommGroup W] {D : FFModel} (hD : D.Faithful)
     {L : Subgroup (MulAut W)} {U Z : Subgroup W} {π : D.Gam →* ↥L} (h : D.RealizesVia L U Z π)
     (hX : HasNoncentralThree D.Gam) : HasNoncentralThree ↥L :=
-  hX.of_mulEquiv (MulEquiv.ofBijective π ⟨injective_of_faithful_sec hD h, h.1⟩)
+  hX.of_mulEquiv (MulEquiv.ofBijective π ⟨FFModel.RealizesVia.injective_of_faithful_on hD h, h.1⟩)
 
 theorem hasNoncentralThree_of_pair {W : Type} [CommGroup W]
     {L : Subgroup (MulAut W)} {U Z : Subgroup W} (hB : B42ModulePair L U Z) :
@@ -151,11 +151,11 @@ theorem hasNoncentralThree_of_pair {W : Type} [CommGroup W]
   · exact hasNoncentralThree_of_realizes (FFModel.nat_faithful _) hπ
       (hasNoncentralThree_statedSL (d := 3) (by norm_num))
   · exact hasNoncentralThree_of_realizes (FFModel.nat_faithful _) hπ hasNoncentralThree_statedSp
-  · have := charP_two_of_card_pow hc
+  · have := HardMathSupport.Solomon.Coordinator.YS08.LieQ.charP_two_of_card_two_pow' hc
     exact hasNoncentralThree_of_realizes (zornQ_faithful _ le_rfl) hπ (hasNoncentralThree_g2 K)
   · have hc' : Nat.card K = 2 ^ 1 := hc
-    have := charP_two_of_card_pow hc'
-    exact hasNoncentralThree_of_realizes (zornQ_faithful _ (commutator_le_self_aux _)) hπ
+    have := HardMathSupport.Solomon.Coordinator.YS08.LieQ.charP_two_of_card_two_pow' hc'
+    exact hasNoncentralThree_of_realizes (zornQ_faithful _ (Subgroup.commutator_le_self _)) hπ
       (hasNoncentralThree_g2_derived K)
   · obtain ⟨π, hπ⟩ := h5
     exact hasNoncentralThree_of_realizes (altDn_faithful (by norm_num)) hπ

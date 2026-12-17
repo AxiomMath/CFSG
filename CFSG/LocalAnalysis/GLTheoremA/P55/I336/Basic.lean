@@ -7,6 +7,9 @@ public import CFSG.LocalAnalysis.SteinbergBKSolvableQuaternionWitness
 public import CFSG.LocalAnalysis.LargeEvenClassification.RankOneAction
 public import CFSG.Adapters.ProjectiveSpecialLinear
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.Ambient
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -46,31 +49,6 @@ theorem isCyclic_of_isMulCommutative {Y X : Subgroup G} (hY2 : IsPGroup 2 Y)
   exact (Subgroup.subgroupOfEquivOfLe hXY).isCyclic.mp hc
 
 omit [Finite G] in
-theorem le_normalizer_of_forall_mem {B S : Subgroup G} (h : ∀ g ∈ B, ∀ y ∈ S, g * y * g⁻¹ ∈ S) :
-    B ≤ Subgroup.normalizer (S : Set G) := by
-  intro g hg
-  rw [Subgroup.mem_normalizer_iff]
-  intro y
-  refine ⟨fun hy => h g hg y hy, fun hy => ?_⟩
-  have := h g⁻¹ (B.inv_mem hg) _ hy
-  simpa [mul_assoc] using this
-
-omit [Finite G] in
-theorem mul_conj_comm {a d x : G} (had : a * d = d * a) (hxa : a * x = x * a) :
-    a * (d * x * d⁻¹) = d * x * d⁻¹ * a := by
-  have hinv : a * d⁻¹ = d⁻¹ * a := by
-    calc a * d⁻¹ = d⁻¹ * (d * a) * d⁻¹ := by group
-      _ = d⁻¹ * (a * d) * d⁻¹ := by rw [had]
-      _ = d⁻¹ * a := by group
-  calc a * (d * x * d⁻¹) = (a * d) * x * d⁻¹ := by group
-    _ = d * a * x * d⁻¹ := by rw [had]
-    _ = d * (a * x) * d⁻¹ := by group
-    _ = d * (x * a) * d⁻¹ := by rw [hxa]
-    _ = d * x * (a * d⁻¹) := by group
-    _ = d * x * (d⁻¹ * a) := by rw [hinv]
-    _ = d * x * d⁻¹ * a := by group
-
-omit [Finite G] in
 theorem exists_fixed_mem_coset {p : ℕ} (hp : p.Prime) {A N : Subgroup G} (hA : IsPGroup p A)
     (hAN : A ≤ Subgroup.normalizer (N : Set G)) (hN : ¬ p ∣ Nat.card N) {y : G}
     (hy : ∀ a ∈ A, y⁻¹ * (a * y * a⁻¹) ∈ N) :
@@ -102,14 +80,6 @@ theorem exists_fixed_mem_coset {p : ℕ} (hp : p.Prime) {A N : Subgroup G} (hA :
       _ = y * n := by rw [h2]
   calc a * (y * n) = a * (y * n) * a⁻¹ * a := by group
     _ = y * n * a := by rw [h3]
-
-omit [Finite G] in
-theorem conjAut_pow_eq_one {X : Subgroup G} {d : G} (hd : d ∈ Subgroup.normalizer (X : Set G))
-    {n : ℕ} (hdn : d ^ n = 1) : (X.normalizerMonoidHom ⟨d, hd⟩) ^ n = 1 := by
-  rw [← map_pow]
-  have : (⟨d, hd⟩ : ↥(Subgroup.normalizer (X : Set G))) ^ n = 1 :=
-    Subtype.ext (by simpa using hdn)
-  rw [this, map_one]
 
 theorem cyclic_two_group_centralized {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) {X : Subgroup G}
     (hX2 : IsPGroup 2 X) (hXc : IsCyclic X) {d : G}
@@ -215,7 +185,7 @@ theorem abelian_le_centralizer {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) {T D : S
       isCyclic_of_isMulCommutative (hT.to_le inf_le_left) hrank hXT hXab
     have hX2 : IsPGroup 2 X := hT.to_le (hXT.trans inf_le_left)
     have hDX : D ≤ Subgroup.normalizer (X : Set G) := by
-      refine le_normalizer_of_forall_mem fun d hd x hx => ?_
+      refine le_normalizer_of_forall_conj fun d hd x hx => ?_
       obtain ⟨hxR, hxA⟩ := hx
       refine Subgroup.mem_inf.mpr ⟨(Subgroup.mem_normalizer_iff.mp (hDR hd) x).mp hxR, ?_⟩
       rw [Subgroup.mem_centralizer_iff]

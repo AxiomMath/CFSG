@@ -12,6 +12,8 @@ public import CFSG.Certificates.Kernel.Co1BFixImpSound
 import CFSG.Certificates.Kernel.Common.Harness
 import Mathlib.Tactic.IntervalCases
 public import CFSG.Monster.B.TwoA.Par3.Main
+import Certificates.Kernel.Co1B.C2043
+import CFSG.Shared.Certificates.Kernel.Co1BMulSound_3
 
 public section
 
@@ -24,9 +26,9 @@ open CFSG.KC.Co1BBoundN CFSG.KC.Co1BBound CFSG.KC.Co1BSpin CFSG.KC.Co1B CFSG.KC.
   CFSG.KLie.CT CFSG.KC.Enum CFSG.HardMathSupport.Dickson.I271.TabCo1ThreeC
   CFSG.HardMathSupport.Dickson.I271.TabCo1 CFSG.Sporadic.SmallF2.Native
   CFSG.Sporadic.Co1Schreier.Native CFSG.Sporadic.Co1Block CFSG.Sporadic.Co1.TwoBNative
-open CertificateChecks.KernelCo1B.Bound17591 (XB mem_eq mem_of_memK certVecs_size)
+open CertificateChecks.KernelCo1B.Bound17591 (XB mem_eq mem_of_memK)
 open CertificateChecks.KernelCo1B.Bound17330 (boundOK_of_sel lvl_eqn span_okn lvlOK_of_selC
-  not_of_notB mul_unpackW' wf_unpackR)
+  not_of_notB wf_unpackR)
 open CFSG.KS.SporSch.M24 (unpackR_eq_unpack dagWK_sound gtBFS_of_bfsK bfsTree gensArr bfsK
   gtStepK idM)
 
@@ -158,10 +160,6 @@ theorem kSmall' : eqK (powWK XK 3) oneK = true ∧ notB (eqK XK oneK) = true ∧
 
 theorem c_wf1 : wf (unpackR 24 XK) = true := wf_unpackR _
 
-theorem c_wf2 : wf (one ()) = true := by
-  rw [CFSG.KC.Co1B.one_eq]
-  exact wf_unpackR _
-
 theorem c_ne : (unpackR 24 XK != one ()) = true := by
   rw [CFSG.KC.Co1B.one_eq, bne, beq_unpack]
   exact not_of_notB kSmall'.2.1
@@ -172,12 +170,12 @@ theorem c_pow : (pow (unpackR 24 XK) 3 == one ()) = true := by
 
 theorem c_comm : (unpackR 24 XK == mul (mul (unpackR 24 Q1K) (unpackR 24 Q2K))
     (mul (unpackR 24 Q1I) (unpackR 24 Q2I))) = true := by
-  rw [mul_unpackW', mul_unpackW', mul_unpackW', beq_unpack]
+  rw [mul_unpackWK, mul_unpackWK, mul_unpackWK, beq_unpack]
   exact kSmall'.2.2.1
 
 theorem comm_unpack {A B : Nat} (h : eqK (mulWK A B) (mulWK B A) = true) :
     (mul (unpackR 24 A) (unpackR 24 B) == mul (unpackR 24 B) (unpackR 24 A)) = true := by
-  rw [mul_unpackW', mul_unpackW', beq_unpack]
+  rw [mul_unpackWK, mul_unpackWK, beq_unpack]
   exact h
 
 theorem kQ' : bfsK (gtStepK QM) QT.P QT.PAR QT.LAB QT.W QT.S 4 300 QT.N idM = true ∧
@@ -215,7 +213,7 @@ theorem fix_imp {v : Nat} (hv : v ∈ certVecs.toList) (hx : act (unpackR 24 XK)
   have hi' : i < 98280 := by simpa [certVecs_size] using hi
   have hj : i / 840 < 117 := by omega
   have hk : i % 840 < 840 := Nat.mod_lt _ (by decide)
-  have e := CertificateChecks.KernelCo1B.certVecs_get hj hk
+  have e := vecs_get hj hk
   rw [Nat.div_add_mod] at e
   have hg : certVecs.toList[i] = certVecs[i]! := by
     rw [Array.getElem_toList, getElem!_pos certVecs i (by rw [certVecs_size]; exact hi')]
@@ -254,7 +252,7 @@ theorem c_base : ((List.range 6).all fun i => (xFixList (unpackR 24 XK)).contain
     true := by
   rw [List.all_eq_true]
   intro i hi
-  have h := allN_true' kBF i (List.mem_range.1 hi)
+  have h := CFSG.KC.Co1F2.ctAllN_spec kBF i (List.mem_range.1 hi)
   rw [fixImp_andB] at h
   unfold xFixList
   rw [List.contains_iff_mem, List.mem_filter, CFSG.KC.F2W.act_unpackR (T := XT) rfl,
@@ -266,7 +264,7 @@ theorem kT' : eqK (getL 0 KF.T 0) (trK 24 (powWK XK 0)) = true ∧
     eqK (getL 0 KF.T 2) (trK 24 (powWK XK 2)) = true ∧ KF.T.length = 3 := by
   have h := kT
   simp only [Bool.and_eq_true, Nat.beq_eq] at h
-  have h' := allN_true' h.2
+  have h' := CFSG.KC.Co1F2.ctAllN_spec h.2
   exact ⟨h' 0 (by decide), h' 1 (by decide), h' 2 (by decide), h.1⟩
 
 theorem cs1 : colsOf (powList (unpackR 24 XK) 3) = (KF.T.map (unpackR 24)).toArray := by
@@ -287,7 +285,7 @@ theorem kNF {i : Nat} (hi : i < 15) : memK XB (base.getD i 0) = true ∧
     (KF.CNs.getD i []).length = 9 ∧ (KF.CNs.getD i []).sum ≤ cnts.getD i 0 := by
   have h := kNs
   simp only [Bool.and_eq_true, Nat.beq_eq] at h
-  have h' := allN_true' h.2 i hi
+  have h' := CFSG.KC.Co1F2.ctAllN_spec h.2 i hi
   simp only [Bool.and_eq_true, Nat.beq_eq] at h'
   exact ⟨h'.1.1, h'.1.2, Nat.le_of_ble_eq_true h'.2⟩
 
@@ -325,7 +323,7 @@ theorem c_bound1 : boundOKF (colsOf (powList (unpackR 24 XK) 3)) 3 base 6 conds 
 theorem kT2' : KF.T2.length = 243 ∧ ∀ i < 243, eqK (getL 0 KF.T2 i) (trK 24 (QT.P i)) = true := by
   have h := kT2
   simp only [Bool.and_eq_true, Nat.beq_eq] at h
-  exact ⟨h.1, allN_true' h.2⟩
+  exact ⟨h.1, CFSG.KC.Co1F2.ctAllN_spec h.2⟩
 
 theorem cs2 : colsOf (gtBFS [unpackR 24 Q1K, unpackR 24 Q2K, unpackR 24 Q3K,
     unpackR 24 Q4K].toArray 300).pts.toList = (KF.T2.map (unpackR 24)).toArray := by
@@ -350,7 +348,7 @@ theorem kN2F {i : Nat} (hi : i < 6) : memK XB (base2.getD i 0) = true ∧
     (KF.CNs2.getD i []).length = 9 ∧ (KF.CNs2.getD i []).sum ≤ cnts2.getD i 0 := by
   have h := kNs2
   simp only [Bool.and_eq_true, Nat.beq_eq] at h
-  have h' := allN_true' h.2 i hi
+  have h' := CFSG.KC.Co1F2.ctAllN_spec h.2 i hi
   simp only [Bool.and_eq_true, Nat.beq_eq] at h'
   exact ⟨h'.1.1, h'.1.2, Nat.le_of_ble_eq_true h'.2⟩
 
@@ -382,7 +380,7 @@ open Certificates in
 open CFSG.HardMathSupport.Dickson.I271.TabCo1ThreeC in
 theorem c17329 : threeCCheck () = true := by
   unfold threeCCheck
-  simp only [hflag, rootC_eq, q1_eq, q2_eq, q3_eq, q4_eq, q1I_eq, q2I_eq, c_wf1, c_wf2, c_ne,
+  simp only [hflag, rootC_eq, q1_eq, q2_eq, q3_eq, q4_eq, q1I_eq, q2I_eq, c_wf1, CFSG.HardMathSupport.Timmesfeld.SporadicBalance.Co1T.wf_one, c_ne,
     c_pow, c_comm, comm_unpack kSmall'.2.2.2.1, comm_unpack kSmall'.2.2.2.2.1,
     comm_unpack kSmall'.2.2.2.2.2.1, comm_unpack kSmall'.2.2.2.2.2.2, c_gt, c_size,
     c_fixes (Q := Q1K) (by simp [QTs]), c_fixes (Q := Q2K) (by simp [QTs]),

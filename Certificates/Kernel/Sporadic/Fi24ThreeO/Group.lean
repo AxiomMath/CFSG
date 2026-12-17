@@ -2,6 +2,7 @@
 module
 
 public import CFSG.HardMathSupport.Timmesfeld.SporadicBalance.Fi24ThreeFree
+import CFSG.Init.Data.Nat.Basic
 
 public section
 
@@ -21,19 +22,11 @@ structure Bridge : Prop where
 
 theorem wordElt_nil : wordElt [] = 1 := rfl
 
-theorem wordElt_cons (l : ℕ) (w : List ℕ) : wordElt (l :: w) = pairG gs l * wordElt w := by
-  unfold wordElt
-  rw [List.map_cons, List.prod_cons]
-
-theorem wordElt_append (u v : List ℕ) : wordElt (u ++ v) = wordElt u * wordElt v := by
-  unfold wordElt
-  rw [List.map_append, List.prod_append]
-
 theorem word_val (hB : Bridge) : ∀ (w : List ℕ), (∀ l ∈ w, l < 26) → ∀ x : Fin 306936,
     ((wordElt w) • x).val = cP NW NT w x.val
   | [], _, x => by rw [wordElt_nil, one_smul]; rfl
   | l :: w, hw, x => by
-    rw [wordElt_cons, mul_smul, hB.letter l (hw l List.mem_cons_self), word_val hB w
+    rw [Fi24Pump.wordElt_cons, mul_smul, hB.letter l (hw l List.mem_cons_self), word_val hB w
       (fun l' h => hw l' (List.mem_cons_of_mem l h)) x, cP_cons]
     unfold CF
     rw [ite_eq_right (by have := hw l List.mem_cons_self; omega)]
@@ -57,16 +50,11 @@ theorem wordElt_invC (hB : Bridge) {w : List ℕ} (hw : ∀ l ∈ w, l < 26) :
 
 theorem clsK_zero (p : ℕ) : clsK OL NT 0 p = pF NT p := by
   unfold clsK
-  rw [CFSG.KS.Fi24NetPt.strictN_eq, CFSG.KS.Fi24NetPt.strictN_eq, ← CFSG.KS.Fi24NetPt.ptF_eq]
+  rw [KS.Ord.strictN_eqO, KS.Ord.strictN_eqO, ← CFSG.KS.Fi24NetPt.ptF_eq]
   rfl
 
-theorem cls_root : cls CFSG.Sporadic.Fi24.root = tR := by
-  have h := CFSG.Sporadic.Fi24.cls_smul_root (1 : J)
-  rw [one_smul, map_one, one_mul, inv_one, mul_one] at h
-  exact h
-
 theorem tR_val (hB : Bridge) (p : Fin 306936) : (tR • p).val = pF NT p.val := by
-  rw [← cls_root, hB.cls]
+  rw [← CFSG.Sporadic.Fi24.cls_root, hB.cls]
   exact clsK_zero _
 
 theorem cls_word (hB : Bridge) {W : List ℕ} (hW : ∀ l ∈ W, l < 26) (k : Fin 306936) :
@@ -92,9 +80,6 @@ theorem TF_iff (hB : Bridge) {W : List ℕ} (hW : ∀ l ∈ W, l < 26) (k : Fin 
     rw [← word_inv_val hB hW]
     exact Fin.isLt _
   exact ⟨fun h => h.2.symm, fun h => ⟨hl, h.symm⟩⟩
-
-theorem comm_iff (t k : Fin 306936) : cls t * cls k = cls k * cls t ↔ cls t • k = k :=
-  (CFSG.Sporadic.FischerOddCore.cls_smul_eq_iff t k).symm
 
 theorem cls_val (hB : Bridge) (k p : ℕ) (hk : k < 306936) (hp : p < 306936) :
     (cls (⟨k, hk⟩ : Fin 306936) • (⟨p, hp⟩ : Fin 306936)).val = clsK OL NT k p := hB.cls _ _
@@ -127,9 +112,6 @@ theorem comm_pow' {n s : J} (h : n * s = s * n) : ∀ k : ℕ, n * s ^ k = s ^ k
   | 0 => by rw [pow_zero, mul_one, one_mul]
   | k + 1 => by rw [pow_succ, ← mul_assoc, comm_pow' h k, mul_assoc, h, ← mul_assoc]
 
-theorem letters_size26 : letters.size = 26 := by
-  rw [CFSG.Sporadic.Fi24.letters_size, CFSG.Sporadic.Fi24.chainWords_size]
-
 theorem pow3_of (hB : Bridge) {w : List ℕ} (hw : ∀ l ∈ w, l < 26)
     (h : ∀ x < 306936, cP NW NT (w ++ (w ++ w)) x = x) : wordElt w ^ 3 = 1 := by
   have hw3 : ∀ l ∈ w ++ (w ++ w), l < 26 := by
@@ -137,7 +119,7 @@ theorem pow3_of (hB : Bridge) {w : List ℕ} (hw : ∀ l ∈ w, l < 26)
     simp only [List.mem_append] at hl
     rcases hl with hl | hl | hl <;> exact hw l hl
   have e : wordElt w ^ 3 = wordElt (w ++ (w ++ w)) := by
-    rw [wordElt_append, wordElt_append, pow_three]
+    rw [Fi24Pump.wordElt_append, Fi24Pump.wordElt_append, pow_three]
   rw [e]
   apply eq_one_of_idx
   intro i hi
@@ -154,7 +136,7 @@ theorem fixFacts_of (hB : Bridge) {r : ℕ} (hr : r < 4) : FixFacts (wr r) (yr r
   have fixv : ∀ x : Fin 306936, wordElt (wr r) • x = x ↔ cP NW NT (wr r) x.val = x.val := by
     intro x
     rw [← Fin.val_eq_val, sv]
-  refine ⟨fun l hl => by rw [letters_size26]; exact hw l hl, pow3_of hB hw hF.cube, ?_, ?_, hy, ?_,
+  refine ⟨fun l hl => by rw [CFSG.HardMathSupport.Timmesfeld.SporadicBalance.Fi24Three.letters_size_eq]; exact hw l hl, pow3_of hB hw hF.cube, ?_, ?_, hy, ?_,
     ?_, ?_, ?_⟩
   ·
     intro h1
@@ -181,17 +163,17 @@ theorem fixFacts_of (hB : Bridge) {r : ℕ} (hr : r < 4) : FixFacts (wr r) (yr r
       · rw [fixv, root_val W hB hWl]
         exact tf
       · rcases hd with ⟨h1, h2⟩ | ⟨h1, h2⟩
-        · exact Or.inl ⟨(comm_iff _ _).2 ((TF_iff hB hWl k).1 h1),
-            fun e => h2 ((TF_iff hB hWl k').2 ((comm_iff _ _).1 e))⟩
-        · exact Or.inr ⟨fun e => h1 ((TF_iff hB hWl k).2 ((comm_iff _ _).1 e)),
-            (comm_iff _ _).2 ((TF_iff hB hWl k').1 h2)⟩
+        · exact Or.inl ⟨(CertificateChecks.KernelFi24G2g.cls_comm_iff _ _).2 ((TF_iff hB hWl k).1 h1),
+            fun e => h2 ((TF_iff hB hWl k').2 ((CertificateChecks.KernelFi24G2g.cls_comm_iff _ _).1 e))⟩
+        · exact Or.inr ⟨fun e => h1 ((TF_iff hB hWl k).2 ((CertificateChecks.KernelFi24G2g.cls_comm_iff _ _).1 e)),
+            (CertificateChecks.KernelFi24G2g.cls_comm_iff _ _).2 ((TF_iff hB hWl k').1 h2)⟩
     · exfalso
       apply h
-      have e := (comm_iff k k').1 (hc)
+      have e := (CertificateChecks.KernelFi24G2g.cls_comm_iff k k').1 (hc)
       rw [← hB.cls, e]
     · exfalso
       apply h
-      have e := (comm_iff k' k).1 hc.symm
+      have e := (CertificateChecks.KernelFi24G2g.cls_comm_iff k' k).1 hc.symm
       rw [← hB.cls, e]
   ·
     intro k hk
@@ -201,7 +183,7 @@ theorem fixFacts_of (hB : Bridge) {r : ℕ} (hr : r < 4) : FixFacts (wr r) (yr r
     refine ⟨wordElt W • CFSG.Sporadic.Fi24.root, ?_, fun e => hn ?_⟩
     · rw [fixv, root_val W hB hWl]
       exact tf
-    · rw [TF_iff hB hWl, ← comm_iff]
+    · rw [TF_iff hB hWl, ← CertificateChecks.KernelFi24G2g.cls_comm_iff]
       exact e.symm
   ·
     intro k hk hc
@@ -228,7 +210,7 @@ theorem fixFacts_of (hB : Bridge) {r : ℕ} (hr : r < 4) : FixFacts (wr r) (yr r
       · rw [← ev, e', hs2]
     · exfalso
       apply h
-      have e' := (comm_iff k (wordElt (wr r) • k)).1 hc
+      have e' := (CertificateChecks.KernelFi24G2g.cls_comm_iff k (wordElt (wr r) • k)).1 hc
       rw [← hs1, ← hB.cls, e']
     · refine ⟨⟨d, hd⟩, ⟨e, he⟩, ?_, ?_, ?_⟩
       · rw [fixv]
@@ -307,7 +289,7 @@ theorem orbit_lvl3 (hB : Bridge) (hlv : CFSG.Perm.Native.levelLetters letters
         induction v with
         | nil => exact (lvl 3).one_mem
         | cons l v ih =>
-          rw [wordElt_cons]
+          rw [Fi24Pump.wordElt_cons]
           exact (lvl 3).mul_mem (hmem l (hv l List.mem_cons_self))
             (ih (fun l' h => hv l' (List.mem_cons_of_mem l h))
               (fun l' h => hvl l' (List.mem_cons_of_mem l h)))
@@ -382,10 +364,10 @@ theorem inQ_of (hB : Bridge) {x : Fin 306936} : InQN x.val ↔ InQ sF x := by
 theorem cw_eq (hB : Bridge) (v : List ℕ) :
     cw v = (wordElt G1)⁻¹ * wordElt v * wordElt G1 := by
   unfold cw
-  rw [wordElt_append, wordElt_append, wordElt_invC hB G1_lt, mul_assoc]
+  rw [Fi24Pump.wordElt_append, Fi24Pump.wordElt_append, wordElt_invC hB G1_lt, mul_assoc]
 
 theorem cw_append (hB : Bridge) (u v : List ℕ) : cw (u ++ v) = cw u * cw v := by
-  rw [cw_eq hB, cw_eq hB, cw_eq hB, wordElt_append]
+  rw [cw_eq hB, cw_eq hB, cw_eq hB, Fi24Pump.wordElt_append]
   group
 
 theorem cw_nil (hB : Bridge) : cw [] = 1 := by
@@ -393,7 +375,7 @@ theorem cw_nil (hB : Bridge) : cw [] = 1 := by
 
 theorem cw_xw (hB : Bridge) : cw xw = sF := by
   unfold xw
-  rw [cw_eq hB, wordElt_append, show 2 :: invC G1 = [2] ++ invC G1 from rfl, wordElt_append,
+  rw [cw_eq hB, Fi24Pump.wordElt_append, show 2 :: invC G1 = [2] ++ invC G1 from rfl, Fi24Pump.wordElt_append,
     wordElt_invC hB G1_lt]
   unfold sF
   group
@@ -442,10 +424,10 @@ theorem eps_comm (hB : Bridge) {j : ℕ} (hj : j < 6) : cw (nthD [] eps j) * sF 
   have hl := eps_lt j hj
   have e1 : cw (nthD [] eps j) * sF = wordElt (invC G1 ++ (nthD [] eps j ++ (G1 ++ [2]))) := by
     unfold cw sF
-    simp only [wordElt_append, mul_assoc]
+    simp only [Fi24Pump.wordElt_append, mul_assoc]
   have e2 : sF * cw (nthD [] eps j) = wordElt (2 :: (invC G1 ++ (nthD [] eps j ++ G1))) := by
     unfold cw sF
-    rw [wordElt_cons 2 (invC G1 ++ (nthD [] eps j ++ G1)), wordElt_cons 2 [], wordElt_nil, mul_one]
+    rw [Fi24Pump.wordElt_cons 2 (invC G1 ++ (nthD [] eps j ++ G1)), Fi24Pump.wordElt_cons 2 [], wordElt_nil, mul_one]
   rw [e1, e2, word_val hB, word_val hB]
   · exact hb
   · intro l hl'
@@ -491,7 +473,7 @@ theorem epsL_comm (hB : Bridge) : ∀ (l : List ℕ), (∀ i ∈ l, i < 12) →
       by_cases h6 : i < 6
       · have e : epsW i = nthD [] eps i := by
           unfold epsW
-          rw [blt_of h6]
+          rw [blt_t h6]
         rw [e]
         exact eps_comm hB h6
       · have e : epsW i = invC (nthD [] eps (i - 6)) := by
@@ -499,7 +481,7 @@ theorem epsL_comm (hB : Bridge) : ∀ (l : List ℕ), (∀ i ∈ l, i < 12) →
           have : Nat.blt i 6 = false := by
             cases h : Nat.blt i 6
             · rfl
-            · exact absurd (blt_t h) h6
+            · exact absurd (lt_of_blt h) h6
           rw [this]
           rfl
         rw [e, cw_invC hB (eps_lt (i - 6) (by omega))]
@@ -838,12 +820,12 @@ theorem uR_word (hB : Bridge) {W : List ℕ} (hW : ∀ l ∈ W, l < 26) (y : Fin
     (uR sF (wordElt W • CFSG.Sporadic.Fi24.root) • y).val = cP NW NT (uC W) y.val := by
   have hs : sF = pairG gs 2 := by
     unfold sF
-    rw [wordElt_cons, wordElt_nil, mul_one]
+    rw [Fi24Pump.wordElt_cons, wordElt_nil, mul_one]
   have e1 : sF • (wordElt W • CFSG.Sporadic.Fi24.root) = wordElt (2 :: W) • CFSG.Sporadic.Fi24.root := by
-    rw [← mul_smul, wordElt_cons, hs]
+    rw [← mul_smul, Fi24Pump.wordElt_cons, hs]
   have e2 : sF • (wordElt (2 :: W) • CFSG.Sporadic.Fi24.root) =
       wordElt (2 :: 2 :: W) • CFSG.Sporadic.Fi24.root := by
-    rw [← mul_smul, wordElt_cons 2 (2 :: W), hs]
+    rw [← mul_smul, Fi24Pump.wordElt_cons 2 (2 :: W), hs]
   have h2 : ∀ l ∈ 2 :: W, l < 26 := fun l h => by
     rcases List.mem_cons.1 h with rfl | h
     · decide
@@ -861,7 +843,7 @@ theorem bk_lt : (∀ l ∈ bk, l < 26) ∧ ∀ l ∈ bl, l < 26 := by decide +ke
 theorem freeFacts_of (hB : Bridge) : FreeFacts [2] d0 := by
   have hF := free_facts
   have hs : wordElt [2] = sF := rfl
-  refine ⟨fun l hl => by rw [letters_size26, List.mem_singleton.1 hl]; decide, s3 hB, ?_, d0_Q hB,
+  refine ⟨fun l hl => by rw [CFSG.HardMathSupport.Timmesfeld.SporadicBalance.Fi24Three.letters_size_eq, List.mem_singleton.1 hl]; decide, s3 hB, ?_, d0_Q hB,
     ⟨HQ, HQ_comm hB, orbit_of hB⟩, fun x hx h0 h1 h2 _ _ => crit_all hB hx h0 h1 h2, ?_, ?_⟩
   · intro k e
     apply hF.fpf k.val k.2

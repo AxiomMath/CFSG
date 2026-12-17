@@ -13,6 +13,9 @@ public import Certificates.Kernel.TwoAC.Check1
 public import Certificates.Kernel.TwoAC.Check2
 public import Certificates.Kernel.TwoAC.Wf
 public import CFSG.Certificates.Kernel.BabyMonster.Sound
+import CFSG.Mathlib.Data.Fintype.Card
+import CFSG.Mathlib.Data.Matrix.Mul
+import CFSG.Mathlib.LinearAlgebra.Matrix.Rank
 
 public section
 
@@ -27,20 +30,8 @@ local notation "mB" => stripMat CFSG.KC.BM.Seeds.A2
 
 set_option maxRecDepth 100000
 
-theorem mul1 {A B C : List Nat} (hA : wfMat A = true) (hB : wfMat B = true)
-    (h : AllStrips [B] A C) : stripMat A * stripMat B = stripMat C := by
-  simpa using stripMat_mul_of_allStrips (Ws := [B]) (by simp [hB]) hA h
-
-theorem one1 {A B : List Nat} (hA : wfMat A = true) (hB : wfMat B = true)
-    (h : AllStrips [B] A idStrips) : stripMat A * stripMat B = 1 := by
-  simpa using stripMat_mul_eq_one (Ws := [B]) (by simp [hB]) hA h
-
-theorem stripMat_idStrips : stripMat idStrips = 1 := by
-  rw [stripMat_eq]
-  exact stripMatG_id (by norm_num) idStrips_eq
-
 theorem mulC (C : List Nat) {A B : List Nat} (hA : wfMat A = true) (hB : wfMat B = true)
-    (h : AllStrips [B] A C) : stripMat A * stripMat B = stripMat C := mul1 hA hB h
+    (h : AllStrips [B] A C) : stripMat A * stripMat B = stripMat C := KernelBM.E35.mulA hA hB h
 
 theorem e_B2 : stripMat TwoAC.B2 = mB ^ 2 := by
   rw [← mulC TwoAC.B2 Seeds.wf_A2 Seeds.wf_A2 (by bm_strips4 CFSG.KC.BM.TwoAC.cB2 69), sq]
@@ -103,13 +94,13 @@ theorem e_ab : stripMat TwoAC.ab = TwoAC.aW mA mB * TwoAC.bW mA mB := by
   rw [← mulC TwoAC.ab TwoAC.wf_a TwoAC.wf_w2 (by bm_strips4 CFSG.KC.BM.TwoAC.cab 69), e_a, e_b]
 
 theorem x_sq : TwoAC.xW mA mB ^ 2 = 1 := by
-  rw [← e_x, sq, one1 TwoAC.wf_x TwoAC.wf_x (by bm_strips4 CFSG.KC.BM.TwoAC.cxx 69)]
+  rw [← e_x, sq, KernelBM.E35.oneA TwoAC.wf_x TwoAC.wf_x (by bm_strips4 CFSG.KC.BM.TwoAC.cxx 69)]
 
 theorem a_sq : TwoAC.aW mA mB ^ 2 = 1 := by
-  rw [← e_a, sq, one1 TwoAC.wf_a TwoAC.wf_a (by bm_strips4 CFSG.KC.BM.TwoAC.caa 69)]
+  rw [← e_a, sq, KernelBM.E35.oneA TwoAC.wf_a TwoAC.wf_a (by bm_strips4 CFSG.KC.BM.TwoAC.caa 69)]
 
 theorem g_gi : TwoAC.gW mA mB * TwoAC.hW mA mB = 1 := by
-  rw [← e_g, ← e_gi, one1 TwoAC.wf_g TwoAC.wf_gi (by bm_strips4 CFSG.KC.BM.TwoAC.cggi 69)]
+  rw [← e_g, ← e_gi, KernelBM.E35.oneA TwoAC.wf_g TwoAC.wf_gi (by bm_strips4 CFSG.KC.BM.TwoAC.cggi 69)]
 
 theorem ab_pow : (TwoAC.aW mA mB * TwoAC.bW mA mB) ^ 13 = 1 := by
   have e2 := mulC TwoAC.ab2 TwoAC.wf_ab TwoAC.wf_ab (by bm_strips4 CFSG.KC.BM.TwoAC.cab2 69)
@@ -117,7 +108,7 @@ theorem ab_pow : (TwoAC.aW mA mB * TwoAC.bW mA mB) ^ 13 = 1 := by
   have e8 := mulC TwoAC.ab8 TwoAC.wf_ab4 TwoAC.wf_ab4 (by bm_strips4 CFSG.KC.BM.TwoAC.cab8 69)
   have e12 := mulC TwoAC.ab12 TwoAC.wf_ab8 TwoAC.wf_ab4
     (by bm_strips4 CFSG.KC.BM.TwoAC.cab12 69)
-  have e := one1 TwoAC.wf_ab12 TwoAC.wf_ab (by bm_strips4 CFSG.KC.BM.TwoAC.cab13 69)
+  have e := KernelBM.E35.oneA TwoAC.wf_ab12 TwoAC.wf_ab (by bm_strips4 CFSG.KC.BM.TwoAC.cab13 69)
   have h2 : stripMat TwoAC.ab2 = (TwoAC.aW mA mB * TwoAC.bW mA mB) ^ 2 := by
     rw [← e2, e_ab, sq]
   have h4 : stripMat TwoAC.ab4 = (TwoAC.aW mA mB * TwoAC.bW mA mB) ^ 4 := by
@@ -175,34 +166,34 @@ theorem a_comm : TwoAC.aW mA mB * TwoAC.xW mA mB = TwoAC.xW mA mB * TwoAC.aW mA 
 theorem rank_of_cert {M P R : List Nat} {k : ℕ} (hk : k ≤ 4370) (hM : wfMat M = true)
     (hP : wfMat P = true) (hR : wfMat R = true) (hrk : AllStrips [M] P R)
     (hs : shapeOK R k = true) (he : echFrom P k = true) : (stripMat M).rank = k := by
-  have hmul := mul1 hP hM hrk
+  have hmul := KernelBM.E35.mulA hP hM hrk
   have hs' := shapeOK_sound hR hs
   have he' := echFrom_sound hP he
   apply le_antisymm
   · have hK := card_le_kerL (A := stripMat M)
       (fun i : {i : Fin 4370 // k ≤ i.val} => stripMat P i)
-      (fun i => by rw [← rowMul, hmul]; exact hs'.2 i i.2) he'
+      (fun i => by rw [← CFSG.rowMul, hmul]; exact hs'.2 i i.2) he'
     rw [card_ge 4370 k hk] at hK
     have := finrank_kerL (stripMat M)
     omega
-  · have h1 := card_le_rank (A := stripMat R) (fun i : {i : Fin 4370 // i.val < k} => i.1) hs'.1
-    rw [card_lt 4370 k hk, ← hmul] at h1
+  · have h1 := CFSG.card_le_rank (A := stripMat R) (fun i : {i : Fin 4370 // i.val < k} => i.1) hs'.1
+    rw [CFSG.card_lt 4370 k hk, ← hmul] at h1
     exact h1.trans (Matrix.rank_mul_le_right _ _)
 
 theorem le_rank_of_shape {M P R : List Nat} {k : ℕ} (hk : k ≤ 4370) (hM : wfMat M = true)
     (hP : wfMat P = true) (hR : wfMat R = true) (hrk : AllStrips [M] P R)
     (hs : shapeOK R k = true) : k ≤ (stripMat M).rank := by
-  have hmul := mul1 hP hM hrk
-  have h1 := card_le_rank (A := stripMat R) (fun i : {i : Fin 4370 // i.val < k} => i.1)
+  have hmul := KernelBM.E35.mulA hP hM hrk
+  have h1 := CFSG.card_le_rank (A := stripMat R) (fun i : {i : Fin 4370 // i.val < k} => i.1)
     (shapeOK_sound hR hs).1
-  rw [card_lt 4370 k hk, ← hmul] at h1
+  rw [CFSG.card_lt 4370 k hk, ← hmul] at h1
   exact h1.trans (Matrix.rank_mul_le_right _ _)
 
 theorem x_rank : (TwoAC.xW mA mB - 1).rank = 1860 := by
   have hX1 : stripMat TwoAC.X1 = stripMat TwoAC.x + 1 := by
     rw [TwoAC.xorRowL_sound (T := TwoAC.X1) (As := [TwoAC.x, idStrips])
       (by forall_lt_consts CFSG.KC.BM.TwoAC.xX1_ 69)]
-    simp [stripMat_idStrips]
+    simp [Reg.stripMat_idStrips]
   have e : TwoAC.xW mA mB - 1 = stripMat TwoAC.X1 := by
     rw [hX1, e_x]
     ext i j
@@ -231,7 +222,7 @@ theorem th1_eq : stripMat TwoAC.th1 = TwoAC.bW mA mB +
   rw [← mulC TwoAC.abb TwoAC.wf_ab TwoAC.wf_w2 (by bm_strips4 CFSG.KC.BM.TwoAC.cabb 69),
     ← mulC TwoAC.b3 TwoAC.wf_w4 TwoAC.wf_w2 (by bm_strips4 CFSG.KC.BM.TwoAC.cb3 69),
     ← mulC TwoAC.w4 TwoAC.wf_w2 TwoAC.wf_w2 (by bm_strips4 CFSG.KC.BM.TwoAC.cw4 69), e_ab, e_b]
-  simp [add_assoc, stripMat_idStrips]
+  simp [add_assoc, Reg.stripMat_idStrips]
 
 end CertificateChecks.KernelTwoAC
 

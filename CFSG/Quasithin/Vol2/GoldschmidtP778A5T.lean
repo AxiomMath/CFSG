@@ -45,10 +45,6 @@ theorem exists_conj_le_T (hT : IsSylowIn 2 T H) (hAH : A ≤ H) (hA : IsPGroup 2
   exact Subgroup.map_mono hAS
 
 omit [Finite G] in
-theorem isPGroup_of_isElemAbelian (hA : IsElemAbelian 2 A) : IsPGroup 2 A :=
-  CFSG.Open.IsElemAbelian.isPGroup hA
-
-omit [Finite G] in
 theorem le_T_of_image_bot (hker : IsPGroup 2 ψ.ker) (hT : IsSylowIn 2 T H) (hAH : A ≤ H)
     (h : (A.subgroupOf H).map ψ = ⊥) : A ≤ T := by
   have h1 : A.subgroupOf H ≤ ψ.ker := (Subgroup.map_eq_bot_iff _).1 h
@@ -109,7 +105,7 @@ theorem nParam_le_one_of_a5Quot (hA5 : alternatingGroup (Fin 5) ≤ ψ.range)
         rintro _ ⟨a, ha, rfl⟩ _ ⟨b, hb, rfl⟩
         rw [← map_mul, ← map_mul]
         congr 1
-        exact Subtype.ext (commute_of_isElemAbelian hAab ha hb)
+        exact Subtype.ext (StandardType.a8nr_comm_of_mem hAab ha hb)
       rcases cls hVe2 hVc (by omega) with ⟨hVA, hV4⟩ | ⟨g, hg⟩
       · exact absurd ⟨hVA, hV4⟩ (hno A hAH hAab)
       · set ψ1 := (MulAut.conj g).toMonoidHom.comp ψ with hψ1
@@ -148,7 +144,7 @@ theorem nParam_le_one_of_a5Quot (hA5 : alternatingGroup (Fin 5) ≤ ψ.range)
       have hAH := hΩ.le A hA
       have hbot : (A.subgroupOf H).map ψ = ⊥ := by
         obtain ⟨h, hh, hconj⟩ := exists_conj_le_T hT hAH
-          (isPGroup_of_isElemAbelian (hΩ.isElemAbelian A hA))
+          (G92.isPGroup_two_of_elem (hΩ.isElemAbelian A hA))
         have h1 := hex _ (hΩ.conj A hA h hh) hconj
         rw [map_conjSub ψ ⟨h, hh⟩] at h1
         have h2 := (Subgroup.map_eq_bot_iff _).1 h1

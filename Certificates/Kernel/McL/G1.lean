@@ -2,6 +2,7 @@ module
 
 import Mathlib.Tactic.IntervalCases
 public import Certificates.Kernel.McL.Relators
+import CFSG.Certificates.Kernel.LceSP.Base
 
 public section
 
@@ -109,7 +110,7 @@ theorem cn_bound : ∀ (H : Type) [Group H] (z : ℕ → H),
     rw [← Subgroup.zpowers_eq_closure, Nat.card_zpowers]
     have hd : orderOf (z 0 * z 1) ∣ 5 := orderOf_dvd_of_pow_eq_one h5
     exact ⟨(Nat.pos_of_dvd_of_pos hd (by norm_num)).ne', Nat.le_of_dvd (by norm_num) hd⟩
-  have c := card_le_step' hQ' hc
+  have c := KernelCo1.card_le_step' hQ' hc
   have e5 : CFSG.KD.McL.CN.nAlive * 5 = CFSG.KD.McL.D.NORD := by
     rw [Nat.mul_comm]
     exact Nat.eq_of_beq_eq_true CFSG.KD.McL.Bind.cN
@@ -128,7 +129,7 @@ theorem dce_append (FB HB GB TB WD : Nat → Nat) (LT TL NL ND NO nH nT nW : Nat
       McL.Dce.runFacts FB HB GB TB WD LT TL NL ND NO nH nT nW l2
         (strictN (McL.Dce.runChunk FB HB GB TB WD LT TL NL ND NO nH nT nW C x)
           (McL.Dce.runFacts FB HB GB TB WD LT TL NL ND NO nH nT nW l1))
-    rw [strictN_eq', strictN_eq']
+    rw [CFSG.KS.Ord.strictN_eqO, CFSG.KS.Ord.strictN_eqO]
     exact dce_append FB HB GB TB WD LT TL NL ND NO nH nT nW l1 l2 _
 
 theorem dce_join {FB HB GB TB WD : Nat → Nat} {LT TL NL ND NO nH nT nW : Nat} {l1 l2 : List Nat}

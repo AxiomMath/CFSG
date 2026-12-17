@@ -57,13 +57,13 @@ theorem mem_normalizer_E (d : Datum A) (hR : Radicals d.V V₁ V₂) (hW : W = V
   obtain ⟨hWV, -, -⟩ := hR.property hW
   refine Subgroup.mem_normalizer_fintype fun x hx => ?_
   rcases (d.mem_adj_iff hWV).mp hx with hxW | hxW
-  · exact mem_sup_left ((mem_normalizer_iff.mp hyW x).mp hxW)
+  · exact Subgroup.mem_sup_left ((mem_normalizer_iff.mp hyW x).mp hxW)
   · have e : y * x * y⁻¹ = (y * (x * d.t) * y⁻¹) * (y * d.t * y⁻¹) := by
       calc y * x * y⁻¹ = y * (x * d.t * d.t) * y⁻¹ := by
             rw [mul_assoc x d.t d.t, d.t_mul_self, mul_one]
         _ = (y * (x * d.t) * y⁻¹) * (y * d.t * y⁻¹) := by group
     rw [e]
-    exact mul_mem (mem_sup_left ((mem_normalizer_iff.mp hyW _).mp hxW)) hyt
+    exact mul_mem (Subgroup.mem_sup_left ((mem_normalizer_iff.mp hyW _).mp hxW)) hyt
 
 omit [Finite G] in
 theorem conj_t_of_mem_A (d : Datum A) {a : G} (ha : a ∈ A) : a * d.t * a⁻¹ = d.t := by
@@ -75,7 +75,7 @@ theorem mem_normalizer_E_of_mem_A (d : Datum A) (hR : Radicals d.V V₁ V₂)
     a ∈ normalizer ((d.E W : Subgroup G) : Set G) :=
   d.mem_normalizer_E hR hW ha.2 (by
     rw [d.conj_t_of_mem_A ha.1]
-    exact mem_sup_right (mem_zpowers _))
+    exact Subgroup.mem_sup_right (mem_zpowers _))
 
 theorem mem_line₀_iff (F : Facts A) (d : Datum A) (hR : Radicals d.V V₁ V₂) (hα : d.Alpha)
     (hW : W = V₁ ∨ W = V₂) {x : G} : x ∈ d.line₀ W ↔ ∃ u ∈ d.U, x = u * d.t := by
@@ -146,7 +146,7 @@ theorem exists_moving (F : Facts A) (d : Datum A) (hR : Radicals d.V V₁ V₂) 
       _ = ((y * u₀ * y⁻¹) * u₀) * d.t := by rw [hyt']; group
   refine ⟨y, d.mem_normalizer_E hR hW hyW ?_, hyU, _, hu₂, ?_, hyt⟩
   · rw [hyt]
-    exact mul_mem (mem_sup_left (d.U_le hR hW hu₂)) (mem_sup_right (mem_zpowers _))
+    exact mul_mem (Subgroup.mem_sup_left (d.U_le hR hW hu₂)) (Subgroup.mem_sup_right (mem_zpowers _))
   · intro h1
     apply hu₀1
     apply hfix u₀ hu₀U

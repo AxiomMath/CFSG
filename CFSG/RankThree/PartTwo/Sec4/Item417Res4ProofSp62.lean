@@ -5,6 +5,7 @@ public import CFSG.RankThree.PartTwo.Sec4.Item417Res4ProofA9
 public import CFSG.RankThree.PartTwo.Census.Carrier.Sp6Two
 public import CFSG.RankThree.PartTwo.Sec4.T444.Item434KitWreath
 import CFSG.RankThree.PartTwo.Sec4.T444.Item434SmallTwoIIISp62
+import CFSG.Shared.Mathlib.GroupTheory.Sylow_2
 
 public section
 
@@ -262,16 +263,11 @@ theorem witness_spec : ∀ (v : Fin 3 → ZMod 3) (j : Fin 3), j ≠ 0 → xw v 
 theorem t6_z0_ne : t6' * z6 0 ≠ z6 0 * t6' := by
   decide +kernel
 
-theorem factorization_card_H6' : (Nat.card H6).factorization 3 = 4 := by
-  rw [CFSG.RankThree.PartTwo.Census.Carrier.Sp6Two.card_H6,
-    show (1451520 : ℕ) = 3 ^ 4 * 17920 by norm_num,
-    Item434AltPerm.factorization_three_pow_mul 4 (by norm_num)]
-
 theorem card_W6 : Nat.card (wreathW z6 t6') = 81 := by
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
   have h1 := le_card_wreathW wreathFacts_sp6
   have h2 := Item434AltPerm.card_le_of_isPGroup (isPGroup_wreathW wreathFacts_sp6)
-  rw [factorization_card_H6'] at h2
+  rw [Item434SmallTwoIII.factorization_card_H6] at h2
   have : Nat.card (wreathW z6 t6') ≤ 81 := by simpa using h2
   omega
 
@@ -319,10 +315,10 @@ theorem false_of_card_nine {D : Subgroup H6} (hDe : CFSG.Assembly.IsElemAbelian 
   have hf := wreathFacts_sp6
   have hDp : IsPGroup 3 D := fun x => ⟨1, Subtype.ext (by simpa using hDe.2 x x.2)⟩
   obtain ⟨g, hg⟩ := Item434AltPerm.exists_le_map_conj_of_card (P₀ := wreathW z6 t6')
-    (by rw [card_W6, factorization_card_H6']; norm_num) hDp
+    (by rw [card_W6, Item434SmallTwoIII.factorization_card_H6]; norm_num) hDp
   set D₁ := D.map (MulAut.conj g⁻¹).toMonoidHom with hD₁
   have hD₁W : D₁ ≤ wreathW z6 t6' := Item434AltPerm.map_conj_inv_le hg
-  have hD₁e : CFSG.Assembly.IsElemAbelian 3 D₁ := Res423Two.isElemAbelian_map' _ hDe
+  have hD₁e : CFSG.Assembly.IsElemAbelian 3 D₁ := LocalAnalysis.RankThreeTheoremC.r1s_isElemAbelian_map _ hDe
   have hD₁9 : Nat.card D₁ = 9 := by
     rw [hD₁, Subgroup.card_map_of_injective (MulAut.conj g⁻¹).injective, hD9]
   have hmax₁ : ∀ x : H6, x ^ 3 = 1 → (∀ d ∈ D₁, x * d = d * x) → x ∈ D₁ := by
@@ -718,7 +714,7 @@ theorem phi6_surjective : Function.Surjective phi6 := by
   have hu1 : unitsToZ2 1 = 1 := map_one _
   rw [hu1] at hA hB
   have htop := Equiv.Perm.closure_cycle_adjacent_swap (isCycle_finRotate (n := 2))
-    support_finRotate (0 : Fin 4)
+    supportFinset_finRotate (0 : Fin 4)
   have h01 : finRotate 4 (0 : Fin 4) = 1 := by decide
   rw [h01] at htop
   have hle : Subgroup.closure ({finRotate 4, Equiv.swap (0 : Fin 4) 1} :
@@ -757,10 +753,10 @@ theorem k417DatumSp62_holds : K417DatumSp62 := by
   have hcard : Nat.card D' = Nat.card D := Subgroup.card_map_of_injective ψ.injective
   have hDp : IsPGroup 3 D' := fun x => ⟨1, Subtype.ext (by simpa using hDe.2 x x.2)⟩
   obtain ⟨g, hg⟩ := Item434AltPerm.exists_le_map_conj_of_card (P₀ := wreathW z6 t6')
-    (by rw [card_W6, factorization_card_H6']; norm_num) hDp
+    (by rw [card_W6, Item434SmallTwoIII.factorization_card_H6]; norm_num) hDp
   set D₁ := D'.map (MulAut.conj g⁻¹).toMonoidHom with hD₁
   have hD₁W : D₁ ≤ wreathW z6 t6' := Item434AltPerm.map_conj_inv_le hg
-  have hD₁e : CFSG.Assembly.IsElemAbelian 3 D₁ := Res423Two.isElemAbelian_map' _ hDe
+  have hD₁e : CFSG.Assembly.IsElemAbelian 3 D₁ := LocalAnalysis.RankThreeTheoremC.r1s_isElemAbelian_map _ hDe
   have hD₁c : Nat.card D₁ = Nat.card D' :=
     Subgroup.card_map_of_injective (MulAut.conj g⁻¹).injective
   obtain ⟨k, hk⟩ := IsPGroup.iff_card.mp hDp

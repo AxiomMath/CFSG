@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.RankThreeTheoremC.AGL81TenThreeThreeAltSmall
 public import CFSG.Monster.B.TwoA.Census.PermClasses
+import CFSG.Mathlib.GroupTheory.GroupAction.Iwasawa
 
 public section
 
@@ -103,16 +104,6 @@ theorem card_dvd_factorial_relIndex {Y C : Subgroup A} [IsSimpleGroup ↥Y] (hCY
     · exact absurd (top_le_iff.1 (h ▸ H.normalCore_le)) hHtop
   have h1 := H.index_normalCore_dvd_factorial_index
   rwa [hcore, index_bot] at h1
-
-theorem center_eq_bot_of_card_not_prime {X : Type} [Group X] [Finite X] [IsSimpleGroup X]
-    (h : ¬ (Nat.card X).Prime) : Subgroup.center X = ⊥ := by
-  rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal (Subgroup.center X) with hc | hc
-  · exact hc
-  · exfalso
-    have hcomm : ∀ a c : X, a * c = c * a := fun a c =>
-      Subgroup.mem_center_iff.1 (hc ▸ mem_top c) a
-    let : CommGroup X := { ‹Group X› with mul_comm := hcomm }
-    exact h IsSimpleGroup.prime_card
 
 theorem isQuasisimple_of_card_not_prime {X : Type} [Group X] [Finite X] [IsSimpleGroup X]
     (h : ¬ (Nat.card X).Prime) : CFSG.Open.IsQuasisimple X := by

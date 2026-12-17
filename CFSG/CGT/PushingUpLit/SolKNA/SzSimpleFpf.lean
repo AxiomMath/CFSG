@@ -3,6 +3,7 @@ module
 public import CFSG.Quasithin.Background.SmithB45SzNat
 public import CFSG.CGT.PushingUpLit.SolKNA.SzSimpleCharpoly
 public import CFSG.CGT.PushingUpLit.SolKNA.SzSimpleKron
+import CFSG.Shared.LocalAnalysis.QuasithinUnique.Constrained.Setup.SL2ModulesDensity
 
 public section
 

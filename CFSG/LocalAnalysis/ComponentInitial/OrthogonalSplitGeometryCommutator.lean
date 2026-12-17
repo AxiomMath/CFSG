@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentInitial.OrthogonalSplitGeometryPairs
+import CFSG.Mathlib.Data.Fin.Basic
 
 public section
 

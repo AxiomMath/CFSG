@@ -5,6 +5,7 @@ public import CFSG.LocalAnalysis.EvenSporadicStandard.HNRecog.Section3.Fusion1.N
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HNRecog.Section3.Five.Generic.Klein
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HNRecog.Section3.Five.Generic.Sylow
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HNRecog.TwoHSData.ShapeCongr
+import CFSG.Shared.LocalAnalysis.EvenSporadicStandard.HNRecog.Section3.Classes
 
 public section
 
@@ -122,11 +123,11 @@ theorem five_cent (hI : TwoHSInterface) {G : Type} [Group G] [Finite G] {a z : G
       exact ha_ne_one (isConj_one_left.mp this)
     · exact h2
     · exfalso
-      apply not_isConj_of_isF5Type hI h
+      apply not_isConj_of_isF5Type' hI h
       rw [h3] at hwa
       exact hwa.trans hz'z.symm
     · exfalso
-      apply not_isConj_of_isF5Type hI h
+      apply not_isConj_of_isF5Type' hI h
       rw [h4] at hwa
       exact hwa.trans hz'az.symm
   have ht_eq : t = g * a * g⁻¹ := by

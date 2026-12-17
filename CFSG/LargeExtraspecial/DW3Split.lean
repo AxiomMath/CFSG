@@ -35,6 +35,7 @@ public import Mathlib.Tactic.NormNum.Parity
 public import Mathlib.Tactic.NormNum.Prime
 public import Mathlib.Tactic.NormNum.RealSqrt
 public import Mathlib.Topology.Sheaves.Init
+import CFSG.Mathlib.FieldTheory.Finite.Basic
 
 public section
 
@@ -128,9 +129,6 @@ theorem sU_pow_mul_injective : ∀ b b' : Fin 2, ∀ k k' : Fin 4,
       b = b' ∧ k = k' := by
   decide
 
-theorem card_GL_three : Nat.card (GL (Fin 3) (ZMod 2)) = 168 :=
-  CFSG.ProperTwoGeneratedCore.BinaryThreeSpace.FixedCodim.card_GL3
-
 theorem sign_eq_neg_one {α : Type*} [Fintype α] [DecidableEq α] {σ : Equiv.Perm α}
     (h2 : σ * σ = 1) (hfree : ∀ a, σ a ≠ a) {n : ℕ} (hcard : Fintype.card α = 2 * n)
     (hn : Odd n) : Equiv.Perm.sign σ = -1 := by
@@ -138,9 +136,9 @@ theorem sign_eq_neg_one {α : Type*} [Fintype α] [DecidableEq α] {σ : Equiv.P
   have hσ1 : σ ≠ 1 := fun h => hfree a (by rw [h]; rfl)
   have hord : orderOf σ = 2 := orderOf_eq_prime (by rw [sq]; exact h2) hσ1
   obtain ⟨m, hm⟩ := Equiv.Perm.cycleType_prime_order (σ := σ) (by rw [hord]; exact Nat.prime_two)
-  have hsupp : σ.support = Finset.univ := by
+  have hsupp : σ.supportFinset = Finset.univ := by
     ext x
-    simp [Equiv.Perm.mem_support, hfree x]
+    simp [Equiv.Perm.mem_supportFinset_iff, hfree x]
   have hsum := Equiv.Perm.sum_cycleType σ
   rw [hm, hord, hsupp, Finset.card_univ, hcard, Multiset.sum_replicate, smul_eq_mul] at hsum
   rw [Equiv.Perm.sign_of_cycleType, hm, hord, Multiset.sum_replicate, Multiset.card_replicate,
@@ -293,7 +291,7 @@ theorem exists_section_of_involution {J : Type*} [Group J] [Finite J]
     rw [← SetLike.coe_sort_coe, h, Nat.card_coe_set_eq, Set.ncard_pair (Ne.symm hz1)]
   have hJ : Nat.card J = 336 := by
     rw [Subgroup.card_eq_card_quotient_mul_card_subgroup η.ker,
-      Nat.card_congr (QuotientGroup.quotientKerEquivOfSurjective η hη).toEquiv, card_GL_three,
+      Nat.card_congr (QuotientGroup.quotientKerEquivOfSurjective η hη).toEquiv, card_GL_three_two,
       hkerc]
   have hidx : T.index = 2 * 21 := by
     have h := T.card_mul_index
@@ -312,7 +310,7 @@ theorem exists_section_of_involution {J : Type*} [Group J] [Finite J]
     · exact (mem_bot).mpr (Subtype.ext h)
     · exact absurd (h ▸ k.2) hzK
   have hbij : Function.Bijective (η.comp K.subtype) :=
-    hinj.bijective_of_nat_card_le (card_GL_three.trans hKcard.symm).le
+    hinj.bijective_of_nat_card_le (card_GL_three_two.trans hKcard.symm).le
   let e : K ≃* GL (Fin 3) (ZMod 2) := MulEquiv.ofBijective _ hbij
   refine ⟨K.subtype.comp e.symm.toMonoidHom, fun g => ?_⟩
   change (η.comp K.subtype) (e.symm g) = g

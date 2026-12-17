@@ -5,14 +5,8 @@ public import CFSG.LocalAnalysis.StandardType.GGSecFiveSplitNbrRowDefs
 public import CFSG.LocalAnalysis.StandardType.GGSecFiveIdentDefs
 public import CFSG.LocalAnalysis.StandardType.GGCorFiveTwentyRefl
 public import CFSG.LocalAnalysis.StandardType.GGSecFiveSplitNbrSmallRankExc
-public import Certificates.Certificate2261
-public import Certificates.Certificate2262
-public import Certificates.Certificate2263
-public import Certificates.Certificate2265
 public import Certificates.Certificate2266
 public import Certificates.Certificate2268
-public import Certificates.Certificate2269
-public import Certificates.Certificate2270
 import CFSG.LocalAnalysis.StandardType.GGSecFiveSplitNbrPRank
 import CFSG.LocalAnalysis.StandardType.GGCorFiveTwentyReflDom
 import CFSG.LocalAnalysis.StandardType.GGNbrMarkingLabel
@@ -22,6 +16,8 @@ import CFSG.LocalAnalysis.StandardType.GGTwistedF4DiagRaw
 import CFSG.LocalAnalysis.StandardType.GGFieldCaseL45ConfigIso
 import CFSG.LocalAnalysis.StandardType.GGAssemblyFiveDefs
 import CFSG.LocalAnalysis.StandardType.GGExclNoIso
+public import CFSG.Sporadic.Schreier.TitsGraphCheckInputs
+public import CFSG.Sporadic.Schreier.TitsPrimCheckInputs
 
 public section
 
@@ -29,14 +25,14 @@ namespace CFSG.StandardType
 
 open CFSG.Assembly
 
-private theorem eq_of_ggLabelIso_triD4_twF4 {lab lab' : LargeEvenLabel}
+public theorem eq_of_ggLabelIso_triD4_twF4 {lab lab' : LargeEvenLabel}
     (ht : lab.tag = .triD4 ∨ lab.tag = .twF4) (h : GGLabelIso lab lab') : lab' = lab := by
   obtain ⟨t, r, n⟩ := lab
   dsimp only at ht
   unfold GGLabelIso at h
   rcases ht with rfl | rfl <;> rcases h with h | h | h | h | h | h | h | h <;> simp_all
 
-private theorem dvd_sub_or_add_of_halfSplit {p : ℕ} (hp : p.Prime) {lab lab' : LargeEvenLabel}
+public theorem dvd_sub_or_add_of_halfSplit {p : ℕ} (hp : p.Prime) {lab lab' : LargeEvenLabel}
     {c : Prop} (ht : lab.tag = .triD4 ∨ lab.tag = .twF4) (hiso : GGLabelIso lab lab')
     (hlab' : LargeEvenInLambda2 lab') (h : LargeEvenHalfSplit p lab' c) :
     p ∣ 2 ^ lab.n - 1 ∨ p ∣ 2 ^ lab.n + 1 := by

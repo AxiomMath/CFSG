@@ -27,13 +27,6 @@ theorem gramQ_apply {k : Type} [Field k] (δ : k) (i j : Fin 4) :
       OIL.qf δ (Pi.single j 1) := by
   fin_cases i <;> fin_cases j <;> simp [gramQ, OIL.qf] <;> ring
 
-theorem exists_bar_neg : ∃ t : K, t ≠ 0 ∧ h.bar t = -t := by
-  obtain ⟨t, ht, ht0⟩ := h.exists_mem_traceZero_ne_zero
-  refine ⟨t, ht0, ?_⟩
-  have h1 : h.trace t = 0 := ht
-  rw [UnitaryFieldData.trace] at h1
-  linear_combination h1
-
 theorem exists_basis_matrix (hp2 : p ≠ 2) {A : Matrix (Fin 4) (Fin 4) K}
     (hAA : A * A.map h.bar = 1)
     (χ : (Fin 4 → h.fixedField) ≃ₗ[h.fixedField] fixW h A) :
@@ -44,8 +37,8 @@ theorem exists_basis_matrix (hp2 : p ≠ 2) {A : Matrix (Fin 4) (Fin 4) K}
         ((χ (Pi.single j 1) : fixW h A) : Fin 4 → K) i) ∧
       A * (P : Matrix (Fin 4) (Fin 4) K).map h.bar = P := by
   classical
-  have h2 : (2 : K) ≠ 0 := two_ne_zero_of_odd h hp2
-  obtain ⟨t, ht0, htb⟩ := exists_bar_neg h
+  have h2 : (2 : K) ≠ 0 := GH74.Generic.BProg.B3.S45EvenN5D8.two_ne_zero_of_prime_ne_two h hp2
+  obtain ⟨t, ht0, htb⟩ := GH74.Generic.S45.Uni.exists_bar_neg h
   have hττ : ∀ v, (((1 : Kˣ) : K) • antiunitaryMap h A)
       ((((1 : Kˣ) : K) • antiunitaryMap h A) v) = v := by
     intro v

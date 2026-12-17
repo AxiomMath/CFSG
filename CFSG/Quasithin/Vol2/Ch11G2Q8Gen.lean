@@ -3,6 +3,9 @@ module
 public import CFSG.Quasithin.Vol2.Ch11G2Q8Flag
 public import CFSG.LinearAlgebra.LinearGroups.Generation
 public import CFSG.Quasithin.Vol2.Ch11G2Q8Comm
+import CFSG.Mathlib.Algebra.CharP.Invertible
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Defs
 
 public section
 
@@ -53,18 +56,6 @@ theorem g2Act_g2Y (b : Fin 3 → F) (w : Ix3 → F) :
   rw [q6_eta w, zI_q6, ybFun_zmk, zP_zmk]
   simp only [q6, Sum.elim_inl, Sum.elim_inr, cons_val_zero, cons_val_one, cons_val_two,
     head_cons, tail_cons, zero_add, add_zero, CharTwo.sub_eq_add]
-
-theorem three_eq_one' : (3 : F) = 1 := by
-  have h := CharTwo.two_eq_zero (R := F)
-  linear_combination h
-
-theorem four_eq_zero' : (4 : F) = 0 := by
-  have h := CharTwo.two_eq_zero (R := F)
-  linear_combination 2 * h
-
-theorem five_eq_one' : (5 : F) = 1 := by
-  have h := CharTwo.two_eq_zero (R := F)
-  linear_combination 2 * h
 
 theorem six_eq_zero' : (6 : F) = 0 := by
   have h := CharTwo.two_eq_zero (R := F)
@@ -120,7 +111,7 @@ theorem comm_x1_y2 (t u : F) :
     g2Act_y2q, g2Act_x1q, g2Act_tv]
   funext k
   rcases k with k | k <;> fin_cases k <;>
-    (first | (simp [q6]; ring_nf; simp [CharTwo.two_eq_zero, three_eq_one']) | simp [q6])
+    (first | (simp [q6]; ring_nf; simp [CharTwo.two_eq_zero, three_eq_one_of_charTwo]) | simp [q6])
 
 theorem comm_x2_y1 (t u : F) :
     ⁅g2X ![0, 0, t], g2Y ![0, u, 0]⁆ = g2A (tv 2 1 (by decide) (t * u)) := by
@@ -130,7 +121,7 @@ theorem comm_x2_y1 (t u : F) :
     g2Act_y1q, g2Act_x2q, g2Act_tv]
   funext k
   rcases k with k | k <;> fin_cases k <;>
-    (first | (simp [q6]; ring_nf; simp [CharTwo.two_eq_zero, three_eq_one']) | simp [q6])
+    (first | (simp [q6]; ring_nf; simp [CharTwo.two_eq_zero, three_eq_one_of_charTwo]) | simp [q6])
 
 theorem comm_y1_y2 (t u : F) :
     ⁅g2Y ![0, t, 0], g2Y ![0, 0, u]⁆ = g2A (uSL (t * t * u) (t * u * u) 0) := by
@@ -140,7 +131,7 @@ theorem comm_y1_y2 (t u : F) :
     g2Act_y2q, g2Act_y1q, g2Act_g2A_uSL]
   funext k
   rcases k with k | k <;> fin_cases k <;>
-    (first | (simp [q6]; ring_nf; simp [CharTwo.two_eq_zero, three_eq_one']) | simp [q6])
+    (first | (simp [q6]; ring_nf; simp [CharTwo.two_eq_zero, three_eq_one_of_charTwo]) | simp [q6])
 
 @[expose] def lSL (a b : F) : SL3 F :=
   ⟨!![1, 0, 0; a, 1, 0; b, 0, 1], by simp [det_fin_three]⟩
@@ -194,7 +185,7 @@ theorem comm_x1_x2 (t u : F) :
     g2Act_x2q, g2Act_x1q, g2Act_g2A_lSL]
   funext k
   rcases k with k | k <;> fin_cases k <;>
-    (first | (simp [q6]; ring_nf; simp [CharTwo.two_eq_zero, three_eq_one']) | simp [q6])
+    (first | (simp [q6]; ring_nf; simp [CharTwo.two_eq_zero, three_eq_one_of_charTwo]) | simp [q6])
 
 omit [CharP F 2] in
 theorem uSL_coe (a b c : F) :
@@ -243,7 +234,7 @@ theorem comm_uSL_tv21 (a b c : F) :
   rw [uSL_coe, uSL_coe, tv21_lit, tv01_lit, mul_fin_three, mul_fin_three, mul_fin_three]
   ext i j
   fin_cases i <;> fin_cases j <;>
-    (first | (simp [CharTwo.neg_eq]; ring_nf; simp [CharTwo.two_eq_zero, three_eq_one']) | simp [CharTwo.neg_eq])
+    (first | (simp [CharTwo.neg_eq]; ring_nf; simp [CharTwo.two_eq_zero, three_eq_one_of_charTwo]) | simp [CharTwo.neg_eq])
 
 theorem comm_uSL_tv12 (a b c : F) :
     ⁅uSL a b 0, tv 1 2 (by decide) c⁆ = tv 0 2 (by decide) (a * c) := by
@@ -254,7 +245,7 @@ theorem comm_uSL_tv12 (a b c : F) :
   rw [uSL_coe, uSL_coe, tv12_lit, tv02_lit, mul_fin_three, mul_fin_three, mul_fin_three]
   ext i j
   fin_cases i <;> fin_cases j <;>
-    (first | (simp [CharTwo.neg_eq]; ring_nf; simp [CharTwo.two_eq_zero, three_eq_one']) | simp [CharTwo.neg_eq])
+    (first | (simp [CharTwo.neg_eq]; ring_nf; simp [CharTwo.two_eq_zero, three_eq_one_of_charTwo]) | simp [CharTwo.neg_eq])
 
 theorem comm_lSL_tv12 (a b c : F) :
     ⁅lSL a b, tv 1 2 (by decide) c⁆ = tv 1 0 (by decide) (b * c) := by
@@ -337,53 +328,48 @@ theorem y2_mem_genE12 (t : F) : g2Y ![0, 0, t] ∈ genE12 F := by
   rw [← conj_swap12_y1]
   exact Subgroup.subset_closure (Or.inr ⟨_, ⟨t, Or.inr rfl⟩, rfl⟩)
 
-theorem commutator_mem {G : Type*} [Group G] {H : Subgroup G} {a b : G} (ha : a ∈ H)
-    (hb : b ∈ H) : ⁅a, b⁆ ∈ H := by
-  rw [commutatorElement_def]
-  exact H.mul_mem (H.mul_mem (H.mul_mem ha hb) (H.inv_mem ha)) (H.inv_mem hb)
-
 theorem g2A_tv_mem_genE12 (i j : Fin 3) (hij : i ≠ j) (c : F) :
     g2A (tv i j hij c) ∈ genE12 F := by
   have h12 : ∀ c : F, g2A (tv 1 2 (by decide) c) ∈ genE12 F := fun c => by
     have := comm_x1_y2 c (1 : F)
     rw [mul_one] at this
     rw [← this]
-    exact commutator_mem (x1_mem_genE12 c) (y2_mem_genE12 1)
+    exact commutatorElement_mem (x1_mem_genE12 c) (y2_mem_genE12 1)
   have h21 : ∀ c : F, g2A (tv 2 1 (by decide) c) ∈ genE12 F := fun c => by
     have := comm_x2_y1 c (1 : F)
     rw [mul_one] at this
     rw [← this]
-    exact commutator_mem (x2_mem_genE12 c) (y1_mem_genE12 1)
+    exact commutatorElement_mem (x2_mem_genE12 c) (y1_mem_genE12 1)
   have hU : g2A (uSL (1 : F) 1 0) ∈ genE12 F := by
     have := comm_y1_y2 (1 : F) 1
     rw [mul_one, mul_one] at this
     rw [← this]
-    exact commutator_mem (y1_mem_genE12 1) (y2_mem_genE12 1)
+    exact commutatorElement_mem (y1_mem_genE12 1) (y2_mem_genE12 1)
   have hL : g2A (lSL (1 : F) 1) ∈ genE12 F := by
     have := comm_x1_x2 (1 : F) 1
     rw [mul_one, mul_one] at this
     rw [← this]
-    exact commutator_mem (x1_mem_genE12 1) (x2_mem_genE12 1)
+    exact commutatorElement_mem (x1_mem_genE12 1) (x2_mem_genE12 1)
   have h01 : ∀ c : F, g2A (tv 0 1 (by decide) c) ∈ genE12 F := fun c => by
     have := comm_uSL_tv21 (1 : F) 1 c
     rw [one_mul] at this
     rw [← this, map_commutatorElement]
-    exact commutator_mem hU (h21 c)
+    exact commutatorElement_mem hU (h21 c)
   have h02 : ∀ c : F, g2A (tv 0 2 (by decide) c) ∈ genE12 F := fun c => by
     have := comm_uSL_tv12 (1 : F) 1 c
     rw [one_mul] at this
     rw [← this, map_commutatorElement]
-    exact commutator_mem hU (h12 c)
+    exact commutatorElement_mem hU (h12 c)
   have h10 : ∀ c : F, g2A (tv 1 0 (by decide) c) ∈ genE12 F := fun c => by
     have := comm_lSL_tv12 (1 : F) 1 c
     rw [one_mul] at this
     rw [← this, map_commutatorElement]
-    exact commutator_mem hL (h12 c)
+    exact commutatorElement_mem hL (h12 c)
   have h20 : ∀ c : F, g2A (tv 2 0 (by decide) c) ∈ genE12 F := fun c => by
     have := comm_lSL_tv21 (1 : F) 1 c
     rw [one_mul] at this
     rw [← this, map_commutatorElement]
-    exact commutator_mem hL (h21 c)
+    exact commutatorElement_mem hL (h21 c)
   fin_cases i <;> fin_cases j
   · exact absurd rfl hij
   · exact h01 c
@@ -464,7 +450,7 @@ theorem hE1_eq {d : F} (hd : d ≠ 0) :
   rw [q6_eta w, hE1, g2Act_diag3]
   simp only [g2Act_mul_apply', g2Act_x1q, g2Act_y1q]
   congr 1 <;> field_simp <;> ring_nf <;>
-    simp only [CharTwo.two_eq_zero, three_eq_one', four_eq_zero', six_eq_zero', mul_zero,
+    simp only [CharTwo.two_eq_zero, three_eq_one_of_charTwo, four_eq_zero, six_eq_zero', mul_zero,
       add_zero, zero_add, mul_one]
 
 theorem hE1_mem {d : F} (hd : d ≠ 0) : hE1 hd ∈ sl2E1 F := by

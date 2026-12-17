@@ -1,6 +1,7 @@
 module
 
 public import CFSG.CGT.PushingUpLit.SolKNA.QuatLieLTTwin
+import CFSG.Mathlib.Data.Fin.Basic
 
 public section
 
@@ -361,7 +362,7 @@ theorem kill3At_POmegaPlus (n : ℕ) (hn : 4 ≤ n) : Kill3At .POmegaPlus n := b
   intro X _ _ ψ hψ hker R hR u hu hu2
   let k₀ : Fin n := ⟨0, by omega⟩
   have hij := rootIdxD_ne n (by omega : 2 ≤ n) k₀
-  obtain ⟨l₀, hl1, hl2⟩ := exists_ne_and_ne hn3 (rootIdxD n k₀) (rootIdxD' n k₀)
+  obtain ⟨l₀, hl1, hl2⟩ := exists_ne_ne hn3 (rootIdxD n k₀) (rootIdxD' n k₀)
   have hR₀ : LTOrth.rankOneSL2 (plusFrame n (GaloisField 3 1) hn3) hij true (rootSignD n k₀) ∈
       fundamentalSubgroups .POmegaPlus (plusDatum n (GaloisField 3 1) hn3) := by
     refine ⟨1, Pi.single k₀ 1, Or.inl (hlong k₀), ?_⟩

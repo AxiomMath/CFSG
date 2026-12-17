@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.QuasithinUnique.AGFusion
 public import CFSG.GH74.ThompsonOrderFormula
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -116,8 +118,8 @@ theorem thompsonPairCount_eq_of_hom {t u : G} {t' u' : G'} (ht : orderOf t = 2)
   let f : thompsonPairs t u w → thompsonPairs t' u' w' := fun p =>
     ⟨(ψ ⟨p.1.1, (hG p.1 p.2).1⟩, ψ ⟨p.1.2, (hG p.1 p.2).2⟩), by
       obtain ⟨h1, h2, h3⟩ := mem_thompsonPairs.1 p.2
-      have o1 : orderOf p.1.1 = 2 := by rw [← orderOf_eq_of_isConj h1]; exact ht
-      have o2 : orderOf p.1.2 = 2 := by rw [← orderOf_eq_of_isConj h2]; exact hu
+      have o1 : orderOf p.1.1 = 2 := by rw [← EvenSporadicStandard.HNRecog.Section3.orderOf_eq_of_isConj_five h1]; exact ht
+      have o2 : orderOf p.1.2 = 2 := by rw [← EvenSporadicStandard.HNRecog.Section3.orderOf_eq_of_isConj_five h2]; exact hu
       refine mem_thompsonPairs.2 ⟨(hψc ⟨p.1.1, _⟩ o1).mp h1, (hcls ⟨p.1.2, _⟩ o2).mp h2, ?_⟩
       obtain ⟨k, hk⟩ := Subgroup.mem_zpowers_iff.1 h3
       refine Subgroup.mem_zpowers_iff.2 ⟨k, ?_⟩
@@ -140,8 +142,8 @@ theorem thompsonPairCount_eq_of_hom {t u : G} {t' u' : G'} (ht : orderOf t = 2)
       have hq2' : q.2 ∈ ψ.range := by rw [hψr]; exact hq2
       obtain ⟨a, ha⟩ := hq1'
       obtain ⟨b, hb⟩ := hq2'
-      have o1 : orderOf (ψ a) = 2 := by rw [ha, ← orderOf_eq_of_isConj h1]; exact ht'
-      have o2 : orderOf (ψ b) = 2 := by rw [hb, ← orderOf_eq_of_isConj h2]; exact hu'
+      have o1 : orderOf (ψ a) = 2 := by rw [ha, ← EvenSporadicStandard.HNRecog.Section3.orderOf_eq_of_isConj_five h1]; exact ht'
+      have o2 : orderOf (ψ b) = 2 := by rw [hb, ← EvenSporadicStandard.HNRecog.Section3.orderOf_eq_of_isConj_five h2]; exact hu'
       have oa : orderOf (a : G) = 2 := by rw [← hordψ]; exact o1
       have ob : orderOf (b : G) = 2 := by rw [← hordψ]; exact o2
       have hconj1 : IsConj t (a : G) := (hψc a oa).mpr (by rw [ha]; exact h1)

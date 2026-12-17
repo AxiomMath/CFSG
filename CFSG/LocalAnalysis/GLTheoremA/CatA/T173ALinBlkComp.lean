@@ -184,7 +184,7 @@ private theorem isComponentOf_coordBlockSL_centralizer_diag {d : ℕ} {F : Type}
     CFSG.Open.IsComponentOf (coordBlockSL F I)
       (Subgroup.centralizer ({a} : Set (Matrix.SpecialLinearGroup (Fin d) F))) := by
   have hle := coordBlockSL_le_centralizer_diag hadiag hI.2
-  exact ⟨hle, CFSG.ClassicalInvolution.isSubnormal_of_normal_subgroupOf hle
+  exact ⟨hle, Quasithin.A3.subnormal_of_normal hle
     (coordBlockSL_normal_subgroupOf_centralizer_diag hadiag hI),
     isQuasisimple_coordBlockSL hcard h4⟩
 

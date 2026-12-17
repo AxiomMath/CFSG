@@ -12,6 +12,7 @@ import CFSG.Walter.Bender1970.S4.Rank
 import CFSG.Walter.Bender1970.S38.JR
 public import CFSG.Goldschmidt.StatementsG
 public import CFSG.Goldschmidt.StatementsG2
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -32,7 +33,7 @@ theorem commutator_mem_centralizer_fstar {K : Subgroup G} {x a : G} (hxK : x ∈
       ∀ y ∈ N, a * y * a⁻¹ = y⁻¹) →
       N ≤ Subgroup.centralizer ({x * a * x⁻¹ * a⁻¹} : Set G) := by
     intro N hN hNa y hy
-    have hxN := le_normalizer_of_isNormalIn hN hxK
+    have hxN := GorensteinWalter.le_normalizer_of_isNormalIn_local hN hxK
     have hcy : x * a * x⁻¹ * a⁻¹ ∈ Subgroup.centralizer (N : Set G) := by
       rcases hNa with h | h
       · exact commutator_mem_centralizer_of_le hxN h
@@ -89,17 +90,17 @@ theorem G84_of (h64 : S_G64) (h31 : S_G31) (h37 : S_G37) (h83 : S_G83) : S_G84 :
   have hHco := Walter.isCoatom_of_mem_benderM hH
   have hVO : V ≤ qCoreOf H p := Walter.le_qCoreOf_of_le_fittingSubgroupOf hVp hVF hVpg
   have hAM : A ≤ M := (le_normalizer_of_le_qCoreOf h83 hset h4 ha ha1 hH hVp hVO).trans hVM
-  have hS := sstar_of_le hset hM.1 hAM
+  have hS := G73.isSStarIn hset hM.1 hAM
   have haM : a ∈ M := hAM ha
-  have ha2 : a * a = 1 := mul_self_eq_one hset.elem ha
+  have ha2 : a * a = 1 := Sporadic.Co2Heavy.mul_self_of_isElemAbelian hset.elem ha
   set Q := normalClosureIn M A with hQ
   have hQM : IsNormalIn Q M :=
     ⟨normalClosureIn_le_self M A, fun h hh k hk =>
       (Subgroup.mem_normalizer_iff.mp (le_normalizer_normalClosureIn M A hh) k).mp hk⟩
   have hOFQ : oddCoreOf (CFSG.fittingSubgroupOf Q) ≤ CFSG.fittingSubgroupOf M :=
-    ((oddCoreOf_le _).trans (Walter.fittingSubgroupOf_le_of_isSubnormal hQM.1
+    ((G310.oddCoreOf_le _).trans (Walter.fittingSubgroupOf_le_of_isSubnormal hQM.1
       ((Subgroup.normal_subgroupOf_iff_le_normalizer hQM.1).mpr
-        (le_normalizer_of_isNormalIn hQM)).isSubnormal))
+        (GorensteinWalter.le_normalizer_of_isNormalIn_local hQM)).isSubnormal))
   obtain ⟨r, hr, hrO⟩ : ∃ r : ℕ, r.Prime ∧
       ¬ qCoreOf M r ≤ Subgroup.centralizer ({a} : Set G) := by
     by_contra hall
@@ -119,7 +120,7 @@ theorem G84_of (h64 : S_G64) (h31 : S_G31) (h37 : S_G37) (h83 : S_G83) : S_G84 :
     mem_primesOfOrder_fitting Nat.prime_two (Subgroup.zpowers_le.mpr ha2H)
       (fun h => ha1 (Subgroup.zpowers_eq_bot.mp h))
   have hr2 : r ≠ 2 := fun h => hrπ (h ▸ h2π)
-  have hrM := le_normalizer_of_isNormalIn (qCoreOf_normal_in M r)
+  have hrM := GorensteinWalter.le_normalizer_of_isNormalIn_local (qCoreOf_normal_in M r)
   have hinv : ∀ y ∈ qCoreOf M r, a * y * a⁻¹ = y⁻¹ := fun y hy =>
     inv_of_inf_eq_bot ha2 (hrM haM) (hHa ▸ qCoreOf_inf_eq_bot hsimple hHco hVp hPle hVM hr hrπ)
       hy
@@ -181,7 +182,7 @@ theorem G84_of (h64 : S_G64) (h31 : S_G31) (h37 : S_G37) (h83 : S_G83) : S_G84 :
       hcoreH₁
     rw [hm] at hc
     have hxF : x ∈ generalizedFittingSubgroupOf H₁ :=
-      Walter.inf_centralizer_generalizedFitting_le H₁ ⟨hxH₁, hc⟩
+      Walter.Bender35.inf_centralizer_le_generalizedFitting H₁ ⟨hxH₁, hc⟩
     exact Walter.generalizedFittingSubgroupOf_inf_centralizer_le H₁
       ⟨hxF, Subgroup.centralizer_le (le_sup_right : componentLayerOf H₁ ≤ _) hc⟩
   have hQ₀O : qCoreOf M r ⊓ Subgroup.centralizer ({a₁} : Set G) ≤ qCoreOf H₁ r :=
@@ -189,7 +190,7 @@ theorem G84_of (h64 : S_G64) (h31 : S_G31) (h37 : S_G37) (h83 : S_G83) : S_G84 :
   have hrπ₁ := mem_primesOfOrder_fitting hr hQ₀O hQ₀
   obtain ⟨n, -, hn⟩ := exists_conj_eq hset h4 ha ha₁A ha1 ha₁1
   have hH₁H : H₁ = H.map (MulAut.conj n).toMonoidHom := by
-    rw [hH₁def, ← hn, ← Walter.map_conj_centralizer_singleton, ← hHa]
+    rw [hH₁def, ← hn, ← map_centralizer_conj, ← hHa]
   have hcardF : Nat.card (CFSG.fittingSubgroupOf H₁) = Nat.card (CFSG.fittingSubgroupOf H) := by
     rw [hH₁H, Walter.fittingSubgroupOf_map_conj,
       Subgroup.card_map_of_injective (MulAut.conj n).injective]

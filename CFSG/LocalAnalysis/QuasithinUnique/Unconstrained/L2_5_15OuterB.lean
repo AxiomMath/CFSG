@@ -2,6 +2,12 @@ module
 
 public import CFSG.LocalAnalysis.QuasithinUnique.Unconstrained.L2_5_15Setup
 import CFSG.GroupTheory.ElementaryAbelianTransport
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.GroupTheory.ElemAbelianClosure
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Shared.Mathlib.GroupTheory.NoncommCoprod
 
 public section
 
@@ -12,17 +18,6 @@ open CFSG.Open CFSG.Quasithin
 section Generic
 
 variable {G : Type} [Group G] [Finite G]
-
-omit [Finite G] in
-theorem isElemAbelian_of_le {p : ℕ} {E E' : Subgroup G} (h : CFSG.Assembly.IsElemAbelian p E')
-    (hle : E ≤ E') : CFSG.Assembly.IsElemAbelian p E :=
-  ⟨⟨⟨fun a b => Subtype.ext (isElemAbelian_mul_comm h (hle a.2) (hle b.2))⟩⟩,
-    fun x hx => h.2 x (hle hx)⟩
-
-omit [Finite G] in
-theorem isElemAbelian_map_conj {p : ℕ} {E : Subgroup G} (h : CFSG.Assembly.IsElemAbelian p E)
-    (g : G) : CFSG.Assembly.IsElemAbelian p (E.map (MulAut.conj g).toMonoidHom) :=
-  CFSG.Open.IsElemAbelian.map h _
 
 theorem witt_step {t : G} {A F : Subgroup G} (htA : t ∉ A) (ht2 : t * t = 1)
     (hAt : ∀ a ∈ A, a * t = t * a)
@@ -38,10 +33,10 @@ theorem witt_step {t : G} {A F : Subgroup G} (htA : t ∉ A) (ht2 : t * t = 1)
   set Q' : Subgroup G := Q.map (MulAut.conj g).toMonoidHom with hQ'
   have happ : ∀ x : G, (MulAut.conj g).toMonoidHom x = g * x * g⁻¹ := fun x => rfl
   have htQ' : t ∈ Q' := ⟨g⁻¹ * t * g, hg, by rw [happ]; group⟩
-  have hQ'el : CFSG.Assembly.IsElemAbelian 2 Q' := isElemAbelian_map_conj hQel g
+  have hQ'el : CFSG.Assembly.IsElemAbelian 2 Q' := LocalAnalysis.GLTheoremA.S9.basic_isElemAbelian_map_conj hQel g
   have hQ'card : Nat.card ↥Q' = 16 := by
     rw [hQ', Subgroup.card_map_of_injective (MulAut.conj g).injective, hQcard]
-  have hQ'c : ∀ q ∈ Q', q * t = t * q := fun q hq => isElemAbelian_mul_comm hQ'el hq htQ'
+  have hQ'c : ∀ q ∈ Q', q * t = t * q := fun q hq => IsElemAbelian.comm hQ'el hq htQ'
   have hzQ' : Subgroup.zpowers t ≤ Q' := Subgroup.zpowers_le.mpr htQ'
   set F' : Subgroup G := Q' ⊓ A with hF'
   have hQ'eq : Q' = Subgroup.zpowers t ⊔ F' := by
@@ -70,21 +65,21 @@ theorem witt_step {t : G} {A F : Subgroup G} (htA : t ∉ A) (ht2 : t * t = 1)
       exact htA (h1 ▸ A.one_mem)
     rw [Nat.card_zpowers, orderOf_eq_prime (by rw [sq]; exact ht2) ht1]
   have hF'card : Nat.card F' = 8 := by
-    have h1 := BenderBranch.card_sup_of_commute_of_inf_eq_bot hcommtF' hinf
+    have h1 := reduce_card_sup hcommtF' hinf
     rw [← hQ'eq, hQ'card, hzcard] at h1
     omega
-  have hF'el : CFSG.Assembly.IsElemAbelian 2 F' := isElemAbelian_of_le hQ'el inf_le_left
+  have hF'el : CFSG.Assembly.IsElemAbelian 2 F' := S153D.isElemAbelian_mono_152 hQ'el inf_le_left
   obtain ⟨a, haA, hconj⟩ := he8 F' inf_le_right hF'el hF'card
   have hQ'conj : ∀ q ∈ Q', a * q * a⁻¹ ∈ Q := by
     intro q hq
     rw [hQ'eq] at hq
-    obtain ⟨c, hc, f, hf, rfl⟩ := mem_sup_of_commute hcommtF' hq
+    obtain ⟨c, hc, f, hf, rfl⟩ := mem_sup_of_comm hcommtF' hq
     have hca : a * c = c * a := by
       obtain ⟨m, rfl⟩ := Subgroup.mem_zpowers_iff.mp hc
       exact ((Commute.zpow_right (show Commute a t from hAt a haA) m)).eq
     have hfF : a * f * a⁻¹ ∈ F := by
       rw [← hconj] at hf
-      exact BenderBranch.mem_conjugate_iff.mp hf
+      exact ComponentClassification.SolAltLit.mem_conjugate_iff_conj.mp hf
     have hcF : c * (a * f * a⁻¹) ∈ Q := by
       rw [hQ, sup_comm]
       exact Subgroup.mul_mem _ (Subgroup.mem_sup_left hc) (Subgroup.mem_sup_right hfF)
@@ -127,7 +122,7 @@ theorem isAutPair_of_outer (h : Lv2513 N t zK) (F : K33Facts N.K) {y : G} (hyS :
   have hyK : y ∉ N.K := fun hy => hyo (Ch1.InducesInner.of_mem hy)
   have hcov : ∀ a ∈ N.K ⊔ Subgroup.zpowers y, ∃ i : Fin 2, ∃ c ∈ N.K, a = c * (![1, y] i) := by
     intro a ha
-    obtain ⟨k, hk, b, hb, rfl⟩ := mem_sup_of_le_normalizer (Subgroup.zpowers_le.mpr hyN) ha
+    obtain ⟨k, hk, b, hb, rfl⟩ := exists_mul_of_sup (Subgroup.zpowers_le.mpr hyN) ha
     obtain ⟨m, rfl⟩ := Subgroup.mem_zpowers_iff.mp hb
     obtain ⟨j, hj | hj⟩ := Int.even_or_odd' m
     · refine ⟨0, k * (y * y) ^ j, N.K.mul_mem hk (Subgroup.zpow_mem _ hy2 j), ?_⟩
@@ -141,7 +136,7 @@ theorem isAutPair_of_outer (h : Lv2513 N t zK) (F : K33Facts N.K) {y : G} (hyS :
     exact ⟨by simp, by simpa using Subgroup.mem_sup_right (Subgroup.mem_zpowers y)⟩
   have hAle : N.K ≤ N.K ⊔ Subgroup.zpowers y := le_sup_left
   have hcardle : Nat.card ↥(N.K ⊔ Subgroup.zpowers y) ≤ 2 * Nat.card ↥N.K :=
-    card_le_mul_of_cover hAle ![1, y] hg hcov
+    suz_card_le_of_cover hAle ![1, y] hg hcov
   have hne : N.K ⊔ Subgroup.zpowers y ≠ N.K := by
     intro heq
     apply hyK

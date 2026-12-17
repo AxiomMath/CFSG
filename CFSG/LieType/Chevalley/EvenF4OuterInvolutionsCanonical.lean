@@ -2,6 +2,7 @@ module
 
 public import CFSG.LieType.Chevalley.EvenF4InvolutionSylowDescent
 public import CFSG.LieType.Chevalley.EvenQuadraticGraphFieldDescent
+import CFSG.Shared.Mathlib.Algebra.Ring.Aut
 
 public noncomputable section
 
@@ -86,7 +87,7 @@ theorem even_F4_all_outer_involutions_canonical
     obtain ⟨fr, hfr, -⟩ :=
       CFSG.LocalAnalysis.ComponentInitial.finite_field_automorphism_fixed_field_cardinality
         Nat.prime_two hf hK
-    have hσ : ∀ c, (fr ^ e) c = c ^ ReeTag.F4.prime ^ e := ringAut_pow_apply_of_frobenius hfr e
+    have hσ : ∀ c, (fr ^ e) c = c ^ ReeTag.F4.prime ^ e := pow_apply_eq_pow_of_frobenius hfr e
     have hσδ : (fr ^ e).toRingHom = δ := RingHom.ext fun c => by
       rw [hδ]
       exact hσ c
@@ -103,7 +104,7 @@ theorem even_F4_all_outer_involutions_canonical
       obtain ⟨fr, hfr, -⟩ :=
         CFSG.LocalAnalysis.ComponentInitial.finite_field_automorphism_fixed_field_cardinality
           Nat.prime_two hf hK
-      have hσ : ∀ c, (fr ^ n).toRingHom c = c ^ 2 ^ n := ringAut_pow_apply_of_frobenius hfr n
+      have hσ : ∀ c, (fr ^ n).toRingHom c = c ^ 2 ^ n := pow_apply_eq_pow_of_frobenius hfr n
       obtain ⟨β, hβ, hdesc⟩ :=
         (even_exceptional_quadratic_field_graph_field_involution_descent hn1 K hK'
           (fr ^ n).toRingHom hσ).1 ReeTag.F4.tag

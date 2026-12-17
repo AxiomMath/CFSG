@@ -64,7 +64,7 @@ theorem card_eq (hc : BinaryActionRankCounterexample G p P T B e ρ) :
   have hord : orderOf g = Nat.card C := orderOf_eq_card_of_forall_mem_zpowers hg
   have hgp : g ^ p = 1 := by
     apply Subtype.ext
-    have := (elemAbelian hc).2 (g : G) (g.2.1)
+    have := (isElemAbelian_of_binary_rank_counterexample hc).2 (g : G) (g.2.1)
     simpa using this
   have hg1 : g ≠ 1 := by
     intro h

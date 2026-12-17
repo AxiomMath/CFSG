@@ -237,7 +237,7 @@ theorem psl_decomp {g : G} {t : S.O} (ht : t ∈ S.Lbar g)
     intro x w hw
     obtain ⟨y, hy, z, hz, rfl⟩ := mem_sup.mp hw
     rw [map_add]
-    exact add_mem (mem_sup_left (hW x y hy)) (mem_sup_right (hW' x z hz))
+    exact add_mem (Submodule.mem_sup_left (hW x y hy)) (Submodule.mem_sup_right (hW' x z hz))
   have hinf2 : W'' ⊓ (W ⊔ W') = ⊥ := by
     rcases psl_eq_bot_or_eq_of_minInv (hmin' m') inf_le_left (psl_isInv_inf hW'' hsupinv) with h | h
     · exact h

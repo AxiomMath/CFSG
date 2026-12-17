@@ -16,7 +16,7 @@ theorem ggOrth_simple_conj {ι : Type} (M : CoxeterMatrix ι) (hM : GGIsWeylMatr
     ∃ g : M.Group, M.simple j = g * M.simple i * g⁻¹ :=
   ggSimplyLaced_simple_conj (ggSimplyLacedConnected_of_weyl hM hle) i j
 
-private theorem ct_alr_automizer_le_induced {G : Type} [Group G] {L Bs : Subgroup G} :
+public theorem ct_alr_automizer_le_induced {G : Type} [Group G] {L Bs : Subgroup G} :
     ggAutomizer L Bs ≤ ggInduced ⊤ Bs := by
   intro φ hφ
   rw [ggAutomizer_eq] at hφ

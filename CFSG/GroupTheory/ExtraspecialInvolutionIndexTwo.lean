@@ -4,6 +4,8 @@ public import CFSG.RankThree.Literature.FSmithForm
 public import CFSG.GroupTheory.ExtraspecialCentralizerInnerAut
 public import CFSG.GroupTheory.Extraspecial2PG
 public import CFSG.GroupTheory.ClassTwoInvolutionIndexTwo
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
+import CFSG.Shared.Mathlib.GroupTheory.Abelianization.Defs
 
 public section
 
@@ -22,7 +24,7 @@ theorem apply_mul_inv_mem_center_of_index_eq_two [Finite Q] (hQ : IsExtraspecial
     (hDmem : ∀ x, x ∈ D ↔ σ x = x) (hD : D.index = 2) (x : Q) :
     σ x * x⁻¹ ∈ center Q :=
   apply_mul_inv_mem_center_of_index_eq_two_of_class_two
-    (fun v => by rw [← pow_two]; exact sq_mem_center hQ v) (commutatorElement_mem_center hQ) σ hσ
+    (fun v => by rw [← pow_two]; exact sq_mem_center hQ v) (LocalAnalysis.GorensteinLyons.extraspecial_two_commutatorElement_mem_center hQ) σ hσ
     (fun _ hc => mulAut_apply_eq_of_mem_center hQ.2.2.2 σ hc) hDmem hD x
 
 theorem exists_conj_eq_of_forall_apply_mul_inv_mem_center [Finite Q]
@@ -59,7 +61,7 @@ theorem exists_conj_eq_of_forall_apply_mul_inv_mem_center [Finite Q]
       polar_extraspecialQuadForm_apply] at h
     have h' : ind ⁅q₀, x⁆ = ind (σ x * x⁻¹) := h
     by_contra hne
-    have hc1 := commutatorElement_mem_center hQ q₀ x
+    have hc1 := LocalAnalysis.GorensteinLyons.extraspecial_two_commutatorElement_mem_center hQ q₀ x
     by_cases ha : σ x * x⁻¹ = 1
     · rw [ha, ind_one, ind_eq_zero_iff] at h'
       exact hne (ha.trans h'.symm)

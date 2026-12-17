@@ -78,7 +78,7 @@ theorem typU_of_slTwo_case (hI : Phase1Inputs) {H : Type} [Group H] [Finite H]
             = Nat.card ((↥M ⧸ pPrimeCore 2 ↥M) ⧸
                 center (↥M ⧸ pPrimeCore 2 ↥M)) :=
               (Nat.card_congr (Sol78.coreQuotientCenterEquiv ↥M).toEquiv).symm
-          _ = 20160 := card_lieModel_psl_three_two_two hL34
+          _ = 20160 := GSThmB.card_of_lieModel_L34 hL34
       exact (not_dvd_l34_of_psl_card hpp hq h11 hTcard) (hcardM ▸ hdvd)
 
 end CFSG.OddStandard.SmallF3.HypA2

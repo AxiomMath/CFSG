@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentClassification.SolMaxNineE32Lift
+import CFSG.Init.Data.Nat.Bitwise.Basic
 
 public section
 
@@ -112,7 +113,7 @@ variable (F)
 theorem orbitT_cases
     (hφt : ∀ htH : t ∈ H, φ ⟨t, htH⟩ = (1, Multiplicative.ofAdd 1))
     (hfour : ∀ (x : X) (hx : x ∈ H), x * t = t * x →
-      ((φ ⟨x, hx⟩).1 : Perm (Fin 9)).support.card = 4 → ∀ g : X, g⁻¹ * t * g ≠ x)
+      ((φ ⟨x, hx⟩).1 : Perm (Fin 9)).supportFinset.card = 4 → ∀ g : X, g⁻¹ * t * g ≠ x)
     {v : W} (hv : v ∈ F.orbitT) : v = tW ∨ isM v ∨ isTM v := by
   obtain ⟨y, f, hf, rfl⟩ := hv
   have hconj := hf.conj_t
@@ -169,10 +170,6 @@ theorem mask_ofMask_lt {n : ℕ} (hn : n < 32) : mask (ofMask n) = n :=
 
 theorem mask_lt : ∀ v : W, mask v < 32 := by decide
 
-theorem xor_lt_32 {a b : ℕ} (ha : a < 32) (hb : b < 32) : a ^^^ b < 32 := by
-  have := Nat.xor_lt_two_pow (n := 5) ha hb
-  simpa using this
-
 theorem foldl_lt (cols : List ℕ) (m : ℕ) :
     ∀ (l : List ℕ), (∀ k ∈ l, cols.getD k 0 < 32) → ∀ acc : ℕ, acc < 32 →
       l.foldl (fun acc k => if m.testBit k then acc ^^^ cols.getD k 0 else acc) acc < 32 := by
@@ -185,7 +182,7 @@ theorem foldl_lt (cols : List ℕ) (m : ℕ) :
     refine ih (fun j hj => hl j (List.mem_cons_of_mem _ hj)) _ ?_
     by_cases hk : m.testBit k = true
     · simp only [hk, ite_true]
-      exact xor_lt_32 hacc (hl k (List.mem_cons_self ..))
+      exact xor_lt32 hacc (hl k (List.mem_cons_self ..))
     · simp only [hk]
       exact hacc
 

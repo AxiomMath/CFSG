@@ -54,7 +54,7 @@ private theorem exists_involution_of_isQuasisimple {W : Type} [CommGroup W] [Fin
     {Y L : Subgroup (MulAut W)} (hLY : L ≤ Y) (hLq : IsQuasisimple ↥L) :
     ∃ t : ↥Y, orderOf t = 2 :=
   exists_prime_orderOf_dvd_card' 2
-    ((E6.two_dvd_card_of_isQuasisimple hLq).trans (Subgroup.card_dvd_of_le hLY))
+    ((E6.E68Proof.two_dvd_card_of_quasisimple hLq).trans (Subgroup.card_dvd_of_le hLY))
 
 
 theorem w4Lem10_6_lieModel_of_three_lt {W : Type} [CommGroup W] [Finite W]

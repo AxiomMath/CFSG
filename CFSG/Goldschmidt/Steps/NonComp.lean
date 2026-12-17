@@ -132,7 +132,7 @@ theorem N39 :
       Subgroup.centralizer ({v} : Set G) ≤ Subgroup.normalizer (U : Set G) := by
     intro v hv hv1
     have hvo : orderOf v = 2 := orderOf_eq_prime (hUel.2 v hv) hv1
-    have hcore := CFSG.Milestones.cls_component_free_involution_odd_cores_trivial G hnab hrank
+    have hcore := Assembly.Dichotomy.oddCore_centralizer_eq_bot_of_componentFree G hnab hrank
       hcomp hse' v hvo
     have hchar :=
       (CFSG.Milestones.cls_component_free_centralizer_quotient_characteristic_two G hcomp v

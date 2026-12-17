@@ -5,7 +5,6 @@ public import CFSG.RankThree.GF2n.Parrott.Proposition6IndexTwoModelFacts
 public import CFSG.Sporadic.Co2Smith.GlC0JankoA
 public import CFSG.LocalAnalysis.OddStandard.Solomon75LPlusDefs
 public import CFSG.LieType.HighestRoot.CentChevalleySLThree
-public import Certificates.Certificate2012
 public import Certificates.Certificate946005
 public import CFSG.LocalAnalysis.OddStandard.Solomon75Basic
 
@@ -50,14 +49,14 @@ private def p6t : ↥QP45.originalSubgroup := ⟨t, t_mem_Q⟩
 
 private theorem p6w_sq : p6w * p6w = 1 := by
   apply Subtype.ext
-  simpa [p6w] using u_sq
+  simpa [p6w] using CertificateChecks.Parrott946.Alg.u_sq
 
 private theorem p6w_inv : p6w⁻¹ = p6w :=
   inv_eq_of_mul_eq_one_right p6w_sq
 
 private theorem p6w_mul_t : p6w * x45P = x45P * p6w := by
   apply Subtype.ext
-  simpa [p6w, x45P, t] using t_commute_u.symm
+  simpa [p6w, x45P, t] using CertificateChecks.Parrott946.Alg.t_commute_u.symm
 
 private theorem p6w_centralizer_t :
     p6w ∈ Subgroup.centralizer ({x45P} : Set ↥QP45.originalSubgroup) :=
@@ -124,7 +123,7 @@ private theorem p6_comm :
     _ = (MulEquiv.toMonoidHom (MulAut.conj p6w)) (p6IotaHom B) * p6IotaHom A := by
       rw [p6_conj_apply_eq]
       apply Subtype.ext
-      exact sl23L1_commute_conj_u A B u_sq
+      exact sl23L1_commute_conj_u A B CertificateChecks.Parrott946.Alg.u_sq
     _ = b * a := by rw [← hb', ← ha']
 
 private theorem p6L1_centralizer_t :
@@ -134,7 +133,7 @@ private theorem p6L1_centralizer_t :
   obtain ⟨A, hA⟩ := MonoidHom.mem_range.1 (by simpa only [p6L1] using ha)
   rw [← hA]
   apply Subtype.ext
-  simpa [p6Iota, p6IotaHom, x45P, t] using sl23L1_commute_t A
+  simpa [p6Iota, p6IotaHom, x45P, t] using sl23L1_commute_t_aux A
 
 private theorem p6L2_centralizer_t :
     p6L2 ≤ Subgroup.centralizer ({x45P} : Set ↥QP45.originalSubgroup) := by
@@ -172,7 +171,7 @@ private theorem p6_iota_neg_one_conj :
   rw [p6Iota_neg_one_eq_t, p6_conj_apply_eq]
   apply Subtype.ext
   change u * t * u = t
-  rw [← t_commute_u, mul_assoc, u_sq, mul_one]
+  rw [← CertificateChecks.Parrott946.Alg.t_commute_u, mul_assoc, CertificateChecks.Parrott946.Alg.u_sq, mul_one]
 
 private theorem p6_iota_neg_one_mem_L2 : p6IotaHom (-1) ∈ p6L2 := by
   rw [p6L2]

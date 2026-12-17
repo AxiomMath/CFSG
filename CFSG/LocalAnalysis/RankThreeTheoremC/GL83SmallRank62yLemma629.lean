@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.RankThreeTheoremC.GL83SmallRank62yCommon
 public import CFSG.LocalAnalysis.RankThreeTheoremC.GL83SmallRank62yRank
 public import CFSG.LocalAnalysis.RankThreeTheoremC.GL83SmallRank62yChar
 public import CFSG.LocalAnalysis.RankThreeTheoremC.GL83SmallRank62ySetup
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -12,13 +13,6 @@ namespace CFSG.LocalAnalysis.RankThreeTheoremC
 open CFSG.Open CFSG.RankThreeCoreUniqueness.Helpers Subgroup
 
 variable {G : Type} [Group G] [Finite G]
-
-theorem sr629_five_le {f : ℕ} (hfp : f.Prime) (hf2 : f ≠ 2) (hf3 : f ≠ 3) : 5 ≤ f := by
-  have h4 : f ≠ 4 := by
-    rintro rfl
-    norm_num at hfp
-  have := hfp.two_le
-  omega
 
 theorem lemma629_of_interface (hS : Setting G) (hI : GL83SmallRankInterface G)
     (hK : KFactZAction629) : GL83SmallRankLemma629 G := by
@@ -55,7 +49,7 @@ theorem lemma629_of_interface (hS : Setting G) (hI : GL83SmallRankInterface G)
     exact inf_le_inf_left _ ((Subgroup.centralizer_le_normalizer _).trans hNM)
   have hH3 : smallRankF p f x ⊓ centralizer ({z} : Set G) = ⊥ := by
     have hNM : centralizer ({z} : Set G) ≤ M :=
-      (sr628_centralizer_le_normalizer_zpowers z).trans (hf.normalizer_zpowers_le hS)
+      (ggCentralizer_le_normalizer_zpowers z).trans (hf.normalizer_zpowers_le hS)
     rw [eq_bot_iff, ← hFM]
     exact inf_le_inf_left _ hNM
   have hrank3 : SmallRankInvolutionRankLE f 3 (smallRankS x T) (smallRankF p f x) :=
@@ -65,7 +59,7 @@ theorem lemma629_of_interface (hS : Setting G) (hI : GL83SmallRankInterface G)
     intro hp3
     subst hp3
     exact smallRankInvolutionRankLE_of_localRank hfp _ _
-      (localRank_le_two_of_three hS hf.situation hfp (sr629_five_le hfp hf2 hfp'))
+      (localRank_le_two_of_three hS hf.situation hfp (Nat.Prime.five_le_of_ne_two_of_ne_three hfp hf2 hfp'))
   have hH6 : ¬ (p = 3 ∧ ∃ n : ℕ, rankThreeIsQ8CentralCyclic (smallRankS x T) n) := by
     rintro ⟨hp3, n, hn⟩
     subst hp3

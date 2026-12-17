@@ -2,6 +2,9 @@ module
 
 public import CFSG.LocalAnalysis.SeitzReduction.F4PilotUniqueFieldInner
 public import CFSG.LocalAnalysis.SeitzReduction.F4PilotHR4Basic
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Mathlib.Algebra.Ring.Aut
 
 public section
 
@@ -36,8 +39,8 @@ theorem eqLocus_perfect_card_of_outer_F4 {f : ℕ} {K₂ : Type} [Field K₂]
     ⁅α.toMonoidHom.eqLocus (MonoidHom.id _), α.toMonoidHom.eqLocus (MonoidHom.id _)⁆ =
         α.toMonoidHom.eqLocus (MonoidHom.id _) ∧
       Nat.card (α.toMonoidHom.eqLocus (MonoidHom.id _)) = CFSG.Open.ordF4 (2 ^ f) := by
-  have := finite_of_natCard_eq_two_pow hK₂
-  have hc := charP_two_of_natCard_eq_two_pow hK₂
+  have := finite_of_card_eq_two_pow hK₂
+  have hc := charTwo_of_natCard_eq_two_pow hK₂
   have : CharP K₂ ReeTag.F4.prime := hc
   have hf1 : 1 ≤ f := by have := one_le_of_natCard_eq_two_pow hK₂; omega
   obtain ⟨ψ, -, -, -, hfix, -⟩ :=
@@ -45,7 +48,7 @@ theorem eqLocus_perfect_card_of_outer_F4 {f : ℕ} {K₂ : Type} [Field K₂]
   obtain ⟨fr, hfr, -⟩ :=
     CFSG.LocalAnalysis.ComponentInitial.finite_field_automorphism_fixed_field_cardinality
       Nat.prime_two (by omega : 1 ≤ 2 * f) hK₂
-  have hσ : ∀ c, (fr ^ f) c = c ^ 2 ^ f := ringAut_pow_apply_of_frobenius hfr f
+  have hσ : ∀ c, (fr ^ f) c = c ^ 2 ^ f := pow_apply_eq_pow_of_frobenius hfr f
   obtain ⟨-, -, -, -, -, hJ, ⟨-, hJsimple, -, hJmodel⟩, -⟩ :=
     even_F4_canonical_field_full_centralizer hf1 K₂ hK₂ (fr ^ f) hσ
   let ψ' : MulAut (adjointGroup .F4 K₂) := ψ
@@ -95,8 +98,8 @@ theorem inf_centralizer_eq_of_mem_normalizer_F4_field (hset : StandardSetting G 
     {K₂ : Type} [Field K₂] (hK₂ : Nat.card K₂ = 2 ^ (2 * f)) (eM : M ≃* adjointGroup .F4 K₂)
     (htM : t ∈ normalizer (M : Set G)) :
     M ⊓ centralizer ({t} : Set G) = L := by
-  have := finite_of_natCard_eq_two_pow hK
-  have := charP_two_of_natCard_eq_two_pow hK
+  have := finite_of_card_eq_two_pow hK
+  have := charTwo_of_natCard_eq_two_pow hK
   have hOut : Group.IsSolvable (Outer L) :=
     ⟨⟨5, derivedSeries_outer_eq_bot_of_mulEquiv e
       ((exceptional_ordinary_small_rank_Schreier .F4 K).2 (Or.inl rfl))⟩⟩

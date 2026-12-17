@@ -23,10 +23,6 @@ theorem e6DiagExt_inv (b : Fin Tag.E6.rank → kˣ) :
   funext j
   by_cases h : j.val < Tag.E6.rank <;> simp [e6DiagExt, h]
 
-theorem rootDiagUnit_inv_eq (d : Fin τ.rank → kˣ) :
-    (rootDiagUnit τ d)⁻¹ = rootDiagUnit τ d⁻¹ :=
-  Units.ext rfl
-
 variable [E6Sub τ] in
 theorem e6DiagExt_e6Idx (b : Fin Tag.E6.rank → kˣ) (i : Fin Tag.E6.rank) :
     e6DiagExt (τ := τ) b (e6Idx i) = b i := by
@@ -39,30 +35,6 @@ section Torus
 variable
   {τ : Tag} {k : Type} [Field k]
 
-theorem rootDiagUnit_conj_mem_subsystemGroup (J : Set (Fin τ.rank)) (d : Fin τ.rank → kˣ)
-    {q : ModGL τ k} (hq : q ∈ subsystemGroup τ k J) :
-    rootDiagUnit τ d * q * (rootDiagUnit τ d)⁻¹ ∈ subsystemGroup τ k J := by
-  rw [subsystemGroup] at hq ⊢
-  induction hq using Subgroup.closure_induction with
-  | mem x hx =>
-    obtain ⟨i, hi, c, rfl | rfl⟩ := hx
-    · rw [(root_diagonal_conjugation τ k d).1 i c]
-      exact Subgroup.subset_closure ⟨i, hi, _, Or.inl rfl⟩
-    · rw [(root_diagonal_conjugation τ k d).2.1 i c]
-      exact Subgroup.subset_closure ⟨i, hi, _, Or.inr rfl⟩
-  | one => simp
-  | mul x y _ _ hx hy =>
-    have e : rootDiagUnit τ d * (x * y) * (rootDiagUnit τ d)⁻¹ =
-        (rootDiagUnit τ d * x * (rootDiagUnit τ d)⁻¹) *
-          (rootDiagUnit τ d * y * (rootDiagUnit τ d)⁻¹) := by group
-    rw [e]
-    exact mul_mem hx hy
-  | inv x _ hx =>
-    have e : rootDiagUnit τ d * x⁻¹ * (rootDiagUnit τ d)⁻¹ =
-        (rootDiagUnit τ d * x * (rootDiagUnit τ d)⁻¹)⁻¹ := by group
-    rw [e]
-    exact inv_mem hx
-
 theorem rootDiagUnit_mem_normalizer_subsystemGroup (J : Set (Fin τ.rank)) (d : Fin τ.rank → kˣ) :
     rootDiagUnit τ d ∈ Subgroup.normalizer (subsystemGroup τ k J : Set (ModGL τ k)) := by
   rw [Subgroup.mem_normalizer_iff]
@@ -71,7 +43,7 @@ theorem rootDiagUnit_mem_normalizer_subsystemGroup (J : Set (Fin τ.rank)) (d : 
   · exact rootDiagUnit_conj_mem_subsystemGroup J d
   · intro hh
     have := rootDiagUnit_conj_mem_subsystemGroup J d⁻¹ hh
-    rw [← rootDiagUnit_inv_eq, inv_inv] at this
+    rw [← LieType.Chevalley.rootDiagUnit_inv, inv_inv] at this
     have e : (rootDiagUnit τ d)⁻¹ * (rootDiagUnit τ d * h * (rootDiagUnit τ d)⁻¹) *
         rootDiagUnit τ d = h := by group
     rwa [e] at this
@@ -124,14 +96,14 @@ variable (τ k) in
 theorem e6Ad_xUnit (i : Fin Tag.E6.rank) (c : k) :
     e6Ad τ k ⟨xUnit τ k (e6Idx i) c, xUnit_mem_subsystemGroup (e6Idx_mem_e6Set i) c⟩ =
       xElement i c := by
-  have := certificate123_of_kernel
+  have := Certificates.certificate123
   change e6Isogeny k (m27Equiv τ k _) = _
   rw [m27Equiv_apply, m27ResMin_xUnit, e6Isogeny_xm_single, eltElement_simpleRoot_E6]
 
 theorem e6Ad_yUnit (i : Fin Tag.E6.rank) (c : k) :
     e6Ad τ k ⟨yUnit τ k (e6Idx i) c, yUnit_mem_subsystemGroup (e6Idx_mem_e6Set i) c⟩ =
       yElement i c := by
-  have := certificate123_of_kernel
+  have := Certificates.certificate123
   change e6Isogeny k (m27Equiv τ k _) = _
   rw [m27Equiv_apply, m27ResMin_yUnit, e6Isogeny_xm_neg_single, eltElement_neg_simpleRoot_E6]
 

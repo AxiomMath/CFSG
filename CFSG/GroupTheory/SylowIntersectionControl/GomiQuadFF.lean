@@ -10,6 +10,7 @@ public import CFSG.LocalAnalysis.OddStandard.GlueAlt
 import CFSG.LocalAnalysis.RankThreeTheoremC.KFacts.L28.OutThree.Main
 import CFSG.Quasithin.Recognition.Stroth.BenderNoFF
 public import CFSG.Quasithin.Background.B1MoreElevenD
+import CFSG.Shared.Open.Defs
 
 public section
 
@@ -122,7 +123,7 @@ private theorem not_le_of_isPGroup {N : Subgroup (MulAut W)} (hN2 : IsPGroup 2 N
   have hnil : Group.IsNilpotent ↥K := hK2.isNilpotent
   have hperf : Group.IsPerfect ↥K := hL.1
   have hnt : Nontrivial ↥K := CFSG.ComponentClassification.Quasisimple.nontrivial
-    (B1Red.isQuasisimple_to_open hL)
+    (LocalAnalysis.GLTheoremA.T263.DX.open_of_native hL)
   exact Group.IsPerfect.not_isNilpotent ↥K hnil
 
 omit [Finite W] in
@@ -134,7 +135,7 @@ private theorem quot_isPGroup [(K.subgroupOf X).Normal] :
   have hAN : A ≤ Subgroup.normalizer (K : Set (MulAut W)) :=
     le_normalizer hQ hQ.1.1
   have hm : (m : MulAut W) ∈ K ⊔ A := hXeq ▸ m.2
-  obtain ⟨l, hl, a, ha, he⟩ := (B19Aux.mem_sup_iff_of_le_normalizer hAN).1 hm
+  obtain ⟨l, hl, a, ha, he⟩ := (SignalizerFunctorTheorem.McBride.Near.mem_sup_iff_mul_of_le_normalizer' hAN).1 hm
   refine ⟨1, ?_⟩
   rw [pow_one, ← QuotientGroup.mk_pow, QuotientGroup.eq_one_iff, Subgroup.mem_subgroupOf]
   have ha2 : a ^ 2 = 1 := hQ.1.2.2.1.2 a ha
@@ -158,7 +159,7 @@ theorem genFitting_eq : CFSG.Open.quasithinGenFitting X = K := by
           (Group.isNilpotent_congr (Subgroup.subgroupOfEquivOfLe hLN)).mp hnil
         have hperf : Group.IsPerfect ↥K := hq.1
         have hnt : Nontrivial ↥K := CFSG.ComponentClassification.Quasisimple.nontrivial
-          (B1Red.isQuasisimple_to_open hq)
+          (LocalAnalysis.GLTheoremA.T263.DX.open_of_native hq)
         exact Group.IsPerfect.not_isNilpotent ↥K hnilL
       · refine (normal_le_of_not_ge hQ hNM ?_ hLN).1
         intro m hm n hn
@@ -183,7 +184,7 @@ theorem genFitting_eq : CFSG.Open.quasithinGenFitting X = K := by
         exact hmem
       simpa [hf, QuotientGroup.eq_one_iff, Subgroup.mem_subgroupOf] using this
   · have hcomp : CFSG.Open.IsComponentOf K X := by
-      refine ⟨hKX, ?_, B1Red.isQuasisimple_to_open hq⟩
+      refine ⟨hKX, ?_, LocalAnalysis.GLTheoremA.T263.DX.open_of_native hq⟩
       exact CFSG.Open.IsSubnormal.step hKX hKn (CFSG.Open.IsSubnormal.refl _)
     exact le_sup_of_le_right (le_sSup hcomp)
 
@@ -232,24 +233,6 @@ theorem isFFModule : IsFFModule X :=
 
 end
 
-private theorem exists_isBestOffender_le {X A₀ : Subgroup (MulAut W)} (hA : A₀ ≤ X) (h1 : A₀ ≠ ⊥)
-    (he : IsElemAbelian2 A₀) (hoff : Nat.card W ≤ Nat.card A₀ * Nat.card (fixV A₀)) :
-    ∃ B, B ≤ A₀ ∧ CFSG.QuasithinUnique.Setup.Family.IsBestOffender X B := by
-  classical
-  have hex : ∃ n, ∃ B : Subgroup (MulAut W), (B ≤ A₀ ∧ B ≠ ⊥ ∧
-      Nat.card W ≤ Nat.card B * Nat.card (fixV B)) ∧ Nat.card B = n :=
-    ⟨_, A₀, ⟨le_rfl, h1, hoff⟩, rfl⟩
-  obtain ⟨B, ⟨hBA, hB1, hBoff⟩, hBn⟩ := Nat.find_spec hex
-  refine ⟨B, hBA, hBA.trans hA, hB1,
-    ⟨fun a ha b hb => he.1 a (hBA ha) b (hBA hb), fun a ha => he.2 a (hBA ha)⟩, hBoff, ?_⟩
-  intro B' hB'B hB'1 hB'ne
-  by_contra hlt
-  push Not at hlt
-  have hlt' : Nat.card B' < Nat.card B :=
-    Subgroup.card_lt_of_lt (lt_of_le_of_ne hB'B hB'ne)
-  have := Nat.find_min hex (hBn ▸ hlt')
-  exact this ⟨B', ⟨hB'B.trans hBA, hB'1, hBoff.trans hlt⟩, rfl⟩
-
 omit [Finite W] in
 private theorem isFFStarOffender_of_isBestOffender {X B : Subgroup (MulAut W)}
     (hB : CFSG.QuasithinUnique.Setup.Family.IsBestOffender X B) : IsFFStarOffender X B := by
@@ -257,7 +240,7 @@ private theorem isFFStarOffender_of_isBestOffender {X B : Subgroup (MulAut W)}
   intro B' hB'B
   by_cases h1 : B' = ⊥
   · subst h1
-    rw [CFSG.Quasithin.B1.fixV_bot]
+    rw [S146zU.UF0.fixV_bot]
     simp only [Subgroup.card_bot, one_mul, Subgroup.card_top]
     exact hB.2.2.2.1
   · by_cases h2 : B' = B
@@ -275,7 +258,7 @@ private theorem isComponentOf : CFSG.Open.IsComponentOf K X := by
   have hq : CFSG.IsQuasisimple ↥K := hQ.2.2.2.1
   have hKn : (K.subgroupOf X).Normal := hQ.2.2.1
   exact ⟨hKX, CFSG.Open.IsSubnormal.step hKX hKn (CFSG.Open.IsSubnormal.refl _),
-    B1Red.isQuasisimple_to_open hq⟩
+    LocalAnalysis.GLTheoremA.T263.DX.open_of_native hq⟩
 
 omit [Finite W] in
 private theorem commutator_ne_bot {B : Subgroup (MulAut W)}
@@ -306,14 +289,14 @@ theorem false_of_suzuki
 theorem false_of_psu3 (hU3 : CFSG.QuasithinUnique.Setup.X5.EvenUnitaryThreeNoOffender)
     (hW : ∀ w : W, w * w = 1) {f : ℕ} (hf : 2 ≤ f)
     (hmodel : CFSG.Open.StatedClassicalModel (↥K ⧸ Subgroup.center ↥K) .PSU 3 2 f) : False := by
-  obtain ⟨B, -, hB⟩ := exists_isBestOffender_le hQ.1.1 hQ.1.2.1 hQ.1.2.2.1 hQ.1.2.2.2
+  obtain ⟨B, -, hB⟩ := HardMathSupport.Cooperstein.Coordinator.exists_isBestOffender_le hQ.1.1 hQ.1.2.1 hQ.1.2.2.1 hQ.1.2.2.2
   have hcomp := isComponentOf hQ
   obtain ⟨W', hWg, hWf, ρ, A₀, hW2, hWn, h0, hirr, hA0, hAe, hAn, hoff⟩ :=
     CFSG.QuasithinUnique.Setup.Layer.Actor.sectionProductionProp W hW X K B hcomp hB
       (commutator_ne_bot hQ hB)
   have hq : CFSG.IsQuasisimple ↥K := hQ.2.2.2.1
   obtain ⟨hq0, ⟨e⟩⟩ :=
-    CFSG.QuasithinUnique.Setup.X5.quasisimple_range_centerQuotientEquiv hq ρ h0
+    QuasithinUnique.Setup.Family.quasisimple_range_centerQuotientEquiv hq ρ h0
   have hmodel0 := CFSG.Open.StatedAPI.statedClassicalModel_of_mulEquiv e.symm hmodel
   have := hU3 f hf W' hW2 hWn ρ.range A₀ hq0.1 hirr hmodel0 hA0 hAe hAn
   omega
@@ -359,7 +342,7 @@ theorem card_center_eq_one_of_alt {n : ℕ} (hn : 8 ≤ n)
 theorem false_of_tripleA7 (hA7 : HardMathSupport.Cooperstein.Coordinator.GF2NoFFTripleA7)
     (hW : ∀ w : W, w ^ 2 = 1) (hZ : Nat.card (Subgroup.center ↥K) = 3)
     (e : (↥K ⧸ Subgroup.center ↥K) ≃* alternatingGroup (Fin 7)) : False := by
-  obtain ⟨B, -, hB⟩ := exists_isBestOffender_le hQ.1.1 hQ.1.2.1 hQ.1.2.2.1 hQ.1.2.2.2
+  obtain ⟨B, -, hB⟩ := HardMathSupport.Cooperstein.Coordinator.exists_isBestOffender_le hQ.1.1 hQ.1.2.1 hQ.1.2.2.1 hQ.1.2.2.2
   exact hA7 W hW X K hQ.genFitting_eq.symm hQ.2.2.2.1 hZ ⟨e⟩ B
     (isFFStarOffender_of_isBestOffender hB)
 
@@ -451,20 +434,6 @@ section Transport
 
 variable {Y Y' : Type} [Group Y] [Group Y']
 
-private theorem isChevTwo_of_mulEquiv (e : Y ≃* Y') (h : IsChevTwo Y) : IsChevTwo Y' := by
-  rcases h with ⟨d, hd, ⟨f⟩⟩ | ⟨n, hn, ⟨f⟩⟩ | ⟨d, hd, ⟨f⟩⟩
-  · exact Or.inl ⟨d, hd, ⟨e.symm.trans f⟩⟩
-  · exact Or.inr (Or.inl ⟨n, hn, ⟨e.symm.trans f⟩⟩)
-  · exact Or.inr (Or.inr ⟨d, hd, ⟨e.symm.trans f⟩⟩)
-
-private theorem isGomiU3_of_mulEquiv (e : Y ≃* Y') (h : IsGomiU3 Y) : IsGomiU3 Y' := by
-  obtain ⟨d, hd, ⟨f⟩⟩ := h
-  exact ⟨d, hd, ⟨e.symm.trans f⟩⟩
-
-private theorem isGomiSz_of_mulEquiv (e : Y ≃* Y') (h : IsGomiSz Y) : IsGomiSz Y' := by
-  obtain ⟨d, hd, ⟨f⟩⟩ := h
-  exact ⟨d, hd, ⟨e.symm.trans f⟩⟩
-
 private noncomputable def centerQuotientEquiv (e : Y ≃* Y') :
     (Y ⧸ Subgroup.center Y) ≃* (Y' ⧸ Subgroup.center Y') :=
   QuotientGroup.congr (Subgroup.center Y) (Subgroup.center Y') e (Subgroup.map_center_eq e)
@@ -495,7 +464,7 @@ theorem gomiHyp43OfKnown_of (hFF : HardMathSupport.Cooperstein.Coordinator.FFMod
     exact ⟨i, ⟨eZ.symm.trans g⟩⟩
   rcases hquad.isChevTwo_or_alt hFF hA7 hSA hW hcat₀ with hch | ⟨n, hn7, ⟨g⟩⟩
   · left
-    refine ⟨⟨hK, ?_, isChevTwo_of_mulEquiv eZ.symm hch⟩,
+    refine ⟨⟨hK, ?_, AGLEmbeddingD2.Tits.GN516.GOrbReduce.isChevTwo_congr eZ.symm hch⟩,
       fun h => hquad.not_isGomiU3 hU3 hW (isGomiU3_of_mulEquiv eZ h),
       fun h => hquad.not_isGomiSz hSz hW (isGomiSz_of_mulEquiv eZ h)⟩
     have h := CFSG.pCore_map_iso 2 e.symm

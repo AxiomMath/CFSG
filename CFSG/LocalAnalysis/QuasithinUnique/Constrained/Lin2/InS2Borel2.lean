@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Lin2.InS2Borel1
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -41,7 +42,7 @@ theorem N_P_le_M :
     apply A.not_le_normalizer
     intro ℓ hℓ
     have hℓX : ℓ ∈ K' ⊔ S := hX ▸ B.L₀_le_H (hLL₀ hℓ)
-    obtain ⟨k, hk, s, hs, rfl⟩ := (mem_sup_iff_of_le_normalizer hSK).1 hℓX
+    obtain ⟨k, hk, s, hs, rfl⟩ := (SignalizerFunctorTheorem.McBride.Near.mem_sup_iff_mul_of_le_normalizer' hSK).1 hℓX
     have hsL₀ : s ∈ conjJoin S L := by
       have := (conjJoin S L).mul_mem ((conjJoin S L).inv_mem hk.1) (hLL₀ hℓ)
       simpa using this
@@ -55,7 +56,7 @@ theorem N_P_le_M :
   exact le_sup_left.trans (B.cs.maxInf (K' ⊔ S) le_sup_right (lt_of_le_of_ne hXH hXne))
 
 theorem isSylowTwoOf_P_inf_M : IsSylowTwoOf (S ⊓ conjJoin S L) (conjJoin S L ⊓ M) :=
-  isSylowTwoOf_of_le_of_le B.isSylowTwoOf_S_inf_L₀
+  SmithC27.isSylowTwoOf_of_le_of_le'' B.isSylowTwoOf_S_inf_L₀
     (le_inf inf_le_right (inf_le_left.trans B.S_le_M)) inf_le_left
 
 theorem inf_M_decomp : D ⊓ (S ⊓ conjJoin S L) = ⊥ ∧ (S ⊓ conjJoin S L) ⊔ D = conjJoin S L ⊓ M ∧

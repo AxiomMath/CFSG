@@ -38,8 +38,10 @@ public import CFSG.LocalAnalysis.ShultStronglyClosedTI.MinimalLocalFailureConjug
 public import CFSG.LocalAnalysis.ShultStronglyClosedTI.MinimalLocalFailureProperPair
 public import CFSG.LocalAnalysis.ShultStronglyClosedTI.MinimalLocalFailureSylowAssemblyData
 public import CFSG.LocalAnalysis.ShultStronglyClosedTI.MinimalLocalFailureSylowAssemblyProper
-public import CFSG.Permutation.UnitaryThreeRecognition.Model
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.PSL2NormalizedRootSylowCount
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -50,235 +52,7 @@ open scoped Pointwise commutatorElement
 
 section Generic
 
-private theorem sevenD_nontrivial_pCore_quotient_action
-    {H A : Type*} [Group H] [Finite H] [Group A] [Finite A]
-    [MulDistribMulAction A H]
-    (p : ℕ) [Fact p.Prime]
-    (hsolv : Group.IsSolvable H)
-    (hcoprime : Nat.Coprime (Nat.card A) (Nat.card H))
-    (hcomm : commutatorAction (A := A) (G := H) = ⊤)
-    {W : Subgroup H} (hWp : IsPGroup p W) (hWne : W ≠ ⊥) :
-    let K : Subgroup H := pPrimeCore p H
-    letI : IsInvariant A H K := isInvariant_of_characteristic K
-    letI : MulDistribMulAction A (H ⧸ K) :=
-      quotientMulDistribMulAction (A := A) (G := H) K
-        (isInvariant_of_characteristic K)
-    letI : IsInvariant A (H ⧸ K) (pCore p (H ⧸ K)) :=
-      isInvariant_of_characteristic _
-    ¬ ActsTrivially (A := A) (G := pCore p (H ⧸ K)) := by
-  dsimp only
-  let : Group.IsSolvable H := hsolv
-  let K : Subgroup H := pPrimeCore p H
-  let : IsInvariant A H K := isInvariant_of_characteristic K
-  let : MulDistribMulAction A (H ⧸ K) :=
-    quotientMulDistribMulAction (A := A) (G := H) K
-      (isInvariant_of_characteristic K)
-  let : IsInvariant A (H ⧸ K) (pCore p (H ⧸ K)) :=
-    isInvariant_of_characteristic _
-  intro htrivP
-  have hsolvQ : Group.IsSolvable (H ⧸ K) :=
-    inferInstance
-  have hcoreQ : pPrimeCore p (H ⧸ K) = ⊥ := by
-    simpa [K] using
-      (_root_.CFSG.pPrimeCore_quotient_pPrimeCore_eq_bot (G := H) (p := p))
-  have hfitQ : fittingSubgroup (H ⧸ K) = pCore p (H ⧸ K) :=
-    Fitting_eq_pcore (H ⧸ K) p hcoreQ
-  have hcoprimeQ : Nat.Coprime (Nat.card A) (Nat.card (H ⧸ K)) :=
-    Nat.Coprime.of_dvd_right (Subgroup.card_quotient_dvd_card K) hcoprime
-  have htrivQ : ActsTrivially (A := A) (G := H ⧸ K) := by
-    intro a q
-    exact section8_element_actsTrivially_of_centralizes_fitting_of_coprime
-      hsolvQ hcoprimeQ a (fun f => by
-        have hfP : (f : H ⧸ K) ∈ pCore p (H ⧸ K) := by
-          rw [← hfitQ]
-          exact f.property
-        have hf := htrivP a ⟨(f : H ⧸ K), hfP⟩
-        exact congrArg Subtype.val hf) q
-  have hcomm_le : commutatorAction (A := A) (G := H) ≤ K := by
-    rw [commutatorAction_eq_closure (G := H) (A := A)]
-    refine (Subgroup.closure_le (K := K)).2 ?_
-    rintro x ⟨a, g, rfl⟩
-    apply (QuotientGroup.eq_one_iff (N := K) (x := g⁻¹ * (a • g))).mp
-    change QuotientGroup.mk' K (g⁻¹ * (a • g)) = 1
-    rw [map_mul, map_inv]
-    have hmk : QuotientGroup.mk' K (a • g) = QuotientGroup.mk' K g := by
-      calc
-        QuotientGroup.mk' K (a • g) = a • QuotientGroup.mk' K g := by
-          simpa only [QuotientGroup.mk'_apply] using
-            (MulAction.Quotient.smul_mk K a g).symm
-        _ = QuotientGroup.mk' K g := htrivQ a _
-    rw [hmk]
-    simp
-  have hKtop : K = ⊤ := by
-    rw [hcomm] at hcomm_le
-    exact top_unique hcomm_le
-  have hpW : p ∣ Nat.card W := by
-    rcases hWp.card_eq_or_dvd with hWcard | hpW
-    · exact False.elim (hWne (Subgroup.card_eq_one.mp hWcard))
-    · exact hpW
-  have hpH : p ∣ Nat.card H :=
-    dvd_trans hpW (by
-      simpa using
-        (Subgroup.card_dvd_of_le (show W ≤ (⊤ : Subgroup H) from le_top)))
-  have hcoprimeCore := pPrimeCore_coprime_card (G := H) (p := p)
-  have hcoprimeH : Nat.Coprime p (Nat.card H) := by
-    rw [show pPrimeCore p H = ⊤ from hKtop] at hcoprimeCore
-    simpa using hcoprimeCore
-  exact
-    ((Nat.Prime.coprime_iff_not_dvd (Fact.out : Nat.Prime p)).1 hcoprimeH) hpH
-
-private theorem sevenD_p_dvd_commutator_card
-    {X : Type*} [Group X] [Finite X]
-    (p : ℕ) [Fact p.Prime] (E A : Subgroup X)
-    (hA_norm_E : A ≤ Subgroup.normalizer (E : Set X)) :
-    letI : Subgroup.Normalizes A E := ⟨hA_norm_E⟩
-    let H : Subgroup E := commutatorAction (A := A) (G := E)
-    letI : IsInvariant A E H := commutatorAction_isInvariant
-    let K : Subgroup H := pPrimeCore p H
-    letI : IsInvariant A H K := isInvariant_of_characteristic K
-    letI : MulDistribMulAction A (H ⧸ K) :=
-      quotientMulDistribMulAction (A := A) (G := H) K
-        (isInvariant_of_characteristic K)
-    letI : IsInvariant A (H ⧸ K) (pCore p (H ⧸ K)) :=
-      isInvariant_of_characteristic _
-    (∃ a : A, ∃ q : pCore p (H ⧸ K), a • q ≠ q) →
-      ∀ S : Sylow p E,
-        p ∣ Nat.card (⁅A, (S : Subgroup E).map E.subtype⁆ : Subgroup X) := by
-  classical
-  dsimp only
-  let : Subgroup.Normalizes A E := ⟨hA_norm_E⟩
-  let H : Subgroup E := commutatorAction (A := A) (G := E)
-  let : H.Normal := commutatorAction_normal
-  let : IsInvariant A E H := commutatorAction_isInvariant
-  let K : Subgroup H := pPrimeCore p H
-  let : IsInvariant A H K := isInvariant_of_characteristic K
-  let : MulDistribMulAction A (H ⧸ K) :=
-    quotientMulDistribMulAction (A := A) (G := H) K
-      (isInvariant_of_characteristic K)
-  let : IsInvariant A (H ⧸ K) (pCore p (H ⧸ K)) :=
-    isInvariant_of_characteristic _
-  intro hnontriv S
-  let qH : H →* H ⧸ K := QuotientGroup.mk' K
-  let T : Sylow p H :=
-    CFSG.BenderSuzuki.External.hallSylowSubgroupOfNormal S H
-  let Tbar : Sylow p (H ⧸ K) :=
-    T.mapSurjective (f := qH) (QuotientGroup.mk'_surjective K)
-  let U : Subgroup (H ⧸ K) :=
-    (Tbar : Subgroup (H ⧸ K)) ⊔ pCore p (H ⧸ K)
-  have hsupP : IsPGroup p U := by
-    dsimp [U]
-    exact IsPGroup.to_sup_of_normal_right Tbar.isPGroup
-      (pCore_isPGroup (G := H ⧸ K) (p := p))
-  have hsupEq : U = (Tbar : Subgroup (H ⧸ K)) :=
-    Tbar.maximal_isPGroup.eq_of_ge hsupP (by
-      dsimp [U]
-      exact le_sup_left)
-  have hpcore_le_Tbar : pCore p (H ⧸ K) ≤ Tbar := by
-    calc
-      pCore p (H ⧸ K) ≤ U := by
-        dsimp [U]
-        exact le_sup_right
-      _ = Tbar := hsupEq
-  obtain ⟨a, q, hqmove⟩ := hnontriv
-  have hqTbar : (q : H ⧸ K) ∈ (Tbar : Subgroup (H ⧸ K)) :=
-    hpcore_le_Tbar q.property
-  have hqmap : (q : H ⧸ K) ∈ (T : Subgroup H).map qH := by
-    simpa [Tbar] using hqTbar
-  rcases hqmap with ⟨t, htT, hqt⟩
-  have hqmoveVal : a • (q : H ⧸ K) ≠ (q : H ⧸ K) := by
-    intro hfix
-    apply hqmove
-    exact Subtype.ext hfix
-  have htmove : a • qH t ≠ qH t := by
-    simpa [hqt] using hqmoveVal
-  let c : H := t⁻¹ * (a • t)
-  have hqc : qH c = (qH t)⁻¹ * (a • qH t) := by
-    simp [c, qH]
-  have hqc_ne : qH c ≠ 1 := by
-    intro hc1
-    apply htmove
-    have hinv : (qH t)⁻¹ * (a • qH t) = 1 := by
-      simpa [hqc] using hc1
-    exact (eq_of_inv_mul_eq_one hinv).symm
-  have hqtP : qH t ∈ pCore p (H ⧸ K) := by
-    rw [hqt]
-    exact q.property
-  have haqtP : a • qH t ∈ pCore p (H ⧸ K) :=
-    (IsInvariant.invariant (A := A) (G := H ⧸ K)
-      (H := pCore p (H ⧸ K)) a (qH t)).1 hqtP
-  have hqcP : qH c ∈ pCore p (H ⧸ K) := by
-    rw [hqc]
-    exact (pCore p (H ⧸ K)).mul_mem
-      ((pCore p (H ⧸ K)).inv_mem hqtP) haqtP
-  let cP : pCore p (H ⧸ K) := ⟨qH c, hqcP⟩
-  have hcP_ne : cP ≠ 1 := by
-    intro hcP
-    exact hqc_ne (congrArg Subtype.val hcP)
-  obtain ⟨n, hn⟩ :=
-    (IsPGroup.iff_orderOf.mp
-      (pCore_isPGroup (G := H ⧸ K) (p := p))) cP
-  have hn_ne : n ≠ 0 := by
-    intro hn0
-    subst n
-    have hcP_order : orderOf cP = 1 := by simpa using hn
-    exact hcP_ne (orderOf_eq_one_iff.mp hcP_order)
-  obtain ⟨m, rfl⟩ := Nat.exists_eq_succ_of_ne_zero hn_ne
-  have hp_order_cP : p ∣ orderOf cP := by
-    rw [hn]
-    simp [pow_succ]
-  have hp_order_qc : p ∣ orderOf (qH c) := by
-    rw [show orderOf (qH c) = orderOf cP from Subgroup.orderOf_coe cP]
-    exact hp_order_cP
-  have hp_order_c : p ∣ orderOf c :=
-    dvd_trans hp_order_qc (orderOf_map_dvd qH c)
-  have htS : (t : E) ∈ (S : Subgroup E) := by
-    simpa [T, CFSG.BenderSuzuki.External.hallSylowSubgroupOfNormal_coe,
-      Subgroup.mem_subgroupOf] using htT
-  have htSX : (t : X) ∈ (S : Subgroup E).map E.subtype :=
-    Subgroup.mem_map_of_mem E.subtype htS
-  have hcComm : (c : X) ∈
-      ⁅(S : Subgroup E).map E.subtype, A⁆ := by
-    have hgen : ⁅(t : X)⁻¹, (a : X)⁆ ∈
-        ⁅(S : Subgroup E).map E.subtype, A⁆ :=
-      Subgroup.commutator_mem_commutator
-        (H₁ := (S : Subgroup E).map E.subtype) (H₂ := A)
-        (((S : Subgroup E).map E.subtype).inv_mem htSX) a.property
-    have hsmul : ((a • t : H) : X) =
-        (a : X) * (t : X) * (a : X)⁻¹ := by
-      change ((a • (t : E) : E) : X) =
-        (a : X) * (t : X) * (a : X)⁻¹
-      exact Subgroup.conjMulDistribMulActionOfLeNormalizer_smul_coe
-        A E a (t : E)
-    change (t : X)⁻¹ * ((a • t : H) : X) ∈
-      ⁅(S : Subgroup E).map E.subtype, A⁆
-    rw [hsmul]
-    simpa [commutatorElement_def, mul_assoc] using hgen
-  have hp_order_cX : p ∣ orderOf (c : X) := by
-    simpa only [Subgroup.orderOf_coe] using hp_order_c
-  let C : Subgroup X := ⁅(S : Subgroup E).map E.subtype, A⁆
-  let cComm : C := ⟨(c : X), hcComm⟩
-  have hp_card_comm : p ∣ Nat.card C := by
-    apply dvd_trans hp_order_cX
-    have horder : orderOf (c : X) = orderOf cComm := by
-      simp [cComm]
-    rw [horder]
-    exact orderOf_dvd_natCard cComm
-  simpa only [C, Subgroup.commutator_comm] using hp_card_comm
-
 variable {X : Type*} [Group X] [Finite X]
-
-omit [Finite X] in
-theorem commutator_zpowers_le_self {B : Subgroup X} {z : X} (hzB : z ∈ normalizer (B : Set X)) :
-    ⁅B, zpowers z⁆ ≤ B := by
-  rw [Subgroup.commutator_le]
-  intro b hb g hg
-  have hgB : g ∈ normalizer (B : Set X) := (Subgroup.zpowers_le.mpr hzB) hg
-  rw [commutatorElement_def]
-  have h1 : g * b⁻¹ * g⁻¹ ∈ B :=
-    (Subgroup.mem_normalizer_iff.mp hgB b⁻¹).mp (B.inv_mem hb)
-  have e : b * g * b⁻¹ * g⁻¹ = b * (g * b⁻¹ * g⁻¹) := by group
-  rw [e]
-  exact B.mul_mem hb h1
 
 theorem p_dvd_card_commutator_zpowers_of_odd_normalized {p : ℕ} (hp : p.Prime) {B : Subgroup X}
     {z : X} (hz : orderOf z = 2) (hBodd : Odd (Nat.card B)) (hzB : z ∈ normalizer (B : Set X))
@@ -325,7 +99,7 @@ theorem p_dvd_card_commutator_zpowers_of_odd_normalized {p : ℕ} (hp : p.Prime)
       exact ⟨⟨x, hx⟩, Subgroup.mem_top _, rfl⟩
     · rintro ⟨y, _hy, rfl⟩
       exact y.property
-  have hWB : W ≤ B := hWcomm.trans (commutator_zpowers_le_self hzB)
+  have hWB : W ≤ B := hWcomm.trans (commutator_zpowers_le_of_mem_normalizer hzB)
   let WB : Subgroup B := W.subgroupOf B
   have hmapComm : H.map B.subtype = ⁅B, A⁆ := by
     simpa [H] using
@@ -349,7 +123,7 @@ theorem p_dvd_card_commutator_zpowers_of_odd_normalized {p : ℕ} (hp : p.Prime)
   have hWHne : WH ≠ ⊥ := by
     intro hbot
     exact hWBne ((Subgroup.subgroupOf_eq_bot.mp hbot).eq_bot_of_le hWBleH)
-  have hnot := sevenD_nontrivial_pCore_quotient_action
+  have hnot := BenderSuzuki.theorem4b_section7_nontrivial_pCore_quotient_action
     (H := H) (A := A) p hHsolv hcopAH hcommTop hWHp hWHne
   have hnontriv : ∃ a : A, ∃ q : pCore p (H ⧸ K), a • q ≠ q := by
     apply Classical.byContradiction
@@ -359,7 +133,7 @@ theorem p_dvd_card_commutator_zpowers_of_odd_normalized {p : ℕ} (hp : p.Prime)
     by_contra hne
     exact hex ⟨a, q, hne⟩
   obtain ⟨SB, hSB⟩ := hS
-  have hpmap := sevenD_p_dvd_commutator_card p B A hA_norm_B hnontriv SB
+  have hpmap := BenderSuzuki.theorem4b_section7_p_dvd_commutator_card p B A hA_norm_B hnontriv SB
   simpa [A, hSB] using hpmap
 
 theorem p_dvd_card_commutator_zpowers_of_odd_normal {p : ℕ} (hp : p.Prime) {E B : Subgroup X}
@@ -389,7 +163,7 @@ theorem mem_normalizer_stage2E (hZ : IsInvariantInvolutionSet Z) {z : X} (hz : z
     mem_normalizer_inf_conjugate (M := β) (hZ.mul_self_eq_one hz)
   unfold stage2E
   rw [inf_assoc]
-  exact mem_normalizer_inf (Subgroup.le_normalizer hzM) hF
+  exact LocalAnalysis.WeakClosure81.seven_twelve_root_mem_normalizer_inf (Subgroup.le_normalizer hzM) hF
 
 theorem IsProductDisconnected.exists_mul_centralizer_stage2E (hZ : IsInvariantInvolutionSet Z)
     (h : IsProductDisconnected Z M) {z : X} (hz : z ∈ Z) (hzM : z ∈ M) {β : Subgroup X}
@@ -406,7 +180,7 @@ theorem IsProductDisconnected.exists_mul_centralizer_stage2E (hZ : IsInvariantIn
   have hcD : c ∈ M ⊓ β := (Subgroup.mem_inf.mp hc).1
   have hcz : c * z = z * c := Subgroup.mem_centralizer_singleton_iff.mp (Subgroup.mem_inf.mp hc).2
   have hcE : c ∈ stage2E M β z := by
-    refine Subgroup.mem_inf.mpr ⟨hcD, mem_conjugate_iff.mpr ?_⟩
+    refine Subgroup.mem_inf.mpr ⟨hcD, Bender.mem_conjugate_iff_mul_inv.mpr ?_⟩
     have e1 : z * c * z⁻¹ = c := by rw [← hcz]; group
     rw [e1]
     exact (Subgroup.mem_inf.mp hcD).2
@@ -417,7 +191,7 @@ theorem IsProductDisconnected.exists_mul_centralizer_stage2E (hZ : IsInvariantIn
   have hle : pPrimeCoreIn (M ⊓ β) ⊓ stage2E M β z ≤ pPrimeCoreIn (stage2E M β z) := by
     apply le_pPrimeCoreIn inf_le_right
     · intro x hx
-      exact mem_normalizer_inf (pPrimeCoreIn_normalizes (M ⊓ β) (stage2E_le_inf M β z hx))
+      exact LocalAnalysis.WeakClosure81.seven_twelve_root_mem_normalizer_inf (pPrimeCoreIn_normalizes (M ⊓ β) (stage2E_le_inf M β z hx))
         (Subgroup.le_normalizer hx)
     · exact Odd.of_dvd_nat (odd_card_pPrimeCoreIn _) (Subgroup.card_dvd_of_le inf_le_left)
   exact hle ⟨ha, haE⟩
@@ -429,7 +203,7 @@ theorem commutator_zpowers_stage2E_le (hZ : IsInvariantInvolutionSet Z)
   have hz2 : z * z = 1 := hZ.mul_self_eq_one hz
   rw [Subgroup.commutator_le]
   intro g hg e he
-  rcases eq_one_or_eq_of_mem_zpowers hz2 hg with hg1 | hgz
+  rcases eq_one_or_eq_of_mem_zpowers_of_mul_self hz2 hg with hg1 | hgz
   · rw [hg1]
     simp
   · rw [hgz]

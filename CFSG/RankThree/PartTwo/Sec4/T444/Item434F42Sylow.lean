@@ -12,9 +12,6 @@ namespace CFSG.RankThree.PartTwo.Sec4.Item434F42
 
 open CFSG.Assembly (IsElemAbelian)
 
-theorem isElemAbelian_of_le {G : Type*} [Group G] {p : ℕ} {E F : Subgroup G}
-    (hF : IsElemAbelian p F) (h : E ≤ F) : IsElemAbelian p E := CFSG.Open.IsElemAbelian.mono hF h
-
 theorem exists_e9_le_e81 {G : Type*} [Group G] [Finite G] {Q : Subgroup G}
     (hQ : 3 * Nat.card Q = 3 ^ (Nat.card G).factorization 3)
     (hgood : ∀ x ∈ Q, ∀ y ∈ Q, x ^ 3 = 1 → y ^ 3 = 1 → x * y = y * x → x ≠ 1 →
@@ -61,7 +58,7 @@ theorem exists_e9_le_e81 {G : Type*} [Group G] [Finite G] {Q : Subgroup G}
     push Not at hlt
     have := Nat.mul_le_mul hrel2 (Nat.le_of_lt_succ hlt)
     omega
-  have hBe : IsElemAbelian 3 (Q ⊓ P' : Subgroup G) := isElemAbelian_of_le hP'e inf_le_right
+  have hBe : IsElemAbelian 3 (Q ⊓ P' : Subgroup G) := Sec5.isElemAbelian_of_le hP'e inf_le_right
   have hab : ∀ a ∈ (Q ⊓ P' : Subgroup G), ∀ b ∈ (Q ⊓ P' : Subgroup G), a * b = b * a :=
     fun a ha b hb => congrArg Subtype.val (hBe.1.is_comm.comm ⟨a, ha⟩ ⟨b, hb⟩)
   obtain ⟨x, hxB, hx1⟩ : ∃ x ∈ (Q ⊓ P' : Subgroup G), x ≠ 1 := by

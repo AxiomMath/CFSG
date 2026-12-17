@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Quasithin.H13.A6S13820Aut3
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
 
 public section
 
@@ -13,36 +14,6 @@ namespace Aut20
 
 variable {G : Type} [Group G]
 
-theorem le_normalizer_commutator_left20 (A B : Subgroup G) :
-    A ≤ Subgroup.normalizer ((⁅A, B⁆ : Subgroup G) : Set G) := by
-  have hfwd : ∀ a ∈ A, ∀ y ∈ ⁅A, B⁆, a * y * a⁻¹ ∈ ⁅A, B⁆ := by
-    intro a ha y hy
-    rw [Subgroup.commutator_def] at hy
-    induction hy using Subgroup.closure_induction with
-    | mem x hx =>
-      obtain ⟨a', ha', b, hb, rfl⟩ := hx
-      have e : a * ⁅a', b⁆ * a⁻¹ = ⁅a * a', b⁆ * ⁅a, b⁆⁻¹ := by
-        simp only [commutatorElement_def]
-        group
-      rw [e]
-      exact Subgroup.mul_mem _ (Subgroup.commutator_mem_commutator (A.mul_mem ha ha') hb)
-        (Subgroup.inv_mem _ (Subgroup.commutator_mem_commutator ha hb))
-    | one => simp
-    | mul x y _ _ hx hy =>
-      have e : a * (x * y) * a⁻¹ = (a * x * a⁻¹) * (a * y * a⁻¹) := by group
-      rw [e]
-      exact Subgroup.mul_mem _ hx hy
-    | inv x _ hx =>
-      have e : a * x⁻¹ * a⁻¹ = (a * x * a⁻¹)⁻¹ := by group
-      rw [e]
-      exact Subgroup.inv_mem _ hx
-  intro a ha
-  rw [Subgroup.mem_normalizer_iff]
-  intro y
-  refine ⟨hfwd a ha y, fun hy => ?_⟩
-  have := hfwd a⁻¹ (A.inv_mem ha) _ hy
-  simpa [mul_assoc] using this
-
 theorem eq_one_of_two_odd20 {M : Type} [Monoid M] {x : M} {b m : ℕ} (h2 : x ^ 2 ^ b = 1)
     (hm : Odd m) (h : x ^ m = 1) : x = 1 := by
   have hcop : Nat.Coprime (2 ^ b) m := Nat.Coprime.pow_left _ (Nat.coprime_two_left.2 hm)
@@ -53,7 +24,7 @@ theorem eq_one_of_two_odd20 {M : Type} [Monoid M] {x : M} {b m : ℕ} (h2 : x ^ 
 theorem mul_mem_of_odd20 {X : Subgroup G} {x q : G} (hx : x ∈ X)
     (hq : q ∈ Subgroup.normalizer (X : Set G)) {k : ℕ} (hq2 : q ^ 2 ^ k = 1) {m : ℕ}
     (hm : Odd m) (h : (x * q) ^ m = 1) : x * q ∈ X := by
-  have h1 := mul_pow_mul_inv_mem20 hq hx m
+  have h1 := pow_mul_inv_pow_mem hq hx m
   rw [h, one_mul] at h1
   have hqm : q ^ m ∈ X := by simpa using X.inv_mem h1
   have hcop : Nat.Coprime m (2 ^ k) := Nat.Coprime.pow_right _ (Nat.coprime_two_right.2 hm)
@@ -80,7 +51,7 @@ include S
 theorem pCoreOf_le_T_of_le_normalizer20 {Y : Subgroup G}
     (hY : T ≤ Subgroup.normalizer (Y : Set G)) : pCoreOf 2 Y ≤ T := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have hTs : IsSylowTwoOf T ⊤ := isSylowTwoOf_of_quasithinIsSylowTwo S.h13.sylow le_top
+  have hTs : IsSylowTwoOf T ⊤ := isSylowTwoOf_of_isSylowTwo S.h13.sylow le_top
   have hsup : IsPGroup 2 ↥(T ⊔ pCoreOf 2 Y) :=
     hTs.2.1.to_sup_of_normal_right' (pCoreOf_isPGroup 2 Y)
       (hY.trans (normalizer_le_normalizer_pCoreOf 2 Y))

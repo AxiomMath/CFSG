@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Inputs1719.TenFive.Invol.PSL
+import CFSG.Shared.LocalAnalysis.ComponentInitial.LinearCoverModel_2
 
 public section
 
@@ -36,7 +37,7 @@ theorem involQAt_PSL : InvolQAt .PSL := by
     have hne : n ≠ 2 := fun h => hPSL ⟨rfl, h⟩
     omega
   obtain ⟨K, hK, hKfin, hKcard, ⟨φ⟩⟩ :=
-    CFSG.RankThree.PartOne.AUTSL.exists_projectiveSL_equiv_of_lieModel hS
+    ComponentInitial.LinearCover.exists_mulEquiv_projectiveSL_of_lieModel hS
   let : Fintype K := Fintype.ofFinite K
   have : Fact p.Prime := ⟨hp⟩
   have hchar : CharP K p :=

@@ -33,6 +33,7 @@ public import CFSG.Quasithin.Vol2.Ch6Sec1Lem4SpA
 public import CFSG.RankThree.PartTwo.Sec4.T444.Item434SmallTwoIVDefs
 public import Certificates.Certificate9530
 public import Certificates.Data.U62Rank.Check
+import CFSG.Mathlib.FieldTheory.IsAlgClosed.AlgebraicClosure
 
 public section
 
@@ -42,11 +43,10 @@ open CFSG.Open CFSG.Blueprint CFSG.Blueprint.Chevalley CFSG.LieType.AlgebraicGro
   CFSG.LieType.Chevalley CFSG.HardMathSupport.Timmesfeld.LangTorus
   CFSG.HardMathSupport.Timmesfeld.CrossChar CFSG.LocalAnalysis.ComponentInitial.FourGroupChevalley
 open CFSG.HardMathSupport.Solomon.Coordinator renaming fixSubgroup → coordFix
-open CFSG.HardMathSupport.Solomon.Coordinator.LieComp (components_of_langSetup fixSubgroup_congr)
-open CFSG.HardMathSupport.Solomon.Coordinator.LieSemisimple
-  (exists_langSetup_of_inner_untw_of_prime langSetup_hTame_of_prime natCast_ne_zero_algebraicClosure
-    baseChange_mem_adjointGroup_of_mem_inndiag monomialToralAt_exc monomialToralAt_E6_five
-    monomialToralAt_E7_five)
+open CFSG.HardMathSupport.Solomon.Coordinator.LieComp (components_of_langSetup)
+open CFSG.HardMathSupport.Solomon.Coordinator.LieSemisimple (exists_langSetup_of_inner_untw_of_prime
+  baseChange_mem_adjointGroup_of_mem_inndiag monomialToralAt_exc monomialToralAt_E6_five
+  monomialToralAt_E7_five)
 open CFSG.LocalAnalysis.GLTheoremA.HStdExcl (SmallOrd NoSmall smallOrd_of_mulEquiv exclTE6_holds)
 open CFSG.ComponentClassification.OuterAutomorphisms (innAutDerived mem_innAutDerived_congr)
 open CFSG.StandardType CFSG.StandardType.ExcThreeAtTwo
@@ -63,7 +63,7 @@ theorem fstdNoSmallInn_of_mulEquiv {S T : Type} [Group S] [Group T] (e : S ≃* 
   have h1 : MulAut.congr e α ≠ 1 := fun h' =>
     hα1 ((MulAut.congr e).injective (h'.trans (map_one _).symm))
   have hI' : IsComponentOf (I.map (e : S →* T)) (coordFix (MulAut.congr e α)) := by
-    rw [fixSubgroup_congr e α]
+    rw [GLTheoremB.MovingAround.Inputs256k.fixSubgroup_congr_k e α]
     exact CFSG.SignalizerFunctorTheorem.TransportA.isComponentOf_map e hI
   exact h _ hmem hp h1 _ hI'
     (smallOrd_of_mulEquiv (Subgroup.equivMapOfInjective I (e : S →* T) e.injective) hsmall)
@@ -107,7 +107,7 @@ theorem fstdNoSmallInn_adjointGroup_two {τ : Tag}
       (Or.inl le_rfl) hmon hperf β h (baseChange_mem_adjointGroup_of_mem_inndiag hh) hβh hp1 hh1
   have h3L : ((3 : ℕ) : AlgebraicClosure K) ≠ 0 :=
     natCast_ne_zero_algebraicClosure Nat.prime_three h3K
-  have hTame := langSetup_hTame_of_prime S Nat.prime_three h3L
+  have hTame := HardMathSupport.Solomon.Coordinator.LieSemisimple.langSetup_tame_of_prime S Nat.prime_three h3L
     (fun h' => absurd h' (by rcases hτ with h | h | h | h <;> simp [h])) hT hap h1
   obtain ⟨i, hq, hJR⟩ := components_of_langSetup S Nat.prime_three ι hinj hrange β hconj hT hap
     h1 hTame hJ

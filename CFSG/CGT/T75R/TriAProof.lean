@@ -2,6 +2,8 @@ module
 
 public import CFSG.CGT.T75R.Tri2
 public import CFSG.CGT.T75R.Cases
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.FieldTheory.Normal.Defs_2
 
 public section
 
@@ -20,13 +22,6 @@ theorem exists_mem_not_mem_of_card_two [Finite G] {K L : Subgroup G}
   have h1 : Nat.card K ≤ Nat.card L := Subgroup.card_le_of_le hle
   have : 0 < Nat.card L := Nat.card_pos
   omega
-
-theorem mem_normalizer_sup' {A B : Subgroup G} {t : G} (hA : t ∈ Subgroup.normalizer (A : Set G))
-    (hB : t ∈ Subgroup.normalizer (B : Set G)) :
-    t ∈ Subgroup.normalizer ((A ⊔ B : Subgroup G) : Set G) := by
-  apply mem_normalizer_of_conjSubgroup_eq
-  rw [conjSubgroup_sup_eq_sup, mem_normalizer_iff_conjSubgroup_eq.1 hA,
-    mem_normalizer_iff_conjSubgroup_eq.1 hB]
 
 theorem triA : TriA := by
   intro G _ T T₁ hy hglob hiso hq hT8 V V' hV hV' hVT hV'T hne hLV hLV' hcomm
@@ -53,10 +48,10 @@ theorem triA : TriA := by
     rw [hSV'.card_normIn_swap, hLV', hL4]
   have hVc : Nat.card V = 8 := by
     obtain ⟨v, hv⟩ := hV
-    rw [hv, card_conjSubgroup, hT8]
+    rw [hv, RankThree.GF2n.Stroth80.natCard_conjSubgroup, hT8]
   have hV'c : Nat.card V' = 8 := by
     obtain ⟨v, hv⟩ := hV'
-    rw [hv, card_conjSubgroup, hT8]
+    rw [hv, RankThree.GF2n.Stroth80.natCard_conjSubgroup, hT8]
   have hwcV : IsWC V := hSV.cfg.wc₁
   have hwcV' : IsWC V' := hSV'.cfg.wc₁
   obtain ⟨⟨y, hyA⟩, hy1⟩ := Subgroup.ne_bot_iff_exists_ne_one.1 hAne
@@ -95,9 +90,9 @@ theorem triA : TriA := by
     (K := V) (L := normIn V T) (by rw [hVc, hAcard])
   obtain ⟨t₂, ht₂T, ht₂L⟩ := exists_mem_not_mem_of_card_two
     (K := T) (L := normIn T T₁) (by rw [hT8, hL4])
-  have hAel : IsElemAbelian 2 (normIn V T) := isElemAbelian_of_le hwcV.1 (normIn_le V T)
-  have hBel : IsElemAbelian 2 (normIn V' T) := isElemAbelian_of_le hwcV'.1 (normIn_le V' T)
-  have hLel : IsElemAbelian 2 (normIn T T₁) := isElemAbelian_of_le hwc.1 (normIn_le T T₁)
+  have hAel : IsElemAbelian 2 (normIn V T) := Quasithin.S153D.isElemAbelian_mono_152 hwcV.1 (normIn_le V T)
+  have hBel : IsElemAbelian 2 (normIn V' T) := Quasithin.S153D.isElemAbelian_mono_152 hwcV'.1 (normIn_le V' T)
+  have hLel : IsElemAbelian 2 (normIn T T₁) := Quasithin.S153D.isElemAbelian_mono_152 hwc.1 (normIn_le T T₁)
   have hBA : ∀ x ∈ normIn V' T, ∀ y ∈ normIn V T, x * y = y * x := fun x hx y hy =>
     (hcomm y hy x hx).symm
   have hLA : ∀ x ∈ normIn T T₁, ∀ y ∈ normIn V T, x * y = y * x := fun x hx y hy =>
@@ -107,7 +102,7 @@ theorem triA : TriA := by
   have hBAel : IsElemAbelian 2 (normIn V' T ⊔ normIn V T) := isElemAbelian_sup_of_comm hBel hAel hBA
   have hNel : IsElemAbelian 2 (normIn V' T ⊔ normIn V T ⊔ normIn T T₁) := by
     refine isElemAbelian_sup_of_comm hBAel hLel fun x hx y hy => ?_
-    obtain ⟨b, hb, a, ha, rfl⟩ := (mem_sup_iff_of_comm hBA).1 hx
+    obtain ⟨b, hb, a, ha, rfl⟩ := (mem_sup_iff_mul_of_commute hBA).1 hx
     calc b * a * y = b * (a * y) := by rw [mul_assoc]
       _ = b * (y * a) := by rw [(hLA y hy a ha).symm]
       _ = (b * y) * a := by rw [mul_assoc]
@@ -121,7 +116,7 @@ theorem triA : TriA := by
   have hcfg₂₀ : cfgM T V' = normIn T T₁ ⊔ normIn V' T := by rw [cfgM, hLV']
   have htN₀ : t₀ ∈ Subgroup.normalizer
       ((normIn V' T ⊔ normIn V T ⊔ normIn T T₁ : Subgroup G) : Set G) := by
-    have h := mem_normalizer_sup' (hSV'V.cfg.le_normalizer_cfgM (Subgroup.mem_sup_left ht₀V'))
+    have h := mem_normalizer_sup_of_mem (hSV'V.cfg.le_normalizer_cfgM (Subgroup.mem_sup_left ht₀V'))
       (hSV'.cfg.symm.le_normalizer_cfgM (Subgroup.mem_sup_left ht₀V'))
     rw [hcfg₀₁, hcfg₀₂] at h
     have e : normIn V' T ⊔ normIn V T ⊔ normIn T T₁ =
@@ -134,7 +129,7 @@ theorem triA : TriA := by
     exact h
   have htN₁ : t₁ ∈ Subgroup.normalizer
       ((normIn V' T ⊔ normIn V T ⊔ normIn T T₁ : Subgroup G) : Set G) := by
-    have h := mem_normalizer_sup' (hSVV'.cfg.le_normalizer_cfgM (Subgroup.mem_sup_left ht₁V))
+    have h := mem_normalizer_sup_of_mem (hSVV'.cfg.le_normalizer_cfgM (Subgroup.mem_sup_left ht₁V))
       (hSVT.cfg.le_normalizer_cfgM (Subgroup.mem_sup_left ht₁V))
     rw [hcfg₁₀, hcfg₁₂] at h
     have e : normIn V' T ⊔ normIn V T ⊔ normIn T T₁ =
@@ -147,7 +142,7 @@ theorem triA : TriA := by
     exact h
   have htN₂ : t₂ ∈ Subgroup.normalizer
       ((normIn V' T ⊔ normIn V T ⊔ normIn T T₁ : Subgroup G) : Set G) := by
-    have h := mem_normalizer_sup' (hSV.cfg.le_normalizer_cfgM (Subgroup.mem_sup_left ht₂T))
+    have h := mem_normalizer_sup_of_mem (hSV.cfg.le_normalizer_cfgM (Subgroup.mem_sup_left ht₂T))
       (hSV'.cfg.le_normalizer_cfgM (Subgroup.mem_sup_left ht₂T))
     rw [hcfg₂₁, hcfg₂₀] at h
     have e : normIn V' T ⊔ normIn V T ⊔ normIn T T₁ =

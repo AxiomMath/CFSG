@@ -9,7 +9,11 @@ meta import Mathlib.Algebra.Group.End
 meta import Mathlib.GroupTheory.Perm.Sign
 meta import Mathlib.GroupTheory.Perm.Basic
 meta import Mathlib.GroupTheory.Perm.Fin
-meta import Mathlib.GroupTheory.Perm.Support
+meta import Mathlib.GroupTheory.Perm.Support.Basic
+meta import Mathlib.GroupTheory.Perm.Support.Disjoint
+meta import Mathlib.GroupTheory.Perm.Support.Finset.Basic
+meta import Mathlib.GroupTheory.Perm.Support.Finset.Card
+meta import Mathlib.GroupTheory.Perm.Support.NoncommProd
 meta import Mathlib.GroupTheory.Perm.Cycle.Basic
 meta import Mathlib.GroupTheory.Perm.Cycle.Type
 meta import Mathlib.Logic.Equiv.Fin.Basic
@@ -50,9 +54,9 @@ private def ok6G {G : Type*} [Group G] [DecidableEq G] (I O : List G) (f0 : G �
       decide (nm τ = 3)
 
 private theorem ok6c_eq_G :
-    ok6c = ok6G inv7 ord3 (fun σ => decide (σ 0 = 0)) fun σ => σ.support.card := by
+    ok6c = ok6G inv7 ord3 (fun σ => decide (σ 0 = 0)) fun σ => σ.supportFinset.card := by
   unfold ok6c ok6G
-  simp only [CFSG.Certificates.Kernel.PkCV.ite_true_eq, Bool.decide_and, decide_not,
+  simp only [Bool.ite_true_right, Bool.decide_and, decide_not,
     Bool.decide_or, Bool.decide_eq_true, Bool.not_and, Bool.not_not, Bool.or_assoc, Bool.and_assoc]
 
 private theorem ok6G_map {G H : Type*} [Group G] [DecidableEq G] [Group H] [DecidableEq H]
@@ -64,18 +68,18 @@ private theorem ok6G_map {G H : Type*} [Group G] [DecidableEq G] [Group H] [Deci
 
 private theorem ok6c_eq : ok6c = ok6G CFSG.Certificates.Kernel.PkCV.inv7P
     CFSG.Certificates.Kernel.PkCV.ord3P (fun x => decide (CFSG.Certificates.Kernel.PkCV.ev x 0 = 0))
-    fun σ => (CFSG.Certificates.Kernel.PkCV.ev σ).support.card := by
+    fun σ => (CFSG.Certificates.Kernel.PkCV.ev σ).supportFinset.card := by
   rw [ok6c_eq_G, CFSG.Certificates.Kernel.PkCV.inv7_eq, CFSG.Certificates.Kernel.PkCV.ord3_eq,
     ok6G_map CFSG.Certificates.Kernel.PkCV.ev CFSG.Certificates.Kernel.PkCV.ev_mul
       CFSG.Certificates.Kernel.PkCV.ev_inv CFSG.Certificates.Kernel.PkCV.ev_injective]
 
-private theorem ok6c_true_0 : ok6c = true := by
+public theorem ok6c_true_0 : ok6c = true := by
   rw [ok6c_eq]
   unfold ok6G
   simp only [CFSG.Certificates.Kernel.PkCV.comm_fast, CFSG.Certificates.Kernel.PkCV.conj_fast]
   decide +kernel
 
-private theorem exists_comm_ord3_six_check_1 : ((allPerms 6).all fun σ =>
+public theorem exists_comm_ord3_six_check_1 : ((allPerms 6).all fun σ =>
       !(decide (σ * σ * σ = 1 ∧ σ ≠ 1)) ||
         (allPerms 6).any fun k =>
           decide (k * k * k = 1 ∧ k ≠ 1 ∧ k * σ = σ * k ∧ k ≠ σ ∧ k ≠ σ⁻¹)) = true := by

@@ -23,7 +23,7 @@ theorem Ctx.phi_Qf_eq [(Q.subgroupOf M).Normal] (hc : Ctx M Q Z B) {K : Type} [F
   obtain ⟨y, hy⟩ := QuotientGroup.mk'_surjective (Q.subgroupOf M) (x : Mbar M Q)
   have hy' : QuotientGroup.mk' (Q.subgroupOf M) y ∈ bar M Q (H0 M Z) := hy ▸ x.2
   have hxy : x = ⟨QuotientGroup.mk' (Q.subgroupOf M) y, hy'⟩ := Subtype.ext hy.symm
-  have hyH : (y : G) ∈ H0 M Z := (mk_mem_bar_iff_sec4 hc.Q_le_H0' y).mp hy'
+  have hyH : (y : G) ∈ H0 M Z := (mk_mem_bar_iff hc.Q_le_H0' y).mp hy'
   obtain ⟨w, hwQ, rfl⟩ := M₀.π_surj e
   have hyw : (y : G) * w * (y : G)⁻¹ ∈ Q :=
     (Subgroup.mem_normalizer_iff.mp (hc.hyp.Q_normal.2 y.2) w).mp hwQ

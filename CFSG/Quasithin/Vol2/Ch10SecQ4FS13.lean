@@ -71,11 +71,11 @@ theorem blockU_eq_fsuUL_of_relIndex (hyp : Hyp10 G T L I) (h2 : Ch10.Case10_1_1T
   have hLp := perfect_of_mem_cComp hLc
   have hT : IsSylowTwoOf T (fsuL0 T L ⊔ T) :=
     CFSG.Quasithin.isSylowTwoOf_of_quasithinIsSylowTwo hyp.fsu.sylow le_sup_right
-  have hS : IsSylowTwoOf (T ⊓ L) L := A312.isSylowTwoOf_inf_of_subnormal
+  have hS : IsSylowTwoOf (T ⊓ L) L := L246C127.isSylowTwoOf_inf_of_isSubnormal'
     (subnormal_of_mem_cComp hLc) hT
   have hOT : pCoreOf 2 L ≤ T ⊓ L :=
     le_inf ((A4.pCoreOf_le_of_subnormal 2 (subnormal_of_mem_cComp hLc)).trans
-      (pCoreOf_two_le_of_isSylowTwoOf hT)) (CFSG.LieType.BorelTits.pCoreOf_le 2 L)
+      (F53Push.pCoreOf_le_of_sylow hT)) (CFSG.LieType.BorelTits.pCoreOf_le 2 L)
   have hCO := inf_centralizer_le_pCoreOf hαk hS.2.1 inf_le_right hqL hq3
   have hN1 : T ⊓ L ⊓ Subgroup.centralizer ({q} : Set G) ≤
       Subgroup.normalizer (pCoreOf 2 L : Set G) := fun x hx =>

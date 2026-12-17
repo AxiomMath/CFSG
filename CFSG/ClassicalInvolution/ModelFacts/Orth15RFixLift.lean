@@ -65,7 +65,7 @@ theorem glLin_injective : Function.Injective (glLin : GL ι F →* ((ι → F) �
   intro a b h
   refine Units.ext (Matrix.toLin'.injective (LinearMap.ext fun v => ?_))
   have := congrArg (fun e : (ι → F) ≃ₗ[F] (ι → F) => e v) h
-  simpa [glLin_apply, Matrix.toLin'_apply] using this
+  simpa [glLin_apply, Matrix.toLin'_apply', Matrix.mulVecLin_apply] using this
 
 end GLMat
 

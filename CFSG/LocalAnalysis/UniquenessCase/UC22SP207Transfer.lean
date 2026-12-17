@@ -9,17 +9,12 @@ namespace CFSG.LocalAnalysis.UniquenessCase.UC22
 
 open Subgroup CFSG.ASVolI.ChIJK
 
-private theorem uc22sp207_conj_comp {G X : Type} [Group G] [Group X] (q : G →* X) (n : G) :
-    (MulAut.conj (q n)).toMonoidHom.comp q = q.comp (MulAut.conj n).toMonoidHom := by
-  ext x
-  simp [MulAut.conj_apply]
-
 theorem HasCentralLongest.map {G X : Type} [Group G] [Group X] (h : HasCentralLongest G)
     (q : G →* X) (hq : Function.Surjective q) (hker : q.ker ≤ center G) :
     HasCentralLongest X := by
   obtain ⟨B, N, hBN, n₀, hn₀, hsup, hcen⟩ := h
   refine ⟨B.map q, N.map q, burnsideI2BN_map hBN q hq hker, q n₀, mem_map_of_mem q hn₀, ?_, ?_⟩
-  · rw [map_map, uc22sp207_conj_comp, ← map_map, ← Subgroup.map_sup, hsup,
+  · rw [map_map, bmPSL_conj_comp, ← map_map, ← Subgroup.map_sup, hsup,
       map_top_of_surjective q hq]
   · rintro _ ⟨x, hx, rfl⟩
     exact ⟨n₀ * x * n₀⁻¹ * x⁻¹, hcen x hx, by simp⟩
@@ -40,7 +35,7 @@ theorem HasCentralLongest.comap {G X : Type} [Group G] [Group X] [Finite G]
   have hK : q.ker ≤ B.comap q ⊔ (B.comap q).map (MulAut.conj n).toMonoidHom :=
     (ker_le_comap q B).trans le_sup_left
   rw [← comap_map_eq_self hK, Subgroup.map_sup, map_comap_eq_self_of_surjective hq, map_map,
-    ← uc22sp207_conj_comp, ← map_map, map_comap_eq_self_of_surjective hq, hsup, comap_top]
+    ← bmPSL_conj_comp, ← map_map, map_comap_eq_self_of_surjective hq, hsup, comap_top]
 
 theorem HasCentralLongest.prod {A C : Type} [Group A] [Group C] (hA : HasCentralLongest A)
     (hC : HasCentralLongest C) : HasCentralLongest (A × C) := by

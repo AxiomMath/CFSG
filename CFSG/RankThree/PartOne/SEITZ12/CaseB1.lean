@@ -1,6 +1,8 @@
 module
 
 public import CFSG.RankThree.PartOne.SEITZ12.CaseBBasic
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Shared.Mathlib.Algebra.Group.Basic_3
 
 public section
 
@@ -16,7 +18,7 @@ variable {X₂ S₂ Z₂ : Subgroup G} {t : G} {q : ℕ}
 
 theorem card_Om (h : phi4B_Core X₂ S₂ Z₂ t q) : Nat.card (phi4B_Om Z₂ t) = q ^ 2 := by
   let f : ↥(conjSub Z₂ t) × ↥Z₂ → ↥(phi4B_Om Z₂ t) := fun p =>
-    ⟨p.1.1 * p.2.1, mul_mem (mem_sup_left p.1.2) (mem_sup_right p.2.2)⟩
+    ⟨p.1.1 * p.2.1, mul_mem (Subgroup.mem_sup_left p.1.2) (Subgroup.mem_sup_right p.2.2)⟩
   have hf : Function.Bijective f := by
     constructor
     · rintro ⟨⟨a, ha⟩, ⟨b, hb⟩⟩ ⟨⟨a', ha'⟩, ⟨b', hb'⟩⟩ hab
@@ -61,7 +63,7 @@ theorem card_le_of_conj (h : phi4B_Core X₂ S₂ Z₂ t q) {s : G} (hs : s ∈ 
     intro x hx
     have hxE : x ∈ E := hx
     have hxu : x * (s * t * s⁻¹) = (s * t * s⁻¹) * x := by
-      apply phi4B_comm_of_sq (hE x hxE) (hE _ hu)
+      apply comm_of_sq_eq_one (hE x hxE) (hE _ hu)
       exact hE _ (mul_mem hxE hu)
     set y := s⁻¹ * x * s with hy
     have hyS : y ∈ phi4B_S h := mul_mem (mul_mem (inv_mem hsS) (hES hxE)) hsS

@@ -32,35 +32,13 @@ theorem m11_not_a38Types
       CFSG.Sporadic.Mathieu.card_M11] at hc
   exact not_a38Order_7920 hc
 
-theorem isQuasisimple_of_open' {Q : Type*} [Group Q] (h : CFSG.Open.IsQuasisimple Q) :
-    CFSG.IsQuasisimple Q := by
-  obtain ⟨h1, h2⟩ := h
-  refine ⟨⟨h1⟩, h2, ?_⟩
-  by_contra hc
-  have hc' : ∀ a b : Q ⧸ Subgroup.center Q, a * b = b * a := fun a b => by
-    by_contra hab
-    exact hc ⟨a, b, hab⟩
-  have hZ : commutator Q ≤ Subgroup.center Q := by
-    rw [commutator_def, Subgroup.commutator_le]
-    intro x _ y _
-    rw [← QuotientGroup.eq_one_iff]
-    change QuotientGroup.mk' (Subgroup.center Q) ⁅x, y⁆ = 1
-    rw [map_commutatorElement, commutatorElement_eq_one_iff_mul_comm]
-    exact hc' _ _
-  rw [h1] at hZ
-  have hall : ∀ q : Q ⧸ Subgroup.center Q, q = 1 := fun q => by
-    obtain ⟨x, rfl⟩ := QuotientGroup.mk_surjective q
-    exact (QuotientGroup.eq_one_iff x).mpr (hZ (Subgroup.mem_top x))
-  obtain ⟨a, b, hab⟩ := exists_pair_ne (Q ⧸ Subgroup.center Q)
-  exact hab ((hall a).trans (hall b).symm)
-
 theorem m11_center_eq_bot {G : Type}
     [Group G] [Finite G] {L : Subgroup G} (hL : CFSG.Open.IsQuasisimple ↥L)
     (hM : IsSporadic .M11 (↥L ⧸ CFSG.pCore 2 ↥L)) : Subgroup.center ↥L = ⊥ := by
   obtain ⟨e⟩ := hM
   have hs : IsSimpleGroup ↥CFSG.Blueprint.NativeSporadic.M11 :=
     CFSG.Sporadic.Mathieu.fam_m11_simplicity.2.2
-  exact CFSG.QuasithinUnique.Vol2Native.L239.center_eq_bot_of_exp2 (isQuasisimple_of_open' hL) e hs
+  exact CFSG.QuasithinUnique.Vol2Native.L239.center_eq_bot_of_exp2 (B1Red.isQuasisimple_of_open hL) e hs
     (CFSG.QuasithinUnique.Vol2Native.L239.exists_noncomm_of_simple_card hs
       CFSG.Sporadic.Mathieu.card_M11 (by norm_num) (by norm_num))
     (fun E' _ _ π' h1 h2 h3 h4 =>
@@ -80,7 +58,7 @@ theorem exists_conj_of_m11
   obtain ⟨e⟩ := hY
   have htop : CFSG.ComponentClassification.OuterAutomorphisms.inner
       CFSG.Blueprint.NativeSporadic.M11 = ⊤ :=
-    CFSG.Sporadic.Schreier.inner_eq_top_of_card_le CFSG.Sporadic.Schreier.m11_center_eq_bot'
+    CFSG.Sporadic.Schreier.inner_eq_top_of_card_le ComponentClassification.RankTwoSporadic.M11.m11_center_eq_bot
       CFSG.Sporadic.Schreier.m11_mulAut_card
   have hβ : MulAut.congr e α ∈ CFSG.ComponentClassification.OuterAutomorphisms.inner
       (CFSG.Blueprint.NativeSporadic.Carrier .M11) := by

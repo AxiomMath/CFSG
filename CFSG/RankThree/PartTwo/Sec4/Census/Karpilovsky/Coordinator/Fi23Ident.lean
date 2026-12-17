@@ -97,10 +97,10 @@ theorem t23Hom'_surjective : Function.Surjective t23Hom' := by
 
 theorem t23Hom'_bijective :
     Function.Bijective t23Hom' := by
-  have := CFSG.Sporadic.Presentation.Fi23.finite_card_le.1
+  have := Certificates.certificate9111.1
   refine t23Hom'_surjective.bijective_of_nat_card_le ?_
   rw [card_range_rho432F]
-  exact CFSG.Sporadic.Presentation.Fi23.finite_card_le.2
+  exact Certificates.certificate9111.2
 
 noncomputable def pg10EquivT23 :
     PG10 ≃* TauCeti.SporadicName.Fi23.Group :=

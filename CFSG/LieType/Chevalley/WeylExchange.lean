@@ -15,10 +15,6 @@ theorem simple_inv
     (i : Fin τ.rank) : (simple τ i)⁻¹ = simple τ i :=
   (coxeterSystem τ).inv_simple i
 
-theorem simple_mul_simple_self
-    (i : Fin τ.rank) : simple τ i * simple τ i = 1 :=
-  (coxeterSystem τ).simple_mul_simple_self i
-
 theorem length_simple_mul_cases
     (w : WeylGroup τ) (i : Fin τ.rank) :
     (coxeterSystem τ).length (simple τ i * w) = (coxeterSystem τ).length w + 1 ∨
@@ -160,7 +156,7 @@ theorem exists_exchange
   conv_lhs => rw [hsplit]
   rw [(coxeterSystem τ).wordProd_append, htake, List.eraseIdx_eq_take_drop_succ,
     (coxeterSystem τ).wordProd_append, ← mul_assoc, ← mul_assoc, hcomm, mul_assoc u,
-    simple_mul_simple_self, mul_one]
+    StandardType.GGK0LC.KacPt.lk0xlcrefl_simple_mul_self, mul_one]
 
 theorem weyl_exchange_condition
     (τ : Tag) :

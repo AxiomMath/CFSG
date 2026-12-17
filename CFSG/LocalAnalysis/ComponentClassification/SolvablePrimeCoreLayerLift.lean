@@ -57,3 +57,21 @@ theorem solvable_prime_complement_core_perfect_layer_lift
   rwa [Subgroup.map_eq_bot_iff, QuotientGroup.ker_mk'] at hbot
 
 end CFSG.ComponentClassification.CatalogueBPrimeJoin
+
+end
+
+namespace CFSG.ClassicalInvolution.ModelFacts
+open CFSG.LocalAnalysis.ComponentInitial
+open scoped MatrixGroups commutatorElement
+
+public theorem eq_top_of_isPComponent_of_isQuasisimple {G : Type*} [Group G] (hG : CFSG.IsQuasisimple G)
+    {p : ℕ} {L : Subgroup G} (hL : CFSG.IsPComponent p L) : L = ⊤ := by
+  have := CFSG.ComponentClassification.CatalogueBAlternating.pComponent_nontrivial hL
+  have := CFSG.ComponentClassification.CatalogueBAlternating.pComponent_perfect hL
+  rcases Monster.B.CTIB.subnormal_eq_top_or_le_center hG hL.choose_spec.2.1 with h | h
+  · exact h
+  · exfalso
+    exact Group.IsPerfect.not_isMulCommutative L
+      ⟨⟨fun x y => Subtype.ext (Subgroup.mem_center_iff.1 (h x.2) y).symm⟩⟩
+
+end CFSG.ClassicalInvolution.ModelFacts

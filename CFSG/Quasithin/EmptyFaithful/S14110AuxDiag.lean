@@ -3,6 +3,9 @@ module
 public import CFSG.Quasithin.EmptyFaithful.S14110AuxA4
 public import CFSG.Quasithin.Background.Basic
 public import CFSG.LocalAnalysis.SectionRank.Ccomm.ElementaryAut
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Lattice_2
 
 public section
 
@@ -11,32 +14,6 @@ namespace CFSG.Quasithin.S14110
 open CFSG.Open Subgroup
 
 variable {G : Type*} [Group G]
-
-private theorem exists_mul_of_mem_sup {H K : Subgroup G} (hHK : ∀ h ∈ H, ∀ k ∈ K, h * k = k * h)
-    {a : G} (ha : a ∈ H ⊔ K) : ∃ h ∈ H, ∃ k ∈ K, a = h * k := by
-  have hle : H ≤ normalizer (K : Set G) := fun h hh =>
-    centralizer_le_normalizer (K : Set G)
-      (mem_centralizer_iff.2 fun k hk => (hHK h hh k hk).symm)
-  have h1 : a ∈ ((H ⊔ K : Subgroup G) : Set G) := ha
-  rw [coe_mul_of_left_le_normalizer_right H K hle] at h1
-  obtain ⟨h, hh, k, hk, rfl⟩ := h1
-  exact ⟨h, hh, k, hk, rfl⟩
-
-private theorem normalizer_le_normalizer_of_a4 {X W : Subgroup G} {c : G} (h : A4Data X W c) :
-    normalizer (X : Set G) ≤ normalizer (W : Set G) := by
-  intro g hg
-  rw [mem_normalizer_iff]
-  intro w
-  have key : ∀ {w : G}, w ∈ W → g * w * g⁻¹ ∈ W := by
-    intro w hw
-    refine h.mem_W_of_sq_eq_one ((mem_normalizer_iff.1 hg w).1 (h.le hw)) ?_
-    calc (g * w * g⁻¹) ^ 2 = g * w ^ 2 * g⁻¹ := by rw [pow_two, pow_two]; group
-      _ = 1 := by rw [h.sq_eq_one w hw]; group
-  refine ⟨key, fun hw => ?_⟩
-  have hwX : w ∈ X := (mem_normalizer_iff.1 hg w).2 (h.le hw)
-  refine h.mem_W_of_sq_eq_one hwX ?_
-  calc w ^ 2 = g⁻¹ * (g * w * g⁻¹) ^ 2 * g := by rw [pow_two, pow_two]; group
-    _ = 1 := by rw [h.sq_eq_one _ hw]; group
 
 variable {X Y W₁ W₂ : Subgroup G} {c₁ c₂ : G}
 
@@ -67,7 +44,7 @@ private theorem eq_of_mul_eq_mul (hX : A4Data X W₁ c₁) (hXY : ∀ x ∈ X, �
 private theorem exists_mul_of_mem_sup_of_sq_eq_one (hX : A4Data X W₁ c₁) (hY : A4Data Y W₂ c₂)
     (hXY : ∀ x ∈ X, ∀ y ∈ Y, x * y = y * x) {a : G} (ha : a ∈ X ⊔ Y) (ha2 : a ^ 2 = 1) :
     ∃ u ∈ W₁, ∃ v ∈ W₂, a = u * v := by
-  obtain ⟨x, hx, y, hy, rfl⟩ := exists_mul_of_mem_sup hXY ha
+  obtain ⟨x, hx, y, hy, rfl⟩ := HardMathSupport.Solomon.Coordinator.i224_mem_sup_of_comm hXY ha
   have hcomm : Commute x y := hXY x hx y hy
   rw [hcomm.mul_pow] at ha2
   have h1 : x ^ 2 ∈ X ⊓ Y := by
@@ -85,8 +62,8 @@ private theorem isElemAbelian_sup (hX : A4Data X W₁ c₁) (hY : A4Data Y W₂ 
     hXY u (hX.le hu) v (hY.le hv)
   have key : ∀ {a b : G}, a ∈ W₁ ⊔ W₂ → b ∈ W₁ ⊔ W₂ → a * b = b * a := by
     intro a b ha hb
-    obtain ⟨u, hu, v, hv, rfl⟩ := exists_mul_of_mem_sup hc ha
-    obtain ⟨u', hu', v', hv', rfl⟩ := exists_mul_of_mem_sup hc hb
+    obtain ⟨u, hu, v, hv, rfl⟩ := HardMathSupport.Solomon.Coordinator.i224_mem_sup_of_comm hc ha
+    obtain ⟨u', hu', v', hv', rfl⟩ := HardMathSupport.Solomon.Coordinator.i224_mem_sup_of_comm hc hb
     have huu' : u * u' = u' * u := hX.comm u hu u' hu'
     have hvv' : v * v' = v' * v := hY.comm v hv v' hv'
     have hvu' : v * u' = u' * v := (hc u' hu' v hv).symm
@@ -100,7 +77,7 @@ private theorem isElemAbelian_sup (hX : A4Data X W₁ c₁) (hY : A4Data Y W₂ 
       _ = u' * v' * (u * v) := by group
   refine ⟨⟨⟨fun a b => Subtype.ext (key a.2 b.2)⟩⟩, ?_⟩
   intro x hx
-  obtain ⟨u, hu, v, hv, rfl⟩ := exists_mul_of_mem_sup hc hx
+  obtain ⟨u, hu, v, hv, rfl⟩ := HardMathSupport.Solomon.Coordinator.i224_mem_sup_of_comm hc hx
   rw [Commute.mul_pow (hc u hu v hv), hX.sq_eq_one u hu, hY.sq_eq_one v hv, one_mul]
 
 private theorem sixteen_le_card_sup [Finite G] (hX : A4Data X W₁ c₁) (hY : A4Data Y W₂ c₂)
@@ -121,7 +98,7 @@ private theorem card_le_two_mul_card_inf_centralizer [Finite G] {W A : Subgroup 
     (hA : IsElemAbelian 2 A) (hAN : A ≤ normalizer (W : Set G)) :
     Nat.card A ≤ 2 * Nat.card ↥(A ⊓ centralizer (W : Set G)) := by
   have hWfin : Finite W := Nat.finite_of_card_ne_zero (by rw [hW4]; norm_num)
-  obtain ⟨e⟩ := CFSG.SectionRank.Ccomm.nonempty_mulEquiv_of_elementary (p := 2) (W := W)
+  obtain ⟨e⟩ := nonempty_mulEquiv_of_elementary (p := 2) (W := W)
     (fun a b => Subtype.ext (hWc a a.2 b b.2)) (fun a => Subtype.ext (hWsq a a.2)) (n := 2)
     (by rw [hW4]; norm_num)
   have h6 : Nat.card (MulAut W) = 6 := by
@@ -187,8 +164,8 @@ private theorem card_sup_inf_centralizer_le_four [Finite G] (hX : A4Data X W₁ 
     (haX : a ∈ normalizer (X : Set G)) (haY : a ∈ normalizer (Y : Set G))
     (ha₁ : a ∉ centralizer (W₁ : Set G)) (ha₂ : a ∉ centralizer (W₂ : Set G)) :
     Nat.card ↥((W₁ ⊔ W₂) ⊓ centralizer ({a} : Set G)) ≤ 4 := by
-  have haW₁ := normalizer_le_normalizer_of_a4 hX haX
-  have haW₂ := normalizer_le_normalizer_of_a4 hY haY
+  have haW₁ := A4Data.normalizer_le_normalizer_W hX haX
+  have haW₂ := A4Data.normalizer_le_normalizer_W hY haY
   have hc : ∀ u ∈ W₁, ∀ v ∈ W₂, u * v = v * u := fun u hu v hv =>
     hXY u (hX.le hu) v (hY.le hv)
   let f : ↥(W₁ ⊓ centralizer ({a} : Set G)) × ↥(W₂ ⊓ centralizer ({a} : Set G)) →
@@ -196,7 +173,7 @@ private theorem card_sup_inf_centralizer_le_four [Finite G] (hX : A4Data X W₁ 
     ⟨(p.1 : G) * p.2, mul_mem_sup p.1.2.1 p.2.2.1, mul_mem p.1.2.2 p.2.2.2⟩
   have hsurj : Function.Surjective f := by
     rintro ⟨k, hk, hka⟩
-    obtain ⟨u, hu, v, hv, rfl⟩ := exists_mul_of_mem_sup hc hk
+    obtain ⟨u, hu, v, hv, rfl⟩ := HardMathSupport.Solomon.Coordinator.i224_mem_sup_of_comm hc hk
     have hka' : (u * v) * a = a * (u * v) := mem_centralizer_singleton_iff.1 hka
     have hu' : a * u * a⁻¹ ∈ W₁ := (mem_normalizer_iff.1 haW₁ u).1 hu
     have hv' : a * v * a⁻¹ ∈ W₂ := (mem_normalizer_iff.1 haW₂ v).1 hv
@@ -242,7 +219,7 @@ theorem false_of_diagonal {G : Type*} [Group G] [Finite G] {X Y W₁ W₂ R : Su
       have hAX : A ≤ normalizer (X : Set G) := hAJ.trans hJX
       have hAY : A ≤ normalizer (Y : Set G) := hAJ.trans hJY
       have hAW₁ : A ≤ normalizer (W₁ : Set G) := fun b hb =>
-        normalizer_le_normalizer_of_a4 hX (hAX hb)
+        A4Data.normalizer_le_normalizer_W hX (hAX hb)
       have h1 := card_le_two_mul_card_inf_centralizer hX.card_W hX.sq_eq_one hX.comm hA.2.1 hAW₁
       have h2 : Nat.card ↥(A ⊓ centralizer (W₁ : Set G)) ≤ 4 := by
         refine le_trans (card_le_of_le ?_)
@@ -263,7 +240,7 @@ theorem false_of_diagonal {G : Type*} [Group G] [Finite G] {X Y W₁ W₂ R : Su
     have hle : ⁅X, thompsonJ R⁆ ≤ W₁ := by
       rw [commutator_le]
       intro x hx j hj
-      obtain ⟨u, hu, v, hv, rfl⟩ := exists_mul_of_mem_sup hc (hJW hj)
+      obtain ⟨u, hu, v, hv, rfl⟩ := HardMathSupport.Solomon.Coordinator.i224_mem_sup_of_comm hc (hJW hj)
       show x * (u * v) * x⁻¹ * (u * v)⁻¹ ∈ W₁
       have hxv' : x * v * x⁻¹ = v := by rw [hXY x hx v (hY.le hv)]; group
       have hxu : x * u * x⁻¹ ∈ W₁ := (mem_normalizer_iff.1 (hX.le_normalizer hx) u).1 hu

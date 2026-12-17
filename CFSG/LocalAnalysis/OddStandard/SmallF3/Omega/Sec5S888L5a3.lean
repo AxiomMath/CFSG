@@ -14,15 +14,6 @@ namespace CFSG.OddStandard.SmallF3.Omega
 variable {G : Type} [Group G] [Finite G] {t : G} {L S : Subgroup G} {z r : G}
   {B A K₁ K₂ : Subgroup G} {h : G}
 
-omit [Finite G] in
-private theorem s888l5a3_oddCoreIn_le (X : Subgroup G) : oddCoreIn X ≤ X := by
-  unfold oddCoreIn CFSG.inSubgroup
-  exact Subgroup.map_subtype_le _
-
-private theorem s888l5a3_sup_le_L (c : Sec5HCtx G t L S z r B A K₁ K₂ h) :
-    K₁ ⊔ K₂ ≤ L :=
-  sup_le (fun _ hx => (c.pocket₁.2.1 hx).1) (fun _ hx => (c.pocket₂.2.1 hx).1)
-
 theorem centralizerMod_inf_centralizer_le_C6 (h514 : Asc82Lemma514) (h516a : Asc82Lemma516a)
     (h52a : Asc82Lemma52a) (hF3 : Asc82FactOm6CentD) (c : Sec5HCtx G t L S z r B A K₁ K₂ h) :
     centralizerMod z (normalizer (Qsub K₁ K₂ h : Set G)) (Qsub K₁ K₂ h) ⊓
@@ -60,7 +51,7 @@ theorem centralizerMod_inf_centralizer_le_C6 (h514 : Asc82Lemma514) (h516a : Asc
   have hoG : (o : G) ∈ oddCoreIn (centralizer ({t} : Set G)) :=
     Subgroup.mem_subgroupOf.mp ho
   have hqoG : (q : G) * (o : G) = x := congrArg Subtype.val hqo
-  have hoCt : (o : G) ∈ centralizer ({t} : Set G) := s888l5a3_oddCoreIn_le _ hoG
+  have hoCt : (o : G) ∈ centralizer ({t} : Set G) := oddCoreIn_le_X _ hoG
   have hqCt : (q : G) ∈ centralizer ({t} : Set G) := by
     have hq_eq : (q : G) = x * (o : G)⁻¹ := by rw [← hqoG]; group
     rw [hq_eq]
@@ -73,7 +64,7 @@ theorem centralizerMod_inf_centralizer_le_C6 (h514 : Asc82Lemma514) (h516a : Asc
     have hoNormL : (o : G) ∈ normalizer (L : Set G) :=
       Subgroup.centralizer_le_normalizer (L : Set G) hoCentL
     have hoCentK : (o : G) ∈ centralizer ((K₁ ⊔ K₂ : Subgroup G) : Set G) :=
-      Subgroup.centralizer_le (by intro y hy; exact s888l5a3_sup_le_L c hy) hoCentL
+      Subgroup.centralizer_le (by intro y hy; exact l16a_sup_le_L c hy) hoCentL
     rw [Sec5C6]
     exact Subgroup.mem_sup_right ⟨hoNormL, hoCentK⟩
   rw [← hqoG]

@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.ComponentClassification.HSFLitKD8abAN
 public import CFSG.LocalAnalysis.ComponentClassification.HSFLitKD8abAS4
 public import CFSG.LocalAnalysis.ComponentClassification.HSFLitKD8abAM5
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.GroupTheory.GroupAction.Basic
 
 public noncomputable section
 
@@ -29,13 +31,6 @@ theorem fixMod_mul {ζ y g₁ g₂ : X} (hζ : ζ * ζ = 1) (hζ₁ : g₁ * ζ 
     rcases h₁ with h' | h' <;> rw [h']
     · exact Or.inr rfl
     · left; rw [← mul_assoc, hζ, one_mul]
-
-theorem conj_of_comm {g y : X} (h : g * y = y * g) : g * y * g⁻¹ = y := by
-  rw [h, mul_inv_cancel_right]
-
-theorem comm_of_conj' {g y : X} (h : g * y * g⁻¹ = y) : g * y = y * g := by
-  calc g * y = g * y * g⁻¹ * g := by group
-    _ = y * g := by rw [h]
 
 end Generic
 
@@ -87,7 +82,7 @@ theorem T₂_cases {g : X} (hg : g ∈ T.T₂) : ∃ a : MA, ∃ i j : Bool,
     exact ⟨a, i, true, by simp only [↓reduceIte, ← hr, inv_mul_cancel_right]⟩
 
 theorem Tp_cases {g : X} (hg : g ∈ T.Tp) : ∃ a : MA, g = H.ι a ∨ g = H.ι a * T.d := by
-  rcases Sec7.mem_or_of_mem_sup_zpowers T.d_mem_normalizer_Ct
+  rcases mem_or_of_mem_sup_zpowers T.d_mem_normalizer_Ct
     (by rw [pow_two]; exact T.d_sq_mem_Ct) hg with ⟨a, -, ha⟩ | ⟨a, -, ha⟩
   · exact ⟨a, Or.inl ha.symm⟩
   · exact ⟨a, Or.inr (by rw [ha, inv_mul_cancel_right])⟩

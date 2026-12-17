@@ -13,28 +13,6 @@ namespace G11
 
 variable {V : Type} [AddCommGroup V] [Module (ZMod 2) V]
 
-theorem isPerfect_normalClosure {Γ L : Subgroup (GLV V)} (hL : Group.IsPerfect ↥L) :
-    Group.IsPerfect ↥(normalClosure Γ L) := by
-  rw [Subgroup.isPerfect_iff]
-  refine le_antisymm (Subgroup.commutator_le.2 fun g₁ h₁ g₂ h₂ => ?_) ?_
-  · rw [commutatorElement_def]
-    exact (normalClosure Γ L).mul_mem ((normalClosure Γ L).mul_mem
-      ((normalClosure Γ L).mul_mem h₁ h₂) ((normalClosure Γ L).inv_mem h₁))
-      ((normalClosure Γ L).inv_mem h₂)
-  · unfold normalClosure
-    rw [Subgroup.closure_le]
-    rintro _ ⟨γ, hγ, l, hl, rfl⟩
-    have hLL : ⁅L, L⁆ = L := Subgroup.commutator_eq_self (H := L)
-    have hl' : l ∈ ⁅L, L⁆ := by rw [hLL]; exact hl
-    have h1 : γ * l * γ⁻¹ ∈ (⁅L, L⁆).map (MulAut.conj γ).toMonoidHom :=
-      ⟨l, hl', by simp [MulAut.conj_apply]⟩
-    rw [Subgroup.map_commutator] at h1
-    have hconj : L.map (MulAut.conj γ).toMonoidHom ≤
-        Subgroup.closure {x | ∃ γ ∈ Γ, ∃ l ∈ L, x = γ * l * γ⁻¹} := by
-      rintro _ ⟨l', hl'', rfl⟩
-      exact Subgroup.subset_closure ⟨γ, hγ, l', hl'', by simp [MulAut.conj_apply]⟩
-    exact Subgroup.commutator_mono hconj hconj h1
-
 
 namespace G108Hyp
 

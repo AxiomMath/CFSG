@@ -41,6 +41,8 @@ public import Mathlib.Tactic.NormNum.Prime
 public import Mathlib.Tactic.NormNum.RealSqrt
 public import Mathlib.Tactic.ReduceModChar
 public import Mathlib.Topology.Sheaves.Init
+import Mathlib.Algebra.Group.Pointwise.Set.Card
+import Mathlib.NumberTheory.Padics.PadicVal.Basic
 
 public section
 
@@ -52,7 +54,7 @@ open scoped Pointwise
 @[expose] def JordanPrimeCycle : Prop :=
   ∀ (α : Type) [Fintype α] [DecidableEq α] (K : Subgroup (Perm α)) (p : ℕ), p.Prime →
     p + 3 ≤ Fintype.card α → MulAction.IsPreprimitive K α →
-    (∃ σ ∈ K, σ.IsCycle ∧ σ.support.card = p) → alternatingGroup α ≤ K
+    (∃ σ ∈ K, σ.IsCycle ∧ σ.supportFinset.card = p) → alternatingGroup α ≤ K
 
 theorem three_dvd_card_alternatingGroup {α : Type*} [Fintype α] [DecidableEq α]
     (h : 3 ≤ Fintype.card α) : 3 ∣ Nat.card (alternatingGroup α) := by
@@ -70,7 +72,7 @@ theorem three_dvd_card_alternatingGroup {α : Type*} [Fintype α] [DecidableEq �
 theorem jordan_action (hJ : JordanPrimeCycle) {G X : Type} [Group G] [Finite G] [Fintype X]
     [DecidableEq X] [MulAction G X] [MulAction.IsPreprimitive G X] {p : ℕ} (hp : p.Prime)
     (hX : p + 3 ≤ Fintype.card X) (g : G) (hg : (MulAction.toPermHom G X g).IsCycle)
-    (hs : (MulAction.toPermHom G X g).support.card = p) : 3 ∣ Nat.card G := by
+    (hs : (MulAction.toPermHom G X g).supportFinset.card = p) : 3 ∣ Nat.card G := by
   set K : Subgroup (Perm X) := (MulAction.toPermHom G X).range with hK
   let φ : G →* K := (MulAction.toPermHom G X).rangeRestrict
   have hφ : Function.Surjective φ := MonoidHom.rangeRestrict_surjective _
@@ -86,8 +88,8 @@ theorem jordan_action (hJ : JordanPrimeCycle) {G X : Type} [Group G] [Finite G] 
 
 theorem isPreprimitive_orbit_of_cycle {α : Type} [Fintype α] [DecidableEq α]
     (H : Subgroup (Perm α)) (a : α) {p : ℕ} (hp : p.Prime) (σ : Perm α) (hσH : σ ∈ H)
-    (hσc : σ.IsCycle) (hσs : σ.support.card = p)
-    (hsupp : ∀ x ∈ σ.support, x ∈ MulAction.orbit H a)
+    (hσc : σ.IsCycle) (hσs : σ.supportFinset.card = p)
+    (hsupp : ∀ x ∈ σ.supportFinset, x ∈ MulAction.orbit H a)
     (h2p : Nat.card (MulAction.orbit H a) < 2 * p) :
     MulAction.IsPreprimitive H (MulAction.orbit H a) where
   isTrivialBlock_of_isBlock := by
@@ -96,7 +98,7 @@ theorem isPreprimitive_orbit_of_cycle {α : Type} [Fintype α] [DecidableEq α]
     by_contra hnt
     simp only [MulAction.IsTrivialBlock, not_or] at hnt
     obtain ⟨hns, hnu⟩ := hnt
-    obtain ⟨x₀, hx₀⟩ : σ.support.Nonempty := by
+    obtain ⟨x₀, hx₀⟩ : σ.supportFinset.Nonempty := by
       rw [← Finset.card_pos, hσs]; exact hp.pos
     let y₀ : MulAction.orbit H a := ⟨x₀, hsupp x₀ hx₀⟩
     set g : H := ⟨σ, hσH⟩ with hg
@@ -126,7 +128,7 @@ theorem isPreprimitive_orbit_of_cycle {α : Type} [Fintype α] [DecidableEq α]
       have hdisj : Disjoint (s • B') B' := by
         rw [Set.disjoint_iff_inter_eq_empty]
         by_contra h
-        exact hne (MulAction.isBlock_iff_smul_eq_of_nonempty.mp hB'b (Set.nonempty_iff_ne_empty.mpr h))
+        exact hne (MulAction.isBlock_iff_smul_eq_of_nonempty.mp hB'b (Set.ne_empty_iff_nonempty.mp h))
       have h1 := Set.ncard_union_eq hdisj (Set.toFinite _) (Set.toFinite _)
       rw [Set.ncard_smul_set] at h1
       have h2 : (s • B' ∪ B').ncard ≤ Nat.card (MulAction.orbit H a) := by
@@ -206,10 +208,10 @@ theorem isPreprimitive_orbit_of_cycle {α : Type} [Fintype α] [DecidableEq α]
       intro i
       have hs : g ∈ MulAction.stabilizer H B' := MulAction.mem_stabilizer_iff.mpr hgB
       exact MulAction.mem_stabilizer_iff.mp (Subgroup.zpow_mem _ hs i)
-    have hmem : ∀ y ∈ σ.support, ∃ h : y ∈ MulAction.orbit H a, (⟨y, h⟩ : MulAction.orbit H a) ∈ B' := by
+    have hmem : ∀ y ∈ σ.supportFinset, ∃ h : y ∈ MulAction.orbit H a, (⟨y, h⟩ : MulAction.orbit H a) ∈ B' := by
       intro y hy
-      have hsc : σ.SameCycle x₀ y := hσc.sameCycle (Equiv.Perm.mem_support.mp hx₀)
-        (Equiv.Perm.mem_support.mp hy)
+      have hsc : σ.SameCycle x₀ y := hσc.sameCycle (Equiv.Perm.mem_supportFinset_iff.mp hx₀)
+        (Equiv.Perm.mem_supportFinset_iff.mp hy)
       obtain ⟨i, hi⟩ := hsc
       have hyo : y ∈ MulAction.orbit H a := hsupp y hy
       refine ⟨hyo, ?_⟩
@@ -220,12 +222,12 @@ theorem isPreprimitive_orbit_of_cycle {α : Type} [Fintype α] [DecidableEq α]
       rw [← this, ← hzp i]
       exact ⟨y₀, hy₀, rfl⟩
     let F : α → MulAction.orbit H a := fun y => if h : y ∈ MulAction.orbit H a then ⟨y, h⟩ else y₀
-    have hF : ∀ y ∈ (σ.support : Set α), F y ∈ B' := by
+    have hF : ∀ y ∈ (σ.supportFinset : Set α), F y ∈ B' := by
       intro y hy
       obtain ⟨h, hh⟩ := hmem y hy
       simp only [F, h, dite_true]
       exact hh
-    have hFinj : Set.InjOn F (σ.support : Set α) := by
+    have hFinj : Set.InjOn F (σ.supportFinset : Set α) := by
       intro y hy z hz hyz
       obtain ⟨h1, -⟩ := hmem y hy
       obtain ⟨h2, -⟩ := hmem z hz
@@ -237,10 +239,10 @@ theorem isPreprimitive_orbit_of_cycle {α : Type} [Fintype α] [DecidableEq α]
 
 
 theorem supp_subset_orbit {α : Type} [Fintype α] [DecidableEq α] (H : Subgroup (Perm α))
-    {ρ : Perm α} (hρH : ρ ∈ H) (hρc : ρ.IsCycle) {a : α} (ha : a ∈ ρ.support) :
-    ∀ x ∈ ρ.support, x ∈ MulAction.orbit H a := by
+    {ρ : Perm α} (hρH : ρ ∈ H) (hρc : ρ.IsCycle) {a : α} (ha : a ∈ ρ.supportFinset) :
+    ∀ x ∈ ρ.supportFinset, x ∈ MulAction.orbit H a := by
   intro x hx
-  obtain ⟨i, hi⟩ := hρc.sameCycle (Equiv.Perm.mem_support.mp ha) (Equiv.Perm.mem_support.mp hx)
+  obtain ⟨i, hi⟩ := hρc.sameCycle (Equiv.Perm.mem_supportFinset_iff.mp ha) (Equiv.Perm.mem_supportFinset_iff.mp hx)
   rw [MulAction.mem_orbit_iff]
   refine ⟨(⟨ρ, hρH⟩ : H) ^ i, ?_⟩
   show (((⟨ρ, hρH⟩ : H) ^ i : H) : Perm α) a = x
@@ -248,24 +250,24 @@ theorem supp_subset_orbit {α : Type} [Fintype α] [DecidableEq α] (H : Subgrou
 
 theorem core_false (hJ : JordanPrimeCycle) {α : Type} [Fintype α] [DecidableEq α]
     (H : Subgroup (Perm α)) (h3 : ¬ 3 ∣ Nat.card H) {p q : ℕ} (hp : p.Prime) (hq : q.Prime)
-    (σ τ : Perm α) (hσH : σ ∈ H) (hτH : τ ∈ H) (hσ : σ.IsCycle ∧ σ.support.card = p)
-    (hτ : τ.IsCycle ∧ τ.support.card = q)
+    (σ τ : Perm α) (hσH : σ ∈ H) (hτH : τ ∈ H) (hσ : σ.IsCycle ∧ σ.supportFinset.card = p)
+    (hτ : τ.IsCycle ∧ τ.supportFinset.card = q)
     (hpq : Fintype.card α < p + q) (hqp : q + 3 ≤ p) : False := by
   classical
-  obtain ⟨a, ha⟩ : σ.support.Nonempty := by
+  obtain ⟨a, ha⟩ : σ.supportFinset.Nonempty := by
     rw [← Finset.card_pos, hσ.2]; exact hp.pos
-  obtain ⟨b, hb⟩ : τ.support.Nonempty := by
+  obtain ⟨b, hb⟩ : τ.supportFinset.Nonempty := by
     rw [← Finset.card_pos, hτ.2]; exact hq.pos
   set O : Set α := MulAction.orbit H a with hO
-  have hσO : ∀ x ∈ σ.support, x ∈ O := supp_subset_orbit H hσH hσ.1 ha
+  have hσO : ∀ x ∈ σ.supportFinset, x ∈ O := supp_subset_orbit H hσH hσ.1 ha
   have hcardO_ge : p ≤ O.ncard := by
-    have := Set.ncard_le_ncard (show (σ.support : Set α) ⊆ O from fun x hx => hσO x hx)
+    have := Set.ncard_le_ncard (show (σ.supportFinset : Set α) ⊆ O from fun x hx => hσO x hx)
       (Set.toFinite _)
     rwa [Set.ncard_coe_finset, hσ.2] at this
   have hcardO_le : O.ncard ≤ Fintype.card α := by
     rw [← Nat.card_eq_fintype_card, ← Set.ncard_univ]
     exact Set.ncard_le_ncard (Set.subset_univ _)
-  have hτO : ∀ x ∈ τ.support, x ∈ O := by
+  have hτO : ∀ x ∈ τ.supportFinset, x ∈ O := by
     by_cases hbO : b ∈ O
     · have heq : MulAction.orbit H b = O := (MulAction.orbit_eq_iff.mpr hbO)
       intro x hx
@@ -280,7 +282,7 @@ theorem core_false (hJ : JordanPrimeCycle) {α : Type} [Fintype α] [DecidableEq
         have e2 : MulAction.orbit H x = MulAction.orbit H b := MulAction.orbit_eq_iff.mpr hxO'
         exact MulAction.orbit_eq_iff.mp (e2.symm.trans e1)
       have hq' : q ≤ O'.ncard := by
-        have := Set.ncard_le_ncard (show (τ.support : Set α) ⊆ O' from fun x hx =>
+        have := Set.ncard_le_ncard (show (τ.supportFinset : Set α) ⊆ O' from fun x hx =>
           supp_subset_orbit H hτH hτ.1 hb x hx) (Set.toFinite _)
         rwa [Set.ncard_coe_finset, hτ.2] at this
       have h1 := Set.ncard_union_eq hdisj (Set.toFinite _) (Set.toFinite _)
@@ -307,24 +309,24 @@ theorem core_false (hJ : JordanPrimeCycle) {α : Type} [Fintype α] [DecidableEq
     · intro h
       have := congrArg Subtype.val h
       have h' : (τ b) = b := by rw [hg1] at this; exact this
-      exact (Equiv.Perm.mem_support.mp hb) h'
+      exact (Equiv.Perm.mem_supportFinset_iff.mp hb) h'
     · intro y hy
       have hy' : τ (y : α) ≠ (y : α) := by
         intro h
         apply hy
         apply Subtype.ext
         rw [hg1]; exact h
-      obtain ⟨i, hi⟩ := hτ.1.sameCycle (Equiv.Perm.mem_support.mp hb) hy'
+      obtain ⟨i, hi⟩ := hτ.1.sameCycle (Equiv.Perm.mem_supportFinset_iff.mp hb) hy'
       refine ⟨i, ?_⟩
       apply Subtype.ext
       have := hcoe i ⟨b, hbO⟩
       rw [← map_zpow]
       simpa [MulAction.toPermHom_apply] using this.trans hi
-  have hcards : (MulAction.toPermHom H ↥O g).support.card = q := by
+  have hcards : (MulAction.toPermHom H ↥O g).supportFinset.card = q := by
     rw [← hτ.2]
     apply Finset.card_bij (fun (x : ↥O) _ => (x : α))
     · intro x hx
-      rw [Equiv.Perm.mem_support] at hx ⊢
+      rw [Equiv.Perm.mem_supportFinset_iff] at hx ⊢
       intro h
       apply hx
       apply Subtype.ext
@@ -333,7 +335,7 @@ theorem core_false (hJ : JordanPrimeCycle) {α : Type} [Fintype α] [DecidableEq
       exact Subtype.ext h
     · intro z hz
       refine ⟨⟨z, hτO z hz⟩, ?_, rfl⟩
-      rw [Equiv.Perm.mem_support] at hz ⊢
+      rw [Equiv.Perm.mem_supportFinset_iff] at hz ⊢
       intro h
       apply hz
       have := congrArg Subtype.val h
@@ -342,13 +344,13 @@ theorem core_false (hJ : JordanPrimeCycle) {α : Type} [Fintype α] [DecidableEq
 
 
 theorem isCycle_of_orderOf_prime {N p : ℕ} (hp : p.Prime) (σ : Perm (Fin N)) (hσ : orderOf σ = p)
-    (hN : N < 2 * p) : σ.IsCycle ∧ σ.support.card = p := by
+    (hN : N < 2 * p) : σ.IsCycle ∧ σ.supportFinset.card = p := by
   have hp' : (orderOf σ).Prime := hσ ▸ hp
   obtain ⟨n, hn⟩ := cycleType_prime_order hp'
   have hsum := sum_cycleType σ
   rw [hn, hσ, Multiset.sum_replicate, smul_eq_mul] at hsum
-  have hle : σ.support.card ≤ N := by
-    have := Finset.card_le_univ σ.support
+  have hle : σ.supportFinset.card ≤ N := by
+    have := Finset.card_le_univ σ.supportFinset
     simpa using this
   have hn0 : n = 0 := by
     by_contra h
@@ -360,7 +362,7 @@ theorem isCycle_of_orderOf_prime {N p : ℕ} (hp : p.Prime) (σ : Perm (Fin N)) 
   simp
 
 theorem exists_cycle_perm (N q : ℕ) (hq : q.Prime) (hqN : q ≤ N) :
-    ∃ c : Perm (Fin N), c.IsCycle ∧ c.support.card = q := by
+    ∃ c : Perm (Fin N), c.IsCycle ∧ c.supportFinset.card = q := by
   classical
   obtain ⟨n, rfl⟩ : ∃ n, q = n + 2 := ⟨q - 2, by have := hq.two_le; omega⟩
   let e : Fin (n + 2) ↪ Fin N := Fin.castLEEmb hqN
@@ -375,7 +377,7 @@ theorem exists_cycle_perm (N q : ℕ) (hq : q.Prime) (hqN : q ≤ N) :
 
 theorem exists_cycle_mem_of_dvd {N q : ℕ} (hq : q.Prime) (hqN : q ≤ N)
     (H : Subgroup (Perm (Fin N))) (hdvd : q ^ (N.factorial).factorization q ∣ Nat.card H) :
-    ∃ τ ∈ H, τ.IsCycle ∧ τ.support.card = q := by
+    ∃ τ ∈ H, τ.IsCycle ∧ τ.supportFinset.card = q := by
   classical
   have : Fact q.Prime := ⟨hq⟩
   obtain ⟨c, hc, hcs⟩ := exists_cycle_perm N q hq hqN
@@ -410,12 +412,12 @@ theorem exists_cycle_mem_of_dvd {N q : ℕ} (hq : q.Prime) (hqN : q ≤ N)
   refine ⟨x.1, x.2, ?_⟩
   have : x.1 = g * c * g⁻¹ := hx
   rw [this]
-  exact ⟨hc.conj, by rw [card_support_conj, hcs]⟩
+  exact ⟨hc.conj, by rw [card_supportFinset_conj, hcs]⟩
 
 
 theorem exists_cycle_of_dvd_prime {N p : ℕ} (hp : p.Prime) (hN : N < 2 * p)
     (H : Subgroup (Perm (Fin N))) (hdvd : p ∣ Nat.card H) :
-    ∃ σ ∈ H, σ.IsCycle ∧ σ.support.card = p := by
+    ∃ σ ∈ H, σ.IsCycle ∧ σ.supportFinset.card = p := by
   have : Fact p.Prime := ⟨hp⟩
   obtain ⟨x, hx⟩ := exists_prime_orderOf_dvd_card' p hdvd
   refine ⟨x.1, x.2, isCycle_of_orderOf_prime hp x.1 ?_ hN⟩

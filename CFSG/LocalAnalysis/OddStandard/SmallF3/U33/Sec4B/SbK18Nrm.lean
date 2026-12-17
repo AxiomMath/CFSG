@@ -46,36 +46,13 @@ theorem isSylowIn_inf_centralizer_of_normalizer {P A : Subgroup G}
   rw [hEq]
   exact hTsylow
 
-omit [Finite G] in
-theorem cj_cent_singleton {t u h : G} (hh : h * t * h⁻¹ = u) :
-    cj h (centralizer ({t} : Set G)) = centralizer ({u} : Set G) := by
-  ext x
-  rw [mem_cj, Subgroup.mem_centralizer_singleton_iff, Subgroup.mem_centralizer_singleton_iff]
-  constructor
-  · intro hx
-    have hcon := congrArg (fun z => h * z * h⁻¹) hx
-    have e1 : h * ((h⁻¹ * x * h) * t) * h⁻¹ = x * u := by
-      rw [← hh]; group
-    have e2 : h * (t * (h⁻¹ * x * h)) * h⁻¹ = u * x := by
-      rw [← hh]; group
-    rw [e1, e2] at hcon
-    exact hcon
-  · intro hx
-    have hcon := congrArg (fun z => h⁻¹ * z * h) hx
-    have e1 : h⁻¹ * (x * u) * h = (h⁻¹ * x * h) * t := by
-      rw [← hh]; group
-    have e2 : h⁻¹ * (u * x) * h = t * (h⁻¹ * x * h) := by
-      rw [← hh]; group
-    rw [e1, e2] at hcon
-    exact hcon
-
 theorem card_le_of_le_centralizer_conj {S P : Subgroup G} {t u h : G}
     (hS : IsSylowIn 2 S (centralizer ({t} : Set G))) (hScard : Nat.card S = 2 ^ 7)
     (hh : h * t * h⁻¹ = u) (hP2 : IsPGroup 2 P) (hP : P ≤ centralizer ({u} : Set G)) :
     Nat.card P ≤ 2 ^ 7 := by
   have hh' : h⁻¹ * u * (h⁻¹)⁻¹ = t := by rw [inv_inv, ← hh]; group
   have hcent : cj h⁻¹ (centralizer ({u} : Set G)) = centralizer ({t} : Set G) :=
-    cj_cent_singleton (t := u) (u := t) (h := h⁻¹) hh'
+    cj_centralizer_singleton_eq (t := u) (u := t) (h := h⁻¹) hh'
   have hle : cj h⁻¹ P ≤ centralizer ({t} : Set G) := by
     rw [← hcent]
     exact cj_mono hP
@@ -88,26 +65,5 @@ theorem card_le_of_le_centralizer_conj {S P : Subgroup G} {t u h : G}
     _ = Nat.card (cj c S) := by rw [hcj]
     _ = Nat.card S := card_cj c S
     _ = 2 ^ 7 := hScard
-
-theorem mem_normalizer_of_conj_le {A : Subgroup G} {g : G} (h : ∀ a ∈ A, g * a * g⁻¹ ∈ A) :
-    g ∈ normalizer (A : Set G) := by
-  have hle : cj g A ≤ A := by
-    intro x hx
-    rw [mem_cj] at hx
-    have hx' := h (g⁻¹ * x * g) hx
-    convert hx' using 1
-    group
-  have heq : cj g A = A :=
-    Subgroup.eq_of_le_of_card_ge hle (le_of_eq (card_cj g A).symm)
-  rw [Subgroup.mem_normalizer_iff'']
-  intro x
-  constructor
-  · intro hx
-    have hx' : x ∈ cj g A := by rw [heq]; exact hx
-    rwa [mem_cj] at hx'
-  · intro hx
-    have hx' := h (g⁻¹ * x * g) hx
-    convert hx' using 1
-    group
 
 end CFSG.OddStandard.SmallF3.HarrisU33.S4B

@@ -7,6 +7,8 @@ public import CFSG.ClassicalInvolution.SubnormalClosure
 import CFSG.Adapters.GeneralizedFitting
 import CFSG.Assembly.LowTwoRank
 import CFSG.Milestones.LR_rank_two_isomorphism_types
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.Shared.LocalAnalysis.ComponentClassification.GeneralizedFitting
 
 public section
 
@@ -24,22 +26,6 @@ open CFSG.Open CFSG.Assembly.LowTwoRank CFSG.Blueprint
     NativeSporadic.IsSporadic F .J3 ∨ NativeSporadic.IsSporadic F .McL ∨
     NativeSporadic.IsSporadic F .Ly
 
-theorem centralizer_genFittingFStar_eq_bot {G : Type} [Group G] [Finite G]
-    [IsSimpleGroup (genFittingFStar G)] (hnab : ∃ a b : genFittingFStar G, a * b ≠ b * a) :
-    Subgroup.centralizer (genFittingFStar G : Set G) = ⊥ := by
-  refine le_antisymm (fun x hx => ?_) bot_le
-  have hxF : x ∈ genFittingFStar G := CFSG.Adapters.generalized_fitting_self_centralizing G hx
-  have hcen : (⟨x, hxF⟩ : genFittingFStar G) ∈ Subgroup.center (genFittingFStar G) := by
-    rw [Subgroup.mem_center_iff]
-    intro g
-    exact Subtype.ext (Subgroup.mem_centralizer_iff.mp hx g.1 g.2)
-  rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal (Subgroup.center (genFittingFStar G)) with h | h
-  · rw [h, Subgroup.mem_bot] at hcen
-    exact Subgroup.mem_bot.mpr (congrArg Subtype.val hcen)
-  · exfalso
-    obtain ⟨a, b, hab⟩ := hnab
-    exact hab (Subgroup.mem_center_iff.mp (h ▸ Subgroup.mem_top b) a)
-
 theorem oddLieType_or_excludedSmall (hGH : GH74SectionalModels) (F : Type) [Group F] [Finite F]
     [IsSimpleGroup F] (hnab : ∃ a b : F, a * b ≠ b * a) (hP : TwoSubgroupsFourGenerated F) :
     OddLieType F ∨ NativeSporadic.IsSporadic F .M11 ∨ NativeSporadic.IsSporadic F .M12 ∨
@@ -50,15 +36,15 @@ theorem oddLieType_or_excludedSmall (hGH : GH74SectionalModels) (F : Type) [Grou
       ⟨p, f, hp, hf, hm, h⟩ | h | ⟨n, hn1, hn2, he⟩ | h
     · left
       rcases h with h | h
-      · exact oddLieType_of_lieModel h hp hp2 (by decide)
-      · exact oddLieType_of_lieModel h hp hp2 (by decide)
-    · exact Or.inl (oddLieType_of_lieModel h hp hp2 (by decide))
-    · exact Or.inl (oddLieType_of_lieModel h Nat.prime_three (by norm_num) (by decide))
-    · exact Or.inl (oddLieType_of_lieModel h hp hp2 (by decide))
-    · exact Or.inl (oddLieType_of_lieModel h hp hp2 (by decide))
-    · exact Or.inl (oddLieType_of_lieModel h hp (ne_two_of_pow_mod_four hf (Or.inl hm))
+      · exact OddStandard.oddLieType_of_lieModel_odd h hp hp2 (by decide)
+      · exact OddStandard.oddLieType_of_lieModel_odd h hp hp2 (by decide)
+    · exact Or.inl (OddStandard.oddLieType_of_lieModel_odd h hp hp2 (by decide))
+    · exact Or.inl (OddStandard.oddLieType_of_lieModel_odd h Nat.prime_three (by norm_num) (by decide))
+    · exact Or.inl (OddStandard.oddLieType_of_lieModel_odd h hp hp2 (by decide))
+    · exact Or.inl (OddStandard.oddLieType_of_lieModel_odd h hp hp2 (by decide))
+    · exact Or.inl (OddStandard.oddLieType_of_lieModel_odd h hp (ne_two_of_pow_mod_four hf (Or.inl hm))
         (by decide))
-    · exact Or.inl (oddLieType_of_lieModel h hp (ne_two_of_pow_mod_four hf (Or.inr hm))
+    · exact Or.inl (OddStandard.oddLieType_of_lieModel_odd h hp (ne_two_of_pow_mod_four hf (Or.inr hm))
         (by decide))
     · exact Or.inr (Or.inr (Or.inr (by unfold ExcludedSmall; tauto)))
     · refine Or.inr (Or.inr (Or.inr ?_))
@@ -87,7 +73,7 @@ theorem normalOddByQuaternionSmall_of_noDatum (hGH : GH74SectionalModels)
     NormalOddByQuaternionUnder fun {G} _ _ _ => TwoSubgroupsFourGenerated (genFittingFStar G) := by
   intro G _ _ _ hnab R S hS t ht hto hRC hRn _ hP
   obtain ⟨r, hr, ⟨eS⟩⟩ := hS
-  have : (genFittingFStar G).Normal := genFittingFStar_normal G
+  have : (genFittingFStar G).Normal := Quasithin.G11.SzG11S.B5b.fstar_normal G
   rcases oddLieType_or_excludedSmall hGH (genFittingFStar G) hnab hP with h | h | h | h
   · exact Or.inl h
   · exact Or.inr (Or.inl h)

@@ -1,6 +1,7 @@
 module
 
 public import CFSG.ClassicalInvolution.AschTight.Sec6Gen64X
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 

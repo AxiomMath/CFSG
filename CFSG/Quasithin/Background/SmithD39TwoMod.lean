@@ -170,7 +170,7 @@ theorem rk_le_two_mul_rk_fixed [Finite Q] (hQ : ∀ q : Q, q ^ 2 = 1) {b : Γ} (
     refine ⟨R.mul_mem (hRb r hr) (R.inv_mem hr), mem_fixed_zpowers_iff.2 ?_⟩
     rw [hf, smul_mul', smul_inv', smul_smul, ← pow_two, hb, one_smul, hinv (b • r), hinv r,
       mul_comm]
-  have h1 := B1More.card_map_mul_card_inf_ker R f
+  have h1 := S143.card_map_mul_card_inf_ker_of_hom R f
   have h2 : rk ↥(R.map f) + rk ↥(R ⊓ f.ker) = rk ↥R := by
     unfold rk
     simp only [Nat.padicValNat_def]
@@ -454,8 +454,8 @@ theorem nB_map_le {Q : Type*} [CommGroup Q] [Finite Q] [MulDistribMulAction ↥M
     rw [hπM]
     congr 1
     exact hwA _ (Subgroup.mem_subgroupOf.1 a.2)
-  have h1 := B1More.card_map_mul_card_inf_ker U π
-  have h2 := B1More.card_map_mul_card_inf_ker (U ⊓ fixV A) π
+  have h1 := S143.card_map_mul_card_inf_ker_of_hom U π
+  have h2 := S143.card_map_mul_card_inf_ker_of_hom (U ⊓ fixV A) π
   have h1' : rk ↥(U.map π) + rk ↥(U ⊓ π.ker) = rk ↥U := by
     unfold rk
     simp only [Nat.padicValNat_def]

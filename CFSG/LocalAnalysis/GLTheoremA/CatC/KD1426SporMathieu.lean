@@ -10,6 +10,8 @@ public import CFSG.RankThree.PartTwo.Sec4.T444.Item434AltPerm
 public import Certificates.Certificate10140
 public import CFSG.HardMathSupport.Timmesfeld.Proving.SporadicOuterLeTwo
 public import CFSG.LocalAnalysis.GLTheoremA.CatC.KD1426SporCore
+import CFSG.Mathlib.GroupTheory.GroupAction.Iwasawa
+import CFSG.Shared.Sporadic.Bridge.BBound
 
 public section
 
@@ -27,7 +29,7 @@ theorem nonempty_quot_equiv_of_isogeny {Q T : Type} [Group Q] [Group T] [IsSimpl
     (hnc : ∃ a b : T, a * b ≠ b * a) (π : Q →* T) (hπ : Function.Surjective π)
     (hker : π.ker ≤ Subgroup.center Q) : Nonempty (Q ⧸ Subgroup.center Q ≃* T) := by
   have hZ : Subgroup.center T = ⊥ :=
-    CFSG.HardMathSupport.Timmesfeld.Coordinator.center_eq_bot_of_isSimpleGroup hnc
+    HardMathSupport.Solomon.Coordinator.b3Lie_center_eq_bot hnc
   have hcen : Subgroup.center Q ≤ π.ker := by
     intro z hz
     rw [MonoidHom.mem_ker]
@@ -58,7 +60,7 @@ theorem le_of_three_pow_dvd {k m n : ℕ} (hm : ¬ 3 ∣ m) (h : 3 ^ n ∣ 3 ^ k
 theorem card_le_nine_M22 (H : Subgroup ↥NativeSporadic.M22)
     (hH : IsElemAbelian 3 H) : Nat.card H ≤ 9 := by
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
-  obtain ⟨m, hm⟩ := (isPGroup_of_isElemAbelian hH).exists_card_eq
+  obtain ⟨m, hm⟩ := (RankThreeTheoremC.isPGroup_of_openIsElemAbelian hH).exists_card_eq
   have hc : Nat.card ↥NativeSporadic.M22 = 3 ^ 2 * 49280 := CFSG.Sporadic.Mathieu.card_M22
   have hd : 3 ^ m ∣ 3 ^ 2 * 49280 := by
     rw [← hm, ← hc]; exact Subgroup.card_subgroup_dvd_card H
@@ -71,7 +73,7 @@ theorem card_le_nine_M12 (H : Subgroup ↥NativeSporadic.M12)
     (hH : IsElemAbelian 3 H) : Nat.card H ≤ 9 := by
   classical
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
-  obtain ⟨m, hm⟩ := (isPGroup_of_isElemAbelian hH).exists_card_eq
+  obtain ⟨m, hm⟩ := (RankThreeTheoremC.isPGroup_of_openIsElemAbelian hH).exists_card_eq
   have hc : Nat.card (↥NativeSporadic.M12) = 3 ^ 3 * 3520 := CFSG.Sporadic.Mathieu.card_M12
   have hd : 3 ^ m ∣ 3 ^ 3 * 3520 := by
     rw [← hm, ← hc]; exact Subgroup.card_subgroup_dvd_card H
@@ -171,9 +173,9 @@ theorem kd1426SporS_of
   have hcS : Nat.card (Carrier s) = sporOrd s := (Nat.card_congr b.toEquiv).trans (hOrd s)
   have hnp : ¬ (Nat.card (Carrier s)).Prime := by
     rw [hcS]; rcases hs with rfl | rfl <;> (simp only [sporOrd]; norm_num)
-  have hnc := CFSG.HardMathSupport.Dickson.Sec6.I1431.exists_not_comm_of_simple_not_prime hnp
+  have hnc := RankThree.PartTwo.Sec4.Census.Karpilovsky.UniversalCoverMonster.PointSig.exists_noncomm_of_card hnp
   have hZ : Subgroup.center (Carrier s) = ⊥ :=
-    CFSG.HardMathSupport.Timmesfeld.Coordinator.center_eq_bot_of_isSimpleGroup hnc
+    HardMathSupport.Solomon.Coordinator.b3Lie_center_eq_bot hnc
   have : IsSimpleGroup (TauCeti.CFSGIndex.sporadic s).Group := b.symm.isSimpleGroup
   have hncT : ∃ a c : (TauCeti.CFSGIndex.sporadic s).Group, a * c ≠ c * a := by
     obtain ⟨u1, u2, hu⟩ := hnc
@@ -195,7 +197,7 @@ theorem kd1426SporS_of
     have hZp : IsPGroup 3 ↥(Subgroup.center ↥K) :=
       KD264Z.isPGroup_center_of_pPrimeCore Nat.prime_three hcore
     set Ub : Subgroup ↥NativeSporadic.M12 := (U.subgroupOf K).map π' with hUb
-    refine KD1426SporKlein.klein_of_U ψ.range (KD1426Common.isElemAbelian_range hB ψ) h9r Ub ?_
+    refine KD1426SporKlein.klein_of_U ψ.range (H1017.elemAbelian_range hB ψ) h9r Ub ?_
       ?_ ?_ ?_
     ·
       intro hbot
@@ -262,7 +264,7 @@ section Closed
 
 theorem kd1426SporS_holds : KD1426SporS :=
   kd1426SporS_of CFSG.HardMathSupport.Timmesfeld.Proving.sporadicOuterLeTwo_holds
-    CFSG.Sporadic.Bridge.nonempty_carrier_mulEquiv_group sporadicOrdersTable_holds
+    RankThree.PartOne.TCB.nonempty_carrier_mulEquiv_group sporadicOrdersTable_holds
     CFSG.Sporadic.Bridge.carrier_finite_simple_of_ne_M
 
 end Closed

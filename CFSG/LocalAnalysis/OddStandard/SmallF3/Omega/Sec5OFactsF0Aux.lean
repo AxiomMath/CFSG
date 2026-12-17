@@ -15,13 +15,11 @@ public import CFSG.LocalAnalysis.ComponentClassification.CatalogueBOrthogonalPoi
 public import CFSG.LocalAnalysis.ComponentClassification.CatalogueBOrthogonalPointDataModelWitness
 public import CFSG.LocalAnalysis.ComponentClassification.CatalogueBOrthogonalSemilinearDataCompatibility
 public import CFSG.LocalAnalysis.ComponentInitial.UnitaryHigherEvenOrthogonalModel
-public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.External.Huppert.IV.theorem_5_4
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.SE.Proposition82Orbit
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.SE.Section11Lemma115Torus
 public import CFSG.Timmesfeld.Bridge.Asc73Central
 public import CFSG.Timmesfeld.Moufang.Exceptional
 public import CFSG.Timmesfeld.Moufang.Three
-public import CFSG.Timmesfeld.RankOne
 public import CFSG.Timmesfeld.Special.TwoCore
 public import TauCeti.LinearAlgebra.QuadraticForm.OrthogonalBasis
 
@@ -128,7 +126,7 @@ theorem mem_twoCoreIn_of_lift {G P : Type} [Group G] [Finite G] [Group P] [Finit
 
 noncomputable def twoCoreInEquivPCore {G : Type} [Group G] (X : Subgroup G) :
     ↥(twoCoreIn X) ≃* ↥(CFSG.pCore 2 ↥X) :=
-  (Subgroup.subgroupOfEquivOfLe (twoCoreIn_le_self X)).symm.trans
+  (Subgroup.subgroupOfEquivOfLe (twoCoreIn_le X)).symm.trans
     (MulEquiv.subgroupCongr (CFSG.openPCoreOf_subgroupOf 2 X))
 
 private def f0I : SL23 := ⟨!![0, 1; -1, 0], by decide⟩

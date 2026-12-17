@@ -2,6 +2,9 @@ module
 
 public import CFSG.LocalAnalysis.SeitzReduction.SymplecticPilotQ2OmegaRowDoubled
 public import CFSG.LocalAnalysis.SeitzReduction.SymplecticPilotQ2OmegaRowO2
+import CFSG.Mathlib.Algebra.CharP.Invertible
+import CFSG.Shared.Mathlib.Algebra.CharP.Defs
+import CFSG.Shared.Mathlib.LinearAlgebra.QuadraticForm.Basic
 
 public section
 
@@ -21,7 +24,7 @@ theorem eichler_mul_eichler_mem_omegaO2Cent_two [Finite K] [CharP K 2] [FiniteDi
     (hxx : polar Q (omegaInvNil s x₁) x₂ = 0) :
     eichler Q (omegaInvNil s x₁) (omegaInvNil s y₁) *
       eichler Q (omegaInvNil s x₂) (omegaInvNil s y₂) ∈ omegaO2Cent Q s := by
-  have h2 : (2 : K) = 0 := omegaInv_two_eq_zero
+  have h2 : (2 : K) = 0 := RankThree.GF2n.Smith81.A5Cube.two_eq_zero_K
   set W := omegaInvSpace s with hWdef
   have hWiso : ∀ v ∈ W, ∀ w ∈ W, polar Q v w = 0 := fun v hv w hw =>
     polar_of_mem_omegaInvSpace hs hss hv hw
@@ -191,13 +194,13 @@ theorem mem_omegaO2Cent_of_typeA_of_singular [Finite K] [CharP K 2] [FiniteDimen
     (hs : s ∈ TauCeti.QuadraticMap.orthogonalGroup Q) (hss : s * s = 1)
     (hW : ∀ w ∈ omegaInvSpace s, Q w = 0) {x₁ : V} (hx₁ : omegaInvNil s x₁ = 0)
     (hx₁W : x₁ ∉ omegaInvSpace s) (hQx₁ : Q x₁ = 0) : s ∈ omegaO2Cent Q s := by
-  have h2 : (2 : K) = 0 := omegaInv_two_eq_zero
+  have h2 : (2 : K) = 0 := RankThree.GF2n.Smith81.A5Cube.two_eq_zero_K
   have hev : Even (finrank K (omegaInvSpace s)) :=
     CFSG.RankThree.OrthogonalInvolutions.even_finrank_commSpace_of_forall_eq_zero hQ hs hss hW
   obtain ⟨z, hz, hx₁z⟩ := exists_partner_of_not_mem hQ hs hss hx₁W
   set x₂ := z - Q z • x₁ with hx₂
   have hx₂N : omegaInvNil s x₂ = 0 := by rw [hx₂, map_sub, map_smul, hz, hx₁, smul_zero, sub_zero]
-  have hx₁x₁ : polar Q x₁ x₁ = 0 := by rw [polar_self_eq_two_mul, h2, zero_mul]
+  have hx₁x₁ : polar Q x₁ x₁ = 0 := by rw [HardMathSupport.Solomon.Coordinator.LBID4.polar_self_eq, h2, zero_mul]
   have hx₁x₂ : polar Q x₁ x₂ = 1 := by
     rw [hx₂, polar_sub_right, polar_smul_right_eq, hx₁x₁, mul_zero, sub_zero, hx₁z]
   have hQx₂ : Q x₂ = 0 := by

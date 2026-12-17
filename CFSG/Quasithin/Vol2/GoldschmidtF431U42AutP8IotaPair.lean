@@ -5,6 +5,7 @@ public import CFSG.Quasithin.Vol2.GoldschmidtF431U42AutP8IotaGood
 public import CFSG.Quasithin.Vol2.GoldschmidtF431U42AutP8Def
 public import CFSG.Quasithin.Vol2.GoldschmidtF431U42AutP7Card
 public import CFSG.Quasithin.Vol2.GoldschmidtF431U42AutP7Gen
+import CFSG.Shared.Quasithin.Vol2.GoldschmidtF431U42AutP7Gen
 
 public section
 
@@ -29,13 +30,6 @@ theorem repL_conj {r x : Ah} {lr lx : PL} (hr : RepL lr (r : P45)) (hx : RepL lx
   have := repL_mul hr (repL_mul hx hr)
   rw [← mul_assoc] at this
   exact this
-
-theorem repL_powL' {σ : P45} {l : PL} (h : RepL l σ) (n : ℕ) : RepL (powL l n) (σ ^ n) := by
-  induction n with
-  | zero => exact repL_one 45
-  | succ n ih =>
-    rw [pow_succ']
-    exact repL_mul h ih
 
 theorem mul_self_of_comp {g : Ah} {l : PL} (h : RepL l (g : P45)) (hl : comp l l = idL) :
     g * g = 1 :=
@@ -71,11 +65,6 @@ theorem wGood_of_chk {s t w : Ah} {ls lt lw : PL} (hs : RepL ls (s : P45)) (ht :
   rw [h6] at this
   exact absurd this (by simp)
 
-theorem repL_mem_Dl1 :
-    ∀ g ∈ P1h ⊓ Subgroup.centralizer ({fhatA} : Set Ah), ∃ l ∈ Dl1, RepL l (g : P45) :=
-  rep_mem_D D1w Dl1 Dl1_eq (fun w hw => mem_P1h_of_repL (repL_aW w) (D1_check.2.2.1 w hw))
-    D1_check.2.2.2 D1_check.1 card_C1 D1_check.2.1
-
 theorem repL_mem_Dl2 :
     ∀ g ∈ P2h ⊓ Subgroup.centralizer ({fhatA} : Set Ah), ∃ l ∈ Dl2, RepL l (g : P45) :=
   rep_mem_D D2w Dl2 Dl2_eq (fun w hw => mem_P2h_of_repL (repL_aW w) (D2_check.2.2.1 w hw))
@@ -88,7 +77,7 @@ theorem exists_ahBN {s t : Ah}
   have htP2 : t ∈ P2h := ht1.1.1
   have hss : s * s = 1 := by rw [← pow_two]; exact hs2
   have htt : t * t = 1 := by rw [← pow_two]; exact ht2
-  obtain ⟨l, hl, hls⟩ := repL_mem_Dl1 s ⟨hsP1, hs1.2⟩
+  obtain ⟨l, hl, hls⟩ := Dl1_complete s ⟨hsP1, hs1.2⟩
   obtain ⟨m, hm, hmt⟩ := repL_mem_Dl2 t ⟨htP2, ht1.2⟩
   have hcond : ∀ {g : Ah} {k : PL}, RepL k (g : P45) → g * g = 1 → g ∉ Bh → condS k = true := by
     intro g k hk hgg hgB
@@ -99,7 +88,7 @@ theorem exists_ahBN {s t : Ah}
     exact this
   have hpow : powL (comp l m) 4 = idL := by
     have h1 : RepL (powL (comp l m) 4) (((s * t : Ah) : P45) ^ 4) :=
-      repL_powL' (repL_mul hls hmt) 4
+      repL_powL (repL_mul hls hmt) 4
     have h2 : RepL idL (((s * t : Ah) : P45) ^ 4) := by
       have : (((s * t : Ah) : P45) ^ 4) = 1 := by
         have := congrArg Subtype.val h4

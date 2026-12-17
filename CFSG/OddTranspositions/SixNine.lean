@@ -226,7 +226,7 @@ theorem commutator_zpowers_le_cenGen (hC : HypothesisC D)
     have heq : (⁅q, hC.d⁆ : G) = (q * hC.d * q⁻¹) * hC.d := by
       rw [commutatorElement_def, inv_eq_of_mul_eq_one_right hd2]
     have hcomm' : Commute (q * hC.d * q⁻¹) hC.d := by
-      rw [commute_iff_mul_sq_eq_one hc2 hd2, ← heq, pow_two]
+      rw [commute_iff_sq_eq_one hc2 hd2, ← heq, pow_two]
       exact hsq
     have hcX : q * hC.d * q⁻¹ ∈ cenGen hC :=
       Subgroup.subset_closure ⟨hcD, Subgroup.mem_centralizer_singleton_iff.mpr hcomm'⟩

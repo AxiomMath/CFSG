@@ -5,7 +5,6 @@ public import CFSG.LocalAnalysis.ComponentInitial.UnitaryHigherRankTwoLevi
 public import CFSG.RankThree.CentralLiftU.HypRankOneConj
 public import CFSG.Assembly.OrderReductions.InvertedSubgroup
 public import CFSG.Assembly.OrderReductions.OddInversion
-public import CFSG.Foundations
 public import CFSG.GroupTheory.HallHigmanPiCore
 public import CFSG.LocalAnalysis.ComponentClassification.UnbalancedCatalogG2EvenCanonicalField
 public import CFSG.LocalAnalysis.ComponentInitial.LayerComponentOrbit
@@ -1179,3 +1178,67 @@ theorem N₅_eq : d.N₅ = d.N₂.map (MulAut.conj d.r).toMonoidHom := d.pull_co
 end Data
 
 end CFSG.LocalAnalysis.EvenBN.U5
+
+end
+
+namespace CFSG.LocalAnalysis.EvenBN.U5
+open Subgroup
+open Matrix
+open CFSG.ClassicalGroups.UnitaryFlag
+open CFSG.LocalAnalysis.ComponentInitial
+open CFSG.RankThree.PartOne.U5K.Hyp
+variable {f : ℕ} {K : Type} [Field K] {h : UnitaryFieldData 2 f K}
+
+public theorem mat_eq_of_mem_ZPsub {z : hypSU h 2 1} (hz : z ∈ ZPsub h) :
+    mat z = 1 + Matrix.single ιe₁ ιf₁ (mat z ιe₁ ιf₁) := by
+  obtain ⟨hzU, z1, z2, z3, z4, z5, z6, z7, z8, z9⟩ := mem_ZPsub.1 hz
+  obtain ⟨⟨d1, d2, d3, d4, d5⟩, ⟨l1, l2, l3, l4, l5, l6, l7, l8, l9, l10⟩⟩ := U_entries hzU
+  ext a b
+  rcases a with i | k | j <;> rcases b with i' | k' | j' <;> (try fin_cases i) <;>
+    (try fin_cases i') <;> (try fin_cases k) <;> (try fin_cases k') <;> (try fin_cases j) <;>
+    (try fin_cases j') <;> simp_all
+
+end CFSG.LocalAnalysis.EvenBN.U5
+
+namespace CFSG.LocalAnalysis.EvenBN.U5
+open Subgroup
+open CFSG.ClassicalGroups.UnitaryFlag
+open CFSG.LocalAnalysis.ComponentInitial
+open CFSG.RankThree.PartOne.U5K.Hyp
+variable {f : ℕ} {K : Type} [Field K] {h : UnitaryFieldData 2 f K}
+
+public theorem bar_mat_ZPsub {z : hypSU h 2 1} (hz : z ∈ ZPsub h) :
+    h.bar (mat z ιe₁ ιf₁) = mat z ιe₁ ιf₁ := by
+  obtain ⟨hzU, e1, -, e3, -, -, -, e7, -, -⟩ := mem_ZPsub.1 hz
+  obtain ⟨-, -, -, -, -, r6⟩ := U_rel hzU
+  rw [e1, e3, e7] at r6
+  exact bar_eq_of_add_eq_zero h (by simpa using r6)
+
+end CFSG.LocalAnalysis.EvenBN.U5
+
+namespace CFSG.LocalAnalysis.EvenBN.U5.Data
+open Subgroup
+open CFSG.ClassicalGroups.UnitaryFlag
+open CFSG.LocalAnalysis.ComponentInitial
+open scoped MatrixGroups
+variable {G : Type} [Group G] [Finite G] {f : ℕ} {K : Type} [Field K] {h : UnitaryFieldData 2 f K} {d : Data G h}
+
+omit [Finite G] in
+public theorem n1_I₆_le_I (d : Data G h) : d.I₆ ≤ d.I := d.pull_mono (torusEq_le _)
+
+end CFSG.LocalAnalysis.EvenBN.U5.Data
+
+namespace CFSG.LocalAnalysis.EvenBN.U5.Data
+open Subgroup
+open CFSG.ClassicalGroups.UnitaryFlag
+open CFSG.LocalAnalysis.ComponentInitial
+open scoped MatrixGroups
+variable {G : Type} [Group G] [Finite G] {f : ℕ} {K : Type} [Field K] {h : UnitaryFieldData 2 f K} {d : Data G h}
+
+omit [Finite G] in
+public theorem s2a2_I₂_le_I₆ (d : Data G h) : d.I₂ ≤ d.I₆ := d.pull_mono fun x hx => by
+  rw [mem_I₂sub] at hx
+  rw [mem_I₆sub]
+  exact ⟨hx.1, hx.2.1.trans hx.2.2⟩
+
+end CFSG.LocalAnalysis.EvenBN.U5.Data

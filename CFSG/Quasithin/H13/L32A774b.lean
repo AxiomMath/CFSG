@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Quasithin.H13.L32A774a
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -35,14 +36,14 @@ theorem comm_eq_one_of_comm_mem {q : G} (hqV : q ∈ Subgroup.centralizer (V : S
   have hLV : L ≤ Subgroup.normalizer (V : Set G) := le_sup_left.trans hLTV
   have hUe := isElemAbelian_fsuU_of C.hyp C.hMod
   have hUc : ∀ a ∈ fsuU T V, ∀ b ∈ fsuU T V, a * b = b * a := fun a ha b hb =>
-    F7.isElemAbelian_comm hUe ha hb
+    StandardType.a8nr_comm_of_mem hUe ha hb
   obtain ⟨z, hzV1, hz1, hgen⟩ := exists_gen_of_card_two hV1
   have hzV : z ∈ V := (Subgroup.mem_inf.mp hzV1).1
   have hz2 : z * z = 1 := by
     rw [← pow_two]
-    exact F7.isElemAbelian_pow_eq_one hUe (v_le_fsuU hzV)
+    exact F7.isElemAbelian_pow_eq_one hUe (L1447.V_le_U hzV)
   have hfU : ∀ {w : G}, w ∈ fsuU T V → q * w * q⁻¹ * w⁻¹ ∈ fsuU T V := fun hw =>
-    v_le_fsuU (hqU _ hw)
+    L1447.V_le_U (hqU _ hw)
   have hfmul : ∀ {a b : G}, a ∈ fsuU T V → b ∈ fsuU T V →
       q * (a * b) * q⁻¹ * (a * b)⁻¹ = (q * a * q⁻¹ * a⁻¹) * (q * b * q⁻¹ * b⁻¹) := by
     intro a b ha hb
@@ -62,7 +63,7 @@ theorem comm_eq_one_of_comm_mem {q : G} (hqV : q ∈ Subgroup.centralizer (V : S
     have hqa : q * a * q⁻¹ ∈ fsuU T V := by
       have := mul_mem (hfU ha) ha
       rwa [show q * a * q⁻¹ * a⁻¹ * a = q * a * q⁻¹ by group] at this
-    have h1 := hUc _ (v_le_fsuU hv') _ hqa
+    have h1 := hUc _ (L1447.V_le_U hv') _ hqa
     calc q * (l * a * l⁻¹) * q⁻¹ * (l * a * l⁻¹)⁻¹
         = l * ((l⁻¹ * q * l * q⁻¹) * (q * a * q⁻¹)) * (l⁻¹ * q * l * q⁻¹)⁻¹ * a⁻¹ * l⁻¹ := by
           group
@@ -116,7 +117,7 @@ theorem comm_eq_one_of_comm_mem {q : G} (hqV : q ∈ Subgroup.centralizer (V : S
     calc q * u = (q * u * q⁻¹ * u⁻¹) * u * q := by group
       _ = u * q := by rw [h, one_mul])
   have hVc : ∀ v ∈ V, ∀ w ∈ V, v * w = w * v := fun v hv w hw =>
-    hUc v (v_le_fsuU hv) w (v_le_fsuU hw)
+    hUc v (L1447.V_le_U hv) w (L1447.V_le_U hw)
   have haz : a ≠ z := by
     intro h
     have h1 := hrel hu

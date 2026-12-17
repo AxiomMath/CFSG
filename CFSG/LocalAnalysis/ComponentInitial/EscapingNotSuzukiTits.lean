@@ -15,7 +15,7 @@ theorem exists_isComponent_centralizer_of_mulEquiv {T X : Type*} [Group T] [Grou
     ∃ x : X, orderOf x = 2 ∧
       ∃ B : Subgroup (centralizer ({x} : Set X)), CFSG.IsComponent B := by
   have h := isComponentOf_map_of_injective hQ e.toMonoidHom e.injective
-  rw [map_centralizer_singleton_mulEquiv] at h
+  rw [Walter.map_centralizer_singleton_mulEquiv] at h
   exact ⟨e u, by rw [MulEquiv.orderOf_eq, hu], _,
     (isComponentOf_iff_isComponent_subgroupOf h.1).1 h⟩
 

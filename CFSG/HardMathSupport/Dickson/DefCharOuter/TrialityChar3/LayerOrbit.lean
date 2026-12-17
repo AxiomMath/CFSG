@@ -67,7 +67,7 @@ private theorem isRoot_pos_of_mem_diagramOrbit {t : TwistTag} {α β : Fin t.tag
     IsRoot t.tag β ∧ 0 < height β :=
   ⟨t.isRoot_of_mem_diagramOrbit hα.1 hβ, by rw [t.height_of_mem_diagramOrbit hβ]; exact hα.2⟩
 
-private theorem permLattice_eq_of_card_eq_one {α : Fin TwistTag.D4.tag.rank → ℤ}
+public theorem permLattice_eq_of_card_eq_one {α : Fin TwistTag.D4.tag.rank → ℤ}
     (h : (TwistTag.D4.diagramOrbit α).card = 1) : permLattice TwistTag.D4.perm α = α := by
   obtain ⟨a, ha⟩ := Finset.card_eq_one.1 h
   have h1 : α ∈ TwistTag.D4.diagramOrbit α := TwistTag.D4.self_mem_diagramOrbit α

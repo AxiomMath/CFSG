@@ -4,6 +4,8 @@ public import CFSG.LocalAnalysis.EvenSporadicStandard.HNRecog.Section3.Five.Gene
 public import CFSG.LargeExtraspecial.S5Gen
 public import CFSG.GroupTheory.ElemAbelianClosure
 public import CFSG.GroupTheory.InvolutionPair
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Shared.GroupTheory.ElemAbelianClosure_3
 
 public section
 
@@ -47,7 +49,7 @@ private lemma inf_centralizer_eq_bot_of_complement {L F : Subgroup X}
   let W : Subgroup X := Subgroup.closure ({u, v} : Set X)
   let P : Subgroup X := Subgroup.zpowers p
   have hWcard : Nat.card W = 4 :=
-    card_closure_pair_eq_four (hL2 u hu) (hL2 v hv) (hLc u hu v hv) hu1 hv1 huv
+    w183k3_card_closure_pair (hL2 u hu) (hL2 v hv) (hLc u hu v hv) hu1 hv1 huv
   have hPcard : Nat.card P = 2 := by
     rw [Nat.card_zpowers, orderOf_eq_prime (by rw [pow_two]; exact hL2 p hp) hp1]
   have hWle : W ≤ L := by

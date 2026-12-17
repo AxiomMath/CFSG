@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.RankTwoClassicalModelFactsPrimary
 public import CFSG.LocalAnalysis.ComponentClassification.RankTwoClassicalAS76aProofSpSetup
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -93,7 +94,7 @@ theorem elt_positiveLong_zero_mem_perfectCore (hm : 1 ≤ m) (h4 : 4 ≤ Nat.car
   have hst : ∀ s t : K, ⁅elt (.difference 0 j hj) s, elt (.positiveLong j) t⁆ ∈
       perfectCore (centralizer ({t₀} : Set (StatedSp (m + 1) K))) := by
     intro s t
-    refine commutatorElement_mem_perfectCore ?_ (hLP ⟨sl2Upper t, longBlock_sl2Upper j t⟩)
+    refine Quasithin.F146Field.Case2b.comm_mem_perfectCore_right ?_ (hLP ⟨sl2Upper t, longBlock_sl2Upper j t⟩)
     rw [mem_centralizer_singleton_iff]
     exact commute_difference_positiveLong_zero hj s c
   obtain ⟨l, hl0, hl1⟩ : ∃ l : K, l ≠ 0 ∧ l ≠ 1 := by
@@ -132,15 +133,15 @@ theorem symplecticTransvectionPerfect : SymplecticTransvectionPerfect := by
   set M' : StatedSp (m + 1) K := ⟨M, hM⟩ with hM'
   have hr' : (mat (m + 1) K M' - 1).rank = 1 := hr
   obtain ⟨u, c, hu, -, huc⟩ := exists_transvection_form M' hr'
-  obtain ⟨w₀, hw₀⟩ := exists_form_eq_one hu
+  obtain ⟨w₀, hw₀⟩ := ClassicalInvolution.Balance.StrongBalance.Sp.exists_form_eq_one hu
   obtain ⟨g, hge, -⟩ := exists_sp_apply_eq u w₀ hw₀
   have hgi : mat (m + 1) K g⁻¹ *ᵥ u = Pi.single (Sum.inl 0) 1 :=
     ((mulVec_eq_iff g _ u).1 hge).symm
   have hconj : mat (m + 1) K g⁻¹ * (mat (m + 1) K M' - 1) * mat (m + 1) K g =
       single (Sum.inl 0) (Sum.inr 0) c := by
-    apply Matrix.toLin'.injective
+    apply Matrix.mulVecLin_injective
     refine LinearMap.ext fun v => ?_
-    rw [Matrix.toLin'_apply, Matrix.toLin'_apply, ← mulVec_mulVec, ← mulVec_mulVec, huc,
+    rw [Matrix.mulVecLin_apply, Matrix.mulVecLin_apply, ← mulVec_mulVec, ← mulVec_mulVec, huc,
       mulVec_smul, hgi, ← hge, form_mulVec, form_single_left', single_mulVec]
     ext r
     by_cases hr : r = Sum.inl 0
@@ -164,7 +165,7 @@ theorem symplecticTransvectionPerfect : SymplecticTransvectionPerfect := by
     (elt_positiveLong_zero_mem_perfectCore (by omega) h4 c)
   rw [hφ] at h₁
   exact map_mem_perfectCore_of_le (StatedSp (m + 1) K).subtype
-    (map_subtype_centralizer M').le h₁
+    (map_subtype_centralizer_eq M').le h₁
 
 theorem classicalPrimaryPerfect_of_unitary_orthogonal (hU : UnitaryTransvectionPerfect)
     (hO : OrthogonalSingularPerfect) : ClassicalPrimaryPerfect :=

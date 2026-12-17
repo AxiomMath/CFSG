@@ -15,13 +15,13 @@ variable {X : Type} [Group X] [Finite X] {t : X} {L : Subgroup X} {A : SDData t 
   {C : A.CaseKD} {S : KDBase A C} {T₁ : Subgroup X} {F : Frame S} {ui : X}
 
 theorem v_mem_S₁ (D : S.Sec6 T₁ F.yF F.kF ui) : D.v ∈ D.S₁ := by
-  rw [D.S₁_eq]; exact mem_sup_left (mem_sup_left (mem_sup_left (mem_sup_right (mem_zpowers _))))
+  rw [D.S₁_eq]; exact Subgroup.mem_sup_left (Subgroup.mem_sup_left (Subgroup.mem_sup_left (Subgroup.mem_sup_right (mem_zpowers _))))
 
 theorem w₁_mem_S₁ (D : S.Sec6 T₁ F.yF F.kF ui) : D.w₁ ∈ D.S₁ := by
-  rw [D.S₁_eq]; exact mem_sup_left (mem_sup_left (mem_sup_right (mem_zpowers _)))
+  rw [D.S₁_eq]; exact Subgroup.mem_sup_left (Subgroup.mem_sup_left (Subgroup.mem_sup_right (mem_zpowers _)))
 
 theorem w₂_mem_S₁ (D : S.Sec6 T₁ F.yF F.kF ui) : D.w₂ ∈ D.S₁ := by
-  rw [D.S₁_eq]; exact mem_sup_left (mem_sup_right (mem_zpowers _))
+  rw [D.S₁_eq]; exact Subgroup.mem_sup_left (Subgroup.mem_sup_right (mem_zpowers _))
 
 theorem exists_conj_t_mul (D : S.Sec6 T₁ F.yF F.kF ui) (hact : D.act = .one) {e : X}
     (he : e ∈ S.E0 F.yF F.kF) :

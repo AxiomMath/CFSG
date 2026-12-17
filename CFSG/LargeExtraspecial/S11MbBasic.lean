@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LargeExtraspecial.S11EightD
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Mathlib.LinearAlgebra.FreeModule.StrongRankCondition
 
 public section
 
@@ -22,7 +24,7 @@ theorem exists_conj_inf_le {j k : G} (hx : j * S.z * j⁻¹ ∈ S.Qa k)
     ∃ q ∈ S.Qa k, q * (j * S.z * j⁻¹) * q⁻¹ = j * S.z * j⁻¹ * (k * S.z * k⁻¹) ∧
       ∀ c ∈ S.Qa j ⊓ S.Qa k, c ∈ S.Qa (q * j) := by
   have hkj : k * S.z * k⁻¹ ∈ S.Qa j := S.mem_Qa_symm hne hx
-  obtain ⟨q, hq, hqx⟩ := (S.conjBy k).exists_conj_eq_mul_z hx (conj_z_ne_one S j) hne
+  obtain ⟨q, hq, hqx⟩ := (S.conjBy k).exists_conj_eq_mul_z hx (Setting.s12_conj_z_ne_one S j) hne
   refine ⟨q, hq, hqx, fun c hc => ?_⟩
   have hqc : q * c * q⁻¹ ∈ S.Qa (q * j) := conj_mem_Qa_mul S hc.1
   have hw : k * S.z * k⁻¹ ∈ S.Qa (q * j) := by
@@ -79,7 +81,7 @@ include hm hb hbs
 
 theorem Conf.Vt_eq_span_pair :
     Vt S g t = Submodule.span (ZMod 2) {S.cl (g * S.z * g⁻¹), S.cl (kb * S.z * kb⁻¹)} := by
-  have ha0 : S.cl (g * S.z * g⁻¹) ≠ 0 := cl_conj_z_ne_zero S hy.hyp4.conj_mem hy.hyp4.conj_ne
+  have ha0 : S.cl (g * S.z * g⁻¹) ≠ 0 := Setting.cl_conj_z_ne_zero S hy.hyp4.conj_mem hy.hyp4.conj_ne
   have hli : LinearIndependent (ZMod 2)
       ![S.cl (g * S.z * g⁻¹), S.cl (kb * S.z * kb⁻¹)] := by
     rw [linearIndependent_pair_iff]
@@ -112,8 +114,8 @@ theorem Conf.mem_E_cases {e : G} (he : e ∈ S.QG ⊓ S.Qa u) :
       have h2 : x * S.z ∈ S.Qa u := h ▸ he.2
       have := mul_mem (inv_mem (mem_inf.mp hx).2) h2
       rwa [← mul_assoc, inv_mul_cancel, one_mul] at this
-  rcases zmod2_eq_zero_or_eq_one r with rfl | rfl <;>
-    rcases zmod2_eq_zero_or_eq_one s with rfl | rfl
+  rcases A2Mod.zmodTwo_eq_zero_or_one r with rfl | rfl <;>
+    rcases A2Mod.zmodTwo_eq_zero_or_one s with rfl | rfl
   · exact Or.inl (key 1 (one_mem _) (by rw [S.cl_one, ← hrs]; simp))
   · exact Or.inr (Or.inr (Or.inl (key _ hb (by rw [← hrs]; simp))))
   · exact Or.inr (Or.inl (key _ haE (by rw [← hrs]; simp)))

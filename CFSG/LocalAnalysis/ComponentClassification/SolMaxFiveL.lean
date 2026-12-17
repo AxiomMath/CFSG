@@ -3,7 +3,10 @@ module
 public import CFSG.LocalAnalysis.ComponentClassification.SolMaxFiveF
 public import CFSG.LocalAnalysis.ComponentClassification.HSFLitAutL34Make
 public import CFSG.LocalAnalysis.ComponentClassification.GrSLitL34FactsUnbal
-public import Certificates.Certificate23331
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.GroupTheory.PGroup
+import Certificates.Kernel.LocalComp.L34T1.Glue
+public import Certificates.Data.SolMaxL34Graph
 
 public section
 
@@ -35,7 +38,7 @@ theorem graphUnitary_parts
   have hcomm : (comp 42 tu r₃T == comp 42 r₃T tu) = true :=
     ((htuu.comp tabRep_r₃).beq_iff (tabRep_r₃.comp htuu)).mpr hur
   obtain ⟨tx, htx, hne⟩ :=
-    l34GraphUnitaryCheck_spec Certificates.certificate23331 tu htu hcomm ts hts
+    l34GraphUnitaryCheck_spec CertificateChecks.KernelLC.L34T1.gu_true tu htu hcomm ts hts
   obtain ⟨x, hx, htxx⟩ := enumerates_C₃.sound tx htx
   refine ⟨x, hx, fun heq => ?_⟩
   have h1 : (comp 42 (comp 42 (comp 42 tu tx) tu) ts == comp 42 ts tx) = true :=
@@ -102,7 +105,7 @@ theorem false_of_mem_cak_of_not_cover [Finite X] {c t : X} {M Jc : Subgroup X}
     ((CatalogueBPrimeJoin.pComponent_subgroupOf_iff 2 M Cc hMC).mp hMpc).2.2
   have hMsub : (M.subgroupOf Cc).IsSubnormal := hMpc.choose_spec.2.1
   have hE : zpowers t ≤ UnbalancedLayer.coreActionKernel M := zpowers_le.mpr htK
-  have hE2 : IsPGroup 2 (zpowers t) := isPGroup_zpowers_of_mul_self ht2
+  have hE2 : IsPGroup 2 (zpowers t) := isPGroup_two_zpowers_of_mul_self ht2
   have hEX : zpowers t ≤ Cc := zpowers_le.mpr (mem_centralizer_singleton_iff.mpr htc)
   have hCE : centralizer ((zpowers t : Subgroup X) : Set X) = Ct :=
     UnbalancedLayer.centralizer_zpowers_eq t
@@ -134,7 +137,7 @@ theorem signalizerFivePumpLThreeFourInput_of_cert
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   by_contra hMX
   have htri := gsUnbalancingTriple_of_not_balanced hbal hc hao hac hMC hMpc hMX
-  have hMperf : ⁅M, M⁆ = M := UnbalancedCorr.commutator_eq_of_isPComponent hMC hMpc
+  have hMperf : ⁅M, M⁆ = M := GH74.GLS.Stage2.Final.Thm6.L2011.perfect_of_pCompIn hMC hMpc
   have hunit : GrSLit.IsL34Unitary M a := GrSLit.L34Facts.l34UnbalancingUnitaryStep X c a M htri hL
   obtain ⟨ρ, hρa⟩ := HSFLit.AutL34.exists_real_unitary hMperf hL hunit
   have haM : a ∈ normalizer (M : Set X) := hunit.1
@@ -146,15 +149,15 @@ theorem signalizerFivePumpLThreeFourInput_of_cert
   have hJcCt : Jc ≤ centralizer ({t} : Set X) := (hJcJ.trans inf_le_left).trans hpair.1.2.1
   have hJcC : Jc ≤ centralizer ({t} : Set X) ⊓ centralizer ({c} : Set X) :=
     le_inf hJcCt (hJcJ.trans inf_le_right)
-  have hJcperf : ⁅Jc, Jc⁆ = Jc := UnbalancedCorr.commutator_eq_of_isPComponent hJcC hJcpc
-  have hβ : Fintype.card ↥((coreImage θ he₀).supportᶜ : Finset (Fin 9)) = 5 := by
+  have hJcperf : ⁅Jc, Jc⁆ = Jc := GH74.GLS.Stage2.Final.Thm6.L2011.perfect_of_pCompIn hJcC hJcpc
+  have hβ : Fintype.card ↥((coreImage θ he₀).supportFinsetᶜ : Finset (Fin 9)) = 5 := by
     rw [Fintype.card_coe, Finset.card_compl, Fintype.card_fin, hs4]
   let eJc : ↥Jc ⧸ pPrimeCore 2 ↥Jc ≃* alternatingGroup (Fin 5) :=
     χ.trans (Fintype.equivFinOfCardEq hβ).altCongrHom
   have hJcN : Jc ≤ normalizer (M : Set X) := fun z hz => le_normalizer (hJcM' hz)
   have hU : Jc ⊓ UnbalancedLayer.coreActionKernel M ≤ coreNOf Jc := by
     rcases le_core_or_eq_of_normal (by norm_num) eJc hJcperf inf_le_left (fun l hl =>
-        inf_mem_normalizer' (le_normalizer hl) (mem_normalizer_coreActionKernel (hJcN hl)))
+        LocalAnalysis.WeakClosure81.seven_twelve_root_mem_normalizer_inf (le_normalizer hl) (FooteLit.mem_normalizer_coreActionKernel (hJcN hl)))
       with h | h
     · exact h
     · refine absurd (fun z hz => ?_) hJcK

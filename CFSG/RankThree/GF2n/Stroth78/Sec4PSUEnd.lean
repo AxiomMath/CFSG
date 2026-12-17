@@ -13,6 +13,7 @@ import CFSG.RankThree.GF2n.Stroth78.Sec4ThreeStepA
 import CFSG.RankThree.GF2n.Stroth78.Sec4Two
 import CFSG.RankThree.GF2n.Stroth80.Sec1110TwoCenter
 public import CFSG.Timmesfeld.Bridge.RootStructR2ManySection
+import CFSG.Shared.GH74.Exceptional.UnitaryFourTwo
 
 public section
 
@@ -29,15 +30,9 @@ attribute [local instance] Xsub_normal
 
 namespace Sec4PSUEnd
 
-private theorem isSimpleGroup_U2_four_aux : IsSimpleGroup (U2 4) := by
-  have : IsSimpleGroup CFSG.GH74.Exceptional.PSp43 :=
-    CFSG.ClassicalGroups.Symplectic.isSimpleGroup_statedProj_statedSp (ZMod 3) 2 (by norm_num)
-      (Or.inr (Or.inl ⟨by rw [Nat.card_eq_fintype_card, ZMod.card], le_rfl⟩))
-  exact CFSG.GH74.Exceptional.psp43EquivU2.symm.isSimpleGroup
-
 private theorem commutator_eq_top_of_mulEquiv_U2_four {W : Type*} [Group W] (φ : W ≃* U2 4) :
     commutator W = ⊤ := by
-  have := isSimpleGroup_U2_four_aux
+  have := Quasithin.SimsF5.isSimpleGroup_U2_four
   have hs : IsSimpleGroup W := φ.isSimpleGroup
   refine (IsSimpleGroup.eq_bot_or_eq_top_of_normal (commutator W)).resolve_left fun hb => ?_
   have hc : IsMulCommutative W := (commutator_eq_bot_iff _).1 hb
@@ -128,7 +123,7 @@ theorem nonempty_mulEquiv_U2 (S : Setting z E F) {a : G} {w : ℕ} (h : Sec3Hyp 
       (fischerTransvections (fischerHermitianF4 4) fun v => v ≠ 0 ∧ fischerHermitianF4 4 v v = 0)) :
     Nonempty (↥(Xsub S a) ⧸ Subgroup.center ↥(Xsub S a) ≃* U2 4) := by
   obtain ⟨d₀, hd₀R, hd₀1, φ₀, -⟩ := Sec4PSU.exists_mem_Rbar_mulEquiv_U2 S h h217 h3 hα hpsu
-  have := isSimpleGroup_U2_four_aux
+  have := Quasithin.SimsF5.isSimpleGroup_U2_four
   have hs : IsSimpleGroup ↥(threeResidualQuot d₀) := φ₀.isSimpleGroup
   have hd₀E : d₀ ∈ Subtype.val ⁻¹' Eset S a :=
     Tset_subset_Eset S a (h.mem_Tset_of_mem_Rbar hd₀R hd₀1)
@@ -219,7 +214,7 @@ theorem rhoLin_eq_self_of_finrank_le_five (S : Setting z E F) {a : G} {w : ℕ}
     (hd : Module.finrank (ZMod 2) U ≤ 5) :
     ∀ x ∈ Xsub S a, ∀ u ∈ U, rhoLin S x u = u := by
   obtain ⟨φ⟩ := nonempty_mulEquiv_U2 S h h217 h3 hα hpsu
-  have := isSimpleGroup_U2_four_aux
+  have := Quasithin.SimsF5.isSimpleGroup_U2_four
   have hperf : commutator ↥(Xsub S a) = ⊤ :=
     Group.isPerfect_def.1 (Subgroup.isPerfect_iff.2 (commutator_Xsub S h h217 h3 hα hpsu))
   have h81 : 81 ∣ Nat.card (↥(Xsub S a) ⧸ Subgroup.center ↥(Xsub S a)) := by

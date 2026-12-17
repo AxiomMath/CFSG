@@ -4,6 +4,7 @@ public import CFSG.RankThree.PartOne.S11d.OutTheta
 import CFSG.LieType.CurtisTits.Conclusion
 import CFSG.GroupTheory.LocalCores.Layer.CentralExtension
 import CFSG.RankThree.PartOne.S11d.FourClaimAux
+import CFSG.Mathlib.GroupTheory.GroupAction.Basic
 
 public section
 
@@ -83,12 +84,6 @@ theorem exists_centralizing_lift {p : ℕ} (hp : p.Prime) {I A : Subgroup G}
     rw [hn, Subgroup.normalizerMonoidHom_apply_apply_coe]
   rw [hs'] at h2
   exact mul_inv_eq_iff_eq_mul.mp h2.symm
-
-theorem not_solvable_of_quasisimple {Q : Type*} [Group Q] (hQ : CFSG.IsQuasisimple Q) :
-    ¬ Group.IsSolvable Q := by
-  have := CFSG.LocalCores.isQuasisimple_nontrivial hQ
-  have := hQ.1
-  exact Group.IsPerfect.not_isSolvable Q
 
 section Model
 
@@ -196,7 +191,7 @@ theorem isComponentOf_image (hp : p.Prime) [Finite Γ]
   have hnontriv : ∃ e : ↥E, ε e ≠ 1 := by
     by_contra hcon
     push Not at hcon
-    apply not_solvable_of_quasisimple hE.2.1
+    apply PartTwo.Sec11.fieldCent_not_isSolvable hE.2.1
     have hsolv : Group.IsSolvable ↥(aschbacherSolvableCore p ↥I) :=
       (solvable_prime_complement_core_characterization (H := ↥I) hp).1
     let f : ↥E →* ↥(aschbacherSolvableCore p ↥I) :=
@@ -276,7 +271,7 @@ theorem fieldLike_image (hp : p.Prime) [Finite Γ]
   have hnontriv : ∃ e : ↥E, ε e ≠ 1 := by
     by_contra hcon
     push Not at hcon
-    apply not_solvable_of_quasisimple hEq
+    apply PartTwo.Sec11.fieldCent_not_isSolvable hEq
     have hsolv : Group.IsSolvable ↥(aschbacherSolvableCore p ↥I) :=
       (solvable_prime_complement_core_characterization (H := ↥I) hp).1
     let f : ↥E →* ↥(aschbacherSolvableCore p ↥I) :=
@@ -292,7 +287,7 @@ theorem fieldLike_image (hp : p.Prime) [Finite Γ]
   refine ⟨hnorm, ?_, ?_, t, n, f, hf, ?_⟩
   ·
     intro hmem
-    obtain ⟨x, hx, c, hc, hxc⟩ := exists_mul_of_mem_sup_centralizer' (J := imageOf φ E hEI)
+    obtain ⟨x, hx, c, hc, hxc⟩ := exists_mul_of_mem_sup_centralizer' (L := imageOf φ E hEI)
       (x := ψ ⟨u, huA⟩) hmem
     obtain ⟨e₀, rfl⟩ := hx
     apply hnot
@@ -346,7 +341,7 @@ theorem fieldLike_image (hp : p.Prime) [Finite Γ]
     have hkerR : ε.rangeRestrict.ker ≤ Subgroup.center ↥E := by
       rw [MonoidHom.ker_rangeRestrict]
       exact hkerε
-    exact CFSG.LieType.CurtisTits.lieModel_of_mulEquiv
+    exact LieModel.of_mulEquiv
       (CFSG.LieType.CurtisTits.centralQuotientEquivOfIsQuasisimple hEq hsurj hkerR) hmodel
 
 end Model

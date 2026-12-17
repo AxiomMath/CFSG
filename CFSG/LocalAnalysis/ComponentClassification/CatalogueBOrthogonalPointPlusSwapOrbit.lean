@@ -93,3 +93,13 @@ theorem exists_conj_smul_eq_self_of_orbit_swap (hO : MulAction.orbit A x ⊆ {x,
       (ne_of_smul_swap_left hx hy hyz).symm
 
 end CFSG.ComponentClassification.CatalogueBOrthogonalPointPlusSwap
+
+end
+
+namespace CFSG
+
+public theorem ncard_setOf_and_eq_one {Y : Type*} {b : Set Y} {P : Y → Prop} {x₀ : Y} (h0 : x₀ ∈ b)
+    (hP0 : P x₀) (hP : ∀ x ∈ b, P x → x = x₀) : {x | x ∈ b ∧ P x}.ncard = 1 :=
+  Set.ncard_eq_one.mpr ⟨x₀, Set.ext fun x => ⟨fun h => hP x h.1 h.2, fun h => h ▸ ⟨h0, hP0⟩⟩⟩
+
+end CFSG

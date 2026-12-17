@@ -3,6 +3,8 @@ module
 public import CFSG.GH74.GLS.Stage4.RestX2Q3
 public import CFSG.GH74.GLS.Stage4.RestX2Q2
 public import CFSG.GH74.GLS.Stage4.T9Inequiv
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Shared.Mathlib.FieldTheory.Normal.Defs
 
 public section
 
@@ -58,7 +60,7 @@ theorem RootGrp.conj_pGroup (hb : Ch6Basics D) {E K : Subgroup G} {q : ℕ} (hE 
     IsPGroup D.p ↥(conjBy g E) := by
   have : Fact D.p.Prime := ⟨hb.prime⟩
   obtain ⟨n, hn⟩ := hE.pow
-  exact IsPGroup.of_card (n := n) (by rw [DodecA.card_conjBy, hE.card, hn])
+  exact IsPGroup.of_card (n := n) (by rw [card_conjBy', hE.card, hn])
 
 theorem RootGrp.cent_u {E K : Subgroup G} {q : ℕ} (hE : RootGrp D E K q) :
     conjBy D.a E ≤ Subgroup.centralizer ({D.u} : Set G) := by
@@ -108,7 +110,7 @@ theorem RootGrp.inf_bot (hh : AllX2Hyp D) {E F : Subgroup G} {q q' : ℕ} (hE : 
   rw [eq_bot_iff]
   intro x hx
   have hxz : x ∈ Subgroup.zpowers D.z := hh.K_inter ⟨hF.le hx.2, hE.le hx.1⟩
-  rcases t2C_zpowers_cases hb.z_mul_z hxz with h1 | h1
+  rcases zpowers_cases hb.z_mul_z hxz with h1 | h1
   · exact h1
   · exfalso
     have h2 := hE.exp x hx.1
@@ -197,7 +199,7 @@ theorem allX2_pairs {N₄ : T2N4 G} (hh : AllX2Hyp N₄.toCh6) {α γ : Bool} (h
   have hcards : ∀ (g : G) {E F : Subgroup G} {q q' : ℕ}, RootGrp N₄.toCh6 E N₄.K₂ q →
       RootGrp N₄.toCh6 F N₄.K₁ q' → Nat.card ↥(conjBy g E) * Nat.card ↥(conjBy g F) = q' * q := by
     intro g E F q q' hE hF
-    rw [DodecA.card_conjBy, DodecA.card_conjBy, hE.card, hF.card, mul_comm]
+    rw [card_conjBy', card_conjBy', hE.card, hF.card, mul_comm]
   cases α <;> cases γ
   · exact absurd rfl hαγ
   ·

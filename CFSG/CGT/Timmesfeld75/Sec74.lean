@@ -2,6 +2,7 @@ module
 
 public import CFSG.CGT.Timmesfeld75.Sec74Aux
 public import CFSG.CGT.Timmesfeld75.Sec74Stmt
+import CFSG.Mathlib.Algebra.Group.Basic
 
 public section
 
@@ -39,16 +40,6 @@ theorem exists_conj_transfer' {a b c : G}
         g⁻¹ * ((c * b * c⁻¹)⁻¹ * (c * a * c⁻¹) * (c * b * c⁻¹)) * g := by group
     rwa [e]
 
-theorem comm_of_mul_self_eq_one {a x : G} (ha : a * a = 1) (hx : x * x = 1)
-    (h : (a * x) * (a * x) = 1) : a * x = x * a := by
-  have h1 : a * x * a = x := by
-    calc a * x * a = a * x * a * (x * x) := by rw [hx, mul_one]
-      _ = ((a * x) * (a * x)) * x := by group
-      _ = x := by rw [h, one_mul]
-  calc a * x = a * x * (a * a) := by rw [ha, mul_one]
-    _ = (a * x * a) * a := by group
-    _ = x * a := by rw [h1]
-
 theorem Sec6Ctx.sec74_mem (h66 : Sec66) (h1 : Sec4NoA) (h62 : Sec62) (h63 : Sec63)
     (hc : Sec6Ctx T T₁ n m) (hnat : NaturalSL T (hSub T (normIn T₁ T)) n m)
     (hA8 : ¬ (n = 4 ∧ m = 1)) (hn3 : 3 ≤ n) {a b : G} (ha : a ∈ T) (ha1 : a ≠ 1)
@@ -61,7 +52,7 @@ theorem Sec6Ctx.sec74_mem (h66 : Sec66) (h1 : Sec4NoA) (h62 : Sec62) (h63 : Sec6
   have hTab := hP.wc.1
   have hb2 : b * b = 1 := mul_self_eq_one_of_mem_classD hTab hbD
   have hbi : b⁻¹ = b := inv_eq_of_mul_eq_one_right hb2
-  have ha2 : a * a = 1 := elemAbelian_mul_self hTab ha
+  have ha2 : a * a = 1 := Sporadic.Co2Heavy.mul_self_of_isElemAbelian hTab ha
   have hx2 : (b * a * b) * (b * a * b) = 1 := by
     calc (b * a * b) * (b * a * b) = b * a * (b * b) * a * b := by group
       _ = b * (a * a) * b := by rw [hb2, mul_one]; group

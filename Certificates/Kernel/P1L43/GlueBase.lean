@@ -7,6 +7,10 @@ public import CFSG.Certificates.Kernel.OrbFindSound
 public import CFSG.Certificates.Kernel.P1Model.Facts
 public import CFSG.Certificates.Kernel.Spor.SiftRSound
 public import CFSG.Certificates.Kernel.Misc.ArrBind
+import CFSG.Mathlib.Basic.Finite.Defs
+import CFSG.Certificates.Kernel.Spor.RawAgree
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Shared.Certificates.Kernel.SchreierFam.L43Chain
 
 set_option maxRecDepth 400000
 
@@ -29,22 +33,12 @@ theorem prep_pp {P Q : ℕ} (h : permOK 80 7 (mask 7) (80 * 7) P Q = true) :
 
 theorem hn80 : (80 : ℕ) < 2 ^ 32 := by norm_num
 
-theorem permOfArr_eq {n : ℕ} {t : Array ℕ} {g : Equiv.Perm (Fin n)}
-    (h : CFSG.Monster.B.Co2.Rep n t g) : CFSG.Monster.B.Co2.permOfArr n t = g := by
-  have hc : (∀ i < n, t[i]! < n) ∧ ∀ i < n, ∀ j < n, t[i]! = t[j]! → i = j := by
-    refine ⟨fun i hi => h.lt hi, fun i hi j hj hij => ?_⟩
-    rw [h.apply hi, h.apply hj] at hij
-    have := g.injective (Fin.ext hij)
-    exact congrArg Fin.val this
-  rw [CFSG.Monster.B.Co2.permOfArr, dite_eq_left hc]
-  exact Equiv.ext fun x => Fin.ext (h x)
-
 theorem tp_of_bind {T : Table} {P : ℕ} {g : Equiv.Perm (Fin 80)} (hb : bindT T P = true)
     (hP : PRep 80 7 P g) : tp 80 T = g ∧ CFSG.Sporadic.Th.Rep 80 T g := by
   have h1 : CFSG.Monster.B.Co2.Rep 80 (natArr T) g := by
     rw [arrBind_sound hb]
     exact rep_unpack hP
-  exact ⟨permOfArr_eq h1, co2Rep_natArr_iff.1 h1⟩
+  exact ⟨CFSG.RankThree.Native.permOfArr_eq_of_rep h1, co2Rep_natArr_iff.1 h1⟩
 
 theorem prep_of_bind {T : Table} {P : ℕ} {g : Equiv.Perm (Fin 80)} (hb : bindT T P = true)
     (hT : CFSG.Sporadic.Th.Rep 80 T g) : PRep 80 7 P g := by
@@ -55,28 +49,22 @@ theorem prep_of_bind {T : Table} {P : ℕ} {g : Equiv.Perm (Fin 80)} (hb : bindT
 theorem pp_mul_self {P : ℕ} (h : selfInv P = true) : pp P * pp P = 1 := by
   have h' : permOK 80 7 (mask 7) (80 * 7) P P = true := h
   have h1 := prep_pp h'
-  have h2 := prep_eq (prep_inv h1 h') h1
+  have h2 := Suz27216.suzPrep_eq (SporSch.MOC.prep_inv_of_permOK h1 h') h1
   have h3 := inv_mul_cancel (pp P)
   rwa [h2] at h3
 
 theorem inv_eq_of_mul_self {g : Equiv.Perm (Fin 80)} (h : g * g = 1) : g⁻¹ = g :=
   inv_eq_of_mul_eq_one_right h
 
-theorem binds22240 : Binds 80 7 CertificateChecks.KernelSchreierFam.L43.S 11 6
-    CertificateChecks.KernelSchreierFam.L43.BP chainS baseArr :=
-  ⟨by norm_num, by norm_num, by norm_num, by decide +kernel,
-    fun j hj => arrBind_sound (CertificateChecks.KernelSchreierFam.L43.bS j hj), by decide +kernel,
-    CertificateChecks.KernelSchreierFam.L43.bget⟩
-
 theorem mem_of_sP {P : ℕ} {g : Equiv.Perm (Fin 80)} (hP : PRep 80 7 P g) (h : sP P = true) :
     g ∈ pi.range := by
   unfold sP at h
   rw [CFSG.KS.Raw.Orb.bAnd_eq, CFSG.KS.Raw.Orb.bAnd_eq, Bool.and_eq_true, Bool.and_eq_true] at h
   obtain ⟨h1, h2, h3⟩ := h
-  have hs := siftK_soundR binds22240 CertificateChecks.KernelSchreierFam.L43.perm
+  have hs := siftK_soundR Batch22240.binds CertificateChecks.KernelSchreierFam.L43.perm
     CertificateChecks.KernelSchreierFam.L43.hl rfl (Nat.eq_of_beq_eq_true h1) h2 h3
   rw [range_pi, ← chainQ_eq]
-  exact (siftA_iff_mem_originalSubgroup chainArrays_l43 (by norm_num) chain_check
+  exact (siftA_iff_mem_originalSubgroup chainArrays_l43 (by norm_num) Batch22240.chain
     (rep_unpack hP)).1 hs
 
 theorem comm_of_cm {P Q : ℕ} {g h : Equiv.Perm (Fin 80)} (hP : PRep 80 7 P g)
@@ -109,30 +97,6 @@ theorem ps_lt : ∀ p ∈ ps, p < 80 := by decide
 theorem gens2106 : ∀ k < 2, PRep 80 7 (K2106.G k) (l43Gens k) :=
   prep_gens binds.2.2.2.1 binds.2.2.2.2.1
 
-theorem conj_closed {X : Type*} [Group X] [Finite X] {s O : Set X}
-    (hs : ∀ g ∈ s, ∀ x ∈ O, g * x * g⁻¹ ∈ O) : ∀ g ∈ closure s, ∀ x ∈ O, g * x * g⁻¹ ∈ O := by
-  intro d hd
-  induction hd using Subgroup.closure_induction with
-  | mem x hx => exact hs x hx
-  | one =>
-    intro y hy
-    rw [one_mul, inv_one, mul_one]
-    exact hy
-  | mul a b _ _ ha hb =>
-    intro y hy
-    have e : a * b * y * (a * b)⁻¹ = a * (b * y * b⁻¹) * a⁻¹ := by group
-    rw [e]
-    exact ha _ (hb y hy)
-  | inv a _ ha =>
-    intro y hy
-    obtain ⟨z, hz, e⟩ := surj_of_mapsTo (fun z => a * z * a⁻¹)
-      (fun u v e => by simpa using e) ha y hy
-    have e2 : a⁻¹ * y * a⁻¹⁻¹ = z := by
-      rw [← e]
-      group
-    rw [e2]
-    exact hz
-
 theorem class_facts {N r : ℕ} {G GI T E D S : ℕ → ℕ} {t : Equiv.Perm (Fin 80)}
     (hh : headK 80 7 2 G GI = true) (hg : ∀ k < 2, PRep 80 7 (G k) (l43Gens k))
     (hcl : ∀ i < N, closPt 80 7 2 N G GI T E i = true)
@@ -144,13 +108,13 @@ theorem class_facts {N r : ℕ} {G GI T E D S : ℕ → ℕ} {t : Equiv.Perm (Fi
   obtain ⟨c, hc, hreach, hcl', hinj⟩ := conjOrb_reps (g := l43Gens) (t := t) hn80 hh hg hcl htr
     hr ht ps_lt hK
   rw [closure_gens] at hreach
-  have hcr : c r = t := prep_eq (hc r hr) ht
+  have hcr : c r = t := Suz27216.suzPrep_eq (hc r hr) ht
   have hset : conjClass pi.range t = {y | ∃ i < N, c i = (MonoidHom.id _) y} := by
     ext x
     constructor
     · rintro ⟨g, hg', rfl⟩
       rw [← closure_gens] at hg'
-      refine conj_closed (O := {y | ∃ i < N, c i = (MonoidHom.id _) y}) ?_ g hg' t
+      refine CFSG.conj_closed (S := {y | ∃ i < N, c i = (MonoidHom.id _) y}) ?_ g hg' t
         ⟨r, hr, hcr⟩
       rintro _ ⟨k, hk, rfl⟩ _ ⟨i, hi, rfl⟩
       obtain ⟨j, hj, e⟩ := hcl' i hi k hk
@@ -164,7 +128,7 @@ theorem class_facts {N r : ℕ} {G GI T E D S : ℕ → ℕ} {t : Equiv.Perm (Fi
   rw [hN, card_range] at hmul
   refine ⟨hN, hmul, fun i hi v hv => ?_⟩
   obtain ⟨h, hh', e2⟩ := hreach i hi
-  exact ⟨h, hh', by rw [prep_eq hv (hc i hi), e2]⟩
+  exact ⟨h, hh', by rw [Suz27216.suzPrep_eq hv (hc i hi), e2]⟩
 
 theorem group_facts {N ng : ℕ} {G GI T E D S : ℕ → ℕ}
     (hh : headK 80 7 ng G GI = true)
@@ -269,7 +233,7 @@ theorem dvd_of_words {N ng : ℕ} {G GI H HI T E D S : ℕ → ℕ} {W : List (L
     rw [Nat.eq_of_beq_eq_true h.1]
     exact hP
   change pp (H k) ∈ _
-  rw [prep_eq hH hP']
+  rw [Suz27216.suzPrep_eq hH hP']
   exact hg
 
 theorem dvd_51840 {m c : ℕ} (hm : m = 51840) (h2 : 128 ∣ c) (h3 : 81 ∣ c) (h5 : 5 ∣ c) :
@@ -358,7 +322,7 @@ theorem row_of_check {r : ClassRow} {P : ℕ} {Uo : Option ℕ} {G GI TT E D S :
 
 theorem fac_two : (2 * 6065280 : ℕ).factorization 2 = 8 := by
   rw [show (2 * 6065280 : ℕ) = 2 ^ 8 * 47385 by norm_num,
-    Nat.factorization_mul (by norm_num) (by norm_num), Finsupp.add_apply,
+    Nat.factorization_mul (by norm_num) (by norm_num), add_apply,
     Nat.Prime.factorization_pow Nat.prime_two, Finsupp.single_eq_same,
     Nat.factorization_eq_zero_of_not_dvd (by norm_num)]
 

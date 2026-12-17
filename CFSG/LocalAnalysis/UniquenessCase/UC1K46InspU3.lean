@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.UniquenessCase.UC1K46InspL3
 public import CFSG.LocalAnalysis.UniquenessCase.UCInspL3UG
 public import CFSG.LocalAnalysis.UniquenessCase.UC1K462Inputs
+import CFSG.Mathlib.Algebra.Field.Defs
+import CFSG.Mathlib.Order.Hom.PowersetCard
 
 public section
 
@@ -58,11 +60,6 @@ theorem normalizes_SUid (hσ : ∀ c : K, σ (σ c) = c) {n : ℕ} [Fintype K] {
 
 end Isometry
 
-theorem cube_root_ne_zero {K : Type} [Field K] {ω : K} (hω : ω ^ 2 + ω + 1 = 0) : ω ≠ 0 := by
-  intro h
-  rw [h] at hω
-  simp at hω
-
 section Unipotent
 
 variable {K : Type} [Field K] [CharP K 2]
@@ -73,12 +70,8 @@ def T (ω c : K) : Matrix (Fin 3) (Fin 3) K :=
   1 + c • Matrix.vecMulVec (vU ω) (vU ω)
 
 omit [CharP K 2] in
-theorem cube_eq_one_of_root {ω : K} (hω : ω ^ 2 + ω + 1 = 0) : ω ^ 3 = 1 := by
-  linear_combination (ω - 1) * hω
-
-omit [CharP K 2] in
 theorem vU_dot_vU {ω : K} (hω : ω ^ 2 + ω + 1 = 0) : (vU ω) ⬝ᵥ (vU ω) = 0 := by
-  have h3 := cube_eq_one_of_root (K := K) hω
+  have h3 := omega_cube (K := K) hω
   simp only [vU, dotProduct, Fin.sum_univ_three, Matrix.cons_val_zero, Matrix.cons_val_one,
     Matrix.cons_val_two, Matrix.head_cons, Matrix.tail_cons]
   linear_combination hω + ω * h3
@@ -131,7 +124,7 @@ theorem T_conjTr (σ : K ≃+* K) {ω c : K} (hσω : σ ω = ω) :
 omit [CharP K 2] in
 theorem cycMat_mul_T {ω c : K} (hω : ω ^ 2 + ω + 1 = 0) :
     (cycMat (F := K)) * T ω c * (cycMat (F := K))ᵀ = T ω (ω * c) := by
-  have h3 := cube_eq_one_of_root (K := K) hω
+  have h3 := omega_cube (K := K) hω
   have h4 : ω ^ 4 = ω := by
     have h : ω ^ 4 = ω ^ 3 * ω := by ring
     rw [h, h3, one_mul]
@@ -360,7 +353,7 @@ theorem yEvenSU_ne_one : yEvenSU σ ω hω hσω ≠ 1 := by
   have h00' : (1 : K) + ω ^ 2 = 1 := by
     simpa [yEvenSU, T, vU, Matrix.vecMulVec] using h00
   have hw2 : ω ^ 2 = 0 := add_left_cancel (a := (1 : K)) (by simpa using h00')
-  exact pow_ne_zero 2 (cube_root_ne_zero hω) hw2
+  exact pow_ne_zero 2 (root_ne_zero hω) hw2
 
 theorem xEvenSU_ne_yEvenSU : xEvenSU σ ω hω hσω ≠ yEvenSU σ ω hω hσω := by
   intro h
@@ -370,7 +363,7 @@ theorem xEvenSU_ne_yEvenSU : xEvenSU σ ω hω hσω ≠ yEvenSU σ ω hω hσω
     simpa [xEvenSU, yEvenSU, T, vU, Matrix.vecMulVec] using h00
   rw [CharTwo.add_self_eq_zero] at h00'
   have hw : ω = 0 := by linear_combination hω - h00'.symm
-  exact cube_root_ne_zero hω hw
+  exact root_ne_zero hω hw
 
 omit [CharP K 2] in
 theorem cycMat_transpose_mul : (cycMat (F := K))ᵀ * cycMat (F := K) = 1 := by
@@ -404,7 +397,7 @@ theorem cycSU_mul_yEvenSU :
     cycSU σ * yEvenSU σ ω hω hσω = xEvenSU σ ω hω hσω * cycSU σ := by
   apply Subtype.ext
   apply Units.ext
-  have h3 : ω ^ 3 = 1 := cube_eq_one_of_root (K := K) hω
+  have h3 : ω ^ 3 = 1 := omega_cube (K := K) hω
   have hCY : (cycMat (F := K)) * T ω (ω ^ 2) = T ω 1 * cycMat (F := K) := by
     calc (cycMat (F := K)) * T ω (ω ^ 2) =
         (cycMat (F := K)) * T ω (ω ^ 2) * ((cycMat (F := K))ᵀ * cycMat (F := K)) := by
@@ -478,9 +471,9 @@ theorem exists_conj_SUid (σ : F ≃+* F) (hσσ : ∀ c : F, σ (σ c) = c) {ω
     rw [Matrix.det_diagonal]
     exact Finset.prod_ne_zero_iff.mpr fun i _ => by
       fin_cases i
-      · simpa using cube_root_ne_zero hω
+      · simpa using root_ne_zero hω
       · simp
-      · simpa using pow_ne_zero 2 (cube_root_ne_zero hω)
+      · simpa using pow_ne_zero 2 (root_ne_zero hω)
   have hMB' : M * B = B * D := by simpa [D] using hMB
   have hCBc' : cycMat (F := F) * Bc = Bc * D := by simpa [D] using hCBc
   let Bg : GL (Fin 3) F := Matrix.GeneralLinearGroup.mkOfDetNeZero B hBdet
@@ -602,7 +595,7 @@ theorem inspPair_suid_of_std (σ : K ≃+* K) (hσ : ∀ c : K, σ c = c ^ p ^ f
     by_contra h
     have h0 : f = 0 := by omega
     subst h0
-    have h2 : 2 ≤ p ^ 0 := two_le_of_card_eq_sq hK
+    have h2 : 2 ≤ p ^ 0 := two_le_of_card_sq hK
     rw [pow_zero] at h2
     omega
   have h3 : (3 : K) ≠ 0 := three_ne_zero_of_pow_mod_one hf hq

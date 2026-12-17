@@ -112,7 +112,7 @@ theorem noCent (h : Setup30 G x K A y) (hT : IsZT x y T) (hF : Prop301Concl x y 
     rwa [hx, pow_two] at this
   let f₂ : ↥(Ux x y) →* CentralizerBar y := (proj y).comp (Subgroup.inclusion inf_le_right)
   have hBperf : ⁅B, B⁆ = B :=
-    commutator_self_of_isQuasisimple (assembly_isQuasisimple_of_isComponent hB)
+    StandardType.commutator_self_eq_of_isQuasisimple (assembly_isQuasisimple_of_isComponent hB)
   have hBrange : B ≤ f₂.range := by
     intro b hb
     obtain ⟨g, hg, hgb⟩ := proj_cent y (u := ⟨x, hxy⟩) (Subtype.ext hx2) b (hBx b hb).symm

@@ -7,6 +7,11 @@ public import CFSG.Certificates.Kernel.LceSP.Popcount
 import CFSG.Certificates.Kernel.Common.Harness
 public import CFSG.Certificates.Kernel.LceSP.Base
 public import Certificates.Data.Kernel.LceSTab
+import CFSG.Init.Prelude
+import CFSG.Mathlib.Algebra.BigOperators.Group.Finset.Defs
+import CFSG.Mathlib.Data.Array
+import CFSG.Mathlib.Data.Bool.Basic
+import CFSG.Shared.Init.Data.Nat.Package
 
 public section
 
@@ -14,12 +19,6 @@ namespace Certificates.Kernel.HJ12K
 
 open CFSG.KC.Mat12P CFSG.KC.Mat8P CFSG.Quasithin.H13.MatNCert CFSG.GammaU.Native
   CFSG.LocalAnalysis.UniquenessCase.PartTwo.Inputs1719.HJ12
-
-theorem nat_beq (a b : ℕ) : (a == b) = Nat.beq a b :=
-  Bool.eq_iff_iff.2 (by rw [beq_iff_eq, Nat.beq_eq])
-
-theorem nat_ble (a b : ℕ) : decide (a ≤ b) = Nat.ble a b :=
-  Bool.eq_iff_iff.2 (by rw [decide_eq_true_iff, Nat.ble_eq])
 
 theorem unpackA_toList (X : ℕ) : (unpackA X).toList = unpackQ X := rfl
 
@@ -53,7 +52,7 @@ theorem mulR_unpackA (X Y : ℕ) : mulR (unpackA X) (unpackA Y) = unpackA (mulQ 
 
 theorem beq_unpackA {X Y : ℕ} (hX : X < 2 ^ 144) (hY : Y < 2 ^ 144) :
     (unpackA X == unpackA Y) = (X == Y) := by
-  rw [GammaUList.beq_toList, unpackA_toList, unpackA_toList, unpackQ_beq hX hY]
+  rw [GilmanCensusK.arr_beq_toList, unpackA_toList, unpackA_toList, unpackQ_beq hX hY]
 
 theorem unpackA_inj {X Y : ℕ} (hX : X < 2 ^ 144) (hY : Y < 2 ^ 144) (h : unpackA X = unpackA Y) :
     X = Y :=
@@ -127,7 +126,7 @@ theorem testBit_laneMask : ∀ (A : List ℕ) (j i v : ℕ), v < 4096 → j + A.
   | c :: A, j, i, v, hv, hl => by
     rw [List.length_cons] at hl
     rw [laneMask, mvN, Nat.testBit_xor, Nat.testBit_xor, ← Nat.shiftRight_succ,
-      testBit_laneMask A (j + 1) i v hv (by omega), testBit_iteQ, testBit_iteQ,
+      testBit_laneMask A (j + 1) i v hv (by omega), CFSG.testBit_ite, CFSG.testBit_ite,
       lane_testBit j (by omega) v hv, Nat.testBit_shiftRight, Bool.and_comm]
     simp only [Nat.add_zero]
 
@@ -170,18 +169,10 @@ theorem fixMask_testBit (X : ℕ) {v : ℕ} (hv : v < 4096) :
 theorem fixCodes_unpackA (X : ℕ) : fixCodes (unpackA X) = fixQ X := by
   rw [fixCodes, fixQ, bitsM]
   refine List.filter_congr fun v hv => ?_
-  rw [appN_unpackA, nat_beq, fixMask_testBit X (List.mem_range.1 hv)]
-
-theorem length_filter_range (p : ℕ → Bool) : ∀ n,
-    ((List.range n).filter p).length = ∑ j ∈ Finset.range n, if p j = true then 1 else 0
-  | 0 => rfl
-  | n + 1 => by
-    rw [List.range_succ, List.filter_append, List.length_append, length_filter_range p n,
-      Finset.sum_range_succ]
-    cases h : p n <;> simp [h]
+  rw [appN_unpackA, CFSG.KC.NatBuckets.beqN, fixMask_testBit X (List.mem_range.1 hv)]
 
 theorem bitsM_length (M : ℕ) : (bitsM M).length = CFSG.KC.pc4096 M := by
-  rw [bitsM, length_filter_range, CFSG.Certificates.LceP.pc4096_eq]
+  rw [bitsM, CFSG.length_filter_range, CFSG.Certificates.LceP.pc4096_eq]
   refine Finset.sum_congr rfl fun j _ => ?_
   rw [Nat.testBit_eq_decide_div_mod_eq]
   rcases Nat.mod_two_eq_zero_or_one (M / 2 ^ j) with h | h <;> simp [h]
@@ -285,7 +276,9 @@ theorem bfsClosure_eq (gs : List ℕ) : ∀ (fuel : ℕ) (fr vis : List ℕ) (h 
       rcases List.mem_append.1 hq with hq | hq
       · exact hfr q hq
       · exact hvis q hq
-    rw [bfsClosure, closQ, r1, List.isEmpty_map]
+    rw [bfsClosure, closQ]
+    dsimp only
+    rw [r1, List.isEmpty_map]
     split_ifs with he
     · exact ⟨by rw [List.map_append], hfv⟩
     · rw [← List.map_append]
@@ -350,7 +343,7 @@ theorem gensOKN_of (gs : List ℕ) (h : gensOKQ gs = true) : gensOKN (gs.map unp
   rw [invR_unpackA hi, okRows_unpackA, okRows_unpackA, mulR_unpackA, mulR_unpackA, idR_eq,
     beq_unpackA (mulQ_lt _ _) oneQ_lt, beq_unpackA (mulQ_lt _ _) oneQ_lt]
   rw [invOKQ, Bool.and_eq_true] at hi
-  rw [nat_beq, nat_beq, hi.1, hi.2]
+  rw [CFSG.KC.NatBuckets.beqN, CFSG.KC.NatBuckets.beqN, hi.1, hi.2]
   rfl
 
 theorem x7_sound {x : ℕ} (hx : x < 2 ^ 144) (h : x7Core x = true) :
@@ -359,7 +352,7 @@ theorem x7_sound {x : ℕ} (hx : x < 2 ^ 144) (h : x7Core x = true) :
       unpackA x != idR && fixCodes (unpackA x) == [0]) = true := by
   rw [x7Core] at h
   simp only [mulR_unpackA, idR_eq, fixCodes_unpackA, bne, beq_unpackA (mulQ_lt _ _) oneQ_lt,
-    beq_unpackA hx oneQ_lt, nat_beq]
+    beq_unpackA hx oneQ_lt, CFSG.KC.NatBuckets.beqN]
   exact h
 
 theorem hjX7Check_of (h : x7Q = true) : hjX7Check = true := by
@@ -383,9 +376,9 @@ theorem p3_sound (gs : List ℕ) (_hgs : ∀ g ∈ gs, g < 2 ^ 144) (J : ℕ) (_
   refine ⟨⟨⟨⟨gensOKN_of gs h1, ?_⟩, ?_⟩, ?_⟩, ?_⟩
   · rw [hE, closedCheck_eq gs _ hEv]
     exact h2
-  · rw [hE, dedup_length hEv h3, nat_beq]
+  · rw [hE, dedup_length hEv h3, CFSG.KC.NatBuckets.beqN]
     exact h4
-  · rw [mulR_unpackA, mulR_unpackA, idR_eq, beq_unpackA (mulQ_lt _ _) oneQ_lt, nat_beq]
+  · rw [mulR_unpackA, mulR_unpackA, idR_eq, beq_unpackA (mulQ_lt _ _) oneQ_lt, CFSG.KC.NatBuckets.beqN]
     exact h5
   · rw [hE, mulR_unpackA, idR_eq]
     rw [List.all_eq_true] at h6 ⊢
@@ -396,7 +389,7 @@ theorem p3_sound (gs : List ℕ) (_hgs : ∀ g ∈ gs, g < 2 ^ 144) (J : ℕ) (_
     rw [List.all_eq_true] at this ⊢
     intro p hp
     obtain ⟨p', hp', rfl⟩ := List.mem_map.1 hp
-    rw [mulR_unpackA, beq_unpackA (mulQ_lt _ _) oneQ_lt, fixCodes_length, nat_beq, nat_ble]
+    rw [mulR_unpackA, beq_unpackA (mulQ_lt _ _) oneQ_lt, fixCodes_length, CFSG.KC.NatBuckets.beqN, CFSG.decLeN]
     exact this p' hp'
 
 theorem hjP3Check_of (h : p3Q = true) : hjP3Check = true := by
@@ -407,3 +400,81 @@ theorem hjP3Check_of (h : p3Q = true) : hjP3Check = true := by
 end Certificates.Kernel.HJ12K
 
 end
+
+namespace Certificates.Kernel.AS91K468
+open CFSG.KC.Mat12P
+open Certificates.Kernel.HJ12K
+open CFSG.GF2Type.Smith1979.GammaU
+open CFSG.GF2Type.Smith1979.GammaU.StepA
+
+public theorem idRS : idR = unpackA oneQ := idR_eq
+
+end Certificates.Kernel.AS91K468
+
+namespace Certificates.Kernel.AS91K468
+open CFSG.KC.Mat12P
+open Certificates.Kernel.HJ12K
+open CFSG.GF2Type.Smith1979.GammaU
+open CFSG.GF2Type.Smith1979.GammaU.StepA
+
+public theorem mulRS (X Y : ℕ) : mulR (unpackA X) (unpackA Y) = unpackA (mulQ X Y) := mulR_unpackA X Y
+
+end Certificates.Kernel.AS91K468
+
+namespace Certificates.Kernel.AS91K468
+open CFSG.KC.Mat12P
+open Certificates.Kernel.HJ12K
+open CFSG.GF2Type.Smith1979.GammaU
+
+public theorem appNS (X n : ℕ) : appN (unpackA X) n = mvNR (unpackQ X) n := appN_unpackA X n
+
+end Certificates.Kernel.AS91K468
+
+namespace Certificates.Kernel.AS91K468
+open Certificates.Kernel.HJ12K
+
+public theorem ofListS {L : List ℕ} (hL : ∀ q ∈ L, q < 2 ^ 144) {y : ℕ} (hy : y < 2 ^ 144) :
+    (Std.HashSet.ofList (L.map unpackA)).contains (unpackA y) = L.contains y := by
+  rw [Std.HashSet.contains_ofList, contains_map hL hy]
+
+end Certificates.Kernel.AS91K468
+
+namespace Certificates.Kernel.AS91K468
+open Certificates.Kernel.HJ12K
+open CFSG.GF2Type.Smith1979.GammaU
+open CFSG.GF2Type.Smith1979.GammaU.Enum
+
+public theorem _root_.Certificates.Kernel.AS91K45.closedCheck_A (gs X : List ℕ) (hX : ∀ q ∈ X, q < 2 ^ 144) :
+    closedCheck (gs.map unpackA) (X.map unpackA) = closedQ gs X := closedCheck_eq gs X hX
+
+end Certificates.Kernel.AS91K468
+
+namespace Certificates.Kernel.AS91K468
+open Certificates.Kernel.HJ12K
+
+public theorem beqS {X Y : ℕ} (hX : X < 2 ^ 144) (hY : Y < 2 ^ 144) :
+    (unpackA X == unpackA Y) = Nat.beq X Y := by
+  rw [beq_unpackA hX hY, CFSG.KC.NatBuckets.beqN]
+
+end Certificates.Kernel.AS91K468
+
+namespace Certificates.Kernel.AS91K468
+open Certificates.Kernel.HJ12K
+open CFSG.GF2Type.Smith1979.GammaU
+
+public theorem invRS {g r : ℕ} (h : invOKQ g r = true) : Viol.invR (unpackA g) = unpackA r :=
+  invR_unpackA h
+
+end Certificates.Kernel.AS91K468
+
+namespace Certificates.Kernel.AS91S42
+open Certificates.Kernel.HJ12K
+open CFSG.GF2Type.Smith1979.GammaU
+open CFSG.GF2Type.Smith1979.GammaU.Enum
+
+public theorem enumGrp_uA (gs : List ℕ) :
+    enumGrp (gs.map unpackA) = (enumQ gs).map unpackA ∧ ∀ q ∈ enumQ gs, q < 2 ^ 144 := by
+  rw [enumGrp_native]
+  exact enumGrp_eq gs
+
+end Certificates.Kernel.AS91S42

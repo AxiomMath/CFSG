@@ -1,6 +1,7 @@
 module
 
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.PFchapter4section2.claim_13
+import CFSG.Mathlib.Algebra.CharP.Invertible
 
 namespace CFSG
 end CFSG

@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.StandardType.GGSixBstarExcFramesHalf
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -61,11 +62,11 @@ theorem pow_le_card_of_kg {τ : Tag} {K : Type} [Field K] {p : ℕ} (hp : p.Prim
           rw [show e * (e⁻¹ * u' * e) * e⁻¹ = u' by group]
           exact hu')
         exact h3
-    refine TableB.le_twoLocalRank hp.one_lt hTL (TableB.le_pRank_of_le hp.one_lt hle
+    refine TableB.le_twoLocalRank hp.one_lt hTL (LocalAnalysis.RankThreeTheoremC.pRank_ge_of_elemAbelian_card hp.one_lt hle
       (isElemAbelian_map_frame χ hE) ?_)
     rw [Subgroup.card_map_of_injective hχ, hEc]
   have hEs := isElemAbelian_comap_frame χ hχ hB.2.1
-  have hcard : Nat.card (Bs.comap χ) = Nat.card Bs := card_comap_of_le_range χ hχ hBsR
+  have hcard : Nat.card (Bs.comap χ) = Nat.card Bs := ktw_card_comap χ hχ hBsR
   have hge : p ^ (τ.rank - 1) ≤ Nat.card (Bs.comap χ) := by
     rw [hcard]
     calc p ^ (τ.rank - 1) ≤ p ^ LargeEvenTwoLocalRank p G := Nat.pow_le_pow_right hp.pos hrk

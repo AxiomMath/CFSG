@@ -4,6 +4,10 @@ public import CFSG.RankThree.PartTwo.Sec4.Item413CoverProofTools
 public import CFSG.RankThree.PartTwo.Sec4.Item4Res3ProofInputs
 public import CFSG.RankThree.PartTwo.Sec4.Item423Res2ProofCharThree
 public import CFSG.RankThree.PartTwo.Sec4.Item45Closed
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Shared.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 
@@ -17,39 +21,7 @@ open scoped MatrixGroups
 
 namespace Res413Cover
 
-theorem mem_range_conj_of_pow_three {T : Type*} [Group T] (hout : ¬ 3 ∣ Nat.card (Outer T))
-    {x : MulAut T} (hx : x ^ 3 = 1) : x ∈ (MulAut.conj : T →* MulAut T).range := by
-  set y : Outer T := QuotientGroup.mk x with hy
-  have h1 : orderOf y ∣ 3 := by
-    apply orderOf_dvd_of_pow_eq_one
-    rw [hy, ← QuotientGroup.mk_pow, hx]
-    rfl
-  have h2 : orderOf y ∣ Nat.card (Outer T) := orderOf_dvd_natCard _
-  rcases (Nat.dvd_prime Nat.prime_three).mp h1 with h3 | h3
-  · exact (QuotientGroup.eq_one_iff (N := inner T) x).mp (orderOf_eq_one_iff.mp h3)
-  · rw [h3] at h2
-    exact absurd h2 hout
-
-theorem center_eq_bot_of_equiv {X Y : Type*} [Group X] [Group Y] (e : X ≃* Y)
-    (hY : Subgroup.center Y = ⊥) : Subgroup.center X = ⊥ := by
-  rw [eq_bot_iff]
-  intro x hx
-  have hex : e x ∈ Subgroup.center Y := by
-    rw [Subgroup.mem_center_iff] at hx ⊢
-    intro y
-    obtain ⟨y', rfl⟩ := e.surjective y
-    rw [← map_mul, ← map_mul, hx y']
-  rw [hY, Subgroup.mem_bot] at hex
-  exact Subgroup.mem_bot.mpr (e.injective (hex.trans (map_one e).symm))
-
 variable {G : Type} [Group G] [Finite G]
-
-theorem thetaQuotMulAut_pow_three' {L : Subgroup G} {x : G}
-    (hx : x ∈ Subgroup.normalizer (L : Set G)) (hx3 : x ^ 3 = 1) :
-    thetaQuotMulAut L (compAction L ⟨x, hx⟩) ^ 3 = 1 := by
-  rw [← map_pow, ← map_pow]
-  have h : (⟨x, hx⟩ : Subgroup.normalizer (L : Set G)) ^ 3 = 1 := Subtype.ext (by simpa using hx3)
-  rw [h, map_one, map_one]
 
 theorem center_pow_three_eq_one {L : Subgroup G}
     (hZ : Subgroup.center (L ⧸ aschbacherSolvableCore 3 L) = ⊥) :
@@ -88,14 +60,14 @@ theorem false_of_noEnineAction (h45 : Item4_5) {L A E : Subgroup G} {c : G}
   obtain ⟨m, hm5, hm⟩ := exists_card_eq_of_four_lt_pRank hA hr
   have hcAC : c ∈ A ⊓ Subgroup.centralizer (L : Set G) := hAc ▸ Subgroup.mem_zpowers c
   have hAN : A ≤ Subgroup.normalizer (L : Set G) :=
-    h45 G hG A (isPGroup_of_isElemAbelian hA) (Or.inr ⟨hA, m, by omega, hm⟩) L
+    h45 G hG A (LocalAnalysis.GLTheoremA.H1017.isPGroup_of_elemAbelian3' hA) (Or.inr ⟨hA, m, by omega, hm⟩) L
       (mem_thetaComponents_of_isComponent3 hL)
   have hZL := odd_card_center_of_le_normalizer hG hA (by omega) hm hAN
   have hinner : ∀ a ∈ A, ∃ l ∈ L, ∀ x ∈ L, a * x * a⁻¹ = l * x * l⁻¹ := by
     intro a ha
     refine exists_inner_of_not_inducesOuterTheta hL.1 (hAN ha) ?_
     rintro ⟨ha', hout'⟩
-    exact hout' (mem_range_conj_of_pow_three hout (thetaQuotMulAut_pow_three' ha' (hA.2 a ha)))
+    exact hout' (Item434Kit.mem_range_conj_of_pow_three hout (Sec11.KS11LieProof.thetaQuotMulAut_pow_three ha' (hA.2 a ha)))
   have hZ3 := center_pow_three_eq_one hZ
   have hdec := exists_mem_inf_of_forall_inner hZ3 hAmax hAc hinner
   have hc3' : c ^ 3 = 1 := by rw [← hc3]; exact pow_orderOf_eq_one c
@@ -108,7 +80,7 @@ theorem false_of_noEnineAction (h45 : Item4_5) {L A E : Subgroup G} {c : G}
   obtain ⟨D, T₁, hDB, hD9, hT₁L, hT₁2, hDN, hTD⟩ :=
     exists_two_subgroup_of_isTriple413 hG hL hT hdec hcL h81
   obtain ⟨D', T', hD', hD'9, hT', hD'T', hT'D'⟩ := exists_thetaQuot_of_two_subgroup hL.1 hZL
-    (isElemAbelian_of_le hA (hDB.trans inf_le_left)) (hDB.trans inf_le_right) hD9 hT₁L hT₁2 hDN
+    (HardMathSupport.Solomon.LocalBalance.Lemma27Ns.bf_isElemAbelian_of_le hA (hDB.trans inf_le_left)) (hDB.trans inf_le_right) hD9 hT₁L hT₁2 hDN
     hTD
   exact hT'D' (hK D' T' hD' hD'9 hT' hD'T')
 
@@ -127,7 +99,7 @@ theorem le_centralizer_of_sl {e : ℕ} (he : e ≠ 0) {X : Type} [Group X] [Fini
   set φ := θ.trans (MulAut.conj g⁻¹) with hφ
   set D₁ := D.map φ.toMonoidHom with hD₁
   set T₂ := T.map φ.toMonoidHom with hT₂
-  have hD₁e : CFSG.Assembly.IsElemAbelian 3 D₁ := isElemAbelian_map _ hD
+  have hD₁e : CFSG.Assembly.IsElemAbelian 3 D₁ := LocalAnalysis.RankThreeTheoremC.r1s_isElemAbelian_map _ hD
   have hD₁9 : 3 ^ 2 ≤ Nat.card D₁ := by
     rw [hD₁, Subgroup.card_map_of_injective φ.injective]
     norm_num
@@ -164,7 +136,7 @@ theorem le_centralizer_of_sl {e : ℕ} (he : e ≠ 0) {X : Type} [Group X] [Fini
     have hU := commutator_mem_heis (hle hv) hv1 hwv' (hle hr)
     have hW : r * w * r⁻¹ * w⁻¹ ∈ T₂ :=
       T₂.mul_mem ((Subgroup.mem_normalizer_iff.mp (hD₁T₂ hr) w).mp hwT) (T₂.inv_mem hwT)
-    have h1 := eq_one_of_isPGroup_two hT₂2 hW (pow_three_eq_one_of_mem_heis hU)
+    have h1 := S4Free.eq_one_of_pow_three hT₂2 hW (pow_three_eq_one_of_mem_heis hU)
     calc r * w = (r * w * r⁻¹ * w⁻¹) * (w * r) := by group
       _ = w * r := by rw [h1, one_mul]
   intro t ht
@@ -184,7 +156,7 @@ theorem le_centralizer_of_su {e : ℕ} (he : e ≠ 0) {X : Type} [Group X] [Fini
   set φ := θ.trans (MulAut.conj g⁻¹) with hφ
   set D₁ := D.map φ.toMonoidHom with hD₁
   set T₂ := T.map φ.toMonoidHom with hT₂
-  have hD₁e : CFSG.Assembly.IsElemAbelian 3 D₁ := isElemAbelian_map _ hD
+  have hD₁e : CFSG.Assembly.IsElemAbelian 3 D₁ := LocalAnalysis.RankThreeTheoremC.r1s_isElemAbelian_map _ hD
   have hD₁9 : 3 ^ 2 ≤ Nat.card D₁ := by
     rw [hD₁, Subgroup.card_map_of_injective φ.injective]
     norm_num
@@ -223,7 +195,7 @@ theorem le_centralizer_of_su {e : ℕ} (he : e ≠ 0) {X : Type} [Group X] [Fini
     have h3 := commutator_pow_three_heisU (hle hv).1 hv1 hwv' (hle hr).1
     have hW : r * w * r⁻¹ * w⁻¹ ∈ T₂ :=
       T₂.mul_mem ((Subgroup.mem_normalizer_iff.mp (hD₁T₂ hr) w).mp hwT) (T₂.inv_mem hwT)
-    have h1 := eq_one_of_isPGroup_two hT₂2 hW h3
+    have h1 := S4Free.eq_one_of_pow_three hT₂2 hW h3
     calc r * w = (r * w * r⁻¹ * w⁻¹) * (w * r) := by group
       _ = w * r := by rw [h1, one_mul]
   intro t ht
@@ -237,7 +209,7 @@ theorem center_SU_nine_eq_bot :
     Subgroup.center (SU (unitaryInvolution (GaloisField 3 (2 * 2)) 3 2) 3) = ⊥ := by
   have hF := card_galois_two_mul (e := 2) two_ne_zero
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
-  refine center_eq_bot_of_equiv (equivStatedSU hF 3) ?_
+  refine GorensteinWalter.center_eq_bot_of_mulEquiv (equivStatedSU hF 3) ?_
   rw [(isQuasisimple_statedSU_of_card hF le_rfl (by decide)).2]
   exact statedScalars_subgroupOf_statedSU_eq_bot _
 
@@ -257,7 +229,7 @@ theorem inputs413L3Nine_of (h45 : Item4_5) : Inputs413L3Nine := by
         (CFSG.ComponentClassification.OuterAutomorphisms.equivalence θ).toEquiv] at h
       have := h3.trans h
       omega
-    · exact center_eq_bot_of_equiv θ (center_SL_three_eq_bot _)
+    · exact GorensteinWalter.center_eq_bot_of_mulEquiv θ (center_SL_three_eq_bot _)
     · intro D T hD hD9 hT hDT
       exact le_centralizer_of_sl two_ne_zero θ hD hD9 hT hDT
   ·
@@ -270,7 +242,7 @@ theorem inputs413L3Nine_of (h45 : Item4_5) : Inputs413L3Nine := by
         (CFSG.ComponentClassification.OuterAutomorphisms.equivalence θ).toEquiv] at h
       have := h3.trans h
       omega
-    · exact center_eq_bot_of_equiv θ center_SU_nine_eq_bot
+    · exact GorensteinWalter.center_eq_bot_of_mulEquiv θ center_SU_nine_eq_bot
     · intro D T hD hD9 hT hDT
       exact le_centralizer_of_su two_ne_zero θ hD hD9 hT hDT
 

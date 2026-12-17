@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.T171ShapeExcActOuterCartan
+import CFSG.Shared.HardMathSupport.Timmesfeld.RootAut.Count
 
 public section
 
@@ -12,38 +13,6 @@ open CFSG.Blueprint.Chevalley CFSG.LieType.Chevalley CFSG.LieType.Steinberg.Adjo
   CFSG.HardMathSupport.Timmesfeld.RootAut CFSG.LieType.AlgebraicGroups
   CFSG.HardMathSupport.Timmesfeld.Proving TauCeti
 
-private theorem d4center_aux1 (t : DynkinType) (ht : t.Valid) (i : Fin t.rank)
-    (j : Fin t.numRoots) :
-    (t.simplyConnectedRootDatum ht).toLinearMap
-        ((t.simplyConnectedRootDatum ht).root (t.simpleIndex ht i))
-        ((t.simplyConnectedRootDatum ht).coroot j)
-      = ∑ k, t.cartanMatrix i k * (t.simplyConnectedRootDatum ht).coroot j k := by
-  have hx : (t.simplyConnectedRootDatum ht).coroot j =
-      ∑ k, (t.simplyConnectedRootDatum ht).coroot j k •
-        (t.simplyConnectedRootDatum ht).coroot (t.simpleIndex ht k) := by
-    funext l
-    rw [Finset.sum_apply]
-    simp only [Pi.smul_apply, smul_eq_mul, DynkinType.coroot_simpleIndex, Pi.single_apply]
-    rw [Finset.sum_eq_single l]
-    · simp
-    · intro b _ hb; simp [show l ≠ b from fun h => hb h.symm]
-    · intro h; simp at h
-  conv_lhs => rw [hx]
-  rw [map_sum]
-  refine Finset.sum_congr rfl fun k _ => ?_
-  rw [map_smul, smul_eq_mul, RootPairing.root_coroot_eq_pairing,
-    DynkinType.pairing_simpleIndex]
-  ring
-
-private theorem d4center_aux2 (t : DynkinType) (ht : t.Valid) (i : Fin t.rank)
-    (j : Fin t.numRoots) :
-    coordReflect t.cartanMatrix i ((t.simplyConnectedRootDatum ht).coroot j) =
-      (t.simplyConnectedRootDatum ht).coroot
-        ((t.simplyConnectedRootDatum ht).reflectionPerm (t.simpleIndex ht i) j) := by
-  rw [coordReflect, ← DynkinType.coroot_simpleIndex t ht i,
-    ← d4center_aux1 t ht i j,
-    ← RootPairing.reflectionPerm_coroot]
-
 private theorem d4center_aux3 (t : DynkinType) (ht : t.Valid) {x : Fin t.rank → ℤ}
     (hx : IsOrbitRoot t.cartanMatrix x) :
     ∃ j : Fin t.numRoots, (t.simplyConnectedRootDatum ht).coroot j = x := by
@@ -52,7 +21,7 @@ private theorem d4center_aux3 (t : DynkinType) (ht : t.Valid) {x : Fin t.rank �
   | reflect i _ ih =>
       obtain ⟨j, rfl⟩ := ih
       exact ⟨(t.simplyConnectedRootDatum ht).reflectionPerm (t.simpleIndex ht i) j,
-        (d4center_aux2 t ht i j).symm⟩
+        (I167.exc_component_shape_aux2 t ht i j).symm⟩
 
 private theorem d4center_aux4 (t : DynkinType) (ht : t.Valid)
     (l : List (t.simplyConnectedBase ht).support) (i : Fin t.numRoots)
@@ -68,10 +37,10 @@ private theorem d4center_aux4 (t : DynkinType) (ht : t.Valid)
       let i0 := (t.simpleSupportEquivSimplyConnectedBase ht).symm a
       have hcoe : ((a : (t.simplyConnectedBase ht).support) : Fin t.numRoots) =
           t.simpleIndex ht i0 := by
-        rw [← DynkinType.coe_simpleSupportEquivSimplyConnectedBase t ht i0]
+        rw [← DynkinType.coe_simpleSupportEquivSimplyConnectedBase_apply t ht i0]
         exact (congrArg Subtype.val
           (Equiv.apply_symm_apply (t.simpleSupportEquivSimplyConnectedBase ht) a)).symm
-      rw [hcoe, ← d4center_aux2 t ht i0]
+      rw [hcoe, ← I167.exc_component_shape_aux2 t ht i0]
       exact IsOrbitRoot.reflect i0 (ih i hi)
 
 private theorem d4center_aux5 (t : DynkinType) (ht : t.Valid) (j : Fin t.numRoots) :
@@ -84,7 +53,7 @@ private theorem d4center_aux5 (t : DynkinType) (ht : t.Valid) (j : Fin t.numRoot
     (t.simplyConnectedBase ht) w
   let i0 := (t.simpleSupportEquivSimplyConnectedBase ht).symm ⟨i, hi⟩
   have hi0 : t.simpleIndex ht i0 = i := by
-    rw [← DynkinType.coe_simpleSupportEquivSimplyConnectedBase t ht i0]
+    rw [← DynkinType.coe_simpleSupportEquivSimplyConnectedBase_apply t ht i0]
     exact congrArg Subtype.val
       (Equiv.apply_symm_apply (t.simpleSupportEquivSimplyConnectedBase ht) ⟨i, hi⟩)
   have hstart : IsOrbitRoot t.cartanMatrix

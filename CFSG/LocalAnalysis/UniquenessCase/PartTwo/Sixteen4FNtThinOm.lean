@@ -6,6 +6,7 @@ import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenC163Alt
 import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Section18.EighteenThirteen
 public import CFSG.ClassicalGroups.Orthogonal.Matrix
 public import CFSG.LieType.Universal.Spin.Forms
+import CFSG.Shared.LocalAnalysis.UniquenessCase.UC22P22d
 
 public section
 
@@ -16,37 +17,6 @@ open CFSG.LieType.BorelTits (orthGroup statedOmega_le_orthGroup)
 open CFSG.ClassicalGroups.Orthogonal (toLinEquiv closure_isometries_eq_comap)
 
 variable {Y : Type} [Group Y] [Finite Y]
-
-private theorem w183_isSolvable_statedProj_statedOmega_le_two
-    {ι : Type} [Fintype ι] [DecidableEq ι] {K : Type} [Field K] [CharP K 2]
-    (Q₀ : (ι → K) → K) (Q : QuadraticForm K (ι → K)) (hQ : ⇑Q = Q₀)
-    (hnd : (QuadraticMap.polarBilin Q).Nondegenerate)
-    (hdim : Module.finrank K (ι → K) ≤ 2) :
-    Group.IsSolvable (StatedProj (StatedOmega Q₀)) := by
-  have : Group.IsSolvable (TauCeti.QuadraticMap.orthogonalGroup Q) :=
-    CFSG.StandardType.LayerCores.OrthRegular.isSolvable_orthogonalGroup_of_finrank_le_two
-      hnd hdim
-  have hEq : orthGroup Q₀ =
-      (TauCeti.QuadraticMap.orthogonalGroup Q).comap (toLinEquiv ι K).toMonoidHom :=
-    closure_isometries_eq_comap (Q := Q) (Q₀ := Q₀) hQ
-  have hOrth : Group.IsSolvable ↥(orthGroup Q₀) := by
-    have hmap : (orthGroup Q₀).map (toLinEquiv ι K).toMonoidHom =
-        TauCeti.QuadraticMap.orthogonalGroup Q := by
-      rw [hEq]
-      exact Subgroup.map_comap_eq_self_of_surjective
-        (toLinEquiv ι K).surjective _
-    let e := ((orthGroup Q₀).equivMapOfInjective
-      (toLinEquiv ι K).toMonoidHom (toLinEquiv ι K).injective).trans
-        (MulEquiv.subgroupCongr hmap)
-    exact Group.isSolvable_of_isSolvable_injective
-      (f := e.toMonoidHom) e.injective
-  have := hOrth
-  have : Group.IsSolvable ↥(StatedOmega Q₀) :=
-    Group.isSolvable_of_isSolvable_injective
-      (f := Subgroup.inclusion (statedOmega_le_orthGroup Q₀))
-      (Subgroup.inclusion_injective _)
-  exact Group.isSolvable_of_surjective
-    (QuotientGroup.mk'_surjective ((StatedScalars ι K).subgroupOf (StatedOmega Q₀)))
 
 private theorem w183_four_le_of_isOmegaPlus
     {X : Type} [Group X] {n a : ℕ}
@@ -70,7 +40,7 @@ private theorem w183_four_le_of_isOmegaPlus
     have hdim : Module.finrank K (Fin r ⊕ Fin r → K) ≤ 2 := by
       simp only [Module.finrank_fintype_fun_eq_card, Fintype.card_sum, Fintype.card_fin]
       omega
-    exact w183_isSolvable_statedProj_statedOmega_le_two (StatedQuadPlus r K)
+    exact s16low_isSolvable_statedProj_statedOmega_le_two (StatedQuadPlus r K)
       (CFSG.LieType.Universal.Spin.quadPlus r K) hQ hnd hdim
   have hn : n = 0 ∨ n = 2 := by
     obtain ⟨k, hk⟩ := hev
@@ -112,7 +82,7 @@ private theorem w183_four_le_of_isOmegaMinus
     have hdim : Module.finrank K (Fin (r - 1) ⊕ Fin (r - 1) ⊕ Fin 2 → K) ≤ 2 := by
       simp only [Module.finrank_fintype_fun_eq_card, Fintype.card_sum, Fintype.card_fin]
       omega
-    exact w183_isSolvable_statedProj_statedOmega_le_two (StatedQuadMinus r K b c)
+    exact s16low_isSolvable_statedProj_statedOmega_le_two (StatedQuadMinus r K b c)
       (CFSG.LieType.Universal.Spin.quadMinus r K b c) hQ hnd hdim
   have hn : n = 0 ∨ n = 2 := by
     obtain ⟨k, hk⟩ := hev
@@ -136,7 +106,7 @@ private theorem w183_pRank_le_one_of_isOmegaMinus_four
     {q : ℕ} (hq : q.Prime) (hq2 : q ≠ 2) :
     CFSG.Open.pRank q (⊤ : Subgroup X) ≤ 1 :=
   pRank_le_one_of_isL2_or_isSz
-    (Or.inl (S18.isL2_of_isOmegaMinus_four ha hshape)) hq hq2
+    (Or.inl (KOB.isL2_of_isOmegaMinus_four ha hshape)) hq hq2
 
 theorem s16nt_range_omPlus {n a : ℕ} (hq : CFSG.Open.IsQuasisimple Y)
     (hnt : ∃ q : ℕ, q.Prime ∧ q ≠ 2 ∧ 2 ≤ CFSG.Open.pRank q (⊤ : Subgroup Y))

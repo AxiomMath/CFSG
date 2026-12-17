@@ -6,6 +6,10 @@ public import CFSG.LocalAnalysis.ComponentClassification.AS76bSec8ExcReeDefs
 public import CFSG.LocalAnalysis.ComponentClassification.AS76bSec8ExcAction
 public import CFSG.LocalAnalysis.ComponentClassification.RankTwoL3EvenMain
 public import CFSG.RankThree.PartOne.KF.G2Sylow
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.GroupTheory.Solvable
+import CFSG.Mathlib.Order.Hom.PowersetCard
 
 public section
 
@@ -22,10 +26,6 @@ open CFSG.ComponentClassification.OuterAutomorphisms (Outer inner)
 open CFSG.QuasithinUnique.Vol2Native.L239.Lie.F4 (fam weylOne_conj_fam weylTwo_conj_fam)
 open CFSG.ComponentClassification.UnbalancedCatalog
   (large_Ree_full_inner_field_automorphism_normal_form)
-
-theorem mem_map_conj_iff {X : Type*} [Group X] {S : Subgroup X} {g y : X} :
-    y ∈ S.map (MulAut.conj g).toMonoidHom ↔ g⁻¹ * y * g ∈ S := by
-  rw [Subgroup.mem_map_equiv, MulAut.conj_symm_apply]
 
 theorem reeLevi :
     ReeLevi := by
@@ -100,8 +100,8 @@ theorem reeLevi :
   obtain ⟨g, hgdef⟩ : ∃ g, weylTwo K * weylOne K * weylTwo K = g := ⟨_, rfl⟩
   rw [hgdef] at hb
   have hgg : g * g = 1 := by
-    have h1 : weylOne K * weylOne K = 1 := canonicalRep_fixedOrbit_mul_self _
-    have h2 : weylTwo K * weylTwo K = 1 := canonicalRep_fixedOrbit_mul_self _
+    have h1 : weylOne K * weylOne K = 1 := QuasithinUnique.Setup.X6.canonicalRep_fixedOrbitElement_mul_self _
+    have h2 : weylTwo K * weylTwo K = 1 := QuasithinUnique.Setup.X6.canonicalRep_fixedOrbitElement_mul_self _
     rw [← hgdef]
     calc weylTwo K * weylOne K * weylTwo K * (weylTwo K * weylOne K * weylTwo K) =
         weylTwo K * weylOne K * (weylTwo K * weylTwo K) * weylOne K * weylTwo K := by group
@@ -113,10 +113,10 @@ theorem reeLevi :
     calc g * (g * y * g) * g = (g * g) * y * (g * g) := by group
       _ = y := by rw [hgg, one_mul, mul_one]
   have hgconj' : ∀ y : ModGL F4.tag K, g * y * g⁻¹ = g * y * g := fun y => by rw [hginv]
-  have hR₁Γ : rankOneGroupOne K m ≤ F4.reeGamma K m := rankOneGroupOne_le_reeGamma hK
+  have hR₁Γ : rankOneGroupOne K m ≤ F4.reeGamma K m := RankThree.PartOne.SEITZ7.rankOneGroupOne_le_reeGamma' hK
   have hmemR : ∀ (S : Subgroup (ModGL F4.tag K)) (y : ModGL F4.tag K),
       y ∈ S.map (MulAut.conj g).toMonoidHom ↔ g * y * g ∈ S := fun S y => by
-    rw [mem_map_conj_iff, hginv]
+    rw [mem_map_conj_iff', hginv]
   have hmapΓ : ∀ S : Subgroup (ModGL F4.tag K), S ≤ F4.reeGamma K m →
       S.map (MulAut.conj g).toMonoidHom ≤ F4.reeGamma K m := fun S hS y hy => by
     have h := mul_mem (mul_mem hgΓ (hS ((hmemR S y).1 hy))) hgΓ
@@ -182,7 +182,7 @@ theorem reeLevi :
       | succ n ih => rw [pow_succ, ih, pow_succ, rootDiagUnit_mul]
     rw [hl]
     have : l ^ (Nat.card K - 1) = 1 := funext fun i => by
-      rw [Pi.pow_apply, CFSG.SectionRank.LargeRee.units_pow_card_sub_one, Pi.one_apply]
+      rw [Pi.pow_apply, units_pow_card_sub_one, Pi.one_apply]
     rw [this, rootDiagUnit_one]
   have hHpow : ∀ x ∈ Hg, x ^ (Nat.card K - 1) = 1 := by
     intro x hx
@@ -198,7 +198,7 @@ theorem reeLevi :
     intro r hr c
     have hrC : r ∈ F4.reeGamma K m ⊓ centralizer {sylowL m K 1} := by
       rw [ht1]
-      exact mem_sup_right hr
+      exact Subgroup.mem_sup_right hr
     exact mem_centralizer_singleton_iff.1 ((ht19 c).2 hrC)
   have htRg : tK m K ≤ Rg := by
     refine (closure_le _).2 ?_
@@ -290,7 +290,7 @@ theorem reeLevi :
     ?_, ?_⟩
   ·
     have : IsSimpleGroup R₁ := hR₁simple
-    exact commutator_subgroupOf_of_perfect hR₁Γ (commutator_eq_self_of_simple hR₁nc)
+    exact commutator_subgroupOf_self hR₁Γ (commutator_eq_of_simple hR₁nc)
   ·
     intro d hd
     rw [mem_centralizer_iff]

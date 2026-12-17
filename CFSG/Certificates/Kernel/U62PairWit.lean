@@ -1,6 +1,8 @@
 module
 
 public import CFSG.Certificates.Kernel.U62PairChecks
+import CFSG.Init.Core
+import CFSG.Mathlib.Data.Bool.Basic
 
 public section
 
@@ -51,7 +53,7 @@ theorem poolRep {PV NP : ℕ} (hpool : ∀ p < NP, poolAt PV p = true) :
   intro p hp
   have h := hpool p hp
   unfold poolAt at h
-  rw [strictB_eq, bAnd_eq_true, Nat.beq_eq, Nat.beq_eq] at h
+  rw [strictB_eq, band_true, Nat.beq_eq, Nat.beq_eq] at h
   obtain ⟨h1, h2⟩ := h
   have hu : (decM (f72 PV p))ᵀ * (decM (f72 PV p)).map (fun a => a ^ 2) = 1 := by
     have := congrArg decM h1
@@ -69,7 +71,7 @@ theorem recRep {PV NP G1 G2 GG NG : ℕ} (hpool : ∀ p < NP, poolAt PV p = true
   intro g hg
   have h := hrec g hg
   unfold recAt at h
-  rw [strictB_eq, strictB_eq, bAnd_eq_true, bAnd_eq_true, Nat.blt_eq, Nat.blt_eq,
+  rw [strictB_eq, strictB_eq, band_true, band_true, Nat.blt_eq, Nat.blt_eq,
     Nat.beq_eq] at h
   obtain ⟨ha, hb, he⟩ := h
   obtain ⟨c₁, h1⟩ := poolRep hpool _ ha
@@ -88,23 +90,17 @@ theorem recRep {PV NP G1 G2 GG NG : ℕ} (hpool : ∀ p < NP, poolAt PV p = true
 
 @[expose] def eFl (m : ℕ) : Equiv.Perm (Fin 693) := if m = 1 then 1 else fieldPerm frob4
 
-theorem Nat_beq_false {m n : ℕ} (h : m ≠ n) : Nat.beq m n = false := by
-  cases hh : Nat.beq m n
-  · rfl
-  · rw [Nat.beq_eq] at hh
-    exact absurd hh h
-
 theorem eltK_rep {R L : ℕ} {ρ ℓ : SU0} (hR : RepSU R ρ) (hL : RepSU L ℓ) (m : ℕ) :
     RepSU (eltK R L m) (eMat ρ ℓ m) := by
   unfold eltK eMat
   by_cases h1 : m = 1
   · subst h1
     exact hR
-  · rw [Nat_beq_false h1, ite_eq_right h1]
+  · rw [nbeqF h1, ite_eq_right h1]
     by_cases h2 : m = 2
     · subst h2
       exact hL
-    · rw [Nat_beq_false h2, ite_eq_right h2]
+    · rw [nbeqF h2, ite_eq_right h2]
       exact RepSU_mul hR hL
 
 theorem ePerm_eq (ρ ℓ : SU0) (m : ℕ) :
@@ -128,7 +124,7 @@ theorem commE_sound {C Tm : ℕ} {c ε : SU0} (hc : RepSU C c)
     have := piSU_eq_of_eqP (RepSU_mul hc hε) (RepSU_mul hε hc) h'
     rw [map_mul, map_mul] at this
     simpa [eFl] using this
-  · rw [Nat_beq_false h1] at h
+  · rw [nbeqF h1] at h
     have h' : eqP (mulK C Tm) (mulK Tm (barK C)) = true := h
     have := piSU_eq_of_eqP (RepSU_mul hc hε) (RepSU_mul hε (RepSU_barK hc)) h'
     rw [map_mul, map_mul, ← conj_frSU] at this
@@ -146,12 +142,12 @@ theorem gOK_unpack {T : WTab} {R L u : ℕ} (h : gOK T R L u = true) :
       commE (f72 T.PV (f16 T.G1 (f16 T.GL u))) (eltK R L (f8 T.GT u)) (f8 T.GT u) = true ∧
       commE (f72 T.PV (f16 T.G2 (f16 T.GL u))) (eltK R L (f8 T.GT u)) (f8 T.GT u) = true := by
   unfold gOK at h
-  simp only [strictB_eq, bAnd_eq_true, Nat.blt_eq] at h
+  simp only [strictB_eq, band_true, Nat.blt_eq] at h
   obtain ⟨h1, h2, h3, h4, h5, h6⟩ := h
   refine ⟨h1, h2, h3, fun hm => ?_, h5, h6⟩
   rw [hm] at h4
   have h4' : CFSG.KLie.CT.notB (isScal R) = true := h4
-  exact notB_eq_true.1 h4'
+  exact U45.notB45.1 h4'
 
 
 structure EntCtx (R L : ℕ) (ρ ℓ : SU0) : Prop where
@@ -260,7 +256,7 @@ theorem nVal_sound {T : WTab} {NP R L f : ℕ} {ρ ℓ : SU0}
   have hsq := ePerm_sq hC (f8 T.NE f)
   have hpe := ePerm_eq ρ ℓ (f8 T.NE f)
   unfold nVal
-  rw [strictN_eq, strictN_eq, strictN_eq, strictN_eq]
+  rw [KS.Ord.strictN_eqO, KS.Ord.strictN_eqO, KS.Ord.strictN_eqO, KS.Ord.strictN_eqO]
   by_cases hm : f8 T.NE f = 1
   · rw [hm] at hε hmem hsq hpe ⊢
     rw [hbe]
@@ -272,7 +268,7 @@ theorem nVal_sound {T : WTab} {NP R L f : ℕ} {ρ ℓ : SU0}
       unfold ePerm; rw [ite_eq_left rfl]
     rw [hpe1] at hmem
     exact Subgroup.commutator_mem_commutator hmem hQγ
-  · rw [Nat_beq_false hm]
+  · rw [nbeqF hm]
     refine ⟨eMat ρ ℓ (f8 T.NE f) * frSU γ * (frSU (eMat ρ ℓ (f8 T.NE f)) * γ⁻¹),
       RepSU_mul (RepSU_mul hε (RepSU_barK hγ)) (RepSU_mul (RepSU_barK hε) hγi), ?_⟩
     rw [map_mul, map_mul, map_mul, map_inv, ← conj_frSU, ← conj_frSU]
@@ -283,23 +279,6 @@ theorem nVal_sound {T : WTab} {NP R L f : ℕ} {ρ ℓ : SU0}
     exact Subgroup.commutator_mem_commutator hmem hQγ
 
 
-theorem allBlk_eq_true {b len : ℕ} {f : ℕ → Bool} :
-    CFSG.KC.Enum.allBlk b f len = true ↔ ∀ l < len, f (b + l) = true := by
-  induction len with
-  | zero => exact ⟨fun _ l hl => absurd hl (Nat.not_lt_zero l), fun _ => rfl⟩
-  | succ n ih =>
-    change Bool.rec (motive := fun _ => Bool) false (CFSG.KC.Enum.allBlk b f n) (f (Nat.add b n)) =
-      true ↔ _
-    rw [bAnd_eq_true, ih]
-    constructor
-    · rintro ⟨h1, h2⟩ l hl
-      rcases Nat.lt_succ_iff_lt_or_eq.1 hl with h | h
-      · exact h2 l h
-      · rw [h]
-        exact h1
-    · intro h
-      exact ⟨h n (Nat.lt_succ_self n), fun l hl => h l (Nat.lt_succ_of_lt hl)⟩
-
 theorem witAt_unpack {T : WTab} {R L w : ℕ} (h : witAt T R L w = true) :
     (∀ l < f8 T.WC w, ∀ l' < f8 T.NC (f16 T.WS w + l),
         gOK T R L (f16 T.NS (f16 T.WS w + l) + l') = true) ∧
@@ -307,16 +286,16 @@ theorem witAt_unpack {T : WTab} {R L w : ℕ} (h : witAt T R L w = true) :
       isScal (mulK (mulK (powK (wVal T R L w) (f8 T.WM w)) (powK (wVal T R L w) (f8 T.WM w)))
         (mulK (powK (wVal T R L w) (f8 T.WM w)) (powK (wVal T R L w) (f8 T.WM w)))) = true := by
   unfold witAt at h
-  rw [bAnd_eq_true] at h
+  rw [band_true] at h
   obtain ⟨h1, h2⟩ := h
   refine ⟨fun l hl l' hl' => ?_, ?_⟩
   · have := (allBlk_eq_true.1 h1) l hl
-    simp only [bAnd_eq_true] at this
+    simp only [band_true] at this
     exact allBlk_eq_true.1 this.2.2 l' hl'
   · have h3 : (strictB (powK (wVal T R L w) (f8 T.WM w)) fun z => strictB (mulK z z) fun z2 =>
         bAnd(CFSG.KLie.CT.notB (isScal z2), isScal (mulK z2 z2))) = true := h2
-    rw [strictB_eq, strictB_eq, bAnd_eq_true] at h3
-    exact ⟨notB_eq_true.1 h3.1, h3.2⟩
+    rw [strictB_eq, strictB_eq, band_true] at h3
+    exact ⟨U45.notB45.1 h3.1, h3.2⟩
 
 
 theorem wit_sound {T : WTab} {NP R L w : ℕ} {ρ ℓ : SU0}
@@ -378,16 +357,16 @@ theorem entAt_unpack {T : ETab} {q j : ℕ} (h : entAt T q = true) (hj : j < 43)
       (mulK (f72 T.RV j) (f72 T.LV (f16 T.EI q))) = true) :
     ∃ w, witAt T.W (f72 T.RV j) (f72 T.LV (f16 T.EI q)) w = true := by
   unfold entAt at h
-  rw [strictB_eq, bAnd_eq_true] at h
+  rw [strictB_eq, band_true] at h
   obtain ⟨-, h2⟩ := h
-  have h3 := allN_eq_true.1 h2 j hj
+  have h3 := CFSG.KC.U6.Snd.allN_iff.1 h2 j hj
   rw [strictB_eq] at h3
   have h4 : anyBlk (f16 T.ES q) (fun w => bAnd(Nat.beq (f8 T.WJ w) j,
       witAt T.W (f72 T.RV j) (f72 T.LV (f16 T.EI q)) w)) (f8 T.EC q) = true := by
     rw [hc] at h3
     exact h3
   obtain ⟨l, -, hl⟩ := anyBlk_eq_true.1 h4
-  exact ⟨f16 T.ES q + l, (bAnd_eq_true.1 hl).2⟩
+  exact ⟨f16 T.ES q + l, (band_true.1 hl).2⟩
 
 
 theorem u62R_mem {j : ℕ} (hj : j < 43) : u62R j ∈ u62Sb := by
@@ -461,7 +440,7 @@ theorem trnEqM_of_symm {L : ℕ} (h : decM L = (decM L)ᵀ) : trnEqM L = true :=
     exact e1.trans e2.symm
   have H := bits_of_entSymm hE
   unfold trnEqM
-  simp only [bAnd_eq_true]
+  simp only [band_true]
   refine ⟨trnEqD_of_bits (d := 1) rfl (by decide) (by decide +kernel) H,
     trnEqD_of_bits (d := 2) rfl (by decide) (by decide +kernel) H,
     trnEqD_of_bits (d := 3) rfl (by decide) (by decide +kernel) H,
@@ -542,7 +521,7 @@ theorem monoW_of_checks {RV LV PO NO NP : ℕ} {T : ETab}
   rw [strictB_eq, trnEqM_of_scal hℓ hscal] at hsc
   have hsc' : (strictB (f16 PO i) fun q => bAnd(Nat.blt q NO, Nat.beq (f16 T.EI q) i)) = true :=
     hsc
-  rw [strictB_eq, bAnd_eq_true, Nat.blt_eq, Nat.beq_eq] at hsc'
+  rw [strictB_eq, band_true, Nat.blt_eq, Nat.beq_eq] at hsc'
   obtain ⟨hq, hqi⟩ := hsc'
   have hentq := hent _ hq
   have hcomm' : piSU ℓ * fieldPerm frob4 * piSU ρ = piSU ρ * (piSU ℓ * fieldPerm frob4) := by
@@ -605,14 +584,14 @@ theorem phi_not_mem_scan {UP LV XP NXP PO EI NO : ℕ}
   rw [strictB_eq, trnEqM_of_scal hℓ hscal] at hsc
   have hsc' : (strictB (f16 PO i) fun q => bAnd(Nat.blt q NO, Nat.beq (f16 EI q) i)) = true :=
     hsc
-  rw [strictB_eq, bAnd_eq_true, Nat.blt_eq, Nat.beq_eq] at hsc'
+  rw [strictB_eq, band_true, Nat.blt_eq, Nat.beq_eq] at hsc'
   obtain ⟨hq, hqi⟩ := hsc'
   have h := hphi _ hq
   rw [hqi] at h
   unfold phiAt at h
-  rw [strictB_eq, anyN_eq_true] at h
+  rw [strictB_eq, O8.PA.ctAnyN_iff] at h
   obtain ⟨k, -, hk⟩ := h
-  rw [strictB_eq, strictB_eq, CFSG.KC.U6.Snd.andB_iff, CFSG.KC.U6.Snd.notB_iff, Nat.blt_eq] at hk
+  rw [strictB_eq, strictB_eq, SortTree.andB_true_iff, U45.notB45, Nat.blt_eq] at hk
   obtain ⟨hp, hfalse⟩ := hk
   have hpt : piSU ℓ ⟨f16 XP k, hp⟩ = fieldPerm frob4 ⟨f16 XP k, hp⟩ := by rw [hΦ]
   obtain ⟨c, hc, hcv⟩ := (piSU_eq_phi_iff ℓ ⟨f16 XP k, hp⟩).1 hpt

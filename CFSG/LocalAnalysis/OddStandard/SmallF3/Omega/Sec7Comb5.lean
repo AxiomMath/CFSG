@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec4Defs
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -13,17 +15,6 @@ variable {G : Type} [Group G]
 
 private def evec5 (i : Fin 5) : Fin 5 → ZMod 2 :=
   Pi.single i 1
-
-private lemma zmod2_eq_one_of_ne_zero {x : ZMod 2} (hx : x ≠ 0) : x = 1 := by
-  fin_cases x
-  · exact absurd rfl hx
-  · rfl
-
-private lemma isEvenVec_add {n : ℕ} {v w : Fin n → ZMod 2} (hv : IsEvenVec v)
-    (hw : IsEvenVec w) : IsEvenVec (v + w) := by
-  unfold IsEvenVec at *
-  simp only [Pi.add_apply]
-  rw [Finset.sum_add_distrib, hv, hw, add_zero]
 
 private lemma isEvenVec_evec_add {i j : Fin 5} (_hij : i ≠ j) :
     IsEvenVec (evec5 i + evec5 j) := by
@@ -43,28 +34,12 @@ private lemma isEvenVec_evec_add {i j : Fin 5} (_hij : i ≠ j) :
 private lemma charTwo_add_add_self (a b : Fin 5 → ZMod 2) : a + (b + a) = b := by
   rw [add_comm b a, CharTwo.add_cancel_left]
 
-theorem permVec_add (σ : Equiv.Perm (Fin 5)) (v w : Fin 5 → ZMod 2) :
-    permVec σ (v + w) = permVec σ v + permVec σ w := by
-  funext i
-  simp [permVec, Pi.add_apply]
-
 private theorem isEvenVec_permVec {v : Fin 5 → ZMod 2} (hv : IsEvenVec v) (σ : Equiv.Perm (Fin 5)) :
     IsEvenVec (permVec σ v) := by
   unfold IsEvenVec permVec at *
   simp only [Function.comp_apply]
   rw [Equiv.sum_comp σ.symm v]
   exact hv
-
-private lemma permVec_mul {n : ℕ} (σ τ : Equiv.Perm (Fin n)) (v : Fin n → ZMod 2) :
-    permVec (τ * σ) v = permVec τ (permVec σ v) := by
-  funext i
-  simp only [permVec, Function.comp_apply]
-  congr 1
-
-private lemma permVec_one {n : ℕ} (v : Fin n → ZMod 2) :
-    permVec (1 : Equiv.Perm (Fin n)) v = v := by
-  funext i
-  simp [permVec, Equiv.Perm.one_def]
 
 private lemma permVec_zero {n : ℕ} (σ : Equiv.Perm (Fin n)) :
     permVec σ (0 : Fin n → ZMod 2) = 0 := by
@@ -75,15 +50,6 @@ private lemma permVec_evec5 (σ : Equiv.Perm (Fin 5)) (i : Fin 5) :
     permVec σ (evec5 i) = evec5 (σ i) := by
   funext l
   simp only [permVec, Function.comp_apply, evec5, Pi.single_apply, Equiv.symm_apply_eq]
-
-private lemma exists_perm_pair {j k a b : Fin 5} (hjk : j ≠ k) (hab : a ≠ b) :
-    ∃ τ : Equiv.Perm (Fin 5), τ j = a ∧ τ k = b := by
-  have h2 : MulAction.IsMultiplyPretransitive (Equiv.Perm (Fin 5)) (Fin 5) 2 :=
-    Equiv.Perm.isMultiplyPretransitive (Fin 5) 2
-  rw [MulAction.is_two_pretransitive_iff] at h2
-  obtain ⟨τ, hτa, hτb⟩ := h2 hjk hab
-  exact ⟨τ, by simpa [Equiv.Perm.smul_def] using hτa,
-    by simpa [Equiv.Perm.smul_def] using hτb⟩
 
 private lemma add_permVec_swap {v : Fin 5 → ZMod 2} {j k : Fin 5} (hjk : j ≠ k)
     (hvj : v j = 1) (hvk : v k = 0) :
@@ -134,7 +100,7 @@ private lemma evenVec_mem_of_evec_add (B : AddSubgroup (Fin 5 → ZMod 2))
         exact B.zero_mem
       · obtain ⟨i, j, hij, hi, hj⟩ := exists_two_support hv hv0
         have hXeven : IsEvenVec (evec5 i + evec5 j) := isEvenVec_evec_add hij
-        have hu_even : IsEvenVec (v + (evec5 i + evec5 j)) := isEvenVec_add hv hXeven
+        have hu_even : IsEvenVec (v + (evec5 i + evec5 j)) := sec1011_isEvenVec_add hv hXeven
         have hlt : vecWeight (v + (evec5 i + evec5 j)) < vecWeight v := by
           have hsub : (Finset.univ.filter fun k => (v + (evec5 i + evec5 j)) k ≠ 0) ⊆
               (Finset.univ.filter fun k => v k ≠ 0).erase i := by
@@ -144,11 +110,11 @@ private lemma evenVec_mem_of_evec_add (B : AddSubgroup (Fin 5 → ZMod 2))
             have hki : k ≠ i := by
               rintro rfl
               exact hk (by simp [Pi.add_apply, evec5, Pi.single_eq_same,
-                zmod2_eq_one_of_ne_zero hi, Pi.single_eq_of_ne hij])
+                zmod_two_eq_one hi, Pi.single_eq_of_ne hij])
             have hkj : k ≠ j := by
               rintro rfl
               exact hk (by simp [Pi.add_apply, evec5, Pi.single_eq_same,
-                zmod2_eq_one_of_ne_zero hj, Pi.single_eq_of_ne (Ne.symm hij)])
+                zmod_two_eq_one hj, Pi.single_eq_of_ne (Ne.symm hij)])
             exact ⟨hki, by simpa only [Pi.add_apply, evec5, Pi.single_eq_of_ne hki,
               Pi.single_eq_of_ne hkj, add_zero] using hk⟩
           have hcard : vecWeight (v + (evec5 i + evec5 j)) ≤ vecWeight v - 1 := by
@@ -192,7 +158,7 @@ theorem even_mem_closure_orbit {v w : Fin 5 → ZMod 2} (hv : IsEvenVec v) (hv0 
     · rw [permVec_zero]
       exact W.zero_mem
     · intro x y _ _ ihx ihy
-      rw [permVec_add]
+      rw [s8d_permVec_add]
       exact W.add_mem ihx ihy
     · intro x _ ihx
       rw [CharTwo.neg_eq]
@@ -205,7 +171,7 @@ theorem even_mem_closure_orbit {v w : Fin 5 → ZMod 2} (hv : IsEvenVec v) (hv0 
   have hkz : ∃ k, v k = 0 := by
     by_contra h
     push Not at h
-    have h1 : ∀ i : Fin 5, v i = 1 := fun i => zmod2_eq_one_of_ne_zero (h i)
+    have h1 : ∀ i : Fin 5, v i = 1 := fun i => zmod_two_eq_one (h i)
     have hsum : (∑ i : Fin 5, v i) = 1 := by
       rw [Finset.sum_congr rfl (fun i _ => h1 i)]
       decide
@@ -216,14 +182,14 @@ theorem even_mem_closure_orbit {v w : Fin 5 → ZMod 2} (hv : IsEvenVec v) (hv0 
   have hjk : j ≠ k := by rintro rfl; exact hj hk
   have hpair : evec5 j + evec5 k ∈ W := by
     have hswap := add_permVec_swap (v := v) (j := j) (k := k) hjk
-      (zmod2_eq_one_of_ne_zero hj) hk
+      (zmod_two_eq_one hj) hk
     rw [← hswap]
     exact W.add_mem hvW (hgen (Equiv.swap j k))
   have hbase : ∀ a b : Fin 5, a ≠ b → evec5 a + evec5 b ∈ W := by
     intro a b hab
     obtain ⟨τ, hτa, hτb⟩ := exists_perm_pair hjk hab
     have hconj : permVec τ (evec5 j + evec5 k) = evec5 a + evec5 b := by
-      rw [permVec_add, permVec_evec5, permVec_evec5, hτa, hτb]
+      rw [s8d_permVec_add, permVec_evec5, permVec_evec5, hτa, hτb]
     rw [← hconj]
     exact hinv τ hpair
   exact evenVec_mem_of_evec_add W hbase w hw
@@ -259,7 +225,7 @@ theorem closure_conj_eq_of_permModule {φ : (Fin 5 → ZMod 2) → G} {E N : Sub
         obtain ⟨n, hn, hnσ⟩ := h.2.2.2.2 σ (by simp)
         exact Subgroup.subset_closure ⟨n, hn, by rw [← hnσ v₀ hv₀, hv₀φ]⟩)
       ⟨hz0, by rw [permModule_map_zero h]; exact Subgroup.one_mem _⟩
-      (fun x y _ _ ihx ihy => ⟨isEvenVec_add ihx.1 ihy.1, by
+      (fun x y _ _ ihx ihy => ⟨sec1011_isEvenVec_add ihx.1 ihy.1, by
         rw [h.1 x y ihx.1 ihy.1]; exact Subgroup.mul_mem _ ihx.2 ihy.2⟩)
       (fun x _ ihx => by rw [CharTwo.neg_eq x]; exact ihx)
       hu_mem).2

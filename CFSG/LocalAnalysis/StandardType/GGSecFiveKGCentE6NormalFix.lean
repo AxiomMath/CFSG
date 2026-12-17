@@ -21,8 +21,6 @@ import CFSG.LieType.Chevalley.C2E6StandardFixedData
 import CFSG.LieType.Chevalley.C2E6UnitaryFourImages
 import CFSG.LieType.Chevalley.E6SecondGraphFullCentralizer
 import CFSG.LieType.Chevalley.SimplyLacedFieldTwoCover
-import CFSG.LieType.Universal.Spin.Roots
-import CFSG.LieType.Universal.Unitary
 import CFSG.LinearAlgebra.LinearGroups.CoordinateData
 import CFSG.LocalAnalysis.ComponentClassification.CatalogueBGraphFieldArithmetic
 import CFSG.LocalAnalysis.ComponentClassification.CatalogueBGraphFieldUnitaryData
@@ -35,6 +33,7 @@ import CFSG.LocalAnalysis.ZStar.PrincipalBlockTraceApplication
 import CFSG.RankThree.PartOne.KE.A2Family
 import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.External.Huppert.IV.theorem_3_3
 import CFSG.Walter.JRFacts
+import CFSG.Shared.LocalAnalysis.SeitzReduction.E6PilotAutDTwo
 
 public section
 
@@ -59,36 +58,6 @@ private theorem isRoot_permLattice_exactPerm {ε : Fin (exactE .E6)} {γ : Fin T
   · rw [hperm, h, pow_one]
     exact IsRoot.permLattice (TwistTag.cartan_perm TwistTag.E6) hγ
 
-private theorem exactNormalAutGL_pinnedX_E6
-    {K : Type} [Field K] [CharP K 2] {a : Fin Tag.E6.rank → Kˣ} {σ : K ≃+* K}
-    {ε : Fin (exactE .E6)} {γ : Fin Tag.E6.rank → ℤ} (hγ : IsRoot .E6 γ) (c : K) :
-    exactNormalAutGL .E6 K a σ ε (pinnedX .E6 K γ c) =
-      pinnedX .E6 K (permLattice (exactPerm .E6 ε) γ)
-        (((rootChar a (permLattice (exactPerm .E6 ε) γ) : K)) * σ c) := by
-  have h2 : (2 : K) = 0 := CharTwo.two_eq_zero
-  have hσ : Units.map (entrywiseHom σ.toRingHom) (pinnedX .E6 K γ c) =
-      pinnedX .E6 K γ (σ c) :=
-    CFSG.RankThree.PartOne.KE.units_map_entrywiseHom_pinnedX σ.toRingHom γ c
-  have hperm : permLattice (exactPerm .E6 (ε : ℕ)) γ =
-      permLattice (TwistTag.E6.perm ^ (ε : ℕ)) γ := rfl
-  rw [exactNormalAutGL_apply, hσ]
-  rcases (show (ε : ℕ) = 0 ∨ (ε : ℕ) = 1 by
-    have := ε.isLt
-    change (ε : ℕ) < 2 at this
-    omega) with h | h
-  · have h1 : permLattice (exactPerm .E6 0) γ = γ := rfl
-    rw [h, exactQ_zero, h1]
-    simp only [mul_one, inv_one]
-    exact rootDiagUnit_conj_pinnedX a hγ (σ c)
-  · rw [show exactQ .E6 K (ε : ℕ) = exactQ .E6 K 1 by rw [h], hperm, h, pow_one]
-    rw [show rootDiagUnit .E6 a * exactQ .E6 K 1 * pinnedX .E6 K γ (σ c) * (exactQ .E6 K 1)⁻¹ *
-        (rootDiagUnit .E6 a)⁻¹ = rootDiagUnit .E6 a *
-        (exactQ .E6 K 1 * pinnedX .E6 K γ (σ c) * (exactQ .E6 K 1)⁻¹) *
-        (rootDiagUnit .E6 a)⁻¹ from by group,
-      exactQ_one_conj_pinnedX h2 hγ (σ c)]
-    exact rootDiagUnit_conj_pinnedX a (IsRoot.permLattice (TwistTag.cartan_perm TwistTag.E6) hγ)
-      (σ c)
-
 private theorem normalForm_pinnedX_E6
     {K : Type} [Field K] [CharP K 2] {α : MulAut (adjointGroup .E6 K)}
     {l : Fin Tag.E6.rank → Kˣ} {w : WeylGroup Tag.E6} {a : Fin Tag.E6.rank → Kˣ}
@@ -105,7 +74,7 @@ private theorem normalForm_pinnedX_E6
           ((rootChar a (permLattice (exactPerm .E6 ε) β) : K) * σ c)) := by
   have h2 : (2 : K) = 0 := CharTwo.two_eq_zero
   have hρ := isRoot_permLattice_exactPerm (ε := ε) hβ
-  rw [hα, exactNormalAutGL_pinnedX_E6 hβ c]
+  rw [hα, KGE6.exactNormalAutGL_pinnedX hβ c]
   set n := canonicalRep (coxeterSystem .E6) K w
   set e := (rootChar a (permLattice (exactPerm .E6 ε) β) : K) * σ c
   calc rootDiagUnit .E6 l * n * pinnedX .E6 K (permLattice (exactPerm .E6 ε) β) e *

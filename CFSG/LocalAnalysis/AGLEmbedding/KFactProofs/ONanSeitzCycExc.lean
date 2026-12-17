@@ -10,6 +10,7 @@ import CFSG.RankThree.PartTwo.KFacts.L34Sections
 public import CFSG.Assembly.GL83LieDefs
 public import CFSG.LocalAnalysis.QuasithinUnique.SQTK.UnitaryTauCeti
 public import CFSG.RankThree.PartTwo.Census.Carrier.SpinBBridge
+import CFSG.Mathlib.RingTheory.ZMod.LocalRing
 
 public section
 

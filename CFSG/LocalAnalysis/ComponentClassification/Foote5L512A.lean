@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.Foote5L511S
 public import Certificates.Kernel.ThCent.Leaves
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public noncomputable section
 
@@ -27,7 +29,7 @@ theorem exists_conj_mul_of_mem_Q {x : G} (hx : x ∈ S ⊓ L) (hx2 : orderOf x =
   obtain ⟨k, hkL, hk⟩ := h.exists_conj_t hx hx2
   have hcS := h.QS hcQ
   have hcN := h.S_le hcS
-  have hP : IsPGroup 2 (zpowers c) := isPGroup_zpowers_of_pow_two (k := 1)
+  have hP : IsPGroup 2 (zpowers c) := HSFLit.Sec8.isPGroup_zpowers_of_pow (a := 1)
     (by rw [pow_one, sq]; exact hc2)
   have hPN : zpowers c ≤ normalizer (L : Set G) := zpowers_le.mpr hcN
   have hc1 : actG L ε c = 1 := (h.actG_eq_one_iff_mem_Q ε hcS).mpr hcQ
@@ -115,11 +117,11 @@ theorem exists_conj_mul_of_mem_Q {x : G} (hx : x ∈ S ⊓ L) (hx2 : orderOf x =
 
 theorem zt_commute_T (hT2 : Nat.card T = 2 * Nat.card S) {s : G} (hsT : s ∈ T) (hsS : s ∉ S)
     (hz : z = s⁻¹ * t * s) {y : G} (hy : y ∈ T) : y * (z * t) = (z * t) * y := by
-  have hss : s * s ∈ S := mul_mem_of_card_eq_two_mul h.ST hT2 hsT hsT hsS hsS
+  have hss : s * s ∈ S := mul_mem_of_index_two h.ST hT2 hsT hsT hsS hsS
   have htz : t * z = z * t := h.zS t h.tS
   by_cases hyS : y ∈ S
   · rw [← mul_assoc, h.zS y hyS, mul_assoc, h.tZ y hyS, ← mul_assoc]
-  · have hσ : s⁻¹ * y ∈ S := mul_mem_of_card_eq_two_mul h.ST hT2 (inv_mem hsT) hy
+  · have hσ : s⁻¹ * y ∈ S := mul_mem_of_index_two h.ST hT2 (inv_mem hsT) hy
       (fun h1 => hsS (by simpa using inv_mem h1)) hyS
     have hyz : y * z * y⁻¹ = t := by
       calc y * z * y⁻¹ = s * ((s⁻¹ * y) * z * (s⁻¹ * y)⁻¹) * s⁻¹ := by group
@@ -139,7 +141,7 @@ theorem conj_z_ne_zt (hT2 : Nat.card T = 2 * Nat.card S) {s : G} (hsT : s ∈ T)
   set P := conjugate T g⁻¹ with hP
   have hPC : P ≤ centralizer ({z} : Set G) := by
     intro x hx
-    rw [hP, mem_conjugate_iff, inv_inv] at hx
+    rw [hP, SolAltLit.mem_conjugate_iff_conj, inv_inv] at hx
     have h1 := h.zt_commute_T hT2 hsT hsS hz hx
     rw [← hg] at h1
     refine mem_centralizer_singleton_iff.mpr ?_
@@ -148,9 +150,9 @@ theorem conj_z_ne_zt (hT2 : Nat.card T = 2 * Nat.card S) {s : G} (hsT : s ∈ T)
       _ = z * x := by group
   obtain ⟨k, hk⟩ := IsPGroup.iff_card.mp h.sylT.isPGroup
   have hP2 : IsPGroup 2 P := IsPGroup.of_card (n := k) (by
-    rw [hP, card_conjugate_eq_card, hk])
+    rw [hP, GH74.GLS.Stage1.Thm3.Sec8.conjugate_card, hk])
   have h1 := card_le_twoPart hP2 (hPC.trans h.centralizer_le_normalizer)
-  rw [twoPart, ← h.sylS.card_eq, hP, card_conjugate_eq_card, hT2] at h1
+  rw [twoPart, ← h.sylS.card_eq, hP, GH74.GLS.Stage1.Thm3.Sec8.conjugate_card, hT2] at h1
   have h2 : 0 < Nat.card S := Nat.card_pos
   omega
 
@@ -160,13 +162,13 @@ theorem mem_R_or_mem_Rs_of_conj (hna : ∃ a ∈ S ⊓ L, ∃ b ∈ S ⊓ L, a *
     (hg : g⁻¹ * z * g ∈ S ⊓ L ⊔ conjugate (S ⊓ L) s) :
     g⁻¹ * z * g ∈ S ⊓ L ∨ g⁻¹ * z * g ∈ conjugate (S ⊓ L) s := by
   have hsN := mem_normalizer_of_card_eq_two_mul h.ST hT2 hsT
-  have hss : s * s ∈ S := mul_mem_of_card_eq_two_mul h.ST hT2 hsT hsT hsS hsS
+  have hss : s * s ∈ S := mul_mem_of_index_two h.ST hT2 hsT hsT hsS hsS
   have hzt := h.conj_t_eq_z hss hz
   have hst : s * t * s⁻¹ ≠ t := by rw [hzt]; exact h.z_ne_t
   have hRs := h.inf_conjugate_R_eq_bot hna hsN hst
   have hcomm : ∀ a ∈ S ⊓ L, ∀ b ∈ conjugate (S ⊓ L) s, a * b = b * a := fun a ha b hb =>
     (h.commute_of_inf_conjugate_eq_bot hsN hRs ha hb).symm
-  obtain ⟨a, ha, b, hb, hab⟩ := exists_mul_of_mem_sup_commute hcomm hg
+  obtain ⟨a, ha, b, hb, hab⟩ := exists_mul_of_mem_sup_of_comm hcomm hg
   have hz2 := h.z_mul_self
   have hx2 : (a * b) * (a * b) = 1 := by
     rw [← hab, show g⁻¹ * z * g * (g⁻¹ * z * g) = g⁻¹ * (z * z) * g by group, hz2]
@@ -198,7 +200,7 @@ theorem mem_R_or_mem_Rs_of_conj (hna : ∃ a ∈ S ⊓ L, ∃ b ∈ S ⊓ L, a *
   have hbQ := hRsQ hb
   obtain ⟨g₁, hg₁b, hg₁a⟩ := h.exists_conj_mul_of_mem_Q ha hao hbQ hbb hab'.symm
   set b' := s * b * s⁻¹ with hb'
-  have hb'R : b' ∈ S ⊓ L := mem_conjugate_iff.mp hb
+  have hb'R : b' ∈ S ⊓ L := SolAltLit.mem_conjugate_iff_conj.mp hb
   have hb'2 : b' * b' = 1 := by
     rw [hb', show s * b * s⁻¹ * (s * b * s⁻¹) = s * (b * b) * s⁻¹ by group, hbb]
     group

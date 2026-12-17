@@ -12,13 +12,7 @@ public import CFSG.Fischer.Uniq.CompTau
 public import CFSG.LieType.Chevalley.C2E6ExactRootRestrictions
 public import CFSG.LieType.Chevalley.C2E6StandardFixedBorelOrder
 public import CFSG.LieType.Chevalley.C2E6StandardLeviFactors
-public import CFSG.LieType.Steinberg.Classical.SpinFrame
 public import CFSG.LieType.Steinberg.Families
-public import CFSG.LieType.Universal.Spin.Generation
-public import CFSG.LieType.Universal.Spin.OddCT
-public import CFSG.LieType.Universal.Spin.PlusCT
-public import CFSG.LieType.Universal.Spin.Structure
-public import CFSG.LieType.Universal.SpinOmega
 public import CFSG.LocalAnalysis.ComponentClassification.UnbalancedCatalogSpExclusion
 public import CFSG.LocalAnalysis.SectionRank.ClassicalOdd
 public import CFSG.LocalAnalysis.SectionRank.EvenCover.LinearStep
@@ -28,9 +22,12 @@ public import CFSG.Open.MonsterY443Defs
 public import CFSG.Quasithin.Background.Basic
 public import CFSG.RankThree.Classical.SteinbergBJSymplecticSquareZeroCentralizer
 public import CFSG.RankThree.PartOne.KC.SymplecticSubfieldRadical
-public import CFSG.Sporadic.M23.M23Group
 public import CFSG.Sporadic.Th.F2Spec
 public import TauCeti.LinearAlgebra.CliffordAlgebra.Monomials
+import CFSG.Mathlib.GroupTheory.IsPerfect
+public import CFSG.LieType.Universal.Spin.Structure.Entries
+public import CFSG.LieType.Universal.Spin.Structure.Levels
+public import CFSG.LieType.Universal.Spin.Structure.Spinor
 
 public section
 
@@ -164,13 +161,6 @@ theorem d4CentralTorus_le_centralizer :
   intro l hl
   exact mem_centralizer_singleton_iff.1 (d4Levi_le_centralizer_d4CentralDiag μ ν hl)
 
-theorem center_eq_bot_of_isSimpleGroup_of_isPerfect {T : Type*} [Group T] [IsSimpleGroup T]
-    [Group.IsPerfect T] : center T = ⊥ := by
-  have hnc : ¬ IsMulCommutative T := Group.IsPerfect.not_isMulCommutative T
-  rcases (center T).normal_of_characteristic.eq_bot_or_eq_top with h | h
-  · exact h
-  · exact absurd (Subgroup.center_eq_top_iff.mp h) hnc
-
 theorem d4CentralTorus_inf_d4Levi
     [IsSimpleGroup (subsystemGroup Tag.E6 K setD)]
     [Group.IsPerfect (subsystemGroup Tag.E6 K setD)] :
@@ -297,19 +287,19 @@ theorem torusGroup_le_d4CentralTorus_sup (hsq : ∀ u : Kˣ, ∃ c : Kˣ, c ^ 2 
   · subst h0
     obtain ⟨c, rfl⟩ := hsq u
     rw [torusElt_zero_sq_eq]
-    exact mul_mem (mem_sup_left (mem_d4CentralTorus.2 ⟨_, _, rfl⟩))
-      (mem_sup_right (prod_torusElt_mem_d4Levi c rfl rfl))
+    exact mul_mem (Subgroup.mem_sup_left (mem_d4CentralTorus.2 ⟨_, _, rfl⟩))
+      (Subgroup.mem_sup_right (prod_torusElt_mem_d4Levi c rfl rfl))
   by_cases h5 : j = 5
   · subst h5
     obtain ⟨c, rfl⟩ := hsq u
     rw [torusElt_five_sq_eq]
-    exact mul_mem (mem_sup_left (mem_d4CentralTorus.2 ⟨_, _, rfl⟩))
-      (mem_sup_right (prod_torusElt_mem_d4Levi c rfl rfl))
+    exact mul_mem (Subgroup.mem_sup_left (mem_d4CentralTorus.2 ⟨_, _, rfl⟩))
+      (Subgroup.mem_sup_right (prod_torusElt_mem_d4Levi c rfl rfl))
   · have hjD : j ∈ setD := by
       have : ∀ j : Fin 6, j ≠ 0 → j ≠ 5 → j ∈ setD := by
         intro j; fin_cases j <;> simp [setD]
       exact this j h0 h5
-    exact mem_sup_right (subsystemTorus_le_subsystemGroup (torusElt_mem_subsystemTorus hjD _))
+    exact Subgroup.mem_sup_right (subsystemTorus_le_subsystemGroup (torusElt_mem_subsystemTorus hjD _))
 
 end Torus
 

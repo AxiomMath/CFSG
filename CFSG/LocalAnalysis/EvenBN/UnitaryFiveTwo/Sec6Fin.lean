@@ -68,7 +68,7 @@ theorem false_of_sylow (h : d.Hyp) {Q : Subgroup G}
     have := htN x hx
     rw [h.t_inv] at this ⊢; assumption
   have hindex : Q.relIndex (S₂ : Subgroup G) = 2 := by
-    have hcard := PGrp.card_sup_mul_card_inf hzN
+    have hcard := EvenSmallLie.UnitarySix.YamadaEnd.card_sup_mul_card_inf hzN
     have hdvd : Nat.card ↥(zpowers d.t ⊓ Q) ∣ 2 := by
       have := Subgroup.card_dvd_of_le (inf_le_left : zpowers d.t ⊓ Q ≤ zpowers d.t)
       rwa [Nat.card_zpowers, h.t_two] at this

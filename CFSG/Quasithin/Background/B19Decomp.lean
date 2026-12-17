@@ -259,8 +259,8 @@ theorem offender_le {A : Subgroup (MulAut V)} (hA : IsFFStarOffender X A) :
     by_cases hPbot : Pc = ⊥
     · exact Or.inl hPbot
     right
-    have hAstab : A ≤ stabSub U := B1.le_stabSub_of_invariant fun a ha => hS.mem_U (hAX ha)
-    have hPstab : Pc ≤ stabSub U := B1.le_stabSub_of_invariant fun c hc => hS.mem_U (hPX hc)
+    have hAstab : A ≤ stabSub U := le_stabSub_of_forall fun a ha => hS.mem_U (hAX ha)
+    have hPstab : Pc ≤ stabSub U := le_stabSub_of_forall fun c hc => hS.mem_U (hPX hc)
     have hPfaith : Pc ⊓ centSub U = ⊥ := by
       refine (Subgroup.eq_bot_iff_forall _).2 fun c hc => hext (fun u hu => hc.2 u hu)
         (fun w hw => hPW c hc.1 w hw)

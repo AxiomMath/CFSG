@@ -5,6 +5,8 @@ public import CFSG.SignalizerFunctorTheorem.NonLocalExc.U33SmallIndex
 public import CFSG.GroupTheory.QuasisimpleCommutingProductBound
 public import CFSG.Quasithin.Recognition.RuRank3PSL
 public import CFSG.RankThree.PartTwo.Sec4.Sporadic.J2Local3
+import CFSG.Shared.Certificates.Data.CFSGNative.MonsterB.Co2Chain
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
 
 public section
 
@@ -26,7 +28,7 @@ theorem j2_g0_sq :
   intro i
   apply Fin.ext
   change ((g0J * g0J).1 i).val = ((1 : GJ).1 i).val
-  rw [← (rep_mul rep_g0 rep_g0) i, ← rep_one i, compA_get i.2, idA_get i.2]
+  rw [← (rep_mul rep_g0 rep_g0) i, ← rep_one i, CertificateChecks.KernelSpor.OddCore.compA_get i.2, idA_get i.2]
   exact hpt i
 
 theorem j2_g0_ne_one :
@@ -329,14 +331,6 @@ theorem u33xLit_rep : Rep 28 u33xLit u33x := by
 theorem u33yLit_rep : Rep 28 u33yLit u33y := by
   rw [← u33yL_eq_lit]
   exact u33_yL_rep
-
-theorem u33_pa_mem : pa ∈ QP.originalSubgroup := by
-  rw [QP_closure]
-  exact Subgroup.subset_closure (Set.mem_insert _ _)
-
-theorem u33_pb_mem : pb ∈ QP.originalSubgroup := by
-  rw [QP_closure]
-  exact Subgroup.subset_closure (Set.mem_insert_of_mem _ rfl)
 
 theorem u33_p_mem : u33p ∈ QP.originalSubgroup := by
   change CFSG.Quasithin.u33Img 3 ∈ QP.originalSubgroup
@@ -656,7 +650,7 @@ theorem u33_center_eq :
     Psub ⊓ Subgroup.centralizer (Psub : Set (Equiv.Perm (Fin 28))) = zpowers u33z := by
   have hcenter : Psub ⊓ Subgroup.centralizer (Psub : Set (Equiv.Perm (Fin 28))) =
       (Subgroup.center ↥Psub).map Psub.subtype :=
-    CFSG.GroupTheory.inf_centralizer_eq_map_center Psub
+    inf_centralizer_self_eq Psub
   have h := u33_z_mem_center
   rw [hcenter]
   symm

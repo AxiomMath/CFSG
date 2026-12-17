@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.Background.Harris.R1.Defs
 public import CFSG.Quasithin.Recognition.SzR1FamCenter
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
 
 public section
 
@@ -13,12 +14,6 @@ theorem two_mul_add_le_two_pow (m : ℕ) : 2 * (m + 4) + 6 ≤ 2 ^ (m + 4) := by
   induction m with
   | zero => norm_num
   | succ k ih => rw [pow_succ]; omega
-
-theorem add_two_le_two_pow {n : ℕ} (hn : 2 ≤ n) : n + 2 ≤ 2 ^ n := by
-  obtain ⟨m, rfl⟩ : ∃ m, n = m + 2 := ⟨n - 2, by omega⟩
-  induction m with
-  | zero => norm_num
-  | succ k ih => rw [show k + 1 + 2 = (k + 2) + 1 by omega, pow_succ]; omega
 
 theorem le_three_of_half_le {n : ℕ} (h : (2 ^ n + 1) / 2 ≤ n + 2) : n ≤ 3 := by
   by_contra hn

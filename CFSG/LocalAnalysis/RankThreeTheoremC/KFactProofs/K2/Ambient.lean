@@ -5,6 +5,8 @@ public import CFSG.LocalAnalysis.RankThreeTheoremC.GL83Generic5Quot
 public import CFSG.HardMathSupport.Malle.OvergroupTransport.Transport
 public import CFSG.GroupTheory.ElementaryAbelianTransport
 public import CFSG.LocalAnalysis.RankThreeTheoremC.GL83SmallRank65Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -12,23 +14,6 @@ namespace CFSG.LocalAnalysis.RankThreeTheoremC.KFactProofs.K2
 
 open CFSG.Open CFSG.RankThreeCoreUniqueness.Helpers Subgroup
 open scoped MatrixGroups
-
-theorem am_card_subgroupOf {A : Type} [Group A] {X D : Subgroup A} (hDX : D ≤ X) :
-    Nat.card (D.subgroupOf X) = Nat.card D :=
-  Nat.card_congr (Subgroup.subgroupOfEquivOfLe hDX).toEquiv
-
-theorem am_normalizer_le {A : Type} [Group A] {X Y : Subgroup A} (S : Subgroup X)
-    (h : normalizer ((S.map X.subtype : Subgroup A) : Set A) ⊓ X ≤ Y) :
-    normalizer (S : Set X) ≤ Y.subgroupOf X := by
-  intro g hg
-  have hS : (S.map X.subtype).subgroupOf X = S :=
-    Subgroup.comap_map_eq_self_of_injective X.subtype_injective S
-  have hSX : S.map X.subtype ≤ X := Subgroup.map_subtype_le S
-  have hg' : g ∈ (normalizer ((S.map X.subtype : Subgroup A) : Set A)).subgroupOf X := by
-    rw [Subgroup.subgroupOf_normalizer_eq hSX, hS]
-    exact hg
-  show (g : A) ∈ Y
-  exact h (Subgroup.mem_inf.mpr ⟨hg', g.2⟩)
 
 theorem am_map_le {A : Type} [Group A] {X Q : Subgroup A} {S : Subgroup X}
     (hS : S ≤ Q.subgroupOf X) : S.map X.subtype ≤ Q := by
@@ -91,9 +76,9 @@ theorem kfactRankThreeStructure_of_grp (h : K2Grp) : KFactRankThreeStructure := 
       rw [← Subgroup.subgroupOf_normalizer_eq hWX]
       exact fun g hg => hDW hg
     have hW' := hW (D.subgroupOf X) (hDab.subgroupOf X)
-      (by rw [am_card_subgroupOf hDX]; exact hD9) (W.subgroupOf X) hD'
-      (by rw [am_card_subgroupOf hWX]; exact hWcop)
-    rw [rankThreePrimeCore_eq_map_primeComplementCore]
+      (by rw [toAConfig_aux_card hDX]; exact hD9) (W.subgroupOf X) hD'
+      (by rw [toAConfig_aux_card hWX]; exact hWcop)
+    rw [stepA_primeCore_eq_map]
     calc W = (W.subgroupOf X).map X.subtype := (Subgroup.map_subgroupOf_eq_of_le hWX).symm
       _ ≤ _ := Subgroup.map_mono hW'
 

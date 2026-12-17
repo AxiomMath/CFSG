@@ -19,7 +19,7 @@ theorem omegaTypeDet_of_simple {m : ℕ} (hdet : OmegaEvenTypeDetAt m) {D : Type
     (hD : LieModel D t n 2 f') : t = s ∧ n = m ∧ f' = f :=
   hdet (D ⧸ center D) s f t n f' hs hDm hadm
     (LinearPilot.lieModel_quotient_center_of_center_eq_bot
-      (F4Pilot.center_eq_bot_of_isQuasisimple hq hsD) hD)
+      (GH74.L5U5.center_eq_bot_of_isQuasisimple_of_isSimpleGroup hq hsD) hD)
 
 @[expose] def CatOmegaEvenOuterFamilyAt (τ : StatedLieTag) (m : ℕ) : Prop :=
   ∀ (S : Type) [Group S] [Finite S], IsSimpleGroup S → (∃ a b : S, a * b ≠ b * a) →

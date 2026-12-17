@@ -55,17 +55,11 @@ theorem isClassicalTwoOrG2_of_statedPSp {G : Type} [Group G] {k f : ℕ}
 
 
 open CFSG.Quasithin.SmithC27 in
-theorem center_sp_eq_bot {n : ℕ} {F : Type} [Field F] [CharP F 2] :
-    Subgroup.center (StatedSp n F) = ⊥ := by
-  rw [CFSG.LieType.Universal.Symplectic.center_eq,
-    CFSG.Timmesfeld.ClassicalOrders.statedScalars_subgroupOf_statedSp_eq_bot]
-
-open CFSG.Quasithin.SmithC27 in
 theorem isChevComponent_sp {k : ℕ} {F : Type} [Field F] [Finite F]
     [CharP F 2] (hk : 3 ≤ k ∨ (k = 2 ∧ 4 ≤ Nat.card F)) :
     CFSG.IsQuasisimple (StatedSp k F) ∧
       IsClassicalTwoOrG2 (StatedSp k F ⧸ Subgroup.center (StatedSp k F)) := by
-  obtain ⟨f, hf1, hfcard⟩ := CFSG.AGLEmbedding.ParabHub.exists_card_eq_two_pow F
+  obtain ⟨f, hf1, hfcard⟩ := StandardType.RankOneXfer.ggCard_eq_two_pow F
   have hk2 : 2 ≤ k := by omega
   have hadm : StatedLieAdmissible .PSp k 2 f := by
     refine ⟨Nat.prime_two, hf1, hk2, ?_⟩
@@ -90,7 +84,7 @@ theorem isChevComponent_sp_one {F : Type} [Field F] [Finite F]
   obtain ⟨h1, h2⟩ := isChevComponent_sl (F := F) (k := 2) (Or.inr ⟨rfl, hF⟩)
   let e : Matrix.SpecialLinearGroup (Fin 2) F ≃* StatedSp 1 F :=
     CFSG.ClassicalInvolution.Models.SymplecticPairs.longBlockEquivOne F
-  exact ⟨isQuasisimple_of_mulEquiv e h1, isClassicalTwoOrG2_of_mulEquiv (quotCenterCongr e) h2⟩
+  exact ⟨LocalCores.isQuasisimple_of_mulEquiv e h1, AGLEmbedding.isClassicalTwoOrG2_of_iso (quotCenterCongr e) h2⟩
 
 
 open CFSG.Quasithin.SmithC27 in
@@ -119,15 +113,15 @@ theorem isChevComponent_comm_sp_four_two {K : Type} [Field K] [Finite K] (hK : N
     by_contra h
     push Not at h
     exact Group.IsPerfect.not_isMulCommutative (alternatingGroup (Fin 6)) ⟨⟨fun a b => h a b⟩⟩
-  have hA : CFSG.IsQuasisimple (alternatingGroup (Fin 6)) := isQuasisimple_of_simple hsimple hnc
+  have hA : CFSG.IsQuasisimple (alternatingGroup (Fin 6)) := OddStandard.SmallF3.Omega.ff_isQuasisimple_of_simple hsimple hnc
   have hZ : Subgroup.center (alternatingGroup (Fin 6)) = ⊥ :=
-    center_eq_bot_of_quasisimple_simple hA
-  refine ⟨isQuasisimple_of_mulEquiv e6.symm hA, ?_⟩
+    EvenSporadicStandard.Induction.center_eq_bot_of_simple_isQuasisimple_row hA
+  refine ⟨LocalCores.isQuasisimple_of_mulEquiv e6.symm hA, ?_⟩
   have e1 := quotCenterCongr e6
   have e2 : alternatingGroup (Fin 6) ⧸ Subgroup.center (alternatingGroup (Fin 6)) ≃*
       alternatingGroup (Fin 6) :=
     (QuotientGroup.quotientMulEquivOfEq hZ).trans QuotientGroup.quotientBot
-  exact isClassicalTwoOrG2_of_mulEquiv (e1.trans e2).symm
+  exact AGLEmbedding.isClassicalTwoOrG2_of_iso (e1.trans e2).symm
     (Or.inr (Or.inl ⟨6, Or.inr (Or.inl rfl), ⟨MulEquiv.refl _⟩⟩))
 
 end CFSG.HardMathSupport.Cooperstein.Coordinator.LieInput

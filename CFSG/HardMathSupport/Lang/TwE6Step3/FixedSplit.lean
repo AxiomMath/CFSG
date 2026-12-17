@@ -2,6 +2,8 @@ module
 
 public import Mathlib.Algebra.Group.Subgroup.Pointwise
 public import Mathlib.Tactic.Group
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
 
 public section
 
@@ -41,28 +43,11 @@ theorem exists_fixed_split (θ : G →* G) {H Q : Subgroup G}
   have hm' : t₁⁻¹ * g = (h * t₁)⁻¹ * (h * g) := by group
   rw [hm', map_mul, map_inv, hfix, hθm]
 
-theorem le_normalizer_of_commute {P Q : Subgroup G} (h : ∀ a ∈ P, ∀ b ∈ Q, a * b = b * a) :
-    P ≤ Subgroup.normalizer (Q : Set G) := by
-  intro a ha
-  rw [Subgroup.mem_normalizer_iff]
-  intro b
-  constructor
-  · intro hb
-    have hab : a * b * a⁻¹ = b := by rw [h a ha b hb, mul_inv_cancel_right]
-    rw [hab]
-    exact hb
-  · intro hb
-    have hc : a⁻¹ * (a * b * a⁻¹) * a = a * b * a⁻¹ := by
-      rw [h a⁻¹ (inv_mem ha) _ hb, inv_mul_cancel_right]
-    have hb' : b = a⁻¹ * (a * b * a⁻¹) * a := by group
-    rw [hb', hc]
-    exact hb
-
 theorem le_normalizer_sup_of_commute {H Q₁ Q₂ : Subgroup G}
     (hHQ₁ : H ≤ Subgroup.normalizer (Q₁ : Set G)) (hHQ₂ : H ≤ Subgroup.normalizer (Q₂ : Set G))
     (hQ : ∀ a ∈ Q₁, ∀ b ∈ Q₂, a * b = b * a) :
     H ≤ Subgroup.normalizer ((Q₁ ⊔ Q₂ : Subgroup G) : Set G) := by
-  have hcoe := Subgroup.coe_mul_of_left_le_normalizer_right Q₁ Q₂ (le_normalizer_of_commute hQ)
+  have hcoe := Subgroup.coe_mul_of_left_le_normalizer_right Q₁ Q₂ (shift_le_normalizer_of_comm hQ)
   intro x hx
   have h₁ := Subgroup.mem_normalizer_iff.1 (hHQ₁ hx)
   have h₂ := Subgroup.mem_normalizer_iff.1 (hHQ₂ hx)
@@ -90,7 +75,7 @@ theorem exists_fixed_split₂ (θ : G →* G) {H Q₁ Q₂ : Subgroup G}
     (hlang₂ : ∀ s ∈ H ⊓ Q₂, ∃ t ∈ H ⊓ Q₂, t⁻¹ * θ t = s)
     {m : G} (hm : m ∈ H ⊔ (Q₁ ⊔ Q₂)) (hθm : θ m = m) :
     ∃ t ∈ H, θ t = t ∧ ∃ g₁ ∈ Q₁, θ g₁ = g₁ ∧ ∃ g₂ ∈ Q₂, θ g₂ = g₂ ∧ m = t * g₁ * g₂ := by
-  have hQ₁₂n := le_normalizer_of_commute hQ
+  have hQ₁₂n := shift_le_normalizer_of_comm hQ
   have hθsup : ∀ g ∈ Q₁ ⊔ Q₂, θ g ∈ Q₁ ⊔ Q₂ := by
     intro g hg
     rw [← SetLike.mem_coe, Subgroup.coe_mul_of_left_le_normalizer_right Q₁ Q₂ hQ₁₂n] at hg ⊢
@@ -100,7 +85,7 @@ theorem exists_fixed_split₂ (θ : G →* G) {H Q₁ Q₂ : Subgroup G}
     intro s hs
     have hs' := hHQ12 hs
     have hnorm : H ⊓ Q₁ ≤ Subgroup.normalizer ((H ⊓ Q₂ : Subgroup G) : Set G) :=
-      le_normalizer_of_commute fun a ha b hb =>
+      shift_le_normalizer_of_comm fun a ha b hb =>
         hH a (Subgroup.mem_inf.1 ha).1 b (Subgroup.mem_inf.1 hb).1
     rw [← SetLike.mem_coe, Subgroup.coe_mul_of_left_le_normalizer_right _ _ hnorm] at hs'
     obtain ⟨s₁, hs₁, s₂, hs₂, rfl⟩ := hs'

@@ -1,6 +1,10 @@
 module
 
 public import Mathlib.GroupTheory.Index
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Mathlib.GroupTheory.Index
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -31,42 +35,9 @@ theorem map_inf_centralizer_set (e : B ≃* B) (X : Subgroup B) (S : Set B) :
     apply e.injective
     simpa [map_mul] using this
 
-theorem map_symm_map (α : B ≃* B) (X : Subgroup B) :
-    (X.map α.toMonoidHom).map α.symm.toMonoidHom = X := by
-  rw [Subgroup.map_map]
-  have : α.symm.toMonoidHom.comp α.toMonoidHom = MonoidHom.id B := by
-    ext y; simp
-  rw [this, Subgroup.map_id]
-
-theorem map_map_symm (α : B ≃* B) (X : Subgroup B) :
-    (X.map α.symm.toMonoidHom).map α.toMonoidHom = X := by
-  rw [Subgroup.map_map]
-  have : α.toMonoidHom.comp α.symm.toMonoidHom = MonoidHom.id B := by
-    ext y; simp
-  rw [this, Subgroup.map_id]
-
-theorem mem_centralizer_map_iff (e : B ≃* B) (Y : Subgroup B) (x : B) :
-    e x ∈ centralizer ((Y.map e.toMonoidHom : Subgroup B) : Set B) ↔
-      x ∈ centralizer (Y : Set B) := by
-  simp only [Subgroup.mem_centralizer_iff, Subgroup.coe_map, MulEquiv.coe_toMonoidHom,
-    Set.mem_image, SetLike.mem_coe]
-  constructor
-  · intro h y hy
-    have := h (e y) ⟨y, hy, rfl⟩
-    apply e.injective
-    simpa [map_mul] using this
-  · rintro h _ ⟨y, hy, rfl⟩
-    have := h y hy
-    have h2 := congrArg e this
-    simpa [map_mul] using h2
-
 section Finite
 
 variable [Finite B]
-
-theorem relIndex_ne_zero_of_finite (H K : Subgroup B) : H.relIndex K ≠ 0 := by
-  unfold Subgroup.relIndex
-  exact Subgroup.index_ne_zero_of_finite
 
 theorem transport_core (W V : Subgroup B) (hWV : W ≤ V) (q : ℕ) (W₀ : Subgroup B)
     (hN : (centralizer (W : Set B)).index ≤ q)
@@ -82,8 +53,8 @@ theorem transport_core (W V : Subgroup B) (hWV : W ≤ V) (q : ℕ) (W₀ : Subg
   set A : Subgroup B := W.map α.toMonoidHom with hA
   set N : Subgroup B := centralizer (W : Set B) with hNdef
   set V'' : Subgroup B := V.map α.symm.toMonoidHom with hV''
-  have hAW : A.map α.symm.toMonoidHom = W := map_symm_map α W
-  have hVV'' : V''.map α.toMonoidHom = V := map_map_symm α V
+  have hAW : A.map α.symm.toMonoidHom = W := SignalizerFunctorTheorem.Glauberman.map_map_symm α W
+  have hVV'' : V''.map α.toMonoidHom = V := map_equiv_map_equiv_symm α V
   have hT1 : (V ⊓ centralizer (A : Set B)).map α.symm.toMonoidHom = V'' ⊓ N := by
     rw [map_inf_centralizer_set]
     congr 2
@@ -100,12 +71,12 @@ theorem transport_core (W V : Subgroup B) (hWV : W ≤ V) (q : ℕ) (W₀ : Subg
     have h1 : (V'' ⊓ N).relIndex V'' = N.relIndex V'' := by
       rw [inf_comm, Subgroup.inf_relIndex_right]
     have h2 : N.relIndex V'' ≤ N.relIndex ⊤ :=
-      Subgroup.relIndex_le_of_le_right le_top (relIndex_ne_zero_of_finite _ _)
+      Subgroup.relIndex_le_of_le_right le_top (relIndex_ne_zero_of_finite' _ _)
     rw [h1]
     refine h2.trans ?_
     rw [Subgroup.relIndex_top_right]
     exact hN
-  obtain ⟨a₀, ha₀A, ha₀N⟩ := IsConcreteLE.not_le_iff_exists.mp hα
+  obtain ⟨a₀, ha₀A, ha₀N⟩ := not_le_iff_exists_mem_notMem.mp hα
   have hlow : q ≤ (V ⊓ centralizer (A : Set B)).relIndex V := by
     have hWC : W ⊓ centralizer (A : Set B) ≤ W₀ := by
       intro x hx
@@ -119,10 +90,10 @@ theorem transport_core (W V : Subgroup B) (hWV : W ≤ V) (q : ℕ) (W₀ : Subg
       rw [hfix a₀ ha₀N] at hxa
       exact hxa
     have h1 : W₀.relIndex W ≤ (W ⊓ centralizer (A : Set B)).relIndex W :=
-      Nat.le_of_dvd (Nat.pos_of_ne_zero (relIndex_ne_zero_of_finite _ _))
+      Nat.le_of_dvd (Nat.pos_of_ne_zero (relIndex_ne_zero_of_finite' _ _))
         (Subgroup.relIndex_dvd_of_le_left W hWC)
     have h2 : (centralizer (A : Set B)).relIndex W ≤ (centralizer (A : Set B)).relIndex V :=
-      Subgroup.relIndex_le_of_le_right hWV (relIndex_ne_zero_of_finite _ _)
+      Subgroup.relIndex_le_of_le_right hWV (relIndex_ne_zero_of_finite' _ _)
     have h3 : (W ⊓ centralizer (A : Set B)).relIndex W =
         (centralizer (A : Set B)).relIndex W := by
       rw [inf_comm, Subgroup.inf_relIndex_right]
@@ -154,7 +125,7 @@ theorem transport_core (W V : Subgroup B) (hWV : W ≤ V) (q : ℕ) (W₀ : Subg
     have h6 : w ∈ W ⊓ centralizer ({a₀} : Set B) := by rw [h5]; exact hw
     have hh := Subgroup.mem_centralizer_iff.mp h6.2 a₀ (Set.mem_singleton a₀)
     exact hh.symm
-  obtain ⟨v₀, hv₀V'', hv₀N⟩ := IsConcreteLE.not_le_iff_exists.mp hV''N
+  obtain ⟨v₀, hv₀V'', hv₀N⟩ := not_le_iff_exists_mem_notMem.mp hV''N
   have hWC2 : W ⊓ centralizer (V'' : Set B) = W₀ := by
     apply le_antisymm
     · intro x hx
@@ -188,7 +159,7 @@ theorem transport_core (W V : Subgroup B) (hWV : W ≤ V) (q : ℕ) (W₀ : Subg
     have hwV'' : w ∉ centralizer (V'' : Set B) := by
       intro h
       apply haV
-      have := (mem_centralizer_map_iff α V'' w).mpr h
+      have := (centralizer_transport α V'' w).mpr h
       rwa [hVV''] at this
     have hwW₀ : w ∉ W₀ := by
       intro h
@@ -236,7 +207,7 @@ theorem transport_core (W V : Subgroup B) (hWV : W ≤ V) (q : ℕ) (W₀ : Subg
     have hmul := Subgroup.relIndex_mul_relIndex (V ⊓ centralizer (A : Set B))
       (V ⊓ centralizer ({α w} : Set B)) V hle inf_le_left
     rw [hc1, hrelc] at hmul
-    have hq0 : q ≠ 0 := by rw [← hc1]; exact relIndex_ne_zero_of_finite _ _
+    have hq0 : q ≠ 0 := by rw [← hc1]; exact relIndex_ne_zero_of_finite' _ _
     have h7 : (V ⊓ centralizer (A : Set B)).relIndex
         (V ⊓ centralizer ({α w} : Set B)) = 1 := by
       apply Nat.eq_of_mul_eq_mul_right (Nat.pos_of_ne_zero hq0)
@@ -280,19 +251,6 @@ theorem subgroupOf_centralizer (B Y : Subgroup Γ) (hY : Y ≤ B) :
       centralizer ((Y.subgroupOf B : Subgroup ↥B) : Set ↥B) := by
   rw [subgroupOf_centralizer_set B (Y : Set Γ) hY]
   rfl
-
-theorem subgroupOf_centralizer_singleton (B : Subgroup Γ) (b : ↥B) :
-    (centralizer ({(b : Γ)} : Set Γ)).subgroupOf B = centralizer ({b} : Set ↥B) := by
-  rw [subgroupOf_centralizer_set B {(b : Γ)}
-    (fun x hx => by rw [Set.mem_singleton_iff.mp hx]; exact b.2)]
-  have : (Subtype.val ⁻¹' ({(b : Γ)} : Set Γ) : Set ↥B) = {b} := by
-    ext x
-    exact ⟨fun h => Subtype.ext h, fun h => by rw [Set.mem_singleton_iff.mp h]; rfl⟩
-  rw [this]
-
-theorem inf_subgroupOf' (H K L : Subgroup Γ) :
-    (H ⊓ K).subgroupOf L = H.subgroupOf L ⊓ K.subgroupOf L :=
-  Subgroup.comap_inf H K L.subtype
 
 variable [Finite Γ]
 
@@ -342,7 +300,7 @@ theorem transport_ambient (B W V W₀ : Subgroup Γ) (hVB : V ≤ B) (hWV : W �
     have h1 := hfix (b : Γ) b.2 hb'
     have h2 : (W ⊓ centralizer ({(b : Γ)} : Set Γ)).subgroupOf B = W₀.subgroupOf B := by
       rw [h1]
-    rw [inf_subgroupOf', subgroupOf_centralizer_singleton] at h2
+    rw [inf_subgroupOf, qtwoDB7_a1_centralizer_subgroupOf] at h2
     exact h2
   have hαB : ¬ (WB.map α.toMonoidHom ≤ centralizer (WB : Set ↥B)) := by
     intro h
@@ -356,9 +314,9 @@ theorem transport_ambient (B W V W₀ : Subgroup Γ) (hVB : V ≤ B) (hWV : W �
     exact Subgroup.mem_subgroupOf.mp this
   obtain ⟨hc1, hc2, hc3⟩ := transport_core WB VB hWVB q W₀B hNB hW₀B' hW₀WB hfixB α hαB
   refine ⟨?_, ?_, ?_⟩
-  · rw [← Subgroup.relIndex_subgroupOf hVB, inf_subgroupOf', hcentA]
+  · rw [← Subgroup.relIndex_subgroupOf hVB, inf_subgroupOf, hcentA]
     exact hc1
-  · rw [← Subgroup.relIndex_subgroupOf hAB, inf_subgroupOf', hcentV, hAsub]
+  · rw [← Subgroup.relIndex_subgroupOf hAB, inf_subgroupOf, hcentV, hAsub]
     exact hc2
   · intro a ha hna
     have haB : a ∈ B := hAB ha
@@ -371,9 +329,9 @@ theorem transport_ambient (B W V W₀ : Subgroup Γ) (hVB : V ≤ B) (hWV : W �
     have h3 := hc3 ⟨a, haB⟩ haAB hna'
     have h4 : (V ⊓ centralizer (A : Set Γ)).subgroupOf B =
         (V ⊓ centralizer ({a} : Set Γ)).subgroupOf B := by
-      rw [inf_subgroupOf', inf_subgroupOf', hcentA,
+      rw [inf_subgroupOf, inf_subgroupOf, hcentA,
         show (centralizer ({a} : Set Γ)).subgroupOf B = centralizer ({(⟨a, haB⟩ : ↥B)} : Set ↥B) from
-          subgroupOf_centralizer_singleton B ⟨a, haB⟩]
+          qtwoDB7_a1_centralizer_subgroupOf B ⟨a, haB⟩]
       exact h3
     rw [Subgroup.subgroupOf_inj] at h4
     rwa [inf_eq_left.mpr (inf_le_left.trans hVB), inf_eq_left.mpr (inf_le_left.trans hVB)] at h4

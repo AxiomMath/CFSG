@@ -35,23 +35,6 @@ theorem IsWC.conj_eq_conj_of_mem (hT : IsWC T) {a b u : G} (hu1 : u ≠ 1)
       congr 1
       group
 
-theorem card_ge_two_mul_of_lt [Finite G] {H K : Subgroup G} (hHK : H ≤ K) {u : G} (huK : u ∈ K)
-    (huH : u ∉ H) : 2 * Nat.card H ≤ Nat.card K := by
-  obtain ⟨c, hc⟩ := Subgroup.card_dvd_of_le hHK
-  have hKpos : 0 < Nat.card K := Nat.card_pos
-  have hHpos : 0 < Nat.card H := Nat.card_pos
-  have hc0 : c ≠ 0 := by
-    rintro rfl
-    omega
-  by_cases hc1 : c = 1
-  · exfalso
-    subst hc1
-    have := Subgroup.eq_of_le_of_card_ge hHK (by omega)
-    exact huH (this ▸ huK)
-  · have : 2 ≤ c := by omega
-    calc 2 * Nat.card H ≤ c * Nat.card H := Nat.mul_le_mul_right _ this
-      _ = Nat.card K := by rw [hc]; ring
-
 theorem Sec3.exists_fixed_conj_eight [Finite G] (hS : Sec3 T T₁) (hI : Sec3Iso T T₁) {y : G}
     (hyy : y * y = 1) (hy : conjSubgroup y T = T₁)
     (h16 : Nat.card T = 16) (h8 : Nat.card (normIn T T₁) = 8) :
@@ -62,7 +45,7 @@ theorem Sec3.exists_fixed_conj_eight [Finite G] (hS : Sec3 T T₁) (hI : Sec3Iso
     rw [← hy, conjSubgroup_conjSubgroup, hyy, conjSubgroup_one]
   have hyM : conjSubgroup y (cfgM T T₁) = cfgM T T₁ := by
     rw [← cfgM_conj, hy, hyT₁, cfgM_symm]
-  have hM2 : IsPGroup 2 (cfgM T T₁) := isPGroup_two_of_isElemAbelian hS.cfg.isElemAbelian_cfgM
+  have hM2 : IsPGroup 2 (cfgM T T₁) := Quasithin.G92.isPGroup_two_of_elem hS.cfg.isElemAbelian_cfgM
   obtain ⟨z, hzT, hzM⟩ : ∃ z ∈ T, z ∉ cfgM T T₁ := by
     by_contra hcon
     push Not at hcon
@@ -71,7 +54,7 @@ theorem Sec3.exists_fixed_conj_eight [Finite G] (hS : Sec3 T T₁) (hI : Sec3Iso
     rw [hS.cfg.inf_cfgM] at h1
     have h2 : Nat.card ↥(normIn T T₁) = Nat.card ↥T := by rw [h1]
     omega
-  have hzz : z * z = 1 := elemAbelian_mul_self hS.cfg.wc.1 hzT
+  have hzz : z * z = 1 := Sporadic.Co2Heavy.mul_self_of_isElemAbelian hS.cfg.wc.1 hzT
   have hzi : z⁻¹ = z := inv_eq_of_mul_eq_one_right hzz
   obtain ⟨z', hz'def⟩ : ∃ z' : G, z' = y * z * y⁻¹ := ⟨_, rfl⟩
   have hz'T₁ : z' ∈ T₁ := by

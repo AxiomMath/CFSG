@@ -6,6 +6,7 @@ import CFSG.HardMathSupport.Solomon.Coordinator.McLaughlinTypesForms
 import CFSG.HardMathSupport.Solomon.Coordinator.McLaughlinTypesSym
 import CFSG.HardMathSupport.Solomon.Coordinator.McLaughlinTypes
 import CFSG.LargeExtraspecial.S12DWCount
+import CFSG.Mathlib.NumberTheory.NumberField.InfinitePlace.TotallyRealComplex
 
 @[expose] public section
 
@@ -48,7 +49,7 @@ theorem mcLaughlin_six {V : Type} [AddCommGroup V] [Module (ZMod 2) V]
     have h64 := CFSG.LargeExtraspecial.S12DW.natCard_eq_four_pow hV'
     have hz := CFSG.LargeExtraspecial.S12DW.ncard_eq_zero_eq Q
     have hq := CFSG.Fischer.Classification.LocalSymp.two_mul_ncard_quadratic Q
-      (CFSG.LargeExtraspecial.S12DW.polar_eq_zero_imp hQ) h64
+      (polar_eq_zero_imp hQ) h64
     rw [h64] at hz
     have h43 : (4 : ℕ) ^ 3 = 64 := by norm_num
     have h23 : (2 : ℕ) ^ 3 = 8 := by norm_num
@@ -86,8 +87,7 @@ theorem finrank_range_id_add_toLin {n : ℕ} (g : GL (Fin n) (ZMod 2)) :
       Matrix.sub_mulVec, Matrix.one_mulVec, Pi.add_apply, Pi.sub_apply]
     rw [CharTwo.sub_eq_add, add_comm]
     rfl
-  rw [h]
-  rfl
+  rw [h, Matrix.finrank_range_mulVecLin]
 
 local instance instModuleGF2Six :
     @Module (ZMod 2) (Fin 6 → ZMod 2) _ AddCommGroup.toAddCommMonoid :=

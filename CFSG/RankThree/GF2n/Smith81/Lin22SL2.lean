@@ -8,6 +8,7 @@ import CFSG.CGT.Timmesfeld75.L2Real
 import CFSG.GH74.GLS.IVK.L2.TorusMatrices
 import CFSG.RankThree.GF2n.Smith81.TiD2Alg
 import CFSG.RankThree.GF2n.Stroth80.FieldModelAlgebra
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -20,27 +21,14 @@ open CFSG.GH74.GLS.IVK.L2Torus
 variable {F : Type} [Field F] [Finite F] [CharP F 2]
 
 omit [Finite F] in
-theorem wElt_mul_self : (wElt : SL(2, F)) * wElt = 1 := by
-  have h : (wElt : SL(2, F)) * wElt ∈ Subgroup.center SL(2, F) := by
-    simpa [wElt] using
-      CFSG.Glauberman.Dickson.standardSplitWeylSL_sq_mem_center F
-  rw [center_sl2_eq_bot, Subgroup.mem_bot] at h
-  exact h
-
-omit [Finite F] in
 theorem wElt_inv : (wElt : SL(2, F))⁻¹ = wElt :=
-  inv_eq_of_mul_eq_one_right wElt_mul_self
+  inv_eq_of_mul_eq_one_right Quasithin.Stroth.wElt_mul_self
 
 omit [Finite F] [CharP F 2] in
 theorem wElt_conj_torusElt (a : Fˣ) :
     wElt * torusElt a * (wElt)⁻¹ = torusElt a⁻¹ := by
   simpa [wElt, torusElt, wElt_inv] using
     CFSG.Glauberman.Dickson.standardSplitWeylSL_conj (F := F) a
-
-omit [Finite F] in
-theorem wElt_conj_torusElt' (a : Fˣ) :
-    wElt * torusElt a * wElt = torusElt a⁻¹ := by
-  simpa [wElt_inv] using wElt_conj_torusElt a
 
 omit [Finite F] in
 theorem conjSubgroup_wElt_torus : conjSubgroup wElt (torus F) = torus F := by
@@ -51,7 +39,7 @@ theorem conjSubgroup_wElt_torus : conjSubgroup wElt (torus F) = torus F := by
     rw [wElt_inv] at hx
     obtain ⟨a, ha⟩ := mem_torus_iff.1 hx
     have hxeq : x = wElt * torusElt a * wElt := by
-      calc x = (wElt * wElt) * x * (wElt * wElt) := by rw [wElt_mul_self]; group
+      calc x = (wElt * wElt) * x * (wElt * wElt) := by rw [Quasithin.Stroth.wElt_mul_self]; group
         _ = wElt * (wElt * x * wElt) * wElt := by group
         _ = wElt * torusElt a * wElt := by rw [ha]
     rw [hxeq, wElt_conj_torusElt']
@@ -340,7 +328,7 @@ theorem inf_borel_eq_torus {N : Subgroup SL(2, F)} (hT : torus F ≤ N)
     exact torus_le_borel ht
   calc N ⊓ borel F = N ⊓ (torus F ⊔ utri F) := by rw [borel_eq_sup, sup_comm]
     _ = torus F ⊔ (N ⊓ utri F) :=
-      CFSG.GroupTheory.inf_sup_eq_sup_inf_of_le_normalizer hT hTnorm
+      inf_sup_eq_sup_inf_of_le hT hTnorm
     _ = torus F := by rw [hU, sup_bot_eq]
 
 omit [Finite F] in
@@ -349,7 +337,7 @@ theorem inf_normalizer_ltri_eq_torus {N : Subgroup SL(2, F)} (hT : torus F ≤ N
     N ⊓ Subgroup.normalizer (ltri F : Set SL(2, F)) = torus F := by
   rw [normalizer_ltri_eq, sup_comm]
   calc N ⊓ (torus F ⊔ ltri F) = torus F ⊔ (N ⊓ ltri F) :=
-      CFSG.GroupTheory.inf_sup_eq_sup_inf_of_le_normalizer hT torus_le_normalizer_ltri
+      inf_sup_eq_sup_inf_of_le hT torus_le_normalizer_ltri
     _ = torus F := by rw [hL, sup_bot_eq]
 
 @[expose] def ltriConj (s : F) : Subgroup SL(2, F) :=
@@ -462,7 +450,7 @@ theorem mem_normalizer_torus_of_conjSubgroup_utri_eq_ltri {N : Subgroup SL(2, F)
     rw [← hNB]
     exact ⟨hxN, hxn⟩
   have heq : conjSubgroup n (torus F) = torus F :=
-    Subgroup.eq_of_le_of_card_ge hle (by rw [card_conjSubgroup])
+    Subgroup.eq_of_le_of_card_ge hle (by rw [Stroth80.natCard_conjSubgroup])
   exact mem_normalizer_iff_conjSubgroup_eq.2 heq
 
 theorem false_of_exists_conjSubgroup_utri_eq_ltri (h4 : 4 ≤ Nat.card F)
@@ -683,7 +671,7 @@ theorem exists_eq_conjSubgroup_torus (h4 : 4 ≤ Nat.card F) {D : Subgroup SL(2,
   have hle : D ≤ conjSubgroup P (torus F) := by
     rw [hDgen]
     exact Subgroup.zpowers_le.mpr hP'
-  exact Subgroup.eq_of_le_of_card_ge hle (by rw [card_conjSubgroup, card_torus, hc])
+  exact Subgroup.eq_of_le_of_card_ge hle (by rw [Stroth80.natCard_conjSubgroup, card_torus, hc])
 
 theorem card_dvd_or_eq_top_of_conj (h4 : 4 ≤ Nat.card F) (g : SL(2, F))
     {N : Subgroup SL(2, F)} (hT : conjSubgroup g (torus F) ≤ N)
@@ -737,7 +725,7 @@ theorem card_dvd_or_eq_top_of_conj (h4 : 4 ≤ Nat.card F) (g : SL(2, F))
     exact hPbot
   rcases card_dvd_or_eq_top h4 hTM hO' with hdvd | htop
   · left
-    rwa [card_conjSubgroup] at hdvd
+    rwa [Stroth80.natCard_conjSubgroup] at hdvd
   · right
     rw [← hgM, htop, conjSubgroup_top]
 

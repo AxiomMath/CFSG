@@ -50,7 +50,7 @@ private theorem triGo_spec (FR : List (List Nat)) (H : List (List Nat)) :
           CFSG.KC.Ord.andB (Nat.beq (Nat.shiftRight (xorR FR h) e) 1) (ih (Nat.succ e)))
         (h :: H) e = _
       rfl
-    rw [hstep, CFSG.KS.PF.strictB_eqP, CFSG.KC.LQT.Cov.Parse.andB_eq',
+    rw [hstep, CFSG.KS.PF.strictB_eqP, Misc.E6Std.andB_eq',
       Bool.and_eq_true, Nat.beq_eq] at he
     obtain ⟨h0, hrest⟩ := he
     rcases k with _ | k

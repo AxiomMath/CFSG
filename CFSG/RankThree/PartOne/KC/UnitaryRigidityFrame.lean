@@ -268,21 +268,21 @@ theorem tau_eq_one_of_torus {M : Matrix (Fin n) (Fin n) K} (hM : IsUnit M) {τ :
       (Matrix.toLin' (torusMat h b₁ b₃ v)) (c := (v : K)) (c₂ := (v : K)⁻¹)
       (c₃ := (v : K)⁻¹) (fun w => ?_) (fun w => ?_) ?_ ?_ ?_ ?_ hvv hvv hτ1 (fun w => ?_)
       (fun w => ?_)
-    · rw [Matrix.toLin'_apply]
+    · rw [Matrix.toLin'_apply', Matrix.mulVecLin_apply]
       exact torus_range_mem_span h b₁ b₂ _ w
-    · rw [Matrix.toLin'_apply]
+    · rw [Matrix.toLin'_apply', Matrix.mulVecLin_apply]
       exact torus_range_mem_span h b₁ b₃ _ w
-    · rw [Matrix.toLin'_apply]
+    · rw [Matrix.toLin'_apply', Matrix.mulVecLin_apply]
       exact torus_apply_first h h12 _
-    · rw [Matrix.toLin'_apply]
+    · rw [Matrix.toLin'_apply', Matrix.mulVecLin_apply]
       exact torus_apply_second h h12 _
-    · rw [Matrix.toLin'_apply]
+    · rw [Matrix.toLin'_apply', Matrix.mulVecLin_apply]
       exact torus_apply_first h h13 _
-    · rw [Matrix.toLin'_apply]
+    · rw [Matrix.toLin'_apply', Matrix.mulVecLin_apply]
       exact torus_apply_second h h13 _
-    · simp only [Matrix.toLin'_apply]
+    · simp only [Matrix.toLin'_apply', Matrix.mulVecLin_apply]
       exact semilinRep_mulVec_comm _ (hY₂ v hv) w
-    · simp only [Matrix.toLin'_apply]
+    · simp only [Matrix.toLin'_apply', Matrix.mulVecLin_apply]
       exact semilinRep_mulVec_comm _ (hY₃ v hv) w
 
 end CFSG.RankThree.PartOne.KCUnitaryFrame

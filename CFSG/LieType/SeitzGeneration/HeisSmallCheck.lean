@@ -1,7 +1,9 @@
 module
 
 public import Mathlib.Algebra.Field.Defs
-public import Mathlib.Data.Finset.Attr
+public import Aesop.Frontend
+public import Aesop.Frontend.Basic
+public import Mathlib.Init
 public import Mathlib.Data.Fintype.Defs
 
 public section

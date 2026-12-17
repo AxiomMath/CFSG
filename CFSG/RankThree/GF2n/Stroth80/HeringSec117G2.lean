@@ -16,7 +16,6 @@ public import CFSG.ClassicalGroups.Symplectic.TransvectionCentralizer
 public import CFSG.GroupTheory.HuppertProduct.Quotient
 public import CFSG.GroupTheory.ThompsonIndexTwo
 public import CFSG.LocalAnalysis.EvenSmallLie.Sp6JCondition
-public import CFSG.Quasithin.Background.F3
 public import CFSG.Quasithin.EmptyFaithful.S1414Defs
 public import CFSG.Quasithin.EmptyFaithful.S1417Sylow
 public import CFSG.Quasithin.EmptyFaithful.S141Statements
@@ -40,15 +39,12 @@ public import CFSG.RankThree.GF2n.Tim79CentL
 public import CFSG.RankThree.GF2n.Tim79Mod
 public import CFSG.RankThree.GF2n.Tim81.Components
 public import CFSG.SignalizerFunctorTheorem.McBride.Prelim.Basic
-public import CFSG.SignalizerFunctorTheorem.Nonsolvable.SolComponent
 public import CFSG.Sporadic.Presentation.Common
-public import CFSG.Timmesfeld.RankOne
-public import Certificates.Certificate12044
-public import Certificates.Certificate12045
-public import Certificates.Certificate2154
-public import Certificates.Certificate2157
 public import Certificates.Certificate3008
 public import Certificates.Certificate9130
+public import CFSG.LieType.Multipliers.G24Data
+public import CFSG.Sporadic.Schreier.Co3FirstCheckInputs
+public import CFSG.Sporadic.Schreier.Co3OrbitZCheckInputs
 
 public section
 

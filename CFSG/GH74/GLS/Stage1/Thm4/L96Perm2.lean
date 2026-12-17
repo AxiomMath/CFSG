@@ -1,6 +1,7 @@
 module
 
 public import Mathlib.GroupTheory.Perm.Cycle.Type
+import CFSG.Mathlib.GroupTheory.Perm.Cycle.Type
 
 public section
 
@@ -87,56 +88,31 @@ theorem exists_two_order_three_commuting {n : ℕ} {σ : Perm (Fin n)}
   exact exists_order_three_commuting_aux (a := p 0) (b := p 1) (c := p 2) (d := p 3) (e := p 4)
     (f := p 5) (List.Nodup.map hp (by decide : [(0 : Fin 6), 1, 2, 3, 4, 5].Nodup))
 
-theorem apply_apply_of_cycleType_two_four {n : ℕ} {α : Perm (Fin n)}
-    (hα : α.cycleType = {2, 2, 2, 2}) (x : Fin n) : α (α x) = x := by
-  have h : orderOf α = 2 := by
-    rw [← Perm.lcm_cycleType, hα]
-    decide
-  have h2 : α ^ 2 = 1 := by
-    rw [← h]
-    exact pow_orderOf_eq_one α
-  simpa [pow_two] using DFunLike.congr_fun h2 x
-
 theorem card_support_of_cycleType_two_four {n : ℕ} {α : Perm (Fin n)}
-    (hα : α.cycleType = {2, 2, 2, 2}) : α.support.card = 8 := by
+    (hα : α.cycleType = {2, 2, 2, 2}) : α.supportFinset.card = 8 := by
   rw [← Perm.sum_cycleType, hα]
   decide
-
-theorem ne_self_of_cycleType_two_four {α : Perm (Fin 8)} (hα : α.cycleType = {2, 2, 2, 2})
-    (x : Fin 8) : α x ≠ x := by
-  have h8 : α.support = Finset.univ :=
-    Finset.eq_univ_of_card _ (by rw [card_support_of_cycleType_two_four hα, Fintype.card_fin])
-  have hx : x ∈ α.support := by rw [h8]; exact Finset.mem_univ x
-  exact Perm.mem_support.mp hx
-
-theorem fixed_unique_of_cycleType_two_four {α : Perm (Fin 9)} (hα : α.cycleType = {2, 2, 2, 2})
-    {x y : Fin 9} (hx : α x = x) (hy : α y = y) : x = y := by
-  have hc : (α.supportᶜ).card = 1 := by
-    rw [Finset.card_compl, card_support_of_cycleType_two_four hα, Fintype.card_fin]
-  have hx' : x ∈ α.supportᶜ := by simpa [Perm.mem_support] using hx
-  have hy' : y ∈ α.supportᶜ := by simpa [Perm.mem_support] using hy
-  exact Finset.card_le_one.mp hc.le x hx' y hy'
 
 theorem exists_fixedPoint_enum {n m : ℕ} (hm : m + 6 = n) {σ : Perm (Fin n)}
     (hσ : σ.cycleType = {2, 2, 2}) :
     ∃ i : Fin m → Fin n, Function.Injective i ∧ (∀ k, σ (i k) = i k) ∧
       ∀ x, σ x = x → ∃ k, i k = x := by
-  have hsupp : σ.support.card = 6 := by
+  have hsupp : σ.supportFinset.card = 6 := by
     rw [← Perm.sum_cycleType, hσ]
     decide
-  have hs : (σ.supportᶜ).card = m := by
+  have hs : (σ.supportFinsetᶜ).card = m := by
     rw [Finset.card_compl, hsupp, Fintype.card_fin]
     omega
-  refine ⟨fun k => (σ.supportᶜ).orderEmbOfFin hs k, (σ.supportᶜ).orderEmbOfFin hs |>.injective,
+  refine ⟨fun k => (σ.supportFinsetᶜ).orderEmbOfFin hs k, (σ.supportFinsetᶜ).orderEmbOfFin hs |>.injective,
     fun k => ?_, fun x hx => ?_⟩
-  · have h' : (σ.supportᶜ).orderEmbOfFin hs k ∉ σ.support :=
-      Finset.mem_compl.mp (Finset.orderEmbOfFin_mem (σ.supportᶜ) hs k)
+  · have h' : (σ.supportFinsetᶜ).orderEmbOfFin hs k ∉ σ.supportFinset :=
+      Finset.mem_compl.mp (Finset.orderEmbOfFin_mem (σ.supportFinsetᶜ) hs k)
     by_contra h
-    exact h' (Perm.mem_support.mpr h)
-  · have hx' : x ∈ σ.supportᶜ := by
-      rw [Finset.mem_compl, Perm.mem_support, not_not]
+    exact h' (Perm.mem_supportFinset_iff.mpr h)
+  · have hx' : x ∈ σ.supportFinsetᶜ := by
+      rw [Finset.mem_compl, Perm.mem_supportFinset_iff, not_not]
       exact hx
-    have hr : x ∈ Set.range ((σ.supportᶜ).orderEmbOfFin hs) := by
+    have hr : x ∈ Set.range ((σ.supportFinsetᶜ).orderEmbOfFin hs) := by
       rw [Finset.range_orderEmbOfFin]
       exact hx'
     obtain ⟨k, hk⟩ := hr
@@ -180,13 +156,13 @@ theorem no_two_four_of_commuting {n : ℕ} (hn : n = 8 ∨ n = 9) {σ α β : Pe
     refine finThree_core f g (fun k => ?_) (fun k => ?_) (fun k l hk hl => ?_)
       (fun k l hk hl => ?_) (fun k => ?_) (fun k l hk hl => ?_)
     · apply hinj
-      rw [← hf, ← hf, apply_apply_of_cycleType_two_four hα]
+      rw [← hf, ← hf, apply_apply_of_cycleType hα]
     · apply hinj
-      rw [← hg, ← hg, apply_apply_of_cycleType_two_four hβ]
+      rw [← hg, ← hg, apply_apply_of_cycleType hβ]
     · exact hinj (fixed_unique_of_cycleType_two_four hα (by rw [hf, hk]) (by rw [hf, hl]))
     · exact hinj (fixed_unique_of_cycleType_two_four hβ (by rw [hg, hk]) (by rw [hg, hl]))
     · apply hinj
-      have := apply_apply_of_cycleType_two_four hαβ (i k)
+      have := apply_apply_of_cycleType hαβ (i k)
       simp only [Perm.mul_apply] at this
       rw [← hf, ← hg, ← hf, ← hg]
       exact this

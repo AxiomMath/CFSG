@@ -3,6 +3,9 @@ module
 public import CFSG.ClassicalInvolution.Q3.ModelOddCentralizerSUNormal
 public import CFSG.ClassicalInvolution.Q3.ModelOddCentralizerSUCommutantGen
 public import CFSG.ClassicalInvolution.Q3.ModelOddCentralizerCentralKernel
+import CFSG.Mathlib.Algebra.CharP.Invertible
+import CFSG.Mathlib.Order.Hom.PowersetCard
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
 
 public section
 
@@ -153,7 +156,7 @@ theorem exists_su_conj_gen (hE : Nat.card E = 9) {n : ℕ} {U : Matrix (Fin n) (
   have hdet' : (U * Xm * conjTr (unitaryInvolution E 3 1) U).det = 1 := by
     rw [Matrix.det_mul, Matrix.det_mul, hdet, mul_one, ← Matrix.det_mul, hUU, Matrix.det_one]
   have hcc : conjTr (unitaryInvolution E 3 1) (conjTr (unitaryInvolution E 3 1) U) = U :=
-    cT_cT _ (unitaryInvolution_involutive (card_sq_of_card_nine hE)) U
+    cT_cT _ (unitaryInvolution_involutive (card_eq_sq_pow hE)) U
   have hu' : conjTr (unitaryInvolution E 3 1) (U * Xm * conjTr (unitaryInvolution E 3 1) U) *
       (U * Xm * conjTr (unitaryInvolution E 3 1) U) = 1 := by
     calc conjTr (unitaryInvolution E 3 1) (U * Xm * conjTr (unitaryInvolution E 3 1) U) *
@@ -236,7 +239,7 @@ theorem exists_scalar_of_commute_su_block (hE : Nat.card E = 9) {n : ℕ} (hn : 
     have hj : j = 0 := Subsingleton.elim _ _
     subst hi hj
     simp
-  · obtain ⟨ω, hω⟩ := exists_sq_eq_neg_one hE
+  · obtain ⟨ω, hω⟩ := exists_sqrt_neg_one hE
     exact SUGen.exists_scalar_of_commute_su hω (by omega) h
 
 theorem mem_centralizer_of_blockDiag {μ : E} (hμ : (2 : E) * μ ≠ 0)
@@ -260,7 +263,7 @@ theorem oddCoreIn_centralizer_dgn_eq_bot (hE : Nat.card E = 9) {μ : E} (hμ : �
           (1 : Matrix (Fin a ⊕ Fin b) (Fin a ⊕ Fin b) E) ⧸ Subgroup.center _)} :
         Set (SUG (unitaryInvolution E 3 1)
           (1 : Matrix (Fin a ⊕ Fin b) (Fin a ⊕ Fin b) E) ⧸ Subgroup.center _))) = ⊥ := by
-  have h2 : (2 : E) ≠ 0 := two_ne_zero_of_charP_three
+  have h2 : (2 : E) ≠ 0 := two_ne_zero_of_charThree
   have h2μ : (2 : E) * μ ≠ 0 := two_mul_ne_zero_of_pow_four h2 (Or.inl hμ)
   set π := QuotientGroup.mk' (Subgroup.center (SUG (unitaryInvolution E 3 1)
     (1 : Matrix (Fin a ⊕ Fin b) (Fin a ⊕ Fin b) E))) with hπ

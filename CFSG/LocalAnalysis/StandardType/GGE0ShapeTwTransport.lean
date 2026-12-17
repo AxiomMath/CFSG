@@ -49,7 +49,7 @@ private theorem baseChangeGL_mem_twistedTorusOf
     (CFSG.RankThree.PartOne.KE.mem_twistedTorusOf.1 hx).1
   rw [CFSG.RankThree.PartOne.KE.mem_twistedTorusOf]
   constructor
-  · rw [baseChangeGL_rootDiagUnit]
+  · rw [SeitzReduction.F4Pilot.baseChangeGL_rootDiagUnit_eq_map]
     exact CFSG.LieType.Chevalley.rootDiagUnit_mem_torusGroup _
   · rw [hcomm (rootDiagUnit τ a)]
     have hfix := (CFSG.RankThree.PartOne.KE.mem_twistedTorusOf.1 hx).2
@@ -100,7 +100,7 @@ theorem twisted_langData_of_setup
     fun x => twistHom_baseChangeGL (t := TwistTag.E6) (ι := (τ : Ω →+* AlgebraicClosure K))
       hcommHom x
   have hg0C : T g0t ∈ adjointGroup Tag.E6 (AlgebraicClosure K) :=
-    map_baseChangeGL_adjointGroup_le (τ := Tag.E6) (f := (τ : Ω →+* AlgebraicClosure K))
+    TauCetiBridge.BigCell.map_baseChangeGL_adjointGroup_le (τ := Tag.E6) (f := (τ : Ω →+* AlgebraicClosure K))
       ⟨S.D.g0, S.D.g0_mem, rfl⟩
   have hg0 : PhiK (T g0t) =
       T g0t * canonicalRep (coxeterSystem TwistTag.E6.tag) (AlgebraicClosure K) v := by
@@ -188,7 +188,7 @@ theorem twisted_langData_of_setup
       (fun i => Units.map (τ : Ω →+* AlgebraicClosure K).toMonoidHom (a i)) := by
     dsimp only [T]
     rw [ha]
-    exact baseChangeGL_rootDiagUnit (τ := TwistTag.E6.tag)
+    exact SeitzReduction.F4Pilot.baseChangeGL_rootDiagUnit_eq_map (τ := TwistTag.E6.tag)
       (f := (τ : Ω →+* AlgebraicClosure K)) a
   have hTy_BC : T y = D.g0⁻¹ *
       baseChangeGL (algebraMap K (AlgebraicClosure K)) x * D.g0 := by

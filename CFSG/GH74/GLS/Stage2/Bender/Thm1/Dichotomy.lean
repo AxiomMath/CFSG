@@ -3,6 +3,8 @@ module
 public import CFSG.Assembly.ComponentTypeDefs
 public import CFSG.GH74.GLS.Stage2.Bender.Thm1.Extra
 public import CFSG.GH74.GLS.Stage2.Bender.Thm1.ExtraInv
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Shared.Mathlib.FieldTheory.Normal.Defs_7
 
 public section
 
@@ -118,7 +120,7 @@ theorem dichotomy [Finite G] {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) {Q : Subgr
   obtain ⟨x₂, hx₂, hx₂Z⟩ := hnI
   obtain ⟨y₁, hy₁, w₁, hw₁, hy₁b, hw₁b, rfl⟩ := exists_fixed_inv_mul hp hp2 hb hbQ hexp hx₁
   obtain ⟨y₂, hy₂, w₂, hw₂, hy₂b, hw₂b, rfl⟩ := exists_fixed_inv_mul hp hp2 hb hbQ hexp hx₂
-  have hRQ : ⁅Q, zpowers b⁆ ≤ Q := commutator_le_left_of_normalizes (Subgroup.zpowers_le.mpr hbQ)
+  have hRQ : ⁅Q, zpowers b⁆ ≤ Q := commutator_le_left_of_le_normalizer (Subgroup.zpowers_le.mpr hbQ)
   have hw₁Q : w₁ ∈ Q := hRQ hw₁
   have hw₁Z : w₁ ∉ zOf Q := by
     intro hZw

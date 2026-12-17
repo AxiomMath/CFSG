@@ -251,21 +251,21 @@ theorem rationalToralSignDiagram_E6 :
   rw [e6OrbitCert_reps] at he
   simp only [e6SignDiagramReps, List.mem_cons, List.mem_nil_iff, or_false] at he
   rcases he with rfl | rfl | rfl
-  · refine repClaims_of_check e6Certificate_check (TwistTag.cartan_perm .E6) (Matrix.one_mul _)
+  · refine repClaims_of_check CertificateChecks.Batch113.e6Certificate_check (TwistTag.cartan_perm .E6) (Matrix.one_mul _)
       (by decide) hχ e6_rhoCheck e6_splus0 e6_delta0 e6_omega0 e6_distinct0
       rfl e6_card0 ?_
     · intro l hl
       simp only [e6OmegaWords0, List.mem_cons, List.mem_nil_iff, or_false] at hl
       subst hl
       exact ⟨_, e6_orbit0_0, e6_path0_0⟩
-  · refine repClaims_of_check e6Certificate_check (TwistTag.cartan_perm .E6) (Matrix.one_mul _)
+  · refine repClaims_of_check CertificateChecks.Batch113.e6Certificate_check (TwistTag.cartan_perm .E6) (Matrix.one_mul _)
       (by decide) hχ e6_rhoCheck e6_splus20 e6_delta20 e6_omega20 e6_distinct20
       rfl e6_card20 ?_
     · intro l hl
       simp only [e6OmegaWords20, List.mem_cons, List.mem_nil_iff, or_false] at hl
       subst hl
       exact ⟨_, e6_orbit20_0, e6_path20_0⟩
-  · refine repClaims_of_check e6Certificate_check (TwistTag.cartan_perm .E6) (Matrix.one_mul _)
+  · refine repClaims_of_check CertificateChecks.Batch113.e6Certificate_check (TwistTag.cartan_perm .E6) (Matrix.one_mul _)
       (by decide) hχ e6_rhoCheck e6_splus2 e6_delta2 e6_omega2 e6_distinct2
       rfl e6_card2 ?_
     · intro l hl

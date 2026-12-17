@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.BurgoyneDXKlData
 public import CFSG.LocalAnalysis.ComponentClassification.BurgoyneDXExcT2
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public noncomputable section
 
@@ -13,8 +14,7 @@ open CFSG.LocalAnalysis.ComponentInitial
 open CFSG.ComponentClassification.CatalogueBHigherLinearField (glFieldAut)
 open CFSG.ComponentClassification.Burgoyne.O CFSG.ComponentClassification.Burgoyne.Proj
 open CFSG.ComponentClassification.Burgoyne.C (omegaR orth_block_cases)
-open CFSG.ComponentClassification.Burgoyne.PSL (diagGL coe_diagGL signMat OrthNF
-  commutatorElement_mul_mem_center)
+open CFSG.ComponentClassification.Burgoyne.PSL (diagGL coe_diagGL signMat OrthNF)
 open scoped commutatorElement
 
 variable {K : Type} [Field K] {p f : ℕ} (h : UnitaryFieldData p f K)
@@ -32,7 +32,7 @@ theorem false_of_k2_field [Finite K] (hK : ringChar K ≠ 2) (hp2 : p ≠ 2) {d 
   set H := matrixDerived (oQ (diagGL (wK_ne_zero h hwF))) with hH
   set Qb := (M.subgroupOf H).map (projH H) with hQb
   set s := oκ _ (barPair h h2 hwF) with hs
-  have hFK : ringChar h.fixedField ≠ 2 := two_ne_zero_fixedField h hp2
+  have hFK : ringChar h.fixedField ≠ 2 := GH74.GLS.Stage2.Signalizer.Ivk8.kaUGOrth_ringChar h hp2
   have h2F : (2 : h.fixedField) ≠ 0 := Ring.two_ne_zero hFK
   have hperfH : ⁅M.subgroupOf H, M.subgroupOf H⁆ = M.subgroupOf H := by
     apply Subgroup.map_injective H.subtype_injective
@@ -112,7 +112,7 @@ theorem false_of_k2_field [Finite K] (hK : ringChar K ≠ 2) (hp2 : p ≠ 2) {d 
         obtain ⟨m₁, hm₁, z₁, hz₁, e₁⟩ := hlift a ha
         obtain ⟨m₂, hm₂, z₂, hz₂, e₂⟩ := hlift b hb
         have e : ⁅(⟨a, hΩH ha⟩ : H), ⟨b, hΩH hb⟩⁆ = ⁅m₁, m₂⁆ := by
-          rw [e₁, e₂, commutatorElement_mul_mem_center m₁ m₂ hz₁ hz₂]
+          rw [e₁, e₂, comm_mul_central m₁ m₂ hz₁ hz₂]
         have e' := congrArg Subtype.val e
         change ⁅a, b⁆ = ⁅(m₁ : GL (Fin d) K), (m₂ : GL (Fin d) K)⁆ at e'
         rw [e', ← hd.perf]

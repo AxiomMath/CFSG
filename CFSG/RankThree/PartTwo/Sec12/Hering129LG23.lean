@@ -5,6 +5,9 @@ public import CFSG.RankThree.PartTwo.Sec12.Hering129LRank
 public import CFSG.RankThree.PartTwo.Sec12.Hering129KY5
 import CFSG.Goldschmidt.Steps.Sec82e
 public import CFSG.LocalAnalysis.ComponentClassification.CatalogueBHeldSmallCoreLinear
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Shared.RankThree.PartTwo.Sec13.Item13SetupAt_2
 
 public section
 
@@ -193,7 +196,7 @@ theorem exists_EFT_of_elements {Z : Type} [Group Z] {u v s t : Z} (hu : u ^ 3 = 
       rw [Nat.card_zpowers, orderOf_eq_prime ht2 ht1, pow_one])
   · intro e he
     obtain ⟨i, j, -, -, rfl⟩ := B.exists_pow_mul_pow he
-    exact mem_normalizer_zpowers_of_comm ((hatc.pow_left i).mul_left (hbtc.pow_left j)).eq
+    exact CGT.Hall82.Setting.normalizer_zpowers_of_commute ((hatc.pow_left i).mul_left (hbtc.pow_left j)).eq
 
 
 theorem exists_EFT_R3 :
@@ -226,7 +229,7 @@ theorem false_of_isoEFT {Z : Type} [Group Z] (hFE : partTwoF G = partTwoE G) {Y 
   · intro h0
     exact hT ((Subgroup.map_eq_bot_iff_of_injective (H := T) hinj).mp h0)
   · rintro _ ⟨w, hw, rfl⟩
-    exact (KFacts.mulEquiv_mem_normalizer_map_iff e.symm T w).mpr (hET hw)
+    exact (mem_normalizer_map_iff e.symm T w).mpr (hET hw)
 
 end Transport
 
@@ -297,7 +300,7 @@ theorem gap129YG2Range_of (h1 : Sec4.Item4_1LargePrime) : Gap129YG2Range := by
   have hYle : Y ≤ Subgroup.centralizer ({x} : Set G) :=
     Sec6.le_centralizer_of_mem_thetaComponentsAt hYx
   have hS4 : SectionFourHyp (Y ⧸ aschbacherSolvableCore 3 Y) :=
-    sectionFourHyp_quot_of_mem_thetaComponentsAt h1 hstd.toTheoremFourHyp hx1 hYx
+    Hering129C.sectionFourHyp_quot h1 hstd.toTheoremFourHyp hx1 hYx
   have hGD : IsG2D4 (Y ⧸ aschbacherSolvableCore 3 Y) r 1 := Or.inl ⟨rfl, hIso⟩
   have hr3 : 3 ≤ r.card := by
     obtain ⟨hv, -⟩ := hIso

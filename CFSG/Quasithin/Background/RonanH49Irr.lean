@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.Background.RonanH49Base
 public import CFSG.Quasithin.Background.HL3WrOff
+import CFSG.Mathlib.FieldTheory.Finite.Basic
 
 public section
 
@@ -31,9 +32,6 @@ theorem irr_C_sq : irrC * irrC = 1 := by decide
 theorem irr_T0_sq : irrT0 * irrT0 = 1 := by decide
 
 theorem irr_T1_sq : irrT1 * irrT1 = 1 := by decide
-
-theorem irr_add_self : ∀ X : Matrix (Fin 3) (Fin 3) (ZMod 2), X + X = 0 := by
-  decide +kernel
 
 theorem irr_inv_a : ∀ X : Matrix (Fin 3) (Fin 3) (ZMod 2), irrC * X * irrC = X →
     irrC * (irrA * X * irrA) * irrC = irrA * X * irrA := by
@@ -83,7 +81,7 @@ theorem irr_exists_fix (P : Matrix (Fin 3) (Fin 3) (ZMod 2) → Prop)
   · refine ⟨f X + X, hadd _ _ (hfP X hX) hX, fun h0 => hfX ?_, ?_⟩
     · have h1 : f X = -X := eq_neg_of_add_eq_zero_left h0
       rw [h1]
-      exact neg_eq_iff_add_eq_zero.mpr (irr_add_self X)
+      exact neg_eq_iff_add_eq_zero.mpr (m3_add_self X)
     · rw [hf_add, hff, add_comm]
 
 theorem irr_smul_mem (A : AddSubgroup (Matrix (Fin 3) (Fin 3) (ZMod 2))) (c : ZMod 2)
@@ -158,12 +156,6 @@ theorem irr_matrix (A : AddSubgroup (Matrix (Fin 3) (Fin 3) (ZMod 2)))
 
 theorem irr_toAdd_eW (i j : Fin 3) : Multiplicative.toAdd (eW i j) = irrE i j := rfl
 
-theorem irr_toAdd_dWd : Multiplicative.toAdd dWd = (1 : Matrix (Fin 3) (Fin 3) (ZMod 2)) := by
-  decide
-
-theorem irr_mem_trZ {X : WMod} : X ∈ trZ ↔ Matrix.trace (Multiplicative.toAdd X) = 0 := by
-  simp [trZ]
-
 theorem trZ_ne_bot : trZ ≠ ⊥ := by
   intro h
   have hmem : eW 0 1 ∈ trZ := by
@@ -200,7 +192,7 @@ theorem irr_hconj (U : Subgroup WMod) (hinv : ∀ l ∈ Cd, ∀ u ∈ U, l u ∈
     apply Multiplicative.toAdd.injective
     have h1 := hpair (Multiplicative.toAdd dWd)
     rw [ofAdd_toAdd] at h1
-    rw [h1, irr_toAdd_dWd, Matrix.mul_one, hgh]
+    rw [h1, toAdd_dWd, Matrix.mul_one, hgh]
   have hl : rho (slOfMat g hg, slOfMat (hᵀ) hht) ∈ Cd :=
     mem_Cd.mpr ⟨img_le_norm (rho_mem_img _), hfix⟩
   rw [← hpair X, ofAdd_toAdd]

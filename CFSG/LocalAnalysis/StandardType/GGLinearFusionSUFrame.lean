@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.StandardType.GGInnerDiagBridgeSU
 public import CFSG.LocalAnalysis.StandardType.GGLinearFusionRich
+import CFSG.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
 
 public section
 
@@ -17,10 +18,6 @@ section Unitary
 
 variable {F : Type} [Field F] {σ : F ≃+* F} {n : ℕ}
 
-theorem isJUnitary_one : IsJUnitary σ (1 : GL (Fin n) F) := by
-  unfold IsJUnitary
-  rw [Units.val_one, conjTr_one, Matrix.one_mul, Matrix.mul_one]
-
 theorem isJUnitary_mul {A B : GL (Fin n) F} (hA : IsJUnitary σ A) (hB : IsJUnitary σ B) :
     IsJUnitary σ (A * B) := by
   unfold IsJUnitary at hA hB ⊢
@@ -33,7 +30,7 @@ theorem isJUnitary_mul {A B : GL (Fin n) F} (hA : IsJUnitary σ A) (hB : IsJUnit
         simp only [Matrix.mul_assoc]
     _ = antidiag n := by rw [hA, hB]
 
-theorem conjSU_one (u : SU σ n) : conjSU (1 : GL (Fin n) F) isJUnitary_one u = u :=
+theorem conjSU_one (u : SU σ n) : conjSU (1 : GL (Fin n) F) RootCentSU.isJUnitary_one u = u :=
   Subtype.ext (by rw [coe_conjSU, one_mul, inv_one, mul_one])
 
 theorem conjSU_mul {A B : GL (Fin n) F} (hA : IsJUnitary σ A) (hB : IsJUnitary σ B)
@@ -62,7 +59,7 @@ theorem isJUnitary_frame {Q M : GL (Fin n) F} (hQ : IsUFrame σ Q) (hM : IsIdUni
   set Qm := (Q : Matrix (Fin n) (Fin n) F)
   set Qi := ((Q⁻¹ : GL (Fin n) F) : Matrix (Fin n) (Fin n) F)
   set Mm := (M : Matrix (Fin n) (Fin n) F)
-  have hQQ : Qm * Qi = 1 := val_mul_val_inv Q
+  have hQQ : Qm * Qi = 1 := unit_mul_inv Q
   calc conjTr σ (Qi * Mm * Qm) * antidiag n * (Qi * Mm * Qm)
       = conjTr σ (Qi * Mm * Qm) * (conjTr σ Qm * Qm) * (Qi * Mm * Qm) := by rw [hQ]
     _ = conjTr σ Qm * (conjTr σ Mm * (conjTr σ (Qm * Qi) * (Qm * Qi)) * Mm) * Qm := by
@@ -97,7 +94,7 @@ variable {F : Type} [Field F] {σ : F ≃+* F} {n : ℕ} {G : Type*} [Group G]
 
 @[expose] def suInducedPairs (ψ : SU σ n →* G) : Subgroup (G × GL (Fin n) F) where
   carrier := {q | ∃ hA : IsJUnitary σ q.2, ∀ u, q.1 * ψ u * q.1⁻¹ = ψ (conjSU q.2 hA u)}
-  one_mem' := ⟨isJUnitary_one, fun u => by
+  one_mem' := ⟨RootCentSU.isJUnitary_one, fun u => by
     rw [Prod.fst_one, one_mul, inv_one, mul_one]
     exact congrArg ψ (conjSU_one u).symm⟩
   mul_mem' := by
@@ -278,7 +275,7 @@ variable {F : Type} [Field F] {σ : F ≃+* F} {m : ℕ} {G : Type*} [Group G]
       rw [← Units.val_mul, inv_mul_cancel, Units.val_one]
     refine ⟨?_, ?_⟩
     · conv_lhs => rw [← hA1, ← Matrix.mul_assoc, h1, Matrix.one_mul]
-    · conv_lhs => rw [← hA2, Matrix.mul_assoc, val_mul_val_inv A, Matrix.mul_one]
+    · conv_lhs => rw [← hA2, Matrix.mul_assoc, unit_mul_inv A, Matrix.mul_one]
 
 theorem mem_glBlock {I : Finset (Fin (m + 1))} {A : GL (Fin (m + 1)) F} :
     A ∈ glBlock I ↔ ∀ i j, (i ∉ I ∨ j ∉ I) →

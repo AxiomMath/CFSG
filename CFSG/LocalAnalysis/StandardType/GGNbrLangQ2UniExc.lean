@@ -2,8 +2,6 @@ module
 
 public import CFSG.LocalAnalysis.StandardType.GGNbrLangQ2UniCover
 public import CFSG.LocalAnalysis.StandardType.GGNbrLangQ1Regimes
-public import Certificates.Certificate13723
-public import Certificates.Certificate13724
 import CFSG.LocalAnalysis.StandardType.GGNbrLangQ1Holds
 import CFSG.LocalAnalysis.StandardType.GGLabelRigid
 import CFSG.LocalAnalysis.StandardType.GGNbrMarkingLabel
@@ -69,7 +67,7 @@ theorem q2Uni_comm_of_large_gamma {G : Type} [Group G] [Finite G] {p : ℕ}
   obtain ⟨_, _, _, _, _, _, _, hlab', _⟩ := largeEvenRawDatum_exists hraw
   subst hlab'
   obtain ⟨F, _, _, hFcard, -, -, θJ, -, -, hact⟩ := hraw
-  have : Finite F := (unitaryFieldData_of_card hm hFcard).finite
+  have : Finite F := (SeitzReduction.TwistedE6Pilot.unitaryFieldData_twistedE6Field hm hFcard).finite
   set Eimg : Subgroup (MulAut (LargeEvenProj (LargeEvenSUGroup (Fin (d' + 1)) F (2 ^ m)))) :=
     (ggGamma J hN).range.map (ggInducedAut θJ) with hEimg
   have hEimgAb : IsElemAbelian p Eimg := by

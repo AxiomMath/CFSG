@@ -13,28 +13,6 @@ namespace CFSG.Quasithin.SBd19F
 
 open CFSG CFSG.LocalCores CFSG.Open CFSG.QuasithinUnique CFSG.Quasithin
 
-theorem mem_normalizer_map_conj {G : Type} [Group G] {K : Subgroup G} {k g : G}
-    (hN : k⁻¹ * g * k ∈ Subgroup.normalizer (K : Set G)) :
-    g ∈ Subgroup.normalizer ((K.map (MulAut.conj k).toMonoidHom : Subgroup G) : Set G) := by
-  rw [Subgroup.mem_normalizer_iff]
-  intro z
-  constructor
-  · rintro ⟨w, hw, rfl⟩
-    refine ⟨(k⁻¹ * g * k) * w * (k⁻¹ * g * k)⁻¹,
-      (Subgroup.mem_normalizer_iff.mp hN w).mp hw, ?_⟩
-    change k * ((k⁻¹ * g * k) * w * (k⁻¹ * g * k)⁻¹) * k⁻¹ = g * (k * w * k⁻¹) * g⁻¹
-    group
-  · rintro ⟨w, hw, hwz⟩
-    have hinv : (k⁻¹ * g * k)⁻¹ ∈ Subgroup.normalizer (K : Set G) := Subgroup.inv_mem _ hN
-    refine ⟨(k⁻¹ * g * k)⁻¹ * w * ((k⁻¹ * g * k)⁻¹)⁻¹, ?_, ?_⟩
-    · have := (Subgroup.mem_normalizer_iff.mp hinv w).mp hw
-      exact this
-    · change k * ((k⁻¹ * g * k)⁻¹ * w * ((k⁻¹ * g * k)⁻¹)⁻¹) * k⁻¹ = z
-      have h1 : k * w * k⁻¹ = g * z * g⁻¹ := hwz
-      calc k * ((k⁻¹ * g * k)⁻¹ * w * ((k⁻¹ * g * k)⁻¹)⁻¹) * k⁻¹
-          = g⁻¹ * (k * w * k⁻¹) * g := by group
-        _ = z := by rw [h1]; group
-
 variable {G : Type} [Group G] [Finite G] {T Mc M V₁ V₂ Yp I L : Subgroup G} {t : G}
   {X : Subgroup G} {τ f : G}
 
@@ -155,7 +133,7 @@ theorem KFHyp.false_of_fusion (hF : A318Facts)
         _ = (k⁻¹ * σ * k) * (k⁻¹ * g * k) := by group
     have hg'I : k⁻¹ * g * k ∈ I :=
       h.hCv v hvV hv1 (Subgroup.mem_centralizer_singleton_iff.mpr hg'v)
-    exact mem_normalizer_map_conj (hxn _ hg'I hg'x)
+    exact AGLEmbedding.mem_normalizer_map_conj_of_conj_mem (hxn _ hg'I hg'x)
   exact endgame_false_sub (Hs := Hs) hsqtk hlist hA hZ hIdent hCJ hCL hBH hB3 hLσH hqσ hLσE
     hcardσ hZσ hvσH hvσ2 hvσLx hnormσ hUH hU4 hUel hsolv (y := b) (hBσ hbB)
     (h.hI ▸ hBI hbB) hb3 ⟨v₀, hv₀V, hbmove⟩ (F := F) (hFB.trans hBσ) hFel hF9

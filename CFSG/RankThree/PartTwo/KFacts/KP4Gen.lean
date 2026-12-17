@@ -3,6 +3,8 @@ module
 public import CFSG.RankThree.PartTwo.KFacts.KP4Signal
 public import CFSG.LocalAnalysis.ComponentClassification.WittDesignM22LowIndexCases
 public import CFSG.RankThree.GroupTheory.SteinbergBYAlphaTransport
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.GroupTheory.Nilpotent.LowerCentralSeries
 
 public section
 
@@ -13,9 +15,6 @@ open CFSG.LocalAnalysis.ComponentInitial MulAction
 open CFSG.RankThree.Asc83Table.M22 (x y X Y E)
 open scoped Pointwise
 open CFSG.Sporadic.Mathieu (fam_m22_simplicity)
-open CFSG.Sporadic.Schreier (m22_card)
-open CFSG.RankThree.GroupTheory.SteinbergBY (map_conj_eq_of_mem_normalizer
-  mem_normalizer_of_map_conj_eq)
 
 @[expose] def triIdxA : Fin 2 → Fin 4 := ![2, 1]
 
@@ -40,18 +39,18 @@ theorem orbit_facts : ∀ j : Fin 2, (0 : Fin 22) ∉ hexad j ∧
 theorem card_stabilizer_tri (i : Fin 4) :
     Nat.card (stabilizer NativeSporadic.M22 (tri i)) = 288 := by
   refine (Nat.card_congr (Equiv.subtypeEquivRight fun g => mem_stabilizer_finset_iff)).trans
-    ((card_m22_subtype _).trans (kp4_counts.2.2.2.2.1 i))
+    ((card_m22_subtype _).trans (Certificates.certificate8165.2.2.2.2.1 i))
 
 theorem card_stabilizer_hep (k : Fin 4) :
     Nat.card (stabilizer NativeSporadic.M22 (hep k)) = 2520 := by
   refine (Nat.card_congr (Equiv.subtypeEquivRight fun g => mem_stabilizer_finset_iff)).trans
-    ((card_m22_subtype _).trans (kp4_counts.2.2.2.1 k))
+    ((card_m22_subtype _).trans (Certificates.certificate8165.2.2.2.1 k))
 
 theorem eq_one_of_seven_le {g : G22}
     (h : 7 ≤ (Finset.univ.filter fun p => (g : Perm (Fin 22)) p = p).card) : g = 1 := by
   have hcard : Nat.card {h : G22 // 7 ≤ (Finset.univ.filter fun p =>
       (h : Perm (Fin 22)) p = p).card} = 1 :=
-    (card_m22_subtype _).trans kp4_counts.2.2.1
+    (card_m22_subtype _).trans Certificates.certificate8165.2.2.1
   have h1 : 7 ≤ (Finset.univ.filter fun p => ((1 : G22) : Perm (Fin 22)) p = p).card := by
     decide +kernel
   have := (Nat.card_eq_one_iff_unique.1 hcard).1
@@ -165,7 +164,7 @@ theorem eq_top_of_seven (j : Fin 2) {K : Subgroup G22} (hR : R j ≤ K) (hP : P0
     exact Nat.Coprime.mul_dvd_of_dvd_of_dvd (by norm_num : Nat.Coprime (16 * 9 * 7) 11) b h11
   by_contra hK
   have hidx := K.card_mul_index
-  rw [m22_card] at hidx
+  rw [CFSG.Sporadic.Mathieu.card_M22] at hidx
   obtain ⟨m, hm⟩ := hbig
   have h40 : K.index ∣ 40 := by
     have : 11088 * (m * K.index) = 11088 * 40 := by
@@ -185,9 +184,9 @@ theorem sup_eq_top_of_seven (j : Fin 2) {X : Subgroup G22}
   set K := R j ⊔ X
   have hKP : P0 ≤ normalizer (K : Set G22) := by
     intro g hg
-    refine mem_normalizer_of_map_conj_eq ?_
-    rw [Subgroup.map_sup, map_conj_eq_of_mem_normalizer (P0_le_normalizer_R j hg),
-      map_conj_eq_of_mem_normalizer (hX hg)]
+    refine mem_normalizer_of_map_conj_eq' ?_
+    rw [Subgroup.map_sup, map_conj_eq_of_mem_normalizer' (P0_le_normalizer_R j hg),
+      map_conj_eq_of_mem_normalizer' (hX hg)]
   have htop : K ⊔ P0 = ⊤ :=
     eq_top_of_seven j (le_sup_left.trans le_sup_left) le_sup_right
       (h7.trans (Subgroup.card_dvd_of_le (le_sup_right.trans le_sup_left)))
@@ -278,10 +277,10 @@ theorem dvd_card_A (k : Fin 4) : 420 ∣ Nat.card (A k) := by
   set b := vBE (pairFst k)
   set c := vAE (pairSnd k)
   set d := vBE (pairSnd k)
-  have ha : a ∈ A k := mem_sup_left FourGroup.left_mem_kleinFourOf
-  have hb : b ∈ A k := mem_sup_left FourGroup.right_mem_kleinFourOf
-  have hc : c ∈ A k := mem_sup_right FourGroup.left_mem_kleinFourOf
-  have hd : d ∈ A k := mem_sup_right FourGroup.right_mem_kleinFourOf
+  have ha : a ∈ A k := Subgroup.mem_sup_left FourGroup.left_mem_kleinFourOf
+  have hb : b ∈ A k := Subgroup.mem_sup_left FourGroup.right_mem_kleinFourOf
+  have hc : c ∈ A k := Subgroup.mem_sup_right FourGroup.left_mem_kleinFourOf
+  have hd : d ∈ A k := Subgroup.mem_sup_right FourGroup.right_mem_kleinFourOf
   have hdvd : ∀ g ∈ A k, ∀ q : ℕ, q.Prime → g ^ q = 1 → g ≠ 1 → q ∣ Nat.card (A k) := by
     intro g hg q hq hgq hg1
     have : Fact q.Prime := ⟨hq⟩

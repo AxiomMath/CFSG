@@ -7,6 +7,8 @@ public import CFSG.Monster.B.Fischer.Fi22Order
 public import CFSG.Quasithin.Vol2.Ch12Sec6P31WXF
 public import CFSG.RankThree.PartTwo.Sec4.Census.Item44TwoCoverModels
 public import CFSG.Sporadic.Suz.Simple
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.GroupTheory.Solvable
 
 public section
 
@@ -83,24 +85,6 @@ theorem three_dvd_card_isPSL3 {X : Type} [Group X] {n : ℕ} (h : IsPSL 3 2 n X)
         zify [this]; ring
       rw [this]; exact Dvd.intro _ rfl
     exact Dvd.dvd.mul_left (Dvd.dvd.mul_right h3 _) _
-
-theorem isSolvable_sup_of_le_normalizer' {Γ : Type*} [Group Γ] {T D : Subgroup Γ}
-    (hD : D ≤ Subgroup.normalizer (T : Set Γ)) (hT : Group.IsSolvable T)
-    (hD' : Group.IsSolvable D) : Group.IsSolvable ↥(D ⊔ T) := by
-  have hnorm : (T.subgroupOf (D ⊔ T)).Normal := Subgroup.normal_subgroupOf_sup_of_le_normalizer hD
-  have hnormD : (T.subgroupOf D).Normal := Subgroup.normal_subgroupOf_of_le_normalizer hD
-  have hker : (QuotientGroup.mk' (T.subgroupOf (D ⊔ T))).ker ≤
-      (T.subgroupOf (D ⊔ T)).subtype.range := by
-    rw [QuotientGroup.ker_mk', Subgroup.range_subtype]
-  let e₁ := Subgroup.subgroupOfEquivOfLe (le_sup_right : T ≤ D ⊔ T)
-  have h1 : Group.IsSolvable ↥(T.subgroupOf (D ⊔ T)) :=
-    Group.isSolvable_of_surjective (f := e₁.symm.toMonoidHom) e₁.symm.surjective
-  let e₂ := QuotientGroup.quotientInfEquivProdNormalizerQuotient D T hD
-  have h2 : Group.IsSolvable (↥(D ⊔ T) ⧸ T.subgroupOf (D ⊔ T)) := by
-    have : Group.IsSolvable (↥D ⧸ T.subgroupOf D) :=
-      Group.isSolvable_of_surjective (QuotientGroup.mk'_surjective _)
-    exact Group.isSolvable_of_surjective (f := e₂.toMonoidHom) e₂.surjective
-  exact Group.isSolvable_of_ker_le_range _ _ hker
 
 section Y
 
@@ -179,7 +163,7 @@ theorem exists_inverted_c {Ts Ms Ls Tls X : Subgroup Y} (h : SingleData' Y Ts Ms
     have h2 := Subgroup.mem_normalizer_iff.1 (hXn r) x
     exact ⟨fun hx => ⟨h1.1 hx.1, h2.1 hx.2⟩, fun hx => ⟨h1.2 hx.1, h2.2 hx.2⟩⟩
   have hO2 : pCoreOf 2 Ls ⊓ X ≤ Ts ⊓ X :=
-    le_of_normal_sylow hSylB hBN (fun x hx => hcB ⟨pCoreOf_le 2 Ls hx.1, hx.2⟩)
+    burnsideB610_le_of_isSylowTwoOf_normal hSylB hBN (fun x hx => hcB ⟨pCoreOf_le 2 Ls hx.1, hx.2⟩)
       (pCoreOf_isPGroup 2 Ls).to_inf_left
   have hcU : y ∉ Ts ⊓ X := fun hh => hy1 (eq_one_of_pow_three hTs.2.1 hh.1 hy3)
   have hinvU : r * y * r⁻¹ * y ∈ Ts ⊓ X := by

@@ -24,12 +24,6 @@ variable {τ : Tag} {K : Type} [Field K]
     (i : Fin τ.rank) (y : ModGL τ K) (c : K) : Prop :=
   ∃ b ∈ unipComplement τ K i, y = xUnit τ K i c * b
 
-theorem xUnit_mem_posUnipotent
-    (i : Fin τ.rank) (c : K) : xUnit τ K i c ∈ posUnipotent τ K := by
-  rw [← pinnedX_single]
-  exact pinnedX_mem_rootSpan (S := {α | IsRoot τ α ∧ 0 < height α})
-    ⟨isRoot_single τ i, by rw [height_single]; exact one_pos⟩ c
-
 theorem unipComplement_le
     (i : Fin τ.rank) : unipComplement τ K i ≤ posUnipotent τ K :=
   (simple_positive_root_complement τ K i).1
@@ -59,25 +53,13 @@ theorem exists_coord
   obtain ⟨c, rfl⟩ := mem_rootSubgroup.1 ha
   exact ⟨c, b, hb, by rw [pinnedX_single]⟩
 
-theorem xUnit_mem_rootSubgroup
-    (i : Fin τ.rank) (c : K) :
-    xUnit τ K i c ∈ rootSubgroup τ K (Pi.single i 1) :=
-  mem_rootSubgroup.2 ⟨c, pinnedX_single τ K i c⟩
-
-theorem xUnit_injective
-    (i : Fin τ.rank) : Function.Injective (xUnit τ K i) := by
-  intro c d h
-  have : pinnedX τ K (Pi.single i 1) c = pinnedX τ K (Pi.single i 1) d := by
-    rw [pinnedX_single, pinnedX_single, h]
-  exact pinnedX_injective τ K _ this
-
 theorem HasCoord.unique
     {i : Fin τ.rank} {y : ModGL τ K} {c c' : K} (h : HasCoord i y c)
     (h' : HasCoord i y c') : c = c' := by
   obtain ⟨b, hb, hy⟩ := h
   obtain ⟨b', hb', hy'⟩ := h'
   have hu := (simple_positive_root_complement τ K i).2.2.2.2.2.1
-  exact xUnit_injective i (hu _ (xUnit_mem_rootSubgroup i c) _ (xUnit_mem_rootSubgroup i c') b hb
+  exact Quasithin.SmithCurtis.Chev.xUnit_injective i (hu _ (xUnit_mem_rootSubgroup i c) _ (xUnit_mem_rootSubgroup i c') b hb
     b' hb' (hy.symm.trans hy')).1
 
 theorem HasCoord.mul
@@ -199,7 +181,7 @@ theorem pos_of_coord_of_conj_mem
   have hx1 : xUnit τ K i c ∈ rootSubgroup τ K (Pi.single i 1) ⊓ unipComplement τ K i :=
     Subgroup.mem_inf.2 ⟨xUnit_mem_rootSubgroup i c, hxb⟩
   rw [hinf, Subgroup.mem_bot, ← xUnit_zero i] at hx1
-  exact hc (xUnit_injective i hx1)
+  exact hc (Quasithin.SmithCurtis.Chev.xUnit_injective i hx1)
 
 theorem mem_borelGroup_of_conj_simple_mem_posUnipotent
     {g : ModGL τ K}

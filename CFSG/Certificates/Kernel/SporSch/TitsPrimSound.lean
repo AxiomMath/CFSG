@@ -2,6 +2,12 @@ module
 
 public import Certificates.Data.Kernel.SporSch.TitsPrim
 public import CFSG.Certificates.Kernel.SporSch.TitsStabSound
+import CFSG.Certificates.Kernel.Spor.PackFld
+import CFSG.Init.Core
+import CFSG.Init.Data.List.Control
+import CFSG.Init.Data.Range.Lemmas
+import CFSG.Init.Prelude
+import CFSG.Shared.Mathlib.Data.Nat.Basic
 
 public section
 
@@ -10,15 +16,12 @@ namespace CFSG.KS.SporSch
 open CFSG.KC.Enum CFSG.KS CFSG.KS.Raw CFSG.KS.Prim CFSG.Monster.B.Co2.Native CFSG.Certificates.Native
 open CFSG.Sporadic.Schreier.Tits
 
-theorem strictN_eq (y : Nat) (k : Nat → Nat) : strictN y k = k y := by
-  cases y <;> rfl
-
 theorem foldBlk_add {f : Nat → Nat → Nat} {g : Nat → Nat} (hf : ∀ i s, f i s = s + g i)
     (b : Nat) : ∀ len s, foldBlk b f len s = s + ∑ l ∈ Finset.range len, g (b + l)
   | 0, s => by simp [foldBlk]
   | len + 1, s => by
     change strictN (f (Nat.add b len) s) (foldBlk b f len) = _
-    rw [strictN_eq, foldBlk_add hf b len, hf, Finset.sum_range_succ]
+    rw [QMdlK.strictN_q, foldBlk_add hf b len, hf, Finset.sum_range_succ]
     simp only [Nat.add_eq]
     ring
 
@@ -36,7 +39,7 @@ theorem foldN_add {f : Nat → Nat → Nat} {g : Nat → Nat} (hf : ∀ i s, f i
     | succ h ih =>
       intro s'
       change strictN (foldBlk (Nat.shiftLeft h (nat_lit 6)) f (nat_lit 64) s') _ = _
-      rw [strictN_eq, ih, foldBlk_add hf, Nat.mul_succ, Finset.sum_range_add, sl]
+      rw [QMdlK.strictN_q, ih, foldBlk_add hf, Nat.mul_succ, Finset.sum_range_add, sl]
       ring
   have e1 : Nat.land n (nat_lit 63) = n % 64 := Nat.and_two_pow_sub_one_eq_mod n 6
   have e2 : Nat.shiftRight n (nat_lit 6) = n / 64 := Nat.shiftRight_eq_div_pow n 6
@@ -57,26 +60,10 @@ theorem cntK_sound (n w LAB c : Nat) : labelCount n (unpack n w LAB) c = cntK n 
   rw [hc, foldN_add (g := fun x => if Nat.beq (pgW w LAB x) c then 1 else 0)]
   · rw [Nat.zero_add]
     refine Finset.sum_congr rfl fun x hx => ?_
-    rw [unpackW_get (Finset.mem_range.1 hx), pgW_eq]
+    rw [CFSG.KS.SporSch.unpack_getT (Finset.mem_range.1 hx), pgW_eq]
     congr 1
   · intro i s
     cases Nat.beq (pgW w LAB i) c <;> rfl
-
-private theorem strictB_eqM (y : Nat) (k : Nat → Bool) : strictB y k = k y := by
-  cases y <;> rfl
-
-private theorem bIfT_iff (c e : Bool) :
-    Bool.rec (motive := fun _ => Bool) e true c = true ↔ c = true ∨ e = true := by
-  cases c <;> simp
-
-private theorem allLt_of {n : Nat} {p : Nat → Bool} (h : ∀ i < n, p i = true) :
-    allLt n p = true := by
-  unfold allLt
-  induction n with
-  | zero => simp
-  | succ n ih =>
-    simp only [Nat.all_succ, Bool.and_eq_true]
-    exact ⟨ih fun i hi => h i (by omega), h n (by omega)⟩
 
 private theorem gens_lt {n w kG : Nat} {GS : Nat → Nat}
     (hc : allN kG (fun i => canonK n w (mask w) (n * w) (GS i)) = true) :
@@ -89,55 +76,10 @@ private theorem gens_lt {n w kG : Nat} {GS : Nat → Nat}
   rw [pgW_eq]
   exact Nat.blt_eq.mp (allN_spec h3 y hy)
 
-private theorem bIf_cases {c t e : Bool} (h : Bool.rec (motive := fun _ => Bool) e t c = true) :
-    (c = true ∧ t = true) ∨ (c = false ∧ e = true) := by
-  cases c
-  · exact Or.inr ⟨rfl, h⟩
-  · exact Or.inl ⟨rfl, h⟩
-
 private theorem blt_false {a b : Nat} (h : Nat.blt a b = false) : b ≤ a :=
   Nat.not_lt.1 fun hlt => by
     rw [Nat.blt_eq.mpr hlt] at h
     exact Bool.noConfusion h
-
-private theorem ble_false {a b : Nat} (h : Nat.ble a b = false) : b < a :=
-  Nat.not_le.1 fun hle => by
-    rw [Nat.ble_eq.mpr hle] at h
-    exact Bool.noConfusion h
-
-private theorem set_getT {a : Array Nat} {i j : Nat} {v : Nat} (hi : i < a.size) :
-    (a.set! i v)[j]! = if j = i then v else a[j]! := by
-  by_cases hj : j < a.size
-  · have hj' : j < (a.set! i v).size := by simpa using hj
-    rw [getElem!_pos _ j hj', getElem!_pos a j hj]
-    simp only [Array.set!_eq_setIfInBounds]
-    rw [Array.getElem_setIfInBounds]
-    by_cases hij : j = i
-    · subst hij
-      simp
-    · rw [ite_eq_right (Ne.symm hij), ite_eq_right hij]
-  · have hj' : ¬ j < (a.set! i v).size := by simpa using hj
-    have hij : j ≠ i := by omega
-    rw [getElem!_neg _ j hj', getElem!_neg a j hj, ite_eq_right hij]
-
-private theorem forIn_invT {β : Type} (R : Nat → β → Prop) (E : Nat)
-    (f : Nat → β → Id (ForInStep β))
-    (hf : ∀ j b, j < E → R j b → ∃ b', f j b = pure (.yield b') ∧ R (j + 1) b') :
-    ∀ k a (init : β), a + k ≤ E → R a init → R (a + k) (forIn (List.range' a k) init f)
-  | 0, _, _, _, h => h
-  | k + 1, a, init, hE, h => by
-    obtain ⟨b', hb, hR⟩ := hf a init (by omega) h
-    rw [List.range'_succ, List.forIn_cons, hb]
-    have e : a + (k + 1) = a + 1 + k := by omega
-    rw [e]
-    exact forIn_invT R E f hf k (a + 1) b' (by omega) hR
-
-private theorem forIn_rng {β : Type} (k : Nat) (init : β) (f : Nat → β → Id (ForInStep β)) :
-    forIn (m := Id) [0:k] init f = forIn (List.range' 0 k) init f := by
-  rw [Std.Legacy.Range.forIn_eq_forIn_range']
-  have hl : List.range' [0:k].start [0:k].size [0:k].step = List.range' 0 k := by
-    simp [Std.Legacy.Range.size]
-  rw [hl]
 
 private theorem scanK_succ (w : Nat) (GS : Nat → Nat) (POS LAB DEP PAR GL x c' f i c : Nat) :
     scanK w GS POS LAB DEP PAR GL x c' (f + 1) i c =
@@ -157,7 +99,7 @@ private theorem scanK_step {w : Nat} {GS : Nat → Nat} {POS LAB DEP PAR GL x c'
       scanK w GS POS LAB DEP PAR GL x c' f (i + 1) (c + 1) = true) ∨
     (pgW w POS (pgW w (GS i) x) < c ∧ scanK w GS POS LAB DEP PAR GL x c' f (i + 1) c = true) := by
   rw [scanK_succ] at h
-  simp only [strictB_eqM] at h
+  simp only [Raw.strictB_eq] at h
   rcases bIf_cases h with ⟨-, h2⟩ | ⟨h1, h2⟩
   · obtain ⟨e1, h2⟩ := (bAnd_iff _ _).1 h2
     obtain ⟨e2, h2⟩ := (bAnd_iff _ _).1 h2
@@ -166,7 +108,7 @@ private theorem scanK_step {w : Nat} {GS : Nat → Nat} {POS LAB DEP PAR GL x c'
     obtain ⟨e5, h2⟩ := (bAnd_iff _ _).1 h2
     exact Or.inl ⟨Nat.eq_of_beq_eq_true e1, Nat.eq_of_beq_eq_true e2, Nat.eq_of_beq_eq_true e3,
       Nat.eq_of_beq_eq_true e4, Nat.eq_of_beq_eq_true e5, h2⟩
-  · exact Or.inr ⟨ble_false h1, h2⟩
+  · exact Or.inr ⟨KC.J3Tk.nLEf h1, h2⟩
 
 private theorem scanK_le {w : Nat} {GS : Nat → Nat} {POS LAB DEP PAR GL x c' : Nat} :
     ∀ {f i c : Nat}, scanK w GS POS LAB DEP PAR GL x c' f i c = true → c ≤ c'
@@ -275,7 +217,7 @@ theorem bfsTK_sound {n w kG m REP N Q POS C LAB DEP PAR GL : Nat} {GS : Nat → 
   obtain ⟨hrs, hrv⟩ := hr
   have hGn := gens_lt hc
   have U : ∀ P y, y < n → (unpack n w P)[y]! = pgW w P y := fun P y hy => by
-    rw [unpackW_get hy, pgW_eq]
+    rw [CFSG.KS.SporSch.unpack_getT hy, pgW_eq]
   have US : ∀ P, (unpack n w P).size = n := fun P => by
     unfold unpack
     rw [Array.size_ofFn]
@@ -298,7 +240,7 @@ theorem bfsTK_sound {n w kG m REP N Q POS C LAB DEP PAR GL : Nat} {GS : Nat → 
       pgW w GL (pgW w REP c) = 0 := by
     intro c hc'
     have h1 := allN_spec hroots c hc'
-    simp only [strictB_eqM] at h1
+    simp only [Raw.strictB_eq] at h1
     obtain ⟨e1, h1⟩ := (bAnd_iff _ _).1 h1
     obtain ⟨e2, h1⟩ := (bAnd_iff _ _).1 h1
     obtain ⟨e3, h1⟩ := (bAnd_iff _ _).1 h1
@@ -308,7 +250,7 @@ theorem bfsTK_sound {n w kG m REP N Q POS C LAB DEP PAR GL : Nat} {GS : Nat → 
   have QF : ∀ k < N, pgW w Q k < n ∧ pgW w POS (pgW w Q k) = k := by
     intro k hk
     have h1 := allN_spec hqueue k hk
-    simp only [strictB_eqM] at h1
+    simp only [Raw.strictB_eq] at h1
     obtain ⟨e1, e2⟩ := (bAnd_iff _ _).1 h1
     exact ⟨Nat.blt_eq.mp e1, Nat.eq_of_beq_eq_true e2⟩
   have PF : ∀ y < n, (pgW w POS y < N ∧ pgW w Q (pgW w POS y) = y) ∨
@@ -316,7 +258,7 @@ theorem bfsTK_sound {n w kG m REP N Q POS C LAB DEP PAR GL : Nat} {GS : Nat → 
         pgW w GL y = 0) := by
     intro y hy
     have h1 := allN_spec hpos y hy
-    simp only [strictB_eqM] at h1
+    simp only [Raw.strictB_eq] at h1
     rcases bIf_cases h1 with ⟨e1, e2⟩ | ⟨e1, e2⟩
     · exact Or.inl ⟨Nat.blt_eq.mp e1, Nat.eq_of_beq_eq_true e2⟩
     · obtain ⟨e3, e2⟩ := (bAnd_iff _ _).1 e2
@@ -363,7 +305,7 @@ theorem bfsTK_sound {n w kG m REP N Q POS C LAB DEP PAR GL : Nat} {GS : Nat → 
       s0.1.size = n ∧ s0.2.size = m ∧ (∀ k < m, s0.2[k]! = pgW w Q k) ∧
         ∀ y < n, s0.1[y]! = if pgW w POS y < m then pgW w LAB y else m := by
     intro s0 hs0
-    rw [forIn_rng] at hs0
+    rw [forIn_rngS] at hs0
     subst hs0
     have STEP0 : ∀ c (s : Array Nat × Array Nat), c < m →
         (s.1.size = n ∧ s.2.size = c ∧ (∀ k < c, s.2[k]! = pgW w Q k) ∧
@@ -390,7 +332,7 @@ theorem bfsTK_sound {n w kG m REP N Q POS C LAB DEP PAR GL : Nat} {GS : Nat → 
           rw [hkc]
       · intro y hy
         dsimp only
-        rw [set_getT (by rw [s1]; exact hq.1), s4 y hy]
+        rw [CB.set_getC (by rw [s1]; exact hq.1), s4 y hy]
         by_cases hyq : y = pgW w Q c
         · rw [ite_eq_left hyq, hyq, hq.2, ite_eq_left (Nat.lt_succ_self c), (RT c hcm).1, (RT c hcm).2.1]
         · have hne : pgW w POS y ≠ c := fun e' => hyq (by rw [← PQ y hy (by omega), e'])
@@ -407,7 +349,7 @@ theorem bfsTK_sound {n w kG m REP N Q POS C LAB DEP PAR GL : Nat} {GS : Nat → 
       dsimp only
       rw [ite_eq_right (Nat.not_lt_zero _), getElem!_pos _ y (by simpa using hy),
         Array.getElem_replicate]
-    have := forIn_invT (fun c (s : Array Nat × Array Nat) => s.1.size = n ∧ s.2.size = c ∧
+    have := forIn_invS (fun c (s : Array Nat × Array Nat) => s.1.size = n ∧ s.2.size = c ∧
         (∀ k < c, s.2[k]! = pgW w Q k) ∧
         ∀ y < n, s.1[y]! = if pgW w POS y < c then pgW w LAB y else m) m (fInit reps) STEP0 m 0
       (Array.replicate n m, (#[] : Array Nat)) (Nat.le_of_eq (Nat.zero_add m)) INIT0
@@ -417,7 +359,7 @@ theorem bfsTK_sound {n w kG m REP N Q POS C LAB DEP PAR GL : Nat} {GS : Nat → 
       forIn (m := Id) [0:gens.size] s (fInner gens m (pgW w Q j)) = s' →
       BInv n w m POS Q LAB DEP PAR GL (pgW w C (j + 1)) s' := by
     intro j hj s hs s' hs'
-    rw [hgs, forIn_rng] at hs'
+    rw [hgs, forIn_rngS] at hs'
     subst hs'
     have hx := (QF j hj).1
     have hjC := HL j hj
@@ -475,8 +417,8 @@ theorem bfsTK_sound {n w kG m REP N Q POS C LAB DEP PAR GL : Nat} {GS : Nat → 
             exact ⟨rfl, (t6 j (by omega)).2⟩
         · intro z hz
           dsimp only
-          rw [set_getT (by rw [t1]; exact hyn), set_getT (by rw [t2]; exact hyn),
-            set_getT (by rw [t3]; exact hyn), set_getT (by rw [t4]; exact hyn)]
+          rw [CB.set_getC (by rw [t1]; exact hyn), CB.set_getC (by rw [t2]; exact hyn),
+            CB.set_getC (by rw [t3]; exact hyn), CB.set_getC (by rw [t4]; exact hyn)]
           by_cases hzy : z = pgW w (GS i) (pgW w Q j)
           · have hpy : pgW w POS (pgW w (GS i) (pgW w Q j)) < c + 1 := by omega
             rw [ite_eq_left hzy, ite_eq_left hzy, ite_eq_left hzy, ite_eq_left hzy, hzy, ite_eq_left hpy, ite_eq_left hpy,
@@ -499,7 +441,7 @@ theorem bfsTK_sound {n w kG m REP N Q POS C LAB DEP PAR GL : Nat} {GS : Nat → 
         refine ⟨(t.1, t.2.1, t.2.2.1, t.2.2.2.1, t.2.2.2.2),
           by unfold fInner; rw [G i hi _ hx, hly, ite_eq_right (by rw [beq_iff_eq]; omega)],
           c, hjc, ⟨t1, t2, t3, t4, t5, t6, t7⟩, hsc'⟩
-    have := forIn_invT (fun i (t : ISt) => ∃ c, pgW w C j ≤ c ∧
+    have := forIn_invS (fun i (t : ISt) => ∃ c, pgW w C j ≤ c ∧
         BInv n w m POS Q LAB DEP PAR GL c t ∧
         scanK w GS POS LAB DEP PAR GL (pgW w Q j) (pgW w C (j + 1)) (kG - i) i c = true)
       kG (fInner gens m (pgW w Q j)) ISTEP kG 0 s (Nat.le_of_eq (Nat.zero_add kG))
@@ -517,7 +459,7 @@ theorem bfsTK_sound {n w kG m REP N Q POS C LAB DEP PAR GL : Nat} {GS : Nat → 
         Array.replicate n 0, s0.2, 0) (fOuter gens m) = s →
       BInv n w m POS Q LAB DEP PAR GL N (s.1, s.2.1, s.2.2.1, s.2.2.2.1, s.2.2.2.2.1) := by
     intro s0 ⟨i1, i2, i3, i4⟩ s hs
-    rw [forIn_rng] at hs
+    rw [forIn_rngS] at hs
     subst hs
     have OSTEP : ∀ j (b : OSt), j < n →
         (b.2.2.2.2.2 = min j N ∧ BInv n w m POS Q LAB DEP PAR GL (pgW w C (min j N))
@@ -579,7 +521,7 @@ theorem bfsTK_sound {n w kG m REP N Q POS C LAB DEP PAR GL : Nat} {GS : Nat → 
           · rw [ite_eq_left hp]
             simp [DZ y hy hp]
           · rw [ite_eq_right hp]
-    have := forIn_invT (fun j (b : OSt) => b.2.2.2.2.2 = min j N ∧
+    have := forIn_invS (fun j (b : OSt) => b.2.2.2.2.2 = min j N ∧
         BInv n w m POS Q LAB DEP PAR GL (pgW w C (min j N))
           (b.1, b.2.1, b.2.2.1, b.2.2.2.1, b.2.2.2.2.1)) n (fOuter gens m) OSTEP n 0 _
       (Nat.le_of_eq (Nat.zero_add n)) INIT
@@ -629,7 +571,7 @@ theorem labOKK_sound {n w kG m REP LAB DEP PAR GL : Nat} {GS : Nat → Nat}
   obtain ⟨h3, h4⟩ := (bAnd_iff _ _).1 h
   have hGn := gens_lt hc
   have U : ∀ P y, y < n → (unpack n w P)[y]! = pgW w P y := fun P y hy => by
-    rw [unpackW_get hy, pgW_eq]
+    rw [CFSG.KS.SporSch.unpack_getT hy, pgW_eq]
   have G : ∀ i < kG, ∀ y < n, (gens[i]!)[y]! = pgW w (GS i) y := fun i hi y hy => by
     rw [hgv i hi, U _ y hy]
   have R : ∀ c < m, reps[c]! = pgW w REP c := fun c hc => by rw [hrv c hc, pgW_eq]
@@ -637,14 +579,14 @@ theorem labOKK_sound {n w kG m REP LAB DEP PAR GL : Nat} {GS : Nat → Nat}
   unfold orbitLabelOK
   simp only [Bool.and_eq_true]
   rw [hgs]
-  refine ⟨⟨⟨allLt_of fun x hx => ?_, allLt_of fun i hi => allLt_of fun x hx => ?_⟩,
-    allLt_of fun c hc => ?_⟩, allLt_of fun x hx => ?_⟩
+  refine ⟨⟨⟨KeySearch.allLt_true fun x hx => ?_, KeySearch.allLt_true fun i hi => KeySearch.allLt_true fun x hx => ?_⟩,
+    KeySearch.allLt_true fun c hc => ?_⟩, KeySearch.allLt_true fun x hx => ?_⟩
   · rw [U LAB x hx]
     exact decide_eq_true (L x hx)
   · rw [G i hi x hx, U LAB _ (hGn i hi x hx), U LAB x hx]
     exact beq_iff_eq.2 (Nat.eq_of_beq_eq_true (allN_spec (allN_spec h2 i hi) x hx))
   · have h5 := allN_spec h3 c hc
-    simp only [strictB_eqM] at h5
+    simp only [Raw.strictB_eq] at h5
     obtain ⟨e1, h5⟩ := (bAnd_iff _ _).1 h5
     obtain ⟨e2, e3⟩ := (bAnd_iff _ _).1 h5
     have hrn := Nat.blt_eq.mp e1
@@ -656,7 +598,7 @@ theorem labOKK_sound {n w kG m REP LAB DEP PAR GL : Nat} {GS : Nat → Nat}
       rw [Bool.or_eq_true, U DEP x hx, U LAB x hx, R _ (L x hx), Nat.eq_of_beq_eq_true e1,
         Nat.eq_of_beq_eq_true e2]
       simp
-    · simp only [strictB_eqM] at h5
+    · simp only [Raw.strictB_eq] at h5
       obtain ⟨e1, h5⟩ := (bAnd_iff _ _).1 h5
       obtain ⟨e2, h5⟩ := (bAnd_iff _ _).1 h5
       obtain ⟨e3, h5⟩ := (bAnd_iff _ _).1 h5

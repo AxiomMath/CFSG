@@ -3,6 +3,7 @@ module
 public import Certificates.Data.Kernel.OctadBig
 public import CFSG.Certificates.Kernel.CompatSound
 public import Certificates.Certificate24850
+import CFSG.Init.Core
 
 public section
 
@@ -44,13 +45,13 @@ theorem cosK_sound {E C : List S24} (hE : E.length = 64)
     have := h4 _ (List.mem_map_of_mem hc)
     rw [allL_iff] at this
     have := this _ (List.mem_map_of_mem hc')
-    rw [impB_iff, cd_inv, cd_mul, memI_iff _ hE, beq_iff] at this
+    rw [impB_iff, cd_inv, cd_mul, memI_iff _ hE, beq_eq_true] at this
     exact cd_inj (this hcc)
 
 theorem ordK_sound (p : S24) (r : ℕ) (h : ordK (m24B0l.map cd) (cd p) r = true) :
     OrdNormB0 p r := by
   unfold ordK at h
-  rw [andB_iff, andB_iff, notB_iff, beq_iff, beq_iff, strictA_eq, cd_inv] at h
+  rw [andB_iff, andB_iff, notB_iff, beq_eq_true, beq_eq_true, SmithL6D.strictA_eq, cd_inv] at h
   obtain ⟨h1, h2, h3⟩ := h
   have hp : pow 24 (cd p) r = cd (p ^ r) := by
     have e := LQT.P.code_pow (n := 24) (by norm_num) (p : Perm (Fin 24)) r
@@ -76,7 +77,7 @@ theorem octad_list
       (∀ x ∈ pairL256, ∀ y ∈ pairL256, x * y ∈ pairL256) ∧
       (∀ x ∈ pairL256, ∀ b ∈ m24B0l, x * b * x⁻¹ ∈ m24B0l) := by
   obtain ⟨hElen, hEnd, hE1, hEmul, hEsq, -, -⟩ := Certificates.certificate4137.1
-  obtain ⟨-, -, -, -, -, hBcomm⟩ := Certificates.certificate24850
+  obtain ⟨-, -, -, -, -, hBcomm⟩ := CertificateChecks.Batch24850.b0ListData_0
   obtain ⟨hAB, hBA, -, -⟩ := hcp
   obtain ⟨hCnd, hCB, hCmul, hCinj⟩ := hcos
   have hEinv : ∀ a ∈ m24E1l, a⁻¹ ∈ m24E1l := fun a ha => by
@@ -150,7 +151,7 @@ theorem obK_unfold {G : List ℕ} {rgw bw b0w nw : List (List ℤ)} {w3 w5 w7 : 
           (CFSG.KC.Ord.andB (ordK B (evalZK 24 (nw.map (evalZK 24 G)) w5) 5)
             (ordK B (evalZK 24 (nw.map (evalZK 24 G)) w7) 7))) := by
   unfold obK
-  rw [forceA_eq, hE, forceA_eq, hBB, forceA_eq, hB, strictA_eq, strictA_eq, h1, h2, forceA_eq]
+  rw [SmithL6D.forceA_eq, hE, SmithL6D.forceA_eq, hBB, SmithL6D.forceA_eq, hB, SmithL6D.strictA_eq, SmithL6D.strictA_eq, h1, h2, SmithL6D.forceA_eq]
 
 theorem octadBig_of {G : List ℕ}
     (hG : [m24a, m24b].map (fun x : S24 => codeP (x : Perm (Fin 24))) = G)

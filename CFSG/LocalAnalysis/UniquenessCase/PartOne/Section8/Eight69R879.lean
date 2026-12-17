@@ -8,6 +8,8 @@ public import CFSG.LargeExtraspecial.S5Comp
 public import CFSG.GroupTheory.ComponentCovering
 public import CFSG.LocalAnalysis.RankThreeUC.PrimeRankSylowTransport.PrimeRankSylowTransport
 public import CFSG.HardMathSupport.Solomon.Proving.GLBCoreNormalizer
+import CFSG.Shared.Assembly.Subnormal
+import CFSG.Shared.Open.Defs_8
 
 public section
 
@@ -15,25 +17,6 @@ namespace CFSG.LocalAnalysis.UniquenessCase.PartOne.Section8
 
 open CFSG.Open
 open CFSG.LocalAnalysis.UniquenessCase.UC22 (Data IsU3)
-
-private theorem genFittingFStar_eq_top_of_isQuasisimple {K : Type} [Group K]
-    (hq : CFSG.Open.IsQuasisimple K) : genFittingFStar K = ⊤ := by
-  have hqtop : CFSG.Open.IsQuasisimple (↥(⊤ : Subgroup K)) :=
-    CFSG.Open.IsQuasisimple.of_mulEquiv (Subgroup.topEquiv (G := K)) hq
-  have hcomp : CFSG.Open.IsComponentOf (⊤ : Subgroup K) ⊤ :=
-    ⟨le_top, CFSG.Open.IsSubnormal.refl ⊤, hqtop⟩
-  have hlayer : genFittingLayer K = ⊤ := eq_top_iff.mpr (le_sSup hcomp)
-  rw [genFittingFStar.eq_sup, hlayer, sup_top_eq]
-
-private theorem center_eq_bot_of_isSimpleGroup_of_isQuasisimple {X : Type} [Group X]
-    (hsimple : IsSimpleGroup X) (hq : CFSG.Open.IsQuasisimple X) : Subgroup.center X = ⊥ := by
-  rcases hsimple.eq_bot_or_eq_top_of_normal (Subgroup.center X) with h | h
-  · exact h
-  · exfalso
-    have hsub : Subsingleton (X ⧸ Subgroup.center X) := by
-      rw [h]
-      exact QuotientGroup.subsingleton_quotient_top
-    exact @not_subsingleton (X ⧸ Subgroup.center X) hq.2.toNontrivial hsub
 
 private theorem exists_ne_one_of_one_le_pRank {G : Type} [Group G] [Finite G]
     {Q : Subgroup G} (hQ : 1 ≤ CFSG.Open.pRank 3 Q) : ∃ y ∈ Q, y ≠ 1 := by
@@ -53,9 +36,9 @@ private theorem map_conj_eq_of_isComponentOf_of_normalizer {G : Type} [Group G] 
     X.map (MulAut.conj n).toMonoidHom = X := by
   by_contra hne
   have hXn : CFSG.Open.IsComponentOf (X.map (MulAut.conj n).toMonoidHom) N :=
-    CFSG.LargeExtraspecial.S5.isComponentOf_map_conj hXN hnN
+    CGT.Foote82.BranchAAux.isComponentOf_conj hXN hnN
   have hcomm : ⁅X.map (MulAut.conj n).toMonoidHom, X⁆ = ⊥ :=
-    CFSG.LargeExtraspecial.S5.commute_of_isComponentOf_ne hXn hXN hne
+    PartTwo.s15_semiBot_commute_of_isComponentOf_ne hXn hXN hne
   obtain ⟨y, hyQ, hy1⟩ := exists_ne_one_of_one_le_pRank hQrank
   have hyX : y ∈ X := hQX hyQ
   have hnQmap : Q.map (MulAut.conj n).toMonoidHom = Q :=
@@ -77,7 +60,7 @@ private theorem map_conj_eq_of_isComponentOf_of_normalizer {G : Type} [Group G] 
     apply Subtype.ext
     exact Subgroup.mem_centralizer_iff.mp hcentral a.1 a.2
   have hcenterBot : Subgroup.center ↥X = ⊥ :=
-    center_eq_bot_of_isSimpleGroup_of_isQuasisimple hXsimple hXq
+    HardMathSupport.Solomon.Coordinator.ChevQ.OuterFourSeitz2.center_eq_bot_of_quasisimple hXsimple hXq
   have hmapBot : (Subgroup.center ↥X).map X.subtype = ⊥ := by
     rw [hcenterBot, Subgroup.map_bot]
   have hmemBot : MulAut.conj n y ∈ (⊥ : Subgroup G) := by
@@ -115,7 +98,7 @@ theorem r879_of_inputs {G : Type} [Group G] [Finite G] (D : Data G)
   have hQHrank : CFSG.Open.pRank 3 Q = CFSG.Open.pRank 3 H :=
     CFSG.LocalAnalysis.RankThreeUC.PrimeRankSylowTransport.pRank_sylow Nat.prime_three hQH
   have hQMrank : CFSG.Open.pRank 3 Q ≤ CFSG.Open.pRank 3 D.M :=
-    CFSG.LocalAnalysis.RankThreeUC.PrimeRankSylowTransport.pRank_le_of_le Nat.prime_three hQM
+    GLTheoremA.S9.pRank_mono Nat.prime_three hQM
   have hMrank : CFSG.Open.pRank 3 D.M ≤ 3 :=
     pRank_le_three_of_minCex hSg h870 hmin Nat.prime_three (by norm_num) hXrank
   have hHrank : CFSG.Open.pRank 3 H ≤ 3 := by
@@ -123,7 +106,7 @@ theorem r879_of_inputs {G : Type} [Group G] [Finite G] (D : Data G)
       _ ≤ CFSG.Open.pRank 3 D.M := hQMrank
       _ ≤ 3 := hMrank
   have hKrank : CFSG.Open.pRank 3 K ≤ 3 :=
-    (CFSG.LocalAnalysis.RankThreeUC.PrimeRankSylowTransport.pRank_le_of_le
+    (GLTheoremA.S9.pRank_mono
       Nat.prime_three hKcomp.1).trans hHrank
   have hKtoprank : CFSG.Open.pRank 3 (⊤ : Subgroup ↥K) ≤ 3 := by
     have hle : CFSG.Open.pRank 3 (⊤ : Subgroup ↥K) ≤ CFSG.Open.pRank 3 K := by
@@ -168,7 +151,7 @@ theorem r879_of_inputs {G : Type} [Group G] [Finite G] (D : Data G)
   have hΓK : rankThreeGamma 1 3 ((Q ⊓ X).subgroupOf K) ≤
       Subgroup.normalizer (X.subgroupOf K : Set ↥K) := by
     rw [rankThreeGamma]
-    refine CFSG.HardMathSupport.Solomon.Proving.GLBCore_le_of_forall ?_
+    refine UniqueFourCatalog.glbCore_le_of ?_
     intro QK hQKP hQKrank nK hnQK
     have hnK : nK.1 ∈ K := nK.2
     have hnH : nK.1 ∈ H := hKcomp.1 hnK
@@ -192,7 +175,7 @@ theorem r879_of_inputs {G : Type} [Group G] [Finite G] (D : Data G)
       rw [Subgroup.map_map, hcomp] at h2
       simpa [Qa, Subgroup.map_map] using h2
     have hQaGamma : Subgroup.normalizer (Qa : Set G) ≤ rankThreeGamma 1 3 (Q ⊓ X) :=
-      CFSG.HardMathSupport.Solomon.Proving.normalizer_le_glbCore hQaP hQarank
+      GLTheoremB.MovingAround.Lemma1210.normalizer_le_GLBCore' hQaP hQarank
     have hnM : nK.1 ∈ D.M := hQaGamma.trans hΓM hnQa
     have hnN : nK.1 ∈ H ⊓ D.M := ⟨hnH, hnM⟩
     have hmapX : X.map (MulAut.conj nK.1).toMonoidHom = X :=

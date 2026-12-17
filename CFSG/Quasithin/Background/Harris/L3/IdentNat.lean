@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.Background.Harris.L3.Cases
 public import CFSG.Quasithin.Background.Harris.L3.IdentDual
+import CFSG.Mathlib.LinearAlgebra.Matrix.Transvection
 
 public section
 
@@ -34,11 +35,6 @@ theorem natShape_injective {L : Subgroup (GLV V)} {F : Type} [Field F] {π : SL(
 
 theorem coe_lowTv {F : Type} [Field F] (j : Fin 3) (hj : j ≠ 2) (a : F) :
     ((lowTv j hj a : SL(3, F)) : Matrix (Fin 3) (Fin 3) F) = transvection 2 j a := rfl
-
-theorem transvection_mulVec' {F : Type} [Field F] (k l : Fin 3) (t : F) (u : Fin 3 → F) :
-    transvection k l t *ᵥ u = u + (Pi.single k (t * u l) : Fin 3 → F) := by
-  rw [Matrix.transvection, Matrix.add_mulVec, Matrix.one_mulVec, Matrix.single_mulVec]
-  rfl
 
 theorem not_selfDual_natShape [Finite V] {L : Subgroup (GLV V)} {F : Type} [Field F] [Finite F]
     {π : SL(3, F) →* ↥L} (h : NatShape L π) : ¬ SelfDual L ⊤ := by

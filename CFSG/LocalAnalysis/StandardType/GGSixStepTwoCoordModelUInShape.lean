@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LocalAnalysis.StandardType.GGSixStepTwoCoordModelUInShapeBasic
+import CFSG.Mathlib.Data.Fin.Basic
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -160,7 +162,7 @@ theorem ggSUPieceShapeInput_holds : GGSUPieceShapeInput := by
           rw [h2, map_zero, smul_zero]
         · conv_rhs => rw [h2]
           rw [smul_smul, inv_mul_cancel₀ hc0, one_smul]
-      refine LinSemisimple.false_of_isQuasisimple_of_commute hJ.2.2 fun x hx y hy => ?_
+      refine RootPlaneA.false_of_isQuasisimple_of_comm hJ.2.2 fun x hx y hy => ?_
       obtain ⟨Z, rfl, hZ0, hZs⟩ := hscal x hx
       obtain ⟨Z', rfl, hZ'0, hZ's⟩ := hscal y hy
       rw [← map_mul, ← map_mul]

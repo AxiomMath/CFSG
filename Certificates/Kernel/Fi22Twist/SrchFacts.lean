@@ -9,6 +9,7 @@ public import CFSG.Certificates.Kernel.Fi22Twist.LvOrbSound
 public import CFSG.Certificates.Kernel.Fi22Twist.TfSound
 public import CFSG.Monster.B.Fischer.Fi22Order
 import Mathlib.Tactic.IntervalCases
+import CFSG.Init.Data.Nat.Basic
 
 public section
 
@@ -36,7 +37,7 @@ theorem blk_cover {f : ℕ → Bool} {B : ℕ → ℕ} {lo hi w nb : ℕ} (hw : 
     rw [hB]
     have := Nat.div_add_mod (i - lo) w
     omega
-  rw [ei, blt_tt hhi] at e
+  rw [ei, CFSG.blt_t hhi] at e
   exact e
 
 theorem mulB (w : ℕ) : ∀ _k, Nat.mul w _k = 0 + w * _k := fun _k => (Nat.zero_add _).symm
@@ -89,7 +90,7 @@ theorem nd_all : ∀ n < 212,
 
 
 theorem get_ap {p x : ℕ} (hx : x < 3510) : (unpack 3510 12 p)[x]! = ap p x := by
-  rw [CFSG.KC.Fi22RkS.get_unpack hx]
+  rw [SporSch.unpack_getT hx]
   rfl
 
 theorem ap_strong {g x : ℕ} (hg : g < 19) (hx : x < 3510) :
@@ -97,11 +98,6 @@ theorem ap_strong {g x : ℕ} (hg : g < 19) (hx : x < 3510) :
   have e : (fi22StrongArrs[g]!)[x]! = ((fi22StrongPerm g ⟨x, hx⟩ : Fin 3510) : ℕ) :=
     rep_fi22Strong hg ⟨x, hx⟩
   rw [← get_ap hx, ← Fi22X.strong_eq hg, e, pt, dite_eq_left hx, MonoidHom.id_apply]
-
-theorem strong_memP {g : ℕ} (hg : g < 19) : fi22StrongPerm g ∈ fi22P := by
-  have h := fi22Chain_strong_mem ⟨g, hg⟩
-  rw [fi22Chain_strong_get] at h
-  exact h
 
 @[expose] def PMap (φ : ℕ → ℕ) : Prop :=
   ∃ h ∈ fi22P, ∀ x < 3510, φ x = pt (MonoidHom.id _) h x
@@ -117,11 +113,11 @@ theorem pmap_step (j : ℕ) (hj : j < 19) (φ ψ : ℕ → ℕ) (hψ : PMap ψ)
 
 theorem tc_lt {f : ℕ} (hf : f < 865) : TC f = CFSG.KD.Fi22Twist.TF f := by
   unfold TC
-  rw [blt_tt hf]
+  rw [CFSG.blt_t hf]
 
 theorem ttc_lt {f : ℕ} (hf : f < 865) : TTC f = CFSG.KD.Fi22Twist.TT f := by
   unfold TTC
-  rw [blt_tt hf]
+  rw [CFSG.blt_t hf]
 
 theorem tc_mem : ∀ f < 891, PMap (ap (TC f)) := by
   have hTF := tf_sound tf_all PMap pmap_id pmap_step
@@ -142,13 +138,13 @@ theorem tc_mem : ∀ f < 891, PMap (ap (TC f)) := by
         omega
       rwa [ei] at e
     unfold tfK at hc
-    rw [strictB_eqT, strictB_eqT] at hc
+    rw [CFSG.KC.C690.gcSB, CFSG.KC.C690.gcSB] at hc
     cases hb : Nat.beq (fld(TTC f, 8, 65535)) 0
     · rw [hb] at hc
       change Bool.rec (motive := fun _ => Bool) false _ _ = true at hc
       obtain ⟨h1, hc⟩ := (CFSG.KS.bAnd_iff _ _).1 hc
       obtain ⟨h2, hc⟩ := (CFSG.KS.bAnd_iff _ _).1 hc
-      rw [strictB_eqT, strictB_eqT] at hc
+      rw [CFSG.KC.C690.gcSB, CFSG.KC.C690.gcSB] at hc
       have hpar : fld(TTC f, 24, 65535) < f := Nat.le_of_ble_eq_true h1
       have hj : Nat.shiftRight (TTC f) 40 < 19 := Nat.le_of_ble_eq_true h2
       refine pmap_step _ hj _ _ (ih _ hpar (Nat.lt_trans hpar hf)) fun x hx => ?_

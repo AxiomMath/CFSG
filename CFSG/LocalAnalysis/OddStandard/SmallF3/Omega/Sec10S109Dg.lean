@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec10S109De
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec10S109Df
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec10ZNorm
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
 
 public section
 
@@ -11,11 +12,6 @@ namespace CFSG.OddStandard.SmallF3.Omega
 open Subgroup CFSG.Blueprint
 
 variable {G : Type} [Group G]
-
-private theorem mem_zpowers_val {H : Subgroup G} {c w : ↥H} (hw : w ∈ zpowers c) :
-    (w : G) ∈ zpowers (c : G) := by
-  obtain ⟨i, rfl⟩ := Subgroup.mem_zpowers_iff.mp hw
-  exact ⟨i, by simp⟩
 
 theorem sec10D_decomp [Finite G] {T : Subgroup G} {t z : G}
     (hT : IsSylow2Of T (centralizer ({z} : Set G))) (htT : t ∈ T) (hzT : z ∈ T)
@@ -32,7 +28,7 @@ theorem sec10D_decomp [Finite G] {T : Subgroup G} {t z : G}
   have hτ1 : (⟨t, htH⟩ : ↥(centralizer ({z} : Set G))) ∉
       zpowers (⟨z, hzH⟩ : ↥(centralizer ({z} : Set G))) := by
     intro hmem
-    rcases sec10D_eq_one_or_of_mem_zpowers hz2 (mem_zpowers_val hmem) with h1 | h1
+    rcases CFSG.eq_one_or_eq_of_mem_zpowers_of_mul_self hz2 (mem_zpowers_val hmem) with h1 | h1
     · exact ht1 h1
     · exact hne h1
   obtain ⟨y, hy, k, hk, hxe⟩ := sec10D_zStar_abs (X := ↥(centralizer ({z} : Set G)))
@@ -66,7 +62,7 @@ theorem sec10D_oddC_le_oddK0 [Finite G] (hK0 : Asc82Lemma10K0) {t : G} {L S : Su
     oddCoreIn (centralizer ({t} : Set G)) ≤ oddCoreIn (secK0 t z) :=
   CFSG.ClassicalInvolution.Balance.le_oddCoreIn_of_normalizes
     (sec10D_K0_contains hK0 hctx).2.2
-    ((sec10D_K0_le t z).trans
+    ((sec11_K0_le t z).trans
       (inf_le_left.trans (CFSG.ClassicalInvolution.Balance.normalizer_oddCoreIn _)))
     (CFSG.ClassicalInvolution.Balance.odd_card_oddCoreIn _)
 

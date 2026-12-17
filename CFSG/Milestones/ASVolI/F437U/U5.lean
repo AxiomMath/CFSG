@@ -98,7 +98,7 @@ theorem burnsideF437U_U5_borel : u5PtStab h ⊓ u5LnStab h = hypBorel h 2 1 := b
 theorem burnsideF437U_U5_U_sylow [Finite K] :
     IsSylowOf 2 (hypUnitriangular h 2 1) (⊤ : Subgroup (hypSU h 2 1)) := by
   obtain ⟨P, hP⟩ := (unitary_order_and_Sylow (r := 2) (ε := 1) h (by norm_num) (by norm_num)).2.1
-  have := CFSG.Quasithin.H13.U4Par.isSylowTwoOf_top_of_sylow P
+  have := Quasithin.H13.L32A.C.SkPf.isSylowTwoOf_sylow P
   rw [hP] at this
   exact ⟨this.1, this.2.1, this.2.2⟩
 
@@ -398,7 +398,7 @@ theorem burnsideF437U_U5_ctr [Finite K] (z : hypSU h 2 1)
     have := hc (burnsideF429b_U5_spEmb h B) (by rw [← burnsideF437U_U5_range_spEmb]; exact ⟨B, rfl⟩)
     rw [← map_mul, ← map_mul] at this
     exact (burnsideF429b_U5_spEmb_injective h this).symm
-  rw [CFSG.HardMathSupport.Dickson.Bal207.center_statedSp_eq_bot_of_charP_two,
+  rw [LocalAnalysis.RankThreeTheoremC.KFactProofs.Stroth.AlmostSimple.center_statedSp_eq_bot,
     Subgroup.mem_bot] at hA
   rw [hA, map_one]
 

@@ -6,6 +6,7 @@ public import CFSG.LocalAnalysis.ComponentClassification.GrSLitL34FactsECL34
 public import CFSG.LocalAnalysis.ComponentClassification.GrSLitL34FactsL35EBase
 public import CFSG.LocalAnalysis.ComponentClassification.GrSLitL34FactsL35ETools
 public import CFSG.LocalAnalysis.ComponentClassification.GrSLitL34FactsSylow
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
 
 public noncomputable section
 
@@ -20,7 +21,7 @@ theorem eq_seven_of_dvd_168 {Q N : ℕ} (hN : N * 2 = Q * (Q ^ 2 - 1)) (hd : N �
   have hle := Nat.le_of_dvd (by norm_num) hd
   have hQ : Q ≤ 7 := by
     by_contra h8
-    have := EvenCover.cube_mono (show 8 ≤ Q by omega)
+    have := mul_sq_sub_one_mono (show 8 ≤ Q by omega)
     norm_num at this
     omega
   interval_cases Q
@@ -35,7 +36,7 @@ theorem eq_five_of_dvd_60 {Q N : ℕ} (hN : N * 2 = Q * (Q ^ 2 - 1)) (hd : N ∣
     (h5 : 5 ≤ Q) : Q = 5 := by
   have hle := Nat.le_of_dvd (by norm_num) hd
   by_contra h6
-  have := EvenCover.cube_mono (show 6 ≤ Q by omega)
+  have := mul_sq_sub_one_mono (show 6 ≤ Q by omega)
   norm_num at this
   omega
 
@@ -44,7 +45,7 @@ theorem false_of_dvd_72 {Q N : ℕ} (hN : N * 2 = Q * (Q ^ 2 - 1)) (hd : N ∣ 7
   have hle := Nat.le_of_dvd (by norm_num) hd
   have hQ : Q ≤ 5 := by
     by_contra h6
-    have := EvenCover.cube_mono (show 6 ≤ Q by omega)
+    have := mul_sq_sub_one_mono (show 6 ≤ Q by omega)
     norm_num at this
     omega
   obtain rfl : Q = 5 := by omega
@@ -183,7 +184,7 @@ theorem even_concl_of_L34
       intro e he he3
       rw [hqker] at he
       obtain ⟨j, hj⟩ := (IsPGroup.iff_orderOf.mp
-        (N36.center_isPGroup (pPrimeCore_quotient_pPrimeCore_eq_bot 2))) ⟨e, he⟩
+        (OddStandard.Solomon75.Sec6L51B.isPGroup_center_of_pPrimeCore_eq_bot (pPrimeCore_quotient_pPrimeCore_eq_bot 2))) ⟨e, he⟩
       have hd : orderOf (⟨e, he⟩ : center (↥K ⧸ pPrimeCore 2 ↥K)) ∣ 3 := by
         rw [Subgroup.orderOf_mk]
         exact orderOf_dvd_of_pow_eq_one he3

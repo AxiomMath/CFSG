@@ -21,6 +21,10 @@ import CFSG.Quasithin.Recognition.Stroth.Str83RqO4CaseII
 import CFSG.Quasithin.EmptyFaithful.S1421QNSSurv
 import CFSG.GroupTheory.CommutingConjugatePair
 import CFSG.Adapters.Certificate43Check
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Shared.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.Quasithin.Recognition.Stroth.Str83RqO4Dictionary
 
 public section
 
@@ -36,14 +40,9 @@ namespace Track
 variable {L1 L2 S : Subgroup G} (t : Track L1 L2 S)
 
 omit [Finite G] in
-private theorem centerOf_comm {X : Subgroup G} {x y : G} (hx : x ∈ centerOf X) (hy : y ∈ X) :
-    x * y = y * x :=
-  ((Subgroup.mem_centralizer_iff.mp hx.2) y hy).symm
-
-omit [Finite G] in
 private theorem conj_centerOf {X : Subgroup G} {x y : G} (hx : x ∈ centerOf X) (hy : y ∈ X) :
     y * x * y⁻¹ = x := by
-  rw [← centerOf_comm hx hy, mul_inv_cancel_right]
+  rw [← ASVolI.burnsideC135_U_comm hx hy, mul_inv_cancel_right]
 
 private theorem LX_le_sup_of_MX_le {a f : ℕ}
     (hfr : Frame L1 L2 S a f) (hQ : t.ArcL t.QT) {X : Subgroup G}
@@ -56,8 +55,8 @@ private theorem LX_le_sup_of_MX_le {a f : ℕ}
   have hQN : t.LX t.QT 1 ≤ normalizer (t.Qv 1 : Set G) :=
     (oTwoPrime_le (t.MX t.QT 1)).trans
       ((inf_le_right : t.MX t.QT 1 ≤ t.Gv 1).trans (t.Gv_le_normalizer_Qv 1))
-  have hDed := CFSG.Walter.W67.Sec6.inf_sup_of_le (T := t.LX X 1) (A := t.Qv 1)
-    (B := t.LX t.QT 1) hQLX hQN
+  have hDed := inf_sup_of_le (S := t.LX X 1) (L := t.Qv 1)
+    (K := t.LX t.QT 1) hQLX hQN
   rw [sup_comm (t.Qv 1) (t.LX t.QT 1), inf_eq_left.mpr hle'] at hDed
   rw [hDed, LX_one_inf_Qv_one t (X := X)]
   exact le_of_eq (sup_comm (t.EX X 1) (t.LX t.QT 1))
@@ -96,7 +95,7 @@ private theorem D2_not_le_EX {a f : ℕ}
     rw [hbot, Subgroup.card_bot] at hcard
     omega
   intro hD2E
-  have hinf := CFSG.GroupTheory.inf_eq_bot_of_isPGroup_two_of_odd hEX2 hD2odd
+  have hinf := RankThree.OddKernel.inf_eq_bot_of_odd hEX2 hD2odd
   have hbot : t.D2 = ⊥ := by
     rw [← inf_eq_left.mpr hD2E, inf_comm, hinf]
   exact hD2ne hbot
@@ -132,7 +131,7 @@ private theorem YX_map_subgroupOf_eq_top {a f : ℕ}
       (QuotientGroup.mk' (pCore 2 ↥(t.LX t.QT 1))) = ⊤ := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   have : IsSimpleGroup (oTwoQuot ↥(t.LX t.QT 1)) :=
-    CFSG.Quasithin.S1421NS.isSimpleGroup_of_isL2Quot hfr.hf hq
+    isSimpleGroup_oTwoQuot_of_isL2Quot hfr.hf hq
   let L : Subgroup G := t.LX t.QT 1
   let Y : Subgroup G := t.YX t.QT 1
   let π : ↥L →* oTwoQuot ↥L := QuotientGroup.mk' (pCore 2 ↥L)
@@ -247,7 +246,7 @@ private theorem Zv_inf_QT_of_arcLMax
     intro y hy
     rw [Subgroup.mem_centralizer_iff]
     intro x hx
-    exact centerOf_comm (hZ hx) (oTwoRes_le (t.LX t.QT 1) hy)
+    exact ASVolI.burnsideC135_U_comm (hZ hx) (oTwoRes_le (t.LX t.QT 1) hy)
   have hcovYX : L2 ≤ t.YX t.QT 1 ⊔ t.Qv 1 := le_sup_YX_Qv_one t hfr hArcL hqQ hcovQ
   have hS : ∀ R : Subgroup G, R ≤ t.Zv 0 → t.K ≤ normalizer (R : Set G) →
       t.x₁ ∈ normalizer (R : Set G) → CosetTrans (normalizer (R : Set G)) (t.Gv 1) (t.Gv 0) →
@@ -431,7 +430,7 @@ theorem pCoreOf_GT_eq_bot_of_exclusions
 end Track
 
 theorem str83RqO4_holds : Str83RqO4 :=
-  haveI := CFSG.Adapters.certificate43_holds
+  haveI := CFSG.certificate43_holds
   str83RqO4_of_pCoreOf_eq_bot fun _ _ _ _ _ _ _ _ hfr _ t =>
     t.pCoreOf_GT_eq_bot_of_exclusions hfr (t.false_of_caseI hfr) (t.false_of_caseII hfr)
 

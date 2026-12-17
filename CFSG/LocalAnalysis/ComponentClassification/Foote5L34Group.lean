@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentClassification.PSL3FourInvolutions
+import CFSG.Mathlib.Algebra.Ring.Parity
 
 public section
 
@@ -19,10 +20,6 @@ theorem commute_of_card_dvd_three {G : Type*} [Group G] {H : Subgroup G}
     have := isCyclic_of_prime_card h3
     let := IsCyclic.commGroup (α := H)
     exact congrArg Subtype.val (mul_comm (⟨a, ha⟩ : H) ⟨b, hb⟩)
-
-theorem dvd_of_odd_of_dvd_four_mul {n m : ℕ} (hn : Odd n) (h : n ∣ 4 * m) : n ∣ m := by
-  have hcop : Nat.Coprime n (2 ^ 2) := Nat.Coprime.pow_right 2 (Nat.coprime_two_left.mpr hn).symm
-  exact hcop.dvd_of_dvd_mul_left (by simpa using h)
 
 theorem card_dvd_three_mul {A : Subgroup (Equiv.Perm (Fin 42))}
     (hAR : A ≤ R) (hodd : Odd (Nat.card A)) : Nat.card A ∣ 3 * Nat.card ↥(A ⊓ S) := by
@@ -55,15 +52,6 @@ theorem card_dvd_three_mul {A : Subgroup (Equiv.Perm (Fin 42))}
   have h3 : Nat.card φ.range ∣ 3 := dvd_of_odd_of_dvd_four_mul hrodd hrange
   rw [hcard, hmul]
   exact mul_dvd_mul_right h3 _
-
-theorem commute_of_mem_derived {a b : Equiv.Perm (Fin 42)}
-    (ha : a ∈ ambientDerived C₄ 2) (hb : b ∈ ambientDerived C₄ 2) : a * b = b * a := by
-  have h3 : ambientDerived C₄ 3 = ⊥ := by
-    rw [← card_eq_one, ← card_derivedSeries]
-    exact card_derivedSeries_C₄.2.2.2
-  have hc : ⁅a, b⁆ ∈ ambientDerived C₄ 3 := commutator_mem_commutator ha hb
-  rw [h3, mem_bot, commutatorElement_eq_one_iff_mul_comm] at hc
-  exact hc
 
 theorem le_derived_of_odd {P : Subgroup (Equiv.Perm (Fin 42))}
     (hP : P ≤ C₄) (hodd : Odd (Nat.card P)) : P ≤ ambientDerived C₄ 2 := by
@@ -105,7 +93,7 @@ theorem le_derived_of_odd {P : Subgroup (Equiv.Perm (Fin 42))}
   have heq : Subgroup.derivedSeries C₄ 2 = P' ⊔ Subgroup.derivedSeries C₄ 2 :=
     eq_of_le_of_card_ge le_sup_right (by rw [hD9]; exact hle9)
   intro x hx
-  have hx' : (⟨x, hP hx⟩ : C₄) ∈ Subgroup.derivedSeries C₄ 2 := heq ▸ mem_sup_left hx
+  have hx' : (⟨x, hP hx⟩ : C₄) ∈ Subgroup.derivedSeries C₄ 2 := heq ▸ Subgroup.mem_sup_left hx
   rw [← map_derivedSeries]
   exact ⟨_, hx', rfl⟩
 

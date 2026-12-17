@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.ComponentClassification.CatFactsL4U4Q81Data
 public import CFSG.LocalAnalysis.ComponentClassification.CatFactsL4U4Q81Cent
 public import CFSG.LocalAnalysis.ComponentClassification.HarrisLitLemma47Graph
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public noncomputable section
 
@@ -88,7 +89,7 @@ theorem conj_eq_of_mem_normalizer_map {X : Type} [Group X] [Finite X] {M : Subgr
     have hmem : π z' ∈ (oddPart C').map π := by
       apply oddPart_map_le π C'
       rw [hπC, hO]
-      exact mem_sup_left ((inf_le_left : X₁ ⊓ X₂ ≤ X₁) (hi ▸ mem_zpowers _))
+      exact Subgroup.mem_sup_left ((inf_le_left : X₁ ⊓ X₂ ≤ X₁) (hi ▸ mem_zpowers _))
     obtain ⟨a, ha, hax⟩ := hmem
     have haN : a⁻¹ * z' ∈ N := QuotientGroup.eq.mp hax
     have haC : a ∈ C' := oddPart_le C' ha

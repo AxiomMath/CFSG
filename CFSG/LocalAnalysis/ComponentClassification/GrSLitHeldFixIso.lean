@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.ComponentClassification.GrSLitHeldFixIsoCheck
 public import CFSG.Sporadic.SmallOddCore.HeLocal
 public import CFSG.LocalAnalysis.ComponentClassification.PSL3FourExactModel
+import Certificates.Kernel.LocalComp.HeldFixGraph.Glue
 
 public noncomputable section
 
@@ -39,8 +40,6 @@ theorem heldFixG_mem {i : ℕ} (hi : i < 3) : heldFixG i ∈ S := by
 @[expose] def heldFixPairs : Set (Equiv.Perm (Fin 105) × Equiv.Perm (Fin 42)) :=
   {p | ∃ k < 8, heldFixPair k = p}
 
-theorem heDGens_size : heDGens.size = 5 := by simp [heDGens]
-
 theorem heldFixGraphGens_size : heldFixGraphGens.size = 8 := by simp [heldFixGraphGens]
 
 theorem tabRep_heldFixGraphGens : ∀ k < heldFixGraphGens.size,
@@ -51,11 +50,11 @@ theorem tabRep_heldFixGraphGens : ∀ k < heldFixGraphGens.size,
   simp only [heldFixPair]
   by_cases h5 : k < 5
   · simp only [h5, ↓reduceIte]
-    exact tabRep_catTab (tabRep_heDGens k (heDGens_size ▸ h5))
+    exact tabRep_catTab (tabRep_heDGens k (CertificateChecks.KernelLQT.He4148.dgens_size ▸ h5))
       (tabRep_wordTabS tabRep_gensS _ fun i hi => heldFix_words_lt.2 k h5 i hi)
   · simp only [h5, ↓reduceIte]
     exact tabRep_catTab (tabRep_wordTabS tabRep_heDGens _ fun j hj =>
-        heDGens_size ▸ heldFix_words_lt.1 (k - 5) (by omega) j hj)
+        CertificateChecks.KernelLQT.He4148.dgens_size ▸ heldFix_words_lt.1 (k - 5) (by omega) j hj)
       (tabRep_gensS (k - 5) (show k - 5 < 3 by omega))
 
 theorem card_heldFix_graph :
@@ -70,13 +69,13 @@ theorem card_heldFix_graph :
     · rintro ⟨k, hk, rfl⟩
       exact ⟨_, ⟨k, hk, rfl⟩, rfl⟩
   rw [hset, (enumerates_closure (genGroup_hA tabRep_heldFixGraphGens)
-    (genGroup_hgens tabRep_heldFixGraphGens) heldFix_graph_check.1).card, Array.length_toList,
-    heldFix_graph_check.2]
+    (genGroup_hgens tabRep_heldFixGraphGens) CertificateChecks.KernelLC.HeldFixGraph.graph_true.1).card, Array.length_toList,
+    CertificateChecks.KernelLC.HeldFixGraph.graph_true.2]
 
 theorem heldFixX_mem {i : ℕ} (hi : i < 3) : heldFixX i ∈ genGroup 105 heDGens heDPerm := by
   refine (genGroup 105 heDGens heDPerm).list_prod_mem fun x hx => ?_
   obtain ⟨j, hj, rfl⟩ := List.mem_map.1 hx
-  exact Subgroup.subset_closure ⟨j, heDGens_size ▸ heldFix_words_lt.1 i hi j hj, rfl⟩
+  exact Subgroup.subset_closure ⟨j, CertificateChecks.KernelLQT.He4148.dgens_size ▸ heldFix_words_lt.1 i hi j hj, rfl⟩
 
 theorem heldFixS_mem {j : ℕ} (hj : j < 5) : heldFixS j ∈ S := by
   refine S.list_prod_mem fun x hx => ?_
@@ -90,11 +89,11 @@ theorem closure_fst_heldFixPairs :
     rintro _ ⟨_, ⟨k, hk, rfl⟩, rfl⟩
     simp only [heldFixPair]
     split_ifs with h5
-    · exact Subgroup.subset_closure ⟨k, heDGens_size ▸ h5, rfl⟩
+    · exact Subgroup.subset_closure ⟨k, CertificateChecks.KernelLQT.He4148.dgens_size ▸ h5, rfl⟩
     · exact heldFixX_mem (by omega)
   · apply Subgroup.closure_mono
     rintro _ ⟨j, hj, rfl⟩
-    have hj5 : j < 5 := heDGens_size ▸ hj
+    have hj5 : j < 5 := CertificateChecks.KernelLQT.He4148.dgens_size ▸ hj
     exact ⟨heldFixPair j, ⟨j, by omega, rfl⟩, by simp [heldFixPair, hj5]⟩
 
 theorem closure_snd_heldFixPairs : Subgroup.closure (Prod.snd '' heldFixPairs) = S := by

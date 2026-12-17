@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.QuasithinUnique.Ch1.Vol2NativeBasicBase
 public import CFSG.Quasithin.Background.E1Defs
 public import CFSG.Quasithin.Vol2.Ch10SecQ4A7
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
 
 public section
 
@@ -17,7 +18,7 @@ variable {G : Type} [Group G] {K J X T : Subgroup G}
 
 theorem fK_eq_one_iff (hKJ : K ≤ J) (x : ↥K) : fK hKJ x = 1 ↔ (x : G) ∈ pCoreOf 2 J := by
   rw [fK, MonoidHom.comp_apply, QuotientGroup.mk'_apply, QuotientGroup.eq_one_iff]
-  exact ⟨fun h => mem_blockQ_of_mem_pCore h, fun h => mem_pCore_of_mem_blockQ h⟩
+  exact ⟨fun h => CGT.Foote82.TheoremG.mem_blockQ_of_mem_pCore h, fun h => mem_pCore_of_mem_blockQ h⟩
 
 theorem fK_apply (hKJ : K ≤ J) (x : ↥K) :
     fK hKJ x = QuotientGroup.mk (⟨x, hKJ x.2⟩ : ↥J) := rfl
@@ -28,7 +29,7 @@ theorem inf_pCoreOf_le_blockQ (hKJ : K ≤ J) : K ⊓ pCoreOf 2 J ≤ blockQ K :
   have hP2 : IsPGroup 2 (pCoreOf 2 J) := CFSG.RankThreeCoreUniqueness.Helpers.pCoreOf_isPGroup 2 J
   refine le_pCoreOf_of_normalized inf_le_left ?_ (hP2.to_le inf_le_right)
   intro g hg
-  exact CFSG.QuasithinUnique.C5.mem_normalizer_inf (Subgroup.le_normalizer hg) (hPnorm (hKJ hg))
+  exact mem_normalizer_inf_of_mem (Subgroup.le_normalizer hg) (hPnorm (hKJ hg))
 
 theorem fK_ker_le (hKJ : K ≤ J) (x : ↥K) (hx : fK hKJ x = 1) : (x : G) ∈ blockQ K :=
   inf_pCoreOf_le_blockQ hKJ ⟨x.2, (fK_eq_one_iff hKJ x).mp hx⟩
@@ -44,7 +45,7 @@ theorem sqtkHypCat_quot [Finite G] (hJX : J ≤ X) (hX : CFSG.SectionRank.IsSQTK
 theorem isSylowTwoOf_quot [Finite G] (hT : IsSylowTwoOf T X) (hJ : J ∈ cComp X) :
     IsSylowTwoOf (((T ⊓ J).subgroupOf J).map (QuotientGroup.mk' (CFSG.pCore 2 ↥J))) ⊤ :=
   isSylowTwoOf_top_map_of_surjective (isSylowTwoOf_top_subgroupOf
-    (A312.isSylowTwoOf_inf_of_subnormal (subnormal_of_mem_cComp hJ) hT)) _
+    (L246C127.isSylowTwoOf_inf_of_isSubnormal' (subnormal_of_mem_cComp hJ) hT)) _
     (QuotientGroup.mk'_surjective _)
 
 theorem quotSylow_le_normalizer (hKJ : K ≤ J) (hTK : T ≤ Subgroup.normalizer (K : Set G)) :
@@ -84,11 +85,11 @@ theorem range_fK_ne_top (hJ : J ∈ cComp X) (hKJ : K < J)
     obtain ⟨k, hk⟩ : QuotientGroup.mk (⟨j, hj⟩ : ↥J) ∈ (fK hKJ.le).range :=
       htop ▸ Subgroup.mem_top _
     rw [fK_apply, QuotientGroup.eq] at hk
-    have hq : (k : G)⁻¹ * j ∈ pCoreOf 2 J := mem_blockQ_of_mem_pCore hk
+    have hq : (k : G)⁻¹ * j ∈ pCoreOf 2 J := CGT.Foote82.TheoremG.mem_blockQ_of_mem_pCore hk
     have hj' : j = k * ((k : G)⁻¹ * j) := by group
     rw [hj']
     exact Subgroup.mul_mem _ (Subgroup.le_normalizer k.2) (hQK hq)
   exact not_subnormal_of_mem_cComp hJ hKJ hK1 hKp
-    (A3.subnormal_trans (A3.subnormal_of_normal hKJ.le hnorm) (subnormal_of_mem_cComp hJ))
+    (LocalAnalysis.GLTheoremA.I142N.isSubnormal_trans' (A3.subnormal_of_normal hKJ.le hnorm) (subnormal_of_mem_cComp hJ))
 
 end CFSG.Quasithin.Vol2.Ch10.SecF.C10E4

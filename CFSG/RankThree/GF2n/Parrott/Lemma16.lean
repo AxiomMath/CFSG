@@ -11,6 +11,7 @@ public import CFSG.GroupTheory.ClosurePairCommute
 public import CFSG.GroupTheory.ConjTransport
 public import CFSG.GroupTheory.ElementaryAbelianBasis
 public import TauCeti.Algebra.Group.Subgroup.ZPowers
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
 
 public section
 
@@ -63,17 +64,17 @@ theorem exists_conj_mem_closure_t_uv_of_mem_centralizer_uvt {a : A45}
   let C₀ : Subgroup A45 := Subgroup.centralizer ({s1A * s2A⁻¹} : Set A45) ⊓
     Subgroup.centralizer ({uA * vA * tA} : Set A45)
   let E : Subgroup A45 := Subgroup.closure ({tA, uA * vA} : Set A45)
-  have htt : tA * tA = 1 := Subtype.ext t_sq
-  have huu : uA * uA = 1 := Subtype.ext u_sq
-  have hvv : vA * vA = 1 := Subtype.ext v_sq
-  have hut : Commute tA uA := Subtype.ext t_commute_u
-  have hvt : Commute tA vA := Subtype.ext t_commute_v
-  have huv : Commute uA vA := Subtype.ext u_commute_v
+  have htt : tA * tA = 1 := Subtype.ext CertificateChecks.Parrott946.Alg.t_sq
+  have huu : uA * uA = 1 := Subtype.ext CertificateChecks.Parrott946.Alg.u_sq
+  have hvv : vA * vA = 1 := Subtype.ext CertificateChecks.Parrott946.Alg.v_sq
+  have hut : Commute tA uA := Subtype.ext CertificateChecks.Parrott946.Alg.t_commute_u
+  have hvt : Commute tA vA := Subtype.ext CertificateChecks.Parrott946.Alg.t_commute_v
+  have huv : Commute uA vA := Subtype.ext CertificateChecks.Parrott946.Alg.u_commute_v
   have htuv : Commute tA (uA * vA) := hut.mul_right hvt
   have huvsq : (uA * vA) * (uA * vA) = 1 := by
     rw [Commute.mul_mul_mul_comm huv.symm uA vA, huu, hvv, one_mul]
-  have hts1 : Commute tA s1A := Subtype.ext t_commute_sigma1
-  have hts2 : Commute tA s2A := Subtype.ext t_commute_sigma2
+  have hts1 : Commute tA s1A := Subtype.ext CertificateChecks.Parrott946.Alg.t_commute_sigma1
+  have hts2 : Commute tA s2A := Subtype.ext CertificateChecks.Parrott946.Alg.t_commute_sigma2
   have hts : Commute tA (s1A * s2A⁻¹) := hts1.mul_right hts2.inv_right
   have hus : Commute (uA * vA * tA) (s1A * s2A⁻¹) := Subtype.ext uvt_mul_sigma1_mul_sigma2_inv
   have huvs : Commute (uA * vA) (s1A * s2A⁻¹) := by
@@ -94,7 +95,7 @@ theorem exists_conj_mem_closure_t_uv_of_mem_centralizer_uvt {a : A45}
     intro h1
     have h1' : ((tA : A45) : Equiv.Perm (Fin 45)) = ((1 : A45) : Equiv.Perm (Fin 45)) :=
       congrArg Subtype.val h1
-    exact t_ne_one h1'
+    exact CertificateChecks.Parrott946.Alg.t_ne_one h1'
   have huv1 : uA * vA ≠ 1 := by
     intro h1
     apply uvA_not_mem_QP45
@@ -203,15 +204,15 @@ theorem inv_mul_mem_J_of_isConj_of_not_mem_P_H
     have e : (⟨x, hxH⟩ : ↥(H z)) = (uH D * vH D * tH D) * ⟨j, hjH⟩ := Subtype.ext hxj
     have hjq : qH D ⟨j, hjH⟩ = 1 := (J_mem_iff D _).mp (Subgroup.mem_subgroupOf.mpr hj)
     rw [e, map_mul, hjq, mul_one, map_mul, map_mul, qH_uH, qH_vH, qH_tH]
-  have htt : (⟨t, t_mem_A⟩ : QA45.originalSubgroup) * ⟨t, t_mem_A⟩ = 1 := Subtype.ext t_sq
-  have huu : (⟨u, u_mem_A⟩ : QA45.originalSubgroup) * ⟨u, u_mem_A⟩ = 1 := Subtype.ext u_sq
-  have hvv : (⟨v, v_mem_A⟩ : QA45.originalSubgroup) * ⟨v, v_mem_A⟩ = 1 := Subtype.ext v_sq
+  have htt : (⟨t, t_mem_A⟩ : QA45.originalSubgroup) * ⟨t, t_mem_A⟩ = 1 := Subtype.ext CertificateChecks.Parrott946.Alg.t_sq
+  have huu : (⟨u, u_mem_A⟩ : QA45.originalSubgroup) * ⟨u, u_mem_A⟩ = 1 := Subtype.ext CertificateChecks.Parrott946.Alg.u_sq
+  have hvv : (⟨v, v_mem_A⟩ : QA45.originalSubgroup) * ⟨v, v_mem_A⟩ = 1 := Subtype.ext CertificateChecks.Parrott946.Alg.v_sq
   have huv' : Commute (⟨u, u_mem_A⟩ : QA45.originalSubgroup) ⟨v, v_mem_A⟩ :=
-    Subtype.ext u_commute_v
+    Subtype.ext CertificateChecks.Parrott946.Alg.u_commute_v
   have hut : Commute (⟨t, t_mem_A⟩ : QA45.originalSubgroup) ⟨u, u_mem_A⟩ :=
-    Subtype.ext t_commute_u
+    Subtype.ext CertificateChecks.Parrott946.Alg.t_commute_u
   have hvt : Commute (⟨t, t_mem_A⟩ : QA45.originalSubgroup) ⟨v, v_mem_A⟩ :=
-    Subtype.ext t_commute_v
+    Subtype.ext CertificateChecks.Parrott946.Alg.t_commute_v
   have htuv : Commute (⟨t, t_mem_A⟩ : QA45.originalSubgroup)
       ((⟨u, u_mem_A⟩ : QA45.originalSubgroup) * ⟨v, v_mem_A⟩) :=
     hut.mul_right hvt
@@ -233,7 +234,7 @@ theorem inv_mul_mem_J_of_isConj_of_not_mem_P_H
   obtain ⟨d, hdC, hde⟩ := exists_conj_mem_closure_t_uv_of_mem_centralizer_uvt
     ⟨Subgroup.mem_centralizer_singleton_iff.mpr hκσ,
       Subgroup.mem_centralizer_singleton_iff.mpr hκx⟩ hκ2
-  obtain ⟨m, n, hmn⟩ := (CFSG.GroupTheory.mem_closure_pair_iff_of_commute htuv).mp hde
+  obtain ⟨m, n, hmn⟩ := (OddStandard.AltStdSec.SwapPartner.mem_closure_pair_of_commute htuv).mp hde
   have hQn : (QP45.originalSubgroup.subgroupOf QA45.originalSubgroup).Normal :=
     Subgroup.normal_of_index_eq_two index_QP45
   have hconjQ : d⁻¹ * qH D ⟨k, hkH⟩ * d ∉

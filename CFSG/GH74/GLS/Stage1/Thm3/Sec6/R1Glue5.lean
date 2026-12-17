@@ -3,6 +3,7 @@ module
 public import CFSG.GH74.GLS.Stage1.Thm3.Sec6.Closed2
 public import CFSG.GH74.GLS.Stage1.Thm3.Sec6.R1Glue2
 public import CFSG.GH74.GLS.Stage1.Thm3.Sec6.R1Glue3
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -60,7 +61,7 @@ theorem cfg1K_of_std {G : Type} [Group G] [Finite G] {z : G} {S K F : Subgroup G
   · intro s hs hs2 hfa
     by_cases hs1 : s = 1
     · rw [hs1]; exact one_mem _
-    · have := h.inv_fAut s hs (orderOf_eq_two_of_mul_self_eq_one hs2 hs1) hfa
+    · have := h.inv_fAut s hs (orderOf_eq_two' hs2 hs1) hfa
       rwa [h.Pz_eq] at this
   · intro s hs y hy hs2 hy2 hsR hyR hfs hfy
     have hsR' : s ∉ Rz S z := by rw [h.Rz_eq]; exact hsR
@@ -70,7 +71,7 @@ theorem cfg1K_of_std {G : Type} [Group G] [Finite G] {z : G} {S K F : Subgroup G
   · intro y hy hy2 hyR hfy
     have hyR' : y ∉ Rz S z := by rw [h.Rz_eq]; exact hyR
     have hy1 : y ≠ 1 := fun e => hyR (e ▸ one_mem _)
-    have := (h19 G z S K h.toStd6r1 y hy (orderOf_eq_two_of_mul_self_eq_one hy2 hy1) hyR' hfy).1
+    have := (h19 G z S K h.toStd6r1 y hy (orderOf_eq_two' hy2 hy1) hyR' hfy).1
     rwa [h.Pz_eq] at this
   · intro y hy2 hyP hnorm hSD
     exact ⟨(hsd G (S ⊓ K) z y ⟨n, hn⟩ hzP h.z_sq h.z_ne hy2 hyP hnorm hSD).1,

@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.EvenSporadicStandard.Induction.Chain.Last
 import CFSG.LocalAnalysis.EvenSporadicStandard.Induction.Junction.Final
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Induction.Chain.Composite
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Induction.Chain.Cover
+import CFSG.Shared.LocalAnalysis.EvenSporadicStandard.Solomon78.H35Comp
 
 public section
 
@@ -21,7 +22,7 @@ theorem lemma33_two_of_last (IsK IsL : GroupClass) (H : Type) [Group H] [Finite 
   have hK1inL : InL (L (n - 2)) := h.inL hN (by omega)
   have hK1q : CFSG.IsQuasisimple ↥(L (n - 2)) := hK1inL.isQuasisimple
   have hMq : CFSG.IsQuasisimple ↥M := hinM.isQuasisimple
-  have hKlike : KLike IsK (L (n - 2)) := klike_of_isK_quot hK1q hK1
+  have hKlike : KLike IsK (L (n - 2)) := Hyp.klike_of_quot hK1q hK1
   obtain ⟨π, hπ, hker⟩ : ∃ π : ↥M →* ↥(L (n - 2)), Function.Surjective π ∧ π.ker ≤ center ↥M := by
     rcases hyp.desc (L (n - 2)) M hK1inL hKlike hinM (ReflTransGen.single hlt) with h1 | ⟨hLM, -⟩
     · exact h1

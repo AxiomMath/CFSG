@@ -6,6 +6,7 @@ public import CFSG.ClassicalInvolution.Asc77.AscT8W11
 public import CFSG.ClassicalInvolution.ModelFacts.LinearAutMain
 public import CFSG.ClassicalInvolution.ModelFacts.Models
 public import CFSG.ClassicalInvolution.ModelFacts.Orth15OuterL4
+import CFSG.Mathlib.Data.Matrix.Basic
 
 public section
 
@@ -45,7 +46,7 @@ theorem delta1_comm_block (a : F) (A : Matrix (Fin 2) (Fin 2) F) :
         CFSG.ClassicalInvolution.Phan.blockMat 4 1 A =
       CFSG.ClassicalInvolution.Phan.blockMat 4 1 A *
         !![a, 0, 0, 0; 0, a, 0, 0; 0, 0, a, 0; 0, 0, 0, -a] := by
-  rw [blockMat_four_zero, blockMat_four_one]
+  rw [ModelFacts.L6C.blockMat_four_zero, blockMat_four_one]
   constructor <;> (ext i j; fin_cases i <;> fin_cases j <;>
     simp [Matrix.mul_apply, Fin.sum_univ_four] <;> ring)
 
@@ -105,7 +106,7 @@ theorem sl4_inner_case (h2 : (2 : F) ≠ 0) (α : SL(4, F) →* SL(4, F))
     have h1 := hmat (α x)
     have h2' := hmat x
     have h3 : ((α (α x) : SL(4, F)) : Matrix (Fin 4) (Fin 4) F) = G * (G * x * Gi) * Gi := by
-      rw [h1, h2', mapMatrix_refl', mapMatrix_refl']
+      rw [h1, h2', mapMatrix_refl_four, mapMatrix_refl_four]
     rw [hα2 x] at h3
     calc (G * G) * (x : Matrix (Fin 4) (Fin 4) F)
         = (G * (G * (x : Matrix (Fin 4) (Fin 4) F) * Gi) * Gi) * (G * G) := by
@@ -150,7 +151,7 @@ theorem sl4_inner_case (h2 : (2 : F) ≠ 0) (α : SL(4, F) →* SL(4, F))
     simp at e22 e23 e32 e33
     rintro r ⟨A, rfl⟩
     apply Subtype.ext
-    rw [hmat, mapMatrix_refl']
+    rw [hmat, mapMatrix_refl_four]
     apply alpha_fix_of_comm hGGi
     rw [coe_blockSL, blockMat_four_two, hGeq]
     ext i j
@@ -199,7 +200,7 @@ theorem sl4_inner_case (h2 : (2 : F) ≠ 0) (α : SL(4, F) →* SL(4, F))
     · intro i hi s hs
       obtain ⟨A, rfl⟩ := hs
       apply Subtype.ext
-      rw [hmat, mapMatrix_refl', coe_slConjugation]
+      rw [hmat, mapMatrix_refl_four, coe_slConjugation]
       apply alpha_fix_of_comm hGGi
       refine conj_comm_of_eigen hGM hMMi hMiM ?_
       fin_cases i
@@ -209,7 +210,7 @@ theorem sl4_inner_case (h2 : (2 : F) ≠ 0) (α : SL(4, F) →* SL(4, F))
     · intro i hi s hs
       obtain ⟨A, rfl⟩ := hs
       apply Subtype.ext
-      rw [hmat, mapMatrix_refl', hYinv, Matrix.SpecialLinearGroup.coe_mul,
+      rw [hmat, mapMatrix_refl_four, hYinv, Matrix.SpecialLinearGroup.coe_mul,
         Matrix.SpecialLinearGroup.coe_mul, coe_slConjugation]
       have hcomm : (G * (negTwo F : Matrix (Fin 4) (Fin 4) F)) *
           (Mm * ((blockSL2 F 3 i A : SL(4, F)) : Matrix (Fin 4) (Fin 4) F) * Mi) =
@@ -294,10 +295,10 @@ theorem sl4_graph_case (h2 : (2 : F) ≠ 0) (α : SL(4, F) →* SL(4, F))
     have hinv : ((α x)⁻¹ : SL(4, F)) = α (x⁻¹) := (map_inv α x).symm
     have h3 : (((α x)⁻¹ : SL(4, F)) : Matrix (Fin 4) (Fin 4) F) =
         G * (x : Matrix (Fin 4) (Fin 4) F)ᵀ * Gi := by
-      rw [hinv, hmat (x⁻¹), inv_inv, mapMatrix_refl']
+      rw [hinv, hmat (x⁻¹), inv_inv, mapMatrix_refl_four]
     have h4 : ((α (α x) : SL(4, F)) : Matrix (Fin 4) (Fin 4) F) =
         G * (Giᵀ * (x : Matrix (Fin 4) (Fin 4) F) * Gᵀ) * Gi := by
-      rw [hmat (α x), mapMatrix_refl', h3, Matrix.transpose_mul, Matrix.transpose_mul,
+      rw [hmat (α x), mapMatrix_refl_four, h3, Matrix.transpose_mul, Matrix.transpose_mul,
         Matrix.transpose_transpose]
       simp only [Matrix.mul_assoc]
     rw [hα2 x] at h4
@@ -344,7 +345,7 @@ theorem sl4_graph_case (h2 : (2 : F) ≠ 0) (α : SL(4, F) →* SL(4, F))
   have h32v : h32 = -h23 := by linear_combination e23
   rintro r ⟨A, rfl⟩
   apply Subtype.ext
-  rw [hmat, mapMatrix_refl']
+  rw [hmat, mapMatrix_refl_four]
   apply alpha_fix_of_rel hGGi
   have hinv : (((blockSL F 4 2 2 (by norm_num) A)⁻¹ : SL(4, F)) : Matrix (Fin 4) (Fin 4) F) =
       CFSG.ClassicalInvolution.Phan.blockMat 4 2 (Matrix.adjugate (A : Matrix (Fin 2) (Fin 2) F)) :=

@@ -4,6 +4,9 @@ public import CFSG.CGT.T75P.Type81
 public import CFSG.CGT.T75P.AutNine
 public import CFSG.CGT.T75Q.OrdersSL
 public import CFSG.CGT.T75Q.ZCenter
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Mathlib.GroupTheory.Nilpotent.LowerCentralSeries
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
 
 public section
 
@@ -12,29 +15,6 @@ namespace CFSG.CGT.T75P
 open CFSG.Open CFSG.CGT.Timmesfeld75 CFSG.CGT.T75Q CFSG.Assembly.LowTwoRank
 
 variable {G : Type} [Group G] {T T₁ : Subgroup G}
-
-theorem simple_card_dvd_factorial_index {K : Type*} [Group K] [Finite K] [IsSimpleGroup K]
-    (M : Subgroup K) (hM : M ≠ ⊤) : Nat.card K ∣ M.index.factorial := by
-  classical
-  have hker : (MulAction.toPermHom K (K ⧸ M)).ker = ⊥ := by
-    rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal (MulAction.toPermHom K (K ⧸ M)).ker with
-      h | h
-    · exact h
-    · exfalso
-      apply hM
-      rw [eq_top_iff]
-      intro k _
-      have hk : k ∈ (MulAction.toPermHom K (K ⧸ M)).ker := by rw [h]; trivial
-      have h1 := congrArg (fun f : Equiv.Perm (K ⧸ M) => f ((1 : K) : K ⧸ M))
-        (MonoidHom.mem_ker.1 hk)
-      have h2 : ((k : K) : K ⧸ M) = ((1 : K) : K ⧸ M) := by
-        simpa [MulAction.toPermHom_apply] using h1
-      have := QuotientGroup.eq.1 h2
-      simpa using M.inv_mem this
-  have hinj : Function.Injective (MulAction.toPermHom K (K ⧸ M)) :=
-    (MonoidHom.ker_eq_bot_iff _).1 hker
-  have := Subgroup.card_dvd_of_injective _ hinj
-  rwa [Nat.card_perm, ← Subgroup.index_eq_card] at this
 
 theorem Std81.eq_ugen_of_card (s : Std81 T T₁) {Y : Subgroup G} (hUY : ugen T ≤ Y)
     (hgen : Y ≤ Subgroup.closure (classD T ∩ (Y : Set G)))
@@ -136,14 +116,6 @@ theorem Std81.eq_ugen_of_card (s : Std81 T T₁) {Y : Subgroup G} (hUY : ugen T 
   rw [hconj]
   exact (ugen T).mul_mem ((ugen T).mul_mem hu' (T_le_ugen ht)) ((ugen T).inv_mem hu')
 
-theorem card_alt9 : Nat.card (alternatingGroup (Fin 9)) = 181440 := by
-  rw [Nat.card_eq_fintype_card, card_alternatingGroup]
-  simp [Nat.factorial]
-
-theorem card_alt8' : Nat.card (alternatingGroup (Fin 8)) = 20160 := by
-  rw [Nat.card_eq_fintype_card, card_alternatingGroup]
-  simp [Nat.factorial]
-
 theorem Std81.type_dich (s : Std81 T T₁) (hInd : SimpleCaseUpTo (Nat.card G))
     (h215 : Lemma215Stmt) (hL : ListWCIdentification) {Y : Subgroup G} (hY : GoodY T Y) :
     Y = ugen T ∨ Nonempty (jQuot ↥Y ≃* alternatingGroup (Fin 9)) := by
@@ -156,11 +128,11 @@ theorem Std81.type_dich (s : Std81 T T₁) (hInd : SimpleCaseUpTo (Nat.card G))
     have hK2 : Nat.card K' = 2 := by simpa using hK'
     refine s.eq_ugen_of_card hY.ugen_le hY.gen hsimple ?_
     rw [Nat.card_congr e.toEquiv, card_statedProj_of_card_two 4 hK2,
-      CFSG.CGT.T75Q.card_SL_four_two hK2]
+      card_sl_four hK2]
   · left
     obtain ⟨e⟩ := h8
     refine s.eq_ugen_of_card hY.ugen_le hY.gen hsimple ?_
-    rw [Nat.card_congr e.toEquiv, card_alt8']
+    rw [Nat.card_congr e.toEquiv, card_alt8]
   · right
     exact h9
 

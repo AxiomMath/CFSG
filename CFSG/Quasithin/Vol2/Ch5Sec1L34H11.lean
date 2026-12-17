@@ -3,6 +3,8 @@ module
 public import CFSG.Quasithin.Vol2.Ch5Sec1L34ModCoord
 public import CFSG.Quasithin.Vol2.Ch5Sec1L34Inputs520
 public import CFSG.Quasithin.Background.HSU3Borel
+import CFSG.Mathlib.LinearAlgebra.Matrix.Defs
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
 
 public section
 
@@ -10,7 +12,7 @@ namespace CFSG.Quasithin.H13.H11
 
 open CFSG.Quasithin CFSG.Quasithin.H.SU3
 open CFSG.Quasithin.Vol2.Ch10.SecA (unipSL coe_unipSL unipHom unipHom_apply unipHom_injective
-  exists_conj_unip twist_conj coe_inv_mul_SL)
+  exists_conj_unip twist_conj)
 open scoped MatrixGroups Matrix
 
 variable {F : Type} [Field F] [Finite F] [CharP F 2] {m : ℕ}
@@ -154,7 +156,7 @@ theorem card_fix_unip_le (hm : 1 ≤ m) (hF : Nat.card F = (2 ^ m) ^ 2)
     have hY'h : (frobPow m M')ᵀ = M' := (mem_hermSub m).mp Y'.1.2
     have h11 := (fix_unip hx₀X' hx₀0 hYh Y.2).1
     have h11' := (fix_unip hx₀X' hx₀0 hY'h Y'.2).1
-    have hMM : M = M' := mat2_ext h00 h01 (by rw [hsym M hYh, hsym M' hY'h, h01])
+    have hMM : M = M' := mat_two_eq h00 h01 (by rw [hsym M hYh, hsym M' hY'h, h01])
       (by rw [h11, h11'])
     exact Subtype.ext (Subtype.ext (Multiplicative.toAdd.injective hMM))
 
@@ -277,7 +279,7 @@ theorem h11ThreeFact : H11ThreeFact := by
     rw [hBdef, Subgroup.map_comap_eq, hφr]
     exact inf_eq_right.mpr hAL
   have hBc : Nat.card B = (A ⊓ Subgroup.centralizer (V : Set G)).relIndex A := by
-    rw [← card_autOn_eq_relIndex hAN, ← hBmap, Subgroup.card_map_of_injective hφi]
+    rw [← AutOn.card_autOn_eq_relIndex hAN, ← hBmap, Subgroup.card_map_of_injective hφi]
   have hB2 : IsPGroup 2 B := by
     intro b
     refine ⟨1, Subtype.ext (hφi ?_)⟩

@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.StandardType.GGSecFiveL2SplitDkRootsPairs
 public import CFSG.LocalAnalysis.StandardType.GGSecFiveL2SplitDkRootsWeyl
 public import CFSG.LocalAnalysis.StandardType.GGCoxeterLabelCLLDType
+import CFSG.Mathlib.LinearAlgebra.Matrix.Cartan.Basic
 
 public section
 
@@ -59,7 +60,7 @@ theorem ggCoxeterMatrixD_label_two {k : ℕ} (hk : 4 ≤ k) {a b : Fin k} (hab :
     ((a.val + 2 = k ∧ b.val + 1 = k) ∨ (a.val + 1 = k ∧ b.val + 2 = k)) ∨
       GGDDisjSupp k ((coxeterMatrix (isFiniteType_cartanD k)).simple a)
         ((coxeterMatrix (isFiniteType_cartanD k)).simple b) := by
-  have hD : CartanMatrix.D k a b = 0 := by
+  have hD : CartanMatrix.D k a.rev b.rev = 0 := by
     rw [ggCoxeterMatrixD_apply, ite_eq_right hab] at h2
     by_contra hne
     rw [ite_eq_right hne] at h2
@@ -68,7 +69,7 @@ theorem ggCoxeterMatrixD_label_two {k : ℕ} (hk : 4 ≤ k) {a b : Fin k} (hab :
   have key : ¬(a.val + 1 = b.val ∧ b.val + 2 < k) ∧ ¬(b.val + 1 = a.val ∧ a.val + 2 < k) ∧
       ¬(a.val + 3 = k ∧ (b.val + 2 = k ∨ b.val + 1 = k)) ∧
       ¬(b.val + 3 = k ∧ (a.val + 2 = k ∨ a.val + 1 = k)) := by
-    simp only [CartanMatrix.D, Matrix.of_apply] at hD
+    rw [D_rev_rev_apply] at hD
     split_ifs at hD <;> omega
   by_cases ha : a.val + 1 < k
   · by_cases hb : b.val + 1 < k

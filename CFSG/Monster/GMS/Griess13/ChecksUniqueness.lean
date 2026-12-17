@@ -7,6 +7,8 @@ public import Certificates.Certificate10035
 public meta import CFSG.Monster.GMS.Griess13.Data
 public meta import Mathlib
 public import CFSG.Sporadic.Suz.Setup
+import Certificates.Kernel.Griess13.Checks
+import Certificates.Kernel.Griess13.Orbit
 
 public section
 
@@ -87,9 +89,6 @@ theorem card_lineReps_filter_orbitIndexR
   have key : 2 * (lineReps.filter fun w => orbitIndexR w = k).card = m := h.trans hk
   omega
 
-theorem repw_injective : Function.Injective repw :=
-  Certificates.certificate10035.1
-
 theorem repw_mem_lineReps : ∀ k : Fin 12, repw k ∈ lineReps := by
   have h : ∀ k : Fin 12, ∃ i : Fin 6, repw k i = 1 ∧ ∀ j : Fin 6, j < i → repw k j = 0 :=
     Certificates.certificate10035.2.1
@@ -98,11 +97,11 @@ theorem repw_mem_lineReps : ∀ k : Fin 12, repw k ∈ lineReps := by
 
 theorem exists_cr : ∃ cr : Fin 12 → ZMod 3, (∀ k, cr k ≠ 0) ∧
     ∀ k, Matrix.vecMul (repw k) (actR k)ᵀ = cr k • w1 := by
-  choose cr hcr hw using actR_repw
+  choose cr hcr hw using CertificateChecks.KernelG13.actR_repw
   exact ⟨cr, hcr, fun k => by rw [Matrix.vecMul_transpose]; exact hw k⟩
 
 theorem w1_dotProduct_v0_ne_zero : w1 ⬝ᵥ v0 ≠ 0 := by
-  rw [w1_dotProduct_v0]
+  rw [CertificateChecks.KernelG13.w1_dotProduct_v0]
   exact one_ne_zero
 
 theorem scal2_vecMul_w1 : Matrix.vecMul w1 scal2ᵀ = (2 : ZMod 3) • w1 := by
@@ -115,7 +114,7 @@ theorem P_le_stabSubgroup :
   have hm : ∀ i : Fin 2, m i ∈ stabSubgroup iotaChar w1 := fun i =>
     (mem_stabSubgroup iotaChar).2 ⟨(actP i)ᵀ, conjAct_of_conjMat (conj_iota_m i), by
       rw [Matrix.vecMul_transpose]
-      exact actP_w1 i⟩
+      exact CertificateChecks.KernelG13.actP_w1 i⟩
   show Subgroup.closure {m 0, m 1} ≤ _
   rw [Subgroup.closure_le]
   rintro x (rfl | hx)
@@ -124,17 +123,12 @@ theorem P_le_stabSubgroup :
     rw [hx]
     exact hm 1
 
-private theorem decSigma_const :
-    ∀ (s : Fin 2) (k : Fin 12) (j : Fin 2),
-    decSigma s k j = decSigma s k 0 :=
-  Certificates.certificate10035.2.2
-
 theorem dec_spec'
     (s : Fin 2) (k : Fin 12) (j : Fin 2) :
     nGen s * r k * iotaChar v0 ^ (j : ℕ) =
       r (decSigma s k 0) * iotaChar (decU s k j) * tau ^ decEps s k j * decP s k j := by
   have h := dec_spec s k j
-  rw [decSigma_const s k j] at h
+  rw [CertificateChecks.Batch10035.decSigma_const s k j] at h
   exact h
 
 theorem huniq_co1 :
@@ -176,18 +170,18 @@ theorem co1_module_uniqueness :
   intro V _ _ hV ρ hρ
   obtain ⟨cr, hcr, hwA⟩ := exists_cr
   have hw1R : w1 ∈ lineReps := by
-    rw [← repw_zero]
+    rw [← CertificateChecks.KernelG13.repw_zero]
     exact repw_mem_lineReps 0
   have h0 : (lineReps.filter fun w => orbitIndexR w = 0).card = 12 :=
-    card_lineReps_filter_orbitIndexR 0 24 12 card_orbitIndexR_zero (by norm_num)
+    card_lineReps_filter_orbitIndexR 0 24 12 CertificateChecks.KernelG13.card_orbitIndexR_zero (by norm_num)
   have h1 : (lineReps.filter fun w => orbitIndexR w = 1).card = 132 :=
-    card_lineReps_filter_orbitIndexR 1 264 132 card_orbitIndexR_one (by norm_num)
+    card_lineReps_filter_orbitIndexR 1 264 132 CertificateChecks.KernelG13.card_orbitIndexR_one (by norm_num)
   have h2 : (lineReps.filter fun w => orbitIndexR w = 2).card = 220 :=
-    card_lineReps_filter_orbitIndexR 2 440 220 card_orbitIndexR_two (by norm_num)
+    card_lineReps_filter_orbitIndexR 2 440 220 CertificateChecks.KernelG13.card_orbitIndexR_two (by norm_num)
   exact exists_equiv_of_block_data ρ CFSG.Monster.GMS.co1Act iotaChar hV (by simp)
     (exists_iota_ne_one ρ hρ) co1Act_iota_ne_one nGen (fun s => (actN s)ᵀ)
     (fun s => conjAct_of_conjMat (conj_iota_n s)) isLineReps_lineReps orbitIndexR h0 h1 h2
-    horbit_orbitIndexR repw repw_injective repw_mem_lineReps orbitIndexR_repw hw1R orbitIndexR_w1
+    horbit_orbitIndexR repw CertificateChecks.Batch10035.repw_injective repw_mem_lineReps orbitIndexR_repw hw1R orbitIndexR_w1
     w1_dotProduct_v0_ne_zero r (fun k => (actR k)ᵀ) cr
     (fun k => conjAct_of_conjMat (conj_iota_r k)) hcr hwA tau scal2ᵀ 2
     (conjAct_of_conjMat conjMat_tau) tau_sq (by decide) scal2_vecMul_w1 P P_le_stabSubgroup
@@ -197,8 +191,5 @@ theorem co1_module_uniqueness :
 end CFSG.Monster.GMS.Griess13.Co1Data
 
 namespace CFSG.Monster.GMS
-
-theorem co1ModuleUniqueness :
-    Co1ModuleUniqueness := Griess13.Co1Data.co1_module_uniqueness
 
 end CFSG.Monster.GMS

@@ -14,6 +14,7 @@ import Mathlib.Tactic.NormNum.DivMod
 import Mathlib.Tactic.NormNum.OfScientific
 import Mathlib.Tactic.Positivity.Finset
 import Mathlib.Tactic.Ring.RingNF
+import CFSG.Mathlib.Data.Bool.Basic
 
 public section
 
@@ -39,15 +40,6 @@ theorem toZ_injective : Function.Injective toZ := by
 
 @[expose] def decB (N : ℕ) : Matrix (Fin 156) (Fin 156) (ZMod 2) :=
   Matrix.of fun i j => toZ (N.testBit (156 * i + j))
-
-theorem letN_eq (y : ℕ) (k : ℕ → ℕ) : letN y k = k y := by
-  cases y <;> rfl
-
-theorem testBit_one (r : ℕ) : (1 : ℕ).testBit r = decide (r = 0) := by
-  rcases r with _ | r
-  · rfl
-  · rw [Nat.testBit_succ]
-    simp
 
 @[expose] def stride (s : ℕ) : ℕ → ℕ
   | 0 => 0
@@ -102,8 +94,6 @@ theorem div_stride (s n : ℕ) (hs : 0 < s) :
     omega
   rw [← stride_mul s n, Nat.mul_div_cancel _ h1]
 
-theorem shl_one (n : ℕ) : Nat.shiftLeft 1 n = 2 ^ n := Nat.one_shiftLeft n
-
 theorem div_sub_form (a b : ℕ) : Nat.div (Nat.sub a 1) (Nat.sub b 1) = (a - 1) / (b - 1) := rfl
 
 theorem rowStarts_eq : rowStarts = stride 156 156 := by
@@ -111,12 +101,12 @@ theorem rowStarts_eq : rowStarts = stride 156 156 := by
   simp only [Nat.reduceMul] at h
   have e : rowStarts = (2 ^ 24336 - 1) / (2 ^ 156 - 1) := by
     unfold rowStarts
-    rw [div_sub_form, shl_one, shl_one]
+    rw [div_sub_form, Fi24Oct.shl_one, Fi24Oct.shl_one]
   exact e.trans h
 
 theorem fullRow_eq : fullRow = 2 ^ 156 - 1 := by
   unfold fullRow
-  rw [shl_one]
+  rw [Fi24Oct.shl_one]
   rfl
 
 theorem oneB_eq : oneB = stride 157 156 := by
@@ -124,7 +114,7 @@ theorem oneB_eq : oneB = stride 157 156 := by
   simp only [Nat.reduceMul] at h
   have e : oneB = (2 ^ 24492 - 1) / (2 ^ 157 - 1) := by
     unfold oneB
-    rw [div_sub_form, shl_one, shl_one]
+    rw [div_sub_form, Fi24Oct.shl_one, Fi24Oct.shl_one]
   exact e.trans h
 
 theorem mod_of_starts {s x : ℕ} (hs : 0 < s) (hx : ∀ p, x.testBit p = true → p % s = 0) :
@@ -135,7 +125,7 @@ theorem mod_of_starts {s x : ℕ} (hs : 0 < s) (hx : ∀ p, x.testBit p = true �
   rcases p with _ | p
   · cases x.testBit 0 <;> simp [hs]
   · have h1 : (1 : ℕ).testBit (p + 1) = false := by
-      rw [testBit_one]
+      rw [testBit_one']
       simp
     by_cases hp : p + 1 < s
     · have : x.testBit (p + 1) = false := by
@@ -193,7 +183,7 @@ theorem testBit_rowStarts (p : ℕ) :
   have e : p = 156 * (p / 156) + p % 156 := (Nat.div_add_mod p 156).symm
   have h := testBit_mul_stride (T := 1) (s := 156) (Nat.one_lt_two_pow (by decide)) 156 (p / 156)
     (Nat.mod_lt p (by decide : 0 < 156))
-  rw [← e, one_mul, testBit_one] at h
+  rw [← e, one_mul, testBit_one'] at h
   rw [rowStarts_eq, h]
 
 @[expose] noncomputable def term (A B k : ℕ) : ℕ :=
@@ -244,7 +234,7 @@ theorem mulPart_eq (A B : ℕ) (n : ℕ) : mulPart A B n =
 
 theorem mulB_eq (A B : ℕ) : mulB A B = mulPart A B 156 := by
   unfold mulB
-  exact (letN_eq _ _).trans ((letN_eq _ _).trans ((letN_eq _ _).trans ((letN_eq _ _).trans
+  exact (KS.PK.letN_val _ _).trans ((KS.PK.letN_val _ _).trans ((KS.PK.letN_val _ _).trans ((KS.PK.letN_val _ _).trans
     (mulPart_eq A B 156).symm)))
 
 theorem mulPart_lt (A B n : ℕ) : mulPart A B n < 2 ^ 24336 := by
@@ -280,7 +270,7 @@ theorem testBit_oneB {i j : ℕ} (hi : i < 156) (hj : j < 156) :
     (Nat.div_add_mod _ 157).symm
   have h := testBit_mul_stride (T := 1) (s := 157) (by norm_num) 156 ((156 * i + j) / 157)
     (Nat.mod_lt (156 * i + j) (by norm_num : 0 < 157))
-  rw [← e, one_mul, testBit_one] at h
+  rw [← e, one_mul, testBit_one'] at h
   rw [oneB_eq, h]
   by_cases hij : i = j
   · subst hij
@@ -297,7 +287,7 @@ theorem oneB_lt : oneB < 2 ^ 24336 := by
   have e : p = 157 * (p / 157) + p % 157 := (Nat.div_add_mod p 157).symm
   have h := testBit_mul_stride (T := 1) (s := 157) (by norm_num) 156 (p / 157)
     (Nat.mod_lt p (by norm_num : 0 < 157))
-  rw [← e, one_mul, testBit_one] at h
+  rw [← e, one_mul, testBit_one'] at h
   rw [h]
   by_cases h0 : p % 157 = 0
   · have : ¬ p / 157 < 156 := by omega

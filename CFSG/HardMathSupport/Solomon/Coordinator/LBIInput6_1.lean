@@ -4,6 +4,7 @@ public import CFSG.HardMathSupport.Solomon.Coordinator.LBICover
 public import CFSG.Blueprint.MultiplierDefs
 public import CFSG.Adapters.ProjectiveSpecialLinear
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.Ambient
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -11,16 +12,6 @@ namespace CFSG.HardMathSupport.Solomon.Coordinator
 
 open CFSG.Open CFSG.Blueprint.Multiplier
 open scoped commutatorElement
-
-theorem lbi_isPGroup_of_exp {G : Type} [Group G] (K : Subgroup G) (h3 : ∀ w ∈ K, w ^ 3 = 1) :
-    IsPGroup 3 K := by
-  have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
-  rw [IsPGroup.iff_orderOf]
-  intro g
-  have hg : orderOf g ∣ 3 := orderOf_dvd_of_pow_eq_one (Subtype.ext (h3 g g.2))
-  rcases (Nat.dvd_prime Nat.prime_three).1 hg with h | h
-  · exact ⟨0, by simpa using h⟩
-  · exact ⟨1, by simpa using h⟩
 
 theorem lbi_card_dvd_three {G : Type} [Group G] [Finite G] (K : Subgroup G) (hp : IsPGroup 3 K)
     (hd : Nat.card K ∣ 48) : Nat.card K ∣ 3 := by
@@ -62,18 +53,6 @@ theorem lbi_dichotomy {Y X S : Type} [Group Y] [Finite Y] [Group X] [Group S] [F
       fun P _ _ η hη hc hp hexp => hbound P η hη hc hp (lbi_isPGroup_of_exp _ hexp)
 
 section Table
-
-theorem lbi_card_gen_exc (t : CFSG.Assembly.LowTwoRank.StatedLieTag) (n p f : ℕ)
-    (h1 : (genericOrders t n p f).1 ≠ 0) (h2 : (genericOrders t n p f).2 ≠ 0)
-    (h3 : (exceptionalOrders t n p f).1 ≠ 0) (h4 : (exceptionalOrders t n p f).2 ≠ 0) :
-    Nat.card (generic t n p f × exceptional t n p f) =
-      (genericOrders t n p f).1 * (genericOrders t n p f).2 *
-        ((exceptionalOrders t n p f).1 * (exceptionalOrders t n p f).2) := by
-  have a1 : NeZero (genericOrders t n p f).1 := ⟨h1⟩
-  have a2 : NeZero (genericOrders t n p f).2 := ⟨h2⟩
-  have a3 : NeZero (exceptionalOrders t n p f).1 := ⟨h3⟩
-  have a4 : NeZero (exceptionalOrders t n p f).2 := ⟨h4⟩
-  simp [generic, exceptional, mul_assoc]
 
 theorem lbi_card_table_L3 (p f : ℕ) :
     Finite (generic .PSL 3 p f × exceptional .PSL 3 p f) ∧

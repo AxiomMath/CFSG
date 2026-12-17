@@ -45,7 +45,6 @@ theorem k_norm : allN 4 (fun j => allN 2 (fun i =>
       (r32 NH (Nat.add (Nat.mul 4 j) (Nat.mul 2 i))),
     conjInK 1755 11 PE.cnt PE.T (NGI j) (NE.G j) (PE.G i)
       (r32 NH (Nat.add (Nat.add (Nat.mul 4 j) (Nat.mul 2 i)) 1))))) = true := by quickRfl
-theorem k_sz : szOK 1755 11 = true := by quickRfl
 theorem k_dc : bAnd(canonK 1755 11 (mask 11) (1755 * 11) (DKL 0),
     bAnd(canonK 1755 11 (mask 11) (1755 * 11) (DKL 1),
     bAnd(canonK 1755 11 (mask 11) (1755 * 11) (DIL 0),
@@ -134,7 +133,7 @@ theorem sg_of_kcj {s : Nat} {G : Nat → Nat} (hc : kcjF s G = true)
   refine ⟨?_, l.2⟩
   unfold wordEqK
   simp only [PK.bAnd_eq, Bool.and_eq_true]
-  exact ⟨k_sz, l.1, hw j hj⟩
+  exact ⟨KernelEvenBN.szOK1755, l.1, hw j hj⟩
 
 theorem k_cj0 : kcjF 0 S0E.G = true := by quickRfl
 theorem k_cj1 : kcjF 1 S1E.G = true := by quickRfl
@@ -290,7 +289,7 @@ theorem k_rw : allN 456 (fun i => wordEqK 1755 11 (mask 11) (pidn 1755 11) Dk DI
   have hv := wordK_of_split (n := 1755) (w := 11) (N := 456)
     (S := fun k => nIf(Nat.beq k 0, DKL 0, DKL 1)) (SI := fun k => nIf(Nat.beq k 0, DIL 0, DIL 1))
     (R := REP) (a := rwA) (s := rwS) (K := rwK) (W := fun i => repWords[i]!) k_dS k_dSI
-    (fun i hi => canonK_of_permOK k_sz (PK.allN_iff.1 k_ri i hi)) (Nat.eq_of_beq_eq_true k_r0)
+    (fun i hi => CFSG.KC.U6Sec3.canonK_of_permOK KernelEvenBN.szOK1755 (PK.allN_iff.1 k_ri i hi)) (Nat.eq_of_beq_eq_true k_r0)
     (fun i hi => by
       have h := PK.allN_iff.1 hc i hi
       unfold krwF at h
@@ -302,7 +301,7 @@ theorem k_rw : allN 456 (fun i => wordEqK 1755 11 (mask 11) (pidn 1755 11) Dk DI
   refine PK.allN_iff.2 fun i hi => ?_
   have hw := hv i hi
   unfold wordEqK
-  rw [hw, k_sz, PK.allN_iff.1 hl i hi]
+  rw [hw, KernelEvenBN.szOK1755, PK.allN_iff.1 hl i hi]
   exact Nat.beq_refl _
 theorem k_pts : allN 2 (fun t => bAnd(Nat.beq (pairData.fpPts[t]!) (r32 PT t),
     Nat.blt (r32 PT t) 1755)) = true := by quickRfl

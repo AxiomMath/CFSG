@@ -3,6 +3,8 @@ module
 public import CFSG.Quasithin.EmptyFaithful.Gap6Dec12Asm
 public import CFSG.GH74.QTGen4.DCopy.Quasithin.EmptyFaithful.S146A0
 public import CFSG.GH74.QTGen4.DCopy.Quasithin.EmptyFaithful.S146GoldB
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Shared.Mathlib.FieldTheory.Normal.Defs_7
 
 public section
 
@@ -26,7 +28,7 @@ theorem stage146BranchACore_of_parts_three_dec_F4 (h4 : Stage1461Four) (h1461fiv
   have hTH : T ≤ H := hH.1.1
   have hT2 : IsPGroup 2 T := S.hyp.sylow.1
   have hTsyl : IsSylowTwoOf T H := isSylowTwoOf_of_quasithinIsSylowTwo S.hyp.sylow hTH
-  have hQT : pCoreOf 2 H ≤ T := pCoreOf_two_le_of_isSylowTwoOf hTsyl
+  have hQT : pCoreOf 2 H ≤ T := F53Push.pCoreOf_le_of_sylow hTsyl
   have hUQ : conjClosure (VZ T M) H ≤ pCoreOf 2 H :=
     (S.lemma_14_5_14 (S.isHz_iff.mpr hH)).2.toHypF91.conjClosure_Vp_le_pCoreOf
   have hHU : H ≤ Subgroup.normalizer (conjClosure (VZ T M) H : Set G) :=
@@ -36,7 +38,7 @@ theorem stage146BranchACore_of_parts_three_dec_F4 (h4 : Stage1461Four) (h1461fiv
   have hZU : quasithinOmegaOneCenter T ≤ conjClosure (VZ T M) H :=
     (le_conjClosure _ _ : quasithinOmegaOneCenter T ≤ VZ T M).trans (le_conjClosure _ _)
   have huHi_le : uHi T M H H₁ ≤ conjClosure (VZ T M) H :=
-    sup_le (S145.commutator_le_of_le_normalizer (hH₁H.trans hHU)) hZU
+    sup_le (commutator_le_left_of_le_normalizer (hH₁H.trans hHU)) hZU
 
   set T₀ : Subgroup G := T ⊓ Subgroup.normalizer (H₁ : Set G) with hT₀
   have hT₀2 : IsPGroup 2 T₀ := hT2.to_le inf_le_left
@@ -44,9 +46,9 @@ theorem stage146BranchACore_of_parts_three_dec_F4 (h4 : Stage1461Four) (h1461fiv
   have hT₀NU : T₀ ≤ Subgroup.normalizer (conjClosure (VZ T M) H : Set G) :=
     (inf_le_left.trans hTH).trans hHU
   have hT₀NZ : T₀ ≤ Subgroup.normalizer (quasithinOmegaOneCenter T : Set G) := fun x hx =>
-    Subgroup.centralizer_le_normalizer _ (le_centralizer_quasithinOmegaOneCenter T hx.1)
+    Subgroup.centralizer_le_normalizer _ (H13.A5.T_le_centralizer_omegaOneCenter T hx.1)
   have hT₀Nuhi : T₀ ≤ Subgroup.normalizer (uHi T M H H₁ : Set G) :=
-    (le_inf (S145.le_normalizer_commutator hT₀NU hT₀N₁) hT₀NZ).trans
+    (le_inf (le_normalizer_commutator_of hT₀NU hT₀N₁) hT₀NZ).trans
       (Subgroup.inf_normalizer_le_normalizer_sup _ _)
   have huhiT₀ : uHi T M H H₁ ≤ T₀ :=
     le_inf ((huHi_le.trans hUQ).trans hQT) ((huHi_le.trans hUH₁).trans Subgroup.le_normalizer)
@@ -81,15 +83,15 @@ theorem stage146BranchACore_of_parts_three_dec_F4 (h4 : Stage1461Four) (h1461fiv
     have hs0 : s ∉ H₀ := fun h0 => hsN (hdec.H₀_le_normalizer_H₁ h0)
     have hsconj : conjSub s H₁ = H₂ := hdec.conjSub_eq_of_not_mem (hTH hdec.t_mem) (hTH hsT) hs0
     have hsZ : s ∈ Subgroup.normalizer (quasithinOmegaOneCenter T : Set G) :=
-      Subgroup.centralizer_le_normalizer _ (le_centralizer_quasithinOmegaOneCenter T hsT)
+      Subgroup.centralizer_le_normalizer _ (H13.A5.T_le_centralizer_omegaOneCenter T hsT)
     have hconjU : conjSub s (uHi T M H H₁) = uHi T M H H₂ := by
       unfold uHi
       have e1 : conjSub s ⁅conjClosure (VZ T M) H, H₁⁆ =
           ⁅conjSub s (conjClosure (VZ T M) H), conjSub s H₁⁆ := (conjSub_commutator s _ _).symm
       have e2 : conjSub s (conjClosure (VZ T M) H) = conjClosure (VZ T M) H :=
-        conjSub_eq_of_mem_normalizer (hHU (hTH hsT))
+        SzVB.OddAux.conjSub_eq_of_mem_normalizer' (hHU (hTH hsT))
       have e3 : conjSub s (quasithinOmegaOneCenter T) = quasithinOmegaOneCenter T :=
-        conjSub_eq_of_mem_normalizer hsZ
+        SzVB.OddAux.conjSub_eq_of_mem_normalizer' hsZ
       rw [show conjSub s (⁅conjClosure (VZ T M) H, H₁⁆ ⊔ quasithinOmegaOneCenter T) =
           conjSub s ⁅conjClosure (VZ T M) H, H₁⁆ ⊔ conjSub s (quasithinOmegaOneCenter T) from
           Subgroup.map_sup _ _ _, e1, e2, e3, hsconj]

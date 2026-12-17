@@ -10,7 +10,7 @@ open Matrix
 
 private abbrev b3e (i : Fin 6) : Fin 6 → ZMod 2 := Pi.single i 1
 
-private theorem b3_mulVec_mul (A B : G6) (v : Fin 6 → ZMod 2) :
+public theorem b3_mulVec_mul (A B : G6) (v : Fin 6 → ZMod 2) :
     ((A * B : G6) : Matrix (Fin 6) (Fin 6) (ZMod 2)) *ᵥ v =
       (A : Matrix (Fin 6) (Fin 6) (ZMod 2)) *ᵥ ((B : Matrix (Fin 6) (Fin 6) (ZMod 2)) *ᵥ v) := by
   rw [Units.val_mul, Matrix.mulVec_mulVec]

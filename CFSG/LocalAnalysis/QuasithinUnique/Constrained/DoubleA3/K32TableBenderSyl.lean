@@ -2,6 +2,9 @@ module
 
 public import CFSG.Goldschmidt.Steps.GoldTypeBender
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.DoubleA3.K32TableAut
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 
@@ -10,8 +13,7 @@ namespace CFSG.QuasithinUnique.DoubleA3
 open CFSG.Open
 open CFSG.ComponentClassification.AschbacherToolkit.Bender
 open CFSG.ComponentClassification.AschbacherToolkit.BenderExt (benderData_of_isBenderGroup)
-open CFSG.ComponentClassification.AschbacherToolkit.Goldschmidt (mem_sylowCenter_of_sq_eq_one
-  mem_center_of_conj_eq_one)
+open CFSG.ComponentClassification.AschbacherToolkit.Goldschmidt (mem_sylowCenter_of_sq_eq_one)
 open scoped commutatorElement
 
 variable {K : Type} [Group K] [Finite K]
@@ -53,12 +55,6 @@ theorem k32_exists_sylow
   show (S.comap (MulAut.conj : K →* MulAut K)).map (MulAut.conj : K →* MulAut K) = S
   exact Subgroup.map_comap_eq_self hS.1
 
-omit [Finite K] in
-theorem k32_conj_conj (γ : MulAut K) (t : K) :
-    γ * MulAut.conj t * γ⁻¹ = MulAut.conj (γ t) := by
-  ext x
-  simp [MulAut.mul_apply, map_mul, map_inv]
-
 theorem k32_bender_sq_central
     (hX : fusionIsBenderGroup K) {q k : ℕ} (hB : fusionBenderBorel K q k)
     (hq : 2 ≤ q) {S : Subgroup (MulAut K)} (hS : IsSylowTwoOf S (innAut K)) {s : MulAut K}
@@ -87,7 +83,7 @@ theorem k32_bender_ti
   rw [← hQ] at hvS
   obtain ⟨t₀, ht₀, rfl⟩ := hvS
   have ht01 : t₀ ≠ 1 := fun h => hv1 (by rw [h, map_one])
-  rw [k32_conj_conj, ← hQ] at hγv
+  rw [mul_conj_mul_inv, ← hQ] at hγv
   have hγt₀ : γ t₀ ∈ (Q : Subgroup K) := by
     obtain ⟨u, hu, hu'⟩ := hγv
     rw [← hinj hu']
@@ -105,7 +101,7 @@ theorem k32_bender_ti
   intro s hs
   rw [← hQ] at hs ⊢
   obtain ⟨t, ht, rfl⟩ := hs
-  refine ⟨γ t, ?_, (k32_conj_conj γ t).symm⟩
+  refine ⟨γ t, ?_, (mul_conj_mul_inv γ t).symm⟩
   have h2 : γ t ∈ ((γ • Q : Sylow 2 K) : Subgroup K) := by
     rw [Omega.mem_smul_iff]
     have e : γ⁻¹ (γ t) = t := by simp
@@ -113,27 +109,6 @@ theorem k32_bender_ti
     exact ht
   rw [hsm] at h2
   exact h2
-
-omit [Finite K] in
-theorem k32_commutator_conj_mem {P : Subgroup K} {d : K} (hd : ∀ x ∈ P, d * x * d⁻¹ ∈ P)
-    {w : K} (hw : w ∈ ⁅P, P⁆) : d * w * d⁻¹ ∈ ⁅P, P⁆ := by
-  rw [Subgroup.commutator_def] at hw ⊢
-  induction hw using Subgroup.closure_induction with
-  | mem x hx =>
-    obtain ⟨a, ha, b, hb, rfl⟩ := hx
-    apply Subgroup.subset_closure
-    refine ⟨d * a * d⁻¹, hd a ha, d * b * d⁻¹, hd b hb, ?_⟩
-    simp only [commutatorElement_def]
-    group
-  | one => simp
-  | mul x y _ _ hx hy =>
-    have := Subgroup.mul_mem _ hx hy
-    convert this using 1
-    group
-  | inv x _ hx =>
-    have := Subgroup.inv_mem _ hx
-    convert this using 1
-    group
 
 theorem k32_center_le_commutator_of_bender
     (hX : fusionIsBenderGroup K) {q k : ℕ}
@@ -154,7 +129,7 @@ theorem k32_center_le_commutator_of_bender
   obtain ⟨n, hn, hnz⟩ := normalizer_transitive_center hSE hZ2 (hcomm hxQ) hz hx1 hz1
   have hn' : n⁻¹ ∈ Subgroup.normalizer ((Q : Subgroup K) : Set K) :=
     (Subgroup.normalizer _).inv_mem hn
-  have := k32_commutator_conj_mem (P := (Q : Subgroup K)) (d := n⁻¹)
+  have := y7a_comm_conj_mem (O := (Q : Subgroup K)) (r := n⁻¹)
     (fun y hy => (Subgroup.mem_normalizer_iff.mp hn' y).mp hy) hxQ
   rw [← hnz]
   simpa using this

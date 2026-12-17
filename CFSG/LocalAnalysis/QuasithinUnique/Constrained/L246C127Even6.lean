@@ -5,7 +5,6 @@ public meta import CFSG.LocalAnalysis.QuasithinUnique.Ch1.A312ListPermIso
 public meta import CFSG.LocalAnalysis.QuasithinUnique.Constrained.L246C127EvenBundle
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.L246C127Even6Inputs
 public import Certificates.Certificate4130
-public import CFSG.Foundations
 public import CFSG.LocalAnalysis.ComponentClassification.CatalogueKProper
 public import CFSG.LocalAnalysis.ComponentClassification.CatalogueKProperGroups
 public import CFSG.LocalAnalysis.ComponentClassification.CatalogueSchreierAlternatingSix
@@ -25,7 +24,6 @@ public meta import CFSG.LocalAnalysis.QuasithinUnique.Constrained.L246C127EvenCT
 public import CFSG.LocalAnalysis.SectionRank.Sporadic.MathieuLocalBase
 public import CFSG.Monster.Code.Weights
 public meta import CFSG.Monster.Code.Weights
-public import CFSG.Quasithin.Background.A3Components
 public import CFSG.Quasithin.Background.A3Structure312
 public meta import CFSG.Quasithin.Background.A3Structure318Red
 public import CFSG.Quasithin.Background.A3Structure318Red
@@ -33,8 +31,6 @@ public import CFSG.Quasithin.Background.A3Structure36A
 public meta import CFSG.Quasithin.Background.A3Structure36A
 public meta import CFSG.Quasithin.Background.A3Structure36BAction
 public import CFSG.Quasithin.Background.A3Structure36BAction
-public meta import CFSG.Quasithin.Background.A3Structure36BBase
-public import CFSG.Quasithin.Background.A3Structure36BBase
 public meta import CFSG.Quasithin.Background.A3Structure36BCase3Base
 public import CFSG.Quasithin.Background.A3Structure36BCase3Base
 public import CFSG.Quasithin.Background.A3Structure36BCasesBase
@@ -61,8 +57,6 @@ public import CFSG.Quasithin.Background.B1MoreNineG
 public meta import CFSG.Quasithin.Background.B1MoreNineG
 public meta import CFSG.Quasithin.Background.C2Basic
 public import CFSG.Quasithin.Background.C2Basic
-public import CFSG.Quasithin.Background.E1
-public meta import CFSG.Quasithin.Background.E1
 public import CFSG.Quasithin.Background.E1Sec4
 public meta import CFSG.Quasithin.Background.E1Sec4
 public import CFSG.Quasithin.Background.E1Sec5
@@ -76,10 +70,9 @@ public meta import CFSG.Quasithin.Background.E1Twelve
 public import CFSG.Quasithin.Background.E3Cent
 public meta import CFSG.Quasithin.Background.E3Cent
 public import CFSG.Quasithin.Vol2.Ch1Local
-public import CFSG.Sporadic.J4Base
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.PFchapter1section1.proposition_4_c
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.SE.Proposition82
-public import Certificates.Certificate8026Base
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Alternating_2
 
 public section
 
@@ -101,12 +94,8 @@ theorem mGens_even : ∀ g ∈ mGens, Equiv.Perm.sign g = 1 :=
 theorem tGens_even : ∀ g ∈ tGens, Equiv.Perm.sign g = 1 :=
   Certificates.certificate4130.2.2.2
 
-theorem card_alt : Nat.card (alternatingGroup (Fin 6)) = 360 := by
-  rw [Nat.card_eq_fintype_card, card_alternatingGroup, Fintype.card_fin]
-  decide
-
 theorem closure_mGens : Subgroup.closure {g | g ∈ mGens} = alternatingGroup (Fin 6) :=
-  closure_eq_alt_of_cert cert cert_check mGens_even (by rw [card_alt]; rfl)
+  closure_eq_alt_of_cert cert cert_check mGens_even (by rw [CFSG.ComponentClassification.CatalogueSchreierAlternating.DegreeSix.card_alternating_six]; rfl)
 
 abbrev D : Subgroup (Perm (Fin 6)) := Subgroup.closure {g | g ∈ tGens}
 

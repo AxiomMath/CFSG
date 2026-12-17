@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentClassification.UnbalancedCorrCriticalTools
+import CFSG.Mathlib.GroupTheory.IsSubnormal
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -65,7 +67,7 @@ theorem normalClosure_map_eq_top_of_orbit {H V M W : Subgroup G} {a : G} (ha : a
   have hσ : ∀ v : V, σ (π v) = π (φ v) := fun v => QuotientGroup.congr_mk _ _ _ _ v
   have hφM : (M.subgroupOf V).map φ.toMonoidHom = (conjugate M a).subgroupOf V := by
     ext x
-    rw [mem_map_equiv, mem_subgroupOf, mem_subgroupOf, UnbalancedLayer.mem_conjugate_iff,
+    rw [mem_map_equiv, mem_subgroupOf, mem_subgroupOf, SolAltLit.mem_conjugate_iff_conj,
       hφsymm]
   have hσA : ((M.subgroupOf V).map π).map σ.toMonoidHom = ((conjugate M a).subgroupOf V).map π := by
     rw [← hφM, Subgroup.map_map, Subgroup.map_map]
@@ -92,15 +94,6 @@ theorem normalClosure_map_eq_top_of_orbit {H V M W : Subgroup G} {a : G} (ha : a
     intro w hw
     exact ⟨⟨w, hWV hw⟩, h (show (⟨w, hWV hw⟩ : V) ∈ W.subgroupOf V from hw), rfl⟩
   exact normalClosure_eq_top_of_quasisimple hAq σ htop hσW hWbperf hWb1
-
-omit [Finite G] in
-theorem commutator_eq_of_isPComponent {H M : Subgroup G} (hMH : M ≤ H)
-    (hM : IsPComponent 2 (M.subgroupOf H)) : ⁅M, M⁆ = M := by
-  have h1 : Group.IsPerfect ↥(M.subgroupOf H) := CatalogueBAlternating.pComponent_perfect hM
-  have h2 : Group.IsPerfect ↥M :=
-    Group.IsPerfect.ofSurjective (f := (subgroupOfEquivOfLe hMH).toMonoidHom)
-      (subgroupOfEquivOfLe hMH).surjective
-  exact Subgroup.isPerfect_iff.mp h2
 
 theorem not_le_of_isPComponent_of_coprime {H M Y : Subgroup G} (hMH : M ≤ H)
     (hM : IsPComponent 2 (M.subgroupOf H)) (hY : Nat.Coprime 2 (Nat.card Y)) : ¬ M ≤ Y := by
@@ -205,7 +198,7 @@ theorem critical_growth_le
   have hWVb : W ≤ Vb := hTTnB.trans hTBV
   have hWa : W ≤ centralizer ({a} : Set G) := fun w hw => hJa (hWJC hw).1
   have hWC : W ≤ Vb ⊓ centralizer (Tn : Set G) := fun w hw => ⟨hWVb hw, (hWJC hw).2⟩
-  have hWperf : ⁅W, W⁆ = W := commutator_eq_of_isPComponent hTaH' hpcT'
+  have hWperf : ⁅W, W⁆ = W := GH74.GLS.Stage2.Final.Thm6.L2011.perfect_of_pCompIn hTaH' hpcT'
   have hOVb : Nat.Coprime 2 (Nat.card ((pPrimeCore 2 ↥Vb).map Vb.subtype)) := by
     rw [card_map_of_injective (subtype_injective _)]
     exact pPrimeCore_coprime_card
@@ -214,8 +207,8 @@ theorem critical_growth_le
   have hW2 : CatalogueBPrimeJoin.primeResidual 2 ↥W = ⊤ :=
     ((CatalogueBPrimeJoin.pComponent_subgroupOf_iff 2 W _ hTaH').mp hpcT').2.1
   have hEQ : pLayer (↥Vb ⧸ pPrimeCore 2 ↥Vb) 2 = ⊤ :=
-    pLayer_quotient_eq_top_of_sup hMVb hMaVb hVM (isPComponent_subgroupOf_of_le hMVb hVbH hM)
-      (isPComponent_subgroupOf_of_le hMaVb hVbH hMa)
+    pLayer_quotient_eq_top_of_sup hMVb hMaVb hVM (GSThmB.B5a.isPComponent_subgroupOf_of_le hMVb hVbH hM)
+      (GSThmB.B5a.isPComponent_subgroupOf_of_le hMaVb hVbH hMa)
   have hNC := normalClosure_map_eq_top_of_orbit haa hMH hM hVM hVbM haVb hWVb hWa hWperf hWodd
   set F := (pLayer ↥(Vb ⊓ centralizer (Tn : Set G)) 2).map
     (Vb ⊓ centralizer (Tn : Set G)).subtype with hFdef
@@ -224,12 +217,12 @@ theorem critical_growth_le
   set C := Vb ⊓ centralizer (Tn : Set G) with hCdef
   set NT := normalizer (Tn : Set G) with hNTdef
   have hCT : centralizer (Tn : Set G) ≤ NB :=
-    (centralizer_le hBTn).trans (centralizer_le_normalizer' B)
-  have hCTN : centralizer (Tn : Set G) ≤ NT := centralizer_le_normalizer' Tn
+    (centralizer_le hBTn).trans (centralizer_le_normalizer_set B)
+  have hCTN : centralizer (Tn : Set G) ≤ NT := centralizer_le_normalizer_set Tn
   have hCC : C ≤ centralizer (Tn : Set G) := inf_le_right
   have hCsub : (C.subgroupOf (centralizer (Tn : Set G))).IsSubnormal := by
     rw [hCdef, inf_subgroupOf_right]
-    exact CatalogueBPrimeJoin.subgroupOf_isSubnormal_of_le hCT hVbsub
+    exact subgroupOf_isSubnormal_of_le hCT hVbsub
   have hCTsub : ((centralizer (Tn : Set G)).subgroupOf NT).IsSubnormal :=
     (centralizer_normal_normalizer Tn).isSubnormal
   have hCN : C ≤ NT := hCC.trans hCTN
@@ -271,7 +264,7 @@ theorem critical_growth_le
   have hVTsub : ((V Tn).subgroupOf NT).IsSubnormal := isSubnormal_of_le_pLayer hVTE hEVT
   have hVTN : V Tn ≤ NT := hVTE.trans (map_subtype_le _)
   have hVTperf : ⁅V Tn, V Tn⁆ = V Tn := by
-    have h1 := commutator_eq_of_isPComponent hM'H hM'
+    have h1 := GH74.GLS.Stage2.Final.Thm6.L2011.perfect_of_pCompIn hM'H hM'
     have h2 : ⁅conjugate M' a, conjugate M' a⁆ = conjugate M' a := by
       unfold conjugate
       rw [← map_commutator, h1]

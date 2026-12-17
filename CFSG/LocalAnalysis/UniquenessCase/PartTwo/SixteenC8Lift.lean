@@ -2,6 +2,7 @@ module
 
 import CFSG.Quasithin.Background.Harris.R1.QbetaPerf
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenDefsB
+import CFSG.Mathlib.GroupTheory.Index
 
 public section
 
@@ -65,14 +66,6 @@ theorem c8_relIndex_inf_centralizer_le {Y U : Subgroup G} {v : G}
   rw [Subgroup.index_eq_card]
   exact Nat.card_le_card_of_injective ψ hψ
 
-private theorem c8_relIndex_map_dvd {G₁ G₂ : Type*} [Group G₁] [Group G₂] (φ : G₁ →* G₂)
-    (H K : Subgroup G₁) : (H.map φ).relIndex (K.map φ) ∣ H.relIndex K := by
-  have hK : K.map φ = (φ.comp K.subtype).range := by
-    rw [MonoidHom.range_comp, Subgroup.range_subtype]
-  rw [hK, ← Subgroup.index_comap]
-  exact Subgroup.index_dvd_of_le fun k hk =>
-    Subgroup.mem_comap.mpr (Subgroup.mem_map.mpr ⟨k, hk, rfl⟩)
-
 theorem c8_relIndex_barSub_le {V₀ V : Subgroup G} {hV : IsElemAbelian 2 V} (v₀ : IntMod V hV)
     {Y : Subgroup G} (hY : Y ≤ stabTil V₀ V)
     (hfix : ∀ y ∈ Y, y * v₀.val * y⁻¹ * (v₀.val)⁻¹ ∈ V₀) :
@@ -86,7 +79,7 @@ theorem c8_relIndex_barSub_le {V₀ V : Subgroup G} {hV : IsElemAbelian 2 V} (v�
     Subgroup.relIndex_subgroupOf hY
   have hA : (Y ⊓ centralizer ({v₀.val} : Set G)).relIndex Y ≤ Nat.card V₀ :=
     c8_relIndex_inf_centralizer_le hfix
-  have hdvd : (C'.map f).relIndex (Y'.map f) ∣ C'.relIndex Y' := c8_relIndex_map_dvd f C' Y'
+  have hdvd : (C'.map f).relIndex (Y'.map f) ∣ C'.relIndex Y' := relIndex_map_dvd_relIndex f C' Y'
   have hpos : C'.relIndex Y' ≠ 0 := by
     rw [hidx]
     have : Finite (↥Y ⧸ (Y ⊓ centralizer ({v₀.val} : Set G)).subgroupOf Y) :=

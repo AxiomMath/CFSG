@@ -105,7 +105,7 @@ theorem component_le_rationalRootSpan
     (Subgroup.inclusion (((hP'X.trans inf_le_left).trans hΓle) : P' ≤ D.model))
     (Subgroup.inclusion_injective _)
   have hKcomp : IsComponentOf K P' :=
-    ⟨hKP', isSubnormal_of_le_of_le' hK.2.1 hKP' hP'X, hK.2.2⟩
+    ⟨hKP', ggIsSubnormal_of_le_of_le hK.2.1 hKP' hP'X, hK.2.2⟩
   have hnorm : ∀ O, ((A O ⊓ D.Γ).subgroupOf P').Normal := by
     intro O
     rw [Subgroup.normal_subgroupOf_iff_le_normalizer (le_iSup (fun O => A O ⊓ D.Γ) O)]
@@ -123,12 +123,12 @@ theorem component_le_rationalRootSpan
     by_contra hcon
     push Not at hcon
     have hcomm' : ∀ O, ⁅K, A O ⊓ D.Γ⁆ = ⊥ := fun O =>
-      (comp_le_or_commutator_eq_bot hKcomp (hsub O)).resolve_left (hcon O)
+      (LieCore.ggLieCentOrbit_comp_le_or_commutator_eq_bot hKcomp (hsub O)).resolve_left (hcon O)
     have hP'c : P' ≤ Subgroup.centralizer (K : Set (ModGL τ L)) :=
       iSup_le fun O => Subgroup.commutator_eq_bot_iff_le_centralizer.1
         ((Subgroup.commutator_comm _ _).trans (hcomm' O))
     have hKc : K ≤ Subgroup.centralizer (K : Set (ModGL τ L)) := hKP'.trans hP'c
-    obtain ⟨x, y, hxy⟩ := exists_noncomm_of_isQuasisimple hK.2.2
+    obtain ⟨x, y, hxy⟩ := LieCore.ggLieCentOrbit_exists_noncomm_of_isQuasisimple hK.2.2
     exact hxy (Subtype.ext (Subgroup.mem_centralizer_iff.1 (hKc y.2) x x.2))
   obtain ⟨⟨_, i, rfl⟩, hKi⟩ := hex
   exact ⟨i, hKi.trans inf_le_left⟩

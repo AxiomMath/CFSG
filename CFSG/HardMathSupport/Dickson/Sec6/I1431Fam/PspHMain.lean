@@ -2,6 +2,9 @@ module
 
 public import CFSG.HardMathSupport.Dickson.Sec6.I1431Fam.PspHData
 public import CFSG.HardMathSupport.Dickson.Sec6.I1431Fam.LiftShell
+import CFSG.Mathlib.GroupTheory.IsSubnormal
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -9,17 +12,6 @@ namespace CFSG.HardMathSupport.Dickson.Sec6.I1431
 
 open CFSG CFSG.Open CFSG.LocalAnalysis.ComponentInitial CFSG.RankThree.PartTwo.KFacts
   CFSG.HardMathSupport.Dickson.Sec6.I923
-
-theorem t6psph_conj_injective_of_center {T : Type} [Group T] (hZ : Subgroup.center T = ⊥) :
-    Function.Injective (MulAut.conj : T →* MulAut T) := by
-  rw [← MonoidHom.ker_eq_bot_iff, eq_bot_iff]
-  intro s hs
-  rw [← hZ, Subgroup.mem_center_iff]
-  intro g
-  have h := congrArg (fun α : MulAut T => α g) (MonoidHom.mem_ker.1 hs)
-  simp only [MulAut.conj_apply, MulAut.one_apply] at h
-  calc g * s = s * g * s⁻¹ * s := by rw [h]
-    _ = s * g := by group
 
 theorem t6psph_center_statedProj_statedSp {r : ℕ} {K : Type} [Field K] [Finite K] (hr : 3 ≤ r) :
     Subgroup.center (StatedProj (StatedSp r K)) = ⊥ := by
@@ -33,7 +25,7 @@ theorem t6psph_center_statedProj_statedSp {r : ℕ} {K : Type} [Field K] [Finite
       · exact Or.inr (Or.inl ⟨h, by omega⟩)
   obtain ⟨-, hsimple, hnab⟩ := CFSG.LieType.Universal.Symplectic.isQuasisimple r K (by omega) hq
   have := hsimple
-  have hc := center_eq_bot_of_simple hnab
+  have hc := GorensteinWalter.Helpers.center_eq_bot_of_noncommutative hnab
   rw [← Subgroup.map_center_eq (CFSG.LieType.Universal.Symplectic.centerQuotientEquiv r K), hc,
     Subgroup.map_bot]
 
@@ -61,7 +53,7 @@ theorem s1431_false_psp {r : ℕ} {K : Type} [Field K] [Finite K] (hr : 3 ≤ r)
     exact SymplecticHigher.spScalars_le_center
   exact s1431_false_of_lift_blocks (SymplecticFlag.proj r K) SymplecticHigher.proj_surjective hker
     (t6psph_ker_cube (by omega))
-    (t6psph_conj_injective_of_center (t6psph_center_statedProj_statedSp hr)) c hA
+    (conj_inj_of_center_bot (t6psph_center_statedProj_statedSp hr)) c hA
     fun a ha3 hπa => t6psph_data_psp hO (by omega) hpK hq a ha3 hπa
 
 end CFSG.HardMathSupport.Dickson.Sec6.I1431

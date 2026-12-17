@@ -54,6 +54,6 @@ theorem certificate9309 : (∀ h < 2, isInvA 20520 abArr[h]! abInv[h]! = true)
       Nat.card J3Groups.U = 32 ∧
       ∀ g ∈ J3Groups.K, (∀ u ∈ J3Groups.U, g * u = u * g) → g ∈ J3Groups.U)
     ∧ (∀ s ∈ J3Groups.S, orderOf s = 2 → ∃ c ∈ J3Groups.P, s = c * J3Groups.pa * c⁻¹) :=
-  ⟨ab_ok, sChain_ok, centK, uFacts, coverS⟩
+  ⟨CertificateChecks.KernelSpor.J3CGlue.isInvAB, sChain_ok, centK, uFacts, CertificateChecks.KernelSpor.J3CGlue.coverS'⟩
 
 end Certificates

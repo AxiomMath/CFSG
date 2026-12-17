@@ -1,6 +1,7 @@
 module
 
 public import CFSG.CGT.PushingUpLit.BHS6.SymLocalBlock
+import CFSG.Mathlib.Topology.EMetricSpace.PairReduction
 
 public section
 
@@ -14,27 +15,10 @@ variable {Γ : Type} [Group Γ] {n : ℕ}
 
 section Join
 
-theorem mem_normalizer_sSup {𝓔 : Set (Subgroup Γ)} {b : Γ}
-    (h : ∀ F ∈ 𝓔, b ∈ Subgroup.normalizer (F : Set Γ)) :
-    b ∈ Subgroup.normalizer ((sSup 𝓔 : Subgroup Γ) : Set Γ) := by
-  have key : ∀ c : Γ, (∀ F ∈ 𝓔, ∀ x ∈ F, c * x * c⁻¹ ∈ sSup 𝓔) →
-      ∀ x ∈ sSup 𝓔, c * x * c⁻¹ ∈ sSup 𝓔 := by
-    intro c hc x hx
-    have : sSup 𝓔 ≤ (sSup 𝓔).comap (MulAut.conj c).toMonoidHom :=
-      sSup_le fun F hF y hy => hc F hF y hy
-    exact this hx
-  rw [Subgroup.mem_normalizer_iff]
-  intro x
-  refine ⟨key b (fun F hF y hy => le_sSup hF
-    ((Subgroup.mem_normalizer_iff.mp (h F hF) y).mp hy)) x, fun hx => ?_⟩
-  have h2 := key b⁻¹ (fun F hF y hy => le_sSup hF
-    ((Subgroup.mem_normalizer_iff.mp (Subgroup.inv_mem _ (h F hF)) y).mp hy)) _ hx
-  simpa [mul_assoc] using h2
-
 theorem commutator_sSup_eq {𝓔 : Set (Subgroup Γ)} {B : Subgroup Γ}
     (h : ∀ F ∈ 𝓔, ⁅F, B⁆ = F) : ⁅(sSup 𝓔 : Subgroup Γ), B⁆ = sSup 𝓔 := by
   have hn : B ≤ Subgroup.normalizer ((sSup 𝓔 : Subgroup Γ) : Set Γ) := fun b hb =>
-    mem_normalizer_sSup fun F hF => by
+    sk_mem_normalizer_sSup fun F hF => by
       have := Subgroup.normalizer_commutator_ge_right F B
       rw [h F hF] at this
       exact this hb
@@ -163,15 +147,6 @@ theorem img_eq_alt (hodd : Odd n) (hs : ∀ t ∈ T', t.IsSwap)
   intro σ hσ
   obtain ⟨e, he, heE, rfl⟩ := mem_imgG.1 hσ
   exact h.map_mem_alt heE
-
-theorem le_centralizer_omegaOneCenterOf (T : Subgroup Γ) :
-    T ≤ Subgroup.centralizer (omegaOneCenterOf T : Set Γ) := by
-  intro t ht
-  rw [Subgroup.mem_centralizer_iff]
-  intro w hw
-  have hωT : omegaOneCenterOf T ≤ Subgroup.centralizer (T : Set Γ) :=
-    (Subgroup.closure_le _).2 fun x hx => hx.1.2
-  exact ((Subgroup.mem_centralizer_iff.mp (hωT hw) t ht)).symm
 
 end SymCover
 

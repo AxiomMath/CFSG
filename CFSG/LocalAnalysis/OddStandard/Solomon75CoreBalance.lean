@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.OddStandard.Solomon75CoreInvol
 public import CFSG.LocalAnalysis.OddStandard.Solomon75CoreShape
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -39,20 +41,6 @@ end Equivariance
 
 section OddCore
 
-theorem eq_one_of_mem_pPrimeCore_of_two_pow {C : Type} [Group C] [Finite C] {x : C}
-    (hx : x ∈ pPrimeCore 2 C) (h2 : ∃ m : ℕ, orderOf x = 2 ^ m) : x = 1 := by
-  obtain ⟨m, hm⟩ := h2
-  have h1 : orderOf x ∣ Nat.card (pPrimeCore 2 C) := by
-    have := orderOf_dvd_natCard (⟨x, hx⟩ : pPrimeCore 2 C)
-    rwa [Subgroup.orderOf_mk] at this
-  have hodd := odd_card_pPrimeCore C
-  rw [hm] at h1
-  have hm0 : m = 0 := by
-    by_contra hm0
-    exact (Nat.not_even_iff_odd.2 hodd) (even_iff_two_dvd.2 ((dvd_pow_self 2 hm0).trans h1))
-  rw [hm0, pow_zero, orderOf_eq_one_iff] at hm
-  exact hm
-
 end OddCore
 
 end CoreAux
@@ -85,7 +73,7 @@ theorem balance_core {t z : G} (adm : ℕ → Prop) (hadm : ∀ a b : ℕ, a ∣
     have hmem : ((a : RC) : ↥(cen z)) ∈ N := (QuotientGroup.eq_one_iff _).1 ha
     obtain ⟨m, hm⟩ := (IsPGroup.iff_orderOf.1 hRC2) a
     have h1 : orderOf ((a : RC) : ↥(cen z)) = 2 ^ m := by rw [Subgroup.orderOf_coe]; exact hm
-    have := eq_one_of_mem_pPrimeCore_of_two_pow hmem ⟨m, h1⟩
+    have := GH74.Generic.BProg.B3.S3Sec29I1.eq_one_of_mem_pPrimeCore hmem ⟨m, h1⟩
     exact Subtype.ext this
   set X : Subgroup (CentQuot z) := RC.map π with hX
   have hXcard : Nat.card X = 2 ^ k := by
@@ -109,7 +97,7 @@ theorem balance_core {t z : G} (adm : ℕ → Prop) (hadm : ∀ a b : ℕ, a ∣
     have hrR : (r : G) ∈ R := hr
     have hdD : (d : G) ∈ D := hd
     have hr' : (r : G) ∈ normalizer (D : Set G) :=
-      mem_normalizer_inf (le_normalizer_oddCoreOf (cen t) (hRt hrR))
+      LocalAnalysis.WeakClosure81.seven_twelve_root_mem_normalizer_inf (le_normalizer_oddCoreOf (cen t) (hRt hrR))
         (Subgroup.le_normalizer (hRz hrR))
     have hconj : (r : G) * (d : G) * (r : G)⁻¹ ∈ D := (Subgroup.mem_normalizer_iff.mp hr' _).mp hdD
     refine ⟨r * d * r⁻¹, ?_, by simp [hπ]⟩
@@ -164,7 +152,7 @@ theorem balanced_of_adm {n : ℕ} (hn : 8 ≤ n) (hD : CoverSylowData n)
   set y' := g⁻¹ * y * g with hy'
   have hy'2 : orderOf y' = 2 := by
     rw [hy', ← hy]
-    simpa using orderOf_conj_eq' g⁻¹ y
+    simpa using ClassicalInvolution.Asc77.orderOf_conj_mul_inv_eq g⁻¹ y
   have hy'C : y' ∈ cen t := by
     rw [mem_centralizer_singleton_iff]
     have h1 : x * y = y * x := hxy

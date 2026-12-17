@@ -4,6 +4,10 @@ public import CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.TwinThmEWPf9Sev2
 public import CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.TwinThmEWPf23Orb4Shape
 public import CFSG.ClassicalInvolution.Asc77.AscE187B2f
 public import CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.TwinDiscPf5Hyp
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -131,7 +135,7 @@ theorem MinCexQ8.isQ8_of_mem_RSet (c : MinCexQ8 Ω K S R W H) : ∀ P ∈ RSet �
   exact TwinDisc.forall_sylow_iso_of_exists (c.stand.q8 J hJ) P hPJ
 
 theorem MinCexQ8.W_abelian (c : MinCexQ8 Ω K S R W H) : ∀ x ∈ W, ∀ y ∈ W, x * y = y * x := by
-  obtain ⟨η, -, -, -, habel, -⟩ := c.exists_eta (etaAbelian_of_gen c.stand.hyp)
+  obtain ⟨η, -, -, -, habel, -⟩ := c.exists_eta (TwinThmE.etaAbelian_of_gen c.stand.hyp)
   exact habel
 
 omit [Finite G] in
@@ -156,7 +160,7 @@ theorem MinCexQ8.goodFourD_of_commute (c : MinCexQ8 Ω K S R W H) {z g t : G}
   have := hCent
   have := hHull
   have hΩ : HypOmegaGen Ω := c.stand.hyp
-  have hA : EtaAbelian Ω := etaAbelian_of_gen hΩ
+  have hA : EtaAbelian Ω := TwinThmE.etaAbelian_of_gen hΩ
   have hM : EtaMeet Ω := etaMeet_of_gen hΩ
   obtain ⟨hRR, hRK, hRS⟩ := c.stand.hR
   obtain ⟨-, hWS, hWn⟩ := c.stand.hW
@@ -195,13 +199,13 @@ theorem MinCexQ8.goodFourD_of_commute (c : MinCexQ8 Ω K S R W H) {z g t : G}
     intro M hMz
     have := hMz.conj t
     rwa [htzt] at this
-  have hK'perp : K' ∈ KPerp Ω K := mem_kPerp_of_twin_gen hΩ hK'Ω hK hz' hz
+  have hK'perp : K' ∈ KPerp Ω K := Q3T7M.mem_kPerp_of_twin hΩ hK'Ω hK hz' hz
   have hmemR : ∀ u : G, u ∈ K → u ∈ W → u ∈ R := fun u huK huW => by
     have : u ∈ K ⊓ (S : Subgroup G) := ⟨huK, hWS huW⟩
-    rwa [inf_S_eq_of_mem_RSet hΩ hK hRR hRK hRS] at this
+    rwa [TwinThmE.inf_S_eq_of_mem_RSet hΩ hK hRR hRK hRS] at this
   have hmemR' : ∀ u : G, u ∈ K' → u ∈ W → u ∈ R' := fun u huK huW => by
     have : u ∈ K' ⊓ (S : Subgroup G) := ⟨huK, hWS huW⟩
-    rwa [inf_S_eq_of_mem_RSet hΩ hK'Ω hR' hR'K' hR'S] at this
+    rwa [TwinThmE.inf_S_eq_of_mem_RSet hΩ hK'Ω hR' hR'K' hR'S] at this
   have hRR'2 : IsPGroup 2 ↥(R ⊔ R') := S.isPGroup.to_le (sup_le hRS hR'S)
   have hswap : ∀ {K₀ R₀ : Subgroup G} {u : G}, K₀ ∈ twinSet Ω K → R₀ ∈ RSet Ω → R₀ ≤ K₀ →
       R₀ ≤ (S : Subgroup G) → conjSub t K₀ ≠ K₀ → u ∈ R₀ → u ∈ W → orderOf u = 4 →
@@ -240,7 +244,7 @@ theorem MinCexQ8.goodFourD_of_commute (c : MinCexQ8 Ω K S R W H) {z g t : G}
           · have := conj_mem_conjSub (n := t) hxM
             rwa [htM] at this
           · exact hWt x hxW
-        rcases eq_or_eq_inv_of_orderOf_four_of_cyclic hMW ⟨hxM, hxW⟩ h1
+        rcases eq_or_inv_of_orderOf_four hMW ⟨hxM, hxW⟩ h1
           hx4 (by rw [orderOf_conj_mul_inv_eq, hx4]) with h | h
         · exfalso
           apply hC M hM' hzM x hxM hx4
@@ -271,13 +275,13 @@ theorem MinCexQ8.goodFourD_of_commute (c : MinCexQ8 Ω K S R W H) {z g t : G}
     · obtain ⟨hcycK', u', hu'KW, hu'4⟩ := hfour hK'Ω hR' hR'K' hR'S
       have hKtΩ : conjSub t K' ∈ Ω := hΩ.conjInvariant t K' hK'Ω
       have hJ : conjSub t K' ∈ KPerp Ω K' :=
-        mem_kPerp_of_twin_gen hΩ hKtΩ hK'Ω (hconjt K' hz') hz'
+        Q3T7M.mem_kPerp_of_twin hΩ hKtΩ hK'Ω (hconjt K' hz') hz'
       exact hswap hK'tw hR' hR'K' hR'S hnK' (hmemR' u' hu'KW.1 hu'KW.2) hu'KW.2 hu'4
         (fun a ha haW ha1 ha2 => hcentW hK'tw hJ hR' hR'K' hR'S (RSet.conj hΩ.conjInvariant hR' t)
           (conjSub_mono hR'K') (orb4_conjSub_le_of_mem htS hR'S) a ha haW ha1 ha2)
   · obtain ⟨hcycK, u, huKW, hu4⟩ := hfour hK hRR hRK hRS
     have hKtΩ : conjSub t K ∈ Ω := hΩ.conjInvariant t K hK
-    have hJ : conjSub t K ∈ KPerp Ω K := mem_kPerp_of_twin_gen hΩ hKtΩ hK (hconjt K hz) hz
+    have hJ : conjSub t K ∈ KPerp Ω K := Q3T7M.mem_kPerp_of_twin hΩ hKtΩ hK (hconjt K hz) hz
     exact hswap hKtw hRR hRK hRS hnK (hmemR u huKW.1 huKW.2) huKW.2 hu4
       (fun a ha haW ha1 ha2 => hcentW hKtw hJ hRR hRK hRS (RSet.conj hΩ.conjInvariant hRR t)
         (conjSub_mono hRK) (orb4_conjSub_le_of_mem htS hRS) a ha haW ha1 ha2)
@@ -339,7 +343,7 @@ theorem goodFourD_of_noncommute_of (hΩ : HypOmegaGen Ω) (hQ8 : ∀ P ∈ RSet 
       R₀ ≤ M → R₀ ≤ (S : Subgroup G) → conjSub s M ∈ Ω ∧ conjSub s R₀ ∈ RSet Ω ∧
         conjSub s R₀ ≤ conjSub s M ∧ conjSub s R₀ ≤ (S : Subgroup G) :=
     fun s hs M R₀ hM hR₀ hR₀M hR₀S => ⟨hΩ.conjInvariant s M hM, RSet.conj hΩ.conjInvariant hR₀ s,
-      conjSub_mono hR₀M, conjSub_le_of_mem hs hR₀S⟩
+      conjSub_mono hR₀M, CFSG.ClassicalInvolution.Asc77.conjSub_le_of_mem hs hR₀S⟩
 
   obtain ⟨zt, hzt⟩ : ∃ zt, zt = t * z * t⁻¹ := ⟨_, rfl⟩
   have hzt1 : IsUniqueInvolution (conjSub t K) zt := hzt ▸ hz.conj t
@@ -497,21 +501,21 @@ theorem goodFourD_of_noncommute_of (hΩ : HypOmegaGen Ω) (hQ8 : ∀ P ∈ RSet 
       (∀ y' ∈ conjSub s₄ R, y' * x = x * y') → Subgroup.centralizer ({x} : Set G) ≤ H := by
     intro x hx1 hx2 hc3 hc4
     have hA2 : IsPGroup 2 (Subgroup.zpowers x) :=
-      IsPGroup.of_card (n := 1) (by rw [Nat.card_zpowers, orderOf_eq_two_of_sq hx1 hx2]; norm_num)
+      IsPGroup.of_card (n := 1) (by rw [Nat.card_zpowers, orderOf_eq_two_of_involution hx1 hx2]; norm_num)
     have hsup : conjSub s₃ R ⊔ conjSub s₄ R ≤
         Subgroup.centralizer ((Subgroup.zpowers x : Subgroup G) : Set G) := by
-      rw [centralizer_zpowers_eq_singleton]
+      rw [centralizer_zpowers']
       refine sup_le (fun y' hy' => ?_) (fun y' hy' => ?_)
       · rw [Subgroup.mem_centralizer_singleton_iff]
         exact hc3 y' hy'
       · rw [Subgroup.mem_centralizer_singleton_iff]
         exact hc4 y' hy'
     have hXne : Subgroup.centralizer ((Subgroup.zpowers x : Subgroup G) : Set G) ≠ ⊤ := by
-      rw [centralizer_zpowers_eq_singleton]
+      rw [centralizer_zpowers']
       exact hnt hx1
     have := hZ0 hK₃tw hK₄tw (Ne.symm hne34) hR₃mem hR₃K hR₃S hR₄mem hR₄K hR₄S hK₄tw' x hx1 hx2 hA2
       hsup hXne
-    rwa [centralizer_zpowers_eq_singleton] at this
+    rwa [centralizer_zpowers'] at this
   have hne3 : ∀ M : Subgroup G, M = conjSub s₃ K → M ≠ conjSub t K ∧ M ≠ conjSub t K' := by
     rintro M rfl
     exact ⟨ne_of_involution_ne hK₃z hzt1 hzzt, ne_of_involution_ne hK₃z hz't1 hzzt⟩
@@ -596,7 +600,7 @@ theorem MinCexQ8.goodFourD_of_noncommute (h : E18_6Q8) (h4 : E18_4CQ8)
   have := hCent
   have := hHull
   have hΩ : HypOmegaGen Ω := c.stand.hyp
-  have hA : EtaAbelian Ω := etaAbelian_of_gen hΩ
+  have hA : EtaAbelian Ω := TwinThmE.etaAbelian_of_gen hΩ
   have hM : EtaMeet Ω := etaMeet_of_gen hΩ
   obtain ⟨hRR, hRK, hRS⟩ := c.stand.hR
   obtain ⟨-, hWS, hWn⟩ := c.stand.hW
@@ -608,13 +612,13 @@ theorem MinCexQ8.goodFourD_of_noncommute (h : E18_6Q8) (h4 : E18_4CQ8)
     (fun hM' hR₀ hR₀M hR₀S => by
       obtain ⟨-, u, hu, hu4⟩ := c.exists_order_four_of_inf_W hA hM hM' hR₀ hR₀M hR₀S
       exact ⟨u, hu, hu4⟩)
-    (inf_S_eq_of_mem_RSet hΩ c.stand.mem hRR hRK hRS) (Sec6Gen.isQuatSub_of_mem_RSet hΩ hRR)
+    (TwinThmE.inf_S_eq_of_mem_RSet hΩ c.stand.mem hRR hRK hRS) (Sec6Gen.isQuatSub_of_mem_RSet hΩ hRR)
     (fun hx1 => c.centralizer_ne_top h hx1)
     (fun hK₃tw hK₄tw hne43 hR₃ hR₃K hR₃S hR₄ hR₄K hR₄S hK₄tw' x hx1 hx2 hA2 hsup hXne =>
       (c.rename h hK₃tw hR₃ hR₃K hR₃S hK₄tw hne43 hR₄ hR₄K hR₄S).centralizer_le_H' h4 hK₄tw'
         hne43 hR₄ hR₄K hR₄S hA2 ⟨x, hx1, hx2, rfl⟩ hsup hXne)
     c.stand.mem hRR hRK hRS hWS hWn hK'tw hne hR' hR'K' hR'S
-    (inf_S_eq_of_mem_RSet hΩ hK'tw.1 hR' hR'K' hR'S) hz ht htS hnc
+    (TwinThmE.inf_S_eq_of_mem_RSet hΩ hK'tw.1 hR' hR'K' hR'S) hz ht htS hnc
     (c.exists_two_twins h hz hzW hzH hSylz hg ht htS hnc (K' := K'))
 
 end NonCommuteMin
@@ -622,10 +626,6 @@ end NonCommuteMin
 section ChooseT
 
 variable {G : Type} [Group G] [Finite G]
-
-omit [Finite G] in
-theorem orb4_natCard_conjSub (n : G) (K : Subgroup G) : Nat.card (conjSub n K) = Nat.card K :=
-  Subgroup.card_map_of_injective (MulAut.conj n).injective
 
 theorem orb4_exists_conj_le_sylow {S : Sylow 2 G} {H : Subgroup G} (hSH : (S : Subgroup G) ≤ H)
     {P : Subgroup G} (hP : IsPGroup 2 P) (hPH : P ≤ H) :
@@ -695,7 +695,7 @@ theorem exists_good_t {S : Sylow 2 G} {H : Subgroup G} (hSH : (S : Subgroup G) �
       _ = (h * s * h⁻¹) * x := by group
   have hcard := hmax ⟨h * s * h⁻¹, hs'𝒯⟩
   have h1 : Nat.card P ≤ Nat.card P₀ := by
-    calc Nat.card P = Nat.card (conjSub h P) := (orb4_natCard_conjSub h P).symm
+    calc Nat.card P = Nat.card (conjSub h P) := (NDB.NDBG.card_conjSub h P).symm
       _ ≤ Nat.card ↥((S : Subgroup G) ⊓ Subgroup.centralizer ({h * s * h⁻¹} : Set G)) :=
         Subgroup.card_le_of_le hle
       _ ≤ Nat.card P₀ := hcard

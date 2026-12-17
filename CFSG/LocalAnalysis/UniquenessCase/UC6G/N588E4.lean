@@ -186,7 +186,7 @@ theorem isSolvable_centralizer_component {K : Subgroup m.Hbar}
     let e := QuotientGroup.quotientKerEquivRange φ
     refine _root_.Group.isSolvable_of_comm fun a b => e.injective ?_
     rw [map_mul, map_mul]
-    exact Subtype.ext (N588.MulAut.mul_comm_of_isCyclic _ _)
+    exact Subtype.ext (Quasithin.H13.L3312.NQ.mulAut_comm_of_isCyclic _ _)
   exact Group.isSolvable_of_subgroup_quotient φ.ker
 
 end Mz614

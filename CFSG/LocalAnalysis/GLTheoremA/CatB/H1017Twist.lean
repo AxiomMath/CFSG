@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.GLTheoremA.CatB.H1017SylowQ
 public import CFSG.LocalAnalysis.GLTheoremB.MovingAround.Proofs.Lemma1114
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -24,26 +25,6 @@ theorem pElemsClosed_conj {p : ℕ} {H : Subgroup K} (g : K) (h : PElemsClosed p
   rw [← map_pow, map_eq_one_iff _ (MulAut.conj g).injective] at hm hm'
   obtain ⟨k, hk⟩ := h a ha b hb ⟨m, hm⟩ ⟨m', hm'⟩
   exact ⟨k, by rw [← map_mul, ← map_pow, hk, map_one]⟩
-
-theorem centralizer_map_conj (g : K) (D : Subgroup K) :
-    Subgroup.centralizer ((D.map (MulAut.conj g).toMonoidHom : Subgroup K) : Set K) =
-      (Subgroup.centralizer (D : Set K)).map (MulAut.conj g).toMonoidHom := by
-  ext c
-  simp only [Subgroup.mem_map, Subgroup.mem_centralizer_iff, Subgroup.coe_map, Set.mem_image,
-    SetLike.mem_coe, MulEquiv.coe_toMonoidHom, MulAut.conj_apply, forall_exists_index, and_imp,
-    forall_apply_eq_imp_iff₂]
-  constructor
-  · intro hc
-    refine ⟨g⁻¹ * c * g, fun d hd => ?_, by group⟩
-    have h := hc d hd
-    calc d * (g⁻¹ * c * g) = g⁻¹ * ((g * d * g⁻¹) * c) * g := by group
-      _ = g⁻¹ * (c * (g * d * g⁻¹)) * g := by rw [h]
-      _ = g⁻¹ * c * g * d := by group
-  · rintro ⟨c', hc', rfl⟩ d hd
-    have h := hc' d hd
-    calc g * d * g⁻¹ * (g * c' * g⁻¹) = g * (d * c') * g⁻¹ := by group
-      _ = g * (c' * d) * g⁻¹ := by rw [h]
-      _ = g * c' * g⁻¹ * (g * d * g⁻¹) := by group
 
 theorem eq_one_of_pow_two_pow_p {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) {c : K} {m k : ℕ}
     (h1 : c ^ p ^ m = 1) (h2 : c ^ 2 ^ k = 1) : c = 1 := by
@@ -104,7 +85,7 @@ theorem noTwist_of_closed {r : ℕ} (hr : 1 ≤ r)
     have haD : a ∈ Subgroup.centralizer (D : Set K) := by
       rw [Subgroup.mem_centralizer_iff]
       intro d hd
-      exact comm_of_isElemAbelian' hE (hDE hd) ha
+      exact IsElemAbelian.comm hE (hDE hd) ha
     have hxD' : x * a⁻¹ * x⁻¹ ∈ Subgroup.centralizer (D : Set K) :=
       Subgroup.mul_mem _ (Subgroup.mul_mem _ hxD (Subgroup.inv_mem _ haD)) (Subgroup.inv_mem _ hxD)
     have ha3 : a ^ 3 ^ 1 = 1 := by simpa using hE.2 a ha
@@ -199,7 +180,7 @@ theorem noTwist_of_invClosed {r : ℕ} (hr : 1 ≤ r)
     have haD : a ∈ Subgroup.centralizer (D : Set K) := by
       rw [Subgroup.mem_centralizer_iff]
       intro d hd
-      exact comm_of_isElemAbelian' hE (hDE hd) ha
+      exact IsElemAbelian.comm hE (hDE hd) ha
     have hxD' : x * a⁻¹ * x⁻¹ ∈ Subgroup.centralizer (D : Set K) :=
       Subgroup.mul_mem _ (Subgroup.mul_mem _ hxD (Subgroup.inv_mem _ haD)) (Subgroup.inv_mem _ hxD)
     have ha3 : a ^ 3 ^ 1 = 1 := by simpa using hE.2 a ha
@@ -244,11 +225,11 @@ theorem closed_of_sylow {r : ℕ} (P : Sylow 3 K)
   have hE' : E.map φ ≤ P := by
     rintro _ ⟨x, hx, rfl⟩
     exact hmapQ x (hEQ hx)
-  have hc := h (E.map φ) (D.map φ) hE' (isElemAbelian_map' φ hE)
+  have hc := h (E.map φ) (D.map φ) hE' (HardMathSupport.Solomon.Coordinator.i196_isElemAbelian_map φ hE)
     (by rw [Subgroup.card_map_of_injective (MulAut.conj g).injective, hEcard])
     (Subgroup.map_mono hDE)
     (by rw [Subgroup.card_map_of_injective (MulAut.conj g).injective, hDcard])
-  rw [centralizer_map_conj] at hc
+  rw [s39a1_conj_r_centralizer_map] at hc
   have := pElemsClosed_conj g⁻¹ hc
   rwa [Subgroup.map_map, show (MulAut.conj g⁻¹).toMonoidHom.comp (MulAut.conj g).toMonoidHom =
     MonoidHom.id K from by ext; simp [MulAut.conj_apply]; group, Subgroup.map_id] at this
@@ -267,7 +248,7 @@ theorem noTwistRank_of_model {s : TauCeti.SporadicName} {r : ℕ} {X : Type} [Gr
   let φ : K' ≃* X := φ0.trans b.symm
   have hmem : ∀ (H : Subgroup K') (x : K'), x ∈ H → φ x ∈ H.map φ.toMonoidHom :=
     fun H x hx => ⟨x, hx, rfl⟩
-  have key := h (E.map φ.toMonoidHom) (isElemAbelian_map' _ hE)
+  have key := h (E.map φ.toMonoidHom) (HardMathSupport.Solomon.Coordinator.i196_isElemAbelian_map _ hE)
     (by rwa [Subgroup.card_map_of_injective φ.injective]) (T.map φ.toMonoidHom)
     (hT.map φ.toMonoidHom) (by
       rintro _ ⟨x, hx, rfl⟩
@@ -425,7 +406,7 @@ theorem pElemsClosed_of_map_conj {p : ℕ} (g : G) {D : Subgroup G}
     (h : PElemsClosed p
       (Subgroup.centralizer ((D.map (MulAut.conj g).toMonoidHom : Subgroup G) : Set G))) :
     PElemsClosed p (Subgroup.centralizer (D : Set G)) := by
-  rw [centralizer_map_conj] at h
+  rw [s39a1_conj_r_centralizer_map] at h
   have := pElemsClosed_conj g⁻¹ h
   rwa [Subgroup.map_map, show (MulAut.conj g⁻¹).toMonoidHom.comp (MulAut.conj g).toMonoidHom =
     MonoidHom.id G from by

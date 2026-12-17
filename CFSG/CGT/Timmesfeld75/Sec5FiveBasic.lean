@@ -6,6 +6,7 @@ public import CFSG.CGT.Timmesfeld75.Sec3Eleven
 public import CFSG.CGT.Timmesfeld75.Sec4OneCommon
 public import CFSG.CGT.Timmesfeld75.SolvableCentral
 public import CFSG.CGT.Timmesfeld75.StrongClosureCentral
+import CFSG.GroupTheory.ElementaryAbelianTransport
 
 public section
 
@@ -38,9 +39,9 @@ theorem MaxPair.conj_normalizer (hP : MaxPair T T₁) {g : G}
   ne := hP.conjSubgroup_ne hg
   nontriv := by
     rw [normIn_conjSubgroup_of_mem_normalizer hg]
-    exact fun h => hP.nontriv (conjSubgroup_eq_bot_iff.1 h)
+    exact fun h => hP.nontriv (LargeExtraspecial.S8.conjSubgroup_eq_bot_iff.1 h)
   maximal := fun k hk => by
-    rw [normIn_conjSubgroup_of_mem_normalizer hg, card_conjSubgroup]
+    rw [normIn_conjSubgroup_of_mem_normalizer hg, RankThree.GF2n.Stroth80.natCard_conjSubgroup]
     exact hP.maximal k hk
 
 theorem StepHyp.conj_normalizer (hy : StepHyp T T₁) {g : G}
@@ -106,7 +107,7 @@ theorem IsUIdx.mul_normalizer (hu : IsUIdx T T₁ h) {n : G}
     exact h''
   · have h2 := normIn_conj n (conjSubgroup h T) T
     rw [hnT] at h2
-    rw [e, h2, card_conjSubgroup]
+    rw [e, h2, RankThree.GF2n.Stroth80.natCard_conjSubgroup]
     exact hu.2
 
 end UIdx
@@ -187,7 +188,7 @@ theorem sec48_of_noA (h1 : Sec4NoA) : Sec48 := by
     exact isElemAbelian_conjSubgroup hP.wc.1 x₀
   have hL₁le : normIn T₁ T ≤ Subgroup.normalizer (T : Set G) := inf_le_right
   have hVab : IsElemAbelian 2 (barSub T (normIn T₁ T)) :=
-    isElemAbelian_barSub (isElemAbelian_subgroup_of_le hT₁ab (normIn_le _ _))
+    isElemAbelian_barSub (IsElemAbelian.mono hT₁ab (normIn_le _ _))
   refine ⟨hVab, fun tb htb htb1 => ⟨fun z hz => ?_, fun γ hγ => ?_⟩⟩
   · refine Subgroup.mem_centralizer_iff.2 fun w hw => ?_
     rw [Set.mem_singleton_iff] at hw

@@ -3,6 +3,9 @@ module
 public import CFSG.LocalAnalysis.QuasithinUnique.Ch1.L239PairsLieBlock
 public import CFSG.LocalAnalysis.QuasithinUnique.Ch1.L239PairsCases
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.X6Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -142,7 +145,7 @@ theorem HasParabolicPair.map {X X' : Type*} [Group X] [Group X'] [Finite X] [Fin
     intro Q hQ hQ'
     apply hQ
     have := congrArg (Subgroup.map e.symm.toMonoidHom) hQ'
-    rwa [map_symm_map, Subgroup.map_top_of_surjective _ e.symm.surjective] at this
+    rwa [map_symm_map_mulEquiv, Subgroup.map_top_of_surjective _ e.symm.surjective] at this
   refine ⟨Q₁.map e.toMonoidHom, Q₂.map e.toMonoidHom, hne _ h1, hne _ h2, ?_, ?_,
     ⟨R₁.map e.toMonoidHom, hF₁.map e.toMonoidHom e.injective⟩,
     ⟨R₂.map e.toMonoidHom, hF₂.map e.toMonoidHom e.injective⟩⟩

@@ -2,6 +2,12 @@ module
 
 public import CFSG.LocalAnalysis.QuasithinUnique.Unconstrained.L2_5_19IdOrders
 public import CFSG.LocalAnalysis.QuasithinUnique.Unconstrained.L2_5_19IdGen
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Mathlib.GroupTheory.IsSubnormal
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Adapters.StatedClassicalSmallOrders
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Shared.Adapters.StatedClassicalOrders
 
 public section
 
@@ -14,7 +20,7 @@ theorem card_of_psl_three_four_or_j2 {Q : Type} [Group Q]
     (h : StatedClassicalModel Q .PSL 3 2 2 ∨ Nonempty (Q ≃* NativeSporadic.Carrier .J2)) :
     Nat.card Q = 20160 ∨ Nat.card Q = 604800 := by
   rcases h with h | he
-  · exact Or.inl (card_of_psl_three_four h)
+  · exact Or.inl (StatedAPI.card_of_statedClassicalModel_psl_three_four h)
   · obtain ⟨e⟩ := he
     refine Or.inr ?_
     rw [Nat.card_congr e.toEquiv]
@@ -52,7 +58,7 @@ theorem card_mul_dvd_of_commuting {X A B : Subgroup G} (hAX : A ≤ X) (hBX : B 
     (hc : ⁅A, B⁆ = ⊥) (hA : Subgroup.center ↥A = ⊥) (hB : Subgroup.center ↥B = ⊥) :
     Nat.card ↥A * Nat.card ↥B ∣ Nat.card (↥X ⧸ Subgroup.center ↥X) := by
   have hcomm : ∀ (a : ↥A) (b : ↥B), (a : G) * b = b * a := fun a b =>
-    BenderBranch.commute_of_commutator_eq_bot hc a.2 b.2
+    commute_of_commutator_eq_bot hc a.2 b.2
   let ψ : ↥A × ↥B →* ↥X := MonoidHom.mk'
     (fun p => ⟨(p.1 : G) * (p.2 : G), X.mul_mem (hAX p.1.2) (hBX p.2.2)⟩) (by
       intro p q
@@ -111,8 +117,8 @@ theorem tabNonEmbed_no_pair
   intro G _ _ X A B _ _ hM hAX hBX hc _ hA hB
   have hMcard := card_of_psl_three_four_or_j2 hM
   have hdvd := card_mul_dvd_of_commuting hAX hBX hc
-    (center_eq_bot_of_simple_nonabelian (l2pFacts _ hA).simple (l2pFacts _ hA).nonabelian)
-    (center_eq_bot_of_simple_nonabelian (l2pFacts _ hB).simple (l2pFacts _ hB).nonabelian)
+    (sd_center_eq_bot_of_simple (l2pFacts _ hA).simple (l2pFacts _ hA).nonabelian)
+    (sd_center_eq_bot_of_simple (l2pFacts _ hB).simple (l2pFacts _ hB).nonabelian)
   obtain ⟨pA, hpA, hpA7, hpAd⟩ := exists_prime_dvd_card_of_isL2pType hA
   obtain ⟨pB, hpB, hpB7, hpBd⟩ := exists_prime_dvd_card_of_isL2pType hB
   have hAM : Nat.card ↥A ∣ Nat.card (↥X ⧸ Subgroup.center ↥X) := (Dvd.intro _ rfl).trans hdvd
@@ -152,37 +158,12 @@ theorem card_center_quot_dvd {X Y : Subgroup G} (hYX : Y ≤ X) :
   rw [Subgroup.index_ker] at h
   exact h
 
-theorem mem_zpowers_involution {i g : G} (hi2 : i * i = 1) (hg : g ∈ Subgroup.zpowers i) :
-    g = 1 ∨ g = i := by
-  obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.mp hg
-  have hsq : i ^ (2 : ℤ) = 1 := by rw [zpow_two, hi2]
-  obtain ⟨n, hn | hn⟩ := Int.even_or_odd' k
-  · left
-    rw [hn, zpow_mul, hsq, one_zpow]
-  · right
-    rw [hn, zpow_add_one, zpow_mul, hsq, one_zpow, one_mul]
-
-theorem conj_mem_center {X : Subgroup G} {i z : G} (hi : i ∈ Subgroup.normalizer (X : Set G))
-    (hz : z ∈ X ⊓ Subgroup.centralizer (X : Set G)) :
-    i * z * i⁻¹ ∈ X ⊓ Subgroup.centralizer (X : Set G) := by
-  refine ⟨(Subgroup.mem_normalizer_iff.mp hi z).mp hz.1, Subgroup.mem_centralizer_iff.mpr ?_⟩
-  intro g hg
-  have hg' : i⁻¹ * g * i ∈ X := by
-    refine (Subgroup.mem_normalizer_iff.mp hi (i⁻¹ * g * i)).mpr ?_
-    have : i * (i⁻¹ * g * i) * i⁻¹ = g := by group
-    rw [this]
-    exact hg
-  have hc : (i⁻¹ * g * i) * z = z * (i⁻¹ * g * i) := Subgroup.mem_centralizer_iff.mp hz.2 _ hg'
-  calc g * (i * z * i⁻¹) = i * ((i⁻¹ * g * i) * z) * i⁻¹ := by group
-    _ = i * (z * (i⁻¹ * g * i)) * i⁻¹ := by rw [hc]
-    _ = (i * z * i⁻¹) * g := by group
-
 theorem commutator_mem_center {X : Subgroup G} {i y z : G} (hi : i ∈ Subgroup.normalizer (X : Set G))
     (hyX : y ∈ X) (hyi : y * i = i * y) (hz : z ∈ X ⊓ Subgroup.centralizer (X : Set G)) :
     ⁅y * z, i⁆ ∈ X ⊓ Subgroup.centralizer (X : Set G) := by
   have hc : y⁻¹ * i⁻¹ = i⁻¹ * y⁻¹ :=
     (Commute.inv_inv (show Commute y i from hyi)).eq
-  have hw := conj_mem_center hi ((X ⊓ Subgroup.centralizer (X : Set G)).inv_mem hz)
+  have hw := conj_mem_center_of_normalizer hi ((X ⊓ Subgroup.centralizer (X : Set G)).inv_mem hz)
   have hzw : z * (i * z⁻¹ * i⁻¹) ∈ X ⊓ Subgroup.centralizer (X : Set G) :=
     (X ⊓ Subgroup.centralizer (X : Set G)).mul_mem hz hw
   have key : ⁅y * z, i⁆ = y * (z * (i * z⁻¹ * i⁻¹)) * y⁻¹ := by
@@ -223,7 +204,7 @@ theorem false_of_surjective_toCentralQuot {X Y : Subgroup G} {i : G}
   have hle : ⁅X, Subgroup.zpowers i⁆ ≤ X ⊓ Subgroup.centralizer (X : Set G) := by
     rw [Subgroup.commutator_le]
     intro x hx g hg
-    rcases mem_zpowers_involution hi2 hg with rfl | rfl
+    rcases eq_one_or_eq_of_mem_zpowers_of_mul_self hi2 hg with rfl | rfl
     · rw [commutatorElement_one_right]
       exact Subgroup.one_mem _
     · exact hdec x hx
@@ -278,7 +259,7 @@ theorem tabNonEmbed_no_comp_of_residual (hR : J2NoL34Component) :
   have hcY := card_of_psl_three_four_or_j2 hYcase
   rcases hM with hM4 | hMJ
   ·
-    have hb : Nat.card (↥X ⧸ Subgroup.center ↥X) = 20160 := card_of_psl_three_four hM4
+    have hb : Nat.card (↥X ⧸ Subgroup.center ↥X) = 20160 := StatedAPI.card_of_statedClassicalModel_psl_three_four hM4
     rcases hcY with h | h
     · exact hcentral (h.trans hb.symm)
     · rw [h, hb] at hdvd

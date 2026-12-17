@@ -28,10 +28,6 @@ theorem e9Check_sound {L : List (Equiv.Perm (Fin 26))} {t a b : Equiv.Perm (Fin 
     · exact absurd hct h
     · simpa using h x hx
 
-theorem l33_e9_ok :
-    e9Check (elemsT L33.QP) L33.t0 ea eb = true :=
-  Certificates.certificate4211
-
 theorem l33_e9
     {X : Type} [Group X] (e : X ≃* L33.QP.originalSubgroup)
     {s : X} (hs : orderOf s = 2) :
@@ -40,7 +36,7 @@ theorem l33_e9
       ∀ F ≤ E, Nat.card F = 3 → ∀ T' : Subgroup X, (∀ c ∈ T', c * s = s * c) →
         T' ≤ Subgroup.normalizer (F : Set X) → Nat.card T' ≤ 12 := by
   have hQ := L33.QP_ok
-  obtain ⟨-, -, -, hnd, hnine, hcent, hstab⟩ := e9Check_sound l33_e9_ok
+  obtain ⟨-, -, -, hnd, hnine, hcent, hstab⟩ := e9Check_sound Certificates.certificate4211
   have hs2 : s ^ 2 = 1 := by
     have := pow_orderOf_eq_one s
     rwa [hs] at this

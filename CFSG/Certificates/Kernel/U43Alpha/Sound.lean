@@ -3,6 +3,7 @@ module
 public import Certificates.Data.Kernel.U43Alpha.Defs
 public import CFSG.Certificates.Kernel.Spor.RawOrbEval
 public import Mathlib.Algebra.BigOperators.Group.Finset.Basic
+import CFSG.Mathlib.Data.Bool.Basic
 
 public section
 
@@ -153,13 +154,6 @@ theorem sumMask_testBit (SZ : ℕ) : ∀ (nb : ℕ) (I : Finset ℕ), I ⊆ Fins
       rw [Finset.mem_range] at hx' ⊢
       have : x ≠ nb := fun e => hm (e ▸ hx)
       omega
-
-theorem fld_one_eq_zero {M t : ℕ} (h : Nat.land (Nat.shiftRight M t) 1 = 0) :
-    M.testBit t = false := by
-  have h' : M >>> t &&& 1 = 0 := h
-  rw [Nat.and_one_is_mod, Nat.shiftRight_eq_div_pow] at h'
-  rw [Nat.testBit_eq_decide_div_mod_eq]
-  simp [h']
 
 theorem noFixSum_sound {SZ nb : ℕ} (h : noFixSum SZ nb = true) (I : Finset ℕ)
     (hI : I ⊆ Finset.range nb) : (∑ i ∈ I, szOf SZ i) ≠ 20 ∧ (∑ i ∈ I, szOf SZ i) ≠ 40 ∧

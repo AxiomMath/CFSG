@@ -30,7 +30,7 @@ theorem coe_inv_suOf (q : ℕ) (M : Matrix (Fin 4) (Fin 4) K) (hM : IsUnitaryU q
 theorem exists_norm_neg_one [Finite K] (hp : p.Prime) (hK : Nat.card K = (p ^ f) ^ 2) :
     ∃ ξ : K, ξ ^ (p ^ f) * ξ = -1 := by
   have : Fact p.Prime := ⟨hp⟩
-  have : CharP K p := GenLocDiagU.charP_of_card hp hK
+  have : CharP K p := AGLEmbedding.UnitaryModel.charP_of_card hp hK
   have hfix : unitaryInvolution K p f (-1) = -1 := by
     rw [map_neg, map_one]
   obtain ⟨l, hl⟩ := CFSG.ClassicalGroups.Unitary.exists_norm_eq_of_fixed hK hfix (neg_ne_zero.2 one_ne_zero)

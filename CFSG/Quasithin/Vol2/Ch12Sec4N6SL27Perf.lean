@@ -40,7 +40,7 @@ theorem isPerfect_L : Group.IsPerfect ↥L := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   obtain ⟨e⟩ := c.q3
   have hSL : Group.IsPerfect (Matrix.SpecialLinearGroup (Fin 3) (ZMod 2)) :=
-    CFSG.LinearGroups.special_linear_dimension_at_least_three_perfect le_rfl
+    ClassicalModels.specialLinear_isPerfect_of_three_le le_rfl
   have hQ : Group.IsPerfect (↥L ⧸ CFSG.pCore 2 ↥L) :=
     Group.IsPerfect.ofSurjective (f := e.symm.toMonoidHom) e.symm.surjective
   set π := QuotientGroup.mk' (CFSG.pCore 2 ↥L) with hπ

@@ -10,6 +10,8 @@ import CFSG.FeitThompson.Representations.EqualDegreeZeroLatticeBasis
 import CFSG.FeitThompson.Representations.DisjointAntirealBlocksOrthogonal
 public import CFSG.FeitThompson.Representations.UnitInnerProductSignedPair
 import CFSG.FeitThompson.Representations.IrreducibleCharacterOrthogonality
+import CFSG.Shared.FeitThompson.Representations.CharacterMultiplicitiesIrreducibility
+import CFSG.Shared.FeitThompson.Representations.ClassFunctionInnerProductNorms_2
 
 public section
 
@@ -117,7 +119,7 @@ variable {G : Type*} [Group G] [Finite G]
 
 theorem mem_span_Irr_of_mem_virtualCharSpan {f : G → ℂ} (hf : f ∈ virtualCharSpan G) :
     f ∈ Submodule.span ℤ (Irr G) :=
-  virtualCharSpan_le (fun V _ => FDRep.character_mem_span_Irr V) hf
+  virtualCharSpan_le (fun V _ => InducedCharacterConstruction.fdRepCharacter_mem_span_Irr V) hf
 
 end VirtualChars
 
@@ -145,10 +147,6 @@ theorem cfInner_tau_tau (hc : IsSubcoherent S tau R) {f h : L → ℂ}
     (hh : h ∈ intSpanZeroAtOne (S : Set (L → ℂ))) : cfInner (tau f) (tau h) = cfInner f h := by
   rw [← charInner_eq_cfInner, ← charInner_eq_cfInner]
   exact hc.charInner_tau_tau f hf h hh
-
-theorem cfInner_eq_zero_of_ne (hc : IsSubcoherent S tau R) {χ ψ : L → ℂ} (hχ : χ ∈ S)
-    (hψ : ψ ∈ S) (hne : χ ≠ ψ) : cfInner χ ψ = 0 := by
-  rw [← charInner_eq_cfInner]; exact hc.charInner_eq_zero χ hχ ψ hψ hne
 
 theorem tau_sum_smul_sub (hc : IsSubcoherent S tau R) {ι : Type*} [Fintype ι] {χ : ι → L → ℂ}
     {a : ι → ℤ} (hmem : ∀ i, χ i - (a i : ℂ) • η ∈ intSpanZeroAtOne (S : Set (L → ℂ))) :
@@ -215,13 +213,13 @@ theorem exists_int_norm_and_coeff (i : ι) :
     sub_smul_mem_intSpanZeroAtOne (hXS (hχX i)) hηS hηdeg (hdeg i)
   set D : G → ℂ := tau (χ i - (a i : ℂ) • η) with hD
   have hηχ : cfInner η (χ i) = 0 :=
-    cfInner_eq_zero_of_ne hc hηS (hXS (hχX i)) fun h => (Finset.disjoint_left.1 hXY (h ▸ hχX i)) hη
+    IsSubcoherent.cfInner_eq_zero_of_ne hc hηS (hXS (hχX i)) fun h => (Finset.disjoint_left.1 hXY (h ▸ hχX i)) hη
   have hχη : cfInner (χ i) η = 0 := by rw [← conj_cfInner, hηχ, map_zero]
   have hηstar : cfInner η (star (χ i)) = 0 :=
-    cfInner_eq_zero_of_ne hc hηS (hc.star_mem _ (hXS (hχX i)))
+    IsSubcoherent.cfInner_eq_zero_of_ne hc hηS (hc.star_mem _ (hXS (hχX i)))
       fun h => (Finset.disjoint_left.1 hXY (h ▸ hXstar _ (hχX i))) hη
   have hχstar : cfInner (χ i) (star (χ i)) = 0 :=
-    cfInner_eq_zero_of_ne hc (hXS (hχX i)) (hc.star_mem _ (hXS (hχX i)))
+    IsSubcoherent.cfInner_eq_zero_of_ne hc (hXS (hχX i)) (hc.star_mem _ (hXS (hχX i)))
       (Ne.symm (hc.star_ne _ (hXS (hχX i))))
   have hRmem : ↑(R (χ i)) ⊆ (Submodule.span ℤ (Irr G) : Set (G → ℂ)) := fun r hr =>
     mem_span_Irr_of_mem_virtualCharSpan (hc.R_subset _ (hXS (hχX i)) r hr)

@@ -2,9 +2,10 @@ module
 
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Induction.Rows.Co1CentSound
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Induction.Rows.AutBoundConj
-public import Certificates.Certificate27209
-public import Certificates.Certificate27203
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Induction.Rows.G24AutRep
+import Certificates.Kernel.G24Cls.C27203
+import Certificates.Kernel.G24Cls.C27209
+public import CFSG.LocalAnalysis.EvenSporadicStandard.Induction.Rows.G24ClassData
 
 public noncomputable section
 
@@ -31,7 +32,7 @@ theorem triHom_sElt (j : ℕ) :
 theorem norm_sound :
     ∃ T : Subgroup PP, T ≤ twoBD ∧ Nat.card T = 4096 ∧
       ∀ j < 6, triHom (sElt j) ∈ normalizer (T : Set PP) := by
-  have h := Certificates.certificate27203
+  have h := CertificateChecks.KernelG24.Cls27203.classes_ok
   have hX : permOfArr 1365 xa = xBar := strong0_eq
   have hY : permOfArr 1365 ya = yBar := strong1_eq
   rw [hX, hY] at h
@@ -39,7 +40,7 @@ theorem norm_sound :
   refine ⟨_, hTD, hTc, fun j hj => mem_normalizer_of_map_le _ _ ?_⟩
   rw [MonoidHom.map_closure, Subgroup.closure_le]
   rintro _ ⟨_, ⟨i, hi, rfl⟩, rfl⟩
-  have hc := Certificates.certificate27209 j hj i hi
+  have hc := CertificateChecks.KernelG24.Norm27209.norm_ok j hj i hi
   rw [← triHom_sElt] at hc
   exact hc
 

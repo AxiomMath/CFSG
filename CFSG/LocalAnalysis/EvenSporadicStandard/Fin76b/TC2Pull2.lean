@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Fin76b.TC2Pull
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Fin76b.TC2Weak
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
 
 public section
 
@@ -56,7 +58,7 @@ theorem equiv_image {P : Subgroup G} (hP : P ≤ T) (hz : z ∉ P) :
     intro x hx hx1
     have hxz : (x : G) ∈ zpowers z := (h.ker x).1 hx1
     have hxP : (x : G) ∈ P := mem_subgroupOf.1 hx
-    rcases mem_zpowers_sq_eq_one h.cfg.z_sq hxz with h1 | h1
+    rcases RankThree.GF2n.Smith81.LinCount.mem_zpowers_cases h.cfg.z_sq hxz with h1 | h1
     · exact Subtype.ext h1
     · exfalso
       rw [h1] at hxP
@@ -109,12 +111,12 @@ theorem C {s : G} (hs : s ∈ T) (hc : ∀ e ∈ pullE L EY, s * e = e * s) :
   have htH : t ∈ centralizer ({z} : Set G) := h.L_le_H h.cfg.t_mem_A
   rcases h.facts.cent _ (h.th_mem_S hs) hcent with h1 | h1
   · have h2 := (h.th_eq_one_iff hsH).1 h1
-    rcases mem_zpowers_sq_eq_one h.cfg.z_sq h2 with h3 | h3
+    rcases RankThree.GF2n.Smith81.LinCount.mem_zpowers_cases h.cfg.z_sq h2 with h3 | h3
     · exact Or.inl h3
     · exact Or.inr (Or.inl h3)
   · have h1' : h.th s hsH = h.th t htH := by rw [h1]; exact htL.symm
     have h2 := (h.th_eq_iff hsH htH).1 h1'
-    rcases mem_zpowers_sq_eq_one h.cfg.z_sq h2 with h3 | h3
+    rcases RankThree.GF2n.Smith81.LinCount.mem_zpowers_cases h.cfg.z_sq h2 with h3 | h3
     · refine Or.inr (Or.inr (Or.inl ?_))
       exact (inv_mul_eq_one.1 h3)
     · refine Or.inr (Or.inr (Or.inr ?_))

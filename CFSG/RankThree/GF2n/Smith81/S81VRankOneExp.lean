@@ -79,7 +79,7 @@ theorem E_apply_mem_S {f : ℕ} {v₀ : V} {E : Finset (Fin f) → (V →ₗ[K] 
       obtain ⟨t, rfl⟩ := hx
       refine Submodule.subset_span ⟨t, ?_⟩
       show D.X t (D.s v₀) = (D.X t : V →ₗ[K] V) (D.s v₀)
-      rw [LinearEquiv.coe_coe]
+      rw [LinearEquiv.coe_toLinearMap]
     | zero => rw [LinearMap.zero_apply]; exact Submodule.zero_mem _
     | add x y _ _ hx hy => rw [LinearMap.add_apply]; exact Submodule.add_mem _ hx hy
     | smul a x _ hx => rw [LinearMap.smul_apply]; exact Submodule.smul_mem _ a hx
@@ -108,11 +108,11 @@ theorem torus_conj_E {f : ℕ} (hf : Fintype.card K = 2 ^ f) {E : Finset (Fin f)
     apply LinearMap.ext
     intro w
     have hXt : D.X t w = ∑ B' : Finset (Fin f), t ^ bitSum B' • E B' w := by
-      simpa only [LinearEquiv.coe_coe, LinearMap.sum_apply, LinearMap.smul_apply] using
+      simpa only [LinearEquiv.coe_toLinearMap, LinearMap.sum_apply, LinearMap.smul_apply] using
         LinearMap.congr_fun (hE t) w
     have hXct : D.X ((c : K) ^ 2 * t) (D.a (D.d c) w) =
         ∑ B' : Finset (Fin f), ((c : K) ^ 2 * t) ^ bitSum B' • E B' (D.a (D.d c) w) := by
-      simpa only [LinearEquiv.coe_coe, LinearMap.sum_apply, LinearMap.smul_apply] using
+      simpa only [LinearEquiv.coe_toLinearMap, LinearMap.sum_apply, LinearMap.smul_apply] using
         LinearMap.congr_fun (hE ((c : K) ^ 2 * t)) (D.a (D.d c) w)
     have e1 : ∑ B' : Finset (Fin f), t ^ bitSum B' • D.a (D.d c) (E B' w) =
         D.a (D.d c) (D.X t w) := by
@@ -128,7 +128,7 @@ theorem torus_conj_E {f : ℕ} (hf : Fintype.card K = 2 ^ f) {E : Finset (Fin f)
             ((c : K) ^ 2 * t) ^ bitSum B' • E B' (D.a (D.d c) w) := by
       intro B'
       simp only [LinearMap.smul_apply, LinearMap.sub_apply, mul_apply_eq_comp,
-        LinearEquiv.coe_coe, smul_sub, smul_smul, hpow]
+        LinearEquiv.coe_toLinearMap, smul_sub, smul_smul, hpow]
     simp only [LinearMap.sum_apply, key, LinearMap.zero_apply]
     rw [Finset.sum_sub_distrib, e1, e2, sub_self]
   have hF := rootExpansion_unique hf
@@ -136,7 +136,7 @@ theorem torus_conj_E {f : ℕ} (hf : Fintype.card K = 2 ^ f) {E : Finset (Fin f)
       ((c : K) ^ (2 * bitSum B')) • (E B' * (D.a (D.d c) : V →ₗ[K] V))) hsum B
   have h4 := LinearMap.congr_fun hF v
   simp only [LinearMap.sub_apply, LinearMap.smul_apply, mul_apply_eq_comp,
-    LinearEquiv.coe_coe, LinearMap.zero_apply] at h4
+    LinearEquiv.coe_toLinearMap, LinearMap.zero_apply] at h4
   exact sub_eq_zero.1 h4
 
 omit [CharP K 2] in

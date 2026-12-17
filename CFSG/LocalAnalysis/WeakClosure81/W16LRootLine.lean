@@ -33,7 +33,7 @@ theorem IsPSUGp.ncard_psuRootLine (hP : IsPSUGp P 3 n) {Q Q' : Sylow 2 P} (hne :
     hP.isL2Pair_sylowCenter_sup hne
   have hn2 : 2 ≤ n := two_le_of_isPSUGp hP
   have hq4 : 4 ≤ q := by
-    have h : 2 ^ 2 ≤ 2 ^ n := pow_le_pow_right' (by norm_num) hn2
+    have h : 2 ^ 2 ≤ 2 ^ n := pow_le_pow_right (by norm_num) hn2
     simpa [q] using h
   have hqfac : q ^ 2 - 1 = (q - 1) * (q + 1) := by
     rw [pow_two, mul_self_tsub_one, Nat.mul_comm]

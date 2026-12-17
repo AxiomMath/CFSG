@@ -2,6 +2,7 @@ module
 
 public import CFSG.LieType.Steinberg.CentralExt.SL2CentrallyClosed
 public import CFSG.RankThree.PerfectCover.HopfFormula
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
 
 public section
 
@@ -64,7 +65,7 @@ theorem psl_two_hopfMultiplier
   have hq : Function.Surjective q := QuotientGroup.mk'_surjective _
   have hker : q.ker = Subgroup.center (SpecialLinearGroup (Fin 2) k) := QuotientGroup.ker_mk' _
   have : Group.IsPerfect (SpecialLinearGroup (Fin 2) k) :=
-    LinearGroups.special_linear_dimension_two_perfect (exists_four_of_five_le hk')
+    LinearGroups.special_linear_dimension_two_perfect (exists_card_eq_four hk')
   have hperf : Group.IsPerfect PSL(2, k) := Group.IsPerfect.ofSurjective hq
   refine ⟨Group.IsPerfect.commutator_eq_top, ?_⟩
   obtain ⟨e⟩ := sl2_hopfMultiplier_mulEquiv_ker hk' hk9' q hq hker.le
@@ -79,3 +80,27 @@ theorem psl_two_hopfMultiplier
 
 end CFSG.LieType.Steinberg.CentralExt.SL2Closed
 
+end
+
+namespace CFSG.ClassicalInvolution.Q3.TL4.E3S3M
+open CFSG
+open CFSG.Open
+open CFSG.RankThree.PerfectCover
+variable {L : Type} {X : Type} [Group L] [Group X] [Finite L]
+
+omit [Finite L] in
+public theorem natCard_center_dvd (hL : CFSG.IsQuasisimple L) (e : L ⧸ Subgroup.center L ≃* X) :
+    Nat.card ↥(Subgroup.center L) ∣ Nat.card (griessHopfMultiplier X) := by
+  let q := centralQuotientMap e
+  have hq : Function.Surjective q := centralQuotientMap_surjective e
+  have hk : q.ker = Subgroup.center L := centralQuotientMap_ker e
+  let : Group.IsPerfect L := hL.1
+  let ψ : griessHopfMultiplier X →* q.ker :=
+    (hopfMultiplierToKer q hq hk.le).comp (hopfMultiplierEquivGriess X).toMonoidHom
+  have hψ : Function.Surjective ψ :=
+    (hopfMultiplierToKer_surjective q hq hk.le).comp (hopfMultiplierEquivGriess X).surjective
+  have h := Subgroup.card_dvd_of_surjective hψ
+  rw [hk] at h
+  exact h
+
+end CFSG.ClassicalInvolution.Q3.TL4.E3S3M

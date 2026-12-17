@@ -44,3 +44,8 @@ theorem exists_glaPComponent_dvd_card_of_dvd_card_glaLayer {G : Type} [Group G] 
 end CFSG
 
 end
+
+namespace CFSG.LocalAnalysis.GLTheoremA.S265G
+open CFSG.Open
+
+end CFSG.LocalAnalysis.GLTheoremA.S265G

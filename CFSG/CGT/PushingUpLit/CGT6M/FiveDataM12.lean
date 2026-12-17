@@ -90,7 +90,7 @@ theorem frobData_M12 {Q : Type} [Group Q]
   · rw [← map_inv, ← map_mul, ← map_mul, m12T_conj, map_pow]
   · have hcard : Nat.card Q = 95040 := by
       rw [Nat.card_congr e.toEquiv]
-      exact CFSG.Sporadic.Schreier.m12_card
+      exact CFSG.Sporadic.Mathieu.card_M12
     rw [hcard]
     norm_num
 

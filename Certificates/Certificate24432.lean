@@ -6,7 +6,6 @@ public import CFSG.Sporadic.Schreier.MathieuOddCoreClasses
 public import CFSG.LocalAnalysis.ComponentClassification.M12CoverAutCentralizers
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HypOne.Rank
 import Certificates.Certificate2289
-import Certificates.Certificate2306
 import Certificates.Kernel.Sporadic.Suz.Hyp24432Glue
 public import CFSG.GroupTheory.Fitting.CharacteristicP
 public import CFSG.GroupTheory.LocalCores.Components

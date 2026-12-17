@@ -50,7 +50,6 @@ public import CFSG.Quasithin.Background.A3Structure319
 public import CFSG.Quasithin.Background.B15P4LayerDict
 public import CFSG.Quasithin.EmptyFaithful.S146zYFacts
 public import CFSG.Quasithin.EmptyFaithful.S146zYRes
-public import CFSG.Quasithin.H13.J4Order
 public import CFSG.Quasithin.H13.NQCoreP134Main
 public import CFSG.Quasithin.Vol2.Ch11SecAFacts02
 public import CFSG.Quasithin.Vol2.Ch11SecAFacts03
@@ -61,11 +60,7 @@ public import CFSG.RankThree.PartOne.CTP.StrongPBridgeRest
 public import CFSG.RankThree.PartTwo.KFacts.KS14SzLie
 public import CFSG.RankThree.PartTwo.Sec4.Census.Interface
 public import CFSG.Sporadic.Co2Smith.Defs
-public import CFSG.Sporadic.Presentation.Co2Base
-public import CFSG.Sporadic.Presentation.Co2Cover
-public import CFSG.Sporadic.Presentation.Co2Fusion
 public import CFSG.Sporadic.Presentation.Co2FusionInputs
-public import CFSG.Sporadic.Presentation.McLExactData
 public import CFSG.Sporadic.Presentation.McLExactInputs
 public import CFSG.Sporadic.Recognition.LyonsSimsEndgame
 public import CFSG.Sporadic.Schreier.J1QT
@@ -73,6 +68,10 @@ public import CFSG.Sporadic.Schreier.LyFixedSet
 public import CFSG.YGroups.DCE.B433Check
 public import Certificates.Certificate2323
 public import Certificates.Certificate9124
+public import Certificates.Certificate7014
+public import Certificates.Certificate9102
+public import Certificates.Certificate9103
+public import CFSG.Certificates.KernelBound
 
 public section
 
@@ -124,7 +123,7 @@ theorem ggTBC_orth_mem_of_commute {V : Type} [AddCommGroup V] [Module (ZMod 2) V
         intro h
         rw [h, Subgroup.relIndex_self] at hidx
         exact absurd hidx (by norm_num)
-      exact _root_.IsConcreteLE.exists_of_lt (lt_of_le_of_ne hNH hne)
+      exact _root_.exists_mem_notMem_of_lt (lt_of_le_of_ne hNH hne)
     choose c hcH hcN using hproper
     obtain ⟨d, h3, hfp, -, -, -, -, -, -, -, hmr⟩ :=
       CFSG.RankThree.Classical.SteinbergBY.binary_three_kernel_block_unitary_centralizers

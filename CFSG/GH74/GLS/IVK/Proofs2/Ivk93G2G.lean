@@ -165,7 +165,7 @@ theorem ivk93_g2_of_swap (h93 : Ivk93Pair2)
     exfalso
     exact hLU hp' hpp2 hpf heq.symm (Or.inr ⟨by rw [hpf]; exact h8, hm⟩)
   ·
-    refine hone (g2_one_class hp' hpp2 hm) (le_of_eq ?_)
+    refine hone (Ivk47ab.ivk_4_7a_G2_aux hp' hpp2 hm) (le_of_eq ?_)
     rw [hTcard, g2_sylow_card hp' hpp2 hm P hx2 hxc, hpf, ← heq]
   ·
     refine hone (d4_one_class hp' hpp2 hm) (le_of_eq ?_)

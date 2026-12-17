@@ -2,7 +2,9 @@ module
 
 public import Mathlib.Algebra.Group.Defs
 public import Mathlib.Basic.Finite.Defs
-public import Mathlib.Data.Finset.Attr
+public import Aesop.Frontend
+public import Aesop.Frontend.Basic
+public import Mathlib.Init
 public import Mathlib.Tactic.Bound.Init
 public import Mathlib.Tactic.Finiteness.Attr
 public import Mathlib.Tactic.SetLike

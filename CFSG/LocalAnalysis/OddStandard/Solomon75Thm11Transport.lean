@@ -13,16 +13,12 @@ open Subgroup CFSG CFSG.GH74.GLS CFSG.ComponentClassification.CatalogueBPrimeJoi
 @[expose] def IsTwoGenQuasi (Q : Type*) [Group Q] : Prop :=
   primeResidual 2 Q = ⊤ ∧ IsQuasisimple (Q ⧸ pPrimeCore 2 Q)
 
-theorem nonempty_quotPPrimeCore_equiv {Q Q' : Type*} [Group Q] [Group Q'] (e : Q ≃* Q') :
-    Nonempty (Q ⧸ pPrimeCore 2 Q ≃* Q' ⧸ pPrimeCore 2 Q') :=
-  ⟨QuotientGroup.congr _ _ e (pPrimeCore_map_iso 2 e)⟩
-
 theorem IsTwoGenQuasi.congr {Q Q' : Type*} [Group Q] [Group Q'] (e : Q ≃* Q')
     (h : IsTwoGenQuasi Q) : IsTwoGenQuasi Q' := by
   refine ⟨?_, ?_⟩
   · rw [← primeResidual_map_equiv 2 e, h.1]
     exact Subgroup.map_equiv_top e
-  · obtain ⟨f⟩ := nonempty_quotPPrimeCore_equiv e
+  · obtain ⟨f⟩ := Stage2.Local.Prop28.quot_pPrimeCore_congr e
     exact (LocalAnalysis.ComponentInitial.isQuasisimple_congr f).1 h.2
 
 theorem isTwoGenQuasi_congr_iff {Q Q' : Type*} [Group Q] [Group Q'] (e : Q ≃* Q') :
@@ -73,17 +69,6 @@ theorem isPComponent_subgroupOf_map_iff {G G' : Type*} [Group G] [Group G'] (p :
       ext x; simp, Subgroup.map_id] at h2
   · exact LocalAnalysis.ComponentInitial.isPComponent_map_of_isPComponent p ψ
 
-theorem centralizer_singleton_subgroup {X : Type*} [Group X] {H : Subgroup X} {t : X}
-    (htH : t ∈ H) :
-    centralizer ({(⟨t, htH⟩ : ↥H)} : Set ↥H) = (centralizer ({t} : Set X)).subgroupOf H := by
-  ext x
-  simp only [mem_centralizer_singleton_iff, mem_subgroupOf]
-  constructor
-  · intro h
-    exact congrArg Subtype.val h
-  · intro h
-    exact Subtype.ext h
-
 theorem isPComponent_subgroupOf_subgroupOf_iff {X : Type*} [Group X] {A D H : Subgroup X}
     (hAD : A ≤ D) (hAH : A ≤ H) :
     IsPComponent 2 ((A.subgroupOf H).subgroupOf (D.subgroupOf H)) ↔
@@ -92,5 +77,50 @@ theorem isPComponent_subgroupOf_subgroupOf_iff {X : Type*} [Group X] {A D H : Su
   have h := isPComponent_subgroupOf_map_iff 2 H.subtype H.subtype_injective h1
   rw [Subgroup.map_subgroupOf_eq_of_le hAH, Subgroup.subgroupOf_map_subtype] at h
   exact h.symm
+
+end CFSG.OddStandard.Solomon75
+
+end
+
+namespace CFSG.OddStandard.Solomon75
+open Subgroup
+open CFSG
+open CFSG.GH74.GLS
+open scoped commutatorElement
+variable {X : Type} [Group X] [Finite X]
+
+public theorem bc_isTwoGenQuasi {H L : Subgroup X} (hL : IsPCompIn 2 H L) :
+    IsTwoGenQuasi ↥L :=
+  (isTwoGenQuasi_subgroupOf_iff hL.1).1 (isPComponent_two_iff.1 hL.2).2
+
+end CFSG.OddStandard.Solomon75
+
+namespace CFSG.OddStandard.Solomon75
+open Subgroup
+open CFSG
+open CFSG.ComponentClassification.CatalogueBPrimeJoin
+open scoped commutatorElement
+variable {X : Type} [Group X] [Finite X]
+
+public theorem ctl_exists_involution {L : Subgroup X} (hq : IsTwoGenQuasi ↥L) :
+    ∃ v ∈ L, orderOf v = 2 := by
+  have hfact : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
+  have hnt : Nontrivial ↥L := by
+    by_contra hnot
+    rw [not_nontrivial_iff_subsingleton] at hnot
+    obtain ⟨a, b, hab⟩ := hq.2.2.2
+    have h1 : Subsingleton (↑L ⧸ pPrimeCore 2 ↑L) := Quotient.instSubsingletonQuotient _
+    have h2 : Subsingleton ((↑L ⧸ pPrimeCore 2 ↑L) ⧸ center (↑L ⧸ pPrimeCore 2 ↑L)) :=
+      Quotient.instSubsingletonQuotient _
+    exact hab (Subsingleton.elim (a * b) (b * a))
+  have hdvd : 2 ∣ Nat.card ↥L := by
+    by_contra hnd
+    have hcop : Nat.Coprime 2 (Nat.card ↥L) :=
+      (Nat.Prime.coprime_iff_not_dvd Nat.prime_two).2 hnd
+    have h1 := primeResidual_eq_bot_of_coprime_card (G := ↥L) 2 hcop
+    rw [hq.1] at h1
+    exact top_ne_bot h1
+  obtain ⟨x, hx⟩ := exists_prime_orderOf_dvd_card' 2 hdvd
+  exact ⟨x, x.2, by rw [Subgroup.orderOf_coe]; exact hx⟩
 
 end CFSG.OddStandard.Solomon75

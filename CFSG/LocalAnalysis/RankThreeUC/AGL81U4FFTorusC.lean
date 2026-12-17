@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.RankThreeUC.AGL81U4FFTorusDefs
 public import CFSG.LocalAnalysis.RankThreeUC.AGL81U4FFKStr
 public import CFSG.LocalAnalysis.RankThreeUC.AGL81U4FFSocle
+import CFSG.Mathlib.RingTheory.WittVector.Frobenius
 
 public section
 
@@ -11,23 +12,6 @@ namespace CFSG.LocalAnalysis.RankThreeUC
 attribute [local instance] f2Module
 
 open CFSG.Quasithin Subgroup
-
-private theorem comp_aeval_eq {A B : Type*} [AddCommGroup A] [Module (ZMod 2) A]
-    [AddCommGroup B] [Module (ZMod 2) B] (f : Module.End (ZMod 2) A)
-    (g : Module.End (ZMod 2) B) (ι : A →ₗ[ZMod 2] B) (hι : ∀ x, ι (f x) = g (ι x))
-    (p : Polynomial (ZMod 2)) (x : A) :
-    ι (Polynomial.aeval f p x) = Polynomial.aeval g p (ι x) := by
-  induction p using Polynomial.induction_on generalizing x with
-  | C a =>
-    simp only [Polynomial.aeval_C, Module.algebraMap_end_apply, map_smul]
-  | add p q hp hq =>
-    simp only [map_add, LinearMap.add_apply, hp, hq]
-  | monomial n a ih =>
-    have hsplit : (Polynomial.C a * Polynomial.X ^ (n + 1) : Polynomial (ZMod 2)) =
-        Polynomial.C a * Polynomial.X ^ n * Polynomial.X := by
-      rw [pow_succ, mul_assoc]
-    rw [hsplit, map_mul (Polynomial.aeval f), map_mul (Polynomial.aeval g), Polynomial.aeval_X,
-      Polynomial.aeval_X, mul_apply_eq_comp, mul_apply_eq_comp, ih (f x), hι x]
 
 theorem lemma52_module {E : Type*} [AddCommGroup E] [Module (ZMod 2) E] [Finite E] [Nontrivial E]
     (φ : Module.End (ZMod 2) E) {m : Polynomial (ZMod 2)} (hm : Irreducible m)
@@ -215,7 +199,7 @@ theorem lemma52_transfer [IsF2Space V] {D : Subgroup (MulAut V)}
     refine LinearMap.ext fun x => ?_
     rw [LinearMap.zero_apply]
     apply hιinj
-    rw [comp_aeval_eq φ (linOf θ) ι hιφ m x, map_zero, hι]
+    rw [aeval_comm_of_linear φ (linOf θ) ι hιφ m x, map_zero, hι]
     have h1 : Additive.toMul (Polynomial.aeval (linOf θ) m
         (Additive.ofMul ((Additive.toMul x : R) : V))) = 1 :=
       hkill _ (Additive.toMul x).2

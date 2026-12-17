@@ -92,9 +92,6 @@ theorem frame_of_family {m : ℕ} {Hs : Fin m → Subgroup (GLV V)} {p : Fin m �
     rw [finrank_top] at this
     simpa [hFp] using this
 
-theorem isPGroup_two_of_elem {G : Type*} [Group G] {A : Subgroup G} (hA : IsElemAbelian 2 A) :
-    IsPGroup 2 A := fun g => ⟨1, Subtype.ext (by simpa using hA.2 g g.2)⟩
-
 omit [Finite V] in
 theorem g81_of {X A : Subgroup (GLV V)} {m : ℕ} (hm : 0 < m) (hAelem : IsElemAbelian 2 A)
     (hAcard : Nat.card A = 2 ^ m) (hXn : Group.IsNilpotent ↥X) (hXodd : Odd (Nat.card ↥X))

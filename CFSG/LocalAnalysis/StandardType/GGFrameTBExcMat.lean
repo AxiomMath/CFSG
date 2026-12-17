@@ -16,7 +16,7 @@ private theorem frameExcMat_entry_mul {τ : Tag} (u v : WeylGroup τ) (i j : Fin
     (((u * v)⁻¹ • (Pi.single i 1 : Fin τ.rank → ℤ)) j) =
       ∑ k, ((u⁻¹ • (Pi.single i 1 : Fin τ.rank → ℤ)) k) *
         ((v⁻¹ • (Pi.single k 1 : Fin τ.rank → ℤ)) j) := by
-  rw [mul_inv_rev, mul_smul, weyl_smul_eq_sum]
+  rw [mul_inv_rev, mul_smul, LieType.Chevalley.smul_eq_sum_smul_single]
   simp only [Finset.sum_apply, Pi.smul_apply, smul_eq_mul]
 
 private theorem frameExcMat_cartan_eq {τ : Tag} (hτ : τ = .E6 ∨ τ = .E7 ∨ τ = .E8) :

@@ -2,6 +2,8 @@ module
 
 public import CFSG.Walter.ReeOrder.WardLocal.N1
 public import CFSG.Walter.ReeOrder.WardLocal.P1d
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
 
 public section
 
@@ -33,12 +35,6 @@ theorem card_NN1 : ∃ b : ℕ, Nat.card (NN1 S) = (q - 1) * 3 ^ b := by
   obtain ⟨b, hb⟩ := hp.exists_card_eq
   exact ⟨b, by rw [NN1, h]; rw [NN1] at hb; rw [hb]⟩
 
-omit [Fintype G] in
-theorem commute_zpowers {n ρ x : G} (h : n * ρ = ρ * n) (hx : x ∈ Subgroup.zpowers ρ) :
-    n * x = x * n := by
-  obtain ⟨z, rfl⟩ := Subgroup.mem_zpowers_iff.mp hx
-  exact ((Commute.zpow_right h z)).eq
-
 include hq hK hcT in
 theorem burnside_NN1 {b : ℕ} (hb : Nat.card (NN1 S) = (q - 1) * 3 ^ b) (r : ℕ) (hr : r.Prime)
     (hrq : r ∣ q - 1) : ∃ R : Subgroup G, R ≤ NN1 S ∧ IsPGroup r R ∧
@@ -52,7 +48,7 @@ theorem burnside_NN1 {b : ℕ} (hb : Nat.card (NN1 S) = (q - 1) * 3 ^ b) (r : �
     have h3 : 3 ∣ q := hq ▸ dvd_pow_self 3 (by omega)
     omega
   have hfac : (Nat.card (NN1 S)).factorization r = (q - 1).factorization r := by
-    rw [hb, Nat.factorization_mul (by omega) (by positivity), Finsupp.add_apply,
+    rw [hb, Nat.factorization_mul (by omega) (by positivity), add_apply,
       Nat.factorization_eq_zero_of_not_dvd (fun h => hr3 ((Nat.prime_dvd_prime_iff_eq hr
         Nat.prime_three).mp (hr.dvd_of_dvd_pow h))), add_zero]
   rcases hr.eq_two_or_odd' with rfl | hrodd
@@ -62,7 +58,7 @@ theorem burnside_NN1 {b : ℕ} (hb : Nat.card (NN1 S) = (q - 1) * 3 ^ b) (r : �
     · apply IsPGroup.of_card (n := 1)
       rw [Nat.card_zpowers, S.orderOf_J, pow_one]
     · rw [Nat.card_zpowers, S.orderOf_J, hfac, hq1, Nat.factorization_mul (by norm_num)
-        (by omega), Finsupp.add_apply, Nat.Prime.factorization_self Nat.prime_two,
+        (by omega), add_apply, Nat.Prime.factorization_self Nat.prime_two,
         Nat.factorization_eq_zero_of_not_dvd (fun h => by
           obtain ⟨t, ht⟩ := hodd; omega), add_zero, pow_one]
     · intro n hn hnR x hx
@@ -77,7 +73,7 @@ theorem burnside_NN1 {b : ℕ} (hb : Nat.card (NN1 S) = (q - 1) * 3 ^ b) (r : �
       have hnJ : n * S.J = S.J * n := by
         calc n * S.J = n * S.J * n⁻¹ * n := by group
           _ = S.J * n := by rw [hJ']
-      exact commute_zpowers hnJ hx
+      exact conclC_comm_zpowers hnJ hx
   ·
     have hrk : r ∣ k' := by
       rw [hq1] at hrq
@@ -111,13 +107,13 @@ theorem burnside_NN1 {b : ℕ} (hb : Nat.card (NN1 S) = (q - 1) * 3 ^ b) (r : �
     · apply IsPGroup.of_card (n := e)
       rw [Nat.card_zpowers, hρord]
     · rw [Nat.card_zpowers, hρord, hfac, hq1, Nat.factorization_mul (by norm_num) (by omega),
-        Finsupp.add_apply, Nat.factorization_eq_zero_of_not_dvd (fun h => by
+        add_apply, Nat.factorization_eq_zero_of_not_dvd (fun h => by
           have := (Nat.prime_dvd_prime_iff_eq hr Nat.prime_two).mp h
           rw [this] at hrodd; exact absurd hrodd (by decide)), zero_add]
     · intro n hn hnR x hx
       have hnρ := hnR ρ (Subgroup.mem_zpowers _)
       have hnJ := IV_RR hq hK hρRR hρ1 hnρ
-      exact commute_zpowers (commute_of_normalizes hq hK hcT hn hnJ hρRR hnρ) hx
+      exact conclC_comm_zpowers (commute_of_normalizes hq hK hcT hn hnJ hρRR hnρ) hx
 
 omit [CharP K 3] [DecidableEq K] [Fintype K] in
 theorem exists_mem_normalizer_not_mem {P H : Subgroup G} (hP : IsPGroup 3 P) (hHP : H ≤ P)
@@ -133,7 +129,7 @@ theorem exists_mem_normalizer_not_mem {P H : Subgroup G} (hP : IsPGroup 3 P) (hH
     intro x hx
     have : (⟨x, hx⟩ : P) ∈ H.subgroupOf P := h ▸ Subgroup.mem_top _
     exact this
-  obtain ⟨y, hy, hyH⟩ := IsConcreteLE.exists_of_lt (hNC _ hH')
+  obtain ⟨y, hy, hyH⟩ := exists_mem_notMem_of_lt (hNC _ hH')
   refine ⟨y, y.2, hyH, fun x hx => ?_⟩
   have hxP : x ∈ P := hHP hx
   have h1 : (⟨x, hxP⟩ : P) ∈ H.subgroupOf P := hx
@@ -154,7 +150,7 @@ theorem exists_sylow_NN1 : ∃ P : Subgroup G, P ≤ NN1 S ∧ PP1 S ≤ P ∧ I
     (m := q - 1) (by rw [hb, mul_comm]) h3q (burnside_NN1 hq hK hcT hb)
   have hPp : IsPGroup 3 P := IsPGroup.of_card hPc
   have hRP : RR S ≤ Subgroup.normalizer (P : Set G) := fun d hd =>
-    mem_normalizer_of_conj_mem (fun x hx => hPn d (RR_le_normalizer_PP1 hq hcT hd) x hx)
+    mem_normalizer_of_forall (fun x hx => hPn d (RR_le_normalizer_PP1 hq hcT hd) x hx)
   obtain ⟨t, ht⟩ := card_RR_invariant hq hK hPp hRP
   have hP1P : PP1 S ≤ P := by
     intro x hx
@@ -171,7 +167,7 @@ theorem exists_sylow_NN1 : ∃ P : Subgroup G, P ≤ NN1 S ∧ PP1 S ≤ P ∧ I
       have : q ^ 2 < q ^ 3 := Nat.pow_lt_pow_right (by omega) (by norm_num)
       omega
     obtain ⟨y, hyQ, hyP1, hy⟩ := exists_mem_normalizer_not_mem Q.isPGroup hQ hne'
-    have hyN : y ∈ NN1 S := mem_normalizer_of_conj_mem hy
+    have hyN : y ∈ NN1 S := mem_normalizer_of_forall hy
     apply hyP1
     rw [heq]
     refine (hPmem y hyN).mpr ?_

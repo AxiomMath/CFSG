@@ -5,6 +5,7 @@ public import CFSG.LieType.Ree.LargeReeModelSchreier
 public import CFSG.RankThree.SteinbergR3ELargeReeOrder
 public import CFSG.Sporadic.Schreier.TitsOuter
 public import CFSG.LocalAnalysis.QuasithinUnique.Ch1.A134EvenClassical
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
 
 public section
 
@@ -44,7 +45,7 @@ theorem three_dvd_card_twistedF4_model
   rw [Nat.card_congr e.toEquiv,
     (CFSG.RankThree.LargeReeOrder.large_Ree_exact_native_order_and_prime_factor_exhaustion a K hK').1]
   have h3 : 3 ∣ 2 ^ (2 * a + 1) + 1 := by
-    have := CFSG.QuasithinUnique.Vol2Native.EvenWit.two_pow_odd_mod a
+    have := two_pow_odd_mod_three a
     omega
   exact ((((dvd_pow h3 two_ne_zero).mul_left _).mul_right _).mul_right _).mul_right _
 

@@ -2,6 +2,10 @@ module
 
 public import CFSG.RankThree.PartTwo.Sec4.Item417Res5ProofTools
 public import CFSG.RankThree.PartTwo.Sec5.Tools
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Shared.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -13,44 +17,6 @@ namespace Res413Cover
 
 variable {G : Type} [Group G]
 
-omit [Group G] in
-theorem eq_one_of_isPGroup_two {G : Type*} [Group G] {T : Subgroup G} (hT : IsPGroup 2 T)
-    {x : G} (hxT : x ∈ T) (hx3 : x ^ 3 = 1) : x = 1 := by
-  obtain ⟨k, hk⟩ := hT ⟨x, hxT⟩
-  have hk' : x ^ 2 ^ k = 1 := by
-    have := congrArg Subtype.val hk
-    simpa using this
-  have h1 : orderOf x ∣ 3 := orderOf_dvd_of_pow_eq_one hx3
-  have h2 : orderOf x ∣ 2 ^ k := orderOf_dvd_of_pow_eq_one hk'
-  have hcop : Nat.Coprime 3 (2 ^ k) := Nat.Coprime.pow_right k (by norm_num)
-  exact orderOf_eq_one_iff.mp (Nat.eq_one_of_dvd_coprimes hcop h1 h2)
-
-theorem conj_pow_eq {L : Subgroup G} {a l : G} (hl : l ∈ L)
-    (hal : ∀ x ∈ L, a * x * a⁻¹ = l * x * l⁻¹) :
-    ∀ k : ℕ, ∀ x ∈ L, a ^ k * x * (a ^ k)⁻¹ = l ^ k * x * (l ^ k)⁻¹ := by
-  intro k
-  induction k with
-  | zero => intro x _; simp
-  | succ k ih =>
-    intro x hx
-    have hxL : l ^ k * x * (l ^ k)⁻¹ ∈ L :=
-      L.mul_mem (L.mul_mem (L.pow_mem hl k) hx) (L.inv_mem (L.pow_mem hl k))
-    calc a ^ (k + 1) * x * (a ^ (k + 1))⁻¹ = a * (a ^ k * x * (a ^ k)⁻¹) * a⁻¹ := by
-          rw [pow_succ', mul_inv_rev]; group
-      _ = a * (l ^ k * x * (l ^ k)⁻¹) * a⁻¹ := by rw [ih x hx]
-      _ = l * (l ^ k * x * (l ^ k)⁻¹) * l⁻¹ := hal _ hxL
-      _ = l ^ (k + 1) * x * (l ^ (k + 1))⁻¹ := by rw [pow_succ', mul_inv_rev]; group
-
-theorem mem_center_of_conj_eq {L : Subgroup G} {z : G} (hz : z ∈ L)
-    (h : ∀ x ∈ L, z * x * z⁻¹ = x) : (⟨z, hz⟩ : L) ∈ Subgroup.center L := by
-  rw [Subgroup.mem_center_iff]
-  intro y
-  apply Subtype.ext
-  change (y : G) * z = z * y
-  have := h y y.2
-  calc (y : G) * z = z * y * z⁻¹ * z := by rw [this]
-    _ = z * y := by group
-
 theorem zpowers_inf_eq_bot {L : Subgroup G} {c : G}
     (hZ : ∀ z : L, z ∈ Subgroup.center L → z ^ 3 = 1 → z = 1)
     (hcC : c ∈ Subgroup.centralizer (L : Set G)) (hc3 : c ^ 3 = 1) :
@@ -60,7 +26,7 @@ theorem zpowers_inf_eq_bot {L : Subgroup G} {c : G}
   obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.mp hyc
   have hyC : c ^ k ∈ Subgroup.centralizer (L : Set G) := Subgroup.zpow_mem _ hcC k
   have hmem : (⟨c ^ k, hyL⟩ : L) ∈ Subgroup.center L := by
-    refine mem_center_of_conj_eq hyL fun x hx => ?_
+    refine mem_center_of_forall hyL fun x hx => ?_
     rw [← Subgroup.mem_centralizer_iff.mp hyC x hx, mul_inv_cancel_right]
   have h3 : (⟨c ^ k, hyL⟩ : L) ^ 3 = 1 := by
     apply Subtype.ext
@@ -100,7 +66,7 @@ theorem exists_mem_inf_of_forall_inner {L A : Subgroup G} {c : G}
       (∀ x ∈ L, l₁ * x * l₁⁻¹ = l₂ * x * l₂⁻¹) → l₁ = l₂ := by
     intro l₁ h₁ l₂ h₂ h13 h23 h
     have hzL : l₂⁻¹ * l₁ ∈ L := L.mul_mem (L.inv_mem h₂) h₁
-    have hzc := mem_center_of_conj_eq hzL fun x hx => by
+    have hzc := mem_center_of_forall hzL fun x hx => by
       have := h x hx
       calc l₂⁻¹ * l₁ * x * (l₂⁻¹ * l₁)⁻¹ = l₂⁻¹ * (l₁ * x * l₁⁻¹) * l₂ := by group
         _ = l₂⁻¹ * (l₂ * x * l₂⁻¹) * l₂ := by rw [this]
@@ -126,8 +92,8 @@ theorem exists_mem_inf_of_forall_inner {L A : Subgroup G} {c : G}
   have ha3 : a ^ 3 = 1 := hA.2 a ha
   have hl₀3L : l₀ ^ 3 ∈ L := L.pow_mem hl₀ 3
   have hl₀3Z : (⟨l₀ ^ 3, hl₀3L⟩ : L) ∈ Subgroup.center L := by
-    refine mem_center_of_conj_eq hl₀3L fun x hx => ?_
-    rw [← conj_pow_eq hl₀ hal₀ 3 x hx, ha3, one_mul, inv_one, mul_one]
+    refine mem_center_of_forall hl₀3L fun x hx => ?_
+    rw [← conj_pow_eq_of_forall hl₀ hal₀ 3 x hx, ha3, one_mul, inv_one, mul_one]
   have hl₀n : (l₀ ^ 3) ^ n = 1 := by
     have := pow_card_eq_one' (G := Subgroup.center L) (x := ⟨_, hl₀3Z⟩)
     exact congrArg Subtype.val (congrArg Subtype.val this)
@@ -139,7 +105,7 @@ theorem exists_mem_inf_of_forall_inner {L A : Subgroup G} {c : G}
     rw [← Nat.div_add_mod (n ^ 2) 3, hk3, pow_add, pow_mul, ha3, one_pow, one_mul, pow_one]
   have hal : ∀ x ∈ L, a * x * a⁻¹ = l * x * l⁻¹ := by
     intro x hx
-    have := conj_pow_eq hl₀ hal₀ (n ^ 2) x hx
+    have := conj_pow_eq_of_forall hl₀ hal₀ (n ^ 2) x hx
     rw [hapow] at this
     exact this
   have hlA : ∀ b ∈ A, b * l = l * b := by
@@ -297,7 +263,7 @@ theorem exists_two_subgroup_of_isTriple413 (hG : SectionFourHyp G) {L A E : Subg
   have hcC : c ∈ Subgroup.centralizer (L : Set G) := hcAC.2
   have hzC : Subgroup.zpowers c ≤ Subgroup.centralizer (L : Set G) := Subgroup.zpowers_le.mpr hcC
   set B := A ⊓ L with hBdef
-  have hB : CFSG.Assembly.IsElemAbelian 3 B := isElemAbelian_of_le hA inf_le_left
+  have hB : CFSG.Assembly.IsElemAbelian 3 B := HardMathSupport.Solomon.LocalBalance.Lemma27Ns.bf_isElemAbelian_of_le hA inf_le_left
   have hC : ∀ S : Subgroup G, IsPGroup 2 S → S ≤ Subgroup.centralizer (L : Set G) → S = ⊥ :=
     fun S hS hSC => eq_bot_of_le_centralizer hG hB inf_le_right h81 hS hSC
   have hAN : A ≤ Subgroup.normalizer (L : Set G) := by
@@ -437,7 +403,7 @@ theorem exists_two_subgroup_of_isTriple413 (hG : SectionFourHyp G) {L A E : Subg
       have h4 : t = u ^ 3 * t := by simpa using h3
       have := congrArg (· * t⁻¹) h4
       simpa using this.symm
-    have hu1 : u = 1 := eq_one_of_isPGroup_two hT₁2 huT hu3
+    have hu1 : u = 1 := S4Free.eq_one_of_pow_three hT₁2 huT hu3
     have : e * t * e⁻¹ = t := by rw [het, hu1, one_mul]
     calc e * t = e * t * e⁻¹ * e := by group
       _ = t * e := by rw [this]
@@ -485,7 +451,7 @@ theorem exists_thetaQuot_of_two_subgroup {L D T₁ : Subgroup G} (hL : CFSG.IsQu
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
   set θ := aschbacherSolvableCore 3 L with hθ
   set q := QuotientGroup.mk' θ with hq
-  have hθZ : θ ≤ Subgroup.center L := aschbacherSolvableCore_le_center hL
+  have hθZ : θ ≤ Subgroup.center L := Sec21.Item224Res5Proof.aschbacherSolvableCore_le_center hL
   have hθ3 : ¬ 3 ∣ Nat.card θ :=
     (solvable_prime_complement_core_characterization Nat.prime_three).2.2.1
   set D₀ := D.subgroupOf L with hD₀
@@ -525,7 +491,7 @@ theorem exists_thetaQuot_of_two_subgroup {L D T₁ : Subgroup G} (hL : CFSG.IsQu
       rw [MonoidHom.range_comp, Subgroup.range_subtype]
     rw [← hrange]
     exact Nat.card_congr (MonoidHom.ofInjective hqinj).toEquiv.symm
-  refine ⟨D₀.map q, T₀.map q, isElemAbelian_map q hD₀e, by rw [hcardD', hD₀card]; exact hD9,
+  refine ⟨D₀.map q, T₀.map q, LocalAnalysis.RankThreeTheoremC.r1s_isElemAbelian_map q hD₀e, by rw [hcardD', hD₀card]; exact hD9,
     (hT₁.of_equiv (Subgroup.subgroupOfEquivOfLe hT₁L).symm).map q, ?_, ?_⟩
   · rintro _ ⟨d, hd, rfl⟩
     rw [Subgroup.mem_normalizer_iff]

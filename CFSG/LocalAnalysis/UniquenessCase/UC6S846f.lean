@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.UniquenessCase.UC6S846a
 public import CFSG.Quasithin.Background.A3ComponentsQuotient
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
 
 public section
 
@@ -70,18 +71,6 @@ theorem image_injective {A A' : Subgroup Y} (hsn : CFSG.Open.IsSubnormal A ⊤) 
   exact h2.symm
 
 omit [Finite Y] in
-theorem conj_mem_map_of_characteristic' {X : Subgroup Y} {D : Subgroup X} [hD : D.Characteristic]
-    {g : Y} (hg : g ∈ normalizer (X : Set Y)) {x : Y} (hx : x ∈ D.map X.subtype) :
-    g * x * g⁻¹ ∈ D.map X.subtype := by
-  obtain ⟨y, hy, rfl⟩ := hx
-  let φ := Subgroup.normalizerMonoidHom X ⟨g, hg⟩
-  have hfix : D.map φ.toMonoidHom = D := (Subgroup.characteristic_iff_map_eq.mp hD) φ
-  refine ⟨φ y, ?_, ?_⟩
-  · rw [← hfix]
-    exact Subgroup.mem_map_of_mem _ hy
-  · rw [Subgroup.coe_subtype, Subgroup.normalizerMonoidHom_apply_apply_coe]
-
-omit [Finite Y] in
 theorem map_pCore_le_of_isSubnormal {K : Subgroup Y} (hK : K.IsSubnormal) :
     (CFSG.pCore 2 K).map K.subtype ≤ CFSG.pCore 2 Y := by
   have key : ∀ {X Z : Subgroup Y}, X ≤ Z → Z ≤ normalizer (X : Set Y) →
@@ -114,7 +103,7 @@ theorem pCore_eq_subgroupOf {A : Subgroup Y} (hsn : CFSG.Open.IsSubnormal A ⊤)
     CFSG.pCore 2 ↥A = (CFSG.pCore 2 Y).subgroupOf A := by
   apply le_antisymm
   · intro x hx
-    exact map_pCore_le_of_isSubnormal (CFSG.Quasithin.A3.subnormal_top_iff.mp hsn) ⟨x, hx, rfl⟩
+    exact map_pCore_le_of_isSubnormal (IsSubnormal.top_iff.mp hsn) ⟨x, hx, rfl⟩
   · apply le_sSup
     exact ⟨inferInstance, CFSG.pCore_isPGroup.comap_subtype⟩
 
@@ -144,7 +133,7 @@ theorem isComponent_image {A : Subgroup Y} (hsn : CFSG.Open.IsSubnormal A ⊤)
     (hq : CFSG.Open.IsQuasisimple (↥A ⧸ CFSG.pCore 2 ↥A)) :
     CFSG.IsComponent (A.map (QuotientGroup.mk' (CFSG.pCore 2 Y))) := by
   refine ⟨CFSG.Quasithin.A3.isQuasisimple_iff_open.mpr (hq.of_mulEquiv (barIso hsn).symm), ?_⟩
-  exact CFSG.Quasithin.A3.subnormal_top_iff.mp
+  exact IsSubnormal.top_iff.mp
     (CFSG.Quasithin.A3.subnormal_top_map (QuotientGroup.mk'_surjective _) hsn)
 
 theorem exists_elemAbelian_of_commute {Z : Type*} [Group Z] [Finite Z] {q a b : ℕ} (_hq : q.Prime)
@@ -225,9 +214,9 @@ theorem rank_add_of_ne {A A' E E' : Subgroup Y} {q a b : ℕ} (hq : q.Prime) (hq
     intro x hx hxk
     exact eq_one_of_mem_isPGroup_of_mem_isPGroup hq hq2 hF.isPGroup hker hx hxk
   have hEcard : Nat.card (E.map π) = q ^ a := by
-    rw [card_map_of_disjoint_ker π E (hdisj hEel), hEc]
+    rw [RankThree.PartTwo.Sec13.F135Last.lift_card_map_of_disjoint π E (hdisj hEel), hEc]
   have hE'card : Nat.card (E'.map π) = q ^ b := by
-    rw [card_map_of_disjoint_ker π E' (hdisj hE'el), hE'c]
+    rw [RankThree.PartTwo.Sec13.F135Last.lift_card_map_of_disjoint π E' (hdisj hE'el), hE'c]
   have hcommEE : ∀ x ∈ E.map π, ∀ y ∈ E'.map π, x * y = y * x := by
     intro x hx y hy
     have hxA : x ∈ A.map π := Subgroup.map_mono hEA hx
@@ -273,6 +262,6 @@ theorem rank_add_of_ne {A A' E E' : Subgroup Y} {q a b : ℕ} (hq : q.Prime) (hq
   obtain ⟨Q₁, hQ₁p, hQ₁map, hQ₁disj⟩ :=
     exists_lift_pGroup π (QuotientGroup.mk'_surjective _) hker hq hq2 W hWel.isPGroup
   refine ⟨Q₁, isElemAbelian_of_disjoint_ker π Q₁ hQ₁disj (by rw [hQ₁map]; exact hWel), ?_⟩
-  rw [← card_map_of_disjoint_ker π Q₁ hQ₁disj, hQ₁map, hWcard]
+  rw [← RankThree.PartTwo.Sec13.F135Last.lift_card_map_of_disjoint π Q₁ hQ₁disj, hQ₁map, hWcard]
 
 end CFSG.LocalAnalysis.UniquenessCase.UC6S846

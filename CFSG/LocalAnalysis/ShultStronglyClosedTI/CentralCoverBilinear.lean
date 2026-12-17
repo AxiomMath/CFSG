@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.ShultStronglyClosedTI.CentralSylowTransfer
 public import CFSG.LocalAnalysis.ShultStronglyClosedTI.ClassThreeCoverCommutators
 public import CFSG.LocalAnalysis.ShultStronglyClosedTI.OddActionRetraction
 import CFSG.GroupTheory.ElementaryAbelianTransport
+import CFSG.Shared.LocalAnalysis.SectionRank.SQT
 
 public noncomputable section
 
@@ -345,10 +346,6 @@ theorem derived_additiveHom_zero_of_commutators {G A : Type*} [Group G] [AddComm
   rw [← hcz']
   exact hc
 
-theorem elementary_subgroup_of_le {G : Type*} [Group G] {n : ℕ} {H K : Subgroup G}
-    [IsElementaryAbelian n K] (h : H ≤ K) : IsElementaryAbelian n H :=
-  CFSG.IsElementaryAbelian.of_le inferInstance h
-
 theorem additive_inclusion_injective {G : Type*} [Group G] {H K : Subgroup G}
     (h : H ≤ K) : Function.Injective (MonoidHom.toAdditive (Subgroup.inclusion h)) := by
   intro x y hxy
@@ -451,3 +448,21 @@ theorem central_two_cover_bilinear_Sylow_obstruction {E J : Type*}
     (centralCover_mixed_obstruction η hη hc hp Q hq T hT hmixed)
 
 end CFSG.ShultStronglyClosedTI
+
+end
+
+namespace CFSG.RankThree.PartOne.K159F
+
+end CFSG.RankThree.PartOne.K159F
+
+namespace CFSG.GH74.Uniqueness.SU.K.R3
+open Subgroup
+open CFSG
+open scoped commutatorElement
+variable {H : Type} [Group H] [Finite H]
+
+omit [Finite H] in
+public theorem _root_.CFSG.Quasithin.H13.U3.isElemAbelian_of_isElementaryAbelian' {K : Type} [Group K] (V : Subgroup K) [IsElementaryAbelian 2 V] :
+    Open.IsElemAbelian 2 V := CFSG.Open.isElemAbelian_iff_isElementaryAbelian.mpr inferInstance
+
+end CFSG.GH74.Uniqueness.SU.K.R3

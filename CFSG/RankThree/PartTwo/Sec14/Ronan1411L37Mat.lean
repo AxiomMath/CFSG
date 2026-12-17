@@ -1,6 +1,8 @@
 module
 
 public import CFSG.RankThree.PartTwo.Sec4.LThreePiProjInner
+import CFSG.Mathlib.Data.Matrix.Mul
+import CFSG.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
 
 public section
 
@@ -143,28 +145,6 @@ section Lift
 
 variable {K : Type} [Field K]
 
-private theorem eq_one_of_sq_cube {κ : Kˣ} (h2 : κ ^ 2 = 1) (h3 : κ ^ 3 = 1) : κ = 1 := by
-  calc κ = κ ^ 3 * (κ ^ 2)⁻¹ := by group
-    _ = 1 := by rw [h2, h3, inv_one, mul_one]
-
-private theorem coe_scalar_eq (κ : Kˣ) :
-    ((GeneralLinearGroup.scalar (Fin 3) κ : GL (Fin 3) K) : Matrix (Fin 3) (Fin 3) K) =
-      (κ : K) • (1 : Matrix (Fin 3) (Fin 3) K) := by
-  rw [GeneralLinearGroup.coe_scalar, Matrix.smul_one_eq_diagonal]
-  rfl
-
-private theorem eq_one_of_scalar_eq_one {κ : Kˣ}
-    (h : (GeneralLinearGroup.scalar (Fin 3) κ : GL (Fin 3) K) = 1) : κ = 1 := by
-  have h1 := congrArg (fun M : GL (Fin 3) K => (M : Matrix (Fin 3) (Fin 3) K) 0 0) h
-  simp only [coe_scalar_eq, Matrix.smul_apply, Matrix.one_apply_eq, smul_eq_mul, mul_one,
-    Units.val_one] at h1
-  exact Units.ext h1
-
-private theorem det_scalar_eq (κ : Kˣ) :
-    ((GeneralLinearGroup.scalar (Fin 3) κ : GL (Fin 3) K) : Matrix (Fin 3) (Fin 3) K).det =
-      (κ : K) ^ 3 := by
-  rw [coe_scalar_eq, Matrix.det_smul, Matrix.det_one, mul_one, Fintype.card_fin]
-
 private theorem exists_involution_lift {w : GL (Fin 3) K}
     (hw : (w : Matrix (Fin 3) (Fin 3) K).det = 1) (hw2 : w * w ∈ StatedScalars (Fin 3) K) :
     ∃ T : GL (Fin 3) K, ProjGenLinGroup.mk T = ProjGenLinGroup.mk w ∧ T * T = 1 ∧
@@ -172,7 +152,7 @@ private theorem exists_involution_lift {w : GL (Fin 3) K}
   obtain ⟨lam, hlam⟩ := hw2
   have hdet : ((lam : K)) ^ 3 = 1 := by
     have := congrArg (fun M : GL (Fin 3) K => (M : Matrix (Fin 3) (Fin 3) K).det) hlam
-    simp only [det_scalar_eq, Units.val_mul, Matrix.det_mul, hw, mul_one] at this
+    simp only [det_scalar_val, Units.val_mul, Matrix.det_mul, hw, mul_one] at this
     exact this
   refine ⟨GeneralLinearGroup.scalar (Fin 3) lam * w, ?_, ?_, ?_⟩
   · rw [map_mul, (mk_eq_one_iff_mem_statedScalars).mpr ⟨lam, rfl⟩, one_mul]
@@ -187,7 +167,7 @@ private theorem exists_involution_lift {w : GL (Fin 3) K}
           rw [← hlam, ← map_mul, ← map_mul]; congr 1; rw [pow_succ, sq]
       _ = 1 := by
           rw [show lam ^ 3 = 1 from Units.ext (by simpa using hdet), map_one]
-  · rw [Units.val_mul, Matrix.det_mul, det_scalar_eq, hw, mul_one, hdet]
+  · rw [Units.val_mul, Matrix.det_mul, det_scalar_val, hw, mul_one, hdet]
 
 private theorem conj_eq_of_mk_eq {g T T' : GL (Fin 3) K} (hT : T * T = 1) (hT' : T' * T' = 1)
     (hdT : (T : Matrix (Fin 3) (Fin 3) K).det = 1) (hdT' : (T' : Matrix (Fin 3) (Fin 3) K).det = 1)
@@ -215,7 +195,7 @@ private theorem conj_eq_of_mk_eq {g T T' : GL (Fin 3) K} (hT : T * T = 1) (hT' :
     rw [← this, hT']
   have h3 : κ ^ 3 = 1 := by
     have := congrArg (fun M : GL (Fin 3) K => (M : Matrix (Fin 3) (Fin 3) K).det) hT'eq
-    simp only [Units.val_mul, Matrix.det_mul, det_scalar_eq, hdT, hdT', mul_one] at this
+    simp only [Units.val_mul, Matrix.det_mul, det_scalar_val, hdT, hdT', mul_one] at this
     have hgg : (g : Matrix (Fin 3) (Fin 3) K).det * (↑g⁻¹ : Matrix (Fin 3) (Fin 3) K).det = 1 := by
       rw [← Matrix.det_mul, ← Units.val_mul, mul_inv_cancel, Units.val_one, Matrix.det_one]
     rw [hgg, one_mul] at this
@@ -227,12 +207,6 @@ end Lift
 section Types
 
 variable {K : Type} [Field K] {p f : ℕ}
-
-private theorem eq_zero_of_mulVec_eq_zero {M : Matrix (Fin 3) (Fin 3) K}
-    (h : ∀ v : Fin 3 → K, M *ᵥ v = 0) : M = 0 := by
-  ext i j
-  have := congrFun (h (Pi.single j 1)) i
-  simpa [Matrix.mulVec_single] using this
 
 private theorem false_of_type3_comm (h2 : (2 : K) ≠ 0) {y T : GL (Fin 3) K}
     (hy : Type123 true (p ^ f) K y 3) (hT : T * T = 1)
@@ -265,7 +239,7 @@ private theorem false_of_type3_comm (h2 : (2 : K) ≠ 0) {y T : GL (Fin 3) K}
       rw [h] at hmem
       exact (Submodule.mem_bot K).mp hmem
     have hTm : (T : Matrix (Fin 3) (Fin 3) K) = -1 := by
-      have := eq_zero_of_mulVec_eq_zero hall
+      have := eq_zero_of_forall_mulVec hall
       exact eq_neg_of_add_eq_zero_left this
     rw [hTm, Matrix.det_neg, Matrix.det_one, Fintype.card_fin] at hdT
     apply h2
@@ -276,7 +250,7 @@ private theorem false_of_type3_comm (h2 : (2 : K) ≠ 0) {y T : GL (Fin 3) K}
       intro v
       have hmem : v ∈ LinearMap.ker (Matrix.mulVecLin N) := by rw [h]; trivial
       rwa [LinearMap.mem_ker, Matrix.mulVecLin_apply] at hmem
-    have := eq_zero_of_mulVec_eq_zero hall
+    have := eq_zero_of_forall_mulVec hall
     exact Units.ext (by rw [Units.val_one]; exact sub_eq_zero.mp this)
 
 private theorem false_of_type2_comm (hK : PiField true p f K) (hq : ModThree true (p ^ f))

@@ -167,7 +167,7 @@ theorem Hyp.s56_exists_y5 (h49 : d.Thm49Statement) (hd : d.Hyp) {z₀ : G} (hz :
       have hyA : y ∈ d.A := by
         have : y ∈ centralizer (d.A : Set G) := by
           rw [h]
-          exact mem_sup_right (mem_zpowers _)
+          exact Subgroup.mem_sup_right (mem_zpowers _)
         rw [hC] at this
         exact this
       have := hd.s56y_ρ_mem_titsD_of_mem_A hyA hyC
@@ -176,7 +176,7 @@ theorem Hyp.s56_exists_y5 (h49 : d.Thm49Statement) (hd : d.Hyp) {z₀ : G} (hz :
   · have hyt : y * d.t = d.t * y := mem_centralizer_singleton_iff.1 hyC
     have hyM : y ∈ d.M := d.s56_centralizer_A_le_M (by
       rw [hCy]
-      exact mem_sup_right (mem_zpowers _))
+      exact Subgroup.mem_sup_right (mem_zpowers _))
     by_cases hyz : y * z₀ = z₀ * y
     · exact ⟨y, ⟨hyC, hyρ⟩, hyz, hyy, hycomm, hconj, hyt⟩
     · have hδ := hd.s56_M_comm_z0 h49 hz hyM
@@ -290,13 +290,13 @@ theorem Hyp.s56_mem_V_of_Q2_P (h49 : d.Thm49Statement) (hd : d.Hyp) {z₀ : G} (
     have hconjH : ∀ (g : G), g ∈ d.M → g * d.t = d.t * g →
         ∀ h ∈ d.s56Q ⊔ zpowers d.t, g * h * g⁻¹ ∈ d.s56Q ⊔ zpowers d.t := fun g hg hgt h hh => by
       rcases hdecomp h hh with hq | ⟨q, hq, rfl⟩
-      · exact mem_sup_left ((hnorm g hg).1 h hq)
+      · exact Subgroup.mem_sup_left ((hnorm g hg).1 h hq)
       · have e : g * (q * d.t) * g⁻¹ = (g * q * g⁻¹) * d.t := by
           calc g * (q * d.t) * g⁻¹ = (g * q * g⁻¹) * (g * d.t * g⁻¹) := by group
             _ = (g * q * g⁻¹) * d.t := by rw [hgt]; group
         rw [e]
-        exact mul_mem (mem_sup_left ((hnorm g hg).1 q hq)) (mem_sup_right (mem_zpowers _))
-    have hsqH : y₅ * y₅ ∈ d.s56Q ⊔ zpowers d.t := by rw [hy5sq]; exact mem_sup_left hzQ
+        exact mul_mem (Subgroup.mem_sup_left ((hnorm g hg).1 q hq)) (Subgroup.mem_sup_right (mem_zpowers _))
+    have hsqH : y₅ * y₅ ∈ d.s56Q ⊔ zpowers d.t := by rw [hy5sq]; exact Subgroup.mem_sup_left hzQ
     rw [hQA y₅ hy5V] at hwQ0
     rcases S56.mem_sup_zpowers_of_conj hsqH (hconjH y₅ hy5M hy5t)
         (fun h hh => by

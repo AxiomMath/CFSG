@@ -8,6 +8,11 @@ public import CFSG.Quasithin.MS93.S46I464Lin
 public import CFSG.Quasithin.MS93.S46I465
 public import CFSG.Quasithin.MS93.S46LastAbs
 public import CFSG.Quasithin.MS93.S4AFMain
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
+import CFSG.Mathlib.GroupTheory.Index
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.GroupTheory.Index
+import CFSG.Shared.Quasithin.MS93.SkHyp
 
 public section
 
@@ -39,12 +44,6 @@ private theorem le_normalizer_centerOf (V : Subgroup 𝔾) :
     rw [e, key _ hb _ (V.inv_mem hv)]
     exact hb
 
-private theorem relIndex_sup_eq {H N : Subgroup 𝔾} (h : H ≤ Subgroup.normalizer (N : Set 𝔾)) :
-    N.relIndex (H ⊔ N) = N.relIndex H := by
-  have := Subgroup.normal_subgroupOf_of_le_normalizer h
-  have := Subgroup.normal_subgroupOf_sup_of_le_normalizer h
-  exact Nat.card_congr (QuotientGroup.quotientInfEquivProdNormalizerQuotient H N h).toEquiv.symm
-
 variable {F : Type} [Field F]
 
 theorem relIndex_eq_of_isSum [Finite F] {L V K : Subgroup 𝔾} {α : ↥L →* ↥(StatedSL 3 F)}
@@ -56,15 +55,7 @@ theorem relIndex_eq_of_isSum [Finite F] {L V K : Subgroup 𝔾} {α : ↥L →* 
     rw [MonoidHom.mem_ker, Subgroup.mem_subgroupOf]
     exact N.ker v
   rw [Subgroup.relIndex, ← hker, Subgroup.index_ker, MonoidHom.range_eq_top.mpr N.surj,
-    Subgroup.card_top, card_natMod]
-
-theorem eq_zero_of_forall_dualMat_mulVec {c : Fin 3 → F}
-    (h : ∀ g : SL3 F, dualMat g *ᵥ c = c) : c = 0 := by
-  funext i
-  obtain ⟨j, hij⟩ : ∃ j : Fin 3, i ≠ j := ⟨i + 1, by fin_cases i <;> decide⟩
-  have h1 := congrFun (h (rootElt i j 1)) j
-  rw [dualMat_rootElt_mulVec hij, Pi.add_apply, Pi.single_eq_same] at h1
-  simpa using h1
+    Subgroup.card_top, card_fin3_fun]
 
 theorem mem_z_of_forall_commutator_mem {K W Z Lt : Subgroup 𝔾} {ψ : ↥K →* ↥(StatedSL 3 F)}
     (hd : IsSumOfNaturalModulesVia K W Z ψ true 1)
@@ -72,7 +63,7 @@ theorem mem_z_of_forall_commutator_mem {K W Z Lt : Subgroup 𝔾} {ψ : ↥K →
     (hxl : ∀ l ∈ Lt, ⁅x, l⁆ ∈ Z) : x ∈ Z := by
   set N := NatSec.ofIsSum hd
   rw [← N.coord_eq_zero_iff hx]
-  refine eq_zero_of_forall_dualMat_mulVec fun g => ?_
+  refine S45R.eq_zero_of_dualMat_fixed fun g => ?_
   obtain ⟨l, hl, rfl⟩ := hLt g
   have hlx : (l : 𝔾) * x⁻¹ * (l : 𝔾)⁻¹ ∈ W := N.conj_mem l (W.inv_mem hx)
   have e : ⁅x, (l : 𝔾)⁆ = x * ((l : 𝔾) * x⁻¹ * (l : 𝔾)⁻¹) := by
@@ -124,7 +115,7 @@ private def centMod (K W Z : Subgroup 𝔾) (hKZ : K ≤ Subgroup.normalizer (Z 
   carrier := {g | g ∈ K ∧ ∀ w ∈ W, ⁅w, g⁆ ∈ Z}
   one_mem' := ⟨K.one_mem, fun w _ => by rw [commutatorElement_one_right]; exact Z.one_mem⟩
   mul_mem' := fun {g g'} hg hg' => ⟨K.mul_mem hg.1 hg'.1, fun w hw => by
-    rw [commutatorElement_mul_right_conj]
+    rw [cmE_mul_right]
     exact Z.mul_mem (hg.2 w hw) ((Subgroup.mem_normalizer_iff.mp (hKZ hg.1) _).mp (hg'.2 w hw))⟩
   inv_mem' := fun {g} hg => ⟨K.inv_mem hg.1, fun w hw => by
     have e : ⁅w, g⁻¹⁆ = g⁻¹ * ⁅w, g⁆⁻¹ * g⁻¹⁻¹ := by
@@ -203,7 +194,7 @@ theorem layers_inf_sup {V₀ V₁ B : Subgroup 𝔾} (h₀ : LastLayer K Q U Z V
       (fun b hb a ha => (Subgroup.mem_normalizer_iff.mp (h₀.dual.1 (hV₁K hb)) a).mp ha) hxS
     have hv₀Z : v₀ ∈ Z := hfix₀ hv₀ fun l hl => by
       have hx := hB _ hxB l hl
-      rw [commutatorElement_mul_left_conj] at hx
+      rw [commutatorElement_mul_left'] at hx
       have ha : ⁅v₀, l⁆ ∈ V₀ :=
         h₀.commutator_lt_le h (Subgroup.commutator_mem_commutator hv₀ hl)
       have hb : ⁅v₁, l⁆ ∈ V₁ :=
@@ -230,7 +221,7 @@ theorem layers_inf_sup {V₀ V₁ B : Subgroup 𝔾} (h₀ : LastLayer K Q U Z V
     Finite.of_injective _ (Subgroup.inclusion_injective (hSV.trans hVK))
   have hS : Z.relIndex (V₀ ⊔ V₁) = Nat.card F ^ 6 := by
     rw [← Subgroup.relIndex_mul_relIndex _ _ _ hZ₁ le_sup_right, relIndex_eq_of_isSum h₁.dual,
-      relIndex_sup_eq (hV₀K.trans h₁.dual.1), ← Subgroup.inf_relIndex_left, hI,
+      relIndex_sup_right_of_le_normalizer (hV₀K.trans h₁.dual.1), ← Subgroup.inf_relIndex_left, hI,
       relIndex_eq_of_isSum h₀.dual]
     ring
   have hge : Nat.card F ^ 6 ≤ B.relIndex (V₀ ⊔ V₁) := by
@@ -239,7 +230,7 @@ theorem layers_inf_sup {V₀ V₁ B : Subgroup 𝔾} (h₀ : LastLayer K Q U Z V
       (by rw [Subgroup.relIndex]; exact Subgroup.index_ne_zero_of_finite)
   have hmul := Subgroup.relIndex_mul_relIndex _ _ _ (le_sup_right : B ≤ V₀ ⊔ V₁ ⊔ B)
     (sup_le hSV hBV)
-  rw [relIndex_sup_eq (hSV.trans hVB)] at hmul
+  rw [relIndex_sup_right_of_le_normalizer (hSV.trans hVB)] at hmul
   have hr0 : (V₀ ⊔ V₁ ⊔ B).relIndex V ≠ 0 := by
     rw [Subgroup.relIndex]
     exact Subgroup.index_ne_zero_of_finite
@@ -328,7 +319,7 @@ theorem lastHyp_of (h463 : I463) (h465 : I465) (h466b : I466b) (h467 : I467)
     intro x hx l hl
     exact ((mem_bloc_iff h hb hα).mp hx).2 l hl
   exact
-    { fin := finite_stab h hα
+    { fin := S310.finite_stab_of_isMVtx h hα
       surj := hψs
       nat := hψU
       ker := toSL3_eq_one_iff_mem_qv h hφ hα hψU
@@ -374,7 +365,7 @@ theorem exists_lastLayer_cfg (h14 : MS14AS) (hSQ : SQTKQuot) (h465 : I465) (h467
   have hb : 2 < critDist (puAmalgam h.le) := by omega
   have hb0 : 0 < critDist (puAmalgam h.le) := by omega
   obtain ⟨n, hn⟩ := hφ.1
-  have hKα := finite_stab h hα
+  have hKα := S310.finite_stab_of_isMVtx h hα
   have hγ : IsMVtx (puAmalgam h.le) γ := by
     have h1 := isMVtx_iff_of_adj _ hαβ
     have h2 := isMVtx_iff_of_adj _ hβγ
@@ -403,7 +394,7 @@ theorem exists_lastLayer_cfg (h14 : MS14AS) (hSQ : SQTKQuot) (h465 : I465) (h467
   set Y := ZM (puAmalgam h.le) γ ⊔ ZM _ α with hY
   have hYK : Y ≤ stab _ α := sup_le hZγK hZαK
   have hYZ : (ZM (puAmalgam h.le) α).relIndex Y ≤ Fintype.card F := by
-    rw [hY, relIndex_sup_eq (hZγK.trans hZn)]
+    rw [hY, relIndex_sup_right_of_le_normalizer (hZγK.trans hZn)]
     have hq := (h465 G M T L F φ ⟨h, hmin, hb4, hφ⟩ γ β hγ hβγ.symm).2.1
     rw [← hq]
     exact Subgroup.relIndex_le_of_le_left (zh_le_zm _ hαβ)
@@ -511,7 +502,7 @@ theorem exists_lastLayer_cfg (h14 : MS14AS) (hSQ : SQTKQuot) (h465 : I465) (h467
         ≤ (Uloc h.le L α).relIndex (P ⊔ Uloc h.le L α) :=
           Subgroup.relIndex_le_of_le_right (sup_le_sup_right hWA _)
             (by rw [Subgroup.relIndex]; exact Subgroup.index_ne_zero_of_finite)
-      _ = (Uloc h.le L α).relIndex P := relIndex_sup_eq (hPK.trans hLH.nat.1)
+      _ = (Uloc h.le L α).relIndex P := relIndex_sup_right_of_le_normalizer (hPK.trans hLH.nat.1)
       _ ≤ (critR (puAmalgam h.le) α α').relIndex P :=
           Subgroup.relIndex_le_of_le_left hRle
             (by rw [Subgroup.relIndex]; exact Subgroup.index_ne_zero_of_finite)

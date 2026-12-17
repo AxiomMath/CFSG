@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentClassification.AschbacherToolkitBenderBasic
+import CFSG.Mathlib.Algebra.Group.End
 
 public section
 
@@ -56,16 +57,8 @@ theorem mem_sylowCenter_map' (e : G ≃* G') {S : Subgroup G} {g' : G'} :
     g' ∈ sylowCenter (S.map e.toMonoidHom) ↔ e.symm g' ∈ sylowCenter S := by
   rw [← mem_sylowCenter_map e, MulEquiv.apply_symm_apply]
 
-theorem congr_conj (e : G ≃* G') (s : G) : MulAut.congr e (MulAut.conj s) = MulAut.conj (e s) := by
-  ext g'
-  simp only [MulAut.congr_apply, MulEquiv.trans_apply, MulAut.conj_apply, map_mul, map_inv,
-    MulEquiv.apply_symm_apply]
-
 theorem congr_apply' (e : G ≃* G') (α : MulAut G) (g : G) : MulAut.congr e α (e g) = e (α g) := by
   simp only [MulAut.congr_apply, MulEquiv.trans_apply, MulEquiv.symm_apply_apply]
-
-theorem congr_symm_apply' (e : G ≃* G') (α' : MulAut G') (g : G) :
-    (MulAut.congr e).symm α' g = e.symm (α' (e g)) := rfl
 
 theorem mem_normalizer_map (e : G ≃* G') {S : Subgroup G} {n : G}
     (hn : n ∈ Subgroup.normalizer (S : Set G)) :
@@ -86,7 +79,7 @@ theorem AutControlAt.map_mulEquiv {G' : Type*} [Group G'] {S : Subgroup G} (h : 
   intro α' hn hz hpow hout
   set α := (MulAut.congr e).symm α' with hαdef
   have hα' : α' = MulAut.congr e α := by rw [hαdef, MulEquiv.apply_symm_apply]
-  have happ : ∀ g, α g = e.symm (α' (e g)) := fun g => congr_symm_apply' e α' g
+  have happ : ∀ g, α g = e.symm (α' (e g)) := fun g => automorphismTransport_symm_apply e α' g
   have hn' : ∀ s ∈ S, α s ∈ S := by
     intro s hs
     rw [happ, ← mem_map_iff' e]
@@ -101,15 +94,15 @@ theorem AutControlAt.map_mulEquiv {G' : Type*} [Group G'] {S : Subgroup G} (h : 
   have hout' : ∀ s ∈ S, α ≠ MulAut.conj s := by
     intro s hs heq
     apply hout (e s) ((mem_map_iff e).mpr hs)
-    rw [hα', heq, congr_conj]
+    rw [hα', heq, congr_mulAutConj]
   obtain ⟨⟨s, hs, hs2⟩, hfix, ⟨t, ht, htZ⟩⟩ := h α hn' hz' hpow' hout'
   refine ⟨⟨e s, (mem_map_iff e).mpr hs, ?_⟩, ?_, ⟨e t, (mem_map_iff e).mpr ht, ?_⟩⟩
-  · rw [hα', ← map_pow, hs2, congr_conj]
+  · rw [hα', ← map_pow, hs2, congr_mulAutConj]
   · rintro ⟨z', hz'Z, hz'2⟩ t' ht' hfix'
     have hzZ : e.symm z' ∈ sylowCenter S := (mem_sylowCenter_map' e).mp hz'Z
     have h2 : α ^ 2 = MulAut.conj (e.symm z') := by
       apply (MulAut.congr e).injective
-      rw [map_pow, ← hα', hz'2, congr_conj, MulEquiv.apply_symm_apply]
+      rw [map_pow, ← hα', hz'2, congr_mulAutConj, MulEquiv.apply_symm_apply]
     have htS : e.symm t' ∈ S := (mem_map_iff' e).mp ht'
     have hαt : α (e.symm t') = e.symm t' := by
       rw [happ, MulEquiv.apply_symm_apply, hfix']

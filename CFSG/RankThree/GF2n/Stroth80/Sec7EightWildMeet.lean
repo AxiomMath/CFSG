@@ -25,7 +25,7 @@ theorem step76EightWildMeet_of_inputs (h34 : Stroth34Statement) (h71 : Stroth71S
   obtain ⟨hHcard, hUcard⟩ := sec7_Hset_card8 h34 h310chi hc hs h4 M₀ ρ b hS ψ hψ hrange
   have ht : t ∈ LB M Q B := hs.toSec5.mem
   have hVQ : Vt M (LB M Q B) B Z t ≤ Q := hc.Vt_le_Q t
-  have hZV : Z ≤ Vt M (LB M Q B) B Z t := sec39_Z_le_Vt
+  have hZV : Z ≤ Vt M (LB M Q B) B Z t := aux_Z_le_Vt
   have hd : g⁻¹ * y * g ∈ LB M Q B ⊓ hc.CN t := mem_conjSubgroup.mp hy
   have hyM : y ∈ M := by
     have h3 := M.mul_mem (M.mul_mem hgM (hc.LB_le_M hd.1)) (M.inv_mem hgM)
@@ -73,7 +73,7 @@ theorem step76EightWildMeet_of_inputs (h34 : Stroth34Statement) (h71 : Stroth71S
   have hS'card : Nat.card (M₀.img S') = Nat.card K ^ 7 := by
     have hS'eq : S' = conjSubgroup g ((Vt M (LB M Q B) B Z t ⊓ QB B) ⊔ Z) := by
       show (conjSubgroup g (Vt M (LB M Q B) B Z t) ⊓ QB (conjSubgroup g B)) ⊔ Z = _
-      rw [conjSubgroup_sup', conjSubgroup_inf, QB_conj, hc.conj_Z_eq hgM]
+      rw [Tim77.conjSubgroup_sup_t77, conjSubgroup_inf, QB_conj, hc.conj_Z_eq hgM]
     rw [hS'eq, sec7_card_img_conj hc M₀ ρ b hS hgM le_sup_right]
     exact hHcard
   have : Finite M₀.E := Module.finite_of_finite K

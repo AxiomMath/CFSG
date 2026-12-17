@@ -39,16 +39,16 @@ theorem spGen_mem_flagSub {N : Matrix (Fin r ⊕ Fin r) (Fin r ⊕ Fin r) K}
   show InFlag (Matrix.toLin' N) (Matrix.toLin'
     (((spGen w w' h : StatedSp r K) : GL (Fin r ⊕ Fin r) K) :
       Matrix (Fin r ⊕ Fin r) (Fin r ⊕ Fin r) K))
-  rw [coe_spGen, map_add, Matrix.toLin'_one]
+  rw [coe_spGen, map_add, Matrix.toLin'_apply' (1 : Matrix (Fin r ⊕ Fin r) (Fin r ⊕ Fin r) K), Matrix.mulVecLin_one]
   have hX := symX_nilRad hs hw hw'
   obtain ⟨h1, h2⟩ := N_symX hs (mem_Wm.1 hw).1 (mem_kerN.1 hw')
   refine inFlag_one_add ?_ ?_ ?_
   · rw [toLin'_mul_eq, toLin'_mul_eq, h1, h2]
   · intro x hx
-    rw [Matrix.toLin'_apply]
+    rw [Matrix.toLin'_apply' (symX w w'), Matrix.mulVecLin_apply]
     exact mem_Wm_iff.1 (hX.2.1 x (mem_kerN_iff.2 hx))
   · intro x hx
-    rw [Matrix.toLin'_apply]
+    rw [Matrix.toLin'_apply' (symX w w'), Matrix.mulVecLin_apply]
     exact hX.2.2 x (mem_Wm_iff.2 hx)
 
 theorem sp_mem_flagSub {N : Matrix (Fin r ⊕ Fin r) (Fin r ⊕ Fin r) K} {sg : StatedSp r K}
@@ -56,7 +56,7 @@ theorem sp_mem_flagSub {N : Matrix (Fin r ⊕ Fin r) (Fin r ⊕ Fin r) K} {sg : 
     sg ∈ flagSub (spRep r K) (Matrix.toLin' N) := by
   show InFlag (Matrix.toLin' N) (Matrix.toLin'
     ((sg : GL (Fin r ⊕ Fin r) K) : Matrix (Fin r ⊕ Fin r) (Fin r ⊕ Fin r) K))
-  rw [hsg, map_add, Matrix.toLin'_one]
+  rw [hsg, map_add, Matrix.toLin'_apply' (1 : Matrix (Fin r ⊕ Fin r) (Fin r ⊕ Fin r) K), Matrix.mulVecLin_one]
   refine inFlag_one_add rfl ?_ ?_
   · intro x hx
     rw [LinearMap.mem_ker.1 hx]
@@ -103,7 +103,7 @@ theorem kdCharPAt_C (q : TauCeti.PrimePower) (r : ℕ) (hv : (TauCeti.LieTypeInd
   have hrange := (TauCeti.LieTypeIndex.inStandardRange_iff _).1
     ((TauCeti.LieTypeIndex.valid_iff _).1 hv).1
   have hr3 : 3 ≤ r := hrange.1
-  have hfin := CFSG.QuasithinUnique.SQTK.finite_validIndex_fixedField (⟨.C r q, hv⟩ :
+  have hfin := TauCeti.ValidLieTypeIndex.instFiniteSubtypeClosureMemSubfieldFixedField (⟨.C r q, hv⟩ :
     TauCeti.ValidLieTypeIndex)
   let K' := ↥(TauCeti.ValidLieTypeIndex.fixedField (⟨.C r q, hv⟩ : TauCeti.ValidLieTypeIndex))
   let e : (TauCeti.CFSGIndex.lie ⟨.C r q, hv⟩).Group ≃* StatedProj (StatedSp r K') :=

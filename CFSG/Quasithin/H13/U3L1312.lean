@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.H13.U3L1312P
 public import CFSG.Quasithin.H13.U3G2
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -17,13 +18,6 @@ variable {G : Type} [Group G]
 
 theorem conjugate_eq_cjSub' (A : Subgroup G) (g : G) : CFSG.conjugate A g = cjSub g⁻¹ A := rfl
 
-theorem cjSub_eq_self {V : Subgroup G} {n : G} (hn : n ∈ normalizer (V : Set G)) :
-    cjSub n V = V :=
-  B2F.mem_normalizer_iff_cjSub_eq.1 hn
-
-theorem cjSub_eq_bot_iff' (n : G) {X : Subgroup G} : cjSub n X = ⊥ ↔ X = ⊥ :=
-  Subgroup.map_eq_bot_iff_of_injective X (MulAut.conj n).injective
-
 theorem cjSub_inf_centralizer_self {V Y : Subgroup G} {n : G}
     (hn : n ∈ normalizer (V : Set G)) :
     cjSub n Y ⊓ centralizer (V : Set G) = cjSub n (Y ⊓ centralizer (V : Set G)) := by
@@ -31,7 +25,7 @@ theorem cjSub_inf_centralizer_self {V Y : Subgroup G} {n : G}
 
 theorem commutator_cjSub_mul {V : Subgroup G} {n : G} (hn : n ∈ normalizer (V : Set G)) (x : G) :
     ⁅V, cjSub (n * x) V⁆ = cjSub n ⁅V, cjSub x V⁆ := by
-  rw [cjSub_mul, cjSub_commutator_eq, cjSub_eq_self hn]
+  rw [cjSub_mul, S152N.cjSub_commutator, cjSub_eq_self hn]
 
 @[expose] def PairHyp (V : Subgroup G) (x : G) : Prop :=
   ⁅V, cjSub x V⁆ ≠ ⊥ ∧ ⁅V, cjSub x V⁆ ≤ V ⊓ cjSub x V
@@ -40,7 +34,7 @@ theorem PairHyp.mul {V : Subgroup G} {x n : G} (h : PairHyp V x)
     (hn : n ∈ normalizer (V : Set G)) : PairHyp V (n * x) := by
   obtain ⟨h1, h2⟩ := h
   refine ⟨?_, ?_⟩
-  · rw [commutator_cjSub_mul hn, Ne, cjSub_eq_bot_iff']
+  · rw [commutator_cjSub_mul hn, Ne, S152N.cjSub_eq_bot_iff]
     exact h1
   · rw [commutator_cjSub_mul hn, cjSub_mul]
     calc cjSub n ⁅V, cjSub x V⁆ ≤ cjSub n (V ⊓ cjSub x V) := cjSub_mono h2
@@ -49,9 +43,9 @@ theorem PairHyp.mul {V : Subgroup G} {x n : G} (h : PairHyp V x)
 theorem PairHyp.inv {V : Subgroup G} {x : G} (h : PairHyp V x) : PairHyp V x⁻¹ := by
   obtain ⟨h1, h2⟩ := h
   have e : ⁅V, cjSub x⁻¹ V⁆ = cjSub x⁻¹ ⁅V, cjSub x V⁆ := by
-    rw [cjSub_commutator_eq, cjSub_inv_cjSub, commutator_comm]
+    rw [S152N.cjSub_commutator, cjSub_inv_cjSub, commutator_comm]
   refine ⟨?_, ?_⟩
-  · rw [e, Ne, cjSub_eq_bot_iff']
+  · rw [e, Ne, S152N.cjSub_eq_bot_iff]
     exact h1
   · rw [e]
     calc cjSub x⁻¹ ⁅V, cjSub x V⁆ ≤ cjSub x⁻¹ (V ⊓ cjSub x V) := cjSub_mono h2
@@ -70,11 +64,11 @@ theorem exists_isA1
   obtain ⟨h1, h2⟩ := h
   have hVab := isElemAbelian_of_isElementaryAbelian' V
   have hXN : cjSub x V ≤ normalizer (V : Set G) :=
-    le_normalizer_of_commutator_le (h2.trans inf_le_left)
+    le_normalizer_of_commutator_le_self (h2.trans inf_le_left)
   have hXab : IsElemAbelian 2 (cjSub x V) := isElemAbelian_cjSub hVab
   obtain ⟨P, hP⟩ := exists_sylow_of_quasithinIsSylowTwo S.hH.sylow
   obtain ⟨c, hcN, hcT⟩ := exists_cjSub_le_of_sylow P (by rw [hP]; exact S.hTV) hXN
-    (B2F.isPGroup_of_isElemAbelian hXab)
+    (G92.isPGroup_two_of_elem hXab)
   rw [hP, ← cjSub_mul] at hcT
   have hX₁N : cjSub (c * x) V ≤ normalizer (V : Set G) := hcT.trans S.hTV
   have hX₁ab : IsElemAbelian 2 (cjSub (c * x) V) := isElemAbelian_cjSub hVab
@@ -103,14 +97,14 @@ theorem exists_isA1
       rw [eq_bot_iff]
       intro e he
       obtain ⟨k, hk, rfl⟩ := (mem_iff_IE (S.imgL_le_S0L hcT)).1 he
-      rw [← hmE, ofMask_one, Finset.mem_singleton] at hk
+      rw [← hmE, CertificateChecks.Batch17021.ofMask_one_6, Finset.mem_singleton] at hk
       rw [hk, s0L_zero]
       exact Subgroup.one_mem _
     have hC := (S.imgL_eq_bot_iff hX₁N).1 hbot
     have h4 : ⁅V, cjSub (c * x) V⁆ = ⊥ := by
       rw [commutator_comm]
       exact commutator_eq_bot_iff_le_centralizer.2 hC
-    rw [commutator_cjSub_mul hcN, cjSub_eq_bot_iff'] at h4
+    rw [commutator_cjSub_mul hcN, S152N.cjSub_eq_bot_iff] at h4
     exact h1 h4
   ·
     obtain ⟨l, -, hlN, hlspec⟩ := S.exists_lift yGL_mem
@@ -137,7 +131,7 @@ theorem exists_pairEq_of_le
   obtain ⟨n, hn, hA⟩ := S.exists_isA1 h hO
   obtain ⟨-, h2⟩ := h.mul hn
   have hXN : cjSub (n * x) V ≤ normalizer (V : Set G) :=
-    le_normalizer_of_commutator_le (h2.trans inf_le_left)
+    le_normalizer_of_commutator_le_self (h2.trans inf_le_left)
   have hP := S.pairEq_of_isA1 hXN (isElemAbelian_cjSub (isElemAbelian_of_isElementaryAbelian' V))
     (by rw [card_cjSub, S.hV64]) h2 hA
   exact ⟨n, hn, hP, S.v1Of_eq_of_isA1 hXN hP hA⟩

@@ -3,6 +3,8 @@ module
 public import Certificates.Kernel.UnitarySix.Sec3.F3601
 public import CFSG.Certificates.Kernel.U6Sec3ChainSound
 import CFSG.Certificates.Kernel.Common.Harness
+import CFSG.Mathlib.Data.List.Basic
+import CFSG.Shared.Mathlib.Algebra.Order.Ring.Star_3
 
 public section
 
@@ -55,7 +57,7 @@ theorem zA3_L' : zA3At (unpack 693 10 (prodL 693 10 (mask 10) L)) = zA3L (wK we)
   have hX := prodL_canon hL
   have hE := PermK.canon perm_we
   unfold zA3At zA3L lvA4 ae
-  rw [chA3_K.O_any, range_any_congr fun j hj => commFail_unpack hL (PermK.canon (chA3_P j hj)),
+  rw [chA3_K.O_any, KernelS63.P4237.any_congr' fun j hj => commFail_unpack hL (PermK.canon (chA3_P j hj)),
     O_all_comm chA3_K chA3_P hX, chA4_K.sift' hX, (wK_spec (w := we) (by decide)).1,
     commFail_unpack hL hE, commA_unpack hX hE, strictB_eq, strictB_eq]
   rfl
@@ -70,7 +72,7 @@ theorem p2Kof' {X : ℕ} (h : p2K X = true) :
   have hX := PermK.canon hp
   unfold lvA3 lvP2
   rw [chA3_K.O_all, chP2_K.sift' hX,
-    range_all_congr fun j hj => by
+    CFSG.all_range_congr fun j hj => by
       rw [conj_unpack hp (PermK.canon (chA3_P j hj)),
         chA3_K.sift' (canon_comp hX (canon_comp (PermK.canon (chA3_P j hj)) (PermK.canon_inv hp)))]]
   exact h
@@ -86,7 +88,7 @@ theorem p2_L' (h : p2L L = true) : p2At (unpack 693 10 (prodL 693 10 (mask 10) L
         (ptL 10 (mask 10) L 2)) = false := by simpa using h
     have hA : (chA3.O.all fun s => labA3[(unpack 693 10 (prodL 693 10 (mask 10) L))[s[2]!]!]! ==
         labA3[(unpack 693 10 (prodL 693 10 (mask 10) L))[2]!]!) = false := by
-      rw [chA3_K.O_all, range_all_congr fun j hj => by
+      rw [chA3_K.O_all, CFSG.all_range_congr fun j hj => by
         have hj' := PermK.canon (chA3_P j hj)
         have h2 : pg 10 (mask 10) (CA3.S j) 2 < 693 := canon_lt hj' (by norm_num)
         rw [unpack_get (by norm_num : 2 < 693), prodL_get hL h2, prodL_get hL (by norm_num),

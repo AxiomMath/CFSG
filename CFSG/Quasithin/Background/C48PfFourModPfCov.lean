@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Quasithin.Background.F918F2
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -135,24 +136,6 @@ theorem twist_mul (γ δ : SpecialLinearGroup (Fin 4) (ZMod 2)) (y : Fin 6 → Z
 end Twist
 
 
-theorem exists_eq_of_card_two {Z : Subgroup W} (hZ2 : Nat.card Z = 2) :
-    ∃ z ∈ Z, z ≠ 1 ∧ ∀ w ∈ Z, w = 1 ∨ w = z := by
-  obtain ⟨⟨z, hz⟩, hz1, hu⟩ := (Nat.card_eq_two_iff' (1 : ↥Z)).1 hZ2
-  refine ⟨z, hz, fun h => hz1 (Subtype.ext h), fun w hw => ?_⟩
-  by_cases hw1 : w = 1
-  · exact Or.inl hw1
-  · exact Or.inr (congrArg Subtype.val (hu ⟨w, hw⟩ fun h => hw1 (congrArg Subtype.val h)))
-
-theorem pow_val_add {z : W} (hz2 : z ^ 2 = 1) (a b : ZMod 2) :
-    z ^ (a + b).val = z ^ a.val * z ^ b.val := by
-  have h01 : ∀ c : ZMod 2, c = 0 ∨ c = 1 := by decide
-  rcases h01 a with rfl | rfl <;> rcases h01 b with rfl | rfl
-  · simp
-  · simp
-  · simp
-  · show z ^ (0 : ℕ) = z ^ 1 * z ^ 1
-    rw [← pow_add, hz2, pow_zero]
-
 open SteinbergCB.I16 in
 theorem cover_fixed_le (hW2 : ∀ w : W, w ^ 2 = 1) {Z : Subgroup W} (hZL : Z ≤ L)
     (hZ2 : Nat.card Z = 2) (hLinv : ∀ γ, ∀ u ∈ L, ρ γ u ∈ L) (hZfix : ∀ γ, ∀ w ∈ Z, ρ γ w = w)
@@ -219,7 +202,7 @@ theorem cover_fixed_le (hW2 : ∀ w : W, w ^ 2 = 1) {Z : Subgroup W} (hZL : Z �
     rw [h1, htoZ _ (htw _ _) _ (htw _ _), hfv δ, Pi.add_apply, Matrix.dotProduct_mulVec,
       Matrix.mulVec_transpose]
     simp [fv, ℓ, dotProduct_single]
-  obtain ⟨φ, hφ⟩ := exists_iso_alt8_carm
+  obtain ⟨φ, hφ⟩ := CGT.T75I.exists_iso_alt8_carm
   have hdet : ∀ g : GL (Fin 4) (ZMod 2), (g : Matrix (Fin 4) (Fin 4) (ZMod 2)).det = 1 := by
     intro g
     have hu : ∀ u : (ZMod 2)ˣ, u = 1 := by decide

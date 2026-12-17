@@ -4,6 +4,9 @@ public import CFSG.LocalAnalysis.RankFourTheoremC.PEmpty.L6LeavesKFactParabolicC
 public import CFSG.LocalAnalysis.RankFourTheoremC.PEmpty.L6LeavesKFactParabolicCoverAbstract
 public import CFSG.LocalAnalysis.RankThreeTheoremC.KFactProofs.Stroth.AlmostSimpleBInnerPClosure
 public import CFSG.LocalAnalysis.AGL81TheoremCD.Section14.KSylowTwo
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -26,26 +29,6 @@ theorem conj_mem_of_normal {N X : Subgroup A} (h : (N.subgroupOf X).Normal) {x n
     (hx : x ∈ X) (hn : n ∈ N) (hnX : n ∈ X) : x * n * x⁻¹ ∈ N := by
   have := h.conj_mem ⟨n, hnX⟩ (mem_subgroupOf.mpr hn) ⟨x, hx⟩
   simpa [mem_subgroupOf] using this
-
-omit [Finite A] in
-theorem normal_of_conj {N X : Subgroup A} (h : ∀ x ∈ X, ∀ n ∈ N, x * n * x⁻¹ ∈ N) :
-    (N.subgroupOf X).Normal :=
-  ⟨fun n hn g => by
-    rw [mem_subgroupOf] at hn ⊢
-    simpa using h g g.2 n hn⟩
-
-omit [Finite A] in
-theorem conj_mem_closure {S : Set A} {g : A} (hS : ∀ s ∈ S, g * s * g⁻¹ ∈ S) {h : A}
-    (hh : h ∈ closure S) : g * h * g⁻¹ ∈ closure S := by
-  induction hh using Subgroup.closure_induction with
-  | mem s hs => exact subset_closure (hS s hs)
-  | one => simp
-  | mul a b _ _ ha hb =>
-    have : g * (a * b) * g⁻¹ = (g * a * g⁻¹) * (g * b * g⁻¹) := by group
-    rw [this]; exact mul_mem ha hb
-  | inv a _ ha =>
-    have : g * a⁻¹ * g⁻¹ = (g * a * g⁻¹)⁻¹ := by group
-    rw [this]; exact inv_mem ha
 
 variable {p : ℕ}
 
@@ -80,7 +63,7 @@ theorem top_eq_closure (X : Subgroup A) : pSectionTop p X =
 theorem top_conj (hp : p.Prime) {X : Subgroup A} {x h : A} (hx : x ∈ X)
     (hh : h ∈ pSectionTop p X) : x * h * x⁻¹ ∈ pSectionTop p X := by
   rw [top_eq_closure] at hh ⊢
-  refine conj_mem_closure ?_ hh
+  refine conj_mem_closure_of_invariant ?_ hh
   rintro s (hs | ⟨hsX, hso⟩)
   · exact Or.inl (core_conj hp hx hs)
   · refine Or.inr ⟨mul_mem (mul_mem hx hsX) (inv_mem hx), ?_⟩

@@ -3,6 +3,12 @@ module
 public import CFSG.LocalAnalysis.ComponentClassification.RankTwoClassicalAS76aProofRigidLinCore
 public import CFSG.LocalAnalysis.ComponentInitial.LinearHigherOuterQuotients
 public import CFSG.LocalAnalysis.ComponentClassification.RankTwoClassicalAS76aProofLeviNoInv
+import CFSG.Mathlib.Algebra.CharP.Invertible
+import CFSG.Mathlib.Algebra.Group.Commutator
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
+import CFSG.Mathlib.Tactic.NormNum.BigOperators
+import CFSG.Shared.Mathlib.RingTheory.RegularLocalRing.Defs_16
 
 public section
 
@@ -512,14 +518,6 @@ section TorusLift
 
 variable {G : Type} [Group G] {A : Subgroup G} {K : Type} [Field K] [Finite K] [CharP K 2]
 
-omit [Field K] [Finite K] [CharP K 2] in
-theorem odd_card_sub_one_of_two_pow {m : ℕ} (hm : 1 ≤ m) (hK : Nat.card K = 2 ^ m) :
-    Odd (Nat.card K - 1) := by
-  rw [hK]
-  obtain ⟨j, hj⟩ : Even (2 ^ m) := Nat.even_pow.mpr ⟨even_two, by omega⟩
-  have : 1 ≤ 2 ^ m := Nat.one_le_two_pow
-  exact ⟨j - 1, by omega⟩
-
 omit [CharP K 2] in
 theorem pow_eq_one_of_theta_torus [Finite G] {θ : ↥A →* projectiveSL (2 + 2) K}
     (hker : θ.ker = center ↥A) {δ : G} (hδA : δ ∈ A) {c : Kˣ}
@@ -683,7 +681,7 @@ theorem exists_conj_lam_mem_range_two (h4 : 4 ≤ Nat.card K) (hq4 : ∃ s : Fin
         (perfectCore (A ⊓ centralizer ({p} : Set G)))).map (lam.comp γ.toMonoidHom)⁆ =
       ((leviW θ).subgroupOf (perfectCore (A ⊓ centralizer ({p} : Set G)))).map
         (lam.comp γ.toMonoidHom) := by
-    rw [← map_commutator, commutator_subgroupOf_eq_self hYX hYperf]
+    rw [← map_commutator, perfect_subgroupOf hYX hYperf]
   have hWX : ((leviW θ).subgroupOf (perfectCore (A ⊓ centralizer ({p} : Set G)))).map
       (lam.comp γ.toMonoidHom) ≤ stdX K hk := by
     rintro _ ⟨y, -, rfl⟩
@@ -965,7 +963,7 @@ theorem levLift_le_centralizer_of_normalizer {G : Type} [Group G] {A : Subgroup 
   have hconj : t * ⁅a, b⁆ * t⁻¹ = ⁅a, b⁆ := by
     rw [show t * ⁅a, b⁆ * t⁻¹ = ⁅t * a * t⁻¹, t * b * t⁻¹⁆ by
       simp only [commutatorElement_def]; group, hz₁, hz₂]
-    exact commutatorElement_mul_mul_of_commute' (hcomm hz₁A hz₁Z b (liftSub_le hb))
+    exact comm_mul_comm (hcomm hz₁A hz₁Z b (liftSub_le hb))
       (hcomm hz₂A hz₂Z a (liftSub_le ha)) (hcomm hz₁A hz₁Z z₂ hz₂A)
   calc ⁅a, b⁆ * t = t * ⁅a, b⁆ * t⁻¹ * t := by rw [hconj]
     _ = t * ⁅a, b⁆ := by group

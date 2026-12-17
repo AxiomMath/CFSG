@@ -2,6 +2,8 @@ module
 
 public import CFSG.Quasithin.Vol2.Ch5Sec1L34V2
 public import CFSG.GH74.QTGen4.DCopy.Quasithin.Vol2.Ch5Sec1L34Lem521
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
 
 public section
 
@@ -121,7 +123,7 @@ theorem zpowers_le_normalizer_F4 (h5114 : Stmt5_1_14_first_F4) :
     Subgroup.zpowers (d * z * d⁻¹) ≤ Subgroup.normalizer (Z₁ : Set G) := by
   obtain ⟨hzb, -, -, -⟩ := s.b_props_F4 hz hz1 hd hd1 h5114
   rw [Subgroup.zpowers_le]
-  apply mem_normalizer_of_forall_conj_mem'
+  apply mem_normalizer_of_forall_conj_mem
   intro y hy
   rcases s.eq_one_or_eq hz hz1 hy with rfl | rfl
   · rw [mul_one, mul_inv_cancel]; exact Z₁.one_mem
@@ -174,7 +176,7 @@ theorem eq_or_eq_F4 (h5114 : Stmt5_1_14_first_F4) (hF : L2TorusFact) {W : Subgro
 
 theorem exists_conj_eq_F4 (h5114 : Stmt5_1_14_first_F4) (hF : L2TorusFact) {w : G}
     (hw : w ∈ conjClosure Z₁ D₃) (hw1 : w ≠ 1) : ∃ e ∈ D₃, e * w * e⁻¹ = z := by
-  have hd3 := pow_three_of_mem_of_card_three s.card_D₃ hd
+  have hd3 := LocalAnalysis.AGL81TheoremCD.Section8.P812Hyp.pow_three_of_mem_card_three s.card_D₃ hd
   obtain ⟨u, hu, rfl | rfl⟩ := s.mem_V₂_iff_F4 hz hz1 hd hd1 h5114 hF hw
   · rcases s.eq_one_or_eq hz hz1 hu with rfl | rfl
     · exact absurd rfl hw1
@@ -196,7 +198,7 @@ theorem z_mem_L₂_F4 (h5114 : Stmt5_1_14_first_F4) (hF : L2TorusFact) : z ∈ c
     have e1 : z * (d * z * d⁻¹) = (z * d * z⁻¹) * d⁻¹ := by rw [hzi]; group
     rw [e1]
     exact Subgroup.mul_mem _ (mem_conjClosure hzT hd) (Subgroup.inv_mem _ hdL₂)
-  have hd3 := pow_three_of_mem_of_card_three s.card_D₃ hd
+  have hd3 := LocalAnalysis.AGL81TheoremCD.Section8.P812Hyp.pow_three_of_mem_card_three s.card_D₃ hd
   have e2 : z = d * (z * (d * z * d⁻¹)) * d⁻¹ := by
     rw [← s.c_eq_F4 hz hz1 hd hd1 h5114 hF]
     have : d * (d ^ 2 * z * (d ^ 2)⁻¹) * d⁻¹ = d ^ 3 * z * (d ^ 3)⁻¹ := by group

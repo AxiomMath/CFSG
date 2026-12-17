@@ -1,25 +1,11 @@
 module
 
 public import CFSG.LocalAnalysis.StandardType.GGTriD4LineModel
+import CFSG.Mathlib.RingTheory.Norm.Defs
 
 public section
 
 namespace CFSG.StandardType
-
-private lemma l02qj7a_det_mul (k K : Type) [Field k] [Field K] [Algebra k K]
-    (g g' : GL (Fin 3) k) (c c' : Kˣ)
-    (h : Matrix.GeneralLinearGroup.det g = Units.map (Algebra.norm k (S := K)) c)
-    (h' : Matrix.GeneralLinearGroup.det g' = Units.map (Algebra.norm k (S := K)) c') :
-    Matrix.GeneralLinearGroup.det (g * g') =
-      Units.map (Algebra.norm k (S := K)) (c * c') := by
-  rw [map_mul, map_mul, h, h']
-
-private lemma l02qj7a_det_inv (k K : Type) [Field k] [Field K] [Algebra k K]
-    (g : GL (Fin 3) k) (c : Kˣ)
-    (h : Matrix.GeneralLinearGroup.det g = Units.map (Algebra.norm k (S := K)) c) :
-    Matrix.GeneralLinearGroup.det g⁻¹ =
-      Units.map (Algebra.norm k (S := K)) c⁻¹ := by
-  rw [map_inv, map_inv, h]
 
 theorem kgLangT3_model_comm_ne_one (k K : Type) [Field k] [Field K] [Algebra k K] [Finite K]
     (hdeg : Module.finrank k K = 3) (σ : K ≃ₐ[k] K) (hσ : orderOf σ = 3)
@@ -45,13 +31,13 @@ theorem kgLangT3_model_comm_ne_one (k K : Type) [Field k] [Field K] [Algebra k K
     triD4LineSigma_mk k K σ g₁ c₁ h₁ (h₁.trans hN.symm)
   have hdet_mul1 : Matrix.GeneralLinearGroup.det (gx * g₁) =
       Units.map (Algebra.norm k (S := K)) (cx * s) :=
-    l02qj7a_det_mul k K gx g₁ cx s hx (h₁.trans hN.symm)
+    triD4Line_det_mul k K gx g₁ cx s hx (h₁.trans hN.symm)
   have hdet_inv : Matrix.GeneralLinearGroup.det gx⁻¹ =
       Units.map (Algebra.norm k (S := K)) cx⁻¹ :=
-    l02qj7a_det_inv k K gx cx hx
+    triD4Line_det_inv_norm k K gx cx hx
   have hdet_mul2 : Matrix.GeneralLinearGroup.det ((gx * g₁) * gx⁻¹) =
       Units.map (Algebra.norm k (S := K)) ((cx * s) * cx⁻¹) :=
-    l02qj7a_det_mul k K (gx * g₁) gx⁻¹ (cx * s) cx⁻¹ hdet_mul1 hdet_inv
+    triD4Line_det_mul k K (gx * g₁) gx⁻¹ (cx * s) cx⁻¹ hdet_mul1 hdet_inv
   have hcu : (cx * s) * cx⁻¹ = s := by
     simp [mul_comm, mul_left_comm]
   have hconj : triD4LineMk k K gx cx hx * triD4LineSigma k K σ (triD4LineMk k K g₁ c₁ h₁) *

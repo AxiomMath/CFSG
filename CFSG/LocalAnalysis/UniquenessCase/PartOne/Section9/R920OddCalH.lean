@@ -20,7 +20,7 @@ theorem opp_le_of_le_normalizer (S : SliceCore D L D₃ Y H) {E N : Subgroup G} 
     (hE3 : Nat.card E = 3) (hEN : E ≤ N) (hHN : H ≤ normalizer (N : Set G)) : Opp 3 Y ≤ N := by
   classical
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
-  have hXH : Opp 3 Y ≤ H := (opp_le 3 Y).trans S.Y_le_H
+  have hXH : Opp 3 Y ≤ H := (F09.opp_le_self 3 Y).trans S.Y_le_H
   let N₀ : Subgroup ↥(Opp 3 Y) := N.subgroupOf (Opp 3 Y)
   have hN₀ : N₀.Normal := ⟨fun n hn g => by
     have h1 := (Subgroup.mem_normalizer_iff.1 (hHN (hXH g.2)) (n : G)).1
@@ -71,7 +71,7 @@ theorem opp_le_of_le_normalizer (S : SliceCore D L D₃ Y H) {E N : Subgroup G} 
     have h4 := Nat.dvd_gcd h1 h2
     rw [(Nat.Coprime.pow k j (by norm_num : Nat.Coprime 3 2)).gcd_eq_one] at h4
     exact (QuotientGroup.eq_one_iff x).1 (orderOf_eq_one_iff.1 (Nat.dvd_one.1 h4))
-  calc Opp 3 Y = Opp 3 (Opp 3 Y) := (opp_opp 3 Y).symm
+  calc Opp 3 Y = Opp 3 (Opp 3 Y) := (PartTwo.close16_opp_idem 3 Y).symm
     _ ≤ N := by
       unfold Opp CFSG.RankThree.PartOne.pElementSubgroup
       rw [Subgroup.closure_le]
@@ -99,7 +99,7 @@ theorem mem_calH9 (hK3 : StronglyEmbeddedThree) (hK : UCK.K332Cyc) (h82 : F08.R8
     le_iSup (fun h : ↥H => (Opp 3 Y).map (MulAut.conj (h : G)).toMonoidHom) 1
       (Subgroup.mem_map.2 ⟨x, hE₀X hx, by simp⟩)
   have hge : 1 ≤ CFSG.Open.pRank 3 (F09.L9 Y H) :=
-    UC6S846.le_pRank' Nat.prime_three hE₀L9 (CFSG.GroupTheory.isElemAbelian_of_card_prime hE₀3)
+    GLTheoremA.S11.y10xE_le_pRank Nat.prime_three hE₀L9 (CFSG.GroupTheory.isElemAbelian_of_card_prime hE₀3)
       (k := 1) (by simpa using hE₀3)
   have hle : CFSG.Open.pRank 3 (F09.L9 Y H) ≤ 1 := by
     by_cases hsp : IsStronglyPEmbedded 3 D.M

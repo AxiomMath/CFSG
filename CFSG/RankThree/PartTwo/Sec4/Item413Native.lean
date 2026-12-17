@@ -36,7 +36,7 @@ theorem rankSporadic_of_J3
   · change CFSG.pRank 3 (NativeSporadic.M22 ⧸ Subgroup.center NativeSporadic.M22) ≤ 3
     exact pRank_quotient_center_le_three (by rw [CFSG.Sporadic.Mathieu.card_M22]; norm_num)
   · change CFSG.pRank 3 (NativeSporadic.M23 ⧸ Subgroup.center NativeSporadic.M23) ≤ 3
-    exact pRank_quotient_center_le_three (by rw [CFSG.RankThree.Asc83Table.M23.card_M23]; norm_num)
+    exact pRank_quotient_center_le_three (by rw [Sporadic.Schreier.m23_card]; norm_num)
   · change CFSG.pRank 3 (NativeSporadic.M24 ⧸ Subgroup.center NativeSporadic.M24) ≤ 3
     exact pRank_quotient_center_le_three (by rw [CFSG.Sporadic.Mathieu.card_M24]; norm_num)
   · change CFSG.pRank 3 (NativeSporadic.J1 ⧸ Subgroup.center NativeSporadic.J1) ≤ 3

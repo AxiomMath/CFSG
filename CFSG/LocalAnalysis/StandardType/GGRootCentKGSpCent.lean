@@ -4,6 +4,9 @@ public import CFSG.LocalAnalysis.StandardType.GGSixRootCentSummandTagsSp
 public import CFSG.LocalAnalysis.StandardType.GGSixRootCentSummandTagsOmBasic
 public import CFSG.LocalAnalysis.StandardType.GGSixAutStructurePSpHolds
 import CFSG.ThirdParty.QiuzhenCFSG.FeitThompson.Commutator.Core
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup_4
 
 public section
 
@@ -14,19 +17,6 @@ open CFSG.LieType.Universal.Symplectic
 open CFSG.LieType.Universal.Symplectic.SpExtras (elt)
 open CFSG.ClassicalInvolution.Models.SymplecticPairs
 open scoped commutatorElement
-
-private theorem card_eq_two_or_four_le (F : Type) [Field F] [Finite F] [CharP F 2] :
-    Nat.card F = 2 ∨ 4 ≤ Nat.card F := by
-  have := Fintype.ofFinite F
-  obtain ⟨k, -, hk⟩ := FiniteField.card F 2
-  rw [Nat.card_eq_fintype_card, hk]
-  rcases Nat.lt_or_ge (k : ℕ) 2 with h | h
-  · left
-    have hk1 : (k : ℕ) = 1 := by have := k.pos; omega
-    rw [hk1, pow_one]
-  · right
-    calc 4 = 2 ^ 2 := by norm_num
-      _ ≤ 2 ^ (k : ℕ) := Nat.pow_le_pow_right (by norm_num) h
 
 theorem pCoreOf_centralizer_siegDiag {F : Type} [Field F] [Finite F] [CharP F 2] {m : ℕ}
     (hm : 3 ≤ m) (i : Fin (m + 1)) :
@@ -41,12 +31,12 @@ theorem pCoreOf_centralizer_siegDiag {F : Type} [Field F] [Finite F] [CharP F 2]
   have hN'2 : IsPGroup 2 N' :=
     hN2.comap_of_injective (complSp F i).subtype (complSp F i).subtype_injective
   have hbot : N' = ⊥ := by
-    rcases card_eq_two_or_four_le F with h2 | h
+    rcases natCard_eq_two_or_four_le F with h2 | h
     · exact eq_bot_of_normal_of_isPGroup_of_mulEquiv_two h2 hm
         (complSpEquiv (K := F) i).symm N' hN' hN'2
     · have := hN'
       exact eq_bot_of_normal_of_isPGroup_complSp h (le_trans (by norm_num) hm) N' hN'2
-  exact RCSTOm.eq_bot_of_subgroupOf_eq_bot hN hbot
+  exact ComponentClassification.Asc76.Sec4.eq_bot_of_subgroupOf_eq_bot hN hbot
 
 theorem ggRCSOmSummand_shortBlock {F : Type} [Field F] [Finite F] [CharP F 2] {n : ℕ}
     (hK : Nat.card F = 2 ∨ 4 ≤ Nat.card F) :
@@ -56,7 +46,7 @@ theorem ggRCSOmSummand_shortBlock {F : Type} [Field F] [Finite F] [CharP F 2] {n
   have eS : S ≃* Matrix.SpecialLinearGroup (Fin 2) F :=
     (MonoidHom.ofInjective (shortBlock_injective h12)).symm
   rcases hK with hK | hK
-  · obtain ⟨e3⟩ := RCSPSL.nonempty_sl2_equiv_perm (F := F) hK
+  · obtain ⟨e3⟩ := LocalAnalysis.RankThreeTheoremC.TenThreeThree.ParabComm.Lin.nonempty_mulEquiv_perm_three_of_card_two (K := F) hK
     exact RCSTOm.ggRCSOmSummand_of_perm (eS.trans e3)
   · have hq : CFSG.IsQuasisimple S :=
       CFSG.LocalCores.isQuasisimple_of_mulEquiv eS.symm
@@ -65,7 +55,7 @@ theorem ggRCSOmSummand_shortBlock {F : Type} [Field F] [Finite F] [CharP F 2] {n
     have hZ : Subgroup.center S = ⊥ := by
       have e : S ≃* StatedSp 1 F := eS.trans (longBlockEquivOne F)
       rw [← CFSG.ComponentClassification.OuterAutomorphisms.center_map_equiv e.symm,
-        center_statedSp_eq_bot, Subgroup.map_bot]
+        LocalAnalysis.RankThreeTheoremC.KFactProofs.Stroth.AlmostSimple.center_statedSp_eq_bot, Subgroup.map_bot]
     exact RCSTOm.ggRCSOmSummand_of_isQuasisimple hq hZ
 
 theorem ggRCSOmSummand_spCompl12 {F : Type} [Field F] [Finite F] [CharP F 2] {m : ℕ}
@@ -75,7 +65,7 @@ theorem ggRCSOmSummand_spCompl12 {F : Type} [Field F] [Finite F] [CharP F 2] {m 
   have eT : T ≃* StatedSp (m + 1) F := (spCompl12Equiv F m).symm
   have hZ : Subgroup.center T = ⊥ := by
     rw [← CFSG.ComponentClassification.OuterAutomorphisms.center_map_equiv eT.symm,
-      center_statedSp_eq_bot, Subgroup.map_bot]
+      LocalAnalysis.RankThreeTheoremC.KFactProofs.Stroth.AlmostSimple.center_statedSp_eq_bot, Subgroup.map_bot]
   rcases hK with hK | hK
   · rcases Nat.lt_or_ge m 2 with hm2 | hm2
     ·
@@ -91,7 +81,7 @@ theorem ggRCSOmSummand_spCompl12 {F : Type} [Field F] [Finite F] [CharP F 2] {m 
             (⁅spCompl12 F 1, spCompl12 F 1⁆ : Subgroup (StatedSp (1 + 3) F))) = 3 := by
           rw [Subgroup.orderOf_mk, orderOf_nsElt]
         exact eq_bot_of_normal_of_isPGroup_of_orderOf_three hy M hM hM2
-      refine ⟨fun x hx hc => RCSTOm.eq_one_of_center_eq_bot hZ hx hc, ?_⟩
+      refine ⟨fun x hx hc => eq_one_of_comm_of_center hZ hx hc, ?_⟩
       intro N hNT hN2 hTN
       set NT : Subgroup (StatedSp (1 + 3) F) := ⁅N, T⁆ with hNTdef
       have hcomm_le_N : NT ≤ N := by
@@ -120,7 +110,7 @@ theorem ggRCSOmSummand_spCompl12 {F : Type} [Field F] [Finite F] [CharP F 2] {m 
         hcomm2.comap_of_injective (⁅T, T⁆).subtype (⁅T, T⁆).subtype_injective
       have hMbot : NT.subgroupOf ⁅T, T⁆ = ⊥ := hO2 _ hM hM2
       have hcomm_bot : NT = ⊥ :=
-        RCSTOm.eq_bot_of_subgroupOf_eq_bot hcomm_le_T' hMbot
+        ComponentClassification.Asc76.Sec4.eq_bot_of_subgroupOf_eq_bot hcomm_le_T' hMbot
       have hcent : N ≤ Subgroup.centralizer (T : Set (StatedSp (1 + 3) F)) := by
         rw [hNTdef] at hcomm_bot
         exact (Subgroup.commutator_eq_bot_iff_le_centralizer).mp hcomm_bot
@@ -132,7 +122,7 @@ theorem ggRCSOmSummand_spCompl12 {F : Type} [Field F] [Finite F] [CharP F 2] {m 
         exact Subtype.ext (Subgroup.mem_centralizer_iff.mp (hcent hnN)
           (g : StatedSp (1 + 3) F) g.2)
       have hNsub : N.subgroupOf T = ⊥ := le_bot_iff.mp (hNcenter.trans (le_of_eq hZ))
-      exact RCSTOm.eq_bot_of_subgroupOf_eq_bot hNT hNsub
+      exact ComponentClassification.Asc76.Sec4.eq_bot_of_subgroupOf_eq_bot hNT hNsub
     · have hq : CFSG.IsQuasisimple T :=
         CFSG.LocalCores.isQuasisimple_of_mulEquiv (spCompl12Equiv F m)
           (CFSG.LieType.Universal.Symplectic.isQuasisimple (m + 1) F (by omega)
@@ -149,7 +139,7 @@ theorem pCoreOf_centralizer_twoCentralElt {F : Type} [Field F] [Finite F] [CharP
     pCoreOf 2 (Subgroup.centralizer
       ({twoCentralElt (m + 3) 1 2 (0 : F) 1} : Set (StatedSp (m + 3) F))) =
       wRadical F (1 : Fin (m + 3)) 2 := by
-  have hcard := card_eq_two_or_four_le F
+  have hcard := natCard_eq_two_or_four_le F
   obtain ⟨hC, hSQ, hTQ, hST⟩ := RCSTSp.centralizer_a2_facts (F := F) (n := m)
   have hX : Subgroup.centralizer ({twoCentralElt (m + 3) 1 2 (0 : F) 1} :
       Set (StatedSp (m + 3) F)) =
@@ -209,19 +199,11 @@ theorem exists_std_of_rootInvolution {K : Type} [Field K] [Finite K] [CharP K 2]
         _ = w * elt ρ 1 * w⁻¹ := by rw [← hgij]
     rw [h2, hw, map_mul, map_mul, map_inv]
 
-private theorem pCoreOf_map_injective {G G' : Type*} [Group G] [Group G'] (r : ℕ) (f : G →* G')
-    (hf : Function.Injective f) (H : Subgroup G) :
-    pCoreOf r (H.map f) = (pCoreOf r H).map f := by
-  unfold pCoreOf
-  let φ : ↥H ≃* ↥(H.map f) := H.equivMapOfInjective f hf
-  rw [← CFSG.LieType.BorelTits.map_pCore_mulEquiv r φ, Subgroup.map_map, Subgroup.map_map]
-  congr 1
-
 theorem pCoreOf_range_inf_centralizer {U : Type*} [Group U] {G : Type} [Group G] {ψ : U →* G}
     (hψ : Function.Injective ψ) (x : U) :
     pCoreOf 2 (ψ.range ⊓ Subgroup.centralizer {ψ x}) =
       (pCoreOf 2 (Subgroup.centralizer {x})).map ψ := by
-  rw [RCSTSp.range_inf_centralizer_of_injective hψ]
-  exact pCoreOf_map_injective 2 ψ hψ _
+  rw [ggRCQL_range_inf_centralizer hψ]
+  exact LocalAnalysis.RankThreeTheoremC.SmallRankE3.FongLevi.pCoreOf_map_injective 2 ψ hψ _
 
 end CFSG.StandardType.KGSp

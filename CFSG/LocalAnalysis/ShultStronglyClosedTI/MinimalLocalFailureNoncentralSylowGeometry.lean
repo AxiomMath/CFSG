@@ -6,6 +6,8 @@ public import CFSG.LocalAnalysis.ProperTwoGeneratedCore.LocalCriterionOddCentral
 public import CFSG.LocalAnalysis.ProperTwoGeneratedCore.LocalCriterionThreePointClassFreeKernel
 public import CFSG.LocalAnalysis.ProperTwoGeneratedCore.LocalCriterionThreePointOppositePair
 public import CFSG.LocalAnalysis.ProperTwoGeneratedCore.LocalCriterionThreePointSylowBridge
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
 
 public noncomputable section
 
@@ -50,7 +52,7 @@ theorem noncentralSylow_triple_odd_core_central_quotient
         QuotientGroup.mk' (V.subgroupOf K)
           (⟨z, Subgroup.mem_sup_right (Subgroup.mem_zpowers z)⟩ : K) ∈
             Subgroup.center (K ⧸ V.subgroupOf K)) := by
-  refine Quotient.inductionOn' beta (fun x hbeta => ?_) hbeta
+  refine Quotient.inductionOn beta (fun x hbeta => ?_) hbeta
   let E := triplePointStabilizer H z (rightCosetMk H x)
   let K := E ⊔ Subgroup.zpowers z
   let V := (CFSG.oddCore E).map E.subtype
@@ -63,7 +65,7 @@ theorem noncentralSylow_triple_odd_core_central_quotient
       (triple_stabilizer_normal_in_generated h (rightCosetMk H x))
   have hVnormal : (V.subgroupOf K).Normal :=
     (Subgroup.normal_subgroupOf_iff_le_normalizer hVK).mpr
-      (hKN.trans (generatedPairGrowth_normalizer_le_characteristic_image E (CFSG.oddCore E)
+      (hKN.trans (normalizer_le_normalizer_characteristic_map E (CFSG.oddCore E)
         (CFSG.ComponentClassification.OddCore.characteristic E)))
   obtain ⟨hJnormal, hJodd, _, hJE, hcentral⟩ :=
     triple_opposite_kernel_odd_central_quotient h S hzS hzcenter x hbeta
@@ -142,10 +144,10 @@ theorem noncentralSylow_triple_centralizer_index
     (V.subgroupOf K) (E.subgroupOf K) zK
     ((Subgroup.orderOf_coe zK).symm.trans h.distinguished_order) hodd
     (Subgroup.subgroupOf_mono K hVE) hcentral
-  rw [centralizer_in_subgroup_eq_ambient_restriction,
+  rw [centralizer_subgroupOf_singleton,
     Subgroup.relIndex_subgroupOf (show E ≤ K from le_sup_left),
     Subgroup.relIndex_subgroupOf (hVE.trans le_sup_left)] at hindex
-  obtain ⟨t, ht⟩ := original_pair_flip_exists h beta hbeta
+  obtain ⟨t, ht⟩ := localPointHull_pair_flip_nonempty h beta hbeta
   have hm : C.relIndex B = Nat.card (conjugacyWithin H z) :=
     pair_stabilizer_z_centralizer_index_eq_class_card h S hzS hzcenter hbeta ht
   have hCE : B ⊓ C ≤ E := pair_z_centralizer_le_triple H z beta

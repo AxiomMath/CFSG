@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Inputs1719.UCTenSeven.OddReeTICount
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -11,15 +12,6 @@ open Subgroup
 section
 
 variable {Y : Type} [Group Y] [Finite Y] {S : Sylow 2 Y}
-
-omit [Finite Y] in
-private theorem orderOf_eq_seven_of_mem {X : Subgroup Y} (hX : Nat.card X = 7)
-    {x : Y} (hx : x ∈ X) (hx1 : x ≠ 1) : orderOf x = 7 := by
-  have hdvd : orderOf x ∣ 7 := by
-    simpa [hX] using Subgroup.orderOf_dvd_natCard X hx
-  rcases (Nat.dvd_prime Nat.prime_seven).mp hdvd with h | h
-  · exact absurd (orderOf_eq_one_iff.mp h) hx1
-  · exact h
 
 private theorem exists_ne_one_of_card_seven {X : Subgroup Y} (hX : Nat.card X = 7) :
     ∃ x ∈ X, x ≠ 1 := by
@@ -59,7 +51,7 @@ private theorem not_inverts_of_mem_normalizer (h : TICountHyp S) {X' : Subgroup 
   have hmem : x⁻¹ * x⁻¹ ∈ (S : Subgroup Y) := heq ▸ hmul
   have h8 : orderOf (x⁻¹ * x⁻¹) ∣ 8 := by
     simpa [h.card_eight] using Subgroup.orderOf_dvd_natCard (S : Subgroup Y) hmem
-  have hx7 : orderOf x = 7 := orderOf_eq_seven_of_mem hX' hx hx1
+  have hx7 : orderOf x = 7 := orderOf_eq_seven_of_mem_of_ne_one hX' hx hx1
   have h7 : orderOf (x⁻¹ * x⁻¹) ∣ 7 := by
     have hpow : x⁻¹ * x⁻¹ = (x ^ 2)⁻¹ := by simp [pow_two, mul_inv_rev]
     rw [hpow, orderOf_inv]
@@ -92,7 +84,7 @@ private theorem inverts_of_normalizes_card_seven {G : Type} [Group G] [Finite G]
   by_cases hx1 : x = 1
   · rw [hx1]
     simp
-  have hxord : orderOf x = 7 := orderOf_eq_seven_of_mem hX' hx hx1
+  have hxord : orderOf x = 7 := orderOf_eq_seven_of_mem_of_ne_one hX' hx hx1
   have hz2mem : (y * x) ^ 2 ∈ X' := by
     rw [pow_two]
     have h1 : (y * x) * (y * x) = (y * x * y⁻¹) * x := by
@@ -356,7 +348,7 @@ private theorem mem_inv_mul_of_mem_centralizer {X' : Subgroup Y} {u' : Y}
       nth_rewrite 2 [hxx]
       exact mul_inv_cancel x
     have hdvd : orderOf x ∣ 2 := orderOf_dvd_of_pow_eq_one (by rw [pow_two]; exact hx2)
-    have hx7 := orderOf_eq_seven_of_mem hX' hx hx1
+    have hx7 := orderOf_eq_seven_of_mem_of_ne_one hX' hx hx1
     have hcon : 7 ∣ 2 := by
       simp [hx7] at hdvd
     norm_num at hcon

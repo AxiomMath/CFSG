@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Quasithin.H13.L32NLem14325c
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -28,23 +29,6 @@ theorem s5_exists_conj_five : ∀ σ : Equiv.Perm (Fin 5), σ * σ = 1 → σ �
   decide +kernel
 
 variable {G : Type} [Group G]
-
-theorem map_conj_centralizer (h x : G) :
-    (Subgroup.centralizer ({x} : Set G)).map (MulAut.conj h).toMonoidHom =
-      Subgroup.centralizer ({h * x * h⁻¹} : Set G) := by
-  ext z
-  simp only [Subgroup.mem_map, MulEquiv.coe_toMonoidHom, MulAut.conj_apply,
-    Subgroup.mem_centralizer_singleton_iff]
-  constructor
-  · rintro ⟨w, hw, rfl⟩
-    calc h * w * h⁻¹ * (h * x * h⁻¹) = h * (w * x) * h⁻¹ := by group
-      _ = h * (x * w) * h⁻¹ := by rw [hw]
-      _ = h * x * h⁻¹ * (h * w * h⁻¹) := by group
-  · intro hz
-    refine ⟨h⁻¹ * z * h, ?_, by group⟩
-    calc h⁻¹ * z * h * x = h⁻¹ * (z * (h * x * h⁻¹)) * h := by group
-      _ = h⁻¹ * ((h * x * h⁻¹) * z) * h := by rw [hz]
-      _ = x * (h⁻¹ * z * h) := by group
 
 variable [Finite G] {T L V V₂ : Subgroup G} {g : G} {D : HatModelU (fsuU T V)}
 
@@ -154,14 +138,14 @@ theorem not_case_ii (h12810 : Lemma12_8_10) (hd : Module.finrank (ZMod 2) D.V = 
   rw [hii.card_zU] at hidx1
   have hidx2 : (vH T L V ⊓ Subgroup.centralizer ({x'} : Set G)).relIndex (vH T L V) ≤ 2 := by
     have hmapV : (vH T L V).map (MulAut.conj (hH : G)).toMonoidHom = vH T L V := by
-      have := conjugate_eq_of_mem_normalizer
+      have := CGT.PushingUpLit.CGT6.Nine7.conjugate_eq_of_mem_normalizer
         (le_normalizer_conjClosure (zL T L V) (l32nH T V) ((l32nH T V).inv_mem hH.2))
       unfold CFSG.conjugate at this
       rwa [inv_inv] at this
     have hmap : (vH T L V ⊓ Subgroup.centralizer ({x} : Set G)).map
         (MulAut.conj (hH : G)).toMonoidHom = vH T L V ⊓ Subgroup.centralizer ({x'} : Set G) := by
       rw [Subgroup.map_inf_eq _ _ _ (MulAut.conj (hH : G)).injective, hmapV,
-        map_conj_centralizer]
+        map_centralizer_conj]
     rw [← hmap, ← hmapV, Subgroup.relIndex_map_map_of_injective _ _ (MulAut.conj _).injective,
       hmapV]
     exact hidx1

@@ -17,8 +17,7 @@ public import CFSG.Quasithin.Vol2.GoldschmidtF431U42AutP6Fz
 public import CFSG.Quasithin.Vol2.GoldschmidtF431U42AutP6Mov
 public import Certificates.Data.CFSGNative.MonsterB.Rep4371Model
 public import Certificates.Kernel.J4Count.FixC
-public import Certificates.Kernel.J4Count.FixCPairBase1
-public import Certificates.Kernel.J4Count.KFactsBase
+import CFSG.Shared.Quasithin.Vol2.GoldschmidtF431U42AutP5bE16
 
 public section
 
@@ -169,21 +168,6 @@ section MaxElemAbelian
 
 variable {G : Type} [Group G] {M₁ M₂ : Subgroup G}
 
-theorem atIsElem {B : Subgroup G} (hab : ∀ a ∈ B, ∀ b ∈ B, a * b = b * a)
-    (hsq : ∀ a ∈ B, a * a = 1) : IsElemAbelian 2 B :=
-  ⟨isMulCommutative_iff.2 fun a b => Subtype.ext (hab a a.2 b b.2), fun x hx => by
-    rw [pow_two]
-    exact hsq x hx⟩
-
-theorem atElem_comm {B : Subgroup G} (h : IsElemAbelian 2 B) :
-    ∀ a ∈ B, ∀ b ∈ B, a * b = b * a :=
-  fun a ha b hb => congrArg Subtype.val (isMulCommutative_iff.1 h.1 ⟨a, ha⟩ ⟨b, hb⟩)
-
-theorem atElem_sq {B : Subgroup G} (h : IsElemAbelian 2 B) : ∀ a ∈ B, a * a = 1 :=
-  fun a ha => by
-    rw [← pow_two]
-    exact h.2 a ha
-
 theorem atConj_le_That : B6.conjSub yA A2h ≤ That := by
   intro x hx
   rw [B6.mem_conjSub] at hx
@@ -213,7 +197,7 @@ theorem atE16_data
     · rw [conjSub_card, iso.card_imgG (A2h_le_That.trans That_le_Bh), card_A2h]
   · have h := imgG_E16 iso (K := VA) (fun a ha b hb => VA_comm ha hb) fun a ha => VA_sq ha
     exact ⟨AutIso.imgG_VA_le iso, h.1, h.2, by
-      rw [iso.card_imgG VA_le_Bh, card_VA_eq]⟩
+      rw [iso.card_imgG VA_le_Bh, GH74.QTGen4.U42.ext_card_VA]⟩
 
 end MaxElemAbelian
 

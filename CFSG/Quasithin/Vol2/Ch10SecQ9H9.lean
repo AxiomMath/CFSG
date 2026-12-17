@@ -1,6 +1,11 @@
 module
 
 public import CFSG.Quasithin.Vol2.Ch10SecQ9H8
+import CFSG.Mathlib.Combinatorics.SimpleGraph.IncMatrix
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod_6
+import CFSG.Shared.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup_3
 
 public section
 
@@ -18,8 +23,8 @@ theorem matOf_mulVec {F : (Fin n → ZMod 2) → (Fin n → ZMod 2)}
   have hF0 : F 0 = 0 := by
     have h := hF 0 0
     rw [add_zero] at h
-    calc F 0 = F 0 + F 0 + F 0 := by rw [add_assoc, add_self_vec, add_zero]
-      _ = 0 := by rw [← h, add_self_vec]
+    calc F 0 = F 0 + F 0 + F 0 := by rw [add_assoc, inv_add_self_fin, add_zero]
+      _ = 0 := by rw [← h, inv_add_self_fin]
   set Fh : (Fin n → ZMod 2) →+ (Fin n → ZMod 2) := AddMonoidHom.mk' F hF with hFh
   have hx : x = ∑ j, x j • Pi.single j (1 : ZMod 2) := by
     ext i
@@ -70,7 +75,7 @@ theorem autVec_of_ne {v : Fin n → ZMod 2} (hv : v ≠ 0) :
 
 theorem autVec_smul (hα : ∀ x ∈ stabV v₀, α x ∈ stabV v₀)
     (g : Matrix.SpecialLinearGroup (Fin n) (ZMod 2)) : autVec hv₀ α (g • v₀) = α g • v₀ := by
-  have hv : g • v₀ ≠ 0 := mulVec_ne_zero g hv₀
+  have hv : g • v₀ ≠ 0 := B412.mulVec_ne_zero g hv₀
   rw [autVec_of_ne hv]
   set g' := Classical.choose (exists_mulVec_eq hv₀ hv)
   have hg' : g' • v₀ = g • v₀ := Classical.choose_spec (exists_mulVec_eq hv₀ hv)
@@ -91,7 +96,7 @@ theorem autVec_equivariant (hα : ∀ x ∈ stabV v₀, α x ∈ stabV v₀)
 
 theorem autVec_ne_zero {v : Fin n → ZMod 2} (hv : v ≠ 0) : autVec hv₀ α v ≠ 0 := by
   rw [autVec_of_ne hv]
-  exact mulVec_ne_zero _ hv₀
+  exact B412.mulVec_ne_zero _ hv₀
 
 theorem autVec_injective (hα : ∀ x ∈ stabV v₀, α x ∈ stabV v₀) :
     Function.Injective (autVec hv₀ α) := by
@@ -121,17 +126,17 @@ theorem autVec_add (hα : ∀ x ∈ stabV v₀, α x ∈ stabV v₀) (a b : Fin 
   by_cases hb : b = 0
   · rw [hb, add_zero, autVec_zero, add_zero]
   by_cases hab : a = b
-  · rw [hab, add_self_vec, autVec_zero, add_self_vec]
+  · rw [hab, inv_add_self_fin, autVec_zero, inv_add_self_fin]
   by_contra hne
-  have hab0 : a + b ≠ 0 := fun h => hab (eq_of_add_eq_zero_vec h)
+  have hab0 : a + b ≠ 0 := fun h => hab (vec_eq_of_add_eq_zero h)
   have hCA : autVec hv₀ α (a + b) ≠ autVec hv₀ α a := fun h => hb (by
     have h' := autVec_injective hα h
-    calc b = a + b + a := by rw [add_comm a b, add_assoc, add_self_vec, add_zero]
-      _ = 0 := by rw [h', add_self_vec])
+    calc b = a + b + a := by rw [add_comm a b, add_assoc, inv_add_self_fin, add_zero]
+      _ = 0 := by rw [h', inv_add_self_fin])
   have hCB : autVec hv₀ α (a + b) ≠ autVec hv₀ α b := fun h => ha (by
     have h' := autVec_injective hα h
-    calc a = a + b + b := by rw [add_assoc, add_self_vec, add_zero]
-      _ = 0 := by rw [h', add_self_vec])
+    calc a = a + b + b := by rw [add_assoc, inv_add_self_fin, add_zero]
+      _ = 0 := by rw [h', inv_add_self_fin])
   obtain ⟨h', h1, h2, h3⟩ := exists_fix_fix_move (autVec_ne_zero ha) (autVec_ne_zero hab0) hCA
     hCB hne
   have hαh : α (α.symm h') = h' := α.apply_symm_apply h'
@@ -145,12 +150,6 @@ theorem autVec_add (hα : ∀ x ∈ stabV v₀, α x ∈ stabV v₀) (a b : Fin 
   exact this.symm
 
 end Aut
-
-theorem mat_ext_mulVec {M N : Matrix (Fin n) (Fin n) (ZMod 2)} (h : ∀ x, M *ᵥ x = N *ᵥ x) :
-    M = N := by
-  ext i j
-  have := congrFun (h (Pi.single j 1)) i
-  simpa [mulVec_single_one] using this
 
 theorem eq_conj_of_stabV (hv₀ : v₀ ≠ 0) (α : MulAut (Matrix.SpecialLinearGroup (Fin n) (ZMod 2)))
     (hα : ∀ x ∈ stabV v₀, α x ∈ stabV v₀) :

@@ -5,6 +5,7 @@ public import CFSG.RankThree.PartTwo.Sec21.Item21LateProofGL33
 import CFSG.RankThree.PartTwo.Sec6.Item612Local
 import CFSG.RankThree.PartTwo.Sec21.Item222ProofCases
 import CFSG.RankThree.PartTwo.Sec21.Item21Early2ProofModels
+import CFSG.Mathlib.Data.Nat.Prime.Defs
 
 public section
 
@@ -53,36 +54,6 @@ namespace Item21LateProof
 
 variable {G : Type} [Group G]
 
-theorem card_zpowers_sup_zpowers [Finite G] {c d : G} (hcd : c * d = d * c) (hc3 : c ^ 3 = 1)
-    (hd3 : d ^ 3 = 1) (hc1 : c ≠ 1) (hdc : d ∉ Subgroup.zpowers c) :
-    Nat.card (Subgroup.zpowers c ⊔ Subgroup.zpowers d : Subgroup G) = 9 := by
-  have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
-  have hd1 : d ≠ 1 := fun h => hdc (h ▸ Subgroup.one_mem _)
-  have hcomm : ∀ x ∈ Subgroup.zpowers c, ∀ y ∈ Subgroup.zpowers d, x * y = y * x := by
-    intro x hx y hy
-    obtain ⟨i, rfl⟩ := Subgroup.mem_zpowers_iff.mp hx
-    obtain ⟨j, rfl⟩ := Subgroup.mem_zpowers_iff.mp hy
-    exact ((Commute.zpow_zpow hcd i j)).eq
-  obtain ⟨hcd', -⟩ := CFSG.GroupTheory.card_sup_mul_card_inf_of_commute _ _ hcomm
-  have hZc : Nat.card (Subgroup.zpowers c) = 3 := by
-    rw [Nat.card_zpowers, orderOf_eq_prime hc3 hc1]
-  have hZd : Nat.card (Subgroup.zpowers d) = 3 := by
-    rw [Nat.card_zpowers, orderOf_eq_prime hd3 hd1]
-  have hinf : Nat.card (Subgroup.zpowers c ⊓ Subgroup.zpowers d : Subgroup G) = 1 := by
-    have hdvd : Nat.card (Subgroup.zpowers c ⊓ Subgroup.zpowers d : Subgroup G) ∣ 3 :=
-      hZd ▸ Subgroup.card_dvd_of_le inf_le_right
-    rcases (Nat.dvd_prime Nat.prime_three).mp hdvd with h | h
-    · exact h
-    · exfalso
-      have heq : Subgroup.zpowers c ⊓ Subgroup.zpowers d = Subgroup.zpowers d :=
-        Subgroup.eq_of_le_of_card_ge inf_le_right (by rw [hZd, h])
-      have hmem : d ∈ Subgroup.zpowers c ⊓ Subgroup.zpowers d := by
-        rw [heq]
-        exact Subgroup.mem_zpowers d
-      exact hdc hmem.1
-  rw [hinf, mul_one, hZc, hZd] at hcd'
-  exact hcd'
-
 theorem mem_of_conj_invariant [Finite G] {A : Subgroup G}
     (hcomm : ∀ x ∈ A, ∀ y ∈ A, x * y = y * x) (h3 : ∀ x ∈ A, x ^ 3 = 1)
     (hA : Nat.card A = 27) {c d : G} (hcA : c ∈ A) (hc1 : c ≠ 1) (hdA : d ∈ A)
@@ -116,7 +87,7 @@ theorem mem_of_conj_invariant [Finite G] {A : Subgroup G}
   push Not at hmove
   set D := Subgroup.zpowers c ⊔ Subgroup.zpowers d with hD
   have hcd : c * d = d * c := hcomm c hcA d hdA
-  have hD9 := card_zpowers_sup_zpowers hcd hc3 hd3 hc1 hdc
+  have hD9 := HardMathSupport.Solomon.Coordinator.l3b_card_sup_zpowers hcd hc3 hd3 hc1 hdc
   have hDA : D ≤ A := sup_le (Subgroup.zpowers_le.mpr hcA) (Subgroup.zpowers_le.mpr hdA)
   have hwD : ∀ y ∈ D, w * y * w⁻¹ = y := by
     intro y hy
@@ -221,10 +192,10 @@ theorem item2119_of
     have := Item222Proof.isSimpleGroup_projSL_three (GaloisField 2 n)
     have hsimp : IsSimpleGroup (lBar L) := eL.isSimpleGroup
     have hZ : Subgroup.center (lBar L) = ⊥ :=
-      Item21Early2Proof.center_eq_bot_of_isSimpleGroup_of_not_prime (by
+      EvenSporadicStandard.HSStd.Zassenhaus.ONan.center_eq_bot_of_isSimpleGroup_of_not_prime_card (by
         obtain ⟨r, hr, hcard⟩ := card_projSL3_eq n
         rw [Nat.card_congr eL.toEquiv, hcard]
-        refine Item21Early2Proof.not_prime_of_four_dvd ?_
+        refine not_prime_of_four_dvd ?_
         rw [show (4 : ℕ) = 2 ^ 2 by norm_num]
         exact Dvd.dvd.mul_right (pow_dvd_pow 2 (by omega)) r)
     have hcZ : (QuotientGroup.mk' (aschbacherSolvableCore 3 L) ⟨c, hcL⟩ : lBar L) ∈
@@ -308,7 +279,7 @@ theorem item2119_of
     exact hnd h
   have hc3 : c ^ 3 = 1 := h3 c hcA
   have hd3 : d ^ 3 = 1 := h3 d hdA
-  have hD9 := card_zpowers_sup_zpowers (hcomm c hcA d hdA) hc3 hd3 hc1 hdc
+  have hD9 := HardMathSupport.Solomon.Coordinator.l3b_card_sup_zpowers (hcomm c hcA d hdA) hc3 hd3 hc1 hdc
   have hdvd : Nat.card X' ∣ 3 ^ 3 := by
     rw [show (3 : ℕ) ^ 3 = 27 by norm_num, ← hA27]
     exact Subgroup.card_dvd_of_le hX'A

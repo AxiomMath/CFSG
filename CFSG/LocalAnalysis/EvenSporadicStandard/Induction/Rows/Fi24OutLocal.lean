@@ -2,6 +2,9 @@ module
 
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Induction.Rows.Fi24OutFacts
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Induction.Rows.FiCoverLocal
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -85,7 +88,7 @@ theorem kAllInner (α : MulAut ↥K) : ∃ c ∈ K, ∀ k : ↥K, ((α k : ↥K)
 theorem central_inv : ∀ z ∈ (center K).map K.subtype, z * z = 1 → z = 1 ∨ z = u := by
   intro z hz hzz
   left
-  obtain ⟨hzK, hzc⟩ := mem_center_map_iff.1 hz
+  obtain ⟨hzK, hzc⟩ := mem_map_center_iff_ch615.1 hz
   have hzK' : (⟨z, hzK⟩ : ↥K) ∈ center ↥K := by
     rw [Subgroup.mem_center_iff]
     intro k

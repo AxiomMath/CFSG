@@ -2,6 +2,7 @@ module
 
 public import CFSG.LieType.SeitzGeneration.OutdiagHeis
 public import Mathlib.Algebra.Order.Ring.Star
+import CFSG.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
 
 public section
 
@@ -15,12 +16,6 @@ variable {F : Type*} [Field F] {n : ℕ}
 
 @[expose] def NonScalarGL (g : GL (Fin n) F) : Prop :=
   ∀ c : Fˣ, g ≠ Matrix.GeneralLinearGroup.scalar (Fin n) c
-
-theorem coe_scalarGL (c : Fˣ) :
-    ((Matrix.GeneralLinearGroup.scalar (Fin n) c : GL (Fin n) F) : Matrix (Fin n) (Fin n) F) =
-      (c : F) • 1 := by
-  rw [Matrix.GeneralLinearGroup.coe_scalar, Matrix.scalar_apply, Matrix.smul_eq_diagonal_mul,
-    Matrix.mul_one]
 
 theorem exists_scalarGL_of_coe_eq (hn : 0 < n) {g : GL (Fin n) F} {c : F}
     (h : (g : Matrix (Fin n) (Fin n) F) = c • 1) :
@@ -55,7 +50,7 @@ theorem nonScalarGL_lines_of_quasi {x y : GL (Fin n) F} {w : Fˣ}
     have h1 : y * x = x * y := hc.symm.eq
     rw [h1] at hyx
     exact mul_eq_right.1 hyx.symm
-  have hs := fun (c : Fˣ) (g : GL (Fin n) F) => commute_scalarGL c g
+  have hs := fun (c : Fˣ) (g : GL (Fin n) F) => scalar_commute_n c g
   refine ⟨fun c hc => key ?_, fun c hc => key ?_, fun c hc => key ?_, fun c hc => key ?_⟩
   · rw [hc]; exact hs c y
   · rw [hc]; exact (hs c x).symm
@@ -72,17 +67,10 @@ section Main
 
 variable {F : Type} [Field F]
 
-theorem det_scalarGL_three (c : Fˣ) :
-    Matrix.GeneralLinearGroup.det (Matrix.GeneralLinearGroup.scalar (Fin 3) c : GL (Fin 3) F) =
-      c ^ 3 := by
-  apply Units.ext
-  rw [Matrix.GeneralLinearGroup.val_det_apply, coe_scalarGL, Matrix.det_smul, Matrix.det_one,
-    mul_one, Fintype.card_fin, Units.val_pow_eq_pow_val]
-
 theorem cube_eq_one_of_quasi_commute {x y : GL (Fin 3) F} {w : Fˣ}
     (hyx : y * x = Matrix.GeneralLinearGroup.scalar (Fin 3) w * (x * y)) : w ^ 3 = 1 := by
   have h := congrArg Matrix.GeneralLinearGroup.det hyx
-  rw [map_mul, map_mul, map_mul, det_scalarGL_three, mul_comm (Matrix.GeneralLinearGroup.det y)]
+  rw [map_mul, map_mul, map_mul, det_scalar_units, mul_comm (Matrix.GeneralLinearGroup.det y)]
     at h
   exact mul_eq_right.1 h.symm
 
@@ -107,13 +95,13 @@ theorem pair_of_normalized (hcore : OuterHeisCore) (hF3 : 3 ∣ Nat.card F - 1)
           (Matrix.GeneralLinearGroup.scalar (Fin 3) w * (x * g)) := by rw [hrel]
       _ = Matrix.GeneralLinearGroup.scalar (Fin 3) w *
           (Matrix.GeneralLinearGroup.scalar (Fin 3) s⁻¹ * (x * g)) := by
-        rw [← mul_assoc, (commute_scalarGL s⁻¹
+        rw [← mul_assoc, (scalar_commute_n s⁻¹
           (Matrix.GeneralLinearGroup.scalar (Fin 3) w)).eq, mul_assoc]
       _ = _ := by
         congr 1
-        rw [← mul_assoc, ← mul_assoc, (commute_scalarGL s⁻¹ x).eq]
+        rw [← mul_assoc, ← mul_assoc, (scalar_commute_n s⁻¹ x).eq]
   have hy3 : (Matrix.GeneralLinearGroup.scalar (Fin 3) s⁻¹ * g) ^ 3 = 1 := by
-    rw [Commute.mul_pow (commute_scalarGL s⁻¹ g) 3, ← map_pow, hg3, ← map_mul, ← mul_pow,
+    rw [Commute.mul_pow (scalar_commute_n s⁻¹ g) 3, ← map_pow, hg3, ← map_mul, ← mul_pow,
       inv_mul_cancel, one_pow, map_one]
   have hyxM : ((Matrix.GeneralLinearGroup.scalar (Fin 3) s⁻¹ * g : GL (Fin 3) F) :
       Matrix (Fin 3) (Fin 3) F) * x = (w : F) • ((x : Matrix (Fin 3) (Fin 3) F) *
@@ -167,7 +155,7 @@ theorem exists_pair_closure_planeFix (hcore : OuterHeisCore) (hF3 : 3 ∣ Nat.ca
     · intro c hc; have := hind 1 2 ⟨c, by simpa using hc⟩; omega
     · exact closure_planeFix_abelian hF3 hζ hxy α.ne_zero β.ne_zero hx3M hy3M hind'
   · have hw : ∀ g, Commute (Matrix.GeneralLinearGroup.scalar (Fin 3) ω) g :=
-      fun g => commute_scalarGL ω g
+      fun g => scalar_commute_n ω g
     have hw3 : (Matrix.GeneralLinearGroup.scalar (Fin 3) ω : GL (Fin 3) F) ^ 3 = 1 := by
       rw [← map_pow, hω3, map_one]
     obtain ⟨a, b, s, hs0, hab, hs3⟩ := exists_cube_line hF3 hw hw3 hyx α.ne_zero β.ne_zero hx3M
@@ -176,7 +164,7 @@ theorem exists_pair_closure_planeFix (hcore : OuterHeisCore) (hF3 : 3 ∣ Nat.ca
     have hg3 : (x ^ a * y ^ b) ^ 3 = Matrix.GeneralLinearGroup.scalar (Fin 3) (su ^ 3) := by
       apply Units.ext
       rw [hs3, coe_scalarGL, Units.val_pow_eq_pow_val, hsu]
-    have hxc := fun (c : Fˣ) => (commute_scalarGL (F := F) (n := 3) c x).eq
+    have hxc := fun (c : Fˣ) => (scalar_commute_n (F := F) (n := 3) c x).eq
     rcases hab with ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩
     · simp only [pow_one, pow_zero, mul_one] at hg3
       refine pair_of_normalized hcore hF3 h4 H hH hy hx (w := ω⁻¹) (α := β) (s := su) ?_ ?_ ?_

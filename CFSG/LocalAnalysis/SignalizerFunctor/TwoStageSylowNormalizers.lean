@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.SignalizerFunctor.PrimeValueHull
 public import CFSG.LocalAnalysis.SignalizerFunctor.TwoStageCore
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
 
 public section
 
@@ -10,19 +11,6 @@ universe groupUniverse
 namespace CFSG.SignalizerFunctor.Helpers
 
 variable {GroupType : Type groupUniverse} [Group GroupType] [Finite GroupType]
-
-omit [Finite GroupType] in
-theorem normalizer_le_normalizer_characteristic (parent : Subgroup GroupType)
-    (internal : Subgroup parent) [internal.Characteristic] :
-    Subgroup.normalizer (parent : Set GroupType) ≤
-      Subgroup.normalizer (internal.map parent.subtype : Set GroupType) := by
-  let actor := Subgroup.normalizer (parent : Set GroupType)
-  let _action := conjugationAction actor parent le_rfl
-  apply invariant_subgroup_map_normalized actor parent le_rfl internal
-  change ∀ actorElement : actor, ∀ element ∈ internal, actorElement • element ∈ internal
-  intro actorElement element member
-  exact Subgroup.characteristic_iff_le_comap.mp inferInstance
-    (MulDistribMulAction.toMulEquiv parent actorElement) member
 
 theorem two_stage_sylow_image (prime : ℕ) (prime_prime : prime.Prime)
     (sylow : Sylow prime (twoStageCore (GroupType := GroupType) prime)) :
@@ -104,6 +92,6 @@ theorem two_stage_sylow_center_normalizer_factorization (prime : ℕ) (prime_pri
   apply top_le_iff.mp
   rw [← two_stage_sylow_normalizer_factorization prime prime_prime sylow]
   exact sup_le le_sup_left
-    ((normalizer_le_normalizer_characteristic embedded (Subgroup.center embedded)).trans le_sup_right)
+    ((normalizer_le_normalizer_map_characteristic embedded (Subgroup.center embedded)).trans le_sup_right)
 
 end CFSG.SignalizerFunctor.Helpers

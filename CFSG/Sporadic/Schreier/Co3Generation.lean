@@ -2,6 +2,11 @@ module
 
 public import CFSG.Sporadic.Schreier.Co3Second
 public import CFSG.Sporadic.Schreier.Co3GenerationCheck
+import CFSG.Mathlib.Data.Array
+import CFSG.Init.Data.Array.Basic
+import Certificates.Kernel.SporSch.Co3.Gen2155
+import Certificates.Kernel.Sporadic.M12Count
+import CFSG.Mathlib.GroupTheory.Nilpotent.LowerCentralSeries
 
 public noncomputable section
 
@@ -19,7 +24,7 @@ theorem co3JointArrs_size : co3JointArrs.size = 25 := co3Field276_size' 10 rfl
 theorem co3JointArrs_inv : ∀ j < co3JointArrs.size,
     isInvA 276 co3JointArrs[j]! (rawInvs 276 co3JointArrs)[j]! = true := by
   intro j hj
-  rw [rawInvs, co3_getElem!_map hj]
+  rw [rawInvs, map_getElem! hj]
   exact isInvA_co3Field276 (f := 10) (by norm_num) hj
 
 theorem co3JointArrays :
@@ -33,11 +38,6 @@ theorem card_co3JointG :
   rw [co3JointG, card_originalSubgroup_of_chainOK co3JointArrays (by norm_num)
     co3JointChain_check.1, co3JointChain_check.2]
   rfl
-
-theorem extract_get {S : Array (Array ℕ)} {k j : ℕ} (hj : j < k) (hk : k ≤ S.size) :
-    (S.extract 0 k)[j]! = S[j]! := by
-  rw [getElem!_pos _ j (by simp; omega), getElem!_pos _ j (by omega), Array.getElem_extract]
-  simp
 
 theorem co3JointG_eq : co3JointG = Subgroup.closure
     {g | ∃ j < (co3JointArrs.extract 0 13).size,
@@ -143,7 +143,7 @@ theorem co3D0_le :
 theorem rep_co3D0Kappa1
     {k : ℕ} (hk : k < 5) :
     CFSG.Monster.B.Co2.Rep 12 co3D0Kappa1[k]! (co3D0K k) := by
-  rw [co3D0K, dite_eq_left hk, co3D0Kappa1, co3_getElem!_ofFn _ hk]
+  rw [co3D0K, dite_eq_left hk, co3D0Kappa1, getElem!_ofFn_lt _ hk]
   exact rep_kappa1 (rep_co3D0Gen hk)
 
 theorem toNat_map_ofNat_getElem! (a : Array ℕ) (i : ℕ) :
@@ -186,11 +186,11 @@ theorem co3D0Test_iff
 theorem card_co3D0Cent :
     Nat.card {x : NativeSporadic.M12 //
     ∀ k < 5, (x : Equiv.Perm (Fin 12)) * co3D0K k = co3D0K k * x} = 2 := by
-  have hQ : ValidSchreier m12Certificate := m12Certificate_check
+  have hQ : ValidSchreier m12Certificate := CertificateChecks.KernelSpor.M12Count.check
   have h := countProducts_spec (n := 12) (G := Equiv.Perm (Fin 12)) (f := co3D0Test)
     (P := fun g => ∀ k < 5, g * co3D0K k = co3D0K k * g) (fun T g hT => co3D0Test_iff hT)
     (forall₂_levelTables (by norm_num) m12Certificate) (Rep.idT (by norm_num))
-  rw [co3D0Count_check] at h
+  rw [CertificateChecks.KernelSporSch.Co3Gen.count_eq] at h
   simp only [one_mul, List.map_id'] at h
   have h2 := @card_subtype_eq_countP _ _ m12Certificate.originalSubgroup
     (enumeration m12Certificate) (enumeration_nodup m12Certificate hQ)
@@ -260,7 +260,7 @@ theorem card_co3CM1_le :
 
 theorem co3CM1_solvable :
     Group.IsSolvable co3CM1 :=
-  CFSG.ComponentClassification.CatalogueSchreierAlternating.solvable_of_card_le_four
+  solvable_of_card_le_four
     card_co3CM1_le
 
 theorem AT_Co3_two_centralizer_generation :

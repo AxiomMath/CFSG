@@ -2,6 +2,9 @@ module
 
 public import CFSG.GroupTheory.GLnTwoSplitting.Transvection
 public import Mathlib.FieldTheory.Finiteness
+import CFSG.Mathlib.NumberTheory.ModularForms.EisensteinSeries.QExpansion
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod_6
 
 public section
 
@@ -75,7 +78,7 @@ private theorem exists_transvection_of_finrank_ker [FiniteDimensional (ZMod 2) A
     exact hrank.le
   obtain ⟨f, v, hev⟩ := hmem
   have hfv : f v = 0 := by
-    rcases zmod_two_eq_zero_or_one (f v) with h | h
+    rcases LargeExtraspecial.A2Mod.zmodTwo_eq_zero_or_one (f v) with h | h
     · exact h
     · exfalso
       have hv0 : v = 0 := e.injective (by
@@ -167,7 +170,7 @@ private theorem exists_transvection_of_finrank_ker [FiniteDimensional (ZMod 2) A
         by_contra h
         push Not at h
         exact hf (LinearMap.ext h)
-      have hx1 : f x = 1 := zmod_two_eq_one_of_ne_zero hx
+      have hx1 : f x = 1 := zmod_two_eq_one hx
       refine ⟨x, ?_⟩
       rw [LinearMap.sub_apply, LinearMap.id_apply]
       rw [show δ x = x + f x • v by
@@ -265,7 +268,7 @@ private lemma cocycle_mul (ι : A →ₗ[ZMod 2] V) (hι : Function.Injective ι
   rw [map_sub]
   rw [map_mul, map_mul]
   simp only [mul_apply_eq_comp]
-  simp only [two_sub]
+  simp only [e_sub]
   change (ρ g) ((ρ h) (linSec θ hθ a)) + (linSec θ hθ) ((π g) ((π h) a)) =
     (ρ g) ((linSec θ hθ) ((π h) a)) + (linSec θ hθ) ((π g) ((π h) a)) +
       ((ρ g) ((ρ h) (linSec θ hθ a)) + (ρ g) ((linSec θ hθ) ((π h) a)))
@@ -457,7 +460,7 @@ private lemma cocycle_conj_apply
             cocycle ι hι θ hθ hexact π ρ g⁻¹ ((π g) a))) := by
           rw [← hcgi]
           rw [map_add, map_sub]
-          rw [two_sub]
+          rw [e_sub]
           abel
     _ = (π g) (cocycle ι hι θ hθ hexact π ρ γ a) +
           (π g) (μ • v) := by rw [hμ]
@@ -512,7 +515,7 @@ private lemma end_eq_zero_or_one_of_preserves_lines
       _ = l0 • x := congrArg (fun y => l0 • y) hx.symm
       _ = (l0 • (1 : E →ₗ[ZMod 2] E)) x := by
         simp
-  rcases zmod_two_eq_zero_or_one l0 with rfl | rfl
+  rcases LargeExtraspecial.A2Mod.zmodTwo_eq_zero_or_one l0 with rfl | rfl
   · left
     rw [hT']
     simp
@@ -580,7 +583,7 @@ private lemma cocycle_preserves_line
           (cocycle ι hι θ hθ hexact π ρ γ a + a) =
           cocycle ι hι θ hθ hexact π ρ γ a -
             cocycle ι hι θ hθ hexact π ρ γ a - a := by abel
-      rw [h, sub_self, zero_sub, two_neg]
+      rw [h, sub_self, zero_sub, neg_eq_self']
     rwa [hsub] at h
   exact haW this
 
@@ -848,7 +851,7 @@ private lemma range_transvection_sub_id {φ : Dual (ZMod 2) A} {v : A} (hφv : �
       exact hφ (LinearMap.ext h)
     refine ⟨x, ?_⟩
     rw [LinearMap.sub_apply, LinearMap.id_apply, LinearEquiv.coe_toLinearMap, transvection_apply,
-      add_sub_cancel_left, zmod_two_eq_one_of_ne_zero hx, one_smul]
+      add_sub_cancel_left, zmod_two_eq_one hx, one_smul]
 
 private lemma cocycle_alt_of_transvection [FiniteDimensional (ZMod 2) A]
     (hA : finrank (ZMod 2) A = 4)

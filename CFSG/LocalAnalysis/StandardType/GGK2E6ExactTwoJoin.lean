@@ -244,15 +244,17 @@ theorem K_only_E6_dependent_join_of_moving_K
   subst MK
   have hcardBs : Nat.card Bs = 3 ^ 6 :=
     hH.card_Bs_six_of_K_only_E6 hFix (ggResLeviDatumExact2_any_of_dep hD) hno
-  have hCKmodel : ∀ i j : Fin 5, CK (e5 i) (e5 j) = CartanMatrix.D 5 i j :=
+  have hCKmodel : ∀ i j : Fin 5,
+      CK (e5 i) (e5 j) = (CartanMatrix.D 5).submatrix Fin.rev Fin.rev i j :=
     d5_actual_CK_model e5 rfl hCKW
   let φL : Fin 5 → MulAut ↥Bs := fun i => φ ((e5 i).map Subtype.val id)
   let hL : Fin 5 → V := fun i => h ((e5 i).map Subtype.val id)
   let αL : Fin 5 → Module.Dual (ZMod 3) V := fun i => α ((e5 i).map Subtype.val id)
-  have hpairL : ∀ i j, αL i (hL j) = (CartanMatrix.D 5 i j : ZMod 3) := by
+  have hpairL : ∀ i j, αL i (hL j) =
+      ((CartanMatrix.D 5).submatrix Fin.rev Fin.rev i j : ZMod 3) := by
     intro i j
     dsimp [φL, hL, αL]
-    rw [hpairK (e5 i) (e5 j), hCKmodel i j]
+    rw [hpairK (e5 i) (e5 j), hCKmodel i j, Matrix.submatrix_apply]
   have hlinL : ∀ i w, ggLin (p := 3) ι (φL i) w = w - αL i w • hL i := by
     intro i w
     exact hlin ((e5 i).map Subtype.val id) w
@@ -369,7 +371,7 @@ GGWeylReflectionGroup p (ggAutomizer L Bs ⊔ ggAutomizer K Bs) := by
   have hKy : K ≤ Subgroup.centralizer ({y} : Set G) := hNbr.1.2.2.2.1
   have hy : y ∈ Bs := hH.1.2.1.1 hyB
   have hyfix : ∀ ψ ∈ ggAutomizer K Bs, ψ (⟨y, hy⟩ : ↥Bs) = ⟨y, hy⟩ :=
-    ggResI_automizer_fix hy hKy
+    ggResII_automizer_fix hy hKy
   have hKFix : ∀ b : ↥Bs, (∀ ψ ∈ ggAutomizer K Bs, ψ b = b) →
       (b : G) ∈ Subgroup.zpowers y :=
     ggResK_fixedLine_of_twE6_card_six hH rfl hcard hD
@@ -402,15 +404,15 @@ GGWeylReflectionGroup p (ggAutomizer L Bs ⊔ ggAutomizer K Bs) := by
   · exact ggTwoNodeIndepAtK_e6_of_moving_K
       (x := x) (y := y) (φ := fun i : Λ => φ (Sum.inl i))
       (h := fun i : Λ => h (Sum.inl i)) (α := fun i : Λ => α (Sum.inl i))
-      (ι := ι) lr6E6All_of_certificate ggTBFixInput_holds
+      (ι := ι) Certificates.certificate708604 ggTBFixInput_holds
       rfl hH hmoveK hBs7 hLrefl hbound e he hCL
       (fun i w => hlin (Sum.inl i) w) hpairL hclosL hind
   · have hDdep : GGResLeviDatumExact2 3 Bs K J L ggSelDep ggTypLE6 :=
       ⟨Λ, i1, i2, S, Λa, i3, i4, ML, CL, MK, CK, V, i5, i6, ι, φ, h, α,
         hS, ha1, ha3, hML, hCL, hMK, hCK, ⟨e, he⟩, hlin, hrefl, hpairL, hpairK,
         hind, ⟨fL, hfL⟩, ⟨fK, hfK⟩, hclosL, hclosK, hdel, hclosJ⟩
-    exact hH.K_only_E6_dependent_join_of_moving_K lr6A5All_of_certificate
-      lr6A5DepAll_of_certificate ggResCentBoundInput_holds ggTBFixInput_holds hmoveK hDdep
+    exact hH.K_only_E6_dependent_join_of_moving_K Certificates.certificate708605
+      Certificates.certificate708607 ggResCentBoundInput_holds ggTBFixInput_holds hmoveK hDdep
       (fun hn => hn.elim hno2L hno3L)
 
 theorem GGResHyp.K_only_E6_exact2_weyl_join

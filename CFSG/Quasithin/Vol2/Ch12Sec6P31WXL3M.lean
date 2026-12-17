@@ -2,6 +2,7 @@ module
 
 public import CFSG.Milestones.ASVolI.A3Aut.SBL3
 public import CFSG.Quasithin.Vol2.GoldschmidtF134OddLieL3OBorelCard
+import CFSG.Mathlib.Algebra.Group.Basic
 
 public section
 
@@ -80,10 +81,6 @@ theorem l3_card_projUpperTriangular [Finite K] :
     l3_card_scalars, l3_card_upperTriangular] at key
   exact (mul_comm _ _).trans key
 
-theorem l3_comm_prod_eq_one {G : Type} [CommGroup G] (u v : G) : u * v * u⁻¹ * v⁻¹ = 1 := by
-  rw [mul_comm u v]
-  simp
-
 theorem l3_comm_mem_unitriangular (x y : upperTriangular 3 K) :
     ((x * y * x⁻¹ * y⁻¹ : upperTriangular 3 K) : Matrix.SpecialLinearGroup (Fin 3) K) ∈
       unitriangular 3 K := by
@@ -95,11 +92,6 @@ theorem l3_comm_mem_unitriangular (x y : upperTriangular 3 K) :
   rw [CFSG.LieType.SteinbergBR.ker_upperDiagHom, Subgroup.mem_subgroupOf] at h
   exact h
 
-theorem l3_comm_upperTriangular {a b : Matrix.SpecialLinearGroup (Fin 3) K}
-    (ha : a ∈ upperTriangular 3 K) (hb : b ∈ upperTriangular 3 K) :
-    a * b * a⁻¹ * b⁻¹ ∈ unitriangular 3 K :=
-  l3_comm_mem_unitriangular ⟨a, ha⟩ ⟨b, hb⟩
-
 theorem l3_comm_projUpperTriangular {a b : projectiveSL 3 K}
     (ha : a ∈ projUpperTriangular 3 K) (hb : b ∈ projUpperTriangular 3 K) :
     a * b * a⁻¹ * b⁻¹ ∈ projUnitriangular 3 K := by
@@ -107,37 +99,11 @@ theorem l3_comm_projUpperTriangular {a b : projectiveSL 3 K}
   obtain ⟨a', ha', rfl⟩ := ha
   obtain ⟨b', hb', rfl⟩ := hb
   rw [projUnitriangular, Subgroup.mem_map]
-  exact ⟨a' * b' * a'⁻¹ * b'⁻¹, l3_comm_upperTriangular ha' hb', by simp only [map_mul, map_inv]⟩
-
-theorem l3_isSylow_unitriangular [Finite K] [CharP K 2] :
-    CFSG.QuasithinUnique.IsSylowTwoOf (unitriangular 3 K) ⊤ := by
-  obtain ⟨P, hP⟩ := exists_sylow_unitriangular (K := K) 2 (by norm_num : 1 ≤ 3)
-  rw [← hP]
-  exact CFSG.QuasithinUnique.isSylowTwoOf_top_of_sylow P
-
-theorem l3_isSylow_projUnitriangular [Finite K] [CharP K 2] :
-    CFSG.QuasithinUnique.IsSylowTwoOf (projUnitriangular 3 K) ⊤ := by
-  have : Finite (Matrix.SpecialLinearGroup (Fin 3) K) := inferInstance
-  have : Finite (projectiveSL 3 K) := Finite.of_surjective (proj 3 K) (proj_surjective 3 K)
-  obtain ⟨P, hP⟩ := exists_sylow_projUnitriangular (K := K) 2 (by norm_num : 1 ≤ 3)
-  rw [← hP]
-  exact CFSG.QuasithinUnique.isSylowTwoOf_top_of_sylow P
-
-theorem l3_isPerfect_sl3 : Group.IsPerfect (Matrix.SpecialLinearGroup (Fin 3) K) :=
-  CFSG.LinearGroups.special_linear_dimension_at_least_three_perfect (by norm_num)
-
-theorem l3_solv_S [Finite K] (hK : 4 ≤ Nat.card K)
-    {A : Subgroup (Matrix.SpecialLinearGroup (Fin 3) K)} (hU : unitriangular 3 K ≤ A)
-    (hA : Group.IsSolvable ↥A) : A ≤ upperTriangular 3 K :=
-  CFSG.ASVolI.burnsideAut_sl3_solvable_le hK hU hA
-
-theorem l3_solv_P [Finite K] (hK : 4 ≤ Nat.card K) :
-    CFSG.ASVolI.burnsideAut_SolvBorel (projectiveSL 3 K) (projUnitriangular 3 K) :=
-  CFSG.ASVolI.burnsideAut_solvBorel_projectiveSL3 hK
+  exact ⟨a' * b' * a'⁻¹ * b'⁻¹, A6.Aut20.comm_mem_unitriangular20 ha' hb', by simp only [map_mul, map_inv]⟩
 
 theorem l3_solv_P' [Finite K] [CharP K 2] (hK : 4 ≤ Nat.card K)
     {A : Subgroup (projectiveSL 3 K)} (hU : projUnitriangular 3 K ≤ A)
     (hA : Group.IsSolvable ↥A) : A ≤ projUpperTriangular 3 K :=
-  (l3_solv_P hK A hU hA).trans (normalizer_projUnitriangular (K := K) (n := 3) 2).le
+  (ASVolI.burnsideAut_solvBorel_projectiveSL3 hK A hU hA).trans (normalizer_projUnitriangular (K := K) (n := 3) 2).le
 
 end CFSG.Quasithin.H13.P31X

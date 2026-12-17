@@ -58,17 +58,6 @@ theorem ker_psiL {X : Subgroup Q} (hXN : X ≤ Subgroup.normalizer (L : Set Q)) 
   · intro h l hl
     exact (congrArg Subtype.val (h ⟨l, hLX hl⟩ (Subgroup.mem_subgroupOf.mpr hl))).symm
 
-theorem commute_conj_of_mem_normalizer {g w : Q} (hg : g ∈ Subgroup.normalizer (L : Set Q))
-    (hw : ∀ l ∈ L, w * l = l * w) : ∀ l ∈ L, g * w * g⁻¹ * l = l * (g * w * g⁻¹) := by
-  intro l hl
-  have hl' : g⁻¹ * l * g ∈ L := by
-    refine (Subgroup.mem_normalizer_iff.mp hg _).mpr ?_
-    rwa [show g * (g⁻¹ * l * g) * g⁻¹ = l by group]
-  have h1 := hw _ hl'
-  calc g * w * g⁻¹ * l = g * (w * (g⁻¹ * l * g)) * g⁻¹ := by group
-    _ = g * ((g⁻¹ * l * g) * w) * g⁻¹ := by rw [h1]
-    _ = l * (g * w * g⁻¹) := by group
-
 theorem conj_ne_conj {g a b : Q} (hne : a * b ≠ b * a) :
     (g * a * g⁻¹) * (g * b * g⁻¹) ≠ (g * b * g⁻¹) * (g * a * g⁻¹) := by
   intro h

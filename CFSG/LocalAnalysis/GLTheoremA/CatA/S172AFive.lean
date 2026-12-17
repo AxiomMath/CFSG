@@ -4,6 +4,8 @@ public import CFSG.LocalAnalysis.GLTheoremA.CatA.S172Facts
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.S171Basic
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.S172AOrd
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.S172AGrp
+import CFSG.Mathlib.Data.Nat.Factorization.Defs
+import CFSG.Shared.LocalAnalysis.StandardType.Marking
 
 public section
 
@@ -28,7 +30,7 @@ theorem five_false (hb : CatDistinct.OrderBridge) {Ω : Type} [Group Ω] [Finite
   have : Group.IsPerfect ↥K := ⟨hKq.1⟩
   have hBN : B ≤ Subgroup.normalizer (K : Set Ω) :=
     CFSG.LocalAnalysis.GLTheoremA.S171.B_norm_K hcfg.elem
-      (CFSG.LocalAnalysis.GLTheoremA.S171.normalizer_of_innerDiagMarking hcfg.idiag) hcfg.std
+      (S11.le_normalizer_of_innerDiag hcfg.idiag) hcfg.std
   have hDB : D ≤ B := hcfg.std.1
   have hcard : Nat.card (PSimple 3 K) = 60 := card_of_isLnA_two_four hb hK
   have hOne : GLAPPrimeCore 3 ↥K ≠ ⊤ := by
@@ -72,7 +74,7 @@ theorem five_false (hb : CatDistinct.OrderBridge) {Ω : Type} [Group Ω] [Finite
     have h1 := Subgroup.card_le_of_le hkerD
     rw [Nat.card_congr (Subgroup.subgroupOfEquivOfLe hDB).toEquiv, hcardD] at h1
     exact h1
-  have hconj_inj := conj_injective_of_center_eq_bot hZQ
+  have hconj_inj := conj_inj_of_center_bot hZQ
   have hrangeLe : ψ.range ≤
       (MulAut.conj : (↥K ⧸ Subgroup.center ↥K) →* MulAut (↥K ⧸ Subgroup.center ↥K)).range := by
     rintro φ ⟨g, rfl⟩
@@ -94,7 +96,7 @@ theorem five_false (hb : CatDistinct.OrderBridge) {Ω : Type} [Group Ω] [Finite
   have hdvdInn : Nat.card ↥ψ.range ∣ 60 := by
     rw [← hcardInn]
     exact Subgroup.card_dvd_of_le hrangeLe
-  obtain ⟨m, hm⟩ := CFSG.LocalAnalysis.GLTheoremA.exists_card_eq_pow_of_isElemAbelian
+  obtain ⟨m, hm⟩ := RankThreeUC.S15.two_le_pRank_centralizer_aux_card_pow
     Nat.prime_three hcfg.elem
   have hdvdB : Nat.card ↥ψ.range ∣ 3 ^ m := by
     rw [← hm, ← Subgroup.card_ker_mul_card_range ψ]

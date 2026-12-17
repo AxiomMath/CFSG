@@ -13,6 +13,7 @@ import CFSG.RankThree.PartTwo.Sec15.Sylow155R1CentFit
 import CFSG.RankThree.PartTwo.Sec15.Sylow155R1CentUB
 import CFSG.RankThree.PartTwo.Sec15.Sylow155R1CentWeights
 public import CFSG.RankThree.PartTwo.Sec16.Item167Proof
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -60,23 +61,6 @@ private theorem res1Cent361_normalizer_le_normalizer_pCoreOf (p : ℕ) (H : Subg
   rw [Subgroup.map_map, ← hcomp, ← Subgroup.map_map,
     (Subgroup.characteristic_iff_map_eq.mp inferInstance) α]
 
-omit [Finite G] in
-private theorem res1Cent361_le_normalizer_map (H : Subgroup G) (N : Subgroup ↥H) [N.Normal] :
-    H ≤ Subgroup.normalizer ((N.map H.subtype : Subgroup G) : Set G) := by
-  intro h hh
-  rw [Subgroup.mem_normalizer_iff]
-  intro g
-  constructor
-  · rintro ⟨a, ha, rfl⟩
-    refine ⟨⟨h, hh⟩ * a * ⟨h, hh⟩⁻¹, ‹N.Normal›.conj_mem a ha _, ?_⟩
-    simp
-  · rintro ⟨a, ha, hag⟩
-    refine ⟨⟨h, hh⟩⁻¹ * a * ⟨h, hh⟩, ?_, ?_⟩
-    · simpa using ‹N.Normal›.conj_mem a ha ⟨h, hh⟩⁻¹
-    · simp only [Subgroup.coe_subtype, Subgroup.coe_mul, Subgroup.coe_inv] at hag ⊢
-      rw [hag]
-      group
-
 private theorem res1Cent361_eq_bot_of_le_pCoreOf {L : Subgroup G} [Group.IsPerfect L]
     (hL : L ≤ CFSG.Open.pCoreOf 2 L) : L = ⊥ := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
@@ -98,7 +82,7 @@ private theorem res1Cent361_theta_facts (H : Subgroup G) :
   have := hsol
   have := hchar
   refine ⟨Group.isSolvable_of_surjective (H.subtype.subgroupMap_surjective _), ?_,
-    Subgroup.map_subtype_le _, res1Cent361_le_normalizer_map H _⟩
+    Subgroup.map_subtype_le _, uc22s218_le_normalizer_map_subtype H _⟩
   rwa [Subgroup.card_map_of_injective H.subtype_injective]
 
 theorem res1QE9_a7 : Res1QE9 (fun X _ => Nonempty (X ≃* alternatingGroup (Fin 7))) := by

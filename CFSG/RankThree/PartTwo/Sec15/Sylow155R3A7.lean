@@ -10,19 +10,6 @@ namespace CFSG.RankThree.PartTwo.Sec15.Sylow155R3
 
 open CFSG.ComponentClassification
 
-private theorem exists_mem_dvd_of_prime_dvd_lcm {q : ℕ} (hq : q.Prime) (s : Multiset ℕ)
-    (h : q ∣ s.lcm) : ∃ a ∈ s, q ∣ a := by
-  induction s using Multiset.induction_on with
-  | empty =>
-    rw [Multiset.lcm_zero] at h
-    exact absurd (Nat.dvd_one.mp h) hq.ne_one
-  | cons a s ih =>
-    rw [Multiset.lcm_cons, lcm_eq_nat_lcm] at h
-    rcases hq.dvd_lcm.mp h with ha | hs
-    · exact ⟨a, Multiset.mem_cons_self a s, ha⟩
-    · obtain ⟨b, hb, hqb⟩ := ih hs
-      exact ⟨b, Multiset.mem_cons_of_mem hb, hqb⟩
-
 private theorem false_of_commute_of_coprime_six {s t : Equiv.Perm (Fin 7)} (hs3 : s ^ 3 = 1)
     (hs1 : s ≠ 1) {m : ℕ} (ht : t ^ m = 1) (hm : Nat.Coprime m 6) (ht1 : t ≠ 1)
     (hst : Commute s t) : False := by
@@ -55,8 +42,8 @@ private theorem false_of_commute_of_coprime_six {s t : Equiv.Perm (Fin 7)} (hs3 
   have hpw : (orderOf t).minFac ∣ (s * t).cycleType.lcm := by
     rw [Equiv.Perm.lcm_cycleType, hw]
     exact Dvd.dvd.mul_left hpn 3
-  obtain ⟨a, ha, h3a⟩ := exists_mem_dvd_of_prime_dvd_lcm Nat.prime_three _ h3w
-  obtain ⟨b, hb, hpb⟩ := exists_mem_dvd_of_prime_dvd_lcm hpp _ hpw
+  obtain ⟨a, ha, h3a⟩ := prime_dvd_multiset_lcm Nat.prime_three _ h3w
+  obtain ⟨b, hb, hpb⟩ := prime_dvd_multiset_lcm hpp _ hpw
   have ha2 := Equiv.Perm.two_le_of_mem_cycleType ha
   have hb2 := Equiv.Perm.two_le_of_mem_cycleType hb
   have ha3 : 3 ≤ a := Nat.le_of_dvd (by omega) h3a

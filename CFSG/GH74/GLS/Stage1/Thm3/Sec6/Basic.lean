@@ -2,6 +2,8 @@ module
 
 public import Mathlib.GroupTheory.SpecificGroups.Quaternion
 public import Mathlib.GroupTheory.Nilpotent
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Quaternion
 
 public section
 
@@ -10,46 +12,6 @@ namespace CFSG.GH74.GLS.Stage1.Thm3.Sec6.B
 open Subgroup
 
 variable {G : Type*} [Group G]
-
-theorem card_le_two_of_sq_eq_one {A : Type*} [Group A] [Finite A] [IsCyclic A] (T : Subgroup A)
-    (hT : ∀ x ∈ T, x * x = 1) : Nat.card T ≤ 2 := by
-  classical
-  have := Fintype.ofFinite A
-  have h2 := IsCyclic.card_pow_eq_one_le (α := A) (n := 2) (by norm_num)
-  have hinj : Function.Injective
-      (fun t : T => (⟨(t : A), by simpa [pow_two] using hT t t.2⟩ : {x : A // x ^ 2 = 1})) := by
-    intro a b h
-    have := congrArg Subtype.val h
-    exact Subtype.ext this
-  have h3 := Nat.card_le_card_of_injective _ hinj
-  have h4 : Nat.card {x : A // x ^ 2 = 1} = (Finset.univ.filter (fun x : A => x ^ 2 = 1)).card := by
-    rw [Nat.card_eq_fintype_card, Fintype.card_subtype]
-  omega
-
-theorem cyclic_invol_unique [Finite G] {F : Subgroup G} (hF : IsCyclic ↥F) {a b : G}
-    (ha : a ∈ F) (hb : b ∈ F) (ha2 : a * a = 1) (hb2 : b * b = 1) (ha1 : a ≠ 1) (hb1 : b ≠ 1) :
-    a = b := by
-  classical
-  have := Fintype.ofFinite ↥F
-  have h := IsCyclic.card_pow_eq_one_le (α := ↥F) (n := 2) (by norm_num)
-  by_contra hab
-  let a' : ↥F := ⟨a, ha⟩
-  let b' : ↥F := ⟨b, hb⟩
-  have hsub : ({1, a', b'} : Finset ↥F) ⊆ Finset.univ.filter (fun x : ↥F => x ^ 2 = 1) := by
-    intro x hx
-    simp only [Finset.mem_insert, Finset.mem_singleton] at hx
-    rcases hx with rfl | rfl | rfl <;> simp [a', b', pow_two, Subtype.ext_iff, ha2, hb2]
-  have hcard : ({1, a', b'} : Finset ↥F).card = 3 := by
-    rw [Finset.card_insert_of_notMem, Finset.card_insert_of_notMem, Finset.card_singleton]
-    · intro e
-      simp only [Finset.mem_singleton] at e
-      exact hab (congrArg Subtype.val e)
-    · simp only [Finset.mem_insert, Finset.mem_singleton, not_or]
-      refine ⟨?_, ?_⟩
-      · intro e; exact ha1 (congrArg Subtype.val e).symm
-      · intro e; exact hb1 (congrArg Subtype.val e).symm
-  have := Finset.card_le_card hsub
-  omega
 
 theorem mem_of_orderOf_le [Finite G] {F Q : Subgroup G} (hF : IsCyclic ↥F) (hQF : Q ≤ F)
     (h2F : IsPGroup 2 ↥F) {f : G} (hf : f ∈ F) (hle : orderOf f ≤ Nat.card Q) : f ∈ Q := by
@@ -191,15 +153,6 @@ theorem card_le_four_of_cyclic_quot [Finite G] {N P F E : Subgroup G} (hFN : F �
 theorem relIndex_ne_zero' [Finite G] {H K : Subgroup G} : H.relIndex K ≠ 0 :=
   Subgroup.index_ne_zero_of_finite
 
-theorem card_subgroup_le_finset [Finite G] (E : Subgroup G) (T : Finset G) (h : ∀ e ∈ E, e ∈ T) :
-    Nat.card E ≤ T.card := by
-  classical
-  have hinj : Function.Injective (fun e : E => (⟨(e : G), h e e.2⟩ : ↥T)) := by
-    intro a b hab
-    exact Subtype.ext (by simpa using congrArg Subtype.val hab)
-  have := Nat.card_le_card_of_injective _ hinj
-  simpa using this
-
 theorem eq_sup_zpowers_of_relIndex_le_two [Finite G] {S H : Subgroup G} (hHS : H ≤ S)
     (hidx : H.relIndex S ≤ 2) {y : G} (hy : y ∈ S) (hyH : y ∉ H) : S = H ⊔ zpowers y := by
   have hle : H ⊔ zpowers y ≤ S := sup_le hHS (zpowers_le.2 hy)
@@ -211,7 +164,7 @@ theorem eq_sup_zpowers_of_relIndex_le_two [Finite G] {S H : Subgroup G} (hHS : H
   have hne1 : H.relIndex (H ⊔ zpowers y) ≠ 1 := by
     intro h
     rw [Subgroup.relIndex_eq_one] at h
-    exact hyH (h (mem_sup_right (mem_zpowers y)))
+    exact hyH (h (Subgroup.mem_sup_right (mem_zpowers y)))
   have hne2 : (H ⊔ zpowers y).relIndex S ≠ 1 := by
     intro h
     rw [Subgroup.relIndex_eq_one] at h
@@ -240,51 +193,6 @@ theorem mem_or_mul_inv_mem [Finite G] {S H : Subgroup G} (hidx : H.relIndex S �
     have := (Subgroup.mul_mem_iff_of_index_two hidx2 (a := (⟨e, he⟩ : S))
       (b := (⟨y, hy⟩ : S)⁻¹)).2 (iff_of_false hn2 hn1')
     exact this
-
-open QuaternionGroup in
-theorem quat_invol {m : ℕ} [NeZero m] (x : QuaternionGroup m) (hx : x * x = 1) :
-    x = 1 ∨ x = QuaternionGroup.a (m : ZMod (2 * m)) := by
-  cases x with
-  | a i =>
-    rw [a_mul_a, one_def] at hx
-    have h1 : i + i = 0 := by injection hx
-    have h2 : (2 * i.val : ℕ) ≡ 0 [MOD 2 * m] := by
-      have : ((2 * i.val : ℕ) : ZMod (2 * m)) = 0 := by
-        push_cast
-        rw [ZMod.natCast_zmod_val]
-        have : (2 : ZMod (2 * m)) * i = i + i := by ring
-        rw [this, h1]
-      exact Nat.modEq_zero_iff_dvd.2 ((ZMod.natCast_eq_zero_iff _ _).1 this)
-    have hdvd : m ∣ i.val :=
-      Nat.dvd_of_mul_dvd_mul_left (by norm_num) (Nat.modEq_zero_iff_dvd.1 h2)
-    have hlt : i.val < 2 * m := ZMod.val_lt i
-    obtain ⟨k, hk⟩ := hdvd
-    have hk2 : k < 2 := by
-      by_contra hk2
-      push Not at hk2
-      have : m * 2 ≤ m * k := Nat.mul_le_mul_left m hk2
-      have hm : 0 < m := Nat.pos_of_ne_zero (NeZero.ne m)
-      omega
-    interval_cases k
-    · left
-      have h0 : i.val = 0 := by simpa using hk
-      have : i = 0 := (ZMod.val_eq_zero i).1 h0
-      rw [this, one_def]
-    · right
-      have hv : i.val = m := by simpa using hk
-      have : i = (m : ZMod (2 * m)) :=
-        calc i = (i.val : ZMod (2 * m)) := (ZMod.natCast_zmod_val i).symm
-          _ = (m : ZMod (2 * m)) := by rw [hv]
-      rw [this]
-  | xa i =>
-    exfalso
-    rw [xa_mul_xa, one_def] at hx
-    have h2 : ((m : ZMod (2 * m)) + i - i) = 0 := by injection hx
-    have h3 : (m : ZMod (2 * m)) = 0 := by rwa [add_sub_cancel_right] at h2
-    have h4 := (ZMod.natCast_eq_zero_iff m (2 * m)).1 h3
-    have hm : 0 < m := Nat.pos_of_ne_zero (NeZero.ne m)
-    have := Nat.le_of_dvd hm h4
-    omega
 
 theorem quat_sub_invol {P : Subgroup G} {m : ℕ} [NeZero m] (e : ↥P ≃* QuaternionGroup m) {z : G}
     (hz : z ∈ P) (hz2 : z * z = 1) (hz1 : z ≠ 1) :
@@ -385,16 +293,5 @@ theorem maxClass_of_lcs (X : Type) [Group X] [Finite X] (hX : IsPGroup 2 X)
   refine ⟨hX, hnab, hnil, ?_⟩
   have : Group.nilpotencyClass X + 1 = m := by omega
   rw [this, hm]
-
-theorem comm_of_forall_sq {E : Subgroup G} (hEx : ∀ a ∈ E, a * a = 1) {a b : G} (ha : a ∈ E)
-    (hb : b ∈ E) : a * b = b * a := by
-  have h1 := hEx (a * b) (E.mul_mem ha hb)
-  have h2 := hEx a ha
-  have h3 := hEx b hb
-  have ha' : a⁻¹ = a := inv_eq_of_mul_eq_one_right h2
-  have hb' : b⁻¹ = b := inv_eq_of_mul_eq_one_right h3
-  have hab' : (a * b)⁻¹ = a * b := inv_eq_of_mul_eq_one_right h1
-  rw [mul_inv_rev, ha', hb'] at hab'
-  exact hab'.symm
 
 end CFSG.GH74.GLS.Stage1.Thm3.Sec6.B

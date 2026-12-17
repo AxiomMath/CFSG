@@ -68,7 +68,7 @@ theorem map_conj_graphFixedPosUnipotent :
   rw [image_smul_posRoots_of_reversesSigns (reversesSigns_of_forall_length_le hw₀)] at hU
   rw [graphFixedPosUnipotent, Subgroup.map_inf_eq _ _ _ (MulAut.conj _).injective]
   change (posUnipotent t.tag K).map _ ⊓ _ = negUnipotent t.tag K ⊓ _
-  rw [posUnipotent, hU, map_conj_eq_of_mem_normalizer (Subgroup.le_normalizer hn)]
+  rw [posUnipotent, hU, LocalAnalysis.RankThreeTheoremC.TenThirteen.SolvNone.map_conj_eq_of_mem_normalizer_l28 (Subgroup.le_normalizer hn)]
   rfl
 
 theorem map_conj_graphFixedRootTorus :
@@ -80,7 +80,7 @@ theorem map_conj_graphFixedRootTorus :
   have hNt := graphFixedRootTorus_subgroupOf_normal t K σ
   have hHN : graphFixedRootTorus t K σ ≤ graphFixedRootMonomial t K σ :=
     inf_le_inf_right _ (graphFixedTorus_le_graphFixedMonomial t K σ)
-  refine map_conj_eq_of_mem_normalizer ((Subgroup.mem_normalizer_iff).2 fun h => ⟨fun hh => ?_,
+  refine LocalAnalysis.RankThreeTheoremC.TenThirteen.SolvNone.map_conj_eq_of_mem_normalizer_l28 ((Subgroup.mem_normalizer_iff).2 fun h => ⟨fun hh => ?_,
     fun hh => ?_⟩)
   · exact Subgroup.mem_subgroupOf.1 (hNt.conj_mem ⟨h, hHN hh⟩ (Subgroup.mem_subgroupOf.2 hh)
       ⟨_, hn⟩)

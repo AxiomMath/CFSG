@@ -1,6 +1,8 @@
 module
 
 public import CFSG.GroupTheory.WeirSylow.OrthogonalModels
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -157,19 +159,9 @@ theorem cm_mem_modelO (b c : K) (v : Multiplicative (Fin 3 → ZMod 3)) : cm K v
   rw [cm_apply]
   exact modelForm_cmEquiv b c _ x
 
-private theorem zmod_three_cases (k : ZMod 3) : k = 0 ∨ k = 1 ∨ k = 2 := by
-  have hlt := ZMod.val_lt k
-  interval_cases h : k.val
-  · left; apply ZMod.val_injective 3; simpa [ZMod.val_zero] using h
-  · right; left; apply ZMod.val_injective 3; simpa [ZMod.val_one] using h
-  · right; right; apply ZMod.val_injective 3
-    rw [ZMod.val_two_eq_two_mod]
-    norm_num
-    exact h
-
 private theorem rotPow_one_zero_eq_self {k : ZMod 3}
     (h : rotPow K k ((1 : K), 0) = ((1 : K), 0)) : k = 0 := by
-  rcases zmod_three_cases k with rfl | rfl | rfl
+  rcases RankThree.PartTwo.Sec21.FF79.S3.zmod3_cases k with rfl | rfl | rfl
   · rfl
   · exfalso
     have h1 : rotLE K ((1 : K), 0) = ((1 : K), 0) := by rwa [rotPow_one_apply] at h
@@ -218,7 +210,7 @@ private theorem rotLE_sq_fixed_eq_zero (h3 : (3 : K) ≠ 0) {p : K × K}
 
 private theorem rotPow_fixed_eq_zero (h3 : (3 : K) ≠ 0) {k : ZMod 3} {p : K × K}
     (hk : k ≠ 0) (hp : rotPow K k p = p) : p = 0 := by
-  rcases zmod_three_cases k with rfl | rfl | rfl
+  rcases RankThree.PartTwo.Sec21.FF79.S3.zmod3_cases k with rfl | rfl | rfl
   · exact absurd rfl hk
   · exact rotLE_fixed_eq_zero h3 (by rwa [rotPow_one_apply] at hp)
   · exact rotLE_sq_fixed_eq_zero h3 (by rwa [rotPow_two_apply] at hp)

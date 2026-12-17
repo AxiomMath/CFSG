@@ -3,6 +3,9 @@ module
 public import CFSG.GH74.AS16.E2.Leaves
 public import CFSG.GH74.AS16.E2.ShapeCards
 public import CFSG.GH74.E2.Terminal
+import CFSG.Shared.GH74.Orders.LieType
+import CFSG.Shared.GH74.Orders.Sporadic
+import CFSG.Shared.LocalAnalysis.ComponentInitial.OddLinearTwoAliases
 
 public section
 

@@ -21,7 +21,7 @@ theorem m_le_of_autInner {Γ A L : Subgroup (GLV V)} {m : ℕ} (h : G93Hyp Γ A 
       Nat.card B ≤ 2 ^ r) : m ≤ r := by
   obtain ⟨hAN, hAel, hAcard, hirr⟩ := exists_mulaut_data
     (fun γ hγ l hl => h.H_normal γ hγ l hl) h.A_le h.A_elem h.A_card h.H_irr
-  have hW : ∀ w : Multiplicative V, w * w = 1 := mul_self_eq_one_multiplicative
+  have hW : ∀ w : Multiplicative V, w * w = 1 := H13.NQBlock.multiplicative_mul_self
   have hq := isQuasisimple_toMulSub h.L_comp.2.2
   have e' := cqEquiv_toMulSub_comp e
   have hAL := le_of_autInner hW hq.1 hirr hAN hAel e' hAut

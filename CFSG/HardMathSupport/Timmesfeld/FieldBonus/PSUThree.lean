@@ -6,6 +6,8 @@ public import CFSG.HardMathSupport.Timmesfeld.Tables.Census.U3Even
 public import CFSG.HardMathSupport.Lang.UnitaryAutomorphisms.PGlue
 public import CFSG.RankThree.PartOne.KC.UnitaryNoninnerPlaneGeneral
 public import CFSG.RankThree.PartTwo.Sec4.Census.Item44TwoCoverModels
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -13,7 +15,7 @@ namespace CFSG.HardMathSupport.Timmesfeld.FieldBonus
 
 open Subgroup CFSG CFSG.LocalAnalysis.ComponentInitial
   CFSG.LocalAnalysis.ComponentInitial.UnitaryHigher CFSG.ClassicalGroups.UnitaryFlag
-open CFSG.RankThree.PartOne.Sec66T (fixSub fixSubEquiv congr_self_eq)
+open CFSG.RankThree.PartOne.Sec66T (fixSub fixSubEquiv)
 open CFSG.RankThree.Classical
 open CFSG.LieType.Chevalley (fixSubfield)
 open CFSG.HardMathSupport.Timmesfeld.Tables.Census
@@ -37,10 +39,10 @@ theorem threeTwoWitness_primeFormP_three {ℓ e : ℕ} {k : Type} [Field k] [Fin
         omega
     · have hqo : Odd (ℓ ^ e) := (h.prime.odd_of_ne_two h2).pow
       exact threeTwoWitness_psu_three_odd (pow_pos h.prime.pos e).ne' hqo
-        (neg_one_ne_one_of_card h.prime h2 (m := 2 * e) (by rw [h.card]))
+        (LocalAnalysis.GLTheoremA.S267.Gen.neg_one_ne_one_of_card_pow h.prime h2 (m := 2 * e) (by rw [h.card]))
   have hq3 : ¬(3 = 3 ∧ ℓ ^ e = 2) := fun hh => by omega
   obtain ⟨⟨eT⟩, -⟩ := unitary_prime_form_full_semilinear_realization h
-    CFSG.HardMathSupport.Lang.UnitaryAutomorphisms.isPrimeFormGram_idGL le_rfl hq3
+    QuasithinUnique.Setup.X5.isPrimeFormGram_one' le_rfl hq3
   exact hW.of_mulEquiv ((unitaryPSUEquiv h (by norm_num)).symm.trans eT.symm)
 
 theorem outerFixedWitness_psu_three {X : Type} [Group X] {ℓ f : ℕ} {K : Type} [Field K]
@@ -65,7 +67,7 @@ theorem outerFixedWitness_psu_three {X : Type} [Group X] {ℓ f : ℕ} {K : Type
   have hβ1 : β ≠ 1 := fun h1 => hβi (h1 ▸ (CFSG.RankThree.PartOne.Sec66T.innerAut _).one_mem)
   have hord : orderOf β = 3 := orderOf_eq_prime hβ3 hβ1
   have hC1 : IsPrimeFormGram (1 : GL (Fin 3) K) :=
-    CFSG.HardMathSupport.Lang.UnitaryAutomorphisms.isPrimeFormGram_idGL
+    QuasithinUnique.Setup.X5.isPrimeFormGram_one'
   set σ := primeFormFieldFactor h hC1 hn hne β with hσdef
   have hσp : σ ^ 3 = 1 := by rw [hσdef, ← map_pow, hβ3, map_one]
   have hσ1 : σ ≠ 1 := by

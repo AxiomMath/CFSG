@@ -7,7 +7,6 @@ public import CFSG.HardMathSupport.Timmesfeld.CrossChar.E6ThreeDiagTwisted
 public import CFSG.CGT.Timmesfeld75.Derivations
 public import CFSG.CGT.Timmesfeld75.JLemmaQuot
 public import CFSG.CGT.Timmesfeld75.Sec3Basic
-public import CFSG.ClassicalInvolution.ModelFacts.OddCover
 public import CFSG.ClassicalInvolution.ModelFacts.PairFrameExcE8Rank1
 public import CFSG.ClassicalInvolution.ModelFacts.StandardPairDichotomyExcA2Generic
 public import CFSG.ClassicalInvolution.Models.UnitaryFrames
@@ -43,7 +42,6 @@ public import CFSG.LocalAnalysis.SeitzReduction.E8PilotPositionB
 public import CFSG.Quasithin.Background.A3Structure319
 public import CFSG.Quasithin.Background.C1GNSolvConnect
 public import CFSG.Quasithin.Background.C1PackS1531Top
-public import CFSG.Quasithin.Background.E3
 public import CFSG.Quasithin.Background.E3Nprime
 public import CFSG.Quasithin.Background.E3Uniq
 public import CFSG.Quasithin.Background.F918D5
@@ -84,6 +82,7 @@ public import CFSG.RankThree.PartOne.KE6.E6LNormal
 public import CFSG.RankThree.PartOne.S15K.FamilyHerm
 public import CFSG.SignalizerFunctorTheorem.NonLocal.Cross
 public import CFSG.SignalizerFunctorTheorem.NonLocal.SpData
+import CFSG.Mathlib.Order.Hom.PowersetCard
 
 public section
 
@@ -100,14 +99,6 @@ local notation "Γ₂" F => ModGL TwistTag.E6.tag F
 
 section RankInput
 
-
-private theorem one_le_of_card_sq {F : Type} [Field F] [Finite F] {n : ℕ}
-    (hF : Nat.card F = (2 ^ n) ^ 2) : 1 ≤ n := by
-  rcases Nat.eq_zero_or_pos n with h0 | h0
-  · subst h0
-    have h1 : Nat.card F = 1 := by simpa using hF
-    exact absurd h1 (Finite.one_lt_card (α := F)).ne'
-  · exact h0
 
 theorem twistedE6DiagGL_commute {F : Type} [Field F] (σ : F ≃+* F) {x y : Γ₂ F}
     (hx : x ∈ twistedE6DiagGL F σ) (hy : y ∈ twistedE6DiagGL F σ) : x * y = y * x := by
@@ -149,7 +140,7 @@ private theorem levi_sup_diag_D4_le_d4CentralTorus_sup {F : Type} [Field F] [Fin
     (hF : Nat.card F = (2 ^ n) ^ 2) (σ : F ≃+* F) :
     graphFixedParabolicLevi TwistTag.E6 F σ.toRingHom twE6MaxD4 ⊔ twistedE6DiagGL F σ ≤
       d4CentralTorus F ⊔ subsystemGroup Tag.E6 F setD := by
-  have h2 : (2 : F) = 0 := E6GraphLevi.two_eq_zero_of_card_sq (one_le_of_card_sq hF) hF
+  have h2 : (2 : F) = 0 := E6GraphLevi.two_eq_zero_of_card_sq (StandardType.ClassicalPosition.fePSU_f_pos hF) hF
   have hsq := E6GraphLevi.exists_sq_eq_of_two h2
   have hMA : parabolicLevi TwistTag.E6.tag F (TwistTag.E6.orbitUnion twE6MaxD4) =
       torusGroup TwistTag.E6.tag F ⊔
@@ -174,7 +165,7 @@ private theorem mem_d4AntiTorus_sup_of_pow_three {F : Type} [Field F] [Finite F]
     (hg : g ∈ graphFixedParabolicLevi TwistTag.E6 F σ.toRingHom twE6MaxD4 ⊔
       twistedE6DiagGL F σ)
     (hg3 : g ^ 3 = 1) : g ∈ d4AntiTorus F ⊔ subsystemGroup Tag.E6 F setD := by
-  have hn := one_le_of_card_sq hF
+  have hn := StandardType.ClassicalPosition.fePSU_f_pos hF
   have : CharP F 2 := charP_two_of_card hn hF
   have : IsSimpleGroup (subsystemGroup Tag.E6 F setD) := isSimpleGroup_d4Levi (K := F)
   have : Group.IsPerfect (subsystemGroup Tag.E6 F setD) := isPerfect_d4Levi (K := F)
@@ -232,7 +223,7 @@ theorem card_le_pow_four_of_le_levi_sup_diag_D4 {F : Type} [Field F] [Finite F] 
     (isCyclic_d4AntiTorus F) (d4AntiTorus_le_normalizer F) hEC hEel
   have hL : omegaMinusLevi (σ : F →+* F) =
       subsystemGroup TwistTag.E6.tag F setD ⊓ twistedFixedGroup TwistTag.E6 F (σ : F →+* F) :=
-    omegaMinusLevi_eq_of_card (one_le_of_card_sq hF) hF (σ := (σ : F →+* F)) fun c => hσ c
+    omegaMinusLevi_eq_of_card (StandardType.ClassicalPosition.fePSU_f_pos hF) hF (σ := (σ : F →+* F)) fun c => hσ c
   let E' : Subgroup (Γ₂ F) := E ⊓ subsystemGroup Tag.E6 F setD
   have hE'le : E' ≤ omegaMinusLevi (σ : F →+* F) := by
     intro x hx
@@ -246,7 +237,7 @@ theorem card_le_pow_four_of_le_levi_sup_diag_D4 {F : Type} [Field F] [Finite F] 
   have hAcard : Nat.card A = Nat.card E' :=
     Nat.card_congr (Subgroup.subgroupOfEquivOfLe hE'le).toEquiv
   have hA3 : Nat.card A ≤ 3 ^ 3 :=
-    (CFSG.RankThree.OddKernel.card_le_pow_pRank_of_le Nat.prime_three hAel le_top).trans
+    (RankThreeUC.S15.out1517_of_data421_aux_card_le Nat.prime_three hAel le_top).trans
       (Nat.pow_le_pow_right (by norm_num) hpr3)
   calc Nat.card E ≤ 3 * Nat.card E' := hbound
     _ = 3 * Nat.card A := by rw [hAcard]
@@ -270,7 +261,7 @@ theorem mem_of_le_levi_sup_diag_D4_of_card {F : Type} [Field F] [Finite F] {n : 
     · rw [Subgroup.mem_centralizer_singleton_iff]
       exact twistedE6DiagGL_commute σ hy hzT
   have hE₁el : IsElemAbelian 3 (E ⊔ Subgroup.zpowers z) :=
-    hEel.sup_of_commute (CFSG.Open.isElemAbelian_zpowers hz3) fun a ha b hb => by
+    hEel.sup_of_commute (Quasithin.isElemAbelian_zpowers_of_pow_eq_one hz3) fun a ha b hb => by
       obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.1 hb
       exact (Commute.zpow_right
         (Subgroup.mem_centralizer_singleton_iff.1 (hcen (hE ha))) k).eq

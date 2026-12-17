@@ -2,6 +2,7 @@ module
 
 public import CFSG.ClassicalInvolution.SmallCases.Sporadic.CentralizerOrbit
 public import CFSG.ClassicalInvolution.SmallCases.Exclusion
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -11,10 +12,6 @@ open CFSG.Sporadic.Schreier (centralizerIn)
 
 variable {M : Type*} [Group M]
 
-theorem isQuasisimple_of_mulEquiv {G G' : Type*} [Group G] [Group G'] (e : G ≃* G')
-    (h : CFSG.Open.IsQuasisimple G) : CFSG.Open.IsQuasisimple G' :=
-  h.of_mulEquiv e.symm
-
 theorem NoNonsolvableClassicalAt.of_ambient_quasisimple (H : Subgroup M) [Finite H] (t : H)
     (K : Subgroup M) (hK : centralizerIn H (t : M) = K) (hq : CFSG.Open.IsQuasisimple ↥K)
     (hZ : Nat.card (Subgroup.center ↥K) = 2)
@@ -23,7 +20,7 @@ theorem NoNonsolvableClassicalAt.of_ambient_quasisimple (H : Subgroup M) [Finite
     rw [← hK]
     exact inf_le_left
   have hCK : Subgroup.centralizer {t} = K.subgroupOf H := by
-    have h1 := centralizer_mk_eq (H := H) (x := (t : M)) t.2
+    have h1 := StandardType.SporadicShape.l937z_df_centralizer_singleton_subgroupOf (L := H) (x := (t : M)) t.2
     rw [Subtype.coe_eta] at h1
     rw [h1, ← hK]
     ext g
@@ -32,7 +29,7 @@ theorem NoNonsolvableClassicalAt.of_ambient_quasisimple (H : Subgroup M) [Finite
   let e : ↥(Subgroup.centralizer {t}) ≃* ↥K :=
     (MulEquiv.subgroupCongr hCK).trans (Subgroup.subgroupOfEquivOfLe hKH)
   have hqC : CFSG.Open.IsQuasisimple ↥(Subgroup.centralizer {t}) :=
-    isQuasisimple_of_mulEquiv e.symm hq
+    RankThreeCoreUniqueness.Helpers.quasisimple_of_mulEquiv e.symm hq
   have hZC : Nat.card (Subgroup.center ↥(Subgroup.centralizer {t})) = 2 := by
     rw [Nat.card_congr (Subgroup.centerCongr e).toEquiv]
     exact hZ

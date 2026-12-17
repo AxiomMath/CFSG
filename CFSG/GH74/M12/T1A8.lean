@@ -4,6 +4,7 @@ public import CFSG.GH74.M12.T1A8Local
 public import CFSG.GH74.M12.T1Nat
 public import CFSG.CGT.A8S.Final
 public import CFSG.SignalizerFunctorTheorem.McBride.Prelim.Gaschutz
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
 
 public section
 
@@ -18,18 +19,6 @@ theorem factorization_1344 : (1344 : ℕ).factorization 2 = 6 := by
   rw [show (1344 : ℕ) = 2 ^ 6 * 21 by norm_num, Nat.factorization_mul (by norm_num) (by norm_num),
     Nat.Prime.factorization_pow Nat.prime_two]
   simp [Nat.factorization_eq_zero_of_not_dvd (show ¬ 2 ∣ 21 by norm_num)]
-
-theorem conjSubgroup_eq_of_mem_normalizer {E : Subgroup G} {x : G}
-    (hx : x ∈ normalizer (E : Set G)) : CFSG.CGT.Timmesfeld75.conjSubgroup x E = E := by
-  ext e
-  rw [CFSG.CGT.Timmesfeld75.mem_conjSubgroup]
-  constructor
-  · intro h
-    have := (Subgroup.mem_normalizer_iff.1 hx (x⁻¹ * e * x)).1 h
-    simpa [mul_assoc] using this
-  · intro h
-    have := (Subgroup.mem_normalizer_iff.1 (inv_mem hx) e).1 h
-    simpa using this
 
 theorem a8_case
     [Finite G] [IsSimpleGroup G] (hyp : Asc03Hyp G z)
@@ -50,7 +39,7 @@ theorem a8_case
   have hE8' : Nat.card ↥E = 8 := hE8
   have hEe' : ∀ a ∈ E, ∀ b ∈ E, a * a = 1 ∧ a * b = b * a :=
     fun a ha b hb => ⟨(hEe a ha).1, (hEe a ha).2 b hb⟩
-  have hzQg : z ∈ Qg := (mem_map_conj_iff _ g z).2 hzQg'
+  have hzQg : z ∈ Qg := (ffTorus_mem_map_conj_iff _ g z).2 hzQg'
   have hzE : z ∈ E := ⟨hE.mem, hzQg⟩
   have hsE : s ∈ E := ⟨hsQ, hEg.mem⟩
   have hEQ : E ≤ ascQ z := inf_le_left
@@ -63,16 +52,16 @@ theorem a8_case
     have h1 : ascH z ⊓ Qg = Qg := inf_eq_right.2 hle
     rw [h1, hEg.card_eq] at hC16
     omega
-  obtain ⟨x, hxQg, hxH⟩ := IsConcreteLE.not_le_iff_exists.1 hQgH
+  obtain ⟨x, hxQg, hxH⟩ := not_le_iff_exists_mem_notMem.1 hQgH
   have hxM : x ∈ M :=
     mem_normalizer_of_conj fun e he => conj_mem_of_z_mem hEg inf_le_right hsE hxQg he
   have hMcard : Nat.card ↥M = 1344 := by
     have hdvd := card_normalizer_dvd hE8' hEe' hC
     have h192 : 192 ∣ Nat.card ↥M := by
-      rw [← card_ascH' hyp]; exact Subgroup.card_dvd_of_le hHM
+      rw [← AscModel.card_ascH hyp]; exact Subgroup.card_dvd_of_le hHM
     have hne : Nat.card ↥M ≠ 192 := by
       intro h
-      have : ascH z = M := Subgroup.eq_of_le_of_card_ge hHM (by rw [h, card_ascH' hyp])
+      have : ascH z = M := Subgroup.eq_of_le_of_card_ge hHM (by rw [h, AscModel.card_ascH hyp])
       exact hxH (this ▸ hxM)
     obtain ⟨k, hk⟩ := h192
     obtain ⟨m, hm⟩ := hdvd
@@ -127,7 +116,7 @@ theorem a8_case
     have hx'M : x' ∈ M := by
       have : x' = m * c := by rw [hc]; group
       rw [this]; exact mul_mem hmM hcM
-    exact conjSubgroup_eq_of_mem_normalizer hx'M
+    exact RankThree.GF2n.Stroth80.sec8_conjSubgroup_eq_of_mem_normalizer hx'M
   have hcompl : ∃ K' : Subgroup G, K' ≤ M ∧ E ⊓ K' = ⊥ ∧ E ⊔ K' = M := by
     obtain ⟨-, hTH, hT64⟩ := sup_zpowers_facts hyp hv₀H hv₀Q hv₀o
     set T := ascQ z ⊔ zpowers v₀ with hT

@@ -36,22 +36,12 @@ public import Certificates.Certificate110
 public import Certificates.Certificate113
 public import Certificates.Certificate114
 public import Certificates.Certificate117
-public import Certificates.Certificate2261
-public import Certificates.Certificate2262
-public import Certificates.Certificate2263
 public import Certificates.Certificate2264
-public import Certificates.Certificate2265
 public import Certificates.Certificate2266
-public import Certificates.Certificate2267
 public import Certificates.Certificate2268
-public import Certificates.Certificate2269
-public import Certificates.Certificate2270
 public import Certificates.Certificate3120
 public import Certificates.Certificate3951
 public import Certificates.Certificate8033
-public import Certificates.Certificate19760
-public import Certificates.Certificate19761
-public import Certificates.Certificate19763
 import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.TitsFiveLocal
 import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.M11Three
 import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.ONanSmallTits
@@ -65,29 +55,9 @@ import CFSG.LocalAnalysis.GL83PartI.I_24_3.InnerPGroup
 import CFSG.LocalAnalysis.SectionRank.DerivedQuotient
 import CFSG.Sporadic.Bridge.M11
 import CFSG.Sporadic.Mathieu.M11
-public import Certificates.Certificate12601
-public import Certificates.Certificate12602
-public import Certificates.Certificate12603
-public import Certificates.Certificate12604
-public import Certificates.Certificate12605
-public import Certificates.Certificate12606
-public import Certificates.Certificate12607
-public import Certificates.Certificate12608
-public import Certificates.Certificate12609
-public import Certificates.Certificate12630
-public import Certificates.Certificate12631
-public import Certificates.Certificate12632
-public import Certificates.Certificate12680
 public import Certificates.Certificate19764
-public import Certificates.Certificate19766
-public import Certificates.Certificate19900
-public import Certificates.Certificate2174
-public import Certificates.Certificate2176
-public import Certificates.Certificate2181
-public import Certificates.Certificate2241
 public import Certificates.Certificate2244
 public import Certificates.Certificate4008
-public import Certificates.Certificate4202
 import CFSG.CharacterTheory.CyclicBlocks.Family
 import CFSG.CharacterTheory.Semidihedral.Principal.LargePrimeTorusSylowCentralizers
 import CFSG.CharacterTheory.Semidihedral.Principal.PrimeTorusBlockAlignment
@@ -121,14 +91,11 @@ import CFSG.LocalAnalysis.QuasithinUnique.SQTK.TypeB2
 import CFSG.LocalAnalysis.QuasithinUnique.SQTK.Unitary
 import CFSG.LocalAnalysis.QuasithinUnique.Unconstrained.L2_5_19Defs
 import CFSG.Open.SplitBNPair
-import CFSG.Permutation.UnitaryThreeRecognition.Model
 import CFSG.Quasithin.Background.A3Structure314Defs
 import CFSG.Quasithin.Background.C1PackS15212C
 import CFSG.Quasithin.Background.C1PackS1531Top
 import CFSG.Quasithin.Background.C2PushThree
-import CFSG.Quasithin.Background.D2
 import CFSG.Quasithin.Background.D2Cyclic
-import CFSG.Quasithin.Background.E3
 import CFSG.Quasithin.Background.E3Nprime
 import CFSG.Quasithin.Background.E3Uniq
 import CFSG.Quasithin.Background.F918H5
@@ -173,6 +140,39 @@ import CFSG.RankThree.PartTwo.KFacts.KS14SzLie
 import CFSG.RankThree.PartTwo.Sec4.Census.Interface
 import CFSG.Sporadic.Schreier.TitsOther
 import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.PSL2NormalizedRootSylowCount
+public import CFSG.LocalAnalysis.AGLEmbeddingD2.Wilson.Coordinator.GenData
+public import CFSG.Quasithin.EmptyFaithful.GoldschmidtFamJ4M2PermData
+public import CFSG.Sporadic.SmallOddCore.McLData
+public import Certificates.Data.M11ThreeLocal
+public import Certificates.Data.McLCentOver
+public import Certificates.Data.TitsFiveLocal
+public import CFSG.LocalAnalysis.AGLEmbeddingD2.Wilson.Coordinator.Defs
+public import CFSG.LocalAnalysis.AGLEmbeddingD2.Wilson.MaximalityAmbient.KCheckData
+public meta import CFSG.LocalAnalysis.AGLEmbeddingD2.Wilson.MaximalityAmbient.KCheckData
+public import CFSG.LocalAnalysis.AGLEmbeddingD2.Wilson.MaximalityAmbient.Over77BridgeData
+public meta import CFSG.LocalAnalysis.AGLEmbeddingD2.Wilson.MaximalityAmbient.Over77BridgeData
+public import CFSG.LocalAnalysis.AGLEmbeddingD2.Wilson.NormalizerAction.J4C0pKData
+public meta import CFSG.LocalAnalysis.AGLEmbeddingD2.Wilson.NormalizerAction.J4C0pKData
+public import CFSG.LocalAnalysis.AGLEmbeddingD2.Wilson.NormalizerAction.J4CentralizerH11Data
+public meta import CFSG.LocalAnalysis.AGLEmbeddingD2.Wilson.NormalizerAction.J4CentralizerH11Data
+public import CFSG.LocalAnalysis.AGLEmbeddingD2.Wilson.NormalizerAction.J4FixedData
+public meta import CFSG.LocalAnalysis.AGLEmbeddingD2.Wilson.NormalizerAction.J4FixedData
+public import CFSG.LocalAnalysis.AGLEmbeddingD2.Wilson.NormalizerAction.J4JSCentralData
+public meta import CFSG.LocalAnalysis.AGLEmbeddingD2.Wilson.NormalizerAction.J4JSCentralData
+public import CFSG.LocalAnalysis.AGLEmbeddingD2.Wilson.NormalizerAction.J4PrimeKernelData
+public meta import CFSG.LocalAnalysis.AGLEmbeddingD2.Wilson.NormalizerAction.J4PrimeKernelData
+public import CFSG.Quasithin.EmptyFaithful.GoldschmidtFamJ4M2Q
+public import CFSG.Quasithin.EmptyFaithful.GoldschmidtJ4LocCheck
+public import CFSG.RankThree.PartOne.S10.PlaneContract
+public import CFSG.Sporadic.J4.QTRankInvProof
+public import CFSG.Sporadic.Schreier.J4SNCharData
+public meta import CFSG.Sporadic.Schreier.J4SNCharData
+public import CFSG.Sporadic.Schreier.PairMcLCheckInputs
+public import CFSG.Sporadic.Schreier.TitsGraphCheckInputs
+public import CFSG.Sporadic.Schreier.TitsPrimCheckInputs
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Shared.LocalAnalysis.AGLEmbedding.KFactProofs.L34Local
+import CFSG.Shared.LocalAnalysis.SectionRank.PRank_3
 
 public section
 
@@ -189,7 +189,7 @@ private theorem not_isCyclic_of_forall_not_mem_normalizer {X : Type*} [Group X] 
   have hY₀R : zpowers (g : X) ≤ R := (zpowers_le (H := R)).2 g.2
   have hY₀c : Nat.card (zpowers (g : X)) = p := by
     rw [Nat.card_zpowers, Subgroup.orderOf_coe, hg]
-  refine ht _ hY₀R hY₀c (RankOneCent.mem_normalizer_of_forall_conj_mem fun y hy => ?_)
+  refine ht _ hY₀R hY₀c (Quasithin.A4.mem_normalizer_of_conj_mem fun y hy => ?_)
   set Y₁ := (zpowers (g : X)).map (MulAut.conj t).toMonoidHom
   have hY₁R : Y₁ ≤ R := by
     rintro _ ⟨y, hy, rfl⟩
@@ -208,7 +208,7 @@ private theorem isElemAbelian_of_not_isCyclic {X : Type*} [Group X] [Finite X] {
     [Fact p.Prime] (hp2 : p ≠ 2) {R : Subgroup X} (hR : Nat.card R = p ^ 2)
     (hnc : ¬ IsCyclic R) : IsElemAbelian p R := by
   obtain ⟨D, hDR, hD, hDc⟩ :=
-    GL83.I243.Inner.exists_isElemAbelian_card_sq_of_not_isCyclic hp2 (IsPGroup.of_card hR) hnc
+    Quasithin.A1c.exists_isElemAbelian_card_sq hp2 (IsPGroup.of_card hR) hnc
   rwa [eq_of_le_of_card_ge hDR (by rw [hR, hDc])] at hD
 
 private theorem isElemAbelian_sylow_of_le {X : Type} [Group X] [Finite X] {p : ℕ}
@@ -224,7 +224,7 @@ private theorem isElemAbelian_sylow_of_le {X : Type} [Group X] [Finite X] {p : �
     rw [← hc, Sylow.coe_subgroup_smul]
     rfl
   rw [hTc, ← hES']
-  exact RankOneCent.isElemAbelian_map _ hE
+  exact StandardType.ggIE_isElemAbelian_map _ hE
 
 private theorem isElemAbelian_of_torus {X : Type*} [Group X] [Finite X] {p : ℕ}
     [Fact p.Prime] (hp2 : p ≠ 2) {R : Subgroup X} (hR : Nat.card R = p ^ 2) {t : X}
@@ -234,10 +234,6 @@ private theorem isElemAbelian_of_torus {X : Type*} [Group X] [Finite X] {p : ℕ
   isElemAbelian_of_not_isCyclic hp2 hR (not_isCyclic_of_forall_not_mem_normalizer htR
     (fun Y₀ hY₀ hc => by simpa using ht 1 one_pos (by omega) Y₀ hY₀ hc)
     (by rw [hR]; exact dvd_pow_self p two_ne_zero))
-
-private theorem card_alt_ten : Nat.card (alternatingGroup (Fin 10)) = 1814400 := by
-  rw [nat_card_alternatingGroup, Nat.card_eq_fintype_card, Fintype.card_fin]
-  rfl
 
 theorem kFactTenFourteenTwoA5GammaExcluded_holds :
     KFactTenFourteenTwoA5GammaExcluded := by
@@ -262,7 +258,7 @@ theorem kFactTenFourteenTwoA5GammaExcluded_holds :
         rw [← hP.2]
         exact (Subgroup.card_map_of_injective (f := f.toMonoidHom) f.injective).symm
       have hTe : IsElemAbelian 3 (T : Subgroup K) := by
-        have h := RankOneCent.isElemAbelian_map f.symm.toMonoidHom hP.1
+        have h := StandardType.ggIE_isElemAbelian_map f.symm.toMonoidHom hP.1
         have hmap : ((T.mapSurjective hes : Sylow 3 _) : Subgroup _).map f.symm.toMonoidHom =
             (T : Subgroup K) := by
           ext x

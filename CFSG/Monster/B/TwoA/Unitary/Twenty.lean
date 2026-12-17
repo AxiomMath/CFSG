@@ -18,6 +18,7 @@ public import Certificates.Data.CFSGNative.MonsterB.Co2Chain
 public import Certificates.Data.CFSGNative.MonsterB.Co2Matrix
 public import CFSG.Monster.B.TwoA.Unitary.Bridge
 public import CFSG.Monster.B.TwoA.Unitary.ActionInputs
+import Certificates.Kernel.MonsterB.U20.Final
 
 public noncomputable section
 
@@ -70,7 +71,7 @@ theorem w20End_wordU :
 theorem w20End_record
     (j : Fin 400) :
     w20End (wordU u20Words[(j : ℕ)]!) = endOf b20 u20RecRows[(j : ℕ)]! :=
-  (w20End_wordU _ (u20Words_lt j j.2)).trans (congrArg (endOf b20) (recordsOK j j.2))
+  (w20End_wordU _ (Certificates.certificate3083 j j.2)).trans (congrArg (endOf b20) (KC.U20.records_ok j j.2))
 
 theorem span_rep20 :
     Submodule.span

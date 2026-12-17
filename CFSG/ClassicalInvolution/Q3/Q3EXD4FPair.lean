@@ -2,6 +2,8 @@ module
 
 public import CFSG.ClassicalInvolution.Q3.Q3EXD4FModel
 public import CFSG.ClassicalInvolution.RouteD.ExoticD4FourNodes
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.Order.Hom.PowersetCard
 
 public section
 
@@ -46,7 +48,7 @@ theorem exists_partner_spin3 (hF : D4Facts3)
         spinAction (quadPlus 4 𝔽₃) ((x * c * x⁻¹ * c⁻¹) * (x * c * x⁻¹ * c⁻¹)) = 1 ∧
         (x * c * x⁻¹ * c⁻¹) ^ 4 = 1 ∧
         x * c * x⁻¹ * c⁻¹ ∉ Subgroup.center (spinGroup (quadPlus 4 𝔽₃)) := by
-  have hodd : Odd (Nat.card 𝔽₃) := odd_natCard_galoisField_three
+  have hodd : Odd (Nat.card 𝔽₃) := Quasithin.Ch3E213M.OLB.odd_card_gf3
   have h2 : (2 : 𝔽₃) ≠ 0 := IsFundamental.two_ne_zero_of_odd hodd
   have : Invertible (2 : 𝔽₃) := invertibleOfNonzero h2
   have hdim : Module.finrank 𝔽₃ (Fin 4 ⊕ Fin 4 → 𝔽₃) = 8 := by
@@ -63,7 +65,7 @@ theorem exists_partner_spin3 (hF : D4Facts3)
   have hker := ker_spinAction_le_center (quadPlus 4 𝔽₃)
   have hPθ : (conjSub x₀ R₁).map (spinAction (quadPlus 4 𝔽₃)) = (F₁.map hgO).La.range := by
     show (R₁.map (MulAut.conj x₀).toMonoidHom).map _ = _
-    rw [CFSG.ClassicalInvolution.ModelFacts.map_conj_map, hθ₁]
+    rw [k330c_map_conj_map, hθ₁]
     exact (CFSG.ClassicalInvolution.ModelFacts.La_range_eq_map_conj hx₀).symm
   have hP : conjSub x₀ R₁ ∈ Generic.fundamentalSubgroups .POmegaPlus
       (plusDatum 4 𝔽₃ (by norm_num)) := conjSub_mem_fundamentalSubgroups h₁ x₀
@@ -177,15 +179,15 @@ theorem partner_of_opposite3 (hF : D4Facts3) {R₁ Ra Rb : Subgroup (spinGroup (
       (x * c * x⁻¹ * c⁻¹) ^ 4 = 1 ∧
       x * c * x⁻¹ * c⁻¹ ∉ Subgroup.center (spinGroup (quadPlus 4 𝔽₃)) := by
   classical
-  have h2 : (2 : 𝔽₃) ≠ 0 := two_ne_zero_three
+  have h2 : (2 : 𝔽₃) ≠ 0 := two_ne_zero_gf3
   unfold IsFundSpin at hia hib
   obtain ⟨F₃, hF₃⟩ := hF.exists_frame ha
   obtain ⟨Fb, hFb⟩ := hF.exists_frame hb
   have hia' : F₃.La (-1) = ia :=
-    IsFundamental.involution_unique odd_natCard_galoisField_three
+    IsFundamental.involution_unique Quasithin.Ch3E213M.OLB.odd_card_gf3
       (⟨F₃, hF₃, rfl⟩ : IsFundamental (quadPlus 4 𝔽₃) _ _) hia
   have hib' : Fb.La (-1) = ib :=
-    IsFundamental.involution_unique odd_natCard_galoisField_three
+    IsFundamental.involution_unique Quasithin.Ch3E213M.OLB.odd_card_gf3
       (⟨Fb, hFb, rfl⟩ : IsFundamental (quadPlus 4 𝔽₃) _ _) hib
   rw [← hia'] at hoa
   rw [← hib'] at hob
@@ -260,16 +262,16 @@ theorem exists_clique_partner3 (hF : D4Facts3)
     {c : spinGroup (quadPlus 4 𝔽₃)} (hc : c ∈ R₁) (hcz : ∀ r ∈ R₁, c * r = r * c) (hc1 : c ≠ 1) :
     CliquePartner .POmegaPlus (plusDatum 4 𝔽₃ (by norm_num)) R₂ R₃ R₄ c := by
   classical
-  have h2 : (2 : 𝔽₃) ≠ 0 := two_ne_zero_three
+  have h2 : (2 : 𝔽₃) ≠ 0 := two_ne_zero_gf3
   obtain ⟨F₁, hF₁⟩ := hF.exists_frame h₁
   have hdich : ∀ {R : Subgroup (spinGroup (quadPlus 4 𝔽₃))}, R ∈ fundD4 𝔽₃ → Commutes R₁ R →
       IsFundSpin R (F₁.La (-1)) ∨
         ∃ i, IsFundSpin R i ∧ F₁.La (-1) * i = LinearEquiv.neg 𝔽₃ := by
     intro R hR hcomm
-    obtain ⟨i, i', hi, hi', hdi⟩ := exists_inv_of_commutes odd_natCard_galoisField_three
+    obtain ⟨i, i', hi, hi', hdi⟩ := exists_inv_of_commutes Quasithin.Ch3E213M.OLB.odd_card_gf3
       hF.single hF.long h₁ hR hcomm
     unfold IsFundSpin at hi
-    have hi1 : F₁.La (-1) = i := IsFundamental.involution_unique odd_natCard_galoisField_three
+    have hi1 : F₁.La (-1) = i := IsFundamental.involution_unique Quasithin.Ch3E213M.OLB.odd_card_gf3
       (⟨F₁, hF₁, rfl⟩ : IsFundamental (quadPlus 4 𝔽₃) _ _) hi
     rcases hdi with h | h
     · left
@@ -342,7 +344,7 @@ theorem D4Facts3.exists_nodes (hF : D4Facts3) :
       (∀ j k, c j * c k = c k * c j) ∧ (⨆ k, R k) = ⊤ := by
   refine ⟨fun k => d4Node 𝔽₃ k, fun k => cNode 𝔽₃ k, fun k => d4Node_mem k,
     fun k => cNode_mem k, fun k => cNode_central k,
-    fun k => cNode_ne_one odd_natCard_galoisField_three k,
+    fun k => cNode_ne_one Quasithin.Ch3E213M.OLB.odd_card_gf3 k,
     fun k c' hc' hz h1 => hF.eq_cNode_of_central k hc' hz h1, fun j k => commute_cNode j k, ?_⟩
   have := hF.gen 1
   simp only [rankOneRoot_one_eq] at this

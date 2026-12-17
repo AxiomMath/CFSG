@@ -12,13 +12,6 @@ open scoped commutatorElement
 
 variable {G : Type} [Group G] [Finite G]
 
-omit [Finite G] in
-theorem commutator_mem_of_mem_normalizer {A : Subgroup G} {t a : G}
-    (ht : t ∈ normalizer (A : Set G)) (ha : a ∈ A) : ⁅t, a⁆ ∈ A := by
-  have h1 : t * a * t⁻¹ ∈ A := (mem_normalizer_iff.mp ht a).mp ha
-  have h2 : t * a * t⁻¹ * a⁻¹ ∈ A := A.mul_mem h1 (A.inv_mem ha)
-  simpa [commutatorElement_def] using h2
-
 theorem qProp_base_orth {p n : ℕ} {M L V : Subgroup G} {sing : G → Prop} {g : G} (hp : p.Prime)
     (hn : 1 ≤ n) (hS : LocalSetting p M V) (hF : O6LocalFacts p n M L V sing)
     (hSg : LocalSetting p (cj g M) (cj g V))
@@ -42,7 +35,7 @@ theorem qProp_base_orth {p n : ℕ} {M L V : Subgroup G} {sing : G → Prop} {g 
       rw [commutatorElement_eq_one_iff_mul_comm]
       exact mem_centralizer_iff.mp htc a ha
     have hta : ⁅t, a⁆ ∈ cj g V :=
-      commutator_mem_of_mem_normalizer (le_of_eq hSg.normalizer_eq.symm ht) ha
+      r65l_commutator_mem_right (le_of_eq hSg.normalizer_eq.symm ht) ha
     have hta1 : ⁅t, a⁆ ≠ 1 := by
       intro h
       apply hat
@@ -66,7 +59,7 @@ theorem orth_le_L_sup {p n : ℕ} {M L V : Subgroup G} {sing : G → Prop} {g : 
     (hFg : O6LocalFacts p n (cj g M) (cj g L) (cj g V) (fun x => sing (g⁻¹ * x * g)))
     (hg : g ∉ M) (hAM : cj g V ≤ M) : cj g V ≤ L ⊔ (M ⊓ centralizer (V : Set G)) := by
   by_contra hAL
-  obtain ⟨a, haA, haL⟩ := IsConcreteLE.not_le_iff_exists.mp hAL
+  obtain ⟨a, haA, haL⟩ := not_le_iff_exists_mem_notMem.mp hAL
   have haM : a ∈ M := hAM haA
   have ha2 : a ^ 2 = 1 := hSg.elemAbelian.2 a haA
   obtain ⟨v, hvV, hav1, hns⟩ := hF.outer_nonsing a haM ha2 haL
@@ -78,9 +71,9 @@ theorem orth_le_L_sup {p n : ℕ} {M L V : Subgroup G} {sing : G → Prop} {g : 
   have hVM' : ¬ V ≤ cj g M := by
     intro hVM'
     have hv0A : ⁅a, v⁆ ∈ cj g V := by
-      have h := commutator_mem_of_mem_normalizer
+      have h := r65l_commutator_mem_right
         (le_of_eq hSg.normalizer_eq.symm (hVM' hvV)) haA
-      have h' : ⁅v, a⁆⁻¹ ∈ cj g V := (cj g V).inv_mem (commutator_mem_of_mem_normalizer
+      have h' : ⁅v, a⁆⁻¹ ∈ cj g V := (cj g V).inv_mem (r65l_commutator_mem_right
         (le_of_eq hSg.normalizer_eq.symm (hVM' hvV)) haA)
       simpa [commutatorElement_inv] using h'
     have hgood := hF.nonsing_good ⁅a, v⁆ hv0V hav1 hns

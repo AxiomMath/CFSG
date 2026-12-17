@@ -28,15 +28,15 @@ theorem full_fixed_set_odd [Finite Ω] (u : G) (hu : orderOf u = 2)
     intro x
     change rightAct (rightAct x u) u = x
     rw [rightAct_mul, huu, rightAct_one]
-  have hfixed : Fintype.card (fixedSet (Ω := Ω) u) = σ.supportᶜ.card := by
+  have hfixed : Fintype.card (fixedSet (Ω := Ω) u) = σ.supportFinsetᶜ.card := by
     apply Fintype.card_of_subtype
     intro x
-    simp only [Finset.mem_compl, Equiv.Perm.mem_support, not_not]
+    simp only [Finset.mem_compl, Equiv.Perm.mem_supportFinset_iff, not_not]
     rfl
-  have hcard := Finset.card_compl_add_card σ.support
+  have hcard := Finset.card_compl_add_card σ.supportFinset
   rw [← hfixed, ← Nat.card_eq_fintype_card, ← Nat.card_eq_fintype_card] at hcard
   obtain ⟨movingHalf, hhalf⟩ := (even_iff_two_dvd.mpr
-    (Equiv.Perm.two_dvd_card_support hsquare))
+    (Equiv.Perm.two_dvd_card_supportFinset hsquare))
   obtain ⟨degreeHalf, hdegree⟩ := hodd
   refine ⟨degreeHalf - movingHalf, ?_⟩
   omega

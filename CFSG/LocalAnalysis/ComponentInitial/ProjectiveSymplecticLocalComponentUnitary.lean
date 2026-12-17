@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.ComponentInitial.ProjectiveSymplecticLocalComponentSplit
 public import CFSG.LocalAnalysis.ComponentInitial.ProjectiveUnitaryLocalComponentUnitary
 public import CFSG.LocalAnalysis.ComponentInitial.UnitaryHigherRestrictionCentralizer
+import CFSG.Shared.Mathlib.LinearAlgebra.GeneralLinearGroup.Basic
 
 public section
 
@@ -37,9 +38,9 @@ theorem exists_centralizer_equiv_unitary {E : Type} [Field E] [Module E V] {σ :
       map_smul' := hlin g hg }
   let fwdFun : Subgroup.centralizer {T} → LinearMap.GeneralLinearGroup E V := fun x =>
     ⟨mkE _ (hcx x), mkE _ (hcx x⁻¹),
-      LinearMap.ext fun v => summand_gl_inv_apply ((x : sesqUnitaryGroup B) :
+      LinearMap.ext fun v => coe_apply_inv_apply ((x : sesqUnitaryGroup B) :
         LinearMap.GeneralLinearGroup K V) v,
-      LinearMap.ext fun v => summand_gl_apply_inv ((x : sesqUnitaryGroup B) :
+      LinearMap.ext fun v => coe_inv_apply_apply ((x : sesqUnitaryGroup B) :
         LinearMap.GeneralLinearGroup K V) v⟩
   let fwd : Subgroup.centralizer {T} →* sesqUnitaryGroup Hf :=
     { toFun := fun x => ⟨fwdFun x, fun v w => ((hiff _).mp (centralizerSimEquiv T x).2).2 v w⟩
@@ -62,8 +63,8 @@ theorem exists_centralizer_equiv_unitary {E : Type} [Field E] [Module E V] {σ :
       ⟨mkK ((g : LinearMap.GeneralLinearGroup E V) : V →ₗ[E] V),
         mkK (((g : LinearMap.GeneralLinearGroup E V)⁻¹ : LinearMap.GeneralLinearGroup E V) :
           V →ₗ[E] V),
-        LinearMap.ext fun v => summand_gl_inv_apply (g : LinearMap.GeneralLinearGroup E V) v,
-        LinearMap.ext fun v => summand_gl_apply_inv (g : LinearMap.GeneralLinearGroup E V) v⟩
+        LinearMap.ext fun v => coe_apply_inv_apply (g : LinearMap.GeneralLinearGroup E V) v,
+        LinearMap.ext fun v => coe_inv_apply_apply (g : LinearMap.GeneralLinearGroup E V) v⟩
     have hgT : gK ∈ Subgroup.centralizer {(T : LinearMap.GeneralLinearGroup K V)} := by
       rw [Subgroup.mem_centralizer_singleton_iff]
       exact Units.ext (LinearMap.ext fun v => hT _ v)
@@ -117,9 +118,9 @@ theorem isSolvable_of_commute_specialUnitary {E : Type} [Field E] [Module E V] {
     hB'alt hinv').1
   let toF : R → LinearMap.GeneralLinearGroup hU.fixedField V := fun r =>
     ⟨mkF (spOp (r : sesqUnitaryGroup B)), mkF (spOp ((r⁻¹ : R) : sesqUnitaryGroup B)),
-      LinearMap.ext fun v => summand_gl_inv_apply (((r : sesqUnitaryGroup B)) :
+      LinearMap.ext fun v => coe_apply_inv_apply (((r : sesqUnitaryGroup B)) :
         LinearMap.GeneralLinearGroup K V) v,
-      LinearMap.ext fun v => summand_gl_apply_inv (((r : sesqUnitaryGroup B)) :
+      LinearMap.ext fun v => coe_inv_apply_apply (((r : sesqUnitaryGroup B)) :
         LinearMap.GeneralLinearGroup K V) v⟩
   have htoFB : ∀ r : R, toF r ∈ bilinIsometryGroup B' := fun r x y => by
     change B' (spOp (r : sesqUnitaryGroup B) x) (spOp (r : sesqUnitaryGroup B) y) = B' x y
@@ -194,7 +195,7 @@ theorem unitary_case {ℓ f : ℕ} (hℓ : ℓ.Prime) (hℓ2 : ℓ ≠ 2) (hf : 
         CatalogueBOrthogonalScalarSquareField.evaluation_algebraMap_smul] at h1)
     hiff
   obtain ⟨hm, -, hSU⟩ := eq_unitarySpecial_of_isComponent hU hℓ2 (by rw [hfinrank]; exact hr)
-    hsymm hsep (isComponent_map_of_isComponent e hL)
+    hsymm hsep (LocalCores.isComponent_map_mulEquiv e hL)
   have hcorr : ∀ g ∈ sesqSpecialUnitaryGroup Hf, ∃ x ∈ L, ∀ v,
       spOp (x : sesqUnitaryGroup B) v =
         ((g : LinearMap.GeneralLinearGroup (scalarSquareField (spOp T)) V) :
@@ -257,7 +258,7 @@ theorem unitary_case {ℓ f : ℕ} (hℓ : ℓ.Prime) (hℓ2 : ℓ ≠ 2) (hf : 
       have h4 : spOp T = 0 := (smul_eq_zero.mp h3).resolve_left (mul_ne_zero h2 hb0)
       obtain ⟨v, hv⟩ := exists_ne (0 : V)
       apply hv
-      have h6 := summand_gl_apply_inv (T : LinearMap.GeneralLinearGroup K V) v
+      have h6 := coe_inv_apply_apply (T : LinearMap.GeneralLinearGroup K V) v
       rw [show ((T : LinearMap.GeneralLinearGroup K V) : Module.End K V) v = 0 from by
         change spOp T v = 0
         rw [h4]

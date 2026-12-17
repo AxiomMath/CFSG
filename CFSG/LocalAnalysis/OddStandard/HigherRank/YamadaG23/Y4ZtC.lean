@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.OddStandard.HigherRank.YamadaG23.Y4ZtB
 public import CFSG.LocalAnalysis.OddStandard.HigherRank.YamadaG23.Y4GCentA
+import CFSG.Mathlib.Algebra.Group.Commutator
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -13,18 +15,6 @@ open scoped commutatorElement
 
 variable {G : Type} [Group G] [Finite G] {L : Subgroup G} {s : Setting3 G L}
   {e : Setting3.Ext s}
-
-omit [Finite G] in
-private lemma mul_eq_scalar_mul {x y z : G} (h : ⁅x, y⁆ = z) : x * y = z * (y * x) := by
-  rw [commutatorElement_def] at h
-  calc x * y = (x * y * x⁻¹ * y⁻¹) * (y * x) := by group
-    _ = z * (y * x) := by rw [h]
-
-omit [Finite G] in
-private lemma conj_eq_scalar_mul {x y z : G} (h : ⁅x, y⁆ = z) : x * y * x⁻¹ = z * y := by
-  rw [commutatorElement_def] at h
-  calc x * y * x⁻¹ = (x * y * x⁻¹ * y⁻¹) * y := by group
-    _ = z * y := by rw [h]
 
 private lemma conj_z_of_mem_S (c : Ctx4 s e) {a : G} (ha : a ∈ s.fr.S) :
     a * s.fr.z * a⁻¹ = s.fr.z := by
@@ -51,14 +41,14 @@ private lemma sq_a1b1 (c : Ctx4 s e) : (s.fr.a₁ * s.fr.b₁) ^ 2 = s.fr.z := b
   have hzy : s.fr.z * s.fr.b₁ = s.fr.b₁ * s.fr.z :=
     (y4_z_comm_S c (Subgroup.subset_closure (by simp))).symm
   exact mul_sq_eq_z (by rw [← pow_two]; exact c.hRel.a1_sq) (by rw [SFrame.z, pow_two])
-    hz2 hzy (mul_eq_scalar_mul c.hRel.comm1)
+    hz2 hzy (q8d8_swap c.hRel.comm1)
 
 private lemma sq_a2b2 (c : Ctx4 s e) : (s.fr.a₂ * s.fr.b₂) ^ 2 = s.fr.z := by
   have hz2 : s.fr.z * s.fr.z = 1 := by rw [← pow_two]; exact c.hRel.z_sq
   have hzy : s.fr.z * s.fr.b₂ = s.fr.b₂ * s.fr.z :=
     (y4_z_comm_S c (Subgroup.subset_closure (by simp))).symm
   exact mul_sq_eq_z (by rw [← pow_two]; exact c.hRel.a2_sq) (by rw [← pow_two]; exact c.hRel.b2_sq)
-    hz2 hzy (mul_eq_scalar_mul c.hRel.comm2)
+    hz2 hzy (q8d8_swap c.hRel.comm2)
 
 private lemma conj_w_b1 (c : Ctx4 s e) :
     s.fr.b₁ * (s.fr.b₁ * s.fr.b₂) * s.fr.b₁⁻¹ = s.fr.b₁ * s.fr.b₂ := by

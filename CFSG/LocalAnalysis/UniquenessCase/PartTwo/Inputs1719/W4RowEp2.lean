@@ -24,16 +24,6 @@ theorem exists_index_eq_two_pow_mul_of_ep2 (hW : ∀ w : W, w * w = 1) (hp2 : p 
     · rw [pow_zero, mul_one]
     · exact h i hi0 hi
 
-omit [Finite W] in
-theorem index_fixV_zpowers_ne_one (ha1 : a ≠ 1) : (fixV (Subgroup.zpowers a)).index ≠ 1 := by
-  intro h
-  apply ha1
-  ext w
-  have hw : w ∈ fixV (Subgroup.zpowers a) := by
-    rw [Subgroup.index_eq_one.1 h]
-    exact Subgroup.mem_top w
-  exact mem_fixV_zpowers.1 hw
-
 theorem two_pow_le_index_of_ep2 (hW : ∀ w : W, w * w = 1) (hp2 : p ≠ 2)
     (ha : a ^ p = 1) (hb : b ^ p = 1) (ha1 : a ≠ 1) (hab : a * b = b * a)
     (hba : ∀ j < p, b ≠ a ^ j)
@@ -44,7 +34,7 @@ theorem two_pow_le_index_of_ep2 (hW : ∀ w : W, w * w = 1) (hp2 : p ≠ 2)
   obtain ⟨j, hj⟩ := exists_index_eq_two_pow_mul_of_ep2 hW hp2 ha hb ha1 hab hba h₀ h
   have hj0 : j ≠ 0 := by
     rintro rfl
-    exact index_fixV_zpowers_ne_one ha1 (by rw [hj, mul_zero, pow_zero])
+    exact HardMathSupport.Meierfrankenfeld.LieOdd.index_fixV_zpowers_ne_one ha1 (by rw [hj, mul_zero, pow_zero])
   rw [hj]
   exact Nat.pow_le_pow_right (by norm_num) (Nat.le_mul_of_pos_right _ (Nat.pos_of_ne_zero hj0))
 

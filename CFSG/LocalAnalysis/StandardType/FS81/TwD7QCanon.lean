@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.StandardType.FS81.TwD7QCanonAux
+import CFSG.Mathlib.Topology.EMetricSpace.PairReduction
 
 public section
 
@@ -22,26 +23,6 @@ private theorem closure_insert_eq_sup {G : Type*} [Group G] (a : G) (S : Set G) 
   · refine sup_le ?_ (Subgroup.closure_mono (Set.subset_insert _ _))
     rw [Subgroup.zpowers_le]
     exact Subgroup.subset_closure (Set.mem_insert _ _)
-
-private theorem subgroupOf_closure_eq {G : Type*} [Group G] {H : Subgroup G} {S : Set G}
-    (hS : S ⊆ H) :
-    (Subgroup.closure S).subgroupOf H = Subgroup.closure ((Subtype.val : H → G) ⁻¹' S) := by
-  refine le_antisymm ?_ ?_
-  · intro x hx
-    rw [Subgroup.mem_subgroupOf] at hx
-    have hclosure : Subgroup.closure S ≤
-        (Subgroup.closure ((Subtype.val : H → G) ⁻¹' S)).map H.subtype := by
-      refine (Subgroup.closure_le _).mpr ?_
-      intro s hs
-      have hs' : (⟨s, hS hs⟩ : H) ∈ (Subtype.val : H → G) ⁻¹' S := hs
-      exact Subgroup.mem_map.mpr
-        ⟨⟨s, hS hs⟩, Subgroup.subset_closure hs', rfl⟩
-    obtain ⟨y, hy, hyeq⟩ := Subgroup.mem_map.mp (hclosure hx)
-    have : x = y := Subtype.ext hyeq.symm
-    rwa [this]
-  · refine (Subgroup.closure_le _).mpr ?_
-    intro x hx
-    exact Subgroup.mem_subgroupOf.mpr (Subgroup.subset_closure hx)
 
 private theorem zpowers_mul_inf_K_eq_bot {G : Type} [Group G] [Finite G] {b₀ : G}
     {K E : Subgroup G} (hstd : StdAssumptions b₀ K E Row.twD7)

@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.RankFourTheoremC.PEmpty.I292CaseBTorus
 public import CFSG.LocalAnalysis.ComponentInitial.UnitaryHigherPrimeForm
+import CFSG.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
+import CFSG.Shared.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
 
 public section
 
@@ -47,11 +49,11 @@ theorem gram_diagonal {ι : Type*} {σ : Equiv.Perm (Fin p)} (hcyc : σ.IsCycle)
     (R2 : ∀ a b, Γ a b ≠ 0 → ∀ t, bar (dd t a) * dd t b = 1)
     (R3 : ∀ a b, a ≠ b → ∃ t, dd t a ≠ dd t b) :
     (∀ a b, a ≠ b → Γ a b = 0) ∧ ∀ a b, Γ a a = Γ b b := by
-  have hsupp : σ.support = Finset.univ := Finset.eq_univ_of_card _ (by
+  have hsupp : σ.supportFinset = Finset.univ := Finset.eq_univ_of_card _ (by
     rw [← hcyc.orderOf, hord, Fintype.card_fin])
   have hmove : ∀ x, σ x ≠ x := fun x => by
-    have : x ∈ σ.support := by rw [hsupp]; exact Finset.mem_univ x
-    exact Equiv.Perm.mem_support.1 this
+    have : x ∈ σ.supportFinset := by rw [hsupp]; exact Finset.mem_univ x
+    exact Equiv.Perm.mem_supportFinset_iff.1 this
   have hσp : σ ^ p = 1 := by
     have := pow_orderOf_eq_one σ
     rwa [hord] at this
@@ -173,7 +175,7 @@ theorem conj_scalar_mul (c : Kˣ) (B g : GL (Fin p) K) :
     (GeneralLinearGroup.scalar (Fin p) c * B)⁻¹ * g * (GeneralLinearGroup.scalar (Fin p) c * B) =
       B⁻¹ * g * B := by
   have hs : ∀ x : GL (Fin p) K, GeneralLinearGroup.scalar (Fin p) c * x =
-      x * GeneralLinearGroup.scalar (Fin p) c := scalar_comm c
+      x * GeneralLinearGroup.scalar (Fin p) c := RankThree.UnitaryDescent.scalar_mul_comm c
   calc (GeneralLinearGroup.scalar (Fin p) c * B)⁻¹ * g * (GeneralLinearGroup.scalar (Fin p) c * B)
       = B⁻¹ * ((GeneralLinearGroup.scalar (Fin p) c)⁻¹ * g * GeneralLinearGroup.scalar (Fin p) c) *
           B := by group
@@ -205,7 +207,7 @@ theorem exists_unitary_diag_basis [Finite K] (hp : p.Prime) (hp2 : p ≠ 2)
   have hp2' : 2 ≤ p := hp.two_le
   have hcyc : σ.IsCycle := isCycle_finRotate_of_le hp2'
   have hord : orderOf σ = p := by
-    rw [hcyc.orderOf, hσ, support_finRotate_of_le hp2', Finset.card_univ, Fintype.card_fin]
+    rw [hcyc.orderOf, hσ, supportFinset_finRotate_of_le hp2', Finset.card_univ, Fintype.card_fin]
   set Γ : Fin p → Fin p → K := fun i j => herm h (col B i) (col B j) with hΓ
   have hδN : ∀ a, h.bar (δ a : K) * (δ a : K) = 1 := by
     intro a

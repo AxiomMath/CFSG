@@ -96,7 +96,7 @@ theorem kdL64I246_nonempty_typeB2 {X : Type} [Group X] (q : TauCeti.PrimePower)
     (hv : (TauCeti.LieTypeIndex.B 2 q).Valid) {K : Type} [Field K] [Finite K]
     (hK : Nat.card K = q.card) (θ : X ≃* StatedProj (StatedSp 2 K)) :
     Nonempty (X ≃* TauCeti.ValidLieTypeIndex.Group ⟨TauCeti.LieTypeIndex.B 2 q, hv⟩) := by
-  have := CFSG.QuasithinUnique.SQTK.finite_validIndex_fixedField ⟨TauCeti.LieTypeIndex.B 2 q, hv⟩
+  have := TauCeti.ValidLieTypeIndex.instFiniteSubtypeClosureMemSubfieldFixedField ⟨TauCeti.LieTypeIndex.B 2 q, hv⟩
   have hF : Nat.card ↥(TauCeti.ValidLieTypeIndex.fixedField ⟨TauCeti.LieTypeIndex.B 2 q, hv⟩) =
       q.card := by
     rw [TauCeti.ValidLieTypeIndex.card_fixedField ⟨TauCeti.LieTypeIndex.B 2 q, hv⟩]
@@ -141,7 +141,7 @@ theorem kdL64I246_of_rest
   · exact h p hp hp5 Z hCS hO L hL (Or.inr (Or.inr h3)) P hPL hP hidx hrank Y hY1 hY2
   ·
     have hmod : CFSG.Models.LieModel (↥L ⧸ Subgroup.center ↥L) .PSp 2 p 1 :=
-      CFSG.HardMathSupport.Timmesfeld.Tables.Multiplier.lieModel_of_classical h4
+      Quasithin.B69K.OddCovers.lieModel_of_stated h4
     have hdvd : Nat.card (Subgroup.center ↥L) ∣ 2 :=
       kdL64I246_card_center_dvd_two
         CFSG.Milestones.cl_lit_griess_schur_multipliers_all_models_statement hL.2.2

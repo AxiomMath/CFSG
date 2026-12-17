@@ -2,8 +2,10 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.GMS78Sec5RuCzModel
 public import CFSG.LocalAnalysis.ComponentClassification.GMS78Sec5RuAsmNA
-public import Certificates.Certificate15107
 import CFSG.LocalAnalysis.ComponentClassification.GMS78Sec5RuNRTwist
+import Certificates.Kernel.GMS78.W107
+public import Certificates.Data.GMS78RuCzMatchCheck
+import CFSG.Mathlib.Data.Nat.Init
 
 public section
 
@@ -142,27 +144,20 @@ theorem czmSame_iff {y y' : NTrip} (hy : y.1 < 256 ∧ y.2.2 ∈ glList)
 end Cert
 
 theorem nEvalW_ruZ0Word : nEvalW ruZ0Word = czmZ0 := by
-  have h := Certificates.certificate15107.2.1
+  have h := CertificateChecks.KernelGMS78.certificate107.2.1
   simpa [czmZ0Check] using h
 
-theorem czm_sub_index :
-    (CFSG.CosetTable.genSub {r | r ∈ p12Rels.map FreeGroup.mk}
-        (CFSG.CosetTable.subsetOf sub9.length [0, 1, 2, 3, 4, 5])).FiniteIndex ∧
-      (CFSG.CosetTable.genSub {r | r ∈ p12Rels.map FreeGroup.mk}
-        (CFSG.CosetTable.subsetOf sub9.length [0, 1, 2, 3, 4, 5])).index ≤ 24 :=
-  Certificates.certificate15107.1
-
 theorem czm_j_check : czmJCheck = true :=
-  Certificates.certificate15107.2.2.2.1
+  CertificateChecks.KernelGMS78.certificate107.2.2.2.1
 
 theorem czm_rep_check : czmRepCheck = true :=
-  Certificates.certificate15107.2.2.2.2.1
+  CertificateChecks.KernelGMS78.certificate107.2.2.2.2.1
 
 theorem czmLetter_parts {i : ℕ} (hi : i < 5) :
     nMulT (nImg.getD i nOneT) czmZ0 = nMulT czmZ0 (nImg.getD i nOneT) ∧
     ∀ x ∈ czmX0, czmInX0 (czmConj (nImg.getD i nOneT) (nImgInv.getD i nOneT) x) = true ∧
       czmInX0 (czmConj (nImgInv.getD i nOneT) (nImg.getD i nOneT) x) = true := by
-  have h := Certificates.certificate15107.2.2.1
+  have h := CertificateChecks.KernelGMS78.certificate107.2.2.1
   simp only [czmLetterCheck, List.all_eq_true, List.mem_range, Bool.and_eq_true,
     beq_iff_eq] at h
   exact h i hi
@@ -242,7 +237,7 @@ theorem eq_bot_of_normal_isPGroup (M : Subgroup nK) (hMn : M.Normal) (hMp : IsPG
     rw [ht1, orderOf_one] at hu2
     exact absurd hu2 (by norm_num)
   have hcheck : 9 ≤ (glList.map fun c => czmConjCode c r).dedup.length := by
-    have h := Certificates.certificate15107.2.2.2.2.2
+    have h := CertificateChecks.KernelGMS78.certificate107.2.2.2.2.2
     simp only [czmInvolCheck, List.all_eq_true, Bool.or_eq_true, Bool.not_eq_true',
       Bool.and_eq_false_iff, beq_eq_false_iff_ne, bne_eq_false_iff_eq, decide_eq_true_eq] at h
     rcases h r hrm with (h | h) | h
@@ -301,12 +296,6 @@ theorem pCore_RuNModel :
 end Core
 
 theorem ruZ0_mem_ruM2 : ruZ0 ∈ ruM2 := pi7Word_mem_letterSub (by decide)
-
-theorem czm_ruA0_le_ruM2 : ruA0 ≤ ruM2 := by
-  have h : ∀ w ∈ ruA0Words, ∀ p ∈ w, p.1 ∈ ([0, 1, 2, 3, 4, 6] : List (Fin 7)) := by decide
-  refine (closure_le _).2 ?_
-  rintro _ ⟨w, hw, rfl⟩
-  exact pi7Word_mem_letterSub (h w hw)
 
 theorem letter_mem_ruM2 {i : Fin 7} (hi : i.val < 5) : (PresentedGroup.of i : Pi7) ∈ ruM2 := by
   refine mem_letterSub ?_
@@ -467,7 +456,7 @@ theorem ruA0Elt_injective
     {e e' : ℕ} (he : e < 8) (he' : e' < 8) (h : ruA0Elt e = ruA0Elt e') : e = e' := by
   by_contra hne
   have hne' : e ^^^ e' ≠ 0 := fun h0 => hne (xor_eq_zero_iff.mp h0)
-  apply ruA0Elt_ne_one (xor_lt_eight he he') hne'
+  apply ruA0Elt_ne_one (xor_lt8 he he') hne'
   rw [← ruA0Elt_mul he he', h, ruA0Elt_mul he' he', Nat.xor_self, ruA0Elt_zero]
 
 theorem mem_ruM12_iff_comm_ruZ0

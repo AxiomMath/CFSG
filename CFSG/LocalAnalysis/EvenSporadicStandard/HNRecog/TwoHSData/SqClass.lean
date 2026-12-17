@@ -1,7 +1,8 @@
 module
 
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HNRecog.TwoHSData.OfMulEquivAux
-public import Certificates.Certificate26774
+import Certificates.Kernel.HN1408.SqZFacts
+public import CFSG.LocalAnalysis.EvenSporadicStandard.HNRecog.TwoHSData.SqFacts
 
 public section
 
@@ -16,19 +17,16 @@ theorem card_centralizer_eq_of_isConj {G : Type} [Group G] {x y : G} (h : IsConj
 
 section Cert
 
-theorem sqFacts_P (hP : Nat.card ↥P1408 = 177408000) : SqFacts :=
-  Certificates.certificate26774 hP
-
 theorem exists_sq_eq_P (hP : Nat.card ↥P1408 = 177408000) : ∃ g : ↥P1408, g ^ 2 = pA :=
-  (sqFacts_P hP).exists_sq
+  (KD.HN1408.SqZ.sq_facts hP).exists_sq
 
 theorem isConj_of_sq_eq_P (hP : Nat.card ↥P1408 = 177408000) {g g' : ↥P1408} (hg : g ^ 2 = pA)
     (hg' : g' ^ 2 = pA) : IsConj g g' :=
-  (sqFacts_P hP).isConj_sq hg hg'
+  (KD.HN1408.SqZ.sq_facts hP).isConj_sq hg hg'
 
 theorem card_centralizer_sq (hP : Nat.card ↥P1408 = 177408000) {g : ↥P1408} (hg : g ^ 2 = pA) :
     Nat.card ↥(centralizer ({g} : Set ↥P1408)) = 5760 :=
-  (sqFacts_P hP).card_cent hg
+  (KD.HN1408.SqZ.sq_facts hP).card_cent hg
 
 theorem not_isSectionOf_A8_P (hP : Nat.card ↥P1408 = 177408000) {g : ↥P1408} (hg : g ^ 2 = pA) :
     ¬ CFSG.SignalizerFunctorTheorem.IsSectionOf (alternatingGroup (Fin 8))

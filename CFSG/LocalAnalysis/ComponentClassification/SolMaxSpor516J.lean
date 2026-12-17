@@ -6,6 +6,11 @@ public import CFSG.LocalAnalysis.ComponentClassification.CatLeafSpor
 public import CFSG.LocalAnalysis.ComponentClassification.GSThmB5aFStar
 public import CFSG.LocalAnalysis.ComponentClassification.SolMaxPumpNotLie
 import CFSG.Adapters.StatedClassicalSmallOrders
+import CFSG.Mathlib.GroupTheory.IsSubnormal
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Adapters.StatedClassicalSmallOrders
+import CFSG.Shared.LieType.Simplicity.Classical
+import CFSG.Shared.LocalAnalysis.ComponentClassification.CatLeafBasic
 
 public section
 
@@ -17,27 +22,6 @@ open CFSG.ComponentClassification.FixedCommutingProduct (fixedSubgroup)
 
 variable {S : Type} [Group S]
 
-theorem center_eq_bot_of_nonabelian [IsSimpleGroup S] (hna : ∃ x y : S, x * y ≠ y * x) :
-    center S = ⊥ := by
-  rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal (center S) with h | h
-  · exact h
-  · obtain ⟨x, y, hxy⟩ := hna
-    exact absurd (mem_center_iff.mp (h ▸ mem_top y) x) hxy
-
-theorem orderOf_conj_eq_two (hZ : center S = ⊥) {t : S} (ht : orderOf t = 2) :
-    orderOf (MulAut.conj t) = 2 := by
-  have htt : t ^ 2 = 1 := ht ▸ pow_orderOf_eq_one t
-  refine orderOf_eq_prime (by rw [← map_pow, htt, map_one]) fun h1 => ?_
-  have ht1 : t ≠ 1 := by
-    rintro rfl
-    rw [orderOf_one] at ht
-    omega
-  refine ht1 (mem_bot.mp (hZ ▸ mem_center_iff.mpr fun g => ?_))
-  have h2 := congrArg (fun φ : MulAut S => φ g) h1
-  simp only [MulAut.conj_apply, MulAut.one_apply] at h2
-  calc g * t = t * g * t⁻¹ * t := by rw [h2]
-    _ = t * g := by group
-
 variable [Finite S]
 
 theorem oddCore_centralizer_eq_bot [IsSimpleGroup S] {s : TauCeti.SporadicName}
@@ -45,13 +29,9 @@ theorem oddCore_centralizer_eq_bot [IsSimpleGroup S] {s : TauCeti.SporadicName}
     (e : S ≃* NativeSporadic.Carrier s) {t : S} (ht : orderOf t = 2) :
     CFSG.oddCore (centralizer ({t} : Set S)) = ⊥ := by
   have h := oddCore_fixedSubgroup_eq_bot_of_mulAut hna
-    (mulAut_oddCore_eq_bot_of_sporadicOddCoreFree hfree hna e)
+    (HarrisLit.N36.mulAut_oddCore_eq_bot hfree hna e)
     (orderOf_conj_eq_two (center_eq_bot_of_nonabelian hna) ht)
-  rwa [fixedSubgroup_conj_eq] at h
-
-theorem card_psl2_mul_two {X : Type} [Group X] {p e : ℕ} (hp : p.Prime) (hp2 : p ≠ 2)
-    (h : Blueprint.LieModel X .PSL 2 p e) : Nat.card X * 2 = p ^ e * ((p ^ e) ^ 2 - 1) :=
-  CFSG.Open.StatedAPI.card_mul_two_of_statedClassicalModel_psl_two_odd hp hp2 (h.statedClassicalModel (by decide))
+  rwa [AschbacherComponentInvolution.fixed_conjugation_eq_centralizer] at h
 
 theorem leaf_J_component_card {t : S} (hcore : CFSG.oddCore (centralizer ({t} : Set S)) = ⊥)
     {J : Subgroup S} (hJC : J ≤ centralizer ({t} : Set S))
@@ -64,7 +44,7 @@ theorem leaf_J_component_card {t : S} (hcore : CFSG.oddCore (centralizer ({t} : 
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   set Jt := J.subgroupOf (centralizer ({t} : Set S)) with hJt
   have hO : pPrimeCore 2 (centralizer ({t} : Set S)) = ⊥ := by
-    rw [← Sporadic.HeldB.oddCore_eq_pPrimeCore_two']
+    rw [← BMCase.gmat_oddCore_eq_pPrimeCore_two]
     exact hcore
   have hc : IsComponent Jt := B5a.isComponent_of_isPComponent hO hJ
   have hJO : pPrimeCore 2 Jt = ⊥ := by
@@ -90,7 +70,7 @@ theorem leaf_J_component_card {t : S} (hcore : CFSG.oddCore (centralizer ({t} : 
     rw [hZ]
     exact Nat.card_congr ((QuotientGroup.quotientBot (G := Jt)).trans eJ).toEquiv
   rw [h1]
-  exact card_psl2_mul_two hp hp2 hJm
+  exact CF23I.Sp4.card_mul_two_of_lieModel hp hp2 hJm
 
 theorem leafAt_of_filter_empty {N : ℕ} (hN : IsSimpleGroup S → Nat.card S = N)
     (L : List (ℕ × ℕ)) (hL : ∀ x ∈ L, x.1.Prime) (hNL : (L.map fun x => x.1 ^ x.2).prod = N)

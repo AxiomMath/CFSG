@@ -7,6 +7,7 @@ import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Section17.SeventeenThirteenFund
 import CFSG.ClassicalInvolution.Asc77.AscOddCoreNormalEng
 import CFSG.GH74.Uniqueness.SU.SU1Basic
 import CFSG.Quasithin.Vol2.GoldschmidtF134OddDickson
+import CFSG.Mathlib.LinearAlgebra.Matrix.ProjectiveSpecialLinearGroup
 
 public section
 
@@ -57,7 +58,7 @@ theorem uc22s2112r34_pair_elemAbelian {X : Type} [Group X] [Finite X] {p f : ℕ
     obtain ⟨-, -, -, hpk⟩ := uc22s2112r2_psl2_facts hp2 hk (by omega)
     have hS := Subgroup.card_dvd_of_surjective hg
     exact ⟨((dvd_pow_self p (by omega)).trans hpk).trans hS,
-      (CFSG.RankThree.PartTwo.Sec4.Census.two_dvd_card_PSL2 _).trans hS⟩
+      (two_dvd_card_PSL2 _).trans hS⟩
   obtain ⟨x₂, hx₂⟩ := exists_prime_orderOf_dvd_card' p (hdvd h₂).1
   obtain ⟨x₃, hx₃⟩ := exists_prime_orderOf_dvd_card' p (hdvd h₃).1
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
@@ -71,7 +72,7 @@ theorem uc22s2112r34_pair_elemAbelian {X : Type} [Group X] [Finite X] {p f : ℕ
     intro hmem
     have hx₃K₂ : (x₃ : X) ∈ K₂ := zpowers_le.2 x₂.2 hmem
     have hle : zpowers (x₃ : X) ≤ CFSG.ClassicalInvolution.Asc77.oddCoreOf K₂ := by
-      refine CFSG.ClassicalInvolution.Asc77.AscFusion.le_oddCoreOf_of_normal_odd_gen
+      refine ClassicalInvolution.Disconnected.AschTight.S1911.le_oddCoreOf_of_le_of_odd
         (zpowers_le.2 hx₃K₂) ?_ ?_
       · exact (hK23.trans (centralizer_le (SetLike.coe_subset_coe.2 (zpowers_le.2 x₃.2)))).trans
           (centralizer_le_normalizer _)
@@ -104,7 +105,7 @@ theorem uc22s2112r34_false_of_pair {D : Data G} {Ch : Choice2011 G} (hKF7 : KF7U
   obtain ⟨hs, hns, -, hdvd⟩ := uc22s2112r2_psl2_facts hp2 hk (by omega)
   have := hs
   refine uc22s2112r34_false_of_fixed hKF7 hH c hLM hpσ hMs hbB hb hbp hbN hpN
-    (UC6S846.le_pRank' hp (hEK.trans hK) hEel hEc) (le_sup_left.trans hK) hns g hg
+    (GLTheoremA.S11.y10xE_le_pRank hp (hEK.trans hK) hEel hEc) (le_sup_left.trans hK) hns g hg
     ((dvd_pow_self p (by omega)).trans hdvd) ?_
   rintro rfl ⟨e⟩
   have h7 : 7 ≤ 5 ^ k := hq.trans hfk

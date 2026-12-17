@@ -14,10 +14,6 @@ private theorem exists_w : ∃ p : Fin 4 × Fin 4 × Fin 2,
       (fx₁ ^ p.1.val * fx₂ ^ p.2.1.val * flam ^ p.2.2.val)⁻¹)) ^ 2 = fz := by
   decide +kernel
 
-private theorem fz_comm_gens :
-    fx₁ * fz = fz * fx₁ ∧ fx₂ * fz = fz * fx₂ ∧ flam * fz = fz * flam := by
-  decide +kernel
-
 private theorem fz_sq_ne : fz * fz = 1 ∧ fz ≠ 1 := by decide +kernel
 
 private theorem not_two_dvd_orderOf_of_pow_three {M : Type*} [Monoid M] {x : M} (h : x ^ 3 = 1) :
@@ -34,7 +30,7 @@ theorem exists_odd_pair_of_psu33 (h : LieModel K .PSU 3 3 1) {g : K} (hg : g * g
       (a * b) ^ 2 = g := by
   obtain ⟨m⟩ := exists_model28 h
   obtain ⟨p, hp⟩ := exists_w
-  obtain ⟨hc1, hc2, hc3⟩ := fz_comm_gens
+  obtain ⟨hc1, hc2, hc3⟩ := K28.frame_comm_fz
   set w : Pm := fx₁ ^ p.1.val * fx₂ ^ p.2.1.val * flam ^ p.2.2.val with hw_def
   have hw_mem : w ∈ QP.originalSubgroup :=
     Subgroup.mul_mem _ (Subgroup.mul_mem _ (Subgroup.pow_mem _ fx₁_mem _)

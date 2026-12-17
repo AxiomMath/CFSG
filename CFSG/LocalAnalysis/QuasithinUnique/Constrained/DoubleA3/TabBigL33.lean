@@ -4,6 +4,8 @@ public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.DoubleA3.TabBigKlei
 public import CFSG.LocalAnalysis.QuasithinUnique.Ch1.L239InspL33Core
 public import CFSG.LocalAnalysis.QuasithinUnique.Unconstrained.L2_5_15FactsSL3
 public import CFSG.LocalAnalysis.QuasithinUnique.Unconstrained.L2_5_6A312Ord
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Adapters.StatedClassicalSmallOrders
 
 public section
 
@@ -50,7 +52,7 @@ theorem kleinSC_S3 : KleinSC S3 := by
   obtain ⟨t, htV, ht1, b, hbV, hb1, hbt⟩ := exists_two_ne_one_of_card_four hV2 hV4
   have ht2 : t * t = 1 := hV2 t htV
   obtain ⟨c, hc⟩ := exists_conj_u0 ht2 ht1
-  have hbtc : b * t = t * b := comm_of_sq_eq_one hV2 hbV htV
+  have hbtc : b * t = t * b := comm_of_sq hV2 hbV htV
   have hgt : g * t = t * g := hg t htV
   have hgb : g * b = b * g := hg b hbV
   have hcc : c⁻¹ * c = 1 := inv_mul_cancel c
@@ -112,7 +114,7 @@ theorem kleinSC_of_psl33 {X : Type} [Group X] (h : StatedClassicalModel X .PSL 3
 
 theorem card_dvd_of_psl33 {X : Type} [Group X] (h : StatedClassicalModel X .PSL 3 3 1) :
     16 ∣ Nat.card X := by
-  rw [CFSG.QuasithinUnique.Unc25G2.A312Sub.card_psl_three_three h]
+  rw [Open.StatedAPI.card_of_statedClassicalModel_psl_three_three h]
   norm_num
 
 end CFSG.QuasithinUnique.DoubleA3

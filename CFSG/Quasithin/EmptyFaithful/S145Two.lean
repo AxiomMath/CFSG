@@ -5,6 +5,8 @@ public import CFSG.Quasithin.EmptyFaithful.S145Cop
 public import CFSG.Quasithin.EmptyFaithful.S145Facts
 public import CFSG.Quasithin.EmptyFaithful.S141Statements
 public import CFSG.LocalAnalysis.QuasithinUnique.Ch1.Hypotheses
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Shared.Mathlib.FieldTheory.Normal.Defs_7
 
 public section
 
@@ -18,23 +20,6 @@ namespace S145
 section General
 
 variable {G : Type} [Group G]
-
-theorem commutator_le_of_le_normalizer {U P : Subgroup G}
-    (hPU : P ≤ Subgroup.normalizer (U : Set G)) : ⁅U, P⁆ ≤ U := by
-  rw [Subgroup.commutator_le]
-  intro u hu p hp
-  have hu' : p * u⁻¹ * p⁻¹ ∈ U := (Subgroup.mem_normalizer_iff.mp (hPU hp) u⁻¹).mp (U.inv_mem hu)
-  have : ⁅u, p⁆ = u * (p * u⁻¹ * p⁻¹) := by simp only [commutatorElement_def]; group
-  rw [this]
-  exact U.mul_mem hu hu'
-
-theorem le_normalizer_commutator {A U P : Subgroup G} (hU : A ≤ Subgroup.normalizer (U : Set G))
-    (hP : A ≤ Subgroup.normalizer (P : Set G)) :
-    A ≤ Subgroup.normalizer ((⁅U, P⁆ : Subgroup G) : Set G) := by
-  intro h hh
-  rw [Subgroup.mem_normalizer_iff_map_conj_eq, Subgroup.map_commutator,
-    Subgroup.mem_normalizer_iff_map_conj_eq.mp (hU hh),
-    Subgroup.mem_normalizer_iff_map_conj_eq.mp (hP hh)]
 
 variable [Finite G]
 
@@ -133,7 +118,7 @@ theorem Setting146.lemma_14_5_21_two (h1413 : StageLemma1413) (S : Setting146 G 
   have hUab : IsElemAbelian 2 (conjClosure (VZ T M) H) := S.lemma_14_5_15_two hH
   have hTH : T ≤ H := hH.1.1
   have hTsyl : IsSylowTwoOf T H := isSylowTwoOf_of_quasithinIsSylowTwo S.hyp.sylow hTH
-  have hQT : pCoreOf 2 H ≤ T := pCoreOf_two_le_of_isSylowTwoOf hTsyl
+  have hQT : pCoreOf 2 H ≤ T := F53Push.pCoreOf_le_of_sylow hTsyl
   have hTM : T ≤ M := S.hyp.m_max.1.2
   have hlt : pCoreOf 2 H < H :=
     lt_of_le_of_ne hQH fun heq => hH.2 (heq ▸ hQT.trans hTM)
@@ -151,10 +136,10 @@ theorem Setting146.lemma_14_5_21_two (h1413 : StageLemma1413) (S : Setting146 G 
     rw [hPc]
     exact hodd
   have hWU : ⁅conjClosure (VZ T M) H, P⁆ ≤ conjClosure (VZ T M) H :=
-    S145.commutator_le_of_le_normalizer hPU
+    commutator_le_left_of_le_normalizer hPU
   have hWT : ⁅conjClosure (VZ T M) H, P⁆ ≤ T := hWU.trans (hUQ.trans hQT)
   have hTW : T ≤ Subgroup.normalizer ((⁅conjClosure (VZ T M) H, P⁆ : Subgroup G) : Set G) :=
-    S145.le_normalizer_commutator (hTH.trans hHU) (hTH.trans hHP)
+    le_normalizer_commutator_of (hTH.trans hHU) (hTH.trans hHP)
   have hWne : ⁅conjClosure (VZ T M) H, P⁆ ≠ ⊥ := by
     intro hW
     have hPc' : P ≤ Subgroup.centralizer (conjClosure (VZ T M) H : Set G) := by

@@ -1,15 +1,15 @@
 module
 
 public import CFSG.Certificates.Kernel.LocalQTR9ConjSound
+import CFSG.Init.Core
+import CFSG.Init.Data.Nat.Basic
+import CFSG.Shared.Mathlib.Data.Nat.Notation_2
 
 public section
 
 namespace CFSG.KC.LQT.R
 
 open CFSG.QuasithinUnique.Unc25K1 CFSG.KC.Ord
-
-theorem iffB_iff48 {a b : Bool} : S.iffB a b = true ↔ (a = true ↔ b = true) := by
-  cases a <;> cases b <;> simp [S.iffB, notB]
 
 open CFSG.QuasithinUnique.Unc25L33 in
 theorem s4048k (L : List R9) (hL : ∀ r, r ∈ L ↔ rdet r = 1) (sa sb : R9) (P0 W : List R9)
@@ -39,16 +39,16 @@ theorem s4048k (L : List R9) (hL : ∀ r, r ∈ L ↔ rdet r = 1) (sa sb : R9) (
   subst ha hb hp hw
   have hr : ∀ g ∈ L, sl4048 (codeR sa) (codeR sb) (P0.map codeR) LI PR (codeR g) = true :=
     fun g h => allSLc_sound hs g ((hL g).1 h)
-  simp only [sl4048, P.letB_eq, S.allBs_cons, S.allBs_nil, P.andB_iff, and_true] at hr
-  simp only [c4048, S.allBs_cons, S.allBs_nil, P.andB_iff, and_true] at hk
+  simp only [sl4048, Misc.E6Std.letB_eq', CFSG.KC.LQT.A6.allBs_cons', S.allBs_nil, P.andB_iff, and_true] at hr
+  simp only [c4048, CFSG.KC.LQT.A6.allBs_cons', S.allBs_nil, P.andB_iff, and_true] at hk
   obtain ⟨k1, k2, k3, k4, k5, k6, k7, k8, k9, k10, k11, k12, k13, k14, k15, k16, k17⟩ := hk
   rw [eqL_iff, filterL_mapR] at k14
   simp only [invoK_eq] at k14
   have hLI : LI = I.map codeR := k14
   subst hLI
-  simp only [P.beq_iff, detK_eq_one, pwK_codeR, oneK_eq, mulK_codeR, codeR_eq_iff,
-    distinctL_mapR, S.lenL_eq, List.length_map, S.memL_iff, mem_mapR, allL_mapR,
-    P.blt_iff] at k1 k2 k3 k4 k5 k6 k7 k8 k9 k10 k11 k12 k13 k15
+  simp only [beq_eq_true, detK_eq_one, pwK_codeR, oneK_eq, mulK_codeR, codeR_eq_iff,
+    distinctL_mapR, Misc.M12Hyp.lenL_eq, List.length_map, S.memL_iff, mem_mapR, allL_mapR,
+    blt_eq_true] at k1 k2 k3 k4 k5 k6 k7 k8 k9 k10 k11 k12 k13 k15
   have hmemI : ∀ x, x ∈ I ↔ x ∈ P0 ∧ x ≠ rone ∧ rmul x x = rone := by
     intro x
     simp [I]
@@ -60,9 +60,9 @@ theorem s4048k (L : List R9) (hL : ∀ r, r ∈ L ↔ rdet r = 1) (sa sb : R9) (
     obtain ⟨i, hi, rfl⟩ := List.getElem_of_mem ht
     obtain ⟨j, hj, rfl⟩ := List.getElem_of_mem hs
     refine ⟨i, j, hi, hj, rfl, rfl, ?_, ?_, ?_⟩
-    · have h := (P.allN_iff _ _).1 k16 i (by rw [S.lenL_eq, List.length_map]; exact hi)
-      have h2 := (P.allN_iff _ _).1 h j (by rw [S.lenL_eq, List.length_map]; exact hj)
-      rw [iffB_iff48, getL_mapR I hi, getL_mapR I hj, P.andB_iff, P.notB_iff, beq_codeR,
+    · have h := (P.allN_iff _ _).1 k16 i (by rw [Misc.M12Hyp.lenL_eq, List.length_map]; exact hi)
+      have h2 := (P.allN_iff _ _).1 h j (by rw [Misc.M12Hyp.lenL_eq, List.length_map]; exact hj)
+      rw [M.GrpP.iffB_iff', getL_mapR I hi, getL_mapR I hj, P.andB_iff, P.notB_iff, beq_codeR,
         commK_codeR, S.memL_iff] at h2
       exact h2.1 ⟨hts, hc⟩
     · change (i + 8 * j) % 8 = i
@@ -73,9 +73,9 @@ theorem s4048k (L : List R9) (hL : ∀ r, r ∈ L ↔ rdet r = 1) (sa sb : R9) (
   · intro t ht s hs hts hc
     obtain ⟨i, j, hi, hj, rfl, rfl, hp, e1, e2⟩ := hpair t ht s hs hts hc
     have h := (P.allL_iff _ _).1 k17 _ hp
-    rw [P.letB_eq, P.letB_eq, e1, e2, getL_mapR I hi, getL_mapR I hj, anyL_mapR] at h
+    rw [Misc.E6Std.letB_eq', Misc.E6Std.letB_eq', e1, e2, getL_mapR I hi, getL_mapR I hj, anyL_mapR] at h
     obtain ⟨w, hw, h⟩ := h
-    simp only [P.andB_iff, and_true, P.notB_iff, P.beq_iff, pwK_codeR, oneK_eq, mulK_codeR, codeR_eq_iff, P.anyL_iff, List.mem_cons,
+    simp only [P.andB_iff, and_true, P.notB_iff, beq_eq_true, pwK_codeR, oneK_eq, mulK_codeR, codeR_eq_iff, P.anyL_iff, List.mem_cons,
       List.not_mem_nil, or_false, exists_eq_or_imp, exists_eq_left] at h
     simp only [List.mem_cons, List.not_mem_nil, or_false, exists_eq_or_imp, exists_eq_left]
     exact ⟨w, hw, h⟩
@@ -100,10 +100,10 @@ theorem s4048k (L : List R9) (hL : ∀ r, r ∈ L ↔ rdet r = 1) (sa sb : R9) (
     have h := (P.allL_iff _ _).1 (hr g hg).2.2.1 _ hp
     rw [e1, e2, P.impB_iff, P.andB_iff] at h
     have h2 := h ⟨bit_maskL _ _ (by simpa using hi)
-      (by simp only [getL_mapR I hi, cofK_codeR, transK_codeR, tr_rcof, mulK_codeR, P.beq_iff,
+      (by simp only [getL_mapR I hi, cofK_codeR, transK_codeR, tr_rcof, mulK_codeR, beq_eq_true,
         codeR_eq_iff, conj_iff hdg]; exact hgt),
       bit_maskL _ _ (by simpa using hj)
-      (by simp only [getL_mapR I hj, cofK_codeR, transK_codeR, tr_rcof, mulK_codeR, P.beq_iff,
+      (by simp only [getL_mapR I hj, cofK_codeR, transK_codeR, tr_rcof, mulK_codeR, beq_eq_true,
         codeR_eq_iff, conj_iff hdg]; exact hgs)⟩
     simp only [P.andB_iff, cofK_codeR, transK_codeR, tr_rcof, mulK_codeR, S.memL_iff,
       mem_mapR] at h2
@@ -112,7 +112,7 @@ theorem s4048k (L : List R9) (hL : ∀ r, r ∈ L ↔ rdet r = 1) (sa sb : R9) (
     have hdg := (hL g).1 hg
     have h := (hr g hg).2.2.2
     simp only [P.notB_iff, P.andB_iff, cofK_codeR, transK_codeR, tr_rcof, mulK_codeR,
-      P.beq_iff, codeR_eq_iff, conj_iff hdg] at h
+      beq_eq_true, codeR_eq_iff, conj_iff hdg] at h
     exact h ⟨h1, h2⟩
 
 end CFSG.KC.LQT.R

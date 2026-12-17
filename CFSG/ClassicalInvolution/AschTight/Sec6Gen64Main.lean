@@ -1,6 +1,7 @@
 module
 
 public import CFSG.ClassicalInvolution.AschTight.Sec6Gen64Ex
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -14,7 +15,7 @@ variable {G : Type} [Group G] [Finite G]
 theorem closure_sup_eq {A B : Subgroup G} {x : G} (hAB : A ≤ B)
     (hc : Nat.card B = 2 * Nat.card A) (hxB : x ∈ B) (hxA : x ∉ A) :
     Subgroup.closure {x} ⊔ A = B := by
-  rcases eq_or_eq_of_natCard_eq_two_mul (le_sup_right : A ≤ Subgroup.closure {x} ⊔ A)
+  rcases eq_or_eq_of_between (le_sup_right : A ≤ Subgroup.closure {x} ⊔ A)
     (sup_le ((Subgroup.closure_le B).mpr (by simpa using hxB)) hAB) hc with h | h
   · exact absurd (h ▸ Subgroup.mem_sup_left (Subgroup.subset_closure (Set.mem_singleton x))) hxA
   · exact h

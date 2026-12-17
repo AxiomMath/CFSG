@@ -4,6 +4,8 @@ public import CFSG.Quasithin.Background.SmithB45U33Coind
 public import CFSG.Quasithin.Background.SmithB45U33Lie
 public import CFSG.Quasithin.Background.SmithB42G2FNat
 public import CFSG.Quasithin.Vol2.Ch3Sec3G2XS3
+import CFSG.Shared.Mathlib.RepresentationTheory.Irreducible
+import CFSG.Shared.Mathlib.RingTheory.RegularLocalRing.Defs
 
 public section
 
@@ -87,7 +89,7 @@ theorem exists_lie_of_fourteen (hK : Fintype.card K = 2 ^ 1)
   have hchar : CharP (EndRing ρ) 2 :=
     charP_of_injective_algebraMap (algebraMap (ZMod 2) (EndRing ρ)).injective 2
   have hFcard : Nat.card K = 2 ^ 1 := by rw [Nat.card_eq_fintype_card, hK]
-  obtain ⟨ι⟩ := B42G2F.exists_ringHom_of_dvd hFcard hD (dvd_refl 1)
+  obtain ⟨ι⟩ := exists_ringHom_of_dvd hFcard hD (dvd_refl 1)
   obtain ⟨θ₀, hθ₀⟩ := exists_coords_of_lie hK ι hdim
   have hbij : Function.Bijective ι := ι.injective.bijective_of_nat_card_le (by
     rw [hD, hFcard])
@@ -113,26 +115,11 @@ variable {M : Type} [AddCommGroup M] [Module (ZMod 2) M] [Finite M]
   {ρ : Representation (ZMod 2) ↥(cayleyGroup (ZMod 2)) M} [Fact ρ.IsIrreducible]
 
 omit [Fact ρ.IsIrreducible] [Finite M] in
-theorem eq_zero_or_eq_one_of_card {F : Type} [Field F] [Finite F] (hF : Nat.card F = 2) (x : F) :
-    x = 0 ∨ x = 1 := by
-  classical
-  let f : Bool → F := fun t => if t then 1 else 0
-  have hf : Function.Injective f := by
-    intro s t hst
-    cases s <;> cases t <;> simp_all [f]
-  have hbij := hf.bijective_of_nat_card_le (by rw [hF, Nat.card_eq_fintype_card,
-    Fintype.card_bool])
-  obtain ⟨t, rfl⟩ := hbij.2 x
-  cases t
-  · exact Or.inl rfl
-  · exact Or.inr rfl
-
-omit [Fact ρ.IsIrreducible] [Finite M] in
 theorem eq_bot_or_eq_top_of_lie (θ : M ≃+ (LIdx → ZMod 2))
     (hθ : ∀ g w, θ (ρ g w) = (repLie g).mulVec (θ w)) (Y : Submodule (ZMod 2) M)
     (hY : ∀ w : FreeGroup (Fin 2), ∀ y ∈ Y, ρ (FreeGroup.lift ![g2a, g2b] w) y ∈ Y) :
     Y = ⊥ ∨ Y = ⊤ := by
-  have h01 := eq_zero_or_eq_one_of_card (F := ZMod 2) (Nat.card_zmod 2)
+  have h01 := eq_zero_or_one_of_card_two (k := ZMod 2) (Nat.card_zmod 2)
   let T : Submodule (ZMod 2) (Fin 14 → ZMod 2) :=
     { carrier := θ '' Y
       add_mem' := by
@@ -147,7 +134,7 @@ theorem eq_bot_or_eq_top_of_lie (θ : M ≃+ (LIdx → ZMod 2))
         · rw [one_smul]
           exact ⟨y, hy, rfl⟩ }
   have hmemT : ∀ u, u ∈ T ↔ ∃ y ∈ Y, θ y = u := fun u => Iff.rfl
-  obtain ⟨-, hirr⟩ := (isIrreducible_iff _).mp (isIrreducible_mFree (RingHom.id (ZMod 2)))
+  obtain ⟨-, hirr⟩ := (QuasithinUnique.Setup.SL2Modules.isIrreducible_iff _).mp (isIrreducible_mFree (RingHom.id (ZMod 2)))
   have hTinv : ∀ w, ∀ u ∈ T, matrixBaseChange (RingHom.id (ZMod 2)) mFree w u ∈ T := by
     intro w u hu
     have hu' := (hmemT u).1 hu
@@ -227,7 +214,7 @@ theorem card_le_of_g2Derived {M : Type} [AddCommGroup M] [Module (ZMod 2) M] [Fi
   have hρ : ∀ g v, ρ g v = ρX (cayEquiv g) v := fun _ _ => rfl
   have hirrρ : Representation.IsIrreducible (k := ZMod 2) (G := ↥(cayleyGroup (ZMod 2)))
       (V := V) ρ := by
-    refine (isIrreducible_iff (k := ZMod 2) (G := ↥(cayleyGroup (ZMod 2)))
+    refine (QuasithinUnique.Setup.SL2Modules.isIrreducible_iff (k := ZMod 2) (G := ↥(cayleyGroup (ZMod 2)))
       (V := V) ρ).mpr
       ⟨inferInstance, fun U hU => hirrX U fun γ u hu => ?_⟩
     have h1 := hU (cayEquiv.symm γ) u hu

@@ -21,6 +21,10 @@ import CFSG.RankThree.PartOne.S12.ModelTransport
 import CFSG.ClassicalInvolution.SmallCases.UpgradeCoverClassical
 import CFSG.LocalAnalysis.SectionRank.KGroupSectionClosure
 public import CFSG.LocalAnalysis.SectionRank.PRank
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Shared.LocalAnalysis.SectionRank.PRank_2
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Shared.RankThree.PartTwo.KFacts.K72SLPiElems
 
 public section
 
@@ -67,12 +71,6 @@ theorem isoLThreePi_projImage_slPi {π : Bool} {p f : ℕ} {K : Type} [Field K]
         (CFSG.ClassicalInvolution.Upgrade.glCongr_statedSL φ 3)
         (CFSG.Adapters.RankTwoModelTransports.glCongr_statedScalars φ) rfl)⟩
 
-theorem localRank_le_open_pRank {X : Type*} [Group X] [Finite X] {p : ℕ} (hp : p.Prime) :
-    localRank p X ≤ CFSG.Open.pRank p (⊤ : Subgroup X) := by
-  refine csSup_le' ?_
-  rintro _ ⟨H, -, rfl⟩
-  exact CFSG.SectionRank.pRank_mono hp.one_lt le_top
-
 theorem sectionFourHyp_quotient_of_pRank_three {X : Type} [Group X] [Finite X]
     (N : Subgroup X) [N.Normal] (hX : SectionFourHyp X) (hN3 : Nat.card N = 3)
     (h3 : CFSG.Open.pRank 3 (⊤ : Subgroup (X ⧸ N)) ≤ 3) : SectionFourHyp (X ⧸ N) := by
@@ -86,7 +84,7 @@ theorem sectionFourHyp_quotient_of_pRank_three {X : Type} [Group X] [Finite X]
       (Sec4.Item41Narrow.quotientTopEquiv N),
     Sec4.Census.evenRank_le_of_localRank_le fun p hp hp2 => ?_, hlt⟩
   rcases (show p = 3 ∨ 3 < p by have := hp.two_le; omega) with rfl | hp3
-  · exact (localRank_le_open_pRank Nat.prime_three).trans h3
+  · exact (Sec19.Census194.RonanC194.OmegaEven.localRank_le_pRank_top Nat.prime_three).trans h3
   · exact (hlt p hp hp3).le.trans (by norm_num)
 
 theorem pRank_three_le_two_of_not_dvd {X : Type} [Group X] [Finite X]
@@ -127,13 +125,13 @@ theorem centerQuot_facts
       (∀ m : ℕ, m = 60 ∨ m = 120 ∨ m = 360 ∨ m = 5616 →
         ¬ Nat.card (X ⧸ Subgroup.center X) ∣ m) ∧
       CFSG.Open.pRank 3 (⊤ : Subgroup (X ⧸ Subgroup.center X)) ≤ 3 := by
-  have hQq := isQuasisimple_quotient_center hq
+  have hQq := QuasithinUnique.Ch1.isQuasisimple_quotient hq
   rcases htype with hSL | hA7 | hM22
   · obtain ⟨q, hSLq⟩ := hSL
     obtain ⟨π, p, f, K, _, hK, hpq, -, ⟨e⟩⟩ := exists_centerQuot_equiv_projImage hSLq
     obtain ⟨hp, hIso⟩ := isoLThreePi_projImage_slPi hK hpq
     obtain ⟨-, -, hbig, E, hE3, hE9⟩ := typeFacts135_isoLThreePi hK.one_le hQq
-      (KFacts.OutFixCentralThree.isoLThreePi_of_mulEquiv e hIso)
+      (Sec14.isoLThreePi_of_mulEquiv148 e hIso)
     exact ⟨⟨E, hE3, hE9⟩, not_dvd_of_lt_card (by omega),
       pRank_three_quotient_center_le_of_isSLThreePi ⟨q, hSLq⟩⟩
   · obtain ⟨-, ⟨e⟩⟩ := hA7
@@ -146,7 +144,7 @@ theorem centerQuot_facts
     · exact (pRank_three_le_two_of_not_dvd (by rw [hc]; decide)).trans (by norm_num)
   · obtain ⟨-, ⟨e⟩⟩ := hM22
     have hc : Nat.card (X ⧸ Subgroup.center X) = 443520 := by
-      rw [Nat.card_congr e.toEquiv, Sec4.Census.card_m22_eq]
+      rw [Nat.card_congr e.toEquiv, CFSG.Sporadic.Mathieu.card_M22]
     refine ⟨exists_e9_of_mulEquiv e exists_e9_m22, ?_, ?_⟩
     · rw [hc]
       exact not_dvd_of_lt_card (by norm_num)
@@ -165,7 +163,7 @@ theorem centerQuot_type {X : Type} [Group X] [Finite X]
     by_cases hp2 : p = 2
     · subst hp2
       exact Or.inr (Or.inr (Or.inr ⟨f, hK.one_le,
-        KFacts.OutFixCentralThree.isoLThreePi_of_mulEquiv e hIso⟩))
+        Sec14.isoLThreePi_of_mulEquiv148 e hIso⟩))
     · refine Or.inl ⟨q, ?_, hSLq⟩
       rw [← hqe]
       exact Nat.odd_iff.mp ((hp.out.odd_of_ne_two hp2).pow)
@@ -241,7 +239,7 @@ theorem item135ReduceCentral_of
   have hYs : IsSimpleGroup ((L ⧸ N) ⧸ aschbacherSolvableCore 3 (L ⧸ N)) :=
     eθ.isSimpleGroup
   have hYZ : Subgroup.center ((L ⧸ N) ⧸ aschbacherSolvableCore 3 (L ⧸ N)) = ⊥ :=
-    center_eq_bot_of_mulEquiv eθ hQZ
+    GorensteinWalter.center_eq_bot_of_mulEquiv eθ hQZ
   obtain ⟨hQE, hQcard, hQ3⟩ := centerQuot_facts hbar htype
   obtain ⟨E, hE3, hE9⟩ := exists_e9_of_mulEquiv eθ hQE
   have hYcard : ∀ m : ℕ, m = 60 ∨ m = 120 ∨ m = 360 ∨ m = 5616 →
@@ -286,7 +284,7 @@ theorem item135ReduceCentral_of
     have := hbad (Or.inr (Or.inr (Or.inl ⟨eθ.trans φ⟩)))
     omega
   · have := hbad (Or.inr (Or.inr (Or.inr ⟨f, hf,
-      KFacts.OutFixCentralThree.isoLThreePi_of_mulEquiv eθ hL⟩)))
+      Sec14.isoLThreePi_of_mulEquiv148 eθ hL⟩)))
     omega
 
 theorem item135Reduce_of_items

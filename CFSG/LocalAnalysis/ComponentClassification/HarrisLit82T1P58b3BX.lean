@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.ComponentClassification.HarrisLit82T1P58b3BSpin
 public import CFSG.LocalAnalysis.ComponentClassification.HarrisLit82T1P58b3BBlk
 public import CFSG.LocalAnalysis.ComponentClassification.HarrisLit82T1P58bOLieMap
 public import CFSG.LocalAnalysis.ComponentClassification.GSThmBCatalog81X10OrthMain
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
 
 public noncomputable section
 
@@ -58,7 +59,7 @@ theorem map_isSubnormal_centralizer {S : Type*} [Group S] (π : X →* S)
   have h₁ : ((Q.map π).subgroupOf ((centralizer {t}).map π)).IsSubnormal := by
     rw [← heq]
     exact hQ.map hπHs
-  exact ⟨hRv, CFSG.GroupTheory.isSubnormal_subgroupOf_trans (map_mono hQt) hH₁v h₁
+  exact ⟨hRv, fj_isSubnormal_subgroupOf_trans (map_mono hQt) hH₁v h₁
     (P58b.normal_map_centralizer_of_ker π hπ hker t).isSubnormal⟩
 
 theorem isSolvable_of_coreQuot {Q : Type*} [Group Q] [Finite Q]
@@ -162,7 +163,7 @@ theorem eq_one_of_mem_center_map {S : Type*} [Group S] (π : X →* S)
     rcases (LieType.HighestRoot.mem_center_SL23_iff _).1 (hφZ c' hc'Z) with h | h
     · exfalso
       have h1 : QuotientGroup.mk' (pPrimeCore 2 ↥Q) c' = 1 := e.injective (h.trans (map_one e).symm)
-      exact Burgoyne.C.not_mem_pPrimeCore_of_orderOf hc'2 ((QuotientGroup.eq_one_iff _).1 h1)
+      exact FooteLit.not_mem_pPrimeCore_two_of_orderOf hc'2 ((QuotientGroup.eq_one_iff _).1 h1)
     · exact h
   obtain ⟨o, ho, hoq⟩ : ∃ o ∈ pPrimeCore 2 ↥Q, π (o : X) = π q := by
     rcases (LieType.HighestRoot.mem_center_SL23_iff _).1 hφq with h | h

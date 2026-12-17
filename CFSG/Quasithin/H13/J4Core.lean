@@ -8,11 +8,11 @@ public import CFSG.Certificates.ExtraspecialNormalForm
 public meta import Certificates.Data.CFSGNative.H13.J4Elems
 public meta import CFSG.Quasithin.H13.J4Defs
 public import CFSG.Quasithin.H13.J4CoreInputs
-public import Certificates.Certificate7012
 public import CFSG.Quasithin.H13.J4WordsInputs
 public import CFSG.Quasithin.H13.J4Defs
 public import CFSG.Quasithin.H13.J4ChainSpec
 public import Certificates.Data.CFSGNative.H13.J4Elems
+import Certificates.Kernel.J4F2.H13
 
 public noncomputable section
 
@@ -29,9 +29,6 @@ section NF
 variable {G : Type*} [Group G] {n : ℕ} {z : G} {q : Fin n → G} {c : Fin n → Fin n → ZMod 2}
 
 end NF
-
-theorem pChecks_eq : pChecks = true :=
-  Certificates.certificate7012
 
 theorem prRep_rConjN (i : ℕ) :
     PrRep (rConjN i) (rPairs[i]?.getD prOne) := by
@@ -76,7 +73,7 @@ theorem pChecks_spec :
     (∀ a b : Fin 12, qGen a * qGen b = qGen b * qGen a * t ^ (cMat a b).val) ∧
     ∀ i : Fin 12, rConj i =
       (if (rExpr.getD i (0, [])).1 = 1 then t else 1) * qProd (rExpr.getD i (0, [])).2 := by
-  have h := pChecks_eq
+  have h := CertificateChecks.KernelJ4F2.c7012
   simp only [pChecks, Bool.and_eq_true, List.all_eq_true, List.mem_range] at h
   obtain ⟨⟨h1, h2⟩, h3⟩ := h
   have hq : ∀ a : Fin 12, PrRep (qGen a)

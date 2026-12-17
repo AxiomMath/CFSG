@@ -2,13 +2,9 @@ module
 
 public import CFSG.LocalAnalysis.AGLEmbedding.Norton.MON5_7.OddTorus
 public import CFSG.LocalAnalysis.AGLEmbedding.Norton.MON5_7.GmatGen
-public import Certificates.Certificate125200
-public import Certificates.Certificate125201
-public import Certificates.Certificate125202
-public import Certificates.Certificate125203
-public import Certificates.Certificate125204
-public import Certificates.Certificate125205
-public import Certificates.Certificate125206
+import Certificates.Kernel.KDenseP.Norton
+public import CFSG.LocalAnalysis.AGLEmbedding.Norton.MON5_7.FiveTorusInputs
+public import CFSG.LocalAnalysis.AGLEmbedding.Norton.MON5_7.WordCheck
 
 public section
 
@@ -23,40 +19,19 @@ open CFSG.Monster CFSG.Monster.AxisCount CFSG.Monster.Griess CFSG.Monster.Genera
   CFSG.YGroups.Y443 CFSG.YGroups.Y443Native
 
 
-theorem gw_powL (k : ℕ) (w : List Native.Gen) : gw (powL k w) = gw w ^ k :=
-  Subtype.ext (wordLin_powL k w)
-
 @[expose] noncomputable def qG (j : ℕ) : Gmat := gw (qW j)
 
 @[expose] noncomputable def wG (j : ℕ) : Gmat := gw (wW j)
 
 @[expose] noncomputable def yG (n : ℕ) : Gmat := gw (nodeW n)
 
-theorem qOrder_check : agreeAll qOrderPairs = true := Certificates.certificate125200
-
-theorem qComm_wInv_check : agreeAll qCommPairs = true ∧ agreeAll wInvPairs = true :=
-  Certificates.certificate125201
-
-theorem wAction_check : agreeAll wQSelfPairs = true ∧ agreeAll wQOtherPairs = true :=
-  Certificates.certificate125202
-
-theorem nodeQ_zero_check : agreeAll (nodeQPairs 0) = true := Certificates.certificate125203
-
-theorem nodeQ_one_check : agreeAll (nodeQPairs 1) = true := Certificates.certificate125204
-
-theorem nodeQ_two_check : agreeAll (nodeQPairs 2) = true := Certificates.certificate125205
-
-theorem qMove_check :
-    EdgeNoncomm.moveCheck (qW 0) (aV ()) = true ∧ EdgeNoncomm.moveCheck (qW 1) (aV ()) = true ∧
-      EdgeNoncomm.moveCheck (qW 2) (aV ()) = true := Certificates.certificate125206
-
 theorem qG_pow_five {i : ℕ} (hi : i < 3) : qG i ^ 5 = 1 := by
-  have h := agreeAll_sound qOrder_check (powL 5 (qW i), [])
+  have h := agreeAll_sound CertificateChecks.KernelKDenseP.Norton.c125200 (powL 5 (qW i), [])
     (List.mem_map.2 ⟨i, by simp; omega, rfl⟩)
-  simpa [gw_powL, gw_nil, qG] using h
+  simpa [MON11_13.gw_powL, gw_nil, qG] using h
 
 theorem qG_ne_one {i : ℕ} (hi : i < 3) : qG i ≠ 1 := by
-  have h := qMove_check
+  have h := CertificateChecks.KernelKDenseP.Norton.c125206
   have : i = 0 ∨ i = 1 ∨ i = 2 := by omega
   rcases this with rfl | rfl | rfl
   · exact gw_ne_one_of_moveCheck h.1
@@ -69,7 +44,7 @@ theorem qG_orderOf {i : ℕ} (hi : i < 3) : orderOf (qG i) = 5 := by
 
 theorem qG_comm_aux {a b : ℕ} (hab : (a, b) ∈ ([(0, 1), (0, 2), (1, 2)] : List (ℕ × ℕ))) :
     qG a * qG b = qG b * qG a := by
-  have := agreeAll_sound qComm_wInv_check.1 (qW b ++ qW a, qW a ++ qW b)
+  have := agreeAll_sound CertificateChecks.KernelKDenseP.Norton.c125201.1 (qW b ++ qW a, qW a ++ qW b)
     (List.mem_map.2 ⟨(a, b), hab, rfl⟩)
   simpa [gw_append, qG] using this
 
@@ -92,21 +67,21 @@ theorem qG_comm (i j : Fin 3) : Commute (qG i) (qG j) := by
   · exact Commute.refl _
 
 theorem wG_sq {i : ℕ} (hi : i < 3) : wG i * wG i = 1 := by
-  have := agreeAll_sound qComm_wInv_check.2 (wW i ++ wW i, [])
+  have := agreeAll_sound CertificateChecks.KernelKDenseP.Norton.c125201.2 (wW i ++ wW i, [])
     (List.mem_map.2 ⟨i, by simp; omega, rfl⟩)
   simpa [gw_append, gw_nil, wG] using this
 
 theorem wG_inv {i : ℕ} (hi : i < 3) : (wG i)⁻¹ = wG i := inv_eq_of_mul_eq_one_right (wG_sq hi)
 
 theorem wG_qG_self {i : ℕ} (hi : i < 3) : wG i * qG i * wG i = qG i ^ 4 := by
-  have := agreeAll_sound wAction_check.1 (wW i ++ qW i ++ wW i, powL 4 (qW i))
+  have := agreeAll_sound CertificateChecks.KernelKDenseP.Norton.c125202.1 (wW i ++ qW i ++ wW i, powL 4 (qW i))
     (List.mem_map.2 ⟨i, by simp; omega, rfl⟩)
-  simpa [gw_append, gw_powL, wG, qG, mul_assoc] using this
+  simpa [gw_append, MON11_13.gw_powL, wG, qG, mul_assoc] using this
 
 theorem wG_qG_other {i j : ℕ} (hij : (i, j) ∈
     ([(0, 1), (0, 2), (1, 0), (1, 2), (2, 0), (2, 1)] : List (ℕ × ℕ))) :
     wG i * qG j * wG i = qG j := by
-  have := agreeAll_sound wAction_check.2 (wW i ++ qW j ++ wW i, qW j)
+  have := agreeAll_sound CertificateChecks.KernelKDenseP.Norton.c125202.2 (wW i ++ qW j ++ wW i, qW j)
     (List.mem_map.2 ⟨(i, j), hij, rfl⟩)
   simpa [gw_append, wG, qG, mul_assoc] using this
 
@@ -138,9 +113,9 @@ theorem yG_comm_aux {a k j : ℕ} (ha : a < 3) (hk : k < 5) (hj : j < 3) (hja : 
   have hall : agreeAll (nodeQPairs a) = true := by
     have : a = 0 ∨ a = 1 ∨ a = 2 := by omega
     rcases this with rfl | rfl | rfl
-    · exact nodeQ_zero_check
-    · exact nodeQ_one_check
-    · exact nodeQ_two_check
+    · exact CertificateChecks.KernelKDenseP.Norton.c125203
+    · exact CertificateChecks.KernelKDenseP.Norton.c125204
+    · exact CertificateChecks.KernelKDenseP.Norton.c125205
   have := agreeAll_sound hall _ hmem
   simpa [gw_append, yG, qG] using this
 

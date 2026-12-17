@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.SeitzReduction.OmegaPilotEightEndBasic
 public import CFSG.LocalAnalysis.SeitzReduction.OmegaPilotMinusFourMain
 public import CFSG.LocalAnalysis.SeitzReduction.OmegaPilotMinusCoverHR8Graph
+import CFSG.Mathlib.Algebra.Group.End
 
 public section
 
@@ -215,7 +216,7 @@ theorem omegaMinusFourSignInput_holds : OmegaMinusFourSignInput := by
   · rw [Subgroup.index_comap_of_surjective _ (MulAut.congr B).surjective, hE2]
   · refine Subgroup.mem_comap.2 ?_
     change MulAut.congr B (MulAut.conj x) ∈ E
-    rw [omegaMinus_mulAut_congr_conj B x]
+    rw [congr_conj_eq B x]
     exact hEInn (B x)
   · intro hmem
     have h1 := Subgroup.mem_comap.1 hmem

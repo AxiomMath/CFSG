@@ -7,6 +7,7 @@ public import CFSG.HardMathSupport.Cooperstein.StructureLie.ShortClauses
 public import CFSG.HardMathSupport.Cooperstein.AlternatingGeometry.EightTenGivenNatural
 public import CFSG.HardMathSupport.Cooperstein.AlternatingGeometry.EightTenSplit
 public import CFSG.HardMathSupport.Cooperstein.Coordinator.NaturalBridgeLS
+import CFSG.Shared.LocalAnalysis.SectionRank.GroupRankTransport
 
 public section
 
@@ -51,7 +52,7 @@ theorem eightTenFourOutcome_of (hclass : A7PerfectSylow)
   have hVQ : V ≤ Q := CFSG.QuasithinUnique.Setup.omegaOneCenterOf_le _
   have hVL : V ≤ Subgroup.normalizer (L : Set G) := hVQ.trans (hQS.trans hSL)
   have hQV := commutator_pCore_le_blockV_a7 hclass h85 hX hA hL hact he
-  have hVel : CFSG.Open.IsElemAbelian 2 V := CFSG.AGLEmbedding.isElemAbelian_omegaOneCenterOf _
+  have hVel : CFSG.Open.IsElemAbelian 2 V := Sec15.SimsBaumann.sbred_isElemAbelian _
   have hidx : (Subgroup.center ↥(barM M L)).index = 2520 := by
     obtain ⟨e⟩ := he
     show Nat.card (↥(barM M L) ⧸ Subgroup.center ↥(barM M L)) = 2520
@@ -91,7 +92,7 @@ theorem eightTenFourOutcome_of (hclass : A7PerfectSylow)
       rw [← hLs.inf_twoCore, Subgroup.mem_inf]
       exact ⟨fun h => ⟨l.2, h⟩, fun h => h.2⟩
     rw [h1]
-    exact ⟨fun h => mem_pCore_of_coe_mem h, fun h => coe_mem_pCoreOf h⟩
+    exact ⟨fun h => E2.BorelLift.mem_pCore_of_coe h, fun h => H13.Ch4.CentK.mem_pCoreOf_of_mem_pCore_lemma27 h⟩
   ·
     have hZL : blockZ L = ⊥ := by
       have : blockZ L = ⁅V, L⁆ ⊓ Subgroup.centralizer (L : Set G) := by
@@ -108,9 +109,9 @@ theorem eightTenFourOutcome_of (hclass : A7PerfectSylow)
         (Subgroup.mem_normalizer_iff.mp (hLV hl) v⁻¹).mp (V.inv_mem hv)
       have : ⁅v, l⁆ = v * (l * v⁻¹ * l⁻¹) := by rw [commutatorElement_def]; group
       rw [this]; exact V.mul_mem hv h1
-    rw [pRank_congr_mulEquiv Nat.prime_two.one_lt eU]
+    rw [ComponentClassification.UnbalancedLayer.pRank_eq_of_mulEquiv Nat.prime_two.one_lt eU]
     refine pRank_two_of_card_sixteen (fun a b => Subtype.ext
-      (elemAbelian_comm' hVel a (hUV a.2) b (hUV b.2))) (fun a => Subtype.ext
+      (SimsF5.atElem_comm hVel a (hUV a.2) b (hUV b.2))) (fun a => Subtype.ext
       (hVel.2 a (hUV a.2))) (by rw [hU]; exact h16)
 
 open CFSG.HardMathSupport.Cooperstein.AlternatingGeometry

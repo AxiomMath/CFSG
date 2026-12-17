@@ -318,7 +318,7 @@ theorem factU4ParabolicModule_holds : FactU4ParabolicModule := by
   intro Y _ m T M₁ M hm hY hpair hsp
   obtain ⟨-, K, _, h, ψ, hψ, -, -, -, hcore, hO⟩ := recog_of hm hY hpair hsp
   have hZ : centerOf (pCoreOf 2 (perfectCore M)) = (zRad h).map ψ := by
-    rw [hO, centerOf_map_of_inj hψ, centerOf_radQ]
+    rw [hO, ASVolI.burnsideC56_tr_centerOf hψ, centerOf_radQ]
   rw [hZ, hO, hcore]
   refine ⟨map_le_centralizer_map ψ (perfectCore_parP_le_centralizer h), ?_, ?_⟩
   · rw [← Subgroup.map_commutator, commutator_radQ_perfectCore h hm]

@@ -4,6 +4,8 @@ public import CFSG.LocalAnalysis.ComponentClassification.FooteLitGeneral
 public import CFSG.LocalAnalysis.ComponentClassification.GrSLitL34Sec4CorCSteps
 public import CFSG.LocalAnalysis.ComponentClassification.GrSLitL34Sec4CorCTypes
 public import CFSG.LocalAnalysis.ComponentClassification.GrSLitReduction
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Shared.Adapters.StatedPSLTwo
 
 public section
 
@@ -34,10 +36,10 @@ theorem held_equiv_of_unbalancing
     have hZ := fusionZStar_eq_of_alternating h7
     obtain ⟨e7⟩ := h7
     rw [Nat.card_congr (QuotientGroup.quotientMulEquivOfEq hZ).toEquiv, Nat.card_congr e7.toEquiv,
-      GSThmB.card_alternatingGroup_seven] at hcH
+      card_alt7] at hcH
     norm_num at hcH
   · exfalso
-    have hs := FooteLit.isSimpleGroup_of_lieModel_psl_two hL
+    have hs := Blueprint.LieModel.isSimpleGroup_psl_two hL
     have hcard := GSThmB.card_of_lieModel_psl_two hp2 hL
     have hq : Odd (p ^ f) := (hp.eq_two_or_odd'.resolve_left hp2).pow
     have hZ := GrSLit.fusionZStar_eq_pPrimeCore_of_simple hs (fusionZStar_ne_top (by omega))

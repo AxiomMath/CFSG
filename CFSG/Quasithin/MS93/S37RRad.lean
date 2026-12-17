@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Quasithin.MS93.S37RCom
+import CFSG.Shared.Open.LocalVocabulary_7
 
 public section
 
@@ -79,7 +80,7 @@ theorem tImage_inv_R₀ : tImage D.θ⁻¹ (C.Usub (ln₀ F)) = C.Usub (ln₀ F)
 theorem tImage_A_le :
     tImage D.θ (Uq M T L ⊓ Subgroup.centralizer (L : Set G)) ≤ C.Usub (ln₀ F) := by
   rw [← D.tImage_R₀]
-  exact tImage_mono' D.θ (C.A_le_Usub _)
+  exact S36.tImage_mono D.θ (C.A_le_Usub _)
 
 theorem mem_R₀_of_mem_Ut {v : G} (hv : v ∈ Ut M T L D.θ) (hvQ : v ∈ pCoreOf 2 M) :
     v ∈ C.Usub (ln₀ F) := by
@@ -112,7 +113,7 @@ theorem comm_z_mem_R₀ (y : Fin 2 → F) {x : G} (hx : x ∈ pCoreOf 2 M) :
     exact C.conj_mem_Ut T1_le_T D.θ (C.pCore_le_T1 hx) ((Ut M T L D.θ).inv_mem (D.z_mem_Ut y))
   · rw [commutatorElement_def]
     refine (pCoreOf 2 M).mul_mem ?_ ((pCoreOf 2 M).inv_mem hx)
-    exact (Subgroup.mem_normalizer_iff.1 (le_normalizer_pCoreOf M
+    exact (Subgroup.mem_normalizer_iff.1 (AGLEmbeddingD2.le_normalizer_twoCore M
       (C.h.le (T1_le_T (D.z_mem_T1 y)))) x).1 hx
 
 theorem co_comm_z_pCore (y : Fin 2 → F) {x : G} (hx : x ∈ pCoreOf 2 M) {B : F}
@@ -197,7 +198,7 @@ theorem rhoIm_eq_of (hQ : ∀ x ∈ pCoreOf 2 M, ∃ v ∈ Uq M T L, v⁻¹ * x 
     (hD : ∀ (d : G) (hd : d ∈ Dq M L),
       ((D.θ ⟨d, C.pCore_le_T1 hd.1⟩ : ↥(T1 M T L)) : G) ∈ pCoreOf 2 M) :
     C.rhoIm (Qt M D.θ) = C.rhoIm (Ut M T L D.θ) := by
-  refine le_antisymm (fun g hg => ?_) (rhoIm_mono C (tImage_mono' D.θ C.Uq_le_pCore))
+  refine le_antisymm (fun g hg => ?_) (rhoIm_mono C (S36.tImage_mono D.θ C.Uq_le_pCore))
   obtain ⟨t, htK, ht, rfl⟩ := (C.mem_rhoIm).1 hg
   obtain ⟨x, hxT, hxQ, rfl⟩ := mem_tImage.1 ht
   obtain ⟨v, hv, hvd⟩ := hQ x hxQ

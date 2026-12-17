@@ -3,6 +3,7 @@ module
 public import CFSG.LieType.SeitzGeneration.OuterModel
 public import CFSG.LieType.SeitzGeneration.ExcParabolicModel
 public import CFSG.RankThree.PartOne.CTP.SeitzFineDefs
+import CFSG.GroupTheory.ElementaryAbelianTransport
 
 public section
 
@@ -32,7 +33,7 @@ theorem planeGen_of_extSeitzAtInnerFor {d : TauCeti.ValidLieTypeIndex} [Finite (
     {E : Subgroup (MulAut (Cat d))} (hE : IsElemAbelian p E) (hc : Nat.card E = p ^ 2)
     (hin : InnerPlane d p E) : PlaneGen E := by
   have : Fact p.Prime := ⟨hp⟩
-  have hel : IsElementaryAbelian p ↥E := isElementaryAbelian_of_isElemAbelian hE
+  have hel : IsElementaryAbelian p ↥E := IsElemAbelian.isElementaryAbelian hE
   rw [planeGen_iff_closure_fixUnion]
   rcases h (Cat d) (exists_noncommuting_of_isElementaryAbelian_aut hel hc)
       ⟨d.2, ⟨MulEquiv.refl _⟩⟩ p hp hp5 hpd hP E hel hc
@@ -46,7 +47,7 @@ theorem planeGen_of_extSeitzAtOuterFor {d : TauCeti.ValidLieTypeIndex} [Finite (
     {E : Subgroup (MulAut (Cat d))} (hE : IsElemAbelian p E) (hc : Nat.card E = p ^ 2)
     (hout : ¬ InnerPlane d p E) : PlaneGen E := by
   have : Fact p.Prime := ⟨hp⟩
-  have hel : IsElementaryAbelian p ↥E := isElementaryAbelian_of_isElemAbelian hE
+  have hel : IsElementaryAbelian p ↥E := IsElemAbelian.isElementaryAbelian hE
   rw [planeGen_iff_closure_fixUnion]
   rcases h (Cat d) (exists_noncommuting_of_isElementaryAbelian_aut hel hc)
       ⟨d.2, ⟨MulEquiv.refl _⟩⟩ p hp hp5 hpd hP E hel hc

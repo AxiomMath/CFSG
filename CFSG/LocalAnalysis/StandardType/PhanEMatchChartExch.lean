@@ -49,12 +49,6 @@ private theorem plh_cutTypes_one_02 : cutTypes 1 [0, 2] = ({0} : Set (Fin 1)) :=
   rw [Nat.forall_lt_iff_fin]
   fin_cases j; decide
 
-private theorem plh_cutTypes_two_013 : cutTypes 2 [0, 1, 3] = ({1} : Set (Fin 2)) := by
-  ext j
-  simp only [cutTypes, Set.mem_ofPred_eq, Set.mem_singleton_iff]
-  rw [Nat.forall_lt_iff_fin]
-  fin_cases j <;> decide
-
 include hext hw₀ hsq hpanel in
 theorem exists_chart_exchA1A1_of_frame (hK : Nat.card Fld = (2 ^ f) ^ 2)
     (PC : M.PhiCompat F (sg Fld f : Fld →+* Fld)) (L₁ L₂ : SLPath M 1)
@@ -152,7 +146,7 @@ theorem exists_chart_exchA2A1_of_frame (hK : Nat.card Fld = (2 ^ f) ^ 2)
   subst hJ
   subst hJ₁
   have hd₁ : IsCut (2 + 1) [0, 1, 3] := PhanCode.isCut_cut (c := PhanCode.a2panel) trivial
-  have hk₁ : cutTypes 2 [0, 1, 3] = ({1} : Set (Fin 2)) := plh_cutTypes_two_013
+  have hk₁ : cutTypes 2 [0, 1, 3] = ({1} : Set (Fin 2)) := Res.pls2a_cutTypes_013
   have hI₁' : ∀ k : Fin 2, L₁.e k ∈ I ↔ k ∈ cutTypes 2 [0, 1, 3] := by
     intro k
     rw [hk₁]

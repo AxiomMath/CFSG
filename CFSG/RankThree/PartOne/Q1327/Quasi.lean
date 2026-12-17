@@ -133,7 +133,7 @@ theorem Vof_Jc_le (hp : p.Prime) (H : Hyp G p A c L E f r R s s' zs) {Jc : Subgr
   have hnorm := Jof_le_normalizer H hJ
   obtain ⟨hs, hpn⟩ := theta_solvable_and_not_dvd hp Jc
   unfold Vof
-  refine le_theta_of_normal hp ((Subgroup.map_subtype_le _).trans hJle) ?_ hs hpn
+  refine PartTwo.Sec15.KL3FactsProof.le_theta_of_normal' hp ((Subgroup.map_subtype_le _).trans hJle) ?_ hs hpn
   intro x hx v hv
   have h1 : conjBy x Jc = Jc := Equivariance.conjBy_eq_of_mem_normalizer (hnorm hx)
   have h2 := inSubgroup_theta_conjBy hp x Jc
@@ -263,6 +263,6 @@ theorem Jc_isQuasisimple
     LocalCores.isQuasisimple_of_mulEquiv (QuotientGroup.quotientMulEquivOfEq heq) hq
   have hZ := center_quot_center_eq_bot hperf
   obtain ⟨-, hsimple, -⟩ := N143.simple_of_quasisimple_center_bot hq' hZ
-  exact S11d.isQuasisimple_of_perfect_of_simple hperf hsimple
+  exact ComponentClassification.GrSLit.isQuasisimple_of_perfect_of_simple_quot hperf hsimple
 
 end CFSG.RankThree.PartOne.Q1327

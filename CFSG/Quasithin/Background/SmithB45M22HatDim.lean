@@ -9,6 +9,7 @@ public import CFSG.Quasithin.Background.SmithB42L2Base
 public import CFSG.Quasithin.EmptyFaithful.A38c14CentralLift
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.L246B42DichProof
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.X1M22
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 
@@ -35,7 +36,7 @@ theorem fixV_center_eq_bot {L : Subgroup (MulAut V)} (hirr : IsIrrOn L) {c : ↥
     fixV (Subgroup.zpowers (c : MulAut V)) = ⊥ := by
   rcases hirr.2 (fixV (Subgroup.zpowers (c : MulAut V))) (by
     intro g hg u hu
-    rw [mem_fixV_zpowers_iff] at hu ⊢
+    rw [Vol2.Ch10.SecB.KL7.mem_fixV_zp] at hu ⊢
     have hcg : (c : MulAut V) * g = g * (c : MulAut V) :=
       (congrArg Subtype.val (Subgroup.mem_center_iff.1 hc ⟨g, hg⟩)).symm
     calc (c : MulAut V) (g u) = ((c : MulAut V) * g) u := rfl
@@ -47,7 +48,7 @@ theorem fixV_center_eq_bot {L : Subgroup (MulAut V)} (hirr : IsIrrOn L) {c : ↥
     apply Subtype.ext
     ext v
     have hv : v ∈ fixV (Subgroup.zpowers (c : MulAut V)) := h ▸ Subgroup.mem_top v
-    exact mem_fixV_zpowers_iff.1 hv
+    exact Vol2.Ch10.SecB.KL7.mem_fixV_zp.1 hv
 
 omit [Finite V] in
 theorem card_hatL {L : Subgroup (MulAut V)}
@@ -281,13 +282,6 @@ theorem actS_redHom {L E : Subgroup (MulAut V)}
   simp only [MulEquiv.trans_apply, redHom_apply, MulEquiv.symm_apply_apply]
   congr 1
 
-theorem conj_mul_central {G : Type*} [Group G] {z a x : G} (hz : z ∈ Subgroup.center G) :
-    (z * a) * x * (z * a)⁻¹ = a * x * a⁻¹ := by
-  have h := Subgroup.mem_center_iff.1 hz (a * x * a⁻¹)
-  calc (z * a) * x * (z * a)⁻¹ = z * (a * x * a⁻¹) * z⁻¹ := by group
-    _ = (a * x * a⁻¹) * z * z⁻¹ := by rw [← h]
-    _ = a * x * a⁻¹ := by group
-
 theorem commutator_mul_central {G : Type*} [Group G] {z₁ z₂ a b : G}
     (h1 : z₁ ∈ Subgroup.center G) (h2 : z₂ ∈ Subgroup.center G) :
     (z₁ * a) * (z₂ * b) * (z₁ * a)⁻¹ * (z₂ * b)⁻¹ = a * b * a⁻¹ * b⁻¹ := by
@@ -417,7 +411,7 @@ theorem exists_center_inverted
     have hcomm := (Subgroup.isMulCommutative_closure hpair).is_comm.comm
     let RS : Sylow 3 ↥L := Sylow.ofCard R (by
       rw [hRcard, hLcard, Nat.factorization_mul (by norm_num) (by norm_num),
-        Nat.Prime.factorization_pow Nat.prime_three, Finsupp.add_apply, Finsupp.single_eq_same,
+        Nat.Prime.factorization_pow Nat.prime_three, add_apply, Finsupp.single_eq_same,
         Nat.factorization_eq_zero_of_not_dvd (by norm_num), add_zero])
     obtain ⟨⟨z, hzC⟩, hz3⟩ := exists_prime_orderOf_dvd_card' (G := ↥(Subgroup.center ↥L)) 3
       (by rw [hZ3])
@@ -524,7 +518,7 @@ theorem card_le_of_hatM22
       ⟨fun a ha b hb => hAel.1 a ha.1 b hb.1, fun a ha => hAel.2 a ha.1⟩
     have hcard0 : Nat.card ↥(A ⊓ L) ≤ 2 ^ 4 :=
       card_le_two_pow_of_le hW hirr inf_le_right hAel' e' m22_rank_le
-    have hcard2 := card_le_two_mul_inf hW hperf hirr hAN hAel e' m22_center_eq_bot'
+    have hcard2 := card_le_two_mul_inf hW hperf hirr hAN hAel e' H13.J4.center_M22
       m22_mulAut_card
     have hcardA : Nat.card A ≤ 2 ^ 5 := by
       calc Nat.card A ≤ 2 * Nat.card ↥(A ⊓ L) := hcard2

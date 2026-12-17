@@ -58,8 +58,8 @@ theorem list_of_alpha [IsSimpleGroup X] (hnab : ∃ a b : X, a * b ≠ b * a)
       ¬ Blueprint.LieModel ↥(layer (MBar z₁)) .PSU 4 p k := by
     intro k hk
     obtain ⟨h1, h2⟩ := hD.not_lieModel_L4U4 hnβ hM k hk
-    exact ⟨fun h => h1 (GSThmB.OddQuot.lieModel_of_equiv e.symm h),
-      fun h => h2 (GSThmB.OddQuot.lieModel_of_equiv e.symm h)⟩
+    exact ⟨fun h => h1 (Blueprint.LieModel.of_mulEquiv e.symm h),
+      fun h => h2 (Blueprint.LieModel.of_mulEquiv e.symm h)⟩
   have hα2 : (QuotientGroup.mk ⟨α, hD.alpha_mem_F⟩ : MBar z₁) ^ 2 = 1 := by
     have h1 := pow_orderOf_eq_one (QuotientGroup.mk ⟨α, hD.alpha_mem_F⟩ : MBar z₁)
     rwa [hD.orderOf_alphaF] at h1

@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.RankFourTheoremC.PEmpty.ParrottSporOddCent
 public import CFSG.Quasithin.Vol2.KGFactHeInspRank
 public import CFSG.Sporadic.Schreier.RuAutInner
 public import CFSG.Sporadic.Bridge.RuSurj
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
 
 public section
 
@@ -15,7 +16,7 @@ theorem ruP_inv_cent :
     ∀ t z : ↥ruP, orderOf t = 2 → orderOf z = 13 → t * z = z * t →
       ¬ 2 ^ 12 ∣ Nat.card (Subgroup.centralizer ({t} : Set ↥ruP)) := by
   intro t z ht hz htz hdvd
-  rw [card_centralizer_subtype] at hdvd
+  rw [card_centralizer_singleton] at hdvd
   have hmem : (t : Equiv.Perm (Fin 4060)) ∈ {t | t ∈ ruP ∧ orderOf t = 2} :=
     ⟨t.2, by rw [Subgroup.orderOf_coe]; exact ht⟩
   rw [ruInvolutions_eq] at hmem
@@ -26,9 +27,9 @@ theorem ruP_inv_cent :
     rw [← hz, ← Subgroup.orderOf_coe, ← Subgroup.orderOf_mk _ hzmem]
     exact orderOf_dvd_natCard _
   rcases hmem with ⟨g, hg, hgt⟩ | ⟨g, hg, hgt⟩
-  · rw [← hgt, card_inf_centralizer_conj hg, ← ruC_eq_centralizer, card_ruC] at h13
+  · rw [← hgt, ru_card_inf_centralizer_conj hg, ← ruC_eq_centralizer, card_ruC] at h13
     norm_num at h13
-  · rw [← hgt, card_inf_centralizer_conj hg, ruCentralizer_a, card_ruL] at hdvd
+  · rw [← hgt, ru_card_inf_centralizer_conj hg, ruCentralizer_a, card_ruL] at hdvd
     norm_num at hdvd
 
 theorem row_Ru_13 :

@@ -1,6 +1,8 @@
 module
 
 public import CFSG.RankThree.PartTwo.Sec21.Hering214EThmA
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
 
 public section
 
@@ -12,38 +14,17 @@ section Transport
 
 variable {X Y : Type} [Group X] [Group Y]
 
-private theorem evenTheta_congr_conj (e : X ≃* Y) (x : X) :
-    MulAut.congr e (MulAut.conj x) = MulAut.conj (e x) := by
-  ext y
-  simp [MulAut.congr_apply, MulAut.conj_apply]
-
 private theorem evenTheta_congr_mem_range (e : X ≃* Y) (σ : MulAut X) :
     σ ∈ (MulAut.conj : X →* MulAut X).range ↔
       MulAut.congr e σ ∈ (MulAut.conj : Y →* MulAut Y).range := by
   simp only [MonoidHom.mem_range]
   constructor
   · rintro ⟨x, rfl⟩
-    exact ⟨e x, (evenTheta_congr_conj e x).symm⟩
+    exact ⟨e x, (congr_conj' e x).symm⟩
   · rintro ⟨y, hy⟩
     refine ⟨e.symm y, ?_⟩
     apply (MulAut.congr e).injective
-    rw [← hy, evenTheta_congr_conj, MulEquiv.apply_symm_apply]
-
-private theorem evenTheta_map_range_le (e : X ≃* Y) {K : Subgroup (MulAut X)}
-    (hK : K ≤ (MulAut.conj : X →* MulAut X).range) :
-    K.map (MulAut.congr e).toMonoidHom ≤ (MulAut.conj : Y →* MulAut Y).range := by
-  rintro _ ⟨σ, hσ, rfl⟩
-  exact (evenTheta_congr_mem_range e σ).mp (hK hσ)
-
-private theorem evenTheta_map_range_eq (e : X ≃* Y) :
-    ((MulAut.conj : X →* MulAut X).range).map (MulAut.congr e).toMonoidHom =
-      (MulAut.conj : Y →* MulAut Y).range := by
-  refine le_antisymm (evenTheta_map_range_le e le_rfl) ?_
-  rintro τ ⟨y, rfl⟩
-  refine Subgroup.mem_map.mpr ⟨MulAut.conj (e.symm y),
-    MonoidHom.mem_range.mpr ⟨e.symm y, rfl⟩, ?_⟩
-  show MulAut.congr e (MulAut.conj (e.symm y)) = MulAut.conj y
-  rw [evenTheta_congr_conj, MulEquiv.apply_symm_apply]
+    rw [← hy, congr_conj', MulEquiv.apply_symm_apply]
 
 private theorem evenTheta_map_centralizer (e : X ≃* Y) (S : Subgroup (MulAut X)) :
     (Subgroup.centralizer (S : Set (MulAut X))).map (MulAut.congr e).toMonoidHom =
@@ -70,17 +51,7 @@ private theorem evenTheta_map_D (e : X ≃* Y) (U : Subgroup (MulAut X)) :
         Subgroup.centralizer ((U.map (MulAut.congr e).toMonoidHom : Subgroup (MulAut Y)) :
           Set (MulAut Y)) := by
   rw [Subgroup.map_inf_eq _ _ (MulAut.congr e).toMonoidHom (MulAut.congr e).injective,
-    evenTheta_map_range_eq, evenTheta_map_centralizer]
-
-private theorem evenTheta_isElemAbelian_map {A B : Type} [Group A] [Group B] {p : ℕ}
-    {K : Subgroup A} (hK : IsElemAbelian p K) (f : A →* B) :
-    IsElemAbelian p (K.map f) := by
-  obtain ⟨hc, hp⟩ := hK
-  refine ⟨?_, ?_⟩
-  · have := hc
-    infer_instance
-  · rintro _ ⟨x, hx, rfl⟩
-    rw [← map_pow, hp x hx, map_one]
+    map_congr_inn, evenTheta_map_centralizer]
 
 end Transport
 

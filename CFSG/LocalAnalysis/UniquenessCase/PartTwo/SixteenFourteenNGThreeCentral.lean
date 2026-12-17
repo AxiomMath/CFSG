@@ -3,42 +3,14 @@ module
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenFourteenNGThreeWeights
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenSeven3CorrL3aFix
 import CFSG.GH74.GLS.Bg.TwoGroups.Lemma218a
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Shared.Mathlib.GroupTheory.Index_3
 
 public section
 
 namespace CFSG.LocalAnalysis.UniquenessCase.PartTwo
 
 open CFSG.Quasithin CFSG.Open
-
-private theorem s1614_ce_card_sup_mul_card_inf_of_normal {X : Type*} [Group X]
-    (A B : Subgroup X) [A.Normal] :
-    Nat.card (A ⊔ B : Subgroup X) * Nat.card (A ⊓ B : Subgroup X) =
-      Nat.card A * Nat.card B := by
-  have h1 := Subgroup.relIndex_mul_card (H := A) (K := A ⊔ B)
-  rw [Subgroup.relIndex_sup_left, inf_eq_left.mpr le_sup_left] at h1
-  have h2 := Subgroup.relIndex_mul_card (H := A) (K := B)
-  rw [← h1, ← h2]
-  ring
-
-private theorem s1614_ce_card_sup_mul_card_inf {X : Type*} [Group X] {A B : Subgroup X}
-    (hB : B ≤ Subgroup.normalizer (A : Set X)) :
-    Nat.card (A ⊔ B : Subgroup X) * Nat.card (A ⊓ B : Subgroup X) =
-      Nat.card A * Nat.card B := by
-  set N := Subgroup.normalizer (A : Set X)
-  have hAN : A ≤ N := Subgroup.le_normalizer
-  have : (A.subgroupOf N).Normal := Subgroup.normal_in_normalizer
-  have h := s1614_ce_card_sup_mul_card_inf_of_normal (A.subgroupOf N) (B.subgroupOf N)
-  have hc : ∀ Y : Subgroup X, Y ≤ N → Nat.card (Y.subgroupOf N) = Nat.card Y := fun Y hY =>
-    Nat.card_congr (Subgroup.subgroupOfEquivOfLe hY).toEquiv
-  have hsup : A.subgroupOf N ⊔ B.subgroupOf N = (A ⊔ B).subgroupOf N := by
-    apply Subgroup.map_injective N.subtype_injective
-    rw [Subgroup.map_sup, Subgroup.subgroupOf_map_subtype, Subgroup.subgroupOf_map_subtype,
-      Subgroup.subgroupOf_map_subtype, inf_eq_left.mpr hAN, inf_eq_left.mpr hB,
-      inf_eq_left.mpr (sup_le hAN hB)]
-  have hinf : A.subgroupOf N ⊓ B.subgroupOf N = (A ⊓ B).subgroupOf N :=
-    Subgroup.ext fun _ => Iff.rfl
-  rw [hsup, hinf, hc _ (sup_le hAN hB), hc _ (inf_le_left.trans hAN), hc A hAN, hc B hB] at h
-  exact h
 
 private theorem s1614_ce_comm_of_le {G : Type*} [Group G] {A X Y : Subgroup G}
     (hA : IsMulCommutative ↥A) (hX : X ≤ A) (hY : Y ≤ A) :
@@ -171,7 +143,7 @@ theorem s1614_inf_card {W : Type} [CommGroup W] [Finite W] (hW : ∀ x : W, x * 
     rw [htop, Subgroup.card_top, hLcard] at hZcard
     norm_num at hZcard
   have hAN : A ≤ Subgroup.normalizer (L : Set (MulAut W)) := hAM.trans hMN
-  have hprod := s1614_ce_card_sup_mul_card_inf (A := L) (B := A) hAN
+  have hprod := GH74.GLS.Stage1.Thm3.Sec4.M.card_sup_mul_card_inf (A := L) (B := A) hAN
   rw [hLcard, hA27] at hprod
   have hmdvd_nat : Nat.card ↥(L ⊓ A) ∣ 27 := by
     have h := Subgroup.card_dvd_of_le (H := L ⊓ A) (K := L) inf_le_left
@@ -282,7 +254,7 @@ theorem s1614_inf_card {W : Type} [CommGroup W] [Finite W] (hW : ∀ x : W, x * 
       have hcomm := hZcent z hz p hpL
       have heq : z * p * z⁻¹ = p := by rw [hcomm]; group
       rwa [heq] at hp
-  have hprodPZ := s1614_ce_card_sup_mul_card_inf (A := P) (B := Z) hZnorm
+  have hprodPZ := GH74.GLS.Stage1.Thm3.Sec4.M.card_sup_mul_card_inf (A := P) (B := Z) hZnorm
   rw [inf_comm, hZP, Subgroup.card_bot, mul_one, hPcard, hZcard'] at hprodPZ
   have hPZcard : Nat.card ↥(P ⊔ Z) = 27 := by
     rw [hprodPZ]

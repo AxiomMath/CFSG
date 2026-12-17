@@ -4,6 +4,7 @@ public import CFSG.ClassicalInvolution.Asc77.AscT3CoreRestrict
 public import CFSG.ClassicalInvolution.Asc77.AscT3CoreStab
 public import CFSG.ClassicalInvolution.Asc77.AscT3CoreInvol
 public import CFSG.ClassicalInvolution.RouteD.G2D4T3D4
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -155,9 +156,9 @@ theorem g2Section_of_violation (hp : p ≠ 2) (hq : 5 ≤ p ^ f) (hΩ : HypOmega
   have hz'2 : z' * z' = 1 := Subtype.ext hz.sq
   have hx'2 : x' * x' = 1 := Subtype.ext hx2
   have hz'1 : oddQuot ↥H z' ≠ 1 := fun h => hz.ne_one (congrArg Subtype.val
-    (eq_one_of_mul_self_of_mem_odd hodd ((QuotientGroup.eq_one_iff _).mp h) hz'2))
+    (eq_one_of_sq_eq_one_of_mem_odd hodd ((QuotientGroup.eq_one_iff _).mp h) hz'2))
   have hx'1 : oddQuot ↥H x' ≠ 1 := fun h => hx1 (congrArg Subtype.val
-    (eq_one_of_mul_self_of_mem_odd hodd ((QuotientGroup.eq_one_iff _).mp h) hx'2))
+    (eq_one_of_sq_eq_one_of_mem_odd hodd ((QuotientGroup.eq_one_iff _).mp h) hx'2))
   obtain ⟨c₁, hc₁⟩ := hsurj (oddQuot ↥H z')
   obtain ⟨c₂, hc₂⟩ := hsurj (oddQuot ↥H x')
   have hc₁sq : c₁ * c₁ = 1 :=

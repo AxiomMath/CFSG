@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentClassification.FooteLitLemma21
+import CFSG.Shared.LocalAnalysis.SectionRank.GroupRankTransport
 
 public section
 
@@ -14,16 +15,6 @@ theorem pRank_quotient_pPrimeCore (Y : Type*) [Group Y] [Finite Y] :
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   exact GroupTheory.PRankCoprimeQuotient.pRank_quotient_eq_of_not_dvd Nat.prime_two _
     ((Nat.Prime.coprime_iff_not_dvd Nat.prime_two).mp (pPrimeCore_coprime_card (p := 2)))
-
-theorem not_mem_pPrimeCore_two_of_orderOf {Y : Type*} [Group Y] [Finite Y] {y : Y}
-    (hy : orderOf y = 2) : y ∉ pPrimeCore 2 Y := fun h => by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have h1 : orderOf y ∣ Nat.card (pPrimeCore 2 Y) := by
-    rw [← Subgroup.orderOf_mk y h]
-    exact orderOf_dvd_natCard _
-  have h2 := Odd.of_dvd_nat (Nat.coprime_two_left.mp pPrimeCore_coprime_card) h1
-  rw [hy] at h2
-  exact absurd h2 (by decide)
 
 variable {G : Type} [Group G] [Finite G]
 
@@ -45,7 +36,7 @@ theorem mem_coreActionKernel_of_pRank_le_one {z : G} {A : Subgroup G}
   obtain ⟨-, hAz, hApc⟩ := hA
   have hq := isQuasisimple_quotient_of_isPComponent hAz hApc
   have hq' : IsQuasisimple (A ⧸ CFSG.oddCore A) := LocalCores.isQuasisimple_of_mulEquiv
-    (QuotientGroup.quotientMulEquivOfEq (oddCore_eq_pPrimeCore_two A)).symm hq
+    (QuotientGroup.quotientMulEquivOfEq (BMCase.gmat_oddCore_eq_pPrimeCore_two A)).symm hq
   obtain ⟨-, z₀, -, huniq, hcen, -⟩ :=
     UnbalancedGS.rank_one_quasisimple_odd_core_quotient_central_cover.{0, 0} hrank hq'
   have ha'2 : orderOf (⟨a, haA⟩ : A) = 2 := by rw [Subgroup.orderOf_mk]; exact ha
@@ -54,7 +45,7 @@ theorem mem_coreActionKernel_of_pRank_le_one {z : G} {A : Subgroup G}
     · rw [← QuotientGroup.mk_pow, ← ha'2, pow_orderOf_eq_one, QuotientGroup.mk_one]
     · intro h
       have hO : (⟨a, haA⟩ : A) ∈ CFSG.oddCore A := (QuotientGroup.eq_one_iff _).mp h
-      rw [oddCore_eq_pPrimeCore_two] at hO
+      rw [BMCase.gmat_oddCore_eq_pPrimeCore_two] at hO
       exact not_mem_pPrimeCore_two_of_orderOf ha'2 hO
   have hcentral : (QuotientGroup.mk ⟨a, haA⟩ : A ⧸ CFSG.oddCore A) ∈
       center (A ⧸ CFSG.oddCore A) := by
@@ -63,7 +54,7 @@ theorem mem_coreActionKernel_of_pRank_le_one {z : G} {A : Subgroup G}
   refine ⟨le_normalizer haA, fun j hj => ?_⟩
   rw [mk_mem_center_iff] at hcentral
   have h1 := hcentral (⟨j, hj⟩ : A)⁻¹
-  rw [oddCore_eq_pPrimeCore_two, mem_pPrimeCore_iff_mem_oddCoreIn] at h1
+  rw [BMCase.gmat_oddCore_eq_pPrimeCore_two, mem_pPrimeCore_iff_mem_oddCoreIn] at h1
   have e : (((((⟨j, hj⟩ : A)⁻¹ * ⟨a, haA⟩)⁻¹ * (⟨a, haA⟩ * (⟨j, hj⟩ : A)⁻¹) : A)) : G) =
       a⁻¹ * j * a * j⁻¹ := by
     simp only [Subgroup.coe_mul, Subgroup.coe_inv]
@@ -100,7 +91,7 @@ theorem center_ne_bot_of_mem_coreActionKernel {A : Subgroup G} {a : G} (haA : a 
 omit [Finite G] in
 theorem mem_footeFixed_self {L : Subgroup G} {b : G} (hbL : b ∈ L) (hb : orderOf b = 2) :
     b ∈ footeFixed L b :=
-  Subgroup.subset_closure ⟨mem_sup_left (mem_inf.mpr ⟨hbL, mem_centralizer_singleton_iff.mpr
+  Subgroup.subset_closure ⟨Subgroup.mem_sup_left (mem_inf.mpr ⟨hbL, mem_centralizer_singleton_iff.mpr
     rfl⟩), 1, by rw [hb, pow_one]⟩
 
 theorem pRank_footeFixed_eq {a b : G} {L : Subgroup G} (hL : IsTwoComponentAt a L)
@@ -152,7 +143,7 @@ theorem oddLieType_of_classical_in_subgroup (hCI : GSLit.ClassicalInvolutionInpu
     exact mem_subgroupOf.mpr (hXCG (mem_subgroupOf.mp hy))
   have hJ : IsPComponent 2 ((X.subgroupOf G₀).subgroupOf (centralizer ({x'} : Set G₀))) := by
     rw [hcen, isPComponent_subgroupOf_subgroupOf_iff' inf_le_right 2 Nat.prime_two]
-    exact isPComponent_subgroupOf_of_le hXCG inf_le_left hXpc
+    exact GSThmB.B5a.isPComponent_subgroupOf_of_le hXCG inf_le_left hXpc
   have hxJ : x' ∈ X.subgroupOf G₀ := mem_subgroupOf.mpr hxX
   have hrank' : CFSG.pRank 2 ↥(X.subgroupOf G₀) ≤ 1 := by
     rw [pRank_eq_of_mulEquiv one_lt_two (subgroupOfEquivOfLe hXG₀)]
@@ -189,5 +180,21 @@ theorem footeConclusion_of_oddLieType {t : G} {L A : Subgroup G} [IsSimpleGroup 
     (QuotientGroup.quotientMulEquivOfEq hOA).trans QuotientGroup.quotientBot
   right; right; right; right
   exact ⟨e.isSimpleGroup, (ClassicalInvolution.oddLieType_congr e).2 hodd⟩
+
+end CFSG.ComponentClassification.FooteLit
+
+end
+
+namespace CFSG.ComponentClassification.FooteLit
+open CFSG
+open Subgroup
+open scoped commutatorElement
+variable {G : Type} [Group G] [Finite G]
+
+omit [Finite G] in
+public theorem aschbacherThm5Core_eq (D : Subgroup G) : Open.aschbacherThm5Core D = oddCoreIn D := by
+  unfold Open.aschbacherThm5Core
+  rw [GH74.GLS.PU3.Thm5.oddCore_eq]
+  rfl
 
 end CFSG.ComponentClassification.FooteLit

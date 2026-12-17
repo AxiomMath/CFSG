@@ -6,6 +6,7 @@ import CFSG.GH74.Filter.Small.Eigenbasis
 import TauCeti.LinearAlgebra.Eigenspace.JointEigenvector.Basic
 import Mathlib.Algebra.Order.Ring.Star
 import Mathlib.Algebra.Order.Star.Int
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -206,14 +207,6 @@ private lemma cwSpace_conj_invariant [Finite X] (ρ : X →* (V →ₗ[F] V)) {U
   change χ ((MulAut.conjNormal x⁻¹⁻¹ : MulAut U) u) = χ u at h
   rwa [inv_inv] at h
 
-private lemma commutator_mem_of_normal {U : Subgroup X} [U.Normal] {u : X} (hu : u ∈ U)
-    (x : X) : ⁅u, x⁆ ∈ U := by
-  have h := U.mul_mem hu ((inferInstance : U.Normal).conj_mem u⁻¹ (U.inv_mem hu) x)
-  have e : u * (x * u⁻¹ * x⁻¹) = ⁅u, x⁆ := by
-    rw [commutatorElement_def]
-    group
-  rwa [e] at h
-
 end CentWeights
 
 theorem res1Cent_rho_commutator_eq_one {X : Type*} [Group X] [Finite X] {F : Type*} [Field F]
@@ -246,7 +239,7 @@ theorem res1Cent_rho_commutator_eq_one {X : Type*} [Group X] [Finite X] {F : Typ
   have hinv : ∀ j (y : X) (w : U), μ ((MulAut.conjNormal y : MulAut U) w) j = μ w j :=
     fun j y w => cwSpace_conj_invariant ρ hA hidx (hne j) y w
   set a : U := ⟨u, hu⟩ with ha
-  let g : U := ⟨⁅u, x⁆, commutator_mem_of_normal hu x⟩
+  let g : U := ⟨⁅u, x⁆, comm_mem_left hu x⟩
   have hg : g = a * ((MulAut.conjNormal x : MulAut U) a)⁻¹ := by
     apply Subtype.ext
     simp only [g, ha, Subgroup.coe_mul, Subgroup.coe_inv, MulAut.conjNormal_apply,
@@ -277,7 +270,7 @@ theorem res1Cent_finrank_le_two {X : Type*} [Group X] [Finite X] {F : Type*} [Fi
     Module.finrank F V ≤ 2 := by
   obtain ⟨u, hu, x, hx⟩ := hne
   have h1 := res1Cent_rho_commutator_eq_one h2 ρ hU2 hU8 hidx hub u hu x
-  have h3 := hub ⁅u, x⁆ (commutator_mem_of_normal hu x) hx
+  have h3 := hub ⁅u, x⁆ (comm_mem_left hu x) hx
   rw [h1, sub_self, LinearMap.ker_zero, finrank_top] at h3
   exact h3
 

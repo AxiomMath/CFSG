@@ -80,7 +80,7 @@ private theorem card_map_commHom_eq_two_fpl [Finite W] (hW : ∀ w : W, w ^ 2 = 
     Subgroup.card_lt_of_lt (lt_of_le_of_ne hGX hne)
   have hGeq : X ⊓ fixV (Subgroup.zpowers a) = X ⊓ fixV A :=
     eq_of_card_lt_two_mul_fpl hW hFle (by rw [← hX2]; exact hlt)
-  have hcard := B1More.card_map_mul_card_inf_ker X (commHom a)
+  have hcard := S143.card_map_mul_card_inf_ker_of_hom X (commHom a)
   rw [ker_commHom, hGeq] at hcard
   rw [hX2] at hcard
   exact Nat.eq_of_mul_eq_mul_right (Nat.card_pos) hcard
@@ -135,7 +135,7 @@ private theorem le_stabSub_map_commHom_of_centralizes_fpl
     {L C : Subgroup (MulAut W)} (hCZ : C ≤ Subgroup.centralizer (L : Set (MulAut W)))
     {X : Subgroup W} (hLX : L ≤ stabSub X) {c' : MulAut W} (hc' : c' ∈ C) :
     L ≤ stabSub (X.map (commHom c')) := by
-  refine B1.le_stabSub_of_invariant ?_
+  refine Quasithin.le_stabSub_of_forall ?_
   rintro l hl t ⟨x, hx, rfl⟩
   refine ⟨l x, (mem_stabSub.mp (hLX hl) x).2 hx, ?_⟩
   have hlc : l * c' = c' * l := hCZ hc' l hl
@@ -250,7 +250,7 @@ private theorem false_of_card_eq_two_mul_fixV_fpl [Finite W] (hW : ∀ w : W, w 
     {X : Subgroup W} (hLX : L ≤ stabSub X) (hAX : A ≤ stabSub X) (hXC : X ⊓ fixV C = ⊥)
     (hCX : C ⊓ centSec X ⊥ = ⊥) (hXA : ¬ X ≤ fixV A)
     (hX2 : Nat.card ↥X = 2 * Nat.card ↥(X ⊓ fixV A)) : False := by
-  obtain ⟨x₀, hx₀X, hx₀A⟩ := IsConcreteLE.not_le_iff_exists.mp hXA
+  obtain ⟨x₀, hx₀X, hx₀A⟩ := not_le_iff_exists_mem_notMem.mp hXA
   have hx₀A' : ¬ ∀ a ∈ A, a x₀ = x₀ := fun h => hx₀A (mem_fixV.mpr h)
   push Not at hx₀A'
   obtain ⟨a, haA, hax₀⟩ := hx₀A'

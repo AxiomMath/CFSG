@@ -4,6 +4,7 @@ public import CFSG.Quasithin.Vol2.Ch12Sec1Lem1Crd
 public import CFSG.Quasithin.Vol2.Ch12Sec1Lem1
 public import CFSG.LocalAnalysis.QuasithinUnique.RankOneRecognitionCover
 public import CFSG.Quasithin.Vol2.Ch12Sec1Lem1Five
+import CFSG.Shared.LocalAnalysis.QuasithinUnique.CharTwoOfNoComponent
 
 public section
 
@@ -57,7 +58,7 @@ theorem charTwo_of_lv_le {m : ℕ} (F : Frame S m) (hm : m = 3 ∨ m = 4) (hInsp
     have h1 : x ∈ V₁ ⊓ V₂ := ⟨hx.1.1, hx.2.1⟩
     rwa [S.hyp.inf] at h1
   refine hInsp G S.hyp.simple S.hyp.nonabelian S.hyp.qtke _ K _ S.W₁ S.W₂ m t S.pCoreOf_ne_bot hK
-    hm hlvK (sup_le S.W₁_le_lv S.W₂_le_lv) hinf (Sec1216Gen.isElemAbelian_of_le S.hVe S.W_le_V)
+    hm hlvK (sup_le S.W₁_le_lv S.W₂_le_lv) hinf (OddStandard.SmallF3.HarrisU33.S4A.pt_elem_of_le S.hVe S.W_le_V)
     (W_inf_centralizer hlvK) (natCoord₁ F) (natCoord₂ F) (isPGroup_ker_natCoord₁ F)
     (natCoord₂_ρ F) (S.mem_normalizer_of_lv_le hK hlvK htv htN) htN
     (fun w hw => conj_mem_W₂ ht htc hs₁ hs₂ hw) fun h3 => ?_

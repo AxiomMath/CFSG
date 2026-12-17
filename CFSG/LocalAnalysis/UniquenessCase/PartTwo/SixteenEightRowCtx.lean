@@ -14,7 +14,6 @@ public import CFSG.LocalAnalysis.UniquenessCase.UCR638
 public import CFSG.LocalAnalysis.UniquenessCase.UC6R
 public import CFSG.LocalAnalysis.UniquenessCase.UC6S846e
 public import CFSG.HardMathSupport.Solomon.UniquenessMaximal.Sec7Case1
-public import CFSG.LargeExtraspecial.OrthoF2
 public import CFSG.LargeExtraspecial.S2Basic
 public import CFSG.LargeExtraspecial.S5Defs
 public import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.ONanBlockCycSmall
@@ -30,7 +29,6 @@ public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenDeltaBound
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenSeven10Ctx
 public import CFSG.Quasithin.H13.QRCThreeFreeRankOneStep
 public import CFSG.Quasithin.SteinbergBKHigherElementaryThompson
-public import CFSG.Quasithin.Vol2.Ch11SecD552
 public import CFSG.Quasithin.Vol2.Ch11SecD555
 public import CFSG.Quasithin.Vol2.Ch11SecD556
 public import CFSG.Quasithin.Vol2.Ch11SecD556I
@@ -48,7 +46,6 @@ public import CFSG.RankThree.PartOne.KC.OrthogonalHighWittFixedSpace
 public import CFSG.RankThree.PartOne.KC.OrthogonalSubfieldFixed
 public import CFSG.RankThree.PartOne.Q1327T.Defs
 public import CFSG.RankThree.PartOne.Q1327T.ThetaLift
-public import CFSG.RankThree.PartTwo.KFacts.KS116Proof
 public import CFSG.RankThree.PartTwo.Sec11.Item1115
 public import CFSG.RankThree.PartTwo.Sec11.Item116H3Main
 public import CFSG.RankThree.PartTwo.Sec11.Item116R1CD
@@ -63,7 +60,7 @@ public import CFSG.RankThree.PartTwo.Sec4.T444.Basic
 public import CFSG.RankThree.PartTwo.Sec6.Item612
 public import CFSG.RankThree.PartTwo.Sec6.Item65Tools
 public import CFSG.RankThree.SteinbergR3EOrthogonalCoprimeCyclic
-public import CFSG.Walter.J1Props
+import CFSG.Shared.LocalAnalysis.SectionRank.SQT_2
 
 public section
 
@@ -111,7 +108,7 @@ theorem s16g_false_of_fix_M (D : Data G) (hS : S16gStd D) {V₀ V L : Subgroup G
     have h1 := hp.two_le
     omega
   obtain ⟨E, hEM, hEel, hEcard⟩ := c23_exists_elemAbelian_card_pow (p := p) (M := D.M) (k := 3) hp
-    (by rw [UC6.groupPRank_eq_pRank]; exact hS.hx.three_le p hpσ)
+    (by rw [UniqueFourCatalog.groupPRank_eq_pRank]; exact hS.hx.three_le p hpσ)
   exact s16c1610_false_of_fix_noncyclic D hS.h61 hS.h127 (hV := hV) h16 hMst hp hp3 hpσ hEM
     hEel hEcard hfix
 

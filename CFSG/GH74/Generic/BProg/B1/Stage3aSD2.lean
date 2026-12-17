@@ -3,6 +3,7 @@ module
 public import CFSG.GH74.Generic.BProg.B1.Stage3aSD1
 import CFSG.GH74.AS16.Standard
 import CFSG.GH74.Generic.S3.PumpLift
+import CFSG.Mathlib.GroupTheory.IsSubnormal
 
 public section
 
@@ -64,7 +65,7 @@ theorem isUniversalComponent_of_sylow {M R : Subgroup G}
   have hgc : ∀ m ∈ M, g * m = m * g := fun m hm => (mem_centralizer_iff.1 hgC m hm).symm
   have hK : conjugate M g = M := by
     ext k
-    rw [AS16.mem_conjugate_iff']
+    rw [OddStandard.SmallF3.Omega.mem_conjugate_iff]
     constructor
     · intro h
       have hk : k = g⁻¹ * (g * k * g⁻¹) * g := by group
@@ -128,7 +129,7 @@ theorem S3PairData.pumpUpLT_of_isCompIn (h : S3PairData G x K) {y : G} (hy : y �
         exact inf_le_left
       rw [this]
       exact Subgroup.IsSubnormal.top
-    exact isPCompIn_of_subnormal_block (le_inf le_rfl hKy) hsub h.hq
+    exact S45.diag_isPCompIn (le_inf le_rfl hKy) hsub h.hq
   have hKle : K ≤ pumpUp 2 K y := by
     have h1 : K ≤ pLayerOf 2 (K ⊓ centralizer ({y} : Set G)) := le_sSup hKpcK
     intro k hk
@@ -137,10 +138,10 @@ theorem S3PairData.pumpUpLT_of_isCompIn (h : S3PairData G x K) {y : G} (hy : y �
       (one_mem _)) ?_
     exact ⟨k, h1 hk, by simp⟩
   have hsub' : (K.subgroupOf (pumpUp 2 K y)).IsSubnormal :=
-    TwoThin.isSubnormal_inf_subgroupOf hKsubC (TwoThin.pumpUp_le_centralizer K y)
+    isSubnormal_inf_subgroupOf hKsubC (TwoThin.pumpUp_le_centralizer K y)
   refine ⟨h.hILo, ⟨hy2, by simpa [oBound] using h.rank3 hy2,
-    isPCompIn_of_subnormal_block hKy hKsubC h.hq⟩, hyC, hyK,
-    isPCompIn_of_subnormal_block hKle hsub' h.hq⟩
+    S45.diag_isPCompIn hKy hKsubC h.hq⟩, hyC, hyK,
+    S45.diag_isPCompIn hKle hsub' h.hq⟩
 
 theorem S3PairData.sylow_eq (h : S3PairData G x K)
     (hS : ∀ y ∈ CxK x K, orderOf y = 2 → y ≠ x → ⁅K, pPrimeCoreOf 2 (centralizer ({y} : Set G))⁆ = ⊥)
@@ -183,7 +184,7 @@ theorem S3PairData.isUniversalComponent (h : S3PairData G x K)
   by_cases hsx : s = x
   · rw [hsx]
     exact ⟨h.le, CFSG.LocalCores.isQuasisimple_of_mulEquiv (subgroupOfEquivOfLe h.le).symm h.hq,
-      CFSG.ComponentClassification.Components.mathlib_subnormal_of_chain
+      Open.IsSubnormal.mathlib
         (TwoThin.isPCompIn_two_iff.1 h.hKpc).2.1 Subgroup.IsSubnormal.top⟩
   · exact h.isCompIn_of_comm hsQ hs2 (hS s hsQ hs2 hsx)
 

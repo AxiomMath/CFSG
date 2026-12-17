@@ -4,6 +4,7 @@ public import CFSG.ClassicalGroups.UnitaryFlag.NaturalModulePerp
 public import CFSG.ClassicalGroups.UnitaryFlag.SU3OddOrderEigen
 public import CFSG.ClassicalInvolution.Asc77.AscT3CoreInvol
 public import CFSG.ClassicalGroups.UnitaryFlag.PointSylow
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -128,7 +129,7 @@ theorem exists_conj_of_range_subOne_ne (h : UnitaryFieldData 2 m K)
       x' ≠ 1 → LinearMap.range (subOne x) ≠ LinearMap.range (subOne x') →
       ∃ y ∈ Y, y * x * y⁻¹ = x' := by
     intro x x' hx hx' hx2 hx1 hx'2 hx'1 hxx'
-    obtain ⟨k, hk⟩ := CFSG.ClassicalInvolution.Asc77.T3Core.exists_conj_of_mul_mem_odd
+    obtain ⟨k, hk⟩ := exists_conj_eq_of_odd
       (by rw [← pow_two]; exact hx2) (by rw [← pow_two]; exact hx'2)
       (odd_orderOf_mul_of_range_subOne_ne h hx2 hx1 hx'2 hx'1 hxx')
     exact ⟨(x * x') ^ k, Y.pow_mem (Y.mul_mem hx hx') k, hk⟩

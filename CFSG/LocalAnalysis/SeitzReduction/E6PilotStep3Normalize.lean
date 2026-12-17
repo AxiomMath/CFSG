@@ -2,6 +2,9 @@ module
 
 public import CFSG.LocalAnalysis.SeitzReduction.E6PilotCoverUnique
 public import CFSG.LocalAnalysis.SeitzReduction.F4PilotAlignLeviTori
+import CFSG.Mathlib.Data.Nat.Factorial.NatCast
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -10,20 +13,6 @@ namespace CFSG.SeitzReduction.E6Pilot
 open Subgroup CFSG.Open CFSG.EvenSmallLie CFSG.Blueprint CFSG.Blueprint.Chevalley
 open CFSG.LieType.Chevalley CFSG.LocalAnalysis.ComponentInitial.FourGroupChevalley
 open CFSG.SeitzReduction.EPilot (normalizerQuotMulAut normalizerQuotMulAut_apply)
-
-theorem exists_forall_eq_pow_two_pow {k : Type} [Field k] [Finite k] [CharP k 2]
-    (σ : k ≃+* k) : ∃ i : ℕ, ∀ x, σ x = x ^ 2 ^ i := by
-  let _ : Algebra (ZMod 2) k := ZMod.algebra k 2
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  let σ' : k ≃ₐ[ZMod 2] k := AlgEquiv.ofRingEquiv (f := σ) (fun x => by
-    have h : (σ.toRingHom.comp (algebraMap (ZMod 2) k) : ZMod 2 →+* k) =
-        algebraMap (ZMod 2) k := RingHom.ext_zmod _ _
-    exact congrArg (fun φ : ZMod 2 →+* k => φ x) h)
-  obtain ⟨i, hi⟩ := FiniteField.exists_forall_apply_eq_pow (ZMod 2) 2 k σ'
-  refine ⟨i, fun x => ?_⟩
-  have := hi x
-  rw [Nat.card_zmod] at this
-  exact this
 
 section Extend
 
@@ -35,7 +24,7 @@ theorem exists_mulAut_fixedFieldInclusion_comm {K₂ : Type} [Field K₂] [Finit
       ∀ x, βh (fixedFieldInclusion σ x) = fixedFieldInclusion σ (β x) := by
   obtain ⟨g, a, σ₁, ε, hβ⟩ :=
     (ordinary_E_exact_automorphism_normal_form .E6 (Or.inl rfl) (fixSubfield σ)).2.2 β
-  obtain ⟨i, hi⟩ := exists_forall_eq_pow_two_pow σ₁
+  obtain ⟨i, hi⟩ := exists_frob_pow σ₁
   obtain ⟨σh, hσh⟩ : ∃ σh : K₂ ≃+* K₂, ∀ c, σh c = c ^ 2 ^ i :=
     ⟨iterateFrobeniusEquiv K₂ 2 i, fun c => iterateFrobeniusEquiv_def K₂ 2 i c⟩
   have hring : ((fixSubfield σ).subtype).comp σ₁.toRingHom =
@@ -52,7 +41,7 @@ theorem exists_mulAut_fixedFieldInclusion_comm {K₂ : Type} [Field K₂] [Finit
       baseChangeGL (fixSubfield σ).subtype (Units.map (entrywiseHom σ₁.toRingHom) y) =
         Units.map (entrywiseHom σh.toRingHom) (baseChangeGL (fixSubfield σ).subtype y) := by
     intro y
-    rw [units_map_entrywiseHom_eq_baseChangeGL, units_map_entrywiseHom_eq_baseChangeGL,
+    rw [HardMathSupport.Curtis.NaturalModuleCensus.ExcCross.entrywise_eq_baseChangeGL, HardMathSupport.Curtis.NaturalModuleCensus.ExcCross.entrywise_eq_baseChangeGL,
       baseChangeGL_baseChangeGL, baseChangeGL_baseChangeGL, hring]
   have hQ : baseChangeGL (fixSubfield σ).subtype (exactQ .E6 (fixSubfield σ) ε) =
       exactQ .E6 K₂ ε := by
@@ -84,8 +73,8 @@ theorem exists_mulEquiv_quotient_center_comp_fixedFieldInclusion (hset : Standar
     (eM : M ⧸ center M ≃* adjointGroup .E6 K₂) (htM : t ∈ normalizer (M : Set G)) :
     ∃ Φ : adjointGroup .E6 K₂ ≃* M ⧸ center M, ∀ (x : adjointGroup .E6 (fixSubfield σ)) (m : M),
       (m : G) = ((e.symm x : L) : G) → Φ (fixedFieldInclusion σ x) = QuotientGroup.mk m := by
-  have := F4Pilot.finite_of_natCard_eq_two_pow hk
-  have : CharP (fixSubfield σ) 2 := F4Pilot.charP_two_of_natCard_eq_two_pow hk
+  have := finite_of_card_eq_two_pow hk
+  have : CharP (fixSubfield σ) 2 := charTwo_of_natCard_eq_two_pow hk
   have : Finite (adjointGroup .E6 (fixSubfield σ)) := by
     have : Finite (ModGL Tag.E6 (fixSubfield σ)) := finite_modGL
     infer_instance

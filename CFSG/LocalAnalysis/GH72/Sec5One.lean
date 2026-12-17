@@ -24,10 +24,6 @@ theorem exists_bar_S₂_mulEquiv {K : Subgroup G} (hK : 𝔖.S₂ ≤ K) :
   obtain ⟨e'⟩ := nonempty_mulEquiv_bar hK (G4c.isPGroup_S₂ 𝔖)
   exact ⟨a, ha, ⟨e'.symm.trans e⟩⟩
 
-omit [Finite G] in
-theorem A_le_C (hA : IsE16 A) {t : G} (ht : t ∈ A) : A ≤ C t := fun _ ha =>
-  mem_centralizer_singleton_iff.mpr (G4b.comm_of_isE16 hA ha ht)
-
 theorem mem_M_of_mem_X (hA : IsE16 A) {t : G} (ht : t ∈ 𝔖.X A) : t ∈ 𝔖.M A :=
   mem_centralizer_iff.mpr fun _ hx => G4b.comm_of_isE16 hA hx.1 ht.1
 
@@ -78,7 +74,7 @@ theorem sec5_one_M_isolated_X_of
   have hS₂M₀ : IsSylowOf 2 𝔖.S₂ (𝔖.M₀ A) := h47.2.1
   have hOMn : 𝔖.M₀ A ≤ normalizer (O (𝔖.M A) : Set G) :=
     G4c.M₀_le_M.trans (G4c.le_normalizer_O _)
-  have hOModd := G4c.odd_card_O (𝔖.M A)
+  have hOModd := card_O_odd (𝔖.M A)
   have hS₂H : 𝔖.S₂ ≤ H := G5one.le_of_covers 𝔖 (Or.inr rfl) hS₂M₀ hOModd hOMn hcov hsyl
   have hS₂W : 𝔖.S₂ ≤ H ⊓ 𝔖.M₀ A := le_inf hS₂H hS₂M₀.le
   have hS₂2 := G4c.isPGroup_S₂ 𝔖
@@ -105,10 +101,10 @@ theorem sec5_one_M_isolated_X_of
   have hOt : O H ⊓ C t ≤ O (C t) := (𝔖.lemma_4_13_of hA h315 h47 h48 H hH).1 hcov t htX ht1 ht.1
   have hOM : O (𝔖.M A) ≤ O (C t) := by
     have hcovM : Covers (𝔖.M A) (𝔖.M₀ A) (O (𝔖.M A)) := fun x hx =>
-      mem_sup_left (mem_inf.mpr ⟨G4c.M₀_le_M hx, hx⟩)
+      Subgroup.mem_sup_left (mem_inf.mpr ⟨G4c.M₀_le_M hx, hx⟩)
     have h1 := (𝔖.lemma_4_13_of hA h315 h47 h48 (𝔖.M A) (G5one.M_ne_top 𝔖 hAS hA)).1
       hcovM t htX ht1 (𝔖.mem_M_of_mem_X hA htX)
-    exact le_trans (le_inf le_rfl ((G4c.O_le _).trans hMC)) h1
+    exact le_trans (le_inf le_rfl ((G4b.O_le_self _).trans hMC)) h1
   have h5 := h47.2.2.2.2.2 t htX ht1
   have hsupO : (H ⊓ 𝔖.M₀ A) ⊔ O (C t) = ⁅O2 (C t), O2 (C t)⁆ ⊔ O (C t) :=
     G5one.inf_sup_O_eq hMC hOM h5 hcov
@@ -125,16 +121,16 @@ theorem sec5_one_M_isolated_X_of
   have hc7 : bar H (H ⊓ O (𝔖.M A)) ≤ centralizer (bar H A : Set (Bar H)) :=
     G5one.bar_inf_le_centralizer_of_sup ((G4b.X_sup_Y 𝔖 hAS hA).symm.trans (sup_comm _ _))
       (G4c.Y_le_S₂.trans hS₂W) (G4c.Y_le_A.trans hAH) (G4c.X_le_A.trans hAH)
-      ((G4c.O_le _).trans le_rfl) hc6
+      ((G4b.O_le_self _).trans le_rfl) hc6
   obtain ⟨g, hg, hXg, hYg⟩ := G4c.exists_conj_align hA htA
-    (𝔖.fusion.conj₁ t htX.2 𝔖.z₁ 𝔖.hz₁.1 ht.2.1 𝔖.hz₁.2.1) (G4c.S_le_C_z₁ 𝔖)
+    (𝔖.fusion.conj₁ t htX.2 𝔖.z₁ 𝔖.hz₁.1 ht.2.1 𝔖.hz₁.2.1) (S_le_C_z₁ 𝔖)
   obtain ⟨⟨H₁, hRF, hRF', hFR, hTL, -⟩, -⟩ := h315
-  have hFK : ⁅H₁, H₁⁆ ≤ H₁ := G4c.commutator_le_of_le le_rfl le_rfl
+  have hFK : ⁅H₁, H₁⁆ ≤ H₁ := Subgroup.commutator_le_of_le le_rfl le_rfl
   have hTK : IsSylowOf 2 (bar (C 𝔖.z₁) 𝔖.S₂) H₁ :=
-    G5one.isSylowOf_bar_of_sup 𝔖.S (G4c.S_eq 𝔖) (G4c.S_le_C_z₁ 𝔖) hRF hRF' hFR (hTL.trans hFK)
+    G5one.isSylowOf_bar_of_sup 𝔖.S (G4c.S_eq 𝔖) (S_le_C_z₁ 𝔖) hRF hRF' hFR (hTL.trans hFK)
   have hWF : bar (C 𝔖.z₁) ((H ⊓ 𝔖.M₀ A).map (G4c.cj g)) = ⁅H₁, H₁⁆ :=
     (G5one.bar_map_inf_eq hg hMC hOM h5 hcov).trans
-      (G4c.bar_commutator_O2_eq 𝔖.S (G4c.S_eq 𝔖) (G4c.S_le_C_z₁ 𝔖) (G4c.isPGroup_S₁ 𝔖) hRF hRF'
+      (G4c.bar_commutator_O2_eq 𝔖.S (G4c.S_eq 𝔖) (S_le_C_z₁ 𝔖) (G4c.isPGroup_S₁ 𝔖) hRF hRF'
         hFR hTL)
   have hAt : A ≤ H ⊓ C t := le_inf hAH (A_le_C hA htA)
   have hS₁z : 𝔖.S₁ ≤ C 𝔖.z₁ := 𝔖.hz₁.2.2
@@ -143,11 +139,11 @@ theorem sec5_one_M_isolated_X_of
     obtain ⟨k, hk, ⟨e⟩⟩ := 𝔖.exists_bar_S₂_mulEquiv (G4c.S₂_le_C_z₁ 𝔖)
     refine G5one.mem_normalizer_of_odd e hk ?_ hFR
     rw [← G4b.X_sup_Y 𝔖 hAS hA, G4c.map_cj_sup]
-    exact (G4c.bar_mono (sup_le_sup hXg hYg)).trans
+    exact (G4b.bar_mono (sup_le_sup hXg hYg)).trans
       (G4c.bar_sup hS₁z (G4c.S₂_le_C_z₁ 𝔖)).le
   obtain ⟨L₁, hL₁n, hXL, hLW, hLWc, hL2, htop, hLX⟩ :=
-    G5one.exists_L_of_isIsolatedIn ht hOt hg hRF hRF' hFR (isPGroup_bar (G4c.isPGroup_S₁ 𝔖))
-      hTL hTK (G4c.M₀_le_M.trans hMC) hWF hAt G4c.X_le_A (G4c.bar_mono hXg) hodd
+    G5one.exists_L_of_isIsolatedIn ht hOt hg hRF hRF' hFR (G4b.isPGroup_bar (G4c.isPGroup_S₁ 𝔖))
+      hTL hTK (G4c.M₀_le_M.trans hMC) hWF hAt G4c.X_le_A (G4b.bar_mono hXg) hodd
   refine ⟨L₁, le_rfl, G4c.Y_le_S₂.trans hS₂W, hc1, hc2, hc3, hc4,
     isL2OrA7_of_mulEquiv eW hL, hc6, hc7, hL₁n, hXL, hLW, hLWc, Or.inr hL2, htop, fun hS₁X => ?_,
     hWn⟩
@@ -209,7 +205,7 @@ theorem sec5_one_M_L₁_of_isSylowOf
   have hS₂M₀ : IsSylowOf 2 𝔖.S₂ (𝔖.M₀ A) := h47.2.1
   have hOMn : 𝔖.M₀ A ≤ normalizer (O (𝔖.M A) : Set G) :=
     G4c.M₀_le_M.trans (G4c.le_normalizer_O _)
-  have hOModd := G4c.odd_card_O (𝔖.M A)
+  have hOModd := card_O_odd (𝔖.M A)
   have hS₂H : 𝔖.S₂ ≤ H := G5one.le_of_covers 𝔖 (Or.inr rfl) hS₂M₀ hOModd hOMn hcov hsyl
   have hS₂W : 𝔖.S₂ ≤ H ⊓ 𝔖.M₀ A := le_inf hS₂H hS₂M₀.le
   have hS₂2 := G4c.isPGroup_S₂ 𝔖
@@ -242,7 +238,7 @@ theorem sec5_one_M_L₁_of_isSylowOf
     have hL₂n' := hnorm L₂ hL₂n
     have hTL : IsSylowOf 2 (bar H 𝔖.S₂) L₂ := by
       rwa [inf_eq_left.mpr hS₂L₂] at hsyl₂
-    have hXL : bar H (𝔖.X A) ≤ L₁ := (G4c.bar_mono G4c.X_le_S₁).trans hS₁L₁
+    have hXL : bar H (𝔖.X A) ≤ L₁ := (G4b.bar_mono G4c.X_le_S₁).trans hS₁L₁
     have hLV : L₂ ≤ centralizer (bar H (𝔖.X A) : Set (Bar H)) :=
       hcent.trans (centralizer_le hXL)
     have hodd : ∀ x ∈ L₂ ⊓ normalizer (bar H 𝔖.S₂ : Set (Bar H)), Odd (orderOf x) →
@@ -252,7 +248,7 @@ theorem sec5_one_M_L₁_of_isSylowOf
       calc bar H A = bar H (𝔖.X A ⊔ 𝔖.Y A) := by rw [G4b.X_sup_Y 𝔖 hAS hA]
         _ = bar H (𝔖.X A) ⊔ bar H (𝔖.Y A) := G4c.bar_sup hXH hYH
         _ ≤ bar H (𝔖.X A) ⊔ bar H 𝔖.S₂ :=
-          sup_le_sup_left (G4c.bar_mono (G4c.Y_le_S₂ (𝔖 := 𝔖) (A := A))) _
+          sup_le_sup_left (G4b.bar_mono (G4c.Y_le_S₂ (𝔖 := 𝔖) (A := A))) _
     obtain ⟨hW₂, hWn, hLW, hLWc, htopW⟩ :=
       G5one.nonisolated (K₀ := 𝔖.M₀ A) hS₂W (hS₂M₀.of_le hS₂W inf_le_right) hXH
         ((G4c.isPGroup_S₁ 𝔖).to_le G4c.X_le_S₁) (G5one.M_le_normalizer_M₀ 𝔖) hL₂n' hinf hcent
@@ -267,7 +263,7 @@ theorem sec5_one_M_L₁_of_isSylowOf
         hWf
     have hYW : 𝔖.Y A ≤ W := G4c.Y_le_S₂.trans G5one.le_genW
     exact ⟨W, L₁, hWHK, hYW, hc1, hc2, hc3, hc4, isL2OrA7_of_mulEquiv eW hL, hc6,
-      G5one.bar_inf_le_centralizer_of_sup hAXY hYW hYH hXH (G4c.O_le _) hc6, hnorm L₁ hL₁n, hXL,
+      G5one.bar_inf_le_centralizer_of_sup hAXY hYW hYH hXH (G4b.O_le_self _) hc6, hnorm L₁ hL₁n, hXL,
       hLW, hLWc, Or.inl hL₁t, htopW⟩
   ·
     push Not at hiso

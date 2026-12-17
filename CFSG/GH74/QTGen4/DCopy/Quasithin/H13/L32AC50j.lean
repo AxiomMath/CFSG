@@ -5,6 +5,9 @@ public import CFSG.GH74.QTGen4.DCopy.Quasithin.H13.L32AC50h
 public import CFSG.GH74.QTGen4.DCopy.Quasithin.H13.L32NLem1434
 public import CFSG.Quasithin.H13.L32AC50h
 public import CFSG.Quasithin.H13.L32AC50i
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.GH74.QTGen4.DCopy.Quasithin.H13.StatementsL2
+import CFSG.Shared.Mathlib.FieldTheory.Normal.Defs_2
 
 public section
 
@@ -39,7 +42,7 @@ theorem false_of_four_F4 (h1222 : Stmt12_2_2_F4) (h1332 : Stmt13_3_2_F4) (h1334 
     exact inf_le_left
 
   have hTN : ∀ t ∈ T, t ∈ Subgroup.normalizer ((V ⊔ I : Subgroup G) : Set G) := fun t ht =>
-    mem_normalizer_sup'' (hTV ht) (hIn (hTH ht))
+    mem_normalizer_sup_of_mem (hTV ht) (hIn (hTH ht))
   have hΔd : Δ = Alt7.d3 := Alt7.d3_unique Δ hΔ fun t ht i hi => by
     obtain ⟨t', ht', hπt⟩ : t ∈ (T.subgroupOf H).map π := by rw [hPT]; exact ht
     have := (hst t').mp (hTN _ ht')
@@ -63,7 +66,7 @@ theorem false_of_four_F4 (h1222 : Stmt12_2_2_F4) (h1332 : Stmt13_3_2_F4) (h1334 
   have hL1R : L32A.l1 T L V ⊔ T ≤ R := by
     refine sup_le (fun x hx => ?_) (fun t ht => ?_)
     · have hxL : x ∈ L := (oTwoUpper_le _).trans inf_le_left hx
-      exact (hmemR ⟨x, hL1H hx⟩).mpr (mem_normalizer_sup'' (hLV hxL) (hIn (hL1H hx)))
+      exact (hmemR ⟨x, hL1H hx⟩).mpr (mem_normalizer_sup_of_mem (hLV hxL) (hIn (hL1H hx)))
     · exact (hmemR ⟨t, hTH ht⟩).mpr (hTN t ht)
   have hRH : R ≤ H := preim_le π _
   have hRM : R ≤ Subgroup.normalizer (L : Set G) := h29 G T L V S.hyp R hL1R

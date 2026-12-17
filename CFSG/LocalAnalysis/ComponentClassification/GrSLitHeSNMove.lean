@@ -8,6 +8,10 @@ public import CFSG.LocalAnalysis.ComponentClassification.GrSLitL34Sec4InputsEndS
 public import CFSG.LocalAnalysis.ComponentClassification.GrSLitL34Sec4InputsEndS2
 public import CFSG.LocalAnalysis.ComponentClassification.GrSLitL34Sec4InputsEndS3
 public import CFSG.LocalAnalysis.ComponentClassification.GrSLitL34Sec4WInv
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Cyclic.Subgroup
 
 public section
 
@@ -56,7 +60,7 @@ theorem exists_comm_of_card_four {F : Subgroup X} (hFT : F ≤ T) (hFe : IsElemT
   have hT₁2 : IsPGroup 2 ↥(T ⊓ normalizer (K : Set X)) := hT2.to_le inf_le_left
   have hT₁N : T ⊓ normalizer (K : Set X) ≤ normalizer (K : Set X) := inf_le_right
   have h1024' : Nat.card ↥(T ⊓ normalizer (K : Set X) ⊓ K) = 1024 := by
-    rw [HeDiag.inf_normalizer_inf]; exact h1024
+    rw [inf_normalizer_inf]; exact h1024
   have hTKT₁ : T ⊓ K ≤ T ⊓ normalizer (K : Set X) := inf_le_inf_left T le_normalizer
   obtain ⟨c, hcF, hcF₀⟩ : ∃ c ∈ F, c ∉ F ⊓ normalizer (K : Set X) := by
     by_contra hall
@@ -68,10 +72,10 @@ theorem exists_comm_of_card_four {F : Subgroup X} (hFT : F ≤ T) (hFe : IsElemT
   have hcc : c * c = 1 := hFe.2 c hcF
   have hc2 : orderOf c = 2 :=
     orderOf_eq_prime (by rw [pow_two]; exact hcc) fun h1 => hcK (h1 ▸ one_mem _)
-  have hKc : conjugate K c ≠ K := fun h' => hcK (mem_normalizer_of_conjugate_eq h')
+  have hKc : conjugate K c ≠ K := fun h' => hcK (LocalAnalysis.SteinbergBV.ConstantRank.mem_normalizer_of_conjugate_eq h')
   have hFeq : F ⊓ normalizer (K : Set X) ⊔ zpowers c = F := by
     refine eq_of_le_of_card_ge (sup_le inf_le_left (zpowers_le.mpr hcF)) ?_
-    rw [card_sup_zpowers hc2 hcF₀ (GrSLit.mem_normalizer_of_commute fun x hx =>
+    rw [card_sup_zpowers hc2 hcF₀ (normalizer_of_commute fun x hx =>
       hFe.1 c hcF x (mem_inf.mp hx).1), hF4, hF8]
   have hcomF : ∀ y : X, (∀ f ∈ F ⊓ normalizer (K : Set X), f * y = y * f) → c * y = y * c →
       ∀ x ∈ F, x * y = y * x := by
@@ -83,9 +87,9 @@ theorem exists_comm_of_card_four {F : Subgroup X} (hFT : F ≤ T) (hFe : IsElemT
     exact mem_centralizer_singleton_iff.mp (hle hx)
   have hTKn : T ⊓ normalizer (K : Set X) ≤ normalizer ((T ⊓ K : Subgroup X) : Set X) := by
     have h1 := le_normalizer_inf_left (L := K) hT₁N
-    rwa [HeDiag.inf_normalizer_inf] at h1
+    rwa [inf_normalizer_inf] at h1
   have hTKne : T ⊓ K ≠ ⊥ := fun hb => by rw [hb, card_bot] at h1024; omega
-  obtain ⟨ζ, hζ, hζ2, hζc⟩ := exists_central_involution hT₁2 hTKT₁ hTKn hTKne
+  obtain ⟨ζ, hζ, hζ2, hζc⟩ := exists_involution_center hT₁2 hTKT₁ hTKn hTKne
   obtain ⟨hY, hinj, hψT⟩ := h.doubleHom_facts e₁ hT2 hTM hcT hKc
   set w : X := doubleHom hY ⟨ζ, hζ⟩ with hw
   have hwT : w ∈ T ⊓ normalizer (K : Set X) := hψT _
@@ -119,13 +123,13 @@ theorem exists_comm_of_card_four {F : Subgroup X} (hFT : F ≤ T) (hFe : IsElemT
       fun h1 => hfw (h1 ▸ one_mem _)
     have hF₀eq : zpowers w ⊔ zpowers f = F ⊓ normalizer (K : Set X) := by
       refine eq_of_le_of_card_ge (sup_le (zpowers_le.mpr hwF₀') (zpowers_le.mpr hfF₀)) ?_
-      rw [card_sup_zpowers hf2 hfw (GrSLit.mem_normalizer_of_commute fun x hx => by
+      rw [card_sup_zpowers hf2 hfw (normalizer_of_commute fun x hx => by
         obtain ⟨k, rfl⟩ := mem_zpowers_iff.mp hx
         exact (Commute.zpow_right (show Commute f w from hwF₀ f hfF₀) k).eq),
         Nat.card_zpowers, hw2, hF4]
     obtain ⟨E, hET, hEf, hEe, hE8⟩ := HeDiag.exists_eight_fixed e₁ h64 hOut hT₁N hT₁2 h1024'
       (mem_inf.mpr ⟨hfT, (mem_inf.mp hfF₀).2⟩) hff
-    rw [HeDiag.inf_normalizer_inf] at hET
+    rw [inf_normalizer_inf] at hET
     let φ : ↥E →* X := (doubleHom hY).comp (inclusion hET)
     have hφinj : Function.Injective φ := hinj.comp (inclusion_injective hET)
     refine ⟨φ.range, ?_, isElemTwo_range hEe φ, by rw [card_range_of_injective hφinj, hE8], ?_⟩
@@ -146,7 +150,7 @@ theorem exists_comm_of_card_four {F : Subgroup X} (hFT : F ≤ T) (hFe : IsElemT
         (mem_centralizer_singleton_iff.mp (hyC hf'))
   ·
     have hwN : w ∈ normalizer ((F ⊓ normalizer (K : Set X) : Subgroup X) : Set X) :=
-      GrSLit.mem_normalizer_of_commute fun x hx => (hwF₀ x hx).symm
+      normalizer_of_commute fun x hx => (hwF₀ x hx).symm
     refine ⟨F ⊓ normalizer (K : Set X) ⊔ zpowers w,
       sup_le (inf_le_inf_right _ hFT) (zpowers_le.mpr hwT),
       (hFe.mono inf_le_left).sup (isElemTwo_zpowers hww) fun x hx y hy => ?_,
@@ -166,7 +170,7 @@ theorem exists_comm_of_card_two {F : Subgroup X} (hFT : F ≤ T) (hFe : IsElemTw
   have hT₁2 : IsPGroup 2 ↥(T ⊓ normalizer (K : Set X)) := hT2.to_le inf_le_left
   have hT₁N : T ⊓ normalizer (K : Set X) ≤ normalizer (K : Set X) := inf_le_right
   have h1024' : Nat.card ↥(T ⊓ normalizer (K : Set X) ⊓ K) = 1024 := by
-    rw [HeDiag.inf_normalizer_inf]; exact h1024
+    rw [inf_normalizer_inf]; exact h1024
   obtain ⟨f, hfF₀, hf1⟩ : ∃ f ∈ F ⊓ normalizer (K : Set X), f ≠ 1 := by
     by_contra hall
     push Not at hall
@@ -186,7 +190,7 @@ theorem exists_comm_of_card_two {F : Subgroup X} (hFT : F ≤ T) (hFe : IsElemTw
   have hc2 : orderOf c = 2 :=
     orderOf_eq_prime (by rw [pow_two]; exact hcc) fun h1 => hcK (h1 ▸ one_mem _)
   have hF₁4 : Nat.card ↥(F ⊓ normalizer (K : Set X) ⊔ zpowers c) = 4 := by
-    rw [card_sup_zpowers hc2 hcF₀ (GrSLit.mem_normalizer_of_commute fun x hx =>
+    rw [card_sup_zpowers hc2 hcF₀ (normalizer_of_commute fun x hx =>
       hFe.1 c hcF x (mem_inf.mp hx).1), hF2]
   have hF₁F : F ⊓ normalizer (K : Set X) ⊔ zpowers c ≤ F :=
     sup_le inf_le_left (zpowers_le.mpr hcF)
@@ -201,7 +205,7 @@ theorem exists_comm_of_card_two {F : Subgroup X} (hFT : F ≤ T) (hFe : IsElemTw
     orderOf_eq_prime (by rw [pow_two]; exact hdd) fun h1 => hdF₁ (h1 ▸ one_mem _)
   have hFeq : F ⊓ normalizer (K : Set X) ⊔ zpowers c ⊔ zpowers d = F := by
     refine eq_of_le_of_card_ge (sup_le hF₁F (zpowers_le.mpr hdF)) ?_
-    rw [card_sup_zpowers hd2 hdF₁ (GrSLit.mem_normalizer_of_commute fun x hx =>
+    rw [card_sup_zpowers hd2 hdF₁ (normalizer_of_commute fun x hx =>
       hFe.1 d hdF x (hF₁F hx)), hF₁4, hF8]
   have hcomF : ∀ y : X, f * y = y * f → c * y = y * c → d * y = y * d →
       ∀ x ∈ F, x * y = y * x := by
@@ -216,19 +220,19 @@ theorem exists_comm_of_card_two {F : Subgroup X} (hFT : F ≤ T) (hFe : IsElemTw
     exact mem_centralizer_singleton_iff.mp (hle hx)
   have hnot : ∀ x ∈ F, x ∈ normalizer (K : Set X) →
       x ∈ F ⊓ normalizer (K : Set X) ⊔ zpowers c :=
-    fun x hx hxK => mem_sup_left (mem_inf.mpr ⟨hx, hxK⟩)
+    fun x hx hxK => Subgroup.mem_sup_left (mem_inf.mpr ⟨hx, hxK⟩)
   have hcdc : c * d = d * c := hFe.1 c hcF d hdF
   have hdK : d ∉ normalizer (K : Set X) := fun hd => hdF₁ (hnot d hdF hd)
   have hcdK : c * d ∉ normalizer (K : Set X) := fun hcd => hdF₁ (by
     rw [show d = c⁻¹ * (c * d) by group]
-    exact mul_mem (mem_sup_right (inv_mem (mem_zpowers c))) (hnot _ (mul_mem hcF hdF) hcd))
+    exact mul_mem (Subgroup.mem_sup_right (inv_mem (mem_zpowers c))) (hnot _ (mul_mem hcF hdF) hcd))
   have hcd' : c * d⁻¹ ∉ normalizer (K : Set X) := fun hcd => hdF₁ (by
     rw [show d = (c * d⁻¹)⁻¹ * c by group]
     exact mul_mem (inv_mem (hnot _ (mul_mem hcF (inv_mem hdF)) hcd))
-      (mem_sup_right (mem_zpowers c)))
-  have hKc : conjugate K c ≠ K := fun e => hcK (mem_normalizer_of_conjugate_eq e)
-  have hKd : conjugate K d ≠ K := fun e => hdK (mem_normalizer_of_conjugate_eq e)
-  have hKcd : conjugate K (c * d) ≠ K := fun e => hcdK (mem_normalizer_of_conjugate_eq e)
+      (Subgroup.mem_sup_right (mem_zpowers c)))
+  have hKc : conjugate K c ≠ K := fun e => hcK (LocalAnalysis.SteinbergBV.ConstantRank.mem_normalizer_of_conjugate_eq e)
+  have hKd : conjugate K d ≠ K := fun e => hdK (LocalAnalysis.SteinbergBV.ConstantRank.mem_normalizer_of_conjugate_eq e)
+  have hKcd : conjugate K (c * d) ≠ K := fun e => hcdK (LocalAnalysis.SteinbergBV.ConstantRank.mem_normalizer_of_conjugate_eq e)
   have hKcKd : conjugate K c ≠ conjugate K d := fun e =>
     hcd' (conjugate_eq_conjugate_iff.mp e)
   have hKcKcd : conjugate K c ≠ conjugate K (c * d) := fun e => hdK (by
@@ -241,7 +245,7 @@ theorem exists_comm_of_card_two {F : Subgroup X} (hFT : F ≤ T) (hFe : IsElemTw
     simpa using inv_mem h1)
   obtain ⟨E, hET, hEf, hEe, hE8⟩ := HeDiag.exists_eight_fixed e₁ h64 hOut hT₁N hT₁2 h1024'
     (mem_inf.mpr ⟨hFT hfF, (mem_inf.mp hfF₀).2⟩) (hFe.2 f hfF)
-  rw [HeDiag.inf_normalizer_inf] at hET
+  rw [inf_normalizer_inf] at hET
   have hcT := hFT hcF
   have hdT := hFT hdF
   obtain ⟨hY, hinj, hψT⟩ := h.doubleHom_facts e₁ hT2 hTM hcT hKc

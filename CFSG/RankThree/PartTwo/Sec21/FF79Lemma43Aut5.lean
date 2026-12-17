@@ -3,6 +3,8 @@ module
 public import CFSG.RankThree.PartTwo.Sec21.FF79Lemma43KFacts
 public import CFSG.RankThree.PartTwo.Sec21.FF79Lemma43Aut5Fin
 public import CFSG.RankThree.PartTwo.Sec21.FF79KAutL5
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Shared.Mathlib.Algebra.Group.End
 
 public section
 
@@ -73,15 +75,6 @@ theorem conj_G52_inj {A B : G52} (h : MulAut.conj A = MulAut.conj B) : A = B := 
 
 theorem conj_G52_eq_one {A : G52} (h : MulAut.conj A = 1) : A = 1 :=
   conj_G52_inj (h.trans (map_one MulAut.conj).symm)
-
-theorem aut_mul_conj {G : Type*} [Group G] (φ : MulAut G) (B : G) :
-    φ * MulAut.conj B = MulAut.conj (φ B) * φ := by
-  refine MulEquiv.ext fun g => ?_
-  simp [MulAut.conj_apply]
-
-theorem conj_aut_apply {G : Type*} [Group G] (φ : MulAut G) (B : G) :
-    MulAut.conj (φ B) = φ * MulAut.conj B * φ⁻¹ := by
-  rw [aut_mul_conj]; group
 
 theorem dualG_mul_self : dualG * dualG = 1 := MulEquiv.ext fun g => gdual_gdual g
 
@@ -261,7 +254,7 @@ theorem ff79KO2L5_holds : FF79KO2L5 := by
     · intro hE2
       have e : MulAut.conj (κ c) * (κ * t * κ⁻¹) * (MulAut.conj (κ c))⁻¹ * (κ * t * κ⁻¹)⁻¹ =
           κ * (MulAut.conj c * t * (MulAut.conj c)⁻¹ * t⁻¹) * κ⁻¹ := by
-        rw [conj_aut_apply]; group
+        rw [conj_apply_eq]; group
       rw [e, is2El_conj_iff, hBc c hcd] at hE2
       obtain ⟨m, hm⟩ := hE2
       have hm' : (c * B * c⁻¹ * B⁻¹) ^ 2 ^ m = 1 := conj_G52_eq_one (by rw [map_pow]; exact hm)

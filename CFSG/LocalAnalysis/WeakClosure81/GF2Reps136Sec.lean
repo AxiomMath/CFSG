@@ -12,6 +12,7 @@ import CFSG.Quasithin.Background.B5Basic
 import CFSG.Quasithin.Background.B5CompA
 import CFSG.Quasithin.Background.B5CompB
 import CFSG.Quasithin.Vol2.Ch4Sec2Thm4213J4Defs
+import CFSG.Shared.Foundations.Basic
 
 public section
 
@@ -57,17 +58,13 @@ abbrev secSub (U Z : Subgroup W) (A : Subgroup (MulAut W)) : Subgroup (MulAut (S
 @[expose] def FaithOn (A : Subgroup (MulAut W)) (U Z : Subgroup W) : Prop :=
   ∀ a ∈ A, (∀ u ∈ U, a u * u⁻¹ ∈ Z) → a = 1
 
-private theorem w1369_mem_stabSub_of_forall_mem {U : Subgroup W} {g : MulAut W}
-    (h : ∀ u ∈ U, g u ∈ U) : g ∈ stabSub U :=
-  mem_stabSub_of_invariant h (inv_mem_of_forall_mem g h)
-
-private theorem w1369_stabPair_le_stabSub_left {A : Subgroup (MulAut W)} {U Z : Subgroup W}
+public theorem w1369_stabPair_le_stabSub_left {A : Subgroup (MulAut W)} {U Z : Subgroup W}
     (hA : StabPair A U Z) : A ≤ stabSub U :=
-  fun a ha => w1369_mem_stabSub_of_forall_mem (hA a ha).1
+  fun a ha => Quasithin.suz_field_stab (hA a ha).1
 
-private theorem w1369_stabPair_le_stabSub_right {A : Subgroup (MulAut W)} {U Z : Subgroup W}
+public theorem w1369_stabPair_le_stabSub_right {A : Subgroup (MulAut W)} {U Z : Subgroup W}
     (hA : StabPair A U Z) : A ≤ stabSub Z :=
-  fun a ha => w1369_mem_stabSub_of_forall_mem (hA a ha).2
+  fun a ha => Quasithin.suz_field_stab (hA a ha).2
 
 private theorem w1369_secHom_eq_secAut {A : Subgroup (MulAut W)} {U Z : Subgroup W}
     (hAU : A ≤ stabSub U) (hAZ : A ≤ stabSub Z) (a : ↥A)
@@ -223,7 +220,7 @@ private theorem w1369_bot_lt_top_sec {U Z : Subgroup W} (hZU : Z < U) :
     (⊥ : Subgroup (Sect U Z)) < ⊤ := by
   rw [bot_lt_iff_ne_bot]
   intro hbot
-  obtain ⟨u, huU, huZ⟩ := IsConcreteLE.exists_of_lt hZU
+  obtain ⟨u, huU, huZ⟩ := exists_mem_notMem_of_lt hZU
   have h1 : (QuotientGroup.mk ⟨u, huU⟩ : Sect U Z) ∈ (⊥ : Subgroup (Sect U Z)) := by
     rw [← hbot]; exact Subgroup.mem_top _
   rw [Subgroup.mem_bot, QuotientGroup.eq_one_iff, Subgroup.mem_subgroupOf] at h1
@@ -330,10 +327,10 @@ theorem rk_secAut_comm {U Z : Subgroup W} (hZU : Z ≤ U) {t : MulAut W}
       E3.mQuot (commSub U (Subgroup.zpowers t) ⊔ Z) Z := by
   let M := commSub U (Subgroup.zpowers t)
   have hMU : M ≤ U := commSub_le_of_invariant fun x hx u hu =>
-    (Subgroup.zpowers_le.2 (w1369_mem_stabSub_of_forall_mem hU) hx u).2 hu
+    (Subgroup.zpowers_le.2 (Quasithin.suz_field_stab hU) hx u).2 hu
   have hM : M = U.map (commHom t) :=
     commSub_zpowers_eq_map fun x hx u hu =>
-      (Subgroup.zpowers_le.2 (w1369_mem_stabSub_of_forall_mem hU) hx u).2 hu
+      (Subgroup.zpowers_le.2 (Quasithin.suz_field_stab hU) hx u).2 hu
   have hcomm : commSub ⊤ (Subgroup.zpowers (secAut U Z t hU hZ)) = w1369_secIm U Z M := by
     rw [commSub_zpowers_eq_map (g := secAut U Z t hU hZ) (W := ⊤) (fun _ _ _ _ => trivial),
       ← MonoidHom.range_eq_map, w1369_commHom_secAut_range hU hZ, hM]
@@ -357,8 +354,8 @@ theorem secSub_map_conj {A : Subgroup (MulAut W)} {U Z : Subgroup W} (hA : StabP
     autSec (A.map (MulAut.conj t).toMonoidHom) U Z
   have hAU : A ≤ stabSub U := w1369_stabPair_le_stabSub_left hA
   have hAZ : A ≤ stabSub Z := w1369_stabPair_le_stabSub_right hA
-  have htU : t ∈ stabSub U := w1369_mem_stabSub_of_forall_mem hU
-  have htZ : t ∈ stabSub Z := w1369_mem_stabSub_of_forall_mem hZ
+  have htU : t ∈ stabSub U := Quasithin.suz_field_stab hU
+  have htZ : t ∈ stabSub Z := Quasithin.suz_field_stab hZ
   have hXU : A ⊔ Subgroup.zpowers t ≤ stabSub U := sup_le hAU (Subgroup.zpowers_le.2 htU)
   have hXZ : A ⊔ Subgroup.zpowers t ≤ stabSub Z := sup_le hAZ (Subgroup.zpowers_le.2 htZ)
   have hAtX : A ≤ A ⊔ Subgroup.zpowers t := le_sup_left
@@ -408,8 +405,8 @@ theorem secSub_zpowers {U Z : Subgroup W} {t : MulAut W} (hU : ∀ u ∈ U, t u 
     (hZ : ∀ z ∈ Z, t z ∈ Z) :
     secSub U Z (Subgroup.zpowers t) = Subgroup.zpowers (secAut U Z t hU hZ) := by
   change autSec (Subgroup.zpowers t) U Z = Subgroup.zpowers (secAut U Z t hU hZ)
-  have htU : t ∈ stabSub U := w1369_mem_stabSub_of_forall_mem hU
-  have htZ : t ∈ stabSub Z := w1369_mem_stabSub_of_forall_mem hZ
+  have htU : t ∈ stabSub U := Quasithin.suz_field_stab hU
+  have htZ : t ∈ stabSub Z := Quasithin.suz_field_stab hZ
   have htop : (⊤ : Subgroup ↥(Subgroup.zpowers t)) =
       Subgroup.zpowers (⟨t, Subgroup.mem_zpowers t⟩ : ↥(Subgroup.zpowers t)) := by
     refine le_antisymm ?_ le_top
@@ -446,7 +443,7 @@ theorem isQuasisimple_secSub {L : Subgroup (MulAut W)} {U Z : Subgroup W} (hL : 
     rw [B5.mem_ker_secHom] at hmem
     exact hmem.2 u hu
   have hker_le : (B5.secHom L hLU hLZ).ker ≤ Subgroup.center ↥L := by
-    rcases CFSG.Quasithin.H13.Ch4.J4KX.normal_le_center_or_top hq
+    rcases UniquenessCase.PartOne.Section8.k89kf_normal_dichotomy hq
       (B5.secHom L hLU hLZ).ker with h | h
     · exact h
     · exact absurd h hker_ne
@@ -527,5 +524,56 @@ theorem realizes_secSub_iff (D : FFModel) {A : Subgroup (MulAut W)} {U Z : Subgr
       Subtype.ext hπ'
     rw [harg]
     exact (hβ' w).trans hkey
+
+end CFSG.LocalAnalysis.WeakClosure81.GF2Reps136
+
+end
+
+namespace CFSG.LocalAnalysis.WeakClosure81.GF2Reps136
+open CFSG.Quasithin
+open scoped commutatorElement Pointwise Matrix
+variable {W : Type} [CommGroup W] [Finite W]
+
+omit [Finite W] in
+public theorem w1369_mQuot_eq_rk_sect (I Z : Subgroup W) :
+    E3.mQuot I Z = rk ↥(⊤ : Subgroup (Sect I Z)) := by
+  rw [CFSG.Quasithin.rk_top]
+  rfl
+
+end CFSG.LocalAnalysis.WeakClosure81.GF2Reps136
+
+namespace CFSG.LocalAnalysis.WeakClosure81.GF2Reps136
+open CFSG.Quasithin
+open scoped commutatorElement Pointwise Matrix
+variable {W : Type} [CommGroup W] [Finite W]
+
+omit [Finite W] in
+public theorem w136b_stab_L (L : Subgroup (MulAut W)) :
+    StabPair L (Wd L) (Cd L) := by
+  have hgenU : ∀ l ∈ L, ∀ u ∈ Wd L, l u ∈ Wd L := by
+    intro l hl u hu
+    refine Subgroup.closure_induction (p := fun u _ => l u ∈ Wd L) ?_ ?_ ?_ ?_ hu
+    · rintro c ⟨x, hx, w, -, rfl⟩
+      refine Subgroup.subset_closure
+        ⟨l * x * l⁻¹, L.mul_mem (L.mul_mem hl hx) (L.inv_mem hl), l w, trivial, ?_⟩
+      simp [MulAut.mul_apply, map_mul, map_inv]
+    · simp
+    · intro a b _ _ ha hb
+      rw [map_mul]
+      exact Subgroup.mul_mem _ ha hb
+    · intro a _ ha
+      rw [map_inv]
+      exact Subgroup.inv_mem _ ha
+  intro l hl
+  refine ⟨hgenU l hl, fun z hz => ?_⟩
+  rw [Subgroup.mem_inf] at hz ⊢
+  refine ⟨hgenU l hl z hz.1, ?_⟩
+  intro x hx
+  have h1 : (l⁻¹ * x * l) ∈ L := L.mul_mem (L.mul_mem (L.inv_mem hl) hx) hl
+  have h2 : (l⁻¹ * x * l) z = z := hz.2 _ h1
+  calc x (l z) = (x * l) z := rfl
+    _ = (l * (l⁻¹ * x * l)) z := by group
+    _ = l ((l⁻¹ * x * l) z) := rfl
+    _ = l z := by rw [h2]
 
 end CFSG.LocalAnalysis.WeakClosure81.GF2Reps136

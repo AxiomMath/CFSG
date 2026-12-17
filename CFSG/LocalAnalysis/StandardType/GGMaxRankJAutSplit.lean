@@ -11,23 +11,6 @@ open CFSG.Assembly
 
 attribute [-instance] instAddCommGroupOfIsSimpleAddGroupOfIsNilpotent
 
-private theorem pjs_mem_normalizer_of_conj_mem_inv_conj_mem {M : Type} [Group M] {H : Subgroup M}
-    {g : M} (h₁ : ∀ k ∈ H, g * k * g⁻¹ ∈ H) (h₂ : ∀ k ∈ H, g⁻¹ * k * g⁻¹⁻¹ ∈ H) :
-    g ∈ Subgroup.normalizer (H : Set M) := by
-  rw [Subgroup.mem_normalizer_iff]
-  intro k
-  refine ⟨h₁ k, fun hk => ?_⟩
-  have h := h₂ _ hk
-  rwa [show g⁻¹ * (g * k * g⁻¹) * g⁻¹⁻¹ = k by group] at h
-
-private theorem pjs_conj_mul_centralizer_eq {G : Type} [Group G] {X : Subgroup G} {g y c : G}
-    (hgX : g ∈ X) (hc : c ∈ Subgroup.centralizer (X : Set G)) :
-    g * (y * c) * g⁻¹ = g * y * g⁻¹ * c := by
-  have h := Subgroup.mem_centralizer_iff.mp hc g hgX
-  calc g * (y * c) * g⁻¹ = g * y * g⁻¹ * (g * c) * g⁻¹ := by group
-    _ = g * y * g⁻¹ * (c * g) * g⁻¹ := by rw [h]
-    _ = g * y * g⁻¹ * c := by group
-
 private theorem pjs_ggAutomizer_eq_map_ggExtAut {G : Type} [Group G] {Bs X J : Subgroup G}
     (hJX : J ≤ X)
     (μ : ↥(Bs ⊓ X) × ↥(Bs ⊓ Subgroup.centralizer (X : Set G)) ≃* ↥Bs)
@@ -47,7 +30,7 @@ private theorem pjs_ggAutomizer_eq_map_ggExtAut {G : Type} [Group G] {Bs X J : S
     ext b
     obtain ⟨q, rfl⟩ := μ.surjective b
     simp only [F4AutRefl.ggExtAut_apply, hμ, hφg, ggConjAut_apply]
-    exact (pjs_conj_mul_centralizer_eq hgX q.2.2.2).symm
+    exact (conj_mul_centralizer_eq hgX q.2.2.2).symm
   · rintro _ ⟨ψ, hψ, rfl⟩
     obtain ⟨g, hgJ, hgN, hψg⟩ := mem_ggAutomizer_iff.mp hψ
     have hgX : g ∈ X := hJX hgJ
@@ -56,16 +39,16 @@ private theorem pjs_ggAutomizer_eq_map_ggExtAut {G : Type} [Group G] {Bs X J : S
       intro g' hg'X hg'N k hk
       obtain ⟨q, hq⟩ := μ.surjective ⟨k, hk⟩
       have hk' : k = q.1 * q.2 := by rw [← hμ q, hq]
-      rw [hk', pjs_conj_mul_centralizer_eq hg'X q.2.2.2]
+      rw [hk', conj_mul_centralizer_eq hg'X q.2.2.2]
       exact mul_mem ((Subgroup.mem_normalizer_iff.mp hg'N q.1).mp q.1.2).1 q.2.2.1
     have hgBs : g ∈ Subgroup.normalizer (Bs : Set G) :=
-      pjs_mem_normalizer_of_conj_mem_inv_conj_mem (hconj g hgX hgN)
+      keyRR_mem_normalizer_of (hconj g hgX hgN)
         (hconj g⁻¹ (inv_mem hgX) (Subgroup.inv_mem _ hgN))
     rw [mem_ggAutomizer_iff]
     refine ⟨g, hgJ, hgBs, fun b => ?_⟩
     obtain ⟨q, rfl⟩ := μ.surjective b
     simp only [F4AutRefl.ggExtAut_apply, hμ, hψg]
-    exact (pjs_conj_mul_centralizer_eq hgX q.2.2.2).symm
+    exact (conj_mul_centralizer_eq hgX q.2.2.2).symm
 
 theorem ggMaxRank_automizerSplit {G : Type} [Group G] [Finite G] {p : ℕ} {Bs X J : Subgroup G}
     (hJX : J ≤ X)

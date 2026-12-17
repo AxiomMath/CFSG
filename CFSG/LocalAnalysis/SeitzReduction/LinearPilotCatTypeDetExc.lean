@@ -10,9 +10,8 @@ namespace CFSG.SeitzReduction.LinearPilot
 open CFSG CFSG.Open CFSG.Timmesfeld CFSG.Timmesfeld.Orders
 open CFSG.Assembly.LowTwoRank (StatedLieTag StatedLieAdmissible)
 open CFSG.SeitzReduction.F4Pilot (profile_idxA)
-open CFSG.SeitzReduction.F4Pilot.EvenExc (profile_ordG2' profile_ordF4' profile_ordE6'
-  profile_ordTwistedE6' profile_ordE7' profile_ordE8' profile_ordTrialityD4' profile_ordSuzuki'
-  profile_ordTwistedF4')
+open CFSG.SeitzReduction.F4Pilot.EvenExc (profile_ordF4' profile_ordE6' profile_ordTwistedE6'
+  profile_ordE7' profile_ordE8' profile_ordTrialityD4' profile_ordSuzuki' profile_ordTwistedF4')
 
 theorem dvd_of_rel_top {e b c f r : ℕ} (hf : 1 ≤ f) (hrel : e * b = f * (r + 1))
     (h : f * r ∣ e * c) : r * b ∣ (r + 1) * c := by
@@ -37,7 +36,7 @@ theorem three_le_tri {r : ℕ} (hr : 2 ≤ r) : 3 ≤ r * (r + 1) / 2 := by
 theorem ordG2_ne_ordA {e r f : ℕ} (he : 1 ≤ e) (hr : 2 ≤ r) (hf : 1 ≤ f) :
     ordG2 (2 ^ e) ≠ ordA r (2 ^ f) := by
   intro h
-  have hX := profile_ordG2' he
+  have hX := RankThree.PartTwo.Sec8.Item8ModelProof.profG2 he
   have hw : (fun k => k ∣ e * 6 ∨ k ∣ e * 2) (e * 6) := Or.inl dvd_rfl
   have hle : ∀ k, (fun k => k ∣ e * 6 ∨ k ∣ e * 2) k → k ≤ e * 6 := fun k hk => by
     rcases hk with h | h <;> exact (Nat.le_of_dvd (by omega) h).trans (by omega)

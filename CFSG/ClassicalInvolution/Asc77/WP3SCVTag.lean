@@ -7,6 +7,8 @@ public import CFSG.ClassicalInvolution.Asc77.WP3FrameChain
 public import CFSG.ClassicalInvolution.Asc77.WP3SCUNGa
 public import CFSG.ClassicalInvolution.Asc77.WP3SCVConn
 public import CFSG.ClassicalInvolution.Asc77.WP3SCVMoved
+import CFSG.Mathlib.GroupTheory.GroupAction.ConjAct
+import CFSG.Mathlib.GroupTheory.IsSubnormal
 
 public section
 
@@ -119,8 +121,8 @@ theorem moved_data (hs : ChainFrameSetting p f Ω K J K' z t z')
     rw [himg] at hU1
     have heq := hU1.eq hU2
     exact hfd.t_ne_z hp hq hΩ (eq_of_oddQuotMk_eq' htC hzC
-      (isCentralInvolution_of_isClassicalMember hJcl).sq
-      (isCentralInvolution_of_isClassicalMember hKcl).sq hzt.symm heq.symm)
+      (IsClassicalMember.isCentralInvolution hJcl).sq
+      (IsClassicalMember.isCentralInvolution hKcl).sq hzt.symm heq.symm)
   exact ⟨R_K, R_J, r_K, r_J, hR_K, hR_J, hmodK, hmodJ, hrK, hrKc, hrK1, hrJ, hrJc, hrJ1,
     hrKbar'.symm, hrJbar'.symm, hcenKJ, hKJ⟩
 
@@ -217,7 +219,7 @@ theorem moved_commutes (hs : ChainFrameSetting p f Ω K J K' z t z')
     rw [GaloisField.card p (D.exp j) (by have := (D.admissible j).2.1; omega)]
     omega
   rcases hmapc with h | h | ⟨W, hW⟩ | ⟨W, hW⟩
-  · exact absurd (ih8_eq_of_map_eq (V.psi j) hker (hperf R_K hR_K) (hperf R_J hR_J) h) hKJ
+  · exact absurd (RouteD.eq_of_map_eq_of_perfect (V.psi j) hker (hperf R_K hR_K) (hperf R_J hR_J) h) hKJ
   · exact ih8_commutes_of_commutes_map (V.psi j) hker (hperf R_K hR_K) h
   · exact absurd (CFSG.ClassicalInvolution.Asc77.LinearBlockStandardPair.eq_one_of_centralizes hF hW
       hzR hcentJ) hz1
@@ -258,7 +260,7 @@ theorem z'_data (hs : ChainFrameSetting p f Ω K J K' z t z')
   have hz'C := zt_z'_mem hs
   have hKcl : IsClassicalMember p f K z := isClassicalMember_of_twin hΩ hfd.mem hfd.hz
   have hnc : ¬ ({z * t} : Set G) ⊆ Subgroup.center G :=
-    Balance.not_subset_center_of_ne_one hs.nonabelian hne1
+    not_subset_center_of_ne_one hs.nonabelian hne1
   let V : VertexCtx p f Ω (z * t) := ztVertex hs D
   have hQ : CFSG.IsComponent (V.psi j).range := V.isComponent_range j
   have hmov' : MovedByAll B (z * t) (V.psi j).range := hmov

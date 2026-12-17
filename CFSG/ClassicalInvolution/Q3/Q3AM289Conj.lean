@@ -31,13 +31,6 @@ theorem oddCore_map_le (φ : A ≃* B) :
   rw [h]
   exact hN.2
 
-theorem oddCore_map_mulEquiv (φ : A ≃* B) :
-    (classicalInvolutionOddCore A).map φ.toMonoidHom = classicalInvolutionOddCore B := by
-  refine le_antisymm (oddCore_map_le φ) ?_
-  have h2 := Subgroup.map_mono (f := φ.toMonoidHom) (oddCore_map_le φ.symm)
-  rwa [Subgroup.map_map, show φ.toMonoidHom.comp φ.symm.toMonoidHom = MonoidHom.id B from
-    MonoidHom.ext fun x => φ.apply_symm_apply x, Subgroup.map_id] at h2
-
 end OddCore
 
 section Transport
@@ -92,7 +85,7 @@ variable {G : Type} [Group G]
 @[expose] noncomputable def conjSect (Y : Subgroup G) (g : G) :
     ↥Y ⧸ classicalInvolutionOddCore ↥Y ≃*
       ↥(conjSub g Y) ⧸ classicalInvolutionOddCore ↥(conjSub g Y) :=
-  QuotientGroup.congr _ _ (conjIso Y g) (oddCore_map_mulEquiv (conjIso Y g))
+  QuotientGroup.congr _ _ (conjIso Y g) (TL4.E3.map_oddCore_mulEquiv (conjIso Y g))
 
 theorem conjSect_comp_mk (Y : Subgroup G) (g : G) :
     (conjSect Y g).toMonoidHom.comp (QuotientGroup.mk' (classicalInvolutionOddCore ↥Y)) =

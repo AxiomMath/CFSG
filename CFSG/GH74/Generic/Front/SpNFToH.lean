@@ -2,6 +2,7 @@ module
 
 public import CFSG.GH74.Generic.Front.SpNFDefs
 public import CFSG.GH74.Generic.Front.DataSp
+public import CFSG.Mathlib.LinearAlgebra.Matrix.Determinant.Basic
 
 public section
 
@@ -87,11 +88,7 @@ theorem tensM_neg_one : tensM (-1 : Matrix (Fin 2) (Fin 2) F) = -1 := by
   rw [← fromBlocks_one, fromBlocks_neg]
   simp
 
-theorem det_neg_one_fin2 : (-1 : Matrix (Fin 2) (Fin 2) F).det = 1 := by
-  rw [Matrix.det_neg, Matrix.det_one]
-  simp
-
-@[expose] def negOneSL : SL(2, F) := ⟨-1, det_neg_one_fin2⟩
+@[expose] def negOneSL : SL(2, F) := ⟨-1, det_neg_one_two⟩
 
 theorem tensConj_val (P : GL (Fin 2 ⊕ Fin 2) F) (s : SL(2, F)) :
     ((P * tensHom.toHomUnits s * P⁻¹ : GL (Fin 2 ⊕ Fin 2) F) :

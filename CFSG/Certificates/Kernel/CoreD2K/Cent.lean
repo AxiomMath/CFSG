@@ -4,6 +4,8 @@ public import Certificates.Data.Kernel.CoreD2K.Steps
 public import CFSG.Certificates.Kernel.CoreD2K.Sound
 public import CFSG.Certificates.Kernel.CoreD2K.Extra5
 public import Certificates.Data.Kernel.CoreD2K.Extra
+import CFSG.Init.Prelude
+import CFSG.Shared.Init.Data.Bool
 
 public section
 
@@ -552,7 +554,7 @@ theorem cent_card_penum {n w : Nat} {V : VData} {reps : List Nat} {steps : List 
     rw [hgsz] at hj
     exact ⟨Le.getD j 1, hLmem j hj, by rw [hgget j hj]; exact (hEP j hj).2⟩
   have hE := enumerates_closure hA hgensE henum
-  rw [hE.card, Array.length_toList, rec_size, H.hcnt]
+  rw [hE.card, Array.length_toList, LQT.TL.penumRec_size, H.hcnt]
 
 theorem exists_cent_gens_of_card {n w : Nat} {V : VData} {reps : List Nat}
     {steps : List CStep} {GP GPI GT GTI EG : Nat → Nat}

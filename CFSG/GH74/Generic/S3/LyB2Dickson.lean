@@ -4,6 +4,8 @@ public import CFSG.Dihedral.Glauberman.DicksonMaxUp
 public import CFSG.LinearAlgebra.LinearGroups.TameProjectiveSubgroups
 public import CFSG.GH74.Generic.Front.OuterModels
 public import CFSG.GroupTheory.OrderBelowSixtySolvable
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Dihedral
 
 public section
 
@@ -45,10 +47,6 @@ theorem isSolvable_of_comm {H : Type} [Group H] (h : ∀ a b : H, a * b = b * a)
     Group.IsSolvable H := by
   let : CommGroup H := { ‹Group H› with mul_comm := h }
   infer_instance
-
-theorem card_alternating_five : Nat.card (alternatingGroup (Fin 5)) = 60 := by
-  rw [Nat.card_eq_fintype_card, card_alternatingGroup, Fintype.card_fin]
-  rfl
 
 theorem isSolvable_of_normal_sup_cyclic {H : Type} [Group H] (N C : Subgroup H) [N.Normal]
     (hN : ∀ a b : N, a * b = b * a) (hC : IsCyclic C) (hsup : N ⊔ C = ⊤) : Group.IsSolvable H := by
@@ -116,7 +114,7 @@ theorem lemmaD_perfect {p f : ℕ} [Fact p.Prime]
     have : NeZero z := ⟨fun hz0 => by
       rw [hz0, mul_zero] at hz
       exact Nat.card_pos.ne' hz⟩
-    have := CFSG.LinearGroups.isSolvable_dihedralGroup z
+    have := isSolvable_dihedralGroup z
     exact false_of_solvable_surj (Group.isSolvable_of_surjective (f := e.symm.toMonoidHom)
       e.symm.surjective) hS hnab ψ hψ
   ·
@@ -133,7 +131,7 @@ theorem lemmaD_perfect {p f : ℕ} [Fact p.Prime]
     left
     have h5 : IsSimpleGroup (alternatingGroup (Fin 5)) := alternatingGroup.isSimpleGroup (by simp)
     have := card_eq_of_simple_surj h5 hS (ψ.comp e.symm.toMonoidHom) (hψ.comp e.symm.surjective)
-    rw [this, card_alternating_five]
+    rw [this, card_alternatingGroup_fin_five]
   ·
     exfalso
     exact false_of_solvable_surj (isSolvable_of_normal_sup_cyclic N C
@@ -197,17 +195,6 @@ theorem lemmaD_perfect {p f : ℕ} [Fact p.Prime]
       exact hidx
     exact not_perfect_of_index_two hidx' hH
 
-theorem commutator_eq_top_of_simple {S : Type} [Group S] (hS : IsSimpleGroup S)
-    (hnab : ∃ a b : S, a * b ≠ b * a) : commutator S = ⊤ := by
-  rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal (commutator S) with h | h
-  · exfalso
-    obtain ⟨a, b, hab⟩ := hnab
-    apply hab
-    have : ⁅a, b⁆ ∈ commutator S := Subgroup.commutator_mem_commutator trivial trivial
-    rw [h, Subgroup.mem_bot] at this
-    exact commutatorElement_eq_one_iff_mul_comm.1 this
-  · exact h
-
 theorem lemmaD_aux {p f : ℕ} [Fact p.Prime]
     (hFcard : Nat.card F = p ^ f) (hp2 : p ≠ 2) {S : Type} [Group S] [Finite S]
     (hS : IsSimpleGroup S) (hnab : ∃ a b : S, a * b ≠ b * a) (n : ℕ) :
@@ -234,7 +221,7 @@ theorem lemmaD_aux {p f : ℕ} [Fact p.Prime]
       have h1 : (commutator Q).map ψ = ⊤ := by
         rw [_root_.commutator_def, Subgroup.map_commutator, Subgroup.map_top_of_surjective ψ hψ,
           ← _root_.commutator_def]
-        exact commutator_eq_top_of_simple hS hnab
+        exact GLS.TwoThin.commutator_eq_top_of_simple hS hnab
       have hs : s ∈ (commutator Q).map ψ := by rw [h1]; trivial
       obtain ⟨q, hq, rfl⟩ := hs
       exact ⟨⟨q, hq⟩, rfl⟩

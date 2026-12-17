@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentClassification.AschbacherTheorem5SevenFourMainKL
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -23,7 +24,7 @@ theorem not_dihedral_factor (hin : SectionSevenBase) (hC : Counterexample G D 2 
   have hmap := map_onQuotient_factor (Abar := Abar) ⟨h, hh⟩ hik
   let e : Abar i ≃* Abar k := ((Abar i).equivMapOfInjective _
     (onQuotient D ⟨h, hh⟩).injective).trans (MulEquiv.subgroupCongr hmap)
-  exact fun hk => hnd (hasDihedralSylowTwo_of_mulEquiv e.symm hk)
+  exact fun hk => hnd (CGT.PushingUpLit.SolKAb.hasDihedralSylowTwo_transfer e.symm hk)
 
 theorem not_dihedral_conjFactor {k : Fin 2}
     (hnd : ¬ AschbacherKnownGroup.HasDihedralSylowTwo (Abar k)) (g : G) :
@@ -32,7 +33,7 @@ theorem not_dihedral_conjFactor {k : Fin 2}
     Finite.of_surjective _ (QuotientGroup.mk'_surjective _)
   have : Finite (conjFactors D Abar g k) :=
     Finite.of_injective _ (conjFactorsEquiv g k).symm.injective
-  exact fun hk => hnd (hasDihedralSylowTwo_of_mulEquiv (conjFactorsEquiv g k).symm hk)
+  exact fun hk => hnd (CGT.PushingUpLit.SolKAb.hasDihedralSylowTwo_transfer (conjFactorsEquiv g k).symm hk)
 
 namespace FieldHyps
 
@@ -77,7 +78,7 @@ theorem exists_lift_fixed (hF : FieldHyps D Abar t g) (k : Fin 2) {p : Abar k}
   have hhC : h ∈ C := ⟨hh, Subgroup.mem_subgroupOf.mpr hhA⟩
   set V := Subgroup.zpowers (toBar D h)
   have hV2 : IsPGroup 2 V := by
-    apply isPGroup_zpowers_two (k := n)
+    apply HSFLit.Sec8.isPGroup_zpowers_of_pow (a := n)
     rw [hhe, ← hqE, ← map_pow]
     have h1 : (p : D ⧸ aschbacherThm5OddCore D) ^ (2 ^ n) = 1 := by
       rw [← Subgroup.coe_pow, hpn, Subgroup.coe_one]
@@ -196,9 +197,9 @@ theorem false_of_le_other (hin : SectionSevenBase) (hC : Counterexample G D 2 Ab
     have hwY : (w : G) ∈ aschbacherThm5Preimage D (Abar i) ⊓
         Subgroup.centralizer ({t} : Set G) :=
       ⟨hwA, Subgroup.mem_centralizer_singleton_iff.mpr hwt⟩
-    obtain ⟨P', hP', hwP'⟩ := exists_isSylowOf_le (Subgroup.zpowers_le.mpr hwY)
-      (isPGroup_zpowers_two he)
-    obtain ⟨c, hcY, hc⟩ := IsSylowOf.exists_conj hR hP'
+    obtain ⟨P', hP', hwP'⟩ := RankThree.PartTwo.Sec18.Item1810Proof.exists_isSylowOf_ge (Subgroup.zpowers_le.mpr hwY)
+      (HSFLit.Sec8.isPGroup_zpowers_of_pow he)
+    obtain ⟨c, hcY, hc⟩ := Quasithin.SteinbergBS.isSylowOf_exists_map_conj hR hP'
     have hwR : (w : G) ∈ R.map (MulAut.conj c).toMonoidHom :=
       hc ▸ hwP' (Subgroup.mem_zpowers _)
     obtain ⟨ρ, hρR, hρw⟩ := hwR

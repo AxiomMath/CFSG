@@ -6,6 +6,7 @@ public import CFSG.LocalAnalysis.RankThreeUC.GN15JOutNormal
 public import CFSG.HardMathSupport.Meierfrankenfeld.AGL81.FF531.Component
 public import CFSG.LocalAnalysis.RankThreeUC.GN15FFOBase
 public import CFSG.Monster.B.TwoA.Census.PermClasses
+import CFSG.Mathlib.Algebra.Group.Basic
 
 public section
 
@@ -89,7 +90,7 @@ theorem ffOffenderInvertsOdd_of_families
     hyK (FFO.mem_of_inverter_mem hy haK hinv hr2 hr hy1)
   obtain ⟨k, hk1, hk2⟩ := FFO.exists_pow_not_mem_pow_mem hord hyK
   have hy'N : y ^ (r ^ k) ∈ Subgroup.normalizer (L : Set G) := pow_mem hy _
-  have hinv' : a * y ^ (r ^ k) * a⁻¹ = (y ^ (r ^ k))⁻¹ := FFO.conj_pow_eq_inv hinv _
+  have hinv' : a * y ^ (r ^ k) * a⁻¹ = (y ^ (r ^ k))⁻¹ := conj_pow_eq_inv hinv _
   obtain ⟨j, -, hord'⟩ := (Nat.dvd_prime_pow hr).1 (hord ▸ orderOf_pow_dvd (x := y) (r ^ k))
   have hnn : r ≠ 3 → ¬ A ≤ Subgroup.normalizer (Subgroup.zpowers (y ^ (r ^ k)) : Set G) :=
     fun hr3 hAy => hk1 (by

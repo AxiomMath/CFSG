@@ -1,7 +1,8 @@
 module
 
 public import CFSG.Sporadic.Co2Smith.DichFinal
-public import CFSG.Sporadic.Co2Smith.Spin8Check
+public import Certificates.Certificate10086
+public meta import Certificates.Data.CFSGNative.Co2Smith.Spin8
 
 public section
 
@@ -59,7 +60,7 @@ theorem spinCheck_parts :
     ((List.range 8).all fun i => Native.wordZ [2 * i, 2 * i + 1] == Native.idZ) = true ∧
       (Native.sp6CoverR.all fun r => Native.wordZ (r.map Native.sCode) == Native.idZ) = true ∧
       (Native.wordZ [0, 0] == Native.negIdZ) = true := by
-  have h := spinCheck_ok
+  have h := Certificates.certificate10086
   simp only [Native.spinCheck, Bool.and_eq_true] at h
   exact ⟨h.1.1, h.1.2, h.2⟩
 

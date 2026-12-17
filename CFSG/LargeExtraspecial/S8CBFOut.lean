@@ -52,7 +52,7 @@ theorem mem_sup_centralizer_of_conjOuterCenterQuot_eq_one (U : Subgroup X) [U.No
       _ = ((u : X)⁻¹ * x) * v := by group
   have hx' : x = (u : X) * ((u : X)⁻¹ * x) := by group
   rw [hx']
-  exact mul_mem (mem_sup_left u.2) (mem_sup_right hc)
+  exact mul_mem (Subgroup.mem_sup_left u.2) (Subgroup.mem_sup_right hc)
 
 theorem exists_derivedSeries_le_sup_centralizer (U : Subgroup X) [U.Normal] (hU : ⁅U, U⁆ = U)
     (hS : Group.IsSolvable (Outer (↥U ⧸ center ↥U))) :

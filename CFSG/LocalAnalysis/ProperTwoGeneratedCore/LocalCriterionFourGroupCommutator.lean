@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.ProperTwoGeneratedCore.LocalCriterionFourGroupCommutatorGeneration
 public import CFSG.LocalAnalysis.ProperTwoGeneratedCore.LocalCriterionFourGroupCommutatorConjugation
 public import CFSG.LocalAnalysis.ProperTwoGeneratedCore.LocalCriterionDegreeIdentityGeometry
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
 
 public noncomputable section
 
@@ -84,7 +85,7 @@ theorem involution_commutator_eq_bot_of_centralized (Q : Subgroup G) (t : G)
   intro x hx y hy
   have htt : t * t = 1 := by
     simpa only [ht, pow_two] using pow_orderOf_eq_one t
-  rcases (mem_zpowers_of_square_one htt).mp hy with rfl | rfl
+  rcases (mem_zpowers_iff_of_mul_self htt).mp hy with rfl | rfl
   · simp only [commutatorElement_one_right, Subgroup.mem_bot]
   · apply Subgroup.mem_bot.mpr
     exact commutatorElement_eq_one_iff_mul_comm.mpr

@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.GLTheoremA.CatA.Y10R166Label
 public import CFSG.LocalAnalysis.SeitzReduction.E7PilotFieldNormalizeAutDescent
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.Rk2Tab.LowerSymplecticOrth
 public import CFSG.ClassicalInvolution.SmallCases.UpgradeCoverClassical
+import CFSG.Shared.LocalAnalysis.ComponentClassification.UnbalancingLocalEvenOrthogonalComponents
 
 public section
 
@@ -35,7 +36,7 @@ theorem hasLabel_coordinatePlus (m n : ℕ) (hF : Nat.card F = 2 ^ n) (hm : 4 �
   obtain ⟨hQ, hZ⟩ := isQuasisimple_center_coordinatePlus (F := F) (m := m) (by omega)
   have hSC : StatedClassicalModel (matrixProjectiveDerived (coordinateQuadPlus m F))
       .POmegaPlus m 2 n :=
-    CFSG.SeitzReduction.E7Pilot.statedClassicalModel_coordinatePlus (F := F) (n := m) (f := n)
+    SeitzReduction.OmegaPilot.statedClassicalModel_coordinatePlus (K := F) (n := m) (f := n)
       (by omega) hF hm
   have hSC' : StatedClassicalModel
       (matrixProjectiveDerived (coordinateQuadPlus m F) ⧸

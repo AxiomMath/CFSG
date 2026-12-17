@@ -6,6 +6,10 @@ public import CFSG.RankThree.PartTwo.KFacts.KS21SylowL44
 import CFSG.LieType.Universal.SpecialLinear
 import CFSG.GroupTheory.LocalCores.Components
 public import CFSG.RankThree.PartTwo.Sec21.Item23Tools
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Map
 
 public noncomputable section
 
@@ -139,7 +143,7 @@ theorem exists_map_conj_eq_A0 {A' : Subgroup M} (hA' : IsElemAbelian 3 A')
   have hzT : A'.map (MulAut.conj z).toMonoidHom = T :=
     Subgroup.eq_of_le_of_card_ge hz (by rw [hc, hcard]; exact hT27)
   refine ⟨y⁻¹ * z, ?_⟩
-  rw [← map_conj_map_conj, hzT, ← hyT, map_conj_map_conj, inv_mul_cancel]
+  rw [← LocalAnalysis.UniquenessCase.UC22.uc22p22d_map_conj_map_conj, hzT, ← hyT, LocalAnalysis.UniquenessCase.UC22.uc22p22d_map_conj_map_conj, inv_mul_cancel]
   ext g
   simp
 
@@ -176,27 +180,11 @@ theorem map_reindexSL_A0 (σ : Equiv.Perm (Fin 4)) : A0.map (reindexSL σ).toMon
     exact ⟨_, (reindexSL_δ σ (Multiplicative.toAdd v)).symm⟩
   · rw [Subgroup.card_map_of_injective (reindexSL σ).injective]
 
-theorem map_top_mulEquiv {X : Type*} [Group X] (φ : X ≃* X) :
-    (⊤ : Subgroup X).map φ.toMonoidHom = ⊤ := by
-  rw [← MonoidHom.range_eq_map]
-  exact MonoidHom.range_eq_top.mpr φ.surjective
-
 @[expose] def std : Fin 3 → (Fin 3 → ZMod 3) := ![![1, 2, 0], ![1, 1, 2], ![1, 1, 1]]
 
 theorem exists_perm_std : ∀ v : Fin 3 → ZMod 3, v ≠ 0 → ∃ σ : Equiv.Perm (Fin 4), ∃ i : Fin 3,
     ext v ∘ σ = ext (std i) ∨ ext v ∘ σ = ext (2 • std i) := by
   decide
-
-theorem zpowers_sq {X : Type*} [Group X] {x : X} (hx : x ^ 3 = 1) :
-    Subgroup.zpowers (x ^ 2) = Subgroup.zpowers x := by
-  apply le_antisymm
-  · exact (Subgroup.zpowers_le).mpr (Subgroup.pow_mem _ (Subgroup.mem_zpowers x) 2)
-  · refine (Subgroup.zpowers_le).mpr ?_
-    have h2 : (x ^ 2) ^ 2 = x := by
-      rw [← pow_mul, show 2 * 2 = 3 + 1 from rfl, pow_add, hx, one_mul, pow_one]
-    have h3 : (x ^ 2) ^ 2 ∈ Subgroup.zpowers (x ^ 2) :=
-      Subgroup.pow_mem _ (Subgroup.mem_zpowers _) 2
-    rwa [h2] at h3
 
 theorem δ_pow_three (v : Fin 3 → ZMod 3) : δ (Multiplicative.ofAdd v) ^ 3 = 1 := by
   rw [← map_pow]
@@ -237,7 +225,7 @@ theorem orderThreeAt_of_std (h : ∀ i : Fin 3,
     rw [show v = Multiplicative.ofAdd (Multiplicative.toAdd v) from rfl, reindexSL_δ]
     rcases hσ with hσ | hσ
     · rw [hσ, res_ext]
-    · rw [hσ, res_ext, δ_two_smul, zpowers_sq (δ_pow_three _)]
+    · rw [hσ, res_ext, δ_two_smul, zpowers_sq_eq (δ_pow_three _)]
   have hA : A0.map φ.symm.toMonoidHom = A0 := by
     have h1 := congrArg (Subgroup.map φ.symm.toMonoidHom) (map_reindexSL_A0 σ)
     rwa [Subgroup.map_map, show φ.symm.toMonoidHom.comp φ.toMonoidHom = MonoidHom.id M from by
@@ -506,7 +494,7 @@ theorem mem_range_ι012_iff (x : M) :
     exact ⟨⟨A, hdet⟩, Subtype.ext hx.symm⟩
 
 theorem isQuasisimple_SL2 : CFSG.IsQuasisimple (SpecialLinearGroup (Fin 2) F4) := by
-  refine isQuasisimple_of_isSimpleGroup isSimpleGroup_SL2 ?_
+  refine Quasithin.H13.S126T2.isQuasisimple_of_simple_nc isSimpleGroup_SL2 ?_
   refine ⟨⟨!![1, 1; 0, 1], by simp [det_fin_two]⟩, ⟨!![1, 0; 1, 1], by simp [det_fin_two]⟩, ?_⟩
   intro h
   have h' := congrArg
@@ -728,7 +716,7 @@ theorem terminalOrderThreeL44 : TerminalOrderThreeL44 := by
   apply OrderThreeAt.of_subgroupOf hAI hBA
   set e' : I ≃* M := e.trans equivSL
   have hA'e : IsElemAbelian 3 ((A.subgroupOf I).map e'.toMonoidHom) :=
-    CFSG.RankThree.PartTwo.Sec21.isElemAbelian_map (isElemAbelian_subgroupOf hAe I) _
+    Quasithin.Vol2.Ch11.O10.isElemAbelian_map_hom (LocalAnalysis.GLTheoremB.MovingAround.l119_isElemAbelian_subgroupOf hAe I) _
   have hcardA : Nat.card ((A.subgroupOf I).map e'.toMonoidHom) = 3 ^ 3 := by
     rw [Subgroup.card_map_of_injective e'.injective,
       Nat.card_congr (Subgroup.subgroupOfEquivOfLe hAI).toEquiv, hA]

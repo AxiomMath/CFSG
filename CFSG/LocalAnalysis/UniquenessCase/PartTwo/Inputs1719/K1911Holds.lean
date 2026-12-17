@@ -4,23 +4,13 @@ public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Inputs1719.KFactsNinetee
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Inputs1719.K1911Sp4
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Inputs1719.K1911L2U3
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Inputs1719.K1911SzSq
+import CFSG.Mathlib.Data.Int.ModEq
 
 public section
 
 namespace CFSG.LocalAnalysis.UniquenessCase.PartTwo.Inputs1719
 
 open Subgroup CFSG.Open CFSG.LocalAnalysis.UniquenessCase.UC22
-
-theorem dvd_two_pow_add_one_of_int_modEq {n p : ℕ}
-    (h : (2 : ℤ) ^ n ≡ -1 [ZMOD (p : ℤ)]) : p ∣ 2 ^ n + 1 := by
-  have hdvd : (p : ℤ) ∣ (2 : ℤ) ^ n + 1 := by
-    have h1 : (p : ℤ) ∣ (-1 : ℤ) - (2 : ℤ) ^ n := h.dvd
-    have h2 : (-1 : ℤ) - (2 : ℤ) ^ n = -((2 : ℤ) ^ n + 1) := by ring
-    rw [h2] at h1
-    exact dvd_neg.mp h1
-  have hcast : ((2 ^ n + 1 : ℕ) : ℤ) = (2 : ℤ) ^ n + 1 := by norm_num
-  rw [← hcast] at hdvd
-  exact Int.natCast_dvd_natCast.mp hdvd
 
 theorem k_19_11_torusFixed_holds : K_19_11_torusFixed := by
   unfold K_19_11_torusFixed
@@ -30,7 +20,7 @@ theorem k_19_11_torusFixed_holds : K_19_11_torusFixed := by
     have hn : 3 ≤ n := by
       obtain ⟨k, rfl⟩ := hodd
       omega
-    have hpd : p ∣ 2 ^ n + 1 := dvd_two_pow_add_one_of_int_modEq hmod
+    have hpd : p ∣ 2 ^ n + 1 := dvd_of_cong hmod
     obtain ⟨K, _, _, hK, ⟨e⟩⟩ :=
       CFSG.LocalAnalysis.ComponentInitial.SymplecticCoverFour.exists_mulEquiv_statedSp_of_lieModel
         hX
@@ -41,7 +31,7 @@ theorem k_19_11_torusFixed_holds : K_19_11_torusFixed := by
       A t hA ht hinv Q hQ hQN
   · obtain ⟨hshape, h2n, hmod⟩ := hProd
     have hn : 3 ≤ n := by omega
-    have hpd : p ∣ 2 ^ n + 1 := dvd_two_pow_add_one_of_int_modEq hmod
+    have hpd : p ∣ 2 ^ n + 1 := dvd_of_cong hmod
     rcases hshape with hsq | hu3
     · obtain ⟨A', B', _, _, ⟨e⟩, hA', hB'⟩ := hsq
       have : Finite (A' × B') := Finite.of_injective (⇑e.symm) e.symm.injective
@@ -73,7 +63,7 @@ theorem k_19_11_torusFixed_holds : K_19_11_torusFixed := by
         (torusFixedConcl_l2_u3_prod hA' hB' hn heven hp hpd)
         A t hA ht hinv Q hQ hQN
   · obtain ⟨hsz, h2n, hmod⟩ := hSz
-    have hpd : p ∣ 2 ^ (2 * n) + 1 := dvd_two_pow_add_one_of_int_modEq hmod
+    have hpd : p ∣ 2 ^ (2 * n) + 1 := dvd_of_cong hmod
     obtain ⟨A', B', _, _, ⟨e⟩, hA', hB'⟩ := hsz
     have : Finite (A' × B') := Finite.of_injective (⇑e.symm) e.symm.injective
     have : Finite A' := Finite.of_injective (fun a : A' => (a, (1 : B'))) (by

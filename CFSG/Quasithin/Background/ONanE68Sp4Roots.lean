@@ -3,6 +3,7 @@ module
 public import CFSG.Quasithin.Background.ONanE68Sp4Torus
 public import CFSG.Quasithin.Background.ONanE68LieFacts
 public import CFSG.RankThree.PartOne.KC.EvenSymplecticFourRootAxisStructure
+import CFSG.Shared.Mathlib.FieldTheory.Finite.Basic_2
 
 public section
 
@@ -30,7 +31,7 @@ theorem omegaCenter_eq : omegaCenter (antiUnipotent K) = antiUnipotentCenter K :
     obtain ⟨b, c, rfl⟩ := hz
     rw [uElt_mul_self]
     simp only [mul_zero, ne_eq, OfNat.ofNat_ne_zero, not_false_eq_true, zero_pow]
-    exact uElt_zero_eq_one
+    exact LocalAnalysis.EvenBN.UnitaryFiveTwo.Gomi1P.uElt_zero_eq_one
 
 theorem card_omegaCenter [Finite K] :
     Nat.card (omegaCenter (antiUnipotent K)) = Nat.card K * Nat.card K := by
@@ -63,8 +64,8 @@ theorem exists_singer_short :
     rw [← mul_inv_eq_iff_eq_mul, tElt_conj_uElt]
     simp
   · rintro _ ⟨t, rfl⟩ hz _ ⟨t', rfl⟩ hw
-    have ht : t ≠ 0 := fun h => hz (by rw [h]; exact uElt_zero_eq_one)
-    have ht' : t' ≠ 0 := fun h => hw (by rw [h]; exact uElt_zero_eq_one)
+    have ht : t ≠ 0 := fun h => hz (by rw [h]; exact LocalAnalysis.EvenBN.UnitaryFiveTwo.Gomi1P.uElt_zero_eq_one)
+    have ht' : t' ≠ 0 := fun h => hw (by rw [h]; exact LocalAnalysis.EvenBN.UnitaryFiveTwo.Gomi1P.uElt_zero_eq_one)
     obtain ⟨j, hj⟩ := exists_pow_mul_eq hγ ht ht'
     refine ⟨j, ?_⟩
     rw [tElt_pow, tElt_conj_uElt]
@@ -76,7 +77,7 @@ theorem exists_singer_long :
       ∀ z ∈ rootLong K, z ≠ 1 → ∀ w ∈ rootLong K, w ≠ 1 →
         ∃ j : ℕ, x ^ j * z * (x ^ j)⁻¹ = w := by
   obtain ⟨γ, hγ⟩ := IsCyclic.exists_generator (α := Kˣ)
-  obtain ⟨ρ, hρ⟩ := CFSG.RankThree.PartOne.KCRootAxis.exists_sq_eq (γ : K)
+  obtain ⟨ρ, hρ⟩ := exists_sq_K (γ : K)
   have hρ0 : ρ ≠ 0 := fun h => γ.ne_zero (by rw [← hρ, h]; ring)
   refine ⟨tElt (Units.mk0 ρ hρ0) (Units.mk0 ρ hρ0)⁻¹,
     mem_normalizer_iff_upper.2 (upper_tElt _ _), ?_, ?_⟩
@@ -84,8 +85,8 @@ theorem exists_singer_long :
     rw [← mul_inv_eq_iff_eq_mul, tElt_conj_uElt]
     simp [hρ0]
   · rintro _ ⟨t, rfl⟩ hz _ ⟨t', rfl⟩ hw
-    have ht : t ≠ 0 := fun h => hz (by rw [h]; exact uElt_zero_eq_one)
-    have ht' : t' ≠ 0 := fun h => hw (by rw [h]; exact uElt_zero_eq_one)
+    have ht : t ≠ 0 := fun h => hz (by rw [h]; exact LocalAnalysis.EvenBN.UnitaryFiveTwo.Gomi1P.uElt_zero_eq_one)
+    have ht' : t' ≠ 0 := fun h => hw (by rw [h]; exact LocalAnalysis.EvenBN.UnitaryFiveTwo.Gomi1P.uElt_zero_eq_one)
     obtain ⟨j, hj⟩ := exists_pow_mul_eq hγ ht ht'
     refine ⟨j, ?_⟩
     rw [tElt_pow, tElt_conj_uElt]
@@ -144,11 +145,11 @@ theorem exists_conj_scalar {N : Matrix (Fin 4) (Fin 4) K} {f : K → antiSp K}
   group
 
 theorem uElt_short_ne_one : uElt (0 : K) 1 0 0 ≠ 1 := fun h => by
-  rw [← uElt_zero_eq_one] at h
+  rw [← LocalAnalysis.EvenBN.UnitaryFiveTwo.Gomi1P.uElt_zero_eq_one] at h
   exact one_ne_zero (uElt_inj h).2.1
 
 theorem uElt_long_ne_one : uElt (0 : K) 0 1 0 ≠ 1 := fun h => by
-  rw [← uElt_zero_eq_one] at h
+  rw [← LocalAnalysis.EvenBN.UnitaryFiveTwo.Gomi1P.uElt_zero_eq_one] at h
   exact one_ne_zero (uElt_inj h).2.2.1
 
 theorem exists_torus_conj_short {y : antiSp K}
@@ -157,7 +158,7 @@ theorem exists_torus_conj_short {y : antiSp K}
       ∀ z ∈ rootShort K, y * z * y⁻¹ = b * z * b⁻¹ := by
   obtain ⟨κ, hκ0, hκ⟩ := exists_conj_scalar (S := rootShort K) (f := fun t => uElt (0 : K) t 0 0)
     (N := nShort) (fun x => ⟨fun ⟨t, h⟩ => ⟨t, h⟩, fun ⟨t, h⟩ => ⟨t, h⟩⟩) mat_uElt_short
-    uElt_zero_eq_one uElt_short_ne_one hy
+    LocalAnalysis.EvenBN.UnitaryFiveTwo.Gomi1P.uElt_zero_eq_one uElt_short_ne_one hy
   refine ⟨tElt (Units.mk0 κ hκ0) 1, mem_normalizer_iff_upper.2 (upper_tElt _ _), ?_⟩
   rintro _ ⟨t, rfl⟩
   rw [hκ t, tElt_conj_uElt]
@@ -169,8 +170,8 @@ theorem exists_torus_conj_long [Finite K] {y : antiSp K}
       ∀ z ∈ rootLong K, y * z * y⁻¹ = b * z * b⁻¹ := by
   obtain ⟨κ, hκ0, hκ⟩ := exists_conj_scalar (S := rootLong K) (f := fun t => uElt (0 : K) 0 t 0)
     (N := nLong) (fun x => ⟨fun ⟨t, h⟩ => ⟨t, h⟩, fun ⟨t, h⟩ => ⟨t, h⟩⟩) mat_uElt_long
-    uElt_zero_eq_one uElt_long_ne_one hy
-  obtain ⟨ρ, hρ⟩ := CFSG.RankThree.PartOne.KCRootAxis.exists_sq_eq κ
+    LocalAnalysis.EvenBN.UnitaryFiveTwo.Gomi1P.uElt_zero_eq_one uElt_long_ne_one hy
+  obtain ⟨ρ, hρ⟩ := exists_sq_K κ
   have hρ0 : ρ ≠ 0 := fun h => hκ0 (by rw [← hρ, h]; ring)
   refine ⟨tElt (Units.mk0 ρ hρ0) 1, mem_normalizer_iff_upper.2 (upper_tElt _ _), ?_⟩
   rintro _ ⟨t, rfl⟩

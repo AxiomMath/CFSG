@@ -14,14 +14,6 @@ section Burnside
 
 variable {G : Type} [Group G] [Finite G]
 
-omit [Finite G] in
-theorem exists_isSylowOf_of_le' {K Y : Subgroup G} (hY : IsPGroup 2 Y) (hYK : Y ≤ K) :
-    ∃ P : Subgroup G, IsSylowOf 2 P K ∧ Y ≤ P := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  obtain ⟨Q, hQ⟩ := (hY.comap_subtype (K := K)).exists_le_sylow
-  exact ⟨(Q : Subgroup K).map K.subtype, ⟨Q, rfl⟩,
-    fun y hy => ⟨⟨y, hYK hy⟩, hQ (mem_subgroupOf.mpr hy), rfl⟩⟩
-
 theorem fuseOfWeaklyClosed {P E : Subgroup G} (hP : IsSylowOf 2 P (⊤ : Subgroup G)) (hE : E ≤ P)
     (hwc : ∀ g : G, E.map (MulAut.conj g).toMonoidHom ≤ P →
       E.map (MulAut.conj g).toMonoidHom = E)
@@ -51,7 +43,7 @@ theorem fuseOfWeaklyClosed {P E : Subgroup G} (hP : IsSylowOf 2 P (⊤ : Subgrou
   have hk : ∀ z : G, z ∈ T₂ ↔ k⁻¹ * z * k ∈ T₁ := fun z => by
     rw [hk₀ z, hkdef, inv_inv]
   obtain ⟨T, hT₁T⟩ := hT₁.isPGroup.exists_le_sylow
-  obtain ⟨k₁, -, hk₁⟩ := exists_conj_eq_of_isSylowOf hP (isSylowOf_top T)
+  obtain ⟨k₁, -, hk₁⟩ := exists_conj_eq_of_isSylowOf hP (CGT.Higman76.isSylowOf_coe_sylow T)
   set k' := k₁⁻¹ with hk'def
   have hk'T : ∀ z : G, z ∈ (T : Subgroup G) ↔ k'⁻¹ * z * k' ∈ P := fun z => by
     rw [hk₁ z, hk'def, inv_inv]
@@ -106,7 +98,7 @@ include D
 
 theorem isSylowOf_P : IsSylowOf 2 (alpP v1 v2 v3 s t) (⊤ : Subgroup G) := by
   rw [← D.hP]
-  exact isSylowOf_top D.P
+  exact CGT.Higman76.isSylowOf_coe_sylow D.P
 
 theorem isPGroup_P : IsPGroup 2 (alpP v1 v2 v3 s t) := D.isSylowOf_P.isPGroup
 

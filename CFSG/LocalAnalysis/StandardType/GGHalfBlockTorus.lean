@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.StandardType.GGTypeAFarPerm
 public import CFSG.LocalAnalysis.StandardType.GGTypeAEndNodeBlock
+import CFSG.Mathlib.Data.Nat.Init
 
 public section
 
@@ -48,7 +49,7 @@ theorem gf2_two : (2 : F2) = 0 :=
 @[expose] noncomputable def supp {n : ℕ} (t : SpecialLinearGroup (Fin (n + 1)) F2) : ℕ :=
   Matrix.rank ((t : Matrix (Fin (n + 1)) (Fin (n + 1)) F2) - 1)
 
-private theorem one_add_one_f2 : (1 : F2) + 1 = 0 := by
+public theorem one_add_one_f2 : (1 : F2) + 1 = 0 := by
   linear_combination gf2_two
 
 private theorem transvection_congr {N : ℕ} {i j i' j' : Fin N} (hij : i ≠ j) (hij' : i' ≠ j')
@@ -57,7 +58,7 @@ private theorem transvection_congr {N : ℕ} {i j i' j' : Fin N} (hij : i ≠ j)
   cases hi; cases hj
   exact Subtype.ext rfl
 
-private theorem transvection_self_mul {N : ℕ} {i j : Fin N} (hij : i ≠ j) :
+public theorem transvection_self_mul {N : ℕ} {i j : Fin N} (hij : i ≠ j) :
     SpecialLinearGroup.transvection hij (1 : F2) * SpecialLinearGroup.transvection hij 1 = 1 := by
   rw [← SpecialLinearGroup.transvection_add, one_add_one_f2]
   exact SpecialLinearGroup.transvection_coeff_zero hij
@@ -89,7 +90,7 @@ private theorem mul_comm_mul {G : Type*} [Group G] {a b c d : G}
     _ = c * ((d * a) * b) := by rw [had]
     _ = (c * d) * (a * b) := by group
 
-private theorem weylRep_eq_xyx (n : ℕ) (k : Fin n) :
+public theorem weylRep_eq_xyx (n : ℕ) (k : Fin n) :
     weylRep n F2 k =
       SpecialLinearGroup.transvection (show k.castSucc < k.succ from Fin.castSucc_lt_succ).ne 1 *
       SpecialLinearGroup.transvection
@@ -99,7 +100,7 @@ private theorem weylRep_eq_xyx (n : ℕ) (k : Fin n) :
   exact slPerm_swap_eq_transvections gf2_two
     (show k.castSucc < k.succ from Fin.castSucc_lt_succ).ne
 
-private theorem omegaBlock_eq_xy (n : ℕ) (k : Fin n) :
+public theorem omegaBlock_eq_xy (n : ℕ) (k : Fin n) :
     omegaBlock n k =
       SpecialLinearGroup.transvection (show k.castSucc < k.succ from Fin.castSucc_lt_succ).ne 1 *
       SpecialLinearGroup.transvection
@@ -352,10 +353,8 @@ theorem halfTorusK_pow_three {n : ℕ} {a : SpecialLinearGroup (Fin (n + 1)) F2}
   · intro x hx ihx
     rw [inv_pow, ihx, inv_one]
 
-private theorem two_mul_lt_of_lt_div {n i : ℕ} (h : i < (n + 1) / 2) : 2 * i < n := by omega
-
 private noncomputable def cIdx (n : ℕ) (i : Fin ((n + 1) / 2)) : Fin n :=
-  ⟨2 * i.val, two_mul_lt_of_lt_div i.isLt⟩
+  ⟨2 * i.val, CFSG.two_mul_lt_of_lt_half i.isLt⟩
 
 private theorem cIdx_val (n : ℕ) (i : Fin ((n + 1) / 2)) : (cIdx n i).val = 2 * i.val := rfl
 
@@ -657,3 +656,260 @@ theorem card_halfTorus (n : ℕ) : Nat.card (halfTorus n) = 3 ^ ((n + 1) / 2) :=
 end CFSG.StandardType.GGHalf
 
 end
+
+namespace CFSG.StandardType.GGFF
+
+public theorem negOneF2 : (-1 : GGHalf.F2) = 1 := by
+  rw [neg_eq_iff_add_eq_zero, one_add_one_eq_two, GGHalf.gf2_two]
+
+end CFSG.StandardType.GGFF
+
+namespace CFSG.StandardType.GGHalf
+open Matrix
+
+public theorem coe_omegaBlock_sum (n : ℕ) (k : Fin n) :
+    ((omegaBlock n k : SpecialLinearGroup (Fin (n + 1)) F2) :
+        Matrix (Fin (n + 1)) (Fin (n + 1)) F2) =
+      1 + Matrix.single k.castSucc k.succ (1 : F2) +
+        Matrix.single k.succ k.castSucc 1 + Matrix.single k.castSucc k.castSucc 1 := by
+  rw [omegaBlock_eq_xy, Matrix.SpecialLinearGroup.coe_mul,
+    Matrix.SpecialLinearGroup.transvection_coe, Matrix.SpecialLinearGroup.transvection_coe]
+  rw [Matrix.mul_add, Matrix.mul_one, Matrix.add_mul, Matrix.one_mul]
+  rw [Matrix.single_mul_single_same, one_mul]
+  abel
+
+end CFSG.StandardType.GGHalf
+
+namespace CFSG.StandardType.FF81.CentE6
+open scoped MatrixGroups
+open CFSG
+open CFSG.StandardType.GGHalf
+
+public theorem card_F2 : Nat.card F2 = 2 := by
+  rw [show F2 = GaloisField 2 1 from rfl, GaloisField.card 2 1 (by norm_num), pow_one]
+
+end CFSG.StandardType.FF81.CentE6
+
+namespace CFSG.StandardType.GGHalf
+
+public theorem f2_eq_zero_or_one (x : F2) : x = 0 ∨ x = 1 := by
+  let φ : F2 ≃+* ZMod 2 := (GaloisField.equivZmodP 2).toRingEquiv
+  have h : ∀ y : ZMod 2, y = 0 ∨ y = 1 := by decide
+  rcases h (φ x) with h0 | h1
+  · left
+    calc x = φ.symm (φ x) := (φ.symm_apply_apply x).symm
+      _ = φ.symm 0 := by rw [h0]
+      _ = 0 := map_zero φ.symm
+  · right
+    calc x = φ.symm (φ x) := (φ.symm_apply_apply x).symm
+      _ = φ.symm 1 := by rw [h1]
+      _ = 1 := map_one φ.symm
+
+end CFSG.StandardType.GGHalf
+
+namespace CFSG.StandardType.GGHalf
+open Matrix
+open CFSG.ComponentClassification.CatalogueBGraphForm
+
+public theorem graphAut_transvection_coe {N : ℕ} {a b : Fin N} (hab : a ≠ b) :
+    (slGraphAut N F2 (SpecialLinearGroup.transvection hab (1 : F2)) :
+        Matrix (Fin N) (Fin N) F2) = 1 + Matrix.single b a 1 := by
+  have hneg : (-1 : F2) = 1 := by
+    rw [neg_eq_iff_add_eq_zero, one_add_one_eq_two, gf2_two]
+  rw [slGraphAut_matrix, Matrix.SpecialLinearGroup.transvection_inv,
+    SpecialLinearGroup.transvection_coe, Matrix.transpose_add, Matrix.transpose_one,
+    Matrix.transpose_single, hneg]
+
+end CFSG.StandardType.GGHalf
+
+namespace CFSG.StandardType
+open Matrix
+open GGHalf
+
+public lemma ggHalfGraphI1_graphAut_transvection {N : ℕ} {a b : Fin N} (hab : a ≠ b) :
+    CFSG.ComponentClassification.CatalogueBGraphForm.slGraphAut N F2
+      (SpecialLinearGroup.transvection hab 1) =
+      SpecialLinearGroup.transvection hab.symm 1 := by
+  have hneg : (-1 : F2) = 1 := by
+    rw [neg_eq_iff_add_eq_zero, one_add_one_eq_two, gf2_two]
+  apply Subtype.ext
+  rw [CFSG.ComponentClassification.CatalogueBGraphForm.slGraphAut_matrix,
+    Matrix.SpecialLinearGroup.transvection_inv,
+    SpecialLinearGroup.transvection_coe, SpecialLinearGroup.transvection_coe,
+    Matrix.transpose_add, Matrix.transpose_one, Matrix.transpose_single, hneg]
+
+end CFSG.StandardType
+
+namespace CFSG.StandardType.GGHalf
+
+public theorem sq_formula {N : ℕ} {i j : Fin N} (hij : i ≠ j) :
+    (1 + Matrix.single i j (1 : F2) + Matrix.single j i 1 + Matrix.single i i 1) *
+        (1 + Matrix.single i j 1 + Matrix.single j i 1 + Matrix.single i i 1) =
+      1 + Matrix.single i j 1 + Matrix.single j i 1 + Matrix.single j j 1 := by
+  have hAA : Matrix.single i j (1 : F2) * Matrix.single i j 1 = 0 := by
+    rw [Matrix.single_mul_single_of_ne]
+    exact hij.symm
+  have hAB : Matrix.single i j (1 : F2) * Matrix.single j i 1 = Matrix.single i i 1 := by
+    rw [Matrix.single_mul_single_same, mul_one]
+  have hAC : Matrix.single i j (1 : F2) * Matrix.single i i 1 = 0 := by
+    rw [Matrix.single_mul_single_of_ne]
+    exact hij.symm
+  have hBA : Matrix.single j i (1 : F2) * Matrix.single i j 1 = Matrix.single j j 1 := by
+    rw [Matrix.single_mul_single_same, mul_one]
+  have hBB : Matrix.single j i (1 : F2) * Matrix.single j i 1 = 0 := by
+    rw [Matrix.single_mul_single_of_ne]
+    exact hij
+  have hBC : Matrix.single j i (1 : F2) * Matrix.single i i 1 = Matrix.single j i 1 := by
+    rw [Matrix.single_mul_single_same, mul_one]
+  have hCA : Matrix.single i i (1 : F2) * Matrix.single i j 1 = Matrix.single i j 1 := by
+    rw [Matrix.single_mul_single_same, mul_one]
+  have hCB : Matrix.single i i (1 : F2) * Matrix.single j i 1 = 0 := by
+    rw [Matrix.single_mul_single_of_ne]
+    exact hij
+  have hCC : Matrix.single i i (1 : F2) * Matrix.single i i 1 = Matrix.single i i 1 := by
+    rw [Matrix.single_mul_single_same, mul_one]
+  simp only [Matrix.add_mul, Matrix.mul_add, Matrix.one_mul, Matrix.mul_one]
+  rw [hAA, hAB, hAC, hBA, hBB, hBC, hCA, hCB, hCC]
+  ext r c
+  simp only [Matrix.add_apply, Matrix.one_apply, Matrix.single_apply]
+  split_ifs <;> simp_all [gf2_two, one_add_one_eq_two]
+
+end CFSG.StandardType.GGHalf
+
+namespace CFSG.StandardType.GGHalf
+
+public theorem single_mul_apply' {N : ℕ} (M : Matrix (Fin N) (Fin N) F2) (i j : Fin N)
+    (c0 : F2) (r c : Fin N) :
+    (Matrix.single i j c0 * M) r c = if r = i then c0 * M j c else 0 := by
+  rw [Matrix.mul_apply, Finset.sum_eq_single j]
+  · by_cases hri : r = i
+    · rw [hri, Matrix.single_apply_same, ite_eq_left rfl]
+    · rw [ite_eq_right hri, Matrix.single_apply,
+        ite_eq_right (by rintro ⟨h, -⟩; exact hri h.symm), zero_mul]
+  · intro x _ hx
+    rw [Matrix.single_apply, ite_eq_right (by rintro ⟨-, h⟩; exact hx h.symm), zero_mul]
+  · intro h
+    exact absurd (Finset.mem_univ j) h
+
+end CFSG.StandardType.GGHalf
+
+namespace CFSG.StandardType.GGHalf
+
+public theorem mul_single_apply' {N : ℕ} (M : Matrix (Fin N) (Fin N) F2) (i j : Fin N)
+    (c0 : F2) (r c : Fin N) :
+    (M * Matrix.single i j c0) r c = if c = j then M r i * c0 else 0 := by
+  rw [Matrix.mul_apply, Finset.sum_eq_single i]
+  · by_cases hcj : c = j
+    · rw [hcj, Matrix.single_apply_same, ite_eq_left rfl]
+    · rw [ite_eq_right hcj, Matrix.single_apply,
+        ite_eq_right (by rintro ⟨-, h⟩; exact hcj h.symm), mul_zero]
+  · intro x _ hx
+    rw [Matrix.single_apply, ite_eq_right (by rintro ⟨h, -⟩; exact hx h.symm), mul_zero]
+  · intro h
+    exact absurd (Finset.mem_univ i) h
+
+end CFSG.StandardType.GGHalf
+
+namespace CFSG.StandardType.GGHalf
+open Matrix
+
+public theorem transvection_mem_slOn {N : ℕ} {S : Set (Fin N)} {a b : Fin N} (hab : a ≠ b) (c : F2)
+    (ha : a ∈ S) (hb : b ∈ S) : SpecialLinearGroup.transvection hab c ∈ slOn N S :=
+  Subgroup.subset_closure ⟨a, b, hab, c, ha, hb, rfl⟩
+
+end CFSG.StandardType.GGHalf
+
+namespace CFSG.StandardType.GGHalf
+open CFSG.LieType.Universal.SpecialLinear
+open Matrix
+
+public theorem _root_.CFSG.StandardType.ggHalfGraphAgree_slPerm_conj_transvection {n : ℕ} (π : Equiv.Perm (Fin (n + 1)))
+    {i j : Fin (n + 1)} (hij : i ≠ j) (c : F2) :
+    slPerm gf2_two π * SpecialLinearGroup.transvection hij c * (slPerm gf2_two π)⁻¹ =
+      SpecialLinearGroup.transvection (π.injective.ne hij) c := by
+  have h := conj_transvection_of_coe_eq_signedPerm (g := slPerm gf2_two π)
+    (coe_slPerm gf2_two π) (fun s => by simp) hij c
+  simpa using h
+
+end CFSG.StandardType.GGHalf
+
+namespace CFSG.StandardType.GGHalfCtx
+open Matrix
+open GGHalf
+
+public theorem ggHalfInnerCommA_transvection_irrel {N : ℕ} {i j : Fin N}
+    (h h' : i ≠ j) (c : F2) :
+    SpecialLinearGroup.transvection h c = SpecialLinearGroup.transvection h' c :=
+  Subtype.ext rfl
+
+end CFSG.StandardType.GGHalfCtx
+
+namespace CFSG.StandardType.GGHalf
+
+public theorem omega_comm_entries {N : ℕ} {X : Matrix (Fin N) (Fin N) F2} {i j : Fin N}
+    (hij : i ≠ j)
+    (h : X * (1 + Matrix.single i j 1 + Matrix.single j i 1 + Matrix.single i i 1) =
+         (1 + Matrix.single i j 1 + Matrix.single j i 1 + Matrix.single i i 1) * X) :
+    (∀ r, r ≠ i → r ≠ j → X r i = 0 ∧ X r j = 0) ∧
+    (∀ c, c ≠ i → c ≠ j → X i c = 0 ∧ X j c = 0) ∧
+    X j i = X i j ∧ X j j = X i i + X i j := by
+  have hrc : ∀ r c, (if c = j then X r i else 0) + (if c = i then X r j else 0) +
+        (if c = i then X r i else 0) =
+      (if r = i then X j c else 0) + (if r = j then X i c else 0) +
+        (if r = i then X i c else 0) := by
+    intro r c
+    have hX := h
+    simp only [Matrix.add_mul, Matrix.mul_add, Matrix.one_mul, Matrix.mul_one] at hX
+    have h' := congrFun (congrFun hX r) c
+    simp only [Matrix.add_apply, mul_single_apply', single_mul_apply', mul_one, one_mul] at h'
+    simpa only [add_assoc] using add_left_cancel (by simpa only [add_assoc] using h')
+  have hri : ∀ r, r ≠ i → r ≠ j → X r i = 0 := by
+    intro r hr_i hr_j
+    have h := hrc r j
+    simp only [ite_eq_right hij.symm, ite_eq_right hr_i, ite_eq_right hr_j, ite_true, add_zero] at h
+    exact h
+  have hrj : ∀ r, r ≠ i → r ≠ j → X r j = 0 := by
+    intro r hr_i hr_j
+    have h := hrc r i
+    simp only [ite_eq_right hij, ite_eq_right hr_i, ite_eq_right hr_j, ite_true, add_zero, zero_add] at h
+    rw [hri r hr_i hr_j, add_zero] at h
+    exact h
+  have hic : ∀ c, c ≠ i → c ≠ j → X i c = 0 := by
+    intro c hc_i hc_j
+    have h := hrc j c
+    simp only [ite_eq_right hc_j, ite_eq_right hc_i, ite_eq_right hij.symm, ite_true, add_zero, zero_add] at h
+    exact h.symm
+  have hjc : ∀ c, c ≠ i → c ≠ j → X j c = 0 := by
+    intro c hc_i hc_j
+    have h := hrc i c
+    simp only [ite_eq_right hc_j, ite_eq_right hc_i, ite_eq_right hij, ite_true, add_zero] at h
+    rw [hic c hc_i hc_j, add_zero] at h
+    exact h.symm
+  have hji : X j i = X i j := by
+    have h := hrc j j
+    simp only [ite_eq_right hij.symm, ite_true, add_zero, zero_add] at h
+    exact h
+  have hjj : X j j = X i i + X i j := by
+    have h := hrc i j
+    simp only [ite_eq_right hij.symm, ite_eq_right hij, ite_true, add_zero] at h
+    have h2 : X i j + X i j = (0 : F2) := by
+      linear_combination (X i j) * gf2_two
+    calc X j j = X j j + (X i j + X i j) := by rw [h2, add_zero]
+      _ = (X j j + X i j) + X i j := (add_assoc _ _ _).symm
+      _ = X i i + X i j := by rw [← h]
+  exact ⟨fun r hr_i hr_j => ⟨hri r hr_i hr_j, hrj r hr_i hr_j⟩,
+    fun c hc_i hc_j => ⟨hic c hc_i hc_j, hjc c hc_i hc_j⟩, hji, hjj⟩
+
+end CFSG.StandardType.GGHalf
+
+namespace CFSG.StandardType.GGHalf
+
+public theorem slOn_univ (N : ℕ) : slOn N Set.univ = ⊤ := by
+  rw [eq_top_iff, ← Matrix.SpecialLinearGroup.closure_range_toSpecialLinearGroup_eq_top_of_field
+    (ι := Fin N) (K := F2)]
+  rw [Subgroup.closure_le]
+  rintro _ ⟨t, rfl⟩
+  rw [Matrix.TransvectionStruct.toSpecialLinearGroup_def]
+  exact transvection_mem_slOn t.hij t.c (Set.mem_univ _) (Set.mem_univ _)
+
+end CFSG.StandardType.GGHalf

@@ -31,7 +31,7 @@ theorem exists_le_of_le_sSup {G : Type*} [Group G] [Finite G]
         (QuotientGroup.mk'_surjective _) hoddKernel component subgroup hcomponent
           (hsubnormal subgroup hmem) himages)
     have himageSubnormal : IsSubnormal (subgroup.map quotient) ⊤ := by
-      have hchain := Components.chain_map quotient (hsubnormal subgroup hmem)
+      have hchain := LocalAnalysis.GLTheoremA.I142N.isSubnormal_map quotient (hsubnormal subgroup hmem)
       rwa [Subgroup.map_top_of_surjective quotient (QuotientGroup.mk'_surjective _)] at hchain
     have hcommutes := (LocalComponents.subnormal_contains_or_commutes image (subgroup.map quotient)
       hcomponent.2.1 himageSubnormal).resolve_left hnotImageLe

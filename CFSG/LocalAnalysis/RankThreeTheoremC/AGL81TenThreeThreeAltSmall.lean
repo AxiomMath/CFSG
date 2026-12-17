@@ -5,6 +5,9 @@ public import CFSG.LocalAnalysis.RankThreeTheoremC.AGL81TenThreeThreeAltSmallPer
 public import CFSG.HardMathSupport.RichardWeiss.Coordinator.AltNormalizerSq.SmallDegreeSix
 public import CFSG.HardMathSupport.RichardWeiss.Coordinator.AltNormalizerSq.SmallDegreeDegrees
 import CFSG.Milestones.ASVolI.A3OddFacts
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Alternating_2
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Alternating_3
 
 public section
 
@@ -14,7 +17,7 @@ open CFSG.Open CFSG.AGLEmbedding Subgroup Equiv Equiv.Perm
 open CFSG.ComponentClassification.CatalogueSchreierAlternating
   (DegreeSix.inner_conjugation_injective)
 open CFSG.HardMathSupport.RichardWeiss.Coordinator (ConjSpec centerQuotientAut
-  mem_centralizer_of_centerQuotientAut_eq_one card_alternatingGroup_fin)
+  mem_centralizer_of_centerQuotientAut_eq_one)
 
 variable {Γ : Type} [Group Γ] [Finite Γ]
 
@@ -103,7 +106,7 @@ theorem centralizes_alt_eight {Lb P : Subgroup Γ} (hPL : P ≤ Lb)
     rw [hw, MulEquiv.apply_symm_apply]
   have h8f : 8 ∣ Nat.card f.range := by
     refine Dvd.dvd.trans ?_ (Subgroup.card_dvd_of_le hA6)
-    rw [card_alternatingGroup_fin (by omega)]
+    rw [card_altGroup (by omega)]
     obtain ⟨k, hk⟩ := Nat.factorial_dvd_factorial hs
     rw [hk, show Nat.factorial 6 = 2 * 360 by decide, mul_assoc,
       Nat.mul_div_cancel_left _ (by norm_num)]

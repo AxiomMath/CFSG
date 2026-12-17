@@ -1,6 +1,7 @@
 module
 
 public import CFSG.RankThree.PartTwo.KFacts.L34TwoElements
+import CFSG.Shared.Mathlib.Algebra.Group.Basic
 
 public section
 
@@ -61,7 +62,7 @@ private theorem exists_conj_eq_x_mul_y_pow_of_not_mem (hx : x ^ 3 = 1) (hy : y ^
       rw [show 2 * 2 = 3 + 1 by rfl, pow_add, hx, one_mul, pow_one]
     have hsq : (x ^ 2 * y ^ j * ⁅x, y⁆ ^ k)⁻¹ =
         x * y ^ (2 * j) * ⁅x, y⁆ ^ (2 * 2 * j + k * 2) := by
-      rw [← sq_eq_inv_of_pow_three hβ3, hc.symm.mul_pow,
+      rw [← pow_two_eq_inv hβ3, hc.symm.mul_pow,
         CFSG.RankThree.Asc83Table.sq_x_pow_mul_y_pow hx hzx hzy 2 j, hx4, ← pow_mul, pow_add]
       simp only [mul_assoc]
     refine ⟨y ^ (2 * 2 * j + k * 2), 2 * j, Or.inr (conj_eq_inv_of_conj_inv_eq ?_)⟩

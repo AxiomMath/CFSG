@@ -20,7 +20,7 @@ theorem monoStab {Ms : List Nat} {T NM : Nat} {C : List (List Nat)}
     (hn : netOK Ms T NM = true) (hv : netV Ms T = true) (hal : allAligned Ms = true)
     (hne : rowsNe C failRow 4371 = true) :
     ∀ i < 4371, RowStab CFSG.KC.BM.Dyadic.Bs (kNumMono T) (recOf C i) i :=
-  fun i hi => stMono_sound blocks rows Align.shifts hal hn hv hi (hst i hi)
+  fun i hi => stMono_sound blocks rows Ln.shifts_dyDs hal hn hv hi (hst i hi)
     (rowsNe_sound hne i hi).1
 
 theorem sparseStab {Cs SG C : List (List Nat)}
@@ -31,7 +31,7 @@ theorem sparseStab {Cs SG C : List (List Nat)}
       (takeN 16 (dropN (16 * (m % 4)) (CFSG.KC.YModel.lgetL SG (m / 4)))) = true)
     (hne : rowsNe C failRow 4371 = true) :
     ∀ i < 4371, RowStab CFSG.KC.BM.Dyadic.Bs (kNumSparse SG) (recOf C i) i :=
-  fun i hi => stSparse_sound blocks rows Align.shifts hal hd hcv hnc hSG hc hi (hst i hi)
+  fun i hi => stSparse_sound blocks rows Ln.shifts_dyDs hal hd hcv hnc hSG hc hi (hst i hi)
     (rowsNe_sound hne i hi).1 (rowsNe_sound hne i hi).2
 
 end CertificateChecks.KernelBM.Dy

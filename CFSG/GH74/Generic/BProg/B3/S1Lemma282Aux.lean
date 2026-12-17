@@ -49,7 +49,7 @@ theorem pumpUp_isPCompIn {x a : G} {K H : Subgroup G} (hx : orderOf x = 2)
   have hΛ2 := TwoThin.isTwoComponent_centralizer_mk hHU hxy
   obtain ⟨hΛE, hJsub, L, hL, hcases, hLJ, hLsJ, hK'⟩ := TwoThin.pumpupY_structure hs hΛC hΛ2
   have hJeq : pumpUp 2 H a = (TwoThin.pumpupY (H.subgroupOf Yc)).map Yc.subtype := by
-    rw [TwoThin.pumpUp_eq_map_pumpupY, inf_eq_left.2 hHy, Lemma212S45.pLayerOf_self hH]
+    rw [TwoThin.pumpUp_eq_map_pumpupY, inf_eq_left.2 hHy, C3.Layer1.PumpH1.pLayerOf_self hH]
   have hsE : (⟨x, hxy⟩ : ↥Yc) ∈ TwoLayer.subgroup ↥Yc := by
     have h1 := hxL
     rw [TwoThin.pLayerOf_two_eq_map] at h1

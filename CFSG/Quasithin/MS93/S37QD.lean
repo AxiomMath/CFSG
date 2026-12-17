@@ -4,6 +4,8 @@ public import CFSG.Fischer.Classification.Recognition.PSU6
 public import CFSG.LocalAnalysis.RankTwoShapes.UnitaryFour.Bridge
 public import CFSG.Quasithin.MS93.MSPBasic
 public import CFSG.Quasithin.MS93.SkHyp
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Shared.Mathlib.FieldTheory.Normal.Defs_7
 
 public section
 
@@ -19,7 +21,7 @@ variable {G : Type} [Group G] [Finite G] {M T L : Subgroup G} (h : PUHyp M T L)
 include h
 
 theorem Uq_le_centralizer_pCore : Uq M T L ≤ Subgroup.centralizer (pCoreOf 2 M : Set G) :=
-  h.Uq_le_Xq.trans ((PU.omegaOneCenterOf_le_centerOf _).trans inf_le_right)
+  h.Uq_le_Xq.trans ((RankThree.PartTwo.Sec15.SimsBaumann.sbred_omegaOneCenterOf_le _).trans inf_le_right)
 
 theorem comm_of_mem_Uq {u x : G} (hu : u ∈ Uq M T L) (hx : x ∈ pCoreOf 2 M) : x * u = u * x :=
   (Subgroup.mem_centralizer_iff.1 (Uq_le_centralizer_pCore h hu) x hx)
@@ -42,7 +44,7 @@ theorem commutator_Uq_pCore : ⁅Uq M T L, pCoreOf 2 M⁆ = ⊥ := by
   exact Uq_le_centralizer_pCore h
 
 theorem commutator_pCore_le_Dq : ⁅pCoreOf 2 M, pCoreOf 2 M⁆ ≤ Dq M L := by
-  refine le_inf (commutator_le_of_le le_rfl le_rfl) ?_
+  refine le_inf (commutator_le_M le_rfl le_rfl) ?_
   have h1 : ⁅⁅pCoreOf 2 M, L⁆, pCoreOf 2 M⁆ = ⊥ := by
     rw [show ⁅pCoreOf 2 M, L⁆ = Vq M L from rfl, hVU]
     exact commutator_Uq_pCore h
@@ -66,7 +68,7 @@ theorem mem_Dq_of_comm {x : G} (hx : x ∈ pCoreOf 2 M) (hxL : ∀ l ∈ L, ⁅x
           simp only [commutatorElement_def]
           group
         rw [e]
-        exact mul_mem ((Subgroup.mem_normalizer_iff.1 (hDn (pCoreOf_le' M hy)) _).1 (hz' l hl))
+        exact mul_mem ((Subgroup.mem_normalizer_iff.1 (hDn (LocalAnalysis.UniquenessCase.UC22.uc22p20b_pCoreOf_le M hy)) _).1 (hz' l hl))
           (hy' l hl)
       inv_mem' := by
         rintro y ⟨hy, hy'⟩
@@ -75,7 +77,7 @@ theorem mem_Dq_of_comm {x : G} (hx : x ∈ pCoreOf 2 M) (hxL : ∀ l ∈ L, ⁅x
           simp only [commutatorElement_def]
           group
         rw [e]
-        have := (Subgroup.mem_normalizer_iff.1 (hDn (pCoreOf_le' M (inv_mem hy))) _).1
+        have := (Subgroup.mem_normalizer_iff.1 (hDn (LocalAnalysis.UniquenessCase.UC22.uc22p20b_pCoreOf_le M (inv_mem hy))) _).1
           (inv_mem (hy' l hl))
         simpa using this }
   have hxK : Subgroup.zpowers x ≤ K := (Subgroup.zpowers_le).2 ⟨hx, hxL⟩

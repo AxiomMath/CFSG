@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.GH72.G3bTen
 public import CFSG.LocalAnalysis.GH72.InvolutionCentralizer
 public import CFSG.LocalAnalysis.GH72.DDLocal
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Cyclic.Subgroup
 
 public section
 
@@ -10,7 +12,6 @@ namespace CFSG.GH72
 
 open Subgroup
 open MulAction
-open CFSG.CGT.Foote81L6 (mem_sup_iff_of_le_normalizer le_normalizer_of_comm)
 open scoped Pointwise
 
 variable {G : Type*} [Group G] [Finite G]
@@ -171,7 +172,7 @@ theorem lemma_3_5 (𝔖 : Sec3Setting G) (h₁ : IsKleinFour 𝔖.S₁)
     let f : G →* G := (MulAut.conj u).toMonoidHom
     have hf : ∀ x : G, f x = u * x * u⁻¹ := fun x => MulAut.conj_apply u x
     have hSmap : S.map f = S := by
-      simpa [f] using CFSG.CGT.Foote81L6.TStruct.map_conj_eq_self_of_mem_normalizer huS
+      simpa [f] using LocalAnalysis.RankThreeTheoremC.TenThirteen.SolvNone.map_conj_eq_of_mem_normalizer_l28 huS
     have hmap : (⁅S, S⁆).map f = ⁅S, S⁆ := by
       rw [Subgroup.map_commutator, hSmap]
     have hmem : u * z₂ * u⁻¹ ∈ ⁅S, S⁆ := by
@@ -196,7 +197,7 @@ theorem lemma_3_5 (𝔖 : Sec3Setting G) (h₁ : IsKleinFour 𝔖.S₁)
       apply hz₂1
       have h2 := congrArg (fun t => u⁻¹ * t * u) h
       simpa [mul_assoc] using h2
-    rcases CFSG.CGT.Foote81L6.TStruct.eq_one_or_eq_of_mem_zpowers hz₂2 hmem2 with h | h
+    rcases mem_zpowers_involution hz₂2 hmem2 with h | h
     · exact absurd h hne
     · exact h
   have hZSA : S₁ ⊔ Subgroup.zpowers z₂ ≤ A :=
@@ -216,7 +217,7 @@ theorem lemma_3_5 (𝔖 : Sec3Setting G) (h₁ : IsKleinFour 𝔖.S₁)
       hd.comm hx (Subgroup.mem_inf.mp hy).2
     rw [hAsplit'] at ha
     obtain ⟨x, hx, y, hy, rfl⟩ :=
-      (mem_sup_iff_of_le_normalizer (le_normalizer_of_comm hcomm)).1 ha
+      (SignalizerFunctorTheorem.McBride.Near.mem_sup_iff_mul_of_le_normalizer' (le_normalizer_of_elementwise_commute hcomm)).1 ha
     have hxS₁ : u * x * u⁻¹ ∈ S₁ := (Subgroup.mem_normalizer_iff.mp huS₁ x).mp hx
     have hyA : u * y * u⁻¹ ∈ A := huA₂ y hy
     rw [show u * (x * y) * u⁻¹ = (u * x * u⁻¹) * (u * y * u⁻¹) by group]
@@ -269,7 +270,7 @@ theorem lemma_3_5 (𝔖 : Sec3Setting G) (h₁ : IsKleinFour 𝔖.S₁)
       fun u hu v hv => hd.comm hu (Subgroup.mem_inf.mp hv).2
     rw [hAsplit'] at hx
     obtain ⟨s, hs, w, hw, rfl⟩ :=
-      (mem_sup_iff_of_le_normalizer (le_normalizer_of_comm hcomm)).1 hx
+      (SignalizerFunctorTheorem.McBride.Near.mem_sup_iff_mul_of_le_normalizer' (le_normalizer_of_elementwise_commute hcomm)).1 hx
     have hw' : e * w * e⁻¹ ∈ A ⊓ S₂ := heN₂ w hw
     have hs' : e * s * e⁻¹ = s := by rw [hecent s hs]; group
     have hprod : e * (s * w) * e⁻¹ = (e * s * e⁻¹) * (e * w * e⁻¹) := by group
@@ -302,7 +303,7 @@ theorem lemma_3_5 (𝔖 : Sec3Setting G) (h₁ : IsKleinFour 𝔖.S₁)
     rw [← map_mul, hmul, map_one]
   have hτ1 : τ ≠ 1 := by
     intro h
-    have hd'C : d' ∈ Cc := (CFSG.GH72.normalizerMonoidHom_eq_one_iff hd'K).mp h
+    have hd'C : d' ∈ Cc := (StandardType.normalizerMonoidHom_eq_one_iff hd'K).mp h
     have hd'C₂ : d' ∈ Subgroup.centralizer ((A ⊓ S₂ : Subgroup G) : Set G) := by
       rw [Subgroup.mem_centralizer_iff]
       intro y hy
@@ -415,7 +416,7 @@ theorem lemma_3_5 (𝔖 : Sec3Setting G) (h₁ : IsKleinFour 𝔖.S₁)
       have h' := congrArg (fun z => x⁻¹ * z * x) h
       simpa [mul_assoc] using h'
     have hfix : x * (⟨τ, hτL⟩ : L) * x⁻¹ = (⟨τ, hτL⟩ : L) := by
-      rcases CFSG.CGT.Foote81L6.TStruct.eq_one_or_eq_of_mem_zpowers hτL2 hxτ with h | h
+      rcases mem_zpowers_involution hτL2 hxτ with h | h
       · exact absurd h hxτ1
       · exact h
     have hxτ : x * (⟨τ, hτL⟩ : L) = (⟨τ, hτL⟩ : L) * x := by
@@ -432,7 +433,7 @@ theorem lemma_3_5 (𝔖 : Sec3Setting G) (h₁ : IsKleinFour 𝔖.S₁)
     intro x hx
     have hxK : x ∈ K := hC_le_K hx
     have hxφ : φ ⟨x, hxK⟩ = 1 :=
-      (CFSG.GH72.normalizerMonoidHom_eq_one_iff hxK).mpr hx
+      (StandardType.normalizerMonoidHom_eq_one_iff hxK).mpr hx
     refine Subgroup.mem_map.mpr ⟨⟨x, hxK⟩, ?_, rfl⟩
     change φ ⟨x, hxK⟩ ∈ Qbar.map L.subtype
     rw [hxφ]
@@ -491,7 +492,7 @@ theorem lemma_3_5 (𝔖 : Sec3Setting G) (h₁ : IsKleinFour 𝔖.S₁)
     rwa [Subgroup.orderOf_mk u huK] at h
   have hτu_ne : τu ≠ 1 := by
     intro h
-    exact huCA ((CFSG.GH72.normalizerMonoidHom_eq_one_iff huK).mp h)
+    exact huCA ((StandardType.normalizerMonoidHom_eq_one_iff huK).mp h)
   have hτu_odd : Odd (orderOf τuL) := by
     rw [← Subgroup.orderOf_coe τuL]
     exact hodd_u.of_dvd_nat (huord ▸ hτu_dvd)
@@ -564,14 +565,14 @@ theorem lemma_3_5 (𝔖 : Sec3Setting G) (h₁ : IsKleinFour 𝔖.S₁)
         (u := ⟨x, hx⟩) (fun h => hx1 (congrArg Subtype.val h))
         (by apply Subtype.ext; simpa using hfix)
         ((Subgroup.orderOf_mk u huS₁ ▸ hodd_u).of_dvd_nat (orderOf_map_dvd _ _))
-    exact huC ((CFSG.GH72.normalizerMonoidHom_eq_one_iff huS₁).mp hα1)
+    exact huC ((StandardType.normalizerMonoidHom_eq_one_iff huS₁).mp hα1)
   have hK_decomp : ∀ k ∈ K, ∃ c₀ ∈ Cc, ∃ q ∈ Q, ∃ ε : ℤ, k = c₀ * (q * d' ^ ε) := by
     intro k hk
     have hφkL : φ ⟨k, hk⟩ ∈ L := MonoidHom.mem_range.mpr ⟨⟨k, hk⟩, rfl⟩
     have hPsub_norm : Psub ≤ Subgroup.normalizer (QbarAmb : Set (MulAut A)) :=
       hPsub_le_L.trans hQbarAmb_norm
     rw [hL_decomp] at hφkL
-    obtain ⟨p, hp, a, ha, hpa⟩ := (mem_sup_iff_of_le_normalizer hPsub_norm).1 hφkL
+    obtain ⟨p, hp, a, ha, hpa⟩ := (SignalizerFunctorTheorem.McBride.Near.mem_sup_iff_mul_of_le_normalizer' hPsub_norm).1 hφkL
     obtain ⟨ε, hε⟩ := Subgroup.mem_zpowers_iff.mp ha
     have hQmap : (Q.subgroupOf K).map φ = QbarAmb := by
       rw [hQsub_eq, Subgroup.map_comap_eq_self hQbarAmb_le_L]
@@ -592,7 +593,7 @@ theorem lemma_3_5 (𝔖 : Sec3Setting G) (h₁ : IsKleinFour 𝔖.S₁)
           φ (⟨k, hk⟩ * (q * (⟨d', hd'K⟩ : K) ^ ε)⁻¹) := rfl
       have h2 : φ (⟨k, hk⟩ * (q * (⟨d', hd'K⟩ : K) ^ ε)⁻¹) = 1 := by
         rw [map_mul, map_inv, hφk, mul_inv_cancel]
-      exact (CFSG.GH72.normalizerMonoidHom_eq_one_iff hk').mp (h1.trans h2)
+      exact (StandardType.normalizerMonoidHom_eq_one_iff hk').mp (h1.trans h2)
     refine ⟨k * ((q : G) * d' ^ ε)⁻¹, hc₀, (q : G), hqGQ, ε, ?_⟩
     group
   have hQbar_zp : Nat.card Qbar = 3 → QbarAmb = Subgroup.zpowers τu := by
@@ -687,7 +688,7 @@ theorem lemma_3_5 (𝔖 : Sec3Setting G) (h₁ : IsKleinFour 𝔖.S₁)
     have hmem' : x ∈ ⁅S, S⁆ := by
       rw [hx_eq]
       have hSmap : S.map (MulAut.conj n).toMonoidHom = S :=
-        CFSG.CGT.Foote81L6.TStruct.map_conj_eq_self_of_mem_normalizer hnN
+        LocalAnalysis.RankThreeTheoremC.TenThirteen.SolvNone.map_conj_eq_of_mem_normalizer_l28 hnN
       have hmap : (⁅S, S⁆).map (MulAut.conj n).toMonoidHom = ⁅S, S⁆ := by
         rw [Subgroup.map_commutator, hSmap]
       let f : G →* G := (MulAut.conj n).toMonoidHom
@@ -697,7 +698,7 @@ theorem lemma_3_5 (𝔖 : Sec3Setting G) (h₁ : IsKleinFour 𝔖.S₁)
       have hmap' : (⁅S, S⁆).map f = ⁅S, S⁆ := by
         rw [Subgroup.map_commutator]
         have : S.map f = S := by
-          simpa [f] using CFSG.CGT.Foote81L6.TStruct.map_conj_eq_self_of_mem_normalizer hnN
+          simpa [f] using LocalAnalysis.RankThreeTheoremC.TenThirteen.SolvNone.map_conj_eq_of_mem_normalizer_l28 hnN
         rw [this]
       rwa [hmap'] at h'
     have hxS₂ : x ∈ S₂ := by
@@ -838,7 +839,7 @@ theorem lemma_3_5 (𝔖 : Sec3Setting G) (h₁ : IsKleinFour 𝔖.S₁)
         fun u hu v hv => hd.comm hu (Subgroup.mem_inf.mp hv).2
       rw [hAsplit'] at hxA
       obtain ⟨s, hs, w, hw, rfl⟩ :=
-        (mem_sup_iff_of_le_normalizer (le_normalizer_of_comm hcomm)).1 hxA
+        (SignalizerFunctorTheorem.McBride.Near.mem_sup_iff_mul_of_le_normalizer' (le_normalizer_of_elementwise_commute hcomm)).1 hxA
       have hxd' : d' * (s * w) * d'⁻¹ = s * w := by
         have h := Subgroup.mem_centralizer_singleton_iff.mp hxd
         rw [← h, mul_assoc, mul_inv_cancel, mul_one]
@@ -868,7 +869,7 @@ theorem lemma_3_5 (𝔖 : Sec3Setting G) (h₁ : IsKleinFour 𝔖.S₁)
       have hc : Commute s z₂ := hd.comm hs hz₂S₂
       exact (hc.zpow_right m).eq
     obtain ⟨s, hs, w, hw, rfl⟩ :=
-      (mem_sup_iff_of_le_normalizer (le_normalizer_of_comm hcomm)).1 hx
+      (SignalizerFunctorTheorem.McBride.Near.mem_sup_iff_mul_of_le_normalizer' (le_normalizer_of_elementwise_commute hcomm)).1 hx
     have hcu : Commute u z₂ := by
       show u * z₂ = z₂ * u
       calc u * z₂ = u * z₂ * u⁻¹ * u := by group
@@ -944,7 +945,7 @@ theorem lemma_3_5 (𝔖 : Sec3Setting G) (h₁ : IsKleinFour 𝔖.S₁)
         apply ht1
         have h' := congrArg (fun s => d'⁻¹ * s * d') h
         simpa [mul_assoc] using h'
-      rcases CFSG.CGT.Foote81L6.TStruct.eq_one_or_eq_of_mem_zpowers ht2 hmem with h | h
+      rcases mem_zpowers_involution ht2 hmem with h | h
       · exact absurd h hne
       · exact h
     have ht_Cd' : t ∈ A ⊓ Subgroup.centralizer ({d'} : Set G) := by
@@ -963,7 +964,7 @@ theorem lemma_3_5 (𝔖 : Sec3Setting G) (h₁ : IsKleinFour 𝔖.S₁)
         _ = t := by group
     have ht_z₂ : t = z₂ := by
       have hz := hfix_u_S₁z₂ t ht_sup ht_u
-      rcases CFSG.CGT.Foote81L6.TStruct.eq_one_or_eq_of_mem_zpowers hz₂2 hz with h | h
+      rcases mem_zpowers_involution hz₂2 hz with h | h
       · exact absurd h ht1
       · exact h
     have hA₀z₂ : A ⊓ centralizer (Q : Set G) = Subgroup.zpowers z₂ := by
@@ -979,7 +980,7 @@ theorem lemma_3_5 (𝔖 : Sec3Setting G) (h₁ : IsKleinFour 𝔖.S₁)
       apply hz₂1
       have h' := congrArg (fun s => k⁻¹ * s * k) h
       simpa [mul_assoc] using h'
-    rcases CFSG.CGT.Foote81L6.TStruct.eq_one_or_eq_of_mem_zpowers hz₂2 hk_mem with h | h
+    rcases mem_zpowers_involution hz₂2 hk_mem with h | h
     · exact absurd h hk_ne1
     · rw [h] at hkc
       exact hcz₂ hkc.symm

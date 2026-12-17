@@ -3,6 +3,8 @@ module
 public import CFSG.GH74.GLS.Stage2.Signalizer.Ivk8P4S55BrLift
 public import CFSG.GH74.GLS.Stage2.Signalizer.Ivk8P4S55BrPerf
 public import CFSG.FeitThompson.OddOrderTheorem
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -235,11 +237,11 @@ theorem lift_setup [Finite Γ₀] (ν : A →* M) (π : A →* Γ₀) (hν : Fun
       simpa [mul_assoc] using L.mul_mem hl this
     have h1 := (hWiff _ hcl).mp (by simpa using hW')
     simpa [hlk] using h1
-  refine ⟨L.map ν, W, ?_, ?_, mem_normalizer_map_br ν haL, hWle, ?_, hn, hsimple, hnonab, hmove,
+  refine ⟨L.map ν, W, ?_, ?_, map_mem_normalizer ν haL, hWle, ?_, hn, hsimple, hnonab, hmove,
     fun J hJ hJL hJW => recover ν π hν hK.1 hDn hDs hKD hLK hLle Φ hΦs hΦ' hW hJ hJL hJW⟩
   · exact (perfCore_isSubnormal (hK.2.comap π)).map hν
   · exact Subgroup.isPerfect_iff.mpr (by rw [← Subgroup.map_commutator, hLperf])
-  · refine mem_normalizer_of_conj_mem (fun x hx => conjW a haL ha x hx) (fun x hx => ?_)
+  · refine mem_normalizer_of_both (fun x hx => conjW a haL ha x hx) (fun x hx => ?_)
     have h1 := conjW a⁻¹ ((normalizer (L : Set A)).inv_mem haL)
       (by simpa using (normalizer (K : Set Γ₀)).inv_mem ha) x hx
     simpa using h1

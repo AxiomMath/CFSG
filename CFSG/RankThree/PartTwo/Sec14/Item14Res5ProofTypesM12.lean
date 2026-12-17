@@ -9,6 +9,11 @@ import CFSG.RankThree.PartTwo.Sec13.Item136Pair
 import CFSG.RankThree.PartTwo.Sec13.Item13Sporadic
 import CFSG.RankThree.PartTwo.KFacts.KS14Orders
 import CFSG.RankThree.PartTwo.Sec5.Tools
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Certificates.Kernel.M12SigSound
+import CFSG.RankThree.PartTwo.Sec14.Item1413Res2ProofM12Q
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Shared.RankThree.PartTwo.Sec4.Sporadic.M12Sig
 
 public section
 
@@ -87,16 +92,8 @@ theorem W_eq_V (i : Fin 3) : W i = V i := by
   · exact h1
   · exact mul_mem h0 h1
 
-theorem ai_mem_A (i : Fin 3) : ai i ∈ basisA.sub :=
-  mul_mem (pow_mem z_mem_A _) a_mem_A
-
 theorem aiT_ne_tid : ∀ i : Fin 3, aiT i ≠ tid := by
   decide +kernel
-
-theorem ai_ne_one (i : Fin 3) : ai i ≠ 1 := fun h => by
-  have h1 : tbl (ai i).1 = tbl (1 : G12).1 := congrArg (fun g : G12 => tbl g.1) h
-  rw [tbl_ai, tblG_one] at h1
-  exact aiT_ne_tid i h1
 
 theorem z_val : ((⁅x, y⁆ : G12) : Equiv.Perm (Fin 12)) = zP := by
   change ⁅((x : G12) : Equiv.Perm (Fin 12)), ((y : G12) : Equiv.Perm (Fin 12))⁆ = zP
@@ -161,7 +158,7 @@ theorem aut_eq_one_M12
     (hτ : ∀ p ∈ basisA.sub, τ p = p) {n : ℕ} (hn : ¬ 3 ∣ n) (hτn : τ ^ n = 1) : τ = 1 := by
   have hW : ∀ i, ∀ v ∈ W i, τ v = v := by
     intro i
-    have hai : τ (ai i) = ai i := hτ _ (ai_mem_A i)
+    have hai : τ (ai i) = ai i := hτ _ (Proof1413Res2.ai_mem_A i)
     have hτV : ∀ v ∈ W i, τ v ∈ W i := fun v hv => by
       rw [W_eq_V, ← theta_ai, ← map_theta_centralizer_eq hai]
       exact ⟨v, (theta_ai i).symm ▸ (W_eq_V i) ▸ hv, rfl⟩
@@ -191,16 +188,16 @@ theorem centralizer_cases {e : G12} (he : e ∈ basisA.sub) (he1 : e ≠ 1) :
   · exact absurd (by simp) he1
   · exact Or.inr ⟨0, by rw [key (ai 0) (by rw [tbl_ai]; decide +kernel)]⟩
   · refine Or.inr ⟨0, ?_⟩
-    rw [key (ai 0)⁻¹ (by rw [tblG_inv, tbl_ai]; decide +kernel), centralizer_singleton_inv]
+    rw [key (ai 0)⁻¹ (by rw [tblG_inv, tbl_ai]; decide +kernel), KC.M12Sig.sig_centralizer_inv]
   · exact Or.inl (by rw [key ⁅x, y⁆ (by rw [tbl_z]; decide +kernel)])
   · exact Or.inr ⟨1, by rw [key (ai 1) (by rw [tbl_ai]; decide +kernel)]⟩
   · refine Or.inr ⟨2, ?_⟩
-    rw [key (ai 2)⁻¹ (by rw [tblG_inv, tbl_ai]; decide +kernel), centralizer_singleton_inv]
+    rw [key (ai 2)⁻¹ (by rw [tblG_inv, tbl_ai]; decide +kernel), KC.M12Sig.sig_centralizer_inv]
   · refine Or.inl ?_
-    rw [key ⁅x, y⁆⁻¹ (by rw [tblG_inv, tbl_z]; decide +kernel), centralizer_singleton_inv]
+    rw [key ⁅x, y⁆⁻¹ (by rw [tblG_inv, tbl_z]; decide +kernel), KC.M12Sig.sig_centralizer_inv]
   · exact Or.inr ⟨2, by rw [key (ai 2) (by rw [tbl_ai]; decide +kernel)]⟩
   · refine Or.inr ⟨1, ?_⟩
-    rw [key (ai 1)⁻¹ (by rw [tblG_inv, tbl_ai]; decide +kernel), centralizer_singleton_inv]
+    rw [key (ai 1)⁻¹ (by rw [tblG_inv, tbl_ai]; decide +kernel), KC.M12Sig.sig_centralizer_inv]
 
 theorem inf_centralizer_z_eq_bot
     {Y : Subgroup G12}
@@ -224,7 +221,7 @@ theorem inf_centralizer_z_eq_bot
     · exact absurd (h ▸ h4) hY3
   have hU2 : IsPGroup 2 U := fun u => ⟨1, Subtype.ext (by simpa using hsq u u.2)⟩
   have hUA : basisA.sub ≤ normalizer (U : Set G12) :=
-    Late.le_normalizer_inf hYA (A_le_normalizer_centralizer z_mem_A)
+    LocalAnalysis.SteinbergBV.ConstantRank.le_normalizer_inf hYA (A_le_normalizer_centralizer z_mem_A)
   by_contra hne
   obtain ⟨j, hj⟩ := le_V_of_mem_invariant
     ((mem_invariantPiSubgroups_piOf_iff Nat.prime_two).mpr ⟨le_top, hU2, hUA⟩) hne
@@ -253,7 +250,7 @@ theorem inf_centralizer_ai
     exact Subgroup.mem_subgroupOf.mp (h1 (Subgroup.mem_subgroupOf.mpr (show u ∈ U from hu) :
       (⟨u, hu.2⟩ : C) ∈ U.subgroupOf C))
   have hUA : basisA.sub ≤ normalizer (U : Set G12) :=
-    Late.le_normalizer_inf hYA (A_le_normalizer_centralizer (ai_mem_A i))
+    LocalAnalysis.SteinbergBV.ConstantRank.le_normalizer_inf hYA (A_le_normalizer_centralizer (Proof1413Res2.ai_mem_A i))
   by_cases hbot : U = ⊥
   · exact Or.inl hbot
   · right
@@ -318,10 +315,6 @@ theorem le_V_of_invariant
       exact bot_le
     · exact absurd (h ▸ inf_le_left) (hex k)
 
-theorem card_centralizer_A :
-    Nat.card (centralizer (basisA.sub : Set G12)) = 9 :=
-  CFSG.RankThree.PartTwo.Toolkit.M12.card_centralizer_basisA
-
 variable {G : Type} [Group G] [Finite G]
 
 theorem typesOne_M12
@@ -337,17 +330,17 @@ theorem typesOne_M12
         thetaC142 A (lB A) c (alpha142 A (lB A) c a ha) ⊔ thetaCA142 A (lB A) c := by
   have hspor := Sec13.sporadicModels131
   obtain ⟨-, h9, hAc⟩ := point_facts_of_inner h131 hspor h.toSec13Data
-    (center_eq_bot_of_mulEquiv φ hspor.2.1.2)
+    (GorensteinWalter.center_eq_bot_of_mulEquiv φ hspor.2.1.2)
     (not_isLThreePi_of_mulEquiv φ KFacts.KS14.not_isoLThreePi_M12)
   obtain ⟨g, hg⟩ := exists_conj_mem_A h hAc h9 (autIn_perm_three_of_M12 h131 h φ) φ
   obtain ⟨φ', hφ'E⟩ := exists_equiv_map_eq_of_conj φ hg
     (by rw [basisA.card, Res5Gen.card_image_inf h h9])
   have hcent := cent_of_rigid h φ' hφ'E fun τ hτ n hn hτn => aut_eq_one_M12 hτ hn hτn
   have d : Inner142 A c L := ⟨h, hAc, hK, hcent⟩
-  exact d.typesOne_of_model φ' hφ'E V ai ai_mem_A ai_ne_one theta_ai
+  exact d.typesOne_of_model φ' hφ'E V ai Proof1413Res2.ai_mem_A Proof1413Res3.ai_ne_one theta_ai
     (fun i => by rw [card_V]; norm_num) A_le_normalizer_V
     (fun Y hY3 hYP => le_V_of_invariant hY3 hYP)
-    (IsPGroup.of_card (n := 2) (by rw [card_centralizer_A]; norm_num)) hQ
+    (IsPGroup.of_card (n := 2) (by rw [CFSG.RankThree.PartTwo.Toolkit.M12.card_centralizer_basisA]; norm_num)) hQ
 
 end Res5TypesM12
 

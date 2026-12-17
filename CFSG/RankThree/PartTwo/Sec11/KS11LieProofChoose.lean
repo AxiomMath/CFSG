@@ -2,6 +2,9 @@ module
 
 public import CFSG.RankThree.PartTwo.Sec11.KS11LieProofSL2
 public import CFSG.RankThree.PartTwo.Sec11.KS11LieProofND
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
 
 public section
 
@@ -89,13 +92,13 @@ theorem eq_one_of_mem_closure_of_mem_centralizer {Y : Subgroup G} {c d z : G}
       ProjGenLinGroup (Fin 3) Kf) = ProjGenLinGroup.mk (h₀ * blockHom B * h₀⁻¹) * m *
         (ProjGenLinGroup.mk (h₀ * blockHom B * h₀⁻¹))⁻¹ := by
     intro m
-    rw [thetaQuotMulAut_of_mem hdY hdN, mulAut_congr_conj, MulAut.conj_apply, Subgroup.coe_mul,
+    rw [KFacts.thetaQuotMulAut_compAction_eq_conj hdY hdN, congr_conj_eq, MulAut.conj_apply, Subgroup.coe_mul,
       Subgroup.coe_mul, Subgroup.coe_inv, hBe]
   set W := (h₀ * diagE e * h₀⁻¹) ^ i * (h₀ * blockHom B * h₀⁻¹) ^ k with hW
   have hU : ∀ m : projImage (slPi π 3 (p ^ f) Kf), (m : ProjGenLinGroup (Fin 3) Kf) =
       ProjGenLinGroup.mk W * m * (ProjGenLinGroup.mk W)⁻¹ := by
     intro m
-    have h1 := mulAut_mul_coe (mulAut_pow_coe hαc i) (mulAut_pow_coe hαd k) m
+    have h1 := conjAct_mul (conjAct_pow hαc i) (conjAct_pow hαd k) m
     rw [hα, MulAut.one_apply] at h1
     rw [hW, map_mul, map_pow, map_pow]
     exact h1

@@ -2,6 +2,8 @@ module
 
 public import CFSG.RankThree.OddKernel.SimpleQuotient
 public import CFSG.LocalAnalysis.ComponentClassification.BurgoynePSLSlice
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.LocalAnalysis.ComponentClassification.SimpleEvenOrder
 
 public section
 
@@ -45,15 +47,6 @@ theorem commute_of_comm_mem_center {M : Subgroup S} (hM : Group.IsPerfect M) {g 
   calc g * m = (m * g * m⁻¹ * g⁻¹)⁻¹ * (m * g) := by group
     _ = m * g := by rw [h2, inv_one, one_mul]
 
-theorem conj_mem_centralizer_of_central {a h x : S} (hc : h * a * h⁻¹ * a⁻¹ ∈ center S)
-    (hx : x ∈ centralizer ({a} : Set S)) : h * x * h⁻¹ ∈ centralizer ({a} : Set S) := by
-  rw [mem_centralizer_singleton_iff] at hx ⊢
-  have h1 : Commute (h * x * h⁻¹) (h * a * h⁻¹) := Commute.conj hx h
-  have h2 : Commute (h * x * h⁻¹) (h * a * h⁻¹ * a⁻¹) := mem_center_iff.1 hc _
-  have h3 := h2.inv_right.mul_right h1
-  rw [show (h * a * h⁻¹ * a⁻¹)⁻¹ * (h * a * h⁻¹) = a by group] at h3
-  exact h3
-
 theorem lift_commute_of_subnormal [Finite X] (π : S →* X) (hπ : Function.Surjective π)
     (hker : ∀ s, π s = 1 → s ∈ center S) (a : S) {M N : Subgroup S} (hMq : IsQuasisimple M)
     (hMN : M ≤ N) (hMn : ∀ x ∈ N, ∀ m ∈ M, x * m * x⁻¹ ∈ M)
@@ -79,7 +72,7 @@ theorem lift_commute_of_subnormal [Finite X] (π : S →* X) (hπ : Function.Sur
     have hc : h' * a * h'⁻¹ * a⁻¹ ∈ center S := hker _ (by
       rw [map_mul, map_mul, map_mul, map_inv, map_inv, hh', hh]
       group)
-    refine ⟨h' * x * h'⁻¹, conj_mem_centralizer_of_central hc hx, ?_⟩
+    refine ⟨h' * x * h'⁻¹, conj_mem_centralizer_of_commutator_mem_center hc hx, ?_⟩
     rw [map_mul, map_mul, map_inv, hh', hxy]
     rfl
   have hN' : ((N.map π).subgroupOf (centralizer ({π a} : Set X))).IsSubnormal := by
@@ -105,7 +98,7 @@ theorem lift_commute_of_subnormal [Finite X] (π : S →* X) (hπ : Function.Sur
   have hq : IsQuasisimple ((M.map π).subgroupOf (centralizer ({π a} : Set X))) :=
     LocalCores.isQuasisimple_of_mulEquiv (subgroupOfEquivOfLe hMH).symm
       (LieType.CurtisTits.isQuasisimple_of_surjective hMq (π.subgroupMap_surjective M) hne)
-  have hev := RankThree.OddKernel.even_card_of_isQuasisimple hq
+  have hev := GH74.GLS.Prop27.even_card_of_quasisimple hq
   have hcomm : ∀ m ∈ M, m * g' * m⁻¹ * g'⁻¹ ∈ center S := by
     intro m hm
     refine hker _ ?_

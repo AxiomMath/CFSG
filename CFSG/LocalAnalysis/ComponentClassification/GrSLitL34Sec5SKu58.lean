@@ -1,11 +1,12 @@
 module
 
-public import CFSG.LocalAnalysis.ComponentClassification.GrSLitL34Sec5Lemma582
 public import CFSG.LocalAnalysis.ComponentClassification.GrSLitL34Sec5SKu55
 public import CFSG.LocalAnalysis.ComponentClassification.GrSLitL34FactsTransfer
 public import CFSG.LocalAnalysis.ComponentClassification.GrSLitL34Sec5Extremal582
 public import CFSG.LocalAnalysis.ComponentClassification.GrSLitL34Sec5Lemma58
 public import CFSG.LocalAnalysis.ComponentClassification.GrSLitL34Sec5Unitary582
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+public import CFSG.LocalAnalysis.ComponentClassification.SmallLocalTightEmbedding
 
 public section
 
@@ -41,7 +42,7 @@ theorem omegaOne_eq_of_inputs_ku
   obtain ⟨hbase, ⟨⟨-, -, -, -, -, hto, -, -⟩, -⟩, -, hSyl, htS, -, -⟩ := hset'
   have hS2 : IsPGroup 2 S := IsSylowTwoIn.isPGroup hSyl
   have hSQ : S ≤ normalizer ((S ⊓ coreActionKernel L : Subgroup G) : Set G) := fun s hs =>
-    mem_normalizer_inf (le_normalizer hs)
+    LocalAnalysis.WeakClosure81.seven_twelve_root_mem_normalizer_inf (le_normalizer hs)
       (normalizer_le_normalizer_coreActionKernel L (hSyl.1 hs))
   have hQΩ : S ⊓ coreActionKernel L = omegaOne (S ⊓ coreActionKernel L) := by
     by_contra hne

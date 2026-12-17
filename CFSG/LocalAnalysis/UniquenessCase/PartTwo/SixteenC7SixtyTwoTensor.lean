@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenC7SixtyTwoModel
 public import CFSG.GroupTheory.ABGLocalTools.CoreLemmas
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Shared.Mathlib.Algebra.Group.Basic
 
 public section
 
@@ -82,15 +84,6 @@ end Model
 
 section Abstract
 
-private theorem zpow_eq_one_or_eq_self {G : Type*} [Group G] {z : G} (hz : z ^ 2 = 1) (k : ℤ) :
-    z ^ k = 1 ∨ z ^ k = z := by
-  have h2 : z ^ (2 : ℤ) = 1 := by rw [zpow_two, ← pow_two, hz]
-  obtain ⟨m, rfl | rfl⟩ := Int.even_or_odd' k
-  · left
-    rw [zpow_mul, h2, one_zpow]
-  · right
-    rw [zpow_add, zpow_mul, h2, one_zpow, one_mul, zpow_one]
-
 theorem s16c7_tensor_data {W : Type*} [CommGroup W] {H Tb : Subgroup (MulAut W)}
     (hreal : (tensorPairModel SL32 SL32).RealizesMod H)
     (hT : Tb ≤ Subgroup.normalizer (H : Set (MulAut W)))
@@ -125,7 +118,7 @@ theorem s16c7_tensor_data {W : Type*} [CommGroup W] {H Tb : Subgroup (MulAut W)}
   have hzp : ∀ w : WMod, w ∈ Subgroup.zpowers z₀ → w = 1 ∨ w = z₀ := by
     intro w hw
     obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.1 hw
-    exact zpow_eq_one_or_eq_self hz2 k
+    exact zpow_sq_eq hz2 k
   have hfixTbH : ∀ v : W, v ∈ fixV (Tb ⊓ H) ↔ v = 1 ∨ v = e.symm z₀ := by
     intro v
     rw [hmem, hfixP]

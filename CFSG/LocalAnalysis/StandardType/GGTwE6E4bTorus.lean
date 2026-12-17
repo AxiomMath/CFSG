@@ -79,7 +79,7 @@ def fixedA2ActionVec : Fin Tag.E6.rank → Fin Tag.E6.rank → ℤ :=
 set_option maxRecDepth 1000000 in
 theorem fixedA2V_inv_smul_single (j : Fin Tag.E6.rank) :
     fixedA2V⁻¹ • (Pi.single j (1 : ℤ) : Fin Tag.E6.rank → ℤ) = fixedA2ActionVec j := by
-  rw [fixedA2V, ← CoxeterSystem.wordProd_reverse, CFSG.LieType.Chevalley.wordProd_smul]
+  rw [fixedA2V, ← CoxeterSystem.wordProd_reverse, HardMathSupport.Cooperstein.Coordinator.CurtisExc.wordProd_smul']
   revert j
   decide +kernel
 

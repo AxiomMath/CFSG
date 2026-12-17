@@ -27,8 +27,6 @@ theorem owL5_orthRefl_smul {K : Type*} [Field K] {U : Type} [AddCommGroup U] [Mo
     field_simp
   rw [hcoef]
 
-theorem owL5_zmod3_sq : ∀ x : ZMod 3, x ≠ 0 → x * x = 1 := by decide
-
 theorem owL5_exists_u {K : Type*} [Field K] [CharP K 3] {U : Type} [AddCommGroup U] [Module K U]
     (hsq : ∀ x : K, x ≠ 0 → x * x = 1)
     (Q : QuadraticForm K U) {a b : U} (ha : Q a ≠ 0) (hb : Q b ≠ 0)

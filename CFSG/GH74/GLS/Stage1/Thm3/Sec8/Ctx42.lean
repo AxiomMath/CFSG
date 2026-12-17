@@ -5,6 +5,7 @@ public import CFSG.GH74.GLS.Stage1.Thm3.Sec8.GrpBasic10
 public import CFSG.GH74.GLS.Stage1.Thm3.Sec8.GrpBasic11
 public import CFSG.GH74.GLS.Stage1.Thm3.Sec8.GrpBasic12
 public import CFSG.GH74.GLS.Stage1.Thm3.Sec8.Ctx40
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -130,7 +131,7 @@ theorem exists_YData (hII : II4_4_4_center) (hq : II4_4_quat) (hrec : Bg.B_recip
   have hSWD : ∀ s ∈ S, ∃ w ∈ Wsub S U, ∃ d ∈ Nh S h, s = w * d := by
     intro s hsS
     obtain ⟨m, hm, x, hx, hsx⟩ := hfr s (Subgroup.mem_sup_left hsS)
-    obtain ⟨b, hb, a, ha, hmba⟩ := Basic.mem_sup_of_le_normalizer' (A := zpowers h)
+    obtain ⟨b, hb, a, ha, hmba⟩ := mem_sup_of_normalizer (A := zpowers h)
       (B := Wsub S U) hs.h_le_normalizer_W (sup_comm (Wsub S U) (zpowers h) ▸ hm)
     have hbN : b ∈ normalizer (zpowers h : Set G) :=
       (Subgroup.zpowers_le.2 h_mem_normalizer_zpowers) hb

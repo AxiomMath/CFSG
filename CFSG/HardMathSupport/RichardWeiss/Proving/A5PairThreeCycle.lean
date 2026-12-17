@@ -12,14 +12,14 @@ open Equiv Equiv.Perm CFSG.LocalAnalysis.ComponentInitial CFSG.CGT.PushingUpLit.
 set_option maxRecDepth 100000 in
 set_option synthInstance.maxSize 100000 in
 set_option synthInstance.maxHeartbeats 0 in
-theorem altFive_conj_u : ∀ σ : Perm (Fin 5), σ.support.card = 3 →
+theorem altFive_conj_u : ∀ σ : Perm (Fin 5), σ.supportFinset.card = 3 →
     ∃ π : Perm (Fin 5), Perm.sign π = 1 ∧ π * σ * π⁻¹ = altFiveUPerm := by
   decide +kernel
 
 set_option maxRecDepth 100000 in
 set_option synthInstance.maxSize 100000 in
 set_option synthInstance.maxHeartbeats 0 in
-theorem altFive_conj_v : ∀ σ : Perm (Fin 5), σ.support.card = 3 →
+theorem altFive_conj_v : ∀ σ : Perm (Fin 5), σ.supportFinset.card = 3 →
     ∃ π : Perm (Fin 5), Perm.sign π = 1 ∧ π * σ * π⁻¹ = altFiveVPerm := by
   decide +kernel
 
@@ -45,8 +45,8 @@ theorem hasA5Pair_of_injective_hom_zpowers {S : Type} [Group S] {Y : Subgroup S}
     {c : alternatingGroup (Fin 5)} (hc : (c : Perm (Fin 5)).IsThreeCycle)
     (hY : Y = Subgroup.zpowers (φ c)) :
     ∃ g h : S, Nonempty (↥(pairGen Y g h) ≃* alternatingGroup (Fin 5)) := by
-  obtain ⟨π, hπ, hπu⟩ := altFive_conj_u (c : Perm (Fin 5)) (card_support_eq_three_iff.mpr hc)
-  obtain ⟨π', hπ', hπv⟩ := altFive_conj_v (c : Perm (Fin 5)) (card_support_eq_three_iff.mpr hc)
+  obtain ⟨π, hπ, hπu⟩ := altFive_conj_u (c : Perm (Fin 5)) (card_supportFinset_eq_three_iff.mpr hc)
+  obtain ⟨π', hπ', hπv⟩ := altFive_conj_v (c : Perm (Fin 5)) (card_supportFinset_eq_three_iff.mpr hc)
   have hpu : (⟨π, Perm.mem_alternatingGroup.mpr hπ⟩ : alternatingGroup (Fin 5)) * c *
       (⟨π, Perm.mem_alternatingGroup.mpr hπ⟩)⁻¹ = altFiveU :=
     Subtype.ext (by rw [altFiveU_val]; exact hπu)

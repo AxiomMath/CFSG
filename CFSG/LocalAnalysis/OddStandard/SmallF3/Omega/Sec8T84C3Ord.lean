@@ -12,26 +12,6 @@ namespace C10
 
 open Subgroup
 
-theorem card_sup_mul_card_inf_of_le_normalizer {Γ : Type} [Group Γ] [Finite Γ]
-    {A B : Subgroup Γ} (h : A ≤ normalizer (B : Set Γ)) :
-    Nat.card ↥(A ⊔ B) * Nat.card ↥(A ⊓ B) = Nat.card A * Nat.card B := by
-  have := Subgroup.normal_subgroupOf_of_le_normalizer h
-  have := Subgroup.normal_subgroupOf_sup_of_le_normalizer h
-  have e := QuotientGroup.quotientInfEquivProdNormalizerQuotient A B h
-  have hquot : Nat.card (↥(A ⊔ B) ⧸ B.subgroupOf (A ⊔ B))
-      = Nat.card (↥A ⧸ B.subgroupOf A) := Nat.card_congr e.symm.toEquiv
-  have hcardB : Nat.card ↥(B.subgroupOf (A ⊔ B)) = Nat.card ↥B :=
-    Nat.card_congr (Subgroup.subgroupOfEquivOfLe (le_sup_right : B ≤ A ⊔ B)).toEquiv
-  have hcardInf : Nat.card ↥(B.subgroupOf A) = Nat.card ↥(A ⊓ B) := by
-    rw [← Subgroup.inf_subgroupOf_left B A]
-    exact Nat.card_congr (Subgroup.subgroupOfEquivOfLe (inf_le_left : A ⊓ B ≤ A)).toEquiv
-  have hB : Nat.card ↥(A ⊔ B) = Nat.card (↥A ⧸ B.subgroupOf A) * Nat.card ↥B := by
-    rw [Subgroup.card_eq_card_quotient_mul_card_subgroup (B.subgroupOf (A ⊔ B)), hquot, hcardB]
-  have hA : Nat.card ↥A = Nat.card (↥A ⧸ B.subgroupOf A) * Nat.card ↥(A ⊓ B) := by
-    rw [Subgroup.card_eq_card_quotient_mul_card_subgroup (B.subgroupOf A), hcardInf]
-  rw [hB, hA]
-  ring
-
 theorem card_sup_wreath {Γ : Type} [Group Γ] [Finite Γ] {H P M1 M2 : Subgroup Γ} {u : Γ}
     (hW : WreathMod H P M1 M2 u) : Nat.card ↥(M1 ⊔ M2) = 360 ^ 2 * Nat.card P := by
   have hconj : ∀ a ∈ M1, ∀ b ∈ M2, a * b * a⁻¹ ∈ M2 := by
@@ -51,7 +31,7 @@ theorem card_sup_wreath {Γ : Type} [Group Γ] [Finite Γ] {H P M1 M2 : Subgroup
       have : a⁻¹ * (a * b * a⁻¹) * (a⁻¹)⁻¹ = b := by group
       rwa [this] at hb'
   have hinf : M1 ⊓ M2 = P := le_antisymm hW.inf (le_inf hW.p_le1 hW.p_le2)
-  have hmain := card_sup_mul_card_inf_of_le_normalizer (A := M1) (B := M2) hnorm
+  have hmain := ComponentClassification.GrSLit.GrS4.card_sup_mul_inf_eq_mul_of_normalizes (H := M1) (K := M2) hnorm
   rw [hinf] at hmain
   have h1 : Nat.card ↥M1 = 360 * Nat.card P :=
     card_eq_of_quotEquivTo hW.quot1 hW.p_le1

@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.StandardType.FS81.EvenN0Line
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -158,18 +159,6 @@ theorem rep_six (ε : ZMod 3) : evenN0Rep 7 false 6 ε = u6 := by
 theorem rep_seven (ε : ZMod 3) : evenN0Rep 7 false 7 ε = u7 ε := by
   funext i
   fin_cases i <;> simp [evenN0Rep, u7]
-
-theorem one_add_eq_one : ∀ d : ZMod 3, (1 : ZMod 3) + d = 1 → d = 0 := by decide
-
-theorem one_add_two_eq_one : ∀ d : ZMod 3, ((1 : ZMod 3) + d) + d = 1 → d = 0 := by
-  decide
-
-theorem three_sum_eq_one : ∀ c d : ZMod 3, ((c + d) + d) + d = 1 → c = 1 := by
-  decide
-
-theorem four_sum_eq_one :
-    ∀ d : ZMod 3, ((((1 : ZMod 3) + d) + d) + d) + d = 1 → d = 0 := by
-  decide
 
 theorem five_sum_eq_one :
     ∀ d : ZMod 3, (((((1 : ZMod 3) + d) + d) + d) + d) + d = 1 → d = 0 := by

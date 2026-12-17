@@ -18,10 +18,10 @@ theorem factorization_two_of_eq {a b c : ℕ} (h : a = b * (2 * c)) (hc : Odd c)
     a.factorization 2 = b.factorization 2 + 1 := by
   have hc0 : c ≠ 0 := hc.pos.ne'
   have h2c : (2 * c).factorization 2 = 1 := by
-    rw [Nat.factorization_mul (by norm_num) hc0, Finsupp.add_apply,
+    rw [Nat.factorization_mul (by norm_num) hc0, add_apply,
       Nat.Prime.factorization_self Nat.prime_two,
       Nat.factorization_eq_zero_of_not_dvd (by simpa [Nat.odd_iff, Nat.two_dvd_ne_zero] using hc)]
-  rw [h, Nat.factorization_mul hb (by omega), Finsupp.add_apply, h2c]
+  rw [h, Nat.factorization_mul hb (by omega), add_apply, h2c]
 
 theorem Env33.hPcard (E : Env33 x y K T V W f z) :
     Nat.card ↥(T ⊓ K) = 2 * Nat.card ↥((T ⊓ K) ⊓ layerI K f) := by
@@ -35,7 +35,7 @@ theorem Env33.hPcard (E : Env33 x y K T V W f z) :
     rcases hKshape with hK2 | ⟨hr5', hKA7⟩
     · rw [Thm1L34.card_kBar_of_hasL2Model hK2, hIcard, hk]
       have hr2 : (2 * k + 1) ^ 2 = 2 * (2 * (k * (k + 1))) + 1 := by ring
-      rw [hr2, PumpClass.ordA_one_odd, PumpClass.ordA_one_odd]
+      rw [hr2, ClassicalInvolution.Q3.PhilipHall.Thm3Step.S7G23.ordA_one_odd, ClassicalInvolution.Q3.PhilipHall.Thm3Step.S7G23.ordA_one_odd]
       refine factorization_two_of_eq (c := (2 * (k * (k + 1)) + 1) * (2 * k + 1)) ?_ ?_ ?_
       · ring
       · exact (odd_two_mul_add_one _).mul (odd_two_mul_add_one k)

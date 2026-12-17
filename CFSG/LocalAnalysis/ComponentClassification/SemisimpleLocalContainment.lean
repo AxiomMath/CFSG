@@ -25,7 +25,7 @@ theorem normalizes_components {G : Type*} [Group G] [Finite G]
   let : layer.Normal := Layer.normal G
   let localLayer := layer.subgroupOf centralizer
   have hsubnormal : IsSubnormal localLayer ⊤ :=
-    Components.chain_of_mathlib_subnormal (inferInstance : localLayer.Normal).isSubnormal
+    IsSubnormal.of_mathlib (inferInstance : localLayer.Normal).isSubnormal
   rcases TwoComponentSubnormal.contains_or_normalizes_core localComponent localLayer hlocal hsubnormal with
     hcontained | ⟨_, hcommutator⟩
   · have hlayerNormalizes : layer ≤ Subgroup.normalizer (component : Set G) := by

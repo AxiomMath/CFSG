@@ -5,6 +5,9 @@ public import CFSG.LocalAnalysis.ProperTwoGeneratedCore.ExceptionalEightCoordina
 public import CFSG.Quasithin.H13.L32NoIrrFourProof
 public import CFSG.Quasithin.Vol2.Ch3Sec2Lem328Iso
 public import CFSG.Quasithin.Vol2.Ch12Sec2Action
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
+import CFSG.Shared.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Card_2
+import CFSG.Shared.Mathlib.RingTheory.Flat.TorsionFree
 
 public section
 
@@ -169,7 +172,7 @@ theorem pCore_le_ker_kappa : CFSG.pCore 2 ↥K ≤ d.kappa.ker := by
   rw [MonoidHom.mem_ker, kappa_eq_one_iff]
   intro v
   have hkc : (k : G) ∈ Subgroup.centralizer (V : Set G) :=
-    d.o2 ((mem_pCore_iff_coe k).1 hk)
+    d.o2 ((szN4_mem_pCore_iff k).1 hk)
   have h1 := Subgroup.mem_centralizer_iff.1 hkc v v.2
   have h2 : (k : G) * v * (k : G)⁻¹ * (v : G)⁻¹ = 1 := by
     calc (k : G) * v * (k : G)⁻¹ * (v : G)⁻¹ = (v * k) * (k : G)⁻¹ * (v : G)⁻¹ := by rw [← h1]
@@ -230,7 +233,7 @@ theorem kappaBar_injective : Function.Injective d.kappaBar := by
 
 theorem card_K_bar : Nat.card (↥K ⧸ CFSG.pCore 2 ↥K) = 168 := by
   obtain ⟨e⟩ := d.iso
-  rw [Nat.card_congr e.toEquiv, card_sl_three_zmod_two]
+  rw [Nat.card_congr e.toEquiv, E9P2.FinL3.card_sl3]
 
 omit d in
 theorem card_Iq_dvd : Nat.card (Iq K V) ∣ Nat.card V := by
@@ -310,7 +313,7 @@ theorem card_Iq : Nat.card (Iq K V) = 8 := by
 
 theorem card_aut_Iq : Nat.card (MulAut (Iq K V)) = 168 := by
   have := isElementaryAbelian_quot d.sq' ((fixC K V).subgroupOf V)
-  exact CFSG.ProperTwoGeneratedCore.ExceptionalEight.card_mulAut_eq_168 d.card_Iq
+  exact BenderSuzuki.ii1Hering31_mulAut_card_eq_168 d.card_Iq
 
 theorem range_kappa_eq_top : d.kappa.range = ⊤ := by
   have h1 : d.kappa.range = d.kappaBar.range := by
@@ -365,7 +368,7 @@ theorem exists_mul_mem_pCoreOf {T : Subgroup G} (hTV : T ≤ Subgroup.normalizer
   set n : ↥K := ⟨_, hnK⟩ with hn
   have hbar : (QuotientGroup.mk n : ↥K ⧸ CFSG.pCore 2 ↥K) = 1 :=
     d.kappaBar_injective (by rw [kappaBar_mk, hkn, map_one])
-  exact (mem_pCore_iff_coe n).1 ((QuotientGroup.eq_one_iff n).1 hbar)
+  exact (szN4_mem_pCore_iff n).1 ((QuotientGroup.eq_one_iff n).1 hbar)
 
 end SL32Data
 

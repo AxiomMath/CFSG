@@ -10,15 +10,16 @@ import Mathlib.Tactic.NormNum
 import Mathlib.Tactic.Group
 public import Std.Tactic.BVDecide.Normalize.BitVec
 public import Std.Tactic.BVDecide.Normalize.Prop
+import CFSG.Init.Prelude
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.Mathlib.Data.Bool.Basic
+import CFSG.Shared.Init.Prelude
 
 public section
 
 namespace CFSG.Certificates.KB.Sound
 
 open CFSG.Certificates.KB
-
-theorem andB_eq (a b : Bool) : andB a b = (a && b) := by
-  cases a <;> rfl
 
 theorem orB_eq (a b : Bool) : orB a b = (a || b) := by
   cases a <;> rfl
@@ -28,16 +29,6 @@ theorem andB_true_iff {a b : Bool} : andB a b = true ↔ a = true ∧ b = true :
 
 theorem orB_true_iff {a b : Bool} : orB a b = true ↔ a = true ∨ b = true := by
   cases a <;> cases b <;> simp [orB]
-
-theorem ble_false {a b : ℕ} (h : Nat.ble a b = false) : b < a := by
-  by_contra h'
-  rw [Nat.ble_eq_true_of_le (by omega)] at h
-  exact Bool.noConfusion h
-
-theorem beq_false_of_ne {a b : ℕ} (h : a ≠ b) : Nat.beq a b = false := by
-  cases hb : Nat.beq a b
-  · rfl
-  · exact absurd (Nat.eq_of_beq_eq_true hb) h
 
 @[expose] def pkb (B : ℕ) : List ℕ → ℕ
   | [] => 0
@@ -109,10 +100,6 @@ theorem byte_eq' (w i : ℕ) : byte w i = w / 256 ^ i % 256 := by
 theorem byte_lt (w i : ℕ) : byte w i < 256 := by
   rw [byte_eq']
   exact Nat.mod_lt _ (by norm_num)
-
-theorem two_pow_eight_mul (m : ℕ) : 2 ^ (8 * m) = 256 ^ m := by
-  rw [pow_mul]
-  norm_num
 
 theorem lor_shift (v b m : ℕ) (hv : v < 256 ^ m) :
     Nat.lor v (Nat.shiftLeft b (Nat.shiftLeft m (nat_lit 3))) = v + 256 ^ m * b := by
@@ -313,24 +300,22 @@ theorem lv_rotate {G : Type*} [Group G] (val : ℕ → G) (l : List ℕ) (s : �
   rw [← List.take_append_drop s l, lv_append] at h
   rw [lv_append, eq_inv_of_mul_eq_one_right h, inv_mul_cancel]
 
-theorem land_mask (x k : ℕ) : x &&& (2 ^ k - 1) = x % 2 ^ k := Nat.and_two_pow_sub_one_eq_mod x k
-
 theorem wN_eq (w : ℕ) : wN w = w % 256 := by
   unfold wN
   change w &&& (2 ^ 8 - 1) = _
-  rw [land_mask]
+  rw [land_low]
   norm_num
 
 theorem wKind_eq (w : ℕ) : wKind w = w / 256 % 2 := by
   unfold wKind
   change (w >>> 8) &&& (2 ^ 1 - 1) = _
-  rw [land_mask, Nat.shiftRight_eq_div_pow]
+  rw [land_low, Nat.shiftRight_eq_div_pow]
   norm_num
 
 theorem wBase_eq (w : ℕ) : wBase w = w / 512 % 32768 := by
   unfold wBase
   change (w >>> 9) &&& (2 ^ 15 - 1) = _
-  rw [land_mask, Nat.shiftRight_eq_div_pow]
+  rw [land_low, Nat.shiftRight_eq_div_pow]
   norm_num
 
 theorem wLetters_eq (w : ℕ) : wLetters w = w / 2 ^ 24 := by
@@ -341,7 +326,7 @@ theorem wLetters_eq (w : ℕ) : wLetters w = w / 2 ^ 24 := by
 theorem letter_eq (w q : ℕ) : letter w q = byte (wLetters w) q := by
   unfold letter
   change (w >>> (24 + (q <<< 3))) &&& (2 ^ 8 - 1) = _
-  rw [land_mask, Nat.shiftRight_eq_div_pow, shiftLeft_three, byte_eq, wLetters_eq, pow_add,
+  rw [land_low, Nat.shiftRight_eq_div_pow, shiftLeft_three, byte_eq, wLetters_eq, pow_add,
     Nat.div_div_eq_div_mul]
   norm_num
 
@@ -365,7 +350,7 @@ theorem pairs_aux (inv w : ℕ) : ∀ k, Nat.rec (motive := fun _ => ℕ) (Nat.l
   induction k with
   | zero =>
     change w &&& (2 ^ 24 - 1) = _
-    rw [land_mask]
+    rw [land_low]
     simp [pkb]
   | succ k ih =>
     change (Nat.rec (motive := fun _ => ℕ) (Nat.land w (nat_lit 16777215))
@@ -485,7 +470,7 @@ theorem list_run {P : ℕ → Prop} (elem : ℕ → ℕ → ℕ) (helem : ∀ E 
 theorem rX_lt (e : ℕ) : rX e < 2 ^ 28 := by
   unfold rX
   change e &&& (2 ^ 28 - 1) < _
-  rw [land_mask]
+  rw [land_low]
   exact Nat.mod_lt _ (by positivity)
 
 theorem rX_ne_bad (e : ℕ) : rX e ≠ bad := by
@@ -576,7 +561,7 @@ theorem walk_sound {G : Type*} [Group G] (H : Subgroup G) (val rep : ℕ → G) 
       cases hg : Nat.ble f (Nat.shiftRight (Nat.land (Nat.shiftRight refs (Nat.mul RW q)) RM)
         (nat_lit 1))
       · have hlt : Nat.shiftRight (Nat.land (Nat.shiftRight refs (Nat.mul RW q)) RM)
-            (nat_lit 1) < f := ble_false hg
+            (nat_lit 1) < f := KC.J3Tk.nLEf hg
         cases Nat.beq (Nat.land (Nat.land (Nat.shiftRight refs (Nat.mul RW q)) RM) (nat_lit 1))
           (nat_lit 1)
         · exact fwd_bad _ _
@@ -598,14 +583,14 @@ theorem walk_sound {G : Type*} [Group G] (H : Subgroup G) (val rep : ℕ → G) 
     have hn := hne (q + 1) hq
     rw [hcurS] at hn ⊢
     unfold vStep at hn ⊢
-    have hbeq : Nat.beq q t = false := beq_false_of_ne hqt
+    have hbeq : Nat.beq q t = false := nbeqF hqt
     rw [hbeq] at hn ⊢
     dsimp only at hn ⊢
     unfold vRef at hn ⊢
     set r := Nat.land (Nat.shiftRight refs (Nat.mul RW q)) RM
     cases hg : Nat.ble f (Nat.shiftRight r (nat_lit 1))
     · simp only [hg] at hn ⊢
-      have hlt : Nat.shiftRight r (nat_lit 1) < f := ble_false hg
+      have hlt : Nat.shiftRight r (nat_lit 1) < f := KC.J3Tk.nLEf hg
       obtain ⟨hH, -⟩ := hfacts _ hlt
       cases hd : Nat.beq (Nat.land r (nat_lit 1)) (nat_lit 1)
       · simp only [hd] at hn ⊢
@@ -687,23 +672,6 @@ theorem walk_sound {G : Type*} [Group G] (H : Subgroup G) (val rep : ℕ → G) 
     exact hfact
   · rw [← h3]
     exact hne (t + 1) ht
-
-theorem natrec_all (P : ℕ → Bool) : ∀ n, Nat.rec (motive := fun _ => Bool) true
-    (fun c acc => Bool.rec false acc (P c)) n = true → ∀ c < n, P c = true := by
-  intro n
-  induction n with
-  | zero => exact fun _ c hc => absurd hc (Nat.not_lt_zero c)
-  | succ n ih =>
-    intro h c hc
-    change Bool.rec false (Nat.rec (motive := fun _ => Bool) true
-      (fun c acc => Bool.rec false acc (P c)) n) (P n) = true at h
-    cases hp : P n
-    · rw [hp] at h
-      exact absurd h Bool.false_ne_true
-    · rw [hp] at h
-      rcases Nat.lt_succ_iff_lt_or_eq.1 hc with hc | rfl
-      · exact ih h c hc
-      · exact hp
 
 theorem natrec_andB (P : ℕ → Bool) : ∀ n, Nat.rec (motive := fun _ => Bool) true
     (fun c acc => andB (P c) acc) n = true → ∀ c < n, P c = true := by
@@ -894,7 +862,7 @@ theorem facts_hold {G : Type*} [Group G] (H : Subgroup G) (val : ℕ → G)
     intro j hj
     unfold words2Ok at h2
     exact Nat.eq_of_beq_eq_true
-      (natrec_all (fun j => Nat.beq (Wd2 j) (pairs inv (Wd j))) nW h2 j hj)
+      (recAnd (fun j => Nat.beq (Wd2 j) (pairs inv (Wd j))) nW h2 j hj)
   have hfacts : ∀ f < nF, Holds H val (rep val F D nT) (F f) ∧ rY (F f) ≠ bad := by
     intro f
     induction f using Nat.strong_induction_on with
@@ -919,12 +887,12 @@ theorem facts_hold {G : Type*} [Group G] (H : Subgroup G) (val : ℕ → G)
       have hn : Nat.land (Wd2 j) (nat_lit 255) = wN (Wd j) := by
         rw [hwd, wN_eq]
         change pairs inv (Wd j) &&& (2 ^ 8 - 1) = _
-        rw [land_mask]
+        rw [land_low]
         exact pairs_low inv (Wd j)
       have hk : Nat.land (Nat.shiftRight (Wd2 j) (nat_lit 8)) (nat_lit 1) = wKind (Wd j) := by
         rw [hwd, wKind_eq]
         change (pairs inv (Wd j) >>> 8) &&& (2 ^ 1 - 1) = _
-        rw [land_mask, Nat.shiftRight_eq_div_pow]
+        rw [land_low, Nat.shiftRight_eq_div_pow]
         exact pairs_kind inv (Wd j)
       have hpr : ∀ q < Nat.land (Wd2 j) (nat_lit 255),
           pairs inv (Wd j) / 2 ^ (24 + 16 * q) % 65536 = pr inv (Wd j) q := by
@@ -939,7 +907,7 @@ theorem facts_hold {G : Type*} [Group G] (H : Subgroup G) (val : ℕ → G)
           (Nat.add (nat_lit 24) (Nat.shiftLeft q (nat_lit 4)))) (nat_lit 255) = letter (Wd j) q := by
         intro q hq
         change (Wd2 j >>> (24 + (q <<< 4))) &&& (2 ^ 8 - 1) = _
-        rw [land_mask, Nat.shiftRight_eq_div_pow, shiftLeft_four, hwd,
+        rw [land_low, Nat.shiftRight_eq_div_pow, shiftLeft_four, hwd,
           ← Nat.mod_mod_of_dvd _ (by norm_num : 2 ^ 8 ∣ 65536), hpr q hq, pr,
           (by norm_num : (2 : ℕ) ^ 8 = 256), Nat.add_mul_mod_self_left]
         exact Nat.mod_eq_of_lt (hlet q)
@@ -948,7 +916,7 @@ theorem facts_hold {G : Type*} [Group G] (H : Subgroup G) (val : ℕ → G)
           (nat_lit 8) = byte inv (letter (Wd j) q) := by
         intro q hq
         change ((Wd2 j >>> (24 + (q <<< 4))) &&& (2 ^ 16 - 1)) >>> 8 = _
-        rw [land_mask, Nat.shiftRight_eq_div_pow, Nat.shiftRight_eq_div_pow, shiftLeft_four, hwd]
+        rw [land_low, Nat.shiftRight_eq_div_pow, Nat.shiftRight_eq_div_pow, shiftLeft_four, hwd]
         norm_num only
         rw [hpr q hq, pr, Nat.add_mul_div_left _ _ (by norm_num), Nat.div_eq_of_lt (hlet q),
           zero_add]
@@ -1006,7 +974,7 @@ theorem cover_closed {G : Type*} [Group G] (H : Subgroup G) (val : ℕ → G)
   rw [hcov] at hgood
   intro x hx c hc
   obtain ⟨rest, hrest⟩ := hgood x (Nat.zero_le _) hx
-  have he := natrec_all _ L hrest c hc
+  have he := recAnd _ L hrest c hc
   obtain ⟨hg, hcases⟩ := wCovEntry_spec he
   obtain ⟨hH, -⟩ := hfacts _ hg
   unfold Holds at hH
@@ -1091,7 +1059,7 @@ theorem word_sem {G : Type*} [Group G] (H : Subgroup G) (val : ℕ → G) {R S :
   have hlet : ∀ q < wN wd, letter wd q ≤ eps := by
     intro q hq
     unfold lettersLe at hle
-    exact Nat.le_of_ble_eq_true (natrec_all (fun q => Nat.ble (letter wd q) eps) (wN wd) hle q hq)
+    exact Nat.le_of_ble_eq_true (recAnd (fun q => Nat.ble (letter wd q) eps) (wN wd) hle q hq)
   refine ⟨hlet, ?_⟩
   set l' := (wbytes wd).filter (· ≠ eps) with hl'
   have hval : lv val (wbytes wd) = lv val l' := (lv_filter val eps hv1 _).symm
@@ -1161,10 +1129,6 @@ theorem word_sem {G : Type*} [Group G] (H : Subgroup G) (val : ℕ → G) {R S :
     rw [wbytes, Nat.eq_of_beq_eq_true hn, Nat.eq_of_beq_eq_true hv, hbl] at hSb
     rw [hval]
     exact hSb
-
-theorem bool_rec_eq {α : Sort*} (x y : α) (b : Bool) :
-    Bool.rec (motive := fun _ => α) x y b = if b = true then y else x := by
-  cases b <;> rfl
 
 theorem sCode_eq (amap g : ℕ) (b : Bool) : sCode amap (g, b) =
     if g < 256 ∧ byte amap g ≠ 0 then 2 * (byte amap g - 1) + (if b = true then 0 else 1)
@@ -1488,7 +1452,7 @@ theorem invOk_spec {inv L : ℕ} (h : invOk inv L = true) :
       (fun c acc => Bool.rec false acc (Nat.beq (byte inv c) (Nat.xor c (nat_lit 1)))) L) := rfl
   rw [e, andB_true_iff] at h
   exact ⟨Nat.eq_of_beq_eq_true h.1, fun c hc =>
-    Nat.eq_of_beq_eq_true (natrec_all (fun c => Nat.beq (byte inv c) (Nat.xor c 1)) L h.2 c hc)⟩
+    Nat.eq_of_beq_eq_true (recAnd (fun c => Nat.beq (byte inv c) (Nat.xor c 1)) L h.2 c hc)⟩
 
 theorem hdrOk_spec {inv L eps amap : ℕ} (h : hdrOk inv L eps amap = true) :
     eps = L ∧ invOk inv L = true ∧ alphaOk amap L = true := by

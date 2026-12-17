@@ -2,6 +2,7 @@ module
 
 public import CFSG.GH74.GLS.C3.Layer1.Th2Sig6
 public import CFSG.GH74.GLS.C3.Layer1.Th2Sig8
+import CFSG.Shared.Foundations.HigherElementaryThompson
 
 public section
 
@@ -13,16 +14,16 @@ variable {G : Type} [Group G]
 
 theorem le_normalizer_AG {A D : Subgroup G} (hA : CFSG.IsElementaryAbelian 2 ↥A) (hDA : D ≤ A) :
     A ≤ normalizer (AG D : Set G) := fun _ hq =>
-  Th2Sig8.mem_normalizer_AG (fun _ ha _ hb => Th2Sig8.mul_comm_of_isElementaryAbelian hA ha hb) hDA hq
+  Th2Sig8.mem_normalizer_AG (fun _ ha _ hb => LocalAnalysis.RankThreeUC.S15.GN15.FFO.elem_mul_comm hA ha hb) hDA hq
 
 theorem coprime_card_AG_of_isE [Finite G] {j : ℕ} (hj : 1 ≤ j) {X D : Subgroup G} (hD : IsE j X D) :
     Nat.Coprime 2 (Nat.card ↥(AG D)) := by
   obtain ⟨d, hdD, hd1⟩ := Th2Sig8.exists_ne_one hD.2.1 (hj.trans hD.2.2)
-  exact Th2Sig8.coprime_card_AG hdD hd1
+  exact Th2Sig6.coprime_card_AG hdD hd1
 
 theorem commutator_inf_centralizer_le {k : ℕ} {A D X : Subgroup G} (hweak : IsWeakKBal k A)
     (hD : IsE k A D) (hXA : X ≤ A) : ⁅AG D ⊓ centralizer (X : Set G), A⁆ ≤ AG X := by
-  refine Th2Sig8.le_AG fun x hx hx1 => Subgroup.commutator_le.mpr fun c hc b hb => ?_
+  refine Th2Sig6.le_AG fun x hx hx1 => Subgroup.commutator_le.mpr fun c hc b hb => ?_
   exact hweak D hD x (hXA hx) hx1 c
     ⟨hc.1, Subgroup.centralizer_le (Set.singleton_subset_iff.mpr hx) hc.2⟩ b hb
 
@@ -59,7 +60,7 @@ theorem AG_le_thetaHalf_of_card [Finite G] {k : ℕ} {A B F : Subgroup G}
   have hnormY : B ≤ normalizer (AG F : Set G) := fun _ hq => le_normalizer_AG hAe hFA (hB.1 hq)
   have hBe' : CFSG.Open.IsElemAbelian 2 B :=
     (CFSG.SectionRank.isElementaryAbelian_iff_isElemAbelian 2 B).mp hB.2.1
-  have hlarge : 2 ^ (k + 1) ≤ Nat.card ↥B := Th2Sig8.two_pow_le_card hB.2.1 hB.2.2
+  have hlarge : 2 ^ (k + 1) ≤ Nat.card ↥B := Th2Sig6.two_pow_le_card hB.2.1 hB.2.2
   have hgen := CFSG.SignalizerFunctor.Helpers.elementary_abelian_centralizer_generation 2 k
     Nat.prime_two B (AG F) hBe' hlarge hnormY hcopY
   refine hgen.symm.le.trans (iSup₂_le fun S hS => ?_)
@@ -72,7 +73,7 @@ theorem AG_le_thetaHalf_of_card [Finite G] {k : ℕ} {A B F : Subgroup G}
   have hnormZ : B ≤ normalizer ((AG F ⊓ centralizer (S : Set G) : Subgroup G) : Set G) := by
     intro q hq
     have hqC : q ∈ centralizer (S : Set G) := mem_centralizer_iff.mpr fun s hs =>
-      Th2Sig8.mul_comm_of_isElementaryAbelian hB.2.1 (hSB hs) hq
+      LocalAnalysis.RankThreeUC.S15.GN15.FFO.elem_mul_comm hB.2.1 (hSB hs) hq
     have h1 := mem_normalizer_iff.mp (hnormY hq)
     have h2 := mem_normalizer_iff.mp (Subgroup.le_normalizer hqC)
     rw [mem_normalizer_iff]
@@ -98,9 +99,9 @@ theorem commutator_AG_le_thetaHalf [Finite G] {k : ℕ} (hk : 1 ≤ k) {A B D : 
   have hnorm := le_normalizer_AG hAe hD.1
   have hAe' : CFSG.Open.IsElemAbelian 2 A :=
     (CFSG.SectionRank.isElementaryAbelian_iff_isElemAbelian 2 A).mp hAe
-  have hlarge : 2 ^ (k + 1 + 1) ≤ Nat.card ↥A := Th2Sig8.two_pow_le_card hAe hAr
+  have hlarge : 2 ^ (k + 1 + 1) ≤ Nat.card ↥A := Th2Sig6.two_pow_le_card hAe hAr
   have hcentA : A ≤ centralizer (A : Set G) := fun a ha => mem_centralizer_iff.mpr fun h hh =>
-    Th2Sig8.mul_comm_of_isElementaryAbelian hAe hh ha
+    LocalAnalysis.RankThreeUC.S15.GN15.FFO.elem_mul_comm hAe hh ha
   have hgen := CFSG.SignalizerFunctor.Helpers.solvable_normalized_order_fixed_commutator_generation
     2 (k + 1) 2 Nat.prime_two Nat.prime_two A A (AG D) hAe' hlarge
     (CFSG.IsElementaryAbelian.isPGroup 2 ↥A) hsolv hnorm hnorm hcentA hcop hcop

@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec5BSwPocket
 public import CFSG.GroupTheory.QuasisimpleCommutingProductBound
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -28,11 +29,6 @@ private lemma commute_zpowers (S : SwSetup A₁ A₂ z) {a : Λ} (ha : a ∈ A�
   have hz : Commute a z := Subgroup.mem_centralizer_singleton_iff.mp (S.pocket₁.le_cent ha)
   exact (hz.zpow_right k).eq
 
-private lemma exists_orderOf_eq_two_pow {u : Λ} {n : ℕ} (hu : u ^ (2 ^ n) = 1) :
-    ∃ k : ℕ, orderOf u = 2 ^ k := by
-  obtain ⟨k, _, hk⟩ := (Nat.dvd_prime_pow Nat.prime_two).1 (orderOf_dvd_of_pow_eq_one hu)
-  exact ⟨k, hk⟩
-
 private lemma sq_eq_one_of_two_pow (S : SwSetup A₁ A₂ z) {w : Λ} (hw : w ∈ zpowers z) {n : ℕ}
     (hn : w ^ (2 ^ n) = 1) : w * w = 1 := by
   have hwA : w ∈ A₁ := (Subgroup.zpowers_le.mpr S.pocket₁.mem) hw
@@ -51,8 +47,8 @@ private lemma sq_eq_one_of_two_pow (S : SwSetup A₁ A₂ z) {w : Λ} (hw : w �
       _ = w ^ (2 ^ n * 2) := by rw [mul_comm]
       _ = (w ^ (2 ^ n)) ^ 2 := by rw [pow_mul]
       _ = 1 := by rw [hn, one_pow]
-  have horder_w : ∃ k : ℕ, orderOf w = 2 ^ k := exists_orderOf_eq_two_pow hn
-  have horder_ww : ∃ k : ℕ, orderOf (w * w) = 2 ^ k := exists_orderOf_eq_two_pow hww_pow
+  have horder_w : ∃ k : ℕ, orderOf w = 2 ^ k := exists_orderOf_pow_of_pow_eq_one hn
+  have horder_ww : ∃ k : ℕ, orderOf (w * w) = 2 ^ k := exists_orderOf_pow_of_pow_eq_one hww_pow
   rcases S.pocket₁.two_center w hwA hcent horder_w (w * w) hwwA hcentww horder_ww with
     h1 | h2 | h3
   · rw [h1, one_mul]

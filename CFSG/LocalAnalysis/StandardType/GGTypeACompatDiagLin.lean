@@ -3,18 +3,13 @@ module
 public import CFSG.LocalAnalysis.StandardType.GGTypeAFarActsVec
 public import CFSG.LocalAnalysis.StandardType.GGLinearFusionCyclic
 public import CFSG.LocalAnalysis.StandardType.GGTypeAEndNodeBlock
+import CFSG.Shared.LocalAnalysis.StandardType.GGTypeACompatFarCore
 
 public section
 
 namespace CFSG.StandardType
 
 open CFSG.Assembly CFSG.Assembly.LowTwoRank CFSG.LieType.Universal.SpecialLinear Matrix
-
-private theorem ggDiagConj_eq_conjSL_diagGL {F : Type} [Field F] {m : ℕ} (h : Fin (m + 1) → Fˣ)
-    (s : SpecialLinearGroup (Fin (m + 1)) F) :
-    ggDiagConj h s = InnerDiagA.conjSL (InnerDiagA.diagGL h) s := by
-  apply Subtype.ext
-  rw [coe_ggDiagConj, InnerDiagA.coe_conjSL, InnerDiagA.coe_diagGL, InnerDiagA.coe_diagGL_inv]
 
 theorem ggActsVec_iff_mem_ggInducedPairs {X : Type} [Group X] {F : Type} [Field F] {m : ℕ}
     {φ : SpecialLinearGroup (Fin (m + 1)) F →* X} {g : X} {h : Fin (m + 1) → Fˣ} :

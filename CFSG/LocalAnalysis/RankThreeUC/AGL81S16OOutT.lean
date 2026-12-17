@@ -160,7 +160,7 @@ theorem O6NatData.outer_rank (d : O6NatData G n L V) (hn : 1 ≤ n) (hLM : L ≤
     exact hh'
   have hEnot : ¬ E ≤ StatedOmega (StatedQuadMinus 3 d.F d.b d.c) := by
     intro hle
-    obtain ⟨a, haA, haLC⟩ := IsConcreteLE.not_le_iff_exists.mp hAL
+    obtain ⟨a, haA, haLC⟩ := not_le_iff_exists_mem_notMem.mp hAL
     have hgΩ : lin ⟨a, haA⟩ ∈ StatedOmega (StatedQuadMinus 3 d.F d.b d.c) :=
       hle ⟨⟨a, haA⟩, rfl⟩
     obtain ⟨l, hl⟩ := d.ε_surj ⟨_, hgΩ⟩

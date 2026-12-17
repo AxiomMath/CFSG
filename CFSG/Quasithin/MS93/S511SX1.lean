@@ -49,7 +49,7 @@ theorem lt_relIndex_centralizer_qv (h32 : S32) (h59 : S5B.S59) (h : PUHyp M T L)
     rintro u ⟨huC, huU⟩
     have huX : u ∈ XM _ μ :=
       mem_omegaOneCenterOf (hUQ huU) (fun y hy => Subgroup.mem_centralizer_iff.1 huC y hy)
-        (sq_eq_one_of_mem_omegaOneCenterOf (zm_le_xm _ hyp hb0 hρM (hUZ huU)))
+        (A4.sq_eq_one_of_mem_omegaOneCenterOf (zm_le_xm _ hyp hb0 hρM (hUZ huU)))
     refine ⟨Subgroup.subset_closure ⟨S38E.zm_le_vv _ hρM hdμρ.le (hUZ huU), fun y hy => ?_⟩,
       huU⟩
     exact hUμZ (hXL (Subgroup.commutator_mem_commutator huX hy))
@@ -78,7 +78,7 @@ theorem finrank_fixSp_vIm_le_two (h : PUHyp M T L) (hd : S5.IsSp4Data M T L k F 
   rw [puAmalgam.stab_baseA] at hE
   obtain ⟨E₀, -, hE₀M, rfl⟩ := S5.exists_eq_imM h.le hE
   have hUM : Uq M T L ≤ M := Uq_le h.L_le
-  rw [S5B.uSub_baseA h, S5B.relIndex_centralizer_imM h.le hUM hE₀M] at hrel
+  rw [S5B.uSub_baseA h, relIndex_centralizer_imM_eq h.le hUM hE₀M] at hrel
   have hmul := S5B.relIndex_centralizer_mul_card h hlift c hE₀M
   rw [MSP.card_V4, hFq, Module.natCard_eq_pow_finrank (K := F), hFq] at hmul
   rw [S5B.vIm_imM h.le]
@@ -103,7 +103,7 @@ theorem vIm_stab_baseA (h : PUHyp M T L) (ha : Function.Surjective a) :
 
 theorem vIm_qv_baseA (h : PUHyp M T L) (hd : S5.IsSp4Data M T L k F a) :
     S5.vIm h.le a (Qv _ (baseA (puAmalgam h.le))) = ⊥ := by
-  rw [S5B.qv_baseA_eq h, S5B.vIm_imM h.le, eq_bot_iff]
+  rw [S5.qv_baseA_eq h, S5B.vIm_imM h.le, eq_bot_iff]
   rintro _ ⟨m, hm, rfl⟩
   have hmQ : (m : G) ∈ pCoreOf 2 M := Subgroup.mem_subgroupOf.1 hm
   have h1 := ((S5.mem_kerG a).1 (hd.pCoreOf_le_kerG h hmQ)).2
@@ -268,7 +268,7 @@ theorem isPGroup_of_le_qv (h : PUHyp M T L) (hb : 2 < critDist (puAmalgam h.le))
     exact this.symm
   have hγM : IsMVtx _ (geo _ (baseA (puAmalgam h.le)) α' 2) := isMVtx_geo_two _ hyp hb0 hc
   have hQβ := qv_le_qv _ hyp hγM hβγ
-  exact ⟨(isPGroup_qv _ hyp (not_isMVtx_baseB _)).to_le (hE.trans hQβ),
+  exact ⟨(isPGroup_qv _ hyp (PU.not_isMVtx_baseB _)).to_le (hE.trans hQβ),
     (hE.trans hQβ).trans (qv_le_stab_of_adj _ (adj_baseA_baseB _).symm)⟩
 
 omit [Fintype F] in

@@ -3,6 +3,7 @@ module
 
 public import CFSG.Monster.B.TwoA.Co2Inv.RowsInputs
 public import CFSG.Monster.B.TwoA.Base.FrameBase
+import CFSG.Mathlib.Data.Bool.Basic
 
 @[expose] public noncomputable section
 
@@ -53,11 +54,11 @@ def idRows : Array ℕ := ((List.range 22).map fun t => 1 <<< t).toArray
 
 theorem decW_one_shiftLeft (t : Fin 22) : decW (1 <<< (t : ℕ)) = qbW t := by
   rw [decW, Finset.sum_eq_single t]
-  · rw [bvec_apply, testBit_one_shiftLeft, decide_eq_true (rfl : (t : ℕ) = t)]
+  · rw [bvec_apply, pow_testBit, decide_eq_true (rfl : (t : ℕ) = t)]
     simp
   · intro s _ hst
     have : (s : ℕ) ≠ t := fun h => hst (Fin.ext h)
-    rw [bvec_apply, testBit_one_shiftLeft, decide_eq_false this]
+    rw [bvec_apply, pow_testBit, decide_eq_false this]
     simp
   · simp
 

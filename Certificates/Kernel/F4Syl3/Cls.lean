@@ -76,7 +76,7 @@ theorem row_sound {k n : ℕ} (h : (clsRowN pS tgt cpar clet ca cb cw cl k == n)
       (if cpar.getD j 0 = 48 then trgE (tgt.getD j 3) else phi sE g4E g5E (cb.getD j 0)) := by
   subst hn hj
   have h := beq_iff_eq.1 h
-  simp only [clsRowN, strictN_eq] at h
+  simp only [clsRowN, KS.Ord.strictN_eqO] at h
   by_cases hr : cpar.getD k 0 = 48
   · rw [ite_eq_left hr] at h ⊢
     have e := toNat_eq_one h

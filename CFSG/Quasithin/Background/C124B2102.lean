@@ -5,6 +5,12 @@ public import CFSG.Quasithin.Background.C124Offender
 public import CFSG.Quasithin.Background.B2FactorizationSolvable
 public import CFSG.Quasithin.Background.InternalSecISec
 import CFSG.GroupTheory.PCore.OpenTransport
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.LocalAnalysis.QuasithinUnique.Defs
+import CFSG.Shared.Open.Defs
 
 public section
 
@@ -15,27 +21,6 @@ open CFSG.Open CFSG.QuasithinUnique CFSG.LieType.BorelTits CFSG.Quasithin
 variable {G : Type} [Group G] [Finite G]
 
 section Basic
-
-theorem pCoreOf_le_centralizer {X V : Subgroup G} (hred : IsTwoReducedIn X V) :
-    pCoreOf 2 X ≤ Subgroup.centralizer (V : Set G) := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  refine hred.2.2.2 _ (pCoreOf_le 2 X) (le_normalizer_pCoreOf 2 X) fun d hd => ?_
-  obtain ⟨k, hk⟩ := (pCoreOf_isPGroup 2 X) ⟨d, hd⟩
-  refine ⟨k, ?_⟩
-  have h1 : d ^ 2 ^ k = 1 := by simpa using congrArg Subtype.val hk
-  rw [h1]
-  exact Subgroup.one_mem _
-
-omit [Finite G] in
-theorem le_pCoreOf_of_reduced {X V : Subgroup G} (hred : IsTwoReducedIn X V) :
-    V ≤ pCoreOf 2 X :=
-  le_pCoreOf_of_le_normalizer 2 hred.1 hred.2.1 (B2F.isPGroup_of_isElemAbelian hred.2.2.1)
-
-omit [Finite G] in
-theorem conj_mem_centralizer_of_le {X V : Subgroup G} (hXN : X ≤ Subgroup.normalizer (V : Set G))
-    {x c : G} (hx : x ∈ X) (hc : c ∈ Subgroup.centralizer (V : Set G)) :
-    x * c * x⁻¹ ∈ Subgroup.centralizer (V : Set G) :=
-  (Subgroup.mem_normalizer_iff.1 (B2F.normalizer_le_normalizer_centralizer V (hXN hx)) c).1 hc
 
 omit [Finite G] in
 theorem exists_pow_mem_of_prod {X L T : Subgroup G} (hLX : L ≤ X)
@@ -67,10 +52,6 @@ section Centralizer
 
 open scoped commutatorElement
 
-omit [Finite G] in
-theorem pCoreOf_eq_map_pCore (X : Subgroup G) :
-    pCoreOf 2 X = (CFSG.pCore 2 ↥X).map X.subtype := CFSG.openPCoreOf_eq_map_pCore 2 X
-
 theorem commutator_centralizer_le_pCoreOf {X V L : Subgroup G} (hred : IsTwoReducedIn X V)
     (hLX : L ≤ X) (hn : X ≤ Subgroup.normalizer (L : Set G)) (hVL : ⁅V, L⁆ ≠ ⊥)
     (hLq : CFSG.Open.IsQuasisimple (↥L ⧸ CFSG.pCore 2 ↥L) ∨
@@ -95,7 +76,7 @@ theorem commutator_centralizer_le_pCoreOf {X V L : Subgroup G} (hred : IsTwoRedu
     have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
     exact le_pCoreOf_of_le_normalizer 2 ((pCoreOf_le 2 L).trans hLX)
       (hn.trans (normalizer_le_normalizer_pCoreOf 2 L)) (pCoreOf_isPGroup 2 L)
-  have hNK : pCoreOf 2 L ≤ K := le_inf (pCoreOf_le 2 L) (hNX.trans (pCoreOf_le_centralizer hred))
+  have hNK : pCoreOf 2 L ≤ K := le_inf (pCoreOf_le 2 L) (hNX.trans (H13.U3.pCoreOf_le_centralizer_of_reduced hred))
   have hKnorm : (K.subgroupOf L).Normal := by
     refine ⟨fun x hx g => ?_⟩
     rw [Subgroup.mem_subgroupOf] at hx ⊢
@@ -108,7 +89,7 @@ theorem commutator_centralizer_le_pCoreOf {X V L : Subgroup G} (hred : IsTwoRedu
     intro x hx
     rw [Subgroup.mem_subgroupOf]
     apply hNK
-    rw [pCoreOf_eq_map_pCore]
+    rw [C2A3Orbits.pCoreOf_eq_map_pCore]
     exact ⟨x, hx, rfl⟩
   set A : Subgroup (↥L ⧸ CFSG.pCore 2 ↥L) := (K.subgroupOf L).map π with hA
   have hAnormal : A.Normal := Subgroup.Normal.map hKnorm π (QuotientGroup.mk'_surjective _)
@@ -141,7 +122,7 @@ theorem commutator_centralizer_le_pCoreOf {X V L : Subgroup G} (hred : IsTwoRedu
   have hAψ : ∀ y : ↥L, π (ψ y * y⁻¹) ∈ A := fun y => ⟨_, hψK y, rfl⟩
   suffices hmain : ∀ y : ↥L, ψ y * y⁻¹ ∈ CFSG.pCore 2 ↥L by
     have h1 := hmain ⟨l, hl⟩
-    rw [pCoreOf_eq_map_pCore]
+    rw [C2A3Orbits.pCoreOf_eq_map_pCore]
     refine ⟨_, h1, ?_⟩
     simp [hψ_coe, mul_assoc]
   rcases hLq with hq | h3
@@ -162,7 +143,7 @@ theorem commutator_centralizer_le_pCoreOf {X V L : Subgroup G} (hred : IsTwoRedu
       | H y =>
         rw [hψ'π]
         exact hAc (hAψ y)
-    have hid := eq_of_central_ratio hq.1 ψ' key
+    have hid := eq_of_central_aut hq.1 ψ' key
     intro y
     have h1 : π (ψ y * y⁻¹) = 1 := by
       rw [← hψ'π, hid (QuotientGroup.mk y), mul_inv_cancel]
@@ -180,23 +161,6 @@ end Centralizer
 
 section Sylow
 
-omit [Finite G] in
-theorem conj_mem_sup {S₁ S₂ : Subgroup G} {g : G} (h1 : ∀ x ∈ S₁, g * x * g⁻¹ ∈ S₁ ⊔ S₂)
-    (h2 : ∀ x ∈ S₂, g * x * g⁻¹ ∈ S₁ ⊔ S₂) : ∀ x ∈ S₁ ⊔ S₂, g * x * g⁻¹ ∈ S₁ ⊔ S₂ := by
-  intro x hx
-  have : (S₁ ⊔ S₂ : Subgroup G) ≤ (S₁ ⊔ S₂).comap (MulAut.conj g).toMonoidHom :=
-    sup_le (fun y hy => h1 y hy) (fun y hy => h2 y hy)
-  exact this hx
-
-omit [Finite G] in
-theorem mem_normalizer_of_conj {S : Subgroup G} {g : G} (h : ∀ x ∈ S, g * x * g⁻¹ ∈ S)
-    (h' : ∀ x ∈ S, g⁻¹ * x * g ∈ S) : g ∈ Subgroup.normalizer (S : Set G) := by
-  rw [Subgroup.mem_normalizer_iff]
-  intro y
-  refine ⟨fun hy => h y hy, fun hy => ?_⟩
-  have := h' _ hy
-  simpa [mul_assoc] using this
-
 theorem inf_centralizer_eq_pCoreOf {X V L T : Subgroup G} (hred : IsTwoReducedIn X V)
     (hT : IsSylowTwoOf T X) (hLX : L ≤ X) (hn : X ≤ Subgroup.normalizer (L : Set G))
     (hLT : ∀ x ∈ X, ∃ l ∈ L, ∃ t ∈ T, x = l * t) (hVL : ⁅V, L⁆ ≠ ⊥)
@@ -206,8 +170,8 @@ theorem inf_centralizer_eq_pCoreOf {X V L T : Subgroup G} (hred : IsTwoReducedIn
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   set Q := pCoreOf 2 X with hQ
   set D := T ⊓ Subgroup.centralizer (V : Set G) with hD
-  have hQT : Q ≤ T := B6.pCoreOf_two_le_of_isSylowTwoOf hT
-  have hQC : Q ≤ Subgroup.centralizer (V : Set G) := pCoreOf_le_centralizer hred
+  have hQT : Q ≤ T := pCoreOf_le_of_isSylowTwoOf hT
+  have hQC : Q ≤ Subgroup.centralizer (V : Set G) := H13.U3.pCoreOf_le_centralizer_of_reduced hred
   have hQn : ∀ x ∈ X, ∀ q ∈ Q, x * q * x⁻¹ ∈ Q := fun x hx q hq =>
     (Subgroup.mem_normalizer_iff.1 (le_normalizer_pCoreOf 2 X hx) q).1 hq
   apply le_antisymm _ (le_inf hQT hQC)
@@ -217,13 +181,13 @@ theorem inf_centralizer_eq_pCoreOf {X V L T : Subgroup G} (hred : IsTwoReducedIn
   have hS2 : IsPGroup 2 S := hT.2.1.to_le hST
   have hTgen : ∀ g ∈ T, ∀ x ∈ S, g * x * g⁻¹ ∈ S := by
     intro g hg
-    refine conj_mem_sup (fun x hx => ?_) (fun x hx => ?_)
+    refine conj_mem_sup_of (fun x hx => ?_) (fun x hx => ?_)
     · refine Subgroup.mem_sup_left ⟨T.mul_mem (T.mul_mem hg hx.1) (T.inv_mem hg), ?_⟩
       exact conj_mem_centralizer_of_le hred.2.1 (hT.1 hg) hx.2
     · exact Subgroup.mem_sup_right (hQn g (hT.1 hg) x hx)
   have hLgen : ∀ g ∈ L, ∀ x ∈ S, g * x * g⁻¹ ∈ S := by
     intro g hg
-    refine conj_mem_sup (fun x hx => ?_) (fun x hx => ?_)
+    refine conj_mem_sup_of (fun x hx => ?_) (fun x hx => ?_)
     · have hxX : x ∈ X ⊓ Subgroup.centralizer (V : Set G) := ⟨hT.1 hx.1, hx.2⟩
       have hc := commutator_centralizer_le_pCoreOf hred hLX hn hVL hLq x hxX g hg
       have hcQ : x * g * x⁻¹ * g⁻¹ ∈ Q := by
@@ -243,9 +207,9 @@ theorem inf_centralizer_eq_pCoreOf {X V L T : Subgroup G} (hred : IsTwoReducedIn
     intro x hx
     obtain ⟨l, hl, t, ht, rfl⟩ := hLT x hx
     have hl' : l ∈ Subgroup.normalizer (S : Set G) :=
-      mem_normalizer_of_conj (hLgen l hl) (by simpa using hLgen l⁻¹ (L.inv_mem hl))
+      mem_normalizer_of_conj' (hLgen l hl) (by simpa using hLgen l⁻¹ (L.inv_mem hl))
     have ht' : t ∈ Subgroup.normalizer (S : Set G) :=
-      mem_normalizer_of_conj (hTgen t ht) (by simpa using hTgen t⁻¹ (T.inv_mem ht))
+      mem_normalizer_of_conj' (hTgen t ht) (by simpa using hTgen t⁻¹ (T.inv_mem ht))
     exact Subgroup.mul_mem _ hl' ht'
   have hSQ : S ≤ Q := le_pCoreOf_of_le_normalizer 2 hSX hXn hS2
   exact le_sup_left.trans hSQ
@@ -277,13 +241,6 @@ theorem autI_exists_pow_mem (hLX : L ≤ X) (hn : X ≤ Subgroup.normalizer (L :
   refine ⟨k, (mem_autI hV).2 ⟨x ^ 2 ^ k, ?_, ?_⟩⟩
   · simpa using hk
   · simp [map_pow]
-
-theorem pCoreOf_autI_eq_bot (hred : IsTwoReducedIn X V) : pCoreOf 2 (autI hV X) = ⊥ := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  refine B2F.eq_bot_of_normal_isPGroup hV hred (pCoreOf_le 2 _) ?_ ?_
-  · exact (Subgroup.normal_subgroupOf_iff_le_normalizer (pCoreOf_le 2 _)).mpr
-      (le_normalizer_pCoreOf 2 _)
-  · exact pCoreOf_isPGroup 2 _
 
 theorem pCoreOf_autI_L_eq_bot (hred : IsTwoReducedIn X V) (hLX : L ≤ X)
     (hn : X ≤ Subgroup.normalizer (L : Set G)) : pCoreOf 2 (autI hV L) = ⊥ := by
@@ -341,9 +298,9 @@ theorem genFitting_autI_eq (hred : IsTwoReducedIn X V) (hT : IsSylowTwoOf T X) (
     (hLq : CFSG.IsQuasisimple (↥L ⧸ CFSG.pCore 2 ↥L) ∨ Nat.card (↥L ⧸ CFSG.pCore 2 ↥L) = 3) :
     quasithinGenFitting (autI hV X) = autI hV L := by
   refine quasithinGenFitting_eq_of_two_group_quot (autI_mono hV hLX) (autI_conj_mem hV hn) ?_
-    (autI_exists_pow_mem hV hLX hn hT.1 hT.2.1 hLT) (pCoreOf_autI_eq_bot hV hred)
+    (autI_exists_pow_mem hV hLX hn hT.1 hT.2.1 hLT) (C1Pack.pCoreOf_autI_eq_bot hV hred)
   rcases autI_L_cases hV hred hLX hn hVL hLq with hq | h3
-  · exact Or.inl (B1Red.isQuasisimple_to_open hq)
+  · exact Or.inl (LocalAnalysis.GLTheoremA.T263.DX.open_of_native hq)
   · right
     have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
     exact (IsPGroup.of_card (p := 3) (n := 1) (by rw [h3]; simp)).isNilpotent
@@ -388,7 +345,7 @@ theorem genFitting_ffJP_eq (hred : IsTwoReducedIn X V) (hT : IsSylowTwoOf T X)
       exact hle ⟨a, ha, rfl⟩
     exact fun x hx => this hx
   have hYnN : Y ≤ Subgroup.normalizer (N : Set (MulAut (IntMod V hV))) := fun y hy =>
-    mem_normalizer_of_conj (hNconj y hy) (by simpa using hNconj y⁻¹ (Y.inv_mem hy))
+    mem_normalizer_of_conj' (hNconj y hy) (by simpa using hNconj y⁻¹ (Y.inv_mem hy))
   have hNne : N ≠ ⊥ := by
     obtain ⟨B, hB⟩ := hstab.1
     have hoff := hstab.2.1 B hB
@@ -401,7 +358,7 @@ theorem genFitting_ffJP_eq (hred : IsTwoReducedIn X V) (hT : IsSylowTwoOf T X)
     have h1 : pCoreOf 2 N ≤ pCoreOf 2 Y :=
       le_pCoreOf_of_le_normalizer 2 ((pCoreOf_le 2 N).trans hNY)
         (hYnN.trans (normalizer_le_normalizer_pCoreOf 2 N)) (pCoreOf_isPGroup 2 N)
-    rw [pCoreOf_autI_eq_bot hV hred] at h1
+    rw [C1Pack.pCoreOf_autI_eq_bot hV hred] at h1
     exact le_bot_iff.1 h1
   have hNL : ∀ n ∈ N, ∀ l ∈ Lb, n * l * n⁻¹ ∈ Lb := fun n hn' l hl =>
     autI_conj_mem hV hn n (hNY hn') l hl
@@ -411,7 +368,7 @@ theorem genFitting_ffJP_eq (hred : IsTwoReducedIn X V) (hT : IsSylowTwoOf T X)
     by_contra hne
     have hcomm : ∀ n ∈ N, ∀ l ∈ Lb, n * l = l * n := by
       rcases autI_L_cases hV hred hLX hn hVL hLq with hq | h3
-      · exact B1Red.commute_of_normal_not_le (B1Red.isQuasisimple_to_open hq) hNL hLN hne
+      · exact B1Red.commute_of_normal_not_le (LocalAnalysis.GLTheoremA.T263.DX.open_of_native hq) hNL hLN hne
       · have : Fact (Nat.card ↥Lb).Prime := ⟨by rw [h3]; exact Nat.prime_three⟩
         rcases ((N ⊓ Lb).subgroupOf Lb).eq_bot_or_eq_top_of_prime_card with h0 | htop
         · intro n hn' l hl
@@ -448,18 +405,18 @@ theorem genFitting_ffJP_eq (hred : IsTwoReducedIn X V) (hT : IsSylowTwoOf T X)
       · exact (Subgroup.closure_le N).2 hSN
     have hel : IsElemAbelian 2 N := by
       rw [hNS]
-      refine B2F.isElemAbelian_closure (fun a ha b hb => ?_) (fun a ha => ?_)
+      refine Sporadic.Th.Max3.Rank.isElemAbelian_closure (fun a ha b hb => ?_) (fun a ha => ?_)
       · have := hcomm b (hSN b hb) a (hNLb (hSN a ha))
         exact this.symm
       · obtain ⟨A, hA, hAY, haA⟩ := ha
         exact (hstab.2.1 A hA).2.2.1.2 a haA
     have hle : N ≤ pCoreOf 2 Y :=
-      le_pCoreOf_of_le_normalizer 2 hNY hYnN (B2F.isPGroup_of_isElemAbelian hel)
-    rw [pCoreOf_autI_eq_bot hV hred] at hle
+      le_pCoreOf_of_le_normalizer 2 hNY hYnN (G92.isPGroup_two_of_elem hel)
+    rw [C1Pack.pCoreOf_autI_eq_bot hV hred] at hle
     exact hNne (le_bot_iff.1 hle)
   refine quasithinGenFitting_eq_of_two_group_quot hLbN hNL ?_ ?_ hO2N
   · rcases autI_L_cases hV hred hLX hn hVL hLq with hq | h3
-    · exact Or.inl (B1Red.isQuasisimple_to_open hq)
+    · exact Or.inl (LocalAnalysis.GLTheoremA.T263.DX.open_of_native hq)
     · right
       have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
       exact (IsPGroup.of_card (p := 3) (n := 1) (by rw [h3]; simp)).isNilpotent
@@ -488,9 +445,9 @@ theorem B2_10_2 (hV : IsElemAbelian 2 V) (hred : IsTwoReducedIn X V)
         quasithinGenFitting (ffJP (offenderImagesConjIn hV X R) (autI hV X)) = autI hV L)) := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   have hLqo : CFSG.Open.IsQuasisimple (↥L ⧸ CFSG.pCore 2 ↥L) ∨
-      Nat.card (↥L ⧸ CFSG.pCore 2 ↥L) = 3 := hLq.imp B1Red.isQuasisimple_to_open id
+      Nat.card (↥L ⧸ CFSG.pCore 2 ↥L) = 3 := hLq.imp LocalAnalysis.GLTheoremA.T263.DX.open_of_native id
   have hTC := inf_centralizer_eq_pCoreOf hred hT hLX hn hLT hVL hLqo
-  have hQC : pCoreOf 2 X ≤ Subgroup.centralizer (V : Set G) := pCoreOf_le_centralizer hred
+  have hQC : pCoreOf 2 X ≤ Subgroup.centralizer (V : Set G) := H13.U3.pCoreOf_le_centralizer_of_reduced hred
   have hVR : V ≤ R := (le_pCoreOf_of_reduced hred).trans hQR
   have hRC : pCoreOf 2 X = R ⊓ Subgroup.centralizer (V : Set G) := by
     apply le_antisymm (le_inf hQR hQC)
@@ -539,3 +496,25 @@ theorem B2_10_2 (hV : IsElemAbelian 2 V) (hred : IsTwoReducedIn X V)
 end Main
 
 end CFSG.Quasithin.C124
+
+end
+
+namespace CFSG.Quasithin
+open CFSG.Open
+variable {Ω : Type} [Group Ω] [Finite Ω]
+
+omit [Finite Ω] in
+public theorem burnsideC121_p4_autI_le_normalizer {V : Subgroup Ω} (hV : IsElemAbelian 2 V)
+    {K Y : Subgroup Ω} (hKY : K ≤ Subgroup.normalizer (Y : Set Ω)) :
+    autI hV K ≤ Subgroup.normalizer (autI hV Y : Set (MulAut (IntMod V hV))) := by
+  intro φ hφ
+  rw [Subgroup.mem_normalizer_iff]
+  intro ψ
+  constructor
+  · intro hψ
+    exact C124.autI_conj_mem hV hKY φ hφ ψ hψ
+  · intro hψ
+    have := C124.autI_conj_mem hV hKY φ⁻¹ ((autI hV K).inv_mem hφ) _ hψ
+    simpa [mul_assoc] using this
+
+end CFSG.Quasithin

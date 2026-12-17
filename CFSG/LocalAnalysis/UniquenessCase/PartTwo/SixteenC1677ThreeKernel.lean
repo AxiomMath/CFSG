@@ -3,6 +3,10 @@ module
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenC1677ThreeTools
 public import CFSG.GroupTheory.SupMulCommutative
 public import CFSG.LocalAnalysis.GLTheoremA.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.LocalAnalysis.SectionRank.SQT_2
+import CFSG.Shared.Mathlib.GroupTheory.Index_3
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
 
 public section
 
@@ -11,27 +15,6 @@ namespace CFSG.LocalAnalysis.UniquenessCase.PartTwo
 open CFSG.Quasithin CFSG.Open Subgroup CFSG.LocalAnalysis.UniquenessCase.UC22
 
 variable {G : Type} [Group G] [Finite G]
-
-private theorem s168e3_isElemAbelianOfRank_of_card {p n : ℕ} [hp : Fact p.Prime] {X : Type*}
-    [Group X] [Finite X] (hc : ∀ x y : X, x * y = y * x) (hexp : ∀ x : X, x ^ p = 1)
-    (hcard : Nat.card X = p ^ n) : IsElemAbelianOfRank p n X := by
-  classical
-  let : CommGroup X := { ‹Group X› with mul_comm := hc }
-  let inst : Module (ZMod p) (Additive X) := AddCommGroup.zmodModule fun x => by
-    change Additive.ofMul (x.toMul ^ p) = 0
-    rw [hexp]
-    rfl
-  have hfinite : Module.Finite (ZMod p) (Additive X) := Module.Finite.of_finite
-  have hfin : Module.finrank (ZMod p) (Additive X) = n := by
-    have h := @Module.natCard_eq_pow_finrank (ZMod p) (Additive X) _ _ inst hfinite
-    rw [Nat.card_zmod, show Nat.card (Additive X) = Nat.card X from rfl, hcard] at h
-    exact (Nat.pow_right_injective hp.out.two_le h).symm
-  have hfree : @Module.Free (ZMod p) (Additive X) _ _ inst :=
-    @Module.Free.of_divisionRing (ZMod p) (Additive X) _ _ inst
-  let b : Module.Basis (Fin n) (ZMod p) (Additive X) :=
-    @Module.finBasisOfFinrankEq (ZMod p) (Additive X) _ _ inst hfree _ hfinite n hfin
-  exact ⟨MulEquiv.toAdditiveLeft.symm
-    (LinearEquiv.toAddEquiv (@Module.Basis.equivFun _ _ _ _ _ inst _ b))⟩
 
 theorem s168e3_kernel_cap {M Q : Type*} [Group M] [Finite M] [Group Q] [Finite Q] (φ : M →* Q)
     {p : ℕ} (hp : p.Prime) (hker : CFSG.Open.pRank p φ.ker ≤ 1)
@@ -162,7 +145,7 @@ theorem s168e3_noncyclic_fix_of_conj {M T : Type*} [Group M] [CommGroup T] (φ :
   have hnorm : Subgroup.zpowers a' ≤ Subgroup.normalizer (Subgroup.zpowers z' : Set M) :=
     hcent.trans (Subgroup.centralizer_le_normalizer (Subgroup.zpowers z' : Set M))
   have hcardB : Nat.card ↥(Subgroup.zpowers z' ⊔ Subgroup.zpowers a') = p ^ 2 := by
-    have hcard := CFSG.LocalAnalysis.GLTheoremA.card_sup_mul_card_inf_of_le_normalizer
+    have hcard := GH74.GLS.Stage1.Thm3.Sec4.M.card_sup_mul_card_inf
       (A := Subgroup.zpowers z') (B := Subgroup.zpowers a') hnorm
     rw [hinf, Subgroup.card_bot, hHcard, hKcard, mul_one, ← pow_two] at hcard
     exact hcard
@@ -173,7 +156,7 @@ theorem s168e3_noncyclic_fix_of_conj {M T : Type*} [Group M] [CommGroup T] (φ :
     rw [Subgroup.zpowers_eq_closure, Subgroup.zpowers_eq_closure, ← Subgroup.closure_union,
       Set.singleton_union]
   have hBcomm : IsMulCommutative ↥(Subgroup.zpowers z' ⊔ Subgroup.zpowers a') :=
-    CFSG.GroupTheory.isMulCommutative_sup_of_elementwise_commute
+    isMulCommutative_sup_of_elementwise_commute
       (fun h hh k hk => by
         obtain ⟨i, rfl⟩ := Subgroup.mem_zpowers_iff.mp hh
         obtain ⟨j, rfl⟩ := Subgroup.mem_zpowers_iff.mp hk
@@ -256,7 +239,7 @@ theorem s168e3_false_of_kernel {D : Data G} {V₀ V L : Subgroup G} {hV : IsElem
     exact hk.1
   obtain ⟨E, hEM, hEel, hEcard⟩ :=
     c23_exists_elemAbelian_card_pow (p := p) (M := D.M) (k := 3) hp
-      (by rw [UC6.groupPRank_eq_pRank]; exact c.std.hx.three_le p hpσ)
+      (by rw [UniqueFourCatalog.groupPRank_eq_pRank]; exact c.std.hx.three_le p hpσ)
   let A : Subgroup ↥D.M := E.subgroupOf D.M
   have hA : IsElemAbelian p A := hEel.subgroupOf D.M
   have hAcard : Nat.card ↥A = p ^ 3 := by

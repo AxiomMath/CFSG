@@ -47,7 +47,7 @@ theorem omegaStarNbr_fFam_subset (hr : 4 ≤ r) (hP : PerpHypR r n Y R S t)
   subst hNeq
   obtain ⟨hJ, hz, hzm⟩ := hbase.memberData hc
   have hzN : IsUniqueInvolution (coreAt b (conjSub c (tightCore R))) (c * t * c⁻¹) :=
-    isUniqueInvolution_mono hz (TwinADescent.coreAt_le_left b _) hzm
+    AscL62.isUniqueInvolution_of_le hz (TwinADescent.coreAt_le_left b _) hzm
   have hzC : c * t * c⁻¹ ∈ Subgroup.centralizer ({b} : Set Y) :=
     TwinADescent.coreAt_le_centralizer b _ hzm
   have hzN' : IsUniqueInvolution ((coreAt b (conjSub c (tightCore R))).subgroupOf

@@ -8,6 +8,7 @@ import CFSG.ThirdParty.QiuzhenCFSG.FeitThompson.PFsection5.PFsection5_9
 import CFSG.ThirdParty.QiuzhenCFSG.FeitThompson.PFsection6.PFsection6_8
 public import CFSG.ThirdParty.QiuzhenCFSG.FeitThompson.PFsection13.PFsection13_8
 import CFSG.ThirdParty.QiuzhenCFSG.FeitThompson.PFsection8.PFsection8_5_a
+import CFSG.Mathlib.Analysis.Complex.IsIntegral
 
 namespace CFSG
 end CFSG
@@ -69,39 +70,6 @@ private def theorem_13_9_EtaColumnRowsAt
     theorem_13_9_EtaColumnFirstColumnAt q η x
 
 
-private theorem theorem_13_9_nonvanishing_eta_column_signed_model_row_of_signAlternative
-    {G : Type u}
-    [Group G]
-    [Finite G]
-    {Smax : Subgroup G}
-    (τS : Section1.ClassFunction Smax →ₗ[ℂ] Section1.ClassFunction G)
-    (p q : ℕ)
-    (μsum : ℕ → Section1.ClassFunction Smax)
-    (η : ℕ → ℕ → Section1.ClassFunction G)
-    (h1p : 1 < p)
-    (halt : theorem_13_3_signAlternativeData p q (fun j => τS (μsum j)) η) :
-    ∃ b j : ℕ, 0 < j ∧ j < p ∧
-      τS (μsum j) = ((-1 : ℂ) ^ b) • (Finset.range q).sum (fun i => η i 1) := by
-  rcases halt with hpos | hneg
-  · refine ⟨0, 1, by norm_num, h1p, ?_⟩
-    simpa using hpos 1 (by norm_num) h1p
-  · rcases hneg with ⟨hp3, hpos⟩
-    have h2p : 2 < p := by omega
-    rcases hpos 2 (by norm_num) h2p with ⟨j', hset, hrow⟩
-    have hj'_mem_right : j' ∈ ({1, 2} : Finset ℕ) := by
-      rw [← hset]
-      simp
-    have hj' : j' = 1 := by
-      have hj'_cases : j' = 1 ∨ j' = 2 := by simpa using hj'_mem_right
-      rcases hj'_cases with h | h
-      · exact h
-      · have h1mem_left : 1 ∈ ({2, j'} : Finset ℕ) := by
-          rw [hset]
-          simp
-        simp [h] at h1mem_left
-    refine ⟨1, 2, by norm_num, h2p, ?_⟩
-    simpa [hj'] using hrow
-
 /- Checked wrapper obtaining the signed eta-column row from the source PF
 `(13.3)` character-output package. -/
 private theorem theorem_13_9_nonvanishing_eta_column_signed_model_row_source
@@ -146,116 +114,12 @@ private theorem theorem_13_9_nonvanishing_eta_column_signed_model_row_source
     have hW2card : 1 < Nat.card W2 :=
       (Subgroup.one_lt_card_iff_ne_bot (H := W2)).2 hW2ne
     simpa [hp_card] using hW2card
-  exact theorem_13_9_nonvanishing_eta_column_signed_model_row_of_signAlternative
+  exact theorem_13_4_signed_eta_line_model_of_signAlternative
     τ1 p q μsum η h1p houtput.2
 
 /- Checked induction-support wrapper: if a class function on `Smax` is supported
 on the preimage of `H#`, then its induced class function is supported on the
 ambient conjugates of `H#`. -/
-private theorem theorem_13_9_inducedCFLinear_supportedOn_conjugates_of_supportedOn_preimage
-    {G : Type u}
-    [Group G]
-    [Finite G]
-    (Smax H : Subgroup G)
-    (φ : Section1.ClassFunction Smax)
-    (hφ : Section1.supportedOn φ
-      (subgroupSetPreimage Smax (Section7.puncturedSubgroupSet H))) :
-    Section1.supportedOn (Section1.inducedCFLinear Smax φ)
-      (section16ConjugatesOfSetBySet (Section7.puncturedSubgroupSet H) Set.univ) := by
-  classical
-  rw [Section1.supportedOn_iff] at hφ ⊢
-  intro g hg
-  rw [Section1.inducedCFLinear_apply]
-  unfold Section1.inducedCF Section1.inducedClassFunction
-  have hsum :
-      (∑ y : G,
-        if hyS : y * g * y⁻¹ ∈ Smax then
-          φ ⟨y * g * y⁻¹, hyS⟩
-        else 0) = 0 := by
-    refine Finset.sum_eq_zero ?_
-    intro y _hy
-    by_cases hyS : y * g * y⁻¹ ∈ Smax
-    · have hy_not_pre :
-          (⟨y * g * y⁻¹, hyS⟩ : Smax) ∉
-            subgroupSetPreimage Smax (Section7.puncturedSubgroupSet H) := by
-        intro hy_pre
-        have hyH : y * g * y⁻¹ ∈ Section7.puncturedSubgroupSet H := by
-          simpa [subgroupSetPreimage] using hy_pre
-        apply hg
-        refine ⟨y * g * y⁻¹, hyH, y⁻¹, Set.mem_univ _, ?_⟩
-        simp [mul_assoc]
-      have hzero := hφ ⟨y * g * y⁻¹, hyS⟩ hy_not_pre
-      simp [hyS, hzero]
-    · simp [hyS]
-  rw [hsum]
-  simp
-
-private theorem theorem_13_9_H_subgroupOf_Smax_normal_of_sourceContext
-    {G : Type u}
-    [Group G]
-    [Finite G]
-    (Smax Tmax W W1 W2 P Q U V C D H : Subgroup G)
-    (Sfam : Finset (Section1.ClassFunction Smax))
-    (Tfam : Finset (Section1.ClassFunction Tmax))
-    (τS : Section1.ClassFunction Smax →ₗ[ℂ] Section1.ClassFunction G)
-    (τT : Section1.ClassFunction Tmax →ₗ[ℂ] Section1.ClassFunction G)
-    (p q u v c d : ℕ)
-    (hsource : hypothesis_13_1_sourceData Smax Tmax W W1 W2 P Q U V C D
-      Sfam Tfam τS τT p q u v c d)
-    (hH : H = P ⊔ C) :
-    (H.subgroupOf Smax).Normal := by
-  rcases hsource with
-    ⟨_hcase, hptypeS, _hptypeT, _hp, _hq, hC, _hD, _hc, _hd, _hUcard,
-      _hVcard, _hSfam, _hTfam, _hDadeS, _hDadeT, _hnotation⟩
-  have hfit : section8FittingSubgroup Smax = P ⊔ C := by
-    simpa [hC] using Section8.theorem_8_5_a Smax P U W1 W2 hptypeS
-  have hPCnormal : ((P ⊔ C).subgroupOf Smax).Normal := by
-    simpa [hfit] using section8FittingSubgroup_normal_in Smax
-  simpa [hH] using hPCnormal
-
-private theorem theorem_13_9_supportedOn_H_of_inducedFromLinearCharacter
-    {G : Type u}
-    [Group G]
-    [Finite G]
-    (Smax H : Subgroup G)
-    (χ : Section1.ClassFunction Smax)
-    (hHnormal : (H.subgroupOf Smax).Normal)
-    (hχ : inducedFromLinearCharacterForSection13 Smax H χ) :
-    Section1.supportedOn χ (H.subgroupOf Smax : Set Smax) := by
-  classical
-  rcases hχ with ⟨_hHS, θ, _hθirr, _hθdeg, hχeq⟩
-  rw [hχeq]
-  let : (H.subgroupOf Smax).Normal := hHnormal
-  exact Section10.inducedCF_supportedOn_subgroup (H.subgroupOf Smax) θ
-
-private theorem theorem_13_9_supportedOn_Hsharp_of_supportedOn_H_and_degree_eq
-    {G : Type u}
-    [Group G]
-    (Smax H : Subgroup G)
-    {φ ψ : Section1.ClassFunction Smax}
-    (hφ : Section1.supportedOn φ (H.subgroupOf Smax : Set Smax))
-    (hψ : Section1.supportedOn ψ (H.subgroupOf Smax : Set Smax))
-    (hdeg : Section1.degree φ = Section1.degree ψ) :
-    Section1.supportedOn (φ - ψ)
-      (subgroupSetPreimage Smax (Section7.puncturedSubgroupSet H)) := by
-  rw [Section1.supportedOn_iff] at hφ hψ ⊢
-  intro x hx
-  by_cases hxH : (x : G) ∈ H
-  · have hxoneG : (x : G) = 1 := by
-      by_contra hxne
-      have hxneS : x ≠ 1 := by
-        intro hxone
-        exact hxne (by simpa using congrArg (fun y : Smax => (y : G)) hxone)
-      exact hx (by
-        simp [subgroupSetPreimage, Section7.puncturedSubgroupSet, hxH, hxneS])
-    have hxone : x = 1 := Subtype.ext (by simpa using hxoneG)
-    subst x
-    change φ 1 - ψ 1 = 0
-    simpa [Section1.degree_apply] using sub_eq_zero.mpr hdeg
-  · have hxHsub : x ∉ (H.subgroupOf Smax : Set Smax) := by
-      intro hxsub
-      exact hxH (by simpa using (Subgroup.mem_subgroupOf.1 hxsub))
-    simp [hφ x hxHsub, hψ x hxHsub]
 
 
 private theorem theorem_13_9_nonvanishing_eta_column_row_difference_supportedOn_H_source
@@ -297,20 +161,20 @@ private theorem theorem_13_9_nonvanishing_eta_column_row_difference_supportedOn_
   have hμlinearH : inducedFromLinearCharacterForSection13 Smax H (μsum j) := by
     simpa [hH] using hμlinearPC
   have hHnormal : (H.subgroupOf Smax).Normal :=
-    theorem_13_9_H_subgroupOf_Smax_normal_of_sourceContext
+    section13_H_subgroupOf_Smax_normal_of_sourceContext
       Smax Tmax W W1 W2 P Q U V C D H Sfam Tfam τS τT
       p q u v c d hsource hH
   have hlam_support :
       Section1.supportedOn lam (H.subgroupOf Smax : Set Smax) :=
-    theorem_13_9_supportedOn_H_of_inducedFromLinearCharacter
+    theorem_13_4_supportedOn_subgroup_of_inducedFromLinear
       Smax H lam hHnormal hlam_linear
   have hμ_support :
       Section1.supportedOn (μsum j) (H.subgroupOf Smax : Set Smax) :=
-    theorem_13_9_supportedOn_H_of_inducedFromLinearCharacter
+    theorem_13_4_supportedOn_subgroup_of_inducedFromLinear
       Smax H (μsum j) hHnormal hμlinearH
   have hdeg : Section1.degree lam = Section1.degree (μsum j) := by
     rw [hlam_deg, hμdeg]
-  exact theorem_13_9_supportedOn_Hsharp_of_supportedOn_H_and_degree_eq
+  exact theorem_13_4_difference_supportedOn_punctured
     Smax H hlam_support hμ_support hdeg
 
 
@@ -333,7 +197,7 @@ private theorem theorem_13_9_fitting_punctured_subset_centralizerUnion_of_typeP
   let D : Subgroup G := ambientDerivedSubgroup M
   let C : Subgroup G := subgroupCentralizerIn M MF
   have hDleM : D ≤ M := by
-    simpa [D] using (section12_ambientDerivedSubgroup_le (G := G) (E := M))
+    simpa [D] using (section15_ambientDerived_le (G := G) (M := M))
   have hFleM : section8FittingSubgroup M ≤ M := hFitLeD.trans hDleM
   have hCleM : C ≤ M := by
     intro y hy
@@ -416,7 +280,7 @@ private theorem theorem_13_9_fitting_punctured_subset_typePFAZeroSet_source
 
 /- Checked extraction of the PF `(13.9)` equality `H = F(Smax)` from
 `H = P ⊔ C`, the source identity `C = C_U(P)`, and PF `(8.5.a)`. -/
-private theorem theorem_13_9_H_eq_fitting_of_sourceContext
+public theorem theorem_13_9_H_eq_fitting_of_sourceContext
     {G : Type u}
     [Group G]
     [Finite G]
@@ -649,7 +513,7 @@ private theorem theorem_13_9_nonvanishing_eta_column_row_difference_support_sour
   have hagree : τ1 (lam - μsum j) = τS (lam - μsum j) :=
     hcoh.2.2 (lam - μsum j) hspanOn
   rw [hagree, hind]
-  exact theorem_13_9_inducedCFLinear_supportedOn_conjugates_of_supportedOn_preimage
+  exact theorem_13_4_inducedCFLinear_supportedOn_conjugateClosure
     Smax H (lam - μsum j) hlocal
 
 
@@ -834,32 +698,6 @@ private theorem theorem_13_9_nonvanishing_eta_column_agreement_source
     ⟨b, hagree⟩
   refine ⟨((-1 : ℂ) ^ b) • (Finset.range q).sum (fun i => η i 1), ?_, hagree⟩
   exact ⟨b, rfl⟩
-
-private theorem theorem_13_9_q_prime_of_source
-    {G : Type u}
-    [Group G]
-    [Finite G]
-    (Smax Tmax W W1 W2 P Q U V C D : Subgroup G)
-    (Sfam : Finset (Section1.ClassFunction Smax))
-    (Tfam : Finset (Section1.ClassFunction Tmax))
-    (τS : Section1.ClassFunction Smax →ₗ[ℂ] Section1.ClassFunction G)
-    (τT : Section1.ClassFunction Tmax →ₗ[ℂ] Section1.ClassFunction G)
-    (p q u v c d : ℕ)
-    (hsource : hypothesis_13_1_sourceData Smax Tmax W W1 W2 P Q U V C D
-      Sfam Tfam τS τT p q u v c d) :
-    Nat.Prime q := by
-  rcases theorem_13_2_case_9_7_sourceData_of_sourceContext
-      Smax Tmax W W1 W2 P Q U V C D Sfam Tfam τS τT
-      p q u v c d hsource with hcaseA | hcaseB
-  · rcases hcaseA with
-      ⟨_hBarU, _a, _h92, _hH0le, _hCentIn, _hpPrime, hqPrime,
-        _hpdata, _hquot, _hcardQuot, _hadvd, _hinj⟩
-    exact hqPrime
-  · rcases hcaseB with
-      ⟨_h92, _hH0le, _hCentIn, _hpPrime, hqPrime, _hpdata, _hquot,
-        _hcentBy, _hcyclicQuot, _hirr, _hfield, _hcop, _hdiv,
-        _hprimeField⟩
-    exact hqPrime
 
 private theorem theorem_13_9_zeroColumn_linearCharacter_right_eq_one
     {G : Type u}
@@ -1259,7 +1097,7 @@ private theorem theorem_13_9_nonvanishing_eta_column_zero_eta10_row_power_source
       _hμind, _hνind, _hμsum, _hνsum⟩
   rcases hωData with ⟨h31, hqpos, hppos, ωFin, hωFin, hωeq⟩
   have hqprime : Nat.Prime q :=
-    theorem_13_9_q_prime_of_source
+    theorem_13_6_q_prime_of_source
       Smax Tmax W W1 W2 P Q U V C D Sfam Tfam τS τT
       p q u v c d hsource
   let iFin : Fin q := ⟨i, hi⟩
@@ -1336,7 +1174,7 @@ private theorem theorem_13_9_nonvanishing_eta_column_zero_eta10_row_galois_trans
   have hroot : ∀ {c b e : ℕ}, e.Coprime (c * b) →
       ∃ τ : Gal(ℂ/ℚ), ∀ z : ℂ, z ^ (c * b) = 1 → τ z = z ^ e := by
     intro c b e he
-    exact Section5.complex_galois_aut_pow_on_roots he
+    exact CFSG.Section1.complex_galois_aut_pow_on_roots he
   have hB :
       Section3.proposition_3_9_statement_b_complex_galois
         (Section3.sigmaOfPF35 ωFin χ) :=
@@ -1855,21 +1693,7 @@ private theorem theorem_13_9_eta_signedIrreducible_of_notation
         simpa using hωFin.orthonormal (iFin, jFin) (iFin, jFin)
   have hη_sigma : η i j = σ (ω i j) := hη i j hi hj
   rw [hη_sigma]
-  exact Section5.signed_irreducible_of_virtual_norm_one_pf59 hvirtG hself
-
-private theorem theorem_13_9_isIntegral_value_of_signedIrreducible
-    {G : Type u}
-    [Group G]
-    [Finite G]
-    {χ : Section1.ClassFunction G}
-    (hχ : Section3.IsSignedIrreducibleCharacter χ) (g : G) :
-    IsIntegral ℤ (χ g) := by
-  rcases hχ with ⟨ε, hε, μ, hμ, rfl⟩
-  rcases hμ with ⟨n, ρ, _hirr, hchar⟩
-  rcases hε with rfl | rfl
-  · simpa [hchar] using Theory.Character.representation_character_isIntegral (ρ := ρ) g
-  · simpa [hchar] using
-      (Theory.Character.representation_character_isIntegral (ρ := ρ) g).neg
+  exact Section3.signed_irreducible_of_virtual_norm_one_pf39 hvirtG hself
 
 private theorem theorem_13_9_int_ne_neg_inv_nat_complex
     (q : ℕ) (h1q : 1 < q) :
@@ -1986,12 +1810,12 @@ private theorem theorem_13_9_nonvanishing_eta_column_eta11_neg_value_integral_so
     theorem_13_9_eta_signedIrreducible_of_notation
       Smax Tmax W W1 W2 ω η μ ν μsum νsum δ δ' σ p q hnotation h1q h1p
   have hint : IsIntegral ℤ (- (η 1 1) x) :=
-    (theorem_13_9_isIntegral_value_of_signedIrreducible hsigned x).neg
+    (Section3.isIntegral_value_of_signed_irreducible_pf39 hsigned x).neg
   have hrat : ∃ r : ℚ, - (η 1 1) x = (r : ℂ) := by
     refine ⟨((q : ℚ)⁻¹), ?_⟩
     rw [hη]
     norm_num
-  exact Theory.Character.isaacs_lemma_3_2_core hint hrat
+  exact isaacs_lemma_3_2_core hint hrat
 
 
 private theorem theorem_13_9_nonvanishing_eta_column_eta11_value_integral_source
@@ -2262,7 +2086,7 @@ private theorem theorem_13_9_supportEnergy_add_ge_card_of_nonzero_supports
     simpa [B] using hψ
   exact le_trans hcard (add_le_add hχ' hψ')
 
-private theorem theorem_13_9_supportEnergy_eq_sum_subtype
+public theorem theorem_13_9_supportEnergy_eq_sum_subtype
     {G : Type u} [Group G] [Finite G]
     (X : Set G) (χ : Section1.ClassFunction G) :
     Section7.supportEnergy X χ =
@@ -2376,7 +2200,7 @@ private theorem theorem_13_9_signed_character_value_ne_zero_of_pow_coprime_natCa
   intro hχx hzero
   rcases hχsigned with ⟨ε, hε, μ, hμ, rfl⟩
   rcases hμ with ⟨n, ρ, _hirr, hμeq⟩
-  rcases Section5.complex_galois_aut_pow_on_roots
+  rcases CFSG.Section1.complex_galois_aut_pow_on_roots
       (n := Nat.card G) (e := e) he with
     ⟨τ, hτroot⟩
   have hτμ : τ (μ x) = μ (x ^ e) := by
@@ -3553,7 +3377,7 @@ private theorem theorem_13_9_eta10_signedIrreducible_of_source
         simpa using hωFin.orthonormal (i1, j0) (i1, j0)
   have heta10_sigma : η 1 0 = σ (ω 1 0) := hη 1 0 h1q h0p
   rw [heta10_sigma]
-  exact Section5.signed_irreducible_of_virtual_norm_one_pf59 hvirtG hself
+  exact Section3.signed_irreducible_of_virtual_norm_one_pf39 hvirtG hself
 
 /- Source leaf for PF `(13.9)(b)`: Isaacs Lemma 3.14 applied to the
 nonzero support of `λ^τ₁` over `G₀`. -/

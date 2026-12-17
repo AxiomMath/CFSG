@@ -5,6 +5,7 @@ public import CFSG.Dihedral.BrauerSuzuki
 public import CFSG.CharacterTheory.Semidihedral.Local.QuaternionNormalForm
 public import CFSG.LocalAnalysis.QuasithinUnique.ComponentNormalization
 public import CFSG.Walter.JRFacts
+import CFSG.Mathlib.GroupTheory.Sylow
 
 public section
 
@@ -224,7 +225,7 @@ theorem mul_self_eq_one_of_abelian_card_eight (hnonab : ∃ a b : G, a * b ≠ b
     rw [conj_pow] at hsq
     calc n * u = n * u * n⁻¹ * n := by group
       _ = u * n := by rw [hudef, hsq]
-  exact hu1 (Walter.eq_one_of_mem_sylow_of_commute_normalizer_of_simple hnonab P huP hcomm)
+  exact hu1 (eq_one_of_mem_sylow_of_commute_normalizer hnonab P huP hcomm)
 
 theorem isMulCommutative_of_card_eight
     (hnonab : ∃ a b : G, a * b ≠ b * a) (P : Sylow 2 G)

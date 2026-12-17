@@ -47,9 +47,9 @@ theorem lin28aOdd_core (hF : LinSwapStatement) (hN : LinNonswapStatement)
     have hm1 : m = 1 := by omega
     have hLx : Lx M (conjSubgroup g⁻¹ Z) = conjSubgroup g⁻¹ (Kx Q X) := by
       unfold Lx Kx
-      rw [conjSubgroup_inf, hnormX, conjSubgroup_inv_conj, hQYg]
+      rw [conjSubgroup_inf, hnormX, Tim78.EndHelp.conj_inv_conj, hQYg]
     have hcardT : Nat.card ↥(Lx M (conjSubgroup g⁻¹ Z)) = Nat.card Z ^ (n + 1) := by
-      rw [hLx, card_conjSubgroup, hKx]
+      rw [hLx, Stroth80.natCard_conjSubgroup, hKx]
     have hsq : ∀ t ∈ Lx M (conjSubgroup g⁻¹ Z), t * t = 1 := fun t ht => by
       rw [← pow_two]; exact Lx_sq_eq_one hsY hQY ht
     refine step6 hF hN hΓ hc hS S hn hm hsY hQY _ le_rfl ?_ ?_
@@ -126,13 +126,13 @@ theorem lin28aOdd_core (hF : LinSwapStatement) (hN : LinNonswapStatement)
           ⟨H, hAt, htA, ht1, (hTL ht).2, htQ⟩
         have hQAt : Q ⊓ QB (conjSubgroup g⁻¹ (conjSubgroup ga Z)) = ⊥ := by
           rw [QB_conj_of_isZConjugate H hA]
-          have h1 : Q = conjSubgroup g⁻¹ (QB X) := by rw [hQXg, conjSubgroup_inv_conj]
+          have h1 : Q = conjSubgroup g⁻¹ (QB X) := by rw [hQXg, Tim78.EndHelp.conj_inv_conj]
           have h2 : conjSubgroup g⁻¹ (QB X ⊓ QB (conjSubgroup ga Z)) = ⊥ := by
             rw [inf_comm, hQA]; exact Subgroup.map_bot _
           rw [conjSubgroup_inf] at h2
           rw [h1]; exact h2
         exact hasDim_of_sit hc hS hn hm hsAt hQAt htL
-    · rw [card_conjSubgroup, hS₁, hVc]
+    · rw [Stroth80.natCard_conjSubgroup, hS₁, hVc]
       exact Nat.pow_lt_pow_right (by have := H.q4; omega) (by omega)
 
 end CFSG.RankThree.GF2n.Smith81

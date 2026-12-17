@@ -6,6 +6,7 @@ import CFSG.Holt.General.DLineTools
 import CFSG.LocalAnalysis.ComponentClassification.GMS78BasicSylow
 import CFSG.RankThree.PartTwo.Sec15.Sylow155R1R0
 public import CFSG.RankThree.PartTwo.Sec21.HoltCatalog
+import CFSG.Mathlib.Algebra.Group.Nat.Even
 
 public section
 
@@ -20,15 +21,6 @@ section Abstract
 
 variable {Y : Type} [Group Y]
 
-private theorem res1U3_two_lt_two_pow {n : ℕ} (hn : 2 ≤ n) : 2 < 2 ^ n :=
-  calc 2 < 2 ^ 2 := by norm_num
-    _ ≤ 2 ^ n := Nat.pow_le_pow_right (by norm_num) hn
-
-private theorem res1U3_two_pow_mod_three {n : ℕ} (hn : Even n) : 2 ^ n % 3 = 1 := by
-  obtain ⟨k, rfl⟩ := hn
-  rw [← two_mul, pow_mul, Nat.pow_mod]
-  norm_num
-
 private noncomputable def res1U3Equiv {n : ℕ} (hn : 1 ≤ n) (e : Y ≃* projSU 3 2 n) :
     Y ≃* unitaryPSU (Sec4.unitaryFieldData_galoisField 2 n hn) 3 :=
   e.trans (Sec4.projSUEquivUnitaryPSU 2 n (Sec4.unitaryFieldData_galoisField 2 n hn))
@@ -38,14 +30,14 @@ theorem res1U3_exists_fusionBenderBorel [Finite Y] {n : ℕ} (hn : 2 ≤ n)
     ∃ f k : ℕ, 2 ≤ f ∧ CFSG.Open.fusionBenderBorel Y (2 ^ f) k := by
   have hU := Sec4.unitaryFieldData_galoisField 2 n (by omega)
   exact CFSG.Holt.General.exists_fusionBenderBorel_two_pow_of_fusionIsBenderGroup
-    (Sec21.fusionIsBenderGroup_of_mulEquiv (res1U3Equiv (by omega) e).symm
+    (QuasithinUnique.RankOneRecog.fusionIsBenderGroup_of_mulEquiv (res1U3Equiv (by omega) e).symm
       (CFSG.ASVolI.burnsideAut_d5u3_fusionIsBender hU hn))
 
 theorem res1U3_center_eq_bot {n : ℕ} (hn : 2 ≤ n) (e : Y ≃* projSU 3 2 n) :
     Subgroup.center Y = ⊥ := by
   set E := res1U3Equiv (by omega) e
   have h := KFacts.center_unitaryPSU_three_eq_bot (Sec4.unitaryFieldData_galoisField 2 n
-    (by omega)) (res1U3_two_lt_two_pow hn)
+    (by omega)) (two_lt_two_pow_lin hn)
   rw [eq_bot_iff]
   intro z hz
   have hEz : E z ∈ Subgroup.center _ := by
@@ -87,8 +79,8 @@ theorem res1U3_isSolvable_stabilizer [Finite Y] {n : ℕ} (hn : 0 < n) (heven : 
       map_mul' := fun a b => Subtype.ext (by simp) }
   have hU' := Sec4.unitaryFieldData_galoisField 2 n (by omega)
   have hI : ∀ σ τ : MulAut Y, KFacts.IsInnerAut (σ * τ * σ⁻¹ * τ⁻¹) :=
-    KFacts.isInnerAut_commutator_of_mulEquiv_unitaryPSU hU' (res1U3_two_pow_mod_three heven)
-      (res1U3_two_lt_two_pow hn2) (res1U3Equiv (by omega) e)
+    KFacts.isInnerAut_commutator_of_mulEquiv_unitaryPSU hU' (two_pow_mod_three_even heven)
+      (two_lt_two_pow_lin hn2) (res1U3Equiv (by omega) e)
   refine Group.isSolvable_of_ker_le_range φ Group.Abelianization.of ?_
   rw [Group.Abelianization.ker_of, commutator_def, Subgroup.commutator_le]
   rintro σ - τ -
@@ -120,11 +112,6 @@ end Abstract
 
 variable {G : Type} [Group G] [Finite G]
 
-omit [Finite G] in
-private theorem res1U3_conj_mem_pCoreOf {M : Subgroup G} {m v : G} (hm : m ∈ M)
-    (hv : v ∈ CFSG.Open.pCoreOf 2 M) : m * v * m⁻¹ ∈ CFSG.Open.pCoreOf 2 M :=
-  (Subgroup.mem_normalizer_iff.mp (CFSG.LieType.BorelTits.le_normalizer_pCoreOf 2 M hm) v).mp hv
-
 theorem res1_rho_mem_borel {A : Subgroup G} {c : G} {L M : Subgroup G}
     {Yc : Subgroup (Res1Q A L)} [Yc.Normal] (hS : Sec14Std G A c L) (hAM : A ≤ M)
     (h142 : Concl142 A (lB A)) (hY : Res1AtOf A c L M Yc) {n : ℕ} (hn : 0 < n)
@@ -141,7 +128,7 @@ theorem res1_rho_mem_borel {A : Subgroup G} {c : G} {L M : Subgroup G}
   have hWconj : ∀ m : ↥C, (m : G) ∈ M → ∀ q ∈ W, m * q * m⁻¹ ∈ W := by
     intro m hm q hq
     rw [hWdef, Subgroup.mem_subgroupOf, Subgroup.mem_inf] at hq ⊢
-    exact ⟨by simpa using res1U3_conj_mem_pCoreOf hm hq.1, (m * q * m⁻¹).2⟩
+    exact ⟨by simpa using Quasithin.H13.kzPCoreOfConj_kz3 hm hq.1, (m * q * m⁻¹).2⟩
   set Vh : Subgroup (MulAut ↥Yc) := (W.map π).map ρ with hVhdef
   set R₀ : Subgroup ↥Yc := Vh.comap MulAut.conj with hR₀def
   have hρconj : ∀ m : ↥C, (m : G) ∈ M → ∀ r ∈ R₀, ρ (π m) r ∈ R₀ := by

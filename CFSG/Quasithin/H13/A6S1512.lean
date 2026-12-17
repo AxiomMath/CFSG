@@ -1,6 +1,10 @@
 module
 
 public import CFSG.Quasithin.H13.A6S1516d
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Adapters.StatedClassicalSmallOrders
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Alternating_2
 
 public section
 
@@ -25,7 +29,7 @@ theorem exists_surjective_quot_of_alt6 {K : Subgroup G}
     · exfalso
       rw [h] at hP
       obtain ⟨k, hk⟩ := IsPGroup.iff_card.mp hP
-      rw [Subgroup.card_top, card_alt6] at hk
+      rw [Subgroup.card_top, ComponentClassification.CatalogueSchreierAlternating.DegreeSix.card_alternating_six] at hk
       have h3 : 3 ∣ 2 ^ k := hk ▸ (by norm_num : (3 : ℕ) ∣ 360)
       exact absurd (Nat.Prime.dvd_of_dvd_pow Nat.prime_three h3) (by norm_num)
   refine ⟨QuotientGroup.lift (CFSG.pCore 2 ↥K) φ hO2, fun y => ?_⟩
@@ -38,22 +42,22 @@ theorem a6CentralQuotient_of_isA6On (h1332 : Stmt13_3_2) (h13316 : Stmt13_3_16) 
   obtain ⟨hfive, -, -, -⟩ := h1332 G T L hH L hH.faithful
   have hLN : L ≤ Subgroup.normalizer (V : Set G) := hV.2.2.1
   obtain ⟨e⟩ := hA6V
-  obtain ⟨φ, hφ⟩ := exists_surjective_autOn hLN
+  obtain ⟨φ, hφ⟩ := Vol2.Ch11.SecB.exists_autOn_surjective hLN
   obtain ⟨φ₁, hφ₁⟩ := exists_surjective_quot_of_alt6 (e.toMonoidHom.comp φ) (e.surjective.comp hφ)
   have hle := Nat.card_le_card_of_surjective φ₁ hφ₁
-  rw [card_alt6] at hle
+  rw [ComponentClassification.CatalogueSchreierAlternating.DegreeSix.card_alternating_six] at hle
   rcases hfive with hf | h32 | hf | hhat | hu
   · obtain ⟨f⟩ := hf
-    rw [Nat.card_congr f.toEquiv, card_alt5] at hle
+    rw [Nat.card_congr f.toEquiv, card_alternatingGroup_fin_five] at hle
     omega
-  · rw [card_of_statedClassicalModel_psl32 (statedClassicalModel_of_lieModel_psl32 h32)] at hle
+  · rw [StatedAPI.card_of_statedClassicalModel_psl_three_two (statedClassicalModel_of_lieModel_psl32 h32)] at hle
     omega
   · obtain ⟨f⟩ := hf
     have hZ : Subgroup.center (↥L ⧸ CFSG.pCore 2 ↥L) = ⊥ := by
       rw [eq_bot_iff]
       intro z hz
       have h1 : f z ∈ Subgroup.center ↥(alternatingGroup (Fin 6)) :=
-        map_center_le_center f.toMonoidHom f.surjective ⟨z, hz, rfl⟩
+        map_center_le_center_of_surjective f.toMonoidHom f.surjective ⟨z, hz, rfl⟩
       rw [alternatingGroup.center_eq_bot (by simp), Subgroup.mem_bot] at h1
       rw [Subgroup.mem_bot]
       exact f.injective (h1.trans (map_one f).symm)
@@ -122,7 +126,7 @@ theorem conj_mem_V_of_le_M (hle : S.G1 ≤ Subgroup.normalizer (L : Set G)) {g :
 
 theorem G1_not_le_M (hna : ¬ IsElemAbelian 2 (conjClosure S.V3 S.G1)) :
     ¬ S.G1 ≤ Subgroup.normalizer (L : Set G) := fun hle => hna
-  (F7.isElemAbelian_mono S.elemAbelian_V
+  (RankThree.PartTwo.Sec5.isElemAbelian_of_le S.elemAbelian_V
     (conjClosure_le fun _ hg _ hv => S.conj_mem_V_of_le_M hle hg (S.V3_le_V hv)))
 
 theorem G1_mem_Hz_of_nonabelian (hna : ¬ IsElemAbelian 2 (conjClosure S.V3 S.G1)) :

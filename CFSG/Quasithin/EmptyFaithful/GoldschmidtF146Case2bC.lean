@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.EmptyFaithful.GoldschmidtF146Case2bB
 public import CFSG.Quasithin.Background.GoldschmidtS146RLat
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -83,13 +84,13 @@ theorem parabolics_of_isPSL_three {X : Type} [Group X] [Finite X] {m : ℕ} (hm 
   refine ⟨K, hF, hFin, fun j : Fin 2 => ((Q3 K j).map (proj 3 K)).map φ.symm.toMonoidHom, hcard,
     hres, fun j x hx => ?_, fun j => ?_, fun j => ?_⟩
   · have h1 : φ x ∈ Subgroup.normalizer (projUnitriangular 3 K : Set _) := by
-      rw [← hφ, GoldS146R.normalizer_map_equiv]
+      rw [← hφ, LocalAnalysis.WeakClosure81.w183finSp44Pair_normalizer_map]
       exact ⟨x, hx, rfl⟩
     rw [normalizer_projUnitriangular 2] at h1
     exact ⟨φ x, Subgroup.map_mono (upperTriangular_le_Q3 j) h1, by simp⟩
   · have hU' : U = (projUnitriangular 3 K).map φ.symm.toMonoidHom := by
       rw [← hφ]
-      simpa using (map_map_symm' φ.symm U).symm
+      simpa using (LocalAnalysis.WeakClosure81.w183finSp44Pair_map_map_symm φ.symm U).symm
     have h1 : projUnitriangular 3 K ≤ perfectCore ((Q3 K j).map (proj 3 K)) := by
       rw [← map_perfectCore]
       exact Subgroup.map_mono (unitriangular_le_perfectCore_Q3 hK4 j)
@@ -136,13 +137,13 @@ theorem parabolics_of_isPSp_four {X : Type} [Group X] [Finite X] {m : ℕ} (hm :
   refine ⟨K, hF, hFin, fun j : Fin 2 => ((Q2 K j).map (proj 2 K)).map φ.symm.toMonoidHom, hcard,
     hres, fun j x hx => ?_, fun j => ?_, fun j => ?_⟩
   · have h1 : φ x ∈ Subgroup.normalizer (projUnipotent 2 K : Set _) := by
-      rw [← hφ, GoldS146R.normalizer_map_equiv]
+      rw [← hφ, LocalAnalysis.WeakClosure81.w183finSp44Pair_normalizer_map]
       exact ⟨x, hx, rfl⟩
     rw [normalizer_projUnipotent (r := 2) 2 (by norm_num)] at h1
     exact ⟨φ x, Subgroup.map_mono (borelSubgroup_le_Q2 j) h1, by simp⟩
   · have hU' : U = (projUnipotent 2 K).map φ.symm.toMonoidHom := by
       rw [← hφ]
-      simpa using (map_map_symm' φ.symm U).symm
+      simpa using (LocalAnalysis.WeakClosure81.w183finSp44Pair_map_map_symm φ.symm U).symm
     have h1 : projUnipotent 2 K ≤ perfectCore ((Q2 K j).map (proj 2 K)) := by
       rw [← map_perfectCore]
       exact Subgroup.map_mono (unipotent_le_perfectCore_Q2 hK4 j)

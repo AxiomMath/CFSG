@@ -4,34 +4,23 @@ public import CFSG.Monster.GMS.ASegAmalgamZeta
 public import CFSG.Monster.GMS.S365Center
 public import Certificates.Certificate3015
 public import Certificates.Certificate3016
-public import Certificates.Certificate3017
 public import Certificates.Certificate3018
 public import Certificates.Certificate3019
 public import Certificates.Certificate3020
 public import Certificates.Certificate3021
-public import Certificates.Certificate3024
 public import Certificates.Certificate10032
 public import Certificates.Certificate10033
 public import Certificates.Certificate10034
 public import Certificates.Certificate10035
-public import Certificates.Certificate10037
-public import Certificates.Certificate10038
 public import Certificates.Certificate10039
-public import Certificates.Certificate10040
-public import Certificates.Certificate10041
 public import Certificates.Certificate10042
-public import Certificates.Certificate10043
-public import Certificates.Certificate10044
 public import Certificates.Certificate10045
-public import Certificates.Certificate10069
 public import Certificates.Certificate10070
-public import Certificates.Certificate10072
 public import Certificates.Certificate10073
-public import Certificates.Certificate10074
 public import Certificates.Certificate10075
-public import Certificates.Certificate10076
 public import Certificates.Certificate8955
 public import CFSG.Monster.GMS.Facts.Section4Coh
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -250,16 +239,16 @@ theorem key_identity
   obtain ⟨t, ht1, ht2, ht3⟩ := D.exists_t' EL hG
   obtain ⟨r, hr1, hr2, hr3⟩ := D.exists_r₀ EL hG
   have hsW : s ∈ Xt0 a y ⊓ C[z] :=
-    ⟨mem_Xt0_of_fix_or_swap h (Or.inr ⟨hs1, hs2⟩), mem_centralizer_of_conj_eq hs3⟩
+    ⟨mem_Xt0_of_fix_or_swap h (Or.inr ⟨hs1, hs2⟩), GH74.GLS.Stage4.Q9.mem_centralizer_of_conj_eq' hs3⟩
   have htW : t ∈ Xt0 a y ⊓ C[z] :=
-    ⟨mem_Xt0_of_transposition h ht1 ht2, mem_centralizer_of_conj_eq ht3⟩
+    ⟨mem_Xt0_of_transposition h ht1 ht2, GH74.GLS.Stage4.Q9.mem_centralizer_of_conj_eq' ht3⟩
   have hrW : r ∈ Xt0 a y ⊓ C[z] :=
-    ⟨mem_Xt0_of_cycle h hr1 hr2, mem_centralizer_of_conj_eq hr3⟩
+    ⟨mem_Xt0_of_cycle h hr1 hr2, GH74.GLS.Stage4.Q9.mem_centralizer_of_conj_eq' hr3⟩
   have hKW : ∀ k ∈ C[a] ⊓ C[y] ⊓ C[z], k ∈ asegW0 A Z a y z P.hZ := fun k hk =>
     mem_asegW0.2 ⟨⟨K_le_Xt0 a y hk.1, hk.2⟩, KeyId.of_mem P ⟨hk.1.1, hk.2⟩⟩
   have htW₀ : t ∈ asegW0 A Z a y z P.hZ :=
     mem_asegW0.2 ⟨htW, KeyId.of_mem P
-      ⟨mem_centralizer_of_conj_eq ht1, mem_centralizer_of_conj_eq ht3⟩⟩
+      ⟨GH74.GLS.Stage4.Q9.mem_centralizer_of_conj_eq' ht1, GH74.GLS.Stage4.Q9.mem_centralizer_of_conj_eq' ht3⟩⟩
   have hcz : ∀ u ∈ C[z], z'⁻¹ * Z u = Z u * z'⁻¹ := fun u hu => by
     have c1 : Commute (Z u) z' := Subgroup.mem_centralizer_singleton_iff.1 (P.hZ.map_mem u hu)
     exact c1.inv_right.eq.symm

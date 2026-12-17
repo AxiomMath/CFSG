@@ -7,6 +7,8 @@ public import CFSG.Sporadic.FischerOddCore.Fi24AlmostSimple
 public import CFSG.Sporadic.FischerOddCore.Fi24R2CompBase
 public import CFSG.Sporadic.FischerOddCore.FischerOuterBasic
 public import CFSG.Sporadic.Schreier.MathieuOddCoreWords
+import CFSG.Mathlib.Data.Bool.Basic
+import CFSG.Init.Prelude
 
 public section
 
@@ -48,19 +50,8 @@ theorem findU_spec {sl : List (ℕ × List ℕ × List ℕ)} {k : ℕ} (h : ∃ 
 theorem lIf_true {t e : List ℕ} : lIf true t e = t := rfl
 theorem lIf_false {t e : List ℕ} : lIf false t e = e := rfl
 
-theorem beq_of {a b : ℕ} (h : a = b) : Nat.beq a b = true := by rw [h, Nat.beq_refl]
-theorem beq_ne {a b : ℕ} (h : a ≠ b) : Nat.beq a b = false := by
-  cases e : Nat.beq a b
-  · rfl
-  · exact absurd (Nat.eq_of_beq_eq_true e) h
-theorem ble_of {a b : ℕ} (h : a ≤ b) : Nat.ble a b = true := Nat.ble_eq.mpr h
-theorem ble_ne {a b : ℕ} (h : ¬ a ≤ b) : Nat.ble a b = false := by
-  cases e : Nat.ble a b
-  · rfl
-  · exact absurd (Nat.ble_eq.mp e) h
-
 theorem wordElt_single (l : ℕ) : wordElt [l] = pairG gs l := by
-  rw [wordElt_cons, wordElt_nil, mul_one]
+  rw [Fi24Pump.wordElt_cons, wordElt_nil, mul_one]
 
 theorem genG_letter (z : ℕ) (hz2 : 2 ≤ z) (hz5 : z ≤ 5) :
     wordElt (letU [] z) = CFSG.Sporadic.Fi24.genG (decC z) := by
@@ -76,16 +67,16 @@ theorem letU_lt {sl : List (ℕ × List ℕ × List ℕ)} (hsl : ∀ e ∈ sl, �
   intro l hl
   unfold letU at hl
   by_cases h5 : z ≤ 5
-  · rw [ble_of h5, lIf_true] at hl
+  · rw [ble_true h5, lIf_true] at hl
     by_cases h3 : z ≤ 3
-    · rw [ble_of h3, lIf_true] at hl
+    · rw [ble_true h3, lIf_true] at hl
       by_cases h2 : z = 2
-      · rw [beq_of h2, lIf_true] at hl; simp at hl; omega
-      · rw [beq_ne h2, lIf_false] at hl; simp at hl; omega
+      · rw [beq_t h2, lIf_true] at hl; simp at hl; omega
+      · rw [CFSG.KS.Fi24Net.beq_false h2, lIf_false] at hl; simp at hl; omega
     · rw [ble_ne h3, lIf_false] at hl
       by_cases h4 : z = 4
-      · rw [beq_of h4, lIf_true] at hl; simp at hl; omega
-      · rw [beq_ne h4, lIf_false] at hl; simp at hl; omega
+      · rw [beq_t h4, lIf_true] at hl; simp at hl; omega
+      · rw [CFSG.KS.Fi24Net.beq_false h4, lIf_false] at hl; simp at hl; omega
   · rw [ble_ne h5, lIf_false] at hl
     have hf : ∀ l ∈ findU sl (Nat.sub (Nat.shiftRight z 1) 3), l < 26 := by
       intro l hl
@@ -100,7 +91,7 @@ theorem letU_lt {sl : List (ℕ × List ℕ × List ℕ)} (hsl : ∀ e ∈ sl, �
           | cons a l' ih =>
             intro hk'
             change Bool.rec (findU l' k) a.2.2 (Nat.beq a.1 k) = []
-            rw [beq_ne (fun e => hk' ⟨a, List.mem_cons_self, e⟩)]
+            rw [CFSG.KS.Fi24Net.beq_false (fun e => hk' ⟨a, List.mem_cons_self, e⟩)]
             exact ih (fun ⟨e, he, h⟩ => hk' ⟨e, List.mem_cons_of_mem a he, h⟩)
         rw [key sl _ hk] at hl
         exact absurd hl List.not_mem_nil
@@ -112,7 +103,7 @@ theorem letU_lt {sl : List (ℕ × List ℕ × List ℕ)} (hsl : ∀ e ∈ sl, �
 
 theorem letU_small {sl : List (ℕ × List ℕ × List ℕ)} {z : ℕ} (hz : z ≤ 5) : letU sl z = letU [] z := by
   unfold letU
-  rw [ble_of hz, lIf_true, lIf_true]
+  rw [ble_true hz, lIf_true, lIf_true]
 
 theorem expU_lt {sl : List (ℕ × List ℕ × List ℕ)} (hsl : ∀ e ∈ sl, ∀ l ∈ e.2.2, l < 26) :
     ∀ (w : List ℕ), ∀ l ∈ expU sl w, l < 26
@@ -128,7 +119,7 @@ theorem wordElt_expU {sl : List (ℕ × List ℕ × List ℕ)} :
   | [] => rfl
   | z :: w => by
     change wordElt (letU sl z ++ expU sl w) = _
-    rw [wordElt_append, wordElt_expU w, List.map_cons, List.prod_cons]
+    rw [Fi24Pump.wordElt_append, wordElt_expU w, List.map_cons, List.prod_cons]
 
 theorem cb_mem {t : ℕ} (ht : t < 6) : CFSG.Sporadic.Fi24.Native.chainBase[t]! ∈ cb := by
   rw [chainBase_eq]
@@ -187,10 +178,10 @@ theorem wordElt_eq_slpG (hB : Bridge) {sl : List (ℕ × List ℕ × List ℕ)}
         rw [hsh, hfu, hland]
         by_cases hev : z % 2 = 0
         · have hd : decC z = ((z / 2 : ℕ) : ℤ) := by unfold decC; rw [ite_eq_right (by omega)]
-          rw [beq_of hev, lIf_true, hIH, ite_eq_left (by rw [hd]; exact_mod_cast (by omega : 0 < z / 2))]
+          rw [beq_t hev, lIf_true, hIH, ite_eq_left (by rw [hd]; exact_mod_cast (by omega : 0 < z / 2))]
         · have hd : decC z = -((z / 2 : ℕ) : ℤ) := by unfold decC; rw [ite_eq_left (by omega)]
           have hp : (0 : ℤ) < ((z / 2 : ℕ) : ℤ) := by exact_mod_cast (by omega : 0 < z / 2)
-          rw [beq_ne hev, lIf_false, wordElt_invC hB (h2 e'' he''), hIH,
+          rw [CFSG.KS.Fi24Net.beq_false hev, lIf_false, wordElt_invC hB (h2 e'' he''), hIH,
             ite_eq_right (by rw [hd]; omega)]
   exact fun e he => key e.1 e he rfl
 

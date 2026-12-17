@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.Recognition.Stroth.Str83G4Frame
 public import CFSG.GroupTheory.CommutatorModSection
+import CFSG.Shared.Open.LocalVocabulary
 
 public section
 
@@ -46,10 +47,10 @@ private theorem chiefSeries_z2_count_eq_one
       obtain ⟨eL⟩ := hL2
       exact ⟨(oTwoQuotSupEquiv hF.1.symm).trans eL⟩
     obtain ⟨A, hAmax, hAQ2⟩ :=
-      Ch3g316.exists_isMaxElemAbelian_not_le_pCoreOf (T := S) (Q := Q2 L1 L2 S) hJ2
+      S15223.exists_isMaxElemAbelian_not_le (Q := S) (O := Q2 L1 L2 S) hJ2
     have hZ2Q2 : Z2 L1 L2 S ≤ Q2 L1 L2 S := A4.omegaOneCenterOf_le (Q2 L1 L2 S)
     have hZ2c : Z2 L1 L2 S ≤ Subgroup.centralizer (Q2 L1 L2 S : Set G) :=
-      (A4.omegaOneCenterOf_le_centerOf (Q2 L1 L2 S)).trans
+      (RankThree.PartTwo.Sec15.SimsBaumann.sbred_omegaOneCenterOf_le (Q2 L1 L2 S)).trans
         (A4.centerOf_le_centralizer (Q2 L1 L2 S))
     have hcomm : ⁅Z2 L1 L2 S, A ⊓ Q2 L1 L2 S⁆ = ⊥ :=
       Subgroup.commutator_eq_bot_iff_le_centralizer.mpr

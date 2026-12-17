@@ -1,6 +1,9 @@
 module
 
 public import CFSG.LocalAnalysis.EvenSmallLie.ThreeTransposition.Section24
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Shared.Mathlib.FieldTheory.Finite.Basic_4
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement_3
 
 public section
 
@@ -14,9 +17,9 @@ theorem isThreeTranspositionSet_of_ker_eq {Q : Type} [Group Q] {D : Set G}
     (hbar : ∀ a ∈ D, ∀ b ∈ D, orderOf (π a * π b) ∈ ({1, 2, 3} : Set ℕ))
     (hdt : ∀ d ∈ D, d * t ∉ D) : IsThreeTranspositionSet D := by
   refine ⟨hD2, fun g _ x hx => hDinv g x hx, fun a ha b hb => ?_⟩
-  have ha2 := mul_self_of_orderOf (hD2 a ha)
+  have ha2 := mul_self_eq_one_of_orderOf_eq_two (hD2 a ha)
   have hker : ∀ x : G, π x = 1 ↔ x = 1 ∨ x = t := fun x => by
-    rw [← MonoidHom.mem_ker, hπ, mem_zpowers_iff_of_mul_self (mul_self_of_orderOf ht2)]
+    rw [← MonoidHom.mem_ker, hπ, mem_zpowers_iff_of_mul_self (mul_self_eq_one_of_orderOf_eq_two ht2)]
   have hpow : π ((a * b) ^ 2) = 1 ∨ π ((a * b) ^ 3) = 1 := by
     rw [map_pow, map_pow, map_mul, ← orderOf_dvd_iff_pow_eq_one, ← orderOf_dvd_iff_pow_eq_one]
     rcases hbar a ha b hb with h | h | h
@@ -30,7 +33,7 @@ theorem isThreeTranspositionSet_of_ker_eq {Q : Type} [Group Q] {D : Set G}
     ·
       refine absurd ?_ (hdt a ha)
       have e : b * a * b⁻¹ = a * t := by
-        rw [← h', inv_of_orderOf (hD2 b hb), pow_two]
+        rw [← h', z_inv_eq (hD2 b hb), pow_two]
         calc b * a * b = a * a * (b * a * b) := by rw [ha2, one_mul]
           _ = a * (a * b * (a * b)) := by simp only [mul_assoc]
       rw [← e]
@@ -41,7 +44,7 @@ theorem isThreeTranspositionSet_of_ker_eq {Q : Type} [Group Q] {D : Set G}
     ·
       refine absurd ?_ (hdt a ha)
       have e : b * a * b * (b * a)⁻¹ = a * t := by
-        rw [← h', mul_inv_rev, inv_of_orderOf (hD2 a ha), inv_of_orderOf (hD2 b hb),
+        rw [← h', mul_inv_rev, z_inv_eq (hD2 a ha), z_inv_eq (hD2 b hb),
           show (3 : ℕ) = 2 + 1 from rfl, pow_succ, pow_two]
         calc b * a * b * (a * b) = a * a * (b * a * b * (a * b)) := by rw [ha2, one_mul]
           _ = a * (a * b * (a * b) * (a * b)) := by simp only [mul_assoc]

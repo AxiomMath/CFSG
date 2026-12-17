@@ -59,7 +59,7 @@ theorem ggF4TwoSCNoTwoLocal_holds :
   have hex : ∃ α : adjointGroup .F4 K ≃* adjointGroup .F4 K,
       (E.map e.toMonoidHom).map α.toMonoidHom ≤ C3Levi K := by
     obtain ⟨g, hg⟩ := exists_conj_le_C3Levi_or_B3Levi hK hS'ne hS' hnorm'
-      (TableB.isPGroup_of_isElemAbelian hE') (by rw [hcard'])
+      (LocalAnalysis.GLTheoremB.isPGroup_of_isElemAbelian' hE') (by rw [hcard'])
     rcases hg with hC | hB
     · exact ⟨MulAut.conj g, hC⟩
     · refine ⟨(graphAutF4 K).symm * MulAut.conj g, ?_⟩

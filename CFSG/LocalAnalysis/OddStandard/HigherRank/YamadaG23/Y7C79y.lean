@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.ComponentInitial.FourGroupCommuting
 public import CFSG.LocalAnalysis.OddStandard.HigherRank.YamadaG23.Y54R
 public import CFSG.LocalAnalysis.OddStandard.HigherRank.YamadaG23.Y7S2
+import CFSG.Mathlib.Algebra.Divisibility.Finite
 
 public section
 
@@ -14,39 +15,6 @@ open CFSG.LocalAnalysis.ComponentInitial.FourGroup
 open scoped commutatorElement
 
 variable {G : Type} [Group G] [Finite G] {L : Subgroup G}
-
-private theorem y7c_eq_of_sq_eq_one_of_isCyclic {Z : Type*} [Group Z] [Finite Z] [IsCyclic Z]
-    {a b : Z} (ha : a ^ 2 = 1) (hb : b ^ 2 = 1) (ha1 : a ≠ 1) (hb1 : b ≠ 1) : a = b := by
-  classical
-  have := Fintype.ofFinite Z
-  by_contra hab
-  have h := IsCyclic.card_pow_eq_one_le (α := Z) (n := 2) (by norm_num)
-  have hsub : ({1, a, b} : Finset Z) ⊆ Finset.univ.filter (fun x : Z => x ^ 2 = 1) := by
-    intro x hx
-    simp only [Finset.mem_insert, Finset.mem_singleton] at hx
-    simp only [Finset.mem_filter, Finset.mem_univ, true_and]
-    rcases hx with rfl | rfl | rfl
-    · simp
-    · exact ha
-    · exact hb
-  have hcard : ({1, a, b} : Finset Z).card = 3 := by
-    rw [Finset.card_insert_of_notMem, Finset.card_insert_of_notMem, Finset.card_singleton]
-    · simpa using hab
-    · simp only [Finset.mem_insert, Finset.mem_singleton, not_or]
-      exact ⟨Ne.symm ha1, Ne.symm hb1⟩
-  have := Finset.card_le_card hsub
-  omega
-
-theorem y7c_t_sq (s : Setting3 G L) : s.t ^ 2 = 1 := by
-  simpa [s.t_order] using pow_orderOf_eq_one s.t
-
-theorem y7c_card_M3 (c : Ctx5 G L) (hH : F33Hyp c.s c.e) : Nat.card ↥(M3 c.s) = 2 ^ 6 := by
-  have hF : c.s.fr.F ≤ M3 c.s := (y54_M3_cand c hH).1
-  have h := Subgroup.relIndex_mul_card (H := c.s.fr.F) (K := M3 c.s)
-  rw [inf_of_le_left hF] at h
-  rw [y54_M3_relIndex c hH, (y54_F_isE3 hH).2] at h
-  rw [← h]
-  norm_num
 
 theorem y7c_M3_elem (c : Ctx7 G L) (hH : F33Hyp c.s c.e) (h57 : c.toCtx5.Fact57) :
     IsElemAbelian 2 (M3 c.s) := by
@@ -83,7 +51,7 @@ theorem y7c_M3_elem (c : Ctx7 G L) (hH : F33Hyp c.s c.e) (h57 : c.toCtx5.Fact57)
       intro h
       exact hd1 (by simpa using congrArg Subtype.val h)
     exact hzd (congrArg Subtype.val
-      (y7c_eq_of_sq_eq_one_of_isCyclic hzV2 hdV2 hzV1 hdV1))
+      (eq_of_sq_eq_one_of_isCyclic hzV2 hdV2 hzV1 hdV1))
 
 theorem y7c_conjSub_t_M3 (c : Ctx5 G L) (hH : F33Hyp c.s c.e) :
     conjSub c.s.t (M3 c.s) = M3 c.s := by

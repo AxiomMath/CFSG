@@ -4,6 +4,7 @@ public import CFSG.HardMathSupport.Curtis.NaturalModuleCensus.NodeWitnesses.Spin
 public import CFSG.HardMathSupport.Curtis.NaturalModuleCensus.NodeWitnesses.SpinMinus
 public import CFSG.LocalAnalysis.AGLEmbedding.ToralCensusHubPrime
 public import CFSG.LocalAnalysis.AGLEmbedding.ToralCensusCent
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
 
 public section
 
@@ -62,7 +63,7 @@ theorem centralizerEscapes_of_isLieOfTorus_d {X : Type} [Group X] [Finite X] {p 
       finite_spinGroup_of_ker _ (coe_ker_spinMatrix_quadPlus (n := r) (K := F))
     exact centralizerEscapes_of_hubWitnesses_of_rankOneNode (borelQuotient_spinPlus hn3 e') rfl
       (by rw [hcardq]; exact hq4) (rankOneNode_spinPlus hn3) (hubWitnesses_spinPlus hn) hp hp5
-      (by rw [hcardq]; exact hnt.2.trans (sub_one_dvd_sq_sub_one _))
+      (by rw [hcardq]; exact hnt.2.trans (LocalAnalysis.UniquenessCase.PartOne.Theorem82E3.pred_dvd_sq_sub_one _))
   | _ => exact hd.elim
 
 theorem centralizerEscapes_of_isLieOfTorus_twistedD {X : Type} [Group X] [Finite X] {p : ℕ}

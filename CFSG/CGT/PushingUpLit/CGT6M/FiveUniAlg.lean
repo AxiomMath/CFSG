@@ -5,6 +5,7 @@ public import Mathlib.LinearAlgebra.Matrix.ToLin
 public import Mathlib.LinearAlgebra.Matrix.SchurComplement
 public import Mathlib.FieldTheory.Finite.Basic
 public import Mathlib.GroupTheory.SpecificGroups.Cyclic
+import CFSG.Mathlib.Data.Matrix.Mul
 
 public section
 
@@ -48,10 +49,6 @@ theorem su_hh_eq_zero_of_forall {x : Fin 4 → K} (h : ∀ y, suHh fb x y = 0) :
   have h2 : fb (x i) = 0 := by simpa [dotProduct, Pi.single_apply] using this
   simpa using (map_eq_zero_iff fb (RingHom.injective fb)).mp h2
 
-theorem su_dot_mulVec_left4 (M : Matrix (Fin 4) (Fin 4) K) (y w : Fin 4 → K) :
-    (M *ᵥ y) ⬝ᵥ w = y ⬝ᵥ (Mᵀ *ᵥ w) := by
-  rw [dotProduct_comm, Matrix.dotProduct_mulVec, Matrix.mulVec_transpose, dotProduct_comm]
-
 theorem su_cj_mulVec (A : Matrix (Fin 4) (Fin 4) K) (x : Fin 4 → K) :
     suCj fb (A *ᵥ x) = (A.map fb) *ᵥ suCj fb x := by
   funext i
@@ -59,7 +56,7 @@ theorem su_cj_mulVec (A : Matrix (Fin 4) (Fin 4) K) (x : Fin 4 → K) :
 
 theorem su_hh_mulVec_left (A : Matrix (Fin 4) (Fin 4) K) (x y : Fin 4 → K) :
     suHh fb (A *ᵥ x) y = suHh fb x ((A.map fb)ᵀ *ᵥ y) := by
-  rw [suHh, su_cj_mulVec, su_dot_mulVec_left4]
+  rw [suHh, su_cj_mulVec, mk_dot_mulVec]
   rfl
 
 theorem su_hh_unitary {U : Matrix (Fin 4) (Fin 4) K} (hU : (U.map fb)ᵀ * U = 1) (x y : Fin 4 → K) :

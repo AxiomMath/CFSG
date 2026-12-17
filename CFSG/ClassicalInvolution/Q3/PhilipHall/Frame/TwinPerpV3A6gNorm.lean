@@ -1,6 +1,8 @@
 module
 
 public import CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.TwinPerpV3A6gCls
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -38,10 +40,6 @@ theorem tl_conj_E8 (c f b) : tl c * E8 f b * (tl c)⁻¹ = E8 (sh c f) b := by
 
 theorem permBar_lin (A) : permBar 8 (lin A) = aperm A 0 := permBar_mkQ _
 
-theorem ofPerm_inv' (σ : Equiv.Perm (Fin 8)) : (ofPerm σ)⁻¹ = ofPerm σ⁻¹ := by
-  apply inv_eq_of_mul_eq_one_right
-  rw [ofPerm_mul, mul_inv_cancel, ofPerm_one]
-
 theorem lin_conj_tl (A : Matrix.SpecialLinearGroup (Fin 3) (ZMod 2)) (v : Fin 3 → ZMod 2) :
     lin A * tl v * (lin A)⁻¹ = tl (A.1 *ᵥ v) := by
   have h := comm_aperm_trans A 0 v
@@ -50,9 +48,9 @@ theorem lin_conj_tl (A : Matrix.SpecialLinearGroup (Fin 3) (ZMod 2)) (v : Fin 3 
       calc aperm A 0 * aperm 1 v * (aperm A 0)⁻¹
           = (aperm A 0 * aperm 1 v * (aperm A 0)⁻¹ * (aperm 1 v)⁻¹) * aperm 1 v := by group
         _ = _ := by rw [h]
-    rw [this, aperm_one_mul, add_assoc, two_smul_zero, add_zero]
+    rw [this, aperm_one_mul, add_assoc, add_self_v, add_zero]
   unfold lin tl
-  rw [← map_inv, ← map_mul, ← map_mul, ofPerm_inv', ofPerm_mul, ofPerm_mul, h2]
+  rw [← map_inv, ← map_mul, ← map_mul, A6h1.ofPerm_inv, ofPerm_mul, ofPerm_mul, h2]
 
 theorem lin_conj_E8 (A : Matrix.SpecialLinearGroup (Fin 3) (ZMod 2)) (f b) :
     lin A * E8 f b * (lin A)⁻¹ = E8 (actV (aperm A 0) f) (A.1 *ᵥ b) := by
@@ -122,7 +120,7 @@ theorem mem_e29Sub_decomp {g : AEQ 8} (hg : g ∈ e29Sub) :
   refine ⟨w.vec, b, A, hw.1.1, ?_⟩
   unfold vbar tl lin
   rw [← map_mul, ← map_mul, ofPerm_mul, ← aperm_split, hAb]
-  exact congrArg (mkQ 8) (eq_ofVec_mul_ofPerm w)
+  exact congrArg (mkQ 8) (A6S.CertB.eq_ofVec_mul_ofPerm w)
 
 theorem normBy_vbar_AE {f₀} (h : EvF f₀) : NormBy AE (vbar 8 f₀) := by
   intro x hx

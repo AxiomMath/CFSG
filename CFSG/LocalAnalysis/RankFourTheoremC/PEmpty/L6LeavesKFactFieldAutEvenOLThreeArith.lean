@@ -2,6 +2,7 @@ module
 
 public import Mathlib.NumberTheory.Padics.PadicVal.Basic
 public import Mathlib.Algebra.BigOperators.Fin
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
 
 public section
 
@@ -10,11 +11,6 @@ namespace CFSG.LocalAnalysis.RankFourTheoremC.PEmpty
 namespace KFAE
 
 namespace OLThreeAdic
-
-theorem two_pow_mod_nine (n : ℕ) : 2 ^ n % 9 = 2 ^ (n % 6) % 9 := by
-  conv_lhs => rw [← Nat.div_add_mod n 6, pow_add, pow_mul]
-  rw [Nat.mul_mod, Nat.pow_mod]
-  norm_num
 
 theorem prime_mod_six {p : ℕ} (hp : p.Prime) (h5 : 5 ≤ p) : p % 6 = 1 ∨ p % 6 = 5 := by
   have h2 : ¬ 2 ∣ p := fun h => by
@@ -68,12 +64,8 @@ theorem padicValNat_three_prod {ι : Type*} (s : Finset ι) (f : ι → ℕ) (hf
     padicValNat 3 (∏ i ∈ s, f i) = ∑ i ∈ s, padicValNat 3 (f i) := by
   have h := Nat.factorization_prod hf
   simp only [Nat.padicValNat_def]
-  rw [← Nat.factorization_def (∏ i ∈ s, f i) Nat.prime_three, h, _root_.Finsupp.finsetSum_apply]
+  rw [← Nat.factorization_def (∏ i ∈ s, f i) Nat.prime_three, h, sum_apply]
   exact Finset.sum_congr rfl fun i _ => Nat.factorization_def (f i) Nat.prime_three
-
-theorem not_three_dvd_two_pow (m : ℕ) : ¬ 3 ∣ 2 ^ m := fun h => by
-  have := Nat.Prime.dvd_of_dvd_pow Nat.prime_three h
-  omega
 
 theorem two_le_two_pow_mul {p m : ℕ} (hp : 1 ≤ p) (hm : 1 ≤ m) : 2 ≤ 2 ^ (p * m) :=
   calc 2 = 2 ^ 1 := (pow_one 2).symm

@@ -3,6 +3,7 @@ module
 public import Certificates.Kernel.Om2K.ChecksL
 public import CFSG.Certificates.Kernel.BfsPinSetSound
 import CFSG.Certificates.Kernel.HexaStabKGlue
+import CFSG.Mathlib.Data.Array
 
 @[expose] public section
 
@@ -17,12 +18,6 @@ open CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.Twin1711.Om2Check
 open CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.Twin1711.Om1Check (reflTab wA)
 open CertificateChecks.KernelLC.E8 (RT)
 
-theorem band {a b : Bool} (h : Bool.rec (motive := fun _ => Bool) false b a = true) :
-    a = true ∧ b = true := by
-  cases a
-  · exact absurd h Bool.false_ne_true
-  · exact ⟨rfl, h⟩
-
 abbrev Cn (p : Nat) : Prop := canonK 480 9 (mask 9) (480 * 9) p = true
 
 abbrev Cn2 (p : Nat) : Prop := canonK 240 8 (mask 8) (240 * 8) p = true
@@ -30,8 +25,8 @@ abbrev Cn2 (p : Nat) : Prop := canonK 240 8 (mask 8) (240 * 8) p = true
 theorem okK_iff {p : Nat} (h : okK p = true) :
     Cn p ∧ permOK 480 9 (mask 9) (480 * 9) p (pinv p) = true ∧ Cn (pinv p) := by
   unfold okK at h
-  obtain ⟨h1, h2⟩ := band h
-  exact ⟨h1, band h2⟩
+  obtain ⟨h1, h2⟩ := SporSch.Pf.band_t h
+  exact ⟨h1, SporSch.Pf.band_t h2⟩
 
 theorem compA_pc {p q : Nat} (hp : Cn p) (hq : Cn q) :
     compA 480 (unpack 480 9 p) (unpack 480 9 q) = unpack 480 9 (pc p q) := compA_unpack hp hq
@@ -67,19 +62,6 @@ theorem cn_RT {r : Nat} (hr : r < 240) : Cn2 (RT r) := allN_spec kRT r hr
 theorem idA2_eq : idA 240 = unpack 240 8 (pidn 240 8) := (idK_sound kId2).symm
 
 theorem cn_pid2 : Cn2 (pidn 240 8) := kPid2
-
-theorem get_append_right {a b : Array (Array Nat)} {i : Nat} (h1 : a.size ≤ i)
-    (h2 : i < a.size + b.size) : (a ++ b)[i]! = b[i - a.size]! := by
-  rw [getElem!_pos (a ++ b) i (by simp; omega), getElem!_pos b (i - a.size) (by omega),
-    Array.getElem_append_right h1]
-
-theorem get_append_left {a b : Array (Array Nat)} {i : Nat} (h1 : i < a.size) :
-    (a ++ b)[i]! = a[i]! := by
-  rw [getElem!_pos (a ++ b) i (by simp; omega), getElem!_pos a i h1, Array.getElem_append_left h1]
-
-theorem get_map {a : Array (Array Nat)} {f : Array Nat → Array Nat} {i : Nat} (h : i < a.size) :
-    (a.map f)[i]! = f a[i]! := by
-  rw [getElem!_pos (a.map f) i (by simpa using h), getElem!_pos a i h, Array.getElem_map]
 
 theorem wA_eq : ∀ w : List Nat, (∀ r ∈ w, r < 240) →
     wA (reflTab ()) w = unpack 240 8 (wAK w) ∧ Cn2 (wAK w)
@@ -137,9 +119,6 @@ theorem pairA_eq {A B : Nat} (hA : Cn2 A) (hB : Cn2 B) :
       simp [unpack]
       rfl
 
-theorem omWords_lt : ∀ i < 8, ∀ r ∈ CFSG.EvenSmallLie.OmegaEight.Weyl.omWords.getD i [], r < 240 := by
-  decide
-
 theorem yW_lt : ∀ i < 8, ∀ r ∈ yW.getD i [], r < 240 := by decide
 
 theorem genY_get {i : Nat} (hi : i < 8) : (genY (reflTab ()))[i]! = unpack 480 9 (gYK i) := by
@@ -157,9 +136,9 @@ theorem letters_get {l : Nat} (hl : l < 16) : (lettersY (reflTab ()))[l]! = unpa
   have hs : (genY (reflTab ())).size = 8 := by simp [genY]
   unfold lettersY
   by_cases h : l < 8
-  · rw [get_append_left (by omega), genY_get h, Nat.eq_of_beq_eq_true (allN_spec kGY l h)]
+  · rw [Batch75337.getElem!_append_left (by omega), genY_get h, Nat.eq_of_beq_eq_true (allN_spec kGY l h)]
   · have hj : l - 8 < 8 := by omega
-    rw [get_append_right (by omega) (by simp [hs]; omega), hs, get_map (by omega), genY_get hj,
+    rw [CFSG.append_get_right7256 (by omega) (by simp [hs]; omega), hs, get_map (by omega), genY_get hj,
       ← Nat.eq_of_beq_eq_true (allN_spec kGY (l - 8) hj), invCand_pinv (L_ok (by omega))]
     have e := Nat.eq_of_beq_eq_true (allN_spec kInv (l - 8) hj)
     have e2 : Nat.add (l - 8) 8 = l := by

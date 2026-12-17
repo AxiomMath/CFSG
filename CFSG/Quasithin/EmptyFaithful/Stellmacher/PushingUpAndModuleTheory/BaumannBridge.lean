@@ -12,30 +12,19 @@ open scoped commutatorElement
 
 variable {G : Type} [Group G] [Finite G]
 
-theorem pCoreOf_top_eq (H : Type) [Group H] :
-    pCoreOf 2 (⊤ : Subgroup H) = CFSG.Open.pCore 2 H := by
-  have := CFSG.LieType.BorelTits.map_pCore_mulEquiv 2 (Subgroup.topEquiv : (⊤ : Subgroup H) ≃* H)
-  unfold pCoreOf
-  rw [← this]
-  rfl
-
-omit [Finite G] in
-theorem mem_pCoreOf_iff {X : Subgroup G} (x : ↥X) :
-    (x : G) ∈ pCoreOf 2 X ↔ x ∈ CFSG.Open.pCore 2 ↥X := CFSG.mem_openPCoreOf_iff_open x
-
 omit [Finite G] in
 theorem charTwo_top_of_pushHyp {X P Z : Subgroup G} (h : PushHyp X P Z) :
     CharTwo (⊤ : Subgroup ↥X) := by
-  rw [CharTwo, pCoreOf_top_eq]
+  rw [CharTwo, ASVolI.burnsideB2d_pCoreOf_top]
   rintro y ⟨-, hy⟩
   have hZX : Z ≤ X := h.le_core.trans (CFSG.LieType.BorelTits.pCoreOf_le 2 X)
   have : (y : G) ∈ pCoreOf 2 X := by
     refine h.mem_core_of_centralizes y.2 ?_
     rw [Subgroup.mem_centralizer_iff]
     intro z hz
-    have hz' : (⟨z, hZX hz⟩ : ↥X) ∈ CFSG.Open.pCore 2 ↥X := (mem_pCoreOf_iff _).mp (h.le_core hz)
+    have hz' : (⟨z, hZX hz⟩ : ↥X) ∈ CFSG.Open.pCore 2 ↥X := (RankThree.PartTwo.Sec15.mem_pCoreOf_iff1523 _).mp (h.le_core hz)
     exact congrArg Subtype.val (Subgroup.mem_centralizer_iff.mp hy _ hz')
-  exact (mem_pCoreOf_iff y).mp this
+  exact (RankThree.PartTwo.Sec15.mem_pCoreOf_iff1523 y).mp this
 
 omit [Finite G] in
 theorem noCharNormal_subgroupOf {X P : Subgroup G} (hPX : P ≤ X) (hnc : NoCharNormal P X) :
@@ -181,7 +170,7 @@ theorem baumannC_of_natQuotSetting {X P Z : Subgroup G} (h : PushHyp X P Z)
   have hkey : ∀ q ∈ pCoreOf 2 X ⊓ oTwoUpper X, ∀ u ∈ X, Odd (orderOf u) → ⁅q, u⁆ ∈ Z := by
     intro q hq u huX hu
     obtain ⟨hqX, hqL⟩ := mem_oddOrderSubgroup_top_of_mem_oTwoUpper hq.2
-    have hqc : (⟨q, hqX⟩ : ↥X) ∈ CFSG.Open.pCore 2 ↥X := (mem_pCoreOf_iff _).mp hq.1
+    have hqc : (⟨q, hqX⟩ : ↥X) ∈ CFSG.Open.pCore 2 ↥X := (RankThree.PartTwo.Sec15.mem_pCoreOf_iff1523 _).mp hq.1
     have := commutator_mem_of_natQuotSetting hs (charTwo_top_of_pushHyp h)
       (noCharNormal_subgroupOf hPX hnc) (commutator_J_ne_bot h hP hnc) hqc hqL
       (u := ⟨u, huX⟩) (by rwa [Subgroup.orderOf_mk])
@@ -226,7 +215,7 @@ theorem baumannC_of_natQuotSetting {X P Z : Subgroup G} (h : PushHyp X P Z)
       exact Nat.Coprime.pow_right m (Nat.coprime_two_right.mpr hx)
     have hxU : ∀ u ∈ (pCoreOf 2 X ⊓ oTwoUpper X) ⊔ Z, x * u * x⁻¹ * u⁻¹ ∈ Z := by
       intro u hu
-      obtain ⟨n, hn, z, hz, rfl⟩ := mem_sup_of_le_normalizer hZnorm hu
+      obtain ⟨n, hn, z, hz, rfl⟩ := ABGTheoremB.exists_mul_of_mem_sup hZnorm hu
       have hnX : n ∈ X := (CFSG.LieType.BorelTits.pCoreOf_le 2 X) hn.1
       have h1 : x * n * x⁻¹ * n⁻¹ ∈ Z := by
         have e : x * n * x⁻¹ * n⁻¹ = ⁅n, x⁆⁻¹ := by

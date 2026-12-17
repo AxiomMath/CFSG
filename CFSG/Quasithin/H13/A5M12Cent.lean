@@ -4,6 +4,7 @@ module
 public import CFSG.Quasithin.H13.A5M12CentBase
 
 public import CFSG.Quasithin.Background.HMathieuFacts
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
 
 public section
 
@@ -45,7 +46,7 @@ theorem rhoC12_m24Pair_injective :
     have hle := rkIdx_le_of_proj W10_sq projYW projYW_surjective projYW_eq_one_iff
       (φ := t) (φ' := 1) (fun u => by rw [htapp, hfix, MulAut.one_apply])
     have htop : fixV (Subgroup.zpowers (1 : MulAut W10)) = ⊤ :=
-      eq_top_iff.mpr fun v _ => (H.Mathieu.mem_fixV_zpowers_iff).2 rfl
+      eq_top_iff.mpr fun v _ => (mem_fixV_zpowers_iff_apply).2 rfl
     have h0 : rkIdx (fixV (Subgroup.zpowers (1 : MulAut W10))) = 0 := by
       rw [htop, rkIdx, Subgroup.index_top, Nat.padicValNat_def, multiplicity_one_right]
     omega
@@ -57,7 +58,7 @@ theorem rhoC12_m24Pair_injective :
 theorem normalizer_rhoC12 :
     Subgroup.normalizer ((rhoC12 (m24Fix dodecadE) m24Fix_le_m24Pair).range :
       Set (MulAut W10)) = (rhoC12 m24Pair le_rfl).range := by
-  have := finite_mulAut W10
+  have := finite_mulAut_of_finite W10
   have := m24Fix_normal
   have hmap : ((m24Fix dodecadE).subgroupOf m24Pair).map (rhoC12 m24Pair le_rfl) =
       (rhoC12 (m24Fix dodecadE) m24Fix_le_m24Pair).range := by

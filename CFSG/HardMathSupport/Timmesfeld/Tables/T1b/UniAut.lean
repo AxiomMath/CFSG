@@ -5,6 +5,10 @@ public import CFSG.HardMathSupport.Timmesfeld.LinearRank.ProjRank
 public import CFSG.HardMathSupport.Lang.Coordinator.OuterFixedOrderPSUDescent
 public import CFSG.GH74.GLS.Stage4.T2F1LocH90
 import CFSG.GroupTheory.ElementaryAbelianTransport
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
+import CFSG.Shared.GroupTheory.ElementaryAbelianTransport_2
+import CFSG.Shared.Mathlib.Algebra.Ring.Aut
 
 public section
 
@@ -13,14 +17,6 @@ namespace CFSG.HardMathSupport.Timmesfeld.Tables.T1b
 open Matrix CFSG.Open CFSG.LocalAnalysis.ComponentInitial
 open CFSG.LocalAnalysis.ComponentInitial.UnitaryHigher
 open CFSG.ComponentClassification.OuterAutomorphisms (inner)
-
-theorem isElemAbelian_mono {p : ℕ} {G : Type*} [Group G] {E F : Subgroup G}
-    (hE : IsElemAbelian p E) (hle : F ≤ E) : IsElemAbelian p F :=
-  CFSG.Open.IsElemAbelian.mono hE hle
-
-theorem isElemAbelian_subgroupOf {p : ℕ} {G : Type*} [Group G] {E : Subgroup G}
-    (hE : IsElemAbelian p E) (D : Subgroup G) : IsElemAbelian p (E.subgroupOf D) :=
-  CFSG.Open.IsElemAbelian.subgroupOf hE D
 
 theorem exists_ne_one_inf_of_cyclic {G : Type*} [Group G] [Finite G] (D N : Subgroup G)
     [(N.subgroupOf D).Normal] [IsCyclic (D ⧸ N.subgroupOf D)] {p : ℕ} (hp : p.Prime)
@@ -44,9 +40,6 @@ theorem exists_ne_one_inf_of_cyclic {G : Type*} [Group G] [Finite G] (D N : Subg
   rw [hbot, Subgroup.card_bot] at h2
   exact absurd h2 (not_le.2 hp.one_lt)
 
-theorem succ_dvd_sq_sub_one {q : ℕ} (hq : 1 ≤ q) : q + 1 ∣ q ^ 2 - 1 :=
-  ⟨q - 1, by zify [Nat.one_le_pow 2 q (by omega), hq]; ring⟩
-
 section Unitary
 
 variable {ℓ f : ℕ} {K : Type} [Field K] (h : UnitaryFieldData ℓ f K) {n : ℕ}
@@ -56,17 +49,6 @@ theorem finite_mulAut_primeFormP (C : Matrix (Fin n) (Fin n) K) :
   have := h.finite
   exact Finite.of_injective (fun g : MulAut (primeFormP h C) => (g : primeFormP h C → primeFormP h C))
     fun a b hab => MulEquiv.ext (congrFun hab)
-
-theorem primeFormConjHom_eq_one_iff (hn : 3 ≤ n) (hq : ¬(n = 3 ∧ ℓ ^ f = 2))
-    (A : primeFormUnitary h ((1 : GL (Fin n) K) : Matrix (Fin n) (Fin n) K)) :
-    primeFormConjHom h _ A = 1 ↔ ∃ c : Kˣ, h.norm (c : K) = 1 ∧
-      (A : GL (Fin n) K) = GeneralLinearGroup.scalar (Fin n) c := by
-  obtain ⟨-, -, hker1, -⟩ :=
-    unitary_prime_form_full_semilinear_realization h isPrimeFormGram_one hn hq
-  have e := hker1 ⟨A, 1⟩
-  rw [primeFormPsi_apply, map_one, mul_one] at e
-  rw [e]
-  exact ⟨fun h' => h'.2, fun h' => ⟨rfl, h'⟩⟩
 
 theorem card_le_pow_unitary (hn : 3 ≤ n) (hq : ¬(n = 3 ∧ ℓ ^ f = 2)) {p : ℕ} (hp : p.Prime)
     (hp2 : p ≠ 2) (hpq : p ∣ ℓ ^ f + 1)
@@ -93,14 +75,14 @@ theorem card_le_pow_unitary (hn : 3 ≤ n) (hq : ¬(n = 3 ∧ ℓ ^ f = 2)) {p :
       (primeFormUnitary h ((1 : GL (Fin n) K) : Matrix (Fin n) (Fin n) K))
       (primeFormConjHom h _)
       (fun A => by
-        rw [primeFormConjHom_eq_one_iff h hn hq A,
+        rw [LocalAnalysis.RankFourTheoremC.PEmpty.I292CaseB.conjHom_eq_one_iff h hn hq A,
           CFSG.HardMathSupport.Timmesfeld.LinearRank.mem_center_iff]
         constructor
         · rintro ⟨c, -, hc⟩
           exact ⟨c, hc⟩
         · rintro ⟨c, hc⟩
           exact ⟨c, norm_eq_one_of_scalar_mem_primeFormUnitary h (by omega) _ (hc ▸ A.2), hc⟩)
-      (E ⊓ Φ.ker) (inf_le_right.trans hFker.le) (isElemAbelian_mono hE inf_le_left)
+      (E ⊓ Φ.ker) (inf_le_right.trans hFker.le) (Solomon.Coordinator.Generation228.reduce_isElemAbelian_mono hE inf_le_left)
   calc Nat.card E ≤ p * Nat.card ↥(E ⊓ Φ.ker) := h1
     _ ≤ p * p ^ (n - 1) := Nat.mul_le_mul_left _ h2
     _ = p ^ n := by
@@ -114,23 +96,6 @@ theorem isCyclic_unitaryD_quotient (hn : 3 ≤ n) (hq : ¬(n = 3 ∧ ℓ ^ f = 2
         (primeFormD h ((1 : GL (Fin n) K) : Matrix (Fin n) (Fin n) K))) :=
   (unitary_full_diagonal_outer_order h hn hq).2.1
 
-
-private theorem pow_succ_apply {F : Type} [Field F] (σ : F ≃+* F) (k : ℕ) (z : F) :
-    (σ ^ (k + 1)) z = σ ((σ ^ k) z) := by
-  rw [pow_succ']
-  rfl
-
-theorem prod_range_succ_apply {F : Type} [Field F] (σ : F ≃+* F) (x : F) (k : ℕ) :
-    x * σ (∏ j ∈ Finset.range k, (σ ^ j) x) = ∏ j ∈ Finset.range (k + 1), (σ ^ j) x := by
-  rw [Finset.prod_range_succ', map_prod, mul_comm]
-  simp [pow_succ_apply]
-
-theorem det_scalar_val (c : Kˣ) :
-    ((GeneralLinearGroup.scalar (Fin n) c : GL (Fin n) K) : Matrix (Fin n) (Fin n) K).det =
-      (c : K) ^ n := by
-  have e := congrArg Units.val (GeneralLinearGroup.det_scalar (n := Fin n) c)
-  rw [Units.val_pow_eq_pow_val, Fintype.card_fin] at e
-  exact e
 
 theorem prod_eq_one_of_map_eq_smul (hn : 1 ≤ n) {a : GL (Fin n) K} {p : ℕ} {σ : K ≃+* K}
     (hσp : σ ^ p = 1) {u : K}
@@ -152,7 +117,7 @@ theorem prod_eq_one_of_map_eq_smul (hn : 1 ≤ n) {a : GL (Fin n) K} {p : ℕ} {
         have := congrFun (congrFun hma i) j
         simpa using this
       simp only [Matrix.map_apply, Matrix.smul_apply, smul_eq_mul]
-      rw [pow_succ_apply, h1, map_mul, h2, ← prod_range_succ_apply]
+      rw [GH74.GLS.Stage4.Rest.F1Loc.pow_succ_apply, h1, map_mul, h2, ← GH74.GLS.Stage4.Rest.F1Loc.mul_apply_prod_range]
       ring
   have e := hiter p
   rw [hσp] at e
@@ -185,7 +150,7 @@ theorem conjHom_mem_inner_of_commute (hn : 3 ≤ n) (hq : ¬(n = 3 ∧ ℓ ^ f =
     rw [hcomm, mul_inv_cancel_right] at h1
     have h2 : primeFormConjHom h _ (primeFormFieldU h hC σ A * A⁻¹) = 1 := by
       rw [map_mul, map_inv, ← h1, mul_inv_cancel]
-    obtain ⟨u, hu1, hu⟩ := (primeFormConjHom_eq_one_iff h hn hq _).1 h2
+    obtain ⟨u, hu1, hu⟩ := (LocalAnalysis.RankFourTheoremC.PEmpty.I292CaseB.conjHom_eq_one_iff h hn hq _).1 h2
     refine ⟨u, hu1, ?_⟩
     rw [Subgroup.coe_mul, Subgroup.coe_inv] at hu
     rw [← coe_primeFormFieldU h hC σ A]
@@ -201,7 +166,7 @@ theorem conjHom_mem_inner_of_commute (hn : 3 ≤ n) (hq : ¬(n = 3 ∧ ℓ ^ f =
     prod_eq_one_of_map_eq_smul (by omega) hσp hma
   obtain ⟨y, hy0, hy⟩ := CFSG.GH74.GLS.Stage4.Rest.F1Loc.hilbert90_finiteField σ hσ hnorm
   set d : K := (a : Matrix (Fin n) (Fin n) K).det with hd
-  have hd0 : d ≠ 0 := primeFormGram_det_ne_zero a
+  have hd0 : d ≠ 0 := det_ne_zero_of_gl a
   have hσd : σ d = (u : K) ^ n * d := by
     have e1 : σ (a : Matrix (Fin n) (Fin n) K).det = ((a : Matrix (Fin n) (Fin n) K).map σ).det :=
       RingHom.map_det (σ : K →+* K) _
@@ -218,10 +183,10 @@ theorem conjHom_mem_inner_of_commute (hn : 3 ≤ n) (hq : ¬(n = 3 ∧ ℓ ^ f =
   have hν0 : ν ≠ 0 := by
     rintro rfl
     exact mul_ne_zero (pow_ne_zero _ hy0) hd0 (by rw [← hν, zero_pow hp.ne_zero])
-  obtain ⟨w, hw1, hwA⟩ := (primeFormConjHom_eq_one_iff h hn hq (A ^ p)).1 (by rw [map_pow]; exact hAp)
+  obtain ⟨w, hw1, hwA⟩ := (LocalAnalysis.RankFourTheoremC.PEmpty.I292CaseB.conjHom_eq_one_iff h hn hq (A ^ p)).1 (by rw [map_pow]; exact hAp)
   have hdw : d ^ p = (w : K) ^ n := by
     have := congrArg (fun g : GL (Fin n) K => (g : Matrix (Fin n) (Fin n) K).det) hwA
-    simp only [Subgroup.coe_pow, Units.val_pow_eq_pow_val, Matrix.det_pow, det_scalar_val] at this
+    simp only [Subgroup.coe_pow, Units.val_pow_eq_pow_val, Matrix.det_pow, det_coe_scalar] at this
     exact this
   have : IsCyclic Kˣ := inferInstance
   set dU : Kˣ := GeneralLinearGroup.det a with hdU
@@ -266,13 +231,13 @@ theorem conjHom_mem_inner_of_commute (hn : 3 ≤ n) (hq : ¬(n = 3 ∧ ℓ ^ f =
   have hρ : primeFormConjHom h _ sU = primeFormConjHom h _ A := by
     have : primeFormConjHom h _ (⟨_, hsU⟩ : primeFormUnitary h ((1 : GL (Fin n) K) :
         Matrix (Fin n) (Fin n) K)) = 1 :=
-      (primeFormConjHom_eq_one_iff h hn hq _).2 ⟨c⁻¹, hcn, rfl⟩
+      (LocalAnalysis.RankFourTheoremC.PEmpty.I292CaseB.conjHom_eq_one_iff h hn hq _).2 ⟨c⁻¹, hcn, rfl⟩
     rw [hsUdef, map_mul, this, one_mul]
   have hdetS : ((sU : GL (Fin n) K) : Matrix (Fin n) (Fin n) K).det = 1 := by
     rw [hsUdef, Subgroup.coe_mul, Units.val_mul, Matrix.det_mul]
     change ((GeneralLinearGroup.scalar (Fin n) c⁻¹ : GL (Fin n) K) : Matrix (Fin n) (Fin n) K).det *
       d = 1
-    rw [det_scalar_val, Units.val_inv_eq_inv_val, inv_pow, ← Units.val_pow_eq_pow_val, hcd, hdUv]
+    rw [det_coe_scalar, Units.val_inv_eq_inv_val, inv_pow, ← Units.val_pow_eq_pow_val, hcd, hdUv]
     exact inv_mul_cancel₀ hd0
   rw [← hρ, mem_inner_primeFormP]
   exact ⟨⟨(sU : GL (Fin n) K), sU.2, hdetS⟩, rfl⟩
@@ -302,7 +267,7 @@ theorem meets_inner_unitary (hn : 3 ≤ n) (hq : ¬(n = 3 ∧ ℓ ^ f = 2)) {p :
   by_cases hle : D' ≤ primeFormD h ((1 : GL (Fin n) K) : Matrix (Fin n) (Fin n) K)
   · have := isCyclic_unitaryD_quotient h hn hq
     exact exists_ne_one_inf_of_cyclic _ _ hp D' hle hD' hc
-  · obtain ⟨x, hxD', hxD⟩ := IsConcreteLE.not_le_iff_exists.1 hle
+  · obtain ⟨x, hxD', hxD⟩ := not_le_iff_exists_mem_notMem.1 hle
     have hx1 : x ^ p = 1 := hD'.2 x hxD'
     have hxΦ : Φ x ≠ 1 := fun h1 => hxD (hFker ▸ h1)
     have hx0 : x ≠ 1 := fun h1 => hxΦ (by rw [h1, map_one])
@@ -325,7 +290,7 @@ theorem meets_inner_unitary (hn : 3 ≤ n) (hq : ¬(n = 3 ∧ ℓ ^ f = 2)) {p :
         (primeFormConjHom h ((1 : GL (Fin n) K) : Matrix (Fin n) (Fin n) K) M)⁻¹ * x *
             primeFormConjHom h ((1 : GL (Fin n) K) : Matrix (Fin n) (Fin n) K) M =
           primeFormFieldHom h isPrimeFormGram_one (Φ x)) := by
-      obtain ⟨-, -, -, -, -, M⟩ := CFSG.HardMathSupport.Lang.Coordinator.unitary_prime_semilinear_field_descent'
+      obtain ⟨-, -, -, -, -, M⟩ := RankThree.UnitaryDescent.unitary_prime_semilinear_field_descent_core
         h hn hq hp hp2 x hxo (Φ x) rfl hσ
       exact ⟨M⟩
     obtain ⟨M, hM⟩ := descent

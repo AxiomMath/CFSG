@@ -1,6 +1,7 @@
 module
 
 public import Certificates.Kernel.StdOdd.CentRef
+import CFSG.Mathlib.Data.Bool.Basic
 
 public section
 
@@ -194,7 +195,7 @@ theorem refFact_of_chunks (D : CentData) {A B : ℕ} (hA : Rep A (toMat nativeAB
     obtain ⟨⟨S, hS⟩, -⟩ := hlevel j hjm
     have hlet : D.refLet A B j = (D.RI j).map (nthV D.V) := by
       unfold CentData.refLet
-      rw [beq_false_of_ne' (by omega : j ≠ 0)]
+      rw [nbeqF (by omega : j ≠ 0)]
     rw [hlet] at hS
     obtain ⟨hl, hr⟩ := rep_letters hV (D.RI j) (hRI j hj1 (by omega))
     obtain ⟨f, hfm, hfe⟩ := walk_lift hl hr (spreadS S 1 w) 0

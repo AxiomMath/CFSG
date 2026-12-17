@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Quasithin.MS93.S5AGeo2
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -20,10 +21,8 @@ variable {F : Type} [Field F]
 
 variable [Finite F]
 
-theorem card_V4_eq : Nat.card (V4 F) = Nat.card F ^ 4 := card_V4
-
 theorem one_lt_card_F [CharP F 2] : 1 < Nat.card F := by
-  have := MSP.two_dvd_card (F := F)
+  have := two_dvd_card (K := F)
   have hpos : 0 < Nat.card F := Nat.card_pos
   omega
 

@@ -23,7 +23,7 @@ theorem dstar_edgeless_of_muZ2 (hΦ : TypeRFam r Φ) (hAE : ∀ L ∈ Φ, AEmpty
   by_contra hne
   have hS3 : MuIsoS3 Φ W' :=
     Q3T6.Mu.muIsoS3_of_shape ⟨hΦ.hyp, hΦ.cls, hAE⟩ hW' hEdgeless
-      ⟨M, hM, Set.nonempty_iff_ne_empty.mpr hne⟩
+      ⟨M, hM, Set.ne_empty_iff_nonempty.mp hne⟩
   obtain ⟨e₂⟩ := hμ
   obtain ⟨e₃⟩ := hS3
   have h := Nat.card_congr (e₂.symm.toEquiv.trans e₃.toEquiv)
@@ -48,7 +48,7 @@ theorem false_of_inO2_s26 (hr : 4 ≤ r) (hΦ : TypeRFam r Φ) (hO : classicalIn
     obtain ⟨Q, hQn, hQ2, huQ⟩ := hin L hL u hu
     exact LinkE2.isPGroup_of_inO2_typeR hΦ hO hL hu hQn hQ2 huQ
   have h8 : ∀ L ∈ Φ, Nat.card L = 2 ^ r := fun L hL => by
-    obtain ⟨e⟩ := hΦ.quat L hL L (AlphaFr.E2A.isSylow2In_self (h2 L hL))
+    obtain ⟨e⟩ := hΦ.quat L hL L (Sec13.e15b_isSylow2In_self (h2 L hL))
     rw [Nat.card_congr e.toEquiv, Nat.card_eq_fintype_card, QuaternionGroup.card]
     obtain ⟨k, rfl⟩ : ∃ k, r = k + 2 := ⟨r - 2, by omega⟩
     rw [Nat.add_sub_cancel, pow_add]

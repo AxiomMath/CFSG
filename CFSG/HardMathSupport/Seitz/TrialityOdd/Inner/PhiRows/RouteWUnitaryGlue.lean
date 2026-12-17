@@ -57,12 +57,6 @@ theorem sq_eq_one_aux (g a : G) (h : g * a * g⁻¹ * (g * a * g⁻¹) = 1) : a 
     simpa [mul_assoc] using this
   exact mul_left_cancel (h3.trans (mul_one g).symm)
 
-theorem invol_conj_aux (a x : G) (h : a * a = 1) : a * (a * x * a⁻¹) * a⁻¹ = x := by
-  have : a⁻¹ = a := inv_eq_of_mul_eq_one_right h
-  rw [this]
-  calc a * (a * x * a) * a = (a * a) * x * (a * a) := by simp only [mul_assoc]
-    _ = x := by rw [h]; simp
-
 theorem comm_of_conj_eq_aux (g a y : G) (h : a * y * a⁻¹ = y) :
     (g * a * g⁻¹) * (g * y * g⁻¹) = (g * y * g⁻¹) * (g * a * g⁻¹) := by
   have h' : a * y = y * a := by

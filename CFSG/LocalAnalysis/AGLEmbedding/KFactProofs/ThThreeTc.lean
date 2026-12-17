@@ -11,18 +11,6 @@ open CFSG.SectionRank CFSG.SectionRank.Native CFSG.RankThree.Asc83Table
   CFSG.RankThree.Asc83Table.Native CFSG.Blueprint CFSG.AGLEmbedding CFSG.SectionRank.LocalWitness
   CFSG.Sporadic.Th
 
-theorem pRank_bot_eq_zero {X : Type} [Group X] [Finite X] {p : ℕ} (hp : p.Prime) :
-    Open.pRank p (⊥ : Subgroup X) = 0 := by
-  refine Nat.le_zero.1 (csSup_le' fun k hk => ?_)
-  obtain ⟨E, hE, -, hcard⟩ := hk
-  have hEb : E = ⊥ := le_bot_iff.1 hE
-  subst hEb
-  rw [Subgroup.card_bot] at hcard
-  have := (Nat.pow_eq_one.1 hcard.symm)
-  rcases this with h | h
-  · exact absurd h hp.ne_one
-  · exact h.le
-
 theorem fusionGenerationOf_of_tc {X : Type} [Group X] [Finite X] [Nontrivial X] {p : ℕ}
     (hp : p.Prime) (h : TCGenDatum X p) :
     CFSG.RankThree.PartOne.CTP.Fus.FusionGenerationOf X p := by
@@ -30,7 +18,7 @@ theorem fusionGenerationOf_of_tc {X : Type} [Group X] [Finite X] [Nontrivial X] 
   have hUne : ∀ i, U i ≠ ⊥ := by
     intro i hi
     have := (hU i).1
-    rw [hi, pRank_bot_eq_zero hp] at this
+    rw [hi, LocalAnalysis.RankThreeUC.ProofSupport.ClauseBLayerAction.pRank_bot_eq hp] at this
     omega
   have hSne : S.Nonempty := by
     by_contra hne

@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.StandardType.GGNbrFieldFixKnownChevGeom
 public import CFSG.LocalAnalysis.StandardType.GGNbrFieldFixKnownChevInn
 public import CFSG.LocalAnalysis.StandardType.GGNbrFieldFixKnownChevModel
+import CFSG.Mathlib.Algebra.Group.Equiv.Defs
 
 public section
 
@@ -11,11 +12,6 @@ namespace CFSG.StandardType
 open CFSG CFSG.Assembly CFSG.Blueprint CFSG.Blueprint.Chevalley CFSG.LieType.Chevalley
 
 section Chev
-
-private theorem chev_fixStd_nonabelian {A B : Type*} [Group A] [Group B] (e : A ≃* B)
-    (h : ∃ a b : A, a * b ≠ b * a) : ∃ a b : B, a * b ≠ b * a := by
-  obtain ⟨a, b, hab⟩ := h
-  exact ⟨e a, e b, fun h' => hab (e.injective (by rw [map_mul, map_mul, h']))⟩
 
 theorem chev_fixStd {τ : Tag} (hτ : τ = .F4 ∨ τ = .E7 ∨ τ = .E8) {K : Type} [Field K]
     [Finite K] {n : ℕ} (hn : 1 ≤ n) (hK : Nat.card K = 2 ^ n) {p : ℕ} (hp : 0 < p)
@@ -38,7 +34,7 @@ theorem chev_fixStd {τ : Tag} (hτ : τ = .F4 ∨ τ = .E7 ∨ τ = .E8) {K : T
     have : IsSimpleGroup (AdjointQuotient τ k) := hq.2.1
     exact eR.isSimpleGroup
   have hnab : ∃ a b : LargeEvenCenterQuot (LargeEvenChevH τ.cartan k false), a * b ≠ b * a :=
-    chev_fixStd_nonabelian eR.symm hq.2.2
+    exists_noncomm_of_mulEquiv' eR.symm hq.2.2
   have : IsSimpleGroup (LargeEvenCenterQuot (LargeEvenChevH τ.cartan k false)) := hsimple
   refine ⟨hsimple, hnab, ?_⟩
   let e : LargeEvenCenterQuot (LargeEvenChevH τ.cartan k false) ≃* ↥(ggFixSub f) :=

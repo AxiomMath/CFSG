@@ -155,6 +155,9 @@ public import CFSG.RankThree.PartTwo.Sec4.Item424Res2ProofTools
 public import CFSG.Timmesfeld.Orders.ClassicalLinearThree
 public import CFSG.Yardstones.M67c2c3e09a6b.Definitions
 public import Certificates.Certificate12623
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
+import CFSG.Mathlib.GroupTheory.GroupAction.Iwasawa
 
 public section
 
@@ -165,11 +168,6 @@ namespace CFSG.LocalAnalysis.GLTheoremA.KDSpor
 open CFSG.Open CFSG.Yardstones.Md0ec50421ce4 CFSG.LocalAnalysis.GLTheoremB
 
 
-
-theorem card_dvd_of_injective {A B : Type*} [Group A] [Group B] [Finite B] (f : A →* B)
-    (hf : Function.Injective f) : Nat.card A ∣ Nat.card B := by
-  rw [Nat.card_congr (MonoidHom.ofInjective hf).toEquiv]
-  exact Subgroup.card_subgroup_dvd_card _
 
 theorem card_eq_sixty_of_dvd_3000 {T : Type} [Group T] [Finite T] [IsSimpleGroup T]
     (hnab : ∃ a b : T, a * b ≠ b * a) (hd : Nat.card T ∣ 3000) : Nat.card T = 60 := by
@@ -239,7 +237,7 @@ theorem card_eq_sixty_of_dvd_3000 {T : Type} [Group T] [Finite T] [IsSimpleGroup
         omega
     have hinj : Function.Injective φ := (MonoidHom.ker_eq_bot_iff φ).1 hker
     have h720 : Nat.card T ∣ 720 := by
-      have := card_dvd_of_injective φ hinj
+      have := card_dvd_of_injective_hom φ hinj
       rwa [Nat.card_perm, ← hn, h6] at this
     have h120 : Nat.card T ∣ 120 := Nat.dvd_gcd hd h720 |>.trans (by norm_num)
     have hT : Nat.card T = 60 ∨ Nat.card T = 120 := by
@@ -296,7 +294,7 @@ theorem card_eq_sixty_of_dvd_3000 {T : Type} [Group T] [Finite T] [IsSimpleGroup
       simpa using h2
     rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal ψ.ker with hb | ht
     · have : Finite (alternatingGroup (Sylow 5 T) ⧸ H) := inferInstance
-      have := card_dvd_of_injective ψ ((MonoidHom.ker_eq_bot_iff ψ).1 hb)
+      have := card_dvd_of_injective_hom ψ ((MonoidHom.ker_eq_bot_iff ψ).1 hb)
       rw [Nat.card_perm, ← Subgroup.index_eq_card, hHi, hAc] at this
       norm_num [Nat.factorial] at this
     · have : H = ⊤ := eq_top_iff.2 (ht ▸ hkerH)
@@ -307,43 +305,14 @@ theorem card_eq_sixty_of_dvd_3000 {T : Type} [Group T] [Finite T] [IsSimpleGroup
 
 
 
-theorem pSimple_simple_nonab {G : Type} [Group G] [Finite G] {p : ℕ} (hp : p.Prime)
-    {X I : Subgroup G} (hI : GLAPComponent p X I) :
-    IsSimpleGroup (PSimple p I) ∧ ∃ a b : PSimple p I, a * b ≠ b * a := by
-  have hq := isQuasisimple_pQuot_of_glaPComponent hp hI
-  have hs : IsSimpleGroup (PSimple p I) := hq.2
-  refine ⟨hs, ?_⟩
-  by_contra hc
-  push Not at hc
-  have h1 : commutator (PSimple p I) = ⊥ := by
-    rw [commutator_def, Subgroup.commutator_eq_bot_iff_le_centralizer]
-    intro a _
-    rw [Subgroup.mem_centralizer_iff]
-    intro b _
-    exact hc b a
-  have h2 : commutator (PSimple p I) = ⊤ := by
-    have hsurj : Function.Surjective (QuotientGroup.mk' (Subgroup.center (PQuot p I))) :=
-      QuotientGroup.mk'_surjective _
-    have := Subgroup.map_commutator (⊤ : Subgroup (PQuot p I)) ⊤
-      (QuotientGroup.mk' (Subgroup.center (PQuot p I)))
-    rw [Subgroup.map_top_of_surjective _ hsurj] at this
-    rw [commutator_def, ← this, ← commutator_def, hq.1, Subgroup.map_top_of_surjective _ hsurj]
-  have : (⊥ : Subgroup (PSimple p I)) = ⊤ := h1.symm.trans h2
-  exact hs.toNontrivial.exists_pair_ne.elim fun a ha => ha.elim fun b hb =>
-    hb (by
-      have ha' : a ∈ (⊥ : Subgroup (PSimple p I)) := this ▸ Subgroup.mem_top a
-      have hb' : b ∈ (⊥ : Subgroup (PSimple p I)) := this ▸ Subgroup.mem_top b
-      rw [Subgroup.mem_bot] at ha' hb'
-      rw [ha', hb'])
-
 theorem levelOK_five_of_card_dvd_3000 {Q : Type} [Group Q] [Finite Q] {k : Q}
     (hk : Nat.card (Subgroup.centralizer ({k} : Set Q)) ∣ 3000) : LevelOK 5 k := by
   intro I hI
-  obtain ⟨hs, hnab⟩ := pSimple_simple_nonab Nat.prime_five hI
+  obtain ⟨hs, hnab⟩ := chev_pSimple_simple_nonabelian Nat.prime_five hI
   have := hs
   have : Finite (PSimple 5 I) := inferInstance
   have hd : Nat.card (PSimple 5 I) ∣ 3000 :=
-    ((KDL227Rows.card_pSimple_dvd 5 I).trans (Subgroup.card_dvd_of_le hI.1)).trans hk
+    ((H1420.card_pSimple_dvd_card 5 I).trans (Subgroup.card_dvd_of_le hI.1)).trans hk
   exact kLevel_five_le_of_card_sixty (card_eq_sixty_of_dvd_3000 hnab hd)
 
 
@@ -353,7 +322,7 @@ theorem levelOK_five_of_card_dvd_3000 {Q : Type} [Group Q] [Finite Q] {k : Q}
 theorem card_centralizer_conj_eq {G : Type} [Group G] [Finite G] (m k : G) :
     Nat.card (Subgroup.centralizer ({k} : Set G)) =
       Nat.card (Subgroup.centralizer ({m * k * m⁻¹} : Set G)) := by
-  rw [CFSG.LocalAnalysis.GLTheoremA.S8.HNRows.centralizer_conj,
+  rw [centralizer_conj_eq,
     Subgroup.card_map_of_injective (MulAut.conj m).injective]
 
 
@@ -373,9 +342,9 @@ theorem kdSporRow_Th_five
       CFSG.Sporadic.Th.Kernel.isSimpleGroup_Th
         CFSG.Sporadic.Th.th_kernel_facts
     have hcC : Nat.card (CFSG.Blueprint.NativeSporadic.Carrier .Th) = 90745943887872000 :=
-      CFSG.RankThree.OddKernel.card_Th_eq
-    obtain ⟨a, c, hac⟩ := CFSG.LocalAnalysis.GLTheoremA.S8.HNRows.exists_noncomm_of_simple
-      (S := CFSG.Blueprint.NativeSporadic.Carrier .Th) (by rw [hcC]; norm_num)
+      CFSG.Sporadic.Th.card_nativeTh_kernel
+    obtain ⟨a, c, hac⟩ := RankThree.PartTwo.Sec4.Census.Karpilovsky.UniversalCoverMonster.PointSig.exists_noncomm_of_card
+      (Q := CFSG.Blueprint.NativeSporadic.Carrier .Th) (by rw [hcC]; norm_num)
     refine ⟨e a, e c, fun h => hac ?_⟩
     exact e.injective ((e.map_mul a c).trans (h.trans (e.map_mul c a).symm))
   have b : ↥CFSG.Sporadic.Th.J ≃* (TauCeti.CFSGIndex.sporadic .Th).Group :=
@@ -383,7 +352,7 @@ theorem kdSporRow_Th_five
   have hcard := CFSG.HardMathSupport.Dickson.Sec6.I1431.card_centralizer_c5
   refine @kdSporRow_of_levelOK .Th 5 ↥CFSG.Sporadic.Th.J _ hfin hs hOut b hnc Nat.prime_five
     (by norm_num) fun k hk => ?_
-  obtain ⟨m, hm⟩ := CFSG.HardMathSupport.Solomon.Coordinator.exists_conj_c5 hk
+  obtain ⟨m, hm⟩ := HardMathSupport.Timmesfeld.SporadicBalance.ThFive.exists_conj_c5 hk
   refine levelOK_five_of_card_dvd_3000 ?_
   have hck := @card_centralizer_conj_eq ↥CFSG.Sporadic.Th.J _ hfin m k
   rw [hck, hm, hcard]

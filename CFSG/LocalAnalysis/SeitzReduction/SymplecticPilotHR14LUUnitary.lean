@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.SeitzReduction.UnitaryPilotInvolutionTwoPart
 public import CFSG.Monster.B.TwoA.Census.PermClasses
+import CFSG.Mathlib.Data.Nat.Factorization.Defs
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
 
 public section
 
@@ -10,13 +12,6 @@ namespace CFSG.SeitzReduction.SymplecticPilot
 open Subgroup Matrix CFSG.Blueprint CFSG.Assembly.LowTwoRank CFSG.LocalAnalysis.ComponentInitial
 open CFSG.LocalAnalysis.ComponentInitial.UnitaryHigher CFSG.ClassicalGroups.UnitaryFlag
 open CFSG.ComponentClassification.FixedCommutingProduct (fixedSubgroup)
-
-theorem card_centralizer_map_mulEquiv {X Y : Type*} [Group X] [Group Y] (φ : X ≃* Y) (x : X) :
-    Nat.card (centralizer ({φ x} : Set Y)) = Nat.card (centralizer ({x} : Set X)) := by
-  refine (Nat.card_congr (Equiv.subtypeEquiv φ.toEquiv fun z => ?_)).symm
-  rw [mem_centralizer_singleton_iff, mem_centralizer_singleton_iff]
-  change z * x = x * z ↔ φ z * φ x = φ x * φ z
-  rw [← map_mul, ← map_mul, φ.injective.eq_iff]
 
 section Unitary
 
@@ -29,7 +24,7 @@ theorem le_factorization_card_centralizer_primeFormP_one {N : ℕ}
   set ψ := CFSG.ComponentClassification.OutcomeLocal.primeFormOneEquiv h N
   have h1 := UnitaryPilot.unitaryInnerInvolutionTwoPart_holds h N (ψ y)
     (by rw [MulEquiv.orderOf_eq, hy])
-  rwa [card_centralizer_map_mulEquiv] at h1
+  rwa [card_centralizer_equiv] at h1
 
 theorem exists_fieldBar_normal_form_of_factorization_le {N B : ℕ} (hN : 3 ≤ N)
     (hq : ¬(N = 3 ∧ 2 ^ f = 2))
@@ -58,7 +53,7 @@ theorem exists_fieldBar_normal_form_of_factorization_le {N B : ℕ} (hN : 3 ≤ 
         ((1 : GL (Fin N) K') : Matrix (Fin N) (Fin N) K'))) = ⊤ :=
       eq_top_iff.2 fun y _ => rfl
     rw [htop] at hle
-    have h2 := LinearPilot.factorization_two_le_of_dvd
+    have h2 := factorization_two_le_of_dvd
       (Subgroup.card_dvd_of_le (le_top : centralizer ({y₀} : Set _) ≤ ⊤)) Nat.card_pos.ne'
     omega
   have hα2 : orderOf α = 2 := orderOf_eq_prime (by rw [sq]; exact hαα) hα1
@@ -75,7 +70,7 @@ theorem exists_fieldBar_normal_form_of_factorization_le {N B : ℕ} (hN : 3 ≤ 
       have hs1 : s * s = 1 := Subtype.ext hss
       rw [hs1, QuotientGroup.mk_one]
     have hy2 : orderOf y = 2 := orderOf_eq_prime (by rw [sq]; exact hyy) hy1
-    rw [hαs, LinearPilot.fixedSubgroup_mulAut_conj_eq] at hle
+    rw [hαs, ComponentClassification.AschbacherComponentInvolution.fixed_conjugation_eq_centralizer] at hle
     have := hinner y hy2
     omega
   · obtain ⟨-, -, C₀, hC₀, hcase₀, -, -, -, -, ⟨θ, -, hθα⟩, -⟩ :=

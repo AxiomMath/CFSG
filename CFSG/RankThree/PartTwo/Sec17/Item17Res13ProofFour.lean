@@ -9,6 +9,9 @@ import CFSG.LocalAnalysis.SectionRank.PRank
 import CFSG.LocalAnalysis.SectionRank.SQT
 import CFSG.LocalAnalysis.RankThreeEvenClassification.CoprimeFactorization
 import CFSG.LocalAnalysis.SignalizerFunctor.HyperplaneGeneration
+import CFSG.Mathlib.Combinatorics.Additive.FreimanHom
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -107,7 +110,7 @@ theorem le_centralizer_of_mem_centralizer {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 
     apply hZC
     have hwx : w * d * w⁻¹ ∈ Z := (Subgroup.mem_normalizer_iff.mp hwZ d).mp hd
     have hwxC : w * d * w⁻¹ ∈ Subgroup.centralizer (P : Set G) :=
-      Proof17Res12.conj_mem_centralizer hwP hxC
+      conj_mem_centralizer_of_mem_normalizer hwP hxC
     have hwx1 : w * d * w⁻¹ ≠ 1 := fun h => hd1 (by
       calc d = w⁻¹ * (w * d * w⁻¹) * w := by group
         _ = 1 := by rw [h]; group)
@@ -310,7 +313,7 @@ theorem exists_commutatorPiece_not_mem {X T : Subgroup G}
   have hUW : U ≤ W := Subgroup.le_normalizer_iff_commutator_le_left.mp hXW
   have hUX : ⁅U, X⁆ = U :=
     CFSG.RankThreeEvenClassification.Helpers.coprime_commutator_idempotent 3 Nat.prime_three X W
-      hX3 (Source.not_three_dvd_card_of_isPGroup_two hW2) hXW
+      hX3 (not_three_dvd_of_isPGroup_two hW2) hXW
   have hUbot : U ≠ ⊥ := by
     intro h
     apply hxW
@@ -368,7 +371,7 @@ theorem commutator_zpowers_eq_of_piece {X T S : Subgroup G}
     intro s _
     rw [one_mul, mul_one]
   have hZS : Subgroup.zpowers x ≤ Subgroup.normalizer (S : Set G) := hZX.trans hXS
-  have hS3 : ¬ 3 ∣ Nat.card S := Source.not_three_dvd_card_of_isPGroup_two (hT.to_le hST)
+  have hS3 : ¬ 3 ∣ Nat.card S := not_three_dvd_of_isPGroup_two (hT.to_le hST)
   have hidem := CFSG.RankThreeEvenClassification.Helpers.coprime_commutator_idempotent 3
     Nat.prime_three (Subgroup.zpowers x) S hZ3 hS3 hZS
   have hle : ⁅S, Subgroup.zpowers x⁆ ≤ S := Subgroup.le_normalizer_iff_commutator_le_left.mp hZS

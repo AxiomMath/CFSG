@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.LargeEvenClassification.CyclicTwoGeneratorStrat
 public import CFSG.LocalAnalysis.LargeEvenClassification.LargeExponentFourGenerators
 public import CFSG.LocalAnalysis.LargeEvenClassification.SmallCfourLiftSquare
 public import CFSG.LocalAnalysis.LargeEvenClassification.TopScalarLiftSquare
+import CFSG.Mathlib.GroupTheory.GroupAction.ConjAct
 
 public section
 
@@ -283,7 +284,7 @@ theorem cyclicTwo_tau_lift_primitive_square {S : Type*} [Group S] [Finite S]
     ext s
     change e (MulAut.conjNormal (H := A) s) = 1 ↔ s ∈ A
     rw [← map_one e, e.injective.eq_iff]
-    exact Subgroup.ext_iff.mp ((conjNormal_ker_eq_centralizer A).trans hselfCentralizing) s
+    exact Subgroup.ext_iff.mp ((ker_conjNormal A).trans hselfCentralizing) s
   have hvmem : v ^ 2 ∈ A := by
     apply hkernel.le
     change action (v ^ 2) = 1
@@ -497,7 +498,7 @@ theorem cyclic_two_coordinate_four_generators {S : Type*} [Group S] [Finite S]
     ext s
     change e (MulAut.conjNormal (H := A) s) = 1 ↔ s ∈ A
     rw [← map_one e, e.injective.eq_iff]
-    exact Subgroup.ext_iff.mp ((conjNormal_ker_eq_centralizer A).trans hselfCentralizing) s
+    exact Subgroup.ext_iff.mp ((ker_conjNormal A).trans hselfCentralizing) s
   have hBkernel : B = A.comap U.subtype := by
     change action.rangeRestrict.ker = A.comap U.subtype
     rw [MonoidHom.ker_rangeRestrict]

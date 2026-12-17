@@ -126,13 +126,13 @@ theorem weakBalance_projectiveSL (hp : p.Prime) (hp2 : p ≠ 2) (hpF : p ∣ Nat
     rw [show Nat.card F - (Nat.card F - 1) = 1 by omega] at h1
     exact hp.one_lt.ne' (Nat.dvd_one.1 h1)
   refine isWeaklyLocallyBalancedAbs_of_model hp
-    (CFSG.RankThree.PartOne.CTP.natCast_ne_zero_of_not_dvd_card hp hpF') (MonoidHom.id _)
+    (LieType.SeitzGeneration.ExcHigh.natCast_ne_zero_of_not_dvd_card hp hpF') (MonoidHom.id _)
     (fun _ _ h => h) (conjAut p F) (fun g hg => ?_) (fun g c hg => ?_) ?_ ?_ ?_
   · obtain ⟨c, hc⟩ := Heis.eq_scalar_of_conjAut_eq_one hn hg
     exact ⟨c, hc.symm⟩
   · rw [MonoidHom.id_apply] at hg
     rw [hg]
-    exact conjAut_scalar_eq_one c
+    exact GH74.GLS.Stage2.Bender.Thm1.Ln.conjAut_scalar' c
   · intro A B hAB hAp hBp hA1 hBA H hH hnorm
     exact diagAbelianPlaneBalance_holds p F hn p hp hp2 hpF dvd_rfl A B hAB hAp hBp hA1 hBA H hH
       hnorm
@@ -239,7 +239,7 @@ theorem weakBalance_primeFormP (hp : p.Prime) (hp2 : p ≠ 2) (hne : ¬(p = 3 �
     have h1 : p ∣ ℓ ^ f := hd.trans (dvd_pow_self ℓ (by have := h.one_le; omega))
     exact hp.one_lt.ne' (Nat.dvd_one.1 ((Nat.dvd_add_right h1).1 hpq))
   have hpK : ((p : ℕ) : K) ≠ 0 := by
-    refine CFSG.RankThree.PartOne.CTP.natCast_ne_zero_of_not_dvd_card hp ?_
+    refine LieType.SeitzGeneration.ExcHigh.natCast_ne_zero_of_not_dvd_card hp ?_
     rw [h.card]
     exact fun hd => hpℓ (hp.dvd_of_dvd_pow hd)
   have hq3 := three_lt_of_dvd_add_one h hp hp2 hne hpq

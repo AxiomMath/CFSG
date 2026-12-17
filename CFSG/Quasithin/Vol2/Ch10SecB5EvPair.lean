@@ -1,6 +1,9 @@
 module
 
 public import CFSG.Quasithin.Vol2.Ch10SecB5EvL2Q
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.LocalAnalysis.QuasithinUnique.Defs
 
 public section
 
@@ -9,42 +12,6 @@ namespace CFSG.Quasithin.Vol2.Ch10.SecB
 open CFSG.Open CFSG.Quasithin CFSG.QuasithinUnique
 
 section General
-
-theorem eq_of_isSylowTwoOf_top_le {Q : Type} [Group Q] [Finite Q] {P R : Subgroup Q}
-    (hP : IsSylowTwoOf P ⊤) (hR : IsPGroup 2 R) (hPR : P ≤ R) : P = R := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  refine le_antisymm hPR ?_
-  have hidx : ¬ 2 ∣ P.index := by
-    have h := hP.2.2
-    rwa [show (P.subgroupOf ⊤).index = P.index from Subgroup.relIndex_top_right _] at h
-  obtain ⟨k, hk⟩ := hR.index (P.subgroupOf R)
-  have hdvd : P.relIndex R ∣ P.index := Subgroup.relIndex_dvd_index_of_le hPR
-  have h1 : P.relIndex R = 1 := by
-    rw [Subgroup.relIndex, hk] at hdvd ⊢
-    rcases k with _ | k
-    · rfl
-    · exact absurd ((dvd_pow_self 2 (Nat.succ_ne_zero k)).trans hdvd) hidx
-  exact Subgroup.relIndex_eq_one.mp h1
-
-theorem isPGroup_prod {Q₁ Q₂ : Type} [Group Q₁] [Group Q₂] {A : Subgroup Q₁}
-    {B : Subgroup Q₂} (hA : IsPGroup 2 A) (hB : IsPGroup 2 B) : IsPGroup 2 ↥(A.prod B) := by
-  rintro ⟨⟨a, b⟩, ha, hb⟩
-  obtain ⟨i, hi⟩ := hA ⟨a, ha⟩
-  obtain ⟨j, hj⟩ := hB ⟨b, hb⟩
-  have hi' : a ^ 2 ^ i = 1 := congrArg Subtype.val hi
-  have hj' : b ^ 2 ^ j = 1 := congrArg Subtype.val hj
-  refine ⟨i + j, Subtype.ext (Prod.ext ?_ ?_)⟩
-  · simp [pow_add, pow_mul, hi']
-  · simp [pow_add, pow_mul', hj']
-
-theorem mem_normalizer_of_conj_mem {Q : Type} [Group Q] [Finite Q] {U : Subgroup Q} {g : Q}
-    (h : ∀ u ∈ U, g * u * g⁻¹ ∈ U) : g ∈ Subgroup.normalizer (U : Set Q) := by
-  rw [Subgroup.mem_normalizer_iff_map_conj_eq, ← MulEquiv.toMonoidHom_eq_coe]
-  have hle : U.map (MulAut.conj g).toMonoidHom ≤ U := by
-    rintro _ ⟨u, hu, rfl⟩
-    simpa [MulAut.conj_apply] using h u hu
-  exact Subgroup.eq_of_le_of_card_ge hle
-    (Subgroup.card_map_of_injective (MulAut.conj g).injective).ge
 
 end General
 
@@ -58,11 +25,11 @@ theorem map_sylow_eq_prod (hφ : Function.Surjective φ) (hS : IsSylowTwoOf S Kc
       (S.subgroupOf Kc).map φ =
         ((S.subgroupOf Kc).map ((MonoidHom.fst Q₁ Q₂).comp φ)).prod
           ((S.subgroupOf Kc).map ((MonoidHom.snd Q₁ Q₂).comp φ)) := by
-  have h1 := SecA.isSylowTwoOf_map_of_surjective hS ((MonoidHom.fst Q₁ Q₂).comp φ)
+  have h1 := H13.L619.isSylowTwoOf_map_surj hS ((MonoidHom.fst Q₁ Q₂).comp φ)
     (Prod.fst_surjective.comp hφ)
-  have h2 := SecA.isSylowTwoOf_map_of_surjective hS ((MonoidHom.snd Q₁ Q₂).comp φ)
+  have h2 := H13.L619.isSylowTwoOf_map_surj hS ((MonoidHom.snd Q₁ Q₂).comp φ)
     (Prod.snd_surjective.comp hφ)
-  refine ⟨h1, h2, eq_of_isSylowTwoOf_top_le (SecA.isSylowTwoOf_map_of_surjective hS φ hφ)
+  refine ⟨h1, h2, eq_of_isSylowTwoOf_top_le (H13.L619.isSylowTwoOf_map_surj hS φ hφ)
     (isPGroup_prod h1.2.1 h2.2.1) ?_⟩
   rintro _ ⟨s, hs, rfl⟩
   exact ⟨⟨s, hs, rfl⟩, ⟨s, hs, rfl⟩⟩
@@ -120,7 +87,7 @@ theorem le_normalizer_of_pair
   intro x hx
   have hxK := hXK hx
   have hxXS : (⟨x, hxK⟩ : ↥Kc) ∈ (X ⊔ S).subgroupOf Kc := Subgroup.mem_sup_left hx
-  refine mem_normalizer_of_conj_mem fun y hy => ?_
+  refine mem_normalizer_of_forall_conj_mem fun y hy => ?_
   have hyK := hS.1 hy
   have hk : x * y * x⁻¹ ∈ Kc := Kc.mul_mem (Kc.mul_mem hxK hyK) (Kc.inv_mem hxK)
   exact mem_of_proj_mem hφ hker hS (k := ⟨x * y * x⁻¹, hk⟩)

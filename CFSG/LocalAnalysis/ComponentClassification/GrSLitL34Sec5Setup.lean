@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.ComponentClassification.GrSLitLemma228
 public import CFSG.LocalAnalysis.ComponentClassification.UnbalancedCorrTwoLocalNested
 public import CFSG.LocalAnalysis.ComponentClassification.GSThmB6Conj
 public import CFSG.LocalAnalysis.ComponentClassification.GrSLitL34Steps
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
 
 public section
 
@@ -37,7 +38,7 @@ theorem wGroup_mono {A B : Subgroup G} (h : B ≤ A) : wGroup B ≤ wGroup A := 
 omit [Finite G] in
 theorem normalizer_le_normalizer_oddIn (L : Subgroup G) :
     normalizer (L : Set G) ≤ normalizer (oddIn L : Set G) :=
-  normalizer_le_normalizer_map_of_characteristic L (pPrimeCore 2 L)
+  normalizer_le_normalizer_map_characteristic L (pPrimeCore 2 L)
 
 theorem exists_conj_mem_of_isSylowTwoIn {S H : Subgroup G} (hS : IsSylowTwoIn S H) {x : G}
     (hxH : x ∈ H) (hx : IsPGroup 2 (zpowers x)) : ∃ g ∈ H, g⁻¹ * x * g ∈ S := by
@@ -120,7 +121,7 @@ theorem commutator_oddCore_pLayer_le (hS : SchreierFor Blueprint.Catalog)
   set H := centralizer ({e} : Set G) with hH
   have hKH : SectionRank.IsKGroupCat ↥H :=
     UnbalancingLocal.kGroupOver_of_kProper (fun e h => SectionRank.catalog_of_mulEquiv e h)
-      (fun S _ _ _ hcomm => UnbalancingLocal.catalog_of_abelian_simple S hcomm) hK H htop
+      (fun S _ _ _ hcomm => QuasithinUnique.catalog_of_commutative S hcomm) hK H htop
   have hbH : b ∈ H := mem_centralizer_singleton_iff.mpr hbe
   have hb1 : b ≠ 1 := by rintro rfl; simp at hb
   have hD1 : zpowers b ≠ ⊥ := fun h => hb1 (zpowers_eq_bot.mp h)
@@ -135,7 +136,7 @@ theorem commutator_oddCore_pLayer_le (hS : SchreierFor Blueprint.Catalog)
     have h1 := GSLit.map_pPrimeCore_le_of_isPComponent hLb hL
     have hKN : K ≤ normalizer ((pPrimeCore 2 (centralizer ({b} : Set G))).map
         (centralizer ({b} : Set G)).subtype : Set G) := fun k hk =>
-      normalizer_le_normalizer_map_of_characteristic _ _ (le_normalizer hk.2)
+      normalizer_le_normalizer_map_characteristic _ _ (le_normalizer hk.2)
     have hodd : Odd (Nat.card ((pPrimeCore 2 (centralizer ({b} : Set G))).map
         (centralizer ({b} : Set G)).subtype)) := by
       rw [card_map_of_injective (subtype_injective _)]

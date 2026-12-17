@@ -1,6 +1,8 @@
 module
 
 public import CFSG.RankThree.PartTwo.Sec20.Item20Res5ProofTheta
+import CFSG.Shared.Foundations.Catalog
+import CFSG.Shared.Mathlib.GroupTheory.IsPerfect
 
 public section
 
@@ -223,46 +225,11 @@ theorem not_three_dvd_card_sup {Y S : Subgroup G} (hS2 : IsPGroup 2 S) (hSY : S 
     omega
   · exact (Nat.Prime.coprime_iff_not_dvd Nat.prime_three).mp CFSG.pPrimeCore_coprime_card h
 
-theorem exists_sylow_two_normalized {Γ B : Subgroup G} (hB : IsPGroup 3 B)
-    (hBΓ : B ≤ normalizer (Γ : Set G)) (hΓ : ¬ 3 ∣ Nat.card Γ) :
-    ∃ P : Sylow 2 Γ, B ≤ normalizer ((((P : Subgroup Γ).map Γ.subtype : Subgroup G)) : Set G) := by
-  have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  let _ : MulDistribMulAction B Γ := MulDistribMulAction.compHom Γ (Subgroup.inclusion hBΓ)
-  have hcard := hB.card_modEq_card_fixedPoints (Sylow 2 Γ)
-  obtain ⟨P, hP⟩ : (MulAction.fixedPoints B (Sylow 2 Γ)).Nonempty := by
-    rcases (MulAction.fixedPoints B (Sylow 2 Γ)).eq_empty_or_nonempty with h | h
-    · exfalso
-      rw [h] at hcard
-      have h0' : Nat.card (Sylow 2 Γ) ≡ 0 [MOD 3] := by simpa using hcard
-      have h0 : 3 ∣ Nat.card (Sylow 2 Γ) := Nat.modEq_zero_iff_dvd.mp h0'
-      obtain ⟨Q⟩ : Nonempty (Sylow 2 Γ) := inferInstance
-      exact hΓ ((h0.trans (Sylow.card_dvd_index Q)).trans (Subgroup.index_dvd_card _))
-    · exact h
-  refine ⟨P, fun b hb => mem_normalizer_fintype ?_⟩
-  rintro _ ⟨x, hx, rfl⟩
-  have hfix : (⟨b, hb⟩ : B) • P = P := hP ⟨b, hb⟩
-  have hmem : (⟨b, hb⟩ : B) • x ∈ (⟨b, hb⟩ : B) • (P : Subgroup Γ) :=
-    Subgroup.smul_mem_pointwise_smul _ _ _ hx
-  have hsub : (((⟨b, hb⟩ : B) • P : Sylow 2 Γ) : Subgroup Γ) =
-      (⟨b, hb⟩ : B) • (P : Subgroup Γ) := Sylow.pointwise_smul_def
-  rw [← hsub, hfix] at hmem
-  exact ⟨_, hmem, rfl⟩
-
 end Core
 
 section Closure
 
 variable {G : Type} [Group G]
-
-theorem self_mem_normalClosureIn (M : Subgroup G) (c : G) : c ∈ Late.normalClosureIn M c :=
-  Subgroup.subset_closure ⟨1, M.one_mem, by group⟩
-
-theorem normalClosureIn_le {M : Subgroup G} {c : G} (hc : c ∈ M) :
-    Late.normalClosureIn M c ≤ M := by
-  rw [Late.normalClosureIn, closure_le]
-  rintro _ ⟨m, hm, rfl⟩
-  exact M.mul_mem (M.mul_mem hm hc) (M.inv_mem hm)
 
 theorem normalClosureIn_mono {M M' : Subgroup G} (h : M ≤ M') (c : G) :
     Late.normalClosureIn M c ≤ Late.normalClosureIn M' c := by
@@ -304,7 +271,7 @@ theorem exists_zpow_act_trivial
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
   set X := Late.normalClosureIn M c with hX
   set N := CFSG.pPrimeCore 3 ↥X with hN
-  have hcX : c ∈ X := self_mem_normalClosureIn M c
+  have hcX : c ∈ X := Sec20.self_mem_normalClosureIn M c
   have hΛX : Λ ≤ normalizer (X : Set G) := hΛM.trans (le_normalizer_normalClosureIn M c)
   have hc3 : c ^ 3 = 1 := by rw [← hc]; exact pow_orderOf_eq_one c
   have hNcop : ¬ 3 ∣ Nat.card N :=
@@ -379,11 +346,11 @@ theorem exists_zpow_act_trivial
           exact (mem_center_iff.mp hb a)
       have hSS : LBalance.SchreierSections (X ⧸ N) :=
         (LBalance.SchreierSections.of_isKGroup (fun S _ _ _ hnc hcat => hSch S hnc hcat)
-          (Sec20.Res5.openIsKGroup_of_isKGroup hK)).quotient N
+          (CGT.PushingUpLit.CGT6.openIsKGroup_of_isKGroup hK)).quotient N
       have hsol : Group.IsSolvable (OuterAutomorphisms.Outer (X ⧸ N)) :=
         hSS.outer_solvable ⊤ ⟨a, b, hab⟩ (Subgroup.topEquiv (G := X ⧸ N)).toMonoidHom
           (Subgroup.topEquiv (G := X ⧸ N)).surjective
-      have hout := SolvableKernelContainment.hom_eq_one
+      have hout := hom_eq_one
         ((QuotientGroup.mk' (OuterAutomorphisms.inner (X ⧸ N))).comp φ)
       have hin : φ ⟨r, hrΛ⟩ ∈ OuterAutomorphisms.inner (X ⧸ N) := by
         have h3 := congrArg (fun f => f ⟨r, hrΛ⟩) hout

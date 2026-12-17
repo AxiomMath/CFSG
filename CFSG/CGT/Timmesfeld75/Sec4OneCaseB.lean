@@ -139,7 +139,7 @@ theorem Sec4Hyp.comm_normIn (h : Sec4Hyp T T₁ a T₂)
   have hS := h.sec3
   have haa := h.mul_self_eq_one
   have ha' : a⁻¹ = a := inv_eq_of_mul_eq_one_right haa
-  obtain ⟨t, htT, htL⟩ := IsConcreteLE.exists_of_lt (hS.cfg.normIn_lt h.pair.conj)
+  obtain ⟨t, htT, htL⟩ := exists_mem_notMem_of_lt (hS.cfg.normIn_lt h.pair.conj)
   have htM : t ∉ cfgM T T₁ := fun hM => htL (by rw [← hS.cfg.inf_cfgM]; exact ⟨htT, hM⟩)
   obtain ⟨l, hl, hlt⟩ := hS.exists_mem_normIn₁_conj_eq htT htM hu
   have hal : a * l * a⁻¹ = l := by rw [h.comm_of_mem_normalizer hB hl]; group
@@ -203,7 +203,7 @@ theorem Sec4Hyp.isElemAbelian_normIn (h : Sec4Hyp T T₁ a T₂)
   obtain ⟨g, hg⟩ := h.conj
   have hwc₂ : IsWC T₂ := hg ▸ h.pair.wc.conj g
   have hM : IsElemAbelian 2 (normIn T T₁ ⊔ normIn T₁ T) := h.sec3.cfg.isElemAbelian_cfgM
-  have hL₂ : IsElemAbelian 2 (normIn T₂ T) := isElemAbelian_of_le hwc₂.1 (normIn_le _ _)
+  have hL₂ : IsElemAbelian 2 (normIn T₂ T) := Quasithin.S153D.isElemAbelian_mono_152 hwc₂.1 (normIn_le _ _)
   refine isElemAbelian_sup_of_comm hM hL₂ fun x hx y hy => ?_
   have hcent : normIn T T₁ ⊔ normIn T₁ T ≤ Subgroup.centralizer ({y} : Set G) := by
     refine sup_le (fun l hl => ?_) (fun l hl => ?_)

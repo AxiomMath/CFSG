@@ -4,6 +4,7 @@ public import CFSG.RankThree.PartOne.S11.CatalogLeaves
 public import CFSG.RankThree.PartOne.S12.InputsBase
 public import CFSG.Assembly.CatalogTransport
 import CFSG.RankThree.PartOne.S10.AmbientTheta
+import CFSG.Mathlib.GroupTheory.IsSubnormal
 
 public section
 
@@ -16,29 +17,12 @@ open CFSG.Blueprint.NativeSporadic (IsSporadic)
 variable {G : Type} [Group G] [Finite G]
 
 omit [Finite G] in
-theorem centralizer_singleton_ne_top_of_simple [IsSimpleGroup G]
-    (hnonab : ∃ a b : G, a * b ≠ b * a) {c : G} (hc : c ≠ 1) :
-    Subgroup.centralizer ({c} : Set G) ≠ ⊤ := by
-  intro htop
-  have hcen : c ∈ Subgroup.center G := by
-    rw [Subgroup.mem_center_iff]
-    intro g
-    have : g ∈ Subgroup.centralizer ({c} : Set G) := htop ▸ Subgroup.mem_top g
-    exact Subgroup.mem_centralizer_singleton_iff.mp this
-  rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal (Subgroup.center G) with h | h
-  · rw [h, Subgroup.mem_bot] at hcen
-    exact hc hcen
-  · obtain ⟨a, b, hab⟩ := hnonab
-    have : a ∈ Subgroup.center G := h ▸ Subgroup.mem_top a
-    exact hab (Subgroup.mem_center_iff.mp this b).symm
-
-omit [Finite G] in
 theorem inCatalog_quotient_center_of_quasisimple [IsSimpleGroup G] (hKP : CFSG.IsKProper G)
     (hnonab : ∃ a b : G, a * b ≠ b * a) {c : G} (hc : c ≠ 1) {L : Subgroup G}
     (hLc : L ≤ Subgroup.centralizer ({c} : Set G)) (hq : CFSG.IsQuasisimple L) :
     InCatalog (L ⧸ Subgroup.center L) := by
   have hne : L ≠ ⊤ := fun htop =>
-    centralizer_singleton_ne_top_of_simple hnonab hc (top_le_iff.mp (htop ▸ hLc))
+    centralizer_ne_top hnonab hc (top_le_iff.mp (htop ▸ hLc))
   have hK := hKP L hne
   let e0 : (⊤ : Subgroup L) ≃* L := Subgroup.topEquiv
   let e : ((⊤ : Subgroup L) ⧸ Subgroup.center (⊤ : Subgroup L)) ≃* (L ⧸ Subgroup.center L) :=

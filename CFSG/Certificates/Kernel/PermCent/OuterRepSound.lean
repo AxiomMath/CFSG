@@ -3,6 +3,7 @@ module
 public import Certificates.Data.Kernel.PermCent.OuterRepC
 public import CFSG.Certificates.Kernel.PermCent.CVSound
 public import Std.Tactic.BVDecide.Normalize.Bool
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
 
 public section
 
@@ -94,28 +95,20 @@ theorem conj_mem_iff (hnorm : ∀ g ∈ A, ∀ y ∈ P, g * y * g⁻¹ ∈ P) {g
   have e : g⁻¹ * (g * y * g⁻¹) * g⁻¹⁻¹ = y := by group
   rwa [e] at h1
 
-theorem conj_mem_iff_self {g : G} (hg : g ∈ A) : ∀ y, MulAut.conj g y ∈ A ↔ y ∈ A := by
-  intro y
-  rw [MulAut.conj_apply]
-  refine ⟨fun h => ?_, fun h => A.mul_mem (A.mul_mem hg h) (A.inv_mem hg)⟩
-  have h1 := A.mul_mem (A.mul_mem (A.inv_mem hg) h) hg
-  have e : g⁻¹ * (g * y * g⁻¹) * g = y := by group
-  rwa [e] at h1
-
 variable (hnorm : ∀ g ∈ A, ∀ y ∈ P, g * y * g⁻¹ ∈ P) {g x : G} (hg : g ∈ A)
 include hnorm hg
 
 theorem outCent3At_of_conj (h : OutCent3At P A (g * x * g⁻¹)) : OutCent3At P A x :=
-  outCent3At_map (MulAut.conj g) (conj_mem_iff hnorm hg) (conj_mem_iff_self hg) h
+  outCent3At_map (MulAut.conj g) (conj_mem_iff hnorm hg) (CFSG.conj_mem_iff hg) h
 
 theorem bangAt_of_conj (h : BangAt P (g * x * g⁻¹)) : BangAt P x :=
   bangAt_map (MulAut.conj g) (conj_mem_iff hnorm hg) h
 
 theorem innerSqAt_of_conj (h : InnerSqAt P A (g * x * g⁻¹)) : InnerSqAt P A x :=
-  innerSqAt_map (MulAut.conj g) (conj_mem_iff hnorm hg) (conj_mem_iff_self hg) h
+  innerSqAt_map (MulAut.conj g) (conj_mem_iff hnorm hg) (CFSG.conj_mem_iff hg) h
 
 theorem cycAt_of_conj (h : CycAt P A (g * x * g⁻¹)) : CycAt P A x :=
-  cycAt_map (MulAut.conj g) (conj_mem_iff hnorm hg) (conj_mem_iff_self hg) h
+  cycAt_map (MulAut.conj g) (conj_mem_iff hnorm hg) (CFSG.conj_mem_iff hg) h
 
 end Pred
 

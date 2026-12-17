@@ -1,38 +1,13 @@
 module
 
 public import CFSG.LieType.SeitzGeneration.HyperEx
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
 
 public section
 
 namespace CFSG.HardMathSupport.Lang.TwE6Step3
 
 open CFSG.Open CFSG.LieType.SeitzGeneration
-
-theorem exists_zpow_mul_zpow_of_mem_closure_pair {Y : Type*} [Group Y] {y e : Y}
-    (hye : y * e = e * y) {z : Y} (hz : z ∈ Subgroup.closure ({y, e} : Set Y)) :
-    ∃ i j : ℤ, z = y ^ i * e ^ j := by
-  have hc : Commute y e := hye
-  induction hz using Subgroup.closure_induction with
-  | mem x hx =>
-    simp only [Set.mem_insert_iff, Set.mem_singleton_iff] at hx
-    rcases hx with rfl | rfl
-    · exact ⟨1, 0, by simp⟩
-    · exact ⟨0, 1, by simp⟩
-  | one => exact ⟨0, 0, by simp⟩
-  | mul a b _ _ ha hb =>
-    obtain ⟨i, j, rfl⟩ := ha
-    obtain ⟨k, l, rfl⟩ := hb
-    refine ⟨i + k, j + l, ?_⟩
-    rw [zpow_add, zpow_add]
-    have h1 : Commute (e ^ j) (y ^ k) := (hc.symm.zpow_left j).zpow_right k
-    calc y ^ i * e ^ j * (y ^ k * e ^ l) = y ^ i * (e ^ j * y ^ k) * e ^ l := by group
-      _ = y ^ i * (y ^ k * e ^ j) * e ^ l := by rw [h1.eq]
-      _ = y ^ i * y ^ k * (e ^ j * e ^ l) := by group
-  | inv a _ ha =>
-    obtain ⟨i, j, rfl⟩ := ha
-    refine ⟨-i, -j, ?_⟩
-    have h1 : Commute (y ^ i) (e ^ j) := (hc.zpow_left i).zpow_right j
-    rw [mul_inv_rev, zpow_neg, zpow_neg, h1.inv_inv.eq]
 
 theorem card_closure_pair_le_sq {Y : Type*} [Group Y] {p : ℕ} [NeZero p] {y e : Y}
     (hye : y * e = e * y) (hy : y ^ p = 1) (he : e ^ p = 1) :

@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.AS81Sec2Invol
 public import Certificates.Data.A5
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
 
 public section
 
@@ -17,9 +18,6 @@ namespace Sec2
 theorem fixed_pair_aux : ∀ c : Fin 5 → ZMod 2, IsEven c →
     act (swap 2 3 * swap 3 4) c = c → act (swap 0 1 * swap 2 3) c = c →
       c = 0 ∨ c = pair 0 1 := by
-  decide
-
-theorem mem_alt_234 : (swap 2 3 * swap 3 4 : Perm (Fin 5)) ∈ alternatingGroup (Fin 5) := by
   decide
 
 theorem mem_alt_0123 : (swap 0 1 * swap 2 3 : Perm (Fin 5)) ∈ alternatingGroup (Fin 5) := by
@@ -53,7 +51,7 @@ theorem exists_smul_of_equivariant {f : (Fin 5 → ZMod 2) → (Fin 5 → ZMod 2
       act σ (f (pair 0 1)) = f (pair 0 1) := by
     intro σ hσ hσp
     rw [← hequiv σ hσ _ (isEven_pair 0 1), hσp]
-  have hc := fixed_pair_aux _ (heven _ (isEven_pair 0 1)) (hfix _ mem_alt_234 act_234_pair)
+  have hc := fixed_pair_aux _ (heven _ (isEven_pair 0 1)) (hfix _ mem_alt_c2 act_234_pair)
     (hfix _ mem_alt_0123 act_0123_pair)
   obtain ⟨a, ha⟩ : ∃ a : ZMod 2, f (pair 0 1) = a • pair 0 1 := by
     rcases hc with h | h

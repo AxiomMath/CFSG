@@ -2,6 +2,8 @@ module
 
 public import CFSG.GH74.GLS.Stage2.Signalizer.Odd87Cell
 public import CFSG.GH74.GLS.Stage2.Signalizer.Odd87Defs
+import CFSG.Mathlib.GroupTheory.IsPerfect
+import CFSG.Shared.GroupTheory.Fitting.CharacteristicP_2
 
 public section
 
@@ -107,19 +109,6 @@ theorem odd_card_of_isPGroup_odd_prime {Y : Type} [Group Y] [Finite Y] {p : ℕ}
   rw [hn]
   exact (Fact.out : p.Prime).odd_of_ne_two hp2 |>.pow
 
-theorem isPerfect_of_simple_nonab {T : Type} [Group T] [IsSimpleGroup T]
-    (hnonab : ∃ a b : T, a * b ≠ b * a) : Group.IsPerfect T := by
-  rw [Group.isPerfect_def]
-  rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal (commutator T) with h | h
-  · exfalso
-    obtain ⟨a, b, hab⟩ := hnonab
-    have h1 : ⁅a, b⁆ ∈ commutator T := Subgroup.commutator_mem_commutator (Subgroup.mem_top a) (Subgroup.mem_top b)
-    rw [h, Subgroup.mem_bot, commutatorElement_def] at h1
-    apply hab
-    calc a * b = (a * b * a⁻¹ * b⁻¹) * (b * a) := by group
-      _ = b * a := by rw [h1, one_mul]
-  · exact h
-
 theorem cell87_of_facts {F : (Y : Type) → [Group Y] → Prop}
     (hF : CellFacts F) : Cell87 F := by
   intro _ _ G _ _ z k S hctx H₀ H₁ _ hz p X hsig hyp hFK
@@ -129,7 +118,7 @@ theorem cell87_of_facts {F : (Y : Type) → [Group Y] → Prop}
   have hzb2 := hd.z2
   set zb : Sec H₀ H₁ := zSec z H₀ hz H₁ with hzb
   set K : Subgroup (Sec H₀ H₁) := layer (Sec H₀ H₁) with hK
-  have hKn : K.Normal := layer_normal
+  have hKn : K.Normal := ClassicalInvolution.Asc77.AscThmA.normal_layer
   have hq : IsQuasisimple ↥K := hd.quasi
   have hZ2 : IsPGroup 2 ↥(center ↥K) := by rw [hd.Zcore]; exact CFSG.pCore_isPGroup
   have hZ : center ↥K = ⊥ := hF.mult ↥K hq hZ2 hFK
@@ -193,7 +182,7 @@ theorem cell87_of_facts {F : (Y : Type) → [Group Y] → Prop}
     exact hodd W hWle hWn (odd_card_of_isPGroup_odd_prime hsig.A.odd hWp)
   ·
     have := hTs
-    have hperf : Group.IsPerfect ↥T := isPerfect_of_simple_nonab hTn
+    have hperf : Group.IsPerfect ↥T := isPerfect_of_simple hTn
     have hTfix : ∀ s ∈ T, α s = s := fun s hs => hTle hs
     have hCS := centSection_of_fixed_perfect (zb := zb) (π := MonoidHom.id ↥K) Function.surjective_id
       (by rw [MonoidHom.ker_id]; exact bot_le) (α := α) (fun x => rfl) T hTfix (T := ↥T) (MonoidHom.id ↥T)
@@ -203,3 +192,32 @@ theorem cell87_of_facts {F : (Y : Type) → [Group Y] → Prop}
     exact hbad k (kindFactor_of_section_sec hctx hsig hns hCS.isSection)
 
 end CFSG.GH74.GLS.Stage2.Signalizer.Odd87
+
+end
+
+namespace CFSG.GH74.GLS.Stage2.Bender.Thm1
+open Subgroup
+open CFSG
+open CFSG.GH74.GLS.Stage2.Signalizer.Odd87
+open scoped commutatorElement
+variable {Y : Type} {Y' : Type} [Group Y] [Group Y']
+
+public theorem fixSub_congr (e : Y ≃* Y') (v : MulAut Y) :
+    (fixSub v).map e.toMonoidHom = fixSub (MulAut.congr e v) := by
+  ext y'
+  obtain ⟨y, rfl⟩ := e.surjective y'
+  constructor
+  · rintro ⟨c, hc, hce⟩
+    have hc' : v c = c := hc
+    have : e c = e y := hce
+    rw [mem_fixSub]
+    rw [← e.injective this] at *
+    simp [MulAut.congr_apply, hc']
+  · intro h
+    rw [mem_fixSub] at h
+    refine ⟨y, ?_, rfl⟩
+    show v y = y
+    have := congrArg e.symm h
+    simpa [MulAut.congr_apply] using this
+
+end CFSG.GH74.GLS.Stage2.Bender.Thm1

@@ -1,6 +1,9 @@
 module
 
 public import CFSG.Quasithin.Vol2.GoldschmidtF431q2NFAux
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.FieldTheory.Normal.Defs_2
 
 public section
 
@@ -9,25 +12,6 @@ namespace CFSG.Quasithin.D4Hex
 open CFSG.Quasithin CFSG.QuasithinUnique CFSG.Open CFSG.Quasithin.H13.F431.G2Two
 
 variable {G : Type} [Group G] [Finite G]
-
-omit [Finite G] in
-theorem nfCard_sup_mul_card_inf {H N : Subgroup G}
-    (hHN : H ≤ Subgroup.normalizer (N : Set G)) :
-    Nat.card (H ⊔ N : Subgroup G) * Nat.card (H ⊓ N : Subgroup G) =
-      Nat.card H * Nat.card N := by
-  have := Subgroup.normal_subgroupOf_of_le_normalizer hHN
-  have := Subgroup.normal_subgroupOf_sup_of_le_normalizer hHN
-  have e := QuotientGroup.quotientInfEquivProdNormalizerQuotient H N hHN
-  have h1 := Subgroup.card_eq_card_quotient_mul_card_subgroup (N.subgroupOf H)
-  have h2 := Subgroup.card_eq_card_quotient_mul_card_subgroup (N.subgroupOf (H ⊔ N))
-  have h3 : Nat.card (N.subgroupOf H) = Nat.card (H ⊓ N : Subgroup G) := by
-    rw [← Subgroup.inf_subgroupOf_right, inf_comm N H]
-    exact Nat.card_congr (Subgroup.subgroupOfEquivOfLe (inf_le_left : H ⊓ N ≤ H)).toEquiv
-  have h4 : Nat.card (N.subgroupOf (H ⊔ N)) = Nat.card N :=
-    Nat.card_congr (Subgroup.subgroupOfEquivOfLe (le_sup_right : N ≤ H ⊔ N)).toEquiv
-  have h5 := Nat.card_congr e.toEquiv
-  rw [h1, h3.symm, ← h4, h2, ← h5]
-  ring
 
 theorem not_isConj_of_nfGen {z : G} (hz2 : z * z = 1) (hz1 : z ≠ 1) {T Q : Subgroup G} {c : ℕ}
     (hT : IsSylowTwoOf T (Subgroup.centralizer ({z} : Set G))) (hQT : Q ≤ T)
@@ -48,14 +32,14 @@ theorem not_isConj_of_nfGen {z : G} (hz2 : z * z = 1) (hz1 : z ≠ 1) {T Q : Sub
   intro hconj
   obtain ⟨g, hc⟩ := isConj_iff.1 hconj
   have hQH : Q ≤ Subgroup.centralizer ({z} : Set G) := hQT.trans hT.1
-  have hzc : ∀ q ∈ Q, q * z = z * q := fun q hq => (mem_centralizer_singleton.1 (hQH hq)).symm
+  have hzc : ∀ q ∈ Q, q * z = z * q := fun q hq => (sixK_mem_cent_iff.1 (hQH hq)).symm
   set Q' := conjSub g Q with hQ'
   set T' := conjSub g T with hT'
   have hCeq : ∀ h : G, h ∈ Subgroup.centralizer ({v} : Set G) ↔
       g⁻¹ * h * g ∈ Subgroup.centralizer ({z} : Set G) := by
     intro h
     rw [← hc]
-    exact mem_centralizer_conj
+    exact EvenSporadicStandard.HNRecog.HaradaModel.mem_centralizer_conj_singleton_iff
   have hCT : IsSylowTwoOf T' (Subgroup.centralizer ({v} : Set G)) := by
     have h1 := F7.isSylowTwoOf_conj hT g
     have h2 : conjSub g (Subgroup.centralizer ({z} : Set G)) =
@@ -98,8 +82,8 @@ theorem not_isConj_of_nfGen {z : G} (hz2 : z * z = 1) (hz1 : z ≠ 1) {T Q : Sub
     rw [e]
     exact mul_mem_conjSub h1
   obtain ⟨a, haQ, b, hbQ, hav, hbv, hab⟩ := hpair
-  have haC : a ∈ Subgroup.centralizer ({v} : Set G) := mem_centralizer_singleton.2 hav.symm
-  have hbC : b ∈ Subgroup.centralizer ({v} : Set G) := mem_centralizer_singleton.2 hbv.symm
+  have haC : a ∈ Subgroup.centralizer ({v} : Set G) := sixK_mem_cent_iff.2 hav.symm
+  have hbC : b ∈ Subgroup.centralizer ({v} : Set G) := sixK_mem_cent_iff.2 hbv.symm
   set U : Subgroup G := Subgroup.closure ({a, b} : Set G) with hU
   have hUQ : U ≤ Q := by
     rw [hU, Subgroup.closure_le]
@@ -132,7 +116,7 @@ theorem not_isConj_of_nfGen {z : G} (hz2 : z * z = 1) (hz1 : z ≠ 1) {T Q : Sub
     rwa [e] at h1
   set H := Subgroup.centralizer ({z} : Set G) with hHdef
   set R : Subgroup G := Q' ⊓ H with hR
-  have hQ'card : Nat.card Q' = Nat.card Q := by rw [hQ', card_conjSub]
+  have hQ'card : Nat.card Q' = Nat.card Q := by rw [hQ', GH74.QTGen4.DSGen4.dsa6_card_conjSub]
   have hvne : ∀ q ∈ Q', q ∉ H → q * z * q⁻¹ * z⁻¹ = v := by
     intro q hq hqH
     rcases hQ'comm q hq z hzQ' with h | h
@@ -142,7 +126,7 @@ theorem not_isConj_of_nfGen {z : G} (hz2 : z * z = 1) (hz1 : z ≠ 1) {T Q : Sub
       have h2 : q * z = z * q := by
         calc q * z = (q * z * q⁻¹) * q := by group
           _ = z * q := by rw [h1]
-      exact mem_centralizer_singleton.2 h2.symm
+      exact sixK_mem_cent_iff.2 h2.symm
     · exact h
   have hRcard : Nat.card Q' ≤ 2 * Nat.card R := by
     refine card_le_two_mul_inf_centralizer (c := z) (w := v) fun x hx => ?_
@@ -192,7 +176,7 @@ theorem not_isConj_of_nfGen {z : G} (hz2 : z * z = 1) (hz1 : z ≠ 1) {T Q : Sub
     have := hQn h⁻¹ (H.inv_mem hhH) q hq
     simpa using this
   set T₁ := conjSub h T with hT₁
-  have hT₁card : Nat.card T₁ = Nat.card T := by rw [hT₁, card_conjSub]
+  have hT₁card : Nat.card T₁ = Nat.card T := by rw [hT₁, GH74.QTGen4.DSGen4.dsa6_card_conjSub]
   have hRQ_le : R ⊔ Q ≤ T₁ := sup_le hRh hQh
   have hge : Nat.card T₁ ≤ Nat.card (R ⊔ Q : Subgroup G) := by
     by_contra hlt

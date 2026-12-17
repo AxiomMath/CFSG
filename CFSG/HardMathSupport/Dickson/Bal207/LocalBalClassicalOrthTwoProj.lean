@@ -4,6 +4,8 @@ public import CFSG.HardMathSupport.Dickson.Bal207.LocalBalClassicalOrthTwoLocal
 public import CFSG.HardMathSupport.Dickson.Bal207.OrthEightLocal
 public import CFSG.HardMathSupport.Dickson.LocalTwoBalance.Cross.W2.D4TrialityAux.Basic
 public import CFSG.HardMathSupport.Timmesfeld.CrossChar.OrthQ2Main8
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -42,14 +44,14 @@ theorem noNormalPPrime_centralizer_projOrthDerived (hK : Nat.card K = 2)
     (hpar : IsPlusType Q ↔ Even (finrank K V / 2)) {a : ProjOrthDerived Q}
     (ha : orderOf a = 3) :
     NoNormalPPrime 3 (Subgroup.centralizer ({a} : Set (ProjOrthDerived Q))) := by
-  have := charP_two hK
+  have := charP_two_of_card_two' hK
   have : Nontrivial V := Module.nontrivial_of_finrank_pos (R := K)
     (by have := OrthEight.three_le_finrank_of_singular hT; omega)
   obtain ⟨x, hx, hcent⟩ := exists_lift_of_orderOf_eq_three hK hQ hT ha
   have hinj : Function.Injective
       (QuotientGroup.mk' ((scalars K V).subgroupOf (orthDerived Q))) := piOrth_injective hQ
-  rw [hcent, centralizerImage, W2.noNormalPPrime_map_iff _ hinj,
-    ← W2.noNormalPPrime_map_iff _ (orthDerived Q).subtype_injective,
+  rw [hcent, centralizerImage, AQ2.noNormalPPrime_map_iff _ hinj,
+    ← AQ2.noNormalPPrime_map_iff _ (orthDerived Q).subtype_injective,
     Subgroup.subgroupOf_map_subtype]
   exact noNormalPPrime_isometryCentralizer_inf_orthDerived hK hx hQ hT hpar
 
@@ -64,7 +66,7 @@ theorem eq_one_of_conj_fixes_centralizer_projOrthDerived (hK : Nat.card K = 2)
       ∃ hy : G * (y : V ≃ₗ[K] V) * G⁻¹ ∈ orthDerived Q,
         (QuotientGroup.mk ⟨G * y * G⁻¹, hy⟩ : ProjOrthDerived Q) = QuotientGroup.mk y) :
     G = 1 := by
-  have := charP_two hK
+  have := charP_two_of_card_two' hK
   have : Nontrivial V := Module.nontrivial_of_finrank_pos (R := K)
     (by have := OrthEight.three_le_finrank_of_singular hT; omega)
   obtain ⟨x, hx, hcent⟩ := exists_lift_of_orderOf_eq_three hK hQ hT ha
@@ -144,7 +146,7 @@ theorem mem_innerAut_of_pow_three_of_induced (hK : Nat.card K = 2)
     (hT : ∃ U : Submodule K V, finrank K U = 3 ∧ ∀ u ∈ U, Q u = 0) (h5 : 5 ≤ finrank K V)
     {α : MulAut (ProjOrthDerived Q)} (hα : KCOrthogonalAut.InducedBySemilinear Q α)
     (h3 : α ^ 3 = 1) : α ∈ innerAut (ProjOrthDerived Q) := by
-  have : CharP K 2 := charP_two hK
+  have : CharP K 2 := charP_two_of_card_two' hK
   obtain ⟨-, -, -, -, -, -, hodd, -⟩ :=
     CFSG.RankThree.Classical.orthogonal_high_Witt_derived_quotient_and_odd_lifts hQ hT
   obtain ⟨G, hGO, hG⟩ := exists_isometry_of_inducedBySemilinear hK hα

@@ -3,7 +3,6 @@ module
 
 public import Certificates.Kernel.SporSch.Co2M.WordsBase
 public import CFSG.Sporadic.Co2Schreier.ChainsBase
-public import CFSG.Sporadic.Co2Schreier.OrbitZCheck
 public import CFSG.Sporadic.Co2Schreier.OrbitTCheck
 public import CFSG.Certificates.NativeSetOrbit
 public import CFSG.Sporadic.Schreier.Co3Centralizers
@@ -12,6 +11,7 @@ public import CFSG.LocalAnalysis.ComponentInitial.AutomorphismRealization
 public import CFSG.Sporadic.Co2Schreier.OrbitCheck
 public meta import CFSG.Sporadic.Co2Schreier.OrbitCheck
 public import CFSG.Certificates.Kernel.Spor.ONKSound
+public import Certificates.Certificate2055
 
 @[expose] public section
 
@@ -77,3 +77,25 @@ theorem recordOK_of_cardK {n w kS kO nb BP NS CH : ℕ} {PS PSI LR : ℕ → ℕ
 end CertificateChecks.KernelSporSch.Co2M
 
 end
+
+namespace CertificateChecks.KernelSporSch.Co2M
+open CFSG.Sporadic.Co2Schreier
+open CFSG.Sporadic.Co2Cert
+open CFSG.Monster.B.Co2
+open scoped Pointwise
+set_option maxRecDepth 400000
+
+public theorem repTupleK_a : RepTuple 2300 aArrs aSeeds := by
+  refine ⟨aArrs_size, fun h hh => ?_⟩
+  have hh2 : h < 2 := hh
+  have ea : aArrs = co2OrigArrs := rfl
+  have e0 : aSeeds.getD 0 1 = co2Gen 0 := List.getD_cons_zero
+  have e1 : aSeeds.getD 1 1 = co2Gen 1 := List.getD_cons_succ.trans List.getD_cons_zero
+  rw [ea]
+  interval_cases h
+  · rw [e0]
+    exact rep_co2Gen (by norm_num)
+  · rw [e1]
+    exact rep_co2Gen (by norm_num)
+
+end CertificateChecks.KernelSporSch.Co2M

@@ -493,7 +493,7 @@ theorem exists_map_baum_eq_closure_swaps {L T : Subgroup X}
     show ψ₀ (Subgroup.inclusion hW'V ⟨(w : X), hwW⟩) = u
     rw [show Subgroup.inclusion hW'V ⟨(w : X), hwW⟩ = w from Subtype.ext rfl]
     exact hwu
-  have hW'e : IsElemAbelian 2 W' := CFSG.CGT.PushingUpLit.BHS.isElemAbelian_of_le' hW'le hWe
+  have hW'e : IsElemAbelian 2 W' := WeakClosure81.b12_TwelveSubgroup_isElemAbelian_of_le hW'le hWe
   let : CommGroup ↥W' := commGroupOfElemAbelian hW'e
   have hW'2 : ∀ w : ↥W', w ^ 2 = 1 := fun w => Subtype.ext (by simpa [sq] using hW'e.2 w w.2)
   have hW'n : W'.Normal := Subgroup.normalizer_eq_top_iff.mp (top_le_iff.mp hW'N)

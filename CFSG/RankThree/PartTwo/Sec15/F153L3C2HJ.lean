@@ -12,6 +12,11 @@ import CFSG.RankThree.PartTwo.Sec4.Sporadic.Item415
 import CFSG.RankThree.PartTwo.KFacts.KS14Orders
 import CFSG.RankThree.PartTwo.KFacts.KS14PGL
 import CFSG.RankThree.PartTwo.Sec4.Item462AltProofCases
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Mathlib.Algebra.Group.Equiv.Defs
+import CFSG.Mathlib.GroupTheory.IsSubnormal
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Alternating_2
 
 public section
 
@@ -25,7 +30,7 @@ section Generic
 
 theorem quasi_normal_eq_top_of_nonabelian {Q : Type*} [Group Q] (hq : CFSG.IsQuasisimple Q)
     (N : Subgroup Q) [N.Normal] (hN : ∃ a b : ↥N, a * b ≠ b * a) : N = ⊤ := by
-  rcases quasi_normal_le_center_or_eq_top hq N with h | h
+  rcases HardMathSupport.Solomon.Coordinator.ChevQ.E6Three.shiftQs_normal_dichotomy hq N with h | h
   · obtain ⟨a, b, hab⟩ := hN
     exact (hab (Subtype.ext (Subgroup.mem_center_iff.mp (h b.2) (a : Q)))).elim
   · exact h
@@ -44,12 +49,6 @@ theorem false_of_quasi_nonabelian_pair {Q : Type*} [Group Q] (hq : CFSG.IsQuasis
   obtain ⟨a, b, hab⟩ := hU
   exact hab (Subtype.ext ((hall _).trans (hall _).symm))
 
-theorem exists_noncomm_of_mulEquiv {H K : Type*} [Group H] [Group K] (e : H ≃* K)
-    (hH : ∃ a b : H, a * b ≠ b * a) : ∃ a b : K, a * b ≠ b * a := by
-  obtain ⟨a, b, hab⟩ := hH
-  refine ⟨e a, e b, fun h => hab (e.injective ?_)⟩
-  simpa using h
-
 theorem nonempty_centerQuotient_equiv_of_simple' {Q T : Type*} [Group Q] [Group T]
     (hq : CFSG.IsQuasisimple Q) (hT : IsSimpleGroup T) (e : Q ≃* T) :
     Nonempty (Q ⧸ Subgroup.center Q ≃* T) := by
@@ -61,7 +60,7 @@ theorem nonempty_centerQuotient_equiv_of_simple' {Q T : Type*} [Group Q] [Group 
     obtain ⟨b, rfl⟩ := QuotientGroup.mk_surjective b
     exact ⟨a, b, fun h => hab (by rw [← QuotientGroup.mk_mul, ← QuotientGroup.mk_mul, h])⟩
   have hc : Subgroup.center Q = ⊥ :=
-    CFSG.RankThree.PartTwo.Sec15.center_eq_bot_of_isSimpleGroup hQs hnab
+    sd_center_eq_bot_of_simple hQs hnab
   exact ⟨((QuotientGroup.quotientMulEquivOfEq hc).trans QuotientGroup.quotientBot).trans e⟩
 
 theorem equiv_of_quasi_of_simple {X S' T : Type*} [Group X] [Group S'] [Group T]
@@ -108,20 +107,11 @@ theorem isEmpty_mulEquiv_prod_of_quasi {X H₁ H₂ : Type*} [Group X] [Group H�
     exact Prod.ext hx2 hx1
   exact false_of_quasi_nonabelian_pair hXq fU.ker fV.ker hU hV hUV
 
-theorem exists_noncomm_alternatingGroup {n : ℕ} (hn : 4 ≤ n) :
-    ∃ a b : alternatingGroup (Fin n), a * b ≠ b * a := by
-  by_contra hc
-  push Not at hc
-  have hcomm : IsMulCommutative (alternatingGroup (Fin n)) := ⟨⟨fun a b => hc a b⟩⟩
-  have h3 := alternatingGroup.isMulCommutative_iff_card_le_three.mp hcomm
-  simp only [Nat.card_eq_fintype_card, Fintype.card_fin] at h3
-  omega
-
 theorem exists_noncomm_of_isTripleCover_A6 {W : Type*} [Group W]
     (hW : Sec4.IsTripleCover W (alternatingGroup (Fin 6))) : ∃ a b : W, a * b ≠ b * a := by
   obtain ⟨-, ⟨φ⟩⟩ := hW
-  obtain ⟨a, b, hab⟩ := exists_noncomm_of_mulEquiv φ.symm
-    (exists_noncomm_alternatingGroup (n := 6) (by norm_num))
+  obtain ⟨a, b, hab⟩ := exists_noncomm_of_mulEquiv' φ.symm
+    (alternatingGroup_nonabelian (n := 6) (by norm_num))
   obtain ⟨x, rfl⟩ := QuotientGroup.mk_surjective a
   obtain ⟨y, rfl⟩ := QuotientGroup.mk_surjective b
   refine ⟨x, y, fun hxy => hab ?_⟩
@@ -158,7 +148,7 @@ theorem not_isA6CoverTimesA5_of_quasi {X : Type*} [Group X] (hXq : CFSG.IsQuasis
     ¬ IsA6CoverTimesA5 X := by
   rintro ⟨U, V, hU, hV, hUV, -, hU6, ⟨eV⟩⟩
   exact false_of_quasi_nonabelian_pair hXq U V (exists_noncomm_of_isTripleCover_A6 hU6)
-    (exists_noncomm_of_mulEquiv eV.symm (exists_noncomm_alternatingGroup (n := 5) (by norm_num)))
+    (exists_noncomm_of_mulEquiv' eV.symm (alternatingGroup_nonabelian (n := 5) (by norm_num)))
     hUV
 
 theorem quasi_quotient_of_central_ker {Q Q' : Type*} [Group Q] [Group Q']
@@ -168,7 +158,7 @@ theorem quasi_quotient_of_central_ker {Q Q' : Type*} [Group Q] [Group Q']
   have : Group.IsPerfect Q := hq.1
   have : IsSimpleGroup (Q ⧸ Subgroup.center Q) := hq.2.1
   have hcenterQ : Subgroup.center (Q ⧸ Subgroup.center Q) = ⊥ :=
-    CFSG.RankThree.PartTwo.Sec15.center_eq_bot_of_isSimpleGroup hq.2.1 hq.2.2
+    sd_center_eq_bot_of_simple hq.2.1 hq.2.2
   have hkey : ∀ x : Q, φ x ∈ Subgroup.center Q' → x ∈ Subgroup.center Q := by
     intro x hx
     have hcentral : (QuotientGroup.mk x : Q ⧸ Subgroup.center Q) ∈
@@ -207,7 +197,7 @@ theorem quasi_quotient_of_central_ker {Q Q' : Type*} [Group Q] [Group Q']
       (QuotientGroup.quotientKerEquivOfSurjective ψ hψsurj)
   have hsimp' : IsSimpleGroup (Q' ⧸ Subgroup.center Q') := he.symm.isSimpleGroup
   have hnab' : ∃ a b : Q' ⧸ Subgroup.center Q', a * b ≠ b * a :=
-    exists_noncomm_of_mulEquiv he hq.2.2
+    exists_noncomm_of_mulEquiv' he hq.2.2
   have hQ' : CFSG.IsQuasisimple Q' := by
     unfold CFSG.IsQuasisimple
     exact ⟨hperf', hsimp', hnab'⟩
@@ -253,63 +243,6 @@ end Helpers
 
 section Helpers
 
-theorem hj_nonabelian_alt5 : ∃ a b : alternatingGroup (Fin 5), a * b ≠ b * a := by
-  refine ⟨⟨Equiv.swap (0 : Fin 5) 1 * Equiv.swap 1 2, ?_⟩,
-    ⟨Equiv.swap (0 : Fin 5) 1 * Equiv.swap 1 3, ?_⟩, ?_⟩
-  · rw [Equiv.Perm.mem_alternatingGroup, Equiv.Perm.sign_mul,
-      Equiv.Perm.sign_swap (show (0 : Fin 5) ≠ 1 by decide),
-      Equiv.Perm.sign_swap (show (1 : Fin 5) ≠ 2 by decide)]
-    rfl
-  · rw [Equiv.Perm.mem_alternatingGroup, Equiv.Perm.sign_mul,
-      Equiv.Perm.sign_swap (show (0 : Fin 5) ≠ 1 by decide),
-      Equiv.Perm.sign_swap (show (1 : Fin 5) ≠ 3 by decide)]
-    rfl
-  · intro h
-    have h0 := congrArg (fun g : alternatingGroup (Fin 5) => (g : Equiv.Perm (Fin 5)) 0) h
-    exact absurd h0 (by decide)
-
-theorem hj_nonab_of_center_bot {H : Type*} [Group H] [Nontrivial H]
-    (hc : Subgroup.center H = ⊥) : ∃ a b : H, a * b ≠ b * a := by
-  by_contra hcon
-  simp only [not_exists, ne_eq, not_not] at hcon
-  have htop : Subgroup.center H = ⊤ := by
-    rw [eq_top_iff]
-    intro x _
-    exact Subgroup.mem_center_iff.mpr (fun g => hcon g x)
-  have htb : (⊤ : Subgroup H) = ⊥ := htop.symm.trans hc
-  obtain ⟨x, hx⟩ := exists_ne (1 : H)
-  have hxtop : x ∈ (⊤ : Subgroup H) := Subgroup.mem_top x
-  rw [htb, Subgroup.mem_bot] at hxtop
-  exact hx hxtop
-
-theorem hj_exists_mul_of_mem_sup {Q : Type*} [Group Q] (U V : Subgroup Q)
-    (hc : ∀ u ∈ U, ∀ v ∈ V, u * v = v * u) {x : Q} (hx : x ∈ U ⊔ V) :
-    ∃ u ∈ U, ∃ v ∈ V, u * v = x := by
-  let M : Subgroup Q :=
-    { carrier := {y | ∃ u ∈ U, ∃ v ∈ V, u * v = y}
-      mul_mem' := by
-        rintro _ _ ⟨u, hu, v, hv, rfl⟩ ⟨u', hu', v', hv', rfl⟩
-        show ∃ u₁ ∈ U, ∃ v₁ ∈ V, u₁ * v₁ = u * v * (u' * v')
-        refine ⟨u * u', U.mul_mem hu hu', v * v', V.mul_mem hv hv', ?_⟩
-        calc u * u' * (v * v') = u * (u' * v) * v' := by simp only [mul_assoc]
-          _ = u * (v * u') * v' := by rw [hc u' hu' v hv]
-          _ = u * v * (u' * v') := by simp only [mul_assoc]
-      one_mem' := by
-        show ∃ u₁ ∈ U, ∃ v₁ ∈ V, u₁ * v₁ = 1
-        exact ⟨1, U.one_mem, 1, V.one_mem, mul_one 1⟩
-      inv_mem' := by
-        rintro _ ⟨u, hu, v, hv, rfl⟩
-        show ∃ u₁ ∈ U, ∃ v₁ ∈ V, u₁ * v₁ = (u * v)⁻¹
-        refine ⟨u⁻¹, U.inv_mem hu, v⁻¹, V.inv_mem hv, ?_⟩
-        calc u⁻¹ * v⁻¹ = (v * u)⁻¹ := by group
-          _ = (u * v)⁻¹ := by rw [hc u hu v hv] }
-  have hmemM : ∀ y, y ∈ M ↔ ∃ u ∈ U, ∃ v ∈ V, u * v = y := fun y => Iff.rfl
-  have hle : U ⊔ V ≤ M :=
-    sup_le (fun u hu => (hmemM u).mpr ⟨u, hu, 1, V.one_mem, mul_one u⟩)
-      (fun v hv => (hmemM v).mpr ⟨1, U.one_mem, v, hv, one_mul v⟩)
-  obtain ⟨u, hu, v, hv, h⟩ := (hmemM x).mp (hle hx)
-  exact ⟨u, hu, v, hv, h⟩
-
 theorem hj_quasi_factor_eq_bot {Q : Type*} [Group Q] (X : Subgroup Q)
     (hXq : CFSG.IsQuasisimple X) (hXnab : ∃ a b : ↥X, a * b ≠ b * a)
     (U V : Subgroup Q) (hU : U ≤ X) (hV : V ≤ X) (hsup : U ⊔ V = X) (hinf : U ⊓ V = ⊥)
@@ -345,8 +278,8 @@ theorem hj_quasi_factor_eq_bot {Q : Type*} [Group Q] (X : Subgroup Q)
   have key2 : ∀ (N₁ N₂ : Subgroup ↥X) [N₁.Normal] [N₂.Normal],
       N₁ ⊓ N₂ = ⊥ → N₁ ⊔ N₂ = ⊤ → N₁ = ⊥ ∨ N₂ = ⊥ := by
     intro N₁ N₂ _ _ h1 h2
-    rcases quasi_normal_le_center_or_eq_top hXq N₁ with hc1 | hT1
-    · rcases quasi_normal_le_center_or_eq_top hXq N₂ with hc2 | hT2
+    rcases HardMathSupport.Solomon.Coordinator.ChevQ.E6Three.shiftQs_normal_dichotomy hXq N₁ with hc1 | hT1
+    · rcases HardMathSupport.Solomon.Coordinator.ChevQ.E6Three.shiftQs_normal_dichotomy hXq N₂ with hc2 | hT2
       · exfalso
         have hall : (⊤ : Subgroup ↥X) ≤ Subgroup.center ↥X := by
           rw [← h2]
@@ -396,9 +329,9 @@ theorem false_of_img148_l3char2 {A : Subgroup G} {LB : Subgroup G → Subgroup G
     alternatingGroup.isSimpleGroup (by simp)
   have hSJ2 : IsSimpleGroup CFSG.Blueprint.NativeSporadic.J2 :=
     CFSG.Sporadic.J2.isSimpleGroup_J2
-  have hnab5 : ∃ a b : alternatingGroup (Fin 5), a * b ≠ b * a := hj_nonabelian_alt5
+  have hnab5 : ∃ a b : alternatingGroup (Fin 5), a * b ≠ b * a := Y4Core.alternatingGroup_five_nonabelian
   have : Nontrivial CFSG.Blueprint.NativeSporadic.J2 := hSJ2.toNontrivial
-  have hnabJ2 := hj_nonab_of_center_bot (H := CFSG.Blueprint.NativeSporadic.J2)
+  have hnabJ2 := exists_ne_comm_of_center_eq_bot (G := CFSG.Blueprint.NativeSporadic.J2)
     (KFacts.KS14.center_nativeJ2_eq_bot Sec4.Sporadic.rank3II_4_15)
   have hXnab : ∃ a b : ↥X, a * b ≠ b * a := by
     obtain ⟨-, -, a', b', hab⟩ := hXq'
@@ -417,7 +350,7 @@ theorem false_of_img148_l3char2 {A : Subgroup G} {LB : Subgroup G → Subgroup G
   have key : ∀ J : Subgroup G, J ≤ Y → img148 A Y J = ⊥ →
       ∀ p f : ℕ, IsZ3PGLThreeAt ↥(img148 A Y (J ⊔ A)) p f → False := by
     intro J hJY hJ p f hZ
-    rw [img148_sup (hJY.trans le_sup_left) hAle, hJ, bot_sup_eq] at hZ
+    rw [Sec14.img148_sup (hJY.trans le_sup_left) hAle, hJ, bot_sup_eq] at hZ
     obtain ⟨a, b, hab⟩ := KFacts.KS14.ks15Z3PGLNonabelian _ p f hZ
     exact hab (img148_comm hAab a b)
   rcases (h148 Y hY).2 with h1 | h2 | h3 | h4 | h5 | h6 | h7
@@ -467,8 +400,8 @@ theorem false_of_img148_l3char2 {A : Subgroup G} {LB : Subgroup G → Subgroup G
     · exact not_isCentralProductA6Covers_of_quasi hXq' hCP
     · exact not_isA6CoverTimesA5_of_quasi hXq' hA6A5
     · obtain ⟨φ⟩ := hφ
-      exact (isEmpty_mulEquiv_prod_of_quasi hXq' hj_nonabelian_alt5
-        hj_nonabelian_alt5).false φ
+      exact (isEmpty_mulEquiv_prod_of_quasi hXq' Y4Core.alternatingGroup_five_nonabelian
+        Y4Core.alternatingGroup_five_nonabelian).false φ
     · obtain ⟨φ⟩ := hφ
       obtain ⟨θ⟩ := equiv_of_quasi_of_simple hXq' hS7 φ hXT'
       exact hNA7.false θ
@@ -530,7 +463,7 @@ theorem img148_quasisimple_of_scriptY0 (h134 : Item134) (h48 : Sec4.Item4_8)
       obtain ⟨n, hn⟩ := IsPGroup.iff_card.mp (CFSG.pCore_isPGroup (p := 2) (G := ↥Y))
       rw [hn]
       exact Nat.Coprime.pow_right n (by norm_num)
-    exact CFSG.le_pPrimeCore_of_normal_coprime (p := 3) (G := ↥Y) hN hcop
+    exact LocalAnalysis.ComponentInitial.le_pPrimeCore (p := 3) (G := ↥Y) hN hcop
   let φ' : (↥Y ⧸ CFSG.pCore 2 ↥Y) →* (↥Y ⧸ CFSG.pPrimeCore 3 ↥Y) :=
     QuotientGroup.map (CFSG.pCore 2 ↥Y) (CFSG.pPrimeCore 3 ↥Y) (MonoidHom.id ↥Y)
       (fun x hx => hpc2 hx)
@@ -539,7 +472,7 @@ theorem img148_quasisimple_of_scriptY0 (h134 : Item134) (h48 : Sec4.Item4_8)
     obtain ⟨y0, rfl⟩ := QuotientGroup.mk'_surjective (CFSG.pPrimeCore 3 ↥Y) y
     exact ⟨(QuotientGroup.mk y0 : ↥Y ⧸ CFSG.pCore 2 ↥Y), rfl⟩
   obtain ⟨φ⟩ := nonempty_img148_equiv hAY
-  rcases quasi_normal_le_center_or_eq_top hYq φ'.ker with hker | htop
+  rcases HardMathSupport.Solomon.Coordinator.ChevQ.E6Three.shiftQs_normal_dichotomy hYq φ'.ker with hker | htop
   · obtain ⟨hqY, ⟨eY⟩⟩ := quasi_quotient_of_central_ker hYq φ' hsurj hker
     refine ⟨CFSG.LocalCores.isQuasisimple_of_mulEquiv φ.symm hqY, ⟨?_⟩⟩
     exact (QuotientGroup.congr (Subgroup.center _) (Subgroup.center _) φ
@@ -553,7 +486,7 @@ theorem img148_quasisimple_of_scriptY0 (h134 : Item134) (h48 : Sec4.Item4_8)
         exact Subgroup.mem_top _
       rw [MonoidHom.mem_ker] at hy
       exact (QuotientGroup.eq_one_iff (N := CFSG.pPrimeCore 3 ↥Y) y).mp hy
-    have hc := CFSG.coprime_card_pPrimeCore 3 ↥Y
+    have hc := LocalAnalysis.GLTheoremA.MI.pPrimeCore_coprime_card_any 3 ↥Y
     rw [hpc, Subgroup.card_top] at hc
     have h3T : 3 ∣ Nat.card T := three_dvd_card_of_isLThreeEpsAt_all hT
     have hcZ : Nat.card T ∣ Nat.card (↥Y ⧸ CFSG.pCore 2 ↥Y) := by

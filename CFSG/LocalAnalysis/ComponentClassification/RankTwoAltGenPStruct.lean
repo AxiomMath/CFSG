@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentClassification.RankTwoAltGenRootPair
+import CFSG.Mathlib.Algebra.Group.End
 
 public section
 
@@ -165,9 +166,6 @@ theorem fpf_mul_fpf : ∀ τ τ' : Perm (Fin 4), τ * τ = 1 → (∀ i, τ i �
 
 theorem fpf_sq_of_pow_four : ∀ τ : Perm (Fin 4), τ ^ 4 = 1 → τ * τ ≠ 1 →
     τ * τ * (τ * τ) = 1 ∧ ∀ i, (τ * τ) i ≠ i := by
-  decide
-
-theorem pow_four_or_pow_three : ∀ τ : Perm (Fin 4), τ ^ 4 = 1 ∨ τ ^ 3 = 1 := by
   decide
 
 end Checks

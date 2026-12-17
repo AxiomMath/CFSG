@@ -65,8 +65,8 @@ theorem mem_Bduad_of_mem_Bhat_of_odd {i j : Fin 24} (hij : i ≠ j)
 theorem exists_mem_Bhat_not_mem_Bduad
     {i j : Fin 24} (hij : i ≠ j) :
     ∃ n ∈ h.Bhat i j, n ∉ h.Bduad i j := by
-  obtain ⟨p, hp, hp0, hp1⟩ := CFSG.Monster.B.TwoA.autPerm_maps_two i j hij
-  obtain ⟨q, hq, hq0, hq1⟩ := CFSG.Monster.B.TwoA.autPerm_maps_two j i hij.symm
+  obtain ⟨p, hp, hp0, hp1⟩ := Monster.Schur.autPerm_maps_two' i j hij
+  obtain ⟨q, hq, hq0, hq1⟩ := Monster.Schur.autPerm_maps_two' j i hij.symm
   have hpi : p⁻¹ i = 0 := by rw [Equiv.Perm.inv_eq_iff_eq]; exact hp0.symm
   have hpj : p⁻¹ j = 1 := by rw [Equiv.Perm.inv_eq_iff_eq]; exact hp1.symm
   obtain ⟨n, hn⟩ := h.π_surjective (⟨q * p⁻¹, mul_mem hq (inv_mem hp)⟩ : ↥AutPerm)

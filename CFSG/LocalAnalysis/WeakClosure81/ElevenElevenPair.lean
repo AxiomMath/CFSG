@@ -175,7 +175,7 @@ theorem eleven11_exists_conj_point {M V A B : Subgroup G} (hV : IsElemAbelian 2 
   have hle : Subgroup.zpowers (b₀ : G) ≤ conjSubgroup A g⁻¹ :=
     Subgroup.zpowers_le.2 hb₀conj
   have hcardeq : Nat.card (conjSubgroup A g⁻¹) = Nat.card (Subgroup.zpowers (b₀ : G)) := by
-    rw [E3.card_conjSubgroup, hA2, Nat.card_zpowers,
+    rw [S153E.card_conjSubgroup153, hA2, Nat.card_zpowers,
       orderOf_eq_prime (hV.2 (b₀ : G) hb₀V) hb₀1']
   have heq : Subgroup.zpowers (b₀ : G) = conjSubgroup A g⁻¹ :=
     Subgroup.eq_of_le_of_card_ge hle (le_of_eq hcardeq)
@@ -197,7 +197,7 @@ theorem eleven11_exists_data_point {M V Q U L X B : Subgroup G}
   have hBΓ : B ∈ gammaEleven M V := by
     have := eleven_c_gamma hd.setting.normal hUΓ hmM
     rwa [hmU] at this
-  have hVpg : IsPGroup 2 V := B2F.isPGroup_of_isElemAbelian hV
+  have hVpg : IsPGroup 2 V := G92.isPGroup_two_of_elem hV
   have hcardU := E3.card_eq_two_pow_mul hVpg hUV
   have hcardB := E3.card_eq_two_pow_mul hVpg hB
   have hpow : E3.mQuot V B = E3.mQuot V U := by
@@ -401,11 +401,11 @@ theorem eleven11_cent_join_eq_bot
     exact CFSG.RankThreeCoreUniqueness.Helpers.pCoreOf_isPGroup 2 M
   have hM_le_NGD : M ≤ Subgroup.normalizer (D : Set G) := by
     rw [hD]
-    exact hRnormal.trans (normalizer_le_normalizer_oTwoIn R)
+    exact hRnormal.trans (ThreeFromEight.normalizer_le_normalizer_oTwoIn R)
   have hE_le_NGD : E ≤ Subgroup.normalizer (D : Set G) := by
     rw [hD]
     exact (hE_le_CR.trans (Subgroup.centralizer_le_normalizer (R : Set G))).trans
-      (normalizer_le_normalizer_oTwoIn R)
+      (ThreeFromEight.normalizer_le_normalizer_oTwoIn R)
   have hDbot : D = ⊥ := by
     by_contra hDne
     have hle : Subgroup.normalizer (D : Set G) ≤ M :=

@@ -1,6 +1,8 @@
 module
 
 public import CFSG.CGT.PushingUpLit.LIT.A4.Cent
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.GroupTheory.PCore.Transport
 
 public section
 
@@ -11,12 +13,6 @@ open CFSG CFSG.RankThree.PartOne CFSG.CGT.PushingUpLit CFSG.CGT.PushingUp CFSG.A
 section Struct
 
 variable {G : Type} [Group G]
-
-theorem zpowers_cube {a : G} (ha : a ^ 3 = 1) {z : G} (hz : z ∈ Subgroup.zpowers a) :
-    z ^ 3 = 1 := by
-  obtain ⟨s, rfl⟩ := hz
-  calc (a ^ s) ^ 3 = (a ^ 3) ^ s := by group
-    _ = 1 := by rw [ha, one_zpow]
 
 theorem zpow_eq_pow_lt_three {g : G} (hg : g ^ 3 = 1) (t : ℤ) :
     ∃ r : ℕ, r < 3 ∧ g ^ t = g ^ r := by
@@ -208,7 +204,7 @@ theorem card_a4 [Finite G] (c : A4Cfg G M X) : Nat.card ↥X = 12 := by
   obtain ⟨a, ha⟩ := SolD3.exists_blk3 c.short c.nat
   have h1 : Nat.card ↥(pCore 2 ↥X) = 4 := by
     have h2 := ha.card
-    rw [SolK.pCoreOf_eq_map, Subgroup.card_map_of_injective X.subtype_injective] at h2
+    rw [openPCoreOf_eq_map_pCore, Subgroup.card_map_of_injective X.subtype_injective] at h2
     exact h2
   have h2 := Subgroup.card_eq_card_quotient_mul_card_subgroup (pCore 2 ↥X)
   rw [c.card_top, h1] at h2

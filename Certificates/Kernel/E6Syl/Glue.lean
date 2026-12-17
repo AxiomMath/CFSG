@@ -4,6 +4,8 @@ module
 public import Certificates.Kernel.E6Syl.Check
 public import CFSG.HardMathSupport.Timmesfeld.Tables.T1b.E6WeylFixBase
 public import CFSG.Certificates.Kernel.WordsSSound
+import CFSG.Init.Data.List.Basic
+import CFSG.Mathlib.Data.List.Basic
 
 public section
 
@@ -22,11 +24,6 @@ theorem forceLL_eq {β : Sort _} : ∀ (L : List (List ℕ)) (k : List (List ℕ
   | [], _ => rfl
   | l :: L, k => by rw [forceLL, forceL_eq, forceLL_eq]
 
-theorem map_getD_eq {A : List ℕ} {n : ℕ} (h : A.length = n) : (List.range n).map (A.getD · 0) = A := by
-  subst h
-  refine List.ext_getElem (by simp) fun i h1 h2 => ?_
-  simp [List.getD_eq_getElem?_getD, h2]
-
 theorem mmulF_map (g h : ℕ → ℕ) :
     mmulF ((List.range 36).map g) ((List.range 36).map h) =
       mmulL 3 6 ((List.range 36).map g) ((List.range 36).map h) := by
@@ -36,7 +33,7 @@ theorem mmulF_map (g h : ℕ → ℕ) :
 theorem mmulF_eq {A B : List ℕ} (hA : A.length = 36) (hB : B.length = 36) :
     mmulF A B = mmulL 3 6 A B := by
   have h := mmulF_map (A.getD · 0) (B.getD · 0)
-  rwa [map_getD_eq hA, map_getD_eq hB] at h
+  rwa [CFSG.map_getD_eq hA, CFSG.map_getD_eq hB] at h
 
 theorem matVecR_map (g h : ℕ → ℕ) :
     matVecR (rows6 ((List.range 36).map g)) ((List.range 6).map h) =
@@ -46,7 +43,7 @@ theorem matVecR_map (g h : ℕ → ℕ) :
 theorem matVecR_eq {A v : List ℕ} (hA : A.length = 36) (hv : v.length = 6) :
     matVecR (rows6 A) v = matVecA6 A.toArray v := by
   have h := matVecR_map (A.getD · 0) (v.getD · 0)
-  rwa [map_getD_eq hA, map_getD_eq hv] at h
+  rwa [CFSG.map_getD_eq hA, CFSG.map_getD_eq hv] at h
 
 theorem length_e6WordL (ω : List ℕ) : (e6WordL ω).length = 36 := by
   cases ω with
@@ -74,20 +71,12 @@ theorem mpowF_eq {A : List ℕ} (hA : A.length = 36) : ∀ e : ℕ, mpowF A e = 
   | e + 1 => by
     rw [mpowF, mpowL, mpowF_eq hA e, mmulF_eq hA (length_mpowL 3 6 A e)]
 
-theorem flatMap_congr_mem {α β : Type} {l : List α} {f g : α → List β}
-    (h : ∀ x ∈ l, f x = g x) : l.flatMap f = l.flatMap g := by
-  induction l with
-  | nil => rfl
-  | cons a l ih =>
-    rw [List.flatMap_cons, List.flatMap_cons, h a List.mem_cons_self,
-      ih fun x hx => h x (List.mem_cons_of_mem _ hx)]
-
 theorem wordsF_eq : ∀ As : List (List ℕ), (∀ A ∈ As, A.length = 36) → wordsF As = wordsL 3 6 As
   | [], _ => rfl
   | A :: As, h => by
     have hA := h A List.mem_cons_self
     rw [wordsF, wordsL, wordsF_eq As fun B hB => h B (List.mem_cons_of_mem _ hB)]
-    refine flatMap_congr_mem fun M hM => List.map_congr_left fun a _ => ?_
+    refine CFSG.flatMap_congr_mem fun M hM => List.map_congr_left fun a _ => ?_
     rw [mpowF_eq hA, mmulF_eq (length_mpowL 3 6 A a) (wordsL_spec 3 6 (by norm_num) As M hM).1]
 
 theorem wordsF_gensF : wordsF gensF = e6SylL () := by

@@ -1,6 +1,7 @@
 module
 
 public import CFSG.RankThree.PartTwo.Sec19.SimsSolEvenBar
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -34,7 +35,7 @@ theorem indV_compl (I : Finset (Fin n)) : indV Iᶜ = indV I + allOnes n := by
 
 theorem exists_indV (x : Fin n → ZMod 2) : ∃ I, indV I = x :=
   ⟨Finset.univ.filter fun i => x i = 1, funext fun i => by
-    rcases zmod_two_cases' (x i) with h | h <;> simp [indV, h]⟩
+    rcases zmod2_cases (x i) with h | h <;> simp [indV, h]⟩
 
 theorem indV_add_of_disjoint {I J : Finset (Fin n)} (h : Disjoint I J) :
     indV I + indV J = indV (I ∪ J) := by
@@ -427,10 +428,6 @@ theorem vecPerm_single (σ : Perm (Fin n)) (a : Fin n) :
   rw [vecPerm_apply, Pi.single_apply, Pi.single_apply]
   simp only [Perm.inv_eq_iff_eq]
 
-theorem zmod_two_add_eq_zero_iff (a b : ZMod 2) : a + b = 0 ↔ a = b := by
-  revert a b
-  decide
-
 theorem zmod_two_neg_add_self_ne_one (t : ZMod 2) : -t + t ≠ 1 := by
   revert t
   decide
@@ -570,7 +567,7 @@ theorem card_fixSub_swap (hn : 5 ≤ n) (i j : Fin n) (hij : i ≠ j) :
     ext v
     obtain ⟨x, rfl⟩ := QuotientAddGroup.mk_surjective v
     obtain ⟨e, hei, hej, -, -⟩ := exists_ne_four hn i j i j
-    rw [mem_fixSub, AddMonoidHom.mem_ker, barDiff_mk, zmod_two_add_eq_zero_iff]
+    rw [mem_fixSub, AddMonoidHom.mem_ker, barDiff_mk, mixedParity_zero_iff]
     simp only [Set.mem_singleton_iff, forall_eq]
     exact fixed_swap_iff hei hej x
   have hsurj : Function.Surjective (barDiff i j) := fun t =>

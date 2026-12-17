@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentClassification.GMS78Aut
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -55,7 +56,7 @@ theorem card_fix_sq_le_of_not_inner_sl2 (f : ℕ) (hf : 2 ≤ f)
   let eS : PSL(2, K) ≃* SL(2, K) := CFSG.Walter.psl2MulEquivSL2OfCharTwo
   have : Finite PSL(2, K) := Finite.of_injective eS eS.injective
   have hB : fusionBenderBorel SL(2, K) (2 ^ f) 1 :=
-    (CFSG.Milestones.ctgms_bender_1971_even_rank_one_model_and_strong_embedding_input_1 f
+    (Open.bender_psl2_borel_full f
       hf).map_mulEquiv eS
   have : IsSimpleGroup SL(2, K) :=
     CFSG.QuasithinUnique.RankOneRecog.isSimpleGroup_of_fusionIsBenderGroup
@@ -88,7 +89,7 @@ theorem card_fix_sq_le_of_not_inner_sl2 (f : ℕ) (hf : 2 ≤ f)
     apply Omega.smul_eq_of_mapsTo
     intro y hy
     show γ y ∈ ((x • R : Sylow 2 SL(2, K)) : Subgroup SL(2, K))
-    rw [Omega.mem_conj_smul_iff] at hy ⊢
+    rw [CGT.T75B.mem_smul_sylow] at hy ⊢
     have h1 := hxR _ hy
     have h2 : x * (x⁻¹ * y * x) * x⁻¹ = y := by group
     rw [h2] at h1
@@ -141,7 +142,7 @@ theorem card_fix_sq_le_of_not_inner_sl2 (f : ℕ) (hf : 2 ≤ f)
   have hmemU : ∀ y : SL(2, K),
       y ∈ (R : Subgroup SL(2, K)) ↔ g * y * g⁻¹ ∈ (U : Subgroup SL(2, K)) := by
     intro y
-    rw [← hgR, Omega.mem_conj_smul_iff]
+    rw [← hgR, CGT.T75B.mem_smul_sylow]
     simp [mul_assoc]
   have hex : ∀ y : {y : (R : Subgroup SL(2, K)) // γ y = y}, ∃ b : K,
       g * (y.1 : SL(2, K)) * g⁻¹ = up b ∧ lam * θ b = b := by
@@ -190,7 +191,7 @@ theorem card_fix_sq_le_of_not_inner_psl2 {X : Type*} [Group X]
     rintro ⟨y, hy⟩
     apply hα
     refine ⟨e'.symm y, (MulAut.congr e').injective ?_⟩
-    rw [AschbacherToolkit.Bender.AutTransport.congr_conj, MulEquiv.apply_symm_apply, ← hγ, hy]
+    rw [congr_mulAutConj, MulEquiv.apply_symm_apply, ← hγ, hy]
   let R' : Sylow 2 SL(2, GaloisField 2 f) := R.mapSurjective (f := e'.toMonoidHom) e'.surjective
   have hR' : (R' : Subgroup SL(2, GaloisField 2 f)) = (R : Subgroup X).map e'.toMonoidHom := rfl
   have hγR : ∀ r ∈ (R' : Subgroup SL(2, GaloisField 2 f)),
@@ -248,7 +249,7 @@ theorem card_centralizer_sq_le_of_psl2 {G : Type} [Group G]
     Q.mapSurjective (f := π) (QuotientGroup.mk'_surjective _)
   have hR : (R : Subgroup (RankTwoStandard.rankTwoQuot L)) = (Q : Subgroup L).map π := rfl
   have hbot : (Q : Subgroup L) ⊓ center L = ⊥ :=
-    AschbacherTightEmbedding.two_subgroup_of_odd_eq_bot _ (center L) Q.isPGroup.to_inf_left hZ
+    two_in_odd_eq_bot _ (center L) Q.isPGroup.to_inf_left hZ
       inf_le_right
   have hπinj : ∀ x ∈ (Q : Subgroup L), ∀ y ∈ (Q : Subgroup L), π x = π y → x = y := by
     intro x hx y hy hxy
@@ -314,7 +315,7 @@ theorem sylow_elem_of_psl2 {X : Type*} [Group X] [Finite X] {f : ℕ}
     (∀ x ∈ (R : Subgroup X), x ^ 2 = 1) ∧
       ∀ x ∈ (R : Subgroup X), ∀ y ∈ (R : Subgroup X), x * y = y * x := by
   have hB : fusionBenderBorel X (2 ^ f) 1 :=
-    (CFSG.Milestones.ctgms_bender_1971_even_rank_one_model_and_strong_embedding_input_1 f
+    (Open.bender_psl2_borel_full f
       hf).map_mulEquiv e.symm
   obtain ⟨-, hZ2, hZcard, hRcard⟩ := benderBorel_sylowCenter hB R
   have hZR : sylowCenter (R : Subgroup X) = R :=
@@ -339,7 +340,7 @@ theorem isElemAbelian_of_psl2 {G : Type} [Group G] [Finite G]
     Q.mapSurjective (f := π) (QuotientGroup.mk'_surjective _)
   have hR : (R : Subgroup (RankTwoStandard.rankTwoQuot L)) = (Q : Subgroup L).map π := rfl
   have hbot : (Q : Subgroup L) ⊓ center L = ⊥ :=
-    AschbacherTightEmbedding.two_subgroup_of_odd_eq_bot _ (center L) Q.isPGroup.to_inf_left hZ
+    two_in_odd_eq_bot _ (center L) Q.isPGroup.to_inf_left hZ
       inf_le_right
   have hπinj : ∀ x ∈ (Q : Subgroup L), ∀ y ∈ (Q : Subgroup L), π x = π y → x = y := by
     intro x hx y hy hxy

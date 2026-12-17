@@ -212,7 +212,7 @@ theorem eq_bot_of_regular_field
     exact absurd ⟨1, by rw [map_one]; exact h1.symm⟩ this)
   have hforder : orderOf f = 3 := orderOf_eq_prime hf3 hf1
   have hA₁card : 3 ^ 2 ≤ Nat.card A₁ := by
-    obtain ⟨k, hk⟩ := i271_exists_card_eq Nat.prime_three hA₁el
+    obtain ⟨k, hk⟩ := LocalAnalysis.RankThreeTheoremC.KFactProofs.Campbell.sqtkRank_card_pow Nat.prime_three hA₁el
     by_contra hlt
     push Not at hlt
     have hk1 : k ≤ 1 := by
@@ -266,7 +266,7 @@ theorem eq_bot_of_regular_field
           rw [e1, e2, pow_mul, pow_mul, hf3, hc3, one_pow, one_pow, one_mul]
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
   have : CFSG.IsElementaryAbelian 3 ↥A₁ :=
-    CFSG.HardMathSupport.RichardWeiss.RecognitionPresentation.StrongThree.isElementaryAbelian_of_isElemAbelian hA₁el
+    IsElemAbelian.isElementaryAbelian hA₁el
   have hgen := le_iSup_centralizer_of_coprime (p := 3) (A := A₁) (U := T) hA₁card hT hA₁T
   rw [eq_bot_iff]
   refine hgen.trans (iSup₂_le fun a ha => iSup_le fun ha1 => ?_)

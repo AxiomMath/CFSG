@@ -766,3 +766,36 @@ theorem elemAb_le_Vsub_or_card_le {F : Subgroup (hypSU hK 2 1)}
 end ElemAb
 
 end CFSG.RankThree.PartOne.U5K.Hyp
+
+end
+
+namespace CFSG.LocalAnalysis.EvenBN.U5
+open Subgroup
+open Matrix
+open CFSG.ClassicalGroups.UnitaryFlag
+open CFSG.LocalAnalysis.ComponentInitial
+open CFSG.RankThree.PartOne.U5K.Hyp
+variable {f : ℕ} {K : Type} [Field K] {h : UnitaryFieldData 2 f K}
+
+public theorem Yof_mul {g g' : hypSU h 2 1} (hg : g ∈ Vsub h) (hg' : g' ∈ Vsub h) :
+    Yof (g * g') = Yof g + Yof g' := by
+  obtain ⟨-, Y, hY⟩ := hg
+  obtain ⟨-, Y', hY'⟩ := hg'
+  have e : mat (g * g') = oddUni h 0 (Y + Y') := by
+    rw [mat_mul, hY, hY', oddUni_mul]
+    simp
+  rw [Yof_eq hY, Yof_eq hY', Yof_eq e]
+
+end CFSG.LocalAnalysis.EvenBN.U5
+
+namespace CFSG.Quasithin.H13.U5Par
+open Matrix
+open CFSG.ClassicalGroups.UnitaryFlag
+open CFSG.LocalAnalysis.ComponentInitial
+open CFSG.RankThree.PartOne.U5K.Hyp
+variable {f : ℕ} {K : Type} [Field K] {h : UnitaryFieldData 2 f K}
+
+public theorem Yof_one : Yof (1 : hypSU h 2 1) = 0 :=
+  Yof_eq (by rw [mat_one, oddUni_zero])
+
+end CFSG.Quasithin.H13.U5Par

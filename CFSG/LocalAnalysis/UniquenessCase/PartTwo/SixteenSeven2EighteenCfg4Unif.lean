@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenSeven2EighteenCfg4Index
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenSeven2EighteenCfg4Triple
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
 
 public section
 
@@ -10,16 +11,6 @@ namespace CFSG.LocalAnalysis.UniquenessCase.PartTwo
 open CFSG.Quasithin CFSG.Open Subgroup
 
 variable {W : Type} [CommGroup W] [Finite W]
-
-private theorem s16c167_cfg4_natCard_multiplicative (α : Type*) :
-    Nat.card (Multiplicative α) = Nat.card α :=
-  Nat.card_congr Multiplicative.ofAdd.symm
-
-private theorem s16c167_cfg4_card_of_isElemAbelianOfRank {p n : ℕ} {X : Type} [Group X]
-    (h : IsElemAbelianOfRank p n X) : Nat.card X = p ^ n := by
-  obtain ⟨e⟩ := h
-  rw [Nat.card_congr e.toEquiv, s16c167_cfg4_natCard_multiplicative, Nat.card_fun,
-    Nat.card_fin, Nat.card_zmod]
 
 private theorem s16c167_cfg4_mul_three_eq_one {X : Type} [Group X]
     (h : IsElemAbelianOfRank 3 3 X) (x : X) : x * x * x = 1 := by
@@ -34,20 +25,6 @@ private theorem s16c167_cfg4_mul_three_eq_one {X : Type} [Group X]
   have h3 : (3 : ZMod 3) = 0 := by decide
   have : a + a + a = (3 : ZMod 3) * a := by ring
   rw [this, h3, zero_mul]
-
-omit [Finite W] in
-private theorem s16c167_cfg4_map_eq_of_mem_stabSub {Y : Subgroup W} {g : MulAut W}
-    (hg : g ∈ stabSub Y) : Y.map g.toMonoidHom = Y := by
-  have hginv : ∀ u : W, g (g⁻¹ u) = u := by
-    intro u
-    rw [← MulAut.mul_apply, mul_inv_cancel, MulAut.one_apply]
-  ext u
-  rw [Subgroup.mem_map]
-  constructor
-  · rintro ⟨v, hv, rfl⟩
-    exact (mem_stabSub.mp hg v).mpr hv
-  · intro hu
-    exact ⟨g⁻¹ u, (mem_stabSub.mp hg (g⁻¹ u)).mp (by rw [hginv u]; exact hu), hginv u⟩
 
 private theorem s16c167_cfg4_inf_ne_bot_of_nine_le {G : Type*} [Group G]
     {A B E : Subgroup G} (hBA : B ≤ A) (hEA : E ≤ A)
@@ -95,9 +72,9 @@ theorem s16c167_cfg4_block (hW : ∀ w : W, w ^ 2 = 1) {Y : Subgroup W} (hY : rk
     intro c hc
     by_contra hc1
     have hcY : c ∈ Y := hc.1
-    have hrc : r c = c := (mem_fixV_zpowers r c).mp hc.2
+    have hrc : r c = c := (ASVolI.ChH.mem_fixV_zpowers r c).mp hc.2
     obtain ⟨y, hyY, hyr⟩ := Set.not_subset.mp hrne
-    have hry : r y ≠ y := fun h => hyr ((mem_fixV_zpowers r y).mpr h)
+    have hry : r y ≠ y := fun h => hyr ((ASVolI.ChH.mem_fixV_zpowers r y).mpr h)
     let cY : ↥Y := ⟨c, hcY⟩
     let yY : ↥Y := ⟨y, hyY⟩
     let ryY : ↥Y := ⟨r y, hrmem y hyY⟩
@@ -140,11 +117,11 @@ theorem s16c167_cfg4_block (hW : ∀ w : W, w ^ 2 = 1) {Y : Subgroup W} (hY : rk
     exact hry hcontra.symm
   by_cases hCt : Y ⊓ fixV (Subgroup.zpowers t) = ⊥
   · intro y hy
-    rw [mem_fixV_zpowers]
+    rw [ASVolI.ChH.mem_fixV_zpowers]
     have hz : y * t y ∈ Y ⊓ fixV (Subgroup.zpowers t) := by
       refine ⟨Y.mul_mem hy (htmem y hy), ?_⟩
       change y * t y ∈ fixV (Subgroup.zpowers t)
-      rw [mem_fixV_zpowers, map_mul]
+      rw [ASVolI.ChH.mem_fixV_zpowers, map_mul]
       have htt : t (t y) = y := by
         have := congrArg (fun (f : MulAut W) => f y) ht
         simpa using this
@@ -164,9 +141,9 @@ theorem s16c167_cfg4_block (hW : ∀ w : W, w ^ 2 = 1) {Y : Subgroup W} (hY : rk
     have hrcCt : r c ∈ Y ⊓ fixV (Subgroup.zpowers t) := by
       refine ⟨hrmem c hcY, ?_⟩
       change r c ∈ fixV (Subgroup.zpowers t)
-      rw [mem_fixV_zpowers]
+      rw [ASVolI.ChH.mem_fixV_zpowers]
       have h1 : (t * r) c = (r * t) c := by rw [hcomm]
-      simpa [(mem_fixV_zpowers t c).mp hcCt.2] using h1
+      simpa [(ASVolI.ChH.mem_fixV_zpowers t c).mp hcCt.2] using h1
     have hrcY : r c ∈ Y := hrcCt.1
     let cY : ↥Y := ⟨c, hcY⟩
     let rcY : ↥Y := ⟨r c, hrcY⟩
@@ -180,7 +157,7 @@ theorem s16c167_cfg4_block (hW : ∀ w : W, w ^ 2 = 1) {Y : Subgroup W} (hY : rk
       intro h
       have hcr : c = r c := congrArg Subtype.val h
       have hmem : c ∈ Y ⊓ fixV (Subgroup.zpowers r) :=
-        ⟨hcY, (mem_fixV_zpowers r c).mpr hcr.symm⟩
+        ⟨hcY, (ASVolI.ChH.mem_fixV_zpowers r c).mpr hcr.symm⟩
       rw [hCr] at hmem
       exact hc1 (by simpa using hmem)
     have hYleCt : Y ≤ Y ⊓ fixV (Subgroup.zpowers t) := by
@@ -244,7 +221,7 @@ theorem s16c167_cfg4_unif {X L : Subgroup (MulAut W)} {Z : Subgroup W} (F : Cfg4
     have htperm : ∀ Y ∈ (conjSubs X Z) \ {Ya, Yb},
         Y.map t.toMonoidHom ∈ ({Yc, Yd} : Set (Subgroup W)) := by
       intro Y hY
-      have htS : Y.map t.toMonoidHom ∈ conjSubs X Z := s16c167_cfg4_map_mem htX hY.1
+      have htS : Y.map t.toMonoidHom ∈ conjSubs X Z := SevenCfg.map_mem htX hY.1
       have hn1 : Y.map t.toMonoidHom ≠ Ya := by
         intro h
         exact hY.2 (by simp [hmapinj Y Ya (by rw [h, hta])])
@@ -269,7 +246,7 @@ theorem s16c167_cfg4_unif {X L : Subgroup (MulAut W)} {Z : Subgroup W} (F : Cfg4
         L ⊓ centSub (Y.map t.toMonoidHom) := by
       intro Y
       rw [Subgroup.map_inf L (centSub Y) (MulAut.conj t).toMonoidHom (MulAut.conj t).injective,
-        F.norm t htX, s16c167_cfg4_centSub_conj t Y]
+        F.norm t htX, s168e3_cyc_centSub_map_conj t Y]
     have hRstab : (L ⊓ centSub Yc ⊓ (L ⊓ centSub Yd)).map (MulAut.conj t).toMonoidHom =
         L ⊓ centSub Yc ⊓ (L ⊓ centSub Yd) := by
       rw [Subgroup.map_inf (L ⊓ centSub Yc) (L ⊓ centSub Yd) (MulAut.conj t).toMonoidHom
@@ -290,7 +267,7 @@ theorem s16c167_cfg4_unif {X L : Subgroup (MulAut W)} {Z : Subgroup W} (F : Cfg4
           · exact absurd hh hne_d
         rw [h, hYd, inf_comm]
     have hRcardL : Nat.card ↥L = 27 := by
-      rw [s16c167_cfg4_card_of_isElemAbelianOfRank F.elem]
+      rw [s16t_a_card F.elem]
       norm_num
     have hR_ne : L ⊓ centSub Yc ⊓ (L ⊓ centSub Yd) ≠ ⊥ :=
       s16c167_cfg4_inf_ne_bot_of_nine_le
@@ -308,13 +285,13 @@ theorem s16c167_cfg4_unif {X L : Subgroup (MulAut W)} {Z : Subgroup W} (F : Cfg4
       have h := s16c167_cfg4_mul_three_eq_one F.elem (⟨r, hrL⟩ : ↥L)
       simpa using congrArg Subtype.val h
     have hrYb : Yb.map r.toMonoidHom = Yb :=
-      s16c167_cfg4_map_eq_of_mem_stabSub (s16c167_cfg4_stab F hb hrL)
+      Quasithin.n7_map_eq_of_mem_stabSub (s16c167_cfg4_stab F hb hrL)
     have hrne : ¬ Yb ≤ fixV (Subgroup.zpowers r) := by
       intro hle
       have hr_cent : r ∈ centSub Yb := by
         rw [mem_centSub]
         intro y hy
-        exact (mem_fixV_zpowers r y).mp (hle hy)
+        exact (ASVolI.ChH.mem_fixV_zpowers r y).mp (hle hy)
       have hmem : r ∈ L ⊓ centSub Yb ⊓ centSub Yc ⊓ centSub Yd :=
         ⟨⟨⟨hrL, hr_cent⟩, hrC⟩, hrD⟩
       have hbot := s16c167_cfg4_triple F hb hcS hdS hcb.symm hdb.symm hcd
@@ -331,7 +308,7 @@ theorem s16c167_cfg4_unif {X L : Subgroup (MulAut W)} {Z : Subgroup W} (F : Cfg4
     have hsL : s ∈ L := hsR.1.1
     have hsC : s ∈ centSub Yc := hsR.1.2
     have hsD : s ∈ centSub Yd := hsR.2.2
-    have hta_fix : ∀ y ∈ Ya, t y = y := fun y hy => (mem_fixV_zpowers t y).mp (hYa hy)
+    have hta_fix : ∀ y ∈ Ya, t y = y := fun y hy => (ASVolI.ChH.mem_fixV_zpowers t y).mp (hYa hy)
     have htia_fix : ∀ y ∈ Ya, t⁻¹ y = y := by
       intro y hy
       have h1 : t⁻¹ (t y) = y := by rw [← MulAut.mul_apply, inv_mul_cancel, MulAut.one_apply]

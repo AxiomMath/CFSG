@@ -9,6 +9,8 @@ public import CFSG.Milestones.ASVolI.F48.Id
 import all CFSG.Milestones.ASVolI.F4
 import all CFSG.Milestones.ASVolI.F4Reductions
 public import CFSG.Milestones.ASVolI.F48.Small.Base
+import CFSG.Mathlib.Algebra.Group.Subgroup.Ker
+import CFSG.Shared.Milestones.ASVolI.F4Native
 
 public section
 
@@ -71,20 +73,18 @@ theorem burnsideF48s_sp42_isLieParabolics :
 
 section Facts
 
-theorem burnsideF48s_sp42_facts : burnsideF48s_sp42PermFacts := Certificates.certificate7531
-
 theorem burnsideF48s_sp42_closure_UV :
     Subgroup.closure ({burnsideF48s_sp42UV 1, burnsideF48s_sp42UV 0} : Set S6) = ⊤ := by
   have hc : (burnsideF48s_sp42UV 1).IsCycle :=
     List.isCycle_formPerm (by decide) (by decide)
-  have hs : (burnsideF48s_sp42UV 1).support = Finset.univ := by decide
+  have hs : (burnsideF48s_sp42UV 1).supportFinset = Finset.univ := by decide
   have h := Equiv.Perm.closure_cycle_adjacent_swap hc hs 1
   have e : swap 1 (burnsideF48s_sp42UV 1 1) = burnsideF48s_sp42UV 0 := by decide
   rwa [e] at h
 
 theorem burnsideF48s_sp42_aut_inner (ψ : S6 ≃* S6) (h1 : ∀ x, ψ x ∈ S6G1 ↔ x ∈ S6G1)
     (h2 : ∀ x, ψ x ∈ S6G2 ↔ x ∈ S6G2) : ∃ g : S6, ∀ x, ψ x = g * x * g⁻¹ := by
-  obtain ⟨-, -, -, hcovA, hcovB, -, -, -, -, hrUV, hw1, hw2, haut⟩ := burnsideF48s_sp42_facts
+  obtain ⟨-, -, -, hcovA, hcovB, -, -, -, -, hrUV, hw1, hw2, haut⟩ := Certificates.certificate7531
   have hUVψ : ∀ s : String, burnsideF48s_sp42EvUV ![ψ (burnsideF48s_sp42UV 0),
       ψ (burnsideF48s_sp42UV 1)] s = ψ (burnsideF48s_sp42EvUV burnsideF48s_sp42UV s) := by
     intro s
@@ -218,14 +218,6 @@ end Facts
 
 section Core
 
-theorem burnsideF48s_sp42_card_S6 : Nat.card S6 = 720 := by
-  rw [Nat.card_eq_fintype_card, Fintype.card_perm, Fintype.card_fin]; rfl
-
-theorem burnsideF48s_sp42_card_PG (j : ℕ) (hj : j < 4) :
-    Finite (PG 5 (burnsideF48s_sp42Ws j)) ∧
-      Nat.card (PG 5 (burnsideF48s_sp42Ws j)) ≤ if j = 1 then 720 else 48 := by
-  exact Certificates.certificate7530 j hj
-
 theorem burnsideF48s_sp42_core {Y : Type} [Group Y] (f₁ : ↥S6G1 →* Y) (f₂ : ↥S6G2 →* Y)
     (h12 : ∀ (t : S6) (h : t ∈ S6G1 ⊓ S6G2), f₁ ⟨t, h.1⟩ = f₂ ⟨t, h.2⟩)
     (hgen : f₁.range ⊔ f₂.range = ⊤) (hcard : 720 ≤ Nat.card Y)
@@ -234,7 +226,7 @@ theorem burnsideF48s_sp42_core {Y : Type} [Group Y] (f₁ : ↥S6G1 →* Y) (f�
     (hrel : (f₁ ⟨x, hx⟩ * f₂ ⟨y, hy⟩) ^ 4 = 1) :
     ∃ φ : Y ≃* S6, (∀ z : ↥S6G1, φ (f₁ z) = z) ∧ (∀ z : ↥S6G2, φ (f₂ z) = z) := by
   obtain ⟨hL1, hL2, hrels, hcovA, hcovB, hlA, hlB, hcand, hext1, -, -, -, -⟩ :=
-    burnsideF48s_sp42_facts
+    Certificates.certificate7531
   have hL1' : ∀ i : Fin 5, i ≠ 4 → burnsideF48s_sp42L i ∈ S6G1 :=
     fun i hi => mem_S6G1.2 (hL1 i hi)
   have hL2' : ∀ i : Fin 5, i ≠ 3 → burnsideF48s_sp42L i ∈ S6G2 :=
@@ -355,7 +347,7 @@ theorem burnsideF48s_sp42_core {Y : Type} [Group Y] (f₁ : ↥S6G1 →* Y) (f�
       obtain ⟨w, hl, rfl⟩ := hcovB' z
       rw [← (hevB w hl).2]
       exact hmem w
-  obtain ⟨hfin, hcardP⟩ := burnsideF48s_sp42_card_PG j hj
+  obtain ⟨hfin, hcardP⟩ := Certificates.certificate7530 j hj
   have hY := burnsideF48s_card_le_of_pres hws hgenY
   by_cases hj1 : j = 1
   swap
@@ -389,7 +381,7 @@ theorem burnsideF48s_sp42_core {Y : Type} [Group Y] (f₁ : ↥S6G1 →* Y) (f�
       rw [show z = burnsideF48s_ev burnsideF48s_sp42L w from this]
       exact hmem w
   obtain ⟨φ, hφ⟩ := burnsideF48s_equiv_of_pres hws hdS hgenY hgenS
-    (by rw [burnsideF48s_sp42_card_S6]; exact hcardP) (by rw [burnsideF48s_sp42_card_S6]; exact hcard)
+    (by rw [CFSG.Quasithin.F6.GoldAmS.card_S6]; exact hcardP) (by rw [CFSG.Quasithin.F6.GoldAmS.card_S6]; exact hcard)
   have hφw : ∀ w : List (Fin 5 × Bool), φ (burnsideF48s_ev yL w) =
       burnsideF48s_ev burnsideF48s_sp42L w := by
     intro w
@@ -403,27 +395,9 @@ theorem burnsideF48s_sp42_core {Y : Type} [Group Y] (f₁ : ↥S6G1 →* Y) (f�
 
 end Core
 
-theorem burnsideF48s_range_comp_mulEquiv {A B C : Type*} [Group A] [Group B] [Group C] (g : B →* C)
-    (e : A ≃* B) : (g.comp e.toMonoidHom).range = g.range := by
-  ext x
-  constructor
-  · rintro ⟨a, rfl⟩
-    exact ⟨e a, rfl⟩
-  · rintro ⟨b, rfl⟩
-    exact ⟨e.symm b, by simp⟩
-
 @[expose] noncomputable def burnsideF48s_restrictTo {D E : Type} [Group D] [Group E] (θ : D ≃* E)
     {A : Subgroup D} {M : Subgroup E} (hM : M = A.map θ.toMonoidHom) : ↥A ≃* ↥M :=
   (θ.subgroupMap A).trans (MulEquiv.subgroupCongr hM.symm)
-
-theorem burnsideF48s_pCoreOf_eq_self {E : Type} [Group E] {B : Subgroup E} (hp : IsPGroup 2 ↥B) :
-    pCoreOf 2 B = B := by
-  apply le_antisymm (burnsideF48s_pCoreOf_le 2 B)
-  intro b hb
-  have htop : (⊤ : Subgroup ↥B) ≤ CFSG.pCore 2 ↥B := by
-    refine le_sSup ⟨⟨fun x hx g => ?_⟩, hp.of_equiv Subgroup.topEquiv.symm⟩
-    exact Subgroup.mem_top _
-  exact ⟨⟨b, hb⟩, htop (Subgroup.mem_top _), rfl⟩
 
 section Final
 
@@ -457,8 +431,8 @@ theorem burnsideF48s_sp42_qe {E : Type} [Group E] [Finite E] {M₁ M₂ : Subgro
     have hf12 : ∀ (t : S6) (h : t ∈ S6G1 ⊓ S6G2), f₁ ⟨t, h.1⟩ = f₂ ⟨t, h.2⟩ :=
       fun t h => h12β (θ t) _ _
     have hfgen : f₁.range ⊔ f₂.range = ⊤ := by
-      rw [show f₁.range = β.φ1.range from burnsideF48s_range_comp_mulEquiv _ _,
-        show f₂.range = β.φ2.range from burnsideF48s_range_comp_mulEquiv _ _]
+      rw [show f₁.range = β.φ1.range from range_comp_mulEquiv _ _,
+        show f₂.range = β.φ2.range from range_comp_mulEquiv _ _]
       exact β.gen
     obtain ⟨x, hx, hxa⟩ := hpre hM1 a
     obtain ⟨y, hy, hyb⟩ := hpre hM2 b
@@ -494,8 +468,8 @@ theorem burnsideF48s_sp42_qe {E : Type} [Group E] [Finite E] {M₁ M₂ : Subgro
     have hf12 : ∀ (t : S6) (h : t ∈ S6G1 ⊓ S6G2), f₁ ⟨t, h.1⟩ = f₂ ⟨t, h.2⟩ :=
       fun t h => (h12β (θ t) _ _).symm
     have hfgen : f₁.range ⊔ f₂.range = ⊤ := by
-      rw [show f₁.range = β.φ2.range from burnsideF48s_range_comp_mulEquiv _ _,
-        show f₂.range = β.φ1.range from burnsideF48s_range_comp_mulEquiv _ _, sup_comm]
+      rw [show f₁.range = β.φ2.range from range_comp_mulEquiv _ _,
+        show f₂.range = β.φ1.range from range_comp_mulEquiv _ _, sup_comm]
       exact β.gen
     obtain ⟨x, hx, hxb⟩ := hpre hM2 b
     obtain ⟨y, hy, hya⟩ := hpre hM1 a
@@ -536,7 +510,7 @@ theorem burnsideF48s_small_Sp4_two (h45 : F_4_5) (h46 : F_4_6) {E : Type} [Group
     {Gp M₁ M₂ : Subgroup E} (hyp : HypF_4_4 .Sp4 2 1 Gp M₁ M₂) : F48Concl .Sp4 2 1 Gp M₁ M₂ := by
   have : Finite E := hyp.finite
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have hP := burnsideF48_parabolics_of_compat ChF.nativeChartCompatibility hyp
+  have hP := burnsideF4j_parabolics ChF.nativeChartCompatibility hyp
   have hext := burnsideF48s_isLieExtGroup_E ChF.nativeChartCompatibility hyp
   have hGp := burnsideF48s_sp42_Gp_top hyp hP
   subst hGp
@@ -564,7 +538,7 @@ theorem burnsideF48s_small_Sp4_two (h45 : F_4_5) (h46 : F_4_6) {E : Type} [Group
     burnsideF48s_rel h45 h46 hyp ⟨by decide, by decide⟩ β hβ hs
   have hcore : pCoreOf 2 ((⊤ : Subgroup E) ⊓ (M₁ ⊓ M₂)) = M₁ ⊓ M₂ := by
     rw [top_inf_eq]
-    exact burnsideF48s_pCoreOf_eq_self h2grp
+    exact burnsideF4gG2TwoInv_pCoreOf_eq_self h2grp
   rw [hcore] at hK'
   have hKbot : K' = ⊥ := by
     have h1 : (M₁ ⊓ M₂) ⊓ K' = ⊥ := hK'.2.2.1
@@ -579,7 +553,7 @@ theorem burnsideF48s_small_Sp4_two (h45 : F_4_5) (h46 : F_4_6) {E : Type} [Group
   have hcard : 720 ≤ Nat.card Y := by
     have h13 := (burnside_as_F_4_13_of h45 h46 .Sp4 2 1 E ⊤ M₁ M₂ hyp Y β hβ hs).2
     rw [card_G0] at h13
-    rw [h13, ← Nat.card_congr θ.toEquiv, burnsideF48s_sp42_card_S6]
+    rw [h13, ← Nat.card_congr θ.toEquiv, CFSG.Quasithin.F6.GoldAmS.card_S6]
   rcases hε with ⟨h1, h2⟩ | ⟨h1, h2⟩
   · exact burnsideF48s_sp42_qe θ (Or.inl ⟨rfl, rfl⟩) (by rw [← himg, h1, top_inf_eq])
       (by rw [← himg, h2, top_inf_eq]) hyp.gen β hβ hcard haM hbM ha2' hb2' hrel'

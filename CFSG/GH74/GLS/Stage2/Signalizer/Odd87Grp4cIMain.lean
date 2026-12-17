@@ -22,10 +22,6 @@ open scoped commutatorElement
 
 section Transfer
 
-theorem isElementaryAbelian_two_of_forall {G : Type} [Group G] {A : Subgroup G}
-    (h₁ : ∀ a ∈ A, ∀ b ∈ A, a * b = b * a) (h₂ : ∀ a ∈ A, a * a = 1) :
-    IsElementaryAbelian 2 ↥A := CFSG.IsElementaryAbelian.two_of_forall_mul_self h₁ h₂
-
 theorem map_inf_centralizer_subtype {G : Type} [Group G] (H₀ : Subgroup G) (S T : Subgroup ↥H₀) :
     (S.map H₀.subtype) ⊓ centralizer ((T.map H₀.subtype : Subgroup G) : Set G) =
       (S ⊓ centralizer (T : Set ↥H₀)).map H₀.subtype := by

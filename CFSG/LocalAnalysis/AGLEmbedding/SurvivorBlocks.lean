@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.AGLEmbedding.ResidualFiveOddCore
 public import CFSG.LocalAnalysis.AGLEmbedding.J3InSitu
 public import CFSG.LocalAnalysis.AGLEmbedding.LinTwoDataAux
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.Mathlib.GroupTheory.PGroup_2
 
 public section
 
@@ -10,27 +12,6 @@ namespace CFSG.AGLEmbedding
 
 open CFSG.Open CFSG.Quasithin CFSG.QuasithinUnique CFSG.PreuniquenessRankFour.Helpers
 open CFSG.RankThreeCoreUniqueness.Helpers
-
-theorem exists_isPGroup_map_eq' {H K : Type*} [Group H] [Group K] [Finite H] {q : ℕ}
-    [Fact q.Prime] {f : H →* K} (hf : Function.Surjective f) {E : Subgroup K}
-    (hE : IsPGroup q E) : ∃ P : Subgroup H, IsPGroup q P ∧ P.map f = E := by
-  set W := E.comap f with hW
-  let ψ : W →* E := (f.comp W.subtype).codRestrict E fun w => w.2
-  have hψ : Function.Surjective ψ := by
-    intro e
-    obtain ⟨x, hx⟩ := hf e
-    exact ⟨⟨x, show f x ∈ E by rw [hx]; exact e.2⟩, Subtype.ext hx⟩
-  obtain ⟨T⟩ : Nonempty (Sylow q W) := inferInstance
-  have htop : ((T.mapSurjective hψ : Sylow q E) : Subgroup E) = ⊤ :=
-    le_antisymm le_top ((T.mapSurjective hψ).maximal_isPGroup.2 (hE.to_subgroup ⊤) le_top)
-  rw [Sylow.coe_mapSurjective] at htop
-  refine ⟨(T : Subgroup W).map W.subtype, T.isPGroup.map _, le_antisymm ?_ ?_⟩
-  · rintro _ ⟨_, ⟨w, -, rfl⟩, rfl⟩
-    exact w.2
-  · intro e he
-    have : (⟨e, he⟩ : E) ∈ (T : Subgroup W).map ψ := htop ▸ Subgroup.mem_top _
-    obtain ⟨w, hw, hwe⟩ := this
-    exact ⟨w, ⟨w, hw, rfl⟩, congrArg Subtype.val hwe⟩
 
 section Lift
 
@@ -42,7 +23,7 @@ theorem exists_isPGroup_le_of_le_barM {M T : Subgroup G} (_hTM : T ≤ M)
     ∃ B : Subgroup G, B ≤ T ∧ IsPGroup p B ∧ Nat.card B = Nat.card A := by
   have hp : p.Prime := Fact.out
   set mk := QuotientGroup.mk' (CFSG.pCore 2 ↥M) with hmk
-  obtain ⟨B₀, hB₀, hB₀A⟩ := exists_isPGroup_map_eq' (QuotientGroup.mk'_surjective
+  obtain ⟨B₀, hB₀, hB₀A⟩ := exists_isPGroup_map_eq_of_surjective (QuotientGroup.mk'_surjective
     (CFSG.pCore 2 ↥M)) hA
   set B := B₀.map M.subtype with hB
   have hBM : B ≤ M := Subgroup.map_subtype_le _
@@ -120,8 +101,8 @@ theorem barM_conj_eq_of_small {M L T : Subgroup G} (hL : IsTwoPrimeComponent M L
     rw [this, map_one]
   set A := Subgroup.zpowers yb ⊔ Subgroup.zpowers yb' with hA
   have hA3 : IsPGroup 3 A := by
-    refine IsPGroup.to_sup_of_normal_left' (isPGroup_zpowers_of_pow_prime_pow_eq_one hybe)
-      (isPGroup_zpowers_of_pow_prime_pow_eq_one hyb'e) ?_
+    refine IsPGroup.to_sup_of_normal_left' (isPGroup_zpowers_of_pow_eq_one hybe)
+      (isPGroup_zpowers_of_pow_eq_one hyb'e) ?_
     refine le_trans ?_ (Subgroup.centralizer_le_normalizer
       (s := (Subgroup.zpowers yb : Set (↥M ⧸ CFSG.pCore 2 ↥M))))
     rw [Subgroup.zpowers_le, Subgroup.mem_centralizer_iff]
@@ -143,7 +124,7 @@ theorem barM_conj_eq_of_small {M L T : Subgroup G} (hL : IsTwoPrimeComponent M L
   have hybA : yb ∈ A := Subgroup.mem_sup_left (Subgroup.mem_zpowers yb)
   have hybn : yb ∉ Subgroup.zpowers yb' := fun h' =>
     hybC ((Subgroup.zpowers_le.mpr hyb'C) h')
-  obtain ⟨a, ha⟩ := (isPGroup_zpowers_of_pow_prime_pow_eq_one hyb'e).exists_card_eq
+  obtain ⟨a, ha⟩ := (isPGroup_zpowers_of_pow_eq_one hyb'e).exists_card_eq
   obtain ⟨b, hb⟩ := hA3.exists_card_eq
   have ha1 : a ≠ 0 := by
     rintro rfl

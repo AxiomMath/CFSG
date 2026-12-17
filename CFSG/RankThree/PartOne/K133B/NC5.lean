@@ -6,6 +6,7 @@ public import CFSG.RankThree.PartOne.K133B.NC5Quot
 public import CFSG.RankThree.PartOne.K133B.Pair2
 public import CFSG.RankThree.PartOne.Q1327T.GlueDatum
 public import CFSG.RankThree.PartOne.Q1327T.ItemBasic
+import CFSG.RankThree.PartOne.Q1327S.Core
 
 public section
 
@@ -65,7 +66,7 @@ theorem row8NotCentral5_holds (hGA : CFSG.Open.GriessAllModelsStatement)
       Subgroup.mem_centralizer_iff.1 (isKt_le_centralizer_fixed hK.1 hk) f ⟨c₀', hc₀fix, rfl⟩
     have hItop : I ≠ ⊤ := by
       intro htop
-      exact EmbeddingFixedResidual.centralizer_ne_top_of_simple hnonab he1
+      exact HardMathSupport.Solomon.LocalBalance.centralizer_ne_top_of_simple hnonab he1
         (eq_top_iff.2 (htop ▸ (mem_thetaComponentsAt_iff.1 hI).1))
     have hq : IsQuasisimple (↥I ⧸ aschbacherSolvableCore 5 ↥I) :=
       isQuasisimple_thetaQuotient_of_mem_thetaComponentsAt hp hI
@@ -104,7 +105,7 @@ theorem row8NotCentral5_holds (hGA : CFSG.Open.GriessAllModelsStatement)
         ⟨fun n hn k => by
           rw [Subgroup.mem_subgroupOf] at hn ⊢
           exact (Subgroup.mem_normalizer_iff.1 (hIN (hKI k.2)) n).1 hn⟩
-      obtain ⟨hKs, a, b, hab⟩ := simple_nonab_of_model hmod
+      obtain ⟨hKs, a, b, hab⟩ := Q1327S.simple_of_model hmod
       have := hnorm
       rcases hKs.eq_bot_or_eq_top_of_normal
         ((inSubgroup (aschbacherSolvableCore 5) I).subgroupOf K) with hbot | htop
@@ -119,7 +120,7 @@ theorem row8NotCentral5_holds (hGA : CFSG.Open.GriessAllModelsStatement)
         exact hab ((IsSimpleGroup.comm_iff_isSolvable).2 hsolK a b)
     have h4 := four_le_twoLocalOddRank_of_outer hfN hf5 hfI hU h5 ψ hcen5 (hS₀K.trans hKI) hS₀2
       hS₀θ hfS
-    have h1 := CFSG.RankThree.PartTwo.evenRank_subgroup_le (I ⊔ Subgroup.zpowers f)
+    have h1 := Sec9A.evenRank_subgroup_le (I ⊔ Subgroup.zpowers f)
     have h2 := CFSG.RankThree.OddKernel.evenRank_eq_twoLocalOddRank G
     have h3 := CFSG.RankThree.OddKernel.evenRank_eq_twoLocalOddRank ↥(I ⊔ Subgroup.zpowers f)
     omega

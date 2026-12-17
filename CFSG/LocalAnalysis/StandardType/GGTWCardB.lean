@@ -8,6 +8,7 @@ public import CFSG.LocalAnalysis.StandardType.GGTWLowStmt
 public import CFSG.LocalAnalysis.StandardType.GGTWCoreDefs
 public import CFSG.LocalAnalysis.StandardType.GGTWCardJ
 public import CFSG.GroupTheory.SubgroupCardMul
+import CFSG.Shared.Mathlib.SetTheory.Cardinal.Finite
 
 public section
 

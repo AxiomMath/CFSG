@@ -1,6 +1,7 @@
 module
 
 public import Certificates.Kernel.Sporadic.J3C.GlueKC
+import CFSG.Init.GetElem
 
 set_option maxRecDepth 400000
 
@@ -23,7 +24,7 @@ theorem swOK : ∀ i < 4, lettersOK 2 sWordsK[i]! = true := by
 theorem ςEq : ∀ i < 4, ς i = wordP σK sWordsK[i]! := by
   intro i hi
   have e : sStrong[i]! = wordA 20520 kStrong kInv sWordsK[i]! :=
-    J3CqBind.toArray_map_get _ _ (by rw [J3CqBind.sWords_len]; exact hi)
+    CFSG.toArray_map_get _ _ (by rw [J3CqBind.sWords_len]; exact hi)
   unfold ς
   rw [e]
   exact poaOfRep (repWP _ (swOK i hi))
@@ -172,10 +173,10 @@ theorem coverS' : ∀ s ∈ J3Groups.S, orderOf s = 2 → ∃ c ∈ J3Groups.P, 
     exact h
 
 theorem sSizes : CFSG.Certificates.Native.rawOrbitSizes 20520 sStrong sBase = [128, 1, 1] := by
-  rw [CFSG.KS.Raw.Orb.rawOrbitSizes_of_K J3CqBind.s_binds J3CqBind.sy_perm J3Cq.SY.hl]
+  rw [CFSG.KS.Raw.Orb.rawOrbitSizes_of_K J3CqBind.s_binds Batch9303.sy_perm J3Cq.SY.hl]
   have e0 := Nat.eq_of_beq_eq_true J3Cq.rc0
-  have e1 := Nat.eq_of_beq_eq_true rc1
-  have e2 := Nat.eq_of_beq_eq_true rc2
+  have e1 := Nat.eq_of_beq_eq_true CertificateChecks.KernelSchreierFam.J3Cq.rcJ1
+  have e2 := Nat.eq_of_beq_eq_true CertificateChecks.KernelSchreierFam.J3Cq.rcJ2
   have hr : List.range 3 = [0, 1, 2] := rfl
   simp only [hr, List.map_cons, List.map_nil, e0, e1, e2]
 

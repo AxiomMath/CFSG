@@ -4,6 +4,7 @@ public import Mathlib.RepresentationTheory.Irreducible
 public import Mathlib.GroupTheory.Complement
 public import CFSG.FeitThompson.Foundations.MinimalNormalSolvableElemAbelian
 public import CFSG.FeitThompson.Local.ChiefFactorCentralizationCentralSeries
+import CFSG.Mathlib.GroupTheory.GroupAction.ConjAct
 
 public section
 
@@ -20,22 +21,9 @@ namespace ChiefFactorLinearAction
 
 variable {M : Type*} [Group M]
 
-theorem map_conjNormal_subgroupOf (X Y : Subgroup M) [X.Normal] [hY : Y.Normal] (g : M) :
-    Subgroup.map (↑(MulAut.conjNormal (H := X) g) : ↥X →* ↥X) (Y.subgroupOf X)
-      = Y.subgroupOf X := by
-  ext x
-  simp only [Subgroup.mem_map, Subgroup.mem_subgroupOf]
-  refine ⟨?_, fun hx => ⟨(MulAut.conjNormal (H := X) g)⁻¹ x, ?_, by simp⟩⟩
-  · rintro ⟨y, hy, rfl⟩
-    rw [show ((↑(MulAut.conjNormal (H := X) g) : ↥X →* ↥X) y : M) = g * (y : M) * g⁻¹ from
-      MulAut.conjNormal_apply g y]
-    exact hY.conj_mem _ hy g
-  · rw [MulAut.conjNormal_inv_apply]
-    simpa [mul_assoc] using hY.conj_mem _ hx g⁻¹
-
 def factorConjAut (X Y : Subgroup M) [X.Normal] [Y.Normal] :
     M →* MulAut (↥X ⧸ Y.subgroupOf X) where
-  toFun g := QuotientGroup.congr _ _ (MulAut.conjNormal g) (map_conjNormal_subgroupOf X Y g)
+  toFun g := QuotientGroup.congr _ _ (MulAut.conjNormal g) (CFSG.map_conjNormal_subgroupOf X Y g)
   map_one' := by
     ext x
     induction x using QuotientGroup.induction_on with

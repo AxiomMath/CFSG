@@ -5,6 +5,7 @@ public import CFSG.Quasithin.Vol2.Ch11SecBK5Base11
 public import CFSG.Quasithin.Vol2.Ch9KGFFG2Model
 public import CFSG.LocalAnalysis.StandardType.GGSixAutSteinbergRoot
 public import CFSG.Quasithin.Vol2.Ch11SecBK5Base1
+import CFSG.Mathlib.Order.Hom.PowersetCard
 
 public section
 
@@ -360,7 +361,7 @@ theorem natOut_g2Six
     apply Units.ext
     rw [Matrix.GeneralLinearGroup.coe_mul, Matrix.GeneralLinearGroup.coe_mul, hBscalar]
     simp [Algebra.smul_mul_assoc, Algebra.mul_smul_comm]
-  obtain ⟨c, hc0', hc1'⟩ := CFSG.Quasithin.B42G2Id.exists_ne_zero_ne_one_of_three_le
+  obtain ⟨c, hc0', hc1'⟩ := exists_ne_zero_ne_one_of_three_le
     (K := F) (by rw [hF]; exact CFSG.Quasithin.B42G2Id.three_le_two_pow hn)
   have hz : (ψ g) ^ 2 ∈ Subgroup.center ↥(cayleyGroup F) :=
     Subgroup.mem_center_iff.mpr hcentral

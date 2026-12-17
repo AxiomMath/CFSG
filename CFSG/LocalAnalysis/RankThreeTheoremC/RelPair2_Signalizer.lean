@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.RankThreeTheoremC.Bal3Lemma2_2Main
 import CFSG.LocalAnalysis.RankThreeTheoremC.HasPrimeConstraintBridge
 public import CFSG.LocalAnalysis.RankThreeTheoremC.TransitivityRank
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -36,7 +37,7 @@ theorem ExtremalObstruction.exists_normal_coprime_signalizer (hS : Setting G) (h
         hN₀M)
   have hDN₀ : D ≤ N₀ := by
     intro x hx
-    refine centralizer_singleton_le_normalizer_zpowers z ?_
+    refine ggCentralizer_le_normalizer_zpowers z ?_
     rw [mem_centralizer_singleton_iff]
     exact congrArg Subtype.val (hDab.is_comm.comm ⟨x, hx⟩ ⟨z, hzD⟩)
   have hcontains : ∀ x : G, x ∈ N₀ → x ∈ centralizer (D : Set G) → orderOf x = p → x ∈ D :=
@@ -49,7 +50,7 @@ theorem ExtremalObstruction.exists_normal_coprime_signalizer (hS : Setting G) (h
     mem_normalizer_iff_map_conj_eq.mp (inv_mem hgN)
   set K₀ := (primeComplementCore (G := N₀) p).map N₀.subtype with hK₀
   have hK₀N : K₀ ≤ N₀ := Subgroup.map_subtype_le _
-  have hK₀norm : N₀ ≤ normalizer (K₀ : Set G) := CFSG.ABGTheoremB.le_normalizer_map_subtype N₀ _
+  have hK₀norm : N₀ ≤ normalizer (K₀ : Set G) := le_normalizer_map_subtype' N₀ _
   have hNd : normalizer ((zpowers d : Subgroup G) : Set G) =
       N₀.map (MulAut.conj g).toMonoidHom := by
     rw [hgz, hN₀, Subgroup.map_equiv_normalizer_eq]

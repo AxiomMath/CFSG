@@ -58,3 +58,45 @@ variable {G : Type} [Group G]
       inSubgroup (aschbacherSolvableCore 3) Lf
 
 end CFSG.RankThree.PartTwo.Sec8
+
+end
+
+namespace CFSG.RankThree.PartTwo.Sec8.Item812Res7
+open CFSG
+open CFSG.RankThree
+open CFSG.RankThree.LocalRank
+open CFSG.RankThree.PartTwo
+variable {G : Type} [Group G] [Finite G]
+
+public theorem eq_sup_of_imageModTheta_eq_top {L K : Subgroup G} (hKL : K ≤ L)
+    (h : imageModTheta L K = ⊤) : L = K ⊔ inSubgroup (aschbacherSolvableCore 3) L := by
+  apply le_antisymm
+  · intro x hx
+    have hmem : QuotientGroup.mk' (aschbacherSolvableCore 3 L) (⟨x, hx⟩ : L) ∈
+        imageModTheta L K := by
+      rw [h]
+      exact Subgroup.mem_top _
+    obtain ⟨k, hk, hkx⟩ := hmem
+    rw [QuotientGroup.mk'_apply, QuotientGroup.mk'_apply] at hkx
+    have h1 : k⁻¹ * ⟨x, hx⟩ ∈ aschbacherSolvableCore 3 L := QuotientGroup.eq.mp hkx
+    have e : x = (k : G) * ((k⁻¹ * ⟨x, hx⟩ : L) : G) := by simp
+    rw [e]
+    exact Subgroup.mul_mem _ (Subgroup.mem_sup_left (Subgroup.mem_subgroupOf.mp hk))
+      (Subgroup.mem_sup_right ⟨_, h1, rfl⟩)
+  · exact sup_le hKL (Subgroup.map_subtype_le _)
+
+end CFSG.RankThree.PartTwo.Sec8.Item812Res7
+
+namespace CFSG.RankThree.PartTwo.Sec8.Item812Res11
+open CFSG
+open CFSG.RankThree
+open CFSG.RankThree.LocalRank
+open CFSG.RankThree.PartTwo
+variable {G : Type} [Group G] [Finite G]
+
+public theorem imageModTheta_mono {Y H H' : Subgroup G} (h : H ≤ H') :
+    imageModTheta Y H ≤ imageModTheta Y H' := by
+  rintro _ ⟨x, hx, rfl⟩
+  exact ⟨x, Subgroup.mem_subgroupOf.mpr (h (Subgroup.mem_subgroupOf.mp hx)), rfl⟩
+
+end CFSG.RankThree.PartTwo.Sec8.Item812Res11

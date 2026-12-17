@@ -3,6 +3,8 @@ module
 public import CFSG.ClassicalInvolution.Asc77.WP3LayerSec
 public import CFSG.ClassicalInvolution.AschTight.HypOmegaGenMod
 public import CFSG.ClassicalInvolution.AschTight.Sec6Gen64E
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -60,7 +62,7 @@ theorem exists_isSylow2In_inf_centralizer_of_trivialOnQuot {J : Subgroup G} {c z
     have h2 : ⁅a, x⁆ ∈ D := ⟨h2J, h2z⟩
     exact ⟨h1, h2⟩
   obtain ⟨P, hP, hPc⟩ := AscE184Sect.exists_isSylow2In_centralizer hc2 hcomm
-  exact ⟨P, hP, by rwa [centralizer_zpowers_eq_singleton'] at hPc⟩
+  exact ⟨P, hP, by rwa [centralizer_zpowers'] at hPc⟩
 
 end Coprime
 
@@ -78,7 +80,7 @@ theorem not_mem_omegaNbr_of_exact (hp : p ≠ 2) (hq : 5 ≤ p ^ f) (hΩ : HypOm
   rintro ⟨-, -, R', hR', hR'J, hR'N⟩
   have hΩg : HypOmegaGen Ω := hypOmegaGen_of_mod hp hq hΩ
   have hR'syl : IsSylow2In R' J := isSylow2In_of_mem_RSet_of_le hΩg hJ.1 hR' hR'J
-  have hR'z : R' ≤ Subgroup.centralizer ({z} : Set G) := le_centralizer_of_le_normalizer' hz hR'N
+  have hR'z : R' ≤ Subgroup.centralizer ({z} : Set G) := T3.le_centralizer_of_le_normalizer' hz hR'N
   have hzc : c * z = z * c :=
     (Subgroup.mem_centralizer_singleton_iff.mp (exactCore_le_centralizer c K hzK)).symm
   obtain ⟨P, hPD, hPc⟩ := exists_isSylow2In_inf_centralizer_of_trivialOnQuot hc2 hJ.2 hzc
@@ -97,7 +99,7 @@ theorem not_mem_omegaNbr_of_exact (hp : p ≠ 2) (hq : 5 ≤ p ^ f) (hΩ : HypOm
     intro b hb
     have hnorm : b ∈ Subgroup.normalizer
         ((K ⊓ Subgroup.centralizer ({c} : Set G) : Subgroup G) : Set G) :=
-      mem_normalizer_inf (hPK hb) (Subgroup.le_normalizer (hPc hb))
+      LocalAnalysis.WeakClosure81.seven_twelve_root_mem_normalizer_inf (hPK hb) (Subgroup.le_normalizer (hPc hb))
     exact CFSG.RankThreeCoreUniqueness.Helpers.perfectResidualOf_normalizer_contains _ hnorm
   exact h ⟨P, hPJc, hPKc⟩
 

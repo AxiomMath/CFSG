@@ -37,18 +37,6 @@ theorem exists_odd_pow_eq_one_of_mem_torusGroup [CharP L 2] [Algebra.IsAlgebraic
     rw [h1, map_one] at h2
     exact h2.symm
 
-theorem exists_mul_of_mem_torus_sup_rootSpan {S : Set (Fin τ.rank → ℤ)}
-    (hS : ∀ α ∈ S, IsRoot τ α) {y : ModGL τ L}
-    (hy : y ∈ torusGroup τ L ⊔ rootSpan τ L S) :
-    ∃ t ∈ torusGroup τ L, ∃ q ∈ rootSpan τ L S, y = t * q := by
-  have e := Subgroup.coe_mul_of_left_le_normalizer_right (torusGroup τ L) (rootSpan τ L S)
-    (KE.torusGroup_le_normalizer_rootSpan hS)
-  have hy' : y ∈ ((torusGroup τ L ⊔ rootSpan τ L S : Subgroup (ModGL τ L)) :
-    Set (ModGL τ L)) := hy
-  rw [e] at hy'
-  obtain ⟨t, ht, q, hq, rfl⟩ := hy'
-  exact ⟨t, ht, q, hq, rfl⟩
-
 end Torus
 
 section Structure
@@ -163,7 +151,7 @@ theorem layerData_structure_odd [CharP L 2] [Algebra.IsAlgebraic K L] {p : ℕ} 
       (hmemJQ _).1 (by simpa using hg)
     rw [map_pow] at hg2
     obtain ⟨hHQ, hR⟩ := hψt_mem (g : adjointGroup τ K) g.2
-    obtain ⟨t, ht, q, hq, hu⟩ := exists_mul_of_mem_torus_sup_rootSpan hS hHQ
+    obtain ⟨t, ht, q, hq, hu⟩ := HardMathSupport.C14Idx.exists_mul_of_mem_torus_sup_rootSpan hS hHQ
     have hq2 : (psiTilde τ K L g₀ c (g : adjointGroup τ K)) ^ 2 ∈ rootSpan τ L S :=
       (iSup_le hPQ : (⨆ i, P i) ≤ rootSpan τ L S) hg2
     rw [hu, pow_two] at hq2

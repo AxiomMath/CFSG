@@ -59,12 +59,12 @@ theorem card_fix_modEq {p : ℕ} [Fact p.Prime] {x y : Equiv.Perm α} (hx : x ^ 
     rw [pow_one]
     ext ⟨q, hq⟩
     simp [σ, Equiv.Perm.subtypePerm_pow, hx]
-  have hmod := Equiv.Perm.card_compl_support_modEq hσ
+  have hmod := Equiv.Perm.card_compl_supportFinset_modEq hσ
   rw [Fintype.card_coe] at hmod
-  have hcard : σ.supportᶜ.card = ((fixSet y).filter fun a => x a = a).card := by
+  have hcard : σ.supportFinsetᶜ.card = ((fixSet y).filter fun a => x a = a).card := by
     refine Finset.card_bij (fun q _ => (q : α)) ?_ ?_ ?_
     · intro q hq
-      rw [Finset.mem_compl, Equiv.Perm.mem_support, not_not] at hq
+      rw [Finset.mem_compl, Equiv.Perm.mem_supportFinset_iff, not_not] at hq
       simp only [Finset.mem_filter]
       exact ⟨q.2, congrArg Subtype.val hq⟩
     · intro q _ q' _ h
@@ -72,7 +72,7 @@ theorem card_fix_modEq {p : ℕ} [Fact p.Prime] {x y : Equiv.Perm α} (hx : x ^ 
     · intro a ha
       simp only [Finset.mem_filter] at ha
       refine ⟨⟨a, ha.1⟩, ?_, rfl⟩
-      rw [Finset.mem_compl, Equiv.Perm.mem_support, not_not]
+      rw [Finset.mem_compl, Equiv.Perm.mem_supportFinset_iff, not_not]
       exact Subtype.ext ha.2
   rw [hcard] at hmod
   exact hmod

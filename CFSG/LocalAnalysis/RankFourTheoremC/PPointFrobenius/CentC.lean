@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.RankFourTheoremC.PPointFrobenius.MSide
 public import CFSG.LocalAnalysis.RankThreeTheoremC.GenericFrobenius
 import CFSG.LocalAnalysis.RankFourTheoremC.PPointFrobenius.Borel
 import CFSG.LocalAnalysis.RankThreeTheoremC.GL83Generic5MLayer
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -21,7 +22,7 @@ theorem fr_primeCore_le_centralizer_layer [Fact p.Prime] (hG : FrobGlobal G)
     CFSG.Open.GLBPrimeCore p (centralizer ({x} : Set G)) ≤
       centralizer ((layerOf x : Subgroup G) : Set G) := by
   refine fr_lemmaQ hG hl (CFSG.AGLEmbedding.glbPrimeCore_coprime p (centralizer ({x} : Set G)))
-    ((CFSG.AGLEmbedding.glbPrimeCore_le p _).trans (fr_layer_normal_in_centralizer x)) ?_
+    ((CFSG.AGLEmbedding.glbPrimeCore_le p _).trans (centralizer_le_normalizer_layerOf x)) ?_
   intro g hg
   exact CFSG.AGLEmbedding.le_normalizer_glbPrimeCore p (centralizer ({x} : Set G))
     (fr_P_le_centralizer hl hg.1)
@@ -152,7 +153,7 @@ theorem fr_pComplement_le_primeCore [Fact p.Prime] (_hG : FrobGlobal G) (hl : Fr
   have hCD : C ≤ normalizer (D : Set G) := by
     have h1 : C ≤ normalizer (C : Set G) := le_normalizer
     have h2 : C ≤ normalizer ((centralizer ((layerOf x : Subgroup G) : Set G) : Subgroup G) : Set G) :=
-      (fr_layer_normal_in_centralizer x).trans (frN_normalizer_centralizer_le _)
+      (centralizer_le_normalizer_layerOf x).trans (normalizer_le_normalizer_CE _)
     intro c hc
     exact Subgroup.inf_normalizer_le_normalizer_inf ⟨h1 hc, h2 hc⟩
   set x' : D := ⟨x, hxD⟩ with hx'
@@ -173,7 +174,7 @@ theorem fr_pComplement_le_primeCore [Fact p.Prime] (_hG : FrobGlobal G) (hl : Fr
         centralizer ((zpowers x : Subgroup G) : Set G) ⊓
           centralizer ((layerOf x : Subgroup G) : Set G) := by
       rintro _ ⟨s, -, rfl⟩
-      exact ⟨by rw [centralizer_zpowers_eq]; exact s.2.1, s.2.2⟩
+      exact ⟨by rw [centralizer_zpowers']; exact s.2.1, s.2.2⟩
     have hcyc := hl.cyclic _ hle (S.isPGroup.map D.subtype)
     exact (Subgroup.equivMapOfInjective (S : Subgroup D) D.subtype D.subtype_injective).isCyclic.mpr
       hcyc
@@ -198,7 +199,7 @@ theorem fr_pComplement_le_primeCore [Fact p.Prime] (_hG : FrobGlobal G) (hl : Fr
     have hK0 : Nat.card K ≠ 0 := Nat.card_pos.ne'
     have hS0 : Nat.card (S : Subgroup D) ≠ 0 := Nat.card_pos.ne'
     have hfac := congrArg (fun n => n.factorization p) hKc.card_mul_card
-    simp only [Nat.factorization_mul hK0 hS0, Finsupp.add_apply] at hfac
+    simp only [Nat.factorization_mul hK0 hS0, add_apply] at hfac
     rw [S.card_eq_multiplicity, hp.factorization_pow] at hfac
     have h0 : (Nat.card K).factorization p = 0 := by
       have : Finsupp.single p ((Nat.card D).factorization p) p = (Nat.card D).factorization p := by simp
@@ -248,7 +249,7 @@ theorem fr_primeCore_inf_centralizer_le_centralizer_layer [Fact p.Prime] (hG : F
     (CFSG.AGLEmbedding.glbPrimeCore_coprime p M).coprime_dvd_right
       (Subgroup.card_dvd_of_le inf_le_left)
   have hRL : R ≤ normalizer ((layerOf x : Subgroup G) : Set G) :=
-    inf_le_right.trans (fr_layer_normal_in_centralizer x)
+    inf_le_right.trans (centralizer_le_normalizer_layerOf x)
   have hUR : frU P x ≤ normalizer (R : Set G) := by
     intro g hg
     have hgP : g ∈ (P : Subgroup G) := hg.1

@@ -7,6 +7,7 @@ public import Certificates.Data.Kernel.PermCent.SemiReg
 public import Certificates.Data.Kernel.PermCent.Seal
 public import Certificates.Data.Kernel.PermCent.SealU33L34
 import CFSG.Certificates.Kernel.Census.CatFacts.PkEnum
+import CFSG.Mathlib.Data.List.Basic
 
 public section
 
@@ -41,7 +42,7 @@ theorem kQA0c3 : ((l0E.drop (3 * 11)).take 11).all
   decide +kernel
 
 theorem kQA0 : schLev scA QA.base ⟨0, by decide⟩ = true :=
-  CFSG.Certificates.Kernel.PkEnum.all_of_chunks _ _ 11 4 kQA0len fun j hj =>
+  all_of_keyChunks _ _ 11 4 kQA0len fun j hj =>
     match j, hj with
     | 0, _ => kQA0c0
     | 1, _ => kQA0c1

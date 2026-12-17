@@ -189,28 +189,8 @@ theorem f4LabelRep_e6LabelToF4
 
 theorem hVec_apply_eq {τ : Tag} {R : Type*} [CommRing R] (i : Fin τ.rank) (b : Label τ) :
     hVec τ R i b = if b = .inl i then 1 else 0 := by
-  rw [hVec, Finsupp.single_apply]
-  simp only [eq_comm]
-
-theorem rootVec_apply_inl {τ : Tag} {R : Type*} [CommRing R] (β : Fin τ.rank → ℤ)
-    (i : Fin τ.rank) : rootVec τ R β (.inl i) = 0 := by
-  unfold rootVec
-  split_ifs
-  · simp
-  · rfl
-
-theorem rootVec_apply_inr {τ : Tag} {R : Type*} [CommRing R] (β : Fin τ.rank → ℤ)
-    (γ : {v : Fin τ.rank → ℤ // IsRoot τ v}) :
-    rootVec τ R β (.inr γ) = if γ.1 = β then 1 else 0 := by
-  unfold rootVec
-  split_ifs with hβ hγ hγ
-  · subst hγ
-    simp
-  · have hne : (Sum.inr ⟨β, hβ⟩ : Label τ) ≠ Sum.inr γ := fun h =>
-      hγ (congrArg Subtype.val (Sum.inr.inj h)).symm
-    simp [hne]
-  · exact absurd (hγ ▸ γ.2) hβ
-  · rfl
+  rw [hVec]
+  exact Finsupp.single_apply
 
 theorem f4ToE6Module_single
     (a : Label Tag.F4) (b : Label Tag.E6) :
@@ -218,17 +198,17 @@ theorem f4ToE6Module_single
   rw [f4ToE6Module, Finsupp.linearCombination_single, one_smul]
   rcases a with j | ⟨α, hα⟩
   · simp only
-    rw [← List.sum_toFinset _ (nodup_f4IndexOrbit j), Finsupp.finsetSum_apply]
+    rw [← List.sum_toFinset _ (nodup_f4IndexOrbit j), sum_apply]
     simp only [hVec_apply_eq]
     rcases b with i | β
     · simp only [Sum.inl.injEq, Finset.sum_ite_eq, List.mem_toFinset, mem_f4IndexOrbit_iff,
         e6LabelToF4]
     · simp [e6LabelToF4]
   · simp only
-    rw [Finsupp.finsetSum_apply]
+    rw [sum_apply]
     rcases b with i | ⟨β, hβ⟩
     · simp [rootVec_apply_inl, e6LabelToF4]
-    · simp only [rootVec_apply_inr, Finset.sum_ite_eq, Finset.mem_filter, mem_rootFinset.2 hβ,
+    · simp only [TauCetiBridge.GeckRoots.rootVec_apply_inr, Finset.sum_ite_eq, Finset.mem_filter, mem_rootFinset.2 hβ,
         true_and, e6LabelToF4, Sum.inr.injEq, Subtype.mk.injEq]
 
 theorem f4ToE6Module_apply
@@ -236,11 +216,11 @@ theorem f4ToE6Module_apply
     f4ToE6Module K w b = w (e6LabelToF4 b) := by
   induction w using Finsupp.induction_linear with
   | zero => simp
-  | add w w' hw hw' => rw [map_add, Finsupp.add_apply, Finsupp.add_apply, hw, hw']
+  | add w w' hw hw' => rw [map_add, add_apply, add_apply, hw, hw']
   | single a r =>
-    rw [← mul_one r, ← smul_eq_mul, ← Finsupp.smul_single, map_smul, Finsupp.smul_apply,
-      f4ToE6Module_single, Finsupp.smul_apply, Finsupp.single_apply]
-    simp only [smul_eq_mul, mul_ite, mul_one, mul_zero, eq_comm]
+    rw [← mul_one r, ← smul_eq_mul, ← Finsupp.smul_single, map_smul, smul_apply,
+      f4ToE6Module_single, smul_apply]
+    simp only [Finsupp.single_apply, smul_eq_mul, mul_ite, mul_one, mul_zero]
 
 theorem f4ToE6Module_injective
     : Function.Injective (f4ToE6Module K) := by
@@ -329,7 +309,7 @@ theorem f4ToE6Module_posVec
     have hnd : ((List.range Tag.E6.rootCertificate.roots.length).map
         Tag.E6.rootCertificate.root).Nodup :=
       (List.nodup_range).map_on fun x hx y hy hxy =>
-        rootCertificate_root_injOn (List.mem_range.1 hx) (List.mem_range.1 hy) hxy
+        Steinberg.Minuscule.MinData.root_injOn (List.mem_range.1 hx) (List.mem_range.1 hy) hxy
     rw [list_sum_map_filter, Finset.sum_filter, rootFinset, List.sum_toFinset _ hnd, List.map_map]
     congr 1
     refine List.map_congr_left fun k _ => ?_
@@ -390,7 +370,7 @@ theorem coeffOp_vecOf
   have h1 : 1 ≤ k := Nat.one_le_iff_ne_zero.2 h0
   have h3 : k ≤ 3 := by omega
   have hi : (i : ℕ) < τ.rootCertificate.roots.length :=
-    lt_of_lt_of_le i.2 rootCertificate_basis_table.1
+    lt_of_lt_of_le i.2 Blueprint.Chevalley.cert_basis_table.1
   have hpos : simplePos τ y i < τ.rootCertificate.roots.length := by
     cases y
     · exact hi
@@ -513,7 +493,7 @@ theorem f4ToE6Module_coeffOp
     (hn : n < 4) (hp : p < dim Tag.F4) :
     f4ToE6Module K (coeffOp Tag.F4 K y j n (posVec Tag.F4 K p)) =
       vecOf Tag.E6 K (f4ToE6Vec (coeffVec .F4 y j n [(p, 1)])) := by
-  obtain ⟨e, hv⟩ := coeffOp_vecOf simpleRow_F4 f4_allValid K y j hn (validVec_single hp)
+  obtain ⟨e, hv⟩ := coeffOp_vecOf simpleRow_F4 CertificateChecks.Batch71.f4_allValid K y j hn (validVec_single hp)
   rw [posVec_eq_vecOf_single, e, f4ToE6Module_vecOf K hv]
 
 theorem coeffOp_comp_of_check_single
@@ -526,7 +506,7 @@ theorem coeffOp_comp_of_check_single
   have e := vecOf_eq_of_normalizeTwo_eq (τ := Tag.E6) (R := K) h2 (h p hp n (by omega))
   simp only [orbitLhs, orbitRhs, hn, ↓reduceIte] at e
   rw [LinearMap.comp_apply, LinearMap.comp_apply, f4ToE6Module_posVec K hp,
-    (coeffOp_vecOf simpleRow_E6 e6_allValid K y i hn (validVec_f4ToE6Pos p)).1, e,
+    (coeffOp_vecOf simpleRow_E6 CertificateChecks.Batch52.e6_allValid K y i hn (validVec_f4ToE6Pos p)).1, e,
     f4ToE6Module_coeffOp K y j hn hp]
 
 theorem coeffOp_comp_of_check_pair
@@ -549,10 +529,10 @@ theorem coeffOp_comp_of_check_pair
     intro k hk
     split_ifs with hc
     · have hk4 : k < 4 := Finset.mem_range.1 hk
-      obtain ⟨e1, hv1⟩ := coeffOp_vecOf simpleRow_E6 e6_allValid K y i' hc.2
+      obtain ⟨e1, hv1⟩ := coeffOp_vecOf simpleRow_E6 CertificateChecks.Batch52.e6_allValid K y i' hc.2
         (validVec_f4ToE6Pos p)
       rw [LinearMap.comp_apply, mul_apply_eq_comp, f4ToE6Module_posVec K hp, e1,
-        (coeffOp_vecOf simpleRow_E6 e6_allValid K y i hk4 hv1).1]
+        (coeffOp_vecOf simpleRow_E6 CertificateChecks.Batch52.e6_allValid K y i hk4 hv1).1]
     · simp
   rw [Finset.sum_congr rfl hL, e]
   split_ifs with hn4

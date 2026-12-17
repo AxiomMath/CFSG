@@ -24,13 +24,6 @@ theorem isSolvable_of_mulEquiv {H X : Type*} [Group H] [Group X] [Group.IsSolvab
     (e : H ≃* X) : Group.IsSolvable H :=
   Group.isSolvable_of_isSolvable_injective (f := e.toMonoidHom) e.injective
 
-theorem not_isPGroup_two_of_dvd {X : Type*} [Group X] [Finite X] {r : ℕ} (hr : r.Prime)
-    (hr2 : r ≠ 2) (hd : r ∣ Nat.card X) : ¬ IsPGroup 2 X := by
-  intro h
-  obtain ⟨k, hk⟩ := h.exists_card_eq
-  rw [hk] at hd
-  exact hr2 ((Nat.prime_dvd_prime_iff_eq hr Nat.prime_two).mp (hr.dvd_of_dvd_pow hd))
-
 theorem eq_bot_of_normalizer_simple {X : Type*} [Group X] [IsSimpleGroup X] {U : Subgroup G}
     (hU : IsPGroup 2 U) (e : normalizer (U : Set G) ≃* X) (hX : ¬ IsPGroup 2 X) : U = ⊥ := by
   have : IsSimpleGroup (normalizer (U : Set G)) := e.isSimpleGroup

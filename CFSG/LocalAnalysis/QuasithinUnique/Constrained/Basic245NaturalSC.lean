@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Basic245NaturalLin2
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
 
 public section
 
@@ -192,7 +193,7 @@ theorem lin2_selfCentralizing {L T : Subgroup G} (hL : IsShort2 L) {n : ℕ} (hn
   have : CharP F 2 :=
     CFSG.LocalAnalysis.ComponentInitial.finite_field_prime_power_characteristic Nat.prime_two hn hq
   obtain ⟨p, hTp, hT2⟩ := lin2_exists_point hn hT hq α hαs hαk
-  have hUL : blockU L ≤ L := (C1.blockU_le_blockQ hL).trans (C1.blockQ_le L)
+  have hUL : blockU L ≤ L := (H13.Ch4.G2Ru.blockU_le_blockQ hL).trans (Setup.Campbell.blockQ_le_self L)
   have hrU : r ∈ normalizer (blockU L : Set G) := C1.mem_normalizer_blockU hrN
   have hrZ : r ∈ normalizer (blockZ L : Set G) := C1.mem_normalizer_blockZ hrN
   have hrU' : ∀ u ∈ blockU L, r * u * r⁻¹ ∈ blockU L := fun u hu =>
@@ -333,7 +334,7 @@ theorem lin2_selfCentralizing {L T : Subgroup G} (hL : IsShort2 L) {n : ℕ} (hn
   refine ⟨bL, hbT, ?_⟩
   have hUab : ∀ a ∈ blockU L, ∀ c ∈ blockU L, a * c = c * a := (C1.elemAb2_blockU hL).1
   have hT1 : ∀ l : L, l ∈ α.ker ↔ (l : G) ∈ blockQ L := fun l => by
-    rw [hαk]; exact (mem_blockQ_iff l).symm
+    rw [hαk]; exact (Vol2.Ch10.SecB.C11AmS.mem_blockQ_iff l).symm
   set b : G := (bL : G) with hb
   set r' : G := b⁻¹ * r with hr'
   have hbN : b ∈ normalizer (L : Set G) := Subgroup.le_normalizer bL.2
@@ -379,7 +380,7 @@ theorem lin2_selfCentralizing {L T : Subgroup G} (hL : IsShort2 L) {n : ℕ} (hn
         rw [e2, hβtriv, hequiv, hβtriv']
       rw [← e1, ← hequiv l' u, h3]
     have h4 : (α l)⁻¹ * α l' = 1 :=
-      sl2_eq_one_of_forall_smul_eq (fun w => by rw [mul_smul, key w, inv_smul_smul])
+      eq_one_of_forall_smul_vec (fun w => by rw [mul_smul, key w, inv_smul_smul])
     exact (inv_mul_eq_one.mp h4).symm
   have hcjl : ∀ (l : L) (hl' : r' * (l : G) * r'⁻¹ ∈ L) (u : blockU L),
       cj ⟨r' * (l : G) * r'⁻¹, hl'⟩ u = cj l u := by

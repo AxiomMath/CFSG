@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.Vol2.Ch11SecO6B
 public import CFSG.GroupTheory.ABGLocalTools.PStabilityQDickson
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
 
 public section
 
@@ -175,7 +176,7 @@ theorem conj_eq_inv_of_natural {X : Type} [Group X] {q : ℕ} [Fact q.Prime]
   have hψ2 : ψ s ^ 2 = 1 := by rw [← map_pow, ← MonoidHom.mem_ker, hker]; exact hs2
   have hψ1 : ψ s ≠ 1 := fun h => hsF (hker ▸ (MonoidHom.mem_ker.mpr h))
   have hψ : ψ s = -1 :=
-    (ABGLocalTools.sl2_eq_one_or_neg_one_of_sq_eq_one h2 hψ2).resolve_left hψ1
+    (specialLinear_two_eq_one_or_neg_one h2 hψ2).resolve_left hψ1
   have hm : ∀ v : Fin 2 → ZMod q,
       Matrix.mulVec ((ψ s : SL(2, ZMod q)) : Matrix (Fin 2) (Fin 2) (ZMod q)) v = -v := by
     intro v

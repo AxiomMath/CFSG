@@ -4,6 +4,12 @@ public import CFSG.Quasithin.MS93.S4ASL3
 public import CFSG.Quasithin.MS93.SkTypes
 public import CFSG.Quasithin.MS93.ASGroup
 import CFSG.Adapters.StatedSLPerfect
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.GroupTheory.IsPerfect
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Adapters.ProjectiveSpecialLinear
+import CFSG.Shared.Open.LocalVocabulary_7
 
 public section
 
@@ -15,21 +21,6 @@ open CFSG.Open hiding StatedSL StatedSp StatedSU StatedOmega StatedQuadMinus Sta
 open scoped commutatorElement
 
 section Perfect
-
-theorem eq_top_of_pow_mem_of_isPerfect {Γ : Type*} [Group Γ] [Finite Γ] [Group.IsPerfect Γ]
-    (N : Subgroup Γ) [N.Normal] (hq : ∀ g : Γ, ∃ k : ℕ, g ^ 2 ^ k ∈ N) : N = ⊤ := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have hp : IsPGroup 2 (Γ ⧸ N) := by
-    intro x
-    obtain ⟨g, rfl⟩ := QuotientGroup.mk_surjective x
-    obtain ⟨k, hk⟩ := hq g
-    exact ⟨k, by rw [← QuotientGroup.mk_pow, QuotientGroup.eq_one_iff]; exact hk⟩
-  by_contra hne
-  have : Nontrivial (Γ ⧸ N) := QuotientGroup.nontrivial_iff.mpr hne
-  exact Group.IsPerfect.not_isNilpotent (Γ ⧸ N) hp.isNilpotent
-
-theorem isPerfect_statedSL_three (F : Type) [Field F] : Group.IsPerfect ↥(StatedSL 3 F) :=
-  CFSG.Open.StatedAPI.isPerfect_statedSL_of_three_le (by norm_num) F
 
 end Perfect
 
@@ -69,10 +60,6 @@ theorem S4A.commutator_sup_le_of {A B H N : Subgroup G} (hA : ⁅A, H⁆ ≤ N) 
       rw [hrw]
       exact (Subgroup.mem_normalizer_iff.mp (inv_mem haN) _).mp (N.inv_mem iha)
   exact key x hx
-
-theorem le_normalizer_of_commutator_le {A P : Subgroup G} (h : ⁅A, P⁆ ≤ P) :
-    A ≤ Subgroup.normalizer (P : Set G) := by
-  exact Subgroup.le_normalizer_iff_commutator_le_right.mpr h
 
 end Comm
 
@@ -130,7 +117,7 @@ theorem commutator_le_pCoreL_of_quasisimple {L K : Subgroup G}
     have hl' : l = (k : G) * ((k⁻¹ * ⟨l, hl⟩ : ↥L) : G) := by simp
     rw [hl']
     exact Subgroup.mul_mem_sup (Subgroup.mem_subgroupOf.mp hk) ⟨_, hkl, rfl⟩
-  have hcen : K' ≤ Subgroup.center _ := le_center_of_isQuasisimple hQ hK'top
+  have hcen : K' ≤ Subgroup.center _ := RankThree.PartTwo.Sec14.Proof1413Res2.le_center_of_isQuasisimple' hQ hK'top
   rw [Subgroup.commutator_le]
   intro k hk l hl
   have hkK : π ⟨k, hKL hk⟩ ∈ Subgroup.center _ :=
@@ -158,13 +145,13 @@ theorem conj_eq_of_natural_of_eq_one {K V : Subgroup G} {F : Type} [Field F]
 theorem exists_mem_L_eq (h : PUHyp M T L) {F : Type} [Field F] [Finite F]
     {φ : ↥M →* ↥(StatedSL 3 F)} (hφ : Function.Surjective φ) (y : ↥(StatedSL 3 F)) :
     ∃ ℓ : ↥M, (ℓ : G) ∈ L ∧ φ ℓ = y := by
-  have := isPerfect_statedSL_three F
+  have := B513N.perfect_statedSL3 F
   set N : Subgroup ↥(StatedSL 3 F) := (L.subgroupOf M).map φ with hN
   have hLn : (L.subgroupOf M).Normal :=
     (Subgroup.normal_subgroupOf_iff_le_normalizer h.L_le).2 h.le_normalizer
   have hNn : N.Normal := hLn.map φ hφ
   have htop : N = ⊤ := by
-    refine eq_top_of_pow_mem_of_isPerfect N fun g => ?_
+    refine eq_top_of_perfect_of_pow_mem N fun g => ?_
     obtain ⟨m, rfl⟩ := hφ g
     have hmLT : (m : G) ∈ ((L ⊔ T : Subgroup G) : Set G) := by
       rw [← h.eq_sup]
@@ -202,12 +189,6 @@ theorem exists_mem_L_eq (h : PUHyp M T L) {F : Type} [Field F] [Finite F]
   obtain ⟨ℓ, hℓ, rfl⟩ := hy
   exact ⟨ℓ, Subgroup.mem_subgroupOf.mp hℓ, rfl⟩
 
-theorem pCoreOf_le_centralizer_Uq (h : PUHyp M T L) :
-    pCoreOf 2 M ≤ Subgroup.centralizer (Uq M T L : Set G) := by
-  have hX : Xq M ≤ Subgroup.centralizer (pCoreOf 2 M : Set G) :=
-    (PU.omegaOneCenterOf_le_centerOf (pCoreOf 2 M)).trans inf_le_right
-  exact (Subgroup.le_centralizer_iff.mp hX).trans (Subgroup.centralizer_le h.Uq_le_Xq)
-
 theorem commutator_centralizer_Uq_le (h : PUHyp M T L) {F : Type} [Field F] [Finite F]
     {φ : ↥M →* ↥(StatedSL 3 F)} (hφ : Function.Surjective φ)
     (hnat : IsSumOfNaturalModulesVia M (Uq M T L) ⊥ φ false 1) :
@@ -217,10 +198,10 @@ theorem commutator_centralizer_Uq_le (h : PUHyp M T L) {F : Type} [Field F] [Fin
   set K := L ⊓ Subgroup.centralizer (U : Set G) with hK
   have hMU : M ≤ Subgroup.normalizer (U : Set G) := le_normalizer_Uq h.le_normalizer
   have hLC : L ≤ Subgroup.normalizer (C : Set G) :=
-    le_normalizer_inf (h.L_le.trans (Subgroup.le_normalizer))
-      (le_normalizer_centralizer (h.L_le.trans hMU))
+    le_normalizer_inf' (h.L_le.trans (Subgroup.le_normalizer))
+      (le_normalizer_centralizer_of_le_normalizer (h.L_le.trans hMU))
   have hLK : L ≤ Subgroup.normalizer (K : Set G) :=
-    le_normalizer_inf Subgroup.le_normalizer (le_normalizer_centralizer (h.L_le.trans hMU))
+    le_normalizer_inf' Subgroup.le_normalizer (le_normalizer_centralizer_of_le_normalizer (h.L_le.trans hMU))
   have hCLK : ⁅C, L⁆ ≤ K := by
     refine le_inf ?_ ((Subgroup.le_normalizer_iff_commutator_le_left.mp hLC).trans inf_le_right)
     exact Subgroup.le_normalizer_iff_commutator_le_right.mp (inf_le_left.trans h.le_normalizer)
@@ -228,7 +209,7 @@ theorem commutator_centralizer_Uq_le (h : PUHyp M T L) {F : Type} [Field F] [Fin
   have hne : ¬ L ≤ K ⊔ pCoreL L := by
     intro hle
     have hcent : L ≤ Subgroup.centralizer (U : Set G) :=
-      hle.trans (sup_le inf_le_right (hOL.trans (pCoreOf_le_centralizer_Uq h)))
+      hle.trans (sup_le inf_le_right (hOL.trans (S38H.pCoreOf_le_centralizer_Uq h)))
     have hcard := CFSG.SectionRank.OddCover.card_statedSL_three (K := F)
     have hq : 2 ≤ Nat.card F := Finite.one_lt_card
     have h1 : 1 < Nat.card ↥(StatedSL 3 F) := by
@@ -250,7 +231,7 @@ theorem commutator_centralizer_Uq_le (h : PUHyp M T L) {F : Type} [Field F] [Fin
     le_normalizer_pCoreL Subgroup.le_normalizer
   have hn₃ : C ≤ Subgroup.normalizer (pCoreL L : Set G) :=
     inf_le_left.trans (le_normalizer_pCoreL h.le_normalizer)
-  have h3 := three_subgroups_le (N := pCoreL L) (H₁ := L) (H₂ := L) (H₃ := C) hn₁ hn₁ hn₃
+  have h3 := covtwoc_three_subgroups_le (N := pCoreL L) (H₁ := L) (H₂ := L) (H₃ := C) hn₁ hn₁ hn₃
     (by rw [Subgroup.commutator_comm L C]; exact (Subgroup.commutator_mono hCLK le_rfl).trans hKL)
     ((Subgroup.commutator_mono hCLK le_rfl).trans hKL)
   rw [h.perfect, Subgroup.commutator_comm] at h3
@@ -278,27 +259,27 @@ theorem sup_pCoreOf_eq_of_natural (h : PUHyp M T L) {F : Type} [Field F] [Finite
   set O := pCoreOf 2 M with hO
   set C := M ⊓ Subgroup.centralizer (U : Set G) with hC
   set N := L ⊔ O with hN
-  have hOM : O ≤ M := pCoreOf_le' M
+  have hOM : O ≤ M := LocalAnalysis.UniquenessCase.UC22.uc22p20b_pCoreOf_le M
   have hNM : N ≤ M := sup_le h.L_le hOM
   have hMN : M ≤ Subgroup.normalizer (N : Set G) := by
     rw [hN]
-    exact (le_inf h.le_normalizer (le_normalizer_pCoreOf M)).trans
+    exact (le_inf h.le_normalizer (AGLEmbeddingD2.le_normalizer_twoCore M)).trans
       (Subgroup.inf_normalizer_le_normalizer_sup L O)
-  have hOC : O ≤ C := le_inf hOM (pCoreOf_le_centralizer_Uq h)
+  have hOC : O ≤ C := le_inf hOM (S38H.pCoreOf_le_centralizer_Uq h)
   have hMC : M ≤ Subgroup.normalizer (C : Set G) :=
-    le_normalizer_inf Subgroup.le_normalizer (le_normalizer_centralizer (le_normalizer_Uq
+    le_normalizer_inf' Subgroup.le_normalizer (le_normalizer_centralizer_of_le_normalizer (le_normalizer_Uq
       h.le_normalizer))
   have hO2 : IsPGroup 2 O := CFSG.LieType.BorelTits.pCoreOf_isPGroup 2 M
-  obtain ⟨P, ⟨hPC, hP2, hPidx⟩, hOP⟩ := EscapingLocal.exists_isSylowTwoOf_ge hOC hO2
+  obtain ⟨P, ⟨hPC, hP2, hPidx⟩, hOP⟩ := Loc442Q.exists_sylowTwo_ge hOC hO2
   have hCL : ⁅C, L⁆ ≤ O :=
     (commutator_centralizer_Uq_le h hφ hnat).trans (map_pCore_le_pCoreOf h.L_le h.le_normalizer)
   have hNC : ⁅N, C⁆ ≤ O := by
-    refine S4A.commutator_sup_le_of ?_ ?_ (h.L_le.trans (le_normalizer_pCoreOf M))
-      (hOM.trans (le_normalizer_pCoreOf M))
+    refine S4A.commutator_sup_le_of ?_ ?_ (h.L_le.trans (AGLEmbeddingD2.le_normalizer_twoCore M))
+      (hOM.trans (AGLEmbeddingD2.le_normalizer_twoCore M))
     · rw [Subgroup.commutator_comm]
       exact hCL
     · exact Subgroup.le_normalizer_iff_commutator_le_left.mp
-        (inf_le_left.trans (le_normalizer_pCoreOf M))
+        (inf_le_left.trans (AGLEmbeddingD2.le_normalizer_twoCore M))
   have hidx : ∃ a : ℕ, (N.subgroupOf C).index = 2 ^ a := by
     set N' := N.subgroupOf M with hN'
     have hN'n : N'.Normal := (Subgroup.normal_subgroupOf_iff_le_normalizer hNM).2 hMN
@@ -338,7 +319,7 @@ theorem sup_pCoreOf_eq_of_natural (h : PUHyp M T L) {F : Type} [Field F] [Finite
       inf_of_le_left hPC] at this
     exact this
   have hNCP : N ⊓ C ≤ Subgroup.normalizer (P : Set G) :=
-    le_normalizer_of_commutator_le ((Subgroup.commutator_mono inf_le_left hPC).trans
+    late_le_normalizer_of_comm_le ((Subgroup.commutator_mono inf_le_left hPC).trans
       (hNC.trans hOP))
   have hCP : C ≤ Subgroup.normalizer (P : Set G) := hCNP.trans (sup_le hNCP Subgroup.le_normalizer)
   have hPO : P ≤ O :=
@@ -365,25 +346,6 @@ section S41
 
 variable {G : Type} [Group G]
 
-theorem sq_eq_one_of_mem_omegaOneCenterOf {K : Subgroup G} {x : G}
-    (hx : x ∈ omegaOneCenterOf K) : x ^ 2 = 1 := by
-  have hle : omegaOneCenterOf K ≤ Subgroup.centralizer (K : Set G) :=
-    (PU.omegaOneCenterOf_le_centerOf K).trans inf_le_right
-  have hleK : omegaOneCenterOf K ≤ K := PU.omegaOneCenterOf_le K
-  have key : ∀ y ∈ omegaOneCenterOf K, y ^ 2 = 1 := by
-    intro y hy
-    have hy' := hy
-    unfold omegaOneCenterOf omegaOneOf at hy'
-    induction hy' using Subgroup.closure_induction with
-    | mem z hz => exact hz.2
-    | one => simp
-    | mul a b ha hb iha ihb =>
-      have hab : a * b = b * a :=
-        Subgroup.mem_centralizer_iff.mp (hle hb) a (hleK ha)
-      rw [Commute.mul_pow hab 2, iha ha, ihb hb, one_mul]
-    | inv a ha iha => rw [inv_pow, iha ha, inv_one]
-  exact key x hx
-
 variable [Finite G]
 
 theorem s41_holds : S41 := by
@@ -395,17 +357,17 @@ theorem s41_holds : S41 := by
     refine (le_of_eq hML).trans (sup_le ?_ ?_)
     · exact Subgroup.le_centralizer_iff.mp inf_le_right
     · exact Subgroup.le_centralizer_iff.mp (inf_le_left.trans
-        ((PU.omegaOneCenterOf_le_centerOf _).trans inf_le_right))
+        ((RankThree.PartTwo.Sec15.SimsBaumann.sbred_omegaOneCenterOf_le _).trans inf_le_right))
   have hZT : Zq M L ≤ omegaOneCenterOf T := by
     intro x hx
     refine Subgroup.subset_closure ⟨⟨h.pCore_le (Xq_le_pCoreOf M hx.1), ?_⟩,
-      sq_eq_one_of_mem_omegaOneCenterOf hx.1⟩
+      RankThree.PartTwo.Sec15.SimsBaumann.sbomz_sq_eq_one hx.1⟩
     exact Subgroup.centralizer_le h.le (hZM hx)
   have hXZ : Xq M = Z0q M T := by
     refine le_antisymm ?_ h.Z0q_le_Xq
     rw [hX]
     refine sup_le (hZT.trans ?_) (Uq_le_Z0q h.L_le)
-    exact le_normalClosureIn ((PU.omegaOneCenterOf_le T).trans h.le)
+    exact le_normalClosureIn ((RankThree.PartTwo.Sec15.SimsBaumann.sbl2triv_omega_le T).trans h.le)
   refine ⟨hML, hZM, hXZ, le_antisymm ?_ (Subgroup.commutator_mono le_rfl h.L_le)⟩
   rw [← hXZ, hX]
   refine S4A.commutator_sup_le_of ?_ ?_ (Zq_le.trans (le_normalizer_Uq h.le_normalizer))

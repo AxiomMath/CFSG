@@ -4,6 +4,7 @@ public import CFSG.GH74.GLS.Stage12.McLCover
 public import CFSG.GH74.GLS.Stage12.Interface
 public import CFSG.GH74.Uniqueness.SE
 public import CFSG.LocalAnalysis.ComponentInitial.AlternatingFourGroup
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
 
 public section
 
@@ -14,16 +15,6 @@ open Subgroup CFSG CFSG.GH74 CFSG.GH74.GLS CFSG.GH74.Uniqueness
 section StronglyEmbedded
 
 variable {G : Type*} [Group G]
-
-theorem mem_conjugate_iff (H : Subgroup G) (g u : G) :
-    u ∈ CFSG.conjugate H g ↔ g * u * g⁻¹ ∈ H := by
-  unfold CFSG.conjugate
-  simp only [Subgroup.mem_map, MulEquiv.coe_toMonoidHom, MulAut.conj_apply]
-  constructor
-  · rintro ⟨h, hh, rfl⟩
-    simpa [mul_assoc] using hh
-  · intro h
-    exact ⟨g * u * g⁻¹, h, by group⟩
 
 theorem isStronglyEmbedded_of_centralizers [Finite G] (H : Subgroup G) (hH : H ≠ ⊤)
     (hev : Even (Nat.card H))
@@ -40,7 +31,7 @@ theorem isStronglyEmbedded_of_centralizers [Finite G] (H : Subgroup G) (hH : H �
   have hxo : orderOf (x : G) = 2 := by rw [Subgroup.orderOf_coe]; exact hx
   have hxH : (x : G) ∈ H := (Subgroup.mem_inf.mp x.2).1
   have hxg : (x : G) ∈ CFSG.conjugate H g := (Subgroup.mem_inf.mp x.2).2
-  rw [mem_conjugate_iff] at hxg
+  rw [ComponentClassification.LiteratureLocal.mem_conjugate_iff'] at hxg
   set v : G := g * (x : G) * g⁻¹ with hv
   have hvo : orderOf v = 2 := by
     rw [hv, ← MulAut.conj_apply, MulEquiv.orderOf_eq]; exact hxo
@@ -251,7 +242,7 @@ theorem no_strongly_embedded_of_coverFacts
     intro u hu
     obtain ⟨c', hc'⟩ := isConj_iff.mp (hconj z u hz2 hu)
     rw [← hc']
-    exact isDoubleCoverOfAlt_congr (centralizerConjEquiv c' z) hcov
+    exact IVK.Lifted32.Hyp.isDoubleCoverOfAlt_of_equiv (centralizerConjEquiv c' z) hcov
   have hcardC : Nat.card ↥(centralizer ({z} : Set G)) = c := hF.card_eq _ hcov
   obtain ⟨u, hu2, hunc⟩ := hF.exists_noncentral _ hcov
   have hu1 : (u : G) ≠ 1 := by
@@ -328,7 +319,7 @@ theorem card_centralizer_involution_of_coverFacts {G : Type} [Group G] [Finite G
     Nat.card (centralizer ({u} : Set G)) = c := by
   obtain ⟨z, hz, hconj, hcov⟩ := hG
   obtain ⟨c', hc'⟩ := isConj_iff.mp (hconj z u hz.1 hu)
-  rw [← hc', card_centralizer_conj]
+  rw [← hc', natCard_centralizer_conj]
   exact hF.card_eq _ hcov
 
 theorem eq_top_of_oneClass_centralizers

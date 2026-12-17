@@ -13,7 +13,6 @@ import CFSG.LieType.BorelTits.Basic
 import CFSG.Assembly.Subnormal
 public import CFSG.CGT.Timmesfeld75.L2Pair
 public import CFSG.CGT.Timmesfeld75.ListWCBasic
-public import CFSG.ClassicalGroups
 public import CFSG.Goldschmidt.Statements
 public import CFSG.Goldschmidt.StatementsG3
 public import CFSG.Goldschmidt.StatementsH
@@ -26,7 +25,6 @@ public import CFSG.LocalAnalysis.RankThreeTheoremC.AGL81TenNineOneProof
 public import CFSG.LocalAnalysis.RankThreeTheoremC.AGL81TenSixOf
 public import CFSG.LocalAnalysis.RankThreeTheoremC.AGL81TenTenCfgOf
 public import CFSG.LocalAnalysis.RankThreeTheoremC.AGL81TenThreeThreeAlt
-public import CFSG.LocalAnalysis.RankThreeTheoremC.AGL81TenThreeThreeAtProof
 public import CFSG.LocalAnalysis.RankThreeTheoremC.AGLHyp111ElevenThreeCfg
 public import CFSG.LocalAnalysis.RankThreeTheoremC.D1CaseOne3ACentralBaseXQ
 public import CFSG.LocalAnalysis.RankThreeTheoremC.D1CaseThree3LinTwo
@@ -52,6 +50,8 @@ public import CFSG.Quasithin.Vol2.Ch11SecSSetup
 public import CFSG.RankThree.PartTwo.Sec4.Item47Statement
 public import CFSG.RankThree.PartTwo.Sec4.Item47Witness
 public import TauCeti.GroupTheory.SpecificGroups.CFSG.TypeC.Agreement
+public import CFSG.ClassicalGroups.SpecialLinear.InvolutionTransvectionClass
+public import CFSG.ClassicalGroups.SpecialLinear.TransvectionConjugacy
 
 public section
 
@@ -73,7 +73,7 @@ theorem threeSevenList_of_noTwo
   left
   have : Fact p.Prime := ⟨hp⟩
   set c : K →* MulAut K := MulAut.conj with hc
-  have hinj : Function.Injective c := RankOneCent.conj_injective_of_center hZ
+  have hinj : Function.Injective c := conj_inj_of_center_bot hZ
   set I := c.range with hI
   have : I.Normal := RankOneCent.conj_range_normal
   let e : K ≃* I := MonoidHom.ofInjective hinj
@@ -162,7 +162,7 @@ theorem agl81TenSixX_of_noTwo
     obtain ⟨y, hy, rfl⟩ := Subgroup.mem_map.mp hz
     obtain ⟨x', hx', hxy⟩ := Subgroup.mem_map.mp (Subgroup.mem_subgroupOf.mp hy)
     have hx'I₀ : (x' : G) ∈ I₀ := hx'
-    obtain ⟨a, ha⟩ := exists_pow_two_mem_oUpperTwo hx'I₀
+    obtain ⟨a, ha⟩ := SUPair.exists_two_pow_mem hx'I₀
     refine ⟨a, Subtype.ext ?_⟩
     simp only [SubgroupClass.coe_pow, OneMemClass.coe_one]
     rw [← map_pow]

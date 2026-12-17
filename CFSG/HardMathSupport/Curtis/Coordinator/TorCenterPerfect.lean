@@ -4,6 +4,8 @@ public import CFSG.HardMathSupport.Curtis.Coordinator.AutCenterNode
 import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.ONanParabThreeSL
 import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.ONanParabPrimeRankOne
 import CFSG.LocalAnalysis.ComponentInitial.LinearCoverModel
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
 
 public section
 
@@ -12,11 +14,6 @@ namespace CFSG.HardMathSupport.Curtis.Coordinator
 open CFSG.Open CFSG.QuasithinUnique CFSG.AGLEmbedding CFSG.AGLEmbedding.ParabHub
   CFSG.AGLEmbedding.ParabPrime CFSG.LieType.Universal CFSG.LieType.CurtisTits
   CFSG.LieType.RootSystem CFSG.LieType.Steinberg
-
-theorem three_dvd_four_pow_sub_one (e : ℕ) : 3 ∣ 4 ^ e - 1 := by
-  have := Nat.sub_dvd_pow_sub_pow 4 1 e
-  rw [one_pow] at this
-  exact (show 3 ∣ 4 - 1 by norm_num).trans this
 
 theorem exists_perfect_three_dvd_of_compParab {Y : Type} [Group Y] [Finite Y] {L J : Subgroup Y}
     (hP : CompParab L J) {e : ℕ} (he : 2 ≤ e)
@@ -56,7 +53,7 @@ theorem exists_perfect_three_dvd_of_compParab {Y : Type} [Group Y] [Finite Y] {L
   · rw [← Subgroup.map_commutator, hW₀]
   · rw [Subgroup.card_map_of_injective L.subtype_injective]
     have h3 : 3 ∣ Nat.card V := by
-      rw [hVcard, CFSG.AGLEmbedding.ParabPrime.card_sl2, hF, ← pow_mul]
+      rw [hVcard, card_specialLinearGroup_two, hF, ← pow_mul]
       refine Dvd.dvd.mul_left ?_ _
       have h4 : (2 : ℕ) ^ (e * 2) = 4 ^ e := by rw [pow_mul']; norm_num
       rw [h4]

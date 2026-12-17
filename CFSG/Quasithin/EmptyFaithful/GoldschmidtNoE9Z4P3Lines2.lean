@@ -174,14 +174,6 @@ section Centralizes
 
 variable {Y : Type*} [Group Y]
 
-theorem isSylowTwoOf_top_subgroupOf {P K : Subgroup Y} (hP : IsSylowTwoOf P K) :
-    IsSylowTwoOf (P.subgroupOf K) ⊤ := by
-  refine ⟨le_top, hP.2.1.of_equiv (Subgroup.subgroupOfEquivOfLe hP.1).symm, ?_⟩
-  have h : ((P.subgroupOf K).subgroupOf (⊤ : Subgroup K)).index = (P.subgroupOf K).index :=
-    Subgroup.relIndex_top_right (P.subgroupOf K)
-  rw [h]
-  exact hP.2.2
-
 theorem conjSub_sq_eq {K : Subgroup Y} {σ : Y} (hσ2 : ∀ k ∈ K, σ ^ 2 * k * σ⁻¹ ^ 2 = k⁻¹)
     {A : Subgroup Y} (hA : A ≤ K) : conjSub (σ ^ 2) A = A := by
   ext y
@@ -239,7 +231,7 @@ theorem odd_order_centralizes_of_lines [Finite Y] {K T N : Subgroup Y} (h9 : Nat
     · right
       refine Equiv.ext fun A => Subtype.ext ?_
       rw [hρ, hρ, hconj, pow_succ', conjSub_mul, conjSub_pow_even hσ2 A.2.1]
-  have hodd := odd_acts_trivially_on_lines hcard ρ (isSylowTwoOf_top_subgroupOf hT)
+  have hodd := odd_acts_trivially_on_lines hcard ρ (isSylowTwoOf_subgroupOf_top'' hT)
     (show τ ∈ T.subgroupOf N from hσ) hfpf hT''
   intro x hxN hx
   apply centralizes_of_fixes_lines hexp hx

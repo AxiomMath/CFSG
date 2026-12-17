@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.H13.AS91Sec7Geom
 public import CFSG.Quasithin.H13.AS91Sec7Zfix
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
 
 public section
 
@@ -80,7 +81,7 @@ theorem onP_of_conj_mem_E (hJ : HypJ4 G z)
     have h1 := (Subgroup.mem_normalizer_iff.mp (inv_mem hwG1) z).mp hzE
     simpa using h1
   have hwzC : w⁻¹ * z * w ∈ c.E.map (MulAut.conj (w⁻¹ * t)).toMonoidHom := by
-    rw [mem_conjSub_iff]
+    rw [gamma_le_of_le_lift_aux_mem_map_conj]
     have e : (w⁻¹ * t)⁻¹ * (w⁻¹ * z * w) * (w⁻¹ * t) = t⁻¹ * z * t := by group
     rw [e]
     exact hzt

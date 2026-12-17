@@ -2,6 +2,7 @@ module
 
 public import Certificates.Data.TwoDepSmallLow
 public import CFSG.LocalAnalysis.StandardType.GGTWNatWord
+import CFSG.Shared.LocalAnalysis.StandardType.GGDepASmallNat
 
 public section
 
@@ -57,17 +58,6 @@ private lemma l05nLM_lin_single (p d : ℕ) (A : List (List ℕ)) (k : Fin d) :
   · intro hk
     exact absurd (Finset.mem_univ k) hk
 
-private lemma l05nLM_ext_pi_single {p d : ℕ} {f g : Module.End (ZMod p) (GGDepAE p d)}
-    (h : ∀ k : Fin d, f (Pi.single k 1) = g (Pi.single k 1)) : f = g := by
-  apply LinearMap.pi_ext
-  intro i x
-  have hsingle : Pi.single i x = x • (Pi.single i (1 : ZMod p)) := by
-    funext j
-    by_cases hj : j = i
-    · rw [hj]; simp
-    · simp [hj]
-  rw [hsingle, map_smul, map_smul, h i]
-
 private lemma l05nLM_getD_map_range {α : Type} (f : ℕ → α) (d : ℕ) (k : Fin d) (dflt : α) :
     ((List.range d).map f).getD k.val dflt = f k.val := by
   have hlen : k.val < ((List.range d).map f).length := by simp
@@ -75,19 +65,10 @@ private lemma l05nLM_getD_map_range {α : Type} (f : ℕ → α) (d : ℕ) (k : 
   congr 1
   exact List.getElem_range (by simp)
 
-private lemma l05nLM_refl_length {p d : ℕ} {q : GGDepANPair} {v : List ℕ}
+public lemma l05nLM_refl_length {p d : ℕ} {q : GGDepANPair} {v : List ℕ}
     (hq1 : q.1.length = d) (hv : v.length = d) : (ggTWNRefl p q v).length = d := by
   rw [ggTWNRefl]
   exact l05nNC_sub_length hv (l05nNC_smul_length hq1)
-
-private lemma l05nLM_toZ_refl {p d : ℕ} [Fact p.Prime] {q : GGDepANPair} {v : List ℕ}
-    (hq1 : q.1.length = d) (hq2 : q.2.length = d) (hv : v.length = d) :
-    ggDepANToZ p d (ggTWNRefl p q v) =
-      ggDepARefl (ggDepANToZ p d q.1) (ggDepANToZ p d q.2) (ggDepANToZ p d v) := by
-  unfold ggTWNRefl
-  rw [l05nNC_toZ_sub hv (l05nNC_smul_length hq1), l05nNC_toZ_smul hq1,
-    ggDepANDot_cast q.2 v hq2 hv]
-  rw [l05nNC_refl_apply]
 
 private lemma l05nLM_getD_ofPair (p d : ℕ) (q : GGDepANPair) (k : Fin d) :
     (ggTWLMatOfPair p d q).getD k.val [] = ggTWNRefl p q (ggTWLBasis d k.val) := by
@@ -105,7 +86,7 @@ theorem ggTWLMatOfPair_lin {p N : ℕ} [Fact p.Prime] {q : GGDepANPair} (hq : GG
       simp only [List.mem_map, List.mem_range] at hc
       obtain ⟨k, _hk, rfl⟩ := hc
       exact l05nLM_refl_length hq.1 (l05nLM_basis_length (N - 1) k)
-  · apply l05nLM_ext_pi_single
+  · apply l05nDB_ext_basis
     intro k
     rw [l05nLM_lin_single, l05nLM_getD_ofPair,
       l05nLM_toZ_refl hq.1 hq.2.1 (l05nLM_basis_length (N - 1) k.val), l05nLM_toZ_basis]
@@ -125,7 +106,7 @@ theorem ggTWLMatOne_lin {p d : ℕ} [Fact p.Prime] :
       simp only [List.mem_map, List.mem_range] at hc
       obtain ⟨k, _hk, rfl⟩ := hc
       exact l05nLM_basis_length d k
-  · apply l05nLM_ext_pi_single
+  · apply l05nDB_ext_basis
     intro k
     rw [l05nLM_lin_single, l05nLM_getD_one, l05nLM_toZ_basis]
     simp
@@ -191,7 +172,7 @@ private lemma l05nLM_lin_eq_iff (p d : ℕ) (A B : List (List ℕ)) :
   · intro h k
     rw [← l05nLM_lin_single p d A k, ← l05nLM_lin_single p d B k, h]
   · intro h
-    apply l05nLM_ext_pi_single
+    apply l05nDB_ext_basis
     intro k
     rw [l05nLM_lin_single p d A k, l05nLM_lin_single p d B k, h k]
 

@@ -2,6 +2,7 @@ module
 
 public import CFSG.GroupTheory.SylowIntersectionControl.AltCore.Diagonal
 public import CFSG.GroupTheory.PermSylowTwo.Alt
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
 
 public section
 
@@ -25,10 +26,6 @@ private theorem isSylowTwoOf_of_maximal {G : Type*} [Group G] [Finite G] {A T : 
     exact comap_map_eq_self_of_injective A.subtype_injective _
   rw [hPT]
   exact P.not_dvd_index
-
-private theorem sq_mem_alternatingGroup' {β : Type} [Fintype β] [DecidableEq β] (x : Perm β) :
-    x ^ 2 ∈ alternatingGroup β :=
-  mem_alternatingGroup.mpr (by rw [map_pow]; exact Int.units_sq _)
 
 private theorem isPGroup_two_of_sq_mem {G : Type*} [Group G] {X N : Subgroup G}
     (hXN : IsPGroup 2 (X ⊓ N : Subgroup G)) (h : ∀ x ∈ X, x ^ 2 ∈ N) : IsPGroup 2 X := by
@@ -64,7 +61,7 @@ private theorem exists_mem_normalizer_not_mem_alternatingGroup' {β : Type} [Fin
     have h := relIndex_mul_index hPle
     rw [alternatingGroup.index_eq_two] at h
     exact ⟨(P : Subgroup (Perm β)).relIndex (alternatingGroup β), by rw [← h, mul_comm]⟩
-  obtain ⟨g, hgP, hgA⟩ := IsConcreteLE.not_le_iff_exists.mp hodd
+  obtain ⟨g, hgP, hgA⟩ := not_le_iff_exists_mem_notMem.mp hodd
   refine ⟨g, mem_normalizer_fintype fun t ht => ?_, hgA⟩
   have ht' : t ∈ (P : Subgroup (Perm β)) ⊓ alternatingGroup β := by
     rw [hPA]
@@ -84,10 +81,10 @@ private theorem range_ofSubtype_eq_fixOutside :
   constructor
   · intro h z hz
     by_contra hne
-    exact hz (h (mem_support.mpr hne))
+    exact hz (h (mem_supportFinset_iff.mpr hne))
   · intro h z hz
     by_contra hzO
-    exact (mem_support.mp hz) (h z hzO)
+    exact (mem_supportFinset_iff.mp hz) (h z hzO)
 
 private theorem le_range_ofSubtype {P : Subgroup (Perm α)} (hP : P ≤ fixOutside O) :
     P ≤ (ofSubtype : Perm O →* Perm α).range := by

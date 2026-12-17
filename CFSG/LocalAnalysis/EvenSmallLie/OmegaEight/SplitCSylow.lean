@@ -3,6 +3,9 @@ module
 public import CFSG.LocalAnalysis.EvenSmallLie.OmegaEight.SplitCDefs
 public import CFSG.Monster.B.Recog.GenericTransferExtremal
 public import CFSG.LocalAnalysis.EvenSmallLie.OmegaEight.Stage1Setup
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -82,7 +85,7 @@ theorem centralizer_E :
   refine le_antisymm (fun x hx => ?_) (fun x hx => mem_centralizer_iff.2 fun y hy =>
     hS.E_comm hy hx)
   exact hS.data.centralizer_Q
-    ⟨centralizer_le (Set.singleton_subset_iff.2 (mem_sup_right (mem_zpowers t))) hx,
+    ⟨centralizer_le (Set.singleton_subset_iff.2 (Subgroup.mem_sup_right (mem_zpowers t))) hx,
       centralizer_le (SetLike.coe_subset_coe.2 le_sup_left) hx⟩
 
 theorem E_le_TH : (Q ⊔ zpowers t : Subgroup G) ≤ S₀ ⊔ zpowers t :=
@@ -90,20 +93,20 @@ theorem E_le_TH : (Q ⊔ zpowers t : Subgroup G) ≤ S₀ ⊔ zpowers t :=
 
 theorem TH_le_normalizer_E :
     (S₀ ⊔ zpowers t : Subgroup G) ≤ normalizer ((Q ⊔ zpowers t : Subgroup G) : Set G) := by
-  refine sup_le (fun x hx => mem_normalizer_sup (hS.data.le_normalizer hx)
-    (mem_normalizer_zpowers (hS.shape.commute_of_mem (hS.data.S₀_le hx))))
-    (zpowers_le.2 (le_normalizer (mem_sup_right (mem_zpowers t))))
+  refine sup_le (fun x hx => mem_normalizer_sup' (hS.data.le_normalizer hx)
+    (normalizer_zpowers_of_commute (hS.shape.commute_of_mem (hS.data.S₀_le hx))))
+    (zpowers_le.2 (le_normalizer (Subgroup.mem_sup_right (mem_zpowers t))))
 
 theorem center_TH {z : G} (hz : z ∈ S₀ ⊔ zpowers t)
     (hc : ∀ x ∈ S₀ ⊔ zpowers t, z * x = x * z) : z = 1 ∨ z = a ∨ z = t ∨ z = t * a := by
   have hzQ : z ∈ Q ⊔ zpowers t := by
     refine hS.data.centralizer_Q ⟨mem_centralizer_singleton_iff.2
-      (hc t (mem_sup_right (mem_zpowers t))),
-      mem_centralizer_iff.2 fun q hq => (hc q (hS.E_le_TH (mem_sup_left hq))).symm⟩
+      (hc t (Subgroup.mem_sup_right (mem_zpowers t))),
+      mem_centralizer_iff.2 fun q hq => (hc q (hS.E_le_TH (Subgroup.mem_sup_left hq))).symm⟩
   obtain ⟨q, hq, hzq⟩ := (hS.shape.mem_sup_iff hS.Q_le_H₀).1 hzQ
   have hqU : ∀ x ∈ U, q * x = x * q := by
     intro x hx
-    have hxT : x ∈ S₀ ⊔ zpowers t := mem_sup_left (hS.data.U_le hx)
+    have hxT : x ∈ S₀ ⊔ zpowers t := Subgroup.mem_sup_left (hS.data.U_le hx)
     have hxt : x * t = t * x := hS.shape.commute_of_mem (hS.data.S₀_le (hS.data.U_le hx))
     rcases hzq with rfl | rfl
     · exact hc x hxT
@@ -160,7 +163,7 @@ theorem not_isSylow [Finite G] (hG : IsSimpleGroup G) (hnab : ∃ a b : G, a * b
   have hucent : ∀ x ∈ S₀ ⊔ zpowers t, u * x = x * u := fun x hx =>
     (mem_centralizer_singleton_iff.1 (hTle (hT ▸ hx))).symm
   have huH : u ∈ H₀ := hS.data.S₀_le hgS
-  rcases hS.center_TH (mem_sup_left hgS) hucent with h | h | h | h
+  rcases hS.center_TH (Subgroup.mem_sup_left hgS) hucent with h | h | h | h
   · apply hS.shape.ne_one
     have h' : g * t * g⁻¹ = 1 := h
     calc t = g⁻¹ * (g * t * g⁻¹) * g := by group
@@ -180,15 +183,15 @@ theorem exists_conj_eq_mul [Finite G] (hG : IsSimpleGroup G)
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   obtain ⟨S, hS'⟩ := hS.isPGroup_TH.exists_le_sylow
   have hlt : TH < S := lt_of_le_of_ne hS' (fun h => hS.not_isSylow hG hnab S h.symm)
-  obtain ⟨n, hnS, hnN, hnTH⟩ := exists_mem_normalizer_not_mem S.isPGroup hlt
+  obtain ⟨n, hnS, hnN, hnTH⟩ := exists_mem_normalizer_ssub_twoGroup S.isPGroup hlt
   have hnt : n * t ≠ t * n := by
     intro hnt
     set V : Subgroup G := TH ⊔ zpowers n
     have hVS : V ≤ S := sup_le hS' (zpowers_le.2 hnS)
     have hV : V = TH := hS.data.sylow V (sup_le hS.TH_le_centralizer (zpowers_le.2
       (mem_centralizer_singleton_iff.2 hnt))) (S.isPGroup.to_le hVS) le_sup_left
-    exact hnTH (hV ▸ mem_sup_right (mem_zpowers n))
-  have hmem : n * t * n⁻¹ ∈ TH := (mem_normalizer_iff.1 hnN t).1 (mem_sup_right (mem_zpowers t))
+    exact hnTH (hV ▸ Subgroup.mem_sup_right (mem_zpowers n))
+  have hmem : n * t * n⁻¹ ∈ TH := (mem_normalizer_iff.1 hnN t).1 (Subgroup.mem_sup_right (mem_zpowers t))
   have hcent : ∀ x ∈ TH, n * t * n⁻¹ * x = x * (n * t * n⁻¹) := by
     intro x hx
     have hx' : n⁻¹ * x * n⁻¹⁻¹ ∈ TH := (mem_normalizer_iff.1 (inv_mem hnN) x).1 hx

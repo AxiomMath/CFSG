@@ -148,7 +148,7 @@ theorem psi_conj_rootDiagUnit {L : Type} [Field L] (b : Fin (Tag.E6.rank) → L�
     intro v
     have hneg : rootChar (fun i => b (e6Rho.symm i)) (twE6W0 • v) =
         (rootChar (fun i => b (e6Rho.symm i)) (permLattice e6Rho v))⁻¹ := by
-      rw [twE6W0_smul, CFSG.RankThree.Classical2.rootChar_neg']
+      rw [twE6W0_smul, ClassicalInvolution.ModelFacts.twistedE6_rootChar_neg]
     rw [hneg, rootChar_permLattice]
     have hsym : (fun i => (fun j => b (e6Rho.symm j)) (e6Rho i)) = b := by
       funext i
@@ -271,7 +271,7 @@ theorem exists_conj_eq_of_toral_E6 {K : Type} [Field K] [Finite K] [CharP K 2]
       ((x : adjointGroup .E6 K) : ModGL .E6 K) * g ∈ torusGroup .E6 (AlgebraicClosure K) :=
     fun x => hgT _ (Subgroup.mem_map_of_mem _ x.2)
   choose a ha using fun x : E =>
-    CFSG.LieType.SeitzGeneration.ExcHighThree.exists_rootDiagUnit_of_mem_torusGroup (hmemT x)
+    ggKGEc_exists_rootDiagUnit_of_mem_torusGroup (hmemT x)
   have hgx : ∀ x : E, g * rootDiagUnit .E6 (a x) * g⁻¹ =
       baseChangeGL (algebraMap K (AlgebraicClosure K))
         ((x : adjointGroup .E6 K) : ModGL .E6 K) := by
@@ -416,7 +416,7 @@ theorem exists_conj_eq_of_toral_E6 {K : Type} [Field K] [Finite K] [CharP K 2]
     have hDd : ∀ x : E, baseChangeGL δ'.toRingHom (rootDiagUnit .E6 (a x)) =
         rootDiagUnit .E6 (a x) ^ m := by
       intro x
-      rw [baseChangeGL_rootDiagUnit, show rootDiagUnit .E6 (a x) ^ m =
+      rw [SeitzReduction.F4Pilot.baseChangeGL_rootDiagUnit_eq_map, show rootDiagUnit .E6 (a x) ^ m =
         rootDiagUnit .E6 (a x ^ m) from
           ((rootDiagUnitHom .E6 (AlgebraicClosure K)).map_pow (a x) m).symm]
       congr 1
@@ -435,7 +435,7 @@ theorem exists_conj_eq_of_toral_E6 {K : Type} [Field K] [Finite K] [CharP K 2]
           (r₂ : ModGL .E6 K) * (((x : adjointGroup .E6 K) : ModGL .E6 K) ^ m) *
             (r₂ : ModGL .E6 K)⁻¹ := by
       intro x
-      rw [units_map_entrywiseHom_eq_baseChangeGL]
+      rw [HardMathSupport.Curtis.NaturalModuleCensus.ExcCross.entrywise_eq_baseChangeGL]
       apply hbcinj
       rw [← hDφ, map_mul, map_mul, map_inv, map_pow, hr₂y, ← hg₁φ x, map_mul, map_mul, map_inv,
         hDd x, conj_pow]

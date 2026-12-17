@@ -13,12 +13,9 @@ open CFSG.Open
 
 variable {G : Type} [Group G]
 
-theorem mem_pCoreOf_iff_mem_pCore {K : Subgroup G} (k : ↥K) :
-    (k : G) ∈ pCoreOf 2 K ↔ k ∈ CFSG.pCore 2 ↥K := CFSG.mem_openPCoreOf_iff k
-
 theorem mem_pCoreOf_iff_mk_eq_one {K : Subgroup G} (k : ↥K) :
     (k : G) ∈ pCoreOf 2 K ↔ (k : Bar.KBar K) = 1 := by
-  rw [mem_pCoreOf_iff_mem_pCore, QuotientGroup.eq_one_iff]
+  rw [RankThree.PartTwo.Sec15.mem_pCoreOf_iff1523, QuotientGroup.eq_one_iff]
 
 variable [Finite G]
 

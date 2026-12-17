@@ -60,17 +60,6 @@ private theorem ggQ2P3P_exists_inducing {G : Type} [Group G] {p : ℕ} {Bs : Sub
     exact ⟨rG⁻¹, T.inv_mem hrG, Subgroup.inv_mem _ hrN, fun c => by
       rw [inv_apply_of_forall hra c, inv_inv]⟩
 
-theorem ggQ2P3P_transvectionFree {G : Type} [Group G] [Finite G] {p : ℕ} [Fact p.Prime]
-    {Bs : Subgroup G} {V : Type} [AddCommGroup V] [Module (ZMod p) V]
-    (ι : Additive ↥Bs ≃+ V) (hNT : GGNoTransvection p Bs) :
-    TransvectionFree ((ggAutomizer ⊤ Bs).map (ggLin (p := p) ι)) := by
-  rintro g hg ⟨u, ψ, hu, hψ, hψu, hgv⟩
-  rw [Subgroup.mem_map] at hg
-  obtain ⟨φ, hφ, rfl⟩ := hg
-  obtain ⟨k, -, hkN, hkφ⟩ := mem_ggAutomizer_iff.mp hφ
-  exact hNT φ ⟨k, Subgroup.mem_top k, hkN, hkφ⟩
-    (ggIsTransvection_of_apply ι hu hψ hψu hgv)
-
 private theorem ggQ2P3P_reflAbsIrred {G : Type} [Group G] [Finite G] {Bs L : Subgroup G} {x : G}
     (M : GGQ2LDatum 3 Bs L x) (h2 : 2 ≤ Module.finrank (ZMod 3) M.V)
     (habs : ZS.AbsIrred 3 (reflGp ((ggAutomizer ⊤ Bs).map (ggLin (p := 3) M.model)))) :
@@ -182,7 +171,7 @@ theorem ggQ2_p3_of_hypDatum (hK : GGReflClassOmegaInput) {G : Type} [Group G] [F
   intro a ha
   exact ggQ2Hyp_pm hK (V := M.V) (ι := M.Λ)
     ((ggAutomizer ⊤ Bs).map (ggLin (p := 3) M.model))
-    (ggQ2P3P_transvectionFree M.model hNT)
+    (ggWAutP_transvectionFree M.model hNT)
     M.coroot M.root M.root_coroot_two (fun i => ggLin (p := 3) M.model (M.simple i))
     M.simple_apply
     (fun i => by
@@ -255,7 +244,7 @@ theorem ggQ2_p3_of_negDatum {G : Type} [Group G] [Finite G] {Bs L : Subgroup G} 
   intro a ha
   exact ggQ2Hyp_pm_neg (V := M.V) (ι := M.Λ)
     ((ggAutomizer ⊤ Bs).map (ggLin (p := 3) M.model))
-    (ggQ2P3P_transvectionFree M.model hNT)
+    (ggWAutP_transvectionFree M.model hNT)
     M.coroot M.root M.root_coroot_two (fun i => ggLin (p := 3) M.model (M.simple i))
     M.simple_apply hsR
     M.xV (fun z hz => M.mem_span_xV_of_root hz) (M.pairing_connected hcard)
@@ -350,7 +339,7 @@ theorem ggQ2_p3_of_A4FullDatum {G : Type} [Group G] [Finite G] {Bs L : Subgroup 
     exact hF.2.2.2
   let A : Subgroup (M.V ≃ₗ[ZMod 3] M.V) :=
     (ggAutomizer ⊤ Bs).map (ggLin (p := 3) M.model)
-  have hTF : TransvectionFree A := ggQ2P3P_transvectionFree M.model hNT
+  have hTF : TransvectionFree A := ggWAutP_transvectionFree M.model hNT
   have hNotAbs : ¬ ZS.AbsIrred 3 (reflGp A) :=
     fun habs => hAbs (ggQ2P3P_reflAbsIrred M h2V habs)
   have hsA : ∀ i, K.s i ∈ A := by
@@ -462,7 +451,7 @@ theorem ggQ2_p3_of_A5HeartDatum {G : Type} [Group G] [Finite G] {Bs L : Subgroup
   have hKF : K.Full := hsup
   let A : Subgroup (M.V ≃ₗ[ZMod 3] M.V) :=
     (ggAutomizer ⊤ Bs).map (ggLin (p := 3) M.model)
-  have hTF : TransvectionFree A := ggQ2P3P_transvectionFree M.model hNT
+  have hTF : TransvectionFree A := ggWAutP_transvectionFree M.model hNT
   have hNotAbs : ¬ ZS.AbsIrred 3 (reflGp A) :=
     fun habs => hAbs (ggQ2P3P_reflAbsIrred M h2V habs)
   have hsA : ∀ i, K.s i ∈ A := by
@@ -480,14 +469,6 @@ theorem ggQ2_p3_of_A5HeartDatum {G : Type} [Group G] [Finite G] {Bs L : Subgroup
 private theorem ggQ2P3P_ggA4B_sub (u v w : Fin 4 → ZMod 3) :
     ggA4B u (v - w) = ggA4B u v - ggA4B u w := by
   simp only [ggA4B, Pi.sub_apply, mul_sub, Finset.sum_sub_distrib]
-
-private theorem ggQ2P3P_ggA4B_sum_single (u n : Fin 4 → ZMod 3) :
-    ggA4B u n = ∑ k, u k * ggA4B (Pi.single k 1) n := by
-  change (∑ i, ∑ j, u i * ggA4C i j * n j) =
-    ∑ k, u k * ggA4B (Pi.single k 1) n
-  simp only [ggA4B_single, Finset.mul_sum]
-  refine Finset.sum_congr rfl fun i _ => Finset.sum_congr rfl fun j _ => ?_
-  ring
 
 theorem ggQ2_A5ShapeC_not_stab {G : Type} [Group G] [Finite G] {Bs L : Subgroup G} {x : G}
     (hNT : GGNoTransvection 3 Bs) (M : GGQ2LDatum 3 Bs L x) {labL : LargeEvenLabel}
@@ -608,13 +589,13 @@ theorem ggQ2_A5ShapeC_not_stab {G : Type} [Group G] [Finite G] {Bs L : Subgroup 
           refine Finset.sum_congr rfl fun j _ => ?_
           rw [hcheckLast j]
       _ = ggA4B (ggA4F 4) n := by
-          rw [ggA4B_symm (ggA4F 4) n, ggQ2P3P_ggA4B_sum_single n (ggA4F 4)]
+          rw [ggA4B_symm (ggA4F 4) n, GGQ2A4Conf.ggA4B_sum_single n (ggA4F 4)]
           refine Finset.sum_congr rfl fun j _ => ?_
           rw [ggA4B_symm (Pi.single j 1) (ggA4F 4)]
   have hψx : M.root (e (Fin.last 4)) K.x = 0 := M.root_xV (e (Fin.last 4))
   let A : Subgroup (M.V ≃ₗ[ZMod 3] M.V) :=
     (ggAutomizer ⊤ Bs).map (ggLin (p := 3) M.model)
-  have hTF : TransvectionFree A := ggQ2P3P_transvectionFree M.model hNT
+  have hTF : TransvectionFree A := ggWAutP_transvectionFree M.model hNT
   have hsR : ∀ i, ggLin (p := 3) M.model (M.simple i) ∈ reflGp A := fun i => by
     rw [ggQ2P3P_reflGp_map (p := 3) M.model (by decide)]
     exact Subgroup.mem_map_of_mem (ggLin (p := 3) M.model) (M.simple_mem_reflGp i)
@@ -702,7 +683,7 @@ theorem ggQ2_p3_of_shapeCDatum (hK : GGReflClassOmegaInput) {G : Type} [Group G]
   have h2V : 2 ≤ Module.finrank (ZMod 3) M.V := by omega
   let A : Subgroup (M.V ≃ₗ[ZMod 3] M.V) :=
     (ggAutomizer ⊤ Bs).map (ggLin (p := 3) M.model)
-  have hTF : TransvectionFree A := ggQ2P3P_transvectionFree M.model hNT
+  have hTF : TransvectionFree A := ggWAutP_transvectionFree M.model hNT
   have hNotAbs : ¬ ZS.AbsIrred 3 (reflGp A) :=
     fun habs => hAbs (ggQ2P3P_reflAbsIrred M h2V habs)
   have hsR : ∀ i, ggLin (p := 3) M.model (M.simple i) ∈ reflGp A := fun i => by

@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.UniquenessCase.UCFront14
 import CFSG.GroupTheory.SubgroupTransport
 import CFSG.GroupTheory.SteinbergBWFrattini
 import CFSG.LocalAnalysis.QuasithinUnique.CompNormSylow
+import CFSG.Shared.Mathlib.GroupTheory.Sylow_4
 
 public section
 
@@ -58,7 +59,7 @@ theorem mapsTo_funSet_conj_of_normal_two_quotient {X : Type} [Group X] [Finite X
     ∀ g ∈ H, Set.MapsTo (Subgroup.map (MulAut.conj g).toMonoidHom)
       (FunSet 𝔉 X (P : Subgroup X)) (FunSet 𝔉 X (P : Subgroup X)) := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  obtain ⟨P₀, hP₀⟩ := CFSG.QuasithinUnique.exists_sylow_map_eq_inf_of_normal (P.subtype hPH) N
+  obtain ⟨P₀, hP₀⟩ := exists_sylow_inf_normal (P.subtype hPH) N
   let S₀ : Subgroup H := (P₀ : Subgroup N).map N.subtype
   have hS₀ : S₀.map H.subtype = (P : Subgroup X) ⊓ N.map H.subtype := by
     rw [show S₀ = ((P.subtype hPH : Sylow 2 H) : Subgroup H) ⊓ N from hP₀,

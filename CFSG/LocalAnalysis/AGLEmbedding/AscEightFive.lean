@@ -1,6 +1,9 @@
 module
 
 public import CFSG.LocalAnalysis.AGLEmbedding.AscEightFiveCent
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.GroupTheory.IsPerfect
 
 public section
 
@@ -16,22 +19,6 @@ section EightFiveE
 
 variable {G : Type} [Group G]
 
-
-theorem isSubnormal_of_le {A B C : Subgroup G} (h : IsSubnormal A B) (hAC : A ≤ C)
-    (hCB : C ≤ B) : IsSubnormal A C := by
-  have := AscEightFour.isSubnormal_inf h C
-  rwa [inf_eq_left.mpr hAC, inf_eq_right.mpr hCB] at this
-
-theorem commutator_subgroupOf_eq {L H : Subgroup G} (hLH : L ≤ H) (hp : ⁅L, L⁆ = L) :
-    ⁅L.subgroupOf H, L.subgroupOf H⁆ = L.subgroupOf H := by
-  apply Subgroup.map_injective H.subtype_injective
-  rw [Subgroup.map_commutator, Subgroup.map_subgroupOf_eq_of_le hLH, hp]
-
-theorem isPerfect_of_commutator_eq {K : Subgroup G} (h : ⁅K, K⁆ = K) : Group.IsPerfect ↥K := by
-  refine ⟨?_⟩
-  apply Subgroup.map_injective K.subtype_injective
-  rw [commutator_def, Subgroup.map_commutator, ← MonoidHom.range_eq_map, Subgroup.range_subtype,
-    h]
 
 theorem commutator_eq_of_short [Finite G] {Y : Subgroup G} (hs : IsShort2 Y)
     (hq : CFSG.IsQuasisimple (↥Y ⧸ CFSG.pCore 2 ↥Y)) : ⁅Y, Y⁆ = Y := by
@@ -60,7 +47,7 @@ theorem commutator_eq_of_short [Finite G] {Y : Subgroup G} (hs : IsShort2 Y)
       have hqN : q ∈ Subgroup.normalizer (N : Set ↥Y) :=
         Subgroup.mem_normalizer_iff.mpr fun n => ⟨fun h => hNn.conj_mem n h q, fun h => by
           simpa [mul_assoc] using hNn.conj_mem _ h q⁻¹⟩
-      have := pow_mul_mem_of_normalizes hqN hn (2 ^ k)
+      have := ABGTheoremB.inv_pow_mul_pow_mem hqN hn (2 ^ k)
       rw [hq1, inv_one, one_mul] at this
       exact this
   have htop := hs.1 N h2
@@ -126,7 +113,7 @@ theorem exists_conj_le_barM {Y : Subgroup G} (hL : IsTwoPrimeComponent X L)
   rcases CFSG.ComponentClassification.LocalComponents.subnormal_contains_or_commutes
       (Lh.subgroupOf (hBar X S L)) ((barM X Y).subgroupOf (hBar X S L))
       (CFSG.ComponentClassification.LocalComponents.of_overgroup hLhc hLhH)
-      (CFSG.ComponentClassification.Components.chain_of_mathlib_subnormal hsub) with hle | hc
+      (IsSubnormal.of_mathlib hsub) with hle | hc
   · intro w hw
     exact hle (show (⟨w, hLhH hw⟩ : ↥(hBar X S L)) ∈ Lh.subgroupOf (hBar X S L) from hw)
   · exfalso
@@ -179,7 +166,7 @@ theorem eq_conj_of_short (hL : IsTwoPrimeComponent X L) {Y : Subgroup G}
   have hL'Y : L' ≤ Y := by
     have key := le_of_perfect_of_le_sup_of_isSubnormal (K := Y.subgroupOf (hGrp5 X S L))
       (R := (pCoreOf 2 X).subgroupOf (hGrp5 X S L)) (P := L'.subgroupOf (hGrp5 X S L)) hYs
-      (commutator_subgroupOf_eq hL'H hL'.perfect) ?_
+      (subgroupOf_perfect hL'H hL'.perfect) ?_
     · intro ℓ hℓ
       exact key (show (⟨ℓ, hL'H hℓ⟩ : ↥(hGrp5 X S L)) ∈ L'.subgroupOf (hGrp5 X S L) from hℓ)
     · rintro ⟨ℓ, hℓH⟩ hℓ
@@ -201,13 +188,13 @@ theorem eq_conj_of_short (hL : IsTwoPrimeComponent X L) {Y : Subgroup G}
         (Subgroup.mem_sup_right (show _ ∈ (pCoreOf 2 X).subgroupOf _ from hqQ))
   set φ := QuotientGroup.mk' (CFSG.pCore 2 ↥Y) with hφ
   set P₁ : Subgroup (↥Y ⧸ CFSG.pCore 2 ↥Y) := (L'.subgroupOf Y).map φ with hP₁
-  have hL'sY : CFSG.Open.IsSubnormal L' Y := isSubnormal_of_le hL'.subnormal hL'Y hYX
-  have hsubY : (L'.subgroupOf Y).IsSubnormal := NoXBlock.isSubnormal_subgroupOf_of_open hL'sY
+  have hL'sY : CFSG.Open.IsSubnormal L' Y := H13.Ch4.J4KX.isSubnormal_sandwich hL'.subnormal hL'Y hYX
+  have hsubY : (L'.subgroupOf Y).IsSubnormal := ClassicalInvolution.Q3.exc3_isSubnormal_subgroupOf hL'sY
   have hP₁s : CFSG.Open.IsSubnormal P₁ ⊤ :=
-    CFSG.ComponentClassification.Components.chain_of_mathlib_subnormal
+    IsSubnormal.of_mathlib
       (hsubY.map (QuotientGroup.mk'_surjective _))
   have hP₁p : ⁅P₁, P₁⁆ = P₁ := by
-    rw [hP₁, ← Subgroup.map_commutator, commutator_subgroupOf_eq hL'Y hL'.perfect]
+    rw [hP₁, ← Subgroup.map_commutator, subgroupOf_perfect hL'Y hL'.perfect]
   have hP₁ne : P₁ ≠ ⊥ := by
     intro hbot
     have h2 : IsPGroup 2 ↥L' := by
@@ -241,7 +228,7 @@ theorem eq_conj_of_short (hL : IsTwoPrimeComponent X L) {Y : Subgroup G}
       | H b => rw [Subsingleton.elim a b]
   rcases hs.2.2.2.1 with hq | h3
   · have hqo : CFSG.Open.IsQuasisimple (↥Y ⧸ CFSG.pCore 2 ↥Y) := ⟨hq.1.commutator_eq_top, hq.2.1⟩
-    have : Group.IsPerfect ↥P₁ := isPerfect_of_commutator_eq hP₁p
+    have : Group.IsPerfect ↥P₁ := isPerfect_of_comm_eq_self hP₁p
     rcases CFSG.ComponentClassification.Quasisimple.perfect_subnormal_eq_bot_or_eq_top hqo P₁
         hP₁s with hb | htop
     · exact absurd hb hP₁ne
@@ -253,10 +240,10 @@ theorem eq_conj_of_short (hL : IsTwoPrimeComponent X L) {Y : Subgroup G}
         CFSG.RankThreeCoreUniqueness.Helpers.pCoreOf_normal 2 _
       have hR2s := isSolvable_subgroupOf_twoCore (hGrp5 X S L) (hGrp5 X S L)
       have hL'sH : (L'.subgroupOf (hGrp5 X S L)).IsSubnormal :=
-        NoXBlock.isSubnormal_subgroupOf_of_open (isSubnormal_of_le hL'.subnormal hL'H hHX)
+        ClassicalInvolution.Q3.exc3_isSubnormal_subgroupOf (H13.Ch4.J4KX.isSubnormal_sandwich hL'.subnormal hL'H hHX)
       have key := le_of_perfect_of_le_sup_of_isSubnormal (K := L'.subgroupOf (hGrp5 X S L))
         (R := (pCoreOf 2 (hGrp5 X S L)).subgroupOf (hGrp5 X S L))
-        (P := Y.subgroupOf (hGrp5 X S L)) hL'sH (commutator_subgroupOf_eq hYH hYp) ?_
+        (P := Y.subgroupOf (hGrp5 X S L)) hL'sH (subgroupOf_perfect hYH hYp) ?_
       · have hYL' : Y ≤ L' := fun y hy =>
           key (show (⟨y, hYH hy⟩ : ↥(hGrp5 X S L)) ∈ Y.subgroupOf _ from hy)
         exact le_antisymm hYL' hL'Y

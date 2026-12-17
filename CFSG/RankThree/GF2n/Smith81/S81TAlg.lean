@@ -140,13 +140,6 @@ theorem exists_ne_zero_one {K : Type*} [Field K] [Finite K] (h : 4 ≤ Nat.card 
   have hB : Nat.card Bool = 2 := by simp [Nat.card_eq_fintype_card]
   omega
 
-theorem sq_add_one_ne_zero {K : Type*} [Field K] [CharP K 2] {c : K} (hc : c ≠ 1) : c ^ 2 + 1 ≠ 0 := by
-  intro h
-  have h2 : (2 : K) = 0 := CharTwo.two_eq_zero
-  have hsq : (c + 1) ^ 2 = 0 := by linear_combination h + c * h2
-  have h3 : c + 1 = 0 := (pow_eq_zero_iff two_ne_zero).mp hsq
-  exact hc (by linear_combination h3 - h2)
-
 theorem three_distinct_of_filter_length {α : Type*} [DecidableEq α] {S : List α} (hS : S.Nodup) (p : α → Bool)
     (h : (S.filter p).length ≤ 2) {x y z : α} (hx : x ∈ S) (hy : y ∈ S) (hz : z ∈ S)
     (hpx : p x = true) (hpy : p y = true) (hpz : p z = true) : x = y ∨ x = z ∨ y = z := by

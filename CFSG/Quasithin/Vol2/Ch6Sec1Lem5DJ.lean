@@ -1,6 +1,8 @@
 module
 
 public import CFSG.Quasithin.Vol2.Ch6Sec1Lem5DI
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -355,7 +357,7 @@ theorem mem_normalizer_k1615_ch615 (hR1 : L2RankOneSylowFact) (c : Cx615C G T M 
   have hHN : H ≤ Subgroup.normalizer (U : Set G) := le_normalizer_conjClosure _ _
   have hHK : H ≤ Subgroup.normalizer (K : Set G) := le_normalizer_oTwoUpper H
   have hS2H : S2 ≤ H := hS2T.trans hTH
-  have hJTS2 : thompsonJ T ≤ S2 := (thompsonJ_le_baum_ch615 T).trans le_sup_left
+  have hJTS2 : thompsonJ T ≤ S2 := (C1GN.thompsonJ_le_baum T).trans le_sup_left
   set Y := K ⊔ S2 with hYdef
   have hYH : Y ≤ H := sup_le hKH hS2H
   obtain ⟨x, hxH, hxK₁, hxodd, g, hg1, hg3, hxg⟩ := c.exists_mem_k1615_ch615 hr
@@ -408,7 +410,7 @@ theorem mem_normalizer_k1615_ch615 (hR1 : L2RankOneSylowFact) (c : Cx615C G T M 
     apply le_antisymm
     · refine CFSG.LieType.BorelTits.le_pCoreOf_of_le_normalizer 2 inf_le_left (fun g hg =>
         Subgroup.inf_normalizer_le_normalizer_inf ⟨Subgroup.le_normalizer hg,
-          le_normalizer_centralizer_ch6 hHN (hYH hg)⟩) ?_
+          le_normalizer_centralizer_of_le_normalizer hHN (hYH hg)⟩) ?_
       exact (CFSG.LieType.BorelTits.pCoreOf_isPGroup 2 H).to_le
         ((inf_le_inf_right _ hYH).trans c.cent.le)
     · exact le_inf (pCoreOf_le 2 Y)
@@ -661,7 +663,7 @@ theorem mem_normalizer_k1615_ch615 (hR1 : L2RankOneSylowFact) (c : Cx615C G T M 
       have hw1 := eq_one_of_comm_inv_sl22 w r₂ hw3 hr₂1 hr₂2 hw
       rw [huw, hw1]
       exact ⟨(u, 1), ⟨Subgroup.mem_top _, Subgroup.mem_bot.mpr rfl⟩, rfl⟩
-  apply mem_normalizer_of_conj_mem_ch6
+  apply mem_normalizer_of_forall_conj_mem
   intro z hz
   induction hz using Subgroup.closure_induction with
   | mem z hz => exact hgen z hz
@@ -703,7 +705,7 @@ theorem exists_s3_two_ch615 (hR1 : L2RankOneSylowFact) (c : Cx615C G T M L V H n
   have hK₁K : K₁ ≤ K := c.k1615_le ψ
   have hK₁H : K₁ ≤ H := hK₁K.trans hKH
   have hP₁H : P₁ ≤ H := sup_le hK₁H hS2H
-  have hJTS2 : thompsonJ T ≤ S2 := (thompsonJ_le_baum_ch615 T).trans le_sup_left
+  have hJTS2 : thompsonJ T ≤ S2 := (C1GN.thompsonJ_le_baum T).trans le_sup_left
   have hS2r : ∀ s ∈ S2, ∀ hs : s ∈ H, c.cvH ⟨s, hs⟩ ∈ ψ.range := by
     intro s hs hsH
     rw [hr]
@@ -712,7 +714,7 @@ theorem exists_s3_two_ch615 (hR1 : L2RankOneSylowFact) (c : Cx615C G T M L V H n
     exact hsyl.1 h1
   have hS2K₁ : S2 ≤ Subgroup.normalizer (K₁ : Set G) := by
     intro s hs
-    apply mem_normalizer_of_conj_mem_ch6
+    apply mem_normalizer_of_forall_conj_mem
     intro z hz
     induction hz using Subgroup.closure_induction with
     | mem z hz =>

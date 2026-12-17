@@ -2,6 +2,7 @@ module
 
 public import CFSG.HardMathSupport.Foote.ModuleExclusions.Hilbert90
 public import CFSG.LieType.SemisimpleCentralizers.HeldLangCentral
+import CFSG.Mathlib.FieldTheory.Fixed
 
 public section
 

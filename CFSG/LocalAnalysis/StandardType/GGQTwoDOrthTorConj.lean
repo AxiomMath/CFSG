@@ -5,6 +5,7 @@ public import CFSG.LocalAnalysis.StandardType.GGQTwoDOrthRealize
 public import CFSG.LocalAnalysis.StandardType.GGQTwoDOrthTorConjAux
 import CFSG.LocalAnalysis.StandardType.GGQTwoDOrthPathsMoves
 import CFSG.LocalAnalysis.StandardType.GGSecFiveNonWeylOfKnown
+import CFSG.Mathlib.Data.Fintype.Card
 
 public section
 
@@ -160,7 +161,7 @@ theorem OrthFrameCore.exists_std_conj [Fact p.Prime] (hF : Nat.card Φ.F = 2)
   let tgt : Finset (Fin Φ.r) := Finset.univ.filter (fun i => a₀ ≤ i.val)
   have htgt_card : tgt.card = Φ.r - a₀ := by
     show (Finset.univ.filter (fun i : Fin Φ.r => a₀ ≤ i.val)).card = Φ.r - a₀
-    exact plh_card_filter_fin_le Φ.r a₀
+    exact card_filter_le_val Φ.r a₀
   have hSle : S.card ≤ Φ.r := by
     show (Finset.univ.filter (fun i : Fin Φ.r => g i ≠ 1)).card ≤ Φ.r
     simpa using Finset.card_le_card (Finset.filter_subset (fun i => g i ≠ 1)

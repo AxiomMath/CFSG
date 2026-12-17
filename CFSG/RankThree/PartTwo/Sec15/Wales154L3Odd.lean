@@ -13,6 +13,10 @@ import CFSG.RankThree.PartTwo.Sec14.Ronan148KPoint
 import CFSG.RankThree.PartTwo.Sec15.Item1513StepsProofList
 import CFSG.RankThree.PartTwo.Sec16.Item16Tail13
 import CFSG.RankThree.PartTwo.Sec15.Wales154Five
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.RankThree.PartTwo.Sec14.Item148Proof
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Alternating_2
+import CFSG.Shared.RankThree.PartTwo.Sec19.Step1914Tri
 
 public section
 
@@ -221,7 +225,7 @@ theorem item154L3Point_odd (h148 : Item148R) (h134 : Item134) (h48 : Sec4.Item4_
     hεY3 R hRm
   left
   have hrp : r.Prime := Fact.out
-  have hr3 : r ≠ 3 := Sec14.Ronan148K.ne_three_of_isoLThreePi he hπ
+  have hr3 : r ≠ 3 := Sec14.ne_three_of_isoLThreePi he hπ
   have hr5 : 5 ≤ r := by
     rcases (show r ≤ 4 ∨ 5 ≤ r by omega) with h | h
     · interval_cases r
@@ -237,9 +241,9 @@ theorem item154L3Point_odd (h148 : Item148R) (h134 : Item134) (h48 : Sec4.Item4_
   have heqY : CFSG.pPrimeCore 3 ↥Y = CFSG.pCore 2 ↥Y :=
     Proof1515.pPrimeCore_three_eq_pCore_two_of hq hne fun W _ hWc hcop ⟨φ⟩ =>
       Proof1511Steps.eq_bot_of_isLThreeEpsAt _ W hperf hWc hcop hf
-        (IsLThreeEpsAt.of_mulEquiv φ.symm hεY3)
+        (Main148.isLThreeEpsAt_congr148 φ.symm hεY3)
   have hεY : IsLThreeEpsAt (↥Y ⧸ CFSG.pCore 2 ↥Y) r f :=
-    IsLThreeEpsAt.of_mulEquiv (QuotientGroup.quotientMulEquivOfEq heqY) hεY3
+    Main148.isLThreeEpsAt_congr148 (QuotientGroup.quotientMulEquivOfEq heqY) hεY3
   have hf1 := eq_one_of_isLThreeEpsAt_two_local hR hY.2 hr2 (by omega) hf hεY
   subst hf1
   have hdvd := card_quot_dvd hXY
@@ -284,15 +288,15 @@ theorem item154L3Point_odd (h148 : Item148R) (h134 : Item134) (h48 : Sec4.Item4_
     subst hL
     rcases h2 with ⟨⟨ψ⟩⟩ | ⟨hL3, ⟨ψ⟩⟩ | ⟨p, f', e', hp, hf', he', hiso', hε'⟩
     · exact (harith e he
-        (Sec14.isLThreeEpsAt_of_isoLThreePi148 (Proof1515.isoLThreePi_congr ψ.symm hπ))).elim
+        (Sec14.isLThreeEpsAt_of_isoLThreePi148 (isoLThreePi_of_mulEquiv' ψ.symm hπ))).elim
     · have h7 : 7 ∣ Nat.card (↥X ⧸ CFSG.pCore 2 ↥X) := by
         have : 7 ∣ Nat.card (↥X ⧸ CFSG.pPrimeCore 3 ↥X) := by
-          rw [Nat.card_congr ψ.toEquiv, card_alternatingGroup_seven]
+          rw [Nat.card_congr ψ.toEquiv, card_alt7]
           norm_num
         exact this.trans hq3
       have hr5' : r = 5 := by
         rcases hL3 with ⟨⟨φM⟩⟩ | ⟨_, ⟨φL⟩⟩ | ⟨_, ⟨φU⟩⟩
-        · exact (KFacts.KS14.not_isoLThreePi_M22 r e (Proof1515.isoLThreePi_congr φM hπ)).elim
+        · exact (KFacts.KS14.not_isoLThreePi_M22 r e (isoLThreePi_of_mulEquiv' φM hπ)).elim
         · exact (Sec14.Ronan148A.isoLThreePi_unique he (by norm_num) hπ
             (Or.inl ⟨by norm_num, ⟨φL⟩⟩)).1
         · exact (Sec14.Ronan148A.isoLThreePi_unique he (by norm_num) hπ
@@ -315,7 +319,7 @@ theorem item154L3Point_odd (h148 : Item148R) (h134 : Item134) (h48 : Sec4.Item4_
     obtain ⟨φ10⟩ := Proof1515.nonempty_quot_pCore_two_equiv_of_multFree hX ⟨ψ⟩
       Proof1515.multFree_alternatingGroup_ten
     have hZX : Subgroup.center (↥X ⧸ CFSG.pCore 2 ↥X) = ⊥ :=
-      CFSG.ComponentClassification.GSThmB.center_eq_bot_of_mulEquiv_alternating (by norm_num) φ10
+      center_eq_bot_of_mulEquiv_alt (by norm_num) φ10
     have heqX := pPrimeCore_eq_pCore_of_center_eq_bot hX hZX
     have hOX := Proof1515.pPrimeCoreOf_eq_pCoreOf_two heqX
     obtain ⟨E, hE, hE27⟩ := exists_E27_of_A10 φ10

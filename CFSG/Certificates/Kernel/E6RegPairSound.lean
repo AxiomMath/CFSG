@@ -3,6 +3,7 @@ module
 public import Certificates.Data.Kernel.E6RegPair
 public import CFSG.HardMathSupport.Timmesfeld.CrossChar.E6ThreeSc
 public import CFSG.RankThree.Chevalley.EWeylLengthPolynomials
+import CFSG.Init.Data.List.BasicAux
 
 public section
 
@@ -19,20 +20,8 @@ open CFSG.Blueprint.Chevalley CFSG.LieType.Chevalley CFSG.HardMathSupport.Timmes
 
 variable {a a₁ a₂ b b₁ b₂ c : Fin Tag.E6.rank → ZMod 3} {s t : WeylGroup .E6}
 
-theorem triPairing_single (b : Fin Tag.E6.rank → ZMod 3) (j : Fin Tag.E6.rank) :
-    triPairing b (Pi.single j 1) = b j := by
-  have := triPairing_zsmul_single b 1 j
-  rwa [one_smul, Int.cast_one, mul_one] at this
-
 theorem eq_of_triPairing (h : ∀ v, triPairing a v = triPairing b v) : a = b :=
-  funext fun j => by rw [← triPairing_single a j, ← triPairing_single b j, h]
-
-theorem mem_charStabilizer_iff {w : WeylGroup .E6} :
-    w ∈ charStabilizer (triChar b) ↔ ∀ v, triPairing b (w • v) = triPairing b v := by
-  rw [mem_charStabilizer]
-  refine forall_congr' fun v => ?_
-  rw [triChar_apply, triChar_apply]
-  exact Z3.ofAdd_eq_ofAdd_iff
+  funext fun j => by rw [← E6O2.tp_smul_single a j, ← E6O2.tp_smul_single b j, h]
 
 theorem IsConj3.apply (h : IsConj3 a b t) (x : Fin Tag.E6.rank → ℤ) :
     triPairing a x = triPairing b (t • x) := by
@@ -89,7 +78,7 @@ theorem represents_tupleOfWord : ∀ {ω : List ℕ}, (∀ i ∈ ω, i < 6) →
     e6Certificate.Represents (tupleOfWord (RootTables.ofCert e6Certificate) ω)
       ((coxeterSystem .E6).wordProd (toFinWord3 ω))
   | [], _ => by
-    have h := represents_one e6Certificate_check
+    have h := represents_one CertificateChecks.Batch113.e6Certificate_check
     simp only [tupleOfWord, toFinWord3, List.foldr_nil, List.filterMap_nil,
       CoxeterSystem.wordProd_nil]
     exact h
@@ -97,7 +86,7 @@ theorem represents_tupleOfWord : ∀ {ω : List ℕ}, (∀ i ∈ ω, i < 6) →
     have hi : i < Tag.E6.rank := hω i (by simp)
     have ih := represents_tupleOfWord (ω := ω) fun k hk => hω k (by simp [hk])
     have himg := imgL_eq e6Certificate (i := i) hi (lt_of_mem_represents ih)
-    have h := represents_tupleImage e6Certificate_check ih ⟨i, hi⟩
+    have h := represents_tupleImage CertificateChecks.Batch113.e6Certificate_check ih ⟨i, hi⟩
     rw [← himg] at h
     have hw : toFinWord3 (τ := .E6) (i :: ω) = ⟨i, hi⟩ :: toFinWord3 ω := by
       simp only [toFinWord3, List.filterMap_cons, dite_eq_left hi]
@@ -110,7 +99,7 @@ theorem triPairing_eq_zero_of_killsL {b : List ℕ} {k : ℕ} (hk : k < 72)
   have hk' : k < e6Certificate.roots.length := hk
   unfold killsL dotL at h
   rw [decide_eq_true_eq, vecs_getD _ hk', sum_zipWith_ofFn_left] at h
-  simp only [getD_map_natCast] at h
+  simp only [getD_map_cast] at h
   have h2 : ((∑ x : Fin Tag.E6.rank, e6Certificate.root k x * ((b.getD x 0 : ℕ) : ℤ) : ℤ) :
       ZMod 3) = 0 :=
     (ZMod.intCast_zmod_eq_zero_iff_dvd _ 3).2 (by exact_mod_cast Int.dvd_of_emod_eq_zero h)
@@ -313,7 +302,7 @@ theorem stab_entry {e : ℕ × List ℕ} (h : stabEntryOK (RootTables.ofCert e6C
   · right
     simp only [fixesL, Bool.and_eq_true, decide_eq_true_eq] at hs
     obtain ⟨hk, hfix⟩ := hs
-    refine ⟨e6Certificate.root e.1, isRoot_root e6Certificate_check _ hk, ?_⟩
+    refine ⟨e6Certificate.root e.1, isRoot_root CertificateChecks.Batch113.e6Certificate_check _ hk, ?_⟩
     rw [← tupleVec_eq hrep]
     exact eq_of_ofFn_beq hfix
 
@@ -394,7 +383,7 @@ theorem regPair_conj {rows : List (List ℕ)}
   rw [Nat.zero_add] at hspec
   rcases hspec with ⟨hk, k1, k2⟩ | ⟨h7, hmem⟩
   · exfalso
-    refine hreg' _ (isRoot_root e6Certificate_check _ hk) ⟨triPairing_eq_zero_of_killsL hk k1, ?_⟩
+    refine hreg' _ (isRoot_root CertificateChecks.Batch113.e6Certificate_check _ hk) ⟨triPairing_eq_zero_of_killsL hk k1, ?_⟩
     have := triPairing_eq_zero_of_killsL hk k2
     rwa [vec3_digits3] at this
   · have hρ7 : ρ = 7 := by simpa using h7

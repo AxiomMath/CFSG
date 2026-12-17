@@ -140,7 +140,7 @@ public theorem CFSG.section12_E2_global_hall_of_abelian_sylow_pre
   refine isHallSubgroup_of (G := G) (section12Tau2Primes M) E₂ ?_ ?_
   · intro q hqcard
     have hqcard_sub : q.val ∣ Nat.card (E₂.subgroupOf E) := by
-      simpa [natCard_subgroupOf_eq _ _ hE2E] using hqcard
+      simpa [CFSG.rankThree_card_subgroupOf_eq _ _ hE2E] using hqcard
     exact hHallE2E.p_in_pi_of_p_dvd_card q hqcard_sub
   · intro q hqτ2 hqidx
     have hmul : E₂.relIndex E * E.index = E₂.index :=

@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LocalAnalysis.UniquenessCase.UC22P22qh
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -10,12 +12,6 @@ open CFSG.Open Subgroup CFSG.ABGLocalTools
 open CFSG.CGT.Timmesfeld75 (IsTI)
 
 variable {G : Type} [Group G] [Finite G]
-
-theorem uc22p22qk_mem_normalizer {W : Subgroup G} {n : G} (h : ∀ w ∈ W, n * w * n⁻¹ ∈ W) :
-    n ∈ normalizer (W : Set G) :=
-  CFSG.Goldschmidt.G310.mem_normalizer_of_map_le (by
-    rintro _ ⟨w, hw, rfl⟩
-    exact h w hw)
 
 omit [Finite G] in
 theorem uc22p22qk_mem_sup_iff {A C : Subgroup G} (hAC : A ≤ normalizer (C : Set G)) {x : G} :
@@ -64,11 +60,11 @@ theorem uc22p22qk_P1_centralizes_V0 (D : Data G) (h61 : UC6.R6_1 D) {p : ℕ} (h
       · exact h
     have hnot : ¬ InCalV1 D.M D.T V₀ := (hH.2.2 hbig).1
     have hW : P₁ ⊓ centralizer (V₀ : Set G) ≠ ⊥ := fun hbot =>
-      hnot (uc22p22nc_inCalV1_of_good D h61 hp hV₀ hP₁M (uc22p22e_isPGroup_of_elem hel) hnc hbot)
+      hnot (uc22p22nc_inCalV1_of_good D h61 hp hV₀ hP₁M (RankThreeTheoremC.isPGroup_of_openIsElemAbelian hel) hnc hbot)
     have hnorm : D.M ⊓ normalizer (P₁ : Set G) ≤ normalizer ((P₁ ⊓ centralizer (V₀ : Set G) : Subgroup G) : Set G) := by
       rintro n ⟨hnM, hnP⟩
       have h1 := mem_normalizer_iff.1 hnP
-      have h2 := mem_normalizer_iff.1 (uc22p22q_mem_normalizer_centralizer (hMV₀ hnM))
+      have h2 := mem_normalizer_iff.1 (mem_normalizer_centralizer_of_mem_normalizer (hMV₀ hnM))
       refine mem_normalizer_iff.2 fun x => ?_
       rw [Subgroup.mem_inf, Subgroup.mem_inf, h1 x, h2 x]
     rcases hirr _ inf_le_left hnorm with h | h
@@ -79,7 +75,7 @@ theorem uc22p22qk_P1_centralizes_V0 (D : Data G) (h61 : UC6.R6_1 D) {p : ℕ} (h
       · subst h0
         simp
       · have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-        obtain ⟨k, hk⟩ := IsPGroup.iff_card.mp (uc22p22e_isPGroup_of_elem h.2.2.2)
+        obtain ⟨k, hk⟩ := IsPGroup.iff_card.mp (RankThreeTheoremC.isPGroup_of_openIsElemAbelian h.2.2.2)
         have hk3 : k ≤ 2 := by
           by_contra hk3
           have h8 : 2 ^ 3 ≤ 2 ^ k := Nat.pow_le_pow_right (by norm_num) (by omega)
@@ -108,7 +104,7 @@ theorem uc22p22qk_P1_inf_ctilde (D : Data G) (h61 : UC6.R6_1 D) {p : ℕ} (hp : 
       normalizer ((P₁ ⊓ F11.CTilde D.M V₀ V : Subgroup G) : Set G) := by
     rintro n ⟨hnM, hnP⟩
     refine inf_normalizer_le_normalizer_inf ⟨hnP, ?_⟩
-    refine uc22p22qk_mem_normalizer fun c hc => uc22p22q_ctilde_conj_mem hMV hMV₀ hnM hc
+    refine mem_normalizer_of_forall_conj_mem fun c hc => uc22p22q_ctilde_conj_mem hMV hMV₀ hnM hc
   rcases hirr _ inf_le_left hnorm with h | h
   · exact h
   · exfalso
@@ -120,9 +116,9 @@ theorem uc22p22qk_P1_inf_ctilde (D : Data G) (h61 : UC6.R6_1 D) {p : ℕ} (hp : 
       intro v hv
       have := uc22p22q_conj_eq_of_trivial_action hpP hp2 hV₀exp (hel.2 x hx)
         (fun d hd => (mul_inv_eq_iff_eq_mul.2 ((Subgroup.mem_centralizer_iff.1 (h0 hx)) d hd).symm))
-        ((uc22p22q_mem_ctilde.1 (hP₁C hx)).2.2 v hv)
+        ((PartTwo.c23ne_mem_cTilde_iff.1 (hP₁C hx)).2.2 v hv)
       exact (mul_inv_eq_iff_eq_mul.1 this).symm
-    exact hH.2.1 (uc22p22n_isTI_of_noncyclic D h61 hp hV hP₁M (uc22p22e_isPGroup_of_elem hel) hnc hcV)
+    exact hH.2.1 (uc22p22n_isTI_of_noncyclic D h61 hp hV hP₁M (RankThreeTheoremC.isPGroup_of_openIsElemAbelian hel) hnc hcV)
 
 theorem uc22p22qk_D_inf_ctilde (D : Data G) {Dd V₀ V : Subgroup G} (hH : F11.Hyp11 D V₀ V) (hDM : Dd ≤ D.M)
     (hfpf : ∀ d ∈ Dd, d ≠ 1 → ∀ r ∈ pCoreOf 2 D.M, d * r * d⁻¹ = r → r = 1) :
@@ -132,15 +128,15 @@ theorem uc22p22qk_D_inf_ctilde (D : Data G) {Dd V₀ V : Subgroup G} (hH : F11.H
   have hMV : D.M ≤ normalizer (V : Set G) := hV.2.2.1
   have hRM : pCoreOf 2 D.M ≤ D.M := Subgroup.map_subtype_le _
   have hVR : V ≤ pCoreOf 2 D.M :=
-    uc22p22qh_le_pCoreOf hV.2.1 (uc22p22e_isPGroup_of_elem hV.2.2.2)
+    uc22main1_le_pCoreOf hV.2.1 (RankThreeTheoremC.isPGroup_of_openIsElemAbelian hV.2.2.2)
       (fun k hk x hx => (mem_normalizer_iff.1 (hMV hk) x).1 hx)
-  have hV2 : IsPGroup 2 V := uc22p22e_isPGroup_of_elem hV.2.2.2
+  have hV2 : IsPGroup 2 V := RankThreeTheoremC.isPGroup_of_openIsElemAbelian hV.2.2.2
   obtain ⟨v, hvV, hvV₀⟩ := uc22p22qk_exists_not_mem D hH
   rw [eq_bot_iff]
   rintro d ⟨hdD, hdC⟩
   rw [Subgroup.mem_bot]
   by_contra hd1
-  obtain ⟨hdM, hdN, hdv⟩ := uc22p22q_mem_ctilde.1 hdC
+  obtain ⟨hdM, hdN, hdv⟩ := PartTwo.c23ne_mem_cTilde_iff.1 hdC
   have hodd : Odd (orderOf d) := by
     by_contra hev
     rw [Nat.not_odd_iff_even] at hev
@@ -173,7 +169,7 @@ theorem uc22p22qk_comm_mem_pCore (D : Data G) {V₀ V P₁ : Subgroup G} (hH : F
   obtain ⟨hV, hV₀V, hMV₀, -⟩ := uc22p22q_hyp11_unpack D hH
   have hMV : D.M ≤ normalizer (V : Set G) := hV.2.2.1
   have hRC : pCoreOf 2 D.M ≤ F11.CTilde D.M V₀ V := uc22p22qh_pCore_le_ctilde D hH
-  have hcM : c ∈ D.M := (uc22p22q_mem_ctilde.1 hc).1
+  have hcM : c ∈ D.M := (PartTwo.c23ne_mem_cTilde_iff.1 hc).1
   have hxM : x ∈ D.M := hP₁M hx
   have hz1 : c * x * c⁻¹ * x⁻¹ ∈ F11.CTilde D.M V₀ V := by
     have h := uc22p22q_ctilde_conj_mem hMV hMV₀ hxM ((F11.CTilde D.M V₀ V).inv_mem hc)

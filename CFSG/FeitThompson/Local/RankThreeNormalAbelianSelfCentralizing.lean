@@ -6,6 +6,7 @@ import CFSG.FeitThompson.Local.OddNoncyclicNormalPlane
 import CFSG.FeitThompson.Local.ElementaryAbelianCubeInvariantPlane
 import CFSG.FeitThompson.Local.MaximalNormalElementaryAbelianCentralizer
 import CFSG.FeitThompson.Definitions.AlphaPrimesOfAFiniteGroup
+import CFSG.Shared.Mathlib.SetTheory.Cardinal.Finite
 
 namespace CFSG.FeitThompson
 
@@ -31,7 +32,7 @@ theorem isElementaryAbelian_of_nonempty_mulEquiv_pi
 theorem natCard_eq_pow_of_nonempty_mulEquiv_pi
     (h : Nonempty (↥A ≃* (Fin d → Multiplicative (ZMod p)))) : Nat.card A = p ^ d := by
   obtain ⟨f⟩ := h
-  rw [Nat.card_congr f.toEquiv, card_pi_multiplicative_zmod]
+  rw [Nat.card_congr f.toEquiv, StandardType.FrameBs.card_zmodFrame]
 
 theorem nonempty_mulEquiv_pi_of_isElementaryAbelian (hp : p.Prime)
     (hA : IsElementaryAbelian p A) (hd : Nat.card A = p ^ d) :

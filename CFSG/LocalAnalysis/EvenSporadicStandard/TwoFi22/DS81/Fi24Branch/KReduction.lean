@@ -4,6 +4,8 @@ public import CFSG.LocalAnalysis.EvenSporadicStandard.TwoFi22.DS81.Fi24Branch.KC
 public import CFSG.LocalAnalysis.EvenSporadicStandard.TwoFi22.DS81.Fi24Branch.ChoiceZ
 public import CFSG.LocalAnalysis.EvenSporadicStandard.TwoFi22.DS81.Fi24Branch.Fi22TwoBData
 public import CFSG.LocalAnalysis.EvenSporadicStandard.TwoFi22.DS81.Fi24Branch.KPullback
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -18,19 +20,6 @@ theorem t_mem_Kg_of_comm {G : Type} [Group G] {t z : G} (htz : t * z = z * t) : 
 
 theorem z_mem_Kg_of_comm {G : Type} [Group G] {t z : G} (htz : t * z = z * t) : z ∈ Kg t z :=
   mem_Kg.mpr ⟨htz.symm, rfl⟩
-
-private theorem eq_one_or_eq_of_mem_zpowers {G : Type*} [Group G] {t c : G} (ht : orderOf t = 2)
-    (hc : c ∈ zpowers t) : c = 1 ∨ c = t := by
-  obtain ⟨k, rfl⟩ := mem_zpowers_iff.mp hc
-  have h := zpow_mod_orderOf t k
-  rw [ht] at h
-  rcases Int.emod_two_eq_zero_or_one k with h0 | h1
-  · left
-    rw [← h]
-    simp only [Nat.cast_ofNat, h0, zpow_zero]
-  · right
-    rw [← h]
-    simp only [Nat.cast_ofNat, h1, zpow_one]
 
 section Reduction
 
@@ -240,7 +229,7 @@ theorem Std.mem_Kg_iff
     have hmem : x * zH * x⁻¹ * zH⁻¹ ∈ π.ker := hc
     rw [hπk, mem_subgroupOf] at hmem
     have hmem' : (x : G) * z * (x : G)⁻¹ * z⁻¹ ∈ zpowers t := hmem
-    rcases eq_one_or_eq_of_mem_zpowers h.orderOf_t hmem' with h1 | h1
+    rcases ProperTwoGeneratedCore.involution_zpowers_elements h.orderOf_t hmem' with h1 | h1
     · refine mem_Kg.mpr ⟨mem_centralizer_singleton_iff.mp x.2, ?_⟩
       calc (x : G) * z = ((x : G) * z * (x : G)⁻¹ * z⁻¹) * z * (x : G) := by group
         _ = z * (x : G) := by rw [h1, one_mul]

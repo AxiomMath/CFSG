@@ -7,6 +7,9 @@ public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Section2.Theorem26Rel
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Section2.Theorem26ComponentTransport
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Section2.DihedralCentralizerInvolutionConjugator
 import Mathlib.Tactic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Shared.Mathlib.SetTheory.Cardinal.Finite_2
 
 namespace CFSG
 end CFSG
@@ -19,30 +22,6 @@ open scoped IsMulCommutative
 namespace CFSG.GorensteinWalter
 
 universe u
-
-private theorem card_sup_eq_mul_of_disjoint_of_le_normalizer_t26
-    {G : Type u} [Group G]
-    (A B : Subgroup G)
-    (hnormal : B ≤ Subgroup.normalizer (A : Set G))
-    (hdisjoint : Disjoint A B) :
-    Nat.card (A ⊔ B : Subgroup G) = Nat.card A * Nat.card B := by
-  let toSup : A × B → ↥(A ⊔ B) := fun z =>
-    ⟨(z.1 : G) * (z.2 : G), Subgroup.mul_mem_sup z.1.2 z.2.2⟩
-  have hinjective : Function.Injective toSup := by
-    intro x y hxy
-    apply Subgroup.mul_injective_of_disjoint hdisjoint
-    exact congrArg Subtype.val hxy
-  have hsurjective : Function.Surjective toSup := by
-    intro z
-    have hz : (z : G) ∈ (A : Set G) * (B : Set G) := by
-      rw [← Subgroup.coe_mul_of_right_le_normalizer_left A B hnormal]
-      exact z.2
-    rcases hz with ⟨a, ha, b, hb, hab⟩
-    exact ⟨(⟨a, ha⟩, ⟨b, hb⟩), Subtype.ext hab⟩
-  calc
-    Nat.card (A ⊔ B : Subgroup G) = Nat.card (A × B) :=
-      Nat.card_congr (Equiv.ofBijective toSup ⟨hinjective, hsurjective⟩).symm
-    _ = Nat.card A * Nat.card B := Nat.card_prod A B
 
 private theorem S_le_normalizer_of_odd_centralized_inverted_t26
     {G : Type u} [Group G] [Finite G]
@@ -241,21 +220,6 @@ private lemma sylow_card_factorization_eq_of_le_t26
     exact (Nat.factorization_le_iff_dvd (Nat.card_pos (α := P)).ne'
       (Nat.card_pos (α := C)).ne').2 hP_C p
 
-private lemma mem_conjugateSubgroup_iff_t26 {G : Type u} [Group G]
-    (H : Subgroup G) (g x : G) :
-    x ∈ conjugateSubgroup H g ↔ ∃ h ∈ H, x = g * h * g⁻¹ := by
-  rw [conjugateSubgroup, Subgroup.mem_map]
-  constructor
-  · rintro ⟨h, hh, rfl⟩
-    exact ⟨h, hh, rfl⟩
-  · rintro ⟨h, hh, rfl⟩
-    exact ⟨h, hh, rfl⟩
-
-private lemma natCard_conjugateSubgroup_t26 {G : Type u} [Group G] [Finite G]
-    (H : Subgroup G) (g : G) :
-    Nat.card (conjugateSubgroup H g) = Nat.card H := by
-  rw [conjugateSubgroup, Subgroup.card_map_of_injective (MulAut.conj g).injective]
-
 /-- An element of `H` which centralizes `z` and normalizes `E` also
 normalizes `C_E(z)`. -/
 private lemma mem_normalizer_inf_centralizer_E_of_mem_Hhat_commute_t26
@@ -391,7 +355,7 @@ private theorem exists_theorem26_product_centralizer_conjugator_in_sylow_t26
   let Sa : Subgroup G := conjugateSubgroup (c.S : Subgroup G) a⁻¹
   have hSaC : Sa ≤ Subgroup.centralizer ({c.t * s} : Set G) := by
     intro x hx
-    rcases (mem_conjugateSubgroup_iff_t26 (c.S : Subgroup G) a⁻¹ x).mp hx with
+    rcases (mem_conjugateSubgroup_iff (c.S : Subgroup G) a⁻¹ x).mp hx with
       ⟨q, hqS, rfl⟩
     have hqC : q ∈ Subgroup.centralizer ({c.t} : Set G) := by
       rw [← c.H_eq_centralizer]
@@ -421,10 +385,10 @@ private theorem exists_theorem26_product_centralizer_conjugator_in_sylow_t26
   have h8C : 8 ∣ Nat.card
       (Subgroup.centralizer ({c.t * s} : Set G)) := by
     have hdvd := Subgroup.card_dvd_of_le hSaC
-    rw [natCard_conjugateSubgroup_t26] at hdvd
+    rw [natCard_conjugateSubgroup] at hdvd
     exact h8S.trans hdvd
   exact
-    exists_involution_conjugator_in_product_centralizer_of_dihedral_sylow_in_sylow
+    exists_involution_conjugator_in_product_centralizer_of_dihedral_sylow_core
       c.S eS c.t s c.t_involution hsI hts htsne h8C Q hV
 
 /-- Conjugating the fixed Sylow back from `C_G(t)` gives a Sylow subgroup
@@ -445,7 +409,7 @@ private lemma conjugate_sylow_le_centralizer_of_conj_ts_t26
       s = g * c.t * g⁻¹ := hgt.symm
       _ = g * c.t * g := by rw [hginv]
   intro u hu
-  rcases (mem_conjugateSubgroup_iff_t26 (c.S : Subgroup G) g⁻¹ u).mp hu with
+  rcases (mem_conjugateSubgroup_iff (c.S : Subgroup G) g⁻¹ u).mp hu with
     ⟨x, hxS, rfl⟩
   simp only [inv_inv]
   rw [Subgroup.mem_centralizer_singleton_iff]
@@ -474,7 +438,7 @@ private lemma conjugate_sylow_le_normalizer_of_normalizes_conjugate_t26
       (R.map (MulAut.conj g).toMonoidHom : Set G)) :
     conjugateSubgroup S g⁻¹ ≤ Subgroup.normalizer (R : Set G) := by
   intro u hu
-  rcases (mem_conjugateSubgroup_iff_t26 S g⁻¹ u).mp hu with
+  rcases (mem_conjugateSubgroup_iff S g⁻¹ u).mp hu with
     ⟨s, hsS, rfl⟩
   simp only [inv_inv]
   have hsN : s ∈ Subgroup.normalizer (R.map (MulAut.conj g).toMonoidHom : Set G) :=
@@ -1193,7 +1157,7 @@ public theorem pgl2_model_impossible_t26
     · exact Subgroup.zpowers_le.mpr htNCE
     · exact Subgroup.zpowers_le.mpr hsNCE
   have hVN : V ≤ N := by
-    have h := le_normalizer_commutator_of_le_normalizer V
+    have h := normalizes_commutator_pair V
       (Subgroup.zpowers c.t) CEsts hV_le_z hV_le_CEsts
     simpa [V, Rstar, CEsts, N] using h
   have hVp : IsPGroup 2 V := by
@@ -1290,10 +1254,10 @@ public theorem pgl2_model_impossible_t26
     have hsNCEstsZ : Zs ≤ Subgroup.normalizer (CEsts : Set G) :=
       Subgroup.zpowers_le.mpr hsNCE
     have hsNR : Zs ≤ Subgroup.normalizer (R : Set G) :=
-      le_normalizer_commutator_of_le_normalizer Zs (Subgroup.zpowers c.t) CEs
+      normalizes_commutator_pair Zs (Subgroup.zpowers c.t) CEs
         hsNZ hsNCEsZ
     have hsNRstar : Zs ≤ Subgroup.normalizer (Rstar : Set G) :=
-      le_normalizer_commutator_of_le_normalizer Zs (Subgroup.zpowers c.t) CEsts
+      normalizes_commutator_pair Zs (Subgroup.zpowers c.t) CEsts
         hsNZ hsNCEstsZ
     have hRmap_s : R.map (MulAut.conj ld.s).toMonoidHom = R :=
       (Subgroup.mem_normalizer_iff_map_conj_eq.mp
@@ -1347,7 +1311,7 @@ public theorem pgl2_model_impossible_t26
       exact sup_le hMamb_le_B (Subgroup.zpowers_le.mpr hsB)
     have hcardMs : Nat.card (Mamb ⊔ Zs : Subgroup G) =
         Nat.card Mamb * Nat.card Zs :=
-      card_sup_eq_mul_of_disjoint_of_le_normalizer_t26 Mamb Zs hsNMamb hdisjoint
+      lemma101_natCard_sup_eq_mul Mamb Zs hsNMamb hdisjoint
     have hcardMs' : Nat.card (Mamb ⊔ Zs : Subgroup G) =
         2 * Nat.card Mamb := by
       rw [hcardMs, hZscard]
@@ -1374,3 +1338,37 @@ public theorem theorem_2_6_component_trivial
     (pgl2_model_impossible_t26 hmin c))
 
 end CFSG.GorensteinWalter
+
+namespace CFSG.LocalAnalysis.GLTheoremB.MovingAround.Inputs245
+variable {X : Type} [Group X] [Finite X]
+
+public theorem card_sup_zpowers {p : ℕ} (hp : p.Prime) {A : Subgroup X} {x : X} (hx : x ^ p = 1)
+    (hxA : x ∉ A) (hc : ∀ a ∈ A, a * x = x * a) :
+    Nat.card ↥(A ⊔ Subgroup.zpowers x) = Nat.card A * p := by
+  have : Fact p.Prime := ⟨hp⟩
+  have hx1 : x ≠ 1 := fun h => hxA (h ▸ A.one_mem)
+  have hcz : Nat.card (Subgroup.zpowers x) = p := by
+    rw [Nat.card_zpowers]
+    exact orderOf_eq_prime hx hx1
+  have hcomm : ∀ a ∈ A, ∀ k ∈ Subgroup.zpowers x, a * k = k * a := by
+    intro a ha k hk
+    obtain ⟨i, rfl⟩ := Subgroup.mem_zpowers_iff.1 hk
+    exact ((Commute.zpow_right (hc a ha) i)).eq
+  have h := ComponentClassification.Sol76.Sig.GSYard02.L4U4.card_sup_mul_card_inf_of_comm A (Subgroup.zpowers x) hcomm
+  have hinf : A ⊓ Subgroup.zpowers x = ⊥ := by
+    have hdvd : Nat.card ↥(A ⊓ Subgroup.zpowers x) ∣ p := by
+      rw [← hcz]
+      exact Subgroup.card_dvd_of_le inf_le_right
+    rcases (Nat.dvd_prime hp).1 hdvd with h1 | h1
+    · exact Subgroup.eq_bot_of_card_eq _ h1
+    · exfalso
+      have heq : A ⊓ Subgroup.zpowers x = Subgroup.zpowers x :=
+        Subgroup.eq_of_le_of_card_ge inf_le_right (by rw [h1, hcz])
+      apply hxA
+      have hmem : x ∈ Subgroup.zpowers x := Subgroup.mem_zpowers x
+      rw [← heq] at hmem
+      exact hmem.1
+  rw [hinf, Subgroup.card_bot, mul_one, hcz] at h
+  exact h
+
+end CFSG.LocalAnalysis.GLTheoremB.MovingAround.Inputs245

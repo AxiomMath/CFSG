@@ -2,7 +2,8 @@ module
 
 public import CFSG.GH74.GLS.Stage2.Signalizer.Odd87FSpor
 public import CFSG.GH74.GLS.Stage2.Signalizer.Odd87F3Model
-public import Certificates.Certificate5166
+import Certificates.Kernel.SporSch.PairJ3.C66Facts
+public import Certificates.Data.Odd87F3J3
 
 public section
 
@@ -12,17 +13,12 @@ open Subgroup CFSG CFSG.Blueprint CFSG.ComponentClassification.OuterAutomorphism
   CFSG.Sporadic.Schreier CFSG.Certificates CFSG.Sporadic.SmallOddCore CFSG.Sporadic.SmallOddCore.Native
   CFSG.Sporadic.Th CFSG.Sporadic.Th.Native Certificates.Odd87F3 Certificates.Odd87F3.J3
 
-theorem j3_F3S :
-    (∀ p ∈ [3, 5, 17, 19], F3S j3P (tp 6156 (rowAt 0).rep) p) ∧
-    (∀ p ∈ [3, 5, 17, 19], F3S j3P (tp 6156 (rowAt 1).rep) p) :=
-  Certificates.certificate5166
-
 theorem sporKL_J3 :
     SporKL .J3 := by
   intro Y _ _ hY p α Xh h
   obtain ⟨e⟩ := hY
   have e' : Y ≃* ↥j3P := (e : Y ≃* NativeSporadic.J3).trans j3PermEquiv
-  obtain ⟨hF0, hF1⟩ := j3_F3S
+  obtain ⟨hF0, hF1⟩ := CertificateChecks.KernelSporSch.PJ3C66.facts
   obtain ⟨-, -, -, -, hcover, -⟩ := ctuc_j3_all_involution_fixed_subgroups_odd_core_trivial
   refine false_of_F3_autModel j3_autModel e'
     [tp 6156 (rowAt 0).rep, tp 6156 (rowAt 1).rep] ?_ (ps := [3, 5, 17, 19]) ?_ ?_ ?_ h

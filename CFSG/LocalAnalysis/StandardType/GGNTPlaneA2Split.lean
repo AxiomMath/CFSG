@@ -10,6 +10,7 @@ public import CFSG.LocalAnalysis.ComponentInitial.LocalComponents
 public import CFSG.LocalAnalysis.ComponentInitial.CommutingBlock
 public import CFSG.HardMathSupport.Cooperstein.Coordinator.StarAux
 public import CFSG.HardMathSupport.Solomon.Coordinator.LieSemisimple.ExcLang
+import CFSG.Mathlib.Algebra.Group.Commutator
 
 public section
 
@@ -142,7 +143,7 @@ private lemma a2s_isQuasisimple_range {K X : Type*} [Group K] [Group X] (ψ : K 
   exact (CFSG.ComponentClassification.AssemblyBPredicates.isQuasisimple_iff_native ↥(ψ.range)).mp
     ((CFSG.ComponentClassification.AssemblyBPredicates.isQuasisimple_iff_open ↥(ψ.range)).mp h)
 
-private lemma a2s_eq_of_isComponentOf_le_of_quasisimple {G : Type*} [Group G]
+public lemma a2s_eq_of_isComponentOf_le_of_quasisimple {G : Type*} [Group G]
     {K Δ C : Subgroup G} (hKC : CFSG.Assembly.IsComponentOf K C)
     (hKΔ : K ≤ Δ) (hΔC : Δ ≤ C) (hΔq : CFSG.Open.IsQuasisimple ↥Δ)
     (hKq : CFSG.IsQuasisimple ↥K) :
@@ -416,7 +417,7 @@ theorem ntpA2_split
       have h2u : Commute z₂ (δ ⟨b₁, hb₁⟩) :=
         (Subgroup.mem_centralizer_iff.mp hz₂.2 _ (hδE _)).symm
       have h12 : Commute z₁ z₂ := (Subgroup.mem_centralizer_iff.mp hz₁.2 _ hz₂.1).symm
-      rw [CFSG.LocalAnalysis.ComponentInitial.commutatorElement_mul_mul_of_commute h1v h12 h2u,
+      rw [commutatorElement_mul_mul h1v h12 h2u,
         ← map_commutatorElement]
       exact ⟨_, rfl⟩
     exact h1'.trans h2

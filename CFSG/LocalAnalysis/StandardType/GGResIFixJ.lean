@@ -117,7 +117,7 @@ theorem ggResI_fixJ_le_D {G : Type} [Group G] [Finite G] {p : ℕ} [Fact p.Prime
       rw [Set.mem_singleton_iff] at hz
       subst hz
       exact ((Subgroup.mem_centralizer_iff.mp hdC) g hg).symm
-    have hfix := ggResI_automizer_fix (hBBs (hDB d.2)) hJd
+    have hfix := ggResII_automizer_fix (hBBs (hDB d.2)) hJd
     have hk := hkill _ hfix
     rw [LinearMap.mem_ker]
     ext j
@@ -148,7 +148,7 @@ theorem ggResI_fixJ_le_D {G : Type} [Group G] [Finite G] {p : ℕ} [Fact p.Prime
   refine ⟨hmain, fun c hc => ?_⟩
   obtain ⟨hcBs, hcJ⟩ := hc
   refine hmain ⟨c, hcBs⟩ (hkill ⟨c, hcBs⟩ fun ψ hψ => ?_)
-  refine ggResI_automizer_fix hcBs (fun g hg => ?_) ψ hψ
+  refine ggResII_automizer_fix hcBs (fun g hg => ?_) ψ hψ
   rw [Subgroup.mem_centralizer_iff]
   intro z hz
   rw [Set.mem_singleton_iff] at hz

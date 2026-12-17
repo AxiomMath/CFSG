@@ -3,6 +3,7 @@ module
 public import CFSG.CGT.PushingUpLit.CGT6X.K7aLinearAll
 public import CFSG.CGT.PushingUpLit.CGT6X.K7aUnitary
 public import CFSG.LocalAnalysis.SteinbergBNUnitaryThreeOuterInvolutionRigidity
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
 
 public section
 
@@ -27,26 +28,6 @@ variable {L}
 theorem centerAutHom_mk (τ : MulAut L) (y : L) :
     centerAutHom L τ (QuotientGroup.mk y) = QuotientGroup.mk (τ y) := rfl
 
-theorem center_sl2_eq_bot' {F : Type} [Field F] [CharP F 2] :
-    Subgroup.center (Matrix.SpecialLinearGroup (Fin 2) F) = ⊥ := by
-  ext g
-  rw [Subgroup.mem_bot, Matrix.SpecialLinearGroup.mem_center_iff]
-  constructor
-  · rintro ⟨r, hr, hg⟩
-    have hr2 : r ^ 2 = 1 := by simpa using hr
-    have h : (r + 1) ^ 2 = 0 := by
-      rw [CharTwo.add_sq, hr2, one_pow, CharTwo.add_self_eq_zero]
-    have h1 : r + 1 = 0 := pow_eq_zero_iff two_ne_zero |>.mp h
-    have hr1 : r = 1 := by
-      calc r = -1 := eq_neg_of_add_eq_zero_left h1
-        _ = 1 := CharTwo.neg_eq 1
-    subst hr1
-    apply Subtype.ext
-    rw [← hg]
-    simp
-  · rintro rfl
-    exact ⟨1, by simp, by simp⟩
-
 theorem inf_center_eq_bot {F : Type} [Field F] [CharP F 2] (Y : Subgroup L)
     (φ : Y ≃* Matrix.SpecialLinearGroup (Fin 2) F) : Y ⊓ Subgroup.center L = ⊥ := by
   rw [eq_bot_iff]
@@ -59,7 +40,7 @@ theorem inf_center_eq_bot {F : Type} [Field F] [CharP F 2] (Y : Subgroup L)
     congr 1
     apply Subtype.ext
     exact Subgroup.mem_center_iff.1 hyZ z
-  rw [center_sl2_eq_bot', Subgroup.mem_bot] at hc
+  rw [center_SL2_eq_bot', Subgroup.mem_bot] at hc
   have h1 : (⟨y, hyY⟩ : Y) = 1 := φ.injective (by rw [hc, map_one])
   exact Subgroup.mem_bot.2 (congrArg Subtype.val h1)
 

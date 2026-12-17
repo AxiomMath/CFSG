@@ -4,6 +4,8 @@ public import CFSG.LocalAnalysis.ComponentClassification.BurgoyneBasic
 public import CFSG.LocalAnalysis.ComponentClassification.BurgoynePSLBlocks
 public import CFSG.LocalAnalysis.ComponentInitial.LinearHigherAutomorphismData
 public import CFSG.Monster.B.TwoA.Base.ElemAut
+import CFSG.Mathlib.Data.Finset.Insert
+import CFSG.Shared.Mathlib.Algebra.Group.End
 
 public noncomputable section
 
@@ -18,16 +20,10 @@ variable (n K) in
 abbrev conjProj : SpecialLinearGroup (Fin n) K →* MulAut (projectiveSL n K) :=
   (MulAut.conj : projectiveSL n K →* MulAut (projectiveSL n K)).comp (proj n K)
 
-theorem mul_conj_mul_inv {T : Type*} [Group T] (φ : MulAut T) (x : T) :
-    φ * MulAut.conj x * φ⁻¹ = MulAut.conj (φ x) := by
-  ext y
-  simp only [MulAut.mul_apply, MulAut.conj_apply, MulAut.inv_apply, map_mul, map_inv,
-    MulEquiv.apply_symm_apply]
-
 theorem conjAut_mul_conjProj_mul_inv (A : GL (Fin n) K) (g : SpecialLinearGroup (Fin n) K) :
     conjAut n K A * conjProj n K g * (conjAut n K A)⁻¹ =
       conjProj n K (CatalogueBHigherLinearAction.slConjugation n K A g) := by
-  rw [MonoidHom.comp_apply, mul_conj_mul_inv, conjAut_proj]
+  rw [MonoidHom.comp_apply, Fischer.mul_conj_mul_inv, conjAut_proj]
   rfl
 
 theorem eq_of_proj_eq_of_pow_char {p : ℕ} [hp : Fact p.Prime] [CharP K p]
@@ -202,16 +198,6 @@ theorem even_card_pair (hab : a ≠ b) : Even ({a, b} : Finset (Fin n)).card := 
   rw [Finset.card_pair hab]
   exact even_two
 
-theorem exists_not_mem_pair (hn : 3 ≤ n) (a b : Fin n) :
-    ∃ k, k ∉ ({a, b} : Finset (Fin n)) := by
-  by_contra h
-  push Not at h
-  have h1 := Finset.card_le_card (fun k (_ : k ∈ (Finset.univ : Finset (Fin n))) => h k)
-  rw [Finset.card_univ, Fintype.card_fin] at h1
-  have h2 := Finset.card_insert_le a ({b} : Finset (Fin n))
-  rw [Finset.card_singleton] at h2
-  omega
-
 theorem proj_injOn_coordBlock {J : Finset (Fin n)} {k : Fin n} (hk : k ∉ J)
     {g h : SpecialLinearGroup (Fin n) K} (hg : g ∈ coordBlock K J) (hh : h ∈ coordBlock K J)
     (e : proj n K g = proj n K h) : g = h := by
@@ -356,7 +342,7 @@ theorem center_coordBlock_pair (hab : a ≠ b) :
 
 theorem conj_range_normal {T : Type*} [Group T] :
     (MulAut.conj : T →* MulAut T).range.Normal :=
-  ⟨fun _ ⟨x, hx⟩ φ => ⟨φ x, by rw [← hx, mul_conj_mul_inv]⟩⟩
+  ⟨fun _ ⟨x, hx⟩ φ => ⟨φ x, by rw [← hx, Fischer.mul_conj_mul_inv]⟩⟩
 
 theorem commute_compInd_of_mem {J : Finset (Fin n)} {g : SpecialLinearGroup (Fin n) K}
     (hg : g ∈ coordBlock K J) :

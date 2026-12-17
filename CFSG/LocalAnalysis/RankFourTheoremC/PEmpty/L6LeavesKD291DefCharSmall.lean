@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.RankFourTheoremC.PEmpty.I291R3ExDef
 import CFSG.LocalAnalysis.SectionRank.Framework.SylowRank
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -30,7 +31,7 @@ theorem pRank_top_le_of_nonab {G : Type} [Group G] [Finite G] (π : G →* S)
   have hP₀coe : (P₀ : Subgroup S) = U.map π := by
     rw [hP₀, Sylow.coe_mapSurjective, IsPGroup.toSylow_coe]
   have hcP : Nat.card (P₀ : Subgroup S) = p ^ (k + 1) := by
-    rw [hP₀coe, card_map_eq_of_injOn_subgroup π hinj, hcard]
+    rw [hP₀coe, card_map_of_ker π hinj, hcard]
   rw [← (CFSG.SectionRank.pRank_sylow P₀).1]
   refine CFSG.SectionRank.pRank_le hp1 fun E hE hEa => ?_
   obtain ⟨m, hm⟩ : ∃ m : ℕ, Nat.card E = p ^ m :=

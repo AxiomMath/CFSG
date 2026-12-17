@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.StandardType.GGSecFiveWeylE6QTwoCover
 public import CFSG.LocalAnalysis.StandardType.GGRemTableBLLine63Q2ProofTwo
 public import CFSG.GroupTheory.IndexThreeCosets
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -11,7 +13,7 @@ namespace CFSG.StandardType.E6QTwo
 open CFSG.Assembly
 open scoped commutatorElement
 
-private theorem eq_one_of_mem_zTwo_of_pow_three {L' : Type} [Group L'] [Finite L'] {u : L'}
+public theorem eq_one_of_mem_zTwo_of_pow_three {L' : Type} [Group L'] [Finite L'] {u : L'}
     (hu : u ∈ USixTwo.zTwo L') (h3 : u ^ 3 = 1) : u = 1 := by
   have h2 : orderOf u ∣ 2 ^ Nat.card L' := orderOf_dvd_of_pow_eq_one hu.2
   have h13 : orderOf u ∣ 3 := orderOf_dvd_of_pow_eq_one h3
@@ -80,7 +82,7 @@ theorem mem_zpowers_of_mem_center
         rw [MonoidHom.mem_ker, map_mul, map_inv, hφs'', ← hs', mul_inv_cancel]
       have hae : a = (a * (φ s)⁻¹) * φ s := by group
       have hbe : b = (b * (φ s')⁻¹) * φ s' := by group
-      rw [hae, hbe, LineU.comm_mul_central hza hzb (φ s) (φ s')]
+      rw [hae, hbe, commutator_central_mul hza hzb (φ s) (φ s')]
       exact ⟨⁅s, s'⁆, map_commutatorElement φ s s'⟩
     have htop : (⁅(⊤ : Subgroup (USixTwo.Qt ↥L)), ⊤⁆ : Subgroup (USixTwo.Qt ↥L)) = ⊤ := hψbperf
     rw [htop] at hcomm
@@ -234,7 +236,7 @@ theorem mem_zpowers_of_mem_center
       have hmem : USixTwo.qmk ↥L w ∈ Subgroup.zpowers (USixTwo.qmk ↥L ⟨z, hzL⟩) := by
         rw [← hzker]
         exact hqwmem
-      exact GroupTheory.eq_or_eq_inv_of_mem_zpowers_of_orderOf_eq_three hqzo hmem hqwne
+      exact eq_or_eq_inv_of_mem_zpowers_of_orderOf_eq_three hqzo hmem hqwne
     rcases hcases with hcase | hcase
     · have hmem : (⟨z, hzL⟩ : ↥L)⁻¹ * w ∈ USixTwo.zTwo ↥L := by
         rw [← USixTwo.qmk_eq_one_iff, map_mul, map_inv, hcase, inv_mul_cancel]

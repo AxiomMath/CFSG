@@ -7,6 +7,7 @@ import CFSG.FeitThompson.Representations.CommutingOperatorFiniteScalarField
 import CFSG.FeitThompson.OddOrder.CliffordConjugateDirectSumBasis
 import Mathlib.LinearAlgebra.Eigenspace.Triangularizable
 public import Mathlib.CategoryTheory.Category.Init
+import CFSG.Mathlib.RepresentationTheory.Irreducible
 
 public section
 
@@ -26,7 +27,7 @@ theorem Representation.isIrreducible_comp {H' : Type*} [Group H'] {ρ : Represen
     (hρ : ρ.IsIrreducible) (f : H' →* H) (hf : Function.Surjective f) :
     Representation.IsIrreducible (ρ.comp f) := by
   have := hρ
-  have : Nontrivial V := nontrivial_of_isIrreducible ρ
+  have : Nontrivial V := irreducible_module_nontrivial ρ
   refine isIrreducible_of_forall_map_le (fun U hU => ?_)
   rcases eq_or_ne U ⊥ with h | h
   · exact Or.inl h
@@ -99,17 +100,13 @@ noncomputable def conjRep (σ : Representation k N M) (x : G) : Representation k
 theorem conjRep_apply (σ : Representation k N M) (x : G) (n : N) :
     conjRep σ x n = σ (MulAut.conjNormal (H := N) x n) := (rfl)
 
-theorem coe_conjNormal (x : G) (n : N) :
-    ((MulAut.conjNormal (H := N) x n : N) : G) = x * (n : G) * x⁻¹ :=
-  MulAut.conjNormal_apply x n
-
 @[simp]
 theorem conjRep_one (σ : Representation k N M) : conjRep σ (1 : G) = σ := by
   ext n u
   rw [conjRep_apply]
   congr 2
   ext
-  rw [coe_conjNormal]
+  rw [MulAut.conjNormal_apply]
   group
 
 theorem isIrreducible_conjRep {σ : Representation k N M} (hσ : σ.IsIrreducible) (x : G) :
@@ -211,7 +208,7 @@ theorem equiv_rho_conj (e : Representation.Equiv (ρ.comp N.subtype)
     rw [e.toLinearEquiv.apply_symm_apply, he n, e.toLinearEquiv.apply_symm_apply]
   rw [hsym]
   have hx : x * (n : G) = ((MulAut.conjNormal (H := N) x n : N) : G) * x := by
-    rw [coe_conjNormal]; group
+    rw [MulAut.conjNormal_apply]; group
   rw [← mul_apply_eq_comp, ← map_mul, hx, map_mul, mul_apply_eq_comp, he]
 
 theorem exists_matrix_of_twist [IsAlgClosed k] [FiniteDimensional k M] (hσ : σ.IsIrreducible)
@@ -265,8 +262,8 @@ theorem eq_one_of_homogeneous_restriction_of_isCyclic_quotient [IsAlgClosed k]
   classical
   have := hρ
   have := hσ
-  have hVnt : Nontrivial V := nontrivial_of_isIrreducible ρ
-  have hMnt : Nontrivial M := nontrivial_of_isIrreducible σ
+  have hVnt : Nontrivial V := irreducible_module_nontrivial ρ
+  have hMnt : Nontrivial M := irreducible_module_nontrivial σ
   have hm : 0 < m := by
     rcases Nat.eq_zero_or_pos m with h | h
     · exfalso
@@ -369,8 +366,8 @@ theorem isIrreducible_comp_subtype_of_homogeneous_of_isCyclic_quotient [IsAlgClo
     Representation.IsIrreducible (ρ.comp N.subtype) := by
   have := hρ
   have := hσ
-  have hMnt : Nontrivial M := nontrivial_of_isIrreducible σ
-  have hVnt : Nontrivial V := nontrivial_of_isIrreducible ρ
+  have hMnt : Nontrivial M := irreducible_module_nontrivial σ
+  have hVnt : Nontrivial V := irreducible_module_nontrivial ρ
   refine isIrreducible_of_forall_map_le (fun U hU => ?_)
   have hm : m = 1 := eq_one_of_homogeneous_restriction_of_isCyclic_quotient hρ hσ e
   subst hm

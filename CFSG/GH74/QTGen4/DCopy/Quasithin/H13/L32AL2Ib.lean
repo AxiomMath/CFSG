@@ -2,6 +2,10 @@ module
 
 public import CFSG.Quasithin.H13.L32AL2Ib
 public import CFSG.GH74.QTGen4.DCopy.Quasithin.H13.L32A705a
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Cyclic.Subgroup
 
 public section
 
@@ -18,8 +22,8 @@ include D
 
 theorem TY_le_normalizer_l0_F4 (h1332 : Stmt13_3_2_F4) :
     TY ≤ Subgroup.normalizer (l0 T L V z' : Set G) := fun _ ht =>
-  mem_normalizer_inf (Setting147.T_le_N_l1_F4 D.S h1332 (D.hTY ht))
-    (mem_normalizer_centralizer (D.hTYV ht))
+  LocalAnalysis.WeakClosure81.seven_twelve_root_mem_normalizer_inf (Setting147.T_le_N_l1_F4 D.S h1332 (D.hTY ht))
+    (mem_normalizer_centralizer_of_mem_normalizer (D.hTYV ht))
 
 theorem pCoreOf_a114Y_le_normalizer_l0_F4 (h1332 : Stmt13_3_2_F4) :
     pCoreOf 2 (a114Y z z') ≤ Subgroup.normalizer (l0 T L V z' : Set G) :=
@@ -30,7 +34,7 @@ theorem a114Y_le_normalizer_l0_sup_F4 (h1332 : Stmt13_3_2_F4) :
       Set G) := by
   obtain ⟨-, -, hcomm, -⟩ := a114_three D.hA
   have hQN := D.pCoreOf_a114Y_le_normalizer_l0_F4 h1332
-  refine le_normalizer_of_conj fun y hy k hk => ?_
+  refine CFSG.le_normalizer_of_conj fun y hy k hk => ?_
   obtain ⟨a, ha, b, hb, rfl⟩ := (F1.mem_sup_iff_exists_mul_of_normalizes hQN).1 hk
   have hya : y * a * y⁻¹ * a⁻¹ ∈ pCoreOf 2 (a114Y z z') :=
     hcomm (Subgroup.commutator_mem_commutator hy (Subgroup.mem_inf.mp ha).2)

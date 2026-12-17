@@ -3,6 +3,7 @@ module
 public import CFSG.ClassicalInvolution.AschTight.Hall196Wr2
 public import CFSG.ClassicalInvolution.Asc77.AscL62Main
 public import CFSG.ClassicalInvolution.AschTight.Hall196Wr
+import CFSG.Shared.Mathlib.GroupTheory.Index_3
 
 public section
 
@@ -20,7 +21,7 @@ theorem ne_of_sec19DataT (hDT : Sec19DataT p f K z S W L t V) : L ≠ K := by
 
 theorem le_normalizer_of_sec19DataT (hDT : Sec19DataT p f K z S W L t V) :
     V ≤ Subgroup.normalizer (K : Set G) := by
-  rw [normalizer_eq_centralizer_of_tight hDT.tight.toTightBranch]
+  rw [S19R.TightStdDelta.normEq hDT.tight.toTightBranch]
   exact hDT.leW.trans (hDT.hWS.trans hDT.hSz)
 
 theorem inf_eq_bot_of_sec19DataT (hDT : Sec19DataT p f K z S W L t V) : K ⊓ V = ⊥ := by
@@ -42,7 +43,7 @@ theorem inf_eq_bot_of_sec19DataT (hDT : Sec19DataT p f K z S W L t V) : K ⊓ V 
 
 theorem card_sup_of_sec19DataT (hDT : Sec19DataT p f K z S W L t V) :
     Nat.card ↥(K ⊔ V) = Nat.card K * Nat.card V := by
-  have h := card_sup_mul_card_inf' (le_normalizer_of_sec19DataT hDT)
+  have h := GroupTheory.card_sup_mul_card_inf_of_normalizes (le_normalizer_of_sec19DataT hDT)
   rw [inf_eq_bot_of_sec19DataT hDT, Subgroup.card_bot, mul_one] at h
   exact h
 
@@ -87,7 +88,7 @@ theorem isSylow2In_sup_of_sec19DataT (hDT : Sec19DataT p f K z S W L t V) {R₀ 
     rw [← Subgroup.map_subgroupOf_eq_of_le hR'K]
     exact congrArg (Subgroup.map K.subtype) this
   have hcard : Nat.card ↥(R₀ ⊔ V) = Nat.card ↥((S : Subgroup G) ⊓ K) * Nat.card V := by
-    have h := card_sup_mul_card_inf' hVR₀
+    have h := GroupTheory.card_sup_mul_card_inf_of_normalizes hVR₀
     have hbot : R₀ ⊓ V = ⊥ := by
       have := inf_eq_bot_of_sec19DataT hDT
       exact eq_bot_iff.mpr ((inf_le_inf_right V hR₀.1).trans this.le)

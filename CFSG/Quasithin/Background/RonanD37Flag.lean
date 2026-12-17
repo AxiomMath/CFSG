@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.Background.RonanD37Rank8
 public import CFSG.Quasithin.Background.SmithD37Flag
+import CFSG.Mathlib.Algebra.Module.Submodule.Invariant
 
 public section
 
@@ -34,13 +35,6 @@ section Flag
 
 variable {U : Type} [CommGroup U] [Finite U] {L₁ L₂ : Subgroup (MulAut U)}
   {F : Type} [Field F] [Fintype F] [CharP F 2] {d : ℕ}
-
-omit [Fintype F] [CharP F 2] in
-private theorem top_ne_bot_d (hd : 0 < d) : (⊤ : Submodule F (Fin d → F)) ≠ ⊥ := by
-  intro h
-  have h1 := congrArg (fun S : Submodule F (Fin d → F) => Module.finrank F S) h
-  simp only [finrank_top, finrank_bot, Module.finrank_fin_fun] at h1
-  omega
 
 theorem card_fixV_flag_mul (Mm : MatModel L₁ L₂ F d) {P : Subgroup (MulAut U)}
     (hP2 : IsPGroup 2 ↥P) (hPN : ∀ a ∈ P, ∀ l ∈ L₁, a * l * a⁻¹ ∈ L₁) (m M : ℕ)
@@ -142,7 +136,7 @@ theorem card_le_mul_cent_psl (Mm : MatModel L₁ L₂ F d) (hd : 0 < d) (hs : Is
     Nat.card P ≤ 2 ^ n * Nat.card ↥(P ⊓ Subgroup.centralizer (L₁ : Set (MulAut U))) := by
   obtain ⟨y, -, hy, hinv⟩ := exists_line_inv Mm hE.isPGroup hPN
     (Y := ⊤) (by rw [rowSub_top]; exact fun _ _ _ _ => Subgroup.mem_top _)
-    (top_ne_bot_d hd)
+    (top_ne_bot_of_pos hd)
   have hP := le_stabSub_of_isInvBy hinv
   have hP' := le_stabSub_rowSub_bot Mm P
   have hmul := card_range_facAct_mul Mm (facStepLine hy) hP hP' hPN hE.isPGroup
@@ -162,7 +156,7 @@ theorem card_le_mul_cent_eight (Mm : MatModel L₁ L₂ F d) (hd : 0 < d)
     Nat.card P ≤ 4 * Nat.card ↥(P ⊓ Subgroup.centralizer (L₁ : Set (MulAut U))) := by
   obtain ⟨y, -, hy, hinv⟩ := exists_line_inv Mm hE.isPGroup hPN
     (Y := ⊤) (by rw [rowSub_top]; exact fun _ _ _ _ => Subgroup.mem_top _)
-    (top_ne_bot_d hd)
+    (top_ne_bot_of_pos hd)
   have hP := le_stabSub_of_isInvBy hinv
   have hP' := le_stabSub_rowSub_bot Mm P
   have hmul := card_range_facAct_mul Mm (facStepLine hy) hP hP' hPN hE.isPGroup

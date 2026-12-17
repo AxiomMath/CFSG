@@ -2,6 +2,12 @@ module
 
 public import CFSG.LinearAlgebra.SteinbergBQKernelBlocks
 public import CFSG.LinearAlgebra.FixedPointFreeOrderThreeField
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.RingTheory.Polynomial.Dickson
+import CFSG.Mathlib.NumberTheory.NumberField.InfinitePlace.TotallyRealComplex
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Mathlib.LinearAlgebra.QuadraticForm.Basic_2
+import CFSG.Shared.Mathlib.RingTheory.RegularLocalRing.Defs_3
 
 public section
 
@@ -10,29 +16,17 @@ namespace CFSG.RankThree.Classical.SteinbergBY
 open Module QuadraticMap CFSG.LinearAlgebra CFSG.LinearAlgebra.SteinbergBQ
 open TauCeti.QuadraticMap (orthogonalGroup)
 
-theorem omega_ne_zero : omega ≠ 0 := by
-  intro h0
-  have := omega_sq
-  rw [h0] at this
-  simp at this
-
-theorem omega_ne_one : omega ≠ 1 := by
-  intro h0
-  have := omega_sq
-  rw [h0, one_pow, one_add_one_eq_two, omegaField_two_eq_zero] at this
-  exact one_ne_zero this
-
 theorem algebraMap_add_omega_mul_eq_zero {a b : ZMod 2}
     (h : algebraMap (ZMod 2) OmegaField a + omega * algebraMap (ZMod 2) OmegaField b = 0) :
     a = 0 ∧ b = 0 := by
   have h3 : (1 : OmegaField) + omega ≠ 0 := by
     intro h0
-    apply omega_ne_one
+    apply LocalAnalysis.GorensteinLyons.OrderThreeHermitian.omega_ne_one
     have h2 : (2 : OmegaField) = 0 := omegaField_two_eq_zero
     linear_combination h0 - h2
   have key : ∀ x : ZMod 2, x = 0 ∨ x = 1 := by decide
   revert h
-  rcases key a with rfl | rfl <;> rcases key b with rfl | rfl <;> simp [omega_ne_zero, h3]
+  rcases key a with rfl | rfl <;> rcases key b with rfl | rfl <;> simp [LocalAnalysis.GorensteinLyons.OrderThreeHermitian.omega_ne_zero, h3]
 
 theorem omega_mul_omega : omega * omega = omega + 1 := by
   rw [← pow_two, omega_sq]
@@ -41,18 +35,15 @@ section CharTwo
 
 variable {W : Type*} [AddCommGroup W] [Module (ZMod 2) W]
 
-theorem zmod2_vec_eq_of_add_eq_zero {x y : W} (h : x + y = 0) : x = y := by
-  rw [eq_neg_of_add_eq_zero_left h, neg_eq_of_add_eq_zero_right (zmod2_vec_add_self y)]
-
 theorem sq_apply_of_add_add {z : W →ₗ[ZMod 2] W} (hz2 : ∀ v, v + z v + z (z v) = 0) (v : W) :
     z (z v) = v + z v :=
-  (zmod2_vec_eq_of_add_eq_zero (hz2 v)).symm
+  (eq_of_add_eq_zero_V (hz2 v)).symm
 
 theorem cube_apply_of_add_add {z : W →ₗ[ZMod 2] W} (hz2 : ∀ v, v + z v + z (z v) = 0) (v : W) :
     z (z (z v)) = v := by
   rw [sq_apply_of_add_add hz2 (z v), sq_apply_of_add_add hz2 v]
   calc z v + (v + z v) = v + (z v + z v) := by abel
-    _ = v := by rw [zmod2_vec_add_self, add_zero]
+    _ = v := by rw [f2_add_self, add_zero]
 
 end CharTwo
 
@@ -85,7 +76,7 @@ theorem eq_polar_apply (hzQ : ∀ v, Q (z v) = Q v) (hz2 : ∀ v, v + z v + z (z
   rw [hzQ] at h2
   calc Q v = Q (v + z v) := h1.symm
     _ = Q v + Q v + polar Q v (z v) := h2
-    _ = polar Q v (z v) := by rw [zmod2_add_self, zero_add]
+    _ = polar Q v (z v) := by rw [two_add_self, zero_add]
 
 theorem omegaHerm_apply_left (hzQ : ∀ v, Q (z v) = Q v) (hz2 : ∀ v, v + z v + z (z v) = 0)
     (v w : W) : omegaHerm Q z (z v) w = omega * omegaHerm Q z v w := by
@@ -140,7 +131,7 @@ theorem omegaHerm_swap (hzQ : ∀ v, Q (z v) = Q v) (hz2 : ∀ v, v + z v + z (z
 theorem omegaHerm_self (hzQ : ∀ v, Q (z v) = Q v) (hz2 : ∀ v, v + z v + z (z v) = 0) (v : W) :
     omegaHerm Q z v v = algebraMap (ZMod 2) OmegaField (Q v) := by
   unfold omegaHerm
-  rw [← eq_polar_apply hzQ hz2, zmod2_polar_self, map_zero, mul_zero, add_zero]
+  rw [← eq_polar_apply hzQ hz2, polar_self_zmod, map_zero, mul_zero, add_zero]
 
 theorem polar_eq_zero_of_omegaHerm_eq_zero {v w : W} (h : omegaHerm Q z v w = 0) :
     polar Q v w = 0 :=
@@ -248,14 +239,6 @@ theorem mem_polarIsometryGroup {q : QuadraticForm (ZMod 2) V} {g : V ≃ₗ[ZMod
     g ∈ polarIsometryGroup q ↔ ∀ x y, polar q (g x) (g y) = polar q x y :=
   Iff.rfl
 
-theorem apply_inv_apply (g : V ≃ₗ[ZMod 2] V) (u : V) : g (g⁻¹ u) = u := by
-  rw [← mul_apply_eq_comp, mul_inv_cancel]
-  rfl
-
-theorem inv_apply_apply (g : V ≃ₗ[ZMod 2] V) (u : V) : g⁻¹ (g u) = u := by
-  rw [← mul_apply_eq_comp, inv_mul_cancel]
-  rfl
-
 open _root_.Classical in
 @[expose] noncomputable def restrictEquiv (g : V ≃ₗ[ZMod 2] V) (P : Submodule (ZMod 2) V) :
     P ≃ₗ[ZMod 2] P :=
@@ -286,7 +269,7 @@ theorem map_fixedSub_eq {g : V ≃ₗ[ZMod 2] V} {N : Subgroup (V ≃ₗ[ZMod 2]
   · rintro _ ⟨v, hv, rfl⟩
     exact hmem hg v hv
   · intro v hv
-    exact ⟨g⁻¹ v, hmem hg' v hv, apply_inv_apply g v⟩
+    exact ⟨g⁻¹ v, hmem hg' v hv, mul_inv_apply g v⟩
 
 end Global
 
@@ -363,10 +346,6 @@ section OrthSum
 
 variable {V : Type*} [AddCommGroup V] [Module (ZMod 2) V] {q : QuadraticForm (ZMod 2) V}
 
-theorem map_add_eq (x y : V) : q (x + y) = q x + q y + polar q x y := by
-  rw [polar]
-  ring
-
 theorem polar_sum_right {ι : Type*} (s : Finset ι) (x : V) (f : ι → V) :
     polar q x (∑ i ∈ s, f i) = ∑ i ∈ s, polar q x (f i) := by
   simp only [← polarBilin_apply_apply, map_sum]
@@ -377,7 +356,7 @@ theorem map_sum_of_polar_eq_zero {ι : Type*} [DecidableEq ι] (s : Finset ι) (
   induction s using Finset.induction_on with
   | empty => simp
   | insert a s ha ih =>
-    rw [Finset.sum_insert ha, Finset.sum_insert ha, map_add_eq, polar_sum_right,
+    rw [Finset.sum_insert ha, Finset.sum_insert ha, HardMathSupport.Timmesfeld.OrthogonalGeneration.map_add_eq, polar_sum_right,
       Finset.sum_eq_zero fun i hi => h a (Finset.mem_insert_self a s) i
         (Finset.mem_insert_of_mem hi) (fun hai => ha (hai ▸ hi)),
       ih fun i hi j hj hij => h i (Finset.mem_insert_of_mem hi) j (Finset.mem_insert_of_mem hj) hij,
@@ -841,7 +820,7 @@ theorem pair_basis {x : fixedSub N} (hx : x ≠ 0) :
     · rw [zero_smul, add_zero, one_smul] at hst
       exact absurd hst hx
     · rw [one_smul, one_smul] at hst
-      exact absurd (blockGen_fix hB hNB hidx hcB hcN x (zmod2_vec_eq_of_add_eq_zero hst).symm) hx
+      exact absurd (blockGen_fix hB hNB hidx hcB hcN x (eq_of_add_eq_zero_V hst).symm) hx
   refine ⟨hli, hli.span_eq_top_of_card_eq_finrank' ?_⟩
   rw [Fintype.card_fin, h2]
 
@@ -866,7 +845,7 @@ theorem q_eq_one_of_ne_zero (hnd : ∀ x ∈ fixedSub N, (∀ y ∈ fixedSub N, 
     rw [Submodule.coe_add, Submodule.coe_smul, Submodule.coe_smul,
       blockGen_apply_of_mem hB hNB hcB] at hy2
     change a • x + b • c₀ x = y at hy2
-    rw [← hy2, polar_add_right, polar_smul_right, polar_smul_right, zmod2_polar_self, h,
+    rw [← hy2, polar_add_right, polar_smul_right, polar_smul_right, polar_self_zmod, h,
       smul_zero, smul_zero, add_zero]
   · exact h
 
@@ -944,7 +923,7 @@ theorem eq_or_eq_sq_of_cube {τ : fixedSub N →ₗ[ZMod 2] fixedSub N}
       · exact h'
       · exact absurd (h'.trans h.symm) hττ1
     have hσxe : σ x = τ x + x := by
-      rw [h, add_comm x, add_assoc, zmod2_vec_add_self, add_zero]
+      rw [h, add_comm x, add_assoc, f2_add_self, add_zero]
     refine LinearMap.ext_on_range (pair_basis hB hNB hidx hcB hcN h2 hx).2 fun i => ?_
     fin_cases i
     · change τ x = σ (σ x)
@@ -955,7 +934,7 @@ theorem eq_or_eq_sq_of_cube {τ : fixedSub N →ₗ[ZMod 2] fixedSub N}
         _ = τ (τ x) + τ x := map_add _ _ _
         _ = σ x + τ x := by rw [hττ]
         _ = τ x + x + τ x := by rw [hσxe]
-        _ = x := by rw [add_comm (τ x) x, add_assoc, zmod2_vec_add_self, add_zero]
+        _ = x := by rw [add_comm (τ x) x, add_assoc, f2_add_self, add_zero]
 
 theorem pair_basis_of_add_add {W : Type*} [AddCommGroup W] [Module (ZMod 2) W]
     [FiniteDimensional (ZMod 2) W] (hW : finrank (ZMod 2) W = 2) {τ : W →ₗ[ZMod 2] W}
@@ -979,7 +958,7 @@ theorem pair_basis_of_add_add {W : Type*} [AddCommGroup W] [Module (ZMod 2) W]
     · rw [zero_smul, add_zero, one_smul] at hst
       exact absurd hst hw
     · rw [one_smul, one_smul] at hst
-      exact absurd (hτfix w (zmod2_vec_eq_of_add_eq_zero hst).symm) hw
+      exact absurd (hτfix w (eq_of_add_eq_zero_V hst).symm) hw
   refine ⟨hli, hli.span_eq_top_of_card_eq_finrank' ?_⟩
   rw [Fintype.card_fin, hW]
 
@@ -1076,7 +1055,7 @@ theorem apply_eq_pow_coord {N : Subgroup (V ≃ₗ[ZMod 2] V)} {c : V ≃ₗ[ZMo
   rw [Subgroup.coe_mul, Subgroup.coe_inv, Subgroup.coe_pow, mul_apply_eq_comp] at h
   calc (b : V ≃ₗ[ZMod 2] V) x = (b : V ≃ₗ[ZMod 2] V) ((b : V ≃ₗ[ZMod 2] V)⁻¹ ((c ^ j) x)) := by
         rw [h]
-    _ = (c ^ j) x := apply_inv_apply _ _
+    _ = (c ^ j) x := mul_inv_apply _ _
 
 end Coord
 
@@ -1140,10 +1119,6 @@ theorem exists_coordEquiv (hcard : Nat.card B = 3 ^ I.card) (hinf : B ⊓ ⨅ N 
     rw [hκ₀]
     exact apply_eq_pow_coord (hc N).1 (hρ N) (hρc N) b hx
 
-theorem pow_mod_three {G : Type*} [Monoid G] {g : G} (hg : g ^ 3 = 1) (j : ℕ) :
-    g ^ (j % 3) = g ^ j := by
-  conv_rhs => rw [← Nat.mod_add_div j 3, pow_add, pow_mul, hg, one_pow, mul_one]
-
 include hB hI hc in
 theorem mem_of_block_pow {κ : B ≃* Multiplicative (I → ZMod 3)}
     (hκ3 : ∀ (b : B) (N : I) {x : V}, x ∈ fixedSub (N : Subgroup (V ≃ₗ[ZMod 2] V)) →
@@ -1161,7 +1136,7 @@ theorem mem_of_block_pow {κ : B ≃* Multiplicative (I → ZMod 3)}
     rw [eq_sum_avgMap_coe hB hI v, map_sum, map_sum]
     refine Finset.sum_congr rfl fun N _ => ?_
     rw [hκ3 b N (avgMap_mem_fixedSub v), hj N _ (avgMap_mem_fixedSub v), hbk,
-      pow_mod_three (hB.cube _ (hc N).1)]
+      LocalAnalysis.GLTheoremA.H1017.Fi24Side.pow_mod_three (hB.cube _ (hc N).1)]
   rw [← hb]
   exact b.2
 
@@ -1258,7 +1233,7 @@ theorem conj_block_eq {N N' : I}
       g⁻¹ y ∈ fixedSub (N : Subgroup (V ≃ₗ[ZMod 2] V)) := fun y hy => by
     rw [← hg] at hy
     obtain ⟨x, hx, rfl⟩ := hy
-    rw [LinearEquiv.coe_coe, inv_apply_apply]
+    rw [LinearEquiv.coe_toLinearMap, inv_mul_apply]
     exact hx
   have hgN : ∀ x ∈ fixedSub (N : Subgroup (V ≃ₗ[ZMod 2] V)),
       g x ∈ fixedSub (N' : Subgroup (V ≃ₗ[ZMod 2] V)) := fun x hx => by
@@ -1275,20 +1250,20 @@ theorem conj_block_eq {N N' : I}
       (τ y : V) = g (c N (g⁻¹ y)) := fun y => rfl
   have hτ3 : ∀ y, τ (τ (τ y)) = y := fun y => by
     apply Subtype.ext
-    rw [hτapp, hτapp, hτapp, inv_apply_apply, inv_apply_apply]
+    rw [hτapp, hτapp, hτapp, inv_mul_apply, inv_mul_apply]
     have h3 : c N (c N (c N (g⁻¹ y))) = g⁻¹ y := by
       rw [← mul_apply_eq_comp, ← mul_apply_eq_comp, ← pow_three', hB.cube _ (hc N).1]
       rfl
-    rw [h3, apply_inv_apply]
+    rw [h3, mul_inv_apply]
   have hτfix : ∀ y, τ y = y → y = 0 := fun y hy => by
     have h1 := congrArg Subtype.val hy
     rw [hτapp] at h1
     have h2' : c N (g⁻¹ y) = g⁻¹ y := by
-      calc c N (g⁻¹ y) = g⁻¹ (g (c N (g⁻¹ y))) := (inv_apply_apply _ _).symm
+      calc c N (g⁻¹ y) = g⁻¹ (g (c N (g⁻¹ y))) := (inv_mul_apply _ _).symm
         _ = g⁻¹ y := by rw [h1]
     have h0 := hB.eq_zero_of_fixed hidxN (hc N).1 (hc N).2 (hginv y y.2) h2'
     apply Subtype.ext
-    rw [← apply_inv_apply g (y : V), h0, map_zero]
+    rw [← mul_inv_apply g (y : V), h0, map_zero]
     rfl
   rcases eq_or_eq_sq_of_cube hB hN'B hidxN' (hc N').1 (hc N').2 h2 hτ3 hτfix with h | h
   · left
@@ -1331,7 +1306,7 @@ theorem mem_normalizer_of_perm {κ : B ≃* Multiplicative (I → ZMod 3)}
       fun y hy => by
         rw [← hNN'] at hy
         obtain ⟨x, hx, rfl⟩ := hy
-        rw [LinearEquiv.coe_coe, inv_apply_apply]
+        rw [LinearEquiv.coe_toLinearMap, inv_mul_apply]
         exact hx
     have hcases := conj_block_eq hB hI c hc (N := ⟨N, hN⟩) (N' := N') (h2 N') hNN'
     have hbN := block_action_cases hB ((hI N).1 hN).2.1 (hc ⟨N, hN⟩).1 (hc ⟨N, hN⟩).2 hb
@@ -1339,14 +1314,14 @@ theorem mem_normalizer_of_perm {κ : B ≃* Multiplicative (I → ZMod 3)}
     have hgc : ∀ y ∈ fixedSub (N' : Subgroup (V ≃ₗ[ZMod 2] V)),
         g (c ⟨N, hN⟩ (c ⟨N, hN⟩ (g⁻¹ y))) =
           g (c ⟨N, hN⟩ (g⁻¹ (g (c ⟨N, hN⟩ (g⁻¹ y))))) := fun y _ => by
-      rw [inv_apply_apply]
+      rw [inv_mul_apply]
     have hmem : ∀ y ∈ fixedSub (N' : Subgroup (V ≃ₗ[ZMod 2] V)),
         g (c ⟨N, hN⟩ (g⁻¹ y)) ∈ fixedSub (N' : Subgroup (V ≃ₗ[ZMod 2] V)) := fun y hy => by
       rw [← hNN']
       exact ⟨_, hB.apply_mem_fixedSub ((hI N).1 hN).1 (hc ⟨N, hN⟩).1 (hginv y hy), rfl⟩
     rcases hbN with hb1 | hb1 | hb1
     · refine ⟨0, fun y hy => ?_⟩
-      rw [hgy, hb1 _ (hginv y hy), apply_inv_apply, pow_zero]
+      rw [hgy, hb1 _ (hginv y hy), mul_inv_apply, pow_zero]
       rfl
     · rcases hcases with h | h
       · exact ⟨1, fun y hy => by rw [hgy, hb1 _ (hginv y hy), h y hy, pow_one]⟩
@@ -1384,7 +1359,7 @@ theorem coord_eq_of_block_action {κ : B ≃* Multiplicative (I → ZMod 3)}
   have hfix : ∀ y ∈ fixedSub (N : Subgroup (V ≃ₗ[ZMod 2] V)), (b' : V ≃ₗ[ZMod 2] V) y = y := by
     intro y hy
     rw [hb', Subgroup.coe_mul, Subgroup.coe_inv, Subgroup.coe_pow, mul_apply_eq_comp, ← hb y hy,
-      inv_apply_apply]
+      inv_mul_apply]
   have hmem := hB.mem_of_fixes_block ((hI N).1 N.2).2.1 ((hI N).1 N.2).2.2 b'.2 hfix
   rw [← hκ1, hb', map_mul, map_inv, map_pow, toAdd_mul, toAdd_inv, toAdd_pow] at hmem
   have h1 := hκ2 N
@@ -1611,7 +1586,7 @@ theorem exists_block_power (N : I) (k : ZMod 3) (hk : k ≠ 0) :
     · change y + σ (σ y) + σ (σ (σ (σ y))) = 0
       rw [hσ3, hσsq]
       calc y + (y + σ y) + σ y = (y + y) + (σ y + σ y) := by abel
-        _ = 0 := by rw [zmod2_vec_add_self, zmod2_vec_add_self, add_zero]
+        _ = 0 := by rw [f2_add_self, f2_add_self, add_zero]
     · change σ (σ y) = y at hy
       apply hσfix
       calc σ y = σ (σ (σ y)) := by rw [hy]
@@ -1668,11 +1643,11 @@ theorem exists_conjMatrix_eq {κ : B ≃* Multiplicative (I → ZMod 3)}
     intro N
     apply le_antisymm
     · rintro _ ⟨x, hx, rfl⟩
-      rw [LinearEquiv.coe_coe, hgx N ⟨x, hx⟩]
+      rw [LinearEquiv.coe_toLinearMap, hgx N ⟨x, hx⟩]
       exact (φ N _).2
     · intro y hy
       refine ⟨((φ N).symm ⟨y, hy⟩ : V), ((φ N).symm ⟨y, hy⟩).2, ?_⟩
-      rw [LinearEquiv.coe_coe, hgx N, LinearEquiv.apply_symm_apply]
+      rw [LinearEquiv.coe_toLinearMap, hgx N, LinearEquiv.apply_symm_apply]
   have hgN : g ∈ Subgroup.normalizer (B : Set (V ≃ₗ[ZMod 2] V)) :=
     mem_normalizer_of_perm hB hI c hc hκ3 h2 fun N hN => ⟨_, (π ⟨N, hN⟩).2, hgmap ⟨N, hN⟩⟩
   refine ⟨⟨g, Subgroup.mem_inf.mpr ⟨hgN, hgO⟩⟩, ?_⟩
@@ -1687,7 +1662,7 @@ theorem exists_conjMatrix_eq {κ : B ≃* Multiplicative (I → ZMod 3)}
       g⁻¹ y = ((φ N').symm y : V) := fun y => by
     have h := hgx N' ((φ N').symm y)
     rw [LinearEquiv.apply_symm_apply] at h
-    rw [← h, inv_apply_apply]
+    rw [← h, inv_mul_apply]
   by_cases hNN : N' = N
   · subst hNN
     rw [ite_eq_left_of_eq_true _ _ (eq_self _)]

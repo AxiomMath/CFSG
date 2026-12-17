@@ -1,6 +1,9 @@
 module
 
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HSStd.Zassenhaus.PartA.S3CaseAC
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating.KleinFour
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Alternating_2
 
 public section
 
@@ -9,9 +12,6 @@ set_option linter.unusedSectionVars false
 namespace CFSG.EvenSporadicStandard.HSStd.Zassenhaus.PartA
 
 open Equiv Subgroup
-
-theorem s3a_A5_simple : IsSimpleGroup ↥(alternatingGroup (Fin 5)) :=
-  alternatingGroup.isSimpleGroup (by simp)
 
 section Factors
 
@@ -89,8 +89,8 @@ theorem s3a_perm_cases (d : D) :
       ∀ b, ∃ c, d * s3a_j₂ E e b * d⁻¹ = s3a_j₂ E e c) ∨
     ((∀ a, ∃ c, d * s3a_j₁ E e a * d⁻¹ = s3a_j₂ E e c) ∧
       ∀ b, ∃ c, d * s3a_j₂ E e b * d⁻¹ = s3a_j₁ E e c) := by
-  have := s3a_A5_simple
-  rcases s3a_aut_prod s3a_A5_noncomm (s3a_tau E e d) with ⟨h1, h2⟩ | ⟨h1, h2⟩
+  have := isSimpleGroup_alt5
+  rcases s3a_aut_prod RankThree.PartTwo.Sec15.Y4Core.alternatingGroup_five_nonabelian (s3a_tau E e d) with ⟨h1, h2⟩ | ⟨h1, h2⟩
   · left
     refine ⟨fun a => ⟨(s3a_tau E e d (a, 1)).1, ?_⟩, fun b => ⟨(s3a_tau E e d (1, b)).2, ?_⟩⟩
     · rw [s3a_j₁_apply, s3a_j₁_apply, ← s3a_tau_spec]
@@ -125,7 +125,7 @@ theorem s3a_E_not_comm (h : DShape D t K) (ψ : ↥K ≃* Perm (Fin 5)) (E : Sub
     exact hE x hx
   have h1 := Subgroup.card_le_of_le hle
   have h2 : Nat.card E = 3600 := by
-    rw [Nat.card_congr e.toEquiv, Nat.card_prod, s3a_card_A5]
+    rw [Nat.card_congr e.toEquiv, Nat.card_prod, card_alternatingGroup_fin_five]
   have h3 := s3a_card_cent_le h ψ
   omega
 

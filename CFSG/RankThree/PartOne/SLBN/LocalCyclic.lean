@@ -6,6 +6,9 @@ public import CFSG.RankThree.PartOne.S9.Sylow.GlobalOddCore
 public import CFSG.RankThree.PartTwo.ExponentPrimeSmallRank
 public import CFSG.GroupTheory.FrattiniQuotient
 public import CFSG.ThirdParty.QiuzhenCFSG.FeitThompson.BGsection4.lemma_4_5_a
+import CFSG.Mathlib.FieldTheory.Finite.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -64,13 +67,13 @@ theorem isCyclic_of_local (φ : G →* S) (R : Subgroup G) [R.Normal] (hR3 : IsP
     Nat.card_congr (QuotientGroup.quotientMulEquivOfEq hfc).toEquiv
   have hcommU : ∀ a b : ↥D ⧸ frattini ↥D, a * b = b * a := by
     intro a b
-    have := CFSG.RankThree.PartTwo.isMulCommutative_quotient_commutator (P := ↥D)
+    have := instIsMulCommutativeQuotientSubgroupCommutator (G := ↥D)
     apply (QuotientGroup.quotientMulEquivOfEq hfc).injective
     rw [map_mul, map_mul]
     exact this.is_comm.comm _ _
   have hpowU : ∀ a : ↥D ⧸ frattini ↥D, a ^ 3 = 1 :=
     CFSG.RankThree.PartTwo.quotient_pow_eq_one hexpD _
-  obtain ⟨ecoord⟩ := CFSG.SectionRank.Ccomm.nonempty_mulEquiv_of_elementary (p := 3) hcommU hpowU hn
+  obtain ⟨ecoord⟩ := nonempty_mulEquiv_of_elementary (p := 3) hcommU hpowU hn
   have hcardAut : Nat.card (MulAut (↥D ⧸ frattini ↥D)) =
       Nat.card (Matrix.GeneralLinearGroup (Fin n) (ZMod 3)) :=
     CFSG.SectionRank.Ccomm.card_mulAut_eq_card_GL ecoord

@@ -42,7 +42,7 @@ theorem mem_centralizer_of_centralizes_nonnormalizing_components (hX : CFSG.pCor
   have hTL : ∀ L : Subgroup X, IsComponentOf L ⊤ → L ≤ Subgroup.normalizer (T : Set X) →
       ∀ t ∈ T, ∀ y ∈ L, t * y = y * t := by
     intro L hL hLT t ht y hy
-    have h := commutator_eq_bot_of_le_normalizer hL hT hLT
+    have h := LocalAnalysis.GLTheoremB.commutator_eq_bot_of_normalizes hL hT hLT
     have hLC : L ≤ Subgroup.centralizer (T : Set X) :=
       (Subgroup.commutator_eq_bot_iff_le_centralizer).mp h
     exact Subgroup.mem_centralizer_iff.mp (hLC hy) t ht

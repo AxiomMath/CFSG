@@ -37,12 +37,6 @@ theorem blkDim_cases : ∀ i < 12, blkDim i = 1 ∨ blkDim i = 4 ∨ blkDim i = 
 theorem blkDim_one_blkOf : ∀ i < 12, blkDim i = 1 → ∀ b, blkOf i b = [1] := by
   decide +kernel
 
-theorem lin_one_one : ∀ s : Vec 1, lin 1 [1] s = s := by decide +kernel
-
-theorem lin_one_of_dim {d : ℕ} (hd : d = 1) (s : Vec d) : lin d [1] s = s := by
-  subst hd
-  exact lin_one_one s
-
 section Dims
 
 variable {W : Type} [AddCommGroup W] [Module (ZMod 2) W]

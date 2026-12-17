@@ -13,18 +13,9 @@ open Psi
 
 variable {K : Type} [Field K]
 
-theorem Psi.diagramMap_apply_labelPerm (y : RootModule TwistTag.E6.tag K)
-    (b : Label TwistTag.E6.tag) :
-    (diagramMap TwistTag.E6 K : Module.End K (RootModule TwistTag.E6.tag K)) y
-      (labelPerm TwistTag.E6.perm TwistTag.E6.cartan_perm b) = y b := by
-  simp [diagramMap, Finsupp.domLCongr_apply, Finsupp.equivMapDomain_apply]
-
 theorem Psi.permLattice_sub_aux (v w : Fin TwistTag.E6.tag.rank → ℤ) :
     permLattice TwistTag.E6.perm (v - w) =
       permLattice TwistTag.E6.perm v - permLattice TwistTag.E6.perm w := rfl
-
-theorem Psi.permLattice_neg_aux (v : Fin TwistTag.E6.tag.rank → ℤ) :
-    permLattice TwistTag.E6.perm (-v) = -permLattice TwistTag.E6.perm v := rfl
 
 theorem Psi.labelPerm_lab (γ : Dr) :
     labelPerm TwistTag.E6.perm TwistTag.E6.cartan_perm (lab γ) = lab (rhoD γ) := by

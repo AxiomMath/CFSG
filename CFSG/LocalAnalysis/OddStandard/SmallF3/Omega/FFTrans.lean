@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.FFKindDefs
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.FFModel
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.FFSimFaith
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
 
 public section
 
@@ -53,10 +54,6 @@ theorem ff_phi_mem_fix_iff (hQ : Q.Nondegenerate) (h5 : 5 ≤ Module.finrank (ZM
       show s * (l : G) * s⁻¹ = l
       rw [h]; group)
     rw [this]
-
-theorem ff_conj_mem {s : G} (hs : s ∈ Subgroup.normalizer (L : Set G)) (l : ↥L) :
-    s * (l : G) * s⁻¹ ∈ L :=
-  (Subgroup.mem_normalizer_iff.mp hs (l : G)).mp l.2
 
 theorem ff_innerOn_decompose {s : G} (h : InnerOn L s) :
     ∃ l ∈ L, ∃ c ∈ centralizer (L : Set G), s = l * c := by
@@ -125,7 +122,7 @@ theorem ff_centralizer_iff_eq_one (hQ : Q.Nondegenerate) (h5 : 5 ≤ Module.finr
     apply MulEquiv.ext
     intro w
     obtain ⟨l, rfl⟩ := (ffPhi hz e).surjective w
-    have hl : s * (l : G) * s⁻¹ ∈ L := ff_conj_mem hs.1 l
+    have hl : s * (l : G) * s⁻¹ ∈ L := mem_normalizer_conj hs.1 l
     have hcomm : (l : G) * s = s * (l : G) := Subgroup.mem_centralizer_iff.mp hc l l.2
     have key := ff_phi_conj hQ h2 hz e hs l ⟨s * (l : G) * s⁻¹, hl⟩ rfl
     rw [key, MulAut.one_apply]
@@ -155,7 +152,7 @@ theorem ff_innerOn_iff (hQ : Q.Nondegenerate) (h5 : 5 ≤ Module.finrank (ZMod 3
     apply MulEquiv.ext
     intro w
     obtain ⟨m, rfl⟩ := (ffPhi hz e).surjective w
-    have hm : (l * c) * (m : G) * (l * c)⁻¹ ∈ L := ff_conj_mem hs.1 m
+    have hm : (l * c) * (m : G) * (l * c)⁻¹ ∈ L := mem_normalizer_conj hs.1 m
     have key := ff_phi_conj hQ h2 hz e hs m ⟨_, hm⟩ rfl
     rw [key]
     have hceq : (l * c) * (m : G) * (l * c)⁻¹ = l * (m : G) * l⁻¹ := by
@@ -174,7 +171,7 @@ theorem ff_innerOn_iff (hQ : Q.Nondegenerate) (h5 : 5 ≤ Module.finrank (ZMod 3
     have hc : (l : G)⁻¹ * s ∈ centralizer (L : Set G) := by
       rw [Subgroup.mem_centralizer_iff]
       intro m hm
-      have hm' : s * m * s⁻¹ ∈ L := ff_conj_mem hs.1 ⟨m, hm⟩
+      have hm' : s * m * s⁻¹ ∈ L := mem_normalizer_conj hs.1 ⟨m, hm⟩
       have key := ff_phi_conj hQ h2 hz e hs ⟨m, hm⟩ ⟨_, hm'⟩ rfl
       rw [← hxy, ffSimOmegaAct_projOrthToProjSim] at key
       have hk : ffPhi hz e (l * ⟨m, hm⟩ * l⁻¹) = ffPhi hz e ⟨s * m * s⁻¹, hm'⟩ := by
@@ -202,9 +199,9 @@ theorem ff_induces_sq (hQ : Q.Nondegenerate) (h5 : 5 ≤ Module.finrank (ZMod 3)
   apply MulEquiv.ext
   intro w
   obtain ⟨l, rfl⟩ := (ffPhi hz e).surjective w
-  have hl : s * (l : G) * s⁻¹ ∈ L := ff_conj_mem hs.1 l
+  have hl : s * (l : G) * s⁻¹ ∈ L := mem_normalizer_conj hs.1 l
   let l' : ↥L := ⟨_, hl⟩
-  have hl2 : s * (l' : G) * s⁻¹ ∈ L := ff_conj_mem hs.1 l'
+  have hl2 : s * (l' : G) * s⁻¹ ∈ L := mem_normalizer_conj hs.1 l'
   have k1 := ff_phi_conj hQ h2 hz e hs l l' rfl
   have k2 := ff_phi_conj hQ h2 hz e hs l' ⟨_, hl2⟩ rfl
   rw [MulAut.mul_apply, k1, k2, MulAut.one_apply]
@@ -266,7 +263,7 @@ theorem ff_cover_iff (hQ : Q.Nondegenerate) (h5 : 5 ≤ Module.finrank (ZMod 3) 
   constructor
   · rintro ⟨h, hh, hsu⟩
     refine ⟨ffPhi hz e ⟨h, hh⟩, ?_⟩
-    have hsh : s * h * s⁻¹ ∈ L := ff_conj_mem hs.1 ⟨h, hh⟩
+    have hsh : s * h * s⁻¹ ∈ L := mem_normalizer_conj hs.1 ⟨h, hh⟩
     rw [ff_phi_conj hQ h2 hz e hs ⟨h, hh⟩ ⟨_, hsh⟩ rfl, ← map_inv, ← map_mul]
     congr 1
     apply Subtype.ext
@@ -276,7 +273,7 @@ theorem ff_cover_iff (hQ : Q.Nondegenerate) (h5 : 5 ≤ Module.finrank (ZMod 3) 
       _ = u := by group
   · rintro ⟨a, ha⟩
     obtain ⟨h, rfl⟩ := (ffPhi hz e).surjective a
-    have hsh : s * (h : G) * s⁻¹ ∈ L := ff_conj_mem hs.1 h
+    have hsh : s * (h : G) * s⁻¹ ∈ L := mem_normalizer_conj hs.1 h
     rw [ff_phi_conj hQ h2 hz e hs h ⟨_, hsh⟩ rfl, ← map_inv, ← map_mul] at ha
     have h3 : s * (h : G) * s⁻¹ * (h : G)⁻¹ = u :=
       congrArg Subtype.val ((ffPhi hz e).injective ha)

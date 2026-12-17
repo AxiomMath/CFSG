@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.Recognition.Kleidman.ThreeLocalCentralizerAnalysis.DichotomyLetters
 public import Certificates.Certificate272039
+import CFSG.Mathlib.GroupTheory.FreeGroup.Basic
 
 public section
 
@@ -93,10 +94,6 @@ end Check
 section Lift
 
 variable {X : Type*} [Group X]
-
-theorem lift_mk_prod (g : Fin 7 → X) (r : List (Fin 7 × Bool)) :
-    FreeGroup.lift g (FreeGroup.mk r) = (r.map fun x => if x.2 then g x.1 else (g x.1)⁻¹).prod :=
-  CFSG.Quasithin.Kleidman.ThreeLocal.lift_mk_prod g r
 
 end Lift
 

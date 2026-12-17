@@ -6,6 +6,7 @@ public import CFSG.LieType.CurtisTits.Spin
 public import CFSG.LieType.CurtisTits.Adjoint
 public import CFSG.LieType.CurtisTits.Exceptional
 public import CFSG.Timmesfeld.RankTwo.Presentation
+import CFSG.Shared.Open.Defs
 
 public section
 
@@ -22,7 +23,7 @@ theorem modelClauseZero_of_eq {t : StatedLieTag} {n p e : ℕ} {hp : p.Prime} {U
       CFSG.Blueprint.LieModel
         ((modelUniv t n p e hp).K ⧸ Subgroup.center (modelUniv t n p e hp).K) t n p e := by
   subst h
-  exact ⟨open_isQuasisimple hU.1, hU.2⟩
+  exact ⟨LocalAnalysis.GLTheoremA.T263.DX.open_of_native hU.1, hU.2⟩
 
 theorem modelClauseZero : ModelClauseZero := by
   intro t n p e hp hFT hadm

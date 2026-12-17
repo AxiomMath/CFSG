@@ -2,6 +2,11 @@ module
 
 public import CFSG.LocalAnalysis.RankThreeTheoremC.GL83P3L28ClosedBase
 import CFSG.LocalAnalysis.RankThreeEvenClassification.InvariantConjugacy
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
 
 public section
 
@@ -26,16 +31,6 @@ theorem CompSetting.three_dvd (hs : CompSetting P) {K : Subgroup Y} (hK : IsComp
     rw [← Subgroup.orderOf_coe]
     exact hto
   exact hord ▸ _root_.orderOf_dvd_natCard _
-
-omit [Finite Y] in
-theorem mem_sup_prod {A B : Subgroup Y} (hAB : A ≤ normalizer (B : Set Y)) {w : Y}
-    (hw : w ∈ A ⊔ B) : ∃ a ∈ A, ∃ b ∈ B, a * b = w := by
-  have hset := Subgroup.coe_mul_of_left_le_normalizer_right A B hAB
-  have : w ∈ (A : Set Y) * (B : Set Y) := by
-    rw [← hset]
-    exact hw
-  obtain ⟨a, ha, b, hb, hab⟩ := this
-  exact ⟨a, ha, b, hb, hab⟩
 
 namespace TwoData
 
@@ -147,20 +142,6 @@ theorem exists_normalizer_swap {ι : Y} (hι : K₁.map (MulAut.conj ι).toMonoi
 
 end TwoData
 
-omit [Finite Y] in
-theorem zpowers_comm {a b : Y} (h : a * b = b * a) :
-    ∀ u ∈ zpowers a, ∀ v ∈ zpowers b, u * v = v * u := by
-  intro u hu v hv
-  obtain ⟨i, rfl⟩ := mem_zpowers_iff.mp hu
-  obtain ⟨j, rfl⟩ := mem_zpowers_iff.mp hv
-  exact (Commute.zpow_zpow (show Commute a b from h) i j).eq
-
-omit [Finite Y] in
-theorem mem_of_map_eq {K : Subgroup Y} {g : Y} (h : K.map (MulAut.conj g).toMonoidHom = K)
-    {y : Y} (hy : y ∈ K) : g * y * g⁻¹ ∈ K := by
-  rw [← h]
-  exact ⟨y, hy, rfl⟩
-
 namespace TwoData
 
 variable (htw : TwoData P K₁ K₂)
@@ -184,7 +165,7 @@ theorem exists_Z (hz : Nat.card (L28Z P) = 3 ^ 2) :
     (zpowers_le.mpr (GL83P3L28Aux.mem_L28Z_iff.mpr ⟨hz₂.1, hz₂c⟩))
   have hcard : Nat.card (zpowers z₁ ⊔ zpowers z₂ : Subgroup Y) = 3 ^ 2 := by
     rw [CFSG.RankThree.PartOne.Planes.card_sup_zpowers Nat.prime_three (zpowers z₁) hz₂3 hz₂n
-      (fun e he => zpowers_comm hcomm e he z₂ (mem_zpowers z₂)), Nat.card_zpowers,
+      (fun e he => zpowers_commute hcomm e he z₂ (mem_zpowers z₂)), Nat.card_zpowers,
       orderOf_eq_prime hz₁3 hz₁1]
     norm_num
   exact (Subgroup.eq_of_le_of_card_ge hle (by rw [hz, hcard])).symm
@@ -219,7 +200,7 @@ theorem iota_swaps {ι : Y} (hιx : ι * x * ι⁻¹ = x) (hικ : ι * k ^ 3 * 
     have hc := htw.le_cent hz₁.2
     exact (mem_centralizer_iff.mp hc z₂ hz₂.2).symm
   have hn : zpowers z₁ ≤ normalizer (zpowers z₂ : Set Y) :=
-    GL83P3L28Aux.le_normalizer_of_comm (zpowers_comm hcomm)
+    q_normalizes_of_comm (zpowers_commute hcomm)
   have hz1K : zpowers z₁ ≤ K₁ := zpowers_le.mpr hz₁.2
   have hz2K : zpowers z₂ ≤ K₂ := zpowers_le.mpr hz₂.2
   obtain ⟨w₁, hw₁, w₂, hw₂, hxw⟩ := mem_sup_prod hn (hV ▸ hd.x_mem)
@@ -238,7 +219,7 @@ theorem iota_swaps {ι : Y} (hιx : ι * x * ι⁻¹ = x) (hικ : ι * k ^ 3 * 
     rw [h, mul_one] at hxw
     exact hd.x_not_mem_left htw (hxw ▸ hz1K hw₁)
   have hzfix1 : ι * z₁ * ι⁻¹ = z₁ := by
-    rcases GL83P3L28Aux.zpowers_three_cases hz₁3 hz₁1 hw₁ hw₁1 with h | h
+    rcases zpowers_three_cases hz₁3 hz₁1 hw₁ hw₁1 with h | h
     · rw [← h]; exact hfix.1
     · have := hfix.1
       rw [h] at this
@@ -246,7 +227,7 @@ theorem iota_swaps {ι : Y} (hιx : ι * x * ι⁻¹ = x) (hικ : ι * k ^ 3 * 
       have e : (ι * z₁ * ι⁻¹)⁻¹ = ι * z₁⁻¹ * ι⁻¹ := by group
       exact inv_injective (e.trans h')
   have hzfix2 : ι * z₂ * ι⁻¹ = z₂ := by
-    rcases GL83P3L28Aux.zpowers_three_cases hz₂3 hz₂1 hw₂ hw₂1 with h | h
+    rcases zpowers_three_cases hz₂3 hz₂1 hw₂ hw₂1 with h | h
     · rw [← h]; exact hfix.2
     · have := hfix.2
       rw [h] at this

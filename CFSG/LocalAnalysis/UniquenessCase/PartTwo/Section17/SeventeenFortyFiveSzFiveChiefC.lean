@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Section17.SeventeenFortyFiveSzFiveChiefB
 public import CFSG.LocalAnalysis.UniquenessCase.UC6K36SporGe4
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Section17.SeventeenFortyFiveSzFiveConfig
+import CFSG.Shared.Open.Defs_8
 
 public section
 
@@ -136,7 +137,7 @@ theorem Abar'_commutator_B' (hFac : IsFactorization s.Rbar S) (i₀ : Fin r) :
     rw [s.bar_commutator]
   have hsub : (⁅s.bar s.A, s.bar s.B⁆).subgroupOf (s.NQ (S i₀)) =
       ⁅(s.bar s.A).subgroupOf (s.NQ (S i₀)), (s.bar s.B).subgroupOf (s.NQ (S i₀))⁆ :=
-    (CFSG.GroupTheory.commutator_subgroupOf_eq (s.bar_A_le_N hFac i₀)
+    (qd46_commutator_subgroupOf (s.bar_A_le_N hFac i₀)
       (s.bar_B_le_N hFac i₀)).symm
   calc ⁅s.Abar' hFac i₀, s.B' hFac i₀⁆
       = ⁅s.im (S i₀) (s.bar s.A), s.im (S i₀) (s.bar s.B)⁆ := rfl

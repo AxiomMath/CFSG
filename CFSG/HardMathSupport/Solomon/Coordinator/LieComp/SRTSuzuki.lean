@@ -11,7 +11,7 @@ namespace CFSG.HardMathSupport.Solomon.Coordinator.LieComp
 
 open CFSG.Open CFSG.Blueprint CFSG.LieType.Ree CFSG.ComponentClassification.OuterAutomorphisms
 open CFSG.SignalizerFunctorTheorem.NearModels.Suzuki (szFieldAut)
-open CFSG.HardMathSupport.Dickson.SuzukiReeB (exists_eq_conj_of_mem_range fixSubgroup_conj)
+open CFSG.HardMathSupport.Dickson.SuzukiReeB (exists_eq_conj_of_mem_range)
 
 theorem srtOut_suzukiGroup {a : ℕ} (ha : 1 ≤ a) {K : Type} [Field K]
     [Finite K] (hK : Nat.card K = 2 ^ (2 * a + 1)) {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2)
@@ -21,7 +21,7 @@ theorem srtOut_suzukiGroup {a : ℕ} (ha : 1 ≤ a) {K : Type} [Field K]
   have hord : orderOf β = p := orderOf_eq_prime hβ hβ1
   by_cases hin : β ∈ inner (suzukiGroup a K)
   · obtain ⟨x, rfl, hxp, hx1⟩ := exists_eq_conj_of_mem_range
-      (CFSG.RankThree.PartOne.KE.suzuki_center_eq_bot ha hK) hin hβ hβ1
+      (Quasithin.Vol2.Ch10.SecD.C10P06.center_suzuki_eq_bot ha hK) hin hβ hβ1
     have hodd : Odd (orderOf x) := by
       rw [orderOf_eq_prime hxp hx1]
       exact hp.odd_of_ne_two hp2
@@ -29,7 +29,7 @@ theorem srtOut_suzukiGroup {a : ℕ} (ha : 1 ≤ a) {K : Type} [Field K]
       (CFSG.RankThree.Suzuki_involution_centralizers_and_inner_odd_centralizers ha hK).2 x hx1 hodd
     have hsolv : Group.IsSolvable ↥(Subgroup.centralizer ({x} : Set (suzukiGroup a K))) :=
       CFSG.FeitThompson.isSolvable_of_odd_natCard _ hcard
-    exact srtOut_of_isSolvable 2 _ (by rw [fixSubgroup_conj]; exact hsolv)
+    exact srtOut_of_isSolvable 2 _ (by rw [b3Lie_fixSubgroup_conj]; exact hsolv)
   · obtain ⟨σ, h, b, k, _, _, -, -, hk, hconj, ⟨efix⟩⟩ :=
       CFSG.RankThree.PartOne.KE.suzukiPrimeFieldCosetDescent a ha K hK p hp hp2 β hord hin
     refine SRTOut.of_congr (MulAut.conj h : suzukiGroup a K ≃* suzukiGroup a K) ?_

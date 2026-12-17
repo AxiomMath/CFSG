@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentClassification.RankTwoClassicalAS76aProofRigidLinX
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
 
 public section
 
@@ -371,12 +372,6 @@ theorem mulVec_trSL_of_eq_zero {n : ℕ} {i j : Fin n} (hij : i ≠ j) (c : K) {
     (hf : f j = 0) : (trSL i j hij c : Matrix (Fin n) (Fin n) K) *ᵥ f = f := by
   rw [mulVec_trSL, hf, mul_zero, zero_smul, add_zero]
 
-theorem inv_mulVec_mulVec {n : ℕ} (s : SpecialLinearGroup (Fin n) K) (f : Fin n → K) :
-    ((s⁻¹ : SpecialLinearGroup (Fin n) K) : Matrix (Fin n) (Fin n) K) *ᵥ
-      ((s : Matrix (Fin n) (Fin n) K) *ᵥ f) = f := by
-  rw [mulVec_mulVec, ← Matrix.SpecialLinearGroup.coe_mul, inv_mul_cancel,
-    Matrix.SpecialLinearGroup.coe_one, one_mulVec]
-
 variable (K) in
 @[expose] noncomputable def stdNormU (hk : 2 ≤ k) (a a' c c' : K) :
     SpecialLinearGroup (Fin (2 + k)) K :=
@@ -544,7 +539,7 @@ theorem exists_conj_mem_range_blkSL₁_of_matrix (hk : 2 ≤ k)
       rcases hy with rfl | rfl
       exacts [hw, hw']
     rw [hε, mulVec_eps_of_torus hk (hWX hg) (hWs g hg) hz hm hzs (hzW g hg) hy, ← hw, ← hw',
-      ← mulVec_smul, ← mulVec_smul, ← mulVec_add, inv_mulVec_mulVec, Pi.add_apply,
+      ← mulVec_smul, ← mulVec_smul, ← mulVec_add, inv_mulVec_mulVec_sl, Pi.add_apply,
       Pi.smul_apply, Pi.smul_apply, Pi.single_eq_of_ne (fun h => hx (Or.inl h)),
       Pi.single_eq_of_ne (fun h => hx (Or.inr h)), smul_zero, smul_zero, add_zero,
       one_apply_ne (by rintro rfl; exact hx hy)]
@@ -559,7 +554,7 @@ theorem exists_conj_mem_range_blkSL₁_of_matrix (hk : 2 ≤ k)
       · rw [hyu]
         exact (hWX hg).1
       exact mulVec_single_other_eq_self hk hW hWX hWs hyu hyv hy hg
-    rw [hfix, inv_mulVec_mulVec, Pi.single_apply, Matrix.one_apply]
+    rw [hfix, inv_mulVec_mulVec_sl, Pi.single_apply, Matrix.one_apply]
 
 theorem exists_conj_mem_range_blkSL₁ (hk : 2 ≤ k)
     {W : Subgroup (SpecialLinearGroup (Fin (2 + k)) K)} (hW : ⁅W, W⁆ = W) (hWX : W ≤ stdX K hk)

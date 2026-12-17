@@ -2,6 +2,7 @@ module
 
 public import CFSG.HardMathSupport.Dickson.I271.Support.Action
 public import CFSG.GroupTheory.ElemAbelianClosure
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -13,12 +14,6 @@ open CFSG.Open CFSG.LocalAnalysis.GLTheoremB CFSG.HardMathSupport.Solomon.LocalB
 section Fixed
 
 variable {X : Type} [Group X] [Finite X]
-
-omit [Finite X] in
-theorem isPGroup_of_isElemAbelian {p : ℕ} {B : Subgroup X} (hB : IsElemAbelian p B) :
-    IsPGroup p B := fun g => ⟨1, by
-  rw [pow_one]
-  exact Subtype.ext (by simpa using hB.2 g g.2)⟩
 
 theorem exists_pElement_centralized {p : ℕ} (hp : p.Prime) {Q E : Subgroup X} (hQ : IsPGroup p Q)
     (hQE : Q ≤ Subgroup.normalizer (E : Set X)) (hpE : p ∣ Nat.card E) :
@@ -72,24 +67,12 @@ theorem exists_pElement_centralized {p : ℕ} (hp : p.Prime) {Q E : Subgroup X} 
     exact congrArg Subtype.val this
   · exact Subgroup.mem_centralizer_iff.1 c.2.2 q hq
 
-omit [Finite X] in
-theorem mem_of_comm_of_isSCp {p : ℕ} {B : Subgroup X} (hB : IsSCp p ⊤ B) {x : X} (hx : x ^ p = 1)
-    (hc : ∀ b ∈ B, b * x = x * b) : x ∈ B := by
-  have hE : IsElemAbelian p (B ⊔ Subgroup.zpowers x) :=
-    CFSG.Open.IsElemAbelian.sup_of_commute hB.2.1 (CFSG.Open.isElemAbelian_zpowers hx)
-      (fun b hb z hz => by
-        obtain ⟨n, rfl⟩ := Subgroup.mem_zpowers_iff.1 hz
-        exact (Commute.zpow_right (hc b hb) n).eq)
-  have hEB : B ⊔ Subgroup.zpowers x = B := hB.2.2 _ le_top hE le_sup_left
-  have : x ∈ B ⊔ Subgroup.zpowers x := Subgroup.mem_sup_right (Subgroup.mem_zpowers x)
-  rwa [hEB] at this
-
 theorem exists_mem_inf_of_isSCp {p : ℕ} (hp : p.Prime) {K B : Subgroup X} (hB : IsSCp p ⊤ B)
     (hBN : B ≤ Subgroup.normalizer (K : Set X)) (hpK : p ∣ Nat.card K) :
     ∃ x ∈ B, x ∈ K ∧ x ≠ 1 ∧ x ^ p = 1 := by
   obtain ⟨e, heK, he1, hep, hec⟩ :=
-    exists_pElement_centralized hp (isPGroup_of_isElemAbelian hB.2.1) hBN hpK
-  exact ⟨e, mem_of_comm_of_isSCp hB hep hec, heK, he1, hep⟩
+    exists_pElement_centralized hp (LocalAnalysis.RankThreeTheoremC.isPGroup_of_openIsElemAbelian hB.2.1) hBN hpK
+  exact ⟨e, MovingAround.AltFacts5.mem_of_isSCp hB hep hec, heK, he1, hep⟩
 
 theorem exists_comm_outside_zpowers {K : Type} [Group K] [Finite K] {p : ℕ} (hp : p.Prime)
     {E₀ : Subgroup K} (hE₀ : IsElemAbelian p E₀) (h2 : p ^ 2 ≤ Nat.card E₀) {P₀ : Sylow p K}
@@ -99,7 +82,7 @@ theorem exists_comm_outside_zpowers {K : Type} [Group K] [Finite K] {p : ℕ} (h
   classical
   have : Fact p.Prime := ⟨hp⟩
   have hxpg : IsPGroup p (Subgroup.zpowers x) :=
-    isPGroup_of_isElemAbelian (CFSG.Open.isElemAbelian_zpowers hx)
+    LocalAnalysis.RankThreeTheoremC.isPGroup_of_openIsElemAbelian (Quasithin.isElemAbelian_zpowers_of_pow_eq_one hx)
   obtain ⟨P, hxP⟩ := hxpg.exists_le_sylow
   obtain ⟨g, hg⟩ := MulAction.exists_smul_eq K P₀ P
   have hxP' : x ∈ (P : Subgroup K) := hxP (Subgroup.mem_zpowers x)
@@ -118,7 +101,7 @@ theorem exists_comm_outside_zpowers {K : Type} [Group K] [Finite K] {p : ℕ} (h
     have : x = g * x' * g⁻¹ := by rw [hx']; group
     rw [this, h]; group
   have core : ∃ y' : K, y' ^ p = 1 ∧ y' ∉ Subgroup.zpowers x' ∧ y' * x' = x' * y' := by
-    have hEpg : IsPGroup p E₀ := isPGroup_of_isElemAbelian hE₀
+    have hEpg : IsPGroup p E₀ := LocalAnalysis.RankThreeTheoremC.isPGroup_of_openIsElemAbelian hE₀
     obtain ⟨k, hk⟩ := hEpg.exists_card_eq
     have hk2 : 2 ≤ k := by
       by_contra hlt
@@ -131,7 +114,7 @@ theorem exists_comm_outside_zpowers {K : Type} [Group K] [Finite K] {p : ℕ} (h
     have hQN : Subgroup.zpowers x' ≤ Subgroup.normalizer (E₀ : Set K) := by
       rw [Subgroup.zpowers_le]; exact hPN hx'P
     obtain ⟨e, heE, he1, hep, hec⟩ := exists_pElement_centralized hp
-      (isPGroup_of_isElemAbelian (CFSG.Open.isElemAbelian_zpowers hx'p)) hQN hpE₀
+      (LocalAnalysis.RankThreeTheoremC.isPGroup_of_openIsElemAbelian (Quasithin.isElemAbelian_zpowers_of_pow_eq_one hx'p)) hQN hpE₀
     by_cases hez : e ∈ Subgroup.zpowers x'
     ·
       have hzz : Subgroup.zpowers e = Subgroup.zpowers x' := by
@@ -184,15 +167,6 @@ section Theta
 
 variable {X : Type} [Group X]
 
-theorem actHom_of_mem (K : Subgroup X) {k : X} (hk : k ∈ K) :
-    actHom K ⟨k, Subgroup.le_normalizer hk⟩ =
-      MulAut.conj (QuotientGroup.mk (⟨k, hk⟩ : ↥K) : ↥K ⧸ Subgroup.center ↥K) := by
-  ext z
-  obtain ⟨z, rfl⟩ := QuotientGroup.mk_surjective z
-  rw [actHom_mk, MulAut.conj_apply, ← QuotientGroup.mk_inv, ← QuotientGroup.mk_mul,
-    ← QuotientGroup.mk_mul]
-  congr 1
-
 theorem actHom_eq_one_iff {K : Subgroup X} (hperf : commutator ↥K = ⊤) {a : X}
     (haN : a ∈ Subgroup.normalizer (K : Set X)) :
     actHom K ⟨a, haN⟩ = 1 ↔ a ∈ Subgroup.centralizer (K : Set X) := by
@@ -200,31 +174,6 @@ theorem actHom_eq_one_iff {K : Subgroup X} (hperf : commutator ↥K = ⊤) {a : 
       (Subgroup.centralizer (K : Set X)).subgroupOf (Subgroup.normalizer (K : Set X)) :=
     ker_i271Act hperf (MulEquiv.refl _)
   rw [← MonoidHom.mem_ker, hker, Subgroup.mem_subgroupOf]
-
-theorem eq_one_of_mem_centralizer {K : Subgroup X} (hZ : Subgroup.center ↥K = ⊥) {w : X}
-    (hwK : w ∈ K) (hwC : w ∈ Subgroup.centralizer (K : Set X)) : w = 1 := by
-  have hw : (⟨w, hwK⟩ : ↥K) ∈ Subgroup.center ↥K := by
-    rw [Subgroup.mem_center_iff]
-    intro g
-    exact Subtype.ext (Subgroup.mem_centralizer_iff.1 hwC (g : X) g.2)
-  rw [hZ, Subgroup.mem_bot] at hw
-  exact congrArg Subtype.val hw
-
-theorem exists_inner_of_actHom_mem_innerAut' {K : Subgroup X} (hperf : commutator ↥K = ⊤) {a : X}
-    (haN : a ∈ Subgroup.normalizer (K : Set X))
-    (h : actHom K ⟨a, haN⟩ ∈ innerAut (↥K ⧸ Subgroup.center ↥K)) :
-    ∃ k ∈ K, k⁻¹ * a ∈ Subgroup.centralizer (K : Set X) := by
-  obtain ⟨s, hs⟩ := h
-  obtain ⟨k', rfl⟩ := QuotientGroup.mk_surjective s
-  refine ⟨k', k'.2, ?_⟩
-  have hk : actHom K ⟨k', Subgroup.le_normalizer k'.2⟩ =
-      MulAut.conj (QuotientGroup.mk k' : ↥K ⧸ Subgroup.center ↥K) := actHom_of_mem K k'.2
-  have h1 : actHom K (⟨k', Subgroup.le_normalizer k'.2⟩⁻¹ * ⟨a, haN⟩) = 1 := by
-    rw [map_mul, map_inv, hk, hs]
-    exact inv_mul_cancel _
-  have := (actHom_eq_one_iff hperf (a := (k' : X)⁻¹ * a)
-    (Subgroup.mul_mem _ (Subgroup.inv_mem _ (Subgroup.le_normalizer k'.2)) haN)).1 h1
-  exact this
 
 end Theta
 
@@ -321,10 +270,10 @@ theorem cyclic_contra {p : ℕ} (hp : p.Prime) {K B : Subgroup X} (hB : IsSCp p 
     (hyK : y ∈ K) (hyp : y ^ p = 1) (hyx : y * x = x * y) (hyn : y ∉ Subgroup.zpowers x) :
     False := by
   have hxC : x ∉ Subgroup.centralizer (K : Set X) := fun h =>
-    hx1 (eq_one_of_mem_centralizer hZ hxK h)
+    hx1 (thc_eq_one hZ hxK h)
   have hcyc := exists_zpow_mul_mem_centralizer hp hB.2.1 hBN hcard hxB hxC
   have hyB : y ∈ B := by
-    refine mem_of_comm_of_isSCp hB hyp fun b hb => ?_
+    refine MovingAround.AltFacts5.mem_of_isSCp hB hyp fun b hb => ?_
     obtain ⟨i, hi⟩ := hcyc b hb
     set c : X := (x ^ i)⁻¹ * b with hc
     have hb' : b = x ^ i * c := by rw [hc]; group
@@ -339,7 +288,7 @@ theorem cyclic_contra {p : ℕ} (hp : p.Prime) {K B : Subgroup X} (hB : IsSCp p 
   obtain ⟨j, hj⟩ := hcyc y hyB
   have hjK : (x ^ j)⁻¹ * y ∈ K :=
     Subgroup.mul_mem _ (Subgroup.inv_mem _ (Subgroup.zpow_mem _ hxK j)) hyK
-  have h1 := eq_one_of_mem_centralizer hZ hjK hj
+  have h1 := thc_eq_one hZ hjK hj
   apply hyn
   exact Subgroup.mem_zpowers_iff.2 ⟨j, by
     have := congrArg (fun w => x ^ j * w) h1
@@ -348,18 +297,6 @@ theorem cyclic_contra {p : ℕ} (hp : p.Prime) {K B : Subgroup X} (hB : IsSCp p 
 end Cyclic
 
 section CenterBot
-
-theorem conj_injective_of_center_bot {S : Type} [Group S] (hZ : Subgroup.center S = ⊥) :
-    Function.Injective (MulAut.conj : S →* MulAut S) := by
-  intro g g' h
-  have hc : g'⁻¹ * g ∈ Subgroup.center S := Subgroup.mem_center_iff.2 fun x => by
-    have hx := DFunLike.congr_fun h x
-    simp only [MulAut.conj_apply] at hx
-    calc x * (g'⁻¹ * g) = g'⁻¹ * (g' * x * g'⁻¹) * g := by group
-      _ = g'⁻¹ * (g * x * g⁻¹) * g := by rw [hx]
-      _ = g'⁻¹ * g * x := by group
-  rw [hZ, Subgroup.mem_bot] at hc
-  exact (inv_mul_eq_one.1 hc).symm
 
 @[expose] noncomputable def mulEquivOfCenterBot {K Q : Type} [Group K] [Group Q]
     (hZ : Subgroup.center K = ⊥) (e : K ⧸ Subgroup.center K ≃* Q) : K ≃* Q :=

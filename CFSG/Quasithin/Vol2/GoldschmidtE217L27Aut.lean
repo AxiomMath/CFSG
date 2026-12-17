@@ -1,6 +1,11 @@
 module
 
 public import CFSG.Quasithin.Vol2.GoldschmidtE217R3Star
+import CFSG.Mathlib.GroupTheory.Index
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.LocalAnalysis.QuasithinUnique.Defs
+import CFSG.Shared.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -18,7 +23,7 @@ theorem dihedralPair_of (h : Hyp2 H T M V) {x z : G} (hxV : x ∈ V)
   have hmin := h.hyp.minParabolic
   have hzN : z ∈ Subgroup.normalizer (pCoreOf 2 H : Set G) :=
     CFSG.LieType.BorelTits.le_normalizer_pCoreOf 2 H hzH
-  refine ⟨hmin.isSylow.2.1, hmin.isSylow.1, B6.pCoreOf_two_le_of_isSylowTwoOf hmin.isSylow,
+  refine ⟨hmin.isSylow.2.1, hmin.isSylow.1, pCoreOf_le_of_isSylowTwoOf hmin.isSylow,
     h.charTwo, h.hyp.le_T, h.hyp.normal_T, h.hyp.elem, inf_le_left, le_rfl, hxV,
     fun hx => hxQ hx.2, forall_mem_or_mul_mem_of_relIndex_eq_two h.hyp.elem h.two hxV hxQ, hzH,
     hzodd, hz1, hxz, fun u hu => ?_⟩
@@ -41,7 +46,7 @@ theorem inf_centralizer_dpP {U : Subgroup G} {x z : G} (d : DihedralPair H T V U
   · rintro p ⟨hp, hpC⟩
     obtain ⟨u, hu, a, ha, rfl⟩ := d.mem_P hp
     have huC : u ∈ Subgroup.centralizer (V : Set G) :=
-      Subgroup.mem_centralizer_iff.2 fun v hv => B2F.isElemAbelian_comm d.elem hv (d.UV hu)
+      Subgroup.mem_centralizer_iff.2 fun v hv => LocalAnalysis.RankThreeTheoremC.parity_comm d.elem hv (d.UV hu)
     have haC : a ∈ Subgroup.centralizer (U : Set G) := by
       rw [Subgroup.mem_centralizer_iff]
       intro w hw
@@ -57,28 +62,7 @@ theorem inf_centralizer_dpP {U : Subgroup G} {x z : G} (d : DihedralPair H T V U
     exact U.mul_mem hu (d.ZU haZ)
   · intro u hu
     exact ⟨Subgroup.mem_sup_left hu,
-      Subgroup.mem_centralizer_iff.2 fun v hv => B2F.isElemAbelian_comm d.elem hv (d.UV hu)⟩
-
-omit [Finite G] in
-theorem le_normalizer_centralizer {T V : Subgroup G} (hTV : T ≤ Subgroup.normalizer (V : Set G)) :
-    T ≤ Subgroup.normalizer ((T ⊓ Subgroup.centralizer (V : Set G) : Subgroup G) : Set G) := by
-  have key : ∀ t ∈ T, ∀ c ∈ T ⊓ Subgroup.centralizer (V : Set G),
-      t * c * t⁻¹ ∈ T ⊓ Subgroup.centralizer (V : Set G) := by
-    intro t ht c hc
-    refine ⟨T.mul_mem (T.mul_mem ht hc.1) (T.inv_mem ht),
-      Subgroup.mem_centralizer_iff.2 fun v hv => ?_⟩
-    have hv' : t⁻¹ * v * t ∈ V := by
-      simpa using (Subgroup.mem_normalizer_iff.mp (hTV (T.inv_mem ht)) v).mp hv
-    have h1 := Subgroup.mem_centralizer_iff.1 hc.2 _ hv'
-    calc v * (t * c * t⁻¹) = t * ((t⁻¹ * v * t) * c) * t⁻¹ := by group
-      _ = t * (c * (t⁻¹ * v * t)) * t⁻¹ := by rw [h1]
-      _ = (t * c * t⁻¹) * v := by group
-  intro t ht
-  exact B6.mem_normalizer_of_forall_mem (key t ht) (fun c hc => by
-    simpa using key t⁻¹ (T.inv_mem ht) c hc)
-
-theorem relIndex_ne_zero_of_finite (A B : Subgroup G) : A.relIndex B ≠ 0 :=
-  Subgroup.index_ne_zero_of_finite
+      Subgroup.mem_centralizer_iff.2 fun v hv => LocalAnalysis.RankThreeTheoremC.parity_comm d.elem hv (d.UV hu)⟩
 
 theorem sup_eq_of_relIndex_lt {P : Subgroup G} (hPT : P ≤ T)
     (hTV : T ≤ Subgroup.normalizer (V : Set G))
@@ -86,14 +70,14 @@ theorem sup_eq_of_relIndex_lt {P : Subgroup G} (hPT : P ≤ T)
     (hlt : (T ⊓ Subgroup.centralizer (V : Set G)).relIndex T < 8) :
     T ⊓ Subgroup.centralizer (V : Set G) ⊔ P = T := by
   set C := T ⊓ Subgroup.centralizer (V : Set G) with hC
-  have hCP : P ≤ Subgroup.normalizer (C : Set G) := hPT.trans (le_normalizer_centralizer hTV)
-  have h1 : C.relIndex (P ⊔ C) = C.relIndex P := relIndex_sup_eq_of_le_normalizer hCP
+  have hCP : P ≤ Subgroup.normalizer (C : Set G) := hPT.trans (normalizer_inf_centralizer hTV)
+  have h1 : C.relIndex (P ⊔ C) = C.relIndex P := relIndex_sup_of_le_normalizer_ctl hCP
   have hle1 : C ≤ C ⊔ P := le_sup_left
   have hle2 : C ⊔ P ≤ T := sup_le inf_le_left hPT
   have h2 := Subgroup.relIndex_mul_relIndex C (C ⊔ P) T hle1 hle2
   have h4 : C.relIndex (C ⊔ P) = 4 := by rw [sup_comm, h1, hP]
   rw [h4] at h2
-  have hne : (C ⊔ P).relIndex T ≠ 0 := relIndex_ne_zero_of_finite _ _
+  have hne : (C ⊔ P).relIndex T ≠ 0 := Stroth.s1_relIndex_ne_zero _ _
   have h3 : (C ⊔ P).relIndex T = 1 := by omega
   exact le_antisymm hle2 (Subgroup.relIndex_eq_one.1 h3)
 
@@ -132,7 +116,7 @@ theorem aut_facts (h : Hyp2 H T M V) (hTmax : IsMaxSubgroupIn H T)
     omega
   have hsup := sup_eq_of_relIndex_lt hPT h.hyp.normal_T hrel hlt
   have hCN : P ≤ Subgroup.normalizer (C : Set G) :=
-    hPT.trans (le_normalizer_centralizer h.hyp.normal_T)
+    hPT.trans (normalizer_inf_centralizer h.hyp.normal_T)
   have hdec : ∀ t ∈ T, ∃ c ∈ C, ∃ p ∈ P, t = c * p := by
     intro t ht
     have ht' : t ∈ ((C ⊔ P : Subgroup G) : Set G) := by rw [hsup]; exact ht
@@ -173,7 +157,7 @@ theorem aut_facts (h : Hyp2 H T M V) (hTmax : IsMaxSubgroupIn H T)
   have hzT : z ∉ T := by
     intro hzT
     obtain ⟨k, hk⟩ := exists_pow_two_pow_eq_one d.T2 hzT
-    exact d.z1 (eq_one_of_odd_orderOf_of_pow_two_pow d.zodd hk)
+    exact d.z1 (eq_one_of_odd_of_pow d.zodd hk)
   have hLH : L ≤ H := inf_le_right
   have hLeq : L = H := by
     refine hTmax.2 L (lt_of_le_of_ne hTL fun hLT => hzT (hLT ▸ hzL)) hLH

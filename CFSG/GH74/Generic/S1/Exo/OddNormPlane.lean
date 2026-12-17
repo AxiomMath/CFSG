@@ -69,15 +69,16 @@ section Existence
 
 variable {K : Type} [Field K] {b c : K}
 
-@[expose] def qaStar : QuadraticAlgebra K (-c) b ≃ₐ[K] QuadraticAlgebra K (-c) b where
-  toFun := star
-  invFun := star
-  left_inv := star_star
-  right_inv := star_star
-  map_mul' x y := by rw [star_mul, mul_comm]
-  map_add' := star_add
-  commutes' r := by
-    ext <;> simp [QuadraticAlgebra.re_star, QuadraticAlgebra.im_star]
+@[expose] def qaStar : QuadraticAlgebra K (-c) b ≃ₐ[K] QuadraticAlgebra K (-c) b :=
+  AlgEquiv.ofCommutes
+    ({ toFun := star
+       invFun := star
+       left_inv := star_star
+       right_inv := star_star
+       map_mul' x y := by rw [star_mul, mul_comm]
+       map_add' := star_add } : QuadraticAlgebra K (-c) b ≃+* QuadraticAlgebra K (-c) b)
+    fun r => by
+      ext <;> simp [QuadraticAlgebra.re_star, QuadraticAlgebra.im_star]
 
 theorem qaStar_apply (z : QuadraticAlgebra K (-c) b) : qaStar z = star z :=
   rfl

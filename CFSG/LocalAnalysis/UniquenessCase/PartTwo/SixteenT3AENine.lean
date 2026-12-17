@@ -16,9 +16,9 @@ theorem s16t_calABar_eq_empty_of_case168_9 (D : Data G) (h1217 : R1217 D) {V L :
     (hv1 : v1Sub D.M ⊥ V hV L = ⊥) (h9 : Case168_9 D ⊥ V hV L) :
     calABar (mBar D.M ⊥ V hV) D.M ⊥ V hV = ∅ := by
   obtain ⟨Z, hZ, hZnorm, hZL, hZJ, hZf, -⟩ := s16t_case9_frame D h1217 hV hc hv1 h9
-  have hW : ∀ w : Vtil ⊥ V hV, w ^ 2 = 1 := s15_Infra_vtil_sq_eq_one ⊥ V hV
+  have hW : ∀ w : Vtil ⊥ V hV, w ^ 2 = 1 := s15_LP_vtil_sq_eq_one ⊥ V hV
   obtain ⟨-, hL3, hs15, hsum, -⟩ := h9
-  have hL : IsPSL 3 2 1 ↥(lBar ⊥ V hV L) := s16c167_isPSL_of_isL3 hL3
+  have hL : IsPSL 3 2 1 ↥(lBar ⊥ V hV L) := s16n9b_isPSL_of_isL3 hL3
   have hcls : Set.ncard {Y : Subgroup (MulAut (Vtil (⊥ : Subgroup G) V hV)) |
       ∃ φ ∈ Mbar D.M ⊥ V hV, Y = (lBar ⊥ V hV L).map (MulAut.conj φ).toMonoidHom} = 2 := by
     unfold s15 at hs15

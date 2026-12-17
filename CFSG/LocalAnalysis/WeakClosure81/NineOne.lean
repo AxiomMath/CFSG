@@ -6,6 +6,7 @@ public import CFSG.LocalAnalysis.WeakClosure81.NineSixNine
 public import CFSG.LocalAnalysis.WeakClosure81.NineStep6K
 public import CFSG.LocalAnalysis.WeakClosure81.NineStep7
 public import CFSG.LocalAnalysis.WeakClosure81.NineStep10
+import CFSG.Shared.Open.LocalVocabulary_4
 
 public section
 
@@ -26,7 +27,7 @@ theorem nine_one (hV : Hyp7 V) (hm : 2 < rk ↥V) (h : Nine1Hyp V K S X p) :
     exists_conj_not_mem_omegaSet hV hm h.toTwoPTwoIrred hW h3
   have hAab : IsElemAbelian 2 A := by
     obtain ⟨g, rfl⟩ := hA
-    exact isElemAbelian_conjSubgroup' hV.1 g
+    exact Quasithin.conjSubgroup_isElemAbelian hV.1 g
   obtain ⟨H, hHE, hHE1, hHres⟩ :=
     exists_isE_not_le_frattiniR h.toTwoPTwoIrred hAS hAab hAR
   have hCH := commutator_cClos_ne_bot_of_isE hV.1 hm h.toTwoPTwoIrred hA hAS hHE hHres hC

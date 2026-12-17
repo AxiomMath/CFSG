@@ -3,6 +3,8 @@ module
 public import CFSG.Quasithin.H13.U3SixForm
 public import CFSG.Quasithin.H13.U3SixTransport
 public import Certificates.Certificate17021
+import CFSG.Mathlib.GroupTheory.Index
+import CFSG.Shared.Mathlib.GroupTheory.Index
 
 
 public section
@@ -14,19 +16,6 @@ namespace CFSG.Quasithin.H13.U3
 
 open CFSG.Quasithin CFSG.Quasithin.SteinbergCB Matrix Module
 
-theorem s0c_spec : s0c.length = 64 ∧ s0m 0 = id6 ∧ (∀ k < 64, canon6 (s0m k) = true) ∧
-    s0c.Nodup :=
-  Certificates.certificate17021.1
-
-theorem s0tab_spec : ∀ i < 64, ∀ j < 64, tab i j < 64 ∧ mul6 (s0m i) (s0m j) = s0m (tab i j) :=
-  Certificates.certificate17021.2.1
-
-theorem s0c_closed : ∀ e ∈ s0c, ∀ c ∈ [u6c 0, u6c 1, u6c 2, dc], mul6 e c ∈ s0c :=
-  Certificates.certificate17021.2.2.1
-
-theorem tab_zero : ∀ i < 64, tab i 0 = i :=
-  Certificates.certificate17021.2.2.2.1
-
 theorem S0_eq_closure
     : S0 = Subgroup.closure
     ({dGL, rho6 u33Data.a, rho6 u33Data.b, rho6 u33Data.s} : Set (GL (Fin 6) (ZMod 2))) := by
@@ -37,7 +26,7 @@ theorem S0_eq_closure
   simp only [Set.image_insert_eq, Set.image_singleton, Set.singleton_union]
 
 theorem id6_mem_s0c : id6 ∈ s0c := by
-  rw [← s0c_spec.2.1, s0m, List.getD_eq_getElem _ _ (by rw [s0c_spec.1]; norm_num)]
+  rw [← CertificateChecks.Batch17021.s0c_spec_0.2.1, s0m, List.getD_eq_getElem _ _ (by rw [CertificateChecks.Batch17021.s0c_spec_0.1]; norm_num)]
   exact List.getElem_mem _
 
 theorem exists_s0_index
@@ -52,19 +41,19 @@ theorem exists_s0_index
     · exact ⟨u6c 0, by simp, by rw [Units.coeHom_apply, rho6_abs.1]; rfl⟩
     · exact ⟨u6c 1, by simp, by rw [Units.coeHom_apply, rho6_abs.2.1]; rfl⟩
     · exact ⟨u6c 2, by simp, by rw [Units.coeHom_apply, rho6_abs.2.2.1]; rfl⟩
-  obtain ⟨e, he, hge⟩ := mem_list_of_closure _ hS id6_mem_s0c s0c_closed g hg
+  obtain ⟨e, he, hge⟩ := mem_list_of_closure _ hS id6_mem_s0c CertificateChecks.Batch17021.s0c_closed_2 g hg
   obtain ⟨k, hk, rfl⟩ := List.getElem_of_mem he
-  refine ⟨k, s0c_spec.1 ▸ hk, ?_⟩
+  refine ⟨k, CertificateChecks.Batch17021.s0c_spec_0.1 ▸ hk, ?_⟩
   rw [Units.coeHom_apply] at hge
   rw [hge, s0m, List.getD_eq_getElem _ _ hk]
 
 theorem s0m_injective {k k' : ℕ} (hk : k < 64) (hk' : k' < 64)
     (h : colMat (s0m k) = colMat (s0m k')) : k = k' := by
-  have h1 := colMat_injective (s0c_spec.2.2.1 k hk) (s0c_spec.2.2.1 k' hk') h
-  have hk1 : k < s0c.length := by rw [s0c_spec.1]; exact hk
-  have hk1' : k' < s0c.length := by rw [s0c_spec.1]; exact hk'
+  have h1 := colMat_injective (CertificateChecks.Batch17021.s0c_spec_0.2.2.1 k hk) (CertificateChecks.Batch17021.s0c_spec_0.2.2.1 k' hk') h
+  have hk1 : k < s0c.length := by rw [CertificateChecks.Batch17021.s0c_spec_0.1]; exact hk
+  have hk1' : k' < s0c.length := by rw [CertificateChecks.Batch17021.s0c_spec_0.1]; exact hk'
   rw [s0m, s0m, List.getD_eq_getElem _ _ hk1, List.getD_eq_getElem _ _ hk1'] at h1
-  exact (List.Nodup.getElem_inj_iff s0c_spec.2.2.2).1 h1
+  exact (List.Nodup.getElem_inj_iff CertificateChecks.Batch17021.s0c_spec_0.2.2.2).1 h1
 
 theorem exists_s0_elem
     (k : ℕ) (hk : k < 64) :
@@ -112,12 +101,12 @@ theorem s0GL_inj
 theorem s0GL_mul
     {i j : ℕ} (hi : i < 64) (hj : j < 64) : s0GL i * s0GL j = s0GL (tab i j) := by
   apply Units.ext
-  rw [Units.val_mul, coe_s0GL hi, coe_s0GL hj, ← colMat_mul6, (s0tab_spec i hi j hj).2,
-    coe_s0GL (s0tab_spec i hi j hj).1]
+  rw [Units.val_mul, coe_s0GL hi, coe_s0GL hj, ← colMat_mul6, (CertificateChecks.Batch17021.s0tab_spec_1 i hi j hj).2,
+    coe_s0GL (CertificateChecks.Batch17021.s0tab_spec_1 i hi j hj).1]
 
 theorem s0GL_zero :
     s0GL 0 = 1 :=
-  Units.ext (by rw [coe_s0GL (by norm_num), s0c_spec.2.1, colMat_id6, Units.val_one])
+  Units.ext (by rw [coe_s0GL (by norm_num), CertificateChecks.Batch17021.s0c_spec_0.2.1, colMat_id6, Units.val_one])
 
 noncomputable abbrev S0L
     : Subgroup (W6 ≃ₗ[ZMod 2] W6) := S0.map glLin.toMonoidHom
@@ -193,7 +182,7 @@ theorem tab_mem_IE
     tab i j ∈ IE E := by
   obtain ⟨hi64, hiE⟩ := mem_IE.1 hi
   obtain ⟨hj64, hjE⟩ := mem_IE.1 hj
-  refine mem_IE.2 ⟨(s0tab_spec i hi64 j hj64).1, ?_⟩
+  refine mem_IE.2 ⟨(CertificateChecks.Batch17021.s0tab_spec_1 i hi64 j hj64).1, ?_⟩
   rw [← s0L_mul hi64 hj64]
   exact E.mul_mem hiE hjE
 
@@ -203,7 +192,7 @@ theorem tab_self_of_elem
   obtain ⟨hi64, hiE⟩ := mem_IE.1 hi
   have h1 : s0L i ^ 2 = 1 := elemPow_eq_one_of_isElementaryAbelian _ hiE
   rw [pow_two, s0L_mul hi64 hi64, ← s0L_zero] at h1
-  exact s0L_inj (s0tab_spec i hi64 i hi64).1 (by norm_num) h1
+  exact s0L_inj (CertificateChecks.Batch17021.s0tab_spec_1 i hi64 i hi64).1 (by norm_num) h1
 
 theorem tab_comm_of_elem
     {E : Subgroup (W6 ≃ₗ[ZMod 2] W6)} (hab : IsElementaryAbelian 2 E)
@@ -213,14 +202,7 @@ theorem tab_comm_of_elem
   have h1 : s0L i * s0L j = s0L j * s0L i :=
     congrArg Subtype.val (hab.toIsMulCommutative.is_comm.comm ⟨_, hiE⟩ ⟨_, hjE⟩)
   rw [s0L_mul hi64 hj64, s0L_mul hj64 hi64] at h1
-  exact s0L_inj (s0tab_spec i hi64 j hj64).1 (s0tab_spec j hj64 i hi64).1 h1
-
-theorem eaMasks_spec : 1 ∈ eaMasks ∧ ∀ m ∈ eaMasks, m.testBit 0 = true :=
-  Certificates.certificate17021.2.2.2.2.1
-
-theorem eaMasks_ext : ∀ m ∈ eaMasks, ∀ i < 64, m.testBit i = false → tab i i = 0 →
-    (∀ j < 64, m.testBit j = true → tab i j = tab j i) → extMask m i ∈ eaMasks :=
-  Certificates.certificate17021.2.2.2.2.2.1
+  exact s0L_inj (CertificateChecks.Batch17021.s0tab_spec_1 i hi64 j hj64).1 (CertificateChecks.Batch17021.s0tab_spec_1 j hj64 i hi64).1 h1
 
 theorem testBit_foldr_ext (m i k : ℕ) (l : List ℕ) :
     (l.foldr (fun j acc => if m.testBit j then acc ||| 2 ^ tab i j else acc) m).testBit k = true ↔
@@ -260,9 +242,6 @@ theorem mem_ofMask_extMask {m i k : ℕ} :
   simp only [ofMask, Finset.mem_filter, Finset.mem_range, extMask, testBit_foldr_ext,
     List.mem_range]
 
-theorem ofMask_one : ofMask 1 = {0} :=
-  Certificates.certificate17021.2.2.2.2.2.2.1
-
 theorem exists_mask_eq
     {E : Subgroup (W6 ≃ₗ[ZMod 2] W6)} (hab : IsElementaryAbelian 2 E) :
     ∃ m ∈ eaMasks, ofMask m = IE E := by
@@ -270,8 +249,8 @@ theorem exists_mask_eq
   set I := IE E
   let C := eaMasks.toFinset.filter fun m => ofMask m ⊆ I
   have h1C : (1 : ℕ) ∈ C := by
-    refine Finset.mem_filter.2 ⟨List.mem_toFinset.2 eaMasks_spec.1, ?_⟩
-    rw [ofMask_one, Finset.singleton_subset_iff]
+    refine Finset.mem_filter.2 ⟨List.mem_toFinset.2 CertificateChecks.Batch17021.eaMasks_spec_4.1, ?_⟩
+    rw [CertificateChecks.Batch17021.ofMask_one_6, Finset.singleton_subset_iff]
     exact zero_mem_IE E
   obtain ⟨m, hmC, hmax⟩ := C.exists_max_image (fun m => (ofMask m).card) ⟨1, h1C⟩
   obtain ⟨hm, hsub⟩ := Finset.mem_filter.1 hmC
@@ -286,7 +265,7 @@ theorem exists_mask_eq
     · exact absurd (Finset.mem_filter.2 ⟨Finset.mem_range.2 hi64, h⟩) him
   have hmemI : ∀ j < 64, m.testBit j = true → j ∈ I := fun j hj hjm =>
     hsub (Finset.mem_filter.2 ⟨Finset.mem_range.2 hj, hjm⟩)
-  have hext := eaMasks_ext m hm' i hi64 hmi (tab_self_of_elem hab hiI)
+  have hext := CertificateChecks.Batch17021.eaMasks_ext_5 m hm' i hi64 hmi (tab_self_of_elem hab hiI)
     (fun j hj hjm => tab_comm_of_elem hab hiI (hmemI j hj hjm))
   have hsub' : ofMask (extMask m i) ⊆ I := by
     intro k hk
@@ -297,23 +276,10 @@ theorem exists_mask_eq
     refine Finset.card_lt_card ⟨fun k hk => ?_, fun hle => him (hle ?_)⟩
     · obtain ⟨hk64, hkm⟩ := Finset.mem_filter.1 hk
       exact mem_ofMask_extMask.2 ⟨Finset.mem_range.1 hk64, Or.inl hkm⟩
-    · refine mem_ofMask_extMask.2 ⟨hi64, Or.inr ⟨0, by norm_num, eaMasks_spec.2 m hm', ?_⟩⟩
-      exact tab_zero i hi64
+    · refine mem_ofMask_extMask.2 ⟨hi64, Or.inr ⟨0, by norm_num, CertificateChecks.Batch17021.eaMasks_spec_4.2 m hm', ?_⟩⟩
+      exact CertificateChecks.Batch17021.tab_zero_3 i hi64
   have := hmax _ (Finset.mem_filter.2 ⟨List.mem_toFinset.2 hext, hsub'⟩)
   omega
-
-theorem eaMasks_class : ∀ m ∈ eaMasks, m = 1 ∨ (eaGood.any fun x => x.1 == m) ∨
-    (eaFail.any fun x => x.1 == m) :=
-  Certificates.certificate17021.2.2.2.2.2.2.2.1
-
-theorem eaFail_ok : ∀ x ∈ eaFail, failOK x = true :=
-  Certificates.certificate17021.2.2.2.2.2.2.2.2.1
-
-theorem eaGood_ok : ∀ x ∈ eaGood, goodOK x = true :=
-  Certificates.certificate17021.2.2.2.2.2.2.2.2.2.1
-
-theorem invol_rank : ∀ k < 64, k ≠ 0 → tab k k = 0 → 4 ≤ rangeCard k :=
-  Certificates.certificate17021.2.2.2.2.2.2.2.2.2.2
 
 theorem sub_eq_add_W6 (a b : W6) : a - b = a + b := by
   ext i
@@ -349,7 +315,7 @@ theorem finrank_eq_of_natCard {P : Submodule (ZMod 2) W6} {n : ℕ} (h : Nat.car
 
 theorem vapp_s0m_lt
     {k : ℕ} (hk : k < 64) (c : ℕ) : vapp (s0m k) c < 64 := by
-  have hcan := s0c_spec.2.2.1 k hk
+  have hcan := CertificateChecks.Batch17021.s0c_spec_0.2.2.1 k hk
   simp only [canon6, Bool.and_eq_true, beq_iff_eq, List.all_eq_true, decide_eq_true_eq] at hcan
   refine vapp_lt_of_foldr c _ fun j _ => ?_
   rw [List.getD_eq_getElem?_getD]
@@ -386,7 +352,7 @@ theorem mem_range_s0L
     {k : ℕ} (hk : k < 64) {c : ℕ} (hc : c < 64) :
     vecOf c ∈ LinearMap.range (((s0L k : W6 ≃ₗ[ZMod 2] W6) : W6 →ₗ[ZMod 2] W6) - LinearMap.id) ↔
       c ∈ (Finset.range 64).image fun d => vapp (s0m k) d ^^^ d := by
-  simp only [LinearMap.mem_range, LinearMap.sub_apply, LinearEquiv.coe_coe, LinearMap.id_apply,
+  simp only [LinearMap.mem_range, LinearMap.sub_apply, LinearEquiv.coe_toLinearMap, LinearMap.id_apply,
     Finset.mem_image, Finset.mem_range]
   constructor
   · rintro ⟨w, hw⟩
@@ -418,9 +384,9 @@ theorem two_le_linRank_of_mem_S0L
       have h0 := pow_orderOf_eq_one (s0L k)
       rwa [hord] at h0
     rw [pow_two, s0L_mul hk hk, ← s0L_zero] at h1
-    exact s0L_inj (s0tab_spec k hk k hk).1 (by norm_num) h1
+    exact s0L_inj (CertificateChecks.Batch17021.s0tab_spec_1 k hk k hk).1 (by norm_num) h1
   have hcard := natCard_range_s0L hk
-  have h4 := invol_rank k hk hk0 hkk
+  have h4 := CertificateChecks.Batch17021.invol_rank_10 k hk hk0 hkk
   rw [linRank]
   have h1 := Module.natCard_eq_pow_finrank (K := ZMod 2)
     (V := LinearMap.range (((s0L k : W6 ≃ₗ[ZMod 2] W6) : W6 →ₗ[ZMod 2] W6) - LinearMap.id))
@@ -454,7 +420,7 @@ theorem not_hyperCond_of_fail
       one_mem' := ⟨0, by norm_num, hh0, s0L_zero.symm⟩
       mul_mem' := by
         rintro _ _ ⟨i, hi, hhi, rfl⟩ ⟨j, hj, hhj, rfl⟩
-        exact ⟨tab i j, (s0tab_spec i hi j hj).1, (hall' i hi hhi).2.2.2 j hj hhj,
+        exact ⟨tab i j, (CertificateChecks.Batch17021.s0tab_spec_1 i hi j hj).1, (hall' i hi hhi).2.2.2 j hj hhj,
           s0L_mul hi hj⟩
       inv_mem' := by
         rintro _ ⟨i, hi, hhi, rfl⟩
@@ -479,7 +445,7 @@ theorem not_hyperCond_of_fail
       exact ⟨hk, k, hk, hhk, rfl⟩
   intro hH
   have hidx : B.relIndex E = 2 := by
-    have h1 := card_mul_relIndex hBE
+    have h1 := ComponentClassification.AutL2Facts.card_mul_relIndex hBE
     rw [card_eq_IE hBS, card_eq_IE hE, hIB, ← hmE, hcard] at h1
     have hpos : 0 < (ofMask h).card :=
       Finset.card_pos.2 ⟨0, Finset.mem_filter.2 ⟨Finset.mem_range.2 (by norm_num), hh0⟩⟩
@@ -556,23 +522,23 @@ theorem elemConclusion_of_le_S0L
     {E : Subgroup (W6 ≃ₗ[ZMod 2] W6)} (hE : E ≤ S0L) (hE1 : E ≠ ⊥)
     (hab : IsElementaryAbelian 2 E) (hH : HyperCond E) : ElemConclusion E := by
   obtain ⟨m, hm, hmE⟩ := exists_mask_eq hab
-  rcases eaMasks_class m hm with h1 | hgood | hfail
+  rcases CertificateChecks.Batch17021.eaMasks_class_7 m hm with h1 | hgood | hfail
   · exfalso
     apply hE1
     rw [eq_bot_iff]
     intro g hg
     obtain ⟨k, hk, rfl⟩ := (mem_iff_IE hE).1 hg
-    rw [← hmE, h1, ofMask_one, Finset.mem_singleton] at hk
+    rw [← hmE, h1, CertificateChecks.Batch17021.ofMask_one_6, Finset.mem_singleton] at hk
     rw [hk, s0L_zero]
     exact Subgroup.one_mem _
   · obtain ⟨⟨m', k₂⟩, hx, hxm⟩ := List.any_eq_true.1 hgood
     have hxm' : m' = m := beq_iff_eq.1 hxm
     subst hxm'
-    exact elemConclusion_of_good hE hmE (eaGood_ok _ hx)
+    exact elemConclusion_of_good hE hmE (CertificateChecks.Batch17021.eaGood_ok_9 _ hx)
   · obtain ⟨⟨m', h, c, k₀⟩, hx, hxm⟩ := List.any_eq_true.1 hfail
     have hxm' : m' = m := beq_iff_eq.1 hxm
     subst hxm'
-    exact absurd hH (not_hyperCond_of_fail hE hmE (eaFail_ok _ hx))
+    exact absurd hH (not_hyperCond_of_fail hE hmE (CertificateChecks.Batch17021.eaFail_ok_8 _ hx))
 
 theorem exists_conj_le_S0
     {P : Subgroup (GL (Fin 6) (ZMod 2))} (hPN : P ≤ N6)

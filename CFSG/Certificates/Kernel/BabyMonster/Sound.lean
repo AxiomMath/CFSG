@@ -40,3 +40,36 @@ theorem rowsMat_eq_stripMat {R : List (List Nat)} {S : List Nat} (h : AllBlocks 
 end CFSG.KC.BM
 
 end
+
+namespace CertificateChecks.KernelBM.Pair
+open CFSG.KC.BM
+set_option maxRecDepth 100000
+
+public theorem brm1 {A W C : List Nat} (hW : wfMat W = true) (hA : wfMat A = true)
+    (h : AllStrips [W] A C) : stripMat A * stripMat W = stripMat C := by
+  have e := stripMat_mul_of_allStrips (Ws := [W]) (fun X hX => by
+    rw [List.mem_singleton.1 hX]
+    exact hW) hA h
+  rwa [List.map_cons, List.map_nil, List.foldl_cons, List.foldl_nil] at e
+
+end CertificateChecks.KernelBM.Pair
+
+namespace CertificateChecks.KernelBM.E35
+open CFSG.KC.BM
+open scoped Matrix
+
+public theorem mulA {A B C : List Nat} (hA : wfMat A = true) (hB : wfMat B = true)
+    (h : AllStrips [B] A C) : stripMat A * stripMat B = stripMat C := by
+  simpa using stripMat_mul_of_allStrips (Ws := [B]) (by simp [hB]) hA h
+
+end CertificateChecks.KernelBM.E35
+
+namespace CertificateChecks.KernelBM.E35
+open CFSG.KC.BM
+open scoped Matrix
+
+public theorem oneA {A B : List Nat} (hA : wfMat A = true) (hB : wfMat B = true)
+    (h : AllStrips [B] A idStrips) : stripMat A * stripMat B = 1 := by
+  simpa using stripMat_mul_eq_one (Ws := [B]) (by simp [hB]) hA h
+
+end CertificateChecks.KernelBM.E35

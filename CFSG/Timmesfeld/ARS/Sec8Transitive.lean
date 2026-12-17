@@ -4,6 +4,8 @@ public import CFSG.Timmesfeld.ARS.Sec8Omega
 public import CFSG.Timmesfeld.ARS.Sec3PlaneGroup
 public import CFSG.Timmesfeld.ARS.Sec8Basic
 public import CFSG.Timmesfeld.ARS.Sec8Planes
+import CFSG.Mathlib.Algebra.Group.Commutator
+import CFSG.Shared.Mathlib.Tactic.Group_2
 
 public section
 
@@ -91,7 +93,7 @@ theorem false_of_special {A B₀ B C : Subgroup G} (hA : A ∈ R)
       rw [hec']
       exact D.inv_mem hbc
     have hz : ⁅b * e, c⁆ = 1 := by
-      rw [Plane.commutatorElement_mul_left_of_commute (hBDl.1.2.2 _ hecD b hb).symm, hec',
+      rw [Quasithin.F112R.St84.commutatorElement_mul_left_eq (hBDl.1.2.2 _ hecD b hb).symm, hec',
         inv_mul_cancel]
     have hz1 : b * e ≠ 1 := by
       intro h1

@@ -4,6 +4,8 @@ public import CFSG.LocalAnalysis.AGL81TheoremCD.Section8.Defs
 public import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.Fi22GuestRank
 import CFSG.HardMathSupport.Solomon.Coordinator.B0TSylow
 import CFSG.RankThree.PartOne.CTP.StrongPGlue
+import CFSG.Mathlib.GroupTheory.Sylow
+import CFSG.Shared.Mathlib.GroupTheory.Sylow_4
 
 public section
 
@@ -16,7 +18,7 @@ theorem kFactFi22SPEThreeRank : KFactFi22SPEThreeRank := by
   have : K.Normal := (CFSG.LocalCores.generalized_fitting_characteristic (G := X)).2
   obtain ⟨P, hP, hPN⟩ := hN.exists_isSylowOf_le
   let S := hP.2.1.toSylow (by simpa [Subgroup.relIndex_top_right] using hP.2.2)
-  obtain ⟨T, hT⟩ := CFSG.HardMathSupport.Solomon.Coordinator.exists_sylow_inf_normal S K
+  obtain ⟨T, hT⟩ := exists_sylow_inf_normal S K
   obtain ⟨E, hEΓ, hEa, hEc⟩ := CFSG.AGLEmbedding.kFactFi22GuestRank ↥K hK T
   have hΓ : (CFSG.Open.GLBCore 5 1 (T : Subgroup K)).map K.subtype ≤ N := by
     rw [Subgroup.map_le_iff_le_comap]

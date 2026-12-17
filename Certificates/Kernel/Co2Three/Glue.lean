@@ -8,6 +8,7 @@ public import CFSG.Certificates.Kernel.Co2Three.DSearchMSound
 public import CFSG.Certificates.Kernel.Co2Three.CentConj
 public import CFSG.HardMathSupport.Timmesfeld.SporadicBalance.Co2ThreeBase
 public import CFSG.HardMathSupport.Timmesfeld.SporadicBalance.Co2ThreeDefs
+import CFSG.Mathlib.GroupTheory.Exponent
 
 public section
 
@@ -551,7 +552,7 @@ theorem kcent_D : ∀ c ∈ co2P, (∀ k < 81, Commute c (dEltP k)) → ∃ k < 
     rw [← kφ_vec k hk, ← map_mul, ← map_mul, mul_comm]
   have hcard : Nat.card kφ.range = 81 := by
     rw [MonoidHom.range_eq_map, Subgroup.card_map_of_injective kφ_injective, Subgroup.card_top,
-      Co3T.card_vec]
+      CFSG.ggKGTr_card_multiplicative]
     norm_num
   have heq := Subgroup.eq_of_le_of_card_ge hDK (by rw [hcard]; exact hK)
   have hcK : c ∈ K := Subgroup.mem_inf.2 ⟨Subgroup.mem_centralizer_iff.2 fun x hx => by
@@ -573,7 +574,7 @@ theorem kfus :
     ∀ x ∈ co2P, orderOf x = 3 → ∃ h ∈ co2P, ∃ k < 81, h * x * h⁻¹ = dEltP k := by
   intro x hx hxo
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
-  obtain ⟨g, hgP, hgQ⟩ := Co3T.exists_conj_mem_of_full kQg_le
+  obtain ⟨g, hgP, hgQ⟩ := CFSG.RankThree.PartTwo.KFacts.K426.exists_conj_mem_of_card kQg_le
     (by rw [kcard_Qg, factorization_card_co2P_three]; norm_num) hx hxo
   set t := g⁻¹ * x * g with htdef
   have hto : orderOf t = 3 := by

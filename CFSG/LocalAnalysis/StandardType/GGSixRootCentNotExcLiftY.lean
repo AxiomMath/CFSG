@@ -44,20 +44,6 @@ section MapSubtype
 
 variable {A : Type} [Group A]
 
-theorem ggRCS_isComponentOf_map_subtype {V : Subgroup A} {E : Subgroup ↥V}
-    (hE : CFSG.Open.IsComponentOf E ⊤) :
-    CFSG.Open.IsComponentOf (E.map V.subtype) V := by
-  have htop : Subgroup.map V.subtype (⊤ : Subgroup ↥V) = V := by
-    rw [← Subgroup.subgroupOf_self V, Subgroup.map_subgroupOf_eq_of_le le_rfl]
-  have hsub : CFSG.Assembly.IsSubnormal (E.map V.subtype) V := by
-    have h := (CFSG.Assembly.isSubnormal_iff_open).2 hE.2.1
-    have hm := h.map V.subtype
-    rwa [htop] at hm
-  have hq : CFSG.Open.IsQuasisimple ↥(E.map V.subtype) :=
-    (CFSG.Open.IsQuasisimple.congr
-      (Subgroup.equivMapOfInjective E V.subtype V.subtype_injective)).mp hE.2.2
-  exact ⟨Subgroup.map_subtype_le E, (CFSG.Assembly.isSubnormal_iff_open).1 hsub, hq⟩
-
 end MapSubtype
 
 section SubgroupOf
@@ -152,7 +138,7 @@ theorem ggRCS_kv_sigma_exists {A₀ : Subgroup N} :
       (Subgroup.equivMapOfInjective ((CFSG.pCore 2 N).comap A₀.subtype) A₀.subtype
         A₀.subtype_injective).symm
   have hker_le : ρ.ker ≤ CFSG.pCore 2 ↥A₀ :=
-    CFSG.BaerSuzuki.Helpers.le_pCore_of_normal_isPGroup (MonoidHom.normal_ker ρ)
+    Quasithin.SteinbergCC.le_pCore_of_normal_of_isPGroup (MonoidHom.normal_ker ρ)
       (hcomap.symm ▸ hH)
   let g : ↥A₀ ⧸ ρ.ker →* (↥A₀ ⧸ CFSG.pCore 2 ↥A₀) :=
     QuotientGroup.lift ρ.ker (QuotientGroup.mk' (CFSG.pCore 2 ↥A₀))
@@ -203,7 +189,7 @@ theorem ggRCS_kv_sigma_exists_formula {N : Type} [Group N] (A₀ : Subgroup N) :
       (Subgroup.equivMapOfInjective ((CFSG.pCore 2 N).comap A₀.subtype) A₀.subtype
         A₀.subtype_injective).symm
   have hker_le : ρ.ker ≤ CFSG.pCore 2 ↥A₀ :=
-    CFSG.BaerSuzuki.Helpers.le_pCore_of_normal_isPGroup (MonoidHom.normal_ker ρ)
+    Quasithin.SteinbergCC.le_pCore_of_normal_of_isPGroup (MonoidHom.normal_ker ρ)
       (hcomap.symm ▸ hH)
   let g : ↥A₀ ⧸ ρ.ker →* (↥A₀ ⧸ CFSG.pCore 2 ↥A₀) :=
     QuotientGroup.lift ρ.ker (QuotientGroup.mk' (CFSG.pCore 2 ↥A₀))

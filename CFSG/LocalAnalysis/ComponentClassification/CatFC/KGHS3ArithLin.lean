@@ -1,6 +1,8 @@
 module
 
 public import CFSG.Open.Defs
+import CFSG.Mathlib.Algebra.Group.Int.Defs
+import CFSG.Mathlib.Algebra.EuclideanDomain.Int
 
 public section
 
@@ -82,11 +84,6 @@ theorem arith_three_pow_five_mul_gcd_dvd {n d : ℕ} (f : ℕ → ℕ) (hn : 8 �
       exact fun h => h3d (h.trans (Nat.gcd_dvd_right n d))
     exact hcop.mul_dvd_of_dvd_of_dvd h3 hgd
 
-theorem arith_twisted_nonneg {q : ℕ} (hq1 : 1 ≤ q) (i : ℕ) :
-    0 ≤ (q : ℤ) ^ i - (-1 : ℤ) ^ i := by
-  have h1 : (1 : ℤ) ≤ (q : ℤ) ^ i := one_le_pow₀ (by exact_mod_cast hq1)
-  rcases neg_one_pow_eq_or ℤ i with h | h <;> rw [h] <;> linarith
-
 theorem arith_twisted_dvd {q : ℕ} (hq1 : 1 ≤ q) (i : ℕ) :
     q + 1 ∣ ((q : ℤ) ^ i - (-1 : ℤ) ^ i).toNat := by
   rw [← Int.natCast_dvd_natCast, Int.toNat_of_nonneg (arith_twisted_nonneg hq1 i)]
@@ -94,13 +91,6 @@ theorem arith_twisted_dvd {q : ℕ} (hq1 : 1 ≤ q) (i : ℕ) :
   rw [sub_neg_eq_add] at h
   push_cast
   exact h
-
-theorem arith_toNat_even {q : ℕ} (hq1 : 1 ≤ q) {i : ℕ} (hi : Even i) :
-    ((q : ℤ) ^ i - (-1 : ℤ) ^ i).toNat = q ^ i - 1 := by
-  have h1 : 1 ≤ q ^ i := Nat.one_le_pow _ _ hq1
-  have e : (q : ℤ) ^ i - 1 = ((q ^ i - 1 : ℕ) : ℤ) := by
-    rw [Nat.cast_sub h1, Nat.cast_pow, Nat.cast_one]
-  rw [hi.neg_one_pow, e, Int.toNat_natCast]
 
 theorem three_pow_five_dvd_ordA {n q : ℕ} (hn : 8 ≤ n) (hq3 : ¬ 3 ∣ q) :
     3 ^ 5 ∣ ordA (n - 1) q := by
@@ -127,6 +117,6 @@ theorem three_pow_five_dvd_ordTwistedA {n q : ℕ} (hn : 8 ≤ n) (hq3 : ¬ 3 �
   refine arith_three_pow_five_mul_gcd_dvd (fun i => ((q : ℤ) ^ i - (-1 : ℤ) ^ i).toNat) hn
     (fun i _ => arith_twisted_dvd hq1 i) ?_
   exact arith_three_pow_five_dvd_prod_even (fun i => ((q : ℤ) ^ i - (-1 : ℤ) ^ i).toNat) hn hq3
-    (fun i hi => arith_toNat_even hq1 hi)
+    (fun i hi => twisted_factor_of_even hq1 hi)
 
 end CFSG.ComponentClassification.CatFC.KGHS3

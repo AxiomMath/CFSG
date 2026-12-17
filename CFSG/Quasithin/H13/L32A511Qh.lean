@@ -73,8 +73,8 @@ theorem commute_of_action {G : Type*} [Group G] [Finite G] {W H P A : Subgroup G
       intro w hw
       rw [Subgroup.mem_subgroupOf] at hw
       have hwA := Subgroup.mem_centralizer_iff.mp hw.2
-      refine Subgroup.mem_inf.mpr ⟨mem_fixV_zpowers_iff.mpr (Subtype.ext ?_),
-        mem_fixV_zpowers_iff.mpr (Subtype.ext ?_)⟩
+      refine Subgroup.mem_inf.mpr ⟨mem_fixV_zpowers_iff_apply.mpr (Subtype.ext ?_),
+        mem_fixV_zpowers_iff_apply.mpr (Subtype.ext ?_)⟩
       · rw [hρapp, hsHc, hwA s hsA]; group
       · rw [hρapp, hcHc, hwA c hcA]; group
     calc Nat.card ↥(W ⊓ Subgroup.centralizer (A : Set G))

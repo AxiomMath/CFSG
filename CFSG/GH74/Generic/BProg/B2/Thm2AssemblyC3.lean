@@ -6,6 +6,8 @@ import CFSG.GH74.Generic.BProg.B2.Prop31
 import CFSG.GH74.Generic.BProg.B2.T1Comp
 import CFSG.GH74.Generic.BProg.B2.Lemma82
 public import CFSG.GH74.Generic.BProg.B2.Defs
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.FieldTheory.Normal.Defs_2
 
 public section
 
@@ -16,19 +18,6 @@ open CFSG CFSG.GH74 CFSG.GH74.GLS CFSG.GH74.Generic CFSG.GH74.Generic.BProg CFSG
 open scoped Pointwise
 
 namespace Thm2AssemblyC3
-
-theorem center_eq_bot_of_simple_quasisimple {Q : Type*} [Group Q] (hQ : IsQuasisimple Q)
-    (hs : IsSimpleGroup Q) : center Q = ⊥ := by
-  rcases (inferInstance : (center Q).Normal).eq_bot_or_eq_top with h | h
-  · exact h
-  · exfalso
-    obtain ⟨-, -, a, b, hab⟩ := hQ
-    apply hab
-    induction a using QuotientGroup.induction_on with | H a => ?_
-    induction b using QuotientGroup.induction_on with | H b => ?_
-    have ha : a ∈ center Q := h ▸ Subgroup.mem_top a
-    have := Subgroup.mem_center_iff.1 ha b
-    rw [← QuotientGroup.mk_mul, ← QuotientGroup.mk_mul, this]
 
 section Swap
 
@@ -51,24 +40,6 @@ variable {t : Y} {L₁ L₂ : Subgroup Y}
 
 theorem diagHom_apply (hc : ∀ a ∈ L₁, ∀ b ∈ L₂, a * b = b * a) (h12 : ∀ a ∈ L₁, t * a * t⁻¹ ∈ L₂)
     (a : ↥L₁) : diagHom t L₁ L₂ hc h12 a = (a : Y) * (t * (a : Y) * t⁻¹) := rfl
-
-theorem le_normalizer_of_commute (hc : ∀ a ∈ L₁, ∀ b ∈ L₂, a * b = b * a) :
-    L₂ ≤ normalizer (L₁ : Set Y) := by
-  intro b hb
-  refine Lemma82.mem_normalizer_of_forall (fun n hn => ?_) (fun n hn => ?_)
-  · have e : b * n * b⁻¹ = n := by
-      rw [← hc n hn b hb]; group
-    rw [e]; exact hn
-  · have e : b⁻¹ * n * b⁻¹⁻¹ = n := by
-      rw [← hc n hn b⁻¹ (L₂.inv_mem hb)]; group
-    rw [inv_inv] at e
-    rw [e]; exact hn
-
-theorem mem_sup_iff (hc : ∀ a ∈ L₁, ∀ b ∈ L₂, a * b = b * a) {y : Y} :
-    y ∈ L₁ ⊔ L₂ ↔ ∃ a ∈ L₁, ∃ b ∈ L₂, a * b = y := by
-  have h := Subgroup.coe_mul_of_right_le_normalizer_left L₁ L₂ (le_normalizer_of_commute hc)
-  have : y ∈ ((L₁ ⊔ L₂ : Subgroup Y) : Set Y) ↔ y ∈ (L₁ : Set Y) * (L₂ : Set Y) := by rw [h]
-  simpa [Set.mem_mul] using this
 
 theorem diagHom_injective (hc : ∀ a ∈ L₁, ∀ b ∈ L₂, a * b = b * a) (hcap : L₁ ⊓ L₂ = ⊥)
     (h12 : ∀ a ∈ L₁, t * a * t⁻¹ ∈ L₂) : Function.Injective (diagHom t L₁ L₂ hc h12) := by
@@ -111,7 +82,7 @@ theorem range_diagHom (ht : t * t = 1) (hc : ∀ a ∈ L₁, ∀ b ∈ L₂, a *
     have hyc : y ∈ centralizer ({t} : Set Y) := hyc
     have hy : y ∈ L₁ ⊔ L₂ := hy
     rw [Subgroup.mem_centralizer_singleton_iff] at hyc
-    obtain ⟨a, ha, b, hb, rfl⟩ := (mem_sup_iff hc).1 hy
+    obtain ⟨a, ha, b, hb, rfl⟩ := (mem_sup_of_forall_commute hc).1 hy
     have hty : t * (a * b) * t⁻¹ = a * b := by
       rw [mul_inv_eq_iff_eq_mul]
       exact hyc.symm
@@ -192,7 +163,7 @@ theorem qShapeNS_of_swap (hB : B_B2_g4) (hs : Stage2Setup G x K A M P Q)
       Subgroup.commutator_eq_bot_iff_le_centralizer.1
         ((CFSG.LocalCores.distinct_components_commute hL₁ hL₂).resolve_left hne)
     exact (Subgroup.mem_centralizer_iff.1 (hle ha) b hb).symm
-  have hZ1 : center ↥L₁ = ⊥ := center_eq_bot_of_simple_quasisimple hL₁.1 hs₁
+  have hZ1 : center ↥L₁ = ⊥ := L5U5.center_eq_bot_of_isQuasisimple_of_isSimpleGroup hL₁.1 hs₁
   have hcap : L₁ ⊓ L₂ = ⊥ := by
     rw [eq_bot_iff]
     intro z hz
@@ -219,7 +190,7 @@ theorem qShapeNS_of_swap (hB : B_B2_g4) (hs : Stage2Setup G x K A M P Q)
   have hKsimple : IsSimpleGroup ↥(barIn M K) := e'.isSimpleGroup
   obtain ⟨Z, hZc, -, hZn, hZshape⟩ := Prop31.exists_shape hs h1.K_le hKq
   have hZbot : Z = ⊥ := by
-    have := center_eq_bot_of_simple_quasisimple hKq hKsimple
+    have := L5U5.center_eq_bot_of_isQuasisimple_of_isSimpleGroup hKq hKsimple
     rw [this] at hZc
     exact le_bot_iff.1 hZc
   subst hZbot
@@ -267,7 +238,7 @@ theorem listedPair_of_qShapeNS {J : Type} [Group J] (hq : IsQuasisimple J) (hs :
   rcases h with h1 | h3 | h4 | h5
   · exfalso
     have hc := CFSG.GH74.L5U5.IsSL4Model.natCard_center h1
-    rw [Thm2AssemblyC3.center_eq_bot_of_simple_quasisimple hq hs, Subgroup.card_bot] at hc
+    rw [L5U5.center_eq_bot_of_isQuasisimple_of_isSimpleGroup hq hs, Subgroup.card_bot] at hc
     omega
   · exact Or.inl h3
   · exact Or.inr (Or.inl h4)

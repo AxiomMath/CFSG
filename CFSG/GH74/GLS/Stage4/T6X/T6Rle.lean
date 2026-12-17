@@ -3,6 +3,10 @@ module
 public import CFSG.GH74.GLS.Stage4.T6X.T6Cent
 public import CFSG.Adapters.Involutions
 public import CFSG.GH74.GLS.Stage4.T6X.T6Z
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.Mathlib.FieldTheory.Normal.Defs
 
 public section
 
@@ -14,25 +18,6 @@ open Subgroup CFSG.GH74.GLS.Stage4.Hex CFSG.GH74.GLS.Stage4.Rest.T2
 open scoped commutatorElement
 
 variable {G : Type} [Group G] [Finite G]
-
-theorem oddCore_odd' (Q : Type) [Group Q] [Finite Q] : Odd (Nat.card ↥(CFSG.oddCore Q)) := by
-  by_contra hev
-  have h2 : 2 ∣ Nat.card ↥(CFSG.oddCore Q) := by
-    rw [Nat.not_odd_iff_even] at hev
-    exact even_iff_two_dvd.1 hev
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  obtain ⟨x, hx⟩ := exists_prime_orderOf_dvd_card' (G := ↥(CFSG.oddCore Q)) 2 h2
-  exact CFSG.Adapters.not_mem_oddCore_of_orderOf_eq_two (t := (x : Q)) (by rwa [Subgroup.orderOf_coe])
-    x.2
-
-theorem oddCore_map_le (Q : Type) [Group Q] [Finite Q] (α : Q ≃* Q) :
-    (CFSG.oddCore Q).map α.toMonoidHom ≤ CFSG.oddCore Q := by
-  have hn : ((CFSG.oddCore Q).map α.toMonoidHom).Normal :=
-    (inferInstance : (CFSG.oddCore Q).Normal).map α.toMonoidHom α.surjective
-  have hodd : Odd (Nat.card ↥((CFSG.oddCore Q).map α.toMonoidHom)) := by
-    rw [Subgroup.card_map_of_injective α.injective]
-    exact oddCore_odd' Q
-  exact le_sSup ⟨hn, hodd⟩
 
 variable {N : T2N3 G} {u : G} {p : ℕ}
 
@@ -76,13 +61,13 @@ theorem Wsub_norm {m : G} (hm : m ∈ M₂ N) {w : G} (hw : w ∈ Wsub N) : m * 
       left_inv := fun c => Subtype.ext (by show m⁻¹ * (m * (c : G) * m⁻¹) * m = c; group)
       right_inv := fun c => Subtype.ext (by show m * (m⁻¹ * (c : G) * m) * m⁻¹ = c; group)
       map_mul' := fun a b => by apply Subtype.ext; simp [mul_assoc] }
-  have h1 := oddCore_map_le ↥(C₂ N) σ
+  have h1 := T6.oddCore_map_le ↥(C₂ N) σ
   have : σ o ∈ (CFSG.oddCore ↥(C₂ N)).map σ.toMonoidHom := ⟨o, ho, rfl⟩
   exact ⟨σ o, h1 this, rfl⟩
 
 theorem Wsub_odd {w : G} (hw : w ∈ Wsub N) : Odd (orderOf w) := by
   obtain ⟨o, ho, rfl⟩ := hw
-  have := CFSG.Adapters.odd_orderOf_of_mem_oddCore (m := o) ho
+  have := OddStandard.AltStdSec.orderOf_odd_of_mem_oddCore (m := o) ho
   rwa [← Subgroup.orderOf_coe o] at this
 
 theorem X₂_le_W (h : T6CtxW N u p) : N.X₂ ≤ Wsub N := by
@@ -143,7 +128,7 @@ theorem Zstar_C₂ (h : T6CtxW N u p) :
         intro g
         refine ⟨1, ?_⟩
         apply Subtype.ext
-        rcases t2C_zpowers_cases hz2 g.2 with h1 | h1
+        rcases zpowers_cases hz2 g.2 with h1 | h1
         · simp [h1]
         · simp [h1, pow_two, hz2]
       exact this.comap_subtype
@@ -211,17 +196,6 @@ theorem Zstar_C₂ (h : T6CtxW N u p) :
     have := congrArg Subtype.val this
     simpa using this
 
-omit [Finite G] in
-theorem mem_of_sq_mem {W : Subgroup G} {r : G} (hodd : Odd (orderOf r)) (h : r * r ∈ W) : r ∈ W := by
-  obtain ⟨k, hk⟩ := hodd
-  have h1 : r ^ (2 * k + 1) = 1 := by rw [← hk]; exact pow_orderOf_eq_one r
-  have h2 : r = (r * r) ^ (k + 1) := by
-    have : (r * r) ^ (k + 1) = r ^ (2 * k + 1) * r := by
-      rw [← pow_two, ← pow_mul, show 2 * (k + 1) = (2 * k + 1) + 1 by ring, pow_succ]
-    rw [this, h1, one_mul]
-  rw [h2]
-  exact Subgroup.pow_mem _ h _
-
 theorem R_le_W (h : T6CtxW N u p) {R : Subgroup G} (hRp : IsPGroup p ↥R) (hRC : R ≤ C₂ N)
     (hRinv : ∀ r ∈ R, N.z * r * N.z⁻¹ * r ∈ N.X₂) : R ≤ Wsub N := by
   intro r hr
@@ -251,7 +225,7 @@ theorem R_le_W (h : T6CtxW N u p) {R : Subgroup G} (hRp : IsPGroup p ↥R) (hRC 
     have e : r * r = (c' * c') * (c'⁻¹ * k * c') * k := by rw [hrck]; group
     rw [e]
     exact Subgroup.mul_mem _ (Subgroup.mul_mem _ hcc hk₄) hk
-  exact mem_of_sq_mem (t6_odd_of_pGroup h.prime h.p_ne_two hRp hr) hrr
+  exact mem_of_sq_mem_of_odd (odd_orderOf_of_isPGroup h.prime h.p_ne_two hRp hr) hrr
 
 omit [Finite G] in
 theorem Wsub_le_C₂ : Wsub N ≤ C₂ N := by
@@ -260,7 +234,7 @@ theorem Wsub_le_C₂ : Wsub N ≤ C₂ N := by
 
 theorem Wsub_card_odd : Odd (Nat.card ↥(Wsub N)) := by
   rw [Subgroup.card_map_of_injective (C₂ N).subtype_injective]
-  exact oddCore_odd' _
+  exact OddStandard.SmallF3.Omega.ff_odd_card_oddCore _
 
 theorem Wsub_inf_K₁ (h : T6CtxW N u p) : Wsub N ⊓ N.K₁ = ⊥ := by
   have hz2 : ¬ Odd (orderOf N.z) := by
@@ -272,7 +246,7 @@ theorem Wsub_inf_K₁ (h : T6CtxW N u p) : Wsub N ⊓ N.K₁ = ⊥ := by
   · rw [eq_bot_iff]
     intro x hx
     rw [Subgroup.mem_bot]
-    rcases t2C_zpowers_cases h.ctx.zz (hle hx) with h1 | h1
+    rcases zpowers_cases h.ctx.zz (hle hx) with h1 | h1
     · exact h1
     · exact absurd (h1 ▸ Wsub_odd hx.1) hz2
   · exact absurd (Wsub_odd (hle h.sec5.loc.z_mem_K₁).1) hz2
@@ -316,7 +290,7 @@ theorem R_le_R₂ (h : T6CtxW N u p) {R : Subgroup G} (hRp : IsPGroup p ↥R) (h
   have hSc : (S : Subgroup ↥(Wsub N)).Characteristic := Sylow.characteristic_of_normal S hSn
   set P : Subgroup G := (S : Subgroup ↥(Wsub N)).map (Wsub N).subtype with hP
   have hPnorm : Subgroup.normalizer (Wsub N : Set G) ≤ Subgroup.normalizer (P : Set G) :=
-    CFSG.LieType.BorelTits.normalizer_le_normalizer_map_of_characteristic _
+    Holt.General.NoRelevant.normalizer_le_normalizer_map _
   have hMW : M₂ N ≤ Subgroup.normalizer (Wsub N : Set G) := fun m hm =>
     Subgroup.mem_normalizer_fintype (fun w hw => Wsub_norm hm hw)
   have hPW : P ≤ Wsub N := Subgroup.map_subtype_le _

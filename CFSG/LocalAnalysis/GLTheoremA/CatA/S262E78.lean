@@ -7,6 +7,9 @@ public import CFSG.HardMathSupport.Timmesfeld.Steinberg.ThreeCharE8
 import CFSG.LocalAnalysis.GLTheoremA.CatC.KD264LieInnGoodLangTorus
 import CFSG.LocalAnalysis.GLTheoremB.MovingAround.Proofs.Inputs295e2
 public import CFSG.LocalAnalysis.GLTheoremA.CatC.KD264LieRowX1ExcMax
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import Certificates.Kernel.Direct.C13605
+import Certificates.Kernel.Direct.C13691O
 
 public section
 
@@ -128,7 +131,7 @@ theorem exists_perfect_centralizer_E78
     have hθ : thetaTupleG τ ζ (Multiplicative.toAdd u) = 1 := by
       funext i
       rw [h0]
-      exact theta_zero' ζ
+      exact HardMathSupport.Lang.E6Descent.DiagTorus.theta_zero ζ
     have hd1 : rootDiagUnit τ (thetaTupleG τ ζ (Multiplicative.toAdd u)) = 1 := by
       rw [hθ, rootDiagUnit_one]
     have hψx1 : ψ x = 1 := by
@@ -278,7 +281,7 @@ theorem fixed_perfect_gf2E7
     center_adjointGroup_eq_bot
     (fun x hx3 hx1 =>
       exists_perfect_centralizer_E78 2 (Or.inl ⟨rfl, rfl⟩) e7Neg e7Neg_smul exc_maxRank_E7
-        e7ThreeOrbit_check h7 K hK2 hperf helem x hx3 hx1)
+        CertificateChecks.KernelDirect.C13605.e7ThreeOrbitOK h7 K hK2 hperf helem x hx3 hx1)
     a ha1 ha3
 
 theorem good3On_gf2E7
@@ -323,7 +326,7 @@ theorem fixed_perfect_gf2E8
     center_adjointGroup_eq_bot
     (fun x hx3 hx1 =>
       exists_perfect_centralizer_E78 1 (Or.inr ⟨rfl, rfl⟩) e8Neg e8Neg_smul exc_maxRank_E8
-        e8ThreeOrbit_check h8 K hK2 hperf helem x hx3 hx1)
+        CertificateChecks.KernelDirect.C13691.e8ThreeOrbit_ok h8 K hK2 hperf helem x hx3 hx1)
     a ha1 ha3
 
 theorem good3On_gf2E8

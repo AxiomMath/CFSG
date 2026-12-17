@@ -5,6 +5,7 @@ public import CFSG.LieType.Steinberg.CentralExt.FixedFieldFunctional
 public import CFSG.LieType.Steinberg.CentralExt.PosLiftGen
 public import CFSG.LieType.Steinberg.CentralExt.SpinMinusPosLift
 public import CFSG.LieType.Steinberg.CentralExt.CoprimeSplit
+import CFSG.Mathlib.Algebra.Field.MinimalAxioms
 
 public noncomputable section
 
@@ -260,7 +261,7 @@ theorem rootData_short {α : Fin (Tag.rank .E6) → ℤ} {hα : IsRoot .E6 α} {
   lift := hY.2.1
   ker c hc := by
     rw [eq_zero_of_xPair_eq_one θ hθ hα hne hc]
-    exact TorusLift.x_zero hY.1
+    exact family_zero hY.1
   conj u hu e he c := hY.2.2 u hu e he c
 
 theorem rootData_long {α : Fin (Tag.rank .E6) → ℤ} {hα : IsRoot .E6 α} {hfix : rho α = α}
@@ -281,7 +282,7 @@ theorem rootData_long {α : Fin (Tag.rank .E6) → ℤ} {hα : IsRoot .E6 α} {h
   lift c := hY.2.1 _
   ker c hc := by
     rw [eq_zero_of_xF_eq_one θ hα hfix hc]
-    exact TorusLift.x_zero hY.1
+    exact family_zero hY.1
   conj u hu e he c := by
     rw [hY.2.2 u hu e he]
     exact congrArg Y (fixedPhi_mul θ (chiF θ hu hfix) c).symm
@@ -409,7 +410,7 @@ theorem twistedE6_exists_section_of_torus [Finite k] (hθ : ∀ c, θ (θ c) = c
     (twistedDatum_isCTGroupDatum θ hθ (iSup_twistedDatum_rootGroup θ hθ))
     (twistedDatum_steinbergExtras θ hθ) (twistedDatum_bruhatExtras θ) rfl (p := p) (k := k)
     (D := twistedDatum k θ)
-    (fun β hβ => HighestRoot.isPGroup_twistedE6_rootGroup θ
+    (fun β hβ => ClassicalInvolution.ModelFacts.isPGroup_twistedRootGroup_e6 θ
       (isRoot_of_mem_twistedDatum_roots θ hβ)) (coprime_card_torus θ hθ) hπ hcen hpk
     (x := xr θ hθ) (fun γ hγ => (hD γ hγ).par) (fun γ hγ => (hD γ hγ).xadd) (X := Xr hθ π)
     (fun γ hγ => (hD γ hγ).Xadd) (fun γ hγ => (hD γ hγ).lift) (fun γ hγ => (hD γ hγ).ker)

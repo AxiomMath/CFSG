@@ -80,13 +80,11 @@ theorem origArrs_get {c : ChainRecord} {n w nc : ℕ} {PI : ℕ → ℕ}
     unfold ChainRecord.origArrs
     rw [getElem!_pos _ i (by simp [hl]; omega)]
     simp [List.getD_eq_getElem?_getD, List.getElem?_eq_getElem (by rw [hl]; omega : i < _)]
-  rw [e, toArray_eq_of_bindListK (allN_spec hb i hi), CFSG.KC.Misc.PairCount.unpack_get hk]
+  rw [e, toArray_eq_of_bindListK (allN_spec hb i hi), SporSch.unpack_getT hk]
 
 theorem q_len' : qT.length = 8 := by
   have h : localRec.qWords.length = 8 := by decide +kernel
   rw [qT, List.length_map, h]
-
-theorem c_len'' : cT.length = 2 := by rw [cT, List.length_map, cInitT, List.length_map, lens.1]
 
 theorem qgens : GensRep co2PackedVecs qArrs QG 8 := by
   refine ⟨by rw [qRep.1, q_len'], fun j hj => ⟨(qT.getD j (0, 0)).2, ?_⟩⟩

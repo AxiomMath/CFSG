@@ -50,7 +50,7 @@ theorem PspSetting.noA2At_iff_syl [IsSimpleGroup G] {Ω : Set (Subgroup G)}
   constructor
   · intro h L hL l hl hlz hcomm
     obtain ⟨-, -, R', hR', hR'L, hR'N⟩ := h L hL l hl hlz hcomm
-    exact ⟨R', Q3CL.T3.isSylow2In_of_mem_RSet_of_le hΩ hL hR' hR'L, hNC ▸ hR'N⟩
+    exact ⟨R', AschTight.Sec6Gen.isSylow2In_of_mem_RSet_of_le hΩ hL hR' hR'L, hNC ▸ hR'N⟩
   · intro h L hL l hl hlz hcomm
     obtain ⟨P, hP, hPC⟩ := h L hL l hl hlz hcomm
     refine ⟨hL, ?_, P, mem_RSet_of_isSylow2In hL hP, hP.1, ?_⟩

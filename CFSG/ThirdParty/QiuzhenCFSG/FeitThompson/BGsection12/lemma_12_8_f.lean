@@ -70,7 +70,7 @@ public theorem CFSG.lemma_12_8_f
   let C : Subgroup G := Subgroup.centralizer ((S : Subgroup G) : Set G)
   have hXN : X ≤ N := by simpa [N] using hXN'
   have h8c :=
-    lemma_12_8_c (G := G) (M := M) (E := E) (E₁₂ := E₁₂) (E₁ := E₁)
+    CFSG.section12_lemma_12_8_c_core_pre (G := G) (M := M) (E := E) (E₁₂ := E₁₂) (E₁ := E₁)
       (E₂ := E₂) (E₃ := E₃) (A := A) (p := p) (S := S)
       hM hE hp hA hAS hScomm
   have hD_le_C : ambientDerivedSubgroup N ≤ C := by
@@ -79,8 +79,8 @@ public theorem CFSG.lemma_12_8_f
     simpa [N] using (Subgroup.le_normalizer (H := (S : Subgroup G)))
   have hSX_le_S : ⁅(S : Subgroup G), X⁆ ≤ (S : Subgroup G) := by
     simpa [N] using
-      section12_commutator_le_left_of_le_normalizer_pre
-        (G := G) (K := (S : Subgroup G)) (A := X) hXN
+      Quasithin.F112W.commutator_le_self_of_le_normalizer
+        (Y := G) (V := (S : Subgroup G)) (A := X) hXN
   have hCSX_le_N : subgroupCentralizerIn (S : Subgroup G) X ≤ N := by
     intro y hy
     exact hS_le_N

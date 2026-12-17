@@ -2,6 +2,9 @@ module
 
 public import CFSG.RankThree.PartTwo.Sec19.Item1923Defs
 import CFSG.RankThree.PartTwo.Sec18.Item189StepInspectIL3EvenTools
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
 
 public section
 
@@ -58,11 +61,6 @@ theorem kfl3_tr_dual (W : Submodule F (Fin 3 → F)) :
   obtain ⟨-, -, -, -, -, -, -, -, h, -⟩ := standard_automorphism_transport (K := F) (n := 3)
   exact h W
 
-theorem kfl3_finrank_map (A : GL (Fin 3) F) (W : Submodule F (Fin 3 → F)) :
-    Module.finrank F (W.map (mulVecLin (A : Matrix (Fin 3) (Fin 3) F))) =
-      Module.finrank F W :=
-  Sec20.Res7.finrank_map_gl A W
-
 theorem kfl3_finrank_eq {W U : Submodule F (Fin 3 → F)} (h : W = U) :
     Module.finrank F W = Module.finrank F U := by
   rw [h]
@@ -76,8 +74,8 @@ theorem kfl3_proper_map (A : GL (Fin 3) F) {W : Submodule F (Fin 3 → F)}
     ⊥ < W.map (mulVecLin (A : Matrix (Fin 3) (Fin 3) F)) ∧
       W.map (mulVecLin (A : Matrix (Fin 3) (Fin 3) F)) < ⊤ := by
   obtain ⟨h1, h2⟩ := (Sec20.Res7.bot_lt_lt_top_iff W).mp hW
-  exact kfl3_proper_of_finrank (by rw [kfl3_finrank_map]; exact h1)
-    (by rw [kfl3_finrank_map]; exact h2)
+  exact kfl3_proper_of_finrank (by rw [finrank_map_mulVecLin]; exact h1)
+    (by rw [finrank_map_mulVecLin]; exact h2)
 
 theorem kfl3_map_flip (A : GL (Fin 3) F) (σ : F ≃+* F) (W : Submodule F (Fin 3 → F)) :
     (projStabilizer W).map
@@ -85,13 +83,13 @@ theorem kfl3_map_flip (A : GL (Fin 3) F) (σ : F ≃+* F) (W : Submodule F (Fin 
           projectiveSL 3 F →* projectiveSL 3 F) =
       projStabilizer
         ((coordImage σ (dotOrth W)).map (mulVecLin (A : Matrix (Fin 3) (Fin 3) F))) := by
-  rw [Sec20.Res7.map_mulAut_mul, Sec20.Res7.map_mulAut_mul, kfl3_tr_dual, kfl3_tr_field,
+  rw [map_coe_mulAut_mul, map_coe_mulAut_mul, kfl3_tr_dual, kfl3_tr_field,
     kfl3_tr_conj]
 
 theorem kfl3_finrank_flip (A : GL (Fin 3) F) (σ : F ≃+* F) (W : Submodule F (Fin 3 → F)) :
     Module.finrank F ((coordImage σ (dotOrth W)).map
         (mulVecLin (A : Matrix (Fin 3) (Fin 3) F))) = 3 - Module.finrank F W := by
-  rw [kfl3_finrank_map, Sec20.Res7.finrank_coordImage, finrank_dotOrth]
+  rw [finrank_map_mulVecLin, Sec20.Res7.finrank_coordImage, finrank_dotOrth]
 
 theorem kfl3_flip_step (A : GL (Fin 3) F) (σ : F ≃+* F) {W : Submodule F (Fin 3 → F)}
     (hW : ⊥ < W ∧ W < ⊤) :
@@ -126,29 +124,6 @@ end Model
 
 section Transport
 
-theorem kfl3_map_conj_map {X Y : Type} [Group X] [Group Y] (e : X ≃* Y) (P : Subgroup X)
-    (g : X) :
-    (P.map (MulAut.conj g).toMonoidHom).map e.toMonoidHom =
-      (P.map e.toMonoidHom).map (MulAut.conj (e g)).toMonoidHom := by
-  rw [Subgroup.map_map, Subgroup.map_map]
-  congr 1
-  ext x
-  simp [MulAut.conj_apply]
-
-theorem kfl3_map_congr {X Y : Type} [Group X] [Group Y] (e : X ≃* Y) (α : MulAut X)
-    (P : Subgroup X) :
-    (P.map e.toMonoidHom).map (MulAut.congr e α : MulAut Y).toMonoidHom =
-      (P.map α.toMonoidHom).map e.toMonoidHom := by
-  rw [Subgroup.map_map, Subgroup.map_map]
-  congr 1
-  ext x
-  simp [MulAut.congr_apply]
-
-theorem kfl3_congr_back {X Y : Type} [Group X] [Group Y] (e : X ≃* Y) (α : MulAut X) :
-    MulAut.congr e.symm (MulAut.congr e α) = α := by
-  ext x
-  simp [MulAut.congr_apply]
-
 theorem kfl3_mem_inner_congr {X Y : Type} [Group X] [Group Y] (e : X ≃* Y) (α : MulAut X) :
     α ∈ CFSG.ComponentClassification.OuterAutomorphisms.inner X ↔
       MulAut.congr e α ∈ CFSG.ComponentClassification.OuterAutomorphisms.inner Y := by
@@ -159,7 +134,7 @@ theorem kfl3_mem_inner_congr {X Y : Type} [Group X] [Group Y] (e : X ≃* Y) (α
   · rintro ⟨y, hy⟩
     refine ⟨e.symm y, ?_⟩
     rw [← CFSG.ComponentClassification.OuterAutomorphisms.congr_conj e.symm y, hy,
-      kfl3_congr_back]
+      mulAut_congr_symm_congr]
 
 theorem kfl3_conj_of_stab {X : Type} [Group X] [Finite X] {n : ℕ}
     (e : X ≃* projectiveSL 3 (GaloisField 2 n)) {P Q : Subgroup X}

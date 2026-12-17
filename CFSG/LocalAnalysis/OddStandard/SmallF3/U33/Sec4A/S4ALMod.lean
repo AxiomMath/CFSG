@@ -147,7 +147,7 @@ theorem ctx_lmodel_of (h : Ctx0 t L S x₁ x₂ lam rho) : CtxLModelFacts L x₁
     · rw [hg]
       exact hrhoN
     · rw [hg]
-      exact mem_normalizer_of_conj_mem hlamB
+      exact HigherRank.YamadaG23.y4_mem_normalizer_of_conj_mem hlamB
   have hKE : ∀ k ∈ L ⊓ normalizer ((baseGrp x₁ x₂ : Subgroup G) : Set G),
       ∀ e ∈ fourGrp x₁ x₂, k * e * k⁻¹ ∈ fourGrp x₁ x₂ := by
     rintro k ⟨-, hkN⟩ e he

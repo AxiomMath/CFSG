@@ -21,7 +21,7 @@ theorem false_of_config (hn : 4 ≤ n) (h42 : ¬ (n = 4 ∧ f = 1))
   have := EvenCatalog.finite_mulAut_primeFormP (C := (1 : GL (Fin n) K)) h
   have hXn := inner_normal (primeFormP h ((1 : GL (Fin n) K) : Matrix (Fin n) (Fin n) K))
   have hq : ¬(n = 3 ∧ 2 ^ f = 2) := fun h3 => by omega
-  obtain ⟨t, htE, htX⟩ := IsConcreteLE.not_le_iff_exists.mp hc.not_le
+  obtain ⟨t, htE, htX⟩ := not_le_iff_exists_mem_notMem.mp hc.not_le
   have ht1 : t ≠ 1 := fun h1 => htX (h1 ▸ one_mem _)
   rcases rigid_or_bar h hn h42 htX (hc.elemAbelian.2 t htE) with hrig | ⟨hev, σ, hσ, θ, hθ⟩
   · exact hc.not_rigidInvolution htE ht1 hrig

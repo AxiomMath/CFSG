@@ -9,9 +9,6 @@ namespace CFSG.Quasithin.SmithD37
 
 variable {V : Type} [CommGroup V] [Finite V]
 
-theorem natCard_eq_two_pow_rk (hV : ∀ v : V, v ^ 2 = 1) : Nat.card V = 2 ^ rk V :=
-  card_eq_two_pow_of_isPGroup (isPGroup_two_of_sq_eq_one hV)
-
 theorem rkIdx_le_of_rAV_le {X A : Subgroup (MulAut V)} (hA : IsA2 X A) {c : ℕ}
     (hr : rAV A ≤ c) : rkIdx (fixV A) ≤ c * rk A := by
   have h1 := hA.rAV_mul

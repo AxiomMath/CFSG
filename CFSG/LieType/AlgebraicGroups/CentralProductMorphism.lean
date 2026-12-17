@@ -72,7 +72,7 @@ theorem centralProductAlgHom_point_eq
           (TauCeti.AffineGroup.Product.pointsMulEquiv (R := k) (A := A) y).2 := by
   let phi : (M ⊗[k] M) →ₐ[k] A :=
     y.ofConv.comp (Algebra.TensorProduct.map (iT : M →ₐ[k] T) (iD : M →ₐ[k] D))
-  have hraw := TauCeti.Bialgebra.toConv_comp_comulAlgHom (R := k) (H := M) (A := A)
+  have hraw := AlgHom.toConv_comp_comulAlgHom (R := k) (H := M) (A := A)
     (phi := phi)
   have hleft : phi.comp
       (TauCeti.Bialgebra.TensorProduct.includeLeft (R := k) (H₁ := M) (H₂ := M)).toAlgHom =

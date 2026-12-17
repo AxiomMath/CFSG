@@ -4,6 +4,9 @@ public import CFSG.Quasithin.EmptyFaithfulMultiple.Lemma15412Two
 public import CFSG.Quasithin.EmptyFaithfulMultiple.Lemma15412Quot
 public import CFSG.Quasithin.EmptyFaithfulMultiple.Lemma15412Five
 public import CFSG.Quasithin.EmptyFaithfulMultiple.Lemma15412Psi
+import CFSG.GroupTheory.ElementaryAbelianTransport
+import CFSG.Shared.LocalAnalysis.QuasithinUnique.Defs
+import CFSG.Shared.Mathlib.GroupTheory.Index_5
 
 public section
 
@@ -97,7 +100,7 @@ theorem relIndex_sup_eq_mul (hY : IsYFamily T Y) (hYM : Y ≤ M) :
   rw [h.inf_centralizer_commutator_eq hY hYM]
   have hOT : pCoreOf 2 (Y ⊔ T) ≤ T := pCoreOf_le_of_isSylowTwoOf h.isSylowTwoOf_sup
   have e1 := Subgroup.relIndex_mul_relIndex (pCoreOf 2 (Y ⊔ T)) T (Y ⊔ T) hOT le_sup_right
-  rw [relIndex_sup_eq (basic hY).2.1, h.inf_eq_pCoreOf hY hYM] at e1
+  rw [GroupTheory.relIndex_sup_eq_relIndex_inf_ctl (isYFamily_basic hY).2.1, h.inf_eq_pCoreOf hY hYM] at e1
   have e2 : T ⊓ Subgroup.centralizer (U : Set G) = pCoreOf 2 (Y ⊔ T) := by
     have e3 := h.inf_centralizer_commutator_eq hY hYM
     apply le_antisymm
@@ -147,8 +150,8 @@ theorem six_two (hY : IsYFamily T Y) (hYM : Y ≤ M)
   have s₂ := B.sub hL₂
   have hZ₁M : Subgroup.zpowers f₁ ≤ autI h.elem M := Subgroup.zpowers_le.mpr (B.le_autI hL₁ hf₁)
   have hZ₂M : Subgroup.zpowers f₂ ≤ autI h.elem M := Subgroup.zpowers_le.mpr (B.le_autI hL₂ hf₂)
-  have ho₁ := odd_orderOf_of_isElemAbelian (isElemAbelian_zpowers (hp h3₁))
-  have ho₂ := odd_orderOf_of_isElemAbelian (isElemAbelian_zpowers (hp h3₂))
+  have ho₁ := odd_orderOf_of_isElemAbelian (isElemAbelian_zpowers_of_pow_eq_one (hp h3₁))
+  have ho₂ := odd_orderOf_of_isElemAbelian (isElemAbelian_zpowers_of_pow_eq_one (hp h3₂))
   have hc₁ : Nat.card (Subgroup.zpowers f₁) = 3 := by rw [Nat.card_zpowers, h3₁]
   have hc₂ : Nat.card (Subgroup.zpowers f₂) = 3 := by rw [Nat.card_zpowers, h3₂]
   have hodd3 : Odd 3 := by decide
@@ -328,7 +331,7 @@ theorem six_two (hY : IsYFamily T Y) (hYM : Y ≤ M)
     refine mem_normalizer_psi h.elem h.le_normalizer (hYM hy) ?_
     have hyD : convI h.elem ⟨y, h.le_normalizer (hYM hy)⟩ ∈
         Subgroup.zpowers f₁ ⊔ Subgroup.zpowers f₂ := hD ▸ h.convI_mem_autI' hy (hYM hy)
-    rw [conjAut_eq_map, MonoidHom.map_zpowers]
+    rw [B3.conjAut_eq_map_conj, MonoidHom.map_zpowers]
     congr 1
     show convI h.elem ⟨y, h.le_normalizer (hYM hy)⟩ * f *
       (convI h.elem ⟨y, h.le_normalizer (hYM hy)⟩)⁻¹ = f

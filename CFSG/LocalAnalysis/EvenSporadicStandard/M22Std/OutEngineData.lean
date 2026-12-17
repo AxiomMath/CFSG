@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.EvenSporadicStandard.M22Std.OutEngine
 public import CFSG.LocalAnalysis.EvenSporadicStandard.M22Std.OutLift
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 
@@ -9,22 +11,17 @@ namespace CFSG.EvenSporadicStandard.M22Std
 
 open Subgroup CFSG.EvenSporadicStandard.Fin76b CFSG.EvenSporadicStandard.M23Std
 
-theorem autConj_mul_conj {Y : Type} [Group Y] (α : MulAut Y) (x : Y) :
-    α * MulAut.conj x * α⁻¹ = MulAut.conj (α x) := by
-  ext y
-  simp [MulAut.conj_apply]
-
 theorem SylowWitness.F_unique {Y : Type} [Group Y] (hcZ : Subgroup.center Y = ⊥)
     {S : Subgroup (MulAut Y)} {t t' : Y} {F F' : Subgroup Y} (W : SylowWitness Y S t F)
     (W' : SylowWitness Y S t' F') : F = F' := by
   have hinj : Function.Injective (MulAut.conj : Y →* MulAut Y) :=
-    HypOne.conj_injective_of_center_eq_bot hcZ
+    conj_injective_of_center_bot hcZ
   have hE : innerImage Y F' = innerImage Y F := by
     refine W.e16.unique _ W'.e16.inner_le ?_ ?_ ?_ ?_ ?_ ?_
     · rintro α hα _ ⟨x, hx, rfl⟩
       refine ⟨α x, (W'.e16.normal α hα x).1 hx, ?_⟩
       show MulAut.conj (α x) = α * MulAut.conj x * α⁻¹
-      exact (autConj_mul_conj α x).symm
+      exact (mul_conj_mul_inv α x).symm
     · rintro _ ⟨x, hx, rfl⟩ _ ⟨y, hy, rfl⟩
       show MulAut.conj x * MulAut.conj y = MulAut.conj y * MulAut.conj x
       rw [← map_mul, ← map_mul, W'.e16.comm x hx y hy]
@@ -38,7 +35,7 @@ theorem SylowWitness.F_unique {Y : Type} [Group Y] (hcZ : Subgroup.center Y = �
       refine W'.e16.cent γ fun x hx => ?_
       have h1 := hcomm (MulAut.conj x) ⟨x, hx, rfl⟩
       have h2 : MulAut.conj (γ x) = MulAut.conj x := by
-        rw [← autConj_mul_conj γ x]
+        rw [← mul_conj_mul_inv γ x]
         calc γ * MulAut.conj x * γ⁻¹ = MulAut.conj x * γ * γ⁻¹ := by rw [h1]
           _ = MulAut.conj x := by group
       exact hinj h2
@@ -51,9 +48,9 @@ theorem SylowWitness.F_unique {Y : Type} [Group Y] (hcZ : Subgroup.center Y = �
           ext β
           constructor
           · rintro ⟨α, hα, rfl⟩
-            exact ⟨α x, ⟨α, hα, rfl⟩, (autConj_mul_conj α x).symm⟩
+            exact ⟨α x, ⟨α, hα, rfl⟩, (mul_conj_mul_inv α x).symm⟩
           · rintro ⟨_, ⟨α, hα, rfl⟩, rfl⟩
-            exact ⟨α, hα, (autConj_mul_conj α x).symm⟩
+            exact ⟨α, hα, (mul_conj_mul_inv α x).symm⟩
         rw [hset, Set.ncard_image_of_injective _ hinj]
         exact hx8
   exact (Subgroup.map_injective hinj hE).symm

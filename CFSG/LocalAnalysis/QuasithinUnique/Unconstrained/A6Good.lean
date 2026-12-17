@@ -2,6 +2,10 @@ module
 
 public import CFSG.LocalAnalysis.QuasithinUnique.Unconstrained.A6Endgame
 public import CFSG.LocalAnalysis.QuasithinUnique.Unconstrained.A6Datum
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
 
 public section
 
@@ -126,31 +130,6 @@ section Conj
 
 variable {G : Type*} [Group G]
 
-theorem centralizer_conj_singleton (z g : G) :
-    Subgroup.centralizer ({g⁻¹ * z * g} : Set G) =
-      (Subgroup.centralizer ({z} : Set G)).map (MulAut.conj g⁻¹).toMonoidHom := by
-  ext x
-  rw [Subgroup.mem_centralizer_singleton_iff, Subgroup.mem_map]
-  constructor
-  · intro hx
-    refine ⟨g * x * g⁻¹, Subgroup.mem_centralizer_singleton_iff.mpr ?_, ?_⟩
-    · calc g * x * g⁻¹ * z = g * (x * (g⁻¹ * z * g)) * g⁻¹ := by group
-        _ = g * ((g⁻¹ * z * g) * x) * g⁻¹ := by rw [hx]
-        _ = z * (g * x * g⁻¹) := by group
-    · show g⁻¹ * (g * x * g⁻¹) * g⁻¹⁻¹ = x
-      group
-  · rintro ⟨y, hy, rfl⟩
-    have hy' : y * z = z * y := Subgroup.mem_centralizer_singleton_iff.mp hy
-    show g⁻¹ * y * g⁻¹⁻¹ * (g⁻¹ * z * g) = g⁻¹ * z * g * (g⁻¹ * y * g⁻¹⁻¹)
-    calc g⁻¹ * y * g⁻¹⁻¹ * (g⁻¹ * z * g) = g⁻¹ * (y * z) * g := by group
-      _ = g⁻¹ * (z * y) * g := by rw [hy']
-      _ = g⁻¹ * z * g * (g⁻¹ * y * g⁻¹⁻¹) := by group
-
-theorem centralizer_zpowers_eq (a : G) :
-    Subgroup.centralizer ((Subgroup.zpowers a : Subgroup G) : Set G) =
-      Subgroup.centralizer ({a} : Set G) := by
-  rw [Subgroup.zpowers_eq_closure, Subgroup.centralizer_closure]
-
 end Conj
 
 section Good
@@ -191,7 +170,7 @@ theorem A6Datum.good_of_conj {t zK : G} (D : A6Datum N) (h : Lv2521 N t zK) {g :
     (Subgroup.zpowers_le.mpr (N.tuple.center_le hzT |> fun hzS => hs.setting.le (N.S_le_T hzS)))
   have hCharz : CharTwo (Subgroup.centralizer ({N.z} : Set G)) := by
     have := hs.setting.charTwo.inf_centralizer hzM hzpow2
-    rwa [centralizer_zpowers_eq, inf_eq_right.mpr hCzM] at this
+    rwa [centralizer_zpowers_om, inf_eq_right.mpr hCzM] at this
   have hCharu : CharTwo (Subgroup.centralizer ({u} : Set G)) := by
     rw [hu, centralizer_conj_singleton]
     exact (charTwo_map_equiv_iff (MulAut.conj g⁻¹) _).mpr hCharz
@@ -202,7 +181,7 @@ theorem A6Datum.good_of_conj {t zK : G} (D : A6Datum N) (h : Lv2521 N t zK) {g :
     exact Subgroup.mem_centralizer_singleton_iff.mpr htu.symm
   have hChartu : CharTwo (Subgroup.centralizer ({u} : Set G) ⊓ Subgroup.centralizer ({t} : Set G)) := by
     have := hCharu.inf_centralizer htC htpow2
-    rwa [centralizer_zpowers_eq] at this
+    rwa [centralizer_zpowers_om] at this
   have hGt : Subgroup.centralizer ({t} : Set G) ≤ Subgroup.normalizer (N.K : Set G) := by
     rw [h.concl2518.2.1]
     refine sup_le (sup_le ?_ ?_) ?_
@@ -220,7 +199,7 @@ theorem A6Datum.good_of_conj {t zK : G} (D : A6Datum N) (h : Lv2521 N t zK) {g :
     fun k hk => ⟨hk.2, hKt hk.1⟩
   have hYnorm : Y ≤ Subgroup.normalizer ((N.K ⊓ Subgroup.centralizer ({u} : Set G) : Subgroup G) :
       Set G) :=
-    CFSG.RankThreeCoreUniqueness.Helpers.common_normalizer_le_normalizer_inf _ _ _
+    SignalizerFunctor.Helpers.normalizer_inf_of_le _ _ _
       (inf_le_right.trans hGt) (inf_le_left.trans Subgroup.le_normalizer)
   have hCharKu : CharTwo (N.K ⊓ Subgroup.centralizer ({u} : Set G)) :=
     CharTwo.of_normal hChartu hKuY

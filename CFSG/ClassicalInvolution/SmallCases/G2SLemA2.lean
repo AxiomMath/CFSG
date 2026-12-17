@@ -3,6 +3,7 @@ module
 public import CFSG.ClassicalInvolution.SmallCases.G2SLemA
 public import CFSG.ClassicalInvolution.SmallCases.G2SModel
 public import CFSG.ClassicalInvolution.SmallCases.G2SRange
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
 
 public section
 

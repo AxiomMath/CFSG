@@ -14,11 +14,6 @@ open Matrix CFSG.LieType.Universal.Unitary CFSG.LieType.BorelTits
 
 variable {F : Type} [Field F] [Finite F] [CharP F 2] {f n : ℕ}
 
-omit [Finite F] [CharP F 2] in
-private theorem unitaryFieldData_of_card (hF : Nat.card F = (2 ^ f) ^ 2) (hf : 1 ≤ f) :
-    UnitaryFieldData 2 f F :=
-  ⟨Nat.prime_two, hf, by rw [hF, ← pow_mul, mul_comm]⟩
-
 theorem exists_scalar_of_commute_SU (hF : Nat.card F = (2 ^ f) ^ 2) (hf : 1 ≤ f) (_hn : 3 ≤ n)
     {B : GL (Fin n) F}
     (hB : ∀ u : SU (unitaryInvolution F 2 f) n, B * (u : GL (Fin n) F) = (u : GL (Fin n) F) * B) :
@@ -47,7 +42,7 @@ theorem exists_scalar_of_commute_SU (hF : Nat.card F = (2 ^ f) ^ 2) (hf : 1 ≤ 
     calc N * g = P * (B * (u : GL (Fin n) F)) * P⁻¹ := key1
       _ = P * ((u : GL (Fin n) F) * B) * P⁻¹ := by rw [hB u]
       _ = g * N := key2.symm
-  have hUFD : UnitaryFieldData 2 f F := unitaryFieldData_of_card hF hf
+  have hUFD : UnitaryFieldData 2 f F := SeitzReduction.SymplecticPilot.ctua_unitaryFieldData hF hf
   obtain ⟨q, hqprime, hqdvd⟩ := Nat.exists_prime_and_dvd (show 2 ^ f + 1 ≠ 1 by
     have := Nat.one_le_two_pow (n := f); omega)
   have hNmem := TableBUE.mem_scalars_of_commute (n := f) (d := n) (p := q) hUFD hqprime hqdvd hcomm
@@ -80,7 +75,7 @@ theorem exists_scalar_of_mem_center (hF : Nat.card F = (2 ^ f) ^ 2) (hf : 1 ≤ 
     rw [hdetz, Matrix.GeneralLinearGroup.det_scalar, Fintype.card_fin] at h1
     exact h1.symm
   have hq : c ^ (2 ^ f + 1) = 1 := by
-    have hUFD : UnitaryFieldData 2 f F := unitaryFieldData_of_card hF hf
+    have hUFD : UnitaryFieldData 2 f F := SeitzReduction.SymplecticPilot.ctua_unitaryFieldData hF hf
     obtain ⟨P, hP⟩ := exists_wittMatrix (p := 2) (f := f) hF n
     have hval : ((conjEquiv P hP z : SUid (unitaryInvolution F 2 f) n) : GL (Fin n) F)
         = Matrix.GeneralLinearGroup.scalar (Fin n) c := by

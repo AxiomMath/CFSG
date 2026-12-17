@@ -10,6 +10,7 @@ public import CFSG.GH74.GLS.Statements
 public import CFSG.Fischer.Classification.Recognition.PSU6
 public import CFSG.LocalAnalysis.RankTwoShapes.UnitaryFour.Bridge
 public import CFSG.LocalAnalysis.WeakClosure81.SevenKDefs
+import CFSG.Shared.Quasithin.Background.A3StructureDefs_2
 
 public section
 

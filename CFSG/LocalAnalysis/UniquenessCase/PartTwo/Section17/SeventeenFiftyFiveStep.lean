@@ -9,6 +9,9 @@ public import CFSG.Quasithin.Vol2.Ch5Sec1L34DiscAut
 public import CFSG.SignalizerFunctorTheorem.CatalogBridge.StabilizerLift
 public import CFSG.RankThree.PartOne.K1320.L4Final
 public import CFSG.LocalAnalysis.UniquenessCase.UC6S846b
+import CFSG.Mathlib.GroupTheory.IsSubnormal
+import CFSG.Mathlib.GroupTheory.Index
+import CFSG.Shared.LocalAnalysis.QuasithinUnique.Defs
 
 public section
 
@@ -26,7 +29,7 @@ theorem prime_dvd_card_inf_normalizer_of_isL2_bar2 {L U : Subgroup G} {n r : ℕ
     (hL2 : IsL2 (Bar2 L) n) (hSyl : CFSG.QuasithinUnique.IsSylowTwoOf U L)
     (hrdvd : r ∣ 2 ^ n - 1) :
     r ∣ Nat.card ↥(L ⊓ Subgroup.normalizer (U : Set G)) := by
-  have hn2 : 2 ≤ n := s13_two_le_of_isL2 hL2
+  have hn2 : 2 ≤ n := UC22.two_le_of_isL2 hL2
   have hL2bar : IsL2 (borelQuotL L) n := isL2_LBar hL2
   have hPSL : CFSG.Quasithin.IsPSL 2 2 n (borelQuotL L) :=
     (CFSG.Blueprint.LieModel.classical_iff (by decide)).1 hL2bar
@@ -47,7 +50,7 @@ theorem relIndex_inf_normalizer_eq_bar {L U : Subgroup G}
       (borelQuotL L ⊓
         Subgroup.normalizer (borelQuotU L U : Set (borelQuotY L))).relIndex (borelQuotL L) := by
   have hK : pCoreOf 2 L ≤ U :=
-    CFSG.Quasithin.B6.pCoreOf_two_le_of_isSylowTwoOf hSyl
+    Quasithin.pCoreOf_le_of_isSylowTwoOf hSyl
   have hKL : borelQuotK L ≤ L.subgroupOf (borelQuotN L) := by
     intro x hx
     have hx' : (x : G) ∈ pCoreOf 2 L := by
@@ -77,7 +80,7 @@ theorem relIndex_inf_normalizer_eq_bar {L U : Subgroup G}
 theorem relIndex_inf_normalizer_of_isL2_bar2 {L U : Subgroup G} {n : ℕ}
     (hL2 : IsL2 (Bar2 L) n) (hSyl : CFSG.QuasithinUnique.IsSylowTwoOf U L) :
     (L ⊓ Subgroup.normalizer (U : Set G)).relIndex L = 2 ^ n + 1 := by
-  have hn2 : 2 ≤ n := s13_two_le_of_isL2 hL2
+  have hn2 : 2 ≤ n := UC22.two_le_of_isL2 hL2
   have hL2bar : IsL2 (borelQuotL L) n := isL2_LBar hL2
   have hPSL : CFSG.Quasithin.IsPSL 2 2 n (borelQuotL L) :=
     (CFSG.Blueprint.LieModel.classical_iff (by decide)).1 hL2bar
@@ -192,8 +195,8 @@ theorem not_dvd_relIndex_inf_normalizer_of_isL2_bar2 {L U : Subgroup G} {n r : �
     have h3 : 1 ≤ 2 ^ n := Nat.one_le_two_pow
     omega
   rw [h2] at h1
-  have hn2 : 2 ≤ n := s13_two_le_of_isL2 hL2
-  exact (CFSG.RankThree.PartOne.K1320.prime_ne_two_of_dvd_two_pow_sub_one (f := n) (by omega) hrdvd)
+  have hn2 : 2 ≤ n := UC22.two_le_of_isL2 hL2
+  exact (ne_two_of_dvd_two_pow_sub_one (f := n) (by omega) hrdvd)
     ((Nat.prime_dvd_prime_iff_eq hr Nat.prime_two).mp h1)
 
 theorem not_dvd_relIndex_inf_normalizer_of_isSz_bar2
@@ -218,7 +221,7 @@ theorem not_dvd_relIndex_inf_normalizer_of_isSz_bar2
     omega
   rw [h2] at h1
   have h3 : 3 ≤ n := (s13_odd_three_le_of_isSz hSz).2
-  exact (CFSG.RankThree.PartOne.K1320.prime_ne_two_of_dvd_two_pow_sub_one (f := n) (by omega) hrdvd)
+  exact (ne_two_of_dvd_two_pow_sub_one (f := n) (by omega) hrdvd)
     ((Nat.prime_dvd_prime_iff_eq hr Nat.prime_two).mp h1)
 
 theorem exists_conj_le_normalizer_inf_of_isL2_bar2 {L U X : Subgroup G} {n r : ℕ}
@@ -228,7 +231,7 @@ theorem exists_conj_le_normalizer_inf_of_isL2_bar2 {L U X : Subgroup G} {n r : �
   have : Fact r.Prime := ⟨hr⟩
   have hX : IsPGroup r X :=
     IsPGroup.of_card (n := 1) (by rw [hXcard, pow_one])
-  exact CFSG.LieType.Chevalley.exists_conj_le_of_not_dvd_index hXL hX
+  exact EvenSmallLie.OmegaEight.Stage2.exists_conj_le_of_not_dvd hXL hX
     (not_dvd_relIndex_inf_normalizer_of_isL2_bar2 hL2 hSyl hr hrdvd)
 
 theorem exists_conj_le_normalizer_inf_of_isSz_bar2
@@ -239,7 +242,7 @@ theorem exists_conj_le_normalizer_inf_of_isSz_bar2
   have : Fact r.Prime := ⟨hr⟩
   have hX : IsPGroup r X :=
     IsPGroup.of_card (n := 1) (by rw [hXcard, pow_one])
-  exact CFSG.LieType.Chevalley.exists_conj_le_of_not_dvd_index hXL hX
+  exact EvenSmallLie.OmegaEight.Stage2.exists_conj_le_of_not_dvd hXL hX
     (not_dvd_relIndex_inf_normalizer_of_isSz_bar2 hSz hSyl hr hrdvd)
 
 theorem powerMap_of_isSz_bar2
@@ -322,7 +325,7 @@ theorem powerMap_of_isSz_bar2
       by_contra h
       push Not at h
       exact (Group.IsPerfect.not_isMulCommutative (Bar2 L)) (IsMulCommutative.mk ⟨h⟩)
-    exact CFSG.SignalizerFunctorTheorem.CatalogBridge.center_eq_bot_of_isSimpleGroup_of_noncomm
+    exact sd_center_eq_bot_of_simple
       hsimple hnc
   have hqpow : q ^ 2 ^ m = 1 := by
     have h1 : (MulAut.conj q) ^ 2 ^ m = 1 := by rw [← hq]; exact hαpow
@@ -539,7 +542,7 @@ theorem exists_conj_eq_of_card_prime {U V P : Subgroup G} {r : ℕ}
     exact Nat.Coprime.pow_left m (Nat.coprime_two_left.mpr (hr.odd_of_ne_two hr2))
   have hcardY : Nat.card Y = r * Nat.card P := by
     have h1 : P.relIndex (U ⊔ P) = P.relIndex U :=
-      CFSG.Quasithin.A4.relIndex_sup_eq_of_le_normalizer' hUP
+      relIndex_sup_of_le_normalizer_ctl hUP
     have h2 := Subgroup.relIndex_mul_card P U
     rw [hUP1, Subgroup.card_bot, mul_one, hU] at h2
     have h3 := Subgroup.relIndex_mul_card P (U ⊔ P)
@@ -565,7 +568,7 @@ theorem exists_conj_eq_of_card_prime {U V P : Subgroup G} {r : ℕ}
   obtain ⟨p, hp, u, hu, hgpu⟩ :=
     (CFSG.Quasithin.F1.mem_sup_iff_exists_mul_of_normalizes hUP).mp hgY'
   have hUu : U.map (MulAut.conj u).toMonoidHom = U :=
-    CFSG.Quasithin.A38.map_conj_eq_iff.mpr (Subgroup.le_normalizer hu)
+    WeakClosure81.NGM.map_conj_eq_self_iff.mpr (Subgroup.le_normalizer hu)
   have hconj : U.map (MulAut.conj g).toMonoidHom =
       U.map (MulAut.conj p).toMonoidHom := by
     have e1 : (MulAut.conj g).toMonoidHom =
@@ -654,7 +657,7 @@ theorem exists_involution_inverts_of_isL2
     CFSG.Blueprint.LieModel.statedClassicalModel hL2 (by decide)
   let := hfield
   let := hfin
-  have hf : 2 ≤ n := s13_two_le_of_isL2 hL2
+  have hf : 2 ≤ n := UC22.two_le_of_isL2 hL2
   let e' : Bar2 L ≃* CFSG.BenderSuzuki.MatrixGroups.PSL2MatrixGroup K :=
     e.trans (CFSG.Assembly.LowTwoRank.projectiveSpecialLinearGroupEquivStatedProj 2 K).symm
   have hstruct :=

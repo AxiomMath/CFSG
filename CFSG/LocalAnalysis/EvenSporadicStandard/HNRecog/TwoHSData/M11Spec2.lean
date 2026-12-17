@@ -61,7 +61,7 @@ theorem m11GroupOK_spec (h : m11GroupOK (subgroupList invCap [y0Word, vWord]) = 
   · have := (commTT_iff hry hrv).2 hcon
     rw [this] at hnc
     exact absurd hnc (by decide)
-  · exact (tblEq_iff_eq (rep_relTab hry hrv hiy' hiv' w) hid).1
+  · exact (KS.Tbl.tblEq_iff_eq (rep_relTab hry hrv hiy' hiv' w) hid).1
       (List.all_eq_true.1 hrel w hw)
   · have hle : closure (elemW '' {w | w ∈ [y0Word, i0Word]}) ≤ m11K := by
       rw [closure_le]

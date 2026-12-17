@@ -66,7 +66,7 @@ theorem u3Z1_le_u3K1 {L1 L2 S : Subgroup G}
     (_h1 : VU3Big L1) (_hB2 : VBig L2) (_h2 : VL2 L2)
     (_hZI : L1 ⊔ Q1 L1 L2 S ≤ Subgroup.centralizer (Z1 L1 L2 S : Set G)) :
     Z1 L1 L2 S ≤ u3K1 L1 L2 S := by
-  refine le_inf (omegaOneCenterOf_le (Q1 L1 L2 S)) ?_
+  refine le_inf (RankThree.PartTwo.Sec15.SimsBaumann.sbl2triv_omega_le (Q1 L1 L2 S)) ?_
   rw [Subgroup.le_centralizer_iff]
   have hQ1core : pCoreOf 2 (Q1 L1 L2 S) = Q1 L1 L2 S :=
     le_antisymm (pCoreOf_le 2 (Q1 L1 L2 S))
@@ -129,7 +129,7 @@ theorem u3Z1_le_u3X1 {L1 L2 S : Subgroup G}
   have hZ1Z2 : Z1 L1 L2 S ≤ Z2 L1 L2 S :=
     (str86_caseI_basics hF hSB h1 hB2 h2 hZI).2.1
   have hZ1Y : Z1 L1 L2 S ≤ u3Y L1 L2 S :=
-    le_inf hZ1Z2 (omegaOneCenterOf_le (Q1 L1 L2 S))
+    le_inf hZ1Z2 (RankThree.PartTwo.Sec15.SimsBaumann.sbl2triv_omega_le (Q1 L1 L2 S))
   exact hZ1Y.trans (u3Y_le_u3X1 (L1 := L1) (L2 := L2) (S := S))
 
 omit [Finite G] in

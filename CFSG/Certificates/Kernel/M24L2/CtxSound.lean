@@ -3,6 +3,7 @@ module
 
 public import CFSG.Certificates.Kernel.M24L2.BfsSound
 public import CFSG.CGT.M24R.L2EnumBase
+import CFSG.Init.Data.Array.Basic
 
 public section
 
@@ -169,7 +170,7 @@ theorem ctx_lt' {k : Nat} (hk : k < 65536) :
     (mkCtx ()).lt[k]! = tabC (if L.contains k = true then 16 * k else idC) := by
   have hs : (mkCtx ()).ld.size = 65536 := lBFS_twin.1
   change ((lBFS ()).map fun o => wTab (o.getD []))[k]! = _
-  rw [getElem!_map_of_lt _ _ (by rw [lBFS_twin.1]; exact hk)]
+  rw [getElem!_map_lt _ _ (by rw [lBFS_twin.1]; exact hk)]
   have hr := hR k hk
   rcases h : (lBFS ())[k]! with _ | w
   · rw [h] at hr
@@ -240,5 +241,17 @@ theorem ctxCheck_of (hnd : L.Nodup) (hL : ∀ m ∈ L, m < 65536) (hlen : L.leng
   rw [tab_of_mem hR hc, codeOf_tabC ((mem_codes_iff hR).1 hc).1]
 
 end Reach
+
+end CFSG.KC.M24L2
+
+end
+
+namespace CFSG.KC.M24L2
+open CFSG.Sporadic.Th.Native
+open CFSG.CGT.M24R
+
+public theorem commT_tabC (a b : Nat) : commT (tabC a) (tabC b) = commK a b := by
+  unfold commT commK
+  rw [compT_tabC, compT_tabC, beq_tabC (mulC_lt _ _) (mulC_lt _ _)]
 
 end CFSG.KC.M24L2

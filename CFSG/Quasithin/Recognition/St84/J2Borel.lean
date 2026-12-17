@@ -133,7 +133,7 @@ theorem J2Y.card_normalizer :
     have h := Subgroup.card_dvd_of_le hS
     have hScard : Nat.card ↥j2CtxA.S = 128 := by
       have h2 : twoPart (⊤ : Subgroup ↥CFSG.Sporadic.J2.J) = 2 ^ 7 :=
-        CFSG.Quasithin.S1421QA17.twoPart_eq_of_card (n := 7) (m := 4725) (by norm_num) (by
+        H13.F431.Un.OL.tfc_twoPart_eq_of_card (n := 7) (m := 4725) (by norm_num) (by
           rw [Subgroup.card_top, CFSG.Sporadic.J2.card_J]
           norm_num)
       rw [IsSylowTwoOf.card_eq j2A_sylow, h2]

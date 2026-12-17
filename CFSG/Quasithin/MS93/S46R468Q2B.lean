@@ -2,6 +2,11 @@ module
 
 public import CFSG.Quasithin.MS93.S46R468N1
 public import CFSG.Quasithin.MS93.S46R468B3
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Mathlib.LinearAlgebra.Dimension.Finrank
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Lattice_2
+import CFSG.Shared.Mathlib.SetTheory.Cardinal.Finite_2
 
 public section
 
@@ -17,28 +22,13 @@ section General
 
 variable {𝔾 : Type*} [Group 𝔾]
 
-theorem eq_of_card_two {P : Subgroup 𝔾} (hP : Nat.card P = 2) {a b : 𝔾} (ha : a ∈ P)
-    (hb : b ∈ P) (ha1 : a ≠ 1) (hb1 : b ≠ 1) : a = b := by
-  obtain ⟨y, -, hy⟩ := (Nat.card_eq_two_iff' (1 : P)).mp hP
-  have h1 : (⟨a, ha⟩ : P) = y := hy _ fun h => ha1 (congrArg Subtype.val h)
-  have h2 : (⟨b, hb⟩ : P) = y := hy _ fun h => hb1 (congrArg Subtype.val h)
-  exact congrArg Subtype.val (h1.trans h2.symm)
-
-theorem exists_ne_one_of_card_two {P : Subgroup 𝔾} (hP : Nat.card P = 2) :
-    ∃ a ∈ P, a ≠ 1 := by
-  by_contra h
-  push Not at h
-  have : P = ⊥ := (Subgroup.eq_bot_iff_forall P).mpr h
-  rw [this, Subgroup.card_bot] at hP
-  omega
-
 theorem eq_of_card_two_of_mem {P Q : Subgroup 𝔾} (hP : Nat.card P = 2) (hQ : Nat.card Q = 2)
     {a : 𝔾} (haP : a ∈ P) (haQ : a ∈ Q) (ha1 : a ≠ 1) : P = Q := by
   have : Finite ↥Q := Nat.finite_of_card_ne_zero (by rw [hQ]; norm_num)
   refine Subgroup.eq_of_le_of_card_ge (fun b hb => ?_) (by rw [hP, hQ])
   by_cases hb1 : b = 1
   · rw [hb1]; exact Q.one_mem
-  · rw [eq_of_card_two hP hb haP hb1 ha1]; exact haQ
+  · rw [LieType.Multipliers.L34Upper.eq_of_card_two hP hb haP hb1 ha1]; exact haQ
 
 theorem eq_or_eq_or_eq_of_card_four {H P₁ P₂ P₃ P : Subgroup 𝔾} (hH : Nat.card H = 4)
     (hc : ∀ a ∈ H, ∀ b ∈ H, a * b = b * a) (h₁ : P₁ ≤ H) (h₂ : P₂ ≤ H) (h₃ : P₃ ≤ H)
@@ -81,7 +71,7 @@ theorem eq_or_eq_or_eq_of_card_four {H P₁ P₂ P₃ P : Subgroup 𝔾} (hH : N
     by_cases hb1 : b = 1
     · rw [hb1, mul_one] at hq hq1
       exact absurd (eq_of_card_two_of_mem cQ c₁ hq ha hq1) nQ₁
-    rw [eq_of_card_two c₁ ha hp₁ ha1 hp₁1, eq_of_card_two c₂ hb hp₂ hb1 hp₂1]
+    rw [LieType.Multipliers.L34Upper.eq_of_card_two c₁ ha hp₁ ha1 hp₁1, LieType.Multipliers.L34Upper.eq_of_card_two c₂ hb hp₂ hb1 hp₂1]
   by_contra hne
   push Not at hne
   obtain ⟨p₃, hp₃, hp₃1⟩ := exists_ne_one_of_card_two c₃
@@ -89,16 +79,6 @@ theorem eq_or_eq_or_eq_of_card_four {H P₁ P₂ P₃ P : Subgroup 𝔾} (hH : N
   have e₃ := key h₃ c₃ (Ne.symm n₁₃) (Ne.symm n₂₃) p₃ hp₃ hp₃1
   have e := key hP cP hne.1 hne.2.1 p hp hp1
   exact hne.2.2 (eq_of_card_two_of_mem cP c₃ hp (e ▸ e₃ ▸ hp₃) hp1)
-
-theorem exists_mul_of_mem_sup_of_commute' {A B : Subgroup 𝔾}
-    (hAB : ∀ a ∈ A, ∀ b ∈ B, a * b = b * a) {x : 𝔾} (hx : x ∈ A ⊔ B) :
-    ∃ a ∈ A, ∃ b ∈ B, x = a * b := by
-  have hn : A ≤ Subgroup.normalizer (B : Set 𝔾) := fun a ha =>
-    Subgroup.centralizer_le_normalizer _ (Subgroup.mem_centralizer_iff.mpr fun b hb =>
-      (hAB a ha b hb).symm)
-  have := (Subgroup.coe_mul_of_left_le_normalizer_right A B hn) ▸ (SetLike.mem_coe.mpr hx)
-  obtain ⟨a, ha, b, hb, rfl⟩ := Set.mem_mul.mp this
-  exact ⟨a, ha, b, hb, rfl⟩
 
 end General
 
@@ -123,10 +103,10 @@ theorem uloc_le_usup_sup_usup (h464 : I464) (h465 : I465) (c : Hyp46 M T L φ)
   set W₁ := fixN (natImage ψ (Qv (puAmalgam c.pu.le) ℓ)) with hW₁
   set W₂ := fixN (natImage ψ (Qv (puAmalgam c.pu.le) m)) with hW₂
   have hne' : W₁ ≠ W₂ := fun heq => hne ((S45.eq_iff_of_natVec_iff hψ
-    (usup_le_uloc' c.pu hfull hx hxℓ) (usup_le_uloc' c.pu hfull hx hxm) hm₁ hm₂).mpr heq)
+    (S46.usup_le_uloc c.pu hfull hx hxℓ) (S46.usup_le_uloc c.pu hfull hx hxm) hm₁ hm₂).mpr heq)
   have hd₁ : Module.finrank F W₁ = 2 := (I466b.fixN_natImage_qv c.pu c.via h464' hsq hx hxℓ hψ).1
   have hd₂ : Module.finrank F W₂ = 2 := (I466b.fixN_natImage_qv c.pu c.via h464' hsq hx hxm hψ).1
-  have hi := S45.finrank_inf_eq_one hd₁ hd₂ hne'
+  have hi := finrank_inf_of_ne hd₁ hd₂ hne'
   have htop : W₁ ⊔ W₂ = ⊤ := by
     apply Submodule.eq_top_of_finrank_eq
     have h1 := Submodule.finrank_sup_add_finrank_inf_eq W₁ W₂
@@ -177,7 +157,7 @@ theorem mem_ptQ_of_mem_normalizer_usup (h464 : I464) (h465 : I465) (c : Hyp46 M 
       _ = u * (y * ζ) * ζ⁻¹ * u⁻¹ * y⁻¹ := by rw [hζy]
       _ = u * y * u⁻¹ * y⁻¹ := by group
   rw [e1]
-  obtain ⟨a, ha, b, hb, rfl⟩ := exists_mul_of_mem_sup_of_commute'
+  obtain ⟨a, ha, b, hb, rfl⟩ := HardMathSupport.Solomon.Coordinator.i224_mem_sup_of_comm
     (fun a ha b hb => commute_of_mem_zm c hx (hUZ hxn ha) (hUZ hxℓ hb))
     (uloc_le_usup_sup_usup h464 h465 c hx hxn hxℓ (Ne.symm hne) hu)
   have e2 : ⁅a * b, y⁆ = ⁅a, y⁆ := by
@@ -259,7 +239,7 @@ theorem exists_three_isPtOn (h464 : I464) (h465 : I465) (c : Hyp46 M T L φ)
     have h1 := finrank_span_singleton (K := F) hv₁
     rw [he, hW2] at h1
     omega
-  obtain ⟨v₂, hv₂W, hv₂⟩ := IsConcreteLE.exists_of_lt hlt
+  obtain ⟨v₂, hv₂W, hv₂⟩ := exists_mem_notMem_of_lt hlt
   have hv₂0 : v₂ ≠ 0 := fun h => hv₂ (h ▸ Submodule.zero_mem _)
   have hv₃ : v₁ + v₂ ≠ 0 := fun h => hv₂ (Submodule.mem_span_singleton.mpr
     ⟨-1, by rw [neg_one_smul]; exact neg_eq_of_add_eq_zero_right h⟩)

@@ -5,6 +5,8 @@ public import CFSG.RankThree.PartTwo.Sec4.RonanK429RowL2
 public import CFSG.RankThree.PartTwo.Sec4.RonanK429RowRankTwo
 public import CFSG.RankThree.PartTwo.Sec4.Item49OddChar
 import CFSG.Models.PGLSimple
+import CFSG.Mathlib.GroupTheory.IsSubnormal
+import CFSG.Shared.Assembly.OrderReductions.LinearOrders
 
 public section
 
@@ -20,7 +22,7 @@ theorem noCfgU419_psl2 {F : Type} [Field F] [Finite F] (h3 : ringChar F ≠ 3) :
     NoCfgU419 (PSL2 F) := by
   by_cases h4 : 4 ≤ Nat.card F
   · exact noCfgU419_of_autNoE27' (RonanK429.autNoE27_psl2 h3 h4)
-  · have hc := RonanK432.card_psl2_mul_gcd F
+  · have hc := Item434RowsProof.SeitzL2.card_psl2_mul_gcd F
     have hF : Nat.card F ≤ 3 := by omega
     have h1 : 1 < Nat.card F := Finite.one_lt_card
     refine noCfgU419_of_two_pow_nine (M := Nat.card F * (Nat.card F ^ 2 - 1))
@@ -64,9 +66,9 @@ theorem noCfgU419_of_simple_model {X T : Type} [Group X] [Finite X] [Group T] [F
     (hq : IsQuasisimple X) (eX : X ≃* T) (hT : IsSimpleGroup T)
     (hrank : CFSG.pRank 3 (T ⧸ Subgroup.center T) ≤ 2) (hout : ¬ 3 ∣ Nat.card (Outer X)) :
     NoCfgU419 X := by
-  obtain ⟨a, b, hab⟩ := Census.exists_ne_of_isQuasisimple hq
+  obtain ⟨a, b, hab⟩ := HardMathSupport.Solomon.Coordinator.ChevQ.E6Three.shiftQs_exists_noncomm hq
   have hcenT : Subgroup.center T = ⊥ := by
-    exact RonanK429.center_eq_bot_of_isSimpleGroup hT ⟨eX a, eX b, fun h => hab (eX.injective
+    exact center_eq_bot_of_simple' hT ⟨eX a, eX b, fun h => hab (eX.injective
       (by rw [map_mul, map_mul, h]))⟩
   have hcenX : Subgroup.center X = ⊥ := by
     rw [eq_bot_iff]

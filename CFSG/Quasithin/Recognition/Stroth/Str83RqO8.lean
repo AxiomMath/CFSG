@@ -6,6 +6,10 @@ import CFSG.Quasithin.Recognition.Stroth.Str83RqVertexL2
 import CFSG.Quasithin.Recognition.Stroth.BenderSylow
 import CFSG.Quasithin.Recognition.Stroth.F112Tree
 public import CFSG.Quasithin.Background.B1MoreTwelveA
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.FieldTheory.Normal.Defs_2
+import CFSG.Shared.Quasithin.Recognition.Stroth.BenderH7
 
 public section
 
@@ -35,26 +39,9 @@ namespace Track
 variable {L1 L2 S : Subgroup G} (t : Track L1 L2 S)
 
 omit [Finite G] in
-private theorem D2_le_K : t.D2 ≤ t.K := le_sup_right
-
-omit [Finite G] in
-private theorem D2_le_Gv (i : ℤ) : t.D2 ≤ t.Gv i := t.D2_le_K.trans (t.K_le_Gv i)
-
-omit [Finite G] in
-private theorem K_le_normalizer_pCoreOf_Gw (a b : ℤ) :
+public theorem K_le_normalizer_pCoreOf_Gw (a b : ℤ) :
     t.K ≤ normalizer (pCoreOf 2 (t.Gw a b) : Set G) :=
   (t.K_le_Gw a b).trans (le_normalizer_pCoreOf 2 _)
-
-private theorem Q2_le_S (hF : F112HypW L1 L2 S) : Q2 L1 L2 S ≤ S :=
-  F7.isSylowTwoOf_pCoreOf_le (f112_isSylowTwoOf_P2 hF)
-
-private theorem Q1_le_S (hF : F112HypW L1 L2 S) : Q1 L1 L2 S ≤ S :=
-  F7.isSylowTwoOf_pCoreOf_le (f112_isSylowTwoOf_P1 hF)
-
-private theorem S_le_Gw_zero_one (hF : F112HypW L1 L2 S) :
-    S ≤ t.Gw 0 1 := by
-  rw [t.Gw_zero_one hF]
-  exact le_sup_right
 
 private theorem Qv_one_le_Gv_two {a f : ℕ} (hfr : Frame L1 L2 S a f) :
     t.Qv 1 ≤ t.Gv 2 := by
@@ -191,26 +178,6 @@ private theorem pCoreOf_Gw_neg_five_three_inf_Zv_one {a f : ℕ}
   have h3 := t.Zv_zero_inf_Gv_eq_bot hZ1l hN3
   exact le_bot_iff.mp (h3 ▸ le_inf h1 h2)
 
-private theorem card_mul_card_le_card_sup_of_inf_eq_bot {V D : Subgroup G} (h : V ⊓ D = ⊥) :
-    Nat.card V * Nat.card D ≤ Nat.card ↥(V ⊔ D) := by
-  rw [← Nat.card_prod]
-  refine Nat.card_le_card_of_injective (fun p : ↥V × ↥D => (⟨(p.1 : G) * p.2,
-    mul_mem (mem_sup_left p.1.2) (mem_sup_right p.2.2)⟩ : ↥(V ⊔ D))) ?_
-  rintro ⟨v, d⟩ ⟨v', d'⟩ hvd
-  have h1 : (v : G) * d = v' * d' := congrArg Subtype.val hvd
-  have h2 : (v' : G)⁻¹ * v = d' * (d : G)⁻¹ := by
-    calc (v' : G)⁻¹ * v = (v' : G)⁻¹ * (v * d) * (d : G)⁻¹ := by group
-      _ = (v' : G)⁻¹ * (v' * d') * (d : G)⁻¹ := by rw [h1]
-      _ = d' * (d : G)⁻¹ := by group
-  have h3 : (v' : G)⁻¹ * v ∈ V ⊓ D :=
-    Subgroup.mem_inf.mpr ⟨V.mul_mem (V.inv_mem v'.2) v.2, h2 ▸ D.mul_mem d'.2 (D.inv_mem d.2)⟩
-  rw [h, mem_bot] at h3
-  have hv : (v : G) = v' := (inv_mul_eq_one.mp h3).symm
-  have hd : (d : G) = d' := by
-    rw [hv] at h1
-    exact (mul_left_cancel h1)
-  exact Prod.ext (Subtype.ext hv) (Subtype.ext hd)
-
 private theorem card_le_of_le_Gw_left {a f : ℕ}
     (hfr : Frame L1 L2 S a f) (v : ℤ) (hv : ¬ Even v) {X : Subgroup G} (hX : IsPGroup 2 X)
     (hXw : X ≤ t.Gw (v - 1) v) :
@@ -301,7 +268,7 @@ private theorem Zv_zero_le_sup_pCoreOf {a f : ℕ}
     have h := t.le_pCoreOf_Gw hfr (show (-5 : ℤ) < 5 by norm_num) (hWp.to_le inf_le_left) hle
     rw [hmax] at h
     exact le_bot_iff.mp h
-  have hprod := card_mul_card_le_card_sup_of_inf_eq_bot hdisj
+  have hprod := sa_card_mul_le_sup hdisj
   have hP := t.card_pCoreOf_Gw_neg_three_three_le hfr hwlog
   have hsup : pCoreOf 2 (t.Gw (-3) 5) ⊔ pCoreOf 2 (t.Gw (-5) 3) = pCoreOf 2 (t.Gw (-3) 3) :=
     Subgroup.eq_of_le_of_card_ge (sup_le hWP hW'P) (by
@@ -309,14 +276,6 @@ private theorem Zv_zero_le_sup_pCoreOf {a f : ℕ}
       exact hP.trans hprod)
   rw [hsup]
   exact hZP
-
-omit [Finite G] in
-private theorem P1_le_normalizer_Z1 : P1 L1 L2 S ≤ normalizer (Z1 L1 L2 S : Set G) :=
-  (le_normalizer_pCoreOf 2 _).trans (A4.normalizer_le_normalizer_omegaOneCenterOf _)
-
-omit [Finite G] in
-private theorem P2_le_normalizer_Z2 : P2 L1 L2 S ≤ normalizer (Z2 L1 L2 S : Set G) :=
-  (le_normalizer_pCoreOf 2 _).trans (A4.normalizer_le_normalizer_omegaOneCenterOf _)
 
 private theorem Zv_neg_one_le_centralizerMod {a f : ℕ}
     (hfr : Frame L1 L2 S a f)
@@ -383,34 +342,11 @@ private theorem x₂_mem_normalizer_centralizerMod {a f : ℕ}
     (zpowers_le.mpr (Subgroup.le_normalizer hx₂G)) (zpowers_le.mpr hU)
   exact this (mem_zpowers _)
 
-omit [Finite G] in
-private theorem map_conj_eq_of_mem {H : Subgroup G} {g : G}
-    (hg : g ∈ normalizer (H : Set G)) : H.map (MulAut.conj g).toMonoidHom = H := by
-  ext y
-  rw [mem_map_conj_iff]
-  have := mem_normalizer_iff.mp (inv_mem hg) y
-  rw [inv_inv] at this
-  exact this.symm
-
-omit [Finite G] in
-private theorem mem_normalizer_sup {H K : Subgroup G} {g : G}
-    (hH : g ∈ normalizer (H : Set G)) (hK : g ∈ normalizer (K : Set G)) :
-    g ∈ normalizer ((H ⊔ K : Subgroup G) : Set G) :=
-  F1.le_normalizer_sup (X := Subgroup.zpowers g) (zpowers_le.mpr hH) (zpowers_le.mpr hK)
-    (mem_zpowers g)
-
 private theorem pCoreOf_le_Qv_one (hF : Hyp111 L1 L2 S) : pCoreOf 2 L2 ≤ t.Qv 1 := by
   have h := Hyp111.pCoreOf_le_pCoreOf_vertex hF.symm
   rw [bigB_comm] at h
   rw [t.Qv_one]
   exact h
-
-omit [Finite G] in
-private theorem P2_le_normalizer_L2 (hF : Hyp111 L1 L2 S) :
-    P2 L1 L2 S ≤ normalizer (L2 : Set G) := by
-  have h := bigB_le_normalizer_of_hyp111 hF.symm
-  rw [bigB_comm] at h
-  exact sup_le le_normalizer h
 
 omit [Finite G] in
 private theorem odd_orderOf_of_mem_D2 {d : G} (hd : d ∈ t.D2) : Odd (orderOf d) :=
@@ -463,7 +399,7 @@ private theorem D2_le_of_le_normalizer {a f : ℕ}
   have hXN : t.D2 ≤ normalizer (((t.Zv (-1) ⊔ t.Qv 1) ⊓ (S ⊓ L2) : Subgroup G) : Set G) := by
     intro d hd
     refine A4.mem_normalizer_inf ?_ (t.D2_le_normalizer_T hd)
-    exact mem_normalizer_sup (t.D2_le_normalizer_Zv (-1) hd)
+    exact mem_normalizer_sup_of_mem (t.D2_le_normalizer_Zv (-1) hd)
       ((t.D2_le_Gv 1).trans (t.Gv_le_normalizer_Qv 1) hd)
   have hXnot : ¬ ((t.Zv (-1) ⊔ t.Qv 1) ⊓ (S ⊓ L2) ≤ pCoreOf 2 L2) := by
     intro hX
@@ -475,7 +411,7 @@ private theorem D2_le_of_le_normalizer {a f : ℕ}
     have hτX : τ ∈ (t.Zv (-1) ⊔ t.Qv 1) ⊓ (S ⊓ L2) := by
       refine ⟨?_, hτ⟩
       rw [hτy]
-      exact mul_mem (mem_sup_right (inv_mem hq)) (mem_sup_left hy)
+      exact mul_mem (Subgroup.mem_sup_right (inv_mem hq)) (Subgroup.mem_sup_left hy)
     rw [hyqτ]
     exact mul_mem hq (hQ2le (hX hτX))
   have hKI : S ⊓ L2 ≤ (t.Zv (-1) ⊔ t.Qv 1) ⊓ (S ⊓ L2) ⊔ pCoreOf 2 L2 :=
@@ -485,10 +421,10 @@ private theorem D2_le_of_le_normalizer {a f : ℕ}
     exact inf_le_left.trans (sup_le_sup_right hYC _)
   have hT'syl : IsSylowTwoOf ((S ⊓ L2).map (MulAut.conj t.x₂).toMonoidHom) L2 := by
     have h := IsSylowTwoOf.map_equiv (MulAut.conj t.x₂) hTsyl
-    rwa [map_conj_eq_of_mem hx₂L2] at h
+    rwa [map_conj_eq_self hx₂L2] at h
   have hT'CQ : (S ⊓ L2).map (MulAut.conj t.x₂).toMonoidHom ≤ C ⊔ t.Qv 1 := by
     have h := Subgroup.map_mono (f := (MulAut.conj t.x₂).toMonoidHom) hTCQ
-    rwa [map_conj_eq_of_mem (mem_normalizer_sup hxC hx₂Q)] at h
+    rwa [map_conj_eq_self (mem_normalizer_sup_of_mem hxC hx₂Q)] at h
   have hne : S ⊓ L2 ≠ (S ⊓ L2).map (MulAut.conj t.x₂).toMonoidHom := by
     intro heq
     have hTG01 : S ⊓ L2 ≤ t.Gw 0 1 := inf_le_left.trans (t.S_le_Gw_zero_one hfr.hF)

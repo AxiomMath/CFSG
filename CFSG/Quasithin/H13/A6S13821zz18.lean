@@ -82,7 +82,7 @@ theorem false_of_su3_quad {V : Type} [CommGroup V] [Finite V] (hV2 : ∀ v : V, 
       hAL a ha l hl
   obtain ⟨hm, hrk, -⟩ := H.H2_SU3 (by omega) hL le_sup_left hMN
   have hAc : Nat.card A ≤ 2 ^ (n + 1) :=
-    (H.card_le_two_pow_pRank le_sup_right (H.isElemAbelian2_iff.mp hA)).trans
+    (LocalAnalysis.EvenBN.TrialityD4.card_le_two_pow_pRank le_sup_right (H.isElemAbelian2_iff.mp hA)).trans
       (Nat.pow_le_pow_right (by norm_num) hrk)
   obtain ⟨a, haA, ha1⟩ : ∃ a ∈ A, a ≠ 1 := by
     by_contra h

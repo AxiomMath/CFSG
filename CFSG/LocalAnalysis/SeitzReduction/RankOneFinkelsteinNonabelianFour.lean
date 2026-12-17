@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.SeitzReduction.RankOneFinkelsteinNonabelianFourSetup
+import CFSG.Mathlib.Algebra.Group.End
 
 public section
 

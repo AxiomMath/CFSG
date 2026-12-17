@@ -1,14 +1,14 @@
 
 module
 
-public import CFSG.Sporadic.Co1.Module.OddNativeBase1
 
 public import CFSG.Sporadic.Co1.Module.Forms
 public import Certificates.Data.CFSGNative.Co1.Odd
-public import Certificates.Certificate10074
 public meta import CFSG.Sporadic.Co1.Module.Orbits
 public meta import Certificates.Data.CFSGNative.Co1.Data
 public meta import Certificates.Data.CFSGNative.Co1.Odd
+import Certificates.Kernel.VecCert.Co1Final
+public import CFSG.Sporadic.Co1.Module.OddNativeBase
 
 public section
 
@@ -30,7 +30,7 @@ theorem inPts_iff
     inPts (orbitOf 2 98280).pts (posTable 24 (orbitOf 2 98280).pts) 98280 w = true ↔
       toVecD 24 w ∈ MulAction.orbit Jmat v₂ := by
   rw [orbit_v₂_eq]
-  obtain ⟨-, hfacts⟩ := vOrbitOK_facts orbitOK_v₂
+  obtain ⟨-, hfacts⟩ := vOrbitOK_facts CertificateChecks.KernelVec.Co1.orbit_v₂
   constructor
   · intro h
     simp only [inPts, Bool.and_eq_true, decide_eq_true_eq, beq_iff_eq] at h

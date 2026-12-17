@@ -1,6 +1,8 @@
 module
 
 public import Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Shared.Mathlib.Algebra.Group.Basic
 
 public section
 
@@ -17,23 +19,12 @@ theorem commute_of_sq_mul {a c : G} (ha : a * a = 1) (hc : c * c = 1) (hca : (c 
   rw [mul_inv_rev, hai, hci] at h2
   exact h2.symm
 
-theorem braid_of_cube {a b : G} (ha : a * a = 1) (hb : b * b = 1) (hab : (a * b) ^ 3 = 1) :
-    a * b * a = b * a * b := by
-  have h1 : a * b * a * (b * a * b) = 1 := by
-    have : (a * b) ^ 3 = a * b * a * (b * a * b) := by
-      simp only [pow_succ, pow_zero, one_mul, mul_assoc]
-    rw [← this]; exact hab
-  have hai : a⁻¹ = a := inv_eq_of_mul_eq_one_right ha
-  have hbi : b⁻¹ = b := inv_eq_of_mul_eq_one_right hb
-  have h2 : a * b * a = (b * a * b)⁻¹ := eq_inv_of_mul_eq_one_left h1
-  rw [h2, mul_inv_rev, mul_inv_rev, hai, hbi, mul_assoc]
-
 theorem coxeter_A3_pow_four {a b c : G} (ha : a * a = 1) (hb : b * b = 1) (hc : c * c = 1)
     (hab : (a * b) ^ 3 = 1) (hbc : (b * c) ^ 3 = 1) (hca : (c * a) ^ 2 = 1) :
     (a * b * c) ^ 4 = 1 := by
   have hac : a * c = c * a := commute_of_sq_mul ha hc hca
-  have haba : a * b * a = b * a * b := braid_of_cube ha hb hab
-  have hbcb : b * c * b = c * b * c := braid_of_cube hb hc hbc
+  have haba : a * b * a = b * a * b := braid_of_pow_three ha hb hab
+  have hbcb : b * c * b = c * b * c := braid_of_pow_three hb hc hbc
   have hsq : (a * b * c) ^ 2 = b * a * c * b := by
     calc (a * b * c) ^ 2 = a * b * (c * a) * b * c := by
           simp only [pow_two, mul_assoc]

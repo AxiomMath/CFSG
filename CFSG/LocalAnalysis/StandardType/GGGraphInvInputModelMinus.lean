@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.StandardType.GGGraphInvInputModelCore
+import CFSG.Shared.Mathlib.FieldTheory.Finite.Basic_2
 
 public section
 
@@ -9,12 +10,6 @@ namespace CFSG.StandardType
 open CFSG.ComponentClassification.CatalogueBOrthogonalSemilinear
   CFSG.ComponentClassification.CatalogueBOrthogonalPointData CFSG.RankThree.PartOne.AUTSL
   CFSG.ComponentClassification.OuterAutomorphisms
-
-private theorem ggOmW6b_field_card {K : Type} [Field K] [Finite K] [CharP K 2] :
-    ∃ f : ℕ, 1 ≤ f ∧ Nat.card K = 2 ^ f := by
-  have : Fintype K := Fintype.ofFinite K
-  obtain ⟨n, -, hn⟩ := FiniteField.card K 2
-  exact ⟨(n : ℕ), one_le (a := n), by rw [Nat.card_eq_fintype_card, hn]⟩
 
 private theorem ggOmW6b_outTwoPartLeTwo_of_card_two {K : Type} [Field K] [Finite K] [CharP K 2]
     {n : ℕ} (hn4 : 4 ≤ n) {b c : K} (hirr : ∀ s : K, s ^ 2 + b * s + c ≠ 0)
@@ -141,7 +136,7 @@ theorem ggGraphInvInputModel_minus {K : Type} [Field K] [Finite K] [CharP K 2] {
     GGGraphInvInputModel (matrixDerived (Qm n hn4 b c)) := by
   intro p b0 α hp hp2 hb1 hbp hα2 hout hαb _hcomp hfix
   have hodd : Odd (orderOf b0) := ggGraphInv_odd_orderOf hp hp2 hb1 hbp
-  obtain ⟨f, hf1, hf⟩ := ggOmW6b_field_card (K := K)
+  obtain ⟨f, hf1, hf⟩ := spFlag_card_eq_two_pow (K := K)
   obtain ⟨x, hx⟩ := ggOmW6b_normal_form hn4 hirr hf hf1 α hα2 hout
   obtain ⟨hK, hcl⟩ := ggOmW6b_graph_clauses hn4 hirr b0 hodd α hα2 hαb hfix x hx
   exact ⟨ggOmW6b_outTwoPartLeTwo_of_card_two hn4 hirr hK, hcl⟩

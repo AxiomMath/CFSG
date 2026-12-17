@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Timmesfeld.ARS.FrameSL3Steinberg
+import CFSG.Mathlib.Algebra.Field.MinimalAxioms
 
 public section
 
@@ -10,15 +11,6 @@ open scoped commutatorElement
 open CFSG.Timmesfeld.ARS.FrameSL3
 
 variable {F : Type} [Field F] {G : Type*} [Group G]
-
-theorem map_neg_of_add {f : F → G} (hf : ∀ s t, f (s + t) = f s * f t) (s : F) :
-    f (-s) = (f s)⁻¹ := by
-  have h0 : f 0 = 1 := by
-    have h := hf 0 0
-    rw [add_zero] at h
-    exact mul_eq_left.mp h.symm
-  refine eq_inv_of_mul_eq_one_left ?_
-  rw [← hf, neg_add_cancel, h0]
 
 theorem commutatorElement_swap_signed {x y z : F → G} (hz : ∀ s t, z (s + t) = z s * z t)
     {e : F → F → F} (h : ∀ s t, ⁅x s, y t⁆ = z (e s t)) (s t : F) :

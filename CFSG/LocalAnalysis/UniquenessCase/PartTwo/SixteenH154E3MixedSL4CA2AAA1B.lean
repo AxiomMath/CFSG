@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenH154E3MixedSL4CA2AAA1BA
+import CFSG.Shared.LocalAnalysis.UniquenessCase.PartTwo.SixteenDefs_4
 
 public section
 
@@ -47,7 +48,7 @@ theorem s16h_sl4_mixed_fixV_le
   have hV := h.hyp151.isElemAbelian
   have hcore := s16h_sl4_mixed_fixVW_le D S hσ hJP h hs2 ht ht2 ht1 htr hW hcomp hthin hZ
     hbad hrow hZ4 hxM hxn hZ0 hrM hr3 hmixed hrB
-  rw [s16h_wSub_inf_centralizer_eq_preTil D h]
+  rw [s16h_sl28_pbb_wSub_inf_centralizer_eq_preTil D h]
   intro g hg
   obtain ⟨x, hx, hxS⟩ := (mem_preTil ⊥ V hV _).1 hg
   exact (mem_preTil ⊥ V hV _).2 ⟨x, hx, hcore hxS⟩

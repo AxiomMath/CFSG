@@ -1,6 +1,8 @@
 module
 
 public import CFSG.ClassicalGroups.Orthogonal.Omega7ThreeLocalRootOrder
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -143,7 +145,7 @@ theorem exists_siegel_pair_planes_zero_one [Finite K] (F : Frame K) :
         omegaRoot F (siegelT l₁ l₂) (siegelT' l₁ l₂) :=
       omegaRoot_cyclic F (siegelT_add l₁ l₂) (siegelT_quad F.a l₁ l₂ hl)
         (siegelT'_quad F.a l₁ l₂ hl) (siegelT_polar_T' F.a l₁ l₂ hl)
-    rcases zmod3_cases (Multiplicative.toAdd v 0) with hk | hk | hk
+    rcases RankThree.PartTwo.Sec21.FF79.S3.zmod3_cases (Multiplicative.toAdd v 0) with hk | hk | hk
     · have h1 : Multiplicative.toAdd v 1 = 0 := hv ▸ hk
       rw [siegel_rot_zero_T l₁ l₂ hk h1, siegel_rot_zero_T' l₁ l₂ hk h1] at hconj
       exact mul_inv_eq_iff_eq_mul.mp hconj

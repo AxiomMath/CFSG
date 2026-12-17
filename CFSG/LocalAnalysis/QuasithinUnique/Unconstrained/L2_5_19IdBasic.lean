@@ -3,6 +3,11 @@ module
 public import CFSG.LocalAnalysis.QuasithinUnique.Unconstrained.L2_5_19MinBasic
 public import CFSG.LocalAnalysis.QuasithinUnique.Unconstrained.L2_5_8Center
 public import CFSG.LocalAnalysis.QuasithinUnique.Unconstrained.Rank
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Pointwise
 
 public section
 
@@ -60,15 +65,6 @@ theorem exists_fixed_ne_one [Finite G] {P : Subgroup G} (hP : IsPGroup 2 P) (hP1
     subst ha1; subst hb1; rfl
   · exact key a ha1 ha
 
-theorem four_le_card_of_four_distinct [Finite G] {C : Subgroup G} {a b c d : G}
-    (ha : a ∈ C) (hb : b ∈ C) (hc : c ∈ C) (hd : d ∈ C) (hab : a ≠ b) (hac : a ≠ c)
-    (had : a ≠ d) (hbc : b ≠ c) (hbd : b ≠ d) (hcd : c ≠ d) : 4 ≤ Nat.card C := by
-  let f : Fin 4 → C := ![⟨a, ha⟩, ⟨b, hb⟩, ⟨c, hc⟩, ⟨d, hd⟩]
-  have hf : Function.Injective f := by
-    intro i j hij
-    fin_cases i <;> fin_cases j <;> simp_all [f, Subtype.ext_iff]
-  simpa using Nat.card_le_card_of_injective f hf
-
 theorem four_le_card_centralizer_of_involution [Finite G] {P : Subgroup G} (hP : IsPGroup 2 P)
     (h4 : 4 ≤ Nat.card P) {c : G} (hcP : c ∈ P) (hc1 : c ≠ 1) (hc : c * c = 1) :
     4 ≤ Nat.card ↥(P ⊓ Subgroup.centralizer ({c} : Set G)) := by
@@ -118,7 +114,7 @@ theorem four_le_card_centralizer_of_involution [Finite G] {P : Subgroup G} (hP :
       exact ⟨hx, Subgroup.mem_centralizer_singleton_iff.mpr hxc⟩
     have hczc : c * (z : G) * c = c * (c * (z : G)) := by
       rw [mul_assoc, ← hzc c hcP]
-    refine four_le_card_of_four_distinct (a := 1) (b := c) (c := (z : G)) (d := c * (z : G))
+    refine four_le_card_of_four_distinct (a := 1) (b := c) (c := (z : G)) (e := c * (z : G))
       (Subgroup.one_mem _) (hmem c hcP rfl) (hmem z hzP (hzc c hcP).symm)
       (hmem (c * z) (P.mul_mem hcP hzP) hczc) hc1.symm (Ne.symm hz1') (Ne.symm hcz) hcnz ?_ ?_
     · intro h
@@ -169,7 +165,7 @@ theorem isFourSubgroup_closure_pair {a b : G} (ha : a * a = 1) (hb : b * b = 1)
       · rw [Set.mem_singleton_iff.mp hx]; exact hab.symm
       · rw [Set.mem_singleton_iff.mp hx, Set.mem_singleton_iff.mp hy])
   · have hab' : b * a = a * b := hab.symm
-    rcases mem_closure_pair_of_involutions ha hb hab hx with h | h | h | h <;> rw [h]
+    rcases closure_pair_subset ha hb hab hx with h | h | h | h <;> rw [h]
     · simp
     · rw [sq]; exact ha
     · rw [sq]; exact hb
@@ -198,15 +194,15 @@ theorem k0_eq_K_of_R_eq (h : Lv2518 N t zK) {i : G} (hi : Hyp2519 N i)
   have hZK : ∀ x ∈ N.K, (∀ y ∈ N.K, y * x = x * y) → x = 1 :=
     Unc25Small.center_K_trivial N h.facts258.simple
   have hKK₂ : ∀ a ∈ N.K, ∀ b ∈ K₂, a * b = b * a := fun a ha b hb =>
-    BenderBranch.commute_of_commutator_eq_bot hcomm ha hb
+    commute_of_commutator_eq_bot hcomm ha hb
   have hZK₂ : ∀ x ∈ K₂, (∀ y ∈ K₂, y * x = x * y) → x = 1 := by
     intro x hx hxc
-    have hx' : s * x * s⁻¹ ∈ N.K := BenderBranch.mem_conjugate_iff.mp hx
+    have hx' : s * x * s⁻¹ ∈ N.K := ComponentClassification.SolAltLit.mem_conjugate_iff_conj.mp hx
     have h1 : s * x * s⁻¹ = 1 := by
       apply hZK _ hx'
       intro y hy
       have hy' : s⁻¹ * y * s ∈ K₂ := by
-        rw [hK₂, BenderBranch.mem_conjugate_iff]
+        rw [hK₂, ComponentClassification.SolAltLit.mem_conjugate_iff_conj]
         simpa [mul_assoc] using hy
       have := hxc _ hy'
       calc y * (s * x * s⁻¹) = s * ((s⁻¹ * y * s) * x) * s⁻¹ := by group
@@ -223,7 +219,7 @@ theorem k0_eq_K_of_R_eq (h : Lv2518 N t zK) {i : G} (hi : Hyp2519 N i)
   have hK0eq : ∀ x ∈ N.K0, (∀ y ∈ N.K, y * x = x * y) → x ∈ K₂ := by
     intro x hx hxc
     rw [hK0] at hx
-    obtain ⟨a, ha, b, hb, rfl⟩ := (BenderBranch.mem_sup_iff_of_commute hKK₂).mp hx
+    obtain ⟨a, ha, b, hb, rfl⟩ := (mem_sup_iff_of_comm hKK₂).mp hx
     have hab : a = 1 := by
       refine hZK a ha fun y hy => ?_
       have h1 := hxc y hy
@@ -260,10 +256,10 @@ theorem k0_eq_K_of_R_eq (h : Lv2518 N t zK) {i : G} (hi : Hyp2519 N i)
   have hP2 : IsPGroup 2 P := N.tuple.sylow.isPGroup.to_le inf_le_left
   have hP8 : 8 ≤ Nat.card P := by
     have hSconj : CFSG.conjugate N.S s = N.S :=
-      BenderBranch.conjugate_eq_iff_mem_normalizer.mpr (Subgroup.le_normalizer hsS)
+      OddStandard.SmallF3.Omega.conjugate_eq_normalizer_iff.mpr (Subgroup.le_normalizer hsS)
     have hPeq : CFSG.conjugate N.SK s = P := by
-      rw [Notation25.SK, BenderBranch.conjugate_inf, hSconj]
-    rw [← hPeq, BenderBranch.card_conjugate]
+      rw [Notation25.SK, LocalAnalysis.GorensteinLyons.conjugate_inf_wc, hSconj]
+    rw [← hPeq, LocalAnalysis.GorensteinLyons.card_conjugate_wc]
     exact eight_le_card_of_shape h.facts258.SK_shape
   have hPbot : P ≠ ⊥ := by
     intro hb
@@ -272,7 +268,7 @@ theorem k0_eq_K_of_R_eq (h : Lv2518 N t zK) {i : G} (hi : Hyp2519 N i)
   have hiP : ∀ p ∈ P, i * p * i ∈ P := fun p hp =>
     ⟨N.S.mul_mem (N.S.mul_mem hi.mem_S hp.1) hi.mem_S, hiN p hp.2⟩
   have hRc : ∀ x ∈ Rgrp2519 N i, x = 1 ∨ x = t ∨ x = i ∨ x = t * i := fun x hx =>
-    mem_closure_pair_of_involutions ht2 hi2 hti (hR ▸ hx)
+    closure_pair_subset ht2 hi2 hti (hR ▸ hx)
   have hmemR : ∀ x ∈ P, i * x = x * i → x ∈ Rgrp2519 N i := fun x hx hxi =>
     ⟨⟨hx.1, Subgroup.mem_centralizer_singleton_iff.mpr hxi.symm⟩, hx.1,
       Subgroup.mem_centralizer_iff.mpr fun a ha => hKK₂ a ha x hx.2 ▸ rfl⟩

@@ -13,18 +13,10 @@ open CFSG.Quasithin
 open scoped Pointwise
 open MulAction
 
-theorem dataOK_facts {comp : ℕ → ℕ → ℕ} {kId : ℕ} {gC K : List ℕ} {j z : ℕ}
-    (h : dataOK comp kId gC K (buckets K j) j z = true) :
-    K.Nodup ∧ kId ∈ K ∧ (∀ k ∈ K, ∀ g ∈ gC, comp k g ∈ K) := by
-  simp only [dataOK, Bool.and_eq_true] at h
-  obtain ⟨⟨⟨hnd, h1⟩, hcl⟩, -⟩ := h
-  refine ⟨nodup_of_buckets K j hnd, (memBk_iff K j kId).1 h1, fun k hk g hg => ?_⟩
-  exact (memBk_iff K j _).1 (allL_iff.1 (allL_iff.1 hcl k hk) g hg)
-
 @[expose] def Sg : Subgroup G := Subgroup.closure {x | x ∈ tg}
 
 theorem Sg_data : tK.Nodup ∧ kIdn 12 ∈ tK ∧ ∀ k ∈ tK, ∀ g ∈ tg, compn 12 k (cd g) ∈ tK := by
-  obtain ⟨h1, h2, h3⟩ := dataOK_facts dataOK_true
+  obtain ⟨h1, h2, h3⟩ := M24b.dataOK_facts dataOK_true
   refine ⟨h1, h2, fun k hk g hg => h3 k hk (cd g) ?_⟩
   rw [← tg_codes]
   exact List.mem_map_of_mem hg
@@ -49,7 +41,7 @@ theorem Sg_sylow : IsSylowTwoOf Sg ⊤ := by
   rw [K1.isSylowTwoOf_top_iff]
   refine ⟨Sg_isPGroup, ?_⟩
   have h := Subgroup.card_mul_index Sg
-  rw [card_Sg, show Nat.card G = Nat.card NativeSporadic.M12 from rfl, CFSG.Sporadic.Schreier.m12_card] at h
+  rw [card_Sg, show Nat.card G = Nat.card NativeSporadic.M12 from rfl, CFSG.Sporadic.Mathieu.card_M12] at h
   have : Sg.index = 1485 := by omega
   rw [this]
   norm_num
@@ -149,7 +141,7 @@ theorem card_K : Nat.card K = 192 := by
       simp [Finset.mem_powersetCard]
     rw [this, Nat.card_coe_set_eq, Set.ncard_coe_finset, Finset.card_powersetCard]
     simp [Nat.choose]
-  rw [show Nat.card G = Nat.card NativeSporadic.M12 from rfl, CFSG.Sporadic.Schreier.m12_card, ← e, h2] at h1
+  rw [show Nat.card G = Nat.card NativeSporadic.M12 from rfl, CFSG.Sporadic.Mathieu.card_M12, ← e, h2] at h1
   show Nat.card (stabilizer G B0) = 192
   omega
 

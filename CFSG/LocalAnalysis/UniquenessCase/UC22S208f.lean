@@ -4,6 +4,8 @@ public import CFSG.LocalAnalysis.UniquenessCase.UC22S208c
 public import CFSG.LocalAnalysis.UniquenessCase.UC22S208d
 public import CFSG.LocalAnalysis.UniquenessCase.UC22S208e
 public import CFSG.LocalAnalysis.UniquenessCase.UC22P20p
+import CFSG.Mathlib.Data.Fin.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -46,38 +48,6 @@ theorem s208f_shape_cj {g : G} {K : Subgroup G} {n : ℕ} (h : IsSz (Bar2 K) n �
   · exact Or.inl (CFSG.Blueprint.LieModel.of_mulEquiv e.symm h)
   · exact Or.inr (CFSG.Blueprint.LieModel.of_mulEquiv e.symm h)
 
-theorem s208f_injective_four {α : Type*} {f : Fin 4 → α} (h01 : f 0 ≠ f 1) (h02 : f 0 ≠ f 2)
-    (h03 : f 0 ≠ f 3) (h12 : f 1 ≠ f 2) (h13 : f 1 ≠ f 3) (h23 : f 2 ≠ f 3) :
-    Function.Injective f := by
-  intro i j hij
-  fin_cases i <;> fin_cases j
-  all_goals first
-    | rfl
-    | exact absurd hij h01 | exact absurd hij.symm h01
-    | exact absurd hij h02 | exact absurd hij.symm h02
-    | exact absurd hij h03 | exact absurd hij.symm h03
-    | exact absurd hij h12 | exact absurd hij.symm h12
-    | exact absurd hij h13 | exact absurd hij.symm h13
-    | exact absurd hij h23 | exact absurd hij.symm h23
-
-theorem s208f_injective_three {α : Type*} {f : Fin 3 → α} (h01 : f 0 ≠ f 1) (h02 : f 0 ≠ f 2)
-    (h12 : f 1 ≠ f 2) : Function.Injective f := by
-  intro i j hij
-  fin_cases i <;> fin_cases j
-  all_goals first
-    | rfl
-    | exact absurd hij h01 | exact absurd hij.symm h01
-    | exact absurd hij h02 | exact absurd hij.symm h02
-    | exact absurd hij h12 | exact absurd hij.symm h12
-
-omit [Finite G] in
-theorem s208f_le_normalizer_sup {X L A : Subgroup G} (hL : X ≤ normalizer (L : Set G))
-    (hA : X ≤ normalizer (A : Set G)) : X ≤ normalizer ((L ⊔ A : Subgroup G) : Set G) := by
-  intro x hx
-  rw [Subgroup.mem_normalizer_iff_map_conj_eq]
-  show uc22p20bCj x (L ⊔ A) = L ⊔ A
-  rw [s208a_cj_sup, s208a_cj_eq_of_mem_normalizer (hL hx), s208a_cj_eq_of_mem_normalizer (hA hx)]
-
 section Context
 
 variable (D : Data G) (h1930 : H1930 D) (h204 : S20_4 D) (h205 : S20_5 D)
@@ -108,9 +78,9 @@ theorem s208f_not_mem_of_cover (hXN : ¬ s208Gen D (normalizer (L : Set G)) ≤ 
   apply hXN
   refine s208c_X_le_of_le_normalizer D h1930 h204 h205 hL hN hK hLK ?_
   rw [hW]
-  refine s208f_le_normalizer_sup ((s208a_gen_le D _).trans le_rfl) ?_
+  refine Quasithin.H13.Ch4.CentK.le_normalizer_sup_centKU5 ((s208a_gen_le D _).trans le_rfl) ?_
   exact (s208a_gen_le_cCompSpan D hL.1.1).trans
-    (s208a_cCompSpan_le_normalizer_of_mem D hL.1.1 hA)
+    (cCompSpan_le_normalizer_of_mem_calLOf D hL.1.1 hA)
 
 theorem s208f_config (hE : UC22P20gExcFacts) (h207 : S20_7 D) (hB : ListBNonabelian)
     (h66 : UC6.R6_6 D) (hU38 : uc22p20oU38Witness)
@@ -124,7 +94,7 @@ theorem s208f_config (hE : UC22P20gExcFacts) (h207 : S20_7 D) (hB : ListBNonabel
   have hKq : CFSG.Open.IsQuasisimple (Bar2 K) := hK.2.2
   have hLorb : L = uc22p20bOrb D.T K := hLK
   have hCNL : CFSG.Quasithin.cCompSpan N ≤ normalizer (L : Set G) :=
-    s208a_cCompSpan_le_normalizer_of_mem D hTN hLN
+    cCompSpan_le_normalizer_of_mem_calLOf D hTN hLN
   have no4 : ∀ {n : ℕ}, 2 < n → (IsSz (Bar2 K) n ∨ IsL2 (Bar2 K) n) → ∀ g : Fin 4 → G,
       (∀ i, g i ∈ N) → ¬ Function.Injective fun i => uc22p20bCj (g i) K := by
     intro n hn hsh g hg hinj
@@ -161,7 +131,7 @@ theorem s208f_config (hE : UC22P20gExcFacts) (h207 : S20_7 D) (hB : ListBNonabel
       apply hmov
       have hC₀K : C₀ = K := by
         have := congrArg (uc22p20bCj t⁻¹) h
-        rw [s208a_cj_inv_cj, hKfix t⁻¹ (D.T.inv_mem ht)] at this
+        rw [uc22pwu_cj_inv_cj, hKfix t⁻¹ (D.T.inv_mem ht)] at this
         exact this.symm
       rw [hC₀K, hKfix t ht]
     have hne3 : uc22p20bCj h₀ K ≠ uc22p20bCj (t * h₀) K := by
@@ -176,7 +146,7 @@ theorem s208f_config (hE : UC22P20gExcFacts) (h207 : S20_7 D) (hB : ListBNonabel
         by_contra hcon
         push Not at hcon
         obtain ⟨c1, c2, c3⟩ := hcon
-        refine no4 hn hshK ![1, h₀, t * h₀, h] ?_ (s208f_injective_four ?_ ?_ ?_ ?_ ?_ ?_)
+        refine no4 hn hshK ![1, h₀, t * h₀, h] ?_ (fin4_injective ?_ ?_ ?_ ?_ ?_ ?_)
         · intro i
           fin_cases i
           · exact N.one_mem
@@ -234,7 +204,7 @@ theorem s208f_config (hE : UC22P20gExcFacts) (h207 : S20_7 D) (hB : ListBNonabel
         obtain ⟨e⟩ := s208a_bar2_cj_equiv h₀ K
         rw [hC₀eq] at hU
         exact uc22p20p_isSU3_of_mulEquiv e hU
-      refine noSU3 ![1, h₀, t * h₀] ?_ (s208f_injective_three hne1 hne2 hne3) hUK
+      refine noSU3 ![1, h₀, t * h₀] ?_ (injective_fin_three hne1 hne2 hne3) hUK
       intro i
       fin_cases i
       · exact N.one_mem
@@ -265,7 +235,7 @@ theorem s208f_config (hE : UC22P20gExcFacts) (h207 : S20_7 D) (hB : ListBNonabel
       have hC₁fix : ∀ t ∈ D.T, uc22p20bCj t C₁ = C₁ := by
         intro t ht
         by_contra hmov1
-        refine no4 hn hshK ![1, t₀, h₁, t * h₁] ?_ (s208f_injective_four hne1 hne2 ?_ hne3 ?_ ?_)
+        refine no4 hn hshK ![1, t₀, h₁, t * h₁] ?_ (fin4_injective hne1 hne2 ?_ hne3 ?_ ?_)
         · intro i
           fin_cases i
           · exact N.one_mem
@@ -276,12 +246,12 @@ theorem s208f_config (hE : UC22P20gExcFacts) (h207 : S20_7 D) (hB : ListBNonabel
           rw [uc22p20b_cj_one, ← uc22p20b_cj_cj, ← hC₁eq]
           intro h
           apply hC₁out t⁻¹ (D.T.inv_mem ht)
-          rw [h, s208a_cj_inv_cj]
+          rw [h, uc22pwu_cj_inv_cj]
         · show uc22p20bCj t₀ K ≠ uc22p20bCj (t * h₁) K
           rw [← uc22p20b_cj_cj, ← hC₁eq]
           intro h
           apply hC₁out (t⁻¹ * t₀) (D.T.mul_mem (D.T.inv_mem ht) ht₀)
-          rw [← uc22p20b_cj_cj, h, s208a_cj_inv_cj]
+          rw [← uc22p20b_cj_cj, h, uc22pwu_cj_inv_cj]
         · show uc22p20bCj h₁ K ≠ uc22p20bCj (t * h₁) K
           rw [← uc22p20b_cj_cj, ← hC₁eq]
           exact fun h => hmov1 h.symm
@@ -294,7 +264,7 @@ theorem s208f_config (hE : UC22P20gExcFacts) (h207 : S20_7 D) (hB : ListBNonabel
         by_contra hcon
         push Not at hcon
         obtain ⟨c1, c2, c3⟩ := hcon
-        refine no4 hn hshK ![1, t₀, h₁, h] ?_ (s208f_injective_four hne1 hne2 ?_ hne3 ?_ ?_)
+        refine no4 hn hshK ![1, t₀, h₁, h] ?_ (fin4_injective hne1 hne2 ?_ hne3 ?_ ?_)
         · intro i
           fin_cases i
           · exact N.one_mem
@@ -347,7 +317,7 @@ theorem s208f_config (hE : UC22P20gExcFacts) (h207 : S20_7 D) (hB : ListBNonabel
       · rw [hC₁eq]
         exact s208f_shape_cj hshK
     · exfalso
-      refine noSU3 ![1, t₀, h₁] ?_ (s208f_injective_three hne1 hne2 hne3) hUK
+      refine noSU3 ![1, t₀, h₁] ?_ (injective_fin_three hne1 hne2 hne3) hUK
       intro i
       fin_cases i
       · exact N.one_mem

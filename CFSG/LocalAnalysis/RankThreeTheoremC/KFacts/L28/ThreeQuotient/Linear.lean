@@ -3,6 +3,11 @@ module
 public import CFSG.LocalAnalysis.RankThreeTheoremC.KFacts.L28.ThreeQuotient.Rank
 public import CFSG.LocalAnalysis.RankThreeTheoremC.KFactProofs.Stroth.I294OuterDiag
 public import CFSG.LocalAnalysis.ComponentInitial.LinearHigherLinearAutNormal
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.Mathlib.Algebra.CharP.Invertible
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.GroupTheory.ABGDGroups.LinearStructure
+import CFSG.Mathlib.GroupTheory.GroupAction.ConjAct
 
 public section
 
@@ -15,11 +20,6 @@ open CFSG.LocalAnalysis.RankFourTheoremC (IsLinearOrUnitaryAt)
 open CFSG.LocalAnalysis.RankThreeTheoremC.KFactProofs.Stroth.Bal3
 open scoped commutatorElement
 
-theorem ringAut_comm {F : Type} [Field F] [Finite F] (σ τ : F ≃+* F) : σ * τ = τ * σ := by
-  obtain ⟨r, f, hr, -, -, hF⟩ := CFSG.LocalAnalysis.RankFourTheoremC.exists_char_pow_card F
-  have := (card_ringAut_and_isCyclic hr F hF).2
-  exact IsCyclic.commGroup.mul_comm σ τ
-
 theorem commutatorElement_mem_linearAutGroup {n : ℕ} {F : Type} [Field F] [Finite F]
     (hn : 3 ≤ n) (α β : MulAut (projectiveSL n F)) : ⁅α, β⁆ ∈ linearAutGroup n F := by
   have := linearAutGroup_normal_of_three_le (K := F) hn
@@ -30,7 +30,7 @@ theorem commutatorElement_mem_linearAutGroup {n : ℕ} {F : Type} [Field F] [Fin
     (dualAut_mul_fieldAut ρ).symm
   have hff : Commute (fieldAut n F σ) (fieldAut n F τ) := by
     change _ * _ = _ * _
-    rw [← map_mul, ← map_mul, ringAut_comm]
+    rw [← map_mul, ← map_mul, GLTheoremA.commute_ringEquiv]
   have huv : Commute (fieldAut n F σ * dualAut n F ^ ε) (fieldAut n F τ * dualAut n F ^ η) :=
     (hff.mul_right ((hfd σ).pow_right η)).mul_left
       (((hfd τ).pow_right ε).symm.mul_right ((Commute.refl _).pow_pow ε η))
@@ -54,7 +54,7 @@ theorem commutatorElement_mem_psuConj_range {p f : ℕ} {K : Type} [Field K]
   obtain ⟨B, τ, rfl⟩ := exists_psuConj_mul_psuField hq β
   have hff : Commute (psuField h σ) (psuField h τ) := by
     change _ * _ = _ * _
-    rw [← map_mul, ← map_mul, ringAut_comm]
+    rw [← map_mul, ← map_mul, GLTheoremA.commute_ringEquiv]
   have hc : ∀ C : unitaryIsom3 h, QuotientGroup.mk' (psuConj h).range (psuConj h C) = 1 :=
     fun C => (QuotientGroup.eq_one_iff _).2 ⟨C, rfl⟩
   rw [← QuotientGroup.eq_one_iff, ← QuotientGroup.mk'_apply, map_commutatorElement, map_mul,
@@ -101,15 +101,6 @@ theorem card_le_nine_of_le_psuConj_range {p f : ℕ} {K : Type} [Field K]
       rw [this, map_one]
   rwa [inf_eq_left.2 hBN] at h99
 
-theorem three_ne_zero_of_dvd_card_sub_one {F : Type} [Field F] [Finite F]
-    (h3F : 3 ∣ Nat.card F - 1) : (3 : F) ≠ 0 := by
-  obtain ⟨r, f, hr, hchar, hf, hF⟩ := CFSG.LocalAnalysis.RankFourTheoremC.exists_char_pow_card F
-  have := hchar
-  refine od_three_ne_zero_of_charP hr ?_
-  rintro rfl
-  rw [hF] at h3F
-  exact od_not_three_dvd_three_pow_sub_one hf h3F
-
 variable {X : Type} [Group X] [Finite X]
 
 omit [Finite X] in
@@ -138,7 +129,7 @@ theorem false_of_linearOrUnitary (K : Subgroup X) [K.Normal]
     (hLU : IsLinearOrUnitaryAt 3 K) : False := by
   have hrank := hDS.pRank_le_three S
   have hρ : Function.Injective (MulAut.conjNormal : X →* MulAut K) :=
-    i294_conjNormal_injective hKC
+    EvenSporadicStandard.HSStd.InvCent.Harris.conjNormal_injective hKC
   rcases hLU with ⟨n, F, _, _, h3n, h3F, ⟨e⟩⟩ | ⟨n, q, F, _, _, hFq, h3n, h3q, ⟨e⟩⟩
   ·
     have hn0 : n ≠ 0 := by
@@ -151,7 +142,7 @@ theorem false_of_linearOrUnitary (K : Subgroup X) [K.Normal]
     · subst hn3
       let e' : K ≃* projectiveSL 3 F :=
         e.trans (CFSG.LocalAnalysis.RankFourTheoremC.l212in_projectiveSLEquivStated 3 F).symm
-      have h30 := three_ne_zero_of_dvd_card_sub_one h3F
+      have h30 := RankThree.PartTwo.Sec21.Item223CensusProof.three_ne_zero_of_dvd_card_sub_one h3F
       refine false_of_commutator_le
         ((MulAut.congr e').toMonoidHom.comp (MulAut.conjNormal : X →* MulAut K))
         ((MulAut.congr e').injective.comp hρ) (linearAutGroup 3 F)
@@ -172,7 +163,7 @@ theorem false_of_linearOrUnitary (K : Subgroup X) [K.Normal]
         Quotient.instSubsingletonQuotient
           (QuotientGroup.leftRel ((StatedScalars (Fin 0) F).subgroupOf (StatedSU 0 q F)))
       exact od_false_of_zero_dim hnab e
-    obtain ⟨r, m, hr, hchar, -, hFr⟩ := CFSG.LocalAnalysis.RankFourTheoremC.exists_char_pow_card F
+    obtain ⟨r, m, hr, hchar, -, hFr⟩ := exists_charP_card F
     have : Fact r.Prime := ⟨hr⟩
     have := hchar
     obtain ⟨f, -, hqf⟩ : ∃ f ≤ m, q = r ^ f := by

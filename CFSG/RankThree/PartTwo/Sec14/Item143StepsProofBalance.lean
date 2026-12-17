@@ -83,11 +83,11 @@ theorem commutator_le_of_balanceSz (h45 : Sec4.Item4_5)
   have hstar := starConditionAt_of_not_mem_omegaA hA.1 ha ha1 hΩ
   have hθBO : ⁅θB, A⁆ ≤ O :=
     (commutator_theta_le_of_starConditionAt hA ha ha1 hstar hB haB).trans
-      (inSubgroup_theta_le_pPrimeCoreOf _)
+      (Ronan148B.PS.inSubgroup_theta_le _)
   have hθMB : θM ≤ θB := by
     have hθMM : θM ≤ M := Subgroup.map_subtype_le _
     refine le_theta_of_normal (hθMM.trans (pPrimeCoreOf_le 3 _)) ?_
-      (theta_solvable_and_not_dvd M).1 (theta_solvable_and_not_dvd M).2
+      (Item422Proof.inSubgroup_theta_solvable_coprime M).1 (Item422Proof.inSubgroup_theta_solvable_coprime M).2
     exact (le_normalizer_pPrimeCoreOf 3 _).trans (normalizer_le_normalizer_theta M)
   have hθMO : ⁅θM, A⁆ ≤ O := (Subgroup.commutator_mono hθMB le_rfl).trans hθBO
   have hJO : ∀ J ∈ thetaComponentsIn M, ⁅J, A⁆ ≤ O := by

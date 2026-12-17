@@ -223,7 +223,7 @@ theorem Ctx.card_inf_QB_S_le (h34 : Stroth34Statement) (hc : Ctx M Q Z B) {n m :
     rw [hS z]
     intro x hx
     have hzx : ⁅z, x⁆ ∈ Z := by
-      have hxz : ⁅x, z⁆ ∈ Z := (Ctx.mem_CN.mp hx.2).2 z (sec39_Z_le_Vt hz)
+      have hxz : ⁅x, z⁆ ∈ Z := (Ctx.mem_CN.mp hx.2).2 z (aux_Z_le_Vt hz)
       have := Z.inv_mem hxz
       rwa [commutatorElement_inv] at this
     exact hzx

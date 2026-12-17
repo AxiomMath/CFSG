@@ -11,36 +11,13 @@ namespace CFSG.ComponentClassification.Sol78
 
 open CFSG Subgroup
 
-theorem layer_eq_top_of_mulEquiv {A B : Type*} [Group A] [Group B] (f : A ≃* B)
-    (h : layer A = ⊤) : layer B = ⊤ := by
-  have hle : (layer A).map f.toMonoidHom ≤ layer B := by
-    rw [map_le_iff_le_comap]
-    refine sSup_le fun K hK => ?_
-    rw [← map_le_iff_le_comap]
-    exact le_sSup (LocalCores.isComponent_map_mulEquiv f hK)
-  rw [h, map_top_of_surjective _ f.surjective] at hle
-  exact top_unique hle
-
-theorem layer_layer_eq_top {Q : Type*} [Group Q] : layer ↥(layer Q) = ⊤ :=
-  CFSG.WholeGroup.layer_layer_eq_top
-
-theorem normal_of_isComponent_of_layer_eq_top {Q : Type*} [Group Q] [Finite Q]
-    (hQ : layer Q = ⊤) {K : Subgroup Q} (hK : IsComponent K) : K.Normal := by
-  rw [← normalizer_eq_top_iff, eq_top_iff, ← hQ]
-  refine sSup_le fun K' hK' => ?_
-  rcases LocalCores.distinct_components_commute hK hK' with h | h
-  · rw [← h]
-    exact le_normalizer
-  · rw [commutator_comm] at h
-    exact (commutator_eq_bot_iff_le_centralizer.mp h).trans (centralizer_le_normalizer _)
-
 theorem layer_eq_top_of_normal_of_perfect {Q : Type*} [Group Q] [Finite Q] (hQ : layer Q = ⊤)
     {N : Subgroup Q} (hN : N.Normal) (hNp : ⁅N, N⁆ = N) : layer ↥N = ⊤ := by
   set S := sSup {K : Subgroup Q | IsComponent K ∧ K ≤ N} with hS
   set T := sSup {K : Subgroup Q | IsComponent K ∧ ¬ K ≤ N} with hT
   have hSN : S ≤ N := sSup_le fun K hK => hK.2
   have hSn : S.Normal := Subgroup.sSup_normal _ fun K hK =>
-    normal_of_isComponent_of_layer_eq_top hQ hK.1
+    LocalCores.component_normal_of_layer_eq_top hQ hK.1
   have hTN : T ≤ centralizer (N : Set Q) := sSup_le fun K hK => by
     rcases LocalCores.component_normal_subgroup hK.1 hN with h | h
     · exact absurd h hK.2
@@ -95,7 +72,7 @@ theorem layer_twoLayerIn_eq_top {X : Type} [Group X] [Finite X] {C : Subgroup X}
   have e : ↥(layer ↥C) ≃* ↥(FooteLit.twoLayerIn C) := by
     rw [FooteLit.twoLayerIn, h1]
     exact (layer ↥C).equivMapOfInjective C.subtype C.subtype_injective
-  exact layer_eq_top_of_mulEquiv e layer_layer_eq_top
+  exact layer_eq_top_of_mulEquiv e WholeGroup.layer_layer_eq_top
 
 theorem conjClosure_le {X : Type*} [Group X] {J E M : Subgroup X} (hJM : J ≤ M)
     (hEM : E ≤ normalizer (M : Set X)) : FooteLit.conjClosure J E ≤ M := by

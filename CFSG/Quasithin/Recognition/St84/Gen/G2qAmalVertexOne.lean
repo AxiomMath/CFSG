@@ -12,7 +12,7 @@ import CFSG.Quasithin.Recognition.St84.Gen.SemidirectExtendConj
 import CFSG.Quasithin.Recognition.St84.SemidirectRec
 public import CFSG.Sporadic.ThSchreier.GlobalData
 public import CFSG.Sporadic.ThSchreier.LocalOrbitBase1
-import CFSG.Quasithin.H13.J4Order
+import Certificates.Certificate7014
 
 public section
 

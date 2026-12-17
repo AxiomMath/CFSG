@@ -43,21 +43,21 @@ theorem case5 (hK : SylowTest X B) (h : A312C5 B ⊤) : False := by
 
 theorem case6 (hK : SylowTest X B) (h : A312C6 B ⊤) : False := by
   obtain ⟨hB | hB, hL⟩ := h
-  · refine hK 5 1 (by norm_num) (by norm_num) le_rfl (by rw [card_alt5 hB]; norm_num) ?_
+  · refine hK 5 1 (by norm_num) (by norm_num) le_rfl (by rw [H13.L32A.C.card_of_isAlt_five hB]; norm_num) ?_
     rcases hL with hL | hL
-    · rw [card_top_of (card_alt7 hL)]; norm_num
-    · rw [card_top_of (card_hat7 hL)]; norm_num
+    · rw [card_top_of (S146zX.card_isAlt_seven hL)]; norm_num
+    · rw [card_top_of (H13.HatA7L.card_hatA7 hL)]; norm_num
   · refine hK 7 1 (by norm_num) (by norm_num) le_rfl (by rw [card_l32 hB]; norm_num) ?_
     rcases hL with hL | hL
-    · rw [card_top_of (card_alt7 hL)]; norm_num
-    · rw [card_top_of (card_hat7 hL)]; norm_num
+    · rw [card_top_of (S146zX.card_isAlt_seven hL)]; norm_num
+    · rw [card_top_of (H13.HatA7L.card_hatA7 hL)]; norm_num
 
 theorem case7 (hK : SylowTest X B) (h : A312C7 B ⊤) : False := by
   rcases h with ⟨hB, hL⟩ | ⟨hB, hL⟩
-  · exact hK 5 1 (by norm_num) (by norm_num) le_rfl (by rw [card_alt6 hB]; norm_num)
-      (by rw [card_top_of (card_alt7 hL)]; norm_num)
-  · exact hK 5 1 (by norm_num) (by norm_num) le_rfl (by rw [card_hat6 hB]; norm_num)
-      (by rw [card_top_of (card_hat7 hL)]; norm_num)
+  · exact hK 5 1 (by norm_num) (by norm_num) le_rfl (by rw [SBc11.card_of_isAlt_six hB]; norm_num)
+      (by rw [card_top_of (S146zX.card_isAlt_seven hL)]; norm_num)
+  · exact hK 5 1 (by norm_num) (by norm_num) le_rfl (by rw [H13.card_hat_six hB]; norm_num)
+      (by rw [card_top_of (H13.HatA7L.card_hatA7 hL)]; norm_num)
 
 theorem case8 [Finite X] (hK : SylowTest X B) (hs : ¬ A312PairStructCase B)
     (h : A312C8 B ⊤) : False := by
@@ -69,10 +69,10 @@ theorem case8 [Finite X] (hK : SylowTest X B) (hs : ¬ A312PairStructCase B)
     by_cases h9 : 9 ∣ p ^ 2 - 1
     · by_cases h25 : 25 ∣ p ^ 2 - 1
       · exact hs (Or.inr (Or.inr (Or.inl ⟨hB, p, hp, hL, h5, h8, h9, h25⟩)))
-      · exact hK 5 1 (by norm_num) (by norm_num) le_rfl (by rw [card_alt5 hB]; norm_num)
+      · exact hK 5 1 (by norm_num) (by norm_num) le_rfl (by rw [H13.L32A.C.card_of_isAlt_five hB]; norm_num)
           (by rw [← Subgroup.card_top]
               exact psl2_not_dvd hp (by norm_num) (Ne.symm hp5) h25 hL)
-    · exact hK 3 1 Nat.prime_three (by norm_num) le_rfl (by rw [card_alt5 hB]; norm_num)
+    · exact hK 3 1 Nat.prime_three (by norm_num) le_rfl (by rw [H13.L32A.C.card_of_isAlt_five hB]; norm_num)
         (by rw [← Subgroup.card_top]
             exact psl2_not_dvd hp Nat.prime_three (Ne.symm hp3) h9 hL)
 

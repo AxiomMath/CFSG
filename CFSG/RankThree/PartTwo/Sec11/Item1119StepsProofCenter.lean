@@ -6,6 +6,9 @@ import CFSG.RankThree.PartTwo.Sec13.Item13Models
 import CFSG.RankThree.PartTwo.KFacts.K72L3Omega
 import CFSG.RankThree.PartTwo.Sec6.Item612Local
 import CFSG.RankThree.PartTwo.Sec12.Item123Inputs
+import CFSG.Mathlib.Data.Nat.Prime.Defs
+import CFSG.Mathlib.GroupTheory.IsPerfect
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 
@@ -14,62 +17,6 @@ namespace CFSG.RankThree.PartTwo.Sec11
 open CFSG CFSG.RankThree CFSG.RankThree.LocalRank CFSG.RankThree.PartTwo
 
 namespace Item1119StepsProof
-
-theorem center_quotient_center_eq_bot_of_isPerfect {M : Type*} [Group M]
-    (hP : Group.IsPerfect (M ⧸ Subgroup.center M)) :
-    Subgroup.center (M ⧸ Subgroup.center M) = ⊥ := by
-  rw [eq_bot_iff]
-  intro q hq
-  obtain ⟨z, rfl⟩ := QuotientGroup.mk'_surjective (Subgroup.center M) q
-  have hc : ∀ g : M, z * g * z⁻¹ * g⁻¹ ∈ Subgroup.center M := by
-    intro g
-    have h1 := Subgroup.mem_center_iff.mp hq (QuotientGroup.mk' (Subgroup.center M) g)
-    rw [← QuotientGroup.eq_one_iff (N := Subgroup.center M)]
-    simp only [QuotientGroup.mk'_apply] at h1
-    rw [QuotientGroup.mk_mul, QuotientGroup.mk_mul, QuotientGroup.mk_mul, QuotientGroup.mk_inv,
-      QuotientGroup.mk_inv, ← h1]
-    group
-  have hcomm : ∀ g h : M, g * (z * h * z⁻¹ * h⁻¹) = (z * h * z⁻¹ * h⁻¹) * g := fun g h =>
-    Subgroup.mem_center_iff.mp (hc h) g
-  let f : M →* Subgroup.center M :=
-    { toFun := fun g => ⟨z * g * z⁻¹ * g⁻¹, hc g⟩
-      map_one' := by ext; simp
-      map_mul' := fun g h => by
-        ext
-        simp only [Subgroup.coe_mul]
-        calc z * (g * h) * z⁻¹ * (g * h)⁻¹
-            = (z * g * z⁻¹ * g⁻¹) * (g * (z * h * z⁻¹ * h⁻¹)) * g⁻¹ := by group
-          _ = (z * g * z⁻¹ * g⁻¹) * (z * h * z⁻¹ * h⁻¹) := by
-              rw [hcomm g h]
-              group }
-  have hker1 : commutator M ≤ f.ker := Group.Abelianization.commutator_le_ker f
-  have hker2 : Subgroup.center M ≤ f.ker := by
-    intro w hw
-    rw [MonoidHom.mem_ker]
-    ext
-    change z * w * z⁻¹ * w⁻¹ = 1
-    rw [Subgroup.mem_center_iff.mp hw z]
-    group
-  have htop : ∀ g : M, f g = 1 := by
-    intro g
-    have hg : (QuotientGroup.mk' (Subgroup.center M) g) ∈
-        (commutator M).map (QuotientGroup.mk' (Subgroup.center M)) := by
-      rw [_root_.commutator_def, Subgroup.map_commutator, Subgroup.map_top_of_surjective _
-        (QuotientGroup.mk'_surjective _), ← _root_.commutator_def, hP.commutator_eq_top]
-      exact Subgroup.mem_top _
-    obtain ⟨h, hh, hhg⟩ := hg
-    have hw : h⁻¹ * g ∈ Subgroup.center M := by
-      rw [← QuotientGroup.eq_one_iff (N := Subgroup.center M)]
-      simp only [QuotientGroup.mk'_apply] at hhg
-      rw [QuotientGroup.mk_mul, QuotientGroup.mk_inv, hhg, inv_mul_cancel]
-    have e : g = h * (h⁻¹ * g) := by group
-    rw [e, map_mul, hker1 hh, hker2 hw, one_mul]
-  rw [Subgroup.mem_bot, QuotientGroup.mk'_apply, QuotientGroup.eq_one_iff, Subgroup.mem_center_iff]
-  intro g
-  have h1 := congrArg Subtype.val (htop g)
-  change z * g * z⁻¹ * g⁻¹ = 1 at h1
-  calc g * z = (z * g * z⁻¹ * g⁻¹)⁻¹ * (z * g) := by group
-    _ = z * g := by rw [h1, inv_one, one_mul]
 
 section Centre
 
@@ -84,7 +31,7 @@ theorem center_eq_bot_of_isoGTwo {X : Type} [Group X] (hX : Group.IsPerfect X)
     (GaloisField q.p q.exponent) hK
   have e' := e.trans b.symm
   have hP := Group.IsPerfect.ofSurjective (f := e'.toMonoidHom) e'.surjective
-  exact KFacts.center_eq_bot_of_mulEquiv_of_center_eq_bot e'
+  exact GorensteinWalter.center_eq_bot_of_mulEquiv e'
     (center_quotient_center_eq_bot_of_isPerfect hP)
 
 theorem center_eq_bot_of_isoTrialityD4 {X : Type} [Group X] (hX : Group.IsPerfect X)
@@ -102,7 +49,7 @@ theorem center_eq_bot_of_isoTrialityD4 {X : Type} [Group X] (hX : Group.IsPerfec
     (fun x => by rw [TauCeti.PrimePower.card_def]; rfl)
   have e' := e.trans b.symm
   have hP := Group.IsPerfect.ofSurjective (f := e'.toMonoidHom) e'.surjective
-  exact KFacts.center_eq_bot_of_mulEquiv_of_center_eq_bot e'
+  exact GorensteinWalter.center_eq_bot_of_mulEquiv e'
     (center_quotient_center_eq_bot_of_isPerfect hP)
 
 end Centre
@@ -111,11 +58,11 @@ theorem center_eq_bot_of_isLThreePi {X : Type} [Group X] (hX : IsQuasisimple X)
     (h : Sec13.IsLThreePi X) : Subgroup.center X = ⊥ := by
   obtain ⟨p, e, hp, he, hiso⟩ := h
   rcases hiso with ⟨hq, ⟨φ⟩⟩ | ⟨hq, ⟨φ⟩⟩
-  · exact KFacts.center_eq_bot_of_mulEquiv_of_center_eq_bot φ
+  · exact GorensteinWalter.center_eq_bot_of_mulEquiv φ
       (Sec13.isPerfect_center_projSL p e he hq).2
   · by_cases h2 : p ^ e = 2
     · exfalso
-      obtain ⟨rfl, rfl⟩ := Sec13.eq_two_one_of_pow_eq_two hp.out h2
+      obtain ⟨rfl, rfl⟩ := eq_of_pow_eq_two hp.out h2
       have hsolU := Sec13.isSolvable_projSU_two
       have hsol : Group.IsSolvable X :=
         Group.isSolvable_of_isSolvable_injective (f := φ.toMonoidHom) φ.injective
@@ -131,7 +78,7 @@ theorem center_eq_bot_of_isLThreePi {X : Type} [Group X] (hX : IsQuasisimple X)
     · have hq2 : 2 < p ^ e := by
         have h1 : 2 ≤ p ^ e := hp.out.two_le.trans (Nat.le_self_pow (by omega) p)
         omega
-      exact KFacts.center_eq_bot_of_mulEquiv_of_center_eq_bot φ
+      exact GorensteinWalter.center_eq_bot_of_mulEquiv φ
         (Sec13.isPerfect_center_projSU p e he hq hq2).2
 
 end Item1119StepsProof

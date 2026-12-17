@@ -1,6 +1,9 @@
 module
 
 public import CFSG.CGT.M24S.NSTypeA2
+import CFSG.Mathlib.Data.ZMod.Defs
+import CFSG.Mathlib.FieldTheory.Finite.Basic
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -9,11 +12,6 @@ namespace CFSG.CGT.M24S.NSB
 open Matrix GL4 CFSG.CGT.M24S.NSSecond CFSG.CGT.Timmesfeld75
 
 variable {G : Type} [Group G] {T H : Subgroup G} {t : G} (c : NatCoord T H t)
-
-set_option maxRecDepth 10000 in
-theorem card_GL_two : Nat.card (GL (Fin 2) (ZMod 2)) = 6 := by
-  rw [Nat.card_eq_fintype_card]
-  decide
 
 theorem mb_lv_v₀ : ∀ cc : Fin 3 → ZMod 2, v₀ ⬝ᵥ cc = 0 → mb (lv cc v₀) = 1 := by
   decide
@@ -71,7 +69,7 @@ theorem exists_commute_lift [Finite G] (hN : NaturalSL T H 4 1) (hns : ¬ HasCom
   have hd' : tail (c.vec (s * ((g * x * g⁻¹)⁻¹ * h * (g * x * g⁻¹) * h⁻¹))) = 0 := by
     rw [c.vec_mul hs hT, GL4.tail_add]
     change tail (c.vec s) + disp c h (g * x * g⁻¹) = 0
-    rw [hd, vec_add_self]
+    rw [hd, inv_add_self_fin]
   have hhy : (h * g) * x * (h * g)⁻¹ =
       x * (s * ((g * x * g⁻¹)⁻¹ * h * (g * x * g⁻¹) * h⁻¹)) := by
     calc (h * g) * x * (h * g)⁻¹ =
@@ -121,7 +119,7 @@ theorem card_centralizer_eq [Finite G] (hN : NaturalSL T H 4 1) (hns : ¬ HasCom
   rw [Nat.card_congr (QuotientGroup.quotientKerEquivOfSurjective _
       (psi_surjective c hN hns hx hxv hx2)).toEquiv, ker_psi c hN hns hx hxv hx2,
     Nat.card_congr (Subgroup.subgroupOfEquivOfLe hle).toEquiv, card_centralizer_E c hx hxv,
-    card_GL_two] at h1
+    natCard_GL_two] at h1
   rw [h1]
 
 end CFSG.CGT.M24S.NSB

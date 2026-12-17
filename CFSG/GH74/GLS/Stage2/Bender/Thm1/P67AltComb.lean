@@ -20,7 +20,7 @@ section Supports
 variable {α : Type} [Fintype α] [DecidableEq α]
 
 theorem card_support_ge_of_prime_orderOf {w : Perm α} {s : ℕ} (hs : s.Prime) (hw : orderOf w = s) :
-    s ≤ w.support.card := by
+    s ≤ w.supportFinset.card := by
   have hw1 : w ≠ 1 := by
     intro h
     rw [h, orderOf_one] at hw
@@ -33,12 +33,12 @@ theorem card_support_ge_of_prime_orderOf {w : Perm α} {s : ℕ} (hs : s.Prime) 
   have hdvd : orderOf (w.cycleOf x) ∣ s := hw ▸ Equiv.Perm.orderOf_cycleOf_dvd_orderOf w x
   have hne : orderOf (w.cycleOf x) ≠ 1 := by
     rw [hcyc.orderOf]
-    have := hcyc.two_le_card_support
+    have := hcyc.two_le_card_supportFinset
     omega
   have hord : orderOf (w.cycleOf x) = s := ((Nat.dvd_prime hs).1 hdvd).resolve_left hne
   rw [hcyc.orderOf] at hord
   rw [← hord]
-  exact Finset.card_le_card (Equiv.Perm.support_cycleOf_le w x)
+  exact Finset.card_le_card (Equiv.Perm.supportFinset_cycleOf_le w x)
 
 omit [DecidableEq α] in
 theorem fix_of_pow_apply_eq {σ : Perm α} {p : ℕ} (hp : p.Prime) (hσ : orderOf σ = p) {x : α} {k : ℕ}
@@ -250,13 +250,13 @@ theorem alt_comb {n : ℕ} (hn : n ≤ 11) {r : ℕ} (hr : r.Prime) (hr2 : Odd r
     have h1 := card_dvd_of_injective ψ hψ
     rw [hVcard, Nat.card_eq_fintype_card, Fintype.card_perm, Fintype.card_coe] at h1
     exact h1
-  have hsupp : s ≤ w.support.card := card_support_ge_of_prime_orderOf hs hw
-  have hcardle : M.card + w.support.card ≤ n := by
-    have hdisjF : Disjoint M w.support := by
+  have hsupp : s ≤ w.supportFinset.card := card_support_ge_of_prime_orderOf hs hw
+  have hcardle : M.card + w.supportFinset.card ≤ n := by
+    have hdisjF : Disjoint M w.supportFinset := by
       rw [Finset.disjoint_left]
       intro x hxM hxw
-      exact (Equiv.Perm.mem_support.1 hxw) (hMw x hxM)
-    have := Finset.card_le_univ (M ∪ w.support)
+      exact (Equiv.Perm.mem_supportFinset_iff.1 hxw) (hMw x hxM)
+    have := Finset.card_le_univ (M ∪ w.supportFinset)
     rw [Finset.card_union_of_disjoint hdisjF, Fintype.card_fin] at this
     exact this
   have hm8 : M.card ≤ 8 := by omega
@@ -275,7 +275,7 @@ theorem alt_comb {n : ℕ} (hn : n ≤ 11) {r : ℕ} (hr : r.Prime) (hr2 : Odd r
     omega
   subst hs5
   have hMcard : M.card = 6 := by omega
-  have hsw : w.support.card = 5 := by omega
+  have hsw : w.supportFinset.card = 5 := by omega
   obtain ⟨v₀, hv₀, hv₀1, x₀, hx₀M, hv₀x₀⟩ : ∃ v ∈ V₁, v ≠ 1 ∧ ∃ x ∈ M, v x = x := by
     by_contra hcon
     push Not at hcon
@@ -300,29 +300,29 @@ theorem alt_comb {n : ℕ} (hn : n ≤ 11) {r : ℕ} (hr : r.Prime) (hr2 : Odd r
     have h3 : σ₀ ^ 3 ^ 1 = 1 := by
       have : (⟨v₀, hv₀⟩ : ↥V₁) ^ 3 = 1 := Subtype.ext (hVpow v₀ hv₀)
       rw [pow_one, ← map_pow, this, map_one]
-    have hmod := Equiv.Perm.card_compl_support_modEq (p := 3) (n := 1) h3
+    have hmod := Equiv.Perm.card_compl_supportFinset_modEq (p := 3) (n := 1) h3
     rw [Fintype.card_coe, hMcard] at hmod
-    have hx₀ : (⟨x₀, hx₀M⟩ : ↥M) ∈ σ₀.supportᶜ := by
-      simp only [Finset.mem_compl, Equiv.Perm.mem_support, not_not]
+    have hx₀ : (⟨x₀, hx₀M⟩ : ↥M) ∈ σ₀.supportFinsetᶜ := by
+      simp only [Finset.mem_compl, Equiv.Perm.mem_supportFinset_iff, not_not]
       apply Subtype.ext
       simpa [σ₀, ψ] using hv₀x₀
-    have hk1 : 1 ≤ σ₀.supportᶜ.card := Finset.card_pos.2 ⟨_, hx₀⟩
-    have hk3 : 3 ≤ σ₀.supportᶜ.card := by
-      have : σ₀.supportᶜ.card % 3 = 6 % 3 := hmod
+    have hk1 : 1 ≤ σ₀.supportFinsetᶜ.card := Finset.card_pos.2 ⟨_, hx₀⟩
+    have hk3 : 3 ≤ σ₀.supportFinsetᶜ.card := by
+      have : σ₀.supportFinsetᶜ.card % 3 = 6 % 3 := hmod
       omega
-    obtain ⟨p₁, hp₁, p₂, hp₂, hp12⟩ := Finset.one_lt_card.1 (show 1 < σ₀.supportᶜ.card by omega)
-    simp only [Finset.mem_compl, Equiv.Perm.mem_support, not_not] at hp₁ hp₂
+    obtain ⟨p₁, hp₁, p₂, hp₂, hp12⟩ := Finset.one_lt_card.1 (show 1 < σ₀.supportFinsetᶜ.card by omega)
+    simp only [Finset.mem_compl, Equiv.Perm.mem_supportFinset_iff, not_not] at hp₁ hp₂
     refine ⟨p₁, p₂, p₁.2, p₂.2, fun h => hp12 (Subtype.ext h), ?_, ?_⟩
     · simpa [σ₀, ψ] using congrArg Subtype.val hp₁
     · simpa [σ₀, ψ] using congrArg Subtype.val hp₂
   obtain ⟨x₁, x₂, hx₁M, hx₂M, hx12, hv₀x₁, hv₀x₂⟩ := hfix
-  obtain ⟨f, d, e, hfw, hdw, hew, hfd, hfe, hde⟩ := Finset.two_lt_card_iff.1 (show 2 < w.support.card by omega)
-  have hwf : w f ≠ f := Equiv.Perm.mem_support.1 hfw
-  have hnotw : ∀ x ∈ M, x ∉ w.support := fun x hx hxw => (Equiv.Perm.mem_support.1 hxw) (hMw x hx)
-  have hv₀fix : ∀ y ∈ w.support, v₀ y = y := by
+  obtain ⟨f, d, e, hfw, hdw, hew, hfd, hfe, hde⟩ := Finset.two_lt_card_iff.1 (show 2 < w.supportFinset.card by omega)
+  have hwf : w f ≠ f := Equiv.Perm.mem_supportFinset_iff.1 hfw
+  have hnotw : ∀ x ∈ M, x ∉ w.supportFinset := fun x hx hxw => (Equiv.Perm.mem_supportFinset_iff.1 hxw) (hMw x hx)
+  have hv₀fix : ∀ y ∈ w.supportFinset, v₀ y = y := by
     intro y hy
     by_contra h
-    exact (Equiv.Perm.mem_support.1 hy) (hdisj v₀ hv₀ hv₀1 y h)
+    exact (Equiv.Perm.mem_supportFinset_iff.1 hy) (hdisj v₀ hv₀ hv₀1 y h)
   have hf1 : f ≠ x₁ := fun h => hnotw x₁ hx₁M (h ▸ hfw)
   have hf2 : f ≠ x₂ := fun h => hnotw x₂ hx₂M (h ▸ hfw)
   have hd1 : d ≠ x₁ := fun h => hnotw x₁ hx₁M (h ▸ hdw)

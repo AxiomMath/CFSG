@@ -5,6 +5,7 @@ public import Mathlib.Algebra.Ring.GeomSum
 public import Mathlib.GroupTheory.OrderOfElement
 public import Mathlib.Algebra.Algebra.Defs
 public import Mathlib.Algebra.Field.Defs
+import CFSG.Mathlib.Algebra.Algebra.Field
 
 public section
 
@@ -14,16 +15,6 @@ variable {K : Type*} [Field K] {R : Type*} [Ring R] [Algebra K R]
 
 def weightProj (h : R) (N : ℕ) (μ : K) : R :=
   ∑ k ∈ Finset.range N, ((μ⁻¹) ^ k) • h ^ k
-
-theorem pow_mul_eq_smul_mul_pow {h w : R} {s : K}
-    (hw : h * w = s • (w * h)) (k : ℕ) :
-    h ^ k * w = s ^ k • (w * h ^ k) := by
-  induction k with
-  | zero => simp
-  | succ k ih =>
-    rw [pow_succ', pow_succ', mul_assoc, ih, Algebra.mul_smul_comm, ← mul_assoc, hw,
-      Algebra.smul_mul_assoc, ← mul_assoc]
-    rw [smul_smul, mul_assoc, mul_comm s (s ^ k), ← pow_succ, ← pow_succ']
 
 theorem weightProj_mul_eq_mul_weightProj {N : ℕ} {h w : R} {s μ : K} (hs : s ≠ 0)
     (hw : h * w = s • (w * h)) :

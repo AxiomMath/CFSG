@@ -14,6 +14,10 @@ public import CFSG.LocalAnalysis.RankThreeEvenClassification.CoprimeFactorizatio
 public import CFSG.RankThree.PartTwo.Sec15.HypS
 public import CFSG.RankThree.PartTwo.Sec17.Item172Proof
 public import CFSG.RankThree.PartTwo.Sec17.Item17ParaHJ
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 
@@ -111,7 +115,7 @@ theorem step176CommQ_of (hbal : Step143Balance) : Step176CommQ := by
     exact Subgroup.subset_closure (Set.mem_insert_of_mem c rfl)
   set Q₁ := Q ⊓ Subgroup.centralizer ({e'} : Set G) with hQ₁def
   have hAQ₁ : A ≤ Subgroup.normalizer (Q₁ : Set G) :=
-    le_normalizer_inf hQ.1.2.2 (Proof176.le_normalizer_centralizer hA he'A)
+    LocalAnalysis.SteinbergBV.ConstantRank.le_normalizer_inf hQ.1.2.2 (Proof176.le_normalizer_centralizer hA he'A)
   have hQ₁ : Q₁ ∈ scriptQ A (lB A) := mem_scriptQ_of_le hQ inf_le_left hAQ₁
   have hQ₁d : ⁅Q₁, Subgroup.zpowers d⁆ ≤
       pPrimeCoreOf 3 (Subgroup.centralizer ({e'} : Set G)) :=
@@ -148,17 +152,17 @@ theorem step176CommQ_of (hbal : Step143Balance) : Step176CommQ := by
   have hR : Q.map (MulAut.conj r).toMonoidHom ⊓ Subgroup.centralizer ({e} : Set G) =
       Q₁.map (MulAut.conj r).toMonoidHom := by
     rw [hQ₁def, Subgroup.map_inf _ _ _ (MulAut.conj r).injective,
-      map_centralizer_singleton (MulAut.conj r) e', hφe']
+      Wreathed.TwoCommutingComponentCover.centralizer_map_equiv (MulAut.conj r) e', hφe']
   have hWO : ⁅Q.map (MulAut.conj r).toMonoidHom ⊓ Subgroup.centralizer ({e} : Set G),
       Subgroup.zpowers d⁆ ≤ pPrimeCoreOf 3 (Subgroup.centralizer ({e} : Set G)) := by
     rw [hR, ← hzd, ← Subgroup.map_commutator]
     refine (Subgroup.map_mono hQ₁d).trans (le_of_eq ?_)
-    rw [map_pPrimeCoreOf 3 (MulAut.conj r), map_centralizer_singleton (MulAut.conj r) e', hφe']
+    rw [map_pPrimeCoreOf 3 (MulAut.conj r), Wreathed.TwoCommutingComponentCover.centralizer_map_equiv (MulAut.conj r) e', hφe']
   have hAR : A ≤ Subgroup.normalizer
       ((Q.map (MulAut.conj r).toMonoidHom ⊓ Subgroup.centralizer ({e} : Set G) : Subgroup G) :
         Set G) :=
-    le_normalizer_inf hQr.2.2 (Proof176.le_normalizer_centralizer hA heA)
-  have hAW := Sec14.le_normalizer_commutator hAR (Proof176.le_normalizer_zpowers hA hdA)
+    LocalAnalysis.SteinbergBV.ConstantRank.le_normalizer_inf hQr.2.2 (Proof176.le_normalizer_centralizer hA heA)
+  have hAW := le_normalizer_commutator_of hAR (Proof176.le_normalizer_zpowers hA hdA)
   have hOO := (Sec14.sup_pPrimeCoreOf_mem_scriptQ (LB := lB A) hA h14.maximal_isElemAbelian
     heA).1
   exact mem_scriptQ_of_le hOO (hWO.trans le_sup_left) hAW
@@ -194,13 +198,13 @@ theorem rank3II_17_6_two_ofQ {A : Subgroup G} {c : G} {L Y₀ : Subgroup G}
   have hAY : A ≤ Subgroup.normalizer (Y : Set G) := hQr.2.2
   have hZ : Subgroup.center (↥L ⧸ aschbacherSolvableCore 3 ↥L) = ⊥ := by
     obtain ⟨φJ⟩ := hJ
-    exact center_eq_bot_of_mulEquiv φJ
+    exact GorensteinWalter.center_eq_bot_of_mulEquiv φJ
       (KFacts.KS14.center_nativeJ2_eq_bot Sec4.Sporadic.rank3II_4_15)
   have hcL : c ∉ L := not_mem_of_center_eq_bot h.toSec13Data hZ
   have hdL : d ∈ L := hd3.1
   have hd3' : d ^ 3 = 1 := hA.1.2 d hdA
   have hdo : orderOf d = 3 := orderOf_eq_prime hd3' hd1
-  have hLc : L ⊓ Subgroup.zpowers c = ⊥ := inf_zpowers_eq_bot hc hcL
+  have hLc : L ⊓ Subgroup.zpowers c = ⊥ := inf_zpowers_eq_bot_of_not_mem' hc hcL
   have hdc : d ∉ Subgroup.zpowers c := fun hmem => hd1 (by
     have : d ∈ L ⊓ Subgroup.zpowers c := ⟨hdL, hmem⟩
     rwa [hLc, Subgroup.mem_bot] at this)
@@ -214,7 +218,7 @@ theorem rank3II_17_6_two_ofQ {A : Subgroup G} {c : G} {L Y₀ : Subgroup G}
   have hB₀ : IsHyperplane A B₀ := by
     refine ⟨hB₀eq ▸ sup_le (Subgroup.zpowers_le.mpr hcA) (Subgroup.zpowers_le.mpr hdA), ?_⟩
     obtain ⟨hcard, -⟩ := CFSG.GroupTheory.card_sup_mul_card_inf_of_commute _ _ hcdcomm
-    rw [inf_zpowers_eq_bot hdo hdc, Subgroup.card_bot, mul_one, Nat.card_zpowers,
+    rw [inf_zpowers_eq_bot_of_not_mem' hdo hdc, Subgroup.card_bot, mul_one, Nat.card_zpowers,
       Nat.card_zpowers, hc, hdo] at hcard
     rw [hA.2, hB₀eq, hcard]
   have h3L : 3 ∣ Nat.card L := hdo ▸ (Subgroup.orderOf_dvd_natCard L hdL)
@@ -243,29 +247,29 @@ theorem rank3II_17_6_two_ofQ {A : Subgroup G} {c : G} {L Y₀ : Subgroup G}
       MulEquiv.orderOf_eq]
   have hCd : (Subgroup.centralizer ({d} : Set G)).map (MulAut.conj r).toMonoidHom =
       Subgroup.centralizer ({d} : Set G) := by
-    rw [map_centralizer_singleton (MulAut.conj r) d]
-    exact centralizer_singleton_eq_of_zpowers_eq hzd
+    rw [Wreathed.TwoCommutingComponentCover.centralizer_map_equiv (MulAut.conj r) d]
+    exact centralizer_eq_of_zpowers_eq hzd
   have hOd : (pPrimeCoreOf 3 (Subgroup.centralizer ({d} : Set G))).map
       (MulAut.conj r).toMonoidHom = pPrimeCoreOf 3 (Subgroup.centralizer ({d} : Set G)) := by
     rw [map_pPrimeCoreOf 3 (MulAut.conj r), hCd]
   have hcr : (Subgroup.zpowers c).map (MulAut.conj r).toMonoidHom = Subgroup.zpowers c :=
-    Late.map_conj_eq_of_mem_normalizer hrH
+    LocalAnalysis.RankThreeTheoremC.TenThirteen.SolvNone.map_conj_eq_of_mem_normalizer_l28 hrH
   have hYd : Y ⊓ Subgroup.centralizer ({d} : Set G) ∈ scriptQ A (lB A) := by
     set Yd := Y ⊓ Subgroup.centralizer ({d} : Set G) with hYddef
     have hAYd : A ≤ Subgroup.normalizer (Yd : Set G) :=
-      le_normalizer_inf hAY (le_normalizer_centralizer hA hdA)
+      LocalAnalysis.SteinbergBV.ConstantRank.le_normalizer_inf hAY (le_normalizer_centralizer hA hdA)
     have hYd3 : ¬ 3 ∣ Nat.card Yd := fun h3 => hY3 (h3.trans (Subgroup.card_dvd_of_le
       inf_le_left))
     set Q₁ := Q ⊓ Subgroup.centralizer ({d} : Set G) with hQ₁def
     have hYdQ₁ : Yd = Q₁.map (MulAut.conj r).toMonoidHom := by
       rw [hQ₁def, Subgroup.map_inf _ _ _ (MulAut.conj r).injective, hCd]
     have hAQ₁ : A ≤ Subgroup.normalizer (Q₁ : Set G) :=
-      le_normalizer_inf hQ.1.2.2 (le_normalizer_centralizer hA hdA)
+      LocalAnalysis.SteinbergBV.ConstantRank.le_normalizer_inf hQ.1.2.2 (le_normalizer_centralizer hA hdA)
     have hQ₁ : Q₁ ∈ scriptQ A (lB A) := mem_scriptQ_of_le hQ inf_le_left hAQ₁
     set Q₂ := ⁅Q₁, Subgroup.zpowers c⁆ with hQ₂def
     have hQ₂Q₁ : Q₂ ≤ Q₁ := commutator_le_left hcA hAQ₁
     have hAQ₂ : A ≤ Subgroup.normalizer (Q₂ : Set G) :=
-      Sec14.le_normalizer_commutator hAQ₁ (le_normalizer_zpowers hA hcA)
+      le_normalizer_commutator_of hAQ₁ (le_normalizer_zpowers hA hcA)
     have hQ₂ : Q₂ ∈ scriptQ A (lB A) := mem_scriptQ_of_le hQ₁ hQ₂Q₁ hAQ₂
     have hQ₁3 : ¬ 3 ∣ Nat.card Q₁ :=
       (isPiSubgroup_piCompl_iff Nat.prime_three Q₁).mp hQ₁.1.2.1
@@ -279,13 +283,13 @@ theorem rank3II_17_6_two_ofQ {A : Subgroup G} {c : G} {L Y₀ : Subgroup G}
       have heq : ⁅Yd, Subgroup.zpowers c⁆ = Q₂.map (MulAut.conj r).toMonoidHom := by
         rw [hQ₂def, Subgroup.map_commutator, hcr, ← hYdQ₁]
       refine mem_scriptQ_of_le (Proof172.pPrimeCoreOf_centralizer_mem_scriptQ hA hdA) ?_
-        (Sec14.le_normalizer_commutator hAYd (le_normalizer_zpowers hA hcA))
+        (le_normalizer_commutator_of hAYd (le_normalizer_zpowers hA hcA))
       rw [heq, ← hOd]
       exact Subgroup.map_mono hQ₂O
     have hP₂ : Yd ⊓ Subgroup.centralizer ({c} : Set G) ∈ scriptQ A (lB A) :=
       mem_scriptQ_of_le_centralizer h142 hcΩ
         (fun h3 => hYd3 (h3.trans (Subgroup.card_dvd_of_le inf_le_left)))
-        (le_normalizer_inf hAYd (le_normalizer_centralizer hA hcA)) inf_le_right
+        (LocalAnalysis.SteinbergBV.ConstantRank.le_normalizer_inf hAYd (le_normalizer_centralizer hA hcA)) inf_le_right
     have hdec := eq_commutator_sup hA hcA hYd3 hAYd
     rw [hdec]
     refine sup_mem_scriptQ h1443 hdA hd1 hP₁ hP₂
@@ -296,7 +300,7 @@ theorem rank3II_17_6_two_ofQ {A : Subgroup G} {c : G} {L Y₀ : Subgroup G}
   have heA : e ∈ A := hB₀.1 he
   have hAYe : A ≤ Subgroup.normalizer
       ((Y ⊓ Subgroup.centralizer ({e} : Set G) : Subgroup G) : Set G) :=
-    le_normalizer_inf hAY (le_normalizer_centralizer hA heA)
+    LocalAnalysis.SteinbergBV.ConstantRank.le_normalizer_inf hAY (le_normalizer_centralizer hA heA)
   have hYe3 : ¬ 3 ∣ Nat.card (Y ⊓ Subgroup.centralizer ({e} : Set G) : Subgroup G) :=
     fun h3 => hY3 (h3.trans (Subgroup.card_dvd_of_le inf_le_left))
   by_cases hec : e ∈ Subgroup.zpowers c
@@ -304,8 +308,8 @@ theorem rank3II_17_6_two_ofQ {A : Subgroup G} {c : G} {L Y₀ : Subgroup G}
     have hze : Subgroup.zpowers e = Subgroup.zpowers c := by
       refine Subgroup.eq_of_le_of_card_ge (Subgroup.zpowers_le.mpr hec) ?_
       rw [Nat.card_zpowers, Nat.card_zpowers, hc, orderOf_eq_prime (hA.1.2 e heA) he1]
-    rw [centralizer_singleton_eq_of_zpowers_eq hze]
-    rw [centralizer_singleton_eq_of_zpowers_eq hze] at hAYe hYe3
+    rw [centralizer_eq_of_zpowers_eq hze]
+    rw [centralizer_eq_of_zpowers_eq hze] at hAYe hYe3
     exact mem_scriptQ_of_le_centralizer h142 hcΩ hYe3 hAYe inf_le_right
   · set Ye := Y ⊓ Subgroup.centralizer ({e} : Set G) with hYedef
     have hP₁ : ⁅Ye, Subgroup.zpowers d⁆ ∈ scriptQ A (lB A) := by
@@ -318,7 +322,7 @@ theorem rank3II_17_6_two_ofQ {A : Subgroup G} {c : G} {L Y₀ : Subgroup G}
           rw [Subgroup.commutator_eq_bot_iff_le_centralizer]
           intro x hx
           have hx' := hx.2
-          rw [centralizer_singleton_eq_of_zpowers_eq hze] at hx'
+          rw [centralizer_eq_of_zpowers_eq hze] at hx'
           show x ∈ Subgroup.centralizer ((Subgroup.zpowers d : Subgroup G) : Set G)
           rw [Subgroup.zpowers_eq_closure, Subgroup.centralizer_closure]
           exact hx'
@@ -327,7 +331,7 @@ theorem rank3II_17_6_two_ofQ {A : Subgroup G} {c : G} {L Y₀ : Subgroup G}
       · exact hα G A c L Y₀ h hΩ hJ Q hQ d hdA hd1 hd3 r hr hQr e he hec hed
     have hP₂ : Ye ⊓ Subgroup.centralizer ({d} : Set G) ∈ scriptQ A (lB A) :=
       mem_scriptQ_of_le hYd (inf_le_inf_right _ inf_le_left)
-        (le_normalizer_inf hAYe (le_normalizer_centralizer hA hdA))
+        (LocalAnalysis.SteinbergBV.ConstantRank.le_normalizer_inf hAYe (le_normalizer_centralizer hA hdA))
     have hdec := eq_commutator_sup hA hdA hYe3 hAYe
     rw [hdec]
     refine sup_mem_scriptQ h1443 heA he1 hP₁ hP₂

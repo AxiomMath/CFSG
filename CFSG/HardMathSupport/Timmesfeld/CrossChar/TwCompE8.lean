@@ -78,9 +78,9 @@ theorem exists_a2Frame_of_mem_e8Edges {x y : Option (Fin Tag.E8.rank)} (h : (x, 
   obtain ⟨h1, h2⟩ := e8Edges_ok _ h
   refine ⟨rhoSigmaE8 L ((coxeterSystem Tag.E8).wordProd (e8EdgeWord x y)),
     sigmaRootE8 ((coxeterSystem Tag.E8).wordProd (e8EdgeWord x y)), isA2Frame_rhoSigmaE8 _, ?_, ?_⟩
-  · rw [sigmaRootE8_eq_smul, e8chainRoot13_values.1, wordProd_smul_eq_wordMat_mulVec]
+  · rw [sigmaRootE8_eq_smul, CertificateChecks.Batch1952.e8chainRoot13_values_13.1, wordProd_smul_eq_wordMat_mulVec]
     exact h1
-  · rw [sigmaRootE8_eq_smul, e8chainRoot13_values.2.1, wordProd_smul_eq_wordMat_mulVec]
+  · rw [sigmaRootE8_eq_smul, CertificateChecks.Batch1952.e8chainRoot13_values_13.2.1, wordProd_smul_eq_wordMat_mulVec]
     exact h2
 
 end Frames

@@ -1,6 +1,7 @@
 module
 
 public import CFSG.ClassicalInvolution.Asc77.AscIH8Std
+import CFSG.Mathlib.Order.Hom.PowersetCard
 
 public section
 
@@ -12,11 +13,6 @@ open CFSG.LieType.Steinberg CFSG.LieType.BorelTits CFSG.ClassicalInvolution.Gene
 open scoped MatrixGroups
 
 namespace MuTab
-
-theorem natCard_units_eq' (F : Type) [Field F] [Finite F] : Nat.card Fˣ = Nat.card F - 1 := by
-  classical
-  have := Fintype.ofFinite F
-  rw [Nat.card_eq_fintype_card, Nat.card_eq_fintype_card, Fintype.card_units]
 
 section Linear
 
@@ -43,7 +39,7 @@ theorem _root_.CFSG.ClassicalInvolution.Asc77.LinearBlockStandardPair.muTab_pow_
   obtain ⟨h01, h10⟩ := embPair_zero_conj_rot _ _ h3.symm
   obtain ⟨u, rfl⟩ := WeakCT.mem_diagTorus2_iff.mp (WeakCT.mem_diagTorus2_of_offDiag M h01 h10)
   have hu : u ^ (Nat.card F - 1) = 1 := by
-    rw [← natCard_units_eq' F]
+    rw [← natCard_units_eq F]
     exact pow_card_eq_one'
   rw [← map_pow, ← map_pow, ← map_pow, hu, map_one, map_one, map_one]
 
@@ -63,7 +59,7 @@ theorem _root_.CFSG.ClassicalInvolution.Asc77.UnitaryBlockStandardPair.muTab_pow
   rw [← hV] at hxV
   obtain ⟨g, hg, rfl⟩ := hxV
   rw [← hU] at hxN
-  have hgN' := ih8_mem_normalizer_of_map hker (unitaryB12_perfect hK hq) hxN
+  have hgN' := ih8_mem_normalizer_of_map hker (RouteD.B12_perfect_su hK hq) hxN
   obtain ⟨M, rfl⟩ := hg
   have hb : embSUid (unitaryInvolution K p f) 2 (Phan.rotSU (unitaryInvolution K p f)) ∈
       Phan.B12 K p f := ⟨_, rfl⟩

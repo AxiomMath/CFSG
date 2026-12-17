@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.EvenSporadicStandard.TwoHS.Le4.SAFySignC
 import CFSG.Mathlib.GroupTheory.PermCommute
 public import CFSG.LocalAnalysis.EvenSporadicStandard.TwoHS.Le4.SAFyWrMain
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Dihedral
 
 public section
 
@@ -39,9 +40,6 @@ theorem kap_center : ∀ b : ↥K0, (∀ c : ↥K0, c * b = b * c) → b = 1 ∨
   rcases this with h | h
   · exact Or.inl (Subtype.ext h)
   · exact Or.inr (Subtype.ext h)
-
-theorem d8_mul_r2 : ∀ d : DihedralGroup 4, d * DihedralGroup.r 2 = DihedralGroup.r 2 * d := by
-  decide
 
 @[expose] def embK : DihedralGroup 4 × ↥K0 →* HModel where
   toFun p := (p.1, 1, (p.2 : Equiv.Perm (Fin 5)))
@@ -109,7 +107,7 @@ theorem FyConf.exists_sylow (h : FyConf t r Θ) :
       · show p.1 * δ = δ * p.1
         rcases hδ with rfl | rfl
         · simp
-        · exact d8_mul_r2 p.1
+        · exact r_two_comm p.1
       · exact mem_centralizer_singleton_iff.1 p.2.2
   exact exists_sylow_wreath card_K0 (h.Phi.comp embK) hΨ kap kap_ne_one kap_comm kap_center
     δ hδ rfl rfl hQ h.card_cent hx₀ hnc

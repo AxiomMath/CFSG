@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Quasithin.Background.F918E1
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -42,25 +43,17 @@ private theorem two_nsmul_eq_zero_of_sq_eq_one (hW : ∀ w : W, w ^ 2 = 1) (x : 
 
 variable [Module (ZMod 2) (Additive W)]
 
-private theorem mul_self_eq_one_of_module (v : W) : v * v = 1 := by
-  have h : (2 : ZMod 2) • Additive.ofMul v = 0 := by
-    have h2 : (2 : ZMod 2) = 0 := by decide
-    rw [h2, zero_smul]
-  rw [two_smul] at h
-  have h' : Additive.ofMul (v * v) = 0 := h
-  exact ofMul_eq_zero.1 h'
-
 private theorem isTransvectionWith_tvAut (F : Module.Dual (ZMod 2) (Additive W)) {y : W}
     (hy : y ≠ 1) (h : F (Additive.ofMul y) = 0) : IsTransvectionWith (tvAut F y h) y := by
   refine ⟨hy, fun v => ?_⟩
-  rcases zmod_two_cases (F (Additive.ofMul v)) with h' | h'
+  rcases zmod2_cases (F (Additive.ofMul v)) with h' | h'
   · exact Or.inl (tvAut_of_eq_zero h h')
   · exact Or.inr (tvAut_of_eq_one h h')
 
 private theorem tvAut_eq_self_iff {F : Module.Dual (ZMod 2) (Additive W)} {y : W} (hy : y ≠ 1)
     (h : F (Additive.ofMul y) = 0) (v : W) :
     tvAut F y h v = v ↔ F (Additive.ofMul v) = 0 := by
-  rcases zmod_two_cases (F (Additive.ofMul v)) with h' | h'
+  rcases zmod2_cases (F (Additive.ofMul v)) with h' | h'
   · simp [tvAut_of_eq_zero h h', h']
   · rw [tvAut_of_eq_one h h', h']
     simp [hy]
@@ -85,7 +78,7 @@ open scoped Classical in
 private theorem transv_ite_add {t : MulAut W} {c : W} (ht : IsTransvectionWith t c) (v w : W) :
     (if t (v * w) = v * w then (0 : ZMod 2) else 1) =
       (if t v = v then 0 else 1) + (if t w = w then 0 else 1) := by
-  have hcc : c * c = 1 := mul_self_eq_one_of_module c
+  have hcc : c * c = 1 := mul_self_eq_one_of_zmod_two c
   have hne : ∀ a : W, a * c ≠ a := fun a h => ht.1 (mul_left_cancel (h.trans (mul_one a).symm))
   rcases ht.2 v with hv | hv <;> rcases ht.2 w with hw | hw
   · have h1 : t (v * w) = v * w := by rw [map_mul, hv, hw]
@@ -116,7 +109,7 @@ private theorem exists_dual_of_isTransvectionWith {c : W} {t : MulAut W}
       map_add' := fun x y => transv_ite_add ht (Additive.toMul x) (Additive.toMul y)
       map_smul' := by
         intro a x
-        rcases zmod_two_cases a with rfl | rfl
+        rcases zmod2_cases a with rfl | rfl
         · simp
         · simp }
   have hF : ∀ v : W, F (Additive.ofMul v) = if t v = v then 0 else 1 := fun v => rfl
@@ -124,12 +117,12 @@ private theorem exists_dual_of_isTransvectionWith {c : W} {t : MulAut W}
     rcases ht.2 c with h | h
     · exact h
     · exfalso
-      have hcc : c * c = 1 := mul_self_eq_one_of_module c
+      have hcc : c * c = 1 := mul_self_eq_one_of_zmod_two c
       have h1 : t c = t 1 := by rw [h, hcc, map_one]
       exact ht.1 (t.injective h1)
   have hFc : F (Additive.ofMul c) = 0 := by rw [hF, ite_eq_left htc]
   refine ⟨F, hFc, MulEquiv.ext fun v => ?_⟩
-  rcases zmod_two_cases (F (Additive.ofMul v)) with h | h
+  rcases zmod2_cases (F (Additive.ofMul v)) with h | h
   · rw [tvAut_of_eq_zero hFc h]
     by_contra hne
     rw [hF, ite_eq_right (fun h' => hne h'.symm)] at h
@@ -214,7 +207,7 @@ theorem exists_transvection_trivial_on (hV : ∀ v : V, v ^ 2 = 1) (I : Subgroup
       zero_mem' := J.one_mem
       smul_mem' := by
         intro a v hv
-        rcases zmod_two_cases a with rfl | rfl
+        rcases zmod2_cases a with rfl | rfl
         · rw [zero_smul]
           exact J.one_mem
         · rw [one_smul]

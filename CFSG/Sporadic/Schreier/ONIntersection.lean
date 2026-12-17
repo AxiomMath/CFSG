@@ -3,6 +3,14 @@ module
 public import CFSG.Sporadic.Schreier.ONCentralQuotient
 public import CFSG.LocalAnalysis.ComponentClassification.CatalogueSchreierAlternatingSmallOrders
 public import CFSG.Sporadic.Schreier.ONSylowCenter
+import CFSG.Mathlib.Data.Array
+import Certificates.Kernel.Sporadic.ON3.Final
+import Certificates.Kernel.Sporadic.ON5.Final
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.GroupTheory.Nilpotent.LowerCentralSeries
+import CFSG.Shared.Certificates.Kernel.Sporadic.ON6.Final
+import CFSG.Shared.Mathlib.Algebra.Order.Ring.Nat
+import CFSG.Shared.Mathlib.GroupTheory.Coset.Card
 
 public noncomputable section
 
@@ -30,14 +38,14 @@ theorem prep_dConj
     {j : ℕ} (hj : j < onDgens.length) :
     PRep N dConj[j]! (onc⁻¹ * onDgens[j] * onc) := by
   have hs : j < (wordArrs Data.intersectionWords).size := by rw [wordArrs_size]; exact hj
-  rw [dConj, getElem!_map' _ _ hs]
+  rw [dConj, getElem!_map_of_lt _ _ hs]
   exact prep_dConj_gen (prep_onDgens j hj)
 
 theorem onDgens_mem_M
     {j : ℕ} (hj : j < onDgens.length) : onDgens[j] ∈ onM := by
   have hj4 : j < 4 := by rw [onDgens_length] at hj; exact hj
   have h := mFacts.mem (prep_onDgens j hj) (evalList_mem (List.getElem_mem hj))
-    (allBelowN_spec d0_cert.1 hj4)
+    (allBelowN_spec CertificateChecks.KernelSpor.ON3.d0_part.1 hj4)
   rwa [onMChain_sub] at h
 
 theorem dConj_mem_M
@@ -45,7 +53,7 @@ theorem dConj_mem_M
   have hj4 : j < 4 := by rw [onDgens_length] at hj; exact hj
   have hP : onc⁻¹ * onDgens[j] * onc ∈ Pv :=
     mul_mem (mul_mem (inv_mem onc_mem) (evalList_mem (List.getElem_mem hj))) onc_mem
-  have h := mFacts.mem (prep_dConj hj) hP (allBelowN_spec d0_cert.2.1 hj4)
+  have h := mFacts.mem (prep_dConj hj) hP (allBelowN_spec CertificateChecks.KernelSpor.ON3.d0_part.2.1 hj4)
   rwa [onMChain_sub] at h
 
 theorem mem_M1_iff
@@ -94,11 +102,11 @@ theorem rhoM1_range :
   rw [← rhoM_range, rhoM1, MonoidHom.range_comp,
     MonoidHom.range_eq_top.2 mToM1.symm.surjective, ← MonoidHom.range_eq_map]
 
-theorem delta_size : Data.D120Generators.size = 4 := m120_cert.2.2.1
+theorem delta_size : Data.D120Generators.size = 4 := CertificateChecks.KernelSpor.ON5K.m120_part.2.2.1
 
 theorem prep_delta {j : ℕ} (hj : j < 4) :
     PRep 120 Data.D120Generators[j]! (permOfArr 120 Data.D120Generators[j]!) :=
-  (prep_permOfArr (allBelowN_spec m120_cert.2.2.2.1 hj)).1
+  (prep_permOfArr (allBelowN_spec CertificateChecks.KernelSpor.ON5K.m120_part.2.2.2.1 hj)).1
 
 @[expose] def dM1
     (j : ℕ) : onM1 :=
@@ -117,7 +125,7 @@ theorem rhoM1_d
   have hg : PRep N dConj[j]! ((mToM1.symm (dM1 j) : onM) : Equiv.Perm (Fin N)) := by
     rw [mToM1_symm_val, dM1_val hjl]
     exact prep_dConj hjl
-  exact (prep_rhoM hg (allBelowN_spec d0_cert.2.2.1 hj)).unique (prep_delta hj)
+  exact (prep_rhoM hg (allBelowN_spec CertificateChecks.KernelSpor.ON3.d0_part.2.2.1 hj)).unique (prep_delta hj)
 
 @[expose] def deltaCent : Subgroup (Equiv.Perm (Fin 120)) :=
   Subgroup.centralizer (Set.range fun j : Fin 4 => permOfArr 120 Data.D120Generators[j.val]!)
@@ -125,7 +133,7 @@ theorem rhoM1_d
 theorem m120_gen_size
     {j : ℕ} (hj : j < Data.M120Chain.generators.size) :
     Data.M120Chain.generators[j]!.size = 120 := by
-  have := m120_cert.1
+  have := CertificateChecks.KernelSpor.ON5K.m120_part.1
   rw [Array.all_eq_true] at this
   have h := this j hj
   rw [beq_iff_eq] at h
@@ -133,7 +141,7 @@ theorem m120_gen_size
 
 theorem delta_gen_size
     {j : ℕ} (hj : j < 4) : Data.D120Generators[j]!.size = 120 := by
-  have := m120_cert.2.1
+  have := CertificateChecks.KernelSpor.ON5K.m120_part.2.1
   rw [Array.all_eq_true] at this
   have h := this j (by rw [delta_size]; exact hj)
   rw [beq_iff_eq] at h
@@ -142,12 +150,12 @@ theorem delta_gen_size
 theorem m120_enumerates :
     Enumerates onM120Chain.originalSubgroup m120Enum.tabs.toList := by
   rw [onM120Chain, smallChain_sub]
-  refine enumerates_closure ?_ ?_ m120_cert.2.2.2.2.1
+  refine enumerates_closure ?_ ?_ CertificateChecks.KernelSpor.ON5K.m120_part.2.2.2.2.1
   · rintro _ ⟨j, hj, rfl⟩
-    exact ⟨j, hj, tabRep_of_prep (m120_gen_size hj) (prep_smallGen small_chain_certs.2.1 j hj)⟩
+    exact ⟨j, hj, tabRep_of_prep (m120_gen_size hj) (prep_smallGen CertificateChecks.KernelSpor.ON6K.facts2215.2.1 j hj)⟩
   · intro j hj
     exact ⟨_, ⟨j, hj, rfl⟩, tabRep_of_prep (m120_gen_size hj)
-      (prep_smallGen small_chain_certs.2.1 j hj)⟩
+      (prep_smallGen CertificateChecks.KernelSpor.ON6K.facts2215.2.1 j hj)⟩
 
 theorem deltaTest_iff
     {t : Array ℕ} {σ : Equiv.Perm (Fin 120)} (ht : TabRep t σ) :
@@ -183,7 +191,7 @@ theorem card_deltaCent :
     Subgroup (Equiv.Perm (Fin 120))) = 2 := by
   have hE := m120_enumerates.filter (K := deltaCent) _ fun t σ ht => deltaTest_iff ht
   rw [hE.card, ← Array.toList_filter, Array.length_toList]
-  exact m120_cert.2.2.2.2.2.2.1
+  exact CertificateChecks.KernelSpor.ON5K.m120_part.2.2.2.2.2.2.1
 
 abbrev cM1D0 :
     Subgroup (Equiv.Perm (Fin N)) :=
@@ -236,7 +244,7 @@ abbrev passK : Finset ℕ := (Finset.range 4).filter fun k => cqcTest k = true
 
 theorem card_passK : passK.card = 2 := by
   rw [← countBelowN_eq]
-  exact d0_cert.2.2.2
+  exact CertificateChecks.KernelSpor.ON3.d0_part.2.2.2
 
 abbrev passElts :
     Finset (Equiv.Perm (Fin N)) := passK.image fun k => onc * onq ^ k * onc⁻¹
@@ -278,7 +286,7 @@ theorem card_rhoC_ker_le :
 
 theorem card_cM1D0_le :
     Nat.card cM1D0 ≤ 4 := by
-  rw [card_range_mul_ker rhoC]
+  rw [card_eq_range_mul_ker rhoC]
   calc Nat.card rhoC.range * Nat.card rhoC.ker ≤ 2 * 2 :=
         Nat.mul_le_mul card_rhoC_range card_rhoC_ker_le
     _ = 4 := rfl
@@ -295,7 +303,7 @@ theorem at_on_intersection_centralizer_bound :
       Group.IsSolvable (onM1 ⊓ Subgroup.centralizer ((onM ⊓ onM1 : Subgroup (Equiv.Perm (Fin N))) :
         Set (Equiv.Perm (Fin N))) : Subgroup (Equiv.Perm (Fin N))) :=
   ⟨onD0_le, card_cM1D0_le,
-    CFSG.ComponentClassification.CatalogueSchreierAlternating.solvable_of_card_le_four
+    solvable_of_card_le_four
       ((Subgroup.card_le_of_le centralizer_inter_le).trans card_cM1D0_le)⟩
 
 end CFSG.ONSchreier

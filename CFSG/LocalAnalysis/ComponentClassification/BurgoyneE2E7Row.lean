@@ -18,7 +18,7 @@ open CFSG.ComponentClassification.CatLeafProof
 open CFSG.LocalAnalysis.ComponentInitial.FourGroupChevalley (rootDiagUnit root_diagonal_conjugation)
 open CFSG.ComponentClassification.FixedCommutingProduct (fixedSubgroup)
 open CFSG.LieType.HighestRoot (rankOneGroup rankOneGroup_adjDatum isolatedCheck
-  centralizerCondition_rankOneGroup noG2_E7' symmetrizer_le_one neg_one_eq_HSL_neg_one)
+  centralizerCondition_rankOneGroup noG2_E7' symmetrizer_le_one)
 open CFSG.ComponentClassification.OuterAutomorphisms (inner)
 open CFSG.RankThree.Chevalley (conjGL baseChangeGL_simpleRootSL2)
 open scoped MatrixGroups
@@ -37,9 +37,6 @@ open scoped MatrixGroups
 
 theorem isolatedCheck_E7_six : isolatedCheck .E7 (e7Node 6) witE7Six = true := by
   decide +kernel
-
-theorem conjGL_one' {M : Type*} [Field M] (A : SL2 M) : conjGL (1 : GL (Fin 2) M) A = A :=
-  Subtype.ext (by simp [conjGL])
 
 
 abbrev e7RootSix (K : Type) [Field K] : Subgroup (adjointGroup .E7 K) :=
@@ -69,7 +66,7 @@ theorem rhoSix_injective {K : Type} [Field K] (hK2 : ringChar K ≠ 2) :
 
 theorem rhoSix_neg_one (K : Type) [Field K] : rhoSix K (-1) = torusEltC K (e7Node 6) (-1) := by
   apply Subtype.ext
-  rw [coe_rhoSix, neg_one_eq_HSL_neg_one, simpleRootSL2_HSL]
+  rw [coe_rhoSix, ClassicalInvolution.Balance.Bootstrap.neg_one_eq_HSL, simpleRootSL2_HSL]
 
 @[expose] def e7RootSixEquiv {K : Type} [Field K] (hK2 : ringChar K ≠ 2) : e7RootSix K ≃* SL2 K :=
   ((MonoidHom.ofInjective (rhoSix_injective hK2)).trans
@@ -255,12 +252,12 @@ theorem mem_inner_of_odd_fix_e7LeviE6 {K : Type} [Field K] [Finite K]
         (adjointGroup .E7 K).map (baseChangeGL (algebraMap K K)) := by
     intro B
     refine ⟨simpleRootSL2 .E7 K (e7Node 0) B, simpleRootSL2_mem_adjointGroup _ B, ?_⟩
-    rw [baseChangeGL_simpleRootSL2, conjGL_one', one_mul, inv_one, mul_one]
+    rw [baseChangeGL_simpleRootSL2, RankThree.PartOne.KE.conjGL_one, one_mul, inv_one, mul_one]
   have hZ : ∀ η ∈ zpowers β, ∀ (u : adjointGroup .E7 K) (B : SL2 K),
       baseChangeGL (algebraMap K K) (u : ModGL .E7 K) = 1 * simpleRootSL2 .E7 K (e7Node 0)
         (conjGL 1 (Matrix.SpecialLinearGroup.map (algebraMap K K) B)) * 1⁻¹ → η u = u := by
     intro η hη u B hu
-    rw [conjGL_one', one_mul, inv_one, mul_one, ← baseChangeGL_simpleRootSL2] at hu
+    rw [RankThree.PartOne.KE.conjGL_one, one_mul, inv_one, mul_one, ← baseChangeGL_simpleRootSL2] at hu
     have hu' : (u : ModGL .E7 K) = simpleRootSL2 .E7 K (e7Node 0) B :=
       baseChangeGL_injective (algebraMap K K) hu
     have huQ : u ∈ e7LeviE6 K := by

@@ -3,6 +3,7 @@ module
 public import CFSG.RankThree.PartTwo.Sec4.Census.Karpilovsky.Coordinator.L37.ModelPoints
 public import CFSG.RankThree.Native.ONTripleSylow
 public import CFSG.Certificates.Kernel.Misc.F7Echelon
+import Certificates.Kernel.Misc.ON.PointsFacts
 
 public section
 
@@ -36,7 +37,7 @@ theorem zG_smul (U : Sub7) : zG • U = U := by
       refine LinearMap.ext fun v => ?_
       rw [Matrix.vecMulLinear_apply, Matrix.vecMul_smul, Matrix.vecMul_one]
       rfl
-    rw [gM_seven_eq, hv, Submodule.map_smul _ _ _ (by decide), Submodule.map_id]
+    rw [CertificateChecks.KernelMisc.ON.gM_seven_eqK, hv, Submodule.map_smul _ _ _ (by decide), Submodule.map_id]
   rw [smul_sub7]
   change ptAct (gM 7) U = U
   rw [ptAct_apply]
@@ -112,7 +113,7 @@ theorem chiW_zG :
   rw [coe_chiW]
   have e : resW ((zG : GM) : Mat45ˣ) = (2 : ZMod 7) • (1 : Matrix (Fin 8) (Fin 8) (ZMod 7)) := by
     change resW ((gM 7 : Mat45ˣ) : Mat45) = _
-    rw [gM_seven_eq]
+    rw [CertificateChecks.KernelMisc.ON.gM_seven_eqK]
     ext i c
     rw [resW, Matrix.mul_smul, Matrix.mul_one, Matrix.smul_apply, Matrix.smul_apply,
       Matrix.one_apply]

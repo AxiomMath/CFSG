@@ -44,10 +44,6 @@ theorem uLin_zero : uLin 0 0 = LinearMap.id := by
   rw [uLin_apply, map_zero, herm_zero_left, zero_mul, add_zero, zero_smul, add_zero, smul_zero,
     add_zero, LinearMap.id_apply]
 
-theorem two_smul_vec {m : ℕ} (v : Fin m → K) : v + v = 0 := by
-  funext i
-  exact add_self_K _
-
 theorem herm_uLin {d : Fin 3 → K} {β : K} (hβ : β + frob β = herm frob d d)
     (x y : Fin (3 + 2) → K) : herm frob (uLin d β x) (uLin d β y) = herm frob x y := by
   rw [uLin_apply, uLin_apply]
@@ -74,7 +70,7 @@ theorem Umat_zero : Umat 0 0 = 1 := by
   rw [Umat, uLin_zero, LinearMap.toMatrix'_id]
 
 theorem Umat_sq (d : Fin 3 → K) (β : K) : Umat d β * Umat d β = Umat 0 (herm frob d d) := by
-  rw [Umat_mul, two_smul_vec, add_self_K, zero_add]
+  rw [Umat_mul, Fischer.Classification.O2Mod.vadd_self, add_self_K, zero_add]
 
 theorem Umat_pow_four (d : Fin 3 → K) (β : K) : Umat d β ^ 4 = 1 := by
   rw [show Umat d β ^ 4 = (Umat d β * Umat d β) * (Umat d β * Umat d β) by

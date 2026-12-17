@@ -129,7 +129,7 @@ theorem map_tailFlag_orthLeviRes {t c : ℕ} (ht : t ≤ r) (hc : c ≤ t)
   ext v
   constructor
   · rintro ⟨w, hw, rfl⟩
-    rw [LinearEquiv.coe_coe, hfix w hw]
+    rw [LinearEquiv.coe_toLinearMap, hfix w hw]
     exact hw
   · exact fun hv => ⟨v, hv, hfix v hv⟩
 

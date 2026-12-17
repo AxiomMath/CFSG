@@ -1,6 +1,12 @@
 module
 
 public import CFSG.LocalAnalysis.ProperTwoGeneratedCore.Lemma37.TwoANine.JankoPropTenBasic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
+import CFSG.Mathlib.GroupTheory.GroupAction.ConjAct
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -10,25 +16,12 @@ open Subgroup
 
 variable {G : Type} [Group G]
 
-theorem map_conj_eq_of_mem_normalizer [Finite G] {B : Subgroup G} {g : G}
-    (hg : g ∈ normalizer (B : Set G)) : B.map (MulAut.conj g).toMonoidHom = B := by
-  refine Subgroup.eq_of_le_of_card_ge ?_ ?_
-  · rintro _ ⟨x, hx, rfl⟩
-    exact (mem_normalizer_iff.mp hg x).mp hx
-  · rw [Subgroup.card_map_of_injective (MulAut.conj g).injective]
-
 theorem map_conj_inf_centralizer [Finite G] {B : Subgroup G} {g : G}
     (hg : g ∈ normalizer (B : Set G)) (u : G) :
     (B ⊓ centralizer ({u} : Set G)).map (MulAut.conj g).toMonoidHom =
       B ⊓ centralizer ({g * u * g⁻¹} : Set G) := by
-  rw [Subgroup.map_inf_eq _ _ _ (MulAut.conj g).injective, map_conj_eq_of_mem_normalizer hg,
-    centralizer_conj]
-
-theorem card_inf_centralizer_conj' [Finite G] {B : Subgroup G} {g : G}
-    (hg : g ∈ normalizer (B : Set G)) (u : G) :
-    Nat.card (B ⊓ centralizer ({g * u * g⁻¹} : Set G) : Subgroup G) =
-      Nat.card (B ⊓ centralizer ({u} : Set G) : Subgroup G) := by
-  rw [← map_conj_inf_centralizer hg, Subgroup.card_map_of_injective (MulAut.conj g).injective]
+  rw [Subgroup.map_inf_eq _ _ _ (MulAut.conj g).injective, map_eq_of_mem_normalizer hg,
+    centralizer_conj_eq]
 
 variable [Finite G] {z : G} {fr : JankoFrame G z}
 
@@ -51,7 +44,7 @@ theorem P₁_le_M (fr : JankoFrame G z) : fr.P₁ ≤ fr.M :=
 
 theorem t_mem_normalizer_C₁ (fr : JankoFrame G z) :
     fr.t ∈ normalizer (centralizer (fr.P₁ : Set G) : Set G) :=
-  mem_normalizer_centralizer (t_mem_normalizer_P₁ fr)
+  mem_normalizer_centralizer_of_mem_normalizer (t_mem_normalizer_P₁ fr)
 
 theorem t_mem_normalizer_M (fr : JankoFrame G z) : fr.t ∈ normalizer (fr.M : Set G) :=
   mem_normalizer_oddCoreOf (t_mem_normalizer_C₁ fr)
@@ -72,13 +65,6 @@ theorem z_not_mem_M (h : Hyp fr) : z ∉ fr.M := fun hz => by
   have := odd_orderOf_of_mem_M fr hz
   rw [h.set.orderOf_z] at this
   exact (Nat.not_odd_iff_even.mpr even_two) this
-
-theorem oddCore_eq_pPrimeCore (X : Type*) [Group X] :
-    CFSG.oddCore X = CFSG.pPrimeCore 2 X := by
-  unfold CFSG.oddCore CFSG.pPrimeCore
-  congr 1
-  ext N
-  simp [Nat.coprime_two_left]
 
 theorem z_mem_S₁ (fr : JankoFrame G z) : z ∈ fr.S₁ := by
   obtain ⟨e⟩ := fr.S₁_quaternion
@@ -107,26 +93,26 @@ theorem exists_mul_of_mem_C₁ (h : Hyp fr) {g : G} (hg : g ∈ centralizer (fr.
     exact this ▸ hw
   have hzord : orderOf zC = 2 := by
     rw [← Subgroup.orderOf_coe]; exact h.set.orderOf_z
-  have hzz : zC * zC = 1 := (Walter.J1.orderOf_eq_two_iff.mp hzord).1
+  have hzz : zC * zC = 1 := (orderOf_two_iff.mp hzord).1
   have hcen := (CFSG.Adapters.brauer_suzuki 4 (by norm_num) Q hquat zC hzQ hzord).2
   obtain ⟨c, hc, k, hk, hgck⟩ := CFSG.Adapters.eq_centralizer_mul_oddCore hzz hcen ⟨g, hg⟩
   refine ⟨c, ⟨c.2, ?_⟩, k, ?_, congrArg Subtype.val hgck⟩
   · exact mem_centralizer_singleton_iff.mpr
       (congrArg Subtype.val (mem_centralizer_singleton_iff.mp hc))
-  · rw [oddCore_eq_pPrimeCore] at hk
+  · rw [ComponentClassification.BMCase.gmat_oddCore_eq_pPrimeCore_two] at hk
     exact ⟨k, hk, rfl⟩
 
 theorem centralizer_P₁_eq (h : Hyp fr) : centralizer (fr.P₁ : Set G) = fr.M ⊔ fr.F := by
   refine le_antisymm (fun g hg => ?_) (sup_le (M_le_C₁ fr) fr.F_le_centralizer)
   obtain ⟨c, hc, k, hk, rfl⟩ := exists_mul_of_mem_C₁ h hg
   rw [fr.centralizer_P₁] at hc
-  refine mul_mem ?_ (mem_sup_left hk)
+  refine mul_mem ?_ (Subgroup.mem_sup_left hk)
   exact (sup_le_sup_right (P₁_le_M fr) _) hc
 
 theorem M_inf_F (h : Hyp fr) : fr.M ⊓ fr.F = ⊥ := by
   by_contra hne
   have hFn : fr.F ≤ normalizer ((fr.M ⊓ fr.F : Subgroup G) : Set G) := fun f hf =>
-    inf_mem_normalizer (C₁_le_normalizer_M fr (fr.F_le_centralizer hf))
+    mem_normalizer_inf_of_mem (C₁_le_normalizer_M fr (fr.F_le_centralizer hf))
       (Subgroup.le_normalizer hf)
   exact z_not_mem_M h (fr.z_mem_of_normal _ inf_le_right hFn hne).1
 
@@ -162,7 +148,7 @@ theorem M_ne_P₁ (h : Hyp fr) : fr.M ≠ fr.P₁ := by
 
 omit [Finite G] in
 theorem t_ne_one (fr : JankoFrame G z) : fr.t ≠ 1 :=
-  (Walter.J1.orderOf_eq_two_iff.mp fr.orderOf_t).2
+  (orderOf_two_iff.mp fr.orderOf_t).2
 
 theorem eq_one_of_mem_M (h : Hyp fr) {x : G} (hxM : x ∈ fr.M)
     (hxt : x ∈ centralizer ({fr.t} : Set G)) (hxz : x ∈ centralizer ({z} : Set G)) : x = 1 := by
@@ -176,7 +162,7 @@ theorem card_eq_of_le_M (h : Hyp fr) {B : Subgroup G} (hP₁B : fr.P₁ ≤ B) (
       Nat.card (B ⊓ centralizer ({fr.t * z} : Set G) : Subgroup G) := by
   have hBodd : Odd (Nat.card B) := Odd.of_dvd_nat (odd_card_M fr) (Subgroup.card_dvd_of_le hBM)
   have key := Walter.J1.card_mul_card_sq_eq_mul (t_mul_t fr) (z_mul_z fr) (t_ne_one fr)
-    (z_ne_one fr) fr.t_ne (t_mul_z fr) B ht hz hBodd
+    (z_ne_one fr) fr.t_ne (JankoFrame.t_mul_z fr) B ht hz hBodd
   have h1 : B ⊓ centralizer ({fr.t} : Set G) ⊓ centralizer ({z} : Set G) = ⊥ := by
     rw [eq_bot_iff]
     rintro x ⟨⟨hxB, hxt⟩, hxz⟩
@@ -239,14 +225,14 @@ theorem At_le_t (fr : JankoFrame G z) : fr.At ≤ centralizer ({fr.t} : Set G) :
 omit [Finite G] in
 theorem z_mem_normalizer_At (fr : JankoFrame G z) : z ∈ normalizer (fr.At : Set G) := by
   have hzt : z ∈ centralizer ({fr.t} : Set G) :=
-    mem_centralizer_singleton_iff.mpr (t_mul_z fr).symm
-  exact inf_mem_normalizer (z_mem_normalizer_M fr) (Subgroup.le_normalizer hzt)
+    mem_centralizer_singleton_iff.mpr (JankoFrame.t_mul_z fr).symm
+  exact mem_normalizer_inf_of_mem (z_mem_normalizer_M fr) (Subgroup.le_normalizer hzt)
 
 theorem z_conj_of_mem_At (h : Hyp fr) {x : G} (hx : x ∈ fr.At) : z * x * z⁻¹ = x⁻¹ :=
-  Walter.J1.inv_of_inf_centralizer_eq_bot (z_mul_z fr) (z_mem_normalizer_At fr) (At_inf_H h) x hx
+  inv_of_inf_centralizer_eq_bot (z_mul_z fr) (z_mem_normalizer_At fr) (At_inf_H h) x hx
 
 theorem At_comm (h : Hyp fr) {a b : G} (ha : a ∈ fr.At) (hb : b ∈ fr.At) : a * b = b * a :=
-  (mem_centralizer_iff.mp (Walter.J1.le_centralizer_of_inv (fun _ hx => z_conj_of_mem_At h hx)
+  (mem_centralizer_iff.mp (le_centralizer_of_inv (fun _ hx => z_conj_of_mem_At h hx)
     ha) b hb).symm
 
 end Hyp

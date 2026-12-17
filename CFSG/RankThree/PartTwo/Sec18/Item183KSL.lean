@@ -8,6 +8,7 @@ import CFSG.RankThree.PartTwo.Sec6.Item612Basic
 public import CFSG.GroupTheory.LocalCores.Components
 public import CFSG.RankThree.PartTwo.Sec4.Notation
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.PFAppendixIII.Basic
+import CFSG.Mathlib.FieldTheory.Finite.GaloisField
 
 public section
 
@@ -20,23 +21,23 @@ open CFSG.LocalAnalysis.ComponentInitial.LinearThreeFourFixedNine (qSub card_qSu
 abbrev SL34 : Type := Matrix.SpecialLinearGroup (Fin 3) (GaloisField 2 2)
 
 theorem card_SL34 : Nat.card SL34 = 60480 :=
-  KFacts.L34.card_specialLinearGroup KFacts.L34.card_galoisField_two_two
+  KFacts.L34.card_specialLinearGroup card_galoisField_two_two
 
 theorem finite_SL34 : Finite SL34 :=
   Nat.finite_of_card_ne_zero (by rw [card_SL34]; norm_num)
 
 theorem card_center_SL34 : Nat.card (Subgroup.center SL34) = 3 :=
-  KFacts.L34.card_center_specialLinearGroup KFacts.L34.card_galoisField_two_two
+  KFacts.L34.card_center_specialLinearGroup card_galoisField_two_two
 
 theorem isQuasisimple_SL34 : IsQuasisimple SL34 := by
   have : Finite (GaloisField 2 2) :=
-    Nat.finite_of_card_ne_zero (by rw [KFacts.L34.card_galoisField_two_two]; norm_num)
+    Nat.finite_of_card_ne_zero (by rw [card_galoisField_two_two]; norm_num)
   exact CFSG.ComponentClassification.CatalogueBGeneralLinear.specialLinear_quasisimple 3
     (GaloisField 2 2) (by norm_num) (Or.inl (by norm_num)) (Or.inl (by norm_num))
 
 theorem qSub_isPGroup_and_not_dvd :
     IsPGroup 3 (qSub : Subgroup SL34) ∧ ¬ 3 ∣ (qSub : Subgroup SL34).index := by
-  have hk := KFacts.L34.card_galoisField_two_two
+  have hk := card_galoisField_two_two
   refine ⟨IsPGroup.of_card (n := 3) (by rw [card_qSub hk]; norm_num), ?_⟩
   have h := (qSub : Subgroup SL34).card_mul_index
   rw [card_qSub hk, card_SL34] at h
@@ -56,7 +57,7 @@ theorem pow_three_eq_one_of_isPGroup_SL34 {P : Subgroup SL34} (hP : IsPGroup 3 P
     exact hPP' hx
   rw [Sylow.coe_subgroup_smul, Subgroup.mem_smul_pointwise_iff_exists] at hxP'
   obtain ⟨q, hq, rfl⟩ := hxP'
-  have h3 := KFacts.L34.qSub_pow_three KFacts.L34.card_galoisField_two_two ⟨q, hq⟩
+  have h3 := KFacts.L34.qSub_pow_three card_galoisField_two_two ⟨q, hq⟩
   have hq3 : q ^ 3 = 1 := by simpa using congrArg Subtype.val h3
   rw [MulAut.smul_def, ← map_pow, hq3, map_one]
 
@@ -65,7 +66,7 @@ theorem card_sylow_SL34 (P : Sylow 3 SL34) : Nat.card P = 27 := by
   have := finite_SL34
   obtain ⟨hQ3, hidx⟩ := qSub_isPGroup_and_not_dvd
   rw [Sylow.card_eq_multiplicity, ← Sylow.card_eq_multiplicity (hQ3.toSylow hidx),
-    IsPGroup.toSylow_coe, card_qSub KFacts.L34.card_galoisField_two_two]
+    IsPGroup.toSylow_coe, card_qSub card_galoisField_two_two]
 
 theorem card_ne_of_isElemAbelian_SL34 {B : Subgroup SL34} (hB : CFSG.Assembly.IsElemAbelian 3 B) :
     Nat.card B ≠ 27 := by
@@ -82,7 +83,7 @@ theorem card_ne_of_isElemAbelian_SL34 {B : Subgroup SL34} (hB : CFSG.Assembly.Is
     have h2 : Nat.card A ≤ Nat.card SL34 := Subgroup.card_le_card_group A
     omega
   have hle := le_csSup hbdd (show (3 : ℕ) ∈ _ from ⟨B, hEA, by rw [h27]; norm_num⟩)
-  have hrank := KFacts.L34.pRank_three_specialLinearGroup KFacts.L34.card_galoisField_two_two
+  have hrank := KFacts.L34.pRank_three_specialLinearGroup card_galoisField_two_two
   rw [CFSG.pRank] at hrank
   rw [hrank] at hle
   omega
@@ -148,7 +149,7 @@ theorem aschbacherSolvableCore_eq_pCore_of_SL34 {X : Type} [Group X] [Finite X]
   set Z := θX.map f with hZ
   have hZn : Z.Normal := hθn.map f (QuotientGroup.mk'_surjective _)
   have h3 : ¬ 3 ∣ Nat.card Z := fun h => hθ.2.2.1 (h.trans (Subgroup.card_map_dvd θX f))
-  rcases CFSG.LocalAnalysis.ComponentInitial.quasisimple_normal_subgroups
+  rcases LocalCores.quasisimple_normal_subgroups
       (isQuasisimple_of_SL34 e) hZn with htop | hc
   · exfalso
     apply h3
@@ -179,7 +180,7 @@ theorem mk_eq_mk_iff {x y : G} (hx : x ∈ K) (hy : y ∈ K) :
         QuotientGroup.mk' (CFSG.pCore 2 K) (⟨y, hy⟩ : K) ↔
       x * y⁻¹ ∈ CFSG.Open.pCoreOf 2 K := by
   rw [QuotientGroup.mk'_apply, QuotientGroup.mk'_apply, QuotientGroup.eq,
-    Sec18.mem_pCore_iff_mem_pCoreOf]
+    Sec15.Push153.mem_pCore_iff_mem_pCoreOf]
   have hxN : x ∈ Subgroup.normalizer (CFSG.Open.pCoreOf 2 K : Set G) :=
     CFSG.LieType.BorelTits.le_normalizer_pCoreOf 2 K hx
   simp only [Subgroup.coe_mul, Subgroup.coe_inv]

@@ -2,6 +2,8 @@ module
 
 public import CFSG.HardMathSupport.Solomon.Coordinator.L3BFieldPSL
 public import CFSG.LocalAnalysis.ComponentInitial.LinearHigherAutomorphismGeneration
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.GH74.GLS.IVK.L2.Fixed
 
 public section
 
@@ -20,7 +22,7 @@ theorem l3bf_eq_of_perfect {Γ G : Type*} [Group Γ] [Group G] (hΓ : commutator
     have hb : φ₁ b = φ₂ b * ((φ₂ b)⁻¹ * φ₁ b) := by group
     show φ₁ ⁅a, b⁆ = φ₂ ⁅a, b⁆
     rw [map_commutatorElement, map_commutatorElement, ha, hb,
-      l3bf_commutator_central_mul (h a) (h b)]
+      commutatorElement_mul_center (h a) (h b)]
   rw [hΓ] at hle
   ext g
   exact hle (Subgroup.mem_top g)
@@ -79,22 +81,6 @@ theorem l3bf_slGraphAut_transvection {R : Type} [Field R] (c : R) {i j : Fin 3} 
 
 end Transvection
 
-theorem l3bf_mem_zpowers_of_fixes {F : Type} [Field F] [Finite F] (σ τ : F ≃+* F)
-    (hτ : ∀ t : F, σ t = t → τ t = t) : τ ∈ Subgroup.zpowers σ := by
-  classical
-  have hG : IsGaloisGroup (Subgroup.zpowers σ) (fixedField σ) F :=
-    IsGaloisGroup.fixedPoints (Subgroup.zpowers σ) F
-  let τ' : F ≃ₐ[fixedField σ] F := AlgEquiv.ofRingEquiv (f := τ) (fun x => by
-    exact hτ x ((mem_fixedField_iff σ x).mp x.2))
-  obtain ⟨h, hh⟩ :=
-    (IsGaloisGroup.mulEquivAlgEquiv (Subgroup.zpowers σ) (fixedField σ) F).surjective τ'
-  have hτh : (h : F ≃+* F) = τ := by
-    ext x
-    have := congrArg (fun a : F ≃ₐ[fixedField σ] F => a x) hh
-    exact this
-  rw [← hτh]
-  exact h.2
-
 section Rigid
 
 variable {F : Type} [Field F] (σ : F ≃+* F)
@@ -110,7 +96,7 @@ theorem l3bI_transvection {i j : Fin 3} (hij : i ≠ j) (c : fixedField σ) :
 theorem l3bf_perfect_sl3 :
     commutator (SpecialLinearGroup (Fin 3) (fixedField σ)) = ⊤ :=
   (Group.isPerfect_def (G := SpecialLinearGroup (Fin 3) (fixedField σ))).1
-    (CFSG.LinearGroups.special_linear_dimension_at_least_three_perfect le_rfl)
+    (ClassicalModels.specialLinear_isPerfect_of_three_le le_rfl)
 
 theorem l3bf_comm_of_conj {A Ai X : Matrix (Fin 3) (Fin 3) F} (h1 : Ai * A = 1)
     (h : A * (1 + X) * Ai = 1 + X) : A * X = X * A := by

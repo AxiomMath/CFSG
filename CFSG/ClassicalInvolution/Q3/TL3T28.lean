@@ -1,6 +1,8 @@
 module
 
 public import CFSG.ClassicalInvolution.Q3.TL3T27
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
 
 public section
 
@@ -173,7 +175,7 @@ theorem wSet_eq_singleton_of_normal (hΩ : HypOmegaGen Ω) (h2 : ∀ J ∈ Ω, I
       by_cases hML : M = L'
       · rw [hML]
         exact Subgroup.le_normalizer
-      · exact le_normalizer_of_comm fun x hx y hy => hLcomm M hM hML x hx y hy
+      · exact q_normalizes_of_comm fun x hx y hy => hLcomm M hM hML x hx y hy
     have hall : ∀ M ∈ Ω, M = L' := by
       intro M hM
       obtain ⟨g, rfl⟩ := htr L' hL M hM
@@ -192,13 +194,6 @@ theorem isNormalTwoIn_pCoreOf (z : G) :
     fun c hc p hp => ?_⟩
   exact (Subgroup.mem_normalizer_iff.mp (LieType.BorelTits.le_normalizer_pCoreOf 2 _ hc) p).mp hp
 
-theorem pCoreOf_le_pCoreOf {H H' : Subgroup G} (hle : H ≤ H')
-    (hN : H' ≤ Subgroup.normalizer (H : Set G)) : pCoreOf 2 H ≤ pCoreOf 2 H' := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  exact LieType.BorelTits.le_pCoreOf_of_le_normalizer 2 ((LieType.BorelTits.pCoreOf_le 2 _).trans hle)
-    (hN.trans (LieType.BorelTits.normalizer_le_normalizer_pCoreOf 2 _))
-    (LieType.BorelTits.pCoreOf_isPGroup 2 _)
-
 theorem le_pCoreOf_centralizer (hΩ : HypOmegaGen Ω) (h2 : ∀ J ∈ Ω, IsPGroup 2 J)
     {L : Subgroup G} (hL : L ∈ Ω) {u : G} (hu : IsUniqueInvolution L u) :
     L ≤ pCoreOf 2 (Subgroup.centralizer ({u} : Set G)) := by
@@ -207,13 +202,13 @@ theorem le_pCoreOf_centralizer (hΩ : HypOmegaGen Ω) (h2 : ∀ J ∈ Ω, IsPGro
   have hLT : L ∈ T := ⟨hL, hu⟩
   have hTC : pSpan T ≤ Subgroup.centralizer ({u} : Set G) :=
     pSpan_le fun M hM x hx => Subgroup.mem_centralizer_singleton_iff.mpr
-      (isUniqueInvolution_comm hM.2 hx)
+      (Sec13.comm_uniqueInvolution hM.2 hx)
   have hTN : pSpan T ≤ Subgroup.normalizer (L : Set G) := by
     refine pSpan_le fun M hM => ?_
     by_cases hML : M = L
     · rw [hML]
       exact Subgroup.le_normalizer
-    · exact le_normalizer_of_comm (twin_comm hΩ h2 hM.1 hL hML hM.2 hu)
+    · exact q_normalizes_of_comm (twin_comm hΩ h2 hM.1 hL hML hM.2 hu)
   have hconj : ∀ c ∈ Subgroup.centralizer ({u} : Set G), ∀ M ∈ T, conjSub c M ∈ T := by
     intro c hc M hM
     have hcu : c * u * c⁻¹ = u := by
@@ -226,7 +221,7 @@ theorem le_pCoreOf_centralizer (hΩ : HypOmegaGen Ω) (h2 : ∀ J ∈ Ω, IsPGro
       Subgroup.normalizer ((pSpan T : Subgroup G) : Set G) := fun c hc =>
     mem_normalizer_pSpan (hconj c hc) (hconj c⁻¹ (Subgroup.inv_mem _ hc))
   exact (LieType.BorelTits.le_pCoreOf_of_le_normalizer 2 (le_pSpan hLT) hTN (h2 L hL)).trans
-    (pCoreOf_le_pCoreOf hTC hCN)
+    (Quasithin.S1549D.pCoreOf_le_pCoreOf_of_normalizes hTC hCN)
 
 theorem uAt_self_of (hΩ : HypOmegaGen Ω) (h2 : ∀ J ∈ Ω, IsPGroup 2 J) :
     ∀ L ∈ Ω, ∀ u : G, IsUniqueInvolution L u → TC.UAt Ω u L := by
@@ -403,12 +398,12 @@ theorem exists_uAt_of_WIn {W : Subgroup G}
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   have h1 : W ≤ pCoreOf 2 (pSpan π) := LieType.BorelTits.le_pCoreOf_of_le_normalizer 2 hWX hXN hW2
   have h2' : pCoreOf 2 (pSpan π) ≤ pCoreOf 2 (pSpan (omegaNbr Ω K)) :=
-    pCoreOf_le_pCoreOf hS.pSpan_orb_le hN
+    Quasithin.S1549D.pCoreOf_le_pCoreOf_of_normalizes hS.pSpan_orb_le hN
   have h3 : pCoreOf 2 (pSpan (omegaNbr Ω K)) ≤ pCoreOf 2 (pSpan (KPerp Ω K)) :=
-    pCoreOf_le_pCoreOf (pSpan_le fun J hJ => le_pSpan (Set.mem_insert_of_mem _ hJ))
+    Quasithin.S1549D.pCoreOf_le_pCoreOf_of_normalizes (pSpan_le fun J hJ => le_pSpan (Set.mem_insert_of_mem _ hJ))
       (pSpan_kPerp_le_normalizer hD.hyp hD.two hK)
   have h4 : pCoreOf 2 (pSpan (KPerp Ω K)) ≤ pCoreOf 2 (Subgroup.centralizer ({z} : Set G)) :=
-    pCoreOf_le_pCoreOf (pSpan_kPerp_le_centralizer hD.hyp hD.two hK hz)
+    Quasithin.S1549D.pCoreOf_le_pCoreOf_of_normalizes (pSpan_kPerp_le_centralizer hD.hyp hD.two hK hz)
       (centralizer_le_normalizer_pSpan_kPerp hD.hyp hK hz)
   exact ⟨J₀, hJ₀, U, hU, hUJ₀, _, isNormalTwoIn_pCoreOf z,
     hUW.trans (h1.trans (h2'.trans (h3.trans h4)))⟩

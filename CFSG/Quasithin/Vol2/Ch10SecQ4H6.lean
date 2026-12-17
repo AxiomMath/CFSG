@@ -2,6 +2,8 @@ module
 
 public import CFSG.Quasithin.Background.A4Defs
 public import CFSG.Quasithin.Vol2.Ch10SecQ4H3
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Shared.Mathlib.Algebra.Group.End
 
 public section
 
@@ -11,13 +13,6 @@ open CFSG.Open CFSG.Quasithin CFSG.QuasithinUnique
 
 variable {G : Type} [Group G] [Finite G] {H : Subgroup G} {v : G}
   (hUe : IsElemAbelian 2 (conjClosure (Subgroup.zpowers v) H))
-
-omit [Finite G] in
-theorem pow_apply_eq_of_apply_eq {M : Type*} [Group M] {φ : MulAut M} {w : M} (h : φ w = w)
-    (m : ℕ) : (φ ^ m) w = w := by
-  induction m with
-  | zero => rfl
-  | succ m ih => rw [pow_succ, MulAut.mul_apply, h, ih]
 
 theorem relIndex_eq_three {v₂ : G} {w₂ : IntMod (conjClosure (Subgroup.zpowers v) H) hUe}
     (hw₂ : w₂.val = v₂) {y : MulAut (IntMod (conjClosure (Subgroup.zpowers v) H) hUe)}
@@ -98,7 +93,7 @@ theorem relIndex_eq_three {v₂ : G} {w₂ : IntMod (conjClosure (Subgroup.zpowe
       show (g : G) ^ 2 ^ e * v * ((g : G) ^ 2 ^ e)⁻¹ = v
       rw [← hcomm, mul_inv_cancel_right]
     rw [← hk]
-    exact pow_apply_eq_of_apply_eq hfixv k
+    exact F112Crit.autPow_apply_eq hfixv k
   have hd : C.relIndex Y ∣ 3 := Dvd.intro_left _ hmul
   rcases (Nat.dvd_prime Nat.prime_three).mp hd with h | h
   · exact absurd h hne

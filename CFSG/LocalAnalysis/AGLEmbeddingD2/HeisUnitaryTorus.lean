@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.AGLEmbeddingD2.SquareUnitary
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.HeisEngine
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.HeisUnitaryArith
 import all CFSG.LieType.Universal.Unitary.Roots
+import CFSG.Mathlib.GroupTheory.IsPerfect
 
 public section
 
@@ -106,7 +107,7 @@ theorem realOver_torus_su {Y : Type*} [Group Y] {π : SU (unitaryInvolution F 2 
   obtain ⟨x, hxH, hxm, hx5, hx1⟩ :=
     exists_levelTorus_pow hF a ω hω5 hω1 (fun h => absurd ha h)
   have hxL : x ∈ rankOne (rootDatum hF n).rootGroup a :=
-    levelTorus_le_rankOne hσ hζ (exists_norm_eq_of_fixed' hF) a hxH
+    levelTorus_le_rankOne hσ hζ (LocalAnalysis.UniquenessCase.UC22.uc22pwsu3_hnorm hF) a hxH
   have hperf : ⁅rankOne (rootDatum hF n).rootGroup a, rankOne (rootDatum hF n).rootGroup a⁆ =
       rankOne (rootDatum hF n).rootGroup a := by
     have : Group.IsPerfect (Matrix.SpecialLinearGroup (Fin 2) F) :=
@@ -115,7 +116,7 @@ theorem realOver_torus_su {Y : Type*} [Group Y] {π : SU (unitaryInvolution F 2 
       Group.IsPerfect.ofSurjective
         (f := (rankOneShortEquiv (hσ := hσ) ha).symm.toMonoidHom)
         (rankOneShortEquiv (hσ := hσ) ha).symm.surjective
-    exact commutator_eq_self_of_isPerfect hperfL
+    exact RankThree.PartTwo.Sec6.commutator_self_eq_of_isPerfect hperfL
   refine ⟨x, by rw [hperf]; exact hxL,
     hBJ (le_sup_left (a := ⨆ k, levelTorus (unitaryInvolution F 2 f) k)
       (le_iSup (levelTorus (unitaryInvolution F 2 f)) a hxH)), hx5, ?_, levelWeyl hσ ζ a,

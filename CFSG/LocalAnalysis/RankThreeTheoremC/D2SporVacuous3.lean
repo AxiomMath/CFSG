@@ -10,6 +10,7 @@ import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.AlphaRowJ3
 import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.AlphaRowMcL
 import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.SporCaseThreeLyFive
 import CFSG.Sporadic.NativeFinite
+import CFSG.Shared.Blueprint.NativeSporadic_2
 
 public section
 
@@ -58,9 +59,6 @@ instance finite_carrier_Ly_three : Finite (NativeSporadic.Carrier .Ly) :=
 instance finite_carrier_Th_three : Finite (NativeSporadic.Carrier .Th) :=
   inferInstanceAs (Finite NativeSporadic.Th)
 
-instance finite_carrier_ONan_three : Finite (NativeSporadic.Carrier .ONan) :=
-  inferInstanceAs (Finite NativeSporadic.ON)
-
 theorem three_le_pRank_of_tcGenDatum {X : Type} [Group X] [Finite X] [Nontrivial X] {p : ℕ}
     (hp : p.Prime) (h : TCGenDatum X p) : 3 ≤ Open.pRank p (⊤ : Subgroup X) := by
   obtain ⟨r, U, P, S, -, -, hrank, hgen, hnorm⟩ := h
@@ -75,25 +73,9 @@ theorem three_le_pRank_of_tcGenDatum {X : Type} [Group X] [Finite X] [Nontrivial
   obtain ⟨i, -⟩ := hnorm s hs
   exact (hrank i).2.trans (CFSG.PreuniquenessRankFour.Helpers.pRank_mono p hp le_top)
 
-theorem three_le_pRank_carrier_J3_three :
-    3 ≤ Open.pRank 3 (⊤ : Subgroup (NativeSporadic.Carrier .J3)) :=
-  moduleDatum_J3_three.three_le_pRank Nat.prime_three (by norm_num)
-
-theorem three_le_pRank_carrier_McL_three :
-    3 ≤ Open.pRank 3 (⊤ : Subgroup (NativeSporadic.Carrier .McL)) :=
-  moduleDatum_McL_three.three_le_pRank Nat.prime_three (by norm_num)
-
 theorem three_le_pRank_carrier_Suz_three :
     3 ≤ Open.pRank 3 (⊤ : Subgroup (NativeSporadic.Carrier .Suz)) :=
   moduleDatum_Suz_three.three_le_pRank Nat.prime_three (by norm_num)
-
-theorem three_le_pRank_carrier_Co3_three :
-    3 ≤ Open.pRank 3 (⊤ : Subgroup (NativeSporadic.Carrier .Co3)) :=
-  moduleDatum_Co3_three.three_le_pRank Nat.prime_three (by norm_num)
-
-theorem three_le_pRank_carrier_Co2_three :
-    3 ≤ Open.pRank 3 (⊤ : Subgroup (NativeSporadic.Carrier .Co2)) :=
-  moduleDatum_Co2_three.three_le_pRank Nat.prime_three (by norm_num)
 
 theorem three_le_pRank_carrier_Co1_three :
     3 ≤ Open.pRank 3 (⊤ : Subgroup (NativeSporadic.Carrier .Co1)) :=
@@ -114,7 +96,7 @@ theorem three_le_pRank_carrier_Th_three :
 theorem three_le_pRank_carrier_ONan_three :
     3 ≤ Open.pRank 3 (⊤ : Subgroup (NativeSporadic.Carrier .ONan)) := by
   obtain ⟨D, -, -, -, hidx⟩ := abelianSylowDatum_ON_three
-  have hN : Nat.card NativeSporadic.ON = 460815505920 := CFSG.Sporadic.ON.card_ON
+  have hN : Nat.card NativeSporadic.ON = 460815505920 := CFSG.Sporadic.ON.card_ON_eq
   have hcard := Subgroup.card_mul_index D.span
   rw [D.card_span Nat.prime_three, hN] at hcard
   have h3 : 3 ≤ D.n := by
@@ -158,7 +140,7 @@ section Vacuous
 theorem d2SporadicVacuous3_of_certificates : D2SporadicVacuous3 := by
   intro s hs p hp
   have hsM : s ≠ .M := fun h => hs (by simp [h])
-  have : Finite (NativeSporadic.Carrier s) := CFSG.Sporadic.finite_carrier_of_ne_M s hsM
+  have : Finite (NativeSporadic.Carrier s) := Sporadic.Catalog.finite_carrier_of_ne_M s hsM
   have hrow : ∀ (q : ℕ), (s, q) ∈ d2SporadicRowPairs3 →
       ∀ (L : Type) [Group L] [Finite L], Nonempty (L ≃* NativeSporadic.Carrier s) →
         D2IndexDatumPlus L q := by
@@ -186,12 +168,12 @@ theorem d2SporadicVacuous3_of_certificates : D2SporadicVacuous3 := by
       or_false] at h
     rcases h with ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ |
       ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩
-    · exact three_le_pRank_carrier_J3_three
-    · exact three_le_pRank_carrier_McL_three
+    · exact CFSG.AGLEmbedding.three_le_pRank_J3_three
+    · exact CFSG.AGLEmbedding.three_le_pRank_McL_three
     · exact three_le_pRank_carrier_Suz_three
     · exact three_le_pRank_carrier_ONan_three
-    · exact three_le_pRank_carrier_Co3_three
-    · exact three_le_pRank_carrier_Co2_three
+    · exact CFSG.AGLEmbedding.three_le_pRank_Co3_three
+    · exact CFSG.AGLEmbedding.three_le_pRank_Co2_three
     · exact three_le_pRank_carrier_HN_three
     · exact three_le_pRank_carrier_HN_five
     · exact three_le_pRank_carrier_Ly_three

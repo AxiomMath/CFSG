@@ -1,6 +1,7 @@
 module
 
 public import CFSG.ClassicalInvolution.Q3.Q3NMAut
+import CFSG.Mathlib.Algebra.Ring.Parity
 
 public section
 
@@ -34,13 +35,6 @@ theorem exists_oddLift (hZ : IsPGroup 2 (Subgroup.center K)) {n : K ⧸ Subgroup
     rw [← zpow_natCast, ← zpow_mul]
     have e1 : (a * 2 ^ e * m : ℤ) = ((m * 2 ^ e : ℕ) : ℤ) * a := by push_cast; ring
     rw [e1, zpow_mul, zpow_natCast, h2, one_zpow]
-
-theorem eq_one_of_odd_pow_of_two_pow {g : K} {m e : ℕ} (hm : Odd m) (hgm : g ^ m = 1)
-    (hge : g ^ (2 ^ e) = 1) : g = 1 := by
-  have h1 : orderOf g ∣ m := orderOf_dvd_of_pow_eq_one hgm
-  have h2 : orderOf g ∣ 2 ^ e := orderOf_dvd_of_pow_eq_one hge
-  have h3 : Nat.Coprime m (2 ^ e) := (Nat.coprime_two_right.mpr hm).pow_right e
-  exact orderOf_eq_one_iff.mp (Nat.Coprime.eq_one_of_dvd (h3.coprime_dvd_left h1) h2)
 
 theorem exists_fixed_oddLift (hZ : IsPGroup 2 (Subgroup.center K)) (σ : MulAut K)
     {n : K ⧸ Subgroup.center K} (hn : n ∈ fixedSubgroup (autToCentralQuotient K σ)) {m : ℕ}

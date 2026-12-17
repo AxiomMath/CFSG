@@ -10,17 +10,6 @@ namespace CFSG.LocalAnalysis.EvenBN.UnitaryFiveTwo.Gomi1P
 open CFSG.Open CFSG.Assembly.LowTwoRank CFSG.Open.StatedAPI
 open Matrix
 
-theorem gomiOdd_two_ne_zero {K : Type} [Field K] [Finite K] (h : Odd (Nat.card K)) :
-    (2 : K) ≠ 0 := by
-  intro h2
-  have hne : (1 : K) ≠ 0 := one_ne_zero
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have hord : addOrderOf (1 : K) = 2 :=
-    addOrderOf_eq_prime (by simpa using h2) hne
-  have hdvd : addOrderOf (1 : K) ∣ Nat.card K := addOrderOf_dvd_natCard _
-  rw [hord] at hdvd
-  exact (Nat.not_even_iff_odd.mpr h) (even_iff_two_dvd.mpr hdvd)
-
 theorem gomiOdd_false_of_statedProj_sp_two {T : Type} [Group T] {K : Type} [Field K] [Finite K]
     (hK2 : (2 : K) ≠ 0) (e : T ≃* StatedProj (StatedSp 2 K)) (E : Subgroup T)
     (hEcard : Nat.card E = 2 ^ 6) (hEsq : ∀ x ∈ E, x * x = 1) : False := by

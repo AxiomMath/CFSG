@@ -3,6 +3,7 @@ module
 public import CFSG.ClassicalInvolution.Q3.TL3TwistQuot
 public import CFSG.ClassicalInvolution.Q3.Q3TLT3Fusion
 public import CFSG.ClassicalInvolution.Q3.TL3DichMain
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -13,18 +14,6 @@ open CFSG.ClassicalInvolution.Asc77 CFSG.ClassicalInvolution.Disconnected.AschTi
 open scoped commutatorElement
 
 variable {Y : Type} [Group Y] [Finite Y] {R : Subgroup Y} {S : Sylow 2 R} {t : Y}
-
-omit [Finite Y] in
-theorem mem_zpowers_of_orderOf_two {c m : Y} (hc : orderOf c = 2)
-    (hm : m ∈ Subgroup.zpowers c) : m = 1 ∨ m = c := by
-  obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.mp hm
-  rw [← zpow_mod_orderOf, hc]
-  have h : k % ((2 : ℕ) : ℤ) = 0 ∨ k % ((2 : ℕ) : ℤ) = 1 := by omega
-  rcases h with h | h
-  · left
-    rw [h, zpow_zero]
-  · right
-    rw [h, zpow_one]
 
 theorem TightDatum.not_acts3_of_index_two (hd : TightDatum R S t)
     (hq8 : Nonempty (↥(S : Subgroup R) ≃* QuaternionGroup 2)) (hgen : TightSelfGen R)
@@ -155,7 +144,7 @@ theorem tightExOrGood_of_central {n : ℕ} (hb : TightBelow n) (hn : Nat.card Y 
   have htN : t ∉ N := fun h => hE2 ⟨N, hNn, hN2, h⟩
   have hntN : ∀ y : Y, ∀ m ∈ N, y * t * y⁻¹ = t * m → m = 1 := by
     intro y m hm hy
-    rcases mem_zpowers_of_orderOf_two hc2 hm with h1 | h1
+    rcases eq_one_or_eq_of_mem_zpowers_two hc2 hm with h1 | h1
     · exact h1
     · exact absurd (h1 ▸ hy) (hnt y)
   have hc1 : c ≠ 1 := by

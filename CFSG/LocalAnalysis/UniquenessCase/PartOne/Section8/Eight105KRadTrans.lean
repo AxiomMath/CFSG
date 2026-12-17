@@ -101,8 +101,9 @@ private theorem mul_self_eq_one_of_mem_radQ (h : UnitaryFieldData 2 f K)
           (((y : GL (Fin n) K) : Matrix (Fin n) (Fin n) K) *ᵥ x - x) + x := by abel
       _ = x := by rw [← two_smul K, CharTwo.two_eq_zero, zero_smul, zero_add]
   have hM : (((y * y : StatedSU n (2 ^ f) K) : GL (Fin n) K) : Matrix (Fin n) (Fin n) K) = 1 :=
-    Matrix.toLin'.injective (LinearMap.ext fun x => by
-      rw [Matrix.toLin'_apply, hact x, Matrix.toLin'_one, LinearMap.id_apply])
+    Matrix.mulVecLin_injective (LinearMap.ext fun x => by
+      rw [Matrix.mulVecLin_apply, hact x, Matrix.mulVecLin_one, LinearMap.id_apply])
+
   exact Subtype.ext (Units.ext hM)
 
 theorem exists_transvection_mem_pCoreOf (h : UnitaryFieldData 2 f K)
@@ -123,7 +124,7 @@ theorem exists_transvection_mem_pCoreOf (h : UnitaryFieldData 2 f K)
     apply Subtype.ext
     apply Subtype.ext
     simpa [pow_two] using h2⟩
-  have hle := CFSG.BaerSuzuki.Helpers.le_pCore_of_normal_isPGroup hN hp
+  have hle := Quasithin.SteinbergCC.le_pCore_of_normal_of_isPGroup hN hp
   exact ⟨t, Subgroup.mem_map.mpr ⟨⟨t, hQS htQ⟩, hle (Subgroup.mem_subgroupOf.mpr htQ), rfl⟩, ht⟩
 
 end CFSG.LocalAnalysis.UniquenessCase.PartOne.Section8.K105

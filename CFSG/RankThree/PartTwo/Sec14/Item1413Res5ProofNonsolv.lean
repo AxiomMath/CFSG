@@ -126,9 +126,9 @@ theorem transOn_of_pgl_point
   obtain ⟨Y₀, hY₀q, -, hle⟩ := exists_mem_scriptQ_of_pgl sporadicModels131 h' hPGL
     (exists_type3_of_pgl h131 h'.toSec13Data hPGL) (h142 G A a La h')
   have hYH : Y ≤ Subgroup.normalizer (Subgroup.zpowers a : Set G) :=
-    hYa.trans (centralizer_singleton_le_normalizer_zpowers a)
+    hYa.trans (ggCentralizer_le_normalizer_zpowers a)
   have hY₀Y : Y₀ ⊓ Y ∈ scriptQ A (lB A) :=
-    mem_scriptQ_of_le hY₀q inf_le_left (le_normalizer_inf hY₀q.1.2.2 hAY)
+    mem_scriptQ_of_le hY₀q inf_le_left (LocalAnalysis.SteinbergBV.ConstantRank.le_normalizer_inf hY₀q.1.2.2 hAY)
   refine transOn_of_le_mem_scriptQ h'.isE27 (hbot G A a La h') hY₀Y inf_le_right
     fun R hR' => le_inf (hle R ⟨⟨hR'.1.1, hR'.1.2.trans hYH⟩, hR'.2⟩) hR'.1.2
 
@@ -139,7 +139,7 @@ theorem transOn_centralizer_of_not_mem_gammaA {A : Subgroup G} (hA : IsE27 A) {a
   have htr : TransOn A (lB A) (xA A) (Subgroup.normalizer (Subgroup.zpowers a : Set G)) := by
     by_contra hno
     exact hΓ ⟨ha, hno⟩
-  have hCN := centralizer_singleton_le_normalizer_zpowers a
+  have hCN := ggCentralizer_le_normalizer_zpowers a
   have hsub : ∀ S ∈ scriptQPiStar A (lB A) (Subgroup.centralizer ({a} : Set G)) (piOf 2),
       S ∈ scriptQPiStar A (lB A) (Subgroup.normalizer (Subgroup.zpowers a : Set G)) (piOf 2) := by
     intro S hS
@@ -166,7 +166,7 @@ theorem isConjIn_of_inner_point (h142 : Item142AllS14) (hbot : Item145BotS14)
   have := ker142_normal (LB := lB A) hD.isElemAbelian.1 hD.mem_A
   set H := Subgroup.normalizer (Subgroup.zpowers a : Set G) with hH
   set K := k142 A (lB A) a with hKdef
-  have hCH : Subgroup.centralizer ({a} : Set G) ≤ H := centralizer_singleton_le_normalizer_zpowers a
+  have hCH : Subgroup.centralizer ({a} : Set G) ≤ H := ggCentralizer_le_normalizer_zpowers a
   have h142' : ∀ Q ∈ maxInvariantPiSubgroups H A (piCompl 3),
       Q ∈ collectionIn (scriptQ A (lB A)) (Subgroup.centralizer ({a} : Set G)) ∧ _ :=
     h142 G A a La h'
@@ -178,7 +178,7 @@ theorem isConjIn_of_inner_point (h142 : Item142AllS14) (hbot : Item145BotS14)
   suffices hZ : ∃ Z ∈ scriptQ A (lB A), S ≤ Z ∧ T ≤ Z by
     obtain ⟨Z, hZq, hSZ, hTZ⟩ := hZ
     have hZY : Z ⊓ Y ∈ scriptQ A (lB A) :=
-      mem_scriptQ_of_le hZq inf_le_left (le_normalizer_inf hZq.1.2.2 hAY)
+      mem_scriptQ_of_le hZq inf_le_left (LocalAnalysis.SteinbergBV.ConstantRank.le_normalizer_inf hZq.1.2.2 hAY)
     exact isConjIn_of_le_mem_scriptQ h'.isE27 (hbot G A a La h') hZY inf_le_right hS hT
       (le_inf hSZ hSY) (le_inf hTZ hTY)
   obtain ⟨Q₀, hQ₀⟩ := maxInvariantPiSubgroups_nonempty H A (piCompl 3)
@@ -202,14 +202,14 @@ theorem isConjIn_of_inner_point (h142 : Item142AllS14) (hbot : Item145BotS14)
     have hS'K : S' ≤ K := hle_K S' hS'.prop.1.1 hS'.prop.1.2
     have hxZ : x ∈ Z := Subgroup.mem_sup_right (hXO (Subgroup.mem_inf.mp hx).1)
     have hT'Z : T' ≤ Z := by
-      rw [hxT', ← Late.map_conj_eq_of_mem_normalizer (Subgroup.le_normalizer hxZ)]
+      rw [hxT', ← LocalAnalysis.RankThreeTheoremC.TenThirteen.SolvNone.map_conj_eq_of_mem_normalizer_l28 (Subgroup.le_normalizer hxZ)]
       exact Subgroup.map_mono le_sup_left
     have hZ3 : IsPiSubgroup (piCompl 3) Z :=
       isPiSubgroup_piCompl_sup (isPiSubgroup_piCompl_three_of_piOf_two hS'.prop.2)
-        ((isPiSubgroup_piCompl_iff Nat.prime_three _).mpr (not_three_dvd_pCoreOf _))
+        ((isPiSubgroup_piCompl_iff Nat.prime_three _).mpr (Sec17.PropU.not_three_dvd_card_pPrimeCoreOf _))
         (hS'K.trans (le_normalizer_pPrimeCoreOf 3 K))
     have hAZ : A ≤ Subgroup.normalizer (Z : Set G) :=
-      le_normalizer_sup hS'.prop.1.1.1.2.2
+      Quasithin.H13.Ch4.CentK.le_normalizer_sup_centKU5 hS'.prop.1.1.1.2.2
         (hAK.trans (normalizer_le_normalizer_pPrimeCoreOf 3 K))
     have hZH : Z ≤ H :=
       sup_le (hS'.prop.1.2.trans hCH) ((pPrimeCoreOf_le 3 K).trans (delta_le _))

@@ -2,6 +2,8 @@ module
 
 public import CFSG.Quasithin.Vol2.GoldschmidtF431D3Loc
 public import CFSG.Quasithin.Vol2.GoldschmidtF431D3NFGen
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Shared.Mathlib.Algebra.Group.End
 
 public section
 
@@ -76,7 +78,7 @@ section Data2
 
 theorem d3_hQn : ∀ h ∈ autStab d4H, ∀ q ∈ d3Q, h * q * h⁻¹ ∈ d3Q := by
   rintro h hh _ ⟨q, hq, rfl⟩
-  rw [aut_mul_conj_inv]
+  rw [Fischer.mul_conj_mul_inv]
   exact ⟨h q, d4Q_char hh q hq, rfl⟩
 
 theorem d3_hOinv (hCU : ∀ x : D, (∀ u ∈ d4U, x * u = u * x) → x = 1 ∨ x = d4z) :
@@ -86,7 +88,7 @@ theorem d3_hOinv (hCU : ∀ x : D, (∀ u ∈ d4U, x * u = u * x) → x = 1 ∨ 
     have h1 := fix_of_mem_autStab_H hCU hh
     calc h⁻¹ d4z = h⁻¹ (h d4z) := by rw [h1]
       _ = d4z := by simp
-  refine ⟨h v, ⟨d4Q_char hh v hv.1, ?_, ?_, ?_⟩, aut_mul_conj_inv h v⟩
+  refine ⟨h v, ⟨d4Q_char hh v hv.1, ?_, ?_, ?_⟩, Fischer.mul_conj_mul_inv h v⟩
   · rw [← map_mul, hv.2.1, map_one]
   · intro e
     exact hv.2.2.1 (h.injective (by rw [e, map_one]))
@@ -150,7 +152,7 @@ theorem d3_not_conj (hs : IsSimpleGroup D)
     · exfalso
       apply hv0.2.2.2
       obtain ⟨c, hc⟩ := isConj_iff.1 h
-      rw [d3z, aut_mul_conj_inv] at hc
+      rw [d3z, Fischer.mul_conj_mul_inv] at hc
       obtain ⟨c', hc'⟩ := exists_aut_d4z c
       exact isConj_iff.2 ⟨c', by rw [← hc', hinj hc]⟩
     · exact h

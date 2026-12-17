@@ -71,13 +71,13 @@ theorem ggNbrLangAxisOuterOn_s1ExcX (hsub : GGNbrSubcomponentInput) (hT : GGStdS
     rcases htag with h | h
     · exact ggRawFieldConjOn_chev p hp hp2 lab hlab h
     · exact ggRawFieldConjOn_twF4 p hp hp2 lab hlab h
-  have hMfix := largeEvenMarking_and_labelAll_dep
+  have hMfix := ggMarking_and_labelAll_dep
     (P' := fun lab => GGL45FieldFixKGRaw p lab) hfixOn hP
   have hMsimp := largeEvenMarking_and_labelAll_simple_imp
     (S := fun lab => GGNbrLangS1ExcXLabel p lab)
     (P' := fun R _ I F => IsSimpleGroup R ∧ (∃ a b : R, a * b ≠ b * a) ∧
       GGRawFieldConj p R I F)
-    (fun lab hlab hS => ggL45_labelAll_mono (hconjAll lab hlab hS)
+    (fun lab hlab hS => ta4_labelAll_mono (hconjAll lab hlab hS)
       (fun R _ I F hc hs hna => ⟨hs, hna, hc⟩)) hMfix
   refine largeEvenMarking_mono ?_ hMsimp
   rintro lab R _ I F θ ⟨⟨hPθ, hfix⟩, hfacts⟩

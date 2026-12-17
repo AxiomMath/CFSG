@@ -132,7 +132,7 @@ theorem cubeHomU_scalar_le :
     Subgroup.mem_subgroupOf.mp hx
   obtain ⟨c, hc⟩ := MonoidHom.mem_range.mp hx'
   have hdet : ((x : GL (Fin 6) F) : Matrix (Fin 6) (Fin 6) F).det = 1 :=
-    det_eq_one_of_mem_statedSU x.2
+    GF2Type.Smith1979.Case2.U43SU.det_eq_one_of_mem_stated x.2
   have hmat : ((x : GL (Fin 6) F) : Matrix (Fin 6) (Fin 6) F) = (c : F) • 1 := by
     rw [← hc, Matrix.GeneralLinearGroup.coe_scalar, Matrix.scalar_apply,
       Matrix.smul_one_eq_diagonal]

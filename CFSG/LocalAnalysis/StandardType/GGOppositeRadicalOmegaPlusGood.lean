@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.StandardType.GGOppositeRadicalOmegaPlusVar
 public import CFSG.LocalAnalysis.StandardType.GGOppositeRadicalOmegaPlusGen
 public import CFSG.LocalAnalysis.StandardType.GGOppositeRadicalTransfer
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
 
 public section
 
@@ -64,7 +65,7 @@ theorem ggOppRadGood_plusU (hn : 3 ≤ n) {ℓ : Fin n ⊕ Fin n → ℕ}
   classical
   have : Finite (spinGroup (quadPlus n K)) := finite_spinGroup_quadPlus
   set d := finrank K (Fin n ⊕ Fin n → K) with hd
-  have hd2 : d = 2 * n := finrank_V
+  have hd2 : d = 2 * n := LocalAnalysis.ComponentInitial.SymplecticFlag.finrank_standard
   refine ⟨plusU (ℓ ∘ Sum.swap), ⟨radicalTwo_plusU_comp_swap hn hQ, card_plusU_comp_swap hn ℓ, ?_⟩,
     sup_plusU_comp_swap hn hℓ (exists_lt_of_plusU_ne_bot hne), fun V hV => ?_⟩
   · rw [hN]
@@ -154,14 +155,14 @@ theorem ggOppRadGood_plus (hn : 3 ≤ n) {R : Subgroup (spinGroup (quadPlus n K)
       (plusP (K := K) ℓ).map (MulAut.conj g).toMonoidHom := by
     rw [plusP, ← flagStab_flagMap, ← hF, ← hRN, top_inf_eq]
   have hR0 : plusU (K := K) ℓ = R.map (MulAut.conj g⁻¹).toMonoidHom := by
-    rw [hRU, ← GGTwoSig.map_conj_mul, inv_mul_cancel, GGTwoSig.map_conj_one]
+    rw [hRU, ← map_conj_mul_eq, inv_mul_cancel, map_conj_one']
   have hrad0 : GGRadicalTwo ⊤ (plusU (K := K) ℓ) := by
     rw [hR0]
     exact hR.map_conj (mem_normalizer_top _)
   have hN0 : (⊤ : Subgroup (spinGroup (quadPlus n K))) ⊓
       Subgroup.normalizer (plusU (K := K) ℓ : Set (spinGroup (quadPlus n K))) = plusP ℓ := by
-    rw [hR0, top_inf_eq, ← GGTwoSig.map_conj_normalizer, hRP, ← GGTwoSig.map_conj_mul,
-      inv_mul_cancel, GGTwoSig.map_conj_one]
+    rw [hR0, top_inf_eq, ← GGTwoSig.map_conj_normalizer, hRP, ← map_conj_mul_eq,
+      inv_mul_cancel, map_conj_one']
   have hne0 : plusU (K := K) ℓ ≠ ⊥ := fun h => hRne (by rw [hRU, h, Subgroup.map_bot])
   have hdim : ∀ j ≤ finrank K (Fin n ⊕ Fin n → K),
       finrank K (singSeq (plusForm n K) (plusRep n K) R j) = finrank K (stdFlag (K := K) ℓ j) := by

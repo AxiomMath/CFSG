@@ -390,3 +390,31 @@ theorem exists_data
 end Data
 
 end CFSG.LocalAnalysis.EvenBN.Tits
+
+end
+
+namespace CFSG.LocalAnalysis.EvenBN.Tits.Thm49E
+open Subgroup
+open CFSG.Sporadic.Schreier.Tits
+
+public theorem _root_.CFSG.LocalAnalysis.EvenBN.Tits.Data.Hyp.s56y_eps_L
+    {G : Type} [Group G] [Finite G] {d : Data G} (hd : d.Hyp)
+    (ε : ↥(centralizer ({d.t} : Set G)) →* ℤˣ) {l : G} (hl : l ∈ d.L) :
+    ε ⟨l, hd.L_le hl⟩ = 1 := by
+  have hs : IsSimpleGroup titsD := titsD_simple
+  let ψ : titsD →* ℤˣ := (ε.comp (Subgroup.inclusion hd.L_le)).comp d.θ.symm.toMonoidHom
+  have hψ : ψ.ker = ⊤ := by
+    rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal ψ.ker with h | h
+    · exfalso
+      have hle := Nat.card_le_card_of_injective ψ ((MonoidHom.ker_eq_bot_iff ψ).1 h)
+      rw [card_titsD, Nat.card_eq_fintype_card, Fintype.card_units_int] at hle
+      omega
+    · exact h
+  have h1 : ψ (d.θ ⟨l, hl⟩) = 1 := MonoidHom.mem_ker.1 (hψ ▸ mem_top _)
+  have h2 : ψ (d.θ ⟨l, hl⟩) = ε ⟨l, hd.L_le hl⟩ := by
+    show ε (Subgroup.inclusion hd.L_le (d.θ.symm (d.θ ⟨l, hl⟩))) = _
+    rw [MulEquiv.symm_apply_apply]
+    rfl
+  exact h2.symm.trans h1
+
+end CFSG.LocalAnalysis.EvenBN.Tits.Thm49E

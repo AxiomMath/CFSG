@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.H13.AS91Sec4FourS
 public import CFSG.Quasithin.H13.AS91Sec4DefsB
+import CFSG.Shared.LinearAlgebra.LinearGroups.ProjectiveSimple_2
 
 public section
 
@@ -232,7 +233,7 @@ theorem R_eq_pCoreOf_K : Kgrp (h := h) g₁ s₀ ⊓ centralizer (Zinf (h := h) 
   · rw [← hφk]
     exact φ.normal_ker
   · intro X hXn hXp
-    have := CFSG.ComponentClassification.GHarris.isSimpleGroup_GL32_gh
+    have := ProperTwoGeneratedCore.CosetNormalizerSinger.isSimpleGroup_GL_three_zmod_two
     have := hXn.map φ hφs
     rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal (X.map φ) with hb | ht
     · intro x hx

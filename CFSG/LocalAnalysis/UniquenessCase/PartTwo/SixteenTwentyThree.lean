@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Inputs16
 public import CFSG.LocalAnalysis.UniquenessCase.UC6S846e
 public import CFSG.LocalAnalysis.WeakClosure81.SixTwo
 public import CFSG.GroupTheory.ElemAbelianClosure
+import CFSG.Shared.LocalAnalysis.SectionRank.PRank
 
 public section
 
@@ -69,19 +70,12 @@ theorem mQuot_eq_of_mem_gammaSet {V A M : Subgroup G} {i : ℕ} (hA : A ∈ E3.g
   have hidx : (conjSubgroup V g).index = (conjSubgroup V g').index := by
     have c1 := Subgroup.card_mul_index (conjSubgroup V g)
     have c2 := Subgroup.card_mul_index (conjSubgroup V g')
-    rw [E3.card_conjSubgroup] at c1 c2
+    rw [S153E.card_conjSubgroup153] at c1 c2
     have hpos : 0 < Nat.card V := Nat.card_pos
     exact Nat.eq_of_mul_eq_mul_left hpos (c1.trans c2.symm)
   have hne : (conjSubgroup V g).index ≠ 0 := Subgroup.index_ne_zero_of_finite
   rw [← hidx] at h2
   exact Nat.eq_of_mul_eq_mul_right (Nat.pos_of_ne_zero hne) (h1.trans h2.symm)
-
-omit [Finite G] in
-private theorem conjSubgroup_eq_self_of_mem_normalizer {A : Subgroup G} {g : G}
-    (hg : g ∈ normalizer (A : Set G)) : conjSubgroup A g = A := by
-  ext x
-  rw [mem_conjSubgroup_iff]
-  exact (Subgroup.mem_normalizer_iff.1 hg x).symm
 
 private theorem mem_of_pRank_pos_of_le_inf_conjSubgroup {p : ℕ} (hp : p.Prime) {M : Subgroup G}
     (hsp : CFSG.RankThree.PartOne.IsStronglyPEmbedded p M) {g : G} {X : Subgroup G}
@@ -131,11 +125,11 @@ theorem sixteen_twentyThree_one_of_inf (D : Data G) {V₀ V : Subgroup G}
   by_cases hg : g ∈ D.M
   ·
     have hgN : g ∈ normalizer (V : Set G) := h62.normalizer_eq ▸ hg
-    have hAV : A ≤ V := conjSubgroup_eq_self_of_mem_normalizer hgN ▸ hAg
+    have hAV : A ≤ V := WeakClosure81.nineThree_conjSubgroup_eq_self hgN ▸ hAg
     have hcomm : ∀ v ∈ V, v ∈ centralizer (A : Set G) := fun v hv =>
       Subgroup.mem_centralizer_iff.2 fun a ha => (IsElemAbelian.comm hel hv (hAV ha)).symm
     refine ⟨fun v hv => hcomm v (h62.le hv), fun v hv _ => hcomm v hv, ?_⟩
-    rw [conjSubgroup_eq_self_of_mem_normalizer (Subgroup.le_normalizer hg)]
+    rw [WeakClosure81.nineThree_conjSubgroup_eq_self (Subgroup.le_normalizer hg)]
     exact inf_le_left.trans h62.le_M
   · have hmQ : E3.mQuot (conjSubgroup V g) A = i := mQuot_eq_of_mem_gammaSet hA hAg
     have hD : A ≤ conjSubgroup V g ⊓ D.M := le_inf hAg hA.1
@@ -196,7 +190,7 @@ theorem sixteen_twentyThree_two (D : Data G) (hSg : UC6S846.SigmaStd D) (h1219 :
   ·
     have hgN : g ∈ normalizer (V : Set G) := h62.normalizer_eq ▸ hg
     have hB : conjSubgroup V g ⊓ D.M = V := by
-      rw [conjSubgroup_eq_self_of_mem_normalizer hgN]
+      rw [WeakClosure81.nineThree_conjSubgroup_eq_self hgN]
       exact inf_eq_left.2 h62.le_M
     rw [hB, eq_bot_iff, Subgroup.commutator_le]
     intro x hx y hy
@@ -222,5 +216,25 @@ theorem sixteen_twentyThree_two (D : Data G) (hSg : UC6S846.SigmaStd D) (h1219 :
       exact hg (mem_of_pRank_pos_of_le_inf_conjSubgroup (D.sig_prime p hpsig).1 hsp
         (le_inf inf_le_left hle) (hv v hvV hv1))
     exact six_two_four h62 hD hr hCM hδ'
+
+end CFSG.LocalAnalysis.UniquenessCase.PartTwo
+
+end
+
+namespace CFSG.LocalAnalysis.UniquenessCase.PartTwo
+open Subgroup
+open CFSG.LocalAnalysis.UniquenessCase.UC22
+open scoped commutatorElement Pointwise
+variable {G : Type} [Group G] [Finite G]
+
+public theorem centralizer_singleton_le_M_of_mem_V₀ (D : Data G) {V₀ V : Subgroup G}
+    (h : Hyp125 D V₀ V) {z : G} (hzV₀ : z ∈ V₀) (hz : z ≠ 1) :
+    centralizer ({z} : Set G) ≤ D.M := by
+  have hXV : Subgroup.zpowers z ≤ V₀ := Subgroup.zpowers_le.2 hzV₀
+  have hX1 : Subgroup.zpowers z ≠ ⊥ := Subgroup.zpowers_ne_bot.mpr hz
+  have hN := h.hyp62.normalizer_le _ hXV hX1
+  have hcent_eq : centralizer ({z} : Set G) = centralizer (Subgroup.zpowers z : Set G) := by
+    rw [Subgroup.zpowers_eq_closure, Subgroup.centralizer_closure]
+  exact ((le_of_eq hcent_eq).trans (Subgroup.centralizer_le_normalizer _)).trans hN
 
 end CFSG.LocalAnalysis.UniquenessCase.PartTwo

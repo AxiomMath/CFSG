@@ -47,15 +47,6 @@ theorem perp_iff {h : ℕ} (hh : h ≤ 6) (x : Ix3 → K) :
     · rw [hy (Sum.swap k) (by rw [ht_swap]; omega), mul_zero]
     · rw [hx k hge, zero_mul]
 
-theorem polarQ_maps {S : Submodule K (Ix3 → K)} {g : ↥(cayleyGroup K)} (hg : g ∈ stabQ S)
-    {x : Ix3 → K} (hx : ∀ y ∈ S, polarQ x y = 0) : ∀ y ∈ S, polarQ (g2Act g x) y = 0 := by
-  intro y hy
-  have h1 : g2Act g⁻¹ y ∈ S := by
-    rw [mem_stabQ.mp hg, g2Act_apply_inv]
-    exact hy
-  rw [← g2Act_apply_inv g y, polarQ_g2Act]
-  exact hx _ h1
-
 theorem stabQ_le_perp {h : ℕ} (hh : h ≤ 6) : stabQ (stdF K h) ≤ stabQ (stdF K (6 - h)) := by
   intro g hg
   have hg' := (stabQ (stdF K h)).inv_mem hg
@@ -73,39 +64,16 @@ theorem stabQ_le_one_or_two {h : ℕ} (h1 : 1 ≤ h) (h5 : h ≤ 5) :
   · exact Or.inr (stabQ_le_perp (h := 4) (by norm_num))
   · exact Or.inl (stabQ_le_perp (h := 5) (by norm_num))
 
-theorem U0_le_stabQ (h : ℕ) : U0 K ≤ stabQ (stdF K h) := by
-  intro u hu
-  refine mem_stabQ.mpr fun w => ⟨fun hw => FlagUni.mem hu hw, fun hw => ?_⟩
-  have := FlagUni.mem ((U0 K).inv_mem hu) hw
-  rwa [g2Act_inv_apply] at this
-
-theorem g2Act_tL_sub' (s : K) (w : Ix3 → K) :
-    g2Act (tL s) w - w = q6 (s * w (.inl 2)) 0 0 0 0 (s * w (.inr 0)) := by
-  conv_lhs => rw [q6_eta w, g2Act_tL]
-  funext k
-  rcases k with k | k <;> fin_cases k <;> simp [q6]
-
-theorem tL_zero' : tL (0 : K) = 1 :=
-  cayley_eq_one fun w => by
-    have h := g2Act_tL_sub' (0 : K) w
-    simp only [zero_mul] at h
-    rw [← sub_eq_zero, h]
-    funext k
-    rcases k with k | k <;> fin_cases k <;> rfl
-
-theorem tL_mul_self' (s : K) : tL s * tL s = 1 := by
-  rw [tL_mul, CharTwo.add_self_eq_zero, tL_zero']
-
 theorem tL_injective : Function.Injective (tL (F := K)) := by
   intro s t h
-  have h1 := g2Act_tL_sub' s (q6 0 0 1 0 0 0)
-  rw [h, g2Act_tL_sub'] at h1
+  have h1 := BK4.g2Act_tL_sub s (q6 0 0 1 0 0 0)
+  rw [h, BK4.g2Act_tL_sub] at h1
   have := congrFun h1 (.inl 0)
   simpa [q6] using this.symm
 
 theorem tL_mem_U0' (s : K) : tL s ∈ U0 K := by
   intro h w hw
-  rw [g2Act_tL_sub']
+  rw [BK4.g2Act_tL_sub]
   refine inF_q6_iff.mpr ⟨fun hh => ?_, fun _ => rfl, fun _ => rfl, fun _ => rfl,
     fun _ => rfl, fun hh => ?_⟩
   · have h1 : h = 0 := by omega
@@ -118,13 +86,13 @@ theorem tL_mem_U0' (s : K) : tL s ∈ U0 K := by
 
 @[expose] def longRoot (K : Type) [Field K] [CharP K 2] : Subgroup ↥(cayleyGroup K) where
   carrier := {g | ∃ s : K, g = tL s}
-  one_mem' := ⟨0, tL_zero'.symm⟩
+  one_mem' := ⟨0, G2Q8.tL_zero.symm⟩
   mul_mem' := by
     rintro _ _ ⟨s, rfl⟩ ⟨t, rfl⟩
     exact ⟨s + t, tL_mul s t⟩
   inv_mem' := by
     rintro _ ⟨s, rfl⟩
-    exact ⟨s, inv_eq_of_mul_eq_one_right (tL_mul_self' s)⟩
+    exact ⟨s, inv_eq_of_mul_eq_one_right (G2Q8.tL_mul_self s)⟩
 
 theorem longRoot_le_U0 : longRoot K ≤ U0 K := by
   rintro _ ⟨s, rfl⟩
@@ -142,7 +110,7 @@ theorem longRoot_comm : ∀ a ∈ longRoot K, ∀ b ∈ longRoot K, a * b = b * 
 
 theorem longRoot_mul_self : ∀ e ∈ longRoot K, e * e = 1 := by
   rintro _ ⟨s, rfl⟩
-  exact tL_mul_self' s
+  exact G2Q8.tL_mul_self s
 
 theorem mem_stabQ_two_of_comm_tL {s : K} (hs : s ≠ 0) {n : ↥(cayleyGroup K)}
     (hn : n * tL s = tL s * n) : n ∈ stabQ (stdF K 2) := by
@@ -152,7 +120,7 @@ theorem mem_stabQ_two_of_comm_tL {s : K} (hs : s ≠ 0) {n : ↥(cayleyGroup K)}
     obtain ⟨h1, h2, h3, h4⟩ := mem_stdF_two.mp hw
     set z : Ix3 → K := q6 0 0 (s⁻¹ * w (.inl 0)) (s⁻¹ * w (.inr 2)) 0 0 with hz
     have hwz : w = g2Act (tL s) z - z := by
-      rw [g2Act_tL_sub', hz]
+      rw [BK4.g2Act_tL_sub, hz]
       conv_lhs => rw [q6_eta w]
       simp only [q6, Sum.elim_inl, Sum.elim_inr, Matrix.cons_val_two, Matrix.tail_cons,
         Matrix.head_cons, Matrix.cons_val_zero]

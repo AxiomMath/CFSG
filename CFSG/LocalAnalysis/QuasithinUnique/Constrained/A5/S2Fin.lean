@@ -21,11 +21,11 @@ theorem mem_threeSet_of {σ : Perm (Fin 5)} (h : σ.IsThreeCycle) : σ ∈ three
     intro h1
     rw [h1, orderOf_one] at hord
     omega
-  have hsupp : σ.support.card = 3 := Equiv.Perm.IsThreeCycle.card_support h
-  have hcard : (Finset.univ.filter fun i => σ i = i).card + σ.support.card = 5 := by
+  have hsupp : σ.supportFinset.card = 3 := Equiv.Perm.IsThreeCycle.card_supportFinset h
+  have hcard : (Finset.univ.filter fun i => σ i = i).card + σ.supportFinset.card = 5 := by
     have := Finset.card_filter_add_card_filter_not (s := (Finset.univ : Finset (Fin 5)))
       (fun i => σ i = i)
-    simpa [Equiv.Perm.support] using this
+    simpa [Equiv.Perm.supportFinset] using this
   simp only [threeSet, Finset.mem_filter, Finset.mem_univ, true_and]
   exact ⟨h1, h3, by omega⟩
 

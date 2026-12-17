@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.FamilyGL3Normalizer
 public import CFSG.Quasithin.H13.NQBlockResidualSupplement
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
 
 public section
 
@@ -60,9 +62,6 @@ theorem le_axisT {B : Subgroup GL32} (hle : B ≤ sylowT) (hsq : ∀ a ∈ B, a 
     · exact hb₂A
     · exact mul_mem hb₁A hb₂A
 
-theorem zmod_two_eq_zero_or_one : ∀ x : ZMod 2, x = 0 ∨ x = 1 := by
-  decide
-
 theorem closure_transvecGL_eq_top :
     Subgroup.closure {g : GL32 | ∃ (i j : Fin 3) (h : i ≠ j), g = transvecGL i j h} = ⊤ := by
   classical
@@ -76,7 +75,7 @@ theorem closure_transvecGL_eq_top :
   · intro D hD z hz
     have hD1 : ∀ i, D i = 1 := by
       intro i
-      refine (zmod_two_eq_zero_or_one (D i)).resolve_left fun h0 => hD ?_
+      refine (zmod2_cases (D i)).resolve_left fun h0 => hD ?_
       rw [Matrix.det_diagonal]
       exact Finset.prod_eq_zero (Finset.mem_univ i) h0
     have hD1' : Matrix.diagonal D = 1 := by
@@ -89,7 +88,7 @@ theorem closure_transvecGL_eq_top :
     rw [hz1]
     exact one_mem S
   · intro t z hz
-    rcases zmod_two_eq_zero_or_one t.c with hc | hc
+    rcases zmod2_cases t.c with hc | hc
     · have hz1 : z = 1 := Units.ext (by
         rw [hz, Matrix.TransvectionStruct.toMatrix, hc, Matrix.transvection_zero, Units.val_one])
       rw [hz1]
@@ -126,7 +125,7 @@ theorem transvecGL10_mem_normalizer :
     refine ⟨b, b + c, Units.ext ?_⟩
     rw [transvecGL_inv_val, Units.val_mul, Units.val_mul, transvecGL_val]
     exact transvec10_conj_unitri b c
-  exact mem_normalizer_of_conj_mem hfwd fun a ha => by
+  exact mem_normalizer_of_both hfwd fun a ha => by
     have := hfwd a ha
     rw [transvecGL_inv_val] at this ⊢
     exact this

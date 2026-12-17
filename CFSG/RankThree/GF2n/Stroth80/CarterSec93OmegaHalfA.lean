@@ -43,7 +43,7 @@ theorem step93OmegaCase_of_le_pCore
     hLN (Subgroup.mem_inf.mpr ⟨hZ0LB htZ, hZ0CN htZ⟩)
   have hB'V : conjSubgroup h B ≤ Vt M (LB M Q B) B Z t :=
     HS9.conjB_le_Vt h34 h91b hs hr hc'.le (step93L2_comm_B hc hh hK) htF hFB' hLN
-  have hmV : conjSubgroup h B ⊔ Z ≤ Vt M (LB M Q B) B Z t := sup_le hB'V sec39_Z_le_Vt
+  have hmV : conjSubgroup h B ⊔ Z ≤ Vt M (LB M Q B) B Z t := sup_le hB'V aux_Z_le_Vt
   obtain ⟨ρ, hρR, hρ⟩ := step93One_of h34 h311a h311bComm h312b G M Q Z B hc n t hs r hr Z0
     hZ0 hsc h hh hmV
   have hρM : ρ ∈ M := hc.Rt_le_M t hρR

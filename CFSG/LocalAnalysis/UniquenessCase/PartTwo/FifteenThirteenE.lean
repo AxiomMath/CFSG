@@ -149,7 +149,7 @@ private theorem s15_Thirteen_gap1_mbar_five_rank (D : Data G) (h1217 : R1217 D)
   have h125 := h151.hyp125
   have hpf := h125.pairFacts
   have hMs : D.M ≤ stabTil (v1Sub D.M V₀ V hV L) V :=
-    le_stabTil hpf.le_normalizer (s15_Infra_le_normalizer_v1Sub h125 hV)
+    le_stabTil hpf.le_normalizer (s15_LP_le_normalizer_v1Sub h125 hV)
   let ψ : ↥D.M →* MulAut (vStar D.M V₀ V hV L) :=
     (actTil (v1Sub D.M V₀ V hV L) V hV).comp (Subgroup.inclusion hMs)
   have hkerψ : ψ.ker = (F11.CTilde D.M (v1Sub D.M V₀ V hV L) V).subgroupOf D.M := by
@@ -204,7 +204,7 @@ private theorem s15_Thirteen_gap1_mbar_five_rank (D : Data G) (h1217 : R1217 D)
       (fun W hW => by
         have hpg : IsPGroup 2 ↥W := isPGroup_two_of_sq_eq_one fun a => Subtype.ext (by
           simpa [pow_two] using
-            s15_Infra_vtil_sq_eq_one (v1Sub D.M V₀ V hV L) V hV a.1)
+            s15_LP_vtil_sq_eq_one (v1Sub D.M V₀ V hV L) V hV a.1)
         rw [card_eq_two_pow_mSub hpg]
         change 2 ^ rk ↥W = 4
         rw [s15_Two_rk_wStarConj h151 hV hW, hγ]

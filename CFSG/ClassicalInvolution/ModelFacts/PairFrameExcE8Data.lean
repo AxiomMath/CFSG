@@ -31,49 +31,8 @@ section Generic
 
 variable {τ : Tag}
 
-theorem iform_smul_smul (w : WeylGroup τ) (x y : Fin τ.rank → ℤ) :
-    iform (w • x) (w • y) = iform x y := by
-  obtain ⟨c, hc, h⟩ := exists_inner_ofLattice_eq_iform τ
-  have h1 : inner ℝ (ofLattice (w • x)) (ofLattice (w • y)) =
-      inner ℝ (ofLattice x) (ofLattice y) := by
-    rw [← weylAct_ofLattice, ← weylAct_ofLattice, LinearIsometryEquiv.inner_map_map]
-  rw [h, h] at h1
-  have : (iform (w • x) (w • y) : ℝ) = iform x y := mul_left_cancel₀ hc.ne' h1
-  exact_mod_cast this
-
-theorem iform_self_nonneg (x : Fin τ.rank → ℤ) : 0 ≤ iform x x := by
-  by_cases hx : x = 0
-  · subst hx
-    simp [iform]
-  · exact (iform_self_pos hx).le
-
-theorem iform_sq_le (x y : Fin τ.rank → ℤ) : iform x y ^ 2 ≤ iform x x * iform y y := by
-  by_cases hy : y = 0
-  · subst hy
-    simp [iform]
-  have hyy := iform_self_pos hy
-  set a := iform y y with ha
-  set b := iform x y with hb
-  have h := iform_self_nonneg (a • x - b • y)
-  simp only [iform_sub_left, iform_sub_right, iform_smul_left, iform_smul_right] at h
-  rw [iform_comm y x, ← hb, ← ha] at h
-  have h2 : a * (a * iform x x - b ^ 2) ≥ 0 := by nlinarith
-  have := nonneg_of_mul_nonneg_right (by linarith : 0 ≤ a * (a * iform x x - b ^ 2)) hyy
-  nlinarith
-
 
 end Generic
-
-theorem iform_self_isRoot_E8 {σ : Fin (Tag.rank .E8) → ℤ} (hσ : IsRoot .E8 σ) : iform σ σ = 2 := by
-  have h : ∀ σ ∈ rootFinset .E8, iform σ σ = 2 := by decide +kernel
-  exact h σ (mem_rootFinset.2 hσ)
-
-theorem abs_iform_le_two_E8 {ρ σ : Fin (Tag.rank .E8) → ℤ} (hρ : IsRoot .E8 ρ)
-    (hσ : IsRoot .E8 σ) : |iform ρ σ| ≤ 2 := by
-  have h := iform_sq_le ρ σ
-  rw [iform_self_isRoot_E8 hρ, iform_self_isRoot_E8 hσ] at h
-  rw [abs_le]
-  constructor <;> nlinarith
 
 theorem even_iform_self_E8 (y : Fin (Tag.rank .E8) → ℤ) : Even (iform y y) := by
   have h : ∀ z : Fin (Tag.rank .E8) → ZMod 2,

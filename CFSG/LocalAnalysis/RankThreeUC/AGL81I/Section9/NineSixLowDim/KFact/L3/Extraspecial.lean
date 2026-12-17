@@ -61,13 +61,13 @@ private theorem false_of_fix_inv_comm (hP : Nat.card P = 27) (hZ : Nat.card (Sub
   set C := Subgroup.centralizer ({a} : Set P)
   set A := φ.eqLocus (MonoidHom.id P) ⊓ C
   have hZA : Subgroup.center P < A := by
-    refine IsConcreteLE.lt_iff_le_and_exists.2
+    refine lt_iff_le_and_exists_mem_notMem.2
       ⟨fun z hz => Subgroup.mem_inf.2 ⟨hφZ z hz, ?_⟩, a, Subgroup.mem_inf.2 ⟨hfa, ?_⟩, ha⟩
     · exact Subgroup.mem_centralizer_iff.2 fun g hg => by
         rw [Set.mem_singleton_iff.1 hg]; exact Subgroup.mem_center_iff.1 hz a
     · exact Subgroup.mem_centralizer_iff.2 fun g hg => by rw [Set.mem_singleton_iff.1 hg]
   have hAC : A < C := by
-    refine IsConcreteLE.lt_iff_le_and_exists.2 ⟨inf_le_right, b, ?_, fun h => hb ?_⟩
+    refine lt_iff_le_and_exists_mem_notMem.2 ⟨inf_le_right, b, ?_, fun h => hb ?_⟩
     · exact Subgroup.mem_centralizer_iff.2 fun g hg => by rw [Set.mem_singleton_iff.1 hg, hab]
     · have h' : φ b = b := (Subgroup.mem_inf.1 h).1
       rw [hfb] at h'

@@ -11,6 +11,8 @@ import CFSG.CharacterTheory.Semidihedral.DihedralQuaternion
 import CFSG.LinearAlgebra.LinearGroups.LinearTwo
 import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Defs
 import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.FiniteFieldFixedSubfieldCard
+import CFSG.Mathlib.Data.Matrix.Mul
+import CFSG.Mathlib.Tactic.Determinant.Bird.Meta
 
 public section
 
@@ -30,11 +32,6 @@ theorem map_bar_smul' (c : K) (X : Matrix (Fin n) (Fin n) K) :
     (c • X).map h.bar = h.bar c • X.map h.bar := by
   ext i j
   simp
-
-theorem bar_transpose_bar' (X : Matrix (Fin n) (Fin n) K) :
-    (((X.map h.bar)ᵀ).map h.bar)ᵀ = X := by
-  ext i j
-  simp [UnitaryFieldData.bar_bar]
 
 theorem transpose_map_bar_map' (σ : K ≃+* K) (X : Matrix (Fin n) (Fin n) K) :
     ((X.map h.bar)ᵀ).map σ = ((X.map σ).map h.bar)ᵀ := by
@@ -72,9 +69,9 @@ theorem exists_unitary_mul_map_eq_smul [NeZero n] {σ : K ≃+* K} {ℓ : ℕ} (
   set B : Matrix (Fin n) (Fin n) K := (X.map h.bar)ᵀ * X with hB
   obtain ⟨μ, hμ⟩ : ∃ μ : K, μ = h.bar d₁ * d₁ := ⟨_, rfl⟩
   have hBσ : B.map σ = μ • B := by
-    rw [hμ, hB, map_mul_ringEquiv, transpose_map_bar_map', hXσ', map_bar_smul',
+    rw [hμ, hB, map_mul_ringEquiv', transpose_map_bar_map', hXσ', map_bar_smul',
       Matrix.transpose_smul, Matrix.smul_mul, Matrix.mul_smul, smul_smul, map_bar_mul',
-      Matrix.transpose_mul, bar_transpose_bar', Matrix.mul_assoc, ← Matrix.mul_assoc M, hMu',
+      Matrix.transpose_mul, GH74.Generic.S45.Uni.ustar_ustar, Matrix.mul_assoc, ← Matrix.mul_assoc M, hMu',
       Matrix.one_mul]
   have hXdet : X.det ≠ 0 := hXu.ne_zero
   have hBdet : B.det ≠ 0 := by
@@ -161,7 +158,7 @@ theorem exists_unitary_mul_map_eq_smul [NeZero n] {σ : K ≃+* K} {ℓ : ℕ} (
       · rw [map_add, UnitaryFieldData.bar_bar, add_comm]
       · rw [map_add, mul_add, hw, hS _ hw]
   have hBherm : (B.map h.bar)ᵀ = B := by
-    rw [hB, map_bar_mul', Matrix.transpose_mul, bar_transpose_bar']
+    rw [hB, map_bar_mul', Matrix.transpose_mul, GH74.Generic.S45.Uni.ustar_ustar]
   obtain ⟨B', hB'⟩ : ∃ B' : Matrix (Fin n) (Fin n) K, B' = t • B := ⟨_, rfl⟩
   have hB'σ : B'.map σ = B' := by
     rw [hB', map_smul_ringEquiv, hBσ, smul_smul, show σ t * μ = t by rw [mul_comm]; exact hμt]
@@ -258,7 +255,7 @@ theorem exists_unitary_mul_map_eq_smul [NeZero n] {σ : K ≃+* K} {ℓ : ℕ} (
     mul_ne_zero (mul_ne_zero ((map_ne_zero σ).mpr hs0) hd₁0) (inv_ne_zero hs0)
   have key : M * (Hgl : Matrix (Fin n) (Fin n) K).map σ =
       (σ s * d₁ * s⁻¹) • (Hgl : Matrix (Fin n) (Fin n) K) := by
-    rw [hHmat, map_smul_ringEquiv, map_mul_ringEquiv, hPσ, Matrix.mul_smul, ← Matrix.mul_assoc,
+    rw [hHmat, map_smul_ringEquiv, map_mul_ringEquiv', hPσ, Matrix.mul_smul, ← Matrix.mul_assoc,
       hXσ, Matrix.smul_mul, smul_smul, smul_smul]
     congr 1
     field_simp

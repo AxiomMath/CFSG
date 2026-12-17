@@ -2,6 +2,8 @@ module
 
 public import Mathlib.GroupTheory.Nilpotent
 public import CFSG.ThirdParty.QiuzhenCFSG.Theory.ElementaryAbelian.Basic
+import CFSG.Mathlib.GroupTheory.IsSubnormal
+import CFSG.Mathlib.GroupTheory.PGroup
 
 namespace CFSG
 end CFSG
@@ -22,39 +24,6 @@ It also re-exports `Theory.ElementaryAbelian.Basic`.
 -/
 
 namespace CFSG.Theory.PGroup
-
-/-- Maximal subgroups of finite p-groups are normal. -/
-public lemma coatom_normal_of_isPGroup {R : Type*} [Group R] [Finite R] {p : ℕ} [Fact p.Prime]
-    [Fact (IsPGroup p R)] {K : Subgroup R} (hK : IsCoatom K) : K.Normal := by
-  let : Group.IsNilpotent R := IsPGroup.isNilpotent (p := p) (G := R) (h := Fact.out)
-  exact Subgroup.NormalizerCondition.normal_of_coatom K
-    (Group.normalizerCondition_of_isNilpotent (G := R)) hK
-
-/-- The quotient of a group by a maximal normal subgroup has only the two trivial subgroups. -/
-public lemma quotient_subgroup_eq_bot_or_top_of_coatom {R : Type*} [Group R]
-    {K : Subgroup R} [K.Normal] (hK : IsCoatom K) :
-    ∀ H : Subgroup (R ⧸ K), H = ⊥ ∨ H = ⊤ := by
-  intro H
-  have hK_le_comap : K ≤ H.comap (QuotientGroup.mk' K) := by
-    intro x hx
-    have hx1 : QuotientGroup.mk' K x = 1 := (QuotientGroup.eq_one_iff (N := K) (x := x)).2 hx
-    simp [hx1]
-  rcases (hK.le_iff.mp hK_le_comap) with htop | hK_eq
-  · right
-    calc
-      H = (H.comap (QuotientGroup.mk' K)).map (QuotientGroup.mk' K) :=
-        (Subgroup.map_comap_eq_self_of_surjective (f := QuotientGroup.mk' K)
-          (h := QuotientGroup.mk'_surjective K) H).symm
-      _ = (⊤ : Subgroup R).map (QuotientGroup.mk' K) := by simp [htop]
-      _ = ⊤ := Subgroup.map_top_of_surjective (f := QuotientGroup.mk' K)
-        (QuotientGroup.mk'_surjective K)
-  · left
-    calc
-      H = (H.comap (QuotientGroup.mk' K)).map (QuotientGroup.mk' K) :=
-        (Subgroup.map_comap_eq_self_of_surjective (f := QuotientGroup.mk' K)
-          (h := QuotientGroup.mk'_surjective K) H).symm
-      _ = K.map (QuotientGroup.mk' K) := by simp [hK_eq]
-      _ = ⊥ := by simp
 
 /-- The quotient of a finite p-group by a maximal subgroup has order `p`. -/
 public lemma card_quotient_coatom_eq_prime {R : Type*} [Group R] [Finite R]

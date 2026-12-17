@@ -19,7 +19,7 @@ open CFSG CFSG.Assembly
 
 attribute [-instance] instAddCommGroupOfIsSimpleAddGroupOfIsNilpotent
 
-private theorem l05nQK_iso_eq_of_tag {lab lab' : LargeEvenLabel} (hiso : GGLabelIso lab lab')
+public theorem l05nQK_iso_eq_of_tag {lab lab' : LargeEvenLabel} (hiso : GGLabelIso lab lab')
     (hlab : lab.tag = .A ∨ lab.tag = .twA) (hlab' : lab'.tag = .A ∨ lab'.tag = .twA) :
     lab = lab' := by
   rcases hiso with h | ⟨h1, -, -, -⟩ | ⟨h1, h2⟩ | ⟨h1, h2⟩ | ⟨h1, h2⟩ | ⟨h1, h2⟩ |
@@ -64,7 +64,7 @@ theorem l05nQK_innerDiagOnLabel_K (hRig : GGLabelRigidInput) {G : Type} [Group G
     exact ⟨θ⟩
   have hiso : GGLabelIso labX labK :=
     hRig labX labK (↥K ⧸ Subgroup.center ↥K) hXΛ hlabK hXlab hlabKHas
-  have hEq : labX = labK := ggTWR_iso_eq_fst' hiso hPred.1 h4
+  have hEq : labX = labK := l05nAK_iso_eq hiso hPred.1 h4
   refine ⟨hcomm, labK, hlabK, ?_⟩
   refine largeEvenRawDatum_mono ?_ hraw
   rintro R _ I F ⟨hs, hna, θ, hP⟩
@@ -114,7 +114,7 @@ theorem ggTWSmall_rowdata_K
     have hdvdK : p ∣ (⟨.A, labJ'.rank + 2, labJ'.n⟩ : LargeEvenLabel).rank + 1 := by
       simpa using hrdvd
     have hMXK : p ∣ ggTorM (⟨.A, labJ'.rank + 2, labJ'.n⟩ : LargeEvenLabel) := by
-      rw [ggTWR_ggTorM_A]; exact hqdvd
+      rw [l05nAL_ggTorM_A]; exact hqdvd
     have h4K : 4 ≤ (⟨.A, labJ'.rank + 2, labJ'.n⟩ : LargeEvenLabel).rank := by
       rw [hKrank]; omega
     have hnotEnn : ¬ (p = 3 ∧ (⟨.A, labJ'.rank + 2, labJ'.n⟩ : LargeEvenLabel).rank = 5 ∧
@@ -135,7 +135,7 @@ theorem ggTWSmall_rowdata_K
     have hdvdK : p ∣ (⟨.twA, labJ'.rank + 2, labJ'.n⟩ : LargeEvenLabel).rank + 1 := by
       simpa using hrdvd
     have hMXK : p ∣ ggTorM (⟨.twA, labJ'.rank + 2, labJ'.n⟩ : LargeEvenLabel) := by
-      rw [ggTWR_ggTorM_twA]; exact hqdvd
+      rw [l05nAL_ggTorM_twA]; exact hqdvd
     have h4K : 4 ≤ (⟨.twA, labJ'.rank + 2, labJ'.n⟩ : LargeEvenLabel).rank := by
       rw [hKrank]; omega
     by_cases hEnn : p = 3 ∧ (⟨.twA, labJ'.rank + 2, labJ'.n⟩ : LargeEvenLabel).rank = 5 ∧

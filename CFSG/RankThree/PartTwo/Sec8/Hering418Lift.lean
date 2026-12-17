@@ -1,25 +1,14 @@
 module
 
 public import CFSG.RankThree.PartTwo.Sec4.HeringK419OneFieldRank
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.Mathlib.GroupTheory.PGroup
 
 public section
 
 namespace CFSG.RankThree.PartTwo.Sec8.Hering418
 
 open CFSG.Open
-
-theorem isPGroup_zpowers_three {G : Type*} [Group G] {x : G} (hx : x ^ 3 = 1) :
-    IsPGroup 3 (Subgroup.zpowers x) := by
-  rw [IsPGroup.iff_orderOf]
-  rintro ⟨g, hg⟩
-  obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.mp hg
-  have h1 : (⟨x ^ k, hg⟩ : Subgroup.zpowers x) ^ 3 = 1 := by
-    apply Subtype.ext
-    rw [SubmonoidClass.coe_pow, Subgroup.coe_one, ← zpow_natCast, ← zpow_mul, mul_comm,
-      zpow_mul, zpow_natCast, hx, one_zpow]
-  obtain ⟨i, -, hi⟩ := (Nat.dvd_prime_pow Nat.prime_three).mp
-    (orderOf_dvd_of_pow_eq_one (by rw [show (3 : ℕ) = 3 ^ 1 by norm_num] at h1; exact h1))
-  exact ⟨i, hi⟩
 
 theorem mem_closure_pair_iff {M : Type*} [Group M] {x y z : M} (hxy : Commute x y) :
     z ∈ Subgroup.closure ({x, y} : Set M) ↔ ∃ i j : ℤ, z = x ^ i * y ^ j := by
@@ -61,7 +50,7 @@ theorem exists_orderOf_three_commute {G : Type*} [Group G] [Finite G] {K : Subgr
   let ψ : Subgroup.zpowers a →* MulAut K :=
     (Subgroup.normalizerMonoidHom K).comp (Subgroup.inclusion hle)
   let : MulAction (Subgroup.zpowers a) K := MulAction.compHom K ψ
-  have hP : IsPGroup 3 (Subgroup.zpowers a) := isPGroup_zpowers_three ha3
+  have hP : IsPGroup 3 (Subgroup.zpowers a) := LocalAnalysis.GLTheoremA.H301B.Co2Syl.isPGroup_zpowers_three ha3
   have hmod := hP.card_modEq_card_fixedPoints K
   have h3 : 3 ∣ Nat.card (MulAction.fixedPoints (Subgroup.zpowers a) K) := by
     have h1 : Nat.card K ≡ 0 [MOD 3] := (Nat.modEq_zero_iff_dvd).2 hK
@@ -124,14 +113,14 @@ theorem isElemAbelian_closure_three {M : Type*} [Group M] [Finite M] {x y z : M}
     intro s hs
     simp only [Set.mem_insert_iff, Set.mem_singleton_iff] at hs
     rcases hs with rfl | rfl | rfl <;> assumption
-  have hF := Sec4.HeringOF.isElemAbelian_closure hpair h3
+  have hF := AGLEmbedding.isElemAbelian_three_closure_of_pairwise hpair h3
   refine ⟨hF, ?_⟩
   have hpair2 : ({x, y} : Set M).Pairwise Commute := by
     intro a ha b hb hab
     simp only [Set.mem_insert_iff, Set.mem_singleton_iff] at ha hb
     rcases ha with rfl | rfl <;> rcases hb with rfl | rfl
     all_goals first | exact absurd rfl hab | assumption | exact Eq.symm ‹_›
-  have hE := Sec4.HeringOF.isElemAbelian_closure hpair2 (by
+  have hE := AGLEmbedding.isElemAbelian_three_closure_of_pairwise hpair2 (by
     intro s hs
     simp only [Set.mem_insert_iff, Set.mem_singleton_iff] at hs
     rcases hs with rfl | rfl <;> assumption)

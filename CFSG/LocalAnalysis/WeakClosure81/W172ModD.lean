@@ -4,6 +4,8 @@ public import CFSG.LocalAnalysis.WeakClosure81.W172Invol
 public import CFSG.LocalAnalysis.WeakClosure81.W18PackRank
 public import CFSG.LocalAnalysis.SeitzReduction.EPilotPosition
 public import CFSG.Quasithin.Vol2.Ch9L34Gam
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
 
 public section
 
@@ -16,29 +18,12 @@ open scoped commutatorElement
 
 variable {G : Type} [Group G] [Finite G]
 
-private theorem w172_modd_eq_one_or_eq {K : Type*} [Group K] {e a : K} (he : e * e = 1)
-    (ha : a ∈ Subgroup.zpowers e) : a = 1 ∨ a = e := by
-  obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.mp ha
-  have he2 : e ^ (2 : ℤ) = 1 := by rw [zpow_two]; exact he
-  have hk : k = 2 * (k / 2) + k % 2 := (Int.mul_ediv_add_emod k 2).symm
-  rcases Int.emod_two_eq_zero_or_one k with h | h
-  · left
-    rw [hk, h, add_zero, zpow_mul, he2, one_zpow]
-  · right
-    rw [hk, h, zpow_add, zpow_mul, he2, one_zpow, one_mul, zpow_one]
-
 private theorem w172_modd_eq_of_zpowers_eq {K : Type*} [Group K] {e f : K} (_he : e * e = 1)
     (hf : f * f = 1) (he1 : e ≠ 1) (h : Subgroup.zpowers e = Subgroup.zpowers f) : e = f := by
   have hmem : e ∈ Subgroup.zpowers f := h ▸ Subgroup.mem_zpowers e
-  rcases w172_modd_eq_one_or_eq hf hmem with h1 | h1
+  rcases mem_zpowers_involution hf hmem with h1 | h1
   · exact absurd h1 he1
   · exact h1
-
-private theorem w172_modd_cj_zpowers {W : Type} [AddCommGroup W] [Module (ZMod 2) W]
-    (g e : LGL 2 W) : cj g (Subgroup.zpowers e) = Subgroup.zpowers (g * e * g⁻¹) := by
-  unfold cj
-  rw [MonoidHom.map_zpowers]
-  rfl
 
 theorem w172_mem_normalizer_zpowers_iff {W : Type} [AddCommGroup W]
     [Module (ZMod 2) W] {e h : LGL 2 W} (he : e * e = 1) (he1 : e ≠ 1) :
@@ -46,7 +31,7 @@ theorem w172_mem_normalizer_zpowers_iff {W : Type} [AddCommGroup W]
       h * e = e * h := by
   rw [Subgroup.mem_normalizer_iff_map_conj_eq]
   change cj h (Subgroup.zpowers e) = Subgroup.zpowers e ↔ _
-  rw [w172_modd_cj_zpowers]
+  rw [cj_zpowers]
   have hhe : (h * e * h⁻¹) * (h * e * h⁻¹) = 1 := by
     calc (h * e * h⁻¹) * (h * e * h⁻¹) = h * (e * e) * h⁻¹ := by group
       _ = 1 := by rw [he]; group
@@ -54,7 +39,7 @@ theorem w172_mem_normalizer_zpowers_iff {W : Type} [AddCommGroup W]
   · intro hz
     have h1 : h * e * h⁻¹ = e := by
       have hmem : h * e * h⁻¹ ∈ Subgroup.zpowers e := hz ▸ Subgroup.mem_zpowers _
-      rcases w172_modd_eq_one_or_eq he hmem with h1 | h1
+      rcases mem_zpowers_involution he hmem with h1 | h1
       · exfalso
         apply he1
         have : e = h⁻¹ * (h * e * h⁻¹) * h := by group
@@ -111,7 +96,7 @@ theorem w172_invSys (x : Ctx188 D V₀ V H i j) (M : ModDataE H (eOmegaZ H D.T))
       have : e = h⁻¹ * (h * e * h⁻¹) * h := by group
       rw [this, h1]
       group
-    · rw [← w172_modd_cj_zpowers]
+    · rw [← cj_zpowers]
       exact hA.invariant _ he.2 h hh
   refine
     { mem := ?_
@@ -153,7 +138,7 @@ theorem w172_invSys (x : Ctx188 D V₀ V H i j) (M : ModDataE H (eOmegaZ H D.T))
     exact w172_modd_eq_of_zpowers_eq (hsq e he) (hsq f hf) he.1 h
   · intro e he h hh
     unfold w172Vd
-    rw [← w172_modd_cj_zpowers]
+    rw [← cj_zpowers]
     exact hA.equivariant _ he.2 h hh
   · intro e he h hh
     rw [← w172_mem_normalizer_zpowers_iff (hsq e he) he.1]

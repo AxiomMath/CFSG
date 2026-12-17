@@ -127,7 +127,7 @@ theorem not_locBal32_of_delta (_hO : CFSG.pPrimeCore 2 X = ⊥)
           (deltaCore_le_involutionOddCore hmF hm1 (hNF ((Subgroup.mem_subgroupOf).mp hu))))
     exact (Subgroup.map_mono hNm).trans
       (map_involutionOddCore_le φ (MonoidHom.rangeRestrict_surjective _)
-        (isPGroup_zpowers_of_mul_self_eq_one
+        (RankThree.GF2n.Stroth80.isPGroup_two_zpowers_of_sq
           (Subtype.ext (hB2 (m : X) (hFB hmF)) : m * m = 1)))
   rw [hdelta] at hNle
   apply hNc
@@ -171,7 +171,7 @@ theorem not_locBal32_of_delta_weak (_hO : CFSG.pPrimeCore 2 X = ⊥)
     have h1 : (⟨n, hnL⟩ : M) ∈ CFSG.Assembly.Dichotomy.involutionOddCore (⟨f, hfM⟩ : M) :=
       LocalBalance.subgroupOf_involutionOddCore_le ⟨f, hfM⟩ (Subgroup.mem_subgroupOf.mpr hn)
     exact map_involutionOddCore_le φ (MonoidHom.rangeRestrict_surjective _)
-      (isPGroup_zpowers_of_mul_self_eq_one (Subtype.ext hf2 : (⟨f, hfM⟩ : M) * ⟨f, hfM⟩ = 1))
+      (RankThree.GF2n.Stroth80.isPGroup_two_zpowers_of_sq (Subtype.ext hf2 : (⟨f, hfM⟩ : M) * ⟨f, hfM⟩ = 1))
       (Subgroup.mem_map_of_mem φ h1)
   have hbB : φ ⟨f, hfM⟩ ∈ ((B.subgroupOf M).map (rhoL L)).subgroupOf (rhoL L).range :=
     Subgroup.mem_subgroupOf.mpr ⟨⟨f, hfM⟩, Subgroup.mem_subgroupOf.mpr hfB, rfl⟩
@@ -250,7 +250,7 @@ theorem Obs32.not_locBal32_rank2 {A D J : Subgroup G} {a : G} (h : Obs32 A a D J
     rcases h.unbal with ⟨-, hnle⟩ | ⟨hD1, -⟩
     · exact hnle
     · omega
-  refine not_locBal32_of_delta (CFSG.GH74.GLS.pPrimeCore_quotient_eq_bot _)
+  refine not_locBal32_of_delta (Uniqueness.pPrimeCore_quotient_pPrimeCore _)
     (PumpCalc.isComponent_bar h.comp) (B := PumpCalc.bar a D) (F := PumpCalc.bar a D)
     (N := ((AG D).subgroupOf Y).map (barMk ↥Y)) ?_ ?_ le_rfl ?_ ?_ ?_ hdel ?_
   · rintro _ ⟨d₀, hd₀, rfl⟩
@@ -270,7 +270,7 @@ theorem Obs32.not_locBal32_rank2 {A D J : Subgroup G} {a : G} (h : Obs32 A a D J
     exact ObsPump.bar_mem_normalizer hJY x₀.2
       (h.AG_inf_le_normalizer (Subgroup.mem_inf.mpr ⟨Subgroup.mem_subgroupOf.mp hx₀, x₀.2⟩))
   · intro hall
-    obtain ⟨x, hx, hxS⟩ := IsConcreteLE.not_le_iff_exists.mp hnle
+    obtain ⟨x, hx, hxS⟩ := not_le_iff_exists_mem_notMem.mp hnle
     have hxY : x ∈ Y := (Subgroup.mem_inf.mp hx).2
     apply hxS
     exact ObsPump.mem_cSec_of_bar_comm h.comp hxY
@@ -314,7 +314,7 @@ theorem Obs32.not_locBal32_rank1 {A D J : Subgroup G} {a : G} (h : Obs32 A a D J
   have hAbar : ∀ x : ↥Y, (x : G) ∈ A →
       barMk ↥Y x ∈ normalizer ((PumpCalc.bar a J : Subgroup (barQ ↥Y)) : Set _) := fun x hx =>
     ObsPump.bar_mem_normalizer hJY x.2 (hAJ hx)
-  refine not_locBal32_of_delta_weak (CFSG.GH74.GLS.pPrimeCore_quotient_eq_bot _)
+  refine not_locBal32_of_delta_weak (Uniqueness.pPrimeCore_quotient_pPrimeCore _)
     (PumpCalc.isComponent_bar h.comp) (B := PumpCalc.bar a A) (f := barMk ↥Y ⟨d, hdY⟩)
     (n := barMk ↥Y ⟨c, hcY⟩) (e := barMk ↥Y ⟨b, hbY⟩) ?_ ?_ ?_ ?_ ?_ ?_ hπc ?_
   · rintro _ ⟨x, hx, rfl⟩

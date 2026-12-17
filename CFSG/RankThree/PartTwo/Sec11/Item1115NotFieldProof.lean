@@ -1,6 +1,9 @@
 module
 
 public import CFSG.RankThree.PartTwo.Sec11.Item1115NotFieldProofMho
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -88,7 +91,7 @@ variable {A : Subgroup G} {c : G} {L : Subgroup G} {a : G} {R Y : Subgroup G} {d
 
 theorem mhoHyp_a (h45 : Sec4.Item4_5) (h : Sec11Data G A c L a R Y d x s r g)
     (hsa : s * a ≠ a * s) : Item1115Proof.MhoHyp a s x a := by
-  have haR : a ∈ R := Item1115Proof.A_le_R h.toHyp91 h.a_mem
+  have haR : a ∈ R := le_R_of_hyp91 h.toHyp91 h.a_mem
   obtain ⟨-, hxR, hsR⟩ := Item1116Proof.mem_R h
   exact
     { commute_s_x := h.commute_s_x
@@ -137,7 +140,7 @@ theorem commutator_le_V_of_mem (h : Sec11Data G A c L a R Y d x s r g)
   have hgr' : ⁅g, r⁆ ∈ V := by
     rw [← commutatorElement_inv]
     exact V.inv_mem hrg'
-  refine (Subgroup.commutator_mono hPT hPT).trans (commutator_closure_le ?_ ?_)
+  refine (Subgroup.commutator_mono hPT hPT).trans (commutator_le_of_gens ?_ ?_)
   · rw [Subgroup.closure_le]
     exact hTN
   · intro y hy z hz
@@ -150,17 +153,17 @@ theorem commutator_le_V_of_mem (h : Sec11Data G A c L a R Y d x s r g)
         exact V.one_mem
       · rw [hy, hz]
         exact hrg'
-      · exact commutator_mem_of_mem_right hyN (by rw [hz]; exact hsV)
-      · exact commutator_mem_of_mem_right hyN (by rw [hz]; exact hxV)
+      · exact commutator_mem_of_mem_normalizer hyN (by rw [hz]; exact hsV)
+      · exact commutator_mem_of_mem_normalizer hyN (by rw [hz]; exact hxV)
     · rcases hz with hz | hz | hz | hz
       · rw [hy, hz]
         exact hgr'
       · rw [hy, hz, commutatorElement_self]
         exact V.one_mem
-      · exact commutator_mem_of_mem_right hyN (by rw [hz]; exact hsV)
-      · exact commutator_mem_of_mem_right hyN (by rw [hz]; exact hxV)
-    · exact commutator_mem_of_mem_left (by rw [hy]; exact hsV) hzN
-    · exact commutator_mem_of_mem_left (by rw [hy]; exact hxV) hzN
+      · exact commutator_mem_of_mem_normalizer hyN (by rw [hz]; exact hsV)
+      · exact commutator_mem_of_mem_normalizer hyN (by rw [hz]; exact hxV)
+    · exact commutator_mem_of_left (by rw [hy]; exact hsV) hzN
+    · exact commutator_mem_of_left (by rw [hy]; exact hxV) hzN
 
 theorem false_of_core (h : Sec11Data G A c L a R Y d x s r g)
     (hrg : r * g * r⁻¹ * g⁻¹ ∈ Subgroup.closure ({s ^ 3, x ^ 3} : Set G))

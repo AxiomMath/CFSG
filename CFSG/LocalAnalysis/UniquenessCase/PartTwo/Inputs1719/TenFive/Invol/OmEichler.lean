@@ -1,6 +1,7 @@
 module
 
 public import CFSG.SignalizerFunctorTheorem.NonLocal.OrthHeis
+import CFSG.Shared.Mathlib.LinearAlgebra.QuadraticForm.Basic
 
 public section
 
@@ -11,11 +12,6 @@ open CFSG.ComponentClassification CFSG.ComponentClassification.CatalogueBOrthogo
 
 variable {K : Type} [Field K] {d : ℕ} {Q : QuadraticForm K (Fin d → K)}
 
-theorem polar_coordinateSemilinearMap (g : similarityPairs Q) (x y : Fin d → K) :
-    polar Q (coordinateSemilinearMap g.val x) (coordinateSemilinearMap g.val y) =
-      (multiplier Q g : K) * g.val.right (polar Q x y) := by
-  simp only [QuadraticMap.polar, ← map_add, multiplier_spec, map_sub, mul_sub]
-
 theorem coordinateSemilinearMap_eichler (g : similarityPairs Q) (u w x : Fin d → K) :
     coordinateSemilinearMap g.val (eichler Q u w ((coordinateSemilinearMap g.val).symm x)) =
       eichler Q (coordinateSemilinearMap g.val u)
@@ -23,7 +19,7 @@ theorem coordinateSemilinearMap_eichler (g : similarityPairs Q) (u w x : Fin d �
   have hμ : (multiplier Q g : K) ≠ 0 := Units.ne_zero (multiplier Q g)
   have hpol : ∀ a b, polar Q (coordinateSemilinearMap g.val a)
       (coordinateSemilinearMap g.val b) = (multiplier Q g : K) * g.val.right (polar Q a b) :=
-    polar_coordinateSemilinearMap g
+    WeakClosure81.POmegaOuter.polar_similarity g
   by_cases h : Q u = 0 ∧ polar Q u w = 0
   · have hgu : Q (coordinateSemilinearMap g.val u) = 0 := by
       rw [multiplier_spec Q g u, h.1, map_zero, mul_zero]

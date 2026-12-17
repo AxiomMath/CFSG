@@ -8,8 +8,8 @@ public section
 namespace CFSG.HardMathSupport.Timmesfeld.ComponentBalance
 
 open CFSG.Open (GriessAllModelsStatement)
-open CFSG.HardMathSupport.Timmesfeld.Tables.Multiplier
-  (identify_of_two_le_pRank_center card_le_torsion_center SporadicMultipliers)
+open CFSG.HardMathSupport.Timmesfeld.Tables.Multiplier (identify_of_two_le_pRank_center
+  SporadicMultipliers)
 open CFSG.LieType.Multipliers.U43 (X₀)
 open CFSG.ComponentClassification.OuterAutomorphisms (Outer centerQuotientOuterHom
   centerQuotient_outer_injective)
@@ -25,7 +25,7 @@ theorem center_rank_two (hGA : GriessAllModelsStatement) (hSpM : SporadicMultipl
       4 ≤ CFSG.Open.pRank 3 (⊤ : Subgroup L) := by
   obtain ⟨rfl, ⟨e⟩, hcube, hout⟩ := identify_of_two_le_pRank_center hGA hSpM hq hK hp hp2 h2
   obtain ⟨E, hEZ, hEab, hEcard⟩ := CFSG.SectionRank.exists_pRank hp.one_lt (Subgroup.center L)
-  have hle : Nat.card E ≤ 9 := hcube ▸ card_le_torsion_center hEab hEZ
+  have hle : Nat.card E ≤ 9 := hcube ▸ Solomon.Coordinator.ChevQ.card_le_center_torsion hEab hEZ
   have hr : CFSG.Open.pRank 3 (Subgroup.center L) = 2 := by
     refine le_antisymm ?_ h2
     rw [hEcard] at hle

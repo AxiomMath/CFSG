@@ -22,31 +22,6 @@ end Hyp52
 
 namespace Eight2
 
-theorem mem_normalizer_of_conj_mem_fin {G : Type*} [Group G] [Finite G] {K : Subgroup G} {g : G}
-    (h1 : ∀ x ∈ K, g * x * g⁻¹ ∈ K) : g ∈ normalizer (K : Set G) := by
-  have hle : K.map (MulAut.conj g).toMonoidHom ≤ K := by
-    rintro _ ⟨x, hx, rfl⟩
-    exact h1 x hx
-  have heq : K.map (MulAut.conj g).toMonoidHom = K :=
-    eq_of_le_of_card_ge hle (by rw [card_map_of_injective (MulAut.conj g).injective])
-  rw [mem_normalizer_iff]
-  intro x
-  refine ⟨h1 x, fun hx => ?_⟩
-  rw [← heq] at hx
-  obtain ⟨w, hw, hwx⟩ := hx
-  have hwx' : g * w * g⁻¹ = g * x * g⁻¹ := hwx
-  rw [← mul_left_cancel (mul_right_cancel hwx')]
-  exact hw
-
-theorem eq_one_or_of_mem_zpowers_sq {G : Type*} [Group G] {g w : G} (hg : g * g = 1)
-    (hw : w ∈ zpowers g) : w = 1 ∨ w = g := by
-  obtain ⟨k, rfl⟩ := mem_zpowers_iff.mp hw
-  rcases Int.even_or_odd k with ⟨t, rfl⟩ | ⟨t, rfl⟩
-  · left
-    rw [← two_mul, zpow_mul, zpow_two, hg, one_zpow]
-  · right
-    rw [zpow_add, zpow_mul, zpow_two, hg, one_zpow, one_mul, zpow_one]
-
 variable {X : Type} [Group X] [Finite X]
 
 omit [Finite X] in

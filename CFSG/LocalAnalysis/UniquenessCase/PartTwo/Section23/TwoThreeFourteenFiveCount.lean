@@ -19,7 +19,7 @@ theorem ncard_conjSet_barSub_K_le_two {D : Data G} {Ch : Choice2011 G} (c : Ctx2
     (hconf : K = c.L ∨ ∃ t ∈ D.T, c.L = K ⊔ K.map (MulAut.conj t).toMonoidHom) :
     (conjSet (barSub (⊥ : Subgroup G) A hA K) (barSub (⊥ : Subgroup G) A hA D.T)).ncard ≤ 2 := by
   classical
-  have hNstab : c.N ≤ stabTil (⊥ : Subgroup G) A := N_le_stabTil_of_le_normalizer c hAN
+  have hNstab : c.N ≤ stabTil (⊥ : Subgroup G) A := Ctx23L.N_le_stabTil c hAN
   have hKstab : K ≤ stabTil (⊥ : Subgroup G) A :=
     ((CFSG.Quasithin.A3.subnormal_le hK.1).trans (Ctx23L.L_le_N c)).trans hNstab
   have hTstab : D.T ≤ stabTil (⊥ : Subgroup G) A := (Ctx23L.T_le_N c).trans hNstab

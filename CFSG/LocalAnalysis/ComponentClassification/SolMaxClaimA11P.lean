@@ -35,12 +35,12 @@ structure PumpG (S : Sig36 X t J n e E D) (e₀ s : X) (k : ℕ) (L₀ F N : Sub
   perm : IsPermAction θN ρN
   case : r = k ∨ (N.map (MulAut.conj s).toMonoidHom = N ∧
     IsPComponent 2 (L₀.subgroupOf (N ⊓ centralizer ({s} : Set X))))
-  τk : r - τ'.support.card = k
+  τk : r - τ'.supportFinset.card = k
   iso : ∃ ψ : ↥L₀ ⧸ pPrimeCore 2 ↥L₀ ≃* fixAlt τ', ∀ x : ↥L₀,
     (((ψ (x : ↥L₀ ⧸ pPrimeCore 2 ↥L₀) : fixAlt τ') : alternatingGroup (Fin r)) :
       Perm (Fin r)) = ρN ⟨x, L₀NN x.2⟩
   DN4 : DN.card = 4
-  DNfix : DN ⊆ τ'.supportᶜ
+  DNfix : DN ⊆ τ'.supportFinsetᶜ
   Fsupp : ∀ (x : X) (hx : x ∈ F), ∀ ω ∉ DN, ρN ⟨x, L₀NN (FL₀ hx)⟩ ω = ω
 
 theorem exists_pumpG (S : Sig36 X t J n e E D) (hPump : Sol78.AlternatingPumpUpInput)
@@ -80,7 +80,7 @@ theorem exists_pumpG (S : Sig36 X t J n e E D) (hPump : Sol78.AlternatingPumpUpI
     · exact fun z hz => (GSThmB.B5a.le_coreActionKernel_of_ne hNC hNsC hNpc hNspc
         (Ne.symm hfix) hz).1
   have hL₀NN : L₀ ≤ normalizer (N : Set X) := hL₀N.trans (sup_le le_normalizer hNsN)
-  have hperf : ⁅L₀, L₀⁆ = L₀ := UnbalancedCorr.commutator_eq_of_isPComponent hL₀C hL₀pc
+  have hperf : ⁅L₀, L₀⁆ = L₀ := GH74.GLS.Stage2.Final.Thm6.L2011.perfect_of_pCompIn hL₀C hL₀pc
   have hL₀q : Nontrivial (↥L₀ ⧸ pPrimeCore 2 ↥L₀) := by
     have : Nontrivial (Fin (n - 2)) := Fin.nontrivial_iff_two_le.mpr (by omega)
     have : Nontrivial (alternatingGroup (Fin (n - 2))) :=

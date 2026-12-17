@@ -5,6 +5,7 @@ public import CFSG.Quasithin.Background.E1Defs
 import CFSG.GroupTheory.SolvableTransport
 import CFSG.Quasithin.Background.E1Solv
 import CFSG.Quasithin.EmptyFaithful.E22PTor
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
 
 public section
 
@@ -15,16 +16,6 @@ open scoped Pointwise commutatorElement
 open CFSG.ComponentClassification.AschbacherKnownGroup.FactsL2 (pslRange outerTorusOrder
   outerTorusOrder_mod_four six_le_outerTorusOrder outer_involution_centralizer
   zpowers_le_normalizer_of_inverting odd_card_of_isOddPrimePower)
-
-theorem e22pl2pgl_mem_zpowers_involution {G : Type*} [Group G] {w x : G} (hw : w * w = 1)
-    (hx : x ∈ Subgroup.zpowers w) : x = 1 ∨ x = w := by
-  obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.mp hx
-  have hw2 : w ^ (2 : ℤ) = 1 := by rw [zpow_two]; exact hw
-  rcases Int.emod_two_eq_zero_or_one k with hk | hk
-  · left
-    rw [← Int.mul_ediv_add_emod k 2, hk, add_zero, zpow_mul, hw2, one_zpow]
-  · right
-    rw [← Int.mul_ediv_add_emod k 2, hk, zpow_add, zpow_mul, hw2, one_zpow, one_mul, zpow_one]
 
 theorem e22pl2pgl_involution_unique {G : Type*} [Group G] {U : Subgroup G} [Finite U]
     (hU : IsCyclic ↥U) {x y : G} (hx : x ∈ U) (hy : y ∈ U) (hx2 : x ^ 2 = 1) (hy2 : y ^ 2 = 1)
@@ -64,7 +55,7 @@ theorem e22pl2pgl_outer_member_eOne {K : Type} [Field K] [Finite K]
     (hz2 : orderOf z = 2) (hzJ : z ∈ pslRange K) (hAJ : ¬ A ≤ pslRange K) :
     ∃ I : Subgroup (PGL2 K), IsE 1 ⊤ T A I ∧ EOne ↥I (A.subgroupOf I) ∧
       ¬ I ≤ Subgroup.centralizer ({z} : Set (PGL2 K)) := by
-  have := e22pl2pgl_finite K
+  have := LocalAnalysis.EvenBN.Tits.I21L.pglP_finite K
   obtain ⟨b, hbA, hbJ⟩ : ∃ b ∈ A, b ∉ pslRange K := by
     by_contra h
     push Not at h
@@ -95,7 +86,7 @@ theorem e22pl2pgl_outer_member_eOne {K : Type} [Field K] [Finite K]
     intro hzU
     exact hbJ ((e22pl2pgl_involution_unique hUc hzU hbU hz2' hb2' hz1 hb1) ▸ hzJ)
   have hvw : v = w := by
-    rcases e22pl2pgl_mem_zpowers_involution hww hv with h | h
+    rcases mem_zpowers_involution hww hv with h | h
     · exfalso
       apply hzU
       rw [← huv, h, mul_one]
@@ -113,7 +104,7 @@ theorem e22pl2pgl_outer_member_eOne {K : Type} [Field K] [Finite K]
   have hbU' : ∀ x ∈ U, b * x = x * b := fun x hx => hUcomm b hbU x hx
   have hab : z ∉ Subgroup.zpowers b := by
     intro hzb'
-    rcases e22pl2pgl_mem_zpowers_involution (by rw [← sq]; exact hb2') hzb' with h | h
+    rcases mem_zpowers_involution (by rw [← sq]; exact hb2') hzb' with h | h
     · exact hz1 h
     · exact hbJ (h ▸ hzJ)
   have hτ : tauOf ⊤ T A ≤ Subgroup.normalizer (U : Set (PGL2 K)) := by

@@ -70,10 +70,6 @@ theorem exists_mul_of_mem_lcBar (hL : L ∈ thetaComponentsAt 3 c) {g : G} (hg :
     exact hy
   · simp
 
-theorem thetaQuotCentralizer_le_normalizer' (L : Subgroup G) :
-    Sec4.thetaQuotCentralizer L ≤ Subgroup.normalizer (L : Set G) :=
-  fun _ hx => (Sec6.mem_thetaQuotCentralizer_iff.mp hx).1
-
 theorem lcBar_le_normalizer (hL : L ∈ thetaComponentsAt 3 c) :
     lcBar c L ≤ Subgroup.normalizer (L : Set G) := by
   intro g hg

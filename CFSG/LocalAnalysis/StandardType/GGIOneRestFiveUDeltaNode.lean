@@ -7,6 +7,8 @@ public import CFSG.LocalAnalysis.StandardType.GGBstarDeltaUDvdBound
 public import CFSG.LocalAnalysis.StandardType.GGTableBUnitaryDvdCodimTwoLift
 public import CFSG.LocalAnalysis.StandardType.GGStdSubIOneProperDefs
 public import CFSG.LocalAnalysis.StandardType.GGIOneRestFiveUnitary
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
 
 public section
 
@@ -50,19 +52,6 @@ theorem inner_of_prod_one [Finite K] {L' : Type} [Group L'] [Finite L'] (h : Uni
   have hs : LineU.conjN (diagHom d σ) hD s = sσ * s * sσ⁻¹ := rfl
   rw [MulAut.conj_apply, hact s, hs, map_mul, map_mul, map_inv]
 
-theorem normalizer_of_mem_subgroup {G : Type} [Group G] {H : Subgroup G} {x : G} (hx : x ∈ H) :
-    x ∈ Subgroup.normalizer (H : Set G) := by
-  rw [Subgroup.mem_normalizer_iff]
-  intro g
-  constructor
-  · intro hg
-    exact H.mul_mem (H.mul_mem hx hg) (H.inv_mem hx)
-  · intro hg
-    have := H.mul_mem (H.mul_mem (H.inv_mem hx) hg) hx
-    have e : x⁻¹ * (x * g * x⁻¹) * x = g := by group
-    rw [e] at this
-    exact this
-
 theorem lift_of_prod_one [Finite K] {L' : Type} [Group L'] [Finite L'] (h : UnitaryFieldData 2 n K)
     {p : ℕ} (_hp : p.Prime) (hpq : p ∣ 2 ^ n + 1) {φ : ↥(unitarySU 2 n K d) →* L'}
     (hM : UnitTB.Model φ) (hd3 : 3 ≤ d) {A : Subgroup (MulAut L')}
@@ -87,7 +76,7 @@ theorem lift_of_prod_one [Finite K] {L' : Type} [Group L'] [Finite L'] (h : Unit
         rw [diagHom_comm' (ν ⟨a, ha⟩) τ, mul_inv_cancel_right]
   have hconj : MulAut.conj (φ sτ) ∈ A := hadm.1 (φ sτ) he hfix
   have hDτ : diagHom d τ ∈ Subgroup.normalizer (unitarySU 2 n K d : Set (GL (Fin d) K)) :=
-    normalizer_of_mem_subgroup (TableBUDL.diagHom_mem_unitarySU h hpq hτp hprod)
+    a_mem_norm_of_mem (TableBUDL.diagHom_mem_unitarySU h hpq hτp hprod)
   have hact : ActsU φ (MulAut.conj (φ sτ)) τ := by
     refine ⟨hDτ, fun s => ?_⟩
     have hs : LineU.conjN (diagHom d τ) hDτ s = sτ * s * sτ⁻¹ := rfl
@@ -235,7 +224,7 @@ theorem centralizer_L [Finite K] {L' : Type} [Group L'] [Finite L'] (h : Unitary
   have hq : ¬ (d = 3 ∧ 2 ^ n = 2) := fun ⟨h1, _⟩ => by omega
   have hd3 : 3 ≤ d := by omega
   have hcen := TableBUE.center_proj_eq_bot hK hd3 hdq
-  have hZ : ψ.ker = Subgroup.center L' := BstarDesc.ker_eq_center hψ hker hcen
+  have hZ : ψ.ker = Subgroup.center L' := ComponentClassification.RankTwoL3Four.ker_eq_center hψ hker hcen
   obtain ⟨β, hβ⟩ := exists_beta hK hd hdq hψ hker hM.surj
   let α' := β.trans ((BstarDesc.descAut hψ hZ a').trans β.symm)
   have hα'apply : ∀ x, β (α' x) = BstarDesc.descAut hψ hZ a' (β x) := fun x => by
@@ -313,19 +302,6 @@ theorem centralizer_L [Finite K] {L' : Type} [Group L'] [Finite L'] (h : Unitary
   have haj : a' = a ^ j := BstarDesc.descAut_injective hψ hZ hperf (by rw [hEq, map_pow])
   exact Subgroup.mem_zpowers_iff.mpr ⟨(j : ℤ), by rw [zpow_natCast, haj]⟩
 
-theorem zpow_fix_of {L' : Type} [Group L'] {a : MulAut L'} {j : L'} (hj : a j = j) (k : ℤ) :
-    (a ^ k) j = j := by
-  induction k using Int.induction_on with
-  | zero => simp
-  | succ i ih =>
-    rw [_root_.zpow_add_one, MulAut.mul_apply, hj, ih]
-  | pred i ih =>
-    have hinv : a⁻¹ j = j := by
-      calc a⁻¹ j = a⁻¹ (a j) := by rw [hj]
-        _ = (a⁻¹ * a) j := rfl
-        _ = j := by rw [inv_mul_cancel, MulAut.one_apply]
-    rw [_root_.zpow_sub_one, MulAut.mul_apply, hinv, ih]
-
 theorem card_ge_delta
     [Finite K] {L' : Type} [Group L'] [Finite L'] {p : ℕ}
     (hK : Nat.card K = (2 ^ n) ^ 2) (hn : 1 ≤ n) (hd : 3 ≤ d) (hdq : (d, 2 ^ n) ≠ (3, 2))
@@ -357,9 +333,9 @@ theorem ggEndNodeIOneDelta_of_ne
     omega
   have hq : ¬ (d = 3 ∧ 2 ^ n = 2) := fun ⟨h1, _⟩ => by omega
   have hcen := TableBUE.center_proj_eq_bot hK hd3 hdq
-  have hZ : ψ.ker = Subgroup.center L' := BstarDesc.ker_eq_center hψ hker hcen
+  have hZ : ψ.ker = Subgroup.center L' := ComponentClassification.RankTwoL3Four.ker_eq_center hψ hker hcen
   have hh : UnitaryFieldData 2 n K := TableBU.unitaryFieldData_of_card hK hn
-  have hp2 : p ≠ 2 := TableBU.ne_two_of_dvd_two_pow_add_one hn hpq
+  have hp2 : p ≠ 2 := ne_two_of_dvd_two_pow_add_one hn hpq
   have hp3 : 3 ≤ p := by
     have := hp.two_le
     omega

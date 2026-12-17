@@ -73,9 +73,9 @@ theorem e9PtFix_of (h56 : AsB56) (h3228 : TmpL6_3_2_2_eight)
     exact (Subgroup.mem_normalizer_iff.mp (hU hg) _).mp hu
   have hT1V : T1 T L ≤ Subgroup.normalizer (fsuVM T L I : Set G) :=
     inf_le_left.trans (SecA.le_normalizer_fsuVM T L I)
-  have hSU₁ := hSU (U := fsuUL T L I) (SecA.le_normalizer_commutator hT1V inf_le_right)
+  have hSU₁ := hSU (U := fsuUL T L I) (A5.le_normalizer_commutator hT1V inf_le_right)
   have hSU₂ := hSU (U := CFSG.conjugate (fsuUL T L I) t)
-    (hV₂eq ▸ SecA.le_normalizer_commutator hT1V hLtn)
+    (hV₂eq ▸ A5.le_normalizer_commutator hT1V hLtn)
   have htC : t ∈ Subgroup.normalizer (Subgroup.centralizer (fsuL0 T L : Set G) : Set G) :=
     SecA.le_normalizer_centralizer (V := fsuL0 T L) (SecA.le_fsuM T L) ht
   have htO : t ∈ Subgroup.normalizer (oTwoUpper P : Set G) := le_normalizer_oTwoUpper P (hTP ht)

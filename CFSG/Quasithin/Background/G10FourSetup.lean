@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.Background.G10FourBasic
 public import CFSG.Quasithin.Background.G10Basic
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -34,7 +35,7 @@ theorem inf_eq_bot (hZ : Invariant X Z) (h1 : v₁ ∉ Z) : W ⊓ Z = ⊥ := by
   have hnot : (⟨w, hwW⟩ : W) ∉ Submodule.span (ZMod 2) {(⟨v₁, h.mem_W⟩ : W)} := by
     rw [Submodule.mem_span_singleton]
     rintro ⟨a, ha⟩
-    rcases g10Four_zmod_two_cases a with rfl | rfl
+    rcases zmod2_cases a with rfl | rfl
     · apply hw0'
       have := congrArg Subtype.val ha
       simpa using this.symm
@@ -48,7 +49,7 @@ theorem inf_eq_bot (hZ : Invariant X Z) (h1 : v₁ ∉ Z) : W ⊓ Z = ⊥ := by
     rw [hfmap] at this
     simpa using this
   have hf1 : f ⟨w, hwW⟩ = 1 := by
-    rcases g10Four_zmod_two_cases (f ⟨w, hwW⟩) with h0 | h0
+    rcases zmod2_cases (f ⟨w, hwW⟩) with h0 | h0
     · exact absurd h0 hf
     · exact h0
   obtain ⟨x, hx, hxf⟩ := h.transvection_full f hf0
@@ -72,7 +73,7 @@ omit [Finite V] h in
 theorem exists_one (h2 : ∃ z ∈ Z, B v₁ z ≠ 0) : ∃ z₀ ∈ Z, B v₁ z₀ = 1 := by
   obtain ⟨z, hz, hne⟩ := h2
   refine ⟨z, hz, ?_⟩
-  rcases g10Four_zmod_two_cases (B v₁ z) with h0 | h0
+  rcases zmod2_cases (B v₁ z) with h0 | h0
   · exact absurd h0 hne
   · exact h0
 

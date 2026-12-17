@@ -72,7 +72,7 @@ theorem exists_std8_fieldCompat {K : Type} [Field K] [Finite K] (hK : Nat.card K
     rw [hecoe x]
     group
   have h2 : bc (fieldActor σ η x) = Units.map (entrywiseHom η'.toRingHom) (bc x) :=
-    baseChangeGL_entrywise_comm (algebraMap K L) η.toRingHom η'.toRingHom hη' _
+    StandardType.baseChangeGL_entrywise (algebraMap K L) η.toRingHom η'.toRingHom hη' _
   rw [hecoe, h2, h1]
   simp only [map_mul, map_inv, mul_inv_rev, inv_inv]
   group

@@ -3,6 +3,7 @@ module
 public import CFSG.GH74.GLS.C3.Layer1.Th2AltStd
 public import CFSG.GH74.GLS.C3.Layer1.Th2P85AltSE
 public import CFSG.GH74.GLS.C3.Layer1.BkL114TI
+import CFSG.Mathlib.Algebra.Group.Conj
 
 public section
 
@@ -126,7 +127,7 @@ theorem exists_conj_pair {n : ℕ} (hAM : AModel (n + 4)) (e : Mb M ≃* alterna
       (by rw [MulEquiv.orderOf_eq]; exact orderOf_barMk hx'2) hyord (hx4.trans hynm.1.symm)
   have hxy' : IsConj (barMk ↥M w) (barMk ↥M x') := by
     rw [hwyb]
-    exact ((Th2.AltInv.isConj_equiv_iff' e).1 hxy).symm
+    exact ((isConj_map_iff e).1 hxy).symm
   obtain ⟨m, hm⟩ := exists_conj_of_barMk_conj hw2 hx'2 hxy'
   have hwv_comm : w * v' = v' * w := Subtype.ext (hvc _ hwW)
   have hwv2 : orderOf (w * v') = 2 := by

@@ -1,6 +1,10 @@
 module
 
 public import CFSG.Quasithin.Recognition.HSTypeB3
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -97,10 +101,10 @@ theorem card_inf_hsQ_s [Finite G] (h : HSSetting z V) (hsmemH : s ∈ hsH z)
   have hC'B : C' ≤ hsB z s := hB ▸ centralizer_le_hsB
   have hCB : C ≤ hsB z s := centralizer_le_hsB
   have hle : C ≤ Subgroup.normalizer (C' : Set G) :=
-    le_normalizer_of_conj_mem fun a ha b hb => by
+    le_normalizer_of_forall_conj fun a ha b hb => by
       rw [h.hsB_comm hsmemH hsnotK hss (hCB ha) (hC'B hb), mul_inv_cancel_right]
       exact hb
-  have hprod := card_sup_mul_card_inf_of_le_normalizer hle
+  have hprod := card_sup_mul_card_inf_of_normalizes hle
   rw [h.card_centralizer_invol hsmemH hsnotK hss, hs'.card_centralizer_invol hzH hzK hzz] at hprod
   have hsup : Nat.card ↥(C ⊔ C') ≤ 16 := by
     rw [← h.card_hsB hsmemH hsnotK hss]
@@ -110,7 +114,7 @@ theorem card_inf_hsQ_s [Finite G] (h : HSSetting z V) (hsmemH : s ∈ hsH z)
 theorem le_normalizer_of_le_hsB [Finite G] (h : HSSetting z V) (hsmemH : s ∈ hsH z)
     (hsnotK : s ∉ hsK z) (hss : s * s = 1) {X Y : Subgroup G} (hX : X ≤ hsB z s)
     (hY : Y ≤ hsB z s) : X ≤ Subgroup.normalizer (Y : Set G) :=
-  le_normalizer_of_conj_mem fun a ha b hb => by
+  le_normalizer_of_forall_conj fun a ha b hb => by
     rw [h.hsB_comm hsmemH hsnotK hss (hX ha) (hY hb), mul_inv_cancel_right]
     exact hb
 
@@ -120,12 +124,12 @@ theorem card_sup_zpowers [Finite G] (h : HSSetting z V) (hsmemH : s ∈ hsH z)
     Nat.card ↥(X ⊔ Subgroup.zpowers x) = 2 * Nat.card X := by
   have hx1 : x ≠ 1 := fun h1 => hxX (h1 ▸ X.one_mem)
   have hxB : Subgroup.zpowers x ≤ hsB z s := (Subgroup.zpowers_le).mpr hx
-  have hprod := card_sup_mul_card_inf_of_le_normalizer
+  have hprod := card_sup_mul_card_inf_of_normalizes
     (h.le_normalizer_of_le_hsB hsmemH hsnotK hss hX hxB)
   have hinf : X ⊓ Subgroup.zpowers x = ⊥ := by
     refine (Subgroup.eq_bot_iff_forall _).mpr fun y ⟨hyX, hyx⟩ => ?_
     have ho : orderOf x = 2 := orderOf_eq_prime (by rw [sq]; exact hxx) hx1
-    rcases eq_one_or_eq_of_mem_zpowers ho hyx with h1 | h1
+    rcases ProperTwoGeneratedCore.involution_zpowers_elements ho hyx with h1 | h1
     · exact h1
     · exact absurd (h1 ▸ hyX) hxX
   rw [hinf, Subgroup.card_bot, Nat.card_zpowers,

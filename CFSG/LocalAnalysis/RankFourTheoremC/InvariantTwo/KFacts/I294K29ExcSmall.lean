@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.RankFourTheoremC.InvariantTwo.KFacts.I294K29ExcFive
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 

@@ -3,6 +3,10 @@ module
 public import CFSG.Quasithin.H13.NQRigidB3Aut
 public import CFSG.Quasithin.H13.NQRigidB2
 public import CFSG.Quasithin.H13.NQRigidCoreQuot
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
+import CFSG.Shared.Mathlib.GroupTheory.Sylow_4
+import CFSG.Shared.Mathlib.SetTheory.Cardinal.Finite_2
 
 public section
 
@@ -19,7 +23,7 @@ variable {H : Type*} [Group H]
 
 theorem conjugate_inv_of_eq {K K' : Subgroup H} {g : H} (h : CFSG.conjugate K g = K') :
     CFSG.conjugate K' g⁻¹ = K := by
-  rw [← h, conjugate_conjugate, mul_inv_cancel, conjugate_one]
+  rw [← h, A7.conjugate_conjugate_eq_conjugate_mul, mul_inv_cancel, ComponentClassification.LiteratureLocal.conjugate_one']
 
 theorem map_conj_map_of_conjugate {E : Type*} [Group E] (f : H →* E) {K K' : Subgroup H}
     {g : H} (h : CFSG.conjugate K g⁻¹ = K') :
@@ -34,15 +38,15 @@ theorem orbit_two_facts {K₁ K₂ : Subgroup H} (hne : K₂ ≠ K₁)
   have h2 : ∀ g : H, CFSG.conjugate K₂ g = K₁ ∨ CFSG.conjugate K₂ g = K₂ := by
     intro g
     have h := horb (h₀ * g)
-    rw [← conjugate_conjugate, hh₀] at h
+    rw [← A7.conjugate_conjugate_eq_conjugate_mul, hh₀] at h
     exact h
   refine ⟨h2, fun g => ⟨fun h1 => ?_, fun h1 => ?_⟩⟩
   · rcases h2 g with h3 | h3
-    · exact absurd (conjugate_injective (h3.trans h1.symm)) hne
+    · exact absurd (RankThree.PartTwo.Sec14.Res6Order.conjugate_injective (h3.trans h1.symm)) hne
     · exact h3
   · rcases horb g with h3 | h3
     · exact h3
-    · exact absurd (conjugate_injective (h3.trans h1.symm)).symm hne
+    · exact absurd (RankThree.PartTwo.Sec14.Res6Order.conjugate_injective (h3.trans h1.symm)).symm hne
 
 theorem sup_normal_of_orbit_two {K₁ K₂ : Subgroup H}
     (horb : ∀ h : H, CFSG.conjugate K₁ h = K₁ ∨ CFSG.conjugate K₁ h = K₂)
@@ -76,7 +80,7 @@ theorem le_normalizer_of_orbit_two {K₁ K₂ : Subgroup H}
   set N := (normalizer (K₁ : Set H)).subgroupOf X with hN
   have hsq : ∀ g : H, g * g ∈ normalizer (K₁ : Set H) := by
     intro g
-    rw [← conjugate_eq_self_iff, ← conjugate_conjugate]
+    rw [← OddStandard.SmallF3.Omega.conjugate_eq_normalizer_iff, ← A7.conjugate_conjugate_eq_conjugate_mul]
     rcases horb g with h1 | h1
     · rw [h1, h1]
     · rw [h1]
@@ -86,9 +90,9 @@ theorem le_normalizer_of_orbit_two {K₁ K₂ : Subgroup H}
   have hNn : N.Normal := by
     refine ⟨fun n hn x => ?_⟩
     rw [hN, mem_subgroupOf] at hn ⊢
-    rw [← conjugate_eq_self_iff] at hn ⊢
+    rw [← OddStandard.SmallF3.Omega.conjugate_eq_normalizer_iff] at hn ⊢
     have hn₂ : CFSG.conjugate K₂ (n : H) = K₂ := (hswap _).mp hn
-    rw [coe_mul, coe_mul, coe_inv, ← conjugate_conjugate, ← conjugate_conjugate]
+    rw [coe_mul, coe_mul, coe_inv, ← A7.conjugate_conjugate_eq_conjugate_mul, ← A7.conjugate_conjugate_eq_conjugate_mul]
     rcases horb (x : H) with h1 | h1
     · rw [h1, hn]
       exact conjugate_inv_of_eq h1
@@ -138,7 +142,7 @@ theorem one_le_pRank_of_dvd {J : Type*} [Group J] [Finite J] {p : ℕ} (hp : p.P
   have hE : CFSG.IsElementaryAbelian p (zpowers g) :=
     CFSG.IsElementaryAbelian.zpowers_of_pow_eq_one (by rw [← hg]; exact pow_orderOf_eq_one g)
   have hcard : Nat.card (zpowers g) = p ^ 1 := by rw [Nat.card_zpowers, hg, pow_one]
-  exact SteinbergBS.le_pRank_of_card hp.one_lt hE hcard
+  exact RankThree.GroupTheory.SteinbergBY.le_pRank_of_elementaryAbelian_card hp.one_lt hE hcard
 
 variable {H : Type*} [Group H] [Finite H]
 
@@ -182,7 +186,7 @@ theorem derived_coprime_outer_two_component_orbit_forces_pair_containment {p : �
     rfl
   set φ₁₂ : J₁ ≃* J₂ := conjEquivOfMap _ hJ₂map with hφ₁₂
   have hJ₂ : CFSG.IsComponent J₂ := by
-    have h1 := NQTerm.isComponent_conjugate hJ₁ (π h₀)
+    have h1 := ComponentClassification.UnbalancedLayer.isComponent_conjugate hJ₁ (π h₀)
     rwa [CFSG.conjugate, hJ₂map] at h1
   have hJne : J₁ ≠ J₂ := fun h => hne (eq_of_map_eq_of_isCComponent hCsolv hK₂ hK₁ h.symm)
   have hJc : ⁅J₁, J₂⁆ = ⊥ :=
@@ -190,16 +194,16 @@ theorem derived_coprime_outer_two_component_orbit_forces_pair_containment {p : �
   have hcomm : ∀ a ∈ J₁, ∀ b ∈ J₂, a * b = b * a := fun a ha b hb =>
     ((mem_centralizer_iff.mp ((commutator_eq_bot_iff_le_centralizer.mp hJc) ha)) b hb).symm
   have hZ₂ : ¬ p ∣ Nat.card (center J₂) := by
-    rw [card_center_congr φ₁₂]
+    rw [natCard_center_congr φ₁₂]
     exact hZ
   have hOD₂ : ¬ p ∣ Nat.card (commutator (Outer J₂)) := by
     rw [card_commutator_outer_congr φ₁₂]
     exact hOD
-  have hrk₁₂ : CFSG.pRank p J₂ = CFSG.pRank p J₁ := pRank_congr hp.one_lt φ₁₂.symm
+  have hrk₁₂ : CFSG.pRank p J₂ = CFSG.pRank p J₁ := RankThree.PartOne.Quotient36.pRank_congr_mulEquiv hp.one_lt φ₁₂.symm
   have hXK₁ : X ≤ normalizer (K₁ : Set H) := le_normalizer_of_orbit_two horb horb₂ hswap hne hX2
   have hXK₂ : X ≤ normalizer (K₂ : Set H) := fun x hx => by
-    rw [← conjugate_eq_self_iff, ← hswap x]
-    exact conjugate_eq_self_iff.mpr (hXK₁ hx)
+    rw [← OddStandard.SmallF3.Omega.conjugate_eq_normalizer_iff, ← hswap x]
+    exact OddStandard.SmallF3.Omega.conjugate_eq_normalizer_iff.mpr (hXK₁ hx)
   set A₁ : Subgroup A :=
     (normalizer (J₁ : Set (H ⧸ C)) ⊓ normalizer (J₂ : Set (H ⧸ C))).comap (π.comp A.subtype)
     with hA₁
@@ -211,8 +215,8 @@ theorem derived_coprime_outer_two_component_orbit_forces_pair_containment {p : �
     · exfalso
       apply ha
       have h2 := (hswap a).mp h1
-      exact ⟨le_normalizer_map π ⟨a, conjugate_eq_self_iff.mp h1, rfl⟩,
-        le_normalizer_map π ⟨a, conjugate_eq_self_iff.mp h2, rfl⟩⟩
+      exact ⟨le_normalizer_map π ⟨a, OddStandard.SmallF3.Omega.conjugate_eq_normalizer_iff.mp h1, rfl⟩,
+        le_normalizer_map π ⟨a, OddStandard.SmallF3.Omega.conjugate_eq_normalizer_iff.mp h2, rfl⟩⟩
     · exact h1
   have hmapA : ∀ a : A, a ∉ A₁ → J₂.map (MulAut.conj (π (a : H))).toMonoidHom = J₁ ∧
       J₁.map (MulAut.conj (π (a : H))).toMonoidHom = J₂ := by
@@ -253,13 +257,13 @@ theorem derived_coprime_outer_two_component_orbit_forces_pair_containment {p : �
     have h1 := hswapA a ha
     have h2 := hswapA b hb
     have h3 : CFSG.conjugate K₁ ((b * a : A) : H) = K₁ := by
-      rw [coe_mul, ← conjugate_conjugate, h2]
+      rw [coe_mul, ← A7.conjugate_conjugate_eq_conjugate_mul, h2]
       rcases horb₂ a with h4 | h4
       · exact h4
       · exact absurd (h1.symm.trans ((hswap a).mpr h4)) hne
     have h4 := (hswap _).mp h3
-    exact ⟨le_normalizer_map π ⟨_, conjugate_eq_self_iff.mp h3, rfl⟩,
-      le_normalizer_map π ⟨_, conjugate_eq_self_iff.mp h4, rfl⟩⟩
+    exact ⟨le_normalizer_map π ⟨_, OddStandard.SmallF3.Omega.conjugate_eq_normalizer_iff.mp h3, rfl⟩,
+      le_normalizer_map π ⟨_, OddStandard.SmallF3.Omega.conjugate_eq_normalizer_iff.mp h4, rfl⟩⟩
   have hDidx : D.index ≤ 2 := by
     rw [hD, index_map_eq A₁ (QuotientGroup.mk'_surjective N₀)
       (by rw [QuotientGroup.ker_mk']; exact hN₀A₁)]
@@ -306,7 +310,7 @@ theorem derived_coprime_outer_two_component_orbit_forces_pair_containment {p : �
     obtain ⟨j₂, hj₂, hx₂⟩ := hinner₂ x hx
     refine ⟨j₁ * j₂, ?_, ?_⟩
     · rw [hJ₀]
-      exact mul_mem (mem_sup_left hj₁) (mem_sup_right hj₂)
+      exact mul_mem (Subgroup.mem_sup_left hj₁) (Subgroup.mem_sup_right hj₂)
     · have hle : J₀ ≤ (MulAut.conj (π x)).toMonoidHom.eqLocus
           (MulAut.conj (j₁ * j₂)).toMonoidHom := by
         rw [hJ₀]
@@ -365,10 +369,10 @@ theorem derived_coprime_outer_two_component_orbit_forces_pair_containment {p : �
     have h1 : CFSG.pRank p ((X.subgroupOf A).map α) ≤ CFSG.pRank p (inner J₀) := by
       have h2 := pRank_le_of_subgroup p hp.one_lt
         (((X.subgroupOf A).map α).subgroupOf (inner J₀))
-      rwa [pRank_congr hp.one_lt (subgroupOfEquivOfLe hαinner)] at h2
+      rwa [RankThree.PartOne.Quotient36.pRank_congr_mulEquiv hp.one_lt (subgroupOfEquivOfLe hαinner)] at h2
     omega
   have hrkE : CFSG.pRank p (H ⧸ C) = CFSG.pRank p H :=
-    pRank_quotient_of_isPGroup_two C hC hp hp2
+    ASVolI.burnside_pRank_quotient_two C hC hp hp2
   have hrkJ₀E : CFSG.pRank p J₀ ≤ CFSG.pRank p (H ⧸ C) := pRank_le_of_subgroup p hp.one_lt J₀
   have hrkJ₀ : CFSG.pRank p J₀ = 2 := by omega
   have hsat : CFSG.pRank p J₀ = CFSG.pRank p (H ⧸ C) := by omega
@@ -392,8 +396,8 @@ theorem derived_coprime_outer_two_component_orbit_forces_pair_containment {p : �
     have h2 : k⁻¹ * x ∈ C := by
       rw [← QuotientGroup.eq]
       exact hkx
-    have h4 := mul_mem (mem_sup_left hk : k ∈ (K₁ ⊔ K₂) ⊔ C)
-      (mem_sup_right h2 : k⁻¹ * x ∈ (K₁ ⊔ K₂) ⊔ C)
+    have h4 := mul_mem (Subgroup.mem_sup_left hk : k ∈ (K₁ ⊔ K₂) ⊔ C)
+      (Subgroup.mem_sup_right h2 : k⁻¹ * x ∈ (K₁ ⊔ K₂) ⊔ C)
     rwa [mul_inv_cancel_left] at h4
   have hKCn : ((K₁ ⊔ K₂) ⊔ C).Normal := inferInstance
   have hXKC : X ≤ (K₁ ⊔ K₂) ⊔ C := by
@@ -473,12 +477,12 @@ theorem derived_coprime_outer_two_component_orbit_forces_pair_containment {p : �
         exact h2 ▸ orderOf_dvd_natCard (⟨a, haZ⟩ : center J₁)
     have hcard : Nat.card (E₁ ⊔ E₂ : Subgroup (H ⧸ C)) =
         p ^ (CFSG.pRank p J₁ + CFSG.pRank p J₂) := by
-      rw [SteinbergBM.card_sup_of_commute hE₂E₁ hdisj, hE₁, hE₂,
+      rw [CFSG.card_sup_of_commute hE₂E₁ hdisj, hE₁, hE₂,
         card_map_of_injective J₁.subtype_injective, card_map_of_injective J₂.subtype_injective,
         hB₁c, hB₂c, pow_add]
     have hsupe : CFSG.IsElementaryAbelian p (E₁ ⊔ E₂ : Subgroup (H ⧸ C)) :=
       CFSG.IsElementaryAbelian.sup_of_le_centralizer hE₂E₁
-    have hle := SteinbergBS.le_pRank_of_card hp.one_lt hsupe hcard
+    have hle := RankThree.GroupTheory.SteinbergBY.le_pRank_of_elementaryAbelian_card hp.one_lt hsupe hcard
     omega
   refine ⟨hXK₀, hK₀n, hinner0, hrkJ₀, by omega, by omega⟩
 

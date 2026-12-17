@@ -3,6 +3,7 @@ module
 public import CFSG.RankThree.PartTwo.Sec14.Item14ListStatements
 import CFSG.Sporadic.ON
 public import CFSG.RankThree.PartTwo.Sec17.Item17Setup
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
 
 public section
 
@@ -25,12 +26,6 @@ open CFSG CFSG.RankThree CFSG.RankThree.LocalRank CFSG.RankThree.PartTwo
 namespace Proof17Res8
 
 section Types
-
-theorem card_subgroupOf_dvd {X : Type*} [Group X] (H K : Subgroup X) :
-    Nat.card (H.subgroupOf K) ∣ Nat.card H := by
-  rw [← Subgroup.inf_subgroupOf_right,
-    Nat.card_congr (Subgroup.subgroupOfEquivOfLe (inf_le_right : H ⊓ K ≤ K)).toEquiv]
-  exact Subgroup.card_dvd_of_le inf_le_left
 
 theorem eq_bot_of_isTripleCover {Q : Type*} [Group Q] [Finite Q] {T : Type*} [Group T]
     [IsSimpleGroup T] (h3 : 3 ∣ Nat.card T) (hQ : Sec4.IsTripleCover Q T) (N : Subgroup Q)
@@ -55,10 +50,6 @@ theorem eq_bot_of_isTripleCover {Q : Type*} [Group Q] [Finite Q] {T : Type*} [Gr
     rw [h, Subgroup.card_top] at hd
     exact absurd (h3.trans hd) hN3
 
-theorem three_dvd_card_alternatingGroup_six : 3 ∣ Nat.card (alternatingGroup (Fin 6)) := by
-  rw [Nat.card_eq_fintype_card, card_alternatingGroup]
-  simp [Nat.factorial]
-
 theorem eq_bot_of_isCentralProductA6Covers {Q : Type*} [Group Q] [Finite Q]
     (hQ : IsCentralProductA6Covers Q) (N : Subgroup Q) [hN : N.Normal]
     (hN3 : ¬ 3 ∣ Nat.card N) : N = ⊥ := by
@@ -69,7 +60,7 @@ theorem eq_bot_of_isCentralProductA6Covers {Q : Type*} [Group Q] [Finite Q]
     intro W hWn hWt
     have hNW : (N.subgroupOf W).Normal := Subgroup.Normal.subgroupOf hN W
     have hNW3 : ¬ 3 ∣ Nat.card (N.subgroupOf W) := fun h =>
-      hN3 (h.trans (card_subgroupOf_dvd N W))
+      hN3 (h.trans (ComponentClassification.HarrisLit.L219.card_subgroupOf_dvd N W))
     have h1 := eq_bot_of_isTripleCover three_dvd_card_alternatingGroup_six hWt
       (N.subgroupOf W) hNW3
     rw [eq_bot_iff]
@@ -128,7 +119,7 @@ theorem le_theta_of_normal_of_types {X : Type*} [Group X]
   have hbot : N.map f = ⊥ := by
     rcases htypes with hT | hT | hT
     · have : IsSimpleGroup CFSG.Blueprint.NativeSporadic.ON := CFSG.Sporadic.ON.isSimpleGroup_ON
-      exact eq_bot_of_isTripleCover (by rw [CFSG.Sporadic.ON.card_ON]; norm_num) hT _ hNf3
+      exact eq_bot_of_isTripleCover (by rw [CFSG.Sporadic.ON.card_ON_eq]; norm_num) hT _ hNf3
     · have : IsSimpleGroup (alternatingGroup (Fin 6)) := alternatingGroup.isSimpleGroup (by simp)
       exact eq_bot_of_isTripleCover three_dvd_card_alternatingGroup_six hT _ hNf3
     · exact eq_bot_of_isCentralProductA6Covers hT _ hNf3

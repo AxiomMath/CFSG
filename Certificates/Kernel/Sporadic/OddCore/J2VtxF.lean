@@ -80,7 +80,7 @@ theorem vinv {j : Nat} (hj : j < 10) : invEqK 315 9 (mask 9) (315 * 9) (VxT j) (
 abbrev TU (x : Table) (p : Nat) : Prop := x = tabT (unpack 315 9 p) ∧ Cv p
 
 theorem wC_eq {wd : List Nat} (hw : ∀ l ∈ wd, 1 ≤ l ∧ l ≤ 4) : TU (wordTbl 315 j2C2Gens wd) (wC wd) :=
-  wordTbl_unpack hid hidc fun l hl => by
+  wordTbl_unpack CertificateChecks.KernelSpor.J2Loc.hid CertificateChecks.KernelSpor.J2Loc.hidc fun l hl => by
     obtain ⟨h1, h2⟩ := hw l hl
     have e : j2C2Gens.getD (l - 1) (idT 315) = j2CentTbl (31 + l) := by
       rcases (by omega : l = 1 ∨ l = 2 ∨ l = 3 ∨ l = 4) with rfl | rfl | rfl | rfl <;> rfl
@@ -89,7 +89,7 @@ theorem wC_eq {wd : List Nat} (hw : ∀ l ∈ wd, 1 ≤ l ∧ l ≤ 4) : TU (wor
 
 theorem wP_eq {wd : List Nat} (hw : ∀ l ∈ wd, 1 ≤ l ∧ l ≤ 2) :
     TU (wordTbl 315 j2PGTbls.toList wd) (wP wd) :=
-  wordTbl_unpack hid hidc fun l hl => by
+  wordTbl_unpack CertificateChecks.KernelSpor.J2Loc.hid CertificateChecks.KernelSpor.J2Loc.hidc fun l hl => by
     obtain ⟨h1, h2⟩ := hw l hl
     have hsz : j2PGTbls.size = 2 := rfl
     have hs : l - 1 < j2PGTbls.size := by rw [hsz]; omega
@@ -111,7 +111,7 @@ theorem yT_eq : TU (yT ()) (VxT 8) := by rw [base_parts.2.2.2.2.2.2.2.2.1]; exac
 
 theorem rmT_eq : TU (rmT ()) (VxT 9) := by
   rw [base_parts.2.2.2.2.2.2.2.2.2.1]
-  refine wordTbl_unpack hid hidc fun l hl => ?_
+  refine wordTbl_unpack CertificateChecks.KernelSpor.J2Loc.hid CertificateChecks.KernelSpor.J2Loc.hidc fun l hl => ?_
   have hl' : l = 1 ∨ l = 4 ∨ l = 7 ∨ l = 5 ∨ l = 6 := by simpa using hl
   rcases hl' with rfl | rfl | rfl | rfl | rfl
   · have e : lR 1 = VxT 2 := by unfold lR; rfl
@@ -143,14 +143,14 @@ theorem comp_eq {x y : Table} {p q : Nat} (hx : TU x p) (hy : TU y q) : TU (comp
   ⟨by rw [hx.1, hy.1]; exact compT_unpack hx.2 hy.2, canonK_pcomp hx.2 hy.2⟩
 
 theorem pow_eq {x : Table} {p : Nat} (hx : TU x p) (e : Nat) : TU (powT 315 e x) (pw e p) :=
-  ⟨by rw [hx.1]; exact powT_unpack (pows p) hid hidc hx.2 e, canonP hx.2 e⟩
+  ⟨by rw [hx.1]; exact powT_unpack (pows p) CertificateChecks.KernelSpor.J2Loc.hid CertificateChecks.KernelSpor.J2Loc.hidc hx.2 e, canonP hx.2 e⟩
 
 theorem tblEq_eq {x y : Table} {p q : Nat} (hx : TU x p) (hy : TU y q) :
     tblEq 315 x y = Nat.beq p q := by
   rw [hx.1, hy.1]
   exact tblEq_unpack hx.2 hy.2
 
-theorem idT_eq : TU (idT 315) J2Cn.idK := ⟨hid, hidc⟩
+theorem idT_eq : TU (idT 315) J2Cn.idK := ⟨CertificateChecks.KernelSpor.J2Loc.hid, CertificateChecks.KernelSpor.J2Loc.hidc⟩
 
 theorem perm_eq {x : Table} {j : Nat} (hj : j < 10) (hx : TU x (VxT j)) : permOK 315 x = true := by
   rw [hx.1]
@@ -189,8 +189,6 @@ theorem ks_eq {i : Nat} (hi : i < 64) : TU ((κArr ())[i]!) (VxK i) := by
     omega
   rwa [e] at this
 
-theorem bIf_ft (c : Bool) : bIf(c, false, true) = !c := by cases c <;> rfl
-
 theorem all_id2 {a b : Bool} (ha : a = true) (hb : b = true) : [a, b].all id = true := by
   subst ha hb
   rfl
@@ -222,13 +220,13 @@ theorem b1_true : b1OK = true := by
   have hn1 := base_parts.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.1
   unfold b1OK
   simp only [Bool.and_eq_true]
-  refine ⟨CFSG.KC.HSPinnedBfs.allIn_iff'.2 fun i _ hi => CFSG.KC.HSPinnedBfs.allIn_iff'.2
-    fun j _ hj => ?_, CFSG.KC.HSPinnedBfs.allIn_iff'.2 fun i _ hi => ?_⟩
+  refine ⟨PK.mth_allIn_iff.2 fun i _ hi => PK.mth_allIn_iff.2
+    fun j _ hj => ?_, PK.mth_allIn_iff.2 fun i _ hi => ?_⟩
   · have hq := q1mIdx_lt (q1mAt i * q1mAt j)
     rw [tblEq_eq (ks_eq hq) (comp_eq (ks_eq hi) (ks_eq hj))]
     exact allN_spec (vxB1_all i hi) j hj
   · have h := hn1 i hi
-    rw [bIf_ft] at h
+    rw [CFSG.KC.TitsDSound.bNotD] at h
     rw [tblEq_eq (ks_eq hi) idT_eq]
     exact h
 
@@ -297,7 +295,7 @@ theorem enumOf {L : List Table} {ix : List Nat} {cap m cnt : Nat}
         true) :
     enumOK 315 cap m L = true := by
   have hb' := bind_spec hb
-  exact enumOK_of hn (fun j hj => (hb' j hj).1)
+  exact enumOK_of CertificateChecks.KernelSpor.J2Loc.hn (fun j hj => (hb' j hj).1)
     (tabs_of hl hix (fun j hj => (hb' j hj).2) hL)
     (invs_of hix fun j hj => (hb' j hj).2) hh hp hs hc hcnt
 

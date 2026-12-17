@@ -86,7 +86,7 @@ theorem isSylowOf_spU [Finite X] (hK : Nat.card K = 4) (ψ : E ≃* antiSp K) :
   have h : (979200 : ℕ).factorization 2 = 8 := by
     have h1 : (979200 : ℕ) = 2 ^ 8 * 3825 := by norm_num
     rw [h1, Nat.factorization_mul (by norm_num) (by norm_num)]
-    simp only [Finsupp.add_apply, Nat.Prime.factorization_pow Nat.prime_two, Finsupp.single_eq_same]
+    simp only [add_apply, Nat.Prime.factorization_pow Nat.prime_two, Finsupp.single_eq_same]
     have : (3825 : ℕ).factorization 2 = 0 :=
       Nat.factorization_eq_zero_of_not_dvd (by norm_num)
     rw [this]

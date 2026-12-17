@@ -6,6 +6,7 @@ import CFSG.LocalAnalysis.GLTheoremA.CatA.Y10GInnLinPLab
 import CFSG.RankThree.PerfectCover.HopfCentralCoversUnrestricted
 import CFSG.Assembly.GL83StatedBridge
 import CFSG.LocalAnalysis.StandardType.GGSixAutKFinerTagsBasic
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -51,7 +52,7 @@ theorem linJA2_holds :
   have : Finite J :=
     CFSG.RankThree.PerfectCover.finite_of_quasisimple_finite_central_quotient hIsQ e
   have : CharP E 2 := hchar
-  obtain ⟨k, -, hEk⟩ := CFSG.StandardType.LayerExcThree.exists_card_eq_two_pow E
+  obtain ⟨k, -, hEk⟩ := spHomTriv_card E
   have he' : Nonempty (J ⧸ Subgroup.center J ≃*
       CFSG.Open.StatedProj (CFSG.Open.StatedSL m E)) := by
     obtain ⟨ψ⟩ := CFSG.LocalAnalysis.GLTheoremA.Y10GInnLin.largeEvenProj_equiv_statedProj

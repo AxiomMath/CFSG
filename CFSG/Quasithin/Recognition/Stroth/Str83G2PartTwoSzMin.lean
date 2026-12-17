@@ -3,6 +3,7 @@ module
 public import CFSG.Quasithin.Recognition.Stroth.Str83G2PartTwoSz
 public import CFSG.Quasithin.Background.OTwoUpperPerfect
 public import CFSG.Quasithin.Recognition.Stroth.BenderChief
+import CFSG.Mathlib.GroupTheory.Index
 
 public section
 
@@ -45,7 +46,7 @@ theorem str83_partTwo_comm_mem_minimal
     conv_rhs => rw [hS1]
     exact le_sup_right
   have hQ1H : Q1 L1 L2 S ≤ L1 ⊔ S := hQ1S.trans le_sup_right
-  have hZ1Q1 : Z1 L1 L2 S ≤ Q1 L1 L2 S := omegaOneCenterOf_le _
+  have hZ1Q1 : Z1 L1 L2 S ≤ Q1 L1 L2 S := RankThree.PartTwo.Sec15.SimsBaumann.sbl2triv_omega_le _
   have hZ1H : Z1 L1 L2 S ≤ L1 ⊔ S := hZ1Q1.trans hQ1H
   have hZ1ea : IsElemAbelian 2 (Z1 L1 L2 S) :=
     SmithC27.isElemAbelian_omegaOneCenterOf (Q1 L1 L2 S)
@@ -91,7 +92,7 @@ theorem str83_partTwo_comm_mem_minimal
       Subgroup.centralizer_le (Set.singleton_subset_iff.mpr htE)
     have h2 : (Subgroup.centralizer ({t} : Set G)).relIndex (Z1 L1 L2 S) ≤
         (Subgroup.centralizer (E : Set G)).relIndex (Z1 L1 L2 S) :=
-      Subgroup.relIndex_le_of_le_left h1 (D15Proof.relIndex_ne_zero _ _)
+      Subgroup.relIndex_le_of_le_left h1 (relIndex_ne_zero_of_finite' _ _)
     exact h2.trans (le_of_eq hCEidx)
   have hYH : IsNormalIn (L1 ⊔ S) (Z1 L1 L2 S) Y :=
     F112W.isNormalIn_of_le_normalizer hYZ hYN

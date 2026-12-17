@@ -52,18 +52,6 @@ theorem le_of_barM_centralizes {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) {M L N :
   exact Subgroup.mul_mem _ (Subgroup.inv_mem _ (hQN hxw)) (hCN hxC)
 
 omit [Finite G] in
-theorem mk_mem_normalizer_barM {M L : Subgroup G} {x : G} (hxM : x ∈ M)
-    (hx : x ∈ Subgroup.normalizer (L : Set G)) :
-    QuotientGroup.mk' (CFSG.pCore 2 ↥M) ⟨x, hxM⟩ ∈
-      Subgroup.normalizer ((barM M L : Subgroup (↥M ⧸ CFSG.pCore 2 ↥M)) : Set _) := by
-  rw [Subgroup.mem_normalizer_iff_map_conj_eq]
-  have h1 := barM_map_conj hxM L
-  have h2 : L.map (MulAut.conj x).toMonoidHom = L :=
-    Subgroup.mem_normalizer_iff_map_conj_eq.mp hx
-  rw [h2] at h1
-  exact h1.symm
-
-omit [Finite G] in
 theorem exists_action_barM {M L P : Subgroup G} (hPM : P ≤ M)
     (hPL : P ≤ Subgroup.normalizer (L : Set G)) :
     ∃ φ : ↥P →* MulAut ↥(barM M L), ∀ x : ↥P, φ x = 1 ↔
@@ -73,7 +61,7 @@ theorem exists_action_barM {M L P : Subgroup G} (hPM : P ≤ M)
     (QuotientGroup.mk' (CFSG.pCore 2 ↥M)).comp (Subgroup.inclusion hPM)
   have hf : ∀ x : ↥P, f x ∈
       Subgroup.normalizer ((barM M L : Subgroup (↥M ⧸ CFSG.pCore 2 ↥M)) : Set _) := fun x =>
-    mk_mem_normalizer_barM (hPM x.2) (hPL x.2)
+    TenThreeThree.mem_normalizer_barM (hPM x.2) (hPL x.2)
   refine ⟨(barM M L).normalizerMonoidHom.comp (f.codRestrict _ hf), fun x => ?_⟩
   rw [MonoidHom.comp_apply, ← MonoidHom.mem_ker, Subgroup.normalizerMonoidHom_ker,
     Subgroup.mem_subgroupOf, Subgroup.mem_centralizer_iff]

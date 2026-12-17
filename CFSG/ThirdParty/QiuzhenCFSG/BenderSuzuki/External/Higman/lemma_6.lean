@@ -6,6 +6,7 @@ import Mathlib.RingTheory.Flat.FaithfullyFlat.Basic
 import CFSG.ThirdParty.QiuzhenCFSG.FeitThompson.Frattini.CoprimeAction
 import CFSG.ThirdParty.QiuzhenCFSG.FeitThompson.GroupAction.CoprimeHall
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.External.Higman.lemma_5
+import CFSG.Mathlib.Data.Nat.ModEq
 
 namespace CFSG
 end CFSG
@@ -453,7 +454,7 @@ private def lemma6_bracketLeftHom
   map_one' := by
     apply MonoidHom.ext
     intro cq
-    refine Quotient.inductionOn' cq ?_
+    refine Quotient.inductionOn cq ?_
     intro c
     change QuotientGroup.mk' (lowerCentralFactorKernel H 2)
       (lemma6_nextBracketLift 1 c) = 1
@@ -464,7 +465,7 @@ private def lemma6_bracketLeftHom
   map_mul' x z := by
     apply MonoidHom.ext
     intro cq
-    refine Quotient.inductionOn' cq ?_
+    refine Quotient.inductionOn cq ?_
     intro c
     have hfactor :
         lemma6_nextBracketLift (x * z) c =
@@ -509,7 +510,7 @@ private theorem lemma6_bracketLeftHom_kernel
     change lemma6_bracketLeftHom (H := H) x = 1
     apply MonoidHom.ext
     intro cq
-    refine Quotient.inductionOn' cq ?_
+    refine Quotient.inductionOn cq ?_
     intro c
     change QuotientGroup.mk' (lowerCentralFactorKernel H 2)
       (lemma6_nextBracketLift x c) = 1
@@ -727,19 +728,6 @@ private theorem lemma6_exists_lowerCentralIteratedBracket
     lemma6_lowerCentralIteratedBracket_equivariant,
     lemma6_lowerCentralIteratedBracket_span⟩
 
-/-- A faithful irreducible binary cyclic action of order 2^n - 1 has the
-source dimension n. This is the finite-field step behind Higman's m = n. -/
-private theorem lemma6_irreducible_card_of_order_core
-    {V : Type u} [AddCommGroup V] [Module (ZMod 2) V] [Finite V]
-    (T : V ≃ₗ[ZMod 2] V)
-    (hV_irreducible :
-      ∀ A : Submodule (ZMod 2) V,
-        (∀ x : V, x ∈ A → T x ∈ A) → A = ⊥ ∨ A = ⊤)
-    (n : ℕ) (hn : 2 ≤ n) (hT_order : orderOf T = 2 ^ n - 1) :
-    Nat.card V = 2 ^ n := by
-  exact BenderSuzuki.External.Higman.lemma5_irreducible_card_of_order
-    T hV_irreducible n hn hT_order
-
 /-- Abstract form of the first paragraph of Higman Lemma 6. The first bracket
 shows that the action on L2 divides the action on L1. The iterated bracket and
 irreducibility give the reverse divisibility once L2 and L3 are identified. -/
@@ -876,7 +864,7 @@ private theorem lemma6_action_order_sync_of_brackets
     have hT_order : orderOf T = orderOf S :=
       Nat.dvd_antisymm hT_dvd_S hS_dvd_T
     have hT_order_q : orderOf T = 2 ^ n - 1 := hT_order.trans hS_order
-    have hV_card := lemma6_irreducible_card_of_order_core
+    have hV_card := lemma5_irreducible_card_of_order
       T hV_irreducible n hn hT_order_q
     exact ⟨hT_order_q, hS_order,
       hR_order.trans hS_order, hV_card, hU_card⟩
@@ -909,19 +897,6 @@ private theorem lemma6_action_order_sync_of_brackets
       exact one_lt_pow₀ (by norm_num : 1 < (2 : ℕ)) (by omega)
     let : Nontrivial U := Finite.one_lt_card_iff_nontrivial.mp hU_card_gt
     exact (top_ne_bot htop_eq_bot).elim
-
-private theorem lemma6_lowerCentralFactorKernel_zero_le
-    {H : Type u} [Group H]
-    (hH_square : squaresSubgroup H ≤ higmanLowerCentralSeries H 1) :
-    lowerCentralFactorKernel H 0 ≤
-      (higmanLowerCentralSeries H 1).subgroupOf (higmanLowerCentralSeries H 0) := by
-  rw [lowerCentralFactorKernel]
-  apply sup_le
-  · rw [squaresSubgroup, Subgroup.closure_le]
-    rintro _ ⟨x, rfl⟩
-    change (x : H) ^ 2 ∈ higmanLowerCentralSeries H 1
-    exact hH_square (Subgroup.subset_closure ⟨(x : H), rfl⟩)
-  · exact le_rfl
 
 private theorem lemma6_odd_aut_eq_one
     {H : Type u} [Group H] [Finite H]
@@ -989,7 +964,7 @@ private theorem lemma6_odd_aut_eq_one
           lowerCentralFactorKernel H 0 :=
       QuotientGroup.eq_iff_div_mem.mp hqeq
     have hnext :=
-      lemma6_lowerCentralFactorKernel_zero_le hH_square hdiv
+      lemma5_lowerCentralFactorKernel_zero_le hH_square hdiv
     rw [hPhi]
     exact hnext
   have hquot : ActsTrivially (A := A) (G := H ⧸ frattini H) := by
@@ -1558,24 +1533,6 @@ private lemma lemma6_odd_not_both_cyclic_pair_differences
   rcases hn with ⟨q, rfl⟩
   rcases hminus with hminus | hminus <;>
     rcases hplus with hplus | hplus <;> omega
-
-private lemma lemma6_modEq_eq_of_pos_of_le
-    {m x y : ℕ} (hx : 0 < x) (hy : 0 < y) (hxle : x ≤ m) (hyle : y ≤ m)
-    (hmod : Nat.ModEq m x y) :
-    x = y := by
-  rcases hxle.eq_or_lt with hxEq | hxlt
-  · rcases hyle.eq_or_lt with hyEq | hylt
-    · exact hxEq.trans hyEq.symm
-    · rw [hxEq] at hmod
-      change m % m = y % m at hmod
-      rw [Nat.mod_self, Nat.mod_eq_of_lt hylt] at hmod
-      omega
-  · rcases hyle.eq_or_lt with hyEq | hylt
-    · rw [hyEq] at hmod
-      change x % m = m % m at hmod
-      rw [Nat.mod_self, Nat.mod_eq_of_lt hxlt] at hmod
-      omega
-    · exact hmod.eq_of_lt_of_lt hxlt hylt
 
 private lemma lemma6_pair_two_pow_eq_ordered
     (a b i j : ℕ) (hab : a < b) (hij : i < j)
@@ -2366,7 +2323,7 @@ public theorem lemma6_diagonal_eigenvalue_eq_basis_eigenvalue
     · simp
     · intro j _hj hji
       rw [Finsupp.single_apply]
-      simp [hji]
+      simp [Ne.symm hji]
     · simp
   have hcoord := congrArg (b.coord i) hsum
   rw [hcoord_sum, hcoord_sum] at hcoord

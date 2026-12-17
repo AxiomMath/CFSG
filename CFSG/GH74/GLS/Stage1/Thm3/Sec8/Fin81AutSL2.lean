@@ -2,6 +2,7 @@ module
 
 public import CFSG.GH74.GLS.LU.Local.SL2Sylow
 public import CFSG.GH74.GLS.Stage1.Main.BrG2AutA
+import CFSG.Mathlib.Data.Nat.Factorization.Defs
 
 public section
 
@@ -48,11 +49,6 @@ theorem q8T_mul_B (A B A' B' X : Matrix (Fin 2) (Fin 2) F)
   simp at e
   exact sub_eq_zero.1 e
 
-
-theorem sum_sandwich (P Q : Matrix (Fin 2) (Fin 2) F) :
-    ∑ i : Fin 2, ∑ j : Fin 2, (P * Matrix.single i j (1 : F) * Q) i j = P.trace * Q.trace := by
-  simp [Fin.sum_univ_two, Matrix.mul_apply, Matrix.single_apply, Matrix.trace, Matrix.diag_apply]
-  ring
 
 theorem trace_eq_zero_of_sq (M : Matrix (Fin 2) (Fin 2) F) (hd : M.det = 1) (hM : M * M = -1) :
     M.trace = 0 := by
@@ -191,22 +187,6 @@ theorem exists_intertwiner (h2 : (2 : F) ≠ 0) (A B A' B' : Matrix (Fin 2) (Fin
   exact no_common_eigenvector h2 A B hA hB hBA v hv a b ha hb
 
 
-theorem matrix_rel_of_sl (α β : SpecialLinearGroup (Fin 2) F) (hαα : α * α = minusIdentity F)
-    (hββ : β * β = minusIdentity F) (hβα : β * α = α * β * minusIdentity F) :
-    (α : Matrix (Fin 2) (Fin 2) F) * α = -1 ∧ (β : Matrix (Fin 2) (Fin 2) F) * β = -1 ∧
-      (β : Matrix (Fin 2) (Fin 2) F) * α = -((α : Matrix (Fin 2) (Fin 2) F) * β) := by
-  have hneg : ((minusIdentity F : SpecialLinearGroup (Fin 2) F) : Matrix (Fin 2) (Fin 2) F) = -1 := by
-    rw [minusIdentity_matrix]
-    ext i j
-    fin_cases i <;> fin_cases j <;> simp [Matrix.scalar_apply]
-  refine ⟨?_, ?_, ?_⟩
-  · have := congrArg (fun g : SpecialLinearGroup (Fin 2) F => (g : Matrix (Fin 2) (Fin 2) F)) hαα
-    simpa [hneg] using this
-  · have := congrArg (fun g : SpecialLinearGroup (Fin 2) F => (g : Matrix (Fin 2) (Fin 2) F)) hββ
-    simpa [hneg] using this
-  · have := congrArg (fun g : SpecialLinearGroup (Fin 2) F => (g : Matrix (Fin 2) (Fin 2) F)) hβα
-    simpa [hneg] using this
-
 theorem exists_aut_of_quaternion_pair (h2 : (2 : F) ≠ 0) (α β α' β' : SpecialLinearGroup (Fin 2) F)
     (hαα : α * α = minusIdentity F) (hββ : β * β = minusIdentity F)
     (hβα : β * α = α * β * minusIdentity F) (hαα' : α' * α' = minusIdentity F)
@@ -246,48 +226,13 @@ theorem exists_sylow_eq_of_isSylowOf {P : Subgroup (SpecialLinearGroup (Fin 2) F
     rwa [Subgroup.card_top] at this
   exact ⟨Sylow.ofCard P hcard, Sylow.coe_ofCard P hcard⟩
 
-theorem factorization_two_card_sl2 (q : ℕ) (h : q % 8 = 3 ∨ q % 8 = 5) :
-    (q * (q ^ 2 - 1)).factorization 2 = 3 := by
-  obtain ⟨m, hm, hq⟩ : ∃ m, Odd m ∧ q * (q ^ 2 - 1) = 8 * m := by
-    rcases h with h | h
-    · obtain ⟨k, rfl⟩ : ∃ k, q = 8 * k + 3 := ⟨q / 8, by omega⟩
-      have e : (8 * k + 3) ^ 2 - 1 = 8 * ((2 * k + 1) * (4 * k + 1)) := by
-        have : (8 * k + 3) ^ 2 = 64 * k ^ 2 + 48 * k + 9 := by ring
-        have h2 : 8 * ((2 * k + 1) * (4 * k + 1)) = 64 * k ^ 2 + 48 * k + 8 := by ring
-        omega
-      refine ⟨(8 * k + 3) * ((2 * k + 1) * (4 * k + 1)), ?_, ?_⟩
-      · have o1 : Odd (8 * k + 3) := ⟨4 * k + 1, by ring⟩
-        have o2 : Odd (2 * k + 1) := ⟨k, rfl⟩
-        have o3 : Odd (4 * k + 1) := ⟨2 * k, by ring⟩
-        exact o1.mul (o2.mul o3)
-      · rw [e]; ring
-    · obtain ⟨k, rfl⟩ : ∃ k, q = 8 * k + 5 := ⟨q / 8, by omega⟩
-      have e : (8 * k + 5) ^ 2 - 1 = 8 * ((2 * k + 1) * (4 * k + 3)) := by
-        have : (8 * k + 5) ^ 2 = 64 * k ^ 2 + 80 * k + 25 := by ring
-        have h2 : 8 * ((2 * k + 1) * (4 * k + 3)) = 64 * k ^ 2 + 80 * k + 24 := by ring
-        omega
-      refine ⟨(8 * k + 5) * ((2 * k + 1) * (4 * k + 3)), ?_, ?_⟩
-      · have o1 : Odd (8 * k + 5) := ⟨4 * k + 2, by ring⟩
-        have o2 : Odd (2 * k + 1) := ⟨k, rfl⟩
-        have o3 : Odd (4 * k + 3) := ⟨2 * k + 1, by ring⟩
-        exact o1.mul (o2.mul o3)
-      · rw [e]; ring
-  have hm0 : m ≠ 0 := by rintro rfl; simp at hm
-  rw [hq, Nat.factorization_mul (by norm_num) hm0]
-  have h8 : (Nat.factorization 8) 2 = 3 := by
-    have : (8 : ℕ) = 2 ^ 3 := by norm_num
-    rw [this, Nat.Prime.factorization_pow Nat.prime_two]; simp
-  have : m.factorization 2 = 0 := Nat.factorization_eq_zero_of_not_dvd (by
-    intro hd; exact (Nat.not_even_iff_odd.mpr hm) (even_iff_two_dvd.mpr hd))
-  simp [this, h8]
-
 theorem nonempty_equiv_q8_of_sylow (hodd : Odd (Nat.card F)) (hmod : Nat.card F % 8 = 3 ∨ Nat.card F % 8 = 5)
     (Q : Sylow 2 (SpecialLinearGroup (Fin 2) F)) :
     Nonempty (↥(Q : Subgroup (SpecialLinearGroup (Fin 2) F)) ≃* QuaternionGroup 2) := by
   obtain ⟨f, hf⟩ := exists_quaternion_embedding_in_sylow F hodd Q
   have hQcard : Nat.card ↥(Q : Subgroup (SpecialLinearGroup (Fin 2) F)) = 8 := by
     rw [Sylow.card_eq_multiplicity, CFSG.SL2MinimalFaithful.card_specialLinearGroup_fin_two,
-      factorization_two_card_sl2 _ hmod]
+      factorization_two_mul_sq_sub_one _ hmod]
     norm_num
   have hQ8 : Nat.card (QuaternionGroup 2) = 8 := by
     rw [Nat.card_eq_fintype_card, QuaternionGroup.card]

@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HNRecog.AutExt.Basic
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HNRecog.Compat.CpCoprime
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
 
 public section
 
@@ -12,92 +13,6 @@ open Subgroup
 open scoped Pointwise
 
 variable {G : Type} [Group G] {a z : G}
-
-private theorem mul_self_eq_one_of_orderOf_eq_two {X : Type*} [Group X] {x : X}
-    (h : orderOf x = 2) : x * x = 1 := by
-  have hpow := pow_orderOf_eq_one x
-  rw [h, pow_two] at hpow
-  exact hpow
-
-private theorem ne_one_of_orderOf_eq_two {X : Type*} [Group X] {x : X}
-    (h : orderOf x = 2) : x ≠ 1 := by
-  rintro rfl
-  rw [orderOf_one] at h
-  omega
-
-private theorem mem_closure_pair_comm {X : Type*} [Group X] {a b x : X}
-    (ha : a * a = 1) (hb : b * b = 1) (hab : a * b = b * a) :
-    x ∈ Subgroup.closure ({a, b} : Set X) ↔ x = 1 ∨ x = a ∨ x = b ∨ x = a * b := by
-  have ha' : ∀ y, a * (a * y) = y := fun y => by rw [← mul_assoc, ha, one_mul]
-  have hba : ∀ y, b * (a * y) = a * (b * y) := fun y => by
-    rw [← mul_assoc, ← hab, mul_assoc]
-  have hai : a⁻¹ = a := inv_eq_of_mul_eq_one_right ha
-  have hbi : b⁻¹ = b := inv_eq_of_mul_eq_one_right hb
-  constructor
-  · intro hx
-    induction hx using Subgroup.closure_induction with
-    | mem x hx =>
-      simp only [Set.mem_insert_iff, Set.mem_singleton_iff] at hx
-      rcases hx with rfl | rfl
-      · exact Or.inr (Or.inl rfl)
-      · exact Or.inr (Or.inr (Or.inl rfl))
-    | one => exact Or.inl rfl
-    | mul x y _ _ hx hy =>
-      rcases hx with rfl | rfl | rfl | rfl <;> rcases hy with rfl | rfl | rfl | rfl <;>
-        simp only [mul_assoc, ha, hb, ha', hba, hab.symm, mul_one, one_mul, true_or, or_true]
-    | inv x _ hx =>
-      rcases hx with rfl | rfl | rfl | rfl <;>
-        simp only [inv_one, hai, hbi, mul_inv_rev, hab.symm, true_or, or_true]
-  · rintro (rfl | rfl | rfl | rfl)
-    · exact one_mem _
-    · exact Subgroup.subset_closure (by simp)
-    · exact Subgroup.subset_closure (by simp)
-    · exact mul_mem (Subgroup.subset_closure (by simp)) (Subgroup.subset_closure (by simp))
-
-private theorem card_closure_pair_comm {X : Type*} [Group X] {a b : X}
-    (ha : a * a = 1) (hb : b * b = 1) (hab : a * b = b * a)
-    (ha1 : a ≠ 1) (hb1 : b ≠ 1) (hab1 : a ≠ b) :
-    Nat.card (Subgroup.closure ({a, b} : Set X)) = 4 := by
-  have hab_ne_one : a * b ≠ 1 := by
-    intro h
-    refine hab1 ?_
-    have hb_eq : b = a := by
-      calc b = a⁻¹ * (a * b) := (inv_mul_cancel_left a b).symm
-        _ = a⁻¹ * 1 := by rw [h]
-        _ = a := by rw [mul_one, inv_eq_of_mul_eq_one_right ha]
-    exact hb_eq.symm
-  have hab_ne_a : a * b ≠ a := by
-    intro h
-    refine hb1 ?_
-    calc b = a⁻¹ * (a * b) := (inv_mul_cancel_left a b).symm
-      _ = a⁻¹ * a := by rw [h]
-      _ = 1 := inv_mul_cancel a
-  have hab_ne_b : a * b ≠ b := by
-    intro h
-    refine ha1 ?_
-    calc a = (a * b) * b⁻¹ := (mul_inv_cancel_right a b).symm
-      _ = b * b⁻¹ := by rw [h]
-      _ = 1 := mul_inv_cancel b
-  have hset : ((Subgroup.closure ({a, b} : Set X)) : Set X) = {1, a, b, a * b} := by
-    ext x
-    change x ∈ Subgroup.closure ({a, b} : Set X) ↔ x ∈ ({1, a, b, a * b} : Set X)
-    rw [mem_closure_pair_comm ha hb hab]
-    simp only [Set.mem_insert_iff, Set.mem_singleton_iff]
-  have h1 : (1 : X) ∉ ({a, b, a * b} : Set X) := by
-    simp only [Set.mem_insert_iff, Set.mem_singleton_iff, not_or]
-    exact ⟨ha1.symm, hb1.symm, hab_ne_one.symm⟩
-  have h2 : a ∉ ({b, a * b} : Set X) := by
-    simp only [Set.mem_insert_iff, Set.mem_singleton_iff, not_or]
-    exact ⟨hab1, hab_ne_a.symm⟩
-  have h3 : b ∉ ({a * b} : Set X) := by
-    simp only [Set.mem_singleton_iff]
-    exact hab_ne_b.symm
-  calc Nat.card (Subgroup.closure ({a, b} : Set X))
-      = ((Subgroup.closure ({a, b} : Set X)) : Set X).ncard := Nat.card_coe_set_eq _
-    _ = ({1, a, b, a * b} : Set X).ncard := by rw [hset]
-    _ = 4 := by
-        rw [Set.ncard_insert_of_notMem h1, Set.ncard_insert_of_notMem h2,
-          Set.ncard_insert_of_notMem h3, Set.ncard_singleton]
 
 private theorem five_E_shape_setup {X : Type*} [Group X] (hsh : IsShapeFiveCubeByTwoTwo X) :
     ∃ (N : Subgroup X) (_ : N.Normal), IsPGroup 5 N ∧ Nat.card N = 5 ^ 3 ∧
@@ -118,9 +33,9 @@ private theorem five_E_V_data {X : Type*} [Group X] {t t' : X} (ht : orderOf t =
     Nat.card (Subgroup.closure ({t, t'} : Set X)) = 4 ∧
       IsPGroup 2 (Subgroup.closure ({t, t'} : Set X)) := by
   have hcard : Nat.card (Subgroup.closure ({t, t'} : Set X)) = 4 :=
-    card_closure_pair_comm (mul_self_eq_one_of_orderOf_eq_two ht)
-      (mul_self_eq_one_of_orderOf_eq_two ht') hcomm (ne_one_of_orderOf_eq_two ht)
-      (ne_one_of_orderOf_eq_two ht') hne
+    Monster.B.GSide.natCard_closure_pair (Wreathed.CompatibleFamilies.sq_eq_one_of_orderOf ht)
+      (Wreathed.CompatibleFamilies.sq_eq_one_of_orderOf ht') hcomm (GH74.GLS.Stage4.Q9.ne_one_of_orderOf_eq_two ht)
+      (GH74.GLS.Stage4.Q9.ne_one_of_orderOf_eq_two ht') hne
   refine ⟨hcard, ?_⟩
   apply IsPGroup.of_card (n := 2)
   rw [hcard]
@@ -149,7 +64,7 @@ theorem cp_five_E_cover (h : F5Std a z) {x t t' : G} (hx : x ∈ orb5E a a)
   have hfac : (Nat.card ↥X).factorization 2 = 2 := by
     rw [show Nat.card ↥X = 500 from hXcard,
       show (500 : ℕ) = 2 ^ 2 * 5 ^ 3 by norm_num,
-      Nat.factorization_mul (by norm_num) (by norm_num), Finsupp.add_apply,
+      Nat.factorization_mul (by norm_num) (by norm_num), add_apply,
       Nat.factorization_pow_self Nat.prime_two,
       Nat.factorization_eq_zero_of_not_dvd (by norm_num : ¬ 2 ∣ 5 ^ 3)]
   let hVsyl : Sylow 2 ↥X := Sylow.ofCard V (by rw [hVcard, hfac]; norm_num)
@@ -178,8 +93,8 @@ theorem cp_five_E_cover (h : F5Std a z) {x t t' : G} (hx : x ∈ orb5E a a)
   have hvord : orderOf (g * s₀ * g⁻¹) = 2 := by
     rw [← MulAut.conj_apply]
     exact (MulEquiv.orderOf_eq (MulAut.conj g) s₀).trans hs0ord
-  have hcases := (mem_closure_pair_comm (mul_self_eq_one_of_orderOf_eq_two ht0ord)
-    (mul_self_eq_one_of_orderOf_eq_two ht0'ord) hcomm0).1 hv
+  have hcases := (mem_closure_pair_of_invol (Wreathed.CompatibleFamilies.sq_eq_one_of_orderOf ht0ord)
+    (Wreathed.CompatibleFamilies.sq_eq_one_of_orderOf ht0'ord) hcomm0).1 hv
   rcases hcases with h1 | h1 | h1 | h1
   · exfalso
     rw [h1, orderOf_one] at hvord

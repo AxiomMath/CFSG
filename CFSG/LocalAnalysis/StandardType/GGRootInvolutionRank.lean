@@ -32,8 +32,7 @@ public import Certificates.Certificate115
 public import Certificates.Certificate116
 public import Certificates.Certificate123
 public import CFSG.Assembly.Subnormal
-public import CFSG.LieType.Universal.Spin.Roots
-public import CFSG.LieType.Universal.Unitary
+public import CFSG.LieType.Universal.Unitary.Clause0
 
 public section
 

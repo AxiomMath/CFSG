@@ -43,7 +43,7 @@ theorem permTreeOK_spec {n r : ℕ} {T : Tree} {letters : Array Table} {lv : Arr
   simp only [Perm.Native.treeOK, Bool.and_eq_true, decide_eq_true_eq, beq_iff_eq] at h
   obtain ⟨⟨hm, h0⟩, hall⟩ := h
   refine ⟨hm, h0, fun k hk => ?_⟩
-  have := (allIn_eq_true.1 hall) k (Nat.zero_le _) hk
+  have := (KS.PK.mth_allIn_iff.1 hall) k (Nat.zero_le _) hk
   simp only [treeAt, Bool.and_eq_true, decide_eq_true_eq, beq_iff_eq, Array.all_eq_true,
     Bool.or_eq_true, Array.contains_iff_mem] at this
   obtain ⟨⟨⟨hlt, -⟩, -⟩, hpar⟩ := this
@@ -93,7 +93,7 @@ theorem tv_image_lhRoot
     {k : ℕ} (hk : k < 3510) (hkB : bitAt lhc.B[0]! k = false) :
     (pairModel pair_D).tv (ptD ⟨k, hk⟩) '' lhRoot 0 = lhMem 0 lhc.rowR[k]! := by
   obtain ⟨-, -, h, -⟩ := rowOK_spec lh_row
-  rw [tv_eq_conjPerm, lhRoot_eq, ptD_val']
+  rw [tv_eq_conjPerm, lhRoot_eq, CFSG.Sporadic.Fi22.ptD_val]
   exact conjPerm_image_dset (rep_tT hk) (h k hk hkB).2.2.1
 
 theorem injOn_tv_image_root :
@@ -204,7 +204,7 @@ theorem xi23_adj_of_wit
     rw [lhMem, ptD_mem_dset, Fin.val_mk, hnot]
     exact Bool.false_ne_true
   have himg : (pairModel pair_D).tv (ptD ⟨h, hh⟩) '' lhMem 0 m = lhMem 0 m' := by
-    rw [tv_eq_conjPerm, ptD_val']
+    rw [tv_eq_conjPerm, CFSG.Sporadic.Fi22.ptD_val]
     exact conjPerm_image_dset (rep_tT hh) hmap
   refine ⟨fun e => ?_, ptD ⟨h, hh⟩, by rw [xi23Vert_val hm]; exact hf, by
     rw [xi23Vert_val hm, xi23Vert_val hm', himg]⟩
@@ -523,7 +523,7 @@ theorem EDat_v0 :
   obtain ⟨he1, he2, he3⟩ := edOK_spec lh_ed h.2 hfV
   have hwv : w = xi23Vert lhc.edW[h.val]! := by
     apply Subtype.ext
-    rw [xi23Vert_val he1, ← hfw, tv_eq_conjPerm, ptD_val', lhMem, lhMem]
+    rw [xi23Vert_val he1, ← hfw, tv_eq_conjPerm, CFSG.Sporadic.Fi22.ptD_val, lhMem, lhMem]
     exact conjPerm_image_dset (rep_tT h.2) he2
   obtain ⟨m, hm, hfar, hwm⟩ := far_iff.1 ⟨hw0, hrw⟩
   rw [hwv] at hwm

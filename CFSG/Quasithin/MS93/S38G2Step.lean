@@ -3,6 +3,15 @@ module
 public import CFSG.Quasithin.MS93.S38G2Hyp
 public import CFSG.Quasithin.MS93.S38EBase
 public import CFSG.Quasithin.MS93.S38G2Codim
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.GroupTheory.Index
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Shared.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Shared.Mathlib.GroupTheory.Index_3
 
 public section
 
@@ -15,18 +24,10 @@ section GroupTheory
 
 variable {Γ : Type*} [Group Γ]
 
-theorem relIndex_sup_of_le_normalizer' {H K : Subgroup Γ}
-    (hH : H ≤ Subgroup.normalizer (K : Set Γ)) : K.relIndex (H ⊔ K) = K.relIndex H := by
-  set P := Subgroup.normalizer (K : Set Γ)
-  have hK : K ≤ P := Subgroup.le_normalizer
-  have : (K.subgroupOf P).Normal := Subgroup.normal_in_normalizer
-  rw [← Subgroup.relIndex_subgroupOf (sup_le hH hK), ← Subgroup.relIndex_subgroupOf hH,
-    Subgroup.subgroupOf_sup hH hK, Subgroup.relIndex_sup_right]
-
 theorem le_normalizer_cRel {S A N : Subgroup Γ} (hA : S ≤ Subgroup.normalizer (A : Set Γ))
     (hN : S ≤ Subgroup.normalizer (N : Set Γ)) :
     S ≤ Subgroup.normalizer (cRel A N : Set Γ) := by
-  refine le_normalizer_of_conj fun g hg x hx => ?_
+  refine le_normalizer_of_forall_conj fun g hg x hx => ?_
   obtain ⟨hxN, hx'⟩ := hx
   refine ⟨Subgroup.mul_mem _ (Subgroup.mul_mem _ (hN hg) hxN) (Subgroup.inv_mem _ (hN hg)),
     fun a ha => ?_⟩
@@ -40,7 +41,7 @@ theorem le_normalizer_cRel {S A N : Subgroup Γ} (hA : S ≤ Subgroup.normalizer
 theorem cRel_map_conj {A N : Subgroup Γ} {g : Γ} (hg : g ∈ Subgroup.normalizer (N : Set Γ)) :
     cRel (A.map (MulAut.conj g).toMonoidHom) N = (cRel A N).map (MulAut.conj g).toMonoidHom := by
   ext x
-  rw [mem_map_conj, mem_cRel, mem_cRel]
+  rw [mem_map_conj_iff', mem_cRel, mem_cRel]
   have hg' : g⁻¹ ∈ Subgroup.normalizer (N : Set Γ) := Subgroup.inv_mem _ hg
   constructor
   · rintro ⟨hxN, hx⟩
@@ -69,16 +70,8 @@ theorem relIndex_cRel_map_conj {A N H : Subgroup Γ} {g : Γ}
     (hgN : g ∈ Subgroup.normalizer (N : Set Γ)) (hgH : g ∈ Subgroup.normalizer (H : Set Γ)) :
     (cRel (A.map (MulAut.conj g).toMonoidHom) N).relIndex H = (cRel A N).relIndex H := by
   rw [cRel_map_conj hgN]
-  conv_lhs => rw [← map_conj_eq_of_mem_normalizer hgH]
+  conv_lhs => rw [← LocalAnalysis.RankThreeTheoremC.TenThirteen.SolvNone.map_conj_eq_of_mem_normalizer_l28 hgH]
   exact Subgroup.relIndex_map_map_of_injective _ _ (MulAut.conj g).injective
-
-theorem relIndex_inf_of_le {X V H : Subgroup Γ} (hHV : H ≤ V) :
-    (X ⊓ V).relIndex H = X.relIndex H := by
-  unfold Subgroup.relIndex
-  congr 1
-  ext x
-  simp only [Subgroup.mem_subgroupOf, Subgroup.mem_inf]
-  exact ⟨fun h => h.1, fun h => ⟨h, hHV x.2⟩⟩
 
 theorem relIndex_cRel_mul_le {A N H V : Subgroup Γ} [Finite ↥V] (hNH : N ≤ H) (hHV : H ≤ V)
     (hVH : V ≤ Subgroup.normalizer (H : Set Γ)) (hAH : A ≤ Subgroup.normalizer (H : Set Γ)) :
@@ -134,39 +127,6 @@ theorem le_two_or_le_two {a b : ℕ} (ha : ∃ k, a = 2 ^ k) (hb : ∃ k, b = 2 
   · right
     calc 2 ^ j ≤ 2 ^ 1 := Nat.pow_le_pow_right (by norm_num) (by omega)
       _ = 2 := rfl
-
-theorem exists_mul_of_mem_sup {H N : Subgroup Γ} (hHN : H ≤ Subgroup.normalizer (N : Set Γ))
-    {x : Γ} (hx : x ∈ H ⊔ N) : ∃ a ∈ H, ∃ b ∈ N, a * b = x := by
-  have hx' : x ∈ ((H ⊔ N : Subgroup Γ) : Set Γ) := hx
-  rw [Subgroup.coe_mul_of_left_le_normalizer_right H N hHN] at hx'
-  obtain ⟨a, ha, b, hb, hab⟩ := hx'
-  exact ⟨a, ha, b, hb, hab⟩
-
-theorem le_normalizer_inf' {S A B : Subgroup Γ} (hA : S ≤ Subgroup.normalizer (A : Set Γ))
-    (hB : S ≤ Subgroup.normalizer (B : Set Γ)) :
-    S ≤ Subgroup.normalizer ((A ⊓ B : Subgroup Γ) : Set Γ) :=
-  le_normalizer_of_conj fun _ hg x hx =>
-    ⟨(Subgroup.mem_normalizer_iff.mp (hA hg) x).mp hx.1,
-      (Subgroup.mem_normalizer_iff.mp (hB hg) x).mp hx.2⟩
-
-theorem le_normalizer_centralizer' {S C : Subgroup Γ} (hC : S ≤ Subgroup.normalizer (C : Set Γ)) :
-    S ≤ Subgroup.normalizer (Subgroup.centralizer (C : Set Γ) : Set Γ) := by
-  refine le_normalizer_of_conj fun g hg x hx => ?_
-  rw [Subgroup.mem_centralizer_iff]
-  intro c hc
-  have hc' : g⁻¹ * c * g⁻¹⁻¹ ∈ C := (Subgroup.mem_normalizer_iff.mp (hC (S.inv_mem hg)) c).mp hc
-  have h1 := Subgroup.mem_centralizer_iff.mp hx _ hc'
-  calc c * (g * x * g⁻¹) = g * ((g⁻¹ * c * g⁻¹⁻¹) * x) * g⁻¹ := by group
-    _ = g * (x * (g⁻¹ * c * g⁻¹⁻¹)) * g⁻¹ := by rw [h1]
-    _ = g * x * g⁻¹ * c := by group
-
-theorem conj_mem_of_commutator_mem {K : Subgroup Γ} {x l : Γ} (hx : x ∈ K) (hxl : ⁅x, l⁆ ∈ K) :
-    l * x * l⁻¹ ∈ K := by
-  have e : l * x * l⁻¹ = ⁅x, l⁆⁻¹ * x := by
-    simp only [commutatorElement_def]
-    group
-  rw [e]
-  exact K.mul_mem (K.inv_mem hxl) hx
 
 end GroupTheory
 
@@ -246,13 +206,13 @@ theorem qv_finite_h {ρ : Vtx X} (hρ : ¬ IsMVtx X ρ) : Finite ↥(Qv X ρ) :=
 
 theorem commutator_zm_le_left {α α' : Vtx X} (hc : IsCritical X α α') :
     ⁅ZM X α, ZM X α'⁆ ≤ ZM X α :=
-  commutator_le_self_of ((zm_le_stab_of_isCritical X hG.h20 hG.critDist_pos hc).trans
+  comm_le_of_le_normalizer ((zm_le_stab_of_isCritical X hG.h20 hG.critDist_pos hc).trans
     (stab_le_normalizer_zm X α))
 
 theorem commutator_zm_le_right {α α' : Vtx X} (hc : IsCritical X α α') :
     ⁅ZM X α, ZM X α'⁆ ≤ ZM X α' := by
   rw [Subgroup.commutator_comm]
-  exact commutator_le_self_of ((zm_le_stab_of_isCritical X hG.h20 hG.critDist_pos
+  exact comm_le_of_le_normalizer ((zm_le_stab_of_isCritical X hG.h20 hG.critDist_pos
     (hG.critical_symm hc)).trans (stab_le_normalizer_zm X α'))
 
 theorem commutator_qv_inf_le {α α' : Vtx X} (hc : IsCritical X α α') {y : X.Universal}
@@ -277,7 +237,7 @@ theorem commutator_qv_inf_le {α α' : Vtx X} (hc : IsCritical X α α') {y : X.
   have hZn : ZM X α ≤ Subgroup.normalizer (Qv X α' : Set X.Universal) :=
     (hG.zm_le_qv hc.1 hd3).trans ((qv_le_stab_of_isMVtx X hG.h20 hα'
       (hG.adj_one hc')).trans (stab_le_normalizer_qv X α'))
-  obtain ⟨a, ha, q, hq, rfl⟩ := exists_mul_of_mem_sup hZn hy'
+  obtain ⟨a, ha, q, hq, rfl⟩ := gmh_exists_mul_of_mem_sup hZn hy'
   have hqz : ⁅q, z⁆ = 1 := by
     rw [commutatorElement_eq_one_iff_mul_comm]
     exact (Subgroup.mem_centralizer_iff.mp (zm_le_centralizer_qv X hG.h20 hα' hz) q hq)
@@ -397,9 +357,9 @@ theorem commutator_vv_le_qv {α α' : Vtx X} (hc : IsCritical X α α') :
   have hVs : stab X α ≤ Subgroup.normalizer (V : Set X.Universal) := stab_le_normalizer_vi α 2
   have hVQ : V ≤ Qv X α := S38E.vv_le_qv X (by rw [hG.b4]; norm_num) hc.1
   have hV'n : stab X α ≤ Subgroup.normalizer ((⁅V, V⁆ : Subgroup X.Universal) : Set X.Universal) :=
-    S38E.le_normalizer_commutator' hVs hVs
+    LocalAnalysis.GLTheoremB.Prop95Iv.I2810.BlocksAux.le_normalizer_commutator hVs hVs
   have hZn : stab X α ≤ Subgroup.normalizer (ZM X α : Set X.Universal) := stab_le_normalizer_zm X α
-  have hV'V : ⁅V, V⁆ ≤ V := commutator_le_self_of Subgroup.le_normalizer
+  have hV'V : ⁅V, V⁆ ≤ V := comm_le_of_le_normalizer Subgroup.le_normalizer
   have hV'Q : ⁅V, V⁆ ≤ Qv X α := hV'V.trans hVQ
   have hZs : ZM X α' ≤ stab X α := zm_le_stab_of_isCritical X hG.h20 hG.critDist_pos hc
   obtain ⟨D, -, hDβ, hDi, hDc⟩ := hG.comm_off μ β hμ hμβ
@@ -414,7 +374,7 @@ theorem commutator_vv_le_qv {α α' : Vtx X} (hc : IsCritical X α α') :
   have hidx : (Qv X μ).relIndex ⁅V, V⁆ ≤ 2 :=
     (Subgroup.relIndex_le_of_le_right hV'D hD0).trans hDi
   set N := ⁅V, V⁆ ⊓ ZM X α with hNdef
-  have hNn : stab X α ≤ Subgroup.normalizer (N : Set X.Universal) := le_normalizer_inf' hV'n hZn
+  have hNn : stab X α ≤ Subgroup.normalizer (N : Set X.Universal) := le_normalizer_inf_of_le hV'n hZn
   have hcod : (cRel (ZM X α') N).relIndex ⁅V, V⁆ ≤ 2 := by
     have hle : ⁅V, V⁆ ⊓ Qv X μ ≤ cRel (ZM X α') N := by
       rintro g ⟨hg, hgμ⟩
@@ -465,12 +425,12 @@ theorem commutator_vv_le_qv {α α' : Vtx X} (hc : IsCritical X α α') :
   have hN₁n : stab X α ≤ Subgroup.normalizer (N₁ : Set X.Universal) := by
     rw [hG.lt_sup α β hc.1 hαβ]
     refine sup_le ?_ ?_
-    · exact le_normalizer_of_conj fun l hl x hx => conj_mem_of_commutator_mem hx
+    · exact le_normalizer_of_forall_conj fun l hl x hx => conj_mem_of_commutator_mem'' hx
         (Subgroup.mem_sup_right ((hLcRel (hN₁le hx)).2 l hl))
-    · exact le_normalizer_sup (S38E.le_normalizer_commutator' (hTs.trans hVs) hTVβ)
+    · exact A1a.le_normalizer_sup (LocalAnalysis.GLTheoremB.Prop95Iv.I2810.BlocksAux.le_normalizer_commutator (hTs.trans hVs) hTVβ)
         (hTs.trans hZn)
   have hK : V ≤ cRel V N₁ ⊓ V := by
-    refine S38E.vv_le_of_vi_le X hαβ (le_normalizer_inf' (le_normalizer_cRel hVs hN₁n) hVs) ?_
+    refine S38E.vv_le_of_vi_le X hαβ (le_normalizer_inf_of_le (le_normalizer_cRel hVs hN₁n) hVs) ?_
     intro b hb
     refine ⟨⟨hN₁n (qv_le_stab X α (hVQ (hVβV hb))), fun w hw => ?_⟩, hVβV hb⟩
     have h1 := Subgroup.commutator_mem_commutator hb hw
@@ -482,7 +442,7 @@ theorem commutator_vv_le_qv {α α' : Vtx X} (hc : IsCritical X α α') :
   have hN₁Vβ : N₁ ≤ Vβ := by
     refine sup_le ?_ hZVβ
     rw [Subgroup.commutator_comm]
-    exact commutator_le_self_of hVnVβ
+    exact comm_le_of_le_normalizer hVnVβ
   exact hV'N₁.trans (hN₁Vβ.trans (hG.vi_one_le_qv hc))
 
 theorem vv_le_zm_sup {α α' δ : Vtx X} (hc : IsCritical X α α')
@@ -532,7 +492,7 @@ theorem relIndex_cRel_vv_le {α α' : Vtx X} (hc : IsCritical X α α') :
         Subgroup.relIndex_le_of_le_left hle h0
     _ = (Qv X μ).relIndex (Vv X α) := Subgroup.inf_relIndex_left _ _
     _ ≤ (Qv X μ).relIndex (ZM X δ ⊔ Qv X μ) := Subgroup.relIndex_le_of_le_right hVle h0'
-    _ = (Qv X μ).relIndex (ZM X δ) := relIndex_sup_of_le_normalizer' hZn
+    _ = (Qv X μ).relIndex (ZM X δ) := QuasithinUnique.C5.relIndex_sup_eq_of_le_normalizer hZn
     _ ≤ 8 := hG.off_idx _ δ hcδ
 
 theorem commutator_vv_qv {α α' : Vtx X} (hc : IsCritical X α α') :
@@ -556,11 +516,11 @@ theorem commutator_vv_qv {α α' : Vtx X} (hc : IsCritical X α α') :
   have hZV : ZM X α ≤ V := S38E.zm_le_vv X hc.1 (by simp)
   have hA : ZM X α' ≤ stab X α := zm_le_stab_of_isCritical X hG.h20 hG.critDist_pos hc
   set H := ⁅V, Q⁆ ⊔ ZM X α with hHdef
-  have hVQV : ⁅V, Q⁆ ≤ V := commutator_le_self_of (hQst.trans hVs)
+  have hVQV : ⁅V, Q⁆ ≤ V := comm_le_of_le_normalizer (hQst.trans hVs)
   have hHV : H ≤ V := sup_le hVQV hZV
   have hZH : ZM X α ≤ H := le_sup_right
   have hHs : stab X α ≤ Subgroup.normalizer (H : Set X.Universal) :=
-    le_normalizer_sup (S38E.le_normalizer_commutator' hVs hQs) hZs
+    A1a.le_normalizer_sup (LocalAnalysis.GLTheoremB.Prop95Iv.I2810.BlocksAux.le_normalizer_commutator hVs hQs) hZs
   have hprod := relIndex_cRel_mul_le (A := ZM X α') hZH hHV (hVst.trans hHs) (hA.trans hHs)
   have h8 := hG.relIndex_cRel_vv_le hc
   have hfH : Finite ↥H := Finite.of_injective _ (Subgroup.inclusion_injective hHV)
@@ -585,8 +545,8 @@ theorem commutator_vv_qv {α α' : Vtx X} (hc : IsCritical X α α') :
     have hKn : stab X α ≤ Subgroup.normalizer ((Vβ ⊔ H : Subgroup X.Universal) :
         Set X.Universal) := by
       rw [hG.lt_sup α β hc.1 hαβ]
-      refine sup_le ?_ (le_normalizer_sup hTVβ (hTs.trans hHs))
-      exact le_normalizer_of_conj fun l hl x hx => conj_mem_of_commutator_mem hx
+      refine sup_le ?_ (A1a.le_normalizer_sup hTVβ (hTs.trans hHs))
+      exact le_normalizer_of_forall_conj fun l hl x hx => conj_mem_of_commutator_mem'' hx
         (Subgroup.mem_sup_right (hVL (Subgroup.commutator_mem_commutator
           (sup_le hVβV hHV hx) hl)))
     have hVK : V ≤ Vβ ⊔ H := S38E.vv_le_of_vi_le X hαβ hKn le_sup_left
@@ -608,23 +568,23 @@ theorem commutator_vv_qv {α α' : Vtx X} (hc : IsCritical X α α') :
     have hN₂H : N₂ ≤ H := sup_le_sup_right (Subgroup.commutator_mono hVβV le_rfl) _
     have hN₂n : stab X α ≤ Subgroup.normalizer (N₂ : Set X.Universal) := by
       rw [hG.lt_sup α β hc.1 hαβ]
-      refine sup_le ?_ (le_normalizer_sup (S38E.le_normalizer_commutator' hTVβ (hTs.trans hQs))
+      refine sup_le ?_ (A1a.le_normalizer_sup (LocalAnalysis.GLTheoremB.Prop95Iv.I2810.BlocksAux.le_normalizer_commutator hTVβ (hTs.trans hQs))
         (hTs.trans hZs))
-      exact le_normalizer_of_conj fun l hl x hx => conj_mem_of_commutator_mem hx
+      exact le_normalizer_of_forall_conj fun l hl x hx => conj_mem_of_commutator_mem'' hx
         (Subgroup.mem_sup_right (hHL (Subgroup.commutator_mem_commutator (hN₂H hx) hl)))
     have hK : V ≤ cRel Q N₂ ⊓ V := by
-      refine S38E.vv_le_of_vi_le X hαβ (le_normalizer_inf' (le_normalizer_cRel hQs hN₂n) hVs) ?_
+      refine S38E.vv_le_of_vi_le X hαβ (le_normalizer_inf_of_le (le_normalizer_cRel hQs hN₂n) hVs) ?_
       intro b hb
       exact ⟨⟨hN₂n (hVst (hVβV hb)), fun q hq =>
         Subgroup.mem_sup_left (Subgroup.commutator_mem_commutator hb hq)⟩, hVβV hb⟩
     have hVQN₂ : ⁅V, Q⁆ ≤ N₂ := Subgroup.commutator_le.mpr fun v hv q hq => (hK hv).1.2 q hq
-    have hN₂Vβ : N₂ ≤ Vβ := sup_le (commutator_le_self_of (hQβ.trans hTVβ)) hZVβ
+    have hN₂Vβ : N₂ ≤ Vβ := sup_le (comm_le_of_le_normalizer (hQβ.trans hTVβ)) hZVβ
     have hCVβ : ⁅V, Q⁆ ≤ Vβ := hVQN₂.trans hN₂Vβ
     have hVC : V ≤ Subgroup.centralizer ((⁅V, Q⁆ : Subgroup X.Universal) : Set X.Universal) := by
       have hK3 : V ≤ V ⊓ Subgroup.centralizer ((⁅V, Q⁆ : Subgroup X.Universal) :
           Set X.Universal) := by
-        refine S38E.vv_le_of_vi_le X hαβ (le_normalizer_inf' hVs
-          (le_normalizer_centralizer' (S38E.le_normalizer_commutator' hVs hQs))) ?_
+        refine S38E.vv_le_of_vi_le X hαβ (le_normalizer_inf_of_le hVs
+          (le_normalizer_centralizer_of (LocalAnalysis.GLTheoremB.Prop95Iv.I2810.BlocksAux.le_normalizer_commutator hVs hQs))) ?_
         refine le_inf hVβV ?_
         intro b hb
         rw [Subgroup.mem_centralizer_iff]

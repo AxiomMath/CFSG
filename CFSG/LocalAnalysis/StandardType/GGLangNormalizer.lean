@@ -11,10 +11,6 @@ open CFSG.Blueprint CFSG.Blueprint.Chevalley CFSG.LieType.Chevalley CFSG.LieType
   CFSG.LieType.AlgebraicGroups CFSG.LocalAnalysis.ComponentInitial.FourGroupChevalley
   CFSG.RankThree.PartOne.KE CFSG.RankThree.Chevalley CFSG.HardMathSupport.Timmesfeld.LangTorus
 
-private theorem map_conj_eq_self_of_mem {G : Type*} [Group G] {H : Subgroup G} {d : G}
-    (hd : d ∈ H) : H.map (MulAut.conj d).toMonoidHom = H :=
-  (Subgroup.pointwise_smul_def H).symm.trans (Subgroup.conj_smul_eq_self_of_mem hd)
-
 theorem conj_rationalSpan_eq
     {τ : Tag} {L : Type} [Field L] [IsAlgClosed L] {p₀ : ℕ} (S : LangSetup τ L p₀)
     (a b : Fin τ.rank → Lˣ) (hb : rootDiagUnit τ b ∈ S.D.torus)
@@ -24,7 +20,7 @@ theorem conj_rationalSpan_eq
   have hdM : rootDiagUnit τ b ∈ S.D.model := S.D.torus_le_model hb
   have hΓ : S.Γ.map (MulAut.conj (rootDiagUnit τ b)).toMonoidHom = S.Γ := by
     change ⁅S.D.model, S.D.model⁆.map _ = ⁅S.D.model, S.D.model⁆
-    rw [Subgroup.map_commutator, map_conj_eq_self_of_mem hdM]
+    rw [Subgroup.map_commutator, map_conj_self_of_mem hdM]
   have hspan : (rootSpan τ L (rationalRoots S.ρ (rootCharHom a) i)).map
       (MulAut.conj (rootDiagUnit τ b)).toMonoidHom =
         rootSpan τ L (rationalRoots S.ρ (rootCharHom a) i) :=

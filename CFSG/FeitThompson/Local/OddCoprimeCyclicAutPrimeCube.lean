@@ -3,6 +3,9 @@ module
 public import CFSG.FeitThompson.Local.PrimeCubeNonabelianCommutatorCentre
 public import CFSG.FeitThompson.OddOrder.ScalarFreePlaneGroupOrderDividesPPlusOne
 public import CFSG.FeitThompson.OddOrder.DerivedPGroupInvariantAlternatingForm
+import CFSG.Mathlib.GroupTheory.Abelianization.Defs
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.GroupTheory.Commutator.Basic
 
 namespace CFSG.FeitThompson
 
@@ -31,12 +34,6 @@ def commutatorHomRightOfCentral (u : P) : P →* P :=
       mem_center_iff.mp (hz u b) a]
     group
 
-theorem commutatorElement_mul_left_of_central (u v w : P) : ⁅u * v, w⁆ = ⁅u, w⁆ * ⁅v, w⁆ :=
-  (commutatorHomLeftOfCentral hz w).map_mul u v
-
-theorem commutatorElement_mul_right_of_central (u v w : P) : ⁅u, v * w⁆ = ⁅u, v⁆ * ⁅u, w⁆ :=
-  (commutatorHomRightOfCentral hz u).map_mul v w
-
 theorem commutatorElement_zpow_left_of_central (u v : P) (m : ℤ) : ⁅u ^ m, v⁆ = ⁅u, v⁆ ^ m :=
   (commutatorHomLeftOfCentral hz v).map_zpow u m
 
@@ -59,8 +56,8 @@ theorem commutatorElement_zpow_mul_zpow (x y : P) (α β γ δ : ℤ) :
   have hyy : ⁅y ^ β, y ^ δ⁆ = 1 := by
     rw [commutatorElement_zpow_left_of_central hz, commutatorElement_zpow_right_of_central hz,
       commutatorElement_self, one_zpow, one_zpow]
-  rw [commutatorElement_mul_left_of_central hz, commutatorElement_mul_right_of_central hz,
-    commutatorElement_mul_right_of_central hz, hxx, hxy, hyx, hyy, one_mul, mul_one, ← zpow_add,
+  rw [cm_left hz, cm_right hz,
+    cm_right hz, hxx, hxy, hyx, hyy, one_mul, mul_one, ← zpow_add,
     sub_eq_add_neg]
 
 end Pairing
@@ -99,9 +96,6 @@ theorem abelianizationOf_eq_one_iff_mem_center (hp : p.Prime) (hP : Nat.card P =
     Group.Abelianization.of x = 1 ↔ x ∈ center P := by
   rw [← MonoidHom.mem_ker, Group.Abelianization.ker_of,
     commutator_eq_center_of_card_eq_prime_cube hp hP hnab]
-
-theorem exists_abelianizationOf_eq (g : Group.Abelianization P) : ∃ x : P, Group.Abelianization.of x = g :=
-  ⟨Quotient.out g, Quotient.out_eq g⟩
 
 theorem injective_abelianizationAut_subtype (hp : p.Prime) (hP : Nat.card P = p ^ 3)
     (hnab : ¬ IsMulCommutative P) (hexp : ∀ x : P, x ^ p = 1) {A : Subgroup (MulAut P)}

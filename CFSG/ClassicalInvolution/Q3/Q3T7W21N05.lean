@@ -2,6 +2,7 @@ module
 
 public import CFSG.ClassicalInvolution.Q3.Q3T7Q22Sect
 public import CFSG.ClassicalInvolution.Q3.Q3T7W21A01
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -33,7 +34,7 @@ theorem not_exactLayer_le_sigmaGen_of (hΩ : Q3T7M.HM Ω) {K : Subgroup G} (hK :
     (hRu : R ≤ Subgroup.centralizer ({u'} : Set G)) {r : G} (hrR : r ∈ R)
     (hr : r ∉ sigmaNorm Ω K) : ¬ ExactLayer.exactLayer Ω u' ≤ sigmaGen Ω K := by
   intro hle
-  have hcA : IsPGroup 2 (Subgroup.zpowers u') := ExactLayer.isPGroup_zpowers_of_sq_eq_one hu'2
+  have hcA : IsPGroup 2 (Subgroup.zpowers u') := isPGroup_two_zpowers_of_sq hu'2
   obtain ⟨K₁, hK₁, hRK₁⟩ := exists_isSylow2In_of_mem_RSet hR
   have hK₁t : K₁ ∈ ExactLayer.tqMembers Ω u' :=
     (ExactLayer.mem_tqMembers_iff_exists_sylow hΩ hcA).mpr ⟨hK₁, R, hRK₁, hRu⟩

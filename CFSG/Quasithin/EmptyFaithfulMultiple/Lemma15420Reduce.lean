@@ -3,6 +3,10 @@ module
 public import CFSG.Quasithin.EmptyFaithfulMultiple.Lemma15420Setting
 public import CFSG.Quasithin.Vol2.Ch1Local
 public import CFSG.LocalAnalysis.QuasithinUnique.GammaFamiliesBasic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Shared.Mathlib.FieldTheory.Normal.Defs_3
 
 public section
 
@@ -70,7 +74,7 @@ theorem conj_step (hyp : MultipleCentralizerHypothesis G T) (h12 : Stmt15412 G T
   have hgM : g ∈ s'.M₁ ⊓ s'.M₂ := le_inf (h16 _ s'.inM₁) (h16 _ s'.inM₂) hgS
   have hQgT : Q.map (MulAut.conj g).toMonoidHom ≤ T := by
     have h1 := Subgroup.map_mono (f := (MulAut.conj g).toMonoidHom) (hQP.trans hPn.le)
-    rwa [hg, ← map_conj_mul, inv_mul_cancel, map_conj_one] at h1
+    rwa [hg, ← LieType.Chevalley.map_conj_mul, inv_mul_cancel, map_conj_one'] at h1
   have hT₀g : s.T₀.map (MulAut.conj g).toMonoidHom = s.T₀ := by
     have hT₀g_le : s.T₀.map (MulAut.conj g).toMonoidHom ≤ s.T₀ := by
       rw [← hs']
@@ -92,14 +96,14 @@ theorem conj_step (hyp : MultipleCentralizerHypothesis G T) (h12 : Stmt15412 G T
         intro A B hAB hA hB
         rcases hAB with ⟨h1, -⟩ | ⟨-, h2⟩
         · have := Subgroup.map_mono (f := (MulAut.conj g).toMonoidHom) hA
-          rwa [← normalizer_map_equiv, h1] at this
+          rwa [← HSType.normalizer_map_mulEquiv, h1] at this
         · have := Subgroup.map_mono (f := (MulAut.conj g).toMonoidHom) hB
-          rwa [← normalizer_map_equiv, h2] at this
+          rwa [← HSType.normalizer_map_mulEquiv, h2] at this
       refine le_inf (le_inf ?_ (hmap hY hT₀Y₁ hT₀Y₂)) (hmap hX hT₀X₁ hT₀X₂)
       rw [hs']
       exact (Subgroup.map_mono (hT₀R.trans hRQ)).trans hQgT
     exact Subgroup.eq_of_le_of_card_ge hT₀g_le (by rw [card_map_equiv])
-  have hgT₀ : g ∈ Subgroup.normalizer (s.T₀ : Set G) := mem_normalizer_iff_map_conj.mpr hT₀g
+  have hgT₀ : g ∈ Subgroup.normalizer (s.T₀ : Set G) := mem_normalizer_iff_map.mpr hT₀g
   have hgT₀' : g ∈ Subgroup.normalizer (s'.T₀ : Set G) := hs' ▸ hgT₀
   refine ⟨s'.conjL hyp h12 g hgM, J.map (MulAut.conj g).toMonoidHom, ?_, ?_, ?_, ?_⟩
   · exact hs'
@@ -110,8 +114,8 @@ theorem conj_step (hyp : MultipleCentralizerHypothesis G T) (h12 : Stmt15412 G T
   · intro hsyl
     apply hns
     have := isSylowTwoOf_map_conj g⁻¹ hsyl
-    rwa [← map_conj_mul, inv_mul_cancel, map_conj_one,
-      map_conj_eq_of_mem_normalizer (Subgroup.inv_mem _ hgT₀)] at this
+    rwa [← LieType.Chevalley.map_conj_mul, inv_mul_cancel, map_conj_one',
+      map_conj_eq_of_mem_normalizer' (Subgroup.inv_mem _ hgT₀)] at this
   · have hQg : Q.map (MulAut.conj g).toMonoidHom ≤ T ⊓ J.map (MulAut.conj g).toMonoidHom :=
       le_inf hQgT (Subgroup.map_mono (hQ.trans inf_le_left))
     calc Nat.card (T ⊓ J : Subgroup G) < Nat.card Q := hlt

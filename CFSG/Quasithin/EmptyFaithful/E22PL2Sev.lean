@@ -8,6 +8,7 @@ import CFSG.Dihedral.PerfectDihedralFourgroupAction
 import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.PSL2KleinFourCentralizerEqSelf
 import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.PSL2PerfectOfCard
 public import CFSG.Quasithin.Background.E1Solv
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
 
 public section
 
@@ -164,7 +165,7 @@ theorem e22pl2s_isCoatom_of_card_eq {K : Type} [Field K] [Finite K]
   ·
     have h24 : Nat.card H = 24 := by
       rw [Nat.card_congr eS4.toEquiv]
-      exact e22pd_card_perm_four
+      exact card_perm_four
     omega
   ·
     norm_num at h5

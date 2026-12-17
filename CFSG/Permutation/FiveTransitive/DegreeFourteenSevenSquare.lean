@@ -13,7 +13,7 @@ private theorem exists_seven_cycle
     {E : Type*} [Fintype E] [DecidableEq E]
     (B : Subgroup (Equiv.Perm E)) [IsPretransitive B E]
     (hE : Nat.card E = 14) (hB : 49 ∣ Nat.card B) :
-    ∃ g : Equiv.Perm E, g ∈ B ∧ g.IsCycle ∧ g.support.card = 7 := by
+    ∃ g : Equiv.Perm E, g ∈ B ∧ g.IsCycle ∧ g.supportFinset.card = 7 := by
   classical
   let _ : Fact (Nat.Prime 7) := ⟨by decide⟩
   let _ : Nonempty E := Finite.card_pos_iff.mp (by omega)
@@ -26,8 +26,8 @@ private theorem exists_seven_cycle
   have hg : orderOf g = 7 :=
     (Subgroup.orderOf_coe u.val).trans ((Subgroup.orderOf_coe u).trans hu)
   have hx : g x = x := u.property
-  have hsub : g.support ⊆ Finset.univ.erase x :=
-    Finset.subset_erase.mpr ⟨Finset.subset_univ _,Equiv.Perm.notMem_support.mpr hx⟩
+  have hsub : g.supportFinset ⊆ Finset.univ.erase x :=
+    Finset.subset_erase.mpr ⟨Finset.subset_univ _,Equiv.Perm.notMem_supportFinset_iff.mpr hx⟩
   have hb := Finset.card_le_card hsub
   rw [Finset.card_erase_of_mem (Finset.mem_univ x),Finset.card_univ,
     ← Nat.card_eq_fintype_card,hE] at hb

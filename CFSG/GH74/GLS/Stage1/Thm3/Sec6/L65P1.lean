@@ -2,6 +2,7 @@ module
 
 public import CFSG.GH74.GLS.IVK.Lifted.PNormalFour
 public import CFSG.GH74.KGroups.TwoA7Cover
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
 
 public section
 
@@ -77,7 +78,7 @@ theorem exists_u (h : Std4 G z S K₁ K₂) (hII : II4_4_4_center) (hq : II4_4_q
   have ha2K : a ^ 2 ∈ K₁ := pow_mem haK 2
   have ha2S : a ^ 2 ∈ S := pow_mem haS 2
   have hcomm2 : a ^ 2 * u₂ = u₂ * a ^ 2 := (hcomm _ ha2K ha2S).symm
-  refine ⟨a ^ 2 * u₂, S.mul_mem ha2S hu₂.1, mul_mem (mem_sup_left ha2K) (mem_sup_right hu₂.2), ?_, ?_, ?_, ?_⟩
+  refine ⟨a ^ 2 * u₂, S.mul_mem ha2S hu₂.1, mul_mem (Subgroup.mem_sup_left ha2K) (Subgroup.mem_sup_right hu₂.2), ?_, ?_, ?_, ?_⟩
   · have e : a ^ 2 * u₂ * (a ^ 2 * u₂) = a ^ 2 * a ^ 2 * (u₂ * u₂) := by
       calc a ^ 2 * u₂ * (a ^ 2 * u₂) = a ^ 2 * (u₂ * a ^ 2) * u₂ := by group
         _ = a ^ 2 * (a ^ 2 * u₂) * u₂ := by rw [hcomm2]
@@ -87,7 +88,7 @@ theorem exists_u (h : Std4 G z S K₁ K₂) (hII : II4_4_4_center) (hq : II4_4_q
     have hu₂eq : u₂ = (a ^ 2)⁻¹ := eq_inv_of_mul_eq_one_right h1
     have hu₂K₁ : u₂ ∈ K₁ := by rw [hu₂eq]; exact inv_mem ha2K
     have hzz := M4facts.inf_comps_le_zpowers hM hu₂.1 hu₂K₁ hu₂.2
-    rcases (M.mem_zpowers_of_sq hz2).1 hzz with h1' | h1'
+    rcases (mem_zpowers_iff_of_mul_self hz2).1 hzz with h1' | h1'
     · rw [h1', one_mul] at hu₂sq
       exact hM.z_ne hu₂sq.symm
     · rw [h1', hz2] at hu₂sq
@@ -99,7 +100,7 @@ theorem exists_u (h : Std4 G z S K₁ K₂) (hII : II4_4_4_center) (hq : II4_4_q
     have hzK₁ : z ∈ K₁ := hM.z_mem_comp (Or.inl rfl)
     have hu₂K₁ : u₂ ∈ K₁ := by rw [hu₂eq]; exact mul_mem (inv_mem ha2K) hzK₁
     have hzz := M4facts.inf_comps_le_zpowers hM hu₂.1 hu₂K₁ hu₂.2
-    rcases (M.mem_zpowers_of_sq hz2).1 hzz with h1' | h1'
+    rcases (mem_zpowers_iff_of_mul_self hz2).1 hzz with h1' | h1'
     · rw [h1', one_mul] at hu₂sq
       exact hM.z_ne hu₂sq.symm
     · rw [h1', hz2] at hu₂sq

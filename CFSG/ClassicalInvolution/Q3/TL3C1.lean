@@ -3,6 +3,8 @@ module
 public import CFSG.ClassicalInvolution.Q3.Q3TLTShapeAb
 public import CFSG.LocalAnalysis.ComponentClassification.ThompsonAB
 public import CFSG.ClassicalInvolution.TwoGroupCase.Fusion
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -12,28 +14,6 @@ open CFSG CFSG.Open CFSG.ClassicalInvolution
 open scoped commutatorElement
 
 variable {G : Type*} [Group G] [Finite G]
-
-omit [Finite G] in
-theorem eq_one_of_odd_of_mem_isPGroup {P : Subgroup G} (hP : IsPGroup 2 P) {x : G}
-    (hxP : x ∈ P) (hodd : Odd (orderOf x)) : x = 1 := by
-  obtain ⟨m, hm⟩ := hP ⟨x, hxP⟩
-  have hdvd : orderOf x ∣ 2 ^ m := by
-    have h1 := congrArg Subtype.val hm
-    rw [Subgroup.coe_pow, Subgroup.coe_one] at h1
-    exact orderOf_dvd_of_pow_eq_one h1
-  obtain ⟨j, -, hj⟩ := (Nat.dvd_prime_pow Nat.prime_two).mp hdvd
-  have hj0 : j = 0 := by
-    by_contra hj0
-    rw [hj] at hodd
-    exact (Nat.not_even_iff_odd.mpr hodd) ((Nat.even_pow' hj0).mpr even_two)
-  rw [hj0, pow_zero] at hj
-  exact orderOf_eq_one_iff.mp hj
-
-omit [Finite G] in
-theorem eq_one_of_mem_odd_of_mem_isPGroup {A P : Subgroup G} (hA : Odd (Nat.card A))
-    (hP : IsPGroup 2 P) {x : G} (hxA : x ∈ A) (hxP : x ∈ P) : x = 1 :=
-  eq_one_of_odd_of_mem_isPGroup hP hxP
-    (hA.of_dvd_nat (Subgroup.orderOf_dvd_natCard A hxA))
 
 theorem oddCoreImg_le_of_normal {E : Subgroup G} (hE : E.Normal) :
     oddCoreImg E ≤ classicalInvolutionOddCore G := by
@@ -171,6 +151,6 @@ theorem oddCoreImg_centralizer_eq_bot (hO : classicalInvolutionOddCore G = ⊥) 
   rw [eq_bot_iff]
   intro x hx
   rw [Subgroup.mem_bot]
-  exact eq_one_of_odd_of_mem_isPGroup hcent2 (hcent hx) (hXord x hx)
+  exact eq_one_of_odd_of_mem hcent2 (hcent hx) (hXord x hx)
 
 end CFSG.ClassicalInvolution.Q3.TC

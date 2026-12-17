@@ -9,6 +9,8 @@ import Certificates.Kernel.Sporadic.Fi24Ext.F3
 import Certificates.Kernel.Sporadic.Fi24Ext.RQ
 import Certificates.Kernel.Sporadic.Fi24Ext.Seeds
 import Certificates.Kernel.Sporadic.Fi24Fix.Init
+import CFSG.Mathlib.Data.Bool.Basic
+import CFSG.Shared.Mathlib.Algebra.Group.Nat.Defs_2
 
 public section
 
@@ -22,20 +24,14 @@ attribute [-instance] instAddCommGroupOfIsSimpleAddGroupOfIsNilpotent
 attribute [local irreducible] CFSG.KD.Fi24Ext.MX CFSG.KD.BrFi24.MT CFSG.KD.Fi24Fix.MX
   CFSG.KD.Fi24Ext.M3 CFSG.KD.BrFi24.ONE
 
-theorem LO_eq : CFSG.KD.BrFi24.LO = 2 ^ 609961 - 1 := pow_sub_one_eq 609961
+set_option shiftLeft.threshold 1000000 in
+theorem LO_eq : CFSG.KD.BrFi24.LO = 2 ^ 609961 - 1 := CFSG.KC.KDenseP.ListAux.M_eq 609961
 
 theorem lo_testBit (X p : ℕ) (hp : p < 609961) :
     (Nat.land X CFSG.KD.BrFi24.LO).testBit p = X.testBit p := by
   change (X &&& CFSG.KD.BrFi24.LO).testBit p = _
   rw [Nat.testBit_and, LO_eq, Nat.testBit_two_pow_sub_one]
   simp [hp]
-
-theorem hi_testBit (X p : ℕ) : (Nat.shiftRight X 609961).testBit p = X.testBit (609961 + p) := by
-  change (X >>> 609961).testBit p = _
-  rw [Nat.testBit_shiftRight]
-
-theorem bv_val (v : ℕ) (hv : v < 3) : bv (decide (v = 1)) (decide (v = 2)) = (v : ZMod 3) :=
-  CFSG.KC.Fi24FixS.bv_trit v hv
 
 theorem mt_dig {X : ℕ} {CT : ℕ → ℕ} {c0 w r : ℕ} {id : Bool}
     (hrows : ∀ i < r, ∀ j < 781,
@@ -48,11 +44,11 @@ theorem mt_dig {X : ℕ} {CT : ℕ → ℕ} {c0 w r : ℕ} {id : Bool}
     Mt X i j = if i.val < r then ((digV CT c0 w id i.val j.val : ℕ) : ZMod 3) else 0 := by
   have hp : 781 * i.val + j.val < 609961 := by omega
   change bv (X.testBit (781 * i.val + j.val)) (X.testBit (609961 + (781 * i.val + j.val))) = _
-  rw [← lo_testBit X _ hp, ← hi_testBit]
+  rw [← lo_testBit X _ hp, ← CFSG.hi_testBit]
   by_cases hi : i.val < r
   · obtain ⟨a, b⟩ := hrows i.val hi j.val j.isLt
     rw [a, b, ite_eq_left hi]
-    apply bv_val
+    apply CFSG.KC.Fi24FixS.bv_trit
     rw [digV_eq]
     split_ifs <;> omega
   · obtain ⟨a, b⟩ := hzero i.val (by omega) i.isLt j.val j.isLt
@@ -160,7 +156,7 @@ theorem Rt_mt : Mt CFSG.KD.Fi24Fix.R = (matW 781 781 (initRows ())).transpose :=
   have hp : 781 * j.val + i.val < 609961 := by omega
   change bv (CFSG.KD.Fi24Fix.R.testBit (781 * j.val + i.val))
     (CFSG.KD.Fi24Fix.R.testBit (609961 + (781 * j.val + i.val))) = _
-  rw [← lo_testBit _ _ hp, ← hi_testBit]
+  rw [← lo_testBit _ _ hp, ← CFSG.hi_testBit]
   change bv (CFSG.KD.Fi24Fix.R1.testBit _) (CFSG.KD.Fi24Fix.R2.testBit _) = _
   by_cases hi : i.val < 253
   · rw [CFSG.KC.Fi24FixS.rowW_initRows_val hi j.isLt]
@@ -177,7 +173,7 @@ theorem Rt_mt : Mt CFSG.KD.Fi24Fix.R = (matW 781 781 (initRows ())).transpose :=
       rw [e1] at a b
       have e2 : (528 * i.val + (j.val - 253)) / 4 = 132 * i.val + (j.val - 253) / 4 := by omega
       have e3 : (528 * i.val + (j.val - 253)) % 4 = (j.val - 253) % 4 := by omega
-      rw [a, b, bv_val _ (Nat.mod_lt _ (by norm_num)),
+      rw [a, b, CFSG.KC.Fi24FixS.bv_trit _ (Nat.mod_lt _ (by norm_num)),
         dig_entry CFSG.KD.Fi24Fix.IA.eq CFSG.KD.Fi24Fix.init_digits (by rw [IA_len]; omega), e2, e3]
   · rw [CFSG.Sporadic.Fi24.Native.zeroFrom_initRows_rows _ (by omega)]
     by_cases hj : j.val < 253
@@ -198,7 +194,7 @@ theorem E253_mt : Mt E253 = pad 1 := by
   rfl
 
 theorem Y0_mt : Mt Y0 = matW 781 781 (rowsOfSeed 253 CFSG.Sporadic.Fi23.Native.seedA) := by
-  have h := seed3_sound1 d1 d1_end consts253
+  have h := KernelFi23M.seed3_sound1 d1 d1_end consts253
     (CFSG.KS.Bytes.bytesEqK_of_runF (by decide) CFSG.KD.BrFi23.seed1_run) (by decide +kernel)
   rw [pw_pad (rowsOfSeed_size' 253 _) (zeroFrom_rowsOfSeed 253 (by norm_num) _),
     matW_rowsOfSeed' 253 (by norm_num), CFSG.KD.BrFi23.Fi23SeedA.eq, h]
@@ -208,7 +204,7 @@ theorem Y0_mt : Mt Y0 = matW 781 781 (rowsOfSeed 253 CFSG.Sporadic.Fi23.Native.s
   rfl
 
 theorem Y1_mt : Mt Y1 = matW 781 781 (rowsOfSeed 253 CFSG.Sporadic.Fi23.Native.seedB) := by
-  have h := seed3_sound1 d2 d2_end consts253
+  have h := KernelFi23M.seed3_sound1 d2 d2_end consts253
     (CFSG.KS.Bytes.bytesEqK_of_runF (by decide) CFSG.KD.BrFi23.seed2_run) (by decide +kernel)
   rw [pw_pad (rowsOfSeed_size' 253 _) (zeroFrom_rowsOfSeed 253 (by norm_num) _),
     matW_rowsOfSeed' 253 (by norm_num), CFSG.KD.BrFi23.Fi23SeedB.eq, h]

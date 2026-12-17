@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.EvenBN.Tits.Sec4Seven
+import CFSG.GroupTheory.ElemAbelianClosure
 
 public section
 
@@ -11,23 +12,6 @@ open Subgroup CFSG.Open
 section Offender
 
 variable {G : Type*} [Group G]
-
-theorem elemAb_comm {D : Subgroup G} (hD : IsElemAbelian 2 D) {a b : G} (ha : a ∈ D)
-    (hb : b ∈ D) : a * b = b * a :=
-  congrArg Subtype.val (hD.1.is_comm.comm ⟨a, ha⟩ ⟨b, hb⟩)
-
-theorem elemAb_mul_self {D : Subgroup G} (hD : IsElemAbelian 2 D) {a : G} (ha : a ∈ D) :
-    a * a = 1 := by
-  have := hD.2 a ha
-  rwa [pow_two] at this
-
-theorem elemAb_mono {D D' : Subgroup G} (hD : IsElemAbelian 2 D) (h : D' ≤ D) :
-    IsElemAbelian 2 D' :=
-  ⟨⟨⟨fun a b => Subtype.ext (elemAb_comm hD (h a.2) (h b.2))⟩⟩, fun x hx => hD.2 x (h hx)⟩
-
-theorem elemAb_of {D : Subgroup G} (hc : ∀ a ∈ D, ∀ b ∈ D, a * b = b * a)
-    (h2 : ∀ a ∈ D, a * a = 1) : IsElemAbelian 2 D :=
-  ⟨⟨⟨fun a b => Subtype.ext (hc a a.2 b b.2)⟩⟩, fun x hx => by rw [pow_two]; exact h2 x hx⟩
 
 def sqSub (R : Subgroup G) {t : G} (ht : t * t = 1) (hcomm : ∀ r ∈ R, r * t = t * r) :
     Subgroup G where
@@ -72,14 +56,14 @@ theorem sqSub_props {R : Subgroup G} {t : G} (ht : t * t = 1) (htR : t ∉ R)
         _ = t * (t * r) := by rw [hcomm r hr]
   · refine elemAb_of (fun a ha b hb => ?_) (fun a ha => ?_)
     · rcases mem_sqSub.1 ha with ha | ⟨r, hr, rfl⟩ <;> rcases mem_sqSub.1 hb with hb | ⟨s, hs, rfl⟩
-      · exact elemAb_comm hRe ha hb
+      · exact RankThreeTheoremC.parity_comm hRe ha hb
       · calc a * (t * s) = (a * t) * s := by rw [mul_assoc]
           _ = (t * a) * s := by rw [hcomm a ha]
           _ = t * (a * s) := by rw [mul_assoc]
-          _ = t * (s * a) := by rw [elemAb_comm hRe ha hs]
+          _ = t * (s * a) := by rw [RankThreeTheoremC.parity_comm hRe ha hs]
           _ = t * s * a := by rw [mul_assoc]
       · calc t * r * b = t * (r * b) := by rw [mul_assoc]
-          _ = t * (b * r) := by rw [elemAb_comm hRe hr hb]
+          _ = t * (b * r) := by rw [RankThreeTheoremC.parity_comm hRe hr hb]
           _ = t * b * r := by rw [mul_assoc]
           _ = (b * t) * r := by rw [← hcomm b hb]
           _ = b * (t * r) := by rw [mul_assoc]
@@ -87,17 +71,17 @@ theorem sqSub_props {R : Subgroup G} {t : G} (ht : t * t = 1) (htR : t ∉ R)
           _ = t * (t * r) * s := by rw [hcomm r hr]
           _ = (t * t) * r * s := by group
           _ = r * s := by rw [ht, one_mul]
-          _ = s * r := elemAb_comm hRe hr hs
+          _ = s * r := RankThreeTheoremC.parity_comm hRe hr hs
           _ = (t * t) * s * r := by rw [ht, one_mul]
           _ = t * (t * s) * r := by group
           _ = t * (s * t) * r := by rw [← hcomm s hs]
           _ = t * s * (t * r) := by group
     · rcases mem_sqSub.1 ha with ha | ⟨r, hr, rfl⟩
-      · exact elemAb_mul_self hRe ha
+      · exact IsElemAbelian.mul_self_eq_one hRe ha
       · calc t * r * (t * r) = t * (r * t) * r := by group
           _ = t * (t * r) * r := by rw [hcomm r hr]
           _ = (t * t) * (r * r) := by group
-          _ = 1 := by rw [ht, elemAb_mul_self hRe hr, one_mul]
+          _ = 1 := by rw [ht, IsElemAbelian.mul_self_eq_one hRe hr, one_mul]
   · have hset : ((sqSub R ht hcomm : Subgroup G) : Set G) =
         (R : Set G) ∪ (fun r => t * r) '' (R : Set G) := by
       ext x
@@ -128,7 +112,7 @@ theorem sqSub_props {R : Subgroup G} {t : G} (ht : t * t = 1) (htR : t ∉ R)
 omit [Finite G] in
 theorem eq_one_of_mem {D : Subgroup G} (hD : IsElemAbelian 2 D) {t e₀ k : G}
     (hte : t * e₀ ∈ D) (hk : k ∈ D) (hkt : k * t * k⁻¹ = t * e₀) : e₀ = 1 := by
-  have hc := elemAb_comm hD hk hte
+  have hc := RankThreeTheoremC.parity_comm hD hk hte
   have h1 : k * (t * e₀) * k⁻¹ = t * e₀ := by rw [hc]; group
   have h2 : k * (t * e₀) * k⁻¹ = (k * t * k⁻¹) * (k * e₀ * k⁻¹) := by group
   rw [h2, hkt] at h1
@@ -148,7 +132,7 @@ theorem offender {t : G} (ht : t * t = 1) {X : Set G} (hX : X.ncard = 2 ^ 5)
   by_cases htD : t ∈ D
   · have hle : D ≤ centralizer ({t} : Set G) := fun a ha => by
       rw [mem_centralizer_singleton_iff]
-      exact elemAb_comm hD ha htD
+      exact RankThreeTheoremC.parity_comm hD ha htD
     have h6 := hrank D hle hD
     refine ⟨h6.trans (by norm_num), fun h => absurd (h.trans h6) (by norm_num)⟩
   · set R : Subgroup G := D ⊓ centralizer ({t} : Set G) with hR
@@ -196,8 +180,8 @@ theorem offender {t : G} (ht : t * t = 1) {X : Set G} (hX : X.ncard = 2 ^ 5)
       refine ⟨htD, hRcard, hOeq, fun r hr hrt x hx => ?_⟩
       rw [← hOeq] at hx
       obtain ⟨k, hk, rfl⟩ := hx
-      have hrk : r * k = k * r := elemAb_comm hD hr hk
-      have hrk' : r * k⁻¹ = k⁻¹ * r := elemAb_comm hD hr (inv_mem hk)
+      have hrk : r * k = k * r := RankThreeTheoremC.parity_comm hD hr hk
+      have hrk' : r * k⁻¹ = k⁻¹ * r := RankThreeTheoremC.parity_comm hD hr (inv_mem hk)
       calc r * (k * t * k⁻¹) = (r * k) * t * k⁻¹ := by group
         _ = (k * r) * t * k⁻¹ := by rw [hrk]
         _ = k * (r * t) * k⁻¹ := by group
@@ -212,7 +196,7 @@ theorem card_le_two_mul {D D₀ : Subgroup G}
   by_cases hle : D ≤ D₀
   · have := Subgroup.card_le_of_le hle
     omega
-  · obtain ⟨a, haD, haD₀⟩ := IsConcreteLE.not_le_iff_exists.1 hle
+  · obtain ⟨a, haD, haD₀⟩ := not_le_iff_exists_mem_notMem.1 hle
     have hsub : (D : Set G) ⊆ (D₀ : Set G) ∪ (fun x => a⁻¹ * x) '' (D₀ : Set G) := by
       intro b hb
       by_cases hbD₀ : b ∈ D₀
@@ -242,11 +226,11 @@ theorem card_le_of_inv {V Q₂ Es D : Subgroup G} {W : Set G} {x : G} (hx : x �
   have h2 := card_le_two_mul (D := D) (D₀ := D ⊓ V) (fun a ha haV b hb hbV => by
     have haV' : a ∉ V := fun h => haV (mem_inf.2 ⟨ha, h⟩)
     have hbV' : b ∉ V := fun h => hbV (mem_inf.2 ⟨hb, h⟩)
-    have haW := hWc a (hDQ ha) haV' (elemAb_mul_self hD ha)
-    have hbW := hWc b (hDQ hb) hbV' (elemAb_mul_self hD hb)
+    have haW := hWc a (hDQ ha) haV' (IsElemAbelian.mul_self_eq_one hD ha)
+    have hbW := hWc b (hDQ hb) hbV' (IsElemAbelian.mul_self_eq_one hD hb)
     rcases hWb a haW b hbW with h | h
     · exact mem_inf.2 ⟨mul_mem ha hb, h⟩
-    · exact absurd (elemAb_mul_self hD (mul_mem ha hb)) h)
+    · exact absurd (IsElemAbelian.mul_self_eq_one hD (mul_mem ha hb)) h)
   omega
 
 omit [Finite G] in

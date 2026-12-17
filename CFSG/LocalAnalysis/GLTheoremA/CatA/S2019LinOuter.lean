@@ -13,7 +13,6 @@ public import CFSG.Assembly.QuasithinDefs
 public import CFSG.CharacterTheory.Wreathed.BrauerWongTypes
 public import CFSG.CharacterTheory.Wreathed.WreathCentralSquare
 public import CFSG.Dihedral.DihedralFusionPrefixes
-public import CFSG.Foundations
 public import CFSG.LocalAnalysis.AGLEmbedding.CaseThreeFamilies
 public import CFSG.LocalAnalysis.AGLEmbedding.ResidualTools
 public import CFSG.LocalAnalysis.ComponentClassification.BlockCentralSylowEquality
@@ -44,6 +43,7 @@ public import CFSG.LocalAnalysis.ZStar.PrincipalBlockTraceApplication
 public import CFSG.RankThree.PartOne.KC.UnitaryCrossPrimeOrbits
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Defs
 import CFSG.LocalAnalysis.ComponentInitial.LinearInvolutionFixedField
+import CFSG.Mathlib.Algebra.Group.Commutator
 
 public section
 
@@ -78,7 +78,7 @@ theorem commutator_fixSubgroup_fieldAut_le (σ : F ≃+* F) :
   obtain ⟨z', hz', hgz'⟩ := hfix g' hy
   have key : Matrix.SpecialLinearGroup.map σ.toRingHom ⁅g, g'⁆ = ⁅g, g'⁆ := by
     rw [map_commutatorElement, hgz, hgz']
-    exact commutatorElement_mul_mul_of_central (Subgroup.mem_center_iff.1 hz)
+    exact commutator_mul_central (Subgroup.mem_center_iff.1 hz)
       (Subgroup.mem_center_iff.1 hz')
   refine mem_range_linearSubfieldInclusion.2
     ⟨⁅g, g'⁆, fun i j => (hk _).2 ?_, map_commutatorElement _ _ _⟩

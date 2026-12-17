@@ -1,6 +1,7 @@
 module
 
 public import CFSG.ClassicalInvolution.Phan.PhanS11Adj
+import CFSG.Mathlib.Algebra.Field.Defs
 
 public section
 

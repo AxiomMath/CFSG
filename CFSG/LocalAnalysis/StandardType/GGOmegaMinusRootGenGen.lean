@@ -5,6 +5,7 @@ public import CFSG.ClassicalGroups.Orthogonal.StatedOmegaElementary
 public import CFSG.LieType.Universal.Spin.Generation.Eichler
 public import CFSG.ClassicalGroups.Orthogonal.Omega7ThreeLocalRoot
 public import CFSG.ClassicalGroups.Orthogonal.RootGroupFixedCard
+import CFSG.Mathlib.Data.Fin.Basic
 
 public section
 
@@ -550,7 +551,7 @@ theorem statedOmega_quadMinus_le_of_eichler_avoid (hirr : ∀ s : K, s ^ 2 + b *
         (eichler (CFSG.LieType.Universal.Spin.quadMinus (m + 1) K b c)
           (Pi.single (Sum.inl i) 1) (t • Pi.single (Sum.inr (Sum.inl j)) 1)) ∈ H := by
     intro i j hij hp t
-    obtain ⟨k, hki, hkj⟩ := CFSG.SeitzReduction.SymplecticPilot.exists_ne_ne_of_three_le hm i₀ j₀
+    obtain ⟨k, hki, hkj⟩ := exists_ne_ne hm i₀ j₀
     have hmemk : k ∉ ({i₀, j₀} : Finset (Fin m)) := by
       simp [hki, hkj]
     have hnotk : ∀ y : Fin m, ({k, y} : Finset (Fin m)) ≠ {i₀, j₀} := by

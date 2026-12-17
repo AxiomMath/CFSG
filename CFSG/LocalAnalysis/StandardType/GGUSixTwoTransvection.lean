@@ -4,6 +4,9 @@ public import CFSG.LocalAnalysis.StandardType.GGUSixTwoTorus
 public import CFSG.LocalAnalysis.SeitzReduction.UnitaryPilotBlocks
 public import CFSG.LocalAnalysis.SeitzReduction.UnitaryPilotGenTwoWindows
 public import TauCeti.GroupTheory.Sylow.Basic
+import CFSG.Mathlib.LinearAlgebra.Matrix.Permutation
+import CFSG.Mathlib.Logic.Equiv.Defs
+import CFSG.Shared.Mathlib.Logic.Equiv.Basic
 
 public section
 
@@ -27,36 +30,6 @@ omit [Field K] in
 theorem finite_of_card_eq_four (hK : Nat.card K = 4) : Finite K :=
   Nat.finite_of_card_ne_zero (by rw [hK]; norm_num)
 
-theorem permMatrix_apply {n : ℕ} (σ : Equiv.Perm (Fin n)) (i j : Fin n) :
-    σ.permMatrix K i j = if σ i = j then 1 else 0 := by
-  simp only [Equiv.Perm.permMatrix, PEquiv.toMatrix_apply, Equiv.toPEquiv_apply,
-    Option.mem_def, Option.some.injEq]
-
-theorem coe_permSU_eq_permutationGL {n : ℕ} (h : UnitaryFieldData 2 1 K)
-    (σ : Equiv.Perm (Fin n)) :
-    (permSU h σ : GL (Fin n) K) = TauCeti.permutationGL (k := K) σ⁻¹ := by
-  apply Units.ext
-  apply Matrix.ext
-  intro i j
-  rw [show ((TauCeti.permutationGL (k := K) σ⁻¹ : GL (Fin n) K) :
-      Matrix (Fin n) (Fin n) K) i j =
-      ((1 : GL (Fin n) K) * TauCeti.permutationGL (k := K) σ⁻¹ : GL (Fin n) K) i j from by
-    rw [one_mul],
-    TauCeti.coe_mul_permutationGL_apply]
-  rw [coe_permSU, permMatrix_apply]
-  simp only [Units.val_one, Matrix.one_apply]
-  by_cases h : σ i = j
-  · have h' : i = σ⁻¹ j := by
-      rw [← h]
-      exact (Equiv.symm_apply_apply σ i).symm
-    rw [ite_eq_left h, ite_eq_left h']
-  · have h' : ¬ i = σ⁻¹ j := by
-      intro hij
-      apply h
-      rw [hij]
-      exact Equiv.apply_symm_apply σ j
-    rw [ite_eq_right h, ite_eq_right h']
-
 theorem isDiag_permMatrix_iff {n : ℕ} (σ : Equiv.Perm (Fin n)) :
     (σ.permMatrix K).IsDiag ↔ σ = 1 := by
   constructor
@@ -79,7 +52,7 @@ theorem isDiag_permMatrix_iff {n : ℕ} (σ : Equiv.Perm (Fin n)) :
 
 theorem coe_permGLSU (hK : Nat.card K = 4) (ρ : Equiv.Perm (Fin 6)) :
     (permGLSU hK ρ : GL (Fin 6) K) = TauCeti.permutationGL (k := K) ρ := by
-  simp [permGLSU, coe_permSU_eq_permutationGL]
+  simp [permGLSU, FrameRoute.GlueSwap.permSU_coe]
 
 theorem permGLSU_mul (hK : Nat.card K = 4) (ρ σ : Equiv.Perm (Fin 6)) :
     permGLSU hK ρ * permGLSU hK σ = permGLSU hK (ρ * σ) := by
@@ -102,21 +75,21 @@ theorem tZeroSU_eq_permGLSU (hK : Nat.card K = 4) :
 
 theorem diagGL_mem_SU_of_prod_eq_one (hK : Nat.card K = 4) {t : Fin 6 → Kˣ}
     (ht : ∏ i, t i = 1) :
-    TauCeti.diagGL t ∈ LargeEvenSUGroup (Fin 6) K (2 ^ 1) := by
+    Matrix.GeneralLinearGroup.diagonal t ∈ LargeEvenSUGroup (Fin 6) K (2 ^ 1) := by
   have : Finite K := finite_of_card_eq_four hK
   rw [mem_SU_iff (fieldDataFour hK)]
   constructor
   · have h := congrArg (fun u : Kˣ => (u : K)) (TauCeti.det_diagGL t)
     rw [ht, Units.val_one] at h
     simpa [Matrix.GeneralLinearGroup.val_det_apply] using h
-  · rw [TauCeti.diagGL_coe]
+  · rw [Matrix.GeneralLinearGroup.coe_diagonal_apply]
     exact diagonal_map_transpose_mul_eq_one _ (fun i => by
       rw [← Units.val_pow_eq_pow_val, cube_unit_eq_one hK (t i)]
       rfl)
 
 theorem diagGL_mem_torSU_of_prod_eq_one (hK : Nat.card K = 4) {t : Fin 6 → Kˣ}
     (ht : ∏ i, t i = 1) :
-    (⟨TauCeti.diagGL t, diagGL_mem_SU_of_prod_eq_one hK ht⟩ :
+    (⟨Matrix.GeneralLinearGroup.diagonal t, diagGL_mem_SU_of_prod_eq_one hK ht⟩ :
       ↥(LargeEvenSUGroup (Fin 6) K (2 ^ 1))) ∈ torSU K := by
   exact TauCeti.mem_diagonalTorus_iff_exists_diagGL.mpr ⟨t, rfl⟩
 
@@ -130,17 +103,17 @@ theorem diagGL_mem_torSU_of_prod_eq_one (hK : Nat.card K = 4) {t : Fin 6 → Kˣ
   (TauCeti.diagonalTorusEquiv K 6).symm.toMonoidHom.comp (torToDiag (K := K))
 
 theorem diagGL_torParamHom (D : torSU K) :
-    TauCeti.diagGL (torParamHom (K := K) D) = (D : GL (Fin 6) K) := by
+    Matrix.GeneralLinearGroup.diagonal (torParamHom (K := K) D) = (D : GL (Fin 6) K) := by
   have h2 := TauCeti.coe_diagonalTorusEquiv_apply (k := K)
     ((TauCeti.diagonalTorusEquiv K 6).symm (torToDiag (K := K) D))
   rw [MulEquiv.apply_symm_apply] at h2
-  change TauCeti.diagGL
+  change Matrix.GeneralLinearGroup.diagonal
     ((TauCeti.diagonalTorusEquiv K 6).symm (torToDiag (K := K) D)) = (D : GL (Fin 6) K)
   exact h2.symm
 
 theorem torParamHom_eq_of_diagGL_eq {D : torSU K} {t : Fin 6 → Kˣ}
-    (h : TauCeti.diagGL t = (D : GL (Fin 6) K)) : torParamHom (K := K) D = t := by
-  apply TauCeti.diagGL_injective
+    (h : Matrix.GeneralLinearGroup.diagonal t = (D : GL (Fin 6) K)) : torParamHom (K := K) D = t := by
+  apply Matrix.GeneralLinearGroup.diagonal_injective
   rw [diagGL_torParamHom, h]
 
 theorem prod_torParamHom (hK : Nat.card K = 4) (D : torSU K) :
@@ -155,7 +128,7 @@ theorem prod_torParamHom (hK : Nat.card K = 4) (D : torSU K) :
 theorem torParamHom_injective : Function.Injective (torParamHom (K := K)) := by
   intro D E h
   have h' : (D : GL (Fin 6) K) = (E : GL (Fin 6) K) := by
-    have hh := congrArg (fun t => TauCeti.diagGL t) h
+    have hh := congrArg (fun t => Matrix.GeneralLinearGroup.diagonal t) h
     rwa [diagGL_torParamHom D, diagGL_torParamHom E] at hh
   exact Subtype.ext (Subtype.ext h')
 
@@ -166,7 +139,7 @@ theorem permGLSU_mul_mem_torSU (hK : Nat.card K = 4) (ρ : Equiv.Perm (Fin 6))
   have hdiag : (D : GL (Fin 6) K) ∈ TauCeti.diagonalTorus K 6 := hD
   obtain ⟨t, ht⟩ := TauCeti.mem_diagonalTorus_iff_exists_diagGL.mp hdiag
   have ht' : torParamHom (K := K) ⟨D, hD⟩ = t := by
-    apply TauCeti.diagGL_injective
+    apply Matrix.GeneralLinearGroup.diagonal_injective
     rw [diagGL_torParamHom]
     exact ht.symm
   have hprod : ∏ i, t i = 1 := by
@@ -175,7 +148,7 @@ theorem permGLSU_mul_mem_torSU (hK : Nat.card K = 4) (ρ : Equiv.Perm (Fin 6))
   have hprod' : ∏ i, t (ρ⁻¹ i) = 1 := by
     rw [Equiv.prod_comp ρ⁻¹ t, hprod]
   have hconjGL : (permGLSU hK ρ : GL (Fin 6) K) * (D : GL (Fin 6) K) *
-      ((permGLSU hK ρ : GL (Fin 6) K))⁻¹ = TauCeti.diagGL (fun i => t (ρ⁻¹ i)) := by
+      ((permGLSU hK ρ : GL (Fin 6) K))⁻¹ = Matrix.GeneralLinearGroup.diagonal (fun i => t (ρ⁻¹ i)) := by
     rw [coe_permGLSU, ← ht]
     exact TauCeti.permutationGL_mul_diagGL_mul_inv ρ t
   show ((permGLSU hK ρ * D * (permGLSU hK ρ)⁻¹ : ↥(LargeEvenSUGroup (Fin 6) K (2 ^ 1))) :
@@ -245,9 +218,9 @@ theorem tZero_mem_normalizer_torU (hK : Nat.card K = 4) :
 
 theorem scalar_eq_diagGL_const (c : Kˣ) :
     (Matrix.GeneralLinearGroup.scalar (Fin 6) c : GL (Fin 6) K) =
-      TauCeti.diagGL (fun _ => c) := by
+      Matrix.GeneralLinearGroup.diagonal (fun _ => c) := by
   apply Units.ext
-  rw [Matrix.GeneralLinearGroup.coe_scalar, Matrix.scalar_apply, TauCeti.diagGL_coe]
+  rw [Matrix.GeneralLinearGroup.coe_scalar, Matrix.scalar_apply, Matrix.GeneralLinearGroup.coe_diagonal_apply]
 
 theorem proj_eq_iff_exists_scalar [Finite K] (hK : Nat.card K = 4)
     {A B : ↥(LargeEvenSUGroup (Fin 6) K (2 ^ 1))} :
@@ -329,7 +302,7 @@ theorem card_torPairEq (hK : Nat.card K = 4) {a b : Fin 6} (hab : a ≠ b) :
     intro μ
     obtain ⟨t, ht, hprod⟩ := exists_ratio_eq_prod_eq_one hab μ
     have hp : torParamHom (K := K)
-        ⟨⟨TauCeti.diagGL t, diagGL_mem_SU_of_prod_eq_one hK hprod⟩,
+        ⟨⟨Matrix.GeneralLinearGroup.diagonal t, diagGL_mem_SU_of_prod_eq_one hK hprod⟩,
           diagGL_mem_torSU_of_prod_eq_one hK hprod⟩ = t := torParamHom_eq_of_diagGL_eq rfl
     exact ⟨_, by rw [MonoidHom.comp_apply, hp, ht]⟩
   have hcard := Subgroup.card_ker_mul_card_of_surjective hsurj
@@ -348,11 +321,11 @@ theorem torParamHom_permGLSU_conj (hK : Nat.card K = 4) (ρ : Equiv.Perm (Fin 6)
         ⟨permGLSU hK ρ * (D : ↥(LargeEvenSUGroup (Fin 6) K (2 ^ 1))) * (permGLSU hK ρ)⁻¹,
           permGLSU_mul_mem_torSU hK ρ D.2⟩ =
       fun i => torParamHom (K := K) D (ρ⁻¹ i) := by
-  apply TauCeti.diagGL_injective
+  apply Matrix.GeneralLinearGroup.diagonal_injective
   rw [diagGL_torParamHom]
   have hconj : (permGLSU hK ρ : GL (Fin 6) K) * (D : GL (Fin 6) K) *
       ((permGLSU hK ρ : GL (Fin 6) K))⁻¹ =
-      TauCeti.diagGL (fun i => torParamHom (K := K) D (ρ⁻¹ i)) := by
+      Matrix.GeneralLinearGroup.diagonal (fun i => torParamHom (K := K) D (ρ⁻¹ i)) := by
     rw [coe_permGLSU, ← diagGL_torParamHom D]
     exact TauCeti.permutationGL_mul_diagGL_mul_inv ρ _
   rw [show ((⟨permGLSU hK ρ * (D : ↥(LargeEvenSUGroup (Fin 6) K (2 ^ 1))) * (permGLSU hK ρ)⁻¹,
@@ -361,10 +334,10 @@ theorem torParamHom_permGLSU_conj (hK : Nat.card K = 4) (ρ : Equiv.Perm (Fin 6)
         ((permGLSU hK ρ : GL (Fin 6) K))⁻¹ from rfl, hconj]
 
 theorem scalar_mul_diagGL_apply (c : Kˣ) (t : Fin 6 → Kˣ) (i : Fin 6) :
-    ((Matrix.GeneralLinearGroup.scalar (Fin 6) c * TauCeti.diagGL t : GL (Fin 6) K) :
+    ((Matrix.GeneralLinearGroup.scalar (Fin 6) c * Matrix.GeneralLinearGroup.diagonal t : GL (Fin 6) K) :
       Matrix (Fin 6) (Fin 6) K) i i = (c : K) * (t i : K) := by
   rw [Units.val_mul, Matrix.GeneralLinearGroup.coe_scalar, Matrix.scalar_apply,
-    TauCeti.diagGL_coe, Matrix.diagonal_mul_diagonal, Matrix.diagonal_apply, ite_eq_left rfl]
+    Matrix.GeneralLinearGroup.coe_diagonal_apply, Matrix.diagonal_mul_diagonal, Matrix.diagonal_apply, ite_eq_left rfl]
 
 theorem ker_proj_comp_subtype (_hK : Nat.card K = 4) :
     (((LargeEvenProjMk (LargeEvenSUGroup (Fin 6) K (2 ^ 1))).comp (torSU K).subtype).ker) =
@@ -393,7 +366,7 @@ theorem permMatrix_eq_coe_permutationGL {n : ℕ} (h : UnitaryFieldData 2 1 K)
     (ρ : Equiv.Perm (Fin n)) :
     ρ.permMatrix K = ((TauCeti.permutationGL (k := K) ρ⁻¹ : GL (Fin n) K) :
       Matrix (Fin n) (Fin n) K) := by
-  rw [← coe_permSU (h := h) ρ, coe_permSU_eq_permutationGL]
+  rw [← coe_permSU (h := h) ρ, FrameRoute.GlueSwap.permSU_coe]
 
 theorem isDiag_permutationGL_iff {n : ℕ} (h : UnitaryFieldData 2 1 K)
     (ρ : Equiv.Perm (Fin n)) :
@@ -412,9 +385,9 @@ theorem exists_diagGL_mul_permutationGL_of_mem_normalizer (hK : Nat.card K = 4)
     (hN : LargeEvenProjMk (LargeEvenSUGroup (Fin 6) K (2 ^ 1)) g ∈ Subgroup.normalizer
       (torU K : Set (LargeEvenProj (LargeEvenSUGroup (Fin 6) K (2 ^ 1))))) :
     ∃ d : Fin 6 → Kˣ, ∃ σ : Equiv.Perm (Fin 6),
-      (g : GL (Fin 6) K) = TauCeti.diagGL d * TauCeti.permutationGL σ := by
+      (g : GL (Fin 6) K) = Matrix.GeneralLinearGroup.diagonal d * TauCeti.permutationGL σ := by
   have : Finite K := finite_of_card_eq_four hK
-  obtain ⟨ω, hω⟩ := exists_root_omega hK
+  obtain ⟨ω, hω⟩ := LocalAnalysis.GLTheoremA.u42_exists_cube_root hK
   refine TauCeti.exists_eq_diagGL_mul_permutationGL_of_forall_ne (n := 6)
     (g := (g : GL (Fin 6) K)) ?_
   intro i j hij
@@ -441,21 +414,21 @@ theorem exists_diagGL_mul_permutationGL_of_mem_normalizer (hK : Nat.card K = 4)
             (Matrix.GeneralLinearGroup.scalar (Fin 6) c *
               ((g : GL (Fin 6) K) * (T : GL (Fin 6) K) * (g : GL (Fin 6) K)⁻¹)) := by group
         _ = (Matrix.GeneralLinearGroup.scalar (Fin 6) c)⁻¹ * (D' : GL (Fin 6) K) := by rw [← h3]
-    show (g : GL (Fin 6) K) * TauCeti.diagGL (torParamHom (K := K) T) *
+    show (g : GL (Fin 6) K) * Matrix.GeneralLinearGroup.diagonal (torParamHom (K := K) T) *
         (g : GL (Fin 6) K)⁻¹ ∈ TauCeti.diagonalTorus K 6
-    rw [show TauCeti.diagGL (torParamHom (K := K) T) = (T : GL (Fin 6) K) from
+    rw [show Matrix.GeneralLinearGroup.diagonal (torParamHom (K := K) T) = (T : GL (Fin 6) K) from
       diagGL_torParamHom T, hprodGL]
     rw [show ((Matrix.GeneralLinearGroup.scalar (Fin 6) c)⁻¹ : GL (Fin 6) K) =
         Matrix.GeneralLinearGroup.scalar (Fin 6) c⁻¹ from by rw [← map_inv]]
     rw [scalar_eq_diagGL_const,
-      show (D' : GL (Fin 6) K) = TauCeti.diagGL (torParamHom (K := K) ⟨D', hD'tor⟩) from
+      show (D' : GL (Fin 6) K) = Matrix.GeneralLinearGroup.diagonal (torParamHom (K := K) ⟨D', hD'tor⟩) from
         (diagGL_torParamHom (D := ⟨D', hD'tor⟩)).symm, ← map_mul,
       TauCeti.mem_diagonalTorus_iff_exists_diagGL]
     exact ⟨_, rfl⟩
   · have hti : (torParamHom (K := K) T i : K) = ω := by
       have h := congrArg (fun g : GL (Fin 6) K => ((g : Matrix (Fin 6) (Fin 6) K) i i))
         (diagGL_torParamHom T)
-      rw [TauCeti.diagGL_apply, ite_eq_left rfl] at h
+      rw [Matrix.GeneralLinearGroup.coe_diagonal_apply_apply, ite_eq_left rfl] at h
       rw [show (T : GL (Fin 6) K) = ((diagTwoSU (ω := ω) hω hij :
         ↥(LargeEvenSUGroup (Fin 6) K (2 ^ 1))) : GL (Fin 6) K) from rfl,
         coe_diagTwoSU] at h
@@ -466,7 +439,7 @@ theorem exists_diagGL_mul_permutationGL_of_mem_normalizer (hK : Nat.card K = 4)
     have htj : (torParamHom (K := K) T j : K) = ω ^ 2 := by
       have h := congrArg (fun g : GL (Fin 6) K => ((g : Matrix (Fin 6) (Fin 6) K) j j))
         (diagGL_torParamHom T)
-      rw [TauCeti.diagGL_apply, ite_eq_left rfl] at h
+      rw [Matrix.GeneralLinearGroup.coe_diagonal_apply_apply, ite_eq_left rfl] at h
       rw [show (T : GL (Fin 6) K) = ((diagTwoSU (ω := ω) hω hij :
         ↥(LargeEvenSUGroup (Fin 6) K (2 ^ 1))) : GL (Fin 6) K) from rfl,
         coe_diagTwoSU] at h
@@ -480,48 +453,48 @@ theorem exists_diagGL_mul_permutationGL_of_mem_normalizer (hK : Nat.card K = 4)
     exact omega_sq_ne_omega hK hω h2.symm
 
 theorem monomial_mul_self (d : Fin 6 → Kˣ) (σ : Equiv.Perm (Fin 6)) :
-    (TauCeti.diagGL d * TauCeti.permutationGL σ) *
-      (TauCeti.diagGL d * TauCeti.permutationGL σ) =
-      TauCeti.diagGL (fun i => d i * d (σ⁻¹ i)) * TauCeti.permutationGL (σ * σ) := by
-  have hcomm : TauCeti.permutationGL σ * TauCeti.diagGL d =
-      TauCeti.diagGL (fun i => d (σ⁻¹ i)) * TauCeti.permutationGL σ := by
+    (Matrix.GeneralLinearGroup.diagonal d * TauCeti.permutationGL σ) *
+      (Matrix.GeneralLinearGroup.diagonal d * TauCeti.permutationGL σ) =
+      Matrix.GeneralLinearGroup.diagonal (fun i => d i * d (σ⁻¹ i)) * TauCeti.permutationGL (σ * σ) := by
+  have hcomm : TauCeti.permutationGL σ * Matrix.GeneralLinearGroup.diagonal d =
+      Matrix.GeneralLinearGroup.diagonal (fun i => d (σ⁻¹ i)) * TauCeti.permutationGL σ := by
     have h := congrArg (fun g => g * TauCeti.permutationGL σ)
       (TauCeti.permutationGL_mul_diagGL_mul_inv σ d)
     simpa [mul_assoc] using h
-  calc (TauCeti.diagGL d * TauCeti.permutationGL σ) *
-        (TauCeti.diagGL d * TauCeti.permutationGL σ)
-      = TauCeti.diagGL d * (TauCeti.permutationGL σ * TauCeti.diagGL d) *
+  calc (Matrix.GeneralLinearGroup.diagonal d * TauCeti.permutationGL σ) *
+        (Matrix.GeneralLinearGroup.diagonal d * TauCeti.permutationGL σ)
+      = Matrix.GeneralLinearGroup.diagonal d * (TauCeti.permutationGL σ * Matrix.GeneralLinearGroup.diagonal d) *
           TauCeti.permutationGL σ := by group
-    _ = TauCeti.diagGL d * (TauCeti.diagGL (fun i => d (σ⁻¹ i)) * TauCeti.permutationGL σ) *
+    _ = Matrix.GeneralLinearGroup.diagonal d * (Matrix.GeneralLinearGroup.diagonal (fun i => d (σ⁻¹ i)) * TauCeti.permutationGL σ) *
           TauCeti.permutationGL σ := by rw [hcomm]
-    _ = (TauCeti.diagGL d * TauCeti.diagGL (fun i => d (σ⁻¹ i))) *
+    _ = (Matrix.GeneralLinearGroup.diagonal d * Matrix.GeneralLinearGroup.diagonal (fun i => d (σ⁻¹ i))) *
           (TauCeti.permutationGL σ * TauCeti.permutationGL σ) := by group
-    _ = TauCeti.diagGL (fun i => d i * d (σ⁻¹ i)) * TauCeti.permutationGL (σ * σ) := by
+    _ = Matrix.GeneralLinearGroup.diagonal (fun i => d i * d (σ⁻¹ i)) * TauCeti.permutationGL (σ * σ) := by
         rw [← map_mul, ← map_mul]
         rfl
 
 theorem permutation_mul_self_eq_one_of_monomial_sq (hK : Nat.card K = 4) {d : Fin 6 → Kˣ}
     {σ : Equiv.Perm (Fin 6)} {c : Kˣ}
-    (h : (TauCeti.diagGL d * TauCeti.permutationGL σ) *
-      (TauCeti.diagGL d * TauCeti.permutationGL σ) = Matrix.GeneralLinearGroup.scalar (Fin 6) c) :
+    (h : (Matrix.GeneralLinearGroup.diagonal d * TauCeti.permutationGL σ) *
+      (Matrix.GeneralLinearGroup.diagonal d * TauCeti.permutationGL σ) = Matrix.GeneralLinearGroup.scalar (Fin 6) c) :
     σ * σ = 1 := by
   have hsq := monomial_mul_self d σ
   rw [hsq] at h
   have hdiag : (((TauCeti.permutationGL (k := K) (σ * σ) : GL (Fin 6) K)) :
       Matrix (Fin 6) (Fin 6) K).IsDiag := by
     have h1 : (TauCeti.permutationGL (k := K) (σ * σ) : GL (Fin 6) K) =
-        (TauCeti.diagGL (fun i => d i * d (σ⁻¹ i)))⁻¹ *
+        (Matrix.GeneralLinearGroup.diagonal (fun i => d i * d (σ⁻¹ i)))⁻¹ *
           Matrix.GeneralLinearGroup.scalar (Fin 6) c := by
       calc (TauCeti.permutationGL (k := K) (σ * σ) : GL (Fin 6) K)
-          = (TauCeti.diagGL (fun i => d i * d (σ⁻¹ i)))⁻¹ *
-            (TauCeti.diagGL (fun i => d i * d (σ⁻¹ i)) *
+          = (Matrix.GeneralLinearGroup.diagonal (fun i => d i * d (σ⁻¹ i)))⁻¹ *
+            (Matrix.GeneralLinearGroup.diagonal (fun i => d i * d (σ⁻¹ i)) *
               TauCeti.permutationGL (σ * σ)) := by group
-        _ = (TauCeti.diagGL (fun i => d i * d (σ⁻¹ i)))⁻¹ *
+        _ = (Matrix.GeneralLinearGroup.diagonal (fun i => d i * d (σ⁻¹ i)))⁻¹ *
               Matrix.GeneralLinearGroup.scalar (Fin 6) c := by rw [h]
-    rw [h1, show ((TauCeti.diagGL (fun i => d i * d (σ⁻¹ i)))⁻¹ : GL (Fin 6) K) =
-        TauCeti.diagGL (fun i => (d i * d (σ⁻¹ i))⁻¹) from by rw [← map_inv]; rfl,
+    rw [h1, show ((Matrix.GeneralLinearGroup.diagonal (fun i => d i * d (σ⁻¹ i)))⁻¹ : GL (Fin 6) K) =
+        Matrix.GeneralLinearGroup.diagonal (fun i => (d i * d (σ⁻¹ i))⁻¹) from by rw [← map_inv]; rfl,
       scalar_eq_diagGL_const, ← map_mul]
-    rw [TauCeti.diagGL_coe]
+    rw [Matrix.GeneralLinearGroup.coe_diagonal_apply]
     exact Matrix.isDiag_diagonal _
   exact (isDiag_permutationGL_iff (fieldDataFour hK) (σ * σ)).mp hdiag
 
@@ -567,7 +540,7 @@ theorem mem_torFix_of_conj_eq (hK : Nat.card K = 4) {σ : Equiv.Perm (Fin 6)} (h
     (B := (D : ↥(LargeEvenSUGroup (Fin 6) K (2 ^ 1))))).mp h
   have hconj : ((permGLSU hK σ * (D : ↥(LargeEvenSUGroup (Fin 6) K (2 ^ 1))) *
       (permGLSU hK σ)⁻¹ : ↥(LargeEvenSUGroup (Fin 6) K (2 ^ 1))) : GL (Fin 6) K) =
-      TauCeti.diagGL (fun i => torParamHom (K := K) D (σ⁻¹ i)) := by
+      Matrix.GeneralLinearGroup.diagonal (fun i => torParamHom (K := K) D (σ⁻¹ i)) := by
     rw [show ((permGLSU hK σ * (D : ↥(LargeEvenSUGroup (Fin 6) K (2 ^ 1))) *
         (permGLSU hK σ)⁻¹ : ↥(LargeEvenSUGroup (Fin 6) K (2 ^ 1))) : GL (Fin 6) K) =
         (permGLSU hK σ : GL (Fin 6) K) * (D : GL (Fin 6) K) *
@@ -578,9 +551,9 @@ theorem mem_torFix_of_conj_eq (hK : Nat.card K = 4) {σ : Equiv.Perm (Fin 6)} (h
     intro i
     have hh := congrArg (fun g : GL (Fin 6) K => ((g : Matrix (Fin 6) (Fin 6) K) i i)) hc
     rw [hconj] at hh
-    rw [← diagGL_torParamHom D, TauCeti.diagGL_apply, ite_eq_left rfl] at hh
+    rw [← diagGL_torParamHom D, Matrix.GeneralLinearGroup.coe_diagonal_apply_apply, ite_eq_left rfl] at hh
     rw [show ((Matrix.GeneralLinearGroup.scalar (Fin 6) c *
-        TauCeti.diagGL (fun i => torParamHom (K := K) D (σ⁻¹ i)) : GL (Fin 6) K) :
+        Matrix.GeneralLinearGroup.diagonal (fun i => torParamHom (K := K) D (σ⁻¹ i)) : GL (Fin 6) K) :
         Matrix (Fin 6) (Fin 6) K) i i =
         (c : K) * (torParamHom (K := K) D (σ⁻¹ i) : K) from
       scalar_mul_diagGL_apply c _ i] at hh
@@ -661,7 +634,7 @@ theorem scalars_subgroupOf_le_torFix (_hK : Nat.card K = 4) (σ : Equiv.Perm (Fi
   obtain ⟨c, hc⟩ := hD
   rw [mem_torFix]
   have ht : torParamHom (K := K) D = fun _ => c := by
-    apply TauCeti.diagGL_injective
+    apply Matrix.GeneralLinearGroup.diagonal_injective
     rw [diagGL_torParamHom]
     exact hc.symm.trans (scalar_eq_diagGL_const c)
   rw [ht]
@@ -713,7 +686,7 @@ theorem card_torFix (hK : Nat.card K = 4) (σ : Equiv.Perm (Fin 6))
 theorem inf_centralizer_eq_map_torFix (hK : Nat.card K = 4)
     {g : ↥(LargeEvenSUGroup (Fin 6) K (2 ^ 1))}
     {d : Fin 6 → Kˣ} {σ : Equiv.Perm (Fin 6)}
-    (hmon : (g : GL (Fin 6) K) = TauCeti.diagGL d * TauCeti.permutationGL σ)
+    (hmon : (g : GL (Fin 6) K) = Matrix.GeneralLinearGroup.diagonal d * TauCeti.permutationGL σ)
     (hσ : σ * σ = 1) :
     torU K ⊓ Subgroup.centralizer
         {LargeEvenProjMk (LargeEvenSUGroup (Fin 6) K (2 ^ 1)) g} =
@@ -729,7 +702,7 @@ theorem inf_centralizer_eq_map_torFix (hK : Nat.card K = 4)
     calc P⁻¹ = P⁻¹ * (P * P) := by rw [hPP, mul_one]
       _ = P := by group
   obtain ⟨Z, hZ⟩ : ∃ Z : ↥(LargeEvenSUGroup (Fin 6) K (2 ^ 1)), Z = g * P⁻¹ := ⟨_, rfl⟩
-  have hZGL : (Z : GL (Fin 6) K) = TauCeti.diagGL d := by
+  have hZGL : (Z : GL (Fin 6) K) = Matrix.GeneralLinearGroup.diagonal d := by
     rw [hZ, Subgroup.coe_mul, Subgroup.coe_inv, hPGL, hmon]
     group
   have hgZ : g = Z * P := by
@@ -740,7 +713,7 @@ theorem inf_centralizer_eq_map_torFix (hK : Nat.card K = 4)
     intro D
     apply Subtype.ext
     show (Z : GL (Fin 6) K) * (D : GL (Fin 6) K) = (D : GL (Fin 6) K) * (Z : GL (Fin 6) K)
-    rw [hZGL, show (D : GL (Fin 6) K) = TauCeti.diagGL (torParamHom (K := K) D) from
+    rw [hZGL, show (D : GL (Fin 6) K) = Matrix.GeneralLinearGroup.diagonal (torParamHom (K := K) D) from
       (diagGL_torParamHom D).symm, ← map_mul, ← map_mul]
     congr 1
     funext i
@@ -847,7 +820,7 @@ theorem eq_swap_of_torFix_eq (hK : Nat.card K = 4) {σ : Equiv.Perm (Fin 6)} (h�
     {a b : Fin 6} (_hab : a ≠ b) (hσa : σ a = b)
     (heq : torFix (K := K) σ = torPairEq (K := K) a b) : σ = Equiv.swap a b := by
   have : Finite K := finite_of_card_eq_four hK
-  obtain ⟨ω, hω⟩ := exists_root_omega hK
+  obtain ⟨ω, hω⟩ := LocalAnalysis.GLTheoremA.u42_exists_cube_root hK
   set ωu : Kˣ := Units.mk0 ω (omega_ne_zero hω) with hωu_def
   have hωu_ne : ωu ≠ 1 := by
     intro h
@@ -889,7 +862,7 @@ theorem eq_swap_of_torFix_eq (hK : Nat.card K = 4) {σ : Equiv.Perm (Fin 6)} (h�
       have h : t = fun i => Function.update (1 : Fin 6 → Kˣ) c ωu i *
           Function.update (1 : Fin 6 → Kˣ) e (ωu ^ 2) i := rfl
       rw [h, Finset.prod_mul_distrib, prod_update_one, prod_update_one, hω3]
-    let D : torSU K := ⟨⟨TauCeti.diagGL t, diagGL_mem_SU_of_prod_eq_one hK htprod⟩,
+    let D : torSU K := ⟨⟨Matrix.GeneralLinearGroup.diagonal t, diagGL_mem_SU_of_prod_eq_one hK htprod⟩,
       diagGL_mem_torSU_of_prod_eq_one hK htprod⟩
     have hDparam : torParamHom (K := K) D = t := torParamHom_eq_of_diagGL_eq rfl
     have hDa : torParamHom (K := K) D a = 1 := by
@@ -1002,8 +975,8 @@ theorem exists_mem_normalizer_conj_eq_tZero' (hK : Nat.card K = 4)
     rw [card_torPairEq hK hab, hcardfix]
   have hσswap : σ = Equiv.swap a b :=
     eq_swap_of_torFix_eq hK hσ hab hb hFixEq
-  obtain ⟨ρ, hρa, hρb⟩ := CFSG.SeitzReduction.LinearPilot.exists_perm_apply_eq_apply_eq
-    (n := 6) (a := a) (b := b) (c := 0) (d := 1) hab (by norm_num : (0 : Fin 6) ≠ 1)
+  obtain ⟨ρ, hρa, hρb⟩ := exists_perm_pair
+    (n := 6) (i := a) (j := b) (a := 0) (b := 1) hab (by norm_num : (0 : Fin 6) ≠ 1)
   have hρσ : ρ * σ * ρ⁻¹ = Equiv.swap (0 : Fin 6) 1 := by
     rw [hσswap, ← Equiv.swap_apply_apply ρ a b, hρa, hρb]
   obtain ⟨Pρ, hPρ⟩ : ∃ Pρ : ↥(LargeEvenSUGroup (Fin 6) K (2 ^ 1)), Pρ = permGLSU hK ρ := ⟨_, rfl⟩
@@ -1011,7 +984,7 @@ theorem exists_mem_normalizer_conj_eq_tZero' (hK : Nat.card K = 4)
   obtain ⟨Dd, hDd⟩ : ∃ Dd : ↥(LargeEvenSUGroup (Fin 6) K (2 ^ 1)), Dd = g * Pσ⁻¹ := ⟨_, rfl⟩
   have hPσGL : (Pσ : GL (Fin 6) K) = TauCeti.permutationGL σ := by
     rw [hPσ]; exact coe_permGLSU hK σ
-  have hDdGL : TauCeti.diagGL d = (Dd : GL (Fin 6) K) := by
+  have hDdGL : Matrix.GeneralLinearGroup.diagonal d = (Dd : GL (Fin 6) K) := by
     rw [hDd, Subgroup.coe_mul, Subgroup.coe_inv, hPσGL, hmon]
     group
   have hDdtor : Dd ∈ torSU K := by

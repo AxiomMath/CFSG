@@ -4,6 +4,7 @@ public import CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.Model1520Orth
 public import CFSG.ClassicalInvolution.ModelFacts.Orth15OuterSp4
 public import CFSG.Assembly.GL83LieDefs
 public import CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.Model1520Core
+import CFSG.Mathlib.Order.Hom.PowersetCard
 
 public section
 
@@ -74,16 +75,13 @@ theorem exact_fix [Finite F] (hF3 : Nat.card F = 3) (β : MulAut (StatedProj (St
     rfl
   rw [hαr, hz1, one_mul]
 
-theorem three_eq_zero' [Finite F] (hF3 : Nat.card F = 3) : (3 : F) = 0 :=
-  Model1520Aux.three_eq_zero_of_card_eq_three hF3
-
 theorem sp4_rigid3 [Finite F] (hF3 : Nat.card F = 3) (β : MulAut (StatedProj (StatedSp 2 F)))
     (hk : ∃ k : ℕ, β ^ (3 ^ k) = 1)
     (hfixU : ∀ (k : Fin 2) (c : F), β (proj 2 F (longBlock F 2 k (sl2Upper c))) =
       proj 2 F (longBlock F 2 k (sl2Upper c)))
     (hfixL : ∀ (k : Fin 2) (c : F), β (proj 2 F (longBlock F 2 k (sl2Lower c))) =
       proj 2 F (longBlock F 2 k (sl2Lower c))) : β = 1 := by
-  have h3 : (3 : F) = 0 := three_eq_zero' hF3
+  have h3 : (3 : F) = 0 := three_eq_zero_of_card hF3
   have h2 : (2 : F) ≠ 0 := by
     intro h
     exact one_ne_zero (show (1 : F) = 0 by linear_combination h3 - h)
@@ -169,7 +167,7 @@ theorem lower_commute_longInv (k : Fin 2) (c : F) :
 
 theorem rigid3_psp4 [Finite F] (hF3 : Nat.card F = 3) :
     Rigid3 (StatedProj (StatedSp 2 F)) (proj 2 F (longInv F 2 0)) := by
-  have h3 : (3 : F) = 0 := three_eq_zero' hF3
+  have h3 : (3 : F) = 0 := three_eq_zero_of_card hF3
   refine ⟨{s | ∃ (k : Fin 2) (c : F), s = proj 2 F (longBlock F 2 k (sl2Upper c)) ∨
     s = proj 2 F (longBlock F 2 k (sl2Lower c))}, ?_, ?_⟩
   · rintro s ⟨k, c, rfl | rfl⟩

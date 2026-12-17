@@ -11,33 +11,6 @@ namespace CFSG.Quasithin.HSType
 
 open CFSG.Open CFSG.QuasithinUnique CFSG.Quasithin
 
-theorem nonempty_closure_equiv_dihedral {G : Type*} [Group G] [Finite G] {r s : G}
-    (hr : orderOf r = 4) (hs : s * s = 1) (hrel : s * r * s⁻¹ = r⁻¹)
-    (hsr : s ∉ Subgroup.zpowers r) :
-    Nonempty (↥(Subgroup.closure ({r, s} : Set G)) ≃* DihedralGroup 4) := by
-  set D := Subgroup.closure ({r, s} : Set G)
-  have hrD : r ∈ D := Subgroup.subset_closure (Set.mem_insert _ _)
-  have hsD : s ∈ D := Subgroup.subset_closure (Set.mem_insert_of_mem _ rfl)
-  let ρ : D := ⟨r, hrD⟩
-  let σ : D := ⟨s, hsD⟩
-  have hgen : ⊤ = Subgroup.zpowers ρ ⊔ Subgroup.zpowers σ := by
-    apply Subgroup.map_injective D.subtype_injective
-    rw [← MonoidHom.range_eq_map, Subgroup.range_subtype, Subgroup.map_sup,
-      MonoidHom.map_zpowers, MonoidHom.map_zpowers]
-    show Subgroup.closure ({r, s} : Set G) = Subgroup.zpowers r ⊔ Subgroup.zpowers s
-    rw [Subgroup.zpowers_eq_closure, Subgroup.zpowers_eq_closure, ← Subgroup.closure_union,
-      Set.insert_eq]
-  have hσ2 : σ ^ 2 = 1 := Subtype.ext (by simp [σ, pow_two, hs])
-  have hrel' : σ * ρ * σ⁻¹ = ρ⁻¹ := Subtype.ext (by simpa [σ, ρ] using hrel)
-  have hσρ : σ ∉ Subgroup.zpowers ρ := by
-    intro hm
-    apply hsr
-    obtain ⟨k, hk⟩ := Subgroup.mem_zpowers_iff.mp hm
-    exact Subgroup.mem_zpowers_iff.mpr ⟨k, by simpa [σ, ρ] using congrArg Subtype.val hk⟩
-  have hρ4 : orderOf ρ = 4 := by rw [← Subgroup.orderOf_coe]; exact hr
-  have := CFSG.GorensteinWalter.dihedral_of_generators_of_not_mem ρ σ hgen hσ2 hrel' hσρ
-  rwa [hρ4] at this
-
 
 theorem mem_closure_dihedral {G : Type*} [Group G] {r s : G} (hs : s * s = 1)
     (hrel : s * r * s⁻¹ = r⁻¹) {d : G} (hd : d ∈ Subgroup.closure ({r, s} : Set G)) :
@@ -285,7 +258,7 @@ theorem exists_D [Finite G] (h : HSSetting z V) {t : G} (htK : t ∈ hsK z) (htQ
       calc s' = s' * s * s := by rw [mul_assoc, hss, mul_one]
         _ = 1 := by rw [this, hss]
   set D := Subgroup.closure ({r, s} : Set G) with hD
-  obtain ⟨eD⟩ := nonempty_closure_equiv_dihedral hro hss hrel hsX
+  obtain ⟨eD⟩ := ComponentClassification.CatFactsSmall.dihedral_of_gens hro hss hrel hsX
   have hDcard : Nat.card D = 8 := by
     rw [Nat.card_congr eD.toEquiv, DihedralGroup.nat_card]
   have hsS : s ∈ sPrime φ t := ⟨hAt hsA, hsmemH, by rw [hφs]; exact inV5_swap01⟩

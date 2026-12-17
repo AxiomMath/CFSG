@@ -10,25 +10,6 @@ open Subgroup CFSG.GH74.GLS.Bg.Thompson CFSG.Quasithin
 
 variable {X : Type} [Group X] {T P Q : Subgroup X} {x z f h : X}
 
-theorem mem_normalizer_of_conj_le [Finite X] {A : Subgroup X} {g : X}
-    (h : ∀ a ∈ A, g⁻¹ * a * g ∈ A) : g ∈ normalizer (A : Set X) := by
-  have hmap : A.map (MulAut.conj g⁻¹).toMonoidHom = A := by
-    refine Subgroup.eq_of_le_of_card_ge ?_ ?_
-    · rintro y ⟨a, ha, rfl⟩
-      simpa using h a ha
-    · rw [Subgroup.card_map_of_injective (MulAut.conj g⁻¹).injective]
-  rw [Subgroup.mem_normalizer_iff]
-  intro a
-  constructor
-  · intro ha
-    have : a ∈ A.map (MulAut.conj g⁻¹).toMonoidHom := by rw [hmap]; exact ha
-    obtain ⟨b, hb, rfl⟩ := this
-    have e : g * (g⁻¹ * b * g) * g⁻¹ = b := by group
-    simpa [e] using hb
-  · intro ha
-    have := h _ ha
-    simpa [mul_assoc] using this
-
 theorem exists_sylow_ge [Finite X] {N K : Subgroup X} (hKN : K ≤ N) (hK : IsPGroup 2 ↥K) :
     ∃ S : Subgroup X, K ≤ S ∧ S ≤ N ∧ IsPGroup 2 ↥S ∧ ¬ 2 ∣ S.relIndex N := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
@@ -53,22 +34,6 @@ theorem exists_sylow_ge [Finite X] {N K : Subgroup X} (hKN : K ≤ N) (hK : IsPG
       rw [hS']
     rw [this]
     exact Sylow.not_dvd_index S
-
-theorem le_of_sylow_le [Finite X] {N U S : Subgroup X} (hUS : U ≤ S) (hSN : S ≤ N)
-    (hS : IsPGroup 2 ↥S) (hU : ¬ 2 ∣ U.relIndex N) : S ≤ U := by
-  have h1 := Subgroup.relIndex_mul_relIndex U S N hUS hSN
-  have hdvd : U.relIndex S ∣ U.relIndex N := ⟨S.relIndex N, h1.symm⟩
-  obtain ⟨k, hk⟩ := (IsPGroup.iff_card.1 hS)
-  have h2 : U.relIndex S ∣ 2 ^ k := hk ▸ Subgroup.relIndex_dvd_card U S
-  obtain ⟨i, hi, hi'⟩ := (Nat.dvd_prime_pow Nat.prime_two).1 h2
-  have : i = 0 := by
-    by_contra hne
-    apply hU
-    refine dvd_trans ?_ hdvd
-    rw [hi']
-    exact dvd_pow_self 2 hne
-  rw [this, pow_zero] at hi'
-  exact Subgroup.relIndex_eq_one.1 hi'
 
 namespace Cfg34
 
@@ -164,7 +129,7 @@ theorem mem_PQ {y : X} : y ∈ P ⊔ Q ↔ ∃ p ∈ P, ∃ q ∈ Q, y = p * q :
     obtain ⟨p, hp, q, hq, rfl⟩ := hy'
     exact ⟨p, hp, q, hq, rfl⟩
   · rintro ⟨p, hp, q, hq, rfl⟩
-    exact (P ⊔ Q).mul_mem (mem_sup_left hp) (mem_sup_right hq)
+    exact (P ⊔ Q).mul_mem (Subgroup.mem_sup_left hp) (Subgroup.mem_sup_right hq)
 
 theorem R_le : P ⊔ Q ≤ T := sup_le c.P_le c.Q_le
 

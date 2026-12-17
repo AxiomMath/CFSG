@@ -11,6 +11,10 @@ public import CFSG.RankThree.PartOne.K1214.Basic
 import CFSG.Timmesfeld.Orders.Exceptional
 public import CFSG.LocalAnalysis.EvenBN.Common.CommutatorFixed
 public import CFSG.Quasithin.Vol2.Ch12Sec6KGComp
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Shared.Mathlib.GroupTheory.Index_3
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement_3
+import CFSG.Shared.Mathlib.RingTheory.RegularLocalRing.Defs_14
 
 public section
 
@@ -32,9 +36,9 @@ theorem exists_E9_g24 {K : Type}
     rw [Subgroup.coe_mul, Subgroup.coe_mul, ← hx, ← hy, ← map_mul, ← map_mul, mul_comm x y]
   · rintro _ ⟨x, rfl⟩
     rw [← map_pow, show x ^ 3 = 1 from funext fun i =>
-      LinearThreeFourOuter.units_pow_three hK (x i), map_one]
+      units_pow_three_of_card_four hK (x i), map_one]
   · rw [← Nat.card_congr (MonoidHom.ofInjective hinj).toEquiv, Nat.card_fun,
-      LinearThreeFourOuter.card_units_eq_three hK, Nat.card_eq_fintype_card, Fintype.card_fin]
+      nat_card_units_of_card_four hK, Nat.card_eq_fintype_card, Fintype.card_fin]
     rfl
 
 
@@ -52,7 +56,7 @@ theorem not_nine_dvd_card_centralizer_g2c (hK : Nat.card K = 4) :
     even_G2_highest_long_root_centralizer K
   rw [hC]
   intro h9
-  have e1 := CFSG.RankThree.PartOne.K1214.card_sup_mul_card_inf_of_le_normalizer hRN
+  have e1 := GH74.GLS.Stage1.Thm3.Sec4.M.card_sup_mul_card_inf hRN
   rw [hQR, Subgroup.card_bot, mul_one] at e1
   have hR : Nat.card (g2RankOne K g2ir) = 60 := by
     rw [← hρr, ← Nat.card_congr (MonoidHom.ofInjective hρi).toEquiv,
@@ -103,7 +107,7 @@ theorem false_of_autConf_g24 (hK : Nat.card K = 4) (h34 : ¬ IsPSL 3 2 2 (adjoin
     (h : AutConf (adjointGroup Tag.G2 K) ν Lb Pb) (hP : Nat.card Pb = 9) : False := by
   have : CharP K 2 := LinearFieldFour.charP_two_of_card_eq_four hK
   have := finite_modGL (τ := Tag.G2) (K := K)
-  have hU := isSylowTwoOf_g2U (K := K)
+  have hU := SBd8.g2Std_isSylowTwoOf (F := K)
   obtain ⟨S, hS, hSν⟩ := h.sylow
   obtain ⟨g, hg⟩ := exists_map_conj_eq hS hU
   have h' := h.map (MulAut.conj g)
@@ -132,7 +136,7 @@ theorem false_of_autConf_g24 (hK : Nat.card K = 4) (h34 : ¬ IsPSL 3 2 2 (adjoin
     rw [← hc, pinnedX_zero]
     rfl
   set Pb' := Pb.map (MulAut.congr (MulAut.conj g)).toMonoidHom
-  have hcj := conj_injective_of_center_eq_bot (center_adjointGroup_eq_bot (τ := Tag.G2) (K := K))
+  have hcj := conj_inj_of_center_bot (center_adjointGroup_eq_bot (τ := Tag.G2) (K := K))
   have hPin : Pb' ≤ (MulAut.conj : adjointGroup Tag.G2 K →* MulAut _).range := fun p hp => by
     have h3 : p ^ 3 = 1 := h'.elem.2 p hp
     have hp4 : p = p * p * (p * p) := by

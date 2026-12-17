@@ -5,6 +5,7 @@ public import CFSG.Milestones.ASVolI.F4N.CPset
 import all CFSG.Milestones.ASVolI.F4
 import all CFSG.Milestones.ASVolI.F4Reductions
 public import CFSG.Milestones.ASVolI.F4N.L23b
+import CFSG.Shared.Milestones.ASVolI.F4Native
 
 public section
 
@@ -87,7 +88,7 @@ theorem burnsideF4nC_F420_tits (h45 : F_4_5) (h46 : F_4_6) :
   obtain ⟨Md⟩ := burnsideF4nC_model hyp
   have hι := incl_faithful M₁ M₂
   have hιs : (incl M₁ M₂).IsSmall GLKind.Tits.m :=
-    burnsideF4b_IotaSmall_of (burnsideF4n_facts46All h46) h45 .Tits 2 1 E ⊤ M₁ M₂ hyp
+    burnsideF4b_IotaSmall_of (burnsideF4k_facts46All h46) h45 .Tits 2 1 E ⊤ M₁ M₂ hyp
   have Fβ := burnsideF4n_facts46_at h46 hyp β hβ
   have Fι := burnsideF4n_facts46_at h46 hyp (incl M₁ M₂) hι
   obtain ⟨a₀, rfl⟩ := burnsideF4n_exists_a0 β hcc
@@ -117,8 +118,8 @@ theorem burnsideF4nC_F420_tits (h45 : F_4_5) (h46 : F_4_6) :
     obtain ⟨a', rfl⟩ := stv_xv_le_range_f1 β (burnsideF4nC_N1set_le β _ _ hs')
     obtain ⟨g, ⟨hgx, hgl⟩, hg⟩ := burnsideF4nC_md_trans h45 h46 hyp (incl M₁ M₂) hι hιs Md hcι
       hcclι _ _ ((hN1 a).1 hs) _ ((hN1 a').1 hs')
-    have hQι := burnsideF4b_QNormalized 2 (inferInstance : (⊤ : Subgroup E).Normal) (incl M₁ M₂)
-    have hQβ := burnsideF4b_QNormalized 2 (inferInstance : (⊤ : Subgroup E).Normal) β
+    have hQι := burnsideF4k_QNormalized 2 (inferInstance : (⊤ : Subgroup E).Normal) (incl M₁ M₂)
+    have hQβ := burnsideF4k_QNormalized 2 (inferInstance : (⊤ : Subgroup E).Normal) β
     have hQxι : Qu 2 ⊤ (incl M₁ M₂) (incl M₁ M₂).xv = Qx 2 ⊤ (incl M₁ M₂) :=
       Qvert_baseVert hQι false
     have hQlι : Qu 2 ⊤ (incl M₁ M₂) (incl M₁ M₂).lv = Ql 2 ⊤ (incl M₁ M₂) :=

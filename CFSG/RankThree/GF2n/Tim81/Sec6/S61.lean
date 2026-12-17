@@ -33,8 +33,8 @@ theorem Sec6Hyp.stmt61a (hS : Sec6Hyp M V) :
   have hAxne : conjSubgroup x (conjSubgroup g V) ≠ ⊥ := by
     intro h
     have h1 : conjSubgroup g V = ⊥ :=
-      (conjSubgroup_eq_bot_iff (g := x) (A := conjSubgroup g V)).mp h
-    exact hR.toHyp.ne_bot ((conjSubgroup_eq_bot_iff (g := g) (A := V)).mp h1)
+      (LargeExtraspecial.S8.conjSubgroup_eq_bot_iff (g := x) (A := conjSubgroup g V)).mp h
+    exact hR.toHyp.ne_bot ((LargeExtraspecial.S8.conjSubgroup_eq_bot_iff (g := g) (A := V)).mp h1)
   have hne : conjSubgroup x (conjSubgroup g V) ⊓ (conjSubgroup g V ⊔ Pc M V) ≠ ⊥ := by
     rw [inf_eq_left.mpr hAxle]
     exact hAxne
@@ -52,9 +52,9 @@ theorem Sec6Hyp.stmt61a (hS : Sec6Hyp M V) :
     have h := mem_normalizer_iff_conjSubgroup_eq.mpr hgyV
     rwa [hR.toHyp.normalizer_eq] at h
   have hconjP : conjSubgroup (g⁻¹ * y * g) (Pc M V) = Pc M V :=
-    conjSubgroup_eq_self_iff.mpr (hR.toHyp.le_normalizer_Pc hgyM)
+    LargeExtraspecial.S9.TIX.conjSubgroup_eq_self_iff.mpr (hR.toHyp.le_normalizer_Pc hgyM)
   have hyMself : conjSubgroup y M = M :=
-    conjSubgroup_eq_self_iff.mpr (Subgroup.le_normalizer hyM)
+    LargeExtraspecial.S9.TIX.conjSubgroup_eq_self_iff.mpr (Subgroup.le_normalizer hyM)
   have hyPconj : conjSubgroup y (conjSubgroup g (Pc M V)) = conjSubgroup g (Pc M V) := by
     calc conjSubgroup y (conjSubgroup g (Pc M V)) = conjSubgroup (y * g) (Pc M V) :=
           (conjSubgroup_mul y g (Pc M V)).symm
@@ -66,11 +66,11 @@ theorem Sec6Hyp.stmt61a (hS : Sec6Hyp M V) :
   have hyL : conjSubgroup y (lOf M V g) = lOf M V g := by
     rw [lOf, conjSubgroup_inf, hyPconj, hyMself]
   have hyP : conjSubgroup y (Pc M V) = Pc M V :=
-    conjSubgroup_eq_self_iff.mpr (hR.toHyp.le_normalizer_Pc hyM)
+    LargeExtraspecial.S9.TIX.conjSubgroup_eq_self_iff.mpr (hR.toHyp.le_normalizer_Pc hyM)
   have hyLP : conjSubgroup y (lOf M V g ⊔ Pc M V) = lOf M V g ⊔ Pc M V := by
-    rw [conjSubgroup_sup, hyL, hyP]
+    rw [CGT.Timmesfeld75.conjSubgroup_sup_eq_sup, hyL, hyP]
   have hpN : conjSubgroup p (lOf M V g ⊔ Pc M V) = lOf M V g ⊔ Pc M V :=
-    conjSubgroup_eq_self_iff.mpr (Subgroup.le_normalizer (Subgroup.mem_sup_right hpP))
+    LargeExtraspecial.S9.TIX.conjSubgroup_eq_self_iff.mpr (Subgroup.le_normalizer (Subgroup.mem_sup_right hpP))
   have hxy : x = p * y := by
     rw [hy]
     group
@@ -92,11 +92,11 @@ theorem card_conj_Pc_inf_kOf (h : RootHyp M V) (hS : Sec45Shape M V H h₀) :
     exact le_sup_right
   have hcardP : Nat.card ↥(imgK V H (conjSubgroup h₀ (Pc M V))) = 2 ^ (2 * l) := by
     obtain ⟨y, hyH, hPy, -, -⟩ := h.exists_mem_conj_eq_of_eq_sup hS.Pc_le hS.hH
-    rw [hPy, imgK_conjSubgroup hyH hS.Pc_le, card_conjSubgroup]
+    rw [hPy, imgK_conjSubgroup hyH hS.Pc_le, Stroth80.natCard_conjSubgroup]
     exact h.card_imgK_eq_two_pow hS.Pc_le hS.le_pCore hS.hH hS.not_le ψ hl
   have hsplit := RootHyp.card_imgK_mul_card_inf (V := V) (H := H)
     (X := conjSubgroup h₀ (Pc M V)) hXH
-  rw [hcardP, card_conjSubgroup (h₀) (Pc M V)] at hsplit
+  rw [hcardP, Stroth80.natCard_conjSubgroup (h₀) (Pc M V)] at hsplit
   have hV : Nat.card V ^ 2 = 2 ^ (2 * l) := by
     rw [hw.card_V, ← pow_mul]
     congr 1

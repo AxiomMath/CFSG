@@ -39,7 +39,7 @@ theorem diagField_xPar
       ((xPar F γ ((rootChar a γ : K) * σ c) : adjointGroup τ K) : ModGL τ K) := by
   rw [xPar_of_isRoot hγ, xPar_of_isRoot hγ, RootOperatorFamily.coe_eltElement,
     RootOperatorFamily.coe_eltElement, RootDetectExc.units_map_entrywiseHom_eltUnit,
-    RootDetectExc.rootDiagUnit_conj_eltUnit]
+    LieType.SeitzGeneration.ExcHigh.rootDiagUnit_conj_rootElt]
 
 theorem modelDiagField_of_adjDiagFieldForm
     (F : RootOperatorFamily τ) {S : Type*} [Group S] (Δ : UniversalRootDatum S)

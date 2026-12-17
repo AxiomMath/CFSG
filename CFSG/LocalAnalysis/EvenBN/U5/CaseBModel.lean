@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.EvenBN.U5.ModelA2N2Two
 public import CFSG.LocalAnalysis.EvenBN.U5.Sec3FThree
+import CFSG.Mathlib.Algebra.Group.Commutator
 
 public noncomputable section
 
@@ -59,22 +60,6 @@ section Commutator
 
 variable {G' : Type*} [Group G']
 
-omit [Field K] in
-theorem commutatorElement_mul_mul_of_commute {y y' z z' : G'} (h1 : Commute z y')
-    (h2 : Commute z z') (h3 : Commute z' y) :
-    ⁅y * z, y' * z'⁆ = ⁅y, y'⁆ := by
-  have e1 : z * y' * z' * z⁻¹ = y' * z' := by
-    calc z * y' * z' * z⁻¹ = y' * (z * z') * z⁻¹ := by rw [h1.eq]; group
-      _ = y' * (z' * z) * z⁻¹ := by rw [h2.eq]
-      _ = y' * z' := by group
-  have e2 : z' * y⁻¹ * z'⁻¹ = y⁻¹ := by
-    rw [(h3.inv_right).eq, mul_inv_cancel_right]
-  calc ⁅y * z, y' * z'⁆ = y * (z * y' * z' * z⁻¹) * y⁻¹ * z'⁻¹ * y'⁻¹ := by
-        rw [commutatorElement_def]
-        group
-    _ = y * y' * (z' * y⁻¹ * z'⁻¹) * y'⁻¹ := by rw [e1]; group
-    _ = ⁅y, y'⁆ := by rw [e2, commutatorElement_def]
-
 end Commutator
 
 theorem commutator_A₂sub_Isub_inf_N₂sub : ⁅A₂sub h, Isub h ⊓ N₂sub h⁆ = A₂sub h := by
@@ -82,7 +67,7 @@ theorem commutator_A₂sub_Isub_inf_N₂sub : ⁅A₂sub h, Isub h ⊓ N₂sub h
   have := finite_hypSU (hK := h)
   set Y := ⁅A₂sub h, Isub h ⊓ N₂sub h⁆ with hY
   have hnorm : ∀ j ∈ Isub h ⊓ N₂sub h, j ∈ normalizer (A₂sub h : Set (hypSU h 2 1)) :=
-    fun j hj => N₂sub_sup_Isub_le_normalizer_A₂sub (mem_sup_right (Subgroup.mem_inf.1 hj).1)
+    fun j hj => N₂sub_sup_Isub_le_normalizer_A₂sub (Subgroup.mem_sup_right (Subgroup.mem_inf.1 hj).1)
   have hYA : Y ≤ A₂sub h := commutator_le.2 fun a ha j hj => by
     have h1 : j * a⁻¹ * j⁻¹ ∈ A₂sub h := (mem_normalizer_iff.1 (hnorm j hj) a⁻¹).1 (inv_mem ha)
     rw [show ⁅a, j⁆ = a * (j * a⁻¹ * j⁻¹) by rw [commutatorElement_def]; group]
@@ -119,15 +104,15 @@ theorem commutator_A₂sub_Isub_inf_N₂sub : ⁅A₂sub h, Isub h ⊓ N₂sub h
       (fun b => ?_) (fun b => ?_) (fun b => ?_)
     · obtain ⟨x, hx, x1, x2, x3⟩ := exists_A₂sub_coord h (b / (1 + a⁻¹)) 0 0
       obtain ⟨hy, y1, y2, y3⟩ := key x hx
-      exact ⟨_, mem_sup_left hy, by rw [y1, x1, div_mul_cancel₀ _ hne1], by rw [y2, x2, zero_mul],
+      exact ⟨_, Subgroup.mem_sup_left hy, by rw [y1, x1, div_mul_cancel₀ _ hne1], by rw [y2, x2, zero_mul],
         by rw [y3, x3, zero_mul]⟩
     · obtain ⟨x, hx, x1, x2, x3⟩ := exists_A₂sub_coord h 0 (b / (1 + (h.bar a / a)⁻¹)) 0
       obtain ⟨hy, y1, y2, y3⟩ := key x hx
-      exact ⟨_, mem_sup_left hy, by rw [y1, x1, zero_mul], by rw [y2, x2, div_mul_cancel₀ _ hne2],
+      exact ⟨_, Subgroup.mem_sup_left hy, by rw [y1, x1, zero_mul], by rw [y2, x2, div_mul_cancel₀ _ hne2],
         by rw [y3, x3, zero_mul]⟩
     · obtain ⟨x, hx, x1, x2, x3⟩ := exists_A₂sub_coord h 0 0 (b / (1 + h.bar a))
       obtain ⟨hy, y1, y2, y3⟩ := key x hx
-      exact ⟨_, mem_sup_left hy, by rw [y1, x1, zero_mul], by rw [y2, x2, zero_mul],
+      exact ⟨_, Subgroup.mem_sup_left hy, by rw [y1, x1, zero_mul], by rw [y2, x2, zero_mul],
         by rw [y3, x3, div_mul_cancel₀ _ hne3]⟩
   have hZY : ZPsub h ≤ Y := by
     refine ZPsub_le_commutator_A₂sub.trans ?_
@@ -137,11 +122,11 @@ theorem commutator_A₂sub_Isub_inf_N₂sub : ⁅A₂sub h, Isub h ⊓ N₂sub h
       mem_normalizer_fintype fun y hy => by
         rw [ZPsub_commute hz (A₂sub_le_U (hYA hy)), mul_inv_cancel_right]
         exact hy
-    obtain ⟨y, hy, z, hz, rfl⟩ := exists_mul_of_mem_sup_of_le_normalizer hZn hu
-    obtain ⟨y', hy', z', hz', rfl⟩ := exists_mul_of_mem_sup_of_le_normalizer hZn hv
-    rw [commutatorElement_mul_mul_of_commute (ZPsub_commute hz (A₂sub_le_U (hYA hy')))
+    obtain ⟨y, hy, z, hz, rfl⟩ := ABGTheoremB.exists_mul_of_mem_sup hZn hu
+    obtain ⟨y', hy', z', hz', rfl⟩ := ABGTheoremB.exists_mul_of_mem_sup hZn hv
+    rw [commutatorElement_mul_mul (ZPsub_commute hz (A₂sub_le_U (hYA hy')))
       (ZPsub_commute hz (ZPsub_le_U hz')) (ZPsub_commute hz' (A₂sub_le_U (hYA hy)))]
-    exact commutator_mem_commutator hy hy' |> fun h' => commutator_le_self' Y h'
+    exact commutator_mem_commutator hy hy' |> fun h' => Subgroup.commutator_le_self Y h'
   exact le_antisymm hYA (by rw [← hYZ]; exact sup_le le_rfl hZY)
 
 namespace Data

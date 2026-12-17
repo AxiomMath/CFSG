@@ -94,3 +94,16 @@ structure Ctx13 (t : G) (L S : Subgroup G) (x₁ x₂ lam rho tau om : G) : Prop
   CK_rho : ctxK t tau x₁ x₂ rho ⊓ centralizer ({rho} : Set G) = closure {t, om} ⊔ zpowers rho
 
 end CFSG.OddStandard.SmallF3.HarrisU33
+
+end
+
+namespace CFSG.OddStandard.SmallF3.HarrisU33.S4B
+open Subgroup
+variable {G : Type} [Group G] [Finite G] {t : G} {L : Subgroup G} {S : Subgroup G} {x₁ : G} {x₂ : G} {lam : G} {rho : G} {tau : G} {om : G}
+
+public theorem lam_sq (hc : Ctx13 t L S x₁ x₂ lam rho tau om) : lam * lam = 1 := by
+  have h := pow_orderOf_eq_one lam
+  rw [hc.wreath.ord_lam] at h
+  simpa [pow_two] using h
+
+end CFSG.OddStandard.SmallF3.HarrisU33.S4B

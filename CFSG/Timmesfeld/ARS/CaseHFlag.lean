@@ -18,11 +18,6 @@ section Flag
 variable (h : Hyp G R) (hH : SigmaEqLambda R)
 include h hH
 
-omit h hH in
-theorem gen_pair (E D : Subgroup G) : gen {E, D} = E ⊔ D :=
-  le_antisymm (gen_le fun B hB => by rcases hB with rfl | rfl; exacts [le_sup_left, le_sup_right])
-    (sup_le (le_gen (Set.mem_insert _ _)) (le_gen (Set.mem_insert_of_mem _ rfl)))
-
 theorem mem_normSet_of_mem_lambdaSet {E D X : Subgroup G} (hE : E ∈ R)
     (hD : D ∈ lambdaSet R E) (hX : X ∈ lambdaSet R E) (hXV : ¬ X ≤ E ⊔ D) :
     X ∈ normSet R (E ⊔ D) ∧ ¬ Commuting X (E ⊔ D) := by
@@ -51,7 +46,7 @@ theorem exists_conj_of_mem_lambdaSet {E D X Y : Subgroup G} (hE : E ∈ R)
     · exact hD
     · exact mem_lambdaSet_comm hE hD
     · exact absurd rfl hPQ
-  have hgen : gen S = E ⊔ D := gen_pair E D
+  have hgen : gen S = E ⊔ D := CaseB.gen_pair E D
   obtain ⟨hXn, hXc⟩ := mem_normSet_of_mem_lambdaSet h hH hE hD hX hXV
   obtain ⟨hYn, hYc⟩ := mem_normSet_of_mem_lambdaSet h hH hE hD hY hYV
   rw [← hgen] at hXn hXc hYn hYc

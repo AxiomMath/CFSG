@@ -4,6 +4,7 @@ public import CFSG.HardMathSupport.Solomon.UniquenessMaximal.Lemma86Aux8
 public import CFSG.HardMathSupport.Solomon.UniquenessMaximal.Lemma86Aux3
 public import CFSG.LocalAnalysis.GLTheoremB.Lemma99Inputs
 public import CFSG.LocalAnalysis.GLTheoremB.PCompLift
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -17,29 +18,13 @@ namespace LinPkg
 
 variable {Q N : Subgroup G} (P : LinPkg Q N)
 
-theorem mem_normalizer_map {X Y : Type*} [Group X] [Group Y] (f : X →* Y) {J : Subgroup X}
-    {g : X} (hg : g ∈ Subgroup.normalizer (J : Set X)) :
-    f g ∈ Subgroup.normalizer ((J.map f : Subgroup Y) : Set Y) := by
-  rw [Subgroup.mem_normalizer_iff]
-  intro z
-  constructor
-  · rintro ⟨y, hy, rfl⟩
-    exact ⟨g * y * g⁻¹, (Subgroup.mem_normalizer_iff.1 hg y).1 hy, by simp⟩
-  · rintro ⟨y', hy', hz⟩
-    refine ⟨g⁻¹ * y' * g, ?_, ?_⟩
-    · have := (Subgroup.mem_normalizer_iff.1 (inv_mem hg) y').1 hy'
-      simpa using this
-    · have : z = (f g)⁻¹ * (f g * z * (f g)⁻¹) * f g := by group
-      rw [this, ← hz]
-      simp
-
 theorem rB_mem_normalizer_of_simple (i11 : Input11_3) (hK : CFSG.Open.IsKGroup ↥N) {p : ℕ} (hp : p.Prime)
     (hp2 : p ≠ 2) (hQ2 : IsPGroup 2 Q) {B : Subgroup G} (hBN : B ≤ N)
     (hBmax : GLAIsBmax p (B.subgroupOf N)) {Lt : Subgroup (MulAut P.V)}
     (hsn : IsSubnormal Lt P.ρ.range) (hsimple : IsSimpleGroup ↥Lt)
     (hnab : ∃ a b : ↥Lt, a * b ≠ b * a) (hpL : p ∣ Nat.card Lt) (b : B) :
     P.rB hBN b ∈ Subgroup.normalizer (Lt : Set (MulAut P.V)) := by
-  have hLX : Lt ≤ P.ρ.range := isSubnormal_le' hsn
+  have hLX : Lt ≤ P.ρ.range := LocalAnalysis.GLTheoremA.I142N.isSubnormal_le hsn
   have hcomp := glaPComponent_of_simple hp hLX hsn hsimple hnab hpL
   rw [MonoidHom.range_eq_map] at hcomp
   have hker : Nat.Coprime p (Nat.card ↥((⊤ : Subgroup ↥N) ⊓ P.ρ.ker)) := by
@@ -74,7 +59,7 @@ theorem rB_mem_normalizer_of_simple (i11 : Input11_3) (hK : CFSG.Open.IsKGroup �
     by_contra h
     exact i11 ↥N hK p hp hp2 (B.subgroupOf N) hBmax J hJ h hcenter
   have h1 := hnorm (Subgroup.mem_subgroupOf.2 b.2 : (⟨b, hBN b.2⟩ : ↥N) ∈ B.subgroupOf N)
-  have h2 := mem_normalizer_map P.ρ h1
+  have h2 := map_mem_normalizer P.ρ h1
   rw [hJmap] at h2
   exact h2
 

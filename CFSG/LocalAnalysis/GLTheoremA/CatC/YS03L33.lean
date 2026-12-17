@@ -54,7 +54,7 @@ theorem kd1912TwoL33_holds : KD1912TwoL33 := by
     rw [Nat.card_congr (MulAut.congr eS).toEquiv]
     exact card_mulAut_A2 q hv hq
   have hA13 : Nat.card A ≤ 13 := by
-    obtain ⟨k, hk⟩ := exists_card_eq_pow_of_isElemAbelian (p := 13) (by norm_num) hA
+    obtain ⟨k, hk⟩ := RankThreeUC.S15.two_le_pRank_centralizer_aux_card_pow (p := 13) (by norm_num) hA
     have hdvd : Nat.card A ∣ Nat.card (MulAut S) := Subgroup.card_subgroup_dvd_card A
     rw [hk, hcard] at hdvd
     rw [hk]

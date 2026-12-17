@@ -2,6 +2,10 @@ module
 
 public import CFSG.GroupTheory.ThompsonTransferCount
 public import CFSG.CGT.Stroth77.Section42Fusion
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.GroupTheory.Index
+import CFSG.Mathlib.GroupTheory.Nilpotent.LowerCentralSeries
+import CFSG.Shared.Mathlib.Algebra.Group.Conj
 
 public section
 
@@ -49,7 +53,7 @@ theorem false_of_harada_count [IsSimpleGroup G] (hnonab : ∃ a b : G, a * b ≠
       2 ^ (k + 1) * Nat.card ↥((S : Subgroup G) ⊓ Subgroup.centralizer {y}) ∣
         Nat.card ↥(Subgroup.centralizer {x ^ 2 ^ k}))
     (hconj : ∀ g : G, g⁻¹ * x * g ∉ U) : False := by
-  refine EvenSporadicStandard.not_exists_normal_index_two_of_nonabelian hnonab
+  refine not_exists_normal_index_two hnonab
     (ThompsonTransferCount.exists_normal_index_two_of_count S.isPGroup S.not_dvd_index hU hxS
       hxU hconj ?_)
   intro g k hk hgS hgU
@@ -67,13 +71,13 @@ theorem false_of_harada_count [IsSimpleGroup G] (hnonab : ∃ a b : G, a * b ≠
   obtain ⟨l, -, hl, -⟩ := Stroth42.exists_pow_eq_of_even hxz hz2 hz1 hk'
   rw [h2k] at hl
   have hrz : IsConj (y ^ 2 ^ l) z := by
-    rw [hy, Stroth42.conj_pow', hl]
+    rw [hy, Wreathed.BrauerWong.inv_conj_pow, hl]
     exact Stroth42.isConj_of_conj_eq rfl
   rcases Nat.eq_zero_or_pos l with rfl | hl1
   · rw [pow_zero, pow_one] at hrz
     exact absurd hrz (h6' y hgS hgU (Stroth42.mul_self_eq_one_of_isConj hrz hz2))
   · have hrD := Stroth42.pow_mem_of_mul_self hl1 huvD huv hz2
-      (Stroth42.mul_self_mem_of_relIndex hU hgS) (h5 y hgS) h6 hrz
+      (mul_self_mem_of_relIndex hU hgS) (h5 y hgS) h6 hrz
     obtain ⟨p, hpU, hp⟩ := Stroth42.exists_conj_pow_eq hPU hz2 hz1 h3 hrD hrz
     have hy'S : p⁻¹ * y * p ∈ (S : Subgroup G) :=
       (S : Subgroup G).mul_mem ((S : Subgroup G).mul_mem ((S : Subgroup G).inv_mem (hUS hpU)) hgS)

@@ -7,6 +7,7 @@ import CFSG.SignalizerFunctorTheorem.McBride.Prelim.Generation
 import CFSG.GroupTheory.ElemAbelianClosure
 public import CFSG.Adapters.ProjectiveSpecialLinear
 public import CFSG.RankThree.PartTwo.Sec21.Implications
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -17,13 +18,6 @@ open CFSG CFSG.RankThree CFSG.RankThree.LocalRank CFSG.RankThree.PartTwo
 section Aux
 
 variable {G : Type} [Group G] [Finite G]
-
-omit [Finite G] in
-private theorem mem_normalizer_commutator {H K : Subgroup G} {g : G}
-    (hH : g ∈ Subgroup.normalizer (H : Set G)) (hK : g ∈ Subgroup.normalizer (K : Set G)) :
-    g ∈ Subgroup.normalizer ((⁅H, K⁆ : Subgroup G) : Set G) := by
-  rw [Subgroup.mem_normalizer_iff_map_conj_eq] at hH hK ⊢
-  rw [Subgroup.map_commutator, hH, hK]
 
 private theorem centralizer_le_of_mem_zpowers {c y : G} (hc3 : c ^ 3 = 1) (hc1 : c ≠ 1)
     (hy : y ∈ Subgroup.zpowers c) (hy1 : y ≠ 1) :
@@ -152,7 +146,7 @@ private theorem exists_invariant_two_subgroup {a c : G} {F : Subgroup G}
     3 2 Nat.prime_three Nat.prime_two F T (CFSG.Open.IsElemAbelian.isPGroup hFe) hFN hcop hev
   have hS2 : IsPGroup 2 ((S0 : Subgroup T).map T.subtype) := S0.isPGroup.map _
   refine ⟨(S0 : Subgroup T).map T.subtype, Subgroup.map_subtype_le _, hS2, hS1, hSN, ?_⟩
-  refine Sec21.eq_bot_of_isPGroup_two_of_odd (hS2.to_le inf_le_left) ?_
+  refine eq_bot_of_two_group_odd (hS2.to_le inf_le_left) ?_
   exact Odd.of_dvd_nat hodd
     (Subgroup.card_dvd_of_le (inf_le_inf_right _ (Subgroup.map_subtype_le _)))
 
@@ -231,7 +225,7 @@ theorem exists_bR {G : Type} [Group G] [Finite G] {E F : Subgroup G} {a c : G}
   · exact (hRH.trans inf_le_left).trans hST
   · exact hRH.trans inf_le_right
   · intro f hf
-    exact mem_normalizer_commutator (hFH hf) (hFK hf)
+    exact mem_normalizer_commutator_of_mem (hFH hf) (hFK hf)
   · intro r hr hcr
     have hrS : r ∈ S := (Subgroup.mem_inf.mp (hRH hr)).1
     have hrc : r ∈ Subgroup.centralizer ({c} : Set G) := by

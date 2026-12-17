@@ -15,11 +15,6 @@ open CFSG.HardMathSupport.Timmesfeld.Coordinator CFSG.HardMathSupport.Timmesfeld
     Subgroup.center S = ⊥ → r ≠ 2 → r ≠ 3 → 3 ∣ f →
       CFSG.Open.pRank 3 (⊤ : Subgroup (MulAut S)) ≤ CFSG.Open.pRank 3 (⊤ : Subgroup S) + 1
 
-theorem classical_of_lieModel_plus {X : Type} [Group X] {n r f : ℕ}
-    (hm : CFSG.Blueprint.LieModel X .POmegaPlus n r f) :
-    StatedClassicalModel X .POmegaPlus n r f :=
-  CFSG.Blueprint.LieModel.statedClassicalModel hm (by decide)
-
 theorem multiplier_orders_dvd_two (r f : ℕ) :
     ((genericOrders .POmegaPlus 4 r f).1 ∣ 2 ∧ (genericOrders .POmegaPlus 4 r f).2 ∣ 2) ∧
       ((exceptionalOrders .POmegaPlus 4 r f).1 ∣ 2 ∧
@@ -34,7 +29,7 @@ theorem not_three_dvd_card_center (hGA : CFSG.Open.GriessAllModelsStatement) {L 
     [Group L] [Finite L] (hq : CFSG.Open.IsQuasisimple L) {r f : ℕ}
     (hm : StatedClassicalModel (L ⧸ Subgroup.center L) .POmegaPlus 4 r f) :
     ¬ 3 ∣ Nat.card (Subgroup.center L) := by
-  have hcen := center_centerQuotient_eq_bot hq
+  have hcen := LocalAnalysis.GLTheoremA.Y10F.center_centerQuot_eq_bot hq
   have hnc : ∃ a b : L ⧸ Subgroup.center L, a * b ≠ b * a := by
     by_contra hall
     push Not at hall
@@ -51,7 +46,7 @@ theorem not_three_dvd_card_center (hGA : CFSG.Open.GriessAllModelsStatement) {L 
     exact hab (ha.trans hb.symm)
   have hq' : CFSG.IsQuasisimple L := ⟨⟨hq.1⟩, hq.2, hnc⟩
   have h := Tables.Multiplier.center_dvd_table hGA hq' (MulEquiv.refl _)
-    (Tables.Multiplier.lieModel_of_classical hm)
+    (Quasithin.B69K.OddCovers.lieModel_of_stated hm)
   obtain ⟨⟨h1, h2⟩, h3, h4⟩ := multiplier_orders_dvd_two r f
   have h16 : (genericOrders .POmegaPlus 4 r f).1 * (genericOrders .POmegaPlus 4 r f).2 *
       ((exceptionalOrders .POmegaPlus 4 r f).1 * (exceptionalOrders .POmegaPlus 4 r f).2) ∣
@@ -74,9 +69,9 @@ theorem t1bLieHardAt_POmegaPlus_of_residual (hGA : CFSG.Open.GriessAllModelsStat
     have := hp.two_le
     omega
   subst hp3
-  have hcl := classical_of_lieModel_plus hm
+  have hcl := ComponentClassification.RankTwoExceptional.E7Sec8.statedClassicalModel_of_lieModel_POmegaPlus hm
   have hZ := not_three_dvd_card_center hGA hq hcl
-  have hcen := center_centerQuotient_eq_bot hq
+  have hcen := LocalAnalysis.GLTheoremA.Y10F.center_centerQuot_eq_bot hq
   have hA := pRank_mulAut_le_mulAut_centerQuotient hq.1 hp (L := L)
   have hS := pRank_centerQuotient_le_of_not_dvd hp hZ
   have key : CFSG.Open.pRank 3 (⊤ : Subgroup (MulAut (L ⧸ Subgroup.center L))) ≤

@@ -26,7 +26,7 @@ private theorem one_lt_rk_U (c : Ctx23L D Ch)
   have h4 : 4 ≤ Nat.card D.U := four_le_card_U c hU0 hlt
   have hV : IsElemAbelian 2 D.U := (uc22p22e_inCalV_U D).2.2.2
   have hcard : Nat.card D.U = 2 ^ rk ↥D.U :=
-    card_eq_two_pow_of_isPGroup (uc22p22e_isPGroup_of_elem hV)
+    card_eq_two_pow_of_isPGroup (RankThreeTheoremC.isPGroup_of_openIsElemAbelian hV)
   have hge : 4 ≤ 2 ^ rk ↥D.U := by rw [← hcard]; exact h4
   by_contra hle
   have hle' : rk ↥D.U ≤ 1 := by omega
@@ -41,11 +41,11 @@ private theorem not_le_sup_centralizer_of_commutator_ne_bot {X : Subgroup G}
   have hSJ : D.T ≤ Subgroup.normalizer
       ((X ⊓ Subgroup.centralizer (E3.cClos D.U 1 D.T : Set G) : Subgroup G) : Set G) := by
     refine CFSG.Quasithin.A1a.le_normalizer_inf (hTX.trans Subgroup.le_normalizer) ?_
-    exact CFSG.Quasithin.A1a.le_normalizer_centralizer
+    exact le_normalizer_centralizer_of
       (Subgroup.le_normalizer.trans
         (E3.normalizer_le_normalizer_cClos (V := D.U) (i := 1) D.T))
   have hO2X : twoResidual X ≤ X ⊓ Subgroup.centralizer (E3.cClos D.U 1 D.T : Set G) :=
-    CFSG.Quasithin.RonanE111.twoResidual_le_of_le_sup_two hSJ D.sylowM.isPGroup hX
+    TwelveEighteen.twoResidual_le_of_le_sup_two hSJ D.sylowM.isPGroup hX
   apply hC
   rw [Subgroup.commutator_comm]
   exact Subgroup.commutator_eq_bot_iff_le_centralizer.2 (hO2X.trans inf_le_right)
@@ -55,7 +55,7 @@ private theorem cClos_le_cClos_inf_of_isE' {X K A : Subgroup G}
     (hA : A ∈ E3.gammaSet D.U 0 D.T) (hK : E1.IsE 1 X D.T A K) :
     E3.cClos D.U 1 D.T ≤ E3.cClos D.U 1 (D.T ⊓ K) := by
   obtain ⟨hAT, g, hAg, hmg⟩ := hA
-  have hVg : IsPGroup 2 (conjSubgroup D.U g) := (uc22p22e_isPGroup_of_elem hV).map _
+  have hVg : IsPGroup 2 (conjSubgroup D.U g) := (RankThreeTheoremC.isPGroup_of_openIsElemAbelian hV).map _
   have hAeq : A = conjSubgroup D.U g := (E3.mQuot_eq_zero_iff hVg hAg).mp hmg
   subst hAeq
   have hA_le_W : conjSubgroup D.U g ≤ E3.wClos D.U 1 D.T := by
@@ -228,7 +228,7 @@ theorem eq_mul_U_of_isSolvable (c : Ctx23L D Ch)
     have hSC : D.T ≤ Subgroup.normalizer
         ((X ⊓ Subgroup.centralizer (E3.cClos D.U 1 D.T : Set G) : Subgroup G) : Set G) :=
       CFSG.Quasithin.A1a.le_normalizer_inf (hTX.trans Subgroup.le_normalizer)
-        (CFSG.Quasithin.A1a.le_normalizer_centralizer
+        (le_normalizer_centralizer_of
           (Subgroup.le_normalizer.trans
             (E3.normalizer_le_normalizer_cClos (V := D.U) (i := 1) D.T)))
     exact TwelveShort.eq_mul_of_le_sup (H := X) (S := D.T)

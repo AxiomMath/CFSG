@@ -2,6 +2,7 @@ module
 
 public import CFSG.GH74.QTGen4.DCopy.Quasithin.EmptyFaithful.SBd15Comp
 public import CFSG.Quasithin.EmptyFaithful.SBd14Glue
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
 
 public section
 
@@ -53,7 +54,7 @@ theorem exists_restHyp_F4 (F : Frontier15338_F4) {T Mc M V₁ V₂ Yp I L : Subg
       SBd9.prefix38_of_psl F.h113 F.hA37 F.hA38 c hL0 hlist hYL
     rcases hcase with ⟨h1, h2, h3, h4⟩ | ⟨h1, h2, h3, h4⟩
     · exact Or.inl ⟨c, hL0, hn2, hYL, hy, hY, hNL, hYY, hB, hBM, hQV, h1, h2, h3, h4⟩
-    · have hS := SBd9.sgp153_swap c.hyp.hyp c.hyp.decomp
+    · have hS := Hyp153.Sgp153_eq_inf_normalizer_V₂ c.hyp.hyp c.hyp.decomp
       have c' := SBd9.ctxComp2_swap c hYY
       have hL0' : L = conjClosure L (Sgp153 T V₂) := by rw [hS]; exact hL0
       rw [← hS] at hB hBM hQV
@@ -129,7 +130,7 @@ theorem exists_next_F4 (F : Frontier15338_F4) {T Mc M V₁ V₂ Yp I L : Subgrou
   have hY₁ : ¬ Yp ≤ L₁ := by
     intro hYL₁
     have hcent : L₁ ≤ Subgroup.centralizer (V₁ : Set G) :=
-      le_centralizer_of_isPerfect_of_card_le_four hh.decomp.card₁.le hL₁I₁
+      le_centralizer_of_perfect_of_card_le_four hh.decomp.card₁.le hL₁I₁
         (perfect_of_mem_cComp hL₁)
     obtain ⟨t', ht'T, -, -, hc2, -⟩ := SBd14.exists_swap hh.hyp hh.decomp
     obtain ⟨y₂, hy₂, y₁, hy₁, -, ⟨v₁, hv₁, hne'⟩⟩ := r.exists_pair hc2

@@ -3,6 +3,7 @@ module
 public import CFSG.Quasithin.H13.NQS134EL
 public import CFSG.Quasithin.H13.NQS134EH
 public import CFSG.Quasithin.H13.NQS134EJ
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Cyclic.Subgroup
 
 public section
 
@@ -64,7 +65,7 @@ theorem false_core (h331 : Stmt3_3_1) (h1222 : Stmt12_2_2)
   have hz := D.zV1
   have hzL := D.zL
   have hTZ : T ≤ centralizer (quasithinOmegaOneCenter T : Set G) :=
-    le_centralizer_iff.mp ((U3.s134_Z_le_center T).trans inf_le_right)
+    le_centralizer_iff.mp ((SzF53B2.B2Base.zb_le_S T).trans inf_le_right)
   obtain ⟨R⟩ := exists_rawData6 D.Wirr.2.2.1 hc
   obtain ⟨F⟩ := exists_frame5 R (D.normalizer_W_le h1332) S.h13.sylow.1 D.TW D.isSylowTwoOf_inf
   have hZK := center_eq_bot_of_simple_types (Or.inr (Or.inr hK6))
@@ -96,7 +97,7 @@ theorem false_core (h331 : Stmt3_3_1) (h1222 : Stmt12_2_2)
   have hzVW : S.zV ∈ W := by
     have h1 := hZW hzVZ
     rwa [hcZ, sup_eq_left.2 (zpowers_le.2 hzW)] at h1
-  have hzVT : S.zV ∈ centralizer (T : Set G) := (U3.s134_Z_le_center T hzVZ).2
+  have hzVT : S.zV ∈ centralizer (T : Set G) := (SzF53B2.B2Base.zb_le_S T hzVZ).2
   have hzVne : S.zV ≠ z := fun h => hzL (h ▸ (S.mem_ZV_iff.2 (Or.inr rfl)).2)
   have hψzV : (F.ψ ⟨S.zV, hzVW⟩ : P6) = e45 ∨ (F.ψ ⟨S.zV, hzVW⟩ : P6) = e0123 := by
     rcases F5.centralizer_T F hzVW hzVT with h | h | h | h
@@ -199,10 +200,10 @@ theorem false_core (h331 : Stmt3_3_1) (h1222 : Stmt12_2_2)
     exact hx _ ((hmemU u huW).1 hu)
   have hPU : P ≤ normalizer (U : Set G) := by
     refine sup_le ?_ ?_
-    · refine A5.le_normalizer_of_forall_conj_mem fun x hx u hu => ?_
+    · refine CFSG.le_normalizer_of_conj fun x hx u hu => ?_
       obtain ⟨⟨y, hyP, rfl⟩, -⟩ := mem_inf.1 hx
       exact hconjU y (fun y' hy' => s5_P2 _ hyP y' hy') u hu
-    · refine A5.le_normalizer_of_forall_conj_mem fun t ht u hu => ?_
+    · refine CFSG.le_normalizer_of_conj fun t ht u hu => ?_
       obtain ⟨i, hi⟩ := mem_d6 _ (F.T_D ⟨t, F.T_le ht⟩ ht)
       exact hconjU ⟨t, F.T_le ht⟩ (fun y hy => by rw [← hi]; exact s5_D i y hy) u hu
   have hCw₀ := centralizer_le_of_wtP_ne S hz hzL huniq h1222 hw₀V hw₀1 hw₀w
@@ -336,7 +337,7 @@ theorem false_core (h331 : Stmt3_3_1) (h1222 : Stmt12_2_2)
     obtain ⟨hw2, i, j, hij, hρ⟩ := wt_two_of_le_T S hz hzL huniq h331 h1222 hgT hgC
     obtain ⟨y, hyT, -, a₁, ha₁, hρa₁⟩ := exists_conj_swap01 S hCMT hgT hij hρ hgC
     have hCKT : K ⊓ centralizer (W : Set G) ≤ T := fun x hx =>
-      hCKTT (mem_inf.2 ⟨mem_sup_left (mem_inf.1 hx).1, (mem_inf.1 hx).2⟩)
+      hCKTT (mem_inf.2 ⟨Subgroup.mem_sup_left (mem_inf.1 hx).1, (mem_inf.1 hx).2⟩)
     have hWA := not_le_centralizer_of_swap01 S hL1 D.Wirr.2.2.1 D.T_le_K hCKT hyT ha₁ hρa₁
     obtain ⟨⟨y₃, hy₃N⟩, hy₃L1, hρy₃⟩ := U3.s134_L1_three S (swap 0 1 * swap 1 2) (by decide)
     have hWC := le_centralizer_of_wt_two S hz hzL hw2 hWN hW2 hcomm hy₃N

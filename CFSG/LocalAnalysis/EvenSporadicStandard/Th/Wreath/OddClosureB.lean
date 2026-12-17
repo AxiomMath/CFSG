@@ -236,7 +236,7 @@ theorem ThLocalIn2.b_mem_closure_odd (W : ThLocalIn L S A B z) (W2 : ThLocalIn2 
     have hc : Nat.card Aa = Nat.card ↥(S ⊓ O) := by rw [hEq]
     rw [W2.Aa_card] at hc
     omega
-  obtain ⟨x, hxSO, hxAa⟩ := (IsConcreteLE.lt_iff_le_and_exists.mp hSO_gt).2
+  obtain ⟨x, hxSO, hxAa⟩ := (lt_iff_le_and_exists_mem_notMem.mp hSO_gt).2
   have hAaSnormal : (Aa.subgroupOf S).Normal := by
     refine ⟨fun a ha g => ?_⟩
     rw [Subgroup.mem_subgroupOf] at ha ⊢

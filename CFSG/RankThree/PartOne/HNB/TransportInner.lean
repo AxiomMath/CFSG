@@ -3,6 +3,9 @@ module
 public import CFSG.RankThree.PartOne.HNB.Transport
 public import CFSG.RankThree.PartOne.HNB.InnerAction
 import CFSG.RankThree.GroupTheory.SteinbergBMVanishingFullPerfectSupplement
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.GroupTheory.IsSubnormal
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -44,7 +47,7 @@ theorem normalizerMonoidHom_of_mem (x : s.X) :
   apply MulEquiv.ext
   intro l
   apply Subtype.ext
-  exact coe_normalizerMonoidHom_apply _ _
+  exact normalizerMonoidHom_val _ _
 
 theorem Phi_of_mem (x : s.X) :
     s.Phi ⟨(x : a.H), Subgroup.le_normalizer x.2⟩ =
@@ -98,7 +101,7 @@ theorem center_V [Finite G] (hbridge : BridgeHyp) (hK : CatalogPrimeTwoAutomorph
     Subgroup.center (↥s.X ⧸ Subgroup.center ↥s.X) = ⊥ := by
   have hq := s.isQuasisimple_X hbridge hK h
   have : IsSimpleGroup (↥s.X ⧸ Subgroup.center ↥s.X) := hq.2.1
-  exact SteinbergBM.center_eq_bot_of_isSimpleGroup hq.2.2
+  exact GorensteinWalter.Helpers.center_eq_bot_of_noncommutative hq.2.2
 
 theorem inner_of_RN [Finite G] (hbridge : BridgeHyp) (hK : CatalogPrimeTwoAutomorphismsInner)
     (h : SteinbergBM.SectionTenSetup G 5 A) :

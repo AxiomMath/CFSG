@@ -31,7 +31,7 @@ theorem odd_twistedG2_false
     CFSG.ComponentClassification.RankTwoOddLie.smallReeTwoMultiplierTrivial K hKq hz2 ⟨f, hmodel⟩
   let e : K ⧸ Subgroup.center K ≃* K :=
     (QuotientGroup.quotientMulEquivOfEq hZ).trans QuotientGroup.quotientBot
-  exact hyp.2.2.2.2.2.2.1 ⟨f, CFSG.LieType.CurtisTits.lieModel_of_mulEquiv e
+  exact hyp.2.2.2.2.2.2.1 ⟨f, LieModel.of_mulEquiv e
     (Or.inr (Or.inr (Or.inl ⟨rfl, by simp [reeTitsTags], hmodel⟩)))⟩
 
 end CFSG.GH74.Generic.S45

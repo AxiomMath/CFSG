@@ -2,6 +2,8 @@ module
 
 public import CFSG.CharacterTheory.Wreathed.SquareRootSmallCharacterRigidityAverageIndicator
 public import CFSG.CharacterTheory.Wreathed.ConditionalFiveFixed
+import CFSG.Shared.CharacterTheory.Blocks.CharacterCriterion
+import CFSG.Shared.CharacterTheory.TwoRankLowerBound.NormalComplementBlock
 
 public noncomputable section
 namespace CFSG.Wreathed.SquareRootSmallCharacterRigidity
@@ -89,7 +91,7 @@ theorem actual_root_intrinsic_signed_core
     ζ hζ θ hθ rfl
   have hA := (hAsection.2 v hv).2 α β η σ χ δ e₀ hPsave
   let chI : basis.index → BlocksIrr G := fun ψ =>
-    ⟨(basis.representation ψ).character, CFSG.BlockBasics.basis_character_mem_irr basis ψ⟩
+    ⟨(basis.representation ψ).character, GL2Columns.label_mem_blocksIrr basis ψ⟩
   let A := chI (α e₀)
   let B := chI (α iB)
   let D := chI (α iD)
@@ -156,7 +158,7 @@ theorem actual_root_principal_average_irreducible_pairing
   obtain ⟨principal, hprincipal⟩ := finiteIrreducibleCharacterBasis_contains_irreducible basis
     (principalFiniteComplexRepresentation G) (principalFiniteComplexRepresentation_isIrreducible G)
   rw [principalFiniteComplexRepresentation_character] at hprincipal
-  obtain ⟨label, hlabel⟩ := CFSG.BlockBasics.exists_label_of_mem_irr basis χ.property
+  obtain ⟨label, hlabel⟩ := Walter.WardLocal.mem_range_basis basis χ.property
   have hlabelB : label ∈ coefficientBlock basis (localizedComplexIntegerRing ideal) principal := by
     change (χ : G → ℂ) ∈ BlocksBlockOf ideal G (1 : G → ℂ) at hχ
     rw [← hlabel, ← hprincipal, ← CFSG.BlockBasics.coefficientBlock_image basis ideal principal]
@@ -178,7 +180,7 @@ theorem actual_root_principal_average_irreducible_pairing
       BlocksInnerProduct (basis.representation label).character (basis.representation ψ).character =
         if label = ψ then 1 else 0 := by
     rw [blocksInnerProduct_eq_characterPairing _
-      (AddSubgroup.subset_closure (CFSG.BlockBasics.basis_character_mem_irr basis ψ))]
+      (AddSubgroup.subset_closure (GL2Columns.label_mem_blocksIrr basis ψ))]
     simpa only [basis.distinct.eq_iff] using characterPairing_irreducible
       (basis.representation label) (basis.representation ψ) (basis.irreducible label)
       (basis.irreducible ψ)
@@ -237,7 +239,7 @@ theorem actual_root_intrinsic_least_passing_character
     have hβA : β ≠ A := fun h => hnone (Or.inl h)
     have hβB : β ≠ B := fun h => hnone (Or.inr (Or.inl h))
     have hβD : β ≠ D := fun h => hnone (Or.inr (Or.inr h))
-    let P : BlocksIrr G := ⟨1, principal_mem_blocksIrr G⟩
+    let P : BlocksIrr G := ⟨1, DirectProduct.one_mem_blocksIrr G⟩
     have hβP : β ≠ P := fun h => hβnontrivial (congrArg Subtype.val h)
     rw [Int.cast_smul_eq_zsmul ℂ σ, Int.cast_smul_eq_zsmul ℂ τ₀,
       Int.cast_smul_eq_zsmul ℂ κ] at hβpair

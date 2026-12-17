@@ -1,6 +1,7 @@
 module
 
 public import Mathlib.GroupTheory.IsPerfect
+import CFSG.Mathlib.Algebra.Group.Basic
 
 public section
 
@@ -11,12 +12,6 @@ open scoped commutatorElement
 section Lift
 
 variable {Ĝ X : Type*} [Group Ĝ] [Group X]
-
-theorem eq_one_of_mul_self_eq_one_of_pow_three_eq_one {G : Type*} [Group G] {k : G}
-    (h2 : k * k = 1) (h3 : k ^ 3 = 1) : k = 1 := by
-  have : k = k ^ 3 * (k * k)⁻¹ := by group
-  rw [this, h3, h2]
-  simp
 
 theorem commute_of_involution_lift (α : Ĝ →* X) (hker : α.ker ≤ Subgroup.center Ĝ)
     (hZ : ∀ k ∈ Subgroup.center Ĝ, k ^ 3 = 1) {z : Ĝ} (hz : z * z = 1) {g : Ĝ}
@@ -38,7 +33,7 @@ theorem commute_of_involution_lift (α : Ĝ →* X) (hker : α.ker ≤ Subgroup.
       _ = k * (k * z) * z := by rw [hzk]
       _ = k * k * (z * z) := by group
   rw [e3, hz, mul_one] at e2
-  have hk1 := eq_one_of_mul_self_eq_one_of_pow_three_eq_one e2 hk3
+  have hk1 := eq_one_of_sq_cube e2 hk3
   rw [hk1] at e
   have h' : g * z * g⁻¹ = z := by rw [e]; simp
   calc g * z = g * z * g⁻¹ * g := by group
@@ -66,13 +61,6 @@ theorem le_map_of_commutator_le (α : Ĝ →* X) {C L : Subgroup Ĝ} (hCL : ⁅C
     _ ≤ ⁅C.map α, C.map α⁆ := Subgroup.commutator_mono h1 h1
     _ = (⁅C, C⁆).map α := (Subgroup.map_commutator C C α).symm
     _ ≤ L.map α := Subgroup.map_mono hCL
-
-theorem commutator_self_of_isPerfect {H : Type*} [Group H] (U : Subgroup H)
-    (hU : Group.IsPerfect U) : ⁅U, U⁆ = U := by
-  have h1 : ⁅(⊤ : Subgroup U), (⊤ : Subgroup U)⁆ = ⊤ := hU.commutator_eq_top
-  have h2 := Subgroup.map_commutator (⊤ : Subgroup U) (⊤ : Subgroup U) U.subtype
-  simp only [h1, Subgroup.map_top, Subgroup.range_subtype] at h2
-  exact h2.symm
 
 end Lift
 

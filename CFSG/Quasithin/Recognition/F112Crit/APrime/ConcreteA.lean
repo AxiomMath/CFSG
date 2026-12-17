@@ -31,7 +31,7 @@ theorem sup_conjSub_eq_P₂ (hR : Hyp111R L1 L2 S) (hS3 : VS3 L1) (hS : S ≤ L1
   have hconj_g : conjSub g S = conjSub l S := by
     rw [hgs, conjSub_mul, F7.conjSub_eq_of_mem hsS]
   have hconjL2 : conjSub l L2 = L2 :=
-    F1.conjSub_eq_of_mem_normalizer (Subgroup.le_normalizer hlL2)
+    SzVB.OddAux.conjSub_eq_of_mem_normalizer' (Subgroup.le_normalizer hlL2)
   have hconjS2_le_L2 : conjSub l (S ⊓ L2) ≤ L2 := by
     have h := conjSub_mono l (inf_le_right : S ⊓ L2 ≤ L2)
     rwa [hconjL2] at h
@@ -81,7 +81,7 @@ theorem sup_conjSub_eq_P₂ (hR : Hyp111R L1 L2 S) (hS3 : VS3 L1) (hS : S ≤ L1
 theorem amalgamS3_of_setting (hR : Hyp111R L1 L2 S) (hS3 : VS3 L1) (hS : S ≤ L1) :
     AmalgamS3 (L1 ⊔ L2 ⊔ S) (P₂ L1 L2 S) (P₁ L1 L2 S) S L1 where
   hyp := F112W.amalgamHyp_alpha hR
-  charTwo₂ := F112W.charTwo_beta hR
+  charTwo₂ := F1.parabolic_charTwo hR
   le := le_sup_left
   le_normalizer := P₁_le_normalizer hR
   vS3 := hS3

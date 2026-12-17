@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.OddStandard.Seitz77CaseB44A5
 public import CFSG.LocalAnalysis.OddStandard.Seitz77CaseB44Basic
 public import CFSG.LocalAnalysis.OddStandard.Seitz77CaseB44FT
+import CFSG.Mathlib.Algebra.Group.Commutator
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -15,30 +17,6 @@ open scoped commutatorElement
 section Gen
 
 variable {G : Type} [Group G]
-
-theorem commutator_mul_of_comm {u v a b : G} (hau : Commute a u) (hav : Commute a v)
-    (hbu : Commute b u) (hbv : Commute b v) : ⁅u * a, v * b⁆ = ⁅u, v⁆ * ⁅a, b⁆ := by
-  have h1 : Commute (a * b * a⁻¹) u⁻¹ :=
-    Commute.mul_left (Commute.mul_left (Commute.inv_right hau) (Commute.inv_right hbu))
-      (Commute.inv_inv hau)
-  have h2 : Commute (a * b * a⁻¹ * b⁻¹) v⁻¹ :=
-    Commute.mul_left (Commute.mul_left (Commute.mul_left (Commute.inv_right hav)
-      (Commute.inv_right hbv)) (Commute.inv_inv hav)) (Commute.inv_inv hbv)
-  have e1 : ⁅u * a, v * b⁆ = u * (a * v) * (b * a⁻¹) * u⁻¹ * (b⁻¹ * v⁻¹) := by
-    simp only [commutatorElement_def, mul_inv_rev]; group
-  rw [e1, hav.eq]
-  calc u * (v * a) * (b * a⁻¹) * u⁻¹ * (b⁻¹ * v⁻¹)
-      = u * v * ((a * b * a⁻¹) * u⁻¹) * (b⁻¹ * v⁻¹) := by group
-    _ = u * v * (u⁻¹ * (a * b * a⁻¹)) * (b⁻¹ * v⁻¹) := by rw [h1.eq]
-    _ = u * v * u⁻¹ * ((a * b * a⁻¹ * b⁻¹) * v⁻¹) := by group
-    _ = u * v * u⁻¹ * (v⁻¹ * (a * b * a⁻¹ * b⁻¹)) := by rw [h2.eq]
-    _ = ⁅u, v⁆ * ⁅a, b⁆ := by simp only [commutatorElement_def]; group
-
-theorem commutator_self_le (H : Subgroup G) : ⁅H, H⁆ ≤ H := by
-  rw [Subgroup.commutator_le]
-  intro a ha b hb
-  rw [commutatorElement_def]
-  exact H.mul_mem (H.mul_mem (H.mul_mem ha hb) (H.inv_mem ha)) (H.inv_mem hb)
 
 @[expose] def projSub (M₁ M₂ Q : Subgroup G) (hc : ∀ x ∈ M₁, ∀ y ∈ M₂, x * y = y * x) :
     Subgroup G where
@@ -101,28 +79,28 @@ theorem CaseB.Factors.qmax_le (F : c.Factors M₁ M₂) (hZ : c.OddCoreCentral) 
   have hQQ : Q ≤ Q₁ ⊔ Q₂ := by
     intro q hq
     have hqN : q ∈ M₁ ⊔ M₂ := F.ninf_eq ▸ hQN hq
-    obtain ⟨m, hm, m', hm', rfl⟩ := mem_sup_of_forall_comm (O := M₁) (E := M₂) hc hqN
-    exact mul_mem (mem_sup_left (mem_projSub.mpr ⟨hm, m', hm', hq⟩))
-      (mem_sup_right (mem_projSub.mpr ⟨hm', m, hm, by rw [hc' m' hm' m hm]; exact hq⟩))
+    obtain ⟨m, hm, m', hm', rfl⟩ := LocalAnalysis.RankThreeTheoremC.u3l42_decomp (B := M₁) (C := M₂) hc hqN
+    exact mul_mem (Subgroup.mem_sup_left (mem_projSub.mpr ⟨hm, m', hm', hq⟩))
+      (Subgroup.mem_sup_right (mem_projSub.mpr ⟨hm', m, hm, by rw [hc' m' hm' m hm]; exact hq⟩))
   have hQ₁₂ : ∀ x ∈ Q₁, ∀ y ∈ Q₂, x * y = y * x := fun x hx y hy => hc x hx.1 y hy.1
   have hD : Q ≤ ⁅Q₁, Q₁⁆ ⊔ ⁅Q₂, Q₂⁆ := by
     calc Q = ⁅Q, Q⁆ := hQ.symm
       _ ≤ ⁅Q₁, Q₁⁆ ⊔ ⁅Q₂, Q₂⁆ := by
         rw [Subgroup.commutator_le]
         intro x hx y hy
-        obtain ⟨x₁, hx₁, x₂, hx₂, rfl⟩ := mem_sup_of_forall_comm (O := Q₁) (E := Q₂) hQ₁₂ (hQQ hx)
-        obtain ⟨y₁, hy₁, y₂, hy₂, rfl⟩ := mem_sup_of_forall_comm (O := Q₁) (E := Q₂) hQ₁₂ (hQQ hy)
+        obtain ⟨x₁, hx₁, x₂, hx₂, rfl⟩ := LocalAnalysis.RankThreeTheoremC.u3l42_decomp (B := Q₁) (C := Q₂) hQ₁₂ (hQQ hx)
+        obtain ⟨y₁, hy₁, y₂, hy₂, rfl⟩ := LocalAnalysis.RankThreeTheoremC.u3l42_decomp (B := Q₁) (C := Q₂) hQ₁₂ (hQQ hy)
         rw [commutator_mul_of_comm (hQ₁₂ x₁ hx₁ x₂ hx₂).symm (hQ₁₂ y₁ hy₁ x₂ hx₂).symm
           (hQ₁₂ x₁ hx₁ y₂ hy₂).symm (hQ₁₂ y₁ hy₁ y₂ hy₂).symm]
-        exact mul_mem (mem_sup_left (commutator_mem_commutator hx₁ hy₁))
-          (mem_sup_right (commutator_mem_commutator hx₂ hy₂))
-  have hD₁M : ⁅Q₁, Q₁⁆ ≤ M₁ := (commutator_self_le Q₁).trans hQ₁M
-  have hD₂M : ⁅Q₂, Q₂⁆ ≤ M₂ := (commutator_self_le Q₂).trans hQ₂M
+        exact mul_mem (Subgroup.mem_sup_left (commutator_mem_commutator hx₁ hy₁))
+          (Subgroup.mem_sup_right (commutator_mem_commutator hx₂ hy₂))
+  have hD₁M : ⁅Q₁, Q₁⁆ ≤ M₁ := (sd_commutator_self_le Q₁).trans hQ₁M
+  have hD₂M : ⁅Q₂, Q₂⁆ ≤ M₂ := (sd_commutator_self_le Q₂).trans hQ₂M
   have hsplit : ∀ m ∈ Q₁, ∃ d ∈ ⁅Q₁, Q₁⁆, ∃ z ∈ M₁ ⊓ M₂, m = d * z := by
     intro m hm
     obtain ⟨hmM, m', hm', hmQ⟩ := hm
     have h1 : m * m' ∈ ⁅Q₁, Q₁⁆ ⊔ ⁅Q₂, Q₂⁆ := hD hmQ
-    obtain ⟨d₁, hd₁, d₂, hd₂, hdd⟩ := mem_sup_of_forall_comm (O := ⁅Q₁, Q₁⁆) (E := ⁅Q₂, Q₂⁆)
+    obtain ⟨d₁, hd₁, d₂, hd₂, hdd⟩ := LocalAnalysis.RankThreeTheoremC.u3l42_decomp (B := ⁅Q₁, Q₁⁆) (C := ⁅Q₂, Q₂⁆)
       (fun x hx y hy => hc x (hD₁M hx) y (hD₂M hy)) h1
     have h2 : d₁⁻¹ * m = d₂ * m'⁻¹ := by
       calc d₁⁻¹ * m = d₁⁻¹ * (m * m') * m'⁻¹ := by group
@@ -132,7 +110,7 @@ theorem CaseB.Factors.qmax_le (F : c.Factors M₁ M₂) (hZ : c.OddCoreCentral) 
     rw [h2]
     exact M₂.mul_mem (hD₂M hd₂) (M₂.inv_mem hm')
   have hD₁perf : ⁅⁅Q₁, Q₁⁆, ⁅Q₁, Q₁⁆⁆ = ⁅Q₁, Q₁⁆ := by
-    refine le_antisymm (commutator_self_le _) ?_
+    refine le_antisymm (sd_commutator_self_le _) ?_
     rw [Subgroup.commutator_le]
     intro m hm m' hm'
     obtain ⟨d, hd, z, hz, rfl⟩ := hsplit m hm
@@ -209,8 +187,8 @@ theorem CaseB.Factors.qmax_le (F : c.Factors M₁ M₂) (hZ : c.OddCoreCentral) 
         ⟨hO₁norm x hx q hq.1, c.Ninf.mul_mem (c.Ninf.mul_mem hx hq.2) (c.Ninf.inv_mem hx)⟩)
         hodd o ⟨ho, hoN⟩ n hn
     have hwF : w ∈ (c.W ⊓ M₁) ⊔ (c.W ⊓ M₂) := by rw [F.W_eq]; exact hw
-    obtain ⟨f₁, hf₁, f₂, hf₂, hw12⟩ := mem_sup_of_forall_comm (O := c.W ⊓ M₁) (E := c.W ⊓ M₂)
-      (fun x hx y hy => comm_of_isElemAbelian_two c.W_elem hx.1 hy.1) hwF
+    obtain ⟨f₁, hf₁, f₂, hf₂, hw12⟩ := LocalAnalysis.RankThreeTheoremC.u3l42_decomp (B := c.W ⊓ M₁) (C := c.W ⊓ M₂)
+      (fun x hx y hy => LocalAnalysis.RankThreeTheoremC.parity_comm c.W_elem hx.1 hy.1) hwF
     have hsN : s ∈ c.Ninf := hM₁N hs.2
     have hos : o * s * o⁻¹ = s := by rw [hocent s hsN]; group
     have hf₂s : f₂ * s = s * f₂ := (mem_centralizer_iff.mp (F.W₂_cent hf₂) s hs.2).symm
@@ -233,7 +211,7 @@ theorem CaseB.Factors.qmax_le (F : c.Factors M₁ M₂) (hZ : c.OddCoreCentral) 
     have e : m * s * m⁻¹ = d * ((d⁻¹ * m) * s * (d⁻¹ * m)⁻¹) * d⁻¹ := by group
     rw [e]
     exact D.mul_mem (D.mul_mem hd (hT₁D hks)) (D.inv_mem hd)
-  have hMQ₁ : M₁ ≤ Q₁ := hMD.trans (commutator_self_le Q₁)
+  have hMQ₁ : M₁ ≤ Q₁ := hMD.trans (sd_commutator_self_le Q₁)
   refine hgen.trans ((Subgroup.closure_le Q).mpr ?_)
   rintro y ⟨m, hm, s, hs, rfl⟩
   obtain ⟨-, m', hm', hmm'⟩ := hMQ₁ hm

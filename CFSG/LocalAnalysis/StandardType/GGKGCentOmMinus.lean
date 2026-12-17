@@ -18,6 +18,8 @@ public import CFSG.LocalAnalysis.ComponentInitial.OrthogonalFamilyLemmasSix
 public import CFSG.LocalAnalysis.ComponentInitial.OrthogonalReflectionSplitting
 public import CFSG.LocalAnalysis.ComponentInitial.OrthogonalStandardFormsRegular
 public import TauCeti.LinearAlgebra.QuadraticForm.Prod
+import CFSG.Mathlib.Data.Nat.Factorial.NatCast
+import CFSG.Shared.Mathlib.Algebra.CharP.Lemmas
 
 public section
 
@@ -38,15 +40,6 @@ private theorem polar_planeVec_eq_polarPlane (v : Vm n F) (p : Fin 2 → F) :
   rw [polar_quadMinus]
   simp [planeVec, polarPlane]
 
-private theorem b_ne_zero_of_irreducible (hirr : ∀ s : F, s ^ 2 + b * s + c ≠ 0) : b ≠ 0 := by
-  intro hb
-  obtain ⟨s, hs⟩ := FiniteField.isSquare_of_char_two (ringChar.eq F 2) c
-  refine hirr s ?_
-  have h2 : (2 : F) = 0 := by simpa using (CharP.cast_eq_zero F 2)
-  calc s ^ 2 + b * s + c = s ^ 2 + s * s := by rw [hb, hs]; ring
-    _ = (2 : F) * s ^ 2 := by ring
-    _ = 0 := by rw [h2, zero_mul]
-
 theorem semi_eq_smul_of_commute_eichler_short (hirr : ∀ s : F, s ^ 2 + b * s + c ≠ 0)
     (hF : ∃ c' : F, c' ≠ 0 ∧ c' ≠ 1)
     (A : GL (Fin (n - 1) ⊕ Fin (n - 1) ⊕ Fin 2) F) (φ : F ≃+* F) (i : Fin (n - 1))
@@ -59,7 +52,7 @@ theorem semi_eq_smul_of_commute_eichler_short (hirr : ∀ s : F, s ^ 2 + b * s +
       (A : Matrix _ _ F) *ᵥ fVec n i = ν • fVec n i ∧
       ∀ p : Fin 2 → F, (A : Matrix _ _ F) *ᵥ planeVec n p = ν • planeVec n p := by
   classical
-  have hb : b ≠ 0 := b_ne_zero_of_irreducible hirr
+  have hb : b ≠ 0 := ne_zero_of_irr hirr
   let p0 : Fin 2 → F := Pi.single 0 1
   let p1 : Fin 2 → F := Pi.single 1 1
   have hp0 : p0 ≠ 0 := by
@@ -606,18 +599,6 @@ private theorem eq_diagonal_of_torus_action {n : ℕ}
     · simpa [fVec, torusDiag, hjk] using (ho j hjk).2
   · simpa [torusDiag, planeVec_single (K := F) n t] using hp (Pi.single t 1)
 
-private theorem pow_two_pow_injective {K : Type*} [Field K] [CharP K 2] (m : ℕ) :
-    Function.Injective fun x : K => x ^ 2 ^ m := by
-  induction m with
-  | zero => intro x y h; simpa using h
-  | succ m ih =>
-      intro x y h
-      apply ih
-      have h' : (x ^ 2 ^ m) ^ 2 = (y ^ 2 ^ m) ^ 2 := by
-        rw [← pow_mul, ← pow_mul]
-        simpa [Nat.pow_succ] using h
-      exact CharTwo.sq_injective h'
-
 private abbrev OmMatrix (n : ℕ) (F : Type) : Type :=
   Matrix (Fin (n - 1) ⊕ Fin (n - 1) ⊕ Fin 2) (Fin (n - 1) ⊕ Fin (n - 1) ⊕ Fin 2) F
 
@@ -748,8 +729,8 @@ theorem eq_smul_of_commute_torus
         simpa [Pi.add_apply, Pi.sub_apply, Pi.smul_apply, smul_eq_mul, eVec, fVec, planeVec,
           Pi.single_apply] using h
       exact neg_inj.mp h'
-    have haν : a = ν := pow_two_pow_injective (K := F) m (ha_eq.symm.trans hν_eq)
-    have ha'ν : a' = ν := pow_two_pow_injective (K := F) m hν_eq
+    have haν : a = ν := ComponentClassification.GMS78.VLike.pow_two_pow_injective (K := F) m (ha_eq.symm.trans hν_eq)
+    have ha'ν : a' = ν := ComponentClassification.GMS78.VLike.pow_two_pow_injective (K := F) m hν_eq
     refine ⟨?_, ?_⟩
     · rw [hxe]
       change a • eVec n k = ν • eVec n k

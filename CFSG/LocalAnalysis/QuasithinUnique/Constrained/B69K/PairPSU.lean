@@ -89,7 +89,7 @@ theorem parabolicPair_hypPSU {f : ℕ} {K : Type} [Field K] (h : UnitaryFieldDat
   obtain ⟨-, -, -, -, ⟨P0, hP0⟩, -⟩ := unitary_order_and_Sylow h (r := r) (ε := ε) hr1 hε
   have hU0 : IsSylowTwoOf (hypProjUnitriangular h r ε) ⊤ := by
     rw [← hP0]
-    exact CFSG.QuasithinUnique.B113Lie.isSylowTwoOf_top_of_sylow P0
+    exact HardMathSupport.Curtis.NaturalModuleCensus.isSylowTwoOf_top_of_sylow' P0
   have hUP : ∀ d : ℕ, 1 ≤ d → d ≤ r →
       hypProjUnitriangular h r ε ≤ projIsoStabilizer h r ε (hypFlag h r ε d) := fun d hd hdn =>
     (Subgroup.map_mono (hypUnitriangular_le_hypBorel h (r := r) (ε := ε))).trans

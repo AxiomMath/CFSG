@@ -92,3 +92,191 @@ open Subgroup Blueprint Assembly.LowTwoRank
   InTarget2 K ∨ LieModel K .PSL 2 2 2 ∨ LieModel K .PSU 3 2 2 ∨ NativeSporadic.IsSporadic K .J1
 
 end CFSG.GH74.GLS
+
+end
+
+namespace CFSG.OddStandard.Solomon75
+open Subgroup
+open CFSG
+open CFSG.GH74.GLS
+open scoped commutatorElement
+
+public theorem bc_card_eq {A B : Type} [Group A] [Group B] {n : ℕ}
+    (hA : IsDoubleCoverOfAlt A n) (hB : IsDoubleCoverOfAlt B n) : Nat.card A = Nat.card B := by
+  obtain ⟨-, hA2, ⟨eA⟩⟩ := hA
+  obtain ⟨-, hB2, ⟨eB⟩⟩ := hB
+  rw [Subgroup.card_eq_card_quotient_mul_card_subgroup (center A),
+    Subgroup.card_eq_card_quotient_mul_card_subgroup (center B), hA2, hB2,
+    Nat.card_congr eA.toEquiv, Nat.card_congr eB.toEquiv]
+
+end CFSG.OddStandard.Solomon75
+
+namespace CFSG.GH74.GLS.Stage4.Rest
+
+public theorem _root_.CFSG.GH74.GLS.Stage4.Rest.hasSL2Model_subgroupOf' {G : Type} [Group G] {X K : Subgroup G} (hKX : K ≤ X) {P : ℕ → Prop}
+    (h : HasSL2Model ↥K P) : HasSL2Model ↥(K.subgroupOf X) P := by
+  obtain ⟨F, iF, iFin, hF, ⟨e⟩⟩ := h
+  exact ⟨F, iF, iFin, hF, ⟨(Subgroup.subgroupOfEquivOfLe hKX).trans e⟩⟩
+
+end CFSG.GH74.GLS.Stage4.Rest
+
+namespace CFSG.GH74.GLS.IVK.Lifted
+open Subgroup
+open CFSG
+open CFSG.GH74.GLS
+open scoped commutatorElement
+variable {Q : Type} [Group Q] [Finite Q]
+
+omit [Finite Q] in
+public theorem card_of_double_cover_alt7 (h7 : IsDoubleCoverOfAlt Q 7) : Nat.card Q = 5040 := by
+  obtain ⟨-, hZ, ⟨iso⟩⟩ := h7
+  rw [Subgroup.card_eq_card_quotient_mul_card_subgroup (center Q), Nat.card_congr iso.toEquiv, hZ,
+    Nat.card_eq_fintype_card, card_alternatingGroup]
+  simp [Nat.factorial]
+
+end CFSG.GH74.GLS.IVK.Lifted
+
+namespace CFSG.GH74.Generic.S1.Exo
+open CFSG
+open CFSG.GH74
+open CFSG.GH74.GLS
+open CFSG.Blueprint
+open Subgroup
+
+public theorem nb_hasL2Model_gt_three {K : Type} [Group K] (h : HasL2Model K Odd) :
+    HasL2Model K (fun q => Odd q ∧ 3 < q) := by
+  obtain ⟨p, f, hp, hf, hq, hL⟩ := h
+  refine ⟨p, f, hp, hf, ⟨hq, ?_⟩, hL⟩
+  rcases hL with ⟨-, hadm, F, hF, hFin, hcard, ⟨e⟩⟩ | ⟨h0, -⟩ | ⟨h0, -⟩ | ⟨h0, -⟩
+  · have h1 : 1 < p ^ f := Nat.one_lt_pow (by omega) hp.one_lt
+    have h2 : (2, p ^ f) ≠ (2, 3) := hadm.2.2.2.2
+    have h3 : p ^ f ≠ 3 := fun h => h2 (by rw [h])
+    have h4 : (p ^ f) % 2 = 1 := Nat.odd_iff.1 hq
+    omega
+  all_goals exact absurd h0 (by norm_num)
+
+end CFSG.GH74.Generic.S1.Exo
+
+namespace CFSG.GH74.GLS.Stage2.Final.ModelLUT
+
+public theorem hasSL2Model_of_equiv {A B : Type} [Group A] [Group B] (e : A ≃* B) {P : ℕ → Prop}
+    (h : HasSL2Model A P) : HasSL2Model B P := by
+  obtain ⟨F', iF, fF, hP, ⟨e'⟩⟩ := h
+  exact ⟨F', iF, fF, hP, ⟨e.symm.trans e'⟩⟩
+
+end CFSG.GH74.GLS.Stage2.Final.ModelLUT
+
+namespace CFSG.OddStandard.Solomon75
+open Subgroup
+open CFSG
+open CFSG.GH74.GLS
+open scoped commutatorElement
+
+public theorem cn_card_of_dc {K : Type} [Group K] {m : ℕ} (hm : 2 ≤ m)
+    (h : IsDoubleCoverOfAlt K m) : Nat.card K = m.factorial := by
+  obtain ⟨-, hc, ⟨e⟩⟩ := h
+  have h1 := Subgroup.card_eq_card_quotient_mul_card_subgroup (center K)
+  rw [Nat.card_congr e.toEquiv, hc] at h1
+  have : Nontrivial (Fin m) := Fin.nontrivial_iff_two_le.2 hm
+  rw [h1, Nat.card_eq_fintype_card, card_alternatingGroup, Fintype.card_fin]
+  exact Nat.div_mul_cancel (Nat.dvd_factorial (by norm_num) hm)
+
+end CFSG.OddStandard.Solomon75
+
+namespace CFSG.GH74.GLS.Stage2.Bender.Thm1
+open Subgroup
+open CFSG
+open CFSG.GH74
+open CFSG.GH74.GLS
+open scoped commutatorElement
+variable {G : Type} [Group G] [Finite G]
+
+public theorem _root_.CFSG.GH74.GLS.Stage2.Signalizer.L52Two.odd_card_O (M : Subgroup G) : Odd (Nat.card ↥(pPrimeCoreOf 2 M)) := by
+  have h1 : Nat.card ↥(pPrimeCoreOf 2 M) = Nat.card ↥(pPrimeCore 2 ↥M) :=
+    Subgroup.card_map_of_injective M.subtype_injective
+  rw [h1]
+  exact Nat.coprime_two_left.mp (pPrimeCore_coprime_card (p := 2) (G := ↥M))
+
+end CFSG.GH74.GLS.Stage2.Bender.Thm1
+
+namespace CFSG.OddStandard.Solomon75
+open Subgroup
+open CFSG
+open CFSG.GH74.GLS
+
+public theorem pPrimeCore_eq_bot_of_doubleCover {K : Type} [Group K] [Finite K] {n : ℕ}
+    (h : IsDoubleCoverOfAlt K n) : pPrimeCore 2 K = ⊥ := by
+  obtain ⟨hq, hc, -⟩ := h
+  have hn : (pPrimeCore 2 K).Normal := inferInstance
+  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
+  have hcop : Nat.Coprime 2 (Nat.card (pPrimeCore 2 K)) := pPrimeCore_coprime_card
+  have hodd : Odd (Nat.card (pPrimeCore 2 K)) := Nat.coprime_two_left.mp hcop
+  rcases LocalCores.quasisimple_normal_subgroups hq hn with h1 | h1
+  · exfalso
+    have h2 : 2 ∣ Nat.card K := by
+      have := Subgroup.card_subgroup_dvd_card (center K)
+      rwa [hc] at this
+    have h3 : Nat.card (pPrimeCore 2 K) = Nat.card K := by
+      rw [h1]; exact Subgroup.card_top
+    rw [h3] at hodd
+    exact (Nat.not_even_iff_odd.mpr hodd) (even_iff_two_dvd.mpr h2)
+  · have h2 : Nat.card (pPrimeCore 2 K) ∣ 2 := by
+      have := Subgroup.card_dvd_of_le h1
+      rwa [hc] at this
+    have h3 : Nat.card (pPrimeCore 2 K) = 1 := by
+      rcases (Nat.dvd_prime Nat.prime_two).mp h2 with h | h
+      · exact h
+      · rw [h] at hodd; exact absurd hodd (by decide)
+    exact Subgroup.card_eq_one.mp h3
+
+end CFSG.OddStandard.Solomon75
+
+namespace CFSG.GH74.GLS.TwoThin
+open Subgroup
+variable {K : Type} {K' : Type} [Group K] [Group K']
+
+public theorem isDoubleCoverOfAlt_of_mulEquiv {n : ℕ} (e : K ≃* K') (h : IsDoubleCoverOfAlt K n) :
+    IsDoubleCoverOfAlt K' n := by
+  obtain ⟨hq, hc, ⟨e'⟩⟩ := h
+  refine ⟨CFSG.LocalCores.isQuasisimple_of_mulEquiv e hq, ?_, ?_⟩
+  · rw [← Nat.card_congr (Subgroup.centerCongr e).toEquiv]
+    exact hc
+  · exact ⟨(QuotientGroup.congr (center K) (center K') e (Subgroup.map_center_eq e)).symm.trans e'⟩
+
+end CFSG.GH74.GLS.TwoThin
+
+namespace CFSG.GH74.GLS.Stage2.Signalizer.Ivk8
+open Subgroup
+open CFSG
+open CFSG.GH74.GLS
+
+public theorem finite_of_doubleCover {K : Type} [Group K] {n : ℕ} (hK : IsDoubleCoverOfAlt K n) :
+    Finite K := by
+  obtain ⟨_, hc, ⟨e⟩⟩ := hK
+  have h1 := Subgroup.card_eq_card_quotient_mul_card_subgroup (center K)
+  rw [Nat.card_congr e.toEquiv, hc] at h1
+  have : Nat.card K ≠ 0 := by
+    rw [h1]
+    exact Nat.mul_ne_zero Nat.card_pos.ne' (by norm_num)
+  exact Nat.finite_of_card_ne_zero this
+
+end CFSG.GH74.GLS.Stage2.Signalizer.Ivk8
+
+namespace CFSG.GH74.GLS.IVK.Lifted32.Hyp
+open Subgroup
+open CFSG
+open CFSG.GH74
+open CFSG.GH74.GLS
+open scoped commutatorElement
+
+public theorem isDoubleCoverOfAlt_of_equiv {Q Q' : Type} [Group Q] [Group Q'] (e : Q ≃* Q') {n : ℕ}
+    (h : IsDoubleCoverOfAlt Q n) : IsDoubleCoverOfAlt Q' n := by
+  obtain ⟨hq, hc, ⟨i⟩⟩ := h
+  refine ⟨CFSG.LocalCores.isQuasisimple_of_mulEquiv e hq, ?_, ?_⟩
+  · rw [← Nat.card_congr (Subgroup.centerCongr e).toEquiv]
+    exact hc
+  · have hc' : (center Q).map (e : Q →* Q') = center Q' := Subgroup.map_center_eq e
+    let e' : Q ⧸ center Q ≃* Q' ⧸ center Q' := QuotientGroup.congr _ _ e hc'
+    exact ⟨e'.symm.trans i⟩
+
+end CFSG.GH74.GLS.IVK.Lifted32.Hyp

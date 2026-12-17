@@ -34,20 +34,16 @@ theorem d321Base_of (hL38 : D3L38) {M Mp T L : Subgroup (MulAut W)}
     CFSG.QuasithinUnique.Vol2Native.L122A.isSimpleGroup_of_a38Types hA, hc, hi, hp⟩
 
 omit [Finite W] in
-theorem mem_conjAutSub {X : Subgroup (MulAut W)} {g x : MulAut W} :
-    x ∈ conjAutSub g X ↔ g⁻¹ * x * g ∈ X := mem_conjAutSub_iff
-
-omit [Finite W] in
 theorem conj_mem_conjAutSub {X : Subgroup (MulAut W)} (g : MulAut W) {x : MulAut W} (hx : x ∈ X) :
     g * x * g⁻¹ ∈ conjAutSub g X := by
-  rw [mem_conjAutSub]
+  rw [mem_conjAutSub_iff]
   simpa [mul_assoc] using hx
 
 omit [Finite W] in
 theorem conjAutSub_mul (a b : MulAut W) (X : Subgroup (MulAut W)) :
     conjAutSub (a * b) X = conjAutSub a (conjAutSub b X) := by
   ext x
-  simp only [mem_conjAutSub]
+  simp only [mem_conjAutSub_iff]
   have : (a * b)⁻¹ * x * (a * b) = b⁻¹ * (a⁻¹ * x * a) * b := by group
   rw [this]
 
@@ -55,20 +51,6 @@ omit [Finite W] in
 theorem mem_normalizer_iff_conjAutSub {X : Subgroup (MulAut W)} {g : MulAut W} :
     g ∈ Subgroup.normalizer (X : Set (MulAut W)) ↔ conjAutSub g X = X :=
   Subgroup.mem_normalizer_iff_map_conj_eq
-
-omit [Finite W] in
-theorem map_commV_conjAutSub (g : MulAut W) (X : Subgroup (MulAut W)) :
-    (commV X).map g.toMonoidHom = commV (conjAutSub g X) :=
-  (CFSG.Quasithin.commV_map_conj_eq X g).symm
-
-omit [Finite W] in
-theorem map_fixV_conjAutSub (g : MulAut W) (X : Subgroup (MulAut W)) :
-    (fixV X).map g.toMonoidHom = fixV (conjAutSub g X) :=
-  (CFSG.Quasithin.fixV_map_conj_eq X g).symm
-
-omit [Finite W] in
-theorem commV_sup_le (X Y : Subgroup (MulAut W)) : commV (X ⊔ Y) ≤ commV X ⊔ commV Y :=
-  CFSG.Quasithin.FixVLat.commV_sup_le X Y
 
 private theorem eq_one_of_comm_of_simple {X : Subgroup (MulAut W)} (hX : IsSimpleGroup ↥X)
     {M : Subgroup (MulAut W)} (hXc : X ∈ cComp M) {a : MulAut W} (ha : a ∈ X)
@@ -145,7 +127,7 @@ theorem Lt_ne : conjAutSub t L ≠ L := fun h => hB.htn (mem_normalizer_iff_conj
 theorem exists_mul_of_mem_Mp {x : MulAut W} (hx : x ∈ Mp) :
     ∃ a ∈ L, ∃ b ∈ conjAutSub t L, x = a * b := by
   rw [hB.hMp] at hx
-  exact (B19Aux.mem_sup_iff_of_le_normalizer (InternalSec.le_normalizer_of_commute hB.comm)).1 hx
+  exact (SignalizerFunctorTheorem.McBride.Near.mem_sup_iff_mul_of_le_normalizer' (LocalAnalysis.WeakClosure81.W183K3.w183K3Dyn_le_normalizer_of_comm hB.comm)).1 hx
 
 theorem conj_mem_L {x : MulAut W} (hx : x ∈ Mp) {l : MulAut W} (hl : l ∈ L) : x * l * x⁻¹ ∈ L :=
   InternalSec.conj_mem_of_mem_sup_of_commute hB.comm x (hB.hMp ▸ hx) l hl
@@ -197,7 +179,7 @@ theorem conj_cases {g : MulAut W} (hg : g ∈ M) :
       hKq).resolve_left fun h => hne2 h.symm
   have hKMp : conjAutSub g L ≤ Mp := by
     intro x hx
-    have hx' := hB.conj_mem_Mp hg (hB.L_le_Mp (mem_conjAutSub.1 hx))
+    have hx' := hB.conj_mem_Mp hg (hB.L_le_Mp (mem_conjAutSub_iff.1 hx))
     simpa [mul_assoc] using hx'
   have hc : Mp ≤ Subgroup.centralizer (conjAutSub g L : Set (MulAut W)) := by
     rw [hB.hMp]
@@ -344,7 +326,7 @@ private theorem not_fix_L :
   have hLt : ∀ y (hy : y ∈ conjAutSub t L), ∀ q : W ⧸ modFix Mp (⊤ : Subgroup W),
       (⟨y, hB.Lt_le hy⟩ : ↥M) • q = q := by
     intro y hy q
-    have hl : t⁻¹ * y * t ∈ L := mem_conjAutSub.1 hy
+    have hl : t⁻¹ * y * t ∈ L := mem_conjAutSub_iff.1 hy
     have e : (⟨y, hB.Lt_le hy⟩ : ↥M) =
         ⟨t, hB.t_mem⟩ * ⟨t⁻¹ * y * t, hB.L_le hl⟩ * ⟨t, hB.t_mem⟩⁻¹ := by
       apply Subtype.ext
@@ -479,13 +461,9 @@ omit [Finite W] in
 theorem fix_map {V : Subgroup W} {X : Subgroup (MulAut W)} (hVX : ∀ v ∈ V, ∀ y ∈ X, y v = v)
     (g : MulAut W) : ∀ v ∈ V.map g.toMonoidHom, ∀ y ∈ conjAutSub g X, y v = v := by
   rintro _ ⟨v, hv, rfl⟩ y hy
-  have h1 := hVX v hv _ (mem_conjAutSub.1 hy)
+  have h1 := hVX v hv _ (mem_conjAutSub_iff.1 hy)
   have h2 : y (g v) = g ((g⁻¹ * y * g) v) := by simp [MulAut.mul_apply]
   rw [MulEquiv.coe_toMonoidHom, h2, h1]
-
-omit [Finite W] in
-theorem fixV_anti {X Y : Subgroup (MulAut W)} (hXY : X ≤ Y) : fixV Y ≤ fixV X :=
-  fun _ hw => mem_fixV.2 fun y hy => (mem_fixV.1 hw) y (hXY hy)
 
 namespace D321Base
 
@@ -555,13 +533,13 @@ theorem commV_le_fixV : commV L ≤ fixV (conjAutSub t L) :=
 
 theorem commV_Lt_le_fixV : commV (conjAutSub t L) ≤ fixV L := by
   have h1 := Subgroup.map_mono (f := t.toMonoidHom) (hB.commV_le_fixV hVt)
-  rw [map_commV_conjAutSub, map_fixV_conjAutSub, (hB.conj_swap hB.t_mem hB.htn).2] at h1
+  rw [map_commV_conj, map_fixV_conj, (hB.conj_swap hB.t_mem hB.htn).2] at h1
   exact h1
 
 omit hVt in
 theorem commV_sup_map : commV L ⊔ (commV L).map t.toMonoidHom = ⊤ := by
-  rw [map_commV_conjAutSub, eq_top_iff, ← hB.commV_eq_top, hB.hMp]
-  exact commV_sup_le L (conjAutSub t L)
+  rw [map_commV_conj, eq_top_iff, ← hB.commV_eq_top, hB.hMp]
+  exact commV_sup_le151c L (conjAutSub t L)
 
 theorem isSumMod : IsSumMod (fixV Mp) (commV L) ((commV L).map t.toMonoidHom) ⊤ := by
   refine ⟨?_, ?_⟩
@@ -569,13 +547,13 @@ theorem isSumMod : IsSumMod (fixV Mp) (commV L) ((commV L).map t.toMonoidHom) �
     rw [← hB.commV_sup_map]
     exact le_sup_left
   · have h1 : commV L ⊔ fixV Mp ≤ fixV (conjAutSub t L) :=
-      sup_le (hB.commV_le_fixV hVt) (fixV_anti hB.Lt_le_Mp)
+      sup_le (hB.commV_le_fixV hVt) (LocalAnalysis.UniquenessCase.PartTwo.s16t_blk_fixV_anti hB.Lt_le_Mp)
     have h2 : (commV L).map t.toMonoidHom ⊔ fixV Mp ≤ fixV L := by
-      rw [map_commV_conjAutSub]
-      exact sup_le (hB.commV_Lt_le_fixV hVt) (fixV_anti hB.L_le_Mp)
+      rw [map_commV_conj]
+      exact sup_le (hB.commV_Lt_le_fixV hVt) (LocalAnalysis.UniquenessCase.PartTwo.s16t_blk_fixV_anti hB.L_le_Mp)
     calc (commV L ⊔ fixV Mp) ⊓ ((commV L).map t.toMonoidHom ⊔ fixV Mp)
         ≤ fixV (conjAutSub t L) ⊓ fixV L := inf_le_inf h1 h2
-      _ = fixV Mp := by rw [hB.hMp, fixV_sup, inf_comm]
+      _ = fixV Mp := by rw [hB.hMp, RankThree.S4Free.Stell.fixV_sup_eq_inf, inf_comm]
 
 theorem V_le_commV : V ≤ commV L := by
   obtain ⟨-, hVcomm, -, -⟩ := mem_irrPlus_top_iff.1 hB.hD.hyp.irr
@@ -593,10 +571,10 @@ theorem not_le_orbSup (htop : orbSup T V ≠ ⊤) : ¬ commV L ≤ orbSup T V �
   have hGV : Mp ⊔ T ≤ stabSub (orbSup T V) :=
     (n1_sup_le_stabSub_sec hB.hD.hyp).trans inf_le_left
   have htZ : (fixV Mp).map t.toMonoidHom = fixV Mp := by
-    rw [map_fixV_conjAutSub,
+    rw [map_fixV_conj,
       mem_normalizer_iff_conjAutSub.1 (hB.hD.hyp.Mp_normal hB.t_mem)]
   have htV : (orbSup T V).map t.toMonoidHom = orbSup T V :=
-    mem_stabSub_iff_map_eq.1 (le_stabSub_orbSup T V hB.htT)
+    StabLat.mem_stabSub_iff_map.1 (le_stabSub_orbSup T V hB.htT)
   have h2 : (commV L).map t.toMonoidHom ≤ orbSup T V ⊔ fixV Mp := by
     calc (commV L).map t.toMonoidHom ≤ (orbSup T V ⊔ fixV Mp).map t.toMonoidHom :=
           Subgroup.map_mono h
@@ -624,7 +602,7 @@ theorem smul_tildeU :
     letI := qAct hB.hD.hyp.Mp_normal
     (⟨t, hB.t_mem⟩ : ↥M) • tilde Mp ⊤ (commV L) = tilde Mp ⊤ (commV (conjAutSub t L)) := by
   let _i := qAct hB.hD.hyp.Mp_normal
-  rw [smul_tildeQ hB.hD.hyp.Mp_normal, ← map_commV_conjAutSub]
+  rw [smul_tildeQ hB.hD.hyp.Mp_normal, ← map_commV_conj]
   rfl
 
 omit hVt in
@@ -632,7 +610,7 @@ theorem sup_tildeU :
     letI := qAct hB.hD.hyp.Mp_normal
     tilde Mp ⊤ (commV L) ⊔ (⟨t, hB.t_mem⟩ : ↥M) • tilde Mp ⊤ (commV L) = ⊤ := by
   let _i := qAct hB.hD.hyp.Mp_normal
-  rw [hB.smul_tildeU, ← map_commV_conjAutSub]
+  rw [hB.smul_tildeU, ← map_commV_conj]
   unfold tilde
   rw [← Subgroup.map_sup, hB.commV_sup_map]
   exact Subgroup.map_top_of_surjective _ (QuotientGroup.mk'_surjective _)
@@ -641,7 +619,7 @@ theorem inf_tildeU :
     letI := qAct hB.hD.hyp.Mp_normal
     tilde Mp ⊤ (commV L) ⊓ (⟨t, hB.t_mem⟩ : ↥M) • tilde Mp ⊤ (commV L) = ⊥ := by
   let _i := qAct hB.hD.hyp.Mp_normal
-  rw [hB.smul_tildeU, ← map_commV_conjAutSub, eq_bot_iff]
+  rw [hB.smul_tildeU, ← map_commV_conj, eq_bot_iff]
   rintro _ ⟨⟨u, hu, rfl⟩, ⟨u', hu', hq⟩⟩
   have hz : u'⁻¹ * u ∈ fixV Mp := by
     have h1 : (QuotientGroup.mk u' : W ⧸ modFix Mp (⊤ : Subgroup W)) = QuotientGroup.mk u := hq
@@ -686,7 +664,7 @@ theorem tildeU_eq_iSup :
       Subgroup.pointwise_smul_le_pointwise_smul_iff.2 (hB.V_le_commV hVt)
     refine h1.trans (le_of_eq ?_)
     change (commV L).map (g : MulAut W).toMonoidHom = commV L
-    rw [map_commV_conjAutSub, mem_normalizer_iff_conjAutSub.1 hg]
+    rw [map_commV_conj, mem_normalizer_iff_conjAutSub.1 hg]
 
 theorem irr_L :
     letI := qAct hB.hD.hyp.Mp_normal
@@ -845,3 +823,16 @@ theorem sylow_T0 : IsSylowTwoOf (T ⊓ Subgroup.normalizer (L : Set (MulAut W)))
 end D321Base
 
 end CFSG.Quasithin.SmithD321
+
+end
+
+namespace CFSG.Quasithin.SmithD321.D321Sit
+open scoped Pointwise
+variable {W : Type} [CommGroup W] [Finite W] {M : Subgroup (MulAut W)} {Mp : Subgroup (MulAut W)} {T : Subgroup (MulAut W)} {L : Subgroup (MulAut W)} {V : Subgroup W} {t : MulAut W} {A : Subgroup (MulAut W)} {r : ℚ}
+
+public theorem le_normalizer_Lt (hS : D321Sit M Mp T L V t A r)
+    (hAN : A ≤ Subgroup.normalizer (L : Set (MulAut W))) :
+    A ≤ Subgroup.normalizer (conjAutSub t L : Set (MulAut W)) := fun _ ha =>
+  mem_normalizer_iff_conjAutSub.2 (hS.conj_Lt_of_mem_normalizer (hS.A_le ha) (hAN ha))
+
+end CFSG.Quasithin.SmithD321.D321Sit

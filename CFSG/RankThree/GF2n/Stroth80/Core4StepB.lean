@@ -4,6 +4,7 @@ public import CFSG.RankThree.GF2n.Stroth80.Core4Line
 public import CFSG.RankThree.GF2n.Stroth80.Sec97FiveLineX
 public import CFSG.RankThree.GF2n.Stroth80.HeringSec91Cent
 public import CFSG.RankThree.GF2n.Stroth80.HeringSec91CentreA
+import CFSG.Mathlib.GroupTheory.Index
 
 public section
 
@@ -38,7 +39,7 @@ theorem comm_mem_Z_of_normalizes_LF (hc : Ctx M Q Z B) {h : G} (hh : h ∈ M)
   have hcF : Ctx M Q Z (conjSubgroup h B) := hc.conj_of_mem hh
   have hxM : x ∈ M := hc.LB_le_M hxL
   have hxN' : x ∈ Subgroup.normalizer ((conjSubgroup h B ⊔ Z : Subgroup G) : Set G) :=
-    (hcF.mem_normalizer_LB_iff h35F hxM).mp (conjSubgroup_eq_self_iff.mp hxN)
+    (hcF.mem_normalizer_LB_iff h35F hxM).mp (LargeExtraspecial.S9.TIX.conjSubgroup_eq_self_iff.mp hxN)
   have h1 : ⁅x, f⁆ ∈ (Z ⊔ B : Subgroup G) :=
     hc.comm_LB_inf_QB_mem_sup hxL ⟨hcF.le hf, hFB hf⟩
   have h2 : ⁅x, f⁆ ∈ (Z ⊔ conjSubgroup h B : Subgroup G) := by
@@ -144,7 +145,7 @@ theorem conj_conj_LF_of_mem (hc : Ctx M Q Z B) {h : G} (hh : h ∈ M)
   have hlineS := lineGeom_swap hc hh hFB hne
   have hFy : conjSubgroup y (conjSubgroup h B) ≤
       Z ⊔ conjSubgroup h B ⊔ conjSubgroup h⁻¹ (conjSubgroup h B) := by
-    rw [conjSubgroup_inv_conj_self]
+    rw [Tim78.EndHelp.conj_inv_conj]
     have h1 : conjSubgroup y (Z ⊔ B ⊔ conjSubgroup h B) = Z ⊔ B ⊔ conjSubgroup h B :=
       hline.1 y (Subgroup.mem_sup_left hy)
     calc conjSubgroup y (conjSubgroup h B)
@@ -152,10 +153,10 @@ theorem conj_conj_LF_of_mem (hc : Ctx M Q Z B) {h : G} (hh : h ∈ M)
       _ = Z ⊔ B ⊔ conjSubgroup h B := h1
       _ = Z ⊔ conjSubgroup h B ⊔ B := sup_right_comm _ _ _
   have hP := hlineS.2 (conjSubgroup y (conjSubgroup h B)) ⟨y, hyM, rfl⟩ hFy
-  rw [hcF.LB_conj hyM, conjSubgroup_inv_conj_self] at hP
+  rw [hcF.LB_conj hyM, Tim78.EndHelp.conj_inv_conj] at hP
   rcases hP with h1 | ⟨ε, hε, h2⟩
   · rw [h1]
-    exact conjSubgroup_eq_self_iff.mpr (Subgroup.le_normalizer hkF)
+    exact LargeExtraspecial.S9.TIX.conjSubgroup_eq_self_iff.mpr (Subgroup.le_normalizer hkF)
   · rw [h2]
     have hq : ⁅ε⁻¹, k⁆ ∈ Q := hcF.commutator_LB_le_Q
       (Subgroup.commutator_mem_commutator (Subgroup.inv_mem _ hε) hkF)
@@ -165,7 +166,7 @@ theorem conj_conj_LF_of_mem (hc : Ctx M Q Z B) {h : G} (hh : h ∈ M)
         simp only [commutatorElement_def]
         group
       rw [e, conjSubgroup_mul, hkL]
-      exact conjSubgroup_eq_self_iff.mpr (Subgroup.le_normalizer (hQL hq))
+      exact LargeExtraspecial.S9.TIX.conjSubgroup_eq_self_iff.mpr (Subgroup.le_normalizer (hQL hq))
     calc conjSubgroup k (conjSubgroup ε (LB M Q B))
         = conjSubgroup (k * ε) (LB M Q B) := (conjSubgroup_mul _ _ _).symm
       _ = conjSubgroup (ε * (ε⁻¹ * k * ε)) (LB M Q B) := by
@@ -180,7 +181,7 @@ theorem comm_mem_normalizer_of_mem (hc : Ctx M Q Z B) {h : G} (hh : h ∈ M)
   have h1 := conj_conj_LF_of_mem hc hh hFB hne ((LB M Q B).inv_mem hy) hkF hkL
   have e : ⁅y, k⁆ = (y * k * y⁻¹) * k⁻¹ := by simp only [commutatorElement_def]
   have hk' : conjSubgroup k⁻¹ (LB M Q (conjSubgroup h B)) = LB M Q (conjSubgroup h B) :=
-    conjSubgroup_eq_self_iff.mpr (Subgroup.inv_mem _ (Subgroup.le_normalizer hkF))
+    LargeExtraspecial.S9.TIX.conjSubgroup_eq_self_iff.mpr (Subgroup.inv_mem _ (Subgroup.le_normalizer hkF))
   have h2 : conjSubgroup (y * k * y⁻¹) (LB M Q (conjSubgroup h B)) =
       LB M Q (conjSubgroup h B) := by
     rw [conjSubgroup_mul, conjSubgroup_mul, h1, ← conjSubgroup_mul, mul_inv_cancel,
@@ -189,7 +190,7 @@ theorem comm_mem_normalizer_of_mem (hc : Ctx M Q Z B) {h : G} (hh : h ∈ M)
 
 theorem relIndex_Q_LB_inf_CN (h34 : Stroth34Statement) (hc : Ctx M Q Z B) {n : ℕ} {t : G}
     (hs : Sec9Hyp hc n t) : Q.relIndex (LB M Q B ⊓ hc.CN t) = Nat.card Z ^ (n - 3) := by
-  have hQT : Q ≤ LB M Q B ⊓ hc.CN t := le_inf le_sup_left (sec9_Q_le_CN hc hs.toSec5.mem)
+  have hQT : Q ≤ LB M Q B ⊓ hc.CN t := le_inf le_sup_left (endgO_Q_le_CN hc hs.toSec5.mem)
   have h1 := Subgroup.relIndex_mul_relIndex Q (LB M Q B ⊓ hc.CN t) (LB M Q B) hQT inf_le_left
   have h2 : (LB M Q B ⊓ hc.CN t).relIndex (LB M Q B) = Nat.card Z ^ 2 := by
     rw [inf_comm, Subgroup.inf_relIndex_right]
@@ -234,18 +235,18 @@ theorem inf_CN_le_normalizer (h34 : Stroth34Statement) (hc : Ctx M Q Z B) {n : �
     Subgroup.normalizer ((LB M Q B ⊓ X : Subgroup G) : Set G) with hKdef
   let S : Subgroup G := T ⊓ Subgroup.normalizer (LF : Set G)
   have hQLF : Q ≤ LF := le_sup_left
-  have hQT : Q ≤ T := le_inf le_sup_left (sec9_Q_le_CN hc hs.toSec5.mem)
+  have hQT : Q ≤ T := le_inf le_sup_left (endgO_Q_le_CN hc hs.toSec5.mem)
   have hQS : Q ≤ S := le_inf hQT (hQLF.trans Subgroup.le_normalizer)
   have hKL : ∀ k ∈ K, conjSubgroup k (LB M Q B) = LB M Q B := fun k hk =>
     conj_LB_eq_of_mem_kappaBar hc hh hFB (fun x hx hxQ => (hhard x hx hxQ).2) hex hk.1
-      (conjSubgroup_eq_self_iff.mpr hk.2)
+      (LargeExtraspecial.S9.TIX.conjSubgroup_eq_self_iff.mpr hk.2)
   have hKF : ∀ k ∈ K, k ∈ LF := fun k hk => by
     show k ∈ LB M Q (conjSubgroup h B)
     rw [hc.LB_conj hh]
     exact Subgroup.map_mono inf_le_left hk.1
   have hmap : ∀ k ∈ K, ⁅y, k⁆ ∈ S := by
     intro k hk
-    refine ⟨?_, conjSubgroup_eq_self_iff.mp
+    refine ⟨?_, LargeExtraspecial.S9.TIX.conjSubgroup_eq_self_iff.mp
       (comm_mem_normalizer_of_mem hc hh hFB hne hyL (hKF k hk) (hKL k hk))⟩
     have hmem : k * y⁻¹ * k⁻¹ ∈ conjSubgroup k T :=
       ⟨y⁻¹, T.inv_mem hy, by simp [MulAut.conj_apply]⟩
@@ -275,7 +276,7 @@ theorem inf_CN_le_normalizer (h34 : Stroth34Statement) (hc : Ctx M Q Z B) {n : �
   have h6 : S.relIndex T ≤ 1 := Nat.le_of_mul_le_mul_left h5 ha
   have h1' : S.relIndex T = 1 := by omega
   have hTS : T ≤ S := Subgroup.relIndex_eq_one.mp h1'
-  exact hyN (conjSubgroup_eq_self_iff.mpr (hTS hy).2)
+  exact hyN (LargeExtraspecial.S9.TIX.conjSubgroup_eq_self_iff.mpr (hTS hy).2)
 
 theorem hard_false_of_normalizes_inf_CN (h34 : Stroth34Statement) (h311a : Stroth311aStatement)
     (hn5 : Sec9NGeFiveStatement) (hc : Ctx M Q Z B) {n : ℕ} {t : G} (hs : Sec9Hyp hc n t)
@@ -308,7 +309,7 @@ theorem hard_false_of_normalizes_inf_CN (h34 : Stroth34Statement) (h311a : Strot
   have hFU : ∀ f ∈ conjSubgroup h B, f ∈ Uline Z B X := fun f hf =>
     mem_ulineX_of_fix h34 h311a hc hs hsplit h4 (hFV hf)
       (fun y hy => comm_mem_Z_of_normalizes_LF hc hh hFB hFsup h35F hy.1 (hS y hy) f hf)
-  obtain ⟨f₀, hf₀, hf₀1⟩ := exists_ne_one_mem hcF
+  obtain ⟨f₀, hf₀, hf₀1⟩ := Ctx.exists_ne_one hcF
   obtain ⟨-, -, hcover, -⟩ := ulineX_data h34 h311a hc hs hsplit
   obtain ⟨x, hxX, hfx⟩ := hcover f₀ (hFU f₀ hf₀)
   have hxR : x ∈ Rt M (LB M Q B) t := hsplit.1.2.1 hxX

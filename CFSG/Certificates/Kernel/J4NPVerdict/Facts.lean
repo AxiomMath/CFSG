@@ -2,36 +2,13 @@ module
 
 public import CFSG.Certificates.Kernel.J4NPVerdict.Group
 public import CFSG.Milestones.ASVolI.C31.J4NP.TreeDefs
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
 
 public section
 
 namespace CFSG.KC.J4NPV
 
 open CFSG.Sporadic.J4 CFSG.Sporadic.J4.QT CFSG.Sporadic.J4.Native CFSG.KC.J4Q CFSG.ASVolI
-
-theorem vj_mem_normalizer_closure {G : Type*} [Group G] [Finite G] {S : Set G} {s : G}
-    (h : ∀ x ∈ S, s * x * s⁻¹ ∈ Subgroup.closure S) :
-    s ∈ Subgroup.normalizer ((Subgroup.closure S : Subgroup G) : Set G) := by
-  set K := Subgroup.closure S
-  have hle : K.map (MulAut.conj s).toMonoidHom ≤ K := by
-    rw [MonoidHom.map_closure, Subgroup.closure_le]
-    rintro _ ⟨x, hx, rfl⟩
-    exact h x hx
-  have hinj : Function.Injective ((MulAut.conj s).toMonoidHom : G →* G) :=
-    (MulAut.conj s).injective
-  have heq : K.map (MulAut.conj s).toMonoidHom = K :=
-    Subgroup.eq_of_le_of_card_ge hle (by rw [Subgroup.card_map_of_injective hinj])
-  rw [Subgroup.mem_normalizer_iff]
-  intro y
-  constructor
-  · intro hy
-    exact hle ⟨y, hy, rfl⟩
-  · intro hy
-    rw [← heq] at hy
-    obtain ⟨z, hz, hzy⟩ := hy
-    have hzy' : s * z * s⁻¹ = s * y * s⁻¹ := by simpa [MulAut.conj_apply] using hzy
-    have : z = y := by simpa using hzy'
-    rwa [← this]
 
 @[expose] noncomputable def vjSub (L : List (Nat × Nat)) : Subgroup J :=
   Subgroup.closure {g | g ∈ L.map burnsideJ4NP_treeElt}
@@ -189,7 +166,7 @@ theorem npB_normalizer {T : Tabs} {g5 gE f : Nat → J} (hT : TabsOK T g5 gE uJ 
   have hP : P0 ≤ Subgroup.normalizer (vjSub d.V : Set J) := by
     rw [P0, Subgroup.closure_le]
     intro t ht
-    exact vj_mem_normalizer_closure (hgen t ht)
+    exact mem_normalizer_closure (hgen t ht)
   refine ⟨g, ?_⟩
   rw [hW, ← Subgroup.map_equiv_normalizer_eq]
   exact Subgroup.map_mono hP

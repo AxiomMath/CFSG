@@ -9,6 +9,12 @@ public import CFSG.LocalAnalysis.StandardType.ChevTwoLieModel
 public import CFSG.HardMathSupport.Solomon.Coordinator.SporOrders
 public import CFSG.HardMathSupport.Timmesfeld.Coordinator.ScopeBInputs
 public import CFSG.HardMathSupport.Solomon.Coordinator.T112TCAll
+import CFSG.Mathlib.Algebra.Ring.Parity
+import CFSG.TauCeti.GroupTheory.SpecificGroups.CFSG.Classification
+import CFSG.TauCeti.GroupTheory.SpecificGroups.CFSG.Index
+import CFSG.Shared.HardMathSupport.Solomon.Coordinator.LieOrderBridgeHolds_2
+import CFSG.Shared.Mathlib.Algebra.Group.Nat.Defs_9
+import CFSG.Shared.Mathlib.NumberTheory.Padics.PadicVal.Basic
 
 public section
 
@@ -21,14 +27,9 @@ open CFSG.LocalAnalysis.GLTheoremA.S10
 
 section Arithmetic
 
-private theorem two_pow_mod_nine_eq (b : ℕ) : 2 ^ b % 9 = 2 ^ (b % 6) % 9 := by
-  conv_lhs => rw [← Nat.div_add_mod b 6, pow_add, pow_mul]
-  rw [Nat.mul_mod, Nat.pow_mod]
-  norm_num
-
 private theorem even_of_two_pow_mod_nine {b : ℕ} (h : 2 ^ b % 9 = 4 ∨ 2 ^ b % 9 = 7) :
     b % 2 = 0 := by
-  rw [two_pow_mod_nine_eq] at h
+  rw [two_pow_mod_nine] at h
   obtain ⟨r, hr⟩ : ∃ r, b % 6 = r := ⟨_, rfl⟩
   rw [hr] at h
   have hr6 : r < 6 := by omega
@@ -37,21 +38,8 @@ private theorem even_of_two_pow_mod_nine {b : ℕ} (h : 2 ^ b % 9 = 4 ∨ 2 ^ b 
   interval_cases r <;> simp_all
 
 private theorem two_pow_mod_nine_of_six_dvd {b : ℕ} (h : b % 6 = 0) : 2 ^ b % 9 = 1 := by
-  rw [two_pow_mod_nine_eq, h]
+  rw [two_pow_mod_nine, h]
   norm_num
-
-private theorem orderTwistedA_two_part {r m : ℕ} (hr : 1 ≤ r) (hm : 1 ≤ m) :
-    ∃ A, Odd A ∧ orderTwistedA r (2 ^ m) = 2 ^ (m * (r * (r + 1) / 2)) * A := by
-  have h2m : 1 ≤ 2 ^ m := Nat.one_le_two_pow
-  obtain ⟨A, hA⟩ := CatDistinct.gcd_dvd_twP hr h2m
-  have hg : 0 < Nat.gcd (r + 1) (2 ^ m + 1) := Nat.gcd_pos_of_pos_left _ (Nat.succ_pos r)
-  refine ⟨A, ?_, ?_⟩
-  · have h := CatDistinct.odd_twP (r := r) hm
-    rw [hA] at h
-    exact (Nat.odd_mul.1 h).2
-  · apply Nat.eq_of_mul_eq_mul_right hg
-    rw [CatDistinct.orderTwistedA_mul_gcd hr hm, hA]
-    ring
 
 private theorem orderA_two_two_part {b : ℕ} (hb : 1 ≤ b) :
     ∃ A, Odd A ∧ orderA 2 (2 ^ b) = 2 ^ (b * 3) * A := by
@@ -62,8 +50,8 @@ private theorem orderA_two_two_part {b : ℕ} (hb : 1 ≤ b) :
     ((Nat.gcd_dvd_right 3 (2 ^ b - 1)).trans h1).trans (dvd_mul_left _ _)
   obtain ⟨A, hA⟩ := hdvd
   have hodd : Odd A := by
-    have h := (CatDistinct.odd_pow_two_pow_sub_one (a := b) (j := 2) hb (by norm_num)).mul
-      (CatDistinct.odd_pow_two_pow_sub_one (a := b) (j := 3) hb (by norm_num))
+    have h := (odd_pow_sub_one_two_pow (n := b) (j := 2) hb (by norm_num)).mul
+      (odd_pow_sub_one_two_pow (n := b) (j := 3) hb (by norm_num))
     rw [hA] at h
     exact (Nat.odd_mul.1 h).2
   refine ⟨A, hodd, ?_⟩
@@ -80,12 +68,12 @@ private theorem orderTwistedE6_eq (q : ℕ) :
 
 private theorem e6P_odd {m : ℕ} (hm : 1 ≤ m) : Odd (e6P (2 ^ m)) := by
   unfold e6P
-  have h12 := CatDistinct.odd_pow_two_pow_sub_one (a := m) (j := 12) hm (by norm_num)
+  have h12 := odd_pow_sub_one_two_pow (n := m) (j := 12) hm (by norm_num)
   have h9 := CatDistinct.odd_pow_two_pow_add_one (a := m) (j := 9) hm (by norm_num)
-  have h8 := CatDistinct.odd_pow_two_pow_sub_one (a := m) (j := 8) hm (by norm_num)
-  have h6 := CatDistinct.odd_pow_two_pow_sub_one (a := m) (j := 6) hm (by norm_num)
+  have h8 := odd_pow_sub_one_two_pow (n := m) (j := 8) hm (by norm_num)
+  have h6 := odd_pow_sub_one_two_pow (n := m) (j := 6) hm (by norm_num)
   have h5 := CatDistinct.odd_pow_two_pow_add_one (a := m) (j := 5) hm (by norm_num)
-  have h2 := CatDistinct.odd_pow_two_pow_sub_one (a := m) (j := 2) hm (by norm_num)
+  have h2 := odd_pow_sub_one_two_pow (n := m) (j := 2) hm (by norm_num)
   exact (((((h12.mul h9).mul h8).mul h6).mul h5).mul h2)
 
 private theorem orderTwistedE6_two_part {m : ℕ} (hm : 1 ≤ m) :
@@ -149,19 +137,15 @@ private theorem twP2_ge {Q : ℕ} (hQ : 2 ≤ Q) : Q ^ 5 ≤ 2 * ((Q ^ 2 - 1) * 
         rw [mul_assoc]
         exact Nat.mul_le_mul (le_refl _) (Nat.mul_le_mul (le_refl _) (Nat.le_add_right _ _))
 
-private theorem exp_eq_of_two_pow_mul {u v A B : ℕ} (hA : Odd A) (hB : Odd B)
-    (h : 2 ^ u * A = 2 ^ v * B) : u = v :=
-  (CatDistinct.two_pow_mul_odd_inj hA hB h).1
-
 private theorem e6_ne_L2 {n m : ℕ} (hn : 1 ≤ n) (hm : 1 ≤ m)
     (h : orderTwistedE6 (2 ^ n) = orderA 1 (2 ^ m)) : False := by
   obtain ⟨A, hA, hO⟩ := orderTwistedE6_two_part (m := n) hn
   have hB := CatDistinct.orderA_one_eq hm
   have hBodd : Odd ((2 ^ m) ^ 2 - 1) :=
-    CatDistinct.odd_pow_two_pow_sub_one (a := m) (j := 2) hm (by norm_num)
+    odd_pow_sub_one_two_pow (n := m) (j := 2) hm (by norm_num)
   have hle := orderTwistedE6_le (q := 2 ^ n) Nat.one_le_two_pow
   rw [hO, hB] at h
-  obtain ⟨hmn, hAB⟩ := CatDistinct.two_pow_mul_odd_inj hA hBodd h
+  obtain ⟨hmn, hAB⟩ := two_pow_mul_odd_eq hA hBodd h
   rw [hO, ← pow_mul, ← pow_mul] at hle
   have hA4 : A ≤ 4 * 2 ^ (n * 42) := Nat.le_of_mul_le_mul_left hle (by positivity)
   subst hmn
@@ -187,7 +171,7 @@ private theorem e6_ne_L2 {n m : ℕ} (hn : 1 ≤ n) (hm : 1 ≤ m)
 private theorem e6_ne_60 {n : ℕ} (hn : 1 ≤ n) (h : orderTwistedE6 (2 ^ n) = 60) : False := by
   obtain ⟨A, hA, hO⟩ := orderTwistedE6_two_part (m := n) hn
   rw [hO] at h
-  have hu := exp_eq_of_two_pow_mul hA (by decide : Odd 15) (h.trans (by norm_num : (60 : ℕ) = 2 ^ 2 * 15))
+  have hu := eq_of_pow_mul_odd hA (by decide : Odd 15) (h.trans (by norm_num : (60 : ℕ) = 2 ^ 2 * 15))
   omega
 
 private theorem u3_ne_u6 {n b : ℕ} (hn : 3 ≤ n) (hbn : b = 5 * n)
@@ -247,16 +231,6 @@ private theorem u3_ne_u6 {n b : ℕ} (hn : 3 ≤ n) (hbn : b = 5 * n)
   nlinarith [hP3, hP, hP6, e, h1, hy]
 
 end Arithmetic
-
-private theorem valid_A_one_two_pow (n : ℕ) (hn : Odd n) (hn1 : 1 < n) (hpos : 0 < n) :
-    (TauCeti.LieTypeIndex.A 1 ⟨2, n, Nat.prime_two, hpos⟩).Valid := by
-  obtain ⟨k, hk⟩ := hn
-  obtain ⟨m, rfl⟩ : ∃ m, n = m + 3 := ⟨n - 3, by omega⟩
-  simp only [TauCeti.LieTypeIndex.valid_iff, TauCeti.LieTypeIndex.inStandardRange_iff,
-    TauCeti.LieTypeIndex.isDuplicateRepresentative_iff, TauCeti.PrimePower.card_def]
-  have h8 : 2 ^ (m + 3) = 8 * 2 ^ m := by ring
-  have h1 : 1 ≤ 2 ^ m := Nat.one_le_two_pow
-  omega
 
 private theorem isUrn_of_isU6n {n : ℕ} {i : TauCeti.CFSGIndex} (h : S10.isU6n n i) :
     S10.isUrn n i := by
@@ -325,16 +299,16 @@ private theorem exc_contra_U6 (hc : CatDistinct.Ctx) {S : Type} [Group S] [Finit
   | cyclic p hp => simp [excIndex] at hi
   | alternating k hk =>
     simp only [excIndex] at hi
-    rw [CatDistinct.card_alternating_of_iso hk f] at hcard
+    rw [card_alternating_of_iso hk f] at hcard
     rw [hO] at hcard
     rcases hi with rfl | rfl
     · have e : 2 ^ (n * 15) * A = 2 ^ 3 * 45 := by
         rw [← hcard]; norm_num [Nat.factorial]
-      have hu := exp_eq_of_two_pow_mul hA (by decide : Odd 45) e
+      have hu := eq_of_pow_mul_odd hA (by decide : Odd 45) e
       omega
     · have e : 2 ^ (n * 15) * A = 2 ^ 3 * 315 := by
         rw [← hcard]; norm_num [Nat.factorial]
-      have hu := exp_eq_of_two_pow_mul hA (by decide : Odd 315) e
+      have hu := eq_of_pow_mul_odd hA (by decide : Odd 315) e
       omega
   | sporadic s =>
     simp only [excIndex] at hi
@@ -344,7 +318,7 @@ private theorem exc_contra_U6 (hc : CatDistinct.Ctx) {S : Type} [Group S] [Finit
       exact hc.m22
     have e : 2 ^ (n * 15) * A = 2 ^ 7 * 3465 := by
       rw [← hO, ← hcard, hM]; norm_num
-    have hu := exp_eq_of_two_pow_mul hA (by decide : Odd 3465) e
+    have hu := eq_of_pow_mul_odd hA (by decide : Odd 3465) e
     omega
   | lie idx =>
     obtain ⟨d, hv⟩ := idx
@@ -358,7 +332,7 @@ private theorem exc_contra_U6 (hc : CatDistinct.Ctx) {S : Type} [Group S] [Finit
         rw [← hqc] at hO'
         have e : 2 ^ (n * 15) * A = 2 ^ (q'.exponent * 3) * A' := by
           rw [← hO, ← hcard, hcard', hO']
-        have hu := exp_eq_of_two_pow_mul hA hA' e
+        have hu := eq_of_pow_mul_odd hA hA' e
         have hmod : 2 ^ q'.exponent % 9 = 4 ∨ 2 ^ q'.exponent % 9 = 7 := by
           rw [hq'] at hi
           exact hi
@@ -382,7 +356,7 @@ private theorem exc_contra_U6 (hc : CatDistinct.Ctx) {S : Type} [Group S] [Finit
         rw [← hqc] at hO'
         have e : 2 ^ (n * 15) * A = 2 ^ (q'.exponent * (2 * (2 + 1) / 2)) * A' := by
           rw [← hO, ← hcard, hcard', hO']
-        have hu := exp_eq_of_two_pow_mul hA hA' e
+        have hu := eq_of_pow_mul_odd hA hA' e
         have hbn : q'.exponent = 5 * n := by omega
         have hO2 : orderTwistedA 2 (2 ^ q'.exponent) = orderTwistedA 5 (2 ^ n) := by
           rw [← hqc, ← hcard']
@@ -414,16 +388,16 @@ private theorem exc_contra_TE6 (hc : CatDistinct.Ctx) {S : Type} [Group S] [Fini
   | cyclic p hp => simp [excIndex] at hi
   | alternating k hk =>
     simp only [excIndex] at hi
-    rw [CatDistinct.card_alternating_of_iso hk f] at hcard
+    rw [card_alternating_of_iso hk f] at hcard
     rw [hO] at hcard
     rcases hi with rfl | rfl
     · have e : 2 ^ (n * 36) * A = 2 ^ 3 * 45 := by
         rw [← hcard]; norm_num [Nat.factorial]
-      have hu := exp_eq_of_two_pow_mul hA (by decide : Odd 45) e
+      have hu := eq_of_pow_mul_odd hA (by decide : Odd 45) e
       omega
     · have e : 2 ^ (n * 36) * A = 2 ^ 3 * 315 := by
         rw [← hcard]; norm_num [Nat.factorial]
-      have hu := exp_eq_of_two_pow_mul hA (by decide : Odd 315) e
+      have hu := eq_of_pow_mul_odd hA (by decide : Odd 315) e
       omega
   | sporadic s =>
     simp only [excIndex] at hi
@@ -433,7 +407,7 @@ private theorem exc_contra_TE6 (hc : CatDistinct.Ctx) {S : Type} [Group S] [Fini
       exact hc.m22
     have e : 2 ^ (n * 36) * A = 2 ^ 7 * 3465 := by
       rw [← hO, ← hcard, hM]; norm_num
-    have hu := exp_eq_of_two_pow_mul hA (by decide : Odd 3465) e
+    have hu := eq_of_pow_mul_odd hA (by decide : Odd 3465) e
     omega
   | lie idx =>
     obtain ⟨d, hv⟩ := idx
@@ -447,7 +421,7 @@ private theorem exc_contra_TE6 (hc : CatDistinct.Ctx) {S : Type} [Group S] [Fini
         rw [← hqc] at hO'
         have e : 2 ^ (n * 36) * A = 2 ^ (q'.exponent * 3) * A' := by
           rw [← hO, ← hcard, hcard', hO']
-        have hu := exp_eq_of_two_pow_mul hA hA' e
+        have hu := eq_of_pow_mul_odd hA hA' e
         have h6 : q'.exponent % 6 = 0 := by omega
         have h1 := two_pow_mod_nine_of_six_dvd h6
         have hi' : 2 ^ q'.exponent % 9 = 4 ∨ 2 ^ q'.exponent % 9 = 7 := by
@@ -472,7 +446,7 @@ private theorem exc_contra_TE6 (hc : CatDistinct.Ctx) {S : Type} [Group S] [Fini
         rw [← hqc] at hO'
         have e : 2 ^ (n * 36) * A = 2 ^ (q'.exponent * (2 * (2 + 1) / 2)) * A' := by
           rw [← hO, ← hcard, hcard', hO']
-        have hu := exp_eq_of_two_pow_mul hA hA' e
+        have hu := eq_of_pow_mul_odd hA hA' e
         have h6 : q'.exponent % 6 = 0 := by omega
         have h1 := two_pow_mod_nine_of_six_dvd h6
         have hi' : 2 ^ q'.exponent % 9 = 2 ∨ 2 ^ q'.exponent % 9 = 5 := by
@@ -538,14 +512,6 @@ private theorem catalog_of_isLTwoOddPow {X : Type} [Group X] (h : IsLTwoOddPow X
 section Certified
 
 
-theorem catDistinctCtx_of
-    : CatDistinct.Ctx :=
-  ⟨CFSG.HardMathSupport.Solomon.Coordinator.lieOrderBridge_holds,
-    CFSG.ComponentClassification.CatLeafProof.lieOrderFormulasInput,
-    fun _ _ d hd e => CFSG.StandardType.ChevTwo.exists_lieModel_two_of_valid d hd e,
-    (CFSG.HardMathSupport.Solomon.Coordinator.sporadicOrdersTable_holds
-      TauCeti.SporadicName.M22).trans (by decide)⟩
-
 theorem i112NormAt_holds
     (G : Type) [Group G] [Finite G] (hsimple : IsSimpleGroup G)
     (hKP : CFSG.Open.IsKProper G) : I112NormAt G := by
@@ -558,7 +524,7 @@ theorem i112NormAt_holds
       CFSG.HardMathSupport.Timmesfeld.Tables.Census.tableL2_unconditional
       CFSG.HardMathSupport.Solomon.Coordinator.tables112Types_holds
       hsimple hKP Nat.prime_three (by norm_num) hB hBX hr hK hnL
-  have hc : CatDistinct.Ctx := catDistinctCtx_of
+  have hc : CatDistinct.Ctx := CatDistinct.ctx_holds
   rcases htype with h1 | h6
   · obtain ⟨m, -, -, hL2⟩ := catalog_of_isLTwoOddPow h1
     exact l2_contra hc hodd hn1 hU hL2

@@ -12,32 +12,6 @@ open scoped Pointwise
 
 section
 
-private theorem CFSG.subgroupPrimeSet_eq_singleton_of_isPGroup_nonbot
-    {G : Type*} [Group G] [Finite G] {p : ℕ} [Fact p.Prime]
-    {A : Subgroup G} (hAp : IsPGroup p A) (hA_ne_bot : A ≠ ⊥) :
-    subgroupPrimeSet A = ({⟨p, Fact.out⟩} : Set Nat.Primes) := by
-  ext q
-  constructor
-  · intro hq
-    obtain ⟨n, hn⟩ := hAp.exists_card_eq
-    have hqpow : q.val ∣ p ^ n := by
-      simpa [subgroupPrimeSet, hn] using hq
-    have hqdvdp : q.val ∣ p := q.2.dvd_of_dvd_pow hqpow
-    have hqeq : q.val = p :=
-      (Nat.dvd_prime (Fact.out : Nat.Prime p)).mp hqdvdp |>.resolve_left q.2.ne_one
-    exact Subtype.ext hqeq
-  · intro hq
-    obtain ⟨n, hn⟩ := hAp.exists_card_eq
-    have hn_ne_zero : n ≠ 0 := by
-      intro hn0
-      apply hA_ne_bot
-      apply Subgroup.card_eq_one.mp
-      simp [hn, hn0]
-    rcases Nat.exists_eq_succ_of_ne_zero hn_ne_zero with ⟨m, rfl⟩
-    subst q
-    simp [subgroupPrimeSet, hn, Nat.pow_succ]
-    exact Nat.dvd_mul_left p (p ^ m)
-
 public theorem CFSG.theorem_7_6
     {G : Type*} [Group G] [Finite G] [IsMinCE G]
     {p : ℕ} [Fact p.Prime] (hpG : p ∣ Nat.card G)
@@ -86,7 +60,7 @@ public theorem CFSG.theorem_7_6
     infer_instance
   have hAπ :
       subgroupPrimeSet A = ({⟨p, Fact.out⟩} : Set Nat.Primes) :=
-    subgroupPrimeSet_eq_singleton_of_isPGroup_nonbot (p := p) hAp hA_ne_bot
+    CFSG.subgroupPrimeSet_eq_singleton_of_isPGroup_nonbot (p := p) hAp hA_ne_bot
   have hAp_top : IsPGroup p (⊤ : Subgroup A) := by
     simpa using hAp.to_subgroup (⊤ : Subgroup A)
   have hAcomm_top : IsMulCommutative (⊤ : Subgroup A) := by
@@ -105,7 +79,7 @@ public theorem CFSG.theorem_7_6
   have hcenterRank : 3 ≤ groupRank (Subgroup.center A) := by
     exact groupRank_at_least_three_of_generatorRank_subgroup
       (q := p) Fact.out htop_center hAp_top hAcomm_top hAgen_top
-  have hHyp : Hypothesis7_1 A := proposition_7_5 (G := G) (p := p) hpG hAp (Or.inr hAscn2)
+  have hHyp : Hypothesis7_1 A := CFSG.proposition_7_5_core (G := G) (p := p) hpG hAp (Or.inr hAscn2)
   have hq_not_mem : q ∉ subgroupPrimeSet A := by
     rw [hAπ]
     exact fun hmem => hq (Set.mem_singleton_iff.mp hmem)

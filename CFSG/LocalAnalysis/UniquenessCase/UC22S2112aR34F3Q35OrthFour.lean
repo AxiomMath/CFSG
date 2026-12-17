@@ -4,6 +4,7 @@ public import CFSG.ClassicalInvolution.SmallOrth.Orth3Block
 import CFSG.GroupTheory.PermutingProducts
 import CFSG.GroupTheory.ABGLocalTools.Basic
 import CFSG.LocalAnalysis.ComponentClassification.GSThmBCatalog81X10OrthO2Ns
+import CFSG.Mathlib.Algebra.Pointwise.Stabilizer
 
 public section
 
@@ -13,36 +14,6 @@ section PermGroup
 
 open Subgroup
 open scoped Pointwise
-
-private theorem perm_coe_sup_eq_mul_of_mul_eq_mul {G : Type*} [Group G] {A B : Subgroup G}
-    (hAB : (A : Set G) * B = B * A) :
-    ((A ⊔ B : Subgroup G) : Set G) = (A : Set G) * B := by
-  let S : Subgroup G :=
-    { carrier := (A : Set G) * B
-      one_mem' := ⟨1, A.one_mem, 1, B.one_mem, one_mul 1⟩
-      mul_mem' := by
-        rintro a b ⟨a₁, ha₁, b₁, hb₁, rfl⟩ ⟨a₂, ha₂, b₂, hb₂, rfl⟩
-        have hba : b₁ * a₂ ∈ (B : Set G) * (A : Set G) := ⟨b₁, hb₁, a₂, ha₂, rfl⟩
-        rw [← hAB] at hba
-        obtain ⟨a₃, ha₃, b₃, hb₃, hba_eq⟩ := hba
-        refine ⟨a₁ * a₃, A.mul_mem ha₁ ha₃, b₃ * b₂, B.mul_mem hb₃ hb₂, ?_⟩
-        calc
-          (a₁ * a₃) * (b₃ * b₂) = a₁ * (a₃ * b₃) * b₂ := by group
-          _ = a₁ * (b₁ * a₂) * b₂ := by rw [show a₃ * b₃ = b₁ * a₂ from hba_eq]
-          _ = (a₁ * b₁) * (a₂ * b₂) := by group
-      inv_mem' := by
-        rintro a ⟨x, hx, y, hy, rfl⟩
-        have hyx : y⁻¹ * x⁻¹ ∈ (B : Set G) * (A : Set G) :=
-          ⟨y⁻¹, B.inv_mem hy, x⁻¹, A.inv_mem hx, rfl⟩
-        rw [← hAB] at hyx
-        obtain ⟨x', hx', y', hy', hyx_eq⟩ := hyx
-        exact ⟨x', hx', y', hy', by rw [hyx_eq]; group⟩ }
-  have hle : A ⊔ B ≤ S :=
-    sup_le (fun x hx => ⟨x, hx, 1, B.one_mem, mul_one x⟩)
-      (fun y hy => ⟨1, A.one_mem, y, hy, one_mul y⟩)
-  refine le_antisymm (fun g hg => hle hg) ?_
-  rintro g ⟨x, hx, y, hy, rfl⟩
-  exact (A ⊔ B).mul_mem (Subgroup.mem_sup_left hx) (Subgroup.mem_sup_right hy)
 
 private lemma perm_card_eq_one_or_prime {X : Type*} [Group X] [Finite X] {r : ℕ} (hr : r.Prime)
     {B N : Subgroup X} (hBN : B ≤ N) (hB : IsPGroup r B) (hNr : ¬ r ^ 2 ∣ Nat.card N) :
@@ -138,7 +109,7 @@ private theorem eq_bot_of_permutes_of_forall_involution {G : Type} [Group G] [Fi
   have hBT : B ≤ T := le_sup_left
   have hST : S ≤ T := le_sup_right
   have hTcoe : (T : Set G) = (B : Set G) * (S : Set G) :=
-    perm_coe_sup_eq_mul_of_mul_eq_mul hpermS
+    coe_sup_eq_mul_of_mul_comm hpermS
   have hTcard_le : Nat.card T ≤ 8 * r := by
     have h1 : Nat.card T ≤ Nat.card B * Nat.card S := by
       calc Nat.card T = Nat.card ((T : Subgroup G) : Set G) := rfl

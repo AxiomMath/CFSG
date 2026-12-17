@@ -74,10 +74,6 @@ section Main
 
 variable [CharP K 2]
 
-theorem repSign_cast_charTwo (i j : Fin 4) (s t : Bool) : ((repSign i j s t : ℤ) : K) = 1 := by
-  unfold repSign boolSign
-  split_ifs <;> simp [CharTwo.neg_eq]
-
 theorem conj_rootMat_plusSwap {e : Fin 4 → ℤ} (he : IsLong e) :
     plusSwapMat * rootMat (K := K) (plusFrame 4 K three_le_rank_D4) e * plusSwapMat =
       rootMat (plusFrame 4 K three_le_rank_D4) (flip3 e) := by

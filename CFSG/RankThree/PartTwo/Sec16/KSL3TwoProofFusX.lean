@@ -4,6 +4,8 @@ public import CFSG.RankThree.PartTwo.Sec16.Item1617StepsProofFusX
 public import CFSG.RankThree.PartTwo.Sec16.KSL3TwoProofTools
 import CFSG.RankThree.PartTwo.Sec4.LThreePiHessian
 import CFSG.RankThree.PartTwo.Sec13.Item138NMod9
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.Shared.RankThree.PartTwo.Sec13.Item13Models
 
 public section
 
@@ -45,7 +47,7 @@ end ProofKSL3Two
 open ProofKSL3Two ProofHess in
 theorem kS1617FusX : KS1617FusX := by
   intro X _ _ n hn hn3 hiso D hD hD9 y hy hy1 z hz hz1
-  obtain ⟨π, K, _, hK, hq, ⟨φ⟩⟩ := exists_projImage_model hn hiso
+  obtain ⟨π, K, _, hK, hq, ⟨φ⟩⟩ := L3Proof.exists_model_of_isoLThreePi hn hiso
   have h9K := not_nine_dvd_card_sub_one hK (not_two_pow_mod_nine hn3)
   obtain ⟨e₁, he₁D, he₁1, e₂, he₂D, he₂⟩ := exists_two_of_card_nine hD hD9
   have hDeq := eq_sup_zpowers_of_card_nine hD hD9 he₁D he₁1 he₂D he₂

@@ -9,6 +9,8 @@ import CFSG.LocalAnalysis.RankThreeTheoremC.AGL81NineThreeListOf
 import CFSG.LocalAnalysis.RankThreeTheoremC.ZLayer3Comp
 public import CFSG.LocalAnalysis.RankThreeCoreUniqueness.PerfectCoprimeLifts
 public import CFSG.LocalAnalysis.RankThreeTheoremC.AGL81TenThirteenDefs
+import CFSG.Shared.LocalAnalysis.ComponentClassification.LocalComponents
+import CFSG.Shared.LocalAnalysis.SectionRank.SQT_2
 
 public section
 
@@ -53,7 +55,7 @@ theorem kFactInputs_of_escape (h31 : KFactThreeOne) (h75 : KFactSevenFive)
         exact Subgroup.mem_centralizer_iff.mpr fun y hy =>
           (commute_of_isComponentOf_ne hL'.1 hL hEq x hx y hy).symm
     have hcentL : L ≤ Subgroup.centralizer (L : Set (N ⧸ O)) := hLK.trans hKL
-    exact CFSG.Fischer.Classification.Recognition.IsQuasisimple.not_le_of_comm hL.2.2
+    exact HardMathSupport.Solomon.UniquenessMaximal.not_isQuasisimple_of_le_comm hL.2.2
       (A := L) (fun x hx y hy =>
         (Subgroup.mem_centralizer_iff.mp (hcentL hx) y hy).symm) le_rfl
   obtain ⟨R, hBR, hRM, hR, -⟩ := exists_isSylowIn_of_isAGLQ he hB hBN
@@ -95,7 +97,7 @@ theorem le_d1PlusCore_or_pair (hK342 : TenThirteen.KFactThreeFourTwo) {p : ℕ}
   have hσsub : IsSubnormal σ.range (d1X0 p M N) := by
     have hsubN : IsSubnormal J (N ⊓ M) := CFSG.AGLEmbeddingD2.isSubnormal_of_le_of_isSubnormal
       hJ.subnormal (le_inf hJN hJ.le) inf_le_right
-    have h2 := cfsg_isSubnormal_map π (cfsg_isSubnormal_comap N.subtype hsubN)
+    have h2 := Open.IsSubnormal.map π (Open.IsSubnormal.comap N.subtype hsubN)
     rw [hrange]
     exact h2
   obtain ⟨R, E, hER, hEab, hEcard, hcore⟩ := hin.core

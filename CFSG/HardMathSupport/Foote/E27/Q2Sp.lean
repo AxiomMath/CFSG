@@ -94,22 +94,12 @@ def spSubEquiv (n : ℕ) (σ : F ≃+* L) : ↥(spSub n F) ≃* ↥(spSub n L) :
 
 end Transport
 
-theorem statedScalars_eq_bot {ι : Type} [Fintype ι] [DecidableEq ι] {F : Type} [Field F]
-    [Finite F] (hF : Nat.card F = 2) : StatedScalars ι F = ⊥ := by
-  rw [eq_bot_iff]
-  rintro A ⟨c, rfl⟩
-  have hc : c = 1 := by
-    have h1 : Nat.card Fˣ = 1 := by rw [Nat.card_units, hF]
-    exact (Nat.card_eq_one_iff_unique.mp h1).1.elim c 1
-  subst hc
-  exact Subgroup.one_mem _
-
 noncomputable def statedProjSpEquiv (n : ℕ) {F : Type} [Field F] [Finite F]
     (hF : Nat.card F = 2) : StatedProj (StatedSp n F) ≃* ↥(spSub n (ZMod 2)) := by
   have := Fintype.ofFinite F
   have hF' : Fintype.card F = 2 := by rw [Fintype.card_eq_nat_card]; exact hF
   have hbot : (StatedScalars (Fin n ⊕ Fin n) F).subgroupOf (StatedSp n F) = ⊥ := by
-    rw [statedScalars_eq_bot hF]; simp
+    rw [LocalAnalysis.RankThreeTheoremC.KFactProofs.statedScalars_eq_bot_of_card_two hF]; simp
   refine (QuotientGroup.quotientMulEquivOfEq hbot).trans
     ((QuotientGroup.quotientBot).trans
       ((MulEquiv.subgroupCongr (statedSp_eq n F)).trans

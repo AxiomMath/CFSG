@@ -33,32 +33,6 @@ private theorem omega2_col_zero :
   funext i
   fin_cases i <;> decide
 
-private theorem v2Block_mul (U1 : Matrix (Fin 2) (Fin 2) (ZMod 2))
-    (X1 : Matrix (Fin 2) (Fin 4) (ZMod 2)) (N1 : Matrix (Fin 4) (Fin 4) (ZMod 2))
-    (U2 : Matrix (Fin 2) (Fin 2) (ZMod 2)) (X2 : Matrix (Fin 2) (Fin 4) (ZMod 2))
-    (N2 : Matrix (Fin 4) (Fin 4) (ZMod 2)) :
-    v2Block U1 X1 N1 * v2Block U2 X2 N2 =
-      v2Block (U1 * U2) (U1 * X2 + X1 * N2) (N1 * N2) := by
-  ext i j
-  refine Fin.addCases (m := 2) (n := 4) (fun a => ?_) (fun c => ?_) i
-  · refine Fin.addCases (m := 2) (n := 4) (fun b => ?_) (fun d => ?_) j
-    · rw [v2Block_castAdd_castAdd, Matrix.mul_apply, Fin.sum_univ_add (a := 2) (b := 4),
-        Matrix.mul_apply]
-      simp only [v2Block_castAdd_castAdd, v2Block_castAdd_natAdd, v2Block_natAdd_castAdd,
-        mul_zero, Finset.sum_const_zero, add_zero]
-    · rw [v2Block_castAdd_natAdd, Matrix.mul_apply, Fin.sum_univ_add (a := 2) (b := 4),
-        Matrix.add_apply, Matrix.mul_apply, Matrix.mul_apply]
-      simp only [v2Block_castAdd_castAdd, v2Block_castAdd_natAdd, v2Block_natAdd_natAdd]
-  · refine Fin.addCases (m := 2) (n := 4) (fun b => ?_) (fun d => ?_) j
-    · rw [v2Block_natAdd_castAdd, Matrix.mul_apply, Fin.sum_univ_add (a := 2) (b := 4)]
-      simp only [v2Block_castAdd_castAdd, v2Block_natAdd_castAdd,
-        v2Block_natAdd_natAdd, mul_zero, zero_mul, Finset.sum_const_zero, add_zero]
-    · rw [v2Block_natAdd_natAdd, Matrix.mul_apply, Fin.sum_univ_add (a := 2) (b := 4),
-        Matrix.mul_apply]
-      simp only [v2Block_castAdd_natAdd, v2Block_natAdd_castAdd,
-        v2Block_natAdd_natAdd, zero_mul, Finset.sum_const_zero]
-      ring
-
 private theorem v2Block_B_col_zero :
     (fun j : Fin 6 => v2Block om (0 : Matrix (Fin 2) (Fin 4) (ZMod 2))
       (1 : Matrix (Fin 4) (Fin 4) (ZMod 2)) j 0) =
@@ -303,7 +277,7 @@ private theorem isAct_conj_k [Finite G] (F : G24Frame2 L1 L2 S)
       v2Block U Xg N * B = B * v2Block U (om ^ 2 * Xg) N := by
     intro U Xg N hU
     rw [show B = v2Block om (0 : Matrix (Fin 2) (Fin 4) (ZMod 2))
-        (1 : Matrix (Fin 4) (Fin 4) (ZMod 2)) from rfl, v2Block_mul, v2Block_mul]
+        (1 : Matrix (Fin 4) (Fin 4) (ZMod 2)) from rfl, G24M.v2Block_mul, G24M.v2Block_mul]
     have hX : om * (om ^ 2 * Xg) = Xg := by
       rw [← Matrix.mul_assoc, omega2_mul_omega2_sq, Matrix.one_mul]
     rw [hX, hU]
@@ -353,7 +327,7 @@ private theorem v2Block_shift_mul (U : Matrix (Fin 2) (Fin 2) (ZMod 2))
     (m : Matrix (Fin 2) (Fin 4) (ZMod 2)) :
     v2Block U X N * v2Block 1 m 1 =
       v2Block 1 m 1 * v2Block U (X + m * N + U * m) N := by
-  rw [v2Block_mul, v2Block_mul]
+  rw [G24M.v2Block_mul, G24M.v2Block_mul]
   simp only [Matrix.one_mul, Matrix.mul_one]
   have hmm : (m * N + m * N : Matrix (Fin 2) (Fin 4) (ZMod 2)) = 0 := by
     ext i j

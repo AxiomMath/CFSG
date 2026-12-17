@@ -4,6 +4,9 @@ public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec3NCPWideSwap
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Induction.Junction.Fs79.ThmU.SwapPair
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Induction.Junction.Fs79.ThmU.Rank
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Standard
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement_3
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Cyclic.Subgroup
 
 public section
 
@@ -103,7 +106,7 @@ theorem bad_and_comp_of_swapCfg [Finite G] {t : G} {L : Subgroup G} (hS : Sec3Se
     have hMd := diag_eq_of_component hyy hcL hL.isQuasisimple hMpair hMLle hfix hD
     have hML : ¬ ∀ m ∈ M, ∀ l ∈ L, m * l = l * m := by
       intro h
-      apply diag_not_centralize_left hyy hcL (IsCompIn.not_commute hL)
+      apply diag_not_centralize_left hyy hcL (EvenSporadicStandard.Solomon78.IsCompIn.not_commute hL)
       intro m hm n hn
       exact h (diag y m) ((hMd _).2 ⟨m, hm, rfl⟩) n hn
     exact ncpw_not_alt3 hc.comm hrx.symm hry.symm hc hSr hL hML hLy hMd
@@ -162,7 +165,7 @@ theorem goodI_of_fourGroup [Finite G] {t : G} {L : Subgroup G} (hS : Sec3Setting
         _ = b * (u₁ * u₂) := by group
     obtain ⟨M₃, hS₃, -⟩ := exists_swapCfg hS hB h₃ hbad hxy3
     have hcjcj : cj (u₁ * u₂) M = M := by
-      have h1sq : u₁ * u₁ = 1 := mul_self_eq_one_of_orderOf h₁.1
+      have h1sq : u₁ * u₁ = 1 := mul_self_eq_one_of_orderOf_eq_two h₁.1
       calc cj (u₁ * u₂) M = cj u₁ (cj u₂ M) := (Subgroup.map_conj_map_conj M u₂ u₁).symm
         _ = cj u₁ (cj u₁ M) := by rw [hcase]
         _ = M := cj_cj_of_mul_self h1sq M
@@ -208,7 +211,7 @@ theorem ncpw_false_of_commuting_bad_pair [Finite G] {t : G} {L : Subgroup G}
   obtain ⟨hRi, hRinv⟩ := ncpw_swap_package hS hB hz hS₁ hM hPyc hPB hPz hzP
   obtain ⟨hR'i, hR'inv⟩ := ncpw_swap_package hS hB hz hS' hM'u hPy'c hPB hPz hzP
   have hyN : y ∈ normalizer (M : Set G) :=
-    mem_normalizer_of_centralizes fun m hm =>
+    normalizer_of_commute fun m hm =>
       (Subgroup.mem_centralizer_singleton_iff.1 (hS₁.comp.1 hm)).symm
   have hyR : y ∈ P ⊓ normalizer (M : Set G) := ⟨hyP, hyN⟩
   have hy'notR : y' ∉ P ⊓ normalizer (M : Set G) := by
@@ -221,7 +224,7 @@ theorem ncpw_false_of_commuting_bad_pair [Finite G] {t : G} {L : Subgroup G}
     apply hy'notR
     refine ⟨hy'P, ?_⟩
     rw [← hEq]
-    exact mem_normalizer_of_centralizes (M := M') fun m hm =>
+    exact normalizer_of_commute (J := M') fun m hm =>
       (Subgroup.mem_centralizer_singleton_iff.1 (hS'.comp.1 hm)).symm
   have hM'neCj : M' ≠ cj z M := by
     intro hEq
@@ -232,7 +235,7 @@ theorem ncpw_false_of_commuting_bad_pair [Finite G] {t : G} {L : Subgroup G}
       rw [cj_centralizer_singleton z y', hzy'conj]
     have h2 : cj z M' ≤ centralizer ({y'} : Set G) := h1 ▸ cj_mono z hS'.comp.1
     rw [hEq, cj_cj_of_mul_self hS₁.x_sq M] at h2
-    exact mem_normalizer_of_centralizes (M := M) fun m hm =>
+    exact normalizer_of_commute (J := M) fun m hm =>
       (Subgroup.mem_centralizer_singleton_iff.1 (h2 hm)).symm
   have hCjM'neM : cj z M' ≠ M := by
     intro hEq
@@ -254,7 +257,7 @@ theorem ncpw_false_of_commuting_bad_pair [Finite G] {t : G} {L : Subgroup G}
   have hM'w : IsComponentIn M' (centralizer ({w} : Set G)) := (hR'inv w hwRR'.2 hw2).2.1
   have hCj'w : IsComponentIn (cj z M') (centralizer ({w} : Set G)) :=
     (hR'inv w hwRR'.2 hw2).2.2
-  exact false_of_four_components (X := centralizer ({w} : Set G)) (IsCompIn.not_commute hz.2)
+  exact false_of_four_components (X := centralizer ({w} : Set G)) (EvenSporadicStandard.Solomon78.IsCompIn.not_commute hz.2)
     hMw hCjw hM'w hCj'w hM'neM hM'neCj hCjM'neM hCjM'neCj hS₁.le_sup hS'.le_sup
 
 theorem ncpw_no_bad_in_sylow [Finite G] {t : G} {L : Subgroup G} (hS : Sec3SettingLB G t L)

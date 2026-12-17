@@ -38,16 +38,12 @@ public import Mathlib.Tactic.NormNum.Parity
 public import Mathlib.Tactic.NormNum.Prime
 public import Mathlib.Tactic.NormNum.RealSqrt
 public import Mathlib.Topology.Sheaves.Init
+import CFSG.Mathlib.Algebra.Divisibility.Finite
+import CFSG.Mathlib.Data.Nat.Factorial.NatCast
 
 public section
 
 namespace CFSG.LocalAnalysis.RankThreeUC
-
-lemma add_self_eq_zero_of_charP_two {K C : Type*} [Field K] [CharP K 2] [AddCommGroup C]
-    [Module K C] (x : C) : x + x = 0 := by
-  have h : (2 : ℕ) • x = 0 := by
-    rw [← Nat.cast_smul_eq_nsmul K, CharP.cast_eq_zero, zero_smul]
-  rwa [two_nsmul] at h
 
 @[expose] def involTrace {C : Type*} [AddCommGroup C] (s : C ≃+ C) : C →+ C :=
   AddMonoidHom.mk' (fun x => x + s x) (fun x y => by
@@ -83,7 +79,7 @@ lemma exists_involTrace_eq_of_fix {K C : Type*} [Field K] [CharP K 2] [AddCommGr
     intro h
     apply ht
     calc σ t = σ t + (t + t) := by
-          rw [add_self_eq_zero_of_charP_two (K := K) (C := K) t, add_zero]
+          rw [w183_self_add_eq_zero (K := K) (V := K) t, add_zero]
       _ = (t + σ t) + t := by abel
       _ = t := by rw [h, zero_add]
   have hσu : σ (t + σ t) = t + σ t := by
@@ -98,7 +94,7 @@ theorem card_fix_sq_of_semilinear_involution {K C : Type*} [Field K] [Finite K] 
     (hσne : ∃ c, σ c ≠ c) (s : C ≃+ C) (hs : ∀ (c : K) (x : C), s (c • x) = σ c • s x)
     (hss : ∀ x, s (s x) = x) :
     Nat.card {x : C // s x = x} ^ 2 = Nat.card C := by
-  have hch : ∀ x : C, x + x = 0 := fun x => add_self_eq_zero_of_charP_two (K := K) (C := C) x
+  have hch : ∀ x : C, x + x = 0 := fun x => w183_self_add_eq_zero (K := K) (V := C) x
   have hker : ∀ x, x ∈ (involTrace s).ker ↔ s x = x := fun x => by
     rw [AddMonoidHom.mem_ker]
     exact involTrace_eq_zero_iff s hch x
@@ -117,28 +113,6 @@ theorem card_fix_sq_of_semilinear_involution {K C : Type*} [Field K] [Finite K] 
     AddSubgroup.card_ker_mul_card_range (involTrace s)
   rw [← hindex, hker_card, hrange_card, sq]
 
-lemma eq_of_mul_self_eq_one_of_isCyclic {G : Type*} [Group G] [Finite G] [IsCyclic G] {a b : G}
-    (ha : a * a = 1) (hb : b * b = 1) (ha1 : a ≠ 1) (hb1 : b ≠ 1) : a = b := by
-  classical
-  have : Fintype G := Fintype.ofFinite G
-  by_contra hab
-  have hsub : ({1, a, b} : Finset G) ⊆ Finset.univ.filter (fun x : G => x ^ 2 = 1) := by
-    intro x hx
-    simp only [Finset.mem_insert, Finset.mem_singleton] at hx
-    refine Finset.mem_filter.mpr ⟨Finset.mem_univ x, ?_⟩
-    rcases hx with rfl | rfl | rfl
-    · exact one_pow 2
-    · rw [sq]
-      exact ha
-    · rw [sq]
-      exact hb
-  have h3 : ({1, a, b} : Finset G).card = 3 :=
-    Finset.card_eq_three.mpr ⟨1, a, b, ha1.symm, hb1.symm, hab, rfl⟩
-  have hle : (Finset.univ.filter (fun x : G => x ^ 2 = 1)).card ≤ 2 :=
-    IsCyclic.card_pow_eq_one_le (by norm_num)
-  have := Finset.card_le_card hsub
-  omega
-
 theorem ringAut_involution_unique {F : Type*} [Field F] [Finite F]
     (θ₁ θ₂ : F ≃+* F) (h₁ : ∀ x, θ₁ (θ₁ x) = x) (h₂ : ∀ x, θ₂ (θ₂ x) = x)
     (h₁ne : ∃ x, θ₁ x ≠ x) (h₂ne : ∃ x, θ₂ x ≠ x) : θ₁ = θ₂ := by
@@ -151,7 +125,7 @@ theorem ringAut_involution_unique {F : Type*} [Field F] [Finite F]
       (algebraMap (ZMod (ringChar F)) F)
     exact congrArg (fun f : ZMod (ringChar F) →+* F => f x) h
   let toAlg : (F ≃+* F) → (F ≃ₐ[ZMod (ringChar F)] F) := fun θ =>
-    AlgEquiv.ofRingEquiv (R := ZMod (ringChar F)) (f := θ) (hfix θ)
+    AlgEquiv.ofCommutes (R := ZMod (ringChar F)) θ (hfix θ)
   have happ : ∀ θ : F ≃+* F, ∀ x, toAlg θ x = θ x := fun θ x => rfl
   have hsq : ∀ θ : F ≃+* F, (∀ x, θ (θ x) = x) → toAlg θ * toAlg θ = 1 := by
     intro θ hθ

@@ -24,7 +24,6 @@ import Mathlib.Tactic.FinCases
 public import CFSG.Certificates.Kernel.ThDemp.OrbCent
 public import CFSG.Assembly.OrderReductions.InvertedSubgroup
 public import CFSG.Assembly.OrderReductions.OddInversion
-public import CFSG.Foundations
 public import CFSG.GroupTheory.BaerSuzuki
 public import CFSG.GroupTheory.HallHigmanPiCore
 public import CFSG.GroupTheory.LocalCores.Fitting
@@ -45,12 +44,7 @@ public import CFSG.RankThree.PartTwo.Sec8.Statements
 public import CFSG.StronglyEmbedded.ParityCriterion
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Defs
 public import Certificates.Certificate2197
-public import Certificates.Certificate3017
 public import Certificates.Certificate3084
-public import Certificates.Certificate3167
-public import Certificates.Certificate3168
-public import Certificates.Certificate3169
-public import Certificates.Certificate3172
 import CFSG.LocalAnalysis.ComponentInitial.LayerComponentOrbit
 import CFSG.LocalAnalysis.RankThreeEvenClassification.SignalizerImageCompletion
 import CFSG.LocalAnalysis.RankThreeEvenClassification.SignalizerPreimages
@@ -58,7 +52,17 @@ import CFSG.LocalAnalysis.RankThreeEvenClassification.SignalizerRestrictionCompl
 import CFSG.RankThree.LocalRank.SelectorCases
 import CFSG.RankThree.PartOne.S12.InputsBase
 import CFSG.RankThree.PartTwo.Sec11.Data
-import Certificates.Certificate3139
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.Data.Nat.Prime.Defs
+import CFSG.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
+import CFSG.RankThree.PartTwo.Sec4.LThreePiHessian
+public import Certificates.Data.CFSGNative.HS.Data
+public import Certificates.Data.CFSGNative.He.Certificate
+public import Certificates.Data.CFSGNative.J3.Data
+public import Certificates.Data.CFSGNative.Mathieu.M24
+public import Certificates.Data.CFSGNative.Ru.Data
+import Certificates.Data.CFSGNative.J2.Certificate
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -99,7 +103,7 @@ theorem det_swapOT (h2 : (2 : K) = 0) :
 
 theorem swapOT_mul_scalar (l : Kˣ) :
     swapOT * GeneralLinearGroup.scalar (Fin 3) l = GeneralLinearGroup.scalar (Fin 3) l * swapOT :=
-  (SL3Lines.scalar_mul_comm l swapOT).symm
+  (km4_scalar_comm l swapOT).symm
 
 theorem swapOT_conj (l s t : Kˣ) :
     swapOT * (GeneralLinearGroup.scalar (Fin 3) l * diagUnits 1 s t) * swapOT⁻¹ =
@@ -111,11 +115,7 @@ theorem inv_scalar_mul_diagUnits (l s t : Kˣ) :
     (GeneralLinearGroup.scalar (Fin 3) l * diagUnits 1 s t)⁻¹ =
       GeneralLinearGroup.scalar (Fin 3) l⁻¹ * diagUnits 1 s⁻¹ t⁻¹ := by
   rw [inv_eq_iff_mul_eq_one, Sec4.scalar_diagUnits_mul, mul_inv_cancel, mul_inv_cancel,
-    mul_inv_cancel, map_one, one_mul, SL3Lines.diagUnits_one_one_one]
-
-theorem scalar_apply_self' (l : Kˣ) (i : Fin 3) :
-    ((GeneralLinearGroup.scalar (Fin 3) l : GL (Fin 3) K) : Matrix (Fin 3) (Fin 3) K) i i = l := by
-  rw [GeneralLinearGroup.coe_scalar, Matrix.scalar_apply, Matrix.diagonal_apply_eq]
+    mul_inv_cancel, map_one, one_mul, Sec12.KS128Move.diagUnits_one]
 
 theorem trace_scalar_mul_diagUnits (l s t : Kˣ) :
     ((GeneralLinearGroup.scalar (Fin 3) l * diagUnits 1 s t : GL (Fin 3) K) :
@@ -141,7 +141,7 @@ theorem trace_det_conj_mul_scalar (R Y : GL (Fin 3) K) (u : Kˣ) :
   constructor
   · rw [Sec4.trace_mul_scalar]
     congr 1
-    have := Sec4.trace_inv_conj R⁻¹ Y
+    have := trace_inv_conj R⁻¹ Y
     rwa [inv_inv] at this
   · have hdetR : (R : Matrix (Fin 3) (Fin 3) K).det *
         ((R⁻¹ : GL (Fin 3) K) : Matrix (Fin 3) (Fin 3) K).det = 1 := by
@@ -233,20 +233,10 @@ theorem cycThree_mul_diagUnits (a b c : Kˣ) :
   ext i j
   fin_cases i <;> fin_cases j <;> simp [Matrix.mul_apply, diagonal]
 
-theorem det_cycThree : ((Sec4.cycThree : GL (Fin 3) K) : Matrix (Fin 3) (Fin 3) K).det = 1 := by
-  rw [Sec4.coe_cycThree, det_fin_three]
-  simp
-
-theorem cycThree_pow_three : (Sec4.cycThree : GL (Fin 3) K) ^ 3 = 1 := by
-  apply Units.ext
-  rw [Units.val_pow_eq_pow_val, Sec4.coe_cycThree, Units.val_one, pow_three]
-  ext i j
-  fin_cases i <;> fin_cases j <;> simp [Matrix.mul_apply, Fin.sum_univ_three]
-
 theorem cycThree_conj (l s t : Kˣ) :
     Sec4.cycThree * (GeneralLinearGroup.scalar (Fin 3) l * diagUnits 1 s t) * Sec4.cycThree⁻¹ =
       GeneralLinearGroup.scalar (Fin 3) (l * t) * diagUnits 1 t⁻¹ (s * t⁻¹) := by
-  rw [← mul_assoc, ← SL3Lines.scalar_mul_comm l Sec4.cycThree, mul_assoc _ Sec4.cycThree,
+  rw [← mul_assoc, ← km4_scalar_comm l Sec4.cycThree, mul_assoc _ Sec4.cycThree,
     cycThree_mul_diagUnits, mul_assoc, mul_assoc, mul_inv_cancel, mul_one]
   apply Units.ext
   rw [Units.val_mul, Units.val_mul, GeneralLinearGroup.coe_scalar, GeneralLinearGroup.coe_scalar,
@@ -324,7 +314,7 @@ theorem mk_swapOT_conj (l : Kˣ) {τ : Kˣ} (hτ : τ ^ 3 = 1) :
     rw [inv_eq_iff_mul_eq_one, ← pow_succ']
     exact hτ
   have h2 : (τ ^ 2)⁻¹ = τ := by rw [← h1, inv_inv]
-  rw [h1, h2, mul_assoc, ← SL3Lines.scalar_mul_comm, ← mul_assoc, ← map_mul]
+  rw [h1, h2, mul_assoc, ← km4_scalar_comm, ← mul_assoc, ← map_mul]
   congr 2
   group
 
@@ -518,7 +508,7 @@ theorem frame_of (h45 : Sec4.Item4_5) (h66 : Sec6.Item6_6) {A E U L : Subgroup G
     refine Subgroup.eq_of_le_of_card_ge (Subgroup.zpowers_le.mpr
       ⟨hcA, Sec6.mem_thetaQuotCentralizer_of_mem_thetaComponentsAt hLc⟩) ?_
     rw [Nat.card_zpowers, hc3]
-    exact Sec6.card_le_three_of_isCyclic (h66 G hpair.standing A hpair.mem_S L hLs)
+    exact casegamma_card_le_three_of_cyclic (h66 G hpair.standing A hpair.mem_S L hLs)
       fun y hy => h3 y hy.1
   have hsc : Late.sectionCentralizer A L ((aschbacherSolvableCore 3 L).map L.subtype) =
       (Subgroup.zpowers c : Set G) := by
@@ -557,10 +547,10 @@ theorem frame_of (h45 : Sec4.Item4_5) (h66 : Sec6.Item6_6) {A E U L : Subgroup G
   have hZ : Subgroup.center (lBar L) = ⊥ := by
     have := Item222Proof.isSimpleGroup_projSL_three (GaloisField 2 n)
     have hsimp : IsSimpleGroup (lBar L) := eL.isSimpleGroup
-    exact Item21Early2Proof.center_eq_bot_of_isSimpleGroup_of_not_prime (by
+    exact EvenSporadicStandard.HSStd.Zassenhaus.ONan.center_eq_bot_of_isSimpleGroup_of_not_prime_card (by
       obtain ⟨r, hr, hcard⟩ := Item21LateProof.card_projSL3_eq n
       rw [Nat.card_congr eL.toEquiv, hcard]
-      refine Item21Early2Proof.not_prime_of_four_dvd ?_
+      refine not_prime_of_four_dvd ?_
       rw [show (4 : ℕ) = 2 ^ 2 by norm_num]
       exact Dvd.dvd.mul_right (pow_dvd_pow 2 (by omega)) r)
   have hcL : c ∉ L := by
@@ -622,7 +612,7 @@ theorem frame_of (h45 : Sec4.Item4_5) (h66 : Sec6.Item6_6) {A E U L : Subgroup G
       group
     have hc : (GeneralLinearGroup.scalar (Fin 3) l * diagUnits 1 s t) * D₁ =
         D₁ * (GeneralLinearGroup.scalar (Fin 3) l * diagUnits 1 s t) := by
-      rw [hD₁, mul_assoc, Sec4.diagUnits_mul, ← mul_assoc, ← SL3Lines.scalar_mul_comm l,
+      rw [hD₁, mul_assoc, Sec4.diagUnits_mul, ← mul_assoc, ← km4_scalar_comm l,
         mul_assoc, Sec4.diagUnits_mul, mul_comm (1 : Kˣ), mul_comm s, mul_comm t]
     rw [hY, hM]
     calc g * (GeneralLinearGroup.scalar (Fin 3) l * diagUnits 1 s t) * g⁻¹ * (g * D₁ * g⁻¹)
@@ -645,7 +635,7 @@ theorem frame_of (h45 : Sec4.Item4_5) (h66 : Sec6.Item6_6) {A E U L : Subgroup G
     have hD3 : D₁ ^ 3 = 1 := by
       have h6 : (τu ^ 2) ^ 3 = 1 := by rw [← pow_mul, mul_comm, pow_mul, hτu3, one_pow]
       rw [hD₁, pow_three, Sec4.diagUnits_mul, Sec4.diagUnits_mul, ← pow_three, ← pow_three,
-        ← pow_three, one_pow, hτu3, h6, SL3Lines.diagUnits_one_one_one]
+        ← pow_three, one_pow, hτu3, h6, Sec12.KS128Move.diagUnits_one]
     rw [hM, conj_pow, hD3, mul_one, mul_inv_cancel]
   have hwb3 : wb ^ 3 = 1 := by
     apply hψinj
@@ -665,7 +655,7 @@ theorem frame_of (h45 : Sec4.Item4_5) (h66 : Sec6.Item6_6) {A E U L : Subgroup G
     obtain ⟨u, hu⟩ := hmk
     have hDu : D₁ = GeneralLinearGroup.scalar (Fin 3) u := by
       have e1 : D₁ = g⁻¹ * M * g := by rw [hM]; group
-      rw [e1, ← hu, ← SL3Lines.scalar_mul_comm, inv_mul_cancel_right]
+      rw [e1, ← hu, ← km4_scalar_comm, inv_mul_cancel_right]
     have h00 := congrArg (fun X : GL (Fin 3) K => (X : Matrix (Fin 3) (Fin 3) K) 0 0) hDu
     have h11 := congrArg (fun X : GL (Fin 3) K => (X : Matrix (Fin 3) (Fin 3) K) 1 1) hDu
     simp only [hD₁, coe_diagUnits, GeneralLinearGroup.coe_scalar, Matrix.scalar_apply,
@@ -683,10 +673,10 @@ theorem frame_of (h45 : Sec4.Item4_5) (h66 : Sec6.Item6_6) {A E U L : Subgroup G
     · rw [diagTau_eq hτu', hM, ← hD₁]
       calc g⁻¹ * (g * D₁ * g⁻¹ * GeneralLinearGroup.scalar (Fin 3) τu) * g
           = g⁻¹ * (g * D₁ * (GeneralLinearGroup.scalar (Fin 3) τu * g⁻¹)) * g := by
-            rw [SL3Lines.scalar_mul_comm τu g⁻¹]
+            rw [km4_scalar_comm τu g⁻¹]
             group
         _ = D₁ * GeneralLinearGroup.scalar (Fin 3) τu := by group
-        _ = GeneralLinearGroup.scalar (Fin 3) τu * D₁ := (SL3Lines.scalar_mul_comm τu D₁).symm
+        _ = GeneralLinearGroup.scalar (Fin 3) τu * D₁ := (km4_scalar_comm τu D₁).symm
     · intro z
       rw [thetaQuotMulAut_inner hd₀L, map_mul, map_mul, map_inv, Subgroup.coe_mul,
         Subgroup.coe_mul, Subgroup.coe_inv]
@@ -699,12 +689,12 @@ theorem frame_of (h45 : Sec4.Item4_5) (h66 : Sec6.Item6_6) {A E U L : Subgroup G
       calc y = g * (g⁻¹ * y * g) * g⁻¹ := by group
         _ = g * GeneralLinearGroup.scalar (Fin 3) l * Y' * g⁻¹ := by rw [h]; group
         _ = GeneralLinearGroup.scalar (Fin 3) l * (g * Y' * g⁻¹) := by
-            rw [← SL3Lines.scalar_mul_comm l g]
+            rw [← km4_scalar_comm l g]
             group
     rw [hy, map_mul, ProjGenLinGroup.mk_scalar, one_mul]
   have hD₁inv : D₁⁻¹ = diagUnits 1 (τu ^ 2) τu := by
     rw [hD₁, inv_eq_iff_mul_eq_one, Sec4.diagUnits_mul, mul_one, ← pow_succ, hτu3,
-      ← pow_succ', hτu3, SL3Lines.diagUnits_one_one_one]
+      ← pow_succ', hτu3, Sec12.KS128Move.diagUnits_one]
   have hTU' : ∀ (b : G) (hb : b ∈ A ⊓ L), b ≠ 1 →
       (∃ m : lBar L, m * ((⟨b, hb.2⟩ : L) : lBar L) * m⁻¹ = ((⟨b, hb.2⟩ : L) : lBar L)⁻¹) →
         b = d₀ ∨ b = d₀⁻¹ := by
@@ -731,7 +721,7 @@ theorem frame_of (h45 : Sec4.Item4_5) (h66 : Sec6.Item6_6) {A E U L : Subgroup G
             GeneralLinearGroup.scalar (Fin 3) u
           = g⁻¹ * (r * y * r⁻¹) * (g * GeneralLinearGroup.scalar (Fin 3) u) := by group
         _ = g⁻¹ * (r * y * r⁻¹ * GeneralLinearGroup.scalar (Fin 3) u) * g := by
-            rw [← SL3Lines.scalar_mul_comm u g]
+            rw [← km4_scalar_comm u g]
             group
         _ = (g⁻¹ * y * g)⁻¹ := by rw [hu]; group
     rw [hyg] at h3
@@ -744,7 +734,7 @@ theorem frame_of (h45 : Sec4.Item4_5) (h66 : Sec6.Item6_6) {A E U L : Subgroup G
       exfalso
       have hs1' : s = 1 := Units.ext hs1
       have ht1' : t = 1 := Units.ext ht1
-      rw [hs1', ht1', SL3Lines.diagUnits_one_one_one] at hyg
+      rw [hs1', ht1', Sec12.KS128Move.diagUnits_one] at hyg
       have hmy := hmk_of y 1 l (by rw [hyg, mul_one])
       rw [mul_one, mul_inv_cancel, map_one] at hmy
       have hB1 : B' = ((⟨1, L.one_mem⟩ : L) : lBar L) := by
@@ -864,7 +854,7 @@ theorem frame_of (h45 : Sec4.Item4_5) (h66 : Sec6.Item6_6) {A E U L : Subgroup G
       have e1 : (sx * M * sx⁻¹ * GeneralLinearGroup.scalar (Fin 3) u) ^ 3 =
           sx * M ^ 3 * sx⁻¹ * GeneralLinearGroup.scalar (Fin 3) (u ^ 3) := by
         have hc : ∀ X : GL (Fin 3) K, X * GeneralLinearGroup.scalar (Fin 3) u =
-            GeneralLinearGroup.scalar (Fin 3) u * X := fun X => (SL3Lines.scalar_mul_comm u X).symm
+            GeneralLinearGroup.scalar (Fin 3) u * X := fun X => (km4_scalar_comm u X).symm
         rw [map_pow, pow_three, pow_three, pow_three]
         calc sx * M * sx⁻¹ * GeneralLinearGroup.scalar (Fin 3) u *
               (sx * M * sx⁻¹ * GeneralLinearGroup.scalar (Fin 3) u *
@@ -886,7 +876,7 @@ theorem frame_of (h45 : Sec4.Item4_5) (h66 : Sec6.Item6_6) {A E U L : Subgroup G
               group
       rw [e1, hM3, mul_one, mul_inv_cancel, one_mul] at h2
       have h00 := congrArg (fun X : GL (Fin 3) K => (X : Matrix (Fin 3) (Fin 3) K) 0 0) h2
-      simp only [scalar_apply_self', Units.val_one, Matrix.one_apply_eq] at h00
+      simp only [scalar_apply_self, Units.val_one, Matrix.one_apply_eq] at h00
       exact Units.ext (by rw [h00, Units.val_one])
     have hc1 : sx * M * sx⁻¹ = M * GeneralLinearGroup.scalar (Fin 3) u⁻¹ := by
       calc sx * M * sx⁻¹ = sx * M * sx⁻¹ * GeneralLinearGroup.scalar (Fin 3) u *
@@ -904,12 +894,12 @@ theorem frame_of (h45 : Sec4.Item4_5) (h66 : Sec6.Item6_6) {A E U L : Subgroup G
             sx⁻¹ := by group
         _ = sx * (M * GeneralLinearGroup.scalar (Fin 3) u⁻¹ *
             GeneralLinearGroup.scalar (Fin 3) u⁻¹) * sx⁻¹ := by
-            rw [hc1, Item21LateProof.conj_scalar]
+            rw [hc1, LocalAnalysis.GLTheoremA.KD1426Lie.conj_scalar_eq]
         _ = (sx * M * sx⁻¹) * (sx * GeneralLinearGroup.scalar (Fin 3) (u⁻¹ * u⁻¹) * sx⁻¹) := by
             rw [map_mul]
             group
         _ = M * GeneralLinearGroup.scalar (Fin 3) (u⁻¹ * (u⁻¹ * u⁻¹)) := by
-            rw [hc1, Item21LateProof.conj_scalar, mul_assoc, ← map_mul]
+            rw [hc1, LocalAnalysis.GLTheoremA.KD1426Lie.conj_scalar_eq, mul_assoc, ← map_mul]
         _ = M := by rw [hu3', map_one, mul_one]
     have hcomm3 : sx ^ 3 * M = M * sx ^ 3 := by
       calc sx ^ 3 * M = sx ^ 3 * M * (sx ^ 3)⁻¹ * sx ^ 3 := by group
@@ -929,13 +919,13 @@ theorem frame_of (h45 : Sec4.Item4_5) (h66 : Sec6.Item6_6) {A E U L : Subgroup G
   set m₃ : GL (Fin 3) K := g * Sec4.cycThree * g⁻¹ with hm₃
   have hm₃SL : m₃ ∈ Sec4.slPi true 3 (2 ^ f) K := by
     rw [Sec4.mem_slPi_true, hm₃, Units.val_mul, Units.val_mul, Matrix.det_mul, Matrix.det_mul,
-      det_cycThree, mul_one, ← Matrix.det_mul, ← Units.val_mul, mul_inv_cancel, Units.val_one,
+      Sec17.Proof17Res7.det_coe_cycThree, mul_one, ← Matrix.det_mul, ← Units.val_mul, mul_inv_cancel, Units.val_one,
       Matrix.det_one]
   set wb₃ : lBar L := e.symm ⟨ProjGenLinGroup.mk m₃, Subgroup.mem_map_of_mem _ hm₃SL⟩ with hwb₃
   have hψwb₃ : ψ wb₃ = ProjGenLinGroup.mk m₃ := by rw [hψe, hwb₃, MulEquiv.apply_symm_apply]
   have hwb₃3 : wb₃ ^ 3 = 1 := by
     apply hψinj
-    rw [map_pow, hψwb₃, ← map_pow, hm₃, conj_pow, cycThree_pow_three, mul_one, mul_inv_cancel,
+    rw [map_pow, hψwb₃, ← map_pow, hm₃, conj_pow, Sec13.RonanItem137PGL.cycThree_cube, mul_one, mul_inv_cancel,
       map_one, map_one]
   obtain ⟨w₀, hw₀⟩ := QuotientGroup.mk_surjective wb₃
   have hw₀L : (w₀ : G) ∈ L := w₀.2
@@ -1033,7 +1023,7 @@ theorem frame_of (h45 : Sec4.Item4_5) (h66 : Sec6.Item6_6) {A E U L : Subgroup G
     rcases this with h | h <;> simp [Nat.mul_mod, h]
   have hwbar : ((⟨w, hwL'⟩ : L) : lBar L) = wb₃ := by
     have e1 : (⟨w, hwL'⟩ : L) = (⟨m, hmL⟩ : L) ^ (m' * m') := Subtype.ext (by simp [hwdef])
-    rw [e1, QuotientGroup.mk_pow, hmbar, Item21LateProof.pow_eq_pow_mod_three hwb₃3, hm'3,
+    rw [e1, QuotientGroup.mk_pow, hmbar, pow_mod_three hwb₃3, hm'3,
       pow_one]
   have hw31 : w ^ 3 = 1 := by
     have hmem : (⟨w, hwL'⟩ : L) ^ 3 ∈ aschbacherSolvableCore 3 L := by
@@ -1083,7 +1073,7 @@ theorem frame_of (h45 : Sec4.Item4_5) (h66 : Sec6.Item6_6) {A E U L : Subgroup G
             rw [hm₃]
             group
         _ = g⁻¹ * (m₃ * y₁ * m₃⁻¹ * GeneralLinearGroup.scalar (Fin 3) u) * g := by
-            rw [← SL3Lines.scalar_mul_comm u g]
+            rw [← km4_scalar_comm u g]
             group
         _ = g⁻¹ * y₁ * g := by rw [hu]
     rw [hy₁g, cycThree_conj] at hconjg
@@ -1128,7 +1118,7 @@ theorem frame_of (h45 : Sec4.Item4_5) (h66 : Sec6.Item6_6) {A E U L : Subgroup G
         (by rw [Nat.card_zpowers, Nat.card_zpowers, hc3, orderOf_eq_prime hd₀3 hd₀1])
     have hcd : c ∈ Subgroup.zpowers d₀ := hZ' ▸ Subgroup.mem_zpowers c
     exact (Subgroup.zpowers_le.mpr hd₀L) hcd
-  have hB₀9 := Item21LateProof.card_zpowers_sup_zpowers (hcomm c hcA d₀ hn₀A) (h3 c hcA) hd₀3
+  have hB₀9 := HardMathSupport.Solomon.Coordinator.l3b_card_sup_zpowers (hcomm c hcA d₀ hn₀A) (h3 c hcA) hd₀3
     hc1 hd₀c
   have hB₀A : Subgroup.zpowers c ⊔ Subgroup.zpowers d₀ ≤ A :=
     sup_le (Subgroup.zpowers_le.mpr hcA) (Subgroup.zpowers_le.mpr hn₀A)
@@ -1199,7 +1189,7 @@ theorem frame_of (h45 : Sec4.Item4_5) (h66 : Sec6.Item6_6) {A E U L : Subgroup G
         apply MulEquiv.ext
         intro a
         apply Subtype.ext
-        rw [Sec4.normalizerMonoidHom_apply_coe, MulAut.one_apply, ← hcen a a.2,
+        rw [StandardType.GGRootNorm.coe_normalizerMonoidHom, MulAut.one_apply, ← hcen a a.2,
           mul_inv_cancel_right]
       have h2 := orderOf_dvd_of_pow_eq_one h1
       rw [hφ2] at h2

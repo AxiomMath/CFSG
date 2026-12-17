@@ -6,6 +6,7 @@ public import CFSG.RankThree.PartTwo.Sec13.Item13Models
 public import CFSG.Sporadic.Mathieu.M12
 public import CFSG.Sporadic.Mathieu.M22
 public import CFSG.Sporadic.J2
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Alternating_2
 
 public section
 
@@ -86,7 +87,7 @@ theorem le_card_of_isType429
   rcases h with ⟨p, e, hp, he, h⟩ | h | h | h | h
   · exact le_card_of_isoLThreePi he h
   · obtain ⟨φ⟩ := h
-    rw [Nat.card_congr φ.toEquiv, KFacts.KS14.card_alternatingGroup_fin (by norm_num)]
+    rw [Nat.card_congr φ.toEquiv, card_altGroup (by norm_num)]
     decide
   · obtain ⟨φ⟩ := h
     rw [Nat.card_congr φ.toEquiv, CFSG.Sporadic.Mathieu.card_M12]

@@ -38,7 +38,6 @@ import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.ONanParabAutIrrCore
 import CFSG.LocalAnalysis.AGLEmbedding.ResidualTools
 import CFSG.LocalAnalysis.AGLEmbeddingD2.AltThreeRank
 import CFSG.LocalAnalysis.AGLEmbeddingD2.ScalarTorus
-import CFSG.LocalAnalysis.AGLEmbeddingD2.Survivor
 import CFSG.LocalAnalysis.AGLEmbeddingD2.ThreeStrong
 import CFSG.LocalAnalysis.ComponentClassification.CatalogueBOrthogonalSixStructure
 import CFSG.LocalAnalysis.ComponentClassification.RankTwoAltFiveDefs
@@ -77,10 +76,8 @@ import CFSG.Quasithin.Background.B3FourConj
 import CFSG.Quasithin.Background.B69Core
 import CFSG.Quasithin.Background.C1GNSolvConnect
 import CFSG.Quasithin.Background.C4Statement
-import CFSG.Quasithin.Background.D2
 import CFSG.Quasithin.Background.E2Statements
 import CFSG.Quasithin.Background.E2TwoLieQuotLift
-import CFSG.Quasithin.Background.E3
 import CFSG.Quasithin.Background.E3Uniq
 import CFSG.Quasithin.Background.E4Solv
 import CFSG.Quasithin.Background.F9FiveStruct
@@ -161,20 +158,19 @@ import CFSG.SignalizerFunctorTheorem.McBride.Prelim.Basic
 import CFSG.Sporadic.Schreier.J4SCommGenBase1
 import CFSG.Sporadic.Schreier.J4SProfileNode
 import CFSG.Sporadic.Schreier.TitsInvCheck
-import Certificates.Certificate2265
 import Certificates.Kernel.J4Count.Cent11Base
 import Certificates.Kernel.J4Count.Fix5
+import CFSG.Sporadic.Schreier.TitsGraphCheckInputs
 
 public section
 
 namespace CFSG.LocalAnalysis.WeakClosure81
 
 open Subgroup CFSG.RepresentationTheory
-open CFSG.RankThree.SubgroupLists (IsIrreducibleOn mitchell_quasisimple_sp4_of
-  mitchellPartThree_holds fischerSpClique fischerOrthClique fischerSpCard fischerOrthCard
-  fischerUnitaryCard fischerReflectionCard)
+open CFSG.RankThree.SubgroupLists (IsIrreducibleOn mitchell_quasisimple_sp4_of fischerSpClique
+  fischerOrthClique fischerSpCard fischerOrthCard fischerUnitaryCard fischerReflectionCard)
 open CFSG.LocalAnalysis.UniquenessCase.UC6.K318 (exists_range_quotient_equiv
-  not_isSolvable_of_isQuasisimple statedClassicalModel_psl_two)
+  statedClassicalModel_psl_two)
 open CFSG.LocalAnalysis.UniquenessCase.UC22.K318 (le_center_or_not_twoCore_le
   eq_center_of_le_center alt_of_not_twoCore_le)
 open scoped MatrixGroups Matrix
@@ -206,7 +202,7 @@ private theorem isIrreducibleMatrixRep_comp_subtype {K : Type} [Field K] {σ : T
   have hW' : ∀ g ∈ P, ∀ w ∈ W.comap c.toLinearMap,
       (g : Matrix σ σ K) *ᵥ w ∈ W.comap c.toLinearMap := by
     intro g hg w hw
-    rw [Submodule.mem_comap, LinearEquiv.coe_coe] at hw ⊢
+    rw [Submodule.mem_comap, LinearEquiv.coe_toLinearMap] at hw ⊢
     rw [← hτc]
     exact hW ⟨g, hg⟩ _ hw
   rcases hirr _ hW' with h | h
@@ -214,7 +210,7 @@ private theorem isIrreducibleMatrixRep_comp_subtype {K : Type} [Field K] {σ : T
     rw [eq_bot_iff]
     intro w hw
     have h1 : c.symm w ∈ W.comap c.toLinearMap := by
-      rw [Submodule.mem_comap, LinearEquiv.coe_coe, LinearEquiv.apply_symm_apply]
+      rw [Submodule.mem_comap, LinearEquiv.coe_toLinearMap, LinearEquiv.apply_symm_apply]
       exact hw
     rw [h, Submodule.mem_bot] at h1
     rw [Submodule.mem_bot, ← c.apply_symm_apply w, h1, map_zero]
@@ -222,7 +218,7 @@ private theorem isIrreducibleMatrixRep_comp_subtype {K : Type} [Field K] {σ : T
     rw [eq_top_iff]
     intro w _
     have h1 : c.symm w ∈ W.comap c.toLinearMap := h ▸ Submodule.mem_top
-    rw [Submodule.mem_comap, LinearEquiv.coe_coe, LinearEquiv.apply_symm_apply] at h1
+    rw [Submodule.mem_comap, LinearEquiv.coe_toLinearMap, LinearEquiv.apply_symm_apply] at h1
     exact h1
 
 private theorem sectionalTwoRankLE_two_of_statedClassicalModel {Y : Type} [Group Y] [Finite Y]
@@ -239,7 +235,7 @@ theorem sectionalTwoRankLE_center_quotient_of_quasisimple
   have hr3 : 3 ≤ r := by
     have := hr.two_le
     omega
-  rcases mitchell_quasisimple_sp4_of mitchellPartThree_holds fischerSpClique fischerOrthClique
+  rcases mitchell_quasisimple_sp4_of CFSG.RankThree.SubgroupLists.mitchellPartThree_of_noFourPair fischerSpClique fischerOrthClique
       fischerSpCard fischerOrthCard fischerUnitaryCard fischerReflectionCard hr2 hPS hq with
     ⟨⟨e⟩⟩ | ⟨⟨e⟩⟩ | ⟨⟨e⟩⟩ | ⟨⟨e⟩⟩ | ⟨⟨e⟩⟩ | ⟨-, -, ⟨e⟩⟩
   ·
@@ -257,7 +253,7 @@ theorem sectionalTwoRankLE_center_quotient_of_quasisimple
       have hcard : Nat.card P = 2 ^ 3 * 3 ^ 1 := by
         rw [Nat.card_congr e.toEquiv, Matrix.card_SL_field, Fin.prod_univ_two, ZMod.card]
         norm_num
-      exact not_isSolvable_of_isQuasisimple hq
+      exact RankThree.PartTwo.Sec11.fieldCent_not_isSolvable hq
         (TauCeti.isSolvable_of_card_dvd_prime_pow_mul_prime_pow Nat.prime_two Nat.prime_three
           hcard.dvd)
     have hr5 : 5 ≤ r := by

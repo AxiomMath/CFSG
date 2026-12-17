@@ -5,6 +5,8 @@ public import CFSG.RankThree.PartTwo.Sec21.Hering233iE16Groups
 public import CFSG.RankThree.PartTwo.Sec21.HeringRootsSp64
 import CFSG.RankThree.PartTwo.Sec6.Item63
 public import CFSG.RankThree.PartTwo.Sec21.Hering233iE16Transport
+import CFSG.Init.Data.Fin.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -171,7 +173,7 @@ theorem sp_E16_of_pair {v : Fin 3 → ZMod 3} {N₁ N₂ : Mat6} (h : NilPair N�
     obtain ⟨s, -, t, -, hgst⟩ := hEel g hg
     rw [mem_statedSp_iff, hgst]
     exact gMat_symp h two_eq_zero Jm_symm_transpose hJ1 hJ2 s t
-  refine ⟨E.subgroupOf (StatedSp 3 F4), isElemAbelian_subgroupOf hEab _, ?_, ?_⟩
+  refine ⟨E.subgroupOf (StatedSp 3 F4), LocalAnalysis.GLTheoremB.MovingAround.l119_isElemAbelian_subgroupOf hEab _, ?_, ?_⟩
   · rw [Nat.card_congr (Subgroup.subgroupOfEquivOfLe hle).toEquiv]
     exact hEcard
   · intro g hg
@@ -264,7 +266,7 @@ theorem terminalE16Sp64 : TerminalE16Sp64 := by
   intro G _ _ I A hAI hAe hT B hBA hB3 X hX
   obtain ⟨⟨e⟩, hA⟩ := hT
   obtain ⟨Φ₁, hΦ₁A⟩ := HeringRootsSp64.exists_Phi_Sp hAI hAe e hA
-  obtain ⟨b, hbB, hb1, hBb⟩ := exists_gen_of_card_three hB3
+  obtain ⟨b, hbB, hb1, hBb⟩ := AGLEmbeddingD2.exists_eq_zpowers_of_card_three hB3
   have hbA : b ∈ A := hBA hbB
   obtain ⟨Φ, i, hbI, hΦb⟩ := exists_std_pos_Sp hAI Φ₁ hΦ₁A hbA hb1
   subst hBb
@@ -284,6 +286,6 @@ theorem terminalE16Sp64 : TerminalE16Sp64 := by
     rw [h1]
     exact hE₀C hg
   exact transport_E16 Φ hbI X hab hcard hB
-    (hE₀C.trans (Sec6.le_normalizer_map_subtype (X.map (thetaK hHI Φ hΦH).toMonoidHom)))
+    (hE₀C.trans (burnsideA315y_le_normalizer_map (X.map (thetaK hHI Φ hΦH).toMonoidHom)))
 
 end CFSG.RankThree.PartTwo.Sec21

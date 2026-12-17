@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.EmptyFaithful.S153E57A
 public import CFSG.Quasithin.EmptyFaithful.S153E58In
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -30,31 +31,13 @@ theorem exists_isMinNormalIn [Finite Γ] (H : Subgroup Γ) (hH : H ≠ ⊥) : �
     by_contra hne
     exact hmin K' ⟨hK'K.trans hKH, hK'n, hK'1⟩ (lt_of_le_of_ne hK'K hne)
 
-theorem commutator_normalized {H K : Subgroup Γ} (hK : ∀ h ∈ H, ∀ k ∈ K, h * k * h⁻¹ ∈ K) :
-    ∀ h ∈ H, ∀ n ∈ ⁅K, K⁆, h * n * h⁻¹ ∈ ⁅K, K⁆ := by
-  intro h hh n hn
-  rw [Subgroup.commutator_def] at hn
-  induction hn using Subgroup.closure_induction with
-  | mem x hx =>
-    obtain ⟨a, ha, b, hb, rfl⟩ := hx
-    have e : h * ⁅a, b⁆ * h⁻¹ = ⁅h * a * h⁻¹, h * b * h⁻¹⁆ := by
-      simp only [commutatorElement_def]
-      group
-    rw [e]
-    exact Subgroup.commutator_mem_commutator (hK h hh a ha) (hK h hh b hb)
-  | one => simp
-  | mul x y _ _ ihx ihy =>
-    simpa [mul_assoc] using (⁅K, K⁆).mul_mem ihx ihy
-  | inv x _ ih =>
-    simpa [mul_assoc] using (⁅K, K⁆).inv_mem ih
-
 theorem IsMinNormalIn.commutator_eq {H K : Subgroup Γ} (h : IsMinNormalIn H K) :
     ⁅K, K⁆ = ⊥ ∨ ⁅K, K⁆ = K := by
   have hle : ⁅K, K⁆ ≤ K := Subgroup.commutator_le.2 fun x hx y hy => by
     have : ⁅x, y⁆ = x * y * x⁻¹ * y⁻¹ := rfl
     rw [this]
     exact K.mul_mem (K.mul_mem (K.mul_mem hx hy) (K.inv_mem hx)) (K.inv_mem hy)
-  exact h.2.2.2 _ hle (commutator_normalized h.2.1)
+  exact h.2.2.2 _ hle (normalized_commutator h.2.1)
 
 theorem IsMinNormalIn.exists_isPGroup [Finite Γ] {H K : Subgroup Γ} (h : IsMinNormalIn H K)
     (hab : ∀ x ∈ K, ∀ y ∈ K, x * y = y * x) : ∃ p : ℕ, p.Prime ∧ IsPGroup p ↥K := by
@@ -105,47 +88,10 @@ theorem IsMinNormalIn.exists_isPGroup [Finite Γ] {H K : Subgroup Γ} (h : IsMin
 
 end MinNormal
 
-theorem mem_normalizer_of_forall' {M' : Type*} [Group M'] [Finite M'] {H : Subgroup M'} {y : M'}
-    (h : ∀ x ∈ H, y * x * y⁻¹ ∈ H) : y ∈ Subgroup.normalizer (H : Set M') := by
-  rw [Subgroup.mem_normalizer_iff_map_conj_eq]
-  refine Subgroup.eq_of_le_of_card_ge ?_ ?_
-  · rintro _ ⟨x, hx, rfl⟩
-    exact h x hx
-  · rw [Subgroup.card_map_of_injective (MulAut.conj y).injective]
-
 
 section OTwo
 
 variable {Γ : Type*} [Group Γ]
-
-theorem oTwoUpper_eq_of_odd {K : Subgroup Γ} (hodd : ∀ x ∈ K, Odd (orderOf x)) : oTwoUpper K = K :=
-  le_antisymm (oTwoUpper_le K) fun x hx => mem_oTwoUpper_of_odd hx (hodd x hx)
-
-theorem oTwoUpper_eq_of_perfect [Finite Γ] {K : Subgroup Γ} (hK : ⁅K, K⁆ = K) : oTwoUpper K = K := by
-  refine le_antisymm (oTwoUpper_le K) ?_
-  let N : Subgroup ↥K := (oTwoUpper K).subgroupOf K
-  have hN : N.Normal := ⟨fun n hn g => by
-    rw [Subgroup.mem_subgroupOf] at hn ⊢
-    have := conj_mem_oTwoUpper (X := K) (g := (g : Γ)) (Subgroup.le_normalizer g.2) hn
-    simpa using this⟩
-  have : Group.IsPerfect ↥K := Subgroup.isPerfect_iff.2 hK
-  have hP : IsPGroup 2 (↥K ⧸ N) := by
-    intro q
-    obtain ⟨g, rfl⟩ := QuotientGroup.mk_surjective q
-    obtain ⟨k, hk⟩ := exists_pow_mem_oTwoUpper K g.2
-    refine ⟨k, ?_⟩
-    rw [← QuotientGroup.mk_pow, QuotientGroup.eq_one_iff]
-    exact hk
-  have : Finite (↥K ⧸ N) := inferInstance
-  have : Group.IsNilpotent (↥K ⧸ N) := hP.isNilpotent
-  have : Subsingleton (↥K ⧸ N) := by
-    by_contra hns
-    rw [not_subsingleton_iff_nontrivial] at hns
-    exact Group.IsPerfect.not_isNilpotent (↥K ⧸ N) ‹_›
-  intro g hg
-  have : (QuotientGroup.mk ⟨g, hg⟩ : ↥K ⧸ N) = 1 := Subsingleton.elim _ _
-  rw [QuotientGroup.eq_one_iff] at this
-  exact this
 
 end OTwo
 

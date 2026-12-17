@@ -2,6 +2,10 @@ module
 
 public import CFSG.LocalAnalysis.OddStandard.AltStdSmall4TowerCheckFacts
 public import CFSG.LocalAnalysis.ComponentClassification.HarrisEndTransfer
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Shared.Mathlib.FieldTheory.Normal.Defs_5
 
 public section
 
@@ -10,19 +14,6 @@ namespace CFSG.OddStandard.AltStdSmall4.Tower
 open Subgroup
 
 variable {G : Type} [Group G] [Finite G] {t : G}
-
-theorem two_mul_card_le {H R : Subgroup G} (hHR : H ≤ R) {c : G} (hcR : c ∈ R) (hcH : c ∉ H) :
-    2 * Nat.card H ≤ Nat.card R := by
-  have h := relIndex_mul_card (H := H) (K := R)
-  rw [inf_of_le_left hHR] at h
-  have h1 : H.relIndex R ≠ 1 := fun h1 => hcH (relIndex_eq_one.1 h1 hcR)
-  have h0 : H.relIndex R ≠ 0 := by
-    intro h0
-    rw [h0, zero_mul] at h
-    exact (Nat.card_pos (α := R)).ne' h.symm
-  rw [← h]
-  have : 2 ≤ H.relIndex R := by omega
-  exact Nat.mul_le_mul_right _ this
 
 theorem card_le_of_isSylowIn {P H R : Subgroup G}
     (hP : CFSG.GH74.GLS.Bg.Thompson.IsSylowIn 2 P H) (hRH : R ≤ H) (hR : IsPGroup 2 R) :
@@ -75,7 +66,7 @@ theorem pinv_of_conj {K : Subgroup G} (hK : IsPGroup 2 K) {g x : G} (hx : x = g 
   have hle := ht.card_le _ hS hp
   have h8' : Nat.card (conjMap g⁻¹ (K ⊓ centralizer {g * t * g⁻¹})) = 2 ^ 8 := by omega
   have hP := ht.pinv _ hS hp h8'
-  exact pinv_of_mulEquiv ((K ⊓ centralizer {g * t * g⁻¹}).equivMapOfInjective _
+  exact PInv.of_mulEquiv ((K ⊓ centralizer {g * t * g⁻¹}).equivMapOfInjective _
     (MulAut.conj g⁻¹).injective).symm hP
 
 omit [Finite G] in
@@ -125,7 +116,7 @@ theorem exists_normalizer_sq {K : Subgroup G} (hK : IsPGroup 2 K) (hidx : 2 ∣ 
     exact P.not_dvd_index (h ▸ hidx)
   have hnil : Group.IsNilpotent P := P.isPGroup.isNilpotent
   have hlt := Group.normalizerCondition_of_isNilpotent (G := P) _ (lt_of_le_of_ne le_top hne)
-  obtain ⟨⟨y₀, hy₀P⟩, hy₀N, hy₀K⟩ := _root_.IsConcreteLE.exists_of_lt hlt
+  obtain ⟨⟨y₀, hy₀P⟩, hy₀N, hy₀K⟩ := _root_.exists_mem_notMem_of_lt hlt
   have hy₀N' : y₀ ∈ normalizer (K : Set G) := by
     have h : (⟨y₀, hy₀P⟩ : P) ∈ (normalizer (K : Set G)).subgroupOf (P : Subgroup G) := by
       rw [subgroupOf_normalizer_eq hKP]
@@ -174,7 +165,7 @@ theorem level1_step [IsSimpleGroup G] (hnab : ∃ a b : G, a * b ≠ b * a) {K Q
         hK hidx hQK hQ htK htQ ht2
     exact hno g⁻¹ (by rwa [inv_inv])
   obtain ⟨-, -, -, y, -, hyN, hyK, hy2⟩ := exists_normalizer_sq hK hidx
-  have hxK : y⁻¹ * t * y ∈ K := inv_conj_mem hyN htK
+  have hxK : y⁻¹ * t * y ∈ K := Quasithin.Asc94.conj_mem_of_normalizer hyN htK
   have hx2 : (y⁻¹ * t * y) ^ 2 = 1 := by
     rw [show y⁻¹ * t * y = y⁻¹ * t * y⁻¹⁻¹ by group, conj_pow, ht2]; group
   have hx1 : y⁻¹ * t * y ≠ 1 := fun h => ht1 (by
@@ -188,7 +179,7 @@ theorem level1_step [IsSimpleGroup G] (hnab : ∃ a b : G, a * b ≠ b * a) {K Q
   · rw [show y = y * k * k⁻¹ by group]
     exact mul_mem h (inv_mem hk)
   · rw [show (y * k) ^ 2 = y ^ 2 * (y⁻¹ * k * y) * k by rw [sq, sq]; group]
-    exact mul_mem (mul_mem hy2 (inv_conj_mem hyN hk)) hk
+    exact mul_mem (mul_mem hy2 (Quasithin.Asc94.conj_mem_of_normalizer hyN hk)) hk
   · calc y * k * t = y * (k * t * k⁻¹) * k := by group
       _ = y * (y⁻¹ * t * y) * k := by rw [hxk]
       _ = t * (y * k) := by group
@@ -217,7 +208,7 @@ theorem level2_step [IsSimpleGroup G] (hnab : ∃ a b : G, a * b ≠ b * a) {K Q
     have hcP : y * k ∈ P := mul_mem hyP (hKP hk)
     have hle : K ⊓ centralizer {t} ≤ P ⊓ centralizer {t} := inf_le_inf_right _ hKP
     have hcR : y * k ∈ P ⊓ centralizer {t} := mem_inf.2 ⟨hcP, mem_centralizer_singleton_iff.2 hc⟩
-    have h2 := two_mul_card_le hle hcR (fun h => hcK (mem_inf.1 h).1)
+    have h2 := card_ge_two_mul_of_lt hle hcR (fun h => hcK (mem_inf.1 h).1)
     have h3 := ht.card_le _ inf_le_right (hP.to_le inf_le_left)
     rw [hC] at h2
     omega
@@ -232,7 +223,7 @@ theorem level2_step [IsSimpleGroup G] (hnab : ∃ a b : G, a * b ≠ b * a) {K Q
       · rw [show y = y * k * k⁻¹ by group]
         exact mul_mem h (inv_mem hk)
       · rw [show (y * k) ^ 2 = y ^ 2 * (y⁻¹ * k * y) * k by rw [sq, sq]; group]
-        exact mul_mem (mul_mem hy2 (inv_conj_mem hyN hk)) hk
+        exact mul_mem (mul_mem hy2 (Quasithin.Asc94.conj_mem_of_normalizer hyN hk)) hk
       · calc y * k * x₀ * (y * k)⁻¹ = y * (k * x₀ * k⁻¹) * y⁻¹ := by group
           _ = y * (y⁻¹ * t * y) * y⁻¹ := by rw [hxk]
           _ = t := by group

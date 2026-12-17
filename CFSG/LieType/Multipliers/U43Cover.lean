@@ -1,7 +1,8 @@
 module
 
-public import Certificates.Certificate10013
 public import CFSG.LieType.Multipliers.KernelStructure
+import Certificates.Kernel.Multipliers.U43Upper
+public import CFSG.LieType.Multipliers.U43Kernel
 
 public section
 
@@ -9,31 +10,11 @@ namespace CFSG.LieType.Multipliers.U43
 
 open CFSG.CosetTable Subgroup
 
-theorem kernel_relations :
-    zk 5 ^ 3 = 1 ∧ zk 6 ^ 12 = 1 ∧ zk 0 = zk 6 ^ 6 ∧ zk 1 = 1 ∧ zk 2 = 1 ∧ zk 3 = zk 6 ^ 6 ∧
-      zk 4 = zk 6 ^ 3 :=
-  Certificates.certificate10013
-
-theorem mem_comm_rels (i : Fin 2) {k : ℕ} (hk : k < 7) :
-    commWord [(i, true)] (rels.getD k []) ∈ coverWs := by
-  revert i k
-  decide
-
-theorem zk_mem_center {k : ℕ} (hk : k < 7) : zk k ∈ center (PG 2 coverWs) := by
-  rw [← centralizer_univ, ← coe_top, ← PresentedGroup.closure_range_of, centralizer_closure,
-    mem_centralizer_iff]
-  rintro _ ⟨i, rfl⟩
-  have h : PresentedGroup.mk {r : FreeGroup (Fin 2) | r ∈ coverWs.map FreeGroup.mk}
-      (FreeGroup.mk (commWord [(i, true)] (rels.getD k []))) = 1 :=
-    PresentedGroup.one_of_mem (List.mem_map_of_mem (mem_comm_rels i hk))
-  rw [mk_commWord, map_commutatorElement, commutatorElement_eq_one_iff_mul_comm] at h
-  exact h
-
 noncomputable def zkHom :
     Multiplicative (ZMod 3) × Multiplicative (ZMod 12) →* PG 2 coverWs :=
-  MonoidHom.noncommCoprod (powHom (zk 5) 3 kernel_relations.1) (powHom (zk 6) 12 kernel_relations.2.1)
+  MonoidHom.noncommCoprod (powHom (zk 5) 3 CertificateChecks.KernelU43.kernel_relations.1) (powHom (zk 6) 12 CertificateChecks.KernelU43.kernel_relations.2.1)
     fun a b => Commute.pow_pow
-      (Commute.symm (Subgroup.mem_center_iff.mp (zk_mem_center (k := 5) (by omega)) (zk 6))) _ _
+      (Commute.symm (Subgroup.mem_center_iff.mp (CertificateChecks.KernelU43.zk_central (k := 5) (by omega)) (zk 6))) _ _
 
 theorem zk5_mem : zk 5 ∈ (zkHom).range :=
   ⟨(Multiplicative.ofAdd 1, 1), by
@@ -52,7 +33,7 @@ theorem closure_zk_le {S : Set (PG 2 coverWs)}
   rw [closure_le]
   intro x hx
   obtain ⟨k, hk, rfl⟩ := hS x hx
-  obtain ⟨h5, -, h0, h1, h2, h3, h4⟩ := kernel_relations
+  obtain ⟨h5, -, h0, h1, h2, h3, h4⟩ := CertificateChecks.KernelU43.kernel_relations
   have p6 : ∀ n : ℕ, zk 6 ^ n ∈ (zkHom).range := fun n => pow_mem zk6_mem n
   interval_cases k
   · rw [h0]; exact p6 6

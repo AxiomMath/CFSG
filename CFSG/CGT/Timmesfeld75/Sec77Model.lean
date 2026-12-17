@@ -2,6 +2,7 @@ module
 
 public import CFSG.CGT.Timmesfeld75.Sec74
 public import CFSG.CGT.Timmesfeld75.Sec77Transv
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -168,11 +169,11 @@ theorem Sec6Ctx.mem_classD_mul_iff (h62 : Sec62) (h63 : Sec63) (hc : Sec6Ctx T T
   have heH := M.mem_H he
   obtain ⟨hs1, hs2⟩ := hc.sec65 h62 h63 he heT
   have hcomm : ∀ s : G, ∀ hs : s ∈ T, Multiplicative.toAdd (M.φ ⟨⁅e, s⁆,
-      comm_mem_of_mem_normalizer he.2 hs⟩) =
+      commutator_mem_of_normalizes he.2 hs⟩) =
       (Multiplicative.toAdd (M.φ ⟨s, hs⟩)) + f (Multiplicative.toAdd (M.φ ⟨s, hs⟩)) • v -
         Multiplicative.toAdd (M.φ ⟨s, hs⟩) := by
     intro s hs
-    have h := toAdd_phi_comm M.compat heH he.2 hs (comm_mem_of_mem_normalizer he.2 hs)
+    have h := toAdd_phi_comm M.compat heH he.2 hs (commutator_mem_of_normalizes he.2 hs)
     rw [h]
     have h2 : ((M.ε (QuotientGroup.mk (⟨e, heH⟩ : ↥(hSub T (normIn T₁ T)))) :
         SL(n, GaloisField 2 m)) : Matrix (Fin n) (Fin n) (GaloisField 2 m)) *ᵥ
@@ -190,7 +191,7 @@ theorem Sec6Ctx.mem_classD_mul_iff (h62 : Sec62) (h63 : Sec63) (hc : Sec6Ctx T T
     obtain ⟨s, hs, hcs⟩ := (mem_commSub_iff hTab he2 he.2).1 hc'
     refine ⟨f (Multiplicative.toAdd (M.φ ⟨s, hs⟩)), ?_⟩
     have h3 := hcomm s hs
-    have h4 : (⟨t, ht⟩ : ↥T) = ⟨⁅e, s⁆, comm_mem_of_mem_normalizer he.2 hs⟩ :=
+    have h4 : (⟨t, ht⟩ : ↥T) = ⟨⁅e, s⁆, commutator_mem_of_normalizes he.2 hs⟩ :=
       Subtype.ext (htc.trans hcs)
     rw [h4, h3]
     abel
@@ -203,11 +204,11 @@ theorem Sec6Ctx.mem_classD_mul_iff (h62 : Sec62) (h63 : Sec63) (hc : Sec6Ctx T T
     have h3 := hcomm (s : G) s.2
     have hs' : (⟨(s : G), s.2⟩ : ↥T) = s := rfl
     rw [hs', hφs] at h3
-    have h5 : Multiplicative.toAdd (M.φ ⟨⁅e, (s : G)⁆, comm_mem_of_mem_normalizer he.2 s.2⟩) =
+    have h5 : Multiplicative.toAdd (M.φ ⟨⁅e, (s : G)⁆, commutator_mem_of_normalizes he.2 s.2⟩) =
         r • v := by
       rw [h3, map_smul, hw₀, smul_eq_mul, mul_one]
       abel
-    have h6 : (⟨⁅e, (s : G)⁆, comm_mem_of_mem_normalizer he.2 s.2⟩ : ↥T) = ⟨t, ht⟩ := by
+    have h6 : (⟨⁅e, (s : G)⁆, commutator_mem_of_normalizes he.2 s.2⟩ : ↥T) = ⟨t, ht⟩ := by
       apply M.φ.injective
       apply Multiplicative.toAdd.injective
       rw [h5, hr]
@@ -256,7 +257,7 @@ theorem Sec6Ctx.comm_of_ubar_comm (h66 : Sec66) (h1 : Sec4NoA) (h62 : Sec62) (h6
     rw [e1, mul_inv_rev, hai, hbi]
   have hkk : (a * b) ^ 2 * (a * b) ^ 2 = 1 := by
     rw [hk]
-    exact elemAbelian_mul_self hTab hkT
+    exact Sporadic.Co2Heavy.mul_self_of_isElemAbelian hTab hkT
   have hord : orderOf (a * b) = 4 := by
     have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
     have h4 : (a * b) ^ 2 ^ (1 + 1) = 1 := by

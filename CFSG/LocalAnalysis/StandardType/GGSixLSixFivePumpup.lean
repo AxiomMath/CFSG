@@ -6,6 +6,7 @@ public import CFSG.LocalAnalysis.StandardType.GGSixStepOneSmallOdd
 public import CFSG.LocalAnalysis.StandardType.GGSecFiveRest
 public import CFSG.LocalAnalysis.StandardType.GGQTwoDefs
 public import CFSG.LocalAnalysis.StandardType.GGPumpupBalance
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -37,7 +38,7 @@ theorem GGSixCtxV2.kd_cases (hPU : GGPumpupInput) (h : GGSixCtxV2 p B Bs x L D J
         IsComponentOf (ggKd p B x L D J d) (Subgroup.centralizer {d}) := by
     intro K hK hKG hJK
     have hKH : IsComponentOf K (ggG0 p B x L D J ⊓ Subgroup.centralizer {d}) :=
-      CFSG.LocalAnalysis.ComponentInitial.isComponentOf_of_le hK (le_inf hKG hK.1) inf_le_right
+      IsComponentOf.of_le_of_le hK (le_inf hKG hK.1) inf_le_right
     rw [ggKd_eq_of_le_component hKH hJq hJK]
     exact hK
   by_cases hdx : d ∈ Subgroup.zpowers x
@@ -132,9 +133,9 @@ theorem ggSixKdComponentInput_of_pComp (hPU : GGPumpupInput) (hP : GGStdSubPrime
     have hJs : IsSubnormal J (Subgroup.centralizer {d}) :=
       isSubnormal_of_eq_sup_pPrimeCore hA.2.1 hJA hAeq hc
     have hJc : IsComponentOf J (Subgroup.centralizer {d}) :=
-      ⟨isSubnormal_le_of_assembly hJs, hJs, hctx.j_comp.2.2⟩
+      ⟨IsSubnormal.le hJs, hJs, hctx.j_comp.2.2⟩
     have hJH : IsComponentOf J (ggG0 p B x L D J ⊓ Subgroup.centralizer {d}) :=
-      CFSG.LocalAnalysis.ComponentInitial.isComponentOf_of_le hJc
+      IsComponentOf.of_le_of_le hJc
         (le_inf hctx.le_ggG0 hJc.1) inf_le_right
     rw [ggKd_eq_of_le_component hJH hctx.j_comp.2.2 le_rfl]
     exact hJc
@@ -148,7 +149,7 @@ theorem ggSixJComponentInput_of_pComp (hPU : GGPumpupInput) (hP : GGStdSubPrimeI
   obtain ⟨hZJ, hZK⟩ := h64 G p B Bs x L D J t n f ψ hctx hodd
   have hK := ggSixKdComponentInput_of_pComp hPU hP hpc G p B Bs x L D J t n f ψ hctx hodd hZJ
     hZK d hd hd1
-  exact ⟨ggKd p B x L D J d, CFSG.LocalAnalysis.ComponentInitial.isComponentOf_of_le hK
+  exact ⟨ggKd p B x L D J d, IsComponentOf.of_le_of_le hK
     (ggKd_le (hctx.le_ggG0_inf hd)) inf_le_right, le_ggKd p B x L D J d⟩
 
 end Inputs

@@ -136,7 +136,7 @@ private lemma H_normalizes_U {G : Type u} [Group G] [Finite G]
     ∀ u : G, u ∈ c.U → h * u * h⁻¹ ∈ c.U := by
   intro u hu
   have huH : u ∈ c.H :=
-    _root_.IsConcreteLE.le_iff.1 (Subgroup.map_subtype_le (H := c.H) (pPrimeCore 2 c.H)) hu
+    _root_.IsMemLE.le_iff_mem_imp_mem.1 (Subgroup.map_subtype_le (H := c.H) (pPrimeCore 2 c.H)) hu
   have hchar : (pPrimeCore 2 c.H).Characteristic :=
     pPrimeCore_characteristic (p := 2) (G := c.H)
   have hcomap : pPrimeCore 2 c.H ≤
@@ -293,70 +293,6 @@ public theorem lemma_2_8_commutator_le_FU {G : Type u} [Group G] [Finite G]
 
 /-! ## `[S0, U] = 1` forces `Ĥ = H` -/
 
-private lemma twoCoreOf_isNormalIn_local {G : Type u} [Group G] [Finite G]
-    (N : Subgroup G) : IsNormalIn (twoCoreOf N) N := by
-  refine ⟨?_, ?_⟩
-  · intro x hx
-    rcases (Subgroup.mem_map).1 hx with ⟨f, _hf, hfx⟩
-    rw [← hfx]
-    change (f : G) ∈ N
-    simp
-  · intro h hh k hk
-    rcases (Subgroup.mem_map).1 hk with ⟨f, hf, hfk⟩
-    rw [← hfk]
-    have hconj : (⟨h, hh⟩ : ↥N) * f * (⟨h, hh⟩ : ↥N)⁻¹ ∈ pCore 2 N :=
-      (pCore_normal (G := N)).conj_mem (n := f) hf (g := ⟨h, hh⟩)
-    refine Subgroup.mem_map.mpr ⟨(⟨h, hh⟩ : ↥N) * f * (⟨h, hh⟩ : ↥N)⁻¹, hconj, ?_⟩
-    rw [hfk]
-    simpa using hfk
-
-private lemma twoCoreOf_le_S_local {G : Type u} [Group G] [Finite G]
-    (c : CentralizerSetup G) :
-    twoCoreOf c.Hhat ≤ (c.S : Subgroup G) := by
-  classical
-  let : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have hSleHhat : (c.S : Subgroup G) ≤ c.Hhat :=
-    (centralizerSetup_S_le_H c).trans c.H_le_Hhat
-  let S' : Sylow 2 (↥c.Hhat) := (c.S).subtype hSleHhat
-  let T : Subgroup (↥c.Hhat) := (twoCoreOf c.Hhat).subgroupOf c.Hhat
-  have hTleHhat : twoCoreOf c.Hhat ≤ c.Hhat := qCoreOf_le c.Hhat 2
-  have hTnormal : T.Normal := by
-    dsimp [T]
-    exact Subgroup.normal_subgroupOf_of_le_normalizer
-      (H := c.Hhat) (N := twoCoreOf c.Hhat)
-      (le_normalizer_of_isNormalIn (qCoreOf_normal_in c.Hhat 2))
-  have hTp0 : IsPGroup 2 (twoCoreOf c.Hhat) := by
-    change IsPGroup 2 (qCoreOf c.Hhat 2)
-    exact qCoreOf_isPGroup c.Hhat 2
-  have hTp : IsPGroup 2 T :=
-    hTp0.of_equiv (Subgroup.subgroupOfEquivOfLe hTleHhat).symm
-  have hTleS' : T ≤ (S' : Subgroup (↥c.Hhat)) :=
-    hTp.le_sylow_of_normal S'
-  have hTmap : T.map c.Hhat.subtype = twoCoreOf c.Hhat := by
-    dsimp [T]
-    exact Subgroup.map_subgroupOf_eq_of_le hTleHhat
-  intro x hx
-  have hxTmap : x ∈ T.map c.Hhat.subtype := by
-    simpa [hTmap] using hx
-  rcases (Subgroup.mem_map).1 hxTmap with ⟨y, hyT, rfl⟩
-  exact (Subgroup.mem_subgroupOf).mp (hTleS' hyT)
-
-private lemma natCard_S0_eq_two_pow_local {G : Type u} [Group G] [Finite G]
-    (c : CentralizerSetup G) :
-    Nat.card (↥c.S0) = 2 ^ c.m := by
-  have hcardS : Nat.card (↥(c.S : Subgroup G)) = 2 * 2 ^ c.m := by
-    rcases c.dihedralEquiv with ⟨e⟩
-    calc
-      Nat.card (↥(c.S : Subgroup G)) = Nat.card (DihedralGroup (2 ^ c.m)) := by
-        exact Nat.card_congr e.toEquiv
-      _ = 2 * 2 ^ c.m := by
-        rw [Nat.card_eq_fintype_card]
-        exact DihedralGroup.card
-  have hindex : Nat.card (↥(c.S : Subgroup G)) = 2 * Nat.card (↥c.S0) :=
-    c.S_index_two
-  rw [hcardS] at hindex
-  exact (Nat.mul_left_cancel (by norm_num : 0 < 2) hindex).symm
-
 private lemma S0_le_twoCoreOf_of_commutator_eq_bot {G : Type u} [Group G] [Finite G]
     (c : CentralizerSetup G) (h26 : CentralizerStructure c)
     (hcomm : ⁅c.S0, c.U⁆ = ⊥) :
@@ -379,7 +315,7 @@ private lemma involution_mem_S_of_normal_sylow_local {G : Type u} [Group G] [Fin
   have hPnormal : (P : Subgroup (↥c.Hhat)).Normal := by
     dsimp [P]
     exact Subgroup.normal_subgroupOf_of_le_normalizer (H := c.Hhat) (N := c.S)
-      (le_normalizer_of_isNormalIn hSnormal)
+      (le_normalizer_of_isNormalIn_local hSnormal)
   let : Unique (Sylow 2 (↥c.Hhat)) := Sylow.unique_of_normal P hPnormal
   let xH : ↥c.Hhat := ⟨x, hxH⟩
   let X : Subgroup (↥c.Hhat) := Subgroup.zpowers xH
@@ -417,8 +353,8 @@ private theorem not_klein_branch_of_commutator_eq_bot {G : Type u} [Group G] [Fi
         (Monoid.exponent_eq_of_mulEquiv e).symm.trans hright.1.exponent_two
     }
   have hS0leK : c.S0 ≤ K := S0_le_twoCoreOf_of_commutator_eq_bot c h26 hcomm
-  have hKleS : K ≤ (c.S : Subgroup G) := twoCoreOf_le_S_local c
-  have hS0card : Nat.card (↥c.S0) = 2 ^ c.m := natCard_S0_eq_two_pow_local c
+  have hKleS : K ≤ (c.S : Subgroup G) := twoCoreOf_le_S c
+  have hS0card : Nat.card (↥c.S0) = 2 ^ c.m := natCard_S0_eq_two_pow c
   have hS0card_le4 : 2 ^ c.m ≤ 4 := by
     have hle : Nat.card (↥c.S0) ≤ Nat.card (↥K) := Subgroup.card_le_of_le hS0leK
     rwa [hS0card, hKamb.card_four] at hle
@@ -484,9 +420,9 @@ private theorem not_klein_branch_of_commutator_eq_bot {G : Type u} [Group G] [Fi
       rw [hKamb.card_four] at hcard
       norm_num at hcard
     have hNorm : Subgroup.normalizer (c.U : Set G) = c.Hhat :=
-      theorem26_normalizer_U_eq_Hhat hmin c hKne (lemma_2_2 hmin c).2
+      branch_one_normalizer_U_eq_Hhat hmin c hKne (lemma_2_2 hmin c).2
     obtain ⟨g, hgH, hconj⟩ :=
-      theorem26_involutions_in_C_conjugate hmin c hNorm hxInvG hyInvG hxC hyC
+      branch_one_involutions_in_C_conjugate hmin c hNorm hxInvG hyInvG hxC hyC
     apply hnotconj
     refine ⟨⟨g, hgH⟩, ?_⟩
     apply Subtype.ext
@@ -512,25 +448,6 @@ private theorem hhat_eq_H_of_commutator_eq_bot {G : Type u} [Group G] [Finite G]
   · exact hleft.2
   · exact False.elim (not_klein_branch_of_commutator_eq_bot hmin c h26 hcomm hright)
 
-private lemma S0_subgroupOf_index_eq_two_local
-    {G : Type u} [Group G] [Finite G] (c : CentralizerSetup G) :
-    (c.S0.subgroupOf (c.S : Subgroup G)).index = 2 := by
-  have hmap :
-      (c.S0.subgroupOf (c.S : Subgroup G)).map
-          (c.S : Subgroup G).subtype = c.S0 :=
-    Subgroup.map_subgroupOf_eq_of_le c.S0_le_S
-  have hcard :
-      Nat.card ↥(c.S0.subgroupOf (c.S : Subgroup G)) = Nat.card ↥c.S0 := by
-    have h := Subgroup.card_subtype (c.S : Subgroup G)
-      (c.S0.subgroupOf (c.S : Subgroup G))
-    rw [hmap] at h
-    exact h.symm
-  have hmul := Subgroup.card_mul_index
-    (c.S0.subgroupOf (c.S : Subgroup G))
-  rw [hcard, c.S_index_two] at hmul
-  exact Nat.mul_right_cancel (Nat.card_pos (α := c.S0))
-    (by simpa [Nat.mul_comm, Nat.mul_left_comm, Nat.mul_assoc] using hmul)
-
 private lemma reflection_inverts_subgroup_local
     {G : Type u} [Group G] [Finite G]
     (c : CentralizerSetup G) (hcomm : ⁅c.S0, c.U⁆ = ⊥)
@@ -543,7 +460,7 @@ private lemma reflection_inverts_subgroup_local
         (⟨s, hs.1⟩ : ↥(c.S : Subgroup G)) * ⟨g, hg.1⟩ ∈
           c.S0.subgroupOf (c.S : Subgroup G) := by
       apply (Subgroup.mul_mem_iff_of_index_two
-        (S0_subgroupOf_index_eq_two_local c)).2
+        (S0_index_of_centralizerSetup c)).2
       simp [Subgroup.mem_subgroupOf, hs.2, hg.2]
     exact Subgroup.mem_subgroupOf.mp hmem
   have hcentU : c.S0 ≤ Subgroup.centralizer (c.U : Set G) :=
@@ -728,48 +645,6 @@ private theorem cyclic_sylow_normalizer_quotient_local
   intro P
   exact (MulEquiv.isCyclic (Sylow.equiv P SQ)).mpr hSQcyc
 
-/-- A finite group with cyclic Sylow `2`-subgroups is solvable. -/
-private theorem isSolvable_of_cyclic_sylow_two
-    {G : Type u} [Group G] [Finite G]
-    (hcyc : ∀ P : Sylow 2 G, IsCyclic P) :
-    Group.IsSolvable G := by
-  classical
-  have hcomp : HasNormalPComplement 2 G := by
-    by_cases h2 : 2 ∣ Nat.card G
-    · let S : Sylow 2 G := Classical.choice Sylow.nonempty
-      have hmin : (Nat.card G).minFac = 2 :=
-        (Nat.minFac_eq_two_iff (Nat.card G)).2 h2
-      have hNC : Subgroup.normalizer (S : Set G) ≤
-          Subgroup.centralizer (S : Set G) :=
-        (hcyc S).normalizer_le_centralizer hmin
-      have hScenter : (S : Subgroup G) ≤
-          centerIn (G := G) (Subgroup.normalizer (S : Set G)) := by
-        intro s hs
-        refine ⟨Subgroup.le_normalizer hs, ?_⟩
-        change s ∈ Subgroup.centralizer
-          (Subgroup.normalizer (S : Set G) : Set G)
-        rw [Subgroup.mem_centralizer_iff]
-        intro g hg
-        exact (Subgroup.mem_centralizer_iff.mp (hNC hg) s hs).symm
-      exact hasNormalPComplement_of_sylow_le_center_normalizer
-        (G := G) 2 S hScenter
-    · have hodd : Odd (Nat.card G) := by
-        rw [← Nat.not_even_iff_odd, even_iff_two_dvd]
-        exact h2
-      refine ⟨⊤, inferInstance, ?_, ?_⟩
-      · simpa using hodd.coprime_two_left
-      · intro x
-        refine ⟨0, ?_⟩
-        have hsub : Subsingleton (G ⧸ (⊤ : Subgroup G)) :=
-          QuotientGroup.subsingleton_quotient_top
-        simpa using (@Subsingleton.elim _ hsub x 1)
-  rcases hcomp with ⟨K, hKnormal, hKcop, hQp⟩
-  let : K.Normal := hKnormal
-  have hKodd : Odd (Nat.card K) := Nat.coprime_two_left.mp hKcop
-  have hKsolv : Group.IsSolvable K := odd_order_theorem K hKodd
-  have hQsolv : Group.IsSolvable (G ⧸ K) := isSolvable_of_isPGroup hQp
-  exact isSolvable_of_normal_solvable_quotient_solvable K hKsolv hQsolv
-
 private theorem normalizer_isSolvable_local
     {G : Type u} [Group G] [Finite G]
     (c : CentralizerSetup G) {X : Subgroup G}
@@ -787,38 +662,6 @@ private theorem normalizer_isSolvable_local
     isSolvable_of_cyclic_sylow_two
       (cyclic_sylow_normalizer_quotient_local c hSleN hInf)
   exact isSolvable_of_normal_solvable_quotient_solvable C hCsolv hQsolv
-
-private theorem oddCoreOf_isNormalIn_local {G : Type u} [Group G]
-    (H : Subgroup G) : IsNormalIn (oddCoreOf H) H := by
-  refine ⟨?_, ?_⟩
-  · intro x hx
-    rcases (Subgroup.mem_map).1 hx with ⟨y, _hy, rfl⟩
-    exact y.2
-  · intro h hh x hx
-    rcases (Subgroup.mem_map).1 hx with ⟨y, hy, rfl⟩
-    refine Subgroup.mem_map.mpr
-      ⟨(⟨h, hh⟩ : ↥H) * y * (⟨h, hh⟩ : ↥H)⁻¹, ?_, by simp⟩
-    exact (pPrimeCore_normal (p := 2) (G := ↥H)).conj_mem
-      y hy (⟨h, hh⟩ : ↥H)
-
-private theorem FU_le_fittingSubgroupOf_Hhat_local
-    {G : Type u} [Group G] [Finite G]
-    (c : CentralizerSetup G) (h26 : CentralizerStructure c) :
-    c.FU ≤ fittingSubgroupOf c.Hhat := by
-  have hUnorm : IsNormalIn c.U c.Hhat := by
-    rw [h26.1]
-    exact oddCoreOf_isNormalIn_local c.Hhat
-  have hFUnorm : IsNormalIn c.FU c.Hhat := by
-    have h := fstar_characteristic_subgroupOf_map_normal_in
-      (A := c.Hhat) (F := c.U) (K := fittingSubgroup (↥c.U))
-      fittingSubgroup_characteristic hUnorm
-    change IsNormalIn ((fittingSubgroup (↥c.U)).map c.U.subtype) c.Hhat
-    exact h
-  have hFUnil : Group.IsNilpotent (↥c.FU) := by
-    change Group.IsNilpotent (↥(fittingSubgroupOf c.U))
-    exact fittingSubgroupOf_isNilpotent c.U
-  apply le_fittingSubgroupOf_of_isNormalIn_nilpotent hFUnorm.1 hFUnorm
-  exact hFUnil
 
 private theorem exists_escaping_inverted_normalizer_local
     {G : Type u} [Group G] [Finite G]
@@ -862,23 +705,6 @@ private theorem inverted_normalizer_ne_top_local
       simpa [hXtop] using hXHhat
     exact c.Hhat_maximal.ne_top (top_unique htop_le)
 
-private theorem exists_component_of_componentLayerOf_ne_bot_local
-    {G : Type u} [Group G]
-    (N : Subgroup G) (hE : componentLayerOf N ≠ ⊥) :
-    ∃ E : Subgroup G, IsComponentOf E N := by
-  by_cases hex : ∃ E : Subgroup G, IsComponentOf E N
-  · exact hex
-  · exfalso
-    apply hE
-    rw [componentLayerOf]
-    apply le_antisymm
-    · refine sSup_le (fun E hcomp => ?_)
-      have hEbot : E = ⊥ := by
-        by_contra hne
-        exact hex ⟨E, hcomp⟩
-      rw [hEbot]
-    · exact bot_le
-
 /-- First assertion of Lemma 2.8.  Under `[S₀,U]=1`, Theorem 2.6 forces
 `Ĥ = H`; Lemma 2.2 then supplies `1 ≠ X ≤ I_U(s)` whose normalizer escapes
 `Ĥ`.  That normalizer is controlled, contains `S`, and is solvable, whereas
@@ -920,7 +746,7 @@ private theorem lemma_2_8_commutator_S0_ne_bot {G : Type u} [Group G] [Finite G]
       (centralizerSetup_reflection_invertedSubgroup_abelian_normal c hs hI).2.2
   have hcontrol : NormalizerControlledBy c.Hhat N := by
     refine ⟨X, hXne, hXleFU.trans
-      (FU_le_fittingSubgroupOf_Hhat_local c h26), ?_⟩
+      (FU_le_fittingSubgroupOf_Hhat_of_centralizerStructure c h26), ?_⟩
     exact le_rfl
   have htN : c.t ∈ componentLayerOf N := by
     by_contra htnot
@@ -936,7 +762,7 @@ private theorem lemma_2_8_commutator_S0_ne_bot {G : Type u} [Group G] [Finite G]
       simpa [hbot] using htN
     exact c.t_involution.1 (Subgroup.mem_bot.mp htbot)
   obtain ⟨E, hE⟩ :=
-    exists_component_of_componentLayerOf_ne_bot_local N hLayer
+    exists_component_of_componentLayerOf_ne_bot N hLayer
   have hNsolv : Group.IsSolvable (Subgroup.normalizer (X : Set G)) :=
     normalizer_isSolvable_local c hSleN hInf
   let : Group.IsSolvable N := by
@@ -944,7 +770,7 @@ private theorem lemma_2_8_commutator_S0_ne_bot {G : Type u} [Group G] [Finite G]
     exact hNsolv
   let : Group.IsSolvable (E.subgroupOf N) := inferInstance
   have hEsolv : Group.IsSolvable E :=
-    isSolvable_of_mulEquiv (Subgroup.subgroupOfEquivOfLe hE.1)
+    BenderSuzuki.External.hkt_isSolvable_of_mulEquiv (Subgroup.subgroupOfEquivOfLe hE.1)
   let : Nontrivial E := hE.2.2.1
   let : Group.IsPerfect E :=
     ⟨by simpa [derivedSubgroup] using hE.2.2.2.1⟩

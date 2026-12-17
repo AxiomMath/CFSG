@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.GLTheoremA.CatB.TD42Main
 public import CFSG.LocalAnalysis.GLTheoremA.CatB.TD4
 public import CFSG.RankThree.PartTwo.Sec19.SeitzTrialityQ2Model
 public import CFSG.Assembly.InCatalogConverse
+import CFSG.TauCeti.GroupTheory.SpecificGroups.CFSG.Index
 
 public section
 
@@ -15,7 +16,7 @@ theorem e9Solv_td4two
     (S : Type) [Group S] (h : catalogIs S S9.isTD4two) : E9Solv S := by
   obtain ⟨q, hv, hq2, ⟨e⟩⟩ := lieIndex_isTD4two h
   obtain ⟨h1, h2⟩ :=
-    primePower_eq_of_card_eq Nat.prime_two (s := 1) (by norm_num) (hq2.trans (by norm_num))
+    primePower_eq_of_card_pow Nat.prime_two (s := 1) (by norm_num) (hq2.trans (by norm_num))
   obtain ⟨hfin, hsimp⟩ := CFSG.Assembly.lie_finite_simple ⟨.trialityD4 q, hv⟩
   have : Finite (TauCeti.CFSGIndex.lie ⟨.trialityD4 q, hv⟩).Group := hfin
   have : IsSimpleGroup (TauCeti.CFSGIndex.lie ⟨.trialityD4 q, hv⟩).Group := hsimp

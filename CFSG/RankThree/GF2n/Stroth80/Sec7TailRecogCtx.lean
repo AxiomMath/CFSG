@@ -8,6 +8,9 @@ public import CFSG.RankThree.GF2n.Stroth80.GriessOrthSmall
 public import CFSG.RankThree.GF2n.Stroth80.Sec7TailFStarNormal
 public import CFSG.RankThree.GF2n.Stroth80.Sec7TailOddCent
 public import CFSG.RankThree.GF2n.Stroth80.Tim81Stroth.VBasic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -112,7 +115,7 @@ theorem Ctx.recog_centralizer_normal_bot (h34 : Stroth34Statement) (h311a : Stro
   refine normal_eq_bot_of_fstar (V := bar M Q Z0) (N := bar M Q (hc.CN t)) ?_ inf_le_right ?_ ?_
     hconf.N_pgroup hconf.N_le hO2 hO
   · intro h hh
-    refine TIConfig.mem_normalizer_of_conj_mem fun c hc' => ?_
+    refine mem_normalizer_of_forall fun c hc' => ?_
     obtain ⟨hcX, hcH⟩ := Subgroup.mem_inf.mp hc'
     refine Subgroup.mem_inf.mpr ⟨Subgroup.mem_centralizer_iff.mpr fun x hx => ?_,
       (bar M Q (H0 M Z)).mul_mem ((bar M Q (H0 M Z)).mul_mem hh hcH)
@@ -126,7 +129,7 @@ theorem Ctx.recog_centralizer_normal_bot (h34 : Stroth34Statement) (h311a : Stro
       _ = (h * c * h⁻¹) * x := by group
   · intro c hc'
     obtain ⟨hcX, hcH⟩ := Subgroup.mem_inf.mp hc'
-    refine mem_NormIn.mpr ⟨hcH, TIConfig.mem_normalizer_of_conj_mem fun v hv => ?_⟩
+    refine mem_NormIn.mpr ⟨hcH, mem_normalizer_of_forall fun v hv => ?_⟩
     have hcomm := Subgroup.mem_centralizer_iff.mp hcX v (hVX hv)
     have : c * v * c⁻¹ = v := by
       rw [show c * v * c⁻¹ = (c * v) * c⁻¹ from rfl, ← hcomm]; group
@@ -165,18 +168,6 @@ theorem Ctx.recog_quot_equiv (hc : Ctx M Q Z B) {t : G} (hp3 : OmegaPlusNat hc t
   refine ⟨K₀, hf, hfin, hcard, hnorm, ⟨?_⟩⟩
   exact ((QuotientGroup.quotientMulEquivOfEq hker.symm).trans
     (QuotientGroup.quotientKerEquivRange φ)).trans ((MulEquiv.subgroupCongr hrange).trans eΩ)
-
-omit [Finite G] in
-theorem mem_Q_of_mk_mul_comm {a b : M}
-    (h : QuotientGroup.mk' (Q.subgroupOf M) a * QuotientGroup.mk' (Q.subgroupOf M) b =
-      QuotientGroup.mk' (Q.subgroupOf M) b * QuotientGroup.mk' (Q.subgroupOf M) a) :
-    ⁅(a : G), (b : G)⁆ ∈ Q := by
-  have h1 : QuotientGroup.mk' (Q.subgroupOf M) ⁅a, b⁆ = 1 := by
-    rw [map_commutatorElement]
-    exact commutatorElement_eq_one_iff_mul_comm.mpr h
-  have h2 : ⁅a, b⁆ ∈ Q.subgroupOf M := (QuotientGroup.eq_one_iff _).mp h1
-  have := Subgroup.mem_subgroupOf.mp h2
-  simpa [commutatorElement_def] using this
 
 theorem quotEquiv_of_surj_aux {G Y : Type} [Group G] [Group Y] {R N : Subgroup G}
     [hN : (N.subgroupOf R).Normal] (θ : ↥R →* Y) (hθ : Function.Surjective θ)
@@ -220,10 +211,10 @@ theorem nonempty_quot_equiv_bar {G : Type} [Group G]
   have hRM : R ≤ M := hRH.trans hHM
   have hmemH : ∀ r : ↥R, QuotientGroup.mk' (Q.subgroupOf M) (⟨(r : G), hRM r.2⟩ : ↥M) ∈
       bar M Q H :=
-    fun r => (mk_mem_bar_iff_sec4 hQH (⟨(r : G), hRM r.2⟩ : ↥M)).mpr (hRH r.2)
+    fun r => (mk_mem_bar_iff hQH (⟨(r : G), hRM r.2⟩ : ↥M)).mpr (hRH r.2)
   have hmemR : ∀ r : ↥R, QuotientGroup.mk' (Q.subgroupOf M) (⟨(r : G), hRM r.2⟩ : ↥M) ∈
       bar M Q R :=
-    fun r => (mk_mem_bar_iff_sec4 hQR (⟨(r : G), hRM r.2⟩ : ↥M)).mpr r.2
+    fun r => (mk_mem_bar_iff hQR (⟨(r : G), hRM r.2⟩ : ↥M)).mpr r.2
   let f : ↥R →* ↥M ⧸ Q.subgroupOf M :=
     (QuotientGroup.mk' (Q.subgroupOf M)).comp (Subgroup.inclusion hRM)
   let θ₁ : ↥R →* ↥(bar M Q H) := f.codRestrict (bar M Q H) hmemH
@@ -246,7 +237,7 @@ theorem nonempty_quot_equiv_bar {G : Type} [Group G]
       ((bar M Q R).subgroupOf (bar M Q H)) ↔ (r : G) ∈ N := by
     intro r
     rw [Subgroup.mem_subgroupOf, Subgroup.mem_subgroupOf, hθ]
-    exact mk_mem_bar_iff_sec4 hQN (⟨(r : G), hRM r.2⟩ : ↥M)
+    exact mk_mem_bar_iff hQN (⟨(r : G), hRM r.2⟩ : ↥M)
   obtain ⟨hK, ⟨e⟩⟩ := quotEquiv_of_surj_aux θ hθs
     (((bar M Q N).subgroupOf (bar M Q H)).subgroupOf ((bar M Q R).subgroupOf (bar M Q H))) hkey
   exact ⟨hK, ⟨e.trans eA⟩⟩
@@ -361,10 +352,10 @@ theorem sec717Recog_of_inputs (h34 : Stroth34Statement) (h311a : Stroth311aState
     intro k hk
     have hk' : (k : Mbar M Q) ∈ bar M Q (NormH0 M Z Z0) := Subgroup.mem_subgroupOf.mp hk
     obtain ⟨y, hyk⟩ := QuotientGroup.mk'_surjective (Q.subgroupOf M) (k : Mbar M Q)
-    have hy' : (y : G) ∈ NormH0 M Z Z0 := (mk_mem_bar_iff_sec4 hQK y).mp (hyk ▸ hk')
+    have hy' : (y : G) ∈ NormH0 M Z Z0 := (mk_mem_bar_iff hQK y).mp (hyk ▸ hk')
     have hcR : conjSubgroup (y : G) (Rt M (LB M Q B) t) = Rt M (LB M Q B) t :=
       (sec7_normalizes_of_zt hZt hZcard hc hs hZ0 hy').1
-    have hmem := mk_mem_normalizer_bar_of_normalizer hQR y (conjSubgroup_eq_self_iff.mp hcR)
+    have hmem := mk_mem_normalizer_bar_of_normalizer hQR y (LargeExtraspecial.S9.TIX.conjSubgroup_eq_self_iff.mp hcR)
     rw [hRy, ← Subgroup.subgroupOf_normalizer_eq hRH']
     show (k : Mbar M Q) ∈ Subgroup.normalizer ((bar M Q (Rt M (LB M Q B) t) :
       Subgroup (Mbar M Q)) : Set (Mbar M Q))
@@ -374,9 +365,9 @@ theorem sec717Recog_of_inputs (h34 : Stroth34Statement) (h311a : Stroth311aState
     intro k hk
     have hk' : (k : Mbar M Q) ∈ bar M Q (NormH0 M Z Z0) := Subgroup.mem_subgroupOf.mp hk
     obtain ⟨y, hyk⟩ := QuotientGroup.mk'_surjective (Q.subgroupOf M) (k : Mbar M Q)
-    have hy' : (y : G) ∈ NormH0 M Z Z0 := (mk_mem_bar_iff_sec4 hQK y).mp (hyk ▸ hk')
+    have hy' : (y : G) ∈ NormH0 M Z Z0 := (mk_mem_bar_iff hQK y).mp (hyk ▸ hk')
     have hmem := mk_mem_normalizer_bar_of_normalizer hQL y
-      (conjSubgroup_eq_self_iff.mp (hLn (y : G) hy'))
+      (LargeExtraspecial.S9.TIX.conjSubgroup_eq_self_iff.mp (hLn (y : G) hy'))
     rw [hLy, ← Subgroup.subgroupOf_normalizer_eq hLH']
     show (k : Mbar M Q) ∈ Subgroup.normalizer ((bar M Q L : Subgroup (Mbar M Q)) :
       Set (Mbar M Q))
@@ -404,12 +395,12 @@ theorem sec717Recog_of_inputs (h34 : Stroth34Statement) (h311a : Stroth311aState
     intro x hx hxc
     obtain ⟨x0, hx0⟩ := QuotientGroup.mk'_surjective (Q.subgroupOf M) (x : Mbar M Q)
     have hx0N : (x0 : G) ∈ hc.CN t :=
-      (mk_mem_bar_iff_sec4 hQN x0).mp (hx0 ▸ Subgroup.mem_subgroupOf.mp hx)
+      (mk_mem_bar_iff hQN x0).mp (hx0 ▸ Subgroup.mem_subgroupOf.mp hx)
     have hx0Z : (x0 : G) ∈ Z0 := by
       refine (hZNc (x0 : G)).mpr ⟨hx0N, fun r hr => ?_⟩
       have hrM : r ∈ M := hc.Rt_le_M t (hNR hr)
       have hrbar : QuotientGroup.mk' (Q.subgroupOf M) ⟨r, hrM⟩ ∈ bar M Q (hc.CN t) :=
-        (mk_mem_bar_iff_sec4 hQN ⟨r, hrM⟩).mpr hr
+        (mk_mem_bar_iff hQN ⟨r, hrM⟩).mpr hr
       have hrH : QuotientGroup.mk' (Q.subgroupOf M) ⟨r, hrM⟩ ∈ Hb := hNH hrbar
       have hcomm := hxc ⟨_, hrH⟩ (Subgroup.mem_subgroupOf.mpr hrbar)
       have hcomm' : QuotientGroup.mk' (Q.subgroupOf M) x0 *
@@ -421,7 +412,7 @@ theorem sec717Recog_of_inputs (h34 : Stroth34Statement) (h311a : Stroth311aState
         exact h1
       exact mem_Q_of_mk_mul_comm hcomm'
     exact Subgroup.mem_subgroupOf.mpr
-      (by rw [← hx0]; exact (mk_mem_bar_iff_sec4 hQZ0 x0).mpr hx0Z)
+      (by rw [← hx0]; exact (mk_mem_bar_iff hQZ0 x0).mpr hx0Z)
   have hVcy : ∀ v ∈ Vy, ∀ n ∈ Ny, v * n = n * v := by
     intro v hv n hn
     apply Subtype.ext
@@ -434,14 +425,14 @@ theorem sec717Recog_of_inputs (h34 : Stroth34Statement) (h311a : Stroth311aState
     have h := h78 G M Q Z B hc n t hs.toSec5 hs.large hs.notPlus4 3 (by norm_num) (Or.inl hp3)
     rcases h with ⟨-, -, h⟩ | ⟨h, -⟩ | ⟨h, -⟩ | ⟨h, -⟩ | ⟨h, -⟩ <;> first | exact h | omega
   have hNcard : Nat.card Ny = Nat.card Z ^ 9 := by
-    have h1 := bar_card_mul_card_of_le (M := M) (S := hc.CN t) hQN
+    have h1 := Tim37.card_bar_mul_card_of_le (M := M) (S := hc.CN t) hQN
       (fun x hx => hc.Rt_le_M t (hNR hx))
     have h2 : Nat.card (bar M Q (hc.CN t)) * Nat.card Q = Nat.card Z ^ 9 * Nat.card Q := by
       rw [h1, hCNcard, Nat.mul_comm]
     rw [Nat.card_congr (Subgroup.subgroupOfEquivOfLe hNH).toEquiv]
     exact Nat.eq_of_mul_eq_mul_right Nat.card_pos h2
   have hLcard : Nat.card Ly = Nat.card Z ^ 5 := by
-    have h1 := bar_card_mul_card_of_le (M := M) (S := L) hQL
+    have h1 := Tim37.card_bar_mul_card_of_le (M := M) (S := L) hQL
       (fun x hx => hc.Rt_le_M t (hNR (hLN hx)))
     have h2 : Nat.card (bar M Q L) * Nat.card Q = Nat.card Z ^ 5 * Nat.card Q := by
       rw [h1, hL.2.2.1, Nat.mul_comm]
@@ -454,7 +445,7 @@ theorem sec717Recog_of_inputs (h34 : Stroth34Statement) (h311a : Stroth311aState
   obtain ⟨y, hyR, hyQ, hy3, hyC⟩ := hY G M Q Z B hc n t hs Z0 hZ0
   have hyM : y ∈ M := hc.Rt_le_M t hyR
   have hybR : QuotientGroup.mk' (Q.subgroupOf M) ⟨y, hyM⟩ ∈ bar M Q (Rt M (LB M Q B) t) :=
-    (mk_mem_bar_iff_sec4 hQR ⟨y, hyM⟩).mpr hyR
+    (mk_mem_bar_iff hQR ⟨y, hyM⟩).mpr hyR
   have hybH : QuotientGroup.mk' (Q.subgroupOf M) ⟨y, hyM⟩ ∈ Hb := hRH' hybR
   have hyy : ∃ y' ∈ Ry, orderOf y' = 3 ∧ ∀ x ∈ Ny, y' * x = x * y' → x ∈ Vy := by
     refine ⟨⟨_, hybH⟩, Subgroup.mem_subgroupOf.mpr hybR, ?_, ?_⟩
@@ -472,7 +463,7 @@ theorem sec717Recog_of_inputs (h34 : Stroth34Statement) (h311a : Stroth311aState
     · intro x hx hxc
       obtain ⟨x0, hx0⟩ := QuotientGroup.mk'_surjective (Q.subgroupOf M) (x : Mbar M Q)
       have hx0N : (x0 : G) ∈ hc.CN t :=
-        (mk_mem_bar_iff_sec4 hQN x0).mp (hx0 ▸ Subgroup.mem_subgroupOf.mp hx)
+        (mk_mem_bar_iff hQN x0).mp (hx0 ▸ Subgroup.mem_subgroupOf.mp hx)
       have hcomm : ⁅y, (x0 : G)⁆ ∈ Q := by
         refine mem_Q_of_mk_mul_comm (a := ⟨y, hyM⟩) (b := x0) ?_
         have h1 := congrArg Subtype.val hxc
@@ -481,7 +472,7 @@ theorem sec717Recog_of_inputs (h34 : Stroth34Statement) (h311a : Stroth311aState
         exact h1
       have hx0Z : (x0 : G) ∈ Z0 := hyC _ hx0N hcomm
       exact Subgroup.mem_subgroupOf.mpr
-        (by rw [← hx0]; exact (mk_mem_bar_iff_sec4 hQZ0 x0).mpr hx0Z)
+        (by rw [← hx0]; exact (mk_mem_bar_iff hQZ0 x0).mpr hx0Z)
   obtain ⟨K₁, hKf1, hKfin1, hK1, ⟨e⟩⟩ := recog_abstract hCorB' hOut hRank hBorel hArtin hRad
     (Nat.card Z) hq4 hq2 Vy Ly Ny Ry Ky hO2y hOy hCy hKV hVLy hLNy hNRy hRKy hN2y hpcy hNn hRn
     hLnY hZNy hVcy hVcard hNcard hLcard hCorB.1 hCorB K₀ hK₀ ⟨hnormY, hquotY⟩ hyy

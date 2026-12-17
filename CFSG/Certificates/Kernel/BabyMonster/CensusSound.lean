@@ -6,6 +6,8 @@ public import Certificates.Data.CFSGNative.MonsterB.Max2Tower
 import CFSG.Certificates.Kernel.BabyMonster.VStripSound
 import CFSG.Certificates.Kernel.BabyMonster.Q23Sound
 import Mathlib.Algebra.Order.Star.Int
+import CFSG.Mathlib.Data.Bool.Basic
+import CFSG.Mathlib.Data.Nat.Init
 
 public section
 
@@ -75,7 +77,7 @@ theorem vm32_eq_act22 {M : Nat} {rows : Array Nat} (h : rowsEq22 M rows.toList =
   have hr : ∀ i < 22, rows[i]! = vm32 22 M (2 ^ i) := fun i hi => by
     have := Nat.eq_of_beq_eq_true (andRec_spec (f := fun i => Nat.beq (vm32 (nat_lit 22) M
       (Nat.shiftLeft (nat_lit 1) i)) (nthN rows.toList i)) h i hi)
-    rw [nthN_getD, nshl, Nat.shiftLeft_eq, Nat.one_mul] at this
+    rw [nthN_getD, CFSG.KC.Benes.nshl, Nat.shiftLeft_eq, Nat.one_mul] at this
     have e2 : rows.toList.getD i 0 = rows[i]! := by
       rw [List.getD_eq_getElem?_getD, Array.getElem?_toList, getElem!_def]
       cases rows[i]? <;> rfl
@@ -160,30 +162,6 @@ private theorem vm32_ne {M N : Nat} (hN : WF N) (h : mat32 M * mat32 N = 1) {v :
   rw [e, vm32_zero hN] at this
   exact h0 this.symm
 
-private theorem split22 (v : Nat) :
-    v = (v &&& 255) ^^^ ((((v >>> 8) &&& 255) <<< 8) ^^^ ((v >>> 16) <<< 16)) := by
-  apply Nat.eq_of_testBit_eq
-  intro j
-  have e255 : (255 : Nat) = 2 ^ 8 - 1 := rfl
-  rw [e255, Nat.testBit_xor, Nat.testBit_xor, Nat.testBit_and, Nat.testBit_two_pow_sub_one,
-    Nat.testBit_shiftLeft, Nat.testBit_and, Nat.testBit_shiftRight, Nat.testBit_two_pow_sub_one,
-    Nat.testBit_shiftLeft, Nat.testBit_shiftRight]
-  by_cases h1 : j < 8
-  · have a1 : ¬ 8 ≤ j := by omega
-    have a2 : ¬ 16 ≤ j := by omega
-    simp [h1, a1, a2]
-  · by_cases h2 : j < 16
-    · have a1 : 8 ≤ j := by omega
-      have a2 : j - 8 < 8 := by omega
-      have a3 : ¬ 16 ≤ j := by omega
-      have e : 8 + (j - 8) = j := by omega
-      simp [h1, a1, a2, a3, e]
-    · have a1 : 8 ≤ j := by omega
-      have a2 : ¬ j - 8 < 8 := by omega
-      have a3 : 16 ≤ j := by omega
-      have e : 16 + (j - 16) = j := by omega
-      simp [h1, a1, a2, a3, e]
-
 private theorem byteTab_spec {M p T : Nat} (h : byteTabOK M p T = true) :
     ∀ b < Bool.rec (motive := fun _ => Nat) (nat_lit 256) (nat_lit 64) (Nat.beq p (nat_lit 2)),
       fld32 T b = vm32 22 M (b <<< (8 * p)) := fun b hb =>
@@ -206,9 +184,9 @@ private theorem mulT_eq {Ts : List Nat} {M k : Nat} (hM : WF M)
   change Nat.xor (fld32 (nthN Ts (3 * k)) (Nat.land v 255))
     (Nat.xor (fld32 (nthN Ts (3 * k + 1)) (Nat.land (Nat.shiftRight v 8) 255))
       (fld32 (nthN Ts (3 * k + 2)) (Nat.shiftRight v 16))) = _
-  rw [SL.nxor, SL.nxor, SL.nland, SL.nland, SL.nshr, SL.nshr, byteTab_spec h0 _ hb0,
+  rw [CFSG.KC.Benes.nxor, CFSG.KC.Benes.nxor, CFSG.KC.Benes.nland, CFSG.KC.Benes.nland, CFSG.KC.Benes.nshr, CFSG.KC.Benes.nshr, byteTab_spec h0 _ hb0,
     byteTab_spec h1 _ hb1, byteTab_spec h2 _ hb2, Nat.mul_zero, Nat.shiftLeft_zero, Nat.mul_one,
-    ← vm32_xor hM, ← vm32_xor hM, ← split22 v]
+    ← vm32_xor hM, ← vm32_xor hM, ← split_bytes v]
 
 @[expose] noncomputable def noFailL (cs : List Nat) : Bool :=
   List.rec (motive := fun _ => Bool) true (fun c _ ih => andB (notB (Nat.beq c cnFail)) ih) cs
@@ -230,12 +208,6 @@ private theorem brec_ne {c : Bool} {e t : Nat} (h : Bool.rec (motive := fun _ =>
   · exact absurd rfl h
   · exact ⟨rfl, rfl⟩
 
-private theorem brecB {c t e : Bool} (h : Bool.rec (motive := fun _ => Bool) e t c = true) :
-    (c = true → t = true) ∧ (c = false → e = true) := by
-  cases c
-  · exact ⟨fun h' => absurd h' (by decide), fun _ => h⟩
-  · exact ⟨fun _ => h, fun h' => absurd h' (by decide)⟩
-
 private def OneOK (LB DT : List (List Nat)) (Ts reps : List Nat) (v : Nat) : Prop :=
   0 < lookLB LB v ∧ lookLB LB (mulT Ts 0 v) = lookLB LB v ∧ lookLB LB (mulT Ts 1 v) = lookLB LB v ∧
     (Nat.shiftRight (lookDT DT v) 2 = 0 → v = nthN reps (lookLB LB v - 1)) ∧
@@ -250,12 +222,12 @@ private theorem censusOne_spec {LB DT : List (List Nat)} {Ts reps : List Nat} {v
   dsimp only at h ⊢
   obtain ⟨hc, he⟩ := brec_ne h
   refine ⟨?_, ?_⟩
-  · rw [he, SL.nadd, SL.nshl, Nat.shiftLeft_eq, Nat.one_mul]
+  · rw [he, CFSG.KC.Benes.nadd, CFSG.KC.Benes.nshl, Nat.shiftLeft_eq, Nat.one_mul]
     rfl
   · simp only [SL.andB_eq, Bool.and_eq_true] at hc
     obtain ⟨⟨h1, h2, h3⟩, h4⟩ := hc
     rw [Nat.blt_eq] at h1
-    obtain ⟨d1, d2⟩ := brecB h4
+    obtain ⟨d1, d2⟩ := Co2R3.Snd.bif_true h4
     refine ⟨h1, Nat.eq_of_beq_eq_true h2, Nat.eq_of_beq_eq_true h3, fun hz => ?_, fun hz => ?_⟩
     · exact Nat.eq_of_beq_eq_true (d1 (by rw [hz]; rfl))
     · refine Nat.eq_of_beq_eq_true (d2 ?_)
@@ -278,12 +250,12 @@ private theorem censusRange_spec {LB DT : List (List Nat)} {Ts reps : List Nat} 
           (fun c' => Bool.rec (motive := fun _ => Nat)
             (forceB (Nat.succ lo) (fun v' => censusRange LB DT Ts reps v' len c')) cnFail
             (Nat.beq c' cnFail)) := rfl
-    rw [e, forceB_q] at h ⊢
+    rw [e, BenesW.forceB_eq] at h ⊢
     generalize hc' : Bool.rec (motive := fun _ => Nat) (censusOne LB DT Ts reps lo cnt) cnt
       (Nat.beq lo 0) = c' at h ⊢
     cases hf : Nat.beq c' cnFail
     · simp only [hf] at h ⊢
-      rw [forceB_q] at h ⊢
+      rw [BenesW.forceB_eq] at h ⊢
       obtain ⟨ih1, ih2⟩ := censusRange_spec len (lo + 1) c' h
       have hne : c' ≠ cnFail := fun e => by
         rw [e, Nat.beq_refl] at hf
@@ -545,11 +517,6 @@ theorem census_sound {LB DT : List (List Nat)} {Ts reps cs : List Nat} {M0 M1 M2
           (Nat.pow (nat_lit 2) (nat_lit 24))) size)
         (noLabelBelow LB a root))))
 
-theorem andB_eq_true {b c : Bool} (h : andB b c = true) : b = true ∧ c = true := by
-  cases b
-  · exact absurd h Bool.false_ne_true
-  · exact ⟨rfl, h⟩
-
 theorem sumL_eq (L : List Nat) : sumL L = L.sum := by
   induction L with
   | nil => rfl
@@ -563,7 +530,7 @@ theorem noLabelBelow_sound {LB : List (List Nat)} {a : Nat} :
   | m + 1, h, n, hn => by
     have e : noLabelBelow LB a (m + 1) =
         andB (noLabelBelow LB a m) (notB (Nat.beq (lookLB LB m) a)) := rfl
-    obtain ⟨h1, h2⟩ := andB_eq_true (e ▸ h)
+    obtain ⟨h1, h2⟩ := Lat.latAndB_true (e ▸ h)
     rcases Nat.lt_succ_iff_lt_or_eq.1 hn with hn | rfl
     · exact noLabelBelow_sound h1 n hn
     · intro he
@@ -574,10 +541,10 @@ theorem censusRecOK_sound {LB : List (List Nat)} {reps cs : List Nat} {a root si
     (h : censusRecOK LB reps cs a root size = true) :
     1 ≤ a ∧ a ≤ lenL reps ∧ nthN reps (a - 1) = root ∧
       cs.sum / 2 ^ (24 * (a - 1)) % 2 ^ 24 = size ∧ ∀ n < root, lookLB LB n ≠ a := by
-  obtain ⟨h1, h⟩ := andB_eq_true h
-  obtain ⟨h2, h⟩ := andB_eq_true h
-  obtain ⟨h3, h⟩ := andB_eq_true h
-  obtain ⟨h4, h5⟩ := andB_eq_true h
+  obtain ⟨h1, h⟩ := Lat.latAndB_true h
+  obtain ⟨h2, h⟩ := Lat.latAndB_true h
+  obtain ⟨h3, h⟩ := Lat.latAndB_true h
+  obtain ⟨h4, h5⟩ := Lat.latAndB_true h
   refine ⟨Nat.le_of_ble_eq_true h1, Nat.le_of_ble_eq_true h2, Nat.eq_of_beq_eq_true h3, ?_,
     noLabelBelow_sound h5⟩
   have e := Nat.eq_of_beq_eq_true h4

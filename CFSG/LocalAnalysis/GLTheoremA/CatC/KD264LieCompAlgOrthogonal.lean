@@ -12,6 +12,9 @@ public import CFSG.GroupActions.SubgroupStabilizerOuterBound
 public import CFSG.LocalAnalysis.SeitzReduction.EPilotPosition
 public import CFSG.Monster.B.Fischer.Fi22Order
 public import CFSG.RankThree.PartTwo.Sec4.Census.Item44TwoCoverModels
+import CFSG.Mathlib.Algebra.Polynomial.Basic
+import CFSG.Mathlib.Algebra.Polynomial.Degree.Defs
+import CFSG.Shared.Mathlib.RingTheory.RegularLocalRing.Defs_15
 
 public section
 
@@ -76,7 +79,7 @@ theorem primaryFactor_eq_X_sq_add_X_add_one_of_card_eq_eight {K V : Type} [Field
   rcases eq_X_sub_one_or_X_sq_add_X_add_one_of_dvd_X_pow_three_sub_one hK8 hirr hmon hdvd with
     h1 | h1
   · exact absurd h1 hne
-  · exact ⟨h1, by rw [h1, CFSG.AGLEmbedding.reciprocalPolynomial_X_sq_add_X_add_one]⟩
+  · exact ⟨h1, by rw [h1, HardMathSupport.Dickson.Sec6.I1431.OrthL2.reciprocalPolynomial_cyclotomic_three]⟩
 
 theorem exists_component_dichotomy {K V : Type} [Field K] [Finite K] [AddCommGroup V]
     [Module K V] [FiniteDimensional K V] {Q : QuadraticForm K V} {p : ℕ} (hp : p.Prime)

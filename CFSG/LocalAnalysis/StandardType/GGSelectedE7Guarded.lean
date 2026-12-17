@@ -75,7 +75,7 @@ theorem exists_memberModel {τ : Tag} (hτ : τ = .E7) {p₀ : ℕ} {S : LangSet
         (fun i j => by
           rw [show (Spin.plusDatum (m + 4) (GaloisField 2 f) hn3).cartan =
             Spin.cartanD (m + 4) from rfl, Spin.cartanD_eq]
-          exact (CartanMatrix.D_isSymm (m + 4)).apply j i)
+          exact ((CartanMatrix.D_isSymm (m + 4)).submatrix Fin.rev).apply j i)
         rfl model.root_mem
     exact ⟨.POmegaPlus, m + 4, rfl, hadm, (show 2 ≤ m + 4 by omega), _, model.root_mem, hlong,
       model, model.range_eq_sup hlow⟩

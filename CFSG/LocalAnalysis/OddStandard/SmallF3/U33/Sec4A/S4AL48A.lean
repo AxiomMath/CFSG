@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.U33.Sec4A.S4AA4
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.U33.Sec4A.S4AL48B
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.U33.Sec4A.S4ADefs
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -11,28 +12,6 @@ namespace CFSG.OddStandard.SmallF3.HarrisU33.S4A
 open Subgroup
 
 variable {G : Type} [Group G] [Finite G] {t : G} {L S : Subgroup G} {x₁ x₂ lam rho tau : G}
-
-private lemma normalizer_le_normalizer_centralizer {G : Type*} [Group G] (H : Subgroup G) :
-    normalizer (H : Set G) ≤ normalizer ((centralizer (H : Set G) : Subgroup G) : Set G) := by
-  intro g hg
-  have hkey : ∀ {k : G}, k ∈ normalizer (H : Set G) →
-      ∀ x ∈ centralizer (H : Set G), k * x * k⁻¹ ∈ centralizer (H : Set G) := by
-    intro k hk x hx
-    rw [Subgroup.mem_centralizer_iff] at hx ⊢
-    intro y hy
-    have hky : k⁻¹ * y * k ∈ H := by
-      have h1 := (Subgroup.mem_set_normalizer_iff.mp
-        ((normalizer (H : Set G)).inv_mem hk) y).mp hy
-      simpa using h1
-    calc y * (k * x * k⁻¹) = k * ((k⁻¹ * y * k) * x) * k⁻¹ := by group
-      _ = k * (x * (k⁻¹ * y * k)) * k⁻¹ := by rw [hx (k⁻¹ * y * k) hky]
-      _ = (k * x * k⁻¹) * y := by group
-  rw [Subgroup.mem_set_normalizer_iff]
-  intro x
-  refine ⟨hkey hg x, fun hx => ?_⟩
-  have hmem := hkey ((normalizer (H : Set G)).inv_mem hg) (g * x * g⁻¹) hx
-  have heq : g⁻¹ * (g * x * g⁻¹) * (g⁻¹)⁻¹ = x := by group
-  rwa [heq] at hmem
 
 theorem exists_adjust_of_conj (h : Ctx t L S x₁ x₂ lam rho tau) (h43 : twoCore t = zpowers t)
     (h44 : tau ^ 2 = 1) {u : G} (hu : u = tau ∨ u = t * tau) (hg : ∃ g : G, g * u * g⁻¹ = t) :
@@ -61,7 +40,7 @@ theorem exists_adjust_of_conj (h : Ctx t L S x₁ x₂ lam rho tau) (h43 : twoCo
   have hsup_cent : V ⊔ Sig = centralizer (V : Set G) := hcent_eq'.symm
   have hg₀N' : g₀ ∈ normalizer ((V ⊔ Sig : Subgroup G) : Set G) := by
     rw [hsup_cent]
-    exact (normalizer_le_normalizer_centralizer V) hg₀N
+    exact (normalizer_le_centralizer_normalizer V) hg₀N
   obtain ⟨σ, hσSig, hσcent⟩ :=
     exists_mul_centralizes_oddOrderGrp (V := V) (Sig := Sig) hcomm' hinf' hV hφ hg₀N'
   have huV : u ∈ V := by

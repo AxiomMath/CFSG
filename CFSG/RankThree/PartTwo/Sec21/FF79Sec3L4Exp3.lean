@@ -4,6 +4,7 @@ public import CFSG.RankThree.PartTwo.Sec21.FF79Vocab
 
 import CFSG.RankThree.PartTwo.Sec21.FF79Lemma41Base
 import CFSG.GH74.Uniqueness.Bender.Core
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Simple_2
 
 public section
 
@@ -57,12 +58,12 @@ theorem sylowOf_sup_zpowers {b : G} (hb : orderOf b = 3) {C As : Subgroup G}
     have : b ∈ Subgroup.zpowers x := heq ▸ Subgroup.mem_zpowers b
     exact hbH ((Subgroup.zpowers_le).mpr hxH this)
   have hN : Nat.card ↥(C ⊔ Subgroup.zpowers b) = Nat.card C * 3 := by
-    rw [CFSG.GH74.Uniqueness.Bender.card_sup_eq_mul_of_le_normalizer hZC (inf_bot hbnot), hcZ]
+    rw [LocalAnalysis.WeakClosure81.w16g_card_sup_of_inf_eq_bot hZC (inf_bot hbnot), hcZ]
   have hS : Nat.card ↥(As ⊔ Subgroup.zpowers b) = Nat.card As * 3 := by
-    rw [CFSG.GH74.Uniqueness.Bender.card_sup_eq_mul_of_le_normalizer hZAs (inf_bot hbAs'), hcZ]
+    rw [LocalAnalysis.WeakClosure81.w16g_card_sup_of_inf_eq_bot hZAs (inf_bot hbAs'), hcZ]
   have hk := L41.isSylowOf_card_p hAs
   refine L41.isSylowOf_of_card_p (sup_le_sup_right hAs.1 _) ?_
-  rw [hS, hN, hk, Nat.factorization_mul Nat.card_pos.ne' (by norm_num), Finsupp.add_apply]
+  rw [hS, hN, hk, Nat.factorization_mul Nat.card_pos.ne' (by norm_num), add_apply]
   have h3 : (3 : ℕ).factorization 3 = 1 := by simp [Nat.Prime.factorization Nat.prime_three]
   rw [h3, pow_succ]
 

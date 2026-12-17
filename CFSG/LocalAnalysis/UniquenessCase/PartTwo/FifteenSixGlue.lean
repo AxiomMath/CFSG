@@ -7,6 +7,7 @@ public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.FifteenTools
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.FifteenFiveTen
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.FifteenTwo
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Inputs15
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -113,33 +114,11 @@ theorem s15_Six_inf_conj_eq_bot (D : Data G) {V₀ V L : Subgroup G} (h : Hyp154
     (wSub V₀ V hV L ⊔ v1Sub D.M V₀ V hV L) ⊓
       conjSubgroup (wSub V₀ V hV L ⊔ v1Sub D.M V₀ V hV L) g = ⊥ := by
   have hWV : wSub V₀ V hV L ⊔ v1Sub D.M V₀ V hV L ≤ V :=
-    sup_le (preTil_le V₀ V hV _) (s15_Infra_v1Sub_le h.hyp151.hyp125 hV)
+    sup_le (preTil_le V₀ V hV _) (s15_LP_v1Sub_le h.hyp151.hyp125 hV)
   have h2 : IsPGroup 2 ↥(wSub V₀ V hV L ⊔ v1Sub D.M V₀ V hV L : Subgroup G) :=
     hV.isPGroup.to_le hWV
   exact inf_conjSubgroup_eq_bot_of_uniqueMax D.maxLocal h2 h2
     (fun w hw hw1 => h.unique₁ w hw hw1) (fun w hw hw1 => h.unique₁ w hw hw1) hg
-
-omit [Finite G] in
-theorem s15_Six_mem_sup_of_commute {S T : Subgroup G} (h : ∀ x ∈ S, ∀ y ∈ T, x * y = y * x)
-    {u : G} (hu : u ∈ S ⊔ T) : ∃ x ∈ S, ∃ y ∈ T, u = x * y := by
-  let P : Subgroup G :=
-    { carrier := {u | ∃ x ∈ S, ∃ y ∈ T, u = x * y}
-      mul_mem' := by
-        rintro _ _ ⟨x, hx, y, hy, rfl⟩ ⟨x', hx', y', hy', rfl⟩
-        refine ⟨x * x', S.mul_mem hx hx', y * y', T.mul_mem hy hy', ?_⟩
-        have : y * x' = x' * y := (h x' hx' y hy).symm
-        calc x * y * (x' * y') = x * (y * x') * y' := by group
-          _ = x * (x' * y) * y' := by rw [this]
-          _ = x * x' * (y * y') := by group
-      one_mem' := ⟨1, S.one_mem, 1, T.one_mem, by simp⟩
-      inv_mem' := by
-        rintro _ ⟨x, hx, y, hy, rfl⟩
-        refine ⟨x⁻¹, S.inv_mem hx, y⁻¹, T.inv_mem hy, ?_⟩
-        calc (x * y)⁻¹ = (y * x)⁻¹ := by rw [h x hx y hy]
-          _ = x⁻¹ * y⁻¹ := by rw [mul_inv_rev] }
-  have hST : S ⊔ T ≤ P :=
-    sup_le (fun x hx => ⟨x, hx, 1, T.one_mem, by simp⟩) (fun y hy => ⟨1, S.one_mem, y, hy, by simp⟩)
-  exact hST hu
 
 @[expose] def s15SixKer (F : Subgroup G) (U : Set G) (Q : Subgroup G) : Subgroup G where
   carrier := {x | x ∈ F ∧ x ∈ normalizer (Q : Set G) ∧ ∀ d ∈ U, x * d * x⁻¹ * d⁻¹ ∈ Q}
@@ -200,21 +179,6 @@ theorem s15_Six_normalizes_of_comm {E F : Subgroup G} {c : ℕ}
   omega
 
 omit [Finite G] in
-theorem s15_Six_exists_not_mem {W H₁ H₂ : Subgroup G} (h1 : ¬ W ≤ H₁) (h2 : ¬ W ≤ H₂) :
-    ∃ w ∈ W, w ∉ H₁ ∧ w ∉ H₂ := by
-  obtain ⟨a, haW, haH₁⟩ := IsConcreteLE.not_le_iff_exists.1 h1
-  obtain ⟨b, hbW, hbH₂⟩ := IsConcreteLE.not_le_iff_exists.1 h2
-  by_cases ha₂ : a ∈ H₂
-  · by_cases hb₁ : b ∈ H₁
-    · refine ⟨a * b, W.mul_mem haW hbW, fun hab => haH₁ ?_, fun hab => hbH₂ ?_⟩
-      · have := H₁.mul_mem hab (H₁.inv_mem hb₁)
-        simpa using this
-      · have := H₂.mul_mem (H₂.inv_mem ha₂) hab
-        simpa using this
-    · exact ⟨b, hbW, hb₁, hbH₂⟩
-  · exact ⟨a, haW, haH₁, ha₂⟩
-
-omit [Finite G] in
 theorem s15_Six_conj_le_normalizer_iff (A X : Subgroup G) (g : G) :
     conjSubgroup A g ≤ normalizer (X : Set G) ↔ A ≤ normalizer (conjSubgroup X g⁻¹ : Set G) := by
   rw [← E3.conjSubgroup_normalizer, ← E3.conjSubgroup_le_conjSubgroup_iff g⁻¹,
@@ -233,7 +197,7 @@ theorem s15_Six_mQuot_sup_le {W Q K : Subgroup G} (hQK : Q ≤ K)
   have hsurj : Function.Surjective f := by
     intro q
     induction q using QuotientGroup.induction_on with | _ v => ?_
-    obtain ⟨x, hx, y, hy, hv⟩ := s15_Six_mem_sup_of_commute hcomm v.2
+    obtain ⟨x, hx, y, hy, hv⟩ := exists_mul_of_mem_sup_of_comm hcomm v.2
     refine ⟨QuotientGroup.mk ⟨x, hx⟩, ?_⟩
     show (QuotientGroup.mk (ι ⟨x, hx⟩) : ↥(W ⊔ Q : Subgroup G) ⧸ _) = QuotientGroup.mk v
     rw [QuotientGroup.eq, Subgroup.mem_subgroupOf]
@@ -255,7 +219,7 @@ theorem s15_Six_mQuot_wSub_inf_v1Sub (D : Data G) {V₀ V L : Subgroup G} (h : H
   have h1 := mSub_wSub D h hV (L := L)
   have h2 := E3.mQuot_add (V := wSub V₀ V hV L) (U := ⊥)
     (U' := wSub V₀ V hV L ⊓ v1Sub D.M V₀ V hV L) bot_le inf_le_left
-  rw [s15_FiveTen_mQuot_bot_eq_rk, s15_FiveTen_mQuot_bot_eq_rk] at h2
+  rw [WeakClosure81.nineStep6b_mQuot_bot, WeakClosure81.nineStep6b_mQuot_bot] at h2
   have h3 : mSub (wSub V₀ V hV L) = rk ↥(wSub V₀ V hV L) := rfl
   have h4 : delta15 D.M V₀ V hV L = rk ↥(wSub V₀ V hV L ⊓ v1Sub D.M V₀ V hV L) := by
     rw [inf_comm]
@@ -378,7 +342,7 @@ theorem s15_Six_comm_eq_one (D : Data G) {V₀ V L : Subgroup G} (h : Hyp154 D V
     exact Subgroup.inv_mem _ haA
   have hV1m : conjSubgroup (v1Sub D.M V₀ V hV L) (g * y * g⁻¹)⁻¹ = v1Sub D.M V₀ V hV L :=
     conjSubgroup_eq_iff_mem_normalizer.mpr
-      (Subgroup.inv_mem _ (s15_Infra_le_normalizer_v1Sub h125 hV hym))
+      (Subgroup.inv_mem _ (s15_LP_le_normalizer_v1Sub h125 hV hym))
   have hsup : conjSubgroup (wSub V₀ V hV L ⊔ v1Sub D.M V₀ V hV L) (g * y * g⁻¹)⁻¹ =
       conjSubgroup (wSub V₀ V hV L) (g * y * g⁻¹)⁻¹ ⊔ v1Sub D.M V₀ V hV L := by
     have h1 : conjSubgroup (wSub V₀ V hV L ⊔ v1Sub D.M V₀ V hV L) (g * y * g⁻¹)⁻¹ =
@@ -463,7 +427,7 @@ theorem s15_Six_delta_lt_of_not_star (D : Data G) (h1217 : R1217 D) {V₀ V L : 
     have h1 := iSup_wConj_eq D h1217 h.hyp151 hV hL
     rw [hXYeq, iSup_insert, iSup_singleton] at h1
     rw [h1]
-    exact sup_eq_left.2 (s15_Infra_v1Sub_le h.hyp151.hyp125 hV)
+    exact sup_eq_left.2 (s15_LP_v1Sub_le h.hyp151.hyp125 hV)
   have hinv : h'⁻¹ ∉ D.M := fun hm => hh' (by simpa using D.M.inv_mem hm)
   refine (h.third h'⁻¹ hinv X hX Y hY hXY ?_).2
   rw [hVeq]

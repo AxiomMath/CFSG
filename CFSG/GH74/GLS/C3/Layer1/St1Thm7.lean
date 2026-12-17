@@ -65,13 +65,13 @@ theorem inU2_center
   · have hs : IsSimpleGroup K := by
       obtain ⟨p, f, hp, hf, hP, hL⟩ := h
       exact (CFSG.LieType.Catalog.lieModel_finite_simple _ _ _ _ _ hL).2.2
-    rw [center_eq_bot_of_simple_quasisimple hs hq]
+    rw [Quasithin.H13.A5.center_eq_bot_of_isSimple_of_isQuasisimple hs hq]
     exact ⟨isElementaryAbelian_bot, by rw [Subgroup.card_bot]; norm_num⟩
   · have hs : IsSimpleGroup K := by
       obtain ⟨e⟩ := h
       have : IsSimpleGroup (alternatingGroup (Fin 7)) := alternatingGroup.isSimpleGroup (by simp)
       exact e.isSimpleGroup
-    rw [center_eq_bot_of_simple_quasisimple hs hq]
+    rw [Quasithin.H13.A5.center_eq_bot_of_isSimple_of_isQuasisimple hs hq]
     exact ⟨isElementaryAbelian_bot, by rw [Subgroup.card_bot]; norm_num⟩
   · exact ⟨hel, hcard⟩
 

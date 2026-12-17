@@ -210,7 +210,7 @@ theorem cube_mem_K (h : Cfg1667 M V W₁ W₂) (hg : InCalO 1 M ⊥ V g) {v i : 
       (fun y z hyz => Subtype.ext (by
         have := congrArg Subtype.val hyz
         simpa using this))
-    rwa [E3.card_conjSubgroup B x⁻¹, card_B h hg] at hle
+    rwa [S153E.card_conjSubgroup153 B x⁻¹, card_B h hg] at hle
   have hgxM : g * x⁻¹ ∈ M := by
     by_contra hgx
     have hle2 := h.card_inf_le (g * x⁻¹) hgx

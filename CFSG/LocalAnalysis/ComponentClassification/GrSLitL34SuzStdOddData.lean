@@ -8,6 +8,10 @@ public import CFSG.GroupTheory.SupCommute
 public import CFSG.GroupTheory.SuzukiTwoGroupsCoprime
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Induction.Rows.CoverLift
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.SE.StrongEmbeddingOddCore
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Shared.Mathlib.GroupTheory.Index
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -22,7 +26,7 @@ private theorem isMulCommutative_comap_center_of_forall_sq_one {X : Type} [Group
     {E : Subgroup (X ⧸ Subgroup.center X)} (hE : ∀ e ∈ E, e ^ 2 = 1) :
     IsMulCommutative (E.comap (QuotientGroup.mk' (Subgroup.center X))) := by
   have hEcomm : IsMulCommutative E :=
-    CFSG.BenderSuzuki.isMulCommutative_of_forall_sq_one fun e =>
+    isMulCommutative_of_forall_sq_one fun e =>
       Subtype.ext (by
         have := hE (e : X ⧸ Subgroup.center X) e.2
         simpa [pow_two] using this)
@@ -42,7 +46,7 @@ private theorem isMulCommutative_comap_center_of_forall_sq_one {X : Type} [Group
     rw [map_mul]
     simpa [pow_two] using hE (q (a : X)) a.2
   have hpow : ⁅(a : X), (b : X)⁆ ^ 2 = 1 := by
-    rw [← CFSG.LocalAnalysis.ComponentInitial.commutatorElement_pow_left_of_mem_center hcommZ 2]
+    rw [← commutatorElement_pow_left_of_mem_center hcommZ 2]
     rw [commutatorElement_eq_one_iff_mul_comm]
     show (a : X) ^ 2 * (b : X) = (b : X) * (a : X) ^ 2
     simpa [pow_two] using (Subgroup.mem_center_iff.mp ha2Z (b : X)).symm
@@ -94,7 +98,7 @@ private theorem exists_sylow_four_comap {G : Type} [Group G] [Finite G] {A : Sub
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   let W : Subgroup ↥A := S.E.comap (q ↥A)
   have hWcard : Nat.card W = 4 * Nat.card (center ↥A) := by
-    have h := CFSG.GroupTheory.card_comap_eq_card_ker_mul_card (q ↥A)
+    have h := Semidihedral.FixedFieldCentralizer.preimage_card (q ↥A)
       QuotientGroup.mk_surjective S.E
     rw [QuotientGroup.ker_mk'] at h
     rw [h, S.card_E]
@@ -112,7 +116,7 @@ private theorem exists_sylow_four_comap {G : Type} [Group G] [Finite G] {A : Sub
     have hZfac : (Nat.card (center ↥A)).factorization 2 = 0 :=
       Nat.factorization_eq_zero_of_not_dvd fun h2 =>
         (Nat.not_even_iff_odd.mpr hZodd) (even_iff_two_dvd.mpr h2)
-    rw [Nat.factorization_mul h4ne hZne, Finsupp.add_apply, h4fac, hZfac, add_zero]
+    rw [Nat.factorization_mul h4ne hZne, add_apply, h4fac, hZfac, add_zero]
     norm_num
   have hV₀normal : (V₀ : Subgroup W).Normal := by
     refine Subgroup.normal_of_le_center ?_
@@ -187,7 +191,7 @@ private theorem four_lift_facts {G : Type} [Group G] [Finite G] {A : Subgroup G}
     rintro v ⟨w, hw, rfl⟩
     exact congrArg Subtype.val (hV₀sq w hw)
   have hVAcomm : IsMulCommutative V_A :=
-    CFSG.BenderSuzuki.isMulCommutative_of_forall_sq_one fun v =>
+    isMulCommutative_of_forall_sq_one fun v =>
       Subtype.ext (by
         have := hVAsq v.val v.2
         simpa [pow_two] using this)
@@ -322,7 +326,7 @@ private theorem comap_H_basic {G : Type} [Group G] [Finite G] {A : Subgroup G}
   subst W
   have hq : Function.Surjective (q ↥A) := QuotientGroup.mk_surjective
   have hPcard : Nat.card (S.H.comap (q ↥A)) = Nat.card (center ↥A) * 20160 := by
-    have h := CFSG.GroupTheory.card_comap_eq_card_ker_mul_card (q ↥A) hq S.H
+    have h := Semidihedral.FixedFieldCentralizer.preimage_card (q ↥A) hq S.H
     rw [QuotientGroup.ker_mk'] at h
     rw [h, S.card_H]
   have hPX : S.H.comap (q ↥A) ≤
@@ -496,7 +500,7 @@ private theorem comap_H_eq_commutator_sup_center {G : Type} [Group G] [Finite G]
     S.H.comap (q ↥A) = ⁅S.H.comap (q ↥A), S.H.comap (q ↥A)⁆ ⊔ center ↥A := by
   have hq : Function.Surjective (q ↥A) := QuotientGroup.mk_surjective
   have hPcard : Nat.card (S.H.comap (q ↥A)) = Nat.card (center ↥A) * 20160 := by
-    have h := CFSG.GroupTheory.card_comap_eq_card_ker_mul_card (q ↥A) hq S.H
+    have h := Semidihedral.FixedFieldCentralizer.preimage_card (q ↥A) hq S.H
     rw [QuotientGroup.ker_mk'] at h
     rw [h, S.card_H]
   refine Subgroup.eq_of_le_of_card_ge hP_le ?_
@@ -534,7 +538,7 @@ private theorem perfect_commutator {G : Type} [Group G] [Finite G] {A : Subgroup
     ⁅⁅S.H.comap (q ↥A), S.H.comap (q ↥A)⁆, ⁅S.H.comap (q ↥A), S.H.comap (q ↥A)⁆⁆ =
       ⁅S.H.comap (q ↥A), S.H.comap (q ↥A)⁆ := by
   apply le_antisymm
-    (CFSG.EvenSporadicStandard.Induction.Cover.commutator_self_le
+    (sd_commutator_self_le
       ⁅S.H.comap (q ↥A), S.H.comap (q ↥A)⁆)
   calc ⁅S.H.comap (q ↥A), S.H.comap (q ↥A)⁆ =
         ⁅⁅S.H.comap (q ↥A), S.H.comap (q ↥A)⁆ ⊔ center ↥A,
@@ -542,7 +546,7 @@ private theorem perfect_commutator {G : Type} [Group G] [Finite G] {A : Subgroup
         conv_lhs => rw [hP_eq]
     _ ≤ ⁅⁅S.H.comap (q ↥A), S.H.comap (q ↥A)⁆,
           ⁅S.H.comap (q ↥A), S.H.comap (q ↥A)⁆⁆ :=
-        CFSG.EvenSporadicStandard.Induction.Cover.commutator_sup_center_le
+        HarrisLit.L35.commutator_sup_center_le
           ⁅S.H.comap (q ↥A), S.H.comap (q ↥A)⁆
 
 private theorem center_eq_bot_of_lieModel {G : Type} [Group G] [Finite G] {A : Subgroup G}

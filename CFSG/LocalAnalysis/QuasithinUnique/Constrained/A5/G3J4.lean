@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.A5.G3Delta5Six
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.A5.G3SporRows
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -12,34 +13,6 @@ open CFSG.Open CFSG.Quasithin CFSG.QuasithinUnique
 @[expose] def J4Normalizer3 : Prop :=
   ∀ (X : Type) [Group X] [Finite X], IsSporadic .J4 X → ∀ P N : Subgroup X, Nat.card P = 3 →
     N ≤ Subgroup.normalizer (P : Set X) → ¬ 2 ^ 16 ∣ Nat.card N
-
-theorem map_subtype_le_normalizer {X : Type} [Group X] {Y : Subgroup X} {P M : Subgroup ↥Y}
-    (h : M ≤ Subgroup.normalizer (P : Set ↥Y)) :
-    M.map Y.subtype ≤ Subgroup.normalizer ((P.map Y.subtype : Subgroup X) : Set X) := by
-  rintro _ ⟨m, hm, rfl⟩
-  rw [Subgroup.mem_normalizer_iff]
-  intro x
-  have hm' := Subgroup.mem_normalizer_iff.mp (h hm)
-  constructor
-  · rintro ⟨p, hp, rfl⟩
-    exact ⟨m * p * m⁻¹, (hm' p).mp hp, by simp⟩
-  · rintro ⟨p, hp, hpx⟩
-    have hxe : x = (m : X)⁻¹ * (p : X) * (m : X) := by
-      have : (p : X) = (m : X) * x * (m : X)⁻¹ := hpx
-      rw [this]
-      group
-    have hxY : x ∈ Y := by
-      rw [hxe]
-      exact Y.mul_mem (Y.mul_mem (Y.inv_mem m.2) p.2) m.2
-    have hxP : (⟨x, hxY⟩ : ↥Y) ∈ P := by
-      rw [hm' ⟨x, hxY⟩]
-      have : m * ⟨x, hxY⟩ * m⁻¹ = p := by
-        apply Subtype.ext
-        have : (p : X) = (m : X) * x * (m : X)⁻¹ := hpx
-        simpa using this.symm
-      rw [this]
-      exact hp
-    exact ⟨⟨x, hxY⟩, hxP, rfl⟩
 
 theorem exists_normalizer_dvd {X : Type} [Group X] [Finite X] {T B : Subgroup X}
     (hT : IsSylowTwoOf T ⊤) (hcard : Nat.card T = 2 ^ 21) (hD : IsDelta5Group ↥B)
@@ -119,7 +92,7 @@ theorem a314J4NoDelta5_of_normalizer
   have hD' : IsDelta5Group ↥(B.subgroupOf Λ) :=
     hD.of_equiv (Subgroup.subgroupOfEquivOfLe hBΛ).symm
   have hTB' : T.subgroupOf Λ ≤ Subgroup.normalizer ((B.subgroupOf Λ : Subgroup ↥Λ) : Set ↥Λ) :=
-    subgroupOf_le_normalizer hTB
+    subgroupOf_le_normalizer_subgroupOf hTB
   have hΛcard : Nat.card ↥Λ = 2 ^ 21 * 41377816699065 := by
     rw [Nat.card_congr e.toEquiv]
     exact CFSG.Sporadic.J4.card_J4.trans (by norm_num)

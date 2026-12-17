@@ -51,7 +51,7 @@ omit hσ in
 theorem nonempty_of_graphFixedRootBorel_lt
     {J : Set (Fin t.foldedTag.rank)}
     (h : graphFixedRootBorel t K σ < graphFixedParabolic t K σ J) : J.Nonempty := by
-  rw [Set.nonempty_iff_ne_empty]
+  rw [← Set.ne_empty_iff_nonempty]
   rintro rfl
   rw [graphFixedParabolic_empty] at h
   exact lt_irrefl _ h
@@ -351,7 +351,7 @@ theorem map_conj_rootSpan_negSimpleOrbitRoots
     canonicalRep_mem_twistedFixedGroup t K σ ((mem_relWeylTwist t).1 hw₀)
   rw [Subgroup.map_inf_eq _ _ _ (MulAut.conj _).injective,
     (canonical_weyl_root_transport t.tag K).1 w₀ _ ?_, image_smul_negSimpleOrbitRoots hj hw₀,
-    map_conj_eq_of_mem_normalizer (Subgroup.le_normalizer hn)]
+    LocalAnalysis.RankThreeTheoremC.TenThirteen.SolvNone.map_conj_eq_of_mem_normalizer_l28 (Subgroup.le_normalizer hn)]
   rintro _ ⟨i, -, rfl⟩
   exact isRoot_neg_single _ i
 
@@ -380,7 +380,7 @@ theorem map_conj_graphFixedNegUnipotent
   rw [himage] at hV
   rw [graphFixedNegUnipotent, Subgroup.map_inf_eq _ _ _ (MulAut.conj _).injective]
   change (negUnipotent t.tag K).map _ ⊓ _ = posUnipotent t.tag K ⊓ _
-  rw [negUnipotent, hV, map_conj_eq_of_mem_normalizer (Subgroup.le_normalizer hn)]
+  rw [negUnipotent, hV, LocalAnalysis.RankThreeTheoremC.TenThirteen.SolvNone.map_conj_eq_of_mem_normalizer_l28 (Subgroup.le_normalizer hn)]
   rfl
 
 variable (t K σ) in

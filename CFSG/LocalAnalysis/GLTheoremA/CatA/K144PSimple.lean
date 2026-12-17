@@ -46,11 +46,4 @@ theorem pSimple_subgroupOf_equiv {G : Type} [Group G] {p : ℕ} {J K : Subgroup 
   obtain ⟨e⟩ := pQuot_subgroupOf_equiv (p := p) hJK
   exact ⟨QuotientGroup.congr _ _ e (Subgroup.map_center_eq e)⟩
 
-theorem isChevSimple_two_of_equiv' {A B : Type} [Group A] [Group B] (e : A ≃* B)
-    (h : IsChevSimple 2 B) : IsChevSimple 2 A := by
-  unfold IsChevSimple at h ⊢
-  rcases h with h | h
-  · exact Or.inl ((CFSG.LocalAnalysis.GLTheoremA.catalogIs_congr e).2 h)
-  · exact Or.inr ((CFSG.LocalAnalysis.GLTheoremA.catalogIs_congr e).2 h)
-
 end CFSG.LocalAnalysis.GLTheoremA.K144

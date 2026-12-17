@@ -3,6 +3,7 @@ module
 public import CFSG.Monster.GMS.R433Cover.Algebra
 public import Mathlib.Algebra.Order.Ring.Star
 public import Std.Tactic.BVDecide.Normalize.BitVec
+import CFSG.Mathlib.Algebra.Group.Basic
 
 public section
 

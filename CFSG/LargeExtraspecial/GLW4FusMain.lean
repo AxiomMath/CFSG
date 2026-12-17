@@ -3,6 +3,7 @@ module
 public import CFSG.LargeExtraspecial.GLW4FusCore
 public import CFSG.LargeExtraspecial.GLRLinPair
 public import CFSG.LargeExtraspecial.GLW4FusB
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -50,7 +51,7 @@ theorem Emap_eq_of_vanishing {X : Subgroup T.O} {A B : Submodule (ZMod 2) T.Qt}
     have hnot : ∀ {u u' : T.Qt}, u ≠ 0 → u ≠ u' → u ∉ Submodule.span (ZMod 2) {u'} :=
       fun hu hne hm => by
         obtain ⟨c, hc⟩ := Submodule.mem_span_singleton.mp hm
-        rcases zmod2_eq_zero_or_one c with rfl | rfl
+        rcases zmod2_cases c with rfl | rfl
         · exact hu (by rw [← hc, zero_smul])
         · exact hne (by rw [← hc, one_smul])
     obtain ⟨c₁, hc₁B, hc₁U, hc₁⟩ := hP.exists_polar_sep
@@ -104,7 +105,7 @@ theorem false_of_vanishing {X : Subgroup T.O} {A B : Submodule (ZMod 2) T.Qt}
     have hc₁ : ι (r * α₀ * r⁻¹) = ι r * ι α₀ * (ι r)⁻¹ := by simp only [map_mul, map_inv]
     have hc₂ : ι (r * β₀ * r⁻¹) = ι r * ι β₀ * (ι r)⁻¹ := by simp only [map_mul, map_inv]
     have := Emap_conj (ι r) (ι α₀) (ι β₀) ((ι r : S.Qt ≃ₗ[ZMod 2] S.Qt) x)
-    rw [← hc₁, ← hc₂, heq, Config.inv_apply_apply] at this
+    rw [← hc₁, ← hc₂, heq, S4.inv_apply_apply_O] at this
     exact this
   have hrt : ∀ r ∈ ι '' R, r * ι T.z = ι T.z * r := by
     rintro _ ⟨r, hr, rfl⟩

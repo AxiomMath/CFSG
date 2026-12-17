@@ -29,12 +29,10 @@ public import CFSG.LocalAnalysis.AGLEmbedding.SporadicData
 public import CFSG.LocalAnalysis.GL83PartI.I_22_5.Setup
 public import CFSG.LocalAnalysis.GLTheoremB.Lemma911Defs
 public import CFSG.Quasithin.Background.B216Quotient
-public import CFSG.Quasithin.Background.D2
 public import CFSG.Quasithin.Background.D2Dihedral
 public import CFSG.Quasithin.Background.E3OffenderB
 public import CFSG.Quasithin.Background.F2Equiv
 public import CFSG.Quasithin.Background.G2Relaxed
-public import CFSG.Quasithin.EmptyFaithful.S14117
 public import CFSG.Quasithin.EmptyFaithful.S14117Coprime
 public import CFSG.Quasithin.EmptyFaithful.S14117Rank
 public import CFSG.Quasithin.EmptyFaithful.S152N11
@@ -77,7 +75,7 @@ theorem _root_.CFSG.LieType.SeitzGeneration.SylowTorus.exists_conj_eq_of_selfCen
     simpa using conj_pow (a := a⁻¹) (b := b) (i := i)
   have hinto : ∀ {Q : Subgroup G}, IsElemAbelian p Q → ∃ c : G, ∀ x ∈ Q, c⁻¹ * x * c ∈ E₀ := by
     intro Q hQ
-    obtain ⟨c, hc⟩ := hconj Q (CFSG.LieType.SeitzGeneration.isPGroup_of_isElemAbelian hQ)
+    obtain ⟨c, hc⟩ := hconj Q (LocalAnalysis.GLTheoremB.isPGroup_of_isElemAbelian' hQ)
     refine ⟨c, fun x hx => ?_⟩
     obtain ⟨t, ht, htx⟩ := hc hx
     have htx' : c⁻¹ * x * c = t := by
@@ -274,13 +272,13 @@ theorem ggTorusWNormSC_of_reference {p : ℕ} (hp : p.Prime) {R : Type} [Group R
       apply LinearMap.ext
       intro y
       obtain ⟨v, rfl⟩ := β.surjective y
-      simp only [LinearMap.comp_apply, LinearEquiv.coe_coe, LinearEquiv.symm_apply_apply,
-        Matrix.toLin'_apply]
+      simp only [LinearMap.comp_apply, LinearEquiv.coe_toLinearMap, LinearEquiv.symm_apply_apply,
+        Matrix.toLin'_apply', Matrix.mulVecLin_apply]
       rw [hsβ]
       congr 1
       funext i
       rw [Matrix.mulVec_diagonal]
-    rw [heq, LinearMap.det_conj, LinearMap.det_toLin', Matrix.det_diagonal, Fin.prod_univ_three,
+    rw [heq, LinearMap.det_conj, Matrix.toLin'_apply', Matrix.det_mulVecLin, Matrix.det_diagonal, Fin.prod_univ_three,
       hw0, hw1, hw2, mul_one, mul_one]
   have h2 : ∀ i, α i (h i) = 2 := fun i => by
     rw [hpair, hC.1 i]
@@ -383,17 +381,6 @@ theorem pow_three_eq_one_of_commute {K : Type} [Field K] {G : Type*} [Group G]
   rw [map_mul, map_mul]
   exact ((hg X).eq).symm
 
-theorem mul_rearrange {G : Type*} [Group G] {a b c d e f : G} (hbc : Commute b c)
-    (hbe : Commute b e) (hde : Commute d e) :
-    a * b * (c * d) * (e * f) = a * c * e * (b * d * f) := by
-  calc a * b * (c * d) * (e * f) = a * (b * c) * d * e * f := by simp only [mul_assoc]
-    _ = a * (c * b) * d * e * f := by rw [hbc.eq]
-    _ = a * c * (b * (d * e)) * f := by simp only [mul_assoc]
-    _ = a * c * (b * (e * d)) * f := by rw [hde.eq]
-    _ = a * c * ((b * e) * d) * f := by simp only [mul_assoc]
-    _ = a * c * ((e * b) * d) * f := by rw [hbe.eq]
-    _ = a * c * e * (b * d * f) := by simp only [mul_assoc]
-
 theorem exists_reference {K : Type} [Field K] [Finite K] [CharP K 2] {p : ℕ} [Fact p.Prime]
     (hp3 : p ≠ 3) (hpq : p ∣ Nat.card K ^ 2 + Nat.card K + 1) :
     ∃ (t : Multiplicative (Fin 3 → ZMod p) →* adjointGroup Tag.E6 K) (x : adjointGroup Tag.E6 K),
@@ -435,7 +422,7 @@ theorem exists_reference {K : Type} [Field K] [Finite K] [CharP K 2] {p : ℕ} [
       map_one' := by simp
       map_mul' := fun v w => by
         simp only [toAdd_mul, Pi.add_apply, ofAdd_add, map_mul]
-        exact mul_rearrange (c01 _ _) (c02 _ _) (c12 _ _) }
+        exact twHeisThree_shuffle (c01 _ _) (c02 _ _) (c12 _ _) }
   have htL : ∀ v, tL v = ρ0 (u (Multiplicative.ofAdd (Multiplicative.toAdd v 0))) *
       ρ1 (u (Multiplicative.ofAdd (Multiplicative.toAdd v 1))) *
       ρ2 (u (Multiplicative.ofAdd (Multiplicative.toAdd v 2))) := fun _ => rfl

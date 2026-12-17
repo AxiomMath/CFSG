@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.SectionRank.TwoGenerators
 public import CFSG.Open.StatedCenterThree
+import CFSG.Shared.LocalAnalysis.SectionRank.CentralLift
 
 public section
 
@@ -167,12 +168,6 @@ theorem two_le_pRank_top_four [Finite K] {n q ℓ : ℕ} (hq : q ≠ 0) (hℓ : 
     simp only [Pi.pow_apply, rootVec_left, rootVec_right h23, rootVec_of_ne h20 h21,
       rootVec_of_ne h30 h31, one_pow, Units.val_one, one_mul] at e2 e3
     exact hωi (Units.ext (e2.trans e3.symm))
-
-open CFSG.Open.StatedCenterThree in
-theorem cyc3_pow_three : (cyc3 : Matrix (Fin 3) (Fin 3) K) ^ 3 = 1 := by
-  rw [pow_succ, sq]
-  ext i j
-  fin_cases i <;> fin_cases j <;> simp [cyc3, Matrix.mul_apply, Fin.sum_univ_three]
 
 open CFSG.Open.StatedCenterThree in
 theorem cyc3_mul_diag_eq {ω : Kˣ} (hω : ω ^ 3 = 1) :

@@ -3,6 +3,9 @@ module
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HNRecog.Aschbacher.Fpf.AFive
 public import Mathlib.LinearAlgebra.DFinsupp
 public import Mathlib.Tactic.ContinuousFunctionalCalculus
+import CFSG.Mathlib.Data.ZMod.Basic
+import CFSG.Mathlib.MeasureTheory.Constructions.SubmoduleQuotient
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -13,10 +16,6 @@ variable {V : Type} [AddCommGroup V] [Module (ZMod 2) V]
 private lemma neg_eq_self (v : V) : -v = v := by
   rw [← neg_one_smul (ZMod 2) v, show (-1 : ZMod 2) = 1 by decide, one_smul]
 
-private lemma add_self_eq_zero (v : V) : v + v = 0 := by
-  have h : (2 : ZMod 2) • v = 0 := by rw [show (2 : ZMod 2) = 0 by decide, zero_smul]
-  simpa [two_smul] using h
-
 private lemma pow_mod_five (n : ℕ) : a₀ ^ (n % 5) = a₀ ^ n := by
   have h : a₀ ^ (n % orderOf a₀) = a₀ ^ n := pow_mod_orderOf a₀ n
   rwa [orderOf_a₀] at h
@@ -24,10 +23,6 @@ private lemma pow_mod_five (n : ℕ) : a₀ ^ (n % 5) = a₀ ^ n := by
 private lemma pow_val_add (a b : ZMod 5) :
     a₀ ^ ((a + b).val) = a₀ ^ a.val * a₀ ^ b.val := by
   rw [ZMod.val_add, pow_mod_five, pow_add]
-
-private lemma zmod5_val_one : (1 : ZMod 5).val = 1 := by
-  have : Fact (1 < 5) := ⟨by norm_num⟩
-  exact ZMod.val_one 5
 
 private noncomputable def v₀ (d : A5 × A5 → V) : V :=
   ∑ p : ZMod 5 × ZMod 5, d (a₀ ^ p.1.val, a₀ ^ p.2.val)
@@ -113,14 +108,14 @@ private lemma d'_eq_zero_on_S (σ : A5 × A5 →* (V ≃ₗ[ZMod 2] V)) (d : A5 
         ((v₀ d + d (a₀ ^ p.1.val, a₀ ^ p.2.val)) + v₀ d) =
       (d (a₀ ^ p.1.val, a₀ ^ p.2.val) + d (a₀ ^ p.1.val, a₀ ^ p.2.val)) +
         (v₀ d + v₀ d) := by abel
-  rw [h, add_self_eq_zero, add_self_eq_zero, zero_add]
+  rw [h, add_self_V, add_self_V, zero_add]
 
 private lemma d'_fst (σ : A5 × A5 →* (V ≃ₗ[ZMod 2] V)) (d : A5 × A5 → V)
     (hd : ∀ g h : A5 × A5, d (g * h) = d g + σ g (d h))
     (hβ : ∀ u : V, σ (1, a₀) u = u → u = 0) (y : A5) :
     d' σ d (y, 1) = 0 := by
   have hb : d' σ d (1, a₀) = 0 := by
-    simpa [zmod5_val_one] using d'_eq_zero_on_S σ d hd (0, 1)
+    simpa [val_one_five] using d'_eq_zero_on_S σ d hd (0, 1)
   have hc := d'_crossed σ d hd
   have h1 : d' σ d ((y, 1) * (1, a₀)) = d' σ d (y, 1) := by
     rw [hc (y, 1) (1, a₀), hb, map_zero, add_zero]
@@ -136,7 +131,7 @@ private lemma d'_snd (σ : A5 × A5 →* (V ≃ₗ[ZMod 2] V)) (d : A5 × A5 →
     (hα : ∀ u : V, σ (a₀, 1) u = u → u = 0) (z : A5) :
     d' σ d (1, z) = 0 := by
   have ha : d' σ d (a₀, 1) = 0 := by
-    simpa [zmod5_val_one] using d'_eq_zero_on_S σ d hd (1, 0)
+    simpa [val_one_five] using d'_eq_zero_on_S σ d hd (1, 0)
   have hc := d'_crossed σ d hd
   have h1 : d' σ d ((1, z) * (a₀, 1)) = d' σ d (1, z) := by
     rw [hc (1, z) (a₀, 1), ha, map_zero, add_zero]

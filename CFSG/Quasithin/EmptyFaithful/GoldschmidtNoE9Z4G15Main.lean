@@ -13,6 +13,7 @@ import CFSG.Quasithin.EmptyFaithful.GoldschmidtNoE9Z4MinMain
 public import CFSG.Quasithin.Background.F9Dual
 public import CFSG.Quasithin.EmptyFaithful.S14612GB0a
 public import CFSG.Quasithin.EmptyFaithful.S14612GB1
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -92,7 +93,7 @@ theorem noE9Z4_caseB (h35 : Lemma1435) (h5 : Stage1461Five) {G : Type} [Group G]
   have hK : commV (resBeta (rhoH h91)).range = ⊤ := hES.commV_X
   obtain ⟨cls, U0, hU0U, hZU0, hnormU0, hmul, hker0, hconj, hsurj, hcomm, hkerH⟩ :=
     NoE9Z4GenBridge.exists_cls hsplit hinf
-  obtain ⟨z, hz, hz1, hZe⟩ := NoE9Z4MinGrp.exists_involution_of_card_two S.card_Z
+  obtain ⟨z, hz, hz1, hZe⟩ := exists_of_card_two S.card_Z
   have hUab := S.lemma_14_5_15_two hH
   obtain ⟨u₁, hu₁U, hu₁H, y₁, hy₁Q, hy₁ne⟩ := hnA
   have hUQ : conjClosure (VZ T M) H ≤ pCoreOf 2 H := h91.conjClosure_Vp_le_pCoreOf
@@ -337,7 +338,7 @@ theorem noE9Z4_caseB (h35 : Lemma1435) (h5 : Stage1461Five) {G : Type} [Group G]
       _ = 1 := by group
   have hTH : T ≤ H := hH.1.1
   have hTsyl : IsSylowTwoOf T H := isSylowTwoOf_of_quasithinIsSylowTwo S.hyp.sylow hTH
-  have hQT : pCoreOf 2 H ≤ T := pCoreOf_two_le_of_isSylowTwoOf hTsyl
+  have hQT : pCoreOf 2 H ≤ T := F53Push.pCoreOf_le_of_sylow hTsyl
   have hTM : T ≤ M := S.hyp.m_max.1.2
   have hZV : quasithinOmegaOneCenter T ≤ VZ T M := le_conjClosure _ _
   have hVU : VZ T M ≤ conjClosure (VZ T M) H := le_conjClosure _ _

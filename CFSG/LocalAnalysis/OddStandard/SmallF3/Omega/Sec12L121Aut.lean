@@ -40,8 +40,8 @@ theorem sec121_autIn_equiv (F : Sec12Frame t L S) :
     intro y y'
     apply huniq
     intro v hv
-    rw [permVec_mul]
-    have hy := hσact y (permVec (σ y') v) (isEvenVec_permVec (σ y') hv)
+    rw [sec4F_permVec_mul]
+    have hy := hσact y (permVec (σ y') v) (permVec_even (σ y') hv)
     have hy' := hσact y' v hv
     have hyy' := hσact (y * y') v hv
     rw [Subgroup.coe_mul] at hyy'

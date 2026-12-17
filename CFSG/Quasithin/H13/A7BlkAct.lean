@@ -89,7 +89,7 @@ theorem permAct_of_mem (k : ↥K) :
   obtain ⟨k', rfl⟩ := hα a
   rw [indAut_apply, coe_permAutEquiv_apply]
   have e : conjAct K ⟨k, Subgroup.le_normalizer k.2⟩ k' = k * k' * k⁻¹ :=
-    Subtype.ext (Setup.coe_conjAct_apply _ _)
+    Subtype.ext (F95gens_conjAct_apply _ _)
   rw [e, map_mul, map_mul, map_inv]
   rfl
 
@@ -120,10 +120,6 @@ theorem exists_fixed [Finite G] (hodd : Odd n) {T : Subgroup G}
 
 end Act
 
-theorem le_pCore_of_normal {X : Type*} [Group X] {p : ℕ} {N : Subgroup X} (hN : N.Normal)
-    (hP : IsPGroup p N) : N ≤ CFSG.pCore p X :=
-  le_sSup ⟨hN, hP⟩
-
 theorem stabilizer_eq_range (i : Fin n) :
     MulAction.stabilizer (alternatingGroup (Fin n)) i =
       (alternatingGroup.ofSubtype (Finset.univ.erase i)).range := by
@@ -134,10 +130,10 @@ theorem stabilizer_eq_range (i : Fin n) :
     rw [Finset.mem_erase]
     refine ⟨fun h => ?_, Finset.mem_univ _⟩
     subst h
-    exact (Equiv.Perm.mem_support.mp hx) hk
+    exact (Equiv.Perm.mem_supportFinset_iff.mp hx) hk
   · intro hk
     by_contra h
-    have hi : i ∈ (k : Perm (Fin n)).support := Equiv.Perm.mem_support.mpr h
+    have hi : i ∈ (k : Perm (Fin n)).supportFinset := Equiv.Perm.mem_supportFinset_iff.mpr h
     exact (Finset.mem_erase.mp (hk hi)).1 rfl
 
 theorem card_erase (i : Fin n) : Nat.card ↥(Finset.univ.erase i) = n - 1 := by
@@ -264,7 +260,7 @@ theorem isPGroup_ker_ptHom (i : Fin n) : IsPGroup 2 (ptHom α i).ker := by
 include hα hker in
 theorem ker_ptHom (h6 : 6 ≤ n) (i : Fin n) : (ptHom α i).ker = CFSG.pCore 2 ↥(ptCore α i) := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  refine le_antisymm (le_pCore_of_normal (ptHom α i).normal_ker (isPGroup_ker_ptHom α hker i)) ?_
+  refine le_antisymm (SteinbergCC.le_pCore_of_normal_of_isPGroup (ptHom α i).normal_ker (isPGroup_ker_ptHom α hker i)) ?_
   have hsimp := isSimpleGroup_stabilizer h6 i
   have hN : ((CFSG.pCore 2 ↥(ptCore α i)).map (ptHom α i)).Normal :=
     Subgroup.Normal.map CFSG.pCore_normal _ (ptHom_surjective α hα h6 i)

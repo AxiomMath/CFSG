@@ -214,7 +214,7 @@ theorem GGResHyp.exists_lineJLabel_of_B2_oppositeLinear
         let : Fact (Irreducible g) := ⟨hg⟩
         have hpq : 3 ∣ Nat.card F + 1 := by rw [hFcard]; exact h3n
         have hp3 : ((3 : ℕ) : F) ≠ 0 :=
-          TableBSymp.natCast_ne_zero_of_charTwo Nat.prime_three (by norm_num)
+          natCast_ne_zero_of_odd Nat.prime_three (by norm_num)
         have hC : (CoordSL.rootMat g).det = 1 :=
           CoordSL.det_rootMat Nat.prime_three hpK hp3 hgd
         have hCp : (CoordSL.rootMat g) ^ 3 = 1 :=

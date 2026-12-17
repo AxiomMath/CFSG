@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Lin2.InClauses1
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -31,7 +32,7 @@ theorem Lin2Data.clause4 : ∀ x ∈ T, x ∉ S → conjR D x ≤ Subgroup.norma
     rw [← hZc]
     have hY : ∀ a ∈ conjR D x, ∀ y ∈ blockZ L, a⁻¹ * y * a ∈ blockZ L := by
       intro a ha y hy
-      have hn := mem_normalizer_blockZ_of (dat.conjR_D_le_normalizer_L h hx hxS ha)
+      have hn := C1.mem_normalizer_blockZ (dat.conjR_D_le_normalizer_L h hx hxS ha)
       have := (Subgroup.mem_normalizer_iff.1 (Subgroup.inv_mem _ hn) y).1 hy
       simpa using this
     have hfree : ∀ a ∈ conjR D x, a ≠ 1 → ∀ y ∈ blockZ L, a⁻¹ * y * a = y → y = 1 :=
@@ -72,7 +73,7 @@ theorem Lin2Data.clause7 : ∀ x ∈ T, x ∉ S → IsElemAbelian 2 (blockU L) �
   have hinv : ∀ r ∈ thompsonJ S, r * r = 1 → r ∈ blockU L ∨ r ∈ conjR (blockU L) x := by
     intro r hr hr2
     rw [dat.R_eq_U_sup h hx hxS, sup_comm] at hr
-    obtain ⟨u', hu', u, hu, rfl⟩ := (mem_sup_iff_of_le_normalizer
+    obtain ⟨u', hu', u, hu, rfl⟩ := (SignalizerFunctorTheorem.McBride.Near.mem_sup_iff_mul_of_le_normalizer'
       (dat.U_le_normalizer_conjU h hx)).1 hr
     have hcomm : u' * u = u * u' := by
       have h1 : u' * u = (u' * u)⁻¹ := (inv_eq_of_mul_eq_one_right hr2).symm

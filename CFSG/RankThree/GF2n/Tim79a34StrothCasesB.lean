@@ -2,6 +2,8 @@ module
 
 public import CFSG.RankThree.GF2n.Tim79a34QaFacts
 public import CFSG.RankThree.GF2n.Tim79a34Lemma13
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Shared.Mathlib.SetTheory.Cardinal.Finite
 
 public section
 
@@ -205,7 +207,7 @@ theorem strothCaseII_false {M V Q P H : Subgroup G} {n : ℕ}
     have hgr : (r : G) * g = g * (r : G) := Subgroup.mem_centralizer_iff.mp hg (r : G) r.2
     by_cases hW : (r : G) ∈ wOf V H
     · have hreq : (r : G) = cfg.aG :=
-        l13_eq_of_natCard_two hVW (Subgroup.mem_inf.mpr ⟨hrV, hW⟩)
+        eq_of_card_two hVW (Subgroup.mem_inf.mpr ⟨hrV, hW⟩)
           (Subgroup.mem_inf.mpr ⟨haV, haW⟩) hr haG1
       rw [Subgroup.mem_centralizer_iff]
       intro k hk

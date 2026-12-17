@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenC1677ThreeTools
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenEightS1TwoCommon
+import CFSG.Shared.LocalAnalysis.UniquenessCase.PartTwo.SixteenDefs
 
 public section
 
@@ -59,7 +60,7 @@ theorem s168e3_two_three_dvd_of_not_sq {D : Data G} {V₀ V L : Subgroup G}
       (lStar D.M V₀ V hV L)) := by
   obtain ⟨_, _, _, _, F⟩ :=
     s16e_two_cfg2 D c.std.hx c.std.h61 c.std.h127 c.std.h1214 hV c.setting c.ne hs hF
-  obtain ⟨e⟩ := s16e_two_lStar_equiv D c.std.h1217 c.setting.hyp151 hV
+  obtain ⟨e⟩ := Sixteen21.nonempty_lStar_equiv_lBar D c.std.h1217 c.setting.hyp151 hV
   have hnsq' : ¬ 3 ^ 2 ∣ Nat.card (MulAut ↥(lStar D.M V₀ V hV L)) := by
     rwa [Nat.card_congr (MulAut.congr e).toEquiv]
   exact s168e3_three_dvd_of_sq (s168e3_two_pow_dvd_card c h3)
@@ -110,7 +111,7 @@ theorem s168e3_two_route_outer_six {D : Data G} {V₀ V L : Subgroup G}
   have hE₀ := hF.natFacts.endUnits J₀ hJ₀
   have hE₁ := hF.natFacts.endUnits J₁ hJ₁
   have hHX := s16e_two_lStar_le D c.setting.hyp151 hV
-  obtain ⟨e⟩ := s16e_two_lStar_equiv D c.std.h1217 c.setting.hyp151 hV
+  obtain ⟨e⟩ := Sixteen21.nonempty_lStar_equiv_lBar D c.std.h1217 c.setting.hyp151 hV
   obtain ⟨eS⟩ := hnorm J₀ hJ₀
   have hN720 : Nat.card ↥(normalizer (autSub (lStar D.M V₀ V hV L) J₀ :
       Set (MulAut ↥J₀))) = 720 := by

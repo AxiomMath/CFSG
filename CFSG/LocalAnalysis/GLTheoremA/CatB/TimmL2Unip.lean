@@ -2,6 +2,9 @@ module
 
 public import CFSG.LargeExtraspecial.DW37Input
 public import CFSG.Open.LocalVocabulary
+import CFSG.Mathlib.Algebra.Field.ZMod
+public import CFSG.Mathlib.FieldTheory.Finite.Basic
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -49,31 +52,19 @@ theorem oneAdd_mulVec (x h v : Fin n → ZMod 2) :
     (1 + outer x h) *ᵥ v = v + (h ⬝ᵥ v) • x := by
   rw [add_mulVec, one_mulVec, outer_mulVec]
 
-theorem zmod2_add_self : ∀ c : ZMod 2, c + c = 0 := by decide
-
-theorem add_self_zmod2 (x : Fin n → ZMod 2) : x + x = 0 := by
-  funext i
-  exact zmod2_add_self (x i)
-
 theorem mul_self_eq_one_of_mulVec {M : Matrix (Fin n) (Fin n) (ZMod 2)}
     (h : ∀ v, M *ᵥ (M *ᵥ v) = v) : M * M = 1 := by
   apply Matrix.toLin'.injective
   apply LinearMap.ext
   intro v
-  rw [Matrix.toLin'_apply, Matrix.toLin'_apply, one_mulVec, ← mulVec_mulVec]
+  rw [Matrix.toLin'_apply', Matrix.toLin'_apply', Matrix.mulVecLin_apply, Matrix.mulVecLin_apply,
+    one_mulVec, ← mulVec_mulVec]
   exact h v
-
-theorem det_eq_one_of_mul_self {M : Matrix (Fin n) (Fin n) (ZMod 2)} (h : M * M = 1) :
-    M.det = 1 := by
-  have h1 : M.det * M.det = 1 := by
-    rw [← Matrix.det_mul, h, Matrix.det_one]
-  have key : ∀ d : ZMod 2, d * d = 1 → d = 1 := by decide
-  exact key _ h1
 
 theorem oneAdd_mulVec_sq (x h : Fin n → ZMod 2) (hxh : h ⬝ᵥ x = 0) (v : Fin n → ZMod 2) :
     (1 + outer x h) *ᵥ ((1 + outer x h) *ᵥ v) = v := by
   rw [oneAdd_mulVec, oneAdd_mulVec, dotProduct_add, dotProduct_smul, hxh, smul_zero, add_zero,
-    add_assoc, ← add_smul, zmod2_add_self, zero_smul, add_zero]
+    add_assoc, ← add_smul, two_add_self, zero_smul, add_zero]
 
 @[expose] def oneAddOuter (x h : Fin n → ZMod 2) (hxh : h ⬝ᵥ x = 0) :
     Matrix.SpecialLinearGroup (Fin n) (ZMod 2) :=
@@ -184,7 +175,7 @@ theorem unip_mul_self (W : Submodule (ZMod 2) (Fin n → ZMod 2))
     rwa [sub_mulVec, one_mulVec] at this
   have hGv : M[g] *ᵥ v = v + d := by
     rw [hd_def]; abel
-  rw [hGv, mulVec_add, hg2 d hd, hGv, add_assoc, add_self_zmod2, add_zero]
+  rw [hGv, mulVec_add, hg2 d hd, hGv, add_assoc, inv_add_self_fin, add_zero]
 
 theorem exists_ne_one_unip {W : Submodule (ZMod 2) (Fin n → ZMod 2)} (hW1 : W ≠ ⊥)
     (hW2 : W ≠ ⊤) : ∃ g ∈ unip W, g ≠ 1 := by

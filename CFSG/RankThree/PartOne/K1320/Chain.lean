@@ -40,8 +40,8 @@ theorem chain_conj_into_L {p : ℕ} (hp : p.Prime) {E L : Subgroup G} {t₁ t₂
 omit [Finite G] in
 theorem chain_conj_eq {p : ℕ} {E L : Subgroup G} {t₁ t₂ t₃ : MulAut E}
     (hch : Chain3 p E L t₁ t₂ t₃) : (t₂ * t₃)⁻¹ * t₃ * (t₂ * t₃) = t₂ := by
-  have h2 : t₂ * t₂ = 1 := RefFacts.mul_self_eq_one hch.mem₂.1
-  have h3 : t₃ * t₃ = 1 := RefFacts.mul_self_eq_one hch.mem₃.1
+  have h2 : t₂ * t₂ = 1 := S15K.ReflCtx.mul_self_eq_one_of hch.mem₂.1
+  have h3 : t₃ * t₃ = 1 := S15K.ReflCtx.mul_self_eq_one_of hch.mem₃.1
   have hm3 : (t₂ * t₃) ^ 3 = 1 := by rw [← hch.ord₂₃]; exact pow_orderOf_eq_one _
   have h6 : t₂ * t₃ * t₂ * t₃ * t₂ * t₃ = 1 := by
     simpa [pow_succ, mul_assoc] using hm3
@@ -82,8 +82,8 @@ theorem chain_not_conj_one_three {p : ℕ} {E L : Subgroup G} {t₁ t₂ t₃ : 
   have hX2 : t₂ ∈ reflectionGroup p E := Subgroup.subset_closure hch.mem₂
   have hX3 : t₃ ∈ reflectionGroup p E := Subgroup.subset_closure hch.mem₃
   have hm : t₂ * t₃ ∈ reflectionGroup p E := (reflectionGroup p E).mul_mem hX2 hX3
-  have h1 : t₁ * t₁ = 1 := RefFacts.mul_self_eq_one hch.mem₁.1
-  have h2 : t₂ * t₂ = 1 := RefFacts.mul_self_eq_one hch.mem₂.1
+  have h1 : t₁ * t₁ = 1 := S15K.ReflCtx.mul_self_eq_one_of hch.mem₁.1
+  have h2 : t₂ * t₂ = 1 := S15K.ReflCtx.mul_self_eq_one_of hch.mem₂.1
   refine hnc t₁ hX1 t₂ hX2 h1 h2 ⟨(t₂ * t₃)⁻¹ * x, ?_, ?_⟩ ?_ ?_
   · exact (reflectionGroup p E).mul_mem ((reflectionGroup p E).inv_mem hm) hx
   · calc (t₂ * t₃)⁻¹ * x * t₁ * ((t₂ * t₃)⁻¹ * x)⁻¹ = (t₂ * t₃)⁻¹ * (x * t₁ * x⁻¹) * (t₂ * t₃) := by
@@ -95,16 +95,6 @@ theorem chain_not_conj_one_three {p : ℕ} {E L : Subgroup G} {t₁ t₂ t₃ : 
     have := orderOf_dvd_of_pow_eq_one h
     rw [hch.ord₁₂] at this
     omega
-
-omit [Finite G] in
-theorem conjBy_sup (w : G) (H K : Subgroup G) : conjBy w (H ⊔ K) = conjBy w H ⊔ conjBy w K := by
-  unfold conjBy
-  exact Subgroup.map_sup _ _ _
-
-omit [Finite G] in
-theorem conjBy_inf (w : G) (H K : Subgroup G) : conjBy w (H ⊓ K) = conjBy w H ⊓ conjBy w K := by
-  unfold conjBy
-  exact Subgroup.map_inf _ _ _ (MulAut.conj w).injective
 
 omit [Finite G] in
 theorem conjBy_le_conjBy_iff (w : G) {H K : Subgroup G} : conjBy w H ≤ conjBy w K ↔ H ≤ K := by
@@ -125,7 +115,7 @@ theorem commClause_of_conj {p : ℕ} {E : Subgroup G} {w : G}
   obtain ⟨h1, h2⟩ := h
   rw [kZero_conj p s hw, kZero_conj p t hw,
     Equivariance.centralizer_conjBy] at h1
-  rw [kZero_conj p s hw, kZero_conj p t hw, ← conjBy_inf] at h2
+  rw [kZero_conj p s hw, kZero_conj p t hw, ← HESS.inf_conjBy] at h2
   refine ⟨(conjBy_le_conjBy_iff w).1 h1, le_antisymm ?_ bot_le⟩
   refine (conjBy_le_conjBy_iff w).1 ?_
   rw [h2, conjBy_bot]

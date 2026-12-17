@@ -10,6 +10,7 @@ import CFSG.GroupTheory.CentralizerSup
 import CFSG.LocalAnalysis.RankThreeTheoremC.GL83Generic5Quot
 public import CFSG.GroupTheory.LocalCores.FittingNormal
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.SE.Section11Lemma115QuotientMembership
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -208,7 +209,7 @@ theorem map_orderOf_eq_prime_and_isPGroup {q : ℕ} (hq : q.Prime)
   have hxO : x ∉ O := fun hxO => hqO (hxord ▸ Subgroup.orderOf_dvd_natCard O hxO)
   have hord : orderOf (QuotientGroup.mk' O x) = q :=
     CFSG.BenderSuzuki.lemma115_orderOf_quotient_eq_prime_of_not_mem O hq hxord hxO
-  refine ⟨hord, CFSG.RankThree.PartOne.StrongP.isPGroup_zpowers_of_pow_eq_one ?_⟩
+  refine ⟨hord, isPGroup_zpowers_four ?_⟩
   rw [← hord, pow_orderOf_eq_one]
 
 theorem exists_commuting_mem_map_not_mem_of_kic {q : ℕ} (hq : q.Prime)

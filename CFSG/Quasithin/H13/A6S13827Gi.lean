@@ -4,6 +4,7 @@ public import CFSG.Quasithin.H13.A6S13827Gg
 public import CFSG.Quasithin.H13.A6S13827Gh
 public import CFSG.Quasithin.EmptyFaithful.T1515C4Mod
 public import CFSG.Quasithin.H13.A6S13827Gd
+import CFSG.Mathlib.Algebra.Group.End
 
 public section
 
@@ -27,7 +28,7 @@ theorem card_commV_le {F : Subgroup G} (hFH : F ≤ H) {Y : Subgroup G} (hYX : Y
     Nat.card (commV (autSec (autOn F X) ⊤ (W.subgroupOf X))) ≤ W.relIndex Y := by
   have hle : commV (autSec (autOn F X) ⊤ (W.subgroupOf X)) ≤
       (Y.subgroupOf X).map (InternalSec.secMk (W.subgroupOf X)) := by
-    refine G6.commV_le_iff.2 fun ψ hψ v => ?_
+    refine FixVLat.commV_le_iff.2 fun ψ hψ v => ?_
     obtain ⟨f, hfF, rfl⟩ := (hs.mem_autSec_iff hFH).1 hψ
     obtain ⟨x, rfl⟩ := InternalSec.secMk_surjective (W.subgroupOf X) v
     have hfx : (f : G) * x * (f : G)⁻¹ ∈ X :=
@@ -74,7 +75,7 @@ theorem e4_of_fix
     (by
       rintro _ ⟨ψ, hψ, rfl⟩
       change MulAut.congr e ψ (e x) = e x
-      rw [H13.congr_apply_eq, hFx ψ hψ])
+      rw [spinAt_congr_apply, hFx ψ hψ])
     (by
       intro t ht htx z hz
       have htK : g2QAct (ZMod 2) t ∈ (autSec (autOn K X) ⊤ (W.subgroupOf X)).map
@@ -85,7 +86,7 @@ theorem e4_of_fix
       obtain ⟨k, hkK, rfl⟩ := (hs.mem_autSec_iff hs.hKH).1 hψ
       have hkx : hs.act k x = x := by
         apply e.injective
-        rw [← H13.congr_apply_eq]
+        rw [← spinAt_congr_apply]
         change (MulAut.congr e).toMonoidHom (hs.act k) (e x) = e x
         rw [hψt]
         exact htx
@@ -124,7 +125,7 @@ theorem card_le_four_of_not_le
     by_cases h1 : autSec (autOn F' X) ⊤ (W.subgroupOf X) = ⊥
     · rw [h1, Subgroup.card_bot]
       norm_num
-    obtain ⟨r, -, hr, -, hr3, -⟩ := A6G2.short_generation (hs.autSec_le hs.hKH le_rfl)
+    obtain ⟨r, -, hr, -, hr3, -⟩ := L32A.M753.short_generation_of_le (hs.autSec_le hs.hKH le_rfl)
       hs.autSec_le_normalizer hs.inf_centralizer_le (hs.b42TypeU33 hU) (hs.autSec_le hF'H le_rfl)
       h1 (hs.isElemAbelian2_autSec hF'H hF'c hF's)
     rw [hr]
@@ -166,7 +167,7 @@ theorem eight_le_card_commV_of_large
       rw [← zpow_add, ← zpow_add, add_comm]
     · obtain ⟨i, rfl⟩ := Subgroup.mem_zpowers_iff.1 hx
       rw [← zpow_natCast, ← zpow_mul, mul_comm, zpow_mul, zpow_natCast, hAe.2 _ haA', one_zpow]
-  obtain ⟨r, m, -, hr1, -, hmr, l, -, hle⟩ := A6G2.short_generation (hs.autSec_le hs.hKH le_rfl)
+  obtain ⟨r, m, -, hr1, -, hmr, l, -, hle⟩ := L32A.M753.short_generation_of_le (hs.autSec_le hs.hKH le_rfl)
     hs.autSec_le_normalizer hs.inf_centralizer_le (hs.b42TypeU33 hU)
     (hA₀A.trans (hs.autSec_le hFH le_rfl)) hA₀1 hA₀e
   have hm6 : m ≤ 6 := by nlinarith
@@ -197,7 +198,7 @@ theorem eight_le_card_commV_of_large
     _ ≤ 2 ^ j := Nat.pow_le_pow_right (by norm_num) hj3
     _ = Nat.card (commV A₀) := hj.symm
     _ ≤ Nat.card (commV (autSec (autOn F X) ⊤ (W.subgroupOf X))) :=
-        Subgroup.card_le_of_le (G6.commV_mono hA₀A)
+        Subgroup.card_le_of_le (Mat.commV_mono_mat hA₀A)
 
 @[expose] noncomputable def kHom : ↥K →* ↥(autSec (autOn K X) ⊤ (W.subgroupOf X)) :=
   (hs.act.comp (Subgroup.inclusion hs.hKH)).codRestrict _ fun k =>

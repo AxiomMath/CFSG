@@ -5,6 +5,7 @@ public import CFSG.LocalAnalysis.StandardType.GGTwoNodeIndepDefs
 public import CFSG.LocalAnalysis.StandardType.GGTwoNodeIndepTwA5RowDefs
 public import CFSG.LocalAnalysis.StandardType.GGE6D4TwoNodeLocalInput
 public import CFSG.LocalAnalysis.StandardType.GGTBJConfigFacts
+import CFSG.Mathlib.GroupTheory.Coxeter.Matrix
 
 public section
 
@@ -51,13 +52,6 @@ theorem ggTorData_of_hasLabel (hRig : GGLabelRigidInput) {G : Type} [Group G] [F
     fun b hb => ggLAut_mem_of_induces X θ hN hind hb
   exact ⟨hN, hWtor ↥X (ggQuotHom θ) (ggGamma X hN).range (hTB r θ hN hBsI hlift)⟩
 
-private lemma ggTI_coxeter_reindex_refl {ι : Type} (M : CoxeterMatrix ι) :
-    M = M.reindex (Equiv.refl ι) := by
-  apply CoxeterMatrix.ext
-  ext i j
-  rw [CoxeterMatrix.reindex_apply]
-  simp
-
 theorem ggResXDatumA_ind_of_wit {G : Type} [Group G] [Finite G] {p m n : ℕ} [Fact p.Prime]
     (hp2 : p ≠ 2) (hm : Odd m) (hpm : p ∣ m) {Bs X : Subgroup G}
     (hM : GGIsWeylMatrix (CoxeterMatrix.A n))
@@ -85,7 +79,7 @@ theorem ggResXDatumA_ind_of_wit {G : Type} [Group G] [Finite G] {p m n : ℕ} [F
     refine ⟨Fin n, inferInstance, inferInstance, CoxeterMatrix.A n, CartanMatrix.A n, V, hVadd,
       hVmod, ι, (fun k => ggTDρB X Bs (ggTDnH w hnk k)),
       (fun k => ι (Additive.ofMul (⟨_, hbk k⟩ : ↥Bs))), α, Equiv.refl _,
-      ggTI_coxeter_reindex_refl _, hM, hMC, hlin, ?_, hpair, ⟨e, he⟩, hcl⟩
+      ggHLT_coxeter_reindex_refl _, hM, hMC, hlin, ?_, hpair, ⟨e, he⟩, hcl⟩
     intro i
     exact ggIsReflection_of_eq_reflection hp2 ι (hfx i) (ggLin_eq_reflection ι (hfx i) (hlin i))
   · obtain ⟨hnk, hbk, α, hlin, hpair, -, -, hind⟩ := ggTD_lin hm hpm hBs hS hN w hw hInd V ι
@@ -98,7 +92,7 @@ theorem ggResXDatumA_ind_of_wit {G : Type} [Group G] [Finite G] {p m n : ℕ} [F
     refine ⟨Fin n, inferInstance, inferInstance, CoxeterMatrix.A n, CartanMatrix.A n, V, hVadd,
       hVmod, ι, (fun k => ggTDρB X Bs (ggTDnH w hnk k)),
       (fun k => ι (Additive.ofMul (⟨_, hbk k⟩ : ↥Bs))), α, Equiv.refl _,
-      ggTI_coxeter_reindex_refl _, hM, hMC, hlin, ?_, hpair, ⟨e, he⟩, hcl, fun _ => hind⟩
+      ggHLT_coxeter_reindex_refl _, hM, hMC, hlin, ?_, hpair, ⟨e, he⟩, hcl, fun _ => hind⟩
     intro i
     exact ggIsReflection_of_eq_reflection hp2 ι (hfx i) (ggLin_eq_reflection ι (hfx i) (hlin i))
 
@@ -127,7 +121,7 @@ theorem ggResXDatumE6x_of_wit {G : Type} [Group G] [Finite G] {p m : ℕ} [Fact 
   refine ⟨Fin 6, inferInstance, inferInstance, CoxeterMatrix.E₆, (CartanMatrix.E 6), V, hVadd,
     hVmod, ι, (fun k => ggTDρB X Bs (ggTDnH w hnk k)),
     (fun k => ι (Additive.ofMul (⟨_, hbk k⟩ : ↥Bs))), α, Equiv.refl _,
-    ggTI_coxeter_reindex_refl _, hM, hMC, hlin, ?_, hpair, ⟨e, he⟩, hcl, fun _ => hind⟩
+    ggHLT_coxeter_reindex_refl _, hM, hMC, hlin, ?_, hpair, ⟨e, he⟩, hcl, fun _ => hind⟩
   intro i
   exact ggIsReflection_of_eq_reflection hp2 ι (hfx i) (ggLin_eq_reflection ι (hfx i) (hlin i))
 

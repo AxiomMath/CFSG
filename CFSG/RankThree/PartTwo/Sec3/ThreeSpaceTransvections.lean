@@ -15,7 +15,7 @@ variable {F : Type*} [Field F] {V : Type*} [AddCommGroup V] [Module F V]
 theorem det_eq_one_of_isTransvectionWith [FiniteDimensional F V] {t : V ≃ₗ[F] V} {v : V}
     {f : Dual F V} (ht : IsTransvectionWith t v f) : LinearMap.det (t : V →ₗ[F] V) = 1 := by
   have h : (t : V →ₗ[F] V) = LinearMap.transvection f v := LinearMap.ext fun x => by
-    rw [LinearEquiv.coe_coe, ht.2.2.2, LinearMap.transvection.apply]
+    rw [LinearEquiv.coe_toLinearMap, ht.2.2.2, LinearMap.transvection.apply]
   rw [h, LinearMap.transvection.det, ht.2.2.1, add_zero]
 
 theorem ne_one_of_isTransvectionWith {t : V ≃ₗ[F] V} {v : V} {f : Dual F V}

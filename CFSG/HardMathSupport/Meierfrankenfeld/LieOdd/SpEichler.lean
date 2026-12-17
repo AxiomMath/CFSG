@@ -16,9 +16,6 @@ section Form
 theorem form_add_left (u u' v : Fin r ⊕ Fin r → K) : form (u + u') v = form u v + form u' v := by
   simp [form, add_dotProduct]
 
-theorem form_add_right (u v v' : Fin r ⊕ Fin r → K) : form u (v + v') = form u v + form u v' := by
-  simp [form, Matrix.mulVec_add, dotProduct_add]
-
 theorem form_smul_left (c : K) (u v : Fin r ⊕ Fin r → K) : form (c • u) v = c * form u v := by
   simp [form, smul_dotProduct]
 
@@ -28,30 +25,14 @@ theorem form_smul_right (c : K) (u v : Fin r ⊕ Fin r → K) : form u (c • v)
 theorem form_neg_left (u v : Fin r ⊕ Fin r → K) : form (-u) v = -form u v := by
   simp [form]
 
-theorem form_neg_right (u v : Fin r ⊕ Fin r → K) : form u (-v) = -form u v := by
-  simp [form, Matrix.mulVec_neg, dotProduct_neg]
-
 theorem form_zero_left (v : Fin r ⊕ Fin r → K) : form 0 v = 0 := by
   simp [form]
-
-theorem form_zero_right (u : Fin r ⊕ Fin r → K) : form u 0 = 0 := by
-  simp [form]
-
-theorem form_sub_left (u u' v : Fin r ⊕ Fin r → K) : form (u - u') v = form u v - form u' v := by
-  simp [form, sub_dotProduct]
-
-theorem form_sub_right (u v v' : Fin r ⊕ Fin r → K) : form u (v - v') = form u v - form u v' := by
-  simp [form, Matrix.mulVec_sub, dotProduct_sub]
 
 theorem eq_zero_of_forall_form_eq_zero {u : Fin r ⊕ Fin r → K} (h : ∀ w, form u w = 0) : u = 0 := by
   funext a
   have := h (Pi.single (par a) 1)
   rw [form_single_right, par_par] at this
   simpa [sgn_ne_zero] using this
-
-theorem exists_form_ne_zero {u : Fin r ⊕ Fin r → K} (hu : u ≠ 0) : ∃ w, form u w ≠ 0 := by
-  by_contra h
-  exact hu (eq_zero_of_forall_form_eq_zero fun w => by_contra fun hw => h ⟨w, hw⟩)
 
 theorem symplectic_of_form (M : Matrix (Fin r ⊕ Fin r) (Fin r ⊕ Fin r) K)
     (h : ∀ a b, form (M *ᵥ a) (M *ᵥ b) = form a b) : Mᵀ * gram K r * M = gram K r := by
@@ -127,7 +108,7 @@ theorem Eel_inv {v u : Fin r ⊕ Fin r → K} (c : K) (hu : form u v = 0) :
     (Eel v u c hu)⁻¹ = Eel v (-u) (-c) (by rw [form_neg_left, hu, neg_zero]) := by
   refine inv_eq_of_mul_eq_one_right ?_
   rw [Eel_mul, ← Eel_zero v]
-  exact Eel_congr _ _ (add_neg_cancel u) (by simp [form_neg_right, form_self])
+  exact Eel_congr _ _ (add_neg_cancel u) (by simp [ClassicalInvolution.Balance.StrongBalance.Sp.form_neg_right, form_self])
 
 theorem Eel_pow {v u : Fin r ⊕ Fin r → K} (c : K) (hu : form u v = 0) (k : ℕ) :
     (Eel v u c hu) ^ k = Eel v ((k : K) • u) ((k : K) * c)
@@ -163,7 +144,7 @@ theorem conj_Eel (g : StatedSp r K) {v u : Fin r ⊕ Fin r → K} (c : K) (hu : 
 theorem Eel_swap_neg {v u : Fin r ⊕ Fin r → K} (hu' : form (-v) u = 0) (hu'' : form (-u) v = 0) : Eel u (-v) 0 hu' = Eel v (-u) 0 hu'' := by
   refine Sp_ext_mulVec fun w => ?_
   rw [Eel_mulVec, Eel_mulVec]
-  simp only [form_neg_right, zero_mul]
+  simp only [ClassicalInvolution.Balance.StrongBalance.Sp.form_neg_right, zero_mul]
   module
 
 end Form

@@ -11,13 +11,11 @@ public import CFSG.LocalAnalysis.WeakClosure81.EightThreeE
 public import CFSG.LocalAnalysis.WeakClosure81.SevenFour
 public import CFSG.LocalAnalysis.WeakClosure81.ThirteenFour
 public import CFSG.Open.SplitBNPair
-public import CFSG.Permutation.BurnsideSchur
 public import CFSG.Quasithin.H13.StatementsL1
 public import CFSG.Quasithin.Vol2.Ch10StatementsE
 public import CFSG.Quasithin.Vol2.Ch10StatementsInputs
 public import CFSG.Quasithin.Vol2.Ch10StatementsInputsAS2
 public import CFSG.Timmesfeld.Moufang.Three
-public import CFSG.Timmesfeld.RankOne
 public import CFSG.Timmesfeld.Special.TwoCore
 
 public section
@@ -33,45 +31,6 @@ variable {V : Type} [AddCommGroup V] [Module (ZMod 2) V] [Finite V]
 variable {G : Subgroup (LGL 2 V)} {Γ : Set (Subgroup (LGL 2 V))}
   {VA : Subgroup (LGL 2 V) → Submodule (ZMod 2) V} {i : ℕ}
 
-omit [Finite V] in
-theorem w16l_inr_mem_kSub_of_mem_kHatOf (h : Assumption131 G Γ VA i)
-    (hrank : ∀ A ∈ Γ, mRank A ≤ i) (htrans : ∀ A ∈ Γ, ∀ B ∈ Γ, ∃ g ∈ G, B = cj g A)
-    {A₀ : Subgroup (LGL 2 V)} (hA₀ : A₀ ∈ Γ) {n : ↥G} (hn : (n : LGL 2 V) ∈ kHatOf Γ) :
-    (SemidirectProduct.inr n : VG G) ∈
-      kSub (UAOf G VA A₀) (⊤ : Subgroup (VG G)) (vHat G) := by
-  let S : Set ↥G := ⋃ A ∈ Γ, (A.subgroupOf G : Set ↥G)
-  have hgen : (⋃ A ∈ Γ, (A : Set (LGL 2 V))) ⊆
-      ((Subgroup.closure S).map G.subtype : Set (LGL 2 V)) := by
-    intro y hy
-    rw [Set.mem_iUnion₂] at hy
-    obtain ⟨A, hA, hyA⟩ := hy
-    refine ⟨⟨y, h.le_G A hA hyA⟩, ?_, rfl⟩
-    refine Subgroup.subset_closure ?_
-    change (⟨y, h.le_G A hA hyA⟩ : ↥G) ∈ ⋃ A ∈ Γ, (A.subgroupOf G : Set ↥G)
-    rw [Set.mem_iUnion₂]
-    exact ⟨A, hA, hyA⟩
-  have hnS : n ∈ Subgroup.closure S := by
-    have h1 : (n : LGL 2 V) ∈ (Subgroup.closure S).map G.subtype :=
-      ((Subgroup.closure_le (K := (Subgroup.closure S).map G.subtype)).mpr hgen) hn
-    obtain ⟨m, hm, hmn⟩ := h1
-    have hmn' : m = n := Subtype.ext hmn
-    simpa [hmn'] using hm
-  have hSle : Subgroup.closure S ≤
-      (kSub (UAOf G VA A₀) (⊤ : Subgroup (VG G)) (vHat G)).comap
-        (SemidirectProduct.inr : ↥G →* VG G) := by
-    rw [Subgroup.closure_le]
-    intro x hx
-    change x ∈ ⋃ A ∈ Γ, (A.subgroupOf G : Set ↥G) at hx
-    rw [Set.mem_iUnion₂] at hx
-    obtain ⟨A, hA, hxA⟩ := hx
-    change (x : LGL 2 V) ∈ A at hxA
-    refine Subgroup.mem_comap.mpr ?_
-    refine le_kSub (U := UAOf G VA A) ?_ ?_
-    · rw [(thirteen_two_three h hrank htrans hA₀).1]
-      exact ⟨A, hA, rfl⟩
-    · exact Subgroup.mem_sup_right (S := wHat G (VA A)) (mem_aHat.mpr ⟨x, hxA, rfl⟩)
-  exact hSle hnS
-
 theorem w16l_inr_mem_pCoreOf_kSub (h : Assumption131 G Γ VA i)
     (hrank : ∀ A ∈ Γ, mRank A ≤ i) (htrans : ∀ A ∈ Γ, ∀ B ∈ Γ, ∃ g ∈ G, B = cj g A)
     {A₀ : Subgroup (LGL 2 V)} (hA₀ : A₀ ∈ Γ) {q : LGL 2 V}
@@ -82,7 +41,7 @@ theorem w16l_inr_mem_pCoreOf_kSub (h : Assumption131 G Γ VA i)
   have hqk : q ∈ kHatOf Γ := CFSG.LieType.BorelTits.pCoreOf_le 2 (kHatOf Γ) hq
   have hxK : (SemidirectProduct.inr (⟨q, hqG⟩ : ↥G) : VG G) ∈
       kSub (UAOf G VA A₀) (⊤ : Subgroup (VG G)) (vHat G) :=
-    w16l_inr_mem_kSub_of_mem_kHatOf h hrank htrans hA₀ (n := ⟨q, hqG⟩) (by simpa using hqk)
+    inr_mem_kSub_of_mem_kHatOf h hrank htrans hA₀ (n := ⟨q, hqG⟩) (by simpa using hqk)
   exact (mem_pCoreOf_kSub_UAOf_orbit_iff h hrank htrans hA₀ hxK).2 (by
     rw [projG_inr]
     exact hq)

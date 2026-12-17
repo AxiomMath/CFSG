@@ -4,6 +4,10 @@ public import CFSG.LocalAnalysis.StandardType.GGHdRo7DSmallDefs
 import CFSG.LocalAnalysis.StandardType.GGHdRo7DSmallBasic
 import CFSG.LocalAnalysis.StandardType.GGHdRo7SUSmallModelsBDAux
 import CFSG.LocalAnalysis.StandardType.GGHdRo7SUSmallModelsBDAuxB
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.Logic.Equiv.Defs
+import CFSG.Shared.Certificates.Data.SUSmallBase
+import CFSG.Shared.Mathlib.GroupTheory.Nilpotent
 
 public section
 
@@ -79,20 +83,13 @@ private lemma hdRo7DSmModBDAux_dB_add_self {n : ℕ} {i j : Fin (n + 1)} (hij : 
 
 private lemma hdRo7DSmModBDAux_smDual_eq_dB {n : ℕ} (u v : DV n) :
     smDual u v = dB 1 u v := by
-  rw [hdRo7SmBDAux_smDual_apply, smDot, hdRo7DSmModBDAux_dB_one_sum]
+  rw [Small.hdRo7SmAAux_smDual_apply, smDot, hdRo7DSmModBDAux_dB_one_sum]
 
 private lemma hdRo7DSmModBDAux_dRef_one_of_self_two {n : ℕ} {h : DV n} (hh : dB 1 h h = 2)
     (v : DV n) : dRef 1 h v = v - dB 1 h v • h := by
   rw [dRef, hh]
   have h22 : (2 : ZMod 3) * 2 = 1 := by decide
   rw [h22, one_mul]
-
-private lemma hdRo7DSmModBDAux_eq_pm_one {a : ZMod 3} (ha : a ≠ 0) : a = 1 ∨ a = -1 := by
-  have h : ∀ a : ZMod 3, a ≠ 0 → a = 1 ∨ a = -1 := by decide
-  exact h a ha
-
-private lemma hdRo7DSmModBDAux_sq_eq_one {c : ZMod 3} (hc : c = 1 ∨ c = -1) : c * c = 1 := by
-  rcases hc with rfl | rfl <;> decide
 
 private lemma hdRo7DSmModBDAux_isD_decomp {n : ℕ} {h : DV n} (hd : dIsD h) :
     ∃ (i j : Fin (n + 1)) (a b : ZMod 3), i ≠ j ∧ a ≠ 0 ∧ b ≠ 0 ∧
@@ -113,11 +110,11 @@ private lemma hdRo7DSmModBDAux_isD_cases {n : ℕ} {h : DV n} (hd : dIsD h) :
     ∃ (i j : Fin (n + 1)) (c : ZMod 3), i ≠ j ∧ (c = 1 ∨ c = -1) ∧
       (h = c • (dE n i - dE n j) ∨ h = c • (dE n i + dE n j)) := by
   obtain ⟨i, j, a, b, hij, ha, hb, hdec⟩ := hdRo7DSmModBDAux_isD_decomp hd
-  rcases hdRo7DSmModBDAux_eq_pm_one ha with rfl | rfl
-  · rcases hdRo7DSmModBDAux_eq_pm_one hb with rfl | rfl
+  rcases eq_one_or_of_ne_zero ha with rfl | rfl
+  · rcases eq_one_or_of_ne_zero hb with rfl | rfl
     · exact ⟨i, j, 1, hij, Or.inl rfl, Or.inr (by rw [hdec]; module)⟩
     · exact ⟨i, j, 1, hij, Or.inl rfl, Or.inl (by rw [hdec]; module)⟩
-  · rcases hdRo7DSmModBDAux_eq_pm_one hb with rfl | rfl
+  · rcases eq_one_or_of_ne_zero hb with rfl | rfl
     · exact ⟨i, j, -1, hij, Or.inr rfl, Or.inl (by rw [hdec]; module)⟩
     · exact ⟨i, j, -1, hij, Or.inr rfl, Or.inr (by rw [hdec]; module)⟩
 
@@ -135,7 +132,7 @@ private lemma hdRo7DSmModBDAux_isO_decomp {n : ℕ} {h : DV n} (hd : dIsO h) :
 private lemma hdRo7DSmModBDAux_isO_cases {n : ℕ} {h : DV n} (hd : dIsO h) :
     ∃ (i : Fin (n + 1)) (c : ZMod 3), (c = 1 ∨ c = -1) ∧ h = c • dE n i := by
   obtain ⟨i, a, ha, hdec⟩ := hdRo7DSmModBDAux_isO_decomp hd
-  rcases hdRo7DSmModBDAux_eq_pm_one ha with rfl | rfl
+  rcases eq_one_or_of_ne_zero ha with rfl | rfl
   · exact ⟨i, 1, Or.inl rfl, hdec⟩
   · exact ⟨i, -1, Or.inr rfl, hdec⟩
 
@@ -298,25 +295,13 @@ private lemma hdRo7DSmModBDAux_smRefl_of_dRefl_smul {n : ℕ} {s : DGL n} {h : D
       _ = (2 * dB 1 h h) * dB 1 h h := by rw [hab]
       _ = 2 * (dB 1 h h * dB 1 h h) := by ring
       _ = 2 := by
-          rw [hdRo7DSmModBDAux_sq_eq_one (hdRo7DSmModBDAux_eq_pm_one hh), mul_one]
+          rw [plh_sq_unit (eq_one_or_of_ne_zero hh), mul_one]
   · intro v
     rw [hs.2 v, dRef, hdRo7SmBDAux_smDual_smul, hdRo7DSmModBDAux_smDual_eq_dB, smul_smul]
     have hs' : b * dB 1 h v * a = 2 * dB 1 h h * dB 1 h v := by
       calc b * dB 1 h v * a = (a * b) * dB 1 h v := by ring
         _ = 2 * dB 1 h h * dB 1 h v := by rw [hab]
     rw [hs']
-
-private lemma hdRo7DSmModBDAux_exists_perm_pair {n : ℕ} {p q i j : Fin (n + 1)}
-    (hpq : p ≠ q) (hij : i ≠ j) :
-    ∃ σ : Equiv.Perm (Fin (n + 1)), σ p = i ∧ σ q = j := by
-  have hf : Function.Injective ![p, q] := by
-    intro a b hab
-    fin_cases a <;> fin_cases b <;> simp_all
-  have hg : Function.Injective ![i, j] := by
-    intro a b hab
-    fin_cases a <;> fin_cases b <;> simp_all
-  obtain ⟨σ, hσ⟩ := Equiv.Perm.exists_extending_pair ![p, q] ![i, j] hf hg
-  exact ⟨σ, by simpa using hσ 0, by simpa using hσ 1⟩
 
 private lemma hdRo7DSmModBDAux_smRefl_mem_dGroup {n : ℕ} {Φ : Set (DV n)}
     {q : DV n × DV n} {h : DV n} {a b : ZMod 3} (hmem : h ∈ Φ)
@@ -361,7 +346,7 @@ private lemma hdRo7DSmModBDAux_dRefl_isD_mem_smGroup {n : ℕ} {p q : Fin (n + 1
     have heq : r = hdRo7DSmModBDAux_perm (Equiv.swap i j) := dRefl_unique hu ht
     rw [heq]
     exact Subgroup.subset_closure (Or.inl (hdRo7DSmModBDAux_perm_isPerm (Equiv.swap i j)))
-  · obtain ⟨σ, hσp, hσq⟩ := hdRo7DSmModBDAux_exists_perm_pair hpq hij
+  · obtain ⟨σ, hσp, hσq⟩ := qTwoChartHub_exists_perm_pair hpq hij
     let g : DGL n := hdRo7DSmModBDAux_perm σ
     obtain ⟨s, hs⟩ := exists_dRefl (ρ := 1) (h := dE n p + dE n q)
       (by rw [hdRo7DSmModBDAux_dB_add_self hpq]; decide)

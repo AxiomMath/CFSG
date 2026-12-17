@@ -39,9 +39,6 @@ attribute [-instance] instAddCommGroupOfIsSimpleAddGroupOfIsNilpotent
  (2, 2, .tv (0, []) (3, []) 0 4),
  (3, 0, .tvk (0, []) (0, [3]) 0 1)]
 
-theorem hsymm : ∀ i j, (CartanMatrix.A 3) i j = (CartanMatrix.A 3) j i := fun i j =>
-  Matrix.IsSymm.apply (CartanMatrix.A_isSymm 3) j i
-
 theorem hdet : (CartanMatrix.A 3).det = 4 := by rw [CartanMatrix.A_det]; norm_num
 
 theorem hadj : adj * CartanMatrix.A 3 = (4 : ℤ) • (1 : Matrix (Fin 3) (Fin 3) ℤ) := by decide

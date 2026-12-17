@@ -41,23 +41,6 @@ private theorem l05nVC_mem_sup {G : Type} [Group G] {Bs L K : Subgroup G}
   · rw [hAK]
     exact le_trans (Subgroup.closure_mono Set.subset_union_right) le_sup_right
 
-private theorem l05nVC_exists_psi {G : Type} [Group G] {p : ℕ} [Fact p.Prime]
-    {Bs : Subgroup G} {V : Type} [AddCommGroup V] [Module (ZMod p) V]
-    (ι : Additive ↥Bs ≃+ V) {Λ Λa : Type} (φ : Λ ⊕ Λa → MulAut ↥Bs) :
-    ∀ g ∈ Subgroup.closure (Set.range fun o : Λ ⊕ Λa => ggLin (p := p) ι (φ o)),
-      ∃ ψ ∈ Subgroup.closure (Set.range φ), ggLin (p := p) ι ψ = g := by
-  intro g hg
-  have himg : Set.range (fun o : Λ ⊕ Λa => ggLin (p := p) ι (φ o)) =
-      (ggLin (p := p) ι) '' Set.range φ := by
-    ext z
-    constructor
-    · rintro ⟨o, rfl⟩
-      exact ⟨φ o, ⟨o, rfl⟩, rfl⟩
-    · rintro ⟨ψ, ⟨o, rfl⟩, rfl⟩
-      exact ⟨o, rfl⟩
-  rw [himg, ← MonoidHom.map_closure] at hg
-  exact Subgroup.mem_map.mp hg
-
 theorem ggTWVCfg_of_aligned (hFix : GGTBFixInput) (hFixK : GGTBFixNbrInput)
     {G : Type} [Group G] [Finite G] {p : ℕ} [Fact p.Prime] {B Bs : Subgroup G} {x : G}
     {L D J : Subgroup G} {y : G} {K : Subgroup G} (hH : GGResHyp p B Bs x L D J y K)
@@ -129,11 +112,11 @@ theorem ggTWVCfg_of_aligned (hFix : GGTBFixInput) (hFixK : GGTBFixNbrInput)
   · intro o w
     exact hform o w
   · intro g hg
-    obtain ⟨ψ, hψ, hψg⟩ := l05nVC_exists_psi (p := p) ι φ g hg
+    obtain ⟨ψ, hψ, hψg⟩ := l05nEU_exists_psi (p := p) ι φ g hg
     rw [← hψg]
     exact ggTT_nt_sup hH ι (l05nVC_mem_sup φ hAL hAK hψ)
   · intro g hg hgref hgx
-    obtain ⟨ψ, hψ, hψg⟩ := l05nVC_exists_psi (p := p) ι φ g hg
+    obtain ⟨ψ, hψ, hψg⟩ := l05nEU_exists_psi (p := p) ι φ g hg
     have hψsup := l05nVC_mem_sup φ hAL hAK hψ
     have hψind : ψ ∈ ggInduced ⊤ Bs := by
       have hle : ggAutomizer L Bs ⊔ ggAutomizer K Bs ≤ ggAutomizer ⊤ Bs :=
@@ -272,13 +255,13 @@ theorem ggTWVCfg_of_alignedK (hFix : GGTBFixInput) (_hFixK : GGTBFixNbrInput)
   · intro o w
     exact hform o w
   · intro g hg
-    obtain ⟨ψ, hψ, hψg⟩ := l05nVC_exists_psi (p := p) ι φ g hg
+    obtain ⟨ψ, hψ, hψg⟩ := l05nEU_exists_psi (p := p) ι φ g hg
     rw [← hψg]
     exact ggTT_nt_sup hH ι (by
       have hsup := l05nVC_mem_sup (L := K) (K := L) φ hAL hAK hψ
       simpa [sup_comm] using hsup)
   · intro g hg hgref hgy
-    obtain ⟨ψ, hψ, hψg⟩ := l05nVC_exists_psi (p := p) ι φ g hg
+    obtain ⟨ψ, hψ, hψg⟩ := l05nEU_exists_psi (p := p) ι φ g hg
     have hψsup : ψ ∈ ggAutomizer L Bs ⊔ ggAutomizer K Bs := by
       have hsup := l05nVC_mem_sup (L := K) (K := L) φ hAL hAK hψ
       simpa [sup_comm] using hsup
@@ -321,7 +304,7 @@ theorem ggTWVCfg_of_alignedK (hFix : GGTBFixInput) (_hFixK : GGTBFixNbrInput)
       exact ggFixed_of_mem_closure ΦL (⟨y, hy⟩ : ↥Bs) hfixgen ψ hψ
     exact ggRK_not_fixed hFix hH hy hfix
   · intro hxV0
-    apply ggTK_x_ne_one hH
+    apply l6aF_x_ne_one hH
     have h1 : Additive.ofMul (⟨x, hx⟩ : ↥Bs) = 0 := by
       apply ι.injective
       simpa only [yV, map_zero] using hxV0

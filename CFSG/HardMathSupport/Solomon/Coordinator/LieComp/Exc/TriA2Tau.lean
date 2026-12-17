@@ -4,6 +4,7 @@ public import CFSG.HardMathSupport.Solomon.Coordinator.LieComp.Exc.TriA2Forms
 public import CFSG.RankThree.Chevalley.SteinbergCBTrialityOpposition
 public import CFSG.LocalAnalysis.StandardType.GGSixAutSteinbergRoot
 import all CFSG.HardMathSupport.Solomon.Coordinator.LieComp.Exc.TriA2Defs
+import CFSG.Mathlib.Algebra.Group.Basic
 
 public section
 
@@ -221,17 +222,6 @@ theorem zc_17 (u : K) : zA K * xa 17 u * (zA K)⁻¹ = xa 12 u := by
   ring
 
 
-private theorem conj_three_xa {g : adjointGroup d4 K} {a b c a' b' c' : ℕ} {x y z x' y' z' : K}
-    (ha : g * xa a x * g⁻¹ = xa a' x') (hb : g * xa b y * g⁻¹ = xa b' y')
-    (hc : g * xa c z * g⁻¹ = xa c' z') :
-    g * (xa a x * xa b y * xa c z) * g⁻¹ = xa a' x' * xa b' y' * xa c' z' := by
-  rw [conj_triple, ha, hb, hc]
-
-private theorem triple_xa_eq {i j k : ℕ} {a a' b b' c c' : K} (ha : a = a') (hb : b = b')
-    (hc : c = c') : xa i a * xa j b * xa k c = xa i a' * xa j b' * xa k c' := by
-  subst ha hb hc
-  rfl
-
 private theorem aut_xa (ε : K ≃+* K) (a : ℕ) (u : K) :
     entrywiseAdjointAut d4 ε (xa a u) = xa a (ε u) :=
   CFSG.StandardType.AutSt.entrywiseAdjointAut_xPar ε (d4Root a) u
@@ -264,8 +254,8 @@ theorem tau_fP1 {σ : K →+* K} (hσ : ∀ c, σ (σ (σ c)) = c) (ε : K ≃+*
       ((fM1 σ hσ (-(ε c)) : adjointGroup d4 K) : ModGL TwistTag.D4.tag K) := by
   refine tau_of_conj ?_
   rw [fP1_eq, map_mul, map_mul, aut_xa, aut_xa, aut_xa,
-    conj_three_xa (zc_0 _) (zc_1 _) (zc_3 _), fM1_eq]
-  exact triple_xa_eq rfl (by simp only [map_neg, hε]) (by simp only [map_neg, hε])
+    CFSG.HardMathSupport.Solomon.Coordinator.LieComp.TriA2.conj_three_xa (zc_0 _) (zc_1 _) (zc_3 _), fM1_eq]
+  exact triple_eq rfl (by simp only [map_neg, hε]) (by simp only [map_neg, hε])
 
 theorem tau_fM1 {σ : K →+* K} (hσ : ∀ c, σ (σ (σ c)) = c) (ε : K ≃+* K)
     (hε : ∀ c, σ (ε c) = ε (σ c)) (c : K) :
@@ -274,8 +264,8 @@ theorem tau_fM1 {σ : K →+* K} (hσ : ∀ c, σ (σ (σ c)) = c) (ε : K ≃+*
       ((fP1 σ hσ (-(ε c)) : adjointGroup d4 K) : ModGL TwistTag.D4.tag K) := by
   refine tau_of_conj ?_
   rw [fM1_eq, map_mul, map_mul, aut_xa, aut_xa, aut_xa,
-    conj_three_xa (zc_4 _) (zc_6 _) (zc_10 _), fP1_eq]
-  exact triple_xa_eq rfl (by simp only [map_neg, hε]) (by simp only [map_neg, hε])
+    CFSG.HardMathSupport.Solomon.Coordinator.LieComp.TriA2.conj_three_xa (zc_4 _) (zc_6 _) (zc_10 _), fP1_eq]
+  exact triple_eq rfl (by simp only [map_neg, hε]) (by simp only [map_neg, hε])
 
 theorem tau_fP2 {σ : K →+* K} (hσ : ∀ c, σ (σ (σ c)) = c) (ε : K ≃+* K)
     (hε : ∀ c, σ (ε c) = ε (σ c)) (μ : Kˣ) (c : K) :
@@ -285,8 +275,8 @@ theorem tau_fP2 {σ : K →+* K} (hσ : ∀ c, σ (σ (σ c)) = c) (ε : K ≃+*
         ModGL TwistTag.D4.tag K) := by
   refine tau_of_conj ?_
   rw [fP2_eq, map_mul, map_mul, aut_xa, aut_xa, aut_xa,
-    conj_three_xa (zc_5 _) (zc_7 _) (zc_9 _), fM2_eq, key_mu]
-  exact triple_xa_eq rfl (by simp only [hε]) (by simp only [map_neg, hε])
+    CFSG.HardMathSupport.Solomon.Coordinator.LieComp.TriA2.conj_three_xa (zc_5 _) (zc_7 _) (zc_9 _), fM2_eq, key_mu]
+  exact triple_eq rfl (by simp only [hε]) (by simp only [map_neg, hε])
 
 theorem tau_fM2 {σ : K →+* K} (hσ : ∀ c, σ (σ (σ c)) = c) (ε : K ≃+* K)
     (hε : ∀ c, σ (ε c) = ε (σ c)) (μ : Kˣ) (c : K) :
@@ -296,8 +286,8 @@ theorem tau_fM2 {σ : K →+* K} (hσ : ∀ c, σ (σ (σ c)) = c) (ε : K ≃+*
         ModGL TwistTag.D4.tag K) := by
   refine tau_of_conj ?_
   rw [fM2_eq, map_mul, map_mul, aut_xa, aut_xa, aut_xa,
-    conj_three_xa (zc_11 _) (zc_14 _) (zc_16 _), fP2_eq, key_muinv]
-  exact triple_xa_eq rfl (by simp only [hε]) (by simp only [map_neg, hε])
+    CFSG.HardMathSupport.Solomon.Coordinator.LieComp.TriA2.conj_three_xa (zc_11 _) (zc_14 _) (zc_16 _), fP2_eq, key_muinv]
+  exact triple_eq rfl (by simp only [hε]) (by simp only [map_neg, hε])
 
 theorem tau_fP3 {σ : K →+* K} (hσ : ∀ c, σ (σ (σ c)) = c) (ε : K ≃+* K)
     (hε : ∀ c, σ (ε c) = ε (σ c)) (μ : Kˣ) (c : K) :
@@ -307,8 +297,8 @@ theorem tau_fP3 {σ : K →+* K} (hσ : ∀ c, σ (σ (σ c)) = c) (ε : K ≃+*
         ModGL TwistTag.D4.tag K) := by
   refine tau_of_conj ?_
   rw [fP3_eq, map_mul, map_mul, aut_xa, aut_xa, aut_xa,
-    conj_three_xa (zc_15 _) (zc_13 _) (zc_12 _), fM3_eq, key_mu]
-  exact triple_xa_eq (by simp only [map_neg]) (by simp only [map_neg, hε])
+    CFSG.HardMathSupport.Solomon.Coordinator.LieComp.TriA2.conj_three_xa (zc_15 _) (zc_13 _) (zc_12 _), fM3_eq, key_mu]
+  exact triple_eq (by simp only [map_neg]) (by simp only [map_neg, hε])
     (by simp only [map_neg, hε])
 
 theorem tau_fM3 {σ : K →+* K} (hσ : ∀ c, σ (σ (σ c)) = c) (ε : K ≃+* K)
@@ -319,8 +309,8 @@ theorem tau_fM3 {σ : K →+* K} (hσ : ∀ c, σ (σ (σ c)) = c) (ε : K ≃+*
         ModGL TwistTag.D4.tag K) := by
   refine tau_of_conj ?_
   rw [fM3_eq, map_mul, map_mul, aut_xa, aut_xa, aut_xa,
-    conj_three_xa (zc_20 _) (zc_18 _) (zc_17 _), fP3_eq, key_muinv]
-  exact triple_xa_eq (by simp only [map_neg]) (by simp only [map_neg, hε])
+    CFSG.HardMathSupport.Solomon.Coordinator.LieComp.TriA2.conj_three_xa (zc_20 _) (zc_18 _) (zc_17 _), fP3_eq, key_muinv]
+  exact triple_eq (by simp only [map_neg]) (by simp only [map_neg, hε])
     (by simp only [map_neg, hε])
 
 end CFSG.HardMathSupport.Solomon.Coordinator.LieComp.TriA2

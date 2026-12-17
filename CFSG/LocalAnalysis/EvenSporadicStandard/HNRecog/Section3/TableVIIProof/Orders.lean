@@ -28,9 +28,9 @@ theorem tableVII_orderOf_of_2A (h : IsF5Type a z) (hT4 : TableIVFacts a z) {c t 
   obtain ⟨hca, hcne, hodd, -⟩ := hc
   obtain ⟨htA, htC⟩ := ht
   have htc' : c * t = t * c := mem_Gx.1 (tableVII_mem_Gx_of_orb2A h hca htC)
-  have ha2 : a ^ 2 = 1 := tableVII_sq_of_isConj_a h (IsConj.refl a)
+  have ha2 : a ^ 2 = 1 := lines_sq_eq_one h (IsConj.refl a)
   have haa : a * a = 1 := by rw [← pow_two, ha2]
-  have ht2 : orderOf t = 2 := tableVII_orderOf_of_isConj_a h htA.1
+  have ht2 : orderOf t = 2 := perp_orderOf_of_isConj_a h htA.1
   have hbase : c ∈ sBase a t := by
     refine ⟨hca, ?_, hcne, ?_⟩
     · rw [← htc']
@@ -42,14 +42,14 @@ theorem tableVII_orderOf_of_2A (h : IsF5Type a z) (hT4 : TableIVFacts a z) {c t 
   obtain ⟨i, hi⟩ := (hT4.partition t htA).cover c hbase
   fin_cases i
   · have hi' : c ∈ sBase a t ∧ IsConj a (a * c) := hi
-    exact absurd (tableVII_orderOf_of_isConj_a h hi'.2) (tableVII_orders_ne_even hodd even_two)
+    exact absurd (perp_orderOf_of_isConj_a h hi'.2) (tableVII_orders_ne_even hodd even_two)
   · have hi' : c ∈ sBase a t ∧ IsConj z (a * c) := hi
-    exact absurd (tableVII_orderOf_of_isConj_z h hi'.2) (tableVII_orders_ne_even hodd even_two)
+    exact absurd (perp_orderOf_of_isConj_z h hi'.2) (tableVII_orders_ne_even hodd even_two)
   · have hi' : c ∈ sBase a t ∧ (a * c) ^ 2 = t := hi
     rw [← hi'.2] at ht2
     exact absurd ht2 (tableVII_orders_pow_ne_two hodd 2)
   · have hi' : c ∈ sBase a t ∧ IsConj z ((a * c) ^ 2) := hi
-    exact absurd (tableVII_orderOf_of_isConj_z h hi'.2) (tableVII_orders_pow_ne_two hodd 2)
+    exact absurd (perp_orderOf_of_isConj_z h hi'.2) (tableVII_orders_pow_ne_two hodd 2)
   · have hi' : c ∈ sBase a t ∧ orderOf (a * c) = 3 := hi
     exact hi'.2
   · have hi' : c ∈ sBase a t ∧ (a * c) ^ 3 = t := hi
@@ -66,9 +66,9 @@ theorem tableVII_rows_of_2B (h : IsF5Type a z) (hT6 : TableVIFacts a z) {c t : G
   obtain ⟨i, hi⟩ := (hT6.partition t htA).cover c hbase
   fin_cases i
   · have hi' : c ∈ tBase a z t ∧ IsConj a (a * c) := hi
-    exact absurd (tableVII_orderOf_of_isConj_a h hi'.2) (tableVII_orders_ne_even hodd even_two)
+    exact absurd (perp_orderOf_of_isConj_a h hi'.2) (tableVII_orders_ne_even hodd even_two)
   · have hi' : c ∈ tBase a z t ∧ IsConj z (a * c) := hi
-    exact absurd (tableVII_orderOf_of_isConj_z h hi'.2) (tableVII_orders_ne_even hodd even_two)
+    exact absurd (perp_orderOf_of_isConj_z h hi'.2) (tableVII_orders_ne_even hodd even_two)
   · exact Or.inl hi
   · have hi' : c ∈ tBase a z t ∧ orderOf (a * c) = 4 ∧ IsConj z ((a * c) ^ 2) := hi
     exact absurd hi'.2.1 (tableVII_orders_ne_even hodd ⟨2, rfl⟩)

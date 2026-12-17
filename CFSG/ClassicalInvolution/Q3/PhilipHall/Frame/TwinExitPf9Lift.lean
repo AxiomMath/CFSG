@@ -45,10 +45,10 @@ theorem isLiftOf_of_liftedAtSec (hΩ : HypOmegaGen Ω) (hc2 : IsPGroup 2 (Subgro
     rw [hKc]; exact le_coreHull hJ
   have hBsub : IsSubnormal (coreHull Ω c) ⊤ := by
     have := TwinExitPf6.normal_coreHull hΩ hc2
-    exact isSubnormal_of_normal_subgroupOf le_top inferInstance
+    exact Quasithin.A3.subnormal_of_normal le_top inferInstance
   have hAB : secH J c ≤ coreHull Ω c := subnormalClosure_le hKB hBsub
   have hAs : IsSubnormal (secH J c) (coreHull Ω c) := by
-    have h1 := isSubnormal_inf (isSubnormal_subnormalClosure
+    have h1 := IsSubnormal.inf (isSubnormal_subnormalClosure
       (tightCore (J.subgroupOf (Subgroup.centralizer ({c} : Set G))))) (coreHull Ω c)
     rwa [inf_eq_left.mpr hAB, top_inf_eq] at h1
   have hclass := transfer_classicalMember hAB hAs hL

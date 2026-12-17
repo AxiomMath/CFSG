@@ -27,12 +27,6 @@ theorem exists_sq_mem_zpowers {x : G} (ho : Odd (orderOf x)) :
   rw [← pow_add, h2, pow_succ, pow_orderOf_eq_one, one_mul]
 
 omit [Finite G] in
-theorem conj_inv_of_mem_zpowers {z x y : G} (hzx : z * x * z⁻¹ = x⁻¹)
-    (hy : y ∈ Subgroup.zpowers x) : z * y * z⁻¹ = y⁻¹ := by
-  obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.mp hy
-  rw [← conj_zpow, hzx, inv_zpow]
-
-omit [Finite G] in
 theorem le_sup_of_zstar {H N Y : Subgroup G} {z : G} (hz2 : z * z = 1) (hzH : z ∈ H)
     (hNH : N ≤ H) (hNodd : Odd (Nat.card N)) (hNn : ∀ h ∈ H, ∀ n ∈ N, h * n * h⁻¹ ∈ N)
     (hzs : ∀ g ∈ H, ⁅g, z⁆ ∈ N) (hY : ⁅N, Subgroup.zpowers z⁆ ≤ Y) :
@@ -56,7 +50,7 @@ theorem le_sup_of_zstar {H N Y : Subgroup G} {z : G} (hz2 : z * z = 1) (hzH : z 
       _ = n₀⁻¹ := by rw [hsq]; group
   obtain ⟨n, hn, hnn⟩ := exists_sq_mem_zpowers (hodd n₀ hn₀N)
   have hnN : n ∈ N := (Subgroup.zpowers_le.mpr hn₀N) hn
-  have hzn : z * n * z⁻¹ = n⁻¹ := conj_inv_of_mem_zpowers hinv hn
+  have hzn : z * n * z⁻¹ = n⁻¹ := OddStandard.SmallF3.Omega.sec4F_conj_zpowers_eq_inv hinv hn
   have hznz : n * z * n⁻¹ = g * z * g⁻¹ := by
     have h1 : z * n⁻¹ * z⁻¹ = n := by
       calc z * n⁻¹ * z⁻¹ = (z * n * z⁻¹)⁻¹ := by group
@@ -96,7 +90,7 @@ theorem le_sup_of_zstar {H N Y : Subgroup G} {z : G} (hz2 : z * z = 1) (hzH : z 
   obtain ⟨b, hb, hbb⟩ := exists_sq_mem_zpowers (hodd a haN)
   have hbN : b ∈ N := (Subgroup.zpowers_le.mpr haN) hb
   have hbY : b ∈ ⁅N, Subgroup.zpowers z⁆ := (Subgroup.zpowers_le.mpr haY) hb
-  have hzb : z * b * z⁻¹ = b⁻¹ := conj_inv_of_mem_zpowers hza hb
+  have hzb : z * b * z⁻¹ = b⁻¹ := OddStandard.SmallF3.Omega.sec4F_conj_zpowers_eq_inv hza hb
   have hcN : b⁻¹ * n ∈ N := N.mul_mem (N.inv_mem hbN) hnN
   have hcz : (b⁻¹ * n) * z = z * (b⁻¹ * n) := by
     have hzb' : z * b⁻¹ * z⁻¹ = b := by

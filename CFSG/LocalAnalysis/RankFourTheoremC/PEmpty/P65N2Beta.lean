@@ -9,6 +9,8 @@ import CFSG.LocalAnalysis.RankFourTheoremC.PEmpty.K62BTransport
 import CFSG.LocalAnalysis.RankFourTheoremC.PEmpty.K62BComp
 import CFSG.LocalAnalysis.RankThreeTheoremC.GL83SmallRank65Plane
 import CFSG.LocalAnalysis.RankThreeTheoremC.KFactProofs.Stroth.Bal3Reduce
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.LocalAnalysis.RankFourTheoremC.PEmpty.P65Defs
 
 public section
 
@@ -17,53 +19,6 @@ namespace CFSG.LocalAnalysis.RankFourTheoremC.PEmpty.P65N2
 open CFSG CFSG.Open CFSG.RankThreeCoreUniqueness.Helpers Subgroup
 open CFSG.LocalAnalysis.RankFourTheoremC.PEmpty.P65M
 open CFSG.LocalAnalysis.RankFourTheoremC.PEmpty.K62B
-
-theorem plane63_of_plane65' {A : Type} [Group A] [Finite A] {p : ℕ} {P : Sylow p A}
-    {X : Subgroup A} {x z : A} (h : Plane65 p P X x z) (hx : x ∈ X) (hz : z ∈ X) :
-    Plane63 p ↥X (P.subtype h.sylow_le) ⟨x, hx⟩ ⟨z, hz⟩ := by
-  have hprime := h.prime
-  have : Fact p.Prime := ⟨hprime⟩
-  refine ⟨hprime, h.five_le, h.catalog, ?_, ?_, ?_, ?_, ?_, h.perfect⟩
-  · exact smallRankPlane_subgroupOf h.sylow_le hx hz h.plane
-  · rw [mem_centralizer_iff]
-    intro g hg
-    exact Subtype.ext (mem_centralizer_iff.mp h.z_central (g : A) hg)
-  · have h4 := h.four_le
-    change 4 ≤ Open.pRank p ((P : Subgroup A).subgroupOf X)
-    rwa [pRank_subgroupOf hprime.one_lt h.sylow_le]
-  · calc Open.pRank p (centralizer ({(⟨x, hx⟩ : X)} : Set X))
-        = Open.pRank p ((centralizer ({(⟨x, hx⟩ : X)} : Set X)).map X.subtype) :=
-          (pRank_map_subtype hprime.one_lt _).symm
-      _ ≤ Open.pRank p (centralizer ({x} : Set A)) := by
-          refine CFSG.SectionRank.pRank_mono hprime.one_lt ?_
-          rintro _ ⟨y, hy, rfl⟩
-          exact mem_centralizer_singleton_iff.mpr
-            (congrArg Subtype.val (mem_centralizer_singleton_iff.mp hy))
-      _ ≤ 2 := h.rank_centralizer
-  · set x' : X := ⟨x, hx⟩ with hx'
-    have hPM := h.sylow_le
-    have hB : (centralizer ({x'} : Set X)).map X.subtype = X ⊓ centralizer ({x} : Set A) := by
-      ext y
-      constructor
-      · rintro ⟨y', hy', rfl⟩
-        exact ⟨y'.2, mem_centralizer_singleton_iff.mpr
-          (congrArg Subtype.val (mem_centralizer_singleton_iff.mp hy'))⟩
-      · rintro ⟨hyM, hyC⟩
-        exact ⟨⟨y, hyM⟩, mem_centralizer_singleton_iff.mpr
-          (Subtype.ext (mem_centralizer_singleton_iff.mp hyC)), rfl⟩
-    have hA : ((P.subtype hPM : Subgroup X) ⊓ centralizer ({x'} : Set X)).map X.subtype =
-        (P : Subgroup A) ⊓ centralizer ({x} : Set A) := by
-      ext y
-      constructor
-      · rintro ⟨y', ⟨hy'P, hy'C⟩, rfl⟩
-        exact ⟨hy'P, mem_centralizer_singleton_iff.mpr
-          (congrArg Subtype.val (mem_centralizer_singleton_iff.mp hy'C))⟩
-      · rintro ⟨hyP, hyC⟩
-        exact ⟨⟨y, hPM hyP⟩, ⟨hyP, mem_centralizer_singleton_iff.mpr
-          (Subtype.ext (mem_centralizer_singleton_iff.mp hyC))⟩, rfl⟩
-    rw [← CFSG.ABGLocalTools.isSylowOf_map_subtype_iff X, hA, hB]
-    exact CFSG.ABGLocalTools.IsSylowOf.of_le h.sylow_centralizer (inf_le_inf_right _ hPM)
-      inf_le_right
 
 section TypeLevel
 
@@ -132,7 +87,6 @@ end TypeLevel
 
 section Ambient
 
-open CFSG.LocalAnalysis.RankThreeTheoremC.KFactProofs.SmallRank.ZA628 (rrBasic_conj_centralizer)
 open CFSG.LocalAnalysis.RankThreeTheoremC.KFactProofs.Stroth.Bal3
   (exists_isComponentOf_of_not_hasPrimeConstraint)
 
@@ -166,17 +120,6 @@ theorem card_le_of_conj_cyclic {p : ℕ} (hp : 0 < p) {H T : Subgroup A} (hH : I
     group)
   rwa [Subgroup.card_map_of_injective (MulAut.conj k⁻¹).injective] at h1
 
-theorem exists_mem_conj_le {p : ℕ} [Fact p.Prime] {S K T : Subgroup A}
-    (hS : CFSG.ABGLocalTools.IsSylowOf p S K) (hTK : T ≤ K) (hT : IsPGroup p T) :
-    ∃ k ∈ K, ∀ y ∈ T, k⁻¹ * y * k ∈ S := by
-  obtain ⟨Q, rfl⟩ := hS
-  obtain ⟨Q', hQ'⟩ := (hT.comap_subtype (K := K)).exists_le_sylow
-  obtain ⟨c, rfl⟩ := MulAction.exists_smul_eq K Q Q'
-  refine ⟨c, c.2, fun y hy => ?_⟩
-  have hy' : (⟨y, hTK hy⟩ : K) ∈ ((c • Q : Sylow p K) : Subgroup K) := hQ' hy
-  rw [Sylow.coe_subgroup_smul, Subgroup.mem_pointwise_smul_iff_inv_smul_mem] at hy'
-  exact ⟨_, hy', by simp [MulAut.inv_apply]⟩
-
 theorem p65N2_beta (hβ : KFactBetaStructure) (hpl : Plane65 p P X x z)
     (hncon : ¬ HasPrimeConstraint (G := ↥X) p) (hnuniq : ¬ UniquePComponent p X)
     {f : ℕ} (hf : f.Prime) (hf2 : f ≠ 2) (hfp : f ≠ p) {Fs R : Subgroup A}
@@ -197,7 +140,7 @@ theorem p65N2_beta (hβ : KFactBetaStructure) (hpl : Plane65 p P X x z)
   have hxX : x ∈ X := hPX (hBP (Subgroup.mem_sup_left (mem_zpowers x)))
   have hzX : z ∈ X := hPX (hBP (Subgroup.mem_sup_right (mem_zpowers z)))
   have hBX : zpowers x ⊔ zpowers z ≤ X := hBP.trans hPX
-  have hpl63 := plane63_of_plane65' hpl hxX hzX
+  have hpl63 := plane63_of_plane65 hpl hxX hzX
   obtain ⟨L₀, hL₀⟩ := exists_isComponentOf_of_not_hasPrimeConstraint hprime hncon
   have hL₀p : p ∣ Nat.card L₀ :=
     (cfg_of_plane63 hpl63).dvd_card_comp ⟨L₀, (CFSG.isComponent_iff_open L₀).2 hL₀⟩
@@ -254,11 +197,11 @@ theorem p65N2_beta (hβ : KFactBetaStructure) (hpl : Plane65 p P X x z)
     CFSG.ABGLocalTools.isSylowOf_iff.mpr ⟨hRN, hRp, hRidx⟩
   have hE₁p : IsPGroup p E₁ := fun g =>
     ⟨1, Subtype.ext (by simpa using hEab.2 g.1 (hE₁E g.2))⟩
-  obtain ⟨k, hkN, hk⟩ := exists_mem_conj_le hRsyl hE₁N hE₁p
+  obtain ⟨k, hkN, hk⟩ := ComponentClassification.AschbacherTheorem3.FourEight.isSylowOf_exists_conj_mem hRsyl hE₁N hE₁p
   have h2 : Nat.card (E₁ ⊓ centralizer (Fs : Set A) : Subgroup A) ≤ p := by
     refine card_le_of_conj_cyclic hprime.pos hcyc (k := k) (fun t ht => ⟨hk t ht.1, ?_⟩)
       (fun t ht => hEab.2 t (hE₁E ht.1))
-    have := rrBasic_conj_centralizer ((normalizer (Fs : Set A)).inv_mem (mem_inf.mp hkN).2) ht.2
+    have := HardMathSupport.Solomon.Coordinator.I28_8.Th1J1.conj_mem_centralizer_of_normalizer ((normalizer (Fs : Set A)).inv_mem (mem_inf.mp hkN).2) ht.2
     simpa using this
   have h3 : p ^ 4 ≤ p ^ 2 * p :=
     calc p ^ 4 ≤ Nat.card φ.ker := hker4

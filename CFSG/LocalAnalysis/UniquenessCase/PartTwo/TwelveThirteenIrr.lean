@@ -12,12 +12,6 @@ open scoped Pointwise
 
 variable {Ω : Type} [Fintype Ω] [DecidableEq Ω]
 
-private theorem card_fibreStab {ι : Type} [Fintype ι] [DecidableEq ι] (f : Ω → ι) :
-    Nat.card (fibreStab f) = ∏ i, (Fintype.card {a // f a = i}).factorial := by
-  rw [← DomMulAct.stabilizer_card f, ← Nat.card_eq_fintype_card]
-  exact Nat.card_congr (Equiv.subtypeEquivRight fun g =>
-    ⟨fun h => funext h, fun h x => congrFun h x⟩)
-
 omit [Fintype Ω] in
 private theorem swap_mem_fibreStab {ι : Type} {f : Ω → ι} {p q : Ω} (h : f p = f q) :
     swap p q ∈ fibreStab f := fun z => by
@@ -82,25 +76,6 @@ private theorem zpow_eq_one_of_apply {u v w : Ω} (huv : u ≠ v) (huw : u ≠ w
   · rw [h2, show ((2 : ℤ)) = ((2 : ℕ) : ℤ) from rfl, zpow_natCast, pow_two, Perm.mul_apply,
       hcu, hcw] at hm
     exact absurd hm.symm huv
-
-private theorem exists_zpow_mul_zpow {G : Type} [Group G] {c₁ c₂ w : G} (hc : c₁ * c₂ = c₂ * c₁)
-    (hw : w ∈ closure ({c₁, c₂} : Set G)) : ∃ m n : ℤ, c₁ ^ m * c₂ ^ n = w := by
-  have hcomm : Commute c₁ c₂ := hc
-  have hle : zpowers c₁ ≤ normalizer ((zpowers c₂ : Subgroup G) : Set G) := by
-    refine le_trans ?_ (centralizer_le_normalizer _)
-    rw [zpowers_le, mem_centralizer_iff]
-    intro y hy
-    obtain ⟨k, rfl⟩ := mem_zpowers_iff.1 hy
-    exact (hcomm.symm.zpow_left k).eq
-  have hcl : closure ({c₁, c₂} : Set G) = zpowers c₁ ⊔ zpowers c₂ := by
-    rw [← Set.singleton_union, Subgroup.closure_union, ← zpowers_eq_closure, ← zpowers_eq_closure]
-  rw [hcl] at hw
-  have hw' : w ∈ ((zpowers c₁ ⊔ zpowers c₂ : Subgroup G) : Set G) := hw
-  rw [coe_mul_of_left_le_normalizer_right _ _ hle] at hw'
-  obtain ⟨a, ha, b, hb, rfl⟩ := Set.mem_mul.1 hw'
-  obtain ⟨m, rfl⟩ := mem_zpowers_iff.1 ha
-  obtain ⟨n, rfl⟩ := mem_zpowers_iff.1 hb
-  exact ⟨m, n, rfl⟩
 
 theorem exists_irr {Γ T : Subgroup (Perm Ω)} (hA : alternatingGroup Ω ≤ Γ)
     (hT : IsSylowOf 2 T Γ) (h8 : 8 ≤ Fintype.card Ω) (h11 : Fintype.card Ω ≤ 11)
@@ -286,7 +261,7 @@ theorem exists_irr {Γ T : Subgroup (Perm Ω)} (hA : alternatingGroup Ω ≤ Γ)
   obtain ⟨ρ, hρf, hρfix, hτΓ⟩ : ∃ ρ : Perm Ω, ρ ∈ fibreStab f ∧ (∀ x, f x ≠ 2 → ρ x = x) ∧
       swap u v * ρ ∈ Γ := by
     rcases hΓ with hΓ | h10
-    · obtain ⟨g, hgΓ, hgA⟩ := IsConcreteLE.not_le_iff_exists.1 hΓ
+    · obtain ⟨g, hgΓ, hgA⟩ := not_le_iff_exists_mem_notMem.1 hΓ
       have hsg : Perm.sign g = -1 := by
         rcases Int.units_eq_one_or (Perm.sign g) with h | h
         · exact absurd (mem_alternatingGroup.2 h) hgA

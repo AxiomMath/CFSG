@@ -36,20 +36,13 @@ public import Certificates.Certificate75
 public import Certificates.Certificate113
 public import Certificates.Certificate114
 public import Certificates.Certificate117
-public import Certificates.Certificate3017
-public import Certificates.Certificate3029
 public import Certificates.Certificate3030
 public import Certificates.Certificate3031
-public import Certificates.Certificate3033
 public import Certificates.Certificate3034
 public import Certificates.Certificate3035
 public import Certificates.Certificate3036
-public import Certificates.Certificate3068
 public import Certificates.Certificate16010
 public import Certificates.Certificate16023
-public import Certificates.Certificate3065
-public import Certificates.Certificate3066
-public import Certificates.Certificate3067
 public import Certificates.Certificate1953
 public import Certificates.Certificate1954
 
@@ -91,12 +84,6 @@ theorem fourGens_eq
   actStar (SemidirectProduct.inl q) (actStar (SemidirectProduct.inl
     (ρ (s 3 * s 2 * s 0 * s 2 * s 3 * s 1 * s 2 * s 0 * s 2 * s 3))) u)
 
-theorem seedLabels_nodup : Cert.seedLabels.Nodup :=
-  Certificates.certificate16003.1
-
-theorem seedLabels_lt : ∀ n ∈ Cert.seedLabels, n < 3510 :=
-  Certificates.certificate16003.2
-
 theorem ncard_seedLabels
     (Φ : Y ≃ CFSG.Monster.B.Fischer.Y) :
     {y : Y | (ι (Φ y) : ℕ) ∈ Cert.seedLabels}.ncard = 126 := by
@@ -110,15 +97,15 @@ theorem ncard_seedLabels
       rw [decY_ι, Equiv.symm_apply_apply]
     · rintro ⟨n, hn, rfl⟩
       change (ι (Φ (Φ.symm (decY n))) : ℕ) ∈ Cert.seedLabels
-      rw [Equiv.apply_symm_apply, ι_decY (seedLabels_lt n hn)]
+      rw [Equiv.apply_symm_apply, ι_decY (CertificateChecks.Batch16003.seedLabels_lt_1 n hn)]
       exact hn
   have hinj : Set.InjOn (fun n : ℕ => Φ.symm (decY n)) {n | n ∈ Cert.seedLabels} := by
     intro n hn n' hn' h
     have h' := congrArg (fun y => (ι (Φ y) : ℕ)) h
     simp only [Equiv.apply_symm_apply] at h'
-    rwa [ι_decY (seedLabels_lt n hn), ι_decY (seedLabels_lt n' hn')] at h'
+    rwa [ι_decY (CertificateChecks.Batch16003.seedLabels_lt_1 n hn), ι_decY (CertificateChecks.Batch16003.seedLabels_lt_1 n' hn')] at h'
   rw [e, hinj.ncard_image, show {n | n ∈ Cert.seedLabels} = (Cert.seedLabels.toFinset : Set ℕ) by
-    ext n; simp, Set.ncard_coe_finset, List.toFinset_card_of_nodup seedLabels_nodup,
+    ext n; simp, Set.ncard_coe_finset, List.toFinset_card_of_nodup CertificateChecks.Batch16003.seedLabels_nodup_0,
     Cert.seedLabels_length]
 
 theorem ncard_commute_lab (hS : IsFischerSlice act lab Y) (y' : Y) :

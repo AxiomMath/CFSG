@@ -85,17 +85,6 @@ private lemma ennola_iterate_odd {τ : Tag} {w : WeylGroup τ}
   intro γ hγ
   rw [ennola_iterate hw N γ hγ, hN.neg_one_pow, neg_one_smul]
 
-private lemma ennola_neg_mem
-    {τ : Tag} {L : Type} [Field L] {a : Fin τ.rank → Lˣ}
-    (i : KernelComponent (rootCharHom a)) {γ : Fin τ.rank → ℤ}
-    (hγ : γ ∈ componentRoots (rootCharHom a) i) :
-    -γ ∈ componentRoots (rootCharHom a) i := by
-  have hr : rootReflection γ ∈ Subgroup.closure {s : WeylGroup τ |
-      ∃ δ ∈ componentRoots (rootCharHom a) i, s = rootReflection δ} :=
-    Subgroup.subset_closure ⟨γ, hγ, rfl⟩
-  have h := (f4Three_smul_mem_component_iff i hr γ).2 hγ
-  rwa [rootReflection_smul_self (isRoot_of_mem_componentRoots hγ)] at h
-
 private lemma ennola_image_eq_of_period
     {τ : Tag} {L : Type} [Field L]
     {ρ : Equiv.Perm (Fin τ.rank → ℤ)} {a : Fin τ.rank → Lˣ}

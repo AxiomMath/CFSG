@@ -12,7 +12,7 @@ variable {G : Type} [Group G] [Finite G] {p f : ℕ} [Fact p.Prime] {Ω : Set (S
   {N : Subgroup G} [N.Normal]
 
 theorem oddCoreOf_eq_bot_of_isPGroup (hN : IsPGroup 2 ↥N) : oddCoreOf N = ⊥ := by
-  rw [oddCoreOf_normal_eq_inf]
+  rw [AscThmA.oddCoreOf_eq_inf]
   have h2 : IsPGroup 2 ↥(N ⊓ classicalInvolutionOddCore G) := hN.to_inf_left
   obtain ⟨n, hn⟩ := h2.exists_card_eq
   have hodd : Odd (Nat.card ↥(N ⊓ classicalInvolutionOddCore G)) :=
@@ -77,7 +77,7 @@ theorem le_of_map_eq {A B : Subgroup G} (hA : A ∈ Ω)
       Subgroup.le_comap_map _ _
     rw [h, Subgroup.comap_map_eq, QuotientGroup.ker_mk'] at h2
     exact h2
-  exact le_of_le_sup_central c.central (perfect_of_mem c.hyp hA) h1
+  exact le_of_le_sup_central c.central (HypOmegaMod.isPerfect c.hyp hA) h1
 
 omit [Finite G] in
 theorem eq_of_map_eq {K J : Subgroup G} (hK : K ∈ Ω) (hJ : J ∈ Ω)
@@ -94,7 +94,7 @@ theorem mem_normalizer_of_map {K : Subgroup G} (hK : K ∈ Ω) {u : G}
       Subgroup.normalizer ((K.map (QuotientGroup.mk' N) : Subgroup (G ⧸ N)) : Set (G ⧸ N))) :
     u ∈ Subgroup.normalizer (K : Set G) := by
   rw [mem_normalizer_iff_conjSub_eq]
-  apply conjSub_eq_of_le_sup_central c.central (perfect_of_mem c.hyp hK) u
+  apply conjSub_eq_of_le_sup_central c.central (HypOmegaMod.isPerfect c.hyp hK) u
   have h1 : (conjSub u K).map (QuotientGroup.mk' N) = K.map (QuotientGroup.mk' N) := by
     rw [AscQuot.map_conjSub]
     exact mem_normalizer_iff_conjSub_eq.mp hu

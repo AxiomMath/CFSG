@@ -3,6 +3,8 @@ module
 public import CFSG.RankThree.PartTwo.Sec19.SeitzTrialityNF3
 public import CFSG.RankThree.PartTwo.Sec19.SeitzTrialityNF4G2
 public import CFSG.RankThree.PartTwo.Sec11.KS11Lie7Proof
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Shared.Mathlib.Algebra.Group.End
 
 public section
 
@@ -78,7 +80,7 @@ theorem plane_through_tau (_hAB : TrialityABFacts σ) (n : ℕ) (hn : 2 ≤ n)
   set β : MulAut (C0 σ) := MulAut.conj g * tauAut σ ^ e with hβ
   set x' : C0 σ := φ x with hx'
   set β' : MulAut (C0 σ) := φ * β * φ⁻¹ with hβ'
-  have hcx : φ * MulAut.conj x * φ⁻¹ = MulAut.conj x' := aut_conj_conj φ x
+  have hcx : φ * MulAut.conj x * φ⁻¹ = MulAut.conj x' := Fischer.mul_conj_mul_inv φ x
   have hτs : β' * MulAut.conj x' ^ i = tauAut σ ∨ β' * MulAut.conj x' ^ i = (tauAut σ)⁻¹ := by
     have h1 : β' * MulAut.conj x' ^ i = φ * (β * MulAut.conj x ^ i) * φ⁻¹ := by
       rw [← hcx, conj_pow, hβ']
@@ -88,11 +90,11 @@ theorem plane_through_tau (_hAB : TrialityABFacts σ) (n : ℕ) (hn : 2 ≤ n)
   have hE : (Subgroup.closure ({MulAut.conj x, β} : Set (MulAut (C0 σ)))).map
       (MulAut.congr φ).toMonoidHom = Subgroup.closure ({MulAut.conj x', β'} : Set (MulAut (C0 σ))) := by
     rw [MonoidHom.map_closure, Set.image_pair]
-    simp only [MulEquiv.coe_toMonoidHom, congr_apply_eq, hcx]
+    simp only [MulEquiv.coe_toMonoidHom, mulAut_congr_eq, hcx]
     rfl
   have hcomm' : Commute (MulAut.conj x') β' := by
     have := hcomm.map (MulAut.congr φ).toMonoidHom
-    simpa only [MulEquiv.coe_toMonoidHom, congr_apply_eq, hcx] using this
+    simpa only [MulEquiv.coe_toMonoidHom, mulAut_congr_eq, hcx] using this
   have hcτ : Commute (MulAut.conj x') (tauAut σ) := by
     have hc2 : Commute (MulAut.conj x') (β' * MulAut.conj x' ^ i) :=
       hcomm'.mul_right ((Commute.refl _).pow_right i)
@@ -102,7 +104,7 @@ theorem plane_through_tau (_hAB : TrialityABFacts σ) (n : ℕ) (hn : 2 ≤ n)
       exact (Commute.inv_right_iff.mp hc2)
   have hτx' : tauAut σ x' = x' := by
     apply hinj
-    rw [← aut_conj_conj, ← hcτ.eq]
+    rw [← Fischer.mul_conj_mul_inv, ← hcτ.eq]
     group
   refine ⟨φ, hτx', ?_, ?_, ?_⟩
   · show (φ x) ^ 3 = 1
@@ -125,7 +127,7 @@ theorem outer_G_case (hAB : TrialityABFacts σ) (n : ℕ) (hn : 2 ≤ n)
   obtain ⟨g₂, hg₂G, hg₂⟩ := gsub_three_conj σ hAB n hn hX hσ hxG hx'3 hx'1
   have hτg₂ : tauAut σ g₂ = g₂ := hg₂G
   have hcg : MulAut.conj g₂ * tauAut σ = tauAut σ * MulAut.conj g₂ := by
-    have := aut_conj_conj (tauAut σ) g₂
+    have := Fischer.mul_conj_mul_inv (tauAut σ) g₂
     rw [hτg₂] at this
     exact (mul_inv_eq_iff_eq_mul.mp this).symm
   refine ⟨MulAut.conj g₂ * φ, g₂ * φ x * g₂⁻¹, hg₂, ?_, ?_, ?_⟩
@@ -137,7 +139,7 @@ theorem outer_G_case (hAB : TrialityABFacts σ) (n : ℕ) (hn : 2 ≤ n)
     rw [this, h]
     group
   · have hτ : (MulAut.congr (MulAut.conj g₂)).toMonoidHom (tauAut σ) = tauAut σ := by
-      rw [MulEquiv.coe_toMonoidHom, congr_apply_eq, hcg, mul_assoc, mul_inv_cancel, mul_one]
+      rw [MulEquiv.coe_toMonoidHom, mulAut_congr_eq, hcg, mul_assoc, mul_inv_cancel, mul_one]
     rw [congr_mul_toMonoidHom, ← Subgroup.map_map, hE, MonoidHom.map_closure, Set.image_pair,
       congr_conj_conj, hτ]
 

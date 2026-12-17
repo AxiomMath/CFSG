@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.HypA2Leaves.A2lLift
+import CFSG.Mathlib.Algebra.Group.End
 
 public section
 
@@ -8,7 +9,7 @@ namespace CFSG.OddStandard.SmallF3.HypA2Leaves
 
 open Subgroup CFSG.ComponentClassification
 open CFSG.ComponentClassification.FixedCommutingProduct (fixedSubgroup)
-open CFSG.OddStandard.SmallF3.HypA2 (TypU isSLTwoOver_of_mulEquiv coreInvariant_typU)
+open CFSG.OddStandard.SmallF3.HypA2 (TypU coreInvariant_typU)
 
 theorem a2l_nonempty_equiv_map {P S : Type} [Group P] [Group S] (π : P →* S) (J : Subgroup P)
     (hinj : ∀ x ∈ J, π x = 1 → x = 1) : Nonempty (↥J ≃* ↥(J.map π)) := by
@@ -28,15 +29,15 @@ theorem a2lDatum_of_block {P S : Type} [Group P] [Finite P] [Group S] (π : P �
     rw [MulAut.conj_apply, MulAut.conj_apply, map_mul, map_mul, map_inv]
   have hz2 : π t * π t = 1 := by rw [← map_mul, ht, map_one]
   have hJcomp : CFSG.Assembly.IsComponentOf J (fixedSubgroup (MulAut.conj t)) := by
-    rw [CFSG.Sporadic.HeldB.fixedSubgroup_conj]
+    rw [AschbacherComponentInvolution.fixed_conjugation_eq_centralizer]
     exact ⟨hJc, hJs, (AssemblyBPredicates.isQuasisimple_iff_native _).2 hJq⟩
   have hcomp := LocalAnalysis.ComponentInitial.isComponentOf_map_fixed hπ hker
-    (a2l_conj_involutive ht) hcomm hJcomp
-  rw [CFSG.Sporadic.HeldB.fixedSubgroup_conj] at hcomp
+    (conj_conj_self ht) hcomm hJcomp
+  rw [AschbacherComponentInvolution.fixed_conjugation_eq_centralizer] at hcomp
   obtain ⟨eJ⟩ := a2l_nonempty_equiv_map π J hinj
   obtain ⟨eN⟩ := a2l_nonempty_equiv_map π N fun x hx => hinj x (hNJ hx)
   refine ⟨q₀, J.map π, N.map π, π t, hodd, h5, ?_, Subgroup.mem_map_of_mem π htN,
-    Subgroup.map_mono hNJ, ?_, hcomp, isSLTwoOver_of_mulEquiv eN hN, ?_⟩
+    Subgroup.map_mono hNJ, ?_, hcomp, HypA2.isSLTwoOver_of_iso eN hN, ?_⟩
   · exact orderOf_eq_prime (by rw [pow_two]; exact hz2) ht1
   · rintro _ ⟨x, hx, rfl⟩
     exact mem_centralizer_singleton_iff.2 ((mem_centralizer_singleton_iff.1 (hJc hx)).map π)

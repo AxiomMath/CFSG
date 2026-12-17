@@ -2,6 +2,8 @@ module
 
 import CFSG.RankThree.PartTwo.Sec19.SimsSolEvenLen2
 public import CFSG.RankThree.PartTwo.Sec19.SimsSolEvenSixSNorm
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -60,7 +62,7 @@ theorem mk_mem_of_sum_eq_zero {J : Finset (Fin 6)} {a₀ : Fin 6}
     · exact hz k hk
   rw [key, QuotientAddGroup.mk_sum]
   refine AddSubgroup.sum_mem _ fun a ha => ?_
-  rcases zmod_two_cases' (z a) with h | h
+  rcases zmod2_cases (z a) with h | h
   · rw [h, zero_smul]
     exact A.zero_mem
   · rw [h, one_smul]
@@ -93,7 +95,7 @@ theorem vecPerm_sub_cases {J : Finset (Fin 6)} (hJ : J.card = 4) {u : Perm (Fin 
     rw [Perm.inv_eq_iff_eq]
     exact (hF2 k).symm
   have hval : ∀ k, (vecPerm u y - y) k = y (u k) + y k := fun k => by
-    rw [Pi.sub_apply, vecPerm_apply, hinv, H2.zmod_two_sub_eq_add]
+    rw [Pi.sub_apply, vecPerm_apply, hinv, zmod2_sub_eq_add]
   rcases hF4 with rfl | hfree
   · left
     funext k
@@ -142,7 +144,7 @@ theorem vecPerm_sub_cases {J : Finset (Fin 6)} (hJ : J.card = 4) {u : Perm (Fin 
         exact hconst k hk k₀ hk₀
       · rw [ite_eq_right hk, hF1 k hk]
         exact (show ∀ a : ZMod 2, a + a = 0 by decide) _
-    rcases zmod_two_cases' c with h0 | h1
+    rcases zmod2_cases c with h0 | h1
     · left
       funext k
       rw [hz k, h0]
@@ -367,50 +369,6 @@ theorem eq_one_of_barAct_fix {i j : Fin 6} (hij : i ≠ j) {σ : Perm (Fin 6)}
   · exact hbσ h3.symm
 
 
-theorem commute_of_mem_sup {i j : Fin 6} (hij : i ≠ j) {σ₁ σ₂ : Perm (Fin 6)}
-    (h₁ : σ₁ ∈ Subgroup.zpowers (swap i j) ⊔ klein4 ({i, j}ᶜ : Finset (Fin 6)))
-    (h₂ : σ₂ ∈ Subgroup.zpowers (swap i j) ⊔ klein4 ({i, j}ᶜ : Finset (Fin 6))) :
-    σ₁ * σ₂ = σ₂ * σ₁ := by
-  have hJ := SixS.card_compl_pair hij
-  have hV : ∀ u₁ ∈ klein4 ({i, j}ᶜ : Finset (Fin 6)), ∀ u₂ ∈ klein4 ({i, j}ᶜ : Finset (Fin 6)),
-      Commute u₁ u₂ := by
-    intro u₁ hu₁ u₂ hu₂
-    have hs1 := ((mem_klein4_iff hJ).1 hu₁).2
-    have hs2 := ((mem_klein4_iff hJ).1 hu₂).2
-    have hs12 := ((mem_klein4_iff hJ).1 (Subgroup.mul_mem _ hu₁ hu₂)).2
-    have e1 : u₁⁻¹ = u₁ := inv_eq_of_mul_eq_one_right hs1
-    have e2 : u₂⁻¹ = u₂ := inv_eq_of_mul_eq_one_right hs2
-    have e12 : (u₁ * u₂)⁻¹ = u₁ * u₂ := inv_eq_of_mul_eq_one_right hs12
-    show u₁ * u₂ = u₂ * u₁
-    calc u₁ * u₂ = (u₁ * u₂)⁻¹ := e12.symm
-      _ = u₂⁻¹ * u₁⁻¹ := mul_inv_rev _ _
-      _ = u₂ * u₁ := by rw [e1, e2]
-  have hT : ∀ u ∈ klein4 ({i, j}ᶜ : Finset (Fin 6)), Commute u (swap i j) := fun u hu =>
-    SixS.commute_swap_of_fix (SixS.klein4_fix hij hu).1 (SixS.klein4_fix hij hu).2
-  have hσ : ∀ σ ∈ Subgroup.zpowers (swap i j) ⊔ klein4 ({i, j}ᶜ : Finset (Fin 6)),
-      ∃ u ∈ klein4 ({i, j}ᶜ : Finset (Fin 6)), ∃ a : Perm (Fin 6),
-        (a = 1 ∨ a = swap i j) ∧ σ = u * a := by
-    intro σ hσ
-    rcases (SixS.mem_sup_iff hij).1 hσ with h | h
-    · exact ⟨σ, h, 1, Or.inl rfl, (mul_one σ).symm⟩
-    · exact ⟨σ * swap i j, h, swap i j, Or.inr rfl, by
-        rw [mul_assoc, Equiv.swap_mul_self, mul_one]⟩
-  obtain ⟨u₁, hu₁, a₁, ha₁, rfl⟩ := hσ σ₁ h₁
-  obtain ⟨u₂, hu₂, a₂, ha₂, rfl⟩ := hσ σ₂ h₂
-  have hac : ∀ u ∈ klein4 ({i, j}ᶜ : Finset (Fin 6)), ∀ a : Perm (Fin 6),
-      (a = 1 ∨ a = swap i j) → Commute u a := fun u hu a ha => by
-    rcases ha with rfl | rfl
-    · exact Commute.one_right u
-    · exact hT u hu
-  have haa : Commute a₁ a₂ := by
-    rcases ha₁ with rfl | rfl <;> rcases ha₂ with rfl | rfl
-    · exact Commute.one_left _
-    · exact Commute.one_left _
-    · exact Commute.one_right _
-    · exact Commute.refl _
-  exact ((Commute.mul_left (hV u₁ hu₁ u₂ hu₂) (hac u₂ hu₂ a₁ ha₁).symm).mul_right
-    (Commute.mul_left (hac u₁ hu₁ a₂ ha₂) haa)).eq
-
 theorem card_sup {i j : Fin 6} (hij : i ≠ j) :
     Nat.card ↥(Subgroup.zpowers (swap i j) ⊔ klein4 ({i, j}ᶜ : Finset (Fin 6))) = 8 := by
   have hJ := SixS.card_compl_pair hij
@@ -541,7 +499,7 @@ theorem lamQ_surjective (S : Setup D x i j) : Function.Surjective S.lamQ := by
   have h1 : S.lamQ q = Multiplicative.ofAdd (1 : ZMod 2) := by
     show Multiplicative.ofAdd (lam S.hij (Multiplicative.toAdd (D.piQ q))) = _
     rw [hq, toAdd_ofAdd, lam, lamJ_single, ite_eq_left ha]
-  rcases zmod_two_cases' (Multiplicative.toAdd w) with h0 | h0
+  rcases zmod2_cases (Multiplicative.toAdd w) with h0 | h0
   · refine ⟨1, ?_⟩
     rw [map_one]
     apply Multiplicative.toAdd.injective
@@ -846,7 +804,7 @@ theorem commutator_P_le_Q (S : Setup D x i j)
   have hθ : C.θ ⟨⁅p, p'⁆, hcM⟩ = 1 := by
     have e : (⟨⁅p, p'⁆, hcM⟩ : ↥M) =
         ⟨p, hpM⟩ * ⟨p', hp'M⟩ * ⟨p, hpM⟩⁻¹ * ⟨p', hp'M⟩⁻¹ := rfl
-    have hcomm := commute_of_mem_sup S.hij (S.theta_mem_sup hpT hpM) (S.theta_mem_sup hp'T hp'M)
+    have hcomm := SixSNorm.comm_of_mem_sup S.hij (S.theta_mem_sup hpT hpM) (S.theta_mem_sup hp'T hp'M)
     rw [e, map_mul, map_mul, map_mul, map_inv, map_inv, hcomm]
     group
   have hK' : ⁅p, p'⁆ ∈ C.K := C.mem_K.2 ⟨hcM, hθ⟩
@@ -859,16 +817,6 @@ end Grp
 section Extraspecial
 
 variable {G : Type} [Group G] [Finite G]
-
-omit [Finite G] in
-theorem eq_one_or_eq_of_mem_zpowers {x c : G} (hx2 : x * x = 1) (hc : c ∈ Subgroup.zpowers x) :
-    c = 1 ∨ c = x := by
-  obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.1 hc
-  rcases Int.even_or_odd' k with ⟨m, rfl | rfl⟩
-  · left
-    rw [zpow_mul, zpow_two, hx2, one_zpow]
-  · right
-    rw [zpow_add, zpow_mul, zpow_two, hx2, one_zpow, one_mul, zpow_one]
 
 theorem isExtraspecial_of_zpowers {P : Subgroup G} (hP2 : IsPGroup 2 ↥P) {x : G} (hxP : x ∈ P)
     (hx1 : x ≠ 1) (hx2 : x * x = 1) (hxZ : ∀ p ∈ P, p * x = x * p)
@@ -902,14 +850,14 @@ theorem isExtraspecial_of_zpowers {P : Subgroup G} (hP2 : IsPGroup 2 ↥P) {x : 
       exact ⟨_, hc, rfl⟩
     have hca : ∀ c ∈ Subgroup.zpowers x, (c : G) * a = a * c := by
       intro c hc
-      rcases eq_one_or_eq_of_mem_zpowers hx2 hc with rfl | rfl
+      rcases eq_one_or_eq_of_mem_zpowers_of_mul_self hx2 hc with rfl | rfl
       · simp
       · exact (hxZ a a.2).symm
     set c : G := ((g * a * g⁻¹ * a⁻¹ : ↥P) : G) with hcdef
     have hga : (g : G) * a * (g : G)⁻¹ = c * a := by
       rw [hcdef]; simp [mul_assoc]
     have hc2 : c * c = 1 := by
-      rcases eq_one_or_eq_of_mem_zpowers hx2 hc' with h | h
+      rcases eq_one_or_eq_of_mem_zpowers_of_mul_self hx2 hc' with h | h
       · rw [h, one_mul]
       · rw [h]; exact hx2
     have hga2 : (g : G) * ((a : G) * a) * (g : G)⁻¹ = (a : G) * a := by
@@ -1040,7 +988,7 @@ theorem extraspecial_of_sup_eq_TOf_of_bot
     refine Subgroup.eq_of_le_of_card_ge hCle ?_
     rw [Nat.card_zpowers, S.orderOf_x]
     exact Nat.succ_le_of_lt ((Subgroup.one_lt_card_iff_ne_bot _).2 hne)
-  exact SixSOne.isExtraspecial_of_zpowers (isPGroup_pCoreOf' _) hxP S.x_ne_one S.x_sq hxK hZ hCeq
+  exact SixSOne.isExtraspecial_of_zpowers (LocalAnalysis.UniquenessCase.UC6S846.isPGroup_pCoreOf _) hxP S.x_ne_one S.x_sq hxK hZ hCeq
 
 end Cfg.PiData
 

@@ -16,14 +16,6 @@ open CFSG.LocalAnalysis.AGL81TheoremCD (StandingGen)
 
 variable {G : Type} [Group G] [Finite G]
 
-theorem three_dvd_card_of_two_le_pRank {K : Subgroup G} (h : 2 ≤ CFSG.Open.pRank 3 K) :
-    3 ∣ Nat.card K := by
-  obtain ⟨E, hEK, -, hE⟩ := CFSG.SectionRank.exists_pRank (by norm_num : 1 < 3) K
-  have h3 : 3 ∣ Nat.card E := by
-    rw [hE]
-    exact dvd_pow_self 3 (by omega)
-  exact h3.trans (Subgroup.card_dvd_of_le hEK)
-
 theorem IsWitnessGen.normalizer_le_of_normalizer_le_inf_centralizer_thompsonJ_core
     (hS : StandingGen G) {P : Sylow 3 G} {M : Subgroup G} (hp : IsWitnessPrime 3 P)
     (hw : IsWitnessGen 3 P M) {T : Subgroup G} (hT : CFSG.ABGLocalTools.IsSylowOf 2 T M)
@@ -72,7 +64,7 @@ theorem IsWitnessGen.normalizer_le_of_normalizer_le_inf_centralizer_thompsonJ_co
     norm_num
   have hgb : ∀ a : G, 2 ≤ CFSG.Open.pRank 3 (M ⊓ centralizer ({a} : Set G)) →
       ¬ ¬ 3 ∣ Nat.card ↥(M ⊓ centralizer ({a} : Set G)) :=
-    fun a ha h => h (three_dvd_card_of_two_le_pRank ha)
+    fun a ha h => h (UniquenessCase.PartOne.Section8.r875le_three_dvd_card_of_two_le_pRank ha)
   by_cases h1 : I.card = 1
   · obtain ⟨L, rfl⟩ := Finset.card_eq_one.1 h1
     have hL : L ∈ ({L} : Finset (Subgroup (MulAut (IntMod (uCore M T) hU)))) :=

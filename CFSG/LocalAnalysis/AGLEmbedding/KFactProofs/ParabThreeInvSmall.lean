@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.AGLEmbedding.BlockInvThreeBasic
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.L246B113OverCertA5
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.L246B113OverCertL32
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.L246B113OverCertU33
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -38,10 +39,10 @@ theorem InvOver.of_sylow {S : Type} [Group S] [Finite S] (T₀ : Subgroup S)
     (hT₀ : IsSylowTwoOf T₀ ⊤) (h : ∀ J : Subgroup S, Subgroup.normalizer (T₀ : Set S) ≤ J →
       J ≠ Subgroup.normalizer (T₀ : Set S) → InvThree J) : InvOver S := by
   intro T J hT hTJ hne
-  obtain ⟨g, hg⟩ := exists_conj_of_isSylowTwoOf' hT₀ hT
+  obtain ⟨g, hg⟩ := Quasithin.H13.L32A.C.SkPf.exists_map_conj_eq hT₀ hT
   set e : S ≃* S := MulAut.conj g with he
   have hTe : T.map e.symm.toMonoidHom = T₀ := by
-    rw [← hg, map_map_symm']
+    rw [← hg, map_symm_map_equiv]
   have hN : (Subgroup.normalizer (T : Set S)).map e.symm.toMonoidHom =
       Subgroup.normalizer (T₀ : Set S) := by
     rw [Subgroup.map_equiv_normalizer_eq T e.symm, hTe]

@@ -114,7 +114,7 @@ theorem submoduleClosure_fixV_le_fixV {S L K : Subgroup (MulAut W)} (hKS : K ≤
 theorem sup_le_stabSub_submoduleClosure_fixV (S L : Subgroup (MulAut W)) :
     L ⊔ (S ⊓ Subgroup.normalizer (L : Set (MulAut W))) ≤
       stabSub (G6.submoduleClosure L (fixV S)) := by
-  refine sup_le (B1.le_stabSub_of_invariant ?_) (B1.le_stabSub_of_invariant ?_)
+  refine sup_le (Quasithin.le_stabSub_of_forall ?_) (Quasithin.le_stabSub_of_forall ?_)
   · intro l hl w hw
     exact submoduleClosure_map_le (X := L) (U := fixV S) hl ⟨w, hw, rfl⟩
   · intro s hs w hw

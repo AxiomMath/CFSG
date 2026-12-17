@@ -10,6 +10,9 @@ public import CFSG.LocalAnalysis.AGLEmbedding.Norton.OrdinaryProofs.SylowTranspo
 public import CFSG.LocalAnalysis.UniquenessCase.UC22P22q
 public import CFSG.LocalAnalysis.UniquenessCase.UC6K47d
 public import CFSG.LocalAnalysis.UniquenessCase.UC6S9
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.GroupTheory.Sylow_3
 
 public section
 
@@ -25,11 +28,6 @@ local notation "Z₃" => Multiplicative (ZMod 3)
 local notation "W₃" => Multiplicative (ZMod 3) ≀ᵣ Multiplicative (ZMod 3)
 
 omit [Finite G] in
-theorem uc611_mem_map_conj_iff (H : Subgroup G) (c x : G) :
-    x ∈ H.map (MulAut.conj c).toMonoidHom ↔ c⁻¹ * x * c ∈ H := by
-  rw [Subgroup.mem_map_equiv, MulAut.conj_symm_apply]
-
-omit [Finite G] in
 theorem uc611_map_conj_le {M : Subgroup G} {c : G} (hc : c ∈ M) :
     M.map (MulAut.conj c).toMonoidHom ≤ M := by
   rintro _ ⟨m, hm, rfl⟩
@@ -41,37 +39,11 @@ theorem uc611_map_conj_eq_of_le_normalizer {M K : Subgroup G} (hMK : M ≤ norma
   Subgroup.mem_normalizer_iff_map_conj_eq.mp (hMK hc)
 
 omit [Finite G] in
-theorem uc611_map_conj_centralizer (c : G) (Y : Subgroup G) :
-    (centralizer (Y : Set G)).map (MulAut.conj c).toMonoidHom =
-      centralizer ((Y.map (MulAut.conj c).toMonoidHom : Subgroup G) : Set G) := by
-  ext x
-  rw [uc611_mem_map_conj_iff, mem_centralizer_iff, mem_centralizer_iff]
-  constructor
-  · intro h y hy
-    rw [SetLike.mem_coe, uc611_mem_map_conj_iff] at hy
-    have := h _ hy
-    calc y * x = c * (c⁻¹ * y * c * (c⁻¹ * x * c)) * c⁻¹ := by group
-      _ = c * (c⁻¹ * x * c * (c⁻¹ * y * c)) * c⁻¹ := by rw [this]
-      _ = x * y := by group
-  · intro h y hy
-    have := h (c * y * c⁻¹) ((uc611_mem_map_conj_iff Y c _).2 (by simpa [mul_assoc] using hy))
-    calc y * (c⁻¹ * x * c) = c⁻¹ * (c * y * c⁻¹ * x) * c := by group
-      _ = c⁻¹ * (x * (c * y * c⁻¹)) * c := by rw [this]
-      _ = c⁻¹ * x * c * y := by group
-
-omit [Finite G] in
 theorem uc611_thompson_map_conj (P : Subgroup G) (c : G) :
     thompsonSubgroup (P.map (MulAut.conj c).toMonoidHom) =
       (thompsonSubgroup P).map (MulAut.conj c).toMonoidHom :=
   (CFSG.map_ambientMaxCardThompson_of_injective (MulAut.conj c).toMonoidHom P
     ((MulAut.conj c).injective.comp P.subtype_injective)).symm
-
-theorem uc611_le_normalizer_primeCore (M : Subgroup G) :
-    M ≤ normalizer ((rankThreePrimeCore 3 M : Subgroup G) : Set G) :=
-  (Subgroup.normal_subgroupOf_iff_le_normalizer
-    (CFSG.LocalAnalysis.RankThreeTheoremC.KFactProofs.Stroth.AlmostSimple.relPPrimeCore_le M)).1
-    (CFSG.LocalAnalysis.RankThreeTheoremC.KFactProofs.Stroth.AlmostSimple.relPPrimeCore_normal
-      Nat.prime_three M)
 
 theorem uc611_gamma_map_conj_le {k p : ℕ} {M Q : Subgroup G} (hΓ : rankThreeGamma k p Q ≤ M)
     {c : G} (hc : c ∈ M) : rankThreeGamma k p (Q.map (MulAut.conj c).toMonoidHom) ≤ M := by
@@ -85,7 +57,7 @@ theorem uc611_clauseC_conj {M Q : Subgroup G} (h : rankThreeClauseC M Q) {c : G}
   have hinj : Function.Injective (MulAut.conj c).toMonoidHom := (MulAut.conj c).injective
   have hsurj : Function.Surjective (MulAut.conj c).toMonoidHom := (MulAut.conj c).surjective
   have hKf : (rankThreePrimeCore 3 M).map (MulAut.conj c).toMonoidHom = rankThreePrimeCore 3 M :=
-    uc611_map_conj_eq_of_le_normalizer (uc611_le_normalizer_primeCore M) hc
+    uc611_map_conj_eq_of_le_normalizer (RankThreeTheoremC.max65_le_normalizer_core M) hc
   refine ⟨hsolv, ⟨(Subgroup.equivMapOfInjective Q _ hinj).symm.trans e⟩, ?_, ?_⟩
   · show rankThreeGamma 1 3 (thompsonSubgroup (Q.map (MulAut.conj c).toMonoidHom)) ≤ M
     rw [uc611_thompson_map_conj]
@@ -119,18 +91,12 @@ theorem uc611_clauseC_conj {M Q : Subgroup G} (h : rankThreeClauseC M Q) {c : G}
     · rw [← Subgroup.map_normalizer_eq_of_bijective R ⟨hinj, hsurj⟩]
       exact Subgroup.map_mono hQR
     · have := CFSG.LocalAnalysis.RankThreeTheoremC.rankThreeIsQ8CentralCyclic_map hRm (MulAut.conj c)
-      rwa [Subgroup.map_inf_eq _ _ _ hinj, uc611_map_conj_centralizer, hY'eq] at this
-
-theorem uc611_sylow_eq_map_conj {p : ℕ} [Fact p.Prime] {M Q P : Subgroup G}
-    (hQ : IsSylowOf p Q M) (hP : IsSylowOf p P M) :
-    ∃ c ∈ M, P = Q.map (MulAut.conj c).toMonoidHom := by
-  obtain ⟨c, hcM, hc⟩ := hQ.exists_mem_conj hP
-  exact ⟨c, hcM, Subgroup.ext fun x => (hc x).trans (uc611_mem_map_conj_iff Q c x).symm⟩
+      rwa [Subgroup.map_inf_eq _ _ _ hinj, ggMap_conj_centralizer, hY'eq] at this
 
 theorem uc611_clauseC_of_sylow {M Q P : Subgroup G} (hQ : IsSylowOf 3 Q M) (hP : IsSylowOf 3 P M)
     (h : rankThreeClauseC M Q) : rankThreeClauseC M P := by
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
-  obtain ⟨c, hcM, rfl⟩ := uc611_sylow_eq_map_conj hQ hP
+  obtain ⟨c, hcM, rfl⟩ := RankThreeUC.S15.normalizer_inf_le_of_sylow_aux2 hQ hP
   exact uc611_clauseC_conj h hcM
 
 local instance uc611_instDecEqWreath : DecidableEq W₃ := fun a b =>
@@ -171,26 +137,6 @@ theorem uc611_emb_injective {P : Subgroup G} (e : ↥P ≃* W₃) :
     Function.Injective (P.subtype.comp e.symm.toMonoidHom) :=
   P.subtype_injective.comp e.symm.injective
 
-omit [Finite G] in
-theorem uc611_card_le_of_abelian {P : Subgroup G} (e : ↥P ≃* W₃) {B : Subgroup G}
-    (hBP : B ≤ P) (hB : IsMulCommutative B) : Nat.card B ≤ 27 := by
-  let ι : W₃ →* G := P.subtype.comp e.symm.toMonoidHom
-  have hιinj : Function.Injective ι := P.subtype_injective.comp e.symm.injective
-  have hιsurj : ∀ b ∈ P, ∃ w, ι w = b := fun b hb => ⟨e ⟨b, hb⟩, by simp [ι]⟩
-  have hcomap : Nat.card (B.comap ι) = Nat.card B := by
-    have hrange : B ≤ ι.range := fun b hb => hιsurj b (hBP hb)
-    calc Nat.card (B.comap ι) = Nat.card ((B.comap ι).map ι) :=
-          (Subgroup.card_map_of_injective hιinj).symm
-      _ = Nat.card B := by rw [Subgroup.map_comap_eq_self hrange]
-  have := Subgroup.comap_injective_isMulCommutative B hιinj
-  rw [← hcomap]
-  by_cases hle : B.comap ι ≤ (RegularWreathProduct.rightHom : W₃ →* Z₃).ker
-  · rw [← CFSG.LocalAnalysis.RankThreeTheoremC.wreath_card_ker]
-    exact Subgroup.card_le_of_le hle
-  · have := CFSG.LocalAnalysis.RankThreeTheoremC.wreath_card_le_nine_of_not_le_ker
-      (X := B.comap ι) inferInstance hle
-    omega
-
 theorem uc611_thompson_eq_map_ker {P : Subgroup G} (e : ↥P ≃* W₃) :
     thompsonSubgroup P = (RegularWreathProduct.rightHom : W₃ →* Z₃).ker.map
       (P.subtype.comp e.symm.toMonoidHom) := by
@@ -208,7 +154,7 @@ theorem uc611_thompson_eq_map_ker {P : Subgroup G} (e : ↥P ≃* W₃) :
     (Subgroup.card_map_of_injective hιinj).trans
       CFSG.LocalAnalysis.RankThreeTheoremC.wreath_card_ker
   exact CFSG.le_ambientMaxCardThompson ⟨hA₁P, hA₁c, fun B hBP hB =>
-    (uc611_card_le_of_abelian e hBP hB).trans hA₁card.ge⟩
+    (RankThreeTheoremC.wreath_card_le_of_isMulCommutative e hBP hB).trans hA₁card.ge⟩
 
 theorem uc611_thompson_exp3 {P : Subgroup G} (e : ↥P ≃* W₃) :
     ∀ a ∈ thompsonSubgroup P, a ^ 3 = 1 := by
@@ -232,7 +178,7 @@ theorem uc611_eq_thompson_of_abelian_card {P : Subgroup G} (e : ↥P ≃* W₃) 
     (hBP : B ≤ P) (hB : IsMulCommutative B) (hcard : Nat.card B = 27) :
     B = thompsonSubgroup P := by
   have hle : B ≤ thompsonSubgroup P := CFSG.le_ambientMaxCardThompson
-    ⟨hBP, hB, fun B' hB'P hB'c => (uc611_card_le_of_abelian e hB'P hB'c).trans hcard.ge⟩
+    ⟨hBP, hB, fun B' hB'P hB'c => (RankThreeTheoremC.wreath_card_le_of_isMulCommutative e hB'P hB'c).trans hcard.ge⟩
   exact Subgroup.eq_of_le_of_card_ge hle (by rw [uc611_card_thompson e, hcard])
 
 theorem uc611_weaklyClosed {P : Subgroup G} (e : ↥P ≃* W₃) :
@@ -289,7 +235,7 @@ theorem uc611_exists_gen_of_card_three {P : Subgroup G} {X : Subgroup G}
     (hXP : X ≤ P) (hX3 : Nat.card X = 3) (hXA : ¬ X ≤ thompsonSubgroup P) :
     ∃ x ∈ X, X = zpowers x ∧ x ^ 3 = 1 ∧ x ∉ thompsonSubgroup P := by
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
-  obtain ⟨x, hxX, hxJ⟩ := IsConcreteLE.not_le_iff_exists.mp hXA
+  obtain ⟨x, hxX, hxJ⟩ := not_le_iff_exists_mem_notMem.mp hXA
   have _hxP : x ∈ P := hXP hxX
   have hx1 : x ≠ 1 := fun h => hxJ (h ▸ (thompsonSubgroup P).one_mem)
   have hx3 : x ^ 3 = 1 := by

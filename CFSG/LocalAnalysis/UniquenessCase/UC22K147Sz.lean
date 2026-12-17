@@ -15,12 +15,6 @@ namespace CFSG.LocalAnalysis.UniquenessCase.UC22.Excl147
 open Subgroup CFSG.Timmesfeld
 open CFSG.ComponentClassification.OuterAutomorphisms (Outer equivalence)
 
-private theorem orderOf_two_eq_of_ppd {ℓ k : ℕ} (h : IsPrimitivePrimeDivisor ℓ k) (hk : 0 < k) :
-    orderOf (2 : ZMod ℓ) = k := by
-  apply Nat.dvd_antisymm
-  · exact orderOf_dvd_of_pow_eq_one ((Bang.dvd_two_pow_sub_one_iff _).1 h.dvd)
-  · exact (h.dvd_sub_one_iff hk _).1 ((Bang.dvd_two_pow_sub_one_iff _).2 (pow_orderOf_eq_one _))
-
 private theorem inner_of_sq_eq_one {X : Type} [Group X] {n : ℕ}
     (hX : IsSz X n) {α : MulAut X} (hα : α ^ 2 = 1) : ∃ s : X, ∀ y, α y = s * y * s⁻¹ := by
   obtain ⟨-, -, a, ha, K, _, _, rfl, hK, ⟨e⟩⟩ := CFSG.Blueprint.LieModel.suzukiModel hX
@@ -76,7 +70,7 @@ theorem facts_of_isSz {X : Type} [Group X] [Finite X] {n : ℕ}
   have hx₀ : orderOf (e.symm x) = ℓ := by rw [MulEquiv.orderOf_eq]; exact hx
   have hsx₀ : e.symm s * e.symm x * (e.symm s)⁻¹ = (e.symm x)⁻¹ := by
     rw [← map_inv, ← map_mul, ← map_mul, hsx, map_inv]
-  refine ⟨ℓ, hℓ, hℓ2, orderOf_two_eq_of_ppd hppd (by omega), ?_⟩
+  refine ⟨ℓ, hℓ, hℓ2, Quasithin.orderOf_two_eq_of_isPrimitivePrimeDivisor hppd (by omega), ?_⟩
   refine ⟨hsimple, ⟨e.symm s, hs₀⟩, fun s' hs' => ?_, fun α hα => ?_⟩
   · obtain ⟨hss₀, hs₀1⟩ := mul_self_and_ne_one hs₀
     obtain ⟨hss', hs'1⟩ := mul_self_and_ne_one hs'

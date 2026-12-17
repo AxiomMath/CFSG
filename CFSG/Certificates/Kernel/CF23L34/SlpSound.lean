@@ -219,9 +219,6 @@ theorem pRun_rel : ∀ (prog : List (ℤ × ℤ)) {regs : List PArr} {R : List (
 
 variable {w : ℕ}
 
-theorem strictN_eq (y : Nat) (k : Nat → Nat) : strictN y k = k y := by
-  cases y <;> rfl
-
 theorem pp_of_permOK {p q : Nat} (hsz : szOK n w = true)
     (h : permOK n w (mask w) (n * w) p q = true) : PP n w p := by
   obtain ⟨h1, -, h3⟩ := CFSG.KS.Raw.Orb.permOK_facts h
@@ -236,7 +233,7 @@ theorem pp_of_permOK {p q : Nat} (hsz : szOK n w = true)
 theorem pg_of_rep {p : Nat} {g : Equiv.Perm (Fin n)} (hp : Rep n (unpack n w p) g) (x : Fin n) :
     pg w (mask w) p x = g x := by
   have := hp x
-  rw [CFSG.KC.BfsPin.unpack_getElem!, ite_eq_left x.2] at this
+  rw [WordF.getElem!_unpack, ite_eq_left x.2] at this
   exact this
 
 theorem rep_inv_of_permOK {p q : Nat} {g : Equiv.Perm (Fin n)} (hsz : szOK n w = true)
@@ -245,7 +242,7 @@ theorem rep_inv_of_permOK {p q : Nat} {g : Equiv.Perm (Fin n)} (hsz : szOK n w =
     Rep n (unpack n w q) g⁻¹ ∧ PP n w q := by
   refine ⟨fun x => ?_, pp_of_permOK hsz h2⟩
   obtain ⟨-, -, h3⟩ := CFSG.KS.Raw.Orb.permOK_facts h1
-  rw [CFSG.KC.BfsPin.unpack_getElem!, ite_eq_left x.2]
+  rw [WordF.getElem!_unpack, ite_eq_left x.2]
   have e := pg_of_rep hp (g⁻¹ x)
   rw [show g (g⁻¹ x) = x from Equiv.apply_symm_apply g x] at e
   rw [← e, (h3 _ (g⁻¹ x).2).2]
@@ -254,7 +251,7 @@ theorem wzK_nil {α : Type} (T : Nat → Nat) (c : α → Nat) : wzK n w T c [] 
 
 theorem wzK_cons {α : Type} (T : Nat → Nat) (c : α → Nat) (a : α) (L : List α) :
     wzK n w T c (a :: L) = pcomp n w (mask w) (T (c a)) (wzK n w T c L) :=
-  strictN_eq _ _
+  CFSG.KS.PF.strictN_eqP _ _
 
 theorem wzK_rep {α : Type} {T : Nat → Nat} {c : α → Nat} {V : α → Equiv.Perm (Fin n)}
     (hsz : szOK n w = true) : ∀ L : List α,
@@ -271,7 +268,7 @@ theorem wzK_rep {α : Type} {T : Nat → Nat} {c : α → Nat} {V : α → Equiv
 
 theorem tzK_cons {α : Type} (T : Nat → Nat) (c : α → Nat) (a : α) (L : List α) (x : Nat) :
     tzK w T c (a :: L) x = pg w (mask w) (T (c a)) (tzK w T c L x) :=
-  strictN_eq _ _
+  CFSG.KS.PF.strictN_eqP _ _
 
 theorem tzK_rep {α : Type} {T : Nat → Nat} {c : α → Nat} {V : α → Equiv.Perm (Fin n)} :
     ∀ L : List α, (∀ a ∈ L, Rep n (unpack n w (T (c a))) (V a)) →

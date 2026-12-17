@@ -30,10 +30,6 @@ theorem primeFormConjHom_scalar (h : UnitaryFieldData p f K) {m : ℕ}
     (GeneralLinearGroup.scalar (Fin m) d)⁻¹ = g
   rw [← (commute_scalar d (g : GL (Fin m) K)).eq, mul_inv_cancel_right]
 
-theorem unitaryNorm_pow (h : UnitaryFieldData p f K) (x : K) (k : ℕ) :
-    h.norm (x ^ k) = h.norm x ^ k := by
-  simp only [UnitaryFieldData.norm, map_pow, mul_pow]
-
 theorem isInnerAut_primeFormConjHom (h : UnitaryFieldData 2 f K)
     (A : primeFormUnitary h ((1 : GL (Fin 4) K) : Matrix (Fin 4) (Fin 4) K)) :
     IsInnerAut (primeFormConjHom h _ A) := by
@@ -77,10 +73,6 @@ theorem isInnerAut_primeFormConjHom (h : UnitaryFieldData 2 f K)
   rw [primeFormConjHom_mk, MulAut.conj_apply, ← QuotientGroup.mk_inv, ← QuotientGroup.mk_mul,
     ← QuotientGroup.mk_mul]
   rfl
-
-theorem glAut_eq_map {n : ℕ} (σ : K ≃+* K) (A : GL (Fin n) K) :
-    glAut σ A = GeneralLinearGroup.map (σ : K →+* K) A :=
-  Units.ext rfl
 
 theorem exists_eq_conj_primeFormFieldHom (h : UnitaryFieldData 2 f K)
     (hC : IsPrimeFormGram (1 : GL (Fin 4) K))

@@ -3,6 +3,7 @@ module
 public import CFSG.Quasithin.Vol2.Ch3E213MDefs
 public import CFSG.Quasithin.Vol2.Ch3E213MFam
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.X7bSylow
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -25,7 +26,7 @@ theorem e213Concl_of_sp4Member {G : Type} [Group G] [Finite G] {H T M V : Subgro
     {F₀ : Type} [Field F₀] [Finite F₀] [CharP F₀ 2] (h : Sp4Member H T M V g F₀) :
     E213Concl H T M V := by
   obtain ⟨hg, hpair, hc2, hne, -, ⟨ψ, hψs, hψk⟩, hVB⟩ := h
-  obtain ⟨e, he1, hq⟩ := CFSG.QuasithinUnique.Setup.X7b.exists_card_eq_two_pow (K := F₀)
+  obtain ⟨e, he1, hq⟩ := exists_card_eq_two_pow_of_charTwo (K := F₀)
   have hcard : (kerIn (M ⊓ Ch3n.pairI V g) (Ch3n.pairI V g)).relIndex (Ch3n.pairI V g) =
       Nat.card (antiSp F₀) := by
     rw [Subgroup.relIndex, Subgroup.index, ← hψk]

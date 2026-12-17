@@ -4,6 +4,8 @@ public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.AppDCop
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.CampbellCommuting
 public import CFSG.Quasithin.Background.C2Aux
 public import CFSG.Quasithin.EmptyFaithful.S153YA3K3
+import CFSG.Mathlib.Topology.EMetricSpace.PairReduction
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
 
 public section
 
@@ -16,10 +18,6 @@ open CFSG.Quasithin.YG.DoubleA3
 open CFSG.Open CFSG.Quasithin CFSG.QuasithinUnique CFSG.QuasithinUnique.DoubleA3
 
 variable {G : Type} [Group G] [Finite G] {H S L : Subgroup G} {s : G}
-
-omit [Finite G] in
-theorem iSup_fin_two_eq (f : Fin 2 → Subgroup G) : (⨆ i, f i) = f 0 ⊔ f 1 :=
-  le_antisymm (iSup_le fun i => by fin_cases i <;> simp) (sup_le (le_iSup f 0) (le_iSup f 1))
 
 @[expose] def conjK {K : Subgroup G} {q : G} (hq : q ∈ Subgroup.normalizer (K : Set G)) :
     ↥K ≃* ↥K where
@@ -55,22 +53,22 @@ theorem hQ_cent :
       conjSubgroup (![L, conjR L s] i) t = ![L, conjR L s] j := by
     intro t ht i
     fin_cases i
-    · rcases h.conj_cases (hU0 h) ht with ⟨-, a⟩ | ⟨-, a⟩
+    · rcases h.conj_cases (C56.blockU0_eq_pCoreOf h) ht with ⟨-, a⟩ | ⟨-, a⟩
       · exact ⟨0, a⟩
       · exact ⟨1, a⟩
     · have hst : s * t ∈ S := S.mul_mem h.s_mem ht
       have e : conjSubgroup (conjR L s) t = conjR L (s * t) := conjSubgroup_conjSubgroup L s t
-      rcases h.conj_cases (hU0 h) hst with ⟨-, a⟩ | ⟨-, a⟩
+      rcases h.conj_cases (C56.blockU0_eq_pCoreOf h) hst with ⟨-, a⟩ | ⟨-, a⟩
       · exact ⟨0, by show conjSubgroup (conjR L s) t = L; rw [e]; exact a⟩
       · exact ⟨1, by show conjSubgroup (conjR L s) t = conjR L s; rw [e]; exact a⟩
   have hKT : (⨆ i : Fin 2, ![L, conjR L s] i) ⊔ S = H := by
-    rw [iSup_fin_two_eq]
+    rw [CFSG.iSup_fin_two_eq]
     show L ⊔ conjR L s ⊔ S = H
     rw [← h.join, ← h.cs.eq_join]
   have := Setup.Campbell.commuting_short_product_core_centralizer h.cs.sylow (s := 2) (by norm_num)
     ![L, conjR L s] hL hcomm hperm hKT
   have hU : (⨆ i : Fin 2, blockU (![L, conjR L s] i)) = blockU L ⊔ blockU2 L s := by
-    rw [iSup_fin_two_eq]
+    rw [CFSG.iSup_fin_two_eq]
     show blockU L ⊔ blockU (conjR L s) = blockU L ⊔ blockU2 L s
     rw [blockU_conjR]
     rfl
@@ -92,7 +90,7 @@ theorem U_inf_D : (blockU L ⊔ blockU2 L s) ⊓ blockD S L = ⊥ := by
 theorem card_K : Nat.card ↥(conjJoin S L) = 144 := by
   have hA := h.isA4
   have hAs := h.isA4s
-  have := C5.card_sup_mul_card_inf_of_le_normalizer (C5.le_normalizer_of_commute h.comm_elem)
+  have := C5.card_sup_mul_card_inf_of_le_normalizer (shift_le_normalizer_of_comm h.comm_elem)
   rw [h.inf_Ls, Subgroup.card_bot, mul_one, hA.card_L, hAs.card_L] at this
   rw [h.join]
   omega
@@ -105,7 +103,7 @@ variable {h}
 
 include h in
 theorem U_le_Q : blockU L ⊔ blockU2 L s ≤ pCoreOf 2 H := by
-  rw [← hUeq h, hU0 h]
+  rw [← hUeq h, C56.blockU0_eq_pCoreOf h]
   exact C56.pCoreOf_conjJoin_le h.cs
 
 theorem Q_le_sup_D (sp : Spec h) :
@@ -154,7 +152,7 @@ theorem Q_le_sup_D (sp : Spec h) :
       rw [e2]
       exact mul_mem hq this
     have heS : e ∈ S ⊓ conjJoin S L := ⟨C56.pCoreOf_le_S h.cs heQ, heK⟩
-    rw [h.inf_S_L0 (hU0 h) hU0S, hUeq h] at heS
+    rw [h.inf_S_L0 (C56.blockU0_eq_pCoreOf h) hU0S, hUeq h] at heS
     exact heS
   obtain ⟨n, hn, hφ⟩ := exists_conj_of_trivial_on_quotient (U.subgroupOf K) hNab hN
     (card_K h) (conjK hqN) h1 h2

@@ -3,6 +3,7 @@ module
 
 public import Certificates.Kernel.Sporadic.L2.G5
 public import Certificates.Kernel.Sporadic.Q3A.Tits
+import CFSG.Init.Core
 
 public section
 
@@ -23,10 +24,10 @@ theorem basicK_parts : RHO ≠ pidn 1782 11 ∧ memXK RHO = true ∧ memXK T1 = 
     commK2 W0 (pc RHO (pc W0 RHOI)) = true ∧ W0 ≠ pc RHO (pc W0 RHOI) := by
   have h := kBasic
   unfold basicK at h
-  rw [band, band, band, band, band, band, band] at h
+  rw [CFSG.KS.bAnd_iff, CFSG.KS.bAnd_iff, CFSG.KS.bAnd_iff, CFSG.KS.bAnd_iff, CFSG.KS.bAnd_iff, CFSG.KS.bAnd_iff, CFSG.KS.bAnd_iff] at h
   obtain ⟨h1, h2, h3, h4, h5, h6, h7, h8⟩ := h
-  exact ⟨fun e => by rw [nbeq.2 e] at h1; exact Bool.false_ne_true h1, h2, h3, h4, h5, h6,
-    h7, fun e => by rw [nbeq.2 e] at h8; exact Bool.false_ne_true h8⟩
+  exact ⟨fun e => by rw [CFSG.beq_eq_true.2 e] at h1; exact Bool.false_ne_true h1, h2, h3, h4, h5, h6,
+    h7, fun e => by rw [CFSG.beq_eq_true.2 e] at h8; exact Bool.false_ne_true h8⟩
 
 theorem pW1 : P (rhoConj w0Arr) (pc RHO (pc W0 RHOI)) := p_conj pRho pRhoI pW0
 
@@ -36,10 +37,10 @@ theorem commA_P2 {a b : Array Nat} {A B : Nat} (ha : P a A) (hb : P b B) :
 theorem pX_comm {s : Nat} (hs : s < 2) : commK2 (XG s) RHO = true ∧ OddCore.msift (XG s) = true := by
   interval_cases s
   · have h := Q3AK.kX0
-    rw [band] at h
+    rw [CFSG.KS.bAnd_iff] at h
     exact h
   · have h := Q3AK.kX1
-    rw [band] at h
+    rw [CFSG.KS.bAnd_iff] at h
     exact h
 
 theorem basicOK_true : basicOK = true := by
@@ -59,7 +60,7 @@ theorem basicOK_true : basicOK = true := by
   · rw [eqA_P (p_comp pRho (p_comp pRho pRho)) pidn_P]
     exact Q3AK.kRho3
   · rw [eqA_P pRho pidn_P]
-    exact Q3AG.nbeq_false b1
+    exact CFSG.KC.SlpM.chk_beq_false b1
   · exact L2XCG.memX_of pRho.1 pRho.2 b2
   · rw [pT1.1]
     exact (invEqK_sound b4).2
@@ -71,7 +72,7 @@ theorem basicOK_true : basicOK = true := by
   · rw [commA_P2 pW0 pW1]
     exact b7
   · rw [eqA_P pW0 pW1]
-    exact Q3AG.nbeq_false b8
+    exact CFSG.KC.SlpM.chk_beq_false b8
 
 theorem classOK_true : classOK = true := by
   have hS := Q3AG.pS1

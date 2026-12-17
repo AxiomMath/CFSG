@@ -1,6 +1,7 @@
 module
 
 public import CFSG.RankThree.PartOne.U5K.Hyp.Para
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
 
 public section
 
@@ -39,7 +40,7 @@ theorem Phi_mem_normalizer_Sh (x : Gam hK) (hx : x.1.right = 1)
     (hl : lmat x = oddDiag hK A d) :
     Phi hK x ∈ Subgroup.normalizer (Sh hK : Set (MulAut (hypPSU hK 2 1))) := by
   have := finite_mulAut_hyp hK
-  refine mem_normalizer_of_conj_le fun ρ hρ => ?_
+  refine mem_normalizer_of_forall fun ρ hρ => ?_
   obtain ⟨s, hs, rfl⟩ := hρ
   refine ⟨act hK x s, act_mem_Ssub_of_oddDiag x hx hA hd hl hs, ?_⟩
   exact (Phi_mul_innM_mul_inv x s).symm

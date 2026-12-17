@@ -8,6 +8,9 @@ public import CFSG.LocalAnalysis.QuasithinUnique.Ch1.L122ASimple
 public import CFSG.LinearAlgebra.LinearGroups.TameProjectiveSubgroups
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.External.Huppert.XI.example_1_3
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.PSL2Cardinality
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Dihedral
+import CFSG.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Projective
+import CFSG.Shared.Mathlib.RepresentationTheory.Irreducible
 
 public section
 
@@ -26,7 +29,7 @@ theorem nonempty_sl2_mulEquiv_pgl2 :
     Finite.of_surjective _ Matrix.ProjGenLinGroup.mk_surjective
   have hcard : Nat.card (PSL2MatrixGroup K) = Nat.card (Matrix.ProjGenLinGroup (Fin 2) K) := by
     rw [Nat.card_congr (CFSG.Walter.psl2MulEquivSL2OfCharTwo (K := K)).toEquiv,
-      CFSG.GorensteinWalter.sl2_card_formula, CFSG.BenderSuzuki.External.huppertXI13_card_pgl2]
+      CFSG.GorensteinWalter.sl2_card_formula, huppertXI13_card_pgl2]
   exact ⟨CFSG.Walter.psl2MulEquivSL2OfCharTwo.symm.trans (MulEquiv.ofBijective _
     ((Nat.bijective_iff_injective_and_card _).2
       ⟨CFSG.Glauberman.Dickson.h826_pslToPGL_injective, hcard⟩))⟩
@@ -63,7 +66,7 @@ theorem exists_sl2_mulEquiv {F : Type} [Field F] [Finite F]
   · exact absurd (fun a b => hel.toIsMulCommutative.is_comm.comm a b) hnc
   · exact absurd (fun a b => hcyc.isMulCommutative.is_comm.comm a b) hnc
   · have : NeZero z := ⟨by omega⟩
-    have := CFSG.LinearGroups.isSolvable_dihedralGroup z
+    have := isSolvable_dihedralGroup z
     exact absurd (Group.isSolvable_of_isSolvable_injective (f := eD.toMonoidHom) eD.injective)
       hsolv
   · have : Group.IsSolvable (alternatingGroup (Fin 4)) := alternatingGroup.isSolvable (by simp)

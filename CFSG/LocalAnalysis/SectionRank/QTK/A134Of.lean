@@ -32,7 +32,7 @@ theorem a134Fact_of'
         CFSG.Quasithin.IsSU3 8 ↥M₁ ∧ CFSG.Open.pRank 3 (M₁ ⊔ M₂) = 3)
   · obtain ⟨M₁, M₂, hM₁, hM₂, hMne, hlayer, hsu⟩ := hexc
     have hc : ∀ {L : Subgroup H}, CFSG.IsComponent L → L = M₁ ∨ L = M₂ := fun hL =>
-      eq_or_eq_of_layer_eq_sup hM₁ hM₂ hlayer hL
+      OddStandard.AltStdSec.eq_or_eq_of_isComponent_of_layer hM₁ hM₂ hlayer hL
     rcases hc h₁ with h1 | h1 <;> rcases hc h₂ with h2 | h2
     · exact absurd (h1.trans h2.symm) hne
     · subst h1 h2
@@ -59,9 +59,9 @@ theorem a134Fact_of'
     have hxr : x ^ r₀ = 1 := by rw [← hxo]; exact pow_orderOf_eq_one x
     have hxc : Nat.card (zpowers x) = r₀ ^ 1 := by rw [Nat.card_zpowers, hxo, pow_one]
     have hN1 : 1 ≤ CFSG.Open.pRank r₀ (normalizer (R₀ : Set (↥L₁ ⧸ center ↥L₁))) :=
-      le_pRank_of_le hr₀.one_lt (zpowers_le.2 hxN) (isElemAbelian_zpowers hxr) hxc
+      le_pRank hr₀.one_lt (zpowers_le.2 hxN) (isElemAbelian_zpowers hxr) hxc
     have hT1 : 1 ≤ CFSG.Open.pRank r₀ (⊤ : Subgroup (↥L₁ ⧸ center ↥L₁)) :=
-      le_pRank_of_le hr₀.one_lt le_top (isElemAbelian_zpowers hxr) hxc
+      le_pRank hr₀.one_lt le_top (isElemAbelian_zpowers hxr) hxc
     refine ⟨fun L hL ⟨eL⟩ => ?_, Or.inl ?_⟩
     · by_contra hcon
       push Not at hcon

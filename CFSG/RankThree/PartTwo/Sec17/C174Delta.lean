@@ -33,46 +33,6 @@ omit [Finite G] in
 theorem pPrimeCoreOf_three_le (K : Subgroup G) : pPrimeCoreOf 3 K ≤ K :=
   Subgroup.map_subtype_le _
 
-theorem not_three_dvd_of_oPrimeResidualOf_eq_bot {Y : Subgroup G}
-    (hY : oPrimeResidualOf 3 Y = ⊥) : ¬ 3 ∣ Nat.card Y := by
-  intro h3
-  have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
-  obtain ⟨x, hx⟩ := exists_prime_orderOf_dvd_card' (G := Y) 3 h3
-  have hmem : (x : G) ∈ oPrimeResidualOf 3 Y := by
-    rw [oPrimeResidualOf_eq_closure]
-    apply Subgroup.subset_closure
-    refine ⟨x.2, 1, ?_⟩
-    have h1 : x ^ 3 = 1 := by
-      have := pow_orderOf_eq_one x
-      rwa [hx] at this
-    have h2 : (x : G) ^ 3 = 1 := by
-      have := congrArg Subtype.val h1
-      simpa using this
-    simpa using h2
-  rw [hY, Subgroup.mem_bot] at hmem
-  have hx1 : x = 1 := Subtype.ext (by simpa using hmem)
-  rw [hx1, orderOf_one] at hx
-  norm_num at hx
-
-omit [Finite G] in
-theorem conj_mem_pCoreOf {Z : Subgroup G} {z r : G} (hz : z ∈ Z)
-    (hr : r ∈ CFSG.Open.pCoreOf 2 Z) : z * r * z⁻¹ ∈ CFSG.Open.pCoreOf 2 Z := by
-  rw [CFSG.openPCoreOf_eq_map_pCore] at hr ⊢
-  obtain ⟨p, hp, rfl⟩ := Subgroup.mem_map.mp hr
-  have hn : (CFSG.pCore 2 Z).Normal := CFSG.pCore_normal
-  exact Subgroup.mem_map.mpr ⟨(⟨z, hz⟩ : Z) * p * (⟨z, hz⟩ : Z)⁻¹, hn.conj_mem p hp _, rfl⟩
-
-omit [Finite G] in
-theorem commutator_pCoreOf_le (Z : Subgroup G) :
-    ⁅CFSG.Open.pCoreOf 2 Z, Z⁆ ≤ CFSG.Open.pCoreOf 2 Z := by
-  rw [Subgroup.commutator_le]
-  intro r hr z hz
-  rw [commutatorElement_def]
-  have h1 := conj_mem_pCoreOf hz ((CFSG.Open.pCoreOf 2 Z).inv_mem hr)
-  have h2 := (CFSG.Open.pCoreOf 2 Z).mul_mem hr h1
-  convert h2 using 1
-  group
-
 theorem le_centralizer_of_piOf_two (h1411 : Item1411_1 A (lB A)) {T U : Subgroup G}
     (hT : T ∈ scriptQPiStar A (lB A) ⊤ (piOf 2)) (hTC : T ≤ Subgroup.centralizer (A : Set G))
     (hU : U ∈ scriptQPi A (lB A) ⊤ (piOf 2)) : U ≤ Subgroup.centralizer (A : Set G) := by
@@ -103,7 +63,7 @@ theorem eq_bot_of_structure {Z : Subgroup G} (hZA : Z = ⁅Z, A⁆)
   have h1 : ⁅⁅A, CFSG.Open.pCoreOf 2 Z⁆, Z⁆ = ⊥ := by
     rw [hAR, Subgroup.commutator_bot_left]
   have h2 : ⁅⁅CFSG.Open.pCoreOf 2 Z, Z⁆, A⁆ = ⊥ :=
-    le_bot_iff.mp ((Subgroup.commutator_mono (commutator_pCoreOf_le Z) le_rfl).trans hRA.le)
+    le_bot_iff.mp ((Subgroup.commutator_mono (ASVolI.burnsideC6h_c63_commutator_le_pCore Z) le_rfl).trans hRA.le)
   have h3 := Subgroup.commutator_commutator_eq_bot_of_rotate h1 h2
   rw [← hZA] at h3
   have hZR : Z ≤ Subgroup.centralizer (CFSG.Open.pCoreOf 2 Z : Set G) :=
@@ -115,11 +75,11 @@ theorem eq_bot_of_structure {Z : Subgroup G} (hZA : Z = ⁅Z, A⁆)
       intro k hk
       rw [hF] at hk
       apply Subtype.ext
-      have hkR : (k : G) ∈ CFSG.Open.pCoreOf 2 Z := (CFSG.mem_openPCoreOf_iff k).mpr hk
+      have hkR : (k : G) ∈ CFSG.Open.pCoreOf 2 Z := (PropU.pu_mem_pCoreOf_iff k).mpr hk
       exact Subgroup.mem_centralizer_iff.mp (hZR hz) (k : G) hkR
     have hx : (⟨z, hz⟩ : Z) ∈ generalizedFitting ↥Z := centralizer_generalizedFitting_le ↥Z hxc
     rw [hF] at hx
-    exact (CFSG.mem_openPCoreOf_iff (⟨z, hz⟩ : Z)).mpr hx
+    exact (PropU.pu_mem_pCoreOf_iff (⟨z, hz⟩ : Z)).mpr hx
   have hZA_bot : ⁅Z, A⁆ = ⊥ :=
     Subgroup.commutator_eq_bot_iff_le_centralizer.mpr (hZR'.trans hRC)
   exact hZA.trans hZA_bot
@@ -155,7 +115,7 @@ theorem deltaZero_cQuot_sup_ne_bot (h : Sec17Std G A c L Y₀) (h146 : Item146 A
   have hAY : A ≤ Subgroup.normalizer (Y : Set G) := hY3.1.1.2
   have hYQ : Y ∈ scriptQ A (lB A) :=
     Sec16.Proof165.mem_scriptQ_of_three hA h146 hYΔ hAY
-      (not_three_dvd_of_oPrimeResidualOf_eq_bot hYres)
+      (Sec14.not_three_dvd_of_oPrimeResidualOf_eq_bot hYres)
   have hZbot : deltaZero A (lB A) Y = ⊥ :=
     eq_bot_of_structure (Sec16.deltaZero_eq_commutator Y) (h167 Y hY).1
       (le_centralizer_of_piOf_two h1411 hT hTC
@@ -201,8 +161,8 @@ theorem c174F3_pCoreOf_ne_bot {H Z : Subgroup G}
     (CFSG.pCore_isPGroup (p := 2) (G := ↥Z)).map Z.subtype
   have hHN : H ≤ Subgroup.normalizer ((CFSG.pCore 2 ↥Z).map Z.subtype : Set G) := by
     intro g hg
-    exact CFSG.LieType.BorelTits.normalizer_le_normalizer_map_of_characteristic
-      (H := Z) (CFSG.pCore 2 ↥Z) (hHZ hg)
+    exact Holt.General.NoRelevant.normalizer_le_normalizer_map
+      (M := Z) (CFSG.pCore 2 ↥Z) (hHZ hg)
   have hkey : (CFSG.pCore 2 ↥Z).map Z.subtype ≤ CFSG.Open.pCoreOf 2 H :=
     CFSG.LieType.BorelTits.le_pCoreOf_of_le_normalizer (r := 2) hNle hHN hNp
   intro hbot0
@@ -226,22 +186,6 @@ theorem pCoreOf_delta_cQuot_sup_ne_bot (h : Sec17Std G A c L Y₀) (h149 : Item1
     exact le_sup_left
   exact c174F3_pCoreOf_ne_bot hZH hnorm hne hZfit
 
-omit [Finite G] in
-theorem oPrimeResidualOf_bot_aux {Y : Subgroup G} (hY3 : ¬ 3 ∣ Nat.card Y) :
-    oPrimeResidualOf 3 Y = ⊥ := by
-  have key : oPrimeResidual 3 ↥Y = ⊥ := by
-    unfold oPrimeResidual
-    rw [Subgroup.closure_eq_bot_iff]
-    rintro x ⟨k, hk⟩
-    have hdvd : orderOf x ∣ Nat.gcd (3 ^ k) (Nat.card ↥Y) :=
-      Nat.dvd_gcd (orderOf_dvd_of_pow_eq_one hk) (orderOf_dvd_natCard x)
-    rw [Nat.Coprime.gcd_eq_one (Nat.Coprime.pow_left k
-      ((Nat.Prime.coprime_iff_not_dvd Nat.prime_three).mpr hY3)), Nat.dvd_one,
-      orderOf_eq_one_iff] at hdvd
-    exact hdvd
-  unfold oPrimeResidualOf
-  rw [key, Subgroup.map_bot]
-
 theorem delta_mem_scriptY1 (_hA : IsE27 A) (_h146 : Item146 A (lB A)) {Z M : Subgroup G}
     (hZM : Z ≤ M) (hM : M ≠ ⊤) (h3 : ¬ 3 ∣ Nat.card ↥(delta A (lB A) Z))
     (h2 : CFSG.Open.pCoreOf 2 (delta A (lB A) Z) ≠ ⊥) :
@@ -256,7 +200,7 @@ theorem delta_mem_scriptY1 (_hA : IsE27 A) (_h146 : Item146 A (lB A)) {Z M : Sub
     le_normalizer_delta Z
   have hDD : delta A (lB A) Z = delta A (lB A) (delta A (lB A) Z) :=
     (delta_delta Z).symm
-  have hO : oPrimeResidualOf 3 (delta A (lB A) Z) = ⊥ := oPrimeResidualOf_bot_aux h3
+  have hO : oPrimeResidualOf 3 (delta A (lB A) Z) = ⊥ := Proof176Steps.oPrimeResidualOf_eq_bot h3
   exact ⟨⟨⟨⟨hDtop, hAD⟩, h2⟩, hDD⟩, hO⟩
 
 omit [Finite G] in

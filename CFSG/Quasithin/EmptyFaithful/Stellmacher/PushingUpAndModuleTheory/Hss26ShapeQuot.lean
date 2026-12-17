@@ -1,6 +1,8 @@
 module
 
 public import CFSG.Quasithin.EmptyFaithful.Stellmacher.CriticalDistanceGeometry.SmallGroups
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
 
 public section
 
@@ -57,7 +59,7 @@ theorem sylow5_normal [Finite Q] {a : ℕ} (ha : a ≤ 3) (hQ : Nat.card Q = 5 *
   obtain ⟨P⟩ := (inferInstance : Nonempty (Sylow 5 Q))
   have hf : (Nat.card Q).factorization 5 = 1 := by
     rw [hQ, Nat.factorization_mul (by norm_num) (pow_ne_zero _ (by norm_num)),
-      Nat.factorization_pow, Finsupp.add_apply, Finsupp.smul_apply,
+      Nat.factorization_pow, add_apply, smul_apply,
       Nat.Prime.factorization Nat.prime_five, Finsupp.single_eq_same,
       Nat.factorization_eq_zero_of_not_dvd (show ¬ 5 ∣ 2 by norm_num)]
     simp
@@ -93,9 +95,6 @@ theorem sylow5_normal [Finite Q] {a : ℕ} (ha : a ≤ 3) (hQ : Nat.card Q = 5 *
 end Abstract
 
 section PermFive
-
-theorem perm5_no_commute : ∀ y : Perm (Fin 5), y ^ 5 = 1 → y ≠ 1 →
-    ∀ t : Perm (Fin 5), t * t = 1 → t ≠ 1 → t * y ≠ y * t := by decide +kernel
 
 theorem commute_or_inv {G : Type*} [Group G] {v y : G} (hv : v * v = 1) (hy : orderOf y = 5)
     (hj : ∃ j : Fin 5, v * y * v⁻¹ = y ^ (j : ℕ)) : v * y = y * v ∨ v * y * v⁻¹ = y⁻¹ := by
@@ -138,7 +137,7 @@ theorem mem_zpowers_fin {G : Type*} [Group G] {y x : G} (hy : orderOf y = 5)
 theorem perm5_no_index_three (K : Subgroup (Perm (Fin 5))) (hK : K.index = 3) : False := by
   have hKc : Nat.card K = 40 := by
     have := K.card_mul_index
-    rw [hK, card_perm5] at this
+    rw [hK, card_perm_five] at this
     omega
   set C := K.normalCore with hC
   have hCK : C ≤ K := Subgroup.normalCore_le K
@@ -155,7 +154,7 @@ theorem perm5_no_index_three (K : Subgroup (Perm (Fin 5))) (hK : K.index = 3) : 
     exact h2.trans (by decide)
   have hC20 : 20 ≤ Nat.card C := by
     have h1 := C.card_mul_index
-    rw [card_perm5] at h1
+    rw [card_perm_five] at h1
     by_contra hlt
     push Not at hlt
     have h2 : Nat.card C * C.index ≤ 19 * 6 := Nat.mul_le_mul (by omega) hidx
@@ -163,7 +162,7 @@ theorem perm5_no_index_three (K : Subgroup (Perm (Fin 5))) (hK : K.index = 3) : 
   have hnot : ¬ IsPGroup 2 C := by
     intro hp
     obtain ⟨k, hk⟩ := (IsPGroup.iff_card).mp hp
-    have hd : 2 ^ k ∣ 120 := hk ▸ (card_perm5 ▸ Subgroup.card_subgroup_dvd_card C)
+    have hd : 2 ^ k ∣ 120 := hk ▸ (card_perm_five ▸ Subgroup.card_subgroup_dvd_card C)
     have hk5 : 5 ≤ k := by
       by_contra hlt
       push Not at hlt
@@ -189,14 +188,14 @@ theorem eq_alternatingGroup_of_card_sixty (K : Subgroup (Perm (Fin 5))) (h : Nat
     K = alternatingGroup (Fin 5) := by
   apply Equiv.Perm.eq_alternatingGroup_of_index_eq_two
   have h1 := K.card_mul_index
-  rw [h, card_perm5] at h1
+  rw [h, card_perm_five] at h1
   omega
 
 theorem perm5_shape (K : Subgroup (Perm (Fin 5))) {T : Subgroup ↥K} (hT : IsPGroup 2 T)
     (hTi : ¬ 2 ∣ T.index) (hT0 : T ≠ ⊥) (hK : NoNormalTwo ↥K) :
     Nonempty (↥K ≃* Perm (Fin 3)) ∨ K = alternatingGroup (Fin 5) ∨ K = ⊤ ∨
       ∃ y ∈ K, orderOf y = 5 ∧ ∀ t ∈ K, t * t = 1 → t ≠ 1 → t * y * t⁻¹ = y⁻¹ := by
-  have h120 : Nat.card K ∣ 120 := card_perm5 ▸ Subgroup.card_subgroup_dvd_card K
+  have h120 : Nat.card K ∣ 120 := card_perm_five ▸ Subgroup.card_subgroup_dvd_card K
   have hmul := T.card_mul_index
   obtain ⟨a, ha⟩ := (IsPGroup.iff_card).mp hT
   have hT2 : 1 < Nat.card T := (Subgroup.one_lt_card_iff_ne_bot T).mpr hT0
@@ -227,7 +226,7 @@ theorem perm5_shape (K : Subgroup (Perm (Fin 5))) {T : Subgroup ↥K} (hT : IsPG
       rintro rfl
       apply perm5_no_index_three K
       have := K.card_mul_index
-      rw [hKc, card_perm5] at this
+      rw [hKc, card_perm_five] at this
       omega
     have h5 : 5 ∣ Nat.card K := ⟨2 ^ a, hKc⟩
     have : Fact (Nat.Prime 5) := ⟨Nat.prime_five⟩
@@ -242,12 +241,12 @@ theorem perm5_shape (K : Subgroup (Perm (Fin 5))) {T : Subgroup ↥K} (hT : IsPG
     have h2 : t * y' * t⁻¹ ∈ Subgroup.zpowers (y' : Perm (Fin 5)) :=
       Subgroup.mem_zpowers_iff.2 ⟨n, by simpa using congrArg Subtype.val hn⟩
     exact (commute_or_inv ht2 hy (mem_zpowers_fin hy h2 |>.imp fun j hj => hj)).resolve_left
-      (perm5_no_commute _ hy5 hy1 t ht2 ht1)
+      (qa_no_commute _ hy5 hy1 t ht2 ht1)
   · have h15 : 15 ∣ Nat.card K := Dvd.intro_left _ hmul
     have hA := alt5_le_of_dvd K h15
     have hA60 : Nat.card (alternatingGroup (Fin 5)) = 60 := by
       have h := two_mul_nat_card_alternatingGroup (α := Fin 5)
-      rw [card_perm5] at h
+      rw [card_perm_five] at h
       omega
     have h60 : 60 ∣ Nat.card K := hA60 ▸ Subgroup.card_dvd_of_le hA
     have hle : Nat.card K ≤ 120 := Nat.le_of_dvd (by norm_num) h120
@@ -255,12 +254,12 @@ theorem perm5_shape (K : Subgroup (Perm (Fin 5))) {T : Subgroup ↥K} (hT : IsPG
     have hc : Nat.card K = 60 ∨ Nat.card K = 120 := by omega
     rcases hc with hc | hc
     · exact Or.inr (Or.inl (eq_alternatingGroup_of_card_sixty K hc))
-    · exact Or.inr (Or.inr (Or.inl (Subgroup.eq_top_of_card_eq K (by rw [card_perm5]; exact hc))))
+    · exact Or.inr (Or.inr (Or.inl (Subgroup.eq_top_of_card_eq K (by rw [card_perm_five]; exact hc))))
 
 theorem perm3_shape (K : Subgroup (Perm (Fin 3))) {T : Subgroup ↥K} (hT : IsPGroup 2 T)
     (hTi : ¬ 2 ∣ T.index) (hT0 : T ≠ ⊥) (hK : NoNormalTwo ↥K) :
     Nonempty (↥K ≃* Perm (Fin 3)) := by
-  have h6 : Nat.card K ∣ 6 := card_perm3 ▸ Subgroup.card_subgroup_dvd_card K
+  have h6 : Nat.card K ∣ 6 := card_perm_three ▸ Subgroup.card_subgroup_dvd_card K
   have hmul := T.card_mul_index
   obtain ⟨m, hm⟩ : ∃ m, T.index = m := ⟨_, rfl⟩
   rw [hm] at hmul hTi

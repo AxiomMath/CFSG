@@ -175,3 +175,17 @@ public instance instIsSemisimpleRing' [AddGroup G] [NeZero (Fintype.card G : k)]
 end Submodule
 
 end MonoidAlgebra
+
+namespace CFSG
+open scoped commutatorElement
+variable {K : Type} [Field K] [Finite K]
+
+end CFSG
+
+namespace CFSG.Quasithin.SimsG4
+variable {F : Type} [Field F] {V : Type} [AddCommGroup V] [Module F V]
+
+public theorem inv_mul_apply (g : V ≃ₗ[F] V) (y : V) : g⁻¹ (g y) = y :=
+  congrArg (fun e : V ≃ₗ[F] V => e y) (inv_mul_cancel g)
+
+end CFSG.Quasithin.SimsG4

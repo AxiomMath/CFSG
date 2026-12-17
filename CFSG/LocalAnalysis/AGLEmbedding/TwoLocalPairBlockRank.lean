@@ -8,6 +8,7 @@ public import CFSG.LocalAnalysis.AGLEmbedding.WeakBlockBasic
 public import CFSG.LocalAnalysis.AGLEmbedding.WeakBlockInputs
 import CFSG.LocalAnalysis.AGLEmbedding.PushingUpLemmas
 import CFSG.LocalAnalysis.AGLEmbedding.ResidualToolsAux
+import CFSG.Shared.Mathlib.GroupTheory.PGroup_2
 
 public section
 
@@ -107,7 +108,7 @@ theorem relIndex_le_pRank_three (h : TwoLocalPair M H)
   have hn : (g j)⁻¹ * g i ∈ Subgroup.normalizer (L : Set G) := by
     rw [Subgroup.mem_normalizer_iff_map_conj_eq]
     change L.map (MulAut.conj ((g j)⁻¹ * g i)).toMonoidHom = L
-    rw [map_conj_mul_eq, hij, ← map_conj_mul_eq, inv_mul_cancel]
+    rw [RankThreeEvenClassification.Helpers.subgroup_map_conj_mul, hij, ← RankThreeEvenClassification.Helpers.subgroup_map_conj_mul, inv_mul_cancel]
     ext x
     simp
   have hmem : (Quotient.out (e j))⁻¹ * Quotient.out (e i) ∈ NA := by

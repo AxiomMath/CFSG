@@ -5,6 +5,7 @@ import CFSG.RankThree.PartTwo.Sec18.Tools
 import CFSG.RankThree.PartTwo.Source.GammaTwoSubgroups
 import CFSG.RankThree.CentralCover.FourGroupWitness
 import CFSG.RankThree.PartTwo.Sec18.Transport
+import CFSG.Shared.Mathlib.SetTheory.Cardinal.Finite_5
 
 public section
 
@@ -114,7 +115,7 @@ theorem le_of_commutator_le_of_gamma_le {E M B R K : Subgroup G} (hE : IsE27 E)
     (IsPGroup.of_card (n := 3) (by rw [hE.2]; norm_num) : IsPGroup 3 E).to_le hBE
   have hBR : B ⊓ R = ⊥ := Source.inf_eq_bot_of_isPGroup (by norm_num) hB3 hR2
   have hcard : Nat.card (B ⊔ R : Subgroup G) = Nat.card B * Nat.card R := by
-    rw [sup_comm, CFSG.RankThree.CentralCover.card_sup_eq_mul_of_le_normalizer (hBE.trans hER)
+    rw [sup_comm, inv_card_sup (hBE.trans hER)
       (by rw [inf_comm]; exact hBR), mul_comm]
   have hsyl : CFSG.ABGLocalTools.IsSylowOf 3 B (B ⊔ R) := by
     rw [CFSG.ABGLocalTools.isSylowOf_iff]
@@ -156,7 +157,7 @@ theorem le_of_item183One (h183 : Item183One) {A M : Subgroup G} (h : Sec18Std G 
   have hB9 : 9 ≤ Nat.card B :=
     nine_le_card_of_not_subset_zpowers (fun x hx => hE.1.2 x (hBE hx)) (by rwa [hB])
   have hB2 : 2 ≤ CFSG.Open.pRank 3 B :=
-    two_le_pRank_of_elemAbelian (isElemAbelian_of_le hE.1 hBE) hB9
+    two_le_pRank_of_elemAbelian (Sec5.isElemAbelian_of_le hE.1 hBE) hB9
   have hcomm : ∀ k ∈ K, ∀ b ∈ B, k * b * k⁻¹ * b⁻¹ ∈ R := by
     intro k hk b hb
     have h1 := R.inv_mem ((hmem b hb).2 k hk)

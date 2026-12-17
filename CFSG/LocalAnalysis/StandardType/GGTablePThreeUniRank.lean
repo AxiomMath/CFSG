@@ -5,7 +5,6 @@ import CFSG.RankThree.PartTwo.Sec8.Hering418L2
 import CFSG.RankThree.PartTwo.Sec4.Item413AutGen
 import CFSG.CGT.Timmesfeld75.L2Pair
 import CFSG.CGT.Timmesfeld75.ListWCBasic
-import CFSG.ClassicalGroups
 import CFSG.GH74.Statements
 import CFSG.HardMathSupport.Solomon.LocalBalance.Lemma25
 import CFSG.HardMathSupport.Solomon.LocalBalance.Lemma32
@@ -50,21 +49,30 @@ import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.FiniteFieldFixedSubfieldCard
 import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.GW1965RemarkDGroup
 import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Section2.Lemma29
 import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Section2.Lemma29Helpers
-import Certificates.Certificate2022
-import Certificates.Certificate2022Base
-import Certificates.Certificate2121
-import Certificates.Certificate2122
-import Certificates.Certificate2123
-import Certificates.Certificate2202
-import Certificates.Certificate2214
 import Certificates.Certificate2215
 import Certificates.Certificate2217
-import Certificates.Certificate2283
-import Certificates.Certificate2288
 import Certificates.Certificate3084
-import Certificates.Certificate3171
-import Certificates.Certificate3171Base
 import TauCeti.LinearAlgebra.QuadraticForm.OrthogonalBasis
+import CFSG.Sporadic.ONOddCore.LiftCountInputs
+import CFSG.Sporadic.ONOddCore.LiftGraphInputs
+import CFSG.Sporadic.ONOddCore.LocalAutDataCheckInputs
+import CFSG.ClassicalGroups.SpecialLinear.InvolutionTransvectionClass
+import CFSG.ClassicalGroups.SpecialLinear.TransvectionConjugacy
+import CFSG.ClassicalGroups.Symplectic.Perfect
+import CFSG.Sporadic.Schreier.M22
+meta import CFSG.Sporadic.Schreier.M22
+import CFSG.Sporadic.Schreier.MathieuOddCoreCentral
+import CFSG.Sporadic.Schreier.MathieuOddCoreM22Data
+meta import CFSG.Sporadic.Schreier.MathieuOddCoreM22Data
+import CFSG.Sporadic.Schreier.MathieuOddCoreWords
+import CFSG.Sporadic.Schreier.ONCheckR3EInputs
+import CFSG.Sporadic.Schreier.PairMcLPairs
+import CFSG.Sporadic.SmallOddCore.CountSplit
+import CFSG.Sporadic.SmallOddCore.J3WordBoundInputs
+import CFSG.Sporadic.SmallOddCore.McL
+import CFSG.Sporadic.SmallOddCore.McLWords
+meta import CFSG.Sporadic.SmallOddCore.McLWords
+import Certificates.Data.CFSGNative.PSL3Four.Certificate
 
 public section
 

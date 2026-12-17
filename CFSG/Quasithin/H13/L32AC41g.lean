@@ -25,7 +25,7 @@ theorem l1_star_le_centralizer_of_oddCore (h1222 : Stmt12_2_2) (h1332 : Stmt13_3
   have hl1H : l1 T L V ≤ H := Setting147.l1H' S
   have hMod := stmtL32NModule_of_inputs h1332 h1334
   have : IsMulCommutative ↥V := (hMod G T L V S.hyp.hyp S.hyp.fsu).1.1
-  obtain ⟨V₂, hV2⟩ := Hyp147.exists_V2 S.hyp (stmt13_3_2_two_of h1332) hMod h1222
+  obtain ⟨V₂, hV2⟩ := Hyp147.exists_V2 S.hyp (CFSG.Quasithin.H13.stmt13_3_2_two_of_stmt13_3_2 h1332) hMod h1222
   have S14 := Hyp147.set14 S.hyp h1222 h1332 h1334 hV2
   obtain ⟨ψ, hψ⟩ := S14.exists_rep
   obtain ⟨x, hxL, hx3, hfpf⟩ := exists_l1_fpf S.hyp hMod h1222 h1332 h1334
@@ -53,13 +53,13 @@ theorem l1_star_le_centralizer_of_oddCore (h1222 : Stmt12_2_2) (h1332 : Stmt13_3
   have hx1 : QuotientGroup.mk' (CFSG.pCore 2 ↥H) ⟨x, hxH⟩ ≠ 1 := by
     intro h
     have hxO : x ∈ pCoreOf 2 H := by
-      rwa [QuotientGroup.mk'_apply, QuotientGroup.eq_one_iff, ← pCoreOf_subgroupOf',
+      rwa [QuotientGroup.mk'_apply, QuotientGroup.eq_one_iff, ← subgroupOf_pCoreOf_eq,
         Subgroup.mem_subgroupOf] at h
     exact hψx ((hψ _).mpr (pCoreOf_le_trivSub S S14 hxO))
   have hxLb : QuotientGroup.mk' (CFSG.pCore 2 ↥H) ⟨x, hxH⟩ ∈ Lb :=
     mem_modO2Image'.mpr ⟨⟨x, hxH⟩, hx, rfl⟩
   have hcard : Nat.card ↥Lb = 3 := by
-    have hodd : Odd (Nat.card ↥Lb) := hO ▸ odd_card_oddCore
+    have hodd : Odd (Nat.card ↥Lb) := hO ▸ GH74.GLS.SP.Local.zstar_odd_card_oddCore
     obtain ⟨m, hm⟩ := (pCoreOf_isPGroup 2 (l1 T L V)).exists_card_eq
     have hl1c : Nat.card ↥(l1 T L V) = 3 * 2 ^ m := by
       have h := Subgroup.relIndex_mul_card (pCoreOf 2 (l1 T L V)) (l1 T L V)

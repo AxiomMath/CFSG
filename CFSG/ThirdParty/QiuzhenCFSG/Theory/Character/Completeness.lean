@@ -347,7 +347,7 @@ private lemma blockCharacters_orthonormal (i j : wedderburnIndex G) :
       exact hv (h.some.toLinearEquiv.injective (by simpa using hφv))
     simp [hij, hno]
 
-private lemma classFunctionInner_zero_left (φ : ConjClassFunction G) :
+public lemma classFunctionInner_zero_left (φ : ConjClassFunction G) :
     classFunctionInner (0 : ConjClassFunction G) φ = 0 := by
   classical
   simp [classFunctionInner]
@@ -362,7 +362,7 @@ private noncomputable def classFunctionInnerLeftLinear (ψ : ConjClassFunction G
     classical
     simp [classFunctionInner, Finset.mul_sum, mul_assoc, mul_left_comm]
 
-private lemma classFunctionInner_sum_left {ι : Type*} [Fintype ι]
+public lemma classFunctionInner_sum_left {ι : Type*} [Fintype ι]
     (a : ι → ℂ) (φ : ι → ConjClassFunction G) (ψ : ConjClassFunction G) :
     classFunctionInner (∑ i, a i • φ i) ψ =
       ∑ i, a i • classFunctionInner (φ i) ψ := by

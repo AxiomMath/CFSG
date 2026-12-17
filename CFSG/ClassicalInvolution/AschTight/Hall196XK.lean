@@ -3,6 +3,7 @@ module
 public import CFSG.ClassicalInvolution.AschTight.Hall196QD
 public import CFSG.ClassicalInvolution.AschTight.Hall196XG
 public import CFSG.ClassicalInvolution.AschTight.Hall196Idx2
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -13,10 +14,6 @@ open CFSG.Open CFSG.ClassicalInvolution CFSG.ClassicalInvolution.Generic
 
 variable {p f : ℕ} [Fact p.Prime] {G : Type} [Group G] [Finite G] {K : Subgroup G} {z : G}
   {S : Sylow 2 G} {W L : Subgroup G} {t : G} {V : Subgroup G}
-
-theorem sec19X_le_normalizer (hd : Sec19Data p f K z S W) :
-    sec19X K z ≤ Subgroup.normalizer (K : Set G) :=
-  (gammaGen_le_centralizer _ z).trans (normalizer_eq_centralizer_of_tight hd.tight.toTightBranch).ge
 
 theorem normal_subgroupOf_sec19X (hd : Sec19Data p f K z S W) :
     (K.subgroupOf (sec19X K z)).Normal :=

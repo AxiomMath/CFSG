@@ -3,6 +3,9 @@ module
 public import CFSG.LocalAnalysis.StandardType.FS81.MonoRefl
 public import CFSG.LocalAnalysis.StandardType.FS81.SpMatWt
 public import CFSG.LocalAnalysis.StandardType.FS81.N6MainMat
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.FieldTheory.Finite.Basic
+import CFSG.Shared.Mathlib.GroupTheory.Nilpotent
 
 public section
 

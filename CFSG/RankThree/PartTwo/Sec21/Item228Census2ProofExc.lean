@@ -3,6 +3,7 @@ module
 public import CFSG.RankThree.PartTwo.Sec21.Item228CensusProofSplit
 public import CFSG.RankThree.PartTwo.Sec21.Item228Census2ProofTools
 public import CFSG.Timmesfeld.Orders.Exceptional
+import CFSG.Mathlib.Algebra.Ring.Parity
 
 public section
 
@@ -13,7 +14,7 @@ open CFSG CFSG.RankThree CFSG.RankThree.PartTwo
 namespace Item228Census2Proof
 
 theorem not_five_dvd_ordG2 {f : ℕ} (hf : Odd f) : ¬ 5 ∣ CFSG.Open.ordG2 (2 ^ f) := by
-  have h2 := two_pow_sq_mod_five hf
+  have h2 := sq_two_pow_mod_five hf
   have h6 : (2 ^ f) ^ 6 % 5 = 4 := by
     rw [show (2 ^ f) ^ 6 = ((2 ^ f) ^ 2) ^ 3 by ring, Nat.pow_mod, h2]
   unfold CFSG.Open.ordG2
@@ -28,7 +29,7 @@ theorem not_five_dvd_ordG2 {f : ℕ} (hf : Odd f) : ¬ 5 ∣ CFSG.Open.ordG2 (2 
 
 theorem not_five_dvd_ordTrialityD4 {f : ℕ} (hf : Odd f) :
     ¬ 5 ∣ CFSG.Open.ordTrialityD4 (2 ^ f) := by
-  have h2 := two_pow_sq_mod_five hf
+  have h2 := sq_two_pow_mod_five hf
   have h4 : (2 ^ f) ^ 4 % 5 = 1 := by
     rw [show (2 ^ f) ^ 4 = ((2 ^ f) ^ 2) ^ 2 by ring, Nat.pow_mod, h2]
   have h6 : (2 ^ f) ^ 6 % 5 = 4 := by

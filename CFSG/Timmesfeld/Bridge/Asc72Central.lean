@@ -4,6 +4,9 @@ public import CFSG.Timmesfeld.Bridge.Asc72Bender
 public import CFSG.Timmesfeld.Bridge.SchurNarrow
 public import CFSG.Walter.W67.CentralExt
 public import CFSG.Timmesfeld.Bridge.Asc72Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Shared.Open.Catalog
 
 public section
 
@@ -56,26 +59,6 @@ theorem IsBenderGroup.commutator_eq_top {K : Type*} [Group K] [Finite K]
     rw [← commutatorElement_eq_one_iff_commute, ← Subgroup.mem_bot, ← h, commutator_def]
     exact Subgroup.commutator_mem_commutator (Subgroup.mem_top a) (Subgroup.mem_top b)
   · exact h
-
-private theorem map_commutator_eq_of_surjective {H : Type*} [Group H] {f : G →* H}
-    (hf : Function.Surjective f) : (commutator G).map f = commutator H := by
-  rw [map_commutator_eq, MonoidHom.range_eq_top.mpr hf, commutator_def]
-
-private theorem commutatorElement_mul_center_right {a b c : G} (hc : c ∈ Subgroup.center G) :
-    ⁅a, b * c⁆ = ⁅a, b⁆ := by
-  have h := Subgroup.mem_center_iff.mp hc
-  rw [commutatorElement_def, commutatorElement_def]
-  calc a * (b * c) * a⁻¹ * (b * c)⁻¹ = a * b * (c * a⁻¹) * c⁻¹ * b⁻¹ := by group
-    _ = a * b * (a⁻¹ * c) * c⁻¹ * b⁻¹ := by rw [h a⁻¹]
-    _ = a * b * a⁻¹ * b⁻¹ := by group
-
-private theorem commutatorElement_mul_center_left {a b c : G} (hc : c ∈ Subgroup.center G) :
-    ⁅a * c, b⁆ = ⁅a, b⁆ := by
-  have h := Subgroup.mem_center_iff.mp hc
-  rw [commutatorElement_def, commutatorElement_def]
-  calc a * c * b * (a * c)⁻¹ * b⁻¹ = a * (c * b) * c⁻¹ * a⁻¹ * b⁻¹ := by group
-    _ = a * (b * c) * c⁻¹ * a⁻¹ * b⁻¹ := by rw [h b]
-    _ = a * b * a⁻¹ * b⁻¹ := by group
 
 theorem sup_commutator_eq_top_of_commutator_eq_top {F : Subgroup G} [F.Normal]
     (h : commutator (G ⧸ F) = ⊤) : F ⊔ commutator G = ⊤ := by
@@ -186,7 +169,7 @@ theorem false_of_inf_commutator [Finite G] (hS : Setup G D) {F : Subgroup G} [F.
       intro a _ b _
       obtain ⟨k, hk, f, hf, rfl⟩ := hdec a
       obtain ⟨k', hk', f', hf', rfl⟩ := hdec b
-      rw [commutatorElement_mul_center_right (hFc hf'), commutatorElement_mul_center_left (hFc hf)]
+      rw [commutator_mul_center_right (hFc hf'), commutator_mul_central_left (hFc hf)]
       exact Subgroup.commutator_mem_commutator hk hk'
     rwa [← commutator_def, ← hK] at h
   obtain ⟨x', rfl⟩ : ∃ x' : K, (x' : G) = x := ⟨⟨x, hK.ge hxG⟩, rfl⟩
@@ -391,3 +374,23 @@ theorem sup_commutator_eq_top_of_isBenderGroup [Finite G] (hS : Setup G D) {E : 
   (isCompl_commutator_of_isBenderGroup hS hEc hE2 hB).sup_eq_top
 
 end CFSG.Timmesfeld.Bridge.Asc72
+
+end
+
+namespace CFSG.OddTranspositions.PartThree.EightOne
+open CFSG.Timmesfeld.Bridge.Asc72
+
+public theorem _root_.CFSG.OddTranspositions.PartThree.EightOne.not_mem_of_isBenderGroup_quotient {G : Type} [Group G] [Finite G] {D : Set G} (hS : Setup G D)
+    {R : Subgroup G} [R.Normal] (hB : CFSG.BenderSuzuki.IsBenderGroup (G ⧸ R)) {d : G}
+    (hd : d ∈ D) : d ∉ R := by
+  rintro hdR
+  rcases hS.subset_or_disjoint R with hsub | hdisj
+  · have htop : R = ⊤ := hS.eq_top_of_subset R hsub
+    have hsimple : IsSimpleGroup (G ⧸ R) :=
+      CFSG.Timmesfeld.Bridge.Asc72.IsBenderGroup.isSimpleGroup hB
+    have : Subsingleton (G ⧸ R) := QuotientGroup.subsingleton_iff.mpr htop
+    obtain ⟨x, y, hxy⟩ := (inferInstance : Nontrivial (G ⧸ R)).exists_pair_ne
+    exact hxy (Subsingleton.elim x y)
+  · exact hdisj d hd hdR
+
+end CFSG.OddTranspositions.PartThree.EightOne

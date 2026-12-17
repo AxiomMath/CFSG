@@ -1,6 +1,9 @@
 module
 
 public import CFSG.GH74.GLS.IVK.Proofs2.Ivk73ClU4Glue
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Mathlib.GroupTheory.IsSubnormal
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Simple
 
 public noncomputable section
 
@@ -18,17 +21,6 @@ section FieldPart
 
 variable {p f : ℕ} {K : Type} [Field K]
 
-
-theorem ringEquiv_mul_comm (h : UnitaryFieldData p f K) (σ τ : K ≃+* K) : σ * τ = τ * σ := by
-  classical
-  obtain ⟨φ, -, -, hzp, hcard, -⟩ :=
-    finite_field_automorphism_fixed_field_cardinality h.prime (by have := h.one_le; omega) h.card
-  have : Finite (K ≃+* K) := Nat.finite_of_card_ne_zero (by rw [hcard]; have := h.one_le; omega)
-  have : Fintype (K ≃+* K) := Fintype.ofFinite _
-  have : IsCyclic (K ≃+* K) := ⟨⟨φ, fun x =>
-    Subgroup.mem_zpowers_iff.mp (by rw [hzp]; exact Subgroup.mem_top x)⟩⟩
-  let _ := IsCyclic.commGroup (α := K ≃+* K)
-  exact mul_comm σ τ
 
 @[expose] def fieldPart (h : UnitaryFieldData p f K) {r ε : ℕ} (hr : 1 ≤ r) (hε : ε ≤ 1) (hn : 3 ≤ 2 * r + ε)
     (hp : p ≠ 2) : MulAut (hypPSU h r ε) →* (K ≃+* K) :=
@@ -62,7 +54,7 @@ theorem su4_rep_linear_of_commutator (hud : UnitaryFieldData p f K) (hp : p ≠ 
         rw [Subgroup.commutator_le]
         intro g _ g' _
         rw [MonoidHom.mem_ker, map_commutatorElement, commutatorElement_eq_one_iff_mul_comm]
-        exact ringEquiv_mul_comm hud _ _
+        exact UnitaryHigher.fieldAut_mul_comm hud _ _
       exact this hc
     have h2 := fieldPart_apply hud (r := 2) (ε := 0) (by norm_num) (by norm_num) (by norm_num) hp ⟨_, hx⟩
     rw [hΦ, hker] at h2
@@ -107,7 +99,7 @@ theorem su4_linear_paired_sl (h : UnitaryFieldData p f E) (hp : p ≠ 2) (hn : f
     obtain ⟨-, hsepP, hsepM, e, he⟩ := hsplit hN
     have hsymm : ∀ P : Submodule E V, (B.domRestrict₁₂ P P).IsSymm := fun P =>
       ⟨fun x y => hB.eq (x : V) (y : V)⟩
-    rcases fst_eq_or_snd_eq_of_isComponent_prod (isComponent_map_of_isComponent e hY₁) with
+    rcases fst_eq_or_snd_eq_of_isComponent_prod (LocalCores.isComponent_map_mulEquiv e hY₁) with
       h2 | h1
     · have h2' : ∀ x ∈ Y.subgroupOf (centralizer ({T} : Set (sesqUnitaryGroup B))),
           (e x).2 = 1 := fun x hx => h2 _ (mem_map_of_mem _ hx)
@@ -141,7 +133,7 @@ theorem su4_linear_paired_sl (h : UnitaryFieldData p f E) (hp : p ≠ 2) (hn : f
     let bP : Basis (Fin 2) E (eigenPlus l (unitaryOp T)) := Module.finBasisOfFinrankEq E _ hfin2
     let e' : centralizer ({T} : Set (sesqUnitaryGroup B)) ≃* Matrix.GeneralLinearGroup (Fin 2) E :=
       e.trans (Units.mapEquiv (LinearMap.toMatrixAlgEquiv bP).toMulEquiv)
-    have hL' := isComponent_map_of_isComponent e' hY₁
+    have hL' := LocalCores.isComponent_map_mulEquiv e' hY₁
     have : Group.IsPerfect ((Y.subgroupOf (centralizer ({T} : Set (sesqUnitaryGroup B)))).map
         e'.toMonoidHom) := hL'.1.1
     have : Nontrivial ((Y.subgroupOf (centralizer ({T} : Set (sesqUnitaryGroup B)))).map
@@ -265,7 +257,7 @@ theorem tau_mem_scalars_iff (h : UnitaryFieldData p f E) (hp : p ≠ 2)
       P.vec ((g : Matrix (Fin 2) (Fin 2) E) *ᵥ u) = unitaryOp (τ g : sesqUnitaryGroup B) (P.vec u))
     (g : Matrix.SpecialLinearGroup (Fin 2) E) :
     (τ g : sesqUnitaryGroup B) ∈ sesqNormOneScalars h B ↔ g ∈ scalars 2 E := by
-  have h2 := two_ne_zero_of_odd h hp
+  have h2 := Generic.BProg.B3.S45EvenN5D8.two_ne_zero_of_prime_ne_two h hp
   constructor
   · rintro ⟨c, hc, hyc⟩
     have hc0 : c ≠ 0 := ne_zero_of_norm_eq_one h hc
@@ -369,7 +361,7 @@ theorem su4_single_D (h : UnitaryFieldData p f E) (hp : p ≠ 2)
   have hφZT := map_conj_eq_of_le_center hZc T
   rw [← onQuotient_conj T hφZT] at hXT
   obtain ⟨hYT, hYm, -⟩ := liftY_data (MulAut.conj T) hφZT hφφ hXT
-  rw [fixedSubgroup_conj] at hYT
+  rw [ComponentClassification.AschbacherComponentInvolution.fixed_conjugation_eq_centralizer] at hYT
   obtain ⟨P, τ, hPT, hrel⟩ := su4_linear_paired_sl h hp hn hB hBl hT hYT (liftHom X₂ hYm)
     (liftHom_surjective X₂ hYm) (liftHom_ker_le_center X₂ hYm) (liftHom_ker_le_scalars X₂ hYm) hs
   have hker : ∀ g : Matrix.SpecialLinearGroup (Fin 2) E,
@@ -459,13 +451,13 @@ theorem su4_single_rowS {A : Type} [Group A] [Finite A] {W : Subgroup A} [W.Norm
     obtain ⟨x, y, hxy⟩ := hWnab
     refine ⟨θ x, θ y, fun h => hxy (θ.injective ?_)⟩
     rw [map_mul, map_mul, h]
-  have hZ := CFSG.ComponentClassification.OutcomeLocal.center_eq_bot_of_isSimpleGroup hnab
-  have hcj := conj_injective hZ
+  have hZ := GorensteinWalter.Helpers.center_eq_bot_of_noncommutative hnab
+  have hcj := conj_injective_of_center_bot hZ
   obtain ⟨ρ, hinj, hρW, -, -⟩ :=
     CFSG.ComponentClassification.OutcomeLocal.socle_extension hCW θ hZ
   obtain ⟨hWimg, hCWimg, -⟩ :=
     CFSG.ComponentClassification.OutcomeLocal.socle_images hinj θ hρW a
-  have hL₁ := CFSG.ComponentClassification.SymmetricLocal.isComponentOf_map_of_injective ρ hinj hLa
+  have hL₁ := StandardType.E6ThreeModel.isComponentOf_map_of_injective ρ hinj hLa
   rw [hCWimg] at hL₁
   obtain ⟨hX, hXmap⟩ := isComponentOf_comap_conj hcj hL₁
   let eLX : L ≃* ((L.map ρ).comap MulAut.conj) :=

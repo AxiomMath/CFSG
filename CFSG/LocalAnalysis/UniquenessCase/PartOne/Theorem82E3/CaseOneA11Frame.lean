@@ -10,6 +10,7 @@ import CFSG.LocalAnalysis.RankThreeTheoremC.KFacts.A6.I1435.AltCase
 import CFSG.LocalAnalysis.UniquenessCase.PartOne.Theorem82.KInputs811CoordsSigned
 import CFSG.LocalAnalysis.SectionRank.AmbientRank
 import CFSG.LocalAnalysis.SectionRank.GroupRankTransport
+import CFSG.Shared.LocalAnalysis.SectionRank.SQT_2
 
 public section
 
@@ -20,19 +21,6 @@ open CFSG.LocalAnalysis.UniquenessCase.UC22.InS3.UC326 (ZWr)
 open CFSG.LocalAnalysis.UniquenessCase.PartOne.Theorem82 (K2)
 
 variable {G : Type} [Group G] [Finite G] {D : Data G}
-
-private theorem factorization_card_a11 :
-    (Nat.card (alternatingGroup (Fin 11))).factorization 3 = 4 := by
-  obtain ⟨m, hm, hc⟩ :=
-    CFSG.LocalAnalysis.RankThreeTheoremC.A6.I1435.card_alt_eq (n := 11)
-      (by norm_num) (by norm_num)
-  have hm0 : m ≠ 0 := by
-    rintro rfl
-    exact hm (dvd_zero 3)
-  rw [hc, show (81 : ℕ) = 3 ^ 4 by norm_num,
-    Nat.factorization_mul (pow_ne_zero 4 (by norm_num)) hm0,
-    Finsupp.add_apply, Nat.Prime.factorization_pow Nat.prime_three,
-    Finsupp.single_eq_same, Nat.factorization_eq_zero_of_not_dvd hm, add_zero]
 
 namespace Ctx82E3
 
@@ -185,11 +173,11 @@ private theorem factorization_card_L_of_a11 {c : Ctx82E3 D}
       (CFSG.pCore_isPGroup (p := 2) (G := ↥c.L)) Nat.prime_three (by norm_num)
   have hfacLbar : (Nat.card c.Lbar).factorization 3 = 4 := by
     rw [Nat.card_congr e.toEquiv]
-    exact factorization_card_a11
+    exact RankThree.PartTwo.Sec18.Item185Proof.factorization_card_A11
   have hcardL : Nat.card ↥c.L = Nat.card c.Lbar * Nat.card O :=
     Subgroup.card_eq_card_quotient_mul_card_subgroup O
   rw [hcardL, Nat.factorization_mul (Nat.card_pos.ne') (Nat.card_pos.ne'),
-    Finsupp.add_apply, Nat.factorization_eq_zero_of_not_dvd hN3, add_zero, hfacLbar]
+    add_apply, Nat.factorization_eq_zero_of_not_dvd hN3, add_zero, hfacLbar]
 
 theorem nonempty_zwr_of_a11 (h : Case811Sylow c) (e : c.Lbar ≃* alternatingGroup (Fin 11)) :
     Nonempty (↥h.P ≃* ZWr 1) := by
@@ -221,7 +209,7 @@ theorem nonempty_zwr_of_a11 (h : Case811Sylow c) (e : c.Lbar ≃* alternatingGro
   have hPEcard : Nat.card PE = 81 := by
     rw [Subgroup.card_map_of_injective e.injective, hPXcard]
   have hfac11 : (Nat.card (alternatingGroup (Fin 11))).factorization 3 = 4 :=
-    factorization_card_a11
+    RankThree.PartTwo.Sec18.Item185Proof.factorization_card_A11
   let S : Sylow 3 (alternatingGroup (Fin 11)) :=
     Sylow.ofCard PE (by rw [hPEcard, hfac11]; norm_num)
   have hScoe : (S : Subgroup (alternatingGroup (Fin 11))) = PE := Sylow.coe_ofCard PE _
@@ -243,7 +231,7 @@ theorem five_dvd_card_inf_centralizer_pt_of_a11 (e : c.Lbar ≃* alternatingGrou
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
   have : Fact (Nat.Prime 5) := ⟨Nat.prime_five⟩
   have hB : IsPGroup 3 (Subgroup.zpowers (s.pt v)) :=
-    (CFSG.Open.isElemAbelian_zpowers (s.pt_pow_three v)).isPGroup
+    (Quasithin.isElemAbelian_zpowers_of_pow_eq_one (s.pt_pow_three v)).isPGroup
   have hBL : Subgroup.zpowers (s.pt v) ≤ c.L :=
     Subgroup.zpowers_le.mpr (s.pt_mem_L v)
   rw [Ctx82E3.dvd_card_centralizer_lbar_iff c (q := 3) (by norm_num) (p := 5) (by norm_num)

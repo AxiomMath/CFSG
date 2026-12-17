@@ -2,6 +2,7 @@ module
 
 public import CFSG.Adapters.ProjectiveSpecialLinear
 public import CFSG.LocalAnalysis.ComponentClassification.Asc76YSec4Tools
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -143,8 +144,8 @@ theorem not_sq_of_isDihedral (h : IsDihedralRot U R) {t : G} (htt : t * t = 1) (
     simpa using congrArg Subtype.val this
   obtain ⟨UP, hUP⟩ := exists_isDihedralRot hD hPnc
   obtain ⟨zP, -, -, -, hzPuniq, -⟩ := hUP.exists_involution
-  have hcP : c ∈ P := P.mul_mem (mem_sup_left (mem_zpowers t)) (mem_sup_right hs₀R)
-  have hzP : z ∈ P := mem_sup_right (h.le hzU)
+  have hcP : c ∈ P := P.mul_mem (Subgroup.mem_sup_left (mem_zpowers t)) (Subgroup.mem_sup_right hs₀R)
+  have hzP : z ∈ P := Subgroup.mem_sup_right (h.le hzU)
   rcases hUP.eq_of_central hzPuniq hcP hPc with h1 | h1
   · exact hc1 h1
   rcases hUP.eq_of_central hzPuniq hzP hPz with h2 | h2
@@ -153,34 +154,6 @@ theorem not_sq_of_isDihedral (h : IsDihedralRot U R) {t : G} (htt : t * t = 1) (
 
 end IsDihedralRot
 
-omit [Finite G] in
-theorem mem_sup_iff_of_commute {U U' : Subgroup G} (hcomm : ∀ a ∈ U, ∀ b ∈ U', a * b = b * a)
-    {x : G} : x ∈ U ⊔ U' ↔ ∃ a ∈ U, ∃ b ∈ U', x = a * b := by
-  have hN : U' ≤ normalizer (U : Set G) := by
-    intro b hb
-    rw [mem_normalizer_iff]
-    intro a
-    constructor
-    · intro ha
-      rw [← hcomm a ha b hb, mul_inv_cancel_right]
-      exact ha
-    · intro ha
-      have hc := hcomm _ ha b hb
-      have h1 : b * a = b * (b * a * b⁻¹) := by
-        calc b * a = b * a * b⁻¹ * b := by group
-          _ = b * (b * a * b⁻¹) := hc
-      have h2 : a = b * a * b⁻¹ := mul_left_cancel h1
-      rw [h2]
-      exact ha
-  constructor
-  · intro hx
-    have hx' : x ∈ ((U ⊔ U' : Subgroup G) : Set G) := hx
-    rw [Subgroup.coe_mul_of_right_le_normalizer_left U U' hN] at hx'
-    obtain ⟨a, ha, b, hb, rfl⟩ := hx'
-    exact ⟨a, ha, b, hb, rfl⟩
-  · rintro ⟨a, ha, b, hb, rfl⟩
-    exact mul_mem (mem_sup_left ha) (mem_sup_right hb)
-
 theorem mul_inv_conj_mem_of_inv {U U' U₃ : Subgroup G} {τ : G}
     (hab : ∀ x ∈ U ⊔ U', ∀ y ∈ U ⊔ U', x * y = y * x) (hUU' : U ⊓ U' = ⊥)
     (hτU : ∀ u ∈ U, τ * u * τ⁻¹ ∈ U') (hτU' : ∀ u ∈ U', τ * u * τ⁻¹ ∈ U)
@@ -188,10 +161,10 @@ theorem mul_inv_conj_mem_of_inv {U U' U₃ : Subgroup G} {τ : G}
     (hcard : Nat.card U₃ = Nat.card U) :
     ∀ u ∈ U, u * (τ * u * τ⁻¹)⁻¹ ∈ U₃ := by
   have hcomm : ∀ a ∈ U, ∀ b ∈ U', a * b = b * a := fun a ha b hb =>
-    hab a (mem_sup_left ha) b (mem_sup_right hb)
+    hab a (Subgroup.mem_sup_left ha) b (Subgroup.mem_sup_right hb)
   obtain ⟨w, hw⟩ := (Subgroup.isCyclic_iff_exists_zpowers_eq U₃).mp hU₃c
   have hwU₃ : w ∈ U₃ := hw ▸ mem_zpowers w
-  obtain ⟨a, ha, b, hb, hwab⟩ := (mem_sup_iff_of_commute hcomm).mp (hU₃ hwU₃)
+  obtain ⟨a, ha, b, hb, hwab⟩ := (mem_sup_iff_mul_of_commute hcomm).mp (hU₃ hwU₃)
   have ha' := hτU a ha
   have hb' := hτU' b hb
   have h1 : (τ * a * τ⁻¹) * (τ * b * τ⁻¹) = a⁻¹ * b⁻¹ := by

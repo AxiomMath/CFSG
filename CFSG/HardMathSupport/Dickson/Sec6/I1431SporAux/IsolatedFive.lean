@@ -13,20 +13,6 @@ open Subgroup
 
 section Generic
 
-theorem isPSolvable_of_solvable {X : Type*} [Group X] {p : ℕ} (hp : p.Prime)
-    (hX : Group.IsSolvable X) : CFSG.HallHigman.IsPSolvable p X := by
-  intro H _ T _ hs
-  have := hX
-  have := hs
-  have hcomm : ∀ a b : ↥H ⧸ T, a * b = b * a :=
-    (IsSimpleGroup.comm_iff_isSolvable).mpr inferInstance
-  have : IsMulCommutative (↥H ⧸ T) := ⟨⟨hcomm⟩⟩
-  have hq : (Nat.card (↥H ⧸ T)).Prime := Group.is_simple_iff_prime_card.mp hs
-  change Nat.card (↥H ⧸ T) = p ∨ Nat.Coprime p (Nat.card (↥H ⧸ T))
-  by_cases h : Nat.card (↥H ⧸ T) = p
-  · exact Or.inl h
-  · exact Or.inr ((Nat.coprime_primes hp hq).mpr (Ne.symm h))
-
 theorem centralizes_of_card_le_thirteen_cube {H : Type*} [Group H] [Finite H] {R : Subgroup H}
     [R.Normal] (hR : IsPGroup 13 R) (hle : Nat.card R ≤ 13 ^ 3) {z : H} (hz : orderOf z = 5) :
     ∀ r ∈ R, z * r = r * z := by

@@ -30,7 +30,7 @@ theorem rckRetTwE6_holds
   classical
   obtain ⟨hkind, h6, hn⟩ := hshape
   have hτ := rckA4_tag h6
-  have hpL := rckA4_cast_ne_zero hp hp2
+  have hpL := rck_natCast_ne_zero_GGL hp hp2
   obtain ⟨β, hβroot, hΨβ, hnon, hedge, -⟩ := rckE6_labelled hτ S hp hpL hTp i h6 hn
   have hrank : τ.rank < 2 * compRank (componentRoots (rootCharHom a) i) := by
     rw [h6]

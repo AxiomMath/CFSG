@@ -4,6 +4,8 @@ public import CFSG.LocalAnalysis.RankFourTheoremC.PPointQK
 import CFSG.LocalAnalysis.RankFourTheoremC.PPointEndgame
 import CFSG.LocalAnalysis.RankFourTheoremC.PPointFusion
 import CFSG.LocalAnalysis.RankThreeTheoremC.GenericLayerRank
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -66,7 +68,7 @@ theorem BorelData3.inf_centralizer_le_normalizer_QK_sup {P : Sylow 3 G} {M : Sub
   have hX₀K : X₀ ⊓ K ≤ normalizer (((R : Subgroup (RedCent 3 x)) ⊓ K : Subgroup (RedCent 3 x)) :
       Set (RedCent 3 x)) :=
     inf_le_normalizer_of_psl2GF (by norm_num) hn1 eK R hNX hfacts.red.not_le
-  obtain ⟨T, hT⟩ := exists_sylow_map_subtype_eq_inf K R
+  obtain ⟨T, hT⟩ := Generic41Spor.exists_sylow_inf_normal K R
   have hSyl : IsSylowOf 3 ((R : Subgroup (RedCent 3 x)) ⊓ K) K := ⟨T, hT⟩
   have hX₀N : X₀ ≤ normalizer (((R : Subgroup (RedCent 3 x)) ⊓ K : Subgroup (RedCent 3 x)) :
       Set (RedCent 3 x)) := by
@@ -95,13 +97,13 @@ theorem BorelData3.inf_centralizer_le_normalizer_QK_sup {P : Sylow 3 G} {M : Sub
     have hrO := mem_glbPrimeCore_of_mk_eq_one hr hmk
     have : h * f t * h⁻¹ = f s * ((f s)⁻¹ * (h * f t * h⁻¹)) := by group
     rw [this]
-    exact Subgroup.mul_mem _ (mem_sup_left (hB.f_mem_QK s)) (mem_sup_right hrO)
-  refine mem_normalizer_of_map_conj_le ?_
+    exact Subgroup.mul_mem _ (Subgroup.mem_sup_left (hB.f_mem_QK s)) (Subgroup.mem_sup_right hrO)
+  refine mem_normalizer_of_map_le ?_
   rw [Subgroup.map_sup]
   refine sup_le ?_ ?_
   · rintro _ ⟨q, hq, rfl⟩
     exact hQ q hq
   · rintro _ ⟨r, hr, rfl⟩
-    exact mem_sup_right (hnormOx r hr)
+    exact Subgroup.mem_sup_right (hnormOx r hr)
 
 end CFSG.LocalAnalysis.RankFourTheoremC

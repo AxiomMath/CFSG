@@ -1,6 +1,7 @@
 module
 
 public import CFSG.CGT.T75N.BinTransvection
+import CFSG.Shared.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
 
 public section
 
@@ -101,7 +102,7 @@ theorem eq_top_of_unitriangular_le (hF : Nat.card F = 2) (hm : 1 ≤ m)
     have hψg : ψ ᵥ* ((g₀⁻¹ : SpecialLinearGroup (Fin (m + 1)) F) :
         Matrix (Fin (m + 1)) (Fin (m + 1)) F) = Pi.single j 1 := by
       funext k
-      have h := congrFun (congrFun (coe_mul_coe_inv g₀) j) k
+      have h := congrFun (congrFun (sl_coe_mul_inv g₀) j) k
       rw [Matrix.mul_apply] at h
       simp only [vecMul, dotProduct, hψ, h, Matrix.one_apply, Pi.single_apply]
       simp [eq_comm]

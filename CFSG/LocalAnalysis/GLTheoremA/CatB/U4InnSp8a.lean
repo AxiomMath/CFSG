@@ -8,6 +8,10 @@ public import CFSG.LocalAnalysis.AGLEmbeddingD2.Ambient
 public import CFSG.LocalAnalysis.RankTwoShapes.UnitaryFour.Bridge
 public import CFSG.Monster.B.Fischer.Fi22Order
 public import CFSG.RankThree.PartTwo.Sec4.Census.Item44TwoCoverModels
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.Algebra.Polynomial.Basic
+import CFSG.Mathlib.Algebra.Polynomial.Degree.Defs
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Lattice_2
 
 public section
 
@@ -21,35 +25,9 @@ section Commuting
 
 variable {G : Type*} [Group G] {P Q : Subgroup G}
 
-theorem le_normalizer_of_commute (h : ∀ a ∈ P, ∀ b ∈ Q, a * b = b * a) :
-    P ≤ Subgroup.normalizer (Q : Set G) := by
-  intro a ha
-  rw [Subgroup.mem_normalizer_iff]
-  intro b
-  have hc : ∀ c ∈ Q, a * c * a⁻¹ = c := fun c hc => by
-    rw [h a ha c hc, mul_inv_cancel_right]
-  constructor
-  · intro hb
-    rw [hc b hb]; exact hb
-  · intro hb
-    have h5 : a⁻¹ * (a * b * a⁻¹) * a⁻¹⁻¹ = a * b * a⁻¹ := by
-      rw [h a⁻¹ (P.inv_mem ha) _ hb, mul_inv_cancel_right]
-    rw [inv_inv] at h5
-    have h2 : a⁻¹ * (a * b * a⁻¹) * a = b := by group
-    rw [h2] at h5
-    rw [h5]; exact hb
-
-theorem exists_mul_of_mem_sup (h : ∀ a ∈ P, ∀ b ∈ Q, a * b = b * a) {x : G} (hx : x ∈ P ⊔ Q) :
-    ∃ a ∈ P, ∃ b ∈ Q, x = a * b := by
-  have h1 := Subgroup.coe_mul_of_left_le_normalizer_right P Q (le_normalizer_of_commute h)
-  have hx' : x ∈ ((P ⊔ Q : Subgroup G) : Set G) := hx
-  rw [h1] at hx'
-  obtain ⟨a, ha, b, hb, rfl⟩ := hx'
-  exact ⟨a, ha, b, hb, rfl⟩
-
 theorem conj_mem_of_mem_sup (h : ∀ a ∈ P, ∀ b ∈ Q, a * b = b * a) {x : G} (hx : x ∈ P ⊔ Q)
     {k : G} (hk : k ∈ P) : x * k * x⁻¹ ∈ P := by
-  obtain ⟨a, ha, b, hb, rfl⟩ := exists_mul_of_mem_sup h hx
+  obtain ⟨a, ha, b, hb, rfl⟩ := HardMathSupport.Solomon.Coordinator.i224_mem_sup_of_comm h hx
   have hbk : k * b = b * k := h k hk b hb
   have : a * b * k * (a * b)⁻¹ = a * k * a⁻¹ := by
     calc a * b * k * (a * b)⁻¹ = a * (b * k) * b⁻¹ * a⁻¹ := by group
@@ -64,7 +42,7 @@ theorem card_sup_le [Finite G] (h : ∀ a ∈ P, ∀ b ∈ Q, a * b = b * a) :
     ⟨(ab.1 : G) * ab.2, Subgroup.mul_mem_sup ab.1.2 ab.2.2⟩
   have hf : Function.Surjective f := by
     rintro ⟨x, hx⟩
-    obtain ⟨a, ha, b, hb, rfl⟩ := exists_mul_of_mem_sup h hx
+    obtain ⟨a, ha, b, hb, rfl⟩ := HardMathSupport.Solomon.Coordinator.i224_mem_sup_of_comm h hx
     exact ⟨(⟨a, ha⟩, ⟨b, hb⟩), rfl⟩
   have := Nat.card_le_card_of_surjective f hf
   rwa [Nat.card_prod] at this

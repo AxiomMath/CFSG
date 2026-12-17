@@ -2,6 +2,8 @@ module
 
 public import CFSG.Quasithin.Background.G10FifteenRing
 public import CFSG.Quasithin.Background.G10Stmts
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -60,7 +62,7 @@ theorem fixes_dual_of_fixes {H : Subgroup (GLV V)} {I J : Submodule (ZMod 2) V}
     exact CharTwo.add_self_eq_zero _
   have h4 : k j + j = 0 := congrArg Subtype.val h0
   have h5 : k j = -j := eq_neg_of_add_eq_zero_left h4
-  have h6 : -j = j := neg_eq_of_add_eq_zero_left (add_self_eq_zero_of_zmod2 j)
+  have h6 : -j = j := neg_eq_of_add_eq_zero_left (add_self_V j)
   rw [h5, h6]
 
 theorem IsDualOf.symm {H : Subgroup (GLV V)} {I J : Submodule (ZMod 2) V} (hd : IsDualOf H I J) :
@@ -184,7 +186,7 @@ theorem hiso_of_selfDual_isDual [Finite V] {H : Subgroup (GLV V)} {I J : Submodu
     have := hβ1 (j + j') (fun i => by rw [h0]; rfl)
     have h3 : j = -j' := eq_neg_of_add_eq_zero_left this
     rw [h3]
-    exact neg_eq_of_add_eq_zero_left (add_self_eq_zero_of_zmod2 j')
+    exact neg_eq_of_add_eq_zero_left (add_self_V j')
   have hβ2inj : Function.Injective (fun i : ↥I => β.flip i) := by
     intro i i' h
     have h0 : β.flip (i + i') = 0 := by
@@ -198,7 +200,7 @@ theorem hiso_of_selfDual_isDual [Finite V] {H : Subgroup (GLV V)} {I J : Submodu
       simpa using this)
     have h3 : i = -i' := eq_neg_of_add_eq_zero_left this
     rw [h3]
-    exact neg_eq_of_add_eq_zero_left (add_self_eq_zero_of_zmod2 i')
+    exact neg_eq_of_add_eq_zero_left (add_self_V i')
   have hcardI := Module.natCard_eq_pow_finrank (K := ZMod 2) (V := ↥I)
   have hcardJ := Module.natCard_eq_pow_finrank (K := ZMod 2) (V := ↥J)
   rw [Nat.card_zmod] at hcardI hcardJ

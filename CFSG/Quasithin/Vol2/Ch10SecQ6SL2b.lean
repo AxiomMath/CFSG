@@ -1,6 +1,9 @@
 module
 
 public import CFSG.Quasithin.Vol2.Ch10SecQ6SL2a
+import CFSG.Mathlib.Algebra.CharP.Invertible
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Shared.Mathlib.Algebra.Group.End
 
 public section
 
@@ -15,37 +18,6 @@ variable {K : Type} [Field K] [CharP K 2]
 variable (K) in
 noncomputable abbrev innSL : Subgroup (MulAut (SpecialLinearGroup (Fin 2) K)) :=
   CFSG.ComponentClassification.OuterAutomorphisms.inner (SpecialLinearGroup (Fin 2) K)
-
-theorem eq_one_of_sq_eq_one_char_two {c : K} (h : c ^ 2 = 1) : c = 1 := by
-  have h2 : (2 : K) = 0 := CharTwo.two_eq_zero
-  have h3 : (c - 1) ^ 2 = 0 := by linear_combination h + (1 - c) * h2
-  exact sub_eq_zero.mp ((pow_eq_zero_iff two_ne_zero).mp h3)
-
-theorem conj_sl2_injective :
-    Function.Injective (MulAut.conj : SpecialLinearGroup (Fin 2) K →* MulAut _) := by
-  rw [← MonoidHom.ker_eq_bot_iff, eq_bot_iff]
-  intro M hM
-  rw [MonoidHom.mem_ker] at hM
-  have hc : M ∈ Subgroup.center (SpecialLinearGroup (Fin 2) K) := by
-    rw [Subgroup.mem_center_iff]
-    intro N
-    have h1 := congrArg (fun φ : MulAut (SpecialLinearGroup (Fin 2) K) => φ N) hM
-    simp only [MulAut.conj_apply, MulAut.one_apply] at h1
-    calc N * M = M * N * M⁻¹ * M := by rw [h1]
-      _ = M * N := by group
-  rw [← CFSG.LocalAnalysis.ComponentInitial.LinearFlag.scalars_eq_center] at hc
-  obtain ⟨c, hc2, hcM⟩ := hc
-  have h1 : (c : K) = 1 := eq_one_of_sq_eq_one_char_two (by
-    rw [← Units.val_pow_eq_pow_val, hc2, Units.val_one])
-  rw [Subgroup.mem_bot]
-  ext i j
-  rw [hcM, h1]
-  simp [scalar_apply]
-
-theorem conj_apply_aut {G : Type*} [Group G] (φ : MulAut G) (M : G) :
-    MulAut.conj (φ M) = φ * MulAut.conj M * φ⁻¹ := by
-  ext N
-  simp [MulAut.conj_apply, MulAut.mul_apply]
 
 omit [CharP K 2] in
 theorem card_le_of_isPGroup [Finite K] {n : ℕ} (hK : Nat.card K = 2 ^ n) (hn : 1 ≤ n)
@@ -172,7 +144,7 @@ theorem card_le_of_elem_aut [Finite K] {n : ℕ} (hK : Nat.card K = 2 ^ n) (hn :
   have hD2 : IsPGroup 2 D := fun M => ⟨1, by
     rw [pow_one, sq]
     apply Subtype.ext
-    apply conj_sl2_injective
+    apply F112R.St84.conj_injective_sl2
     change MulAut.conj ((M : SpecialLinearGroup (Fin 2) K) * M) = MulAut.conj 1
     rw [map_mul, map_one]
     exact h2 _ M.2⟩
@@ -227,8 +199,8 @@ theorem card_le_of_elem_aut [Finite K] {n : ℕ} (hK : Nat.card K = 2 ^ n) (hn :
       rw [hF, h1]
       omega
     · have hfixD : ∀ M ∈ D, φ0 M = M := fun M hM => by
-        apply conj_sl2_injective
-        rw [conj_apply_aut, hc φ0 hφ0F _ hM, mul_assoc, mul_inv_cancel, mul_one]
+        apply F112R.St84.conj_injective_sl2
+        rw [conj_apply_eq, hc φ0 hφ0F _ hM, mul_assoc, mul_inv_cancel, mul_one]
       have hhalf := card_le_half hK hn hφ0 hD2 hDb hfixD
       rw [hF, h1]
       omega

@@ -5,6 +5,10 @@ public import CFSG.Quasithin.Vol2.GoldschmidtLem1227EqOrb
 public import CFSG.Quasithin.Vol2.GoldschmidtEnd1222Alt
 public import CFSG.Quasithin.Background.A4Aut
 public import CFSG.Quasithin.EmptyFaithful.S1422Basic
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.GroupTheory.QuotientGroup.Defs
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 
@@ -45,7 +49,7 @@ theorem mem_Msub_S6 {m : PermMod 6} : m ∈ Msub S6 ↔ PM (Multiplicative.toAdd
     have := h ⟨σ, Dsub_le_alternating hσA⟩ (Subgroup.mem_subgroupOf.2 hσA)
     rw [mem_kerSub_iff] at this
     obtain ⟨-, b, hb⟩ := this
-    exact ⟨b, fun i => by rw [← toAdd_permAct_mul_inv]; exact hb i⟩
+    exact ⟨b, fun i => by rw [← EmptyFaithfulMultiple.FFL.toAdd_permAct_mul_inv]; exact hb i⟩
   · rintro ⟨hm, h⟩
     refine ⟨hm, fun γ hγ => ?_⟩
     have hσ : (γ : Perm (Fin 6)) ∈ QA6list := mem_Dsub.1 (Subgroup.mem_subgroupOf.1 hγ)
@@ -53,7 +57,7 @@ theorem mem_Msub_S6 {m : PermMod 6} : m ∈ Msub S6 ↔ PM (Multiplicative.toAdd
     rw [mem_kerSub_iff]
     refine ⟨?_, b, fun i => ?_⟩
     · exact Subgroup.mul_mem _ (permAct_mem_coreMod _ hm) (Subgroup.inv_mem _ hm)
-    · rw [toAdd_permAct_mul_inv]
+    · rw [EmptyFaithfulMultiple.FFL.toAdd_permAct_mul_inv]
       exact hb i
 
 theorem card_Msub_S6 : Nat.card (Msub S6) = 4 := by
@@ -98,15 +102,6 @@ theorem permAct_mem_Msub_map (g : Alt6) {Γ : Subgroup Alt6} {m : PermMod 6} (hm
   rw [MulEquiv.coe_toMonoidHom, h2]
   exact h1
 
-theorem exists_conj_eq_of_sylow {X : Type*} [Group X] [Finite X] {T S : Subgroup X}
-    (hT : IsSylowTwoOf T ⊤) (hS : IsSylowTwoOf S ⊤) :
-    ∃ g : X, T.map (MulAut.conj g).toMonoidHom = S := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  obtain ⟨hp, hi⟩ := isSylowTwoOf_top_iff'.mp hT
-  obtain ⟨hp₀, hi₀⟩ := isSylowTwoOf_top_iff'.mp hS
-  obtain ⟨g, hg⟩ := MulAction.exists_smul_eq X (hp.toSylow hi) (hp₀.toSylow hi₀)
-  exact ⟨g, congrArg (fun T : Sylow 2 X => (T : Subgroup X)) hg⟩
-
 theorem card_Msub_le_conj (g : Alt6) (Γ : Subgroup Alt6) :
     Nat.card (Msub Γ) ≤ Nat.card (Msub (Γ.map (MulAut.conj g).toMonoidHom)) := by
   refine Nat.card_le_card_of_injective
@@ -127,7 +122,7 @@ theorem map_conj_inv_map_conj (g : Alt6) (Γ : Subgroup Alt6) :
 
 theorem card_Msub_of_sylow {Γ' : Subgroup Alt6} (h : IsSylowTwoOf Γ' ⊤) :
     Nat.card (Msub Γ') = 4 := by
-  obtain ⟨g, rfl⟩ := exists_conj_eq_of_sylow isSylowTwoOf_S6 h
+  obtain ⟨g, rfl⟩ := F431.U42.exists_conj_isSylowTwoOf_top isSylowTwoOf_S6 h
   refine le_antisymm ?_ (card_Msub_S6 ▸ card_Msub_le_conj g S6)
   have h2 := card_Msub_le_conj g⁻¹ (S6.map (MulAut.conj g).toMonoidHom)
   rw [map_conj_inv_map_conj, card_Msub_S6] at h2
@@ -161,7 +156,7 @@ theorem exists_not_mem_Msub_S6 :
 
 theorem not_invariant_Msub {Γ' : Subgroup Alt6} (h : IsSylowTwoOf Γ' ⊤) :
     ¬ ∀ γ : Alt6, ∀ m ∈ Msub Γ', permAct 6 (γ : Perm (Fin 6)) m ∈ Msub Γ' := by
-  obtain ⟨g, rfl⟩ := exists_conj_eq_of_sylow isSylowTwoOf_S6 h
+  obtain ⟨g, rfl⟩ := F431.U42.exists_conj_isSylowTwoOf_top isSylowTwoOf_S6 h
   intro hinv
   obtain ⟨m, γ, hm, hγ⟩ := exists_not_mem_Msub_S6
   apply hγ
@@ -416,7 +411,7 @@ theorem exists_sylow_corr {S : Subgroup G} (hS : IsSylowTwoOf S K)
   have hSgH : Sg ≤ autOn K V := imS_le_autOn hKV
   set X : Subgroup ↥(autOn K V) := Sg.subgroupOf (autOn K V) with hX
   refine ⟨X.comap π, ?_, fun γ hγ => hγ, fun σ hσ => ?_⟩
-  · rw [isSylowTwoOf_top_iff']
+  · rw [X1512.sylow_top_iff]
     constructor
     · have hS' : IsPGroup 2 ↥(S.subgroupOf K) :=
         hS.2.1.of_equiv (Subgroup.subgroupOfEquivOfLe hS.1).symm
@@ -565,14 +560,14 @@ theorem not_isDiagramNontrivial_of_alt6 {T H M₀ : Subgroup G} (hKH : K ≤ H)
   have hWtV : Wt ≤ V := Subgroup.map_subtype_le _
   have hTW : T ≤ Subgroup.normalizer (Wt : Set G) := by
     intro t ht
-    refine mem_normalizer_of_conj_mem (fun x hx => ?_)
+    refine mem_normalizer_of_forall (fun x hx => ?_)
     obtain ⟨w, hw, rfl⟩ := Subgroup.mem_map.1 hx
     exact ⟨conjAct V ⟨t, hTV ht⟩ w, WS_stable
       (fun σ hσ => conj_inv_mul_mem_imS hKV hTK hTV ht hσ)
       (fun z hz => conj_mem_Z hTK hTV ht hz) hw, rfl⟩
   have hcen : Subgroup.center ↥(autOn K V) = ⊥ := by
     let e : Alt6 ≃* ↥(autOn K V) := MulEquiv.ofBijective π ⟨hπ, hπs⟩
-    exact Lem8.center_eq_bot_of_mulEquiv e.symm (Lem8.center_alternatingGroup_eq_bot (by norm_num))
+    exact GorensteinWalter.center_eq_bot_of_mulEquiv e.symm (Lem8.center_alternatingGroup_eq_bot (by norm_num))
   have hJC : K ⊓ kerIn M₀ H ≤ Subgroup.centralizer (V : Set G) := by
     rintro n ⟨hnK, hnker⟩
     have hz := (mem_kerIn_iff_central hKH hHK hker ⟨n, hnK⟩).1 hnker
@@ -581,7 +576,7 @@ theorem not_isDiagramNontrivial_of_alt6 {T H M₀ : Subgroup G} (hKH : K ≤ H)
       rw [A4.actionOn_eq_one_iff]
       have h1 := Subgroup.mem_center_iff.1 hz (QuotientGroup.mk k)
       have h2 := (mk_comm_iff (CFSG.pCore 2 ↥K) ⟨n, hnK⟩ k).1 h1.symm
-      exact hO ((mem_pCore_iff_coe _).1 h2)
+      exact hO ((szN4_mem_pCore_iff _).1 h2)
     have hmem : resAct hKV ⟨n, hnK⟩ ∈ Subgroup.center ↥(autOn K V) := by
       rw [Subgroup.mem_center_iff]
       intro b
@@ -601,7 +596,7 @@ theorem not_isDiagramNontrivial_of_alt6 {T H M₀ : Subgroup G} (hKH : K ≤ H)
   have hJW : K ⊓ kerIn M₀ H ≤ Subgroup.normalizer (Wt : Set G) := by
     intro n hn
     have hnC := hJC hn
-    refine mem_normalizer_of_conj_mem (fun x hx => ?_)
+    refine mem_normalizer_of_forall (fun x hx => ?_)
     have hxV : x ∈ V := hWtV hx
     have h1 : n * x * n⁻¹ = x := by
       have := Subgroup.mem_centralizer_iff.1 hnC x hxV

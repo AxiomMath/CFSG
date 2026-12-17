@@ -12,14 +12,14 @@ variable {G : Type} [Group G] [Finite G] {σ : Setting G} {r : ℕ}
 
 theorem pGroupR_of_R01 (Δ : Data σ r) (h : IsPGroup r (R Δ 0 ⊔ R Δ 1 : Subgroup G)) :
     PGroupR Δ := by
-  have h' := isPGroup_conjSub h (Δ.a ^ ((2 : Fin 3) : ℕ))
-  rw [conjSub_sup, conjSub_a_pow_R, conjSub_a_pow_R, sup_comm] at h'
+  have h' := Conjugacy.isPGroup_conjSub h (Δ.a ^ ((2 : Fin 3) : ℕ))
+  rw [Conjugacy.conjSub_sup, conjSub_a_pow_R, conjSub_a_pow_R, sup_comm] at h'
   exact h'
 
 theorem pGroupR_of_R12 (Δ : Data σ r) (h : IsPGroup r (R Δ 1 ⊔ R Δ 2 : Subgroup G)) :
     PGroupR Δ := by
-  have h' := isPGroup_conjSub h (Δ.a ^ ((1 : Fin 3) : ℕ))
-  rw [conjSub_sup, conjSub_a_pow_R, conjSub_a_pow_R, sup_comm] at h'
+  have h' := Conjugacy.isPGroup_conjSub h (Δ.a ^ ((1 : Fin 3) : ℕ))
+  rw [Conjugacy.conjSub_sup, conjSub_a_pow_R, conjSub_a_pow_R, sup_comm] at h'
   exact h'
 
 theorem one_lt_q (hσ : σ.IsValid) : 1 < σ.q := by
@@ -68,7 +68,7 @@ theorem Qs_ne_bot (hσ : σ.IsValid) (i : Fin 3) : Δ.Qs i ≠ ⊥ := by
   rw [h, Subgroup.card_bot] at this
   exact (one_lt_q hσ).ne this
 
-theorem J_inf_ON : Δ.J ⊓ σ.ON = ⊥ := J_inf_ON_of_deltaEps Δ hδq.1
+theorem J_inf_ON : Δ.J ⊓ σ.ON = ⊥ := Semidihedral.AllPrime.fi_J_inf_eq_bot Δ hδq.1
 
 end Q
 
@@ -76,16 +76,16 @@ omit [Finite G] in
 theorem conjSub_centralizer (g : G) (X : Subgroup G) :
     conjSub g (Subgroup.centralizer (X : Set G)) = Subgroup.centralizer (conjSub g X : Set G) := by
   ext y
-  rw [mem_conjSub_iff, Subgroup.mem_centralizer_iff, Subgroup.mem_centralizer_iff]
+  rw [Omnibus.mem_conjSub, Subgroup.mem_centralizer_iff, Subgroup.mem_centralizer_iff]
   constructor
   · intro h x hx
-    rw [SetLike.mem_coe, mem_conjSub_iff] at hx
+    rw [SetLike.mem_coe, Omnibus.mem_conjSub] at hx
     have := h _ hx
     calc x * y = g * (g⁻¹ * x * g * (g⁻¹ * y * g)) * g⁻¹ := by group
       _ = g * (g⁻¹ * y * g * (g⁻¹ * x * g)) * g⁻¹ := by rw [this]
       _ = y * x := by group
   · intro h x hx
-    have := h _ (conj_mem_conjSub (g := g) hx)
+    have := h _ (Omnibus.conj_mem_conjSub (g := g) hx)
     calc x * (g⁻¹ * y * g) = g⁻¹ * (g * x * g⁻¹ * y) * g := by group
       _ = g⁻¹ * (y * (g * x * g⁻¹)) * g := by rw [this]
       _ = g⁻¹ * y * g * x := by group
@@ -97,10 +97,10 @@ theorem abelian_of_irred {p : ℕ} [Fact p.Prime] {X C : Subgroup G} (hX : IsPGr
   set Z : Subgroup G := X ⊓ Subgroup.centralizer (X : Set G) with hZ
   have hCZ : C ≤ Subgroup.normalizer (Z : Set G) := by
     intro c hc
-    have hcX := conjSub_eq_self_iff.mpr (hC hc)
+    have hcX := DataConstruction.conjSub_eq_self_iff.mpr (hC hc)
     have hcZ : c ∈ Subgroup.normalizer
         ((Subgroup.centralizer (X : Set G) : Subgroup G) : Set G) := by
-      rw [← conjSub_eq_self_iff, conjSub_centralizer, hcX]
+      rw [← DataConstruction.conjSub_eq_self_iff, conjSub_centralizer, hcX]
     exact Subgroup.inf_normalizer_le_normalizer_inf ⟨hC hc, hcZ⟩
   have hZne : Z ≠ ⊥ := by
     have : Nontrivial X := by
@@ -145,35 +145,35 @@ theorem Q_inf_Ps (i : Fin 3) : Δ.Q i ⊓ σ.Ps r i = ⊥ := by
   have h0 : Δ.Q 0 ⊓ σ.Ps r 0 = ⊥ := by
     rw [eq_bot_iff]
     intro g hg
-    have hJ : g ∈ Δ.J := by simpa [conjSub_one] using Q_le_J_conj Δ 0 hg.1
+    have hJ : g ∈ Δ.J := by simpa [Semidihedral.AllPrime.fi_conjSub_one] using Q_le_J_conj Δ 0 hg.1
     have := (J_inf_ON Δ hδq).le ⟨hJ, Ps_zero_le_ON Δ hg.2⟩
     exact this
-  rw [← zero_add_fin i, ← conjSub_a_pow_Q Δ, ← conjSub_a_pow_Ps Δ, ← conjSub_inf, h0,
-    conjSub_bot]
+  rw [← zero_add_fin i, ← conjSub_a_pow_Q Δ, ← conjSub_a_pow_Ps Δ, ← Conjugacy.conjSub_inf, h0,
+    Conjugacy.conjSub_bot]
 
 theorem Qs_inf_Ps (i : Fin 3) : Δ.Qs i ⊓ σ.Ps r i = ⊥ := by
   have h0 : Δ.Qs 0 ⊓ σ.Ps r 0 = ⊥ := by
     rw [eq_bot_iff]
     intro g hg
-    have hJ : g ∈ Δ.J := by simpa [conjSub_one] using Qs_le_J_conj Δ 0 hg.1
+    have hJ : g ∈ Δ.J := by simpa [Semidihedral.AllPrime.fi_conjSub_one] using Qs_le_J_conj Δ 0 hg.1
     have := (J_inf_ON Δ hδq).le ⟨hJ, Ps_zero_le_ON Δ hg.2⟩
     exact this
-  rw [← zero_add_fin i, ← conjSub_a_pow_Qs Δ, ← conjSub_a_pow_Ps Δ, ← conjSub_inf, h0,
-    conjSub_bot]
+  rw [← zero_add_fin i, ← conjSub_a_pow_Qs Δ, ← conjSub_a_pow_Ps Δ, ← Conjugacy.conjSub_inf, h0,
+    Conjugacy.conjSub_bot]
 
 end Q
 
 omit [Finite G] in
 theorem normalizer_T_le_M : Subgroup.normalizer (σ.T : Set G) ≤ σ.M := by
   intro g hg
-  rw [Setting.M, ← conjSub_eq_self_iff]
+  rw [Setting.M, ← DataConstruction.conjSub_eq_self_iff]
   ext y
-  rw [mem_conjSub_iff, Setting.C, Subgroup.mem_centralizer_iff, Subgroup.mem_centralizer_iff]
-  have hgT := conjSub_eq_self_iff.mpr hg
+  rw [Omnibus.mem_conjSub, Setting.C, Subgroup.mem_centralizer_iff, Subgroup.mem_centralizer_iff]
+  have hgT := DataConstruction.conjSub_eq_self_iff.mpr hg
   constructor
   · intro h t ht
     have ht' : g⁻¹ * t * g ∈ σ.T := by
-      rw [← mem_conjSub_iff, hgT]
+      rw [← Omnibus.mem_conjSub, hgT]
       exact ht
     have := h _ ht'
     calc t * y = g * (g⁻¹ * t * g * (g⁻¹ * y * g)) * g⁻¹ := by group
@@ -182,7 +182,7 @@ theorem normalizer_T_le_M : Subgroup.normalizer (σ.T : Set G) ≤ σ.M := by
   · intro h t ht
     have ht' : g * t * g⁻¹ ∈ σ.T := by
       rw [← hgT]
-      exact conj_mem_conjSub ht
+      exact Omnibus.conj_mem_conjSub ht
     have := h _ ht'
     calc t * (g⁻¹ * y * g) = g⁻¹ * (g * t * g⁻¹ * y) * g := by group
       _ = g⁻¹ * (y * (g * t * g⁻¹)) * g := by rw [this]
@@ -201,7 +201,7 @@ structure IsSwap (Δ : Data σ r) (z : G) : Prop where
 theorem exists_isSwap (Δ : Data σ r) (hδq : σ.DeltaEpsMinus ∧ r ∣ σ.q) :
     ∃ z, IsSwap Δ z := by
   obtain ⟨z, hz, hzQ⟩ := (Δ.Q_cases hδq 0).2.2.2.2.1
-  exact ⟨z, ⟨by simpa [conjSub_one] using hz, hzQ⟩⟩
+  exact ⟨z, ⟨by simpa [Semidihedral.AllPrime.fi_conjSub_one] using hz, hzQ⟩⟩
 
 namespace IsSwap
 
@@ -221,7 +221,7 @@ theorem conj_x (hσ : σ.IsValid) : z * σ.x * z⁻¹ = σ.x := by
 include hδq in
 theorem not_mem_C (hzC : z ∈ σ.C) : False := by
   apply Q_ne_Qs Δ hδq 0
-  rw [← hz.conj_Q, conjSub_eq_self_iff.mpr (C_le_normalizer_Q Δ 0 hzC)]
+  rw [← hz.conj_Q, DataConstruction.conjSub_eq_self_iff.mpr (C_le_normalizer_Q Δ 0 hzC)]
 
 include hδq in
 theorem conj_x₂ (hσ : σ.IsValid) : z * σ.x₂ * z⁻¹ = σ.xs 2 := by
@@ -240,7 +240,7 @@ theorem conj_x₃ (hσ : σ.IsValid) : z * σ.xs 2 * z⁻¹ = σ.x₂ := by
   change z * (σ.x * σ.x₂) * z⁻¹ = σ.x₂
   calc z * (σ.x * σ.x₂) * z⁻¹ = (z * σ.x * z⁻¹) * (z * σ.x₂ * z⁻¹) := by group
     _ = σ.x * (σ.x * σ.x₂) := by rw [hz.conj_x hσ, hz.conj_x₂ hδq hσ]; rfl
-    _ = σ.x₂ := by rw [← mul_assoc, x_mul_x hσ, one_mul]
+    _ = σ.x₂ := by rw [← mul_assoc, DataConstruction.x_mul_x hσ, one_mul]
 
 include hδq in
 theorem sq_mem_C (hσ : σ.IsValid) : z * z ∈ σ.C := by
@@ -253,7 +253,7 @@ theorem sq_mem_C (hσ : σ.IsValid) : z * z ∈ σ.C := by
 include hδq in
 theorem conj_Qs (hσ : σ.IsValid) : conjSub z (Δ.Qs 0) = Δ.Q 0 := by
   rw [← hz.conj_Q, conjSub_conjSub,
-    conjSub_eq_self_iff.mpr (C_le_normalizer_Q Δ 0 (hz.sq_mem_C hδq hσ))]
+    DataConstruction.conjSub_eq_self_iff.mpr (C_le_normalizer_Q Δ 0 (hz.sq_mem_C hδq hσ))]
 
 theorem conj_a_mem (hσ : σ.IsValid) (hδq : σ.DeltaEpsMinus ∧ r ∣ σ.q) :
     (Δ.a ^ 2)⁻¹ * (z * Δ.a * z⁻¹) ∈ σ.C := by
@@ -287,7 +287,7 @@ theorem conjSub_zaz (hσ : σ.IsValid) (hδq : σ.DeltaEpsMinus ∧ r ∣ σ.q) 
     (hY : σ.C ≤ Subgroup.normalizer (Y : Set G)) :
     conjSub (z * Δ.a * z⁻¹) Y = conjSub (Δ.a ^ 2) Y := by
   have e : z * Δ.a * z⁻¹ = Δ.a ^ 2 * ((Δ.a ^ 2)⁻¹ * (z * Δ.a * z⁻¹)) := by group
-  rw [e, ← conjSub_conjSub, conjSub_eq_self_iff.mpr (hY (hz.conj_a_mem hσ hδq))]
+  rw [e, ← conjSub_conjSub, DataConstruction.conjSub_eq_self_iff.mpr (hY (hz.conj_a_mem hσ hδq))]
 
 theorem conjSub_family (hσ : σ.IsValid) (hδq : σ.DeltaEpsMinus ∧ r ∣ σ.q)
     {X Y : Fin 3 → Subgroup G} (hX : ∀ i, conjSub Δ.a (X i) = X (i + 1))
@@ -308,14 +308,14 @@ theorem conjSub_family (hσ : σ.IsValid) (hδq : σ.DeltaEpsMinus ∧ r ∣ σ.
   rfl
 
 theorem conj_Ps_zero (hσ : σ.IsValid) : conjSub z (σ.Ps r 0) = σ.Ps r 0 :=
-  conjSub_eq_self_iff.mpr (le_normalizer_pCoreIn r σ.N (hz.mem_N hσ))
+  DataConstruction.conjSub_eq_self_iff.mpr (Conjugacy.le_normalizer_pCoreIn r σ.N (hz.mem_N hσ))
 
 theorem conj_R_zero (hσ : σ.IsValid) : conjSub z (R Δ 0) = Rs Δ 0 := by
-  rw [R, Rs, conjSub_sup, hz.conj_Q, hz.conj_Ps_zero hσ]
+  rw [R, Rs, Conjugacy.conjSub_sup, hz.conj_Q, hz.conj_Ps_zero hσ]
 
 include hδq in
 theorem conj_Rs_zero (hσ : σ.IsValid) : conjSub z (Rs Δ 0) = R Δ 0 := by
-  rw [R, Rs, conjSub_sup, hz.conj_Qs hδq hσ, hz.conj_Ps_zero hσ]
+  rw [R, Rs, Conjugacy.conjSub_sup, hz.conj_Qs hδq hσ, hz.conj_Ps_zero hσ]
 
 include hδq in
 theorem conj_R (hσ : σ.IsValid) : conjSub z (R Δ 1) = Rs Δ 2 ∧ conjSub z (R Δ 2) = Rs Δ 1 :=
@@ -350,8 +350,8 @@ theorem pGroupR_of_Rs01 (hσ : σ.IsValid) (Δ : Data σ r)
     (h : IsPGroup r (Rs Δ 0 ⊔ Rs Δ 1 : Subgroup G)) : PGroupR Δ := by
   by_cases hδq : σ.DeltaEpsMinus ∧ r ∣ σ.q
   · obtain ⟨z, hz⟩ := exists_isSwap Δ hδq
-    have h' := isPGroup_conjSub h z
-    rwa [conjSub_sup, hz.conj_Rs_zero hδq hσ, (hz.conj_Rs hδq hσ).1] at h'
+    have h' := Conjugacy.isPGroup_conjSub h z
+    rwa [Conjugacy.conjSub_sup, hz.conj_Rs_zero hδq hσ, (hz.conj_Rs hδq hσ).1] at h'
   · have hRR : ∀ i, Rs Δ i = R Δ i := fun i => by
       rw [R, Rs, (Δ.Q_trivial hδq i).1, (Δ.Q_trivial hδq i).2]
     rw [hRR, hRR] at h
@@ -361,8 +361,8 @@ theorem pGroupR_of_Rs02 (hσ : σ.IsValid) (Δ : Data σ r)
     (h : IsPGroup r (Rs Δ 0 ⊔ Rs Δ 2 : Subgroup G)) : PGroupR Δ := by
   by_cases hδq : σ.DeltaEpsMinus ∧ r ∣ σ.q
   · obtain ⟨z, hz⟩ := exists_isSwap Δ hδq
-    have h' := isPGroup_conjSub h z
-    rw [conjSub_sup, hz.conj_Rs_zero hδq hσ, (hz.conj_Rs hδq hσ).2] at h'
+    have h' := Conjugacy.isPGroup_conjSub h z
+    rw [Conjugacy.conjSub_sup, hz.conj_Rs_zero hδq hσ, (hz.conj_Rs hδq hσ).2] at h'
     exact pGroupR_of_R01 Δ h'
   · have hRR : ∀ i, Rs Δ i = R Δ i := fun i => by
       rw [R, Rs, (Δ.Q_trivial hδq i).1, (Δ.Q_trivial hδq i).2]

@@ -1,6 +1,9 @@
 module
 
 public import CFSG.LocalAnalysis.RankThreeTheoremC.KFacts.A6.PSp43.AutPerm
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -85,7 +88,7 @@ theorem exists_conj_edge {Q' U' : Subgroup (Equiv.Perm (Fin 45))} {x' : Equiv.Pe
     ∃ g ∈ P, U'.map (MulAut.conj g).toMonoidHom = U1 ∨
       U'.map (MulAut.conj g).toMonoidHom = U2 := by
   have hQp : IsPGroup 3 (Q'.subgroupOf P) :=
-    IsPGroup.of_card (n := 3) (by rw [card_subgroupOf_of_le hQP, hQc]; norm_num)
+    IsPGroup.of_card (n := 3) (by rw [UniquenessCase.PartTwo.card_subgroupOf_of_le hQP, hQc]; norm_num)
   obtain ⟨S, hS⟩ := hQp.exists_le_sylow
   set SP := (S.toSubgroup).map P.subtype
   have hSPP : SP ≤ P := Subgroup.map_subtype_le _
@@ -269,7 +272,7 @@ theorem exists_z_of_normalized {U' : Subgroup (Equiv.Perm (Fin 45))} {g : Equiv.
     calc tauPerm i = g * (g⁻¹ * tauPerm i * g⁻¹⁻¹) * g⁻¹ := by group
       _ = 1 := by rw [h]; group
   · rw [card_centralizer_conj (inv_mem hg), card_centralizer_tau]
-  · rw [P_inf_centralizer_conj (inv_mem hg), pCoreOf_map_of_injective' (MulAut.conj _).injective]
+  · rw [P_inf_centralizer_conj (inv_mem hg), Quasithin.SimsF5.br_pCoreOf_map (MulAut.conj _).injective]
     intro y hy
     refine ⟨g * y * g⁻¹, hi ⟨y, hy, rfl⟩, ?_⟩
     simp only [MulEquiv.coe_toMonoidHom, MulAut.conj_apply]

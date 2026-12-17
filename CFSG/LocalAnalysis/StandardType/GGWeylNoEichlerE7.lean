@@ -10,14 +10,9 @@ open CFSG CFSG.Assembly Module QTwoLin
 
 attribute [-instance] instAddCommGroupOfIsSimpleAddGroupOfIsNilpotent
 
-private lemma ggE7R_det_eq : (CartanMatrix.E 7).det = 2 := by
-  have h7 := CartanMatrix.E_det (n := 7) (by norm_num)
-  norm_num at h7
-  exact h7
-
 private lemma ggE7R_det_cast_ne_zero :
     (((CartanMatrix.E 7).det : ℤ) : ZMod 3) ≠ 0 := by
-  rw [ggE7R_det_eq]
+  rw [CartanMatrix.E₇_det]
   decide
 
 private lemma ggE7R_root_eq_zero

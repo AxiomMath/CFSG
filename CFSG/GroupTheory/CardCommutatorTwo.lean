@@ -2,6 +2,7 @@ module
 
 public import CFSG.ClassicalInvolution.LBalance.Glauberman.CoprimeAction
 public import CFSG.GroupTheory.SubgroupCardMul
+import CFSG.Shared.Mathlib.SetTheory.Cardinal.Finite
 
 public section
 

@@ -2,6 +2,7 @@ module
 
 public import CFSG.RankThree.PartTwo.Sec21.Item211ProofIrred
 import CFSG.RankThree.PartTwo.Sec6.Item612Local
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
 
 public section
 
@@ -114,16 +115,6 @@ theorem exists_pow_conj_of_isPGroup {B : Subgroup G} {c w b' : G} (hBe : ∀ x �
     exact orderOf_dvd_of_pow_eq_one h1
   · rw [hpow, pow_mul, hk']
 
-omit [Finite G] in
-theorem pow_conj_eq_of_conj_eq {B : Subgroup G} {w : G} (hwB : ∀ x ∈ B, w * x * w⁻¹ = x)
-    (j : ℕ) : ∀ x ∈ B, w ^ j * x * (w ^ j)⁻¹ = x := by
-  intro x hx
-  induction j with
-  | zero => simp
-  | succ j ih =>
-    calc w ^ (j + 1) * x * (w ^ (j + 1))⁻¹ = w * (w ^ j * x * (w ^ j)⁻¹) * w⁻¹ := by group
-      _ = x := by rw [ih, hwB x hx]
-
 theorem Choice2130.exists_conj {A E U L : Subgroup G} {c b : G} {U₀ Y : Subgroup G}
     (hcfg : Config2130 G A E U c L) (hC : Choice2130 A E c L b U₀ Y) {b' : G}
     (hb' : b' ∈ A ⊓ L) :
@@ -133,7 +124,7 @@ theorem Choice2130.exists_conj {A E U L : Subgroup G} {c b : G} {U₀ Y : Subgro
   have hBe : ∀ x ∈ A ⊓ L, x ^ 3 = 1 := fun x hx => hAe.2 x hx.1
   obtain ⟨w, -, hwB, hwc⟩ := hcfg.full b' hb'
   obtain ⟨k, hk3, hkc⟩ := exists_pow_conj_of_isPGroup hBe hb' hwB hwc
-  have hwkB := pow_conj_eq_of_conj_eq hwB k
+  have hwkB := opx3_pow_cent hwB k
   have hle : Subgroup.zpowers (w ^ k) ≤ Subgroup.centralizer ({b} : Set G) := by
     rw [Subgroup.zpowers_le, Subgroup.mem_centralizer_singleton_iff]
     have h1 := hwkB b hC.b_mem
@@ -204,15 +195,6 @@ theorem Choice2130.le_of_le_sup {A E U L : Subgroup G} {c b : G} {U₀ Y : Subgr
     obtain ⟨w, hw, -, hwc⟩ := Choice2130.exists_conj hcfg hC hb'
     exact ⟨w, hw, hwc⟩
 
-theorem normalizer_le_normalizer_thetaQuotCentralizer (Y : Subgroup G) :
-    Subgroup.normalizer (Y : Set G) ≤
-      Subgroup.normalizer ((Sec4.thetaQuotCentralizer Y : Subgroup G) : Set G) := by
-  intro g hg
-  refine Subgroup.mem_normalizer_fintype fun x hx => ?_
-  obtain ⟨x', hx', rfl⟩ := hx
-  refine ⟨⟨g, hg⟩ * x' * (⟨g, hg⟩ : Subgroup.normalizer (Y : Set G))⁻¹, ?_, rfl⟩
-  exact (MonoidHom.normal_ker _).conj_mem x' hx' ⟨g, hg⟩
-
 end Item211Res2Proof
 
 open Item211Res2Proof
@@ -234,7 +216,7 @@ theorem item2130Local_of (h3 : Item2130LocalThree) (hch : Item2130LocalChoice)
         refine hAK (le_of_forall_conj hcfg hcK fun b' hb' => ?_)
         obtain ⟨w, hw, -, hwc⟩ := Choice2130.exists_conj hcfg hC hb'
         exact ⟨w, Subgroup.inf_normalizer_le_normalizer_sup _ _
-          ⟨hw, normalizer_le_normalizer_thetaQuotCentralizer Y hw⟩, hwc⟩
+          ⟨hw, Sec13.RonanStep131b.s1gen_normalizer_le_quot Y hw⟩, hwc⟩
   · exact h3 G A E U c L hcfg h27
 
 end CFSG.RankThree.PartTwo.Sec21

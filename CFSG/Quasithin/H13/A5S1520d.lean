@@ -4,6 +4,9 @@ public import CFSG.LocalAnalysis.QuasithinUnique.CompNormSylow
 public import CFSG.Quasithin.Background.A1bPGroups
 public import CFSG.Quasithin.Background.G2A5
 public import CFSG.Quasithin.H13.A5S1520b
+import CFSG.Mathlib.GroupTheory.Abelianization.Defs
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.GroupTheory.Abelianization.Defs
 
 public section
 
@@ -16,23 +19,6 @@ open scoped commutatorElement
 section General
 
 variable {Y : Type*} [Group Y]
-
-theorem abel_of_eq_iff {a b : Y} :
-    Group.Abelianization.of a = Group.Abelianization.of b ↔ a⁻¹ * b ∈ commutator Y :=
-  QuotientGroup.eq
-
-theorem abel_of_eq_one_iff {a : Y} : Group.Abelianization.of a = 1 ↔ a ∈ commutator Y :=
-  QuotientGroup.eq_one_iff a
-
-theorem abel_of_surjective : Function.Surjective (Group.Abelianization.of : Y →* Group.Abelianization Y) :=
-  QuotientGroup.mk_surjective
-
-theorem commutatorElement_inv_inv {a b : Y} (h : ⁅a, b⁆ ∈ Subgroup.center Y) :
-    ⁅a⁻¹, b⁻¹⁆ = ⁅a, b⁆ := by
-  have hk := Subgroup.mem_center_iff.mp h (a⁻¹ * b⁻¹)
-  calc ⁅a⁻¹, b⁻¹⁆ = a⁻¹ * b⁻¹ * ⁅a, b⁆ * (b * a) := by simp only [commutatorElement_def]; group
-    _ = ⁅a, b⁆ * (a⁻¹ * b⁻¹) * (b * a) := by rw [hk]
-    _ = ⁅a, b⁆ := by group
 
 end General
 
@@ -96,19 +82,19 @@ theorem caseB_core {P : Subgroup K} [P.Normal] (hPp : IsPGroup 3 P) [Nontrivial 
   have hγWof : ∀ x, γW (Group.Abelianization.of x) = Group.Abelianization.of (γX x) := fun x => rfl
   have hWexp : ∀ w : Group.Abelianization ↥X, w ^ 3 = 1 := by
     intro w
-    obtain ⟨x, rfl⟩ := abel_of_surjective w
+    obtain ⟨x, rfl⟩ := abelianization_of_surjective w
     rw [← map_pow, hXexp, map_one]
   have hββW : ∀ w, βW (βW w) = w := by
     intro w
-    obtain ⟨x, rfl⟩ := abel_of_surjective w
+    obtain ⟨x, rfl⟩ := abelianization_of_surjective w
     rw [hβWof, hβWof, hββ]
   have hγγγW : ∀ w, γW (γW (γW w)) = w := by
     intro w
-    obtain ⟨x, rfl⟩ := abel_of_surjective w
+    obtain ⟨x, rfl⟩ := abelianization_of_surjective w
     rw [hγWof, hγWof, hγWof, hγγγ]
   have hβγW : ∀ w, βW (γW w) = γW (βW w) := by
     intro w
-    obtain ⟨x, rfl⟩ := abel_of_surjective w
+    obtain ⟨x, rfl⟩ := abelianization_of_surjective w
     rw [hγWof, hβWof, hβWof, hγWof, hβγ]
   have hnt : ∀ α : MulAut ↥P, (∃ x ∈ X, x⁻¹ * α x ∉ frattiniIn X) →
       ∃ w, Group.Abelianization.map (MulAut.characteristic X α).toMonoidHom w ≠ w := by
@@ -138,7 +124,7 @@ theorem caseB_core {P : Subgroup K} [P.Normal] (hPp : IsPGroup 3 P) [Nontrivial 
     have hcardX : Nat.card ↥X = 3 := by
       rw [Nat.card_congr (e.toEquiv.trans Multiplicative.toAdd), Nat.card_zmod]
     have hcardW : Nat.card (Group.Abelianization ↥X) ≤ 3 :=
-      hcardX ▸ Nat.card_le_card_of_surjective _ abel_of_surjective
+      hcardX ▸ Nat.card_le_card_of_surjective _ abelianization_of_surjective
     obtain ⟨w0, hw0⟩ := hγW1
     have hw01 : w0 ≠ 1 := fun h => hw0 (by rw [h, map_one])
     by_cases hm : γW w0 ∈ Subgroup.zpowers w0
@@ -161,7 +147,7 @@ theorem caseB_core {P : Subgroup K} [P.Normal] (hPp : IsPGroup 3 P) [Nontrivial 
         Nat.card_eq_fintype_card (α := Fin 2), Fintype.card_fin]
       norm_num
     have hcardW : Nat.card (Group.Abelianization ↥X) ≤ 9 :=
-      hcardX ▸ Nat.card_le_card_of_surjective _ abel_of_surjective
+      hcardX ▸ Nat.card_le_card_of_surjective _ abelianization_of_surjective
     have hinv := inv_of_commute hWexp hcardW βW γW hββW hγγγW hβγW hβW1 hγW1
     have hβinv : ∀ x : ↥X, βX x = x⁻¹ := by
       intro x
@@ -256,11 +242,11 @@ theorem caseB_core {P : Subgroup K} [P.Normal] (hPp : IsPGroup 3 P) [Nontrivial 
         have ey : βX y = y⁻¹ * (y * βX y) := by group
         rw [ex, ey, commutatorElement_mul_center_left _ (hcomm_le (hβX1 x)),
           commutatorElement_mul_center_right _ (hcomm_le (hβX1 y))]
-        exact commutatorElement_inv_inv (hcomm_le (Subgroup.commutator_mem_commutator
+        exact comm_inv_inv_of_central (hcomm_le (Subgroup.commutator_mem_commutator
           (Subgroup.mem_top _) (Subgroup.mem_top _)))
       exact fun f hf => hle hf
     obtain ⟨w0, hw01, hw0⟩ := exists_fixed_ne_one hWexp γW hγγγW hγW1
-    obtain ⟨x0, rfl⟩ := abel_of_surjective w0
+    obtain ⟨x0, rfl⟩ := abelianization_of_surjective w0
     have hx0 : x0 ∉ commutator ↥X := fun h => hw01 (abel_of_eq_one_iff.2 h)
     have hf : x0⁻¹ * γX x0 ∈ commutator ↥X := by
       have h1 : Group.Abelianization.of (γX x0) = Group.Abelianization.of x0 := hw0

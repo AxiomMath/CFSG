@@ -28,7 +28,7 @@ private lemma restrictSL_apply (B : SpecialLinearGroup E VJ) (v : VJ) :
 private lemma blockSLE_apply (B : SpecialLinearGroup E VJ) (v : VJ) (w : V₀) :
     blockSLE k V₀ B (v, w) = (B v, w) := by
   change blockSLk k V₀ (restrictSL (E := E) (VJ := VJ) k B) (v, w) = (B v, w)
-  rw [blockSLk_apply, restrictSL_apply]
+  rw [blockSLk_apply_aux, restrictSL_apply]
 
 private lemma blockSLE_mem_modelJ (B : SpecialLinearGroup E VJ) :
     blockSLE k V₀ B ∈ modelJ k E VJ V₀ :=

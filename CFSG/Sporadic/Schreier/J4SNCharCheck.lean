@@ -4,7 +4,9 @@ public import CFSG.Sporadic.Schreier.J4SNCharData
 public meta import CFSG.Sporadic.Schreier.J4SNCharData
 public import CFSG.Sporadic.Schreier.J4SKCent
 public meta import CFSG.Sporadic.Schreier.J4SKCent
-public import Certificates.Certificate2174
+import Certificates.Kernel.SporSch.J4S.NChar
+public import CFSG.Sporadic.Schreier.J4SInvCheck
+public meta import CFSG.Sporadic.Schreier.J4SInvCheck
 
 public section
 
@@ -15,10 +17,10 @@ open CFSG.Sporadic.SmallF2.Native
 theorem uClasses_check : uClasses.length = 25 ∧ uWitness.length = 25 ∧
     (∀ c < 25, classForestOK uClasses[c]! = true ∧ classWitOK uClasses[c]! uWitness[c]! = true) ∧
     ∀ e < 1024, e ≠ 0 → quadSelf e = true → ∃ c < 25, e ∈ (uClasses[c]!).map Prod.fst :=
-  Certificates.certificate2174.1
+  CertificateChecks.KernelSporSch.J4NChar.facts.1
 
 theorem genInv_size : ∀ i < 4, ∀ j < 11, (genInvColumns[i]!)[j]! < 2048 :=
-  Certificates.certificate2174.2.1
+  CertificateChecks.KernelSporSch.J4NChar.facts.2.1
 
 theorem uSpecial_check : fixCount elementColumns[118]! = 128 ∧
     fixCount elementColumns[448]! = 128 ∧ fixCount elementColumns[502]! = 128 ∧
@@ -38,6 +40,6 @@ theorem uSpecial_check : fixCount elementColumns[118]! = 128 ∧
     (∀ c ∈ [118, 448, 502], comp11 elementColumns[c]! elementColumns[c]! = elementColumns[0]!) ∧
     (∀ i < 4, (conjTab[i]!)[448]! ≠ (conjTab[i]!)[502]!) ∧
     ((Finset.range 2048).filter fun a => app11 elementColumns[118]! a = a).card = 128 :=
-  Certificates.certificate2174.2.2
+  CertificateChecks.KernelSporSch.J4NChar.facts.2.2
 
 end CFSG.Sporadic.J4Schreier

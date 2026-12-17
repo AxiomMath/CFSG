@@ -3,6 +3,8 @@ module
 public import CFSG.RankThree.GF2n.Stroth80.HeringSec91Pts
 public import CFSG.RankThree.GF2n.Stroth80.Sec7WVNe6Om4
 public import CFSG.RankThree.GF2n.Stroth80.Sec91b
+import CFSG.Mathlib.Order.Hom.PowersetCard
+import CFSG.Shared.Mathlib.RingTheory.RegularLocalRing.Defs
 
 public section
 
@@ -36,12 +38,12 @@ theorem hypPlane_iff_polar91 (h34 : Stroth34Statement) {hc : Ctx M Q Z B} {n : �
   have hchi := hc.Vt_eq_Ut_and_Wt_eq_Q1_of_not_le_QB h35 ht hs5.notQ hnotQB
   have hVR := hc.Rt_normalizes_Vt ht
   have hBV : B ≤ Vt M (LB M Q B) B Z t := hc.B_le_Vt ht
-  have hZV : Z ≤ Vt M (LB M Q B) B Z t := sec39_Z_le_Vt
+  have hZV : Z ≤ Vt M (LB M Q B) B Z t := aux_Z_le_Vt
   have : CharP K 2 := by
     obtain ⟨e, -, he, -⟩ := hc.hyp.cp
     exact charP_two_of_card_eq_two_pow (hK.trans he)
   have hq4 : 4 ≤ Nat.card K := hK ▸ hc.hyp.q4
-  obtain ⟨c0, hc0, hc1⟩ := exists_ne_zero_ne_one_of_nat_card_ge_four hq4
+  obtain ⟨c0, hc0, hc1⟩ := LocalAnalysis.RankThreeUC.S15.sp4e0_exists_ne_zero_one hq4
   have : Nonempty (Fin 2 ⊕ Fin 2) := ⟨Sum.inl 0⟩
   have h3 : 3 ≤ Module.finrank K (Fin 2 ⊕ Fin 2 → K) := by
     rw [Module.finrank_fintype_fun_eq_card, Fintype.card_sum, Fintype.card_fin]
@@ -75,7 +77,7 @@ theorem hypPlane_iff_polar91 (h34 : Stroth34Statement) {hc : Ctx M Q Z B} {n : �
     obtain ⟨ĉ, hĉ, hĉC, b, hb, hne⟩ := hyp
     refine polar_ne_zero_of_commData E hQ h3 D φ hφ ψ hψ hVR hQu hu0 hBV
       (fun b' hb' => (hBiff (secVec ψ b')).mp ⟨b', hb', rfl⟩) (fun c hcC => ?_) hĉ hĉC hb hne
-    obtain ⟨c₁, hc₁, z, hz, hcz⟩ := exists_mul_of_mem_sup (fun x hx z hz => by
+    obtain ⟨c₁, hc₁, z, hz, hcz⟩ := LocalAnalysis.RankThreeTheoremC.u3l42_decomp (fun x hx z hz => by
       have := hc.conj_Z_of_mem_Q ((hc.conj_of_mem (hc.Rt_le_M t r.2)).le hx) hz
       calc x * z = (x * z * x⁻¹) * x := by group
         _ = z * x := by rw [this]) hcC

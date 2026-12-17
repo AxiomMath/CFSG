@@ -187,7 +187,7 @@ theorem genSeven_of_psl3 {Q : Type} [Group Q] [Finite Q]
       unfold CFSG.pCore
       exact Subgroup.sSup_normal _ fun _ hN => hN.1
     exact ⟨d, hd, ⟨(QuotientGroup.congr (CFSG.pCore 2 ↥X) (CFSG.pCore 2 ↥(X.map φ.toMonoidHom))
-      eX (CFSG.LieType.SteinbergBR.pCore_map_equiv 2 eX)).symm.trans i⟩⟩
+      eX (pCore_map_iso 2 eX)).symm.trans i⟩⟩
   have hNW : Subgroup.normalizer ((A0 : Subgroup (SL3 K)) : Set (SL3 K)) ≤ W.map φ.toMonoidHom := by
     rw [hA, ← Subgroup.map_equiv_normalizer_eq]
     exact Subgroup.map_mono (hD D hDX hD3)

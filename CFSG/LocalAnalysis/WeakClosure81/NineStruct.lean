@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.WeakClosure81.NineDefs
 public import CFSG.GroupTheory.HallHigmanPiCore
 public import CFSG.ThirdParty.QiuzhenCFSG.FeitThompson.BGsection6.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
 
 public section
 
@@ -18,30 +19,6 @@ namespace TwoPTwo
 
 variable {K S X : Subgroup G} {p : ℕ}
 
-omit [Finite G] in
-private theorem mem_of_pow_mem_of_coprime {H : Subgroup G} {x : G} {a b : ℕ}
-    (ha : x ^ a ∈ H) (hb : x ^ b ∈ H) (hab : a.Coprime b) : x ∈ H := by
-  have h := Nat.gcd_eq_gcd_ab a b
-  rw [hab, Nat.cast_one] at h
-  have e : x = (x ^ a) ^ (Nat.gcdA a b) * (x ^ b) ^ (Nat.gcdB a b) := by
-    rw [← zpow_natCast, ← zpow_natCast, ← zpow_mul, ← zpow_mul, ← zpow_add, ← h, zpow_one]
-  rw [e]
-  exact H.mul_mem (H.zpow_mem ha _) (H.zpow_mem hb _)
-
-
-private theorem isPSolvable_of_isSolvable {X : Type*} [Group X] {p : ℕ} (hp : p.Prime)
-    (hX : Group.IsSolvable X) : CFSG.HallHigman.IsPSolvable p X := by
-  intro H _ T _ hs
-  have := hX
-  have := hs
-  have hcomm : ∀ a b : ↥H ⧸ T, a * b = b * a :=
-    (IsSimpleGroup.comm_iff_isSolvable).mpr inferInstance
-  have : IsMulCommutative (↥H ⧸ T) := ⟨⟨hcomm⟩⟩
-  have hq : (Nat.card (↥H ⧸ T)).Prime := Group.is_simple_iff_prime_card.mp hs
-  change Nat.card (↥H ⧸ T) = p ∨ Nat.Coprime p (Nat.card (↥H ⧸ T))
-  by_cases h : Nat.card (↥H ⧸ T) = p
-  · exact Or.inl h
-  · exact Or.inr ((Nat.coprime_primes hp hq).mpr fun hp' => h hp'.symm)
 
 private theorem eq_bot_of_isPGroup_of_coprime_card {G : Type*} [Group G] {p : ℕ} (hp : p.Prime)
     {N : Subgroup G} (hN : IsPGroup p N) (hc : Nat.Coprime p (Nat.card N)) : N = ⊥ := by
@@ -59,13 +36,6 @@ private theorem eq_bot_of_isPGroup_of_coprime_card {G : Type*} [Group G] {p : �
     exact hnot (hxord ▸ dvd_pow_self p hkne)
   have hone : orderOf x = 1 := by rw [hxord, hk0, pow_zero]
   exact orderOf_eq_one_iff.mp hone
-
-private theorem isSolvable_pCore_two (Q : Type*) [Group Q] [Finite Q] :
-    Group.IsSolvable ↥(CFSG.pCore 2 Q) := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have : Group.IsNilpotent ↥(CFSG.pCore 2 Q) :=
-    (CFSG.LieType.BorelTits.pCore_isPGroup (G := Q) 2).isNilpotent
-  infer_instance
 
 private theorem isSolvable_comap_mk' {Q : Type*} [Group Q] [Finite Q] {N : Subgroup Q}
     [N.Normal] (hN : Group.IsSolvable ↥N) {H : Subgroup (Q ⧸ N)}
@@ -156,7 +126,7 @@ theorem map_oTwoP_eq_sup (h : TwoPTwo K S X p) :
     have hcop : Nat.Coprime (2 ^ n) (orderOf q) := by
       rw [hbq]
       exact Nat.coprime_pow_primes n b Nat.prime_two h.prime h.odd.symm
-    refine mem_of_pow_mem_of_coprime (G := Q) (H := P0) hn ?_ hcop
+    refine H13.mem_of_pow_mem_of_coprime_5113 (G := Q) (H := P0) hn ?_ hcop
     rw [pow_orderOf_eq_one]
     exact P0.one_mem
   have hP0le : P0 ≤ X0 ⊔ R0 := by
@@ -202,7 +172,7 @@ theorem isSolvable (h : TwoPTwo K S X p) : Group.IsSolvable ↥K := by
   let P0 : Subgroup Q := E1.oTwoP Q p
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   have : Fact (Nat.Prime p) := ⟨h.prime⟩
-  have : Group.IsSolvable ↥R0 := isSolvable_pCore_two Q
+  have : Group.IsSolvable ↥R0 := Quasithin.isSolvable_pCore_two_group Q
   have hbar : Group.IsSolvable ↥(CFSG.pCore p (Q ⧸ R0)) := by
     have : Group.IsNilpotent ↥(CFSG.pCore p (Q ⧸ R0)) :=
       (CFSG.LieType.BorelTits.pCore_isPGroup (G := Q ⧸ R0) p).isNilpotent
@@ -223,7 +193,7 @@ theorem mem_sup_of_odd_orderOf (h : TwoPTwo K S X p) {k : G} (hk : k ∈ K)
     have hmapmem := Subgroup.mem_map_of_mem K.subtype hn
     rwa [map_oTwoP_eq_sup h] at hmapmem
   have hcop : Nat.Coprime (2 ^ n) (orderOf k) := hodd.coprime_two_left.pow_left n
-  refine mem_of_pow_mem_of_coprime hmem ?_ hcop
+  refine H13.mem_of_pow_mem_of_coprime_5113 hmem ?_ hcop
   rw [pow_orderOf_eq_one]
   exact (pCoreOf 2 K ⊔ X).one_mem
 
@@ -307,7 +277,7 @@ private theorem X_le_twoResidual_sup_pCoreOf (h : TwoPTwo K S X p) :
   have hcop : Nat.Coprime (2 ^ n) (orderOf x) := by
     rw [hbx]
     exact Nat.coprime_pow_primes n b Nat.prime_two h.prime h.odd.symm
-  refine mem_of_pow_mem_of_coprime (H := twoResidual K ⊔ pCoreOf 2 K)
+  refine H13.mem_of_pow_mem_of_coprime_5113 (H := twoResidual K ⊔ pCoreOf 2 K)
     (show x ^ 2 ^ n ∈ twoResidual K ⊔ pCoreOf 2 K from Subgroup.mem_sup_left hn) ?_ hcop
   rw [pow_orderOf_eq_one]
   exact (twoResidual K ⊔ pCoreOf 2 K).one_mem
@@ -409,7 +379,7 @@ theorem mem_sup_of_commutator_mem (h : TwoPTwo K S X p) {k : G} (hk : k ∈ K)
     have : Group.IsSolvable Q := isSolvable h
     infer_instance
   have hpsolv : CFSG.HallHigman.IsPSolvable p Kb :=
-    isPSolvable_of_isSolvable h.prime hKbarSolv
+    HardMathSupport.Dickson.Sec6.I1431.isPSolvable_of_solvable h.prime hKbarSolv
   have hO2 : CFSG.pCore 2 Kb = ⊥ := by
     let Rbar : Subgroup Kb := CFSG.pCore 2 Kb
     have hRbar2 : IsPGroup 2 Rbar :=
@@ -533,8 +503,8 @@ theorem mem_pCoreOf_of_commutator_mem_frattiniR (h : TwoPTwo K S X p) {k : G} (h
     rw [← Subgroup.normalizer_eq_top_iff]
     have h1 : (⊤ : Subgroup Kb) ≤ Subgroup.normalizer (Pb : Set Kb) := by
       rw [Subgroup.normalizer_eq_top_iff.mpr hPb_normal]
-    have h2 := CFSG.LieType.BorelTits.normalizer_le_normalizer_map_of_characteristic
-      (H := Pb) (K := frattini ↥Pb)
+    have h2 := Holt.General.NoRelevant.normalizer_le_normalizer_map
+      (M := Pb) (K := frattini ↥Pb)
     have h : (⊤ : Subgroup Kb) ≤ Subgroup.normalizer (Φ : Set Kb) := by
       simpa [Φ] using h1.trans h2
     exact top_le_iff.mp h

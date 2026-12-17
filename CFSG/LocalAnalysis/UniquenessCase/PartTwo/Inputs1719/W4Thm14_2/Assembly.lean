@@ -11,6 +11,7 @@ public import CFSG.GroupTheory.SylowIntersectionControl.GomiGstar
 public import CFSG.LocalAnalysis.WeakClosure81.GF2Reps128Main
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Section23.KO4PlusSwap.Holds
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Inputs1719.FixVQuot.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
 
 public section
 
@@ -21,17 +22,6 @@ open CFSG.Quasithin.F6
 open CFSG.LocalAnalysis.WeakClosure81
 open CFSG.Blueprint (LieModel)
 open scoped commutatorElement Pointwise
-
-theorem map_conj_eq_of_mem_of_normal {A : Type*} [Group A] {L Y : Subgroup A}
-    (hLY : L ≤ Y) (hLn : (L.subgroupOf Y).Normal) {g : A} (hg : g ∈ Y) :
-    L.map (MulAut.conj g).toMonoidHom = L := by
-  apply le_antisymm
-  · rintro x ⟨y, hy, rfl⟩
-    exact (Subgroup.normal_subgroupOf_iff hLY).mp hLn y g hy hg
-  · intro x hx
-    refine ⟨g⁻¹ * x * g, ?_, ?_⟩
-    · simpa using (Subgroup.normal_subgroupOf_iff hLY).mp hLn x g⁻¹ hx (Y.inv_mem hg)
-    · simp [MulAut.conj_apply, mul_assoc]
 
 theorem conjSet_eq_singleton_of_normal {A : Type*} [Group A] {L Y : Subgroup A}
     (hLY : L ≤ Y) (hLn : (L.subgroupOf Y).Normal) :
@@ -46,13 +36,6 @@ theorem conjSet_eq_singleton_of_normal {A : Type*} [Group A] {L Y : Subgroup A}
     rw [hX]
     ext x
     simp
-
-theorem isSL3_of_mulEquiv {X Y : Type} [Group X] [Group Y] (e : X ≃* Y) {n : ℕ}
-    (h : CFSG.LocalAnalysis.UniquenessCase.UC22.IsSL3 X n) :
-    CFSG.LocalAnalysis.UniquenessCase.UC22.IsSL3 Y n :=
-  ⟨CFSG.Open.IsQuasisimple.of_mulEquiv e.symm h.1,
-    CFSG.Blueprint.LieModel.of_mulEquiv
-      (QuotientGroup.congr _ _ e (Subgroup.map_center_eq e)) h.2⟩
 
 theorem w4Thm14_2_caseTwo (hSmall2 : K14_2Small)
     {W : Type} [CommGroup W] [Finite W] (hW : ∀ w : W, w ^ 2 = 1)

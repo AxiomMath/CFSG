@@ -26,7 +26,7 @@ theorem rank_two_isomorphism_types_of_theoremBStar
     (fun G _ _ _ hnonab hwr =>
       CFSG.Semidihedral.RecognitionFromGaps.wreathed_recognition_of_theoremBStar hB hSC G hnonab
         hwr)
-    (fun _ _ _ _ hnonab h => CFSG.LyonsUnitaryFour.lyons_unitary_four_recognition hnonab h)
+    (fun _ _ _ _ hnonab h => LyonsUnitaryFour.lyons_unitary_four_recognition_from_strong_embedding hnonab h)
     G hnonab hrank
 
 open CFSG.Assembly.LowTwoRank in

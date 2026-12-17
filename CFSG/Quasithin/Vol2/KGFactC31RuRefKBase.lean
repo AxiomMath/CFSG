@@ -3,6 +3,7 @@ module
 
 public import CFSG.Quasithin.Vol2.KGFactC31RuRefBase
 public import CFSG.Sporadic.Schreier.RuCentersMain
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
 
 @[expose] public section
 
@@ -37,24 +38,6 @@ theorem card_center_ruK :
     Nat.card (Subgroup.center ↥ruK) = 8 := by
   rw [← card_ruESub, ruE_eq_center, Subgroup.card_map_of_injective ruK.subtype_injective]
 
-theorem comm_of_gens' {Γ : Type*} [Group Γ] (s : Set Γ) (hc : ∀ g ∈ s, ∀ h ∈ s, g * h = h * g) :
-    ∀ x ∈ Subgroup.closure s, ∀ y ∈ Subgroup.closure s, x * y = y * x := by
-  have h1 : ∀ g ∈ s, ∀ y ∈ Subgroup.closure s, Commute g y := by
-    intro g hg y hy
-    induction hy using Subgroup.closure_induction with
-    | mem h hh => exact hc g hg h hh
-    | one => exact Commute.one_right g
-    | mul a b _ _ ha hb => exact ha.mul_right hb
-    | inv a _ ha => exact ha.inv_right
-  intro x hx y hy
-  have : Commute x y := by
-    induction hx using Subgroup.closure_induction with
-    | mem g hg => exact h1 g hg y hy
-    | one => exact Commute.one_left y
-    | mul a b _ _ ha hb => exact ha.mul_left hb
-    | inv a _ ha => exact ha.inv_left
-  exact this.eq
-
 theorem sq_of_gens' {Γ : Type*} [Group Γ] (s : Set Γ) (hc : ∀ g ∈ s, ∀ h ∈ s, g * h = h * g)
     (hsq : ∀ g ∈ s, g * g = 1) : ∀ x ∈ Subgroup.closure s, x * x = 1 := by
   intro x hx
@@ -62,7 +45,7 @@ theorem sq_of_gens' {Γ : Type*} [Group Γ] (s : Set Γ) (hc : ∀ g ∈ s, ∀ 
   | mem g hg => exact hsq g hg
   | one => simp
   | mul a b ha hb iha ihb =>
-    have hab : a * b = b * a := comm_of_gens' s hc a ha b hb
+    have hab : a * b = b * a := closure_comm_of_comm s hc a ha b hb
     calc a * b * (a * b) = a * (b * a) * b := by group
       _ = a * (a * b) * b := by rw [← hab]
       _ = (a * a) * (b * b) := by group

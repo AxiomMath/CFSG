@@ -47,8 +47,8 @@ theorem p23E8ZXW_proved (hT : Thm4RTwinBelow 3 n) (hTwo : P23Two n) (hα : P23Al
   have hinj := Z6M.piC_injective hOC
   have hcentJ : ∀ J ∈ tqMembers3 (Om R) e, J ≤ Subgroup.centralizer ({e} : Set Y) := fun J hJ =>
     le_centralizer_of_oddCoreIn_eq_bot hJ.2 (oddCoreIn_eq_bot_of_mem_Om hc.std.perp hOCt hJ.1)
-  have hKe := hcentJ _ (ZTwo.twins_tq hc).1
-  have hK'e := hcentJ _ (ZTwo.twins_tq hc).2
+  have hKe := hcentJ _ (p23_twin_tq hc).1
+  have hK'e := hcentJ _ (p23_twin_tq hc).2
   have hKE : tightCore R ≤ E := (le_rLayer_iff_le_centralizer hc.std.perp hd.he2 hK0).mpr hKe
   have hK'E : K' ≤ E :=
     (le_rLayer_iff_le_centralizer hc.std.perp hd.he2 hc.std.hK'.1).mpr hK'e
@@ -225,7 +225,7 @@ theorem p23E8ZXW_proved (hT : Thm4RTwinBelow 3 n) (hTwo : P23Two n) (hα : P23Al
         (by rw [Subgroup.range_subtype]; exact ZXW.aHat_le_Wsub β hβ)
     have h2 : IsE64 (((ZXW.aHat β hβ).subgroupOf Sp62Rec.I1.Wsub).comap F.toMonoidHom) :=
       isE64_comap_of_injective F.injective h1 (fun x _ => ⟨F.symm x, F.apply_symm_apply x⟩)
-    exact isE64_map_of_injective B.subtype_injective h2
+    exact I1.isE64_map B.subtype_injective h2
   have hKN : ∀ L : Subgroup Y, (L = tightCore R ∨ L = K') →
       L ≤ Subgroup.normalizer (AC : Set Y) := by
     intro L hL l hl
@@ -303,13 +303,13 @@ theorem p23E8ZXW_proved (hT : Thm4RTwinBelow 3 n) (hTwo : P23Two n) (hα : P23Al
   have hx'L : conjSub (b * x * b⁻¹) (conjSub b L) = conjSub b L := by
     rw [← conjSub_mul, show b * x * b⁻¹ * b = b * x by group, conjSub_mul, hxL]
   refine ⟨b * x * b⁻¹, ?_, conjSub b L, ?_, ?_, hx'L, ?_⟩
-  · apply ZXW.mem_normalizer_of_conjSub_eq
+  · apply Asc77.ih8_mem_normalizer_of_conjSub_eq
     rw [← hbA, ← conjSub_mul, show b * x * b⁻¹ * b = b * x by group, conjSub_mul, hxA]
   · rcases hL with rfl | rfl
-    · exact conjInvariant_conjClass (tightCore R) b _ hK0
-    · exact conjInvariant_conjClass (tightCore R) b _ hc.std.hK'.1
+    · exact Asc77.conjInvariant_conjClass (tightCore R) b _ hK0
+    · exact Asc77.conjInvariant_conjClass (tightCore R) b _ hc.std.hK'.1
   · rw [← hbA]
-    exact ZX.conjSub_le_normalizer (hKN L hL) b
+    exact Sec7.conjSub_le_normalizer (hKN L hL) b
   · intro U hUL hUc hU4 hxU
     apply hnL
     have hx'odd : Odd (orderOf (b * x * b⁻¹)) := by

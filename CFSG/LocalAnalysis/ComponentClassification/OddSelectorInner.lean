@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.ComponentClassification.OddSelectorField
 public import CFSG.LinearAlgebra.LinearGroups.TwoQuadraticOddSections
 public import CFSG.LocalAnalysis.ComponentClassification.OddSelectorLift
 public import CFSG.LocalAnalysis.ComponentInitial.ProjectiveEigenspaceComponentQuadratic
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
 
 public noncomputable section
 
@@ -86,12 +87,12 @@ theorem inner_component_lift (hm : 3 ≤ m) (B : GL (Fin m) k)
     exact (mem_centralizer_singleton_iff.mp hg).map c
   have hX₁ : CFSG.Assembly.IsComponentOf Xh
       ((OuterAutomorphisms.inner (projectiveSL m k)).comap c ⊓ centralizer {B}) := by
-    refine isComponentOf_of_le hXh (le_inf hXhI hXhC) ?_
+    refine Assembly.IsComponentOf.of_le_of_le hXh (le_inf hXhI hXhC) ?_
     intro g hg
     exact ⟨hg.1, hCB hg.2⟩
   have hnormal : ((OuterAutomorphisms.inner (projectiveSL m k)).comap c).Normal :=
     (OuterAutomorphisms.inner_normal (projectiveSL m k)).comap c
-  refine ⟨hX₁.1.trans inf_le_right, assembly_isSubnormal_trans hX₁.2.1
+  refine ⟨hX₁.1.trans inf_le_right, Assembly.IsSubnormal.trans hX₁.2.1
     (CFSG.Assembly.IsSubnormal.step inf_le_right ?_ (CFSG.Assembly.IsSubnormal.refl _)), hX₁.2.2⟩
   rw [inf_subgroupOf_right]
   exact hnormal.subgroupOf _
@@ -144,7 +145,7 @@ theorem not_rank_or_odd_center_of_sl_two [Finite k] (hk2 : ringChar k ≠ 2) {L 
     simpa using this
   have hex : ∀ z : L, z ≠ 1 → z ^ 2 = 1 → e z = -1 := by
     intro z hz hz2
-    have hA := CFSG.LinearGroups.SL2_coe_eq_neg_one_of_sq h2 (e z) (by rw [← map_pow, hz2, map_one])
+    have hA := SL2_coe_eq_neg_one_of_sq h2 (e z) (by rw [← map_pow, hz2, map_one])
       (fun h1 => hz (e.injective (by rw [h1, map_one])))
     apply Subtype.ext
     rw [hA]
@@ -310,7 +311,7 @@ theorem nonsquare_component_sl (htwo : (2 : k) ≠ 0) {B : GL (Fin m) k} {μ : k
   have : Finite (extension μ.val) := quadraticExtension_finite μ.val
   set d := matrixDimension B μ hsq with hd
   have hd1 : 1 ≤ d := matrixDimension_pos B μ hsq
-  have hL'' := isComponent_map_of_isComponent (matrixCentralizerQuadraticEquiv B μ hsq) hL'
+  have hL'' := LocalCores.isComponent_map_mulEquiv (matrixCentralizerQuadraticEquiv B μ hsq) hL'
   set L'' := (Xh.subgroupOf (centralizer {B})).map
     (matrixCentralizerQuadraticEquiv B μ hsq).toMonoidHom
   have : Group.IsPerfect L'' := hL''.1.1
@@ -463,7 +464,7 @@ theorem inner_case_reduction (ha : orderOf a = 2) {m ℓ e : ℕ} (hm : 4 ≤ m)
         intro h
         apply htwo
         have := Fintype.ofFinite k
-        have h0 := FiniteField.cast_card_eq_zero k
+        have h0 := Nat.cast_card_eq_zero k
         rw [← Nat.card_eq_fintype_card, h] at h0
         exact_mod_cast h0
       have eQ : L ⧸ center L ≃* StatedProj (StatedSL 2 k) :=

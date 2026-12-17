@@ -7,6 +7,7 @@ public import CFSG.ClassicalInvolution.Q3.TA3LeafQ5L3U3
 public import CFSG.ClassicalInvolution.Q3.TA3SmallModels
 public import CFSG.ClassicalInvolution.Q3.TL4Thm6Defs
 public import CFSG.Sporadic.Schreier.J4SSylowBase
+import CFSG.Shared.LocalAnalysis.ComponentClassification.GeneralizedFitting
 
 public section
 
@@ -23,8 +24,8 @@ theorem exitIdent_l3Ne3 : ExitIdent TA3.SmallL3Ne3 := by
   intro Y _ _ _ hnab hPF R S t hD hc
   obtain ⟨p, f, hp, hp2, hf, h3, hm⟩ := hPF
   have hL : CFSG.Blueprint.LieModel ↥(genFittingFStar Y) .PSL 3 p f := Or.inl ⟨by decide, hm⟩
-  have : (genFittingFStar Y).Normal := genFittingFStar_normal Y
-  have hC := Nobq.centralizer_genFittingFStar_eq_bot hnab
+  have : (genFittingFStar Y).Normal := Quasithin.G11.SzG11S.B5b.fstar_normal Y
+  have hC := centralizer_genFittingFStar_eq_bot hnab
   set N := genFittingFStar Y with hN
   obtain ⟨-, K, _, _, hK, ⟨e₀⟩⟩ := hm
   let e : ↥N ≃* projectiveSL 3 K :=

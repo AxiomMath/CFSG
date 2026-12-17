@@ -1,6 +1,9 @@
 module
 
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.Wilson.NormalizerAction.Sec217ALe
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
+import CFSG.Shared.Mathlib.Algebra.Order.Star.Int
 
 public section
 
@@ -59,7 +62,7 @@ theorem perfect_core_centralizer_J3Plain {X : Type} [Group X] [Finite X]
     rw [hya]
     have h5c : 5 ∣ Nat.card (centralizer ({e a} : Set (NativeSporadic.Carrier .J3))) := h5
     generalize e a = x at h5c ⊢
-    have := CFSG.RankThree.PartTwo.KFacts.K426Rest.card_centralizer_of_mulEquiv
+    have := card_centralizer_of_mulEquiv
       Item228CensusProof.j3CarrierEquiv x
     exact Dvd.dvd.trans h5c (dvd_of_eq this)
   obtain ⟨Dy, hDy1, hDy2, hDy3, ⟨eD⟩⟩ := exists_A6_in_centralizer_j3P hyR hy3 h5'
@@ -76,8 +79,8 @@ theorem exists_E27_J3 {X : Type} [Group X] [Finite X] (e : X ≃* NativeSporadic
   set ψ : X ≃* ↥j3P := e.trans Item228CensusProof.j3CarrierEquiv with hψ
   set A' : Subgroup ↥j3P := B₀.subgroupOf j3P with hA'
   have hA'e : IsElementaryAbelian 3 A' := by
-    have hB₀' := isElementaryAbelian_iff.1 hB₀e
-    rw [isElementaryAbelian_iff]
+    have hB₀' := RankThree.PartOne.Sec9B.isElementaryAbelian_iff_forall.1 hB₀e
+    rw [RankThree.PartOne.Sec9B.isElementaryAbelian_iff_forall]
     refine ⟨fun a ha b hb => Subtype.ext (hB₀'.1 a.1 ha b.1 hb), fun a ha => ?_⟩
     exact Subtype.ext (hB₀'.2 a.1 ha)
   have hA'27 : Nat.card A' = 27 := by
@@ -98,7 +101,7 @@ theorem exists_local_frame_J3 {X : Type} [Group X] [Finite X] (e : X ≃* Native
     have : Nat.card B ≤ Nat.card B₁ := Subgroup.card_le_of_le (fun x hx => hno x hx)
     omega
   have ha1 : a ≠ 1 := fun h => haB₁ (h ▸ Subgroup.one_mem _)
-  have ha3 : a ^ 3 = 1 := (isElementaryAbelian_iff.1 hBe).2 a haB
+  have ha3 : a ^ 3 = 1 := (RankThree.PartOne.Sec9B.isElementaryAbelian_iff_forall.1 hBe).2 a haB
   have h5 : 5 ∣ Nat.card (centralizer ({e a} : Set NativeSporadic.J3)) := by
     rw [card_cent_J3_eq e a, h3A a haB haB₁]
     norm_num
@@ -116,7 +119,7 @@ theorem exists_local_frame_J3 {X : Type} [Group X] [Finite X] (e : X ≃* Native
   refine ⟨a, y, W, ha1, ha3, hy3, hy1, ?_, ?_, hW0, hW2, ?_, hyN⟩
   · exact (mem_centralizer_singleton_iff.1 (hPC hyP)).symm
   · intro hya
-    rcases mem_zpowers_of_pow_three ha3 hya with h1 | h1 | h1
+    rcases mem_zpowers_cube ha3 hya with h1 | h1 | h1
     · exact hy1 h1
     · exact haP_of (h1 ▸ hyP)
     · apply haP_of

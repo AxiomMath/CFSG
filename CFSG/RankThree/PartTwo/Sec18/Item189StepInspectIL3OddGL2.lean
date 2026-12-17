@@ -8,6 +8,7 @@ import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.PGL2DihedralSylowParameter
 import CFSG.HardMathSupport.Solomon.Proving.PSL2CommutantAffine
 import CFSG.LocalAnalysis.ComponentClassification.HarrisLitDihedralAut
 import Mathlib.FieldTheory.Finite.Basic
+import CFSG.Mathlib.Algebra.Group.Basic
 
 public section
 
@@ -17,14 +18,6 @@ open Matrix
 open scoped MatrixGroups
 
 variable {F : Type} [Field F]
-
-private theorem isOddPrimePower189 [Finite F] (hF : Odd (Nat.card F)) :
-    CFSG.GorensteinWalter.IsOddPrimePower (Nat.card F) := by
-  have := Fintype.ofFinite F
-  obtain ⟨n, hp, hn⟩ := FiniteField.card F (ringChar F)
-  rw [Nat.card_eq_fintype_card] at hF ⊢
-  rw [hn] at hF ⊢
-  exact ⟨ringChar F, n, hp, (Nat.odd_pow_iff n.ne_zero).1 hF, n.pos, rfl⟩
 
 theorem eq_one_of_mem_center_of_pow_three189 (h3 : ∀ a : Fˣ, a ^ 3 = 1 → a = 1)
     {c : GL (Fin 2) F} (hc : c ∈ Subgroup.center (GL (Fin 2) F)) (hc3 : c ^ 3 = 1) : c = 1 := by
@@ -87,17 +80,6 @@ theorem mulAut_eq_one_of_dihedral189 {D : Type*} [Group D] {m : ℕ} (hm : 2 ≤
   rw [h1, pow_one, pow_one, MulEquiv.symm_apply_apply, MulAut.one_apply] at h
   rw [MulAut.one_apply]
   exact (e.injective h).symm
-
-theorem conj_pow_eq_mul_pow189 {G : Type*} [Group G] {y t c : G} (hc : ∀ g : G, g * c = c * g)
-    (h : y * t * y⁻¹ = t * c) (n : ℕ) : y ^ n * t * (y ^ n)⁻¹ = t * c ^ n := by
-  induction n with
-  | zero => simp
-  | succ n ih =>
-    have hcn : y⁻¹ * c ^ n = c ^ n * y⁻¹ := Commute.pow_right (hc y⁻¹) n
-    calc y ^ (n + 1) * t * (y ^ (n + 1))⁻¹ = y * (y ^ n * t * (y ^ n)⁻¹) * y⁻¹ := by
-          rw [pow_succ', _root_.mul_inv_rev]; simp only [mul_assoc]
-      _ = y * t * (y⁻¹ * c ^ n) := by rw [ih, hcn]; simp only [mul_assoc]
-      _ = t * c ^ (n + 1) := by rw [← mul_assoc, h, pow_succ', mul_assoc]
 
 theorem false_of_commute_sylow_gl2_189 [Finite F] (hF : Odd (Nat.card F))
     (T : Sylow 2 (GL (Fin 2) F))

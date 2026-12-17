@@ -3,6 +3,7 @@ module
 public import CFSG.Monster.FourierTriality
 public import Mathlib.LinearAlgebra.QuadraticForm.Radical
 import Mathlib.FieldTheory.Finite.GaloisField
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod
 
 public noncomputable section
 
@@ -11,8 +12,6 @@ namespace CFSG.Monster.Octad
 open Module Matrix
 
 variable {I : Type*} [DecidableEq I]
-
-private theorem zmod2_cases : ∀ c : ZMod 2, c = 0 ∨ c = 1 := by decide
 
 private theorem zmod2_eq_of_add_eq_zero : ∀ a b : ZMod 2, a + b = 0 → a = b := by decide
 
@@ -70,7 +69,7 @@ theorem mem_complSpan_iff {d : Finset I} (x : evenSubsets d) :
     Submodule.mem_span_singleton]
   constructor
   · rintro ⟨c, hc⟩
-    rcases zmod2_cases c with rfl | rfl
+    rcases LargeExtraspecial.A2Mod.zmodTwo_eq_zero_or_one c with rfl | rfl
     · left; rw [← hc, zero_smul]
     · right; rw [← hc, one_smul]
   · rintro (h | h)
@@ -112,7 +111,7 @@ theorem exists_cls_eq {d : Finset I} (v : EvenQuot d) :
   have hind : ind δ = x := by
     funext i
     by_cases hi : i ∈ d
-    · rcases zmod2_cases ((x : I → ZMod 2) i) with h | h <;> simp [ind, δ, hi, h]
+    · rcases LargeExtraspecial.A2Mod.zmodTwo_eq_zero_or_one ((x : I → ZMod 2) i) with h | h <;> simp [ind, δ, hi, h]
     · simp [ind, δ, hi, x.2.1 i hi]
   have hδ : δ ⊆ d := Finset.filter_subset _ _
   have he : Even δ.card := by
@@ -174,9 +173,6 @@ omit [DecidableEq I] in
 theorem dotForm_apply (d : Finset I) (x y : evenSubsets d) :
     dotForm d x y = ∑ i ∈ d, (x : I → ZMod 2) i * (y : I → ZMod 2) i := rfl
 
-private theorem val_add_add : ∀ a b : ZMod 2, (a + b).val + 2 * (a * b).val = a.val + b.val := by
-  decide
-
 omit [DecidableEq I] in
 theorem wt_add (d : Finset I) (x y : I → ZMod 2) :
     wt d (x + y) + 2 * ∑ i ∈ d, (x i * y i).val = wt d x + wt d y := by
@@ -218,7 +214,7 @@ theorem evenQuad_add_aux (d : Finset I) (x y : evenSubsets d) :
 @[expose] def evenQuad (d : Finset I) : QuadraticForm (ZMod 2) (evenSubsets d) where
   toFun x := ((wt d x / 2 : ℕ) : ZMod 2)
   toFun_smul a x := by
-    rcases zmod2_cases a with rfl | rfl
+    rcases LargeExtraspecial.A2Mod.zmodTwo_eq_zero_or_one a with rfl | rfl
     · simp [wt]
     · simp
   exists_companion' := ⟨dotForm d, evenQuad_add_aux d⟩
@@ -297,7 +293,7 @@ theorem polarBilin_quadForm_separatingLeft {d : Finset I} (hd : 4 ∣ d.card) (h
       exact zmod2_eq_of_add_eq_zero _ _ h
   obtain ⟨i₀, hi₀⟩ := hne
   refine (mk_eq_zero_iff x).2 ((mem_complSpan_iff x).2 ?_)
-  rcases zmod2_cases ((x : I → ZMod 2) i₀) with h | h
+  rcases LargeExtraspecial.A2Mod.zmodTwo_eq_zero_or_one ((x : I → ZMod 2) i₀) with h | h
   · left
     funext i
     by_cases hi : i ∈ d

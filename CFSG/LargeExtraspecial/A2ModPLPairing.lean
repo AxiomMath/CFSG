@@ -3,6 +3,7 @@ module
 public import CFSG.LargeExtraspecial.A2ModCfgSL
 
 import CFSG.GroupTheory.GLnTwoSplitting.FirstCohomology
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 attribute [-instance] instAddCommGroupOfIsSimpleAddGroupOfIsNilpotent
   instCommGroupOfIsSimpleGroupOfIsNilpotent
@@ -113,7 +114,7 @@ theorem IsPointMaps.polar_eq_dotProduct [FiniteDimensional (ZMod 2) V]
   have hc1 : c₀ = 1 := by
     by_contra hne
     have h0 : c₀ = 0 := by
-      rcases CFSG.RankThree.Literature.FSmith.zmod2_cases c₀ with h | h
+      rcases zmod2_cases c₀ with h | h
       · exact h
       · exact absurd h hne
     have hiso : ∀ x ∈ LinearMap.range P ⊔ LinearMap.range Pd,
@@ -253,7 +254,7 @@ theorem IsPointMaps.apply_eq_self_of_commute (hP : IsPointMaps ρ' Q P Pd)
       rw [hb1, zero_smul, add_zero] at e₁
       have hne : c (P v) ≠ 0 := fun h => hPv0 (c.injective (by rw [h, map_zero]))
       rw [← e₁] at hne ⊢
-      rcases CFSG.RankThree.Literature.FSmith.zmod2_cases a₁ with h | h
+      rcases zmod2_cases a₁ with h | h
       · rw [h, zero_smul] at hne
         exact absurd rfl hne
       · rw [h, one_smul]
@@ -295,7 +296,7 @@ theorem IsPointMaps.apply_eq_self_of_commute (hP : IsPointMaps ρ' Q P Pd)
       rw [ha1, zero_smul, zero_add] at e₁
       have hne : c (Pd φ) ≠ 0 := fun h => hPd0 (c.injective (by rw [h, map_zero]))
       rw [← e₁] at hne ⊢
-      rcases CFSG.RankThree.Literature.FSmith.zmod2_cases b₁ with h | h
+      rcases zmod2_cases b₁ with h | h
       · rw [h, zero_smul] at hne
         exact absurd rfl hne
       · rw [h, one_smul]

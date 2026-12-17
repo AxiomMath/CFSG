@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec12S1210NW2
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec12S1210NCnt
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec12L129JA5
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod_2
 
 public section
 
@@ -64,7 +66,7 @@ theorem sec12N_alt1_false {D : Type} [Group D] [Finite D]
     rw [← hc]
     refine ⟨MonoidHom.mem_ker.mp (wK * TK * wK⁻¹ * TK⁻¹ : K).2, fun x => ?_⟩
     show sec12W_proj x (wK * TK * wK⁻¹ * TK⁻¹) ∈ ρ.ker
-    rcases sec12W_two_pts x with rfl | rfl
+    rcases zmodTwo_cases x with rfl | rfl
     · exact hwx 1 hw1
     · exact hwx s hws
   have hdvd := sec12N_index_dvd φ hφ β hBH hβ hcomm

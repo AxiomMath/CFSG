@@ -2,6 +2,7 @@ module
 
 public import CFSG.LargeExtraspecial.S3Basic
 public import CFSG.LocalAnalysis.SectionRank.Ccomm.PGroupBasics
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 

@@ -27,7 +27,7 @@ theorem IsE27.pRank_eq [Finite G] {A : Subgroup G} (hA : IsE27 A) :
   apply le_antisymm
   · have hle := CFSG.RankThreeEvenClassification.Helpers.pRank_le_log_card 3 Nat.prime_three A
     rwa [hA.2, show (27 : ℕ) = 3 ^ 3 by norm_num, Nat.log_pow (by norm_num)] at hle
-  · exact le_csSup (CFSG.RankThreeEvenClassification.Helpers.pRank_bddAbove 3 Nat.prime_three A)
+  · exact le_csSup (PreuniquenessRankFour.Helpers.pRank_bddAbove 3 Nat.prime_three A)
       ⟨A, le_rfl, hA.1, by rw [hA.2]; norm_num⟩
 
 theorem IsE27.isPGroup {A : Subgroup G} (hA : IsE27 A) : IsPGroup 3 A :=
@@ -81,7 +81,7 @@ theorem one_le_pRank_three_iff [Finite G] {X : Subgroup G} (hX : IsPGroup 3 X) :
       exact (Finite.one_lt_card_iff_nontrivial.mpr hnt).ne' (by simpa using hn)
     obtain ⟨x, hx⟩ := exists_prime_orderOf_dvd_card' (G := X) 3
       (by rw [hn]; exact dvd_pow_self 3 hn0)
-    refine le_csSup (CFSG.RankThreeEvenClassification.Helpers.pRank_bddAbove 3 Nat.prime_three X)
+    refine le_csSup (PreuniquenessRankFour.Helpers.pRank_bddAbove 3 Nat.prime_three X)
       ⟨Subgroup.zpowers (x : G), ?_, ?_, ?_⟩
     · exact (Subgroup.zpowers_le).mpr x.2
     · refine ⟨⟨⟨fun a b => Subtype.ext ?_⟩⟩, ?_⟩
@@ -241,3 +241,40 @@ theorem mem_scriptH_iff_mem_scriptH₀ {A M H : Subgroup G} :
   ⟨fun ⟨h1, h2, h3, h4⟩ => ⟨⟨h2, h3, h4⟩, h1⟩, fun ⟨⟨h2, h3, h4⟩, h1⟩ => ⟨h1, h2, h3, h4⟩⟩
 
 end CFSG.RankThree.PartTwo.Late
+
+end
+
+namespace CFSG.RankThree.PartTwo.Sec14.Desc143X
+open CFSG
+open CFSG.RankThree
+open CFSG.RankThree.PartTwo
+variable {G : Type} [Group G] [Finite G]
+
+omit [Finite G] in
+public theorem _root_.CFSG.RankThree.PartTwo.Sec14.Ronan1422S.isE27_subgroupOf1422 {Γ : Type*} [Group Γ] {A C : Subgroup Γ} (hAC : A ≤ C)
+    (hA : Late.IsE27 A) : Late.IsE27 (A.subgroupOf C) := by
+  refine ⟨⟨⟨⟨fun x y => Subtype.ext (Subtype.ext ?_)⟩⟩, fun x hx => Subtype.ext ?_⟩, ?_⟩
+  · have h := congrArg Subtype.val
+      (hA.1.1.is_comm.comm ⟨((x : ↥C) : Γ), x.2⟩ ⟨((y : ↥C) : Γ), y.2⟩)
+    simpa using h
+  · simpa using hA.1.2 _ hx
+  · rw [← hA.2]
+    exact Nat.card_congr (Subgroup.subgroupOfEquivOfLe hAC).toEquiv
+
+end CFSG.RankThree.PartTwo.Sec14.Desc143X
+
+namespace CFSG.RankThree.PartTwo.Sec17.Proof171Steps
+open CFSG
+open CFSG.RankThree
+open CFSG.RankThree.LocalRank
+open scoped commutatorElement Pointwise
+variable {G : Type} [Group G] [Finite G]
+
+public theorem le_normalizer_theta (X : Subgroup G) :
+    X ≤ Subgroup.normalizer (inSubgroup (aschbacherSolvableCore 3) X : Set G) := by
+  have hchar := (solvable_prime_complement_core_characterization (H := ↥X) Nat.prime_three).2.1
+  exact Subgroup.le_normalizer.trans
+    (Holt.General.NoRelevant.normalizer_le_normalizer_map
+      (aschbacherSolvableCore 3 ↥X))
+
+end CFSG.RankThree.PartTwo.Sec17.Proof171Steps

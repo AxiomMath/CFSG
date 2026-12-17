@@ -3,6 +3,7 @@ module
 public import CFSG.Timmesfeld.Exceptional.DeepW1
 public import Certificates.Certificate15950
 public import CFSG.Timmesfeld.Exceptional.DeepJ2Split
+import CFSG.Mathlib.Data.Set.Card
 
 public section
 
@@ -65,22 +66,6 @@ theorem reflect_family (hclass : ∃ d₀ : G, D = {g | IsConj d₀ g}) (hD : Is
         exact (FarLine.eq_of_reflect_eq hD hconj hNL hNP hPl hz hyD hy2 (hs l) (hys l) (h4 l)
           (hs j) (hys j) (h4 j) h).symm
 
-theorem lwordL_wJ_0 : ∀ k : Fin 3, lwordL genL genL
-    (((List.replicate 4 (wJ 0 k)).flatten).map fun l => (l.1.val, l.2)) idL = idL :=
-  Certificates.certificate15950.1
-
-theorem lwordL_wJ_1 : ∀ k : Fin 3, lwordL genL genL
-    (((List.replicate 4 (wJ 1 k)).flatten).map fun l => (l.1.val, l.2)) idL = idL :=
-  Certificates.certificate15950.2.1
-
-theorem lwordL_wJ_2 : ∀ k : Fin 3, lwordL genL genL
-    (((List.replicate 4 (wJ 2 k)).flatten).map fun l => (l.1.val, l.2)) idL = idL :=
-  Certificates.certificate15950.2.2.1
-
-theorem lwordL_wJ_3 : ∀ k : Fin 3, lwordL genL genL
-    (((List.replicate 4 (wJ 3 k)).flatten).map fun l => (l.1.val, l.2)) idL = idL :=
-  Certificates.certificate15950.2.2.2
-
 theorem native_pow_four (i : Fin 4) (k : Fin 3) : signedProd nativeGens (wJ i k) ^ 4 = 1 := by
   rw [← signedProd_replicate]
   apply Subtype.ext
@@ -88,7 +73,7 @@ theorem native_pow_four (i : Fin 4) (k : Fin 3) : signedProd nativeGens (wJ i k)
   refine CFSG.Sporadic.Bridge.J2.wordProd_eq_one_of_lwordL genL_wf genL_wf unitGen_val
     unitGen_inv ?_
   fin_cases i
-  exacts [lwordL_wJ_0 k, lwordL_wJ_1 k, lwordL_wJ_2 k, lwordL_wJ_3 k]
+  exacts [cert15950_0 k, cert15950_1 k, cert15950_2 k, cert15950_3 k]
 
 theorem lineGens_castLE {α : Type*} (p c : α) (x : Fin 3 → α) (j : Fin 4) :
     lineGens p c x (Fin.castLE (by norm_num) j) = lineGens p c ![x 0, x 1] j := by

@@ -12,27 +12,6 @@ namespace CFSG.HardMathSupport.Cooperstein.AlternatingGeometry
 open Equiv Equiv.Perm MulAction CFSG.AGLEmbedding CFSG.Open CFSG.Quasithin
 open CFSG.HardMathSupport.Cooperstein.AlternatingGeometry.Offender
 
-theorem swapType_of_odd {Ω : Type*} [Fintype Ω] [DecidableEq Ω]
-    (hodd : Odd (Fintype.card Ω)) {E : Subgroup (Perm Ω)} (h : OffenderShapeConcl E) :
-    SwapType E := by
-  by_cases hf : ∃ p, ∀ g ∈ E, g p = p
-  · exact h.1 hf
-  · exfalso
-    have heven : ∀ i : Ω, Even (Nat.card (orbit E i)) := by
-      rcases h.2 hf with ⟨hall, -⟩ | ⟨-, h24, -⟩
-      · intro i; rw [hall i]; exact even_two
-      · intro i
-        rcases h24 i with h2 | h4
-        · rw [h2]; exact even_two
-        · rw [h4]; exact ⟨2, rfl⟩
-    have hsum := card_eq_sum_orbits E
-    have hev : Even (Nat.card Ω) := by
-      rw [hsum]
-      exact Finset.sum_induction _ Even (fun a b ha hb => ha.add hb) (by decide : Even 0)
-        (fun ω _ => heven _)
-    rw [Nat.card_eq_fintype_card] at hev
-    exact (Nat.not_even_iff_odd.2 hodd) hev
-
 open scoped Classical in
 theorem eightTen_cases_of_natural_seven {G : Type} [Group G] [Finite G]
     {X S L : Subgroup G} (hX : CFSG.Open.IsKGroup ↥X) (hA : Asc81bHyp X S)
@@ -49,7 +28,7 @@ theorem eightTen_cases_of_natural_seven {G : Type} [Group G] [Finite G]
   have hA' : Asc81bHyp (L ⊔ S) S := Coordinator.asc81bHyp_sup hA hL.toIsTwoPrimeComponent hSL
   have hVS : blockV S L ≤ S := Coordinator.blockV_le hA hL hSL
   have hVN : L ⊔ S ≤ Subgroup.normalizer (blockV S L : Set G) := Coordinator.sup_le_normalizer_blockV S L
-  have hV : CFSG.Open.IsElemAbelian 2 (blockV S L) := CFSG.AGLEmbedding.isElemAbelian_omegaOneCenterOf _
+  have hV : CFSG.Open.IsElemAbelian 2 (blockV S L) := RankThree.PartTwo.Sec15.SimsBaumann.sbred_isElemAbelian _
   obtain ⟨_θ, hAlt, hkerC, hsh⟩ := hN.exists_theta_shapes (Or.inl rfl) hVS hVN hV
   have hpS : pCoreOf 2 (L ⊔ S) ≤ S := Coordinator.twoCore_sup_le hA hL hSL
   have hkerP : ∀ m' : ↥(L ⊔ S), _θ m' = 1 ↔ (m' : G) ∈ pCoreOf 2 (L ⊔ S) := by

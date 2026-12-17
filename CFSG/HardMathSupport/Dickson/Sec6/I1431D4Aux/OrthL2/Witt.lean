@@ -50,25 +50,21 @@ section Perp
 
 variable (T : HypPair Q)
 
-theorem polar_comp_subtype' (W : Submodule K V) (u w : W) :
-    polar (Q.comp W.subtype) u w = polar Q (u : V) (w : V) := by
-  simp only [polar, QuadraticMap.comp_apply, Submodule.subtype_apply, Submodule.coe_add]
-
 @[expose] def hypPairToSub (W : Submodule K V) (P : HypPair Q) (he : P.e ∈ W) (hf : P.f ∈ W) :
     HypPair (Q.comp W.subtype) where
   e := ⟨P.e, he⟩
   f := ⟨P.f, hf⟩
   Q_e := by simpa using P.Q_e
   Q_f := by simpa using P.Q_f
-  polar_ef := by rw [polar_comp_subtype']; exact P.polar_ef
+  polar_ef := by rw [RankThree.PartOne.KCOrthogonal.polar_comp_subtype]; exact P.polar_ef
 
 theorem orth_hypPairToSub {W : Submodule K V} {P P' : HypPair Q} (h : P.Orth P')
     (he : P.e ∈ W) (hf : P.f ∈ W) (he' : P'.e ∈ W) (hf' : P'.f ∈ W) :
     (hypPairToSub W P he hf).Orth (hypPairToSub W P' he' hf') :=
-  ⟨by simpa [hypPairToSub, polar_comp_subtype'] using h.ee,
-   by simpa [hypPairToSub, polar_comp_subtype'] using h.ef,
-   by simpa [hypPairToSub, polar_comp_subtype'] using h.fe,
-   by simpa [hypPairToSub, polar_comp_subtype'] using h.ff⟩
+  ⟨by simpa [hypPairToSub, RankThree.PartOne.KCOrthogonal.polar_comp_subtype] using h.ee,
+   by simpa [hypPairToSub, RankThree.PartOne.KCOrthogonal.polar_comp_subtype] using h.ef,
+   by simpa [hypPairToSub, RankThree.PartOne.KCOrthogonal.polar_comp_subtype] using h.fe,
+   by simpa [hypPairToSub, RankThree.PartOne.KCOrthogonal.polar_comp_subtype] using h.ff⟩
 
 theorem exists_extension {g' : T.perp ≃ₗ[K] T.perp}
     (hg' : g' ∈ elementaryGroup (Q.comp T.perp.subtype)) :
@@ -78,10 +74,10 @@ theorem exists_extension {g' : T.perp ≃ₗ[K] T.perp}
   | mem g' hg' =>
     obtain ⟨u, w, hu, hw, rfl⟩ := hg'
     have hu' : Q (u : V) = 0 := by simpa using hu
-    have hw' : polar Q (u : V) (w : V) = 0 := by rwa [polar_comp_subtype'] at hw
+    have hw' : polar Q (u : V) (w : V) = 0 := by rwa [RankThree.PartOne.KCOrthogonal.polar_comp_subtype] at hw
     refine ⟨eichler Q (u : V) (w : V), eichler_mem_elementaryGroup Q _ _, fun v => ?_, ?_, ?_⟩
     · rw [eichler_apply hu' hw', eichler_apply hu hw]
-      simp only [Submodule.coe_add, Submodule.coe_sub, Submodule.coe_smul, polar_comp_subtype',
+      simp only [Submodule.coe_add, Submodule.coe_sub, Submodule.coe_smul, RankThree.PartOne.KCOrthogonal.polar_comp_subtype,
         QuadraticMap.comp_apply, Submodule.subtype_apply]
     · exact eichler_apply_of_polar_eq_zero (HypPair.mem_perp.1 u.2).1 (HypPair.mem_perp.1 w.2).1
     · exact eichler_apply_of_polar_eq_zero (HypPair.mem_perp.1 u.2).2 (HypPair.mem_perp.1 w.2).2
@@ -152,7 +148,7 @@ theorem exists_mem_elementaryGroup_two (hQ : (polarBilin Q).Nondegenerate)
     rw [hT1R]
     exact ⟨hT.ee, hT.fe, hT.ef, hT.ff⟩
   have hQ' : (polarBilin (Q.comp T₁.perp.subtype)).Nondegenerate :=
-    CFSG.RankThree.PartOne.nondegenerate_comp_of_polarNondegOn
+    ComponentClassification.UnbalancedCatalog.nondegenerate_polarBilin_comp_subtype
       (HypPair.polarNondegOn_perp hQ T₁)
   set R₂' := hypPairToSub T₁.perp R₂ hR2.1 hR2.2 with hR₂'
   set R₃' := hypPairToSub T₁.perp R₃ hR3.1 hR3.2 with hR₃'

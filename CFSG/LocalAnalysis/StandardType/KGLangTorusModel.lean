@@ -9,14 +9,6 @@ namespace CFSG.StandardType
 
 open CFSG CFSG.Assembly
 
-private lemma kgLangModelAux_kgInducedAut_apply_mk {K R : Type*} [Group K] [Group R]
-    (θ : K ⧸ Subgroup.center K ≃* R) (α : MulAut K) (k : K) :
-    kgInducedAut θ α (θ (QuotientGroup.mk k)) = θ (QuotientGroup.mk (α k)) := by
-  change (MulAut.congr θ) ((centerQuotAut K) α) (θ (QuotientGroup.mk k)) =
-    θ (QuotientGroup.mk (α k))
-  rw [MulAut.congr_apply, MulEquiv.trans_apply, MulEquiv.trans_apply,
-    MulEquiv.symm_apply_apply, centerQuotAut_mk]
-
 private theorem kgLangModelAux_eq_one_of_mem_center_of_pow {K : Type*} [Group K] {p : ℕ}
     (hp : p.Prime) (hZ : Nat.Coprime (Nat.card (Subgroup.center K)) p) {d : K}
     (hd : d ∈ Subgroup.center K) (hdp : ∃ k : ℕ, d ^ p ^ k = 1) : d = 1 := by
@@ -59,7 +51,7 @@ theorem kgLangDescent {p : ℕ} (hp : p.Prime) {K R : Type} [Group K] [Finite K]
   have hπα : ∀ (α : MulAut K) (x : K), π (α x) = kgInducedAut θ α (π x) := by
     intro α x
     rw [hπ_apply, hπ_apply]
-    exact (kgLangModelAux_kgInducedAut_apply_mk θ α x).symm
+    exact (KGUniv.kgInducedAut_apply_mk θ α x).symm
   let P : Subgroup K := Mb.comap π
   have mem_P : ∀ x : K, x ∈ P ↔ π x ∈ Mb := fun _ => Subgroup.mem_comap
   have hPab : ∀ a ∈ P, ∀ b ∈ P, a * b = b * a := by

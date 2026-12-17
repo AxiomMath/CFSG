@@ -58,6 +58,8 @@ public import CFSG.RankThree.PartTwo.Sec21.Item226Steps
 public import CFSG.RankThree.PartTwo.Sec21.Item229
 public import CFSG.Timmesfeld.Transvection.ModelPoints
 public import Certificates.Certificate41501
+import CFSG.Mathlib.Combinatorics.SimpleGraph.AdjMatrix
+import CFSG.Mathlib.FieldTheory.Finite.GaloisField
 
 public section
 
@@ -149,28 +151,9 @@ private theorem bmSDS_ae_eq_smul_e
   obtain ⟨c, hc⟩ := Submodule.mem_span_singleton.mp (hle haeB)
   exact ⟨c, hc.symm⟩
 
-private lemma bmSDS_neg_one_matrix_eq_one {ι F : Type} [DecidableEq ι] [Field F] [CharP F 2] :
-    (-1 : Matrix ι ι F) = 1 := by
-  ext i j
-  rw [Matrix.neg_apply, CharTwo.neg_eq]
-
-private lemma bmSDS_J_mul_self {n : ℕ} {F : Type} [Field F] [CharP F 2] :
-    (Matrix.fromBlocks 0 1 (-1) 0 : Matrix (Fin n ⊕ Fin n) (Fin n ⊕ Fin n) F) *
-        Matrix.fromBlocks 0 1 (-1) 0 = 1 := by
-  rw [Matrix.fromBlocks_multiply]
-  simp only [Matrix.mul_zero, Matrix.mul_one, zero_add,
-    add_zero, Matrix.mul_neg, neg_zero]
-  rw [bmSDS_neg_one_matrix_eq_one, Matrix.fromBlocks_one]
-
-private lemma bmSDS_J_transpose {n : ℕ} {F : Type} [Field F] [CharP F 2] :
-    (Matrix.fromBlocks 0 1 (-1) 0 : Matrix (Fin n ⊕ Fin n) (Fin n ⊕ Fin n) F)ᵀ =
-      Matrix.fromBlocks 0 1 (-1) 0 := by
-  rw [Matrix.fromBlocks_transpose]
-  simp only [Matrix.transpose_zero, Matrix.transpose_one, bmSDS_neg_one_matrix_eq_one]
-
 private lemma bmSDS_J_det_ne_zero (n f : ℕ) : (bmSDS_J n f).det ≠ 0 :=
   isUnit_iff_ne_zero.mp
-    (Matrix.isUnit_det_of_right_inverse (bmSDS_J_mul_self (n := n) (F := GaloisField 2 f)))
+    (Matrix.isUnit_det_of_right_inverse (jMat_mul_self (n := n) (F := GaloisField 2 f)))
 
 private lemma bmSDS_B_nondegenerate (n f : ℕ) : (bmSDS_B n f).Nondegenerate :=
   LinearMap.BilinForm.nondegenerate_toBilin'_of_det_ne_zero' (bmSDS_J n f)
@@ -182,7 +165,7 @@ private lemma bmSDS_B_symm (n f : ℕ) (x y : (Fin n ⊕ Fin n) → GaloisField 
   calc x ⬝ᵥ bmSDS_J n f *ᵥ y
       = x ᵥ* bmSDS_J n f ⬝ᵥ y := by rw [Matrix.dotProduct_mulVec]
     _ = ((bmSDS_J n f)ᵀ *ᵥ x) ⬝ᵥ y := by rw [← Matrix.mulVec_transpose]
-    _ = (bmSDS_J n f *ᵥ x) ⬝ᵥ y := by rw [bmSDS_J_transpose]
+    _ = (bmSDS_J n f *ᵥ x) ⬝ᵥ y := by rw [spBlockGram_transpose]
     _ = y ⬝ᵥ bmSDS_J n f *ᵥ x := by rw [dotProduct_comm]
 
 private lemma bmSDS_B_refl (n f : ℕ) : (bmSDS_B n f).IsRefl :=
@@ -361,7 +344,7 @@ private lemma bmSDS_B_isAlt (n f : ℕ) : (bmSDS_B n f).IsAlt := by
   intro v
   simp only [bmSDS_B, Matrix.toBilin'_apply']
   rw [bmSDS_J, Matrix.fromBlocks_mulVec]
-  simp only [Matrix.zero_mulVec, Matrix.one_mulVec, bmSDS_neg_one_matrix_eq_one, zero_add,
+  simp only [Matrix.zero_mulVec, Matrix.one_mulVec, pbr_neg_one_matrix_eq_one, zero_add,
     add_zero]
   rw [dotProduct, Fintype.sum_sum_type]
   simp only [Sum.elim_inl, Sum.elim_inr, Function.comp_apply]
@@ -423,7 +406,7 @@ private lemma bmSDS_commute_e {n f : ℕ}
       e * (g : Matrix (Fin n ⊕ Fin n) (Fin n ⊕ Fin n) (GaloisField 2 f)) := by
   have hdet : IsUnit (bmSDS_J n f).det := isUnit_iff_ne_zero.mpr (bmSDS_J_det_ne_zero n f)
   have hJh : Matrix.transpose ((bmSDS_J n f).map (RingHom.id (GaloisField 2 f))) = bmSDS_J n f := by
-    simpa [Matrix.map_id] using bmSDS_J_transpose (n := n) (F := GaloisField 2 f)
+    simpa [Matrix.map_id] using spBlockGram_transpose (n := n) (F := GaloisField 2 f)
   have hgiso : formAdj (RingHom.id (GaloisField 2 f)) (bmSDS_J n f)
       (g : Matrix (Fin n ⊕ Fin n) (Fin n ⊕ Fin n) (GaloisField 2 f)) =
       ((g⁻¹ : GL (Fin n ⊕ Fin n) (GaloisField 2 f)) :
@@ -764,12 +747,12 @@ private lemma bmSDS_pointwiseStab_equiv_bilin (n f : ℕ)
             (Fin n ⊕ Fin n → GaloisField 2 f)) := by
   exact bmSDS_pwIso_cast (B := bmSDS_B n f) hB hnd horth
 
-private lemma bmSDS_center_statedSp_eq_bot (n f : ℕ) :
+public lemma bmSDS_center_statedSp_eq_bot (n f : ℕ) :
     Subgroup.center ↥(CFSG.Open.StatedSp n (GaloisField 2 f)) = ⊥ := by
   rcases Nat.eq_zero_or_pos n with rfl | hn
   · refine (Subgroup.eq_bot_iff_forall _).mpr fun x _ => ?_
     exact Subsingleton.elim x 1
-  · exact CFSG.ClassicalGroups.Symplectic.center_statedSp_eq_bot_of_charP_two hn
+  · exact Timmesfeld.Transvection.center_statedSp_eq_bot hn
 
 private lemma bmSDS_source_longRoot
     (m g' : ℕ) (hm : 1 ≤ m) :
@@ -1039,7 +1022,7 @@ private lemma bmSDS_blockGroup_dim_two
 private lemma bmSDS_blockGroup_card_small (f : ℕ) (hf : f ≤ 1) :
     Nat.card (GaloisField 2 f) = 2 := by
   interval_cases f
-  · exact CFSG.RankThree.PartTwo.Sec21.natCard_galoisField_two_zero
+  · exact card_galoisField_two_zero
   · rw [GaloisField.card (p := 2) (n := 1) (by norm_num : (1 : ℕ) ≠ 0)]
     norm_num
 
@@ -1124,7 +1107,7 @@ private lemma bmSDS_component_eq_top
     (hJe : IsComponentOf J' ⁅bmSDS_Ge S e, bmSDS_Ge S e⁆)
     (hGe : IsComponentOf (bmSDS_Ge S e) ⁅bmSDS_Ge S e, bmSDS_Ge S e⁆) :
     J' = bmSDS_Ge S e := by
-  exact CFSG.LocalAnalysis.ComponentInitial.eq_of_isComponentOf_of_le hJe.2.2 hJe hGe
+  exact LieKnownR2.ExcPos.strictNbr_component_eq hJe.2.2 hJe hGe
     le_rfl (hJe.1.trans (Subgroup.commutator_le.mpr fun g₁ h₁ g₂ h₂ => by
       rw [commutatorElement_def]
       exact mul_mem (mul_mem (mul_mem h₁ h₂) (inv_mem h₁)) (inv_mem h₂)))
@@ -1336,11 +1319,6 @@ private lemma bmSDS_iso_ext_htrans
         ↑(φ.symm (Matrix.mulVec (bmSDS_matM m f g) (φ x))) := by
   exact hint
 
-private lemma bmSDS_symm_trans_apply {M N P : Type*} [Mul M] [Mul N] [Mul P]
-    (e₁ : M ≃* N) (e₂ : N ≃* P) (g : P) :
-    (e₁.trans e₂).symm g = e₁.symm (e₂.symm g) := by
-  rfl
-
 private lemma bmSDS_equivMap_symm_apply {G H : Type*} [Group G] [Group H]
     (K : Subgroup G) (f : G →* H) (hf : Function.Injective f)
     (y : Subgroup.map f K) :
@@ -1388,12 +1366,12 @@ private lemma bmSDS_eiso_symm_val
         (bmSDS_W (1 - e))) :
         CFSG.LocalAnalysis.GLTheoremA.Y10F.SpEngine.linIsometryGroup (bmSDS_B n f)) := by
   rw [heiso]
-  rw [bmSDS_symm_trans_apply]
+  rw [MulEquiv.symm_trans_apply]
   rw [show ((MulEquiv.subgroupCongr hmap).trans (eps.trans eb)).symm g =
       (MulEquiv.subgroupCongr hmap).symm ((eps.trans eb).symm g) from
-    bmSDS_symm_trans_apply (MulEquiv.subgroupCongr hmap) (eps.trans eb) g]
+    MulEquiv.symm_trans_apply (MulEquiv.subgroupCongr hmap) (eps.trans eb) g]
   rw [show (eps.trans eb).symm g = eps.symm (eb.symm g) from
-    bmSDS_symm_trans_apply eps eb g]
+    MulEquiv.symm_trans_apply eps eb g]
   exact (bmSDS_equivMap_symm_apply (bmSDS_Ge S e)
     (CFSG.LocalAnalysis.GLTheoremA.Y10F.SpEngine.statedSpEquivLinIsometryGroup n
       (GaloisField 2 f)).toMonoidHom
@@ -2576,7 +2554,7 @@ private lemma bmSDS_hT_gen
   exact ⟨ext v₀, bmSDS_transport_rootGroup n f m g' r ι ext S e h
     ((ggU .PSp m g').D.rootGroup β₀) v₀ hv⟩
 
-private lemma bmSDS_longRoot_mem_roots
+public lemma bmSDS_longRoot_mem_roots
     (m g' : ℕ)
     (γ : Fin (ggU .PSp m g').D.rank → ℤ)
     (h : GGLongRoot (ggU .PSp m g').D γ) :
@@ -2937,43 +2915,6 @@ private lemma bmSDS_hneg_gen
     h.2.2.2.2.2.2.1 hpair ⟨μ, hμ, hvμ⟩
   exact ⟨w, hw1,
     (bmSDS_hneg_opposite_transport n f m g' r ι ext S e h β₀ w₀ hw₀).trans hw2⟩
-
-private lemma bmSDS_frozen1_root_pkg
-    (n f m g' : ℕ) (S : Set (GL (Fin n ⊕ Fin n) (GaloisField 2 f)))
-    {e : Matrix (Fin n ⊕ Fin n) (Fin n ⊕ Fin n) (GaloisField 2 f)}
-    {J' : Subgroup ↥(CFSG.Open.StatedSp n (GaloisField 2 f))}
-    (hJe : IsComponentOf J' ⁅bmSDS_Ge S e, bmSDS_Ge S e⁆)
-    (ι : (ggU .PSp m g').K →* ↥(CFSG.Open.StatedSp n (GaloisField 2 f)))
-    (hrange : ι.range = bmSDS_Ge S e)
-    (hT : (∀ (β₀ : Fin (ggU .PSp m g').D.rank → ℤ) (v₀ : (Fin m ⊕ Fin m) → GaloisField 2 g'),
-      (((ggU .PSp m g').D.rootGroup β₀).map
-          (CFSG.Open.StatedSp m (GaloisField 2 g')).subtype) =
-        matTransvGroup v₀
-          (Matrix.mulVec (Matrix.J (Fin m) (GaloisField 2 g')) v₀) →
-      ∃ v : (Fin n ⊕ Fin n) → GaloisField 2 f,
-        (((ggU .PSp m g').D.rootGroup β₀).map ι).map
-            ((CFSG.Open.StatedSp n (GaloisField 2 f)).subtype) =
-          matTransvGroup v (Matrix.mulVec (bmSDS_J n f) v)))
-    (hneg : (∀ (β₀ : Fin (ggU .PSp m g').D.rank → ℤ), GGLongRoot (ggU .PSp m g').D β₀ →
-      ∀ (v : (Fin n ⊕ Fin n) → GaloisField 2 f),
-      (((ggU .PSp m g').D.rootGroup β₀).map ι).map
-          ((CFSG.Open.StatedSp n (GaloisField 2 f)).subtype) =
-        matTransvGroup v (Matrix.mulVec (bmSDS_J n f) v) →
-      ∃ w : (Fin n ⊕ Fin n) → GaloisField 2 f,
-        v ⬝ᵥ (Matrix.mulVec (bmSDS_J n f) w) = 1 ∧
-        (((ggU .PSp m g').D.rootGroup (-β₀)).map ι).map
-            ((CFSG.Open.StatedSp n (GaloisField 2 f)).subtype) =
-          matTransvGroup w (Matrix.mulVec (bmSDS_J n f) w))) :
-        ∃ (β₀ : Fin (ggU .PSp m g').D.rank → ℤ)
-      (v w : (Fin n ⊕ Fin n) → GaloisField 2 f),
-      GGLongRoot (ggU .PSp m g').D β₀ ∧ v ⬝ᵥ (Matrix.mulVec (bmSDS_J n f) w) = 1 ∧
-      (((ggU .PSp m g').D.rootGroup β₀).map ι).map
-          ((CFSG.Open.StatedSp n (GaloisField 2 f)).subtype) =
-        matTransvGroup v (Matrix.mulVec (bmSDS_J n f) v) ∧
-      (((ggU .PSp m g').D.rootGroup (-β₀)).map ι).map
-          ((CFSG.Open.StatedSp n (GaloisField 2 f)).subtype) =
-        matTransvGroup w (Matrix.mulVec (bmSDS_J n f) w) :=
-  bmSDS_root_transport n f m g' S hJe ι hrange hT hneg
 
 private lemma bmSDS_closure_vec_mem
     (n f : ℕ) (S : Set (GL (Fin n ⊕ Fin n) (GaloisField 2 f)))
@@ -3488,7 +3429,7 @@ theorem exists_blockModel_selfDual_PSp_explicit
   have hT := bmSDS_hT_gen n f m f S ι (RingEquiv.refl (GaloisField 2 f)) ext h
   have hneg := bmSDS_hneg_gen n f m f S ι (RingEquiv.refl (GaloisField 2 f)) ext h
   obtain ⟨β₀, v, w, hlong, hvw, hX, hX'⟩ :=
-    bmSDS_frozen1_root_pkg n f m f S hJe ι hrange hT hneg
+    bmSDS_root_transport n f m f S hJe ι hrange hT hneg
   have hrank : 2 * m = Module.finrank (GaloisField 2 f)
       (LinearMap.range (Matrix.toLin' e)) := by
     have hW : LinearMap.range (Matrix.toLin' e) = bmSDS_W e := by

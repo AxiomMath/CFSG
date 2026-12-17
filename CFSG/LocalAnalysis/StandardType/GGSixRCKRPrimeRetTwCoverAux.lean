@@ -7,6 +7,7 @@ public import CFSG.LocalAnalysis.StandardType.GGSixRCKRPrimeRetPin
 public import CFSG.LocalAnalysis.StandardType.GGSixRCKRPrimeRetComp
 public import CFSG.LocalAnalysis.StandardType.GGSixRCKRPrimeRetE6
 public import CFSG.LocalAnalysis.SeitzReduction.E6PilotLeviHom
+import CFSG.Mathlib.GroupTheory.IsPerfect
 
 public section
 
@@ -23,19 +24,6 @@ open CFSG.Assembly CFSG.Blueprint CFSG.Blueprint.Chevalley CFSG.LieType.Universa
   CFSG.Timmesfeld
 open CFSG.Open (StatedLieTag StatedLieAdmissible)
 open scoped commutatorElement
-
-private lemma rckTc_hom_eq_one_of_perfect {G A : Type*} [Group G] [Group A]
-    (hG : Group.IsPerfect G) (f : G →* A)
-    (hab : ∀ x y : G, f x * f y = f y * f x) : f = 1 := by
-  have hle : _root_.commutator G ≤ f.ker := by
-    change ⁅(⊤ : Subgroup G), (⊤ : Subgroup G)⁆ ≤ f.ker
-    rw [Subgroup.commutator_le]
-    intro a _ b _
-    rw [MonoidHom.mem_ker, map_commutatorElement, commutatorElement_eq_one_iff_mul_comm]
-    exact hab a b
-  rw [hG.commutator_eq_top] at hle
-  ext x
-  exact MonoidHom.mem_ker.1 (hle (Subgroup.mem_top x))
 
 theorem rckTc_pack
     {τ : Tag} (hτ : τ = .E6 ∨ τ = .E7 ∨ τ = .E8) {p₀ : ℕ} (S : LangSetup τ GGL p₀)
@@ -72,7 +60,7 @@ theorem rckTc_pack
   have hfr : f.range ≤ RetH τ β := by
     change ((baseChangeGL (τ := τ) (ggRatEmb (2 * h))).comp Ψc).range ≤ RetH τ β
     rw [MonoidHom.range_comp, hΨcrange]
-    exact rckCu_map_le (ggRatEmb (2 * h)) (rootsOfFam β Set.univ)
+    exact LieCore.l10lG1_map_baseChangeGL_rootSpan_le (ggRatEmb (2 * h)) (rootsOfFam β Set.univ)
   let f' : ↥(e6Data_valid.minGroup (GaloisField 2 (2 * h))) →* ↥(RetH τ β) :=
     f.codRestrict _ fun u => hfr ⟨u, rfl⟩
   let A' : ↥(e6Data_valid.minGroup (GaloisField 2 (2 * h))) →* ModGL Tag.E6 GGL :=
@@ -188,7 +176,7 @@ theorem rckTc_pack
           _ = ((φ₀ x)⁻¹ * S.D.step (φ₀ x)) * (φ₀ y)⁻¹ * S.D.step (φ₀ y) := by rw [hcomm]
           _ = ((φ₀ x)⁻¹ * S.D.step (φ₀ x)) * ((φ₀ y)⁻¹ * S.D.step (φ₀ y)) := by group }
   have hcHom_one : cHom = 1 := by
-    apply rckTc_hom_eq_one_of_perfect hMperf
+    apply z3_hom_trivial_of_perfect_comm hMperf
     intro x y
     exact (Subgroup.mem_center_iff.1 (hccenter x) (cHom y)).symm
   have hfix : ∀ x, S.D.step (φ₀ x) = φ₀ x := by

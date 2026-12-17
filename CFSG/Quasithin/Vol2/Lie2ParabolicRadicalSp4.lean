@@ -1,6 +1,8 @@
 module
 
 public import CFSG.Quasithin.H13.NQCatLieOverRank2
+import CFSG.Mathlib.Tactic.NormNum.BigOperators
+import CFSG.Mathlib.Data.Fin.Basic
 
 public section
 
@@ -19,18 +21,10 @@ open Matrix CFSG.Assembly.LowTwoRank CFSG.LocalAnalysis.ComponentInitial
   CFSG.LieType.BorelTits
 open scoped commutatorElement
 
-theorem pCoreOf_map_of_injective {X X' : Type*} [Group X] [Group X'] (φ : X →* X')
-    (hφ : Function.Injective φ) (A : Subgroup X) :
-    pCoreOf 2 (A.map φ) = (pCoreOf 2 A).map φ := by
-  let ψ : ↥A ≃* ↥(A.map φ) := A.equivMapOfInjective φ hφ
-  unfold pCoreOf
-  rw [← CFSG.LieType.BorelTits.map_pCore_mulEquiv 2 ψ, Subgroup.map_map, Subgroup.map_map]
-  rfl
-
 theorem commutator_pCoreOf_map_iff {X X' : Type*} [Group X] [Group X'] (φ : X →* X')
     (hφ : Function.Injective φ) (A : Subgroup X) :
     ⁅pCoreOf 2 (A.map φ), A.map φ⁆ = pCoreOf 2 (A.map φ) ↔ ⁅pCoreOf 2 A, A⁆ = pCoreOf 2 A := by
-  rw [pCoreOf_map_of_injective φ hφ, ← Subgroup.map_commutator]
+  rw [ASVolI.burnsideB46_pCoreOf_map φ hφ, ← Subgroup.map_commutator]
   exact (Subgroup.map_injective hφ).eq_iff
 
 theorem commutator_pCoreOf_congr {X X' : Type*} [Group X] [Group X'] {A : Subgroup X}
@@ -194,14 +188,14 @@ theorem commutator_pCoreOf_perfectCore {f : ℕ} (hf : 2 ≤ f) (h : IsPSp4 2 f 
   obtain ⟨-, K, _, _, hK, ⟨e⟩⟩ := h
   have : CharP K 2 := finite_field_prime_power_characteristic Nat.prime_two (by omega) hK
   obtain ⟨U, hU⟩ := exists_sylow_projUnipotent (K := K) 2 (r := 2) (by norm_num)
-  have hU₀ : IsSylowTwoOf (projUnipotent 2 K) ⊤ := hU ▸ isSylowTwoOf_top_of_sylow U
+  have hU₀ : IsSylowTwoOf (projUnipotent 2 K) ⊤ := hU ▸ L32A.C.SkPf.isSylowTwoOf_sylow U
   have hS₁ : IsSylowTwoOf (S.map e.toMonoidHom) ⊤ := by
     refine ⟨le_top, hS.2.1.map _, ?_⟩
     have h1 := hS.2.2
     rw [show (S.subgroupOf ⊤).index = S.index from Subgroup.relIndex_top_right _] at h1
     rwa [show ((S.map e.toMonoidHom).subgroupOf ⊤).index = (S.map e.toMonoidHom).index from
       Subgroup.relIndex_top_right _, MulEquiv.toMonoidHom_eq_coe, Subgroup.index_map_equiv]
-  obtain ⟨g, hg⟩ := NQCat.exists_conj_map_eq hS₁ hU₀
+  obtain ⟨g, hg⟩ := L32A.C.SkPf.exists_map_conj_eq hS₁ hU₀
   set E : Y ≃* CFSG.Assembly.LowTwoRank.StatedProj (CFSG.Assembly.LowTwoRank.StatedSp 2 K) :=
     e.trans (MulAut.conj g) with hE
   have hSE : S.map E.toMonoidHom = projUnipotent 2 K := by

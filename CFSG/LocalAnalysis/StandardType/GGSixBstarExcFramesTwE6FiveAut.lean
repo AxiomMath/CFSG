@@ -6,6 +6,7 @@ public import CFSG.LocalAnalysis.StandardType.GGSixBstarE6ThreeWeylDiagGen
 public import CFSG.LocalAnalysis.StandardType.GGSixBstarExcFramesTorus
 public import CFSG.LocalAnalysis.StandardType.GGSixOrderPAutPSLRestField
 public import CFSG.RankThree.Chevalley.SteinbergBNG2QPlusLocalCore
+import CFSG.Mathlib.LinearAlgebra.AffineSpace.MidpointZero
 
 public section
 
@@ -29,8 +30,8 @@ private theorem units_map_entrywiseHom_frameDiag_of_fixes {L : Type} [Field L] {
     (hδLζ : Units.map (δL : L →+* L).toMonoidHom ζ = ζ) (s : Fin 6 → ZMod 5) :
     Units.map (entrywiseHom (δL : L →+* L)) (frameDiag (τ := Tag.E6) ζ hζ s) =
       frameDiag (τ := Tag.E6) ζ hζ s := by
-  rw [CFSG.RankThree.Chevalley.units_map_entrywiseHom_eq_baseChangeGL_self]
-  simp only [frameDiag, CFSG.LieType.Chevalley.baseChangeGL_rootDiagUnit]
+  rw [HardMathSupport.Curtis.NaturalModuleCensus.ExcCross.entrywise_eq_baseChangeGL]
+  simp only [frameDiag, SeitzReduction.F4Pilot.baseChangeGL_rootDiagUnit_eq_map]
   congr 1
   funext i
   rw [TableBExc.E6Three.zetaVec_apply, map_pow, hδLζ]
@@ -74,7 +75,7 @@ theorem fiveLangFrame_aut {f : ℕ} (hf : 1 ≤ f) (h5 : 5 ∣ 2 ^ f + 1)
   have h3 : ¬ 3 ∣ 2 ^ f + 1 := not_three_dvd_two_pow_add_one_of_five_dvd hf h5
   obtain ⟨x, δ, hδ5, hβx⟩ := exists_inner_normalForm_twistedE6 hf h3 β hβ5
   have hδζK : δ (ζK : GaloisField 2 (2 * f)) = (ζK : GaloisField 2 (2 * f)) :=
-    OrdPRest.ringAut_fix_of_pow_eq_one Nat.prime_five hδ5 hζK5'
+    ringAut_fix_of_pow_eq_one Nat.prime_five hδ5 hζK5'
   let δL : AlgebraicClosure (GaloisField 2 (2 * f)) ≃+*
       AlgebraicClosure (GaloisField 2 (2 * f)) :=
     IsAlgClosure.equivOfEquiv _ _ δ

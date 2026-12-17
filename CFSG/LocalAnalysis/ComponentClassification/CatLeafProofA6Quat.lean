@@ -4,6 +4,9 @@ public import CFSG.LocalAnalysis.ComponentInitial.QuaternionMatrices
 public import CFSG.LocalAnalysis.ComponentInitial.StandardBasics
 public import CFSG.Fischer.Classification.Recognition.PSU6
 public import CFSG.LocalAnalysis.ComponentClassification.ClassicalModelStatedBridge
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Quaternion
+import CFSG.Mathlib.Data.Nat.Factorial.NatCast
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Quaternion
 
 public noncomputable section
 
@@ -11,20 +14,6 @@ namespace CFSG.ComponentClassification.CatLeafProof
 
 open CFSG Subgroup
 open scoped MatrixGroups
-
-theorem quaternion_eq_or_sq_eq (g : QuaternionGroup 2) :
-    g = 1 ∨ g = QuaternionGroup.a 2 ∨ g ^ 2 = QuaternionGroup.a 2 := by
-  revert g
-  decide
-
-theorem injective_of_quaternion_a_two {G : Type*} [Group G] (q : QuaternionGroup 2 →* G)
-    (hq : q (QuaternionGroup.a 2) ≠ 1) : Function.Injective q := by
-  rw [injective_iff_map_eq_one]
-  intro g hg
-  rcases quaternion_eq_or_sq_eq g with h | h | h
-  · exact h
-  · exact absurd (h ▸ hg) hq
-  · exact absurd (by rw [← h, map_pow, hg, one_pow]) hq
 
 theorem not_injective_quaternion_perm_six (φ : QuaternionGroup 2 →* Equiv.Perm (Fin 6)) :
     ¬ Function.Injective φ := by
@@ -41,7 +30,7 @@ theorem not_injective_quaternion_perm_six (φ : QuaternionGroup 2 →* Equiv.Per
     have h1 : φ (h⁻¹ * g) x = x := by
       rw [map_mul, map_inv, Equiv.Perm.mul_apply, hgh', ← Equiv.Perm.mul_apply, inv_mul_cancel,
         Equiv.Perm.one_apply]
-    rcases quaternion_eq_or_sq_eq (h⁻¹ * g) with h2 | h2 | h2
+    rcases quaternion_eq_one_or (h⁻¹ * g) with h2 | h2 | h2
     · exact (inv_mul_eq_one.mp h2).symm
     · rw [h2] at h1
       exact absurd h1 hx
@@ -67,7 +56,7 @@ theorem false_of_quaternion_noncentral {L : Type*} [Group L]
 theorem false_of_sl2_hom_noncentral {L : Type*} [Group L]
     (eA : L ⧸ center L ≃* alternatingGroup (Fin 6)) {F : Type*} [Field F] [Finite F]
     (hF : ringChar F ≠ 2) (φ : SL(2, F) →* L) (hz : φ (-1) ∉ center L) : False := by
-  obtain ⟨a, b, hab⟩ := LocalAnalysis.ComponentInitial.finite_odd_field_two_squares hF (-1)
+  obtain ⟨a, b, hab⟩ := finite_odd_field_two_squares hF (-1)
   have hQa : LocalAnalysis.ComponentInitial.QuaternionMatrices.quatHom hab
       (QuaternionGroup.a 2) = -1 :=
     Subtype.ext (LocalAnalysis.ComponentInitial.QuaternionMatrices.quatHom_a_two hab)

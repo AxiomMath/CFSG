@@ -23,17 +23,6 @@ namespace CFSG.GH74.GLS.C3.Layer2.L5.Rec1
 open Equiv Perm Subgroup CFSG.GH74.GLS.C3.Prop121 CFSG.GH74.GLS.C3.Layer2
   CFSG.GH74.GLS.C3.Layer2.Model
 
-theorem x16_comm (a b : Fin 16) : xor16 a b = xor16 b a := Fin.ext (Nat.xor_comm _ _)
-
-theorem x16_assoc (a b c : Fin 16) : xor16 (xor16 a b) c = xor16 a (xor16 b c) :=
-  Fin.ext (Nat.xor_assoc _ _ _)
-
-theorem x16_zero (a : Fin 16) : xor16 a 0 = a := Fin.ext (by simp [xor16])
-
-theorem x16_zero_left (a : Fin 16) : xor16 0 a = a := Fin.ext (by simp [xor16])
-
-theorem x16_self (a : Fin 16) : xor16 a a = 0 := Fin.ext (by simp [xor16])
-
 theorem x16_cancel (a b : Fin 16) : xor16 (xor16 a b) b = a := by
   rw [x16_assoc, x16_self, x16_zero]
 
@@ -61,97 +50,47 @@ theorem key_alg (v X Ac Bc bj Y bjk : Fin 16)
   simp only [x16_testBit] at h ⊢
   exact bool_key _ _ _ _ _ _ _ h
 
-theorem Dg_zero : Dg 0 = 1 :=
-  Certificates.certificate5062.2.1
-
-theorem Dg_one : Dg 1 = yHat :=
-  Certificates.certificate5062.2.2.1
-
-theorem Dg_mul_chk :
-    (List.finRange 8).all (fun j => (List.finRange 8).all fun k =>
-    decide (Dg j * Dg k = Dg (mulIdx j k))) = true :=
-  Certificates.certificate5062.2.2.2.1
-
 theorem Dg_mul (j k : Fin 8) : Dg j * Dg k = Dg (mulIdx j k) := by
-  have h := Dg_mul_chk
+  have h := CertificateChecks.Batch5062.Dg_mul_chk_3
   simp only [List.all_eq_true, List.mem_finRange, decide_eq_true_eq] at h
   exact h j trivial k trivial
 
-theorem Dg_inj_chk :
-    (List.finRange 8).all (fun j => (List.finRange 8).all fun k =>
-    imp (decide (Dg j = Dg k)) (decide (j = k))) = true :=
-  Certificates.certificate5062.2.2.2.2.1
-
 theorem Dg_inj {j k : Fin 8} (h : Dg j = Dg k) : j = k := by
-  have h1 := Dg_inj_chk
+  have h1 := CertificateChecks.Batch5062.Dg_inj_chk_4
   simp only [List.all_eq_true, List.mem_finRange, imp_eq_true, decide_eq_true_eq] at h1
   exact h1 j trivial k trivial h
 
-theorem Dg_lin_chk :
-    (List.finRange 8).all (fun j => (List.finRange 16).all fun a =>
-    (List.finRange 16).all fun b =>
-      decide (Dg j (xor16 a b) = xor16 (Dg j a) (Dg j b))) = true :=
-  Certificates.certificate5062.2.2.2.2.2.1
-
 theorem Dg_lin
     (j : Fin 8) (a b : Fin 16) : Dg j (xor16 a b) = xor16 (Dg j a) (Dg j b) := by
-  have h := Dg_lin_chk
+  have h := CertificateChecks.Batch5062.Dg_lin_chk_5
   simp only [List.all_eq_true, List.mem_finRange, decide_eq_true_eq] at h
   exact h j trivial a trivial b trivial
 
-theorem Dg_mem_chk :
-    (List.finRange 8).all (fun k => decide (Dg k ∈ d8L)) = true :=
-  Certificates.certificate5062.2.2.2.2.2.2.1
-
 theorem Dg_mem (k : Fin 8) : Dg k ∈ d8L := by
-  have h := Dg_mem_chk
+  have h := CertificateChecks.Batch5062.Dg_mem_chk_6
   simp only [List.all_eq_true, List.mem_finRange, decide_eq_true_eq] at h
   exact h k trivial
 
-theorem Dg_exists_chk :
-    d8L.all (fun d => (List.finRange 8).any fun k => decide (d = Dg k)) =
-    true :=
-  Certificates.certificate5062.2.2.2.2.2.2.2.1
-
 theorem Dg_exists
     {d : Perm (Fin 16)} (hd : d ∈ d8L) : ∃ k : Fin 8, d = Dg k := by
-  have h := Dg_exists_chk
+  have h := CertificateChecks.Batch5062.Dg_exists_chk_7
   simp only [List.all_eq_true, List.any_eq_true, List.mem_finRange, decide_eq_true_eq] at h
   obtain ⟨k, -, hk⟩ := h d hd
   exact ⟨k, hk⟩
 
-theorem mulIdx_zero_left_chk :
-    (List.finRange 8).all (fun k => decide (mulIdx 0 k = k)) = true :=
-  Certificates.certificate5062.2.2.2.2.2.2.2.2.1
-
 theorem mulIdx_zero_left (k : Fin 8) : mulIdx 0 k = k := by
-  have h := mulIdx_zero_left_chk
+  have h := CertificateChecks.Batch5062.mulIdx_zero_left_chk_8
   simp only [List.all_eq_true, List.mem_finRange, decide_eq_true_eq] at h
   exact h k trivial
-
-theorem mulIdx_zero_right_chk :
-    (List.finRange 8).all (fun k => decide (mulIdx k 0 = k)) = true :=
-  Certificates.certificate5062.2.2.2.2.2.2.2.2.2.1
 
 theorem mulIdx_zero_right (k : Fin 8) : mulIdx k 0 = k := by
-  have h := mulIdx_zero_right_chk
+  have h := CertificateChecks.Batch5062.mulIdx_zero_right_chk_9
   simp only [List.all_eq_true, List.mem_finRange, decide_eq_true_eq] at h
   exact h k trivial
-
-theorem mulIdx_one_one : mulIdx 1 1 = 0 :=
-  Certificates.certificate5062.2.2.2.2.2.2.2.2.2.2.1
-
-theorem mulIdx_zero_zero : mulIdx 0 0 = 0 :=
-  Certificates.certificate5062.2.2.2.2.2.2.2.2.2.2.2.1
-
-theorem Dg_tr16_chk :
-    (List.finRange 8).all (fun j => (List.finRange 16).all fun w =>
-    decide (Dg j * tr16 w = tr16 (Dg j w) * Dg j)) = true :=
-  Certificates.certificate5062.2.2.2.2.2.2.2.2.2.2.2.2
 
 theorem Dg_tr16
     (j : Fin 8) (w : Fin 16) : Dg j * tr16 w = tr16 (Dg j w) * Dg j := by
-  have h := Dg_tr16_chk
+  have h := CertificateChecks.Batch5062.Dg_tr16_chk_12
   simp only [List.all_eq_true, List.mem_finRange, decide_eq_true_eq] at h
   exact h j trivial w trivial
 

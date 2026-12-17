@@ -2,25 +2,14 @@ module
 
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenEightS1T3ParAltSyl
 public import Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Mathlib.Data.Nat.Init
+import CFSG.Shared.Mathlib.GroupTheory.Sylow_4
 
 public section
 
 namespace CFSG.LocalAnalysis.UniquenessCase.PartTwo
 
 open Equiv Nat
-
-private theorem s16t3_alt_four_mul_div_add_mod (n : ℕ) :
-    4 * (n / 4) + n % 4 = n :=
-  Nat.div_add_mod n 4
-
-private theorem s16t3_alt_eq_four_mul_div_add_mod (n : ℕ) :
-    n = 4 * (n / 4) + n % 4 :=
-  (s16t3_alt_four_mul_div_add_mod n).symm
-
-private theorem s16t3_alt_div_mul_add_mod (n : ℕ) :
-    n / 4 * 4 + n % 4 = n := by
-  rw [Nat.mul_comm]
-  exact s16t3_alt_four_mul_div_add_mod n
 
 private def s16t3_alt_f (n : ℕ) (i : Fin n) : Fin (n / 4 + 1) :=
   ⟨(i : ℕ) / 4, Nat.lt_succ_of_le (Nat.div_le_div_right (Nat.le_of_lt i.isLt))⟩
@@ -128,22 +117,6 @@ private theorem s16t3_alt_prod_fibre (n : ℕ) :
     decide
   rw [hfirst, Finset.prod_const, Finset.card_univ, Fintype.card_fin,
     s16t3_alt_fibre_card_last]
-
-private theorem s16t3_alt_N0_card (n : ℕ) :
-    Nat.card ↥(s16t3AltN0 n) = 24 ^ (n / 4) * (n % 4)! := by
-  have hiff : ∀ g : Perm (Fin n),
-      g ∈ s16t3AltN0 n ↔ s16t3_alt_f n ∘ g = s16t3_alt_f n := by
-    intro g
-    rw [s16t3_alt_mem_N0_iff]
-    exact ⟨fun h => funext h, fun h i => congrFun h i⟩
-  calc Nat.card ↥(s16t3AltN0 n)
-      = Nat.card {g : Perm (Fin n) // s16t3_alt_f n ∘ g = s16t3_alt_f n} :=
-        Nat.card_congr (Equiv.subtypeEquivRight hiff)
-    _ = Fintype.card {g : Perm (Fin n) // s16t3_alt_f n ∘ g = s16t3_alt_f n} :=
-        Nat.card_eq_fintype_card
-    _ = 24 ^ (n / 4) * (n % 4)! := by
-        rw [DomMulAct.stabilizer_card (s16t3_alt_f n)]
-        exact s16t3_alt_prod_fibre n
 
 private theorem s16t3_alt_succ_div_four (n : ℕ) :
     (n + 1) / 4 = n / 4 + if n % 4 = 3 then 1 else 0 := by
@@ -290,7 +263,7 @@ private theorem s16t3_alt_two_mul_card_parab (n : ℕ) (hn : 1 < n)
 
 private theorem s16t3_alt_support_cycleOf_card_le_four (n : ℕ) (p : Perm (Fin n))
     (hp : p ∈ s16t3AltN0 n) (i : Fin n) :
-    (p.cycleOf i).support.card ≤ 4 := by
+    (p.cycleOf i).supportFinset.card ≤ 4 := by
   by_cases hpi : p i = i
   · rw [(Equiv.Perm.cycleOf_eq_one_iff p).mpr hpi]
     simp
@@ -301,15 +274,15 @@ private theorem s16t3_alt_support_cycleOf_card_le_four (n : ℕ) (p : Perm (Fin 
       | succ m ih =>
         rw [show p ^ (m + 1) = p * p ^ m from pow_succ' p m, Equiv.Perm.mul_apply]
         exact (hp ((p ^ m) i)).trans ih
-    have hmem : ∀ a ∈ (p.cycleOf i).support, (a : ℕ) / 4 = (i : ℕ) / 4 := by
+    have hmem : ∀ a ∈ (p.cycleOf i).supportFinset, (a : ℕ) / 4 = (i : ℕ) / 4 := by
       intro a ha
       have hsa : Equiv.Perm.SameCycle p i a :=
-        (Equiv.Perm.mem_support_cycleOf_iff' hpi).mp ha
+        (Equiv.Perm.mem_supportFinset_cycleOf_iff' hpi).mp ha
       obtain ⟨m, hm⟩ := hsa.exists_nat_pow_eq
       rw [← hm]
       exact hfib m
     have hinj : Set.InjOn (fun a : Fin n => (a : ℕ) % 4)
-        ((p.cycleOf i).support : Set (Fin n)) := by
+        ((p.cycleOf i).supportFinset : Set (Fin n)) := by
       intro a ha b hb hab
       have ha4 := hmem a ha
       have hb4 := hmem b hb
@@ -318,8 +291,8 @@ private theorem s16t3_alt_support_cycleOf_card_le_four (n : ℕ) (p : Perm (Fin 
       have h2 := Nat.div_add_mod (b : ℕ) 4
       apply Fin.ext
       omega
-    calc (p.cycleOf i).support.card
-        = ((p.cycleOf i).support.image (fun a : Fin n => (a : ℕ) % 4)).card :=
+    calc (p.cycleOf i).supportFinset.card
+        = ((p.cycleOf i).supportFinset.image (fun a : Fin n => (a : ℕ) % 4)).card :=
           (Finset.card_image_of_injOn hinj).symm
       _ ≤ (Finset.range 4).card := Finset.card_le_card (by
           intro x hx
@@ -347,7 +320,7 @@ private theorem s16t3_alt_pow_three_of_mem_N0 (n : ℕ) (p : Perm (Fin n))
     have hm1 : m ≤ 1 := by
       by_contra h
       have h2 : 2 ≤ m := not_le.1 h
-      have h3 : 3 ^ 2 ≤ 3 ^ m := pow_le_pow_right' (by norm_num : (1 : ℕ) ≤ 3) h2
+      have h3 : 3 ^ 2 ≤ 3 ^ m := pow_le_pow_right (by norm_num : (1 : ℕ) ≤ 3) h2
       norm_num at h3
       omega
     rw [hm]
@@ -487,7 +460,7 @@ theorem s16t3_alt_std (n : ℕ) :
       have hfac : (Nat.card ↥(⊤ : Subgroup (Perm (Fin n)))).factorization 2
           = (Nat.card ↥(alternatingGroup (Fin n))).factorization 2 + 1 := by
         rw [hPermA, Nat.factorization_mul (by norm_num) (Nat.card_pos.ne'),
-          Finsupp.add_apply, Nat.Prime.factorization_self Nat.prime_two, add_comm]
+          add_apply, Nat.Prime.factorization_self Nat.prime_two, add_comm]
       have hmain : 2 * Nat.card ↥((s16t3AltN0 n ⊔ Y) ⊓ alternatingGroup (Fin n))
           = 2 * (3 ^ ((n + 1) / 4)
               * 2 ^ (Nat.card ↥(alternatingGroup (Fin n))).factorization 2) := by

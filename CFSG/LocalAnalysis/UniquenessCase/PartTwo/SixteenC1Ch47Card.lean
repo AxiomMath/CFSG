@@ -5,6 +5,7 @@ public import CFSG.Quasithin.EmptyFaithful.S146Six
 public import CFSG.Adapters.StatedClassicalSmallOrders
 public import CFSG.Quasithin.Vol2.Ch5Sec1Lem5113Cmp
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenC1Bot47HvA
+import CFSG.Shared.Open.LocalVocabulary_4
 
 public section
 
@@ -32,7 +33,7 @@ theorem s16c1_not_le_pCoreOf {D : Data G} {V₀ V : Subgroup G} (hV : InCalV D.M
     simpa using congrArg Subtype.val (mul_comm' (⟨z, hz.1⟩ : V) ⟨v, hv⟩)
   have hVgH : conjSubgroup V g ≤ centralizer ({z} : Set G) := by
     have hVg2 : IsElemAbelian 2 (conjSubgroup V g) :=
-      CFSG.LocalAnalysis.WeakClosure81.isElemAbelian_conjSubgroup' hV.2.2.2 g
+      Quasithin.conjSubgroup_isElemAbelian hV.2.2.2 g
     have : IsMulCommutative ↥(conjSubgroup V g) := hVg2.1
     intro v hv
     refine Subgroup.mem_centralizer_iff.mpr ?_

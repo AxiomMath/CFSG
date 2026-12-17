@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.GrSLitL34Sec5Conj510
 public import CFSG.LocalAnalysis.ComponentClassification.GrSLitL34Sec5Lemma55
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -45,8 +46,8 @@ theorem card_inf_centralizer_conj {L : Subgroup G} {l : G} (hl : l ∈ L) (h : G
       oddIn L ⊓ centralizer ({l⁻¹ * h * l} : Set G) := by
     rw [show conjugate (oddIn L ⊓ centralizer ({h} : Set G)) l =
         conjugate (oddIn L) l ⊓ conjugate (centralizer ({h} : Set G)) l from
-      Subgroup.map_inf_eq _ _ _ (MulAut.conj l⁻¹).injective, conjugate_eq_self hlN,
-      conjugate_centralizer_singleton]
+      Subgroup.map_inf_eq _ _ _ (MulAut.conj l⁻¹).injective, CGT.PushingUpLit.CGT6.Nine7.conjugate_eq_of_mem_normalizer hlN,
+      ASVolI.burnsideJ410_conj_centralizer]
   rw [← hCX]
   exact card_map_of_injective (MulAut.conj l⁻¹).injective
 
@@ -155,7 +156,7 @@ theorem exists_eq_zpow_mul_of_mem_unbalancingSet
         rw [mem_bot, mul_eq_one_iff_eq_inv]
         rw [← h1, h2, mul_inv_cancel_right]
       have hyo : Odd (orderOf y) := hoddX.of_dvd_nat (Subgroup.orderOf_dvd_natCard _ hyX)
-      have hy1 := mem_bot.mp (mem_of_mul_self_mem_of_odd hyo hy2)
+      have hy1 := mem_bot.mp (mem_of_sq_mem_of_odd hyo hy2)
       rw [hy1]
       exact one_mem _
 

@@ -7,7 +7,6 @@ public import CFSG.ClassicalInvolution.RouteD.SmallTwinChainX
 public import CFSG.ClassicalInvolution.ModelFacts.ClassicalIsFundamentalE6
 public import CFSG.ClassicalInvolution.ModelFacts.ClassicalIsFundamentalE7
 public import CFSG.ClassicalInvolution.ModelFacts.ClassicalIsFundamentalTwistedE6
-public import CFSG.ClassicalInvolution.Models.SymplecticPairs
 public import CFSG.ClassicalInvolution.RouteD.NonClassicalShape
 
 public section
@@ -17,11 +16,6 @@ open CFSG.StandardType.S2MathFi1035Pos (TriField triD4Universal)
 open scoped commutatorElement
 
 namespace CFSG.StandardType.LieKnownR2.TriD4
-
-private theorem tforms_GGLongRoot_mem_roots {U : Type} [Group U] {Δ : UniversalRootDatum U}
-    {γ : Fin Δ.rank → ℤ} (hγ : GGLongRoot Δ γ) : γ ∈ Δ.roots := by
-  obtain ⟨w, γ₀, hγ₀, -, rfl⟩ := hγ
-  exact CFSG.LieType.RootSystem.weylAction_mem_roots Δ.isFiniteType w hγ₀
 
 private theorem tforms_inner_top {K : Type} [Group K] {R : Subgroup K}
     (h : GGRootNormInner R) : GGRootNormInner (R.subgroupOf ⊤) := by
@@ -99,7 +93,7 @@ theorem ggRootNoCentralAt_triD4
   have : CharP F 2 :=
     CFSG.LocalAnalysis.ComponentInitial.finite_field_prime_power_characteristic Nat.prime_two
       (by omega : 1 ≤ g * 3) (by rw [hcard, ← pow_mul])
-  have hβroot : β ∈ (triD4Universal F σ).D.roots := tforms_GGLongRoot_mem_roots hl
+  have hβroot : β ∈ (triD4Universal F σ).D.roots := RCKC1.rckGH_GGLongRoot_mem_roots hl
   have hR : IsPGroup 2 (ggRootSub (triD4Universal F σ).D (MonoidHom.id _) β u) := by
     have hR' : IsPGroup 2
         (((triD4Universal F σ).D.rootGroup β).map (MulAut.conj u).toMonoidHom) :=

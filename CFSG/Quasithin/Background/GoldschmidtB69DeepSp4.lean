@@ -67,9 +67,9 @@ theorem asB69NoRankTwoSp4_proved :
     have hAn : ∀ a ∈ A, ∀ l ∈ L, a * l * a⁻¹ ∈ L := fun a ha l hl =>
       B19Aux.conj_mem_of_le_normalizer hAnL ha hl
     have hA₁ := a_stab_irr hV hA hLq hLA hW
-    have hAW : A ≤ stabSub W := B1.le_stabSub_of_invariant hA₁
+    have hAW : A ≤ stabSub W := le_stabSub_of_forall hA₁
     have hAZ : A ≤ stabSub (W ⊓ fixV L) :=
-      B1.le_stabSub_of_invariant (isInv_inf hA₁ (B1Red.fixV_inv_of_normalizes hAn))
+      le_stabSub_of_forall (isInv_inf hA₁ (B1Red.fixV_inv_of_normalizes hAn))
     obtain ⟨hLW, hLZ⟩ := stab_of_irr hW
     have hGJ : wtLA A L W ≤ ffJ (wtLA A L W) :=
       FFC.le_of_binaryNaturalSp4_one

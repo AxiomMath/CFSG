@@ -20,17 +20,9 @@ section Perm
 
 variable {n : ℕ}
 
-theorem p4insporth_permAct_mem (σ : Equiv.Perm (Fin n)) {x : Fin n → ZMod 2}
-    (hx : x ∈ permCore n) : permAct σ x ∈ permCore n := by
-  have h : ∑ i, x i = 0 := hx
-  show ∑ i, permAct σ x i = 0
-  simp only [permAct]
-  rw [Equiv.sum_comp σ⁻¹ x]
-  exact h
-
 @[expose] def p4insporth_permLin (σ : Equiv.Perm (Fin n)) :
     ↥(permCore n) ≃ₗ[ZMod 2] ↥(permCore n) where
-  toFun x := ⟨permAct σ x, p4insporth_permAct_mem σ x.2⟩
+  toFun x := ⟨permAct σ x, G112A2.permAct_mem_permCore_nine σ x.2⟩
   map_add' x y := by
     apply Subtype.ext
     funext i
@@ -39,7 +31,7 @@ theorem p4insporth_permAct_mem (σ : Equiv.Perm (Fin n)) {x : Fin n → ZMod 2}
     apply Subtype.ext
     funext i
     rfl
-  invFun x := ⟨permAct σ⁻¹ x, p4insporth_permAct_mem σ⁻¹ x.2⟩
+  invFun x := ⟨permAct σ⁻¹ x, G112A2.permAct_mem_permCore_nine σ⁻¹ x.2⟩
   left_inv x := by
     apply Subtype.ext
     funext i
@@ -199,9 +191,9 @@ theorem p4insporth_isPermCore_of_map {n : ℕ} {G₀ : Subgroup (Equiv.Perm (Fin
   have he' : ∀ γ : ↥H, ((e γ : ↥H₀) : GLV V) = p4insporth_cg ι (γ : GLV U) := fun γ => rfl
   refine ⟨e.trans φ, ι.symm.toLinearMap.comp β, ι.symm.surjective.comp hs, fun u => ?_,
     fun γ u u' hu' => ?_⟩
-  · rw [LinearMap.comp_apply, LinearEquiv.coe_coe, LinearEquiv.map_eq_zero_iff]
+  · rw [LinearMap.comp_apply, LinearEquiv.coe_toLinearMap, LinearEquiv.map_eq_zero_iff]
     exact hk u
-  · simp only [LinearMap.comp_apply, LinearEquiv.coe_coe]
+  · simp only [LinearMap.comp_apply, LinearEquiv.coe_toLinearMap]
     have h1 := he (e γ) u u' hu'
     rw [h1, he' γ, p4insporth_cg_apply]
     simp

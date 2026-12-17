@@ -3,6 +3,10 @@ module
 public import CFSG.Milestones.ASVolI.A3Aut.Fam
 public import CFSG.LieType.SteinbergBRSuzukiNormalizer
 public import CFSG.Milestones.ASVolI.A3Aut.Util
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.GroupTheory.IsPerfect
+import CFSG.Mathlib.GroupTheory.IsSubnormal
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -32,7 +36,7 @@ theorem burnsideAut_map_szFieldAut_U
 theorem burnsideAut_suzukiU_isSylowTwoOf
     (hK : Nat.card K = 2 ^ (2 * a + 1)) :
     CFSG.QuasithinUnique.IsSylowTwoOf (suzukiU a K) ⊤ := by
-  refine ⟨le_top, isPGroup_suzukiU hK, ?_⟩
+  refine ⟨le_top, AGLEmbeddingD2.Tits.MsideParabolicEscape.MinPar.suzukiU_isPGroup hK, ?_⟩
   have h1 : ((suzukiU a K).subgroupOf ⊤).index = (suzukiU a K).index :=
     Subgroup.relIndex_top_right _
   rw [h1]
@@ -52,7 +56,7 @@ theorem burnsideAut_sz_solvBorel (ha : 1 ≤ a)
     CFSG.QuasithinUnique.RankOneRecog.isSimpleGroup_of_fusionIsBenderGroup hB
   have : Group.IsPerfect ↥(suzukiGroup a K) := (suzuki_perfect ha hK).2
   let Q : Sylow 2 ↥(suzukiGroup a K) :=
-    (isPGroup_suzukiU hK).toSylow (not_two_dvd_index_suzukiU hK)
+    (AGLEmbeddingD2.Tits.MsideParabolicEscape.MinPar.suzukiU_isPGroup hK).toSylow (not_two_dvd_index_suzukiU hK)
   intro Y hUY hY
   have hQ : (Q : Subgroup _) = suzukiU a K := rfl
   have h1 := CFSG.QuasithinUnique.Bridge.Over.le_normalizer_of_bender hB Q (hQ ▸ hUY)
@@ -79,14 +83,14 @@ theorem burnsideAut_a315_Sz {G : Type} [Group G]
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   have : Finite ↥(suzukiGroup a K) := CFSG.LieType.Simplicity.finite_suzukiGroup a K
   have hUsyl := burnsideAut_suzukiU_isSylowTwoOf (a := a) (K := K) hK
-  obtain ⟨e, he⟩ := burnsideAut_exists_equiv_sylow e₀ (burnsideAut_isSylowTwoOf_subgroupOf h.sylow)
+  obtain ⟨e, he⟩ := Quasithin.Stellmacher.L3YC.exists_iso_sylow_eq e₀ (burnsideAut_isSylowTwoOf_subgroupOf h.sylow)
     hUsyl
   have : Group.IsPerfect ↥(suzukiGroup a K) := (suzuki_perfect ha hK).2
   have hB := CFSG.QuasithinUnique.A5.C25.fusionIsBenderGroup_of_isSz (burnsideAut_isSz_suzukiGroup ha hK)
   have hs : IsSimpleGroup ↥(suzukiGroup a K) :=
     CFSG.QuasithinUnique.RankOneRecog.isSimpleGroup_of_fusionIsBenderGroup hB
   have hMZ : Subgroup.center ↥(suzukiGroup a K) = ⊥ :=
-    burnsideAut_center_eq_bot burnsideAut_nonabelian_of_perfect
+    GorensteinWalter.Helpers.center_eq_bot_of_noncommutative exists_mul_ne_of_isPerfect
   have hcard := (CFSG.LocalAnalysis.ComponentInitial.card_ringAut_and_isCyclic Nat.prime_two K hK)
   refine burnsideAut_case5_of_model2 h (2 * a + 1) (by omega) hLie hMZ e he hUsyl
     (IM := (MulAut.conj : ↥(suzukiGroup a K) →* MulAut ↥(suzukiGroup a K)).range)
@@ -95,14 +99,14 @@ theorem burnsideAut_a315_Sz {G : Type} [Group G]
   · exact burnsideAut_map_inn_le_innDiag e
   · rintro _ ⟨σ, rfl⟩ _ ⟨τ, rfl⟩
     rw [← map_mul, ← map_mul, CFSG.LocalAnalysis.ComponentInitial.ringAut_mul_comm K σ τ]
-  · have := burnsideAut_inn_normal' ↥(suzukiGroup a K)
+  · have := normal_range_conj ↥(suzukiGroup a K)
     rw [Subgroup.normalizer_eq_top]
     exact le_top
   · rw [eq_bot_iff]
     rintro φ ⟨hφI, hφΦ⟩
     exact (CFSG.RankThree.PartTwo.KFacts.stdPinnedSz_separated ha hK).field_inter φ hφΦ hφI
   · rintro _ ⟨σ, rfl⟩
-    exact burnsideAut_mem_normalizer_map_conj' (burnsideAut_map_szFieldAut_U hK σ)
+    exact burnsideAut_mem_normalizer_map_conj (burnsideAut_map_szFieldAut_U hK σ)
   · intro b _
     exact burnsideAut_sz_aut_mem ha hK _
   · intro ε hε F hF _ _

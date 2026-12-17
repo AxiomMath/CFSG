@@ -6,6 +6,9 @@ import CFSG.LocalAnalysis.RankThreeTheoremC.AGL81TenTenClaimOf
 import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.ONanBlockCycThreeMain
 import CFSG.LocalAnalysis.AGLEmbeddingD2.McLaughlin.WeakBlockModuleData.NineThreeThreeFive
 import CFSG.Quasithin.SteinbergCDBestOffenderRestriction
+import CFSG.Mathlib.GroupTheory.IsSubnormal
+import CFSG.Mathlib.LinearAlgebra.Projectivization.PSL.PSL2
+import CFSG.LocalAnalysis.AGLEmbedding.OneSmallGEVNormalThreeDiag
 
 public section
 
@@ -17,7 +20,7 @@ open CFSG.AGLEmbeddingD2.McLaughlin
 theorem nonempty_quotient_center_mulEquiv {Q J : Type} [Group Q] [Group J] [IsSimpleGroup J]
     (hQ : CFSG.Open.IsQuasisimple Q) (hJ : ∃ a b : J, a * b ≠ b * a) (f : Q →* J)
     (hf : Function.Surjective f) : Nonempty (Q ⧸ Subgroup.center Q ≃* J) := by
-  have hZJ : Subgroup.center J = ⊥ := center_eq_bot_of_isSimpleGroup_of_nonabelian inferInstance hJ
+  have hZJ : Subgroup.center J = ⊥ := center_eq_bot_of_simple' inferInstance hJ
   have hZ : ∀ z ∈ Subgroup.center Q, f z = 1 := by
     intro z hz
     have : f z ∈ Subgroup.center J := by
@@ -78,7 +81,7 @@ theorem normal_le_ker_of_isPGroup_two {X : Type*} {J : Type} [Group X] [Group J]
       exact IsPGroup.of_equiv h1 Subgroup.topEquiv
     have hZ := hJ2.center_nontrivial
     exact (Subgroup.nontrivial_iff_ne_bot _).mp hZ
-      (center_eq_bot_of_isSimpleGroup_of_nonabelian inferInstance hJ)
+      (center_eq_bot_of_simple' inferInstance hJ)
 
 section Bar
 
@@ -123,7 +126,7 @@ theorem false_of_central_quotient_alternating {Q : Type} [Group Q]
   have : Group.IsPerfect (Q ⧸ Subgroup.center Q) :=
     Group.IsPerfect.ofSurjective (f := QuotientGroup.mk' (Subgroup.center Q))
       (QuotientGroup.mk'_surjective _)
-  have h5 := BlockCyc.five_le_of_perfect_mulEquiv_alternatingGroup φ
+  have h5 := five_le_of_perfect_mulEquiv_alternatingGroup φ
   exact (hA N (by omega)).false φ
 
 theorem false_of_mulEquiv_alternating {Q : Type} [Group Q] (hq : CFSG.Open.IsQuasisimple Q)
@@ -132,7 +135,7 @@ theorem false_of_mulEquiv_alternating {Q : Type} [Group Q] (hq : CFSG.Open.IsQua
   have : Group.IsPerfect Q := ⟨hq.1⟩
   have : Nontrivial (Q ⧸ Subgroup.center Q) := hq.2.toNontrivial
   have : Nontrivial Q := (QuotientGroup.mk'_surjective (Subgroup.center Q)).nontrivial
-  have h5 := BlockCyc.five_le_of_perfect_mulEquiv_alternatingGroup φ
+  have h5 := five_le_of_perfect_mulEquiv_alternatingGroup φ
   have hnab : ∃ a b : Q, a * b ≠ b * a := by
     have h := Group.IsPerfect.not_isMulCommutative Q
     simpa only [isMulCommutative_iff, not_forall] using h
@@ -160,7 +163,7 @@ theorem false_of_u42Facts {M L : Subgroup G} (hL : IsTwoPrimeComponent M L)
   obtain ⟨E₀, hE₀L, hE₀ab, hE₀c⟩ : ∃ E₀ : Subgroup (↥M ⧸ CFSG.pCore 2 ↥M), E₀ ≤ barM M L ∧
       IsElemAbelian 3 E₀ ∧ Nat.card E₀ = 3 ^ 2 := by
     refine ⟨E.map (barM M L).subtype, Subgroup.map_subtype_le E,
-      BlockCyc.isElemAbelian_map _ hE, ?_⟩
+      StandardType.ExcFrames.isElemAbelian_map_frame _ hE, ?_⟩
     rw [Subgroup.card_map_of_injective (barM M L).subtype_injective, hEc]
   obtain ⟨m', hm', hne⟩ : ∃ m' ∈ M, L.map (MulAut.conj m').toMonoidHom ≠ L := by
     by_contra hcon
@@ -178,7 +181,7 @@ theorem false_of_u42Facts {M L : Subgroup G} (hL : IsTwoPrimeComponent M L)
   obtain ⟨E₁, hE₁L, hE₁ab, hE₁c⟩ : ∃ E₁ : Subgroup (↥M ⧸ CFSG.pCore 2 ↥M),
       E₁ ≤ barM M (L.map (MulAut.conj m').toMonoidHom) ∧ IsElemAbelian 3 E₁ ∧
         Nat.card E₁ = 3 ^ 2 := by
-    refine ⟨E₀.map c.toMonoidHom, hE₁L, BlockCyc.isElemAbelian_map _ hE₀ab, ?_⟩
+    refine ⟨E₀.map c.toMonoidHom, hE₁L, StandardType.ExcFrames.isElemAbelian_map_frame _ hE₀ab, ?_⟩
     rw [Subgroup.card_map_of_injective c.injective, hE₀c]
   have hE₁cent : E₁ ≤ Subgroup.centralizer (barM M L : Set (↥M ⧸ CFSG.pCore 2 ↥M)) :=
     hE₁L.trans (TenTenClaim.barM_le_centralizer hL (hL.map_conj hm') (Ne.symm hne))
@@ -197,7 +200,7 @@ theorem false_of_u42Facts {M L : Subgroup G} (hL : IsTwoPrimeComponent M L)
     exact congrArg Subtype.val hxc
   obtain ⟨hab, hcard⟩ := TenTenClaim.elemAbelian_sup_card hE₀ab hE₁ab hcomm hinf
   obtain ⟨E', hE'M, hE', hE'c⟩ := TenTenClaim.exists_elemAbelian_lift (M := M) (W := M) le_rfl
-    hab (by rw [TenTenClaim.barM_self]; exact le_top)
+    hab (by rw [AGLEmbeddingD2.McLaughlin.barM_self_eq_top]; exact le_top)
   have h4 : 4 ≤ CFSG.Open.pRank 3 M :=
     CFSG.SectionRank.le_pRank (p := 3) (by norm_num) hE'M hE' (k := 4)
       (by rw [hE'c, hcard, hE₀c, hE₁c]; norm_num)

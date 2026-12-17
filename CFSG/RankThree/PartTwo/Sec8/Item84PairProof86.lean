@@ -83,7 +83,7 @@ theorem pair86One_of (hT : Pair86NonUnitary) (hUL : Pair84GammaUL) : Pair86One :
     obtain ⟨hKb, -, -⟩ := Item87Proof.residual_of_isGammaIndex hX hcΓ
     set Ke := inSubgroup perfectResidual (L ⊓ Subgroup.centralizer ({b} : Set G)) with hKedef
     set Kb := inSubgroup perfectResidual (X ⊓ Subgroup.centralizer ({c} : Set G)) with hKbdef
-    have hKeL : Ke ≤ L := (Item87Proof.residual_le _).trans inf_le_left
+    have hKeL : Ke ≤ L := (PartOne.FieldFix.inSubgroup_perfectResidual_le_self _).trans inf_le_left
     have hKeKb : Ke ≤ Kb :=
       KFacts.le_inSubgroup_perfectResidual (Item87Proof.isPerfect_residual _)
         (le_inf hrel.2.2.2.1 (hKeL.trans hLc))
@@ -93,7 +93,7 @@ theorem pair86One_of (hT : Pair86NonUnitary) (hUL : Pair84GammaUL) : Pair86One :
     have heq : Ke = Kb := Sec6.eq_of_mem_thetaComponentsIn_of_le hKe hKb'
       (Item87Proof.isPerfect_residual _) hKe1 le_rfl hKeKb
     have hKbL : Kb ≤ L := heq ▸ hKeL
-    have hKbX : Kb ≤ X := (Item87Proof.residual_le _).trans inf_le_left
+    have hKbX : Kb ≤ X := (PartOne.FieldFix.inSubgroup_perfectResidual_le_self _).trans inf_le_left
     have hL2 : Nonempty (imageModTheta L Kb ≃* projSL 2 (GaloisField 2 (3 * n))) := by
       rw [← heq, hKedef, hLb]
       exact hK

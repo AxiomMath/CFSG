@@ -23,14 +23,10 @@ public import CFSG.Sporadic.HeldB.Common
 public import CFSG.Sporadic.Schreier.LyFixedSet
 public import CFSG.Sporadic.SuzOddCore.SmallActionData
 public import CFSG.YGroups.DCE.MaximalB
-public import CFSG.YGroups.Y443.Native.Parabolic2CheckB
-public import CFSG.YGroups.Y443.Native.Parabolic2CheckW
 public import Certificates.Certificate10025
-public import Certificates.Certificate7233Base
 public import Certificates.Kernel.J4Count.FixC
-public import Certificates.Kernel.J4Count.FixCPairBase1
-public import Certificates.Kernel.J4Count.KFactsBase
 public import Certificates.Kernel.SporSch.J4S.NoCP
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
 
 public section
 
@@ -91,6 +87,6 @@ theorem exists_component_ge {G : Type} [Group G] [Finite G] {x v : G} (hv2 : ord
     have hnorm : (⟨v, hvx⟩ : ↥(centralizer ({x} : Set G))) ∈
         Subgroup.normalizer (K₀ : Set ↥(centralizer ({x} : Set G))) :=
       CFSG.LocalCores.layer_le_normalizer hKc hv'L
-    exact hne (ComponentClassification.HarrisLit.L35.map_conj_eq_of_mem_normalizer hnorm)
+    exact hne (map_conj_eq_self hnorm)
 
 end CFSG.OddStandard.HigherRank.F3

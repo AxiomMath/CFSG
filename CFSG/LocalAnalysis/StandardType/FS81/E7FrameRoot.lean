@@ -8,6 +8,7 @@ public import CFSG.GroupTheory.CommutingProductFixedSubgroup
 public import CFSG.GroupTheory.ElementaryAbelianTransport
 public import CFSG.LieType.Chevalley.LangRootRankOneTorus
 public import Mathlib.GroupTheory.PGroup
+import CFSG.Shared.Mathlib.Tactic.Group
 
 public noncomputable section
 

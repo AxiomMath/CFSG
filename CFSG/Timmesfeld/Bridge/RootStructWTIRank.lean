@@ -2,6 +2,8 @@ module
 
 public import CFSG.Timmesfeld.Bridge.RootStructThmD
 public import CFSG.Timmesfeld.Bridge.RootSetsRankOne
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -10,18 +12,6 @@ namespace CFSG.Timmesfeld.Bridge
 open CFSG.Timmesfeld
 
 variable {G : Type*} [Group G] {D : Set G}
-
-private theorem map_conj_subgroupOf_eq {C X : Subgroup G} (hXC : X ≤ C) (c : C) :
-    (X.subgroupOf C).map (MulAut.conj c).toMonoidHom =
-      (X.map (MulAut.conj (c : G)).toMonoidHom).subgroupOf C := by
-  ext y
-  simp only [Subgroup.mem_map, Subgroup.mem_subgroupOf, MulEquiv.coe_toMonoidHom,
-    MulAut.conj_apply]
-  constructor
-  · rintro ⟨x, hx, rfl⟩
-    exact ⟨x, hx, by simp⟩
-  · rintro ⟨x, hx, hxy⟩
-    exact ⟨⟨x, hXC hx⟩, hx, Subtype.ext (by simpa using hxy)⟩
 
 theorem oneOpposite_symm (hclass : ∃ d₀ : G, D = {g | IsConj d₀ g}) (hD : IsRootInvolutionSet D)
     {b x : G} (hb : b ∈ D) (hx : x ∈ D) (hodd : Odd (orderOf (b * x)))
@@ -37,7 +27,7 @@ theorem oneOpposite_symm (hclass : ∃ d₀ : G, D = {g | IsConj d₀ g}) (hD : 
     exact (Commute.conj_iff σ).2 hbe
   · rw [← h1, show σ * b * σ⁻¹ * (σ * e * σ⁻¹) = σ * (b * e) * σ⁻¹ by group]
     exact conj_mem_of_isClass hclass σ hbeD
-  · rw [← h2, show σ * x * σ⁻¹ * (σ * e * σ⁻¹) = σ * (x * e) * σ⁻¹ by group, orderOf_conj_eq]
+  · rw [← h2, show σ * x * σ⁻¹ * (σ * e * σ⁻¹) = σ * (x * e) * σ⁻¹ by group, Monster.GMS.orderOf_conj_aux]
     exact h4
 
 theorem OneOpposite.of_mem_rootSet (hD : IsRootInvolutionSet D) {b x x' : G} (hx : x ∈ D)

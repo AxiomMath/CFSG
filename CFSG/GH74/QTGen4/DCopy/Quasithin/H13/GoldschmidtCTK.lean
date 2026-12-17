@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.H13.GoldschmidtCTK
 public import CFSG.GH74.QTGen4.DCopy.Quasithin.H13.A6S1515
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
 
 public section
 
@@ -96,13 +97,13 @@ theorem input13515CTK_of_F4 (h13315 : Stmt13_3_15_F4)
         show (S.frame.ρ ⟨(t : G) * k * (t : G)⁻¹, hmem⟩) 5 = 5
         rw [e, map_mul, map_mul, map_inv, hρt, Perm.mul_apply, Perm.mul_apply, hs5, hk4, hs4]
     have hshort' : IsShort2 K' := (Lin2.isShort2_map_equiv_iff (MulAut.conj (t : G)) _).2 hshort
-    have halt' : IsAltType K' 5 := L238.IsAltType.map_equiv halt (MulAut.conj (t : G))
+    have halt' : IsAltType K' 5 := AppCS2.isAltType_map_equiv halt (MulAut.conj (t : G))
     have hO2' : pCoreOf 2 K' = V := by
       rw [hK', pCoreOf_map_equiv 2 (MulAut.conj (t : G)), hO2]
-      exact CTK.map_conj_eq_of_mem_normalizer htNV
+      exact map_conj_eq_self htNV
     have hKeq' : oTwoRes (pCoreOf 2 (L ⊔ T) ⊔ K') = K' := by
       have hmapQ : (pCoreOf 2 (L ⊔ T)).map (MulAut.conj (t : G)).toMonoidHom =
-          pCoreOf 2 (L ⊔ T) := CTK.map_conj_eq_of_mem_normalizer hQ
+          pCoreOf 2 (L ⊔ T) := map_conj_eq_self hQ
       have h1 : conjSub (t : G) (pCoreOf 2 (L ⊔ T) ⊔ S.KH H l) =
           pCoreOf 2 (L ⊔ T) ⊔ K' := by
         show (pCoreOf 2 (L ⊔ T) ⊔ S.KH H l).map (MulAut.conj (t : G)).toMonoidHom = _

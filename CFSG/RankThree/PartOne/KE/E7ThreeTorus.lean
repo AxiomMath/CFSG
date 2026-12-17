@@ -25,7 +25,7 @@ theorem rootChar_scalar_sub_E7 {q : ℕ} (M : Matrix (Fin Tag.E7.rank) (Fin Tag.
   have : (Matrix.scalar (Fin Tag.E7.rank) (q : ℤ)) *ᵥ μ = (q : ℤ) • μ := by
     ext i
     rw [Matrix.scalar_apply, Matrix.mulVec_diagonal, Pi.smul_apply, smul_eq_mul]
-  rw [this, rootChar_zsmul, zpow_natCast]
+  rw [this, HardMathSupport.Solomon.Coordinator.ChevQ.E6ThreeInner.fd_rootChar_zsmul, zpow_natCast]
 
 theorem mem_ker_monomialHom_iff_forall_E7 (N : Matrix (Fin Tag.E7.rank) (Fin Tag.E7.rank) ℤ)
     (b : Fin Tag.E7.rank → Lˣ) :
@@ -43,7 +43,7 @@ theorem mem_ker_monomialHom_iff_forall_E7 (N : Matrix (Fin Tag.E7.rank) (Fin Tag
       simp [Finset.sum_apply, Pi.single_apply]
     rw [hμ, Matrix.mulVec_sum, rootChar_sum]
     refine Finset.prod_eq_one fun j _ => ?_
-    rw [Matrix.mulVec_smul, rootChar_zsmul, hcol, h, Pi.one_apply, _root_.one_zpow]
+    rw [Matrix.mulVec_smul, HardMathSupport.Solomon.Coordinator.ChevQ.E6ThreeInner.fd_rootChar_zsmul, hcol, h, Pi.one_apply, _root_.one_zpow]
   · intro h
     funext j
     rw [← hcol, h, Pi.one_apply]
@@ -76,7 +76,7 @@ theorem charpoly_e7T3W :
   · intro x hx
     obtain ⟨n, hn, rfl⟩ := Finset.mem_image.1 hx
     rw [Matrix.eval_charpoly]
-    have h := (Certificates.certificate14977) ⟨n, Finset.mem_range.1 hn⟩
+    have h := (CertificateChecks.Batch14977.e7T3_charpoly_0) ⟨n, Finset.mem_range.1 hn⟩
     rw [CFSG.LieType.Chevalley.laplaceDet_eq_det] at h
     have e : Matrix.scalar (Fin Tag.E7.rank) (n : ℤ) - e7T3W =
         (Matrix.of fun i j : Fin 7 => if i = j then ((n : ℕ) : ℤ) else 0) -
@@ -150,7 +150,7 @@ theorem e7T3_rootChar_W {ε : ℤ} (hε : ε = 1 ∨ ε = -1) {Fr : L →+* L} {
     (ha : a ∈ fixedCharTuples (ε • e7T3W) Fr) (u : Fin Tag.E7.rank → ℤ) :
     rootChar a (e7T3W *ᵥ u) = rootChar a u ^ (ε * (q : ℤ)) := by
   have h := ha u
-  rw [Matrix.smul_mulVec, rootChar_zsmul, CTTorus.map_units_eq_pow hFr] at h
+  rw [Matrix.smul_mulVec, HardMathSupport.Solomon.Coordinator.ChevQ.E6ThreeInner.fd_rootChar_zsmul, CTTorus.map_units_eq_pow hFr] at h
   have hee : ε * ε = 1 := by rcases hε with rfl | rfl <;> norm_num
   calc rootChar a (e7T3W *ᵥ u) = rootChar a (e7T3W *ᵥ u) ^ (ε * ε) := by rw [hee, zpow_one]
     _ = (rootChar a (e7T3W *ᵥ u) ^ ε) ^ ε := by rw [_root_.zpow_mul]
@@ -195,7 +195,7 @@ theorem e7T3_two_torsion_block {ε : ℤ} (hε : ε = 1 ∨ ε = -1) {Fr : L →
     rootChar a b = rootChar a f ^ c := by
   have hsq : ∀ u, rootChar a u ^ 2 = 1 := fun u => CTTorus.rootChar_pow_eq_one ha2 u
   have h1 := congrArg (rootChar a) hrel
-  rw [rootChar_add, rootChar_add, rootChar_zsmul, e7T3_rootChar_W hε hFr ha,
+  rw [rootChar_add, rootChar_add, HardMathSupport.Solomon.Coordinator.ChevQ.E6ThreeInner.fd_rootChar_zsmul, e7T3_rootChar_W hε hFr ha,
     e7T3_rootChar_W hε hFr ha] at h1
   set e : ℤ := ε * (q : ℤ) with he
   have hodd : Odd (e * e + e + 1) := by
@@ -215,7 +215,7 @@ theorem rootChar_mulVec_cols {τ : Tag} (a : Fin τ.rank → Lˣ) (M : Matrix (F
     simp [Matrix.mulVec, dotProduct, Finset.sum_apply, mul_comm]
   rw [h, rootChar_sum]
   refine Finset.prod_congr rfl fun k _ => ?_
-  rw [rootChar_zsmul]
+  rw [HardMathSupport.Solomon.Coordinator.ChevQ.E6ThreeInner.fd_rootChar_zsmul]
 
 theorem e7T3_eq_of_cols {a b : Fin Tag.E7.rank → Lˣ}
     (h : ∀ k : Fin Tag.E7.rank,

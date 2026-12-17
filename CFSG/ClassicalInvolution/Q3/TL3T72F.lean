@@ -3,6 +3,8 @@ module
 public import CFSG.ClassicalInvolution.Q3.TL3T64
 public import CFSG.ClassicalInvolution.Q3.TL3T54
 public import CFSG.ClassicalInvolution.Q3.TL3T61
+import CFSG.Mathlib.Data.Finset.Card
+import CFSG.Shared.Mathlib.Data.Fintype.Card
 
 public section
 
@@ -61,7 +63,7 @@ theorem SubHyp.map_pairVec' (hM : Model117At k) (hk : 5 ≤ k) (I : AEIdent Q k)
     · exact inv_mul_eq_one.mp h1
     · exfalso
       have h2 : ofVec (TL4.pairVec a e) = h.pre y * allOnes k := inv_mul_eq_iff_eq_mul.mp h1
-      obtain ⟨x, hx⟩ := AE.Block4.exists_not_mem (s := γ) (by omega)
+      obtain ⟨x, hx⟩ := exists_not_mem (s := γ) (by omega)
       have hxa : x ≠ a := fun h' => hx (by rw [h']; exact ha)
       have hxe : x ≠ e := fun h' => hx (by rw [h']; exact he)
       have hxγ : x ∉ (γ : Set (Fin k)) := fun h' => hx (Finset.mem_coe.mp h')

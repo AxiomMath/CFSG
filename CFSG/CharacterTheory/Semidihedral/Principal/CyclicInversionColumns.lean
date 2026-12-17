@@ -5,6 +5,8 @@ public import CFSG.CharacterTheory.Semidihedral.Principal.LinearTwistBlocks
 public import CFSG.CharacterTheory.Semidihedral.Principal.SectionConstancy
 public import CFSG.CharacterTheory.Semidihedral.Principal.DihedralCharacterFamily
 public import CFSG.ThirdParty.QiuzhenCFSG.FeitThompson.Burnside.NormalComplement
+import CFSG.Mathlib.RepresentationTheory.Irreducible
+import CFSG.Shared.CharacterTheory.TwoRankLowerBound.CharacterConjugateInverse
 
 public section
 
@@ -20,20 +22,12 @@ namespace CyclicInversion
 
 variable {G : Type u} [Group G]
 
-theorem le_centralizer_of_isCyclic (W : Subgroup G) [IsCyclic W] :
-    W ≤ Subgroup.centralizer (W : Set G) := by
-  let : CommGroup W := IsCyclic.commGroup
-  intro x hx
-  rw [Subgroup.mem_centralizer_iff]
-  intro y hy
-  exact congrArg Subtype.val (mul_comm (⟨y, hy⟩ : W) ⟨x, hx⟩)
-
 variable [Fintype G] {p : ℕ} [Fact p.Prime]
 
 omit [Fintype G] [Fact p.Prime] in
 theorem sylow_le_centralizer (W : Sylow p G) [IsCyclic (W : Subgroup G)] :
     (W : Subgroup G) ≤ Subgroup.centralizer (W : Set G) :=
-  le_centralizer_of_isCyclic (W : Subgroup G)
+  le_centralizer_self_of_cyclic (W : Subgroup G)
 
 noncomputable abbrev centralizerSylow (W : Sylow p G) [IsCyclic (W : Subgroup G)] :
     Sylow p (Subgroup.centralizer (W : Set G)) :=
@@ -96,7 +90,7 @@ theorem card_mul_card_complement (a : ℕ) (hWcard : Nat.card W = p ^ a)
   rw [hb] at hK
   have hfactor : (Nat.card (Subgroup.centralizer (W : Set G))).factorization p = b := by
     rw [hK, Nat.factorization_mul (pow_ne_zero _ hp.ne_zero) Nat.card_pos.ne',
-      Finsupp.add_apply, Nat.Prime.factorization_pow hp, Finsupp.single_eq_same,
+      add_apply, Nat.Prime.factorization_pow hp, Finsupp.single_eq_same,
       Nat.factorization_eq_zero_of_not_dvd ((Nat.Prime.coprime_iff_not_dvd hp).mp hcop),
       add_zero]
   have hsylow := (centralizerSylow W).card_eq_multiplicity
@@ -322,18 +316,6 @@ theorem finrank_eq_one_of_forall_scalar (data : FiniteComplexRepresentation G)
   have hspan : (ℂ ∙ v) = ⊤ := congrArg Subrepresentation.toSubmodule htop
   rw [← finrank_top ℂ data.vector, ← hspan, finrank_span_singleton hv]
 
-omit [Fintype G] [Fact p.Prime] in
-theorem representation_eq_character_smul_of_finrank_one (data : FiniteComplexRepresentation G)
-    (hdim : Module.finrank ℂ data.vector = 1) (g : G) :
-    data.representation g = data.character g • (1 : Module.End ℂ data.vector) := by
-  obtain ⟨c, hc, -⟩ :=
-    LinearMap.existsUnique_eq_smul_id_of_finrank_eq_one hdim (data.representation g)
-  have htrace : data.character g = c := by
-    change LinearMap.trace ℂ _ (data.representation g) = c
-    rw [hc, map_smul, LinearMap.trace_id, hdim, Nat.cast_one, smul_eq_mul, mul_one]
-  rw [hc, htrace]
-  rfl
-
 end Linear
 
 section Blocks
@@ -480,7 +462,7 @@ theorem projection_normalSubgroupCharacterSupport {C : Type*} [Group C] [Fintype
     ((↑(cardUnit⁻¹) : ℂ) *
       (∑ element : R, MonoidAlgebra.single element.val 1 : MonoidAlgebra ℂ C).coeff member) *
         f (x * member) = _
-  simp only [MonoidAlgebra.coeff_sum, Finsupp.finsetSum_apply]
+  simp only [MonoidAlgebra.coeff_sum, sum_apply]
   simp_rw [Finset.mul_sum, Finset.sum_mul]
   rw [Finset.sum_comm]
   have hterm : ∀ r : R, (∑ member : C, (↑(cardUnit⁻¹) : ℂ) *
@@ -491,7 +473,7 @@ theorem projection_normalSubgroupCharacterSupport {C : Type*} [Group C] [Fintype
     rw [Finset.sum_eq_single r.val]
     · simp only [ite_true, mul_one]
     · intro member _ hne
-      simp only [ite_eq_right (Ne.symm hne), mul_zero, zero_mul]
+      simp only [ite_eq_right hne, mul_zero, zero_mul]
     · simp
   simp_rw [hterm]
   refine Finset.sum_congr rfl fun r _ => ?_
@@ -872,25 +854,6 @@ theorem inversionColumn_one (π : Subgroup.centralizer (W : Set G) →* (W : Sub
 end Coefficients
 
 section Integrality
-
-omit [Fact p.Prime] in
-theorem character_pairing_nat (basis : FiniteIrreducibleCharacterBasis G)
-    (data : FiniteComplexRepresentation G) (θ : basis.index) :
-    ∃ m : ℕ, characterPairing data.character (basis.representation θ).character = m := by
-  obtain ⟨size, summand, hirr, hsum⟩ :=
-    finiteComplexRepresentation_exists_irreducible_character_sum data
-  have hfun : data.character = fun g => ∑ k, (1 : ℂ) * (summand k).character g := by
-    funext g
-    simp only [one_mul]
-    exact hsum g
-  refine ⟨(Finset.univ.filter fun k => (summand k).character =
-    (basis.representation θ).character).card, ?_⟩
-  rw [hfun, characterPairing_expansion_left]
-  simp only [one_mul]
-  rw [Finset.card_filter, Nat.cast_sum]
-  refine Finset.sum_congr rfl fun k _ => ?_
-  rw [characterPairing_irreducible _ _ (hirr k) (basis.irreducible θ)]
-  split_ifs <;> simp
 
 omit [Fact p.Prime] in
 theorem inducedFunction_sub (K : Subgroup G) (f g : K → ℂ) :
@@ -1285,28 +1248,6 @@ end Mackey
 
 section Reality
 
-omit [Fact p.Prime] in
-theorem exists_conj_label (basis : FiniteIrreducibleCharacterBasis G) (θ : basis.index) :
-    ∃ θ' : basis.index, ∀ g, (basis.representation θ').character g =
-      starRingEnd ℂ ((basis.representation θ).character g) := by
-  let data : FiniteComplexRepresentation G :=
-    { vector := Module.Dual ℂ (basis.representation θ).vector
-      representation := (basis.representation θ).representation.dual }
-  have hchar : ∀ g, data.character g = (basis.representation θ).character g⁻¹ :=
-    fun g => Representation.char_dual _ g
-  have hnorm : characterPairing data.character data.character = 1 := by
-    have h := characterPairing_irreducible (basis.representation θ) (basis.representation θ)
-      (basis.irreducible θ) (basis.irreducible θ)
-    rw [ite_eq_left rfl] at h
-    rw [← h]
-    unfold characterPairing
-    congr 1
-    refine Finset.sum_congr rfl fun g _ => ?_
-    rw [hchar, hchar, inv_inv, mul_comm]
-  obtain ⟨θ', hθ'⟩ := character_norm_one_basis_character basis data hnorm
-  refine ⟨θ', fun g => ?_⟩
-  rw [hθ', hchar, finite_character_conjugate_inverse]
-
 variable (W : Sylow p G) [IsCyclic (W : Subgroup G)]
   (N : Subgroup (Subgroup.centralizer (W : Set G))) [N.Normal]
 
@@ -1626,7 +1567,7 @@ theorem exists_label_of_linear {C : Type*} [Group C] [Fintype C]
   let data : FiniteComplexRepresentation C :=
     { vector := ℂ, representation := scalarHomRepresentation linear }
   obtain ⟨θ, hθ⟩ := finiteIrreducibleCharacterBasis_contains_irreducible basisC data
-    (representation_complex_line_isIrreducible _)
+    (isIrreducible_of_complex_line _)
   refine ⟨θ, fun c => ?_⟩
   rw [hθ]
   exact congrFun (scalarHomRepresentation_character linear) c

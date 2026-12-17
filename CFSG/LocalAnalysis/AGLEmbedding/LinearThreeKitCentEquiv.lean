@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.AGLEmbedding.LinearThreeKitCent
 public import Mathlib.RingTheory.AdjoinRoot
+import CFSG.Mathlib.Data.Fin.Basic
+import CFSG.Mathlib.LinearAlgebra.LinearIndependent.Basic
 
 public noncomputable section
 

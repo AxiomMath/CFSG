@@ -282,3 +282,99 @@ theorem ker_jOn [Group.IsPerfect ↥L] {V : Subgroup G} (hV : V ≤ normalizer (
     Subgroup.coe_inclusion]
 
 end CFSG.OddStandard.HigherRank.YamadaG23
+
+end
+
+namespace CFSG.OddStandard.HigherRank.YamadaG23
+open Subgroup
+open CFSG.OddStandard.HigherRank.G2Three
+variable {G : Type} [Group G] [Finite G] {L : Subgroup G}
+
+public lemma jSub_closure_of_actsAs' (S : Set G) (_hS : ∀ x ∈ S, x ∈ normalizer (L : Set G))
+    (f : G → MulAut (L ⧸ center L)) (hf : ∀ x ∈ S, ActsAs L x (f x)) :
+    jSub L (closure S) = closure (f '' S) := by
+  refine le_antisymm ?_ ?_
+  · intro α hα
+    rw [mem_jSub L] at hα
+    obtain ⟨g, hgS, hgα⟩ := hα
+    have key : ∀ g ∈ closure S, ∃ β ∈ closure (f '' S), ActsAs L g β := by
+      intro g hg
+      refine Subgroup.closure_induction
+        (p := fun g _ => ∃ β ∈ closure (f '' S), ActsAs L g β) ?_ ?_ ?_ ?_ hg
+      · intro x hx
+        exact ⟨f x, Subgroup.subset_closure ⟨x, hx, rfl⟩, hf x hx⟩
+      · exact ⟨1, one_mem _, actsAs_one L⟩
+      · intro x y _ _ ihx ihy
+        obtain ⟨β, hβ, hβacts⟩ := ihx
+        obtain ⟨γ, hγ, hγacts⟩ := ihy
+        exact ⟨β * γ, mul_mem hβ hγ, actsAs_mul L hβacts hγacts⟩
+      · intro x _ ihx
+        obtain ⟨β, hβ, hβacts⟩ := ihx
+        exact ⟨β⁻¹, inv_mem hβ, actsAs_inv L hβacts⟩
+    obtain ⟨β, hβ, hβacts⟩ := key g hgS
+    rwa [actsAs_unique L hgα hβacts]
+  · rw [Subgroup.closure_le]
+    rintro β ⟨x, hxS, rfl⟩
+    exact (mem_jSub L).mpr ⟨x, Subgroup.subset_closure hxS, hf x hxS⟩
+
+end CFSG.OddStandard.HigherRank.YamadaG23
+
+namespace CFSG.OddStandard.HigherRank.YamadaG23
+open Subgroup
+variable {G : Type} [Group G] [Finite G] {L : Subgroup G}
+
+omit [Finite G] in
+public theorem jSub_sup {V W : Subgroup G} (hV : V ≤ normalizer (L : Set G))
+    (hW : W ≤ normalizer (L : Set G)) : jSub L (V ⊔ W) = jSub L V ⊔ jSub L W := by
+  simp only [jSub, Subgroup.subgroupOf_sup hV hW, Subgroup.map_sup]
+
+end CFSG.OddStandard.HigherRank.YamadaG23
+
+namespace CFSG.OddStandard.HigherRank.YamadaG23
+open Subgroup
+open CFSG.OddStandard.HigherRank.G2Three
+variable {G : Type} [Group G] [Finite G] {L : Subgroup G}
+
+omit [Finite G] in
+public theorem actsAs_pow {g : G} {α : MulAut (L ⧸ center L)} (h : ActsAs L g α) (n : ℕ) :
+    ActsAs L (g ^ n) (α ^ n) := by
+  induction n with
+  | zero => simpa using actsAs_one L
+  | succ n ih =>
+      rw [pow_succ, pow_succ]
+      exact actsAs_mul L ih h
+
+end CFSG.OddStandard.HigherRank.YamadaG23
+
+namespace CFSG.OddStandard.HigherRank.YamadaG23
+open Subgroup
+open CFSG.OddStandard.HigherRank.G2Three
+variable {G : Type} [Group G]
+
+public lemma actsAs_zpow [Finite G] {L : Subgroup G} {g : G} {σ : MulAut (L ⧸ center L)}
+    (hg : ActsAs L g σ) (n : ℤ) : ActsAs L (g ^ n) (σ ^ n) := by
+  obtain ⟨hgN, hj⟩ := (actsAs_iff L).mp hg
+  refine (actsAs_iff L).mpr ⟨(normalizer (L : Set G)).zpow_mem hgN n, ?_⟩
+  have hsub : (⟨g ^ n, (normalizer (L : Set G)).zpow_mem hgN n⟩ :
+        ↥(normalizer (L : Set G))) = (⟨g, hgN⟩ : ↥(normalizer (L : Set G))) ^ n := by
+    ext; simp
+  rw [hsub, map_zpow, hj]
+
+end CFSG.OddStandard.HigherRank.YamadaG23
+
+namespace CFSG.OddStandard.HigherRank.YamadaG23
+open Subgroup
+open CFSG.OddStandard.HigherRank.G2Three
+open scoped commutatorElement
+variable {G : Type} [Group G] [Finite G] {L : Subgroup G}
+
+public theorem actsAs_comm {a b : G} {α β : MulAut (L ⧸ center L)}
+    (ha : ActsAs L a α) (hb : ActsAs L b β) : ActsAs L ⁅a, b⁆ ⁅α, β⁆ := by
+  rw [commutatorElement_def, commutatorElement_def]
+  have h1 : ActsAs L (a * b) (α * β) := actsAs_mul L ha hb
+  have h2 : ActsAs L a⁻¹ α⁻¹ := actsAs_inv L ha
+  have h3 : ActsAs L b⁻¹ β⁻¹ := actsAs_inv L hb
+  have h12 : ActsAs L ((a * b) * a⁻¹) ((α * β) * α⁻¹) := actsAs_mul L h1 h2
+  exact actsAs_mul L h12 h3
+
+end CFSG.OddStandard.HigherRank.YamadaG23

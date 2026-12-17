@@ -32,7 +32,7 @@ theorem ggRootCentralizerCyclicTag_PSp : GGRootCentralizerCyclicTag .PSp := by
   have hinj : Function.Injective ψ := by
     rw [← MonoidHom.ker_eq_bot_iff, eq_bot_iff]
     exact hker.trans
-      (CFSG.SeitzReduction.SymplecticPilot.center_statedSp_eq_bot (K := GaloisField 2 f) n).le
+      (LocalAnalysis.RankThreeTheoremC.KFactProofs.Stroth.AlmostSimple.center_statedSp_eq_bot (K := GaloisField 2 f) n).le
   have hcx := OTwoGen.centralizer_conj_le_ggOTwoPrime
     (RootCentSp.centralizer_le_ggOTwoPrime_of_mem_rootGroup (F := GaloisField 2 f) hγ hx hx1) u
   have key := OTwoGen.inf_centralizer_le_ggOTwoPrime ψ hinj hcx

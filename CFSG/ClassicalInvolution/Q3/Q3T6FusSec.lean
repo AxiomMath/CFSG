@@ -70,7 +70,7 @@ theorem isUniqueInvolution_secImg (c : ↥C) :
     IsUniqueInvolution (secImg (conjGen (secL K C)) (conjSub c (secL K C)))
       (QuotientGroup.mk' _ ⟨c * (⟨z, h.zC⟩ : C) * c⁻¹,
         le_conjGen ⟨c, rfl⟩ (h.isUniqueInvolution_conj_sec c).mem⟩) :=
-  isUniqueInvolution_map_mk (CFSG.ComponentClassification.OddCore.odd_card _)
+  TL4.isUniqueInvolution_map_mk (CFSG.ComponentClassification.OddCore.odd_card _)
     (S1911.isUniqueInvolution_subgroupOf (h.isUniqueInvolution_conj_sec c)
       (le_conjGen ⟨c, rfl⟩))
 

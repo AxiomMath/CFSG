@@ -1,6 +1,7 @@
 module
 
 public import CFSG.CGT.Timmesfeld75.L2Basic
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -57,13 +58,6 @@ theorem map_trans_conj_eq (c : Y) (T : Subgroup X) :
     T.map (e.trans (MulAut.conj c)).toMonoidHom = conjSubgroup c (T.map e.toMonoidHom) := by
   rw [conjSubgroup, Subgroup.map_map]
   rfl
-
-theorem map_symm_map_mulEquiv (T : Subgroup Y) :
-    (T.map e.symm.toMonoidHom).map e.toMonoidHom = T := by
-  rw [Subgroup.map_map]
-  have h : e.toMonoidHom.comp e.symm.toMonoidHom = MonoidHom.id Y :=
-    MonoidHom.ext fun y => e.apply_symm_apply y
-  rw [h, Subgroup.map_id]
 
 end Transfer
 
@@ -191,7 +185,7 @@ theorem exists_complement (h : IsL2Pair X S q) :
         rw [← borel_eq_sup]
         exact (hmemN g).1 hg
       have h2 : (S ⊔ (torus F).map e.symm.toMonoidHom).map e.toMonoidHom = utri F ⊔ torus F := by
-        rw [Subgroup.map_sup, hS, map_symm_map_mulEquiv]
+        rw [Subgroup.map_sup, hS, StandardType.GGRootNorm.map_map_symm]
       rw [← mem_map_mulEquiv_iff e, h2]
       exact h1
   · intro x hx hx1 y hy hy1
@@ -302,7 +296,7 @@ theorem isConj_of_mul_self_eq_one (h : IsL2Pair X S q) {x y : X} (hx : x * x = 1
 theorem exists_conj_mem_of_mul_self_eq_one (h : IsL2Pair X S q) {x : X} (hx : x * x = 1) :
     ∃ g : X, x ∈ conjSubgroup g S := by
   have := h.finite
-  obtain ⟨P, hP⟩ := (isPGroup_two_zpowers_of_mul_self_eq_one hx).exists_le_sylow
+  obtain ⟨P, hP⟩ := (isPGroup_two_zpowers_of_mul_self hx).exists_le_sylow
   obtain ⟨g, hg⟩ := h.exists_conj_eq_sylow P
   exact ⟨g, by rw [hg]; exact hP (Subgroup.mem_zpowers x)⟩
 

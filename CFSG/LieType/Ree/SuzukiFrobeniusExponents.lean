@@ -72,3 +72,90 @@ theorem suzuki_frobenius_exponents (a : ℕ) (K : Type*) [Field K] [Finite K]
   · exact Int.modEq_iff_dvd.2 ⟨1, by ring⟩
 
 end CFSG.LieType.Ree
+
+end
+
+namespace CFSG.Quasithin.SzTorus
+open CFSG.LieType.Ree
+variable {a : ℕ} {K : Type} [Field K]
+
+public theorem eq_one_of_zpow_neg [Finite K] (hK : Nat.card K = 2 ^ (2 * a + 1)) {l : Kˣ}
+    (h : l ^ (-1 - (2 ^ a : ℤ)) = 1) : l = 1 := by
+  have hbij := (suzuki_frobenius_exponents a K hK).2.2.2.2.2.2.2.2.2.2.2.2
+  have h1 : l ^ (1 + 2 ^ a : ℤ) = 1 := by
+    have e : l ^ (-1 - (2 ^ a : ℤ)) = (l ^ (1 + 2 ^ a : ℤ))⁻¹ := by
+      rw [← zpow_neg]
+      congr 1
+      ring
+    rw [e, inv_eq_one] at h
+    exact h
+  exact hbij.1 (by simpa using h1)
+
+end CFSG.Quasithin.SzTorus
+
+namespace CFSG.StandardType.ZS
+variable {p : ℕ} [Fact p.Prime] {U : Type} [AddCommGroup U] [Module (ZMod p) U] {k : ℕ} {u : Fin k → U} {φ : Fin k → Module.Dual (ZMod p) U}
+
+public theorem linearIndependent_of_det_ne_zero
+    (hdet : (Matrix.of fun i j => φ i (u j)).det ≠ 0) :
+    LinearIndependent (ZMod p) u := by
+  rw [Fintype.linearIndependent_iff]
+  intro c hc
+  have hmv : (Matrix.of fun i j => φ i (u j)).mulVec c = 0 := by
+    funext i
+    have h := congrArg (φ i) hc
+    simp only [map_sum, map_smul, smul_eq_mul] at h
+    simpa [Matrix.mulVec, dotProduct, mul_comm] using h
+  intro i
+  exact congrFun (Matrix.eq_zero_of_mulVec_eq_zero hdet hmv) i
+
+end CFSG.StandardType.ZS
+
+namespace CFSG
+variable {p : ℕ} [Fact p.Prime] {U : Type} [AddCommGroup U] [Module (ZMod p) U]
+
+public theorem connected_fin_three {u : Fin 3 → U} {φ : Fin 3 → Module.Dual (ZMod p) U}
+    (ha : φ 0 (u 1) ≠ 0) (hb : φ 1 (u 0) ≠ 0)
+    (hcd : φ 0 (u 2) ≠ 0 ∨ φ 1 (u 2) ≠ 0)
+    (hef : φ 2 (u 0) ≠ 0 ∨ φ 2 (u 1) ≠ 0) :
+    ∀ I : Finset (Fin 3), I.Nonempty → I ≠ Finset.univ →
+      ∃ i ∈ I, ∃ j ∉ I, φ j (u i) ≠ 0 := by
+  intro I hIne hIproper
+  by_cases h0 : (0 : Fin 3) ∈ I
+  · by_cases h1 : (1 : Fin 3) ∈ I
+    · have h2 : (2 : Fin 3) ∉ I := by
+        intro h2
+        apply hIproper
+        apply Finset.eq_univ_of_forall
+        intro i; fin_cases i
+        · exact h0
+        · exact h1
+        · exact h2
+      rcases hef with he | hf
+      · exact ⟨0, h0, 2, h2, he⟩
+      · exact ⟨1, h1, 2, h2, hf⟩
+    · exact ⟨0, h0, 1, h1, hb⟩
+  · by_cases h1 : (1 : Fin 3) ∈ I
+    · exact ⟨1, h1, 0, h0, ha⟩
+    · have h2 : (2 : Fin 3) ∈ I := by
+        obtain ⟨i, hi⟩ := hIne
+        fin_cases i
+        · exact absurd hi h0
+        · exact absurd hi h1
+        · exact hi
+      rcases hcd with hc | hd
+      · exact ⟨2, h2, 0, h0, hc⟩
+      · exact ⟨2, h2, 1, h1, hd⟩
+
+end CFSG
+
+namespace CFSG.RankThree.PartTwo.KFacts
+
+public theorem exists_card_eq_two_pow {K : Type} [Field K] [Finite K] (hK : ringChar K = 2) :
+    ∃ f : ℕ, 1 ≤ f ∧ Nat.card K = 2 ^ f := by
+  have : CharP K 2 := ringChar.of_eq hK
+  have := Fintype.ofFinite K
+  obtain ⟨n, -, hn⟩ := FiniteField.card K 2
+  exact ⟨n, n.pos, by rw [Nat.card_eq_fintype_card, hn]⟩
+
+end CFSG.RankThree.PartTwo.KFacts

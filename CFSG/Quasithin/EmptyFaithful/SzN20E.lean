@@ -40,18 +40,6 @@ section Inf
 
 variable {Ω : Type*} [Group Ω]
 
-theorem le_normalizer_inf {T N : Subgroup Ω} (hTN : T ≤ Subgroup.normalizer (N : Set Ω)) :
-    T ≤ Subgroup.normalizer ((T ⊓ N : Subgroup Ω) : Set Ω) := by
-  intro t ht
-  rw [Subgroup.mem_normalizer_iff]
-  have key : ∀ s ∈ T, ∀ x ∈ T ⊓ N, s * x * s⁻¹ ∈ T ⊓ N := fun s hs x hx =>
-    ⟨T.mul_mem (T.mul_mem hs hx.1) (T.inv_mem hs),
-      (Subgroup.mem_normalizer_iff.mp (hTN hs) x).mp hx.2⟩
-  intro x
-  refine ⟨key t ht x, fun hx => ?_⟩
-  have := key t⁻¹ (T.inv_mem ht) _ hx
-  simpa [mul_assoc] using this
-
 end Inf
 
 section Main
@@ -103,7 +91,7 @@ theorem eRankOne_of_borel (h113 : StageLemma14113) (h56 : AsB56) (hB : RankTwoBo
     obtain ⟨hS1, ha, hb'⟩ := hB _ (starOfSub h L)
       (starOfSub h T ⊓ starOfSub h L) e he hrest hSyl
     exact rank_two_false hLHs hTHs (pCoreOf_starOfSub_H h) hSyl hS1
-      (le_normalizer_inf hTN)
+      (le_normalizer_inf_self hTN)
       (starOfSub_mono h hY0L)
       ((inf_le_left : starOfSub h T ⊓ starOfSub h L ≤ starOfSub h T).trans hTY)
       hYs hmin (fun x hx hx3 => S153L.theta_star hb hx3 hx)

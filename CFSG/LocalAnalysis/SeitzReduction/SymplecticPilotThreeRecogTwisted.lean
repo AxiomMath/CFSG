@@ -3,6 +3,9 @@ module
 public import CFSG.LocalAnalysis.SeitzReduction.LinearPilotOrthCoordBlock
 public import CFSG.ClassicalInvolution.SmallCases.UpgradeCoverClassical
 public import CFSG.LocalAnalysis.SeitzReduction.SymplecticPilotThreeRecogEdge
+import CFSG.Mathlib.Algebra.CharP.Invertible
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.Order.Hom.PowersetCard
 
 public section
 
@@ -23,29 +26,11 @@ section Generic
 
 variable {A B : Type*} [Group A] [Group B]
 
-theorem map_centralizer_mulEquiv (Φ : A ≃* B) (Y : Subgroup A) :
-    (centralizer (Y : Set A)).map Φ.toMonoidHom =
-      centralizer ((Y.map Φ.toMonoidHom : Subgroup B) : Set B) := by
-  ext b
-  constructor
-  · rintro ⟨a, ha, rfl⟩
-    rw [mem_centralizer_iff]
-    rintro _ ⟨y, hy, rfl⟩
-    change Φ y * Φ a = Φ a * Φ y
-    rw [← map_mul, ← map_mul, mem_centralizer_iff.1 ha y hy]
-  · intro hb
-    refine ⟨Φ.symm b, ?_, by simp⟩
-    rw [SetLike.mem_coe, mem_centralizer_iff]
-    intro y hy
-    apply Φ.injective
-    rw [map_mul, map_mul, MulEquiv.apply_symm_apply]
-    exact mem_centralizer_iff.1 hb (Φ y) ⟨y, hy, rfl⟩
-
 theorem map_perfectCore_centralizer_mulEquiv [Finite A] [Finite B] (Φ : A ≃* B)
     (Y : Subgroup A) :
     (perfectCore (centralizer (Y : Set A))).map Φ.toMonoidHom =
       perfectCore (centralizer ((Y.map Φ.toMonoidHom : Subgroup B) : Set B)) := by
-  rw [CFSG.Quasithin.map_perfectCore, map_centralizer_mulEquiv]
+  rw [CFSG.Quasithin.map_perfectCore, map_centralizer_of_equiv]
 
 theorem inf_centralizer_eq_of_le_sup {G : Type*} [Group G] {H X Y T : Subgroup G}
     (hHX : H ≤ centralizer (X : Set G)) (hYT : Y ≤ T) (hT : T ≤ X ⊔ Y) :
@@ -69,23 +54,6 @@ theorem inf_centralizer_eq_of_le_sup {G : Type*} [Group G] {H X Y T : Subgroup G
     rw [mem_centralizer_singleton_iff] at h1
     exact h1
 
-theorem perfectCore_inf_centralizer_eq_map {G : Type*} [Group G] [Finite G] {E Y : Subgroup G}
-    (hYE : Y ≤ E) :
-    perfectCore (E ⊓ centralizer (Y : Set G)) =
-      (perfectCore (centralizer ((Y.subgroupOf E : Subgroup E) : Set E))).map E.subtype := by
-  have hmap : (centralizer ((Y.subgroupOf E : Subgroup E) : Set E)).map E.subtype =
-      E ⊓ centralizer (Y : Set G) := by
-    ext g
-    simp only [mem_map, mem_inf, mem_centralizer_iff, SetLike.mem_coe, coe_subtype]
-    constructor
-    · rintro ⟨y, hy, rfl⟩
-      refine ⟨y.2, fun x hx => ?_⟩
-      have h1 := hy ⟨x, hYE hx⟩ (by rw [mem_subgroupOf]; exact hx)
-      exact congrArg Subtype.val h1
-    · rintro ⟨hgE, hg⟩
-      exact ⟨⟨g, hgE⟩, fun y hy => Subtype.ext (hg y (mem_subgroupOf.1 hy)), rfl⟩
-  rw [← hmap, CFSG.Quasithin.map_perfectCore]
-
 end Generic
 
 section TwoBlock
@@ -96,7 +64,7 @@ theorem centralizer_twTorusSL_le_blockDiagSL (hF : 4 ≤ Nat.card F) (a : Fin 2)
     centralizer (twTorusSL F a : Set (SpecialLinearGroup (Fin (2 * 2)) F)) ≤
       blockDiagSL (K := F) (twBlockSL a) := by
   obtain ⟨κ₀, hκ₀⟩ := exists_units_ne_one_of_four_le hF
-  have hne := coe_units_ne_inv_of_ne_one hκ₀
+  have hne := units_ne_inv_of_ne_one hκ₀
   intro x hx
   have hd : spModelSL 2 F (tauSp (rootTorusHom F 2 a κ₀)) ∈ twTorusSL F a :=
     mem_twTorusSL.2 ⟨κ₀, rfl⟩
@@ -188,8 +156,8 @@ theorem leviTorusSp_zero_le_sup :
     funext i
     fin_cases i <;> simp [h01]
   rw [hd]
-  exact mul_mem (mem_sup_left (rootTorusHom_mem_rootTorusSp _ _))
-    (mem_sup_right ⟨_, ⟨t 0, rfl⟩, rfl⟩)
+  exact mul_mem (Subgroup.mem_sup_left (rootTorusHom_mem_rootTorusSp _ _))
+    (Subgroup.mem_sup_right ⟨_, ⟨t 0, rfl⟩, rfl⟩)
 
 theorem map_siegelTorus_two_le_leviTorusSp_zero :
     (siegelTorus K 2).map (complSpHom (K := K) 2) ≤ leviTorusSp K ({0} : Finset (Fin 3)) := by
@@ -214,8 +182,8 @@ theorem leviTorusSp_one_le_sup :
     funext i
     fin_cases i <;> simp [h12]
   rw [hd]
-  exact mul_mem (mem_sup_left (rootTorusHom_mem_rootTorusSp _ _))
-    (mem_sup_right ⟨_, ⟨t 1, rfl⟩, rfl⟩)
+  exact mul_mem (Subgroup.mem_sup_left (rootTorusHom_mem_rootTorusSp _ _))
+    (Subgroup.mem_sup_right ⟨_, ⟨t 1, rfl⟩, rfl⟩)
 
 theorem map_siegelTorus_zero_le_leviTorusSp_one :
     (siegelTorus K 2).map (complSpHom (K := K) 0) ≤ leviTorusSp K ({1} : Finset (Fin 3)) := by
@@ -241,8 +209,8 @@ theorem leviTorusSp_two_le_sup :
     funext i
     fin_cases i <;> simp [h2, Fin.succAbove]
   rw [hd]
-  exact mul_mem (mem_sup_left (rootTorusHom_mem_rootTorusSp _ _))
-    (mem_sup_right ⟨_, rootTorusHom_mem_rootTorusSp _ _, rfl⟩)
+  exact mul_mem (Subgroup.mem_sup_left (rootTorusHom_mem_rootTorusSp _ _))
+    (Subgroup.mem_sup_right ⟨_, rootTorusHom_mem_rootTorusSp _ _, rfl⟩)
 
 theorem map_rootTorusSp_zero_le_leviTorusSp_two :
     (rootTorusSp K 0).map (complSpHom (K := K) 0) ≤ leviTorusSp K ({2} : Finset (Fin 3)) := by
@@ -354,7 +322,7 @@ theorem pieceCore_eq_map_of_N1 (hK : 4 ≤ Nat.card K) (e : L ≃* StatedSp 3 K)
     (Y := modelToG e (T₄.map ι)) (centralizerPerfectCore_le_centralizer _)
     (UnitaryPilot.modelToG_mono e hT₄)
     (by rw [← UnitaryPilot.modelToG_sup]; exact UnitaryPilot.modelToG_mono e hfact),
-    perfectCore_inf_centralizer_eq_map hY]
+    F4Pilot.perfectCore_inf_centralizer_eq_map hY]
   congr 1
   rw [← hC, map_perfectCore_centralizer_mulEquiv Φ]
   congr 2

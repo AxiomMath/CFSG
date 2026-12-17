@@ -39,7 +39,7 @@ theorem dependent_e6_span_card
     rw [Fintype.card_fin]
     exact h5
   have hfin : finrank (ZMod 3) (spanH h) = 5 := le_antisymm hle hge
-  calc Nat.card (spanH h) = 3 ^ finrank (ZMod 3) (spanH h) := natCard_submodule _
+  calc Nat.card (spanH h) = 3 ^ finrank (ZMod 3) (spanH h) := CFSG.StandardType.E6QTwo.natCard_submodule _
     _ = 3 ^ 5 := by rw [hfin]
 
 end E6QTwo
@@ -282,7 +282,7 @@ theorem addedReflection_fixes_x_of_coroot_mem_spanH_general
     exact hzW
   obtain ⟨zL, hzL, hzLapply⟩ := Subgroup.mem_map.mp hzA
   have hfixL : ggLin (p := 3) ι zL xV = xV := by
-    have hfix := ggResI_automizer_fix hx hLx zL hzL
+    have hfix := ggResII_automizer_fix hx hLx zL hzL
     dsimp only [xV]
     exact (ggLin_fix_iff (p := 3) ι zL (⟨x, hx⟩ : ↥Bs)).mp hfix
   have hzc : ggLin (p := 3) ι zL u = -u := by
@@ -290,7 +290,7 @@ theorem addedReflection_fixes_x_of_coroot_mem_spanH_general
   let Ajoin : Subgroup (V ≃ₗ[ZMod 3] V) :=
     (ggAutomizer L Bs ⊔ ggAutomizer K Bs).map (ggLin (p := 3) ι)
   have htopTF : CFSG.StandardType.QTwoLin.TransvectionFree ((ggAutomizer ⊤ Bs).map (ggLin (p := 3) ι)) :=
-    ggQ2P3P_transvectionFree ι hH.2.2.2.1
+    ggWAutP_transvectionFree ι hH.2.2.2.1
   have hmono : ggAutomizer L Bs ⊔ ggAutomizer K Bs ≤ ggAutomizer ⊤ Bs :=
     sup_le (ggAutomizer_mono Bs le_top) (ggAutomizer_mono Bs le_top)
   have hjoinle : Ajoin ≤ (ggAutomizer ⊤ Bs).map (ggLin (p := 3) ι) :=
@@ -358,7 +358,7 @@ theorem false_of_all_added_inside_general
     have hmem : φ (Sum.inl j) ∈ ggAutomizer L Bs := by
       rw [hclosL]
       exact Subgroup.subset_closure ⟨j, rfl⟩
-    exact ggResI_automizer_fix hH.1.tableB_facts.2.2.1
+    exact ggResII_automizer_fix hH.1.tableB_facts.2.2.1
       hH.1.tableB_facts.2.2.2.1 (φ (Sum.inl j)) hmem
   have hT : ∀ ψ ∈ Tset, ψ xB = xB := by
     rintro ψ ⟨a, rfl⟩

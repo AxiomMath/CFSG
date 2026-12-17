@@ -21,8 +21,9 @@ public import CFSG.RankThree.PartOne.S15K.LayerModel
 public import CFSG.RankThree.SteinbergR3EOrthogonalCoprimeCyclic
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.External.Huppert.IV.theorem_3_3
 public import CFSG.Walter.Defs
-public import Certificates.Certificate1
-public import Certificates.Certificate2
+import CFSG.Mathlib.Algebra.Polynomial.Basic
+import CFSG.Mathlib.Algebra.Polynomial.Degree.Defs
+import CFSG.Mathlib.Data.Nat.Factorial.NatCast
 
 public section
 
@@ -40,16 +41,6 @@ variable {F : Type} [Field F] [Finite F] [CharP F 2] {V : Type} [AddCommGroup V]
   {e : Fin k → ↥(orthDerived Q)} {E : Subgroup ↥(orthDerived Q)} {u : Fin k → V} {c t : F}
   {a b : Fin k} {s : Bool}
 
-omit [Finite F] [CharP F 2] in
-private theorem framePoly_monic (t : F) : (framePoly t).Monic := by
-  unfold framePoly
-  monicity!
-
-omit [Finite F] [CharP F 2] in
-private theorem framePoly_natDegree (t : F) : (framePoly t).natDegree = 2 := by
-  unfold framePoly
-  compute_degree!
-
 omit [Finite F] in
 private theorem framePoly_eval_one (t : F) : (framePoly t).eval 1 = t := by
   simp only [framePoly, eval_add, eval_pow, eval_X, eval_mul, eval_C, eval_one]
@@ -63,12 +54,8 @@ theorem framePoly_ne_X_sub_one (t : F) : framePoly t ≠ X - 1 := by
     simpa using natDegree_X_sub_C (1 : F)] at h2
   exact absurd h2 (by norm_num)
 
-omit [Finite F] [FiniteDimensional F V] in
-private theorem two_smul_eq_zero (x : V) : (2 : F) • x = 0 := by
-  rw [CharTwo.two_eq_zero, zero_smul]
-
 omit [Finite F] [CharP F 2] [FiniteDimensional F V] in
-private theorem aeval_framePoly_apply (f : V ≃ₗ[F] V) (t : F) (v : V) :
+public theorem aeval_framePoly_apply (f : V ≃ₗ[F] V) (t : F) (v : V) :
     aeval f.toLinearMap (framePoly t) v = f (f v) + t • f v + v := by
   have h : aeval f.toLinearMap (framePoly t) =
       f.toLinearMap * f.toLinearMap + t • f.toLinearMap + 1 := by
@@ -103,7 +90,7 @@ private theorem framePoly_aeval_apply_eq_zero_of_rot {f : V ≃ₗ[F] V} {W : Su
     rw [aeval_framePoly_apply, hrot]
     calc t • f v + v + t • f v + v = (t • f v + t • f v) + (v + v) := by abel
       _ = 0 + 0 := by
-        rw [← two_smul F (t • f v), ← two_smul F v, two_smul_eq_zero, two_smul_eq_zero]
+        rw [← two_smul F (t • f v), ← two_smul F v, NM_two_smul_zero, NM_two_smul_zero]
       _ = 0 := by rw [add_zero]
   have hfv0 : aeval f.toLinearMap (framePoly t) (f v) = 0 := by
     have hcomm : (aeval f.toLinearMap (framePoly t)) * f.toLinearMap =
@@ -131,7 +118,7 @@ private theorem inv_apply_eq_add_smul {f : V ≃ₗ[F] V} {v : V}
     have h := congrArg f.symm hrot
     simpa only [LinearEquiv.symm_apply_apply, map_add, map_smul] using h
   have h6 : t • v + (t • v + f.symm v) = f.symm v := by
-    rw [← add_assoc, ← two_smul F (t • v), two_smul_eq_zero, zero_add]
+    rw [← add_assoc, ← two_smul F (t • v), NM_two_smul_zero, zero_add]
   calc f.symm v = t • v + (t • v + f.symm v) := h6.symm
     _ = t • v + f v := by rw [← h3]
     _ = f v + t • v := add_comm _ _
@@ -206,7 +193,7 @@ private theorem pow_apply_mem (hF : IsCoherentFrame Q p U e E u c t) (j : Fin k)
     exact hF.maps_to j _ (ih x hx)
 
 omit [Finite F] [CharP F 2] [FiniteDimensional F V] in
-private theorem inv_eq_pow (hF : IsCoherentFrame Q p U e E u c t) (hp : p.Prime) (j : Fin k) :
+public theorem inv_eq_pow (hF : IsCoherentFrame Q p U e E u c t) (hp : p.Prime) (j : Fin k) :
     ((e j : V ≃ₗ[F] V))⁻¹ = (e j : V ≃ₗ[F] V) ^ (p - 1) := by
   have hjp : (e j : V ≃ₗ[F] V) ^ p = 1 := by
     have h := congrArg (fun z : ↥(orthDerived Q) => (z : V ≃ₗ[F] V))
@@ -215,7 +202,7 @@ private theorem inv_eq_pow (hF : IsCoherentFrame Q p U e E u c t) (hp : p.Prime)
   rw [inv_eq_iff_mul_eq_one, ← pow_succ', Nat.sub_one_add_one hp.ne_zero, hjp]
 
 omit [Finite F] [CharP F 2] [FiniteDimensional F V] in
-private theorem inv_apply_mem (hF : IsCoherentFrame Q p U e E u c t) (hp : p.Prime) (j : Fin k) :
+public theorem inv_apply_mem (hF : IsCoherentFrame Q p U e E u c t) (hp : p.Prime) (j : Fin k) :
     ∀ x ∈ U j, ((e j : V ≃ₗ[F] V))⁻¹ x ∈ U j := by
   intro x hx
   rw [inv_eq_pow hF hp j]
@@ -368,7 +355,7 @@ private theorem framePoly_y_kills_U_b (hF : IsCoherentFrame Q p U e E u c t) (hp
               u b := by rw [hfy]
 
 omit [FiniteDimensional F V] in
-private theorem framePoly_irreducible (hp : p.Prime) (hp2 : p ≠ 2)
+public theorem framePoly_irreducible (hp : p.Prime) (hp2 : p ≠ 2)
     (hpq : p ∣ Nat.card F + 1) (hF : IsCoherentFrame Q p U e E u c t) (j : Fin k) :
     Irreducible (framePoly t) := by
   refine Polynomial.irreducible_of_degree_le_three_of_not_isRoot ?_ ?_
@@ -458,16 +445,10 @@ private theorem iSup_pair_eq_sup :
     (⨆ j ∈ ({a, b} : Finset (Fin k)), U j) = U a ⊔ U b := by
   rw [Finset.iSup_insert, Finset.iSup_singleton]
 
-omit [Finite F] [CharP F 2] [FiniteDimensional F V] in
-private theorem nondeg_U_pair (hF : IsCoherentFrame Q p U e E u c t) :
-    (QuadraticMap.polarBilin (Q.comp (U a ⊔ U b).subtype)).Nondegenerate := by
-  rw [← iSup_pair_eq_sup (a := a) (b := b)]
-  exact hF.toIsPlaneSystem.nondeg_biSup {a, b}
-
 omit [Finite F] [CharP F 2] in
 private theorem isCompl_U_pair_perp (hF : IsCoherentFrame Q p U e E u c t) :
     IsCompl (U a ⊔ U b) (polarPerp Q (U a ⊔ U b)) :=
-  isCompl_polarPerp (nondeg_U_pair hF)
+  isCompl_polarPerp (nondeg_sup hF)
 
 omit [Finite F] in
 private theorem framePoly_y_kills_U_pair (hF : IsCoherentFrame Q p U e E u c t) (hp : p.Prime)
@@ -490,7 +471,7 @@ private theorem framePoly_y_apply_perp (hF : IsCoherentFrame Q p U e E u c t) (h
   rw [aeval_framePoly_apply]
   simp only [h1]
   calc x + t • x + x = (x + x) + t • x := by abel
-    _ = 0 + t • x := by rw [← two_smul F x, two_smul_eq_zero]
+    _ = 0 + t • x := by rw [← two_smul F x, NM_two_smul_zero]
     _ = t • x := zero_add _
 
 omit [Finite F] in
@@ -904,7 +885,7 @@ private theorem aeval_symm_framePoly_apply_of {f : V ≃ₗ[F] V} {v : V}
   have h2 : (v + t • f.symm v) + t • f.symm v + v = 0 := by
     rw [show v + t • f.symm v + t • f.symm v + v
       = (v + v) + (t • f.symm v + t • f.symm v) by abel]
-    rw [← two_smul F v, ← two_smul F (t • f.symm v), two_smul_eq_zero, two_smul_eq_zero, add_zero]
+    rw [← two_smul F v, ← two_smul F (t • f.symm v), NM_two_smul_zero, NM_two_smul_zero, add_zero]
   exact h2
 
 omit [Finite F] [CharP F 2] [FiniteDimensional F V] in
@@ -973,10 +954,10 @@ private theorem z_apply_eq_add (hF : IsCoherentFrame Q p U e E u c t) (hp : p.Pr
   have h3 : y v = t • v + z v := by
     have h2 : y v + (t • v + z v) = 0 := by rw [← add_assoc]; exact hadd
     have h4 : (t • v + z v) + (t • v + z v) = 0 := by
-      rw [← two_smul F (t • v + z v), two_smul_eq_zero]
+      rw [← two_smul F (t • v + z v), NM_two_smul_zero]
     exact add_right_cancel (h2.trans h4.symm)
   have h4 : t • v + (t • v + z v) = z v := by
-    rw [← add_assoc, ← two_smul F (t • v), two_smul_eq_zero, zero_add]
+    rw [← add_assoc, ← two_smul F (t • v), NM_two_smul_zero, zero_add]
   calc z v = t • v + (t • v + z v) := h4.symm
     _ = t • v + y v := by rw [← h3]
     _ = y v + t • v := add_comm _ _

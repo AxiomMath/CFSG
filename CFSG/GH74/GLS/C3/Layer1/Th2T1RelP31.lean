@@ -5,6 +5,8 @@ public import CFSG.GH74.GLS.C3.Layer1.Thm1L3Uniq
 public import CFSG.GH74.GLS.C3.Layer1.Thm1Layer
 public import CFSG.GH74.GLS.C3.Layer1.Th2T1RelLeaves
 public import CFSG.GH74.GLS.C3.Layer1.Thm1L3Aux
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Shared.ThirdParty.QiuzhenCFSG.GorensteinWalter.Section2.Lemma27ComponentLayer
 
 public section
 
@@ -22,7 +24,7 @@ theorem thm1_P31_unique_of_rel (hP31c : B_thm1_P31c_rel) : B_thm1_P31_unique_rel
   have hS : IsSylowOf 2 (zpowers x) (CxK x K) := hP31c G hG hNo x y K hu2 h5
   have h4 : 4 ∣ Nat.card ↥K' := by
     have hq : CFSG.IsQuasisimple (kBar K') := TwoThin.isQuasisimple_hat hK'
-    exact (four_dvd_card_of_isQuasisimple hq).trans
+    exact (EvenSporadicStandard.Induction.Balance.four_dvd_card_of_isQuasisimple hq).trans
       (Subgroup.card_quotient_dvd_card _)
   obtain ⟨A, hA⟩ := exists_isSylowOf 2 K'
   have hAle := Thm1L3.card_le_of_isPGroup_of_isSylowOf hA.isPGroup (hA.le.trans hK'le) hS
@@ -52,7 +54,7 @@ theorem thm1_P31_normal_rel {G : Type} [Group G] [Finite G] (hV : NoV2Fine G) {x
   have hK : IsPCompIn 2 (centralizer ({x} : Set G)) K := h𝒰.1.1.2
   have hK' : IsPCompIn 2 (centralizer ({x} : Set G)) (K.map (MulAut.conj c).toMonoidHom) := by
     have := Stage1.Thm2.Recip.isPCompIn_map_conj hK c
-    rwa [map_conj_eq_self_of_mem hc] at this
+    rwa [ggRCS_map_conj_eq_of_mem hc] at this
   have hne : K.map (MulAut.conj c).toMonoidHom ≠ K := by
     intro h
     apply hkc

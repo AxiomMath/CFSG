@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.SeitzReduction.RankOneUnitaryC1U
 public import CFSG.LocalAnalysis.SeitzReduction.RankOneSuzukiUOne
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
 
 public section
 
@@ -31,7 +32,7 @@ theorem mem_sup_of_mem_szR_of_comm {R₂ : Subgroup G} (hR : U3R2 G L (szT₁ L 
     (hinv : ∀ r ∈ R₂, t * r * t⁻¹ = r⁻¹) (hne : ∃ r ∈ R₂, r ^ 2 ≠ 1) {x : G}
     (hx : x ∈ szR (szT₁ L T) R₂ t) (hxC : ∀ r ∈ R₂, x * r * x⁻¹ = r) : x ∈ szT₁ L T ⊔ R₂ := by
   obtain ⟨w, hw, z, hz, rfl⟩ := exists_mul_of_mem_szR hR hx
-  rcases mem_zpowers_involution_eq_one_or_eq hR.t_sq hz with hz1 | hz1
+  rcases mem_zpowers_of_sq hR.t_sq hz with hz1 | hz1
   · rw [hz1, mul_one]; exact hw
   · exfalso
     obtain ⟨r, hr, hrt⟩ := U3R2.exists_not_comm_t_of_inv hinv hne
@@ -57,13 +58,13 @@ theorem exists_conj_t_eq_of_mem_szA (h : U3Start G L f t T)
   rw [hrt] at hyt ⊢
   obtain ⟨a, ha, z, hz, haz⟩ := exists_mul_eq_of_mem_sup_zpowers
     (centralizer_le (szA₁_le _) h.mem_centralizer_szT₁) hyt
-  rcases mem_zpowers_involution_eq_one_or_eq hR.t_sq hz with hz1 | hz1
+  rcases mem_zpowers_of_sq hR.t_sq hz with hz1 | hz1
   · exfalso
     rw [hz1, mul_one] at haz
     apply h.t_not_mem_sup_of_card_sylow hS2 hR
     have : t = r⁻¹ * a := by rw [haz]; group
     rw [this]
-    exact mul_mem (mem_sup_right (inv_mem hr)) (mem_sup_left (szA₁_le _ ha))
+    exact mul_mem (Subgroup.mem_sup_right (inv_mem hr)) (Subgroup.mem_sup_left (szA₁_le _ ha))
   · rw [hz1] at haz
     rw [mul_inv_cancel_right, ← mul_right_cancel haz]
     exact ha
@@ -218,7 +219,7 @@ theorem exists_u3C1U₁ (h : U3Start G L f t T)
     have hzA : w⁻¹ * (d⁻¹ * w * d) ∈ normalizer (szA L T t : Set G) := by
       rw [← h.u3C1U_inf_normalizer_szA hS2 hR] at hzR₁; exact (mem_inf.mp hzR₁).2
     have hσz := h.exists_conj_t_eq_of_mem_szA hS2 hR hinv hzU.1
-      ((mem_normalizer_iff.mp hzA t).mp (mem_sup_right (mem_zpowers t)))
+      ((mem_normalizer_iff.mp hzA t).mp (Subgroup.mem_sup_right (mem_zpowers t)))
     have h1 := U3C1.mul_conj_t_mem hR.le hR.comm (hR.le hσz)
       (fun s hs => h.conj_R₂_mem_u3C1U hS2 hR hinv hw hs) (fun a ha => conj_szA₁_of_mem_u3C1U hw ha)
       (conj_t_mem_self w) (conj_t_mem_self (w⁻¹ * (d⁻¹ * w * d)))
@@ -244,7 +245,7 @@ theorem exists_u3C1U₁ (h : U3Start G L f t T)
       exact mul_mem h1 hσz
     have hwR := h.mem_szR_of_conj_t_mem_u3C1U hS2 hR hw hrA
     obtain ⟨w', hw', z', hz', rfl⟩ := exists_mul_of_mem_szR hR hwR
-    rcases mem_zpowers_involution_eq_one_or_eq hR.t_sq hz' with hz1 | hz1
+    rcases mem_zpowers_of_sq hR.t_sq hz' with hz1 | hz1
     · left; rw [hz1, mul_one]; exact hw'
     · right
       rw [hz1, show t⁻¹ * (w' * t) = t⁻¹ * w' * t⁻¹⁻¹ by group]
@@ -257,7 +258,7 @@ theorem exists_u3C1U₁ (h : U3Start G L f t T)
     (le_inf hHU₁ (sup_le_szR _ _ _))⟩
   obtain ⟨hxU₁, hxR⟩ := mem_inf.mp hx
   obtain ⟨w, hw, z, hz, rfl⟩ := exists_mul_of_mem_szR hR hxR
-  rcases mem_zpowers_involution_eq_one_or_eq hR.t_sq hz with hz1 | hz1
+  rcases mem_zpowers_of_sq hR.t_sq hz with hz1 | hz1
   · rw [hz1, mul_one]; exact hw
   · exfalso
     apply htU₁

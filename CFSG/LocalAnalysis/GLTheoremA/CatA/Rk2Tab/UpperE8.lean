@@ -50,7 +50,7 @@ theorem twoLocalRank_le_seven_adjointGroup_E8 {K : Type} [Field K] [Finite K] [C
     {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) (hd : p ∣ Nat.card K + 1)
     (hLev : Rk2E8LeviRankInput p) :
     GLATwoLocalRank p (adjointGroup Tag.E8 K) ≤ 7 :=
-  CFSG.LocalAnalysis.GLTheoremA.glaTwoLocalRank_le_of_card_le hp
+  twoLocalRank_le_of_elemAbelian_bound hp
     (twoLocal_card_le_seven_adjointGroup_E8 hp hp2 hd hLev)
 
 theorem rk2_up_e8_of_levi {K : Type} [Group K] [Finite K] {lab : GLALabel} (hK : Rk2IsLabel K lab)

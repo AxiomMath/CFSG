@@ -2,6 +2,7 @@ module
 
 public import CFSG.GH74.GLS.C3.Layer1.BkP89J2Shape
 public import CFSG.GH74.GLS.C3.Layer1.EvenSelBasic
+import CFSG.Mathlib.GroupTheory.IsSubnormal
 
 public section
 
@@ -24,7 +25,7 @@ theorem inC2_of_center_ne_bot (hF : E2ComponentFacts) {X : Type} [Group X] [Fini
     obtain ⟨hq, hmod⟩ := hU
     rcases hmod with hL2 | hA7 | ⟨hL34, hel, -⟩
     · exact hcen (Stage1.Thm6.Glue.center_eq_bot_of_isL2Model
-        (Stage1.Thm6.Glue.isL2Model_of_hasL2Model (Bk.B810.hasL2Model_gt_three' hL2)))
+        (Stage1.Thm6.Glue.isL2Model_of_hasL2Model (S1.Exo.nb_hasL2Model_gt_three hL2)))
     · exact hcen (Stage1.Thm6.Glue.center_eq_bot_of_isA7Model hA7)
     · have hexp : Monoid.exponent ↥(center ↥K) ≠ 4 := by
         intro h
@@ -129,7 +130,7 @@ theorem PumpHyp.diag_false (H : PumpHyp x w z b p K Λ) (hF : E2ComponentFacts) 
     have hΔcent : (swapDiag hAB).range ≤ centralizer ({sbar x hxY} : Set _) :=
       hΔC.trans inf_le_right
     have hsubC : ((bar w Λ).subgroupOf (centralizer ({sbar x hxY} : Set _))).IsSubnormal :=
-      Components.mathlib_subnormal_of_chain hmap2.1 Subgroup.IsSubnormal.top
+      Open.IsSubnormal.mathlib hmap2.1 Subgroup.IsSubnormal.top
     have hsubΔ := isSubnormal_inf_subgroupOf hsubC hΔcent
     have hΔq' : CFSG.IsQuasisimple ↥(swapDiag hAB).range :=
       (AssemblyBPredicates.isQuasisimple_iff_native _).1 hΔq

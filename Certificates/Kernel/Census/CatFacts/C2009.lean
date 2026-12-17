@@ -400,9 +400,9 @@ theorem orbZ_cert : OrbCertL [x45, y45, f45] cfZ cfOrbZ := by
   rw [vXYF_pkp, pkp_codeV, List.map_map] at h
   exact h
 
-theorem suppE : (cfOz.all fun p => decide (p.1.support.card = 40)) = true ∧
-    (cfOzt.all fun p => decide (p.1.support.card = 32)) = true ∧ cfZ.support.card = 40 ∧
-    (cfZ * cfTau).support.card = 32 := by
+theorem suppE : (cfOz.all fun p => decide (p.1.supportFinset.card = 40)) = true ∧
+    (cfOzt.all fun p => decide (p.1.supportFinset.card = 32)) = true ∧ cfZ.supportFinset.card = 40 ∧
+    (cfZ * cfTau).supportFinset.card = 32 := by
   decide +kernel
 
 theorem all_dedup_map {α β : Type*} [DecidableEq β] (L : List α) (f : α → β) (p : β → Bool) :
@@ -538,9 +538,9 @@ theorem facts2009 : ((elemsT QA45).all (fun x => !(q0gens.all fun q =>
         decide (w ∈ cfOzt.map Prod.fst)) = true ∧
       (cfOz.all fun p => cfQE.sift p.1 0) = true ∧ (cfOzt.all fun p => cfQE.sift p.1 0) = true
     )
-    ∧ (((cfOz.all fun p => decide (p.1.support.card = 40)) = true ∧
-        (cfOzt.all fun p => decide (p.1.support.card = 32)) = true ∧ cfZ.support.card = 40 ∧
-        (cfZ * cfTau).support.card = 32) ∧
+    ∧ (((cfOz.all fun p => decide (p.1.supportFinset.card = 40)) = true ∧
+        (cfOzt.all fun p => decide (p.1.supportFinset.card = 32)) = true ∧ cfZ.supportFinset.card = 40 ∧
+        (cfZ * cfTau).supportFinset.card = 32) ∧
       (cfFgens.all fun x => cfEgens.all fun e => cfQE.sift (x * e * x⁻¹) 0) = true ∧
       cfOzKd * cfOztKe * cfZ = cfZ * (cfOzKd * cfOztKe) ∧ orderIs (cfOzKd * cfOztKe) 3 = true
     )

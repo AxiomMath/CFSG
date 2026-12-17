@@ -114,10 +114,10 @@ theorem chevSubTorus_injective
     have h := torusCoordHom_apply_rootVec_single (R := K)
       (chevTorusExp τ ζ hζ (.ofAdd (subTorusExp e (Multiplicative.toAdd a)))) (e j)
     rw [ht, OneMemClass.coe_one, Units.val_one, one_apply_eq_self,
-      rootVec_eq_single_of_isRoot (isRoot_single τ (e j))] at h
+      Blueprint.Chevalley.rootVec_eq_basisVec_of_isRoot (isRoot_single τ (e j))] at h
     have h' := congrArg (fun v : RootModule τ K =>
       v (Sum.inr ⟨Pi.single (e j) 1, isRoot_single τ (e j)⟩)) h
-    simp only [Finsupp.smul_apply, Finsupp.single_eq_same, smul_eq_mul, mul_one] at h'
+    simp only [smul_apply, Finsupp.single_eq_same, smul_eq_mul, mul_one] at h'
     have h1 : ∏ i, chevTorusExp τ ζ hζ
         (.ofAdd (subTorusExp e (Multiplicative.toAdd a))) i ^ τ.cartan i (e j) = 1 :=
       Units.ext (by rw [Units.val_one, ← h'])

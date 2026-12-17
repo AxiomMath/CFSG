@@ -16,11 +16,6 @@ variable {p f : ℕ} {F : Type} [Field F]
 noncomputable def tauVec (h : UnitaryFieldData p f F) (g₁ : Matrix (Fin 4) (Fin 4) F) (x : Fin 4 → F) : Fin 4 → F :=
   g₁ *ᵥ fun i => h.bar (x i)
 
-theorem bar_mulVec (h : UnitaryFieldData p f F) (M : Matrix (Fin 4) (Fin 4) F) (x : Fin 4 → F) :
-    (fun i => h.bar ((M *ᵥ x) i)) = M.map h.bar *ᵥ fun i => h.bar (x i) := by
-  funext i
-  simp [Matrix.mulVec, dotProduct, map_sum]
-
 theorem exists_fixed_basis (h : UnitaryFieldData p f F) (h2 : (2 : F) ≠ 0) {g₁ : Matrix (Fin 4) (Fin 4) F}
     (hg₁ : g₁ * g₁.map h.bar = 1) :
     ∃ P₀ : Matrix (Fin 4) (Fin 4) F, IsUnit P₀.det ∧ g₁ * P₀.map h.bar = P₀ := by
@@ -29,7 +24,7 @@ theorem exists_fixed_basis (h : UnitaryFieldData p f F) (h2 : (2 : F) ≠ 0) {g�
   have hττ : ∀ x, τ (τ x) = x := by
     intro x
     simp only [hτ, tauVec]
-    rw [bar_mulVec, show (fun i => h.bar (h.bar (x i))) = x from funext fun i => h.bar_bar _,
+    rw [ComponentClassification.CatFactsL4U4.StabU.bar_mulVec, show (fun i => h.bar (h.bar (x i))) = x from funext fun i => h.bar_bar _,
       Matrix.mulVec_mulVec, hg₁, Matrix.one_mulVec]
   have hτadd : ∀ x y, τ (x + y) = τ x + τ y := by
     intro x y

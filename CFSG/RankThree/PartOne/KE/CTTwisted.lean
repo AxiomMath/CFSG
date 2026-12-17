@@ -20,16 +20,6 @@ section Fixed
 
 variable {L : Type} [Field L]
 
-theorem e6_perm_symm_apply (i : Fin TwistTag.E6.tag.rank) :
-    TwistTag.E6.perm.symm i = TwistTag.E6.perm i := by
-  revert i
-  decide
-
-theorem e6_perm_symm_symm_apply (i : Fin TwistTag.E6.tag.rank) :
-    TwistTag.E6.perm.symm (TwistTag.E6.perm.symm i) = i := by
-  revert i
-  decide
-
 theorem twisted_weylTuple_eq_iff (Fr : L →+* L) (v : WeylGroup TwistTag.E6.tag)
     (M : Matrix (Fin TwistTag.E6.tag.rank) (Fin TwistTag.E6.tag.rank) ℤ)
     (hv : ∀ x, v • x = M *ᵥ permLattice TwistTag.E6.perm x)
@@ -41,7 +31,7 @@ theorem twisted_weylTuple_eq_iff (Fr : L →+* L) (v : WeylGroup TwistTag.E6.tag
     intro y
     funext i
     change y (ρ.symm (ρ.symm i)) = y i
-    rw [e6_perm_symm_symm_apply]
+    rw [E6SignedGraph.perm_symm_symm]
   have hρ3 : ∀ y : Fin TwistTag.E6.tag.rank → ℤ, permLattice ρ.symm y = permLattice ρ y := by
     intro y
     funext i

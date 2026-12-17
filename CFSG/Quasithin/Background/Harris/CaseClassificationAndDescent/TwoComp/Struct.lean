@@ -5,6 +5,7 @@ public import CFSG.Quasithin.Background.Harris.CaseClassificationAndDescent.Desc
 public import CFSG.LocalAnalysis.QuasithinUnique.Ch1.A134Final
 public import CFSG.Quasithin.EmptyFaithful.SzN31CntGrpC
 public import CFSG.Quasithin.Background.Harris.OrdinaryProofs.CoprimeCentralizer
+import CFSG.Quasithin.Background.B1MoreElevenD
 
 public section
 
@@ -17,32 +18,13 @@ section Generic
 
 variable {G : Type*} [Group G]
 
-theorem mathlibSubnormal_of_open_top {H : Subgroup G} (h : CFSG.Open.IsSubnormal H ⊤) :
-    H.IsSubnormal :=
-  CFSG.Open.IsSubnormal.top_iff.1 h
-
 theorem isComponent_subgroupOf_of_le {X Y M : Subgroup G} (hM : CFSG.Open.IsComponentOf M X)
     (hYX : Y ≤ X) (hMY : M ≤ Y) : CFSG.IsComponent (M.subgroupOf Y) := by
   refine ⟨CFSG.LocalCores.isQuasisimple_of_mulEquiv (Subgroup.subgroupOfEquivOfLe hMY).symm
-    (isQuasisimple_of_open hM.2.2), ?_⟩
+    (B1Red.isQuasisimple_of_open hM.2.2), ?_⟩
   have h := Quasithin.A3.subnormal_comap Y.subtype hM.2.1
   rw [show X.comap Y.subtype = ⊤ from (Subgroup.eq_top_iff' _).2 fun y => hYX y.2] at h
   exact mathlibSubnormal_of_open_top h
-
-theorem isComponentOf_map_conj {X M : Subgroup G} (hM : CFSG.Open.IsComponentOf M X) {γ : G}
-    (hγ : γ ∈ X) : CFSG.Open.IsComponentOf (M.map (MulAut.conj γ).toMonoidHom) X := by
-  have hX : X.map (MulAut.conj γ).toMonoidHom = X := by
-    ext x
-    simp only [Subgroup.mem_map, MulEquiv.coe_toMonoidHom, MulAut.conj_apply]
-    constructor
-    · rintro ⟨y, hy, rfl⟩
-      exact X.mul_mem (X.mul_mem hγ hy) (X.inv_mem hγ)
-    · intro hx
-      exact ⟨γ⁻¹ * x * γ, X.mul_mem (X.mul_mem (X.inv_mem hγ) hx) hγ, by group⟩
-  refine ⟨hX ▸ Subgroup.map_mono hM.1, hX ▸ Quasithin.A3.subnormal_map _ hM.2.1, ?_⟩
-  exact CFSG.ComponentClassification.Components.quasisimple_of_equiv
-    (Subgroup.equivMapOfInjective M (MulAut.conj γ).toMonoidHom (MulAut.conj γ).injective).symm
-    hM.2.2
 
 theorem layer_top_of_sup_eq_top {Q : Type*} [Group Q] {K₁ K₂ : Subgroup Q}
     (h₁ : CFSG.IsComponent K₁) (h₂ : CFSG.IsComponent K₂) (hsup : K₁ ⊔ K₂ = ⊤) :
@@ -161,7 +143,7 @@ theorem Setting.nontrivial_V (h : Setting Γ A L L₂ m) : Nontrivial V := by
   exact hne (LinearEquiv.ext fun v => Subsingleton.elim _ _)
 
 theorem Setting.comm (h : Setting Γ A L L₂ m) : ∀ x ∈ L, ∀ y ∈ L₂, x * y = y * x := by
-  have : Finite (GLV V) := OrdinaryProofs.finite_GLV_of_finite
+  have : Finite (GLV V) := SzG11S.M12Vec.finite_glv
   have hLH : L ≤ L ⊔ L₂ := le_sup_left
   have hL₂H : L₂ ≤ L ⊔ L₂ := le_sup_right
   have c1 := isComponent_subgroupOf_of_le h.hyp.L_comp h.hyp.H_le hLH
@@ -209,7 +191,7 @@ theorem Setting.centerL_odd (h : Setting Γ A L L₂ m) : Odd (Nat.card (Subgrou
 
 theorem Setting.sqtkHyp
     (h : Setting Γ A L L₂ m) : CFSG.QuasithinUnique.Vol2Native.SQTKHypCat ↥(L ⊔ L₂) := by
-  have : Finite (GLV V) := OrdinaryProofs.finite_GLV_of_finite
+  have : Finite (GLV V) := SzG11S.M12Vec.finite_glv
   have hLH : L ≤ L ⊔ L₂ := le_sup_left
   have hL₂H : L₂ ≤ L ⊔ L₂ := le_sup_right
   have c1 := isComponent_subgroupOf_of_le h.hyp.L_comp h.hyp.H_le hLH
@@ -236,7 +218,7 @@ theorem Setting.sqtkHyp
 theorem Setting.comp_eq
     (h : Setting Γ A L L₂ m) {M : Subgroup (GLV V)} (hM : IsComponentOf M Γ)
     (hMH : M ≤ L ⊔ L₂) (hiso : Nonempty (↥M ≃* ↥L)) : M = L ∨ M = L₂ := by
-  have : Finite (GLV V) := OrdinaryProofs.finite_GLV_of_finite
+  have : Finite (GLV V) := SzG11S.M12Vec.finite_glv
   have hLH : L ≤ L ⊔ L₂ := le_sup_left
   have hL₂H : L₂ ≤ L ⊔ L₂ := le_sup_right
   have c1 := isComponent_subgroupOf_of_le h.hyp.L_comp h.hyp.H_le hLH
@@ -276,8 +258,8 @@ theorem Setting.perm
   have hle : ∀ M : Subgroup (GLV V), M ≤ L ⊔ L₂ → M.map f.toMonoidHom ≤ L ⊔ L₂ := by
     rintro M hM _ ⟨x, hx, rfl⟩
     exact h.hyp.H_normal γ hγ x (hM hx)
-  have hc1 := isComponentOf_map_conj h.hyp.L_comp hγ
-  have hc2 := isComponentOf_map_conj h.comp₂ hγ
+  have hc1 := HardMathSupport.Solomon.Coordinator.isComponentOf_map_conj_crit h.hyp.L_comp hγ
+  have hc2 := HardMathSupport.Solomon.Coordinator.isComponentOf_map_conj_crit h.comp₂ hγ
   have e1 : Nonempty (↥(L.map f.toMonoidHom) ≃* ↥L) :=
     ⟨(Subgroup.equivMapOfInjective L f.toMonoidHom f.injective).symm⟩
   have e2 : Nonempty (↥(L₂.map f.toMonoidHom) ≃* ↥L) :=
@@ -296,7 +278,7 @@ theorem Setting.perm
 
 theorem Setting.types
     (h : Setting Γ A L L₂ m) : A134Types (↥L ⧸ Subgroup.center ↥L) := by
-  have : Finite (GLV V) := OrdinaryProofs.finite_GLV_of_finite
+  have : Finite (GLV V) := SzG11S.M12Vec.finite_glv
   have hLH : L ≤ L ⊔ L₂ := le_sup_left
   have hL₂H : L₂ ≤ L ⊔ L₂ := le_sup_right
   have c1 := isComponent_subgroupOf_of_le h.hyp.L_comp h.hyp.H_le hLH
@@ -330,13 +312,13 @@ theorem Setting.m_le_two_mul_of_perm (h : Setting Γ A L L₂ m)
     (hr : ∀ B : Subgroup (MulAut S), (∀ x ∈ B, ∀ y ∈ B, x * y = y * x) →
       (∀ x ∈ B, x * x = 1) → Nat.card B ≤ 2 ^ r) : m ≤ 2 * r := by
   classical
-  have : Finite (GLV V) := OrdinaryProofs.finite_GLV_of_finite
+  have : Finite (GLV V) := SzG11S.M12Vec.finite_glv
   obtain ⟨φ, -⟩ := h.qe
   have hsq : ∀ a ∈ A, a * a = 1 := fun a ha => by simpa [sq] using h.hyp.A_elem.2 a ha
   have hinv : ∀ a ∈ A, a⁻¹ = a := fun a ha => inv_eq_of_mul_eq_one_right (hsq a ha)
   have hAc : ∀ a ∈ A, ∀ b ∈ A, a * b = b * a := fun a ha b hb =>
     congrArg Subtype.val (h.hyp.A_elem.1.is_comm.comm ⟨a, ha⟩ ⟨b, hb⟩)
-  have hA2 : IsPGroup 2 ↥A := OrdinaryProofs.isPGroup_two_of_isElemAbelian h.hyp.A_elem
+  have hA2 : IsPGroup 2 ↥A := G92.isPGroup_two_of_elem h.hyp.A_elem
   have hbot := OrdinaryProofs.inf_centralizer_eq_bot_of_two_group h.hyp.H_irr Γ hA2
   have faith : ∀ a ∈ A, (∀ l ∈ L, a * l = l * a) → (∀ l ∈ L₂, a * l = l * a) → a = 1 := by
     intro a ha h1 h2

@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.SectionRank.Ccomm.RankTwoAction
 public import CFSG.LocalAnalysis.SectionRank.Framework.Semisimple
 public import CFSG.LocalAnalysis.SectionRank.SQT
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 

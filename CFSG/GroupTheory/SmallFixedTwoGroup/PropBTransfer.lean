@@ -13,26 +13,6 @@ namespace CFSG.GroupTheory.SmallFixedTwoGroup
 
 open Subgroup
 
-theorem index_ne_two_of_commutator_eq_top {E : Type*} [Group E] (hE : _root_.commutator E = ⊤)
-    (N : Subgroup E) : N.index ≠ 2 := by
-  intro hN
-  have : N.Normal := Subgroup.normal_of_index_eq_two hN
-  have hcard : Nat.card (E ⧸ N) = 2 := by
-    rw [← Subgroup.index_eq_card]
-    exact hN
-  have hcomm : _root_.commutator E ≤ N := by
-    refine Subgroup.Normal.quotient_commutative_iff_commutator_le.mp ⟨⟨fun a b => ?_⟩⟩
-    obtain ⟨g, hg1, huniq⟩ := (Nat.card_eq_two_iff' (1 : E ⧸ N)).mp hcard
-    rcases eq_or_ne a 1 with rfl | ha
-    · rw [one_mul, mul_one]
-    rcases eq_or_ne b 1 with rfl | hb
-    · rw [mul_one, one_mul]
-    · rw [huniq a ha, huniq b hb]
-  rw [hE] at hcomm
-  have htop : N = ⊤ := top_le_iff.mp hcomm
-  rw [htop, Subgroup.index_top] at hN
-  exact absurd hN (by norm_num)
-
 theorem card_centralizer_subtype_le {E : Type*} [Group E] [Finite E] (S : Subgroup E) (u : S) :
     Nat.card (centralizer ({u} : Set S)) ≤ Nat.card (centralizer ({(u : E)} : Set E)) := by
   let f : centralizer ({u} : Set S) → centralizer ({(u : E)} : Set E) := fun c =>

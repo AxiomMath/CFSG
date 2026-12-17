@@ -2,6 +2,7 @@ module
 
 public import CFSG.RankThree.CentralCover.SteinbergBNCoverPairingCore
 public import CFSG.RankThree.Classical.SteinbergBJRectangularUnipotent
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
 
 public section
 
@@ -76,17 +77,6 @@ theorem card_twoBlockRect {h m c : ℕ} (hhm : h ≤ m) (hmc : m ≤ c) (hcn : c
     card_filter_fin_Ico (by omega), card_filter_fin_Ico (by omega), card_filter_fin_Ico hcn,
     card_filter_fin_Ico le_rfl, Nat.sub_zero]
 
-theorem half_mul_sub_half (s : ℕ) : s / 2 * (s - s / 2) = s ^ 2 / 4 := by
-  obtain ⟨t, rfl | rfl⟩ := Nat.even_or_odd' s
-  · have h1 : 2 * t / 2 = t := by omega
-    have h2 : (2 * t) ^ 2 = 4 * (t * t) := by ring
-    rw [h1, h2, Nat.mul_div_cancel_left _ (by norm_num), show 2 * t - t = t by omega]
-  · have h1 : (2 * t + 1) / 2 = t := by omega
-    have h2 : (2 * t + 1) ^ 2 = 4 * (t * t + t) + 1 := by ring
-    rw [h1, h2, show 2 * t + 1 - t = t + 1 by omega, show t * (t + 1) = t * t + t by ring]
-    generalize t * t + t = q
-    omega
-
 variable {k : Type*} [Field k]
 
 @[expose] def blockSign (n m : ℕ) (k : Type*) [Field k] : Matrix (Fin n) (Fin n) k :=
@@ -155,7 +145,7 @@ theorem linear_defining_prime_central_cover_two_local_rank_witness {G : Type*} [
       rw [show (j + j) ^ 2 = 4 * (j * j) by ring, Nat.mul_div_cancel_left _ (by norm_num)]
     rw [h1] at hh
     rw [hh, h2, show j + j - j = j by omega, show c - (j + j) = (n - (j + j)) / 2 by omega,
-      show n - c = n - (j + j) - (n - (j + j)) / 2 by omega, half_mul_sub_half]
+      show n - c = n - (j + j) - (n - (j + j)) / 2 by omega, half_mul_half]
   obtain ⟨hUel, hUcard, hUcomm⟩ :=
     linear_rectangular_unipotent_central_preimage_abelian (k := k) hp hp3 hk hIJ hR
   have hdet := det_blockSign (k := k) hm hmn.le

@@ -3,6 +3,9 @@ module
 public import CFSG.RankThree.PartTwo.Sec8.Hering418FD4U
 public import CFSG.RankThree.PartTwo.Sec8.Hering418FD4OT
 public import CFSG.RankThree.PartTwo.Sec8.Item8KFacts2ProofD4
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Shared.Mathlib.Algebra.Group.End
 
 public section
 
@@ -28,7 +31,7 @@ theorem Cfg.false_of_isoGTwoEven
     (hf : 1 ≤ f) (hC : Sec8.IsoGTwoEven (Sec8.barCentralizer (Subgroup.zpowers b) L) f)
     (hZ : Subgroup.center (L ⧸ aschbacherSolvableCore 3 L) = ⊥)
     (hinn : ∃ j : ℕ, c.alpha * c.beta ^ j ∈ innBar L) : False := by
-  have hKq := Sec6.isQuasisimple_of_mem_thetaComponentsIn hK
+  have hKq := Sec18.quasisimple_of_mem_thetaComponentsIn hK
   obtain ⟨k, _, _, hk, ⟨eC⟩⟩ := hC
   by_cases hf1 : f = 1
   ·
@@ -39,7 +42,7 @@ theorem Cfg.false_of_isoGTwoEven
     have hρ : rhoK c.hKL kk = MulAut.conj z := rho_eq_conj L (c.hKL kk.2)
     have hz9 : 9 ∣ orderOf z := by
       have h1 : orderOf (MulAut.conj z) = orderOf z :=
-        orderOf_injective _ (conj_injective_of_center_eq_bot hZ) z
+        orderOf_injective _ (conj_injective_of_center_bot hZ) z
       rw [← h1, ← hρ]
       exact hkk
     have hzK : z ∈ Sec8.imageModTheta L K :=
@@ -71,17 +74,6 @@ theorem Cfg.false_of_isoGTwoEven
     have hC := barCentralizer_le_imageModTheta_of_simple c.hbL c.hb3 hK hsimple
       (imageModTheta_ne_bot c.hKL hKq)
     exact c.false_of_outer_core hZ hinn hC
-
-theorem eq_one_of_conj_eq_one {X : Type*} [Group X] (hZ : Subgroup.center X = ⊥) {x : X}
-    (h : (MulAut.conj x : MulAut X) = 1) : x = 1 := by
-  have h1 : x ∈ Subgroup.center X := by
-    rw [Subgroup.mem_center_iff]
-    intro g
-    have h2 := congrArg (fun f : MulAut X => f g) h
-    simp only [MulAut.conj_apply, MulAut.one_apply] at h2
-    exact (mul_inv_eq_iff_eq_mul.mp h2).symm
-  rw [hZ] at h1
-  exact h1
 
 end D4
 
@@ -190,7 +182,7 @@ variable {G : Type} [Group G] [Finite G] {L K : Subgroup G} {a b : G}
 theorem Cfg.false_of_solvable_centralizer (c : Cfg L K a b)
     (hK : K ∈ thetaComponentsIn (L ⊓ Subgroup.centralizer {b}))
     (hsolv : Group.IsSolvable ↥(Sec8.barCentralizer (Subgroup.zpowers b) L)) : False := by
-  have hKq := Sec6.isQuasisimple_of_mem_thetaComponentsIn hK
+  have hKq := Sec18.quasisimple_of_mem_thetaComponentsIn hK
   have hle : Sec8.imageModTheta L K ≤ Sec8.barCentralizer (Subgroup.zpowers b) L :=
     imageModTheta_le_barCentralizer_of_le c.hbL c.hb3 c.hKL c.hKb
   have hP := isPerfect_imageModTheta hK
@@ -238,7 +230,7 @@ theorem Cfg.false_of_pgl_class (c : Cfg L K a b)
     obtain ⟨i, -, x, hx⟩ := hOTC c.beta c.alpha hcomm c.beta_pow_three c.alpha_pow_three hβ.2
     have hτu : (c.beta ^ i * c.alpha) u = u := by
       rw [MulAut.mul_apply, hαu]
-      exact pow_apply_eq_of_apply_eq hβu i
+      exact Quasithin.F112Crit.autPow_apply_eq hβu i
     have hτ3 : (c.beta ^ i * c.alpha) ^ 3 = 1 := by
       rw [(hcomm.pow_left i).mul_pow, c.alpha_pow_three, mul_one, ← pow_mul, mul_comm, pow_mul,
         c.beta_pow_three, one_pow]
@@ -249,8 +241,8 @@ theorem Cfg.false_of_pgl_class (c : Cfg L K a b)
       have h1 : MulAut.conj x u = u := by rw [hx]; exact hτu
       simpa [MulAut.conj_apply] using h1
     have hxβ : c.beta x = x := by
-      apply conj_injective_of_center_eq_bot hZ
-      rw [← KFacts.mul_mulAutConj_mul_inv c.beta x, hx]
+      apply conj_injective_of_center_bot hZ
+      rw [← Fischer.mul_conj_mul_inv c.beta x, hx]
       have hc : Commute c.beta (c.beta ^ i * c.alpha) :=
         ((Commute.refl c.beta).pow_right i).mul_right hcomm
       rw [hc.eq, mul_inv_cancel_right]

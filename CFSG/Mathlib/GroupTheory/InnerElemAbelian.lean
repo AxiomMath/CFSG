@@ -1,21 +1,15 @@
 module
 
 public import Mathlib.GroupTheory.Sylow
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.GroupTheory.PGroup
 
 public section
 
 namespace CFSG
 
 variable {G : Type*} [Group G] [Finite G] {p : ℕ} [Fact p.Prime] {J E : Subgroup G}
-
-omit [Finite G] [Fact (Nat.Prime p)] in
-private lemma isPGroup_of_forall_pow_eq_one {H : Subgroup G} (h : ∀ x ∈ H, x ^ p = 1) :
-    IsPGroup p H := by
-  rw [isPGroup_iff_pow_pow_eq_one]
-  intro x
-  refine ⟨1, ?_⟩
-  rw [pow_one]
-  exact Subtype.ext (by simpa using h x x.2)
 
 omit [Finite G] in
 private lemma le_normalizer_of_forall_inner
@@ -66,13 +60,6 @@ private lemma natCard_center_eq_natCard_inf_centralizer :
     Nat.card (Subgroup.center J) =
       Nat.card (J ⊓ Subgroup.centralizer (J : Set G) : Subgroup G) := by
   rw [← map_center_eq_inf_centralizer, Subgroup.card_subtype]
-
-omit [Finite G] in
-private lemma exists_mul_mem_sup (hE_N : E ≤ Subgroup.normalizer (J : Set G)) {m : G}
-    (hm : m ∈ E ⊔ J) : ∃ e ∈ E, ∃ j ∈ J, e * j = m := by
-  have hmS : m ∈ (↑(E ⊔ J) : Set G) := hm
-  rw [Subgroup.coe_mul_of_left_le_normalizer_right E J hE_N] at hmS
-  exact Set.mem_mul.mp hmS
 
 omit [Finite G] in
 private lemma exists_mul_mem_sup_of_le_centralizer {F A : Subgroup G}
@@ -249,7 +236,7 @@ private lemma exists_subgroup_centralizer_card
       ((QuotientGroup.mk' (J.subgroupOf (E ⊔ J))).comp (Subgroup.inclusion hDM)) :=
     surjective_inclusion_quotient hDM fun m hm => exists_mem_inf_centralizer_of_mem_sup hinn hm
   have hEk : IsPGroup p (↥E ⧸ J.subgroupOf E) :=
-    (isPGroup_of_forall_pow_eq_one hEp).to_quotient (J.subgroupOf E)
+    (HardMathSupport.Curtis.NaturalModuleCensus.AltIb.isPGroup_of_pow_eq_one hEp).to_quotient (J.subgroupOf E)
   obtain ⟨n, hn⟩ := IsPGroup.iff_card.mp hEk
   have hQcard : Nat.card (↥(E ⊔ J) ⧸ J.subgroupOf (E ⊔ J)) = Nat.card (↥E ⧸ J.subgroupOf E) :=
     natCard_quotient_sup_eq hE_N

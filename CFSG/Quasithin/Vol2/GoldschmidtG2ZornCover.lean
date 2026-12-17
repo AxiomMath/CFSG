@@ -16,8 +16,6 @@ public import CFSG.LieType.Multipliers.U43Action
 public import CFSG.LieType.Multipliers.U43BridgeInputs
 public import CFSG.LieType.Multipliers.U62Action
 public import CFSG.LieType.Multipliers.U62Bridge
-public import CFSG.LieType.Multipliers.U62Kernel
-public import CFSG.LocalAnalysis.EvenSmallLie.OmegaEight.NativeCheckBase
 public import CFSG.LocalAnalysis.EvenSmallLie.OmegaEight.NativeModel
 public import CFSG.LocalAnalysis.EvenSmallLie.Sp6JCondition
 public import CFSG.LocalAnalysis.RankThreeEvenClassification.ComponentCore
@@ -40,23 +38,11 @@ public import Certificates.Certificate10006
 public import Certificates.Certificate10007
 public import Certificates.Certificate10008
 public import Certificates.Certificate10009
-public import Certificates.Certificate10010
 public import Certificates.Certificate10012
-public import Certificates.Certificate10013
-public import Certificates.Certificate10014
-public import Certificates.Certificate10016
 public import Certificates.Certificate10018
-public import Certificates.Certificate12041
 public import Certificates.Certificate12042
-public import Certificates.Certificate12043
-public import Certificates.Certificate12044
-public import Certificates.Certificate12045
-public import Certificates.Certificate12046
 public import Certificates.Certificate16015
 public import Certificates.Certificate16040
-public import Certificates.Certificate2154
-public import Certificates.Certificate2157
-public import Certificates.Certificate2267
 public import Certificates.Certificate3006
 public import Certificates.Certificate3008
 public import Certificates.Certificate3063
@@ -64,6 +50,14 @@ public import Certificates.Certificate3077
 public import Certificates.Certificate3082
 public import Certificates.Certificate3083
 public import Certificates.Certificate9130
+public import CFSG.LieType.Multipliers.F42Data
+public import CFSG.LieType.Multipliers.G24Data
+public import CFSG.LieType.Multipliers.U43Kernel
+public import CFSG.Sporadic.Schreier.Co3FirstCheckInputs
+public import CFSG.Sporadic.Schreier.Co3OrbitZCheckInputs
+public import Certificates.Certificate10017
+public import Certificates.Certificate2264
+public meta import Certificates.Certificate2264
 
 public section
 
@@ -85,7 +79,7 @@ theorem lieModel_g2_of_cover {Q : Type} [Group Q] [Finite Q] (hQ : CFSG.IsQuasis
     (hZ : Odd (Nat.card (Subgroup.center Q))) {K : Type} [Field K] [Finite K] {n : ℕ}
     (hn : 2 ≤ n) (hK : Nat.card K = 2 ^ n) (φ : Q →* ↥⁅quasithinG2 K, quasithinG2 K⁆)
     (hφ : Function.Surjective φ) : LieModel Q .G2 0 2 n := by
-  have : CharP K 2 := B42G2Id.charP_two_of_card hK
+  have : CharP K 2 := HardMathSupport.Solomon.Coordinator.YS08.LieQ.charP_two_of_card_two_pow' hK
   obtain ⟨eG⟩ := B42G2Id.nonempty_quasithinG2_mulEquiv_adjointQuotient hK hn
   let eA : AdjointQuotient .G2 K ≃* ↥(adjointGroup .G2 K) :=
     (QuotientGroup.quotientMulEquivOfEq center_adjointGroup_eq_bot).trans

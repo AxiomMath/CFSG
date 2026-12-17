@@ -3,6 +3,9 @@ module
 public import CFSG.Monster.B.GSide.EdgeAutU62
 public import CFSG.Monster.B.GSide.EdgeAutV
 public import CFSG.Monster.B.GSide.HSylowCenter
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.GroupTheory.Index
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
 
 public noncomputable section
 
@@ -16,27 +19,6 @@ open CFSG.Monster CFSG.Monster.B CFSG.Monster.B.TwoA CFSG.Monster.B.TwoA.Sp8
 section Transport
 
 variable {G H : Type*} [Group G] [Group H]
-
-theorem map_commutator_of_mulEquiv (e : G ≃* H) :
-    (commutator G).map e.toMonoidHom = commutator H := by
-  rw [map_commutator_eq, MonoidHom.range_eq_top_of_surjective _ e.surjective,
-    ← _root_.commutator_def]
-
-theorem mem_commutator_iff_of_mulEquiv (e : G ≃* H) (x : G) :
-    e x ∈ commutator H ↔ x ∈ commutator G := by
-  rw [← map_commutator_of_mulEquiv e, Subgroup.mem_map_equiv, MulEquiv.symm_apply_apply]
-
-theorem index_commutator_of_mulEquiv (e : G ≃* H) :
-    (commutator G).index = (commutator H).index := by
-  rw [← map_commutator_of_mulEquiv e,
-    Subgroup.index_map_of_bijective (f := e.toMonoidHom) e.bijective]
-
-theorem symm_mem_center_of_mulEquiv (e : G ≃* H) {w : H} (hw : w ∈ Subgroup.center H) :
-    e.symm w ∈ Subgroup.center G := by
-  rw [Subgroup.mem_center_iff] at hw ⊢
-  intro y
-  apply e.injective
-  rw [map_mul, map_mul, MulEquiv.apply_symm_apply, hw]
 
 open scoped _root_.Classical in
 theorem mulAut_transport_beta (e : G ≃* H) (τ : G ≃* G) {g w : H}
@@ -199,7 +181,7 @@ theorem mem_commutator_cEdgeFix_iff
 
 theorem cEdgeFix_commutator_index :
     (commutator cEdgeFix).index = 2 :=
-  (index_commutator_of_mulEquiv edgeFixEquivP1).trans index_commutator_P1
+  (torus_commutator_index_eq edgeFixEquivP1).trans index_commutator_P1
 
 theorem center_cEdgeFix_le_commutator :
     Subgroup.center cEdgeFix ≤ commutator cEdgeFix := by

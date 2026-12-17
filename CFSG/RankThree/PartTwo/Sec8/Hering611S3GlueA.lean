@@ -56,7 +56,7 @@ theorem le_normalizer_of_image {K P Vi Vj : Subgroup G}
   have hvP : v ∈ P := hVjP hv
   have hvK : v ∈ K := hPK hvP
   have hvN := hnorm (mk_mem_imageSub (x := (⟨v, hvK⟩ : K)) hv)
-  refine mem_normalizer_of_conj_mem fun y hy => ?_
+  refine CGT.PushingUpLit.T2KSW.mem_normalizer_of_forall_conj_mem fun y hy => ?_
   have hyP : y ∈ P := hViP hy
   have hyK : y ∈ K := hPK hyP
   have hπw : QuotientGroup.mk' (aschbacherSolvableCore 3 K)

@@ -10,6 +10,7 @@ import CFSG.RankThree.OddKernel.ThreeComplementQuotient
 import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.CardSupOfDisjointNormalizer
 public import CFSG.GroupTheory.LocalCores.Components
 public import CFSG.RankThree.PartOne.S10.Defs
+import CFSG.Mathlib.GroupTheory.GroupAction.Basic
 
 public section
 
@@ -162,19 +163,6 @@ theorem disjoint_zpowers_of_not_mem {p : ℕ} (hp : p.Prime) {x y : G} (hx : x ^
   rw [← hzx_eq, hzy_eq]
   exact Subgroup.mem_zpowers y
 
-omit [Finite G] in
-theorem exists_mul_of_mem_sup_centralizer' {H : Type} [Group H] {J : Subgroup H} {x : H}
-    (hx : x ∈ J ⊔ Subgroup.centralizer (J : Set H)) :
-    ∃ j ∈ J, ∃ z ∈ Subgroup.centralizer (J : Set H), x = j * z := by
-  have hle : J ≤ Subgroup.normalizer (Subgroup.centralizer (J : Set H) : Set H) := by
-    refine le_trans ?_ (Subgroup.centralizer_le_normalizer _)
-    exact Subgroup.le_centralizer_iff.mpr le_rfl
-  have h := Subgroup.coe_mul_of_left_le_normalizer_right J (Subgroup.centralizer (J : Set H)) hle
-  have hx' : x ∈ ((J ⊔ Subgroup.centralizer (J : Set H) : Subgroup H) : Set H) := hx
-  rw [h] at hx'
-  obtain ⟨j, hj, z, hz, rfl⟩ := hx'
-  exact ⟨j, hj, z, hz, rfl⟩
-
 omit [Group G] [Finite G] in
 theorem isElementaryAbelian_range' {p : ℕ} {A S : Type} [Group A] [Group S]
     [hA : IsElementaryAbelian p A] (f : A →* S) : IsElementaryAbelian p f.range := by
@@ -309,7 +297,7 @@ theorem outPCyclicTheta_of_planeWith
     isQuasisimple_thetaQuotient_of_mem_thetaComponentsAt hp hI
   have hJq : CFSG.IsQuasisimple ↥φ.range := LocalCores.isQuasisimple_of_mulEquiv eQJ hQq
   have hCtop : Subgroup.centralizer ({d} : Set G) ≠ ⊤ :=
-    EmbeddingFixedResidual.centralizer_ne_top_of_simple hnonab hd1
+    HardMathSupport.Solomon.LocalBalance.centralizer_ne_top_of_simple hnonab hd1
   have hcatQ := inCatalog_thetaQuotient hp hKP hCtop hI
   have hJcat : Catalog (↥φ.range ⧸ Subgroup.center ↥φ.range) := by
     have hin : InCatalog (↥φ.range ⧸ Subgroup.center ↥φ.range) := by

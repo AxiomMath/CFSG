@@ -2,6 +2,9 @@ module
 
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HSStd.Zassenhaus.PartA.S11Setup
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HSStd.Zassenhaus.PartA.S11Cover
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.GroupTheory.GroupAction.Basic
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Defs
 
 public section
 
@@ -12,11 +15,6 @@ open Subgroup Wreath
 set_option linter.unusedSectionVars false
 
 section Aux
-
-theorem s11_congr_conj {K H : Type*} [Group K] [Group H] (e : K ≃* H) (k : K) :
-    MulAut.congr e (MulAut.conj k) = MulAut.conj (e k) := by
-  ext h
-  simp [MulAut.congr_apply, MulAut.conj_apply]
 
 end Aux
 
@@ -56,7 +54,7 @@ theorem S11_f₀_apply (φ : MulAut ↥a.L₁) (l : ↥a.L₁) :
 theorem S11_f₀_conj (l : ↥a.L₁) :
     S11_f₀ a (MulAut.conj l) = MulAut.conj (s11Pi a.L₁ (S11_e a) l) := by
   show MulAut.congr (S11_e a) (s11AutQuot ↥a.L₁ (MulAut.conj l)) = _
-  rw [s11AutQuot_conj, s11_congr_conj]
+  rw [s11AutQuot_conj, congr_conj_eq]
   rfl
 
 @[expose] noncomputable def S11_rhoBar : ↥(Cen a.u) →* Wr2 (MulAut (alternatingGroup (Fin 6))) :=
@@ -72,7 +70,7 @@ theorem S11_card_ker : Nat.card (S11_rhoBar hb a).ker = 4 := by
   rw [S11_rhoBar_ker, (S11_pd hb a).ker_rho]
   have hF : Cen a.u ⊓ centralizer (a.L₁ : Set G) ⊓ centralizer ((conjSub t a.L₁ : Subgroup G) : Set G)
       = a.F₀ := by
-    rw [← a.CPE_eq, centralizer_sup_eq_inf, a.ub_eq, inf_assoc]
+    rw [← a.CPE_eq, LocalAnalysis.UniquenessCase.UC22.InS3.UC49.centralizer_sup_eq_inf, a.ub_eq, inf_assoc]
   have h4 : Nat.card a.F₀ = 4 := a.F₀_card a.d8_case
   rw [← h4, ← hF,
     ← Subgroup.card_map_of_injective (Cen a.u).subtype_injective,

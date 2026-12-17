@@ -3,6 +3,9 @@ module
 public import CFSG.HardMathSupport.Dickson.Sec6.I1431Fam.OrtHBlock
 public import CFSG.HardMathSupport.Dickson.Sec6.I1431Fam.PspHMain
 public import CFSG.HardMathSupport.Dickson.Sec6.I1431Fam.OrtHShell
+import CFSG.Mathlib.GroupTheory.IsSubnormal
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -18,15 +21,6 @@ section Setting
 
 variable {K : Type} [Field K] [Finite K] {V : Type} [AddCommGroup V] [Module K V]
   [FiniteDimensional K V] {Q : QuadraticForm K V}
-
-theorem t6orth_center_eq_bot_of_simple {T : Type*} [Group T] [IsSimpleGroup T]
-    (h : ∃ a b : T, a * b ≠ b * a) : Subgroup.center T = ⊥ := by
-  rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal (Subgroup.center T) with h1 | h1
-  · exact h1
-  · exfalso
-    obtain ⟨a, b, hab⟩ := h
-    have hb : b ∈ Subgroup.center T := h1 ▸ Subgroup.mem_top b
-    exact hab (Subgroup.mem_center_iff.1 hb a)
 
 theorem t6orth_data_orth (hO : CFSG.ComponentClassification.CatLeaf.LieOrderFormulasInput)
     (hQ : (QuadraticMap.polarBilin Q).Nondegenerate) (hpK : (3 : K) ≠ 0) {q : ℕ} (hq : 10 ≤ q)
@@ -107,9 +101,9 @@ theorem s1431_false_orth {K : Type} [Field K] [Finite K] {V : Type} [AddCommGrou
     · exact orderOf_eq_one_iff.mp h
     · omega
   have := hsimple
-  have hZ : Subgroup.center (ProjOrthDerived Q) = ⊥ := t6orth_center_eq_bot_of_simple hnonab
+  have hZ : Subgroup.center (ProjOrthDerived Q) = ⊥ := GorensteinWalter.Helpers.center_eq_bot_of_noncommutative hnonab
   exact t6orth_s1431_false_of_lift_blocks_sn π (QuotientGroup.mk'_surjective _) hker hZ3
-    (t6psph_conj_injective_of_center hZ) c hA
+    (conj_inj_of_center_bot hZ) c hA
     fun a ha3 hπa => t6orth_data_orth hO hQ hpK hq a ha3 (fun h => hπa (by rw [h, map_one]))
 
 end CFSG.HardMathSupport.Dickson.Sec6.I1431

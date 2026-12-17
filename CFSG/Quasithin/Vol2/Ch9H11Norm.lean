@@ -2,6 +2,7 @@ module
 
 public import CFSG.RankThree.PartOne.KC.EvenSymplecticSL2Automorphisms
 public import CFSG.Quasithin.Background.HL3WrNorm
+import CFSG.Mathlib.Algebra.CharP.Invertible
 
 public section
 
@@ -217,11 +218,6 @@ theorem trn_rho (p : SL₂ K × SL₂ K) : trn * rho p * trn = rho (p.2, p.1) :=
       Matrix.transpose_transpose, Matrix.mul_assoc]
 
 variable [CharP K 2]
-
-theorem eq_one_of_sq_eq_one {c : K} (h : c ^ 2 = 1) : c = 1 := by
-  have h2 : (2 : K) = 0 := CharP.cast_eq_zero K 2
-  have : (c - 1) ^ 2 = 0 := by linear_combination h + (1 - c) * h2
-  exact sub_eq_zero.mp (pow_eq_zero_iff (by norm_num) |>.mp this)
 
 theorem rho_injective : Function.Injective (rho (K := K)) := by
   rw [← MonoidHom.ker_eq_bot_iff, eq_bot_iff]

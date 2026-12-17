@@ -803,7 +803,7 @@ theorem exists_frobenius_exponent (σ : K ≃+* K) {n f : ℕ} (hf : Nat.card K 
     intro x
     have := RingHom.ext_zmod (σ.toRingHom.comp (algebraMap (ZMod 2) K)) (algebraMap (ZMod 2) K)
     exact congrArg (fun f => f x) this
-  let σa : K ≃ₐ[ZMod 2] K := AlgEquiv.ofRingEquiv hsig
+  let σa : K ≃ₐ[ZMod 2] K := AlgEquiv.ofCommutes _ hsig
   obtain ⟨m, hm⟩ := (FiniteField.bijective_frobeniusAlgEquivOfAlgebraic_pow (ZMod 2) K).2 σa
   have hF : ∀ (k : ℕ) (x : K), ((FiniteField.frobeniusAlgEquivOfAlgebraic (ZMod 2) K) ^ k) x =
       x ^ 2 ^ k := by

@@ -3,6 +3,8 @@ module
 public import CFSG.CGT.PushingUpLit.Defs
 public import CFSG.GroupTheory.Fitting.CharacteristicP
 public import CFSG.GroupTheory.LocalCores.Components
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
 
 public section
 
@@ -155,24 +157,6 @@ variable {G : Type} [Group G]
 @[expose] def blockZ (X : Subgroup G) : Subgroup G :=
   blockU X ⊓ Subgroup.centralizer (X : Set G)
 
-theorem oTwoIn_eq_map (X : Subgroup G) : oTwoIn X = (pCore 2 ↥X).map X.subtype := rfl
-
-theorem oTwoIn_le (X : Subgroup G) : oTwoIn X ≤ X := by
-  rintro _ ⟨h, -, rfl⟩
-  exact h.2
-
-theorem isPGroup_oTwoIn (X : Subgroup G) : IsPGroup 2 (oTwoIn X) :=
-  IsPGroup.map pCore_isPGroup X.subtype
-
-theorem normalizer_le_normalizer_oTwoIn (X : Subgroup G) :
-    Subgroup.normalizer (X : Set G) ≤ Subgroup.normalizer (oTwoIn X : Set G) := by
-  intro g hg
-  rw [Subgroup.mem_normalizer_iff]
-  intro c
-  refine ⟨fun hc => conj_mem_oTwoIn hg hc, fun hc => ?_⟩
-  have := conj_mem_oTwoIn (inv_mem hg) hc
-  simpa [mul_assoc] using this
-
 theorem blockU_le_oTwoIn (X : Subgroup G) : blockU X ≤ oTwoIn X := by
   refine Subgroup.commutator_le.2 fun r hr x hx => ?_
   have h1 : x * r⁻¹ * x⁻¹ ∈ oTwoIn X :=
@@ -181,7 +165,7 @@ theorem blockU_le_oTwoIn (X : Subgroup G) : blockU X ≤ oTwoIn X := by
   rw [this]
   exact mul_mem hr h1
 
-theorem blockU_le (X : Subgroup G) : blockU X ≤ X := (blockU_le_oTwoIn X).trans (oTwoIn_le X)
+theorem blockU_le (X : Subgroup G) : blockU X ≤ X := (blockU_le_oTwoIn X).trans (SixThree.oTwoIn_le X)
 
 theorem blockZ_le_blockU (X : Subgroup G) : blockZ X ≤ blockU X := inf_le_left
 
@@ -224,30 +208,15 @@ theorem map_shortU_subtype (X : Subgroup G) : (shortU ↥X).map X.subtype = bloc
   rw [Subgroup.map_commutator, Subgroup.map_top, Subgroup.range_subtype]
   rfl
 
-theorem map_center_subtype (X : Subgroup G) :
-    (Subgroup.center ↥X).map X.subtype = X ⊓ Subgroup.centralizer (X : Set G) := by
-  ext g
-  constructor
-  · rintro ⟨c, hc, rfl⟩
-    refine Subgroup.mem_inf.2 ⟨c.2, ?_⟩
-    rw [Subgroup.mem_centralizer_iff]
-    intro y hy
-    have := Subgroup.mem_center_iff.1 hc ⟨y, hy⟩
-    exact congrArg Subtype.val this
-  · intro hg
-    obtain ⟨hgX, hg⟩ := Subgroup.mem_inf.1 hg
-    refine ⟨⟨g, hgX⟩, Subgroup.mem_center_iff.2 fun y => ?_, rfl⟩
-    exact Subtype.ext (Subgroup.mem_centralizer_iff.1 hg y y.2)
-
 theorem map_shortC_subtype (X : Subgroup G) : (shortC ↥X).map X.subtype = blockZ X := by
   unfold shortC blockZ
-  rw [Subgroup.map_inf _ _ _ X.subtype_injective, map_shortU_subtype, map_center_subtype,
+  rw [Subgroup.map_inf _ _ _ X.subtype_injective, map_shortU_subtype, map_center,
     ← inf_assoc, inf_eq_left.2 (blockU_le X)]
 
 theorem oTwoIn_map_equiv {G' : Type} [Group G'] (f : G ≃* G') (X : Subgroup G) :
     oTwoIn (X.map (f : G →* G')) = (oTwoIn X).map (f : G →* G') := by
   have hp := pCore_map_iso 2 (f.subgroupMap X)
-  rw [oTwoIn_eq_map, oTwoIn_eq_map, ← hp, Subgroup.map_map, Subgroup.map_map]
+  rw [ThreeFromEight.oTwoIn_eq_map, ThreeFromEight.oTwoIn_eq_map, ← hp, Subgroup.map_map, Subgroup.map_map]
   rfl
 
 variable [Finite G]
@@ -317,5 +286,39 @@ theorem IsBlockOf.map_conj {X : Subgroup G} (hX : IsBlockOf X) (g : G) :
     isShortGroup_of_mulEquiv ((MulAut.conj g).subgroupMap X) hX.2⟩
 
 end Ambient
+
+end CFSG.CGT.PushingUpLit
+
+end
+
+namespace CFSG.CGT.PushingUpLit.Glue
+open CFSG
+open CFSG.CGT.PushingUpLit
+open scoped commutatorElement
+variable {G : Type} [Group G]
+
+public theorem oTwoIn_le_centralizerModCore (Y : Subgroup G) : oTwoIn Y ≤ centralizerModCore Y := by
+  intro c hc
+  refine ⟨Subgroup.le_normalizer (SixThree.oTwoIn_le Y hc), fun x hx => ?_⟩
+  have : ⁅c, x⁆ ∈ ⁅oTwoIn Y, Y⁆ := Subgroup.commutator_mem_commutator hc hx
+  exact blockU_le_oTwoIn Y this
+
+end CFSG.CGT.PushingUpLit.Glue
+
+namespace CFSG.CGT.PushingUpLit
+open CFSG
+open CFSG.RankThree.PartOne
+
+public theorem not_isPGroup_of_isShortGroup {G : Type} [Group G] [Finite G] {X : Subgroup G}
+    (hX : IsShortGroup ↥X) : ¬ IsPGroup 2 X := by
+  intro hp
+  have hle : X ≤ ⊥ := noTwoQuot_of_short hX ⊥
+    (fun g _ n hn => by
+      rw [Subgroup.mem_bot] at hn
+      simp [hn])
+    (fun g hg => by
+      obtain ⟨k, hk⟩ := hp ⟨g, hg⟩
+      exact ⟨k, by simpa using congrArg Subtype.val hk⟩)
+  exact blockU_ne_bot_of_short hX (le_bot_iff.1 ((blockU_le X).trans hle))
 
 end CFSG.CGT.PushingUpLit

@@ -15,7 +15,7 @@ private theorem factorization_five_mul
     (5 * n).factorization 5 =
       1 + n.factorization 5 := by
   rw [Nat.factorization_mul (by norm_num) hn,
-    Finsupp.add_apply,
+    add_apply,
     (show Nat.Prime 5 by norm_num).factorization,
     Finsupp.single_eq_same]
 
@@ -85,12 +85,12 @@ theorem five_point_stabilizer_card_not_five_exponent_three
       rcases hHcard with hHcard | hHcard
       · rw [S.card_eq_multiplicity, hPcard, hHcard,
           Nat.factorization_mul (by norm_num) (by norm_num),
-          Finsupp.add_apply, hfactorizationOrbit,
+          add_apply, hfactorizationOrbit,
           hfactorizationFirst]
         norm_num
       · rw [S.card_eq_multiplicity, hPcard, hHcard,
           Nat.factorization_mul (by norm_num) (by norm_num),
-          Finsupp.add_apply, hfactorizationOrbit,
+          add_apply, hfactorizationOrbit,
           hfactorizationSecond]
         norm_num
     exact

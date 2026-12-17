@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.ComponentInitial.SymplecticHigherSylow
 public import CFSG.LocalAnalysis.ComponentInitial.SymplecticHigherBorel
+import CFSG.Shared.LocalAnalysis.ComponentInitial.SymplecticTorusWeylMatrices
 
 public noncomputable section
 
@@ -96,7 +97,7 @@ theorem eq_projStabilizer_of_isCoatom {M : Subgroup (StatedProj (StatedSp r K))}
   have hMA : M = A.map (proj r K) := (map_comap_eq_self_of_surjective proj_surjective M).symm
   obtain ⟨hAI, -⟩ := borel_overgroups A hBA
   obtain ⟨d, hdmem⟩ : (borelCuts K A).Nonempty := by
-    rw [Set.nonempty_iff_ne_empty]
+    rw [← Set.ne_empty_iff_nonempty]
     intro h
     apply hM.1
     rw [hMA, hAI, h, flagStabilizer_empty, map_top_of_surjective _ proj_surjective]

@@ -1,6 +1,9 @@
 module
 public import CFSG.LocalAnalysis.WeakClosure81.OddCentral.ActionTI
 public import CFSG.LocalAnalysis.WeakClosure81.OddCentral.InvSets
+import CFSG.Init.Data.Fin.Basic
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 public section
 namespace CFSG.LocalAnalysis.WeakClosure81.OddCentral
 open Subgroup
@@ -86,7 +89,7 @@ theorem fix_sq (hL : LiftData A P θ Lift) (hPodd : Odd (Nat.card P)) {e : Fin 3
     have hsq : (e i * e j) * (e i * e j) = 1 := by
       rw [show e i * e j * (e i * e j) = e i * (e j * e i) * e j by group, ← hec i j,
         show e i * (e i * e j) * e j = (e i * e i) * (e j * e j) by group, he i, he j, one_mul]
-    have h1 := eq_one_of_sq_of_odd hPodd (by rw [hprod]; exact P.mul_mem hxP hxP) hsq
+    have h1 := QuasithinUnique.Setup.X5.eq_one_of_involution_mem_odd hPodd (by rw [hprod]; exact P.mul_mem hxP hxP) hsq
     exact hen i j hij (by rw [← mul_right_cancel_iff (a := e j), he j, h1])
   have hTI2 : TIPair (A := A) ((θ x)⁻¹ * w i * θ x) (w j) := by
     have hlift := hL.move _ _ (hw i) x⁻¹ (P.inv_mem hxP)
@@ -199,7 +202,7 @@ theorem false_of_frame [Finite A] (hL : LiftData A P θ Lift) (h2 : ∀ a : A, a
   have hcz : ∀ x ∈ Z₀, c * x * c⁻¹ = x⁻¹ → x = 1 := by
     intro x hx hcx
     have hxc : c * x * c⁻¹ = x := by rw [mem_center_iff.mp (hZc hx) c]; group
-    exact eq_one_of_sq_of_odd hPodd (hZP hx) (by
+    exact QuasithinUnique.Setup.X5.eq_one_of_involution_mem_odd hPodd (hZP hx) (by
       calc x * x = x * (c * x * c⁻¹)⁻¹ := by rw [hcx, inv_inv]
         _ = 1 := by rw [hxc, mul_inv_cancel])
   have hC : ∀ c₀ ∈ P, c * c₀ * c⁻¹ = c₀⁻¹ → ∀ a : A, θ c₀ • a = a := by

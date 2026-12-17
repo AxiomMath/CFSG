@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenSeven3SevenAct
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenSeven3SevenBlock
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
 
 public section
 
@@ -140,7 +141,7 @@ theorem SevenCfg.le_normalizer (h : SevenCfg M L Z) :
     M ≤ normalizer (L : Set (MulAut W)) := by
   intro g hgM
   by_contra hgn
-  have hZ : Z ∈ conjSubs M Z := ⟨1, M.one_mem, (s16c167_map_one_aut Z).symm⟩
+  have hZ : Z ∈ conjSubs M Z := ⟨1, M.one_mem, (Quasithin.n5_map_one Z).symm⟩
   have hgZ : Z.map g.toMonoidHom ∈ conjSubs M Z := SevenCfg.map_mem hgM hZ
   have h1 := s16c167_conj_fix_of_not_normalizer h hgM hgn hgZ (h.exists_ne_of_mem hgZ)
   obtain ⟨l, hl, z, hz, hlz⟩ := h.exists_ne_of_mem hZ

@@ -6,6 +6,7 @@ public import CFSG.GH74.GLS.Stage4.HexWeights
 public import CFSG.CharacterTheory.Semidihedral.ElementStructure
 public import CFSG.GH74.GLS.IVK.L2.Torus
 public import CFSG.GH74.GLS.IVK.L2.TorusGeneral
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -24,9 +25,9 @@ theorem hinv_sup {H A B : Subgroup G} (hA : HInv H A) (hB : HInv H B) : HInv H (
   have hle : A ⊔ B ≤ (A ⊔ B).comap (MulAut.conj h).toMonoidHom := by
     refine sup_le (fun y hy => ?_) (fun y hy => ?_)
     · rw [Subgroup.mem_comap]
-      exact mem_sup_left (by simpa [MulAut.conj_apply] using hA h hh y hy)
+      exact Subgroup.mem_sup_left (by simpa [MulAut.conj_apply] using hA h hh y hy)
     · rw [Subgroup.mem_comap]
-      exact mem_sup_right (by simpa [MulAut.conj_apply] using hB h hh y hy)
+      exact Subgroup.mem_sup_right (by simpa [MulAut.conj_apply] using hB h hh y hy)
   have := hle hx
   rw [Subgroup.mem_comap] at this
   simpa [MulAut.conj_apply] using this
@@ -164,7 +165,7 @@ theorem hinv_sup_two {H A B M : Subgroup G} (hcomm : ∀ a ∈ A, ∀ b ∈ B, a
   have hMB := hBirr.inf hBH hM
   refine ⟨?_, hMA, hMB⟩
   intro m hm
-  obtain ⟨a₀, ha₀, b₀, hb₀, hm'⟩ := (mem_sup_iff_of_comm hcomm m).1 (hMle hm)
+  obtain ⟨a₀, ha₀, b₀, hb₀, hm'⟩ := (mem_sup_iff_of_comm' hcomm m).1 (hMle hm)
   have hcomm' : ∀ b ∈ B, ∀ a ∈ A, b * a = a * b := fun b hb a ha => (hcomm a ha b hb).symm
   set PA := projSub A B M hcomm with hPAdef
   set PB := projSub B A M hcomm' with hPBdef

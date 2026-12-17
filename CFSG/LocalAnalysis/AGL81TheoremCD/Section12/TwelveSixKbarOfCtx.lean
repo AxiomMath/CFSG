@@ -39,7 +39,6 @@ public import CFSG.LocalAnalysis.AGL81TheoremCD.Section12.PCoreCharacteristic
 public import CFSG.LocalAnalysis.AGL81TheoremCD.Section12.TwelveTenFinalAD
 public import CFSG.LocalAnalysis.AGL81TheoremCD.Section12.TwelveThreeConclusion
 public import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.ONanIdentOffCharGen
-public import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.ONanMonsterThreeCase
 public import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.ONanParabPrime
 public import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.ONanSmallAutFix
 public import CFSG.LocalAnalysis.AGLEmbedding.OneLieZZK0ShapeFacts
@@ -76,7 +75,6 @@ public import CFSG.LocalAnalysis.SeitzReduction.TwistedE6PilotCatOmegaMinusSpora
 public import CFSG.LocalAnalysis.SeitzReduction.UnitaryPilotCatAssembly
 public import CFSG.LocalAnalysis.UniquenessCase.PartOne.Section7.KInputsSolvableOf
 public import Certificates.Certificate431009
-public import Certificates.Certificate431010
 
 public section
 

@@ -163,7 +163,7 @@ theorem letRep_HC :
   intro j hj
   have hj3 : j < 3 := hj
   have hrep := rep_HC hj3
-  have hp : permOK 8330 14 (mask 14) (8330 * 14) (HC j) (HCI j) = true := allN_ct ch7223kHI j hj3
+  have hp : permOK 8330 14 (mask 14) (8330 * 14) (HC j) (HCI j) = true := CFSG.KC.WordPts.allN_tt ch7223kHI j hj3
   obtain ⟨h1, h2⟩ := rep_permOfArr (Orb.isInvA_unpack hp)
   have e := h1.unique hrep
   rw [e] at h2

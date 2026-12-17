@@ -5,6 +5,7 @@ public import CFSG.LocalAnalysis.ComponentClassification.HarrisLit82T1P54Central
 public import CFSG.LocalAnalysis.ComponentClassification.TBLitSwap
 public import CFSG.GH74.GLS.IVK.Lifted.SL2Aut
 public import CFSG.LocalAnalysis.ComponentClassification.HarrisLit82T1F3Sat
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
 
 public noncomputable section
 
@@ -45,7 +46,7 @@ theorem inv_mul_mem_pPrimeCore_of_involutions {H : Type*} [Group H] [Finite H]
     · rw [← map_pow, ← map_pow, hz2, map_one, map_one]
     · have h2 := orderOf_dvd_natCard (⟨z, hmem z h1⟩ : pPrimeCore 2 H)
       rw [Subgroup.orderOf_mk, hz] at h2
-      exact (Nat.not_even_iff_odd.mpr GSThmB.OddQuot.odd_card_pPrimeCore)
+      exact (Nat.not_even_iff_odd.mpr Burgoyne.C.odd_card_pPrimeCore)
         (even_iff_two_dvd.mpr h2)
   refine hmem _ ?_
   rw [map_mul, map_mul, map_inv, map_inv, key x hx, key y hy, inv_mul_cancel]
@@ -62,9 +63,9 @@ theorem map_isSubnormal_of_central (hα : Function.Surjective α) (hk : α.ker �
   obtain ⟨hle, hn⟩ := normal_map_centralizer hα hk u
   have hsn : ((J.map α).subgroupOf ((centralizer ({u} : Set G)).map α)).IsSubnormal := by
     have h1 := hJs.map (α.subgroupMap_surjective (centralizer ({u} : Set G)))
-    rwa [GSThmB.OddQuot.map_subgroupOf_subgroupMap α hJC] at h1
+    rwa [map_subgroupMap_subgroupOf α hJC] at h1
   exact ⟨(map_mono hJC).trans hle,
-    CFSG.GroupTheory.isSubnormal_subgroupOf_trans (map_mono hJC) hle hsn hn.isSubnormal⟩
+    fj_isSubnormal_subgroupOf_trans (map_mono hJC) hle hsn hn.isSubnormal⟩
 
 omit [Finite G] [Finite Y] in
 theorem ker_subgroupMap_eq_bot (hk : α.ker ≤ center G) {J : Subgroup G}
@@ -148,7 +149,7 @@ theorem RawF3.concl3 (hq : IsQuasisimple G) (hα : Function.Surjective α)
     · exact .inr (by rw [← map_mul]; exact mem_map_of_mem α h1)
   obtain ⟨hS₁, ⟨E₁⟩⟩ := isSolvableTwoComponentIn_map_sup hα hk hJ₁C hJ₁s hJ₁Z e₁
   have huS₁ : α u ∈ J₁.map α ⊔ (pPrimeCore 2 ↥(centralizer {α u})).map
-      (centralizer {α u}).subtype := mem_sup_left (mem_map_of_mem α huJ₁)
+      (centralizer {α u}).subtype := Subgroup.mem_sup_left (mem_map_of_mem α huJ₁)
   have huZY : α u ∉ Open.fusionZStar Y := not_mem_fusionZStar hqY hu2' huZ'
   rcases hJ₂ with ⟨hJ₂, hqJ₂, τ', n', hlie⟩ | ⟨hJ₂C, hJ₂s, hJ₂Z, ⟨e₂⟩⟩
   ·
@@ -169,7 +170,7 @@ theorem RawF3.concl3 (hq : IsQuasisimple G) (hα : Function.Surjective α)
       exact Subtype.ext (h1 g)
     obtain ⟨z₂⟩ := nonempty_center_quot_equiv hqJ₂ (α.subgroupMap_surjective J₂) hk₂
     have hlie' : Blueprint.LieModel (↥(J₂.map α) ⧸ Open.fusionZStar ↥(J₂.map α)) τ' n' 3 1 :=
-      GSThmB.OddQuot.lieModel_of_equiv (z₂.trans (QuotientGroup.quotientMulEquivOfEq
+      Blueprint.LieModel.of_mulEquiv (z₂.trans (QuotientGroup.quotientMulEquivOfEq
         (fusionZStar_eq_center_of_isQuasisimple hq₂ h2₂).symm)) hlie
     refine ⟨α u, hu2', huZY, _, J₂.map α, hS₁, huS₁, ⟨E₁⟩, .inl ⟨hT₂, τ', n', hlie'⟩,
       fun h1 => ?_, hwt⟩
@@ -180,18 +181,18 @@ theorem RawF3.concl3 (hq : IsQuasisimple G) (hα : Function.Surjective α)
   ·
     obtain ⟨hS₂, ⟨E₂⟩⟩ := isSolvableTwoComponentIn_map_sup hα hk hJ₂C hJ₂s hJ₂Z e₂
     refine ⟨α u, hu2', huZY, _, _, hS₁, huS₁, ⟨E₁⟩, .inr ⟨hS₂, ⟨E₂⟩⟩, fun h1 => ?_,
-      hwt.imp (fun h1 => mem_sup_left h1) (fun h1 => mem_sup_left h1)⟩
+      hwt.imp (fun h1 => Subgroup.mem_sup_left h1) (fun h1 => Subgroup.mem_sup_left h1)⟩
     have hwS : w ∈ J₁.map α ⊔ (pPrimeCore 2 ↥(centralizer {α u})).map
         (centralizer {α u}).subtype := by
       rw [h1]
-      exact mem_sup_left hwJ
+      exact Subgroup.mem_sup_left hwJ
     have hO := inv_mul_mem_pPrimeCore_of_involutions E₁ (x := ⟨α u, huS₁⟩) (y := ⟨w, hwS⟩)
       (by rw [Subgroup.orderOf_mk]; exact hu2') (by rw [Subgroup.orderOf_mk]; exact hw2)
     have h2 := orderOf_dvd_natCard (⟨_, hO⟩ : pPrimeCore 2 _)
     rw [Subgroup.orderOf_mk, ← Subgroup.orderOf_coe, Subgroup.coe_mul, Subgroup.coe_inv] at h2
     change orderOf ((α u)⁻¹ * w) ∣ _ at h2
     rw [hwu] at h2
-    exact (Nat.not_even_iff_odd.mpr GSThmB.OddQuot.odd_card_pPrimeCore)
+    exact (Nat.not_even_iff_odd.mpr Burgoyne.C.odd_card_pPrimeCore)
       (even_iff_two_dvd.mpr h2)
 
 end Concl

@@ -5,6 +5,7 @@ public import CFSG.HardMathSupport.Cooperstein.Coordinator.CurtisExc.E8Reduction
 import CFSG.LocalAnalysis.WeakClosure81.GF2Reps135C2ExcPeriodic
 import CFSG.HardMathSupport.Cooperstein.Coordinator.CurtisExc.E8MinDegAll
 public import CFSG.RankThree.PartOne.S11d.OutAbstract
+import CFSG.Shared.Mathlib.RepresentationTheory.Irreducible
 
 public section
 

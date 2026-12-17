@@ -64,7 +64,7 @@ theorem exists_module_sl34_13820b
   have h1 : IsPSL 3 2 2 ((↥K ⧸ CFSG.pCore 2 ↥K) ⧸ Subgroup.center (↥K ⧸ CFSG.pCore 2 ↥K)) :=
     IsPSL.of_mulEquiv (QuotientGroup.congr _ _ e₁.symm (Subgroup.map_center_eq e₁.symm)) hL34
   have hq := S.isQuasisimple_modO2 h36c h139 h1334 h13 hS hH hK
-  have hcQZ := A5.card_of_isPSL34 h1
+  have hcQZ := Ch1Four.card_of_isPSL_three_four h1
   have hcQ : Nat.card (↥K ⧸ CFSG.pCore 2 ↥K) = 60480 := by
     rw [Subgroup.card_eq_card_quotient_mul_card_subgroup
       (Subgroup.center (↥K ⧸ CFSG.pCore 2 ↥K)), hcQZ, hZ]
@@ -111,7 +111,7 @@ theorem exists_module_sl34_13820b
   have hq2 := hA.qOf_VT hDD.exp
   have hcL : Nat.card ↥(autIH (fsuV1 T V) I H K) = 60480 := by
     rw [Subgroup.card_eq_card_quotient_mul_card_subgroup
-      (Subgroup.center ↥(autIH (fsuV1 T V) I H K)), A5.card_of_isPSL34 hL'34]
+      (Subgroup.center ↥(autIH (fsuV1 T V) I H K)), Ch1Four.card_of_isPSL_three_four hL'34]
     rw [hZ] at hdZ
     rcases (Nat.dvd_prime Nat.prime_three).mp hdZ with h | h
     · exfalso
@@ -265,7 +265,7 @@ theorem exists_module_sl34_13820b
       simp [MulAut.mul_apply]
     have hcZ : Nat.card (Subgroup.center ↥Lk) = 3 := by
       have h1 := Subgroup.card_eq_card_quotient_mul_card_subgroup (Subgroup.center ↥Lk)
-      rw [hcL, A5.card_of_isPSL34 hL'34] at h1
+      rw [hcL, Ch1Four.card_of_isPSL_three_four hL'34] at h1
       omega
     have hzZ : (⟨z, hzL⟩ : ↥Lk) ∈ Subgroup.center ↥Lk := by
       rw [Subgroup.mem_center_iff]

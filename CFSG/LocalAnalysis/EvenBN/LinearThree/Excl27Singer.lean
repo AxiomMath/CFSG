@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.EvenBN.LinearThree.ModelAut
 public import CFSG.LocalAnalysis.EvenBN.LinearThree.Excl27Linear
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Shared.Mathlib.Algebra.Group.End
 
 public section
 
@@ -210,7 +212,7 @@ theorem exists_orderOf_eq_dualAut_eq_inv {f : ℕ} (hf : 1 ≤ f) (hK : Nat.card
       htrans.2.2.2.2.1, hit, ← map_mul, mul_inv_cancel, map_one]
   set p := (dualAut 3 K)⁻¹ (proj 3 K HS) with hp
   have hup : u = dualAut 3 K * MulAut.conj p := by
-    have h1 := CFSG.SeitzReduction.LinearPilot.mulAut_mul_conj_mul_inv_eq_conj
+    have h1 := Fischer.mul_conj_mul_inv
       (dualAut 3 K)⁻¹ (proj 3 K HS)
     rw [inv_inv] at h1
     rw [hp, ← h1, hu, conjAut_toGL]

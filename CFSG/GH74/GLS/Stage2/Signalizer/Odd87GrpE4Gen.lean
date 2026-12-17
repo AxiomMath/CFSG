@@ -50,14 +50,9 @@ theorem pCore_two_eq_bot_of_no_invol {J : Subgroup A} (hJ : IsComponent J)
   exact pCore_le_centralizer_comp hJ 2 u.2
 
 omit [Finite A] in
-theorem layer_eq_of_unique {J : Subgroup A} (hJ : IsComponent J)
-    (h : ∀ J' : Subgroup A, IsComponent J' → J' = J) : layer A = J :=
-  le_antisymm (sSup_le fun J' hJ' => (h J' hJ').le) (le_sSup hJ)
-
-omit [Finite A] in
 theorem normal_of_unique {J : Subgroup A} (hJ : IsComponent J)
     (h : ∀ J' : Subgroup A, IsComponent J' → J' = J) : J.Normal := by
-  have := layer_eq_of_unique hJ h
+  have := Ivk8.P2S2.layer_eq_of_forall_eq hJ h
   have hc := CFSG.LocalCores.layer_characteristic (G := A)
   rw [← this]
   infer_instance

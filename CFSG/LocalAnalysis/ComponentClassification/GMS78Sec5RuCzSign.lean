@@ -1,6 +1,7 @@
 module
 
 public import Certificates.Data.GMS78RuCzPres
+import CFSG.Mathlib.Data.Fin.Basic
 
 public section
 
@@ -30,9 +31,6 @@ theorem wordOfCodes_single : ∀ c (hc : c < 20),
     wordOfCodes 10 [c] = [(⟨c / 2, by omega⟩, c % 2 == 0)] := by
   decide
 
-theorem ofNat_eq_mk {n : ℕ} (h : n < 10) : Fin.ofNat 10 n = ⟨n, h⟩ :=
-  Fin.ext (by rw [Fin.val_ofNat, Nat.mod_eq_of_lt h])
-
 theorem lift_mk_wordOfCodes (x : Fin 10 → G) {w : List ℕ} (hw : ∀ c ∈ w, c < 20) :
     FreeGroup.lift x (FreeGroup.mk (wordOfCodes 10 w)) = evalC (fun i => x (Fin.ofNat 10 i)) w := by
   induction w with
@@ -43,7 +41,7 @@ theorem lift_mk_wordOfCodes (x : Fin 10 → G) {w : List ℕ} (hw : ∀ c ∈ w,
     have e : wordOfCodes 10 (c :: w) = wordOfCodes 10 [c] ++ wordOfCodes 10 w := by
       simp only [wordOfCodes, List.flatMap_cons, List.flatMap_nil, List.append_nil]
     rw [e, ← FreeGroup.mul_mk, map_mul, ih hw', wordOfCodes_single c hc, evalC,
-      ofNat_eq_mk (show c / 2 < 10 by omega)]
+      yFinOfNat_eq (show c / 2 < 10 by omega)]
     congr 1
     rcases Nat.mod_two_eq_zero_or_one c with h2 | h2
     · simp only [h2, ↓reduceIte]
@@ -210,7 +208,7 @@ theorem czSign_of
     rw [← evalC_twist ht2, ← evalC_mul_central g _ (ite_mem_center htc)]
     refine evalC_congr fun c hc => ?_
     have hc' : c / 2 < 10 := by have := hw c hc; omega
-    simp only [hgyd, hg, ofNat_eq_mk hc']
+    simp only [hgyd, hg, yFinOfNat_eq hc']
     by_cases h9 : c / 2 = 9
     · have h9' : (⟨c / 2, hc'⟩ : Fin 10) = 9 := Fin.ext h9
       rw [ite_eq_left h9, h9', hy9]

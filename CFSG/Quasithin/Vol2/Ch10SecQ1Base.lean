@@ -109,15 +109,6 @@ theorem nonempty_mulEquiv_quotient_of_isShapeGroup
   have := nontrivial_of_isShapeGroup hX
   exact nonempty_mulEquiv_of_surjective hGZ φ hφ
 
-theorem ne_bot_of_isQuasisimple {H : Type} [Group H] {N : Subgroup H}
-    (hN : CFSG.IsQuasisimple ↥N) : N ≠ ⊥ := by
-  rintro rfl
-  have := hN.2.1.toNontrivial
-  obtain ⟨a, b, hab⟩ := exists_pair_ne (↥(⊥ : Subgroup H) ⧸ Subgroup.center ↥(⊥ : Subgroup H))
-  obtain ⟨x, rfl⟩ := QuotientGroup.mk_surjective a
-  obtain ⟨y, rfl⟩ := QuotientGroup.mk_surjective b
-  exact hab (congrArg _ (Subsingleton.elim x y))
-
 theorem eq_commutator_of_isPerfect {H : Type} [Group H] (N : Subgroup H) [N.Normal]
     [Group.IsPerfect ↥N] (hN : N ≠ ⊥) (hs : IsSimpleGroup ↥(commutator H)) :
     N = commutator H := by

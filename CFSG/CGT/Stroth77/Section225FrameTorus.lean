@@ -3,6 +3,7 @@ module
 public import CFSG.Assembly.LowTwoRankDefs
 public import CFSG.Assembly.RankThreeEvenDefs
 public import CFSG.CGT.Stroth77.TorusMat
+import CFSG.Mathlib.Data.ZMod.Defs
 
 public section
 
@@ -12,16 +13,10 @@ open Matrix
 
 namespace Stroth225Frame
 
-theorem two_mul_two_pow_pred_eq_zero (n : ℕ) : (2 : ZMod (2 ^ n)) * 2 ^ (n - 1) = 0 := by
-  rcases n with _ | n
-  · decide
-  · rw [Nat.add_sub_cancel, ← pow_succ']
-    exact_mod_cast ZMod.natCast_self (2 ^ (n + 1))
-
 @[expose] def halfHom (n : ℕ) : ZMod 2 →+ ZMod (2 ^ n) :=
   ZMod.lift 2 ⟨zmultiplesHom (ZMod (2 ^ n)) ((2 : ZMod (2 ^ n)) ^ (n - 1)), by
     rw [zmultiplesHom_apply, Nat.cast_ofNat, two_zsmul, ← two_mul]
-    exact two_mul_two_pow_pred_eq_zero n⟩
+    exact two_mul_two_pow_pred n⟩
 
 theorem halfHom_zero (n : ℕ) : halfHom n 0 = 0 := map_zero _
 
@@ -60,14 +55,6 @@ theorem eq_halfHom_of_two_mul_eq_zero {n : ℕ} (hn : 1 ≤ n) {x : ZMod (2 ^ n)
   simp only [zmultiplesHom_apply, Nat.add_sub_cancel, zsmul_eq_mul]
   push_cast
   ring
-
-theorem two_pow_pred_ne_zero {n : ℕ} (hn : 1 ≤ n) : (2 : ZMod (2 ^ n)) ^ (n - 1) ≠ 0 := by
-  intro h
-  have h' : (((2 ^ (n - 1) : ℕ) : ℤ) : ZMod (2 ^ n)) = 0 := by exact_mod_cast h
-  rw [ZMod.intCast_zmod_eq_zero_iff_dvd] at h'
-  have hlt : 2 ^ (n - 1) < 2 ^ n := Nat.pow_lt_pow_right (by norm_num) (by omega)
-  have := Int.le_of_dvd (by positivity) h'
-  exact absurd (by exact_mod_cast this : 2 ^ n ≤ 2 ^ (n - 1)) (by omega)
 
 theorem halfHom_injective {n : ℕ} (hn : 1 ≤ n) : Function.Injective (halfHom n) := by
   refine (injective_iff_map_eq_zero (halfHom n)).mpr fun y hy => ?_

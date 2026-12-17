@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.ComponentClassification.OddSelectorRowSFacts
 public import CFSG.LocalAnalysis.ComponentClassification.OddSelectorAut
 public import CFSG.LocalAnalysis.ComponentClassification.OddSelectorInner
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
 
 public noncomputable section
 
@@ -98,7 +99,7 @@ theorem rowS_lift_eq (htwo : (2 : k) ≠ 0) (hsq : B ^ 2 = GeneralLinearGroup.sc
   have hL' : CFSG.IsComponent (Xh.subgroupOf (centralizer {B})) :=
     (isComponentOf_iff_isComponent_subgroupOf hXh.1).mp hXh
   set e := rowSCentralizerEquiv hsq hd with he
-  have hL'' := isComponent_map_of_isComponent e hL'
+  have hL'' := LocalCores.isComponent_map_mulEquiv e hL'
   set L'' := (Xh.subgroupOf (centralizer {B})).map e.toMonoidHom with hL''def
   have : Group.IsPerfect L'' := hL''.1.1
   have : Nontrivial L'' := CFSG.LocalCores.isQuasisimple_nontrivial hL''.1
@@ -133,15 +134,6 @@ theorem rowS_lift_eq (htwo : (2 : k) ≠ 0) (hsq : B ^ 2 = GeneralLinearGroup.sc
     exact this
 
 end Component
-
-theorem map_mulAut_one_eq {G : Type*} [Group G] (H : Subgroup G) :
-    H.map (1 : MulAut G).toMonoidHom = H := by
-  ext x
-  constructor
-  · rintro ⟨y, hy, rfl⟩
-    exact hy
-  · intro hx
-    exact ⟨x, hx, rfl⟩
 
 section Row
 
@@ -290,7 +282,7 @@ theorem inner_inf_centralizer_rowSU :
         calc Y' * rowSU μ Ψ = (Y' * rowSU μ Ψ * Y'⁻¹) * Y' := by group
           _ = rowSU μ Ψ * Y' := by rw [hc]
       obtain ⟨g, hg⟩ := exists_rowSPi_of_commute μ Ψ hYU
-      refine mem_sup_left ⟨g, ?_, by rw [MonoidHom.comp_apply, ← hg]⟩
+      refine Subgroup.mem_sup_left ⟨g, ?_, by rw [MonoidHom.comp_apply, ← hg]⟩
       rw [SetLike.mem_coe, mem_normFourthPowers]
       refine ⟨1, ?_⟩
       rw [← det_rowSPi μ Ψ, ← hg, ← GeneralLinearGroup.val_det_apply, hdet]
@@ -301,7 +293,7 @@ theorem inner_inf_centralizer_rowSU :
           _ = _ := by rw [hc]
       obtain ⟨g, hg⟩ := exists_rowSPi_of_anticommute μ Ψ hYU
       rw [hg, map_mul]
-      refine mul_mem (mem_sup_left ⟨g, ?_, rfl⟩) (mem_sup_right (mem_zpowers _))
+      refine mul_mem (Subgroup.mem_sup_left ⟨g, ?_, rfl⟩) (Subgroup.mem_sup_right (mem_zpowers _))
       rw [SetLike.mem_coe, mem_normFourthPowers]
       refine ⟨1, ?_⟩
       have h1 := congrArg (fun X : GL (Fin 4) k => (X : Matrix (Fin 4) (Fin 4) k).det) hg
@@ -403,7 +395,7 @@ theorem selectorRowS_of_inner {A : Type} [Group A] {W : Subgroup A} {a : A} {L :
   set Ψ := rowSPsi hsq hd with hΨ
   have hU : rowSU μ Ψ = B := rowSU_rowSPsi hsq hd
   have hρa' : ρ a = conjAut 4 k (rowSU μ Ψ) := by rw [hU, hρa]
-  have hid := map_mulAut_one_eq (G := MulAut (projectiveSL 4 k))
+  have hid := LieType.Chevalley.map_mulAut_one (G := MulAut (projectiveSL 4 k))
   have hc1 : MulAut.conj (conjAut 4 k 1) = 1 := by rw [map_one, map_one]
   have hcompEq : ∀ X, CFSG.Assembly.IsComponentOf X
       (OuterAutomorphisms.inner (projectiveSL 4 k) ⊓ centralizer {ρ a}) → X = rowSJ μ Ψ := by

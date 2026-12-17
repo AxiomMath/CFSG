@@ -152,7 +152,7 @@ theorem bar2_autSub_mulEquiv {W : Type} [CommGroup W] [Finite W]
   have hPp : IsPGroup 2 (CFSG.pCore 2 ↥H) := CFSG.pCore_isPGroup (p := 2) (G := ↥H)
   have hPnormal : (CFSG.pCore 2 ↥H).Normal := CFSG.pCore_normal (p := 2) (G := ↥H)
   have hPmapLe : (CFSG.pCore 2 ↥H).map φ ≤ CFSG.pCore 2 ↥(autSub H U) :=
-    CFSG.BaerSuzuki.Helpers.le_pCore_of_normal_isPGroup (hPnormal.map φ hφsurj) (hPp.map φ)
+    SteinbergCC.le_pCore_of_normal_of_isPGroup (hPnormal.map φ hφsurj) (hPp.map φ)
   let ψ : ↥H →* Bar2 (autSub H U) :=
     (QuotientGroup.mk' (CFSG.pCore 2 ↥(autSub H U))).comp φ
   have hψsurj : Function.Surjective ψ :=
@@ -167,7 +167,7 @@ theorem bar2_autSub_mulEquiv {W : Type} [CommGroup W] [Finite W]
     have hxR : x ∈ (CFSG.pCore 2 ↥(autSub H U)).comap φ := by
       rw [Subgroup.mem_comap]
       exact hx3
-    exact CFSG.BaerSuzuki.Helpers.le_pCore_of_normal_isPGroup
+    exact SteinbergCC.le_pCore_of_normal_of_isPGroup
       (Subgroup.Normal.comap (CFSG.pCore_normal (p := 2) (G := ↥(autSub H U))) φ)
       ((CFSG.pCore_isPGroup (p := 2) (G := ↥(autSub H U))).comap_of_ker_isPGroup φ
         hφkerP) hxR
@@ -232,7 +232,7 @@ theorem w4Lem4_16b_of_w4Lem4_16 (h : W4Lem4_16) : W4Lem4_16b := by
   have hsupb : Lb ⊔ Tb = Yb := by
     show autSub L U ⊔ autSub T U = autSub Y U
     rw [← hLT]
-    exact (CFSG.CGT.PushingUpLit.BHS.autSub_sup (hLY.trans hst) (hTY.trans hst)).symm
+    exact (SmithD37.autSub_sup_b (hLY.trans hst) (hTY.trans hst)).symm
   have hbne : bParam L Y ≤ bParam Lb Yb :=
     bParam_le_autSub hLY hst fun k A hA hne =>
       commutator_autSub_ne_bot_of_centralizer hLY hA.1 hst hker

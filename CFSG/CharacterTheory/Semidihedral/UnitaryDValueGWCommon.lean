@@ -4,6 +4,9 @@ public import CFSG.CharacterTheory.Wreathed.InvertedOddCyclingLiftSupport
 public import CFSG.GroupTheory.ABGLocalTools.Constraint
 public import CFSG.Walter.Cited.FourGroupCentralizer
 public import CFSG.CharacterTheory.Semidihedral.UnitaryDValueSetup
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -12,17 +15,6 @@ open scoped Classical
 namespace CFSG.Semidihedral.UnitaryDValue.GW
 
 open CFSG.Semidihedral.UnitaryDValue CFSG.Semidihedral.UnitaryDValue.DValueData
-
-theorem eq_one_or_eq_of_mem_zpowers {M : Type*} [Group M] {a g : M} (ha : orderOf a = 2)
-    (hg : g ∈ Subgroup.zpowers a) : g = 1 ∨ g = a := by
-  obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.mp hg
-  rw [← zpow_mod_orderOf, ha]
-  have : k % ((2 : ℕ) : ℤ) = 0 ∨ k % ((2 : ℕ) : ℤ) = 1 := by omega
-  rcases this with h | h
-  · left
-    rw [h, zpow_zero]
-  · right
-    rw [h, zpow_one]
 
 variable {G : Type} [Group G] [Fintype G] (D : DValueData G)
 
@@ -71,7 +63,7 @@ theorem mem_C_of_commute_T {w : G}
   · exact key D.t⁻¹ (by simp) (Subgroup.inv_mem _ htN) (by rw [inv_inv]; exact D.t_inv_z)
   · refine key (D.t⁻¹ * D.t⁻¹) (by simp)
       (Subgroup.mul_mem _ (Subgroup.inv_mem _ htN) (Subgroup.inv_mem _ htN)) ?_
-    rw [conj_mul_eq, inv_inv, D.t_inv_xz, D.t_inv_z]
+    rw [conj_frob_eq, inv_inv, D.t_inv_xz, D.t_inv_z]
 
 theorem mem_normalizer_T_of_mem_C {c : G} (hc : c ∈ D.C) :
     c ∈ Subgroup.normalizer (D.T : Set G) := by
@@ -96,9 +88,9 @@ theorem isKleinFour_closure {w : G} (hwC : w ∈ D.C) :
   refine CFSG.Wreathed.isKleinFour_closure_pair hxo hzo (Subtype.ext D.z_comm) ?_
   rw [Subgroup.disjoint_def]
   intro g hg1 hg2
-  rcases eq_one_or_eq_of_mem_zpowers hxo hg1 with h | h
+  rcases ProperTwoGeneratedCore.involution_zpowers_elements hxo hg1 with h | h
   · exact h
-  · rcases eq_one_or_eq_of_mem_zpowers hzo hg2 with h' | h'
+  · rcases ProperTwoGeneratedCore.involution_zpowers_elements hzo hg2 with h' | h'
     · exact h'
     · exact absurd (congrArg Subtype.val (h'.symm.trans h)) D.z_ne
 
@@ -128,7 +120,7 @@ theorem oddCore_le_C {w : G} (hw : w ∈ D.W) (hw1 : w ≠ 1) (htw : D.t * w = w
       exact mem_C_of_commute_T D hyp (c : K).2 hsT hs1' (congrArg Subtype.val hc)
     exact ⟨⟨fun a b => Subtype.ext (Subtype.ext (D.C_comm _ (hmem a) _ (hmem b)))⟩⟩
   have hTO := CFSG.Walter.Suzuki.le_centralizer_of_isKleinFour (N := CFSG.oddCore K)
-    (isKleinFour_closure D hwC) CFSG.ABGLocalTools.odd_card_oddCore hab
+    (isKleinFour_closure D hwC) GH74.GLS.SP.Local.zstar_odd_card_oddCore hab
   intro o ho
   have h1 := Subgroup.mem_centralizer_iff.mp
     (hTO (Subgroup.subset_closure (Set.mem_insert _ _))) o ho

@@ -11,10 +11,6 @@ namespace CFSG.LocalAnalysis.GLTheoremA.F151
 open CFSG.Open CFSG.Yardstones.Md0ec50421ce4 CFSG.LocalAnalysis.GLTheoremA.S10
 open CFSG.LocalAnalysis.GLTheoremA.I171
 
-theorem openQuasisimple_of_cfg {G : Type} [Group G] [Finite G] {p : ℕ} {L J E : Subgroup G}
-    {d : G} (h : Shape15Cfg p L J E d) : CFSG.Open.IsQuasisimple ↥L :=
-  ⟨h.qs.1.commutator_eq_top, h.qs.2.1⟩
-
 theorem wsetup_of_cfg {G : Type} [Group G] [Finite G] {p : ℕ} {L J E : Subgroup G} {d b : G}
     (h : Shape15Cfg p L J E d) (hb : b ∈ E) (hbN : b ∈ Subgroup.normalizer (J : Set G)) :
     T171Sh.WSetup p L J E d b := by

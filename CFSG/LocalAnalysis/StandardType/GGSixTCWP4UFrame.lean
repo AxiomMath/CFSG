@@ -19,6 +19,7 @@ public import CFSG.LocalAnalysis.StandardType.GGSecFiveNonWeylOfKnown
 public import CFSG.HardMathSupport.Timmesfeld.LangTorus.PlanesSetup
 public import CFSG.RankThree.Chevalley.SteinbergBID4CentralKernel
 public import CFSG.RankThree.PartOne.KE.E7FiveBlock
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -29,21 +30,6 @@ section Setup
 open CFSG.Blueprint.Chevalley CFSG.LieType.Chevalley CFSG.Blueprint
   CFSG.HardMathSupport.Timmesfeld.LangTorus CFSG.HardMathSupport.Solomon.Coordinator.LieSemisimple
   CFSG.HardMathSupport.Timmesfeld.CrossChar
-
-theorem charP_two_of_finite_field_card_two_pow {K : Type} [Field K] [Finite K] {f : ℕ}
-    (hK : Nat.card K = 2 ^ f) :
-    CharP K 2 := by
-  classical
-  have : Fintype K := Fintype.ofFinite K
-  obtain ⟨n, hℓ, hn⟩ := FiniteField.card K (ringChar K)
-  have : Fact (ringChar K).Prime := ⟨hℓ⟩
-  have hdvd : ringChar K ∣ 2 ^ f := by
-    rw [← hK, Nat.card_eq_fintype_card, hn]
-    exact dvd_pow_self _ (by exact_mod_cast n.pos.ne')
-  have h2 : ringChar K = 2 :=
-    (Nat.prime_dvd_prime_iff_eq hℓ Nat.prime_two).1 (hℓ.dvd_of_dvd_pow hdvd)
-  rw [← h2]
-  exact ringChar.charP K
 
 theorem exists_langSetup_of_elem
     {τ : Tag} (hτ : τ = .F4 ∨ τ = .E6 ∨ τ = .E7 ∨ τ = .E8) {K : Type} [Field K] [Finite K]
@@ -200,7 +186,7 @@ theorem isComponentOf_JLang {D J : Subgroup X} (hDB : D ≤ B) (hJG : J ≤ G₀
       (Γ ⊓ Subgroup.centralizer ((fr.DLang D : Subgroup (ModGL τ L)) : Set (ModGL τ L))) := by
   have h1 : IsComponentOf (J.subgroupOf G₀)
       ((G₀ ⊓ Subgroup.centralizer (D : Set X)).subgroupOf G₀) :=
-    isComponentOf_subgroupOf_of_le hJ hJG
+    CGT.Foote82.BranchAAux.isComponentOf_subgroupOf_of hJ hJG
   rw [centralizer_eq_of_inner_action hDB fr.ν fr.act] at h1
   have h2 := isComponentOf_map_centralizer_central
     (Z := Subgroup.center ↥G₀) le_rfl _ h1
@@ -269,28 +255,6 @@ open scoped commutatorElement
 
 section FieldExt
 
-theorem center_quot_eq_bot_of_isQuasisimple {Y : Type*} [Group Y]
-    (hY : CFSG.Open.IsQuasisimple Y) : Subgroup.center (Y ⧸ Subgroup.center Y) = ⊥ := by
-  obtain ⟨hperf, hsimple⟩ := hY
-  by_contra hne
-  have htop : Subgroup.center (Y ⧸ Subgroup.center Y) = ⊤ :=
-    (hsimple.eq_bot_or_eq_top_of_normal _).resolve_left hne
-  have hcomm : commutator Y ≤ Subgroup.center Y := by
-    rw [commutator]
-    refine Subgroup.commutator_le.2 fun a _ b _ => ?_
-    have h1 : (QuotientGroup.mk (⁅a, b⁆) : Y ⧸ Subgroup.center Y) = 1 := by
-      have hc := Subgroup.mem_center_iff.1 (htop ▸ Subgroup.mem_top (QuotientGroup.mk a))
-        (QuotientGroup.mk b)
-      rw [commutatorElement_def, QuotientGroup.mk_mul, QuotientGroup.mk_mul,
-        QuotientGroup.mk_mul, QuotientGroup.mk_inv, QuotientGroup.mk_inv, ← hc]
-      group
-    exact (QuotientGroup.eq_one_iff _).1 h1
-  have hZ : Subgroup.center Y = ⊤ := top_le_iff.1 (hperf ▸ hcomm)
-  have := hsimple.toNontrivial
-  obtain ⟨x, hx⟩ := exists_ne (1 : Y ⧸ Subgroup.center Y)
-  obtain ⟨y, rfl⟩ := QuotientGroup.mk_surjective x
-  exact hx ((QuotientGroup.eq_one_iff y).2 (hZ ▸ Subgroup.mem_top y))
-
 theorem two_le_of_fieldExt
     {X Y : Type} [Group X] [Group Y] {J : Subgroup X} {J' : Subgroup Y}
     (hJ : CFSG.Open.IsQuasisimple ↥J)
@@ -301,9 +265,9 @@ theorem two_le_of_fieldExt
   obtain ⟨lab, hlab, -, hdeg, -, -, -, hhas, -⟩ := hfield
   obtain ⟨t', m, f', hlt, hmod⟩ := hF
   have hcen : Subgroup.center (↥J ⧸ Subgroup.center ↥J) = ⊥ :=
-    center_quot_eq_bot_of_isQuasisimple hJ
+    HardMathSupport.Timmesfeld.ComponentBalance.center_quotient_eq_bot_of_quasisimple hJ
   obtain ⟨lab', hlab', -, -, -, hdeg', hraw'⟩ := exists_label_rawDatum_of_lieModel hcen hmod
-  have h1 : GGHasLabel lab (↥J ⧸ Subgroup.center ↥J) := ggHasLabel_of_mulEquiv e.symm hhas
+  have h1 : GGHasLabel lab (↥J ⧸ Subgroup.center ↥J) := ggTP_hasLabel_of_mulEquiv e.symm hhas
   have h2 : GGHasLabel lab' (↥J ⧸ Subgroup.center ↥J) := hraw'
   have hdeq := markDeg_eq_of_ggLabelIso (ggLabelRigidInput_holds lab lab' _ hlab hlab' h1 h2)
   have hpow : markDeg lab = f * k := Nat.pow_right_injective (le_refl 2) hdeg
@@ -356,7 +320,7 @@ theorem exists_uframe
       (S : LangSetup τ (AlgebraicClosure K) 5), S.D.q = 2 ^ f ∧ Nonempty (GGTCUFrame S.Γ G₀ B) := by
   classical
   obtain ⟨K, instF, instFin, hKcard, ⟨eK⟩⟩ := hmod
-  have : CharP K 2 := charP_two_of_finite_field_card_two_pow hKcard
+  have : CharP K 2 := HardMathSupport.Solomon.Coordinator.YS08.LieQ.charP_two_of_card_two_pow' hKcard
   have hZadj : Subgroup.center ↥(adjointGroup τ K) = ⊥ := center_adjointGroup_eq_bot
   let θ : (↥G₀ ⧸ Subgroup.center ↥G₀) ≃* ↥(adjointGroup τ K) :=
     eK.trans ((QuotientGroup.quotientMulEquivOfEq hZadj).trans QuotientGroup.quotientBot)
@@ -483,7 +447,7 @@ theorem uframe_conclude
       exact image_ne_of_two_le_componentOrbitLength h2 hj
     intro γ hγ δ hδ
     rw [hj] at hδ
-    refine ⟨iform_eq_zero_of_mem_componentRoots' hij hγ hδ, ?_⟩
+    refine ⟨LieType.Chevalley.iform_eq_zero_of_ne_class hij hγ hδ, ?_⟩
     obtain ⟨hγk, hγi⟩ := hγ
     obtain ⟨hδk, hδi⟩ := hδ
     have := not_isRoot_of_mk_ne (χ := famCharHom a) (α := ⟨γ, hγk⟩) (β := ⟨δ, hδk⟩)

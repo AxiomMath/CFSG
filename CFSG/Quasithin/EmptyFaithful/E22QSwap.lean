@@ -15,14 +15,14 @@ theorem swapw_isComponent₁ (h : Wr p T M J₁ J₂ z₁) : CFSG.IsComponent J�
   have := h.simple₁
   have := h.normal_X
   exact ⟨(CFSG.LocalCores.isQuasisimple_of_isSimpleGroup h.nonab₁).1,
-    A3.isSubnormal_of_subnormal (A3.subnormal_of_normal le_sup_left h.J₁_normal_in_X)
+    IsSubnormal.mathlib (A3.subnormal_of_normal le_sup_left h.J₁_normal_in_X)
       (Subgroup.Normal.isSubnormal inferInstance)⟩
 
 theorem swapw_isComponent₂ (h : Wr p T M J₁ J₂ z₁) : CFSG.IsComponent J₂ := by
   have := h.simple₂
   have := h.normal_X
   exact ⟨(CFSG.LocalCores.isQuasisimple_of_isSimpleGroup h.nonab₂).1,
-    A3.isSubnormal_of_subnormal (A3.subnormal_of_normal le_sup_right h.J₂_normal_in_X)
+    IsSubnormal.mathlib (A3.subnormal_of_normal le_sup_right h.J₂_normal_in_X)
       (Subgroup.Normal.isSubnormal inferInstance)⟩
 
 omit [Finite G] in
@@ -141,7 +141,7 @@ theorem swapw_eTwo (h : Wr p T M J₁ J₂ z₁) {A : Subgroup G} (hA2 : Nat.car
     rintro rfl
     simp at hA2
   have hR : CFSG.solvableRadical G = ⊥ := swapw_radical_eq_bot h
-  obtain ⟨c, hcmem, hcN⟩ := IsConcreteLE.not_le_iff_exists.mp hc
+  obtain ⟨c, hcmem, hcN⟩ := not_le_iff_exists_mem_notMem.mp hc
   have hcT : c ∈ T := (Subgroup.mem_inf.mp hcmem).1
   have hcA : c ∈ Subgroup.centralizer (A : Set G) := (Subgroup.mem_inf.mp hcmem).2
   have hcJ : conjSub c J₁ = J₂ := by
@@ -179,7 +179,7 @@ theorem swapw_eTwo (h : Wr p T M J₁ J₂ z₁) {A : Subgroup G} (hA2 : Nat.car
         (Subgroup.Normal.subgroupOf
           (Subgroup.normalizer_eq_top_iff.mp (top_le_iff.mp (le_normalizer_twoResidual ⊤))) _)
         (by rw [sup_comm]; exact (sup_twoResidual_eq h.sylow).symm)
-        (E1.isSolvable_of_isPGroup_two h.sylow.isPGroup)
+        (H13.S126T2.isSolvable_of_isPGroup h.sylow.isPGroup)
     exact le_antisymm (h1.trans (le_perfectCore_of_perfect le_top (swapw_X_perfect h))) h3
   · rw [swapw_layer_eq h, swapw_biSup_conj h _ (E1.tauOf_le ⊤ T A) (c := c)
       (by rw [h.tau_eq]; exact hcmem) hcJ]

@@ -1,17 +1,17 @@
 
 module
 
-public import CFSG.Sporadic.SuzOddCore.InvGraphCheckBase
 public import CFSG.Sporadic.SuzOddCore.SmallChain
 public import CFSG.Sporadic.SuzOddCore.ArraysCheckInputs
 public import CFSG.Sporadic.SuzOddCore.InvArrays
-public import CFSG.Sporadic.SuzOddCore.ArraysCheck
 public import Certificates.Data.CFSGNative.Schreier.Refine
 public meta import CFSG.Sporadic.SuzOddCore.InvArrays
-public meta import CFSG.Sporadic.SuzOddCore.ArraysCheck
 public meta import Certificates.Data.CFSGNative.Schreier.Refine
 public import CFSG.Certificates.LiftedSchreierData
 public import CFSG.Sporadic.Th.F2Spec
+import Certificates.Kernel.Sporadic.OddCore.Suz2289
+import Certificates.Kernel.Sporadic.OddCore.Suz2296
+public import CFSG.Sporadic.SuzOddCore.InvGraphCheckInputs
 
 public noncomputable section
 
@@ -42,9 +42,9 @@ theorem rep_bTripleInv
       ← getElem!_pos bTriple h (by simp [bTriple]; omega)]
   rw [he]
   interval_cases h
-  · exact (rep_permC (Bool.and_eq_true_iff.1 arrays_check.2.2.2.2.2.2.2.2.1).2).2
-  · exact (rep_permC (Bool.and_eq_true_iff.1 arrays_check.2.2.2.2.2.2.2.2.2.1).2).2
-  · exact (rep_permC (Bool.and_eq_true_iff.1 arrays_check.2.2.2.2.2.2.2.2.2.2.1).2).2
+  · exact (rep_permC (Bool.and_eq_true_iff.1 CertificateChecks.KernelSpor.OddCore.arrays.2.2.2.2.2.2.2.2.1).2).2
+  · exact (rep_permC (Bool.and_eq_true_iff.1 CertificateChecks.KernelSpor.OddCore.arrays.2.2.2.2.2.2.2.2.2.1).2).2
+  · exact (rep_permC (Bool.and_eq_true_iff.1 CertificateChecks.KernelSpor.OddCore.arrays.2.2.2.2.2.2.2.2.2.2.1).2).2
 
 theorem rep_suzWord {w : List ℤ} (hw : lettersOK 3 w = true) :
     Rep 1782 (wordA 1782 bTriple bTripleInv w) (suzWord w) :=
@@ -115,7 +115,7 @@ theorem invInnerBase_nodup (i : ℕ) : (invInnerBase i).Nodup := by
 theorem invLambda_ne_zero
     {x : Fin 1782} (hx : x ∈ invLambda) : x ≠ 0 := by
   intro h
-  have := (invArrays_check.2.2.2.2.2.2.2 x hx).1
+  have := (CertificateChecks.KernelSpor.OddCore.facts2296.2.2.2.2.2.2.2 x hx).1
   rw [h] at this
   exact absurd this (by norm_num)
 

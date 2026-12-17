@@ -20,16 +20,6 @@ theorem rank_eq_two_of_in1512_aux_div {n e k : ℕ} (hk : 0 < k) (h : n / e = k)
   have h4 : (k + 1) * e = e * k + e := by ring
   constructor <;> omega
 
-theorem rank_eq_two_of_in1512_aux_rkLin_true (m Q r z : ℕ) : rkLin m true Q r z =
-    if eP Q r = 1 then
-      m - 1 - (if ¬ r ∣ z ∧ r ∣ m ∧ 4 ≤ m ∧ padicValNat r (Q - 1) ≤ padicValNat r m then 1 else 0)
-    else m / eP Q r := rfl
-
-theorem rank_eq_two_of_in1512_aux_rkLin_false (m Q r z : ℕ) : rkLin m false Q r z =
-    if eM Q r = 1 then
-      m - 1 - (if ¬ r ∣ z ∧ r ∣ m ∧ 4 ≤ m ∧ padicValNat r (Q + 1) ≤ padicValNat r m then 1 else 0)
-    else m / eM Q r := rfl
-
 theorem rank_eq_two_of_in1512_aux_eP {Q p : ℕ} (hp : p.Prime) (h : eP Q p = 2) : p ∣ Q + 1 := by
   have h2 : (Q : ZMod p) ^ 2 = 1 := by
     have := pow_orderOf_eq_one (Q : ZMod p)

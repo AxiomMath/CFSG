@@ -2,10 +2,12 @@ module
 
 public import CFSG.ClassicalInvolution.Q3.TL4ExitTwoE4O8C
 public import CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.Thm4TwinTwoA
-public import CFSG.ClassicalInvolution.Q3.TL4ExitTwoE4O8B
 public import CFSG.ClassicalInvolution.Q3.TL4ExitTwoS1
 public import CFSG.ClassicalInvolution.Q3.TL4VtxE4CheckD
 public import CFSG.ClassicalInvolution.Q3.TL4VtxE4O8C
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Quaternion
+import Certificates.Kernel.OmegaEight.Roots127Sound
+public import Certificates.Certificate127
 
 public section
 
@@ -18,18 +20,6 @@ namespace E4
 
 variable {G : Type} [Group G] [Finite G]
 
-theorem pCoreOf_le_of_isSubnormal {A B : Subgroup G} (h : CFSG.Open.IsSubnormal A B) :
-    pCoreOf 2 A ≤ pCoreOf 2 B := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  induction h with
-  | refl A => exact le_rfl
-  | @step A M B hAM hn _ ih =>
-    refine le_trans ?_ ih
-    refine LieType.BorelTits.le_pCoreOf_of_le_normalizer 2
-      ((LieType.BorelTits.pCoreOf_le 2 A).trans hAM) ?_ (LieType.BorelTits.pCoreOf_isPGroup 2 A)
-    exact ((Subgroup.normal_subgroupOf_iff_le_normalizer hAM).mp hn).trans
-      (LieType.BorelTits.normalizer_le_normalizer_pCoreOf 2 A)
-
 theorem isPGroup_comm {Δ : Set (Subgroup G)} (h : PhilipHall.Frame.Thm4Twin.TwinT4Hyp 3 G Δ)
     {K : Subgroup G} (hK : K ∈ Δ) {z : G} (hz : IsUniqueInvolution K z) (h2 : IsPGroup 2 ↥K)
     {j m : G} (hj : j ∈ K) (hm : m * z = z * m) (k : ℕ) :
@@ -38,7 +28,7 @@ theorem isPGroup_comm {Δ : Set (Subgroup G)} (h : PhilipHall.Frame.Thm4Twin.Twi
   set C := Subgroup.centralizer ({z} : Set G)
   set P := pCoreOf 2 C
   have hKP : K ≤ P := (LieType.BorelTits.le_pCoreOf_of_le_normalizer 2 le_rfl
-    (Subgroup.le_normalizer) h2).trans (pCoreOf_le_of_isSubnormal (h.isSubnormal_centralizer hK hz))
+    (Subgroup.le_normalizer) h2).trans (Quasithin.H13.A5.pCoreOf_two_le_of_subnormal (h.isSubnormal_centralizer hK hz))
   have hmC : m ∈ C := Subgroup.mem_centralizer_singleton_iff.mpr hm
   have hmN : m ∈ Subgroup.normalizer (P : Set G) :=
     LieType.BorelTits.normalizer_le_normalizer_pCoreOf 2 C (Subgroup.le_normalizer hmC)
@@ -147,7 +137,7 @@ theorem le_of_mem {N : Subgroup G} [N.Normal] (e : ↥N ≃* ↥omegaT)
     exact autT.mul_mem (autT.mul_mem (autT.inv_mem ha) (phi_mem_autT e j)) ha
   have hjO : ψ j ∉ omegaT := fun h1 => hjN ((hψO j).1 h1)
   have hjj' : ψ j * ψ j = mainPerm i := by rw [← map_mul, hjj, hψz]
-  rcases E4O8.outer_root_spec hi hjA hjO hjj' with ⟨c, hcO, hcx, k, hk1, hk3⟩ | hno
+  rcases CertificateChecks.KernelO8.outer_root127 hi hjA hjO hjj' with ⟨c, hcO, hcx, k, hk1, hk3⟩ | hno
   ·
     obtain ⟨m, hm⟩ : ∃ m : G, ψ m = c := by
       obtain ⟨m, hm⟩ := exists_of_mem_omegaT e ((conj_mem_omegaT ha).1 hcO)

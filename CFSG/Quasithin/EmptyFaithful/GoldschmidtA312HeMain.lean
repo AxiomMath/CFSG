@@ -25,7 +25,7 @@ theorem a312For_he
   have hHe : IsSporadic .He ↥(⊤ : Subgroup CFSG.Sporadic.He.J) :=
     ⟨Subgroup.topEquiv.trans CFSG.Sporadic.He.heEquivJ.symm⟩
   have hsolv : ∀ {a b : ℕ}, Nat.card ((heCtx hOver).Y j) = 2 ^ a * 3 ^ b → False := fun h =>
-    CFSG.Quasithin.A312S.not_isSolvable_sup hB
+    A312Ru.not_isSolvable_join hB
       (hY ▸ CFSG.Quasithin.A312S.isSolvable_of_card_pq Nat.prime_two Nat.prime_three
         (by norm_num) h)
   have hS : IsPGroup 2 (heCtx hOver).S := (heCtx hOver).S_isPGroup

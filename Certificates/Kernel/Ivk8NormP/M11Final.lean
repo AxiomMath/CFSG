@@ -18,22 +18,14 @@ theorem gens_eq : gens.map pkp = [m11gA, m11gB] := by
   rw [eq_of_vals (l₂ := [codeV m11gA, codeV m11gB]) ch5253_m11_gens]
   simp [pkp_codeV]
 
-theorem gens_mem : ∀ g ∈ [m11gA, m11gB], g ∈ NativeSporadic.M11 := fun g hg => by
-  rw [m11_eq]
-  exact subset_closure (by simpa using hg)
-
 theorem ev_mem (w : List ℤ) : pkp (evV gens w) ∈ NativeSporadic.M11 := by
   rw [pkp_evV, gens_eq]
-  exact evalCodes_mem _ gens_mem w
+  exact evalCodes_mem _ EvenSporadicStandard.M11Std.m11_gens_mem w
 
 theorem a_eq : pkp a = m11gA := by
   change pkp (gens.getD 0 (oneV 11)) = _
   rw [eq_of_vals (l₂ := [codeV m11gA, codeV m11gB]) ch5253_m11_gens]
   simp [pkp_codeV]
-
-theorem card_M11 : Nat.card NativeSporadic.M11 = 7920 := by
-  rw [← m11Certificate_originalSubgroup, ← m11Certificate.orderCertificate_eq_card
-    m11Certificate_check.1, m11Certificate_check.2]
 
 theorem strong_eq : m11Certificate.strong.toList = (buildV gens m11Words).map pkp := by
   have e1 : m11Certificate = certificate (by decide) (gens.map pkp) m11Words #v[0, 1, 2, 3]
@@ -128,7 +120,7 @@ theorem m11_hh :
     refine Subgroup.eq_of_le_of_card_ge hT ?_
     obtain ⟨m, hm⟩ := IsPGroup.iff_card.1 T.isPGroup
     have hdvd : Nat.card T ∣ 7920 := by
-      rw [← card_M11]
+      rw [← CFSG.Sporadic.Mathieu.card_M11]
       exact Subgroup.card_subgroup_dvd_card _
     rw [hm] at hdvd
     have hm2 : m ≤ 2 := by
@@ -194,13 +186,13 @@ theorem m11_noP {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2)
     simp only [xs, List.mem_cons, List.not_mem_nil, or_false] at hx
     rcases hx with rfl | rfl
     · rw [a_eq]
-      exact gens_mem _ (by simp)
+      exact EvenSporadicStandard.M11Std.m11_gens_mem _ (by simp)
     · exact ev_mem _
   · intro y hy hyo
     refine mem_ps hp hp2 hp3 ?_
-    rw [← card_M11, ← hyo, ← Subgroup.orderOf_mk y hy]
+    rw [← CFSG.Sporadic.Mathieu.card_M11, ← hyo, ← Subgroup.orderOf_mk y hy]
     exact orderOf_dvd_natCard _
-  · rw [card_M11]
+  · rw [CFSG.Sporadic.Mathieu.card_M11]
     norm_num
 
 end CFSG.KS.Ivk8NormP.M11

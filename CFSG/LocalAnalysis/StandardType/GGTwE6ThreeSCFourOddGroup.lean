@@ -8,27 +8,6 @@ public section
 
 namespace CFSG.StandardType.SCFourOdd
 
-theorem aut_eq_one_of_central {M : Type} [Group M] (hM : commutator M = ⊤) {Z₀ : Subgroup M}
-    (hZ : Z₀ ≤ Subgroup.center M) (α : MulAut M) (h : ∀ m : M, m⁻¹ * α m ∈ Z₀) : α = 1 := by
-  have hcen : ∀ y ∈ Z₀, ∀ g : M, g * y = y * g := fun y hy g =>
-    Subgroup.mem_center_iff.mp (hZ hy) g
-  let : CommGroup Z₀ :=
-    { (inferInstance : Group Z₀) with mul_comm := fun x y => Subtype.ext (hcen y y.2 x) }
-  let f : M →* Z₀ :=
-    { toFun := fun m => ⟨m⁻¹ * α m, h m⟩
-      map_one' := Subtype.ext (by simp)
-      map_mul' := fun l m => Subtype.ext (by
-        show (l * m)⁻¹ * α (l * m) = l⁻¹ * α l * (m⁻¹ * α m)
-        have hc := hcen _ (h l) m⁻¹
-        calc (l * m)⁻¹ * α (l * m) = m⁻¹ * (l⁻¹ * α l) * α m := by rw [map_mul]; group
-          _ = (l⁻¹ * α l) * m⁻¹ * α m := by rw [hc]
-          _ = l⁻¹ * α l * (m⁻¹ * α m) := by group) }
-  have hf : ∀ l, f l = 1 := fun l =>
-    Group.Abelianization.commutator_le_ker f (by rw [hM]; exact Subgroup.mem_top l)
-  ext l
-  have h1 : l⁻¹ * α l = 1 := congrArg Subtype.val (hf l)
-  exact (inv_mul_eq_one.mp h1).symm
-
 theorem existsUnique_cube_lift {M : Type} [Group M] {K₂ : Subgroup M} [K₂.Normal]
     (hK : K₂ ≤ Subgroup.center M) (hp : IsPGroup 2 K₂) {n₀ : M ⧸ K₂} (h : n₀ ^ 3 = 1) :
     ∃! n : M, (n : M ⧸ K₂) = n₀ ∧ n ^ 3 = 1 := by

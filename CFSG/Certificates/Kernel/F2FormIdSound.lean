@@ -2,6 +2,8 @@ module
 
 public import Certificates.Data.Kernel.F2FormId
 public import CFSG.Certificates.Kernel.F2AlgRankSound
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Certificates.Kernel.Co1BMulSound
 
 public section
 
@@ -14,9 +16,9 @@ theorem altK_facts {d M : Nat} (h : altK d M = true) :
     (rowsMatrix d (unpackR d M))ᵀ = rowsMatrix d (unpackR d M) ∧
       ∀ i, rowsMatrix d (unpackR d M) i i = 0 := by
   unfold altK at h
-  obtain ⟨h1, h2⟩ := F2AlgRank.sepK_andB h
+  obtain ⟨h1, h2⟩ := Co1LeafP.lp_andB h
   refine ⟨by rw [← F2AlgRank.unpackR_mat_trK, Nat.eq_of_beq_eq_true h1], fun i => ?_⟩
-  have hi := F2AlgRank.sepK_allN h2 i.val i.isLt
+  have hi := Co1F2.ctAllN_spec h2 i.val i.isLt
   beta_reduce at hi
   have hb : CFSG.KLie.CT.bit M (Nat.add (Nat.mul d i.val) i.val) = false := by
     revert hi
@@ -37,10 +39,6 @@ theorem invQK_facts {d Q A : Nat} (h : invQK d Q A = true) :
   rwa [F2AlgRank.unpackR_mat_xor, F2AlgRank.unpackR_mat_mulW, F2AlgRank.unpackR_mat_mulW,
     F2AlgRank.unpackR_mat_trK] at hf
 
-theorem zmod2_add_self (a : ZMod 2) : a + a = 0 := by
-  revert a
-  decide
-
 theorem quad_alt {d : Nat} (M : Matrix (Fin d) (Fin d) (ZMod 2)) (hs : Mᵀ = M)
     (hd : ∀ i, M i i = 0) (x : Fin d → ZMod 2) : x ⬝ᵥ (M *ᵥ x) = 0 := by
   classical
@@ -55,7 +53,7 @@ theorem quad_alt {d : Nat} (M : Matrix (Fin d) (Fin d) (ZMod 2)) (hs : Mᵀ = M)
         rw [← Matrix.transpose_apply M j i, hs]
       simp [hij, not_lt.2 hij.le, e]
   rw [hML, Matrix.add_mulVec, dotProduct_add, Matrix.dotProduct_mulVec x Lᵀ,
-    Matrix.vecMul_transpose, dotProduct_comm (L *ᵥ x) x, zmod2_add_self]
+    Matrix.vecMul_transpose, dotProduct_comm (L *ᵥ x) x, two_add_self]
 
 theorem invQK_sound {d Q A : Nat} (h : invQK d Q A = true) (x : Fin d → ZMod 2) :
     (rowsMatrix d (unpackR d A) *ᵥ x) ⬝ᵥ
@@ -67,7 +65,7 @@ theorem invQK_sound {d Q A : Nat} (h : invQK d Q A = true) (x : Fin d → ZMod 2
     Matrix.dotProduct_mulVec x, Matrix.vecMul_transpose] at h0
   have h1 := congrArg (· + x ⬝ᵥ (rowsMatrix d (unpackR d Q) *ᵥ x)) h0
   beta_reduce at h1
-  rwa [add_assoc, zmod2_add_self, add_zero, zero_add] at h1
+  rwa [add_assoc, two_add_self, add_zero, zero_add] at h1
 
 theorem fixSumK_facts (d : Nat) (P : List (Nat × Nat)) :
     rowsMatrix d (unpackR d (fixSumK d P)) =

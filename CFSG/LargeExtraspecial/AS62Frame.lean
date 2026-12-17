@@ -2,6 +2,9 @@ module
 
 public import CFSG.LargeExtraspecial.AS62Conf2
 public import CFSG.LargeExtraspecial.AS62Sem
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Shared.Mathlib.Algebra.Group.Basic
 
 public section
 
@@ -19,12 +22,6 @@ section Klein
 
 variable {K : Type*} [Group K]
 
-theorem mul_mul_self_of_commute {a b : K} (ha : a * a = 1) (hb : b * b = 1)
-    (hab : a * b = b * a) : a * b * (a * b) = 1 := by
-  calc a * b * (a * b) = a * (b * a) * b := by group
-    _ = a * a * (b * b) := by rw [← hab]; group
-    _ = 1 := by rw [ha, hb, one_mul]
-
 @[expose] def kleinSub (a b : K) (ha : a * a = 1) (hb : b * b = 1) (hab : a * b = b * a) :
     Subgroup K where
   carrier := {1, a, b, a * b}
@@ -34,7 +31,7 @@ theorem mul_mul_self_of_commute {a b : K} (ha : a * a = 1) (hb : b * b = 1)
     have h_bab : b * (a * b) = a := by rw [← mul_assoc, ← hab, mul_assoc, hb, mul_one]
     have h_aba : a * b * a = b := by rw [mul_assoc, ← hab, ← mul_assoc, ha, one_mul]
     have h_abb : a * b * b = a := by rw [mul_assoc, hb, mul_one]
-    have h_abab : a * b * (a * b) = 1 := mul_mul_self_of_commute ha hb hab
+    have h_abab : a * b * (a * b) = 1 := mul_mul_self_eq_one ha hb hab
     rintro x y hx hy
     simp only [Set.mem_insert_iff, Set.mem_singleton_iff] at hx hy ⊢
     rcases hx with rfl | rfl | rfl | rfl <;> rcases hy with rfl | rfl | rfl | rfl <;>
@@ -110,7 +107,7 @@ theorem exists_commute_of_conj (S : Setting G) {e₁ e₂ b : G} (h₁ : e₁ �
     ∃ c : G, (c = 1 ∨ c = b) ∧ e₁ * c * (e₁ * c) = 1 ∧ e₁ * c * e₂ = e₂ * (e₁ * c) := by
   rcases S.mul_comm_or h₁ h₂ with h | h
   · exact ⟨1, Or.inl rfl, by rw [mul_one, h₁₁], by rw [mul_one, h]⟩
-  · refine ⟨b, Or.inr rfl, mul_mul_self_of_commute h₁₁ hbb h₁b, ?_⟩
+  · refine ⟨b, Or.inr rfl, mul_mul_self_eq_one h₁₁ hbb h₁b, ?_⟩
     have hzb : e₂ * b = S.z * b * e₂ := by
       calc e₂ * b = e₂ * b * e₂⁻¹ * e₂ := by group
         _ = S.z * b * e₂ := by rw [h₂b]
@@ -176,7 +173,7 @@ theorem exists_klein_pair (hc : ConfHyp S H) :
   have hσV : ∀ (c : G) (hcV : c ∈ closure (S.zConj H)), L.σ ⟨c, hc.V_le hcV⟩ = 1 :=
     fun c hcV => (L.σ_eq_one_iff hc _).mpr hcV
   have hzz : ∀ i j : Fin 5, L.zz i * L.zz j * (L.zz i * L.zz j) = 1 := fun i j =>
-    mul_mul_self_of_commute (L.zz_mul_self i) (L.zz_mul_self j)
+    mul_mul_self_eq_one (L.zz_mul_self i) (L.zz_mul_self j)
       (hc.commute_zConj (L.zz_mem i) (L.zz_mem j))
   have hQ : ∀ i j : Fin 5, i ≠ 0 → j ≠ 0 → L.zz i * L.zz j ∈ S.QG := fun i j hi hj =>
     hc.mul_mem_QG (L.zz_mem i) (L.zz_ne_z hi) (L.zz_mem j) (L.zz_ne_z hj)
@@ -281,14 +278,14 @@ theorem exists_complement (hc : ConfHyp S H) :
       have hN : h * e⁻¹ ∈ L.σ.ker := by
         rw [MonoidHom.mem_ker, map_mul, map_inv, he, mul_inv_cancel]
       rw [show h = h * e⁻¹ * e by group]
-      exact mul_mem (mem_sup_left hN) (mem_sup_right heE)
+      exact mul_mem (Subgroup.mem_sup_left hN) (Subgroup.mem_sup_right heE)
   have hcard : Nat.card L.σ.ker = 16 := by
     rw [L.ker_σ hc, Nat.card_congr (subgroupOfEquivOfLe hc.V_le).toEquiv, hc.card_V]
   have hindex : T.index = 15 := by
     rw [hT, Subgroup.index_comap, L.range_σ hc.isAFive]
     have h := Subgroup.relIndex_mul_relIndex ⊥ kleinLabels (alternatingGroup (Fin 5)) bot_le
       kleinLabels_le
-    rw [relIndex_bot_left, relIndex_bot_left, card_kleinLabels, card_alternatingGroup_five] at h
+    rw [relIndex_bot_left, relIndex_bot_left, card_kleinLabels, card_alternatingGroup_fin_five] at h
     omega
   have hcop : Nat.Coprime T.index (Nat.card L.σ.ker) := by
     rw [hindex, hcard]

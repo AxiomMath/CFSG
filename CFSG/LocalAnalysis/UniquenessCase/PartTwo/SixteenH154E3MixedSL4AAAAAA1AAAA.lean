@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenH154E3MixedSL4AAAAAA1AAAAA
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenH154E3MixedSL4AAAAB
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenH154E3FixLift
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -93,11 +95,11 @@ theorem s16h_sl4_kernel_three_dvd_of_bad
       · rintro ⟨φ, hφ, rfl⟩
         refine ⟨φ * (actTil ⊥ V hV ⟨x, hMs hxM⟩)⁻¹,
           (Mbar D.M ⊥ V hV).mul_mem hφ ((Mbar D.M ⊥ V hV).inv_mem hψmem), ?_⟩
-        rw [hLbx_eq, ← s15GapFour_map_conj_mul]
+        rw [hLbx_eq, ← conj_map_mul]
       · rintro ⟨χ, hχ, rfl⟩
         refine ⟨χ * actTil ⊥ V hV ⟨x, hMs hxM⟩,
           (Mbar D.M ⊥ V hV).mul_mem hχ hψmem, ?_⟩
-        rw [hLbx_eq, ← s15GapFour_map_conj_mul]
+        rw [hLbx_eq, ← conj_map_mul]
         rw [show (χ * actTil ⊥ V hV ⟨x, hMs hxM⟩) *
             (actTil ⊥ V hV ⟨x, hMs hxM⟩)⁻¹ = χ from by group]
     rw [hset]

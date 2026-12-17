@@ -3,6 +3,7 @@ module
 public import Certificates.Kernel.J4Q.ZFrDefs
 public import CFSG.Certificates.Kernel.J4Q.RepPack
 import CFSG.Certificates.Kernel.Common.Harness
+import CFSG.Init.Data.List.Basic
 
 public section
 
@@ -11,27 +12,6 @@ set_option maxRecDepth 400000
 namespace CertificateChecks.KernelJ4Q
 
 open CFSG.KC.J4Q CFSG.KD.J4Q CFSG.QuasithinUnique.A5 CFSG.Sporadic.J4.QT CFSG.Sporadic.J4.QT2
-
-theorem zfAll_congr {α : Type} {f g : α → Bool} : ∀ {l : List α}, (∀ x ∈ l, f x = g x) →
-    l.all f = l.all g
-  | [], _ => rfl
-  | x :: l, h => by
-    rw [List.all_cons, List.all_cons, h x List.mem_cons_self,
-      zfAll_congr fun y hy => h y (List.mem_cons_of_mem _ hy)]
-
-theorem zfFlatMap_congr {α β : Type} {f g : α → List β} : ∀ {l : List α}, (∀ x ∈ l, f x = g x) →
-    l.flatMap f = l.flatMap g
-  | [], _ => rfl
-  | x :: l, h => by
-    rw [List.flatMap_cons, List.flatMap_cons, h x List.mem_cons_self,
-      zfFlatMap_congr fun y hy => h y (List.mem_cons_of_mem _ hy)]
-
-theorem zfFilter_congr {α : Type} {p q : α → Bool} : ∀ {l : List α}, (∀ x ∈ l, p x = q x) →
-    l.filter p = l.filter q
-  | [], _ => rfl
-  | x :: l, h => by
-    rw [List.filter_cons, List.filter_cons, h x List.mem_cons_self,
-      zfFilter_congr fun y hy => h y (List.mem_cons_of_mem _ hy)]
 
 theorem zgb_chk : ((List.range 3).all fun g => unpackP (ZGB.getD g 0) == zcGenTabs.getD g []) = true := by
   decide
@@ -58,9 +38,9 @@ theorem comm_eqB (p q : Nat) :
 theorem zfCons_eqB (VsB bs : List Nat) (P : Nat) :
     zfCons (VsB.map unpackP) bs (unpackP P) = zfConsB VsB bs P := by
   unfold zfCons zfConsB
-  refine zfAll_congr fun bj _ => zfAll_congr fun bl _ => ?_
+  refine CFSG.mkAll_congr fun bj _ => CFSG.mkAll_congr fun bl _ => ?_
   rw [List.all_map]
-  refine zfAll_congr fun v _ => ?_
+  refine CFSG.mkAll_congr fun v _ => ?_
   simp only [Function.comp_apply, actB_sound]
 
 theorem zfBtGo_eqB (TsB VsB : List Nat) :
@@ -72,11 +52,11 @@ theorem zfBtGo_eqB (TsB VsB : List Nat) :
     have e : ((TsB.map unpackP).all fun T => compT (unpackP P) T == compT T (unpackP P)) =
         TsB.all (fun T => compB P T == compB T P) := by
       rw [List.all_map]
-      exact zfAll_congr fun T _ => comm_eqB P T
+      exact CFSG.mkAll_congr fun T _ => comm_eqB P T
     simp only [zfBtGo, zfBtGoB, e]
   | lv :: C, b :: base, bs, P, tup, hs => by
     simp only [zfBtGo, zfBtGoB]
-    refine zfFlatMap_congr fun t _ => ?_
+    refine CFSG.flatMap_congr' fun t _ => ?_
     have hst : ∀ g ∈ lv.getD t [], g < 3 := by
       intro g hg
       by_cases ht : t < lv.length
@@ -100,8 +80,8 @@ theorem zfBt_eqB {Ts : List (List Nat)} {TsB VsB : List Nat} (hT : Ts = TsB.map 
 theorem zfMasks_eqB (TsB d : List Nat) (hl : TsB.length = 4) :
     zfMasks (TsB.map unpackP) d = zfMasksB TsB d := by
   unfold zfMasks zfMasksB
-  refine zfFilter_congr fun c _ => ?_
-  refine zfAll_congr fun i hi => ?_
+  refine CFSG.zfFilter_congr fun c _ => ?_
+  refine CFSG.mkAll_congr fun i hi => ?_
   have hi' : i < TsB.length := by rw [hl]; exact List.mem_range.1 hi
   rw [List.getD_eq_getElem?_getD, List.getElem?_map, List.getElem?_eq_getElem hi', Option.map_some,
     Option.getD_some, List.getD_eq_getElem?_getD (l := TsB), List.getElem?_eq_getElem hi',

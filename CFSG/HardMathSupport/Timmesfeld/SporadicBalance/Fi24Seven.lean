@@ -17,10 +17,8 @@ open CFSG.Blueprint CFSG.Sporadic.Fi24 CFSG.Sporadic.Fi24.Native
   CFSG.HardMathSupport.Timmesfeld.SporadicBalance.Fi24SevenNative
   CFSG.HardMathSupport.Timmesfeld.SporadicBalance.CommutingPair
 
-theorem fi24Seven_parts : SevenFacts := Certificates.certificate16952
-
 theorem oPrimeCoreTrivialAt_Fi24J_seven : OPrimeCoreTrivialAt 7 CFSG.Sporadic.Fi24.J := by
-  have hF := fi24Seven_parts
+  have hF := Certificates.certificate16952
   intro s hs
   obtain ⟨t, ht⟩ := hF.conj s hs
   have hcore : GLAPPrimeCoreOf 7 (Subgroup.centralizer ({t * s * t⁻¹} : Set CFSG.Sporadic.Fi24.J)) = ⊥ := by

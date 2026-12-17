@@ -62,17 +62,6 @@ theorem isUniqueInvolution_modOdd_of_sec (hp : p ≠ 2) (hq : 5 ≤ p ^ f) {s z 
   exact isUniqueInvolution_map_mk_of_odd hodd hU
 
 omit [Finite G] in
-theorem map_conjSub {M Q : Type*} [Group M] [Group Q] (ψ : M →* Q) (k : M) (R : Subgroup M) :
-    (conjSub k R).map ψ = conjSub (ψ k) (R.map ψ) := by
-  ext x
-  simp only [conjSub, Subgroup.mem_map, MulEquiv.coe_toMonoidHom, MulAut.conj_apply]
-  constructor
-  · rintro ⟨_, ⟨r, hr, rfl⟩, rfl⟩
-    exact ⟨ψ r, ⟨r, hr, rfl⟩, by simp only [map_mul, map_inv]⟩
-  · rintro ⟨_, ⟨r, hr, rfl⟩, rfl⟩
-    exact ⟨k * r * k⁻¹, ⟨r, hr, rfl⟩, by simp only [map_mul, map_inv]⟩
-
-omit [Finite G] in
 theorem modOdd_conjSub {s c : G} (hc : c ∈ Subgroup.centralizer ({s} : Set G))
     (K : Subgroup G) :
     modOdd s (conjSub c K) = conjSub (oddQuotMk s ⟨c, hc⟩) (modOdd s K) := by
@@ -112,16 +101,6 @@ theorem exists_fund_of_mem {Φ : Set (Subgroup G)} {a : G} (hs : SecData p f a �
       R.map (secComponentHom hs.normalizes D i) := Subgroup.map_map _ _ _
   rw [← h1, ← hMR]
   exact map_sectionQuotientHom_modOddIn hs.normalizes hMc
-
-theorem secComponentHom_commute {Φ : Set (Subgroup G)} {a : G} (hN : NormalizesLayer Φ a)
-    (D : LocalLieSystemAt p f Φ a) {i j : Fin D.card} (hij : i ≠ j) (x : (compModel D i).K)
-    (y : (compModel D j).K) :
-    secComponentHom hN D i x * secComponentHom hN D j y =
-      secComponentHom hN D j y * secComponentHom hN D i x := by
-  have h1 := map_mul (sectionQuotientHom hN) (D.hom i x) (D.hom j y)
-  have h2 := map_mul (sectionQuotientHom hN) (D.hom j y) (D.hom i x)
-  have h3 := congrArg (sectionQuotientHom hN) (D.commute i j hij x y)
-  exact h1.symm.trans (h3.trans h2)
 
 theorem secComponentHom_mem_memberJoin {Φ : Set (Subgroup G)} {a : G} (hN : NormalizesLayer Φ a)
     (D : LocalLieSystemAt p f Φ a) (j : Fin D.card) (k : (compModel D j).K) :
@@ -171,7 +150,7 @@ theorem exists_conj_of_img {Φ : Set (Subgroup G)} {s : G} (hN : NormalizesLayer
       (conjSub k R).map (secComponentHom hN D j) = modOdd s (conjSub h L) := by
   obtain ⟨c, hc⟩ := QuotientGroup.mk'_surjective _ (secComponentHom hN D j k)
   refine ⟨c, c.2, ?_⟩
-  rw [map_conjSub, hR, modOdd_conjSub c.2]
+  rw [RouteD.map_conjSub_eq, hR, modOdd_conjSub c.2]
   exact congrArg (fun x => conjSub x (modOdd s L)) hc.symm
 
 structure SComponent (A : Subgroup G) (s z₁ z₂ : G) (L₁ L₂ : Subgroup G)

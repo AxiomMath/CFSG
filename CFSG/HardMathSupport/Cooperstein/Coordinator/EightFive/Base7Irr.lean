@@ -82,7 +82,7 @@ theorem card_sec_le_index_of_swap {A : Subgroup (MulAut V)} {Y₀ Y' Y₁ : Subg
     exact (mk_eq_one_sec_iff y).2 (hswap y hy' hay)
   have hcard1 := card_mul_card_le_of_inf_eq_bot hdisj
   have hcard2 : Nat.card X' = Nat.card (Sec Y' Y₀) := by
-    have e1 := B1More.card_map_mul_card_inf_ker (Y'.subgroupOf Y₁)
+    have e1 := S143.card_map_mul_card_inf_ker_of_hom (Y'.subgroupOf Y₁)
       (QuotientGroup.mk' (Y₀.subgroupOf Y₁))
     rw [QuotientGroup.ker_mk'] at e1
     have e2 : Y'.subgroupOf Y₁ ⊓ Y₀.subgroupOf Y₁ = Y₀.subgroupOf Y₁ :=
@@ -172,7 +172,7 @@ theorem irr_of_isChiefFac (hV : ∀ v : V, v ^ 2 = 1)
     push Not at hZne
     exact hmin Z ⟨hZ, lt_of_le_of_ne h0 (Ne.symm hZne.1),
       (lt_of_le_of_ne h1 hZne.2).trans hY'1⟩ (lt_of_le_of_ne h1 hZne.2)
-  have hLY' : L ≤ stabSub Y' := B1.le_stabSub_of_invariant hY'inv
+  have hLY' : L ≤ stabSub Y' := Quasithin.le_stabSub_of_forall hY'inv
   have hLY₀ : L ≤ stabSub Y₀ := altPre_le.trans hH₀
   have hLY₁ : L ≤ stabSub Y₁ := altPre_le.trans hH₁
   obtain ⟨g, hgH, hgL⟩ : ∃ g ∈ H, g ∉ L := by

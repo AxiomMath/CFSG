@@ -4,6 +4,8 @@ public import CFSG.RankThree.PartTwo.Sec19.Item19Res2ProofFlag
 public import CFSG.RankThree.PartTwo.Sec4.T444.Item434SmallTwoIVU48Outer
 import CFSG.RankThree.PartTwo.Sec4.T444.Item434SmallTwoIVU48Descent
 import CFSG.RankThree.PartTwo.Sec19.KS1919U48
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Mathlib.Algebra.Group.End
 
 public section
 
@@ -37,7 +39,7 @@ theorem exists_fixed_E27_of_fieldFactor_ne_one {α : MulAut SU4} (hα3 : α ^ 3 
   obtain ⟨g₀, hg₀⟩ := exists_conj_field4 α
   have hα : ∀ x, α x = g₀ * fieldSU4 φ x * g₀⁻¹ := fun x => Subtype.ext (by rw [hg₀ x]; rfl)
   have hN : g₀ * fieldSU4 φ g₀ * fieldSU4 φ (fieldSU4 φ g₀) = 1 :=
-    mul_apply_apply_eq_one center_SU4 g₀ hα (by rw [fieldSU4_pow, hφ3, fieldSU4_one]) hα3
+    mul_apply_apply_eq_one center_SU4 g₀ hα (by rw [SimsC198.U48Out.fieldSU4_pow', hφ3, fieldSU4_one]) hα3
   have hN' : ((g₀ : GL (Fin 4) K) : Matrix (Fin 4) (Fin 4) K) *
       ((g₀ : GL (Fin 4) K) : Matrix (Fin 4) (Fin 4) K).map φ *
       (((g₀ : GL (Fin 4) K) : Matrix (Fin 4) (Fin 4) K).map φ).map φ = 1 := by
@@ -106,7 +108,7 @@ theorem ks1919SplitAut_u48 {Y : Type} [Group Y] [Finite Y]
         rintro _ ⟨x, hx, rfl⟩
         obtain ⟨y, rfl⟩ := hFinn hx
         change Γ (MulAut.conj y) ∈ I
-        rw [hΓ, CFSG.RankThree.PartTwo.KFacts.congr_mulAutConj]
+        rw [hΓ, congr_mulAutConj]
         exact ⟨Ψ y, rfl⟩
       have hF₁E' : F₁ ≤ E' := le_inf (Subgroup.map_mono hFE) hF₁I
       have hαE' : α ∈ E' := ⟨hαE₁, hαI⟩
@@ -141,7 +143,7 @@ theorem ks1919SplitAut_u48 {Y : Type} [Group Y] [Finite Y]
         conv_rhs => rw [← hmap]
         rw [Subgroup.card_map_of_injective conj_injective_SU4]
       · intro y hy
-        exact apply_eq_of_commute_conj center_SU4 (hcommE₁ α hαE₁ _ hy.1)
+        exact fix_of_commute_conj center_SU4 (hcommE₁ α hαE₁ _ hy.1)
     · exact exists_fixed_E27_of_fieldFactor_ne_one hα3 hφ
   have hP' : IsProperParabolic (P.map Ψ.toMonoidHom) := isProperParabolic_map_equiv Ψ hP
   have hBP : B ≤ P.map Ψ.toMonoidHom := by

@@ -76,6 +76,7 @@ public import CFSG.RankThree.PartTwo.Sec17.RouteProvers142
 public import CFSG.RankThree.PartTwo.Sec6.Statements
 public import CFSG.RankThree.S4Free.SuzukiEight
 public import Certificates.Certificate8166
+import CFSG.Mathlib.Algebra.Ring.Parity
 
 public section
 
@@ -84,49 +85,6 @@ namespace CFSG.StandardType
 open CFSG.Assembly
 open CFSG.LocalAnalysis.ComponentInitial
 open LinearFlag
-
-private theorem hOne_neg_of_rawImage {R : Type} [Group R] {F : Set (MulAut R)}
-    {p : ℕ} {f : MulAut R} (hcenter : Subgroup.center R = ⊥)
-    {R' : Type} [Group R'] {I' F' : Set (MulAut R')} (e : R ≃* R')
-    (hF : F' = MulAut.congr e '' F)
-    (hsimple : IsSimpleGroup R') (hna : ∃ a b : R', a * b ≠ b * a)
-    (hinn : GGRawInnField p R' I' F') (hf : f ∈ F) (hord : orderOf f = p) :
-    ¬ ∃ φ ∈ Subgroup.closure I',
-      LargeEvenInduces
-        ((CFSG.LocalAnalysis.GLTheoremA.CanonInn.quotCenterEquivOfBot hcenter).trans e)
-        (fun j k : R => k = f j) φ := by
-  rintro ⟨φ, hφcl, hind⟩
-  obtain ⟨hmul, hinv, hconj, hFnot⟩ := hinn hsimple hna
-  have hone : (1 : MulAut R') ∈ I' := by simpa using hconj 1
-  let H' : Subgroup (MulAut R') :=
-    { carrier := I', one_mem' := hone
-      mul_mem' := fun ha hb => hmul _ ha _ hb
-      inv_mem' := fun ha => hinv _ ha }
-  have hclosure : Subgroup.closure I' ≤ H' := by
-    rw [Subgroup.closure_le]
-    exact fun x hx => by simpa [H'] using hx
-  have hf' : MulAut.congr e f ∈ F' := by
-    rw [hF]
-    exact Set.mem_image_of_mem (MulAut.congr e) hf
-  have hord' : orderOf (MulAut.congr e f) = p := by
-    rw [(MulAut.congr e).orderOf_eq f, hord]
-  have hφeq : φ = MulAut.congr e f := by
-    ext r'
-    obtain ⟨r, rfl⟩ := e.surjective r'
-    have h := hind r (f r) rfl
-    have h' : φ (e r) = e (f r) := by
-      simpa [MulEquiv.trans_apply, CFSG.LocalAnalysis.GLTheoremA.CanonInn.quotCenterEquivOfBot_mk]
-        using h
-    have hcongr : MulAut.congr e f (e r) = e (f r) := by
-      simp [MulAut.congr, MulEquiv.trans_apply]
-    rw [hcongr]
-    exact h'
-  have hf'cl : MulAut.congr e f ∈ Subgroup.closure I' := by
-    rw [← hφeq]
-    exact hφcl
-  have hf'I : MulAut.congr e f ∈ I' := by
-    simpa [H'] using hclosure hf'cl
-  exact hFnot (MulAut.congr e f) hf' hord' hf'I
 
 theorem kgFieldRestriction_hOne_of_rawSelf {lab : LargeEvenLabel}
     {R : Type} [Group R] {F : Set (MulAut R)} {p : ℕ}
@@ -177,7 +135,7 @@ theorem kgFieldRestriction_hOne_of_rawSelf {lab : LargeEvenLabel}
     rintro R'' _ I'' F'' ⟨⟨e'', hF''⟩, ⟨hsimple'', hna''⟩, hinn''⟩
     exact ⟨hsimple'', hna'',
       ⟨(CFSG.LocalAnalysis.GLTheoremA.CanonInn.quotCenterEquivOfBot hcenterR).trans e'',
-        hOne_neg_of_rawImage hcenterR e'' hF'' hsimple'' hna'' hinn'' hf hord⟩⟩
+        kgfni_not_induces_rawImage hcenterR e'' hF'' hsimple'' hna'' hinn'' hf hord⟩⟩
   let : IsSimpleGroup R := hsimpleR
   exact kgFieldRestriction_hOne hmark hJ f' hf'
 
@@ -223,7 +181,7 @@ theorem kgFieldRestrictionOn_twD_two :
       conv_lhs => rw [← pow_mul, Nat.mul_comm]
     have hcop : (Nat.card Kˣ).Coprime 2 := by
       rw [Nat.card_units, hK']
-      exact Nat.coprime_two_right.mpr (ggOdd_two_pow_sub_one (by omega))
+      exact Nat.coprime_two_right.mpr (odd_two_pow_sub_one' (by omega))
     have hIinn : I ⊆ LargeEvenInnSet R := by
       dsimp only [I, R, H]
       exact matConjImage_gl_subset_inn (K := K) (d := 2) hcop

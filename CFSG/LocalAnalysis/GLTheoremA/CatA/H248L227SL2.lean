@@ -5,6 +5,8 @@ public import CFSG.LocalAnalysis.SectionRank.Ccomm.ElementaryAut
 public import CFSG.CharacterTheory.Semidihedral.OddProjectiveCoverKernel
 public import CFSG.LocalAnalysis.SectionRank.PRank
 public import CFSG.HardMathSupport.Solomon.Coordinator.I22_7RkA
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
 
 public section
 
@@ -195,7 +197,7 @@ private theorem gl_hom_eq_one {X : Type*} [Group X] {q : ℕ} (hperf : commutato
     (f : X →* Matrix.GeneralLinearGroup (Fin n) (ZMod q)) : f = 1 := by
   interval_cases n
   · exact MonoidHom.ext fun x => Units.ext (Matrix.ext fun i _ => i.elim0)
-  · exact hom_eq_one_of_commute hperf f fun x y => CFSG.SectionRank.Ccomm.GL_one_comm _ _
+  · exact hom_eq_one_of_commute hperf f fun x y => GL_one_comm _ _
   · have hdet : ∀ x : X, (f x : Matrix (Fin 2) (Fin 2) (ZMod q)).det = 1 := fun x => by
       have h := hom_eq_one_of_commute hperf (Matrix.GeneralLinearGroup.det.comp f)
         fun x y => mul_comm _ _
@@ -221,7 +223,7 @@ theorem mulAut_hom_eq_one_of_card_le {X : Type*} [Group X] [Finite X] {q : ℕ} 
   have hn2 : n ≤ 2 := by
     rw [hn] at hcard
     exact (Nat.pow_le_pow_iff_right hq.one_lt).mp hcard
-  obtain ⟨e⟩ := CFSG.SectionRank.Ccomm.nonempty_mulEquiv_of_elementary (p := q) hcomm hexp hn
+  obtain ⟨e⟩ := nonempty_mulEquiv_of_elementary (p := q) hcomm hexp hn
   have h := gl_hom_eq_one hperf hSL hn2
     ((CFSG.SectionRank.Ccomm.elemAutEquivGL e).toMonoidHom.comp ψ)
   exact MonoidHom.ext fun x => (CFSG.SectionRank.Ccomm.elemAutEquivGL e).injective

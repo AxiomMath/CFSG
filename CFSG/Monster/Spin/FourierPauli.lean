@@ -2,22 +2,14 @@ module
 
 public import CFSG.Monster.Spin.Coords
 import CFSG.Monster.FourierTriality
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.Data.ZMod.Defs
 
 public noncomputable section
 
 namespace CFSG.Monster.Spin
 
 open CFSG.Monster.Code Matrix
-
-private theorem zmod2_cases : ∀ c : ZMod 2, c = 0 ∨ c = 1 := by decide
-
-private theorem add_eq_one_of_ne : ∀ a b : ZMod 2, a ≠ b → a + b = 1 := by decide
-
-private theorem two_eq_zero' : (2 : ZMod 2) = 0 := rfl
-
-private theorem zero_ne_one' : (0 : ZMod 2) ≠ 1 := by decide
-
-private theorem sgn_one' : sgn 1 = -1 := rfl
 
 @[expose] def Fvec (u : C) : SpinIdx → ℚ := E 0 (π₀ u) + sgn (μ₀ u) • E 1 (π₀ u)
 
@@ -55,7 +47,7 @@ theorem E_one_eq (c : C₀) : E 1 c = (1 / 2 : ℚ) • (Fvec (c : C) - Fvec ((c
 
 theorem Fvec_dotProduct_Fvec (u v : C) : Fvec u ⬝ᵥ Fvec v = if u = v then 2 else 0 := by
   simp only [Fvec, add_dotProduct, dotProduct_add, smul_dotProduct, dotProduct_smul,
-    E_dotProduct_E, Prod.mk.injEq, smul_eq_mul, zero_ne_one', zero_ne_one'.symm, false_and,
+    E_dotProduct_E, Prod.mk.injEq, smul_eq_mul, zmod2_zero_ne_one, zmod2_zero_ne_one.symm, false_and,
     ite_false, true_and, mul_zero, add_zero, zero_add]
   by_cases hπ : π₀ u = π₀ v
   · by_cases hμ : μ₀ u = μ₀ v
@@ -65,7 +57,7 @@ theorem Fvec_dotProduct_Fvec (u v : C) : Fvec u ⬝ᵥ Fvec v = if u = v then 2 
       norm_num
     · have huv : u ≠ v := fun h => hμ (h ▸ rfl)
       simp only [hπ, ite_true, huv, ite_false, mul_one]
-      rw [← sgn_add, add_eq_one_of_ne _ _ (Ne.symm hμ), sgn_one']
+      rw [← sgn_add, g12_add_eq_one_of_ne _ _ (Ne.symm hμ), sgn_one']
       norm_num
   · have huv : u ≠ v := fun h => hπ (h ▸ rfl)
     simp only [hπ, huv, ite_false, mul_zero, add_zero]
@@ -104,7 +96,7 @@ theorem Fvec_vecMul_Tmat (u a : C) : Fvec u ᵥ* Tmat a = Fvec (u + a) := by
 theorem Fvec_vecMul_Dmat (u : C) (δ : Cocode) : Fvec u ᵥ* Dmat δ = sgn (pair u δ) • Fvec u := by
   rw [Fvec, add_vecMul, smul_vecMul, E_vecMul_Dmat, E_vecMul_Dmat]
   have hp := pair_π₀ u δ
-  rcases zmod2_cases (pair ΩC δ) with h | h
+  rcases CFSG.zmod2_cases (pair ΩC δ) with h | h
   · rw [h, mul_zero, add_zero] at hp
     rw [h, add_zero, add_zero, hp, smul_add, smul_comm (sgn (μ₀ u))]
   · rw [h, mul_one] at hp
@@ -114,7 +106,7 @@ theorem Fvec_vecMul_Dmat (u : C) (δ : Cocode) : Fvec u ᵥ* Dmat δ = sgn (pair
     abel
 
 theorem Fvec_vecMul_zmat_pow (u : C) (s : ZMod 2) : Fvec u ᵥ* zmat ^ s.val = sgn s • Fvec u := by
-  rcases zmod2_cases s with rfl | rfl
+  rcases CFSG.zmod2_cases s with rfl | rfl
   · rw [ZMod.val_zero, pow_zero, vecMul_one, sgn_zero, one_smul]
   · rw [ZMod.val_one, pow_one, zmat, vecMul_neg, vecMul_one, sgn_one', neg_one_smul]
 
@@ -157,7 +149,7 @@ theorem Xmat_mul_Xmat (e f : Parker) :
   simp only [add_zero]
 
 theorem Xmat_mul_self (e : Parker) : Xmat e * Xmat e = zmat ^ (P e.code).val := by
-  rw [Xmat_eq_qmatR, qmatR_mul, zmat_pow_eq_qmatR, pair_self_thetaD, add_self_C',
+  rw [Xmat_eq_qmatR, qmatR_mul, zmat_pow_eq_qmatR, pair_self_thetaD, Code.add_self_C,
     add_self_cocode, zmod2_add_self, zero_add]
 
 theorem Xmat_mul_Dmat (e : Parker) (δ : Cocode) :
@@ -165,7 +157,7 @@ theorem Xmat_mul_Dmat (e : Parker) (δ : Cocode) :
   rw [Xmat_eq_qmatR, Dmat_eq_qmatR, qmatR_mul, qmatR_mul, zmat_pow_mul_qmatR]
   refine qmatR_congr ?_ (by simp) (add_comm _ _)
   simp only [pair_zero_left, add_zero, zero_add]
-  linear_combination (-pair e.code δ) * two_eq_zero'
+  linear_combination (-pair e.code δ) * zmod_two_two
 
 theorem spin_Fourier_Pauli_identities :
     (∀ (c : C₀) (k : ZMod 2), Fvec ((c : C) + k • ΩC) = E 0 c + sgn k • E 1 c) ∧

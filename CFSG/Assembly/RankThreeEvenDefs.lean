@@ -63,3 +63,23 @@ export CFSG.PGLModel (projImage projSL projSU sympForm projSp minusQuadForm orth
 end
 
 end CFSG.Assembly.RankThreeEven
+
+end
+
+namespace CFSG.RankThree.PartTwo.Sec13.KF135Proof.FamOdd
+
+public theorem projSU_le_range_toPGL3 (r e : ℕ) [Fact r.Prime] :
+    CFSG.Assembly.RankThreeEven.projSU 3 r e ≤ (Matrix.SpecialLinearGroup.toPGL :
+      Matrix.SpecialLinearGroup (Fin 3) (GaloisField r (2 * e)) →*
+        Matrix.ProjGenLinGroup (Fin 3) (GaloisField r (2 * e))).range := by
+  rintro _ ⟨g, hg, rfl⟩
+  have hdet : g ∈ (Matrix.GeneralLinearGroup.det :
+      GL (Fin 3) (GaloisField r (2 * e)) →* (GaloisField r (2 * e))ˣ).ker := by
+    refine (Subgroup.closure_le _).2 ?_ hg
+    intro A hA
+    exact hA.1
+  rw [← Matrix.SpecialLinearGroup.range_toGL_eq_ker_det] at hdet
+  obtain ⟨s, rfl⟩ := hdet
+  exact ⟨s, rfl⟩
+
+end CFSG.RankThree.PartTwo.Sec13.KF135Proof.FamOdd

@@ -54,7 +54,7 @@ theorem d0_block0 (b : SL(2, F)) :
       blockSL F 4 2 0 (by norm_num) (slConjugation 2 F c0GL b) := by
   apply Subtype.ext
   rw [slConjugation_matrix, WeakCT.coe_blockSL, WeakCT.coe_blockSL, slConjugation_matrix,
-    blockMat_four_zero, blockMat_four_zero]
+    ModelFacts.L6C.blockMat_four_zero, ModelFacts.L6C.blockMat_four_zero]
   show diagonal ![-1, 1, 1, 1] * _ * (((d0GL : GL (Fin 4) F)⁻¹ : GL (Fin 4) F) :
     Matrix (Fin 4) (Fin 4) F) = _
   rw [coe_d0GL_inv, coe_c0GL, coe_c0GL_inv]

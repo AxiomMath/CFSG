@@ -8,6 +8,8 @@ import CFSG.Quasithin.Background.B2FactorizationResidual
 import TauCeti.GroupTheory.Elementary
 public import CFSG.Quasithin.Background.B6Defs
 public import CFSG.RankThree.PartOne.Assembly
+import CFSG.Mathlib.GroupTheory.Index
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -17,12 +19,6 @@ open CFSG CFSG.RankThree.PartOne Subgroup
 open scoped Pointwise commutatorElement
 
 variable {Y : Type} [Group Y] [Finite Y]
-
-private theorem eq_one_of_odd_of_isPGroup_two_srt {G : Type*} [Group G] (hG : IsPGroup 2 G)
-    {x : G} (hx : Odd (orderOf x)) : x = 1 := by
-  have hcop : (orderOf x).Coprime (orderOf x) :=
-    hG.orderOf_coprime hx.coprime_two_left x
-  exact orderOf_eq_one_iff.mp ((Nat.coprime_self (orderOf x)).mp hcop)
 
 private theorem isPGroup_two_quotient_iff_srt {G : Type*} [Group G] (N : Subgroup G) [N.Normal] :
     IsPGroup 2 (G ⧸ N) ↔ ∀ g : G, ∃ k : ℕ, g ^ 2 ^ k ∈ N := by
@@ -42,7 +38,7 @@ private theorem mem_oResidualTwo_of_odd_srt {X : Type*} [Group X] {x : X}
   have := hNn
   have hodd : Odd (orderOf ((QuotientGroup.mk' N) x)) :=
     Odd.of_dvd_nat hx (orderOf_map_dvd _ x)
-  have hone : (QuotientGroup.mk' N) x = 1 := eq_one_of_odd_of_isPGroup_two_srt hNp hodd
+  have hone : (QuotientGroup.mk' N) x = 1 := eq_one_of_odd_orderOf_of_isPGroup hNp hodd
   exact (QuotientGroup.eq_one_iff (N := N) x).1 (by simpa using hone)
 
 private theorem oddOrderClosure_top_le_oResidualTwo_srt (X : Type*) [Group X] :
@@ -117,7 +113,7 @@ private theorem oddOrderClosure_top_le_of_isSubnormal_srt {G : Type*} [Group G] 
       have hoddq : Odd (orderOf ((QuotientGroup.mk' (H.subgroupOf K)) (⟨x, hxK⟩ : K))) :=
         Odd.of_dvd_nat hoddK (orderOf_map_dvd _ _)
       have hone : (QuotientGroup.mk' (H.subgroupOf K)) (⟨x, hxK⟩ : K) = 1 :=
-        eq_one_of_odd_of_isPGroup_two_srt hpg hoddq
+        eq_one_of_odd_orderOf_of_isPGroup hpg hoddq
       exact (QuotientGroup.eq_one_iff (N := H.subgroupOf K) (⟨x, hxK⟩ : K)).1
         (by simpa using hone)
 
@@ -155,7 +151,7 @@ theorem le_normalizer_of_commutator_le {B Q C : Subgroup Y} (hQ : IsPGroup 2 Q)
     exact hnorm.isSubnormal
   have hidx : ∃ n, B.relIndex X = 2 ^ n := by
     rw [show X = Q ⊔ B by simp [X, sup_comm]]
-    rw [CFSG.Quasithin.B6.relIndex_sup_eq_of_le_normalizer hQB]
+    rw [relIndex_sup_of_le_normalizer_ctl hQB]
     exact CFSG.Quasithin.B6.exists_relIndex_eq_two_pow_of_isPGroup hQ B
   have hresX : (oResidualTwo ↥X).map X.subtype = B :=
     map_oResidualTwo_eq_of_isSubnormal hBX hsubX hidx hres

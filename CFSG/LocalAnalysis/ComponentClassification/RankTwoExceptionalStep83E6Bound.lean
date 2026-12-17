@@ -59,6 +59,7 @@ public import Certificates.Certificate3951
 public import Certificates.Certificate10005
 public import CFSG.LieType.Chevalley.EvenRootCommutatorF4
 public import CFSG.LocalAnalysis.ComponentClassification.RankTwoExceptionalDefs
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -84,14 +85,14 @@ theorem commutator_fibre_of_sq
     [Group.IsPerfect X] (hπ : Function.Surjective π) (h2 : ∀ z ∈ π.ker, z ^ 2 = 1) :
     ⁅fibre π, fibre π⁆ = fibre π := by
   have := isPerfect_twistedE6Group
-  refine le_antisymm (commutator_self_le _) fun x hx => ?_
+  refine le_antisymm (Subgroup.commutator_le_self _) fun x hx => ?_
   have hfst : (⁅fibre π, fibre π⁆).map (MonoidHom.fst _ _) = ⊤ := by
     rw [map_commutator, map_fst_fibre, commutator_top_eq_top]
   have hsnd : (⁅fibre π, fibre π⁆).map (MonoidHom.snd _ _) = ⊤ := by
     rw [map_commutator, map_snd_fibre_of_surjective hπ, commutator_top_eq_top]
   obtain ⟨y, hy, hyx⟩ : x.2 ∈ (⁅fibre π, fibre π⁆).map (MonoidHom.snd _ _) := hsnd ▸ mem_top _
   change y.2 = x.2 at hyx
-  have hyP : y ∈ fibre π := commutator_self_le _ hy
+  have hyP : y ∈ fibre π := Subgroup.commutator_le_self _ hy
   set z := x.1 * y.1⁻¹
   have hz : z ∈ π.ker := by
     have h1 : π x.1 = isogenyStd x.2 := hx
@@ -99,7 +100,7 @@ theorem commutator_fibre_of_sq
     rw [MonoidHom.mem_ker, map_mul, map_inv, h1, h2', hyx, mul_inv_cancel]
   obtain ⟨w, hw, hwz⟩ : z ∈ (⁅fibre π, fibre π⁆).map (MonoidHom.fst _ _) := hfst ▸ mem_top _
   change w.1 = z at hwz
-  have hwP : w ∈ fibre π := commutator_self_le _ hw
+  have hwP : w ∈ fibre π := Subgroup.commutator_le_self _ hw
   have hn : w.2 ∈ isogenyStd.ker := by
     have h : π w.1 = isogenyStd w.2 := hwP
     rw [hwz, show π z = 1 from hz] at h
@@ -136,19 +137,6 @@ theorem ker_fibreHom_le_center_of_le
 
 end Fibre
 
-theorem commutatorElement_mul_mem_center {F : Type*} [Group F] {a b c d : F}
-    (hc : c ∈ center F) (hd : d ∈ center F) : ⁅a * c, b * d⁆ = ⁅a, b⁆ := by
-  have hc' := mem_center_iff.mp hc
-  have hd' := mem_center_iff.mp hd
-  rw [commutatorElement_def, commutatorElement_def]
-  calc a * c * (b * d) * (a * c)⁻¹ * (b * d)⁻¹ = a * (c * b) * (d * c⁻¹) * a⁻¹ * d⁻¹ * b⁻¹ := by
-        group
-    _ = a * (b * c) * (c⁻¹ * d) * a⁻¹ * d⁻¹ * b⁻¹ := by
-        rw [(hc' b).symm, show d * c⁻¹ = c⁻¹ * d from mem_center_iff.mp (inv_mem hc) d]
-    _ = a * b * (d * a⁻¹) * d⁻¹ * b⁻¹ := by group
-    _ = a * b * (a⁻¹ * d) * d⁻¹ * b⁻¹ := by rw [(hd' a⁻¹).symm]
-    _ = a * b * a⁻¹ * b⁻¹ := by group
-
 theorem card_ker_le_four_of_U
     {F : Type} [Group F] [Finite F] [Group.IsPerfect F] (η : F →* twistedE6Group 2 1)
     (hη : Function.Surjective η) (hC : η.ker ≤ center F) (h2 : ∀ c ∈ η.ker, c ^ 2 = 1) :
@@ -159,13 +147,13 @@ theorem card_ker_le_four_of_U
   set Q := ((twistedE6Datum 2 1).levi levi34).comap η with hQ
   set D := ⁅Q, Q⁆ with hD
   have hmap : D.map η = (twistedE6Datum 2 1).levi levi34 := map_commutator_comap_levi34 η hη
-  have hDQ : D ≤ Q := commutator_self_le Q
+  have hDQ : D ≤ Q := Subgroup.commutator_le_self Q
   have hdec : ∀ x ∈ Q, ∃ d ∈ D, d⁻¹ * x ∈ η.ker := by
     intro x hx
     obtain ⟨d, hd, hdx⟩ : η x ∈ D.map η := by rw [hmap]; exact hx
     exact ⟨d, hd, by rw [MonoidHom.mem_ker, map_mul, map_inv, hdx, inv_mul_cancel]⟩
   have hDperf : ⁅D, D⁆ = D := by
-    refine le_antisymm (commutator_self_le D) ?_
+    refine le_antisymm (Subgroup.commutator_le_self D) ?_
     conv_lhs => rw [hD]
     rw [commutator_le]
     intro x hx y hy
@@ -173,7 +161,7 @@ theorem card_ker_le_four_of_U
     obtain ⟨e, he, hek⟩ := hdec y hy
     have h1 : ⁅x, y⁆ = ⁅d * (d⁻¹ * x), e * (e⁻¹ * y)⁆ := by
       rw [mul_inv_cancel_left, mul_inv_cancel_left]
-    rw [h1, commutatorElement_mul_mem_center (hC hdk) (hC hek)]
+    rw [h1, commutatorElement_mul_center (hC hdk) (hC hek)]
     exact commutator_mem_commutator hd he
   have : Group.IsPerfect D := Subgroup.isPerfect_iff.2 hDperf
   have hDK : ∀ x : D, η x ∈ (twistedE6Datum 2 1).levi levi34 := fun x => hDQ x.2
@@ -202,7 +190,7 @@ theorem card_ker_le_four_of_U
     exact Subtype.ext (mem_center_iff.mp (hC ((hker x).mp hx)) y)
   have hψ2 : ∀ c ∈ ψ.ker, c ^ 2 = 1 := fun c hc =>
     Subtype.ext (by simpa using h2 c ((hker c).mp hc))
-  have h4 := LieType.Multipliers.L34Upper.card_ker_le_four natCard_K ψ hψ hψC hψ2
+  have h4 := LieType.Multipliers.L34Upper.card_ker_le_four CFSG.LieType.Chevalley.C2E6Std.RelativeRoots.card_K' ψ hψ hψC hψ2
   have heq : ψ.ker = η.ker.subgroupOf D := by
     ext x
     rw [hker, mem_subgroupOf]

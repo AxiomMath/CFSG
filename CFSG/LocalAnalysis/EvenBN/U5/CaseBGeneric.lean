@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.EvenBN.U5.PrelimModules
 public import CFSG.LocalAnalysis.EvenBN.U5.ModelA2N2Two
 public import CFSG.SignalizerFunctorTheorem.McBride.Prelim.ThreeSubgroups
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
 
 public section
 
@@ -47,11 +48,11 @@ theorem le_normalizer_normalClosureIn (M X : Subgroup G) :
 theorem commutator_normalClosureIn {M X : Subgroup G} (hXM : X ≤ M) (hX : ⁅X, X⁆ = X) :
     ⁅normalClosureIn M X, normalClosureIn M X⁆ = normalClosureIn M X := by
   set N := normalClosureIn M X with hN
-  refine le_antisymm (commutator_le_self' N) (normalClosureIn_le ?_ fun m hm => ?_)
+  refine le_antisymm (Subgroup.commutator_le_self N) (normalClosureIn_le ?_ fun m hm => ?_)
   · exact hX.ge.trans (commutator_mono (le_normalClosureIn hXM) (le_normalClosureIn hXM))
   · have hmN := le_normalizer_normalClosureIn M X hm
     refine mem_normalizer_fintype fun c hc => ?_
-    have hmap : N.map (MulAut.conj m).toMonoidHom = N := map_conj_eq_of_mem_normalizer hmN
+    have hmap : N.map (MulAut.conj m).toMonoidHom = N := map_conj_eq_of_mem_normalizer' hmN
     have : m * c * m⁻¹ ∈ ⁅N, N⁆.map (MulAut.conj m).toMonoidHom := ⟨c, hc, rfl⟩
     rwa [map_commutator, hmap] at this
 
@@ -60,40 +61,6 @@ end Generic
 section Generic₂
 
 variable {G : Type*} [Group G]
-
-theorem eq_of_mul_eq_mul_of_inf_eq_bot {A B : Subgroup G} (hAB : A ⊓ B = ⊥) {a a' b b' : G}
-    (ha : a ∈ A) (ha' : a' ∈ A) (hb : b ∈ B) (hb' : b' ∈ B) (h : a * b = a' * b') :
-    a = a' ∧ b = b' := by
-  have h1 : a'⁻¹ * a = b' * b⁻¹ := by
-    calc a'⁻¹ * a = a'⁻¹ * (a * b) * b⁻¹ := by group
-      _ = a'⁻¹ * (a' * b') * b⁻¹ := by rw [h]
-      _ = b' * b⁻¹ := by group
-  have hmem : a'⁻¹ * a ∈ A ⊓ B :=
-    Subgroup.mem_inf.2 ⟨mul_mem (inv_mem ha') ha, h1 ▸ mul_mem hb' (inv_mem hb)⟩
-  rw [hAB, mem_bot] at hmem
-  have haa : a = a' := by
-    calc a = a' * (a'⁻¹ * a) := by group
-      _ = a' := by rw [hmem, mul_one]
-  refine ⟨haa, ?_⟩
-  rw [haa] at h
-  exact mul_left_cancel h
-
-theorem sup_inf_eq_of_le {A B C : Subgroup G} (hAC : A ≤ C) (hB : B ≤ normalizer (A : Set G)) :
-    (A ⊔ B) ⊓ C = A ⊔ (B ⊓ C) := by
-  apply SetLike.coe_injective
-  rw [coe_inf, coe_mul_of_right_le_normalizer_left A B hB,
-    coe_mul_of_right_le_normalizer_left A (B ⊓ C) (inf_le_left.trans hB), mul_inf_assoc A B C hAC]
-
-theorem sup_inf_eq_of_le' {A B C : Subgroup G} (hAC : A ≤ C) (hA : A ≤ normalizer (B : Set G)) :
-    (A ⊔ B) ⊓ C = A ⊔ (B ⊓ C) := by
-  have hA' : A ≤ normalizer ((B ⊓ C : Subgroup G) : Set G) := fun a ha => by
-    rw [mem_normalizer_iff]
-    intro x
-    rw [Subgroup.mem_inf, Subgroup.mem_inf, ← mem_normalizer_iff.1 (hA ha) x,
-      ← mem_normalizer_iff.1 (le_normalizer (hAC ha)) x]
-  apply SetLike.coe_injective
-  rw [coe_inf, coe_mul_of_left_le_normalizer_right A B hA,
-    coe_mul_of_left_le_normalizer_right A (B ⊓ C) hA', mul_inf_assoc A B C hAC]
 
 theorem commutatorElement_mem_of_perfect {K F F₂ : Subgroup G} (hK : ⁅K, K⁆ = K)
     (hF : ∀ a ∈ F, ∀ b ∈ F, a * b = b * a)
@@ -160,9 +127,9 @@ theorem commutator_eq_of_card {k : Type*} [Field k] [Finite k] {m : ℕ} (hk : N
     exact mul_mem ha h1
   have hXB : X ≤ normalizer ((⁅A, X⁆ : Subgroup G) : Set G) := fun x hx => by
     refine mem_normalizer_fintype fun c hc => ?_
-    have hA' : A.map (MulAut.conj x).toMonoidHom = A := map_conj_eq_of_mem_normalizer (hXA hx)
+    have hA' : A.map (MulAut.conj x).toMonoidHom = A := map_conj_eq_of_mem_normalizer' (hXA hx)
     have hX' : X.map (MulAut.conj x).toMonoidHom = X :=
-      map_conj_eq_of_mem_normalizer (le_normalizer hx)
+      map_conj_eq_of_mem_normalizer' (le_normalizer hx)
     have : x * c * x⁻¹ ∈ ⁅A, X⁆.map (MulAut.conj x).toMonoidHom := ⟨c, hc, rfl⟩
     rwa [map_commutator, hA', hX'] at this
   by_contra hne
@@ -176,7 +143,7 @@ theorem commutator_eq_of_card {k : Type*} [Field k] [Finite k] {m : ℕ} (hk : N
   have h2 : ⁅⁅X, A⁆, X⁆ = ⊥ := by
     rw [commutator_comm X A]
     exact h1
-  have h3 := CFSG.SignalizerFunctorTheorem.McBride.three_subgroups_lemma (X := X) (Y := A)
+  have h3 := three_subgroup_lemma (X := X) (Y := A)
     (Z := X) h2 h1
   have h4 : 4 ≤ Nat.card k := by
     rw [hk]

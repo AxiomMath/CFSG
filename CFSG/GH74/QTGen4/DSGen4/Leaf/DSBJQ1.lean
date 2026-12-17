@@ -1,6 +1,7 @@
 module
 
 public import CFSG.GH74.QTGen4.DSGen4.LeafWrappers
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
 
 public section
 
@@ -9,33 +10,6 @@ namespace CFSG.GH74.QTGen4.DSGen4
 open CFSG.Open CFSG.QuasithinUnique CFSG.Quasithin CFSG.Quasithin.H13
   CFSG.Quasithin.Background.Harris.F112S3Big
 open scoped commutatorElement
-
-private theorem dsj1_le_normalizer_of_conj_mem {G : Type} [Group G] {H X : Subgroup G}
-    (h : ∀ g ∈ H, ∀ x ∈ X, g * x * g⁻¹ ∈ X) : H ≤ Subgroup.normalizer (X : Set G) := by
-  intro g hg
-  rw [Subgroup.mem_normalizer_iff]
-  intro x
-  refine ⟨fun hx => h g hg x hx, fun hx => ?_⟩
-  have := h g⁻¹ (H.inv_mem hg) (g * x * g⁻¹) hx
-  simpa [mul_assoc] using this
-
-private theorem dsj1_mem_centerOf_iff {G : Type} [Group G] {X : Subgroup G} {x : G} :
-    x ∈ centerOf X ↔ x ∈ X ∧ ∀ y ∈ X, y * x = x * y := by
-  simp only [centerOf, Subgroup.mem_inf, Subgroup.mem_centralizer_iff, SetLike.mem_coe]
-
-private theorem dsj1_le_normalizer_centerOf {G : Type} [Group G] {H X : Subgroup G}
-    (h : H ≤ Subgroup.normalizer (X : Set G)) :
-    H ≤ Subgroup.normalizer ((centerOf X : Subgroup G) : Set G) := by
-  refine dsj1_le_normalizer_of_conj_mem fun g hg x hx => ?_
-  obtain ⟨hxX, hxc⟩ := dsj1_mem_centerOf_iff.mp hx
-  refine dsj1_mem_centerOf_iff.mpr
-    ⟨(Subgroup.mem_normalizer_iff.mp (h hg) x).mp hxX, fun y hy => ?_⟩
-  have hy' : g⁻¹ * y * g ∈ X := by
-    have := (Subgroup.mem_normalizer_iff.mp (h (H.inv_mem hg)) y).mp hy
-    simpa using this
-  calc y * (g * x * g⁻¹) = g * ((g⁻¹ * y * g) * x) * g⁻¹ := by group
-    _ = g * (x * (g⁻¹ * y * g)) * g⁻¹ := by rw [hxc _ hy']
-    _ = g * x * g⁻¹ * y := by group
 
 private theorem dsj1_le_centralizer_of_card_two {G : Type} [Group G] {H N : Subgroup G}
     (hN : Nat.card N = 2) (hH : H ≤ Subgroup.normalizer (N : Set G)) :
@@ -61,20 +35,6 @@ private theorem dsj1_le_centralizer_of_card_two {G : Type} [Group G] {H N : Subg
     have h2 : z = w := congrArg Subtype.val hzw
     calc h * z = (h * z * h⁻¹) * h := by group
       _ = z * h := by rw [h1, h2]
-
-private theorem dsj1_le_of_sup_dsFrattini_eq {G : Type} [Group G] [Finite G] {Q M : Subgroup G}
-    (hM : M ≤ Q) (h : M ⊔ dsFrattini Q = Q) : Q ≤ M := by
-  have hA : M.subgroupOf Q ⊔ frattini ↥Q = ⊤ := by
-    apply Subgroup.map_injective (f := Q.subtype) Q.subtype_injective
-    rw [Subgroup.map_sup, Subgroup.subgroupOf_map_subtype, inf_eq_left.mpr hM,
-      ← MonoidHom.range_eq_map, Subgroup.range_subtype]
-    exact h
-  have hAtop : M.subgroupOf Q = ⊤ := frattini_nongenerating hA
-  intro x hx
-  have hmem : (⟨x, hx⟩ : ↥Q) ∈ M.subgroupOf Q := by
-    rw [hAtop]
-    exact Subgroup.mem_top _
-  exact Subgroup.mem_subgroupOf.mp hmem
 
 theorem leafDSBJQ1 (hDSBJV1 : DSLeaf LeafDSBJV1) (_hDSBJZ2 : DSLeaf LeafDSBJZ2)
     (hDSBA5Vertex : DSLeaf LeafDSBA5Vertex) (hFrattiniChief : DSLeaf LeafFrattiniChief)
@@ -105,14 +65,14 @@ theorem leafDSBJQ1 (hDSBJV1 : DSLeaf LeafDSBJV1) (_hDSBJZ2 : DSLeaf LeafDSBJZ2)
   have hZcen : dsZ S ≤ Subgroup.centralizer (dsV1 L1 L2 S : Set G) :=
     dsj1_le_centralizer_of_card_two hZc hVN
   have hcV : centerOf (dsV1 L1 L2 S) ≤ dsV1 L1 L2 S := fun x hx =>
-    (dsj1_mem_centerOf_iff.mp hx).1
+    (AGLEmbedding.mem_centerOf_iff_commute.mp hx).1
   have hcZ : centerOf (dsV1 L1 L2 S) ≤ dsZ S := by
     have hZc' : dsZ S ≤ centerOf (dsV1 L1 L2 S) := fun z hz =>
-      dsj1_mem_centerOf_iff.mpr
+      AGLEmbedding.mem_centerOf_iff_commute.mpr
         ⟨hZV hz, fun y hy => Subgroup.mem_centralizer_iff.mp (hZcen hz) y hy⟩
     have hsup : L1 ⊔ bigB L1 L2 S ≤
         Subgroup.normalizer ((centerOf (dsV1 L1 L2 S) ⊔ dsZ S : Subgroup G) : Set G) :=
-      F1.le_normalizer_sup (dsj1_le_normalizer_centerOf hNV) hNZ
+      A1a.le_normalizer_sup (zs_le_normalizer_center hNV) hNZ
     rcases hA.irred (centerOf (dsV1 L1 L2 S) ⊔ dsZ S) le_sup_right (sup_le hcV hZV) hsup with
       hX | hX
     · exact le_trans le_sup_left hX.le
@@ -123,7 +83,7 @@ theorem leafDSBJQ1 (hDSBJV1 : DSLeaf LeafDSBJV1) (_hDSBJZ2 : DSLeaf LeafDSBJZ2)
         have hx' : x ∈ centerOf (dsV1 L1 L2 S) := by
           rw [hceq]
           exact hx
-        exact Subgroup.mem_centralizer_iff.mpr (dsj1_mem_centerOf_iff.mp hx').2
+        exact Subgroup.mem_centralizer_iff.mpr (AGLEmbedding.mem_centerOf_iff_commute.mp hx').2
       exact hZne (hcomm.symm.trans (Subgroup.commutator_eq_bot_iff_le_centralizer.mpr hVc))
   have hVcard : Nat.card (dsV1 L1 L2 S) = 32 := by
     have h1 := Subgroup.relIndex_mul_card (H := dsZ S) (K := dsV1 L1 L2 S)
@@ -142,7 +102,7 @@ theorem leafDSBJQ1 (hDSBJV1 : DSLeaf LeafDSBJV1) (_hDSBJZ2 : DSLeaf LeafDSBJZ2)
     exact mul_mem (Subgroup.mem_sup_left hcC) (Subgroup.mem_sup_right hv)
   have hPX : L1 ⊔ bigB L1 L2 S ≤
       Subgroup.normalizer ((dsV1 L1 L2 S ⊔ dsFrattini (dsQ L1 L2 S) : Subgroup G) : Set G) :=
-    F1.le_normalizer_sup hNV hF.norm_K
+    A1a.le_normalizer_sup hNV hF.norm_K
   have hQV : dsQ L1 L2 S = dsV1 L1 L2 S := by
     rcases hF.irred (dsV1 L1 L2 S ⊔ dsFrattini (dsQ L1 L2 S)) le_sup_right
         (sup_le hVQ hΦQ) hPX with hX | hX
@@ -154,11 +114,11 @@ theorem leafDSBJQ1 (hDSBJV1 : DSLeaf LeafDSBJV1) (_hDSBJZ2 : DSLeaf LeafDSBJZ2)
         · exact sup_le inf_le_left hΦQ
         · intro q hq
           exact sup_le_sup_left hVΦ _ (hQdec q hq)
-      have hQC := dsj1_le_of_sup_dsFrattini_eq inf_le_left hCΦ
+      have hQC := DSBA5.le_of_sup_dsFrattini_eq inf_le_left hCΦ
       have hVc : dsV1 L1 L2 S ≤ Subgroup.centralizer (dsV1 L1 L2 S : Set G) := fun v hv =>
         (Subgroup.mem_inf.mp (hQC (hVQ hv))).2
       exact hZne (hcomm.symm.trans (Subgroup.commutator_eq_bot_iff_le_centralizer.mpr hVc))
-    · exact (le_antisymm hVQ (dsj1_le_of_sup_dsFrattini_eq hVQ hX)).symm
+    · exact (le_antisymm hVQ (DSBA5.le_of_sup_dsFrattini_eq hVQ hX)).symm
   have hO2 : pCoreOf 2 L1 = dsQ L1 L2 S :=
     (F1.inf_pCoreOf_parabolic_eq h.hyp).symm.trans (inf_eq_left.mpr hQL1)
   refine ⟨hQV, hO2, ?_⟩

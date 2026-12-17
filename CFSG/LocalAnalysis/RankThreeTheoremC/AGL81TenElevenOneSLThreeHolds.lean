@@ -13,6 +13,7 @@ import CFSG.GroupTheory.SteinbergBSQuotientLifting
 public import CFSG.LocalAnalysis.RankThreeTheoremC.KFactProofs.BlockFactsGlue
 public import CFSG.Monster.B.TwoA.Census.PermClasses
 public import CFSG.RankThree.PartTwo.Sec4.LThreePiDefs
+import CFSG.Shared.Mathlib.GroupTheory.PGroup_2
 
 public section
 
@@ -65,12 +66,6 @@ theorem AGL81ElevenNineData.mk_normalizer_not_inner_wPre (hS : Setting G)
     rw [hNH] at hj hjy
     exact hd.not_split (hd.split_of_inner hj hjy)
 
-theorem modThree_two_pow_of_even {k : ℕ} (hk : Even k) : ModThree true (2 ^ k) := by
-  obtain ⟨j, rfl⟩ := hk
-  change 2 ^ (j + j) % 3 = 1
-  rw [← two_mul, pow_mul, Nat.pow_mod]
-  norm_num
-
 theorem agl81TenElevenOneLie_holds
     (h108 : KFactTenOneEight) (hodd : SL3E27.KFactLThreeOddAutRank) (h85 : Asc81bEightFive)
     (h93 : Asc81bNineThree) (hNX : NoXBlockFor G) (h98 : AGL81NineEightFour G) :
@@ -120,8 +115,8 @@ theorem agl81TenElevenOneLie_holds
         ⟨Nat.prime_two, hn1, GaloisField.card 2 n (by omega)⟩
       have hθ := SL3E27.aschbacherSolvableCore_eq_bot_of_mulEquiv hCP.comp.2.2 φ
       have hf₀ : Even f₀ := (Nat.even_mul.1 (hf ▸ hev)).resolve_left (by decide)
-      obtain ⟨z, hz, hNz, hw⟩ := SL3E27.exists_commute_slThree hK (modThree_two_pow_of_even hev)
-        hf (modThree_two_pow_of_even hf₀) hθ e ha3 hσ hg
+      obtain ⟨z, hz, hNz, hw⟩ := SL3E27.exists_commute_slThree hK (RankThree.PartTwo.Sec21.Hering2125.modThree_of_even hev)
+        hf (RankThree.PartTwo.Sec21.Hering2125.modThree_of_even hf₀) hθ e ha3 hσ hg
       have : (zpowers z).Normal := by
         rw [← hNz]
         infer_instance

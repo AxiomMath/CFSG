@@ -3,6 +3,9 @@ module
 public import Mathlib.GroupTheory.Commutator.Basic
 import Mathlib.Tactic.Group
 import Mathlib.Tactic.IntervalCases
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Shared.Mathlib.Tactic.Group_2
 
 public section
 
@@ -117,20 +120,6 @@ section Lifts
 
 variable {E : Type*} [Group E]
 
-theorem commutatorElement_mul_right_of_mem_center {u v w : E}
-    (h : ⁅u, w⁆ ∈ Subgroup.center E) : ⁅u, v * w⁆ = ⁅u, v⁆ * ⁅u, w⁆ := by
-  rw [commutatorElement_mul_right_eq_mul_conj, mul_assoc ⁅u, v⁆,
-    Subgroup.mem_center_iff.mp h v, mul_assoc, mul_inv_cancel_right]
-
-theorem commutatorElement_mul_center {u v z : E} (hz : z ∈ Subgroup.center E) :
-    ⁅u, v * z⁆ = ⁅u, v⁆ := by
-  have h1 : ⁅u, z⁆ = 1 :=
-    commutatorElement_eq_one_iff_mul_comm.mpr (Subgroup.mem_center_iff.mp hz u)
-  rw [commutatorElement_mul_right_of_mem_center (h1 ▸ Subgroup.one_mem _), h1, mul_one]
-
-theorem conj_eq_of_mem_center {k z : E} (hz : z ∈ Subgroup.center E) : k * z * k⁻¹ = z := by
-  rw [Subgroup.mem_center_iff.mp hz k, mul_inv_cancel_right]
-
 end Lifts
 
 section Pairing
@@ -244,11 +233,11 @@ theorem commute_of_transitive_seven (π : E →* Q) (hZ : π.ker ≤ Subgroup.ce
   have hinv : ∀ m p, ⁅A m, A (m + p)⁆ = ⁅a, A p⁆ := by
     intro m p
     have hm : A m = h ^ m * a * (h ^ m)⁻¹ := rfl
-    rw [hAadd, hm, ← conjugate_commutatorElement, conj_eq_of_mem_center (hdc p)]
+    rw [hAadd, hm, ← conjugate_commutatorElement, theorem_11_7_conj_eq_self_of_mem_center (hdc p)]
   have hcomm_eq : ∀ u v : E, π u = π v → ⁅a, u⁆ = ⁅a, v⁆ := by
     intro u v huv
     obtain ⟨z, hz, hv⟩ := hlift u v huv
-    rw [hv, commutatorElement_mul_center (hZ hz)]
+    rw [hv, StandardType.TwoLocalAt.commutatorElement_mul_center_right (hZ hz)]
   have hd7 : ∀ k, ⁅a, A (k + 7)⁆ = ⁅a, A k⁆ := by
     intro k
     apply (hcomm_eq _ _ _).symm
@@ -271,7 +260,7 @@ theorem commute_of_transitive_seven (π : E →* Q) (hZ : π.ker ≤ Subgroup.ce
     rw [Nat.add_sub_cancel' hk] at h1
     rw [← h1]
     obtain ⟨z, hz, h7'⟩ := hlift a (A 7) hA7.symm
-    rw [h7', commutatorElement_mul_center (hZ hz), ← commutatorElement_inv]
+    rw [h7', StandardType.TwoLocalAt.commutatorElement_mul_center_right (hZ hz), ← commutatorElement_inv]
     exact inv_eq_of_mul_eq_one_right (hdsq k)
   have hrec : ∀ n, ⁅a, A (n + j)⁆ = ⁅a, A n⁆ * ⁅a, A (n + 1)⁆ := by
     intro n
@@ -285,8 +274,8 @@ theorem commute_of_transitive_seven (π : E →* Q) (hZ : π.ker ≤ Subgroup.ce
             h ^ n * a * (h ^ n)⁻¹ * (h ^ n * A 1 * (h ^ n)⁻¹) * (h ^ n * z * (h ^ n)⁻¹) := by
             group
         _ = A n * (h ^ n * A 1 * (h ^ n)⁻¹) * z := by
-            rw [conj_eq_of_mem_center (hZ hz)]
-    rw [hnj, commutatorElement_mul_center (hZ hz),
+            rw [theorem_11_7_conj_eq_self_of_mem_center (hZ hz)]
+    rw [hnj, StandardType.TwoLocalAt.commutatorElement_mul_center_right (hZ hz),
       commutatorElement_mul_right_of_mem_center (hdc (n + 1))]
   let e : ℕ → Subgroup.center E := fun k => ⟨⁅a, A k⁆, hdc k⟩
   have he : ∀ k, e k = 1 := by

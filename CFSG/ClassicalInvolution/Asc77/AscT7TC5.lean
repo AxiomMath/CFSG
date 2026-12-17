@@ -58,7 +58,7 @@ theorem c25_5_proved : C25_5 p f := by
     apply hRne
     have h1 : conjSub t' R = R := by
       rw [← h]
-      exact T7F2.conjSub_eq_of_centralizes fun r hr => hyp.hzS r (hRS hr)
+      exact conjSub_eq_of_forall_commute fun r hr => hyp.hzS r (hRS hr)
     rw [← ht'R, h1]
   have hyp' : Hyp25 p f Ω K K' W S R R' z t' u₁ u₂ := { hyp with ht := ⟨ht'S, hzt'.symm, g, hg⟩ }
   have hnosq : ∀ b ∈ A ⊓ Subgroup.centralizer ({t'} : Set G), b * b ≠ z := by

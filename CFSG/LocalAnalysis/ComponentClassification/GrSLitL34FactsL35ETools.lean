@@ -44,7 +44,7 @@ theorem mem_pPrimeCore_of_theta (h : Config G p w v L K) {x : ↥L} (hx : h.thet
     Nat.Coprime.coprime_dvd_right
       (Subgroup.card_comap_dvd_of_injective _ _ (Subgroup.inclusion_injective h.L_le))
       pPrimeCore_coprime_card
-  refine le_pPrimeCore_of_normal_coprime hNn hcop ?_
+  refine LocalAnalysis.ComponentInitial.le_pPrimeCore hNn hcop ?_
   rw [hN, mem_comap]
   exact (QuotientGroup.eq_one_iff _).mp hx
 
@@ -98,7 +98,7 @@ theorem even_false_of_commute (h : Config G p w v L K) {k : ℕ} (hk : 1 ≤ k) 
     (AssemblyBPredicates.isQuasisimple_iff_open _).mp
       ((AssemblyBPredicates.isQuasisimple_iff_native _).mpr hQq)
   have hle : ψ.ker ≤ center (↥L ⧸ pPrimeCore 2 ↥L) := by
-    rcases Quasisimple.normal_le_center_or_eq_top hQo ψ.ker with hc | ht
+    rcases LieType.SeitzGeneration.ExcHigh.normal_central_or_top_of_isQuasisimple hQo ψ.ker with hc | ht
     · exact hc
     · exfalso
       apply hx1
@@ -139,7 +139,7 @@ theorem commutatorElement_eq_of_map {Y : Type*} [Group Y]
   have hz : ∀ {y c}, q y = sigma c → (l c)⁻¹ * y ∈ center Y := fun {y c} hy =>
     hqker (by rw [MonoidHom.mem_ker, map_mul, map_inv, hlq, hy, inv_mul_cancel])
   rw [show y₁ = l c₁ * ((l c₁)⁻¹ * y₁) by group, show y₂ = l c₂ * ((l c₂)⁻¹ * y₂) by group,
-    CFSG.SectionRank.commutatorElement_mul_mem_center _ _ (hz h₁) (hz h₂),
+    comm_mul_central _ _ (hz h₁) (hz h₂),
     ← map_commutatorElement]
 
 end CFSG.ComponentClassification.HarrisLit.L35

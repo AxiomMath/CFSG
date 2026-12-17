@@ -3,6 +3,7 @@ module
 public import CFSG.Quasithin.EmptyFaithful.S153E58C
 public import CFSG.Quasithin.EmptyFaithful.S153E59C
 public import CFSG.Quasithin.EmptyFaithful.S153EGen
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -146,33 +147,9 @@ theorem card_fix_dual (hγ : orderOf γ = 3) :
 
 end Order3
 
-theorem eq_or_eq_inv_of_mem_zpowers {G : Type*} [Group G] {a x : G} (ha : orderOf a = 3)
-    (hx : x ∈ Subgroup.zpowers a) (hx3 : orderOf x = 3) : x = a ∨ x = a⁻¹ := by
-  obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.mp hx
-  have h1 : a ^ (k % 3) = a ^ k := by
-    have := zpow_mod_orderOf a k
-    rwa [ha] at this
-  have ha3 : a ^ 3 = 1 := by
-    have := pow_orderOf_eq_one a
-    rwa [ha] at this
-  have hk : k % 3 = 0 ∨ k % 3 = 1 ∨ k % 3 = 2 := by omega
-  rcases hk with hk | hk | hk
-  · rw [hk, zpow_zero] at h1
-    rw [← h1, orderOf_one] at hx3
-    omega
-  · left
-    rw [hk, zpow_one] at h1
-    exact h1.symm
-  · right
-    rw [hk] at h1
-    rw [← h1]
-    apply eq_inv_of_mul_eq_one_left
-    calc a ^ (2 : ℤ) * a = a ^ 3 := by rw [zpow_two, pow_three', mul_assoc]
-      _ = 1 := ha3
-
 theorem exists_conj_c3 {γ : L32} (hγ : orderOf γ = 3) : ∃ η : L32, η * γ * η⁻¹ = c3L := by
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
-  have hcard : Nat.card L32 = 168 := S153E59.card_statedSL_three_two
+  have hcard : Nat.card L32 = 168 := Open.StatedAPI.card_statedSL_three_zmod_two
   have hP : Subgroup.zpowers c3L ≤ ⊤ ∧ IsPGroup 3 (Subgroup.zpowers c3L) ∧
       ¬ 3 ∣ (Subgroup.zpowers c3L).relIndex ⊤ := by
     refine ⟨le_top, IsPGroup.of_card (n := 1) ?_, ?_⟩
@@ -191,7 +168,7 @@ theorem exists_conj_c3 {γ : L32} (hγ : orderOf γ = 3) : ∃ η : L32, η * γ
   have hk3 : orderOf (k * γ * k⁻¹) = 3 := by
     rw [← MulAut.conj_apply, MulEquiv.orderOf_eq]
     exact hγ
-  rcases eq_or_eq_inv_of_mem_zpowers orderOf_c3L hk' hk3 with h | h
+  rcases eq_or_eq_inv_of_mem_zpowers_of_orderOf orderOf_c3L hk' hk3 with h | h
   · exact ⟨k, h⟩
   · refine ⟨t3L * k, ?_⟩
     calc t3L * k * γ * (t3L * k)⁻¹ = t3L * (k * γ * k⁻¹) * t3L⁻¹ := by group

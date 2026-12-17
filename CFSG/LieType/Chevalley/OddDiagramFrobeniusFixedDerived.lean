@@ -3,6 +3,8 @@ module
 public import CFSG.LieType.Chevalley.LangFrobeniusFixedDerived
 public import CFSG.LieType.Chevalley.GraphFixedFinitePerfect
 public import CFSG.LieType.Chevalley.GraphFixedOddPerfect
+import CFSG.Mathlib.Algebra.CharP.Invertible
+import CFSG.Mathlib.Tactic.CancelDenoms.Core
 
 public noncomputable section
 
@@ -167,7 +169,7 @@ theorem odd_diagram_Frobenius_fixed_derived_root_group
         exact hodd.pow
       rw [Nat.odd_iff] at hodd'
       omega
-    refine ringChar_ne_two_of_two_ne_zero fun h => Ring.two_ne_zero hK2 (ι.injective ?_)
+    refine ringChar_ne_two fun h => Ring.two_ne_zero hK2 (ι.injective ?_)
     rw [map_ofNat, map_zero]
     exact h
   obtain ⟨hnormal, hmul, -, -, -⟩ := fixed_root_generated_normal_subgroup t L σL

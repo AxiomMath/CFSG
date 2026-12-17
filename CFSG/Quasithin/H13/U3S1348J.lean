@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.H13.U3S1348I
 public import CFSG.Quasithin.Vol2.Ch11SecD556A
+import CFSG.Shared.Mathlib.GroupTheory.Index_4
 
 public section
 
@@ -32,7 +33,7 @@ theorem elemAbelian_sup_zpowers {X : Type*} [Group X] [Finite X] {p : ℕ} [Fact
         refine (eq_of_le_of_card_ge inf_le_right ?_).ge
         rw [h, Nat.card_zpowers, hoy]
       exact hy (hle (mem_zpowers y)).1
-  have hcard := B2F.card_sup_mul_card_inf_of_commute hcomm
+  have hcard := card_sup_mul_card_inf_of_comm hcomm
   rw [hinf, card_bot, mul_one, Nat.card_zpowers, hoy] at hcard
   have hle : A ≤ normalizer ((zpowers y : Subgroup X) : Set X) := by
     intro a ha

@@ -4,6 +4,8 @@ public import CFSG.LocalAnalysis.StandardType.GGTBTorTransport
 public import CFSG.LocalAnalysis.StandardType.GGTableBF4Basic
 public import CFSG.LieType.Steinberg.CentralExt.F4Even
 public import CFSG.HardMathSupport.Timmesfeld.CrossChar.ExcInnerF4Toral
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.Algebra.Group.End
 
 public noncomputable section
 
@@ -23,20 +25,6 @@ theorem f4_two_pow_ne_two_of_scalar_prime {p n : ℕ} (hp : p.Prime)
 
 variable {K : Type} [Field K] [Finite K] [CharP K 2]
 
-theorem f4_card_four_le_of_ne_two (hK2 : Nat.card K ≠ 2) : 4 ≤ Nat.card K := by
-  let : Fintype K := Fintype.ofFinite K
-  have hEven : Nat.card K % 2 = 0 := by
-    simpa only [Nat.card_eq_fintype_card] using
-      FiniteField.even_card_of_char_two (ringChar.eq K 2)
-  have hPos : 1 < Nat.card K := Finite.one_lt_card
-  obtain ⟨k, hk⟩ := Nat.dvd_of_mod_eq_zero hEven
-  have hk0 : 0 < k := by omega
-  have hk1 : k ≠ 1 := by
-    intro h
-    apply hK2
-    omega
-  omega
-
 section Model
 
 
@@ -51,7 +39,7 @@ theorem exists_f4_model_of_tbGroup {p r : ℕ} {L : Type} [Group L] [Finite L]
         (∀ g : adjointGroup .F4 K, (∀ x ∈ E, g * x = x * g) → g ^ p = 1 → g ∈ E) ∧
         A.map (MulAut.congr e).toMonoidHom =
           E.map (MulAut.conj : adjointGroup .F4 K →* MulAut (adjointGroup .F4 K)) := by
-  have hK4 : 4 ≤ Nat.card K := f4_card_four_le_of_ne_two hK2
+  have hK4 : 4 ≤ Nat.card K := four_le_card_of_charP_two_ne_two hK2
   obtain ⟨hψ, hker, hperf, hA, hAI, -, -, hSC⟩ := hTB
   have : Group.IsPerfect L := ⟨hperf⟩
   let π : L →* adjointGroup .F4 K := (TableBF4.recipeEquiv K).toMonoidHom.comp ψ
@@ -113,7 +101,7 @@ theorem exists_f4_model_of_tbGroup {p r : ℕ} {L : Type} [Group L] [Finite L]
     change j g ∈ B
     have h := Subgroup.mem_map_of_mem (MulAut.congr e).toMonoidHom hmem
     change MulAut.congr e (MulAut.conj (e.symm g)) ∈ B at h
-    simpa only [congr_conj, MulEquiv.apply_symm_apply] using h
+    simpa only [congr_conj', MulEquiv.apply_symm_apply] using h
   exact ⟨e, fun _ => rfl, E, hE, hcard, hESC, hEB.symm⟩
 
 end Model

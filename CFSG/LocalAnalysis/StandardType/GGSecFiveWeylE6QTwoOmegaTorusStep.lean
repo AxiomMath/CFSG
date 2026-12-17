@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.GLTheoremB.MovingAround.Proofs.ClassicalEA
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -142,7 +143,7 @@ theorem exists_block_step_of_maximal (hBs : ∀ x y, B x y = B y x) (hB : B.Nond
       exact Subgroup.mem_inf.2 ⟨(Subgroup.mem_inf.1 hx).2,
         (Subgroup.mem_inf.1 (Subgroup.mem_inf.1 hx).1).2⟩
     conv_lhs => rw [hEq]
-    rw [card_sup_of_inf_eq_bot hcomm hinf, card_zpowers_of_prime hp (hEp e₁ he₁) he₁1, mul_comm]
+    rw [reduce_card_sup hcomm hinf, card_zpowers_of_prime hp (hEp e₁ he₁) he₁1, mul_comm]
   obtain ⟨e₀, he₀E, hmov₀⟩ := hmove
   have hD : ∃ b ∈ E, b ≠ 1 ∧ ∀ x ∈ B.orthogonal W, b x = x := by
     set c := glueE hWc e₀ (hWE e₀ he₀E) with hc
@@ -174,7 +175,7 @@ theorem exists_block_step_of_maximal (hBs : ∀ x y, B x y = B y x) (hB : B.Nond
       obtain ⟨j, rfl⟩ := Subgroup.mem_zpowers_iff.1 hd
       exact ((Commute.zpow_right h1) j).eq
     have hFEA : IsElemAbelian p (E ⊔ Subgroup.zpowers c) :=
-      IsElemAbelian.sup_of_commute hE (CFSG.Open.isElemAbelian_zpowers hcp) hcomm
+      IsElemAbelian.sup_of_commute hE (Quasithin.isElemAbelian_zpowers_of_pow_eq_one hcp) hcomm
     have hFG : E ⊔ Subgroup.zpowers c ≤ G ⊓ ptw (B.orthogonal U) :=
       sup_le hEU (Subgroup.zpowers_le.2 hcG)
     have hcE : c ∈ E := by
@@ -250,7 +251,7 @@ theorem exists_block_step_of_maximal (hBs : ∀ x y, B x y = B y x) (hB : B.Nond
       sup_le (fun f hf => Subgroup.mem_inf.2 ⟨(hF hf).1, hFU f hf⟩)
         (Subgroup.zpowers_le.2 (hEU hbE))
     have hea :=
-      IsElemAbelian.sup_of_commute hFea (CFSG.Open.isElemAbelian_zpowers (hEp b hbE)) hcomm
+      IsElemAbelian.sup_of_commute hFea (Quasithin.isElemAbelian_zpowers_of_pow_eq_one (hEp b hbE)) hcomm
     have hEF : E ≤ F ⊔ Subgroup.zpowers b := by
       rw [hEeq]
       exact sup_le (hKF.trans le_sup_left) le_sup_right

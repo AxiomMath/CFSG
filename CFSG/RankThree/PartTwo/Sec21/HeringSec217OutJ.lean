@@ -3,6 +3,8 @@ module
 public import CFSG.RankThree.PartTwo.Sec21.HeringSec217OutLocal
 public import CFSG.RankThree.PartTwo.Sec12.Item127
 public import CFSG.RankThree.PartTwo.Sec12.Item124Bar
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
 
 public section
 
@@ -54,7 +56,7 @@ theorem CoverOut.iCore_structure (h45 : Sec4.Item4_5) (h : CoverOut A E U c L) {
     have hfl : (⟨f, hfL⟩ : ↥L) * l = l * ⟨f, hfL⟩ := Subtype.ext (hcommA f hfA l hlA)
     have hmem : (⟨f, hfL⟩ : ↥L) ∈ Subgroup.zpowers l ⊔ I' := by
       rw [hCeq]; exact Subgroup.mem_centralizer_singleton_iff.2 hfl
-    obtain ⟨x, hx, y, hy, hxy⟩ := (mem_sup_of_commute
+    obtain ⟨x, hx, y, hy, hxy⟩ := (GL83.CompFam.mem_sup_of_commute
       (fun x hx y hy => hDcomm x hx y (hI'C hy))).1 hmem
     obtain ⟨j, rfl⟩ := Subgroup.mem_zpowers_iff.1 hx
     refine ⟨j, y, hy, ?_⟩
@@ -98,7 +100,7 @@ theorem CoverOut.iCore_structure (h45 : Sec4.Item4_5) (h : CoverOut A E U c L) {
       ((I'.equivMapOfInjective L.subtype L.subtype_injective).symm.trans φ)⟩, ?_, ?_, hIcomm, ?_, ?_⟩
   ·
     intro q hq
-    refine mem_normalizer_of_forall_conj_mem fun x hx => ?_
+    refine mem_normalizer_of_forall fun x hx => ?_
     obtain ⟨y, hy, rfl⟩ := hmemI x hx
     obtain ⟨f, hf, k, hqk⟩ := h.decomp_A h45 q hq
     obtain ⟨j, y₀, hy₀, hfj⟩ := hFC f hf.1 hf.2
@@ -194,13 +196,6 @@ theorem centralizer_singleton_eq_of_mem_zpowers {X : Type*} [Group X] {x y : X}
     exact ((show Commute z v from hz).zpow_right k).eq
   exact le_antisymm (key hyx) (key hxy)
 
-theorem isSolvable_inSubgroup_theta {X : Type*} [Group X] [Finite X] (J : Subgroup X) :
-    Group.IsSolvable ↥(inSubgroup (aschbacherSolvableCore 3) J) := by
-  obtain ⟨hs, -⟩ := solvable_prime_complement_core_characterization (H := ↥J) Nat.prime_three
-  unfold inSubgroup
-  have e := (aschbacherSolvableCore 3 ↥J).equivMapOfInjective J.subtype J.subtype_injective
-  exact Group.isSolvable_of_surjective (f := e.toMonoidHom) e.surjective
-
 theorem inf_theta_eq_bot_of_A6 {X : Type*} [Group X] [Finite X] {I J : Subgroup X} (hIJ : I ≤ J)
     (e : ↥I ≃* alternatingGroup (Fin 6)) :
     I ⊓ inSubgroup (aschbacherSolvableCore 3) J = ⊥ := by
@@ -211,7 +206,7 @@ theorem inf_theta_eq_bot_of_A6 {X : Type*} [Group X] [Finite X] {I J : Subgroup 
   have hNnorm : (N.subgroupOf I).Normal := by
     rw [Subgroup.normal_subgroupOf_iff_le_normalizer inf_le_left]
     intro x hx
-    exact mem_normalizer_inf' (Subgroup.le_normalizer hx)
+    exact mem_normalizer_inf_of_mem (Subgroup.le_normalizer hx)
       (Sec6.normalizer_le_normalizer_theta J (Subgroup.le_normalizer (hIJ hx)))
   have := hNnorm
   rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal (N.subgroupOf I) with h1 | h1
@@ -226,7 +221,7 @@ theorem inf_theta_eq_bot_of_A6 {X : Type*} [Group X] [Finite X] {I J : Subgroup 
       have : (⟨x, hx⟩ : ↥I) ∈ N.subgroupOf I := by rw [h1]; exact Subgroup.mem_top _
       exact (Subgroup.mem_subgroupOf.1 this).2
     have : Group.IsSolvable ↥(inSubgroup (aschbacherSolvableCore 3) J) :=
-      isSolvable_inSubgroup_theta J
+      Sec4.Res423Two.isSolvable_inSubgroup_theta J
     have hsol : Group.IsSolvable ↥I :=
       Group.isSolvable_of_isSolvable_injective (f := Subgroup.inclusion hIθ)
         (Subgroup.inclusion_injective hIθ)
@@ -241,7 +236,7 @@ theorem mem_thetaQuotCentralizer_of_conj {X : Type*} [Group X] [Finite X] {J : S
     s⁻¹ * x * s ∈ Sec4.thetaQuotCentralizer J := by
   obtain ⟨hxN, hxl⟩ := Sec6.mem_thetaQuotCentralizer_iff.mp hx
   refine Sec6.mem_thetaQuotCentralizer_iff.mpr ⟨?_, fun l hl => ?_⟩
-  · refine mem_normalizer_of_forall_conj_mem fun y hy => ?_
+  · refine mem_normalizer_of_forall fun y hy => ?_
     have hsy : s * y * s⁻¹ ∈ J.map (MulAut.conj s).toMonoidHom := ⟨y, hy, rfl⟩
     have h1 := (Subgroup.mem_normalizer_iff.1 hxN _).1 hsy
     obtain ⟨z, hz, hzeq⟩ := h1
@@ -423,7 +418,7 @@ theorem CoverOut.normalizes_D (h48 : Sec4.Item4_8) (h45 : Sec4.Item4_5) (h : Cov
         simpa using this
       have hxN : x ∈ Subgroup.normalizer
           ((J.map (MulAut.conj s).toMonoidHom : Subgroup G) : Set G) := by
-        refine mem_normalizer_of_forall_conj_mem fun y hy => ?_
+        refine mem_normalizer_of_forall fun y hy => ?_
         obtain ⟨z, hz, rfl⟩ := hy
         have hzN := (Subgroup.mem_normalizer_iff.1 (hAJ _ hsx) z).1 hz
         refine ⟨s⁻¹ * x * s * z * (s⁻¹ * x * s)⁻¹, ?_, ?_⟩

@@ -2,6 +2,10 @@ module
 
 public import CFSG.Quasithin.EmptyFaithful.GoldschmidtRes2L3Fit
 public import CFSG.Quasithin.Background.A4Defs
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.FieldTheory.Normal.Defs_2
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -27,29 +31,6 @@ structure Setup (T N V P : Subgroup G) : Prop where
     (∀ A : Subgroup G, T ≤ A → A ≤ H → A = T ∨ A = H) →
     H ≤ Subgroup.normalizer (V : Set G) ∨
       ∃ W : Subgroup G, V ≤ W ∧ W ≤ H ∧ IsPGroup 2 W ∧ H ≤ Subgroup.normalizer (W : Set G)
-
-omit [Finite G] in
-theorem eq_one_of_odd_orderOf_of_pow {H : Type} [Group H] {x : H} (hodd : Odd (orderOf x))
-    {k : ℕ} (hk : x ^ 2 ^ k = 1) : x = 1 := by
-  obtain ⟨m, -, hm⟩ := (Nat.dvd_prime_pow Nat.prime_two).mp (orderOf_dvd_of_pow_eq_one hk)
-  have hm0 : m = 0 := by
-    by_contra h
-    rw [hm] at hodd
-    exact (Nat.not_odd_iff_even.mpr ((Nat.even_pow).mpr ⟨even_two, h⟩)) hodd
-  rw [hm0, pow_zero] at hm
-  exact orderOf_eq_one_iff.mp hm
-
-omit [Finite G] in
-theorem mem_normalizer_sup {P V : Subgroup G} {g : G}
-    (hP : g ∈ Subgroup.normalizer (P : Set G)) (hV : g ∈ Subgroup.normalizer (V : Set G)) :
-    g ∈ Subgroup.normalizer ((P ⊔ V : Subgroup G) : Set G) := by
-  rw [Subgroup.mem_normalizer_iff_map_conj_eq] at hP hV ⊢
-  rw [Subgroup.map_sup, hP, hV]
-
-omit [Finite G] in
-theorem orderOf_conj_eq {H : Type} [Group H] (n a : H) : orderOf (n * a * n⁻¹) = orderOf a := by
-  have := orderOf_injective (MulAut.conj n).toMonoidHom (MulAut.conj n).injective a
-  simpa [MulAut.conj_apply] using this
 
 
 theorem Setup.le {T N V P : Subgroup G} (S : Setup T N V P) : V ≤ P := by
@@ -100,7 +81,7 @@ theorem Setup.le {T N V P : Subgroup G} (S : Setup T N V P) : V ≤ P := by
       obtain ⟨a, ha, rfl⟩ := hy
       refine Subgroup.subset_closure ⟨n * a * n⁻¹, ?_, ?_⟩
       · show Odd (orderOf (n * a * n⁻¹))
-        rwa [orderOf_conj_eq]
+        rwa [ClassicalInvolution.Asc77.orderOf_conj_mul_inv_eq]
       · simp [map_mul, map_inv]
     | one => simp
     | mul y z hy hz ihy ihz =>
@@ -247,7 +228,7 @@ theorem Setup.le {T N V P : Subgroup G} (S : Setup T N V P) : V ≤ P := by
         have : (y * ⟨v, hvN⟩ * y⁻¹ * ⟨v, hvN⟩⁻¹ : ↥N) ^ 2 ^ k = 1 :=
           Subtype.ext (by simpa using hk)
         rw [this, map_one]
-      have h1 := eq_one_of_odd_orderOf_of_pow (hYodd _ hcY) hpow
+      have h1 := H13.KG4413.eq_one_of_odd_of_pow_two_pow (hYodd _ hcY) hpow
       have := (hπker _).mp h1
       simpa using this
     rw [eq_bot_iff, Subgroup.commutator_le]
@@ -306,7 +287,7 @@ theorem Setup.le {T N V P : Subgroup G} (S : Setup T N V P) : V ≤ P := by
       _ ≤ _ := by
         refine sup_le ((Subgroup.closure_le _).mpr fun a ha => hodd_norm a ha.1 ha.2) ?_
         intro t ht
-        exact mem_normalizer_sup (S.Pnorm (S.TN ht)) (S.TV ht)
+        exact mem_normalizer_sup_of_mem (S.Pnorm (S.TN ht)) (S.TV ht)
   have hVNP : V ≤ Subgroup.normalizer (P : Set G) := (S.VT.trans S.TN).trans S.Pnorm
   have hW2 : IsPGroup 2 (P ⊔ V : Subgroup G) :=
     IsPGroup.to_sup_of_normal_left' S.P2 (S.T2.to_le S.VT) hVNP

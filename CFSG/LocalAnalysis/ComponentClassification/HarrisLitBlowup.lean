@@ -4,6 +4,9 @@ public import CFSG.LocalAnalysis.ComponentClassification.FooteLitCore
 public import CFSG.LocalAnalysis.ComponentClassification.ClassicalModelStatedBridge
 public import CFSG.LocalAnalysis.ComponentClassification.GSThmB5aOddQuotIso
 public import CFSG.LocalAnalysis.ComponentClassification.HarrisLitTwoComp
+import CFSG.Mathlib.GroupTheory.IsSubnormal
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public noncomputable section
 
@@ -11,30 +14,6 @@ namespace CFSG.ComponentClassification.HarrisLit
 
 open CFSG Subgroup
 open scoped commutatorElement
-
-theorem eq_one_or_eq_of_mem_zpowers_two {G : Type*} [Group G] {w y : G} (hw : orderOf w = 2)
-    (hy : y ∈ zpowers w) : y = 1 ∨ y = w := by
-  obtain ⟨k, rfl⟩ := mem_zpowers_iff.mp hy
-  rw [← zpow_mod_orderOf, hw]
-  rcases Int.emod_two_eq_zero_or_one k with h | h
-  · left
-    rw [show k % ((2 : ℕ) : ℤ) = 0 by exact_mod_cast h, zpow_zero]
-  · right
-    rw [show k % ((2 : ℕ) : ℤ) = 1 by exact_mod_cast h, zpow_one]
-
-theorem isSubnormal_map_of_range_normal {A B : Type*} [Group A] [Group B] (γ : A →* B)
-    (hnorm : γ.range.Normal) {J : Subgroup A} (hJ : J.IsSubnormal) : (J.map γ).IsSubnormal := by
-  have hle : J.map γ ≤ γ.range := map_le_range γ J
-  have h1 : (J.map γ.rangeRestrict).IsSubnormal := IsSubnormal.map γ.rangeRestrict_surjective hJ
-  have h2 : (J.map γ).subgroupOf γ.range = J.map γ.rangeRestrict := by
-    ext ⟨y, hy⟩
-    simp only [mem_subgroupOf, mem_map]
-    constructor
-    · rintro ⟨j, hj, rfl⟩
-      exact ⟨j, hj, rfl⟩
-    · rintro ⟨j, hj, h⟩
-      exact ⟨j, hj, congrArg Subtype.val h⟩
-  exact IsSubnormal.trans hle (h2 ▸ h1) hnorm.isSubnormal
 
 theorem isPComponent_map_mulEquiv {A B : Type*} [Group A] [Group B] [Finite A] [Finite B]
     (e : A ≃* B) {L : Subgroup A} (hL : IsPComponent 2 L) :
@@ -81,7 +60,7 @@ theorem inClosure_of_mulEquiv {F : (Y : Type) → [Group Y] → Prop}
 theorem harrisF_of_mulEquiv {p : ℕ} {X X' : Type} [Group X] [Group X'] (e : X ≃* X')
     (h : HarrisF p X) : HarrisF p X' :=
   inClosure_of_mulEquiv
-    (fun _ _ _ _ e ⟨n, hn, hm⟩ => ⟨n, hn, GSThmB.OddQuot.lieModel_of_equiv e hm⟩) e h
+    (fun _ _ _ _ e ⟨n, hn, hm⟩ => ⟨n, hn, Blueprint.LieModel.of_mulEquiv e hm⟩) e h
 
 section QuotCenter
 
@@ -207,7 +186,7 @@ theorem isSubnormal_range_toFixedQuot {τ : G} {K : Subgroup G}
       (toFixedQuot (le_refl (E ⊓ centralizer ({τ} : Set G)))).comp (Subgroup.inclusion hK.1) :=
     MonoidHom.ext fun _ => rfl
   rw [hcomp, MonoidHom.range_comp, Subgroup.inclusion_range]
-  exact isSubnormal_map_of_range_normal _ range_toFixedQuot_normal hK.2.1
+  exact isSubnormal_map_of_normal_range _ range_toFixedQuot_normal hK.2.1
 
 theorem isPComponent_range_toFixedQuot (hZ : IsPGroup 2 ↥(center ↥E)) {τ : G} {K : Subgroup G}
     (hK : IsTwoComponentIn K (E ⊓ centralizer {τ})) (hKZ : center (↥K ⧸ pPrimeCore 2 ↥K) = ⊥) :
@@ -235,7 +214,7 @@ theorem orderOf_quotCenterConj (hE : IsQuasisimple ↥E) {τ : G} (hτ : orderOf
     have hle : ⁅E, zpowers τ⁆ ≤ (center ↥E).map E.subtype := by
       rw [commutator_le]
       intro x hx y hy
-      rcases eq_one_or_eq_of_mem_zpowers_two hτ hy with hy1 | hyτ
+      rcases ProperTwoGeneratedCore.involution_zpowers_elements hτ hy with hy1 | hyτ
       · rw [hy1, commutatorElement_one_right]
         exact one_mem _
       · rw [hyτ]
@@ -279,3 +258,21 @@ theorem isBlowup_quotient_center (hE : IsQuasisimple ↥E) (hZ : IsPGroup 2 ↥(
 end Blowup
 
 end CFSG.ComponentClassification.HarrisLit
+
+end
+
+namespace CFSG.ComponentClassification.HarrisLit.L415
+open CFSG
+open Subgroup
+
+public theorem isOfType_of_mulEquiv {A B : Type*} [Group A] [Group B] [Finite A] [Finite B]
+    {F : (Y : Type) → [Group Y] → Prop} (e : A ≃* B) (h : IsOfType F A) : IsOfType F B := by
+  obtain ⟨h2, Y, _, hY, ⟨eY⟩⟩ := h
+  have hk1 : ¬ 2 ∣ Nat.card e.symm.toMonoidHom.ker := by
+    rw [(MonoidHom.ker_eq_bot_iff _).mpr e.symm.injective, card_bot]
+    norm_num
+  obtain ⟨eZ⟩ := GSThmB.OddQuot.nonempty_fusionZStar_equiv_of_surjective e.symm.toMonoidHom
+    e.symm.surjective hk1
+  exact ⟨isTwoQuasisimple_of_mulEquiv e h2, Y, inferInstance, hY, ⟨eZ.trans eY⟩⟩
+
+end CFSG.ComponentClassification.HarrisLit.L415

@@ -30,12 +30,6 @@ private theorem mem_u3YM {L1 L2 S : Subgroup G} {l : G}
   · rintro ⟨y, hy, rfl⟩
     exact ⟨⟨⟨y, hYX hy⟩, hy⟩, rfl⟩
 
-omit [Finite G] in
-private theorem card_conjSub_eq (l : G) (A : Subgroup G) :
-    Nat.card (conjSub l A) = Nat.card A := by
-  rw [conjSub]
-  exact Subgroup.card_map_of_injective (MulAut.conj l).injective
-
 private theorem u3_omegaOneOf_smul {X : Type} [Group X] [Finite X]
     (q : X) (T : Sylow 2 X) :
     omegaOneOf ((q • T : Sylow 2 X) : Subgroup X) =
@@ -111,7 +105,7 @@ private theorem u3YM_card_le {L1 L2 S : Subgroup G} {k : ℕ}
   have hdom : Nat.card ↥(Yl.subgroupOf (u3X1 L1 L2 S)) = (2 ^ k) ^ 3 := by
     calc Nat.card ↥(Yl.subgroupOf (u3X1 L1 L2 S)) = Nat.card Yl :=
           Nat.card_congr (Subgroup.subgroupOfEquivOfLe hYX).toEquiv
-      _ = Nat.card (u3Y L1 L2 S) := card_conjSub_eq l (u3Y L1 L2 S)
+      _ = Nat.card (u3Y L1 L2 S) := GH74.QTGen4.DSGen4.dsa6_card_conjSub l (u3Y L1 L2 S)
       _ = (2 ^ k) ^ 3 := hY
   have hYM : u3YM L1 L2 S l = φ.range := rfl
   have hker_ge : 2 ^ k ≤ Nat.card φ.ker := by
@@ -164,7 +158,7 @@ private theorem u3_act_u3YM_le {L1 L2 S : Subgroup G}
       (z' : G)).mp hz'Z2'
   let z''H : ↥(u3LS L1 L2 S) :=
     ⟨z'', (le_sup_right : S ≤ u3LS L1 L2 S)
-      ((omegaOneCenterOf_le (Q2 L1 L2 S)).trans
+      ((RankThree.PartTwo.Sec15.SimsBaumann.sbl2triv_omega_le (Q2 L1 L2 S)).trans
         (CFSG.Quasithin.F7.isSylowTwoOf_pCoreOf_le
           (f112_isSylowTwoOf_P2 hF.toW)) hz''Z2)⟩
   have hH_eq : h * z' * h⁻¹ = lH * z''H * lH⁻¹ := by

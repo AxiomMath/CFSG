@@ -5,6 +5,12 @@ public import CFSG.RankThree.PartTwo.Sec19.SimsSolEvenPi
 public import CFSG.RankThree.PartTwo.Sec19.SimsSolEvenTight
 public import CFSG.CGT.PushingUpLit.SolK.PermBlock
 public import CFSG.CGT.PushingUpLit.SolK.ThetaKer
+import CFSG.Mathlib.Algebra.Ring.Parity
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
+import CFSG.Shared.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -14,19 +20,9 @@ open CFSG CFSG.QuasithinUnique CFSG.RankThree.PartTwo CFSG.HardMathSupport.Coope
   CFSG.CGT.PushingUpLit.SolK CFSG.CGT.PushingUpLit.BHS Equiv Equiv.Perm
 open scoped commutatorElement
 
-theorem eq_one_of_pow_odd {H : Type*} [Group H] {r : H} {m j : ℕ} (hm : Odd m)
-    (h1 : r ^ m = 1) (h2 : r ^ (2 ^ j) = 1) : r = 1 := by
-  have h := pow_gcd_eq_one.2 ⟨h1, h2⟩
-  rwa [((Nat.coprime_two_right.2 hm).pow_right j).gcd_eq_one, pow_one] at h
-
-theorem isPGroup_two_of_forall {G : Type*} [Group G] {H : Subgroup G}
-    (h : ∀ x ∈ H, ∃ j : ℕ, x ^ (2 ^ j) = 1) : IsPGroup 2 H := fun x => by
-  obtain ⟨j, hj⟩ := h x x.2
-  exact ⟨j, Subtype.ext (by simpa using hj)⟩
-
 theorem exists_two_pow_of_mem_pCoreOf {G : Type} [Group G] (H : Subgroup G) {r : G}
     (hr : r ∈ CFSG.Open.pCoreOf 2 H) : ∃ j : ℕ, r ^ (2 ^ j) = 1 := by
-  obtain ⟨j, hj⟩ := isPGroup_pCoreOf' H ⟨r, hr⟩
+  obtain ⟨j, hj⟩ := LocalAnalysis.UniquenessCase.UC6S846.isPGroup_pCoreOf H ⟨r, hr⟩
   exact ⟨j, by simpa using congrArg Subtype.val hj⟩
 
 theorem mk_mem_range_heartToBar {n : ℕ} {c : Fin n → ZMod 2} (h : ∑ i, c i = 0) :
@@ -40,11 +36,11 @@ theorem add_mem_range_heartToBar {n : ℕ} {x y : permBar n}
   obtain ⟨a, rfl⟩ := QuotientAddGroup.mk_surjective x
   obtain ⟨b, rfl⟩ := QuotientAddGroup.mk_surjective y
   have ha : ∑ i, a i = 1 := by
-    rcases zmod_two_cases' (∑ i, a i) with h | h
+    rcases zmod2_cases (∑ i, a i) with h | h
     · exact absurd (mk_mem_range_heartToBar h) hx
     · exact h
   have hb : ∑ i, b i = 1 := by
-    rcases zmod_two_cases' (∑ i, b i) with h | h
+    rcases zmod2_cases (∑ i, b i) with h | h
     · exact absurd (mk_mem_range_heartToBar h) hy
     · exact h
   rw [← QuotientAddGroup.mk_add]
@@ -85,7 +81,7 @@ theorem eq_bot_of_stabilizer {I : Finset (Fin d)} {N : Subgroup (Perm (Fin d))} 
     (hI : I.card ≤ 1 ∨ I.card = 3 ∨ 5 ≤ I.card)
     (hI' : Iᶜ.card ≤ 1 ∨ Iᶜ.card = 3 ∨ 5 ≤ Iᶜ.card) : N = ⊥ := by
   have hN0 : N ⊓ setStab I = ⊥ := by
-    refine eq_bot_of_blocks (isPGroup_of_le hN2 inf_le_left) inf_le_right ?_ ?_ hI hI'
+    refine eq_bot_of_blocks (S36_isPGroup_mono hN2 inf_le_left) inf_le_right ?_ ?_ hI hI'
     · intro τ hτ σ hσ
       exact ⟨hA τ hτ σ hσ.1, Subgroup.mul_mem _ (Subgroup.mul_mem _ (altOn_le_setStab I hτ) hσ.2)
         ((setStab I).inv_mem (altOn_le_setStab I hτ))⟩
@@ -115,7 +111,7 @@ theorem eq_bot_of_stabilizer {I : Finset (Fin d)} {N : Subgroup (Perm (Fin d))} 
     have h4 : 2 < I.card := by omega
     obtain ⟨a, b, c, ha, hb, hc, hab, hac, hbc⟩ := Finset.two_lt_card_iff.1 h4
     set τ : Perm (Fin d) := cyc a b c with hτ
-    have hτA : τ ∈ altOn I := cyc_mem_altOn_of_mem ha hb hc hab hac hbc
+    have hτA : τ ∈ altOn I := CGT.PushingUpLit.BHS6.cyc_mem_altOn ha hb hc hab hac hbc
     have hτst := altOn_le_setStab I hτA
     have hc1N : σ * (τ * σ⁻¹ * τ⁻¹) ∈ N :=
       N.mul_mem hσ (hA τ hτA σ⁻¹ (N.inv_mem hσ))
@@ -224,7 +220,7 @@ theorem normalizer_Q_eq : Subgroup.normalizer (CFSG.Open.pCoreOf 2 M : Set G) = 
     apply S.blockU_ne_bot
     exact le_bot_iff.1 (hbot ▸ S.W_le_Q)
   have hloc : CFSG.IsPLocal 2 (Subgroup.normalizer (CFSG.Open.pCoreOf 2 M : Set G)) :=
-    ⟨CFSG.Open.pCoreOf 2 M, hne, isPGroup_pCoreOf' M, rfl⟩
+    ⟨CFSG.Open.pCoreOf 2 M, hne, LocalAnalysis.UniquenessCase.UC6S846.isPGroup_pCoreOf M, rfl⟩
   by_contra hne'
   exact S.maxLocal.2 _ (lt_of_le_of_ne hM (Ne.symm hne')) hloc
 
@@ -243,7 +239,7 @@ theorem R_central (hR : Nat.card ↥(Rc X) ≤ 2) {m r : G} (hm : m ∈ M) (hr :
       have h2 := congrArg (fun t => m⁻¹ * t * m) h1
       simpa [mul_assoc] using h2)
     have hne' : (⟨r, hr⟩ : ↥(Rc X)) ≠ 1 := fun h => hr1 (congrArg Subtype.val h)
-    exact congrArg Subtype.val (eq_of_card_le_two hR hne hne')
+    exact congrArg Subtype.val (eq_of_ne_one_of_card_le_two hR hne hne')
 
 theorem blockZ_le_R : blockZ X ≤ Rc X := by
   rw [S.R_eq_inf]
@@ -264,9 +260,9 @@ theorem centralizer_le_M
   set K : Subgroup G := Subgroup.centralizer (B : Set G) with hK
   set K1 : Subgroup G := M ⊓ K with hK1
   set P : Subgroup G := CFSG.Open.pCoreOf 2 K with hP
-  have hB2 : IsPGroup 2 B := isPGroup_of_le (isPGroup_pCoreOf' M) hBQ
-  have hQ2 : IsPGroup 2 Q := isPGroup_pCoreOf' M
-  have hP2 : IsPGroup 2 P := isPGroup_pCoreOf' K
+  have hB2 : IsPGroup 2 B := S36_isPGroup_mono (LocalAnalysis.UniquenessCase.UC6S846.isPGroup_pCoreOf M) hBQ
+  have hQ2 : IsPGroup 2 Q := LocalAnalysis.UniquenessCase.UC6S846.isPGroup_pCoreOf M
+  have hP2 : IsPGroup 2 P := LocalAnalysis.UniquenessCase.UC6S846.isPGroup_pCoreOf K
   have hQK : Q ≤ K := fun q hq => Subgroup.mem_centralizer_iff.2 fun b hb => hQab b (hBQ hb) q hq
   have hQM : Q ≤ M := pCoreOf_le_self M
   have hQK1 : Q ≤ K1 := le_inf hQM hQK
@@ -300,7 +296,7 @@ theorem centralizer_le_M
     have hgM : g ∈ M := by rw [← hnormM]; exact hg.2
     have hle : (P ⊔ Q) ⊓ M ≤ CFSG.Open.pCoreOf 2 K1 := by
       refine le_pCoreOf_of_normalized (fun t ht => ⟨ht.2, hTK ht.1⟩) (fun k hk z hz => ?_)
-        (isPGroup_of_le hT2 inf_le_left)
+        (S36_isPGroup_mono hT2 inf_le_left)
       exact Subgroup.mem_inf.2 ⟨hTnorm k hk z hz.1, Subgroup.mul_mem _ (Subgroup.mul_mem _ hk.1
         hz.2) (M.inv_mem hk.1)⟩
     exact hQ1.le (hle ⟨hg.1, hgM⟩)
@@ -311,7 +307,7 @@ theorem centralizer_le_M
       apply hnot
       rw [heq]
       exact le_sup_left
-    obtain ⟨t, htT, htQ, htN⟩ := exists_mem_normalizer_of_lt hT2 le_sup_right hne
+    obtain ⟨t, htT, htQ, htN⟩ := sec11_exists_normalizing_of_lt hT2 le_sup_right hne
     exact htQ (hNQ ⟨htT, htN⟩)
   have hPeq : P = Q := by
     refine le_antisymm hPQ ?_
@@ -323,7 +319,7 @@ theorem centralizer_le_M
   refine ⟨hPeq, ?_⟩
   intro n hn
   have hKnorm : ∀ n ∈ Subgroup.normalizer (B : Set G), ∀ k ∈ K, n * k * n⁻¹ ∈ K :=
-    fun n hn k hk => centralizer_normalized hn hk
+    fun n hn k hk => HardMathSupport.Solomon.Coordinator.I28_8.Th1J1.conj_mem_centralizer_of_normalizer hn hk
   have hPn : ∀ n ∈ Subgroup.normalizer (B : Set G), ∀ p ∈ P, n * p * n⁻¹ ∈ P :=
     fun n hn p hp => pCoreOf_normalized_of_normal hKnorm hn hp
   have hnP : n ∈ Subgroup.normalizer (Q : Set G) := by
@@ -379,7 +375,7 @@ theorem K_comm_W (D : C.PiData) (hW0 : Nat.card ↥(blockZ X) ≤ 2) {k w : G} (
         have h2 := congrArg (fun t => k⁻¹ * t * k) h1
         simpa [mul_assoc] using h2)
       have hne' : (⟨z, hz⟩ : ↥(blockZ X)) ≠ 1 := fun h => hz1 (congrArg Subtype.val h)
-      have h3 : k * z * k⁻¹ = z := congrArg Subtype.val (eq_of_card_le_two hW0 hne hne')
+      have h3 : k * z * k⁻¹ = z := congrArg Subtype.val (eq_of_ne_one_of_card_le_two hW0 hne hne')
       exact (mul_inv_eq_iff_eq_mul.1 h3).symm
   have hXinv : ∀ x ∈ X, ∀ g ∈ W', x * g * x⁻¹ ∈ W' := by
     intro x hx g hg
@@ -629,7 +625,7 @@ theorem centralizer_X_eq (hR : Nat.card ↥(Rc X) ≤ 2) :
         have h5 : r ^ m * q = 1 * q := by rw [← h4]; group
         exact mul_right_cancel h5
       obtain ⟨j, hj⟩ := exists_two_pow_of_mem_pCoreOf M hrQ
-      have hr1 : r = 1 := eq_one_of_pow_odd hm hrm hj
+      have hr1 : r = 1 := eq_one_of_odd_of_two hm hrm hj
       rw [hr1] at hr_def
       have h6 : h * q * h⁻¹ = q := by
         have := congrArg (fun t => t * q) hr_def
@@ -639,7 +635,7 @@ theorem centralizer_X_eq (hR : Nat.card ↥(Rc X) ≤ 2) :
       Subgroup.mem_centralizer_iff.2 hcomm
     have hhQ : h ∈ CFSG.Open.pCoreOf 2 M := C.S.charTwo M C.S.maxLocal.1 ⟨hhM, hcent⟩
     obtain ⟨j, hj⟩ := exists_two_pow_of_mem_pCoreOf M hhQ
-    exact eq_one_of_pow_odd hm hhm hj
+    exact eq_one_of_odd_of_two hm hhm hj
   have hP : IsPGroup 2 (Subgroup.centralizer (X : Set G)) := by
     refine isPGroup_two_of_forall fun c hc => ?_
     obtain ⟨a, m, hm, hcm⟩ := Nat.exists_eq_two_pow_mul_odd (orderOf_pos c).ne'
@@ -729,7 +725,7 @@ theorem normalizer_le_M_of_W_le {P : Subgroup G} (hWP : blockU X ≤ P)
     have hc : ⁅p, x⁆ ∈ blockU X := C.comm_mem_W ⟨p, hpK⟩ hx
     have : x * p * x⁻¹ = (⁅p, x⁆)⁻¹ * p := by
       rw [commutator_inv' p x]
-      exact conj_eq_commutator_mul x p
+      exact OddStandard.HigherRank.YamadaG23.conj_eq_commutator_mul x p
     rw [this]
     exact P.mul_mem (P.inv_mem (hWP hc)) hp
   have hXN : X ≤ Subgroup.normalizer (P : Set G) := by
@@ -744,7 +740,7 @@ theorem normalizer_le_M_of_W_le {P : Subgroup G} (hWP : blockU X ≤ P)
     apply C.S.blockU_ne_bot
     exact le_bot_iff.1 (hbot ▸ hWP)
   have hloc : CFSG.IsPLocal 2 (Subgroup.normalizer (P : Set G)) :=
-    ⟨P, hPne, isPGroup_of_le (isPGroup_pCoreOf' M) hPQ, rfl⟩
+    ⟨P, hPne, S36_isPGroup_mono (LocalAnalysis.UniquenessCase.UC6S846.isPGroup_pCoreOf M) hPQ, rfl⟩
   exact local_le_of_unique C.S.uniq hloc hXN
 
 include C in
@@ -783,7 +779,7 @@ theorem pCore_centralizer_le_Q_of_len (hR : Nat.card ↥(Rc X) ≤ 2)
   let K0 : Subgroup ↥M := T0.subgroupOf M
   have hmemK0 : ∀ m : ↥M, m ∈ K0 ↔ (m : G) ∈ T0 := fun m => Iff.rfl
   have hK02 : IsPGroup 2 ↥K0 :=
-    (isPGroup_pCoreOf' C1).of_equiv (Subgroup.subgroupOfEquivOfLe hT0M).symm
+    (LocalAnalysis.UniquenessCase.UC6S846.isPGroup_pCoreOf C1).of_equiv (Subgroup.subgroupOfEquivOfLe hT0M).symm
   set N : Subgroup (Perm (Fin n)) := K0.map C.θ with hNdef
   have hN2 : IsPGroup 2 N := hK02.map C.θ
   have hstab : ∀ σ ∈ N, σ ∈ setStab I ∨ ∀ y, σ y ∈ I ↔ y ∉ I := by
@@ -859,7 +855,7 @@ theorem centralizer_le_of_len (hR : Nat.card ↥(Rc X) ≤ 2) (x : ↥(CFSG.Open
     Subgroup.zpowers_le.2 x.2
   have hB : (Subgroup.zpowers (x : G) : Subgroup G) ≠ ⊥ := fun h =>
     hx1 (Subgroup.zpowers_eq_bot.1 h)
-  have hcent := centralizer_singleton_eq_zpowers (x : G)
+  have hcent := y10xA_centralizer_singleton_eq (x : G)
   have hO2 : CFSG.Open.pCoreOf 2 (M ⊓ Subgroup.centralizer
       ((Subgroup.zpowers (x : G) : Subgroup G) : Set G)) ≤ CFSG.Open.pCoreOf 2 M := by
     rw [← hcent]
@@ -881,7 +877,7 @@ theorem conj_le_of_len (hR : Nat.card ↥(Rc X) ≤ 2) {x y : ↥(CFSG.Open.pCor
   have hQab := C.Q_comm hR
   set H : Subgroup G := Subgroup.centralizer ({(y : G)} : Set G) with hH
   set P : Subgroup G := (CFSG.Open.pCoreOf 2 M).map (MulAut.conj g).toMonoidHom with hP
-  have hP2 : IsPGroup 2 P := (isPGroup_pCoreOf' M).map _
+  have hP2 : IsPGroup 2 P := (LocalAnalysis.UniquenessCase.UC6S846.isPGroup_pCoreOf M).map _
   have hPH : P ≤ H := by
     rintro _ ⟨q, hq, rfl⟩
     rw [hH, Subgroup.mem_centralizer_singleton_iff]

@@ -4,6 +4,7 @@ public import CFSG.Quasithin.Recognition.Kleidman.F53Hss36.NatAPI
 public import CFSG.Quasithin.Recognition.Kleidman.F53Hss36.QuadraticFour
 public import CFSG.Quasithin.EmptyFaithful.SzF53B3NGeo
 public import CFSG.LocalAnalysis.ComponentClassification.RankTwoAltFiveA5
+import CFSG.Mathlib.GroupTheory.Index
 
 public section
 
@@ -122,7 +123,7 @@ theorem isElemAbelian_map_subgroupOf {K E : Subgroup G} (hE : IsElemAbelian 2 E)
     (φ : ↥K →* L) : IsElemAbelian 2 ((E.subgroupOf K).map φ) := by
   refine ⟨⟨⟨?_⟩⟩, ?_⟩
   · rintro ⟨_, ⟨a, ha, rfl⟩⟩ ⟨_, ⟨b, hb, rfl⟩⟩
-    have h := CFSG.Quasithin.F53B3.N37.elemAbelian_comm hE (a := (a : G)) (b := (b : G)) (Subgroup.mem_subgroupOf.mp ha) (Subgroup.mem_subgroupOf.mp hb)
+    have h := ClassicalInvolution.Generic.DeltaClosure.comm_of_mem_elemAbelian hE (a := (a : G)) (b := (b : G)) (Subgroup.mem_subgroupOf.mp ha) (Subgroup.mem_subgroupOf.mp hb)
     apply Subtype.ext
     show φ a * φ b = φ b * φ a
     rw [← map_mul, ← map_mul]
@@ -132,9 +133,6 @@ theorem isElemAbelian_map_subgroupOf {K E : Subgroup G} (hE : IsElemAbelian 2 E)
     have := hE.2 (a : G) (Subgroup.mem_subgroupOf.mp ha)
     convert map_one φ
     exact Subtype.ext this
-
-theorem relIndex_ne_zero' (A B : Subgroup G) : A.relIndex B ≠ 0 :=
-  Subgroup.index_ne_zero_of_finite
 
 theorem commutator_le_of_le' {A B T : Subgroup G} (hA : A ≤ T) (hB : B ≤ T) : ⁅A, B⁆ ≤ T := by
   rw [Subgroup.commutator_le]
@@ -217,7 +215,7 @@ theorem relIndex_ne_two_of_eq_four {δ δ' : Geo H M} (hδ : vtype δ = false)
   obtain ⟨hN, θ, βm, -, hθk, hsd⟩ := C.exists_secData hδ
   obtain ⟨-, hAK, -, hq0⟩ := hss114_d C.hA C.hb3 hd
   have hVδs : Vn δ ≤ stab δ :=
-    (C.Vn_le_Qv_self hδ).trans (CFSG.Quasithin.F53B3.N37.Qv_le_stab_self δ)
+    (C.Vn_le_Qv_self hδ).trans (S29.S29Step5.Qv_le_stab_self δ)
   have hLX : F53B3.Cv δ ≤ Vn δ := inf_le_left
   have hstabN := CFSG.Quasithin.F53B3.N37.stab_le_normalizer_Cv (H := H) (M := M) δ
   have hXN : ⁅Vn δ, Vn δ'⁆ ≤ Subgroup.normalizer (F53B3.Cv δ : Set G) :=
@@ -232,7 +230,7 @@ theorem relIndex_ne_two_of_eq_four {δ δ' : Geo H M} (hδ : vtype δ = false)
   have hZ : ∀ y ∈ Vn δ', ∀ z ∈ Zv δ', y * z = z * y := fun y hy z hz =>
     Subgroup.mem_centralizer_iff.mp (Zv_le_centerOf_Qv C.hA δ' hz).2 y (C.Vn_le_Qv_self hδ' hy)
   have hZa : ∀ z ∈ Zv δ', ∀ z' ∈ Zv δ', z * z' = z' * z := fun z hz z' hz' =>
-    CFSG.Quasithin.F53B3.N37.elemAbelian_comm (isElemAbelian_Zv C.hA δ') hz hz'
+    ClassicalInvolution.Generic.DeltaClosure.comm_of_mem_elemAbelian (isElemAbelian_Zv C.hA δ') hz hz'
   have hF : ∀ x ∈ Vn δ, x ∈ Qv δ' → x ∈ fixSecIn (Vn δ') (F53B3.Cv δ) (Vn δ) := by
     intro x hxV hxQ
     have hc : ∀ y ∈ Vn δ', ⁅y, x⁆ ∈ Zv δ' := fun y hy => by
@@ -243,7 +241,7 @@ theorem relIndex_ne_two_of_eq_four {δ δ' : Geo H M} (hδ : vtype δ = false)
       by_contra hno
       push Not at hno
       have hle : Subgroup.centralizer {x} ⊓ Vn δ' ≤ Qv δ ⊓ Vn δ' := fun y hy => ⟨hno y hy, hy.2⟩
-      have hne := relIndex_ne_zero' (Subgroup.centralizer {x} ⊓ Vn δ') (Vn δ')
+      have hne := Stroth.s1_relIndex_ne_zero (Subgroup.centralizer {x} ⊓ Vn δ') (Vn δ')
       have h5 := Subgroup.relIndex_le_of_le_left hle hne
       rw [Subgroup.inf_relIndex_right, h4] at h5
       omega
@@ -298,7 +296,7 @@ theorem relIndex_ne_two_of_eq_four {δ δ' : Geo H M} (hδ : vtype δ = false)
     exact (Subgroup.relIndex_eq_one.mp h1) hxFy
   have hD : (Qv δ' ⊓ Vn δ) ≤ fixSecIn (Vn δ') (F53B3.Cv δ) (Vn δ) :=
     fun x hx => hF x hx.2 hx.1
-  have hne := relIndex_ne_zero' (Qv δ' ⊓ Vn δ) (Vn δ)
+  have hne := Stroth.s1_relIndex_ne_zero (Qv δ' ⊓ Vn δ) (Vn δ)
   have h5 := Subgroup.relIndex_le_of_le_left hD hne
   rw [Subgroup.inf_relIndex_right, h2] at h5
   have hrF : (fixSecIn (Vn δ') (F53B3.Cv δ) (Vn δ)).relIndex (Vn δ) = 4 := by

@@ -22,7 +22,7 @@ theorem conj_lift_substW {m : ℕ} (z : H) (g : Fin m → H) (W : Fin m → List
     have h1 : substW W ((i, b) :: w) = (if b then W i else invW (W i)) ++ substW W w := by
       simp [substW]
     rw [h1, show FreeGroup.mk ((i, b) :: w) = FreeGroup.mk [(i, b)] * FreeGroup.mk w from rfl,
-      map_mul, lift_mk_append, ← ih]
+      map_mul, ComponentClassification.GSThmB.SpMult.lift_mk_append, ← ih]
     have h2 : z⁻¹ * FreeGroup.lift g (FreeGroup.mk [(i, b)]) * z =
         FreeGroup.lift g (FreeGroup.mk (if b then W i else invW (W i))) := by
       cases b

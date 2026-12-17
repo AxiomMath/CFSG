@@ -89,7 +89,7 @@ theorem uc22p20i_pCoreOf_le (D : Data G) {L : Subgroup G} (hL : L ∈ calL D.T D
   have hTL : D.T ≤ normalizer (L : Set G) := hL.1
   have hH : L ⊔ D.T ∈ hSet D.T D.M := hL.2.2.1
   have hLH : L ≤ L ⊔ D.T := le_sup_left
-  have hP2 : IsPGroup 2 (pCoreOf 2 L) := uc22p20b_isPGroup_pCoreOf L
+  have hP2 : IsPGroup 2 (pCoreOf 2 L) := Quasithin.H13.I1277.pcore_isPGroup L
   have hPL : pCoreOf 2 L ≤ L := uc22p20b_pCoreOf_le L
   have hTP : ∀ t ∈ D.T, ∀ x ∈ pCoreOf 2 L, t * x * t⁻¹ ∈ pCoreOf 2 L := by
     intro t ht x hx
@@ -102,20 +102,20 @@ theorem uc22p20i_pCoreOf_le (D : Data G) {L : Subgroup G} (hL : L ∈ calL D.T D
       rintro l hl _ ⟨y, hy, rfl⟩
       have hl' : t⁻¹ * l * t ∈ L := by
         simpa using (Subgroup.mem_normalizer_iff.1 (hTL (D.T.inv_mem ht)) l).1 hl
-      refine ⟨(t⁻¹ * l * t) * y * (t⁻¹ * l * t)⁻¹, uc22p20b_conj_mem_pCoreOf_self hl' hy, ?_⟩
+      refine ⟨(t⁻¹ * l * t) * y * (t⁻¹ * l * t)⁻¹, Quasithin.H13.kzPCoreOfConj_kz3 hl' hy, ?_⟩
       simp only [MulAut.conj_apply, MulEquiv.toMonoidHom_eq_coe, _root_.MonoidHom.coe_ofClass]
       group
-    exact uc22p20b_le_pCoreOf hmapL hmap2 hmapn ⟨x, hx, rfl⟩
+    exact uc22main1_le_pCoreOf hmapL hmap2 hmapn ⟨x, hx, rfl⟩
   have hLTn : ∀ k ∈ L ⊔ D.T, ∀ x ∈ pCoreOf 2 L, k * x * k⁻¹ ∈ pCoreOf 2 L := by
     intro k hk x hx
     have hk' : k ∈ ((L ⊔ D.T : Subgroup G) : Set G) := hk
     rw [Subgroup.coe_mul_of_right_le_normalizer_left L D.T hTL] at hk'
     obtain ⟨l, hl, t, ht, rfl⟩ := hk'
     have h1 := hTP t ht x hx
-    have h2 := uc22p20b_conj_mem_pCoreOf_self hl h1
+    have h2 := Quasithin.H13.kzPCoreOfConj_kz3 hl h1
     simpa [mul_assoc] using h2
   have hle : pCoreOf 2 L ≤ pCoreOf 2 (L ⊔ D.T) :=
-    uc22p20b_le_pCoreOf (hPL.trans hLH) hP2 hLTn
+    uc22main1_le_pCoreOf (hPL.trans hLH) hP2 hLTn
   exact le_inf ((hle.trans (uc22p20b_pCoreOf_le_T D le_sup_right))) hPL
 
 theorem uc22p20i_pRank_bar2_le (D : Data G) {L : Subgroup G} {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) :
@@ -275,9 +275,6 @@ theorem uc22p20i_listB (D : Data G) (hB : ListBNonabelian) (h1930 : H1930 D) {L 
   obtain ⟨C, hC, ⟨e⟩⟩ := uc22p20b_compFactorsOfCComp (G := G) L D.T hTL inferInstance hspan Λ hcf
     ⟨a, b, hab⟩
   exact ⟨C, hC, uc22p20i_listB_of_mulEquiv e.symm hlistB⟩
-
-theorem uc22p20i_not_le_M (D : Data G) {L : Subgroup G} (hL : L ∈ calL D.T D.M) : ¬ L ≤ D.M :=
-  fun h => hL.2.2.1.2.1 (sup_le h D.sylowM.le)
 
 theorem uc22p20i_inf_parabolic (D : Data G) (hB : ListBNonabelian) (h1930 : H1930 D)
     {L : Subgroup G} (hL : L ∈ calL D.T D.M) :

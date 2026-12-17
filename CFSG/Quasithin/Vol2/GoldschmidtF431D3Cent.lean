@@ -3,7 +3,11 @@ module
 public import CFSG.Quasithin.Vol2.GoldschmidtF431D3Base
 public import CFSG.Quasithin.Vol2.GoldschmidtF431D4AutLn
 public import CFSG.Quasithin.Vol2.GoldschmidtF431D4LocMain
-public import Certificates.Certificate4240
+import CFSG.Mathlib.Algebra.Group.End
+import Certificates.Kernel.S63K.H4240
+public import Certificates.Data.D4HexAutCheck
+import CFSG.Shared.Mathlib.Algebra.Group.End
+import CFSG.Shared.Quasithin.EmptyFaithful.S1421Inputs
 
 public section
 
@@ -14,23 +18,6 @@ open CFSG.LargeExtraspecial.S63 CFSG.Quasithin CFSG.D4Hex CFSG.Monster.B.Co2
 
 section Z
 
-theorem mem_d4H_iff_comm (x : D) : x ∈ d4H ↔ x * d4z = d4z * x :=
-  Subgroup.mem_centralizer_singleton_iff
-
-
-theorem mem_autStab_H_of_fix {α : MulAut D} (h : α d4z = d4z) : α ∈ autStab d4H := by
-  show ∀ x, x ∈ d4H ↔ α x ∈ d4H
-  intro x
-  rw [mem_d4H_iff_comm, mem_d4H_iff_comm]
-  constructor
-  · intro hx
-    have h1 := congrArg α hx
-    rw [map_mul, map_mul, h] at h1
-    exact h1
-  · intro hx
-    apply α.injective
-    rw [map_mul, map_mul, h]
-    exact hx
 
 
 theorem fix_of_mem_autStab_H (hCU : ∀ x : D, (∀ u ∈ d4U, x * u = u * x) → x = 1 ∨ x = d4z)
@@ -65,7 +52,7 @@ theorem lineAct_zero_of_mem_d4N {x : D} (hx : x ∈ d4N) : x • (0 : Fin 2457) 
 
 theorem lineMoved_parts : ∀ l < 2457, l = 0 ∨
     ∃ k < cWords.length, stabsLine (locWordArr (cWords.getD k [])) l = false := by
-  have h := Certificates.certificate4240
+  have h := CertificateChecks.KernelS63.H4240.c4240
   simp only [autCheck, Bool.and_eq_true] at h
   have h1 := h.1
   unfold lineMoved at h1
@@ -80,7 +67,7 @@ theorem autQ_parts : (∀ k ∈ autQWord, k < 8) ∧ (locWordArr autQWord)[0]! =
       memR locET.El locET.idx
         (conjI (wordR d4Gens autQWord.reverse) (wordR d4Gens autQWord) locET.El[i]!) = false ∨
       memR locEQ.El locEQ.idx locET.El[i]! = true := by
-  have h := Certificates.certificate4240
+  have h := CertificateChecks.KernelS63.H4240.c4240
   simp only [autCheck, Bool.and_eq_true] at h
   have h2 := h.2
   unfold autQCheck at h2
@@ -147,7 +134,7 @@ theorem autLn_zero_of_fix_t {α : MulAut D} (h : α d4t = d4t) : autLn α 0 = 0 
   have e : (MulAut.conj g : MulAut D) * α = α * MulAut.conj (α⁻¹ g) := by
     calc (MulAut.conj g : MulAut D) * α
         = (α * MulAut.conj (α⁻¹ g) * α⁻¹) * α := by
-          rw [aut_mul_conj_inv, MulAut.apply_inv_self]
+          rw [Fischer.mul_conj_mul_inv, MulAut.apply_inv_self]
       _ = α * MulAut.conj (α⁻¹ g) := by group
   show lineAct g (autLn α 0) = autLn α 0
   rw [← autLn_conj, ← Equiv.Perm.mul_apply, ← map_mul, e, map_mul, Equiv.Perm.mul_apply,
@@ -187,7 +174,7 @@ theorem mem_autStab_N_of_fix_t {α : MulAut D} (h : α d4t = d4t) : α ∈ autSt
   intro x
   have hσ := image_line0_autPt h
   have hconj : act (α x) = autPt α * act x * (autPt α)⁻¹ := by
-    rw [← autPt_conj, ← aut_mul_conj_inv, map_mul, map_mul, map_inv, autPt_conj]
+    rw [← autPt_conj, ← Fischer.mul_conj_mul_inv, map_mul, map_mul, map_inv, autPt_conj]
   rw [mem_d4N_iff_image, mem_d4N_iff_image, hconj]
   exact (image_conj_perm_eq line0 (autPt α) (act x) hσ).symm
 

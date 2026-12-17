@@ -13,19 +13,6 @@ section Conj
 
 variable {τ : Tag} {K : Type} [Field K]
 
-theorem rootDiagUnit_conj_rootElt (F : RootOperatorFamily τ) (a : Fin τ.rank → Kˣ)
-    {γ : Fin τ.rank → ℤ} (hγ : IsRoot τ γ) (t : K) :
-    rootDiagUnit τ a * F.eltUnit K ⟨γ, hγ⟩ t * (rootDiagUnit τ a)⁻¹ =
-      F.eltUnit K ⟨γ, hγ⟩ (((rootChar a γ : Kˣ) : K) * t) := by
-  have hs := F.pinnedFamilySign_mul_self K γ
-  have e1 : ∀ s : K, F.eltUnit K ⟨γ, hγ⟩ s =
-      pinnedX τ K γ ((F.pinnedFamilySign γ : K) * s) := by
-    intro s
-    rw [F.pinnedX_eq_eltUnit K hγ, ← mul_assoc, hs, one_mul]
-  rw [e1, e1, rootDiagUnit_conj_pinnedX a hγ]
-  congr 1
-  ring
-
 theorem rootDiagAut_eltElement {K : Type} [Field K] (a : Fin Tag.E7.rank → Kˣ)
     {δ : Fin Tag.E7.rank → ℤ} (hδ : IsRoot Tag.E7 δ) (c : K) :
     rootDiagAut Tag.E7 K a ((rootOperatorFamily Tag.E7).eltElement ⟨δ, hδ⟩ c) =

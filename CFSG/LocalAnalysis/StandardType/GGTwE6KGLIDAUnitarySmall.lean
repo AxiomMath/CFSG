@@ -9,6 +9,7 @@ import CFSG.LieType.Universal.Unitary.Comparison
 import CFSG.LinearAlgebra.LinearGroups.UnitaryOrder
 import Mathlib.GroupTheory.IsPerfect
 public import CFSG.LieType.BorelTits.CompleteFlag
+import CFSG.Shared.ClassicalGroups.UnitaryFlag.GroupData
 
 public section
 
@@ -20,13 +21,6 @@ open CFSG.LocalAnalysis.ComponentInitial (UnitaryFieldData)
 open CFSG.ClassicalGroups.UnitaryFlag (gramForm_isSymm gramForm_separatingLeft unitarySU
   unitarySU_eq_gramSU card_gramSU)
 
-private theorem not_isSolvable_of_quasisimple {X : Type*} [Group X]
-    (hX : CFSG.Open.IsQuasisimple X) : ¬ Group.IsSolvable X := by
-  have := hX.2.toNontrivial
-  have : Nontrivial X := (QuotientGroup.mk_surjective (s := Subgroup.center X)).nontrivial
-  have : Group.IsPerfect X := ⟨hX.1⟩
-  exact Group.IsPerfect.not_isSolvable X
-
 section Orders
 
 variable {F : Type} [Field F] [Finite F] [CharP F 2] {f : ℕ}
@@ -35,17 +29,6 @@ private theorem natCard_su_zero : Nat.card ↥(SU (unitaryInvolution F 2 f) 0) =
   have : Subsingleton ↥(SU (unitaryInvolution F 2 f) 0) :=
     ⟨fun _ _ => Subtype.ext (Units.ext (Matrix.ext fun i => i.elim0))⟩
   exact Nat.card_of_subsingleton 1
-
-private theorem natCard_su (hF : Nat.card F = (2 ^ f) ^ 2) (hf : 1 ≤ f) {k : ℕ} (hk : 1 ≤ k) :
-    (Nat.card ↥(SU (unitaryInvolution F 2 f) k) : ℤ) = ((2 ^ f : ℕ) : ℤ) ^ (k * (k - 1) / 2) *
-      ∏ i ∈ Finset.Icc 2 k, (((2 ^ f : ℕ) : ℤ) ^ i - (-1) ^ i) := by
-  have hU : UnitaryFieldData 2 f F := ⟨Nat.prime_two, hf, by rw [hF, ← pow_mul, mul_comm]⟩
-  have hord := (CFSG.LinearGroups.unitary_full_group_order hU
-    (gramForm_isSymm hU (G := (1 : Matrix (Fin k) (Fin k) F)) (by simp))
-    (gramForm_separatingLeft hU (by simp)) (Module.finrank_fin_fun F) hk).2.1
-  rw [Nat.card_congr (CFSG.LieType.Universal.Unitary.equivStatedSU hF k).toEquiv,
-    show CFSG.Open.StatedSU k (2 ^ f) F = unitarySU 2 f F k from rfl, unitarySU_eq_gramSU hU,
-    card_gramSU, hord]
 
 end Orders
 
@@ -61,7 +44,7 @@ theorem two_le_of_su_isQuasisimple {F : Type} [Field F] [Finite F] [CharP F 2] {
     have := CFSG.Burnside.finite_group_isSolvable_of_card_eq_prime_pow_mul_prime_pow
       (G := ↥(SU (unitaryInvolution F 2 f) k)) Nat.prime_two Nat.prime_three (by norm_num)
       (by rw [← Nat.card_eq_fintype_card, h])
-    exact not_isSolvable_of_quasisimple hX (Group.isSolvable_of_surjective hφ)
+    exact ClassicalInvolution.not_isSolvable_of_open_isQuasisimple hX (Group.isSolvable_of_surjective hφ)
   rcases Nat.lt_or_ge k 2 with hk | hk
   · exfalso
     obtain rfl | rfl : k = 0 ∨ k = 1 := by omega

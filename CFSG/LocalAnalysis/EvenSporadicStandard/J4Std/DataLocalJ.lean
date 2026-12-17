@@ -3,10 +3,12 @@ module
 public import CFSG.LocalAnalysis.EvenSporadicStandard.J4Std.Local
 public import CFSG.Sporadic.J4
 public import CFSG.Sporadic.J4.QTRankProof
-public import CFSG.Sporadic.J4.QT2LocUniqCheck
-public import Certificates.Certificate4117
 public import CFSG.Sporadic.J4.QT2LocCntMainBase
 public import CFSG.Sporadic.Schreier.J4SSylowBase
+import CFSG.Quasithin.EmptyFaithful.GoldschmidtJ4LocDef
+import Certificates.Kernel.J4Q.C4002
+import Certificates.Kernel.J4Q.C4010
+import Certificates.Kernel.J4Q.C4117
 
 public section
 
@@ -22,7 +24,7 @@ theorem Hloc_top_eq_Hj (hF : J4Facts) :
 theorem card_H_J (hF : J4Facts) :
     Nat.card (Hloc (⊤ : Subgroup J) (Eg uJ 11)) = 501397585920 := by
   rw [Hloc_top_eq_Hj hF]
-  exact card_Hj hF
+  exact J4Facts.cardHj hF
 
 theorem selfCentralizing_J (hF : J4Facts) :
     ∀ l ∈ (⊤ : Subgroup J), (∀ u ∈ Eg uJ 11, l * u = u * l) → l ∈ Eg uJ 11 := by
@@ -43,14 +45,10 @@ theorem irred_J (hF : J4Facts) :
   exact minimal_of_orbits (elem_uJ hF.mat) Hj XJ act letters (fun _ hℓ => XJ_mem hℓ)
     (fun _ hℓ c => hX_all hF.mat hℓ c) orbits orbit_words orbit_cover orbit_span D hD hinv
 
-theorem T0_pGroup_J
-    (hF : J4Facts) : IsPGroup 2 P0 :=
-  IsPGroup.of_card (card_P0 hF.mat hF)
-
 theorem T0_index_odd_J
     (hF : J4Facts) : ¬ 2 ∣ P0.relIndex (⊤ : Subgroup J) := by
   have h := Subgroup.card_mul_index P0
-  rw [card_P0 hF.mat hF, card_J hF] at h
+  rw [card_P0 hF.mat hF, J4Facts.cardJ hF] at h
   have hidx : P0.index = 41377816699065 := by omega
   rw [Subgroup.relIndex_top_right, hidx]
   decide
@@ -62,7 +60,7 @@ theorem mem_Tl {x : J} : x ∈ Tl ↔ ∃ c ∈ tMasks, eta uJ 11 c = x := by
 
 theorem card_Tl (hM : MatFacts) :
     Tl.card = 276 := by
-  obtain ⟨h1, h2, h3⟩ := Certificates.certificate4117.1
+  obtain ⟨h1, h2, h3⟩ := CertificateChecks.KernelJ4Q.c4117.1
   rw [Tl, List.toFinset_card_of_nodup, List.length_map, h1]
   rw [List.nodup_map_iff_inj_on h2]
   intro c hc d hd e
@@ -74,34 +72,6 @@ theorem Tl_conj (hM : MatFacts) :
   obtain ⟨c, hc, rfl⟩ := mem_Tl.1 hx
   obtain ⟨c', hc', e⟩ := (tSet_conj hM h hh).1 (eta uJ 11 c) ⟨c, hc, rfl⟩
   exact mem_Tl.2 ⟨c', hc', e.symm⟩
-
-theorem exists_conj_eta_one
-    (hM : MatFacts) {c : ℕ} (hc : c ∈ tMasks) :
-    ∃ g ∈ Hj, g * eta uJ 11 1 * g⁻¹ = eta uJ 11 c := by
-  have hroot : (orbits.getD 0 (1, [], [])).1 = 1 := Certificates.certificate4117.2
-  have hoo : orbits.getD 0 (1, [], []) ∈ orbits := by
-    by_contra hnot
-    have hdef : orbits.getD 0 (1, [], []) = (1, [], []) := by
-      rw [List.getD_eq_getElem?_getD]
-      cases h : orbits[0]? with
-      | none => rfl
-      | some y =>
-        exact absurd (List.mem_of_getElem? h) (by simpa [List.getD_eq_getElem?_getD, h] using hnot)
-    have hz : tMasks = [] := by
-      simp only [tMasks, hdef]
-      rfl
-    rw [hz] at hc
-    simp at hc
-  obtain ⟨p, hp, rfl⟩ : ∃ p ∈ (orbits.getD 0 (1, [], [])).2.1, p.1 = c := by
-    simpa [tMasks] using hc
-  obtain ⟨hlet, hfold⟩ := orbit_words _ hoo p hp
-  rw [hroot] at hfold
-  refine ⟨(p.2.map XJ).prod, ?_, ?_⟩
-  · refine Subgroup.list_prod_mem Hj ?_
-    intro x hx
-    obtain ⟨ℓ, hℓ, rfl⟩ := List.mem_map.1 hx
-    exact XJ_mem (hlet ℓ hℓ)
-  · rw [word_conj XJ act p.2 (fun ℓ hℓ => hX_all hM (hlet ℓ hℓ)), hfold]
 
 theorem mem_hOrbit_top (hF : J4Facts) {x u : J} :
     u ∈ hOrbit (⊤ : Subgroup J) (Eg uJ 11) x ↔ ∃ h ∈ Hj, h * x * h⁻¹ = u := by
@@ -126,7 +96,7 @@ theorem hOrbit_eta_one
   rw [mem_hOrbit_top hF, Finset.mem_coe]
   constructor
   · rintro ⟨h, hh, rfl⟩
-    exact Tl_conj hF.mat h hh _ (mem_Tl.2 ⟨1, one_mem_tMasks, rfl⟩)
+    exact Tl_conj hF.mat h hh _ (mem_Tl.2 ⟨1, CertificateChecks.KernelJ4Q.one_mem, rfl⟩)
   · intro hu
     obtain ⟨c, hc, rfl⟩ := mem_Tl.1 hu
     exact exists_conj_eta_one hF.mat hc
@@ -148,14 +118,14 @@ theorem orbits_J
     have hsub : Zl ⊆ Tl := by
       intro y hy
       obtain ⟨h, hh, rfl⟩ := Zl_trans hM _ h1 y hy
-      exact Tl_conj hM h hh _ (mem_Tl.2 ⟨1, one_mem_tMasks, rfl⟩)
+      exact Tl_conj hM h hh _ (mem_Tl.2 ⟨1, CertificateChecks.KernelJ4Q.one_mem, rfl⟩)
     have := Finset.card_le_card hsub
     rw [card_Zl hM, card_Tl hM] at this
     omega
   · intro u hu hu1
     obtain ⟨c, hc, rfl⟩ := (mem_Eg_iff (elem_uJ hM)).1 hu
     rw [hOrbit_eta_three hF, hOrbit_eta_one hF, Finset.mem_coe, Finset.mem_coe]
-    rcases mask_cover c (by omega) with h0 | h0 | h0
+    rcases CertificateChecks.KernelJ4Q.c4010 c (by omega) with h0 | h0 | h0
     · exact absurd (by rw [h0, eta_zero]) hu1
     · exact Or.inr (mem_Tl.2 ⟨c, h0, rfl⟩)
     · exact Or.inl (mem_Zl.2 ⟨c, h0, rfl⟩)
@@ -168,7 +138,7 @@ theorem localData_J_of_unique
     LocalData (⊤ : Subgroup J) (Eg uJ 11) P0 where
   U_le_T0 := Eg_le_P0
   T0_le_L := le_top
-  T0_pGroup := T0_pGroup_J j4Facts
+  T0_pGroup := Quasithin.J4Loc.isPGroup_P0 j4Facts
   T0_index_odd := T0_index_odd_J j4Facts
   U_sq := fun _ hu => Eg_sq (elem_uJ j4Facts.mat) hu
   U_comm := fun _ hu _ hv => Eg_comm (elem_uJ j4Facts.mat) hu hv

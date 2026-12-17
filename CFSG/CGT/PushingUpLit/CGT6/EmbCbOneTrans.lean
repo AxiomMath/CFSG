@@ -6,6 +6,7 @@ public import CFSG.CGT.PushingUpLit.CGT6.EmbCbGraph
 import CFSG.CGT.PushingUpLit.CGT6.EmbAltCAp
 import CFSG.CGT.PushingUpLit.CGT6.EmbAltCAw
 import CFSG.CGT.PushingUpLit.CGT6.EmbCbPerm
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
 
 public section
 
@@ -81,7 +82,7 @@ theorem induces_transposition {g : MulAut V} (hg : g ∈ G)
   have hfixY : ∀ y ∈ Y, (g * y * g⁻¹) (D.w p * D.w (σ p)) = D.w p * D.w (σ p) := by
     intro y hy
     have h1 : D.w p * D.w (σ p) ∈ (commV (Subgroup.zpowers t)).map g.toMonoidHom := by
-      rw [← cb_commV_zpowers_conj t g]
+      rw [← commV_zpowers_conj t g]
       exact hπ
     obtain ⟨v₀, hv₀, hv⟩ := h1
     have hv₀Y : v₀ ∈ fixV Y :=

@@ -12,6 +12,12 @@ public import CFSG.HardMathSupport.Solomon.Coordinator.InndiagProxy
 public import CFSG.HardMathSupport.Solomon.LocalBalance.Lemma54
 public import CFSG.RankThree.PartTwo.KFacts.KS21Mult
 public import CFSG.RankThree.PartTwo.Sec4.RonanK432RowR27
+import CFSG.Mathlib.GroupTheory.IsSubnormal
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Shared.Assembly.OrderReductions.LinearOrders
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Shared.RankThree.PartTwo.Sec4.Item413Orders
 
 public section
 
@@ -38,7 +44,7 @@ theorem noCfgS431_projSL_two {F : Type} [Field F] [Finite F]
   by_cases h4 : 4 ≤ Nat.card F ∧ ringChar F ≠ 3
   · exact noCfgS431_of_autNoE27 ((RonanK429.autNoE27_psl2 h4.2 h4.1).of_mulEquiv e')
   · apply noCfgS431_of_card_lt
-    have hc := RonanK432.card_psl2_mul_gcd F
+    have hc := Item434RowsProof.SeitzL2.card_psl2_mul_gcd F
     rw [← Nat.card_congr e'.toEquiv] at hc
     have hF : Nat.card F ≤ 9 := by
       rcases h with h | h
@@ -92,7 +98,7 @@ theorem rowSOf431_four_Sp (p : ℕ) [Fact p.Prime] (hp : 3 < p) :
     Or.inl ⟨by decide,
       CFSG.PGLModel.statedClassicalModel_of_mulEquiv_projSp hadm (MulEquiv.refl _)⟩
   have hcen : Subgroup.center (projSp 2 (GaloisField p 1)) = ⊥ :=
-    RonanK429.center_eq_bot_of_mulEquiv φ.symm (RonanK429.center_eq_bot_of_isSimpleGroup hs hna)
+    GorensteinWalter.center_eq_bot_of_mulEquiv φ.symm (center_eq_bot_of_simple' hs hna)
   refine noCfgS431_of_autNoE27 ((RonanK429.autNoE27_of_forall_inner (fun α hα =>
     RonanK429.mem_inner_of_outerFixedOrderBoundAt
       CFSG.HardMathSupport.Lang.UnitaryAutomorphisms.outerFixedOrderBoundAt_PSp hadm hX
@@ -114,7 +120,7 @@ theorem rowSOf431_four_SL_of_mod_two (p : ℕ) [Fact p.Prime] (_hp : 3 < p) (hp3
     Or.inl ⟨by decide,
       CFSG.PGLModel.statedClassicalModel_of_mulEquiv_projSL hadm (MulEquiv.refl _)⟩
   have hcen : Subgroup.center (projSL 4 (GaloisField p 1)) = ⊥ :=
-    RonanK429.center_eq_bot_of_mulEquiv φ.symm (RonanK429.center_eq_bot_of_isSimpleGroup hs hna)
+    GorensteinWalter.center_eq_bot_of_mulEquiv φ.symm (center_eq_bot_of_simple' hs hna)
   refine noCfgS431_of_autNoE27 ((RonanK429.autNoE27_of_forall_inner (fun α hα =>
     RonanK429.mem_inner_of_outerFixedOrderBoundAt
       CFSG.HardMathSupport.Lang.UnitaryAutomorphisms.outerFixedOrderBoundAt_PSL hadm hX
@@ -136,7 +142,7 @@ theorem rowSOf431_four_SU_of_mod_one (p : ℕ) [Fact p.Prime] (_hp : 3 < p) (hp3
     Or.inl ⟨by decide,
       CFSG.PGLModel.statedClassicalModel_of_mulEquiv_projSU hadm (MulEquiv.refl _)⟩
   have hcen : Subgroup.center (projSU 4 p 1) = ⊥ :=
-    RonanK429.center_eq_bot_of_mulEquiv φ.symm (RonanK429.center_eq_bot_of_isSimpleGroup hs hna)
+    GorensteinWalter.center_eq_bot_of_mulEquiv φ.symm (center_eq_bot_of_simple' hs hna)
   refine noCfgS431_of_autNoE27 ((RonanK429.autNoE27_of_forall_inner (fun α hα =>
     RonanK429.mem_inner_of_outerFixedOrderBoundAt
       CFSG.HardMathSupport.Lang.Coordinator.outerFixedOrderBoundAt_PSU hadm hX
@@ -160,7 +166,7 @@ theorem rowSOf431_four_G2 :
       (Census.chevalleyExceptionalModel_G2_of_odd q hq (by omega))
     rwa [hqp, hqe] at h
   have hX : LieModel S .G2 0 p 1 := Or.inr (Or.inl ⟨rfl, by decide, hM⟩)
-  have hcen : Subgroup.center S = ⊥ := RonanK429.center_eq_bot_of_isSimpleGroup hs hna
+  have hcen : Subgroup.center S = ⊥ := center_eq_bot_of_simple' hs hna
   refine noCfgS431_of_autNoE27 (RonanK429.autNoE27_of_forall_inner (fun α hα =>
     RonanK429.mem_inner_of_outerFixedOrderBoundAt
       CFSG.HardMathSupport.Lang.E6Descent.outerFixedOrderBoundAt_G2 hM.1 hX
@@ -175,7 +181,7 @@ theorem rowSOf431_three :
   intro hr
   obtain ⟨f⟩ := CFSG.AGLEmbedding.ReeModel.nonempty_reeGamma_equiv 1 le_rfl hr
   have hcard : Nat.card RonanK432.Ree27 = 10073444472 := by
-    rw [CFSG.HardMathSupport.Lang.Coordinator.card_reeGamma_G2_eq RonanK432.card_ree27Field]
+    rw [SignalizerFunctorTheorem.CatalogBridge.card_reeGamma_G2 RonanK432.card_ree27Field]
     norm_num
   have hno : NoCfgS431 RonanK432.Ree27 :=
     noCfgS431_of_not_five_dvd (by rw [hcard]; norm_num)
@@ -187,7 +193,7 @@ theorem rowSOf431_alternating_le_eight {n : ℕ} (hn5 : 5 ≤ n) (hn8 : n ≤ 8)
   rowSOf431_of_noCfg fun _ _ _ hs hna ⟨e⟩ => noCfgS431_of_autNoE27
     (RonanK429.autNoE27_of_mulEquiv_of_noE27 e hs hna
       (RonanK429.not_three_dvd_outer_alternatingGroup hn5)
-      (RonanK429.noE27_of_not_dvd (RonanK429.not_dvd_card_alternatingGroup_le_eight hn5 hn8)))
+      (RonanK429.noE27_of_not_dvd (not_dvd_card_alt hn5 hn8)))
 
 theorem rowSOf431_of_noE27 {s : TauCeti.SporadicName}
     (h : ¬ 3 ∣ Nat.card (Outer (Spor s)) ∧ NoE27 (Spor s)) : RowSOf431 (Spor s) :=
@@ -269,7 +275,7 @@ theorem rowSOf431_seven_Tits :
     exact CFSG.HardMathSupport.Timmesfeld.CrossChar.no_elemAbelian27_cat_tits ht
       (E := D.map e.toMonoidHom) hD'.1 hD'.2
   exact noCfgS431_of_autNoE27
-    (RonanK429.autNoE27_of_noE27 hout (RonanK429.center_eq_bot_of_isSimpleGroup hs hna) hE)
+    (RonanK429.autNoE27_of_noE27 hout (center_eq_bot_of_simple' hs hna) hE)
 
 theorem rowSOf431_eight_SL5 : RowSOf431 (projSL 5 (GaloisField 2 1)) :=
   rowSOf431_of_noCfg fun _ _ _ hs hna ⟨e⟩ => noCfgS431_of_autNoE27
@@ -281,7 +287,7 @@ theorem rowSOf431_eight_SU5_4 : RowSOf431 (projSU 5 2 2) := by
   have : Finite (projSU 5 2 2) := Item434SmallTwoOther.UTools.finite_projSU_gf16 5
   exact rowSOf431_of_noCfg fun _ _ _ hs hna ⟨e⟩ => noCfgS431_of_autNoE27
     (RonanK429.autNoE27_of_mulEquiv_of_noE27 e hs hna outU54_holds
-      (RonanK429.noE27_of_not_dvd RonanK432.not_27_dvd_card_u54))
+      (RonanK429.noE27_of_not_dvd Sec21.not_twentySeven_dvd_card_projSU_five_four))
 
 theorem rowSOf431_nine_SL3_odd (e : ℕ) (he : e = 1 ∨ e = 3) :
     RowSOf431 (projSL 3 (GaloisField 3 e)) := by

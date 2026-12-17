@@ -2,6 +2,9 @@ module
 
 public import CFSG.LocalAnalysis.OddStandard.AltStdSecGenAut
 public import CFSG.LocalAnalysis.OddStandard.AltStdSecStdAlt
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating.KleinFour
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Alternating_2
 
 public section
 
@@ -150,7 +153,7 @@ theorem perfect_le_or_le [Finite X] {K K' P : Subgroup X} {z : X} {m k : ℕ} (h
           = (a⁻¹ * b⁻¹ * (b * (a * g * a⁻¹) * b⁻¹)) * (a * b) := by group
         _ = (a⁻¹ * b⁻¹ * (a * (b * g * b⁻¹) * a⁻¹)) * (a * b) := by rw [h]
         _ = (a⁻¹ * b⁻¹ * a * b) * g := by group
-    rw [center_eq_bot_of_alt (by omega) eK] at hu
+    rw [center_eq_bot_of_mulEquiv_alt (by omega) eK] at hu
     have hu1 : a⁻¹ * b⁻¹ * a * b = 1 := hu
     have : a * b = b * a := by
       calc a * b = (b * a) * (a⁻¹ * b⁻¹ * a * b) := by group
@@ -175,7 +178,7 @@ theorem perfect_le_or_le [Finite X] {K K' P : Subgroup X} {z : X} {m k : ℕ} (h
           show κ (g * p) = κ (p * g)
           rw [map_mul, map_mul, hk, ← map_inv]
           exact (Subtype.ext (hcomm g q⁻¹))
-        rw [center_eq_bot_of_alt (by omega) eP] at hcen
+        rw [center_eq_bot_of_mulEquiv_alt (by omega) eP] at hcen
         have hp : p = 1 := hcen
         subst hp
         have hq : w q = 1 := by simpa using hpq

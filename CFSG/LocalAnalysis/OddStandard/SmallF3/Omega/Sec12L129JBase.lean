@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec10Sylow
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -18,33 +19,10 @@ theorem sec12J_V_le_sylow [Finite G] {V R0 : Subgroup G} (hV2 : IsPGroup 2 V)
   rw [← h3]
   exact le_sup_right
 
-theorem sec12J_mem_sup_of_comm {V O : Subgroup G} (hVO : ∀ v ∈ V, ∀ o ∈ O, v * o = o * v)
-    {g : G} (hg : g ∈ V ⊔ O) : ∃ v ∈ V, ∃ o ∈ O, g = v * o := by
-  let P : Subgroup G :=
-    { carrier := {x | ∃ v ∈ V, ∃ o ∈ O, x = v * o}
-      mul_mem' := by
-        rintro _ _ ⟨v1, hv1, o1, ho1, rfl⟩ ⟨v2, hv2, o2, ho2, rfl⟩
-        refine ⟨v1 * v2, V.mul_mem hv1 hv2, o1 * o2, O.mul_mem ho1 ho2, ?_⟩
-        have h : o1 * v2 = v2 * o1 := (hVO v2 hv2 o1 ho1).symm
-        calc v1 * o1 * (v2 * o2) = v1 * (o1 * v2) * o2 := by group
-          _ = v1 * (v2 * o1) * o2 := by rw [h]
-          _ = v1 * v2 * (o1 * o2) := by group
-      one_mem' := ⟨1, V.one_mem, 1, O.one_mem, (mul_one 1).symm⟩
-      inv_mem' := by
-        rintro _ ⟨v, hv, o, ho, rfl⟩
-        refine ⟨v⁻¹, V.inv_mem hv, o⁻¹, O.inv_mem ho, ?_⟩
-        have hc : Commute v o := hVO v hv o ho
-        rw [mul_inv_rev]
-        exact hc.inv_inv.eq.symm }
-  have hle : V ⊔ O ≤ P :=
-    sup_le (fun v hv => ⟨v, hv, 1, O.one_mem, (mul_one v).symm⟩)
-      (fun o ho => ⟨1, V.one_mem, o, ho, (one_mul o).symm⟩)
-  exact hle hg
-
 theorem sec12J_twoElem_mem {V O : Subgroup G} (hV2 : ∀ v ∈ V, v * v = 1)
     (hVO : ∀ v ∈ V, ∀ o ∈ O, v * o = o * v) (hO : ∀ o ∈ O, Odd (orderOf o)) {g : G}
     (hg : g ∈ V ⊔ O) (hg2 : ∃ m : ℕ, g ^ (2 ^ m) = 1) : g ∈ V := by
-  obtain ⟨v, hv, o, ho, rfl⟩ := sec12J_mem_sup_of_comm hVO hg
+  obtain ⟨v, hv, o, ho, rfl⟩ := exists_mul_of_mem_sup_of_comm hVO hg
   obtain ⟨m, hm⟩ := hg2
   have hc : Commute v o := hVO v hv o ho
   rcases Nat.eq_zero_or_pos m with rfl | hmpos

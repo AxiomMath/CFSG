@@ -2,6 +2,7 @@ module
 
 public import Mathlib.GroupTheory.Nilpotent
 public import CFSG.FeitThompson.Local.CentralCommutatorPowers
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 namespace CFSG.FeitThompson
 
@@ -35,7 +36,7 @@ theorem commute_of_coprime_orderOf (X : Type*) [Group X] [Group.IsNilpotent X] (
           commutatorElement_one_left])
     have hy : orderOf ⁅x, y⁆ ∣ orderOf y :=
       orderOf_dvd_of_pow_eq_one (by
-        rw [← commutatorElement_pow_right_of_mem_center hq, pow_orderOf_eq_one,
+        rw [← RankThree.Classical.commutatorElement_pow_right_of_mem_center hq, pow_orderOf_eq_one,
           commutatorElement_one_right])
     rw [← commutatorElement_eq_one_iff_commute, ← orderOf_eq_one_iff]
     exact Nat.eq_one_of_dvd_coprimes h hx hy

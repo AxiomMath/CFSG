@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Th.LocalIn2
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Th.W5Struct
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
 
 public section
 
@@ -10,12 +11,6 @@ namespace CFSG.EvenSporadicStandard.ThStd
 open Subgroup
 
 variable {G : Type} [Group G] {L : Subgroup G} {S A B Aa : Subgroup G} {z b : G}
-
-theorem mem_iff_conj_of_mem {S : Subgroup G} {s : G} (hs : s ∈ S) :
-    ∀ s', s' ∈ S ↔ s * s' * s⁻¹ ∈ S := fun s' =>
-  ⟨fun h => S.mul_mem (S.mul_mem hs h) (S.inv_mem hs), fun h => by
-    have := S.mul_mem (S.mul_mem (S.inv_mem hs) h) hs
-    simpa [mul_assoc] using this⟩
 
 theorem ThLocalIn.conj_mem_B (W : ThLocalIn L S A B z) {h : G} (hA : ∀ a ∈ A, h⁻¹ * a * h ∈ A)
     (hL : ∀ y ∈ B, h * y * h⁻¹ ∈ L) : ∀ y ∈ B, h * y * h⁻¹ ∈ B := fun y hy => by
@@ -27,7 +22,7 @@ theorem ThLocalIn.conj_mem_B (W : ThLocalIn L S A B z) {h : G} (hA : ∀ a ∈ A
 
 theorem ThLocalIn.B_le_S (W : ThLocalIn L S A B z) : B ≤ S := by
   have hSA : ∀ s ∈ S, ∀ a ∈ A, s * a * s⁻¹ ∈ A := fun s hs a ha =>
-    W.conj_mem_A (mem_iff_conj_of_mem hs) ha
+    W.conj_mem_A (lf_conj_mem_iff hs) ha
   have hSB : ∀ s ∈ S, ∀ y ∈ B, s * y * s⁻¹ ∈ B := fun s hs y hy =>
     W.conj_mem_B (fun a ha => by simpa using hSA s⁻¹ (S.inv_mem hs) a ha)
       (fun y hy => L.mul_mem (L.mul_mem (W.S_le hs) (W.B_le hy)) (L.inv_mem (W.S_le hs))) y hy

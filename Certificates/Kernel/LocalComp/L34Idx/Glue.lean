@@ -15,7 +15,7 @@ namespace CertificateChecks.KernelLC.L34Idx
 open CFSG.KC.Enum CFSG.KS CFSG.KS.Prim CFSG.KS.Raw CFSG.KC.BfsPin CFSG.KC.L34K CFSG.KC.L34KSnd
 open CFSG.KC.L34Scan CFSG.KC.L34Scan2 CFSG.KC.L34W CFSG.KC.L34Pow CertificateChecks.KernelLC.L34X
 open CertificateChecks.KernelLC.L34Cert CertificateChecks.KernelLC.L34Para
-open CertificateChecks.KernelLC.L34T3 (chunks sapp)
+open CertificateChecks.KernelLC.L34T3 (chunks)
 open CFSG.PSL3Four.Native CFSG.ComponentClassification.GrSLit.L34Facts
 open CFSG.ComponentClassification.GrSLit.GrS4
 open CFSG.KLie.CT (andB orB notB)
@@ -32,19 +32,19 @@ theorem idxPtAll : ∀ i < 241920,
   scanSl_spec (L := 1344) (K := 180) (by decide) (by decide) fun s hs => by
     have h := idxAll s hs
     unfold idx22970 at h
-    rwa [sapp, sapp, sapp] at h
+    rwa [CFSG.KS.PF.strictB_eqP, CFSG.KS.PF.strictB_eqP, CFSG.KS.PF.strictB_eqP] at h
 
 theorem cnT0 {i : Nat} (hi : i < 64) : Cn (L34PT.T i) := rT.2.2.1 i hi
 
 theorem cnY {q : Nat} (hq : q < 48) : Cn (L34IX.Y q) :=
-  (andB_iff.1 (allN_spec kY q hq)).1
+  (CFSG.KC.SortTree.andB_true_iff.1 (allN_spec kY q hq)).1
 
 theorem cnYI {q : Nat} (hq : q < 48) : Cn (L34IX.YI q) :=
-  (andB_iff.1 (andB_iff.1 (allN_spec kY q hq)).2).1
+  (CFSG.KC.SortTree.andB_true_iff.1 (CFSG.KC.SortTree.andB_true_iff.1 (allN_spec kY q hq)).2).1
 
 theorem yyi {q : Nat} (hq : q < 48) :
     pcomp 42 6 (mask 6) (L34IX.Y q) (L34IX.YI q) = pidn 42 6 :=
-  Nat.eq_of_beq_eq_true (andB_iff.1 (andB_iff.1 (allN_spec kY q hq)).2).2
+  Nat.eq_of_beq_eq_true (CFSG.KC.SortTree.andB_true_iff.1 (CFSG.KC.SortTree.andB_true_iff.1 (allN_spec kY q hq)).2).2
 
 theorem powTab_eq {x : Nat} (hx : Cn x) (k : Nat) :
     powTab (unpack 42 6 x) k = unpack 42 6 (ppowK x k) :=
@@ -87,21 +87,21 @@ theorem mem_r2 {y : Tab}
   obtain ⟨⟨h4, hz⟩, hS'⟩ := hp
   have h := idxPtAll i hi
   unfold idxPt at h
-  obtain ⟨z5, z51⟩ := andB_iff.1 kZ
-  rcases orB_iff.1 h with h | h
-  · rw [notB_iff] at h
+  obtain ⟨z5, z51⟩ := CFSG.KC.SortTree.andB_true_iff.1 kZ
+  rcases CFSG.Sporadic.Co1.Module.Odd.orB73.1 h with h | h
+  · rw [CFSG.KC.U45.notB45] at h
     have c5 := comm_of_mem hz (mem_zT0 (by decide) z5)
     have c51 := comm_of_mem hz (mem_zT0 (by decide) z51)
     rw [(commPt_iff cx (cnT0 (i := 5) (by decide))).2 c5,
       (commPt_iff cx (cnT0 (i := 51) (by decide))).2 c51] at h
     exact absurd h (by decide)
-  rcases orB_iff.1 h with h | h
+  rcases CFSG.Sporadic.Co1.Module.Odd.orB73.1 h with h | h
   · rw [pow4_beq cx] at h4
     rw [h4] at h
     exact absurd h (by decide)
-  rcases orB_iff.1 h with h | h
+  rcases CFSG.Sporadic.Co1.Module.Odd.orB73.1 h with h | h
   · obtain ⟨k, hk, e⟩ := memL_spec h
-    obtain ⟨hq, he⟩ := andB_iff.1 (by simpa only [sapp] using allN_spec kTS k hk)
+    obtain ⟨hq, he⟩ := CFSG.KC.SortTree.andB_true_iff.1 (by simpa only [CFSG.KS.PF.strictB_eqP] using allN_spec kTS k hk)
     have hf : found (indexOf (pts 42 6 20160 L34S.T)) (pts 42 6 20160 L34S.T)
         (unpack 42 6 (L34R.T i)) = true := by
       unfold pts
@@ -122,23 +122,23 @@ theorem pair_true {q q' : Nat} (hq : q < 48) (hq' : q' < 48) :
   have hp : pairPt q q' (L34IX.W (Nat.add (Nat.mul 48 q) q')) = true := by
     rcases hrow with h | h
     · have := allN_spec kP0 q h
-      rw [show Nat.add 0 q = q from Nat.zero_add q, sapp] at this
+      rw [show Nat.add 0 q = q from Nat.zero_add q, CFSG.KS.PF.strictB_eqP] at this
       exact allN_spec this q' hq'
     · have := allN_spec kP1 (q - 24) (by omega)
-      rw [sapp, show Nat.add 24 (q - 24) = q from Nat.add_sub_cancel' h] at this
+      rw [CFSG.KS.PF.strictB_eqP, show Nat.add 24 (q - 24) = q from Nat.add_sub_cancel' h] at this
       exact allN_spec this q' hq'
   unfold pairPt at hp
-  rw [sapp] at hp
+  rw [CFSG.KS.PF.strictB_eqP] at hp
   have cp := canonK_pcomp (cnY hq) (cnYI hq')
-  rw [ei, comp_unpack' (cnY hq) (cnYI hq'), pow4_beq cp, Bool.and_eq_true]
+  rw [ei, CFSG.KD.LQT.HO.comp_unp (cnY hq) (cnYI hq'), pow4_beq cp, Bool.and_eq_true]
   refine ⟨?_, ?_⟩
   · unfold invOK
     rw [ei, size_unpack, comp_inv_of_pcomp (cnY hq') (cnYI hq') (yyi hq')]
     rfl
-  · rcases orB_iff.1 hp with h | h
-    · rw [notB_iff.1 h]
+  · rcases CFSG.Sporadic.Co1.Module.Odd.orB73.1 hp with h | h
+    · rw [CFSG.KC.U45.notB45.1 h]
       rfl
-    · obtain ⟨hw, he⟩ := andB_iff.1 h
+    · obtain ⟨hw, he⟩ := CFSG.KC.SortTree.andB_true_iff.1 h
       have hf : found (indexOf (pts 42 6 20160 L34S.T)) (pts 42 6 20160 L34S.T)
           (unpack 42 6 (pcomp 42 6 (mask 6) (L34IX.Y q) (L34IX.YI q'))) = true := by
         unfold pts

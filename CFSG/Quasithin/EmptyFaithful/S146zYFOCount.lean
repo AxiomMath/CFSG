@@ -1,6 +1,7 @@
 module
 
 public import Mathlib.GroupTheory.Sylow
+import CFSG.Shared.Mathlib.SetTheory.Cardinal.Finite
 
 public section
 
@@ -9,15 +10,6 @@ namespace CFSG.Quasithin.S146zY
 namespace FiveOdd
 
 open MulAction
-
-theorem card_dvd_of_free {G X : Type*} [Group G] [MulAction G X]
-    (h : ∀ g : G, ∀ x : X, g • x = x → g = 1) : Nat.card G ∣ Nat.card X := by
-  have hst : ∀ b : X, stabilizer G b = ⊥ := fun b => by
-    ext g
-    rw [mem_stabilizer_iff, Subgroup.mem_bot]
-    exact ⟨h g b, fun hg => by rw [hg, one_smul]⟩
-  rw [Nat.card_congr (selfEquivOrbitsQuotientProd hst), Nat.card_prod]
-  exact Dvd.intro_left _ rfl
 
 theorem exists_pow_order_five {P : Type*} [Group P] (hP : Nat.card P = 25) {p : P} (hp : p ≠ 1) :
     ∃ k : ℕ, (p ^ k) ^ 5 = 1 ∧ p ^ k ≠ 1 := by
@@ -117,7 +109,7 @@ theorem exists_common_fixed_point {Γ Ω : Type*} [Group Γ] [Finite Γ] [Finite
   ·
     let _ : MulAction P {y : Ω // y ≠ x} := actOnCompl x hPx
     have hdvd : Nat.card P ∣ Nat.card {y : Ω // y ≠ x} := by
-      refine card_dvd_of_free fun p y hpy => ?_
+      refine H13.NQCore.U3O.card_dvd_of_free fun p y hpy => ?_
       exact hfree y.1 y.2 p (congrArg Subtype.val hpy)
     rw [hP25] at hdvd
     have hcard : Nat.card {y : Ω // y ≠ x} + 1 = Nat.card Ω := by

@@ -26,10 +26,10 @@ theorem ringChar_ne_two_of_card {K : Type*} [Field K] [Finite K] {p f : ℕ} (hp
 
 theorem oddCore_le_center {J : Type*} [Group J] [Finite J] (hJ : Open.IsQuasisimple J) {z : J}
     (hz : orderOf z = 2) : CFSG.oddCore J ≤ center J := by
-  rcases Quasisimple.normal_le_center_or_eq_top hJ (CFSG.oddCore J) with h | h
+  rcases LieType.SeitzGeneration.ExcHigh.normal_central_or_top_of_isQuasisimple hJ (CFSG.oddCore J) with h | h
   · exact h
   · exact absurd (h ▸ mem_top z)
-      (UnbalancedCatalog.EvenCatalog.not_mem_oddCore_of_orderOf_eq_two hz)
+      (Adapters.not_mem_oddCore_of_orderOf_eq_two hz)
 
 theorem classicalInvolutionWitness_of_component {G : Type} [Group G] [Finite G] {z : G}
     (hz : orderOf z = 2) {J : Subgroup G}

@@ -3,6 +3,9 @@ module
 import CFSG.Quasithin.MS93.S33SL
 import CFSG.Quasithin.MS93.S33SpCoord
 public import CFSG.Quasithin.MS93.S34RLin
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.Algebra.Group.Nat.Defs_2
 
 public section
 
@@ -27,7 +30,7 @@ theorem ringHom_eq_id_of_iterate {n : ℕ} (hcard : Fintype.card F = 2 ^ n) (hn 
   have hmap : ∀ y : ZMod 2, σ (algebraMap (ZMod 2) F y) = algebraMap (ZMod 2) F y := fun y =>
     congrArg (fun f : ZMod 2 →+* F => f y)
       (Subsingleton.elim (σ.comp (algebraMap (ZMod 2) F)) (algebraMap (ZMod 2) F))
-  let σ' : F ≃ₐ[ZMod 2] F := AlgEquiv.ofRingEquiv (f := RingEquiv.ofBijective σ hbij) hmap
+  let σ' : F ≃ₐ[ZMod 2] F := AlgEquiv.ofCommutes (e := RingEquiv.ofBijective σ hbij) hmap
   have hσ'x : ∀ y, σ' y = σ y := fun _ => rfl
   have hit : ∀ (m : ℕ) (y : F), (σ' ^ m) y = σ^[m] y := by
     intro m
@@ -122,8 +125,8 @@ theorem le_linPart_of_odd_sp (h : PUHyp M T L) {F : Type} [Field F] [Fintype F]
     h.le.trans (le_normalizer_Uq h.le_normalizer)
   have hTZ : T ≤ Subgroup.normalizer
       ((Uq M T L ⊓ Subgroup.centralizer (L : Set G) : Subgroup G) : Set G) :=
-    h.le.trans (le_normalizer_inf (le_normalizer_Uq h.le_normalizer)
-      (le_normalizer_centralizer h.le_normalizer))
+    h.le.trans (le_normalizer_inf' (le_normalizer_Uq h.le_normalizer)
+      (le_normalizer_centralizer_of_le_normalizer h.le_normalizer))
   have hyV := hTV hyT
   obtain ⟨f, hf⟩ := exists_isCoordAct hβ hβker hyV (hTZ hyT)
   obtain ⟨f', hf'⟩ := exists_isCoordAct hβ hβker (inv_mem hyV) (hTZ (inv_mem hyT))
@@ -160,19 +163,15 @@ variable {G : Type} [Group G]
 
 variable {M T L : Subgroup G}
 
-theorem four_pow_eq (m : ℕ) : (4 : ℕ) ^ m = 2 ^ (2 * m) := by
-  rw [pow_mul]
-  norm_num
-
 theorem IsSL3UEven.isSL3U (hU : IsSL3UEven M T L) : IsSL3U M T L := by
   obtain ⟨hX, hZU, m, F, _, _, α, hcard, hα, hnat⟩ := hU
-  exact ⟨hX, hZU, 2 * m, F, inferInstance, inferInstance, α, by rw [hcard, four_pow_eq], hα,
+  exact ⟨hX, hZU, 2 * m, F, inferInstance, inferInstance, α, by rw [hcard, four_pow], hα,
     hnat⟩
 
 theorem IsSp4UEven.isSp4U (hU : IsSp4UEven M T L) : IsSp4U M T L := by
   obtain ⟨m, F, _, _, α, hm, hcard, hα, hnat⟩ := hU
   exact Or.inl ⟨2 * m, F, inferInstance, inferInstance, α, by omega,
-    by rw [hcard, four_pow_eq], hα, hnat⟩
+    by rw [hcard, four_pow], hα, hnat⟩
 
 variable [Finite G]
 
@@ -181,7 +180,7 @@ theorem isSL3UEven_of_nonfull (h : PUHyp M T L) (hU : IsSL3U M T L) (hF : ¬ IsS
   obtain ⟨hX, hZU, n, F, _, _, a, hcard, ha, hnat⟩ := hU
   rcases Nat.even_or_odd n with ⟨m, rfl⟩ | hn
   · refine ⟨hX, hZU, m, F, inferInstance, inferInstance, a, ?_, ha, hnat⟩
-    rw [hcard, four_pow_eq, two_mul]
+    rw [hcard, four_pow, two_mul]
   · obtain ⟨-, -, β, hβ, hβker, hβα⟩ := hnat
     exact (hF (S34R.sl3Full_of_le_linPart h hcard ha hX hZU hβ hβker hβα
       (le_linPart_of_odd_sl h hcard hn ha hβ hβker hβα))).elim
@@ -191,7 +190,7 @@ theorem isSp4UEven_of_nonfull (h : PUHyp M T L) (hU : IsSp4U M T L) (hF : ¬ IsS
   rcases hU with ⟨k, F, _, _, a, hk, hcard, ha, hnat⟩ | ⟨a, ha, hnat⟩
   · rcases Nat.even_or_odd k with ⟨m, rfl⟩ | hko
     · refine ⟨m, F, inferInstance, inferInstance, a, by omega, ?_, ha, hnat⟩
-      rw [hcard, four_pow_eq, two_mul]
+      rw [hcard, four_pow, two_mul]
     · obtain ⟨hLV, hZV, β, hβ, hβker, hβα⟩ := hnat
       exact (hF (S34R.sp4Full_of_le_linPart h hk hcard ha hLV hZV hβ hβker hβα
         (le_linPart_of_odd_sp h hcard hko ha hβ hβker hβα))).elim

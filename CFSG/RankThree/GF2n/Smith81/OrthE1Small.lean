@@ -1,6 +1,7 @@
 module
 
 public import CFSG.RankThree.GF2n.Smith81.OrthE1Steps
+import CFSG.Shared.Mathlib.GroupTheory.Index_3
 
 public section
 
@@ -73,14 +74,6 @@ section NtFacts
 
 variable {G : Type} [Group G]
 
-theorem nt_conj_mem_Rt (M L : Subgroup G) (t r : G) (hr : r ∈ Rt M L t) (n : G)
-    (hn : n ∈ Nt M L t) : r * n * r⁻¹ ∈ Nt M L t := by
-  have hn' : n ∈ (pCore 2 ↥(Rt M L t)).map (Rt M L t).subtype := hn
-  obtain ⟨k, hk, rfl⟩ := Subgroup.mem_map.mp hn'
-  have h := (CFSG.pCore_normal (p := 2) (G := ↥(Rt M L t))).conj_mem k hk ⟨r, hr⟩
-  show _ ∈ (pCore 2 ↥(Rt M L t)).map (Rt M L t).subtype
-  exact Subgroup.mem_map.mpr ⟨_, h, by simp⟩
-
 theorem rt_le_normalizer_nt (M L : Subgroup G) (t : G) :
     Rt M L t ≤ Subgroup.normalizer (Nt M L t : Set G) := by
   intro r hr
@@ -109,7 +102,7 @@ theorem smith23E1_Q_le_Nt (hc : Ctx M Q Z B) (ht : t ∈ LB M Q B) :
   have : (Q.subgroupOf (Rt M (LB M Q B) t)).Normal :=
     Subgroup.normal_subgroupOf_of_le_normalizer fun x hx => hc.hyp.Q_normal.2 (hRM hx)
   have hp : IsPGroup 2 (Q.subgroupOf (Rt M (LB M Q B) t)) :=
-    (isPGroup_Q' hc.hyp).comap_of_injective _ (Subgroup.subtype_injective _)
+    (Stroth80.isPGroup_Q hc.hyp).comap_of_injective _ (Subgroup.subtype_injective _)
   have hle : Q.subgroupOf (Rt M (LB M Q B) t) ≤ pCore 2 ↥(Rt M (LB M Q B) t) :=
     le_sSup ⟨inferInstance, hp⟩
   calc Q = (Q.subgroupOf (Rt M (LB M Q B) t)).map (Rt M (LB M Q B) t).subtype :=
@@ -123,7 +116,7 @@ theorem tMemNt_aux (hH : E1Hyp M Q Z B t) : t ∈ Nt M (LB M Q B) t := by
   have : (Q.subgroupOf (Rt M (LB M Q B) t)).Normal :=
     Subgroup.normal_subgroupOf_of_le_normalizer fun x hx => hc.hyp.Q_normal.2 (hc.Rt_le_M t hx)
   have hp : IsPGroup 2 (Q.subgroupOf (Rt M (LB M Q B) t)) :=
-    (isPGroup_Q' hc.hyp).comap_of_injective _ (Subgroup.subtype_injective _)
+    (Stroth80.isPGroup_Q hc.hyp).comap_of_injective _ (Subgroup.subtype_injective _)
   have hx2 : (⟨t, htR⟩ : ↥(Rt M (LB M Q B) t)) ^ 2 ∈ Q.subgroupOf (Rt M (LB M Q B) t) := by
     rw [Subgroup.mem_subgroupOf]
     simpa using hc.sq_mem_Q_of_mem_LB htL
@@ -143,7 +136,7 @@ theorem ntTI_of (hLine : NtLineStatement) : NtTIStatement := by
   obtain ⟨AM⟩ := ActionModel.nonempty hc.hyp
   obtain ⟨β, -, -, hN, hsurj⟩ := hLine G M Q Z B t hH AM
   have hNH : ∀ x ∈ Nt M (LB M Q B) t, x ∈ H0 M Z := fun x hx =>
-    (orthE1_Nt_le_Rt M (LB M Q B) t).trans (hc.Rt_le_H0 t) hx
+    (SubCfg.Nt_le_Rt M (LB M Q B) t).trans (hc.Rt_le_H0 t) hx
   have hQN : Q ≤ Nt M (LB M Q B) t := smith23E1_Q_le_Nt hc hH.mem
   have hgM : g ∈ M := hg.1
   have hQg : Q ≤ conjSubgroup g (Nt M (LB M Q B) t) := by
@@ -211,7 +204,7 @@ theorem ntTI_of (hLine : NtLineStatement) : NtTIStatement := by
     have h2 := (Nt M (LB M Q B) t).mul_mem hwN (hQN hwz)
     rw [mul_inv_cancel_left] at h2
     exact mem_conjSubgroup.mpr h2
-  exact (Subgroup.eq_of_le_of_card_ge hle (by rw [card_conjSubgroup])).symm
+  exact (Subgroup.eq_of_le_of_card_ge hle (by rw [Stroth80.natCard_conjSubgroup])).symm
 
 theorem tMemNt_of (_hC : NtCentralStatement) (_hN : E1NaturalStatement)
     (_hKF3 : Omega4BasicStatement) : TMemNtStatement := by
@@ -233,16 +226,16 @@ theorem ntConjLB_of (hSplit : RtSplitStatement) : NtConjLBStatement := by
   have htL : t ∈ LB M Q B := hH.mem
   have : (Q.subgroupOf M).Normal :=
     Subgroup.normal_subgroupOf_of_le_normalizer fun x hx => hc.hyp.Q_normal.2 hx
-  have hgM : g ∈ M := Lgen_le_M hc hgL
+  have hgM : g ∈ M := Ctx.Lgen_le_M hc hgL
   have hgM' : g⁻¹ ∈ M := inv_mem hgM
-  have hQ2 : IsPGroup 2 Q := isPGroup_Q' hc.hyp
+  have hQ2 : IsPGroup 2 Q := Stroth80.isPGroup_Q hc.hyp
   obtain ⟨m, hm⟩ := IsPGroup.iff_card.mp hQ2
   set L := LB M Q B with hLdef
   set R := Rt M L t with hRdef
   set N := Nt M L t with hNdef
   set X := E1Xpre M Q B t with hXdef
   have hLR : L ≤ R := le_Rt L htL
-  have hNR : N ≤ R := orthE1_Nt_le_Rt M L t
+  have hNR : N ≤ R := SubCfg.Nt_le_Rt M L t
   have hQN : Q ≤ N := smith23E1_Q_le_Nt hc htL
   have hQL : Q ≤ L := le_sup_left
   have hQX : Q ≤ X := le_sup_right
@@ -255,7 +248,7 @@ theorem ntConjLB_of (hSplit : RtSplitStatement) : NtConjLBStatement := by
   have hEN : L ⊓ X ≤ Subgroup.normalizer (N : Set G) := fun x hx =>
     hRnorm (hLR (Subgroup.mem_inf.mp hx).1)
   have hLcard : Nat.card L = Nat.card Q * Nat.card Z ^ 3 := by
-    have h1 := card_sup_mul_card_inf_of_le_normalizer hEN
+    have h1 := GroupTheory.card_sup_mul_card_inf_of_normalizes hEN
     rw [← hLsup, hNLX, hNcard, hLX] at h1
     have hQpos : 0 < Nat.card Q := Nat.card_pos
     apply Nat.eq_of_mul_eq_mul_right hQpos
@@ -306,7 +299,7 @@ theorem ntConjLB_of (hSplit : RtSplitStatement) : NtConjLBStatement := by
   obtain ⟨L', hL'⟩ : ∃ L' : Subgroup G, L' = conjSubgroup g⁻¹ L := ⟨_, rfl⟩
   have hL'card : Nat.card L' = Nat.card L := by
     rw [hL']
-    exact card_conjSubgroup _ _
+    exact Stroth80.natCard_conjSubgroup _ _
   have hL'mem : ∀ y : G, y ∈ L' ↔ g * y * g⁻¹ ∈ L := by
     intro y
     rw [hL', mem_conjSubgroup, inv_inv]
@@ -343,7 +336,7 @@ theorem ntConjLB_of (hSplit : RtSplitStatement) : NtConjLBStatement := by
     have e : (c : G) * ((c : G)⁻¹ * y * (c : G)) * (c : G)⁻¹ = y := by group
     rwa [e] at h
   have hcL_eq : conjSubgroup (c : G) L = L' :=
-    Subgroup.eq_of_le_of_card_ge hcL (le_of_eq (by rw [card_conjSubgroup, hL'card]))
+    Subgroup.eq_of_le_of_card_ge hcL (le_of_eq (by rw [Stroth80.natCard_conjSubgroup, hL'card]))
   refine ⟨g * (c : G), mul_mem hgL (Rt_le_Lgen M L t c.2), ?_, ?_⟩
   · rw [Subgroup.mem_normalizer_iff]
     intro x

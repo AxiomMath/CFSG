@@ -64,7 +64,7 @@ theorem tab_omega : tab 24 omega = powTabL 24 y2T 7 := by
 theorem omega_mem : omega ∈ Z2 := Subgroup.pow_mem _ y2_mem 7
 
 theorem omega_pow_three : omega ^ 3 = 1 := by
-  apply eq_of_tab_eq (n := 24)
+  apply KC.ConjCount.eq_of_tab (n := 24)
   rw [tab_pow_L, tab_omega, tab_one_L]
   decide +kernel
 

@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.Background.SmithB42SL3Kron
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.X7aOrbit
+import CFSG.Shared.Mathlib.RepresentationTheory.Irreducible
 
 public section
 
@@ -180,7 +181,7 @@ theorem nonempty_equiv_locRep (hrest : ∀ p, p ≠ i₀ → τ p = (false, fals
   refine ⟨Representation.Equiv.mk (LinearEquiv.funCongrLeft F F σ.symm) (fun g => ?_)⟩
   refine LinearMap.ext fun v => ?_
   funext c
-  simp only [LinearMap.coe_comp, Function.comp_apply, LinearEquiv.coe_coe,
+  simp only [LinearMap.coe_comp, Function.comp_apply, LinearEquiv.coe_toLinearMap,
     LinearEquiv.funCongrLeft_apply, LinearMap.funLeft_apply, matRep_apply]
   simp only [Matrix.mulVec, dotProduct]
   rw [← Equiv.sum_comp σ]
@@ -366,7 +367,7 @@ theorem exists_addEquiv_of_sub (hF : Fintype.card F = 2 ^ f) {n : ℕ}
       rintro g _ ⟨v, rfl⟩
       obtain ⟨g', rfl⟩ : ∃ g', ψ g' = g := ⟨ψ g, hψ g⟩
       exact ⟨twistMat F j (ψ (ψ g')) *ᵥ v, by rw [hH]⟩
-    rcases ((CFSG.QuasithinUnique.Setup.X7.isIrreducible_iff ρ).mp hirr).2 R hR with h0 | h1
+    rcases ((QuasithinUnique.Setup.SL2Modules.isIrreducible_iff ρ).mp hirr).2 R hR with h0 | h1
     · exfalso
       obtain ⟨v, hv⟩ := hH0
       have : H v ∈ R := ⟨v, rfl⟩

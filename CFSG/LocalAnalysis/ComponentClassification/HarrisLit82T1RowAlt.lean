@@ -13,7 +13,7 @@ theorem alt_of_mulEquiv (p : ℕ) (S S' : Type) [Group S] [Group S'] (e : S ≃*
     (∃ n : ℕ, 5 ≤ n ∧ Nonempty (S' ≃* alternatingGroup (Fin n))) ∧ ¬ LieChar p S' := by
   obtain ⟨⟨n, hn, ⟨eA⟩⟩, hL⟩ := h
   exact ⟨⟨n, hn, ⟨e.symm.trans eA⟩⟩, fun ⟨τ, m, f, hm⟩ =>
-    hL ⟨τ, m, f, GSThmB.OddQuot.lieModel_of_equiv e.symm hm⟩⟩
+    hL ⟨τ, m, f, Blueprint.LieModel.of_mulEquiv e.symm hm⟩⟩
 
 theorem rowCore_alt :
     RowCore (fun p S => (∃ n : ℕ, 5 ≤ n ∧ Nonempty (S ≃* alternatingGroup (Fin n))) ∧

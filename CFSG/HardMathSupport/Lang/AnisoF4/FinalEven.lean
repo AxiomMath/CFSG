@@ -4,6 +4,7 @@ public import CFSG.HardMathSupport.Lang.AnisoF4.Final
 public import CFSG.HardMathSupport.Lang.AnisoF4.B4ConjEven
 public import CFSG.HardMathSupport.Lang.AnisoF4.B4PlanesEven
 public import CFSG.HardMathSupport.Lang.AnisoE6.TwFinal4
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
 
 public noncomputable section
 

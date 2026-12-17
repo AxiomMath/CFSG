@@ -1,6 +1,8 @@
 module
 
 public import CFSG.Quasithin.EmptyFaithfulMultiple.Lemma15412Par
+import CFSG.Shared.LocalAnalysis.QuasithinUnique.Defs
+import CFSG.Shared.Mathlib.GroupTheory.Index_4
 
 public section
 
@@ -25,7 +27,7 @@ theorem card_iSup_commSub {W : Type*} [CommGroup W] [Finite W] (hW : ∀ w : W, 
     have s₁ : L₁ ∈ 𝓗 := hI (by rw [hI2]; simp)
     have s₂ : L₂ ∈ 𝓗 := hI (by rw [hI2]; simp)
     rw [hI2, Finset.iSup_insert, Finset.iSup_singleton, Finset.card_pair h12]
-    have h1 := card_sup_mul_card_inf_of_commute (A := commSub (⊤ : Subgroup W) L₁)
+    have h1 := card_sup_mul_card_inf_of_comm (A := commSub (⊤ : Subgroup W) L₁)
       (B := commSub (⊤ : Subgroup W) L₂) fun a _ b _ => mul_comm a b
     rw [commSub_inf_eq_bot_of_ne hW hb s₁ s₂ h12, Subgroup.card_bot, mul_one,
       hb.card_comm L₁ s₁, hb.card_comm L₂ s₂] at h1
@@ -34,7 +36,7 @@ theorem card_iSup_commSub {W : Type*} [CommGroup W] [Finite W] (hW : ∀ w : W, 
 
 theorem card_eq_mul_of_compl {W : Type*} [CommGroup W] [Finite W] {X C : Subgroup W}
     (hsup : X ⊔ C = ⊤) (hinf : X ⊓ C = ⊥) : Nat.card W = Nat.card X * Nat.card C := by
-  have h1 := card_sup_mul_card_inf_of_commute (A := X) (B := C) fun a _ b _ => mul_comm a b
+  have h1 := card_sup_mul_card_inf_of_comm (A := X) (B := C) fun a _ b _ => mul_comm a b
   rw [hsup, hinf, Subgroup.card_bot, mul_one, Subgroup.card_top] at h1
   exact h1
 
@@ -95,9 +97,9 @@ theorem isTwoReducedIn_omega (hYM : Y ≤ M) :
     IsTwoReducedIn (Y ⊔ T) (omegaOneCenterOf (pCoreOf 2 (Y ⊔ T))) := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   set W := omegaOneCenterOf (pCoreOf 2 (Y ⊔ T)) with hW
-  have hWO : W ≤ centerOf (pCoreOf 2 (Y ⊔ T)) := omegaOneCenterOf_le_centerOf _
+  have hWO : W ≤ centerOf (pCoreOf 2 (Y ⊔ T)) := RankThree.PartTwo.Sec15.SimsBaumann.sbred_omegaOneCenterOf_le _
   refine ⟨hWO.trans (inf_le_left.trans (pCoreOf_le 2 _)), le_normalizer_omega,
-    isElemAbelian_omegaOneCenterOf _, fun D hDH hHD hD => ?_⟩
+    RankThree.PartTwo.Sec15.SimsBaumann.sbred_isElemAbelian _, fun D hDH hHD hD => ?_⟩
   have hD2 : IsPGroup 2 D := by
     intro d
     obtain ⟨k, hk⟩ := hD d d.2
@@ -144,7 +146,7 @@ theorem commutator_omega_eq (hY : IsYFamily T Y) (hYM : Y ≤ M) :
     ⁅omegaOneCenterOf (pCoreOf 2 (Y ⊔ T)), Y⁆ = ⁅VZ T M, Y⁆ := by
   classical
   set Wz := omegaOneCenterOf (pCoreOf 2 (Y ⊔ T)) with hWz
-  have hZel : IsElemAbelian 2 Wz := isElemAbelian_omegaOneCenterOf _
+  have hZel : IsElemAbelian 2 Wz := RankThree.PartTwo.Sec15.SimsBaumann.sbred_isElemAbelian _
   have hred := h.isTwoReducedIn_omega hYM
   have hJ := h.not_thompsonJ_le_omega hY hYM
   have hmin := h.minParabolic hY hYM
@@ -158,7 +160,7 @@ theorem commutator_omega_eq (hY : IsYFamily T Y) (hYM : Y ≤ M) :
   obtain ⟨s, hs, hidx, -, hU, -⟩ := h.three hY hYM
   have hO2 : pCoreOf 2 Y ≤ Y ⊓ Subgroup.centralizer (Wz : Set G) := by
     refine le_inf (pCoreOf_le 2 Y) ?_
-    refine le_trans ?_ (MinParabolic.pCoreOf_le_centralizer hred)
+    refine le_trans ?_ (A4.pCoreOf_le_centralizer_of_isTwoReducedIn hred)
     rw [h.pCoreOf_eq hY hYM]
     exact (inf_le_inf_right _ hYM).trans
       (h.cent ▸ h.pCoreOf_le_pCoreOf le_sup_right (h.sup_le_M hYM))

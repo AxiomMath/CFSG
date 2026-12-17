@@ -6,6 +6,7 @@ public import CFSG.Quasithin.Background.E2Pair
 public import CFSG.Quasithin.Vol2.Ch10StatementsInputsAS
 public import CFSG.Quasithin.Vol2.Ch8Sec2L825B
 public import CFSG.Quasithin.Vol2.E2StatementsAS
+import CFSG.Shared.GroupTheory.ElementaryAbelianTransport_2
 
 public section
 
@@ -43,7 +44,7 @@ theorem pair_82 {T M V : Subgroup G} {h : G} (hV : IsElemAbelian 2 V) (hVT : V �
       rw [hMI]
       exact inf_le_right
     exact CFSG.LieType.BorelTits.le_pCoreOf_of_le_normalizer 2 hVMI hMIN
-      (B2F.isPGroup_of_isElemAbelian hV)
+      (G92.isPGroup_two_of_elem hV)
   closed := hcl
   mem := hhI
   gen := rfl
@@ -101,11 +102,11 @@ theorem card_autI_ch82A_le_82 {V : Subgroup G} {h : G} (hV : IsElemAbelian 2 V)
   have hVg : IsElemAbelian 2 (conjSubgroup V h⁻¹) := isElemAbelian_conjSubgroup hV _
   have hAel : IsElemAbelian 2 (ch82A V h) := by
     rw [hA]
-    exact B2F.isElemAbelian_mono inf_le_left hVg
+    exact Fan86.Sigma3.elem_mono inf_le_left hVg
   have hAN : ch82A V h ≤ Subgroup.normalizer (V : Set G) := by
     rw [hA]
     exact inf_le_right
-  rw [card_eq_two_pow_rk (isElemAbelian2_autI hV hAel hAN)]
+  rw [B1.card_elemAbelian (isElemAbelian2_autI hV hAel hAN)]
   exact Nat.pow_le_pow_right (by norm_num) hle
 
 omit [Finite G] in

@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Quasithin.Background.SmithB42HatA6Dim
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
 
 public section
 
@@ -12,28 +13,9 @@ variable {V : Type} [CommGroup V] [Finite V] {G L : Subgroup (MulAut V)}
 
 theorem factorization_1080_three : (1080 : ℕ).factorization 3 = 3 := by
   have h : (1080 : ℕ) = 3 ^ 3 * 40 := by norm_num
-  rw [h, Nat.factorization_mul (by norm_num) (by norm_num), Finsupp.add_apply,
+  rw [h, Nat.factorization_mul (by norm_num) (by norm_num), add_apply,
     Nat.Prime.factorization_pow Nat.prime_three, Finsupp.single_eq_same,
     Nat.factorization_eq_zero_of_not_dvd (by norm_num)]
-
-theorem mul_injective_of_inf_eq_bot {P : Type*} [Group P] {S Z : Subgroup P} (h : S ⊓ Z = ⊥) :
-    Function.Injective (fun p : ↥S × ↥Z => (p.1 : P) * (p.2 : P)) := by
-  rintro ⟨s₁, w₁⟩ ⟨s₂, w₂⟩ hsw
-  simp only at hsw
-  have h1 : (s₂ : P)⁻¹ * s₁ = w₂ * (w₁ : P)⁻¹ := by
-    calc (s₂ : P)⁻¹ * s₁ = (s₂ : P)⁻¹ * (s₁ * w₁) * (w₁ : P)⁻¹ := by group
-      _ = (s₂ : P)⁻¹ * (s₂ * w₂) * (w₁ : P)⁻¹ := by rw [hsw]
-      _ = w₂ * (w₁ : P)⁻¹ := by group
-  have hmem : (s₂ : P)⁻¹ * s₁ ∈ S ⊓ Z :=
-    ⟨S.mul_mem (S.inv_mem s₂.2) s₁.2, h1 ▸ Z.mul_mem w₂.2 (Z.inv_mem w₁.2)⟩
-  rw [h, Subgroup.mem_bot] at hmem
-  have hs : (s₁ : P) = s₂ := by
-    calc (s₁ : P) = s₂ * ((s₂ : P)⁻¹ * s₁) := by group
-      _ = s₂ := by rw [hmem, mul_one]
-  have hw : (w₁ : P) = w₂ := by
-    rw [hs] at hsw
-    exact mul_left_cancel hsw
-  exact Prod.ext (Subtype.ext hs) (Subtype.ext hw)
 
 theorem card_mod_nine (hHyp : B4Hyp G L) (hP : B42TypeHatA6 ↥L) : Nat.card V % 9 = 1 := by
   classical

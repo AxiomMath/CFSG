@@ -3,6 +3,10 @@ module
 public import CFSG.LocalAnalysis.ComponentClassification.Foote47P4Setup
 public import CFSG.LocalAnalysis.ComponentClassification.GrSLitL34Sec5Tools582
 public import CFSG.LocalAnalysis.ComponentClassification.Foote47Inner
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -68,7 +72,7 @@ theorem exists_mul_of_mem_innerAct_of_isSylowOf {P F : Subgroup G}
   set Rbar := R₀.mapSurjective (QuotientGroup.mk'_surjective (pPrimeCore 2 F)) with hRbar
   set PN := P.subgroupOf N with hPN
   set Wbar := (PN.map (GSThmB.oddBarConj F)).comap (MulAut.conj : X →* MulAut X) with hWbar
-  have hinj := injective_mulAut_conj hZ
+  have hinj := conj_injective_of_center_bot hZ
   have hWp : IsPGroup 2 Wbar := by
     have h1 : IsPGroup 2 (PN.map (GSThmB.oddBarConj F)) :=
       (hP.comap_subtype (K := N)).map _
@@ -106,7 +110,7 @@ theorem eq_one_of_mem_inf_coreActionKernel_of_isPGroup {P Q F : Subgroup G}
     (hP : IsPGroup 2 P) (hQ : Q ≤ P) (hQK : Q ≤ coreActionKernel F)
     (hZ : center (F ⧸ pPrimeCore 2 F) = ⊥) {x : G}
     (hxQ : x ∈ Q) (hxF : x ∈ F) : x = 1 :=
-  FooteLit.eq_one_of_mem_of_odd hP (odd_card_oddCoreIn F) (hQ hxQ)
+  eq_one_of_pgroup_of_odd hP (odd_card_oddCoreIn F) (hQ hxQ)
     (FooteLit.mem_oddCoreIn_of_mem_coreActionKernel hZ hxF (hQK hxQ))
 
 namespace P4Data
@@ -170,7 +174,7 @@ theorem Q_le_P (d : P4Data L M T S P t z w) : T ⊓ centralizer ({t} : Set G) �
 theorem eq_one_of_mem_Q_Ft (h : FooteSec4 G L) (d : P4Data L M T S P t z w) {x : G}
     (hxQ : x ∈ T ⊓ centralizer ({t} : Set G)) (hxF : x ∈ footeF L t) : x = 1 := by
   have hxO := mem_oddCoreIn_of_mem_coreActionKernel (d.center_eq_bot_t h) hxF (d.Q_le hxQ)
-  exact eq_one_of_mem_of_odd (d.c.hPsyl.isPGroup.to_le d.Q_le_P) (odd_card_oddCoreIn _) hxQ hxO
+  exact eq_one_of_pgroup_of_odd (d.c.hPsyl.isPGroup.to_le d.Q_le_P) (odd_card_oddCoreIn _) hxQ hxO
 
 theorem comm_QR (d : P4Data L M T S P t z w) {q r : G}
     (hq : q ∈ T ⊓ centralizer ({t} : Set G)) (hr : r ∈ P ⊓ footeF L t) : q * r = r * q := by
@@ -184,7 +188,7 @@ theorem comm_QR (d : P4Data L M T S P t z w) {q r : G}
       exact mem_inf.mpr ⟨mul_mem (mul_mem (inv_mem hqP) (mem_inf.mp hr).1) hqP, h4⟩
     rw [show r⁻¹ * q⁻¹ * r * q = r⁻¹ * (q⁻¹ * r * q) by group]
     exact mul_mem (inv_mem hr) h3
-  have h5 := eq_one_of_mem_of_odd (d.c.hPsyl.isPGroup.to_le inf_le_left)
+  have h5 := eq_one_of_pgroup_of_odd (d.c.hPsyl.isPGroup.to_le inf_le_left)
     (odd_card_oddCoreIn _) h2 h1
   calc q * r = q * r * (r⁻¹ * q⁻¹ * r * q) := by rw [h5, mul_one]
     _ = r * q := by group
@@ -251,7 +255,7 @@ theorem exists_conj_mem_inf_centralizer_of_isConj_oddQuotient {F Q : Subgroup G}
       _ = 1 := by rw [hw2, mul_one, mul_inv_cancel]
   have hodd : Odd (orderOf (r * b)) := by
     rw [← hri]
-    exact odd_orderOf_of_mem_of_odd (odd_card_oddCoreIn F) hrb
+    exact ClassicalInvolution.Q3.PhilipHall.Frame.TwinExitPf12.odd_orderOf_of_mem_odd (odd_card_oddCoreIn F) hrb
   obtain ⟨u, hu, hbu⟩ := exists_conj_of_odd_orderOf_mul hr2 hb2 hodd
   have hbC : b ∈ centralizer (Q : Set G) := mul_mem (mul_mem hy₁ hwC) (inv_mem hy₁)
   have huC : u ∈ centralizer (Q : Set G) := by

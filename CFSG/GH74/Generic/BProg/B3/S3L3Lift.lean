@@ -5,6 +5,7 @@ public import CFSG.GH74.Generic.BProg.B3.FalseCtxS45Comp
 public import CFSG.GH74.Generic.BProg.B3.Lemma212Aux
 public import CFSG.GH74.Generic.BProg.B1.Lift0
 public import CFSG.GH74.Generic.BProg.B3.S3FusionBar
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -103,7 +104,7 @@ theorem phiY_range (x : G) {K : Subgroup G} (hKC : K ≤ centralizer ({x} : Set 
       rw [map_mul, map_inv, map_mul, map_mul, h1]
       simp
     obtain ⟨g', hg'1, hg'2⟩ := B1.centralizer_quotient_of_pGroup θ.ker hN
-      (B1.isPGroup_two_zpowers_of_orderOf hyh2) hc'
+      (isPGroup_zpowers_of_orderOf_two hyh2) hc'
     have hθg' : θ g' = θ k := by
       have h1 : g'⁻¹ * k ∈ θ.ker := QuotientGroup.eq.1 hg'1
       rw [MonoidHom.mem_ker, map_mul, map_inv, inv_mul_eq_one] at h1

@@ -10,6 +10,9 @@ public import CFSG.Certificates.NativeSchreierCard
 public import CFSG.GroupTheory.LocalCores.Fitting
 public import CFSG.Open.Defs
 public import CFSG.Perm.ChainSpec
+import CFSG.Init.Prelude
+import CFSG.Mathlib.Algebra.BigOperators.Group.Finset.Defs
+import CFSG.Shared.Mathlib.Algebra.BigOperators.Group.Finset.Basic
 
 set_option exponentiation.threshold 600
 
@@ -61,12 +64,6 @@ theorem rkS_sound {M c : Nat} (h : rkS M c = true) : (MatP 22 M).rank = min (kS 
 @[expose] noncomputable def labM (r y : M22) : ℕ :=
   if y * y = 1 ∧ y ≠ 1 then labT (kappa r y) else 0
 
-theorem beq_dec (a b : Nat) : Nat.beq a b = decide (a = b) := by
-  by_cases h : a = b
-  · subst h
-    rw [Nat.beq_refl, decide_eq_true rfl]
-  · rw [beq_false h, decide_eq_false h]
-
 theorem orF_eq (a b : Bool) : orF a b = (a || b) := by
   cases a <;> rfl
 
@@ -84,7 +81,7 @@ theorem lab10_sound {CA : Nat → Nat} {R Y s : Nat} (h : lab10 CA R Y s ≠ 5) 
     lab10 CA R Y s = if (MatP 22 Y * MatP 22 R + 1).rank = 10 ∧
       ((MatP 22 R + 1) * (MatP 22 Y + 1)).rank = 3 then 4 else 3 := by
   unfold lab10 at h ⊢
-  simp only [strictN_eq', selN_eq, andK_eq, beq_dec, Nat.add_eq] at h ⊢
+  simp only [CFSG.KC.F2W.strictN_eq, selN_eq, andK_eq, cen_beq, Nat.add_eq] at h ⊢
   by_cases hr : (rkS (Nat.xor (mulV Y R) IDP) (CA (s + 1)) &&
       rkS (mulV (Nat.xor R IDP) (Nat.xor Y IDP)) (CA (s + 2))) = true
   · rw [ite_eq_left hr]
@@ -101,7 +98,7 @@ theorem lab10_sound {CA : Nat → Nat} {R Y s : Nat} (h : lab10 CA R Y s ≠ 5) 
 theorem labY_sound {CA : Nat → Nat} {R Y s : Nat} (hY : Y < 2 ^ 484) (h : labY CA R Y s ≠ 5) :
     labY CA R Y s = labM (MatP 22 R) (MatP 22 Y) := by
   unfold labY at h ⊢
-  simp only [strictN_eq', selN_eq, beq_dec] at h ⊢
+  simp only [CFSG.KC.F2W.strictN_eq, selN_eq, cen_beq] at h ⊢
   unfold labM
   by_cases hi : involK Y = true
   · rw [ite_eq_left hi] at h ⊢
@@ -140,7 +137,7 @@ theorem tripC_eq (lY lZ : Nat) : tripC lY lZ = if lY = 5 ∨ lZ = 5 ∨ (lY = 4 
     else (if lY = 3 ∧ lZ = 4 then 1 else 0) + 256 * (if lY = 3 ∧ (lZ = 2 ∨ lZ = 4) then 1 else 0) +
       65536 * (if (lY = 2 ∨ lY = 4) ∧ lZ = 3 then 1 else 0) := by
   unfold tripC
-  simp only [selN_eq, orF_eq, andK_eq, beq_dec, Bool.or_eq_true, Bool.and_eq_true,
+  simp only [selN_eq, orF_eq, andK_eq, cen_beq, Bool.or_eq_true, Bool.and_eq_true,
     decide_eq_true_eq]
   by_cases h : lY = 5 ∨ lZ = 5 ∨ (lY = 4 ∧ lZ = 3)
   · rw [ite_eq_left (by tauto), ite_eq_left h]
@@ -166,7 +163,7 @@ theorem contribF_sound {CF PT CI CA : Nat → Nat} {R S N k : Nat}
         labM (MatP 22 R) (MatP 22 (elemAt CF k) * MatP 22 S) = 3)) := by
   unfold hitR
   unfold contribF at h ⊢
-  simp only [selN_eq, strictN_eq'] at h ⊢
+  simp only [selN_eq, CFSG.KC.F2W.strictN_eq] at h ⊢
   by_cases hk : k < N
   swap
   · rw [ite_eq_right (by simpa using hk)]
@@ -189,7 +186,7 @@ theorem contribF_sound {CF PT CI CA : Nat → Nat} {R S N k : Nat}
   rw [ite_eq_left hr] at h ⊢
   have hrk := rkS_sound hr
   rw [MatP_nxor, MatP_IDP] at hrk
-  simp only [beq_dec] at h ⊢
+  simp only [cen_beq] at h ⊢
   by_cases h6 : kS (CI (PT k)) = 6
   swap
   · rw [ite_eq_right (by simpa using h6)]
@@ -202,7 +199,7 @@ theorem contribF_sound {CF PT CI CA : Nat → Nat} {R S N k : Nat}
   have hA : labM (MatP 22 R) (MatP 22 X) = 1 :=
     labM_one_iff.2 ⟨(involK_iff hXl).1 hi, by rw [hrk]; exact (min22 (by norm_num)).2 h6⟩
   unfold contribA at h ⊢
-  simp only [strictN_eq', Nat.mul_eq, Nat.add_eq] at h ⊢
+  simp only [CFSG.KC.F2W.strictN_eq, Nat.mul_eq, Nat.add_eq] at h ⊢
   rw [tripC_eq] at h ⊢
   set lY := labY CA R (mulV X R) (6 * aS (CI (PT k)))
   set lZ := labY CA R (mulV X S) (6 * aS (CI (PT k)) + 3)
@@ -284,9 +281,9 @@ theorem fuse_total {CF PT CI CA CNT : Nat → Nat} {R S N hi : Nat} (hN : N ≤ 
     have key : cntTotal CNT j hi =
         ∑ b ∈ Finset.range (64 * hi), cntAt CNT b / 2 ^ (8 * j) % 256 := by
       unfold cntTotal
-      exact (sumBelow_eq' _ hi _ (le_refl (64 * hi))).trans
+      exact (Co2HeavyK.sumBelow_eq_sum _ hi _ (le_refl (64 * hi))).trans
         (Finset.sum_congr rfl fun b _ => fld_byte _ _)
-    rw [key, ← tail, ← sum_blocks (hitR CF R S N j) (64 * hi)]
+    rw [key, ← tail, ← count_sum_blocks (hitR CF R S N j) (64 * hi)]
     refine Finset.sum_congr rfl fun b hb => ?_
     rw [(fuseB_sound (h b (Finset.mem_range.1 hb))).1]
     have h0 := hle 0 b

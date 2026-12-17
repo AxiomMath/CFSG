@@ -12,17 +12,6 @@ open scoped Classical
 
 universe u v
 
-theorem normal_of_commutator_le {A : Type u} [Group A] {H : Subgroup A}
-    (h : commutator A ≤ H) : H.Normal := by
-  constructor
-  intro x hx g
-  have hc : g * x * g⁻¹ * x⁻¹ ∈ H := by
-    apply h
-    rw [← commutatorElement_def]
-    exact Subgroup.commutator_mem_commutator (Subgroup.mem_top g) (Subgroup.mem_top x)
-  have := H.mul_mem hc hx
-  simpa [mul_assoc] using this
-
 theorem units_zpow_surjective {n : ℤ} (hn : n ≠ 0) :
     Function.Surjective (fun z : ℂˣ => z ^ n) := by
   have hnat : ∀ k : ℕ, k ≠ 0 → ∀ c : ℂˣ, ∃ z : ℂˣ, z ^ k = c := by
@@ -40,14 +29,15 @@ theorem units_zpow_surjective {n : ℤ} (hn : n ≠ 0) :
   · obtain ⟨z, hz⟩ := hnat k (by omega) c⁻¹
     exact ⟨z, by simp only [zpow_neg, zpow_natCast, hz, inv_inv]⟩
 
-noncomputable instance : DivisibleBy (Additive ℂˣ) ℤ :=
-  divisibleByOfSMulRightSurj _ _ fun {n} hn y => by
-    obtain ⟨z, hz⟩ := units_zpow_surjective hn (Additive.toMul y)
-    have hz' : z ^ n = Additive.toMul y := hz
-    exact ⟨Additive.ofMul z, by
-      change Additive.ofMul (z ^ n) = y
-      rw [hz']
-      rfl⟩
+instance : IsDivisibleBy (Additive ℂˣ) ℕ :=
+  AddGroup.isDivisibleBy_int_iff_isDivisibleBy_nat.1 <|
+    (isDivisibleBy_iff_smul_surjective _ _).2 fun {n} hn y => by
+      obtain ⟨z, hz⟩ := units_zpow_surjective hn (Additive.toMul y)
+      have hz' : z ^ n = Additive.toMul y := hz
+      exact ⟨Additive.ofMul z, by
+        change Additive.ofMul (z ^ n) = y
+        rw [hz']
+        rfl⟩
 
 theorem exists_hom_comp_eq {E : Type u} {Q : Type v} [Group E] [Group Q]
     [IsMulCommutative Q] (f : E →* Q) (μ : E →* ℂˣ) (hker : f.ker ≤ μ.ker) :
@@ -63,7 +53,7 @@ theorem exists_hom_comp_eq {E : Type u} {Q : Type v} [Group E] [Group Q]
     rw [show (QuotientGroup.quotientKerEquivRange f).symm (f.rangeRestrict y) =
       (y : E ⧸ f.ker) from (QuotientGroup.quotientKerEquivRange f).symm_apply_eq.mpr rfl]
     rfl
-  obtain ⟨h, hh⟩ := (Module.Baer.of_divisible (Additive ℂˣ)).extension_property_addMonoidHom
+  obtain ⟨h, hh⟩ := (Module.Baer.of_isDivisibleBy (Additive ℂˣ)).extension_property_addMonoidHom
     (MonoidHom.toAdditive f.range.subtype) Subtype.coe_injective (MonoidHom.toAdditive μr)
   refine ⟨MonoidHom.toAdditive.symm h, MonoidHom.ext fun y => ?_⟩
   have h' := DFunLike.congr_fun hh (Additive.ofMul (f.rangeRestrict y))

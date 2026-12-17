@@ -76,7 +76,7 @@ theorem card_centerIn_QaOf_inf_Q_eq_card_ZQ_inf_QaOf (S : Setting z E F) {a : G}
     map_conj_Q_eq_QaOf S haQ hconj haZ hgQaz hga
   have hQamap : (QaOf a).map φ.toMonoidHom = Q z := map_conj_QaOf_eq_Q hga
   have hZamap : centerIn (QaOf a) = (ZQ z).map φ.toMonoidHom :=
-    centerIn_QaOf_eq_map_of_conj_eq S hgz
+    centerIn_QaOf_eq_map_conj S hgz
   have hcomp : ψ.toMonoidHom.comp φ.toMonoidHom = MonoidHom.id G := by
     ext x
     simp [ψ]

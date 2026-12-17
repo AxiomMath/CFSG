@@ -22,7 +22,7 @@ theorem ggTableBActionSCr_unitary
       (LargeEvenMatConjImage (LargeEvenProjMk (LargeEvenSUGroup (Fin d) K (2 ^ n)))
         (LargeEvenGUSet (Fin d) K (2 ^ n))) := by
   classical
-  have hp2 : p ≠ 2 := TableBU.ne_two_of_dvd_two_pow_add_one hn hpq
+  have hp2 : p ≠ 2 := ne_two_of_dvd_two_pow_add_one hn hpq
   refine ⟨hp2, fun L' _ _ ψ hψ hker hperf A hA hAI hr h3 hsc => ?_⟩
   have := Fact.mk hp
   have hrank : ggUnitaryTorusRank p d = d - 3 := by simp [ggUnitaryTorusRank, hpd]
@@ -63,7 +63,7 @@ theorem ggTableBActionSCr_unitary
     have h2 : ActsDiagU φ (MulAut.conj (φ D₁)) (fun _ => (1 : K)) := by
       rw [he₁]
       exact actsDiagU_one φ
-    have h3' := (actsDiagU_conj (φ := φ) hD₁).ratio_eq hM.field hd3 hM.ker h2 i0 i2
+    have h3' := (LineU.actsDiagU_conj (φ := φ) hD₁).ratio_eq hM.field hd3 hM.ker h2 i0 i2
     rw [TypeA.rootT_left, TypeA.rootT_other ζ (Ne.symm hi02) (Ne.symm hi12)] at h3'
     simp only [inv_one, mul_one] at h3'
     exact hζ1 h3'

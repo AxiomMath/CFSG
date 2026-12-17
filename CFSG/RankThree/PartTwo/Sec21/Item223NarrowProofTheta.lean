@@ -29,7 +29,7 @@ theorem item223ThetaTrivial_of_narrow
   obtain ⟨n, -, -, ⟨eK⟩⟩ := exists_mulEquiv_kOf_odd h222 hpair hA81 hφ
   obtain ⟨z, hzA, hzK, hz3⟩ := exists_mem_inf_kOf hAF (hKW G A E U c L hpair) hφ eK
   have hXtop : X ≠ ⊤ := fun hXt =>
-    Sec6.centralizer_ne_top_of_ne_one hst.toTheoremFourHyp ha1
+    Sec17.Proof1711.centralizer_ne_top hst.toTheoremFourHyp ha1
       (top_le_iff.mp (hXt ▸ Sec6.le_centralizer_of_mem_thetaComponentsAt hXa))
   have hX4 : SectionFourHyp X := hst.toTheoremFourHyp.sectionFourHyp hXtop
   have hXp : Group.IsPerfect X := Sec6.isPerfect_of_mem_thetaComponentsAt hXa

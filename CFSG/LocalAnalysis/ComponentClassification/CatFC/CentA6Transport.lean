@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentClassification.CatFC.CentA6Classify
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -13,44 +15,9 @@ section Transport
 
 variable {S S' : Type} [Group S] [Group S']
 
-theorem fixedSubgroup_congr_eq (e : S ≃* S') (σ : MulAut S) :
-    fixedSubgroup (MulAut.congr e σ) = (fixedSubgroup σ).map e.toMonoidHom := by
-  ext x
-  rw [Subgroup.mem_map_equiv]
-  change e (σ (e.symm x)) = x ↔ σ (e.symm x) = e.symm x
-  constructor
-  · intro h
-    have := congrArg e.symm h
-    simpa using this
-  · intro h
-    rw [h]
-    simp
-
 def fixedEquiv (e : S ≃* S') (σ : MulAut S) :
     ↥(fixedSubgroup σ) ≃* ↥(fixedSubgroup (MulAut.congr e σ)) :=
   (MulEquiv.subgroupMap e _).trans (MulEquiv.subgroupCongr (fixedSubgroup_congr_eq e σ).symm)
-
-theorem congr_conj_eq (e : S ≃* S') (g : S) :
-    MulAut.congr e (MulAut.conj g) = MulAut.conj (e g) := by
-  ext x
-  simp [MulAut.congr_apply, MulAut.conj_apply]
-
-theorem congr_mem_range_iff (e : S ≃* S') (σ : MulAut S) :
-    MulAut.congr e σ ∈ (MulAut.conj : S' →* MulAut S').range ↔
-      σ ∈ (MulAut.conj : S →* MulAut S).range := by
-  constructor
-  · rintro ⟨g', hg'⟩
-    refine ⟨e.symm g', ?_⟩
-    have h1 : MulAut.congr e σ = MulAut.conj g' := hg'.symm
-    have h2 : σ = MulAut.congr e.symm (MulAut.conj g') := by
-      rw [← h1]; ext x; simp [MulAut.congr_apply]
-    rw [h2, congr_conj_eq]
-  · rintro ⟨g, hg⟩
-    refine ⟨e g, ?_⟩
-    rw [← hg, congr_conj_eq]
-
-theorem orderOf_congr (e : S ≃* S') (σ : MulAut S) : orderOf (MulAut.congr e σ) = orderOf σ :=
-  orderOf_injective (MulAut.congr e).toMonoidHom (MulAut.congr e).injective σ
 
 theorem a6Hyp_congr (e : S ≃* S') (σ : MulAut S) (D : Subgroup ↥(fixedSubgroup σ))
     (h : A6Hyp σ D) :

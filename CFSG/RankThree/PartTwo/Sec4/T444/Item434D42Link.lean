@@ -11,19 +11,12 @@ open Subgroup CFSG.Monster.B.Co2 CFSG.Monster.B.Co2.Native CFSG.Certificates.Nat
   CFSG.Monster.B.Fischer CFSG.Monster.B.Mathieu CFSG.RankThree.Native CFSG.RankThree.PartOne
   CFSG.Quasithin CFSG.AGLEmbedding.D4Two
 
-theorem d4_link_check :
-    arrCertOK projAct 18 validV keyV rootV lineCert = true ∧ lineCert.pts.size = 2457 ∧
-      eqA 2457 d4GenA (compWord lineCert [2, 5, 10]) = true ∧
-      eqA 2457 d4GenB (compWord lineCert [16, 17, 7, 4, 10]) = true ∧
-      allLt 18 (fun k => siftA 2457 d4LevelsA d4ChainABaseArr 0 (piArr lineCert k)) = true :=
-  Certificates.certificate9543
-
 noncomputable def d4Rho : lineGroup →* Equiv.Perm (Fin 2457) :=
-  rho d4_link_check.1 d4_link_check.2.1
+  rho Certificates.certificate9543.1 Certificates.certificate9543.2.1
 
 theorem rep_d4Rho_letter {k : ℕ} (hk : k < 18) :
     Rep 2457 (piArr lineCert k) (d4Rho (letterX k)) :=
-  rep_piArr d4_link_check.1 d4_link_check.2.1 hk
+  rep_piArr Certificates.certificate9543.1 Certificates.certificate9543.2.1 hk
 
 theorem d4Rho_mem
     (g : lineGroup) : d4Rho g ∈ d4P := by
@@ -36,7 +29,7 @@ theorem d4Rho_mem
       apply Subtype.ext
       simp [letterX, hk']
     rw [hg]
-    exact mem_d4P_of_sift (rep_d4Rho_letter hk') (allLt_spec d4_link_check.2.2.2.2 hk')
+    exact mem_d4P_of_sift (rep_d4Rho_letter hk') (allLt_spec Certificates.certificate9543.2.2.2.2 hk')
   | one =>
     have h1 : d4Rho (⟨1, Subgroup.one_mem _⟩ : lineGroup) = 1 := by
       rw [← map_one d4Rho]
@@ -66,10 +59,10 @@ theorem d4Rho_range :
     rintro _ (rfl | rfl)
     · have hw : ∀ l ∈ ([2, 5, 10] : List ℕ), l < 18 := by decide
       exact ⟨wordX [2, 5, 10], (eq_of_eqA rep_d4A
-        (rep_compWord d4_link_check.1 d4_link_check.2.1 hw) d4_link_check.2.2.1).symm⟩
+        (rep_compWord Certificates.certificate9543.1 Certificates.certificate9543.2.1 hw) Certificates.certificate9543.2.2.1).symm⟩
     · have hw : ∀ l ∈ ([16, 17, 7, 4, 10] : List ℕ), l < 18 := by decide
       exact ⟨wordX [16, 17, 7, 4, 10], (eq_of_eqA rep_d4B
-        (rep_compWord d4_link_check.1 d4_link_check.2.1 hw) d4_link_check.2.2.2.1).symm⟩
+        (rep_compWord Certificates.certificate9543.1 Certificates.certificate9543.2.1 hw) Certificates.certificate9543.2.2.2.1).symm⟩
 
 
 theorem d4Rho_injective
@@ -96,3 +89,13 @@ theorem d4_k3_of_equiv
   exact d4_k3_of_injective (d4Rho.comp e.toMonoidHom) hinj (fun y => d4Rho_mem _) hEa hE9 hW hEW
 
 end CFSG.RankThree.PartTwo.Sec4.Item434D42
+
+end
+
+namespace CertificateChecks.KernelD4
+open CFSG.RankThree.PartTwo.Sec4.Item434D42
+set_option maxRecDepth 400000
+
+public theorem d4QGens_size' : d4QGens.size = 4 := by simp [d4QGens]
+
+end CertificateChecks.KernelD4

@@ -528,3 +528,11 @@ open CFSG.Monster.B.Co2.Native CFSG.Certificates.Native CFSG.RankThree.Native
       decide (commCount E w < 81)
 
 end CFSG.HardMathSupport.Timmesfeld.SporadicBalance.Co3T
+
+end
+
+namespace CFSG.HardMathSupport.Timmesfeld.SporadicBalance.Co3T
+
+public theorem keys_lt : ∀ q ∈ keys, q < 276 := by decide
+
+end CFSG.HardMathSupport.Timmesfeld.SporadicBalance.Co3T

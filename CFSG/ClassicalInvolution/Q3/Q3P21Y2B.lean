@@ -2,6 +2,7 @@ module
 
 public import CFSG.ClassicalInvolution.Q3.Q3P21Y2A
 public import CFSG.ClassicalInvolution.Q3.Q3TLKAut
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 
@@ -167,7 +168,7 @@ theorem commutes_involution_of_normalizes3 {F : OFrame Q₄}
     {g : (Fin 4 ⊕ Fin 4 → 𝔽₃) ≃ₗ[𝔽₃] (Fin 4 ⊕ Fin 4 → 𝔽₃)}
     (hg : ∀ h ∈ F.La.range, g * h * g⁻¹ ∈ F.La.range) :
     g * F.La (-1) = F.La (-1) * g := by
-  have hodd : Odd (Nat.card 𝔽₃) := odd_gf3
+  have hodd : Odd (Nat.card 𝔽₃) := Quasithin.Ch3E213M.OLB.odd_card_gf3
   have hmem : g * F.La (-1) * g⁻¹ ∈ F.La.range := hg _ ⟨-1, rfl⟩
   have hord : orderOf (g * F.La (-1) * g⁻¹) = 2 := by
     have := MulEquiv.orderOf_eq (MulAut.conj g) (F.La (-1))
@@ -195,7 +196,7 @@ theorem parity_model3 {X : Type} [Group X] (ψ : spinGroup Q₄ →* X)
     {xC : spinGroup Q₄} (hxC : xC ∈ C) (hxC2 : xC * xC = 1) (hxC1 : xC ≠ 1) :
     (∀ r ∈ N, τ (ψ r) = ψ r) ∨ (∀ r ∈ N, τ (ψ (xC * r * xC⁻¹)) = ψ r) := by
   classical
-  have hodd : Odd (Nat.card 𝔽₃) := odd_gf3
+  have hodd : Odd (Nat.card 𝔽₃) := Quasithin.Ch3E213M.OLB.odd_card_gf3
   have cq := centralQuot3_plus (m := 4) le_rfl
   obtain ⟨ρ, fr, hρ, hρ', hA', hB'⟩ := exists_ordinary_pair3 hA hB hAB hcAB
   set ψ' : spinGroup Q₄ →* X := ψ.comp ρ.symm.toMonoidHom with hψ'
@@ -203,7 +204,7 @@ theorem parity_model3 {X : Type} [Group X] (ψ : spinGroup Q₄ →* X)
   have hker' : ψ'.ker ≤ Subgroup.center (spinGroup Q₄) := by
     intro y hy
     have h1 : ρ.symm y ∈ ψ.ker := hy
-    have := RouteD.TWS6.map_mem_center ρ (hψ h1)
+    have := mulEquiv_mem_center ρ (hψ h1)
     simpa using this
   have hτr' : ∀ k, τ (ψ' k) ∈ ψ'.range := by
     intro k

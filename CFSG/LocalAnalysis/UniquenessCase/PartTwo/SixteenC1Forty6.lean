@@ -7,6 +7,7 @@ import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenC1GR41Abs
 import CFSG.LocalAnalysis.UniquenessCase.PartTwo.TwelveEleven
 import CFSG.LocalAnalysis.UniquenessCase.UC22P22f
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenResultsB
+import CFSG.Shared.LocalAnalysis.UniquenessCase.PartTwo.TwelveEleven
 
 public section
 
@@ -33,13 +34,6 @@ theorem s16c1_starImg_sup_pCoreOf {L Y : Subgroup G} (hYL : Y ≤ L) :
   unfold starImg
   rw [Subgroup.subgroupOf_sup hYL hOle, Subgroup.map_sup, hOsub, hker, sup_bot_eq]
 
-private lemma s16c1_factorization_two_pow_mul {k m : ℕ} (hm : ¬ 2 ∣ m) (hm0 : m ≠ 0) :
-    Nat.factorization (2 ^ k * m) 2 = k := by
-  rw [Nat.factorization_def _ Nat.prime_two]
-  rw [multiplicity_base_pow_mul (p := 2) (n := m) (by norm_num) hm0]
-  rw [multiplicity_eq_zero_of_not_dvd (a := 2) (b := m) hm]
-  exact zero_add k
-
 theorem s16c1_isParabolic2In {L Y : Subgroup G} (hYL : Y ≤ L) (hL : Nat.card (Bar2 L) = 25920)
     (hY : Nat.card ↥(starImg L Y) = 960) : IsParabolic2In L (Y ⊔ pCoreOf 2 L) := by
   have hOle : pCoreOf 2 L ≤ L := Subgroup.map_subtype_le _
@@ -61,9 +55,9 @@ theorem s16c1_isParabolic2In {L Y : Subgroup G} (hYL : Y ≤ L) (hL : Nat.card (
   · set Q : Subgroup (Bar2 L) := starImg L (Y ⊔ pCoreOf 2 L) with hQ
     have hQcard : Nat.card ↥Q = 960 := hcardQ
     have hfac960 : Nat.factorization 960 2 = 6 :=
-      s16c1_factorization_two_pow_mul (k := 6) (m := 15) (by norm_num) (by norm_num)
+      s16c1_factorization_two_pow_mul (a := 6) (m := 15) (by norm_num) (by norm_num)
     have hfac25920 : Nat.factorization 25920 2 = 6 :=
-      s16c1_factorization_two_pow_mul (k := 6) (m := 405) (by norm_num) (by norm_num)
+      s16c1_factorization_two_pow_mul (a := 6) (m := 405) (by norm_num) (by norm_num)
     let S₀ : Sylow 2 ↥Q := Classical.choice (Sylow.nonempty (p := 2) (G := ↥Q))
     have hS₀card : Nat.card ↥(S₀ : Subgroup ↥Q) = 2 ^ 6 := by
       rw [Sylow.card_eq_multiplicity, hQcard, hfac960]
@@ -82,21 +76,6 @@ theorem s16c1_isParabolic2In {L Y : Subgroup G} (hYL : Y ≤ L) (hL : Nat.card (
     exact Subgroup.map_subtype_le _
 
 omit [Finite G] in
-private lemma s16c1_pCoreOf_subgroupOf (L : Subgroup G) :
-    (pCoreOf 2 L).subgroupOf L = CFSG.pCore 2 ↥L := by
-  unfold pCoreOf
-  rw [Subgroup.subgroupOf, Subgroup.comap_map_eq_self_of_injective L.subtype_injective]
-
-omit [Finite G] in
-private lemma s16c1_conj_mem_pCoreOf {L : Subgroup G} {l : G} (hl : l ∈ L) :
-    ∀ o ∈ pCoreOf 2 L, l * o * l⁻¹ ∈ pCoreOf 2 L := by
-  intro o ho
-  simp only [pCoreOf, Subgroup.mem_map] at ho ⊢
-  obtain ⟨n, hn, rfl⟩ := ho
-  exact ⟨⟨l, hl⟩ * n * ⟨l, hl⟩⁻¹,
-    (CFSG.pCore_normal (p := 2) (G := ↥L)).conj_mem n hn ⟨l, hl⟩, by simp⟩
-
-omit [Finite G] in
 private theorem s16c1_mem_sup_pCoreOf_iff {L Y : Subgroup G} (hYL : Y ≤ L) {x : G} :
     x ∈ Y ⊔ pCoreOf 2 L ↔ ∃ y ∈ Y, ∃ o ∈ pCoreOf 2 L, x = y * o := by
   have hOle : pCoreOf 2 L ≤ L := Subgroup.map_subtype_le _
@@ -107,7 +86,7 @@ private theorem s16c1_mem_sup_pCoreOf_iff {L Y : Subgroup G} (hYL : Y ≤ L) {x 
       rw [← Subgroup.subgroupOf_sup hYL hOle]
       exact hx
     have : ((pCoreOf 2 L).subgroupOf L).Normal := by
-      rw [s16c1_pCoreOf_subgroupOf]
+      rw [Quasithin.subgroupOf_pCoreOf_eq]
       infer_instance
     obtain ⟨y, hy, o, ho, hyo⟩ := Subgroup.mem_sup_of_normal_right.mp hx'
     exact ⟨(y : G), hy, (o : G), ho, (Subtype.ext_iff.mp hyo).symm⟩
@@ -251,11 +230,6 @@ theorem s16c1_pCoreOf_ne_bot {V₀ V L Y : Subgroup G} {hV : IsElemAbelian 2 V}
     rwa [Subgroup.map_eq_bot_iff_of_injective (CFSG.pCore 2 ↥Y) Y.subtype_injective] at h
   exact le_bot_iff.mp (hpbot ▸ hY₁le)
 
-theorem s16c1_fstar_centralizer (D : Data G) {z : G} (hz1 : z ≠ 1) (hz2 : z ^ 2 = 1) :
-    Fstar (centralizer ({z} : Set G)) = pCoreOf 2 (centralizer ({z} : Set G)) :=
-  TwelveEleven.fstar_eq_pCoreOf_of_charTwo
-    (D.standing.charTwo _ (uc22p22f_isTwoLocal_centralizer hz1 hz2))
-
 theorem s16c1_odd_relIndex (D : Data G) {H : Subgroup G} (hH : IsSylowIn 2 (D.T ⊓ H) H) :
     Odd (D.M.relIndex H) := by
   have h1 : D.M.relIndex H ∣ (D.T ⊓ H).relIndex H :=
@@ -349,7 +323,7 @@ theorem r16_46_of (D : Data G) (h925 : R925Used D) (h45b : R16_45b D) : R16_46 D
     exact le_inf ((perfectCore_le _).trans inf_le_left) hYX
   obtain ⟨hSL, hL3⟩ := h925 L (xInf L x.val ⊔ pCoreOf 2 L)
     (perfectCore (xInf L x.val ⊔ pCoreOf 2 L)) (centralizer ({x.val} : Set G)) (xInf L x.val)
-    x.val hLc hU4 hpar rfl hXne hx.not_le (s16c1_fstar_centralizer D hx.ne_one hz2) hperf_eq
+    x.val hLc hU4 hpar rfl hXne hx.not_le (c23_fstar_centralizer D hx.ne_one hz2) hperf_eq
     (s16c1_perfectCore_sup_eq hYL hYperf) hO2 (s16c1_odd_relIndex D hsyl) hc.2.2.1 hc.2.2.2
     hx.ne_one hz2 rfl h3 hq hsyl (s16c1_isE16A5_starImg D hS hc hU4 hYL hE)
   exact ⟨h3, hq, hSL, hL3⟩

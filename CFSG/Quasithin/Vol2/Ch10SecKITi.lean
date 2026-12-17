@@ -4,6 +4,7 @@ public import CFSG.Quasithin.Vol2.Ch10SecKITh
 public import CFSG.LocalAnalysis.QuasithinUnique.Ch1.L239PairsLieF4
 public import CFSG.LocalAnalysis.QuasithinUnique.Ch1.L239PairsLieG2Facts
 public import CFSG.LocalAnalysis.QuasithinUnique.Unconstrained.L2_5_20Aux
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -26,11 +27,11 @@ theorem not_abO2_perfectCore_g2 {G : Type} [Group G] [Finite G] (L P : Subgroup 
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   have : Finite (ModGL Tag.G2 K) := finite_modGL
   have hU₀ : IsSylowTwoOf ((posUnipotent Tag.G2 K).subgroupOf (adjointGroup Tag.G2 K)) ⊤ :=
-    CFSG.QuasithinUnique.isSylowTwoOf_subgroupOf_top (isSylowTwoOf_iff_isSylowOf.2
+    isSylowTwoOf_top_subgroupOf (isSylowTwoOf_iff_isSylowOf.2
       (unique_Chevalley_positive_Sylow (τ := Tag.G2) (K := K) 2).1)
   refine not_abO2_perfectCore_of_equiv e ?_
   refine not_abO2_perfectCore_parabolic hU₀ G2_residualOvergroupsAt (fun j => ?_)
-    (isParabolic2_top_map_equiv e hpa) (map_ne_top_of_equiv e hna)
+    (isParabolic2_top_map_equiv e hpa) (map_ne_top_equiv e hna)
   have hPC : parabolicSubgroup Tag.G2 K {g2Index j} ≤ adjointGroup Tag.G2 K :=
     parabolicSubgroup_le_adjointGroup _ _ _
   refine not_abO2_perfectCore_subgroupOf_of hPC ?_
@@ -62,7 +63,7 @@ theorem not_abO2_perfectCore_d4 {G : Type} [Group G] [Finite G] (L P : Subgroup 
       (graphFixedRootGroup TwistTag.D4 K σ.toRingHom) := by
     refine isSylowTwoOf_iff_isSylowOf.2 ⟨PU, ?_⟩
     rw [hPU, Subgroup.subgroupOf_map_subtype, inf_eq_left.2 hUC]
-  have hU₀ := CFSG.QuasithinUnique.isSylowTwoOf_subgroupOf_top hUsyl
+  have hU₀ := isSylowTwoOf_top_subgroupOf hUsyl
   have hσ3 : σ.toRingHom ^ 3 = 1 := by
     ext c
     simp only [RingHom.coe_pow, Function.iterate_succ, Function.comp_apply, Function.iterate_zero,
@@ -81,7 +82,7 @@ theorem not_abO2_perfectCore_d4 {G : Type} [Group G] [Finite G] (L P : Subgroup 
       _ ≤ 2 ^ (3 * f) := Nat.pow_le_pow_right (by norm_num) (by omega)
   refine not_abO2_perfectCore_of_equiv e ?_
   refine not_abO2_perfectCore_parabolic hU₀ (triality_residualOvergroupsAt σ) (fun j => ?_)
-    (isParabolic2_top_map_equiv e hpa) (map_ne_top_of_equiv e hna)
+    (isParabolic2_top_map_equiv e hpa) (map_ne_top_equiv e hna)
   refine not_abO2_perfectCore_subgroupOf_of (graphFixedParabolic_le _ _ _ _) ?_
   have hcases : ∀ i : Fin TwistTag.D4.foldedTag.rank, i = D4.fa0 ∨ i = D4.fa1 := by decide
   rcases hcases (d4Index j) with h | h
@@ -105,7 +106,7 @@ theorem not_abO2_perfectCore_f4 {G : Type} [Group G] [Finite G] (L P : Subgroup 
   have hUsyl : IsSylowTwoOf (F4.reeFixedPosUnipotent K a) (F4.reeGamma K a) := by
     refine isSylowTwoOf_iff_isSylowOf.2 ⟨PU, ?_⟩
     rw [hPU, Subgroup.subgroupOf_map_subtype, inf_eq_left.2 hUC]
-  have hU₀ := CFSG.QuasithinUnique.isSylowTwoOf_subgroupOf_top hUsyl
+  have hU₀ := isSylowTwoOf_top_subgroupOf hUsyl
   have hcases : ∀ i : Fin F4.fixedOrbitCount, i = ⟨0, by decide⟩ ∨ i = ⟨1, by decide⟩ := by
     intro i
     rcases i with ⟨i, hi⟩
@@ -116,7 +117,7 @@ theorem not_abO2_perfectCore_f4 {G : Type} [Group G] [Finite G] (L P : Subgroup 
   obtain ⟨hF0, hF1⟩ := F4.largeReeParabolicFacts a K ha hK
   refine not_abO2_perfectCore_of_equiv e ?_
   refine not_abO2_perfectCore_parabolic hU₀ (large_Ree_residualOvergroupsAt hK) (fun j => ?_)
-    (isParabolic2_top_map_equiv e hpa) (map_ne_top_of_equiv e hna)
+    (isParabolic2_top_map_equiv e hpa) (map_ne_top_equiv e hna)
   have hPC : F4.reeParabolic K a {f4Index j} ≤ F4.reeGamma K a := reeParabolic_le F4 K a _
   refine not_abO2_perfectCore_subgroupOf_of hPC ?_
   rw [reeParabolic_singleton (t := F4) (K := K) (a := a)]

@@ -2,6 +2,7 @@ module
 
 public import CFSG.Certificates.Kernel.Spor.PK.Ord
 public import Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.Data.List.Basic
 
 public section
 
@@ -38,13 +39,6 @@ theorem permOf_inv (hf : IsPermN n f) : (permOf n f)⁻¹ = permOf n (finv n f) 
   refine Equiv.ext fun i => Fin.ext ?_
   rw [permOf_inv_apply hf, permOf_apply hf.finv]
 
-private theorem isPermN_congr (h : ∀ x < n, f x = g x) (hf : IsPermN n f) : IsPermN n g := by
-  refine ⟨fun x hx => ?_, fun x hx y hy hxy => ?_⟩
-  · rw [← h x hx]
-    exact hf.1 x hx
-  · rw [← h x hx, ← h y hy] at hxy
-    exact hf.2 x hx y hy hxy
-
 theorem permOf_congr (h : ∀ x < n, f x = g x) : permOf n f = permOf n g := by
   by_cases hf : IsPermN n f
   · have hg : IsPermN n g := isPermN_congr h hf
@@ -70,7 +64,7 @@ private theorem permOf_id : permOf n (fun x => x) = 1 := by
 theorem permOf_eq_one_iff (hf : IsPermN n f) : permOf n f = 1 ↔ ∀ x < n, f x = x := by
   rw [← permOf_id (n := n), permOf_eq_iff hf (isPermN_id n)]
 
-private theorem isPermN_itr (hf : IsPermN n f) : ∀ k, IsPermN n (itr f k)
+public theorem isPermN_itr (hf : IsPermN n f) : ∀ k, IsPermN n (itr f k)
   | 0 => isPermN_id n
   | k + 1 => hf.comp (isPermN_itr hf k)
 
@@ -149,23 +143,9 @@ private theorem itr_fix_iff (hf : IsPermN n f) {i : Nat} (hi : i < n) (m : Nat) 
   rw [cycF_eq hf hi, itr_eq_iterate]
   exact Function.isPeriodicPt_iff_minimalPeriod_dvd
 
-private theorem foldr_lcm_dvd_iff' (a : Nat → Nat) (m : Nat) : ∀ l : List Nat,
-    l.foldr (fun i s => Nat.lcm s (a i)) 1 ∣ m ↔ ∀ i ∈ l, a i ∣ m
-  | [] => by simp
-  | i :: l => by
-    rw [List.foldr_cons, Nat.lcm_dvd_iff, foldr_lcm_dvd_iff' a m l]
-    simp only [List.mem_cons, forall_eq_or_imp]
-    exact and_comm
-
-private theorem ordF_dvd_iff' (n : Nat) (f : Nat → Nat) (m : Nat) :
-    ordF n f ∣ m ↔ ∀ i < n, cycF n f i ∣ m := by
-  unfold ordF
-  rw [foldr_lcm_dvd_iff']
-  simp only [List.mem_range]
-
 private theorem pow_eq_one_iff (hf : IsPermN n f) (m : Nat) :
     permOf n f ^ m = 1 ↔ ordF n f ∣ m := by
-  rw [permOf_pow hf, permOf_eq_one_iff (isPermN_itr hf m), ordF_dvd_iff']
+  rw [permOf_pow hf, permOf_eq_one_iff (isPermN_itr hf m), ordF_dvd_iff]
   exact ⟨fun h i hi => (itr_fix_iff hf hi m).1 (h i hi),
     fun h i hi => (itr_fix_iff hf hi m).2 (h i hi)⟩
 

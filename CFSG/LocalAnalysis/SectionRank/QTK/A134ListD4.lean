@@ -5,6 +5,9 @@ public import CFSG.Blueprint.Catalog
 import CFSG.LocalAnalysis.SectionRank.QTK.Witness3
 import CFSG.RankThree.Chevalley.EvenRealThreeCentralizingInvolution
 import CFSG.LocalAnalysis.SectionRank.SQT
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
 
 public section
 
@@ -21,7 +24,7 @@ theorem oddLocalWitness_trialityD4 {S : Type} [Group S] [Finite S] {f : ℕ} (hf
   refine ⟨3, Nat.prime_three, by norm_num, ?_, ?_⟩
   · obtain ⟨-, hm'⟩ := hm
     obtain ⟨K, _, _, σ, hK, hσ, ⟨e⟩⟩ := exists_mulEquiv_graphFixedRootGroup_of_twisted hf hm'
-    have : CharP K 2 := charP_two_of_natCard (by rw [hK, ← pow_mul])
+    have : CharP K 2 := HardMathSupport.Solomon.Coordinator.YS08.LieQ.charP_two_of_card_two_pow' (by rw [hK, ← pow_mul])
     have h3 : ∀ c, σ (σ (σ c)) = c := fun c => by
       have := Fintype.ofFinite K
       have hord : TwistTag.D4.order = 3 := rfl
@@ -39,7 +42,7 @@ theorem oddLocalWitness_trialityD4 {S : Type} [Group S] [Finite S] {f : ℕ} (hf
       rw [h1, orderOf_one] at hz
       exact absurd hz (by norm_num)
     exact one_le_localRank_of_mem_normalizer (by norm_num) hne
-      (isPGroup_zpowers_of_sq (by rw [← hz]; exact pow_orderOf_eq_one z))
-      (mem_normalizer_zpowers hxz) hx
+      (GroupTheory.isPGroup_zpowers_of_sq_eq_one (by rw [← hz]; exact pow_orderOf_eq_one z))
+      (zElement_mem_normalizer_zpowers_of_commute hxz) hx
 
 end CFSG.SectionRank.QTK

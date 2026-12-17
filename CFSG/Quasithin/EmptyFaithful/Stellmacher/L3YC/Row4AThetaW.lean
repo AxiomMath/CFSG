@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Quasithin.EmptyFaithful.Stellmacher.L3YC.Row4AThetaSetting
+import CFSG.Mathlib.GroupTheory.Index
 
 public section
 

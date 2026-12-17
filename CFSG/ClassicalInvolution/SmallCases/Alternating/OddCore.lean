@@ -18,7 +18,7 @@ theorem normal_pGroup_le_center_of_isQuasisimple {K : Type*} [Group K] [Finite K
   let π : K →* K ⧸ classicalInvolutionOddCore K := QuotientGroup.mk' _
   have hπ : Function.Surjective π := QuotientGroup.mk'_surjective _
   have hMn : (M.map π).Normal := Subgroup.Normal.map inferInstance π hπ
-  rcases CFSG.ComponentClassification.Quasisimple.normal_le_center_or_eq_top hq (M.map π) with
+  rcases LieType.SeitzGeneration.ExcHigh.normal_central_or_top_of_isQuasisimple hq (M.map π) with
     h | h
   · intro m hm
     rw [Subgroup.mem_center_iff]
@@ -105,7 +105,7 @@ theorem commute_of_odd_orderOf_of_isSubnormal {G : Type*} [Group G] [Finite G]
     (hCU : C ≤ Subgroup.normalizer (U : Set G)) (hU : IsPGroup 2 U)
     (hq : CFSG.Open.IsQuasisimple (K ⧸ classicalInvolutionOddCore K))
     {g : G} (hgK : g ∈ K) (hg : Odd (orderOf g)) : ∀ u ∈ U, u * g = g * u := by
-  have hKC : K ≤ C := isSubnormal_le hK
+  have hKC : K ≤ C := IsSubnormal.le hK
   have hMc : ∀ m ∈ K ⊓ U, ∀ k ∈ K, m * k = k * m := by
     let M : Subgroup K := (K ⊓ U).subgroupOf K
     have hMn : M.Normal := by
@@ -135,7 +135,7 @@ theorem commute_of_odd_orderOf_of_isSubnormal {G : Type*} [Group G] [Finite G]
     rw [Nat.card_zpowers, hk]
     exact Nat.Coprime.pow_right _ (Nat.coprime_two_right.mpr hg)
   have h3 : ⁅U, Subgroup.zpowers g⁆ ≤ ⁅⁅U, Subgroup.zpowers g⁆, Subgroup.zpowers g⁆ :=
-    commutator_le_commutator_commutator_of_coprime U (Subgroup.zpowers g) hRW hcop
+    LocalAnalysis.RankThreeUC.Section5.CharacteristicPrimeCoreDetectingAction.comm_le_comm_comm U (Subgroup.zpowers g) hRW hcop
   have h4 : ⁅U, Subgroup.zpowers g⁆ = ⊥ :=
     le_bot_iff.mp (h3.trans ((Subgroup.commutator_mono h1 le_rfl).trans h2.le))
   have h5 : ⁅u, g⁆ ∈ ⁅U, Subgroup.zpowers g⁆ :=

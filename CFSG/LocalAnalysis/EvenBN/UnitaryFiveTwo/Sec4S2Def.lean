@@ -42,7 +42,7 @@ theorem t_mem_normalizer_D₃ (h : d.Hyp) : d.t ∈ normalizer (d.D₃ : Set G) 
   have htXW : d.t ∈ d.XW := h.mem_XW_of_comm_z_of_mem_H h.t_mem_H
     (mem_centralizer_iff.1 h.t_mem d.z hz).symm
   have htR₂ : d.t ∈ normalizer (d.R₂ : Set G) :=
-    (d.R₂).le_normalizer (mem_sup_left (mem_sup_right (mem_zpowers _)))
+    (d.R₂).le_normalizer (Subgroup.mem_sup_left (Subgroup.mem_sup_right (mem_zpowers _)))
   refine mem_normalizer_fintype fun u hu => ?_
   obtain ⟨huN, huD⟩ := Subgroup.mem_inf.1 hu
   exact Subgroup.mem_inf.2 ⟨mul_mem (mul_mem htR₂ huN) (inv_mem htR₂), h.conj_mem_D₁ htXW huD⟩
@@ -74,11 +74,11 @@ theorem t_mem_normalizer_SYD₃ (h : d.Hyp) :
     rw [Subgroup.map_sup, Subgroup.map_sup]
     refine sup_le (sup_le ?_ ?_) ?_
     · rintro _ ⟨s, hs, rfl⟩
-      exact mem_sup_left (mem_sup_left (hSt s hs))
+      exact Subgroup.mem_sup_left (Subgroup.mem_sup_left (hSt s hs))
     · rintro _ ⟨y, hy, rfl⟩
-      exact mem_sup_left (mem_sup_right (hYt y hy))
+      exact Subgroup.mem_sup_left (Subgroup.mem_sup_right (hYt y hy))
     · rintro _ ⟨u, hu, rfl⟩
-      exact mem_sup_right (hDt u hu)
+      exact Subgroup.mem_sup_right (hDt u hu)
   exact mem_normalizer_fintype fun x hx => hle ⟨x, hx, rfl⟩
 
 theorem R₃_eq_SYD₃_sup (h : d.Hyp) :
@@ -141,7 +141,7 @@ theorem card_S₃ (h : d.Hyp) : Nat.card d.S₃ = 2 ^ 16 := by
     exact h.t_mem_normalizer_SYD₃
   have hrel := CFSG.SeitzReduction.relIndex_inf_eq_two h.t_mul_t htN h.t_not_mem_S₃
     (le_of_eq h.R₃_eq_S₃_sup) (T := d.R₃)
-    (h.R₃_eq_S₃_sup ▸ mem_sup_right (mem_zpowers d.t))
+    (h.R₃_eq_S₃_sup ▸ Subgroup.mem_sup_right (mem_zpowers d.t))
   rw [inf_eq_right.2 S₃_le_R₃] at hrel
   have h1 := Subgroup.relIndex_mul_card d.S₃ d.R₃
   rw [inf_eq_left.2 S₃_le_R₃, hrel] at h1

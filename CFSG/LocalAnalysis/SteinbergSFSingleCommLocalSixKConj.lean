@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.SteinbergSFSingleCommLocalSixKDefs
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
 
 public section
 
@@ -56,13 +57,6 @@ theorem sixK_k7_aux_mul (M U : Subgroup G)
     _ = x⁻¹ * z⁻¹ * x * (z * (x⁻¹ * y⁻¹ * x * y)) := by rw [hpz]
     _ = (x⁻¹ * z⁻¹ * x * z) * (x⁻¹ * y⁻¹ * x * y) := by group
     _ = (x⁻¹ * y⁻¹ * x * y) * (x⁻¹ * z⁻¹ * x * z) := hc
-
-theorem sixK_k7_aux_four_mul_lt (n : ℕ) (hn : 2 ≤ n) : 4 * n < 4 ^ n := by
-  induction n, hn using Nat.le_induction with
-  | base => norm_num
-  | succ k hk ih =>
-    rw [pow_succ]
-    linarith
 
 theorem sixK_k7_aux_cent [Finite G] (M U : Subgroup G) (q : ℕ) (hq : 0 < q)
     (hsq : ∀ z ∈ M, z * z ∈ U) (hcen : ∀ v ∈ U, ∀ z ∈ M, z * v = v * z)

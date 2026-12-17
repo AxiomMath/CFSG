@@ -1,6 +1,9 @@
 module
 
 public import CFSG.Milestones.ASVolI.F429.Base
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.GroupTheory.Index
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -13,98 +16,6 @@ open CFSG.LieType.BorelTits (pCoreOf_le pCoreOf_isPGroup le_pCoreOf_of_le_normal
 section Generic
 
 variable {E : Type} [Group E]
-
-theorem burnsideF429a_oPPrime_le (P : Subgroup E) : oPPrime 2 P ≤ P :=
-  (Subgroup.closure_le _).2 fun _ hx => hx.1
-
-theorem burnsideF429a_le_normalizer_oPPrime {P T : Subgroup E}
-    (hT : T ≤ Subgroup.normalizer (P : Set E)) :
-    T ≤ Subgroup.normalizer ((oPPrime 2 P : Subgroup E) : Set E) := by
-  have key : ∀ s : E, s ∈ Subgroup.normalizer (P : Set E) →
-      ∀ x ∈ oPPrime 2 P, s * x * s⁻¹ ∈ oPPrime 2 P := by
-    intro s hs x hx
-    have hmap : (oPPrime 2 P).map (MulAut.conj s).toMonoidHom ≤ oPPrime 2 P := by
-      unfold oPPrime
-      rw [MonoidHom.map_closure]
-      refine Subgroup.closure_mono ?_
-      rintro _ ⟨y, ⟨hyP, k, hk⟩, rfl⟩
-      refine ⟨(Subgroup.mem_normalizer_iff.1 hs y).1 hyP, k, ?_⟩
-      rw [← hk]
-      exact orderOf_injective (MulAut.conj s).toMonoidHom (MulEquiv.injective _) y
-    exact hmap ⟨x, hx, rfl⟩
-  intro t ht
-  rw [Subgroup.mem_normalizer_iff]
-  intro x
-  constructor
-  · exact key t (hT ht) x
-  · intro hx
-    have := key t⁻¹ (Subgroup.inv_mem _ (hT ht)) _ hx
-    simpa [mul_assoc] using this
-
-theorem burnsideF429a_relIndex_sup [Finite E] {L T : Subgroup E}
-    (hTL : T ≤ Subgroup.normalizer (L : Set E)) :
-    T.relIndex (L ⊔ T) = (L ⊓ T).relIndex L := by
-  have := Subgroup.normal_subgroupOf_of_le_normalizer hTL
-  have := Subgroup.normal_subgroupOf_sup_of_le_normalizer hTL
-  have e := QuotientGroup.quotientInfEquivProdNormalizerQuotient T L hTL
-  have h1 : L.relIndex T = L.relIndex (T ⊔ L) := by
-    unfold Subgroup.relIndex Subgroup.index
-    exact Nat.card_congr e.toEquiv
-  have hSp : 0 < Nat.card ↥(L ⊓ T) := Nat.card_pos
-  have hc1 := Subgroup.relIndex_mul_card L (T ⊔ L)
-  have hc2 := Subgroup.relIndex_mul_card L T
-  have hc3 := Subgroup.relIndex_mul_card T (T ⊔ L)
-  have hc4 := Subgroup.relIndex_mul_card (L ⊓ T) L
-  rw [inf_eq_left.2 le_sup_right] at hc1
-  rw [inf_eq_left.2 le_sup_left] at hc3
-  rw [inf_eq_left.2 inf_le_left] at hc4
-  rw [sup_comm]
-  have hpos : 0 < L.relIndex T := by
-    rcases Nat.eq_zero_or_pos (L.relIndex T) with h | h
-    · have : Nat.card T = 0 := by rw [← hc2, h, zero_mul]
-      exact absurd this Nat.card_pos.ne'
-    · exact h
-  have key : T.relIndex (T ⊔ L) * (L.relIndex T * Nat.card ↥(L ⊓ T)) =
-      (L ⊓ T).relIndex L * (L.relIndex T * Nat.card ↥(L ⊓ T)) := by
-    calc T.relIndex (T ⊔ L) * (L.relIndex T * Nat.card ↥(L ⊓ T))
-        = T.relIndex (T ⊔ L) * Nat.card T := by rw [hc2]
-      _ = Nat.card ↥(T ⊔ L) := hc3
-      _ = L.relIndex (T ⊔ L) * Nat.card L := hc1.symm
-      _ = L.relIndex T * ((L ⊓ T).relIndex L * Nat.card ↥(L ⊓ T)) := by rw [h1, hc4]
-      _ = (L ⊓ T).relIndex L * (L.relIndex T * Nat.card ↥(L ⊓ T)) := by ring
-  exact Nat.eq_of_mul_eq_mul_right (Nat.mul_pos hpos hSp) key
-
-theorem burnsideF429a_exists_mul_eq_of_mem_sup {N H : Subgroup E}
-    (hH : H ≤ Subgroup.normalizer (N : Set E)) {x : E} (hx : x ∈ N ⊔ H) :
-    ∃ n ∈ N, ∃ y ∈ H, n * y = x := by
-  let X : Subgroup E :=
-    { carrier := {g | ∃ n ∈ N, ∃ y ∈ H, n * y = g}
-      one_mem' := ⟨1, N.one_mem, 1, H.one_mem, mul_one 1⟩
-      mul_mem' := by
-        rintro _ _ ⟨n₁, hn₁, y₁, hy₁, rfl⟩ ⟨n₂, hn₂, y₂, hy₂, rfl⟩
-        refine ⟨n₁ * (y₁ * n₂ * y₁⁻¹), N.mul_mem hn₁
-          ((Subgroup.mem_normalizer_iff.mp (hH hy₁) n₂).mp hn₂), y₁ * y₂, H.mul_mem hy₁ hy₂, ?_⟩
-        group
-      inv_mem' := by
-        rintro _ ⟨n, hn, y, hy, rfl⟩
-        refine ⟨y⁻¹ * n⁻¹ * y⁻¹⁻¹, (Subgroup.mem_normalizer_iff.mp (hH (H.inv_mem hy)) n⁻¹).mp
-          (N.inv_mem hn), y⁻¹, H.inv_mem hy, ?_⟩
-        group }
-  exact (sup_le (fun n hn => ⟨n, hn, 1, H.one_mem, mul_one n⟩)
-    (fun y hy => ⟨1, N.one_mem, y, hy, one_mul y⟩) : N ⊔ H ≤ X) hx
-
-theorem burnsideF429a_mul_pow_mem {N : Subgroup E} {t : E}
-    (ht : t ∈ Subgroup.normalizer (N : Set E)) {n : E} (hn : n ∈ N) (k : ℕ) :
-    ∃ n' ∈ N, (n * t) ^ k = n' * t ^ k := by
-  induction k with
-  | zero => exact ⟨1, N.one_mem, by simp⟩
-  | succ k ih =>
-    obtain ⟨n', hn', e⟩ := ih
-    have htk : t ^ k ∈ Subgroup.normalizer (N : Set E) := Subgroup.pow_mem _ ht k
-    refine ⟨n' * (t ^ k * n * (t ^ k)⁻¹), N.mul_mem hn'
-      ((Subgroup.mem_normalizer_iff.mp htk n).mp hn), ?_⟩
-    rw [pow_succ, e, pow_succ]
-    group
 
 theorem burnsideF429a_mem_pCoreOf_sup [Finite E] {L T Q : Subgroup E}
     (hTL : T ≤ Subgroup.normalizer (L : Set E)) (hTQ : T ≤ Subgroup.normalizer (Q : Set E))
@@ -149,10 +60,10 @@ theorem burnsideF429a_mem_pCoreOf_sup [Finite E] {L T Q : Subgroup E}
       simpa [mul_assoc] using this⟩
   have hC2 : IsPGroup 2 C := by
     rintro ⟨w, hw, hwc⟩
-    obtain ⟨n, hn, t, ht, rfl⟩ := burnsideF429a_exists_mul_eq_of_mem_sup hTL hw
+    obtain ⟨n, hn, t, ht, rfl⟩ := sixK_mem_sup_factor hTL hw
     obtain ⟨a, ha⟩ := hT ⟨t, ht⟩
     have hta : t ^ 2 ^ a = 1 := by simpa using congrArg Subtype.val ha
-    obtain ⟨n', hn', e⟩ := burnsideF429a_mul_pow_mem (hTL ht) hn (2 ^ a)
+    obtain ⟨n', hn', e⟩ := pow_mul_mem_coset (hTL ht) hn (2 ^ a)
     rw [hta, mul_one] at e
     have hmemC : (n * t) ^ 2 ^ a ∈ C := C.pow_mem ⟨hw, hwc⟩ _
     have hQ' : (n * t) ^ 2 ^ a ∈ Q := hZ _ (e ▸ hn') hmemC.2
@@ -259,7 +170,7 @@ theorem burnsideF429a_c5_of_key [Finite E] {Gp M₁ M₂ : Subgroup E} [Gp.Norma
   have hSGM : S ≤ Gp ⊓ M := (pCoreOf_le 2 _).trans (inf_le_inf_left _ hM)
   have hSyl : ChF.IsSylowOf 2 S (Gp ⊓ M) := burnsideF429_isSylowOf_of_le hSG hSGM inf_le_left
   have hSL : S ≤ L := burnsideF429a_sbar_le_oPPrime hSGM
-  have hLP : L ≤ Gp ⊓ M := burnsideF429a_oPPrime_le _
+  have hLP : L ≤ Gp ⊓ M := burnsideF4d_oPPrime_le _
   have hSylL : ChF.IsSylowOf 2 S L := burnsideF429_isSylowOf_of_le hSyl hSL hLP
   have hTP : T ≤ Subgroup.normalizer ((Gp ⊓ M : Subgroup E) : Set E) := by
     intro t ht
@@ -277,14 +188,14 @@ theorem burnsideF429a_c5_of_key [Finite E] {Gp M₁ M₂ : Subgroup E} [Gp.Norma
       · have := M.mul_mem (M.mul_mem (M.inv_mem htM) hxM) htM
         simpa [mul_assoc] using this
   have hTL : T ≤ Subgroup.normalizer ((L : Subgroup E) : Set E) :=
-    burnsideF429a_le_normalizer_oPPrime hTP
+    burnsideF429_le_normalizer_oPPrime hTP
   have hLT : L ⊓ T = S := by
     refine le_antisymm (fun x hx => ?_) (le_inf hSL hST)
     rw [← hTinf]
     exact ⟨hx.2, (hLP hx.1).1⟩
   have hTsyl : ChF.IsSylowOf 2 T (L ⊔ T) := by
     refine ⟨le_sup_right, hT.2.1, ?_⟩
-    rw [burnsideF429a_relIndex_sup hTL, hLT]
+    rw [burnsideF429_relIndex_sup hTL, hLT]
     exact hSylL.2.2
   set Q := pCoreOf 2 (L ⊔ T) with hQdef
   have hQT : Q ≤ T := F7.isSylowTwoOf_pCoreOf_le hTsyl

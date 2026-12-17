@@ -35,8 +35,8 @@ theorem residual_eq_top_of_twoComponent {G : Type*} [Group G] [Finite G]
   have hresidualChain : residual.IsSubnormal :=
     Subgroup.IsSubnormal.step residual ⊤ le_top Subgroup.IsSubnormal.top inferInstance
   have hambientChain : IsSubnormal ambientResidual ⊤ :=
-    Components.chain_of_mathlib_subnormal
-      (hresidualChain.trans' (Components.mathlib_subnormal_of_chain hcomponent.1
+    IsSubnormal.of_mathlib
+      (hresidualChain.trans' (IsSubnormal.mathlib hcomponent.1
         Subgroup.IsSubnormal.top))
   have hambientMap : ambientResidual.map
       (QuotientGroup.mk' (componentClassificationOddCore G)) =
@@ -112,8 +112,8 @@ theorem twoComponent_iff {G : Type*} [Group G] [Finite G] (component : Subgroup 
     have hoddIndex := TwoResidual.odd_index_of_covering restriction hsurjective
       (by rw [hkernel]; exact OddCore.odd_card component) (smaller.subgroupOf component) hcovering
     have hlocalSubnormal : IsSubnormal (smaller.subgroupOf component) ⊤ :=
-      Components.chain_of_mathlib_subnormal
-        ((Components.mathlib_subnormal_of_chain hsmallerChain Subgroup.IsSubnormal.top).subgroupOf)
+      IsSubnormal.of_mathlib
+        ((IsSubnormal.mathlib hsmallerChain Subgroup.IsSubnormal.top).subgroupOf)
     have hcontains := TwoResidual.subnormal_contains_of_odd_index
       (smaller.subgroupOf component) hlocalSubnormal hoddIndex
     rw [hgenerated] at hcontains

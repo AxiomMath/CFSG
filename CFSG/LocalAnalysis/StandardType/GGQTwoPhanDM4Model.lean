@@ -98,7 +98,8 @@ section Abstract
 
 variable {V : Type} [AddCommGroup V] [Module (ZMod 3) V]
 
-theorem cast_cartanD_four : ∀ i j : Fin 4, ((CartanMatrix.D 4 i j : ℤ) : ZMod 3) = cmod i j := by
+theorem cast_cartanD_four : ∀ i j : Fin 4,
+    ((CartanMatrix.D 4 i.rev j.rev : ℤ) : ZMod 3) = cmod i j := by
   decide +kernel
 
 theorem rM_mulVec_sRoot :
@@ -113,9 +114,10 @@ theorem sRoot_solve : ∀ a b c d : ZMod 3,
     (∀ k : Fin 4, a * sRoot 0 k + b * sRoot 1 k + c * sRoot 2 k + d * sRoot 3 k = 0) →
       a = 0 ∧ b = 0 ∧ c = 0 ∧ d = 0 := by decide +kernel
 
-theorem d4Mod3_stab_card_le (hV : Nat.card V = 3 ^ 4) (h : Fin 4 → V)
+theorem d4Mod3_stab_card_le_rev (hV : Nat.card V = 3 ^ 4) (h : Fin 4 → V)
     (α : Fin 4 → Module.Dual (ZMod 3) V) (hα : ∀ i, α i (h i) = 2)
-    (hC : ∀ i j, α i (h j) = ((CartanMatrix.D 4 i j : ℤ) : ZMod 3)) {v : V} (hv : v ≠ 0) :
+    (hC : ∀ i j, α i (h j) = ((CartanMatrix.D 4 i.rev j.rev : ℤ) : ZMod 3)) {v : V}
+    (hv : v ≠ 0) :
     Nat.card {g : ↥(Subgroup.closure (Set.range fun i => Module.reflection (hα i))) //
       (g : V ≃ₗ[ZMod 3] V) v = v} ≤ 24 := by
   classical
@@ -169,7 +171,7 @@ theorem d4Mod3_stab_card_le (hV : Nat.card V = 3 ^ 4) (h : Fin 4 → V)
     have hcomp : Φ ∘ₗ (Module.reflection (hα i) : V ≃ₗ[ZMod 3] V).toLinearMap =
         (rM i).mulVecLin ∘ₗ Φ := by
       refine b.ext fun j => ?_
-      simp only [LinearMap.comp_apply, LinearEquiv.coe_coe, Matrix.mulVecLin_apply]
+      simp only [LinearMap.comp_apply, LinearEquiv.coe_toLinearMap, Matrix.mulVecLin_apply]
       rw [hbh j, Module.reflection_apply, map_sub, map_smul, hΦh, hΦh, hCm i j,
         rM_mulVec_sRoot]
     intro u
@@ -217,6 +219,19 @@ theorem d4Mod3_stab_card_le (hV : Nat.card V = 3 ^ 4) (h : Fin 4 → V)
     _ = L.toFinset.card := by rw [Nat.card_coe_set_eq, Set.ncard_coe_finset]
     _ ≤ L.length := List.toFinset_card_le L
     _ ≤ 24 := spe_stab (Φ v) hΦv
+
+theorem d4Mod3_stab_card_le (hV : Nat.card V = 3 ^ 4) (h : Fin 4 → V)
+    (α : Fin 4 → Module.Dual (ZMod 3) V) (hα : ∀ i, α i (h i) = 2)
+    (hC : ∀ i j, α i (h j) = ((CartanMatrix.D 4 i j : ℤ) : ZMod 3)) {v : V} (hv : v ≠ 0) :
+    Nat.card {g : ↥(Subgroup.closure (Set.range fun i => Module.reflection (hα i))) //
+      (g : V ≃ₗ[ZMod 3] V) v = v} ≤ 24 := by
+  have key := d4Mod3_stab_card_le_rev hV (h ∘ Fin.rev) (α ∘ Fin.rev) (fun i => hα i.rev)
+    (fun i j => hC i.rev j.rev) hv
+  have hrange : (Set.range fun i => Module.reflection (hα (Fin.rev i))) =
+      Set.range fun i => Module.reflection (hα i) :=
+    Fin.rev_surjective.range_comp (fun i => Module.reflection (hα i))
+  rw [hrange] at key
+  exact key
 
 end Abstract
 

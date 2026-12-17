@@ -2,14 +2,15 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.J2CoverExternal
 public import CFSG.LocalAnalysis.ComponentClassification.M12CoverKernelBasic
+import CFSG.Mathlib.GroupTheory.GroupAction.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 
 namespace CFSG.ComponentClassification.J2Cover.CyclicKernel
 
 open Subgroup CFSG.Blueprint CFSG.Sporadic.Schreier CFSG.ComponentClassification.OuterAutomorphisms
-open CFSG.ComponentClassification.M12Cover.CyclicKernel (mem_or_mul_mem_of_mem_sup_zpowers
-  eq_one_or_eq_of_mem_zpowers_of_orderOf_eq_two)
 
 variable {X : Type*} [Group X] [Finite X]
 
@@ -48,7 +49,7 @@ theorem j2_external_data_of_mem_normalizer {L : Subgroup X}
   have htZ : t ∈ center L := hZ ▸ mem_zpowers t
   set H₀ : Subgroup X := L ⊔ zpowers p with hH₀
   have hLH₀ : L ≤ H₀ := le_sup_left
-  have hpH₀ : p ∈ H₀ := mem_sup_right (mem_zpowers p)
+  have hpH₀ : p ∈ H₀ := Subgroup.mem_sup_right (mem_zpowers p)
   have hH₀N : H₀ ≤ normalizer (L : Set X) := sup_le le_normalizer (zpowers_le.mpr hpN)
   have hcos : ∀ x : H₀, (x : X) ∈ L ∨ (x : X) * p ∈ L := fun x =>
     mem_or_mul_mem_of_mem_sup_zpowers hpN hp2 x.2
@@ -59,7 +60,7 @@ theorem j2_external_data_of_mem_normalizer {L : Subgroup X}
   have hesymm : ∀ x : L, (((e.symm x : L₀) : H₀) : X) = x := fun x =>
     subgroupOfEquivOfLe_symm_apply_coe_coe hLH₀ x
   have hL₀q : CFSG.Assembly.IsQuasisimple L₀ :=
-    CFSG.ComponentClassification.Components.quasisimple_of_equiv e hLq
+    Open.IsQuasisimple.of_mulEquiv e hLq
   set t₀ : L₀ := e.symm t with ht₀def
   have het₀ : e t₀ = t := e.apply_symm_apply t
   have ht₀X : ((t₀ : H₀) : X) = t := hesymm t
@@ -181,7 +182,7 @@ theorem j2_external_data_of_mem_normalizer {L : Subgroup X}
     rw [heA a]
   · rw [hCC, ← map_commutator, hAperf₀]
   · rw [hCC, card_map_of_injective hinj, hA168₀]
-  · exact External.center_eq_bot_of_mulEquiv eA hAZ₀
+  · exact GorensteinWalter.center_eq_bot_of_mulEquiv eA hAZ₀
   · rw [Nat.card_congr (equivalence eA).toEquiv]
     exact hAout₀
   ·
@@ -244,7 +245,7 @@ theorem j2_outer_involution_fixed_factor {L : Subgroup X} (hLq : CFSG.Assembly.I
       L.subtype L.subtype_injective).trans (MulEquiv.subgroupCongr hAeq.symm)
   obtain ⟨v, hv⟩ := hπ c
   obtain ⟨hv2, hpv, hvp, hvA, hvout⟩ := hc v hv
-  refine ⟨hAL, ?_, ?_, ?_, ?_, External.center_eq_bot_of_mulEquiv eAX.symm hZA, ?_, hfus, v, v.2,
+  refine ⟨hAL, ?_, ?_, ?_, ?_, GorensteinWalter.center_eq_bot_of_mulEquiv eAX.symm hZA, ?_, hfus, v, v.2,
     by rw [← SubgroupClass.coe_pow, hv2], hpv, hvp, fun x hx => ?_, ?_, fun l hl hlt => ?_⟩
   · rw [hTX, hAeq, ← Subgroup.map_sup, hsup, subgroupOf_map_subtype, inf_comm]
   · rw [hTX, hAeq, ← map_inf_eq _ _ _ L.subtype_injective, hinf, Subgroup.map_bot]
@@ -279,8 +280,8 @@ theorem j2_outer_involution_fixed_factor {L : Subgroup X} (hLq : CFSG.Assembly.I
       have hk : (a : L)⁻¹ * x ∈ π.ker := by
         rw [MonoidHom.mem_ker, map_mul, map_inv, hπa, inv_mul_cancel]
       rw [hker] at hk
-      have h := mul_mem (mem_sup_right a.2 : (a : L) ∈ zpowers t ⊔
-        ⁅(centralizer {p}).subgroupOf L, (centralizer {p}).subgroupOf L⁆) (mem_sup_left hk)
+      have h := mul_mem (Subgroup.mem_sup_right a.2 : (a : L) ∈ zpowers t ⊔
+        ⁅(centralizer {p}).subgroupOf L, (centralizer {p}).subgroupOf L⁆) (Subgroup.mem_sup_left hk)
       rwa [mul_inv_cancel_left, hsup] at h
     have hlD : π l' ∉ ⁅fixSub α, fixSub α⁆ := by
       intro h

@@ -7,6 +7,8 @@ public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.SE.Section11Lemma114Model
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.External.Huppert.II.theorem_6_14
 public import CFSG.ThirdParty.QiuzhenCFSG.Glauberman.DicksonSplitTorusMatrices
 public import CFSG.LocalAnalysis.ProperTwoGeneratedCore.LocalCriterionDenominatorOrbit
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
 
 public noncomputable section
 
@@ -15,12 +17,6 @@ namespace CFSG.ShultStronglyClosedTI.OddPrimeInverters
 open CFSG.BenderSuzuki CFSG.BenderSuzuki.MatrixGroups CFSG.Glauberman.Dickson
 open CFSG.ProperTwoGeneratedCore.LocalCriterionDenominator
 open scoped MatrixGroups
-
-theorem commutator_eq_top_of_mulEquiv {G H : Type*} [Group G] [Group H] (e : G ≃* H)
-    (h : commutator H = ⊤) : commutator G = ⊤ := by
-  apply Subgroup.map_injective (f := e.toMonoidHom) e.injective
-  rw [Subgroup.map_top_of_surjective _ e.surjective, commutator_def, Subgroup.map_commutator,
-    Subgroup.map_top_of_surjective _ e.surjective, ← commutator_def, h]
 
 theorem linear_card_factor {q : ℕ} (hq : 1 ≤ q) : q * (q ^ 2 - 1) = (q - 1) * (q * (q + 1)) := by
   obtain ⟨r, rfl⟩ : ∃ r, q = r + 1 := ⟨q - 1, by omega⟩
@@ -41,17 +37,6 @@ theorem linear_card_coprime {q : ℕ} (hq : Even q) (hq1 : 1 ≤ q) :
 
 variable {K : Type} [Field K] [Finite K]
 
-theorem charP_two_of_card_eq_two_pow {f : ℕ} (hK : Nat.card K = 2 ^ f) : CharP K 2 := by
-  let : Fintype K := Fintype.ofFinite K
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  exact charP_of_card_eq_prime_pow (by rw [Fintype.card_eq_nat_card, hK])
-
-omit [Finite K] in
-theorem splitTorusSLHom_injective : Function.Injective (splitTorusSLHom K) := by
-  intro a b h
-  have h00 := congrArg (fun A : SL(2, K) => (A : Matrix (Fin 2) (Fin 2) K) 0 0) h
-  exact Units.ext (by simpa using h00)
-
 omit [Finite K] in
 theorem card_range_splitTorusSLHom : Nat.card (splitTorusSLHom K).range = Nat.card K - 1 := by
   rw [← Nat.card_units K]
@@ -67,7 +52,7 @@ def sl2EquivPSL2Binary {f : ℕ} (hf : 0 < f) (hK : Nat.card K = 2 ^ f) :
 
 theorem sl2_commutator_eq_top {f : ℕ} (hf : 2 ≤ f) (hK : Nat.card K = 2 ^ f) :
     commutator SL(2, K) = ⊤ :=
-  commutator_eq_top_of_mulEquiv (sl2EquivPSL2Binary (by omega) hK)
+  commutator_eq_top_of_mulEquiv' (sl2EquivPSL2Binary (by omega) hK)
     ((IsSimpleBenderGroupAtExponent.isPSL2 ⟨MulEquiv.refl _⟩).isPerfect hf)
 
 theorem sl2_oddSylow_isCyclic
@@ -149,7 +134,7 @@ end CharTwo
 theorem psl2_oddPrimeInvertersAndSplitFusion
     {f : ℕ} (hf : 2 ≤ f) (hK : Nat.card K = 2 ^ f) :
     OddPrimeInvertersAndSplitFusion (PSL2MatrixGroup K) (Nat.card K) :=
-  have : CharP K 2 := charP_two_of_card_eq_two_pow hK
+  have : CharP K 2 := HardMathSupport.Solomon.Coordinator.YS08.LieQ.charP_two_of_card_two_pow' hK
   (sl2_oddPrimeInvertersAndSplitFusion hf hK).of_mulEquiv psl2CharTwoEquivSL
 
 end CFSG.ShultStronglyClosedTI.OddPrimeInverters

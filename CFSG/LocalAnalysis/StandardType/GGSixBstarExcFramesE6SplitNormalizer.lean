@@ -46,11 +46,6 @@ private def splitGenE6 {L : Type} [Field L] (ζ : Lˣ) : Fin 4 → Fin Tag.E6.ra
   ![Pi.mulSingle ⟨0, by decide⟩ ζ * Pi.mulSingle ⟨5, by decide⟩ ζ, Pi.mulSingle ⟨1, by decide⟩ ζ,
     Pi.mulSingle ⟨2, by decide⟩ ζ * Pi.mulSingle ⟨4, by decide⟩ ζ, Pi.mulSingle ⟨3, by decide⟩ ζ]
 
-private theorem rootChar_mul_E6 {L : Type} [Field L] (a b : Fin Tag.E6.rank → Lˣ)
-    (v : Fin Tag.E6.rank → ℤ) :
-    rootChar (a * b) v = rootChar a v * rootChar b v := by
-  simp only [rootChar, Pi.mul_apply, mul_zpow, Finset.prod_mul_distrib]
-
 private theorem rootChar_splitGenE6 {L : Type} [Field L] (ζ : Lˣ) (k : Fin 4)
     (v : Fin Tag.E6.rank → ℤ) :
     rootChar (splitGenE6 ζ k) v = ζ ^ foldE6 v k := by

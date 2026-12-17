@@ -1,6 +1,9 @@
 module
 
 public import CFSG.Quasithin.H13.A6S1357
+import CFSG.Mathlib.Algebra.Star.Basic
+import CFSG.Shared.Mathlib.Algebra.Group.End_2
+import CFSG.Shared.Quasithin.EmptyFaithful.Setting
 
 public section
 
@@ -200,7 +203,7 @@ theorem commutator_V3_L1 : ⁅S.V3, S.L1⁆ = S.V3 :=
 
 theorem T_le_normalizer_L1 : T ≤ Subgroup.normalizer (S.L1 : Set G) :=
   A5.le_normalizer_oTwoRes_of_le_normalizer
-    (F7.le_normalizer_inf S.T_le_NL (S.T_le_NV1.trans Subgroup.le_normalizer))
+    (LocalAnalysis.SteinbergBV.ConstantRank.le_normalizer_inf S.T_le_NL (S.T_le_NV1.trans Subgroup.le_normalizer))
 
 theorem UH_le_T
     (hNS : ¬ LieModel G .PSp 3 2 1) (h1356two : Input1356Two)
@@ -233,7 +236,7 @@ theorem isElemAbelian_UH_of_le {H : Subgroup G}
     (hC : conjClosure S.V3 H ≤ Subgroup.centralizer (V : Set G)) :
     IsElemAbelian 2 (conjClosure S.V3 H) := by
   refine HypF91.isElemAbelian_conjClosure_of_forall
-    (F7.isElemAbelian_mono S.elemAbelian_V S.V3_le_V) fun k hk z hz => ?_
+    (RankThree.PartTwo.Sec5.isElemAbelian_of_le S.elemAbelian_V S.V3_le_V) fun k hk z hz => ?_
   rw [Subgroup.mem_centralizer_iff]
   intro y hy
   have hyU : y ∈ conjClosure S.V3 H := HypF91.conjSub_le_conjClosure hk hy
@@ -255,7 +258,7 @@ theorem lemma13_5_14_two
     obtain ⟨h4, h5, hs⟩ := S.rho_L1 (g := ⟨u, hUN u hu⟩) (hle hu)
     refine mem_K4L _ h4 h5 hs ?_
     obtain ⟨k, hk⟩ := S.h13.sylow.1 ⟨u, hT hu⟩
-    refine pow_four_of_pow_two_pow (k := k) ?_
+    refine RankThree.Native.ONTriple.perm_six_pow_four_of (n := k) ?_
     rw [← map_pow]
     have : (⟨u, hUN u hu⟩ : ↥(Subgroup.normalizer (V : Set G))) ^ 2 ^ k = 1 :=
       Subtype.ext (by simpa using congrArg Subtype.val hk)

@@ -73,7 +73,7 @@ theorem conjClosure_eq_self_of_normal {D : Data G} {L : Subgroup G} (hLM : L ≤
     (hN : (L.subgroupOf D.M).Normal) : UC22.conjClosure D.M L = L :=
   le_antisymm
     (uc22p22v_conjClosure_le ((Subgroup.normal_subgroupOf_iff_le_normalizer hLM).1 hN) le_rfl)
-    (TwelveTwentyThree.le_conjClosure D.M L)
+    (InS3.Campbell340.le_conjClosure_self D.M L)
 
 end CFSG.LocalAnalysis.UniquenessCase.PartTwo.Inputs1719
 

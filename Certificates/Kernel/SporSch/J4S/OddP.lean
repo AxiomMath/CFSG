@@ -27,7 +27,7 @@ theorem pathApp_eq : ∀ (w : List Nat) (a : Nat), (∀ m ∈ w, 1 ≤ m ∧ m <
   | [], _, _ => rfl
   | m :: w, a, h => by
     have hm := h m List.mem_cons_self
-    rw [pathApp, List.foldl_cons, ← pathApp, sc_eq hm.1 hm.2, CFSG.KS.SporSch.C11.app_eq]
+    rw [pathApp, List.foldl_cons, ← pathApp, sc_eq hm.1 hm.2, SporSch.C11.app_eq']
     exact pathApp_eq w _ fun m' hm' => h m' (List.mem_cons_of_mem _ hm')
 
 theorem pathVecs_eq (p : Nat × List (List Nat)) (h : ∀ w ∈ p.2, ∀ m ∈ w, 1 ≤ m ∧ m < 9) :
@@ -61,16 +61,13 @@ theorem spanOK_of {vs : List Nat} (h : ∀ c < 2048, ∃ m < 2048, xorSub vs m =
   rw [List.contains_iff_mem, List.mem_map]
   exact ⟨m, List.mem_range.2 hm, e⟩
 
-theorem rowJ_lt (P r : Nat) : rowJ rm P r < 2 ^ 112 :=
-  Nat.lt_of_le_of_lt Nat.and_le_right (by decide)
-
 theorem hE : WfN eRows ∧ encN eRows = getN one J4EE 0 := by
   have h := ek
   obtain ⟨h1, h2⟩ := (bAnd_iff (canonJ pad (getN one J4EE 0)) _).1 h
   unfold eRows
   refine ofFn_enc J4Real.hK (fun i => ?_) h1 (fun i => Nat.eq_of_beq_eq_true (allN_spec h2 i i.isLt))
   rw [← Nat.eq_of_beq_eq_true (allN_spec h2 i i.isLt)]
-  exact rowJ_lt _ _
+  exact CertificateChecks.KernelSporSch.J4Form.rowJ_lt _ _
 
 theorem hU {l : Nat} (hl : l < 10) : WfN (CFSG.Sporadic.J4Schreier.selRows l) ∧ encN (CFSG.Sporadic.J4Schreier.selRows l) = getN one J4CP (10 + l) := by
   have h := allBlk_spec (J4US.all l hl) 0 Nat.zero_lt_one
@@ -80,7 +77,7 @@ theorem hU {l : Nat} (hl : l < 10) : WfN (CFSG.Sporadic.J4Schreier.selRows l) �
   unfold CFSG.Sporadic.J4Schreier.selRows
   refine ofFn_enc J4Real.hK (fun i => ?_) h1 (fun i => Nat.eq_of_beq_eq_true (allN_spec h2 i i.isLt))
   rw [← Nat.eq_of_beq_eq_true (allN_spec h2 i i.isLt)]
-  exact rowJ_lt _ _
+  exact CertificateChecks.KernelSporSch.J4Form.rowJ_lt _ _
 
 theorem commM_eq {l : Nat} (hl : l < 10) : commM commPairs[l]! = cmK l := by
   have hlen : l < commPairs.length := by rw [misc.2.2.2.2]; exact hl
@@ -91,7 +88,7 @@ theorem commM_eq {l : Nat} (hl : l < 10) : commM commPairs[l]! = cmK l := by
   have e : commPairs.getD l (0, 0) = commPairs[l]! := by
     rw [List.getD_eq_getElem?_getD, getElem!_pos commPairs l hlen, List.getElem?_eq_getElem hlen,
       Option.getD_some]
-  rw [commM, cmK, e, J4Five.GC_eq hp.2, CFSG.KS.SporSch.C11.app_eq]
+  rw [commM, cmK, e, J4Five.GC_eq hp.2, SporSch.C11.app_eq']
   generalize commPairs[l]! = p at hp ⊢
   cases p
   rfl
@@ -111,7 +108,7 @@ theorem certSum_ok : ∀ ls : List Nat, (∀ l ∈ ls, l < 10) →
   | l :: ls, h => by
     have hl := h l List.mem_cons_self
     have ih := certSum_ok ls fun l' hl' => h l' (List.mem_cons_of_mem _ hl')
-    have m := mulRows_enc J4Real.hK (hM hl).1 (hU hl).1
+    have m := SporSch.J4B.mulRows_enc' J4Real.hK (hM hl).1 (hU hl).1
     have x1 := xor_enc m.1 (hU hl).1
     have x2 := xor_enc x1.1 ih.1
     have ex : ∀ X Y : Array Nat, xorRows X Y = xorRows112 X Y := fun _ _ => rfl
@@ -143,16 +140,16 @@ theorem facts : (Bounded (wordCols a276Word) ∧ powCols (wordCols a276Word) 11 
   · rw [J4XY.wordCols_eq', CFSG.KS.SporSch.C11.powKF_eq 32 _ 11 (by norm_num),
       CFSG.KS.SporSch.C11.id_eq]
     exact congrArg _ (Nat.eq_of_beq_eq_true a1)
-  · rw [J4XY.wordCols_eq', CFSG.KS.SporSch.C11.app_eq]
+  · rw [J4XY.wordCols_eq', SporSch.C11.app_eq']
     exact Nat.eq_of_beq_eq_true a2
-  · rw [J4XY.wordCols_eq', CFSG.KS.SporSch.C11.app_eq] at h
+  · rw [J4XY.wordCols_eq', SporSch.C11.app_eq'] at h
     have k := allN_spec a3 n hn
     rw [show Nat.beq (CFSG.KS.SporSch.C11.appK (J4XY.W a276Word) n) n = true by rw [h]; exact Nat.beq_refl n] at k
     by_cases h0 : n = 0
     · exact Or.inl h0
     · rw [show Nat.beq n 0 = false from Bool.eq_false_iff.2 fun e => h0 (Nat.eq_of_beq_eq_true e)] at k
       exact Or.inr (Nat.eq_of_beq_eq_true k)
-  · rw [sc_eq h1 hm, CFSG.KS.SporSch.C11.app_eq]
+  · rw [sc_eq h1 hm, SporSch.C11.app_eq']
     exact ⟨CFSG.KS.SporSch.C11.unpack11_bounded _,
       Nat.eq_of_beq_eq_true (allN_spec J4Orbits.fx1 (m - 1) (by omega))⟩
   · have hl := pathLetters p hp
@@ -164,7 +161,7 @@ theorem facts : (Bounded (wordCols a276Word) ∧ powCols (wordCols a276Word) 11 
     have e : certList = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9].map
         fun l => ((etaP (commM commPairs[l]!)).2, CFSG.Sporadic.J4Schreier.selRows l) := rfl
     rw [e]
-    have m := mulRows_enc J4Real.hK hc.1 hT.1
+    have m := SporSch.J4B.mulRows_enc' J4Real.hK hc.1 hT.1
     apply enc_inj m.1 (CFSG.KS.SporSch.J4B.id_enc J4Real.hK).1
     rw [m.2, hc.2, Nat.eq_of_beq_eq_true cs, hT.2, (CFSG.KS.SporSch.J4B.id_enc J4Real.hK).2]
     exact Nat.eq_of_beq_eq_true fin
@@ -187,7 +184,7 @@ theorem facts : (Bounded (wordCols a276Word) ∧ powCols (wordCols a276Word) 11 
       · exact t0
     rw [Nat.testBit_or]
     exact Bool.or_eq_false_iff.2 ⟨u1, u2⟩
-  · rw [J4Five.GC_eq hi, CFSG.KS.SporSch.C11.app_eq]
+  · rw [J4Five.GC_eq hi, SporSch.C11.app_eq']
     exact Nat.eq_of_beq_eq_true (allN_spec gfix i hi)
 
 end CertificateChecks.KernelSporSch.J4Odd

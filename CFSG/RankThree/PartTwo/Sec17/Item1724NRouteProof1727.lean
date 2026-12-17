@@ -3,6 +3,8 @@ module
 public import CFSG.RankThree.PartTwo.Sec17.Item1727Proof
 public import CFSG.RankThree.PartTwo.Sec17.Item1724NRouteProofCore
 import CFSG.RankThree.PartTwo.KFacts.KS14HJSignalizer
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -40,8 +42,8 @@ theorem mem_centralizer_d (h415 : Sec4.Item4_15) (h1721 : Item1721) (h1725 : Ite
   set R := Q ⊓ Subgroup.centralizer ({d} : Set G) with hRdef
   have hRp : IsPGroup p R := h.isPGroup_Q.to_le inf_le_left
   have hRN : Subgroup.zpowers w ⊔ A ≤ Subgroup.normalizer (R : Set G) :=
-    sup_le (Subgroup.zpowers_le.mpr (mem_normalizer_inf_centralizer h.w_normalizes_Q hwd))
-      (fun a ha => mem_normalizer_inf_centralizer (hAQ ha) (h.commute_of_mem ha hdA))
+    sup_le (Subgroup.zpowers_le.mpr (h1b_mem_normalizer_inf_centralizer h.w_normalizes_Q hwd))
+      (fun a ha => h1b_mem_normalizer_inf_centralizer (hAQ ha) (h.commute_of_mem ha hdA))
   have hZR : omegaOneZ p R ≤ Z := le_omegaOneZ_of_invariant h1725 h.toSec17S hQc
     ((omegaOneZ_le p R).trans inf_le_left) (hRN.trans (normalizer_le_normalizer_omegaOneZ p R))
     (fun x hx => hx.2.2)
@@ -53,8 +55,8 @@ theorem mem_centralizer_d (h415 : Sec4.Item4_15) (h1721 : Item1721) (h1725 : Ite
   have hXQ : Z ⊓ Subgroup.centralizer ({d} : Set G) ≤ Q := inf_le_left.trans hZQ
   have hXN : Subgroup.zpowers w ⊔ A ≤
       Subgroup.normalizer ((Z ⊓ Subgroup.centralizer ({d} : Set G) : Subgroup G) : Set G) :=
-    sup_le (Subgroup.zpowers_le.mpr (mem_normalizer_inf_centralizer (hNZ h.w_normalizes_Q) hwd))
-      (fun a ha => mem_normalizer_inf_centralizer (hNZ (hAQ ha)) (h.commute_of_mem ha hdA))
+    sup_le (Subgroup.zpowers_le.mpr (h1b_mem_normalizer_inf_centralizer (hNZ h.w_normalizes_Q) hwd))
+      (fun a ha => h1b_mem_normalizer_inf_centralizer (hNZ (hAQ ha)) (h.commute_of_mem ha hdA))
   have hXinv : Z ⊓ Subgroup.centralizer ({d} : Set G) ∈
       invariantPiSubgroups Q (Subgroup.zpowers w ⊔ A) (piOf p) :=
     ⟨hXQ, fun q hq => h.isPiSubgroup_Q q (hq.trans (Subgroup.card_dvd_of_le hXQ)), hXN⟩
@@ -62,7 +64,7 @@ theorem mem_centralizer_d (h415 : Sec4.Item4_15) (h1721 : Item1721) (h1725 : Ite
   have hXcard : Nat.card (Z ⊓ Subgroup.centralizer ({d} : Set G) : Subgroup G) =
       Nat.card (Z ⊓ Subgroup.centralizer ({d} : Set G) ⊓ Y₁ : Subgroup G) ^ 3 := by
     rw [← yI_one Y₁ w]
-    exact hX3 (isElemAbelian_of_le hZe inf_le_left).1
+    exact hX3 (Quasithin.S153D.isElemAbelian_mono_152 hZe inf_le_left).1
   set Yd := Z₁ ⊓ Subgroup.centralizer ({d} : Set G) with hYddef
   have hYd : Z ⊓ Subgroup.centralizer ({d} : Set G) ⊓ Y₁ = Yd := inf_right_comm _ _ _
   have hYd1 : Yd ≠ ⊥ := by
@@ -70,20 +72,20 @@ theorem mem_centralizer_d (h415 : Sec4.Item4_15) (h1721 : Item1721) (h1725 : Ite
     rw [hYd, hbot, Subgroup.card_bot, one_pow] at hXcard
     exact hZd (Subgroup.card_eq_one.mp hXcard)
   obtain ⟨hZ₁p2, -⟩ := card_omegaOneZ h1725 h.toSec17S hQc
-  have hZ₁e : CFSG.Assembly.IsElemAbelian p Z₁ := isElemAbelian_of_le hZe inf_le_left
+  have hZ₁e : CFSG.Assembly.IsElemAbelian p Z₁ := Quasithin.S153D.isElemAbelian_mono_152 hZe inf_le_left
   have hcZ₁ : c ∈ Subgroup.normalizer (Z₁ : Set G) :=
     mem_normalizer_omegaOneZ_inf (hAQ h.c_mem) (hAY h.c_mem)
   have hsZ₁ : s ∈ Subgroup.normalizer (Z₁ : Set G) :=
     mem_normalizer_omegaOneZ_inf h.s_normalizes_Q h.s_normalizes_y1
   have hCsd : Subgroup.centralizer ({s * d * s⁻¹} : Set G) =
       Subgroup.centralizer ({d} : Set G) :=
-    KFacts.KS14.centralizer_eq_of_zpowers_eq (h.zpowers_conj_s h415 h1721).2
+    centralizer_singleton_eq_of_zpowers_eq (h.zpowers_conj_s h415 h1721).2
   have hsYd : s ∈ Subgroup.normalizer (Yd : Set G) := by
     refine mem_normalizer_of_map_conj_eq' ?_
     rw [hYddef, map_conj_inf_centralizer hsZ₁, hCsd]
   have hcYd : c ∈ Subgroup.normalizer (Yd : Set G) :=
-    mem_normalizer_inf_centralizer hcZ₁ (h.commute_of_mem h.c_mem hdA)
-  have hYde : CFSG.Assembly.IsElemAbelian p Yd := isElemAbelian_of_le hZ₁e inf_le_left
+    h1b_mem_normalizer_inf_centralizer hcZ₁ (h.commute_of_mem h.c_mem hdA)
+  have hYde : CFSG.Assembly.IsElemAbelian p Yd := Quasithin.S153D.isElemAbelian_mono_152 hZ₁e inf_le_left
   have hYdfix : Yd ⊓ Subgroup.centralizer ({c} : Set G) = ⊥ :=
     le_bot_iff.mp ((inf_le_inf_right _ (inf_le_left.trans (inf_le_left.trans hZQ))).trans
       hQc.le)

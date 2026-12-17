@@ -4,6 +4,7 @@ public import CFSG.Quasithin.Recognition.Stroth.Str83G4Basic2
 public import CFSG.Quasithin.Recognition.GoldschmidtF112RSt84HypA
 public import CFSG.Literature.GL52Transport
 public import CFSG.Quasithin.Recognition.Stroth.Str83G4Basic
+import CFSG.Mathlib.GroupTheory.Sylow
 
 public section
 
@@ -66,7 +67,7 @@ theorem mem_bigB_or_mem_doubleCoset_p2
   have hker : π.ker ≤ (borelOf L2 S).subgroupOf L2 := by
     rw [show π.ker = pCore 2 ↥L2 from QuotientGroup.ker_mk' _]
     intro x hx
-    have hx' : (x : G) ∈ pCoreOf 2 L2 := (CFSG.Quasithin.F1.mem_pCore_iff_coe x).mp hx
+    have hx' : (x : G) ∈ pCoreOf 2 L2 := (A38c8.mem_pCore_iff_coe' x).mp hx
     exact CFSG.Quasithin.F1.sylow_le_borelOf L2 S
       (CFSG.Quasithin.F7.isSylowTwoOf_pCoreOf_le hF.1.h2.sylow hx')
   let eM : M ≃* PSL2Model n := Classical.choice hL2
@@ -87,7 +88,7 @@ theorem mem_bigB_or_mem_doubleCoset_p2
   let Qe : Sylow 2 (PSL2Model n) := hT'p.toSylow hT'idx
   have hQecoe : (Qe : Subgroup (PSL2Model n)) = T.map eM.toMonoidHom :=
     IsPGroup.toSylow_coe hT'p hT'idx
-  obtain ⟨x, hx⟩ := CFSG.Literature.GL52.sylow_eq_map_conj Qe Q0
+  obtain ⟨x, hx⟩ := sylow_eq_map_conj Qe Q0
   have hD1 : BenderData (PSL2Model n) (Qe : Subgroup (PSL2Model n)) n := by
     have h := hD0.map (MulAut.conj x⁻¹)
     have hEq : Subgroup.map (MulAut.conj x⁻¹).toMonoidHom U0 =
@@ -171,7 +172,7 @@ theorem str83G4_commutator_x_conjugate_eq_bot
     le_normalizer_str83X L1 L2 S (hQ2P1 hw2Q2)
   have hWw : CFSG.conjugate W d.w = X := by
     change CFSG.conjugate (CFSG.conjugate X d.w) d.w = X
-    rw [CFSG.conjugate_conjugate, CFSG.conjugate_eq_self_of_mem_normalizer hw2NX]
+    rw [H13.A7.conjugate_conjugate_eq_conjugate_mul, SteinbergBS.conjugate_of_mem_normalizer hw2NX]
   have hXle : X ≤ CFSG.conjugate (Q1 L1 L2 S) d.w := by
     have h1 : CFSG.conjugate W d.w ≤ CFSG.conjugate (Q1 L1 L2 S) d.w :=
       Subgroup.map_mono h
@@ -202,7 +203,7 @@ theorem str83G4_str83R_le_q1_iff
   have hlt : L2 ⊓ bigB L2 L1 S < L2 := by
     rw [CFSG.Quasithin.F1.inf_bigB_eq_borelOf hR']
     exact CFSG.Quasithin.F1.lt_borelOf hR'
-  obtain ⟨g0, hg0L2, hg0B⟩ := _root_.IsConcreteLE.exists_of_lt hlt
+  obtain ⟨g0, hg0L2, hg0B⟩ := _root_.exists_mem_notMem_of_lt hlt
   have hg0B' : g0 ∉ bigB L1 L2 S := fun h => hg0B ⟨hg0L2, by rwa [bigB_comm]⟩
   have hwP2 : d.w ∈ P2 L1 L2 S :=
     (sup_le le_sup_left ((le_sup_right : S ≤ bigB L1 L2 S).trans le_sup_right)) d.hwH2
@@ -212,7 +213,7 @@ theorem str83G4_str83R_le_q1_iff
         ≤ CFSG.conjugate (str83R L1 L2 S) d.w :=
           Subgroup.map_mono (le_conjClosure _ _)
       _ = str83R L1 L2 S :=
-          CFSG.conjugate_eq_self_of_mem_normalizer (le_normalizer_str83R L1 L2 S hwP2)
+          SteinbergBS.conjugate_of_mem_normalizer (le_normalizer_str83R L1 L2 S hwP2)
       _ ≤ Q1 L1 L2 S := hR
   · intro hw
     have hmem : d.w ∈ bigB L1 L2 S ∨
@@ -238,7 +239,7 @@ theorem str83G4_str83R_le_q1_iff
           (by omega) hfr.1 hfr.2.2.2.2.1 hg0L2 hg0B' hp
       rcases hpMem with hpB | hpBgB
       · have hXp : CFSG.conjugate (str83X L1 L2 S) p = str83X L1 L2 S :=
-          CFSG.conjugate_eq_self_of_mem_normalizer
+          SteinbergBS.conjugate_of_mem_normalizer
             (le_normalizer_str83X L1 L2 S ((le_sup_right : bigB L1 L2 S ≤ P1 L1 L2 S) hpB))
         rw [hXp]
         exact str83X_le_q1 hfr
@@ -257,11 +258,11 @@ theorem str83G4_str83R_le_q1_iff
           (bigB L1 L2 S).mul_mem ((bigB L1 L2 S).inv_mem hb3) hc3
         have hXleft : CFSG.conjugate (str83X L1 L2 S) (c1 * b1⁻¹) =
             str83X L1 L2 S :=
-          CFSG.conjugate_eq_self_of_mem_normalizer
+          SteinbergBS.conjugate_of_mem_normalizer
             (le_normalizer_str83X L1 L2 S
               ((le_sup_right : bigB L1 L2 S ≤ P1 L1 L2 S) hleftB))
         have hQright : CFSG.conjugate (Q1 L1 L2 S) (b3⁻¹ * c3) = Q1 L1 L2 S :=
-          CFSG.conjugate_eq_self_of_mem_normalizer
+          SteinbergBS.conjugate_of_mem_normalizer
             ((le_normalizer_pCoreOf 2 (P1 L1 L2 S))
               ((le_sup_right : bigB L1 L2 S ≤ P1 L1 L2 S) hrightB))
         calc CFSG.conjugate (str83X L1 L2 S) p
@@ -269,9 +270,9 @@ theorem str83G4_str83R_le_q1_iff
                 (CFSG.conjugate (CFSG.conjugate (str83X L1 L2 S) (c1 * b1⁻¹)) d.w)
                 (b3⁻¹ * c3) := by
               rw [hp_eq',
-                ← CFSG.conjugate_conjugate (str83X L1 L2 S) ((c1 * b1⁻¹) * d.w)
+                ← H13.A7.conjugate_conjugate_eq_conjugate_mul (str83X L1 L2 S) ((c1 * b1⁻¹) * d.w)
                   (b3⁻¹ * c3),
-                ← CFSG.conjugate_conjugate (str83X L1 L2 S) (c1 * b1⁻¹) d.w]
+                ← H13.A7.conjugate_conjugate_eq_conjugate_mul (str83X L1 L2 S) (c1 * b1⁻¹) d.w]
           _ = CFSG.conjugate (CFSG.conjugate (str83X L1 L2 S) d.w) (b3⁻¹ * c3) := by
               rw [hXleft]
           _ ≤ CFSG.conjugate (Q1 L1 L2 S) (b3⁻¹ * c3) := Subgroup.map_mono hw
@@ -281,7 +282,7 @@ theorem str83G4_str83R_le_q1_iff
     intro p hp z hz
     have hp' := hconj_le p⁻¹ ((P2 L1 L2 S).inv_mem hp)
     have hmem : p * z * p⁻¹ ∈ CFSG.conjugate (str83X L1 L2 S) p⁻¹ := by
-      rw [CFSG.mem_conjugate_iff]
+      rw [ComponentClassification.LiteratureLocal.mem_conjugate_iff']
       simpa [mul_assoc] using hz
     exact hp' hmem
 

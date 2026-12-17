@@ -6,6 +6,7 @@ public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.L238BridgeKVocab
 public import CFSG.Quasithin.Background.B1MoreTenD
 public import CFSG.Quasithin.Background.B4ModelsAction
 public import CFSG.Quasithin.Background.B4ModelsIso
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
 
 public section
 
@@ -40,13 +41,6 @@ theorem commutator_ne_top_of_card_six {G : Type*} [Group G] (h : Nat.card G = 6)
   rw [htop, top_le_iff] at hle
   rw [hle, Subgroup.index_top] at hidx
   omega
-
-theorem exists_noncomm_of_quasisimple {Q : Type*} [Group Q] (hQ : CFSG.IsQuasisimple Q) :
-    ∃ a b : Q, a * b ≠ b * a := by
-  obtain ⟨-, -, a, b, hab⟩ := hQ
-  obtain ⟨a, rfl⟩ := QuotientGroup.mk_surjective a
-  obtain ⟨b, rfl⟩ := QuotientGroup.mk_surjective b
-  exact ⟨a, b, fun h => hab (by rw [← QuotientGroup.mk_mul, ← QuotientGroup.mk_mul, h])⟩
 
 theorem normal_eq_bot_or_alt_le {n : ℕ} (hn : 5 ≤ n) {M : Subgroup (Equiv.Perm (Fin n))}
     (hM : M.Normal) : M = ⊥ ∨ alternatingGroup (Fin n) ≤ M := by
@@ -235,57 +229,6 @@ theorem exists_equiv_of_g2Natural {V : Type} [CommGroup V] {H : Subgroup (MulAut
   have hinj := hπ.injective_of_faithful (zornQ_faithful (K := K) _ le_rfl)
   exact ⟨K, hK, hf, hc, ⟨MulEquiv.ofBijective π ⟨hinj, hπ.1⟩⟩⟩
 
-theorem ffJ_le_self {V : Type} [CommGroup V] (G : Subgroup (MulAut V)) : ffJ G ≤ G :=
-  iSup₂_le fun _ hA => hA.1
-
-
-theorem irr_of_isIrrSec {V : Type} [CommGroup V] {L : Subgroup (MulAut V)}
-    (hirr : XMod.IsIrrSec ↥L (⊥ : Subgroup V) ⊤) :
-    ∀ J : Subgroup V, (∀ l ∈ L, ∀ v ∈ J, l v ∈ J) → J = ⊥ ∨ J = ⊤ := by
-  intro J hJ
-  have hinv : XMod.IsInv ↥L J := by
-    intro l v hv
-    have h2 : l • v = (l : MulAut V) v := by simp [Subgroup.smul_def, MulAut.smul_def]
-    rw [h2]
-    exact hJ l l.2 v hv
-  exact hirr.2 J hinv bot_le le_top
-
-theorem eq_one_of_commute_of_irr {V : Type} [CommGroup V] (hV : ∀ v : V, v ^ 2 = 1)
-    {L : Subgroup (MulAut V)}
-    (hirr : ∀ J : Subgroup V, (∀ l ∈ L, ∀ v ∈ J, l v ∈ J) → J = ⊥ ∨ J = ⊤)
-    {a : MulAut V} (ha2 : a ^ 2 = 1) (hcomm : ∀ l ∈ L, a * l = l * a) : a = 1 := by
-  let C : Subgroup V :=
-    { carrier := {v | a v = v}
-      one_mem' := map_one a
-      mul_mem' := fun {x y} hx hy => by
-        show a (x * y) = x * y
-        rw [map_mul, show a x = x from hx, show a y = y from hy]
-      inv_mem' := fun {x} hx => by
-        show a x⁻¹ = x⁻¹
-        rw [map_inv, show a x = x from hx] }
-  have hinv : ∀ l ∈ L, ∀ v ∈ C, l v ∈ C := by
-    intro l hl v hv
-    show a (l v) = l v
-    have h1 : a (l v) = l (a v) := by
-      have := congrArg (fun f : MulAut V => f v) (hcomm l hl)
-      simpa [MulAut.mul_apply] using this
-    rw [h1, show a v = v from hv]
-  have hinvol : ∀ v : V, a (a v) = v := by
-    intro v
-    have : (a * a) v = v := by rw [← pow_two, ha2]; rfl
-    simpa [MulAut.mul_apply] using this
-  have hsq : ∀ w : V, w⁻¹ = w := fun w =>
-    inv_eq_of_mul_eq_one_right (by rw [← pow_two]; exact hV w)
-  rcases hirr C hinv with hC | hC
-  · refine MulEquiv.ext fun v => ?_
-    have hmem : a v * v⁻¹ ∈ C := by
-      show a (a v * v⁻¹) = a v * v⁻¹
-      rw [map_mul, map_inv, hinvol, hsq (a v), hsq v, mul_comm]
-    rw [hC, Subgroup.mem_bot, mul_inv_eq_one] at hmem
-    exact hmem
-  · refine MulEquiv.ext fun v => ?_
-    have hv : v ∈ C := by rw [hC]; trivial
-    exact hv
 
 theorem le_ffJ_of_b4Hyp {KP : ∀ (Y : Type) [Group Y], Prop} {V : Type} [CommGroup V] [Finite V]
     (hV : ∀ v : V, v ^ 2 = 1) {G L A : Subgroup (MulAut V)} (hHyp : B4HypWith KP G L)
@@ -307,8 +250,29 @@ theorem le_ffJ_of_b4Hyp {KP : ∀ (Y : Type) [Group Y], Prop} {V : Type} [CommGr
     obtain ⟨a, ha1⟩ := Subgroup.ne_bot_iff_exists_ne_one.1 hA.2.1
     have haA : (a : MulAut V) ∈ A := a.2
     have ha2 : (a : MulAut V) ^ 2 = 1 := hA.2.2.1.2 _ haA
-    exact ha1 (Subtype.ext (eq_one_of_commute_of_irr hV (irr_of_isIrrSec hirr) ha2
+    exact ha1 (Subtype.ext (eq_one_of_commute_of_irr hV (B42Ln.irr_of_isIrrSec hirr) ha2
       (hcomm _ haA)))
   exact B1Red.K_le_ffJ hLG hA (CFSG.QuasithinUnique.Setup.Layer.comm_eq_of_quasisimple hq hAN hne)
 
 end CFSG.QuasithinUnique.Bridge.TypeList
+
+end
+
+namespace CFSG.Quasithin.B45Disp
+open CFSG.QuasithinUnique
+
+public theorem b4Hyp_data {V : Type} [CommGroup V] [Finite V] {G L : Subgroup (MulAut V)}
+    (hHyp : B4Hyp G L) :
+    Nontrivial V ∧ Group.IsPerfect ↥L ∧
+      (∀ U : Subgroup V, (∀ g ∈ L, ∀ u ∈ U, g u ∈ U) → U = ⊥ ∨ U = ⊤) ∧
+      L ≤ G ∧ G ≤ Subgroup.normalizer (L : Set (MulAut V)) := by
+  obtain ⟨-, hLeq, hq, hirr⟩ := hHyp
+  refine ⟨?_, hq.1, B42Ln.irr_of_isIrrSec hirr, ?_, ?_⟩
+  · obtain ⟨x, -, hx⟩ := exists_mem_notMem_of_lt hirr.1
+    exact ⟨⟨x, 1, fun h1 => hx (by rw [h1]; exact Subgroup.one_mem _)⟩⟩
+  · rw [hLeq]
+    exact quasithinGenFitting_le G
+  · rw [hLeq]
+    exact le_normalizer_quasithinGenFitting G
+
+end CFSG.Quasithin.B45Disp

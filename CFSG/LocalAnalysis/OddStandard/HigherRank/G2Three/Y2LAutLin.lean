@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.SteinbergBVGL3InvolutionDimensionBound
+import CFSG.Mathlib.FieldTheory.Finite.Basic
 
 public section
 
@@ -35,7 +36,7 @@ theorem y2l_matAut_injective : Function.Injective y2l_matAut := by
       (φ (Multiplicative.ofAdd v)).toAdd) hgh
     simpa [y2l_matAut_apply] using this
   exact Units.ext (Matrix.toLin'.injective (LinearMap.ext fun v => by
-    simpa [Matrix.toLin'_apply] using hv v))
+    simpa [Matrix.toLin'_apply', Matrix.mulVecLin_apply] using hv v))
 
 variable {M : Type} [Group M] (eM : M ≃* (Fin 3 → Multiplicative (ZMod 2)))
 
@@ -52,10 +53,6 @@ theorem y2l_toW_psiAut (g : GL (Fin 3) (ZMod 2)) (m : M) :
 
 theorem y2l_psiAut_injective : Function.Injective (y2l_psiAut eM) :=
   (MulAut.congr (y2l_toW eM).symm).injective.comp y2l_matAut_injective
-
-theorem y2l_card_GL : Nat.card (GL (Fin 3) (ZMod 2)) = 168 := by
-  rw [Matrix.card_GL_field, ZMod.card]
-  decide
 
 theorem y2l_closure_T01_pGL :
     Subgroup.closure ({T01, pGL} : Set (GL (Fin 3) (ZMod 2))) = ⊤ := by
@@ -79,7 +76,7 @@ theorem y2l_closure_T01_pGL :
 theorem y2l_psiAut_range (h168 : Nat.card (MulAut M) = 168) : (y2l_psiAut eM).range = ⊤ := by
   have : Finite (MulAut M) := Nat.finite_of_card_ne_zero (by rw [h168]; norm_num)
   apply Subgroup.eq_top_of_card_eq
-  rw [h168, ← y2l_card_GL]
+  rw [h168, ← card_GL_three_two]
   exact (Nat.card_congr (MonoidHom.ofInjective (y2l_psiAut_injective eM)).toEquiv).symm
 
 theorem y2l_closure_psiAut (h168 : Nat.card (MulAut M) = 168) :

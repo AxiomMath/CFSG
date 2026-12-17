@@ -98,7 +98,7 @@ theorem isSylowOf_T_normalizer_J (hF6 : L52.F6Model) (S : Setting G z e)
     rw [hN', card_T]
     have : (9 * 1024 : ℕ).factorization 2 = 10 := by
       rw [show (9 * 1024 : ℕ) = 9 * 2 ^ 10 by norm_num,
-        Nat.factorization_mul (by norm_num) (by norm_num), Finsupp.add_apply,
+        Nat.factorization_mul (by norm_num) (by norm_num), add_apply,
         Nat.Prime.factorization_pow Nat.prime_two,
         Nat.factorization_eq_zero_of_not_dvd (by norm_num)]
       simp
@@ -109,7 +109,7 @@ theorem pCoreOf_Cz : pCoreOf 2 (Cz z) = tr e L52.Qh := (tr_Qh_eq e).symm
 
 omit [Finite G] in
 theorem isExtraspecial_Q : CFSG.IsExtraspecialPGroup 2 ↥(tr e L52.Qh) :=
-  CFSG.LargeExtraspecial.isExtraspecialPGroup_of_mulEquiv
+  RankThree.PartOne.FixedRank36.isExtraspecialPGroup_of_equiv
     (Subgroup.equivMapOfInjective L52.Qh (emb e) (emb_injective e))
     L52.isExtraspecialPGroup_Qh
 

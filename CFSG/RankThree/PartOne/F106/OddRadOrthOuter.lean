@@ -4,6 +4,10 @@ public import CFSG.RankThree.PartOne.S11c.Sec66Orth
 public import CFSG.RankThree.PartOne.F106.OddRadGen
 public import CFSG.RankThree.PartOne.F106.OddRadTools
 public import CFSG.RankThree.PartOne.S11d.OrthSubfieldDickson
+import CFSG.Mathlib.GroupTheory.IsPerfect
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.GroupTheory.IsPerfect
+import CFSG.Shared.RankThree.PartOne.KC.OrthogonalSubfieldBY
 
 public section
 
@@ -44,7 +48,7 @@ theorem oddRadConcl_fieldAutT_of_subfieldConclusion {K : Type} [Field K] [Finite
   have := hJs
   obtain ⟨x, y, hxy⟩ := hJn
   have hperf : Group.IsPerfect ↥(subfieldDerivedImage k hext) :=
-    CFSG.RankThree.PartOne.F106.isPerfect_of_simple_nonabelian ⟨x, y, hxy⟩
+    Sporadic.Fi24I301Cover.isPerfect_of_isSimpleGroup ⟨x, y, hxy⟩
   rw [radical_perfectResidual_eq_bot_of_isSimpleGroup hperf, Subgroup.card_bot]
   exact odd_one
 

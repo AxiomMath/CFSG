@@ -33,7 +33,7 @@ public theorem CFSG.theorem_10_1_c
   apply le_antisymm
   · intro g hgN
     have hXgM : X.conjBy g ≤ M := by
-      rw [section10_conjBy_eq_of_mem_normalizer hgN]
+      rw [CFSG.conjBy_eq_of_mem_normalizer_local hgN]
       exact hXM
     rcases theorem_10_1_a hM hpσ hXne hXp hXM hXgM with ⟨m, c, hg⟩
     have hcN : (c : G) ∈ Subgroup.normalizer (X : Set G) :=
@@ -46,7 +46,7 @@ public theorem CFSG.theorem_10_1_c
       exact (Subgroup.normalizer (X : Set G)).mul_mem
         hgN ((Subgroup.normalizer (X : Set G)).inv_mem hcN)
     have hmLocal : (m : G) ∈ subgroupNormalizerIn M (X : Set G) :=
-      section10_mem_subgroupNormalizerIn.mpr ⟨hmN, m.property⟩
+      CFSG.mem_subgroupNormalizerIn.mpr ⟨hmN, m.property⟩
     rw [hg]
     have hmem :
         (m : G) * (c : G) ∈
@@ -54,7 +54,7 @@ public theorem CFSG.theorem_10_1_c
       Subgroup.mul_mem_sup hmLocal c.property
     simpa using hmem
   · rw [sup_le_iff]
-    exact ⟨section10_subgroupNormalizerIn_le_normalizer M (X : Set G),
+    exact ⟨CFSG.subgroupNormalizerIn_le_normalizer M (X : Set G),
       centralizer_le_normalizer X⟩
 
 end Section10

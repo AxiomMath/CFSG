@@ -34,7 +34,7 @@ theorem exists_pair_of_layer {p : ℕ} (hp : p.Prime)
     ∃ a ∈ E, a ≠ 1 ∧ ∃ b ∈ E, b ≠ 1 ∧ ∀ g : Y, g * a * g⁻¹ ∉ zpowers b := by
   classical
   have : Fact p.Prime := ⟨hp⟩
-  obtain ⟨-, hEp⟩ := (CFSG.GH74.Uniqueness.SU.SU1.isElemAbelian_iff).mp hE
+  obtain ⟨-, hEp⟩ := (EvenSporadicStandard.Solomon78.wsup_isElemAbelian_iff).mp hE
   let Fc : ComponentIndex Y → Subgroup Y := fun C =>
     (E.subgroupOf (layer Y)).map (coordHom hZ C)
   have hFe : ∀ C, IsElemAbelian p (Fc C) := fun C => (hE.subgroupOf (layer Y)).map _

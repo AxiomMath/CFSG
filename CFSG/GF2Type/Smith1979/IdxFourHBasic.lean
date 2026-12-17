@@ -2,6 +2,7 @@ module
 
 public import CFSG.LargeExtraspecial.S4Span
 public import CFSG.GF2Type.Smith1979.IdxFourTransfer
+import CFSG.Mathlib.GroupTheory.Index
 
 public section
 
@@ -57,7 +58,7 @@ theorem pre_relIndex {K : Subgroup S.O} (_hK : K ≤ S.Mbar) (hidx : K.relIndex 
 
 theorem comm_le_pre {K : Subgroup S.O} (hK : K ≤ S.Mbar) (hidx : K.relIndex S.Mbar = 2) :
     ⁅S.M, S.M⁆ ≤ pre S K :=
-  IdxFour.commutator_le_of_relIndex_eq_two (pre_relIndex hK hidx)
+  commutator_le_of_relIndex_two (pre_relIndex hK hidx)
 
 theorem conj_mem_pre {K : Subgroup S.O} (hn : ∀ m ∈ S.Mbar, ∀ k ∈ K, m * k * m⁻¹ ∈ K) {h k : G}
     (hh : h ∈ S.M) (hk : k ∈ pre S K) : h * k * h⁻¹ ∈ pre S K := by

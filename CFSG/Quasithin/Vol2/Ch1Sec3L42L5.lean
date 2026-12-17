@@ -6,6 +6,7 @@ public import CFSG.Quasithin.Vol2.Ch1EightFourInit
 public import CFSG.Quasithin.Vol2.Ch1Sec3A5Gen
 public import CFSG.LocalAnalysis.QuasithinUnique.Ch1.A312ListL4L5
 public import CFSG.Quasithin.Background.E1Defs
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
 
 public section
 
@@ -13,28 +14,14 @@ namespace CFSG.Quasithin.L139L42
 
 open Matrix CFSG.LocalAnalysis.ComponentInitial CFSG.LocalAnalysis.ComponentInitial.LinearFlag
 open CFSG.Open (pCoreOf)
-open CFSG.QuasithinUnique.Vol2Native.A312L (eq_zero_or_eq_one_of_card_two bigBlockHom
-  bigBlockHom_surjective bigBlockHom_coe unitriangular_of_bigBlockHom isPGroup_ker_of_unitriangular
-  isPGroup_unitriangular_charTwo perfectCore_eq_bot_of_small exists_big_or_small
-  sl_isSimple_of_card_two sl_nonabelian_of_card_two modO2EquivOfHom blockLeft_of_cut
-  blockRight_of_cut maxBlock_eq_or_disjoint blkAt_zero mem_unitriangular_of_blocks)
+open CFSG.QuasithinUnique.Vol2Native.A312L (bigBlockHom bigBlockHom_surjective bigBlockHom_coe
+  unitriangular_of_bigBlockHom isPGroup_ker_of_unitriangular isPGroup_unitriangular_charTwo
+  perfectCore_eq_bot_of_small exists_big_or_small sl_isSimple_of_card_two sl_nonabelian_of_card_two
+  modO2EquivOfHom blockLeft_of_cut blockRight_of_cut maxBlock_eq_or_disjoint blkAt_zero
+  mem_unitriangular_of_blocks)
 open CFSG.QuasithinUnique.Vol2Native.L239.L52 (blkSLTwo blkSLTwo_coe blkAt_one_eq_one)
 
 variable {F : Type} [Field F] [Finite F]
-
-theorem card_sl_three (hF : Nat.card F = 2) :
-    Nat.card (SpecialLinearGroup (Fin 3) F) = 168 := by
-  have := Fintype.ofFinite F
-  have hq : Fintype.card F = 2 := by rw [← Nat.card_eq_fintype_card, hF]
-  rw [Matrix.card_SL_field, hq, Fin.prod_univ_three]
-  norm_num
-
-theorem card_sl_five (hF : Nat.card F = 2) :
-    Nat.card (SpecialLinearGroup (Fin 5) F) = 9999360 := by
-  have := Fintype.ofFinite F
-  have hq : Fintype.card F = 2 := by rw [← Nat.card_eq_fintype_card, hF]
-  rw [Matrix.card_SL_field, hq, Fin.prod_univ_five]
-  norm_num
 
 theorem cuts_eq_of_psl42 (hF : Nat.card F = 2) {I : Set ℕ} (hI : ∀ c ∈ I, 1 ≤ c ∧ c < 5)
     (h4 : IsPSL 4 2 1 (ModO2 (perfectCore (flagStabilizer 5 F I)))) : I = {1} ∨ I = {4} := by

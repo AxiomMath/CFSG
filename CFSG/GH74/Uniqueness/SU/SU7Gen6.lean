@@ -2,6 +2,9 @@ module
 
 public import CFSG.GH74.Uniqueness.SU.SU5Q8D8
 public import CFSG.GH74.Uniqueness.SU.SU7Gen
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.Mathlib.Data.Fintype.Card
 
 public section
 
@@ -36,7 +39,7 @@ theorem exists_norm_lift {X Q : Type*} [Group X] [Finite X] [Group Q] {O S₀ : 
   obtain ⟨y, hy, hyS⟩ := CFSG.GH74.GLS.Bg.Thompson.exists_conj_into_sylow (p := 2) hSgle hSgp
     le_sup_left hS₀ hidx
   have hn₂ : y⁻¹ * c₀ ∈ normalizer (S₀ : Set X) := by
-    apply Gen.mem_normalizer_of_conj_le
+    apply StandardType.GGL48TW.Cent.mem_normalizer_of_conj_mem
     intro s hs
     have := hyS (c₀ * s * c₀⁻¹) ⟨s, hs, by simp [MulAut.conj_apply]⟩
     have e : y⁻¹ * c₀ * s * (y⁻¹ * c₀)⁻¹ = y⁻¹ * (c₀ * s * c₀⁻¹) * y := by group
@@ -75,29 +78,6 @@ theorem exists_odd_pow {X Q : Type*} [Group X] [Finite X] [Group Q] (ψ : X →*
     · right; rw [h]
       apply eq_inv_of_mul_eq_one_left
       rw [← pow_succ]; exact h3'
-
-theorem nonempty_mulEquiv_prod {G : Type*} [Group G] {H₀ C₁ : Subgroup G}
-    (hcomm : ∀ a ∈ H₀, ∀ c ∈ C₁, a * c = c * a) (hdisj : H₀ ⊓ C₁ = ⊥) :
-    Nonempty (↥(H₀ ⊔ C₁) ≃* ↥H₀ × ↥C₁) := by
-  let f : ↥H₀ × ↥C₁ →* ↥(H₀ ⊔ C₁) :=
-    MonoidHom.noncommCoprod (Subgroup.inclusion le_sup_left) (Subgroup.inclusion le_sup_right)
-      (fun a c => Subtype.ext (hcomm a a.2 c c.2))
-  have hf : ∀ a : ↥H₀, ∀ c : ↥C₁, ((f (a, c) : ↥(H₀ ⊔ C₁)) : G) = (a : G) * c := fun a c => rfl
-  have hinj : Function.Injective f := by
-    rw [injective_iff_map_eq_one]
-    rintro ⟨a, c⟩ h
-    have h1 : (a : G) * c = 1 := by rw [← hf]; exact congrArg Subtype.val h
-    have h2 : (a : G) = (c : G)⁻¹ := eq_inv_of_mul_eq_one_left h1
-    have h3 : (a : G) ∈ H₀ ⊓ C₁ := ⟨a.2, by rw [h2]; exact C₁.inv_mem c.2⟩
-    rw [hdisj, Subgroup.mem_bot] at h3
-    have ha1 : a = 1 := Subtype.ext h3
-    have hc1 : (c : G) = 1 := by rw [h3, one_mul] at h1; exact h1
-    exact Prod.ext ha1 (Subtype.ext hc1)
-  have hsurj : Function.Surjective f := by
-    rintro ⟨g, hg⟩
-    obtain ⟨a, ha, c, hc, rfl⟩ := SU5.mem_sup_of_commute hcomm hg
-    exact ⟨(⟨a, ha⟩, ⟨c, hc⟩), Subtype.ext (hf ⟨a, ha⟩ ⟨c, hc⟩)⟩
-  exact ⟨(MulEquiv.ofBijective f ⟨hinj, hsurj⟩).symm⟩
 
 theorem exists_hom_complement {Gt : Type*} [Group Gt] {Tb Hh : Subgroup Gt}
     (hHn : ∀ h ∈ Hh, ∀ t ∈ Tb, h * t * h⁻¹ ∈ Tb) (hdisj : Tb ⊓ Hh = ⊥) :
@@ -159,13 +139,6 @@ theorem commute_of_pow {G : Type*} [Group G] {x y : G} {m : ℕ} (hxy : Commute 
   rw [← ha]
   exact hxy.pow_left a
 
-theorem exists_orderOf_eq_two_pow {Gt : Type*} [Group Gt] {Tb : Subgroup Gt}
-    (hT2 : IsPGroup 2 Tb) {t : Gt} (ht : t ∈ Tb) : ∃ k : ℕ, orderOf t = 2 ^ k := by
-  obtain ⟨k, hk⟩ := IsPGroup.iff_orderOf.1 hT2 ⟨t, ht⟩
-  refine ⟨k, ?_⟩
-  have : orderOf (⟨t, ht⟩ : ↥Tb) = 2 ^ k := by simpa using hk
-  rwa [Subgroup.orderOf_mk] at this
-
 theorem cent_le_of_three_elt {Gt : Type*} [Group Gt] [Finite Gt] {Tb Hh Ub : Subgroup Gt}
     (hT2 : IsPGroup 2 Tb)
     (hHn : ∀ h ∈ Hh, ∀ t ∈ Tb, h * t * h⁻¹ ∈ Tb) (hUT : Ub ≤ Tb)
@@ -218,7 +191,7 @@ theorem cent_le_of_three_elt {Gt : Type*} [Group Gt] [Finite Gt] {Tb Hh Ub : Sub
   obtain ⟨t', ht', h', hh', hbeq⟩ := hdecomp b hb
   have hh'C : h' ∈ centralizer (Ub : Set Gt) ⊓ Hh :=
     hC₁ t' ht' h' hh' (fun u hu => by rw [← hbeq]; exact hbU u hu)
-  obtain ⟨k', hk'⟩ := exists_orderOf_eq_two_pow hT2 ht'
+  obtain ⟨k', hk'⟩ := orderOf_two_pow_of_mem hT2 ht'
   have hh'1 : h' ≠ 1 := by
     intro h1'
     rw [h1', mul_one] at hbeq
@@ -263,7 +236,7 @@ theorem cent_le_of_three_elt {Gt : Type*} [Group Gt] [Finite Gt] {Tb Hh Ub : Sub
         _ = y := by rw [hC₁3 h hhC]; group
     calc (t * t * t) * y = (t * t * t) * (t⁻¹ * (t⁻¹ * (t⁻¹ * y * t) * t) * t) := by rw [key]
       _ = y * (t * t * t) := by group
-  obtain ⟨k, hk⟩ := exists_orderOf_eq_two_pow hT2 ht
+  obtain ⟨k, hk⟩ := orderOf_two_pow_of_mem hT2 ht
   have htcomm : ∀ y ∈ Tb, Commute t y := fun y hy =>
     commute_of_pow (m := 3) (by rw [pow_three']; exact ht3 y hy)
       (by rw [hk]; exact Nat.Coprime.pow_right k (by norm_num))

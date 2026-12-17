@@ -9,6 +9,7 @@ import CFSG.RankThree.PartTwo.Census.Classical.EvenUnitary
 import CFSG.RankThree.PartTwo.Sec6.Item612Local
 import CFSG.RankThree.PartTwo.Sec21.Item231Of
 public import CFSG.RankThree.PartTwo.Sec4.LThreePiAct
+import CFSG.Shared.RankThree.PartTwo.Sec4.Item413Orders
 
 public section
 
@@ -102,16 +103,6 @@ theorem not_three_dvd_card_starOf_of_nine_dvd [Finite G] {A X : Subgroup G}
     rw [← card_starOf_mul_card A X, show (27 : ℕ) = 3 * 9 by norm_num]
     exact Nat.mul_dvd_mul h3 h9'
   exact h27 (h27'.trans (Subgroup.card_dvd_of_le inf_le_left))
-
-theorem not_twentySeven_dvd_card_projSU_five_four : ¬ 27 ∣ Nat.card (projSU 5 2 2) := by
-  have hU := Sec4.unitaryFieldData_galoisField 2 2 (by norm_num)
-  have hSU := CFSG.RankThree.PartTwo.Census.card_statedSU_five_four hU
-  have : Finite (CFSG.Assembly.LowTwoRank.StatedSU 5 (2 ^ 2) (GaloisField 2 (2 * 2))) :=
-    Nat.finite_of_card_ne_zero (by rw [hSU]; norm_num)
-  intro h
-  have h1 := h.trans (Sec4.card_projSU_dvd 5 2 2)
-  rw [hSU] at h1
-  norm_num at h1
 
 theorem not_three_dvd_card_starOf_of_mulEquiv_projSU_five [Finite G] (h45 : Sec4.Item4_5)
     (h66 : Sec6.Item6_6) {A : Subgroup G} (hA : Sec21Std G A) (hA27 : Nat.card A = 3 ^ 3)

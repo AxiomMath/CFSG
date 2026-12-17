@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LocalAnalysis.SeitzReduction.RankOneUnitarySixNineTwoClosure
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -52,7 +54,7 @@ theorem inv_mul_sq_not_mem_of_not_isCyclic (h : U3Start G L f t T)
     (mem_normalizer_iff''.mp (hTN₁ hbk) y).mp hy
   have h1 : ((b : G) ^ k * (b : G) ^ k)⁻¹ * s ^ 2 ∈ szT₁ L T := by
     have hs' : s = (b : G) ^ k * (y * z) := by rw [hyz]; group
-    rcases mem_zpowers_involution_eq_one_or_eq h.sq_eq_one hz with hz1 | hz1
+    rcases mem_zpowers_of_sq h.sq_eq_one hz with hz1 | hz1
     · rw [hs', hz1, mul_one, sq,
         show ((b : G) ^ k * (b : G) ^ k)⁻¹ * ((b : G) ^ k * y * ((b : G) ^ k * y)) =
           (((b : G) ^ k)⁻¹ * y * (b : G) ^ k) * y by group]
@@ -76,7 +78,7 @@ theorem inv_mul_sq_not_mem_of_not_isCyclic (h : U3Start G L f t T)
   refine ⟨b, hbT, fun x hx => ?_⟩
   obtain ⟨j, hj⟩ := hbgen x hx
   obtain ⟨y', hy', z', hz', hyz'⟩ := exists_mul_eq_of_mem_sup_zpowers h.mem_centralizer_szT₁ hj
-  rcases mem_zpowers_involution_eq_one_or_eq h.sq_eq_one hz' with hz1 | hz1
+  rcases mem_zpowers_of_sq h.sq_eq_one hz' with hz1 | hz1
   · exact ⟨j, by rw [← hyz', hz1, mul_one]; exact hy'⟩
   · refine ⟨j + (k + k), ?_⟩
     have hbkk : (b : G) ^ k * (b : G) ^ k ∈ T := mul_mem hbk hbk
@@ -182,16 +184,16 @@ theorem false_of_forall_conj_of_card_sylow (hU : U3U1Data G L f t T R₂ U₁) (
   obtain ⟨w, hwT, hw2, hwS, hcw⟩ : ∃ w ∈ T, w ^ 2 = 1 ∧ w ∉ szT₁ L T ⊔ zpowers t ∧
       (c ^ n) ^ 2 = y * w := by
     have hcn : (c ^ n) ^ 2 = (c ^ 2) ^ n := by rw [← pow_mul, ← pow_mul, mul_comm]
-    rcases mem_zpowers_involution_eq_one_or_eq h.sq_eq_one hz with hz1 | hz1
+    rcases mem_zpowers_of_sq h.sq_eq_one hz with hz1 | hz1
     · refine ⟨v₀, hv₀T, hv₀2, hv₀S, ?_⟩
       rw [hcn, show (c ^ 2) ^ n = (c ^ 2) ^ n * v₀⁻¹ * v₀ by group, ← hyz, hz1, mul_one]
     · obtain ⟨htvT, htv2, htvS⟩ := h.mul_outer_of_card_sylow hS2 hv₀T hv₀2 hv₀S
       refine ⟨t * v₀, htvT, htv2, htvS, ?_⟩
       rw [hcn, show (c ^ 2) ^ n = (c ^ 2) ^ n * v₀⁻¹ * v₀ by group, ← hyz, hz1, mul_assoc]
   obtain ⟨g, hgN, hgw⟩ := hall w hwT hw2 hwS
-  set tN : normalizer (R₂ : Set G) := ⟨t, hÛR (mem_sup_right htT)⟩ with htN
+  set tN : normalizer (R₂ : Set G) := ⟨t, hÛR (Subgroup.mem_sup_right htT)⟩ with htN
   set gN : normalizer (R₂ : Set G) := ⟨g, hgN⟩ with hgN'
-  set cN : normalizer (R₂ : Set G) := ⟨c ^ n, hÛR (mem_sup_right (pow_mem hcT n))⟩ with hcN
+  set cN : normalizer (R₂ : Set G) := ⟨c ^ n, hÛR (Subgroup.mem_sup_right (pow_mem hcT n))⟩ with hcN
   have hgt : (π gN)⁻¹ * π tN * π gN = π cN ^ 2 := by
     rw [← map_inv, ← map_mul, ← map_mul, ← map_pow, hπeq]
     simp only [htN, hgN', hcN, coe_mul, coe_inv, coe_pow]
@@ -202,9 +204,9 @@ theorem false_of_forall_conj_of_card_sylow (hU : U3U1Data G L f t T R₂ U₁) (
     calc r * (w⁻¹ * (y * w)) = w⁻¹ * ((w * r * w⁻¹) * y) * w := by group
       _ = w⁻¹ * (y * (w * r * w⁻¹)) * w := by rw [h1]
       _ = w⁻¹ * (y * w) * r := by group
-  have htP : π tN ∈ (Pb : Subgroup (normalizer (R₂ : Set G) ⧸ K)) := hmemPb tN (mem_sup_right htT)
+  have htP : π tN ∈ (Pb : Subgroup (normalizer (R₂ : Set G) ⧸ K)) := hmemPb tN (Subgroup.mem_sup_right htT)
   have hcP : π cN ∈ (Pb : Subgroup (normalizer (R₂ : Set G) ⧸ K)) :=
-    hmemPb cN (mem_sup_right (pow_mem hcT n))
+    hmemPb cN (Subgroup.mem_sup_right (pow_mem hcT n))
   have hx : π tN ∈ centralizer ((Pb : Subgroup (normalizer (R₂ : Set G) ⧸ K)) : Set _) :=
     mem_centralizer_iff.mpr fun z hz => hcomm z hz _ htP
   have hy' : (π gN)⁻¹ * π tN * π gN ∈
@@ -224,9 +226,9 @@ theorem false_of_forall_conj_of_card_sylow (hU : U3U1Data G L f t T R₂ U₁) (
     have := (hπeq tN (a ^ 2)).mp (by rw [map_pow, hae, ← hsq])
     simpa [htN] using this
   have h2 : t⁻¹ * (a : G) ^ 2 ∈ U₁ :=
-    hC (mem_inf.mpr ⟨mul_mem (inv_mem (mem_sup_right htT)) (pow_mem ha 2), h1⟩)
+    hC (mem_inf.mpr ⟨mul_mem (inv_mem (Subgroup.mem_sup_right htT)) (pow_mem ha 2), h1⟩)
   have hTU := hU.le_normalizer h hS2 hR
-  obtain ⟨u, hu, s, hs, hus⟩ := exists_mul_eq_of_mem_sup_of_le_normalizer hTU ha
+  obtain ⟨u, hu, s, hs, hus⟩ := linodd_mem_sup_decomp hTU ha
   have htU : t ∈ normalizer (U₁ : Set G) := hTU htT
   have hsu : s * u * s⁻¹ ∈ U₁ := (mem_normalizer_iff.mp (hTU hs) u).mp hu
   have h3 : t⁻¹ * s ^ 2 ∈ szT₁ L T := by

@@ -6,6 +6,10 @@ public import CFSG.Quasithin.Vol2.Ch5ModulesFFA5
 public import CFSG.Quasithin.Vol2.Ch3Sec3Lem338
 public import CFSG.Quasithin.Background.G64ExtSq
 public import CFSG.LieType.SteinbergBRAltFiveGL3TwoRank
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Mathlib.Order.Hom.PowersetCard
+import CFSG.Shared.Open.Defs
 
 public section
 
@@ -129,10 +133,10 @@ theorem b51Hyp_ffJ_of {X K : Subgroup (MulAut V)} (hKX : K ≤ X)
   have hF : quasithinGenFitting (ffJ X) = K :=
     InternalSec.quasithinGenFitting_eq_of_two_pow hKJ
       (fun y hy l hl => (Subgroup.mem_normalizer_iff.mp (hXK (hJX hy)) l).mp hl)
-      (B1Red.isQuasisimple_to_open hq) (fun y hy => h2 y (hJX hy)) hQ
+      (LocalAnalysis.GLTheoremA.T263.DX.open_of_native hq) (fun y hy => h2 y (hJX hy)) hQ
   have hZ : centerOf (ffJ X) ≤ K := hF ▸ InternalSec.centerOf_le_quasithinGenFitting (ffJ X)
-  exact ⟨⟨by rw [hF, sup_eq_left.2 hZ], hq, hS, hKJ, hQ, (InternalSec.ffJ_ffJ _).symm⟩,
-    B6.le_ffJ hA⟩
+  exact ⟨⟨by rw [hF, sup_eq_left.2 hZ], hq, hS, hKJ, hQ, (EmptyFaithfulMultiple.FFL.ffJ_ffJ _).symm⟩,
+    B19.le_ffJ hA⟩
 
 end B51
 
@@ -144,14 +148,6 @@ theorem card_eq_card_gam {D : FFModel} (hD : D.Faithful) (h : D.Realizes K U Z) 
     Nat.card K = Nat.card D.Gam := by
   obtain ⟨e⟩ := Ch3Sec3.nonempty_mulEquiv_of_realizes hD h
   exact Nat.card_congr e.toEquiv
-
-theorem one_le_of_card_field {F : Type} [Field F] [Finite F] {m : ℕ} (hF : Nat.card F = 2 ^ m) :
-    1 ≤ m := by
-  have h1 : 1 < Nat.card F := Finite.one_lt_card
-  rcases Nat.eq_zero_or_pos m with rfl | h
-  · rw [hF, pow_zero] at h1
-    omega
-  · exact h
 
 theorem false_of_card_eq (hcK : Nat.card K = 2 ^ n * ((2 ^ n) ^ 2 - 1)) {c : ℕ}
     (hc : c < 16776960) (hk : ∀ k < 8, 2 ^ k * ((2 ^ k) ^ 2 - 1) ≠ c) (hKc : Nat.card K = c) :
@@ -188,16 +184,16 @@ theorem false_of_natSL_two (hcK : Nat.card K = 2 ^ n * ((2 ^ n) ^ 2 - 1)) {d : �
       (Nat.card_congr (specialLinearGroupEquivStatedSL d (ZMod 2)).toEquiv)
   rw [h2] at h1
   rcases hd with rfl | rfl | rfl
-  · rw [card_statedSL_three_zmodTwo] at h1
+  · rw [CFSG.Open.StatedAPI.card_statedSL_three_zmod_two] at h1
     exact false_of_card_eq hcK (by norm_num) (by decide) h1
-  · rw [card_statedSL_four_zmodTwo] at h1
+  · rw [CFSG.Open.StatedAPI.card_statedSL_four_zmod_two] at h1
     exact false_of_card_eq hcK (by norm_num) (by decide) h1
-  · rw [card_statedSL_five_zmodTwo] at h1
+  · rw [CFSG.Open.StatedAPI.card_statedSL_five_zmod_two] at h1
     exact false_of_card_eq hcK (by norm_num) (by decide) h1
 
 theorem false_of_alt (hcK : Nat.card K = 2 ^ n * ((2 ^ n) ^ 2 - 1)) {k : ℕ}
     (hk : k = 6 ∨ k = 7 ∨ k = 8) (h : AlternatingNatural K U Z k) : False := by
-  have h1 := card_eq_card_gam (G64.altDn_faithful (by omega)) h
+  have h1 := card_eq_card_gam (altDn_faithful_of_five_le (by omega)) h
   change Nat.card K = Nat.card ↥(alternatingGroup (Fin k)) at h1
   rcases hk with rfl | rfl | rfl <;> rw [nat_card_alternatingGroup, Nat.card_fin] at h1
   · exact false_of_card_eq hcK (c := 360) (by norm_num) (by decide) (by rw [h1]; decide)
@@ -207,7 +203,7 @@ theorem false_of_alt (hcK : Nat.card K = 2 ^ n * ((2 ^ n) ^ 2 - 1)) {k : ℕ}
 theorem false_of_a7Four (hcK : Nat.card K = 2 ^ n * ((2 ^ n) ^ 2 - 1)) (h : A7Four K U Z) :
     False := by
   obtain ⟨α, hα⟩ := h
-  have h1 := card_eq_card_gam (a7Four_faithful α) hα
+  have h1 := card_eq_card_gam (FFC.a7Four_faithful α) hα
   change Nat.card K = Nat.card ↥(alternatingGroup (Fin 7)) at h1
   rw [nat_card_alternatingGroup, Nat.card_fin] at h1
   exact false_of_card_eq hcK (c := 2520) (by norm_num) (by decide) (by rw [h1]; decide)
@@ -229,9 +225,9 @@ theorem false_of_extSq (hcK : Nat.card K = 2 ^ n * ((2 ^ n) ^ 2 - 1)) {d : ℕ}
   have h1 := card_eq_card_gam (G64.extSq_faithful (by omega)) h
   change Nat.card K = Nat.card (StatedSL d (ZMod 2)) at h1
   rcases hd with rfl | rfl
-  · rw [card_statedSL_four_zmodTwo] at h1
+  · rw [CFSG.Open.StatedAPI.card_statedSL_four_zmod_two] at h1
     exact false_of_card_eq hcK (by norm_num) (by decide) h1
-  · rw [card_statedSL_five_zmodTwo] at h1
+  · rw [CFSG.Open.StatedAPI.card_statedSL_five_zmod_two] at h1
     exact false_of_card_eq hcK (by norm_num) (by decide) h1
 
 theorem false_of_g2 (hn : 2 ≤ n)
@@ -283,9 +279,9 @@ theorem l2FFModuleFact_of (h51 : AsB51) : L2FFModuleFact := by
     rintro m ⟨F, _, _, hF, hR⟩
     have h1 := card_eq_card_gam (FFModel.nat_faithful _) hR
     have h2 : Nat.card (FFModel.nat (StatedSL 2 F)).Gam = Nat.card F * (Nat.card F ^ 2 - 1) :=
-      card_statedSL_two
+      GH74.GLS.Stage4.Rest.ng_card_statedSL
     rw [h2, hF, hcK] at h1
-    have hmn : m = n := (l2Order_inj h1).symm
+    have hmn : m = n := (Vol2.Ch11.SecA.C10KH.eq_of_card_psl h1).symm
     refine ⟨F, inferInstance, inferInstance, hmn ▸ hF, ?_⟩
     rw [inf_comm] at hR
     have := Ch3Sec3.realizes_sup_of_inf hCinv hR
@@ -332,11 +328,11 @@ theorem l2FFModuleFact_of (h51 : AsB51) : L2FFModuleFact := by
   right
   rw [hZ] at h5 hT
   obtain ⟨eA⟩ : Nonempty (↥K ≃* ↥(alternatingGroup (Fin 5))) :=
-    Ch3Sec3.nonempty_mulEquiv_of_realizes (G64.altDn_faithful (by norm_num)) h5
+    Ch3Sec3.nonempty_mulEquiv_of_realizes (altDn_faithful_of_five_le (by norm_num)) h5
   have hK60 : Nat.card K = 60 := by
     rw [Nat.card_congr eA.toEquiv]
-    exact SteinbergCB.nat_card_alternating_five
-  have hn2 : n = 2 := l2Order_inj (hcK.symm.trans (hK60.trans (by norm_num)))
+    exact card_alternatingGroup_fin_five
+  have hn2 : n = 2 := Vol2.Ch11.SecA.C10KH.eq_of_card_psl (hcK.symm.trans (hK60.trans (by norm_num)))
   obtain ⟨T, hTJ⟩ := exists_isSylowTwoOf J
   rcases hT T hTJ with hJK | ⟨-, hcase⟩
   ·
@@ -352,7 +348,7 @@ theorem l2FFModuleFact_of (h51 : AsB51) : L2FFModuleFact := by
   swap
   ·
     exfalso
-    have := charP_two_of_card hF
+    have := HardMathSupport.Solomon.Coordinator.YS08.LieQ.charP_two_of_card_two_pow' hF
     have h1 := card_eq_card_gam (zornQ_faithful le_rfl) hR
     change Nat.card J = Nat.card ↥(quasithinG2 F) at h1
     have h7 := seven_dvd_card_g2 (F := F)

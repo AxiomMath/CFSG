@@ -67,7 +67,7 @@ theorem LeafModelOn.chainWitnessOn {t : ℕ} {Na Nb : Subgroup (V t ≃ₗ[F] V 
 @[expose] def AmbientChainEvenSigned : Prop :=
   ∀ t : ℕ, ∀ ht : 4 ≤ t, ∀ i₁ i₂ : Fin t, i₁ ≠ i₂ →
     ∃ (W : GGQ2LinOn 3 (V t)) (f : Fin t ≃ W.ι),
-      (∀ i j, W.cartan (f i) (f j) = CartanMatrix.D t i j) ∧
+      (∀ i j, W.cartan (f i) (f j) = (CartanMatrix.D t).submatrix Fin.rev Fin.rev i j) ∧
       W.a = f ⟨0, by omega⟩ ∧ W.b = f ⟨1, by omega⟩ ∧
       W.toLin.parab {i | i ≠ W.a} = evenSignedPermGroupOn t (Finset.univ.erase i₁) ∧
       W.toLin.parab {i | i ≠ W.a ∧ i ≠ W.b} = evenSignedPermGroupOn t (Finset.univ \ {i₁, i₂}) ∧
@@ -84,7 +84,7 @@ theorem LeafModelOn.chainWitnessOn {t : ℕ} {Na Nb : Subgroup (V t ≃ₗ[F] V 
 
 @[expose] def NbrChainEvenSigned : Prop :=
   ∀ t : ℕ, 5 ≤ t → ∀ i : Fin t, ∃ (W : GGQ2LinOn 3 (V t)) (f : Fin (t - 1) ≃ W.ι),
-    (∀ a b, W.cartan (f a) (f b) = CartanMatrix.D (t - 1) a b) ∧
+    (∀ a b, W.cartan (f a) (f b) = (CartanMatrix.D (t - 1)).submatrix Fin.rev Fin.rev a b) ∧
     W.toLin.weyl = evenSignedPermGroupOn t (Finset.univ.erase i) ∧
     ∀ v, (∀ j, W.root j v = 0) ↔ v ∈ Submodule.span F {Pi.single i 1}
 

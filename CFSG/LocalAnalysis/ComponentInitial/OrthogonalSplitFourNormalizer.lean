@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.ComponentInitial.OrthogonalLowDimCoverageSplit
 import CFSG.Quasithin.Background.P3OrthoOm4
 import CFSG.RankThree.PartOne.S11d.OrthSplitModel
+import CFSG.Shared.Mathlib.Algebra.CharP.Invertible
 
 public section
 

@@ -4,6 +4,7 @@ public import CFSG.Sporadic.Recognition.LyonsAS44Classes
 public import CFSG.Sporadic.Recognition.LyonsAS44ClosureCard
 public import CFSG.Sporadic.Recognition.LyonsAS44Geom
 public import CFSG.Sporadic.Recognition.LyonsAS44R
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -237,7 +238,7 @@ theorem two_classes :
   have hv : IsPGroup 3 ↥(zpowers g) :=
     IsPGroup.of_card (n := 1) (by rw [Nat.card_zpowers, hg]; norm_num)
   have : Fact (Nat.Prime 3) := ⟨by norm_num⟩
-  obtain ⟨c, hc⟩ := exists_conj_mem_sylow (preimQ (x₁ : G) T) (D.card_TG_eq S F) hv
+  obtain ⟨c, hc⟩ := exists_conj_mem_of_card_eq (preimQ (x₁ : G) T) (D.card_TG_eq S F) hv
   have hcw : IsConj g (c⁻¹ * g * c) := isConj_iff.2 ⟨c⁻¹, by simp⟩
   have hw3 : (c⁻¹ * g * c) ^ 3 = 1 := isConj_pow_three hcw hg3
   have hw1 : c⁻¹ * g * c ≠ 1 := isConj_ne_one hcw hg1

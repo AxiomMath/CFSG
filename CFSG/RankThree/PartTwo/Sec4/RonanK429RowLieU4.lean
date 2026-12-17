@@ -7,6 +7,10 @@ public import CFSG.RankThree.PartTwo.Sec4.RonanK429RowLieArithU4
 public import CFSG.RankThree.PartTwo.Sec4.RonanK432RowU4FieldOuter
 public import CFSG.RankThree.PartTwo.Sec4.HeringK419UnitaryOdd
 import CFSG.RankThree.PartTwo.Sec4.Item426A6Outer
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -72,7 +76,7 @@ theorem u4Excl429 {k : ℕ} {F : Type} [Field F] (h₀ : UnitaryFieldData 2 k F)
     · exact h
     · exfalso
       have hkN : (⟨k₀, hk₀J⟩ : J) ∈ CFSG.pCore 2 J := h ▸ Subgroup.mem_top _
-      exact hk₀1' (eq_one_of_isPGroup_two_of_pow_three CFSG.pCore_isPGroup hkN hk₀3')
+      exact hk₀1' (S4Free.eq_one_of_pow_three CFSG.pCore_isPGroup hkN hk₀3')
   have hcardQ : Nat.card (J ⧸ CFSG.pCore 2 J) =
       (2 ^ k) ^ 6 * (((2 ^ k) ^ 2 - 1) * ((2 ^ k) ^ 3 + 1) * ((2 ^ k) ^ 4 - 1)) := by
     have e1 : (J ⧸ CFSG.pCore 2 J) ≃* J :=
@@ -212,7 +216,7 @@ theorem seven_SU4_of (hU4 : U4OddInner429) :
     ·
       obtain ⟨E, hEK, hEc, hE3, hE9, hEZ⟩ := exists_e9_of_type429 hc.isType
       have hfix : ∀ k ∈ K, σ k = k := fun k hk => Sec4.mem_autFix.mp (hc.le_autFix hk)
-      have hZ := center_trivial_of_isSimpleGroup hs hna
+      have hZ := centerless_of_simple hs hna
       have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
       have hmod : 2 ^ n % 3 = 1 := by
         obtain ⟨j, rfl⟩ := hev

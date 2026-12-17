@@ -3,6 +3,10 @@ module
 public import CFSG.Milestones.CTGMS_Bender_1971_even_rank_one_model_and_strong_embedding_input
 public import CFSG.LocalAnalysis.SectionRank.EvenCover.SLTwo
 public import CFSG.LocalAnalysis.ComponentClassification.AS76bLemma22Basic
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
+import CFSG.Shared.Mathlib.RingTheory.RegularLocalRing.Defs_10
 
 public section
 
@@ -16,41 +20,15 @@ open scoped commutatorElement MatrixGroups
 
 section SL2
 
-theorem center_sl_two_eq_bot (K : Type*) [Field K] [CharP K 2] :
-    center (SL(2, K)) = ⊥ := by
-  rw [eq_bot_iff]
-  intro A hA
-  obtain ⟨r, hr, hA⟩ := Matrix.SpecialLinearGroup.mem_center_iff.mp hA
-  rw [Fintype.card_fin] at hr
-  have h2 : (2 : K) = 0 := CharP.cast_eq_zero K 2
-  have hsq : (r - 1) ^ 2 = 0 := by linear_combination hr + (1 - r) * h2
-  have hr1 : r = 1 := sub_eq_zero.mp (pow_eq_zero_iff two_ne_zero |>.mp hsq)
-  rw [mem_bot]
-  apply Subtype.ext
-  rw [← hA, hr1, map_one, Matrix.SpecialLinearGroup.coe_one]
-
 noncomputable def pslTwoEquivSlTwo (K : Type*) [Field K] [CharP K 2] :
     Matrix.ProjectiveSpecialLinearGroup (Fin 2) K ≃* SL(2, K) :=
-  (QuotientGroup.quotientMulEquivOfEq (center_sl_two_eq_bot K)).trans QuotientGroup.quotientBot
+  (QuotientGroup.quotientMulEquivOfEq (center_sl_eq_bot K)).trans QuotientGroup.quotientBot
 
 end SL2
 
 section Commutator
 
 variable {G : Type*} [Group G]
-
-theorem commutatorElement_mul_mem_center (a b : G) {z w : G} (hz : z ∈ center G)
-    (hw : w ∈ center G) : ⁅a * z, b * w⁆ = ⁅a, b⁆ := by
-  have hz' : ∀ g, g * z = z * g := mem_center_iff.mp hz
-  have hw' : ∀ g, g * w = w * g := mem_center_iff.mp hw
-  calc ⁅a * z, b * w⁆ = a * (z * (b * w) * z⁻¹) * a⁻¹ * (b * w)⁻¹ := by
-          simp only [commutatorElement_def]
-          group
-    _ = a * b * (w * a⁻¹ * w⁻¹) * b⁻¹ := by
-          rw [← hz' (b * w), mul_inv_cancel_right]
-          group
-    _ = ⁅a, b⁆ := by
-          rw [← hw' a⁻¹, mul_inv_cancel_right, commutatorElement_def]
 
 end Commutator
 
@@ -69,7 +47,7 @@ theorem card_map_sylow_of_odd_center (hZ : Odd (Nat.card (center L))) (S : Sylow
       QuotientGroup.eq_one_iff] at hs
     have hS2 : IsPGroup 2 ↥((S : Subgroup L) ⊓ center L) := S.isPGroup.to_inf_left
     have hbot : (S : Subgroup L) ⊓ center L = ⊥ :=
-      two_subgroup_of_odd_eq_bot _ (center L) hS2 hZ inf_le_right
+      two_in_odd_eq_bot _ (center L) hS2 hZ inf_le_right
     have hs' : (s : L) ∈ (S : Subgroup L) ⊓ center L := mem_inf.mpr ⟨s.2, hs⟩
     rw [hbot, mem_bot] at hs'
     exact (mem_bot).mpr (Subtype.ext hs')
@@ -110,7 +88,7 @@ theorem exists_mulEquiv_sl_two
   rcases hB with ⟨f, hf, ⟨e⟩⟩ | ⟨f, hf, ⟨e⟩⟩ | ⟨a, ha, ⟨e⟩⟩
   ·
     have : Finite (PSL(2, GaloisField 2 f)) := Finite.of_surjective e e.surjective
-    have hBB := (CFSG.Milestones.ctgms_bender_1971_even_rank_one_model_and_strong_embedding_input_1
+    have hBB := (Open.bender_psl2_borel_full
       f hf).map_mulEquiv e.symm
     obtain ⟨-, -, -, -, hcard⟩ := hBB Sb
     refine ⟨f, hf, by rw [← hcardSb, hcard, pow_one], ?_⟩
@@ -137,7 +115,7 @@ theorem exists_mulEquiv_sl_two
         have hy : (σ (π y))⁻¹ * y ∈ center L := by
           rw [← hker, MonoidHom.mem_ker, map_mul, map_inv, hσ, inv_mul_cancel]
         have hxy : ⁅x, y⁆ = ⁅σ (π x), σ (π y)⁆ := by
-          rw [← commutatorElement_mul_mem_center (σ (π x)) (σ (π y)) hx hy,
+          rw [← comm_mul_central (σ (π x)) (σ (π y)) hx hy,
             mul_inv_cancel_left, mul_inv_cancel_left]
         rw [hxy, ← map_commutatorElement]
         exact ⟨_, rfl⟩
@@ -149,7 +127,7 @@ theorem exists_mulEquiv_sl_two
   ·
     exfalso
     have : Finite (PSU3 2 f) := Finite.of_surjective e e.surjective
-    have hBB := (CFSG.Milestones.ctgms_bender_1971_even_rank_one_model_and_strong_embedding_input_2
+    have hBB := (CFSG.Open.bender_psu3_borel_full
       f hf).map_mulEquiv e.symm
     obtain ⟨-, -, -, hZc, hcard⟩ := hBB Sb
     rw [hcenSb, hcard] at hZc
@@ -164,7 +142,7 @@ theorem exists_mulEquiv_sl_two
   ·
     exfalso
     have : Finite (Sz a) := Finite.of_surjective e e.surjective
-    have hBB := (CFSG.Milestones.ctgms_bender_1971_even_rank_one_model_and_strong_embedding_input_4
+    have hBB := (CFSG.Open.bender_suzuki_borel_full
       a ha).map_mulEquiv e.symm
     obtain ⟨-, -, -, hZc, hcard⟩ := hBB Sb
     rw [hcenSb, hcard] at hZc

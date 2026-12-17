@@ -2,6 +2,8 @@ module
 
 public import CFSG.GH74.Generic.BProg.B3.S3SL2Pump
 public import CFSG.GH74.Generic.BProg.B3.S3HLOBigAlt
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.Shared.GH74.GLS.Basic_3
 
 public section
 
@@ -28,7 +30,7 @@ theorem kg_sl2_pumpup_of_cases'
     rwa [hs] at this
   obtain ⟨q, hqodd, hq5, -, hLqdvd⟩ := S3HLOCard.sl2Quot_card_data hLsl2
   have hLqle := S3HLOCard.le_card_of_dvd hLqdvd
-  have h120 := S3SL2Basic.sl2_card_ge hq5
+  have h120 := sl2_card_ge hq5
   have hLbH : Lb ≤ H := hLb.1.trans inf_le_right
   have hperf : ⁅Lb, Lb⁆ = Lb := GLS.C3.Layer1.Bk.perfect_of_isPCompIn hLb
   have hncLb : ∃ a ∈ Lb, ∃ b ∈ Lb, a * b ≠ b * a :=
@@ -58,7 +60,7 @@ theorem kg_sl2_pumpup_of_cases'
       have hcard : Nat.card ↥H = 58240 := by
         rw [Subgroup.card_eq_card_quotient_mul_card_subgroup (center ↥H), hc2,
           card_of_lieModel_twistedB2 hSz, TwoThin.ordSuzuki_eight]
-      have h3 : 3 ∣ Nat.card Lb := (TwoThin.three_dvd_mul_sq_sub_one q).trans hLqdvd
+      have h3 : 3 ∣ Nat.card Lb := (three_dvd_mul_sq_sub_one q).trans hLqdvd
       have hdvd : Nat.card Lb ∣ Nat.card ↥H := Subgroup.card_dvd_of_le hLbH
       have h4 : 3 ∣ 58240 := hcard ▸ h3.trans hdvd
       omega
@@ -69,7 +71,7 @@ theorem kg_sl2_pumpup_of_cases'
       obtain ⟨p, f, hp, hf, ⟨hqodd, -⟩, hL⟩ := hL2
       exact hHZ1 (Stage1.Thm6.Glue.center_eq_bot_of_isL2Model
         (Stage1.Thm6.Glue.isL2Model_of_hasL2Model
-          (S3SL2Pump.hasL2Model_gt_three ⟨p, f, hp, hf, hqodd, hL⟩)))
+          (S1.Exo.nb_hasL2Model_gt_three ⟨p, f, hp, hf, hqodd, hL⟩)))
     · exact Or.inl hS
     · exact absurd (Stage1.Thm6.Glue.center_eq_bot_of_isA7Model hA7) hHZ1
     · by_cases h7' : n = 7

@@ -2,6 +2,7 @@ module
 
 public import CFSG.ClassicalInvolution.Q3.TA3LeafQ5L4Gen
 public import CFSG.LocalAnalysis.ComponentClassification.CatFactsL4U4OutU
+import CFSG.Mathlib.Algebra.Ring.Parity
 
 public section
 
@@ -14,14 +15,6 @@ open CFSG.ComponentClassification.OuterAutomorphisms (Outer inner)
 open scoped commutatorElement
 
 variable {p f : ℕ} {K : Type} [Field K] (h : UnitaryFieldData p f K)
-
-theorem odd_of_pow_mod_four_eq_three' {p f : ℕ} (hq : p ^ f % 4 = 3) : Odd f := by
-  rcases Nat.even_or_odd f with ⟨k, rfl⟩ | hf
-  · exfalso
-    rw [pow_add, Nat.mul_mod] at hq
-    have hr : p ^ k % 4 < 4 := Nat.mod_lt _ (by norm_num)
-    interval_cases hr' : p ^ k % 4 <;> omega
-  · exact hf
 
 theorem semilinearAutHom_inl (g : hypSU h 2 0) :
     semilinearAutHom h (by norm_num : 1 ≤ 2) (by norm_num : (0 : ℕ) ≤ 1)
@@ -172,6 +165,6 @@ theorem noQ8Outer_statedPSU (hp2 : p ≠ 2) :
       UnitaryOut.out_comm_statedSU_four h hp2 hq α β
   · obtain ⟨R₀, hR₀⟩ := exists_isHypTransport (r := 2) (ε := 0) h
     exact noQ8Outer_of_mulEquiv (hypPSUEquivStatedProj h hR₀ (by norm_num)).symm
-      (noQ8Outer_hypPSU h hp2 (odd_of_pow_mod_four_eq_three' hq))
+      (noQ8Outer_hypPSU h hp2 (odd_of_pow_mod_four_eq_three hq))
 
 end CFSG.ClassicalInvolution.Q3.TA3.Q5U4

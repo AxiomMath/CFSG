@@ -2,6 +2,9 @@ module
 
 public import CFSG.ClassicalInvolution.Asc77.AscT3CLate8AEng
 public import CFSG.ClassicalInvolution.Asc77.AscT3CIIStmt
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.FieldTheory.Normal.Defs_2
 
 public section
 
@@ -39,13 +42,13 @@ theorem Std20G.late_V_le_N_RR' (d : Std20G K K' J S R R' W V z t) :
   intro v hv
   have h1 : v ∈ Subgroup.normalizer (R : Set G) := by
     rw [d.late_R_eq]
-    exact late_mem_normalizer_infE ((d.hVW.trans d.late_W_le_N_K) hv)
+    exact LocalAnalysis.WeakClosure81.seven_twelve_root_mem_normalizer_inf ((d.hVW.trans d.late_W_le_N_K) hv)
       (Subgroup.le_normalizer (d.hVS hv))
   have h2 : v ∈ Subgroup.normalizer (R' : Set G) := by
     rw [d.late_R'_eq]
-    exact late_mem_normalizer_infE ((d.hVW.trans d.late_W_le_N_K') hv)
+    exact LocalAnalysis.WeakClosure81.seven_twelve_root_mem_normalizer_inf ((d.hVW.trans d.late_W_le_N_K') hv)
       (Subgroup.le_normalizer (d.hVS hv))
-  exact late_mem_normalizer_supE h1 h2
+  exact mem_normalizer_sup_of_mem h1 h2
 
 theorem Std20G.late_P_inv' (d : Std20G K K' J S R R' W V z t)
     (hWeq : W = (W ⊓ K) ⊔ (W ⊓ J)) {x : G} (hxS : x ∈ (S : Subgroup G)) :
@@ -77,7 +80,7 @@ theorem Std20G.late_P_inv' (d : Std20G K K' J S R R' W V z t)
     · rw [inf_comm]
       exact le_sup_right
   have hle : conjSub x (R ⊔ R' ⊔ (J ⊓ W)) ≤ R ⊔ R' ⊔ (J ⊓ W) := by
-    rw [late_conjSub_supE, late_conjSub_supE]
+    rw [Sec7.conjSub_sup_eq, Sec7.conjSub_sup_eq]
     refine sup_le (sup_le (hRle.trans le_sup_left) (hR'le.trans le_sup_left)) ?_
     refine le_trans ?_ hWP
     calc conjSub x (J ⊓ W) ≤ conjSub x W := conjSub_mono inf_le_right
@@ -114,7 +117,7 @@ theorem Std20G.late_SX (d : Std20G K K' J S R R' W V z t) (c3 : Concl20_3 K K' V
   have hVK : V ≤ Subgroup.normalizer (K : Set G) := d.hVW.trans d.late_W_le_N_K
   have hVK' : V ≤ Subgroup.normalizer (K' : Set G) := d.hVW.trans d.late_W_le_N_K'
   have hCN : V ≤ Subgroup.normalizer ((K ⊔ K' : Subgroup G) : Set G) :=
-    fun v hv => late_mem_normalizer_supE (hVK hv) (hVK' hv)
+    fun v hv => mem_normalizer_sup_of_mem (hVK hv) (hVK' hv)
   have hV2 : IsPGroup 2 ↥V := Sec6Gen.isPGroup_of_mem_USet d.late_hΩ d.hV
   have hVsyl : IsSylow2In V V := ⟨le_rfl, hV2, fun V' hV' _ hle => le_antisymm hV' hle⟩
   have hVN : V ⊓ (K ⊔ K') ≤ R ⊔ R' := by

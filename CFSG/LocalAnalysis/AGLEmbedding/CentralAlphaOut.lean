@@ -2,6 +2,9 @@ module
 
 public import CFSG.LocalAnalysis.AGLEmbedding.KFacts
 public import CFSG.LocalAnalysis.AGLEmbedding.RankLemmas
+import CFSG.Mathlib.GroupTheory.Index
+import CFSG.Shared.LocalAnalysis.SectionRank.PRank
+import CFSG.Shared.Mathlib.GroupTheory.Sylow_4
 
 public section
 
@@ -13,19 +16,9 @@ section Sylow
 
 variable {G : Type*} [Group G] [Finite G]
 
-theorem relIndex_sup_left_eq_of_normal (K H : Subgroup G) [K.Normal] :
-    H.relIndex (K ⊔ H) = H.relIndex K := by
-  have h1 := Subgroup.relIndex_mul_relIndex (K ⊓ H) H (K ⊔ H) inf_le_right le_sup_right
-  have h2 := Subgroup.relIndex_mul_relIndex (K ⊓ H) K (K ⊔ H) inf_le_left le_sup_left
-  rw [Subgroup.inf_relIndex_right] at h1
-  rw [Subgroup.inf_relIndex_left, Subgroup.relIndex_sup_left] at h2
-  have hpos : 0 < K.relIndex H :=
-    Nat.pos_of_dvd_of_pos (Subgroup.relIndex_dvd_card K H) Nat.card_pos
-  exact Nat.eq_of_mul_eq_mul_left hpos (h1.trans (h2.symm.trans (mul_comm _ _)))
-
 theorem not_dvd_relIndex_sylow_of_normal {p : ℕ} [Fact p.Prime] (P : Sylow p G)
     (N : Subgroup G) [N.Normal] : ¬ p ∣ (P : Subgroup G).relIndex N := by
-  rw [← relIndex_sup_left_eq_of_normal N (P : Subgroup G)]
+  rw [← ABGLocalTools.relIndex_sup_eq_relIndex_of_normal N (P : Subgroup G)]
   exact fun h => P.not_dvd_index (h.trans (Subgroup.relIndex_dvd_index_of_le le_sup_right))
 
 theorem le_inf_sup_of_le_sup_of_normal {p : ℕ} [Fact p.Prime] (P : Sylow p G)
@@ -35,7 +28,7 @@ theorem le_inf_sup_of_le_sup_of_normal {p : ℕ} [Fact p.Prime] (P : Sylow p G)
   have hKH : K ⊔ H = K ⊔ C := by
     rw [hH, ← sup_assoc, sup_eq_left.mpr (inf_le_right : (P : Subgroup G) ⊓ K ≤ K)]
   have hcop : ¬ p ∣ H.relIndex (K ⊔ C) := by
-    rw [← hKH, relIndex_sup_left_eq_of_normal]
+    rw [← hKH, ABGLocalTools.relIndex_sup_eq_relIndex_of_normal]
     intro h
     refine not_dvd_relIndex_sylow_of_normal P K ?_
     rw [← Subgroup.inf_relIndex_right]

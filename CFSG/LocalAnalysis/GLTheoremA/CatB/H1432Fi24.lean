@@ -6,6 +6,8 @@ public import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.AlphaOrbSound
 public import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.MatOpsChecks
 public import CFSG.Sporadic.Bridge.Catalogue
 public import Certificates.Certificate9602
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
+import CFSG.Shared.Sporadic.Bridge.BBound
 
 public section
 
@@ -73,64 +75,6 @@ section Form
 
 variable {K X : Type} [Group K] [Group X] {p : ℕ} (D : ModuleSpec X p) (π : K →* X)
 
-theorem exists_commForm_of_log (hp : p.Prime) (hπ : Function.Surjective π)
-    (hker : π.ker = Subgroup.center K) (f : K → ZMod p)
-    (hfmul : ∀ z w, z ∈ Subgroup.center K → z ^ p = 1 → w ∈ Subgroup.center K →
-      w ^ p = 1 → f (z * w) = f z + f w) :
-    ∃ B : Matrix (Fin D.n) (Fin D.n) (ZMod p),
-      B.transpose = -B ∧ (∀ j, (D.M j).transpose * B * D.M j = B) ∧
-      ∀ x ∈ D.span.comap π, ∀ y ∈ D.span.comap π, ∀ c d, π x = D.elt c → π y = D.elt d →
-        f ⁅x, y⁆ = ∑ i, c i * ∑ k, d k * B i k := by
-  have := Fact.mk hp
-  have hf1 : f 1 = 0 := by
-    have h0 := hfmul 1 1 (one_mem _) (one_pow p) (one_mem _) (one_pow p)
-    rwa [mul_one, left_eq_add] at h0
-  have hfinv : ∀ {u v : X}, u ∈ D.span → v ∈ D.span →
-      f (coverComm π hπ u v)⁻¹ = -f (coverComm π hπ u v) := by
-    intro u v hu hv
-    have h1 := D.coverComm_mem_center π hπ hker hu hv
-    have h2 := D.coverComm_pow π hπ hker hu hv
-    have h := hfmul _ _ (inv_mem h1) (by rw [inv_pow, h2, inv_one]) h1 h2
-    rw [inv_mul_cancel, hf1] at h
-    exact eq_neg_of_add_eq_zero_left h.symm
-  let b : (Fin D.n → ZMod p) → (Fin D.n → ZMod p) → ZMod p :=
-    fun c d => f (coverComm π hπ (D.elt c) (D.elt d))
-  have hb1 : ∀ c c' d, b (c + c') d = b c d + b c' d := fun c c' d => by
-    simp only [b, D.elt_add, D.coverComm_mul_left π hπ hker (D.elt_mem c') (D.elt_mem d)]
-    exact hfmul _ _ (D.coverComm_mem_center π hπ hker (D.elt_mem c) (D.elt_mem d))
-      (D.coverComm_pow π hπ hker (D.elt_mem c) (D.elt_mem d))
-      (D.coverComm_mem_center π hπ hker (D.elt_mem c') (D.elt_mem d))
-      (D.coverComm_pow π hπ hker (D.elt_mem c') (D.elt_mem d))
-  have hb2 : ∀ c d d', b c (d + d') = b c d + b c d' := fun c d d' => by
-    simp only [b, D.elt_add, D.coverComm_mul_right π hπ hker (D.elt_mem c) (D.elt_mem d)
-      (D.elt_mem d')]
-    exact hfmul _ _ (D.coverComm_mem_center π hπ hker (D.elt_mem c) (D.elt_mem d))
-      (D.coverComm_pow π hπ hker (D.elt_mem c) (D.elt_mem d))
-      (D.coverComm_mem_center π hπ hker (D.elt_mem c) (D.elt_mem d'))
-      (D.coverComm_pow π hπ hker (D.elt_mem c) (D.elt_mem d'))
-  let B : Matrix (Fin D.n) (Fin D.n) (ZMod p) :=
-    Matrix.of fun i k => b (Pi.single i 1) (Pi.single k 1)
-  have hexp : ∀ c d, b c d = ∑ i, c i * ∑ k, d k * B i k := fun c d => by
-    rw [eq_sum_of_map_add (F := fun c => b c d) (fun c c' => hb1 c c' d) c]
-    refine Finset.sum_congr rfl fun i _ => ?_
-    rw [eq_sum_of_map_add (F := b (Pi.single i 1)) (hb2 (Pi.single i 1)) d]
-    rfl
-  refine ⟨B, ?_, fun j => ?_, ?_⟩
-  · ext i k
-    simp only [B, b, Matrix.transpose_apply, Matrix.neg_apply, Matrix.of_apply]
-    rw [coverComm_swap π hπ, hfinv (D.elt_mem _) (D.elt_mem _)]
-  · ext i k
-    have h1 : B i k = b (fun l => D.M j l i) (fun l => D.M j l k) := by
-      simp only [B, b, Matrix.of_apply, D.elt_col, D.elt_single,
-        D.coverComm_conj π hπ hker _ (D.a_mem_span i) (D.a_mem_span k)]
-    rw [h1, hexp]
-    simp only [Matrix.mul_apply, Matrix.transpose_apply, Finset.sum_mul, Finset.mul_sum]
-    rw [Finset.sum_comm]
-    exact Finset.sum_congr rfl fun _ _ => Finset.sum_congr rfl fun _ _ => by ring
-  · intro x _ y _ c d hxc hyd
-    rw [commutatorElement_eq_coverComm π hπ hker, hxc, hyd]
-    exact hexp c d
-
 theorem commute_of_noAlt_any (hp : p.Prime) (hπ : Function.Surjective π)
     (hker : π.ker = Subgroup.center K) (hD : D.NoAlt) :
     ∀ x ∈ D.span.comap π, ∀ y ∈ D.span.comap π, x * y = y * x := by
@@ -151,44 +95,6 @@ theorem commute_of_noAlt_any (hp : p.Prime) (hπ : Function.Surjective π)
 end Form
 
 section Witness
-
-theorem actsBy_pow {X : Type} [Group X] {p : ℕ} [Fact p.Prime] (D : ModuleSpec X p) {g : X}
-    {A : Matrix (Fin D.n) (Fin D.n) (ZMod p)} (h : ActsBy D g A) : ∀ n : ℕ, ActsBy D (g ^ n) (A ^ n)
-  | 0 => by simpa using actsBy_one D
-  | n + 1 => by
-    rw [pow_succ, pow_succ]
-    exact actsBy_mul D (actsBy_pow D h n) h
-
-theorem actsBy_unique {X : Type} [Group X] {p : ℕ} [Fact p.Prime] (D : ModuleSpec X p) {g : X}
-    {A B : Matrix (Fin D.n) (Fin D.n) (ZMod p)} (hA : ActsBy D g A) (hB : ActsBy D g B) : A = B := by
-  have : NeZero p := ⟨(Fact.out : p.Prime).ne_zero⟩
-  ext k i
-  have h := (conj_elt D hA (Pi.single i 1)).symm.trans (conj_elt D hB (Pi.single i 1))
-  have := congrFun (D.elt_injective h) k
-  simpa [Matrix.mulVec_single_one] using this
-
-theorem card_comap_center {Y : Type} [Group Y] [Finite Y] (H : Subgroup (Y ⧸ Subgroup.center Y)) :
-    Nat.card (H.comap (QuotientGroup.mk' (Subgroup.center Y))) =
-      Nat.card (Subgroup.center Y) * Nat.card H := by
-  set π := QuotientGroup.mk' (Subgroup.center Y)
-  let ψ : ↥(H.comap π) →* ↥H := (π.comp (H.comap π).subtype).codRestrict H (fun x => x.2)
-  have hψ : Function.Surjective ψ := by
-    rintro ⟨h, hh⟩
-    obtain ⟨y, rfl⟩ := QuotientGroup.mk'_surjective (Subgroup.center Y) h
-    exact ⟨⟨y, hh⟩, rfl⟩
-  have hk : Nat.card ψ.ker = Nat.card (Subgroup.center Y) := by
-    refine Nat.card_congr
-      { toFun := fun x => ⟨x.1.1, by
-          have h1 : ψ x.1 = 1 := x.2
-          have h2 : π x.1.1 = 1 := congrArg Subtype.val h1
-          exact (QuotientGroup.eq_one_iff _).1 h2⟩
-        invFun := fun z => ⟨⟨z.1, by
-          show π z.1 ∈ H
-          rw [show π z.1 = 1 from (QuotientGroup.eq_one_iff _).2 z.2]
-          exact H.one_mem⟩, Subtype.ext ((QuotientGroup.eq_one_iff _).2 z.2)⟩
-        left_inv := fun x => rfl
-        right_inv := fun z => rfl }
-  rw [← Subgroup.card_ker_mul_card_of_surjective hψ, hk]
 
 theorem hasTwoLocalWitness_of_spec {Y : Type} [Group Y] [Finite Y]
     (D : ModuleSpec (Y ⧸ Subgroup.center Y) 3) (hD : D.NoAlt) {w : Y ⧸ Subgroup.center Y}
@@ -263,7 +169,7 @@ theorem hasTwoLocalWitness_of_spec {Y : Type} [Group Y] [Finite Y]
   have hΩcard : 3 ^ r ≤ Nat.card Ω := by
     have h1 := Subgroup.card_ker_mul_card_range κ
     have h2 : Nat.card κ.range ≤ Nat.card (Subgroup.center Y) := Subgroup.card_le_card_group _
-    have h3 := card_comap_center Ebar
+    have h3 := EvenSporadicStandard.Induction.Cover.card_comap_mk Ebar
     have hZ : 0 < Nat.card (Subgroup.center Y) := Nat.card_pos
     rw [← hκ]
     have h4 : Nat.card (Subgroup.center Y) * Nat.card Ebar ≤
@@ -286,10 +192,10 @@ theorem hasTwoLocalWitness_of_spec {Y : Type} [Group Y] [Finite Y]
     by_contra hodd
     have hodd' : Odd (orderOf w) := Nat.odd_iff.2 (Nat.two_dvd_ne_zero.1 hodd)
     obtain ⟨k, hk⟩ := hodd'
-    have hpow := actsBy_pow D hw (orderOf w + 1)
+    have hpow := R3.actsBy_pow D hw (orderOf w + 1)
     rw [pow_succ, pow_orderOf_eq_one, one_mul, hk,
       show 2 * k + 1 + 1 = 2 * (k + 1) by ring, pow_mul, sq, hA2, one_pow] at hpow
-    exact hA1 (actsBy_unique D hw hpow)
+    exact hA1 (HardMathSupport.Timmesfeld.SporadicRank.actsBy_unique D hw hpow)
   set u := w ^ (orderOf w / 2) with hu
   have hu2 : orderOf u = 2 := orderOf_pow_orderOf_div hwo hw2
   set R : Subgroup (Y ⧸ Subgroup.center Y) := Subgroup.zpowers u
@@ -357,7 +263,7 @@ theorem hasTwoLocalWitness_of_modCheckV {M V : Type} [Inhabited M] {O : Ops M V}
   have hA : DS.NoAlt := fun B hB hinv => noAlt_of_altOK halt B hB hinv
   let D' := DS.map ψ.toMonoidHom ψ.injective
   have hD' : D'.NoAlt := hA
-  exact hasTwoLocalWitness_of_spec D' hD' (actsBy_pow D' (actsBy_g D' j) k) hA2 hA1 v hv hind
+  exact hasTwoLocalWitness_of_spec D' hD' (R3.actsBy_pow D' (actsBy_g D' j) k) hA2 hA1 v hv hind
 
 end Cert
 
@@ -391,7 +297,7 @@ theorem i1432WitFi24_holds : I1432WitFi24 := by
   obtain ⟨i, hi, ⟨e⟩⟩ := hcat
   simp only [S8.sporIs] at hi
   subst hi
-  obtain ⟨b⟩ := CFSG.Sporadic.Bridge.nonempty_carrier_mulEquiv_group .Fi24Prime
+  obtain ⟨b⟩ := RankThree.PartOne.TCB.nonempty_carrier_mulEquiv_group .Fi24Prime
   let ψ0 : NativeSporadic.Carrier .Fi24Prime ≃*
       (certMonoid 3 781 NativeSporadic.Fi24primeSeed1 NativeSporadic.Fi24primeSeed2)ˣ :=
     MulEquiv.refl _

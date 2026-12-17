@@ -63,7 +63,7 @@ theorem sec8_outer_exists_l (h34 : Stroth34Statement) {hc : Ctx M Q Z B} {n : �
     exact hc.Vt_le_Q _
   have hZP : Z ≤ conjSubgroup g (Vt M (LB M Q B) B Z t) := by
     have h1 : conjSubgroup g Z ≤ conjSubgroup g (Vt M (LB M Q B) B Z t) :=
-      Subgroup.map_mono sec39_Z_le_Vt
+      Subgroup.map_mono aux_Z_le_Vt
     rwa [hZg] at h1
   have hnormL : ∀ l ∈ LB M Q B,
       conjSubgroup l (conjSubgroup g (Vt M (LB M Q B) B Z t)) =
@@ -86,7 +86,7 @@ theorem sec8_outer_exists_l (h34 : Stroth34Statement) {hc : Ctx M Q Z B} {n : �
   obtain ⟨Mo, iMo, iAct, κ, hκ⟩ := exists_sectionModule hsec
   have : Finite Mo := hκ.finite
   have hcardP : Nat.card ↥(conjSubgroup g (Vt M (LB M Q B) B Z t)) = Nat.card Z ^ (2 * m + 1) :=
-    (card_conjSubgroup g (Vt M (LB M Q B) B Z t)).trans hsp.card_V
+    (natCard_conjSubgroup g (Vt M (LB M Q B) B Z t)).trans hsp.card_V
   have hcardS : Nat.card ↥(conjSubgroup g (Vt M (LB M Q B) B Z t)) = Nat.card Z * Nat.card Mo :=
     natCard_eq_of_isSecMod hZP hκ
   have hZpos : 0 < Nat.card Z := by
@@ -148,7 +148,7 @@ theorem sec8_outer_exists_l (h34 : Stroth34Statement) {hc : Ctx M Q Z B} {n : �
   have hCQt := (stroth_3_5 h34 hc h.hs.toSec5.width h.hs.toSec5.n_gt h.hs.toSec5.noA2
     h.hs.toSec5.gen).2.1
   rw [hCQt] at hmemC
-  have hBZV : B ⊔ Z ≤ Vt M (LB M Q B) B Z t := sup_le (hc.B_le_Vt htL) sec39_Z_le_Vt
+  have hBZV : B ⊔ Z ≤ Vt M (LB M Q B) B Z t := sup_le (hc.B_le_Vt htL) aux_Z_le_Vt
   have hvV : (v : G) ∈ Vt M (LB M Q B) B Z t := hBZV hmemC
   have hmemI : (v : G) ∈ Vt M (LB M Q B) B Z t ⊓ conjSubgroup g (Vt M (LB M Q B) B Z t) :=
     Subgroup.mem_inf.mpr ⟨hvV, v.2⟩
@@ -175,7 +175,7 @@ theorem sec8_outer_claimB (hD' : Sec8DPrimeStatement) (hS : Sec8StrongClosureSta
   have hlM : l ∈ M := hc.LB_le_M hl
   have hgN : g ∈ Subgroup.normalizer (Q : Set G) := hc.hyp.Q_normal.2 h.hg
   have hxM : g * t * g⁻¹ ∈ M := M.mul_mem (M.mul_mem h.hg htM) (M.inv_mem h.hg)
-  have hZV0 : Z ≤ Vt M (LB M Q B) B Z t := sec39_Z_le_Vt
+  have hZV0 : Z ≤ Vt M (LB M Q B) B Z t := aux_Z_le_Vt
   have hVV1 : Vt M (LB M Q B) B Z t ≤ Sec8V1 M Q Z B t r :=
     le_inf le_sup_right le_sup_right
   have hlR : l ∈ Rt M (LB M Q B) t := le_Rt (M := M) (LB M Q B) ht hl

@@ -225,7 +225,7 @@ theorem b53Hyp_autSub {V₁ V₂ : Subgroup V} (hsup : V₁ ⊔ V₂ = ⊤) (hin
       have hmem : resG hst ⟨b, hB.2 hb⟩ ∈ autSub B V₂ :=
         mem_autSub.2 ⟨⟨b, hBst hb⟩, hb, rfl⟩
       refine ⟨⟨b, hB.2 hb⟩, ?_, rfl⟩
-      exact (B6.le_ffJ hoff) hmem
+      exact (B19.le_ffJ hoff) hmem
     intro φ hφ
     have hφ' : φ ∈ (resG hst).range := autSub_eq_range hst ▸ hφ
     obtain ⟨g, rfl⟩ := hφ'

@@ -9,6 +9,8 @@ import CFSG.Certificates.Kernel.L34KSnd.DerData
 import CFSG.Certificates.Kernel.BfsPinSetSound
 import CFSG.Certificates.Kernel.Spor.RawOrbEval
 public import CFSG.Certificates.Kernel.HeSylKSound
+import CFSG.Init.Data.Array.Basic
+import CFSG.Shared.Certificates.Kernel.Spor.RawSiftK
 
 public section
 
@@ -36,21 +38,21 @@ theorem enum_sound {n w : Nat} {gs : Array Tab} {cap ng N L K ew : Nat}
     (enumBFS n gs cap).tabs = pts n w N T ∧ enumOK n gs (enumBFS n gs cap) = true := by
   have hh := P.head
   unfold headK at hh
-  obtain ⟨hsz, hh⟩ := CFSG.KC.L34KSnd.andB_iff.1 hh
-  obtain ⟨hG, hh⟩ := CFSG.KC.L34KSnd.andB_iff.1 hh
-  obtain ⟨hT0, hh⟩ := CFSG.KC.L34KSnd.andB_iff.1 hh
-  obtain ⟨hC0, hCK⟩ := CFSG.KC.L34KSnd.andB_iff.1 hh
+  obtain ⟨hsz, hh⟩ := SortTree.andB_true_iff.1 hh
+  obtain ⟨hG, hh⟩ := SortTree.andB_true_iff.1 hh
+  obtain ⟨hT0, hh⟩ := SortTree.andB_true_iff.1 hh
+  obtain ⟨hC0, hCK⟩ := SortTree.andB_true_iff.1 hh
   have hT0' : T 0 = pidn n w := Nat.eq_of_beq_eq_true hT0
   have hC0' : C 0 = 1 := Nat.eq_of_beq_eq_true hC0
   have hCK' : C K = N := Nat.eq_of_beq_eq_true hCK
   have hcan : ∀ i < N, canonK n w (mask w) (n * w) (T i) = true :=
     CFSG.KC.L34KSnd.canon_of_canonSl P.hN P.hL fun s hs =>
-      (CFSG.KC.L34KSnd.andB_iff.1 (P.sl s hs)).1
+      (SortTree.andB_true_iff.1 (P.sl s hs)).1
   have hinj := CFSG.KC.L34KSnd.inj_of_distSl P.hN P.hL fun s hs =>
-    (CFSG.KC.L34KSnd.andB_iff.1 (CFSG.KC.L34KSnd.andB_iff.1 (P.sl s hs)).2).2
+    (SortTree.andB_true_iff.1 (SortTree.andB_true_iff.1 (P.sl s hs)).2).2
   have hrun : runFW ng (lstep n w G) T E ew N 0 1 = N := by
     have := CFSG.KC.L34KSnd.runFW_blocks L C K fun s hs =>
-      (CFSG.KC.L34KSnd.andB_iff.1 (CFSG.KC.L34KSnd.andB_iff.1 (P.sl s hs)).2).1
+      (SortTree.andB_true_iff.1 (SortTree.andB_true_iff.1 (P.sl s hs)).2).1
     rw [hC0', hCK', ← P.hN] at this
     exact this
   have hGc : ∀ k < ng, canonK n w (mask w) (n * w) (G k) = true := fun k hk =>
@@ -61,10 +63,10 @@ theorem enum_sound {n w : Nat} {gs : Array Tab} {cap ng N L K ew : Nat}
       step := fun j hj h hh => by
         unfold leftStep lstep
         rw [P.bind j hj]
-        exact CFSG.KC.L34KSnd.comp_unpack' (hGc j hj) (hcan h hh) }
+        exact KD.LQT.HO.comp_unp (hGc j hj) (hcan h hh) }
   have hroot : idTab n = unpack n w (T 0) := by
     rw [hT0']
-    exact CFSG.KC.L34KSnd.idTab_unpack' hsz
+    exact PEnum.idTab_unpack hsz
   obtain ⟨h1, h2⟩ := CFSG.KC.L34KSnd.bfs_of_runW PW hrun hroot P.cap
   unfold enumBFS enumOK pts
   rw [P.size]
@@ -84,17 +86,17 @@ theorem orbit_sound {n w : Nat} {gs : Array Tab} {x : Tab} {cap ng N ew P0 : Nat
       orbitOK n gs (gs.map (invTab n)) x (orbitBFS n gs (gs.map (invTab n)) x cap) = true := by
   have hh := P.ok
   unfold orbK at hh
-  obtain ⟨-, hh⟩ := CFSG.KC.L34KSnd.andB_iff.1 hh
-  obtain ⟨hG, hh⟩ := CFSG.KC.L34KSnd.andB_iff.1 hh
-  obtain ⟨hGI, hh⟩ := CFSG.KC.L34KSnd.andB_iff.1 hh
-  obtain ⟨hT0, hh⟩ := CFSG.KC.L34KSnd.andB_iff.1 hh
-  obtain ⟨hcan, hh⟩ := CFSG.KC.L34KSnd.andB_iff.1 hh
-  obtain ⟨hrun, hdist⟩ := CFSG.KC.L34KSnd.andB_iff.1 hh
+  obtain ⟨-, hh⟩ := SortTree.andB_true_iff.1 hh
+  obtain ⟨hG, hh⟩ := SortTree.andB_true_iff.1 hh
+  obtain ⟨hGI, hh⟩ := SortTree.andB_true_iff.1 hh
+  obtain ⟨hT0, hh⟩ := SortTree.andB_true_iff.1 hh
+  obtain ⟨hcan, hh⟩ := SortTree.andB_true_iff.1 hh
+  obtain ⟨hrun, hdist⟩ := SortTree.andB_true_iff.1 hh
   have hT0' : T 0 = P0 := Nat.eq_of_beq_eq_true hT0
   have hgen : ∀ k < ng, canonK n w (mask w) (n * w) (G k) = true ∧
       canonK n w (mask w) (n * w) (GI k) = true ∧ pcomp n w (mask w) (G k) (GI k) = pidn n w :=
     fun k hk => by
-      obtain ⟨a, b⟩ := CFSG.KC.L34KSnd.andB_iff.1 (CFSG.KS.Raw.Orb.allN_iff.1 hG k hk)
+      obtain ⟨a, b⟩ := SortTree.andB_true_iff.1 (CFSG.KS.Raw.Orb.allN_iff.1 hG k hk)
       exact ⟨a, CFSG.KS.Raw.Orb.allN_iff.1 hGI k hk, Nat.eq_of_beq_eq_true b⟩
   obtain ⟨hinv, hok⟩ := CFSG.KC.L34KSnd.invsOK_of_pcomp P.size P.bind hgen
   have hcan' : ∀ i < N, canonK n w (mask w) (n * w) (T i) = true := fun i hi =>
@@ -118,8 +120,8 @@ theorem orbit_sound {n w : Nat} {gs : Array Tab} {x : Tab} {cap ng N ew P0 : Nat
       step := fun j hj h hh => by
         obtain ⟨hGj, hGIj, -⟩ := hgen j hj
         unfold conjStep conjTab cstep
-        rw [P.bind j hj, hinv j hj, CFSG.KC.L34KSnd.comp_unpack' hGj (hcan' h hh),
-          CFSG.KC.L34KSnd.comp_unpack' (canonK_pcomp hGj (hcan' h hh)) hGIj,
+        rw [P.bind j hj, hinv j hj, KD.LQT.HO.comp_unp hGj (hcan' h hh),
+          KD.LQT.HO.comp_unp (canonK_pcomp hGj (hcan' h hh)) hGIj,
           CFSG.KC.L34KSnd.pcomp_assoc' hGj (hcan' h hh) hGIj] }
   have hroot : x = unpack n w (T 0) := by
     rw [P.root, hT0']
@@ -134,13 +136,13 @@ theorem normal_sound {n w ng ngS N NW : Nat} {gs gsS : Array Tab} {G GI GS T : N
     (h : normK n w ng G GI ngS GS N T NW = true) :
     normalOK n (pts n w N T) gs (gs.map (invTab n)) gsS = true := by
   unfold normK at h
-  obtain ⟨h1, h23⟩ := CFSG.KC.L34KSnd.andB_iff.1 h
-  obtain ⟨h2, h3⟩ := CFSG.KC.L34KSnd.andB_iff.1 h23
+  obtain ⟨h1, h23⟩ := SortTree.andB_true_iff.1 h
+  obtain ⟨h2, h3⟩ := SortTree.andB_true_iff.1 h23
   have hgen : ∀ k < ng, canonK n w (mask w) (n * w) (G k) = true ∧
       canonK n w (mask w) (n * w) (GI k) = true ∧ pcomp n w (mask w) (G k) (GI k) = pidn n w :=
     fun k hk => by
-      obtain ⟨a, b⟩ := CFSG.KC.L34KSnd.andB_iff.1 (CFSG.KS.Raw.Orb.allN_iff.1 h1 k hk)
-      obtain ⟨c, d⟩ := CFSG.KC.L34KSnd.andB_iff.1 a
+      obtain ⟨a, b⟩ := SortTree.andB_true_iff.1 (CFSG.KS.Raw.Orb.allN_iff.1 h1 k hk)
+      obtain ⟨c, d⟩ := SortTree.andB_true_iff.1 a
       exact ⟨c, d, Nat.eq_of_beq_eq_true b⟩
   have hS : ∀ i < ngS, canonK n w (mask w) (n * w) (GS i) = true := fun i hi =>
     CFSG.KS.Raw.Orb.allN_iff.1 h2 i hi
@@ -152,23 +154,23 @@ theorem normal_sound {n w ng ngS N NW : Nat} {gs gsS : Array Tab} {G GI GS T : N
   rw [hg.1] at hj
   rw [hs.1] at hi
   have hw := CFSG.KS.Raw.Orb.allN_iff.1 (CFSG.KS.Raw.Orb.allN_iff.1 h3 j hj) i hi
-  rw [CFSG.KC.BfsPin.strictB_app, CFSG.KC.BfsPin.strictB_app] at hw
-  obtain ⟨hpq, he⟩ := CFSG.KC.L34KSnd.andB_iff.1 hw
-  obtain ⟨hp, hq⟩ := CFSG.KC.L34KSnd.andB_iff.1 hpq
-  obtain ⟨e1, e2⟩ := CFSG.KC.L34KSnd.andB_iff.1 he
+  rw [CFSG.KS.Raw.strictB_eq, CFSG.KS.Raw.strictB_eq] at hw
+  obtain ⟨hpq, he⟩ := SortTree.andB_true_iff.1 hw
+  obtain ⟨hp, hq⟩ := SortTree.andB_true_iff.1 hpq
+  obtain ⟨e1, e2⟩ := SortTree.andB_true_iff.1 he
   obtain ⟨hGj, hGIj, -⟩ := hgen j hj
   have hGSi := hS i hi
   have c1 : conjTab n (unpack n w (G j)) (unpack n w (GI j)) (unpack n w (GS i)) =
       unpack n w (pcomp n w (mask w) (G j) (pcomp n w (mask w) (GS i) (GI j))) := by
     unfold conjTab
-    rw [CFSG.KC.L34KSnd.comp_unpack' hGj hGSi,
-      CFSG.KC.L34KSnd.comp_unpack' (canonK_pcomp hGj hGSi) hGIj,
+    rw [KD.LQT.HO.comp_unp hGj hGSi,
+      KD.LQT.HO.comp_unp (canonK_pcomp hGj hGSi) hGIj,
       CFSG.KC.L34KSnd.pcomp_assoc' hGj hGSi hGIj]
   have c2 : conjTab n (unpack n w (GI j)) (unpack n w (G j)) (unpack n w (GS i)) =
       unpack n w (pcomp n w (mask w) (GI j) (pcomp n w (mask w) (GS i) (G j))) := by
     unfold conjTab
-    rw [CFSG.KC.L34KSnd.comp_unpack' hGIj hGSi,
-      CFSG.KC.L34KSnd.comp_unpack' (canonK_pcomp hGIj hGSi) hGj,
+    rw [KD.LQT.HO.comp_unp hGIj hGSi,
+      KD.LQT.HO.comp_unp (canonK_pcomp hGIj hGSi) hGj,
       CFSG.KC.L34KSnd.pcomp_assoc' hGIj hGSi hGj]
   rw [hinv j hj, hg.2 j hj, hs.2 i hi, Bool.and_eq_true, c1, c2]
   exact ⟨CFSG.KC.L34KSnd.found_pts (Nat.blt_eq.mp hp) (Nat.eq_of_beq_eq_true e1),
@@ -195,23 +197,23 @@ theorem rpass_sound {n w N L K : Nat} {gsS : Array Tab} {OA : Array (Array Tab)}
       exact Nat.div_lt_of_lt_mul hk
     have h1 := h (k / L) hs'
     unfold rPassSl at h1
-    rw [CFSG.KC.BfsPin.strictB_app] at h1
+    rw [CFSG.KS.Raw.strictB_eq] at h1
     have h2 := CFSG.KS.Raw.Orb.allN_iff.1 h1 (k % L) (Nat.mod_lt _ hL)
     have e : Nat.add (Nat.mul L (k / L)) (k % L) = k := Nat.div_add_mod k L
-    rw [e, CFSG.KC.BfsPin.strictB_app, CFSG.KC.BfsPin.strictB_app] at h2
-    obtain ⟨h3, h4⟩ := CFSG.KC.L34KSnd.andB_iff.1 h2
+    rw [e, CFSG.KS.Raw.strictB_eq, CFSG.KS.Raw.strictB_eq] at h2
+    obtain ⟨h3, h4⟩ := SortTree.andB_true_iff.1 h2
     refine ⟨fun hcomm => ?_, ?_⟩
-    · rcases CFSG.KC.L34KSnd.orB_iff.1 h3 with h5 | h5
-      · cases hcomm.symm.trans (CFSG.KC.L34KSnd.notB_iff.1 h5)
+    · rcases Sporadic.Co1.Module.Odd.orB73.1 h3 with h5 | h5
+      · cases hcomm.symm.trans (U45.notB45.1 h5)
       · exact Nat.eq_of_beq_eq_true h5
-    · rcases CFSG.KC.L34KSnd.orB_iff.1 h4 with h5 | h5
+    · rcases Sporadic.Co1.Module.Odd.orB73.1 h4 with h5 | h5
       · exact Or.inl (Nat.eq_of_beq_eq_true h5)
-      · rcases CFSG.KC.L34KSnd.orB_iff.1 h5 with h6 | h6
-        · exact Or.inr (Or.inl (CFSG.KC.L34KSnd.notB_iff.1 h6))
-        · rw [CFSG.KC.BfsPin.strictB_app, CFSG.KC.BfsPin.strictB_app,
-            CFSG.KC.BfsPin.strictB_app] at h6
-          obtain ⟨h7, h8⟩ := CFSG.KC.L34KSnd.andB_iff.1 h6
-          obtain ⟨h9, h10⟩ := CFSG.KC.L34KSnd.andB_iff.1 h8
+      · rcases Sporadic.Co1.Module.Odd.orB73.1 h5 with h6 | h6
+        · exact Or.inr (Or.inl (U45.notB45.1 h6))
+        · rw [CFSG.KS.Raw.strictB_eq, CFSG.KS.Raw.strictB_eq,
+            CFSG.KS.Raw.strictB_eq] at h6
+          obtain ⟨h7, h8⟩ := SortTree.andB_true_iff.1 h6
+          obtain ⟨h9, h10⟩ := SortTree.andB_true_iff.1 h8
           exact Or.inr (Or.inr ⟨_, Nat.blt_eq.mp h7, _, Nat.blt_eq.mp h9,
             Nat.eq_of_beq_eq_true h10⟩)
   refine ⟨?_, ?_⟩
@@ -227,7 +229,7 @@ theorem rpass_sound {n w N L K : Nat} {gsS : Array Tab} {OA : Array (Array Tab)}
     rw [hab]
     cases hb : allN 3 (fun j => commPt n w (T k) (G j))
     · rfl
-    · rw [(key k hk).1 hb, ← CFSG.KC.L34KSnd.idTab_unpack' (CFSG.KC.L34KSnd.canon_sz (hc k hk))]
+    · rw [(key k hk).1 hb, ← PEnum.idTab_unpack (CFSG.KC.L34KSnd.canon_sz (hc k hk))]
       simp
   · unfold coverOK pts
     refine CFSG.KS.BfsReplay.allBelow_iff.2 fun k hk => ?_
@@ -237,7 +239,7 @@ theorem rpass_sound {n w N L K : Nat} {gsS : Array Tab} {OA : Array (Array Tab)}
     simp only [Bool.or_eq_true]
     rcases (key k hk).2 with h1 | h1 | ⟨o, ho, j, hj, e⟩
     · left; left
-      rw [h1, ← CFSG.KC.L34KSnd.idTab_unpack' hsz]
+      rw [h1, ← PEnum.idTab_unpack hsz]
       exact beq_self_eq_true _
     · left; right
       cases hb : (comp n (unpack n w (T k)) (unpack n w (T k)) == idTab n)
@@ -246,12 +248,12 @@ theorem rpass_sound {n w N L K : Nat} {gsS : Array Tab} {OA : Array (Array Tab)}
         rw [h1] at h2
         cases h2
     · right
-      rw [CFSG.KC.L34KSnd.anyBelow_iff]
+      rw [MaxD2.anyBelow_iff]
       have ho' : o < OA.size := by
         rw [hO.1]
         exact ho
       refine ⟨o, ho', ?_⟩
-      rw [CFSG.KC.L34KSnd.map_get indexOf ho', hO.2 o ho]
+      rw [map_get! indexOf ho', hO.2 o ho]
       unfold pts
       exact CFSG.KC.L34KSnd.found_pts hj e
 
@@ -261,12 +263,12 @@ theorem notIn_sound {n w N r : Nat} {T : Nat → Nat} {x : Tab} (hx : x = unpack
     notInOK (pts n w N T) x = true := by
   subst hx
   unfold notInK at h
-  rw [CFSG.KC.BfsPin.strictB_app] at h
+  rw [CFSG.KS.Raw.strictB_eq] at h
   unfold notInOK pts
   refine CFSG.KS.BfsReplay.allBelow_iff.2 fun k hk => ?_
   rw [Array.size_ofFn] at hk
   rw [CFSG.KC.L34KSnd.pts_get hk, CFSG.KC.L34KSnd.beq_unpack (hc k hk) hr,
-    CFSG.KC.L34KSnd.notB_iff.1 (CFSG.KS.Raw.Orb.allN_iff.1 h k hk)]
+    U45.notB45.1 (CFSG.KS.Raw.Orb.allN_iff.1 h k hk)]
   rfl
 
 theorem disjoint_sound {n w : Nat} {OA : Array (Array Tab)} {rs : Array Tab}
@@ -281,7 +283,7 @@ theorem disjoint_sound {n w : Nat} {OA : Array (Array Tab)} {rs : Array Tab}
   refine CFSG.KS.BfsReplay.allBelow_iff.2 fun i hi =>
     CFSG.KS.BfsReplay.allBelow_iff.2 fun j hj => ?_
   have h1 := CFSG.KS.Raw.Orb.allN_iff.1 (CFSG.KS.Raw.Orb.allN_iff.1 h i hi) j hj
-  rcases CFSG.KC.L34KSnd.orB_iff.1 h1 with h2 | h2
+  rcases Sporadic.Co1.Module.Odd.orB73.1 h1 with h2 | h2
   · rw [Nat.eq_of_beq_eq_true h2]
     simp
   · rw [hO.2 i hi, (hr.2 j hj).1, notIn_sound (r := R j) rfl (hr.2 j hj).2 (hc i hi) h2,
@@ -296,12 +298,12 @@ theorem involution_sound {n w : Nat} {rs : Array Tab} {R : Nat → Nat}
     (allBelow 4 fun i => comp n rs[i]! rs[i]! == idTab n && !(rs[i]! == idTab n)) = true := by
   refine CFSG.KS.BfsReplay.allBelow_iff.2 fun i hi => ?_
   obtain ⟨e, hR⟩ := hr.2 i hi
-  obtain ⟨h2, h3⟩ := CFSG.KC.L34KSnd.andB_iff.1 (CFSG.KS.Raw.Orb.allN_iff.1 h i hi)
+  obtain ⟨h2, h3⟩ := SortTree.andB_true_iff.1 (CFSG.KS.Raw.Orb.allN_iff.1 h i hi)
   have hsz := CFSG.KC.L34KSnd.canon_sz hR
   have h2' : pcomp n w (mask w) (R i) (R i) = pidn n w := Nat.eq_of_beq_eq_true h2
-  rw [e, CFSG.KC.L34KSnd.comp_unpack' hR hR, h2', CFSG.KC.L34KSnd.idTab_unpack' hsz,
+  rw [e, KD.LQT.HO.comp_unp hR hR, h2', PEnum.idTab_unpack hsz,
     CFSG.KC.L34KSnd.beq_unpack hR (CFSG.KC.L34KSnd.canon_pidn hsz),
-    CFSG.KC.L34KSnd.notB_iff.1 h3]
+    U45.notB45.1 h3]
   simp
 
 theorem cent_sound {n w N r m : Nat} {T I CT : Nat → Nat} {x : Tab} (hx : x = unpack n w r)
@@ -310,18 +312,18 @@ theorem cent_sound {n w N r m : Nat} {T I CT : Nat → Nat} {x : Tab} (hx : x = 
     centTabs n (pts n w N T) x = pts n w m CT := by
   subst hx
   unfold centK at h
-  rw [CFSG.KC.BfsPin.strictB_app] at h
-  obtain ⟨hm, hI⟩ := CFSG.KC.L34KSnd.andB_iff.1 h
+  rw [CFSG.KS.Raw.strictB_eq] at h
+  obtain ⟨hm, hI⟩ := SortTree.andB_true_iff.1 h
   have hIk : ∀ k < m, I k < N ∧ (k + 1 < m → I k < I (k + 1)) ∧
       commPt n w (T (I k)) r = true ∧ CT k = T (I k) := by
     intro k hk
     have h1 := CFSG.KS.Raw.Orb.allN_iff.1 hI k hk
-    rw [CFSG.KC.BfsPin.strictB_app] at h1
-    obtain ⟨h2, h3⟩ := CFSG.KC.L34KSnd.andB_iff.1 h1
-    obtain ⟨h4, h5⟩ := CFSG.KC.L34KSnd.andB_iff.1 h3
-    obtain ⟨h6, h7⟩ := CFSG.KC.L34KSnd.andB_iff.1 h5
+    rw [CFSG.KS.Raw.strictB_eq] at h1
+    obtain ⟨h2, h3⟩ := SortTree.andB_true_iff.1 h1
+    obtain ⟨h4, h5⟩ := SortTree.andB_true_iff.1 h3
+    obtain ⟨h6, h7⟩ := SortTree.andB_true_iff.1 h5
     refine ⟨Nat.blt_eq.mp h2, fun hk1 => ?_, h6, Nat.eq_of_beq_eq_true h7⟩
-    rcases CFSG.KC.L34KSnd.orB_iff.1 h4 with h8 | h8
+    rcases Sporadic.Co1.Module.Odd.orB73.1 h4 with h8 | h8
     · exact absurd (Nat.eq_of_beq_eq_true h8) (by omega)
     · exact Nat.blt_eq.mp h8
   have hcnt : ((List.range N).filter fun i => commPt n w (T i) r).length = m := by
@@ -395,9 +397,6 @@ theorem der_soundQ {n w m m' ng gs par lt dep iv IW W : Nat} {TT TI Q D PW CW : 
 
 theorem size_pts (n w N : Nat) (T : Nat → Nat) : (pts n w N T).size = N := Array.size_ofFn
 
-theorem andT {a b : Bool} (h : CFSG.KLie.CT.andB a b = true) : a = true ∧ b = true := by
-  cases a <;> cases b <;> simp_all [CFSG.KLie.CT.andB]
-
 theorem PinE.canon {n w : Nat} {gs : Array Tab} {cap ng N L K ew : Nat}
     {G T E C S SI : Nat → Nat} (P : PinE n w gs cap ng N L K ew G T E C S SI) :
     ∀ i < N, canonK n w (mask w) (n * w) (T i) = true := by
@@ -405,7 +404,7 @@ theorem PinE.canon {n w : Nat} {gs : Array Tab} {cap ng N L K ew : Nat}
   have hs : i / L < K := by
     rw [P.hN] at hi
     exact Nat.div_lt_of_lt_mul hi
-  have h := (andT (P.sl _ hs)).1
+  have h := (Co1LeafP.lp_andB (P.sl _ hs)).1
   unfold canonSl at h
   have e : Nat.add (Nat.mul L (i / L)) (i % L) = i := Nat.div_add_mod i L
   have := allN_spec h (i % L) (Nat.mod_lt _ P.hL)
@@ -417,15 +416,27 @@ theorem PinE.canonG {n w : Nat} {gs : Array Tab} {cap ng N L K ew : Nat}
     ∀ k < ng, canonK n w (mask w) (n * w) (G k) = true := by
   have h := P.head
   unfold headK at h
-  exact allN_spec (andT (andT h).2).1
+  exact allN_spec (Co1LeafP.lp_andB (Co1LeafP.lp_andB h).2).1
 
 theorem PinO.canon {n w : Nat} {gs : Array Tab} {x : Tab} {cap ng N ew P0 : Nat}
     {G GI T E S SI : Nat → Nat} (P : PinO n w gs x cap ng N ew P0 G GI T E S SI) :
     ∀ i < N, canonK n w (mask w) (n * w) (T i) = true := by
   have h := P.ok
   unfold orbK at h
-  exact allN_spec (andT (andT (andT (andT (andT h).2).2).2).2).1
+  exact allN_spec (Co1LeafP.lp_andB (Co1LeafP.lp_andB (Co1LeafP.lp_andB (Co1LeafP.lp_andB (Co1LeafP.lp_andB h).2).2).2).2).1
 
 end CFSG.KC.L34K
 
 end
+
+namespace CFSG.KC.L34Inv
+open CFSG.KS
+open CFSG.KS.Raw
+open CFSG.KC.L34K
+open CFSG.PSL3Four.Native
+variable {n : Nat} {w : Nat}
+
+public theorem pts_get' {N i : Nat} {T : Nat → Nat} (hi : i < N) :
+    (pts n w N T)[i]! = unpack n w (T i) := CFSG.KC.L34KSnd.pts_get hi
+
+end CFSG.KC.L34Inv

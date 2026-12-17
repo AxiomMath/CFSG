@@ -3,25 +3,13 @@ module
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec12L124Z4Prod
 public import CFSG.GroupTheory.ElemAbelianClosure
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec6Defs
+import CFSG.Shared.Mathlib.SetTheory.Cardinal.Finite_4
 
 public section
 
 namespace CFSG.OddStandard.SmallF3.Omega
 
 open Subgroup CFSG.Blueprint
-
-private theorem card_comap_of_surjective' {G H : Type*} [Group G] [Group H]
-    [Finite G] [Finite H] (f : G →* H) (hf : Function.Surjective f) (N : Subgroup H) :
-    Nat.card (N.comap f) = Nat.card f.ker * Nat.card N := by
-  have h1 := Subgroup.card_mul_index (N.comap f)
-  rw [Subgroup.index_comap_of_surjective _ hf] at h1
-  have h2 := Subgroup.card_ker_mul_card_range f
-  rw [MonoidHom.range_eq_top.mpr hf, Subgroup.card_top] at h2
-  have h3 := Subgroup.card_mul_index N
-  have hpos : 0 < N.index := Nat.pos_of_ne_zero Subgroup.index_ne_zero_of_finite
-  refine Nat.eq_of_mul_eq_mul_right hpos ?_
-  rw [h1, ← h2, ← h3]
-  ring
 
 theorem sec8t84_rank_lift {A : Type} [Group A] [Finite A] (N V : Subgroup A) [N.Normal]
     (hN : Odd (Nat.card N)) (hV : IsElemAb2 V 4) (hVN : ∀ v ∈ V, ∀ n ∈ N, v * n = n * v)
@@ -63,7 +51,7 @@ theorem sec8t84_rank_lift {A : Type} [Group A] [Finite A] (N V : Subgroup A) [N.
         simp only [map_mul, map_inv, hn1, hn2, mul_one]
         rw [hcomm.mul_inv_cancel, mul_inv_cancel]
       exact (QuotientGroup.eq_one_iff _).mp hker
-    · rw [sec124_card_sup hVN hd, hV.2]
+    · rw [card_sup_eq_mul hVN hd, hV.2]
       norm_num
   ·
     let sbar : A ⧸ N := QuotientGroup.mk' N s
@@ -88,7 +76,7 @@ theorem sec8t84_rank_lift {A : Type} [Group A] [Finite A] (N V : Subgroup A) [N.
         exact Subgroup.card_le_card_group E
       have h2 : k < 2 ^ k := Nat.lt_two_pow_self
       omega⟩
-    have hne : S.Nonempty := ⟨0, ⊥, bot_le, CFSG.Open.isElemAbelian_bot 2, by simp⟩
+    have hne : S.Nonempty := ⟨0, ⊥, bot_le, LocalAnalysis.UniquenessCase.PartOne.Section8.isElemAbelian_bot_aux 2, by simp⟩
     have h4 : (4 : ℕ) ∈ S := by
       have h := Nat.sSup_mem hne hbdd
       rwa [hS4] at h
@@ -120,9 +108,9 @@ theorem sec8t84_rank_lift {A : Type} [Group A] [Finite A] (N V : Subgroup A) [N.
         exact Subgroup.mem_centralizer_singleton_iff.mpr rfl
       have hE'ea : CFSG.Open.IsElemAbelian 2 (Ē ⊔ zpowers sbar) :=
         CFSG.Open.IsElemAbelian.sup_of_commute hĒea
-          (CFSG.Open.isElemAbelian_zpowers (p := 2) (by rw [pow_two]; exact hsbar_sq)) hc
+          (Quasithin.isElemAbelian_zpowers_of_pow_eq_one (p := 2) (by rw [pow_two]; exact hsbar_sq)) hc
       have hE'card : Nat.card ↥(Ē ⊔ zpowers sbar) = 2 ^ 5 := by
-        rw [sec124_card_sup hc hd, hĒcard, Nat.card_zpowers, horder]
+        rw [card_sup_eq_mul hc hd, hĒcard, Nat.card_zpowers, horder]
         norm_num
       have h5 : (5 : ℕ) ∈ S := ⟨Ē ⊔ zpowers sbar, hE'le, hE'ea, hE'card⟩
       have := le_csSup hbdd h5
@@ -149,7 +137,7 @@ theorem sec8t84_rank_lift {A : Type} [Group A] [Finite A] (N V : Subgroup A) [N.
         rw [map_mul, map_mul, map_mul, map_inv, map_inv]
         rw [hcomm.mul_inv_cancel, mul_inv_cancel]
       exact (QuotientGroup.eq_one_iff _).mp hxy
-    · rw [card_comap_of_surjective' (QuotientGroup.mk' N) (QuotientGroup.mk'_surjective N) Ē,
+    · rw [EvenSporadicStandard.HNRecog.CSide.dictFix_card_comap_of_surjective (QuotientGroup.mk' N) (QuotientGroup.mk'_surjective N) Ē,
         QuotientGroup.ker_mk', hĒcard]
       ring
 

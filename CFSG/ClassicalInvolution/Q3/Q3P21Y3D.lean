@@ -4,6 +4,7 @@ public import CFSG.ClassicalInvolution.Q3.Q3P21Y3C
 public import CFSG.ClassicalInvolution.Q3.Q3P21Y3S
 public import CFSG.ClassicalInvolution.Q3.Q3P21Y1S
 public import CFSG.ClassicalInvolution.Q3.Q3P21S4
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement_3
 
 public section
 
@@ -36,7 +37,7 @@ theorem twinSU4Linear3_of_inputs (h3 : OddThreeFreeInput) (hP : Q3TC.ProductP1In
   classical
   obtain ⟨T, K₃, w, hTz, hTQ, hK₃z, hK₃K, hK₃T, hK₃K₂, hK₂K₃, hK₂Q, hK₃Q, hw, hwt, hpairNK₃,
     hpar⟩ := chainParity3 h3 hP hnab hR hshape c hNΩ hNt hK₂ hK₂K hnotTwin hKK₂ p1 p2
-  have ht2 : t * t = 1 := Q3TLK.mul_self_eq_one_of_orderOf_eq_two3 hNt.orderOf_eq_two
+  have ht2 : t * t = 1 := mul_self_eq_one_of_orderOf_eq_two hNt.orderOf_eq_two
   set τ : locQuot (conjClass3 K) z ≃* locQuot (conjClass3 K) z :=
     Gaps.locAut c.hΩ.conjInvariant ht with hτdef
   have hτ2 : ∀ x, τ (τ x) = x := Gaps.locAut_locAut c.hΩ.conjInvariant ht ht2

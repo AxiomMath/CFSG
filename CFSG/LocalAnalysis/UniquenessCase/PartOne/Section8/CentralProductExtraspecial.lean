@@ -5,6 +5,9 @@ public import CFSG.Quasithin.EmptyFaithful.S152SProd
 public import CFSG.GH74.GLS.Stage1.Thm3.Sec7.GrpA
 public import CFSG.LocalAnalysis.RankThreeUC.Section5.ExtraspecialQuotientForm
 public import CFSG.RankThree.PartTwo.ExponentPrimeSmallRank
+import CFSG.Shared.LocalAnalysis.SectionRank.SQT
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Lattice_2
+import CFSG.Shared.Mathlib.GroupTheory.Index_4
 
 public section
 
@@ -40,7 +43,7 @@ theorem isExtraspecial_sup_of_two_extraspecial_27
     rw [Subgroup.card_map_of_injective A.subtype_injective, hAcardZ]
   have hinfcard : Nat.card ↥(A ⊓ B) = 3 := by rw [hZA, hZAcard]
   have hsupcard : Nat.card ↥(A ⊔ B) = 3 ^ 5 := by
-    have h := CFSG.GH74.GLS.Stage1.Thm3.Sec7.A.card_sup_mul_card_inf_of_commute hcomm
+    have h := card_sup_mul_card_inf_of_comm hcomm
     rw [hAc, hBc, hinfcard] at h
     have h' : Nat.card ↥(A ⊔ B) * 3 = 3 ^ 5 * 3 := by
       calc Nat.card ↥(A ⊔ B) * 3 = 27 * 27 := h
@@ -176,7 +179,7 @@ theorem exists_elemAbelian_card_nine_of_extraspecial
     intro z hz w hw
     exact Subgroup.mem_centralizer_iff.mp (hcent hw) z hz
   have hcardE : Nat.card E = 9 := by
-    have h := CFSG.GH74.GLS.Stage1.Thm3.Sec7.A.card_sup_mul_card_inf_of_commute
+    have h := card_sup_mul_card_inf_of_comm
       (A := Z) (B := Subgroup.zpowers (x : G)) hcommZ
     rw [hinf, Subgroup.card_bot, hZcardG, Nat.card_zpowers, hxord] at h
     change Nat.card ↥(Z ⊔ Subgroup.zpowers (x : G)) = 9
@@ -220,7 +223,7 @@ theorem exponent_sup_eq_three
     refine Monoid.exponent_dvd_of_forall_pow_eq_one ?_
     intro x
     obtain ⟨a, ha, b, hb, hab⟩ :=
-      CFSG.GH74.GLS.Stage1.Thm3.Sec7.A.mem_sup_of_commute hcomm x.2
+      HardMathSupport.Solomon.Coordinator.i224_mem_sup_of_comm hcomm x.2
     apply Subtype.ext
     rw [Subgroup.coe_pow, Subgroup.coe_one, hab]
     have hcab : Commute a b := hcomm a ha b hb
@@ -234,15 +237,6 @@ theorem exponent_sup_eq_three
     have := Monoid.one_lt_exponent (G := ↥(A ⊔ B))
     omega
   · exact h3
-
-theorem finrank_le_half_of_isotropic {K V : Type*} [Field K] [AddCommGroup V] [Module K V]
-    [FiniteDimensional K V] {B : LinearMap.BilinForm K V} (hB : B.Nondegenerate)
-    {U : Submodule K V} (hU : U ≤ B.orthogonal U) :
-    2 * Module.finrank K U ≤ Module.finrank K V := by
-  have h1 : Module.finrank K U ≤ Module.finrank K (B.orthogonal U) :=
-    Submodule.finrank_mono hU
-  rw [LinearMap.BilinForm.finrank_orthogonal hB U] at h1
-  omega
 
 
 theorem pRank_three_sup_of_two_extraspecial_27 [Finite G]
@@ -358,14 +352,14 @@ theorem pRank_three_sup_of_two_extraspecial_27 [Finite G]
       rw [haeq, hbeq,
         CFSG.LocalAnalysis.RankThreeUC.Section5.ExtraspecialQuotientForm.form_spec ζ
           (incl ea) (incl eb)
-          (CFSG.LocalAnalysis.RankThreeUC.Section5.Quotient.commutator_mem_center htriple
+          (RankThreeUC.ProofSupport.PPartAnnihilation.comm_central htriple
             (incl ea) (incl eb))]
       have h1 : ⁅(incl ea), (incl eb)⁆ = 1 := by
         rw [commutatorElement_eq_one_iff_mul_comm]
         rw [← map_mul, ← map_mul, mul_comm' ea eb]
       have hcenter_eq :
           (⟨⁅incl ea, incl eb⁆,
-            CFSG.LocalAnalysis.RankThreeUC.Section5.Quotient.commutator_mem_center htriple
+            RankThreeUC.ProofSupport.PPartAnnihilation.comm_central htriple
               (incl ea) (incl eb)⟩ : Subgroup.center ↥P) = 1 := by
         apply Subtype.ext
         exact h1
@@ -379,7 +373,7 @@ theorem pRank_three_sup_of_two_extraspecial_27 [Finite G]
       intro b hb
       exact hform_zero b hb a ha
     have hfrU : Module.finrank (ZMod 3) U ≤ 2 := by
-      have hle := finrank_le_half_of_isotropic
+      have hle := LinearMap.BilinForm.two_mul_finrank_le_finrank_of_le_orthogonal
         (B := CFSG.LocalAnalysis.RankThreeUC.Section5.ExtraspecialQuotientForm.form ζ) hform_nd hiso
       have hV4 : Module.finrank (ZMod 3) (Additive (↥P ⧸ Subgroup.center ↥P)) = 4 := by
         simpa [V] using hVfr
@@ -432,7 +426,7 @@ theorem pRank_three_sup_of_two_extraspecial_27 [Finite G]
       · rw [hZA]
         exact le_inf hZAleEA hZAEB
     have hEAEBcard : Nat.card ↥(EA ⊔ EB) = 27 := by
-      have h := CFSG.GH74.GLS.Stage1.Thm3.Sec7.A.card_sup_mul_card_inf_of_commute
+      have h := card_sup_mul_card_inf_of_comm
         (A := EA) (B := EB) hcommEAEB
       rw [hinfEAEB, hinfcard, hEAcard, hEBCard] at h
       omega

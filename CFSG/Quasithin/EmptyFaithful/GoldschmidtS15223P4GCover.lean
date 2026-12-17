@@ -15,10 +15,6 @@ namespace S15223P4.G
 
 variable {G : Type} [Group G] [Finite G]
 
-omit [Finite G] in
-theorem mem_pCoreOf_of_mem_pCore {X : Subgroup G} {x : ↥X} (hx : x ∈ CFSG.pCore 2 ↥X) :
-    (x : G) ∈ pCoreOf 2 X := (CFSG.mem_openPCoreOf_iff x).mpr hx
-
 theorem pCoreOf_le_of_isMSPair {G₀ R : Subgroup G} (hMS : IsMSPair G₀ R) : pCoreOf 2 G₀ ≤ R := by
   rcases hMS.2.1 with ⟨H', hlt, hodd, hR⟩ | ⟨-, hle, -⟩
   · obtain ⟨S, hS⟩ := exists_isSylowTwoOf H'
@@ -48,10 +44,6 @@ theorem pCoreOf_le_inf (c : P4Ctx T Mc M H B₀ I X) (hMS : IsMSPair (X ⊔ P4R 
   le_inf ((pCoreOf_le_pCoreOf_sup c).trans ((pCoreOf_le_of_isMSPair hMS).trans (pCoreOf_le 2 _)))
     (pCoreOf_le 2 X)
 
-theorem pCoreOf_le_centralizer (c : P4Ctx T Mc M H B₀ I X) :
-    pCoreOf 2 X ≤ Subgroup.centralizer (P4V M I X : Set G) :=
-  (pCoreOf_le_pCoreOf_sup c).trans (c.c27.1.1.trans inf_le_right)
-
 theorem exists_ne_one_statedSL (F : Type) [Field F] :
     ∃ y : ↥(CFSG.Assembly.LowTwoRank.StatedSL 3 F), y ≠ 1 := by
   refine ⟨CFSG.Assembly.LowTwoRank.specialLinearGroupEquivStatedSL 3 F
@@ -61,11 +53,11 @@ theorem exists_ne_one_statedSL (F : Type) [Field F] :
     (h.trans (map_one _).symm)
   have h2 := congr_arg (fun A : Matrix.SpecialLinearGroup (Fin 3) F =>
     (A : Matrix (Fin 3) (Fin 3) F) 0 1) h1
-  simp [Matrix.SpecialLinearGroup.transvection_coe] at h2
+  simp at h2
 
 omit [Finite G] in
 theorem le_normalizer_V (X : Subgroup G) (M I : Subgroup G) :
-    X ≤ Subgroup.normalizer (P4V M I X : Set G) := SBc17.le_normalizer_V X (P4R M I)
+    X ≤ Subgroup.normalizer (P4V M I X : Set G) := H13.Sec77.le_normalizer_omegaOneCenterOf_sup X (P4R M I)
 
 omit [Finite G] in
 theorem not_le_centralizer_V {F : Type} [Field F]
@@ -77,7 +69,7 @@ theorem not_le_centralizer_V {F : Type} [Field F]
   apply hy
   have h1 : φ.symm y = 1 := by
     apply Subtype.ext
-    obtain ⟨x, hx, hxX, hxa⟩ := mem_autOn_iff_exists.mp (φ.symm y).2
+    obtain ⟨x, hx, hxX, hxa⟩ := FLc.mem_autOn_iff.mp (φ.symm y).2
     rw [← hxa]
     exact A4.conjAct_eq_one_iff.mpr (hX hxX)
   simpa using congrArg φ h1
@@ -87,7 +79,7 @@ theorem inf_centralizer_eq_pCoreOf (hcover : AsA36NoOddCover) (c : P4Ctx T Mc M 
     (e : Nonempty (↥(autOn X (P4V M I X)) ≃* ↥(CFSG.Assembly.LowTwoRank.StatedSL 3 F))) :
     X ⊓ Subgroup.centralizer (P4V M I X : Set G) = pCoreOf 2 X := by
   have hXN := le_normalizer_V X M I
-  have hker := pCoreOf_le_centralizer c
+  have hker := B.pCoreOf_X_le_centralizer_V c
   have hsq : SQTKGroup (↥X ⧸ CFSG.pCore 2 ↥X) :=
     S153D.sqtkGroup_quot_pCore (IsSQTKIn.mono c.hyp.sqtk c.X_le_I)
   have hH : IsL345Type ↥(autOn X (P4V M I X)) :=
@@ -102,7 +94,7 @@ theorem inf_centralizer_eq_pCoreOf (hcover : AsA36NoOddCover) (c : P4Ctx T Mc M 
   have h2 : (QuotientGroup.mk (⟨x, hx.1⟩ : ↥X) : ↥X ⧸ CFSG.pCore 2 ↥X) = 1 := by
     apply hinj
     rw [h1, map_one]
-  exact mem_pCoreOf_of_mem_pCore ((QuotientGroup.eq_one_iff _).mp h2)
+  exact H13.Ch4.CentK.mem_pCoreOf_of_mem_pCore_lemma27 ((QuotientGroup.eq_one_iff _).mp h2)
 
 end S15223P4.G
 

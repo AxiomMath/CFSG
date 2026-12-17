@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HNRecog.Section3.SuborbitFacts
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HNRecog.Section3.Fusion3.Conj
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -10,10 +11,6 @@ namespace CFSG.EvenSporadicStandard.HNRecog.Section3
 open CFSG.EvenSporadicStandard.HNRecog
 
 variable {G : Type} [Group G]
-
-private lemma orderOf_eq_of_isConj {a x : G} (h : IsConj a x) : orderOf x = orderOf a := by
-  obtain ⟨c, rfl⟩ := isConj_iff.1 h
-  simpa using MulEquiv.orderOf_eq (MulAut.conj c) a
 
 private lemma isConj_coe_of_isConj {b : G} {x y : ↥(Gx b)} (h : IsConj x y) :
     IsConj (x : G) (y : G) :=
@@ -63,7 +60,7 @@ private lemma orderOf_b (L : HLab b z z₀ b₀ u₀) : orderOf b = 2 := by
 private lemma orderOf_z (L : HLab b z z₀ b₀ u₀) : orderOf z = 2 := by
   have hz₀ : orderOf ((z₀ : ↥(Gx b)) : G) = 2 := by
     rw [Subgroup.orderOf_coe, L.facts.orderOf_z]
-  exact (orderOf_eq_of_isConj L.z₀_B).symm.trans hz₀
+  exact (orderOf_isConj L.z₀_B).symm.trans hz₀
 
 private lemma b_sq (L : HLab b z z₀ b₀ u₀) : b * b = 1 := by
   have h := pow_orderOf_eq_one b
@@ -109,7 +106,7 @@ theorem isA_iff (L : HLab b z z₀ b₀ u₀) (t : ↥(Gx b)) :
     · exact L.b₀_A.trans (isConj_coe_of_isConj h')
   · intro hb
     have ht2 : orderOf t = 2 := by
-      rw [← Subgroup.orderOf_coe t, orderOf_eq_of_isConj hb, orderOf_b L]
+      rw [← Subgroup.orderOf_coe t, orderOf_isConj hb, orderOf_b L]
     rcases involution_cases L ht2 with h | h | h | h | h
     · exact Or.inl h
     · exfalso
@@ -129,7 +126,7 @@ theorem isB_iff (L : HLab b z z₀ b₀ u₀) (t : ↥(Gx b)) :
     · exact L.u₀_B.trans (isConj_coe_of_isConj h')
   · intro hz
     have ht2 : orderOf t = 2 := by
-      rw [← Subgroup.orderOf_coe t, orderOf_eq_of_isConj hz, orderOf_z L]
+      rw [← Subgroup.orderOf_coe t, orderOf_isConj hz, orderOf_z L]
     rcases involution_cases L ht2 with h | h | h | h | h
     · exfalso
       exact L.not_conj ((isConj_coe_of_isConj h).trans hz.symm)

@@ -5,6 +5,7 @@ public import CFSG.Monster.B.TwoA.Unitary.Form
 public meta import CFSG.Monster.B.TwoA.Unitary.Form
 public import CFSG.Monster.B.TwoA.Unitary.PlanesInputs
 import all CFSG.Fischer.F4
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -46,7 +47,7 @@ theorem subBarPow_one (P : Submodule F4 V6) : subBarPow 1 P = subBar P := ite_eq
 
 theorem subBarPow_add (a b : ZMod 2) (P : Submodule F4 V6) :
     subBarPow (a + b) P = subBarPow b (subBarPow a P) := by
-  rcases zmod2_cases' a with rfl | rfl <;> rcases zmod2_cases' b with rfl | rfl
+  rcases CFSG.zmod2_cases a with rfl | rfl <;> rcases CFSG.zmod2_cases b with rfl | rfl
   · simp [subBarPow_zero]
   · simp [subBarPow_zero, subBarPow_one]
   · simp [subBarPow_zero, subBarPow_one]
@@ -244,7 +245,7 @@ theorem linearIndependent_barPowV {v : Fin 3 → V6} (hv : LinearIndependent F4 
       rw [barV_zero] at this
       rw [← this]
       funext t
-      simp only [Finset.sum_apply, Pi.smul_apply, smul_eq_mul, barV, bar_sum', bar_mul, bar_bar]
+      simp only [Finset.sum_apply, Pi.smul_apply, smul_eq_mul, barV, Classical.UnitarySix.bar_sum, bar_mul, bar_bar]
     have := hv _ h1 a
     exact (bar_eq_zero_iff).1 this
 

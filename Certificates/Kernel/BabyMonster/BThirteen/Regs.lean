@@ -1,7 +1,6 @@
 module
 
 public import Certificates.Kernel.BabyMonster.RegTabMat
-public import CFSG.Certificates.Kernel.BabyMonster.BThirteen.All
 public import CFSG.Certificates.Kernel.BabyMonster.Seeds.Check0
 public import CFSG.Certificates.Kernel.BabyMonster.Seeds.Check2
 public import CFSG.HardMathSupport.Timmesfeld.SporadicBalance.BThirteenInputs

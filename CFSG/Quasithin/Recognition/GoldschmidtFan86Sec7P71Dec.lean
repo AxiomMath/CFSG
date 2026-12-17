@@ -2,6 +2,7 @@ module
 
 public import Mathlib.GroupTheory.SpecificGroups.Dihedral
 public import Mathlib.Tactic.Group
+import CFSG.Mathlib.Algebra.Group.Basic
 
 public section
 
@@ -10,16 +11,6 @@ namespace CFSG.Quasithin.Fan86
 namespace P71
 
 variable {G : Type*} [Group G]
-
-theorem conj_zpow_invol {s t : G} (hs : s * s = 1) (ht : t * t = 1) (k : ℤ) :
-    s * (s * t) ^ k * s = (s * t) ^ (-k) := by
-  have hsi : s⁻¹ = s := inv_eq_of_mul_eq_one_right hs
-  have hti : t⁻¹ = t := inv_eq_of_mul_eq_one_right ht
-  have hsy : s * (s * t) * s⁻¹ = (s * t)⁻¹ := by
-    rw [mul_inv_rev, hsi, hti, ← mul_assoc, hs, one_mul]
-  have := conj_zpow (a := s) (b := s * t) (i := k)
-  rw [hsy, inv_zpow', hsi] at this
-  exact this.symm
 
 
 theorem mem_closure_two_invol {s t : G} (hs : s * s = 1) (ht : t * t = 1) {n : G}

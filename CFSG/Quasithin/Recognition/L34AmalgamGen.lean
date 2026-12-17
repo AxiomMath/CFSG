@@ -20,20 +20,13 @@ public import CFSG.LocalAnalysis.ComponentClassification.WittDesignM22Transitive
 public import CFSG.Sporadic.Mathieu.M22
 public import CFSG.Quasithin.Recognition.M22UniqueSystem
 public import Certificates.Data.CFSGNative.Mathieu.M22
+import Certificates.Kernel.LocalComp.WittA7035
 
 public section
 
 namespace CFSG.Quasithin.L34Amalgam
 
 open MulAction CFSG.ComponentClassification.WittDesign CFSG.Quasithin.Asc94
-
-theorem bWords_letters : ∀ s ∈ bWords, ∀ x ∈ word s, x.1.val < 3 :=
-  Certificates.certificate7037.1
-
-theorem count_B :
-    m22Count (fun σ => σ 0 = 0 ∧ σ 1 = 1 ∧ (∀ p ∈ m22HexadL, σ p ∈ m22HexadL) ∧
-    ¬ ∃ T ∈ bTabs, ∀ x : Fin 22, σ x = T.getD x.val 0) = 0 :=
-  Certificates.certificate7037.2
 
 theorem closure_c_le_B :
     Subgroup.closure (gen '' {0, 1, 2}) ≤ m22TwoStab ⊓ m22PtHexStab := by
@@ -49,7 +42,7 @@ theorem mem_closure_of_mem_B {σ : M22}
     σ ∈ Subgroup.closure (gen '' {0, 1, 2}) := by
   obtain ⟨h0, h11⟩ := mem_m22TwoStab_iff.mp h1
   have hh := (M22Witt.mem_m22PtHexStab_iff.mp h2).2
-  have hc := not_of_count_eq_zero _ count_B σ
+  have hc := not_of_count_eq_zero _ CertificateChecks.KernelLC.Witt.count_B σ
   simp only [not_and, not_not] at hc
   obtain ⟨T, hT, hσT⟩ := hc h0 h11 hh
   obtain ⟨s, hs, rfl⟩ := List.mem_map.mp hT
@@ -59,7 +52,7 @@ theorem mem_closure_of_mem_B {σ : M22}
     rw [hσT x, tab_getD]
   rw [hσ]
   refine evalW_mem_closure gen _ _ fun x hx => ?_
-  have := bWords_letters s hs x hx
+  have := CertificateChecks.KernelLC.Witt.bWords_letters s hs x hx
   have hx3 : x.1 = 0 ∨ x.1 = 1 ∨ x.1 = 2 := by
     rcases x with ⟨⟨v, hv⟩, b⟩
     simp only at this ⊢

@@ -5,6 +5,7 @@ public import CFSG.LocalAnalysis.UniquenessCase.PartOne.Section8.Eight90Sz5Weigh
 public import CFSG.LocalAnalysis.UniquenessCase.PartOne.Section8.Eight90Sz5Struct
 public import CFSG.LocalAnalysis.UniquenessCase.PartOne.Section8.Eight90Sz5Lift
 import CFSG.LocalAnalysis.UniquenessCase.PartOne.Section8.Eight90Sz5Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
 
 public section
 
@@ -118,25 +119,6 @@ theorem sz5e1_core_D1 {D : Type} [Group D] [Finite D] (hD : IsSz D 3) {F : Type}
   · rintro _ ⟨z', hz', rfl⟩
     rw [← map_mul, ← map_mul, hZc z' hz' t ht]
 
-theorem comm_of_forall_sq {D : Type} [Group D] (E : Subgroup D) (h2 : ∀ a ∈ E, a ^ 2 = 1) :
-    ∀ a ∈ E, ∀ b ∈ E, a * b = b * a := by
-  intro a ha b hb
-  have h1 : (a * b) ^ 2 = 1 := h2 _ (E.mul_mem ha hb)
-  have h3 : a ^ 2 = 1 := h2 a ha
-  have h4 : b ^ 2 = 1 := h2 b hb
-  have ha' : a⁻¹ = a := by
-    have : a * a = 1 := by rw [← pow_two]; exact h3
-    exact inv_eq_of_mul_eq_one_right this
-  have hb' : b⁻¹ = b := by
-    have : b * b = 1 := by rw [← pow_two]; exact h4
-    exact inv_eq_of_mul_eq_one_right this
-  have hab : (a * b)⁻¹ = a * b := by
-    have : a * b * (a * b) = 1 := by rw [← pow_two]; exact h1
-    exact inv_eq_of_mul_eq_one_right this
-  calc a * b = (a * b)⁻¹ := hab.symm
-    _ = b⁻¹ * a⁻¹ := mul_inv_rev a b
-    _ = b * a := by rw [ha', hb']
-
 theorem sq_eq_one_of_card_le_two {D : Type} [Group D] [Finite D] (E : Subgroup D)
     (hE : Nat.card E ≤ 2) : ∀ a ∈ E, a ^ 2 = 1 := by
   intro a ha
@@ -215,7 +197,7 @@ theorem sz5e1_P_central {D : Type} [Group D] [Finite D] (P : Subgroup D) [P.Norm
     set E : Subgroup D := ⁅Q, Q⁆ with hE
     have hEn : E.Normal := Subgroup.commutator_normal Q Q
     have h2 : ∀ a ∈ E, a ^ 2 = 1 := sq_eq_one_of_card_le_two E hcomm
-    have hc : ∀ a ∈ E, ∀ b ∈ E, a * b = b * a := comm_of_forall_sq E h2
+    have hc : ∀ a ∈ E, ∀ b ∈ E, a * b = b * a := comm_of_sq_eq_one_mem E h2
     have hscal := hS1' E hEn hc h2
     have hh := sz5e1_heisenberg (Q := ↥Q) (ρ.comp Q.subtype)
       (hρ.comp Subtype.val_injective) (by

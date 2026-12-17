@@ -65,18 +65,6 @@ theorem isSubnormal_barOf {X H : Subgroup G} (h : IsSubnormal X H) :
   exact h1
 
 omit [Finite G] in
-private theorem conj_mem_map_of_characteristic {X : Subgroup G} {D : Subgroup X}
-    [hD : D.Characteristic] {g : G} (hg : g ∈ normalizer (X : Set G)) {x : G}
-    (hx : x ∈ D.map X.subtype) : g * x * g⁻¹ ∈ D.map X.subtype := by
-  obtain ⟨y, hy, rfl⟩ := hx
-  let φ := Subgroup.normalizerMonoidHom X ⟨g, hg⟩
-  have hfix : D.map φ.toMonoidHom = D := (Subgroup.characteristic_iff_map_eq.mp hD) φ
-  refine ⟨φ y, ?_, ?_⟩
-  · rw [← hfix]
-    exact Subgroup.mem_map_of_mem _ hy
-  · rw [Subgroup.coe_subtype, Subgroup.normalizerMonoidHom_apply_apply_coe]
-
-omit [Finite G] in
 private theorem map_pCore_le_of_isSubnormal {X H : Subgroup G} (h : CFSG.Open.IsSubnormal X H) :
     (CFSG.pCore 2 ↥X).map X.subtype ≤ (CFSG.pCore 2 ↥H).map H.subtype := by
   induction h with
@@ -89,7 +77,7 @@ private theorem map_pCore_le_of_isSubnormal {X H : Subgroup G} (h : CFSG.Open.Is
       apply le_sSup
       refine ⟨⟨fun l hl y => ?_⟩, ?_⟩
       · rw [mem_subgroupOf] at hl ⊢
-        simpa using conj_mem_map_of_characteristic (hMN y.2) hl
+        simpa using comp618_conj_mem_map_of_characteristic (hMN y.2) hl
       · exact ((CFSG.pCore_isPGroup (p := 2) (G := ↥X)).map X.subtype).of_equiv
           (subgroupOfEquivOfLe hLM).symm
     calc (CFSG.pCore 2 ↥X).map X.subtype

@@ -4,6 +4,9 @@ public import Mathlib.FieldTheory.Finite.Basic
 public import Mathlib.LinearAlgebra.Projectivization.PSL.PSL2
 public import Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Card
 public import Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
 
 public section
 
@@ -86,14 +89,6 @@ theorem twEquiv_one (σ : K ≃+* K) : twEquiv σ 1 = 1 := by
 theorem det_twEquiv (σ : K ≃+* K) (s : SL(2, K)) (X : Mat2 K) :
     (twEquiv σ s X).det = X.det := det_pairEquiv _ _ X
 
-theorem sl2_entries (g : SL(2, K)) :
-    ∃ p q r s : K, (g : Mat2 K) = !![p, q; r, s] ∧ p * s - q * r = 1 := by
-  refine ⟨(g : Mat2 K) 0 0, (g : Mat2 K) 0 1, (g : Mat2 K) 1 0, (g : Mat2 K) 1 1,
-    Matrix.eta_fin_two _, ?_⟩
-  have h := Matrix.SpecialLinearGroup.det_coe g
-  rw [Matrix.det_fin_two] at h
-  exact h
-
 @[expose] def uSL (a : K) : SL(2, K) := ⟨!![1, a; 0, 1], by simp [Matrix.det_fin_two]⟩
 
 @[expose] def lSL (a : K) : SL(2, K) := ⟨!![1, 0; a, 1], by simp [Matrix.det_fin_two]⟩
@@ -114,7 +109,7 @@ theorem sl2_fin_two_eq_iff {R : Type*} (a b c d a' b' c' d' : R) :
 
 theorem sl2_eq_one_of_central [CharP K 2] {g : SL(2, K)} (h : ∀ A : SL(2, K), g * A = A * g) :
     g = 1 := by
-  obtain ⟨p, q, r, s, hK, hdet⟩ := sl2_entries g
+  obtain ⟨p, q, r, s, hK, hdet⟩ := PartTwo.Sec11.Item1118Res3Proof.exists_entries g
   have h1 : ((g * uSL 1 : SL(2, K)) : Mat2 K) = ((uSL 1 * g : SL(2, K)) : Mat2 K) := by
     rw [h (uSL 1)]
   have h2 : ((g * lSL 1 : SL(2, K)) : Mat2 K) = ((lSL 1 * g : SL(2, K)) : Mat2 K) := by
@@ -326,7 +321,7 @@ theorem tw_single (σ : K ≃+* K) : tw σ (Pi.single 0 1) = !![1, 0; 0, 0] := b
 
 theorem exists_conj_u [CharP K 2] {t : SL(2, K)} (ht1 : t ≠ 1) (ht2 : t * t = 1) :
     ∃ (g : SL(2, K)) (a : K), a ≠ 0 ∧ t = g * uSL a * g⁻¹ := by
-  obtain ⟨p, q, r, s, hK, hdet⟩ := sl2_entries t
+  obtain ⟨p, q, r, s, hK, hdet⟩ := PartTwo.Sec11.Item1118Res3Proof.exists_entries t
   have hmul : ((t * t : SL(2, K)) : Mat2 K) = 1 := by rw [ht2]; rfl
   rw [Matrix.SpecialLinearGroup.coe_mul, hK, Matrix.mul_fin_two, Matrix.one_fin_two,
     sl2_fin_two_eq_iff] at hmul
@@ -475,14 +470,6 @@ theorem exists_sl_mulVec_single {c : Fin 2 → K} (hc : c ≠ 0) :
     ext i
     fin_cases i <;> simp [Matrix.mulVec, dotProduct, Pi.single_apply]
 
-theorem exists_sl_mulVec_eq {c c' : Fin 2 → K} (hc : c ≠ 0) (hc' : c' ≠ 0) :
-    ∃ g : SL(2, K), (g : Mat2 K) *ᵥ c = c' := by
-  obtain ⟨g₁, h₁⟩ := exists_sl_mulVec_single hc
-  obtain ⟨g₂, h₂⟩ := exists_sl_mulVec_single hc'
-  refine ⟨g₂ * g₁⁻¹, ?_⟩
-  rw [Matrix.SpecialLinearGroup.coe_mul, ← h₁, Matrix.mulVec_mulVec, Matrix.mul_assoc,
-    sl_inv_mul, Matrix.mul_one, h₂]
-
 theorem slMap_one (s : SL(2, K)) : slMap (1 : K ≃+* K) s = s := by
   apply Matrix.SpecialLinearGroup.ext
   intro i j
@@ -586,17 +573,9 @@ theorem exists_ne_zero_ne_one [Finite K] (h4 : 4 ≤ Nat.card K) : ∃ a : K, a 
       _ = 2 := by simp
   omega
 
-theorem exists_ne_zero_sq_ne_one [CharP K 2] [Finite K] (h4 : 4 ≤ Nat.card K) :
-    ∃ a : K, a ≠ 0 ∧ a ^ 2 ≠ 1 := by
-  obtain ⟨a, ha0, ha1⟩ := exists_ne_zero_ne_one h4
-  refine ⟨a, ha0, fun h => ha1 ?_⟩
-  have h2K : (2 : K) = 0 := CharTwo.two_eq_zero
-  have h3 : (a - 1) * (a - 1) = 0 := by linear_combination h + (1 - a) * h2K
-  exact sub_eq_zero.mp (mul_self_eq_zero.mp h3)
-
 theorem sl2_commutator_eq_top [CharP K 2] [Finite K] (h4 : 4 ≤ Nat.card K) :
     commutator SL(2, K) = ⊤ := by
-  obtain ⟨a, ha, hasq⟩ := exists_ne_zero_sq_ne_one h4
+  obtain ⟨a, ha, hasq⟩ := exists_ne_zero_sq_ne_one_charTwo h4
   exact Matrix.SL2.commutator_eq_top ha hasq
 
 theorem sl2_normal_eq_bot_or_top [CharP K 2] [Finite K] (h4 : 4 ≤ Nat.card K)
@@ -647,55 +626,13 @@ theorem slMap_mul (σ τ : K ≃+* K) (A : SL(2, K)) : slMap (σ * τ) A = slMap
   rw [coe_slMap, coe_slMap, coe_slMap]
   rfl
 
-theorem exists_smul_of_det_zero {c c' : Fin 2 → K} (hc : c ≠ 0)
-    (h : c 0 * c' 1 - c 1 * c' 0 = 0) : ∃ s : K, c' = s • c := by
-  by_cases h0 : c 0 = 0
-  · have h1 : c 1 ≠ 0 := by
-      intro h1
-      apply hc
-      funext i
-      fin_cases i <;> simp [h0, h1]
-    have h2 : c' 0 = 0 := by
-      rw [h0] at h
-      have : c 1 * c' 0 = 0 := by linear_combination -h
-      exact (mul_eq_zero.mp this).resolve_left h1
-    refine ⟨c' 1 / c 1, ?_⟩
-    funext i
-    fin_cases i
-    · simp [h2, h0]
-    · simp [div_mul_cancel₀ _ h1]
-  · refine ⟨c' 0 / c 0, ?_⟩
-    funext i
-    fin_cases i
-    · simp [div_mul_cancel₀ _ h0]
-    · simp only [Fin.mk_one, Pi.smul_apply, smul_eq_mul]
-      field_simp
-      linear_combination h
-
-theorem card_sl2 [Finite K] : Nat.card SL(2, K) = Nat.card K * (Nat.card K ^ 2 - 1) := by
-  have : Fintype K := Fintype.ofFinite K
-  have hq : 2 ≤ Nat.card K := by
-    have := Finite.one_lt_card (α := K)
-    omega
-  rw [Matrix.card_SL_field 2, ← Nat.card_eq_fintype_card]
-  simp only [Fin.prod_univ_two, Fin.val_zero, Fin.val_one, pow_zero, pow_one]
-  set q := Nat.card K with hqdef
-  have h1 : (q ^ 2 - 1) * (q ^ 2 - q) = q * (q ^ 2 - 1) * (q - 1) := by
-    have hq1 : 1 ≤ q := by omega
-    have hqq : q ≤ q ^ 2 := by nlinarith
-    have h1q : 1 ≤ q ^ 2 := by nlinarith
-    zify [hq1, hqq, h1q]
-    ring
-  rw [h1]
-  exact Nat.mul_div_cancel _ (by omega)
-
 theorem card_le_of_isPGroup_sl2 [CharP K 2] [Finite K] {P : Subgroup SL(2, K)}
     (hP : IsPGroup 2 P) : Nat.card P ≤ Nat.card K := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   have : Fintype K := Fintype.ofFinite K
   obtain ⟨k, hk⟩ := hP.exists_card_eq
   have hdvd : Nat.card P ∣ Nat.card SL(2, K) := Subgroup.card_subgroup_dvd_card P
-  rw [card_sl2, hk] at hdvd
+  rw [card_specialLinear_two, hk] at hdvd
   obtain ⟨n, -, hn⟩ := FiniteField.card K 2
   have hq2 : Even (Nat.card K) := by
     rw [Nat.card_eq_fintype_card, hn]

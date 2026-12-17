@@ -4,6 +4,8 @@ public import CFSG.GH74.GLS.Stage1.Main.P49FusA
 public import CFSG.GH74.GLS.Stage1.Main.P49Syl
 public import CFSG.GH74.GLS.Stage1.Main.P49Setup
 public import CFSG.GH74.GLS.Stage1.Thm3.Sec6.R9Glue2
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Lattice_2
 
 public section
 
@@ -26,7 +28,7 @@ theorem y_inv_u₂49 (hsd : SD_facts) (h : Ctx49 G z S K F U x y)
     y * u₂ * y⁻¹ = u₂ * z := by
   have hy2 := y_sq_one49 h
   have hRz : Rz S z = (S ⊓ K) ⊔ (S ⊓ cSec K) := h.std.Rz_eq
-  have hyQ : y ∉ S ⊓ cSec K := fun hy => h.y_R (hRz ▸ mem_sup_right hy)
+  have hyQ : y ∉ S ⊓ cSec K := fun hy => h.y_R (hRz ▸ Subgroup.mem_sup_right hy)
   have hysd : ∃ n, IVK.IsSemidihedralTwoGroup ↥((S ⊓ cSec K) ⊔ zpowers y) n := by
     have := h.y_sd
     rwa [h.std.Qz_eq] at this
@@ -52,7 +54,7 @@ variable {G : Type} [Group G] [Finite G] {z : G} {S K F U : Subgroup G} {x y u�
 theorem y_data49 (h : Ctx49 G z S K F U x y) :
     y ∉ S ⊓ cSec K ∧ ∃ n, IVK.IsSemidihedralTwoGroup ↥((S ⊓ cSec K) ⊔ zpowers y) n := by
   have hRz : Rz S z = (S ⊓ K) ⊔ (S ⊓ cSec K) := h.std.Rz_eq
-  refine ⟨fun hy => h.y_R (hRz ▸ mem_sup_right hy), ?_⟩
+  refine ⟨fun hy => h.y_R (hRz ▸ Subgroup.mem_sup_right hy), ?_⟩
   have := h.y_sd
   rwa [h.std.Qz_eq] at this
 
@@ -75,7 +77,7 @@ theorem no_inv_M_outside49 (hc : Closed49) (h : Ctx49 G z S K F U x y)
         simp only [Subgroup.mem_subgroupOf]
         exact iff_of_false hgR (fun hh => hyR (by simpa using inv_mem hh)))
     simpa [Subgroup.mem_subgroupOf] using key
-  obtain ⟨p, hp, q, hq, hpq⟩ := M.mem_sup_of_commute hPQ (hRz ▸ hr)
+  obtain ⟨p, hp, q, hq, hpq⟩ := HardMathSupport.Solomon.Coordinator.i224_mem_sup_of_comm hPQ (hRz ▸ hr)
   have hpS : p ∈ S := hp.1
   have hqS : q ∈ S := hq.1
   have hgpq : g = p * q * y := by rw [← hpq]; group
@@ -164,7 +166,7 @@ theorem inv_M_conj49 (hlift : II4_ord4_lift) (hc : Closed49) (h : Ctx49 G z S K 
   have hRz : Rz S z = (S ⊓ K) ⊔ (S ⊓ cSec K) := h.std.Rz_eq
   have hPQ := c.cfg.PQ_comm
   by_cases hgR : g ∈ Rz S z
-  · obtain ⟨p, hp, q, hq, rfl⟩ := M.mem_sup_of_commute hPQ (hRz ▸ hgR)
+  · obtain ⟨p, hp, q, hq, rfl⟩ := HardMathSupport.Solomon.Coordinator.i224_mem_sup_of_comm hPQ (hRz ▸ hgR)
     have hpu : p * u₂ = u₂ * p := hPQ p hp u₂ c.u₂_mem
     have hqu : q * u₂ = u₂ * q := by
       calc q * u₂ = p⁻¹ * (p * q * u₂) := by group

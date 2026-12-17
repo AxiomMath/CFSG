@@ -70,7 +70,7 @@ theorem det_eq_one (γ : ↥(Assembly.LowTwoRank.StatedSL 2 D.K)) :
 theorem exists_matrix_of_mem (g : Subgroup.normalizer (V : Set G)) (hg : (g : G) ∈ L) :
     ∃ A : Matrix.SpecialLinearGroup (Fin 2) D.K,
       ∀ w, D.conj g w = (A : Matrix (Fin 2) (Fin 2) D.K).mulVec w := by
-  obtain ⟨γ, hγ⟩ := D.surj ⟨conjAct V g, mem_autOn_iff.mpr ⟨g, hg, rfl⟩⟩
+  obtain ⟨γ, hγ⟩ := D.surj ⟨conjAct V g, Vol2.Ch10.SecA.mem_autOn_iff'.mpr ⟨g, hg, rfl⟩⟩
   refine ⟨D.toSL γ, fun w => ?_⟩
   obtain ⟨v, rfl⟩ := (Multiplicative.toAdd.trans D.E.toEquiv.symm).symm.surjective w
   have hv : (Multiplicative.toAdd.trans D.E.toEquiv.symm).symm v =
@@ -83,7 +83,7 @@ theorem exists_matrix_of_mem (g : Subgroup.normalizer (V : Set G)) (hg : (g : G)
 theorem exists_mem_of_matrix (A : Matrix.SpecialLinearGroup (Fin 2) D.K) :
     ∃ g : Subgroup.normalizer (V : Set G), (g : G) ∈ L ∧
       ∀ w, D.conj g w = (A : Matrix (Fin 2) (Fin 2) D.K).mulVec w := by
-  obtain ⟨g, hgL, hg⟩ := mem_autOn_iff.mp (D.π (slToStated A)).2
+  obtain ⟨g, hgL, hg⟩ := Vol2.Ch10.SecA.mem_autOn_iff'.mp (D.π (slToStated A)).2
   refine ⟨g, hgL, fun w => ?_⟩
   obtain ⟨v, rfl⟩ := (Multiplicative.toAdd.trans D.E.toEquiv.symm).symm.surjective w
   have hv : (Multiplicative.toAdd.trans D.E.toEquiv.symm).symm v =
@@ -121,3 +121,18 @@ theorem exists_semilinear (m : Subgroup.normalizer (V : Set G))
 end NatL2Data
 
 end CFSG.Quasithin.H13
+
+end
+
+namespace CFSG.GH74.QTGen4.Ku
+open CFSG.Quasithin
+open CFSG.Quasithin.H13
+variable {G : Type} [Group G]
+
+public theorem conjD_one {L V : Subgroup G} {n : ℕ} (D : NatL2Data L V n) (w : Fin 2 → D.K) :
+    D.conj 1 w = w := by
+  change Additive.ofMul (D.E (conjAct V 1 (D.E.symm (Additive.toMul w)))) = w
+  rw [map_one, MulAut.one_apply, MulEquiv.apply_symm_apply]
+  rfl
+
+end CFSG.GH74.QTGen4.Ku

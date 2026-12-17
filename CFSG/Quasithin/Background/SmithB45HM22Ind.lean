@@ -150,7 +150,7 @@ theorem frobMap_gen (hblk : ∀ (w : List ℤ) (hw : wordΓ w ∈ hatH),
     apply LinearMap.ext_ring
     obtain ⟨⟨k, c⟩, rfl⟩ := finProdFinEquiv.surjective j
     simp only [LinearMap.coe_comp, Function.comp_apply, LinearMap.coe_single,
-      Matrix.toLin'_apply]
+      Matrix.toLin'_apply', Matrix.mulVecLin_apply]
     rw [toMat_mulVec_single]
     have hσ := sigF_lt b k
     set h := Blk.hOf (hword_mem b k) with hh

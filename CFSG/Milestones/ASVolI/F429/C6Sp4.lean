@@ -4,6 +4,8 @@ public import CFSG.Milestones.ASVolI.F429.C6L3
 public import CFSG.Milestones.ASVolI.F429.C2L3
 public import CFSG.Milestones.ASVolI.F429.aC4Gen
 public import CFSG.Quasithin.Vol2.GoldschmidtSec53FactsSpAut
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Mathlib.Tactic.NormNum.Result
 
 public section
 
@@ -130,16 +132,11 @@ theorem burnsideF429_Sp_bor_decomp {g : antiSp F} (hg : g ∈ bor F) :
     (hdiag 1 (Or.inr rfl))
   exact ⟨s, t, A, B, C, D, by rw [← hu]; group⟩
 
-omit [Finite F] in
-omit [CharP F 2] in
-theorem burnsideF429_zero_pow_two_pow (k : ℕ) : (0 : F) ^ 2 ^ k = 0 :=
-  zero_pow (pow_ne_zero k two_ne_zero)
-
 theorem burnsideF429_Sp_act_radA1 (s t : Fˣ) (A B C D : F) (k : ℕ) (b c d : F) :
     (MulAut.conj (dSp s t * uElt A B C D) * frobAut F ^ k) (uElt 0 b c d) =
       uElt 0 ((s : F) * t * (b ^ 2 ^ k + A * d ^ 2 ^ k))
         ((s : F) ^ 2 * (c ^ 2 ^ k + A ^ 2 * d ^ 2 ^ k)) ((t : F) ^ 2 * d ^ 2 ^ k) := by
-  rw [MulAut.mul_apply, frobAut_pow_uElt, MulAut.conj_apply, burnsideF429_zero_pow_two_pow]
+  rw [MulAut.mul_apply, frobAut_pow_uElt, MulAut.conj_apply, zero_pow_two_pow]
   calc dSp s t * uElt A B C D * uElt 0 (b ^ 2 ^ k) (c ^ 2 ^ k) (d ^ 2 ^ k) *
         (dSp s t * uElt A B C D)⁻¹
       = dSp s t * (uElt A B C D * uElt 0 (b ^ 2 ^ k) (c ^ 2 ^ k) (d ^ 2 ^ k) *
@@ -152,7 +149,7 @@ theorem burnsideF429_Sp_act_radA2 (s t : Fˣ) (A B C D : F) (k : ℕ) (a b c : F
     (MulAut.conj (dSp s t * uElt A B C D) * frobAut F ^ k) (uElt a b c 0) =
       uElt ((s : F) * (t⁻¹ : Fˣ) * a ^ 2 ^ k) ((s : F) * t * (b ^ 2 ^ k + D * a ^ 2 ^ k))
         ((s : F) ^ 2 * c ^ 2 ^ k) 0 := by
-  rw [MulAut.mul_apply, frobAut_pow_uElt, MulAut.conj_apply, burnsideF429_zero_pow_two_pow]
+  rw [MulAut.mul_apply, frobAut_pow_uElt, MulAut.conj_apply, zero_pow_two_pow]
   calc dSp s t * uElt A B C D * uElt (a ^ 2 ^ k) (b ^ 2 ^ k) (c ^ 2 ^ k) 0 *
         (dSp s t * uElt A B C D)⁻¹
       = dSp s t * (uElt A B C D * uElt (a ^ 2 ^ k) (b ^ 2 ^ k) (c ^ 2 ^ k) 0 *
@@ -164,7 +161,7 @@ theorem burnsideF429_Sp_act_radA2 (s t : Fˣ) (A B C D : F) (k : ℕ) (a b c : F
 theorem burnsideF429_Sp_act_center (s t : Fˣ) (A B C D : F) (k : ℕ) (b c : F) :
     (MulAut.conj (dSp s t * uElt A B C D) * frobAut F ^ k) (uElt 0 b c 0) =
       uElt 0 ((s : F) * t * b ^ 2 ^ k) ((s : F) ^ 2 * c ^ 2 ^ k) 0 := by
-  rw [MulAut.mul_apply, frobAut_pow_uElt, MulAut.conj_apply, burnsideF429_zero_pow_two_pow]
+  rw [MulAut.mul_apply, frobAut_pow_uElt, MulAut.conj_apply, zero_pow_two_pow]
   calc dSp s t * uElt A B C D * uElt 0 (b ^ 2 ^ k) (c ^ 2 ^ k) 0 * (dSp s t * uElt A B C D)⁻¹
       = dSp s t * (uElt A B C D * uElt 0 (b ^ 2 ^ k) (c ^ 2 ^ k) 0 * (uElt A B C D)⁻¹) *
           (dSp s t)⁻¹ := by group
@@ -303,10 +300,10 @@ theorem burnsideF429_Sp4_model {f : ℕ} (hyp : HypF_4_4 .Sp4 2 f Gp M₁ M₂) 
   refine ⟨F, hFf, hFfin, hFchar, e.symm, hFcard, ?_, ?_⟩
   · have hB : (M₁ ⊓ M₂).subgroupOf Gp = (Subgroup.normalizer (R 0 : Set (antiSp F)) ⊓
         Subgroup.normalizer (R 1 : Set (antiSp F))).map e.symm.toMonoidHom := by
-      rw [burnsideF429a_subgroupOf_inf, h₁, h₂, Subgroup.map_inf_eq _ _ _ e.symm.injective]
+      rw [inf_subgroupOf', h₁, h₂, Subgroup.map_inf_eq _ _ _ e.symm.injective]
     have hφ : Function.Injective (Gp.subtype.comp e.symm.toMonoidHom) :=
       Gp.subtype_injective.comp e.symm.injective
-    rw [burnsideF429_inf_eq_map e.symm hB, CFSG.Quasithin.H13.U4Par.pCoreOf_map_of_inj hφ, hU]
+    rw [burnsideF4m_inf_eq_map e.symm hB, CFSG.Quasithin.H13.U4Par.pCoreOf_map_of_inj hφ, hU]
   · intro r hr
     obtain ⟨β, hβ₁, hβ₂, hβ⟩ := burnsideF429_model_aut e.symm h₁ h₂ hr
     have hA0 : ∀ x, x ∈ R 0 ↔ β x ∈ R 0 :=
@@ -394,7 +391,7 @@ theorem burnsideF429_c6_Sp4 {f : ℕ} (hyp : HypF_4_4 .Sp4 2 f Gp M₁ M₂) (hf
     exact Subgroup.map_mono radA1_le_antiUnipotent
   ·
     intro A hAT hAe hAS
-    obtain ⟨t, htA, htS⟩ := IsConcreteLE.not_le_iff_exists.mp hAS
+    obtain ⟨t, htA, htS⟩ := not_le_iff_exists_mem_notMem.mp hAS
     have htT := hAT htA
     have htt : t * t = 1 := by rw [← pow_two]; exact hAe.2 t htA
     have htG : t ∉ Gp := fun h => htS (by rw [← hTG]; exact ⟨htT, h⟩)

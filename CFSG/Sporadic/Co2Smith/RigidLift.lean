@@ -2,6 +2,7 @@ module
 
 public import CFSG.Sporadic.Co2Smith.RigidForm
 public import CFSG.Sporadic.Co2Smith.RigidPin
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -50,7 +51,7 @@ theorem Bm_β_left
   | insert a s ha ih =>
     rw [Finset.prod_insert ha, Finset.sum_insert ha, c.Bm_mul_left, ih]
     congr 1
-    rcases zmod_two_cases (u a) with h | h <;> rw [h]
+    rcases LargeExtraspecial.A2Mod.zmodTwo_eq_zero_or_one (u a) with h | h <;> rw [h]
     · rw [ZMod.val_zero, pow_zero, zero_mul]
       have := c.Bm_mul_left 1 1 m
       rw [one_mul] at this
@@ -59,7 +60,7 @@ theorem Bm_β_left
 
 theorem β0_eq_one :
     c.β0 = 1 := by
-  rcases zmod_two_cases c.β0 with h | h
+  rcases LargeExtraspecial.A2Mod.zmodTwo_eq_zero_or_one c.β0 with h | h
   · exfalso
     apply c.Bm_eq_zero_of
     intro m m'

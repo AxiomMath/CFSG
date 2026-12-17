@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.SectionRank.Ccomm.Torsion
 public import CFSG.LocalAnalysis.SectionRank.Ccomm.FrattiniAut
 public import CFSG.LocalAnalysis.SectionRank.Ccomm.OddCritical
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
 
 public section
 
@@ -184,7 +185,7 @@ theorem characteristic_torsion_enlargement (hp2 : p ≠ 2) (hP : IsPGroup p P)
       ⁅D₁, (⊤ : Subgroup P)⁆ ≤ D₁ ⊓ centralizer (D₁ : Set P) := by
   set N := centralizer (D : Set P) with hNdef
   set E := D ⊓ N with hEdef
-  have hNc : N.Characteristic := characteristic_centralizer D
+  have hNc : N.Characteristic := centralizer_characteristic D
   have hEc : E.Characteristic := characteristic_inf D N
   have hEab : ∀ x ∈ E, ∀ y ∈ E, x * y = y * x := fun x hx y hy =>
     mem_centralizer_iff.1 hy.2 x hx.1
@@ -258,16 +259,16 @@ theorem characteristic_torsion_enlargement (hp2 : p ≠ 2) (hP : IsPGroup p P)
         inv_mem' := fun {u} hu => ⟨inv_mem hu.1, by rw [inv_pow, hu.2, inv_one]⟩ }
     have hD₁T : D₁ ≤ T := by
       rw [sup_le_iff]
-      exact ⟨fun d hd => ⟨mem_sup_left hd, hDp d hd⟩, fun z hz => ⟨mem_sup_right hz, hBp z hz⟩⟩
+      exact ⟨fun d hd => ⟨Subgroup.mem_sup_left hd, hDp d hd⟩, fun z hz => ⟨Subgroup.mem_sup_right hz, hBp z hz⟩⟩
     exact fun z hz => (hD₁T hz).2
-  obtain ⟨y, hyY, hyE⟩ := IsConcreteLE.exists_of_lt hEY
-  have hyD₁ : y ∈ D₁ := mem_sup_right (hYB hyY)
+  obtain ⟨y, hyY, hyE⟩ := exists_mem_notMem_of_lt hEY
+  have hyD₁ : y ∈ D₁ := Subgroup.mem_sup_right (hYB hyY)
   have hyD : y ∉ D := fun h => hyE ⟨h, hYN hyY⟩
   refine ⟨D₁, hD₁c, lt_of_le_of_ne le_sup_left fun h => hyD (h ▸ hyD₁), hD₁p, ?_⟩
   rw [commutator_le]
   intro z hz g _
   have hzg := hD₁E z hz g
-  exact ⟨mem_sup_left hzg.1, hEcen hzg⟩
+  exact ⟨Subgroup.mem_sup_left hzg.1, hEcen hzg⟩
 
 theorem maximal_detecting_supercritical (hp2 : p ≠ 2) (hP : IsPGroup p P)
     {D₀ : Subgroup P} [D₀.Characteristic] (hD₀p : ∀ x ∈ D₀, x ^ p = 1)

@@ -6,6 +6,7 @@ import CFSG.RankThree.PartOne.K1214.PGroupCyclic
 public import CFSG.HardMathSupport.Solomon.LocalBalance.Components
 public import CFSG.LocalAnalysis.AGLEmbedding.CentralComponent
 public import CFSG.LocalAnalysis.GLTheoremA.S8.Defs
+import CFSG.Shared.LocalAnalysis.GLTheoremB.Lemma99Setup
 
 public section
 
@@ -64,50 +65,6 @@ end Abstract
 
 variable {G : Type} [Group G] [Finite G]
 
-private theorem mk_mem_centralizer_barX {p : ℕ} {X L : Subgroup G} (hLsn : IsSubnormal L X)
-    {a : G} (ha : a ∈ X) (haL : (⁅L, Subgroup.zpowers a⁆ : Subgroup G) ≤ GLAPPrimeCoreOf p L) :
-    QuotientGroup.mk' (GLAPPrimeCore p ↥X) ⟨a, ha⟩ ∈
-      Subgroup.centralizer (GLTheoremB.barX p X L : Set (↥X ⧸ GLAPPrimeCore p ↥X)) := by
-  rw [Subgroup.mem_centralizer_iff]
-  rintro _ ⟨l, hl, rfl⟩
-  have hlL : (l : G) ∈ L := hl
-  obtain ⟨w, hw, hwc⟩ :=
-    HardMathSupport.Solomon.LocalBalance.glaPPrimeCoreOf_le_of_isSubnormal p hLsn
-      (haL (Subgroup.commutator_mem_commutator hlL (Subgroup.mem_zpowers a)))
-  have hw' : w = ⁅l, ⟨a, ha⟩⁆ := Subtype.ext (by simpa [commutatorElement_def] using hwc)
-  have h1 : QuotientGroup.mk' (GLAPPrimeCore p ↥X) ⁅l, ⟨a, ha⟩⁆ = 1 := by
-    rw [← hw']
-    exact (QuotientGroup.eq_one_iff _).mpr hw
-  rwa [map_commutatorElement, commutatorElement_eq_one_iff_mul_comm] at h1
-
-private theorem centMod_of_mk_mem_centralizer_barX {p : ℕ} (hp : p.Prime) {X L : Subgroup G}
-    (hL : GLAPComponent p X L) {a : G} (ha : a ∈ X)
-    (hc : QuotientGroup.mk' (GLAPPrimeCore p ↥X) ⟨a, ha⟩ ∈
-      Subgroup.centralizer (GLTheoremB.barX p X L : Set (↥X ⧸ GLAPPrimeCore p ↥X))) :
-    CentMod p L a := by
-  have hN : a ∈ Subgroup.normalizer (L : Set G) :=
-    GLTheoremB.mem_normalizer_of_barX_normalizes hp le_rfl hL ha (Subgroup.le_normalizer ha)
-      (Subgroup.centralizer_le_normalizer _ hc)
-  refine ⟨hN, Subgroup.commutator_le.mpr fun l hl b hb => ?_⟩
-  obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.mp hb
-  have hlX : l ∈ X := hL.1 hl
-  have hcL : ⁅l, a ^ k⁆ ∈ L := by
-    have h1 : a ^ k * l⁻¹ * (a ^ k)⁻¹ ∈ L :=
-      (Subgroup.mem_normalizer_iff.mp (Subgroup.zpow_mem _ hN k) _).mp (L.inv_mem hl)
-    rw [commutatorElement_def]
-    simpa only [mul_assoc] using L.mul_mem hl h1
-  have hcO : ⁅l, a ^ k⁆ ∈ GLAPPrimeCoreOf p X := by
-    refine ⟨⁅(⟨l, hlX⟩ : ↥X), ⟨a, ha⟩ ^ k⁆, (QuotientGroup.eq_one_iff _).mp ?_, ?_⟩
-    · have hcomm : Commute (QuotientGroup.mk' (GLAPPrimeCore p ↥X) ⟨l, hlX⟩)
-          (QuotientGroup.mk' (GLAPPrimeCore p ↥X) ⟨a, ha⟩) :=
-        Subgroup.mem_centralizer_iff.mp hc _ ⟨⟨l, hlX⟩, hl, rfl⟩
-      show QuotientGroup.mk' (GLAPPrimeCore p ↥X) ⁅(⟨l, hlX⟩ : ↥X), ⟨a, ha⟩ ^ k⁆ = 1
-      rw [map_commutatorElement, map_zpow, commutatorElement_eq_one_iff_mul_comm]
-      exact hcomm.zpow_right k
-    · simp [commutatorElement_def]
-  have := HardMathSupport.Solomon.LocalBalance.gLAPPrimeCoreOf_inf_le hp X L ⟨hcO, hcL⟩
-  rwa [inf_eq_right.mpr hL.1] at this
-
 theorem mem_pPrimeCoreOf_of_centMod_two {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) {x : G}
     {L : Subgroup G} (hx : orderOf x = p) (hL : GLAPComponent p (cx x) L)
     (_hZ : Odd (Nat.card (Subgroup.center (PQuot p L))))
@@ -148,7 +105,7 @@ theorem mem_pPrimeCoreOf_of_centMod_two {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2)
       AGLEmbedding.exists_isElemAbelian_card_sq_of_two_le_pRank hp hY2
     have hle := hrk1 (A.map X.subtype) (hA.map _) (Subgroup.map_subtype_le _) (by
       rintro _ ⟨a, ha, rfl⟩
-      exact centMod_of_mk_mem_centralizer_barX hp hL a.2 (hEC (hAY ha)))
+      exact centMod_of_mk_mem_centralizer hp hL a.2 (hEC (hAY ha)))
     rw [Subgroup.card_map_of_injective X.subtype_injective, hAcard] at hle
     exact absurd hle (not_le.mpr (lt_self_pow₀ hp.one_lt one_lt_two))
   obtain ⟨k, hk⟩ := hg2
@@ -156,7 +113,7 @@ theorem mem_pPrimeCoreOf_of_centMod_two {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2)
     rw [← map_pow, show (⟨g, hg⟩ : ↥X) ^ (2 ^ k) = 1 from Subtype.ext (by simpa using hk),
       map_one]
   have h1 := eq_one_of_mem_centralizer_component hp hp2 hcore hL.2.2.1 hz hzp hrk
-    (mk_mem_centralizer_barX hL.2.1 hg hgL.2) ⟨k, hgk⟩
+    (mk_mem_centralizer_barX_of_le hL.2.1 hg hgL.2) ⟨k, hgk⟩
   exact ⟨⟨g, hg⟩, (QuotientGroup.eq_one_iff _).mp h1, rfl⟩
 
 end CFSG.LocalAnalysis.GLTheoremA.H301

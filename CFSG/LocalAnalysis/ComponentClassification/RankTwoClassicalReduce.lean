@@ -51,14 +51,14 @@ theorem exists_suzukiType (D : ClassicalModel A)
   | unitary => simp [family] at hD
   | symplectic => simp [family] at hD
   | orthPlus n m hn hm K hK e =>
-    have := charP_two_of_card hK
+    have := HardMathSupport.Solomon.Coordinator.YS08.LieQ.charP_two_of_card_two_pow' hK
     obtain ⟨M, hM, hM2⟩ := exists_represents_orderOf_eq_two e hx hx2' hxZ
     obtain ⟨L, hL⟩ := exists_letterHolds (commRank M) fun v =>
       Assembly.LowTwoRank.StatedQuadPlus n K
         (((M : Matrix (Fin n ⊕ Fin n) (Fin n ⊕ Fin n) K) - 1) *ᵥ v)
     exact ⟨L, _, hx2, M, hM, hM2, rfl, hL⟩
   | orthMinus n m hn hm K hK b c hbc e =>
-    have := charP_two_of_card hK
+    have := HardMathSupport.Solomon.Coordinator.YS08.LieQ.charP_two_of_card_two_pow' hK
     obtain ⟨M, hM, hM2⟩ := exists_represents_orderOf_eq_two e hx hx2' hxZ
     obtain ⟨L, hL⟩ := exists_letterHolds (commRank M) fun v =>
       Assembly.LowTwoRank.StatedQuadMinus n K b c

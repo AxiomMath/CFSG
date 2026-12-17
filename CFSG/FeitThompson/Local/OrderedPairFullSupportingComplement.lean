@@ -42,12 +42,6 @@ theorem conjSubgroup_eq_self_of_forall_commute {Y : Subgroup G} {y : G}
         _ = x := by group
     rw [this]; exact hx
 
-theorem conjSubgroup_sup (Y Z : Subgroup G) (g : G) :
-    _root_.CFSG.FeitThompson.conjSubgroup (Y ⊔ Z) g =
-      _root_.CFSG.FeitThompson.conjSubgroup Y g ⊔ _root_.CFSG.FeitThompson.conjSubgroup Z g := by
-  rw [_root_.CFSG.FeitThompson.conjSubgroup_eq, _root_.CFSG.FeitThompson.conjSubgroup_eq,
-    _root_.CFSG.FeitThompson.conjSubgroup_eq, Subgroup.map_sup]
-
 end OrderedPairFullComplement
 
 open OrderedPairFullComplement
@@ -151,8 +145,8 @@ theorem FNI_ordered_pair_full_supporting_complement
       have hyc : ∀ x ∈ W₁, y * x = x * y := fun x hx => habF y (hPF hyQ) x (hPF (hW₁Q hx))
       have heq : W₁ ⊔ _root_.CFSG.FeitThompson.conjSubgroup W₂ y =
           _root_.CFSG.FeitThompson.conjSubgroup (W₁ ⊔ W₂) y := by
-        rw [conjSubgroup_sup, conjSubgroup_eq_self_of_forall_commute hyc]
-      rw [heq, _root_.CFSG.FeitThompson.natCard_conjSubgroup,
+        rw [OppositeSupportingKernelGrowth.conjSubgroup_sup, conjSubgroup_eq_self_of_forall_commute hyc]
+      rw [heq, natCard_conjSubgroup,
         hcS.isInternalDirectProduct_sup.card_eq_mul, Nat.mul_comm]
 
 end CFSG.FeitThompson.Proofs

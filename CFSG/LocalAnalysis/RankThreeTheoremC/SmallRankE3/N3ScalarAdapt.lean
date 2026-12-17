@@ -2,15 +2,11 @@ module
 
 public import CFSG.LocalAnalysis.RankThreeTheoremC.SmallRankE3.N3LinAlgB
 public import CFSG.LocalAnalysis.RankThreeTheoremC.SmallRankE3.N3Q8D8
+import CFSG.Mathlib.Data.ZMod.Basic
 
 public section
 
 namespace CFSG.LocalAnalysis.RankThreeTheoremC.SmallRankE3.N3
-
-theorem zmod_smul_eq_val {q : ℕ} [NeZero q] {V : Type*} [AddCommGroup V] [Module (ZMod q) V]
-    (c : ZMod q) (x : V) : c • x = c.val • x := by
-  conv_lhs => rw [← ZMod.natCast_zmod_val c]
-  exact Nat.cast_smul_eq_nsmul (ZMod q) c.val x
 
 theorem exists_lin_map (q : ℕ) {E : Type} [CommGroup E] [Module (ZMod q) (Additive E)] :
     ∃ L : MulAut E →* Module.End (ZMod q) (Additive E),

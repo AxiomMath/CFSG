@@ -102,7 +102,7 @@ theorem sec_card_eq_sixteen (hE : A6SimpleModules) [Finite H]
     Nat.card ↥sec.M = 16 := by
   classical
   have hne : sec.s.Nonempty := by
-    rw [Finset.nonempty_iff_ne_empty]
+    rw [← Finset.ne_empty_iff_nonempty]
     intro h
     apply sec.M_ne_bot
     rw [← sec.ssup, h]

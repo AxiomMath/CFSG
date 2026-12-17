@@ -70,7 +70,7 @@ theorem evenExclusion
   obtain ⟨ψ, hψ, E', hE'⟩ := B42SL3.natural_of_offender (B42SL3.repOf θ φ) hker
     (E.map (binPsi θ).toMonoidHom)
     (B42SL3.intertwines_map θ hcov.surjective hEN) hn2 hF hirrρ hE1'
-    (B42SL3.quad_map θ hEq) hoff
+    (B42L2.quad_map θ hEq) hoff
   obtain ⟨ω, hω1, hω3⟩ := exists_cube_root_of_even hn hF
   let s : SL(3, F) := ⟨Matrix.scalar (Fin 3) (ω : F), by
     have h3 : (ω : F) ^ 3 = 1 := by

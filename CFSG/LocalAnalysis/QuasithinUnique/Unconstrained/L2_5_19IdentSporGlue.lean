@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.QuasithinUnique.Unconstrained.L2_5_19IdentLieFix
+import CFSG.Mathlib.GroupTheory.IsPerfect
 
 public section
 
@@ -66,46 +67,13 @@ end Commutators
 
 section Components
 
-theorem normal_le_center_or_eq_top' {Q : Type*} [Group Q] (hperf : Group.IsPerfect Q)
-    (hs : IsSimpleGroup (Q ⧸ Subgroup.center Q)) (N : Subgroup Q) [N.Normal] :
-    N ≤ Subgroup.center Q ∨ N = ⊤ := by
-  have := hperf
-  have := hs
-  let quotient := QuotientGroup.mk' (Subgroup.center Q)
-  have hnormal : (N.map quotient).Normal :=
-    Subgroup.Normal.map inferInstance quotient (QuotientGroup.mk'_surjective _)
-  rcases hnormal.eq_bot_or_eq_top with hbot | htop
-  · left
-    have hkernel : N ≤ quotient.ker := N.map_eq_bot_iff.mp hbot
-    change N ≤ (QuotientGroup.mk' (Subgroup.center Q)).ker at hkernel
-    simpa only [QuotientGroup.ker_mk'] using hkernel
-  · right
-    have hsup : N ⊔ Subgroup.center Q = ⊤ := by
-      have hcomap := Subgroup.comap_map_eq quotient N
-      rw [htop, Subgroup.comap_top, QuotientGroup.ker_mk'] at hcomap
-      exact hcomap.symm
-    have hderived : commutator Q ≤ N :=
-      Subgroup.Normal.commutator_le_of_self_sup_commutative_eq_top hsup
-    rw [Group.IsPerfect.commutator_eq_top] at hderived
-    exact top_unique hderived
-
-theorem subnormal_le_center_or_eq_top' {Q : Type*} [Group Q] (hperf : Group.IsPerfect Q)
-    (hs : IsSimpleGroup (Q ⧸ Subgroup.center Q)) (N : Subgroup Q) (hN : N.IsSubnormal) :
-    N ≤ Subgroup.center Q ∨ N = ⊤ := by
-  rcases Subgroup.IsSubnormal.lt_normal hN with htop | ⟨K, hKnorm, hNK, hKlt⟩
-  · exact Or.inr htop
-  · left
-    rcases normal_le_center_or_eq_top' hperf hs K with hKc | hKtop
-    · exact hNK.trans hKc
-    · exact absurd hKtop hKlt.ne
-
 theorem not_hasKComponent_of_commutator_quasisimple {Q : Type*} [Group Q]
     (hq : CFSG.IsQuasisimple ↥(commutator Q)) (h : ¬ KOrder (Nat.card ↥(commutator Q))) :
     ¬ HasKComponent Q := by
   rintro ⟨B, hB, hK⟩
-  have hBle : B ≤ commutator Q := le_commutator_of_isQuasisimple hB.1
+  have hBle : B ≤ commutator Q := Monster.B.CTIB.commutator_le_of_isQuasisimple hB.1
   have hcomp := CFSG.LocalCores.component_overgroup hB hBle
-  rcases subnormal_le_center_or_eq_top' hq.1 hq.2.1 (B.subgroupOf (commutator Q)) hcomp.2 with
+  rcases Ch1.HSCover.subnormal_le_center_or_eq_top' hq.1 hq.2.1 (B.subgroupOf (commutator Q)) hcomp.2 with
     hc | htop
   · exfalso
     have hperf : Group.IsPerfect ↥(B.subgroupOf (commutator Q)) := hcomp.1.1

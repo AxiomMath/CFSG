@@ -3,6 +3,8 @@ module
 public import CFSG.RankThree.PartOne.S12.InputsTable
 import CFSG.RankThree.PartOne.S9.Planes.Basic
 import CFSG.RankThree.PartOne.S9.OddCore.TorsionCommon
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Lattice_2
 
 public section
 
@@ -189,7 +191,7 @@ theorem exists_mul_zpow (R : Restr c L E F) {e : G} (he : e ∈ E) :
     obtain ⟨i, rfl⟩ := Subgroup.mem_zpowers_iff.mp hl
     exact R.commute_zpow (R.F_le_L hk) i
   have : e ∈ F ⊔ Subgroup.zpowers c := by rw [← R.E_eq]; exact he
-  obtain ⟨f, hf, z, hz, rfl⟩ := exists_mul_of_mem_sup_of_commute hcomm this
+  obtain ⟨f, hf, z, hz, rfl⟩ := HardMathSupport.Solomon.Coordinator.i224_mem_sup_of_comm hcomm this
   obtain ⟨i, rfl⟩ := Subgroup.mem_zpowers_iff.mp hz
   exact ⟨f, hf, i, rfl⟩
 
@@ -202,7 +204,7 @@ theorem conj_zpow (R : Restr c L E F) {x : G} (hx : x ∈ L) (i : ℤ) :
 
 theorem inf_normalizer_le (R : Restr c L E F) :
     L ⊓ Subgroup.normalizer (E : Set G) ≤ Subgroup.normalizer (F : Set G) := by
-  refine le_normalizer_of_forall (fun r hr f hf => ?_)
+  refine le_normalizer_of_forall_conj (fun r hr f hf => ?_)
   have hrE := Subgroup.mem_normalizer_iff.1 (Subgroup.mem_inf.1 hr).2 f
   have hrL := (Subgroup.mem_inf.1 hr).1
   rw [R.F_eq] at hf ⊢
@@ -211,7 +213,7 @@ theorem inf_normalizer_le (R : Restr c L E F) :
 
 theorem inf_normalizer_ge (R : Restr c L E F) :
     L ⊓ Subgroup.normalizer (F : Set G) ≤ Subgroup.normalizer (E : Set G) := by
-  refine le_normalizer_of_forall (fun r hr e he => ?_)
+  refine le_normalizer_of_forall_conj (fun r hr e he => ?_)
   obtain ⟨f, hf, i, rfl⟩ := R.exists_mul_zpow he
   have hrL := (Subgroup.mem_inf.1 hr).1
   have hrF := Subgroup.mem_normalizer_iff.1 (Subgroup.mem_inf.1 hr).2 f

@@ -1,6 +1,12 @@
 module
 
 public import CFSG.LocalAnalysis.EvenBN.TrialityD4.Setup
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.GroupTheory.QuotientGroup.Finite
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
+import CFSG.Goldschmidt.OddCore
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -14,67 +20,6 @@ section Generic
 
 variable {G : Type*} [Group G]
 
-theorem conj_mem_center_of_mem_normalizer_D4 {R : Subgroup G} {n z : G}
-    (hn : n ∈ normalizer (R : Set G)) (hz : z ∈ R) (hzc : ∀ r ∈ R, z * r = r * z) :
-    n * z * n⁻¹ ∈ R ∧ ∀ r ∈ R, n * z * n⁻¹ * r = r * (n * z * n⁻¹) := by
-  refine ⟨(mem_normalizer_iff.1 hn z).1 hz, fun r hr => ?_⟩
-  have hr' : n⁻¹ * r * n ∈ R := by
-    have := (mem_normalizer_iff.1 (inv_mem hn) r).1 hr
-    simpa using this
-  have h1 := hzc _ hr'
-  calc n * z * n⁻¹ * r = n * (z * (n⁻¹ * r * n)) * n⁻¹ := by group
-    _ = n * ((n⁻¹ * r * n) * z) * n⁻¹ := by rw [h1]
-    _ = r * (n * z * n⁻¹) := by group
-
-theorem mem_normalizer_of_conj_mem_D4 {H : Subgroup G} [Finite H] {g : G}
-    (h : ∀ x ∈ H, g * x * g⁻¹ ∈ H) : g ∈ normalizer (H : Set G) := by
-  have hinj : Function.Injective (fun x : H => (⟨g * x * g⁻¹, h x x.2⟩ : H)) := by
-    intro a b hab
-    have := congrArg Subtype.val hab
-    simp only [mul_left_inj, mul_right_inj] at this
-    exact Subtype.ext this
-  have hsurj := Finite.injective_iff_surjective.1 hinj
-  rw [Subgroup.mem_normalizer_iff]
-  intro n
-  refine ⟨h n, fun hn => ?_⟩
-  obtain ⟨k, hk⟩ := hsurj ⟨g * n * g⁻¹, hn⟩
-  have hkn : (k : G) = n := by
-    have := congrArg Subtype.val hk
-    simpa using this
-  rw [← hkn]
-  exact k.2
-
-theorem mem_map_conj_iff_D4 {H : Subgroup G} {g x : G} :
-    x ∈ H.map (MulAut.conj g).toMonoidHom ↔ g⁻¹ * x * g ∈ H := by
-  constructor
-  · rintro ⟨y, hy, rfl⟩
-    simpa [mul_assoc] using hy
-  · intro h
-    exact ⟨g⁻¹ * x * g, h, by simp [mul_assoc]⟩
-
-theorem ncard_conj_mul_card_inf_centralizer_D4 (H : Subgroup G) (x : G) :
-    {y | ∃ h ∈ H, h * x * h⁻¹ = y}.ncard * Nat.card (H ⊓ centralizer {x} : Subgroup G) =
-      Nat.card H := by
-  let _ : MulAction H G :=
-    MulAction.compHom G ((ConjAct.toConjAct : G ≃* ConjAct G).toMonoidHom.comp H.subtype)
-  have hsmul : ∀ (h : H) (y : G), h • y = (h : G) * y * (h : G)⁻¹ := fun h y =>
-    ConjAct.toConjAct_smul (h : G) y
-  have horb : MulAction.orbit H x = {y | ∃ h ∈ H, h * x * h⁻¹ = y} := by
-    ext y
-    constructor
-    · rintro ⟨h, rfl⟩
-      exact ⟨h, h.2, (hsmul h x).symm⟩
-    · rintro ⟨h, hh, rfl⟩
-      exact ⟨⟨h, hh⟩, hsmul _ x⟩
-  have hstab : MulAction.stabilizer H x = (centralizer {x}).subgroupOf H := by
-    ext h
-    rw [MulAction.mem_stabilizer_iff, hsmul, mem_subgroupOf, mem_centralizer_singleton_iff,
-      mul_inv_eq_iff_eq_mul, commute_iff_eq]
-  have h := (MulAction.stabilizer H x).index_mul_card
-  rw [MulAction.index_stabilizer, horb, hstab, ← inf_subgroupOf_left,
-    Nat.card_congr (subgroupOfEquivOfLe inf_le_left).toEquiv] at h
-  exact h
-
 variable [Finite G]
 
 @[expose] noncomputable def rankJr (P : Subgroup G) : Subgroup G :=
@@ -86,7 +31,7 @@ theorem odd_ncard_conj_D4 {H Q : Subgroup G} (hQ : IsSylowOf 2 Q H) {x : G}
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   obtain ⟨hQH, -, hdvd⟩ := isSylowOf_iff.1 hQ
   have hQC : Q ≤ H ⊓ centralizer {x} := le_inf hQH hxQ
-  have h1 := ncard_conj_mul_card_inf_centralizer_D4 H x
+  have h1 := ncard_conj_mul_card_inf_centralizer H x
   have h2 := Subgroup.relIndex_mul_card (H ⊓ centralizer {x}) H
   rw [inf_eq_left.2 (inf_le_left : H ⊓ centralizer {x} ≤ H)] at h2
   have h3 := Subgroup.relIndex_mul_relIndex Q (H ⊓ centralizer {x}) H hQC inf_le_left
@@ -98,23 +43,6 @@ theorem odd_ncard_conj_D4 {H Q : Subgroup G} (hQ : IsSylowOf 2 Q H) {x : G}
   refine Nat.not_even_iff_odd.1 fun he => hdvd ?_
   rw [← h3]
   exact Dvd.dvd.mul_left (even_iff_two_dvd.1 he) _
-
-theorem exists_conj_le_of_isSylowOf_D4 {p : ℕ} [Fact p.Prime] {T H X : Subgroup G}
-    (hT : IsSylowOf p T H) (hXH : X ≤ H) (hX : IsPGroup p X) :
-    ∃ c ∈ H, ∀ x ∈ X, c⁻¹ * x * c ∈ T := by
-  obtain ⟨S, rfl⟩ := hT
-  obtain ⟨Q, hQ⟩ := (hX.comap_subtype (K := H)).exists_le_sylow
-  obtain ⟨c, hc⟩ := MulAction.exists_smul_eq H S Q
-  refine ⟨c, c.2, fun x hx => ?_⟩
-  have hxQ : (⟨x, hXH hx⟩ : H) ∈ (Q : Subgroup H) := hQ hx
-  rw [← hc, Sylow.coe_subgroup_smul, Subgroup.mem_smul_pointwise_iff_exists] at hxQ
-  obtain ⟨s, hs, hsx⟩ := hxQ
-  refine ⟨s, hs, ?_⟩
-  have : (c : G) * s * (c : G)⁻¹ = x := by
-    have := congrArg Subtype.val hsx
-    simpa [MulAut.smul_def, MulAut.conj_apply] using this
-  rw [Subgroup.subtype_apply, ← this]
-  group
 
 omit [Finite G] in
 theorem mem_commutator_of_conj_eq {A : Type*} [Field A] {x : A → G}
@@ -132,8 +60,8 @@ theorem conj_mem_commutator_commutator {K : Subgroup G} {k x : G} (hk : k ∈ K)
     (hx : x ∈ ⁅⁅K, K⁆, ⁅K, K⁆⁆) : k * x * k⁻¹ ∈ ⁅⁅K, K⁆, ⁅K, K⁆⁆ := by
   have hk' : k ∈ normalizer ((⁅K, K⁆ : Subgroup G) : Set G) :=
     mem_normalizer_fintype fun n hn =>
-      conj_mem_commutator (le_normalizer hk) hn
-  exact conj_mem_commutator hk' hx
+      conj_mem_commutator_of_mem_normalizer (le_normalizer hk) hn
+  exact conj_mem_commutator_of_mem_normalizer hk' hx
 
 end Generic
 
@@ -347,10 +275,6 @@ theorem x₆_one_mem_commutator_commutator_S : d.x₆ 1 ∈ ⁅⁅d.S, d.S⁆, �
   rw [d.commutator_S_eq, d.commutator_F_eq]
   exact d.x₆_mem_V 1
 
-theorem S_le_centralizer_x₆_one : d.S ≤ centralizer ({d.x₆ 1} : Set X) := fun _ hs =>
-  mem_centralizer_singleton_iff.2 (mem_centralizer_iff.1 (d.S_le_centralizer_V hs) _
-    (d.x₆_mem_V 1)).symm
-
 end TrialityD4Data
 
 namespace Setup
@@ -388,10 +312,10 @@ theorem mem_sup_zpowers_iff (h : Setup G L f t) {E : Subgroup G} (hEL : E ≤ L)
       rw [hk, hcomm e he t (mem_zpowers t), ← mul_assoc, h.t_mul_t, one_mul]
       exact he
   · rintro (hx | hx)
-    · exact mem_sup_left hx
+    · exact Subgroup.mem_sup_left hx
     · have e : x = t * (t * x) := by rw [← mul_assoc, h.t_mul_t, one_mul]
       rw [e]
-      exact mul_mem (mem_sup_right (mem_zpowers t)) (mem_sup_left hx)
+      exact mul_mem (Subgroup.mem_sup_right (mem_zpowers t)) (Subgroup.mem_sup_left hx)
 
 theorem mem_or_mul_mem_of_mem_sup_kernel (h : Setup G L f t) {x : G}
     (hx : x ∈ L ⊔ (centralizer (L : Set G) ⊓ centralizer ({t} : Set G))) (hx2 : x * x = 1) :
@@ -498,7 +422,7 @@ theorem isSylowOf_yamadaR (h : Setup G L f t) (d : TrialityD4Data L q) :
     rw [← hP, Sylow.card_eq_multiplicity]
   refine isSylowOf_of_card (sup_le_sup_right (map_subtype_le _) _) ?_
   rw [h.card_yamadaR d, hS, hcardLT,
-    Nat.factorization_mul Nat.card_pos.ne' Nat.card_pos.ne', Finsupp.add_apply, pow_add, ← hT]
+    Nat.factorization_mul Nat.card_pos.ne' Nat.card_pos.ne', add_apply, pow_add, ← hT]
 
 theorem exists_isSylowOf_le (h : Setup G L f t) (d : TrialityD4Data L q) :
     ∃ Q : Subgroup G, IsSylowOf 2 Q (centralizer ({t} : Set G)) ∧ yamadaR d t ≤ Q := by
@@ -595,10 +519,10 @@ theorem card_le_of_isElemAbelian (h : Setup G L f t) (d : TrialityD4Data L (2 ^ 
         (fun z : (centralizer (L : Set G) ⊓ centralizer ({t} : Set G) : Subgroup G) => (z : G)) hxy
       exact Subtype.ext (Subtype.ext h1)
     have : IsCyclic ψ.ker := isCyclic_of_injective κ hκ
-    exact card_le_two_of_isCyclic' fun x => Subtype.ext (Subtype.ext (by
+    exact card_le_two_of_isCyclic fun x => Subtype.ext (Subtype.ext (by
       rw [Subgroup.coe_pow, Subgroup.coe_pow, Subgroup.coe_one, Subgroup.coe_one]
       exact hE.2 _ (x : E).2))
-  refine ⟨?_, (d.card_le_of_isElemAbelian_aut rfl (isElemAbelian_range' hE ψ)).1⟩
+  refine ⟨?_, (d.card_le_of_isElemAbelian_aut rfl (G2.isElemAbelian_range hE ψ)).1⟩
   rw [← Subgroup.card_ker_mul_card_range ψ]
   exact Nat.mul_le_mul_right _ hker
 
@@ -650,7 +574,7 @@ theorem le_yamadaR_of_isMulCommutative (h : Setup G L f t) (d : TrialityD4Data L
   have hQ' : IsPGroup 2 ψQ.range := hQ2.of_surjective ψQ.rangeRestrict ψQ.rangeRestrict_surjective
   have hSQ' : d.S.map MulAut.conj ≤ ψQ.range := by
     rintro _ ⟨s, hs, rfl⟩
-    exact ⟨⟨(s : G), hRQ (mem_sup_left ⟨s, hs, rfl⟩)⟩, h.act_of_mem_L s.2⟩
+    exact ⟨⟨(s : G), hRQ (Subgroup.mem_sup_left ⟨s, hs, rfl⟩)⟩, h.act_of_mem_L s.2⟩
   have hVC := hVQ.trans hQC
   set ψV := h.act.comp (inclusion hVC) with hψV
   have hV'Q' : ψV.range ≤ ψQ.range := by
@@ -673,7 +597,7 @@ theorem le_yamadaR_of_isMulCommutative (h : Setup G L f t) (d : TrialityD4Data L
         exact h2
       · rw [hcardE, pow_succ, mul_comm] at h1
         exact Nat.le_of_mul_le_mul_left h1 two_pos
-    refine SectionRank.le_pRank one_lt_two ?_ (isElemAbelian_range' hE _) hcard'
+    refine SectionRank.le_pRank one_lt_two ?_ (G2.isElemAbelian_range hE _) hcard'
     rintro _ ⟨e, rfl⟩
     exact ⟨⟨e, hEV e.2⟩, rfl⟩
   have key := (d.yamada_3_14 rfl hQ' hSQ').1 _ hV'Q' hV' hrV2
@@ -689,7 +613,7 @@ theorem le_yamadaR_of_isMulCommutative (h : Setup G L f t) (d : TrialityD4Data L
     rw [e, map_mul, map_inv, h.act_of_mem_L s.2, hse']
     exact inv_mul_cancel _
   rw [show v = (s : G) * ((s : G)⁻¹ * v) by group]
-  exact mul_mem (mem_sup_left ⟨s, hs, rfl⟩) (mem_sup_right hc)
+  exact mul_mem (Subgroup.mem_sup_left ⟨s, hs, rfl⟩) (Subgroup.mem_sup_right hc)
 
 theorem rankThompson_eq (h : Setup G L f t) (d : TrialityD4Data L (2 ^ f))
     {Q : Subgroup G} (hQ2 : IsPGroup 2 Q) (hQC : Q ≤ centralizer ({t} : Set G))
@@ -709,7 +633,7 @@ theorem rankThompson_eq (h : Setup G L f t) (d : TrialityD4Data L (2 ^ f))
       intro A hAS hA hrA
       have hAQ : A.map L.subtype ⊔ (centralizer (L : Set G) ⊓ centralizer ({t} : Set G)) ≤ Q :=
         (sup_le_sup_right (map_mono hAS) _).trans hRQ
-      have : IsMulCommutative (A.map L.subtype) := isMulCommutative_map hA _
+      have : IsMulCommutative (A.map L.subtype) := isMulCommutative_map_conjSub hA _
       refine le_iSup₂_of_le (A.map L.subtype ⊔ (centralizer (L : Set G) ⊓
         centralizer ({t} : Set G))) ⟨hAQ, isMulCommutative_sup' fun a ha c hc =>
           S_commute_kernel d t a (map_mono hAS ha) c hc, ?_⟩ le_rfl

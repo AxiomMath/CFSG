@@ -53,7 +53,7 @@ theorem exists_basis_of_square_zero (N : Matrix (Fin 3) (Fin 3) F) (hN : N * N =
       have := congrArg (fun S : Submodule F (Fin 3 → F) => Module.finrank F S) h
       rw [finrank_span_singleton hw, hker] at this
       omega
-  obtain ⟨x, hxker, hxspan⟩ := IsConcreteLE.exists_of_lt hspan
+  obtain ⟨x, hxker, hxspan⟩ := exists_mem_notMem_of_lt hspan
   have hxL : L x = 0 := hxker
   refine ⟨v, w, x, rfl, hv0, hxL, ?_⟩
   rw [Fintype.linearIndependent_iff]

@@ -3,6 +3,9 @@ module
 public import TauCeti.GroupTheory.SpecificGroups.CFSG.Classification
 import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.UnitaryTorus
 public import CFSG.Permutation.UnitaryThreeRecognition.ModelBasic
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Mathlib.GroupTheory.Sylow
 
 public section
 
@@ -23,16 +26,12 @@ private theorem orbit_cases (p : ℕ) : OrbitLen p ((p + 1) / Nat.gcd 3 (p + 1))
     rw [hcop.gcd_eq_one, Nat.div_one]
     exact ⟨rfl, h⟩
 
-private theorem sq_sub_one_eq {p : ℕ} (hp : 1 ≤ p) : p ^ 2 - 1 = (p + 1) * (p - 1) := by
-  zify [Nat.one_le_pow 2 p hp, hp]
-  ring
-
 variable {p m : ℕ}
 
 private theorem sq_sub_one_dvd (hp3 : 3 ≤ p)
     (hm : OrbitLen p m) :
     p ^ 2 - 1 ∣ p * (p - 2) * m * (p - 1) := by
-  rw [sq_sub_one_eq (by omega)]
+  rw [sq_sub_one_eq_3a (by omega)]
   refine Nat.mul_dvd_mul_right ?_ (p - 1)
   rcases hm with ⟨hm1, -⟩ | ⟨hm3, -⟩
   · exact ⟨p * (p - 2), by rw [hm1]; ring⟩
@@ -45,7 +44,7 @@ private theorem not_sq_sub_one_dvd_mul (hp3 : 3 ≤ p)
     (hm : OrbitLen p m) {j : ℕ} (hj0 : 0 < j)
     (hjm : j < m) : ¬ p ^ 2 - 1 ∣ p * (p - 2) * j * (p - 1) := by
   intro h
-  rw [sq_sub_one_eq (by omega)] at h
+  rw [sq_sub_one_eq_3a (by omega)] at h
   have h2 : p + 1 ∣ p * (p - 2) * j := Nat.dvd_of_mul_dvd_mul_right (by omega) h
   have h3 : p + 1 ∣ p * (3 * j) := by
     refine (Nat.dvd_add_right h2).mp ⟨p * j, ?_⟩
@@ -68,7 +67,7 @@ private theorem not_sq_sub_one_dvd_pred (hp3 : 3 ≤ p)
     (hm : OrbitLen p m) {j : ℕ} (hj0 : 0 < j)
     (hjp : j < p - 1) : ¬ p ^ 2 - 1 ∣ p * (p - 2) * m * j := by
   intro h
-  rw [sq_sub_one_eq (by omega)] at h
+  rw [sq_sub_one_eq_3a (by omega)] at h
   have h2 : p - 1 ∣ p * (p - 2) * j := by
     rcases hm with ⟨hm1, -⟩ | ⟨hm3, -⟩
     · rw [hm1] at h
@@ -349,7 +348,7 @@ theorem kFactUnitaryTorusLines :
     CFSG.AGLEmbedding.UnitaryModel.exists_equiv_psu
       (CFSG.AGLEmbedding.UnitaryModel.statedClassicalModel hdU ⟨e⟩)
   obtain ⟨S, hS⟩ := CFSG.AGLEmbedding.UnitaryModel.exists_sylow_eq_rootGroup J hJ hK hfix hf
-  obtain ⟨e', he'⟩ := CFSG.AGLEmbedding.UnitaryModel.exists_equiv_map_eq e0 U S
+  obtain ⟨e', he'⟩ := exists_equiv_map_eq e0 U S
   have hU : (U : Subgroup L).map e'.toMonoidHom =
       rootGroup J hJ := he'.trans hS
   rw [hf1] at hK hfix
@@ -360,18 +359,18 @@ theorem kFactUnitaryTorusLines :
       x ∈ (U : Subgroup L) ⊓ Subgroup.centralizer ((U : Subgroup L) : Set L) := by
     intro x
     rw [Subgroup.mem_inf, Subgroup.mem_inf, ← hU,
-      CFSG.AGLEmbedding.UnitaryModel.mem_map_iff,
-      CFSG.AGLEmbedding.UnitaryModel.mem_centralizer_map_iff]
+      mem_map_equiv_iff,
+      AGLEmbedding.ReeModel.mem_centralizer_map_iff]
   have hmem : ∀ x : L, x ∈ (U : Subgroup L) ↔
       e' x ∈ rootGroup J hJ := fun x => by
     rw [← hU]
-    exact (CFSG.AGLEmbedding.UnitaryModel.mem_map_iff e' _ x).symm
+    exact (mem_map_equiv_iff e' _ x).symm
   have hN : ∀ (S : Subgroup L) (x : L), e' x ∈ Subgroup.normalizer
       ((S.map e'.toMonoidHom : Subgroup (ProjectiveSpecialUnitaryMatrixGroup J)) :
         Set (ProjectiveSpecialUnitaryMatrixGroup J)) ↔ x ∈ Subgroup.normalizer (S : Set L) := by
     intro S x
     rw [← Subgroup.map_equiv_normalizer_eq]
-    exact CFSG.AGLEmbedding.UnitaryModel.mem_map_iff e' _ x
+    exact mem_map_equiv_iff e' _ x
   refine ⟨e'.symm t, lam, ?_, hlam, ?_, ?_⟩
   · have h := hN (U : Subgroup L) (e'.symm t)
     rw [MulEquiv.apply_symm_apply, hU] at h

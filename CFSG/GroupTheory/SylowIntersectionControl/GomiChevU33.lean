@@ -6,6 +6,8 @@ public import CFSG.LieType.ChevTwo.BorelTitsTwo
 import CFSG.Quasithin.EmptyFaithful.SBc17Ent3
 import CFSG.Quasithin.Background.C22PfG
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.Tits.MsideParabolicEscape.MinParTwoMap
+import CFSG.Shared.Certificates.Kernel.Misc.Coset.C8081
+import CFSG.Shared.Quasithin.Background.A3StructureDefs_14
 
 public section
 
@@ -19,7 +21,7 @@ theorem holds_two_of_psu_three_three
     CFSG.LieType.ChevTwo.holdsTits_of_psu_three_three hK
   obtain ⟨eX⟩ := SBc17.nonempty_mulEquiv_PSU3_of_isPSU hK
   obtain ⟨eU⟩ := u33Pres_mulEquiv_PSU3
-  have : Finite U33G := u33Pres_finite_card_le.1
+  have : Finite U33G := CertificateChecks.KernelMiscCoset.C8081.card_le.1
   have hNU : Subgroup.normalizer ((u33SylowT : Subgroup U33G) : Set U33G) ≤ u33SylowT := by
     rw [coe_u33SylowT, u33Extra.normalizer_T]
   exact C22Pf.holds_of_holdsTits hTX
@@ -32,7 +34,7 @@ theorem gomiAtomGenerationTop_of_psu_three_three
     (Or.inl ⟨by simp [CFSG.Blueprint.classicalTags], hK⟩)
   obtain ⟨_, P₁, P₂, h⟩ := CFSG.AGLEmbeddingD2.Tits.MsideParabolicEscape.MinPar.twoPar_u33
   obtain ⟨P₁', P₂', h'⟩ := h.exists_of_equiv e.symm
-    (CFSG.QuasithinUnique.isSylowTwoOf_top_of_sylow (default : Sylow 2 K))
+    (Quasithin.H13.L32A.C.SkPf.isSylowTwoOf_sylow (default : Sylow 2 K))
   exact gomiAtomGenerationTop_of_twoPar h'
 
 end CFSG.GroupTheory

@@ -8,6 +8,8 @@ import Certificates.Kernel.SporSch.Ru.G2Ru7164
 import Certificates.Kernel.SporSch.Tits.Graph2265N
 import CFSG.Certificates.Kernel.SporSch.OrbLabelsSound
 import CFSG.Certificates.Kernel.BfsPinSetSound
+import CFSG.Mathlib.Data.Bool.Basic
+import CFSG.Shared.Init.Data.Nat.Package
 
 public section
 
@@ -20,19 +22,13 @@ open CFSG.KC.Enum CFSG.KS CFSG.KS.Raw CFSG.KS.Prim CFSG.KS.SporSch CFSG.KS.OrbLa
   CFSG.Quasithin.RuRank3 CFSG.Sporadic.RuSchreier CFSG.Monster.B.Co2.Native
   CFSG.Sporadic.Schreier.Tits CFSG.KC.BfsPin
 
-theorem strictB_eq (y : Nat) (k : Nat → Bool) : strictB y k = k y := by
-  cases y <;> rfl
-
-theorem nat_beq (a b : Nat) : (a == b) = Nat.beq a b := by
-  rw [Bool.eq_iff_iff, beq_iff_eq, Nat.beq_eq]
-
 theorem qlab_get {y : Nat} (hy : y < 4060) : ruQLab[y]! = Lf y := by
   have hs : ruR0Arrs.size = 4 := by simp [ruR0Arrs]
   have hg : ∀ k < 4, ∀ x < 4060, ga ruR0Arrs k x = gR k x := fun k hk x hx => by
     unfold ga ruR0Arrs
     rw [getElem!_ofFn_of_lt _ hk]
     change (ruR0Arr k)[x]! = _
-    rw [Iso7047.r_eq hk, CFSG.KC.BfsPin.unpack_get' hx]
+    rw [Iso7047.r_eq hk, SporSch.unpack_getT hx]
     rfl
   rw [ruQLab, orbLab_eq]
   exact (orbLabels_of_K hs hg kOrb).2 y hy
@@ -103,7 +99,7 @@ theorem c7307 :
     (allLt 1755 fun j => titsBallArr[j]! == (j == 0 || ruRowA ruTI1 ruDArr[j]!)) = true := by
   refine CFSG.Monster.B.Co2.allLt_iff.2 fun j hj => ?_
   have h := kMain
-  rw [strictB_eq, strictB_eq] at h
+  rw [CFSG.KS.PF.strictB_eqP, CFSG.KS.PF.strictB_eqP] at h
   have hp := allN_spec h j hj
   unfold ptOK at hp
   obtain ⟨hlt, heq⟩ := (bAnd_iff _ _).1 hp
@@ -114,10 +110,10 @@ theorem c7307 :
     simp
   have hrow : ruRowA ruTI1 ruDArr[j]! = Nat.beq (Lf (fl TI (fl Iso7047.D j))) (Lf 1) := by
     unfold ruRowA
-    rw [dj, ti_eq, CFSG.KC.BfsPin.unpack_get' djl, qlab_get (by unfold fl at hlt; simpa using hlt),
-      qlab_get (by norm_num), nat_beq]
+    rw [dj, ti_eq, SporSch.unpack_getT djl, qlab_get (by unfold fl at hlt; simpa using hlt),
+      qlab_get (by norm_num), KC.NatBuckets.beqN]
     rfl
-  rw [hball, hrow, nat_beq]
+  rw [hball, hrow, KC.NatBuckets.beqN]
   exact heq
 
 end CertificateChecks.KernelSporSch.Q7307

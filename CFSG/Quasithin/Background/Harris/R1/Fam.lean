@@ -4,6 +4,8 @@ public import CFSG.Quasithin.Background.Harris.R1.AutBound
 public import CFSG.Quasithin.Background.Harris.R1.Assembly
 public import CFSG.Quasithin.Background.Harris.R1.GramAbel
 public import CFSG.Quasithin.Background.Harris.R1.AbelIndexMain
+import CFSG.Mathlib.Algebra.Ring.Parity
+import CFSG.Shared.Mathlib.Algebra.Group.Nat.Defs_9
 
 public section
 
@@ -201,12 +203,6 @@ theorem commutator_vBeta_eq (h : R1SettingLegacyBare K1 L2 S Zs)
       (Subgroup.centralizer_le_normalizer _)
   exact (F112W.commutator_conjClosure_self hyp hS hb hN).trans hZ
 
-theorem odd_pow_add_one {n i : ℕ} (hn : 1 ≤ n) (hi : 1 ≤ i) : Odd ((2 ^ n) ^ i + 1) := by
-  have : Even ((2 ^ n) ^ i) := by
-    rw [← pow_mul]
-    exact (Nat.even_pow.mpr ⟨even_two, by positivity⟩)
-  exact this.add_one
-
 theorem famStmt_holds : FamStmt := by
   intro G _ _ K1 L2 S Zs h n hn hX hna
   have hRO : RankOneListedFacts.{0} := rankOneListedFacts
@@ -223,7 +219,7 @@ theorem famStmt_holds : FamStmt := by
       obtain ⟨Ω, fin, D, h2, hcard⟩ := exists_famData (S := S) hSyl (MonoidHom.id _)
         Function.surjective_id (by simp) (BenderType.linear n hn e)
       refine ⟨Ω, fin, D, h2, ?_, fun _ => by simpa using hcard, fun hh => (hh ⟨e⟩).elim⟩
-      rw [hcard]; exact odd_pow_add_one (by omega) le_rfl
+      rw [hcard]; exact LocalAnalysis.GLTheoremA.CatDistinct.odd_pow_two_pow_add_one (by omega) le_rfl
     · have hcase : ∃ (K : Type) (_ : Group K) (ψ : OTwoQuot K1 →* K) (e i : ℕ),
           Function.Surjective ψ ∧ ψ.ker ≤ Subgroup.center (OTwoQuot K1) ∧
           BenderType K n i e ∧ 2 ≤ i := by
@@ -255,7 +251,7 @@ theorem famStmt_holds : FamStmt := by
       obtain ⟨K, _, ψ, e, i, hψ, hker, hB, hi⟩ := hcase
       obtain ⟨Ω, fin, D, h2, hcard⟩ := exists_famData (S := S) hSyl ψ hψ hker hB
       refine ⟨Ω, fin, D, h2, ?_, fun hh => (hL hh).elim, fun _ => ?_⟩
-      · rw [hcard]; exact odd_pow_add_one (by omega) (by omega)
+      · rw [hcard]; exact LocalAnalysis.GLTheoremA.CatDistinct.odd_pow_two_pow_add_one (by omega) (by omega)
       · rw [hcard]
         have : (2 ^ n) ^ 2 ≤ (2 ^ n) ^ i := Nat.pow_le_pow_right (by positivity) hi
         omega

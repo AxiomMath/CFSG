@@ -275,17 +275,6 @@ private lemma pidx_ne : ∀ (l m : Fin 4), l ≠ m → ∀ a b : Fin 12,
   intro l m h a b hal ham hbl hbm hab hEq
   exact hab (by rw [← posOf_pidx l m h a hal ham, ← posOf_pidx l m h b hbl hbm, hEq])
 
-private lemma F2_eq_zero_or_one (c : F2) : c = 0 ∨ c = 1 := by
-  classical
-  have : Fintype F2 := Fintype.ofFinite F2
-  have hcard : Fintype.card F2 ≤ 2 := by
-    rw [← Nat.card_eq_fintype_card]
-    exact le_of_eq (GaloisField.card 2 1 (by omega))
-  have h : (Finset.univ : Finset F2) = {0, 1} := Finset.univ_of_card_le_two hcard
-  have hc : c ∈ (Finset.univ : Finset F2) := Finset.mem_univ c
-  rw [h] at hc
-  simpa [Finset.mem_insert, Finset.mem_singleton] using hc
-
 private lemma psiFun_range {G : Type} [Group G] (l m : Fin 4) (h : l ≠ m)
     (φ₃ : SL 9 →* G) (f n : Fin 4 → G) (_hglue : A11GlueHyp φ₃ f n) :
     (psiFun l m h φ₃ n).range = Ovl φ₃ n l m := by

@@ -5,6 +5,7 @@ public import CFSG.LocalAnalysis.EvenSporadicStandard.HSStd.Zassenhaus.I2Model
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HSStd.Zassenhaus.I2Rigid
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HSStd.Zassenhaus.I2Struct
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HSStd.Zassenhaus.Setting
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
 
 public section
 
@@ -47,23 +48,6 @@ theorem hasModel_of_admZ
     ext x
     simp
   rwa [h3] at h1
-
-theorem mem_normalizer_of_conj_mem {G : Type*} [Group G] [Finite G] {W : Subgroup G} {g : G}
-    (hg : ∀ w ∈ W, g * w * g⁻¹ ∈ W) : g ∈ normalizer (W : Set G) := by
-  let f : W → W := fun w => ⟨g * w * g⁻¹, hg w w.2⟩
-  have hinj : Function.Injective f := by
-    intro a b hab
-    have h1 : g * (a : G) * g⁻¹ = g * (b : G) * g⁻¹ := congrArg Subtype.val hab
-    exact Subtype.ext (mul_left_cancel (mul_right_cancel h1))
-  have hsurj := Finite.surjective_of_injective hinj
-  rw [mem_normalizer_iff]
-  intro w
-  refine ⟨fun hw => hg w hw, fun hw => ?_⟩
-  obtain ⟨w', hw'⟩ := hsurj ⟨g * w * g⁻¹, hw⟩
-  have h1 : g * (w' : G) * g⁻¹ = g * w * g⁻¹ := congrArg Subtype.val hw'
-  have : (w' : G) = w := mul_left_cancel (mul_right_cancel h1)
-  rw [← this]
-  exact w'.2
 
 theorem hsInner_I2
     {G : Type} [Group G] [Finite G] {L : Subgroup G}
@@ -151,7 +135,7 @@ theorem hsInner_I2
   obtain ⟨W, hEW, hWK, htW, hWab, hW256, hWh, hWKn⟩ := exists_elemAbelian_complement
     (E := E) (K := Ks t E) (t := t) e h r rho kx ky quadRigid_rho splitRigid_rho commRigid_rho
     z4Rigid_kx_ky hEeq hEab hE16 hs.tt hs.t_not_mem_E (fun a ha => hs.t_comm_E ha)
-    (fun a ha => hs.X_le_K (mem_sup_right ha)) (hs.X_le_K (Setting.t_mem_X t E))
+    (fun a ha => hs.X_le_K (Subgroup.mem_sup_right ha)) (hs.X_le_K (Setting.t_mem_X t E))
     (fun a ha b hb => (mem_centralizer_iff.1 hb.2 a ha))
     (fun k hk hkt => by
       rw [← hs.K_inf_t]
@@ -163,7 +147,7 @@ theorem hsInner_I2
       have := congrArg L.subtype (hh j i)
       rw [map_mul, map_mul, map_inv, map_vecE] at this
       exact this)
-    (fun j => mem_sup_left (hrN j))
+    (fun j => Subgroup.mem_sup_left (hrN j))
     (fun i => ⟨by
       have := congrArg L.subtype (hr0 i)
       rw [map_mul, map_mul, map_inv, map_vecE] at this
@@ -173,9 +157,9 @@ theorem hsInner_I2
       exact this⟩)
     (fun j => hr2 j) hr01
   have hWNK : ∀ g ∈ Ks t E, g ∈ normalizer (W : Set G) := fun g hg =>
-    mem_normalizer_of_conj_mem (hWKn g hg)
+    mem_normalizer_of_forall (hWKn g hg)
   have hWNh : ∀ j, h j ∈ normalizer (W : Set G) := fun j =>
-    mem_normalizer_of_conj_mem (hWh j)
+    mem_normalizer_of_forall (hWh j)
   have hNLW : (normalizer (E : Set G) ⊓ L : Subgroup G) ≤ normalizer (W : Set G) := by
     rw [hNL, Subgroup.closure_le]
     rintro _ ⟨j, rfl⟩

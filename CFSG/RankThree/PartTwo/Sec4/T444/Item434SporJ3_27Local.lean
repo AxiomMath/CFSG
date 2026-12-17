@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.J3OuterInv
+import Certificates.Kernel.J3Coset.Model
 
 public section
 
@@ -26,7 +27,7 @@ theorem exists_outerSetup
   have hsimple : IsSimpleGroup J := MulEquiv.isSimpleGroup (H := Blueprint.NativeSporadic.J3) f
   have hJcard : Nat.card J = 50232960 := by
     rw [Nat.card_congr f.toEquiv]; exact CFSG.Sporadic.J3.card_J3
-  obtain ⟨PJS, φ, hφT, hφout, hcent, hfinal⟩ := outer_check J ⟨eJ⟩ hsimple hJcard
+  obtain ⟨PJS, φ, hφT, hφout, hcent, hfinal⟩ := CertificateChecks.KernelJ3C.fact9466 J ⟨eJ⟩ hsimple hJcard
   have hF : J3SylowFacts J (PJS : Subgroup J) := kFactJ3Sylow J ⟨eJ⟩ PJS
   have hnonab : ∃ x y : J, x * y ≠ y * x := by
     obtain ⟨x, -, y, -, hxy⟩ := hF.nonabelian
@@ -40,7 +41,7 @@ theorem exists_outerSetup
           have hx : x ∈ Subgroup.center J := h ▸ Subgroup.mem_top x
           exact absurd (Subgroup.mem_center_iff.1 hx y).symm hxy
       overgroup := hover PJS
-      Zc := fun z hz x hx => (mem_centerOf.1 hz).2 x hx
+      Zc := fun z hz x hx => (A1c.mem_centerOf_iff.1 hz).2 x hx
       Zcomm := by
         have := hF.center_elem.1.1
         exact this

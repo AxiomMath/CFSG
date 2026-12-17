@@ -4,6 +4,8 @@ public import CFSG.LocalAnalysis.ComponentClassification.Quasisimple
 public import CFSG.HardMathSupport.Meierfrankenfeld.Proving.PerfectCommutator
 
 public import CFSG.LocalAnalysis.RankThreeUC.AGL81S15OffenderLift
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.RepresentationTheory.Basic
 
 public section
 
@@ -51,19 +53,6 @@ theorem repMulApply (g k : K) (z : Z) : κ (g * k) z = κ g (κ k z) := by
   rw [map_mul]
   rfl
 
-theorem repApplyInv (g : K) (z : Z) : κ g (κ g⁻¹ z) = z := by
-  rw [← repMulApply, mul_inv_cancel, map_one]
-  rfl
-
-theorem repInvApply (g : K) (z : Z) : κ g⁻¹ (κ g z) = z := by
-  rw [← repMulApply, inv_mul_cancel, map_one]
-  rfl
-
-theorem zmod_two_add_self (z : Z) : z + z = 0 := by
-  rw [← two_smul (ZMod 2) z]
-  have : (2 : ZMod 2) = 0 := rfl
-  rw [this, zero_smul]
-
 theorem kappa_eq_one_of_central [Nontrivial Z]
     (hirr : ∀ W : Submodule (ZMod 2) Z, (∀ k : K, ∀ z ∈ W, κ k z ∈ W) → W = ⊥ ∨ W = ⊤)
     {c : K} (hc : ∀ k : K, c * k = k * c) (hc2 : c * c = 1) (z : Z) : κ c z = z := by
@@ -90,7 +79,7 @@ theorem kappa_eq_one_of_central [Nontrivial Z]
       exact add_comm _ _
     rw [hbot, Submodule.mem_bot] at h1
     have h2 : κ c z0 = z0 :=
-      (eq_neg_of_add_eq_zero_left h1).trans (neg_eq_of_add_eq_zero_right (zmod_two_add_self z0))
+      (eq_neg_of_add_eq_zero_left h1).trans (neg_eq_of_add_eq_zero_right (f2_add_self z0))
     have h3 : z0 ∈ W := h2
     rw [hbot, Submodule.mem_bot] at h3
     exact hz0 h3
@@ -123,7 +112,7 @@ theorem commute_of_fix (hq : CFSG.Open.IsQuasisimple ↥L) (κ : Representation 
       show κ ((g : K) * (a : K) * (g : K)⁻¹) y = y
       have h1 : κ (g : K)⁻¹ y ∈ Y := hY _ (L.inv_mem g.2) y hy
       rw [repMulApply, repMulApply, ha _ h1, repApplyInv]⟩
-  rcases CFSG.ComponentClassification.Quasisimple.normal_le_center_or_eq_top hq C with hle | htop
+  rcases LieType.SeitzGeneration.ExcHigh.normal_central_or_top_of_isQuasisimple hq C with hle | htop
   · have hmem : (⟨x, hx⟩ : ↥L) ∈ C := hxY
     have hc := Subgroup.mem_center_iff.mp (hle hmem)
     intro k hk

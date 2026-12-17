@@ -38,53 +38,36 @@ public import Certificates.Certificate75
 public import Certificates.Certificate113
 public import Certificates.Certificate114
 public import Certificates.Certificate117
-public import Certificates.Certificate3011
-public import Certificates.Certificate3012
 public import Certificates.Certificate3014
-public import Certificates.Certificate3017
 public import Certificates.Certificate3019
-public import Certificates.Certificate3025
 public import Certificates.Certificate3026
 public import Certificates.Certificate3028
 public import Certificates.Certificate3041
-public import Certificates.Certificate3042
-public import Certificates.Certificate3045
 public import Certificates.Certificate3048
 public import Certificates.Certificate3049
 public import Certificates.Certificate3050
 public import Certificates.Certificate3051
 public import Certificates.Certificate3054
 public import Certificates.Certificate3055
-public import Certificates.Certificate3056
 public import Certificates.Certificate3057
 public import Certificates.Certificate3058
 public import Certificates.Certificate3060
 public import Certificates.Certificate3061
 public import Certificates.Certificate3062
 public import Certificates.Certificate3063
-public import Certificates.Certificate3072
 public import Certificates.Certificate3073
 public import Certificates.Certificate3074
 public import Certificates.Certificate3075
 public import Certificates.Certificate3076
 public import Certificates.Certificate3077
 public import Certificates.Certificate3078
-public import Certificates.Certificate3098
 public import Certificates.Certificate3099
 public import Certificates.Certificate3100
-public import Certificates.Certificate3101
-public import Certificates.Certificate3102
 public import Certificates.Certificate3103
-public import Certificates.Certificate3106
-public import Certificates.Certificate3107
-public import Certificates.Certificate3108
 public import Certificates.Certificate3109
 public import Certificates.Certificate3110
 public import Certificates.Certificate3111
-public import Certificates.Certificate3114
 public import Certificates.Certificate3115
-public import Certificates.Certificate3116
-public import Certificates.Certificate3117
 public import Certificates.Certificate3118
 public import Certificates.Certificate3175
 public import Certificates.Certificate16001
@@ -106,16 +89,8 @@ public import CFSG.LieType.Chevalley.C2E6ExactRootRestrictions
 public import CFSG.LieType.Chevalley.C2E6FieldExtensionResidueActions
 public import CFSG.LieType.Chevalley.C2E6FirstResidueUnitarySix
 public import CFSG.LieType.Chevalley.C2E6FourthResidueMinusEight
-public import CFSG.LieType.Steinberg.Classical.SpinFrame
 public import CFSG.LieType.Steinberg.Exceptional.E6E7
 public import CFSG.LieType.Steinberg.Families
-public import CFSG.LieType.Steinberg.G2
-public import CFSG.LieType.Universal.Spin.Generation
-public import CFSG.LieType.Universal.Spin.OddCT
-public import CFSG.LieType.Universal.Spin.PlusCT
-public import CFSG.LieType.Universal.Spin.Structure
-public import CFSG.LieType.Universal.SpinOmega
-public import CFSG.LieType.Universal.Unitary
 public import CFSG.LocalAnalysis.ComponentClassification.CatalogueBOrthogonalPointIsometryPoints
 public import CFSG.LocalAnalysis.ComponentInitial.OrthogonalStandardFormsRegular
 public import CFSG.LocalAnalysis.ComponentInitial.OrthogonalTailPolar
@@ -124,9 +99,15 @@ public import CFSG.LocalAnalysis.SectionRank.EvenCover.LinearStep
 public import CFSG.LocalAnalysis.SectionRank.SporadicCover
 public import CFSG.Monster.B.E6.StdF4Root
 public import CFSG.Monster.B.TwoA.Amalgam.StdIso
-public import CFSG.Sporadic.M23.M23Group
 public import CFSG.Sporadic.Th.F2Spec
 public import TauCeti.LinearAlgebra.CliffordAlgebra.Monomials
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+public import CFSG.LieType.Steinberg.G2.Perfect
+public import CFSG.LieType.Universal.Spin.Structure.Entries
+public import CFSG.LieType.Universal.Spin.Structure.Levels
+public import CFSG.LieType.Universal.Spin.Structure.Spinor
+public import CFSG.LieType.Universal.Unitary.Clause0
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
 
 public section
 
@@ -169,20 +150,6 @@ theorem derivedCoverInput_holds :
   left_inv x := Subtype.ext (e.symm_apply_apply x.1)
   right_inv y := Subtype.ext (e.apply_symm_apply y.1)
   map_mul' x y := Subtype.ext (map_mul e x.1 y.1)
-
-theorem centralizer_inv {G : Type*} [Group G] (a : G) :
-    Subgroup.centralizer {a⁻¹} = Subgroup.centralizer {a} := by
-  ext x
-  rw [Subgroup.mem_centralizer_singleton_iff, Subgroup.mem_centralizer_singleton_iff]
-  constructor
-  · intro h
-    calc x * a = a * (a⁻¹ * x) * a := by group
-      _ = a * (x * a⁻¹) * a := by rw [h]
-      _ = a * x := by group
-  · intro h
-    calc x * a⁻¹ = a⁻¹ * (a * x) * a⁻¹ := by group
-      _ = a⁻¹ * (x * a) * a⁻¹ := by rw [h]
-      _ = a⁻¹ * x := by group
 
 @[expose] noncomputable def sHom : Sbp →* Shat where
   toFun u := (toShat u)⁻¹
@@ -244,7 +211,7 @@ theorem centralizer_equiv_Eam
   have e2 : (sEquiv) labelS = cS⁻¹ := sEquiv_labelS
   refine ⟨(((centralizerEquiv (MulAut.conj c) s).trans (MulEquiv.subgroupCongr
     (by rw [e1]))).trans ((centralizerEquiv sEquiv labelS).trans (MulEquiv.subgroupCongr
-    (by rw [e2, centralizer_inv, centralizer_cS hC])))).trans
+    (by rw [e2, centralizer_inv_singleton, centralizer_cS hC])))).trans
     (Subgroup.subgroupOfEquivOfLe Eam_le_Shat)⟩
 
 section Generic
@@ -309,7 +276,7 @@ theorem unique_component_of_cover [Finite E] {c : E}
     CFSG.LocalCores.isQuasisimple_of_mulEquiv eK hq, ?_,
     ⟨eQ.trans (QuotientGroup.quotientMulEquivOfEq (center_commutator_eq hcen))⟩, ?_⟩
   · have h := hU.2 _ (CFSG.LocalCores.isComponent_map_mulEquiv Ψ hK')
-    rw [hKdef, ← h, CFSG.LocalCores.map_map_symm]
+    rw [hKdef, ← h, LargeEvenClassification.Helpers.subgroup_map_inverse_mulEquiv]
   · rw [← hcz]
     exact Nat.card_congr (Subgroup.centerCongr eK).symm.toEquiv
   · have h := Subgroup.card_eq_card_quotient_mul_card_subgroup (Subgroup.center (commutator E))
@@ -317,10 +284,6 @@ theorem unique_component_of_cover [Finite E] {c : E}
     rw [Nat.card_congr eQ.toEquiv, h]
 
 end Generic
-
-theorem stdGroup_simple :
-    IsSimpleGroup stdGroup :=
-  CFSG.Monster.B.E6.standard_twisted_e6_group_simple.2.2
 
 theorem isConj_labelS_of_rank
     {s : Sbp} (hs : orderOf s = 2)
@@ -356,7 +319,7 @@ theorem native_rank_1860_unique_component
   have hcard := hE.2.2.2.2.2.2.2
   obtain ⟨Ψ⟩ := hΨ
   obtain ⟨θ⟩ := hθ
-  have hs' := @MulEquiv.isSimpleGroup _ _ _ _ stdGroup_simple θ
+  have hs' := @MulEquiv.isSimpleGroup _ _ _ _ CFSG.Monster.B.E6.stdGroup_isSimpleGroup θ
   have hU := unique_component_of_cover hperf hcen hc2 hs' (by rw [hcard]; norm_num) Ψ
   obtain ⟨K, hK, huniq, hq, hz, ⟨eQ⟩, hk⟩ := hU
   have hk' : Nat.card (K ⧸ Subgroup.center K) = 76532479683774853939200 := by

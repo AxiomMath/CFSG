@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.OffenderGroup
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
 
 public section
 
@@ -183,14 +184,10 @@ theorem slU_pow_three : slU ^ 3 = 1 := by decide
 theorem orderOf_slU : orderOf slU = 3 :=
   orderOf_eq_prime slU_pow_three (by decide)
 
-theorem card_SL_three : Nat.card (SpecialLinearGroup (Fin 2) (ZMod 3)) = 24 := by
-  rw [Matrix.card_SL_field, ZMod.card, Fin.prod_univ_two]
-  norm_num
-
 theorem isComplement'_three :
     (quatHom 3 (Or.inl rfl)).range.IsComplement' (zpowers slU) := by
   refine Subgroup.isComplement'_of_card_mul_and_disjoint ?_ ?_
-  · rw [card_range_quatHom, Nat.card_zpowers, orderOf_slU, card_SL_three]
+  · rw [card_range_quatHom, Nat.card_zpowers, orderOf_slU, sl23_card]
   · refine Subgroup.disjoint_of_coprime_natCard ?_
     rw [card_range_quatHom, Nat.card_zpowers, orderOf_slU]
     decide
@@ -378,18 +375,6 @@ theorem commute_of_card_le_four (q : ℕ) [NeZero q] (hq : q = 3 ∨ q = 5)
         _ = b⁻¹ * b ^ 3 := by rw [pow_three, mul_assoc]
         _ = 1 := by rw [← h1, inv_mul_cancel]
 
-theorem card_SL_two (q : ℕ) [Fact q.Prime] :
-    Nat.card (SpecialLinearGroup (Fin 2) (ZMod q)) = q * (q ^ 2 - 1) := by
-  rw [Matrix.card_SL_field, ZMod.card, Fin.prod_univ_two]
-  simp only [Fin.val_zero, Fin.val_one, pow_zero, pow_one]
-  have hp : 2 ≤ q := (Fact.out : q.Prime).two_le
-  have hp1 : 0 < q - 1 := by omega
-  have h1 : (q ^ 2 - 1) * (q ^ 2 - q) = q * (q ^ 2 - 1) * (q - 1) := by
-    have h2 : q ^ 2 - q = q * (q - 1) := by rw [Nat.mul_sub_one, sq]
-    rw [h2]
-    ring
-  rw [h1, Nat.mul_div_cancel _ hp1]
-
 theorem le_three_of_two_pow_dvd {k m : ℕ} (h : 2 ^ k ∣ m) (hm : ¬ 16 ∣ m) : k ≤ 3 := by
   by_contra hk
   exact hm ((pow_dvd_pow 2 (show 4 ≤ k by omega)).trans h)
@@ -408,7 +393,7 @@ theorem core (q : ℕ) [Fact q.Prime] (hq : q = 3 ∨ q = 5)
   obtain ⟨k, hk⟩ := hBp.exists_card_eq
   have hJcard : Nat.card J = 3 * 2 ^ k := by
     rw [(pCore 2 J).card_eq_card_quotient_mul_card_subgroup, hJB, hk]
-  have hSL := card_SL_two q
+  have hSL := card_sl2_zmod q
   have hdvd : 3 * 2 ^ k ∣ q * (q ^ 2 - 1) := by
     rw [← hJcard, ← hSL]
     exact Subgroup.card_subgroup_dvd_card J

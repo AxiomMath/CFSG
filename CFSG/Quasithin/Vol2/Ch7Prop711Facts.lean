@@ -5,6 +5,8 @@ public import CFSG.Quasithin.Background.F420L2
 public import CFSG.LocalAnalysis.ComponentInitial.LinearHigherAutomorphismGeneration
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.FamilySmall
 public import CFSG.Quasithin.Background.Module
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.Order.Hom.PowersetCard
 
 public section
 
@@ -80,15 +82,6 @@ open CFSG.LocalAnalysis.ComponentInitial CFSG.LocalAnalysis.ComponentInitial.Lin
 
 variable {K : Type} [Field K] [Finite K] {n : ℕ}
 
-omit [Finite K] in
-theorem unit_eq_one_of_card_two [Finite K] (hK : Nat.card K = 2) (u : Kˣ) : u = 1 := by
-  classical
-  have : Fintype K := Fintype.ofFinite K
-  have h1 : Nat.card Kˣ = 1 := by
-    rw [Nat.card_eq_fintype_card, Fintype.card_units, ← Nat.card_eq_fintype_card, hK]
-  have := (Nat.card_eq_one_iff_unique.mp h1).1
-  exact Subsingleton.elim u 1
-
 theorem proj_injective_of_card_two (hK : Nat.card K = 2) : Function.Injective (proj n K) := by
   rw [injective_iff_map_eq_one]
   intro g hg
@@ -113,7 +106,7 @@ theorem aut_SL_of_card_two (hK : Nat.card K = 2) (hn : 3 ≤ n)
             ((A⁻¹ : Matrix.GeneralLinearGroup (Fin n) K) : Matrix (Fin n) (Fin n) K)) := by
   obtain ⟨-, hgen⟩ := automorphism_generation (K := K) hn
   obtain ⟨A, σ, ε, hε, hαeq⟩ := hgen (descendAut n K τ)
-  have hσ : σ = RingEquiv.refl K := F420.ringEquiv_eq_refl_of_card_prime Nat.prime_two hK σ
+  have hσ : σ = RingEquiv.refl K := ringEquiv_eq_refl_of_card_prime Nat.prime_two hK σ
   have hf : fieldAut n K σ = 1 := by rw [hσ]; exact map_one _
   rw [hf, mul_one] at hαeq
   have hinj := proj_injective_of_card_two (n := n) hK
@@ -398,7 +391,7 @@ theorem factLnPairFF_holds :
   obtain ⟨A, hA⟩ := aut_SL_of_card_two hK (by omega) τ
   have h2K : (2 : K) = 0 := by
     have : Fintype K := Fintype.ofFinite K
-    have h := FiniteField.cast_card_eq_zero K
+    have h := Nat.cast_card_eq_zero K
     rw [← Nat.card_eq_fintype_card, hK] at h
     exact_mod_cast h
   set E : Subgroup (MulAut V) := ((rad n K).map ρU.toMonoidHom).map H.subtype with hE
@@ -439,7 +432,7 @@ theorem factLnPairFF_holds :
       funext i
       apply φ.injective
       have h4 := RingHom.map_mulVec φ.toRingHom (g' : Matrix (Fin n) (Fin n) K') (φ.symm ∘ v) i
-      simp only [RingEquiv.toRingHom_eq_coe, RingEquiv.coe_toRingHom] at h4
+      simp only [RingEquiv.toRingHom_eq_coe, RingHom.coe_coe] at h4
       rw [h4]
       have h5 : φ ∘ (φ.symm ∘ v) = v := by
         funext j

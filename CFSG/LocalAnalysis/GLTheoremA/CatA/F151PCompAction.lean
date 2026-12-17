@@ -22,60 +22,11 @@ open CFSG.ComponentClassification.OuterAutomorphisms (innAutDerived Outer
   mem_innAutDerived_congr inner_map_congr)
 open scoped commutatorElement
 
-private theorem fixSubgroup_conj_eq_centralizer {R : Type} [Group R] (x : R) :
-    fixSubgroup (MulAut.conj x) = Subgroup.centralizer ({x} : Set R) := by
-  ext g
-  rw [mem_fixSubgroup, MulAut.conj_apply, Subgroup.mem_centralizer_singleton_iff]
-  constructor
-  · intro h
-    calc g * x = x * g * x⁻¹ * x := by rw [h]
-      _ = x * g := by group
-  · intro h
-    rw [← h]
-    group
-
-private theorem exists_congr_indAut_eq_centerQuotientHom {G : Type} [Group G] [Finite G]
-    {p : ℕ} (hp : p.Prime) {J : Subgroup G}
-    (hqP : CFSG.Open.IsQuasisimple (PQuot p J)) (hqJ : CFSG.Open.IsQuasisimple ↥J)
-    {y : G} (hy : y ∈ Subgroup.normalizer (J : Set G)) :
-    ∃ (ι : PSimple p J ≃* (↥J ⧸ Subgroup.center ↥J))
-      (hstab : MulAut.conj y⁻¹ ∈ CFSG.GroupActions.subgroupStabAut J),
-      MulAut.congr ι (CFSG.LocalAnalysis.GLTheoremA.MI.indAut p J y hy) =
-        centerQuotientHom ↥J (CFSG.GroupActions.subgroupStabRestrict J
-          ⟨MulAut.conj y⁻¹, hstab⟩) := by
-  classical
-  have hN' : y⁻¹ ∈ Subgroup.normalizer (J : Set G) := Subgroup.inv_mem _ hy
-  have hstab : MulAut.conj y⁻¹ ∈ CFSG.GroupActions.subgroupStabAut J := by
-    show J.map (MulAut.conj y⁻¹).toMonoidHom = J
-    exact (Subgroup.mem_normalizer_iff_map_conj_eq).1 hN'
-  obtain ⟨ι, hι⟩ := CFSG.LocalAnalysis.GLTheoremA.I141F.u9_exists_pSimple_equiv_centerQuot
-    hp hqP hqJ (CFSG.LocalAnalysis.GLTheoremA.isQuasisimple_nontrivial hqP)
-    (MonoidHom.id ↥J) Function.surjective_id
-  have hι' : ∀ a : ↥J, ι (chevQuotHom p J a) = QuotientGroup.mk a := fun a => hι a
-  refine ⟨ι, hstab, ?_⟩
-  ext z
-  obtain ⟨a, rfl⟩ := QuotientGroup.mk_surjective z
-  rw [MulAut.congr_apply, MulEquiv.trans_apply, MulEquiv.trans_apply]
-  have hsymm : ι.symm (QuotientGroup.mk a) = chevQuotHom p J a := by
-    rw [← hι' a, MulEquiv.symm_apply_apply]
-  rw [hsymm]
-  rw [show CFSG.LocalAnalysis.GLTheoremA.MI.indAut p J y hy =
-      chevAut p J ⟨y⁻¹, Subgroup.inv_mem _ hy⟩ from rfl]
-  rw [chevAut_chevQuotHom]
-  rw [hι' (J.normalizerMonoidHom ⟨y⁻¹, Subgroup.inv_mem _ hy⟩ a)]
-  rw [show centerQuotientHom ↥J (CFSG.GroupActions.subgroupStabRestrict J
-      ⟨MulAut.conj y⁻¹, hstab⟩) =
-      onCenterQuotient (CFSG.GroupActions.subgroupStabRestrict J
-        ⟨MulAut.conj y⁻¹, hstab⟩) from rfl]
-  rw [show (QuotientGroup.mk a : ↥J ⧸ Subgroup.center ↥J) =
-      QuotientGroup.mk' (Subgroup.center ↥J) a from rfl, onCenterQuotient_apply_mk]
-  congr 1
-
 theorem diagOfCompAction_holds :
     DiagOfCompAction := by
   intro R _ _ p hp hp2 hlayer hchev hA hD4 x y hx hxp hyp hcomm J hJ hN
   have hfix : fixSubgroup (MulAut.conj x) = Subgroup.centralizer ({x} : Set R) :=
-    fixSubgroup_conj_eq_centralizer x
+    u42_fix_conj x
   have hJfix : J ≤ fixSubgroup (MulAut.conj x) := by
     rw [hfix]
     exact hJ.1
@@ -92,12 +43,12 @@ theorem diagOfCompAction_holds :
   have hqOpen : CFSG.Open.IsQuasisimple (PQuot p J) :=
     CFSG.LocalAnalysis.GLTheoremA.isQuasisimple_pQuot_of_glaPComponent hp hJ
   have hqNat : CFSG.IsQuasisimple (PQuot p J) :=
-    CFSG.LocalAnalysis.GLTheoremA.S172X.isQuasisimple_of_open hqOpen
+    Quasithin.B1Red.isQuasisimple_of_open hqOpen
   have hqJ : CFSG.Open.IsQuasisimple ↥J := hJcompO.2.2
   have hchevJ : IsChevSimple 2 (PSimple p J) := hchev x hx hxp J hJ
   have hpOdd : Odd p := hp.odd_of_ne_two hp2
   have hpow : CFSG.LocalAnalysis.GLTheoremA.MI.indAut p J y hN ^ p = 1 :=
-    CFSG.LocalAnalysis.GLTheoremA.K155X.l154_indAut_pow_eq_one hN hyp
+    FP.indAut_pow_eq_one hN hyp
   have hconclInner (hmem : CFSG.LocalAnalysis.GLTheoremA.MI.indAut p J y hN ∈
       CFSG.ComponentClassification.OuterAutomorphisms.inner (PSimple p J)) :
       InnDiagOn p (Subgroup.zpowers y) J :=

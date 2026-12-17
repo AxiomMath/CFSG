@@ -133,3 +133,58 @@ theorem list857_of_K33
       simp [hsp]
 
 end CFSG.LocalAnalysis.UniquenessCase.PartOne.Section8
+
+end
+
+namespace CFSG.LocalAnalysis.UniquenessCase.PartOne.Section8
+open Subgroup
+open CFSG.LocalAnalysis.UniquenessCase.UC22
+open CFSG.LocalAnalysis.UniquenessCase.UC22.F08
+open scoped commutatorElement
+
+end CFSG.LocalAnalysis.UniquenessCase.PartOne.Section8
+
+namespace CFSG.LocalAnalysis.UniquenessCase.PartOne.Section8
+open Subgroup
+open CFSG.LocalAnalysis.UniquenessCase.UC22
+open CFSG.LocalAnalysis.UniquenessCase.UC22.F08
+open scoped commutatorElement
+variable {Y : Type} [Group Y]
+
+end CFSG.LocalAnalysis.UniquenessCase.PartOne.Section8
+
+namespace CFSG.LocalAnalysis.UniquenessCase.PartOne.Section8
+
+public theorem r871_isSL3PiType_of_mulEquiv {K K' : Type} [Group K] [Group K'] (e : K ≃* K')
+    (h : IsSL3PiType K) : IsSL3PiType K' := by
+  have hcen : (Subgroup.center K).map (e : K →* K') = Subgroup.center K' :=
+    Subgroup.map_center_eq e
+  have hcard : Nat.card (Subgroup.center K') = Nat.card (Subgroup.center K) := by
+    rw [← hcen]
+    exact Subgroup.card_map_of_injective e.injective
+  let q : K ⧸ Subgroup.center K ≃* K' ⧸ Subgroup.center K' :=
+    QuotientGroup.congr (Subgroup.center K) (Subgroup.center K') e hcen
+  rcases h with ⟨p, f, hp, hl⟩ | ⟨p, f, hp, hl⟩ | ⟨p, f, hp, hq, hc, hl⟩ | ⟨p, f, hp, hq, hc, hl⟩
+  · exact Or.inl ⟨p, f, hp, CFSG.Blueprint.LieModel.of_mulEquiv e hl⟩
+  · exact Or.inr (Or.inl ⟨p, f, hp, CFSG.Blueprint.LieModel.of_mulEquiv e hl⟩)
+  · exact Or.inr (Or.inr (Or.inl ⟨p, f, hp, CFSG.Open.IsQuasisimple.of_mulEquiv e.symm hq,
+      hcard.trans hc, CFSG.Blueprint.LieModel.of_mulEquiv q hl⟩))
+  · exact Or.inr (Or.inr (Or.inr ⟨p, f, hp, CFSG.Open.IsQuasisimple.of_mulEquiv e.symm hq,
+      hcard.trans hc, CFSG.Blueprint.LieModel.of_mulEquiv q hl⟩))
+
+end CFSG.LocalAnalysis.UniquenessCase.PartOne.Section8
+
+namespace CFSG.LocalAnalysis.UniquenessCase.PartOne.Section8
+open Subgroup
+open CFSG.LocalAnalysis.UniquenessCase.UC22 (Data Bar2 IsSpor Opp)
+open CFSG.LocalAnalysis.UniquenessCase.UC22.F08 (IsA6Z3 IsA7Z3 IsM22Z3)
+open scoped commutatorElement
+
+public theorem r887_not_threeCover_of_isSpor_J2
+    {X : Type} [Group X] [Finite X] (hJ : IsSpor X .J2) :
+    ¬ (IsA6Z3 X ∨ IsA7Z3 X ∨ IsM22Z3 X) := by
+  have h1 : Nat.card (Subgroup.center X) = 1 := by
+    rw [r887_center_eq_bot_of_isSpor_J2 hJ, Subgroup.card_bot]
+  rintro (⟨-, h3, -⟩ | ⟨-, h3, -⟩ | ⟨-, h3, -⟩) <;> omega
+
+end CFSG.LocalAnalysis.UniquenessCase.PartOne.Section8

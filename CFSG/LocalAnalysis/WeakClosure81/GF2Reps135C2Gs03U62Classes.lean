@@ -16,7 +16,7 @@ theorem gs03_u62_outer_classes {Q : Type} [Group Q]
     ∃ ρ₁ ρ₂ : MulAut Q, ∀ α : MulAut Q, α * α = 1 → α ∉ inner Q →
       IsConj ρ₁ α ∨ IsConj ρ₂ α := by
   obtain ⟨F, _, h, ⟨φ⟩⟩ := exists_sixQ_mulEquiv hQ
-  obtain ⟨ω, hω⟩ := exists_omega h
+  obtain ⟨ω, hω⟩ := ComponentInitial.UnitaryFourCover.exists_omega h
   refine ⟨(MulAut.congr φ).symm (sigmaQ h), (MulAut.congr φ).symm (alphaOne h), ?_⟩
   intro α hα hout
   set α' : MulAut (sixQ h) := MulAut.congr φ α with hα'def

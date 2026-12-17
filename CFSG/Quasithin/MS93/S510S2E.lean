@@ -4,6 +4,7 @@ public import CFSG.Quasithin.MS93.S5A55Lift
 public import CFSG.Quasithin.MS93.S510Gp
 public import CFSG.Quasithin.MS93.S510Path
 public import CFSG.Quasithin.MS93.S5B512O5
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
 
 public section
 
@@ -19,12 +20,6 @@ namespace S510S2
 section Vertex
 
 variable {G : Type} [Group G] [Finite G] {M T L : Subgroup G}
-
-theorem puTrans_perfect (h : PUHyp M T L) {ρ : Vtx (puAmalgam h.le)} (hρ : IsMVtx _ ρ) :
-    ⁅puTrans h.le L ρ, puTrans h.le L ρ⁆ = puTrans h.le L ρ := by
-  obtain ⟨g, rfl⟩ := exists_eq_smul_baseA _ hρ
-  rw [puTrans_smul h.le h.L_subgroupOf_normal, ← Subgroup.map_commutator,
-    S38E.puTrans_baseA_perfect h]
 
 theorem finite_puTrans (h : PUHyp M T L) {ρ : Vtx (puAmalgam h.le)} (hρ : IsMVtx _ ρ) :
     Finite ↥(puTrans h.le L ρ) := by

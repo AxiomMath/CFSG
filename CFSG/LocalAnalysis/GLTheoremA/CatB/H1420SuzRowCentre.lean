@@ -11,12 +11,6 @@ namespace CFSG.LocalAnalysis.GLTheoremA.H1420
 
 open CFSG.Open CFSG.Yardstones.Md0ec50421ce4
 
-theorem isPGroup_center_pQuot {Q : Type} [Group Q] [Finite Q] {p : ℕ} (hp : p.Prime)
-    (K : Subgroup Q) : IsPGroup p (Subgroup.center (PQuot p K)) := by
-  have : Fact p.Prime := ⟨hp⟩
-  exact CFSG.HardMathSupport.Solomon.Coordinator.i271h_center_isPGroup hp
-    (CFSG.pPrimeCore_quotient_pPrimeCore_eq_bot p)
-
 theorem card_center_pQuot_chevTransfer_dvd_mul {Q : Type} [Group Q] [Finite Q] {p : ℕ}
     (hp : p.Prime) {K I₀ : Subgroup Q} (hIK : I₀ ≤ K)
     (hA : CFSG.Open.IsQuasisimple (PQuot p I₀))
@@ -47,8 +41,8 @@ theorem card_center_pQuot_chevTransfer_dvd_mul {Q : Type} [Group Q] [Finite Q] {
     rw [← hmap]
     exact Nat.Coprime.coprime_dvd_right (Subgroup.card_dvd_of_le hle)
       (coprime_card_inf_ker_pQuotHom hp K _)
-  exact card_center_pQuot_dvd_mul hp Φ hcop (isPGroup_center_pQuot hp K) f hf hker hA
-    (isPGroup_center_pQuot hp I₀) hB
+  exact card_center_pQuot_dvd_mul hp Φ hcop (l227_isPGroup_center_pQuot hp K) f hf hker hA
+    (l227_isPGroup_center_pQuot hp I₀) hB
 
 private theorem modelA_parts {p : ℕ} {Q : Type} [Group Q] [Finite Q] {K I₀ D : Subgroup Q}
     (hM : I1420ModelA p K I₀ D) :
@@ -73,7 +67,7 @@ theorem exists_coreP_of_modelA {p z : ℕ} {P : TauCeti.CFSGIndex → Prop} (hp 
     rw [← inf_centralizer_eq_of_le_sup hyD hKa hDle]; exact hI
   have hy : y ∈ Subgroup.normalizer (K : Set Q) := hN hyD
   have hyp : y ^ p = 1 := hD.2 y hyD
-  have hap : IsPGroup p (Subgroup.zpowers y) := isPGroup_zpowers_of_pow_eq_one hyp
+  have hap : IsPGroup p (Subgroup.zpowers y) := ggIsPGroup_zpowers hyp
   have hJne : chevTransfer p K I₀ ≠ ⊤ := chevTransfer_ne_top p hq.1 hnot
   have hJc := glaPComponent_chevTransfer hp hy hap hI'
   have : IsSimpleGroup (PSimple p K) := hq.2

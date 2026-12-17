@@ -145,7 +145,7 @@ theorem sign_eq_of_J0 : ∀ (n : ℕ) (w : Perm (ι × Bool)), w ∈ J0 ι → (
       simp at hn
       subst hn
       simp [this]
-    · obtain ⟨i, hi⟩ := Finset.nonempty_iff_ne_empty.2 h0
+    · obtain ⟨i, hi⟩ := Finset.ne_empty_iff_nonempty.1 h0
       have hw' := tp_mul_mem_J0 hw i
       have hcard : (flipSet (tp i * w)).card = n - 1 := by
         rw [flipSet_tp_mul_of_mem hw hi, Finset.card_erase_of_mem hi, hn]
@@ -176,7 +176,7 @@ theorem mem_of_even_flipSet {W : Subgroup (Perm (ι × Bool))} {T : Finset ι}
     intro c hc hn hev
     by_cases h0 : flipSet c = ∅
     · rw [eq_one_of_flipSet_eq_empty hc h0]; exact W.one_mem
-    · obtain ⟨i, hi⟩ := Finset.nonempty_iff_ne_empty.2 h0
+    · obtain ⟨i, hi⟩ := Finset.ne_empty_iff_nonempty.1 h0
       by_cases hiT : i ∈ T
       ·
         have hmem : i ∈ flipSet c ∩ T := Finset.mem_inter.2 ⟨hi, hiT⟩

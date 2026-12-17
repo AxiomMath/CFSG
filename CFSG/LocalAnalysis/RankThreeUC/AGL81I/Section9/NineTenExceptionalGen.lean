@@ -34,7 +34,7 @@ theorem NineSettingGen.le_of_starImg_le {k : ℕ} (h : NineSettingGen G M p Q H 
   have hk : y⁻¹ * ⟨j, hJH hj⟩ ∈ primeComplementCore (G := ↥H) p :=
     QuotientGroup.eq.mp hyj
   have hkM : ((y⁻¹ * ⟨j, hJH hj⟩ : ↥H) : G) ∈ M := h.relPPrimeCore_le (by
-    rw [CFSG.LocalAnalysis.RankThreeTheoremC.Hyp111.NineEightFour.relPPrimeCore_eq_map h.prime H]
+    rw [relPPrimeCore_eq_map_self h.prime H]
     exact ⟨_, hk, rfl⟩)
   have hyM : (y : G) ∈ M := (Subgroup.mem_subgroupOf.mp hy).2
   have hj' : j = (y : G) * ((y⁻¹ * ⟨j, hJH hj⟩ : ↥H) : G) := by simp

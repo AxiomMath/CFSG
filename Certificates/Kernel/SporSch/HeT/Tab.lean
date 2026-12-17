@@ -7,7 +7,6 @@ public import Certificates.Kernel.SporSch.Ru.RowsGen
 public import CFSG.Certificates.Kernel.SporSch.PairJ3CntSound
 public meta import CFSG.Sporadic.HeldB.HeBlocks
 import CFSG.Certificates.Kernel.Common.Harness
-public import CFSG.Certificates.Kernel.SporSch.PairClTSound
 public import CFSG.Certificates.Kernel.SporSch.PairKSound
 public import CFSG.Certificates.NativeSchreierCard
 public import CFSG.Sporadic.Schreier.ImagePairs

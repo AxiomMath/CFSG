@@ -3,6 +3,7 @@ module
 public import CFSG.CGT.T75Q.CentU
 public import CFSG.CGT.T75Q.OrdersSL
 public import CFSG.CGT.T75P.NatTrans
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -19,17 +20,6 @@ structure Std82 (T T₁ : Subgroup G) : Prop where
   h66 : Sec66
   hc : Sec6Ctx T T₁ 4 1
   hnat : NaturalSL T (hSub T (normIn T₁ T)) 4 1
-
-theorem eq_one_of_forall_comm_of_simple [IsSimpleGroup G] (hna : ∃ a b : G, a * b ≠ b * a)
-    {c : G} (hc : ∀ g : G, g * c = c * g) : c = 1 := by
-  rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal (Subgroup.center G) with h | h
-  · have : c ∈ Subgroup.center G := Subgroup.mem_center_iff.2 hc
-    rw [h, Subgroup.mem_bot] at this
-    exact this
-  · exfalso
-    obtain ⟨a, b, hab⟩ := hna
-    have : a ∈ Subgroup.center G := by rw [h]; exact Subgroup.mem_top a
-    exact hab (Subgroup.mem_center_iff.1 this b).symm
 
 namespace Std82
 

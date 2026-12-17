@@ -1,6 +1,7 @@
 module
 
 public import Mathlib.GroupTheory.Transfer
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -19,41 +20,6 @@ private theorem mem_of_pow_mem_of_coprime_index {G : Type*} [Group G] (K : Subgr
   rw [hg, pow_one] at h3
   exact (QuotientGroup.eq_one_iff x).1 h3
 
-private theorem centralizer_le_normalizer {H : Type*} [Group H] (S : Subgroup H) :
-    Subgroup.centralizer (S : Set H) ≤ (Subgroup.normalizer (S : Set H)) := by
-  intro c hc
-  have hc' : ∀ h ∈ S, h * c = c * h := fun h hh => Subgroup.mem_centralizer_iff.1 hc h hh
-  rw [Subgroup.mem_normalizer_iff]
-  intro h
-  constructor
-  · intro hh
-    rw [← hc' h hh, mul_inv_cancel_right]
-    exact hh
-  · intro hh
-    have h1 := hc' (c * h * c⁻¹) hh
-    have e : c * h * c⁻¹ * c = c * h := by group
-    rw [e] at h1
-    rw [mul_left_cancel h1]
-    exact hh
-
-private theorem normal_centralizer_subgroupOf {H : Type*} [Group H] (S : Subgroup H) :
-    ((Subgroup.centralizer (S : Set H)).subgroupOf (Subgroup.normalizer (S : Set H))).Normal := by
-  refine ⟨fun k hk g => ?_⟩
-  rw [Subgroup.mem_subgroupOf] at hk ⊢
-  have hc : ∀ s ∈ S, s * (k : H) = (k : H) * s := fun s hs =>
-    Subgroup.mem_centralizer_iff.1 hk s hs
-  simp only [Subgroup.coe_mul, Subgroup.coe_inv]
-  rw [Subgroup.mem_centralizer_iff]
-  intro s hs
-  have hgs : (g : H)⁻¹ * s * (g : H) ∈ S := by
-    have h1 := (Subgroup.mem_normalizer_iff.1 ((Subgroup.normalizer (S : Set H)).inv_mem g.2) s).1 hs
-    rwa [inv_inv] at h1
-  have hc' := hc _ hgs
-  calc s * ((g : H) * (k : H) * (g : H)⁻¹)
-      = (g : H) * (((g : H)⁻¹ * s * (g : H)) * (k : H)) * (g : H)⁻¹ := by group
-    _ = (g : H) * ((k : H) * ((g : H)⁻¹ * s * (g : H))) * (g : H)⁻¹ := by rw [hc']
-    _ = (g : H) * (k : H) * (g : H)⁻¹ * s := by group
-
 private theorem normalizer_le_centralizer_of_pow {H : Type*} [Group H] {p : ℕ} (hp : p.Prime)
     (S : Subgroup H) (hSindex : ¬ p ∣ S.index) (hSC : ∀ a ∈ S, ∀ b ∈ S, a * b = b * a)
     (hpow : ∀ n ∈ (Subgroup.normalizer (S : Set H)), n ^ p ∈ Subgroup.centralizer (S : Set H)) :
@@ -61,14 +27,14 @@ private theorem normalizer_le_centralizer_of_pow {H : Type*} [Group H] {p : ℕ}
   have hSC' : S ≤ Subgroup.centralizer (S : Set H) := fun s hs =>
     Subgroup.mem_centralizer_iff.2 fun t ht => hSC t ht s hs
   have h1 := Subgroup.relIndex_mul_relIndex S (Subgroup.centralizer (S : Set H)) (Subgroup.normalizer (S : Set H))
-    hSC' (centralizer_le_normalizer S)
+    hSC' (centralizer_le_normalizer_set S)
   have hSN : S ≤ (Subgroup.normalizer (S : Set H)) := Subgroup.le_normalizer
   have h2 := Subgroup.relIndex_mul_index hSN
   have hdvd : (Subgroup.centralizer (S : Set H)).relIndex (Subgroup.normalizer (S : Set H)) ∣ S.index :=
     dvd_trans (Dvd.intro_left _ h1) (Dvd.intro _ h2)
   have hcop : Nat.Coprime p ((Subgroup.centralizer (S : Set H)).subgroupOf (Subgroup.normalizer (S : Set H))).index :=
     (Nat.Prime.coprime_iff_not_dvd hp).2 fun h => hSindex (dvd_trans h hdvd)
-  have := normal_centralizer_subgroupOf S
+  have := centralizer_normal_normalizer S
   intro n hn
   have hpn : (⟨n, hn⟩ : (Subgroup.normalizer (S : Set H))) ^ p ∈
       (Subgroup.centralizer (S : Set H)).subgroupOf (Subgroup.normalizer (S : Set H)) := by

@@ -4,6 +4,7 @@ public import CFSG.Quasithin.Vol2.Ch11SecBDerived
 public import CFSG.Quasithin.Vol2.Ch10SecB3Odd
 public import CFSG.Quasithin.Vol2.Ch10SecBSetup
 public import CFSG.Quasithin.Vol2.Ch11SecB21Odd
+import CFSG.Shared.LocalAnalysis.QuasithinUnique.Defs
 
 public section
 
@@ -140,7 +141,7 @@ theorem hall_faithful_of
   have hAT : (A : Set G) * (T : Set G) = (T : Set G) * (A : Set G) :=
     Ch11.SecB.mul_comm_sylow_of_normalizes
       (CFSG.LieType.BorelTits.le_normalizer_pCoreOf 2 (H ⊓ M))
-      (B6.pCoreOf_two_le_of_isSylowTwoOf hTS) hTX hAX hTB' hNA
+      (pCoreOf_le_of_isSylowTwoOf hTS) hTX hAX hTB' hNA
   have h1 := (((h4413 G H T (H ⊓ M) hyp.fsu.simple hyp.fsu.nonabelian hyp.fsu.qtke hH.1.2 hn
     (isSylowTwoOf_of_quasithinIsSylowTwo hyp.fsu.sylow hH.1.1)
     (isUniqueMaxOver_of_isHStar h331 hyp hH)).2 B' hB').1 p A hp hAB' hAel hAT).2

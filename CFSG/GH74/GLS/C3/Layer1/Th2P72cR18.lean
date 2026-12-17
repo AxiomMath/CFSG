@@ -3,6 +3,7 @@ module
 public import CFSG.GH74.GLS.C3.Layer1.Th2P72cR17
 public import CFSG.GH74.GLS.C3.Layer1.Th2P72cR4
 public import CFSG.GH74.GLS.C3.Layer1.Th2P78Fixed
+import CFSG.Shared.GroupTheory.ElemAbelianClosure_3
 
 public section
 
@@ -158,7 +159,7 @@ theorem exists_cbar_A7_in_D {x t : G} {K J B D : Subgroup G} (hlt : PumpUpLT 2 x
         · rw [h1]; exact (eA _).2
         · rw [h1]; exact hne
     rw [hset]; exact hD6
-  have hel : CFSG.IsElementaryAbelian 2 ↥θ.range := isElementaryAbelian_two_of_comm_sq hcomm hsq
+  have hel : CFSG.IsElementaryAbelian 2 ↥θ.range := IsElementaryAbelian.two_of_forall_mul_self hcomm hsq
   obtain ⟨V', hV'le, b', hb'mem, hcardV', c', hc'3, hc'mem, hc'inv⟩ :=
     IVK.ivk_10_6_A7 (H := ⊤) (B := θ.range) le_top hel hRg4' hsix
   obtain ⟨V, hVB, hVcard, hVmem, hVback⟩ := exists_pullback θ hV'le hcardV'
@@ -170,7 +171,7 @@ theorem exists_cbar_A7_in_D {x t : G} {K J B D : Subgroup G} (hlt : PumpUpLT 2 x
   have hc'A : c' ∈ alternatingGroup (Fin 7) :=
     mem_alternatingGroup_of_odd_orderOf (by rw [hc'3]; decide)
   have hc'cent : ∀ w ∈ V', w * c' = c' * w := fun w hw =>
-    Subgroup.mem_centralizer_iff.1 (Subgroup.mem_inf.1 (TwoThin.pPrimeCoreOf_le _ hc'mem)).1 w hw
+    Subgroup.mem_centralizer_iff.1 (Subgroup.mem_inf.1 (Stage2.Bender.Thm2.L128.pPrimeCoreOf_le _ hc'mem)).1 w hw
   have hcord : orderOf (Φ.symm (⟨c', hc'A⟩ : alternatingGroup (Fin 7))) = 3 := by
     rw [MulEquiv.orderOf_eq, ← Subgroup.orderOf_coe]
     exact hc'3

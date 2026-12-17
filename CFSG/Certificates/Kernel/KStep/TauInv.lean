@@ -219,18 +219,29 @@ theorem Kz_symm : ∀ a < 64, ∀ b < 64, Kz 6 a b = Kz 6 b a := by decide +kern
 
 theorem phi6_invol : ∀ c < 64, phi6 (phi6 c) = c := by decide +kernel
 
+set_option maxRecDepth 100000 in
+theorem pi6OK_net {F : Fix} (h6 : pi6OK F = true) : netOK (nat_lit 17) F.pi6 = true :=
+by
+  cases hn : netOK (nat_lit 17) F.pi6
+  · unfold pi6OK at h6
+    unfold andB at h6
+    rw [hn] at h6
+    exact absurd h6 Bool.false_ne_true
+  · rfl
+
 section Oct
 
 variable (hO : PLaw np O) {F : Fix} (h6 : pi6OK F = true) (hm : tauMasksOK F = true) {X : ℕ}
   (hX : Bd np SX X)
 include hO h6 hm hX
 
+set_option maxRecDepth 100000 in
 theorem octI_bd : Bd np SX (octI O F X) := by
-  obtain ⟨hk, -⟩ := Benes.andB_true h6
+  have hk := pi6OK_net h6
   unfold octI
   rw [(masks_spec hm).1]
   exact bdL (hO.half_bd (by decide) (by decide) (Hn_bd hO 6 le_rfl _
-    (hO.net_bd (k := 17) SX_eq hk (hO.neg_bd doct_lt hX))))
+    (hO.net_bd (k := 17) PermAux.SX_eq hk (hO.neg_bd doct_lt hX))))
 
 omit h6 hm hX in
 theorem octI_zero {p : ℕ} (hp : p < SX) (hr : ¬ (65536 ≤ p ∧ p < 114112)) :
@@ -240,24 +251,25 @@ theorem octI_zero {p : ℕ} (hp : p < SX) (hr : ¬ (65536 ≤ p ∧ p < 114112))
     exact hr
   exact zero_land_rep hO regOct_lt hp hro
 
+set_option maxRecDepth 100000 in
 theorem octI_res {B q : ℕ} (hB1 : 1024 ≤ B) (hB2 : B < 1783) (hq : q < 64) :
     resPN np SX (octI O F X) (64 * B + q) = hN np ^ 3 * ∑ c ∈ Finset.range 64,
       ((if POCT.testBit c then -Kz 6 (phi6 c) q else Kz 6 (phi6 c) q : ℤ) : ZMod (2 ^ np - 1)) *
         resPN np SX X (64 * B + c) := by
-  obtain ⟨hk, -⟩ := Benes.andB_true h6
+  have hk := pi6OK_net h6
   have hpS : 64 * B + q < SX := by change _ < 131072; omega
-  have hy := hO.net_bd (k := 17) SX_eq hk (hO.neg_bd doct_lt hX)
+  have hy := hO.net_bd (k := 17) PermAux.SX_eq hk (hO.neg_bd doct_lt hX)
   unfold octI
   rw [(masks_spec hm).1, res_land_rep' hO regOct_lt hpS,
     (CFSG.KC.KDense.InitAux.testBit_regOct _).mpr ⟨by omega, by omega⟩, ite_eq_left rfl, wht6G_eq,
     hO.half_res (by decide) (by decide) (Hn_bd hO 6 le_rfl _ hy) hpS,
     Hn_res hO 6 le_rfl _ hy B hB1 hB2 q hq]
-  congr 1
+  refine congrArg _ ?_
   rw [Finset.sum_congr rfl fun c hc => by
     have hc' := Finset.mem_range.1 hc
     have hf := phi6_lt hc'
     have hcS : 64 * B + c < SX := by change _ < 131072; omega
-    rw [hO.net_res (k := 17) SX_eq hk (hO.neg_bd doct_lt hX) hcS, pi6_perm h6 hcS,
+    rw [hO.net_res (k := 17) PermAux.SX_eq hk (hO.neg_bd doct_lt hX) hcS, pi6_perm h6 hcS,
       phi_blk hB1 hB2 hc', hO.neg_res doct_lt hX (by change _ < 131072; omega), doct_bit,
       decide_eq_true (by omega), Bool.true_and, show (64 * B + phi6 c) % 64 = phi6 c by omega]]
   refine Finset.sum_nbij' phi6 phi6 (fun c hc => Finset.mem_range.2 (phi6_lt (Finset.mem_range.1 hc)))
@@ -281,19 +293,10 @@ theorem octCol_bit : ∀ d < 64, ∀ c < 64, (octColM d).testBit c = octNeg c d 
 theorem oct_pc : ∀ q < 64, ∀ d < 64,
     popcT 64 (Nat.xor (octRowM q) (octColM d)) = if octNeg d q then 36 else 28 := by decide +kernel
 
-theorem bitN_tb (a k : ℕ) : bitN a k = (a.testBit k).toNat := by
-  have h : bitN a k = a / 2 ^ k % 2 := by
-    change (a >>> k) &&& 1 = _
-    rw [Nat.and_one_is_mod, Nat.shiftRight_eq_div_pow]
-  rw [h, Nat.testBit_eq_decide_div_mod_eq]
-  rcases Nat.mod_two_eq_zero_or_one (a / 2 ^ k) with h0 | h1
-  · simp [h0]
-  · simp [h1]
-
 theorem popcT_sumB (a : ℕ) : ∀ k, popcT k a = ∑ i ∈ Finset.range k, (a.testBit i).toNat
   | 0 => rfl
   | k + 1 => by
-    rw [Finset.sum_range_succ, ← popcT_sumB a k, ← bitN_tb]
+    rw [Finset.sum_range_succ, ← popcT_sumB a k, ← Trace6091.bitN_eq]
     rfl
 
 theorem octMI_sq {n l : ℕ} (hn : n < 64) (hl : l < 64) :
@@ -404,7 +407,7 @@ theorem ANg_zero {p : ℕ} (hp : p < SA) (h : 24 ≤ p % 32 ∨ 24 ≤ p / 32) :
     simp only [decide_eq_false_iff_not]
     omega
   unfold ANg
-  exact res_of_zero (zero_lor (zero_land_rep hO diagA_lt hpS d1)
+  exact CFSG.KC.KStep.LawAux.res_of_zero (zero_lor (zero_land_rep hO diagA_lt hpS d1)
     (zero_lor (hUz _ hpS u1) (transp_zero hO hp (hUz _ hp' u2))))
 
 end NewA
@@ -473,7 +476,7 @@ theorem XI_zero {p : ℕ} (hp : p < SX) (h0 : 65536 ≤ p) (h1 : ¬ (65536 ≤ p
     (h3 : ¬ (114688 ≤ p ∧ p < 115712 ∧ upA.testBit (p - 114688) = true))
     (h4 : ¬ (115712 ≤ p ∧ p < 116736 ∧ upA.testBit (p - 115712) = true)) :
     resPN np SX XI p = 0 :=
-  res_of_zero (zero_lor (nhi_zero hO gU_lt' hW hp h0) (zero_lor (octI_zero hO hp h1)
+  CFSG.KC.KStep.LawAux.res_of_zero (zero_lor (nhi_zero hO gU_lt' hW hp h0) (zero_lor (octI_zero hO hp h1)
     (zero_lor (T3i_zero hO hA hp h3) (T4i_zero hO hA hp h4))))
 
 local notation "WI" => Nat.lor (nlo O (rowF gL 2048) X)
@@ -507,7 +510,7 @@ theorem tauInv_sound {np : ℕ} {O : POps} (hO : PLaw np O) (hnp : 2 ≤ np) {F 
   change Bd np SX X at hXb
   change Bd np SA A at hAb
   change Bd np SX W at hWb
-  have h2 := h2_of (np := np) (by omega)
+  have h2 := PermAux.two_hN (np := np) (by omega)
   have c8 : hN np ^ 3 * 8 = 1 := by linear_combination (4 * hN np ^ 2 + 2 * hN np + 1) * h2
   have c64 : hN np ^ 6 * 64 = 1 := by linear_combination (hN np ^ 3 * 8 + 1) * c8
   have c32 : hN np ^ 6 * 32 = hN np := by linear_combination hN np * c64 - 32 * hN np ^ 6 * h2

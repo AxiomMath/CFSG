@@ -4,6 +4,11 @@ public import CFSG.LocalAnalysis.ComponentClassification.GSThmBCatalog81E6PXA
 public import CFSG.LocalAnalysis.ComponentClassification.CatLeafProofOddInnerComp
 public import CFSG.LocalAnalysis.ComponentClassification.CatLeafOddB
 public import CFSG.LocalAnalysis.ComponentClassification.GSThmBCatalog8Small
+import CFSG.Mathlib.Data.Nat.PadicValNat
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
+import CFSG.Mathlib.GroupTheory.GroupAction.ConjAct
+import CFSG.Mathlib.GroupTheory.IsSubnormal
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -19,15 +24,11 @@ open CFSG.ComponentClassification.FixedCommutingProduct (fixedSubgroup)
 
 variable {X : Type} [Group X] {Q : ℕ → Prop}
 
-theorem card_centerQuotient_congr {L M : Type*} [Group L] [Group M] (e : L ≃* M) :
-    Nat.card (L ⧸ center L) = Nat.card (M ⧸ center M) :=
-  Nat.card_congr (QuotientGroup.congr _ _ e (Subgroup.map_center_eq e)).toEquiv
-
 theorem CompOrd.of_mulEquiv {G H : Type*} [Group G] [Group H] (Φ : G ≃* H)
     (h : CompOrd Q H) : CompOrd Q G := by
   intro L hL
   have := h _ (LocalCores.isComponent_map_mulEquiv Φ hL)
-  rwa [← card_centerQuotient_congr (L.equivMapOfInjective Φ.toMonoidHom Φ.injective)] at this
+  rwa [← card_quotient_center_congr (L.equivMapOfInjective Φ.toMonoidHom Φ.injective)] at this
 
 theorem CompOrd.prod {G₁ G₂ : Type*} [Group G₁] [Group G₂] [Finite G₁] [Finite G₂]
     (h₁ : CompOrd Q G₁) (h₂ : CompOrd Q G₂) : CompOrd Q (G₁ × G₂) := by
@@ -35,10 +36,10 @@ theorem CompOrd.prod {G₁ G₂ : Type*} [Group G₁] [Group G₂] [Finite G₁]
   rcases LocalAnalysis.ComponentInitial.CentralQuotientLift.fst_eq_or_snd_eq_of_isComponent_prod
       hL with h2 | h1
   · obtain ⟨ρ, hρi, hρc, -⟩ := OddClassSelector.restrict_component (MulEquiv.refl _) hL h2
-    rw [card_centerQuotient_congr (MonoidHom.ofInjective hρi)]
+    rw [card_quotient_center_congr (MonoidHom.ofInjective hρi)]
     exact h₁ _ hρc
   · obtain ⟨ρ, hρi, hρc, -⟩ := OddClassSelector.restrict_component MulEquiv.prodComm hL h1
-    rw [card_centerQuotient_congr (MonoidHom.ofInjective hρi)]
+    rw [card_quotient_center_congr (MonoidHom.ofInjective hρi)]
     exact h₂ _ hρc
 
 theorem card_psl_eq_ordA {k : Type} [Field k] [Finite k] {n : ℕ} (hn : 1 ≤ n) :
@@ -56,23 +57,15 @@ theorem CompOrd.GL {k : Type} [Field k] [Finite k] {n : ℕ} (hn : 1 ≤ n)
   intro L hL
   by_cases hsmall : n = 1 ∨ n = 2 ∧ (Nat.card k = 2 ∨ Nat.card k = 3)
   · have := CatalogueBGeneralLinear.generalLinear_small_solvable n k hsmall
-    exact absurd hL (CatLeafProof.OddInner.not_isComponent_of_isSolvable L)
+    exact absurd hL (GH74.Uniqueness.SU.SU0.not_isComponent_of_isSolvable L)
   obtain ⟨hn2, h22, h23⟩ := CatalogueBGeneralLinear.retained_parameters n k hn hsmall
   have : Group.IsPerfect L := hL.1.1
   have : Nontrivial L := LocalCores.isQuasisimple_nontrivial hL.1
   obtain rfl := CatalogueBGeneralLinear.perfect_subnormal_eq_specialLinearRange n k hn2 h22 h23
     L hL.2
-  rw [← card_centerQuotient_congr (MonoidHom.ofInjective SpecialLinearGroup.toGL_injective),
+  rw [← card_quotient_center_congr (MonoidHom.ofInjective SpecialLinearGroup.toGL_injective),
     card_psl_eq_ordA hn]
   exact hQ hn2
-
-theorem center_eq_bot_of_simple {G : Type*} [Group G] [IsSimpleGroup G]
-    (h : ∃ u v : G, u * v ≠ v * u) : center G = ⊥ := by
-  rcases (center G).normal_of_characteristic.eq_bot_or_eq_top with h1 | h1
-  · exact h1
-  · exfalso
-    obtain ⟨u, v, huv⟩ := h
-    exact huv ((mem_center_iff.mp (h1 ▸ mem_top v : v ∈ center G)) u)
 
 theorem v2_centerQuotient_eq [Finite X] {K : Subgroup X}
     (hK : center (K ⧸ pPrimeCore 2 K) = ⊥) :
@@ -89,7 +82,7 @@ theorem v2_centerQuotient_eq [Finite X] {K : Subgroup X}
     (Nat.coprime_two_left.mp pPrimeCore_coprime_card).not_two_dvd_nat
       (h2.trans (Subgroup.card_dvd_of_le hZO))
   have hc := Subgroup.card_eq_card_quotient_mul_card_subgroup (center K)
-  rw [← v2_card_quot, hc, v2_mul' Nat.card_pos.ne' Nat.card_pos.ne', v2_odd' hodd,
+  rw [← v2_card_quot, hc, padic_mul_m22f Nat.card_pos.ne' Nat.card_pos.ne', v2_odd' hodd,
     add_zero]
 
 theorem exists_fixed_component [Finite X] (hC : centralizer (generalizedFitting X : Set X) = ⊥)
@@ -109,7 +102,7 @@ theorem exists_fixed_component [Finite X] (hC : centralizer (generalizedFitting 
   have hβ2 : β * β = 1 := by rw [hβ, ← map_mul, hb, map_one]
   have hβ1 : β ≠ 1 := by
     intro h
-    exact hb1 (conjNormal_injective' F hC (h.trans (map_one _).symm))
+    exact hb1 (conjNormal_injective_of_centralizer_eq_bot F hC (h.trans (map_one _).symm))
   have hfix : fixedSubgroup β = (centralizer ({b} : Set X)).subgroupOf F := by
     ext x
     rw [mem_subgroupOf, mem_centralizer_iff]
@@ -136,14 +129,14 @@ theorem exists_fixed_component [Finite X] (hC : centralizer (generalizedFitting 
   obtain ⟨-, -, hsub, -⟩ := hK₀
   refine ⟨β, orderOf_eq_prime (by rw [pow_two]; exact hβ2) hβ1, _, ⟨hq, hsub⟩, ?_⟩
   have hle : K.subgroupOf F ≤ fixedSubgroup β := hfix ▸ hK₀C
-  rw [card_centerQuotient_congr ((subgroupOfEquivOfLe hle).trans (subgroupOfEquivOfLe hKF)),
+  rw [card_quotient_center_congr ((subgroupOfEquivOfLe hle).trans (subgroupOfEquivOfLe hKF)),
     v2_centerQuotient_eq hKs]
 
 theorem center_socle_eq_bot [Finite X] {K : Subgroup X} {p f : ℕ} (hp : p.Prime) (hp2 : p ≠ 2)
     (hf : 1 ≤ f) (hKt : IsSec8Socle (K ⧸ pPrimeCore 2 K) p f) :
     center (K ⧸ pPrimeCore 2 K) = ⊥ := by
   obtain ⟨hs, hna⟩ := cfSec8Simple (K ⧸ pPrimeCore 2 K) p f hp hp2 hf hKt
-  exact center_eq_bot_of_simple hna
+  exact GorensteinWalter.Helpers.center_eq_bot_of_noncommutative hna
 
 end P211X
 

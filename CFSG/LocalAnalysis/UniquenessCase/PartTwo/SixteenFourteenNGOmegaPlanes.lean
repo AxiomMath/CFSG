@@ -2,6 +2,8 @@ module
 
 public import CFSG.LieType.Universal.Spin.Forms
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenFourteenNGOmegaFrame
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -43,14 +45,6 @@ private lemma s1614_pl_frame_ok :
 private lemma s1614_pl_cover :
     ∀ s : s1614_pl_Vec, s ≠ 0 →
       ∃ i, dotProduct s (s1614_pl_fA i) = 0 ∧ dotProduct s (s1614_pl_fA' i) = 0 := by
-  decide
-
-private lemma s1614_pl_zmod_two_eq_one (y : ZMod 2) (hy : y ≠ 0) : y = 1 := by
-  revert y
-  decide
-
-private lemma s1614_pl_zmod_two_add_one (y : ZMod 2) : 1 + y + 1 = y := by
-  revert y
   decide
 
 variable {K : Type} [Field K]
@@ -126,7 +120,7 @@ theorem s1614_om_planes (K : Type) [Field K] [Finite K] (hK : Nat.card K = 2) (b
     intro hc0
     exact hbc 0 (by simp [hc0])
   have hc1 : e c = 1 :=
-    s1614_pl_zmod_two_eq_one (e c) (by simpa using hc0)
+    zmod2_eq_one (e c) (by simpa using hc0)
   have hc : c = 1 := e.injective (by simpa using hc1)
   have hb1' : 1 + b + 1 ≠ 0 := by
     intro h
@@ -138,8 +132,8 @@ theorem s1614_om_planes (K : Type) [Field K] [Finite K] (hK : Nat.card K = 2) (b
       apply e.injective
       simpa using h
     have hz : e b ≠ 0 := by
-      simpa [s1614_pl_zmod_two_add_one] using hne
-    exact s1614_pl_zmod_two_eq_one (e b) hz
+      simpa [slAut_one_add] using hne
+    exact zmod2_eq_one (e b) hz
   have hb : b = 1 := e.injective (by simpa using hb1)
   let φ : ZMod 2 →+* K := e.symm
   have hsZ : (e ∘ s) ≠ 0 := by

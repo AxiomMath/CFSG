@@ -13,6 +13,11 @@ import CFSG.RankThree.PartTwo.Sec5.Items52
 public import CFSG.RankThree.PartTwo.KFacts.KS14Orders
 public import CFSG.RankThree.PartTwo.Sec14.Item14Res2ProofLBalComp
 public import CFSG.RankThree.PartTwo.Sec4.Sporadic.Item415
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.GroupTheory.GroupAction.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
 
 public section
 
@@ -198,19 +203,6 @@ theorem isElemAbelian_zpowers_sup {X : Type*} [Group X] {u₁ u₂ : X} (h12 : u
   · obtain ⟨a, ha, b, hb, rfl⟩ := hmem x hx
     rw [Commute.mul_pow (hUV a ha b hb) 3, hpow3 hu₁3 a ha, hpow3 hu₂3 b hb, one_mul]
 
-theorem mem_centralizer_sup {X : Type*} [Group X] {H₁ H₂ : Subgroup X} {x : X}
-    (h₁ : x ∈ Subgroup.centralizer (H₁ : Set X)) (h₂ : x ∈ Subgroup.centralizer (H₂ : Set X)) :
-    x ∈ Subgroup.centralizer ((H₁ ⊔ H₂ : Subgroup X) : Set X) := by
-  have hle : H₁ ⊔ H₂ ≤ Subgroup.centralizer ({x} : Set X) := by
-    refine sup_le (fun h hh => ?_) (fun h hh => ?_)
-    · rw [Subgroup.mem_centralizer_singleton_iff]
-      exact Subgroup.mem_centralizer_iff.mp h₁ h hh
-    · rw [Subgroup.mem_centralizer_singleton_iff]
-      exact Subgroup.mem_centralizer_iff.mp h₂ h hh
-  rw [Subgroup.mem_centralizer_iff]
-  intro h hh
-  exact Subgroup.mem_centralizer_singleton_iff.mp (hle hh)
-
 variable {G : Type} [Group G] [Finite G]
 
 theorem false_of_four_commuting148 {A L : Subgroup G} {c : G} (h : Sec14Std G A c L)
@@ -264,8 +256,8 @@ theorem false_of_four_commuting148 {A L : Subgroup G} {c : G} (h : Sec14Std G A 
       (Subgroup.centralizer_le_normalizer _ (Subgroup.centralizer_le hTK hu₂1)))
   have hE₂C : Subgroup.zpowers u₃ ⊔ Subgroup.zpowers u₄ ≤
       Subgroup.centralizer ((K₁ ⊔ K₂ : Subgroup _) : Set (↥(Y ⊔ A) ⧸ ker148 A Y)) :=
-    sup_le (Subgroup.zpowers_le.mpr (mem_centralizer_sup hu₃1 hu₃2))
-      (Subgroup.zpowers_le.mpr (mem_centralizer_sup hu₄1 hu₄2))
+    sup_le (Subgroup.zpowers_le.mpr (FeitThompson.mem_centralizer_sup hu₃1 hu₃2))
+      (Subgroup.zpowers_le.mpr (FeitThompson.mem_centralizer_sup hu₄1 hu₄2))
   have hint : (Subgroup.zpowers u₁ ⊔ Subgroup.zpowers u₂) ⊓
       (Subgroup.zpowers u₃ ⊔ Subgroup.zpowers u₄) = ⊥ := by
     rw [eq_bot_iff]
@@ -311,8 +303,8 @@ theorem le_normalizer_of_a5_component148 {A L : Subgroup G} {c : G} (h : Sec14St
       K₃ = K.map (MulAut.conj a).toMonoidHom := ⟨_, rfl⟩
   obtain ⟨K₄, hK₄⟩ : ∃ K₄ : Subgroup (↥(Y ⊔ A) ⧸ ker148 A Y),
       K₄ = K.map (MulAut.conj (a * a)).toMonoidHom := ⟨_, rfl⟩
-  have hK₃c : IsComponent K₃ := by rw [hK₃]; exact Res2LBal.isComponent_conj hK a
-  have hK₄c : IsComponent K₄ := by rw [hK₄]; exact Res2LBal.isComponent_conj hK (a * a)
+  have hK₃c : IsComponent K₃ := by rw [hK₃]; exact Sec4.dmr_conj_isComponent hK a
+  have hK₄c : IsComponent K₄ := by rw [hK₄]; exact Sec4.dmr_conj_isComponent hK (a * a)
   have hinj : ∀ (H₁ H₂ : Subgroup (↥(Y ⊔ A) ⧸ ker148 A Y)) (x : ↥(Y ⊔ A) ⧸ ker148 A Y),
       H₁.map (MulAut.conj x).toMonoidHom = H₂.map (MulAut.conj x).toMonoidHom → H₁ = H₂ :=
     fun H₁ H₂ x hx => Subgroup.map_injective (MulAut.conj x).injective hx
@@ -327,14 +319,14 @@ theorem le_normalizer_of_a5_component148 {A L : Subgroup G} {c : G} (h : Sec14St
     calc K.map (MulAut.conj a).toMonoidHom
         = K.map (MulAut.conj (a * a * (a * a))).toMonoidHom := by rw [haaa]
       _ = (K.map (MulAut.conj (a * a)).toMonoidHom).map (MulAut.conj (a * a)).toMonoidHom :=
-          (Res2LBal.map_conj_map_conj K _ _).symm
+          (LocalAnalysis.UniquenessCase.PartTwo.TwelveThirteen.map_conj_mul K _ _).symm
       _ = K := by rw [h4, h4]
   have h₃₄ : K₄ ≠ K₃ := by
     rw [hK₄, hK₃]
     intro h43
     apply h₃
     apply hinj _ _ a
-    rw [Res2LBal.map_conj_map_conj, h43]
+    rw [LocalAnalysis.UniquenessCase.PartTwo.TwelveThirteen.map_conj_mul, h43]
   have h₃J : K₃ ≠ J := by
     rw [hK₃]
     intro h3J
@@ -352,8 +344,8 @@ theorem le_normalizer_of_a5_component148 {A L : Subgroup G} {c : G} (h : Sec14St
     fun hU hV hUV _ hx => Res2LBal.mem_centralizer_of_mem_of_ne hU hV hUV hx
   have hk3' : ∀ x : ↥(Y ⊔ A) ⧸ ker148 A Y, (x * k * x⁻¹) ^ 3 = 1 := fun x => by
     rw [conj_pow, hk3, mul_one, mul_inv_cancel]
-  have hm₃ : a * k * a⁻¹ ∈ K₃ := by rw [hK₃]; exact Res2LBal.conj_mem_map hkK a
-  have hm₄ : a * a * k * (a * a)⁻¹ ∈ K₄ := by rw [hK₄]; exact Res2LBal.conj_mem_map hkK (a * a)
+  have hm₃ : a * k * a⁻¹ ∈ K₃ := by rw [hK₃]; exact conj_mem_conjMap hkK a
+  have hm₄ : a * a * k * (a * a)⁻¹ ∈ K₄ := by rw [hK₄]; exact conj_mem_conjMap hkK (a * a)
   have hz₃ : a * k * a⁻¹ ∉ Subgroup.centralizer (K₃ : Set (↥(Y ⊔ A) ⧸ ker148 A Y)) := by
     rw [hK₃]; exact conj_not_mem_centralizer_map hkZ a
   have hz₄ : a * a * k * (a * a)⁻¹ ∉
@@ -490,8 +482,8 @@ theorem isPerfect_of_le_commutator_of_isTripleCover {Q : Type} [Group Q] [Finite
     exact hT.1
   have hAZc : Aq ≤ Subgroup.normalizer
       (((Subgroup.center ↥Z).map Z.subtype : Subgroup Q) : Set Q) := by
-    rw [Sec14.map_subtype_center_eq]
-    exact (le_inf hAZ (hAZ.trans (Sec5.normalizer_le_normalizer_centralizer _))).trans
+    rw [map_center]
+    exact (le_inf hAZ (hAZ.trans (normalizer_le_centralizer_normalizer _))).trans
       Subgroup.inf_normalizer_le_normalizer_inf
   have hAc := Sec14.Res6Order.le_centralizer_of_card_three hAp hZc3 hAZc
   have hAD : Aq ≤ Subgroup.normalizer ((⁅Z, Z⁆ : Subgroup Q) : Set Q) := by

@@ -132,7 +132,7 @@ theorem iterate_semilinear_apply (σ : F ≃+* F) (G : GL (Fin 2) F) (k : ℕ) (
     funext i
     have h := RingHom.map_mulVec ((σ ^ k : F ≃+* F) : F →+* F)
       (G : Matrix (Fin 2) (Fin 2) F) (fun j => σ (v j)) i
-    simp only [RingEquiv.coe_toRingHom, Function.comp_def] at h
+    simp only [RingHom.coe_coe, Function.comp_def] at h
     rw [h]
     congr 1
 

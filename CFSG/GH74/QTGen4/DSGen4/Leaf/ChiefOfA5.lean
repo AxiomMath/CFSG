@@ -1,6 +1,9 @@
 module
 
 public import CFSG.GH74.QTGen4.DSGen4.LeafWrappers
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Cyclic
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Cyclic.Subgroup
 
 public section
 
@@ -17,21 +20,6 @@ variable {G : Type} [Group G]
 private theorem conj_mem_of_normalizer {g : G} {H : Subgroup G}
     (hg : g ∈ Subgroup.normalizer (H : Set G)) {h : G} (hh : h ∈ H) : g * h * g⁻¹ ∈ H :=
   (Subgroup.mem_normalizer_iff.mp hg h).mp hh
-
-private theorem le_normalizer_of_conj {P H : Subgroup G}
-    (h : ∀ p ∈ P, ∀ y ∈ H, p * y * p⁻¹ ∈ H) : P ≤ Subgroup.normalizer (H : Set G) := by
-  intro p hp
-  rw [Subgroup.mem_normalizer_iff]
-  intro g
-  refine ⟨fun hg => h p hp g hg, fun hg => ?_⟩
-  have e : p⁻¹ * (p * g * p⁻¹) * p⁻¹⁻¹ = g := by group
-  have := h p⁻¹ (P.inv_mem hp) _ hg
-  rwa [e] at this
-
-private theorem comm_mem_of {H : Subgroup G} {x y : G} (hx : x ∈ H) (hy : y ∈ H) :
-    ⁅x, y⁆ ∈ H := by
-  simp only [commutatorElement_def]
-  exact H.mul_mem (H.mul_mem (H.mul_mem hx hy) (H.inv_mem hx)) (H.inv_mem hy)
 
 private theorem relIndex_pos_of_le [Finite G] {H K : Subgroup G} (h : H ≤ K) :
     0 < H.relIndex K := by
@@ -98,7 +86,7 @@ private theorem two_step {P L X T K : Subgroup G} (hPK : P ≤ Subgroup.normaliz
     intro g₁ hg₁ g₂ hg₂
     have h := hHW g₁⁻¹ (L.inv_mem hg₁) g₂ hg₂ c hc
     rw [inv_inv] at h
-    exact ⟨comm_mem_of hg₁ hg₂, h⟩
+    exact ⟨comm_mem_T hg₁ hg₂, h⟩
   intro y hy
   have hy' : y ∈ ⁅L, L⁆ := by rw [hperf]; exact hy
   exact (show y ∈ L ∧ ⁅y, c⁆ ∈ K from hLD hy').2
@@ -149,7 +137,7 @@ private theorem exists_fixed_mod [Finite G] {P X T : Subgroup G} (hXP : X ≤ P)
     intro q
     show QuotientGroup.map (T.subgroupOf X) (T.subgroupOf X) (φ q) (hφN q) 1 = 1
     exact map_one _
-  obtain ⟨x0, hx0X, hx0T⟩ := _root_.IsConcreteLE.exists_of_lt hTX
+  obtain ⟨x0, hx0X, hx0T⟩ := _root_.exists_mem_notMem_of_lt hTX
   set u : X ⧸ T.subgroupOf X := QuotientGroup.mk ⟨x0, hx0X⟩ with hu_def
   have hu1 : u ≠ 1 := by
     intro h
@@ -240,7 +228,7 @@ theorem leafChiefOfA5 (hFaithfulA5 : DSLeaf LeafFaithfulA5) : LeafChiefOfA5 := b
       simp only [commutatorElement_def]; group
     rw [e]
     exact hKP p hp _ (htL _ hl')
-  have hPTn : P ≤ Subgroup.normalizer (T : Set G) := ChiefOfA5.le_normalizer_of_conj hTP
+  have hPTn : P ≤ Subgroup.normalizer (T : Set G) := le_normalizer_of_conj hTP
   have hTE' : T < E := by
     refine lt_of_le_of_ne hTE fun h => ?_
     obtain ⟨l0, hl0, e0, he0, hne0⟩ := hnt
@@ -304,7 +292,7 @@ theorem leafChiefOfA5 (hFaithfulA5 : DSLeaf LeafFaithfulA5) : LeafChiefOfA5 := b
         simp only [commutatorElement_def]; group
       rw [e]
       exact ChiefOfA5.conj_mem_of_normalizer (hPTn hp) (hyq _ hq')
-    have hFPn : P ≤ Subgroup.normalizer (F : Set G) := ChiefOfA5.le_normalizer_of_conj hFP
+    have hFPn : P ≤ Subgroup.normalizer (F : Set G) := le_normalizer_of_conj hFP
     have hTltF : T < F := by
       refine lt_of_le_of_ne hTF fun h => ?_
       apply hxT

@@ -28,7 +28,7 @@ theorem eq_one_of_commute_type3 {π : Bool} {q : ℕ} {y s : GL (Fin 3) K}
   set Y : Matrix (Fin 3) (Fin 3) K := (y : Matrix (Fin 3) (Fin 3) K) with hY
   set W : Submodule K (Fin 3 → K) := LinearMap.ker (Matrix.toLin' (S + 1)) with hW
   have hmemW : ∀ v, v ∈ W ↔ (S + 1) *ᵥ v = 0 := fun v => by
-    rw [hW, LinearMap.mem_ker, Matrix.toLin'_apply]
+    rw [hW, LinearMap.mem_ker, Matrix.toLin'_apply', Matrix.mulVecLin_apply]
   have hc' : (S + 1) * Y = Y * (S + 1) := by
     rw [Matrix.add_mul, Matrix.mul_add, Matrix.one_mul, Matrix.mul_one, hYS]
   have hinv : ∀ v ∈ W, Y *ᵥ v ∈ W := by
@@ -181,7 +181,7 @@ theorem false_of_commute_type3_of_cube {π : Bool} {q : ℕ} {τ : K} (hτ : τ 
   obtain ⟨l, hl⟩ := hsing
   set W : Submodule K (Fin 3 → K) := LinearMap.ker (Matrix.toLin' (M - l • 1)) with hW
   have hmemW : ∀ v, v ∈ W ↔ (M - l • 1) *ᵥ v = 0 := fun v => by
-    rw [hW, LinearMap.mem_ker, Matrix.toLin'_apply]
+    rw [hW, LinearMap.mem_ker, Matrix.toLin'_apply', Matrix.mulVecLin_apply]
   have hc' : (M - l • 1) * Y = Y * (M - l • 1) := by
     rw [Matrix.sub_mul, Matrix.mul_sub, Matrix.smul_mul, Matrix.mul_smul, Matrix.one_mul,
       Matrix.mul_one, hYM]

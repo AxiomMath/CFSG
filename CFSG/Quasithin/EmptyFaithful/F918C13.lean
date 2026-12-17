@@ -17,16 +17,6 @@ variable {W : Type} [CommGroup W]
 
 theorem mulAut_apply_inv_apply (z : MulAut W) (w : W) : z (z⁻¹ w) = w := by simp
 
-theorem mulAut_inv_apply_apply (z : MulAut W) (w : W) : z⁻¹ (z w) = w := by simp
-
-theorem le_stabSub_of_inv {L : Subgroup (MulAut W)} {U : Subgroup W} (hU : ∀ x ∈ L, ∀ a ∈ U, x a ∈ U) :
-    L ≤ stabSub U := fun x hx u => by
-  constructor
-  · intro h
-    have := hU x⁻¹ (L.inv_mem hx) _ h
-    simpa using this
-  · exact hU x hx u
-
 theorem card_mulAut_le_factorial (Q : Type*) [Group Q] [Finite Q] :
     Nat.card (MulAut Q) ≤ (Nat.card Q).factorial := by
   classical
@@ -47,7 +37,7 @@ theorem normal_inf_centSec {L : Subgroup (MulAut W)} {A B : Subgroup W}
   obtain ⟨hnL, hnc⟩ := hn
   have hgL : (g : MulAut W) ∈ L := g.2
   refine ⟨L.mul_mem (L.mul_mem hgL hnL) (L.inv_mem hgL),
-    le_stabSub_of_inv hA (L.mul_mem (L.mul_mem hgL hnL) (L.inv_mem hgL)), fun a ha => ?_⟩
+    RonanD34.leStab_of_inv hA (L.mul_mem (L.mul_mem hgL hnL) (L.inv_mem hgL)), fun a ha => ?_⟩
   have hg' : (g : MulAut W)⁻¹ a ∈ A := hA _ (L.inv_mem hgL) a ha
   have h1 := hnc.2 _ hg'
   have h2 : (↑(g * n * g⁻¹) : MulAut W) a * a⁻¹ = (g : MulAut W) ((n : MulAut W) ((g : MulAut W)⁻¹ a) *
@@ -62,7 +52,7 @@ theorem commutator_mem_of_sec_small {L : Subgroup (MulAut W)} [IsSimpleGroup ↥
     (hL : 24 < Nat.card ↥L) {A B : Subgroup W} (hA : ∀ x ∈ L, ∀ a ∈ A, x a ∈ A)
     (hB : ∀ x ∈ L, ∀ b ∈ B, x b ∈ B) (hs : Nat.card (↥A ⧸ B.subgroupOf A) ≤ 4) :
     ∀ x ∈ L, ∀ a ∈ A, x a * a⁻¹ ∈ B := by
-  have hmul := card_autSec_mul (le_stabSub_of_inv hA) (le_stabSub_of_inv hB)
+  have hmul := card_autSec_mul (RonanD34.leStab_of_inv hA) (RonanD34.leStab_of_inv hB)
   have hnorm := normal_inf_centSec hA hB
   have hbound : Nat.card (autSec L A B) ≤ 24 := by
     have h1 : Nat.card (autSec L A B) ≤ Nat.card (MulAut (↥A ⧸ B.subgroupOf A)) :=
@@ -126,7 +116,7 @@ theorem card_eq_168_of_isPSL_three_two {L : Type} [Group L] (hL : IsPSL 3 2 1 L)
 theorem rank3_surj (hW2 : ∀ w : W, w ^ 2 = 1) {L : Subgroup (MulAut W)} (hL : IsPSL 3 2 1 ↥L)
     {V : Subgroup W} (hinv : ∀ x ∈ L, ∀ v ∈ V, x v ∈ V) (hcard : Nat.card ↥V = 8)
     (hnt : ∃ x ∈ L, ∃ v ∈ V, x v ≠ v) : autSub L V = ⊤ := by
-  have hLs : L ≤ stabSub V := le_stabSub_of_inv hinv
+  have hLs : L ≤ stabSub V := RonanD34.leStab_of_inv hinv
   have hinj := rank3_inj hL hinv hnt
   have h1 := card_autSub_mul hLs
   have hK : L ⊓ centSub V = ⊥ := by
@@ -230,3 +220,23 @@ theorem rank3_irr {L : Subgroup (MulAut W)} (hL : IsPSL 3 2 1 ↥L) {V : Subgrou
 end Rank3
 
 end CFSG.Quasithin
+
+end
+
+namespace CFSG.LocalAnalysis.UniquenessCase.PartTwo
+open CFSG.Quasithin
+open Subgroup
+
+public theorem s16h_e3_l3_isPerfect_of_isPSL {X : Type} [Group X] (h : IsPSL 3 2 1 X) :
+    Group.IsPerfect X := by
+  rw [Group.isPerfect_def]
+  have hs : IsSimpleGroup X := (CFSG.LieType.Simplicity.fam_PSL_simplicity _ 3 2 1 h).2
+  rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal (commutator X) with hc | hc
+  · exfalso
+    have : IsMulCommutative X := (commutator_eq_bot_iff X).mp hc
+    have hp : (Nat.card X).Prime := Group.is_simple_iff_prime_card.mp hs
+    rw [card_eq_168_of_isPSL_three_two h] at hp
+    norm_num at hp
+  · exact hc
+
+end CFSG.LocalAnalysis.UniquenessCase.PartTwo

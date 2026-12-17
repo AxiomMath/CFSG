@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.S267BadExcHRConcB
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.S267BadExcFldModelA
+import CFSG.Mathlib.Algebra.Order.Star.Basic
 
 public section
 
@@ -42,7 +43,7 @@ theorem concA_badExcCore_E6_of_dvd {p q : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) (h
   obtain ⟨K, _, _, hK, hKc, ⟨eC⟩⟩ := CFSG.LieType.SeitzGeneration.exists_catEquiv_adjointGroup
     CFSG.TauCetiBridge.Even.chevalleyBridgesAll.e6 Q hv
   have : Finite ↥(adjointGroup .E6 K) := generated_group_finite .E6 K
-  have := CFSG.ComponentClassification.CatalogueSchreierLinearTwo.fieldAut_isCyclic K
+  have := fieldAut_isCyclic K
   obtain ⟨Θ, hΘ⟩ := CFSG.HardMathSupport.Timmesfeld.CrossChar.exists_hom_ringAut_E (Or.inl rfl) K
     hp hp5
   by_cases h1 : p ∣ Q.card - 1

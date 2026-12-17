@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.GLTheoremA.CatC.D3PBorRigid
+import CFSG.Mathlib.Data.Nat.Factorial.NatCast
 
 set_option linter.unusedSectionVars false
 
@@ -62,7 +63,7 @@ theorem borel_card_le [CharP K 3] (α t : MulAut ↥(adjointGroup Tag.D4 K)) (h�
       have : (1 : K ≃+* K) (Multiplicative.toAdd q δ) = Multiplicative.toAdd q δ := rfl
       rw [this] at h'
       linear_combination -h'
-    exact (mul_eq_zero.1 h2).resolve_left (two_ne_zero_of_charThree (K := K))
+    exact (mul_eq_zero.1 h2).resolve_left (two_ne_zero_of_char3 (K := K))
   have : ∀ k, Fintype (UnitRoots Tag.D4 k) := fun k => Fintype.ofFinite _
   let Sset : ∀ k, Finset (UnitRoots Tag.D4 k) :=
     fun k => Finset.univ.filter fun δ => sgnB b δ.1 = false

@@ -8,6 +8,7 @@ import CFSG.LocalAnalysis.UniquenessCase.UCKPRank1
 public import CFSG.LocalAnalysis.RankThreeTheoremC.GenericLayerReductionDefs
 public import CFSG.LocalAnalysis.UniquenessCase.UC22InE229ZB
 public import CFSG.LocalAnalysis.UniquenessCase.UCFront10
+import CFSG.Mathlib.Algebra.Group.Nat.Even
 
 public section
 
@@ -58,7 +59,7 @@ theorem uc22ine229k_exists_kernel {M Y : Subgroup G} (hY : IsSubnormal Y M) {p :
   refine ⟨B₀, hB₀K.trans hKB, hB₀el, hB₀c, fun b hb y hy => ?_⟩
   obtain ⟨_, ⟨k, hk, rfl⟩, rfl⟩ := hB₀K hb
   have h1 : UC6S846.rhoL Y (k : ↥(normalizer (Y : Set G))) = 1 := (MonoidHom.mem_ker).1 hk
-  exact uc22ine229_pCoreOf_le_of_isSubnormal hY
+  exact Quasithin.H13.A5.pCoreOf_two_le_of_subnormal hY
     ((UC6S846.rhoL_fix_iff Y (k : ↥(normalizer (Y : Set G))) ⟨y, hy⟩).1
       (by rw [h1, MulAut.one_apply]))
 
@@ -90,20 +91,6 @@ theorem uc22ine229k_card_le_of_not_dvd_simple (hOut : RankThreeTheoremC.KFactOut
           ((CFSG.SectionRank.le_pRank hp.one_lt le_top hR hk).trans (by omega))
     _ = p := pow_one p
 
-theorem uc22ine229k_not_dvd_two_pow_add_one_of_even {n : ℕ} (hn : Even n) :
-    ¬ 3 ∣ 2 ^ n + 1 := by
-  obtain ⟨k, rfl⟩ := hn
-  have h4 : 2 ^ (k + k) = 4 ^ k := by rw [← two_mul, pow_mul]; norm_num
-  have h41 : 4 ^ k % 3 = 1 := by rw [Nat.pow_mod]; norm_num
-  omega
-
-theorem uc22ine229k_dvd_two_pow_add_one_of_odd {n : ℕ} (hn : Odd n) : 3 ∣ 2 ^ n + 1 := by
-  obtain ⟨k, rfl⟩ := hn
-  have h4 : 2 ^ (2 * k + 1) = 2 * 4 ^ k := by rw [pow_succ, pow_mul]; norm_num; ring
-  have h41 : 4 ^ k % 3 = 1 := by rw [Nat.pow_mod]; norm_num
-  rw [h4]
-  omega
-
 private theorem exists_inner_index_le_three {X : Type} [Group X] [Finite X] {n : ℕ}
     (hX : IsSU3 X n) (hn : Even n) {R : Subgroup (MulAut X)} (hR : IsElemAbelian 3 R) :
     ∃ R₀ : Subgroup (MulAut X), R₀ ≤ R ∧ R₀ ≤ (MulAut.conj : X →* MulAut X).range ∧
@@ -134,7 +121,7 @@ theorem uc22ine229k_card_le_of_even {X : Type} [Group X] [Finite X] {n : ℕ} (h
   obtain ⟨R₀, hR₀R, hR₀inn, hcard⟩ := exists_inner_index_le_three hX hn hR
   have h1 : Nat.card R₀ ≤ 3 :=
     UCK.u3RankOne X n hX 3 Nat.prime_three (by norm_num)
-      (uc22ine229k_not_dvd_two_pow_add_one_of_even hn) R₀ hR₀inn (hR.mono hR₀R)
+      (not_three_dvd_two_pow_add_one_of_even hn) R₀ hR₀inn (hR.mono hR₀R)
   calc Nat.card R ≤ 3 * Nat.card R₀ := hcard
     _ ≤ 3 * 3 := Nat.mul_le_mul_left _ h1
     _ = 3 ^ 2 := by norm_num

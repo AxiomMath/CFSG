@@ -29,7 +29,7 @@ theorem y923_e6_holds : Y923_E6 := by
     · exact absurd ht' (by decide)
     · exact absurd ht' (by decide)
   obtain ⟨rfl, hU⟩ := hn0
-  obtain ⟨F, hFf, hFin, hFcard, ⟨θ⟩⟩ := exists_equiv_adjointGroup_of_untwisted hU
+  obtain ⟨F, hFf, hFin, hFcard, ⟨θ⟩⟩ := LocalAnalysis.RankThreeTheoremC.Generic41Spor.I1434Exc.exists_mulEquiv_adjointGroup hU
   have hψ3 : MulAut.congr θ (centerDescend Y α) ^ 3 = 1 := by
     rw [← map_pow, ← map_pow, h3, map_one, map_one]
   by_cases hdiag : MulAut.congr θ (centerDescend Y α) ∈ e6Inndiag F

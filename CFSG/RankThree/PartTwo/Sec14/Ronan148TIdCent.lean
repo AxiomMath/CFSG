@@ -34,10 +34,8 @@ public import CFSG.LocalAnalysis.SectionRank.OddCover.CatalogOdd
 public import CFSG.LocalAnalysis.SectionRank.SectionAssemblyBase
 public import CFSG.LocalAnalysis.SectionRank.Sporadic.MathieuLocalBase
 public import CFSG.LocalAnalysis.SectionRank.TitsCover
-public import CFSG.LocalAnalysis.SignalizerFunctor
 public import CFSG.LocalAnalysis.ZStar.BrauerSylowFusion
 public import CFSG.LocalAnalysis.ZStar.PrincipalBlockTraceApplication
-public import CFSG.Quasithin.Background.A3Components
 public import CFSG.Quasithin.Background.A3ComponentsAmbient
 public import CFSG.Quasithin.Background.B2Thompson
 public import CFSG.Quasithin.Vol2.KGFactC31RuRef
@@ -53,19 +51,29 @@ public import CFSG.RankThree.PartTwo.Sec14.Item148PtRes2ProofONGen
 public import CFSG.RankThree.PartTwo.Sec14.Item148Res7ProofONPoint
 public import CFSG.RankThree.PartTwo.Sec14.Ronan148BPSL3
 public import CFSG.Sporadic.HeldB.Common
-public import CFSG.Sporadic.Presentation.Co2Base
-public import CFSG.Sporadic.Presentation.Co2Cover
-public import CFSG.Sporadic.Presentation.Co2Fusion
 public import CFSG.Sporadic.Presentation.Co2FusionInputs
-public import CFSG.Sporadic.Presentation.McLExactData
 public import CFSG.Sporadic.Presentation.McLExactInputs
 public import CFSG.Sporadic.Schreier.J1QT
 public import CFSG.Sporadic.Schreier.RuPair
 public import CFSG.Sporadic.Schreier.RuSylow
 public import CFSG.YGroups.DCE.B433Check
-public import Certificates.Certificate7233Base
-public import Certificates.Certificate8026Base
 public import Certificates.Certificate9124
+public import Certificates.Certificate9102
+public import Certificates.Certificate9103
+public import CFSG.Certificates.KernelBound
+public import CFSG.LocalAnalysis.SignalizerFunctor.AxiomaticZJCharacteristic
+public import CFSG.LocalAnalysis.SignalizerFunctor.CoprimeElementaryProjectiveRank
+public import CFSG.LocalAnalysis.SignalizerFunctor.ElementaryAutomorphismEnd
+public import CFSG.LocalAnalysis.SignalizerFunctor.FrattiniQuotientActions
+public import CFSG.LocalAnalysis.SignalizerFunctor.LinearPrimeExtension
+public import CFSG.LocalAnalysis.SignalizerFunctor.LinearScalarExtension
+public import CFSG.LocalAnalysis.SignalizerFunctor.MinimalIncomplete
+public import CFSG.LocalAnalysis.SignalizerFunctor.PGroupFrattini
+public import CFSG.LocalAnalysis.SignalizerFunctor.RankTransport
+public import CFSG.LocalAnalysis.SignalizerFunctor.SignalizerNormalizerFactorizationComplete
+public import CFSG.LocalAnalysis.SignalizerFunctor.SolvableConjugatePairCore
+public import CFSG.LocalAnalysis.SignalizerFunctor.SurjectiveSylowLifting
+public import CFSG.LocalAnalysis.SignalizerFunctor.TwoQuadraticEigenvectorSpan
 
 public section
 
@@ -140,7 +148,7 @@ theorem type13_of_heisAct (hF : PiField π p f F) (hq : ModThree π (p ^ f))
       group
     have hsc := (CFSG.ClassicalGroups.UnitaryFlag.commute_scalar ζ⁻¹ (y₂ * y₁)).eq
     rw [h1, _root_.mul_inv_rev, ← map_inv, mul_assoc, ← hsc, inv_mul_cancel_left]
-  obtain ⟨hEc, hE3⟩ := sup_zpowers_comm_exp (s := y₁) (y := y₂) hcl hy₁3 hy₂3
+  obtain ⟨hEc, hE3⟩ := Sec13.Ronan138T.sup_zpowers_comm_exp (s := y₁) (y := y₂) hcl hy₁3 hy₂3
   have hyE : ((y₁ ^ i * y₂ ^ j : GL (Fin 3) F) : Q) ∈
       Subgroup.zpowers (y₁ : Q) ⊔ Subgroup.zpowers (y₂ : Q) := by
     rw [QuotientGroup.mk_mul, QuotientGroup.mk_zpow, QuotientGroup.mk_zpow]
@@ -166,7 +174,7 @@ theorem fix_solvable_of_type13 {X : Type} [Group X] [Finite X] (hF : PiField π 
   classical
   have := hF.finite
   have hp : Fact p.Prime := ⟨hF.prime⟩
-  have := charP_of_piField hF
+  have := Sec4.PiField.charP hF
   obtain ⟨τ, hτ, hτ1⟩ := Sec4.exists_tau hF hq
   have hy3 : y ^ 3 ∈ StatedScalars (Fin 3) F := by
     rcases hy with ⟨τ', hτ', hτ'1, z, hz, g, hg, hD⟩ | ⟨-, hy3, -⟩

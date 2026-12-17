@@ -1,6 +1,9 @@
 module
 
 public import CFSG.LocalAnalysis.RankFourTheoremC.PEmpty.L6LeavesKFactParabolicGenDatum
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.Data.Nat.Prime.Defs
+import CFSG.Mathlib.Order.Hom.PowersetCard
 
 public section
 
@@ -31,7 +34,7 @@ theorem hasParGen_statedProj {ι : Type} [Fintype ι] [DecidableEq ι] {F : Type
     have h1 : orderOf (x : GL ι F) ∣ Nat.card F - 1 := by
       rw [← hc]
       refine (orderOf_map_dvd _ c).trans (orderOf_dvd_of_pow_eq_one ?_)
-      exact burnsideI2BN_units_pow_card_sub_one c
+      exact GroupTheory.WeirSylow.units_pow_card_sub_one c
     rw [Subgroup.orderOf_coe] at h1
     by_contra hne
     rw [Nat.not_odd_iff_even] at hne
@@ -47,7 +50,7 @@ theorem parGen_sp {d f : ℕ} (hd : 2 ≤ d) (hf : 0 < f) (F : Type) [Field F] [
     (hF : Nat.card F = 2 ^ f) :
     HasParGen ↥(StatedSp d F) ∧ ∀ x ∈ center ↥(StatedSp d F), Odd (orderOf x) := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have : CharP F 2 := burnsideI2BN_charP_of_card Nat.prime_two hf hF
+  have : CharP F 2 := ASVolI.burnsideTA11_charP_of_card Nat.prime_two hf hF
   refine parGen_of_datum_pkg (D := Symplectic.rootDatum d F) (n := Symplectic.weylRep d F)
     (H := Symplectic.torus d F) (Symplectic.isCTGroupDatum d F) (Symplectic.steinbergExtras d F)
     CFSG.StandardType.GGRootSp.bruhatExtras ?_ ?_ hd
@@ -66,7 +69,7 @@ theorem parGen_sp {d f : ℕ} (hd : 2 ≤ d) (hf : 0 < f) (F : Type) [Field F] [
       have ht : t ^ (Nat.card F - 1) = 1 := by
         funext i
         rw [Pi.pow_apply, Pi.one_apply]
-        exact burnsideI2BN_units_pow_card_sub_one (t i)
+        exact GroupTheory.WeirSylow.units_pow_card_sub_one (t i)
       rw [← map_pow, ← map_pow, ht, map_one, map_one]
     exact burnsideI2BN_not_dvd_card_of_pow_eq_one hT
       (burnsideI2BN_not_dvd_card_sub_one Nat.prime_two (hF ▸ dvd_pow_self 2 hf.ne'))
@@ -82,7 +85,7 @@ theorem parGen_sl {m f : ℕ} (hm : 2 ≤ m) (hf : 0 < f) (F : Type) [Field F] [
     HasParGen (SpecialLinearGroup (Fin (m + 1)) F) ∧
       ∀ x ∈ center (SpecialLinearGroup (Fin (m + 1)) F), Odd (orderOf x) := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have : CharP F 2 := burnsideI2BN_charP_of_card Nat.prime_two hf hF
+  have : CharP F 2 := ASVolI.burnsideTA11_charP_of_card Nat.prime_two hf hF
   exact parGen_of_datum_pkg (D := SpecialLinear.rootDatum m F) (n := SpecialLinear.weylRep m F)
     (H := SpecialLinear.torus m F) (SpecialLinear.isCTGroupDatum m F)
     (SpecialLinear.steinbergExtras m F) CFSG.StandardType.GGRootSL.bruhatExtras
@@ -159,7 +162,7 @@ theorem parGen_spinPlus {n f : ℕ} (hn : 4 ≤ n) (hf : 0 < f) (K : Type) [Fiel
     HasParGen ↥(spinGroup (quadPlus n K)) ∧
       ∀ x ∈ center ↥(spinGroup (quadPlus n K)), Odd (orderOf x) := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have : CharP K 2 := burnsideI2BN_charP_of_card Nat.prime_two hf hK
+  have : CharP K 2 := ASVolI.burnsideTA11_charP_of_card Nat.prime_two hf hK
   have hn3 : 3 ≤ n := by omega
   have : NeZero n := ⟨by omega⟩
   have : Finite (spinGroup (quadPlus n K)) :=
@@ -182,7 +185,7 @@ theorem parGen_spinMinus {n f : ℕ} (hn : 4 ≤ n) (hf : 0 < f) (K : Type) [Fie
     HasParGen ↥(spinGroup (quadMinus n K b c)) ∧
       ∀ x ∈ center ↥(spinGroup (quadMinus n K b c)), Odd (orderOf x) := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have : CharP K 2 := burnsideI2BN_charP_of_card Nat.prime_two hf hK
+  have : CharP K 2 := ASVolI.burnsideTA11_charP_of_card Nat.prime_two hf hK
   have : Finite (spinGroup (quadMinus n K b c)) :=
     finite_spinGroup_of_ker _ (coe_ker_spinMatrix_quadMinus hirr)
   have hext := minusDatum_steinbergExtras n hirr
@@ -198,7 +201,7 @@ theorem parGen_spinMinus {n f : ℕ} (hn : 4 ≤ n) (hf : 0 < f) (K : Type) [Fie
   exact SpinMinusClosed.pow_eq_one_of_mem_iSup
     (fun i h hh => by
       have := SpinMinusClosed.pow_eq_one_of_mem_minusTorus hirr i hh
-      rwa [SpinMinusClosed.card_shortField] at this)
+      rwa [HardMathSupport.Cooperstein.Coordinator.LieInput.card_shortField] at this)
     (fun i j h hh h' hh' => hext.torus_commute i j h hh h' hh') hx
 
 end Spin
@@ -225,7 +228,7 @@ theorem hasParGen_PSL {G : Type} [Group G] [Finite G] {n f : ℕ} (hn : 3 ≤ n)
 theorem hasParGen_PSU {G : Type} [Group G] [Finite G] {n f : ℕ} (hn : 4 ≤ n)
     (h : StatedClassicalModel G .PSU n 2 f) : HasParGen G := by
   obtain ⟨⟨-, hf, -⟩, K, _, _, hK, ⟨e⟩⟩ := h
-  have : CharP K 2 := burnsideI2BN_charP_of_card Nat.prime_two (f := f * 2) (by omega)
+  have : CharP K 2 := ASVolI.burnsideTA11_charP_of_card Nat.prime_two (f := f * 2) (by omega)
     (by rw [hK, pow_mul])
   obtain ⟨hpg, -⟩ := parGen_su (d := n) hn hf K hK
   have h2 : 2 ∣ Nat.card K := hK ▸ dvd_pow (dvd_pow_self 2 (by omega)) two_ne_zero
@@ -245,7 +248,7 @@ theorem hasParGen_POmegaPlus {G : Type} [Group G] [Finite G] {n f : ℕ} (hn : 4
   obtain ⟨⟨-, hf, -⟩, K, _, _, hK, ⟨e⟩⟩ := h
   have hn3 : 3 ≤ n := by omega
   have : NeZero n := ⟨by omega⟩
-  have : CharP K 2 := burnsideI2BN_charP_of_card Nat.prime_two hf hK
+  have : CharP K 2 := ASVolI.burnsideTA11_charP_of_card Nat.prime_two hf hK
   have : Finite (spinGroup (quadPlus n K)) :=
     finite_spinGroup_of_ker _ (coe_ker_spinMatrix_quadPlus (n := n) (K := K))
   obtain ⟨hpg, hodd⟩ := parGen_spinPlus hn hf K hK
@@ -257,7 +260,7 @@ theorem hasParGen_POmegaPlus {G : Type} [Group G] [Finite G] {n f : ℕ} (hn : 4
 theorem hasParGen_POmegaMinus {G : Type} [Group G] [Finite G] {n f : ℕ} (hn : 4 ≤ n)
     (h : StatedClassicalModel G .POmegaMinus n 2 f) : HasParGen G := by
   obtain ⟨⟨-, hf, -⟩, K, _, _, hK, b, c, hirr, ⟨e⟩⟩ := h
-  have : CharP K 2 := burnsideI2BN_charP_of_card Nat.prime_two hf hK
+  have : CharP K 2 := ASVolI.burnsideTA11_charP_of_card Nat.prime_two hf hK
   have : Finite (spinGroup (quadMinus n K b c)) :=
     finite_spinGroup_of_ker _ (coe_ker_spinMatrix_quadMinus hirr)
   obtain ⟨hpg, hodd⟩ := parGen_spinMinus hn hf K hK hirr

@@ -2,6 +2,7 @@ module
 
 public import CFSG.Permutation.FiveTransitive.Degree15FourTuples
 public import Mathlib.CategoryTheory.Action.Concrete
+import Mathlib.Data.Fintype.CardEmbedding
 
 public section
 
@@ -33,7 +34,7 @@ private theorem centralizer_card_eq_prime_of_not_alternating
       exact hp) (by
         rw [hcard, hgorder]
         omega)
-  have hgsupport : g.support.card = p := by
+  have hgsupport : g.supportFinset.card = p := by
     rw [← hgcycle.orderOf, hgorder]
   have hcentralizerPerm :
       Nat.card (Subgroup.centralizer
@@ -99,11 +100,11 @@ private theorem centralizer_card_eq_prime_of_not_alternating
     have hsuppSubset :=
       PermCentralizer.support_le_compl_of_isCycle_of_commute_of_coprime_order
         hgcycle hcomm hcoprime
-    have hsuppCard : w.support.card ≤ 4 := by
+    have hsuppCard : w.supportFinset.card ≤ 4 := by
       calc
-        w.support.card ≤ g.supportᶜ.card :=
+        w.supportFinset.card ≤ g.supportFinsetᶜ.card :=
           Finset.card_le_card hsuppSubset
-        _ = Fintype.card X - g.support.card := by
+        _ = Fintype.card X - g.supportFinset.card := by
           rw [Finset.card_compl]
         _ = 4 := by
           rw [hcard, hgsupport]
@@ -115,7 +116,7 @@ private theorem centralizer_card_eq_prime_of_not_alternating
     exact hnotAlt
       (Helpers.alternatingGroup_le_of_nontrivial_card_support_le_five
         X P h5 (by omega) (v : P).prop hwNe (by
-          change w.support.card ≤ 5
+          change w.supportFinset.card ≤ 5
           omega))
   have hnotTwo : ¬2 ∣ Nat.card C := by
     exact himpossible (q := 2) (by norm_num)
@@ -188,7 +189,7 @@ private theorem card_fixedBy_four_of_mem_conjugacy_orbit
       exact hp) (by
         rw [hcard, hgorder]
         omega)
-  have hgsupport : g.support.card = p := by
+  have hgsupport : g.supportFinset.card = p := by
     rw [← hgcycle.orderOf, hgorder]
   obtain ⟨q, hq⟩ :=
     isConj_iff.mp
@@ -200,14 +201,14 @@ private theorem card_fixedBy_four_of_mem_conjugacy_orbit
           g :=
     congrArg Subtype.val hq
   have hasupport :
-      ((a.1 : P) : Equiv.Perm X).support.card = p := by
+      ((a.1 : P) : Equiv.Perm X).supportFinset.card = p := by
     calc
-      ((a.1 : P) : Equiv.Perm X).support.card =
+      ((a.1 : P) : Equiv.Perm X).supportFinset.card =
           (((q : P) : Equiv.Perm X) *
             ((a.1 : P) : Equiv.Perm X) *
-            ((q : P) : Equiv.Perm X)⁻¹).support.card :=
-        Equiv.Perm.card_support_conj.symm
-      _ = g.support.card := by rw [hconjPerm]
+            ((q : P) : Equiv.Perm X)⁻¹).supportFinset.card :=
+        Equiv.Perm.card_supportFinset_conj.symm
+      _ = g.supportFinset.card := by rw [hconjPerm]
       _ = p := hgsupport
   have hfixedX :
       Fintype.card

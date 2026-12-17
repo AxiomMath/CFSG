@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.StandardType.GGResE6DependentDualWord
 import Mathlib.Tactic.FinCases
+import CFSG.Init.Prelude
 
 public section
 
@@ -942,9 +943,6 @@ private theorem normEntry_eq (u : U) (hu : codeU u < normEntries.length) :
   show (!decide (normEntries[j].u = u)) = true
   rw [decide_eq_false hne]
   rfl
-
-private theorem of_decide_inst {p : Prop} {i : Decidable p} (h : @decide p i = true) : p :=
-  @of_decide_eq_true p i h
 
 attribute [local instance high] decEqUFast in
 private theorem normEntries_ok : normEntries.all (fun e =>

@@ -2,6 +2,8 @@ module
 
 public import CFSG.LieType.Ree.LargeReeInvolutionFusionCoords
 public import CFSG.LieType.Ree.ReeGenericPerfect
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.GroupTheory.QuotientGroup.Finite
 
 public noncomputable section
 
@@ -14,30 +16,6 @@ open CFSG.LieType.Ree.LargeReeCover (pairedTorusHom f4i)
 section Classes
 
 variable {G : Type*} [Group G]
-
-theorem ncard_uClass_mul_card (P : Subgroup G) [Finite P] (g : G) :
-    {y | ∃ x ∈ P, x * g * x⁻¹ = y}.ncard * Nat.card (P ⊓ Subgroup.centralizer {g} : Subgroup G) =
-      Nat.card P := by
-  let _ : MulAction P G :=
-    MulAction.compHom G ((ConjAct.toConjAct : G ≃* ConjAct G).toMonoidHom.comp P.subtype)
-  have hsmul : ∀ (x : P) (y : G), x • y = (x : G) * y * (x : G)⁻¹ := fun x y =>
-    ConjAct.toConjAct_smul (x : G) y
-  have horb : MulAction.orbit P g = {y | ∃ x ∈ P, x * g * x⁻¹ = y} := by
-    ext y
-    constructor
-    · rintro ⟨x, rfl⟩
-      exact ⟨x, x.2, (hsmul x g).symm⟩
-    · rintro ⟨x, hx, rfl⟩
-      exact ⟨⟨x, hx⟩, hsmul _ g⟩
-  have hstab : MulAction.stabilizer P g = (Subgroup.centralizer {g}).subgroupOf P := by
-    ext x
-    rw [MulAction.mem_stabilizer_iff, hsmul, Subgroup.mem_subgroupOf,
-      Subgroup.mem_centralizer_singleton_iff, mul_inv_eq_iff_eq_mul]
-    exact Iff.rfl
-  have h := (MulAction.stabilizer P g).index_mul_card
-  rw [MulAction.index_stabilizer, horb, hstab, ← Subgroup.inf_subgroupOf_left,
-    Nat.card_congr (Subgroup.subgroupOfEquivOfLe inf_le_left).toEquiv] at h
-  exact h
 
 end Classes
 
@@ -69,12 +47,6 @@ theorem uClass_subset
     uClass m K g ⊆ (F4.reeFixedPosUnipotent K m : Set (ModGL F4.tag K)) := by
   rintro _ ⟨u, hu, rfl⟩
   exact mul_mem (mul_mem hu hg) (inv_mem hu)
-
-theorem conj_sq_eq_one {G : Type*} [Group G] {u g : G} (hg : g ^ 2 = 1) :
-    (u * g * u⁻¹) ^ 2 = 1 := by
-  rw [sq] at hg ⊢
-  calc u * g * u⁻¹ * (u * g * u⁻¹) = u * (g * g) * u⁻¹ := by group
-    _ = 1 := by rw [hg, mul_one, mul_inv_cancel]
 
 @[expose] def stratumOneVec (m : ℕ) (y : Fin 6 → K) : Fin 12 → K :=
   ![1, 0, 0, y 0, y 1, y 2,
@@ -157,7 +129,7 @@ theorem uClass_sylowA_one_eq
     have h0 := coord_zero_conj hK hu (hA ▸ hy.symm)
     refine ⟨y, ⟨by rw [h0]; simp, ?_⟩, hy⟩
     rw [hy]
-    exact conj_sq_eq_one (sylowA_one_sq hK)
+    exact ct_rt_conj_pow_two (sylowA_one_sq hK)
   have hC := card_centralizer_of_eq hK (centralizer_sylowA_one hK) {1, 2, 5, 6, 7, 9}
     (by ext x; simp)
   rw [show 12 - ({1, 2, 5, 6, 7, 9} : Finset (Fin 12)).card = 6 by decide] at hC
@@ -308,7 +280,7 @@ theorem uClass_disjoint
         u'⁻¹ * (u * (sylowB m K 0 1 * sylowH m K 0 i) * u⁻¹) * u' := by group
       _ = u'⁻¹ * (u' * (sylowB m K 0 1 * sylowH m K 0 j) * u'⁻¹) * u' := by rw [h]
       _ = sylowB m K 0 1 * sylowH m K 0 j := by group
-  rw [weyl_conj_mul, hwz] at h1
+  rw [aux_conj_mul, hwz] at h1
   have hzi : (sylowH m K 0 i)⁻¹ = sylowH m K 0 i := by
     refine inv_eq_of_mul_eq_one_right ?_
     rw [sylowH_mul hK, CharTwo.add_self_eq_zero, sylowH_zero_left, sylowX, sylowX,
@@ -359,7 +331,7 @@ theorem stratumZeroOne_eq
     have h12 := coord_one_two_conj hK hu (by simp) hy'.symm
     refine ⟨y, ⟨by rw [h0]; simp, by rw [h12.2]; simp, ?_⟩, hy⟩
     rw [hy]
-    exact conj_sq_eq_one (sylowB_mul_sylowH_sq hK i)
+    exact ct_rt_conj_pow_two (sylowB_mul_sylowH_sq hK i)
   refine (Set.eq_of_subset_of_ncard_le hsub ?_ (Set.toFinite _)).symm
   have hcl : ∀ i : K, (uClass m K (sylowB m K 0 1 * sylowH m K 0 i)).ncard =
       (2 ^ (2 * m + 1)) ^ 4 := fun i =>
@@ -420,7 +392,7 @@ theorem torusTwo_conj_mem_stratum
   obtain ⟨h0, -, h2⟩ := torusTwo_conj_coords hK u hx0 hx1 hx'.symm
   refine ⟨x', ⟨h0, by rw [h2, hx2], ?_⟩, hx'⟩
   rw [hx']
-  exact conj_sq_eq_one hsq
+  exact ct_rt_conj_pow_two hsq
 
 theorem image_torus_uClass
     {h : ModGL F4.tag K}
@@ -464,7 +436,7 @@ theorem stratumZero_eq
     simpa using h
   have hconj : ∀ i : K, T * (sylowB m K 0 1 * sylowH m K 0 i) * T⁻¹ =
       sylowB m K 0 c * sylowH m K 0 i := fun i => by
-    rw [weyl_conj_mul, hT, torusTwo_conj_sylowB, torusTwo_conj_sylowH hK, Units.val_mk0, mul_one]
+    rw [aux_conj_mul, hT, torusTwo_conj_sylowB, torusTwo_conj_sylowH hK, Units.val_mk0, mul_one]
   have himg : ∀ i : K, (fun y => T * y * T⁻¹) '' uClass m K (sylowB m K 0 1 * sylowH m K 0 i) =
       uClass m K (sylowB m K 0 c * sylowH m K 0 i) := fun i => by
     rw [image_torus_uClass hTmem, hconj]

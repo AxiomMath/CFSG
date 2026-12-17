@@ -2,6 +2,7 @@ module
 
 public import CFSG.RankThree.Chevalley.SteinbergBTEvenE6OddCoreTools
 public import CFSG.LieType.Chevalley.E6SecondGraphFullCentralizerTwisted
+import CFSG.Shared.Mathlib.Algebra.Group.End
 
 public noncomputable section
 
@@ -49,7 +50,7 @@ theorem oddCore_inf_centralizer_xi_eq_bot {G : Type*} [Group G] {C J : Subgroup 
     rintro _ ⟨z, rfl⟩
     rw [Subgroup.mem_centralizer_singleton_iff]
     have h1 := hfixt (resH z) ⟨_, rfl⟩
-    have h2 := mulAut_mul_conj_mul_inv (resH z) (⟨t, htJ⟩ : J)
+    have h2 := Fischer.mul_conj_mul_inv (resH z) (⟨t, htJ⟩ : J)
     rw [h1] at h2
     calc resH z * τ = (resH z * τ * (resH z)⁻¹) * resH z := by group
       _ = τ * resH z := by rw [hτdef, h2]

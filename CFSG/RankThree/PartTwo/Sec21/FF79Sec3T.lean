@@ -1,6 +1,8 @@
 module
 
 public import CFSG.RankThree.PartTwo.Sec21.FF79Sec3Ctx
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -25,16 +27,13 @@ theorem pow_val_one (x : G) : x ^ (1 : ZMod 3).val = x := by show x ^ 1 = x; exa
 omit [Finite G] in
 theorem pow_val_two (x : G) : x ^ (2 : ZMod 3).val = x ^ 2 := rfl
 
-theorem zmod3_cases (k : ZMod 3) : k = 0 ∨ k = 1 ∨ k = 2 := by
-  revert k; decide
-
 namespace Ctx
 
 variable {b : G} {J B : Subgroup G} {u v r₁ r₂ w : G} (C : Ctx b J B u v r₁ r₂ w)
 include C
 
 theorem r_nor {r : G} (hr : r ∈ J) (h0 : ∀ y ∈ R u v, r * y * r⁻¹ ∈ R u v) : r ∈ Nor B := by
-  refine C.D.nor_B_of_J hr (L13b.mem_nor_of_forall fun y hy => ?_)
+  refine C.D.nor_B_of_J hr (StandardType.GGFF.mem_nor_of_conj_mem fun y hy => ?_)
   rw [C.B0] at hy ⊢; exact h0 y hy
 
 omit [Finite G] in
@@ -58,12 +57,12 @@ theorem exists_move : ∃ g ∈ Nor B, ∃ k : ZMod 3, ∃ p : Z3, p ≠ 0 ∧
     rw [this]; exact J.mul_mem h (J.inv_mem (C.R_le_J CFSG.RankThree.PartTwo.Sec21.FF79.S3.Ctx.uR)))
   have hbu1 : b * u ≠ 1 := fun h => hbuJ (by rw [h]; exact J.one_mem)
   obtain ⟨g, hg, hgD⟩ := (C.orbit (Subgroup.zpowers (b * u))
-    (by rw [Subgroup.zpowers_le]; exact hbu) (CFSG.RankThree.PartTwo.Sec21.FF79.S3.Ctx.card_zpowers_three (C.pow3_B hbu) hbu1)).mpr
+    (by rw [Subgroup.zpowers_le]; exact hbu) (Sec13.card_zpowers_of_pow_three (C.pow3_B hbu) hbu1)).mpr
     (fun h => hbuJ (h (Subgroup.mem_zpowers _)))
   obtain ⟨k, hk, p, hp⟩ := C.conj_b_form hg
   refine ⟨g, hg, k, p, fun hp0 => ?_, hp⟩
   have hmem : g * b * g⁻¹ ∈ Subgroup.zpowers (b * u) := by
-    rw [← hgD, CFSG.RankThree.PartTwo.Sec21.FF79.S3.Ctx.conjBy_zpowers]; exact Subgroup.mem_zpowers _
+    rw [← hgD, FF81.S36.conjBy_zp]; exact Subgroup.mem_zpowers _
   obtain ⟨m, hm⟩ := Subgroup.mem_zpowers_iff.mp hmem
   rw [zpow_eq_pow_val (C.pow3_B hbu)] at hm
   have hcomm : Commute b u := C.comm_bR CFSG.RankThree.PartTwo.Sec21.FF79.S3.Ctx.uR
@@ -189,7 +188,7 @@ theorem mono_N {n : G} (hn : n ∈ Nor B) :
     · left; exact pow_val_one b
     · right; rw [pow_val_two, eq_inv_iff_mul_eq_one, ← pow_succ, C.b3]
   have hJ := C.D.nor_J hbk
-  have hR : s * n ∈ Nor (R u v) := L13b.mem_nor_of_forall fun y hy => C.nor0 hsn hy
+  have hR : s * n ∈ Nor (R u v) := StandardType.GGFF.mem_nor_of_conj_mem fun y hy => C.nor0 hsn hy
   obtain ⟨h1, h2⟩ := C.mono (s * n) hJ hR
   have e : ∀ x ∈ R u v, (s * n) * x * (s * n)⁻¹ = n * x * n⁻¹ := fun x hx => by
     have := CFSG.RankThree.PartTwo.Sec21.FF79.S3.Ctx.T_cen hs (C.nor0 hn hx)

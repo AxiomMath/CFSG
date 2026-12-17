@@ -2,6 +2,7 @@ module
 
 public import CFSG.HardMathSupport.Timmesfeld.Coordinator.LocalThreeReduction
 public import CFSG.HardMathSupport.Solomon.LocalBalance.Prop21Assembly
+import CFSG.Shared.LocalAnalysis.GLTheoremB.BarXTools
 
 public section
 

@@ -4,6 +4,7 @@ public import CFSG.GH74.GLS.Balance.PStarComp
 public import CFSG.GH74.GLS.Balance.SolvAPIDefs
 public import CFSG.GH74.GLS.Balance.SubnormalChain
 public import CFSG.GH74.GLS.TwoThin.Struct
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
 
 public section
 
@@ -16,29 +17,6 @@ variable {X : Type} [Group X] [Finite X]
 
 theorem isPStar_component {K : Subgroup X} (hK : IsComponent K) : IsPStar 2 ↥K :=
   isPStar_of_isQuasisimple hK.1
-
-omit [Finite X] in
-theorem le_normalizer_pPrimeCoreOf (C : Subgroup X) : C ≤ normalizer (pPrimeCoreOf 2 C : Set X) := by
-  intro g hg
-  rw [mem_normalizer_iff]
-  intro h
-  constructor
-  · rintro ⟨o, ho, rfl⟩
-    refine ⟨⟨g, hg⟩ * o * ⟨g, hg⟩⁻¹, ?_, rfl⟩
-    exact (inferInstance : (pPrimeCore 2 ↥C).Normal).conj_mem o ho ⟨g, hg⟩
-  · rintro ⟨o, ho, hoe⟩
-    refine ⟨⟨g, hg⟩⁻¹ * o * ⟨g, hg⟩, ?_, ?_⟩
-    · have := (inferInstance : (pPrimeCore 2 ↥C).Normal).conj_mem o ho ⟨g, hg⟩⁻¹
-      simpa using this
-    · have : (C.subtype o : X) = g * h * g⁻¹ := hoe
-      show (g⁻¹ * (o : X) * g : X) = h
-      rw [show (o : X) = g * h * g⁻¹ from this]; group
-
-theorem odd_card_pPrimeCoreOf (C : Subgroup X) : Odd (Nat.card (pPrimeCoreOf 2 C)) := by
-  have h := TwoThin.odd_card_pPrimeCore ↥C
-  have e : Nat.card (pPrimeCoreOf 2 C) = Nat.card (pPrimeCore 2 ↥C) :=
-    Subgroup.card_map_of_injective C.subtype_injective
-  rw [e]; exact h
 
 @[expose] def innerNormalizer (K : Subgroup X) : Subgroup X where
   carrier := {r | r ∈ normalizer (K : Set X) ∧ ∃ k ∈ K, ∀ y ∈ K, r * y * r⁻¹ = k * y * k⁻¹}
@@ -90,11 +68,6 @@ theorem layer_le_innerNormalizer {K : Subgroup X} (hK : IsComponent K) :
 section Step3
 
 variable {x : X} {V : Subgroup X}
-
-omit [Finite X] in
-theorem normalizer_of_normal {N : Subgroup X} (hN : N.Normal) (g : X) :
-    g ∈ normalizer (N : Set X) :=
-  (Subgroup.normalizer_eq_top_iff.mpr hN) ▸ Subgroup.mem_top g
 
 theorem step3_centralizes_pCore (hx : orderOf x = 2) (A : SolvAPI x V)
     (hF : ¬ oPrimeResidualOf 2 V ≤ pCore 2 X) : V ≤ centralizer (pCore 2 X : Set X) := by

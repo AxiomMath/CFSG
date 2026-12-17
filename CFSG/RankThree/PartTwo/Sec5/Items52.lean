@@ -4,6 +4,8 @@ public import CFSG.RankThree.PartTwo.Sec5.Tools
 import CFSG.RankThree.PartTwo.Sec5.Item37
 import CFSG.RankThree.PartTwo.Source.OrderThreeMinimalTwoGroup
 public import CFSG.RankThree.PartTwo.Sec5.Hyp
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -15,33 +17,6 @@ open scoped Pointwise
 universe u
 
 variable {G : Type u} [Group G] [Finite G]
-
-omit [Finite G] in
-theorem normalizer_le_normalizer_centralizer (H : Subgroup G) :
-    Subgroup.normalizer (H : Set G) ≤
-      Subgroup.normalizer (Subgroup.centralizer (H : Set G) : Set G) := by
-  intro g hg
-  have hconj : ∀ h ∈ H, g⁻¹ * h * g ∈ H := fun h hh =>
-    (Subgroup.mem_normalizer_iff.mp hg (g⁻¹ * h * g)).mpr (by simpa [mul_assoc] using hh)
-  rw [Subgroup.mem_normalizer_iff]
-  intro x
-  constructor
-  · intro hx
-    rw [Subgroup.mem_centralizer_iff] at hx ⊢
-    intro h hh
-    have h1 := hx _ (hconj h hh)
-    calc h * (g * x * g⁻¹) = g * ((g⁻¹ * h * g) * x) * g⁻¹ := by group
-      _ = g * (x * (g⁻¹ * h * g)) * g⁻¹ := by rw [h1]
-      _ = g * x * g⁻¹ * h := by group
-  · intro hx
-    rw [Subgroup.mem_centralizer_iff] at hx ⊢
-    intro h hh
-    have h1 := hx (g * h * g⁻¹) ((Subgroup.mem_normalizer_iff.mp hg h).mp hh)
-    have h2 : g * (h * x) * g⁻¹ = g * (x * h) * g⁻¹ := by
-      calc g * (h * x) * g⁻¹ = g * h * g⁻¹ * (g * x * g⁻¹) := by group
-        _ = g * x * g⁻¹ * (g * h * g⁻¹) := h1
-        _ = g * (x * h) * g⁻¹ := by group
-    simpa using h2
 
 theorem mem_of_le_normalizer (he : CFSG.Assembly.evenRank G = 3) {A T : Subgroup G}
     (hA : CFSG.Assembly.IsElemAbelian 3 A) (hAcard : Nat.card A = 27) (hT : T ≠ ⊥)
@@ -85,10 +60,10 @@ theorem commutator_inf_centralizer_eq_bot {A S : Subgroup G}
   have hNQ : Subgroup.normalizer (T : Set G) ≤
       Subgroup.normalizer ((CFSG.pCore 3 G ⊓ Subgroup.centralizer (T : Set G) : Subgroup G) :
         Set G) := fun g hg =>
-    Subgroup.inf_normalizer_le_normalizer_inf ⟨hNP g, normalizer_le_normalizer_centralizer T hg⟩
+    Subgroup.inf_normalizer_le_normalizer_inf ⟨hNP g, normalizer_le_centralizer_normalizer T hg⟩
   refine rank3II_3_7 G 3 Nat.prime_three (by norm_num) A (S ⊓ Subgroup.normalizer (T : Set G))
     (CFSG.pCore 3 G ⊓ Subgroup.centralizer (T : Set G)) h.elemAbelian
-    (Source.not_three_dvd_card_of_isPGroup_two (h.isPGroup.to_le inf_le_left))
+    (not_three_dvd_of_isPGroup_two (h.isPGroup.to_le inf_le_left))
     (fun a ha => Subgroup.inf_normalizer_le_normalizer_inf
       ⟨h.le_normalizer ha, Subgroup.le_normalizer (hAT ha)⟩)
     (hP3.to_le inf_le_left) (fun a ha => hNQ (hAT ha)) (fun s hs => hNQ hs.2) ?_
@@ -130,7 +105,7 @@ theorem rank3II_5_3 {A S : Subgroup G} (h : SectionFiveHyp A S) :
       ((S ⊓ Subgroup.centralizer (CFSG.pCore 3 G : Set G) : Subgroup G) : Set G) := by
     intro a ha
     refine Subgroup.inf_normalizer_le_normalizer_inf ⟨h.le_normalizer ha, ?_⟩
-    refine normalizer_le_normalizer_centralizer _ ?_
+    refine normalizer_le_centralizer_normalizer _ ?_
     rw [Subgroup.normalizer_eq_top]
     exact Subgroup.mem_top a
   have h52 := rank3II_5_2 h hT inf_le_left hAT

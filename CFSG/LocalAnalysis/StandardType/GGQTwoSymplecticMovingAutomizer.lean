@@ -70,8 +70,8 @@ theorem four_dvd_movingBlock_of_full_planeFrame
       _ = t := by rw [hu2]; simp
   let B : Equiv.Perm (Fin n) →* StatedSp n K :=
     { toFun := fun π => A₀ * permSp K π * A₀⁻¹
-      map_one' := by rw [permSp_one_of_injective, mul_one, mul_inv_cancel]
-      map_mul' := fun π ρ => by rw [permSp_mul_of_injective]; group }
+      map_one' := by rw [SeitzReduction.SymplecticPilot.permSp_one, mul_one, mul_inv_cancel]
+      map_mul' := fun π ρ => by rw [SeitzReduction.SymplecticPilot.permSp_mul]; group }
   let S : Subgroup (StatedSp n K) := spSupported (t : StatedSp n K) {X ^ 2 + X + 1}
   have hmember : ∀ π : Equiv.Perm (Fin n), (∀ j ∉ Set.range i, π j = j) →
       u * B π * u⁻¹ ∈ S := by

@@ -5,6 +5,10 @@ import CFSG.LocalAnalysis.GLTheoremB.Prop95IvAux
 import CFSG.LocalAnalysis.GLTheoremB.Prop95IvBlock
 import CFSG.LocalAnalysis.GLTheoremB.Prop95IvT2
 import CFSG.GH74.GLS.AssemblyComponents
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Mathlib.Data.Nat.Prime.Defs
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 
@@ -21,58 +25,13 @@ section Setting
 variable {G : Type} [Group G] [Finite G]
 variable {m p : ℕ} {M D L : Subgroup G}
 
-private theorem ivAlt_center_eq_bot_of_equiv {Y A : Type*} [Group Y] [Group A] (e : Y ≃* A)
-    (hA : Subgroup.center A = ⊥) : Subgroup.center Y = ⊥ := by
-  refine (Subgroup.eq_bot_iff_forall _).2 fun x hx => ?_
-  have hx' : e x ∈ Subgroup.center A := by
-    rw [Subgroup.mem_center_iff]
-    intro g
-    obtain ⟨y, rfl⟩ := e.surjective g
-    rw [← map_mul, ← map_mul, Subgroup.mem_center_iff.1 hx y]
-  rw [hA, Subgroup.mem_bot] at hx'
-  exact e.injective (hx'.trans (map_one e).symm)
-
-private theorem ivAlt_center_alt_eq_bot {n : ℕ} (hn : 4 ≤ n) :
-    Subgroup.center ↥(alternatingGroup (Fin n)) = ⊥ :=
-  alternatingGroup.center_eq_bot (by simpa using hn)
-
 private noncomputable def ivAlt_quotCenterEquiv {Y : Type*} [Group Y] (hZ : Subgroup.center Y = ⊥) :
     (Y ⧸ Subgroup.center Y) ≃* Y :=
   (QuotientGroup.quotientMulEquivOfEq hZ).trans QuotientGroup.quotientBot
 
-private theorem ivAlt_isQuasisimple_of_open {Q : Type*} [Group Q] (h : CFSG.Open.IsQuasisimple Q) :
-    CFSG.IsQuasisimple Q := by
-  have hperf : Group.IsPerfect Q := ⟨h.1⟩
-  refine ⟨hperf, h.2, ?_⟩
-  by_contra hab
-  have hcomm : ∀ x y : Q ⧸ Subgroup.center Q, x * y = y * x := by
-    intro x y
-    by_contra hne
-    exact hab ⟨x, y, hne⟩
-  have hsimple : IsSimpleGroup (Q ⧸ Subgroup.center Q) := h.2
-  have hperf' : Group.IsPerfect (Q ⧸ Subgroup.center Q) :=
-    Group.IsPerfect.ofSurjective (G := Q) (G' := Q ⧸ Subgroup.center Q)
-      (f := QuotientGroup.mk' (Subgroup.center Q)) (QuotientGroup.mk'_surjective _)
-  have hbot : _root_.commutator (Q ⧸ Subgroup.center Q) = ⊥ := by
-    rw [_root_.commutator, Subgroup.commutator_eq_bot_iff_le_centralizer]
-    intro x _
-    rw [Subgroup.mem_centralizer_iff]
-    intro y _
-    exact hcomm y x
-  have htop : (⊤ : Subgroup (Q ⧸ Subgroup.center Q)) = ⊥ :=
-    (Group.IsPerfect.commutator_eq_top (G := Q ⧸ Subgroup.center Q)).symm.trans hbot
-  have := hsimple.toNontrivial
-  obtain ⟨x, hx⟩ := exists_ne (1 : Q ⧸ Subgroup.center Q)
-  have hxbot : x ∈ (⊥ : Subgroup (Q ⧸ Subgroup.center Q)) := htop ▸ Subgroup.mem_top x
-  exact hx (Subgroup.mem_bot.mp hxbot)
-
-private theorem ivAlt_three_le_prime {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) : 3 ≤ p := by
-  have := hp.two_le
-  omega
-
 private theorem ivAlt_five_le {k p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) (hk : 0 < k) :
     5 ≤ k * p + 2 := by
-  have := ivAlt_three_le_prime hp hp2
+  have := three_le_of_odd_prime hp hp2
   nlinarith
 
 theorem bar_component_data (h : IvSetting m p M D L)
@@ -80,8 +39,8 @@ theorem bar_component_data (h : IvSetting m p M D L)
       Nonempty ((↥(tl M L) ⧸ Subgroup.center ↥(tl M L)) ≃* alternatingGroup (Fin n))) :
     IsComponentOf (barX p M L) ⊤ ∧ GLAPPrimeCore p ↥(barX p M L) = ⊥ ∧ InAlt ↥(barX p M L) := by
   have hcomp : IsComponentOf (barX p M L) ⊤ := h.hL.2.2.1
-  have : Fact p.Prime := ⟨prime_of_standing h.standing⟩
-  refine ⟨hcomp, ?_, ivAlt_isQuasisimple_of_open hcomp.2.2, ?_⟩
+  have : Fact p.Prime := ⟨GLStanding.prime h.standing⟩
+  refine ⟨hcomp, ?_, Quasithin.B1Red.isQuasisimple_of_open hcomp.2.2, ?_⟩
   · have hsn : (barX p M L).IsSubnormal := CFSG.Open.IsSubnormal.top_iff.1 hcomp.2.1
     have hle := CFSG.GH74.GLS.pPrimeCoreOf_le_of_subnormal p hsn
     have hbot : CFSG.pPrimeCore p (↥M ⧸ GLAPPrimeCore p ↥M) = ⊥ :=
@@ -104,11 +63,11 @@ private theorem ivAlt_transposition_cq (h : IvSetting m p M D L) {k : ℕ} (hk :
         ActsLikeCQ (tl M (gammaD D)) (tl M L) e'
           (Subgroup.zpowers (MulAut.conjNormal (H := alternatingGroup (Fin (k * p + 2))) τ)) := by
   have h5 : 5 ≤ k * p + 2 :=
-    ivAlt_five_le (prime_of_standing h.standing) (ne_two_of_standing h.standing) hk
+    ivAlt_five_le (GLStanding.prime h.standing) (GLStanding.ne_two h.standing) hk
   have hZ : Subgroup.center ↥(barX p M L) = ⊥ :=
-    ivAlt_center_eq_bot_of_equiv e (ivAlt_center_alt_eq_bot (by omega))
+    GorensteinWalter.center_eq_bot_of_mulEquiv e (center_alt_bot (by omega))
   have hΓM : gammaD D ≤ M := gammaD_le h.hyp
-  have hΓN := gammaD_le_normalizer (prime_of_standing h.standing) h.hyp h.hL h.hn
+  have hΓN := gammaD_le_normalizer (GLStanding.prime h.standing) h.hyp h.hL h.hn
   have hCQ := (actsLike_iff_actsLikeCQ _ _ hZ e _).1 hact
   exact ⟨hZ, _, (actsLikeCQ_tl_iff_bar h _ _ hΓM hΓN).2 hCQ⟩
 
@@ -192,22 +151,22 @@ theorem alt_transposition_tl (h : IvSetting m p M D L)
   obtain ⟨k, hk, e, τ, hτ, hcard, hact⟩ := hT
   obtain ⟨-, e', hCQ⟩ := ivAlt_transposition_cq h hk e hact
   have h5 : 5 ≤ k * p + 2 :=
-    ivAlt_five_le (prime_of_standing h.standing) (ne_two_of_standing h.standing) hk
-  have hq := isComponentOf_tl (prime_of_standing h.standing) (ne_two_of_standing h.standing)
+    ivAlt_five_le (GLStanding.prime h.standing) (GLStanding.ne_two h.standing) hk
+  have hq := isComponentOf_tl (GLStanding.prime h.standing) (GLStanding.ne_two h.standing)
     h.hyp h.hL h.hn h.hnc h.hQ
-  exact ⟨⟨ivAlt_isQuasisimple_of_open hq.2.2, k * p + 2, h5, ⟨e'⟩⟩, k, e', hk,
+  exact ⟨⟨Quasithin.B1Red.isQuasisimple_of_open hq.2.2, k * p + 2, h5, ⟨e'⟩⟩, k, e', hk,
     (card_inducedAutGroup_tl_eq_bar h (gammaD_le h.hyp)
-      (gammaD_le_normalizer (prime_of_standing h.standing) h.hyp h.hL h.hn)).trans hcard,
+      (gammaD_le_normalizer (GLStanding.prime h.standing) h.hyp h.hL h.hn)).trans hcard,
     τ, hτ, hCQ⟩
 
 theorem not_A6_of_degree {Y : Type} [Group Y] {p k : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) (hk : 0 < k)
     (e : (Y ⧸ Subgroup.center Y) ≃* ↥(alternatingGroup (Fin (k * p + 2)))) :
     ¬ Nonempty (Y ≃* alternatingGroup (Fin 6)) ∧ ¬ IsHatSix Y := by
   have h5 : 5 ≤ k * p + 2 := ivAlt_five_le hp hp2 hk
-  have hp3 := ivAlt_three_le_prime hp hp2
+  have hp3 := three_le_of_odd_prime hp hp2
   have key : ¬ Nonempty ((Y ⧸ Subgroup.center Y) ≃* alternatingGroup (Fin 6)) := by
     rintro ⟨f⟩
-    have h6 : k * p + 2 = 6 := alt_degree_eq h5 (by norm_num) (e.symm.trans f)
+    have h6 : k * p + 2 = 6 := alt_deg_eq h5 (by norm_num) (e.symm.trans f)
     have hk1 : k = 1 := by
       by_contra hne
       have : 2 ≤ k := by omega
@@ -219,7 +178,7 @@ theorem not_A6_of_degree {Y : Type} [Group Y] {p k : ℕ} (hp : p.Prime) (hp2 : 
   refine ⟨?_, ?_⟩
   · rintro ⟨f⟩
     have hZ : Subgroup.center Y = ⊥ :=
-      ivAlt_center_eq_bot_of_equiv f (ivAlt_center_alt_eq_bot (by norm_num))
+      GorensteinWalter.center_eq_bot_of_mulEquiv f (center_alt_bot (by norm_num))
     exact key ⟨(ivAlt_quotCenterEquiv hZ).trans f⟩
   · rintro ⟨-, -, hf⟩
     exact key hf
@@ -230,9 +189,9 @@ theorem not_isHatSeven_tl_of_transposition (hI : HatSevenOddInverts) (h : IvSett
   obtain ⟨k, hk, e, τ, hτ, -, hact⟩ := hT
   obtain ⟨hZ, e', hCQ⟩ := ivAlt_transposition_cq h hk e hact
   have h5 : 5 ≤ k * p + 2 :=
-    ivAlt_five_le (prime_of_standing h.standing) (ne_two_of_standing h.standing) hk
+    ivAlt_five_le (GLStanding.prime h.standing) (GLStanding.ne_two h.standing) hk
   obtain ⟨e7⟩ := hH.2.2
-  have hn7 : k * p + 2 = 7 := alt_degree_eq h5 (by norm_num) (e'.symm.trans e7)
+  have hn7 : k * p + 2 = 7 := alt_deg_eq h5 (by norm_num) (e'.symm.trans e7)
   exact ivAlt_not_isHatSeven_of_transposition_cq hI (tl M (gammaD D)) (tl M L)
     (ivAlt_tl_gammaD_centralizes_center h hZ) hn7 e' τ hτ hCQ hH
 
@@ -242,10 +201,10 @@ theorem alt_degree_kp (h : IvSetting m p M D L)
     ∃ k : ℕ, 0 < k ∧ n = k * p + 2 ∧ Subgroup.center ↥(barX p M L) = ⊥ := by
   obtain ⟨k, hk, e, -⟩ := hT
   have h5 : 5 ≤ k * p + 2 :=
-    ivAlt_five_le (prime_of_standing h.standing) (ne_two_of_standing h.standing) hk
+    ivAlt_five_le (GLStanding.prime h.standing) (GLStanding.ne_two h.standing) hk
   have hZ : Subgroup.center ↥(barX p M L) = ⊥ :=
-    ivAlt_center_eq_bot_of_equiv e (ivAlt_center_alt_eq_bot (by omega))
-  exact ⟨k, hk, alt_degree_eq hn5 h5
+    GorensteinWalter.center_eq_bot_of_mulEquiv e (center_alt_bot (by omega))
+  exact ⟨k, hk, alt_deg_eq hn5 h5
     (e₂.symm.trans (((psiHat h).trans (ivAlt_quotCenterEquiv hZ)).trans e)), hZ⟩
 
 theorem alt_alpha_action (h : IvSetting m p M D L) {k : ℕ}
@@ -260,7 +219,7 @@ theorem alt_alpha_action (h : IvSetting m p M D L) {k : ℕ}
           e₂ (QuotientGroup.mk (toTl M L h.hL.1 x)) := by
   obtain ⟨hcard, τ, hτ, hCQ⟩ := hTr
   have hΓM : gammaD D ≤ M := gammaD_le h.hyp
-  have hΓN := gammaD_le_normalizer (prime_of_standing h.standing) h.hyp h.hL h.hn
+  have hΓN := gammaD_le_normalizer (GLStanding.prime h.standing) h.hyp h.hL h.hn
   let eB : (↥(barX p M L) ⧸ Subgroup.center ↥(barX p M L)) ≃*
       ↥(alternatingGroup (Fin (k * p + 2))) := (psiHat h).symm.trans e₂
   let e : ↥(barX p M L) ≃* ↥(alternatingGroup (Fin (k * p + 2))) :=
@@ -307,7 +266,7 @@ theorem concl28b_module (h : IvSetting m p M D L) {n : ℕ}
   intro V U hVU
   have hUM : U ≤ M := (hVU.2.1.trans (Subgroup.map_subtype_le _)).trans h.hL.1
   have h1 := hmod (V.subgroupOf M) (U.subgroupOf M) (isNoncentralChiefFactor_subgroupOf h.hL.1 hVU)
-  have h2 := chiefFactorIso_of_subgroupOf h.hL.1 V U hUM _ _ h1
+  have h2 := blk_chiefFactorIso_of_le h.hL.1 V U hUM _ _ h1
   have h3 : ((e₂.toMonoidHom.comp (QuotientGroup.mk' (Subgroup.center ↥(tl M L)))).comp
       (toBar (CFSG.pCore 2 ↥M) (L.subgroupOf M))).comp
         (Subgroup.subgroupOfEquivOfLe h.hL.1).symm.toMonoidHom =

@@ -4,6 +4,7 @@ public import CFSG.Certificates.Kernel.Census.ToMainF
 import CFSG.Certificates.Kernel.Census.FProof
 import CFSG.Certificates.Kernel.Census.ConjProof
 public import CFSG.LocalAnalysis.ComponentClassification.RankTwoSporadicFullW
+import CFSG.Init.Data.Array.Basic
 
 public section
 
@@ -45,7 +46,7 @@ private theorem fullOK_of_pfullOK {n w : Nat} (G : SP.Good n w) {inX : Array Nat
   rw [hys, ← hregs, ← hslp]
   simp only [Bool.and_eq_true, allLt_iff, Array.size_map, decide_eq_true_eq]
   refine ⟨⟨⟨fun k hk => ?_, ?_⟩, hs⟩, fun k hk => ?_⟩
-  · rw [SP.map_get _ _ hk, SP.validA_unpack G.hw (SP.canon_get hb k hk)]
+  · rw [arr_map_get! _ _ hk, SP.validA_unpack G.hw (SP.canon_get hb k hk)]
     exact hv k hk
   · refine List.all_eq_true.2 fun f hf' => ?_
     obtain ⟨g, hg, rfl⟩ := List.mem_map.1 hf'
@@ -53,7 +54,7 @@ private theorem fullOK_of_pfullOK {n w : Nat} (G : SP.Good n w) {inX : Array Nat
     exact SP.nok_of G hin hb (hf g hg) (hok g hg)
   · obtain ⟨hlt, he⟩ := hx k hk
     refine ⟨hlt, ?_⟩
-    rw [SP.map_get _ _ hk, SP.map_get _ _ hlt,
+    rw [arr_map_get! _ _ hk, arr_map_get! _ _ hlt,
       SP.eqA_unpack (SP.canon_get hxg k hk) (SP.canon_get hrc _ hlt), Nat.beq_eq]
     exact he
 
@@ -82,10 +83,10 @@ private theorem pairOKW_of_ppairOK {n w : Nat} (G : SP.Good n w) {ps : List Nat}
   simp only [Bool.and_eq_true, List.any_eq_true, List.mem_range, allLt_iff, Array.size_map]
   refine ⟨enumOK_of_enumOKK (SP.enumOKK_of_penumOK G hb hmc hE), k, hk, ?_⟩
   have hbk : ((nodes[k]!).toMain n w).basis = (nodes[k]!).basis.map (unpackP n w) := rfl
-  rw [SP.map_get _ _ hk, hbk]
+  rw [arr_map_get! _ _ hk, hbk]
   intro j hj
   rw [Array.size_map] at hj
-  rw [SP.map_get _ _ hj, SP.memA_eq hmc (SP.canon_get (hnb k hk) j hj)]
+  rw [arr_map_get! _ _ hj, SP.memA_eq hmc (SP.canon_get (hnb k hk) j hj)]
   exact hall j hj
 
 theorem pfCensus_sound {n w : Nat} {ps : List Nat} {inX : Array Nat → Bool} {inXP : Nat → Bool}
@@ -119,9 +120,9 @@ theorem pfCensus_sound {n w : Nat} {ps : List Nat} {inX : Array Nat → Bool} {i
   simp only [Bool.and_eq_true, CFSG.Monster.B.Co2.allLt_iff, Array.size_map, hpts]
   refine ⟨⟨⟨enumOK_of_enumOKK (SP.enumOKK_of_penumOK G hsg' hcs' hS), fun k hk => ?_⟩,
     fun k hk => ?_⟩, fun i hi j hj => ?_⟩
-  · rw [SP.map_get _ _ hk, SP.validA_unpack hw (SP.canon_get hxg' k hk)]
+  · rw [arr_map_get! _ _ hk, SP.validA_unpack hw (SP.canon_get hxg' k hk)]
     exact List.all_eq_true.1 hX k (List.mem_range.2 hk)
-  · rw [SP.map_get _ _ hk]
+  · rw [arr_map_get! _ _ hk]
     exact fullOK_of_pfullOK G hin hxg' (hnc' k hk).1 (hnc' k hk).2 (hN k hk)
   · have hxc := SP.canon_get hcs' i hi
     have hyc := SP.canon_get hcs' j hj
@@ -130,7 +131,7 @@ theorem pfCensus_sound {n w : Nat} {ps : List Nat} {inX : Array Nat → Bool} {i
       exact Array.getElem_mem_toList hi)) cS.pts[j]! (by
       rw [getElem!_pos cS.pts j hj]
       exact Array.getElem_mem_toList hj)
-    rw [SP.map_get _ _ hi, SP.map_get _ _ hj, ← SP.pc_eq G hxc (q := cS.pts[i]!),
+    rw [arr_map_get! _ _ hi, arr_map_get! _ _ hj, ← SP.pc_eq G hxc (q := cS.pts[i]!),
       SP.eqA_pid G (SP.pc_canon G _ _), SP.eqA_pid G hxc, SP.eqA_pid G hyc,
       SP.eqA_unpack hxc hyc, SP.commA_eq G hxc hyc]
     simp only [Bool.or_eq_true] at hp ⊢

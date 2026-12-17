@@ -2,6 +2,9 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.CTUSol76SigInvCore
 public import Certificates.Kernel.ThCent.Leaves
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Pointwise
 
 public section
 
@@ -37,7 +40,7 @@ theorem involutionOddCore_conj_eq_bot_of_mulEquiv [Finite L'] (e : L ≃* L') {x
   have hH : (MulAut.conj : L →* MulAut L).range ≤ H := by
     rintro _ ⟨l, rfl⟩
     show c (MulAut.conj l) ∈ H'
-    rw [hc, mulAut_congr_conj]
+    rw [hc, congr_conj_eq]
     exact hH' ⟨e l, rfl⟩
   set x : L := e.symm x' with hx
   have h0 := h H hH
@@ -62,8 +65,8 @@ theorem involutionOddCore_conj_eq_bot_of_mulEquiv [Finite L'] (e : L ≃* L') {x
   have hga : g a' = ⟨MulAut.conj x, hH ⟨x, rfl⟩⟩ := by
     apply Subtype.ext
     show c.symm (MulAut.conj x') = MulAut.conj x
-    rw [MulEquiv.symm_apply_eq, hc, mulAut_congr_conj, hx, MulEquiv.apply_symm_apply]
-  have hle := map_involutionOddCore_le g hgsurj (isPGroup_zpowers_of_mul_self_eq_one ha'2)
+    rw [MulEquiv.symm_apply_eq, hc, congr_conj_eq, hx, MulEquiv.apply_symm_apply]
+  have hle := map_involutionOddCore_le g hgsurj (RankThree.GF2n.Stroth80.isPGroup_two_zpowers_of_sq ha'2)
   rw [hga, h0] at hle
   exact (map_eq_bot_iff_of_injective _ hginj).mp (le_bot_iff.mp hle)
 
@@ -115,7 +118,7 @@ theorem commute_of_involutionCoreFreeInv {L : Subgroup X} (hL : IsComponent L)
   have hρb : ρ b' = MulAut.conj bq := by
     show ComponentClassification.PerfectAutomorphisms.centerQuotientHom L
       (normalizerConjHom L b') = _
-    rw [hbq, ← ComponentClassification.OuterAutomorphisms.centerQuotient_conj]
+    rw [hbq, ← PerfectAutomorphisms.centerQuotientHom_conj]
     congr 1
   have hφb : φ b' = ⟨MulAut.conj bq, hInn ⟨bq, rfl⟩⟩ := Subtype.ext hρb
   have hbL2 : (⟨b, hbL⟩ : L) * ⟨b, hbL⟩ = 1 := Subtype.ext hb2
@@ -125,7 +128,7 @@ theorem commute_of_involutionCoreFreeInv {L : Subgroup X} (hL : IsComponent L)
       subgroupOf_involutionOddCore_le b'
         ((Subgroup.mem_subgroupOf).mpr (hD ((Subgroup.mem_subgroupOf).mp hu)))
     refine (Subgroup.map_mono h1).trans ?_
-    refine (map_involutionOddCore_le φ hφ (isPGroup_zpowers_of_mul_self_eq_one hb'2)).trans ?_
+    refine (map_involutionOddCore_le φ hφ (RankThree.GF2n.Stroth80.isPGroup_two_zpowers_of_sq hb'2)).trans ?_
     rw [hφb]
     exact le_of_eq hfr
   intro d hd x hx
@@ -162,7 +165,7 @@ theorem commutator_le_oddCoreIn_of_involutionCoreFreeInv {a b : G} {J : Subgroup
   have hOC : FooteLit.oddCoreIn C ≤ C := map_subtype_le _
   have hJN : J ≤ normalizer (FooteLit.oddCoreIn C : Set G) :=
     hJa.trans (le_normalizer_oddCoreIn C)
-  obtain ⟨o, ho, j, hj, rfl⟩ := exists_mul_of_mem_sup_normalizer hJN hbJ
+  obtain ⟨o, ho, j, hj, rfl⟩ := Quasithin.SBd8.mem_sup_of_le_normalizer hJN hbJ
   have hbC : o * j ∈ C := mul_mem (hOC ho) (hJa hj)
   set bC : C := ⟨o * j, hbC⟩ with hbCdef
   have hbK : π bC ∈ K := by
@@ -187,7 +190,7 @@ theorem commutator_le_oddCoreIn_of_involutionCoreFreeInv {a b : G} {J : Subgroup
   have h2 : WC.map π ≤ Assembly.Dichotomy.involutionOddCore (π bC) :=
     (Subgroup.map_mono h1).trans
       (map_involutionOddCore_le π (QuotientGroup.mk'_surjective _)
-        (isPGroup_zpowers_of_mul_self_eq_one hbC2))
+        (RankThree.GF2n.Stroth80.isPGroup_two_zpowers_of_sq hbC2))
   have hcomm : ∀ d ∈ WC.map π, ∀ x ∈ K, d * x = x * d :=
     commute_of_involutionCoreFreeInv hKc hfree hbK hπb2 h2
   have h4 : ⁅JC, WC⁆ ≤ pPrimeCore 2 C := by

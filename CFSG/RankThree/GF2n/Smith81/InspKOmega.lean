@@ -6,6 +6,7 @@ public import CFSG.RankThree.GF2n.Smith81.InspKFrame
 public import CFSG.RankThree.GF2n.Smith81.InspKOmegaCard
 public import CFSG.LocalAnalysis.StandardType.GGRootCentKGOTwoOmPlusConj
 public import CFSG.LocalAnalysis.StandardType.GGRootCentKGOTwoOmMinusConj
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -15,10 +16,6 @@ open CFSG CFSG.Blueprint CFSG.Open CFSG.Timmesfeld CFSG.Timmesfeld.ARS CFSG.Timm
   CFSG.LieType CFSG.LieType.Universal CFSG.LieType.Steinberg CFSG.LieType.Universal.Spin
   CFSG.LieType.Universal.Spin.Twisted CFSG.LieType.RootSystem CFSG.SeitzReduction.OmegaPilot
   CFSG.StandardType.KGOm Matrix
-
-theorem KFact.single_mem_roots_D {n : ℕ} (k : Fin n) :
-    (Pi.single k 1 : Fin n → ℤ) ∈ RootSystem.roots (isFiniteType_cartanD n) ∅ :=
-  Or.inl ⟨1, k, by simp⟩
 
 theorem KFact.exists_conj_preimage {P Y : Type} [Group P] [Group Y] {D : Set Y} (hH : Hyp Y D)
     (Ψ : P →* Y) (hsurj : Function.Surjective Ψ) {x : P} (g : P) (hgD : Ψ (g * x * g⁻¹) ∈ D)
@@ -95,7 +92,7 @@ theorem KFact.exists_frame_pomega_plus {Y : Type} [Group Y] {D : Set Y} (hH : Hy
     rw [← hA ⟨0, h0⟩] at hd₁mem
     obtain ⟨x, hx, hxd⟩ := Subgroup.mem_map.mp hd₁mem
     obtain ⟨i, j, hij, s, t, -, hXeq⟩ := exists_plusRootGroup_eq (K := GaloisField 2 f'')
-      (by omega : 3 ≤ m + 5) (KFact.single_mem_roots_D ⟨0, h0⟩)
+      (by omega : 3 ≤ m + 5) (StandardType.dro_roots_single ⟨0, h0⟩)
     have hx' : x ∈ ((plusFrame (m + 5) (GaloisField 2 f'') (by omega)).longRoot hij s t).range := by
       rw [← hXeq]
       exact hx
@@ -214,7 +211,7 @@ theorem KFact.exists_frame_pomega_minus {Y : Type} [Group Y] {D : Set Y} (hH : H
       · exact absurd (lieModel_POmega_two_unique hsgn hL hLm).1 (by simp)
       · obtain ⟨-, hnm, -⟩ := lieModel_POmega_two_unique hsgn hL hLm
         subst hnm
-        have hch : CharP K 2 := KFact.charP_two_of_card (by omega) hK
+        have hch : CharP K 2 := ASVolI.burnsideB49_charP_two (by omega) hK
         obtain ⟨d₁, hd₁, hmd⟩ := hmemR
         have hd₁mem : d₁ ∈ Subgroup.map Ψ
             ((minusDatum (m + 5) _hirr).rootGroup (Pi.single i 1)) := by

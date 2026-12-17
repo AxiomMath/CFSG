@@ -12,16 +12,6 @@ open Subgroup CFSG.Blueprint.NativeSporadic
 theorem pRank_two_eq_of_mulEquiv' {X Y : Type} [Group X] [Group Y] (e : X ≃* Y) :
     CFSG.pRank 2 X = CFSG.pRank 2 Y := CFSG.pRank_congr_of_mulEquiv e 2
 
-theorem three_le_pRank_of_eight' {X : Type*} [Group X] [Finite X] {E : Subgroup X}
-    (hE : CFSG.IsElementaryAbelian 2 E) (hcard : Nat.card E = 8) : 3 ≤ CFSG.pRank 2 X := by
-  apply le_csSup
-  · refine ⟨Nat.card X, ?_⟩
-    rintro r ⟨B, -, hB⟩
-    have h1 : r < 2 ^ r := Nat.lt_two_pow_self
-    have h2 : Nat.card B ≤ Nat.card X := Subgroup.card_le_card_group B
-    omega
-  · exact ⟨E, hE, by rw [hcard]; norm_num⟩
-
 theorem three_le_pRank_of_oddCentralExt {D X : Type} [Group D] [Finite D] [Group X]
     (hD : 3 ≤ CFSG.pRank 2 D) (hX : IsOddCentralExt D X) : 3 ≤ CFSG.pRank 2 X := by
   obtain ⟨-, π, hπs, -, hodd⟩ := hX

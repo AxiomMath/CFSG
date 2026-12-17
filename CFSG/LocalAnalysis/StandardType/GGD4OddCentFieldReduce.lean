@@ -58,7 +58,7 @@ theorem ggD4OddCentField_core (h : GGD4FieldCentralizerInput) {K : Type} [Group 
   have hJ' : IsComponentOf J' (ggAutFixedSubgroup s) := by
     show IsComponentOf (J.map e.toMonoidHom) (ggAutFixedSubgroup (ggInducedAut θ σ))
     rw [ggAutFixedSubgroup_ggInducedAut θ hZ σ]
-    exact isComponentOf_map_mulEquiv e hcomp
+    exact SporadicShape.gk1_isComponentOf_map_mulEquiv e hcomp
   obtain ⟨k, _, _, n', hk, hn3, hksimp, hkna, ⟨fk⟩, hkey⟩ :=
     h F₁ n hF₁ hodd s hs3 hinn hout J' hJ'
   let fJ : ↥J ≃* ↥J' := Subgroup.equivMapOfInjective J e.toMonoidHom e.injective

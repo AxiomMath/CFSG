@@ -19,7 +19,7 @@ theorem comm_mem_of_rootElt02 [CharP F 2] (ρ : SL3 F →* MulAut V) (S : Subgro
     { carrier := {g | ∀ v : V, ρ g v * v⁻¹ ∈ S}
       mul_mem' := fun {g k} hg hk v => by
         have he : ρ (g * k) v * v⁻¹ = ρ g (ρ k v * v⁻¹) * (ρ g v * v⁻¹) := by
-          rw [rho_mul, map_mul (ρ g), map_inv (ρ g)]
+          rw [ML3.rho_mul_apply, map_mul (ρ g), map_inv (ρ g)]
           group
         rw [he]
         exact S.mul_mem (hS g _ (hk v)) (hg v)
@@ -34,7 +34,7 @@ theorem comm_mem_of_rootElt02 [CharP F 2] (ρ : SL3 F →* MulAut V) (S : Subgro
     intro k c v
     have he : ρ (k * rootElt 0 2 c * k⁻¹) v * v⁻¹ =
         ρ k (ρ (rootElt 0 2 c) (ρ k⁻¹ v) * (ρ k⁻¹ v)⁻¹) := by
-      rw [rho_mul, rho_mul, map_mul (ρ k), map_inv (ρ k), rho_rho_inv]
+      rw [ML3.rho_mul_apply, ML3.rho_mul_apply, map_mul (ρ k), map_inv (ρ k), rho_rho_inv]
     rw [he]
     exact hS k _ (h02 c _)
   have htop : H = ⊤ := by
@@ -150,7 +150,7 @@ theorem rho_mem_wOff (hA : ∀ g ∈ (ptStab : Subgroup (SL3 F)), ∀ w ∈ A, �
   exact key (rho_mem_map_rho g hv)
 
 theorem rho_conj_apply (g x : SL3 F) (v : V) : ρ (g * x * g⁻¹) (ρ g v) = ρ g (ρ x v) := by
-  rw [rho_mul, rho_mul, rho_inv_rho]
+  rw [ML3.rho_mul_apply, ML3.rho_mul_apply, rho_inv_rho]
 
 theorem map_commOn_eq {g : SL3 F} {X X' : Subgroup (SL3 F)} {A' : Subgroup V}
     (hX : ∀ x ∈ X, g * x * g⁻¹ ∈ X') (hX' : ∀ x ∈ X', g⁻¹ * x * g ∈ X)

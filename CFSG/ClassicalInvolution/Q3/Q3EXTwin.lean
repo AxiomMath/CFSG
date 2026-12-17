@@ -111,20 +111,6 @@ theorem exists_fund_not_commuting_of_kind {t : StatedLieTag} {n : ℕ} {c : Comp
   subst hc
   exact exists_fund_not_commuting (p := 3) (e := 1) hfund hadm hnA1 hR
 
-theorem singleClass_of_kind {t : StatedLieTag} {n : ℕ} {c : CompData}
-    (hc : c = CompData.model t n) (hfund : IsFundTag t) (hadm : StatedLieAdmissible t n 3 1)
-    (hG2 : t ≠ .G2) (hD4 : t ≠ .trialityD4) :
-    ∀ R ∈ c.fund, ∀ R' ∈ c.fund, ∃ g, R' = conjSub g R := by
-  subst hc
-  exact CFSG.ClassicalInvolution.ModelFacts.fundamentalSingleClass t n 3 1 Nat.prime_three hfund
-    hadm hG2 hD4
-
-theorem powCop3_of_kind {t : StatedLieTag} {n : ℕ} {c : CompData}
-    (hc : c = CompData.model t n) (hfund : IsFundTag t) (hadm : StatedLieAdmissible t n 3 1)
-    (hG2 : t ≠ .G2) (hD4 : t ≠ .trialityD4) : PowCop3 c := by
-  subst hc
-  exact powCop3_model hfund hadm hG2 hD4
-
 theorem exotic_modelTwinClass3 [Finite G] {K : Subgroup G} {z : G} (h : RouteD3Setup K z)
     (h3 : LocalOddThreeFree3 (conjClass3 K) z) {a : ℕ} {t : StatedLieTag} {n : ℕ}
     (hfund : IsFundTag t) (hadm : StatedLieAdmissible t n 3 1) (hG2 : t ≠ .G2)
@@ -135,7 +121,7 @@ theorem exotic_modelTwinClass3 [Finite G] {K : Subgroup G} {z : G} (h : RouteD3S
   have hΩ := h.inClass
   obtain ⟨hex, hP1⟩ := h.setup
   have hKΩ : K ∈ conjClass3 K := ⟨1, conjSub_one K⟩
-  have hnA1 := not_psl_two_of_admissible3 hadm
+  have hnA1 := CFSG.Open.StatedAPI.not_psl_two_of_statedLieAdmissible_three_one hadm
   obtain ⟨ι, hι, D, hcard, i₁, hk, hrest⟩ := hshape
   have := Fintype.ofFinite ι
   let A := {i : ι // i ≠ i₁}
@@ -201,11 +187,11 @@ theorem exotic_modelTwinClass3 [Finite G] {K : Subgroup G} {z : G} (h : RouteD3S
   have hTx : ∀ i : A, T i ∈ centralizingMembers (conjClass3 K) {x} := fun i =>
     mem_centralizingMembers_of_commutes (hTΩ i) hzx.mem (hcommM i)
   have hMx : M ∈ centralizingMembers (conjClass3 K) {x} :=
-    ⟨hMz.1, isSubnormal_le hzx.subnormal⟩
+    ⟨hMz.1, Open.IsSubnormal.le hzx.subnormal⟩
   have hkx : Dx.kind i₁ = CompData.model t n := by rw [hDx]; exact hk
   have hTj : ∀ i : A, T i ∈ compMembers3 (conjClass3 K) x Dx i₁ := by
     intro i
-    obtain ⟨j, hj⟩ := exists_range_of_mem3 Dx (mem_locFamily_iff.mpr ⟨T i, hTx i, rfl⟩)
+    obtain ⟨j, hj⟩ := PhilipHall.Frame.TwinIdent.exists_le_range Dx (mem_locFamily_iff.mpr ⟨T i, hTx i, rfl⟩)
     by_cases hjj : j = i₁
     · subst hjj
       exact ⟨hTx i, hj⟩

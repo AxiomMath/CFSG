@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.StandardType.GGTableBExcTwoTBHalfKey
 public import CFSG.LocalAnalysis.StandardType.GGTableBExcTwoFusionE7
+import CFSG.LieType.Chevalley.SignKernelComponentPerfect
 
 public section
 
@@ -40,7 +41,7 @@ theorem wordE7G2_eq : wordE7G2 = ([] ++ [1] ++ []) ++ (uE7G2 ++ [5] ++ uE7G2.rev
 
 theorem uE7G2_smul : (coxeterSystem .E7).wordProd uE7G2 • (Pi.single 5 1 : Fin Tag.E7.rank → ℤ) =
     (![1, 1, 2, 3, 2, 1, 0] : Fin Tag.E7.rank → ℤ) := by
-  rw [wordProd_smul_foldr]
+  rw [pnx_wordProd_smul]
   funext j
   fin_cases j <;> decide +kernel
 

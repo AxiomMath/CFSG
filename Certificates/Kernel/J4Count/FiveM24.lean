@@ -4,6 +4,7 @@ module
 public import Certificates.Kernel.J4Count.FiveM24Base
 
 public import Certificates.Kernel.J4Count.StarsBase2
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -31,9 +32,9 @@ theorem card_centralizer_Hj_le' {c : J} (hcH : c ∈ Hj) {n m : ℕ}
       ext x
       constructor
       · rintro ⟨y, hy, rfl⟩
-        exact ⟨centJ_iff.2 (coe_comm' ((mem_cent_iff' (G := ↥Hj)).1 hy)).symm, y.2⟩
+        exact ⟨centJ_iff.2 (coe_comm' ((CFSG.mem_cent_iff' (G := ↥Hj)).1 hy)).symm, y.2⟩
       · rintro ⟨hx, hxH⟩
-        refine ⟨⟨x, hxH⟩, (mem_cent_iff' (G := ↥Hj)).2 (Subtype.ext ?_), rfl⟩
+        refine ⟨⟨x, hxH⟩, (CFSG.mem_cent_iff' (G := ↥Hj)).2 (Subtype.ext ?_), rfl⟩
         exact (centJ_iff.1 hx).symm
     rw [← hmap]
     exact (Nat.card_congr (D.equivMapOfInjective Hj.subtype Hj.subtype_injective).toEquiv).symm
@@ -49,16 +50,16 @@ theorem card_centralizer_Hj_le' {c : J} (hcH : c ∈ Hj) {n m : ℕ}
     refine ⟨?_, ?_⟩
     · rw [← range_eq]
       exact ⟨x.1, rfl⟩
-    · have hx : (x : ↥Hj) * c' = c' * (x : ↥Hj) := (mem_cent_iff' (G := ↥Hj)).1 x.2
+    · have hx : (x : ↥Hj) * c' = c' * (x : ↥Hj) := (CFSG.mem_cent_iff' (G := ↥Hj)).1 x.2
       have := congrArg Stars.starHom hx
       rw [map_mul, map_mul] at this
-      exact (mem_cent_iff' (G := Perm (Fin 24))).2 this
+      exact (CFSG.mem_cent_iff' (G := Perm (Fin 24))).2 this
   have hker : Nat.card φ.ker ≤ n := by
     have hmem : ∀ k : φ.ker, (((k.1 : ↥D) : ↥Hj) : J) ∈ centralizer ({c} : Set J) ⊓ Eg uJ 11 := by
       intro k
       refine ⟨?_, ?_⟩
       · have hx : ((k.1 : ↥D) : ↥Hj) * c' = c' * ((k.1 : ↥D) : ↥Hj) :=
-          (mem_cent_iff' (G := ↥Hj)).1 k.1.2
+          (CFSG.mem_cent_iff' (G := ↥Hj)).1 k.1.2
         exact centJ_iff.2 (coe_comm' hx).symm
       · have hk : Stars.starHom ((k.1 : ↥D) : ↥Hj) = 1 := k.2
         have : ((k.1 : ↥D) : ↥Hj) ∈ Stars.starHom.ker := hk

@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Section18.EighteenNineB
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Section18.EighteenTenPiCV
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Section17.MbarSigmaRank
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Inputs1719.OmegaMinusThreeNat
+import CFSG.Shared.LocalAnalysis.UniquenessCase.UC22P22d
 
 public section
 
@@ -36,7 +37,7 @@ theorem s18_9_false_of_omegaMinus_four {D : Data G} {V₀ V : Subgroup G} {p : �
     (hO : IsOmegaMinus ↥(barSub V₀ V h.hyp125.isElemAbelian (conjClosure D.M L)) 4 2)
     (hS : SumOfNat (fun H U Z => NatOmegaMinus H U Z 4 2)
       (barSub V₀ V h.hyp125.isElemAbelian (conjClosure D.M L)) ⊤ ⊥ 3) : False := by
-  have hL2 := isL2_of_isOmegaMinus_four (by norm_num) hO
+  have hL2 := KOB.isL2_of_isOmegaMinus_four (by norm_num) hO
   have hcong := cong_of_isL2_barSub D h h1742 h641 h642 h643 hL2
   have hp := D.sig_prime p h.hp
   have hp17 : p = 17 := by
@@ -57,7 +58,7 @@ theorem s18_9_false_of_omegaMinus_four {D : Data G} {V₀ V : Subgroup G} {p : �
   have hnorm := barSub_subgroupOf_mbar_normal (V₀ := V₀) (V := V) h.hyp125.isElemAbelian hXM
     (TwelveTwentyThree.le_normalizer_conjClosure D.M L)
   have h1 := hK4m (Vtil V₀ V h.hyp125.isElemAbelian)
-    (s15_Infra_vtil_sq_eq_one V₀ V h.hyp125.isElemAbelian)
+    (s15_LP_vtil_sq_eq_one V₀ V h.hyp125.isElemAbelian)
     (barSub V₀ V h.hyp125.isElemAbelian (conjClosure D.M L))
     (Mbar D.M V₀ V h.hyp125.isElemAbelian) hXY
     ((Subgroup.normal_subgroupOf_iff_le_normalizer hXY).mp hnorm) hO hS
@@ -80,7 +81,7 @@ theorem s18_9_false_of_omegaMinus_six_of_bot {D : Data G} {V₀ V : Subgroup G} 
     have hnorm := barSub_subgroupOf_mbar_normal (V₀ := V₀) (V := V) h.hyp125.isElemAbelian hXM
       (TwelveTwentyThree.le_normalizer_conjClosure D.M L)
     have h6 := hK6m (Vtil V₀ V h.hyp125.isElemAbelian)
-      (s15_Infra_vtil_sq_eq_one V₀ V h.hyp125.isElemAbelian)
+      (s15_LP_vtil_sq_eq_one V₀ V h.hyp125.isElemAbelian)
       (barSub V₀ V h.hyp125.isElemAbelian (conjClosure D.M L))
       (Mbar D.M V₀ V h.hyp125.isElemAbelian) hXY
       ((Subgroup.normal_subgroupOf_iff_le_normalizer hXY).mp hnorm) hO hS

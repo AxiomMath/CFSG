@@ -57,7 +57,7 @@ theorem basis_of_ok {k : ℕ} {v : Fin k → G₀} {bs : List Table}
     (hbs : List.Forall₂ (Rep 24) bs (List.ofFn fun i => ((v i : G₀) : Equiv.Perm (Fin 24))))
     (h : ebasisOK 24 bs = true) : EBasis v :=
   EBasis.of_map (f := NativeSporadic.M24.subtype) Subtype.val_injective
-    (ebasis_of_ebasisOK hn24 hbs h)
+    (ebasis_of_ebasisOK GH74.GLS.C3.Layer1.Bk.M12.hn24 hbs h)
 
 theorem basis_o : EBasis vO := basis_of_ok forall₂_o c_eb_o
 theorem basis_s : EBasis vS := basis_of_ok forall₂_s c_eb_s
@@ -101,7 +101,7 @@ theorem commAll_iff {k : ℕ} {v : Fin k → G₀} {bs : List Table}
     commAll 24 bs T = true ↔ ∀ i, g * ((v i : G₀) : Equiv.Perm (Fin 24)) =
       ((v i : G₀) : Equiv.Perm (Fin 24)) * g := by
   unfold commAll
-  exact all_iff_of_forall₂ hbs fun b x hb => (tblEq_iff_eq (Rep.compT hT hb) (Rep.compT hb hT))
+  exact all_iff_of_forall₂ hbs fun b x hb => (KS.Tbl.tblEq_iff_eq (Rep.compT hT hb) (Rep.compT hb hT))
 
 theorem card_centralizer_eq_cb0
     {k : ℕ} {v : Fin k → G₀} (hv : EBasis v)

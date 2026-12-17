@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Sporadic.Co2Schreier.Six
+public import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
 
 public noncomputable section
 
@@ -35,7 +36,7 @@ theorem toVecD_sixImage
     toVecD 22 (sixImage t k) = co2Vec (g ⟨sixIdx k, sixFacts.idx_lt k k.2⟩) +
       co2Vec (g ⟨sixAnchorIdx, sixFacts.anchor_lt⟩) := by
   rw [sixImage, toVecD_xor, ht.apply (sixFacts.idx_lt k k.2), ht.apply sixFacts.anchor_lt,
-    ← co2Vec_eq_toVecD (Fin.isLt _), ← co2Vec_eq_toVecD (Fin.isLt _)]
+    ← CFSG.Sporadic.Co2Cert.co2Vec_eq (Fin.isLt _), ← CFSG.Sporadic.Co2Cert.co2Vec_eq (Fin.isLt _)]
 
 theorem linC_sixVec
     (c : locC) (k : Fin 6) :
@@ -45,17 +46,10 @@ theorem linC_sixVec
       co2Vec (⟨sixAnchorIdx, sixFacts.anchor_lt⟩ : Fin 2300) := rfl
   rw [e1, map_add, linC_vec, linC_vec]
 
-theorem getD_one_mem_of {H : Subgroup (Equiv.Perm (Fin 2300))} {l : List (Equiv.Perm (Fin 2300))}
-    (hl : ∀ g ∈ l, g ∈ H) (i : ℕ) : l.getD i 1 ∈ H := by
-  rw [List.getD_eq_getElem?_getD]
-  cases h : l[i]? with
-  | none => exact H.one_mem
-  | some g => exact hl g (List.mem_of_getElem? h)
-
-@[expose] def cGen (i : ℕ) : locC := ⟨cTuple.getD i 1, getD_one_mem_of (fun _ hg =>
+@[expose] def cGen (i : ℕ) : locC := ⟨cTuple.getD i 1, CFSG.getD_one_mem_of (fun _ hg =>
   Subgroup.subset_closure hg) i⟩
 
-@[expose] def qGen (m : ℕ) : locC := ⟨qTuple.getD m 1, getD_one_mem_of qTuple_mem_C m⟩
+@[expose] def qGen (m : ℕ) : locC := ⟨qTuple.getD m 1, CFSG.getD_one_mem_of qTuple_mem_C m⟩
 
 theorem coe_cGen (i : ℕ) : ((cGen i : locC) : Equiv.Perm (Fin 2300)) = cTuple.getD i 1 := rfl
 
@@ -165,13 +159,13 @@ theorem toMatrix_sixAction_cGen
     {i : ℕ} (hi : i < 2) :
     LinearMap.toMatrix sixBasis sixBasis (sixAction (cGen i) : V6 →ₗ[ZMod 2] V6) = sixN i := by
   ext j k
-  rw [LinearMap.toMatrix_apply, LinearEquiv.coe_coe, sixAction_cGen_basis hi,
+  rw [LinearMap.toMatrix_apply, LinearEquiv.coe_toLinearMap, sixAction_cGen_basis hi,
     Module.Basis.repr_sum_self]
 
 theorem sixAction_qGen
     {m : ℕ} (hm : m < 8) : sixAction (qGen m) = 1 := by
   refine LinearEquiv.toLinearMap_injective (sixBasis.ext fun k => Subtype.ext ?_)
-  rw [LinearEquiv.coe_coe, sixAction_apply, sixBasis_apply, linC_qGen_sixVec hm,
+  rw [LinearEquiv.coe_toLinearMap, sixAction_apply, sixBasis_apply, linC_qGen_sixVec hm,
     ← sixBasis_apply]
   rfl
 

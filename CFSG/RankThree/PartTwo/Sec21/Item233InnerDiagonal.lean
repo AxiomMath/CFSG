@@ -58,7 +58,7 @@ theorem inn_le_inndiag : (MulAut.conj : SL34 →* MulAut SL34).range ≤ inndiag
 
 theorem descendAut_injective : Function.Injective (descendAut 3 F4) := by
   have : Group.IsPerfect SL34 :=
-    CFSG.LinearGroups.special_linear_dimension_at_least_three_perfect (by norm_num)
+    ClassicalModels.specialLinear_isPerfect_of_three_le (by norm_num)
   rw [← MonoidHom.ker_eq_bot_iff, eq_bot_iff]
   intro e he
   rw [MonoidHom.mem_ker] at he
@@ -200,7 +200,7 @@ theorem innerDiagonalSL34 : InnerDiagonalSL34 := by
     by_cases hPI : P.map ψ ≤ Inn
     · rw [show T = Inn from sup_eq_left.mpr hPI]
       exact hInn
-    · obtain ⟨_, ⟨p, hp, rfl⟩, hpI⟩ := IsConcreteLE.not_le_iff_exists.mp hPI
+    · obtain ⟨_, ⟨p, hp, rfl⟩, hpI⟩ := not_le_iff_exists_mem_notMem.mp hPI
       have hPD : P.map ψ ≤ inndiag := by
         rintro _ ⟨x, hx, rfl⟩
         obtain ⟨k, hk⟩ := (IsPGroup.iff_orderOf.mp hP) ⟨x, hx⟩

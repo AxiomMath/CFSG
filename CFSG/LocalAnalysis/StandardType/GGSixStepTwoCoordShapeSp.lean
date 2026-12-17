@@ -176,7 +176,7 @@ theorem coordShape_of_jointAligned (hp2 : p ≠ 2) (hψ : Function.Injective ψ)
           exact hcommN hZb _ hw _ (Subgroup.mem_map_of_mem φ hM)
         · rw [map_mul, map_mul]
           exact hcommN (hCb j hj) _ hw _ (Subgroup.mem_map_of_mem φ hM)
-      refine LinSemisimple.false_of_isQuasisimple_of_commute hq fun x hx y hy => ?_
+      refine RootPlaneA.false_of_isQuasisimple_of_comm hq fun x hx y hy => ?_
       obtain ⟨u, hu, rfl⟩ := hcomp.1 hx
       obtain ⟨v, hv, rfl⟩ := hcomp.1 hy
       rw [← map_mul, ← map_mul, commute_of_comm_blocks_joint hp2 hal ((hmemC₀ u).mp hu)

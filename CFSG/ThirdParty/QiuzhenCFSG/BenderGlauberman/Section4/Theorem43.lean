@@ -13,6 +13,10 @@ import all CFSG.ThirdParty.QiuzhenCFSG.BenderGlauberman.Section4.Lemma42
 import all CFSG.ThirdParty.QiuzhenCFSG.BenderGlauberman.Section3.Lemma33
 import all CFSG.ThirdParty.QiuzhenCFSG.BenderGlauberman.ClassSumFormula
 import all CFSG.ThirdParty.QiuzhenCFSG.BenderGlauberman.ClassFunction
+import CFSG.Mathlib.Data.Int.Init
+import CFSG.Mathlib.Logic.Relation
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
+import CFSG.Shared.ThirdParty.QiuzhenCFSG.BenderGlauberman.ClassFunction
 
 namespace CFSG
 end CFSG
@@ -56,194 +60,12 @@ section Section4
 variable {G : Type u} [Group G] [Fintype G]
 variable (c : Hyp11 G)
 
-omit [Fintype G] in
-/-- Conjugation by a normalizing element distributes over products. -/
-private lemma conjChar_mul {H0 : Subgroup G} {s : G}
-    (hsH0 : ∀ x : ↥H0, s * (x : G) * s⁻¹ ∈ H0)
-    (φ ψ : ClassFunction (↥H0)) :
-    conjChar H0 hsH0 (φ * ψ) = conjChar H0 hsH0 φ * conjChar H0 hsH0 ψ := by
-  ext x
-  rfl
-
-/-- `|S0| = 2` in the Section-4 case `|S| = 4`. -/
-private lemma S0_card_eq_two (hS4 : Section4Hyp c) :
-    Nat.card (↥(c.S0 : Subgroup G)) = 2 := by
-  unfold Section4Hyp at hS4
-  have h4 : 2 * Nat.card (↥(c.S0 : Subgroup G)) = 4 := by
-    rw [← c.S_index_two, hS4]
-  omega
-
-/-- `S′ = 1` in the Section-4 case. -/
-private lemma SPrime_eq_bot_s4 (hS4 : Section4Hyp c) : SPrime c = ⊥ := by
-  classical
-  have hS0card : Nat.card (↥(c.S0 : Subgroup G)) = 2 := S0_card_eq_two c hS4
-  have hsq : (c.t1 * c.t2) ^ 2 = 1 := by
-    have h2 : (⟨c.t1 * c.t2, S0_generator_mem_S0 c⟩ : ↥(c.S0 : Subgroup G)) ^ 2 = 1 :=
-      sq_eq_one_of_card_two hS0card _
-    simpa [Subgroup.coe_pow] using congrArg Subtype.val h2
-  unfold SPrime
-  rw [hsq, Subgroup.zpowers_one_eq_bot]
-
-/-- `X = S′·U` equals `U` in the Section-4 case. -/
-private lemma extensionSubgroup_eq_U_s4 (hS4 : Section4Hyp c) :
-    extensionSubgroup c = c.U := by
-  unfold extensionSubgroup
-  rw [SPrime_eq_bot_s4 c hS4, bot_sup_eq]
-
-/-- `t ∉ X = S′·U` in the Section-4 case. -/
-private lemma tH0_not_mem_extensionSubgroup_s4 (hS4 : Section4Hyp c) :
-    (tH0 c : G) ∉ extensionSubgroup c := by
-  rw [extensionSubgroup_eq_U_s4 c hS4]
-  exact t_not_mem_U c
-
-/-- `λ₂(t) = -1` as a unit. -/
-private lemma lambdaTwo_at_tH0_eq_neg_one (h12 : Hyp12 c) (hSC : Section3Hyp c)
-    (hS4 : Section4Hyp c) :
-    (lambdaTwo c h12).1 (tH0 c) = (-1 : ℂˣ) :=
-  lambdaTwo_val_neg_one_of_not_mem_extensionSubgroup c h12 hSC (tH0 c)
-    (tH0_not_mem_extensionSubgroup_s4 c hS4)
-
-/-- `λ₂(t) = -1` as a complex number. -/
-private lemma lambdaTwo_val_tH0_eq_neg_one (h12 : Hyp12 c) (hSC : Section3Hyp c)
-    (hS4 : Section4Hyp c) :
-    ((lambdaTwo c h12).1 (tH0 c) : ℂ) = -1 :=
-  congrArg (fun u : ℂˣ => (u : ℂ)) (lambdaTwo_at_tH0_eq_neg_one c h12 hSC hS4)
-
-/-- `λ₂` is fixed by `s`. -/
-private lemma lambdaTwo_fixed_by_s (h12 : Hyp12 c)
-    :
-    conjChar c.H0 (s_normalizes_H0 c h12) (LambdaChar (lambdaTwo c h12).1) =
-      LambdaChar (lambdaTwo c h12).1 := by
-  exact (lambda_fixed_by_s_iff c h12 (lambdaTwo c h12)).mpr (Or.inr rfl)
-
-/-- For `ν` fixed by `s`, `λ₂ν` is fixed by `s` as well. -/
-private lemma lambdaTwoMul_fixed_by_s (h12 : Hyp12 c)
-    {ν : Irr (↥c.H0)}
-    (hνs : conjChar c.H0 (s_normalizes_H0 c h12) ν.1 = ν.1) :
-    conjChar c.H0 (s_normalizes_H0 c h12) (lambdaTwoMul c h12 ν).1 =
-      (lambdaTwoMul c h12 ν).1 := by
-  unfold lambdaTwoMul
-  rw [conjChar_mul (s_normalizes_H0 c h12)]
-  rw [lambdaTwo_fixed_by_s c h12, hνs]
-
-/-- `λ₂ν ≠ ν`: the values at the central involution `t` differ. -/
-private lemma lambdaTwoMul_ne_self (h12 : Hyp12 c) (hSC : Section3Hyp c)
-    (hS4 : Section4Hyp c) (ν : Irr (↥c.H0)) :
-    lambdaTwoMul c h12 ν ≠ ν := by
-  intro hEq
-  have hpt := congrFun (congrArg Subtype.val hEq) (tH0 c)
-  unfold lambdaTwoMul at hpt
-  have hlc : LambdaChar (lambdaTwo c h12).1 (tH0 c) =
-      ((lambdaTwo c h12).1 (tH0 c) : ℂ) := rfl
-  have hpt' : ((lambdaTwo c h12).1 (tH0 c) : ℂ) * ν.1 (tH0 c) = ν.1 (tH0 c) := by
-    simpa [hlc] using hpt
-  have hνt0 : ν.1 (tH0 c) ≠ 0 := char_apply_central_ne_zero
-    (G := ↥c.H0) (t := tH0 c)
-    (by simpa [tH0] using t_central_H0' c) (by simpa [tH0] using t_H0_sq c) ν.2
-  have hl1 : ((lambdaTwo c h12).1 (tH0 c) : ℂ) = 1 :=
-    mul_right_cancel₀ hνt0 (by simpa using hpt')
-  have hlneg : ((lambdaTwo c h12).1 (tH0 c) : ℂ) = -1 :=
-    lambdaTwo_val_tH0_eq_neg_one c h12 hSC hS4
-  have hbad : (1 : ℂ) = -1 := hl1.symm.trans hlneg
-  norm_num at hbad
-
-/-- `λ₂(λ₂ν) = ν`. -/
-private lemma lambdaTwoMul_sq (h12 : Hyp12 c) (ν : Irr (↥c.H0)) :
-    lambdaTwoMul c h12 (lambdaTwoMul c h12 ν) = ν := by
-  apply Subtype.ext
-  funext x
-  have hsq : (lambdaTwo c h12) ^ 2 = (1 : LambdaHom c.H0 c.U) := lambdaTwo_sq_eq_one c h12
-  have hx : ((lambdaTwo c h12).1 x : ℂ) * ((lambdaTwo c h12).1 x : ℂ) = 1 := by
-    have hpow : (((lambdaTwo c h12) ^ 2).1 x : ℂ) =
-        ((lambdaTwo c h12).1 x : ℂ) * ((lambdaTwo c h12).1 x : ℂ) := by
-      simp [pow_two]
-    have hsq' : (((lambdaTwo c h12) ^ 2).1 x : ℂ) = 1 := by
-      exact congrArg (fun l : LambdaHom c.H0 c.U => (l.1 x : ℂ)) hsq
-    simpa [← hpow] using hsq'
-  change ((lambdaTwo c h12).1 x : ℂ) * (((lambdaTwo c h12).1 x : ℂ) * ν.1 x) = ν.1 x
-  rw [← mul_assoc, hx, one_mul]
-
-/-- `|H0 : U| = |S0|` (the `H0 = U·S0` product decomposition). -/
-private lemma U_index_eq_S0_card_s4 (h12 : Hyp12 c) :
-    (c.U.subgroupOf c.H0).index = Nat.card (c.S0 : Subgroup G) := by
-  classical
-  let f : ↥c.U × ↥c.S0 → ↥c.H0 := fun p =>
-    ⟨(p.1 : G) * (p.2 : G), c.H0.mul_mem ((h12.U_normal_in_H0).1 p.1.2) (S0_le_H0 c p.2.2)⟩
-  have hinj : Function.Injective f := by
-    intro p q hEq
-    have hEq' : (p.1 : G) * (p.2 : G) = (q.1 : G) * (q.2 : G) := congrArg Subtype.val hEq
-    have h₁ : (q.1 : G)⁻¹ * (p.1 : G) = (q.2 : G) * (p.2 : G)⁻¹ := by
-      calc
-        (q.1 : G)⁻¹ * (p.1 : G) = (q.1 : G)⁻¹ * ((p.1 : G) * (p.2 : G)) * (p.2 : G)⁻¹ := by group
-        _ = (q.1 : G)⁻¹ * ((q.1 : G) * (q.2 : G)) * (p.2 : G)⁻¹ := by rw [hEq']
-        _ = (q.2 : G) * (p.2 : G)⁻¹ := by group
-    have hU : (q.1 : G)⁻¹ * (p.1 : G) ∈ c.U := (c.U).mul_mem ((c.U).inv_mem q.1.2) p.1.2
-    have hS0 : (q.2 : G) * (p.2 : G)⁻¹ ∈ c.S0 := (c.S0).mul_mem q.2.2 ((c.S0).inv_mem p.2.2)
-    have honeU : (q.1 : G)⁻¹ * (p.1 : G) = 1 := U_inter_S0_eq_bot c hU (by
-      rw [h₁]
-      exact hS0)
-    have hS0inU : (q.2 : G) * (p.2 : G)⁻¹ ∈ c.U := by
-      rw [← h₁]
-      exact hU
-    have honeS : (q.2 : G) * (p.2 : G)⁻¹ = 1 := U_inter_S0_eq_bot c hS0inU hS0
-    apply Prod.ext
-    · apply Subtype.ext
-      exact mul_left_cancel (a := (q.1 : G)⁻¹) (by
-        calc
-          (q.1 : G)⁻¹ * (p.1 : G) = 1 := honeU
-          _ = (q.1 : G)⁻¹ * (q.1 : G) := by group)
-    · apply Subtype.ext
-      exact (calc
-        (q.2 : G) = (q.2 : G) * (p.2 : G)⁻¹ * (p.2 : G) := by group
-        _ = (p.2 : G) := by rw [honeS]; simp).symm
-  have hsurj : ∀ x : ↥c.H0, ∃ p : ↥c.U × ↥c.S0, f p = x := by
-    intro x
-    rcases H0_eq_U_mul_S0 c h12 (x := x) with ⟨u, r, hEq⟩
-    refine ⟨(u, r), ?_⟩
-    apply Subtype.ext
-    exact hEq.symm
-  have hcardcong : Nat.card (↥c.H0) = Nat.card (↥c.U) * Nat.card (↥c.S0) := by
-    let e : ↥c.U × ↥c.S0 ≃ ↥c.H0 := Equiv.ofBijective f ⟨hinj, hsurj⟩
-    have hc : Nat.card (↥c.U × ↥c.S0) = Nat.card (↥c.H0) := Nat.card_congr e
-    rw [← hc]
-    simp
-  have hUcard : Nat.card (↥(c.U.subgroupOf c.H0)) = Nat.card (↥c.U) := by
-    exact Nat.card_congr {
-      toFun := fun x : ↥(c.U.subgroupOf c.H0) => ⟨(x : G), Subgroup.mem_subgroupOf.mp x.2⟩
-      invFun := fun y : ↥c.U => ⟨⟨(y : G), (h12.U_normal_in_H0).1 y.2⟩,
-        Subgroup.mem_subgroupOf.mpr y.2⟩
-      left_inv := by intro x; apply Subtype.ext; rfl
-      right_inv := by intro y; apply Subtype.ext; rfl }
-  have hcm := Subgroup.card_mul_index (c.U.subgroupOf c.H0)
-  have h1 : (c.U.subgroupOf c.H0).index * Nat.card (↥c.U) = Nat.card (↥c.H0) := by
-    rw [← hUcard]
-    rw [mul_comm]
-    exact hcm
-  have h2 : Nat.card (↥c.S0) * Nat.card (↥c.U) = Nat.card (↥c.H0) := by
-    calc
-      Nat.card (↥c.S0) * Nat.card (↥c.U) = Nat.card (↥c.U) * Nat.card (↥c.S0) := by rw [mul_comm]
-      _ = Nat.card (↥c.H0) := hcardcong.symm
-  exact mul_right_cancel₀ (b := Nat.card (↥c.U)) (Nat.card_pos (α := ↥c.U)).ne' (by
-    calc
-      (c.U.subgroupOf c.H0).index * Nat.card (↥c.U) = Nat.card (↥c.H0) := h1
-      _ = Nat.card (↥c.S0) * Nat.card (↥c.U) := h2.symm)
-
 /-- The Section-4 `Λ`-group has order two. -/
 private lemma Lambda_card_eq_two (h12 : Hyp12 c) (hS4 : Section4Hyp c) :
     Fintype.card (LambdaHom c.H0 c.U) = 2 := by
   rw [← Nat.card_eq_fintype_card, lambda_card_eq_index c h12]
   rw [U_index_eq_S0_card_s4 c h12]
-  exact S0_card_eq_two c hS4
-
-/-- The only elements of `Λ` are `1` and `λ₂`. -/
-private lemma lambda_eq_one_or_two (h12 : Hyp12 c) (hS4 : Section4Hyp c)
-    (l : LambdaHom c.H0 c.U) : l = 1 ∨ l = lambdaTwo c h12 := by
-  classical
-  have hcard : Fintype.card (LambdaHom c.H0 c.U) = 2 := Lambda_card_eq_two c h12 hS4
-  have hsq : l ^ 2 = (1 : LambdaHom c.H0 c.U) := by
-    have hpow : l ^ Fintype.card (LambdaHom c.H0 c.U) = 1 := pow_card_eq_one (x := l)
-    simpa [hcard] using hpow
-  exact lambda_eq_one_or_two_of_sq_one c h12 l hsq
+  exact S0_card_eq_two_of_section4 c hS4
 
 /-- A class function lies in its own `Λ`-orbit. -/
 private lemma orbit_self_mem_s4 (c : Hyp11 G)
@@ -265,7 +87,7 @@ private lemma orbit_eq_pair (h12 : Hyp12 c) (hS4 : Section4Hyp c)
   constructor
   · intro hφ
     rcases Finset.mem_image.mp hφ with ⟨l, hl, hEq⟩
-    rcases lambda_eq_one_or_two c h12 hS4 l with hl1 | hl2
+    rcases Lambda_pair c h12 hS4 l with hl1 | hl2
     · rw [hl1] at hEq
       rw [Finset.mem_insert, Finset.mem_singleton]
       left
@@ -288,59 +110,8 @@ private lemma orbit_eq_pair (h12 : Hyp12 c) (hS4 : Section4Hyp c)
     · rw [hφ]
       exact lambdaTwoMul_equiv c h12 ν
 
-/-- `ν̃` and `λ̃₂ν` are disjoint for `ν` fixed by `s`. -/
-private lemma tildeNu_disjoint_lambdaTwo (h12 : Hyp12 c) (hSC : Section3Hyp c)
-    (hS4 : Section4Hyp c) {ν : Irr (↥c.H0)}
-    (hνs : conjChar c.H0 (s_normalizes_H0 c h12) ν.1 = ν.1) :
-    Disjoint (tildeNu c h12 (lambdaTwoMul c h12 ν)) (tildeNu c h12 ν) := by
-  have hμν : (lambdaTwoMul c h12 ν).1 ∈ orbit c.H0 c.U ν.1 := by
-    refine Finset.mem_image.mpr ⟨lambdaTwo c h12, Finset.mem_univ _, ?_⟩
-    ext x
-    rfl
-  have hνμ : ν.1 ≠ (lambdaTwoMul c h12 ν).1 := by
-    intro hEq
-    exact lambdaTwoMul_ne_self c h12 hSC hS4 ν (Subtype.ext hEq.symm)
-  have hνs' : conjChar c.H0 (s_normalizes_H0 c h12) ν.1 ≠ (lambdaTwoMul c h12 ν).1 := by
-    intro hEq
-    exact lambdaTwoMul_ne_self c h12 hSC hS4 ν (Subtype.ext (by simpa [hνs] using hEq.symm))
-  exact tildeNu_disjoint c h12 hμν hνμ hνs'
-
-/-- The difference of two generalized characters is a generalized character. -/
-private lemma isGeneralizedCharacter_sub {φ ψ : ClassFunction G}
-    (hφ : IsGeneralizedCharacter φ) (hψ : IsGeneralizedCharacter ψ) :
-    IsGeneralizedCharacter (φ - ψ) := by
-  rcases hφ with ⟨δ₁, δ₂, hδ₁, hδ₂, hφeq⟩
-  rcases hψ with ⟨ε₁, ε₂, hε₁, hε₂, hψeq⟩
-  refine ⟨δ₁ + ε₂, δ₂ + ε₁, isCharacter_add hδ₁ hε₂, isCharacter_add hδ₂ hε₁, ?_⟩
-  rw [hφeq, hψeq]
-  funext x
-  simp [Pi.add_apply, Pi.sub_apply]
-  ring
-
-/-- The coefficient of one member of a decomposition of an irreducible. -/
-private lemma scalarProduct_irr_decomp {ι : Type u} [Fintype ι]
-    {χs : ι → ClassFunction G} {ms : ι → ℤ}
-    (hirr : ∀ i, IsIrreducibleCharacter (χs i))
-    (hdist : ∀ i j, i ≠ j → χs i ≠ χs j) (i : ι) :
-    scalarProduct G (χs i) (∑ j, (ms j : ℂ) • χs j) = (ms i : ℂ) := by
-  classical
-  rw [scalarProduct_sum_right]
-  calc
-    ∑ j, scalarProduct G (χs i) ((ms j : ℂ) • χs j)
-        = ∑ j, scalarProduct G (χs i) (χs j) * star (ms j : ℂ) := by
-            refine Finset.sum_congr rfl ?_
-            intro j hj
-            exact scalarProduct_smul_right (ms j : ℂ) (χs i) (χs j)
-    _ = scalarProduct G (χs i) (χs i) * star (ms i : ℂ) := by
-            refine Finset.sum_eq_single i ?_ ?_
-            · intro j hj hji
-              simp [irreducible_scalarProduct_of_ne (hirr i) (hirr j) (hdist i j hji.symm)]
-            · intro hnot
-              exact (hnot (Finset.mem_univ i)).elim
-    _ = (ms i : ℂ) := by simp [irreducible_scalarProduct_self (hirr i)]
-
 /-- Disjoint generalized characters have zero scalar product. -/
-private lemma scalarProduct_eq_zero_of_disjoint {φ ψ : ClassFunction G}
+public lemma scalarProduct_eq_zero_of_disjoint {φ ψ : ClassFunction G}
     (hφ : IsGeneralizedCharacter φ)
     (hψ : IsGeneralizedCharacter ψ) (h : Disjoint φ ψ) :
     scalarProduct G φ ψ = 0 := by
@@ -365,18 +136,10 @@ private lemma scalarProduct_eq_zero_of_disjoint {φ ψ : ClassFunction G}
     rw [hψsum] at hzero
     simp [hzero]
 
-/-- `Disjoint` is symmetric. -/
-private lemma disjoint_symm {φ ψ : ClassFunction G}
-    (h : Theory.Character.Disjoint φ ψ) : Theory.Character.Disjoint ψ φ := by
-  unfold Theory.Character.Disjoint at h ⊢
-  intro χ hχ hχψ
-  by_contra hχφ
-  exact hχψ (h χ hχ hχφ)
-
 /-- `δν` is a generalized character. -/
 private lemma deltaNu_isGeneralized (h12 : Hyp12 c) (ν : Irr (↥c.H0)) :
     IsGeneralizedCharacter (deltaNu c h12 ν) := by
-  exact isGeneralizedCharacter_sub (tildeNu_isGeneralized c h12 ν)
+  exact CFSG.BenderGlauberman.isGeneralizedCharacter_sub (tildeNu_isGeneralized c h12 ν)
     (tildeNu_isGeneralized c h12 (lambdaTwoMul c h12 ν))
 
 omit [Group G] [Fintype G] in
@@ -572,70 +335,8 @@ private noncomputable def glaubermanEquiv43 (c : Hyp11 G) :
   classical
   let e0 := Classical.choose (glauberman_correspondence
     (S := ↥(c.S : Subgroup G)) (U := ↥c.U)
-    c.S.isPGroup (U_coprime_two c))
+    c.S.isPGroup (U_card_coprime_two c))
   exact e0.trans (irrCongr_s4 (B_fixedSubgroup_equiv c))
-
-/-- `S0 = {1, t}` in the Section-4 case. -/
-private lemma S0_pair43 (hS4 : Section4Hyp c) (r : ↥(c.S0 : Subgroup G)) :
-    r = 1 ∨ r = ⟨c.t, c.t_mem_S0⟩ := by
-  classical
-  have hcard : Nat.card (↥(c.S0 : Subgroup G)) = 2 := S0_card_eq_two c hS4
-  have htne : (⟨c.t, c.t_mem_S0⟩ : ↥(c.S0 : Subgroup G)) ≠ (1 : ↥(c.S0 : Subgroup G)) := by
-    intro hEq
-    exact c.t_involution.1 (by simpa using (congrArg Subtype.val hEq))
-  have hEq : ({1, ⟨c.t, c.t_mem_S0⟩} : Finset (↥(c.S0 : Subgroup G))) = Finset.univ := by
-    apply Finset.eq_of_subset_of_card_le
-    · intro x hx
-      simp
-    · rw [Finset.card_univ, ← Nat.card_eq_fintype_card, hcard]
-      have htne' : (1 : ↥(c.S0 : Subgroup G)) ∉
-          ({⟨c.t, c.t_mem_S0⟩} : Finset (↥(c.S0 : Subgroup G))) := by
-        intro h1
-        exact htne (Finset.mem_singleton.mp h1).symm
-      rw [Finset.card_insert_of_notMem htne', Finset.card_singleton]
-  have hr : r ∈ Finset.univ := Finset.mem_univ r
-  rw [← hEq] at hr
-  simpa using hr
-
-/-- For `ν` with `ν(t) = ν(1)`, `ν(ut) = ν(u)` for `u ∈ U`. -/
-private lemma char_trivial_on_t_mul43 (_h12 : Hyp12 c) {ν : Irr (↥c.H0)}
-    (hνt : ν.1 (tH0 c) = ν.1 1) (u : ↥c.U) :
-    ν.1 ⟨(u : G) * c.t, c.H0.mul_mem (U_le_H0 c u.2) (S0_le_H0 c c.t_mem_S0)⟩ =
-      ν.1 ⟨(u : G), U_le_H0 c u.2⟩ := by
-  classical
-  rcases ν.2 with ⟨n, ρ, hρ, hνeq⟩
-  have htc : ∀ g : ↥c.H0, (tH0 c) * g = g * (tH0 c) := by
-    intro g
-    exact t_central_H0' c g
-  have ht2 : (tH0 c) ^ 2 = 1 := t_H0_sq c
-  rcases rep_apply_central_scalar htc ht2 ρ hρ with ⟨a, hscalar, ha2⟩
-  have ha : a = 1 := by
-    have hval : ν.1 (tH0 c) = a * ν.1 1 := by
-      rw [hνeq]
-      change LinearMap.trace ℂ (Fin n → ℂ) (ρ (tH0 c)) =
-        a * LinearMap.trace ℂ (Fin n → ℂ) (ρ 1)
-      rw [hscalar, LinearMap.map_smul, LinearMap.trace_one]
-      simp [smul_eq_mul]
-    have hν1 : ν.1 1 ≠ 0 := irreducible_char_one_ne_zero ν.2
-    exact mul_right_cancel₀ hν1 (by simpa using hval.symm.trans hνt)
-  have hEqEl : ⟨(u : G) * c.t, c.H0.mul_mem (U_le_H0 c u.2) (S0_le_H0 c c.t_mem_S0)⟩ =
-      (tH0 c) * ⟨(u : G), U_le_H0 c u.2⟩ := by
-    have htu : (u : G) * c.t = c.t * (u : G) := by
-      simpa using congrArg Subtype.val
-        (t_central_H0' c ⟨(u : G), U_le_H0 c u.2⟩).symm
-    apply Subtype.ext
-    exact htu
-  rw [hEqEl, hνeq]
-  change LinearMap.trace ℂ (Fin n → ℂ) (ρ ((tH0 c) * ⟨(u : G), U_le_H0 c u.2⟩)) =
-    LinearMap.trace ℂ (Fin n → ℂ) (ρ ⟨(u : G), U_le_H0 c u.2⟩)
-  rw [map_mul ρ, hscalar]
-  have hsmul : (a • (1 : (Fin n → ℂ) →ₗ[ℂ] (Fin n → ℂ))) *
-        ρ ⟨(u : G), U_le_H0 c u.2⟩ =
-      a • ρ ⟨(u : G), U_le_H0 c u.2⟩ := by
-    ext v
-    simp
-  rw [hsmul, map_smul]
-  simp [ha]
 
 /-- Characters trivial on `t` are determined by their restriction to `U`. -/
 private lemma restrictU_injective_on_Delta43 (h12 : Hyp12 c)
@@ -649,7 +350,7 @@ private lemma restrictU_injective_on_Delta43 (h12 : Hyp12 c)
   apply Subtype.ext
   funext x
   rcases H0_eq_U_mul_S0 c h12 (x := x) with ⟨u, r, hx⟩
-  rcases S0_pair43 c hS4 r with hr | hr
+  rcases S0_pair c hS4 r with hr | hr
   · have hx1 : (x : G) = (u : G) := by simpa [hr] using hx
     have hArg : x = ⟨(u : G), U_le_H0 c u.2⟩ := by
       apply Subtype.ext
@@ -668,12 +369,12 @@ private lemma restrictU_injective_on_Delta43 (h12 : Hyp12 c)
       ν.1 x = ν.1 ⟨(u : G) * c.t, c.H0.mul_mem (U_le_H0 c u.2) (S0_le_H0 c c.t_mem_S0)⟩ := by
         rw [hArg]
       _ = ν.1 ⟨(u : G), U_le_H0 c u.2⟩ :=
-        char_trivial_on_t_mul43 c h12 hνt u
+        char_trivial_on_t_mul c h12 hνt u
       _ = (restrictU c h12 ν.1) u := rfl
       _ = (restrictU c h12 μ.1) u := by rw [hEq]
       _ = μ.1 ⟨(u : G), U_le_H0 c u.2⟩ := rfl
       _ = μ.1 ⟨(u : G) * c.t, c.H0.mul_mem (U_le_H0 c u.2) (S0_le_H0 c c.t_mem_S0)⟩ :=
-        (char_trivial_on_t_mul43 c h12 hμt u).symm
+        (char_trivial_on_t_mul c h12 hμt u).symm
       _ = μ.1 x := by rw [hArg]
 
 /-- `ν ↦ ν̂` is injective on Section-4 `Δ`. -/
@@ -1041,18 +742,6 @@ private lemma isGeneralizedCharacter_smul_int (n : ℤ) {φ : ClassFunction G}
     simp
     ring
 
-/-- The sum of two generalized characters is generalized. -/
-private lemma isGeneralizedCharacter_add {φ ψ : ClassFunction G}
-    (hφ : IsGeneralizedCharacter φ) (hψ : IsGeneralizedCharacter ψ) :
-    IsGeneralizedCharacter (φ + ψ) := by
-  rcases hφ with ⟨δ₁, δ₂, hδ₁, hδ₂, hφeq⟩
-  rcases hψ with ⟨ε₁, ε₂, hε₁, hε₂, hψeq⟩
-  refine ⟨δ₁ + ε₁, δ₂ + ε₂, isCharacter_add hδ₁ hε₁, isCharacter_add hδ₂ hε₂, ?_⟩
-  rw [hφeq, hψeq]
-  funext x
-  simp [Pi.add_apply, Pi.sub_apply]
-  ring
-
 /-- The scalar product of a generalized character with a character is an
 integer. -/
 private lemma scalarProduct_int_of_generalized_char {δ ψ : ClassFunction G}
@@ -1185,9 +874,9 @@ private lemma exists_odd_multiplicity_of_fixed_sum (h12 : Hyp12 c)
         simpa using hz
       · intro a s has ih
         rw [Finset.sum_insert has]
-        exact isGeneralizedCharacter_add
+        exact CFSG.BenderGlauberman.isGeneralizedCharacter_add
           (isGeneralizedCharacter_smul_int (n a) (deltaNu_isGeneralized c h12 a)) ih
-    exact isGeneralizedCharacter_add hgen1 hgen2
+    exact CFSG.BenderGlauberman.isGeneralizedCharacter_add hgen1 hgen2
   rcases char_decomp_generalized hφgen with ⟨ι, _, χs, ms, hirr, hdist, hφsum⟩
   have hterm : ∀ i, ∃ a : ℤ, (a : ℂ) = scalarProduct G (χs i) μ' := by
     intro i
@@ -1652,15 +1341,6 @@ private lemma deltaAdjacent_symm (c : Hyp11 G) (h12 : Hyp12 c)
     intro hDis
     exact hdis (disjoint_symm hDis)⟩
 
-/-- Reversal of a reflexive-transitive path for a symmetric relation. -/
-private lemma reflTransGen_symm {α : Type*} {r : α → α → Prop}
-    (hrsymm : ∀ {a b : α}, r a b → r b a) {a b : α}
-    (h : Relation.ReflTransGen r a b) : Relation.ReflTransGen r b a := by
-  induction h with
-  | refl => exact Relation.ReflTransGen.refl
-  | tail h₁ h₂ ih =>
-      exact ((Relation.ReflTransGen.single (hrsymm h₂)).trans ih)
-
 /-- A vertex of `Δ` adjacent to a member of a connected component lies in
 the same component. -/
 private lemma mem_Delta0_of_adjacent (c : Hyp11 G) (h12 : Hyp12 c)
@@ -1756,7 +1436,7 @@ private lemma deltaNu_orthogonal (h12 : Hyp12 c) (hSC : Section3Hyp c)
             ((lambdaTwo c h12).1 (tH0 c) : ℂ) * μ.1 (tH0 c) := by
           simpa [lambdaTwoMul, LambdaChar] using congrFun hEq (tH0 c)
         rw [hEq']
-        rw [lambdaTwo_val_tH0_eq_neg_one c h12 hSC hS4]
+        rw [lambdaTwo_val_tH0_neg_one c h12 hSC hS4]
         rw [hμt]
         rw [hdeg]
         ring_nf
@@ -2434,11 +2114,6 @@ private lemma pmIrr_sign_smul {χ : ClassFunction G} (hχ : IsIrreducibleCharact
     rw [h]
     simpa using hχ
 
-/-- The product of two signs is a sign. -/
-private lemma mul_sign_one_or_neg_one {a b : ℤ} (ha : a = 1 ∨ a = -1)
-    (hb : b = 1 ∨ b = -1) : a * b = 1 ∨ a * b = -1 := by
-  rcases ha with ha | ha <;> rcases hb with hb | hb <;> simp [ha, hb]
-
 omit [Fintype G] in
 /-- Swapping the second and third terms of a four-term signed sum. -/
 private lemma four_sum_swap_mid {δ : ClassFunction G} {p q r s : Irr G}
@@ -2684,17 +2359,17 @@ private lemma fixed_signed_three_pattern
   let ψ₃ : ClassFunction G := ((t₃ 0 * t₃ 3 : ℤ) : ℂ) • g.1
   have hχ₁pm : IsPMIrr G χ₁ := Or.inl a.2
   have hχ₂pm : IsPMIrr G χ₂ := by
-    simpa [χ₂] using pmIrr_sign_smul b.2 (mul_sign_one_or_neg_one (ht₁ 0) (ht₁ 1))
+    simpa [χ₂] using pmIrr_sign_smul b.2 (sign_mul_sign (ht₁ 0) (ht₁ 1))
   have hχ₃pm : IsPMIrr G χ₃ := by
-    simpa [χ₃] using pmIrr_sign_smul c₀.2 (mul_sign_one_or_neg_one (ht₁ 0) (ht₁ 2))
+    simpa [χ₃] using pmIrr_sign_smul c₀.2 (sign_mul_sign (ht₁ 0) (ht₁ 2))
   have hψ₁pm : IsPMIrr G ψ₁ := by
-    simpa [ψ₁] using pmIrr_sign_smul d.2 (mul_sign_one_or_neg_one (ht₁ 0) (ht₁ 3))
+    simpa [ψ₁] using pmIrr_sign_smul d.2 (sign_mul_sign (ht₁ 0) (ht₁ 3))
   have hφpm : IsPMIrr G φ := by
-    simpa [φ] using pmIrr_sign_smul e.2 (mul_sign_one_or_neg_one (ht₂ 0) (ht₂ 2))
+    simpa [φ] using pmIrr_sign_smul e.2 (sign_mul_sign (ht₂ 0) (ht₂ 2))
   have hψ₂pm : IsPMIrr G ψ₂ := by
-    simpa [ψ₂] using pmIrr_sign_smul f.2 (mul_sign_one_or_neg_one (ht₂ 0) (ht₂ 3))
+    simpa [ψ₂] using pmIrr_sign_smul f.2 (sign_mul_sign (ht₂ 0) (ht₂ 3))
   have hψ₃pm : IsPMIrr G ψ₃ := by
-    simpa [ψ₃] using pmIrr_sign_smul g.2 (mul_sign_one_or_neg_one (ht₃ 0) (ht₃ 3))
+    simpa [ψ₃] using pmIrr_sign_smul g.2 (sign_mul_sign (ht₃ 0) (ht₃ 3))
   have hsq11 : t₁ 0 * t₁ 0 = (1 : ℤ) := by
     rcases ht₁ 0 with h | h <;> simp [h]
   have hsq12 : t₁ 1 * t₁ 1 = (1 : ℤ) := by
@@ -6333,7 +6008,7 @@ private lemma classSum_scalar_congr
       simpa [hxs] using hodd
     rcases odd_class_common_reduction c hS4 hoddx with ⟨b, hb⟩
     have hbH0 : (b : G) ∈ c.H0 :=
-      U_le_H0 c (mem_U_of_mem_B_s4 c b.2)
+      U_le_H0 c (mem_U_of_mem_B c b.2)
     have hsc₀ : CongruentModTwo
         (Theory.Character.classSumScalar (ρ := ρ₀) s) (χ₀ x) := by
       simpa [hxs] using ((classSumScalar_congruent_character_of_odd_degree_and_class
@@ -6523,7 +6198,7 @@ private lemma t_fixed_of_deltaNu_eq_fixed
         κ.1 (tH0 c) = ((lambdaTwo c h12).1 (tH0 c) : ℂ) *
             ν.1 (tH0 c) := by simp [κ, lambdaTwoMul, LambdaChar]
         _ = (-1 : ℂ) * ν.1 (tH0 c) := by
-              rw [lambdaTwo_val_tH0_eq_neg_one c h12 hSC hS4]
+              rw [lambdaTwo_val_tH0_neg_one c h12 hSC hS4]
         _ = ν.1 1 := by rw [hneg]; ring
         _ = κ.1 1 := hdeg.symm
     have hδκ : deltaNu c h12 κ = -deltaNu c h12 ν := by
@@ -6687,7 +6362,7 @@ private lemma fixed_tetrahedron_contradiction
   have h41g := lemma_4_1 c h12 hSC hS4 (χ := g.1) (Or.inl g.2) hBgne
   have h41a := lemma_4_1 c h12 hSC hS4 (χ := a.1) (Or.inl a.2) hBane
   have hbH0 : ∀ u : ↥c.B, (u : G) ∈ c.H0 := fun u =>
-    U_le_H0 c (mem_U_of_mem_B_s4 c u.2)
+    U_le_H0 c (mem_U_of_mem_B c u.2)
   have hdB : ∀ u : ↥c.B,
       CongruentModTwo (d.1 (u : G)) ((nuHat c h12 ν₁).1 u) := by
     intro u

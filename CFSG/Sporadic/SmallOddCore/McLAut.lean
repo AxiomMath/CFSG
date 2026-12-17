@@ -79,3 +79,24 @@ theorem mcl_not_comm :
   exact mul_ne_mul_of_orderOf_commutator hc (by norm_num) h'
 
 end CFSG.Sporadic.SmallOddCore
+
+end
+
+namespace CFSG.LocalAnalysis.AGL81TheoremCD.Section14.CentralLift
+
+public theorem center_native_mcl :
+    Subgroup.center CFSG.Blueprint.NativeSporadic.McL = ⊥ := by
+  have : IsSimpleGroup CFSG.Blueprint.NativeSporadic.McL :=
+    CFSG.Sporadic.McL.isSimpleGroup_McL
+  have hnoncomm : ¬ IsMulCommutative CFSG.Blueprint.NativeSporadic.McL := by
+    intro hcomm
+    have := hcomm
+    have hp : (Nat.card CFSG.Blueprint.NativeSporadic.McL).Prime :=
+      (Group.is_simple_iff_prime_card).mp (CFSG.Sporadic.McL.isSimpleGroup_McL)
+    rw [CFSG.Sporadic.McL.card_McL] at hp
+    have h2dvd : 2 ∣ (898128000 : ℕ) := by norm_num
+    have h := (Nat.dvd_prime (p := 898128000) (m := 2) hp).mp h2dvd
+    omega
+  exact TauCeti.IsSimpleGroup.center_eq_bot_of_not_isMulCommutative hnoncomm
+
+end CFSG.LocalAnalysis.AGL81TheoremCD.Section14.CentralLift

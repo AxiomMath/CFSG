@@ -11,7 +11,6 @@ public section
 namespace CFSG.RankThree.GF2n.Stroth80
 
 open CFSG CFSG.CGT.Timmesfeld75 CFSG.Open CFSG.Assembly.LowTwoRank
-open CFSG.RankThree.GroupTheory.SteinbergBY (isPGroup_inSubgroup_pCore)
 open CFSG.ClassicalGroups.Symplectic
 open scoped commutatorElement Matrix
 
@@ -55,7 +54,7 @@ theorem sec8_irred_W1V1 (h34 : Stroth34Statement) (hRoot : Stroth310RootStatemen
   have hLR : LB M Q B ≤ Rt M (LB M Q B) t := le_Rt (M := M) (LB M Q B) ht
   have hLCR : LB M Q (conjSubgroup r B) ≤ Rt M (LB M Q B) t :=
     hc.LB_conj_le_Rt_of_mem ht hrR
-  have hQN : Q ≤ hc.CN t := sec8_Q_le_CN hc ht
+  have hQN : Q ≤ hc.CN t := endgO_Q_le_CN hc ht
   have hL2 : ((LB M Q (conjSubgroup r B)).subgroupOf (Rt M (LB M Q B) t)).map φ =
       LspGL m K u' := by
     rw [hc.LB_conj hrM]

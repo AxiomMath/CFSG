@@ -3,6 +3,7 @@ module
 public import CFSG.Quasithin.Vol2.Ch7Lem761
 public import CFSG.Quasithin.Vol2.Ch7QuadPair
 public import CFSG.Quasithin.Background.HSL3Inner
+import CFSG.Shared.GroupTheory.ElementaryAbelianTransport_2
 
 public section
 
@@ -39,7 +40,7 @@ theorem offender_quad_761 (h37 : A37ForSQTK) (h38 : A38ForSQTK) (h39 : A39ForSQT
   have hVg : IsElemAbelian 2 (conjSubgroup (fsuV T I) g) := isElemAbelian_conjSubgroup hV g
   have hAN : A ≤ Subgroup.normalizer (fsuV T I : Set G) := inf_le_right
   have hA2 : IsElemAbelian2 (autI hV A) :=
-    isElemAbelian2_autI hV (B2F.isElemAbelian_mono inf_le_left hVg) hAN
+    isElemAbelian2_autI hV (Fan86.Sigma3.elem_mono inf_le_left hVg) hAN
   obtain ⟨hquad, x, hxA, y, hyA, hx1, hy1, h32⟩ :=
     SL3One.H4_SL3One_inner hL3 hφN hinf hsup hniso hAL hA2 hcardA
   have hT := hypE322_of_fsu hyp.fsu hV hN
@@ -115,8 +116,8 @@ theorem isPGroup_sup_conj_761 (h37 : A37ForSQTK) (h38 : A38ForSQTK) (h39 : A39Fo
   obtain ⟨-, hq'', -, -⟩ :=
     offender_quad_761 h37 h38 h39 hmod h734 h771 hyp h731 hrow hV hinv
   have hVg := isElemAbelian_conjSubgroup hV g
-  have hpV : IsPGroup 2 (fsuV T I) := B2F.isPGroup_of_isElemAbelian hV
-  have hpVg : IsPGroup 2 (conjSubgroup (fsuV T I) g) := B2F.isPGroup_of_isElemAbelian hVg
+  have hpV : IsPGroup 2 (fsuV T I) := G92.isPGroup_two_of_elem hV
+  have hpVg : IsPGroup 2 (conjSubgroup (fsuV T I) g) := G92.isPGroup_two_of_elem hVg
   have hmA : mQuot (conjSubgroup (fsuV T I) g)
       (conjSubgroup (fsuV T I) g ⊓ Subgroup.normalizer (fsuV T I : Set G)) = 1 := by
     have h := hg.2

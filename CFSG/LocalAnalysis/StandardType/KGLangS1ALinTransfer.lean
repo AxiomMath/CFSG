@@ -6,6 +6,7 @@ import CFSG.LocalAnalysis.ComponentInitial.LinearHigherAutomorphismTransport
 import CFSG.LocalAnalysis.SeitzReduction.LinearPilotGlobalNormalSubfield
 import CFSG.LocalAnalysis.StandardType.GGTableBTypeALift
 import CFSG.Open.QuasithinDefs
+import CFSG.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
 
 public section
 
@@ -39,13 +40,13 @@ theorem kgLangS1A_pslRingCongr_conjAut
       (CFSG.SeitzReduction.LinearPilot.projMap d (τ : F₀ →+* E) x)
   simpa only [map_one, pow_zero, mul_one] using h.symm
 
-private theorem kgLangS1ALinTransferAux_conjAut_mul_inv_eq
+public theorem kgLangS1ALinTransferAux_conjAut_mul_inv_eq
     {d : ℕ} {K : Type} [Field K] (A B : GL (Fin d) K) :
     LinearFlag.conjAut d K A * LinearFlag.conjAut d K B * (LinearFlag.conjAut d K A)⁻¹ =
       LinearFlag.conjAut d K (A * B * A⁻¹) := by
   rw [← map_inv, ← map_mul, ← map_mul]
 
-private theorem kgLangS1ALinTransferAux_conj_std
+public theorem kgLangS1ALinTransferAux_conj_std
     {d : ℕ} {K : Type} [Field K] (A : GL (Fin d) K) (σ : K ≃+* K) (ε : ℕ) (hε : ε ≤ 1)
     (X : GL (Fin d) K) :
     (LinearFlag.conjAut d K A * LinearFlag.fieldAut d K σ * LinearFlag.dualAut d K ^ ε) *
@@ -108,63 +109,6 @@ private theorem kgLangS1ALinTransferAux_conj_std
                 Matrix.GeneralLinearGroup.inverseTranspose
                   (Matrix.GeneralLinearGroup.map (σ : K →+* K) X) from
                 Matrix.GeneralLinearGroup.map_inverseTranspose (σ : K →+* K) X]
-
-private theorem kgLangS1ALinTransferAux_scalar_comm
-    {d : ℕ} {K : Type} [Field K] (u : Kˣ) (X : GL (Fin d) K) :
-    Matrix.GeneralLinearGroup.scalar (Fin d) u * X =
-      X * Matrix.GeneralLinearGroup.scalar (Fin d) u := by
-  apply Units.ext
-  simp only [Matrix.GeneralLinearGroup.coe_mul, Matrix.GeneralLinearGroup.coe_scalar]
-  exact Matrix.scalar_comm (u : K) (fun r' => Commute.all (u : K) r')
-    (X : Matrix (Fin d) (Fin d) K)
-
-private theorem kgLangS1ALinTransferAux_exists_scalar_of_conjAut_eq
-    {d : ℕ} {K : Type} [Field K] [Finite K] (hd : 0 < d) {X Y : GL (Fin d) K}
-    (h : LinearFlag.conjAut d K X = LinearFlag.conjAut d K Y) :
-    ∃ u : Kˣ, X = Matrix.GeneralLinearGroup.scalar (Fin d) u * Y := by
-  have h1 : LinearFlag.conjAut d K (Y⁻¹ * X) = 1 := by
-    rw [map_mul, map_inv, h, inv_mul_cancel]
-  obtain ⟨c, hc⟩ := CFSG.StandardType.TypeA.exists_scalar_of_conjAut_eq_one h1
-  obtain ⟨u, hu⟩ := CFSG.StandardType.TypeA.exists_unit_of_scalar hd hc
-  refine ⟨u, ?_⟩
-  calc X = Y * (Y⁻¹ * X) := by group
-    _ = Y * Matrix.GeneralLinearGroup.scalar (Fin d) u := by rw [hu]
-    _ = Matrix.GeneralLinearGroup.scalar (Fin d) u * Y :=
-          (kgLangS1ALinTransferAux_scalar_comm u Y).symm
-
-private theorem kgLangS1ALinTransferAux_commute_scalar_mul
-    {d : ℕ} {K : Type} [Field K] {X Y : GL (Fin d) K} (h : X * Y = Y * X) (u v : Kˣ) :
-    (Matrix.GeneralLinearGroup.scalar (Fin d) u * X) *
-        (Matrix.GeneralLinearGroup.scalar (Fin d) v * Y) =
-      (Matrix.GeneralLinearGroup.scalar (Fin d) v * Y) *
-        (Matrix.GeneralLinearGroup.scalar (Fin d) u * X) := by
-  have hX : Matrix.GeneralLinearGroup.scalar (Fin d) v * X =
-      X * Matrix.GeneralLinearGroup.scalar (Fin d) v :=
-    kgLangS1ALinTransferAux_scalar_comm v X
-  have hY : Matrix.GeneralLinearGroup.scalar (Fin d) u * Y =
-      Y * Matrix.GeneralLinearGroup.scalar (Fin d) u :=
-    kgLangS1ALinTransferAux_scalar_comm u Y
-  have huv : Matrix.GeneralLinearGroup.scalar (Fin d) u *
-      Matrix.GeneralLinearGroup.scalar (Fin d) v =
-      Matrix.GeneralLinearGroup.scalar (Fin d) v *
-        Matrix.GeneralLinearGroup.scalar (Fin d) u :=
-    kgLangS1ALinTransferAux_scalar_comm u (Matrix.GeneralLinearGroup.scalar (Fin d) v)
-  calc (Matrix.GeneralLinearGroup.scalar (Fin d) u * X) *
-        (Matrix.GeneralLinearGroup.scalar (Fin d) v * Y)
-      = Matrix.GeneralLinearGroup.scalar (Fin d) u *
-          (Matrix.GeneralLinearGroup.scalar (Fin d) v * X) * Y := by rw [hX]; group
-    _ = (Matrix.GeneralLinearGroup.scalar (Fin d) u *
-          Matrix.GeneralLinearGroup.scalar (Fin d) v) * (X * Y) := by group
-    _ = (Matrix.GeneralLinearGroup.scalar (Fin d) v *
-          Matrix.GeneralLinearGroup.scalar (Fin d) u) * (X * Y) := by rw [huv]
-    _ = (Matrix.GeneralLinearGroup.scalar (Fin d) v *
-          Matrix.GeneralLinearGroup.scalar (Fin d) u) * (Y * X) := by rw [h]
-    _ = Matrix.GeneralLinearGroup.scalar (Fin d) v *
-          (Matrix.GeneralLinearGroup.scalar (Fin d) u * Y) * X := by group
-    _ = Matrix.GeneralLinearGroup.scalar (Fin d) v *
-          (Y * Matrix.GeneralLinearGroup.scalar (Fin d) u) * X := by rw [hY]
-    _ = (Matrix.GeneralLinearGroup.scalar (Fin d) v * Y) *
-          (Matrix.GeneralLinearGroup.scalar (Fin d) u * X) := by group
 
 private theorem kgLangS1ALinTransferAux_star_comm
     {d : ℕ} {K : Type} [Field K] (σ : K ≃+* K) {ε : ℕ} (hε : ε ≤ 1)
@@ -249,9 +193,9 @@ theorem kgLangS1A_commute_transfer {d : ℕ} {F₀ E : Type} [Field F₀] [Finit
   have hβstd' : β * LinearFlag.conjAut d E h * β⁻¹ = LinearFlag.conjAut d E Ph := by
     rw [hβ]
     exact kgLangS1ALinTransferAux_conj_std A σ ε hε h
-  obtain ⟨u, hu⟩ := kgLangS1ALinTransferAux_exists_scalar_of_conjAut_eq hd0
+  obtain ⟨u, hu⟩ := TypeA.exists_scalar_mul_of_conjAut_eq hd0
     (hβconj.symm.trans hβstd)
-  obtain ⟨v, hv⟩ := kgLangS1ALinTransferAux_exists_scalar_of_conjAut_eq hd0
+  obtain ⟨v, hv⟩ := TypeA.exists_scalar_mul_of_conjAut_eq hd0
     (hβconj'.symm.trans hβstd')
   have hPgPh : Pg * Ph = Ph * Pg := by
     have hstar : Star g * Star h = Star h * Star g := by
@@ -274,7 +218,7 @@ theorem kgLangS1A_commute_transfer {d : ℕ} {F₀ E : Type} [Field F₀] [Finit
       (Matrix.GeneralLinearGroup.map (τ : F₀ →+* E) N) *
       (Matrix.GeneralLinearGroup.map (τ : F₀ →+* E) M) := by
     rw [hu, hv]
-    exact kgLangS1ALinTransferAux_commute_scalar_mul hPgPh u v
+    exact glScalar_mul_commute hPgPh u v
   rw [← map_mul, ← map_mul] at hcomm
   exact Matrix.GeneralLinearGroup.map_injective τ.injective hcomm
 

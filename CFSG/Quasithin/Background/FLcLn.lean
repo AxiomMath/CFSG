@@ -3,6 +3,9 @@ module
 public import CFSG.Quasithin.Background.FLcAbs
 public import CFSG.Quasithin.Background.FLcNat
 public import CFSG.Quasithin.Background.FLcAut
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Cyclic.Subgroup
 
 public section
 
@@ -12,16 +15,6 @@ open CFSG.Quasithin CFSG.QuasithinUnique CFSG.LocalAnalysis.ComponentInitial.Lin
   CFSG.LieType.BorelTits
 
 variable {A : Type} [Group A]
-
-theorem le_normalizer_of_conj_mem {X L : Subgroup A}
-    (h : ∀ x ∈ X, ∀ l ∈ L, x * l * x⁻¹ ∈ L) : X ≤ Subgroup.normalizer (L : Set A) := by
-  intro x hx
-  rw [Subgroup.mem_normalizer_iff]
-  intro l
-  refine ⟨h x hx l, fun hl => ?_⟩
-  have := h x⁻¹ (X.inv_mem hx) _ hl
-  have e : x⁻¹ * (x * l * x⁻¹) * x⁻¹⁻¹ = l := by group
-  rwa [e] at this
 
 theorem conjSub_eq_of_conj_mem {S P : Subgroup A}
     (h : ∀ s ∈ S, ∀ p ∈ P, s * p * s⁻¹ ∈ P) {s : A} (hs : s ∈ S) : conjSub s P = P := by
@@ -35,29 +28,6 @@ theorem conjSub_eq_of_conj_mem {S P : Subgroup A}
   · intro hx
     have := h s⁻¹ (S.inv_mem hs) _ hx
     simpa using this
-
-theorem le_normalizer_of_conj_mem' {S P : Subgroup A}
-    (h : ∀ s ∈ S, ∀ p ∈ P, s * p * s⁻¹ ∈ P) : S ≤ Subgroup.normalizer (P : Set A) :=
-  le_normalizer_of_conj_mem h
-
-theorem mem_sup_prod_of_conj {L S : Subgroup A} (hn : ∀ s ∈ S, ∀ l ∈ L, s * l * s⁻¹ ∈ L) :
-    ∀ x ∈ L ⊔ S, ∃ l ∈ L, ∃ s ∈ S, x = l * s := by
-  let LS : Subgroup A :=
-    { carrier := {x | ∃ l ∈ L, ∃ s ∈ S, x = l * s}
-      one_mem' := ⟨1, L.one_mem, 1, S.one_mem, by simp⟩
-      mul_mem' := by
-        rintro _ _ ⟨l, hl, s, hs, rfl⟩ ⟨l', hl', s', hs', rfl⟩
-        refine ⟨l * (s * l' * s⁻¹), L.mul_mem hl (hn s hs l' hl'), s * s', S.mul_mem hs hs', ?_⟩
-        group
-      inv_mem' := by
-        rintro _ ⟨l, hl, s, hs, rfl⟩
-        refine ⟨s⁻¹ * l⁻¹ * s⁻¹⁻¹, ?_, s⁻¹, S.inv_mem hs, ?_⟩
-        · exact hn s⁻¹ (S.inv_mem hs) l⁻¹ (L.inv_mem hl)
-        · group }
-  have hle : L ⊔ S ≤ LS :=
-    sup_le (fun l hl => ⟨l, hl, 1, S.one_mem, by simp⟩) (fun s hs => ⟨1, L.one_mem, s, hs, by simp⟩)
-  intro x hx
-  exact hle hx
 
 theorem center_trivial_of_equiv {H : Type*} [Group H] {n : ℕ} (e : H ≃* SLt n) {z : H}
     (hz : ∀ h : H, h * z = z * h) : z = 1 := by
@@ -223,7 +193,7 @@ theorem cutsOf_flip_invariant [Finite A] {L X S : Subgroup A} {n : ℕ} (hn : 3 
     (hS : IsSylowTwoOf S X) (hXLS : X ≤ L ⊔ S) (hO2 : CFSG.Open.pCoreOf 2 X = ⊥) {s : A}
     (hsS : s ∈ S) (hsL : s ∉ L) {Q : Subgroup A} (hBQ : S ⊓ L ≤ Q)
     (hQn : ∀ s ∈ S, ∀ q ∈ Q, s * q * s⁻¹ ∈ Q) : D.cutsOf Q = flipNodes n (D.cutsOf Q) := by
-  have hsN : s ∈ Subgroup.normalizer (L : Set A) := le_normalizer_of_conj_mem hLn (hS.1 hsS)
+  have hsN : s ∈ Subgroup.normalizer (L : Set A) := CFSG.le_normalizer_of_conj hLn (hS.1 hsS)
   have h1 := D.cutsOf_conjSub inf_le_right s hsN
     (autOf_swap hn D hLX hLn hS hXLS hO2 hsS hsL hsN) hBQ
   rwa [conjSub_eq_of_conj_mem hQn hsS] at h1

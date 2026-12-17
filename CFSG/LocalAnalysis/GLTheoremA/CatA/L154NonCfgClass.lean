@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.L154NonCfgE7
+import CFSG.Mathlib.Algebra.CharP.Invertible
 
 public section
 
@@ -126,9 +127,9 @@ theorem l154_rootCount_le_of_dShape_D4 {Ψ : Set (Fin Tag.D4.rank → ℤ)} (hD 
 theorem l154_cls_aux {τ : Tag} {L : Type} [Field L] [IsAlgClosed L] {p₀ p : ℕ}
     {S : LangSetup τ L p₀} {a : Fin τ.rank → Lˣ} {i : KernelComponent (rootCharHom a)}
     (hcls : L154Cls S p a i) : ((p : ℕ) : L) ≠ 0 ∧ rootDiagUnit τ a ^ p = 1 :=
-  ⟨natCast_ne_zero_of_ringChar_ne hcls.prime
+  ⟨famComp_natCast_ne_zero_of_ringChar_ne hcls.prime
     (ringChar_ne_of_pow_eq_one hcls.prime hcls.pow hcls.ne_one),
-    rootDiagUnit_pow_eq_one_of_forall hcls.pow⟩
+    HardMathSupport.Dickson.Sec6.I1431.excOth_rootDiagUnit_pow_eq_one hcls.pow⟩
 
 variable {L : Type} [Field L] [IsAlgClosed L] [CharP L 2] {p₀ p : ℕ}
 

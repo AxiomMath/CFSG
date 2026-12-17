@@ -3,6 +3,7 @@ module
 public import CFSG.CharacterTheory.Wreathed.OriginalAllPrimeLocalQDCharPower
 public import CFSG.CharacterTheory.Wreathed.OriginalAllPrimeTIFactsModel
 public import CFSG.CharacterTheory.Wreathed.OriginalAllPrimeModelSignalizersBasic
+import CFSG.Mathlib.LinearAlgebra.Projectivization.PSL.PSL2
 
 public section
 
@@ -126,7 +127,7 @@ theorem dvd_of_hasQCharPower [Finite G] (σ : Setting G) (φ : σ.N →* X)
     rw [← MonoidHom.comap_ker]
     exact (hON.of_dvd_nat (Subgroup.card_dvd_of_le hker)).of_dvd_nat
       (Subgroup.card_comap_dvd_of_injective _ _ (centralizerToN_injective σ hxH))
-  have hθO : (φ.comp ι).ker ≤ CFSG.oddCore K := le_oddCore_of_normal inferInstance hθodd
+  have hθO : (φ.comp ι).ker ≤ CFSG.oddCore K := ComponentClassification.UnbalancedCatalog.EvenCatalog.le_oddCore_of_normal inferInstance hθodd
   let α₀ : P₀ →* X := (φ.comp ι).comp P₀.subtype
   have hα₀ : α₀.range ≤ j.range := by
     have : Group.IsPerfect α₀.range := Group.IsPerfect.ofSurjective α₀.rangeRestrict_surjective
@@ -177,7 +178,7 @@ theorem dvd_of_hasQCharPower [Finite G] (σ : Setting G) (φ : σ.N →* X)
     exact hβ x
   have hβodd : Odd (Nat.card β.ker) := by
     rw [hβker]
-    exact (CFSG.ABGDGroups.odd_card_oddCore K).of_dvd_nat
+    exact (ClassicalInvolution.QuaternionStructure.odd_natCard_oddCore K).of_dvd_nat
       (Subgroup.card_comap_dvd_of_injective _ _ P₀.subtype_injective)
   have hdvd := card_dvd_of_perfect_of_ker_le hp hpodd hf hcard h7 α β hβs hker' hβodd
   rwa [hF'card] at hdvd

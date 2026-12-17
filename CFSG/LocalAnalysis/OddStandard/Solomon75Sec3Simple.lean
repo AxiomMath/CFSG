@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.OddStandard.Solomon75Thm11Reduction
 public import CFSG.LocalAnalysis.OddStandard.Solomon75Thm11Skeleton
 public import CFSG.LocalAnalysis.OddStandard.Solomon75LPlusAmbient
 public import CFSG.LocalAnalysis.OddStandard.Solomon75Sec3Quot
+import CFSG.Shared.ClassicalInvolution.LBalance.Main_2
 
 public section
 
@@ -16,19 +17,6 @@ open scoped commutatorElement
 section Narrow
 
 variable {X : Type} [Group X] [Finite X]
-
-theorem le_pLayer_of_isPComponent_cen {t : X} (ht : orderOf t = 2) {L : Subgroup X}
-    (hLC : L ≤ centralizer ({t} : Set X))
-    (hL : IsPComponent 2 (L.subgroupOf (centralizer ({t} : Set X)))) : L ≤ pLayer X 2 := by
-  have h1 : L.subgroupOf (centralizer ({t} : Set X)) ≤ pLayer ↥(centralizer ({t} : Set X)) 2 :=
-    le_sSup hL
-  have h2 := Subgroup.map_mono (f := (centralizer ({t} : Set X)).subtype) h1
-  rw [Subgroup.map_subgroupOf_eq_of_le hLC] at h2
-  have hB : IsPGroup 2 (zpowers t) := IsPGroup.of_card (n := 1) (by
-    rw [Nat.card_zpowers, ht, pow_one])
-  have h3 := layer_balance (zpowers t) hB
-  rw [ComponentClassification.UnbalancedLayer.centralizer_zpowers_eq] at h3
-  exact h2.trans h3
 
 theorem isPComponent_of_isPComponent_subgroupOf_top {L : Subgroup X}
     (hL : IsPComponent 2 (L.subgroupOf (⊤ : Subgroup X))) : IsPComponent 2 L := by
@@ -56,7 +44,7 @@ theorem SolMinCEx.not_le_of_subnormal_of_isAhatIntr (h : SolMinCEx X) (ht : orde
 
 theorem SolMinCEx.layer_eq_top_of_isAhatIntr (h : SolMinCEx X) (ht : orderOf t = 2)
     (hL : IsAhatIntr X t L) (hnot : ¬ L ≤ KProd X) : layer X = ⊤ := by
-  have hLp : L ≤ pLayer X 2 := le_pLayer_of_isPComponent_cen ht hL.1 hL.2.2.1
+  have hLp : L ≤ pLayer X 2 := FooteLit.le_pLayer_of_isPComponent_centralizer_singleton ht hL.1 hL.2.2.1
   have hpl : pLayer X 2 = ⊤ := by
     by_contra hne
     have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
@@ -188,7 +176,7 @@ theorem SolMinCEx.center_eq_bot_of_isAhatIntr (h : SolMinCEx X) (ht : orderOf t 
     LocalAnalysis.ComponentInitial.isPComponent_of_isComponent_of_not_le 2 hcomp (fun hle => by
       rw [hbot2] at hle
       exact ht1 (Subgroup.mem_bot.mp (hle (Subgroup.mem_top t))))
-  obtain ⟨f⟩ := nonempty_quotPPrimeCore_equiv (Subgroup.topEquiv.symm : X ≃* ↥(⊤ : Subgroup X))
+  obtain ⟨f⟩ := Stage2.Local.Prop28.quot_pPrimeCore_congr (Subgroup.topEquiv.symm : X ≃* ↥(⊤ : Subgroup X))
   let e1 : X ⧸ pPrimeCore 2 X ≃* X :=
     (QuotientGroup.quotientMulEquivOfEq hbot2).trans QuotientGroup.quotientBot
   have hKT' : IsKType (↥(⊤ : Subgroup X) ⧸ pPrimeCore 2 ↥(⊤ : Subgroup X)) :=

@@ -25,12 +25,15 @@ public import CFSG.LocalAnalysis.SectionRank.CentralLift
 public import CFSG.LocalAnalysis.ZStar.BrauerSylowFusion
 public import CFSG.LocalAnalysis.ZStar.PrincipalBlockTraceApplication
 public import CFSG.Open.QuasithinDefs
-public import CFSG.Permutation.AlternatingAutomorphism
 public import CFSG.RankThree.PartOne.KC.LinearCommutantSemi
 public import CFSG.Sporadic.Th.F2Spec
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.External.Huppert.IV.theorem_3_3
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.PFchapter1section3.Basic
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.PFchapter2.Basic
+public import CFSG.Permutation.AlternatingAutomorphism.JohnsonGraphAction
+public import CFSG.Permutation.AlternatingAutomorphism.JohnsonGraphIso
+public import CFSG.Permutation.AlternatingAutomorphism.ThreeCycle
+public import CFSG.Permutation.AlternatingAutomorphism.ThreeCyclesPreserved
 
 public section
 
@@ -182,7 +185,7 @@ theorem thU_mK_ne_one (hp2 : p ≠ 2) : thU p f K (mK h P hP hl hbl) ≠ 1 := by
     rw [zero_pow (by norm_num)] at hl
     exact one_ne_zero (by linear_combination hl : (1 : K) = 0)
   have h2 : (2 : K) * l = 0 := by linear_combination h1
-  exact (mul_ne_zero (two_ne_zero_of_odd h hp2) hl0) h2
+  exact (mul_ne_zero (GH74.Generic.BProg.B3.S45EvenN5D8.two_ne_zero_of_prime_ne_two h hp2) hl0) h2
 
 include hl hbl in
 theorem thU_mA_pow {m : ℕ} (hm : 2 ≤ m) (hzl : z ^ 2 ^ (m - 1) = l ∨ z ^ 2 ^ (m - 1) = -l) :
@@ -280,7 +283,7 @@ theorem not_conjU (hp2 : p ≠ 2) (hq : p ^ f % 4 = 1) {Y : unitarySU p f K 4}
     rw [hs, pow_succ, pow_mul,
       show (c : K) ^ 4 = 1 by linear_combination ((c : K) * c - 1) * hcc, one_pow, one_mul]
   rw [hbc', hcc] at hbc
-  exact two_ne_zero_of_odd h hp2 (by linear_combination -hbc)
+  exact GH74.Generic.BProg.B3.S45EvenN5D8.two_ne_zero_of_prime_ne_two h hp2 (by linear_combination -hbc)
 
 end U4M
 

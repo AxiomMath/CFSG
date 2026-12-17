@@ -1,6 +1,7 @@
 module
 
 public import CFSG.GH74.Uniqueness.Bender.Core
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -12,25 +13,9 @@ section Basic
 
 variable {G : Type*} [Group G]
 
-theorem comm_of_mul_self_eq_one {a b : G} (ha : a * a = 1) (hb : b * b = 1)
-    (hab : a * b * (a * b) = 1) : a * b = b * a := by
-  have h1 : a⁻¹ = a := inv_eq_of_mul_eq_one_right ha
-  have h2 : b⁻¹ = b := inv_eq_of_mul_eq_one_right hb
-  have h3 : (a * b)⁻¹ = a * b := inv_eq_of_mul_eq_one_right hab
-  rw [mul_inv_rev, h1, h2] at h3
-  exact h3.symm
-
-theorem isPGroup_two_zpowers_of_mul_self_eq_one {z : G} (hz : z * z = 1) :
-    IsPGroup 2 (zpowers z) := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  by_cases hz1 : z = 1
-  · exact IsPGroup.of_card (n := 0) (by rw [Nat.card_zpowers, hz1, orderOf_one, pow_zero])
-  · have hord : orderOf z = 2 := orderOf_eq_prime (by rw [sq]; exact hz) hz1
-    exact IsPGroup.of_card (n := 1) (by rw [Nat.card_zpowers, hord, pow_one])
-
 theorem mem_sylow_of_mem_normalizer [Finite G] (S : Sylow 2 G) {z : G} (hz : z * z = 1)
     (hzN : z ∈ normalizer ((S : Subgroup G) : Set G)) : z ∈ (S : Subgroup G) := by
-  have hP := isPGroup_two_zpowers_of_mul_self_eq_one hz
+  have hP := isPGroup_two_zpowers_of_mul_self hz
   have hzN' : z ∈ normalizer (S : Set G) := hzN
   have h1 : z ∈ zpowers z ⊓ normalizer (S : Set G) := ⟨Subgroup.mem_zpowers z, hzN'⟩
   rw [hP.inf_normalizer_sylow S] at h1

@@ -1,7 +1,8 @@
 module
 
 public import CFSG.Quasithin.Vol2.GoldschmidtF431D4AutPt
-public import Certificates.Certificate4239
+import Certificates.Kernel.S63K.K4239
+public import Certificates.Data.D4HexLineChar
 
 public section
 
@@ -16,7 +17,7 @@ section Char
 theorem lineChar_parts : lineKleinOK cz.T = true ∧ kleinLineOK cz = true := by
   have h : lineCharOn cz = true := by
     rw [cz_eq]
-    exact Certificates.certificate4239
+    exact CertificateChecks.KernelS63.K4239.c4239
   simpa only [lineCharOn, Bool.and_eq_true] using h
 
 theorem lineKlein_spec {l : ℕ} (hl : l < 2457) :

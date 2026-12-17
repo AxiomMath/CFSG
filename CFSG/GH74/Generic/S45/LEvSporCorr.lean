@@ -63,15 +63,11 @@ theorem Corr.card_eq {A : Subgroup G} {A' : Subgroup G'} (h : Corr ψ A A') :
   obtain ⟨f⟩ := h.nonempty_mulEquiv
   exact Nat.card_congr f.toEquiv
 
-theorem IsElementaryAbelian.of_mulEquiv {p : ℕ} {A B : Type*} [Group A] [Group B] (f : A ≃* B)
-    (h : IsElementaryAbelian p B) : IsElementaryAbelian p A :=
-  CFSG.IsElementaryAbelian.of_mulEquiv f.symm h
-
 theorem Corr.isElementaryAbelian_iff {A : Subgroup G} {A' : Subgroup G'} (h : Corr ψ A A') {p : ℕ} :
     IsElementaryAbelian p ↥A ↔ IsElementaryAbelian p ↥A' := by
   obtain ⟨f⟩ := h.nonempty_mulEquiv
-  exact ⟨fun hA => IsElementaryAbelian.of_mulEquiv f.symm hA,
-    fun hA => IsElementaryAbelian.of_mulEquiv f hA⟩
+  exact ⟨fun hA => Quasithin.H13.NQBlock.isElementaryAbelian_of_mulEquiv_symm f.symm hA,
+    fun hA => Quasithin.H13.NQBlock.isElementaryAbelian_of_mulEquiv_symm f hA⟩
 
 theorem Corr.exists_of_le (ψ : ↥N ≃* ↥W) {A' : Subgroup G'} (h : A' ≤ W) :
     ∃ A : Subgroup G, Corr ψ A A' := by

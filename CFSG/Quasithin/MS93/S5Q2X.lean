@@ -60,7 +60,7 @@ theorem xq_inf_centralizer_le (h : PUHyp M T L) (hd : S5.IsSp4Data M T L 1 F a)
     have h1 : u' = u * c * c'⁻¹ := by rw [← hprod]; group
     rw [h1]
     have h2 : u * (c * c'⁻¹) = (c * c'⁻¹) * u :=
-      mul_comm_of_mem_Xq huX (mul_mem hcX (inv_mem hc'Z.1))
+      S33.xq_comm huX (mul_mem hcX (inv_mem hc'Z.1))
     calc u * c * c'⁻¹ * u⁻¹ = u * (c * c'⁻¹) * u⁻¹ := by group
       _ = c * c'⁻¹ := by rw [h2, mul_inv_cancel_right]
   have hL : (z : G) * u * (z : G)⁻¹ * u⁻¹ ∈ Subgroup.centralizer (L : Set G) := by
@@ -78,7 +78,7 @@ theorem xq_inf_centralizer_le (h : PUHyp M T L) (hd : S5.IsSp4Data M T L 1 F a)
 
 theorem zq_inf_centralizer_le_z0q (h : PUHyp M T L) :
     Zq M L ⊓ Subgroup.centralizer (M : Set G) ≤ Z0q M T := by
-  refine le_trans ?_ (le_normalClosureIn (PU.omegaOneCenterOf_le T |>.trans h.le))
+  refine le_trans ?_ (le_normalClosureIn (RankThree.PartTwo.Sec15.SimsBaumann.sbl2triv_omega_le T |>.trans h.le))
   rw [h.omegaOneCenterOf_eq]
   exact le_inf (inf_le_left.trans inf_le_left)
     (inf_le_right.trans (Subgroup.centralizer_le h.le))

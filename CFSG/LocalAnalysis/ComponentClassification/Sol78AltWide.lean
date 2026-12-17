@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.ComponentClassification.Sol78Maximal
 public import CFSG.LocalAnalysis.ComponentClassification.Sol78Basic
 public import CFSG.LocalAnalysis.ComponentInitial.CLSFourGroupLinearThreeFour
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Shared.Mathlib.Algebra.Group.Basic_3
 
 public section
 
@@ -51,11 +53,6 @@ theorem exists_sq_eq_one_of_independent {P : Type*} [Group P] {z : P} (hz : z * 
   simp only [mul_assoc]
   rw [hca, hzm, hzm, hba, hzm, hzz, hsq a ha', hcb, hzm, hzz, hsq b hb', hc', hz]
 
-theorem commute_of_mul_self {P : Type*} [Group P] {x y : P} (hx : x * x = 1) (hy : y * y = 1)
-    (hxy : x * y * (x * y) = 1) : x * y = y * x := by
-  have h := eq_inv_of_mul_eq_one_left hxy
-  rwa [mul_inv_rev, inv_eq_of_mul_eq_one_right hx, inv_eq_of_mul_eq_one_right hy] at h
-
 theorem exists_regular_triple {n : ℕ} (hn : 8 ≤ n) :
     ∃ a b c : alternatingGroup (Fin n), a * a = 1 ∧ b * b = 1 ∧ c * c = 1 ∧
       a * b = b * a ∧ a * c = c * a ∧ b * c = c * b ∧
@@ -64,7 +61,7 @@ theorem exists_regular_triple {n : ℕ} (hn : 8 ≤ n) :
       IsConj a (a * b * c) := by
   let w : ∀ {i j k l : Fin 8}, i ≠ j → k ≠ l → alternatingGroup (Fin 8) := fun {i j k l} h h' =>
     ⟨swap i j * swap k l,
-      UnbalancedGS.AlternatingModel.swap_mul_swap_mem_alternatingGroup h h'⟩
+      mem_alt8_of_two_swaps h h'⟩
   let a₀ : alternatingGroup (Fin 8) :=
     w (i := 0) (j := 1) (k := 2) (l := 3) (by decide) (by decide) *
       w (i := 4) (j := 5) (k := 6) (l := 7) (by decide) (by decide)
@@ -219,9 +216,9 @@ theorem three_le_pRank_of_card_center_le_two {Q : Type*} [Group Q] [Finite Q]
       | exact absurd h' habc1
   obtain ⟨E, hE, hEcard, -⟩ :=
     LocalAnalysis.ComponentInitial.LinearThreeFourOuter.exists_elementaryAbelian_eight
-      (commute_of_mul_self h1 h2 h4) (commute_of_mul_self h1 h3 h5)
-      (commute_of_mul_self h2 h3 h6) h1 h2 h3 hind
-  exact le_pRank_of_elementaryAbelian one_lt_two hE (k := 3) (by rw [hEcard]; norm_num)
+      (comm_of_sq_eq_one h1 h2 h4) (comm_of_sq_eq_one h1 h3 h5)
+      (comm_of_sq_eq_one h2 h3 h6) h1 h2 h3 hind
+  exact RankThree.GroupTheory.SteinbergBY.le_pRank_of_elementaryAbelian_card one_lt_two hE (k := 3) (by rw [hEcard]; norm_num)
 
 theorem three_le_pRank_of_fusionZStar (hS : SolAltLit.SchurAlternatingMultiplierInput)
     {K : Type*} [Group K] [Finite K] [Group.IsPerfect K] {n : ℕ} (hn : 8 ≤ n)

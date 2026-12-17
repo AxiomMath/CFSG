@@ -114,7 +114,7 @@ theorem k324Simple_lie (h2 : K324Two) {S : Type} [Group S] [Finite S] (hS : IsSi
   have hchev : IsChevSimple idx.1.characteristic S :=
     Or.inl ⟨TauCeti.CFSGIndex.lie idx, (rfl : idx.1.characteristic = idx.1.characteristic), ⟨e⟩⟩
   have hcomp' : GLAPComponent 5 (fixSubgroup (MulAut.conj s)) Y := by
-    rw [CFSG.LocalAnalysis.GLTheoremB.MovingAround.Inputs1415.fixSubgroup_conj]
+    rw [GLTheoremA.u42_fix_conj]
     exact hcomp
   have hα5 : (MulAut.conj s) ^ 5 = 1 := by rw [← map_pow, ← hso, pow_orderOf_eq_one, map_one]
   have hI := CFSG.LocalAnalysis.GLTheoremB.MovingAround.Inputs1315.kdChevDownQ_five_le

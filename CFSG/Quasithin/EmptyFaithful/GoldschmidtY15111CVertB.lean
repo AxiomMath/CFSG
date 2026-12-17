@@ -3,6 +3,8 @@ module
 public import CFSG.Quasithin.EmptyFaithful.GoldschmidtY15111CVertA
 public import CFSG.Quasithin.Background.F6SQTK
 public import CFSG.Quasithin.EmptyFaithful.GoldschmidtY15111Free
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -21,7 +23,7 @@ theorem card_mod_three_inf_normal [Finite Z] {V N : Subgroup Z} (hV : V.Normal) 
     have := hV
     have := hN
     infer_instance
-  card_mod_three_of_free (le_normalizer_of_normal this (Subgroup.zpowers c)
+  card_mod_three_of_free (sd_hBN this (Subgroup.zpowers c)
     (Subgroup.mem_zpowers c)) hc3 fun w hw hcw => hfree w hw.1 hcw
 
 theorem noVc_of_autM12_left [Finite Z] (hQ : Nat.card ↥(Open.pCore 2 Z) = 64)
@@ -35,7 +37,7 @@ theorem noVc_of_autM12_left [Finite Z] (hQ : Nat.card ↥(Open.pCore 2 Z) = 64)
   have hVle := le_pCore_of_card_sixteen hVn hV16
   have hNle : φ.ker ≤ Open.pCore 2 Z := CFSG.LieType.BorelTits.le_pCore 2 hNn
     (IsPGroup.of_card (n := 5) (by rw [hN32]; norm_num))
-  have hprod := card_sup_mul_card_inf (A := V) (B := φ.ker) (le_normalizer_of_normal hNn V)
+  have hprod := nfCard_sup_mul_card_inf (A := V) (B := φ.ker) (sd_hBN hNn V)
   have hsup : Nat.card ↥(V ⊔ φ.ker) ≤ 64 := hQ ▸ Subgroup.card_le_of_le (sup_le hVle hNle)
   rw [hV16, hN32] at hprod
   have hge : 8 ≤ Nat.card ↥(V ⊓ φ.ker) := by
@@ -43,7 +45,7 @@ theorem noVc_of_autM12_left [Finite Z] (hQ : Nat.card ↥(Open.pCore 2 Z) = 64)
     have := Nat.mul_le_mul hsup (Nat.le_of_lt_succ (not_le.mp hlt))
     omega
   have hsq : ∀ w ∈ (V ⊓ φ.ker).subgroupOf φ.ker, w * w = 1 := fun w hw => by
-    have := mul_self_eq_one_of_isElemAbelian hVe w (Subgroup.mem_inf.mp
+    have := SimsF5.atElem_sq hVe w (Subgroup.mem_inf.mp
       (Subgroup.mem_subgroupOf.mp hw)).1
     exact Subtype.ext (by simpa using this)
   have hle := card_le_eight_of_centralProduct hcp ((V ⊓ φ.ker).subgroupOf φ.ker) hsq

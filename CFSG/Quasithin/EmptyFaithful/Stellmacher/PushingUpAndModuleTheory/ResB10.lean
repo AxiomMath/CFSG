@@ -1,6 +1,8 @@
 module
 
 public import CFSG.Quasithin.EmptyFaithful.Stellmacher.PushingUpAndModuleTheory.ResB9
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Lattice_2
 
 public section
 
@@ -69,11 +71,11 @@ theorem relIndex_Zv_eq_Oo (hA : F53Amalgam H M S) (h : ConfR δ μ U) {j : Geo H
     (hj : j ∈ nbrs μ) (hjδ : j ≠ δ) :
     (Zv δ ⊓ Qv j).relIndex (Zv δ) = (OoOf δ ⊓ Qv j).relIndex (OoOf δ) := by
   refine relIndex_eq_of_decomp (h.Oo_le_Zv hA) (fun x hx y hy =>
-    isElemAbelian_comm (isElemAbelian_Zv hA δ) hx hy) fun z hz => ?_
+    StandardType.a8nr_comm_of_mem (isElemAbelian_Zv hA δ) hx hy) fun z hz => ?_
   have hOS : OoOf δ ≤ stab δ := by
     obtain ⟨c, V₀, -, -, -, -, -, -, -, -, h9, -⟩ := h.A3 hA
     exact h9.trans (CFSG.LieType.BorelTits.pCoreOf_le 2 _)
-  obtain ⟨o, ho, c, hc, rfl⟩ := mem_sup_of_commute
+  obtain ⟨o, ho, c, hc, rfl⟩ := HardMathSupport.Solomon.Coordinator.i224_mem_sup_of_comm
     (fun o ho c (hc : c ∈ centerOf (stab δ)) =>
       Subgroup.mem_centralizer_iff.mp hc.2 o (hOS ho))
     (h.Zv_le_Oo_sup hA hz)

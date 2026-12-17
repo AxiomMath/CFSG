@@ -2,6 +2,9 @@ module
 
 public import CFSG.LocalAnalysis.EvenBN.Tits.N.P4Y
 public import CFSG.LocalAnalysis.EvenBN.Tits.N.P4Aut
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
 
 public section
 
@@ -69,21 +72,6 @@ theorem EA_map_conj {A : Subgroup Γ} (hA : EA A) (h : Γ) :
     calc h * x * h⁻¹ * (h * x * h⁻¹) = h * (x * x) * h⁻¹ := by group
       _ = 1 := by rw [hA.2 x hx]; group
 
-theorem card_map_conj (A : Subgroup Γ) (h : Γ) :
-    Nat.card (A.map (MulAut.conj h).toMonoidHom) = Nat.card A :=
-  (Nat.card_congr (Subgroup.equivMapOfInjective A (MulAut.conj h).toMonoidHom
-    (MulAut.conj h).injective).toEquiv).symm
-
-theorem eq_one_or_eq_of_mem_zpowers {t a : Γ} (ht : t * t = 1) (ha : a ∈ zpowers t) :
-    a = 1 ∨ a = t := by
-  obtain ⟨n, rfl⟩ := Subgroup.mem_zpowers_iff.1 ha
-  have h2 : t ^ (2 : ℤ) = 1 := by rw [zpow_two]; exact ht
-  rcases Int.even_or_odd' n with ⟨k, rfl | rfl⟩
-  · left
-    rw [zpow_mul, h2, one_zpow]
-  · right
-    rw [zpow_add, zpow_mul, h2, one_zpow, one_mul, zpow_one]
-
 theorem decomp_J {U : Subgroup Γ} {t β : Γ} (htt : t * t = 1) (hββ : β * β = 1) (hβt : β * t = t * β)
     (htU : ∀ u ∈ U, t * u = u * t) (hβU : ∀ u ∈ U, β * u = u * β) {j : Γ}
     (hj : j ∈ (zpowers t ⊔ zpowers β) ⊔ U) :
@@ -126,7 +114,7 @@ theorem decomp_J {U : Subgroup Γ} {t β : Γ} (htt : t * t = 1) (hββ : β * �
     rw [← hset1]
     exact hc
   obtain ⟨t', ht', b', hb', rfl⟩ := hc'
-  refine ⟨t', b', u, eq_one_or_eq_of_mem_zpowers htt ht', eq_one_or_eq_of_mem_zpowers hββ hb', hu, rfl⟩
+  refine ⟨t', b', u, mem_zpowers_involution htt ht', mem_zpowers_involution hββ hb', hu, rfl⟩
 
 section Module
 
@@ -325,7 +313,7 @@ theorem alt2_false [Finite L] (hcomm : ∀ a b : L, a * b = b * a)
       refine Subgroup.mem_inf.2 ⟨hb, ?_⟩
       have : b = a⁻¹ * (a * b) := by group
       rw [this]
-      exact Subgroup.mul_mem _ (inv_mem (mem_sup_left ha)) (mem_sup_right hcP')
+      exact Subgroup.mul_mem _ (inv_mem (Subgroup.mem_sup_left ha)) (Subgroup.mem_sup_right hcP')
     rw [hβinf, Subgroup.mem_bot] at hb'
     rw [hb', mul_one] at hcP' ⊢
     have ha' : a ∈ zpowers t ⊓ P := Subgroup.mem_inf.2 ⟨ha, hcP'⟩
@@ -344,7 +332,7 @@ theorem alt2_false [Finite L] (hcomm : ∀ a b : L, a * b = b * a)
     intro u hu
     exact (hZ0P a ha u (hUP hu)).symm
   have hJcard : Nat.card J = 16 * Nat.card Z0 := by
-    have := card_sup_mul_card_inf' hZ0N
+    have := EvenSmallLie.UnitarySix.YamadaEnd.card_sup_mul_card_inf hZ0N
     rw [hZ0U, Subgroup.card_bot, mul_one, hF.card] at this
     rw [this]
     ring
@@ -361,7 +349,7 @@ theorem alt2_false [Finite L] (hcomm : ∀ a b : L, a * b = b * a)
     exact (hF.card_elemAb_le_sup hZ0P hZ0inf hD hDEA.1 hDEA.2).2 hDc
   obtain ⟨h, hh, u₀, hu₀, hu₀1, hht⟩ := hfus
   have hsJ : t * u₀ ∈ J :=
-    Subgroup.mul_mem _ (mem_sup_left (mem_sup_left (mem_zpowers t))) (mem_sup_right hu₀)
+    Subgroup.mul_mem _ (Subgroup.mem_sup_left (Subgroup.mem_sup_left (mem_zpowers t))) (Subgroup.mem_sup_right hu₀)
   have hJ' : J.map (MulAut.conj h⁻¹).toMonoidHom ≤ centralizer ({t} : Set (MulAut L)) ⊓ Hs := by
     intro y hy
     obtain ⟨j, hj, rfl⟩ := Subgroup.mem_map.1 hy
@@ -383,15 +371,15 @@ theorem alt2_false [Finite L] (hcomm : ∀ a b : L, a * b = b * a)
   have hnJ : ∀ g ∈ J, h⁻¹ * g * h ∈ J := fun g hg => (mem_normalizer_iff''.1 hhN g).1 hg
   have hnJ' : ∀ g ∈ J, h * g * h⁻¹ ∈ J := fun g hg => (mem_normalizer_iff.1 hhN g).1 hg
   have hU0J : U ⊔ zpowers t ≤ J :=
-    sup_le (fun u hu => mem_sup_right hu)
-      (zpowers_le.2 (mem_sup_left (mem_sup_left (mem_zpowers t))))
-  have htJ : t ∈ J := mem_sup_left (mem_sup_left (mem_zpowers t))
-  have hβJ : β ∈ J := mem_sup_left (mem_sup_right (mem_zpowers β))
+    sup_le (fun u hu => Subgroup.mem_sup_right hu)
+      (zpowers_le.2 (Subgroup.mem_sup_left (Subgroup.mem_sup_left (mem_zpowers t))))
+  have htJ : t ∈ J := Subgroup.mem_sup_left (Subgroup.mem_sup_left (mem_zpowers t))
+  have hβJ : β ∈ J := Subgroup.mem_sup_left (Subgroup.mem_sup_right (mem_zpowers β))
   have hzZ : z ∈ Z1 := by rw [hz]; exact mem_zpowers z
   have hzfix1 : ∀ w : L, w ∈ Z1 → ∀ g ∈ J, g w = w → True := fun _ _ _ _ _ => trivial
   have hβz : β z = z := by
     have h1 : β z * z⁻¹ ∈ zpowers z := hz ▸ hβZ z
-    rcases eq_one_or_eq_of_mem_zpowers hzz h1 with h2 | h2
+    rcases mem_zpowers_involution hzz h1 with h2 | h2
     · exact mul_inv_eq_one.1 h2
     · exfalso
       have h3 : β z = 1 := by
@@ -416,7 +404,7 @@ theorem alt2_false [Finite L] (hcomm : ∀ a b : L, a * b = b * a)
         _ = h z := by rw [this]
     have hmem : h z ∈ Z1 := hM1 (h z) (fun g hg => hfix g (hU0J hg))
     rw [hz] at hmem
-    rcases eq_one_or_eq_of_mem_zpowers hzz hmem with h1 | h1
+    rcases mem_zpowers_involution hzz hmem with h1 | h1
     · exfalso
       exact hz1 (h.injective (h1.trans (map_one h).symm))
     · exact h1
@@ -440,7 +428,7 @@ theorem alt2_false [Finite L] (hcomm : ∀ a b : L, a * b = b * a)
       rw [h2, hnZ _ this]
       exact this
     have hmem := J1 hcomm htt hββ hβt htU hβU hβZ hZ1E htE htEfix htsurj hUE hE hβ'J hβ'Z
-    rcases eq_one_or_eq_of_mem_zpowers hββ hmem with h2 | h2
+    rcases mem_zpowers_involution hββ hmem with h2 | h2
     · exfalso
       apply hβ1
       have : h⁻¹ * (h * β * h⁻¹) * h = β := by group
@@ -452,13 +440,13 @@ theorem alt2_false [Finite L] (hcomm : ∀ a b : L, a * b = b * a)
     refine sup_le (sup_le (zpowers_le.2 ?_) (zpowers_le.2 ?_)) (fun u hu => ?_)
     · rw [mem_trivOn]
       intro c hc
-      exact (hM2 c).2 hc t (mem_sup_right (mem_zpowers t))
+      exact (hM2 c).2 hc t (Subgroup.mem_sup_right (mem_zpowers t))
     · rw [mem_trivOn]
       intro c _
       exact hβZ c
     · rw [mem_trivOn]
       intro c hc
-      exact (hM2 c).2 hc u (mem_sup_left hu)
+      exact (hM2 c).2 hc u (Subgroup.mem_sup_left hu)
   have hnE0 : ∀ l ∈ E0, h l ∈ E0 := by
     intro l hl
     apply (hM2 (h l)).1
@@ -488,7 +476,7 @@ theorem alt2_false [Finite L] (hcomm : ∀ a b : L, a * b = b * a)
       exact inv_eq_of_mul_eq_one_right htt
     apply hβ1
     have hb : β ∈ zpowers β ⊓ (zpowers t ⊔ P) :=
-      Subgroup.mem_inf.2 ⟨mem_zpowers β, mem_sup_left (by rw [hβt']; exact mem_zpowers t)⟩
+      Subgroup.mem_inf.2 ⟨mem_zpowers β, Subgroup.mem_sup_left (by rw [hβt']; exact mem_zpowers t)⟩
     rw [hβinf, Subgroup.mem_bot] at hb
     exact hb
   have htβ' : h * (t * β) * h⁻¹ = t * β := by
@@ -501,7 +489,7 @@ theorem alt2_false [Finite L] (hcomm : ∀ a b : L, a * b = b * a)
       rw [h2]
       simp
     have hmem := J2 htt hββ hβt htU hβU hEE0 htβ he₀ hUE hJ'' hfixE
-    rcases eq_one_or_eq_of_mem_zpowers (show (t * β) * (t * β) = 1 by
+    rcases mem_zpowers_involution (show (t * β) * (t * β) = 1 by
         calc (t * β) * (t * β) = t * (β * t) * β := by group
           _ = t * (t * β) * β := by rw [hβt]
           _ = (t * t) * (β * β) := by group

@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.I114Main1
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.I114Hom
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.GroupTheory.Index_3
 
 public section
 
@@ -11,10 +13,6 @@ open CFSG.Open
 
 variable {Y : Type} [Group Y]
 
-theorem pow_three_of_orderOf {y : Y} (hy : orderOf y = 3) : y ^ 3 = 1 := by
-  have h := pow_orderOf_eq_one y
-  rwa [hy] at h
-
 theorem le_B_CBK (K B : Subgroup Y) : CBK K B ≤ B := inf_le_left
 
 theorem cent_CBK {B K : Subgroup Y} {x β : Y} (hB : IsElemAbelian 3 B) (hxB : x ∈ B)
@@ -22,7 +20,7 @@ theorem cent_CBK {B K : Subgroup Y} {x β : Y} (hB : IsElemAbelian 3 B) (hxB : x
     Cent K β ∧ Cent (cj x K) β ∧ Cent (cj (x * x) K) β := by
   obtain ⟨hβB, hβC⟩ := hβ
   have hK : Cent K β := fun l hl => Subgroup.mem_centralizer_iff.1 hβC l hl
-  have hβx : β * x = x * β := isElemAbelian_commute hB hβB hxB
+  have hβx : β * x = x * β := RankThreeUC.S15.tiPair_comm hB hβB hxB
   have h2 : Cent (cj x K) β := cent_cj hβx hK
   have h3 : Cent (cj (x * x) K) β := by
     rw [show cj (x * x) K = cj x (cj x K) from cj_mul x x K]
@@ -46,7 +44,7 @@ theorem F0_bound [Finite Y] {B K U₀ : Subgroup Y} {x y₀ : Y} (hB : IsElemAbe
   have hy₁K : x * y₀ * x⁻¹ ∈ cj x K := conj_mem_cj x hy₀K
   have hy₂K : (x * x) * y₀ * (x * x)⁻¹ ∈ cj (x * x) K := conj_mem_cj (x * x) hy₀K
   have f23 : ElemCommute (cj x K) (cj (x * x) K) := commute_K₂_K₃ hKK₂
-  have hB₀B : IsElemAbelian 3 (CBK K B) := isElemAbelian_mono hB (le_B_CBK K B)
+  have hB₀B : IsElemAbelian 3 (CBK K B) := GLTheoremB.MovingAround.l1110_isElemAbelian_of_le hB (le_B_CBK K B)
   have hB₀c : ∀ β ∈ CBK K B, Cent K β ∧ Cent (cj x K) β ∧ Cent (cj (x * x) K) β :=
     fun β hβ => cent_CBK hB hxB hβ
   have hMs := ms_data hy₀K hKK₂ hKK₃
@@ -82,7 +80,7 @@ theorem F0_bound [Finite Y] {B K U₀ : Subgroup Y} {x y₀ : Y} (hB : IsElemAbe
   have hcardE := card_E_eq hy₀K hKK₂ hKK₃ hy₀3 hy₀nc hy₁3 hnc₁ hy₂3 hnc₂
   have hcardF : Nat.card ↥(CBK K B ⊔ (Subgroup.zpowers y₀ ⊔ (Subgroup.zpowers (x * y₀ * x⁻¹) ⊔
       Subgroup.zpowers ((x * x) * y₀ * (x * x)⁻¹)))) = Nat.card (CBK K B) * 27 := by
-    have h := card_sup_mul_card_inf_of_le_normalizer (A := CBK K B)
+    have h := GH74.GLS.Stage1.Thm3.Sec4.M.card_sup_mul_card_inf (A := CBK K B)
       (B := Subgroup.zpowers y₀ ⊔ (Subgroup.zpowers (x * y₀ * x⁻¹) ⊔
         Subgroup.zpowers ((x * x) * y₀ * (x * x)⁻¹))) (commutes_normalizer hB₀E)
     rw [hinter, Subgroup.card_bot, mul_one, hcardE] at h

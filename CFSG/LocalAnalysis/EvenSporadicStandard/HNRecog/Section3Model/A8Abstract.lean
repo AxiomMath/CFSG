@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HNRecog.Section3.A8.Perm
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
 
 public section
 
@@ -146,30 +147,6 @@ theorem card_centralizer_A8_two_two {t : alternatingGroup (Fin 8)}
     Nat.card ↥(Subgroup.centralizer ({t} : Set (alternatingGroup (Fin 8)))) = 96 :=
   card_centralizer_A8_of_ncard (k := 210) (ncard_conjugatesOf_A8_two_two ht) (by norm_num)
 
-theorem card_centralizer_eq_of_mulEquiv {A B : Type*} [Group A] [Group B] (e : A ≃* B) (x : A) :
-    Nat.card ↥(Subgroup.centralizer ({e x} : Set B)) =
-      Nat.card ↥(Subgroup.centralizer ({x} : Set A)) := by
-  have hmap : (Subgroup.centralizer ({x} : Set A)).map e.toMonoidHom =
-      Subgroup.centralizer ({e x} : Set B) := by
-    ext y
-    constructor
-    · intro hy
-      rw [Subgroup.mem_map] at hy
-      obtain ⟨w, hw, rfl⟩ := hy
-      rw [Subgroup.mem_centralizer_singleton_iff] at hw ⊢
-      change e w * e x = e x * e w
-      rw [← map_mul, ← map_mul, hw]
-    · intro hy
-      rw [Subgroup.mem_map]
-      refine ⟨e.symm y, ?_, by simp⟩
-      rw [Subgroup.mem_centralizer_singleton_iff] at hy ⊢
-      rw [commute_iff_eq] at hy ⊢
-      apply e.injective
-      simpa only [map_mul, e.apply_symm_apply] using hy
-  rw [← hmap]
-  exact (Nat.card_congr (Subgroup.equivMapOfInjective
-    (Subgroup.centralizer ({x} : Set A)) e.toMonoidHom e.injective).toEquiv).symm
-
 theorem isConj_of_card_centralizer_192 {Γ β : Type*} [Group Γ]
     (φ : alternatingGroup (Fin 8) ≃* Γ) {F : Γ → β} (hF : Function.Injective F) {T : Set β}
     (hT : T.Finite) (hT105 : T.ncard ≤ 105) {u₀ : Γ} (hu₀2 : u₀ * u₀ = 1) (hu₀1 : u₀ ≠ 1)
@@ -200,7 +177,7 @@ theorem isConj_of_card_centralizer_192 {Γ β : Type*} [Group Γ]
     rcases cycleType_eq_of_sq_eq_one (hsq hu2) (hne hu1) with h | h
     · exfalso
       have h96 := card_centralizer_A8_two_two h
-      rw [card_centralizer_eq_of_mulEquiv φ.symm u, hc] at h96
+      rw [card_centralizer_equiv φ.symm u, hc] at h96
       omega
     · exact h
   obtain ⟨g, hg⟩ := isConj_iff.mp (isConj_of_cycleType_two_two_two_two ht ht₀)

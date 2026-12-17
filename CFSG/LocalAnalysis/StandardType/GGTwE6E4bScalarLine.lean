@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.StandardType.GGTwE6E4bNormalizers
 public import CFSG.LocalAnalysis.StandardType.GGTwE6E4bLift
 public import CFSG.GroupTheory.IndexThreeCosets
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public noncomputable section
 
@@ -111,13 +112,13 @@ theorem frameA_mem_VlongFixer : frameA (L := L) ∈ VlongFixer L := by
             frameOmega (L := L) * (frameOmega (L := L)) ^ 2 =
                 (frameOmega (L := L)) ^ 3 := by group
             _ = 1 := hω
-        · rw [rootChar_neg_eq_inv, rootChar_diagTuple_gamma1_gen]
+        · rw [HardMathSupport.Solomon.Coordinator.ChevQ.E6Three.KSConn.rootChar_neg_aux, rootChar_diagTuple_gamma1_gen]
           simp
-        · rw [rootChar_neg_eq_inv, rootChar_diagTuple_gamma2_gen]
+        · rw [HardMathSupport.Solomon.Coordinator.ChevQ.E6Three.KSConn.rootChar_neg_aux, rootChar_diagTuple_gamma2_gen]
           have h : (frameOmega (L := L))⁻¹ * ((frameOmega (L := L)) ^ 2) ^ 2 =
               (frameOmega (L := L)) ^ 3 := by group
           rw [h, hω, inv_one]
-        · rw [rootChar_neg_eq_inv, rootChar_diagTuple_gamma3_gen]
+        · rw [HardMathSupport.Solomon.Coordinator.ChevQ.E6Three.KSConn.rootChar_neg_aux, rootChar_diagTuple_gamma3_gen]
           have h : frameOmega (L := L) * (frameOmega (L := L)) ^ 2 =
               (frameOmega (L := L)) ^ 3 := by group
           rw [h, hω, inv_one]
@@ -172,9 +173,9 @@ theorem frameX_mem_VlongFixer : frameX (L := L) ∈ VlongFixer L := by
         · exact hchar1
         · exact hchar2
         · exact hchar3
-        · rw [rootChar_neg_eq_inv, hchar1, inv_one]
-        · rw [rootChar_neg_eq_inv, hchar2, inv_one]
-        · rw [rootChar_neg_eq_inv, hchar3, inv_one]
+        · rw [HardMathSupport.Solomon.Coordinator.ChevQ.E6Three.KSConn.rootChar_neg_aux, hchar1, inv_one]
+        · rw [HardMathSupport.Solomon.Coordinator.ChevQ.E6Three.KSConn.rootChar_neg_aux, hchar2, inv_one]
+        · rw [HardMathSupport.Solomon.Coordinator.ChevQ.E6Three.KSConn.rootChar_neg_aux, hchar3, inv_one]
       rw [hchar, Units.val_one, one_smul]
   | zero => simp
   | add x y hx hy ihx ihy =>
@@ -321,7 +322,7 @@ theorem fixedA2Torus_inter_VlongFixer_eq_zpowers_frameA :
         rootVec Tag.E6 L gamma1 at hfix
       rw [rootDiag_rootVec _ isRoot_gamma1] at hfix
       have hval : ((rootChar (diagTuple s u) gamma1 : Lˣ) : L) = 1 :=
-        eq_of_smul_rootVec_eq_smul isRoot_gamma1 (by simpa using hfix)
+        RankThree.PartTwo.Census.Carrier.D4Even.eq_of_smul_rootVec isRoot_gamma1 (by simpa using hfix)
       exact Units.ext (by simpa using hval)
     have hχ2 : rootChar (diagTuple s u) gamma2 = 1 := by
       have hfix := hzF (rootVec Tag.E6 L gamma2)
@@ -330,7 +331,7 @@ theorem fixedA2Torus_inter_VlongFixer_eq_zpowers_frameA :
         rootVec Tag.E6 L gamma2 at hfix
       rw [rootDiag_rootVec _ isRoot_gamma2] at hfix
       have hval : ((rootChar (diagTuple s u) gamma2 : Lˣ) : L) = 1 :=
-        eq_of_smul_rootVec_eq_smul isRoot_gamma2 (by simpa using hfix)
+        RankThree.PartTwo.Census.Carrier.D4Even.eq_of_smul_rootVec isRoot_gamma2 (by simpa using hfix)
       exact Units.ext (by simpa using hval)
     have h1 : s ^ 2 * u⁻¹ = 1 :=
       (rootChar_diagTuple_gamma1_gen s u).symm.trans hχ1
@@ -375,7 +376,7 @@ theorem fixedA2Torus_inter_VlongFixer_eq_zpowers_frameA :
         Subgroup.mem_zpowers_iff.mpr ⟨k, rfl⟩
       have horder : orderOf (frameA (L := L)) = 3 :=
         orderOf_eq_prime (frameA_pow_three (L := L)) (frameA_ne_one (L := L))
-      rcases CFSG.GroupTheory.eq_or_eq_inv_of_mem_zpowers_of_orderOf_eq_three
+      rcases eq_or_eq_inv_of_mem_zpowers_of_orderOf_eq_three
         horder hmem h1 with h | h
       · rw [h]
         exact ⟨frameA_mem_fixedA2Torus, frameA_mem_VlongFixer⟩
@@ -430,7 +431,7 @@ theorem normalizer_fixedA2Torus_conj_frameA_eq_or_eq_inv
     simpa [mul_assoc] using this
   have horder : orderOf (frameA (L := L)) = 3 :=
     orderOf_eq_prime (frameA_pow_three (L := L)) (frameA_ne_one (L := L))
-  exact CFSG.GroupTheory.eq_or_eq_inv_of_mem_zpowers_of_orderOf_eq_three
+  exact eq_or_eq_inv_of_mem_zpowers_of_orderOf_eq_three
     horder hmem hne
 
 theorem normalizer_involution_fixes_Wlong

@@ -6,6 +6,7 @@ public import CFSG.Quasithin.EmptyFaithful.S146D1
 public import CFSG.GroupTheory.PRankCoprimeQuotient
 public import CFSG.LieType.SteinbergBRTwoRankBound
 import CFSG.GroupTheory.PCore.OpenTransport
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
 
 public section
 
@@ -21,7 +22,7 @@ theorem pRank_le_of_injective_hom {p : ℕ} [hp : Fact p.Prime] {Q P : Type*} [G
   intro E hE
   obtain ⟨n, hn⟩ := (CFSG.IsElementaryAbelian.isPGroup p ↥E).exists_card_eq
   have h1 : n ≤ CFSG.pRank p P :=
-    CFSG.LieType.SteinbergBR.le_pRank_of_card hp.out.one_lt (E.map f)
+    RankThree.PartOne.le_pRank_of_elementaryAbelian hp.out.one_lt (E.map f)
       (CFSG.IsElementaryAbelian.map f) (by rw [Subgroup.card_map_of_injective hf, hn])
   rw [hn]
   exact Nat.pow_le_pow_right hp.out.pos h1
@@ -89,10 +90,6 @@ theorem three_dvd_half_order {s : ℕ} (hs : s.Prime) (hs5 : 5 ≤ s) :
 
 variable {G : Type} [Group G] [Finite G]
 
-omit [Finite G] in
-theorem mem_pCore_iff_mem_pCoreOf {B : Subgroup G} (b : ↥B) :
-    b ∈ CFSG.pCore 2 ↥B ↔ (b : G) ∈ pCoreOf 2 B := (CFSG.mem_openPCoreOf_iff b).symm
-
 theorem pRank_three_le_one_of_commuting_simple {K Y H : Subgroup G} (hKH : K ≤ H) (hYH : Y ≤ H)
     (hH3 : CFSG.pRank 3 ↥H ≤ 2) (hKn : K ≤ normalizer (Y : Set G))
     (hYK : Y ≤ normalizer (K : Set G))
@@ -124,7 +121,7 @@ theorem pRank_three_le_one_of_commuting_simple {K Y H : Subgroup G} (hKH : K ≤
     (CFSG.LieType.BorelTits.pCoreOf_isPGroup 2 Y)
   have hKO : K ⊓ O ≤ pCoreOf 2 K :=
     CFSG.LieType.BorelTits.le_pCoreOf_of_le_normalizer 2 inf_le_left
-      (fun g hg => mem_normalizer_inf (hBK (hKB hg)) (hBO (hKB hg))) (hO2.to_le inf_le_right)
+      (fun g hg => mem_normalizer_inf_of_mem (hBK (hKB hg)) (hBO (hKB hg))) (hO2.to_le inf_le_right)
   have hOc : ∀ o ∈ O, ∀ k ∈ K, o * k * o⁻¹ * k⁻¹ ∈ pCoreOf 2 K := by
     intro o ho k hk
     refine hKO (mem_inf.mpr ⟨K.mul_mem ((mem_normalizer_iff.mp
@@ -144,11 +141,11 @@ theorem pRank_three_le_one_of_commuting_simple {K Y H : Subgroup G} (hKH : K ≤
   have hmk_eq : ∀ a b : ↥B, (QuotientGroup.mk a : ↥B ⧸ CFSG.pCore 2 ↥B) = QuotientGroup.mk b ↔
       ((a⁻¹ * b : ↥B) : G) ∈ O := by
     intro a b
-    rw [QuotientGroup.eq, mem_pCore_iff_mem_pCoreOf]
+    rw [QuotientGroup.eq, szN4_mem_pCore_iff]
   have hYle : CFSG.pCore 2 ↥Y ≤ (CFSG.pCore 2 ↥B).comap (Subgroup.inclusion hYB) := by
     intro y hy
-    rw [mem_comap, mem_pCore_iff_mem_pCoreOf]
-    rw [mem_pCore_iff_mem_pCoreOf] at hy
+    rw [mem_comap, szN4_mem_pCore_iff]
+    rw [szN4_mem_pCore_iff] at hy
     exact hqYO hy
   let φ : (↥Y ⧸ CFSG.pCore 2 ↥Y) →* (↥B ⧸ CFSG.pCore 2 ↥B) :=
     QuotientGroup.map _ _ (Subgroup.inclusion hYB) hYle
@@ -156,21 +153,21 @@ theorem pRank_three_le_one_of_commuting_simple {K Y H : Subgroup G} (hKH : K ≤
     fun _ => rfl
   have hYO : Y ⊓ O ≤ pCoreOf 2 Y :=
     CFSG.LieType.BorelTits.le_pCoreOf_of_le_normalizer 2 inf_le_left
-      (fun g hg => mem_normalizer_inf (le_normalizer hg) (hBO (hYB hg))) (hO2.to_le inf_le_right)
+      (fun g hg => mem_normalizer_inf_of_mem (le_normalizer hg) (hBO (hYB hg))) (hO2.to_le inf_le_right)
   have hφinj : Function.Injective φ := by
     rw [injective_iff_map_eq_one]
     intro u hu
     obtain ⟨y, rfl⟩ := QuotientGroup.mk_surjective u
-    rw [hφ_mk, QuotientGroup.eq_one_iff, mem_pCore_iff_mem_pCoreOf] at hu
-    rw [QuotientGroup.eq_one_iff, mem_pCore_iff_mem_pCoreOf]
+    rw [hφ_mk, QuotientGroup.eq_one_iff, szN4_mem_pCore_iff] at hu
+    rw [QuotientGroup.eq_one_iff, szN4_mem_pCore_iff]
     exact hYO (mem_inf.mpr ⟨y.2, hu⟩)
   set kb : ↥B ⧸ CFSG.pCore 2 ↥B := QuotientGroup.mk (⟨k₀, hKB hk₀⟩ : ↥B) with hkbdef
   have hkb3 : kb ^ 3 = 1 := by
-    rw [hkbdef, ← QuotientGroup.mk_pow, QuotientGroup.eq_one_iff, mem_pCore_iff_mem_pCoreOf]
+    rw [hkbdef, ← QuotientGroup.mk_pow, QuotientGroup.eq_one_iff, szN4_mem_pCore_iff]
     exact hQKO hk₀3
   have hkb1 : kb ≠ 1 := by
     intro h1
-    rw [hkbdef, QuotientGroup.eq_one_iff, mem_pCore_iff_mem_pCoreOf] at h1
+    rw [hkbdef, QuotientGroup.eq_one_iff, szN4_mem_pCore_iff] at h1
     exact hk₀Q (hcen k₀ hk₀ fun k hk => hOc k₀ h1 k hk)
   have hkbo : orderOf kb = 3 := orderOf_eq_prime hkb3 hkb1
   have hkc : ∀ b ∈ φ.range, kb * b = b * kb := by
@@ -205,7 +202,7 @@ theorem pRank_three_le_one_of_commuting_simple {K Y H : Subgroup G} (hKH : K ≤
       exact hYOc y y.2 _ ho k' hk'
     have hkn := hcen _ (K.zpow_mem hk₀ n) hcent
     rw [mem_bot, hkbdef, ← QuotientGroup.mk_zpow, QuotientGroup.eq_one_iff,
-      mem_pCore_iff_mem_pCoreOf]
+      szN4_mem_pCore_iff]
     exact hQKO hkn
   have hBb : CFSG.pRank 3 (↥B ⧸ CFSG.pCore 2 ↥B) ≤ 2 := by
     rw [CFSG.GroupTheory.PRankCoprimeQuotient.pRank_quotient_eq_of_not_dvd Nat.prime_three]
@@ -221,7 +218,7 @@ theorem pRank_three_le_one_of_commuting_simple {K Y H : Subgroup G} (hKH : K ≤
     · obtain ⟨n, rfl⟩ := mem_zpowers_iff.mp hx
       rw [← zpow_natCast, ← zpow_mul, mul_comm, zpow_mul, zpow_natCast, hkb3, one_zpow]
     · rw [Nat.card_zpowers, hkbo, pow_one]
-  have hsum := CFSG.Quasithin.pRank_add_le_pRank_sup Nat.prime_three hc hinf
+  have hsum := Vol2.Ch10.SecB.pRank_add_le_pRank_sup' Nat.prime_three hc hinf
   have hmono : CFSG.Open.pRank 3 (zpowers kb ⊔ φ.range) ≤
       CFSG.Open.pRank 3 (⊤ : Subgroup (↥B ⧸ CFSG.pCore 2 ↥B)) :=
     CFSG.SectionRank.pRank_mono hp1 le_top

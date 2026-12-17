@@ -5,6 +5,7 @@ public import CFSG.LocalAnalysis.StandardType.GGSixAutKFlatIVLemmaQ
 public import CFSG.LocalAnalysis.StandardType.GGSixAutKFlatIVLift
 public import CFSG.LocalAnalysis.StandardType.GGSixAutKFlatIVMarking
 public import CFSG.LocalAnalysis.StandardType.GGSixAutKFlatRootCent
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 

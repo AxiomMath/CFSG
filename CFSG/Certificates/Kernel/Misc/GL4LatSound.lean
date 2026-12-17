@@ -3,6 +3,7 @@ module
 public import Certificates.Data.Kernel.Misc.GL4Lat
 public import CFSG.Certificates.Kernel.Misc.GL4EltSound
 import CFSG.Certificates.Kernel.LocalQTPermSound
+import CFSG.Init.Core
 
 public section
 
@@ -20,7 +21,7 @@ theorem exists_of_invW {c d : ℕ} (h : invW c d = true) : ∃ g : GL4, enc4 g =
   obtain ⟨hc, h⟩ := andB_iff.1 h
   obtain ⟨-, hi⟩ := andB_iff.1 h
   have hm : ofCode c * ofCode d = 1 := by
-    rw [← mul4F_ofCode, beq_iff.1 hi, ofCode_id4]
+    rw [← mul4F_ofCode, beq_eq_true.1 hi, ofCode_id4]
   exact ⟨⟨ofCode c, ofCode d, hm, mul_eq_one_comm.mp hm⟩, code4_ofCode (Nat.blt_eq.mp hc)⟩
 
 theorem enc4_inv_of_invW {g : GL4} {d : ℕ} (h : invW (enc4 g) d = true) : enc4 g⁻¹ = d := by
@@ -28,7 +29,7 @@ theorem enc4_inv_of_invW {g : GL4} {d : ℕ} (h : invW (enc4 g) d = true) : enc4
   obtain ⟨-, h⟩ := andB_iff.1 h
   obtain ⟨hd, hi⟩ := andB_iff.1 h
   have hm : (g : Mat4) * ofCode d = 1 := by
-    rw [← ofCode_enc4 g, ← mul4F_ofCode, beq_iff.1 hi, ofCode_id4]
+    rw [← ofCode_enc4 g, ← mul4F_ofCode, beq_eq_true.1 hi, ofCode_id4]
   have e : ((g⁻¹ : GL4) : Mat4) = ofCode d := Units.inv_eq_of_mul_eq_one_right hm
   rw [enc4, e, code4_ofCode (Nat.blt_eq.mp hd)]
 
@@ -75,10 +76,6 @@ theorem sg_exact_of (l : List ℕ) (hl : ∀ c ∈ l, ∃ g : GL4, enc4 g = c) {
   obtain ⟨h4, h5⟩ := h3 (CT := CT) (by rw [hlen]; exact hc)
   rw [sg_eq_of l hl]
   exact ⟨h4, h1, h5, sort_distinct hs⟩
-
-theorem card_gl4 : Nat.card GL4 = 20160 := by
-  rw [Matrix.card_GL_field, ZMod.card]
-  decide
 
 theorem top_exact {E : ℕ → ℕ} (hu : ∀ k < 20160, ∃ g : GL4, enc4 g = E k)
     (hi : ∀ k, k + 1 < 20160 → E k < E (k + 1)) : ExactList enc4 ⊤ 20160 E := by

@@ -114,12 +114,12 @@ theorem exists_fixed_third_of_prime_order {M x y : V} {θ : H} {q s : ℕ}
     simpa using Fintype.card_le_of_injective f hfinj
   have : Fact q.Prime := ⟨hqprime⟩
   have hmod : Fintype.card (Function.fixedPoints σ) ≡ s + 1 [MOD q] := by
-    have h := σ.card_compl_support_modEq (p := q) (n := 1) (by simpa using hσq)
-    have hcompl : σ.supportᶜ.card = Fintype.card (Function.fixedPoints σ) := by
-      have hset : σ.supportᶜ = (Function.fixedPoints σ).toFinset := by
+    have h := σ.card_compl_supportFinset_modEq (p := q) (n := 1) (by simpa using hσq)
+    have hcompl : σ.supportFinsetᶜ.card = Fintype.card (Function.fixedPoints σ) := by
+      have hset : σ.supportFinsetᶜ = (Function.fixedPoints σ).toFinset := by
         ext z
         simp only [Finset.mem_compl, Function.mem_fixedPoints,
-          Function.IsFixedPt, Equiv.Perm.mem_support, Set.mem_toFinset, not_not]
+          Function.IsFixedPt, Equiv.Perm.mem_supportFinset_iff, Set.mem_toFinset, not_not]
       rw [hset, ← Set.ncard_eq_toFinset_card']
       exact (Set.fintypeCard_eq_ncard _).symm
     rw [hcompl, hcardM] at h

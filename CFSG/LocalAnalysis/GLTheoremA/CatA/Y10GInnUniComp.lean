@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LieType.SemisimpleCentralizers.HeldUCDMain
+import CFSG.Mathlib.Algebra.Group.Subgroup.Ker
+import CFSG.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
 
 public section
 
@@ -8,13 +10,6 @@ namespace CFSG.LocalAnalysis.GLTheoremA.Y10GInnUni
 
 open CFSG.Open CFSG.Open.StatedAPI CFSG.LieType.SemisimpleCentralizers.Held Matrix
 open scoped commutatorElement
-
-theorem isSubnormal_trans_open {G : Type*} [Group G] {H M K : Subgroup G}
-    (h1 : CFSG.Open.IsSubnormal H M) (h2 : CFSG.Open.IsSubnormal M K) :
-    CFSG.Open.IsSubnormal H K := by
-  induction h1 with
-  | refl _ => exact h2
-  | step hHM hn _ ih => exact CFSG.Open.IsSubnormal.step hHM hn (ih h2)
 
 open CFSG.LieType.SemisimpleCentralizers.HeldUCD Polynomial in
 open scoped Classical in
@@ -91,7 +86,7 @@ theorem exists_blockSub_sized {Γ : Type} [Group Γ] {Q : ℕ} (hSU0 : SUCompone
       rw [Subgroup.mem_comap] at hx ⊢
       rw [map_mul, map_mul, map_inv]
       exact heldSU_normal_in_heldGU hτ (f g) (ε g).2 (f x) hx
-    · obtain ⟨eS⟩ := comap_equiv_of_injective_le_range f hf _ hle
+    · obtain ⟨eS⟩ := nonempty_comap_mulEquiv f hf _ hle
       exact ⟨eS⟩
   ·
     let f : Γ →* GL (Fin b) M := ε.toMonoidHom
@@ -108,7 +103,7 @@ theorem exists_blockSub_sized {Γ : Type} [Group Γ] {Q : ℕ} (hSU0 : SUCompone
       rw [Subgroup.mem_comap] at hx ⊢
       rw [map_mul, map_mul, map_inv]
       exact (statedSL_normal_in_GL b M).conj_mem _ hx _
-    · obtain ⟨eS⟩ := comap_equiv_of_injective_le_range f hf _ hle
+    · obtain ⟨eS⟩ := nonempty_comap_mulEquiv f hf _ hle
       exact ⟨eS⟩
 
 theorem held_unitary_components_gu_sized (hSU : SUComponentsTrivial) (hSL : SLComponentsTrivial)
@@ -210,7 +205,7 @@ theorem isComponentOf_centralizer_gu_of_su {K : Type} [Field K] {d : ℕ} {τ : 
   have hNsub : CFSG.Open.IsSubnormal (Subgroup.centralizer ({s} : Set (GL (Fin d) K)) ⊓ heldSU d K τ hτ)
       (Subgroup.centralizer ({s} : Set (GL (Fin d) K)) ⊓ heldGU d K τ hτ) :=
     CFSG.Open.IsSubnormal.step hNG hNn (CFSG.Open.IsSubnormal.refl _)
-  exact ⟨hJ.1.trans hNG, isSubnormal_trans_open hJ.2.1 hNsub, hJ.2.2⟩
+  exact ⟨hJ.1.trans hNG, IsSubnormal.trans hJ.2.1 hNsub, hJ.2.2⟩
 
 end CFSG.LocalAnalysis.GLTheoremA.Y10GInnUni
 

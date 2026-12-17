@@ -1,6 +1,15 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentClassification.FooteLitTheta
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.GroupTheory.SpecificGroups.KleinFour
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Shared.Mathlib.FieldTheory.Normal.Defs_2
 
 public section
 
@@ -10,50 +19,6 @@ open CFSG Subgroup
 open scoped commutatorElement
 
 variable {G : Type} [Group G] [Finite G]
-
-omit [Finite G] in
-theorem map_conj_eq_of_mem_normalizer {H : Subgroup G} {x : G}
-    (hx : x ∈ normalizer (H : Set G)) : H.map (MulAut.conj x).toMonoidHom = H := by
-  ext y
-  rw [mem_map_equiv, MulAut.conj_symm_apply]
-  have h := (mem_normalizer_iff.mp (inv_mem hx)) y
-  rw [inv_inv] at h
-  exact h.symm
-
-theorem mem_normalizer_of_map_conj_le {H : Subgroup G} {x : G}
-    (h : H.map (MulAut.conj x).toMonoidHom ≤ H) : x ∈ normalizer (H : Set G) :=
-  mem_normalizer_of_map_conj_eq (Subgroup.eq_of_le_of_card_ge h
-    (by rw [Subgroup.card_map_of_injective (MulAut.conj x).injective]))
-
-theorem le_commutator_sup_inf_centralizer {P X : Subgroup G} (hP : IsPGroup 2 P)
-    (hPX : P ≤ normalizer (X : Set G)) (hX : Odd (Nat.card X)) :
-    X ≤ ⁅X, P⁆ ⊔ (X ⊓ centralizer (P : Set G)) := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have hCX : ⁅X, P⁆ ≤ X := commutator_le_self_of_le_normalizer hPX
-  have hCodd : ¬ 2 ∣ Nat.card ↥(⁅X, P⁆ : Subgroup G) := fun h2 =>
-    (Nat.not_even_iff_odd.mpr (Odd.of_dvd_nat hX (card_dvd_of_le hCX))) (even_iff_two_dvd.mpr h2)
-  have hPC : P ≤ normalizer ((⁅X, P⁆ : Subgroup G) : Set G) :=
-    le_normalizer_commutator_of_le_normalizers hPX le_normalizer
-  intro y hy
-  obtain ⟨n, hn, hyn⟩ := exists_mul_mem_centralizer hP hCodd hPC (y := y) fun u hu => by
-    have h1 : y⁻¹ * (u * y * u⁻¹) = ⁅y⁻¹, u⁆ := by rw [commutatorElement_def, inv_inv]; group
-    rw [h1]
-    exact commutator_mem_commutator (inv_mem hy) hu
-  have hy' : y = (y * n) * n⁻¹ := by group
-  rw [hy']
-  exact mul_mem (mem_sup_right (mem_inf.mpr ⟨mul_mem hy (hCX hn), hyn⟩))
-    (mem_sup_left (inv_mem hn))
-
-omit [Finite G] in
-theorem isKleinFour_of_card_four_of_sq {H : Type*} [Group H] (h4 : Nat.card H = 4)
-    (hsq : ∀ x : H, x ^ 2 = 1) : IsKleinFour H := by
-  refine ⟨h4, ?_⟩
-  rcases (Nat.dvd_prime Nat.prime_two).mp (Monoid.exponent_dvd_of_forall_pow_eq_one hsq) with
-    h | h
-  · have : Subsingleton H := Monoid.exp_eq_one_iff.mp h
-    have := Nat.card_of_subsingleton (1 : H)
-    omega
-  · exact h
 
 theorem oddCoreOfCentralizer_le_normalizer {E V : Subgroup G} (hEc : IsMulCommutative E)
     (hexp : ∀ e ∈ E, e ^ 2 = 1) (h8 : Nat.card E = 8) (hV : IsKleinFour V)
@@ -78,18 +43,18 @@ theorem oddCoreOfCentralizer_le_normalizer {E V : Subgroup G} (hEc : IsMulCommut
   · have hE1 : E ≠ ⊥ := fun h => by rw [h, card_bot] at h8; omega
     have hEY : E ≤ normalizer
         ((oddCoreOfCentralizer b ⊓ centralizer (V : Set G) : Subgroup G) : Set G) :=
-      fun e he => mem_normalizer_inf' (mem_normalizer_oddCoreOfCentralizer
+      fun e he => LocalAnalysis.WeakClosure81.seven_twelve_root_mem_normalizer_inf (mem_normalizer_oddCoreOfCentralizer
         (mem_centralizer_singleton_iff.mpr (hcomm e he b hb))) (le_normalizer (hVE e he))
     have hodd : Odd (Nat.card ↥(oddCoreOfCentralizer b ⊓ centralizer (V : Set G))) :=
       Odd.of_dvd_nat (odd_card_oddCoreOfCentralizer b) (card_dvd_of_le inf_le_left)
     refine le_of_forall_hyperplane_inf_centralizer_le hEc hexp hE1 hEY hodd fun B hBE hBcard => ?_
     have hB4 : Nat.card B = 4 := by omega
-    have hBK : IsKleinFour B := isKleinFour_of_card_four_of_sq hB4 fun x =>
+    have hBK : IsKleinFour B := isKleinFour_of_card_four_sq hB4 fun x =>
       Subtype.ext (by rw [SubgroupClass.coe_pow]; exact hexp x (hBE x.2))
     rw [footeTheta_completion_eq_iSup hEc hexp h8' hVE hbal hBK hBE]
     intro g hg
     obtain ⟨⟨-, hgV⟩, hgB⟩ := mem_inf.mp hg |>.imp_left mem_inf.mp
-    apply mem_normalizer_of_map_conj_eq
+    apply mem_normalizer_of_map_conj_eq_self
     simp only [Subgroup.map_iSup]
     refine iSup_congr fun w => iSup_congr fun hw => iSup_congr fun _ =>
       map_conj_footeTheta ?_ hgV
@@ -120,19 +85,13 @@ theorem centralizer_le_normalizer_oddCoreIn_iSup {E : Subgroup G} :
         Set G) := by
   intro g hg
   apply mem_normalizer_oddCoreIn
-  apply mem_normalizer_of_map_conj_eq
+  apply mem_normalizer_of_map_conj_eq_self
   simp only [Subgroup.map_iSup]
   refine iSup_congr fun b => iSup_congr fun hb => iSup_congr fun _ => ?_
   have hgb : (MulAut.conj g) b = b := by
     rw [MulAut.conj_apply, ← (mem_centralizer_iff.mp hg) b hb, mul_assoc, mul_inv_cancel,
       mul_one]
   rw [map_oddCoreOfCentralizer_mulEquiv, hgb]
-
-omit [Finite G] in
-theorem mem_normalizer_sup {A B : Subgroup G} {y : G} (hA : y ∈ normalizer (A : Set G))
-    (hB : y ∈ normalizer (B : Set G)) : y ∈ normalizer ((A ⊔ B : Subgroup G) : Set G) := by
-  apply mem_normalizer_of_map_conj_eq
-  rw [Subgroup.map_sup, map_conj_eq_of_mem_normalizer hA, map_conj_eq_of_mem_normalizer hB]
 
 theorem commutator_map_conj_le_oddCoreIn_iSup {E V : Subgroup G} (hEc : IsMulCommutative E)
     (hexp : ∀ e ∈ E, e ^ 2 = 1) (h8 : Nat.card E = 8) (hV : IsKleinFour V)
@@ -148,7 +107,7 @@ theorem commutator_map_conj_le_oddCoreIn_iSup {E V : Subgroup G} (hEc : IsMulCom
   have hge : (MulAut.conj g) e = e := by
     rw [MulAut.conj_apply, ← (mem_centralizer_iff.mp hg) e he, mul_assoc, mul_inv_cancel, mul_one]
   rwa [Subgroup.map_commutator, map_oddCoreOfCentralizer_mulEquiv, hge,
-    map_conj_eq_of_mem_normalizer (centralizer_le_normalizer_oddCoreIn_iSup hg)] at h1
+    map_conj_eq_self (centralizer_le_normalizer_oddCoreIn_iSup hg)] at h1
 
 theorem commutator_le_oddCoreIn_iSup {E V L₀ W : Subgroup G} (hEc : IsMulCommutative E)
     (hexp : ∀ e ∈ E, e ^ 2 = 1) (h8 : Nat.card E = 8) (hV : IsKleinFour V)
@@ -221,16 +180,16 @@ theorem odd_card_iSup_oddCoreIn {E V L₀ W : Subgroup G} (hEc : IsMulCommutativ
       (le_iSup (fun _ : e ≠ 1 => oddCoreOfCentralizer e) he1))
     have hcomm := commutator_le_oddCoreIn_iSup hEc hexp h8 hV hVE hbal hL₀E hWE hWL₀ hL₀ he he1
     have hQR : Q ≤ normalizer ((L₀ ⊔ N : Subgroup G) : Set G) := fun q hq =>
-      mem_normalizer_of_map_conj_le (by
-        rw [Subgroup.map_sup, map_conj_eq_of_mem_normalizer (hDtN (hQDt hq))]
+      mem_normalizer_of_map_le (by
+        rw [Subgroup.map_sup, map_conj_eq_self (hDtN (hQDt hq))]
         refine sup_le ?_ le_sup_right
         rw [Subgroup.map_le_iff_le_comap]
         intro l hl
         show q * l * q⁻¹ ∈ L₀ ⊔ N
         have e1 : q * l * q⁻¹ = ⁅q, l⁆ * l := by rw [commutatorElement_def]; group
         rw [e1]
-        exact mul_mem (mem_sup_right (hcomm (commutator_mem_commutator (hQO hq) hl)))
-          (mem_sup_left hl))
+        exact mul_mem (Subgroup.mem_sup_right (hcomm (commutator_mem_commutator (hQO hq) hl)))
+          (Subgroup.mem_sup_left hl))
     have hKR : K e ≤ L₀ ⊔ N := by
       refine (hKres e he he1).trans ((closure_le _).mpr fun g hg => ?_)
       obtain ⟨hgK, h2⟩ := hg
@@ -242,7 +201,7 @@ theorem odd_card_iSup_oddCoreIn {E V L₀ W : Subgroup G} (hEc : IsMulCommutativ
     have hQNodd : Odd (Nat.card ↥(Q ⊔ N)) :=
       odd_card_sup_of_le_normalizer (hQDt.trans hDtN) (odd_card_oddCoreIn _) hNodd
     have hL₀QN : L₀ ⊓ (Q ⊔ N) ≤ oddCoreIn L₀ := le_oddCoreIn inf_le_left
-      (fun y hy => mem_normalizer_inf' (le_normalizer hy) (mem_normalizer_sup
+      (fun y hy => LocalAnalysis.WeakClosure81.seven_twelve_root_mem_normalizer_inf (le_normalizer hy) (mem_normalizer_sup_of_mem
         (mem_normalizer_oddCoreIn (le_normalizer (hK₀ e he he1 hy))) (hL₀N hy)))
       (Odd.of_dvd_nat hQNodd (card_dvd_of_le inf_le_right))
     intro q hq
@@ -252,8 +211,8 @@ theorem odd_card_iSup_oddCoreIn {E V L₀ W : Subgroup G} (hEc : IsMulCommutativ
     have hlQN : l ∈ Q ⊔ N := by
       have e1 : l = (l * n) * n⁻¹ := by group
       rw [e1]
-      exact mul_mem (mem_sup_left hq) (mem_sup_right (inv_mem hn))
-    exact mul_mem (mem_sup_left (hL₀QN (mem_inf.mpr ⟨hl, hlQN⟩))) (mem_sup_right hn)
+      exact mul_mem (Subgroup.mem_sup_left hq) (Subgroup.mem_sup_right (inv_mem hn))
+    exact mul_mem (Subgroup.mem_sup_left (hL₀QN (mem_inf.mpr ⟨hl, hlQN⟩))) (Subgroup.mem_sup_right hn)
   exact Odd.of_dvd_nat hP (card_dvd_of_le (iSup₂_le fun e he => iSup_le fun he1 => hle e he he1))
 
 theorem le_sup_oddCoreIn_iSup {E V L₀ W : Subgroup G} (hEc : IsMulCommutative E)
@@ -281,10 +240,10 @@ theorem le_sup_oddCoreIn_iSup {E V L₀ W : Subgroup G} (hEc : IsMulCommutative 
     (sup_le_sup_left (le_iSup₂_of_le (f := fun e (_ : e ∈ E) => ⨆ (_ : e ≠ 1), oddCoreIn (K e))
       e he (le_iSup (fun _ : e ≠ 1 => oddCoreIn (K e)) he1)) _)
   have hL₀X : L₀ ≤ normalizer (X : Set G) := fun l hl => by
-    apply mem_normalizer_of_map_conj_eq
+    apply mem_normalizer_of_map_conj_eq_self
     simp only [hX, Subgroup.map_iSup]
     exact iSup_congr fun e => iSup_congr fun he => iSup_congr fun he1 =>
-      map_conj_eq_of_mem_normalizer (mem_normalizer_oddCoreIn (le_normalizer (hK₀ e he he1 hl)))
+      map_conj_eq_self (mem_normalizer_oddCoreIn (le_normalizer (hK₀ e he he1 hl)))
   have hMX : M ≤ normalizer (X : Set G) := hMLX.trans (sup_le hL₀X le_normalizer)
   have hXO : X ≤ oddCoreIn M := le_oddCoreIn hXM hMX hXodd
   exact ⟨hXO, hMLX.trans (sup_le_sup_left hXO _)⟩

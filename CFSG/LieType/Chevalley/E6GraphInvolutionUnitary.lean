@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LieType.Chevalley.E6GraphInvolutionLinear
+import CFSG.Mathlib.Algebra.Field.Defs
 
 public noncomputable section
 
@@ -124,11 +125,6 @@ section Fixed
 
 variable {k K : Type} [Field k] [Field K] [Algebra k K] [Finite k] {σ : K →+* K}
 
-theorem fixed_algebraMap' (hσk : ∀ c, σ c = c ^ Nat.card k) (a : k) :
-    σ (algebraMap k K a) = algebraMap k K a := by
-  have : Fintype k := Fintype.ofFinite k
-  rw [hσk, ← map_pow, Nat.card_eq_fintype_card, FiniteField.pow_card]
-
 theorem exists_map_eq_of_map_eq (hσk : ∀ c, σ c = c ^ Nat.card k)
     {G : Matrix (Fin 6) (Fin 6) K} (hG : G.map σ = G) :
     ∃ M : Matrix (Fin 6) (Fin 6) k, M.map (algebraMap k K) = G := by
@@ -164,7 +160,7 @@ theorem semiT_mulVec_algebraMap (hσk : ∀ c, σ c = c ^ Nat.card k)
   rw [semiT, map_mulVec_fun, mulVec_mulVec, hH]
   congr 1
   funext i
-  exact fixed_algebraMap' hσk _
+  exact E6GraphLevi.fixed_algebraMap hσk _
 
 theorem hermJ_mulVec_algebraMap (hσk : ∀ c, σ c = c ^ Nat.card k)
     {H : Matrix (Fin 6) (Fin 6) K} {M : Matrix (Fin 6) (Fin 6) k}
@@ -172,7 +168,7 @@ theorem hermJ_mulVec_algebraMap (hσk : ∀ c, σ c = c ^ Nat.card k)
     hermJ σ (H *ᵥ fun i => algebraMap k K (v i)) (H *ᵥ fun i => algebraMap k K (w i)) =
       algebraMap k K (v ⬝ᵥ (M *ᵥ w)) := by
   have hv : (fun i => σ (algebraMap k K (v i))) = fun i => algebraMap k K (v i) :=
-    funext fun i => fixed_algebraMap' hσk _
+    funext fun i => E6GraphLevi.fixed_algebraMap hσk _
   rw [hermJ, map_mulVec_fun, hv, dotProduct_mulVec_left, mulVec_mulVec, mulVec_mulVec, ← hM,
     RingHom.map_dotProduct]
   congr 1
@@ -218,7 +214,7 @@ theorem altType_iff (hσk : ∀ c, σ c = c ^ Nat.card k) {B : Matrix (Fin 6) (F
     rw [hermJ_mulVec_algebraMap hσk hM, halt, map_zero]
 
 theorem det_antiId_eq_one (h2 : (2 : K) = 0) : (antiId K).det = 1 :=
-  eq_one_of_mul_self_eq_one_of_two_eq_zero h2 det_antiId_sq
+  eq_one_of_mul_self_eq_one_char_two h2 det_antiId_sq
 
 end Normal
 
@@ -271,7 +267,7 @@ theorem exists_fixed_normal_basis (h2 : (2 : K) = 0) (hσσ : ∀ c, σ (σ c) =
       with hQ
     have hQσ : Q.map σ = Q := by
       ext i j
-      exact fixed_algebraMap' hσk _
+      exact E6GraphLevi.fixed_algebraMap hσk _
     set H := (H₀ : Matrix (Fin 6) (Fin 6) K) * Q with hHdef
     have hBH : B * H.map σ = H := by rw [Matrix.map_mul, hQσ, ← Matrix.mul_assoc, hH₀]
     have hQt : Qᵀ = (D : Matrix (Fin 6) (Fin 6) k).map (algebraMap k K) := by
@@ -294,7 +290,7 @@ theorem exists_fixed_normal_basis (h2 : (2 : K) = 0) (hσσ : ∀ c, σ (σ c) =
     rw [det_mul, det_mul, det_transpose, ← RingHom.mapMatrix_apply, ← RingHom.map_det,
       det_antiId_eq_one h2, mul_one, e1, ← RingHom.mapMatrix_apply, ← RingHom.map_det, hC,
       map_one] at e2
-    exact eq_one_of_mul_self_eq_one_of_two_eq_zero h2 e2
+    exact eq_one_of_mul_self_eq_one_char_two h2 e2
   by_cases halt : AltType σ B
   · obtain ⟨D, hD⟩ := exists_congruence_of_alternating_iff MGL (antiIdGL k) hMsym antiId_transpose
       (iff_of_true (htype.1 halt) (antiId_alternating hk2))

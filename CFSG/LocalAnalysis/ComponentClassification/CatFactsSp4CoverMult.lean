@@ -97,7 +97,7 @@ theorem exists_mulEquiv_statedSp
   have hKodd : Odd (Nat.card K) := by
     rw [hK]
     exact (hp.odd_of_ne_two hp2).pow
-  have h2K : (2 : K) ≠ 0 := two_ne_zero_of_odd_card hKodd
+  have h2K : (2 : K) ≠ 0 := ClassicalInvolution.Models.two_ne_zero_of_odd_natCard hKodd
   obtain ⟨eY⟩ := hcov2 hS2 Y (StatedSp 2 K) hY
     (LieType.Universal.Symplectic.isQuasisimple_of_admissible 2 K hadm hK) hcardZ
     (card_center_statedSp K h2K)

@@ -158,3 +158,15 @@ inductive Eps
     coneComm ε 0 == 0 && dickC (coneC ε)
 
 end CFSG.EvenSmallLie.OmegaEight.Stage1
+
+end
+
+namespace CFSG.EvenSmallLie.OmegaEight.Stage1
+open Matrix
+open CFSG.EvenSmallLie.UnitarySix.YamadaPar
+
+public theorem toMat_id6 : toMat 6 6 id6 = 1 := by
+  ext i j
+  fin_cases i <;> fin_cases j <;> rfl
+
+end CFSG.EvenSmallLie.OmegaEight.Stage1

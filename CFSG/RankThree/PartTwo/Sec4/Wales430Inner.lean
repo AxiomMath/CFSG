@@ -3,6 +3,7 @@ module
 public import CFSG.RankThree.PartTwo.Sec4.Wales430Aut
 import CFSG.RankThree.PartTwo.Sec13.Item137Tools
 import CFSG.GroupTheory.QuasisimpleCommutingProductBound
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 
@@ -11,20 +12,6 @@ namespace CFSG.RankThree.PartTwo.Sec4.Proof430
 open CFSG CFSG.RankThree CFSG.RankThree.PartTwo
 
 variable {G : Type} [Group G] [Finite G]
-
-omit [Finite G] in
-theorem eq_one_of_forall_conj_eq {L : Subgroup G} (hcen : Subgroup.center ↥L = ⊥) {z : G}
-    (hzL : z ∈ L) (hz : ∀ l ∈ L, z * l * z⁻¹ = l) : z = 1 := by
-  have hmem : (⟨z, hzL⟩ : ↥L) ∈ Subgroup.center ↥L := by
-    rw [Subgroup.mem_center_iff]
-    intro g
-    apply Subtype.ext
-    have h := hz g g.2
-    show (g : G) * z = z * g
-    calc (g : G) * z = z * g * z⁻¹ * z := by rw [h]
-      _ = z * g := by group
-  rw [hcen, Subgroup.mem_bot] at hmem
-  exact congrArg Subtype.val hmem
 
 omit [Finite G] in
 theorem exists_inner {A L : Subgroup G} (hAL : A ≤ Subgroup.normalizer (L : Set G))
@@ -42,14 +29,14 @@ theorem exists_inner {A L : Subgroup G} (hAL : A ≤ Subgroup.normalizer (L : Se
     have hσ1 : σ = 1 := orderOf_eq_one_iff.mp h1
     have h := congrArg (fun τ : MulAut ↥L => ((τ ⟨l, hl⟩ : ↥L) : G)) hσ1
     simp only [hσ, MulAut.one_apply] at h
-    rw [normalizerMonoidHom_apply_coe] at h
+    rw [StandardType.GGRootNorm.coe_normalizerMonoidHom] at h
     rw [h]
     group
   · obtain ⟨v, hv⟩ := hinn σ h3
     refine ⟨v, v.2, fun l hl => ?_⟩
     have h := congrArg (fun τ : MulAut ↥L => ((τ ⟨l, hl⟩ : ↥L) : G)) hv
     simp only [hσ, MulAut.conj_apply] at h
-    rw [normalizerMonoidHom_apply_coe] at h
+    rw [StandardType.GGRootNorm.coe_normalizerMonoidHom] at h
     simpa using h.symm
 
 theorem card_inf_eq_nine_of_inner {A L : Subgroup G} (hA : CFSG.Assembly.IsElemAbelian 3 A)
@@ -224,21 +211,21 @@ theorem false_of_inner_of_automizer {A L B : Subgroup G} (hA : CFSG.Assembly.IsE
   set σ := A.normalizerMonoidHom ⟨(n : G), hnA⟩ with hσdef
   have hσpow : ∀ k : ℕ, ∀ z : A, ((σ ^ k) z : G) = (n : G) ^ k * z * ((n : G) ^ k)⁻¹ := by
     intro k z
-    rw [hσdef, ← map_pow, normalizerMonoidHom_apply_coe]
+    rw [hσdef, ← map_pow, StandardType.GGRootNorm.coe_normalizerMonoidHom]
     rfl
   have hσa : σ ⟨a, haA⟩ = ⟨a, haA⟩ := by
     apply Subtype.ext
-    rw [hσdef, normalizerMonoidHom_apply_coe]
+    rw [hσdef, StandardType.GGRootNorm.coe_normalizerMonoidHom]
     show (n : G) * a * (n : G)⁻¹ = a
     rw [Subgroup.mem_centralizer_iff.mp haC n n.2, mul_inv_cancel_right]
   have hσc : ((σ ⟨c, hcA⟩ : A) : G) ∈ Subgroup.zpowers c := by
-    rw [hσdef, normalizerMonoidHom_apply_coe]
+    rw [hσdef, StandardType.GGRootNorm.coe_normalizerMonoidHom]
     exact (Subgroup.mem_normalizer_iff.mp (hW hnA) c).mp (Subgroup.mem_zpowers c)
   have hσB : ∀ z : A, (z : G) ∈ B → ((σ z : A) : G) ∈ B := fun z hz => by
-    rw [hσdef, normalizerMonoidHom_apply_coe]
+    rw [hσdef, StandardType.GGRootNorm.coe_normalizerMonoidHom]
     exact (Subgroup.mem_normalizer_iff.mp (hWB hnA) z).mp hz
   have hσL : ∀ z : A, ((σ z : A) : G) * (z : G)⁻¹ ∈ L := fun z => by
-    rw [hσdef, normalizerMonoidHom_apply_coe]
+    rw [hσdef, StandardType.GGRootNorm.coe_normalizerMonoidHom]
     have hz : (z : G) * (n : G)⁻¹ * (z : G)⁻¹ ∈ L :=
       (Subgroup.mem_normalizer_iff.mp (hAL z.2) _).mp (L.inv_mem n.2)
     have e : (n : G) * (z : G) * (n : G)⁻¹ * (z : G)⁻¹ =

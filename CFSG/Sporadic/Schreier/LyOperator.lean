@@ -11,7 +11,6 @@ namespace CFSG.Sporadic.LySchreier
 open CFSG.Sporadic.Ly CFSG.Sporadic.Ly.Native CFSG.Sporadic.LySchreier.Native
 open CFSG.Sporadic.He.Native Matrix
 open CFSG.Sporadic.Th.Native (ap invT invOK allIn)
-open CFSG.Sporadic.Th (allIn_eq_true)
 open Certificates.certificate3085 (lySeed)
 
 @[expose, instance_reducible] def lyXAction :

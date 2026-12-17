@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.Recognition.Stroth.Str83G4S1B7
 public import CFSG.Quasithin.Recognition.Stroth.Str83CartanTools
+import CFSG.Shared.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -18,10 +19,6 @@ private theorem g4_eq_sup_left (hfr : Str83G4Frame L1 L2 S a) :
     S = (S ⊓ L1) ⊔ Q1 L1 L2 S := by
   obtain ⟨hF, hB, ha, ⟨eSz⟩, -, -⟩ := hfr
   exact eq_sup_pCoreOf_of_bender_left hF.1 hB (Or.inl ⟨a, ha, ⟨eSz⟩⟩)
-
-private theorem g4_sup_left (hfr : Str83G4Frame L1 L2 S a) :
-    L1 ⊔ S = L1 ⊔ Q1 L1 L2 S :=
-  sup_eq_of_S_eq (g4_eq_sup_left hfr)
 
 omit [Finite G] in
 private theorem g4_q1_le_normalizer_left (hF : Hyp111 L1 L2 S) :
@@ -90,7 +87,7 @@ theorem str83G4_fpf_D1 (hfr : Str83G4Frame L1 L2 S a)
   have hS1 := g4_eq_sup_left hfr
   have hQ1S : Q1 L1 L2 S ≤ S := str83G4_q1_le_s hfr
   let H : Subgroup G := L1 ⊔ Q1 L1 L2 S
-  have hH : H = L1 ⊔ S := (g4_sup_left hfr).symm
+  have hH : H = L1 ⊔ S := (str83G4_sup_left_eq_sup_q1 hfr).symm
   have hSH : IsSylowTwoOf S H := by
     rw [hH]
     exact str83G4_isSylowTwoOf_sup_left hfr
@@ -119,7 +116,7 @@ theorem str83G4_trivial_on_sup (hfr : Str83G4Frame L1 L2 S a)
   have hL1NQ1 : L1 ≤ Subgroup.normalizer (Q1 L1 L2 S : Set G) :=
     (le_sup_left : L1 ≤ P1 L1 L2 S).trans (le_normalizer_pCoreOf 2 (P1 L1 L2 S))
   intro x hx
-  have hx' : x ∈ L1 ⊔ Q1 L1 L2 S := by rwa [g4_sup_left hfr] at hx
+  have hx' : x ∈ L1 ⊔ Q1 L1 L2 S := by rwa [str83G4_sup_left_eq_sup_q1 hfr] at hx
   obtain ⟨l, hl, q, hq, rfl⟩ := (F1.mem_sup_iff_exists_mul_of_normalizes hQ1NL1).mp hx'
   have hkl : k * l * k⁻¹ * l⁻¹ ∈ Q1 L1 L2 S := (Hyp111.pCoreOf_le_pCoreOf_vertex hF.1) (hk l hl)
   have hkq : k * q * k⁻¹ * q⁻¹ ∈ Q1 L1 L2 S := by
@@ -181,7 +178,7 @@ private theorem g4_conjugate_centralizerMod {V X U : Subgroup G} {w : G}
     (hV : w ∈ Subgroup.normalizer (V : Set G)) (hX : w ∈ Subgroup.normalizer (X : Set G)) :
     CFSG.conjugate (centralizerMod V X U) w = centralizerMod V X (CFSG.conjugate U w) := by
   have h := conjSub_centralizerMod w⁻¹ V X U
-  rw [F7.conjSub_eq_of_mem_normalizer (inv_mem hV), F7.conjSub_eq_of_mem_normalizer (inv_mem hX)]
+  rw [SzVB.OddAux.conjSub_eq_of_mem_normalizer' (inv_mem hV), SzVB.OddAux.conjSub_eq_of_mem_normalizer' (inv_mem hX)]
     at h
   exact h
 
@@ -203,7 +200,7 @@ theorem str83G4_s1_le_normalizer_r0
   have hXwN : CFSG.conjugate (str83X L1 L2 S) d.w ≤
       Subgroup.normalizer (Z2 L1 L2 S : Set G) := by
     have h := conjSub_le_normalizer (g := d.w⁻¹) hXN
-    rwa [F7.conjSub_eq_of_mem_normalizer (inv_mem hwZ)] at h
+    rwa [SzVB.OddAux.conjSub_eq_of_mem_normalizer' (inv_mem hwZ)] at h
   have hR0 : Q1 L1 L2 S ⊓ Q2 L1 L2 S ⊓ CFSG.conjugate (Q1 L1 L2 S ⊓ Q2 L1 L2 S) d.w =
       centralizerMod (Z2 L1 L2 S) (Q2 L1 L2 S)
         (str83X L1 L2 S ⊔ CFSG.conjugate (str83X L1 L2 S) d.w) := by
@@ -216,7 +213,7 @@ theorem str83G4_s1_le_normalizer_r0
   have hQXw : Q2 L1 L2 S ≤ Subgroup.normalizer
       (CFSG.conjugate (str83X L1 L2 S) d.w : Set G) := by
     have h := conjSub_le_normalizer (g := d.w⁻¹) hQX
-    rwa [F7.conjSub_eq_of_mem_normalizer (inv_mem hwQ)] at h
+    rwa [SzVB.OddAux.conjSub_eq_of_mem_normalizer' (inv_mem hwQ)] at h
   have hQY : Q2 L1 L2 S ≤ Subgroup.normalizer
       ((str83X L1 L2 S ⊔ CFSG.conjugate (str83X L1 L2 S) d.w : Subgroup G) : Set G) :=
     (le_inf hQX hQXw).trans (Subgroup.inf_normalizer_le_normalizer_sup _ _)
@@ -227,7 +224,7 @@ theorem str83G4_s1_le_normalizer_r0
     refine sup_le ?_ ?_
     · exact hXQ.symm.le.trans (sup_le (le_sup_left.trans Subgroup.le_normalizer) hQY)
     · have hQw : CFSG.conjugate (Q2 L1 L2 S) d.w = Q2 L1 L2 S :=
-        CFSG.conjugate_eq_self_of_mem_normalizer hwQ
+        SteinbergBS.conjugate_of_mem_normalizer hwQ
       have hSw : CFSG.conjugate S d.w =
           CFSG.conjugate (str83X L1 L2 S) d.w ⊔ Q2 L1 L2 S :=
         calc CFSG.conjugate S d.w
@@ -252,12 +249,12 @@ theorem str83G4_mem_r0_of_fpf (d : Str83G4Data L1 L2 S)
   have hy' : d.w * y * d.w⁻¹ ∈ Q2 L1 L2 S := (Subgroup.mem_normalizer_iff.mp hwQ y).mp hy
   have hw : d.w * x * d.w⁻¹ = x⁻¹ := d.hwInv x hx
   have hxyw : d.w * (x * y * x⁻¹ * y⁻¹) * d.w⁻¹ ∈ Q1 L1 L2 S ⊓ Q2 L1 L2 S :=
-    (CFSG.mem_conjugate_iff _ _ _).mp hxy.2
+    (ComponentClassification.LiteratureLocal.mem_conjugate_iff' _ _ _).mp hxy.2
   have e : d.w * (x * y * x⁻¹ * y⁻¹) * d.w⁻¹ =
       (d.w * x * d.w⁻¹) * (d.w * y * d.w⁻¹) * (d.w * x * d.w⁻¹)⁻¹ * (d.w * y * d.w⁻¹)⁻¹ := by
     group
   rw [e, hw] at hxyw
-  exact (CFSG.mem_conjugate_iff _ _ _).mpr
+  exact (ComponentClassification.LiteratureLocal.mem_conjugate_iff' _ _ _).mpr
     (hfpf x⁻¹ (d.D2.inv_mem hx) (inv_ne_one.mpr hx1) _ hy' hxyw)
 
 end CFSG.Quasithin.Stroth

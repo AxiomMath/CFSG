@@ -12,7 +12,7 @@ namespace CFSG.LocalAnalysis.WeakClosure81.Asch1413
 open CFSG.Open CFSG.ComponentClassification.CatFactsSp4 CFSG.Assembly.LowTwoRank
   CFSG.LocalAnalysis.ComponentInitial SymplecticHigher SymplecticFlag Subgroup
 
-private theorem a1413SpData_spIota_injective {Q : Type} [Group Q] {L : Subgroup Q}
+public theorem a1413SpData_spIota_injective {Q : Type} [Group Q] {L : Subgroup Q}
     {K : Type} [Field K] (e : ↥L ≃* StatedProj (StatedSp 2 K)) :
     Function.Injective (spIota e) := by
   intro x y h
@@ -55,7 +55,7 @@ private theorem a1413SpData_theta_mem_X0 {K : Type} [Field K] [Finite K] (h2 : (
     {x : StatedProj (StatedSp 2 K)} (hx : x ∈ X0 K) : θ x ∈ X0 K := by
   have hCmap : (centralizer ({u1 K} : Set (StatedProj (StatedSp 2 K)))).map θ.toMonoidHom =
       centralizer ({u1 K} : Set (StatedProj (StatedSp 2 K))) := by
-    rw [a1413StrMapCentralizerSingleton, hθu1]
+    rw [map_centralizer_singleton_mulAut, hθu1]
   have hx' : x ∈ ⁅centralizer ({u1 K} : Set (StatedProj (StatedSp 2 K))),
       centralizer ({u1 K} : Set (StatedProj (StatedSp 2 K)))⁆ := by
     rwa [a1413StrCommutator_C_eq_X0 h2 h4]
@@ -97,7 +97,7 @@ theorem asch1413_sp4_data {Q : Type} [Group Q] [Finite Q] {L A : Subgroup Q} (hL
     (∀ a ∈ A, ∀ x ∈ (X0 K).map (spIota e), a * x * a⁻¹ ∈ (X0 K).map (spIota e)) ∧
       A ⊓ centralizer (((E1 K).map (spIota e) : Subgroup Q) : Set Q) = ⊥ ∧
       centralizer (((E1 K).map (spIota e) : Subgroup Q) : Set Q) ≤ (E2 K).map (spIota e) := by
-  have h2 : (2 : K) ≠ 0 := CFSG.ComponentClassification.CatFactsSp4.two_ne_zero_of_odd_card hodd
+  have h2 : (2 : K) ≠ 0 := ClassicalInvolution.Models.two_ne_zero_of_odd_natCard hodd
   have h4 : 4 ≤ Nat.card K := by omega
   have hP : Subgroup.center (StatedProj (StatedSp 2 K)) = ⊥ := by
     rw [← CFSG.ComponentClassification.OuterAutomorphisms.center_map_equiv e, hZ,

@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.EmptyFaithful.GoldschmidtMLBLevel
 public import CFSG.Quasithin.EmptyFaithful.GoldschmidtL2BlockSup
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
 
 public section
 
@@ -12,27 +13,18 @@ open CFSG.RankThreeCoreUniqueness.Helpers
 
 variable {G : Type} [Group G] [Finite G]
 
-theorem pCoreOf_le_sylow {S P : Subgroup G} (hS : IsSylowTwoOf S P) : pCoreOf 2 P ≤ S := by
-  have hsub : S ≤ Subgroup.normalizer (pCoreOf 2 P : Set G) :=
-    hS.1.trans (localGroup_le_normalizer_pCoreOf 2 P)
-  have hsup : IsPGroup 2 ↥(S ⊔ pCoreOf 2 P) :=
-    hS.2.1.to_sup_of_normal_right' (pCoreOf_isPGroup 2 P) hsub
-  have hle : S ⊔ pCoreOf 2 P ≤ P := sup_le hS.1 (pCoreOf_le 2 P)
-  have := (CFSG.Quasithin.A4.isSylowTwoOf_iff_maximal.mp hS).2.2 _ hle hsup le_sup_left
-  exact le_sup_right.trans this
-
 theorem borel_carrier {L S₀ : Subgroup G} {P : Fin 2 → Subgroup G} (hlie : LieLevel L S₀ P)
     (hS₀ : IsSylowTwoOf S₀ L) :
     IsCarrier (L ⊓ Subgroup.normalizer (S₀ : Set G)) S₀ := by
   have hSB : S₀ ≤ L ⊓ Subgroup.normalizer (S₀ : Set G) := le_inf hS₀.1 Subgroup.le_normalizer
   have hsyl : IsSylowTwoOf S₀ (L ⊓ Subgroup.normalizer (S₀ : Set G)) :=
-    isSylowTwoOf_of_le_of_le hS₀ hSB inf_le_left
+    A5.S2.isSylow_of_le_of_le hS₀ hSB inf_le_left
   have hsyl0 : IsSylowTwoOf S₀ (P 0) :=
-    isSylowTwoOf_of_le_of_le hS₀ (hlie.S_le 0) (hlie.le_L 0)
+    A5.S2.isSylow_of_le_of_le hS₀ (hlie.S_le 0) (hlie.le_L 0)
   refine ⟨hSB, hS₀.2.1, inf_le_right, fun x hx k hk => ?_, fun x hx hc => ?_⟩
   · exact mem_of_isSylow_of_normal hsyl inf_le_right hx hk
   · have hx0 : x ∈ P 0 := hlie.norm_le 0 hx
-    have hQ := pCoreOf_le_sylow hsyl0
+    have hQ := LocalAnalysis.RankThreeTheoremC.TwelveNotLe.Tower.pCoreOf_le_of_isSylowTwoOf hsyl0
     refine hQ (hlie.charTwo 0 ⟨hx0, Subgroup.mem_centralizer_iff.mpr fun h hh => ?_⟩)
     exact (hc h (hQ hh)).symm
 
@@ -51,7 +43,7 @@ theorem borel_of_solvable {X MZ L S₀ : Subgroup G} {P : Fin 2 → Subgroup G}
     intro m hm
     obtain ⟨l, hl, n, hn, rfl⟩ := frattini hMZX hXL hS₀ hS₀M hm
     refine mul_mem (Subgroup.le_normalizer (hMB hl)) ?_
-    exact mem_normalizer_inf (hXL (hMZX hn.1)) (Subgroup.le_normalizer hn.2)
+    exact LocalAnalysis.WeakClosure81.seven_twelve_root_mem_normalizer_inf (hXL (hMZX hn.1)) (Subgroup.le_normalizer hn.2)
   have hBM := h2 _ (inf_le_left.trans hLX) hodd hnorm hch
   refine ⟨S₀, hS₀, le_antisymm hMB fun x hx => ⟨hBM hx, hx.1⟩⟩
 

@@ -7,6 +7,7 @@ import CFSG.HardMathSupport.Dickson.I271.Support.CyclicHH
 import CFSG.LocalAnalysis.AGLEmbeddingD2.Tits.S3AmalgamBound.OvergroupA5
 import CFSG.LocalAnalysis.AGLEmbeddingD2.Tits.OrdinaryProofs.PSolvableClosure
 import CFSG.SignalizerFunctorTheorem.CatalogBridge.HallHigman
+import CFSG.Mathlib.GroupTheory.PGroup
 
 attribute [-instance] instAddCommGroupOfIsSimpleAddGroupOfIsNilpotent
 attribute [-instance] instCommGroupOfIsSimpleGroupOfIsNilpotent
@@ -142,23 +143,6 @@ private theorem pCore_eq_bot_of_normal {p : ℕ} [Fact p.Prime] {G : Type*} [Gro
   have hbot : K.map M.subtype = ⊥ := le_bot_iff.mp hle
   exact Subgroup.map_injective M.subtype_injective (by rw [hbot, Subgroup.map_bot])
 
-private theorem isPGroup_two_le_of_odd_index {K : Type*} [Group K] [Finite K] {N : Subgroup K}
-    [N.Normal] (hodd : Odd N.index) {P : Subgroup K} (hP : IsPGroup 2 P) : P ≤ N := by
-  classical
-  have hq2 : IsPGroup 2 (P.map (QuotientGroup.mk' N)) := hP.map _
-  obtain ⟨n, hn⟩ := hq2.exists_card_eq
-  have hdvd : 2 ^ n ∣ N.index := by
-    rw [Subgroup.index_eq_card, ← hn]
-    exact Subgroup.card_subgroup_dvd_card _
-  have hn0 : n = 0 := by
-    by_contra hnne
-    exact hodd.not_two_dvd_nat (dvd_trans (dvd_pow_self 2 hnne) hdvd)
-  have hcard : Nat.card ↥(P.map (QuotientGroup.mk' N)) = 1 := by
-    rw [hn, hn0, pow_zero]
-  have hbot : P.map (QuotientGroup.mk' N) = ⊥ := Subgroup.eq_bot_of_card_eq _ hcard
-  have hle := (Subgroup.map_eq_bot_iff P).1 hbot
-  rwa [QuotientGroup.ker_mk'] at hle
-
 private theorem not_dvd_card_of_solvable_normal {p : ℕ} [Fact p.Prime] (hp5 : 5 ≤ p)
     {σ : Type} [Fintype σ] [DecidableEq σ] (hσ : Fintype.card σ ≤ 4)
     {G : Subgroup (GL σ (ZMod p))} (hO : CFSG.pCore p ↥G = ⊥) (M : Subgroup ↥G) [M.Normal]
@@ -172,7 +156,7 @@ private theorem not_dvd_card_of_solvable_normal {p : ℕ} [Fact p.Prime] (hp5 : 
   have hHps : CFSG.HallHigman.IsPSolvable p ↥H :=
     CFSG.AGLEmbeddingD2.Tits.OrdinaryProofs.PSolvableClosure.isPSolvable_map
       G.subtype
-      (CFSG.AGLEmbeddingD2.Tits.S3AmalgamBound.OvergroupA5.isPSolvable_of_isSolvable
+      (HardMathSupport.Dickson.Sec6.I1431.isPSolvable_of_solvable
         Fact.out hM)
   have hHO : CFSG.pCore p ↥H = ⊥ := by
     have h := CFSG.pCore_map_iso p eM
@@ -242,7 +226,7 @@ private theorem exists_nonabelian_two_subgroup_le_of_piCore_eq_bot {p : ℕ} [Fa
     intro h
     exact habH (by simpa using congrArg eK h)
   have hodd : Odd N.index := by rw [hidx_eq, hp_eq]; norm_num
-  exact ⟨hp_eq, P, hP2, isPGroup_two_le_of_odd_index hodd hP2,
+  exact ⟨hp_eq, P, hP2, le_of_isPGroup_of_odd_index hodd hP2,
     eK.symm aH, haP, eK.symm bH, hbP, hPnab⟩
 
 private theorem false_of_nonabelian_two_subgroup_le {p : ℕ} [Fact p.Prime] {σ : Type}

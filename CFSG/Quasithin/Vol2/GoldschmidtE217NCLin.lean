@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.Vol2.GoldschmidtE217NCAbs
 public import CFSG.Quasithin.Vol2.Ch3E213MOLA6
+import CFSG.Mathlib.Algebra.CharP.Defs
 
 public section
 
@@ -20,7 +21,7 @@ theorem not_oddCube_lin {F : Type} [Field F] [Finite F] {p : ℕ} [Fact p.Prime]
     (hθ : Function.Surjective θ) (hker : θ.ker ≤ Subgroup.center SL(3, F)) {z : E}
     (hz : orderOf z = 2) : ¬ OddCube z := by
   have hp : p.Prime := Fact.out
-  have h2 : (2 : F) ≠ 0 := Models.two_ne_zero_of_charP_ne_two (p := p) (by omega)
+  have h2 : (2 : F) ≠ 0 := RankThree.PartOne.Census3.two_ne_zero_of_charP (p := p) (by omega)
   have hodd : Odd (Nat.card F) := hF ▸ hp.odd_of_ne_two (by omega)
   set D : SL(3, F) := Models.rootInv F (n := 3) (by norm_num) with hD
   set Y : SL(3, F) := unipLin F with hY

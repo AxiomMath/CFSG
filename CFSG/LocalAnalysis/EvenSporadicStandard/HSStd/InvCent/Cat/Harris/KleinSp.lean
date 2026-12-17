@@ -5,6 +5,9 @@ import CFSG.RankThree.PartOne.AUTSL.SpTwoAut
 import CFSG.LocalAnalysis.ComponentClassification.CatFC.CentA6ClPSLSmallClass
 import CFSG.LocalAnalysis.ComponentClassification.CatFC.CentA6ClOmegaSmallOrder
 public import CFSG.LocalAnalysis.ComponentInitial.SymplecticHigherAutomorphismData
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.LinearAlgebra.Isomorphisms
+import CFSG.Shared.Mathlib.Order.Hom.PowersetCard_2
 
 public section
 
@@ -19,7 +22,7 @@ theorem not_outerKlein_PSp_two_three {K : Type} [Field K] [Finite K] (hK : Nat.c
     (σ : MulAut (StatedProj (StatedSp 2 K))) : ¬ OuterKlein σ := by
   have h2 : (2 : K) ≠ 0 :=
     Ring.two_ne_zero
-      (CFSG.ComponentClassification.CatFC.OmegaSmall.ringChar_ne_two_of_card_three hK)
+      (ClassicalInvolution.Q3.PhilipHall.Frame.Model1520Aux.ringChar_ne_two_of_card_eq_three hK)
   rintro ⟨α, β, -, -, -, -, -, hα, hβ, hαβ⟩
   obtain ⟨-, hgen⟩ := CFSG.RankThree.PartOne.AUTSL.SpTwo.automorphism_generation_two
     (K := K) h2
@@ -27,7 +30,7 @@ theorem not_outerKlein_PSp_two_three {K : Type} [Field K] [Finite K] (hK : Nat.c
     rw [eq_top_iff]
     intro γ _
     obtain ⟨A, τ, rfl⟩ := hgen γ
-    rw [CFSG.ComponentClassification.CatFC.PSLSmall.eq_one_of_card_three hK τ, map_one, mul_one]
+    rw [ringEquiv_eq_one hK τ, map_one, mul_one]
     exact conjAut_mem_spLinearAutGroup A
   have hdvd := relIndex_inner_spLinearAutGroup_dvd (r := 2) (K := K) Nat.prime_three le_rfl
     (by simpa using hK : Nat.card K = 3 ^ 1)

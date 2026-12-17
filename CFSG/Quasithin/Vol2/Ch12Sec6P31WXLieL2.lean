@@ -2,6 +2,9 @@ module
 
 public import CFSG.Quasithin.Vol2.Ch12Sec6P31WXLie
 public import CFSG.Milestones.ASVolI.A3Aut.L2
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.Data.Nat.Factorial.NatCast
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
 
 public section
 
@@ -102,51 +105,12 @@ theorem l2_pow_mod {K : Type} [Field K] {u : PSL2 K} (hu : u ∈ psl2UpperUnipot
     · rw [pow_succ, hvn, pow_succ]
       group
 
-theorem l2_center_sl2_eq_bot (K : Type) [Field K] [CharP K 2] :
-    Subgroup.center (SL(2, K)) = ⊥ := by
-  rw [eq_bot_iff]
-  intro A hA
-  rw [Subgroup.mem_bot]
-  have hc := Subgroup.mem_center_iff.mp hA
-  have hE : (!![(1 : K), 1; 0, 1] : Matrix (Fin 2) (Fin 2) K) * (A : Matrix (Fin 2) (Fin 2) K) =
-      (A : Matrix (Fin 2) (Fin 2) K) * !![(1 : K), 1; 0, 1] :=
-    congrArg Subtype.val (hc ⟨!![1, 1; 0, 1], by simp [Matrix.det_fin_two_of]⟩)
-  have hF : (!![(1 : K), 0; 1, 1] : Matrix (Fin 2) (Fin 2) K) * (A : Matrix (Fin 2) (Fin 2) K) =
-      (A : Matrix (Fin 2) (Fin 2) K) * !![(1 : K), 0; 1, 1] :=
-    congrArg Subtype.val (hc ⟨!![1, 0; 1, 1], by simp [Matrix.det_fin_two_of]⟩)
-  obtain ⟨a, b, c, d, hAm⟩ : ∃ a b c d : K, (A : Matrix (Fin 2) (Fin 2) K) = !![a, b; c, d] :=
-    ⟨_, _, _, _, Matrix.eta_fin_two _⟩
-  have hdet : a * d - b * c = 1 := by
-    have h := A.property
-    rw [hAm, Matrix.det_fin_two_of] at h
-    exact h
-  have h2 : (2 : K) = 0 := by exact_mod_cast CharP.cast_eq_zero K 2
-  rw [hAm] at hE hF
-  have hE00 := congrFun (congrFun hE 0) 0
-  have hE01 := congrFun (congrFun hE 0) 1
-  have hF00 := congrFun (congrFun hF 0) 0
-  simp at hE00 hE01 hF00
-  have hc0 : c = 0 := by linear_combination hE00
-  have hb0 : b = 0 := by linear_combination hF00
-  have had : d = a := by linear_combination hE01
-  have hsq : a * a = 1 := by
-    rw [hb0, hc0, had] at hdet
-    linear_combination hdet
-  have hsq1 : (a - 1) * (a - 1) = 0 := by linear_combination hsq + (1 - a) * h2
-  have ha1 : a = 1 := by
-    have := mul_self_eq_zero.mp hsq1
-    linear_combination this
-  apply Subtype.ext
-  rw [Matrix.SpecialLinearGroup.coe_one, hAm]
-  ext i j
-  fin_cases i <;> fin_cases j <;> simp [ha1, hb0, hc0, had]
-
 noncomputable def l2SL2Equiv (K : Type) [Field K] [CharP K 2] : SL(2, K) ≃* PSL2 K :=
   MulEquiv.ofBijective (psl2QuotientMap K) (by
     refine ⟨?_, psl2QuotientMap_surjective⟩
     rw [← MonoidHom.ker_eq_bot_iff]
     change MonoidHom.ker (QuotientGroup.mk' (Subgroup.center (SL(2, K)))) = ⊥
-    rw [QuotientGroup.ker_mk', l2_center_sl2_eq_bot K])
+    rw [QuotientGroup.ker_mk', center_specialLinear_two_eq_bot K])
 
 theorem l2_psl2_card (K : Type) [Field K] [Finite K] [CharP K 2] :
     Nat.card (PSL2 K) = Nat.card K * (Nat.card K ^ 2 - 1) := by
@@ -185,34 +149,16 @@ theorem l2_fieldAut_diag {K : Type} [Field K] (σ : K ≃+* K) (j : ℕ)
     psl2QuotientMap K (burnsideAut_sl2DiagHom K (l ^ 2 ^ j))
   rw [burnsideAut_psl2FieldAut_diag, hu]
 
-theorem l2_ringEquiv_pow {K : Type} [Field K] [Finite K] [CharP K 2] (σ : K ≃+* K) :
-    ∃ j : ℕ, ∀ x : K, σ x = x ^ 2 ^ j := by
-  let _ : Algebra (ZMod 2) K := ZMod.algebra K 2
-  have _ : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have hcomm : ∀ x : ZMod 2, σ (algebraMap (ZMod 2) K x) = algebraMap (ZMod 2) K x := fun x =>
-    DFunLike.congr_fun (RingHom.ext_zmod ((σ : K →+* K).comp (algebraMap (ZMod 2) K))
-      (algebraMap (ZMod 2) K)) x
-  let f : K ≃ₐ[ZMod 2] K := AlgEquiv.ofRingEquiv hcomm
-  obtain ⟨n, hn⟩ := (FiniteField.bijective_frobeniusAlgEquivOfAlgebraic_pow (ZMod 2) K).2 f
-  refine ⟨n, fun x => ?_⟩
-  have h1 : ((FiniteField.frobeniusAlgEquivOfAlgebraic (ZMod 2) K) ^ (n : ℕ)) x = f x :=
-    DFunLike.congr_fun hn x
-  have h2 : ((FiniteField.frobeniusAlgEquivOfAlgebraic (ZMod 2) K) ^ (n : ℕ)) x =
-      x ^ 2 ^ (n : ℕ) := by
-    rw [AlgEquiv.coe_pow, FiniteField.coe_frobeniusAlgEquivOfAlgebraic_iterate]
-    simp [ZMod.card]
-  exact (h2.symm.trans h1).symm
-
 theorem l2_model_action {K : Type} [Field K] [Finite K] [CharP K 2] (α : MulAut (PSL2 K))
     (hα : (psl2UpperUnipotentSubgroup K).map α.toMonoidHom = psl2UpperUnipotentSubgroup K) :
     ∃ j : ℕ, ∀ b ∈ psl2Borel K, α b * (b ^ 2 ^ j)⁻¹ ∈ psl2UpperUnipotentSubgroup K := by
-  have := burnsideAut_inn_normal (PSL2 K)
+  have := normal_range_conj (PSL2 K)
   obtain ⟨c, hc, f, hf, hcf⟩ := Subgroup.mem_sup_of_normal_left.mp
     (burnsideAut_psl2_aut_mem α)
   obtain ⟨x, rfl⟩ := MonoidHom.mem_range.mp hc
   obtain ⟨σ, rfl⟩ := MonoidHom.mem_range.mp hf
   subst hcf
-  obtain ⟨j, hj⟩ := l2_ringEquiv_pow σ
+  obtain ⟨j, hj⟩ := exists_frob_pow σ
   have hfU : (psl2UpperUnipotentSubgroup K).map (psl2FieldAut K σ).toMonoidHom =
       psl2UpperUnipotentSubgroup K := burnsideAut_map_psl2FieldAut_upper σ
   have hxU : (psl2UpperUnipotentSubgroup K).map (MulAut.conj x).toMonoidHom =
@@ -282,8 +228,8 @@ theorem l2_sylow_iso {K : Type} [Field K] [Finite K] [CharP K 2] {m : ℕ}
   obtain ⟨Q, hQ⟩ := psl2UpperUnipotent_isSylow K hK
   have hR : CFSG.QuasithinUnique.IsSylowTwoOf (psl2UpperUnipotentSubgroup K) ⊤ := by
     rw [← hQ]
-    exact CFSG.QuasithinUnique.isSylowTwoOf_top_of_sylow Q
-  exact burnsideAut_exists_equiv_sylow
+    exact L32A.C.SkPf.isSylowTwoOf_sylow Q
+  exact Stellmacher.L3YC.exists_iso_sylow_eq
     (e₀.trans (projectiveSpecialLinearGroupEquivStatedProj 2 K).symm) hS hR
 
 theorem l2_main_of_iso {K : Type} [Field K] [Finite K] [CharP K 2] {m : ℕ}
@@ -439,7 +385,7 @@ theorem l2_main_of_iso {K : Type} [Field K] [Finite K] [CharP K 2] {m : ℕ}
 theorem l2BorelFacts_holds : L2BorelFacts := by
   intro m hm Y _ _ X U hX hU
   obtain ⟨-, K, _, _, hK, ⟨e₀⟩⟩ := id hX
-  have : CharP K 2 := burnsideA26_charP_two hK
+  have : CharP K 2 := HardMathSupport.Solomon.Coordinator.YS08.LieQ.charP_two_of_card_two_pow' hK
   obtain ⟨e, he⟩ := l2_sylow_iso hK hU e₀
   exact l2_main_of_iso hK hU e he
 

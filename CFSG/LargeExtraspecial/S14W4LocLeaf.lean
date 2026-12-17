@@ -14,13 +14,6 @@ open Subgroup Module CFSG.Open CFSG.LargeExtraspecial.S4
 
 variable {G : Type} [Group G] [Finite G]
 
-theorem factorization_card_Co2 :
-    (Nat.card CFSG.Blueprint.NativeSporadic.Co2).factorization 2 = 18 := by
-  rw [CFSG.Sporadic.Co2.card_Co2, show (42305421312000 : ℕ) = 2 ^ 18 * 161382375 by norm_num,
-    Nat.factorization_mul (by norm_num) (by norm_num), Finsupp.add_apply,
-    Nat.Prime.factorization_pow Nat.prime_two, Finsupp.single_eq_same,
-    Nat.factorization_eq_zero_of_not_dvd (by norm_num)]
-
 namespace W4Hyp
 
 variable {S : Setting G} {g : G} {t : S.O} {c : Config} (h : W4Hyp S g t c)

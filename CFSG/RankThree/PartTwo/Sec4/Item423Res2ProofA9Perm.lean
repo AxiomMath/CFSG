@@ -50,8 +50,8 @@ theorem card_centralizer_fpf_nine {d : Perm (Fin 9)} (h3 : d ^ 3 = 1) (hd1 : d �
   have hord : orderOf d = 3 := orderOf_eq_prime h3 hd1
   obtain ⟨m, hm⟩ := cycleType_prime_order (σ := d) (by rw [hord]; exact Nat.prime_three)
   rw [hord] at hm
-  have hsupp : d.support.card = 9 := by
-    have : d.support = Finset.univ := Finset.eq_univ_iff_forall.mpr fun p => mem_support.mpr
+  have hsupp : d.supportFinset.card = 9 := by
+    have : d.supportFinset = Finset.univ := Finset.eq_univ_iff_forall.mpr fun p => mem_supportFinset_iff.mpr
       (hfpf p)
     rw [this, Finset.card_univ, Fintype.card_fin]
   have hsum := sum_cycleType d
@@ -83,11 +83,11 @@ theorem eq_one_of_commute_of_transitive {D : Subgroup (Perm (Fin 9))}
   obtain ⟨p, hp⟩ : ∃ p, y p = p := by
     by_contra hcon
     push Not at hcon
-    have hsupp : y.support.card = 9 := by
-      have : y.support = Finset.univ := Finset.eq_univ_iff_forall.mpr fun p => mem_support.mpr
+    have hsupp : y.supportFinset.card = 9 := by
+      have : y.supportFinset = Finset.univ := Finset.eq_univ_iff_forall.mpr fun p => mem_supportFinset_iff.mpr
         (hcon p)
       rw [this, Finset.card_univ, Fintype.card_fin]
-    have h2 := two_dvd_card_support hy2
+    have h2 := two_dvd_card_supportFinset hy2
     rw [hsupp] at h2
     omega
   refine Equiv.ext fun q => ?_

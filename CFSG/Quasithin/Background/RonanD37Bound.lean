@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.Background.RonanD37Swap
 public import CFSG.Quasithin.Background.RonanD37Norm
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
 
 public section
 
@@ -67,9 +68,9 @@ theorem swap_two
     apply Nat.pow_right_injective (le_refl 2)
     simp only
     rw [hcardB, pow_succ, mul_comm]
-  have e2 : a₀ ≤ n := le_of_two_pow_le hrk₀
+  have e2 : a₀ ≤ n := RankThree.PartTwo.Sec21.FF81.S36.pow_le_two_pow hrk₀
   have e3 : n + f ≤ 2 * 2 * n := by
-    apply le_of_two_pow_le
+    apply RankThree.PartTwo.Sec21.FF81.S36.pow_le_two_pow
     rw [hcf] at hsw'
     calc 2 ^ (n + f) = 2 ^ n * 2 ^ f := by ring
       _ ≤ (2 ^ n) ^ (2 * 2) := hsw'
@@ -78,7 +79,7 @@ theorem swap_two
     intro h1
     have h := h2n ((one_le_rk_iff (hB2.to_le (inf_le_left : B₀ ≤ B))).mp h1)
     rw [hU, hF, hcf] at h
-    apply le_of_two_pow_le
+    apply RankThree.PartTwo.Sec21.FF81.S36.pow_le_two_pow
     calc 2 ^ (2 * n + f) = (2 ^ n) ^ 2 * 2 ^ f := by ring
       _ ≤ (2 ^ n) ^ (2 * 2) := h
       _ = 2 ^ (2 * 2 * n) := by ring
@@ -143,11 +144,11 @@ theorem swap_three (hC : Core X L₁ L₂ s) (Mm : MatModel L₁ L₂ F 3) (hF :
     simp only
     rw [hcardB, pow_succ, mul_comm]
   have e2 : a₀ ≤ 2 := by
-    apply le_of_two_pow_le
+    apply RankThree.PartTwo.Sec21.FF81.S36.pow_le_two_pow
     calc 2 ^ a₀ ≤ 4 := hrk₀
       _ = 2 ^ 2 := by norm_num
   have e3 : 3 + g ≤ 9 := by
-    apply le_of_two_pow_le
+    apply RankThree.PartTwo.Sec21.FF81.S36.pow_le_two_pow
     calc 2 ^ (3 + g) = 2 ^ 3 * 2 ^ g := by ring
       _ ≤ 2 ^ (3 * 3) := hsw
       _ = 2 ^ 9 := by norm_num
@@ -155,7 +156,7 @@ theorem swap_three (hC : Core X L₁ L₂ s) (Mm : MatModel L₁ L₂ F 3) (hF :
     intro h1
     have h := hstrict ((one_le_rk_iff (hB2.to_le (inf_le_left : B₀ ≤ B))).mp h1)
     rw [hcf, hcg] at h
-    apply le_of_two_pow_le
+    apply RankThree.PartTwo.Sec21.FF81.S36.pow_le_two_pow
     calc 2 ^ (f + 1) = 2 * 2 ^ f := by ring
       _ ≤ 2 ^ g := h
   rcases Nat.eq_zero_or_pos a₀ with h0 | h0

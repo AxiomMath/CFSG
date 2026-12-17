@@ -2,6 +2,7 @@ module
 
 public import CFSG.LargeExtraspecial.AS35DSixThreeB
 public import CFSG.LargeExtraspecial.AS35DFourFive
+import CFSG.Mathlib.GroupTheory.Index
 
 public section
 
@@ -15,40 +16,6 @@ open Subgroup Module Asc77 CFSG.RankThree.OrthogonalInvolutions
 namespace Setting
 
 variable {G : Type} [Group G] [Finite G]
-
-omit [Finite G] in
-theorem relIndex_centralizer_eq_ncard (P : Subgroup G) (t : G) :
-    (centralizer ({t} : Set G)).relIndex P = {x | ∃ p ∈ P, p * t * p⁻¹ = x}.ncard := by
-  let _ : MulAction P G :=
-    { smul := fun p x => (p : G) * x * (p : G)⁻¹
-      one_smul := fun x => by
-        change (1 : G) * x * 1⁻¹ = x
-        group
-      mul_smul := fun a b x => by
-        change (a * b : G) * x * (a * b : G)⁻¹ = a * (b * x * (b : G)⁻¹) * (a : G)⁻¹
-        group }
-  have hstab : MulAction.stabilizer P t = (centralizer ({t} : Set G)).subgroupOf P := by
-    ext p
-    rw [MulAction.mem_stabilizer_iff, mem_subgroupOf, mem_centralizer_singleton_iff]
-    change (p : G) * t * (p : G)⁻¹ = t ↔ _
-    constructor
-    · intro h
-      calc (p : G) * t = p * t * (p : G)⁻¹ * p := by group
-        _ = t * p := by rw [h]
-    · intro h
-      rw [h]
-      group
-  have horb : MulAction.orbit P t = {x | ∃ p ∈ P, p * t * p⁻¹ = x} := by
-    ext x
-    rw [MulAction.mem_orbit_iff]
-    constructor
-    · rintro ⟨p, rfl⟩
-      exact ⟨p, p.2, rfl⟩
-    · rintro ⟨p, hp, rfl⟩
-      exact ⟨⟨p, hp⟩, rfl⟩
-  have h := MulAction.index_stabilizer (G := P) (x := t)
-  rw [hstab, horb] at h
-  exact h
 
 omit [Finite G] in
 theorem card_eq_relIndex_mul (P C : Subgroup G) :

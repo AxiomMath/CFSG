@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.StandardType.GGIOneExcSmall
 public import CFSG.LocalAnalysis.StandardType.GGIOneRestFiveRoot
 public import CFSG.LocalAnalysis.StandardType.GGTableBF4TwoInputsParabolic
 public import CFSG.LocalAnalysis.StandardType.GGTableBF4TwoInputsSylow
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -92,7 +93,7 @@ theorem exists_endNodeRoot_of_le_map_C3Levi (hK : Nat.card K = 2)
   obtain ⟨ht1, ht2, ht3, ht4⟩ := endNodeAt_of_mulEquiv hK α hAc hαA
   have hlay : LargeEvenLayer (Subgroup.centralizer ({α (nodeElt K)} : Set (adjointGroup .F4 K))) =
       (C3Levi K).map α.toMonoidHom := by
-    rw [← TableBSymp.map_centralizer_singleton, largeEvenLayer_map_of_injective _ α.injective,
+    rw [← map_centralizer_singleton_eq, largeEvenLayer_map_of_injective _ α.injective,
       (layer_centralizer_nodeElt hK).1]
   have hcomm : ∀ d ∈ C3Levi K, TableBF4Two.rootInv K * d = d * TableBF4Two.rootInv K :=
     fun d hd => commute_of_mem_highestRootRankOne_of_mem_C3Levi rootInv_mem_highestRootRankOne hd

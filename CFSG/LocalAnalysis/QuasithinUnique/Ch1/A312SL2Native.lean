@@ -4,6 +4,9 @@ public import CFSG.LocalAnalysis.QuasithinUnique.Ch1.A129Native
 public import CFSG.Quasithin.Background.A3Structure312Facts
 public import CFSG.Quasithin.Background.A3Structure36BSL2
 public import CFSG.Quasithin.Background.DicksonPerfectPSL2
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -14,18 +17,6 @@ open scoped commutatorElement
 open CFSG.Quasithin.Dickson (perfect_subgroup_psl2_prime overgroup_alternating_five_psl2_prime
   card_alt_five)
 
-theorem card_sl2_zmod (p : ℕ) [hp : Fact p.Prime] :
-    Nat.card (SpecialLinearGroup (Fin 2) (ZMod p)) = p * (p ^ 2 - 1) := by
-  have hq : 1 < p := hp.out.one_lt
-  have := Fintype.ofFinite (ZMod p)
-  rw [Matrix.card_SL_field, Fin.prod_univ_two, Fin.val_zero, Fin.val_one, pow_zero, pow_one,
-    ZMod.card, show p ^ 2 - p = p * (p - 1) by rw [Nat.mul_sub_one, sq], ← mul_assoc,
-    Nat.mul_div_cancel _ (by omega), mul_comm]
-
-theorem commutator_map_eq_self {G H : Type*} [Group G] [Group H] (f : G →* H) {L : Subgroup G}
-    (hL : ⁅L, L⁆ = L) : ⁅L.map f, L.map f⁆ = L.map f := by
-  rw [← Subgroup.map_commutator, hL]
-
 theorem perfect_subgroup_of_mulEquiv_sl2
     {p : ℕ} [hp : Fact p.Prime] (hp2 : p ≠ 2) {X : Type}
     [Group X] [Finite X] (e : X ≃* SpecialLinearGroup (Fin 2) (ZMod p)) {L : Subgroup X}
@@ -34,7 +25,7 @@ theorem perfect_subgroup_of_mulEquiv_sl2
   let g : X →* GL (Fin 2) (ZMod p) := SpecialLinearGroup.toGL.comp e.toMonoidHom
   have hg : Function.Injective g := SpecialLinearGroup.toGL_injective.comp e.injective
   have hJperf : Group.IsPerfect ↥(L.map g) :=
-    Subgroup.isPerfect_iff.mpr (commutator_map_eq_self g hL)
+    Subgroup.isPerfect_iff.mpr (map_perfect g hL)
   have hJne : L.map g ≠ ⊥ := (Subgroup.map_eq_bot_iff_of_injective L hg).not.mpr hne
   rcases CFSG.RankThree.SubgroupLists.perfect_gl2_mulEquiv hp2 (L.map g) hJne with ⟨⟨f⟩⟩ | ⟨⟨f⟩⟩
   · left
@@ -43,14 +34,6 @@ theorem perfect_subgroup_of_mulEquiv_sl2
       Nat.card_congr e.toEquiv]
   · right
     exact ⟨(Subgroup.equivMapOfInjective L g hg).trans f⟩
-
-theorem sixteen_dvd_of_mod_eight {p : ℕ} (h : p % 8 = 1 ∨ p % 8 = 7) :
-    16 ∣ p * (p ^ 2 - 1) := by
-  have h16 : p % 16 = 1 ∨ p % 16 = 7 ∨ p % 16 = 9 ∨ p % 16 = 15 := by omega
-  have hsq : p ^ 2 % 16 = 1 := by
-    rcases h16 with h | h | h | h <;> simp [Nat.pow_mod, h]
-  have hle : 1 ≤ p ^ 2 := Nat.one_le_pow _ _ (by omega)
-  exact Dvd.dvd.mul_left (by omega) p
 
 theorem a312SL2Fact : A312SL2Fact := by
   intro p hp hp3 X _ _ hX S hS B hB hBtop
@@ -127,7 +110,7 @@ theorem a312SL2Fact : A312SL2Fact := by
   set Y : Subgroup X := B ⊔ S with hYdef
   have hBY : B ≤ Y := le_sup_left
   have hSY : S ≤ Y := le_sup_right
-  have hBbperf : ⁅B.map ρ, B.map ρ⁆ = B.map ρ := commutator_map_eq_self ρ hBperf
+  have hBbperf : ⁅B.map ρ, B.map ρ⁆ = B.map ρ := map_perfect ρ hBperf
   have hnotcentral : ¬ B ≤ Subgroup.center X := by
     intro hcen
     apply hBne
@@ -148,7 +131,7 @@ theorem a312SL2Fact : A312SL2Fact := by
       have hsub : CFSG.Open.IsSubnormal B ⊤ := by
         have := subnormal_of_mem_cComp hB'
         rwa [hYt] at this
-      rcases A3.eq_top_or_le_center_of_subnormal hXq (A3.subnormal_top_iff.mp hsub) with h | h
+      rcases Monster.B.CTIB.subnormal_eq_top_or_le_center hXq (Open.IsSubnormal.top_iff.mp hsub) with h | h
       · exact hBtop h
       · exact hnotcentral h
     · have hYb : Y.map ρ = B.map ρ :=

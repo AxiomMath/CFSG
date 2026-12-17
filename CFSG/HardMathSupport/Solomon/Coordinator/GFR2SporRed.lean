@@ -2,6 +2,7 @@ module
 
 public import CFSG.HardMathSupport.Solomon.Coordinator.GFR2FamSpor
 public import CFSG.HardMathSupport.Solomon.Coordinator.B3SporGen
+import CFSG.Mathlib.Algebra.Ring.Parity
 
 public section
 
@@ -40,7 +41,7 @@ theorem sporNoPumpup_of_card_bound (hSpM : SporadicMultipliers)
   have hnab : ∃ a b : Y ⧸ Subgroup.center Y, a * b ≠ b * a :=
     CFSG.ComponentClassification.Helpers.quasisimple_central_quotient_nonabelian Y hq
   have hs := hq.2
-  have hcen : Subgroup.center (Y ⧸ Subgroup.center Y) = ⊥ := center_eq_bot_of_isSimpleGroup hnab
+  have hcen : Subgroup.center (Y ⧸ Subgroup.center Y) = ⊥ := b3Lie_center_eq_bot hnab
   have hout : Nat.card (Outer (Y ⧸ Subgroup.center Y)) ≤ 2 := hOut _ hs hnab name ⟨e⟩
   have hβ3 : (autCenterQuot Y x) ^ 3 = 1 := by rw [← map_pow, hx3, map_one]
   obtain ⟨s, hsβ, hs3⟩ := exists_conj_of_pow Nat.prime_three (by norm_num) hcen hout

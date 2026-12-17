@@ -3,6 +3,7 @@ module
 public import CFSG.CGT.PushingUpLit.BHS6.SymLocalGrp
 public import CFSG.CGT.PushingUpLit.BHS6.SixEightType
 public import CFSG.CGT.PushingUpLit.BHS6.SymOffenderBasic
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -152,7 +153,7 @@ theorem eq_one_of_mem_uMod (hp : LocalPts p Y) {u : ↥V} (hu : (u : Γ) ∈ uMo
   obtain ⟨n₀, hn₀⟩ := D.φ_surj (triCyc p)
   set α : MulAut ↥V := conjAct V ⟨(n₀ : Γ), D.normal n₀.2⟩ with hα
   have hαcoe : ∀ x : ↥V, ((α x : ↥V) : Γ) = (n₀ : Γ) * x * (n₀ : Γ)⁻¹ := fun x =>
-    conjAct_apply' V ⟨(n₀ : Γ), D.normal n₀.2⟩ x
+    AutOn.coe_conjAct_apply V ⟨(n₀ : Γ), D.normal n₀.2⟩ x
   have hα3 : ∀ x : ↥V, α (α (α x)) = x := by
     intro x
     apply Subtype.ext
@@ -172,7 +173,7 @@ theorem eq_one_of_mem_uMod (hp : LocalPts p Y) {u : ↥V} (hu : (u : Γ) ∈ uMo
     intro j x
     have e : α ^ j = conjAct V ((⟨(n₀ : Γ), D.normal n₀.2⟩ :
         ↥(Subgroup.normalizer (V : Set Γ))) ^ j) := (map_zpow (conjAct V) _ j).symm
-    rw [e, conjAct_apply']
+    rw [e, AutOn.coe_conjAct_apply]
     simp
   let Xk : Subgroup Γ := (normEnd α).ker.map V.subtype
   have hUX : uMod G V φ p ≤ Xk := by
@@ -279,7 +280,7 @@ theorem mem_normalizer_uMod (hp : LocalPts p Y) {l : Γ} (hl : l ∈ preimG G φ
   have hlG : l ∈ G := preimG_le G φ Y hl
   rw [Subgroup.mem_normalizer_iff]
   have key : ∀ g ∈ preimG G φ Y, ∀ x ∈ uMod G V φ p, g * x * g⁻¹ ∈ uMod G V φ p := fun g hg x hx =>
-    conj_mem_commutator (mem_normalizer_nGrp hp hg) (D.normal (preimG_le G φ Y hg)) hx
+    conj_mem_commutator_of_normalizer (mem_normalizer_nGrp hp hg) (D.normal (preimG_le G φ Y hg)) hx
   intro x
   refine ⟨key l hl x, fun hx => ?_⟩
   have := key l⁻¹ ((preimG G φ Y).inv_mem hl) _ hx

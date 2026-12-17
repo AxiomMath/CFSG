@@ -61,7 +61,7 @@ theorem cti_on_outer_order_divides_two
     {T : Type*} [Group T]
     (hT : Nonempty (T ≃* Blueprint.NativeSporadic.ON)) : Nat.card (Outer T) ∣ 2 := by
   obtain ⟨e⟩ := hT
-  rw [card_outer_eq_of_mulEquiv (e.trans onEquivPv)]
+  rw [RankThree.PartOne.card_outer_eq_of_mulEquiv (e.trans onEquivPv)]
   exact card_outer_Pv_dvd_two
 
 end CFSG.Sporadic.SteinbergBI

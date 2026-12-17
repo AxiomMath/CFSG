@@ -69,10 +69,10 @@ theorem transvection_mul_self {ι : Type} [Fintype ι] [DecidableEq ι] {t : GL 
     rw [Units.val_mul, ← Matrix.mulVec_mulVec, ht, ht x, map_add, map_smul, hfv, smul_zero,
       add_zero, add_assoc, ← add_smul, CharTwo.add_self_eq_zero, zero_smul, add_zero]
   apply Units.ext
-  apply Matrix.toLin'.injective
+  apply Matrix.mulVecLin_injective
   apply LinearMap.ext
   intro x
-  rw [Matrix.toLin'_apply, Matrix.toLin'_apply, key x, Units.val_one, Matrix.one_mulVec]
+  rw [Matrix.mulVecLin_apply, Matrix.mulVecLin_apply, key x, Units.val_one, Matrix.one_mulVec]
 
 section Rho
 
@@ -485,7 +485,7 @@ theorem input19_20_3_assembly
     obtain ⟨e₀⟩ := hK
     rcases (show n = 1 ∨ n = 3 ∨ (2 ≤ n ∧ n ≠ 3) by omega) with rfl | rfl | ⟨hn2, hn3⟩
     · have := hs
-      exact absurd e₀.symm.isSimpleGroup not_isSimpleGroup_statedOmega_plus_two
+      exact absurd e₀.symm.isSimpleGroup CFSG.LieType.ChevTwo.not_isSimpleGroup_statedOmega_plus_two'
     · exact OrthAssembly.assembly_of_iso (goodQ_plus (by norm_num)) h2'
         (fun g hg hgΩ a ha => commute_plusEight hg hgΩ a ha)
         (orthOddCentCoreStrong 3 (by norm_num)).1 K hcent e₀ hp hp2 _ s d₀ hSs hs1 hs2 hsK

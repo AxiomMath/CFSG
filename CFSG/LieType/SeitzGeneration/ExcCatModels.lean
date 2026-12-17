@@ -4,6 +4,7 @@ public import CFSG.LieType.SeitzGeneration.ExcPlaneModel
 public import CFSG.LieType.SeitzGeneration.ExcParabolicUntw
 public import CFSG.LieType.Simplicity.Finiteness
 public import CFSG.LieType.Simplicity.TrialityD4
+import CFSG.Shared.LieType.Simplicity.Exceptional
 
 public section
 
@@ -30,7 +31,7 @@ theorem finite_isSimpleGroup_cat_F4
     exists_catEquiv_adjointGroup Even.chevalleyBridgesAll.f4 q hv
   have : Finite (adjointGroup .F4 K) := generated_group_finite .F4 K
   have : IsSimpleGroup (adjointGroup .F4 K) :=
-    isSimpleGroup_adjointGroup_of_isQuasisimple (CFSG.LieType.Steinberg.Adjoint.isQuasisimple_f4 K)
+    SignalizerFunctorTheorem.NonLocalExc.isSimpleGroup_adjointGroup_of_quasisimple (CFSG.LieType.Steinberg.Adjoint.isQuasisimple_f4 K)
   exact ⟨Finite.of_equiv _ e.symm.toEquiv, MulEquiv.isSimpleGroup e⟩
 
 theorem finite_isSimpleGroup_cat_trialityD4

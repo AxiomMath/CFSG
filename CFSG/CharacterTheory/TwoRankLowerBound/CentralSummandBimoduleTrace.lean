@@ -55,7 +55,7 @@ theorem characterSubsetIdempotent_coeff {group : Type*} [Group group] [Fintype g
       ∑ label ∈ support, ((basis.representation label).character 1 / (Nat.card group : ℂ)) *
         (basis.representation label).character element⁻¹ := by
   simp only [characterSubsetIdempotent, characterIdempotentExpansion, MonoidAlgebra.coeff_sum,
-    Finsupp.finsetSum_apply, MonoidAlgebra.coeff_smul, Finsupp.smul_apply,
+    sum_apply, MonoidAlgebra.coeff_smul, smul_apply,
     smul_eq_mul, complexCharacterIdempotent_coeff]
   simpa only [ite_mul, one_mul, zero_mul] using
     Finset.sum_ite_mem_eq support (fun label =>

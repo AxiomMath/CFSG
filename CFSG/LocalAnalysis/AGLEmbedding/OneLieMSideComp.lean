@@ -5,6 +5,7 @@ import CFSG.LocalAnalysis.AGLEmbedding.BlockInnerNormalizer
 import CFSG.LocalAnalysis.AGLEmbedding.PhaseThreeBlockRank
 import CFSG.LocalAnalysis.AGLEmbedding.ResidualFiveComponents
 public import CFSG.LocalAnalysis.AGLEmbedding.ResidualTools
+import CFSG.Shared.Mathlib.GroupTheory.PGroup_2
 
 public section
 
@@ -73,7 +74,7 @@ theorem barM_le_centralizer_of_commutator_mem {p : ℕ} {P : Sylow p G} {M H R Z
       change mk ⟨l, hlM⟩ * _ * (mk ⟨l, hlM⟩)⁻¹ = _
       rw [show mk ⟨l, hlM⟩ = ((g : ↥(barM M L)) : _) from hlg]
     have hWc : W ≤ Subgroup.center ↥(barM M L) := by
-      rcases CFSG.ComponentClassification.Quasisimple.normal_le_center_or_eq_top hQ W with
+      rcases LieType.SeitzGeneration.ExcHigh.normal_central_or_top_of_isQuasisimple hQ W with
         hle | htop
       · exact hle
       · exfalso

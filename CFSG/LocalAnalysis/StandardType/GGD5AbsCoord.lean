@@ -14,10 +14,6 @@ private def lup10ab_tauPerm : Equiv.Perm (Fin 5) where
   left_inv := by decide
   right_inv := by decide
 
-private theorem lup10fa_cartan_eq (i j : Fin 5) :
-    ((CartanMatrix.D 5 (lup10ab_tau i) (lup10ab_tau j) : ℤ) : ZMod 3) = lup10fa_C i j := by
-  fin_cases i <;> fin_cases j <;> decide
-
 private theorem lup10ab_tau_ne_zero : ∀ i : Fin 5, i ≠ 4 → lup10ab_tau i ≠ 0 := by
   decide
 
@@ -48,7 +44,8 @@ private theorem lup10fa_s_mulVec (i : Fin 5) (w : Fin 5 → ZMod 3) :
 
 theorem lup10ab_coord {G : Type} [Group G] {Bs : Subgroup G} {x y : G} {L H : Subgroup G}
     (M : GGQTwoAmbModel 3 Bs x y L H) (e : Fin 5 ≃ M.ι)
-    (hecart : ∀ i j, M.cartan (e i) (e j) = CartanMatrix.D 5 i j) (he0 : M.a = e 0)
+    (hecart : ∀ i j, M.cartan (e i) (e j) = (CartanMatrix.D 5).submatrix Fin.rev Fin.rev i j)
+    (he0 : M.a = e 0)
     (hbas : M.toLin.Basis) :
     ∃ κ : M.V ≃ₗ[ZMod 3] (Fin 5 → ZMod 3),
       (∀ i : Fin 5, κ (M.coroot (e (lup10ab_tau i))) = Pi.single i 1) ∧

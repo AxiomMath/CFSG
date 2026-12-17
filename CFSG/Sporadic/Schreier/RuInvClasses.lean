@@ -2,6 +2,9 @@ module
 
 public import CFSG.Sporadic.Schreier.RuInvS
 public import CFSG.Sporadic.Schreier.RuOuter
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Sporadic.Schreier.RuLocalFacts
 
 public noncomputable section
 
@@ -51,12 +54,12 @@ theorem ruA0_not_mem_ruZP :
 theorem orderOf_of_mem_ruZP
     {t : Equiv.Perm (Fin 4060)} (ht : t ∈ ruZP) : orderOf t = 2 := by
   obtain ⟨g, -, rfl⟩ := ht
-  rw [orderOf_conj', orderOf_ruZ]
+  rw [Monster.GMS.orderOf_conj_aux, orderOf_ruZ]
 
 theorem orderOf_of_mem_ruAP
     {t : Equiv.Perm (Fin 4060)} (ht : t ∈ ruAP) : orderOf t = 2 := by
   obtain ⟨g, -, rfl⟩ := ht
-  rw [orderOf_conj', orderOf_ruA0]
+  rw [Monster.GMS.orderOf_conj_aux, orderOf_ruA0]
 
 theorem mem_ruP_of_mem_ruZP {t : Equiv.Perm (Fin 4060)} (ht : t ∈ ruZP) : t ∈ ruP := by
   obtain ⟨g, hg, rfl⟩ := ht
@@ -64,7 +67,7 @@ theorem mem_ruP_of_mem_ruZP {t : Equiv.Perm (Fin 4060)} (ht : t ∈ ruZP) : t �
 
 theorem mem_ruP_of_mem_ruAP {t : Equiv.Perm (Fin 4060)} (ht : t ∈ ruAP) : t ∈ ruP := by
   obtain ⟨g, hg, rfl⟩ := ht
-  exact ruP.mul_mem (ruP.mul_mem hg ruA0_mem) (ruP.inv_mem hg)
+  exact ruP.mul_mem (ruP.mul_mem hg EvenSporadicStandard.Induction.TMemRu.tmA0_mem) (ruP.inv_mem hg)
 
 theorem conj_inv_mem {H : Subgroup (Equiv.Perm (Fin 4060))} {x t g : Equiv.Perm (Fin 4060)}
     (hg : g ∈ H) (h : g * t * g⁻¹ ∈ conjSet H x) : t ∈ conjSet H x := by
@@ -77,7 +80,7 @@ theorem ruInvolutions_eq :
   constructor
   · rintro ⟨ht, h2⟩
     obtain ⟨g, hg, hS⟩ := exists_conj_mem_ruS ht h2
-    have hinv : g * t * g⁻¹ ∈ ruInvS := ⟨hS, by rw [orderOf_conj', h2]⟩
+    have hinv : g * t * g⁻¹ ∈ ruInvS := ⟨hS, by rw [Monster.GMS.orderOf_conj_aux, h2]⟩
     rw [ruInvS_eq] at hinv
     rcases hinv with ((hz | h1) | h2') | h3
     · exact Or.inl (conj_inv_mem hg hz.2.2)
@@ -245,7 +248,7 @@ theorem ruSeed_relations :
     orderOf (ruA0 * ruA1 ^ 2) = 14 ∧ (ruA0 * ruA1 * ruA0 * ruA1 ^ 2) ^ 29 = 1 ∧
     ruA0 * ruA1 ≠ ruA1 * ruA0 := by
   obtain ⟨-, -, -, -, -, -, -, -, -, -, -, -, -, -, h4, h2, h13, h14, h7, h2', h29, hab⟩ :=
-    ruInv_check
+    Certificates.certificate2250
   have hab2 : Rep 4060 ruAB2A (ruA0 * ruA1 ^ 2) := rep_compA rep_ruA0 (rep_powA rep_ruA1 2)
   refine ⟨by rw [pow_two]; exact ruA0_sq, ruA0_ne_one,
     eq_of_eqA (rep_powA rep_ruA1 4) rep_idA h4, ne_one_of_eqA (rep_powA rep_ruA1 2) h2,
@@ -260,7 +263,7 @@ theorem ruSeed_relations :
 theorem ruA1_sq_mem :
     ruA1 ^ 2 ∈ ruZP := by
   rw [pow_two]
-  exact mem_ruZP_of_ruZWit (rep_compA rep_ruA1 rep_ruA1) ruInv_check.2.2.2.2.2.2.2.2.2.2.2.1
+  exact mem_ruZP_of_ruZWit (rep_compA rep_ruA1 rep_ruA1) Certificates.certificate2250.2.2.2.2.2.2.2.2.2.2.2.1
 
 theorem CTUC_Ru_two_involution_classes_and_seed_relations :
     (∃ T : Sylow 2 ruP, (T : Subgroup ruP) = ruS.subgroupOf ruP) ∧ Nat.card ruS = 16384 ∧

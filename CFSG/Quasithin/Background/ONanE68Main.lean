@@ -36,7 +36,7 @@ theorem out_of_caseA (hC129 : ∀ (G : Type) [Group G] [Finite G], ASC129Stateme
   · by_cases hf1 : f = 1
     · subst hf1
       exact Or.inr (Or.inr (Or.inr (Or.inr (case5_l2p hcat h hU hL isFermatOrMersennePrime_seven
-        le_rfl (psl_two_seven_of_psl_three_two h2.2)))))
+        le_rfl (StatedAPI.statedClassicalModel_psl_two_seven_of_psl_three_two h2.2)))))
     · have hf2 : 2 ≤ f := by have := h2.1; omega
       exact hLie G T M V U L hV h hU hL (Or.inr (Or.inr (Or.inl ⟨f, hf2, h2.2⟩)))
   · exact hLie G T M V U L hV h hU hL (Or.inr (Or.inr (Or.inr (Or.inl ⟨f, h3⟩))))

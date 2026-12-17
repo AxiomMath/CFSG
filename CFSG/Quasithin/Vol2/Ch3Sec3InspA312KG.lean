@@ -5,6 +5,10 @@ public import CFSG.Quasithin.Vol2.Ch3Sec3InspF618Cases
 public import CFSG.Quasithin.Vol2.Ch3Sec3FactAutL3Red
 public import CFSG.Quasithin.Vol2.Ch3Sec3Lem3313He
 public import CFSG.Quasithin.Vol2.Ch3Sec3InspA312
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating.KleinFour
+import CFSG.Mathlib.GroupTheory.GroupAction.Iwasawa
+import CFSG.Adapters.StatedQuasisimple
 
 public section
 
@@ -75,7 +79,7 @@ theorem exists_noncomm_of_four_le {X : Type} [Group X] [IsSimpleGroup X]
     rw [h0] at h4
     simp at h4
   have : Finite X := Nat.finite_of_card_ne_zero hc
-  refine CFSG.Quasithin.A314.exists_noncomm_of_simple inferInstance fun hp => ?_
+  refine nonab_of_simple inferInstance fun hp => ?_
   have hk : 2 ≤ (Nat.card X).factorization 2 := by
     by_contra hk
     have : 2 ^ (Nat.card X).factorization 2 ≤ 2 ^ 1 :=
@@ -88,9 +92,6 @@ theorem exists_noncomm_of_four_le {X : Type} [Group X] [IsSimpleGroup X]
   omega
 
 variable {X : Type} [Group X] {n p e : ℕ}
-
-theorem isSimpleGroup_of_isPSL (h : IsPSL n p e X) : IsSimpleGroup X :=
-  (CFSG.LieType.Simplicity.fam_PSL_simplicity X n p e h).2
 
 theorem exists_noncomm_of_isPSL (h : IsPSL n p e X) : ∃ a b : X, a * b ≠ b * a := by
   have := isSimpleGroup_of_isPSL h
@@ -160,7 +161,7 @@ theorem radQuot_of_isSU3 {p : ℕ} (hp : p.Prime) (hp3 : 3 ≤ p)
     (hP : ∀ (W : Type) [Group W] [Finite W], IsSimpleGroup W → IsPSU 3 p 1 W → AutOddNormCent W)
     (hL : IsSU3 p ↥L) : RadQuotAutOddNormCent L := by
   obtain ⟨K, _, _, hK, ⟨e⟩⟩ := hL
-  have hq := Gold14610.Struct.isQuasisimple_statedSU_three hp hp3 K hK
+  have hq := Open.StatedAPI.isQuasisimple_statedSU_three_of_prime hp hp3 K hK
   have hs := Gold14610.Struct.isSimpleGroup_statedProj_statedSU_three hp hp3 K hK
   obtain ⟨hqL, ⟨g⟩⟩ := F6.InspRest.isQuasisimple_and_quotientCenter (StatedSU 3 p K) hq hs
     (Or.inl ⟨e⟩)
@@ -173,10 +174,10 @@ theorem radQuot_of_isSU3 {p : ℕ} (hp : p.Prime) (hp3 : 3 ≤ p)
 
 theorem radQuot_of_isAlt7 (hA7 : FactAutSylowA7) (hL : IsAlt 7 ↥L) : RadQuotAutOddNormCent L := by
   obtain ⟨e⟩ := hL
-  have := F6.InspRest.isSimpleGroup_alt_seven
+  have := alt7_simple
   have : IsSimpleGroup ↥L := e.isSimpleGroup
   have hnc : ∃ a b : ↥L, a * b ≠ b * a := by
-    obtain ⟨a, b, hab⟩ := F6.InspRest.exists_noncomm_alt_seven
+    obtain ⟨a, b, hab⟩ := alt7_nonab
     exact ⟨e.symm a, e.symm b, fun hc => hab (by simpa using congrArg e hc)⟩
   exact radQuot_of_simple (P := fun W _ => IsAlt 7 W) (fun f h => isAlt_of_mulEquiv f h)
     (fun W _ _ _ h => (hA7 W h).autOddNormCent) hnc ⟨e⟩

@@ -5,6 +5,7 @@ public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.PSL2OddInnerFixingKle
 import CFSG.RankThree.PartTwo.KFacts.K72FieldKind
 import CFSG.RankThree.PartTwo.Sec4.ProjSLEquiv
 import CFSG.RankThree.PartTwo.Sec6.Item612Local
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -17,29 +18,6 @@ open CFSG.Assembly.RankThreeEven (projSL projSU)
 namespace Res611Res6
 
 variable {G : Type} [Group G]
-
-theorem exists_two_ne_one_of_card_four {T : Subgroup G} (hT4 : Nat.card T = 4) :
-    ∃ t₁ ∈ T, ∃ t₂ ∈ T, t₁ ≠ 1 ∧ t₂ ≠ 1 ∧ t₁ ≠ t₂ := by
-  by_contra h
-  push Not at h
-  have : Finite T := Nat.finite_of_card_ne_zero (by rw [hT4]; norm_num)
-  obtain ⟨t₀, ht₀, ht₀1⟩ : ∃ t₀ ∈ T, t₀ ≠ 1 := by
-    by_contra h'
-    push Not at h'
-    have hbot : T = ⊥ := (Subgroup.eq_bot_iff_forall T).mpr h'
-    rw [hbot, Subgroup.card_bot] at hT4
-    norm_num at hT4
-  have hsub : (T : Set G) ⊆ {1, t₀} := by
-    intro x hx
-    by_cases hx1 : x = 1
-    · exact Or.inl hx1
-    · exact Or.inr (h x hx t₀ ht₀ hx1 ht₀1)
-  have hle := Set.ncard_le_ncard hsub (Set.toFinite _)
-  rw [← Nat.card_coe_set_eq, SetLike.coe_sort_coe, hT4] at hle
-  have h2 : ({1, t₀} : Set G).ncard ≤ 2 := by
-    have := Set.ncard_insert_le (1 : G) ({t₀} : Set G)
-    rwa [Set.ncard_singleton] at this
-  omega
 
 end Res611Res6
 
@@ -69,7 +47,7 @@ theorem item611FieldL2DField_holds (h45 : Sec4.Item4_5) : Item611FieldL2DField :
     rw [hσ, thetaQuotMulAut_mk]
     congr 1
     apply Subtype.ext
-    rw [compAction, normalizerMonoidHom_apply_coe]
+    rw [compAction, StandardType.GGRootNorm.coe_normalizerMonoidHom]
     have hdt : d * t = t * d := Subgroup.mem_centralizer_iff.mp hd.2 t ht |>.symm
     rw [hdt, mul_inv_cancel_right]
   have himg : ∀ (t : G) (ht : t ∈ T),
@@ -80,7 +58,7 @@ theorem item611FieldL2DField_holds (h45 : Sec4.Item4_5) : Item611FieldL2DField :
     rw [hTθ, Subgroup.mem_bot] at hmem
     exact hmem
   obtain ⟨hEN, hTab, hT4⟩ := mem_fourGroups_iff.mp hT.1
-  obtain ⟨t₁, ht₁, t₂, ht₂, ht₁1, ht₂1, ht₁₂⟩ := exists_two_ne_one_of_card_four hT4
+  obtain ⟨t₁, ht₁, t₂, ht₂, ht₁1, ht₂1, ht₁₂⟩ := exists_two_of_card_four hT4
   set x₁ : L ⧸ aschbacherSolvableCore 3 L := QuotientGroup.mk (⟨t₁, hTL ht₁⟩ : L) with hx₁
   set x₂ : L ⧸ aschbacherSolvableCore 3 L := QuotientGroup.mk (⟨t₂, hTL ht₂⟩ : L) with hx₂
   have hx₁1 : x₁ ≠ 1 := fun h => ht₁1 (himg t₁ ht₁ h)

@@ -55,12 +55,6 @@ theorem s9g3_star_normalizes {G : Type} [Group G] {M H A : Subgroup G} {h : G} (
       rw [e, hwz]
       group
 
-theorem s9g3_subgroupOf_normal {G : Type} [Group G] {H K : Subgroup G}
-    (hHn : H ≤ Subgroup.normalizer (K : Set G)) : (K.subgroupOf H).Normal := by
-  refine ⟨fun n hn g => ?_⟩
-  rw [Subgroup.mem_subgroupOf] at hn ⊢
-  exact (Subgroup.mem_normalizer_iff.mp (hHn g.2) (n : G)).mp hn
-
 @[expose] def s9gInner {Y : Type} [Group Y] (Ks : Subgroup Y) (x : Y) : Prop :=
   ∃ z ∈ Ks, ∀ y ∈ Ks, x * y * x⁻¹ = z * y * z⁻¹
 

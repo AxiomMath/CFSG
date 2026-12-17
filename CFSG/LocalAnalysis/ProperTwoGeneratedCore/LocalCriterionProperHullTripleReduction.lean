@@ -75,7 +75,7 @@ theorem properHull_rank_two_oddCore_centralizer_of_triple
     (hY : Y < ⊤) (hzY : z ∈ Y) (hescape : ¬ Y ≤ H)
     (hrank : 2 ≤ twoRank (properHull Y z)) :
     properOddCore Y ≤ Subgroup.centralizer ({z} : Set G) := by
-  obtain ⟨b, hbY, hbH⟩ := IsConcreteLE.not_le_iff_exists.mp hescape
+  obtain ⟨b, hbY, hbH⟩ := not_le_iff_exists_mem_notMem.mp hescape
   exact properHull_normalizer_escape_centralizes h.local_datum.distinguished_mem htriple
     (properHull_rank_two_entire_oddCore_le_point h hY hzY hescape hrank)
     (subgroup_normalizes_properOddCore Y hzY) b
@@ -105,7 +105,7 @@ theorem properHull_rank_one_point_eq_centralizer_of_triple
     (Subgroup.normal_subgroupOf_iff_le_normalizer hWL).mp hWnormal
   have hzW : z ∈ Subgroup.normalizer (W : Set G) :=
     hHWnorm ⟨h.local_datum.distinguished_mem, distinguished_mem_properHull Y z⟩
-  obtain ⟨b, hb, hbH⟩ := IsConcreteLE.not_le_iff_exists.mp hWescape
+  obtain ⟨b, hb, hbH⟩ := not_le_iff_exists_mem_notMem.mp hWescape
   have hWz : W ≤ Subgroup.centralizer ({z} : Set G) :=
     properHull_normalizer_escape_centralizes h.local_datum.distinguished_mem htriple
       (hWL.trans inf_le_left) hzW b hb.1 hbH

@@ -1,6 +1,7 @@
 module
 
 public import Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -67,16 +68,10 @@ theorem exists_lift_centralizer {A : Type*} [Group A] [Finite A] (N : Subgroup A
       calc (z * x.1 * z) * z = z * x.1 * (z * z) := by group
         _ = z * x.1 := by rw [hz]; group
 
-theorem mul_self_eq_one_of_orderOf_eq_two {X : Type*} [Group X] {z : X} (hz : orderOf z = 2) :
-    z * z = 1 := by
-  have := pow_orderOf_eq_one z
-  rw [hz] at this
-  simpa [pow_two] using this
-
 theorem SigData.quotient {X : Type*} [Group X] [Finite X] {z : X} {r : ℕ} {R : Subgroup X}
     (h : SigData X z r R) (N : Subgroup X) [N.Normal] (hN : Odd (Nat.card ↥N)) :
     SigData (X ⧸ N) (QuotientGroup.mk z) r (R.map (QuotientGroup.mk' N)) := by
-  have hz2 : z * z = 1 := mul_self_eq_one_of_orderOf_eq_two h.orderOf_z
+  have hz2 : z * z = 1 := mul_self_of_orderOf_eq_two h.orderOf_z
   refine ⟨?_, h.prime, h.ne_two, h.pgroup.map _, ?_, ?_⟩
   · have h1 : (QuotientGroup.mk z : X ⧸ N) ^ 2 = 1 := by
       rw [← QuotientGroup.mk_pow, pow_two, hz2]; rfl

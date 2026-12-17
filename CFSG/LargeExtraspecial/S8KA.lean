@@ -4,12 +4,13 @@ public import CFSG.LargeExtraspecial.S8ThreeF
 public import CFSG.LargeExtraspecial.S6SevenC
 public import CFSG.LargeExtraspecial.S8ThreeD
 public import CFSG.LargeExtraspecial.S9GenA
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
 
 public section
 
 attribute [-instance] instAddCommGroupOfIsSimpleAddGroupOfIsNilpotent
   instCommGroupOfIsSimpleGroupOfIsNilpotent
-attribute [-instance] CFSG.BenderSuzuki.PFAppendixIII.instFactNatPrimeTwo
 
 namespace CFSG.LargeExtraspecial.S8
 
@@ -36,7 +37,7 @@ theorem comm_mem_Abar_and_commute (H : Hyp4 S g) (ht : t ∈ S.Lbar g) {τ : S.O
   refine ⟨?_, ?_⟩
   · rw [show α * τ * α⁻¹ * τ⁻¹ = α * (τ * α⁻¹ * τ⁻¹) by group]
     exact mul_mem hα hβ
-  · have hcomm : α * (τ * α⁻¹ * τ⁻¹) = (τ * α⁻¹ * τ⁻¹) * α := Lbar_comm S haQ hα.1 hβ.1
+  · have hcomm : α * (τ * α⁻¹ * τ⁻¹) = (τ * α⁻¹ * τ⁻¹) * α := Setting.Lbar_comm S haQ hα.1 hβ.1
     have e1 : α⁻¹ = α := inv_eq_of_mul_eq_one_right (mul_self_of_mem_Lbar S haQ hα.1)
     have e2 : τ⁻¹ = τ := inv_eq_of_mul_eq_one_right hττ
     rw [e1, e2] at hcomm ⊢
@@ -55,7 +56,7 @@ theorem exists_conj_of_mem_conj_Nbar (hNo : NoA2 S g) (hΩ : OmegaCase H C ht ht
     ∃ γ ∈ S.Mbar, α * τ * α⁻¹ * τ⁻¹ = γ * t * γ⁻¹ := by
   have haQ := H.conj_mem
   have htt : t * t = 1 := mul_self_of_mem_Lbar S haQ ht
-  have htN := self_mem_Nbar H ht
+  have htN := S5.mem_Nbar_self H ht
   obtain ⟨c, hc⟩ : ∃ c, c = α * τ * α⁻¹ * τ⁻¹ := ⟨_, rfl⟩
   rw [← hc] at hcN hc1 ⊢
   obtain ⟨c', hc'⟩ : ∃ c', c' = x⁻¹ * c * x := ⟨_, rfl⟩
@@ -80,14 +81,14 @@ theorem exists_conj_of_mem_conj_Nbar (hNo : NoA2 S g) (hΩ : OmegaCase H C ht ht
   have hnc : ¬ ∀ n ∈ Nbar S g t, n * c' = c' * n := by
     intro hcen
     have hz : c' ∈ Zbar S g t := mem_Zbar.mpr ⟨hc'N, hcen⟩
-    rcases eq_one_or_eq_of_mem_zpowers htt (Zbar_le_zpowers hNo hΩ D hz) with h | h
+    rcases mem_zpowers_involution htt (Zbar_le_zpowers hNo hΩ D hz) with h | h
     · exact hc'1 h
     · exact hc't h
   push Not at hnc
   obtain ⟨n, hn, hnc'⟩ := hnc
   have hcomm := D.hNc n hn c' hc'N
   have hnc't : n * c' * n⁻¹ * c'⁻¹ = t := by
-    rcases eq_one_or_eq_of_mem_zpowers htt hcomm with h | h
+    rcases mem_zpowers_involution htt hcomm with h | h
     · exfalso
       apply hnc'
       calc n * c' = (n * c' * n⁻¹ * c'⁻¹) * (c' * n) := by group
@@ -157,7 +158,7 @@ theorem three_le_finrank_commSpace_inf_ker (hCE : CentralExtInput.{u}) (hNo : No
   have eUX := finrank_map_add_finrank_inf_ker (Vt S g t).mkQ (U ⊓ Xa)
   rw [Submodule.ker_mkQ, inf_eq_right.mpr hVUX] at eUX
   have hfV : ∀ v ∈ Vt S g t, f v = 0 := fun v hv => by
-    rw [hf, LinearMap.sub_apply, one_apply_eq_self, LinearEquiv.coe_coe,
+    rw [hf, LinearMap.sub_apply, one_apply_eq_self, LinearEquiv.coe_toLinearMap,
       (mem_Nbar.mp hα.2).2 v hv, sub_self]
   have hUXa : (U ⊓ Xa).map f ≤ (ZMod 2) ∙ S.cl (g * S.z * g⁻¹) := by
     rintro _ ⟨u, hu, rfl⟩
@@ -166,7 +167,7 @@ theorem three_le_finrank_commSpace_inf_ker (hCE : CentralExtInput.{u}) (hNo : No
     exact Lbar_apply_sub_mem_span' haQ hp.1 hα.1
   have i1 : finrank (ZMod 2) ((U ⊓ Xa).map f) ≤ 1 :=
     (Submodule.finrank_mono hUXa).trans
-      (finrank_span_singleton (cl_conj_z_ne_zero S haQ H.conj_ne)).le
+      (finrank_span_singleton (Setting.cl_conj_z_ne_zero S haQ H.conj_ne)).le
   have e1 := finrank_map_add_finrank_inf_ker f U
   have e2 := finrank_map_add_finrank_inf_ker f (U ⊓ Xa)
   have i2 : finrank (ZMod 2) ↥(U ⊓ Xa ⊓ LinearMap.ker f) ≤

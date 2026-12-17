@@ -202,3 +202,81 @@ end D4
       Subgroup.centralizer ({z} : Set G) ≤ M₁
 
 end CFSG.Quasithin
+
+end
+
+namespace CFSG.Quasithin.H13.F431
+open CFSG.Quasithin
+variable {D : Type} [Group D]
+
+public theorem _root_.CFSG.Quasithin.H13.F431.AG.mem_autStab_iff_map_eq (φ : MulAut D) (P : Subgroup D) :
+    φ ∈ autStab P ↔ P.map φ.toMonoidHom = P := by
+  constructor
+  · intro h
+    ext x
+    rw [Subgroup.mem_map]
+    constructor
+    · rintro ⟨y, hy, rfl⟩
+      exact (h y).mp hy
+    · intro hx
+      refine ⟨φ⁻¹ x, ?_, by simp⟩
+      exact (h (φ⁻¹ x)).mpr (by simpa using hx)
+  · intro h x
+    constructor
+    · intro hx
+      rw [← h]
+      exact ⟨x, hx, rfl⟩
+    · intro hx
+      rw [← h] at hx
+      obtain ⟨y, hy, hyx⟩ := hx
+      have : y = x := φ.injective hyx
+      rwa [this] at hy
+
+end CFSG.Quasithin.H13.F431
+
+namespace CFSG.Quasithin.D4Hex
+
+public theorem conj_mem_autStab {G : Type} [Group G] {P : Subgroup G} {g : G} (hg : g ∈ P) :
+    MulAut.conj g ∈ autStab P := by
+  show ∀ x, x ∈ P ↔ MulAut.conj g x ∈ P
+  intro x
+  rw [MulAut.conj_apply]
+  constructor
+  · intro hx
+    exact P.mul_mem (P.mul_mem hg hx) (P.inv_mem hg)
+  · intro hx
+    have h := P.mul_mem (P.mul_mem (P.inv_mem hg) hx) hg
+    simpa [mul_assoc] using h
+
+end CFSG.Quasithin.D4Hex
+
+namespace CFSG.Quasithin.H13.F431.Lift
+open CFSG.Quasithin
+variable {D : Type} [Group D] [Finite D]
+
+omit [Finite D] in
+public theorem mem_normalizer_of_autStab {P : Subgroup D} {d : D} (h : MulAut.conj d ∈ autStab P) :
+    d ∈ Subgroup.normalizer (P : Set D) := by
+  rw [Subgroup.mem_normalizer_iff]
+  intro x
+  have := h x
+  rw [MulAut.conj_apply] at this
+  exact this
+
+end CFSG.Quasithin.H13.F431.Lift
+
+namespace CFSG.Quasithin.H13.F431.D4q.Out
+open CFSG.Quasithin
+set_option linter.unusedSectionVars false
+variable {C : Type} [Group C]
+
+public theorem conj_mem_autStab_iff (P : Subgroup C) (y : C) :
+    (MulAut.conj y : MulAut C) ∈ autStab P ↔ y ∈ Subgroup.normalizer (P : Set C) := by
+  rw [Subgroup.mem_normalizer_iff]
+  constructor
+  · intro h x
+    simpa [MulAut.conj_apply] using h x
+  · intro h x
+    simpa [MulAut.conj_apply] using h x
+
+end CFSG.Quasithin.H13.F431.D4q.Out

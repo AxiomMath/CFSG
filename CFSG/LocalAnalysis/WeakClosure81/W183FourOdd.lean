@@ -8,6 +8,7 @@ import CFSG.LocalAnalysis.WeakClosure81.W183Br1Comp2
 import CFSG.LocalAnalysis.WeakClosure81.W18KernBridge
 public import CFSG.LocalAnalysis.WeakClosure81.W18ASBasic
 public import CFSG.LocalAnalysis.WeakClosure81.W19ModE
+import CFSG.Shared.LocalAnalysis.SectionRank.SQT_2
 
 public section
 
@@ -77,18 +78,6 @@ theorem w183fourodd_conj_cases {L T : Subgroup G}
   · exact Or.inl h
   · exact Or.inr h
 
-omit [Finite G] in
-theorem w183fourodd_le_normalizer {L T H : Subgroup G} (hLT : L ⊔ T = H)
-    (h : ∀ t ∈ T, conjSubgroup L t = L) : H ≤ Subgroup.normalizer (L : Set G) := by
-  rw [← hLT]
-  refine sup_le Subgroup.le_normalizer ?_
-  intro t ht
-  rw [Subgroup.mem_set_normalizer_iff]
-  intro l
-  have h1 : l ∈ conjSubgroup L t ↔ t * l * t⁻¹ ∈ L := mem_conjSubgroup_iff
-  rw [h t ht] at h1
-  exact h1
-
 namespace MinCex183
 
 variable {D : Data G} {V₀ V H : Subgroup G} {i : ℕ}
@@ -126,9 +115,9 @@ theorem false_of_fourOdd (h210 : Asch2_10) (h64o : Asch6_4Odd) (h65o : Asch6_5Od
   have hAmem : M.img (vInH V H g) ∈ Ctx188.packFamilyU D V H i M := ⟨g, hgam, rfl⟩
   have hshape' : OddShape ↥(M.img L) :=
     x.br1_shape_transport M hK hL.2.2.1
-      (fun X Y _ _ e h => w183fourodd_oddShape_of_mulEquiv e h) hX
+      (fun X Y _ _ e h => w183odd_oddShape_of_mulEquiv e h) hX
   rcases w183fourodd_conj_cases hle2 with hnorm | ⟨t, htT, hne, hall⟩
-  · have hLn : H ≤ Subgroup.normalizer (L : Set G) := w183fourodd_le_normalizer hLT hnorm
+  · have hLn : H ≤ Subgroup.normalizer (L : Set G) := w183four_le_normalizer hLT hnorm
     obtain ⟨hLY, hnormY, hsimple, hnonab, hcent⟩ :=
       x.br1_comp_base M hK hL.2.2.1 hLn hLT hbase
     exact br1_odd_false_one h64o h65o (x.br2Common M hN).toBr1Base.h131 hLY hnormY hcent hsimple

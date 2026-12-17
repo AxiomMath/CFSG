@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.RankFourTheoremC.PEmpty.FongSporLocalGen
 public import CFSG.LocalAnalysis.RankFourTheoremC.PEmpty.L6LeavesKFactParabolicLeviSubAbstract
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
 
 public section
 
@@ -54,11 +55,6 @@ theorem closure_image_eq_top {N G : Type} [Group N] [Group G] (f : N ≃* G) {S 
     (h : closure S = ⊤) : closure (f '' S) = ⊤ := by
   rw [closure_image_eq_map, h]
   exact Subgroup.map_top_of_surjective f.toMonoidHom f.surjective
-
-theorem commute_of_mem_zpowers {G : Type} [Group G] {x y t : G} (hy : y ∈ zpowers x)
-    (hc : x * t = t * x) : y * t = t * y := by
-  obtain ⟨k, rfl⟩ := mem_zpowers_iff.mp hy
-  exact Commute.zpow_left (show Commute x t from hc) k
 
 theorem exists_sylow_zpowers {G : Type*} [Group G] [Finite G] {p : ℕ} (hp : p.Prime)
     (hsyl : ¬ p ^ 2 ∣ Nat.card G) {z : G} (hz : orderOf z = p) :
@@ -178,7 +174,7 @@ theorem exists_witness_for {G : Type} [Group G] [Finite G] {p : ℕ} (hp : p.Pri
     obtain ⟨t, ht2, ht1, hzt, hmt⟩ := hms m hm
     refine ⟨c t, by rw [← map_mul, ht2, map_one],
       fun h => ht1 (c.injective (h.trans (map_one c).symm)), ?_, ?_⟩
-    · refine commute_of_mem_zpowers (x := c z₀) ?_ ?_
+    · refine mem_zpowers_comm (x := c z₀) ?_ ?_
       · rw [hzc]
         exact mem_zpowers z
       · rw [← map_mul, ← map_mul, hzt]
@@ -210,7 +206,7 @@ theorem kxSection_of_secW {G : Type} [Group G] [Finite G] {p : ℕ} (hp : p.Prim
     obtain ⟨t, ht2, ht1, hzt, hmt⟩ := hms m hm
     refine ⟨c t, by rw [← map_mul, ht2, map_one],
       fun h => ht1 (c.injective (h.trans (map_one c).symm)), ?_, ?_⟩
-    · refine commute_of_mem_zpowers (x := c z₀) ?_ ?_
+    · refine mem_zpowers_comm (x := c z₀) ?_ ?_
       · rw [hzc]
         exact mem_zpowers z
       · rw [← map_mul, ← map_mul, hzt]

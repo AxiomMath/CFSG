@@ -8,6 +8,7 @@ import CFSG.RankThree.PartTwo.Sec4.Wales430Heis
 import CFSG.RankThree.PartTwo.Sec4.Item417Res2ProofEven
 public import CFSG.RankThree.PartTwo.Sec4.LThreePiTypes
 import CFSG.RankThree.PartTwo.Sec4.LThreePiFieldTwo
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
 
 public section
 
@@ -130,7 +131,7 @@ theorem false_of_slPi_three (hK : PiField π p f K) (hq : ModThree π (p ^ f))
       ⟨by simpa [mul_assoc] using hmL, by simpa [mul_assoc] using hmC⟩
     rwa [hLC] at this
   have hvA : v ∈ Subgroup.normalizer (A : Set H) := by
-    refine mem_normalizer_of_conj_mem fun x hx => ?_
+    refine mem_normalizer_of_forall_conj_mem fun x hx => ?_
     have : v * x * v⁻¹ = (v * x * v⁻¹ * x⁻¹) * x := by group
     rw [this]
     exact A.mul_mem (Subgroup.zpowers_le.mpr haA (hvx x hx)) hx

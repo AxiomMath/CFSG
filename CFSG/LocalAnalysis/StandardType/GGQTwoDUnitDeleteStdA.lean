@@ -10,11 +10,12 @@ public import CFSG.ClassicalInvolution.Balance.BootstrapDischarge
 public import CFSG.ClassicalInvolution.Balance.LayerGenerationInner
 public import CFSG.ClassicalInvolution.Balance.StrongLocalBalanceGlue
 public import CFSG.ClassicalInvolution.Generic.InductionMain
-public import CFSG.ClassicalInvolution.Models.OrthogonalPairs
 public import CFSG.ClassicalInvolution.Models.SymplecticPairs.TypeCLayer
-public import CFSG.ClassicalInvolution.Models.Transfer
-public import CFSG.ClassicalInvolution.Models.UnitaryPairs
 public import CFSG.ClassicalInvolution.RouteD.TypeAChain
+public import CFSG.ClassicalInvolution.Models.Transfer.Orthogonal.Anisotropic
+public import CFSG.ClassicalInvolution.Models.Transfer.Orthogonal.Standard
+public import CFSG.ClassicalInvolution.Models.Transfer.Unitary
+public import CFSG.ClassicalInvolution.Models.UnitaryPairs.Intrinsic
 
 public section
 
@@ -30,39 +31,13 @@ variable {F0 : Type} [Field F0] [Finite F0] [CharP F0 2] {m : ℕ} {ω : F0ˣ} {
 @[expose] noncomputable def qtwoDB39_delDiag (ω : F0ˣ) (c : Fin m) : Fin m → F0ˣ :=
   fun i => if i = c then ω else 1
 
-omit [Finite F0] [CharP F0 2] in
-private theorem qtwoDB39_diag_val (d : Fin m → F0ˣ) :
-    ((qTwoChartTwoThree_diag d : GL (Fin m) F0) : Matrix (Fin m) (Fin m) F0) =
-      Matrix.diagonal fun i => (d i : F0) := rfl
-
-theorem qtwoDB39_diag_conjTr_mul (hF0 : Nat.card F0 = 4) (d : Fin m → F0ˣ) :
-    CFSG.LieType.Universal.Unitary.conjTr (CFSG.LieType.BorelTits.unitaryInvolution F0 2 1)
-        ((qTwoChartTwoThree_diag d : GL (Fin m) F0) : Matrix (Fin m) (Fin m) F0) *
-      ((qTwoChartTwoThree_diag d : GL (Fin m) F0) : Matrix (Fin m) (Fin m) F0) = 1 := by
-  classical
-  have : Fintype F0 := Fintype.ofFinite F0
-  have hcard : Fintype.card F0 = 4 := by
-    rw [← Nat.card_eq_fintype_card]
-    exact hF0
-  have h3 : ∀ i : Fin m, (d i : F0) ^ 3 = 1 := by
-    intro i
-    have h := FiniteField.pow_card_sub_one_eq_one (d i : F0) (d i).ne_zero
-    rw [hcard] at h
-    simpa using h
-  rw [qtwoDB39_diag_val, CFSG.LieType.Steinberg.conjTr_diagonal,
-    Matrix.diagonal_mul_diagonal, ← Matrix.diagonal_one]
-  congr 1
-  funext i
-  rw [CFSG.LieType.BorelTits.unitaryInvolution_apply, show (2 : ℕ) ^ 1 = 2 from rfl]
-  rw [show (d i : F0) ^ 2 * (d i : F0) = (d i : F0) ^ 3 by ring, h3 i]
-
 noncomputable def qtwoDB39_conjAut (hF0 : Nat.card F0 = 4) (d : Fin m → F0ˣ) :
     MulAut (Su F0 2 1 m) :=
   CFSG.ClassicalInvolution.Balance.StrongBalance.conjSUid
     (CFSG.LieType.BorelTits.unitaryInvolution F0 2 1) m
     ⟨qTwoChartTwoThree_diag d,
       (CFSG.ClassicalInvolution.Balance.StrongBalance.mem_GUid).mpr
-        (qtwoDB39_diag_conjTr_mul hF0 d)⟩
+        (qTwoChartTwoThree_diag_conjTr_mul hF0 d)⟩
 
 theorem qtwoDB39_conjAut_apply (hF0 : Nat.card F0 = 4) (d : Fin m → F0ˣ)
     (u : Su F0 2 1 m) :
@@ -96,7 +71,7 @@ private theorem qtwoDB39_entry_eq_zero {d : Fin m → F0ˣ} {y : Su F0 2 1 m}
     ((y : GL (Fin m) F0) : Matrix (Fin m) (Fin m) F0) i j = 0 := by
   have h := congrArg (fun z : Matrix (Fin m) (Fin m) F0 => z i j)
     (congrArg (fun z : GL (Fin m) F0 => (z : Matrix (Fin m) (Fin m) F0)) hy)
-  simp only [Units.val_mul, qtwoDB39_diag_val, Matrix.diagonal_mul,
+  simp only [Units.val_mul, CFSG.StandardType.QTwo.qTwoChartTwoThree_diag_val, Matrix.diagonal_mul,
     Matrix.mul_diagonal] at h
   have h3 : (((d i : F0ˣ) : F0) - ((d j : F0ˣ) : F0)) *
       ((y : GL (Fin m) F0) : Matrix (Fin m) (Fin m) F0) i j = 0 := by
@@ -137,7 +112,7 @@ theorem qtwoDB39_coordBlock_le_fixed (hF0 : Nat.card F0 = 4) {J : Finset (Fin m)
   intro u hu
   rw [qtwoDB39_mem_fixed_iff]
   apply Units.ext
-  rw [Units.val_mul, Units.val_mul, qtwoDB39_diag_val]
+  rw [Units.val_mul, Units.val_mul, qTwoChartTwoThree_diag_val]
   exact diagonal_mul_comm_of_mem_coordBlockSU hu (fun i hi j hj => by rw [hd i hi j hj])
 
 private theorem qtwoDB39_compIndicator_comm (hF0 : Nat.card F0 = 4) (hω : ω ≠ 1)
@@ -326,7 +301,7 @@ theorem qtwoDB39_fixed_of_conj_scalar (hF0 : Nat.card F0 = 4) (hm : 3 ≤ m)
     intro i j
     have hh := congrFun (congrFun (congrArg (fun t : GL (Fin m) F0 =>
       (t : Matrix (Fin m) (Fin m) F0)) hmat) i) j
-    simp only [Units.val_mul, qtwoDB39_diag_val, hlam, Matrix.scalar_apply,
+    simp only [Units.val_mul, CFSG.StandardType.QTwo.qTwoChartTwoThree_diag_val, hlam, Matrix.scalar_apply,
       Matrix.diagonal_mul, Matrix.mul_diagonal] at hh
     rw [sub_mul]
     linear_combination hh

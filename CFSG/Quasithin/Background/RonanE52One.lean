@@ -1,6 +1,8 @@
 module
 
 public import CFSG.Quasithin.Background.RonanE51One
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Shared.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -80,7 +82,7 @@ theorem comap_pCore_le_of_cover {Γ : Type} [Group Γ] [Finite Γ] {A' D' S' U :
     ⁅P₀, D₁⁆ ⊔ ⁅P₀ ⊓ Subgroup.centralizer (D₁ : Set (Γ ⧸ Q)), Ā⁆ with hL
   have hcnorm : P₀ ⊓ Subgroup.centralizer (D₁ : Set (Γ ⧸ Q)) ≤
       Subgroup.normalizer ((⁅P₀, D₁⁆ : Subgroup (Γ ⧸ Q)) : Set (Γ ⧸ Q)) := fun c hc =>
-    E1.mem_normalizer_commutator (hnormP c) ((Subgroup.centralizer_le_normalizer _) hc.2)
+    mem_normalizer_commutator' (hnormP c) ((Subgroup.centralizer_le_normalizer _) hc.2)
   have hcomm : ⁅P₀, Ā⁆ ≤ L := by
     refine Subgroup.commutator_le.2 fun z hz a ha => ?_
     have hz' : z ∈ ⁅P₀, D₁⁆ ⊔ (P₀ ⊓ Subgroup.centralizer (D₁ : Set (Γ ⧸ Q))) := by
@@ -88,11 +90,11 @@ theorem comap_pCore_le_of_cover {Γ : Type} [Group Γ] [Finite Γ] {A' D' S' U :
       exact hz
     rw [← SetLike.mem_coe, Subgroup.coe_mul_of_right_le_normalizer_left _ _ hcnorm] at hz'
     obtain ⟨d, hd, c, hc, rfl⟩ := hz'
-    rw [E1.comm_mul_left]
+    rw [commutatorElement_mul_left_eq_conj_mul]
     have hdL : d ∈ L := Subgroup.mem_sup_left hd
     have hca : ⁅c, a⁆ ∈ L :=
       Subgroup.mem_sup_right (Subgroup.commutator_mem_commutator hc ha)
-    have hanorm := E1.mem_normalizer_commutator (hnormP a) (hĀnorm a ha)
+    have hanorm := mem_normalizer_commutator' (hnormP a) (hĀnorm a ha)
     have hda : ⁅d, a⁆ ∈ ⁅P₀, D₁⁆ := by
       have e : ⁅d, a⁆ = d * (a * d⁻¹ * a⁻¹) := by simp only [commutatorElement_def]; group
       rw [e]

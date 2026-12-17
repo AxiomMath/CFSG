@@ -3,6 +3,7 @@ module
 public import CFSG.Adapters.ProjectiveSpecialLinear
 public import CFSG.Quasithin.Background.G2L2
 public import CFSG.Quasithin.H13.Statements
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -12,53 +13,9 @@ open CFSG.Open CFSG.Blueprint CFSG.Quasithin.H13
 
 variable {G : Type} [Group G]
 
-theorem exists_mul_of_mem_sup {A B : Subgroup G} (hAB : ∀ a ∈ A, ∀ b ∈ B, a * b = b * a)
-    {x : G} (hx : x ∈ A ⊔ B) : ∃ a ∈ A, ∃ b ∈ B, x = a * b := by
-  let P : Subgroup G :=
-    { carrier := {x | ∃ a ∈ A, ∃ b ∈ B, x = a * b}
-      one_mem' := ⟨1, A.one_mem, 1, B.one_mem, by rw [mul_one]⟩
-      mul_mem' := fun {x y} ⟨a, ha, b, hb, hx⟩ ⟨a', ha', b', hb', hy⟩ => by
-        refine ⟨a * a', A.mul_mem ha ha', b * b', B.mul_mem hb hb', ?_⟩
-        rw [hx, hy, mul_assoc, ← mul_assoc b, ← hAB a' ha' b hb]
-        group
-      inv_mem' := fun {x} ⟨a, ha, b, hb, hx⟩ => by
-        refine ⟨a⁻¹, A.inv_mem ha, b⁻¹, B.inv_mem hb, ?_⟩
-        rw [hx, mul_inv_rev, hAB _ (A.inv_mem ha) _ (B.inv_mem hb)] }
-  have hle : A ⊔ B ≤ P := sup_le (fun a ha => ⟨a, ha, 1, B.one_mem, by rw [mul_one]⟩)
-    (fun b hb => ⟨1, A.one_mem, b, hb, by rw [one_mul]⟩)
-  exact hle hx
-
-theorem card_sup_of_commute {A B : Subgroup G} (hAB : ∀ a ∈ A, ∀ b ∈ B, a * b = b * a)
-    (hinf : A ⊓ B = ⊥) : Nat.card ↥(A ⊔ B) = Nat.card A * Nat.card B := by
-  let f : ↥A × ↥B → ↥(A ⊔ B) := fun p =>
-    ⟨(p.1 : G) * p.2, (A ⊔ B).mul_mem (Subgroup.mem_sup_left p.1.2)
-      (Subgroup.mem_sup_right p.2.2)⟩
-  have hf : Function.Bijective f := by
-    refine ⟨fun p q hpq => ?_, fun x => ?_⟩
-    · have h1 : (p.1 : G) * p.2 = q.1 * q.2 := congrArg Subtype.val hpq
-      have h2 : (q.1 : G)⁻¹ * p.1 = q.2 * (p.2 : G)⁻¹ := by
-        calc (q.1 : G)⁻¹ * p.1 = (q.1 : G)⁻¹ * (p.1 * p.2) * (p.2 : G)⁻¹ := by group
-          _ = q.2 * (p.2 : G)⁻¹ := by rw [h1]; group
-      have h3 : (q.1 : G)⁻¹ * p.1 ∈ A ⊓ B :=
-        ⟨A.mul_mem (A.inv_mem q.1.2) p.1.2, h2 ▸ B.mul_mem q.2.2 (B.inv_mem p.2.2)⟩
-      rw [hinf, Subgroup.mem_bot, inv_mul_eq_one] at h3
-      have h4 : (p.2 : G) = q.2 := by
-        have := h1
-        rw [← h3] at this
-        exact mul_left_cancel this
-      exact Prod.ext (Subtype.ext h3.symm) (Subtype.ext h4)
-    · obtain ⟨a, ha, b, hb, hx⟩ := exists_mul_of_mem_sup hAB x.2
-      exact ⟨(⟨a, ha⟩, ⟨b, hb⟩), Subtype.ext hx.symm⟩
-  rw [← Nat.card_prod]
-  exact (Nat.card_congr (Equiv.ofBijective f hf)).symm
-
 section Action
 
 variable {U Z K : Subgroup G}
-
-theorem normal_subgroupOf_of_le (hZU : Z ≤ U) (hUZ : U ≤ Subgroup.normalizer (Z : Set G)) :
-    (Z.subgroupOf U).Normal :=
-  (Subgroup.normal_subgroupOf_iff_le_normalizer hZU).mpr hUZ
 
 theorem map_conjAct_subgroupOf (hKU : K ≤ Subgroup.normalizer (U : Set G))
     (hKZ : K ≤ Subgroup.normalizer (Z : Set G)) (k : ↥K) :
@@ -70,7 +27,7 @@ theorem map_conjAct_subgroupOf (hKU : K ≤ Subgroup.normalizer (U : Set G))
   · rintro ⟨⟨x, hxU⟩, hx, hxw⟩
     have h1 : (k : G) * x * (k : G)⁻¹ = w := by
       have h2 := congrArg Subtype.val hxw
-      simp only [MonoidHom.coe_ofClass, conjAct_coe_apply] at h2
+      simp only [MonoidHom.coe_ofClass, AutOn.coe_conjAct_apply] at h2
       exact h2
     rw [← h1]
     exact (Subgroup.mem_normalizer_iff.mp (hKZ k.2) x).mp hx
@@ -82,7 +39,7 @@ theorem map_conjAct_subgroupOf (hKU : K ≤ Subgroup.normalizer (U : Set G))
     · have := (Subgroup.mem_normalizer_iff.mp (hKZ (K.inv_mem k.2)) w).mp hw'
       simpa using this
     · apply Subtype.ext
-      simp only [MonoidHom.coe_ofClass, conjAct_coe_apply]
+      simp only [MonoidHom.coe_ofClass, AutOn.coe_conjAct_apply]
       group
 
 variable [(Z.subgroupOf U).Normal]
@@ -99,7 +56,7 @@ noncomputable def quotAct (hKU : K ≤ Subgroup.normalizer (U : Set G))
       rw [QuotientGroup.congr_mk, MulAut.one_apply]
       congr 1
       apply Subtype.ext
-      rw [conjAct_coe_apply]
+      rw [AutOn.coe_conjAct_apply]
       simp
   map_mul' a b := by
     apply MulEquiv.ext
@@ -110,7 +67,7 @@ noncomputable def quotAct (hKU : K ≤ Subgroup.normalizer (U : Set G))
         QuotientGroup.congr_mk]
       congr 1
       apply Subtype.ext
-      rw [conjAct_coe_apply, conjAct_coe_apply, conjAct_coe_apply, Subgroup.coe_mul]
+      rw [AutOn.coe_conjAct_apply, AutOn.coe_conjAct_apply, AutOn.coe_conjAct_apply, Subgroup.coe_mul]
       group
 
 theorem quotAct_mk (hKU : K ≤ Subgroup.normalizer (U : Set G))
@@ -128,7 +85,7 @@ theorem quotAct_eq_one_iff (hUZ : U ≤ Subgroup.normalizer (Z : Set G))
       φ (QuotientGroup.mk ⟨u, hu⟩)) h1
     simp only [quotAct_mk, MulAut.one_apply] at h2
     rw [QuotientGroup.eq, Subgroup.mem_subgroupOf, Subgroup.coe_mul, Subgroup.coe_inv,
-      conjAct_coe_apply] at h2
+      AutOn.coe_conjAct_apply] at h2
     have h3 := (Subgroup.mem_normalizer_iff.mp (hUZ hu) _).mp (Z.inv_mem h2)
     convert h3 using 1
     group
@@ -138,7 +95,7 @@ theorem quotAct_eq_one_iff (hUZ : U ≤ Subgroup.normalizer (Z : Set G))
     induction x using QuotientGroup.induction_on with
     | H w =>
       rw [quotAct_mk, MulAut.one_apply, QuotientGroup.eq, Subgroup.mem_subgroupOf,
-        Subgroup.coe_mul, Subgroup.coe_inv, conjAct_coe_apply]
+        Subgroup.coe_mul, Subgroup.coe_inv, AutOn.coe_conjAct_apply]
       have h2 := Z.inv_mem (h1 w w.2)
       have h3 := (Subgroup.mem_normalizer_iff.mp (hUZ (U.inv_mem w.2)) _).mp h2
       convert h3 using 1

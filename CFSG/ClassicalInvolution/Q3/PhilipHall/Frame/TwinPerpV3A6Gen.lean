@@ -53,11 +53,11 @@ theorem exists_weaklyClosed_conj_of_nonab {Y : Type} [Group Y] [Finite Y] {Ω : 
   refine ⟨S₀, hWS₀, ?_, ?_⟩
   · intro x hx
     rw [hWη] at hx ⊢
-    refine Sec7.conjSub_iSup_eq_of_forall_mem (hwc x fun U hU => ?_)
+    refine S1911.conjSub_iSup_eq (hwc x fun U hU => ?_)
     exact le_trans (conjSub_mono (le_iSup₂ (f := fun V (_ : V ∈ η) => V) U hU)) hx
   · intro W₁ hW₁
     obtain ⟨η₁, ⟨S₁, hS₁, hinv₁⟩, rfl⟩ := hW₁
-    obtain ⟨x, hx⟩ := exists_conjSub_eq_of_sylow S₁ S₀
+    obtain ⟨x, hx⟩ := AscP1Nine3.exists_conjSub_eq_sylow S₁ S₀
     have hinv₁' : ∀ s ∈ (S₀ : Subgroup Y), ∀ U ∈ conjSub x '' η₁,
         conjSub s U ∈ conjSub x '' η₁ := by
       intro s hs U hU
@@ -71,7 +71,7 @@ theorem exists_weaklyClosed_conj_of_nonab {Y : Type} [Group Y] [Finite Y] {Ω : 
       group
     have hη₁' : conjSub x '' η₁ ∈ etaG Ω := by
       refine ⟨S₀, ?_, hinv₁'⟩
-      have := conjSub_image_mem_etaSet hP.hyp.conjInvariant hS₁ x
+      have := Sec7.etaSet_conj hP.hyp.conjInvariant hS₁ x
       rwa [hx] at this
     have hη₁eq : conjSub x '' η₁ = η :=
       huniq _ hη₁' fun m hm U hU => hinv₁' m (hMS₀ hm) U hU

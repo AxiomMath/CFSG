@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.SeitzReduction.E7PilotNeighbourRoots
 public import CFSG.LocalAnalysis.SeitzReduction.EPilotCentralizerHigh
 public import CFSG.LieType.Steinberg.Classical.SpinPlus.Commutator
+import CFSG.Mathlib.Algebra.CharP.Invertible
 
 public section
 
@@ -42,7 +43,7 @@ theorem d6LeviPar_injective (γ : Fin 6 → ℤ) : Function.Injective (d6LeviPar
 
 theorem map_subtype_perpLevi_E7 :
     (perpLevi .E7 K).map (adjointGroup .E7 K).subtype = rootSpan .E7 K (perpRoots .E7) := by
-  rw [perpLevi, subgroupOf_map_subtype, inf_of_le_left (rootSpan_le_adjointGroup' _)]
+  rw [perpLevi, subgroupOf_map_subtype, inf_of_le_left (HardMathSupport.Timmesfeld.LangTorus.outer_rootSpan_le_adjoint _)]
 
 theorem rootSpan_perpRoots_E7_eq_closure :
     rootSpan .E7 K (perpRoots .E7) =
@@ -81,15 +82,10 @@ section Commutators
 
 variable {K : Type} [Field K] [CharP K 2]
 
-theorem intCast_eq_one_of_charTwo_D6 {C : ℤ} (h : C = 1 ∨ C = -1) : (C : K) = 1 := by
-  rcases h with rfl | rfl
-  · exact Int.cast_one
-  · rw [Int.cast_neg, Int.cast_one, CharTwo.neg_eq]
-
 theorem commC_cast_eq_one (α β : Fin 6 → ℤ) (p : ℕ × ℕ) :
     ((SpinPlus.commC α β p : ℤ) : K) = 1 := by
   have h := SpinPlus.commC_natAbs α β p
-  exact intCast_eq_one_of_charTwo_D6 (Int.natAbs_eq_iff.1 h |>.imp (by simp) (by simp))
+  exact intCast_eq_one_of_charTwo (Int.natAbs_eq_iff.1 h |>.imp (by simp) (by simp))
 
 
 theorem commutator_d6LeviPar_of_mem {α β : Fin 6 → ℤ}
@@ -111,7 +107,7 @@ theorem commutator_d6LeviPar_of_mem {α β : Fin 6 → ℤ}
         ((d6LeviPar K β d : adjointGroup .E7 K) : ModGL .E7 K)⁆ from
       map_commutatorElement (adjointGroup .E7 K).subtype _ _,
     coe_d6LeviPar, coe_d6LeviPar, coe_d6LeviPar, hF K c d,
-    intCast_eq_one_of_charTwo_D6 hC, one_mul, d6Embed_add]
+    intCast_eq_one_of_charTwo hC, one_mul, d6Embed_add]
 
 omit [CharP K 2] in
 theorem commutator_d6LeviPar_of_not_mem {α β : Fin 6 → ℤ}

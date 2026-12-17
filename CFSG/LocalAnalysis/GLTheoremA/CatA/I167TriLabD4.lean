@@ -1,8 +1,6 @@
 module
 
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.Y10GTriOuter
-public import Certificates.Certificate1
-public import Certificates.Certificate2
 public import Certificates.Certificate3
 public import Certificates.Certificate4
 public import Certificates.Certificate5
@@ -65,24 +63,16 @@ public import Certificates.Certificate121
 public import Certificates.Certificate122
 public import Certificates.Certificate123
 public import Certificates.Certificate1952
-public import Certificates.Certificate2261
-public import Certificates.Certificate2262
-public import Certificates.Certificate2263
 public import Certificates.Certificate2264
-public import Certificates.Certificate2265
 public import Certificates.Certificate2266
-public import Certificates.Certificate2267
 public import Certificates.Certificate2268
-public import Certificates.Certificate2269
-public import Certificates.Certificate2270
 public import Certificates.Certificate3951
 public import Certificates.Certificate8033
-public import Certificates.Certificate8064
 public import Certificates.Certificate8117
-public import Certificates.Certificate10050
 public import Certificates.Certificate13659
 public import Certificates.Certificate13660
 public import Certificates.Certificate18000
+import CFSG.Mathlib.Algebra.Group.End
 
 public section
 
@@ -128,7 +118,7 @@ theorem d4_kind_of_eps_zero {S : Type} [Group S] {n : ℕ} (hperf : commutator S
         MulAut.congr (isoAdj K).symm (MulAut.congr (e.trans (isoAdj K)) α) := by
       ext x
       simp [MulAut.congr_apply]
-    rw [h1, hα, map_mul, tri_congr_conj]
+    rw [h1, hα, map_mul, congr_conj']
   by_cases hI : MulAut.congr e α ∈
       LargeEvenInnSet (LargeEvenProj (LargeEvenOmega (LargeEvenQPlus K 4)))
   · exact Or.inl (tri_innDiagKind_of_recipe hperf hlam hK hs hna θ hI hind)
@@ -175,7 +165,7 @@ theorem d4_normal_form {S : Type} [Group S] [Finite S] (hcen : Subgroup.center S
       CFSG.LieType.SeitzGeneration.ExcWideThree.Parrott.D4Graph.exactNormalAut_eq_conj_of_charTwo
         hring2 a
     have hα1 : α' = MulAut.conj (g * d) * entrywiseAdjointAut Tag.D4 σ := by
-      rw [hα'eq, tri_d4Graph_zero, mul_one,
+      rw [hα'eq, HardMathSupport.Dickson.LocalTwoBalance.Cross.d4Graph_zero_f, mul_one,
         CFSG.HardMathSupport.Solomon.Coordinator.ChevQ.OuterFourSeitz.exactNormalAut_D4_eq_mul, hd,
         map_mul, mul_assoc]
     rcases d4_kind_of_eps_zero hperf hlam' hcen hK hsR hnaR θ (g * d) σ hα1 with h | h

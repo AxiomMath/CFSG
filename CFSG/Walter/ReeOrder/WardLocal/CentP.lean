@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Walter.ReeOrder.WardLocal.NP
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -31,7 +32,7 @@ theorem card_centralizer_dvd_two_q2 {x : G} (hx : x ∈ PP1 S)
       (isPGroup_PP1 (S := S)).to_le (Subgroup.zpowers_le.mpr hx)
     rcases isConj_T_of_commute hq hK hx1 hxp ht hxt with h | h
     · rw [card_centralizer_of_isConj h, B.card_CT hq hK hG]
-    · rw [card_centralizer_of_isConj h, centralizer_inv, B.card_CT hq hK hG]
+    · rw [card_centralizer_of_isConj h, centralizer_inv_eq, B.card_CT hq hK hG]
   · push Not at hinv
     rcases B.xi4_of_no_involution hq hK hG hx hx1 hinv with ⟨hc, -⟩ | ⟨hc, -⟩
     · rw [hc]; exact dvd_mul_left _ _

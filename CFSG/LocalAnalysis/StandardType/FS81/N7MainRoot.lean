@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.StandardType.FS81.N7MainMat
 public import CFSG.LocalAnalysis.StandardType.FS81.SpMatWt
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Mathlib.GroupTheory.Nilpotent
 
 public section
 
@@ -85,7 +87,7 @@ theorem wt_root_of_reflection (hO : ∀ v, OrbE0 Xg v ↔ (wt v = 1 ∨ wt v = 4
     have hcm : ∑ j, u m * ((ρ : Matrix (Fin 8) (Fin 8) (ZMod 3)) - 1) m j * z j = c := by
       simp only [mul_assoc]
       rw [← Finset.mul_sum, ← e2, hc, Pi.smul_apply, smul_eq_mul, mul_comm c, ← mul_assoc,
-        mul_self_of_ne_zero hm, one_mul]
+        sign_sq hm, one_mul]
     rw [hcm, ← hc, add_sub_cancel]
   have hwu : ∑ j, w j * u j = 1 := by
     have em := congrFun (hw u) m

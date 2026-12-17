@@ -8,6 +8,7 @@ public import CFSG.HardMathSupport.Timmesfeld.LangTorus.ComponentPerm
 public import CFSG.HardMathSupport.Timmesfeld.Steinberg.ThreeCentralizer
 public import CFSG.HardMathSupport.Lang.E6Descent.OuterFixed27D4Basic
 public import CFSG.LocalAnalysis.EvenSmallLie.OmegaEight.NativeSylow
+import CFSG.Shared.LieType.Chevalley.E7SupportedBruhatTorus
 
 public section
 
@@ -48,7 +49,7 @@ private theorem acts_one {a : Fin Tag.E6.rank → Lˣ}
     Acts a Θ 1 0 := by
   refine ⟨Subgroup.one_mem _, ⟨1, ?_⟩⟩
   intro y hy hy'
-  rw [d4Graph_zero]
+  rw [HardMathSupport.Dickson.LocalTwoBalance.Cross.d4Graph_zero_f]
   have h : (⟨1 * y * 1⁻¹, hy'⟩ : ↥(rootSpan Tag.E6 L (rootCharKernel a))) = ⟨y, hy⟩ :=
     Subtype.ext (by group)
   rw [h]
@@ -70,7 +71,7 @@ private theorem acts_zero_mul {a : Fin Tag.E6.rank → Lˣ}
   have h1 : Θ ⟨x * z * y * (x * z)⁻¹, hy'⟩ =
       Θ ⟨x * (z * y * z⁻¹) * x⁻¹, hxzy⟩ := by
     congr 1
-  rw [h1, hg (z * y * z⁻¹) hzy hxzy, d4Graph_zero, MulAut.one_apply,
+  rw [h1, hg (z * y * z⁻¹) hzy hxzy, HardMathSupport.Dickson.LocalTwoBalance.Cross.d4Graph_zero_f, MulAut.one_apply,
     hh y hy hzy]
   group
 
@@ -90,8 +91,8 @@ private theorem acts_inv_zero {a : Fin Tag.E6.rank → Lˣ}
   have hconj : Θ ⟨x * (x⁻¹ * y * x) * x⁻¹, hxzy⟩ = Θ ⟨y, hy⟩ := by
     congr 1
     exact Subtype.ext (by group)
-  rw [hconj, d4Graph_zero, MulAut.one_apply] at hmain
-  rw [d4Graph_zero, MulAut.one_apply]
+  rw [hconj, HardMathSupport.Dickson.LocalTwoBalance.Cross.d4Graph_zero_f, MulAut.one_apply] at hmain
+  rw [HardMathSupport.Dickson.LocalTwoBalance.Cross.d4Graph_zero_f, MulAut.one_apply]
   have hz_eq : Θ ⟨x⁻¹ * y * x, hz⟩ = g⁻¹ * Θ ⟨y, hy⟩ * g := by
     rw [hmain]
     group
@@ -114,7 +115,7 @@ private theorem acts_zero_of_mem_rootSpan {a : Fin Tag.E6.rank → Lˣ}
     Acts a Θ x 0 := by
   refine ⟨Subgroup.le_normalizer hx, ⟨Θ ⟨x, hx⟩, ?_⟩⟩
   intro y hy hy'
-  rw [d4Graph_zero, MulAut.one_apply]
+  rw [HardMathSupport.Dickson.LocalTwoBalance.Cross.d4Graph_zero_f, MulAut.one_apply]
   have h : (⟨x * y * x⁻¹, hy'⟩ : ↥(rootSpan Tag.E6 L (rootCharKernel a))) =
       ⟨x, hx⟩ * ⟨y, hy⟩ * ⟨x, hx⟩⁻¹ := Subtype.ext rfl
   rw [h]
@@ -131,7 +132,7 @@ private theorem acts_zero_of_mem_torus {a : Fin Tag.E6.rank → Lˣ}
   refine ⟨(toralCentralizer_le_normalizer_rootSpan a)
     (torusGroup_le_toralCentralizer a hτ), ?_⟩
   obtain ⟨τ', hτ'⟩ := htorus τ hτ
-  exact ⟨τ', fun y hy hy' => by rw [d4Graph_zero]; exact hτ' y hy hy'⟩
+  exact ⟨τ', fun y hy hy' => by rw [HardMathSupport.Dickson.LocalTwoBalance.Cross.d4Graph_zero_f]; exact hτ' y hy hy'⟩
 
 private theorem acts_zero_of_mem_toralRootGroup {a : Fin Tag.E6.rank → Lˣ}
     {Θ : ↥(rootSpan Tag.E6 L (rootCharKernel a)) ≃* ↥(adjointGroup Tag.D4 L)}
@@ -252,11 +253,11 @@ theorem ntpD4_torus_conj
   have hchar (k : Fin Tag.D4.rank) :
       torusRootChar (rootDiagUnit Tag.E6 l)
         (v • (Pi.single (d4Idx k) 1 : Fin Tag.E6.rank → ℤ)) = ((b k : Lˣ) : L) :=
-    CFSG.RankThree.Chevalley.EvenF4QPlus.torusRootChar_rootDiagUnit l (hroot k)
+    ComponentClassification.CatLeafProof.torusRootChar_rootDiagUnit l (hroot k)
   have hchar_neg (k : Fin Tag.D4.rank) :
       torusRootChar (rootDiagUnit Tag.E6 l)
         (-(v • (Pi.single (d4Idx k) 1 : Fin Tag.E6.rank → ℤ))) = (((b k)⁻¹ : Lˣ) : L) := by
-    rw [CFSG.RankThree.Chevalley.EvenF4QPlus.torusRootChar_rootDiagUnit l (IsRoot.neg (hroot k))]
+    rw [ComponentClassification.CatLeafProof.torusRootChar_rootDiagUnit l (IsRoot.neg (hroot k))]
     have hneg : CFSG.LocalAnalysis.ComponentInitial.FourGroupChevalley.rootChar l
         (-(v • (Pi.single (d4Idx k) 1 : Fin Tag.E6.rank → ℤ))) =
         (CFSG.LocalAnalysis.ComponentInitial.FourGroupChevalley.rootChar l
@@ -289,7 +290,7 @@ theorem ntpD4_torus_conj
       map_mul' := fun x y =>
         Subtype.ext (by simp only [Subgroup.coe_mul]; group) }
   have hmem : rootDiagUnit Tag.D4 b ∈ adjointGroup Tag.D4 L :=
-    CFSG.LieType.AlgebraicGroups.torusGroup_le_adjointGroup
+    LocalAnalysis.RankFourTheoremC.crossExc_torusGroup_le_adjointGroup
       (rootDiagUnit_mem_torusGroup b)
   let τ' : ↥(adjointGroup Tag.D4 L) := ⟨rootDiagUnit Tag.D4 b, hmem⟩
   let φ : ↥Y →* ↥(adjointGroup Tag.D4 L) := Θ.toMonoidHom.comp cY

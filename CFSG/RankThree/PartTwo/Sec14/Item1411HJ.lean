@@ -9,6 +9,10 @@ import CFSG.RankThree.PartTwo.Sec6.Item68
 import CFSG.RankThree.PartTwo.Sec13.Item136Pair
 import CFSG.RankThree.PartTwo.Sec17.Item1730Glue
 import CFSG.RankThree.PartTwo.KFacts.KS14HJSignalizer
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 
@@ -45,7 +49,7 @@ theorem mem_scriptQ_of_first142 {A L : Subgroup G} {LB : Subgroup G → Subgroup
     (hU : U ∈ invariantPiSubgroups L A (piOf 2)) : U ∈ scriptQ A LB := by
   have hU' : U ∈ invariantPiSubgroups (Subgroup.normalizer (Subgroup.zpowers c : Set G)) A
       (piCompl 3) :=
-    ⟨hU.1.trans (hLc.trans (centralizer_singleton_le_normalizer_zpowers c)),
+    ⟨hU.1.trans (hLc.trans (ggCentralizer_le_normalizer_zpowers c)),
       isPiSubgroup_piCompl_three_of_piOf_two hU.2.1, hU.2.2⟩
   obtain ⟨Q, hQ, hUQ⟩ := exists_le_mem_maxInvariantPiSubgroups hU'
   exact mem_scriptQ_of_le (h142 Q hQ).1 hUQ hU.2.2
@@ -180,28 +184,6 @@ section J2
 
 variable {X : Type} [Group X] [Finite X]
 
-omit [Finite X] in
-theorem conjugate_one_eq_self (H : Subgroup X) : conjugate H 1 = H := by
-  show H.map (MulAut.conj (1 : X)⁻¹).toMonoidHom = H
-  rw [inv_one]
-  exact Late.map_conj_one H
-
-omit [Finite X] in
-theorem eq_of_conjugate_eq_conjugate {H K : Subgroup X} {x : X}
-    (h : conjugate H x = conjugate K x) : H = K := by
-  have h' := congrArg (fun V => conjugate V x⁻¹) h
-  simp only [KFacts.KS14.conjugate_conjugate_eq_mul, mul_inv_cancel, conjugate_one_eq_self] at h'
-  exact h'
-
-omit [Finite X] in
-theorem conjugate_inf_eq_inf (H K : Subgroup X) (x : X) :
-    conjugate (H ⊓ K) x = conjugate H x ⊓ conjugate K x :=
-  Subgroup.map_inf_eq _ _ _ (MulAut.conj x⁻¹).injective
-
-omit [Finite X] in
-theorem conjugate_ne_bot_of_ne_bot {H : Subgroup X} (hH : H ≠ ⊥) (x : X) : conjugate H x ≠ ⊥ :=
-  fun h => hH ((Subgroup.map_eq_bot_iff_of_injective H (MulAut.conj x⁻¹).injective).mp h)
-
 theorem j2_maxInvariant_two_pairwise (h415 : Sec4.Item4_15)
     (hX : Nonempty (X ≃* CFSG.Blueprint.NativeSporadic.J2)) (P : Sylow 3 X) {B : Subgroup X}
     (hBP : B ≤ P) (hB9 : Nat.card B = 9) :
@@ -227,15 +209,15 @@ theorem j2_maxInvariant_two_pairwise (h415 : Sec4.Item4_15)
     intro V hV y hy
     rw [hSP] at hV ⊢
     obtain ⟨z, hz, rfl⟩ := hV
-    exact ⟨z * y, mul_mem hz hy, (KFacts.KS14.conjugate_conjugate_eq_mul S z y).symm⟩
+    exact ⟨z * y, mul_mem hz hy, (GF2Type.CenterFour.cj_conj_conj S z y).symm⟩
   generalize hU₁ : conjugate U x = U₁ at hU' hne hmeet
   obtain ⟨U₂, hU₂⟩ : ∃ V, conjugate U₁ x = V := ⟨_, rfl⟩
   have hU₂mem : U₂ ∈ maxInvariantPiSubgroups ⊤ B (piOf 2) := hU₂ ▸ hstab U₁ hU' x hxP
   have hU₂x : conjugate U₂ x = U := by
-    rw [← hU₂, ← hU₁, KFacts.KS14.conjugate_conjugate_eq_mul,
-      KFacts.KS14.conjugate_conjugate_eq_mul, ← mul_assoc, hx3, conjugate_one_eq_self]
+    rw [← hU₂, ← hU₁, GF2Type.CenterFour.cj_conj_conj,
+      GF2Type.CenterFour.cj_conj_conj, ← mul_assoc, hx3, OddStandard.SmallF3.Omega.sec5b517_conjugate_one]
   have h21 : U₂ ≠ U₁ := fun h =>
-    hne (eq_of_conjugate_eq_conjugate ((hU₂.trans h).trans hU₁.symm)).symm
+    hne (ASVolI.burnsideI25b_conjugate_inj ((hU₂.trans h).trans hU₁.symm)).symm
   have h20 : U₂ ≠ U := fun h => hne (by rw [← hU₂x, h, hU₁])
   have hall : maxInvariantPiSubgroups ⊤ B (piOf 2) ⊆ {U, U₁, U₂} := by
     have hsub : ({U, U₁, U₂} : Set (Subgroup X)) ⊆ maxInvariantPiSubgroups ⊤ B (piOf 2) := by
@@ -251,10 +233,10 @@ theorem j2_maxInvariant_two_pairwise (h415 : Sec4.Item4_15)
   have m01 : U ⊓ U₁ ≠ ⊥ := hmeet
   have m12 : U₁ ⊓ U₂ ≠ ⊥ := by
     have := conjugate_ne_bot_of_ne_bot m01 x
-    rwa [conjugate_inf_eq_inf, hU₁, hU₂] at this
+    rwa [OddStandard.SmallF3.Omega.sec5b517_conjugate_inf, hU₁, hU₂] at this
   have m20 : U₂ ⊓ U ≠ ⊥ := by
     have := conjugate_ne_bot_of_ne_bot m12 x
-    rwa [conjugate_inf_eq_inf, hU₂, hU₂x] at this
+    rwa [OddStandard.SmallF3.Omega.sec5b517_conjugate_inf, hU₂, hU₂x] at this
   intro V₁ hV₁ V₂ hV₂ hV
   rcases hall hV₁ with h₁ | h₁ | h₁ <;> rcases hall hV₂ with h₂ | h₂ | h₂ <;>
     rw [h₁, h₂] at hV ⊢
@@ -284,7 +266,7 @@ theorem exists_mem_le_normalizer_of_ncard_eq_three {X : Subgroup G} (hX : ¬ 3 �
   let _ : MulAction X Ω :=
     { smul := fun x U => ⟨(U : Subgroup G).map (MulAut.conj (x : G)).toMonoidHom,
         hXΩ U U.2 x x.2⟩
-      one_smul := fun U => Subtype.ext (Late.map_conj_one (U : Subgroup G))
+      one_smul := fun U => Subtype.ext (LieType.Steinberg.map_conj_one (U : Subgroup G))
       mul_smul := fun x y U => Subtype.ext (Late.map_conj_map_conj (U : Subgroup G) x y).symm }
   set ρ := MulAction.toPermHom X Ω
   have hcardΩ : Nat.card Ω = 3 := by rw [Nat.card_coe_set_eq, hΩ]
@@ -303,7 +285,7 @@ theorem exists_mem_le_normalizer_of_ncard_eq_three {X : Subgroup G} (hX : ¬ 3 �
     · exact IsPGroup.of_card (n := 0) (by rw [h, pow_zero])
     · exact IsPGroup.of_card (n := 1) (by rw [h, pow_one])
   obtain ⟨U, hU⟩ := hRp.nonempty_fixed_point_of_prime_not_dvd_card Ω (by rw [hcardΩ]; norm_num)
-  refine ⟨U, U.2, fun x hx => mem_normalizer_of_map_conj_eq ?_⟩
+  refine ⟨U, U.2, fun x hx => mem_normalizer_of_map_conj_eq_self ?_⟩
   have h : ((⟨x, hx⟩ : X) • U : Ω) = U := hU ⟨ρ ⟨x, hx⟩, ⟨x, hx⟩, rfl⟩
   exact congrArg Subtype.val h
 
@@ -320,7 +302,7 @@ theorem j2_point_facts {A L : Subgroup G} {c : G} (hD : Sec13Data G A c L)
   have hcL : c ∉ L := by
     obtain ⟨φ⟩ := hJ
     exact Sec13.not_mem_of_center_eq_bot hD
-      (Sec13.center_eq_bot_of_mulEquiv φ (KFacts.KS14.center_nativeJ2_eq_bot h415))
+      (GorensteinWalter.center_eq_bot_of_mulEquiv φ (KFacts.KS14.center_nativeJ2_eq_bot h415))
   have hFE : partTwoF G = partTwoE G :=
     (hD.toTheoremFourHyp.partTwoF_eq_partTwoE hD.partTwoS_eq).1
   have hAL : A ≤ Subgroup.zpowers c ⊔ L := Sec17.le_zpowers_sup_of_j2 h415
@@ -364,7 +346,7 @@ theorem exists_scriptQPiStar_two_of_j2 {A L : Subgroup G} {c : G} (h : Sec14Std 
   have hA : Late.IsE27 A := Late.isE27_of_mem_partTwoE hD.mem_partTwoE
   have hLc : L ≤ Subgroup.centralizer {c} := hD.le_centralizer
   have hLtop : L ≠ ⊤ := fun htop =>
-    Sec6.centralizer_ne_top_of_ne_one h.toTheoremFourHyp hD.ne_one (top_le_iff.mp (htop ▸ hLc))
+    Sec17.Proof1711.centralizer_ne_top h.toTheoremFourHyp hD.ne_one (top_le_iff.mp (htop ▸ hLc))
   have hJ2 : Nonempty (↥L ⧸ CFSG.pCore 2 ↥L ≃* CFSG.Blueprint.NativeSporadic.J2) :=
     Sec12.gap128OTwoHJ ↥L (h.toTheoremFourHyp.sectionFourHyp hLtop)
       (Sec6.isPerfect_of_mem_thetaComponentsAt hD.mem_thetaComponentsAt) hJ
@@ -421,24 +403,24 @@ theorem exists_scriptQPiStar_two_of_j2 {A L : Subgroup G} {c : G} (h : Sec14Std 
       have h1 := Subgroup.card_quotient_dvd_card (aschbacherSolvableCore 3 ↥L)
       rw [Nat.card_congr φ.toEquiv, KFacts.KS14.card_nativeJ2] at h1
       exact (by norm_num : (3 : ℕ) ∣ 604800).trans h1
-    refine mem_normalizer_of_map_conj_eq
+    refine mem_normalizer_of_map_conj_eq_self
       ((h.chosen136.2 c hD.zpowers_mem_omegaA L hD.mem_lA).2 _
-        (Sec6.map_conj_mem_thetaComponentsAt hxc hD.mem_thetaComponentsAt) ?_)
+        (Sec13.conj_mem_thetaComponentsAt_of_mem_centralizer hxc hD.mem_thetaComponentsAt) ?_)
     rwa [Subgroup.card_map_of_injective (MulAut.conj x).injective]
   have hXΩ : ∀ U ∈ maxInvariantPiSubgroups L A (piOf 2), ∀ x ∈ xA A,
       U.map (MulAut.conj x).toMonoidHom ∈ maxInvariantPiSubgroups L A (piOf 2) := by
     refine fun U hU x hx => Late.maximal_map_conj (fun V hV y hy => ?_) hU hx
     refine ⟨?_, ?_, ?_⟩
-    · rw [← Late.map_conj_eq_of_mem_normalizer (hXL hy)]
+    · rw [← LocalAnalysis.RankThreeTheoremC.TenThirteen.SolvNone.map_conj_eq_of_mem_normalizer_l28 (hXL hy)]
       exact Subgroup.map_mono hV.1
     · intro q hq
       refine hV.2.1 q ?_
       rwa [Subgroup.card_map_of_injective (MulAut.conj y).injective] at hq
     · intro a ha
-      refine mem_normalizer_of_map_conj_eq ?_
+      refine mem_normalizer_of_map_conj_eq_self ?_
       have hya : y * a = a * y := (Subgroup.mem_centralizer_iff.mp (hXC hy) a ha).symm
       rw [Late.map_conj_map_conj, ← hya, ← Late.map_conj_map_conj,
-        Late.map_conj_eq_of_mem_normalizer (hV.2.2 ha)]
+        LocalAnalysis.RankThreeTheoremC.TenThirteen.SolvNone.map_conj_eq_of_mem_normalizer_l28 (hV.2.2 ha)]
   obtain ⟨U₂, hU₂, hXU₂⟩ := exists_mem_le_normalizer_of_ncard_eq_three
     ((Nat.Prime.coprime_iff_not_dvd Nat.prime_three).mp (coprime_card_pPrimeCoreOf 3 _))
     hncard hXΩ

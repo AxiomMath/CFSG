@@ -56,6 +56,9 @@ import CFSG.RankThree.PartTwo.Sec6.Statements
 import TauCeti.LinearAlgebra.Dimension.IsQuadraticExtension
 import TauCeti.LinearAlgebra.QuadraticForm.OrthogonalBasis
 import TauCeti.LinearAlgebra.QuadraticForm.OrthogonalGroup.LowRank
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Shared.GroupTheory.PerfectResidualNodes
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -90,7 +93,7 @@ theorem le_of_le_normalizer (h1812 : Item181_2) (h184 : Item184_1) (hH : Sec18H 
   have hAH : A ≤ H := le_of_mem_scriptH₀ hH₀
   have hO2le : CFSG.Open.pCoreOf 2 H ≤ S := pCoreOf_le_pCoreOf_inf h hAH
   have hSH : S ≤ H := (CFSG.LieType.BorelTits.pCoreOf_le 2 (H ⊓ M)).trans inf_le_left
-  have hHNL : H ≤ Subgroup.normalizer (L : Set G) := le_normalizer_inSubgroup_perfectResidual H
+  have hHNL : H ≤ Subgroup.normalizer (L : Set G) := Sec6.le_normalizer_residual H
   have hNLD : Subgroup.normalizer (L : Set G) ≤ Subgroup.normalizer (D : Set G) :=
     Sec6.normalizer_le_normalizer_thetaQuotCentralizer L
   obtain ⟨eL⟩ := (h184 G A M h H hH.mem_scriptH).1
@@ -98,7 +101,7 @@ theorem le_of_le_normalizer (h1812 : Item181_2) (h184 : Item184_1) (hH : Sec18H 
   set U₀ := U ⊓ D with hU₀
   have hLU₀ : L ≤ Subgroup.normalizer (U₀ : Set G) := by
     intro l hl
-    refine mem_normalizer_of_map_conj_le ?_
+    refine mem_normalizer_of_map_le ?_
     rintro _ ⟨u, ⟨huU, huD⟩, rfl⟩
     have hluD : l * u * l⁻¹ ∈ D :=
       (Subgroup.mem_normalizer_iff.mp (hNLD (Subgroup.le_normalizer hl)) u).mp huD
@@ -124,7 +127,7 @@ theorem le_of_le_normalizer (h1812 : Item181_2) (h184 : Item184_1) (hH : Sec18H 
     hH₀.1.le.trans (sup_le (sup_le hLU₀ hAU₀) hSU₀)
   have hU₀O : U₀ ≤ CFSG.Open.pCoreOf 2 H :=
     le_pCoreOf_of_mem_scriptHStar h hHs (hU2.to_le inf_le_left) hHU₀
-  obtain ⟨s, hsS, hsO⟩ := _root_.IsConcreteLE.exists_of_lt (lt_of_le_of_ne hO2le hH₀.2.2)
+  obtain ⟨s, hsS, hsO⟩ := _root_.exists_mem_notMem_of_lt (lt_of_le_of_ne hO2le hH₀.2.2)
   have hsD : s ∉ D := fun hsD => hsO (hU₀O ⟨hSU hsS, hsD⟩)
   have hA := isE27_of_mem_partTwoE h.mem_partTwoE
   have hB9 : Nat.card (A ⊓ L : Subgroup G) = 9 := card_inf_of_sec18H h1812 h184 hH

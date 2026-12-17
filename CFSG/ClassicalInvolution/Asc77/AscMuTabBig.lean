@@ -1,6 +1,7 @@
 module
 
 public import CFSG.ClassicalInvolution.Asc77.AscMuTabNonab
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -81,9 +82,9 @@ include hP hW
 theorem exists_indep3 (K : Fin 3 → Subgroup G) (hK : ∀ i, K i ∈ Ω) (hinj : Function.Injective K)
     (hcomm : ∀ i j, i ≠ j → ∀ a ∈ K i, ∀ b ∈ K j, a * b = b * a) :
     ∃ a b c : ↥(muGroup Ω W), Indep3 a b c := by
-  choose R hR using fun i => exists_sylow2In (K i)
+  choose R hR using fun i => Disconnected.AschTight.Sec7.exists_isSylow2In (K i)
   have hRle : ∀ i j, i ≠ j → R i ≤ Subgroup.centralizer (R j : Set G) := fun i j hij =>
-    le_centralizer_of_commute fun a ha b hb => hcomm i j hij a ((hR i).1 ha) b ((hR j).1 hb)
+    le_centralizer_of_comm fun a ha b hb => hcomm i j hij a ((hR i).1 ha) b ((hR j).1 hb)
   have hN : ∀ {A B : Subgroup G}, A ≤ Subgroup.centralizer (B : Set G) →
       A ≤ Subgroup.normalizer (B : Set G) := fun h => h.trans (Subgroup.centralizer_le_normalizer _)
   have h01 : IsPGroup 2 ↥(R 0 ⊔ R 1) :=

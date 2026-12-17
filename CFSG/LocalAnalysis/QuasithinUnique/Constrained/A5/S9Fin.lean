@@ -2,9 +2,6 @@ module
 
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.A5.S9Six
 public import CFSG.LocalAnalysis.QuasithinUnique.Ch1.L239ListedW
-public import Certificates.Certificate1
-public import Certificates.Certificate2
-public import Certificates.Certificate3029
 public import Certificates.Certificate17037
 public import Certificates.Certificate17027
 public import Certificates.Certificate5952
@@ -13,7 +10,6 @@ public import Certificates.Certificate14951
 public import Certificates.Kernel.J4Count.FixCE
 public import CFSG.CGT.Timmesfeld75.L2Pair
 public import CFSG.CGT.Timmesfeld75.ListWCBasic
-public import CFSG.ClassicalGroups
 public import CFSG.LinearAlgebra.LinearGroups.CoordinateData
 public import CFSG.LocalAnalysis.ComponentClassification.AschbacherTightEmbeddingAction
 public import CFSG.LocalAnalysis.ComponentClassification.BlockMutualRanks
@@ -29,6 +25,10 @@ public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.A5.Stage8
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.DoubleA3.Lemma37
 public import CFSG.LocalAnalysis.QuasithinUnique.Unconstrained.L2_5_19IdBasic
 public import CFSG.LocalAnalysis.QuasithinUnique.Unconstrained.L2_5_20
+public import CFSG.ClassicalGroups.SpecialLinear.InvolutionTransvectionClass
+public import CFSG.ClassicalGroups.SpecialLinear.TransvectionConjugacy
+public import CFSG.ClassicalGroups.Symplectic.Perfect
+import CFSG.Shared.Mathlib.GroupTheory.Index
 
 public section
 
@@ -126,7 +126,7 @@ theorem step9_of_inspection
       step9_facts hP cfg D hK hty huzK
     refine ⟨hnorm, hsyl, hB, e, ⟨v, D.U_le_R hvC.1, hvC.1, ?_, τ, hτ, hvτ⟩, ?_⟩
     · intro hmem
-      rcases (mem_zpowers_iff_of_sq_eq_one (by rw [pow_two]; exact D.u_sq')).mp hmem with h | h
+      rcases (Subgroup.mem_zpowers_iff_of_sq_eq_one (by rw [pow_two]; exact D.u_sq')).mp hmem with h | h
       · exact hv1 h
       · exact hvu h
     · exact D.R_induces_perm hK.1 hnorm hAK' e hvC hv1 hvu hvτ

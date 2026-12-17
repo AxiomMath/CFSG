@@ -3,6 +3,7 @@ module
 public import CFSG.SignalizerFunctorTheorem.McBride.Prelim.Projection
 public import CFSG.SignalizerFunctorTheorem.McBride.Near.Sec2.Thm210Aux2
 public import CFSG.SignalizerFunctorTheorem.McBride.Nonsolv.RegFam
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
 
 public section
 
@@ -71,9 +72,9 @@ theorem map_conj_projIn_eq {A M D : Subgroup G} {Ω : Set (Subgroup G)}
       projIn Ω (X.map (MulAut.conj a).toMonoidHom) D := by
   refine le_antisymm (map_conj_projIn_le hdp hA hDA ha hX) ?_
   have h1 := map_conj_projIn_le hdp hA hDA (inv_mem ha) (hA a ha X hX)
-  rw [Near.Thm210.map_conj_map_conj, inv_mul_cancel, Near.Thm210.map_conj_one] at h1
+  rw [Subgroup.map_conj_map_conj, inv_mul_cancel, map_conj_one'] at h1
   have h2 := Subgroup.map_mono (f := (MulAut.conj a).toMonoidHom) h1
-  rwa [Near.Thm210.map_conj_map_conj, mul_inv_cancel, Near.Thm210.map_conj_one] at h2
+  rwa [Subgroup.map_conj_map_conj, mul_inv_cancel, map_conj_one'] at h2
 
 theorem isRegFam_projFam {A M D : Subgroup G} {Ω : Set (Subgroup G)} (hΩ : IsRegFam A M Ω ⊥)
     (hDM : D ≤ M) (hDA : D ≤ Subgroup.centralizer (A : Set G)) (hD1 : D ≠ ⊥) :

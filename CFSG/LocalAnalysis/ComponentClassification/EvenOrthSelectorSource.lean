@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentClassification.SymmetricLocalEvenSymplecticSource
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Mathlib.Algebra.Ring.Parity
 
 public section
 
@@ -50,15 +52,15 @@ theorem not_small_of_sp_embedding {X : Type} [Group X] [Finite X] {k : Type} [Fi
     have h8 := card_cube_le_card_symmetricMatrices (k := k) (show 2 ≤ r by omega)
     have h8' : 2 ^ 3 ≤ Nat.card k ^ 3 := Nat.pow_le_pow_left hk2 3
     omega
-  · have h7 : Nat.card X = 2520 := (Nat.card_congr e7.toEquiv).trans card_alternating_seven
+  · have h7 : Nat.card X = 2520 := (Nat.card_congr e7.toEquiv).trans card_alt7
     rw [h7, show (2520 : ℕ) = 2 ^ 3 * 315 by norm_num] at hdvd
-    have := two_pow_dvd_of_dvd_mul_odd (by decide) hdvd
+    have := StandardType.ggAKFG_le_of_two_pow_dvd (by decide) hdvd
     omega
   · obtain ⟨-, K₃, _, _, hK₃, ⟨χ⟩⟩ := h322
     have h20160 : Nat.card X = 20160 := (Nat.card_congr χ.toEquiv).trans
       (card_psl_three_four K₃ (by rw [hK₃]; norm_num))
     rw [h20160, show (20160 : ℕ) = 2 ^ 6 * 315 by norm_num] at hdvd
-    have := two_pow_dvd_of_dvd_mul_odd (by decide) hdvd
+    have := StandardType.ggAKFG_le_of_two_pow_dvd (by decide) hdvd
     omega
 
 end CFSG.ComponentClassification.EvenOrthSelector

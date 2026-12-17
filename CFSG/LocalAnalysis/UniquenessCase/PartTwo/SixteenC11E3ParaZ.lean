@@ -9,15 +9,6 @@ namespace CFSG.LocalAnalysis.UniquenessCase.PartTwo
 
 open CFSG.Quasithin CFSG.Open Subgroup CFSG.LocalAnalysis.UniquenessCase.UC22
 
-private theorem s1611e3_mem_centSub_zpowers_iff {W : Type} [CommGroup W] (l : MulAut W) (w : W) :
-    l ∈ centSub (Subgroup.zpowers w) ↔ l w = w := by
-  constructor
-  · intro h
-    exact h w (Subgroup.mem_zpowers w)
-  · intro h u hu
-    obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.mp hu
-    rw [map_zpow, h]
-
 private theorem s1611e3_zpowers_commute {A : Type*} [Group A] {z a : A} (h : Commute z a)
     {k : A} (hk : k ∈ Subgroup.zpowers z) : Commute k a := by
   obtain ⟨m, rfl⟩ := Subgroup.mem_zpowers_iff.mp hk

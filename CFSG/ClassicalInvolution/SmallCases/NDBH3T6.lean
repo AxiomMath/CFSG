@@ -121,7 +121,7 @@ theorem false_of_twin [IsSimpleGroup G] (hnab : ∃ x y : G, x * y ≠ y * x) (h
     · exact ⟨hnzB, fun M hM hMw =>
         ⟨M, Set.mem_insert_of_mem _ (Set.mem_insert_of_mem _ ⟨hM, hMw⟩), hMw⟩⟩
   have hc2 : ∀ {c : G}, c ∈ B → IsPGroup 2 (Subgroup.zpowers c) := fun hc =>
-    isPGroup_zpowers_of_sq_eq_one (Lemma52Proof.mul_self_eq_one_of_mem hbal.elem hc)
+    isPGroup_zpowers_of_sq_eq_one (Q3.PhilipHall.Frame.FrameAEmptyPf.elem_sq hbal.elem hc)
   have hnK : n ∈ trivialOnQuot K := F.data.tq_t_K hp2 hq hΩ
   have hnT : n ∈ trivialOnQuot T := F.data.tq_t_K' hp2 hq hΩ
   have hzK : z ∈ trivialOnQuot K := trivialOnQuot_of_isUniqueInvolution hp2 hq hΩ C.hK hKz

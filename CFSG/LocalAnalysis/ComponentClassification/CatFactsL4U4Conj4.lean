@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentClassification.CatFactsL4U4Cover
+import CFSG.Mathlib.Algebra.Field.Action.ConjAct
 
 public section
 
@@ -154,15 +155,6 @@ theorem exists_mul_eq_mul_stdJ (hns : ¬ IsSquare (-1 : F)) {X : Matrix (Fin 4) 
     rw [Matrix.mul_apply, Matrix.mul_apply]
     change (X *ᵥ col j) i = _
     fin_cases j <;> simp [hcol, stdJ, Fin.sum_univ_four, hP, hXX]
-
-theorem exists_sq_add_sq' [Fintype F] (hF : Fintype.card F % 2 = 1) (x : F) :
-    ∃ a c : F, a ^ 2 + c ^ 2 = x := by
-  obtain ⟨a, c, h⟩ := FiniteField.exists_root_sum_quadratic (R := F)
-    (f := Polynomial.X ^ 2) (g := Polynomial.X ^ 2 - Polynomial.C x)
-    (Polynomial.degree_X_pow 2) (Polynomial.degree_X_pow_sub_C (by norm_num) x) hF
-  refine ⟨a, c, ?_⟩
-  simp only [Polynomial.eval_pow, Polynomial.eval_X, Polynomial.eval_sub, Polynomial.eval_C] at h
-  linear_combination h
 
 theorem exists_conj_of_sq_eq_neg_one [Fintype F] (hF : Fintype.card F % 2 = 1)
     (hns : ¬ IsSquare (-1 : F)) {X Y : Matrix (Fin 4) (Fin 4) F} (hX : X * X = -1)

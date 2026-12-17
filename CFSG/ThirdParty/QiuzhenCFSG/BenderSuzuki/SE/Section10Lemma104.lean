@@ -4,6 +4,12 @@ public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.SE.Section10Lemma103
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.SE.Proposition84Sylow
 public import CFSG.ThirdParty.QiuzhenCFSG.FeitThompson.BGsection8.theorem_8_1
 import CFSG.ThirdParty.QiuzhenCFSG.FeitThompson.FinalTheorem
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.Topology.EMetricSpace.PairReduction
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
+import CFSG.Shared.Mathlib.SetTheory.Cardinal.Finite_2
 
 namespace CFSG
 end CFSG
@@ -74,11 +80,11 @@ private theorem lemma45_factor_for_lemma44
     exact ⟨hx.1, centralizer_le_normalizer U hx.2⟩
   have hAN : A ≤ N := (piCoreIn_le (subgroupPrimeSet E)ᶜ C).trans hCN
   have hNnormC : N ≤ Subgroup.normalizer (C : Set X) := by
-    apply Subgroup.le_normalizer_inf
+    apply section13_le_normalizer_inf
     · exact inf_le_left.trans W.le_normalizer
     · exact le_normalizer_centralizer_of_le_normalizer inf_le_right
   have hNnormA : N ≤ Subgroup.normalizer (A : Set X) := by
-    exact section8_le_normalizer_piCoreIn_of_le_normalizer hNnormC
+    exact le_normalizer_piCoreIn_of_le_normalizer hNnormC
   have hAnormN : (A.subgroupOf N).Normal := by
     rw [Subgroup.normal_subgroupOf_iff_le_normalizer hAN]
     exact hNnormA
@@ -95,7 +101,7 @@ private theorem lemma45_factor_for_lemma44
     section8_le_piCoreIn_of_normal_isPiSubgroup hAN hAnormN hApi
   have hAOp : A ≤ Op := by
     have hcoreEq :=
-      section8_piCoreIn_singleton_compl_eq_pPrimeCore_map
+      piCoreIn_singleton_compl_eq_pPrimeCore_map
         (G := X) (p := p.val) N
     have hpEq : (⟨p.val, Fact.out⟩ : Nat.Primes) = p := Subtype.ext rfl
     rw [hpEq] at hcoreEq
@@ -156,7 +162,7 @@ public theorem ii1Lemma45_hall
   apply isHallSubgroup_of
   · intro q hqcard
     change q.val ∣ Nat.card E
-    simpa [natCard_subgroupOf_eq E W hEW] using hqcard
+    simpa [rankThree_card_subgroupOf_eq E W hEW] using hqcard
   · intro p hpE hpindex
     let : Fact p.val.Prime := ⟨p.property⟩
     obtain ⟨Q, hQE, _hfusion⟩ :=
@@ -241,7 +247,7 @@ private theorem lemma45_normalComplement_lift
       (s := Kloc) (t := E₀loc)).1 hxSup with ⟨k, hk, e, he, hke⟩
     exact Set.mem_mul.mpr ⟨k, hk, e, he, hke⟩
   have hKHall : IsHallSubgroup (subgroupPrimeSet E₀)ᶜ Kloc :=
-    Section14.section14_complement_isHall_compl_of_isHall
+    section15_isHall_compl_of_isHall_complement
       hHall₀ hcompLoc.symm
   have hKchar : Kloc.Characteristic := by
     rw [Subgroup.characteristic_iff_map_eq]
@@ -321,7 +327,7 @@ public theorem ii1Lemma45NormalComplement
             (s := derivedSubgroup EW))
         have hpE : p' ∈ subgroupPrimeSet E := by
           change p ∣ Nat.card E
-          simpa [EW, natCard_subgroupOf_eq E W hEW] using hpEW
+          simpa [EW, rankThree_card_subgroupOf_eq E W hEW] using hpEW
         obtain ⟨P, hPE, hfusion⟩ :=
           ii1Lemma45_alternativeA W E hEW p' hpE h4C
         let : Fact p.Prime := ⟨hp⟩
@@ -411,7 +417,7 @@ public theorem ii1Lemma45NormalComplement
             intro x hx
             exact ⟨hW₀W hx.1, hx.2⟩
           have hC₀normA : C₀ ≤ Subgroup.normalizer (A : Set X) := by
-            exact section8_le_normalizer_piCoreIn_of_le_normalizer
+            exact le_normalizer_piCoreIn_of_le_normalizer
               (hC₀C.trans C.le_normalizer)
           have hAnormalC₀ : (A.subgroupOf C₀).Normal :=
             (Subgroup.normal_subgroupOf_iff_le_normalizer hAC₀).2 hC₀normA
@@ -456,49 +462,6 @@ public theorem ii1Lemma45NormalComplement
         exact lemma45_normalComplement_lift hW₀W hW₀normal rfl hEW₀
           hrec.hall hrec.normal_complement.choose_spec
 
-/-- Conjugation preserves a join if it preserves each factor. -/
-public theorem conjugate_mem_sup_of_mem_normalizers
-    {G : Type*} [Group G] {A B : Subgroup G} {x y : G}
-    (hA : x ∈ Subgroup.normalizer (A : Set G))
-    (hB : x ∈ Subgroup.normalizer (B : Set G))
-    (hy : y ∈ A ⊔ B) :
-    x * y * x⁻¹ ∈ A ⊔ B := by
-  rw [Subgroup.sup_eq_closure] at hy ⊢
-  refine Subgroup.closure_induction ?_ ?_ ?_ ?_ hy
-  · intro z hz
-    rcases hz with hzA | hzB
-    · exact Subgroup.subset_closure
-        (Or.inl ((Subgroup.mem_normalizer_iff.mp hA z).1 hzA))
-    · exact Subgroup.subset_closure
-        (Or.inr ((Subgroup.mem_normalizer_iff.mp hB z).1 hzB))
-  · simp
-  · intro a b _ha _hb hca hcb
-    simpa [mul_assoc] using
-      (Subgroup.closure ((A : Set G) ∪ (B : Set G))).mul_mem hca hcb
-  · intro a _ha hca
-    simpa [mul_assoc] using
-      (Subgroup.closure ((A : Set G) ∪ (B : Set G))).inv_mem hca
-
-/-- An element normalizing two subgroups normalizes their join. -/
-public theorem mem_normalizer_sup_of_mem_normalizers
-    {G : Type*} [Group G] {A B : Subgroup G} {x : G}
-    (hA : x ∈ Subgroup.normalizer (A : Set G))
-    (hB : x ∈ Subgroup.normalizer (B : Set G)) :
-    x ∈ Subgroup.normalizer ((A ⊔ B : Subgroup G) : Set G) := by
-  rw [Subgroup.mem_normalizer_iff]
-  intro y
-  constructor
-  · exact conjugate_mem_sup_of_mem_normalizers hA hB
-  · intro hy
-    have hAinv : x⁻¹ ∈ Subgroup.normalizer (A : Set G) :=
-      (Subgroup.normalizer (A : Set G)).inv_mem hA
-    have hBinv : x⁻¹ ∈ Subgroup.normalizer (B : Set G) :=
-      (Subgroup.normalizer (B : Set G)).inv_mem hB
-    have h := conjugate_mem_sup_of_mem_normalizers
-      (A := A) (B := B) (x := x⁻¹) (y := x * y * x⁻¹)
-      hAinv hBinv hy
-    simpa [mul_assoc] using h
-
 /-- If normalizing a join is already known to preserve both factors, the
 normalizer of one factor inside the normalizer of the other is the normalizer
 of the join. -/
@@ -512,33 +475,9 @@ public theorem normalizerIn_normalizerIn_eq_normalizerIn_sup
   apply le_antisymm
   · intro x hx
     exact ⟨hx.1.1,
-      mem_normalizer_sup_of_mem_normalizers hx.2 hx.1.2⟩
+      mem_normalizer_sup' hx.2 hx.1.2⟩
   · intro x hx
     exact ⟨⟨hx.1, hSupB hx.2⟩, hSupA hx.2⟩
-
-private theorem lemma104_natCard_sup_eq_mul_of_disjoint_of_le_normalizer
-    {G : Type u} [Group G] (A B : Subgroup G)
-    (hnorm : B ≤ Subgroup.normalizer (A : Set G))
-    (hdisj : Disjoint A B) :
-    Nat.card (A ⊔ B : Subgroup G) = Nat.card A * Nat.card B := by
-  let toSup : A × B → ↥(A ⊔ B) := fun z =>
-    ⟨(z.1 : G) * (z.2 : G),
-      Subgroup.mul_mem_sup z.1.property z.2.property⟩
-  have hinj : Function.Injective toSup := by
-    intro x y hxy
-    apply Subgroup.mul_injective_of_disjoint hdisj
-    exact congrArg Subtype.val hxy
-  have hsurj : Function.Surjective toSup := by
-    intro x
-    have hx : (x : G) ∈ (A : Set G) * (B : Set G) := by
-      rw [← Subgroup.coe_mul_of_right_le_normalizer_left A B hnorm]
-      exact x.property
-    rcases hx with ⟨a, ha, b, hb, hab⟩
-    exact ⟨(⟨a, ha⟩, ⟨b, hb⟩), Subtype.ext hab⟩
-  calc
-    Nat.card (A ⊔ B : Subgroup G) = Nat.card (A × B) :=
-      Nat.card_congr (Equiv.ofBijective toSup ⟨hinj, hsurj⟩).symm
-    _ = Nat.card A * Nat.card B := Nat.card_prod A B
 
 private theorem lemma104_sylow_left_of_commuting_prime_sup
     {G : Type u} [Group G] [Finite G]
@@ -561,10 +500,10 @@ private theorem lemma104_sylow_left_of_commuting_prime_sup
     rw [disjoint_iff]
     exact (Disjoint.eq_bot (_root_.Subgroup.disjoint_of_coprime_natCard hcop))
   have hcardY : Nat.card Y = Nat.card U * Nat.card P := by
-    exact lemma104_natCard_sup_eq_mul_of_disjoint_of_le_normalizer U P
+    exact lemma101_natCard_sup_eq_mul U P
       hPnormU hdisj
   have hcardUY : Nat.card UY = Nat.card U := by
-    exact natCard_subgroupOf_eq U Y hUY
+    exact rankThree_card_subgroupOf_eq U Y hUY
   have hindex : UY.index = Nat.card P := by
     apply Nat.mul_left_cancel (Nat.card_pos : 0 < Nat.card U)
     calc
@@ -582,13 +521,6 @@ private theorem lemma104_sylow_left_of_commuting_prime_sup
   refine ⟨Q, ?_⟩
   exact (Subgroup.map_subgroupOf_eq_of_le hUY).symm
 
-private theorem lemma104_theorem4bIsSylowSubgroupOf_le
-    {X : Type u} [Group X] {p : ℕ} {P E : Subgroup X}
-    (h : theorem4bIsSylowSubgroupOf p P E) : P ≤ E := by
-  rcases h with ⟨Q, hQ⟩
-  rw [hQ]
-  exact Subgroup.map_subtype_le (Q : Subgroup E)
-
 /- The checked `(10E)` normalizer identity.  The characteristic-Sylow
 argument is essential: normalizing a join does not preserve arbitrary
 factors without the primary hypotheses. -/
@@ -605,7 +537,7 @@ public theorem lemma104_normalizer_sup_eq
   let : Fact p.Prime := ⟨hp⟩
   let : Fact q.Prime := ⟨hq⟩
   let Y : Subgroup X := U ⊔ P
-  have hPD : P ≤ D := lemma104_theorem4bIsSylowSubgroupOf_le hPsylD
+  have hPD : P ≤ D := theorem4bIsSylowSubgroupOf_le_section7 hPsylD
   have hPY : P ≤ Y := le_sup_right
   have hYD : Y ≤ D := sup_le hUD hPD
   have hPsylY : theorem4bIsSylowSubgroupOf p P Y :=
@@ -617,7 +549,7 @@ public theorem lemma104_normalizer_sup_eq
   have hUnormP : U ≤ Subgroup.normalizer (P : Set X) :=
     hUP.trans (centralizer_le_normalizer P)
   have hPcentralU : P ≤ Subgroup.centralizer (U : Set X) :=
-    le_centralizer_of_le_centralizer hUP
+    le_centralizer_comm hUP
   have hPnormU : P ≤ Subgroup.normalizer (U : Set X) :=
     hPcentralU.trans (centralizer_le_normalizer U)
   have hPnormalY : (P.subgroupOf Y).Normal := by
@@ -659,7 +591,7 @@ public theorem lemma104_normalizer_sup_eq
     have hxP : x ∈ Subgroup.normalizer (P : Set X) := hx.1.2
     have hxU : x ∈ Subgroup.normalizer (U : Set X) := hx.2
     exact ⟨hxM, by
-      simpa [Y] using mem_normalizer_sup_of_mem_normalizers hxU hxP⟩
+      simpa [Y] using mem_normalizer_sup' hxU hxP⟩
   · intro x hx
     have hxNormY : x ∈ Subgroup.normalizer (Y : Set X) := by
       simpa [Y] using hx.2
@@ -673,34 +605,7 @@ public theorem lemma104_normalizer_sup_eq
     rw [← hUYmap] at hxNormUmap
     exact ⟨⟨hx.1, hxNormPmap⟩, hxNormUmap⟩
 
-private theorem lemma104_natCard_eq_mul_of_eq_set_mul_of_disjoint
-    {G : Type u} [Group G] [Finite G]
-    {N A B : Subgroup G}
-    (hN : (N : Set G) = (A : Set G) * (B : Set G))
-    (hdisj : Disjoint A B) :
-    Nat.card N = Nat.card A * Nat.card B := by
-  let f : A × B → N := fun z =>
-    ⟨(z.1 : G) * (z.2 : G), by
-      change (z.1 : G) * (z.2 : G) ∈ (N : Set G)
-      rw [hN]
-      exact ⟨z.1, z.1.property, z.2, z.2.property, rfl⟩⟩
-  have hf : Function.Bijective f := by
-    constructor
-    · intro x y hxy
-      apply Subgroup.mul_injective_of_disjoint hdisj
-      exact congrArg Subtype.val hxy
-    · intro n
-      have hn : (n : G) ∈ (A : Set G) * (B : Set G) := by
-        rw [← hN]
-        exact n.property
-      rcases hn with ⟨a, ha, b, hb, hab⟩
-      exact ⟨(⟨a, ha⟩, ⟨b, hb⟩), Subtype.ext hab⟩
-  calc
-    Nat.card N = Nat.card (A × B) :=
-      Nat.card_congr (Equiv.ofBijective f hf).symm
-    _ = Nat.card A * Nat.card B := Nat.card_prod A B
-
-private theorem lemma104_normal_sylow_eq_pCore
+public theorem lemma104_normal_sylow_eq_pCore
     {G : Type u} [Group G] [Finite G]
     {p : ℕ} (hp : Nat.Prime p) (P : Sylow p G)
     (hPnormal : (P : Subgroup G).Normal) :
@@ -740,13 +645,13 @@ public theorem proposition84_factor_eq_pCore_mul
     rw [disjoint_iff]
     exact (Disjoint.eq_bot (_root_.Subgroup.disjoint_of_coprime_natCard hScopR))
   have hNcard : Nat.card N = Nat.card S * Nat.card R := by
-    exact lemma104_natCard_eq_mul_of_eq_set_mul_of_disjoint
+    exact lemma106_natCard_eq_mul_of_set_mul_disjoint
       (by simpa [N, R, normalizerIn] using hS.normalizerIn_eq_mul) hSdisjR
   have hSN : S ≤ N := by
     simpa [N, normalizerIn] using hS.le_normalizerIn
   let SN : Subgroup N := S.subgroupOf N
   have hSNcard : Nat.card SN = Nat.card S :=
-    natCard_subgroupOf_eq S N hSN
+    rankThree_card_subgroupOf_eq S N hSN
   have hSNindex : SN.index = Nat.card R := by
     apply Nat.mul_left_cancel (Nat.card_pos : 0 < Nat.card S)
     calc
@@ -874,7 +779,7 @@ public theorem lemma104_first_factor
     have hYV' : Y ≤ V := sup_le hUV hPV
     simpa [D, V, peterfalviV] using hYV'
   have hPnormU : P ≤ Subgroup.normalizer (U : Set X) := by
-    exact (le_centralizer_of_le_centralizer hUCP).trans
+    exact (le_centralizer_comm hUCP).trans
       (centralizer_le_normalizer U)
   have hUnormal : (U.subgroupOf Y).Normal := by
     apply (Subgroup.normal_subgroupOf_iff_le_normalizer le_sup_left).2
@@ -1068,7 +973,7 @@ public theorem lemma104_normalizerIn_D_sup_eq
     inf_le_left.trans (hA1V.trans inf_le_left)
   have hCP : C ≤ Subgroup.centralizer (P : Set X) := inf_le_right
   have hPU : P ≤ Subgroup.centralizer (U : Set X) :=
-    le_centralizer_of_le_centralizer (hUC.trans hCP)
+    le_centralizer_comm (hUC.trans hCP)
   have hCN : C ≤ ND := by
     intro x hx
     exact ⟨hCD hx, centralizer_le_normalizer P (hCP hx)⟩
@@ -1092,23 +997,6 @@ public theorem lemma104_normalizerIn_D_sup_eq
     (P : Set X) * (normalizerIn C U : Set X)
   rw [← hsup]
   exact hsplit
-
-/-- A `q`-group is a `π'`-group when `q ∉ π`. -/
-public theorem isPiSubgroup_compl_of_isPGroup_of_not_mem
-    {G : Type*} [Group G] [Finite G]
-    {π : Set Nat.Primes} {Q : Subgroup G} {q : Nat.Primes}
-    (hqπ : q ∉ π) (hQq : IsPGroup q.val Q) :
-    IsPiSubgroup (G := G) πᶜ Q := by
-  classical
-  have : Fact q.val.Prime := ⟨q.property⟩
-  intro r hr
-  rw [Set.mem_compl_iff]
-  obtain ⟨n, hcard⟩ := hQq.exists_card_eq
-  have hrqDvd : r.val ∣ q.val :=
-    r.property.dvd_of_dvd_pow (by simpa [hcard] using hr)
-  have hrq : r = q :=
-    Subtype.ext ((Nat.prime_dvd_prime_iff_eq r.property q.property).mp hrqDvd)
-  simpa [hrq] using hqπ
 
 /-- Source notation `C_A(P)`. -/
 @[expose] public def lemma104C
@@ -1176,7 +1064,7 @@ public theorem lemma104_10E
   have hUP : U ≤ Subgroup.centralizer (P : Set X) := by
     simpa [C, lemma104C, P] using hUC.trans inf_le_right
   have hPU : P ≤ Subgroup.centralizer (U : Set X) :=
-    le_centralizer_of_le_centralizer hUP
+    le_centralizer_comm hUP
   have hPnormU : P ≤ Subgroup.normalizer (U : Set X) :=
     hPU.trans (centralizer_le_normalizer U)
   have hPp : IsPGroup d.choice.p P := by
@@ -1241,10 +1129,10 @@ public theorem lemma104_10E
     exact (d.prime_ne_selected_of_mem_C
       (by simpa [C, lemma104C] using hpC)) rfl
   have hSpi : IsPiSubgroup (G := X) (subgroupPrimeSet C)ᶜ S :=
-    isPiSubgroup_compl_of_isPGroup_of_not_mem htwoNotC
+    section10_isPiSubgroup_compl_of_isPGroup_not_mem htwoNotC
       (by simpa [two] using hS.isPGroup_two)
   have hPpi : IsPiSubgroup (G := X) (subgroupPrimeSet C)ᶜ P :=
-    isPiSubgroup_compl_of_isPGroup_of_not_mem hpNotC
+    section10_isPiSubgroup_compl_of_isPGroup_not_mem hpNotC
       (by simpa [p'] using hPp)
   have hSCP : S ≤ Subgroup.centralizer (P : Set X) := by
     intro s hs
@@ -1269,7 +1157,7 @@ public theorem lemma104_10E
   have hHNY : H ≤ normalizerIn M Y := by
     intro x hx
     refine ⟨hx.1.1, ?_⟩
-    exact mem_normalizer_sup_of_mem_normalizers
+    exact mem_normalizer_sup'
       (centralizer_le_normalizer U hx.2) hx.1.2
   have hNMYnormS : normalizerIn M Y ≤ Subgroup.normalizer (S : Set X) :=
     (Subgroup.normal_subgroupOf_iff_le_normalizer hS.le_normalizerIn).mp
@@ -1394,7 +1282,7 @@ public theorem Lemma101Conclusion.not_sylow_M_of_C_ne_bot_of_hall
   have hCN : C ≤ N := hCB.trans hBN
   have hBnormal : (B.subgroupOf N).Normal := by
     rw [Subgroup.normal_subgroupOf_iff_le_normalizer hBN]
-    apply Subgroup.le_normalizer_inf
+    apply section13_le_normalizer_inf
     · exact inf_le_left.trans M.le_normalizer
     · exact le_normalizer_centralizer_of_le_normalizer inf_le_right
   have hCcard : Nat.card C ≠ 1 := by
@@ -1411,7 +1299,7 @@ public theorem Lemma101Conclusion.not_sylow_M_of_C_ne_bot_of_hall
   let PC : Sylow q CN :=
     Classical.choice (Sylow.nonempty (p := q) (G := CN))
   obtain ⟨PN, hPN⟩ :=
-    isHallSubgroup_sylow_map_to_overgroup_sylow_for_final
+    section13_hall_sylow_map_to_overgroup_sylow
       (H := N) (K := CN) (p := q') hHall (by simpa [C] using hqmem) PC
   let UN : Subgroup N := (PC : Subgroup CN).map CN.subtype
   let U : Subgroup X := UN.map N.subtype
@@ -1426,7 +1314,7 @@ public theorem Lemma101Conclusion.not_sylow_M_of_C_ne_bot_of_hall
     subst n
     exact c.property
   have hqCN : q ∣ Nat.card CN := by
-    simpa [CN, natCard_subgroupOf_eq C N hCN] using hqC
+    simpa [CN, rankThree_card_subgroupOf_eq C N hCN] using hqC
   have hPCne : (PC : Subgroup CN) ≠ ⊥ := by
     intro hPCbot
     apply PC.not_dvd_index

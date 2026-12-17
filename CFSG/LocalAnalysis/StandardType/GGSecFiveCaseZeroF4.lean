@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.StandardType.GGSecFiveCaseZeroCore
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -62,8 +63,8 @@ private lemma B_H (hd : GGCZDual e φ) {w : Fin 4 → ZMod p} (v : V) :
   · intro b _ hb; simp [hb]
   · intro h; exact absurd (Finset.mem_univ k) h
 
-private lemma two_inv_mul_four (hp2 : p ≠ 2) : (2 : ZMod p)⁻¹ * 4 = 2 := by
-  have h2 : (2 : ZMod p) ≠ 0 := zmod_two_ne_zero hp2
+public lemma two_inv_mul_four (hp2 : p ≠ 2) : (2 : ZMod p)⁻¹ * 4 = 2 := by
+  have h2 : (2 : ZMod p) ≠ 0 := two_ne_zero_of_ne_two hp2
   field_simp
   ring
 
@@ -364,7 +365,7 @@ private lemma gen3_two_smul (hd : GGCZDual e φ) (hp2 : p ≠ 2) (v : V) :
   rw [gen3_apply, smul_sub, smul_smul,
     show (2 : ZMod p) * (2⁻¹ * (φ 0 v - φ 1 v - φ 2 v - φ 3 v)) =
       φ 0 v - φ 1 v - φ 2 v - φ 3 v from by
-    rw [← mul_assoc, mul_inv_cancel₀ (zmod_two_ne_zero hp2), one_mul],
+    rw [← mul_assoc, mul_inv_cancel₀ (two_ne_zero_of_ne_two hp2), one_mul],
     ← B_h hd]
 
 private lemma gen3_two_e0 (hd : GGCZDual e φ) (hp2 : p ≠ 2) :
@@ -401,9 +402,6 @@ private lemma gen3_two_e3 (hd : GGCZDual e φ) (hp2 : p ≠ 2) :
 
 private def MapsLong (e : Fin 4 → V) (g : V ≃ₗ[ZMod p] V) : Prop :=
   ∀ b ∈ ggCZLong (p := p) e, g b ∈ ggCZLong (p := p) e
-
-private lemma inv_two_mul_two (hp2 : p ≠ 2) : (2 : ZMod p)⁻¹ * 2 = 1 :=
-  inv_mul_cancel₀ (zmod_two_ne_zero hp2)
 
 private lemma gen3_img_01_p (hd : GGCZDual e φ) (hp2 : p ≠ 2) :
     gen3 hd hp2 (e 0 + e 1) = e 0 + e 1 := by
@@ -1232,7 +1230,7 @@ private lemma two_smul_injective (hp2 : p ≠ 2) : Function.Injective (fun x : V
     rw [smul_sub, h', sub_self]
   have h3 : x - y = 0 := by
     rcases smul_eq_zero.mp h2 with h' | h'
-    · exact absurd h' (zmod_two_ne_zero hp2)
+    · exact absurd h' (two_ne_zero_of_ne_two hp2)
     · exact h'
   exact sub_eq_zero.mp h3
 

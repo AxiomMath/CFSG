@@ -48,6 +48,8 @@ import CFSG.LocalAnalysis.SeitzReduction.UnitaryPilotInvolutionTwoPartEvenInner
 import CFSG.LocalAnalysis.SeitzReduction.UnitaryPilotUniqueTypeGraph
 import Certificates.Kernel.J4Count.Cent11Base
 import Certificates.Kernel.J4Count.Fix11
+import CFSG.Mathlib.LinearAlgebra.QuadraticForm.Basic
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -115,7 +117,7 @@ theorem nonempty_mulEquiv_statedSp_minus {n : ℕ} (hn : n = 2 ∨ n = 3)
     intro h0
     have hbot : LinearMap.range (((G : Matrix ι ι (ZMod 2)) - 1).mulVecLin) = ⊥ := by
       rw [← Submodule.finrank_eq_zero]
-      simpa [Matrix.rank] using h0
+      exact (Matrix.finrank_range_mulVecLin _).trans h0
     have hlin : (((G : Matrix ι ι (ZMod 2)) - 1).mulVecLin) = 0 :=
       (LinearMap.range_eq_bot).1 hbot
     have hmat : ((G : Matrix ι ι (ZMod 2)) - 1) = 0 := by
@@ -141,11 +143,11 @@ theorem nonempty_mulEquiv_statedSp_minus {n : ℕ} (hn : n = 2 ∨ n = 3)
         rw [Nat.not_odd_iff_even] at hnot
         apply hgΩ
         have hnd : (QuadraticMap.polarBilin (quadMinus 4 (ZMod 2) 1 1)).Nondegenerate :=
-          nondegenerate_polarBilin_quadMinus_of_finite 4 (ZMod 2) hirr_one_one
+          nondegenerate_polarBilin_quadMinus_of_finite 4 (ZMod 2) omHirrZ
         have hT : ∃ T : Submodule (ZMod 2) ((Fin 3 ⊕ Fin 3 ⊕ Fin 2) → ZMod 2),
             Module.finrank (ZMod 2) T = 3 ∧
               ∀ x ∈ T, quadMinus 4 (ZMod 2) 1 1 x = 0 := by
-          refine pd_exists_totallySingular_of (quadMinus 4 (ZMod 2) 1 1)
+          refine exists_totallySingular_of (quadMinus 4 (ZMod 2) 1 1)
             (fun k : Fin 3 => (Sum.inl k : Fin 3 ⊕ Fin 3 ⊕ Fin 2)) Sum.inl_injective ?_
           intro v hv
           rw [quadMinus_apply]

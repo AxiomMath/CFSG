@@ -7,6 +7,9 @@ import CFSG.Goldschmidt.Steps.Sec87c
 import CFSG.Goldschmidt.Steps.Sec87d
 public import CFSG.Assembly.LowTwoRankDefs
 public import CFSG.Goldschmidt.BasicG
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.Mathlib.Algebra.Group.Basic_4
 
 public section
 
@@ -31,12 +34,12 @@ theorem le_commutator (hset : GoldSetting G S A) (h4 : Nat.card A = 4)
     A ≤ ⁅(S : Subgroup G), (S : Subgroup G)⁆ := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   set D := ⁅(S : Subgroup G), (S : Subgroup G)⁆ with hD
-  have hDS : D ≤ S := commutator_self_le _
+  have hDS : D ≤ S := sd_commutator_self_le _
   have hSD : (S : Subgroup G) ≤ Subgroup.normalizer (D : Set G) := fun s hs =>
     mem_normalizer_commutator (Subgroup.le_normalizer hs)
   have hne := inf_center_ne_bot' S.isPGroup hDS hSD (commutator_sylow_ne_bot hS)
   obtain ⟨w, ⟨hwD, hwZ⟩, hw1, hw2⟩ :=
-    exists_involution (S.isPGroup.to_le (inf_le_left.trans hDS)) hne
+    exists_involution_of_ne_bot (S.isPGroup.to_le (inf_le_left.trans hDS)) hne
   have hwA : w ∈ A := by
     rw [hΩ]
     exact Subgroup.subset_closure ⟨hwZ, hw2⟩
@@ -45,7 +48,7 @@ theorem le_commutator (hset : GoldSetting G S A) (h4 : Nat.card A = 4)
     simpa using (Subgroup.mem_normalizer_iff.mp
       (mem_normalizer_commutator (Subgroup.inv_mem _ hxS)) w).mp hwD
   intro c hc
-  rcases mem_four hset.elem h4 hwA hxwA hc hw1 (by simpa using conj_ne_one (n := x⁻¹) hw1)
+  rcases LocalAnalysis.WeakClosure81.Asch1413.a1413SpEndLift_mem_four hset.elem h4 hwA hxwA hc hw1 (by simpa using LocalAnalysis.UniquenessCase.UC22.uc22p22qc_conj_ne_one (x := x⁻¹) hw1)
     (Ne.symm hxw) with h | h | h | h
   · exact h ▸ D.one_mem
   · exact h ▸ hwD

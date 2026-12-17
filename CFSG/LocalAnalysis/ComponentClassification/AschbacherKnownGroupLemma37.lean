@@ -71,8 +71,8 @@ theorem setup [Finite G] {A C : Subgroup G} {t : G} (hC : C = A ⊓ centralizer 
       rwa [← Subtype.ext hh'h]
     · intro hh
       exact ⟨h, hh, rfl⟩
-  have htNS : t ∈ normalizer (S : Set G) := hS₀ (mem_sup_right (mem_zpowers t))
-  have hxNS : x ∈ normalizer (S : Set G) := hS₀ (mem_sup_left (mem_zpowers x))
+  have htNS : t ∈ normalizer (S : Set G) := hS₀ (Subgroup.mem_sup_right (mem_zpowers t))
+  have hxNS : x ∈ normalizer (S : Set G) := hS₀ (Subgroup.mem_sup_left (mem_zpowers x))
   have hxS : x ∈ S := by
     set x' : A := ⟨x, hxA⟩
     have hx'N : x' ∈ normalizer ((S₀ : Subgroup A) : Set A) := by
@@ -87,7 +87,7 @@ theorem setup [Finite G] {A C : Subgroup G} {t : G} (hC : C = A ⊓ centralizer 
     have heq : (S₀ : Subgroup A) ⊔ zpowers x' = S₀ := S₀.maximal_isPGroup.eq_of_ge hQ le_sup_left
     have : x' ∈ (S₀ : Subgroup A) := by
       rw [← heq]
-      exact mem_sup_right (mem_zpowers x')
+      exact Subgroup.mem_sup_right (mem_zpowers x')
     exact (hmemS x').2 this
   have hcent : ∀ s ∈ S, s * t = t * s → s ∈ zpowers x := by
     intro s hs hst
@@ -282,7 +282,7 @@ theorem lemma_3_7 (hK : AschbacherKnownGroupFacts) :
       have hR'cyc : IsCyclic (R' : Subgroup ↥(A ⊓ centralizer ({t} : Set G))) :=
         (Sylow.equiv R R').isCyclic.1 hRcyc
       have h12 := TwoGroup.involution_unique_of_isCyclic hR'cyc
-        (hR' (mem_sup_left (mem_zpowers e₁))) (hR' (mem_sup_right (mem_zpowers e₂)))
+        (hR' (Subgroup.mem_sup_left (mem_zpowers e₁))) (hR' (Subgroup.mem_sup_right (mem_zpowers e₂)))
         he₁2 he₁1 he₂2 he₂1
       have := congrArg Subtype.val h12
       simp only [he₁, he₂] at this

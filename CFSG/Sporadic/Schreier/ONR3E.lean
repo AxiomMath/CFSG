@@ -2,7 +2,14 @@ module
 
 public import CFSG.Sporadic.Schreier.ONIntersection
 public import CFSG.Sporadic.Schreier.ONInvolution
-public import CFSG.Sporadic.Schreier.ONCheckR3E
+import CFSG.Mathlib.Data.Array
+import Certificates.Kernel.Sporadic.ON3.Final
+import Certificates.Kernel.Sporadic.ON8.Final
+public import CFSG.Sporadic.Schreier.ONCheckR3EInputs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Shared.Certificates.Data.CFSGNative.ONSchreier.Compact
+import CFSG.Shared.Mathlib.Algebra.Order.Ring.Nat
+import CFSG.Shared.Mathlib.GroupTheory.Coset.Card
 
 public noncomputable section
 
@@ -38,20 +45,15 @@ theorem onh_mem : onh ∈ onM := by
   rw [onh, List.getD_eq_getElem _ _ (by rw [onMgens_length]; norm_num)]
   exact Subgroup.subset_closure (List.getElem_mem _)
 
-theorem dConj_size :
-    dConj.size = 4 := by
-  simp only [dConj, Array.size_map, wordArrs_size]
-  exact onDgens_length
-
 theorem dhGens_get
     {j : ℕ} (hj : j < 5) :
     dhGens[j]! = if j < 4 then dConj[j]! else hArr := by
   rw [dhGens]
   by_cases h4 : j < 4
-  · rw [ite_eq_left h4, getElem!_pos _ j (by simp [dConj_size]; omega),
-      getElem!_pos _ j (by rw [dConj_size]; exact h4), Array.getElem_push_lt]
-  · rw [ite_eq_right h4, getElem!_pos _ j (by simp [dConj_size]; omega)]
-    have : j = dConj.size := by rw [dConj_size]; omega
+  · rw [ite_eq_left h4, getElem!_pos _ j (by simp [CertificateChecks.KernelSpor.ON8.dConj_size]; omega),
+      getElem!_pos _ j (by rw [CertificateChecks.KernelSpor.ON8.dConj_size]; exact h4), Array.getElem_push_lt]
+  · rw [ite_eq_right h4, getElem!_pos _ j (by simp [CertificateChecks.KernelSpor.ON8.dConj_size]; omega)]
+    have : j = dConj.size := by rw [CertificateChecks.KernelSpor.ON8.dConj_size]; omega
     subst this
     rw [Array.getElem_push_eq]
 
@@ -68,7 +70,7 @@ theorem prep_dhGens
 
 theorem prep_dhInv
     {j : ℕ} (hj : j < 5) : PRep N dhInv[j]! (dhPerm j)⁻¹ :=
-  prep_inv_of_pisInv (prep_dhGens hj) (allBelowN_spec r3e_elem_cert.1 hj)
+  prep_inv_of_pisInv (prep_dhGens hj) (allBelowN_spec CertificateChecks.KernelSpor.ON8.part2.1 hj)
 
 theorem prep_dhWord
     {w : List ℤ} (hw : plettersOK 5 w = true) :
@@ -121,7 +123,7 @@ theorem dhPerm_mem_M
 
 theorem dConj_gen_size
     {j : ℕ} (hj : j < dConj.size) : dConj[j]!.size = nPts := by
-  have := r3e_enum_cert.1
+  have := CertificateChecks.KernelSpor.ON8.part1.1
   rw [Array.all_eq_true] at this
   have h := this j hj
   rw [beq_iff_eq] at h
@@ -131,22 +133,22 @@ theorem tabRep_dConj
     {j : ℕ} (hj : j < 4) : TabRep dConj[j]! (dhPerm j) := by
   have h := prep_dhGens (j := j) (by omega)
   rw [dhGens_get (by omega), ite_eq_left hj] at h
-  exact tabRep_of_prep (dConj_gen_size (by rw [dConj_size]; exact hj)) h
+  exact tabRep_of_prep (dConj_gen_size (by rw [CertificateChecks.KernelSpor.ON8.dConj_size]; exact hj)) h
 
 theorem d_enumerates :
     Enumerates onD dEnum.tabs.toList := by
   rw [onD_eq]
-  refine enumerates_closure ?_ ?_ r3e_enum_cert.2.1
+  refine enumerates_closure ?_ ?_ CertificateChecks.KernelSpor.ON8.part1.2.1
   · rintro _ ⟨j, hj, rfl⟩
-    exact ⟨j, by rw [dConj_size]; exact hj, tabRep_dConj hj⟩
+    exact ⟨j, by rw [CertificateChecks.KernelSpor.ON8.dConj_size]; exact hj, tabRep_dConj hj⟩
   · intro j hj
-    rw [dConj_size] at hj
+    rw [CertificateChecks.KernelSpor.ON8.dConj_size] at hj
     exact ⟨_, ⟨j, hj, rfl⟩, tabRep_dConj hj⟩
 
 theorem card_onD :
     Nat.card onD = 144 := by
   rw [d_enumerates.card, Array.length_toList]
-  exact r3e_enum_cert.2.2.1
+  exact CertificateChecks.KernelSpor.ON8.part1.2.2.1
 
 theorem q_cases
     {x : Equiv.Perm (Fin N)} (hx : x ∈ onQ) :
@@ -183,7 +185,7 @@ theorem q13_fail
 
 theorem onz_eq_q2 :
     onz = onq ^ 2 := by
-  obtain ⟨-, -, -, -, -, -, -, -, -, -, h11, -⟩ := r3e_elem_cert
+  obtain ⟨-, -, -, -, -, -, -, -, -, -, h11, -⟩ := CertificateChecks.KernelSpor.ON8.part2
   exact eq_of_peq prep_z (prep_qPow 2) h11
 
 theorem onz_mem_M :
@@ -197,7 +199,7 @@ theorem onz_comm_M
 
 theorem onM_centerIn :
     CFSG.centerIn onM = Subgroup.zpowers onz := by
-  obtain ⟨-, -, -, -, -, -, -, -, -, -, -, h12, -⟩ := r3e_elem_cert
+  obtain ⟨-, -, -, -, -, -, -, -, -, -, -, h12, -⟩ := CertificateChecks.KernelSpor.ON8.part2
   apply le_antisymm
   · intro x hx
     obtain ⟨hxM, hxc⟩ := Subgroup.mem_inf.1 hx
@@ -238,20 +240,20 @@ theorem onv_mem_P :
 
 theorem onv_mem_M :
     onv ∈ onM := by
-  obtain ⟨-, -, -, -, h5, -⟩ := r3e_elem_cert
+  obtain ⟨-, -, -, -, h5, -⟩ := CertificateChecks.KernelSpor.ON8.part2
   have h := mFacts.mem prep_v onv_mem_P h5
   rwa [onMChain_sub] at h
 
 theorem onv_ne_one :
     onv ≠ 1 := by
-  obtain ⟨-, -, -, -, -, -, h7, -⟩ := r3e_elem_cert
+  obtain ⟨-, -, -, -, -, -, h7, -⟩ := CertificateChecks.KernelSpor.ON8.part2
   intro h
   rw [(peq_iff prep_v prep_pid).2 h] at h7
   exact absurd h7 (by decide)
 
 theorem onv_ne_z :
     onv ≠ onz := by
-  obtain ⟨-, -, -, -, -, -, -, h8, -⟩ := r3e_elem_cert
+  obtain ⟨-, -, -, -, -, -, -, h8, -⟩ := CertificateChecks.KernelSpor.ON8.part2
   intro h
   rw [(peq_iff prep_v prep_z).2 h] at h8
   exact absurd h8 (by decide)
@@ -267,7 +269,7 @@ theorem orderOf_onv :
 
 theorem onv_comm_dhPerm
     {j : ℕ} (hj : j < 4) : onv * dhPerm j = dhPerm j * onv := by
-  obtain ⟨-, -, -, -, -, -, -, -, h9, -⟩ := r3e_elem_cert
+  obtain ⟨-, -, -, -, -, -, -, -, h9, -⟩ := CertificateChecks.KernelSpor.ON8.part2
   have hd := prep_dhGens (j := j) (by omega)
   rw [dhGens_get (by omega), ite_eq_left hj] at hd
   exact eq_of_peq (prep_pcomp prep_v hd) (prep_pcomp hd prep_v) (allBelowN_spec h9 hj)
@@ -280,7 +282,7 @@ theorem onv_centralizes_D :
 
 theorem onv_not_comm_h :
     onv * onh ≠ onh * onv := by
-  obtain ⟨-, -, -, -, -, -, -, -, -, h10, -⟩ := r3e_elem_cert
+  obtain ⟨-, -, -, -, -, -, -, -, -, h10, -⟩ := CertificateChecks.KernelSpor.ON8.part2
   intro h
   rw [(peq_iff (prep_pcomp prep_v prep_h) (prep_pcomp prep_h prep_v)).2 h] at h10
   exact absurd h10 (by decide)
@@ -294,7 +296,7 @@ theorem rhoM_dhPerm
     rhoM ⟨dhPerm j, dhPerm_mem_M j⟩ = permOfArr 120 Data.D120Generators[j]! := by
   have hd := prep_dhGens (j := j) (by omega)
   rw [dhGens_get (by omega), ite_eq_left hj] at hd
-  exact (prep_rhoM (g := ⟨dhPerm j, dhPerm_mem_M j⟩) hd (allBelowN_spec d0_cert.2.2.1 hj)).unique
+  exact (prep_rhoM (g := ⟨dhPerm j, dhPerm_mem_M j⟩) hd (allBelowN_spec CertificateChecks.KernelSpor.ON3.d0_part.2.2.1 hj)).unique
     (prep_delta hj)
 
 @[expose] def rhoMD :
@@ -327,7 +329,7 @@ theorem mem_ker_cases
 
 theorem card_rhoMD_ker_le :
     Nat.card rhoMD.ker ≤ 2 := by
-  obtain ⟨-, -, -, -, -, -, -, -, -, -, -, -, h13, -⟩ := r3e_elem_cert
+  obtain ⟨-, -, -, -, -, -, -, -, -, -, -, -, h13, -⟩ := CertificateChecks.KernelSpor.ON8.part2
   have hmem : ∀ y ∈ rhoMD.ker, ((y : cMD) : Equiv.Perm (Fin N)) ∈ ({1, onz} : Finset _) := by
     intro y hy
     have hQ := mem_ker_cases _ hy
@@ -372,7 +374,7 @@ theorem mem_cMD
 theorem card_cMD :
     Nat.card cMD = 4 := by
   apply le_antisymm
-  · rw [card_range_mul_ker rhoMD]
+  · rw [card_eq_range_mul_ker rhoMD]
     calc Nat.card rhoMD.range * Nat.card rhoMD.ker ≤ 2 * 2 :=
           Nat.mul_le_mul ((Subgroup.card_le_of_le rhoMD_range_le).trans card_deltaCent.le)
             card_rhoMD_ker_le
@@ -426,7 +428,7 @@ theorem dhPerm_mem_closure (j : ℕ) :
 theorem onM_eq_closure :
 
     onM = Subgroup.closure ((onD : Set (Equiv.Perm (Fin N))) ∪ {onh}) := by
-  obtain ⟨-, h2, -⟩ := r3e_elem_cert
+  obtain ⟨-, h2, -⟩ := CertificateChecks.KernelSpor.ON8.part2
   apply le_antisymm
   · rw [onM, Subgroup.closure_le]
     intro g hg
@@ -448,10 +450,6 @@ theorem pword_size (n : ℕ) (S Sinv : Array (Array ℕ)) : ∀ w, (pword n S Si
   | [] => by simp [pword, pid]
   | _ :: _ => by simp [pword, pcomp]
 
-theorem hArr_size : hArr.size = nPts := by
-  rw [hArr, wordArrs, pwords_eq, getElem!_map' _ _ (by decide)]
-  exact pword_size _ _ _ _
-
 theorem tabRep_conj
     {t hi : Array ℕ} {g : Equiv.Perm (Fin N)} (ht : TabRep t g)
     (hh : PRep N hArr onh) (hhi : PRep N hi onh⁻¹) :
@@ -466,7 +464,7 @@ theorem prep_hinv :
     PRep N (pinvCand nPts hArr) onh⁻¹ := by
   have h := prep_dhInv (j := 4) (by norm_num)
   have e : dhInv[4]! = pinvCand nPts hArr := by
-    rw [dhInv, pinvs, getElem!_map' _ _ (by simp [dhGens, dConj_size]), dhGens_get (by norm_num),
+    rw [dhInv, pinvs, getElem!_map_of_lt _ _ (by simp [dhGens, CertificateChecks.KernelSpor.ON8.dConj_size]), dhGens_get (by norm_num),
       ite_eq_right (by norm_num)]
   rw [e] at h
   have e2 : dhPerm 4 = onh := by rw [dhPerm, ite_eq_right (by norm_num)]
@@ -511,7 +509,7 @@ theorem a_enumerates :
 theorem card_onA :
     Nat.card onA = 4 := by
   rw [a_enumerates.card, Array.length_toList]
-  exact r3e_enum_cert.2.2.2.1
+  exact CertificateChecks.KernelSpor.ON8.part1.2.2.2.1
 
 theorem q_pow_cases
     {x : Equiv.Perm (Fin N)} (hx : x ∈ onQ) : ∃ k < 4, x = onq ^ k := by
@@ -525,13 +523,10 @@ theorem q_pow_cases
 
 theorem hWordsDH_size : hWordsDH.size = 4 := rfl
 
-theorem hGensArr_size : hGensArr.size = 4 := by
-  rw [hGensArr, pwords_eq, Array.size_map]; rfl
-
 theorem prep_hGens
     {j : ℕ} (hj : j < 4) : PRep N hGensArr[j]! (hPerm j) := by
-  obtain ⟨-, -, h3, -⟩ := r3e_elem_cert
-  rw [hGensArr, pwords_eq, getElem!_map' _ _ (by rw [hWordsDH_size]; exact hj)]
+  obtain ⟨-, -, h3, -⟩ := CertificateChecks.KernelSpor.ON8.part2
+  rw [hGensArr, KS.PW.pwords_eq, getElem!_map_of_lt _ _ (by rw [hWordsDH_size]; exact hj)]
   rw [Array.all_eq_true] at h3
   have := h3 j (by rw [hWordsDH_size]; exact hj)
   rw [← getElem!_pos hWordsDH j (by rw [hWordsDH_size]; exact hj)] at this
@@ -539,10 +534,10 @@ theorem prep_hGens
 
 theorem tabRep_hGens
     {j : ℕ} (hj : j < 4) : TabRep hGensArr[j]! (hPerm j) := by
-  have hs := r3e_enum_cert.2.2.2.2.1
+  have hs := CertificateChecks.KernelSpor.ON8.part1.2.2.2.2.1
   rw [Array.all_eq_true] at hs
-  have h := hs j (by rw [hGensArr_size]; exact hj)
-  rw [beq_iff_eq, ← getElem!_pos hGensArr j (by rw [hGensArr_size]; exact hj)] at h
+  have h := hs j (by rw [CertificateChecks.KernelSpor.ON8.hGens_size]; exact hj)
+  rw [beq_iff_eq, ← getElem!_pos hGensArr j (by rw [CertificateChecks.KernelSpor.ON8.hGens_size]; exact hj)] at h
   exact tabRep_of_prep h (prep_hGens hj)
 
 @[expose] def onH :
@@ -550,17 +545,17 @@ theorem tabRep_hGens
 
 theorem h_enumerates :
     Enumerates onH hEnum.tabs.toList := by
-  refine enumerates_closure ?_ ?_ r3e_enum_cert.2.2.2.2.2.1
+  refine enumerates_closure ?_ ?_ CertificateChecks.KernelSpor.ON8.part1.2.2.2.2.2.1
   · rintro _ ⟨j, hj, rfl⟩
-    exact ⟨j, by rw [hGensArr_size]; exact hj, tabRep_hGens hj⟩
+    exact ⟨j, by rw [CertificateChecks.KernelSpor.ON8.hGens_size]; exact hj, tabRep_hGens hj⟩
   · intro j hj
-    rw [hGensArr_size] at hj
+    rw [CertificateChecks.KernelSpor.ON8.hGens_size] at hj
     exact ⟨_, ⟨j, hj, rfl⟩, tabRep_hGens hj⟩
 
 theorem card_onH :
     Nat.card onH = 144 := by
   rw [h_enumerates.card, Array.length_toList]
-  exact r3e_enum_cert.2.2.2.2.2.2.1
+  exact CertificateChecks.KernelSpor.ON8.part1.2.2.2.2.2.2.1
 
 abbrev cMA :
     Subgroup (Equiv.Perm (Fin N)) :=
@@ -587,10 +582,10 @@ theorem onH_le :
   rw [onH, Subgroup.closure_le]
   rintro _ ⟨j, hj, rfl⟩
   refine Subgroup.mem_inf.2 ⟨evalWord_dh_mem (fun i _ => dhPerm_mem_M i) _, ?_⟩
-  have hc := r3e_enum_cert.2.2.2.2.2.2.2.1
+  have hc := CertificateChecks.KernelSpor.ON8.part1.2.2.2.2.2.2.2.1
   rw [Array.all_eq_true] at hc
-  have h := hc j (by rw [hGensArr_size]; exact hj)
-  rw [← getElem!_pos hGensArr j (by rw [hGensArr_size]; exact hj)] at h
+  have h := hc j (by rw [CertificateChecks.KernelSpor.ON8.hGens_size]; exact hj)
+  rw [← getElem!_pos hGensArr j (by rw [CertificateChecks.KernelSpor.ON8.hGens_size]; exact hj)] at h
   exact comm_A_of_tabs (tabRep_hGens hj) h
 
 @[expose] def rhoAset :
@@ -605,7 +600,7 @@ theorem tabRep_bTab
 
 theorem aTabs_block {k : ℕ} (hk : k < aTabs.size) :
     blockImgOK aTabs[k]! Data.quotientBlocks (bTab aTabs[k]!) = true := by
-  have h := r3e_lift_cert.1
+  have h := CertificateChecks.KernelSpor.ON8.part3.1
   rw [Array.all_eq_true] at h
   rw [getElem!_pos aTabs k hk]
   exact h k hk
@@ -647,7 +642,7 @@ theorem card_kA :
   have hE := m120_enumerates.filter (K := Subgroup.centralizer rhoAset) _
     fun t σ ht => rhoA_test_iff ht
   rw [hE.card, ← Array.toList_filter, Array.length_toList]
-  exact r3e_lift_cert.2.1
+  exact CertificateChecks.KernelSpor.ON8.part3.2.1
 
 @[expose] def rhoMA :
     cMA →* Equiv.Perm (Fin 120) := rhoM.comp (Subgroup.inclusion inf_le_left)
@@ -673,14 +668,14 @@ theorem mPerm_mem :
     mPerm ∈ onM := evalWord_dh_mem (fun i _ => dhPerm_mem_M i) _
 
 theorem prep_mPerm :
-    PRep N mLiftArr mPerm := prep_dhWord r3e_lift_cert.2.2.1
+    PRep N mLiftArr mPerm := prep_dhWord CertificateChecks.KernelSpor.ON8.part3.2.2.1
 
 theorem rho_mPerm_mem :
     rhoM ⟨mPerm, mPerm_mem⟩ ∈ kA := by
   have hb : TabRep (bTab mLiftArr) (rhoM ⟨mPerm, mPerm_mem⟩) :=
     ⟨by simp [bTab, blockTab, qblocks_size],
-      prep_rhoM (g := ⟨mPerm, mPerm_mem⟩) prep_mPerm r3e_lift_cert.2.2.2.1⟩
-  refine Subgroup.mem_inf.2 ⟨(rhoA_test_iff hb).1 r3e_lift_cert.2.2.2.2.1, ?_⟩
+      prep_rhoM (g := ⟨mPerm, mPerm_mem⟩) prep_mPerm CertificateChecks.KernelSpor.ON8.part3.2.2.2.1⟩
+  refine Subgroup.mem_inf.2 ⟨(rhoA_test_iff hb).1 CertificateChecks.KernelSpor.ON8.part3.2.2.2.2.1, ?_⟩
   rw [← rhoM_range]
   exact ⟨_, rfl⟩
 
@@ -696,7 +691,7 @@ theorem rho_mPerm_not_mem :
   have hyv : ((y : cMA) : Equiv.Perm (Fin N)) = mPerm * onq ^ k := by
     have : mPerm⁻¹ * ((y : cMA) : Equiv.Perm (Fin N)) = onq ^ k := hq
     rw [← this, mul_inv_cancel_left]
-  have hfail := allBelowN_spec r3e_lift_cert.2.2.2.2.2 hk
+  have hfail := allBelowN_spec CertificateChecks.KernelSpor.ON8.part3.2.2.2.2.2 hk
   rw [Bool.not_eq_true', ← Bool.not_eq_true, Array.all_eq_true] at hfail
   apply hfail
   intro j hj
@@ -722,7 +717,7 @@ theorem card_rhoMA_range_le :
 
 theorem card_rhoMA_ker_le :
     Nat.card rhoMA.ker ≤ 2 := by
-  obtain ⟨-, -, -, -, -, -, -, -, -, -, -, -, -, h14⟩ := r3e_elem_cert
+  obtain ⟨-, -, -, -, -, -, -, -, -, -, -, -, -, h14⟩ := CertificateChecks.KernelSpor.ON8.part2
   have hmem : ∀ y ∈ rhoMA.ker, ((y : cMA) : Equiv.Perm (Fin N)) ∈ ({1, onz} : Finset _) := by
     intro y hy
     have hQ := mem_ker_cases _ hy
@@ -764,7 +759,7 @@ theorem card_rhoMA_ker_le :
 theorem card_cMA :
     Nat.card cMA = 144 := by
   apply le_antisymm
-  · rw [card_range_mul_ker rhoMA]
+  · rw [card_eq_range_mul_ker rhoMA]
     calc Nat.card rhoMA.range * Nat.card rhoMA.ker ≤ 72 * 2 :=
           Nat.mul_le_mul card_rhoMA_range_le card_rhoMA_ker_le
       _ = 144 := rfl
@@ -782,7 +777,7 @@ theorem onH_eq :
     onM := ⟨onh, onh_mem⟩
 
 theorem prep_vinv :
-    PRep N (pinvCand nPts vArr) onv⁻¹ := prep_inv_of_pisInv prep_v r3e_inv_cert
+    PRep N (pinvCand nPts vArr) onv⁻¹ := prep_inv_of_pisInv prep_v CertificateChecks.KernelSpor.ON8.part4
 
 theorem prep_hvhv :
     PRep N hvhvArr (onh⁻¹ * onv * onh * onv⁻¹) := by
@@ -798,7 +793,7 @@ theorem prep_hpow :
 
 theorem onh_pow7 :
     onh ^ 7 = 1 := by
-  obtain ⟨-, -, -, h4, -⟩ := r3e_elem_cert
+  obtain ⟨-, -, -, h4, -⟩ := CertificateChecks.KernelSpor.ON8.part2
   exact eq_of_peq (prep_hpow 7) prep_pid h4
 
 theorem repeat_hc
@@ -877,7 +872,7 @@ theorem pointwise_cases
   rw [← onH_eq] at hcA
   obtain ⟨t, htmem, hrep⟩ := h_enumerates.complete _ hcA
   obtain ⟨k, hk, rfl⟩ := CFSG.ComponentClassification.PSL3Four.exists_getElem!_of_mem htmem
-  have hall := r3e_enum_cert.2.2.2.2.2.2.2.2
+  have hall := CertificateChecks.KernelSpor.ON8.part1.2.2.2.2.2.2.2.2
   rw [Array.all_eq_true] at hall
   have hk' := hall k hk
   rw [← getElem!_pos hEnum.tabs k hk] at hk'
@@ -949,3 +944,23 @@ theorem r3e_on_local_intersection_pointwise_automorphisms :
     onM_eq_closure, card_onA, card_cMA, pointwise_eq, conj_v_ne_one⟩
 
 end CFSG.ONSchreier
+
+end
+
+namespace CFSG.LocalAnalysis.RankThreeTheoremC.ONPair
+open CFSG.ONSchreier
+open scoped commutatorElement
+
+public theorem isSimpleGroup_Pv : IsSimpleGroup Pv :=
+  @MulEquiv.isSimpleGroup _ _ _ _ CFSG.Sporadic.ON.isSimpleGroup_ON onEquivPv.symm
+
+end CFSG.LocalAnalysis.RankThreeTheoremC.ONPair
+
+namespace CFSG.Sporadic.ONOddCore
+open CFSG.ONSchreier
+
+public theorem pv_not_comm :
+    ∃ a b : Pv, a * b ≠ b * a :=
+  ⟨⟨onv, onM_le onv_mem_M⟩, ⟨onh, onM_le onh_mem⟩, fun h => onv_not_comm_h (congrArg Subtype.val h)⟩
+
+end CFSG.Sporadic.ONOddCore

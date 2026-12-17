@@ -27,7 +27,6 @@ public import CFSG.LocalAnalysis.RankThreeEvenClassification.SignalizerImageComp
 public import CFSG.LocalAnalysis.RankThreeEvenClassification.SignalizerPreimages
 public import CFSG.LocalAnalysis.RankThreeEvenClassification.SignalizerRestrictionCompletion
 public import CFSG.LocalAnalysis.RankTwoShapes.UnitaryFourPresentation
-public import CFSG.LocalAnalysis.SignalizerFunctor
 public import CFSG.Open.MonsterDefs
 public import CFSG.RankThree.GroupTheory.SteinbergBMFrattiniNormalizerTwoCore
 public import CFSG.Sporadic.Bridge.LyData
@@ -35,15 +34,22 @@ public import CFSG.Sporadic.Bridge.TableSurj
 public import CFSG.Sporadic.HN.LevelChainSpec
 public import CFSG.Sporadic.J1
 public import CFSG.Sporadic.Ly.ActionBase
-public import CFSG.Sporadic.Ly.CertificateBase
 public import CFSG.Sporadic.Ly.FaithSpec
 public import CFSG.Sporadic.Ly.OrbitSpec
 public import CFSG.Sporadic.Ly.Simple
-public import CFSG.Sporadic.LyBase
-public import CFSG.Sporadic.ON.SimpleBase
-public import CFSG.Sporadic.Presentation.Ly
 public import CFSG.Walter.JRFacts
-public import Certificates.Certificate3085Base
+public import CFSG.LocalAnalysis.SignalizerFunctor.CoprimeElementaryProjectiveRank
+public import CFSG.LocalAnalysis.SignalizerFunctor.ElementaryAutomorphismEnd
+public import CFSG.LocalAnalysis.SignalizerFunctor.FrattiniQuotientActions
+public import CFSG.LocalAnalysis.SignalizerFunctor.LinearPrimeExtension
+public import CFSG.LocalAnalysis.SignalizerFunctor.LinearScalarExtension
+public import CFSG.LocalAnalysis.SignalizerFunctor.MinimalIncomplete
+public import CFSG.LocalAnalysis.SignalizerFunctor.PGroupFrattini
+public import CFSG.LocalAnalysis.SignalizerFunctor.RankTransport
+public import CFSG.LocalAnalysis.SignalizerFunctor.SolvableConjugatePairCore
+public import CFSG.LocalAnalysis.SignalizerFunctor.SurjectiveSylowLifting
+public import CFSG.LocalAnalysis.SignalizerFunctor.TwoQuadraticEigenvectorSpan
+public import CFSG.Sporadic.Presentation.LyInputs
 
 public section
 
@@ -65,14 +71,6 @@ private theorem isElemTwo_of_isElementaryAbelian {X : Type*} [Group X] {A : Subg
   · exact congrArg Subtype.val (mul_comm' (⟨a, ha⟩ : A) ⟨b, hb⟩)
   · have h := CFSG.elemPow_eq_one_of_isElementaryAbelian (p := 2) (A := A) a ha
     simpa [pow_two] using h
-
-private theorem isElemTwo_map {X Y : Type*} [Group X] [Group Y] (f : X →* Y) {A : Subgroup X}
-    (hA : IsElemTwo A) : IsElemTwo (A.map f) := by
-  refine ⟨?_, ?_⟩
-  · rintro _ ⟨x, hx, rfl⟩ _ ⟨y, hy, rfl⟩
-    rw [← map_mul, ← map_mul, hA.1 x hx y hy]
-  · rintro _ ⟨x, hx, rfl⟩
-    rw [← map_mul, hA.2 x hx, map_one]
 
 theorem omSub_sqSub_of_on
     {P R : Subgroup G} (hON : IsSporadic (↥P ⧸ pPrimeCore 2 ↥P) .ONan) (hR : IsSylowTwoIn R P) :
@@ -293,8 +291,8 @@ theorem exists_eight_normalizers_of_on
   have hcardF1 : Nat.card F1 = 8 := by
     show Nat.card (F1'.map P.subtype) = 8
     rw [Subgroup.card_map_of_injective P.subtype_injective, hcardF1']
-  have helemF0 : IsElemTwo F0 := isElemTwo_map P.subtype helemF0'
-  have helemF1 : IsElemTwo F1 := isElemTwo_map P.subtype helemF1'
+  have helemF0 : IsElemTwo F0 := HarrisLit.C3.isElemTwo_map P.subtype helemF0'
+  have helemF1 : IsElemTwo F1 := HarrisLit.C3.isElemTwo_map P.subtype helemF1'
   refine ⟨F0, F1, hF0R, hF1R, helemF0, hcardF0, helemF1, hcardF1, ?_⟩
   have hN0G : (normalizer (F0' : Set ↥P)).map P.subtype ≤
       P ⊓ normalizer (F0 : Set G) :=
@@ -312,41 +310,6 @@ theorem exists_eight_normalizers_of_on
     _ ≤ (normalizer (F0' : Set ↥P) ⊔ normalizer (F1' : Set ↥P) ⊔
           pPrimeCore 2 ↥P).map P.subtype := Subgroup.map_mono htop
     _ ≤ _ := hle
-
-private theorem exists_isSylowTwoIn_normalized_of_isPGroup {H X : Subgroup G}
-    (hX : IsPGroup 2 X) (hXN : X ≤ normalizer (H : Set G)) :
-    ∃ D : Subgroup G, IsSylowTwoIn D H ∧ X ≤ normalizer (D : Set G) := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  let _ : MulDistribMulAction X H := Subgroup.conjMulDistribMulActionOfLeNormalizer X H hXN
-  have hcard : ¬ 2 ∣ Nat.card (Sylow 2 H) := by
-    intro h2
-    have h1 : Nat.card (Sylow 2 H) % 2 = 1 % 2 := card_sylow_modEq_one 2 H
-    omega
-  obtain ⟨S, hS⟩ := hX.nonempty_fixed_point_of_prime_not_dvd_card (Sylow 2 H) hcard
-  refine ⟨(S : Subgroup H).map H.subtype, ⟨map_subtype_le _, S, by
-    rw [subgroupOf_map_subtype_eq]⟩, fun a ha => mem_normalizer_iff.2 fun x => ?_⟩
-  have hfix : (⟨a, ha⟩ : X) • (S : Subgroup H) = S := by
-    rw [← Sylow.pointwise_smul_def]
-    exact congrArg Sylow.toSubgroup (hS ⟨a, ha⟩)
-  constructor
-  · rintro ⟨s, hs, rfl⟩
-    have hs' : (⟨a, ha⟩ : X) • s ∈ (S : Subgroup H) :=
-      hfix ▸ Subgroup.smul_mem_pointwise_smul s _ _ hs
-    exact ⟨_, hs', rfl⟩
-  · rintro ⟨s', hs', hs'x⟩
-    rw [← hfix] at hs'
-    obtain ⟨s, hs, rfl⟩ := (Subgroup.mem_smul_pointwise_iff_exists _ _ _).1 hs'
-    refine ⟨s, hs, ?_⟩
-    have h1 : a * (s : G) * a⁻¹ = a * x * a⁻¹ := hs'x
-    simpa using h1
-
-omit [Finite G] in
-private theorem mem_normalizer_wGroup_of_mem_normalizer {E : Subgroup G} {g : G}
-    (hg : g ∈ normalizer (E : Set G)) : g ∈ normalizer (wGroup E : Set G) := by
-  have hg' : E.map (MulAut.conj g).toMonoidHom = E := mem_normalizer_iff_map_conj_eq.mp hg
-  have h1 : wGroup (E.map (MulAut.conj g).toMonoidHom) = wGroup E := by rw [hg']
-  rw [wGroup_map_conj] at h1
-  exact mem_normalizer_iff_map_conj_eq.mpr h1
 
 omit [Finite G] in
 theorem omSub_sqSub_le (R : Subgroup G) : omSub (sqSub R) ≤ R := by
@@ -417,7 +380,7 @@ theorem exists_wGroup_of_eights_of_balanced
   have hEN : zpowers t ≤ normalizer (E : Set G) :=
     zpowers_le.mpr (mem_normalizer_omSub_sqSub htNR)
   have hTN : R ⊔ zpowers t ≤ normalizer (E : Set G) := sup_le hRN hEN
-  have htT : t ∈ R ⊔ zpowers t := mem_sup_right (mem_zpowers t)
+  have htT : t ∈ R ⊔ zpowers t := Subgroup.mem_sup_right (mem_zpowers t)
   have hTc : R ⊔ zpowers t ≤ centralizer ({t} : Set G) := by
     refine sup_le ?_ ?_
     · intro r hr
@@ -451,7 +414,7 @@ theorem exists_wGroup_of_eights_of_balanced
   have hNR : normalizer (R : Set G) ≤ normalizer (wGroup (E ⊔ zpowers t) : Set G) := by
     intro g hg
     rw [hWA]
-    exact mem_normalizer_wGroup_of_mem_normalizer (mem_normalizer_omSub_sqSub hg)
+    exact GrS4.mem_normalizer_wGroup (mem_normalizer_omSub_sqSub hg)
   obtain ⟨F₀, F₁, hF₀R, hF₁R, hF₀e, hF₀c, hF₁e, hF₁c, hgen⟩ := hF1 R hR
   have hF₀T : F₀ ≤ R ⊔ zpowers t := hF₀R.trans le_sup_left
   have hF₁T : F₁ ≤ R ⊔ zpowers t := hF₁R.trans le_sup_left
@@ -463,12 +426,12 @@ theorem exists_wGroup_of_eights_of_balanced
       normalizer (wGroup (E ⊔ zpowers t) : Set G) := by
     intro g hg
     rw [← hNF₀]
-    exact mem_normalizer_wGroup_of_mem_normalizer hg.2
+    exact GrS4.mem_normalizer_wGroup hg.2
   have hN₁ : P ⊓ normalizer (F₁ : Set G) ≤
       normalizer (wGroup (E ⊔ zpowers t) : Set G) := by
     intro g hg
     rw [← hNF₁]
-    exact mem_normalizer_wGroup_of_mem_normalizer hg.2
+    exact GrS4.mem_normalizer_wGroup hg.2
   have hoddP : oddIn P ≤ normalizer (wGroup (E ⊔ zpowers t) : Set G) :=
     oddIn_le_normalizer_wGroup_of_on_of_twoBalanced (hC (E ⊔ zpowers t) hAtC hAt.1)
       ht hPt hON hEP hEe hEcard
@@ -505,7 +468,7 @@ theorem exists_wGroup_of_eights_of_balanced
   have htC : t ∈ centralizer ({t} : Set G) := mem_centralizer_singleton_iff.mpr rfl
   have hE'P : E' ⊔ zpowers t ≤ normalizer (P : Set G) :=
     sup_le (hE't.trans hCP) (zpowers_le.mpr (hCP htC))
-  obtain ⟨D, hD, hE'D⟩ := exists_isSylowTwoIn_normalized_of_isPGroup hE'e2.isPGroup hE'P
+  obtain ⟨D, hD, hE'D⟩ := TBLit.L34FU.exists_sylowTwoIn_normalized hE'e2.isPGroup hE'P
   have hD2 : IsPGroup 2 D := hD.isPGroup
   obtain ⟨hEDe₀, hEDcard₀⟩ := hE8 D hD
   set E_D : Subgroup G := omSub (sqSub D) with hEDdef
@@ -519,7 +482,7 @@ theorem exists_wGroup_of_eights_of_balanced
   have hE'N : E' ⊔ zpowers t ≤ normalizer (E_D : Set G) := fun x hx =>
     mem_normalizer_omSub_sqSub (hE'D hx)
   have hT'N : D ⊔ (E' ⊔ zpowers t) ≤ normalizer (E_D : Set G) := sup_le hDN hE'N
-  have htT' : t ∈ D ⊔ (E' ⊔ zpowers t) := mem_sup_right (mem_sup_right (mem_zpowers t))
+  have htT' : t ∈ D ⊔ (E' ⊔ zpowers t) := Subgroup.mem_sup_right (Subgroup.mem_sup_right (mem_zpowers t))
   have hT'c : D ⊔ (E' ⊔ zpowers t) ≤ centralizer ({t} : Set G) := by
     refine sup_le ?_ ?_
     · intro y hy

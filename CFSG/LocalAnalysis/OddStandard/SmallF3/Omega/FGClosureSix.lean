@@ -16,6 +16,7 @@ import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.FF6MK3
 import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.FF6MN2
 import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.FF6MK4
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec3ClGroup
+import CFSG.Mathlib.GroupTheory.GroupAction.Iwasawa
 
 public section
 
@@ -39,7 +40,7 @@ private theorem fg_facts_six_plus (hQ : Q.Nondegenerate)
   have := hfs.1
   have hsimple : IsSimpleGroup ↥(omegaProj hQ) := hfs.2.2
   have hcard := ff_natCard_omegaProj_six_plus hQ hdim hs
-  have hnc := ff_noncomm_of_simple_card hsimple (by rw [hcard]; norm_num)
+  have hnc := nonab_of_simple hsimple (by rw [hcard]; norm_num)
   have hq := ff_isQuasisimple_of_simple hsimple hnc
   have hquot := ff_lieModel_quot_oddCore hLie hsimple (by rw [hcard]; norm_num)
   exact ⟨hfs.1, hq, Or.inl ⟨hq, Or.inl (Or.inr (Or.inl hquot))⟩⟩
@@ -54,7 +55,7 @@ private theorem fg_facts_six_minus (hQ : Q.Nondegenerate)
   have := hfs.1
   have hsimple : IsSimpleGroup ↥(omegaProj hQ) := hfs.2.2
   have hcard := ff_natCard_omegaProj_six_minus hQ hdim hs
-  have hnc := ff_noncomm_of_simple_card hsimple (by rw [hcard]; norm_num)
+  have hnc := nonab_of_simple hsimple (by rw [hcard]; norm_num)
   have hq := ff_isQuasisimple_of_simple hsimple hnc
   have hquot := ff_lieModel_quot_oddCore hLie hsimple (by rw [hcard]; norm_num)
   exact ⟨hfs.1, hq, Or.inl ⟨hq, Or.inl (Or.inr (Or.inr (Or.inl hquot)))⟩⟩

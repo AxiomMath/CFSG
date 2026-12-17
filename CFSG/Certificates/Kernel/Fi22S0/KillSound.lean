@@ -8,8 +8,13 @@ import Mathlib
 public import CFSG.Certificates.Kernel.Spor.PK.Basic
 public import CFSG.HardMathSupport.Foote.E27.SporKill
 public import CFSG.HardMathSupport.Foote.E27.SporSylowBound
-public import CFSG.Sporadic.Fi22
 public import CFSG.Sporadic.Th.F2Spec
+import CFSG.Init.Data.Nat.Basic
+import CFSG.Mathlib.Data.Array
+import CFSG.Certificates.Kernel.Spor.PackFld
+import CFSG.Certificates.Kernel.Spor.RawOrbEval
+public import CFSG.Sporadic.Fi22.Transpositions
+import CFSG.Mathlib.Data.Bool.Basic
 
 public section
 
@@ -18,17 +23,6 @@ namespace CFSG.KD.Fi22S0
 open CFSG.KC.Fi22S0 CFSG.Sporadic.Fi22.S0 CFSG.HardMathSupport.Foote.E27
 open CFSG.HardMathSupport.Foote.E27.Fi22S0 Subgroup
 open CFSG.Sporadic.Fi22 (J)
-
-theorem sN_eq (y : ℕ) (k : ℕ → ℕ) : CFSG.KC.Enum.strictN y k = k y := by
-  cases y <;> rfl
-
-theorem nRec_eq (c : Bool) (t e : ℕ) :
-    Bool.rec (motive := fun _ => ℕ) e t c = if c = true then t else e := by
-  cases c <;> rfl
-
-theorem bRec_eq (c t e : Bool) :
-    Bool.rec (motive := fun _ => Bool) e t c = if c = true then t else e := by
-  cases c <;> rfl
 
 theorem tmF_succ (pp pj : ℕ → ℕ) (lt : ℕ → ℕ → ℕ) (f a b : ℕ) :
     tmF pp pj lt (f + 1) a b = CFSG.KC.Enum.strictN (pp a) fun p =>
@@ -44,21 +38,21 @@ theorem tmF_eq {pp pj : ℕ → ℕ} {lt : ℕ → ℕ → ℕ}
   | 0, a, _, h => absurd h (Nat.not_lt_zero a)
   | f + 1, a, ha, hf => by
     have hpa : (par ())[a]! = (pp a, pj a) := by
-      rw [hpar, CFSG.KS.LyS0K.ofFnG (fun i => (pp i, pj i)) ha]
-    rw [tabMul, tmF_succ, sN_eq, nRec_eq, hpa]
+      rw [hpar, KS.SporSch.LyLoop.ofFn_getP (fun i => (pp i, pj i)) ha]
+    rw [tabMul, tmF_succ, CFSG.KS.PK.strictN_eq, KC.SlpM.chk_nIf, hpa]
     by_cases hlt : pp a < a
-    · have hb' : Nat.blt (pp a) a = true := CFSG.KS.LyS0K.blt_iff hlt
+    · have hb' : Nat.blt (pp a) a = true := blt_t hlt
       rw [dite_eq_left hlt, hb']
       simp only [↓reduceIte]
       have hja := hj a ha hlt
       obtain ⟨e1, e2⟩ := tmF_eq hpar hL hj hLt hb f (pp a) (by omega) (by omega)
-      rw [e1, hL, CFSG.KS.LyS0K.ofFnG (fun j => Array.ofFn (n := 19683) fun i => lt j i.val) hja,
-        CFSG.KS.LyS0K.ofFnG (fun i => lt (pj a) i) e2]
+      rw [e1, hL, KS.SporSch.LyLoop.ofFn_getP (fun j => Array.ofFn (n := 19683) fun i => lt j i.val) hja,
+        KS.SporSch.LyLoop.ofFn_getP (fun i => lt (pj a) i) e2]
       exact ⟨rfl, hLt _ hja _ e2⟩
     · have hb' : Nat.blt (pp a) a = false := by
         rw [Bool.eq_false_iff]
         intro e
-        exact hlt (CFSG.KS.LyS0K.blt_of e)
+        exact hlt (lt_of_blt e)
       rw [dite_eq_right hlt, hb']
       exact ⟨rfl, hb⟩
 
@@ -111,13 +105,13 @@ theorem killOK_of {pp pj W CI REP : ℕ → ℕ} {lt cw : ℕ → ℕ → ℕ}
   have hj : ∀ i < 19683, pp i < i → pj i < 3 := by
     intro i hi hp
     have h := (hT.par_lt i (by omega) hi).2
-    rw [hpar, CFSG.KS.LyS0K.ofFnG (fun i => (pp i, pj i)) hi] at h
+    rw [hpar, KS.SporSch.LyLoop.ofFn_getP (fun i => (pp i, pj i)) hi] at h
     exact h
   have hLt : ∀ j < 3, ∀ i < 19683, lt j i < 19683 := by
     intro j hj i hi
     have h := (hT.left j hj i hi).1
-    rw [hL, CFSG.KS.LyS0K.ofFnG (fun j => Array.ofFn (n := 19683) fun i => lt j i.val) hj,
-      CFSG.KS.LyS0K.ofFnG (fun i => lt j i) hi] at h
+    rw [hL, KS.SporSch.LyLoop.ofFn_getP (fun j => Array.ofFn (n := 19683) fun i => lt j i.val) hj,
+      KS.SporSch.LyLoop.ofFn_getP (fun i => lt j i) hi] at h
     exact h
   have htm : ∀ a < 19683, ∀ b < 19683, tabMul (par ()) (L ()) a b = tm pp pj lt a b :=
     fun a ha b hb => tm_eq hpar hL hj hLt ha hb
@@ -139,15 +133,15 @@ theorem killOK_of {pp pj W CI REP : ℕ → ℕ} {lt cw : ℕ → ℕ → ℕ}
     intro e
     exact h0 (Nat.eq_of_beq_eq_true e)
   unfold killC at hk
-  rw [bRec_eq, hb0, sB_eq, hc] at hk
-  simp only [Bool.false_eq_true, ↓reduceIte, sB_eq, bRec_and] at hk
+  rw [KS.Raw.Orb.bIf_eq, hb0, KS.PackFld.strictB_eqP, hc] at hk
+  simp only [Bool.false_eq_true, ↓reduceIte, KS.PackFld.strictB_eqP, KS.Raw.Orb.bAnd_eq] at hk
   have hk2 : (Nat.blt (W a) 19683 && (Nat.blt (CI a) 126 &&
       Nat.beq (tm pp pj lt (W a) a) (tm pp pj lt (REP (CI a)) (W a)))) = true := hk
-  simp only [Bool.and_eq_true, blt_iff] at hk2
+  simp only [Bool.and_eq_true, cent_blt] at hk2
   obtain ⟨hw, hr, he⟩ := hk2
   have hrep' := hrep _ hr
   unfold repC at hrep'
-  simp only [sB_eq, bRec_and, Bool.and_eq_true, blt_iff] at hrep'
+  simp only [KS.PackFld.strictB_eqP, KS.Raw.Orb.bAnd_eq, Bool.and_eq_true, cent_blt] at hrep'
   obtain ⟨hx, hall⟩ := hrep'
   have hall' := CFSG.KS.allN_spec hall
   have hw' : ∀ k < 81, cw (CI a) k < 19683 ∧
@@ -155,7 +149,7 @@ theorem killOK_of {pp pj W CI REP : ℕ → ℕ} {lt cw : ℕ → ℕ → ℕ}
       tm pp pj lt (REP (CI a)) (cw (CI a) k) = tm pp pj lt (cw (CI a) k) (REP (CI a)) := by
     intro k hk
     have h := hall' k hk
-    simp only [Bool.and_eq_true, blt_iff, bRec_eq] at h
+    simp only [Bool.and_eq_true, cent_blt, KS.Raw.Orb.bIf_eq] at h
     obtain ⟨h1, h2, h3⟩ := h
     refine ⟨h1, fun hk0 => ?_, Nat.eq_of_beq_eq_true h3⟩
     have hb : Nat.beq k 0 = false := by
@@ -163,7 +157,7 @@ theorem killOK_of {pp pj W CI REP : ℕ → ℕ} {lt cw : ℕ → ℕ → ℕ}
       intro e
       exact hk0 (Nat.eq_of_beq_eq_true e)
     rw [hb] at h2
-    simp only [Bool.false_eq_true, ↓reduceIte, blt_iff] at h2
+    simp only [Bool.false_eq_true, ↓reduceIte, cent_blt] at h2
     exact h2
   have hcomm : tabComm (par ()) (L ()) nS a = tabComm (par ()) (L ()) nS (REP (CI a)) := by
     refine tabComm_eq_of_conj hT hw ha' hx ?_

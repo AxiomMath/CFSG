@@ -68,9 +68,9 @@ theorem exists_w₂' : ∃ w : X, (w = P.V.D.w₂ ∨ w = P.V.yi * P.V.D.w₂) �
     rw [P.V.yi_w₁, P.V.yi_inv, ← mul_assoc, mul_assoc P.V.D.w₁ P.V.yi,
       ← P.V.ki_comm P.V.yi_mem_TE, mul_assoc P.V.D.w₁, mul_assoc P.V.ki, P.V.yi_sq, mul_one,
       P.V.zk_w₁ P.V.ki_mem_zk]
-  have hzy : S.z * P.V.yi = P.V.yi * S.z := central_of_mem_B S Frame.z_mem_B P.V.yi_mem_TE
+  have hzy : S.z * P.V.yi = P.V.yi * S.z := KD46.comm_B_TE S Frame.z_mem_B P.V.yi_mem_TE
   have hzky : S.z * P.V.ki * P.V.yi = P.V.yi * (S.z * P.V.ki) :=
-    central_of_mem_B S P.zk_mem_B P.V.yi_mem_TE
+    KD46.comm_B_TE S P.zk_mem_B P.V.yi_mem_TE
   rcases P.V.kappa_eq with hκ | hκ <;> rw [hκ] at hrel hκw <;>
     rcases P.w₂_conj_zk_eq (P.V.eq_of_mem_zk hc) with ⟨h1, rfl⟩ | ⟨h1, rfl⟩ | ⟨h1, rfl⟩ |
       ⟨h1, rfl⟩ <;> rw [h1] at hrel

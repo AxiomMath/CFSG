@@ -8,6 +8,7 @@ public import CFSG.HardMathSupport.Solomon.Coordinator.LieSemisimple.D4FieldInne
 public import CFSG.HardMathSupport.Solomon.Coordinator.LieSemisimple.D4Graph.Duality
 public import CFSG.LieType.SeitzGeneration.SubfieldPairSUPhan
 public import CFSG.RankThree.PartTwo.Sec4.Census.Item44TwoCoverModels
+import CFSG.Mathlib.Order.Hom.PowersetCard
 
 public section
 
@@ -20,16 +21,6 @@ open CFSG.Open CFSG.Blueprint CFSG.Blueprint.Chevalley CFSG.LieType.Chevalley
 
 set_option linter.unusedSectionVars false
 
-
-theorem d4Graph_zero' {K : Type} [Field K] [Finite K] : d4Graph K 0 = 1 :=
-  MulEquiv.ext fun h => Subtype.ext (by
-    rw [coe_d4Graph, pow_zero, one_mul, inv_one, mul_one]; rfl)
-
-theorem eq_zero_or_one_of_card_two'' {F : Type} [Field F] (hF : Nat.card F = 2) (c : F) :
-    c = 0 ∨ c = 1 := by
-  by_contra! h
-  obtain ⟨y, -, hy⟩ := (Nat.card_eq_two_iff' (0 : F)).mp hF
-  exact h.2 ((hy c h.1).trans (hy 1 one_ne_zero).symm)
 
 theorem outer_card_dvd
     {F : Type} [Field F] [Finite F] (hF : Nat.card F = 2)
@@ -45,7 +36,7 @@ theorem outer_card_dvd
     norm_num
   obtain ⟨g, a, σ, ε, hε, hσ3, hαeq⟩ := exists_cube_normal_form_sigma α hα
   have hσ1 : σ = 1 := RingEquiv.ext fun x => by
-    rcases eq_zero_or_one_of_card_two'' hF x with rfl | rfl <;> simp
+    rcases eq_zero_or_eq_one_of_card hF x with rfl | rfl <;> simp
   subst hσ1
   have key : ∀ ε : ℕ, (ε = 1 ∨ ε = 2) →
       α = MulAut.conj g * (exactNormalAut Tag.D4 F a 1 0 * d4Graph F ε) →
@@ -71,7 +62,7 @@ theorem outer_card_dvd
   interval_cases ε
   · exfalso
     have hα' : α = MulAut.conj g * exactNormalAut Tag.D4 F a 1 0 := by
-      rw [hαeq, d4Graph_zero', mul_one]
+      rw [hαeq, GLTheoremB.MovingAround.Inputs141d.d4Graph_zero_eq, mul_one]
     rw [hα'] at hα
     obtain ⟨h, hh⟩ := d4_inner_of_diag hchar g a hα
     exact hout h (by rw [hα', hh])

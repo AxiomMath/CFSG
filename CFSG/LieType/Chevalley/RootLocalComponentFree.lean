@@ -189,3 +189,36 @@ theorem defining_characteristic_root_local_groups_component_free
 end RootWeightDatum
 
 end CFSG.LieType.Chevalley
+
+end
+
+namespace CFSG.ComponentClassification.HarrisLit.L33.E2
+open CFSG
+open Subgroup
+open CFSG.LieType.Chevalley
+open scoped commutatorElement
+
+public theorem isCharacteristicP_centralizer
+    {K : Type} [Field K] [Finite K] [CharP K 2] (D : RootWeightDatum K) {c : D.group}
+    (hc2 : c ^ 2 = 1) (hc : c ≠ 1) :
+    IsCharacteristicP 2 ↥(centralizer ({c} : Set D.group)) := by
+  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
+  set Q := zpowers c with hQ
+  have hQp : IsPGroup 2 Q := by
+    intro x
+    obtain ⟨n, hn⟩ := Subgroup.mem_zpowers_iff.1 x.2
+    refine ⟨1, Subtype.ext ?_⟩
+    rw [Subgroup.coe_pow, ← hn, pow_one, ← zpow_natCast, ← zpow_mul, mul_comm, zpow_mul,
+      show ((2 : ℕ) : ℤ) = 2 from rfl, zpow_two, ← sq, hc2, one_zpow, Subgroup.coe_one]
+  have hQ1 : Q ≠ ⊥ := fun h => hc (by
+    have : c ∈ Q := Subgroup.mem_zpowers c
+    rw [h, Subgroup.mem_bot] at this
+    exact this)
+  have hcent : centralizer (Q : Set D.group) = centralizer ({c} : Set D.group) := by
+    rw [hQ, Subgroup.zpowers_eq_closure, Subgroup.centralizer_closure]
+  obtain ⟨hchar, -⟩ := D.defining_characteristic_root_local_groups_component_free 2 Q hQp hQ1
+    (centralizer (Q : Set D.group)) (Or.inr rfl)
+  rw [hcent] at hchar
+  exact hchar
+
+end CFSG.ComponentClassification.HarrisLit.L33.E2

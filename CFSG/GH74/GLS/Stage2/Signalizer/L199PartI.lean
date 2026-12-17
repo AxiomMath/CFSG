@@ -3,6 +3,7 @@ module
 public import CFSG.ThirdParty.QiuzhenCFSG.FeitThompson.PCore.PCore
 public import CFSG.GH74.GLS.Stage2.Signalizer.L199Cop
 public import CFSG.GH74.GLS.Stage2.Signalizer.L199Quot
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -66,7 +67,7 @@ theorem part_one_aux : ∀ (n : ℕ) (X : Type u) [Group X] [Finite X], Nat.card
     obtain ⟨k, hk⟩ := hZp.exists_card_eq
     rw [hk]
     exact (hp.odd_of_ne_two hp2).pow
-  have hz2 : z * z = 1 := mul_self_eq_one_of_orderOf_eq_two h.orderOf_z
+  have hz2 : z * z = 1 := mul_self_of_orderOf_eq_two h.orderOf_z
   have hzR : z ∈ normalizer (R : Set X) := h.inv z (Subgroup.mem_centralizer_singleton_iff.2 rfl)
   have hRP : Disjoint R P := IsPGroup.disjoint_of_ne r p (Ne.symm hpr) R P h.pgroup hPp
   have hC : ∀ u ∈ Z, u * z = z * u → ∀ ρ ∈ R, u * ρ = ρ * u := by

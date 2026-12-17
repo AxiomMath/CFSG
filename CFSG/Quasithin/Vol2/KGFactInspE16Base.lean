@@ -3,6 +3,7 @@ module
 public import CFSG.Quasithin.Vol2.KGFactInspBase
 public import CFSG.RankThree.SubgroupLists.SL3Involutions
 public import CFSG.LocalAnalysis.QuasithinUnique.Unconstrained.L2_5_6A312Ord
+import CFSG.Mathlib.Algebra.Ring.Parity
 
 public section
 
@@ -159,25 +160,17 @@ theorem pRank_two_le_two_of_psu3_odd {A : Type} [Group A] [Finite A] {p f : ℕ}
   rw [MonoidHom.mem_ker] at this
   exact congrArg Units.val this
 
-theorem two_pow_mod_five_of_odd {f : ℕ} (hf : Odd f) : 2 ^ f % 5 = 2 ∨ 2 ^ f % 5 = 3 := by
-  obtain ⟨k, rfl⟩ := hf
-  induction k with
-  | zero => left; rfl
-  | succ k ih =>
-    rw [show 2 * (k + 1) + 1 = (2 * k + 1) + 2 by ring, pow_add, Nat.mul_mod]
-    rcases ih with h | h <;> rw [h] <;> norm_num
-
 theorem not_five_dvd_card_psl3_of_odd {A : Type} [Group A] {f : ℕ} (hf : Odd f)
     (hm : StatedClassicalModel A .PSL 3 2 f) : ¬ 5 ∣ Nat.card A := by
   obtain ⟨-, K, _, _, hK, ⟨e⟩⟩ := hm
   rw [Nat.card_congr
     (e.trans (CFSG.QuasithinUnique.Setup.X7a.statedSLEquivProjectiveSL 3 K)).toEquiv]
   intro h5
-  have hmul := CFSG.QuasithinUnique.Unc25G2.A312Sub.card_projectiveSL_three_mul (K := K)
+  have hmul := NQCore.L3Odd.card_projectiveSL_mul (K := K)
   rw [hK] at hmul
   have h5' : 5 ∣ (2 ^ f) ^ 3 * (((2 ^ f) ^ 2 - 1) * ((2 ^ f) ^ 3 - 1)) :=
     hmul ▸ h5.mul_right _
-  have hq := two_pow_mod_five_of_odd hf
+  have hq := CFSG.two_pow_odd_mod_five hf
   have hq1 : 1 ≤ 2 ^ f := Nat.one_le_two_pow
   have hq2 : (2 ^ f) ^ 2 % 5 = 4 := by
     rw [Nat.pow_mod]

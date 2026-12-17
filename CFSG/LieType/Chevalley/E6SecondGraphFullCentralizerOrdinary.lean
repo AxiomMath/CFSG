@@ -12,10 +12,6 @@ open CFSG.Blueprint CFSG.Blueprint.Chevalley CFSG.LocalAnalysis.ComponentInitial
 
 variable {K : Type} [Field K]
 
-theorem diagramMap_E6_inv :
-    (diagramMap TwistTag.E6 K)⁻¹ = diagramMap TwistTag.E6 K :=
-  (eq_inv_of_mul_eq_one_left diagramMap_E6_mul_self).symm
-
 theorem diagramMap_inv_conj_mem
     {y : ModGL TwistTag.E6.tag K}
     (hy : y ∈ adjointGroup TwistTag.E6.tag K) :
@@ -113,7 +109,7 @@ theorem eq_of_commute_adjointGroup
       have : CharP L 2 := charP_of_injective_algebraMap ι.injective 2
       exact ringChar.eq L 2
     have hxL : baseChangeGL ι x ∈ adjointGroup TwistTag.E6.tag L := by
-      rw [hx, map_mul, baseChangeGL_rootDiagUnit]
+      rw [hx, map_mul, SeitzReduction.F4Pilot.baseChangeGL_rootDiagUnit_eq_map]
       exact mul_mem (baseChangeGL_mem_adjointGroup ι hg)
         (exceptional_Lang_adjoint_diagonal_lift _ L _).1
     have hTL : baseChangeGL ι T =
@@ -211,7 +207,7 @@ theorem exists_conj_mul_of_mem_centralizer_adjointGroup
   set ι : k →+* L := algebraMap k L
   obtain ⟨Fr, hFr⟩ := exists_frobenius_of_ringChar k L hk2
   have hxL : baseChangeGL ι x ∈ adjointGroup TwistTag.E6.tag L := by
-    rw [hx, map_mul, baseChangeGL_rootDiagUnit]
+    rw [hx, map_mul, SeitzReduction.F4Pilot.baseChangeGL_rootDiagUnit_eq_map]
     exact mul_mem (baseChangeGL_mem_adjointGroup ι g.2)
       (exceptional_Lang_adjoint_diagonal_lift _ L _).1
   have hζ : pinnedX TwistTag.E6.tag L e6HighestRoot 1 *

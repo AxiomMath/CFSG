@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.EvenSmallLie.UnitarySix.DSFacts
 public import CFSG.LocalAnalysis.EvenSmallLie.UnitarySix.DSFactsNonsplitData
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import Certificates.Kernel.Misc.Coset.C3144
 
 public section
 
@@ -141,7 +143,7 @@ theorem t46G_neg (z : ℤ) : t46G (-z) = t46G z := by
   have h2 : Rep 693 (CFSG.Sporadic.Fi22.Native.t46Gen (-z)) (t46G z) := by
     rw [h]
     exact rep_t46G z
-  exact rep_unique (rep_t46G (-z)) h2
+  exact EvenSporadicStandard.TwoFi22.DS81.RouteP.Model.rep_unique (rep_t46G (-z)) h2
 
 theorem evalCodes_u62Letters
     (w : List ℤ) (hw : ∀ z ∈ w, 0 < z.natAbs ∧ z.natAbs ≤ 46) :
@@ -214,7 +216,7 @@ theorem mkC_commWord (u v : List (Fin 5 × Bool)) :
 
 theorem ns_cover_facts
     : mkC nsC₁ = mkC kerTwo ∧ mkC nsC₂ = mkC kerTwo' := by
-  obtain ⟨E, _, ψ, hmove⟩ := ns_cover_check
+  obtain ⟨E, _, ψ, hmove⟩ := CertificateChecks.KernelMiscCoset.C3144.cover
   obtain ⟨-, -, -, hC₁, hC₂⟩ := ns_facts
   have hk₁ : mkC nsC₁ ∈ coverπ.ker := by
     rw [MonoidHom.mem_ker, coverπ_mk]
@@ -275,7 +277,7 @@ theorem IsDoubleCover.toddLift_le_commutator (H : IsDoubleCover t L π) (D : Tod
       change C.map (MulAut.conj l).toMonoidHom = C at h
       have h2 : l * c * l⁻¹ ∈ C.map (MulAut.conj l).toMonoidHom := ⟨c, hc, rfl⟩
       rwa [h] at h2
-    exact ⟨⟨l * c * l⁻¹, L.mul_mem (L.mul_mem hl c.2) (L.inv_mem hl)⟩, hlc, pi_conj π hl c.2⟩
+    exact ⟨⟨l * c * l⁻¹, L.mul_mem (L.mul_mem hl c.2) (L.inv_mem hl)⟩, hlc, sz32_psi_conj π hl c.2⟩
   have hX : imgSub π C ≠ ⊥ := by
     have h21 := D.orbit_card.1
     have ha1 : D.a₁ ≠ 1 := D.a_ne_one (by rw [h21]; norm_num)

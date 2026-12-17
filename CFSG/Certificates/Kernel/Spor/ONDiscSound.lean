@@ -2,6 +2,8 @@ module
 
 public import CFSG.Certificates.Kernel.Spor.ONVecLib
 import CFSG.Certificates.Kernel.ONOut.InvVSound
+import CFSG.Init.Data.Array.Basic
+import CFSG.Init.Control.Id
 
 public section
 
@@ -17,7 +19,7 @@ theorem discPar_eq (m : Nat) (α β : Table) : discPar m α β =
       (Array.replicate m m) := by
   unfold discPar
   simp only [Id.run_pure, Std.Legacy.Range.forIn_eq_forIn_range',
-    CFSG.KS.ONOut.InvV.ite_pure_yield, List.forIn_pure_yield_eq_foldl, bind_pure,
+    ite_pure_yield, List.forIn_pure_yield_eq_foldl, bind_pure,
     Std.Legacy.Range.size, Nat.add_sub_cancel, Nat.div_one, Nat.sub_zero]
   congr 1
   funext par q
@@ -31,13 +33,6 @@ theorem discPar_eq (m : Nat) (α β : Table) : discPar m α β =
 @[expose] def ParInv (m : Nat) (α β : Table) (Q : Nat) (par : Array Nat) : Prop :=
   par.size = m ∧ ∀ a < m, (par[a]! = m ∧ ∀ q < Q, ¬ Hit α β q a) ∨
     (par[a]! < Q ∧ Hit α β par[a]! a ∧ ∀ q < par[a]!, ¬ Hit α β q a)
-
-theorem get_set! {par : Array Nat} {j i v : Nat} (hj : j < par.size) :
-    (par.set! j v)[i]! = if j = i then v else par[i]! := by
-  by_cases e : j = i
-  · subst e
-    rw [ite_eq_left rfl, Array.getElem!_set!_self _ _ _ hj]
-  · rw [ite_eq_right e, Array.getElem!_set!_ne _ _ _ _ e]
 
 theorem size_dStep (m a q : Nat) (par : Array Nat) : (dStep m a q par).size = par.size := by
   unfold dStep

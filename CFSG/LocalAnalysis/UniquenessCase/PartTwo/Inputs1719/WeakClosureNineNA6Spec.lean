@@ -10,6 +10,7 @@ public import CFSG.LocalAnalysis.WeakClosure81.NineDefs
 public import CFSG.Quasithin.Background.E1Sec3
 public import CFSG.Quasithin.Background.F7Basic
 public import CFSG.RankThree.PartTwo.Sec4.Census.Item44TwoCoverModels
+import CFSG.Mathlib.Data.List.Basic
 
 public section
 
@@ -372,7 +373,7 @@ theorem entry_spec {T₀ : Subgroup P10} {TL TLinv : List (List ℕ)} (hT : Desc
     obtain ⟨ε, hεA, h4⟩ := hEsurj _ (List.contains_iff_mem.mp he)
     have hτN := normT_spec hS hnT h3
     have hj : κ1 * τ * κ2 ∈ normalizer (R : Set P10) :=
-      hle (mul_mem (mul_mem (mem_sup_left hκ1) (mem_sup_right ⟨hτ, hτN⟩)) (mem_sup_left hκ2))
+      hle (mul_mem (mul_mem (Subgroup.mem_sup_left hκ1) (Subgroup.mem_sup_right ⟨hτ, hτN⟩)) (Subgroup.mem_sup_left hκ2))
     have hjR : κ1 * τ * κ2 * ε * (κ1 * τ * κ2)⁻¹ ∈ R := (mem_normalizer_iff.mp hj ε).mp (hAR hεA)
     have h5 := (List.all_eq_true.mp hv) _ ((hS.mem _).mp (hRK hjR))
     rw [← h1, ← h2, ← h3, ← h4, ← code_mul, ← code_mul, ← code_mul, ← code_mul,
@@ -604,17 +605,12 @@ theorem sq_mem_of_reps {G : Subgroup P10} {reps : List P10}
   rw [e]
   exact mul_mem (mul_mem hxr (psl29_normal r hrA _ hxr)) hrr
 
-theorem getD_mem_of_lt {α : Type*} {l : List α} {i : ℕ} (d : α) (hi : i < l.length) :
-    l.getD i d ∈ l := by
-  rw [List.getD_eq_getElem _ _ hi]
-  exact List.getElem_mem hi
-
 theorem entry_data {TL TLinv : List (List ℕ)} {Ks : List KData} {Es : List Entry}
     (hE : Core.entriesCheck TL TLinv Ks Es = true) {en : Entry} (hen : en ∈ Es) :
     Ks.getD en.k KData.dflt ∈ Ks ∧ Core.entryCheck TL TLinv (Ks.getD en.k KData.dflt) en = true := by
   have h1 := (List.all_eq_true.mp hE) en hen
   simp only [Bool.and_eq_true, decide_eq_true_eq] at h1
-  exact ⟨getD_mem_of_lt _ h1.1, h1.2⟩
+  exact ⟨getD_mem' _ h1.1, h1.2⟩
 
 theorem entry_E_sub {TL TLinv : List (List ℕ)} {D : KData} {en : Entry}
     (h : Core.entryCheck TL TLinv D en = true) : en.E.all TL.contains = true := by

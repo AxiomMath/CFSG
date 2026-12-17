@@ -134,7 +134,7 @@ theorem exists_good_member' (hs : Swap X x y) (hR : SwapSylow X y R) (hY : Mem3 
       calc diag y e = c * (k * diag y q₀ * k⁻¹) * c⁻¹ := hck
         _ = g * diag y q₀ * g⁻¹ := by rw [hg]; group
     refine ⟨conjSub g Y, hY.conj_of_commute hgy, ?_, ?_, ?_⟩
-    · apply AscHypOmega.mem_normalizer_of_conjSub_eq
+    · apply Asc77.ih8_mem_normalizer_of_conjSub_eq
       calc conjSub x (conjSub g Y) = conjSub (x * g) Y := (conjSub_mul _ _ _).symm
         _ = conjSub (g * x) Y := by rw [hgx]
         _ = conjSub g (conjSub x Y) := conjSub_mul _ _ _

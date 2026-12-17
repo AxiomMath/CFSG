@@ -2,6 +2,7 @@ module
 
 public import Certificates.Kernel.BabyMonster.CTIB.CosetQAlg
 public import Certificates.Data.Kernel.BabyMonster.CTIB.CosetQ
+import CFSG.Init.Data.Nat.Bitwise.Basic
 
 public section
 
@@ -22,7 +23,7 @@ theorem land_M22_lt (a : ℕ) : Nat.land a 4194303 < 2 ^ 22 :=
   lt_of_le_of_lt Nat.and_le_right (by decide)
 
 theorem land_M22_bit (a : ℕ) {i : ℕ} (hi : i < 22) : (Nat.land a 4194303).testBit i = a.testBit i := by
-  rw [land_eq, Nat.testBit_and, M22_eq, testBit_two_pow_sub_one', decide_eq_true hi, Bool.and_true]
+  rw [CFSG.raw_land, Nat.testBit_and, M22_eq, testBit_two_pow_sub_one', decide_eq_true hi, Bool.and_true]
 
 theorem xorFields_bit22 (S : ℕ) {v : ℕ} (hv : v < 2 ^ 22) {i : ℕ} (hi : i < 32) :
     (xorFields S v).testBit i = bx (fun m => v.testBit m && (fld32 S m).testBit i) 22 := by
@@ -124,11 +125,11 @@ theorem par_ctabK (G : Array ℕ) (hG : SymG G) (S a : ℕ) :
   have hq := land_M22_lt a
   have h32 : (32 : ℕ) = 22 + 10 := rfl
   rw [par32_bit, h32, bx_add, bx_false (n := 10) fun j _ => by
-      rw [land_eq, Nat.testBit_and, Nat.testBit_lt_two_pow (lt_of_lt_of_le hq
+      rw [CFSG.raw_land, Nat.testBit_and, Nat.testBit_lt_two_pow (lt_of_lt_of_le hq
         (Nat.pow_le_pow_right (by decide) (by omega))), Bool.and_false], Bool.xor_false]
   unfold quadA dsum
   refine bx_congr fun j hj => ?_
-  rw [land_eq, Nat.testBit_and, xorFields_bit22 _ hq (by omega), bx_and]
+  rw [CFSG.raw_land, Nat.testBit_and, xorFields_bit22 _ hq (by omega), bx_and]
   refine bx_congr fun m hm => ?_
   simp only [cc]
   rw [fld32_bit _ _ (by omega), Nat.add_comm, ctabK_bit _ _ hm (by omega), betaK_bit G hG,
@@ -168,7 +169,7 @@ theorem wordKF_eq (G : Array ℕ) (hG : SymG G) (S CT : List ℕ) : ∀ (st : Li
   | s :: st, acc, h => by
     have e : wordKF S CT (s :: st) acc =
         forceB (compAutF (nthN S s) (nthN CT s) acc) (fun a' => wordKF S CT st a') := rfl
-    rw [e, forceB_eq, h s List.mem_cons_self, compAutF_ctabK G hG,
+    rw [e, CFSG.KC.BenesW.forceB_eq, h s List.mem_cons_self, compAutF_ctabK G hG,
       wordKF_eq G hG S CT st _ fun s' hs' => h s' (List.mem_cons_of_mem _ hs')]
     rfl
 

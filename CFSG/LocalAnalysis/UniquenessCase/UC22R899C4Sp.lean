@@ -12,6 +12,8 @@ import CFSG.LocalAnalysis.UniquenessCase.UC22P2214c
 import CFSG.LocalAnalysis.UniquenessCase.UC22P22a
 import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Cert13
 import CFSG.SignalizerFunctorTheorem.McBride.Models.PSL2Even.Arithmetic
+import CFSG.Mathlib.Algebra.Ring.Parity
+import CFSG.Shared.Open.LocalVocabulary
 
 public section
 
@@ -130,7 +132,7 @@ theorem uc22r899c4_sp_of_scalar {D : Data G}
     intro X hXE
     obtain ⟨A, hA, hAel, hAc, -⟩ := uc22r899c4_exists_normalizing_copy hpp hp2 hr hr2
       (hXE.trans hEM) (hEel.isPGroup.to_le hXE) hBel (hBN X hXE)
-    exact UC6S846.le_pRank' hpp hA hAel (hAc.trans hBc)
+    exact GLTheoremA.S11.y10xE_le_pRank hpp hA hAel (hAc.trans hBc)
   have hzo : orderOf z = p := orderOf_eq_prime (hBel.2 z hzB) hz1
   obtain ⟨A, hA, hAel, hAc, hAD⟩ := uc22r899c4_exists_normalizing_copy hpp hp2 hr hr2 hEM
     hEel.isPGroup (hBel.mono (zpowers_le.2 hzB)) ((zpowers_le.2 hzB).trans (hBN E le_rfl))
@@ -146,7 +148,7 @@ theorem uc22r899c4_sp_of_scalar {D : Data G}
     rw [← hj]
     exact (show Commute _ z from (hzc _ hu).symm).zpow_right j
   have hMO : D.M ≤ normalizer (pCoreOf 2 D.M : Set G) :=
-    Subgroup.le_normalizer.trans (UC6S846.normalizer_le_normalizer_pCoreOf D.M)
+    Subgroup.le_normalizer.trans (RankThree.PartTwo.Sec19.SimsTheoremC.normalizer_le_normalizer_pCoreOf D.M)
   obtain ⟨A', hA'C, hA'le, ⟨eA⟩⟩ := UC6S846.exists_centralizing_copy hr hr2 hpp hp2
     (pCoreOf 2 D.M) A E (UC6S846.isPGroup_pCoreOf D.M) (hAM.trans hMO)
     (hEM.trans hMO) hAel.isPGroup hEel.isPGroup hAcomm
@@ -155,7 +157,7 @@ theorem uc22r899c4_sp_of_scalar {D : Data G}
   have hA'c : Nat.card A' = p ^ 1 := by
     rw [Nat.card_congr eA.toEquiv, hAc, Nat.card_zpowers, hzo, pow_one]
   have hΓ := h76p r hr E hEM hEel hEc
-    (lt_of_lt_of_le (by norm_num) (UC6S846.le_pRank' hpp (le_inf hA'M hA'C) hA'el hA'c))
+    (lt_of_lt_of_le (by norm_num) (GLTheoremA.S11.y10xE_le_pRank hpp (le_inf hA'M hA'C) hA'el hA'c))
     (fun X hXE _ => lt_of_lt_of_le (by norm_num) (hNX X hXE))
   exact hnot (h614 (UC6S846.sig_subset_sig1 hSg hns) r hr hr2 hrσ R hR E hEZ hEel hEc hΓ)
 

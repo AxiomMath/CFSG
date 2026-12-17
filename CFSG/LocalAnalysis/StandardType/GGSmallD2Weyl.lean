@@ -77,7 +77,7 @@ theorem false_of_linWeyl
       simpa using h
     obtain ⟨e⟩ := hE6e
     have hcard : Nat.card ↥AT = 51840 :=
-      (Nat.card_congr e.toEquiv).symm.trans card_coxeterE6_group
+      (Nat.card_congr e.toEquiv).symm.trans OrthF3.ct_od2_card_coxeterE6
     have hN : N = 7 := by
       rcases hcell with ⟨_, rfl⟩ | ⟨_, rfl⟩ | ⟨_, rfl⟩ <;>
         rcases X.finrank_T with h | h <;> omega

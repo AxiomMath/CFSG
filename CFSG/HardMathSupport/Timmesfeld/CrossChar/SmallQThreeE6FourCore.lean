@@ -3,6 +3,7 @@ module
 public import CFSG.HardMathSupport.Timmesfeld.CrossChar.SmallQThreeFactsSplit
 public import CFSG.HardMathSupport.Timmesfeld.CrossChar.E6ThreeSc
 public import Certificates.Certificate13614
+import CFSG.Monster.B.Classical.E6AdjointLie
 
 public section
 
@@ -167,15 +168,12 @@ theorem zpow_val_intCast {M : Type*} [Group M] {x : M} (hx : x ^ 3 = 1) (n : ℤ
   conv_rhs => rw [← Int.emod_add_mul_ediv n 3]
   rw [zpow_add, zpow_mul, zpow_ofNat, hx, one_zpow, mul_one]
 
-theorem cartan_E6_symm (i j : Fin Tag.E6.rank) : Tag.E6.cartan i j = Tag.E6.cartan j i := by
-  fin_cases i <;> fin_cases j <;> rfl
-
 theorem dV_e6InnerVec {ω : Kˣ} (hω : ω ^ 3 = 1) (i : Fin 5) :
     dV ω (e6InnerVec i) = torusElt .E6 K ⟨i.val, by have := i.2; decide +revert⟩ ω := by
   rw [torusElt_eq_rootDiagUnit, dV]
   congr 1
   funext j
-  rw [torV, e6InnerVec, zpow_val_intCast hω, cartan_E6_symm]
+  rw [torV, e6InnerVec, zpow_val_intCast hω, LieType.SeitzGeneration.ExcWideThree.rf_cartan_symm]
 
 theorem dV_e6InnerVec_mem {ω : Kˣ} (hω : ω ^ 3 = 1) (i : Fin 5) :
     dV ω (e6InnerVec i) ∈ adjointGroup .E6 K := by

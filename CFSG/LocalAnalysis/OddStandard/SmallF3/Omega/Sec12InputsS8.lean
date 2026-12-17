@@ -59,3 +59,17 @@ structure Sec128Coord {V : Type} [Group V] (V1 : Subgroup V) (φ : (Fin 5 → ZM
         K ⊓ V = ⊥ ∧ K ⊔ V = normalizer (V : Set G)
 
 end CFSG.OddStandard.SmallF3.Omega
+
+end
+
+namespace CFSG.OddStandard.SmallF3.Omega
+
+public lemma _root_.CFSG.OddStandard.SmallF3.Omega.Sec128Coord.map_zero' {V : Type} [Group V] {V1 : Subgroup V}
+    {φ : (Fin 5 → ZMod 2) → V} (hc : Sec128Coord V1 φ) : φ 0 = 1 := by
+  have h : φ 0 = φ 0 * φ 0 := by
+    simpa using hc.mul 0 0 kl_even_zero kl_even_zero
+  have h2 : φ 0 * 1 = φ 0 * φ 0 := by rw [mul_one]; exact h
+  have : (1 : V) = φ 0 := mul_left_cancel h2
+  exact this.symm
+
+end CFSG.OddStandard.SmallF3.Omega

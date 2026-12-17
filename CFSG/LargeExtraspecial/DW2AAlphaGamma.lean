@@ -3,6 +3,7 @@ module
 public import CFSG.LargeExtraspecial.DW2AAlphaLbar
 public import CFSG.LargeExtraspecial.DW2AAlphaCount
 public import CFSG.LargeExtraspecial.DW2ABeta
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 

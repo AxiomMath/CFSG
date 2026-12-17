@@ -5,6 +5,7 @@ public import CFSG.HardMathSupport.Dickson.Bal207.CoreFreeInner
 public import CFSG.HardMathSupport.Dickson.LocalTwoBalance.Cross.W2.SpTwoAux.Group
 public import CFSG.RankThree.PartOne.S11d.OrthSplitFixed
 public import CFSG.HardMathSupport.Dickson.LocalTwoBalance.Cross.Basic
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -96,7 +97,7 @@ theorem noNormalPPrime_supportedFixedDerived (hK : Nat.card K = 8) (hx : OddOrde
     (hQ : (polarBilin Q).Nondegenerate) (h4 : 4 ≤ finrank K (fixedSpace x)) :
     NoNormalPPrime 3 (supportedFixedDerived Q x) := by
   classical
-  have := charP_two hK
+  have := CFSG.charP_two_of_card_eight hK
   have hK4 : 4 ≤ Nat.card K := by omega
   have h3 : 3 ≤ finrank K (fixedSpace x) := by omega
   have hZ : ∀ z ∈ supportedFixedDerived Q x,
@@ -201,7 +202,7 @@ theorem noNormalPPrime_isometryCentralizer_inf_orthDerived (hK : Nat.card K = 8)
     (hpar : IsPlusType Q ↔ Even (finrank K V / 2)) :
     NoNormalPPrime 3 (isometryCentralizer Q x ⊓ orthDerived Q) := by
   classical
-  have := charP_two hK
+  have := CFSG.charP_two_of_card_eight hK
   set L := isometryCentralizer Q x ⊓ orthDerived Q with hLdef
   have hnb : ∀ f ∈ L, ∀ n ∈ (⊥ : Subgroup (V ≃ₗ[K] V)),
       f * n * f⁻¹ ∈ (⊥ : Subgroup (V ≃ₗ[K] V)) := by
@@ -263,7 +264,7 @@ theorem eq_one_of_commute_isometryCentralizer_inf (hK : Nat.card K = 8)
     (hGk : G ^ k = 1)
     (hcomm : ∀ f ∈ isometryCentralizer Q x ⊓ orthDerived Q, G * f = f * G) : G = 1 := by
   classical
-  have := charP_two hK
+  have := CFSG.charP_two_of_card_eight hK
   have hK4 : 4 ≤ Nat.card K := by omega
   have hxM : x ∈ isometryCentralizer Q x :=
     Subgroup.mem_inf.mpr ⟨hx.mem, Subgroup.mem_centralizer_singleton_iff.mpr rfl⟩
@@ -323,14 +324,14 @@ theorem noNormalPPrime_centralizer_projOrthDerived (hK : Nat.card K = 8)
     (hpar : IsPlusType Q ↔ Even (finrank K V / 2)) {a : ProjOrthDerived Q}
     (ha : orderOf a = 3) :
     NoNormalPPrime 3 (Subgroup.centralizer ({a} : Set (ProjOrthDerived Q))) := by
-  have := charP_two hK
+  have := CFSG.charP_two_of_card_eight hK
   have : Nontrivial V := Module.nontrivial_of_finrank_pos (R := K)
     (by have := three_le_finrank_of_singular hT; omega)
   obtain ⟨x, hx, hcent⟩ := exists_lift_of_orderOf_eq_three hK hQ hT ha
   have hinj : Function.Injective
       (QuotientGroup.mk' ((scalars K V).subgroupOf (orthDerived Q))) := piOrth_injective hQ
-  rw [hcent, centralizerImage, W2.noNormalPPrime_map_iff _ hinj,
-    ← W2.noNormalPPrime_map_iff _ (orthDerived Q).subtype_injective,
+  rw [hcent, centralizerImage, AQ2.noNormalPPrime_map_iff _ hinj,
+    ← AQ2.noNormalPPrime_map_iff _ (orthDerived Q).subtype_injective,
     Subgroup.subgroupOf_map_subtype]
   exact noNormalPPrime_isometryCentralizer_inf_orthDerived hK hx hQ hpar
 
@@ -345,7 +346,7 @@ theorem eq_one_of_conj_fixes_centralizer_projOrthDerived (hK : Nat.card K = 8)
       ∃ hy : G * (y : V ≃ₗ[K] V) * G⁻¹ ∈ orthDerived Q,
         (QuotientGroup.mk ⟨G * y * G⁻¹, hy⟩ : ProjOrthDerived Q) = QuotientGroup.mk y) :
     G = 1 := by
-  have := charP_two hK
+  have := CFSG.charP_two_of_card_eight hK
   have : Nontrivial V := Module.nontrivial_of_finrank_pos (R := K)
     (by have := three_le_finrank_of_singular hT; omega)
   obtain ⟨x, hx, hcent⟩ := exists_lift_of_orderOf_eq_three hK hQ hT ha

@@ -17,7 +17,7 @@ public import CFSG.LocalAnalysis.ComponentClassification.AschbacherTheorem3WeakC
 public import CFSG.LocalAnalysis.ComponentClassification.ExcSelectorOddAssembly
 public import CFSG.LocalAnalysis.ComponentClassification.RankTwoStandardDefs
 public import CFSG.LocalAnalysis.ComponentClassification.UnbalancedCatalogG2EvenCanonicalField
-public import CFSG.Walter.PSL2Facts
+public import CFSG.Walter.PSL2Facts.FieldAut
 
 public section
 

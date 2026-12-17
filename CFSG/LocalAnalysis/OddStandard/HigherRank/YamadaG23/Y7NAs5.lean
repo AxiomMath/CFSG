@@ -42,7 +42,7 @@ theorem case1_direct (h : NtAbs t g Lam P S U P1)
       _ = Nat.card ↥(conjSub t (centIn P1 Lam) ⊔ centIn P1 Lam) := hcard_sup.symm
   have hsup : conjSub t (centIn P1 Lam) ⊔ centIn P1 Lam = normIn P1 Lam :=
     Subgroup.eq_of_le_of_card_ge hle hcard
-  rw [conjSub_conjSub_of_sq h.t_sq]
+  rw [conjSub_self_conjSub_of_sq_one h.t_sq]
   exact ⟨hsup, by simpa [inf_comm] using h.Z1_inf_U0,
     fun u hu v hv => (h.Z1_comm_U0 v hv u hu).symm⟩
 

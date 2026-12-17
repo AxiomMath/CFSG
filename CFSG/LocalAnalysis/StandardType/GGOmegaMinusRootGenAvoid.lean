@@ -16,6 +16,7 @@ import CFSG.LocalAnalysis.StandardType.GGOmegaMinusRootGenConj
 import CFSG.LocalAnalysis.StandardType.GGOmegaMinusRootGenComp
 import CFSG.LocalAnalysis.StandardType.GGOmegaMinusRootGenGen
 import CFSG.LocalAnalysis.StandardType.GGOmegaMinusRootGenEichler
+import CFSG.Mathlib.Data.Fin.Basic
 
 public section
 
@@ -49,10 +50,10 @@ theorem ggTorusRootGenAvoidKG_statedOmegaMinus
     rw [← hζo]
     exact pow_orderOf_eq_one ζ
   have hshort : ∀ i j : Fin m, i ≠ j →
-      (OmegaPilot.siegelBlockGL K (Equiv.swap i j).support).map
+      (OmegaPilot.siegelBlockGL K (Equiv.swap i j).supportFinset).map
         (F4Pilot.coordEmbedGL (kOmMEmb m) kOmMEmb_injective) = omMinusShortBlock K i j := by
     intro i j hij
-    rw [Equiv.Perm.support_swap hij]
+    rw [Equiv.Perm.supportFinset_swap hij]
     rfl
   have hW₁ : ∀ l : Fin m, ∃ w : StatedOmega (StatedQuadMinus (m + 1) K b c),
       (w : GL (Fin (m + 1 - 1) ⊕ Fin (m + 1 - 1) ⊕ Fin 2) K) ∈ omMinusLongBlock K b c l ∧
@@ -63,7 +64,7 @@ theorem ggTorusRootGenAvoidKG_statedOmegaMinus
   have hW₂ : ∀ σ : {σ : Equiv.Perm (Fin m) // σ.IsSwap},
       ∃ w : StatedOmega (StatedQuadMinus (m + 1) K b c),
         (w : GL (Fin (m + 1 - 1) ⊕ Fin (m + 1 - 1) ⊕ Fin 2) K) ∈
-          (OmegaPilot.siegelBlockGL K σ.1.support).map
+          (OmegaPilot.siegelBlockGL K σ.1.supportFinset).map
             (F4Pilot.coordEmbedGL (kOmMEmb m) kOmMEmb_injective) ∧
         ∀ x, w * omMinusTorus b c hζ x * w⁻¹ = omMinusTorus b c hζ (permAut σ.1 x) := by
     intro σ
@@ -103,14 +104,14 @@ theorem ggTorusRootGenAvoidKG_statedOmegaMinus
     Sum.elim
       (fun l => (omMinusLongBlock K b c l).subgroupOf
         (StatedOmega (StatedQuadMinus (m + 1) K b c)))
-      fun σ => ((OmegaPilot.siegelBlockGL K σ.1.support).map
+      fun σ => ((OmegaPilot.siegelBlockGL K σ.1.supportFinset).map
         (F4Pilot.coordEmbedGL (kOmMEmb m) kOmMEmb_injective)).subgroupOf
           (StatedOmega (StatedQuadMinus (m + 1) K b c))
   have hS₂ : ∀ i j : Fin m, ∀ hij : i ≠ j,
       S (Sum.inr ⟨Equiv.swap i j, i, j, hij, rfl⟩) =
         (omMinusShortBlock K i j).subgroupOf (StatedOmega (StatedQuadMinus (m + 1) K b c)) := by
     intro i j hij
-    show ((OmegaPilot.siegelBlockGL K (Equiv.swap i j).support).map
+    show ((OmegaPilot.siegelBlockGL K (Equiv.swap i j).supportFinset).map
         (F4Pilot.coordEmbedGL (kOmMEmb m) kOmMEmb_injective)).subgroupOf
           (StatedOmega (StatedQuadMinus (m + 1) K b c)) =
       (omMinusShortBlock K i j).subgroupOf (StatedOmega (StatedQuadMinus (m + 1) K b c))
@@ -223,7 +224,7 @@ theorem ggTorusRootGenAvoidKG_statedOmegaMinus
       exact ⟨_, Subgroup.mem_iSup_of_mem _ (Subgroup.mem_iSup_of_mem hne hgS), rfl⟩
     have k₁ : Fin m := ⟨0, by omega⟩
     rcases j₀ with l | ⟨σ₀, a, a', haa, rfl⟩
-    · obtain ⟨k₀, hk₀, -⟩ := SymplecticPilot.exists_ne_ne_of_three_le hm l l
+    · obtain ⟨k₀, hk₀, -⟩ := exists_ne_ne hm l l
       exact statedOmega_quadMinus_le_of_eichler hirr (by omega)
         (fun i j hij t => hmemS i j hij Sum.inr_ne_inl _
           (eichler_root_mem_omMinusShortBlock (b := b) (c := c) hij t)) k₀
@@ -235,7 +236,7 @@ theorem ggTorusRootGenAvoidKG_statedOmegaMinus
         (fun u w hu hw => hmemL k₁ Sum.inl_ne_inr _
           (eichler_plane_mem_omMinusLongBlock hirr k₁ hu hw))
       have h' : Equiv.swap i j = Equiv.swap a a' := congrArg Subtype.val (Sum.inr_injective h)
-      rw [← Equiv.Perm.support_swap hij, ← Equiv.Perm.support_swap haa, h']
+      rw [← Equiv.Perm.supportFinset_swap hij, ← Equiv.Perm.supportFinset_swap haa, h']
 
 theorem ggTorusRootGenAvoidKG_omegaMinus
     {K : Type} [Field K] [Finite K]

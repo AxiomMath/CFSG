@@ -69,7 +69,7 @@ theorem twistedTorus_conj_diagramMap_inv [IsAlgClosed L] (Fr : L →+* L)
   obtain ⟨hxT, hxF⟩ := mem_twistedTorusOf.1 hx
   refine mem_twistedTorusOf.2 ⟨?_, ?_⟩
   · obtain ⟨a, rfl⟩ := exists_rootDiagUnit_eq_of_mem_torusGroup hxT
-    rw [d4Minus_h90_conj]
+    rw [LocalAnalysis.UniquenessCase.PartOne.Section8.TrialityL7.diagramMap_conj_rootDiagUnit_l7t]
     exact rootDiagUnit_mem_torusGroup _
   · have hc : Commute (diagramMap TwistTag.D4 L) (trialityOpposition L) :=
       diagramMap_comm_trialityOpposition

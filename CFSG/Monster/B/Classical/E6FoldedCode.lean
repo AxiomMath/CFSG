@@ -1,13 +1,11 @@
 module
 
 public import CFSG.Monster.B.Classical.E6FoldedData
+import CFSG.Mathlib.Data.List.Basic
 
 public noncomputable section
 
 namespace CFSG.Monster.B.Classical.E6Folded
-
-theorem getD_ofFn {n : ℕ} (f : Fin n → ℤ) (j : Fin n) : (List.ofFn f).getD j 0 = f j := by
-  rw [List.getD_eq_getElem _ _ (by simp), List.getElem_ofFn]
 
 theorem ofFn_pv {a : ℕ} (ha : a < 24) : List.ofFn (pv a) = ptList.getD a [] := by
   have hmem : ptList.getD a [] ∈ ptList := by
@@ -20,7 +18,7 @@ theorem ofFn_pv {a : ℕ} (ha : a < 24) : List.ofFn (pv a) = ptList.getD a [] :=
 
 theorem pv_of_ofFn {v : Fin 6 → ℤ} {b : ℕ} (h : List.ofFn v = ptList.getD b []) : pv b = v := by
   funext j
-  rw [pv, ← h, getD_ofFn]
+  rw [pv, ← h, getD_ofFn_eq]
 
 theorem pv_23 : pv 23 = θ := pv_of_ofFn theta_eq
 

@@ -43,7 +43,7 @@ theorem qhatOf_autSub_le_of_restrict {W : Type} [CommGroup W] [Finite W] {X : Su
   have h3 : kq (autSub X U) 3 ≤
       kq ((autSub (autSub X VT) (U.subgroupOf VT)).map
         (congrHomR7 (Subgroup.subgroupOfEquivOfLe hUV))) 3 :=
-    kq_le_kq_of_le216 (map_autSub_autSub_leR7 hUV) 3
+    kq_le_of_leE (map_autSub_autSub_leR7 hUV) 3
   exact h3.trans (h2.trans h)
 
 end Transport

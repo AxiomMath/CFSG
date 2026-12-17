@@ -4,6 +4,9 @@ public import CFSG.GH74.GLS.Stage2.Signalizer.Ivk8P4S55BTSp4L2
 public import CFSG.GH74.GLS.Stage2.Signalizer.Ivk8P4S55BTL4G4
 public import CFSG.GH74.GLS.Stage2.Signalizer.Ivk8P4S55BTL4L
 public import CFSG.GH74.GLS.Stage2.Signalizer.Odd87SympL4Surv
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
+import CFSG.Shared.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -65,8 +68,8 @@ theorem eq_of_mem_commutator {I : Subgroup (projectiveSL 4 F)}
     obtain ⟨t, ht, hta⟩ := hc a ha
     obtain ⟨t', ht', htb⟩ := hc b hb
     show φ ⁅a, b⁆ = ⁅a, b⁆
-    rw [map_commutatorElement, hta, htb, commutator_central_left ht,
-      commutator_central_right ht']
+    rw [map_commutatorElement, hta, htb, commutatorElement_central_mul_left ht,
+      comm_central_mul_right ht']
   exact fun s hs => hle hs
 
 theorem transpose_mul_of_graph {A : GL (Fin 4) F} {s : SpecialLinearGroup (Fin 4) F}
@@ -82,11 +85,11 @@ theorem transpose_mul_of_graph {A : GL (Fin 4) F} {s : SpecialLinearGroup (Fin 4
     rw [hS, ← map_inv]
     rfl
   rw [hg] at hm
-  have hA1 := inv_mul_self A
-  have hA2 := mul_inv_self A
+  have hA1 := coe_inv_mul A
+  have hA2 := coe_mul_inv A
   have hss : (S : Matrix (Fin 4) (Fin 4) F)ᵀ * ((S⁻¹ : GL (Fin 4) F) :
       Matrix (Fin 4) (Fin 4) F)ᵀ = 1 := by
-    rw [← transpose_mul, inv_mul_self, transpose_one]
+    rw [← transpose_mul, coe_inv_mul, transpose_one]
   have e1 : ((S⁻¹ : GL (Fin 4) F) : Matrix (Fin 4) (Fin 4) F)ᵀ =
       ((A⁻¹ : GL (Fin 4) F) : Matrix (Fin 4) (Fin 4) F) * (S : Matrix (Fin 4) (Fin 4) F) *
         (A : Matrix (Fin 4) (Fin 4) F) := by

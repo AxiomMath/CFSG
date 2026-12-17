@@ -82,10 +82,10 @@ theorem spin6_chain_frame (hp2 : p ≠ 2) (hq : 5 ≤ p ^ f)
       rw [← e] at hc02V
       exact hadjV.2.1 hc02V
     · exact fun e => hadjV.1 e.symm
-    · exact modelInvComm_of_commutes hodd hiN hj (commutes_symm hcV)
+    · exact modelInvComm_of_commutes hodd hiN hj (Generic.Commutes.symm hcV)
     · exact (ModelInvComm.of_adj hadjV).symm'
     · intro hiff
-      exact hadjV.2.1 (commutes_symm (hiff.mp (commutes_symm hcV)))
+      exact hadjV.2.1 (Generic.Commutes.symm (hiff.mp (Generic.Commutes.symm hcV)))
   let R : ℕ → Subgroup (spinGroup (quadPlus (2 + 4) (GaloisField p f))) := fun a =>
     if a = 0 then R0 else if a = 1 then R1 else R2
   have hR0 : R 0 = R0 := by simp [R]

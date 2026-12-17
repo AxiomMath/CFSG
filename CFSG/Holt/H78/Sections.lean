@@ -48,7 +48,7 @@ theorem exists_mem_fixSet_of_le_stabilizer {P : Subgroup G} (hP : IsPGroup 2 P) 
 theorem mem_of_mem_longInvAt_of_mem_stabilizer {t : G} {α : Ω} (ht : t ∈ longInvAt G Ω α)
     {Λ : Set Ω} [Finite Λ] (hΛ : Odd (Nat.card Λ)) (htΛ : t ∈ stabilizer G Λ) : α ∈ Λ := by
   obtain ⟨ω, hωΛ, hω⟩ := exists_mem_fixSet_of_le_stabilizer
-    (isPGroup_zpowers_of_orderOf_eq_two ht.1.1) hΛ (Subgroup.zpowers_le.mpr htΛ)
+    (isPGroup_zpowers_of_orderOf_two ht.1.1) hΛ (Subgroup.zpowers_le.mpr htΛ)
   rw [fixSet_zpowers] at hω
   rwa [← (smul_eq_iff_of_mem_longInvAt ht ω).mp hω]
 

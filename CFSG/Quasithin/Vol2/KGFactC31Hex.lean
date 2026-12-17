@@ -4,6 +4,13 @@ module
 public import CFSG.Quasithin.Vol2.KGFactC31OrbSound
 public import CFSG.Quasithin.MS93.ASIrrHeart
 import CFSG.GroupTheory.PCore.OpenTransport
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating.KleinFour
+import CFSG.Mathlib.Combinatorics.SimpleGraph.IncMatrix
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Mathlib.Data.ZMod.Defs
+import CFSG.Mathlib.GroupTheory.IsPerfect
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Alternating_2
 
 public section
 
@@ -223,7 +230,7 @@ theorem image_ovoid (g : ↥(ovStab hv)) (i : Fin 6) :
 
 theorem eMat_eq_one_of_ovPerm (g : ↥(ovStab hv)) (h1 : ovPerm hv g = 1) :
     eMat hv ⟨g, g.2.1⟩ = 1 := by
-  apply matrix_ext_mulVec
+  apply mat_ext_mulVec
   intro c
   rw [Matrix.one_mulVec]
   by_cases hc : c = 0
@@ -234,18 +241,6 @@ theorem eMat_eq_one_of_ovPerm (g : ↥(ovStab hv)) (h1 : ovPerm hv g = 1) :
   refine huniq _ ?_ ?_
   · rw [← hfix i]; exact Finset.mem_image_of_mem _ hi
   · rw [← hfix j]; exact Finset.mem_image_of_mem _ hj
-
-theorem eq_top_of_isPGroup_quot' {X : Type*} [Group X] [Finite X] [Group.IsPerfect X]
-    (N : Subgroup X) [N.Normal] (h : IsPGroup 2 (X ⧸ N)) : N = ⊤ := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  rw [← QuotientGroup.subsingleton_iff]
-  by_contra hnt
-  rw [not_subsingleton_iff_nontrivial] at hnt
-  have : Group.IsNilpotent (X ⧸ N) := h.isNilpotent
-  exact Group.IsPerfect.not_isSolvable (X ⧸ N) inferInstance
-
-theorem pCoreOf_subgroupOf' {G : Type*} [Group G] (L : Subgroup G) :
-    (pCoreOf 2 L).subgroupOf L = CFSG.pCore 2 ↥L := CFSG.openPCoreOf_subgroupOf 2 L
 
 theorem eq_or_eq_of_section' {G : Type*} [Group G] {L V Z : Subgroup G} {B : Type*} [Group B]
     (β : ↥V →* B) (hker : β.ker = Z.subgroupOf V) (act : ↥L → B → B)
@@ -283,50 +278,6 @@ theorem eq_or_eq_of_section' {G : Type*} [Group G] {L V Z : Subgroup G} {B : Typ
     rw [hvw]
     exact W.mul_mem hw (hZW (by simpa using hk))
 
-theorem isQuasisimple_of_simple {X : Type*} [Group X] (hs : IsSimpleGroup X)
-    (hnc : ∃ x y : X, x * y ≠ y * x) : CFSG.IsQuasisimple X := by
-  have hcent : Subgroup.center X = ⊥ := by
-    rcases hs.eq_bot_or_eq_top_of_normal (Subgroup.center X) with h | h
-    · exact h
-    · exfalso
-      obtain ⟨x, y, hxy⟩ := hnc
-      have : x ∈ Subgroup.center X := by rw [h]; trivial
-      exact hxy (Subgroup.mem_center_iff.mp this y).symm
-  have hperf : Group.IsPerfect X := by
-    rcases hs.eq_bot_or_eq_top_of_normal (commutator X) with h | h
-    · exfalso
-      obtain ⟨x, y, hxy⟩ := hnc
-      apply hxy
-      have : x * y * x⁻¹ * y⁻¹ ∈ commutator X := Subgroup.commutator_mem_commutator
-        (Subgroup.mem_top x) (Subgroup.mem_top y)
-      rw [h, Subgroup.mem_bot] at this
-      calc x * y = x * y * x⁻¹ * y⁻¹ * (y * x) := by group
-        _ = y * x := by rw [this, one_mul]
-    · exact ⟨h⟩
-  let e : X ⧸ Subgroup.center X ≃* X :=
-    (QuotientGroup.quotientMulEquivOfEq hcent).trans QuotientGroup.quotientBot
-  have := hs
-  refine ⟨hperf, e.isSimpleGroup, ?_⟩
-  obtain ⟨x, y, hxy⟩ := hnc
-  refine ⟨e.symm x, e.symm y, fun h => hxy ?_⟩
-  have := congrArg e h
-  simpa using this
-
-theorem alt6_simple : IsSimpleGroup (alternatingGroup (Fin 6)) :=
-  alternatingGroup.isSimpleGroup (by simp)
-
-theorem alt6_nonabelian : ∃ x y : alternatingGroup (Fin 6), x * y ≠ y * x := by
-  refine ⟨⟨Equiv.swap 0 1 * Equiv.swap 1 2, Equiv.Perm.mem_alternatingGroup.mpr (by decide)⟩,
-    ⟨Equiv.swap 1 2 * Equiv.swap 2 3, Equiv.Perm.mem_alternatingGroup.mpr (by decide)⟩,
-    fun h => ?_⟩
-  have := congrArg Subtype.val h
-  revert this
-  decide
-
-theorem card_alt6 : Nat.card (alternatingGroup (Fin 6)) = 360 := by
-  rw [Nat.card_eq_fintype_card, card_alternatingGroup, Fintype.card_fin]
-  decide
-
 variable [Finite Γ]
 
 @[expose] noncomputable def coords : ↥(eSub hv) ≃* Multiplicative (Fin 4 → ZMod 2) :=
@@ -361,23 +312,6 @@ theorem ovPerm_eq_one_iff (g : ↥(ovStab hv)) :
     rw [ovImg, h1]
     simp
 
-theorem eq_alt6_of_card {H : Subgroup (Equiv.Perm (Fin 6))} (h : Nat.card H = 360) :
-    H = alternatingGroup (Fin 6) := by
-  have hi : H.index = 2 := by
-    have h1 := H.card_mul_index
-    rw [h, Nat.card_eq_fintype_card, Fintype.card_perm, Fintype.card_fin] at h1
-    have : Nat.factorial 6 = 720 := by decide
-    omega
-  have hle : alternatingGroup (Fin 6) ≤ H := by
-    rw [← Equiv.Perm.closure_three_cycles_eq_alternating, Subgroup.closure_le]
-    intro c hc
-    have h3 : c ^ 3 = 1 := by rw [← hc.orderOf]; exact pow_orderOf_eq_one c
-    have hc4 : c = (c ^ 2) ^ 2 := by
-      rw [← pow_mul, show 2 * 2 = 3 + 1 by norm_num, pow_add, h3, one_mul, pow_one]
-    rw [SetLike.mem_coe, hc4]
-    exact Subgroup.sq_mem_of_index_two hi _
-  exact (Subgroup.eq_of_le_of_card_ge hle (by rw [h, card_alt6])).symm
-
 omit [Finite Γ] in
 theorem exists_ovAlt {L : Subgroup Γ} (hLs : L ≤ ovStab hv) (hVL : eSub hv ≤ L)
     (hC : L ⊓ Subgroup.centralizer (eSub hv : Set Γ) ≤ eSub hv) (hcard : Nat.card L = 360 * 16) :
@@ -399,7 +333,7 @@ theorem exists_ovAlt {L : Subgroup Γ} (hLs : L ≤ ovStab hv) (hVL : eSub hv �
       exact eSub_comm hv _ _ hy hx
   have hcardV : Nat.card (eSub hv) = 16 := by rw [card_eSub]; norm_num
   have hrange : α₀.range = alternatingGroup (Fin 6) := by
-    apply eq_alt6_of_card
+    apply eq_alternatingGroup_of_card
     have h1 := Subgroup.card_eq_card_quotient_mul_card_subgroup α₀.ker
     rw [Nat.card_congr (QuotientGroup.quotientKerEquivRange α₀).toEquiv, hker₀,
       Nat.card_congr (Subgroup.subgroupOfEquivOfLe hVL).toEquiv, hcardV, hcard] at h1
@@ -472,7 +406,7 @@ theorem isAltBlockType_of_ovoids {L : Subgroup Γ} (hLs : L ≤ ovStab hv) (hper
     set y := Multiplicative.toAdd (β₀ ⟨x, hxV⟩) with hydef
     have hyy : ∀ z : AltHeart 6, z + z = 0 := fun z => by
       obtain ⟨c, rfl⟩ := hmap_surjective z
-      rw [← map_add, add_self_zmod2, map_zero]
+      rw [← map_add, inv_add_self_fin, map_zero]
     have hneg : ∀ z : AltHeart 6, -z = z := fun z => neg_eq_of_add_eq_zero_right (hyy z)
     let Y : AddSubgroup (AltHeart 6) :=
       { carrier := {0, y}
@@ -577,7 +511,7 @@ theorem isAltBlockType_of_ovoids {L : Subgroup Γ} (hLs : L ≤ ovStab hv) (hper
     (QuotientGroup.quotientMulEquivOfEq hpk.symm).trans
       (QuotientGroup.quotientKerEquivOfSurjective α hsurj)
   have hshort : IsShort2 L := by
-    refine ⟨fun N _ hN => eq_top_of_isPGroup_quot' N hN, ?_, ⟨?_, ?_⟩, Or.inl ?_, ?_⟩
+    refine ⟨fun N _ hN => eq_top_of_isPGroup_quot N hN, ?_, ⟨?_, ?_⟩, Or.inl ?_, ?_⟩
     · unfold CharTwo
       rw [hO]
       exact hC
@@ -589,10 +523,10 @@ theorem isAltBlockType_of_ovoids {L : Subgroup Γ} (hLs : L ≤ ovStab hv) (hper
       rw [sq]
       exact eSub_sq hv x hx
     · have hs : IsSimpleGroup (↥L ⧸ CFSG.pCore 2 ↥L) := by
-        have := alt6_simple
+        have := isSimpleGroup_alt6
         exact eQ.isSimpleGroup
-      refine isQuasisimple_of_simple hs ?_
-      obtain ⟨x, y, hxy⟩ := alt6_nonabelian
+      refine H13.S126T2.isQuasisimple_of_simple_nc hs ?_
+      obtain ⟨x, y, hxy⟩ := LocalAnalysis.GLTheoremB.Prop95Iv.alt_six_nonabelian
       refine ⟨eQ.symm x, eQ.symm y, fun h => hxy ?_⟩
       have := congrArg eQ h
       simpa using this

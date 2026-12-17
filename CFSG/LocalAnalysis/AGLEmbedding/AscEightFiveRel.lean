@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.AGLEmbedding.AscEightFive
+import CFSG.Shared.RankThree.PartOne.S9.Defs
 
 public section
 
@@ -30,7 +31,7 @@ theorem isSylowTwoOf_barM_inf_of_isPGroup (hS : IsPGroup 2 S) (hL : IsTwoPrimeCo
     (hsyl : IsSylowTwoOf (S ⊓ L) L) : IsSylowTwoOf (barM X S ⊓ barM X L) (barM X L) := by
   have h1 := isSylowTwoOf_map (isSylowTwoOf_subgroupOf hsyl hL.le)
     (QuotientGroup.mk' (CFSG.pCore 2 ↥X))
-  refine isSylowTwoOf_of_le h1 ?_ inf_le_right
+  refine H13.F431.TwoF4.sylowTwoOf_of_le h1 ?_ inf_le_right
     ((AscEightFour.barM_isPGroup hS).to_le inf_le_left)
   exact le_inf (Subgroup.map_mono fun x hx => hx.1) (Subgroup.map_mono fun x hx => hx.2)
 
@@ -41,7 +42,7 @@ theorem isSylowTwoOf_of_mem_orbitFS_of_isPGroup (hS : IsPGroup 2 S)
   obtain ⟨t, ht, rfl⟩ := mem_orbitFS.mp hA
   have h1 := isSylowTwoOf_map (isSylowTwoOf_barM_inf_of_isPGroup hS hL hsyl)
     (MulAut.conj t).toMonoidHom
-  refine isSylowTwoOf_of_le h1 ?_ inf_le_right
+  refine H13.F431.TwoF4.sylowTwoOf_of_le h1 ?_ inf_le_right
     ((AscEightFour.barM_isPGroup hS).to_le inf_le_left)
   rintro _ ⟨x, hx, rfl⟩
   refine ⟨?_, ⟨x, hx.2, rfl⟩⟩
@@ -184,7 +185,7 @@ theorem inClassX_of_rel (hLF : CFSG.CGT.PushingUpLit.AschbacherLocalFactorizatio
     exact fun x hx => hC C hCS hC0 hCc hx.2
   obtain ⟨Y, hY, hYM⟩ := hLF.relative
     (LocalCGT.kProper_of_isKGroup (AscEightFour.isKGroup_mono hK hHX))
-    (LocalCGT.isCharacteristicP_of_charTwo (charTwo_of_le_of_charTwo hX twoCore_le_hGrp5 hHX))
+    (GH74.QTGen4.U42.VertexGen4.isCharP_of_charTwo (charTwo_of_le_of_charTwo hX twoCore_le_hGrp5 hHX))
     (LocalCGT.isSylowOf_of_isSylowTwoOf
       (isSylowTwoOf_hGrp5_of_isPGroup hS hSX hQS hL hsyl))
     ((LocalCGT.centralizer_inf_le_cgsIn hS hS1).trans (hcg.trans le_sup_right))

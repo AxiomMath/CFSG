@@ -143,21 +143,21 @@ theorem sporMidAt_Th_five :
     SporMidAt (NativeSporadic.Carrier .Th) 5 := by
   have : Fact (Nat.Prime 5) := ⟨by norm_num⟩
   have hc : Nat.card (NativeSporadic.Carrier .Th) = 90745943887872000 :=
-    CFSG.RankThree.PartOne.CTP.card_Th
+    CFSG.Sporadic.Th.card_nativeTh_kernel
   have : Finite (NativeSporadic.Carrier .Th) := Nat.finite_of_card_ne_zero (by rw [hc]; norm_num)
   obtain ⟨x, y, h, hx, hy, hz, hzx, hzy, hQ, hhx, hhy, hhz⟩ :=
     (spec2 248).cubic_of_check thSylow5HData Certificates.certificate9416.2.2.2.1
   exact sporMidAt_of_cubic (X := NativeSporadic.Th) hx hy hz hzx hzy hQ
-    (by rw [CFSG.RankThree.PartOne.CTP.card_Th]; norm_num) hhx hhy hhz (by decide +revert)
+    (by rw [CFSG.Sporadic.Th.card_nativeTh_kernel]; norm_num) hhx hhy hhz (by decide +revert)
 
 theorem sporMidAt_ON_seven :
     SporMidAt (NativeSporadic.Carrier .ONan) 7 := by
   have : Fact (Nat.Prime 7) := ⟨by norm_num⟩
-  have hc : Nat.card (NativeSporadic.Carrier .ONan) = 460815505920 := CFSG.Sporadic.ON.card_ON
+  have hc : Nat.card (NativeSporadic.Carrier .ONan) = 460815505920 := CFSG.Sporadic.ON.card_ON_eq
   have : Finite (NativeSporadic.Carrier .ONan) := Nat.finite_of_card_ne_zero (by rw [hc]; norm_num)
   obtain ⟨x, y, h, hx, hy, hz, hzx, hzy, hQ, hhx, hhy, hhz⟩ :=
     (spec3 154).cubic_of_check onSylow7HData Certificates.certificate9416.2.2.2.2
   exact sporMidAt_of_cubic (X := NativeSporadic.ON) hx hy hz hzx hzy hQ
-    (by rw [CFSG.Sporadic.ON.card_ON]; norm_num) hhx hhy hhz (by decide +revert)
+    (by rw [CFSG.Sporadic.ON.card_ON_eq]; norm_num) hhx hhy hhz (by decide +revert)
 
 end CFSG.AGLEmbedding

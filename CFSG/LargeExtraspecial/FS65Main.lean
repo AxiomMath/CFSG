@@ -19,7 +19,7 @@ variable {G : Type} [Group G] [Finite G] (S : Setting G)
 
 theorem z_mem_center_of_isolated (hO : timmesfeldOddCore G = ⊥)
     (hiso : ∀ g : G, g * S.z * g⁻¹ ∈ S.M → g * S.z * g⁻¹ = S.z) : S.z ∈ center G := by
-  obtain ⟨N, hNn, hNodd, hN⟩ := S10.exists_odd_normal_of_isolated S.z S.z_ne_one S.z_mul_z
+  obtain ⟨N, hNn, hNodd, hN⟩ := RankThree.PartOne.FIS.WidthOne.exists_odd_normal S.z S.z_ne_one S.z_mul_z
     fun g hg => hiso g (S.mem_M_iff.mpr hg)
   have hNle : N ≤ timmesfeldOddCore G :=
     le_sSup (show N ∈ {N : Subgroup G | N.Normal ∧ Odd (Nat.card N)} from ⟨hNn, hNodd⟩)

@@ -57,7 +57,7 @@ theorem ronOdd5_extremal (hyp : HypF_4_4 κ 2 f Gp M₁ M₂) {s : E} (_hsM : s 
     Subgroup.mem_centralizer_singleton_iff.mpr rfl
   have hsR : s ∈ R := by
     have hX : IsPGroup 2 (Subgroup.zpowers s) :=
-      CFSG.Quasithin.H13.U4Par.isPGroup_zpowers_of_pow (k := 1) (by rw [pow_one, pow_two, hs2])
+      ComponentClassification.HSFLit.Sec8.isPGroup_zpowers_of_pow (a := 1) (by rw [pow_one, pow_two, hs2])
     have hc : ∀ r ∈ R, s * r * s⁻¹ = r := fun r hr => by
       have := Subgroup.mem_centralizer_singleton_iff.mp (hR.1 hr)
       calc s * r * s⁻¹ = (r * s) * s⁻¹ := by rw [this]

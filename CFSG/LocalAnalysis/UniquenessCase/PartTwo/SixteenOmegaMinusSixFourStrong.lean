@@ -28,7 +28,6 @@ public import CFSG.LieType.SeitzGeneration.ExcWideThree.Parrott.D4Graph.A2Nonspl
 public import CFSG.LieType.SeitzGeneration.OuterLinearCat
 public import CFSG.LinearAlgebra.RootGroupSL.SLFacts
 public import CFSG.LocalAnalysis.ComponentClassification.HarrisLit82T1C3Props
-public import CFSG.LocalAnalysis.ComponentClassification.HarrisLit82T1S73Props
 public import CFSG.LocalAnalysis.ComponentClassification.HarrisLit82T1S74Defs
 public import CFSG.LocalAnalysis.ComponentClassification.HarrisLit82T1Solomon
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.AltBig.Final
@@ -56,8 +55,6 @@ public import CFSG.Models.Transport
 public import CFSG.Quasithin.Background.B69Comp2
 public import CFSG.Quasithin.Background.B69Main
 public import CFSG.Quasithin.Background.B69Struct
-public import CFSG.Quasithin.Background.C116Two.FixMod
-public import CFSG.Quasithin.Background.C116Two.NatLin2Linear
 public import CFSG.Quasithin.Background.HFixSylBase
 public import CFSG.Quasithin.Background.HModelTransp
 public import CFSG.Quasithin.EmptyFaithful.S14113bMain

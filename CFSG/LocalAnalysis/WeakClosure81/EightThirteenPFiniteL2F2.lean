@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.WeakClosure81.EightThirteenPShapes
 public import CFSG.Quasithin.Vol2.GoldschmidtP778A5S5Cls
+import CFSG.Mathlib.Algebra.Ring.Int.Units
 
 public section
 
@@ -62,19 +63,13 @@ private noncomputable def wc813fl2f2_permHom {Y : Type} [Group Y] (L : Subgroup 
   (wc813fl2f2_autPerm : MulAut (alternatingGroup (Fin 5)) →* Perm (Fin 5)).comp
     (MulAut.congr e : MulAut ↥L →* MulAut (alternatingGroup (Fin 5)))
 
-private theorem wc813fl2f2_congr_conj {X Z : Type} [Group X] [Group Z] (f : X ≃* Z) (x : X) :
-    MulAut.congr f (MulAut.conj x) = MulAut.conj (f x) := by
-  ext z
-  show f ((MulAut.conj x) (f.symm z)) = MulAut.conj (f x) z
-  simp only [MulAut.conj_apply, map_mul, map_inv, MulEquiv.apply_symm_apply]
-
 private theorem wc813fl2f2_permHom_conjAut_mem {Y : Type} [Group Y] (L : Subgroup Y)
     (e : ↥L ≃* alternatingGroup (Fin 5)) {b : Y} (hbL : b ∈ L)
     (hbN : b ∈ normalizer (L : Set Y)) :
     wc813fl2f2_permHom L e (wc813fl2f2_conjAut L b hbN) = (e ⟨b, hbL⟩ : Perm (Fin 5)) := by
   rw [wc813fl2f2_conjAut_mem_eq L hbL hbN]
   show wc813fl2f2_autPerm (MulAut.congr e (MulAut.conj ⟨b, hbL⟩)) = _
-  rw [wc813fl2f2_congr_conj]
+  rw [congr_conj']
   rw [← MulAut.conjNormal_val (h := e ⟨b, hbL⟩)]
   exact wc813fl2f2_autPerm_conjNormal _
 
@@ -127,11 +122,6 @@ private theorem wc813fl2f2_alt5_outer_pair :
     apply hy₀nc
     have := congrArg (fun q : Perm (Fin 5) => g * q * g⁻¹) hcon
     simpa [mul_assoc] using this
-
-private theorem wc813fl2f2_units_one_ne_neg_one : (1 : ℤˣ) ≠ -1 := by
-  intro h
-  have hz : (1 : ℤ) = -1 := congrArg (fun u : ℤˣ => (u : ℤ)) h
-  norm_num at hz
 
 theorem wc813fl2_fourGroupInnerOn_L2 : FourGroupInnerOn ShapeL2 := by
   intro Y _ _ L A hL hA hAe hA4 hAC hK1
@@ -259,7 +249,7 @@ theorem wc813fl2_fourGroupInnerOn_L2 : FourGroupInnerOn ShapeL2 := by
       have hζ1 : ζ βA = 1 := by rw [hβ1, map_one]
       have hsign1 := hβsign
       rw [hζ1, map_one] at hsign1
-      exact wc813fl2f2_units_one_ne_neg_one hsign1
+      exact one_ne_neg_one_units hsign1
     have hσβcomm : σ * ζ βA = ζ βA * σ := by
       have hcommA : aA * βA = βA * aA := hAe.1.is_comm.comm aA βA
       calc σ * ζ βA = ζ aA * ζ βA := by rw [hσdef]
@@ -367,7 +357,7 @@ theorem wc813fl2_fourGroupInnerOn_L2 : FourGroupInnerOn ShapeL2 := by
       (hζconjNormal ⟨a, ha⟩).symm
     have h2 : MulAut.congr e (MulAut.conj s) =
         MulAut.conjNormal (H := alternatingGroup (Fin 5)) (ζ ⟨a, ha⟩) := by
-      rw [wc813fl2f2_congr_conj, hes]
+      rw [congr_conj', hes]
       rw [← MulAut.conjNormal_val
         (h := (⟨ζ ⟨a, ha⟩, hζA⟩ : ↥(alternatingGroup (Fin 5))))]
     rw [h1, h2]

@@ -16,16 +16,6 @@ open CFSG.ClassicalInvolution.Phan
 
 variable {K : Type} [Field K] {σ : K ≃+* K} {n : ℕ}
 
-private theorem isFlipflopSub_of_point {p : Submodule K (Fin n ⊕ Fin n → K)}
-    (hp : IsFlipflopPt σ p) : IsFlipflopSub σ p := by
-  change IsFlipflopSub σ p ∧ Module.finrank K p = 1 at hp
-  exact hp.1
-
-private theorem finrank_of_point {p : Submodule K (Fin n ⊕ Fin n → K)}
-    (hp : IsFlipflopPt σ p) : Module.finrank K p = 1 := by
-  change IsFlipflopSub σ p ∧ Module.finrank K p = 1 at hp
-  exact hp.2
-
 @[expose] noncomputable def toA (n : ℕ) (K : Type) [Field K] :
     (Fin n ⊕ Fin n → K) ≃ₗ[K] (Fin (n + n) → K) :=
   LinearEquiv.funCongrLeft K K finSumFinEquiv.symm
@@ -65,7 +55,7 @@ theorem nondeg_map_toA_iff (hσ : ∀ x, σ (σ x) = x)
       Submodule.mem_map_of_mem hu
     have h0 := hnd (toA n K u) hmem fun t ht => by
       obtain ⟨v, hv, rfl⟩ := ht
-      simp only [LinearEquiv.coe_coe]
+      simp only [LinearEquiv.coe_toLinearMap]
       have h1 : flipHerm σ u v = 0 := hper v hv
       rw [herm_toA, (flipHerm_eq_zero_iff hσ).mp h1]
     exact (toA n K).injective (by simpa using h0)
@@ -73,7 +63,7 @@ theorem nondeg_map_toA_iff (hσ : ∀ x, σ (σ x) = x)
     obtain ⟨u, hu, rfl⟩ := hs
     have hu0 : u = 0 := h u hu fun v hv => by
       have h := hper (toA n K v) (Submodule.mem_map_of_mem hv)
-      simp only [LinearEquiv.coe_coe] at h
+      simp only [LinearEquiv.coe_toLinearMap] at h
       rw [herm_toA] at h
       exact (flipHerm_eq_zero_iff hσ).mpr h
     rw [hu0, map_zero]
@@ -114,15 +104,15 @@ theorem IsFlipflopPt.exists_eq_span {p : Submodule K (Fin n ⊕ Fin n → K)}
     ∃ v, p = K ∙ v ∧ quadPlus n K v = 0 ∧ flipHerm σ v v ≠ 0 := by
   have hne : p ≠ ⊥ := by
     rintro rfl
-    have h1 := finrank_of_point hp
+    have h1 := FlipFrame.finrank_eq_one_of_isFlipflopPt hp
     rw [finrank_bot] at h1
     omega
   obtain ⟨v, hv, hv0⟩ := Submodule.exists_mem_ne_zero_of_ne_bot hne
   have hspan : K ∙ v ≤ p := (Submodule.span_singleton_le_iff_mem _ _).mpr hv
   have hfin : Module.finrank K (K ∙ v) = 1 := finrank_span_singleton hv0
   have hpv : p = K ∙ v :=
-    (Submodule.eq_of_le_of_finrank_eq hspan (by rw [finrank_of_point hp, hfin])).symm
-  have h := (isFlipflopSub_span_singleton_iff (σ := σ) hv0).mp (hpv ▸ isFlipflopSub_of_point hp)
+    (Submodule.eq_of_le_of_finrank_eq hspan (by rw [FlipFrame.finrank_eq_one_of_isFlipflopPt hp, hfin])).symm
+  have h := (isFlipflopSub_span_singleton_iff (σ := σ) hv0).mp (hpv ▸ FlipFrame.isFlipflopSub_of_isFlipflopPt hp)
   exact ⟨v, hpv, h.1, h.2⟩
 
 theorem IsFlipflopSub.finrank_le {U : Submodule K (Fin n ⊕ Fin n → K)}
@@ -165,13 +155,13 @@ theorem flipColl_of_orth (hσ : ∀ x, σ (σ x) = x)
     {p p' : Submodule K (Fin n ⊕ Fin n → K)} (hp : IsFlipflopPt σ p)
     (hp' : IsFlipflopPt σ p') (hf : p ≤ qPerp n K p') (hh : p ≤ flipOrth σ p') :
     FlipColl σ p p' := by
-  obtain ⟨hsup, hdisj⟩ := IsFlipflopSub.sup_of_orth hσ (isFlipflopSub_of_point hp)
-    (isFlipflopSub_of_point hp') hf hh
+  obtain ⟨hsup, hdisj⟩ := IsFlipflopSub.sup_of_orth hσ (FlipFrame.isFlipflopSub_of_isFlipflopPt hp)
+    (FlipFrame.isFlipflopSub_of_isFlipflopPt hp') hf hh
   refine ⟨?_, hsup⟩
   intro hEq
   subst hEq
   rw [disjoint_iff, inf_idem] at hdisj
-  have h1 := finrank_of_point hp
+  have h1 := FlipFrame.finrank_eq_one_of_isFlipflopPt hp
   rw [hdisj, finrank_bot] at h1
   omega
 
@@ -198,15 +188,15 @@ theorem FlipColl.isFlipLine {p p' : Submodule K (Fin n ⊕ Fin n → K)}
     have h0 : Module.finrank K ↥(p ⊓ p') ≠ 0 := fun h0 =>
       hne (Submodule.finrank_eq_zero.mp h0)
     have h1 : Module.finrank K ↥(p ⊓ p') ≤ 1 :=
-      finrank_of_point hp ▸ Submodule.finrank_mono inf_le_left
+      FlipFrame.finrank_eq_one_of_isFlipflopPt hp ▸ Submodule.finrank_mono inf_le_left
     have h2 : Module.finrank K ↥(p ⊓ p') = 1 := by omega
     have e1 : p ⊓ p' = p :=
-      Submodule.eq_of_le_of_finrank_eq inf_le_left (by rw [h2, finrank_of_point hp])
+      Submodule.eq_of_le_of_finrank_eq inf_le_left (by rw [h2, FlipFrame.finrank_eq_one_of_isFlipflopPt hp])
     have e2 : p ⊓ p' = p' :=
-      Submodule.eq_of_le_of_finrank_eq inf_le_right (by rw [h2, finrank_of_point hp'])
+      Submodule.eq_of_le_of_finrank_eq inf_le_right (by rw [h2, FlipFrame.finrank_eq_one_of_isFlipflopPt hp'])
     exact h.1 (e1.symm.trans e2)
   have hdim := Submodule.finrank_sup_add_finrank_inf_eq p p'
-  rw [hinf, finrank_bot, add_zero, finrank_of_point hp, finrank_of_point hp'] at hdim
+  rw [hinf, finrank_bot, add_zero, FlipFrame.finrank_eq_one_of_isFlipflopPt hp, FlipFrame.finrank_eq_one_of_isFlipflopPt hp'] at hdim
   omega
 
 theorem flipColl_iff_isCollinear (hσ : ∀ x, σ (σ x) = x)
@@ -218,9 +208,9 @@ theorem flipColl_iff_isCollinear (hσ : ∀ x, σ (σ x) = x)
   have hsing : QSing (p ⊔ p') := by
     refine (qSing_iff_isTotallySingular (p ⊔ p')).mpr ?_
     exact (qSing_iff_isTotallySingular p).mp
-      (show QSing p from (isFlipflopSub_of_point hp).total) |>.sup
+      (show QSing p from (FlipFrame.isFlipflopSub_of_isFlipflopPt hp).total) |>.sup
       ((qSing_iff_isTotallySingular p').mp
-        (show QSing p' from (isFlipflopSub_of_point hp').total)) hf
+        (show QSing p' from (FlipFrame.isFlipflopSub_of_isFlipflopPt hp').total)) hf
   constructor
   · intro h
     refine ⟨fun hEq => h.1 (hinj hEq), ?_⟩
@@ -243,15 +233,15 @@ theorem flipColl_of_le_line {L x y : Submodule K (Fin n ⊕ Fin n → K)} (hL : 
       have h0 : Module.finrank K ↥(x ⊓ y) ≠ 0 := fun h0 =>
         hne (Submodule.finrank_eq_zero.mp h0)
       have h1 : Module.finrank K ↥(x ⊓ y) ≤ 1 :=
-        finrank_of_point hxpt ▸ Submodule.finrank_mono inf_le_left
+        FlipFrame.finrank_eq_one_of_isFlipflopPt hxpt ▸ Submodule.finrank_mono inf_le_left
       have h2 : Module.finrank K ↥(x ⊓ y) = 1 := by omega
       have e1 : x ⊓ y = x :=
-        Submodule.eq_of_le_of_finrank_eq inf_le_left (by rw [h2, finrank_of_point hxpt])
+        Submodule.eq_of_le_of_finrank_eq inf_le_left (by rw [h2, FlipFrame.finrank_eq_one_of_isFlipflopPt hxpt])
       have e2 : x ⊓ y = y :=
-        Submodule.eq_of_le_of_finrank_eq inf_le_right (by rw [h2, finrank_of_point hypt])
+        Submodule.eq_of_le_of_finrank_eq inf_le_right (by rw [h2, FlipFrame.finrank_eq_one_of_isFlipflopPt hypt])
       exact hxy (e1.symm.trans e2)
     have hdim := Submodule.finrank_sup_add_finrank_inf_eq x y
-    rw [hinf, finrank_bot, add_zero, finrank_of_point hxpt, finrank_of_point hypt] at hdim
+    rw [hinf, finrank_bot, add_zero, FlipFrame.finrank_eq_one_of_isFlipflopPt hxpt, FlipFrame.finrank_eq_one_of_isFlipflopPt hypt] at hdim
     rw [hL.2]
     omega
   refine ⟨hxy, ?_⟩
@@ -264,9 +254,9 @@ private theorem mem_nsPts_map_of_mem_ptsOn (hσ : ∀ x, σ (σ x) = x)
     x.map (toA n K).toLinearMap ∈ nsPts σ (L.map (toA n K).toLinearMap) := by
   obtain ⟨hxpt, hxL⟩ := hx
   refine ⟨Submodule.map_mono hxL, ?_, ?_⟩
-  · rw [LinearEquiv.finrank_map_eq, finrank_of_point hxpt]
+  · rw [LinearEquiv.finrank_map_eq, FlipFrame.finrank_eq_one_of_isFlipflopPt hxpt]
   · exact (isFlipflopSub_iff_nondeg hσ
-      (isFlipflopSub_of_point hxpt).total).mp (isFlipflopSub_of_point hxpt)
+      (FlipFrame.isFlipflopSub_of_isFlipflopPt hxpt).total).mp (FlipFrame.isFlipflopSub_of_isFlipflopPt hxpt)
 
 private theorem exists_ptsOn_map_eq_of_mem_nsPts (hσ : ∀ x, σ (σ x) = x)
     {L : Submodule K (Fin n ⊕ Fin n → K)} (hL : IsFlipLine σ L)
@@ -299,7 +289,7 @@ private theorem flipColl_of_isCollinear_map (hσ : IsUnitaryInvolution σ)
   have hsing : QSing (p ⊔ x) := by
     refine (qSing_iff_isTotallySingular (p ⊔ x)).mpr ?_
     exact (qSing_iff_isTotallySingular p).mp
-      (show QSing p from (isFlipflopSub_of_point hp).total) |>.sup
+      (show QSing p from (FlipFrame.isFlipflopSub_of_isFlipflopPt hp).total) |>.sup
       ((qSing_iff_isTotallySingular x).mp (show QSing x from fun u hu => hL.1.total u (hx.2 hu)))
       (le_trans hpL (qPerp_antitone hx.2))
   refine ⟨?_, ?_⟩
@@ -369,9 +359,9 @@ theorem le_ncard_flipColl (hσ : IsUnitaryInvolution σ) [Finite K] {q : ℕ}
     (isFlipflopSub_iff_nondeg hσ.invol hL.1.total).mp hL.1
   have hp' : p.map (toA n K).toLinearMap ∈
       nsPts σ (⊤ : Submodule K (Fin (n + n) → K)) :=
-    ⟨le_top, by rw [LinearEquiv.finrank_map_eq, finrank_of_point hp],
-      (isFlipflopSub_iff_nondeg hσ.invol (isFlipflopSub_of_point hp).total).mp
-        (isFlipflopSub_of_point hp)⟩
+    ⟨le_top, by rw [LinearEquiv.finrank_map_eq, FlipFrame.finrank_eq_one_of_isFlipflopPt hp],
+      (isFlipflopSub_iff_nondeg hσ.invol (FlipFrame.isFlipflopSub_of_isFlipflopPt hp).total).mp
+        (FlipFrame.isFlipflopSub_of_isFlipflopPt hp)⟩
   have hcard : {x | x ∈ ptsOn σ L ∧ FlipColl σ p x}.ncard =
       {y | y ∈ nsPts σ (L.map (toA n K).toLinearMap) ∧
         IsCollinear σ (p.map (toA n K).toLinearMap) y}.ncard := by
@@ -429,14 +419,14 @@ theorem exists_flipColl₂ (hσ : IsUnitaryInvolution σ) [Finite K] {q : ℕ}
   classical
   have hp₁' : p₁.map (toA n K).toLinearMap ∈
       nsPts σ (⊤ : Submodule K (Fin (n + n) → K)) :=
-    ⟨le_top, by rw [LinearEquiv.finrank_map_eq, finrank_of_point hp₁],
-      (isFlipflopSub_iff_nondeg hσ.invol (isFlipflopSub_of_point hp₁).total).mp
-        (isFlipflopSub_of_point hp₁)⟩
+    ⟨le_top, by rw [LinearEquiv.finrank_map_eq, FlipFrame.finrank_eq_one_of_isFlipflopPt hp₁],
+      (isFlipflopSub_iff_nondeg hσ.invol (FlipFrame.isFlipflopSub_of_isFlipflopPt hp₁).total).mp
+        (FlipFrame.isFlipflopSub_of_isFlipflopPt hp₁)⟩
   have hp₂' : p₂.map (toA n K).toLinearMap ∈
       nsPts σ (⊤ : Submodule K (Fin (n + n) → K)) :=
-    ⟨le_top, by rw [LinearEquiv.finrank_map_eq, finrank_of_point hp₂],
-      (isFlipflopSub_iff_nondeg hσ.invol (isFlipflopSub_of_point hp₂).total).mp
-        (isFlipflopSub_of_point hp₂)⟩
+    ⟨le_top, by rw [LinearEquiv.finrank_map_eq, FlipFrame.finrank_eq_one_of_isFlipflopPt hp₂],
+      (isFlipflopSub_iff_nondeg hσ.invol (FlipFrame.isFlipflopSub_of_isFlipflopPt hp₂).total).mp
+        (FlipFrame.isFlipflopSub_of_isFlipflopPt hp₂)⟩
   have hLfin : Module.finrank K (L.map (toA n K).toLinearMap) = 2 := by
     rw [LinearEquiv.finrank_map_eq, hL.2]
   have hLnd : Nondeg σ (L.map (toA n K).toLinearMap) :=

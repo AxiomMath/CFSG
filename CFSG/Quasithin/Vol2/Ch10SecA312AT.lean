@@ -14,6 +14,7 @@ public import CFSG.LocalAnalysis.ComponentInitial.OrthogonalReflectionSplitting
 public import CFSG.Quasithin.Vol2.Ch10SecA312LB
 public import CFSG.Quasithin.Vol2.Ch10SecKRefA312
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.FiniteFieldFixedSubfieldCard
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -113,11 +114,6 @@ theorem eq_one_of_comm_Z6 {z : G24} (hz6 : z ∈ Z6)
     apply hvmove
     rw [← hzq, ← mul_smul, ← hz _ hv6, mul_smul, hvfix q hq]
 
-theorem card_of_isE2 {n : ℕ} {V : Type} [Group V] (h : IsE2 n V) : Nat.card V = 2 ^ n := by
-  obtain ⟨e⟩ := h
-  rw [Nat.card_congr (e.toEquiv.trans Multiplicative.toAdd), Nat.card_fun, Nat.card_zmod]
-  simp
-
 theorem false_of_e64_G24 (hM24Lat : CFSG.QuasithinUnique.Ch1.SporLat.M24.M24Lat)
     {B : Subgroup G24} (hB : B ∈ lFamily (m24CtxE hM24Lat).S)
     (hBtop : B ≠ ⊤) (hSB : (m24CtxE hM24Lat).S ≤ Subgroup.normalizer (B : Set G24))
@@ -169,7 +165,7 @@ theorem false_of_e64_G24 (hM24Lat : CFSG.QuasithinUnique.Ch1.SporLat.M24.M24Lat)
     decide
   rcases hj' with rfl | rfl | rfl | rfl
   · obtain ⟨W, hWn, hW, hQ⟩ := isExt_Z1 hM24Lat hB (hY.trans (Z1_eq_Y1 hM24Lat).2.symm)
-    have h := hcardY (card_of_isE2 hW) ((CFSG.Timmesfeld.card_statedClassicalModel_two hQ).1 rfl)
+    have h := hcardY (H13.card_isE2_kz3 hW) ((CFSG.Timmesfeld.card_statedClassicalModel_two hQ).1 rfl)
     rw [hcardB] at h
     revert h
     decide
@@ -192,7 +188,7 @@ theorem false_of_m24_e64 (hM24Lat : CFSG.QuasithinUnique.Ch1.SporLat.M24.M24Lat)
   obtain ⟨e⟩ := hM24
   let ψ : X ≃* CFSG.Quasithin.A312M24.G24 :=
     (Subgroup.topEquiv.symm : X ≃* ↥(⊤ : Subgroup X)).trans e
-  obtain ⟨g, hg⟩ := Vol2Native.A312L.exists_conj_of_isSylowTwoOf
+  obtain ⟨g, hg⟩ := H13.L32A.C.SkPf.exists_map_conj_eq
     (A312.isSylowTwoOf_top_map ψ.toMonoidHom ψ.surjective hT)
     (CFSG.Quasithin.A312M24.m24_S_sylow' hM24Lat)
   let φ : X ≃* CFSG.Quasithin.A312M24.G24 := ψ.trans (MulAut.conj g)
@@ -204,7 +200,7 @@ theorem false_of_m24_e64 (hM24Lat : CFSG.QuasithinUnique.Ch1.SporLat.M24.M24Lat)
   obtain ⟨W, hWn, hW, hQ⟩ := hN
   have hcardB : Nat.card ↥(B.map φ.toMonoidHom) = 10752 := by
     rw [Subgroup.card_map_of_injective (f := φ.toMonoidHom) φ.injective,
-      Subgroup.card_eq_card_quotient_mul_card_subgroup W, card_of_isE2 hW,
+      Subgroup.card_eq_card_quotient_mul_card_subgroup W, H13.card_isE2_kz3 hW,
       (CFSG.Timmesfeld.card_statedClassicalModel_two hQ).1 rfl]
     decide
   have hmapT : ∀ t ∈ (CFSG.Quasithin.A312M24.m24CtxE hM24Lat).S, ∃ t₀ ∈ T, φ t₀ = t := fun t ht => by

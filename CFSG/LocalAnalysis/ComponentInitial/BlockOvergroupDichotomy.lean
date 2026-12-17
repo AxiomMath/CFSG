@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.ComponentInitial.EscapingBlockQuotient
 public import CFSG.GroupTheory.LocalCores.Layer
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -16,17 +18,6 @@ theorem not_le_of_le_commutator_eq_bot {K A B : Subgroup G} (hK : CFSG.Assembly.
     (hKA : K ≤ A) (hKB : K ≤ B) (hAB : ⁅A, B⁆ = ⊥) : False :=
   not_le_centralizer_self_of_isQuasisimple hK
     (hKA.trans ((commutator_eq_bot_iff_le_centralizer.1 hAB).trans (centralizer_le hKB)))
-
-theorem eq_of_isComponentOf_of_le {K L₁ L₂ N : Subgroup G} (hK : CFSG.Assembly.IsQuasisimple K)
-    (hL₁ : CFSG.Assembly.IsComponentOf L₁ N) (hL₂ : CFSG.Assembly.IsComponentOf L₂ N)
-    (hK₁ : K ≤ L₁) (hK₂ : K ≤ L₂) : L₁ = L₂ :=
-  (isComponentOf_eq_or_commute hL₁ hL₂).resolve_right fun h =>
-    not_le_of_le_commutator_eq_bot hK hK₁ hK₂ h
-
-theorem eq_of_isComponentOf_le {K L C : Subgroup G} (hK : CFSG.Assembly.IsComponentOf K C)
-    (hL : CFSG.Assembly.IsComponentOf L C) (hKL : K ≤ L) : K = L :=
-  (isComponentOf_eq_or_commute hK hL).resolve_right fun h =>
-    not_le_of_le_commutator_eq_bot hK.2.2 le_rfl hKL h
 
 omit [Finite G] in
 theorem isComponentOf_conjSub_of_mem {L N : Subgroup G} (hL : CFSG.Assembly.IsComponentOf L N)
@@ -73,7 +64,7 @@ theorem commuting_block_overgroup_single_component_dichotomy
     have htc : t ∈ centralizer (K : Set G) := by
       rw [mem_centralizer_iff]
       intro k hk
-      exact commute_of_commutator_eq_bot' h hk htK₁
+      exact commute_of_comm h hk htK₁
     exact ⟨hKu K hK t htc ht, centralizer_le_normalizer_blockGroup_of_mem hJ heven hΔ hK₁ htK₁ ht⟩
   have hexists : ∀ K ∈ block J, ∃ L : Subgroup G, CFSG.Assembly.IsComponentOf L N ∧ K ≤ L := by
     intro K hK
@@ -84,8 +75,8 @@ theorem commuting_block_overgroup_single_component_dichotomy
     set t' : N := ⟨t, htN⟩ with ht'def
     have ht' : orderOf t' = 2 := by rw [Subgroup.orderOf_mk, ht]
     have hcompN : CFSG.Assembly.IsComponentOf K (N ⊓ centralizer ({t} : Set G)) :=
-      isComponentOf_of_le hcomp (le_inf (hKN K hK) hcomp.1) inf_le_right
-    rw [← map_subtype_centralizer_singleton N t',
+      Assembly.IsComponentOf.of_le_of_le hcomp (le_inf (hKN K hK) hcomp.1) inf_le_right
+    rw [← map_subtype_centralizer N t',
       ← Subgroup.map_subgroupOf_eq_of_le (hKN K hK)] at hcompN
     have hcompN' := (isComponentOf_map_iff N.subtype_injective).1 hcompN
     have hlayer : ∀ g ∈ M, ∀ hg : g ∈ N, (⟨g, hg⟩ : N) ∈ CFSG.layer N := by
@@ -110,7 +101,7 @@ theorem commuting_block_overgroup_single_component_dichotomy
     · exact absurd hLt hne'
   have huniq : ∀ K ∈ block J, ∀ L₁ L₂ : Subgroup G, CFSG.Assembly.IsComponentOf L₁ N →
       K ≤ L₁ → CFSG.Assembly.IsComponentOf L₂ N → K ≤ L₂ → L₁ = L₂ :=
-    fun K hK L₁ L₂ h₁ hK₁ h₂ hK₂ => eq_of_isComponentOf_of_le (hKq K hK) h₁ h₂ hK₁ hK₂
+    fun K hK L₁ L₂ h₁ hK₁ h₂ hK₂ => StandardType.LieKnownR2.ExcPos.strictNbr_component_eq (hKq K hK) h₁ h₂ hK₁ hK₂
   have hb : (∃ K₁ ∈ block J, ∃ K₂ ∈ block J, ∃ L₁ L₂ : Subgroup G,
       CFSG.Assembly.IsComponentOf L₁ N ∧ K₁ ≤ L₁ ∧ CFSG.Assembly.IsComponentOf L₂ N ∧
         K₂ ≤ L₂ ∧ L₁ ≠ L₂) → N = H := by
@@ -135,10 +126,10 @@ theorem commuting_block_overgroup_single_component_dichotomy
         rw [mem_centralizer_iff]
         intro w hw
         rw [Set.mem_singleton_iff.1 hw]
-        exact (commute_of_commutator_eq_bot' hcomm hl (hK'L' htK')).symm
+        exact (commute_of_comm hcomm hl (hK'L' htK')).symm
       have hLKcomp : CFSG.Assembly.IsComponentOf LK (centralizer ({t} : Set G)) :=
-        isComponentOf_of_le hLK hLKC (hCH.trans hHN)
-      rw [eq_of_isComponentOf_le hcompK hLKcomp hKLK]
+        Assembly.IsComponentOf.of_le_of_le hLK hLKC (hCH.trans hHN)
+      rw [StandardType.QTwo.plh_eq_of_isComponentOf_of_le hcompK hLKcomp hKLK]
       exact hLK
     refine le_antisymm (fun n hn => ?_) hHN
     have hJn := isComponentOf_conjSub_of_mem (hall J mem_block_self) hn
@@ -178,11 +169,11 @@ theorem commuting_block_overgroup_single_component_dichotomy
         (le_of_eq (hconj n⁻¹ (inv_mem hn)))
     have hLH : ¬ L ≤ H := by
       intro hLH
-      have hLcompH : CFSG.Assembly.IsComponentOf L H := isComponentOf_of_le hL hLH hHN
+      have hLcompH : CFSG.Assembly.IsComponentOf L H := Assembly.IsComponentOf.of_le_of_le hL hLH hHN
       obtain ⟨K₁, hK₁, K₂, hK₂, hne⟩ := hΔ
-      have h₁ := eq_of_isComponentOf_le (isComponentOf_normalizer_blockGroup hq hJ heven hK₁)
+      have h₁ := StandardType.QTwo.plh_eq_of_isComponentOf_of_le (isComponentOf_normalizer_blockGroup hq hJ heven hK₁)
         hLcompH (hall K₁ hK₁)
-      have h₂ := eq_of_isComponentOf_le (isComponentOf_normalizer_blockGroup hq hJ heven hK₂)
+      have h₂ := StandardType.QTwo.plh_eq_of_isComponentOf_of_le (isComponentOf_normalizer_blockGroup hq hJ heven hK₂)
         hLcompH (hall K₂ hK₂)
       exact hne (h₁.trans h₂.symm)
     exact ⟨L, ⟨hL, hML⟩, hLuniq, hLn, lt_of_le_of_ne hML fun h => hLH (h ▸ hMH), hLH⟩

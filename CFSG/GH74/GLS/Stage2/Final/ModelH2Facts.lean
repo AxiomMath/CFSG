@@ -4,6 +4,7 @@ public import CFSG.GH74.GLS.Stage2.Final.ModelSpData
 public import CFSG.ClassicalInvolution.SL2Facts
 public import CFSG.GroupTheory.LocalCores.Components
 import CFSG.GH74.GLS.IVK.Proofs2.Sp48O2
+import CFSG.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
 
 public section
 
@@ -14,19 +15,9 @@ open scoped MatrixGroups
 
 section SL2
 
-theorem isQuasisimple_of_isPerfect_of_isSimpleGroup {Q : Type*} [Group Q] (hp : Group.IsPerfect Q)
-    (hs : IsSimpleGroup (Q ⧸ Subgroup.center Q)) : CFSG.IsQuasisimple Q := by
-  refine ⟨hp, hs, ?_⟩
-  by_contra h
-  push Not at h
-  have : IsMulCommutative (Q ⧸ Subgroup.center Q) := ⟨⟨h⟩⟩
-  have : Group.IsPerfect (Q ⧸ Subgroup.center Q) :=
-    Group.IsPerfect.ofSurjective (QuotientGroup.mk'_surjective _)
-  exact Group.IsPerfect.not_isMulCommutative _ ‹_›
-
 theorem isQuasisimple_sl2 {K : Type} [Field K] [Finite K] (h4 : 4 ≤ Nat.card K) :
     CFSG.IsQuasisimple SL(2, K) :=
-  isQuasisimple_of_isPerfect_of_isSimpleGroup (CFSG.ClassicalInvolution.sl2_isPerfect h4)
+  ComponentClassification.GrSLit.isQuasisimple_of_perfect_of_simple_quot (CFSG.ClassicalInvolution.sl2_isPerfect h4)
     (Matrix.ProjectiveSpecialLinearGroup.rank_two_simple h4)
 
 theorem isQuasisimple_of_equiv_sl2 {K : Type} [Field K] [Finite K] (h4 : 4 ≤ Nat.card K)
@@ -54,9 +45,6 @@ end SL2
 section NegOne
 
 variable {F : Type} [Field F]
-
-theorem neg_one_ne_one_gl2 (h2 : (2 : F) ≠ 0) : (-1 : GL (Fin 2) F) ≠ 1 :=
-  CFSG.GH74.GLS.IVK.Proofs2.Sp48.O2Plane.neg_ne_one_GL h2
 
 theorem two_dvd_natCard_H2 (M : ModelData F) (h2 : (2 : F) ≠ 0) : 2 ∣ Nat.card ↥M.H2 := by
   have hord : orderOf (⟨-1, M.neg_one_mem_H2⟩ : ↥M.H2) = 2 := by

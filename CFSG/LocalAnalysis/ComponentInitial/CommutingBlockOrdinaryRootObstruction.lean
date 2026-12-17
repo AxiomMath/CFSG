@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.ComponentInitial.EscapingNotOddLinear
 public import CFSG.LocalAnalysis.LyonsUnitaryFour.CentralHall
 public import CFSG.LieType.Chevalley.OrdinaryRootCentralizerGeneration
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -10,18 +12,6 @@ namespace CFSG.LocalAnalysis.ComponentInitial
 
 open Subgroup CFSG.ComponentClassification
 open scoped commutatorElement
-
-theorem commutatorElement_mul_mem_center {M : Type*} [Group M] {z₁ z₂ : M}
-    (h₁ : z₁ ∈ center M) (h₂ : z₂ ∈ center M) (a b : M) : ⁅a * z₁, b * z₂⁆ = ⁅a, b⁆ := by
-  have c₁ := mem_center_iff.1 h₁
-  have c₂ := mem_center_iff.1 h₂
-  rw [commutatorElement_def, commutatorElement_def]
-  calc a * z₁ * (b * z₂) * (a * z₁)⁻¹ * (b * z₂)⁻¹
-      = a * (z₁ * (b * z₂)) * z₁⁻¹ * a⁻¹ * z₂⁻¹ * b⁻¹ := by group
-    _ = a * ((b * z₂) * z₁) * z₁⁻¹ * a⁻¹ * z₂⁻¹ * b⁻¹ := by rw [← c₁ (b * z₂)]
-    _ = a * b * (z₂ * a⁻¹) * z₂⁻¹ * b⁻¹ := by group
-    _ = a * b * (a⁻¹ * z₂) * z₂⁻¹ * b⁻¹ := by rw [← c₂ a⁻¹]
-    _ = a * b * a⁻¹ * b⁻¹ := by group
 
 theorem eq_bot_of_le_center_of_coprime_of_perfect {M : Type*} [Group M] [Finite M]
     (hM : commutator M = ⊤) {P : Subgroup M} (hP : P ≤ center M)
@@ -43,7 +33,7 @@ theorem eq_bot_of_le_center_of_coprime_of_perfect {M : Type*} [Group M] [Finite 
     rw [mul_normal] at ha hb
     obtain ⟨k₁, hk₁, p₁, hp₁, rfl⟩ := ha
     obtain ⟨k₂, hk₂, p₂, hp₂, rfl⟩ := hb
-    rw [commutatorElement_mul_mem_center (hP hp₁) (hP hp₂), commutatorElement_def]
+    rw [commutator_mul_central_gc (hP hp₁) (hP hp₂), commutatorElement_def]
     exact K.mul_mem (K.mul_mem (K.mul_mem hk₁ hk₂) (K.inv_mem hk₁)) (K.inv_mem hk₂)
   rw [hM] at hK
   rw [eq_bot_iff, ← hinf]
@@ -65,7 +55,7 @@ theorem le_of_map_mk'_center_eq_top {G : Type*} [Group G] {L H : Subgroup G}
     obtain ⟨y, hy, hyb⟩ := hdec b
     have e : ⁅a, b⁆ = ⁅x * (x⁻¹ * a), y * (y⁻¹ * b)⁆ := by
       rw [mul_inv_cancel_left, mul_inv_cancel_left]
-    rw [e, commutatorElement_mul_mem_center hxa hyb, commutatorElement_def]
+    rw [e, commutator_mul_central_gc hxa hyb, commutatorElement_def]
     exact mul_mem (mul_mem (mul_mem hx hy) (inv_mem hx)) (inv_mem hy)
   rw [hL] at hcomm
   intro l hl

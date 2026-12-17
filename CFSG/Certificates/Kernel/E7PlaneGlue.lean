@@ -202,10 +202,6 @@ theorem cyclicTriple_of_pow {τ : Tag} {M : Type*} [CommGroup M]
         fin_cases j <;> rfl
       rwa [h2] at e
 
-theorem height_finset_sum {τ : Tag} {ι : Type*} (s : Finset ι) (v : ι → Fin τ.rank → ℤ) :
-    height (∑ i ∈ s, v i) = ∑ i ∈ s, height (v i) := by
-  simp only [← heightLinear_apply, map_sum]
-
 theorem orbit_sum_ne_zero {τ : Tag} {M : Type*} [CommGroup M]
     {χ : Multiplicative (Fin τ.rank → ℤ) →* M} {x : WeylGroup τ}
     (hx : x ∈ kernelPosStabilizer χ) {p : ℕ} (hp : 0 < p) {β : Fin τ.rank → ℤ}
@@ -220,7 +216,7 @@ theorem orbit_sum_ne_zero {τ : Tag} {M : Type*} [CommGroup M]
       exact hm.2
     have h0 := congrArg height e
     have hz : height (0 : Fin τ.rank → ℤ) = 0 := by simp [height]
-    rw [height_finset_sum, hz] at h0
+    rw [LieType.Chevalley.height_finset_sum, hz] at h0
     have : 0 < ∑ k ∈ Finset.range p, height ((x ^ k) • δ) :=
       Finset.sum_pos (fun k _ => hk k) ⟨0, Finset.mem_range.2 hp⟩
     omega
@@ -238,9 +234,9 @@ theorem cyclicTriple_of_prime (h2 : SylGood 2 1024) (h3 : SylGood 3 81) (h5 : Sy
   have : Fact q.Prime := ⟨hq⟩
   have hS : SylGood q (q ^ (Nat.card (WeylGroup .E7)).factorization q) := by
     have hd : q ∣ 2903040 := by
-      rw [← card_weylGroup_E7', ← hxq]
+      rw [← StandardType.NoOffExc.card_weyl_E7, ← hxq]
       exact orderOf_dvd_natCard x
-    rw [card_weylGroup_E7']
+    rw [StandardType.NoOffExc.card_weyl_E7]
     obtain ⟨f2, f3, f5, f7⟩ := factorization_E7
     rcases prime_dvd_card_E7 hq hd with rfl | rfl | rfl | rfl
     · rw [f2]

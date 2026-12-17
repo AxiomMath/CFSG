@@ -16,12 +16,10 @@ public import CFSG.LocalAnalysis.AGLEmbedding.SporadicData
 public import CFSG.LocalAnalysis.GL83PartI.I_22_5.Setup
 public import CFSG.LocalAnalysis.GLTheoremB.Lemma911Defs
 public import CFSG.Quasithin.Background.B216Quotient
-public import CFSG.Quasithin.Background.D2
 public import CFSG.Quasithin.Background.D2Dihedral
 public import CFSG.Quasithin.Background.E3OffenderB
 public import CFSG.Quasithin.Background.F2Equiv
 public import CFSG.Quasithin.Background.G2Relaxed
-public import CFSG.Quasithin.EmptyFaithful.S14117
 public import CFSG.Quasithin.EmptyFaithful.S14117Coprime
 public import CFSG.Quasithin.EmptyFaithful.S14117Rank
 public import CFSG.Quasithin.EmptyFaithful.S152N11
@@ -120,7 +118,7 @@ private theorem graphFixedTorus_le_map_twistedE6DiagGL_alg
   have hbase : baseChangeGL (algebraMap K Ω)
       (rootDiagUnit TwistTag.E6.tag (compatDiag TwistTag.E6 σ.toRingHom u)) =
       rootDiagUnit TwistTag.E6.tag b := by
-    rw [baseChangeGL_rootDiagUnit, hu]
+    rw [SeitzReduction.F4Pilot.baseChangeGL_rootDiagUnit_eq_map, hu]
     exact congrArg (rootDiagUnit TwistTag.E6.tag) (funext hl)
   rw [hb]
   exact ⟨_, hmem, hbase⟩

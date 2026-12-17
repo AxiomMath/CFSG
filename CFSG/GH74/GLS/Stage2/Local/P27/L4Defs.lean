@@ -1,6 +1,7 @@
 module
 
 public import CFSG.GH74.GLS.Stage2.Local.P27.Psp4Grp
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -52,13 +53,6 @@ theorem card_of_quat {P : Subgroup G} (h : IVK.IsQuaternionTwoGroup ↥P a) : Na
   rw [Nat.card_congr e.toEquiv, Nat.card_eq_fintype_card, QuaternionGroup.card]
   obtain ⟨k, rfl⟩ : ∃ k, a = k + 2 := ⟨a - 2, by omega⟩
   simp [pow_succ]; ring
-
-theorem conj_mul' (w p q : G) : w * (p * q) * w⁻¹ = (w * p * w⁻¹) * (w * q * w⁻¹) := by group
-
-theorem conj_inv' (w p : G) : w * p⁻¹ * w⁻¹ = (w * p * w⁻¹)⁻¹ := by group
-
-theorem z_mul_rr_left (z t p q : G) : z * rr t p q = rr t (z * p) q := by
-  simp only [rr, mul_assoc]
 
 namespace DataL4
 
@@ -116,10 +110,10 @@ theorem σ_mem₂ [Finite G] {q : G} (hq : q ∈ P₂) : t * q * t⁻¹ ∈ P₁
   exact hp
 
 theorem t_conj_R [Finite G] {r : G} (hr : r ∈ P₁ ⊔ P₂) : t * r * t⁻¹ ∈ P₁ ⊔ P₂ := by
-  obtain ⟨p, hp, q, hq, rfl⟩ := (mem_sup_iff_of_commute h.comm).1 hr
+  obtain ⟨p, hp, q, hq, rfl⟩ := (mem_sup_iff_mul_of_commute h.comm).1 hr
   have e : t * (p * q) * t⁻¹ = (t * p * t⁻¹) * (t * q * t⁻¹) := by group
   rw [e]
-  exact mul_mem (mem_sup_right (h.swap p hp)) (mem_sup_left (h.σ_mem₂ hq))
+  exact mul_mem (Subgroup.mem_sup_right (h.swap p hp)) (Subgroup.mem_sup_left (h.σ_mem₂ hq))
 
 theorem w_conj_P₂ [Finite G] {q : G} (hq : q ∈ P₂) : w * q * w⁻¹ ∈ P₂ := by
   have h1 : t * q * t⁻¹ ∈ P₁ := h.σ_mem₂ hq
@@ -135,10 +129,10 @@ theorem w_conj_P₂ [Finite G] {q : G} (hq : q ∈ P₂) : w * q * w⁻¹ ∈ P�
   exact h3
 
 theorem w_conj_R [Finite G] {r : G} (hr : r ∈ P₁ ⊔ P₂) : w * r * w⁻¹ ∈ P₁ ⊔ P₂ := by
-  obtain ⟨p, hp, q, hq, rfl⟩ := (mem_sup_iff_of_commute h.comm).1 hr
+  obtain ⟨p, hp, q, hq, rfl⟩ := (mem_sup_iff_mul_of_commute h.comm).1 hr
   have e : w * (p * q) * w⁻¹ = (w * p * w⁻¹) * (w * q * w⁻¹) := by group
   rw [e]
-  exact mul_mem (mem_sup_left (h.w_norm p hp)) (mem_sup_right (h.w_conj_P₂ hq))
+  exact mul_mem (Subgroup.mem_sup_left (h.w_norm p hp)) (Subgroup.mem_sup_right (h.w_conj_P₂ hq))
 
 theorem t_w_conj : w * t * w⁻¹ = t := by
   rw [h.wt_comm]; group
@@ -153,7 +147,7 @@ theorem ω_z : w * z * w⁻¹ = z := by
 
 theorem z_comm {g : G} (hg : g ∈ S) : z * g = g * z := (h.z_cent g hg).symm
 
-theorem z_mem_R : z ∈ P₁ ⊔ P₂ := mem_sup_left h.z_mem₁
+theorem z_mem_R : z ∈ P₁ ⊔ P₂ := Subgroup.mem_sup_left h.z_mem₁
 
 theorem R_mem_S {r : G} (hr : r ∈ P₁ ⊔ P₂) : r ∈ S := h.R_le_S hr
 
@@ -169,7 +163,7 @@ theorem S0_le_S : S0 P₁ P₂ t ≤ S := sup_le h.R_le_S ((zpowers_le).2 h.t_me
 
 theorem t_not [Finite G] : t ∉ P₁ ⊔ P₂ := by
   intro ht
-  have h1 : t ∈ (P₁ ⊔ P₂) ⊓ (zpowers t ⊔ zpowers w) := ⟨ht, mem_sup_left (mem_zpowers t)⟩
+  have h1 : t ∈ (P₁ ⊔ P₂) ⊓ (zpowers t ⊔ zpowers w) := ⟨ht, Subgroup.mem_sup_left (mem_zpowers t)⟩
   rw [h.R_inf, mem_bot] at h1
   have hle : P₁ ≤ zpowers z := by
     intro p hp
@@ -185,7 +179,7 @@ theorem t_not [Finite G] : t ∉ P₁ ⊔ P₂ := by
 
 theorem relIndex_S0 [Finite G] : (P₁ ⊔ P₂).relIndex (S0 P₁ P₂ t) = 2 := by
   rw [Subgroup.relIndex_eq_two_iff]
-  refine ⟨t, mem_sup_right (mem_zpowers t), fun b hb => ?_⟩
+  refine ⟨t, Subgroup.mem_sup_right (mem_zpowers t), fun b hb => ?_⟩
   rcases (mem_sup_zpowers_iff (K := P₁ ⊔ P₂) (a := t) (fun k hk => h.t_conj_R hk)
     (by rw [h.t_inv]; exact one_mem _)).1 hb with hbR | ⟨k, hk, rfl⟩
   · refine Or.inr ⟨hbR, fun hbt => h.t_not ?_⟩
@@ -214,24 +208,24 @@ theorem t_ne_w [Finite G] : t ≠ w := by
 
 theorem w_not [Finite G] : w ∉ P₁ ⊔ P₂ := by
   intro hw
-  have h1 : w ∈ (P₁ ⊔ P₂) ⊓ (zpowers t ⊔ zpowers w) := ⟨hw, mem_sup_right (mem_zpowers w)⟩
+  have h1 : w ∈ (P₁ ⊔ P₂) ⊓ (zpowers t ⊔ zpowers w) := ⟨hw, Subgroup.mem_sup_right (mem_zpowers w)⟩
   rw [h.R_inf, mem_bot] at h1
   exact h.w_ne_one h1
 
 theorem tw_not [Finite G] : t * w ∉ P₁ ⊔ P₂ := by
   intro htw
   have h1 : t * w ∈ (P₁ ⊔ P₂) ⊓ (zpowers t ⊔ zpowers w) :=
-    ⟨htw, mul_mem (mem_sup_left (mem_zpowers t)) (mem_sup_right (mem_zpowers w))⟩
+    ⟨htw, mul_mem (Subgroup.mem_sup_left (mem_zpowers t)) (Subgroup.mem_sup_right (mem_zpowers w))⟩
   rw [h.R_inf, mem_bot] at h1
   apply h.t_ne_w
   have : t = w⁻¹ := eq_inv_of_mul_eq_one_left h1
   rw [this, h.w_inv']
 
 omit h in
-theorem t_mem_S0 : t ∈ S0 P₁ P₂ t := mem_sup_right (mem_zpowers t)
+theorem t_mem_S0 : t ∈ S0 P₁ P₂ t := Subgroup.mem_sup_right (mem_zpowers t)
 
 theorem toPsp4 [Finite G] : Data (S0 P₁ P₂ t) P₁ P₂ z t a where
-  z_mem := mem_sup_left (mem_sup_left h.z_mem₁)
+  z_mem := Subgroup.mem_sup_left (Subgroup.mem_sup_left h.z_mem₁)
   z_ord := h.z_ord
   z_cent := fun s hs => h.z_cent s (h.S0_le_S hs)
   P₁_le := le_trans le_sup_left le_sup_left
@@ -273,7 +267,7 @@ theorem mem_S_iff [Finite G] {s : G} : s ∈ S ↔ ∃ p ∈ P₁, ∃ q ∈ P�
     have : S0 P₁ P₂ t ≤ (S0 P₁ P₂ t).comap (MulAut.conj w).toMonoidHom := by
       refine sup_le ?_ ?_
       · intro r hr
-        exact mem_sup_left (h.w_conj_R hr)
+        exact Subgroup.mem_sup_left (h.w_conj_R hr)
       · rw [zpowers_le]
         show w * t * w⁻¹ ∈ S0 P₁ P₂ t
         rw [h.t_w_conj]

@@ -4,6 +4,8 @@ public import CFSG.LargeExtraspecial.S14SMJH
 public import CFSG.LargeExtraspecial.S14SMIMain
 public import CFSG.LargeExtraspecial.S14SMJDim
 public import CFSG.LargeExtraspecial.S14SMJDefs
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -42,12 +44,12 @@ theorem mem_Qt_or
     rw [hq]
     exact S.z_comm_QG hcQ
   have h := SMI.mul_mem_QG hM S hw hU (a := g⁻¹ * S.z * g) (b := g⁻¹ * c * g)
-    (SmithGraph.isConj_conj (IsConj.refl _) g) (SmithGraph.isConj_conj hc g)
+    (starHom_isConj_conj (IsConj.refl _) g) (starHom_isConj_conj hc g)
     ((SME.mem_M_conj_iff S g S.z).mpr (S.z_comm htM).symm) ((SME.mem_M_conj_iff S g c).mpr hct)
     (SMF.conj_z_not_mem_QG S htQ) hb (commute_conj g (S.z_comm_QG hcQ).symm)
     (by
       rw [show g⁻¹ * S.z * g * (g⁻¹ * c * g) = g⁻¹ * (S.z * c) * g by group]
-      exact SmithGraph.isConj_conj hzc g)
+      exact starHom_isConj_conj hzc g)
   rwa [show g⁻¹ * S.z * g * (g⁻¹ * c * g) = g⁻¹ * (S.z * c) * g by group] at h
 
 theorem isConj_z_mul (S : Setting G) {c : G} (hc : IsConj S.z c) (hcQ : c ∈ S.QG)
@@ -62,8 +64,8 @@ theorem eq_z_of_mem_cent2
     (hU : Nonempty (Mbar0 S ≃* timmesfeldPSU 6)) {t u : G} (C : Cfg S t u) {c : G}
     (hc : IsConj S.z c) (hcQ : c ∈ S.QG) (hcH : c ∈ cent2 t u) : c = S.z := by
   by_contra hcz
-  have htt : t * t = 1 := SmithQ.mul_self_eq_one_of_isConj S C.ht
-  have huu : u * u = 1 := SmithQ.mul_self_eq_one_of_isConj S C.hu
+  have htt : t * t = 1 := Setting.mul_self_of_isConj S C.ht
+  have huu : u * u = 1 := Setting.mul_self_of_isConj S C.hu
   have h3p : (t * u) ^ 3 = 1 := by rw [← C.h3]; exact pow_orderOf_eq_one _
   have hzH := z_mem_cent2 S C.htM C.huM
   obtain ⟨g, hg⟩ := isConj_iff.mp C.ht

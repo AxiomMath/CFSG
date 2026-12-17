@@ -6,6 +6,7 @@ public import CFSG.RankThree.PartTwo.Sec21.LangTwistedProofD4Second
 public import CFSG.LieType.AlgebraicGroups.ToralRootCoverWords
 import CFSG.LieType.AlgebraicGroups.ConvolutionPoints
 public import CFSG.Quasithin.Vol2.KGFactC31RuRef
+import CFSG.Mathlib.FieldTheory.IsAlgClosed.Basic
 
 public noncomputable section
 
@@ -65,12 +66,12 @@ theorem wordUnit_secOrbitWord (h2 : (2 : L) = 0) (μ : Lˣ) (j : Fin 3) (ε : Bo
   have hx : ∀ (i : Fin TwistTag.D4.tag.rank) (x : L), n * xUnit TwistTag.D4.tag L i x * n⁻¹ =
       pinnedX TwistTag.D4.tag L (secW j • (Pi.single i 1 : Fin TwistTag.D4.tag.rank → ℤ)) x :=
     fun i x => by
-      rw [← pinnedX_single, hn, canonicalRep_mul_pinnedX_mul_inv_of_two h2 _ (isRoot_single _ i)]
+      rw [← pinnedX_single, hn, StandardType.RootCentExc.canonicalRep_mul_pinnedX_mul_inv_of_two h2 _ (isRoot_single _ i)]
   have hy : ∀ (i : Fin TwistTag.D4.tag.rank) (x : L), n * yUnit TwistTag.D4.tag L i x * n⁻¹ =
       pinnedX TwistTag.D4.tag L (-(secW j • (Pi.single i 1 : Fin TwistTag.D4.tag.rank → ℤ))) x :=
     fun i x => by
       rw [← pinnedX_neg_single, hn,
-        canonicalRep_mul_pinnedX_mul_inv_of_two h2 _ (IsRoot.neg (isRoot_single _ i)), smul_neg]
+        StandardType.RootCentExc.canonicalRep_mul_pinnedX_mul_inv_of_two h2 _ (IsRoot.neg (isRoot_single _ i)), smul_neg]
   unfold secOrbitWord
   rw [wordUnit_append, wordUnit_append, wordUnit_invWord, wordUnit_canonicalWord, ← hn]
   cases ε
@@ -135,7 +136,7 @@ theorem values_secOrbitCurve (h2 : (2 : L) = 0) (μ : Lˣ) (j : Fin 3) (ε : Boo
     have hid : (F.base : F.D →+* L).comp (algebraMap L F.D) = RingHom.id L := by
       ext c
       exact F.base.commutes c
-    rw [mapWord_append, mapWord_append, mapWord_invWord, mapWord_mapWord, hid, wordUnit_append,
+    rw [mapWord_append, mapWord_append, mapWord_invWord, FiniteConjugacy.mapWord_comp, hid, wordUnit_append,
       wordUnit_append, wordUnit_invWord, F.base_eq, mul_one]
     have hmap : mapWord (RingHom.id L) zw = zw := by simp [mapWord]
     rw [hmap, mul_inv_cancel]
@@ -155,7 +156,7 @@ theorem values_secConjCurve (F : WordCurve TwistTag.D4.tag L)
     refine ⟨_, ⟨x', rfl⟩, ?_⟩
     change _ = wordUnit TwistTag.D4.tag L (mapWord (x' : F.D →+* L)
       (mapWord (algebraMap L F.D) zw ++ F.word ++ invWord (mapWord (algebraMap L F.D) zw)))
-    rw [mapWord_append, mapWord_append, mapWord_invWord, mapWord_mapWord, hid, hmap,
+    rw [mapWord_append, mapWord_append, mapWord_invWord, FiniteConjugacy.mapWord_comp, hid, hmap,
       wordUnit_append, wordUnit_append, wordUnit_invWord]
   · rintro ⟨_, ⟨x, rfl⟩, rfl⟩
     have hid : (x : F.D →+* L).comp (algebraMap L F.D) = RingHom.id L := by
@@ -165,7 +166,7 @@ theorem values_secConjCurve (F : WordCurve TwistTag.D4.tag L)
     refine ⟨x, ?_⟩
     change wordUnit TwistTag.D4.tag L (mapWord (x : F.D →+* L)
       (mapWord (algebraMap L F.D) zw ++ F.word ++ invWord (mapWord (algebraMap L F.D) zw))) = _
-    rw [mapWord_append, mapWord_append, mapWord_invWord, mapWord_mapWord, hid, hmap,
+    rw [mapWord_append, mapWord_append, mapWord_invWord, FiniteConjugacy.mapWord_comp, hid, hmap,
       wordUnit_append, wordUnit_append, wordUnit_invWord]
 
 @[expose] def secCurve (h2 : (2 : L) = 0) (μ : Lˣ) :

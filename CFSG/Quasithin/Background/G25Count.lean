@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Quasithin.Background.G25Six
+import CFSG.Init.Core
 
 public section
 
@@ -188,7 +189,7 @@ theorem card_W_inf_S₃ {s : ℕ} (φ : ↥(TripleGrp.S₃ S Uk) →* Multiplica
             (hW0 1 (by decide) ha₁) (hW0 2 (by decide) ha₂)))
       have ha₀S₂ : (a₀ : G) ∈ TripleGrp.S₂ Uk := by
         refine TripleGrp.mem_S₂_of_forall fun m => ?_
-        rcases TripleGrp.fin_three_cases 0 1 2 m (by decide) (by decide) (by decide) with
+        rcases eq_or_eq_or_eq_of_distinct 0 1 2 m (by decide) (by decide) (by decide) with
           rfl | rfl | rfl
         · exact ha₀W.1
         · exact ((mem_pairFam_iff S Uk 0 a₀).1 ha₀ 1 (by decide)).1

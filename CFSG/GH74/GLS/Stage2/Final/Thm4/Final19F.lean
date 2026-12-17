@@ -27,12 +27,6 @@ theorem isCyclic_of_not_two_le_pRank {Γ : Type} [Group Γ] [Finite Γ] (p : ℕ
   rwa [← CFSG.SectionRank.pRank_eq_open_pRank_top] at h2
 
 omit [Finite G] in
-theorem Op_normalized (r : ℕ) (M : Subgroup G) {m : G} (hm : m ∈ M) {x : G} (hx : x ∈ Op r M) :
-    m * x * m⁻¹ ∈ Op r M := by
-  obtain ⟨y, hy, rfl⟩ := hx
-  exact ⟨(⟨m, hm⟩ : ↥M) * y * (⟨m, hm⟩ : ↥M)⁻¹, (inferInstance : (pCore r ↥M).Normal).conj_mem y hy _, rfl⟩
-
-omit [Finite G] in
 theorem pCore_map_subtype_map (p : ℕ) (M : Subgroup G) (R : Subgroup ↥M) :
     (pCore p ↥(R.map M.subtype)).map (R.map M.subtype).subtype =
       ((pCore p ↥R).map R.subtype).map M.subtype := by

@@ -5,6 +5,7 @@ public import CFSG.Permutation.AlternatingAutomorphism.Conjugation
 public import CFSG.LocalAnalysis.AGLEmbedding.AltSix
 public import CFSG.ThirdParty.QiuzhenCFSG.Theory.AutAlternating
 public import CFSG.Quasithin.EmptyFaithful.SBdK36Abs
+import CFSG.Mathlib.Algebra.Group.End
 
 public section
 
@@ -120,7 +121,7 @@ theorem mulAut_perm_eq_one_or {k : ℕ} (h5 : 5 ≤ k) (α : MulAut (Perm (Fin k
 theorem mulAut_perm_three_eq_one (α : MulAut (Perm (Fin 3))) (hα : Odd (orderOf α))
     {U : Subgroup (Perm (Fin 3))} (hU : IsPGroup 2 U) (hUi : ¬ 2 ∣ U.index)
     (hαU : U.map α.toMonoidHom = U) : α = 1 := by
-  obtain ⟨β, hβ⟩ := CFSG.Quasithin.SBd.perm_three_aut_inner α
+  obtain ⟨β, hβ⟩ := perm_three_aut_inner α
   have hαeq : α = MulAut.conj β := by
     refine MulEquiv.ext fun x => ?_
     rw [hβ x, MulAut.conj_apply]

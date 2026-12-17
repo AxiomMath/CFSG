@@ -6,6 +6,8 @@ import CFSG.RankThree.PartTwo.Sec13.Item138ProofTools
 import CFSG.RankThree.PartTwo.Sec14.Item1411StepsProofTools
 public import CFSG.RankThree.PartTwo.Sec15.Gagen155W315xFacts
 public import CFSG.RankThree.PartTwo.Sec16.Item165ProofTools
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -25,9 +27,9 @@ theorem le_sup_inf_normalizer {p : ℕ} [Fact p.Prime] {S D H : Subgroup G}
     H ≤ D ⊔ (H ⊓ Subgroup.normalizer (S : Set G)) := by
   intro h hh
   obtain ⟨k, hk, hkS⟩ := CFSG.Holt.exists_mem_conj_of_fusionIsSylowIn hS
-    (Sec6.fusionIsSylowIn_map_conj hS (hHD hh))
+    (LocalAnalysis.RankFourTheoremC.PEmpty.p65_fusionIsSylowIn_conj hS (hHD hh))
   have hn : k⁻¹ * h ∈ Subgroup.normalizer (S : Set G) := by
-    refine Sec13.Item138Proof.mem_normalizer_of_map_le ?_
+    refine mem_normalizer_of_map_le ?_
     rintro _ ⟨s, hs, rfl⟩
     have h1 := (hkS _).mp (Subgroup.mem_map_of_mem (MulAut.conj h).toMonoidHom hs)
     have heq : (MulAut.conj (k⁻¹ * h)).toMonoidHom s =
@@ -65,7 +67,7 @@ theorem r_le_u155 {A X K Y M T P : Subgroup G} (hE : End155N A X K Y M T P)
   have hR2 : IsPGroup 2 (CFSG.Open.pCoreOf 2 Y) := CFSG.LieType.BorelTits.pCoreOf_isPGroup 2 Y
   have hRX : CFSG.Open.pCoreOf 2 Y ⊓ X ≤ CFSG.Open.pCoreOf 2 X :=
     CFSG.LieType.BorelTits.le_pCoreOf_of_le_normalizer (r := 2) inf_le_right
-      (Late.le_normalizer_inf hXR Subgroup.le_normalizer) (hR2.to_le inf_le_left)
+      (LocalAnalysis.SteinbergBV.ConstantRank.le_normalizer_inf hXR Subgroup.le_normalizer) (hR2.to_le inf_le_left)
   refine le_inf (hRP.trans hPΔ) fun r hr => ?_
   have hrX : r ∈ Subgroup.normalizer (X : Set G) := hPX (hRP hr)
   refine ⟨hrX, CFSG.LieType.BorelTits.normalizer_le_normalizer_pCoreOf 2 X hrX,

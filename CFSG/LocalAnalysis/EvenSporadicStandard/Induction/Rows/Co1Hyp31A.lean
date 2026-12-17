@@ -7,6 +7,7 @@ public import CFSG.Assembly.RankThreeEvenDefs
 public import CFSG.LocalAnalysis.RankTwoShapes.UnitaryFour.Bridge
 public import CFSG.Sporadic.Co1
 public import CFSG.Sporadic.Co1Block.TwoCData
+import CFSG.Mathlib.Data.Nat.Factorial.Basic
 
 public section
 
@@ -24,19 +25,13 @@ theorem co1_card_pinned : ∀ (Y : Type) [Group Y], IsSporadic Y .Co1 →
   rw [Nat.card_congr e.toEquiv]
   exact CFSG.Sporadic.Co1.card_Co1
 
-theorem co1_up : UpFacts [] where
-  fi23 _ h := absurd h List.not_mem_nil
-  not_exc _ h := absurd h List.not_mem_nil
-  odd _ h := absurd h List.not_mem_nil
-  rank _ h := absurd h List.not_mem_nil
-
 theorem co1_thm24 (lo : LieModelOrders) : ∀ s ∈ [TauCeti.SporadicName.Co1],
     s = .M ∨ (s ≠ .M ∧ Thm24Hex s) := by
   intro s hs
   rcases List.mem_singleton.1 hs with rfl
   refine Or.inr ⟨by decide, fun X _ hq hodd hX => thm24Hex_of_card lo (N := 4157776806543360000)
     co1_card_pinned (by norm_num)
-    (factorial_div_two_ne_of_between (n₀ := 20) (by norm_num) (by norm_num)) X hq hodd hX⟩
+    (factorial_div_two_ne_aux (n₀ := 20) (by norm_num) (by norm_num)) X hq hodd hX⟩
 
 theorem co1_fi23 : ∀ s ∈ [TauCeti.SporadicName.Co1] ++ [],
     Fi23Excl s := by

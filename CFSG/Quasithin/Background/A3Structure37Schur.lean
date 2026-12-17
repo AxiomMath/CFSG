@@ -193,3 +193,107 @@ theorem eq_bot_of_commute [Finite V] {q : ℕ} (hq : q.Prime) (hV : Nat.card V =
 end A37
 
 end CFSG.Quasithin
+
+end
+
+namespace CFSG.Quasithin.C1Pack
+
+public theorem schur_perfect_trivial {P : Type*} [CommGroup P] [Finite P] (Zq : Subgroup P)
+    {SG TG : Type*} [Group SG] [Group TG] (σ : SG →* MulAut P) (τ : TG →* MulAut P)
+    (hσ : ∀ s x, x ∈ Zq ↔ σ s x ∈ Zq) (hτ : ∀ t x, x ∈ Zq ↔ τ t x ∈ Zq)
+    (hne : Zq ≠ ⊤)
+    (hirr : ∀ J : Subgroup P, Zq ≤ J → (∀ s : SG, ∀ x ∈ J, σ s x ∈ J) → J = Zq ∨ J = ⊤)
+    (hcomm : ∀ s t x, σ s (τ t x) * (τ t (σ s x))⁻¹ ∈ Zq)
+    (hperf : commutator TG = ⊤) :
+    ∀ t x, τ t x * x⁻¹ ∈ Zq := by
+  classical
+  have hmap : ∀ φ : MulAut P, (∀ x, x ∈ Zq ↔ φ x ∈ Zq) →
+      Zq.map (φ : P ≃* P).toMonoidHom = Zq := by
+    intro φ hφ
+    ext y
+    constructor
+    · rintro ⟨x, hx, rfl⟩
+      exact (hφ x).1 hx
+    · intro hy
+      refine ⟨φ.symm y, ?_, by simp⟩
+      exact (hφ _).2 (by simpa using hy)
+  let σ' : SG →* MulAut (P ⧸ Zq) :=
+    { toFun := fun s => QuotientGroup.congr Zq Zq (σ s) (hmap (σ s) (hσ s))
+      map_one' := by
+        refine MulEquiv.ext fun q => ?_
+        induction q using QuotientGroup.induction_on with
+        | H x =>
+          show (↑((σ 1) x) : P ⧸ Zq) = ↑x
+          rw [map_one]; rfl
+      map_mul' := fun s s' => by
+        refine MulEquiv.ext fun q => ?_
+        induction q using QuotientGroup.induction_on with
+        | H x =>
+          show (↑((σ (s * s')) x) : P ⧸ Zq) = ↑((σ s) ((σ s') x))
+          rw [map_mul]; rfl }
+  let τ' : TG →* MulAut (P ⧸ Zq) :=
+    { toFun := fun t => QuotientGroup.congr Zq Zq (τ t) (hmap (τ t) (hτ t))
+      map_one' := by
+        refine MulEquiv.ext fun q => ?_
+        induction q using QuotientGroup.induction_on with
+        | H x =>
+          show (↑((τ 1) x) : P ⧸ Zq) = ↑x
+          rw [map_one]; rfl
+      map_mul' := fun t t' => by
+        refine MulEquiv.ext fun q => ?_
+        induction q using QuotientGroup.induction_on with
+        | H x =>
+          show (↑((τ (t * t')) x) : P ⧸ Zq) = ↑((τ t) ((τ t') x))
+          rw [map_mul]; rfl }
+  have hnt : Nontrivial (P ⧸ Zq) := by
+    obtain ⟨x, hx⟩ : ∃ x : P, x ∉ Zq := by
+      by_contra h
+      push Not at h
+      exact hne (eq_top_iff.2 fun x _ => h x)
+    exact ⟨⟨QuotientGroup.mk x, 1, fun h => hx ((QuotientGroup.eq_one_iff x).1 h)⟩⟩
+  have hirr' : XMod.IsIrrSec ↥(σ'.range) (⊥ : Subgroup (P ⧸ Zq)) ⊤ := by
+    refine ⟨bot_lt_top, fun J hJ _ _ => ?_⟩
+    have hZJ : Zq ≤ J.comap (QuotientGroup.mk' Zq) := fun x hx => by
+      rw [Subgroup.mem_comap, QuotientGroup.mk'_apply, (QuotientGroup.eq_one_iff x).2 hx]
+      exact J.one_mem
+    have hJσ : ∀ s : SG, ∀ x ∈ J.comap (QuotientGroup.mk' Zq),
+        σ s x ∈ J.comap (QuotientGroup.mk' Zq) := by
+      intro s x hx
+      exact hJ ⟨σ' s, ⟨s, rfl⟩⟩ (QuotientGroup.mk x) hx
+    rcases hirr _ hZJ hJσ with h | h
+    · left
+      refine (Subgroup.eq_bot_iff_forall J).2 fun q hq => ?_
+      induction q using QuotientGroup.induction_on with
+      | H x =>
+        have : x ∈ J.comap (QuotientGroup.mk' Zq) := hq
+        rw [h] at this
+        exact (QuotientGroup.eq_one_iff x).2 this
+    · right
+      refine eq_top_iff.2 fun q _ => ?_
+      induction q using QuotientGroup.induction_on with
+      | H x =>
+        have : x ∈ J.comap (QuotientGroup.mk' Zq) := by rw [h]; trivial
+        exact this
+  have hcomm' : ∀ s ∈ σ'.range, ∀ t ∈ τ'.range, s * t = t * s := by
+    rintro _ ⟨s, rfl⟩ _ ⟨t, rfl⟩
+    refine MulEquiv.ext fun q => ?_
+    induction q using QuotientGroup.induction_on with
+    | H x =>
+      show (↑((σ s) ((τ t) x)) : P ⧸ Zq) = ↑((τ t) ((σ s) x))
+      exact (QuotientGroup.eq_iff_div_mem).2 (by simpa [div_eq_mul_inv] using hcomm s t x)
+  have hab := A37.commute_of_irreducible (σ'.range) (τ'.range) hirr' hcomm'
+  have hker : τ'.ker = ⊤ := by
+    refine eq_top_iff.mpr ?_
+    rw [← hperf, _root_.commutator_def]
+    refine Subgroup.commutator_le.mpr fun x _ y _ => ?_
+    rw [MonoidHom.mem_ker, map_commutatorElement]
+    exact commutatorElement_eq_one_iff_mul_comm.mpr (hab _ ⟨x, rfl⟩ _ ⟨y, rfl⟩)
+  intro t x
+  have h1 : τ' t = 1 := by
+    have : t ∈ τ'.ker := by rw [hker]; trivial
+    exact this
+  have h2 : τ' t (QuotientGroup.mk x) = QuotientGroup.mk x := by rw [h1]; rfl
+  have h3 : (QuotientGroup.mk (τ t x) : P ⧸ Zq) = QuotientGroup.mk x := h2
+  simpa [div_eq_mul_inv] using (QuotientGroup.eq_iff_div_mem).1 h3
+
+end CFSG.Quasithin.C1Pack

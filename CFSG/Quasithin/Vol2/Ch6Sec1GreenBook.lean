@@ -3,6 +3,8 @@ module
 public import CFSG.Quasithin.Vol2.Ch6Sec1Lem24
 public import CFSG.Quasithin.Vol2.Ch5Sec1Facts
 public import CFSG.Quasithin.Vol2.Ch5Sec1Borel
+import CFSG.Mathlib.GroupTheory.Index
+import CFSG.Shared.GroupTheory.ElementaryAbelianTransport_2
 
 public section
 
@@ -42,7 +44,7 @@ theorem false_of_isQ8D8_of_elemAbelian {P : Type} [Group P] (hP : IsQ8D8 P) {A :
     calc A.relIndex Q ≤ A.relIndex ⊤ :=
           Subgroup.relIndex_le_of_le_right le_top (by rw [Subgroup.relIndex_top_right]; omega)
       _ = 2 := by rw [Subgroup.relIndex_top_right, hAidx]
-  have h2 := card_mul_relIndex_of_le (inf_le_right : A ⊓ Q ≤ Q)
+  have h2 := card_mul_relIndex' (inf_le_right : A ⊓ Q ≤ Q)
   rw [hQ8] at h2
   have h4 : 4 ≤ Nat.card ↥(A ⊓ Q) := by
     by_contra hlt
@@ -84,23 +86,18 @@ theorem cycle012_pow_fix (k : ℕ) (i : Fin 5) :
   have h3 : k % 3 < 3 := Nat.mod_lt _ (by norm_num)
   interval_cases (k % 3) <;> revert i <;> decide
 
-theorem mem_evenWeight_sum {m : ℕ} {x : Fin m → ZMod 2} : x ∈ evenWeight m ↔ ∑ i, x i = 0 := by
-  unfold evenWeight
-  rw [AddMonoidHom.mem_ker]
-  rfl
-
 theorem card_evenWeight_five' : Nat.card (evenWeight 5) = 16 := by
   classical
   have : Nat.card (evenWeight 5) =
       (Finset.univ.filter fun x : Fin 5 → ZMod 2 => ∑ i, x i = 0).card := by
     rw [← Nat.card_eq_finsetCard]
     apply Nat.card_congr
-    exact Equiv.subtypeEquivRight fun x => by simp [mem_evenWeight_sum]
+    exact Equiv.subtypeEquivRight fun x => by simp [C124.mem_evenWeight_iff']
   rw [this]
   decide
 
 @[expose] def evenWeightVec : evenWeight 5 :=
-  ⟨![0, 0, 0, 1, 1], by rw [mem_evenWeight_sum]; decide⟩
+  ⟨![0, 0, 0, 1, 1], by rw [C124.mem_evenWeight_iff']; decide⟩
 
 variable {G : Type} [Group G] [Finite G] {T M L V : Subgroup G}
 
@@ -115,7 +112,7 @@ theorem V_le_pCoreOf_L {n : ℕ} (h : Hyp611Nat G T M L V n) : V ≤ pCoreOf 2 L
     rw [← h.comm_eq, Subgroup.commutator_comm]
     exact h1
   exact CFSG.LieType.BorelTits.le_pCoreOf_of_le_normalizer 2 hVL h.toHyp611.L_le_normalizer
-    (B2F.isPGroup_of_isElemAbelian h.toHyp611.isElemAbelian)
+    (G92.isPGroup_two_of_elem h.toHyp611.isElemAbelian)
 
 theorem V_le_blockU {n : ℕ} (h : Hyp611Nat G T M L V n) : V ≤ blockU L := by
   rw [← h.comm_eq]
@@ -268,7 +265,7 @@ theorem false_of_isQ8D8_of_le (h : Hyp611Nat G T M L V 2) {P : Subgroup G} (hVP 
 
 theorem isL2Quot_L (h : Hyp611Nat G T M L V 2) : IsL2Quot 2 (oTwoQuot ↥L) := by
   have e : (↥L ⧸ CFSG.pCore 2 ↥L) ≃* oTwoQuot ↥L :=
-    QuotientGroup.quotientMulEquivOfEq (CFSG.Quasithin.BlueprintB2.pCore_eq_open_pCore 2 ↥L)
+    QuotientGroup.quotientMulEquivOfEq (GH74.QTGen4.Recog.G23.open_pCore_eq 2 ↥L)
   obtain ⟨e'⟩ := isL2Quot_of_lieModel (by norm_num) h.lie
   exact ⟨e.symm.trans e'⟩
 
@@ -314,17 +311,6 @@ theorem borelOf_eq_of_s3 {P₁ S : Subgroup G} (hsyl : IsSylowTwoOf (S ⊓ P₁)
   unfold borelOf
   exact inf_normalizer_eq_of_card_quot hsyl le_rfl Nat.prime_three (by decide) hcard
 
-theorem isQuasithinSub_of_qtke' (hK : quasithinIsQTKECat G) (X : Subgroup G) :
-    IsQuasithinSub X := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  intro p hp hp2 R hRX hR1 hR2
-  refine pRank_le_two_of_pCoreOf_ne_bot hK ?_ hp hp2
-  intro h0
-  apply hR1
-  rw [eq_bot_iff, ← h0]
-  exact CFSG.LieType.BorelTits.le_pCoreOf_of_le_normalizer 2 (le_inf hRX Subgroup.le_normalizer)
-    inf_le_right hR2
-
 namespace Hyp611Nat
 
 theorem borelL_le_normalizer_ZS {n : ℕ} (h : Hyp611Nat G T M L V n) :
@@ -334,8 +320,8 @@ theorem borelL_le_normalizer_ZS {n : ℕ} (h : Hyp611Nat G T M L V n) :
   apply le_of_eq
   show conjSub x (V ⊓ Subgroup.centralizer ((T ⊓ L : Subgroup G) : Set G)) =
     V ⊓ Subgroup.centralizer ((T ⊓ L : Subgroup G) : Set G)
-  rw [conjSub_inf, conjSub_centralizer', conjSub_eq_of_mem_normalizer'
-    (h.toHyp611.L_le_normalizer hx.1), conjSub_eq_of_mem_normalizer' hx.2]
+  rw [conjSub_inf, conjSub_centralizer', zl_conjSub_eq
+    (h.toHyp611.L_le_normalizer hx.1), zl_conjSub_eq hx.2]
 
 theorem hyp111_of_s3_parabolic (h432 : Stmt4_3_2) (h : Hyp611Nat G T M L V 2)
     {D P₁ : Subgroup G} (hD : Lin2.IsHallTwoPrimeOf D (borelL T L))
@@ -362,7 +348,7 @@ theorem hyp111_of_s3_parabolic (h432 : Stmt4_3_2) (h : Hyp611Nat G T M L V 2)
     have hZ : ch6ZS T L V ≤ pCoreOf 2 (P₁ ⊔ T ⊔ borelOf L T) :=
       CFSG.LieType.BorelTits.le_pCoreOf_of_le_normalizer 2
         (hZT.trans (le_sup_right.trans le_sup_left)) hXZ
-        (B2F.isPGroup_of_isElemAbelian (B2F.isElemAbelian_mono inf_le_left
+        (G92.isPGroup_two_of_elem (Fan86.Sigma3.elem_mono inf_le_left
           h.toHyp611.isElemAbelian))
     rw [h0] at hZ
     exact h.ZS_ne_bot (le_bot_iff.mp hZ)
@@ -381,7 +367,7 @@ theorem hyp111_of_s3_parabolic (h432 : Stmt4_3_2) (h : Hyp611Nat G T M L V 2)
     by_contra hne
     have hloc : IsTwoLocal (Subgroup.normalizer (pCoreOf 2 (L ⊔ P₁ ⊔ T) : Set G)) :=
       ⟨_, hne, CFSG.LieType.BorelTits.pCoreOf_isPGroup 2 _, rfl⟩
-    obtain ⟨K, hK, hle⟩ := exists_maxTwoLocal_ge hloc
+    obtain ⟨K, hK, hle⟩ := NQBlock.exists_maxTwoLocal_ge_of_isTwoLocal hloc
     have hG0 : L ⊔ P₁ ⊔ T ≤ K :=
       (CFSG.LieType.BorelTits.le_normalizer_pCoreOf 2 _).trans hle
     have hKM : K = M := (h.toHyp611.isUniqueM h432).2 K

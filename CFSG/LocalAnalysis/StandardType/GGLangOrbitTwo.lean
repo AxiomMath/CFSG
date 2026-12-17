@@ -5,7 +5,6 @@ public import CFSG.LocalAnalysis.StandardType.GGCorFiveTwentyExcDiagramAutomorph
 public import CFSG.LocalAnalysis.StandardType.GGLatDefs
 public import CFSG.Assembly.OrderReductions.InvertedSubgroup
 public import CFSG.Assembly.OrderReductions.OddInversion
-public import CFSG.Foundations
 public import CFSG.HardMathSupport.Timmesfeld.CrossChar.ExcInnerTwReduction
 public import CFSG.HardMathSupport.Timmesfeld.CrossChar.ExcInnerTwTorus
 public import CFSG.HardMathSupport.Timmesfeld.CrossChar.ExcVacuous
@@ -21,13 +20,11 @@ public import CFSG.LocalAnalysis.SectionRank.EvenCover.Catalog
 public import CFSG.LocalAnalysis.SectionRank.LargeRee.SuzukiData
 public import CFSG.LocalAnalysis.SectionRank.OddCover.CatalogOdd
 public import CFSG.LocalAnalysis.SectionRank.SectionAssemblyBase
-public import CFSG.LocalAnalysis.SectionRank.Sporadic.J4LocalBase
 public import CFSG.LocalAnalysis.SectionRank.Sporadic.MathieuLocalBase
 public import CFSG.LocalAnalysis.SectionRank.TitsCover
 public import CFSG.LocalAnalysis.ZStar.BrauerSylowFusion
 public import CFSG.LocalAnalysis.ZStar.PrincipalBlockTraceApplication
 public import CFSG.Monster.B.Geometry.CoxeterWords
-public import CFSG.Quasithin.Background.A3Components
 public import CFSG.Quasithin.Background.A3ComponentsAmbient
 public import CFSG.Quasithin.Background.A3Structure36BAction
 public import CFSG.Quasithin.Background.A3Structure36BBasic
@@ -41,10 +38,11 @@ public import CFSG.RankThree.PartOne.KLR.Master
 public import CFSG.RankThree.PartOne.KLR.SectorAssembly
 public import CFSG.RankThree.PartOne.S8.Statements
 public import CFSG.Sporadic.J4.Simple
-public import CFSG.Sporadic.J4Base
 public import CFSG.Sporadic.Mathieu.M12
 public import CFSG.Sporadic.Mathieu.M24
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.External.Isaacs.VII.lemma_7_7
+public import Certificates.Data.CFSGNative.SectionRank.J4Local
+public meta import Certificates.Data.CFSGNative.SectionRank.J4Local
 
 public section
 
@@ -54,13 +52,6 @@ open CFSG.Blueprint.Chevalley CFSG.LieType.Chevalley CFSG.LieType.Steinberg.Adjo
   CFSG.LieType.AlgebraicGroups CFSG.LocalAnalysis.ComponentInitial.FourGroupChevalley
   CFSG.HardMathSupport.Timmesfeld.LangTorus
 
-private theorem orbit_perm_eq_one_of_cartan_F4 (π : Equiv.Perm (Fin Tag.F4.rank))
-    (h : ∀ i j, Tag.F4.cartan (π i) (π j) = Tag.F4.cartan i j) : π = 1 := by
-  have key : ∀ π : Equiv.Perm (Fin Tag.F4.rank),
-      (∀ i j, tagCartanEntry .F4 (π i) (π j) = tagCartanEntry .F4 i j) → π = 1 := by
-    decide +kernel
-  exact key π h
-
 private theorem orbit_sigmaE6_mul_self : excDiagramSigmaE6 * excDiagramSigmaE6 = 1 := by
   decide +kernel
 
@@ -68,7 +59,7 @@ theorem perm_mul_self_eq_one_of_cartan {τ : Tag}
     (hτ : τ = .F4 ∨ τ = .E6 ∨ τ = .E7 ∨ τ = .E8) (π : Equiv.Perm (Fin τ.rank))
     (hπ : ∀ j k, τ.cartan (π j) (π k) = τ.cartan j k) : π * π = 1 := by
   rcases hτ with rfl | rfl | rfl | rfl
-  · rw [orbit_perm_eq_one_of_cartan_F4 π hπ, mul_one]
+  · rw [perm_eq_one_of_cartan_F4 π hπ, mul_one]
   · rcases perm_eq_one_or_eq_sigma_of_cartan_E6 π hπ with rfl | rfl
     · exact mul_one 1
     · exact orbit_sigmaE6_mul_self

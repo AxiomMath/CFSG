@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LocalAnalysis.SeitzReduction.RankOneUnitaryC1NcycEnd
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -176,7 +178,7 @@ theorem pushUp_exists_mul_t_of_card_le (h : U3Start G L f t T)
     rw [hxdef, sq, show g⁻¹ * t * g * (g⁻¹ * t * g) = g⁻¹ * (t * t) * g by group, ← sq,
       h.sq_eq_one]
     group
-  obtain ⟨s, hs, u, hu, hsu⟩ := ncyc_exists_mul_of_mem_sup hUT hxP
+  obtain ⟨s, hs, u, hu, hsu⟩ := gmh_exists_mul_of_mem_sup hUT hxP
   have hs2 : s ^ 2 ∈ szT₁ L T := by
     have e : s ^ 2 = (s * u) ^ 2 * (u⁻¹ * (s⁻¹ * u⁻¹ * s)) := by rw [sq, sq]; group
     have hU' : u⁻¹ * (s⁻¹ * u⁻¹ * s) ∈ U :=
@@ -191,7 +193,7 @@ theorem pushUp_exists_mul_t_of_card_le (h : U3Start G L f t T)
       (mem_inf.mpr ⟨hb₂, mem_centralizer_singleton_iff.mpr hc₂.symm⟩) hk
   by_cases hsS : s ∈ szT₁ L T ⊔ zpowers t
   · obtain ⟨y, hy, z, hz, hyz⟩ := exists_mul_eq_of_mem_sup_zpowers h.mem_centralizer_szT₁ hsS
-    rcases mem_zpowers_involution_eq_one_or_eq h.sq_eq_one hz with hz1 | hz1
+    rcases mem_zpowers_of_sq h.sq_eq_one hz with hz1 | hz1
     ·
       rw [hz1, mul_one] at hyz
       have hcx : ∀ u' ∈ U, x * u' = u' * x := by
@@ -202,14 +204,14 @@ theorem pushUp_exists_mul_t_of_card_le (h : U3Start G L f t T)
           _ = (y * u') * u := by group
           _ = (u' * y) * u := by rw [hUc y hy u' hu']
           _ = u' * (y * u) := by group
-      exact (hZ8 a (mem_sup_right ha) a' (mem_sup_right ha') (hcx a ha) (hcx a' ha') hab).elim
+      exact (hZ8 a (Subgroup.mem_sup_right ha) a' (Subgroup.mem_sup_right ha') (hcx a ha) (hcx a' ha') hab).elim
     ·
       rw [hz1] at hyz
       have htu : t * u * t⁻¹ ∈ U := (mem_normalizer_iff.mp (hUT htT) u).mp hu
       exact ⟨y, hy, t * u * t⁻¹, htu, hsu.symm.trans (by rw [← hyz]; group)⟩
   ·
     obtain ⟨v, hvT, hv2, hvS⟩ := hv
-    have hsv := h.mul_inv_mem_of_sq_mem_of_card_sylow hS2 hs hvT (mem_sup_left hs2)
+    have hsv := h.mul_inv_mem_of_sq_mem_of_card_sylow hS2 hs hvT (Subgroup.mem_sup_left hs2)
       (by rw [hv2]; exact one_mem _) hsS hvS
     obtain ⟨y, hy, z, hz, hyz⟩ := exists_mul_eq_of_mem_sup_zpowers h.mem_centralizer_szT₁ hsv
     have hzT : z ∈ T := zpowers_le.mpr htT hz
@@ -219,7 +221,7 @@ theorem pushUp_exists_mul_t_of_card_le (h : U3Start G L f t T)
     have hwT : w ∈ T := mul_mem hzT hvT
     have hw2 : w ^ 2 = 1 := by
       have hz2 : z ^ 2 = 1 := by
-        rcases mem_zpowers_involution_eq_one_or_eq h.sq_eq_one hz with rfl | rfl
+        rcases mem_zpowers_of_sq h.sq_eq_one hz with rfl | rfl
         · exact one_pow 2
         · exact h.sq_eq_one
       rw [hwdef, (show Commute z v from hzv).mul_pow, hz2, hv2, one_mul]
@@ -227,7 +229,7 @@ theorem pushUp_exists_mul_t_of_card_le (h : U3Start G L f t T)
       intro hwS'
       apply hvS
       rw [show v = z⁻¹ * w by rw [hwdef]; group]
-      exact mul_mem (mem_sup_right (inv_mem hz)) hwS'
+      exact mul_mem (Subgroup.mem_sup_right (inv_mem hz)) hwS'
     have hs_eq : s = y * w := by rw [hwdef, ← mul_assoc, hyz]; group
     set u₁ := w * u * w⁻¹ with hu₁def
     have hu₁ : u₁ ∈ U := (mem_normalizer_iff.mp (hUT hwT) u).mp hu
@@ -268,8 +270,8 @@ theorem pushUp_exists_mul_t_of_card_le (h : U3Start G L f t T)
         exact ncyc_conj_of_sign_pos hUc hUab hWT hWc hyW hu₁ hu' hyh (hWinv yh hyh) hyh2
       obtain ⟨y₁, hy₁, hc₁⟩ := hcent a ha
       obtain ⟨y₂, hy₂, hc₂⟩ := hcent a' ha'
-      refine hZ8 (y₁ * a) (mul_mem (mem_sup_left (hT₁T (hWT hy₁))) (mem_sup_right ha))
-        (y₂ * a') (mul_mem (mem_sup_left (hT₁T (hWT hy₂))) (mem_sup_right ha')) hc₁ hc₂
+      refine hZ8 (y₁ * a) (mul_mem (Subgroup.mem_sup_left (hT₁T (hWT hy₁))) (Subgroup.mem_sup_right ha))
+        (y₂ * a') (mul_mem (Subgroup.mem_sup_left (hT₁T (hWT hy₂))) (Subgroup.mem_sup_right ha')) hc₁ hc₂
         fun k => ?_
       rw [h.pow_four_of_mem_mul hS2 hUc (hWT hy₁) (hWT hy₂) ha ha' k,
         h.pow_four_of_mem_mul hS2 hUc (hWT hy₂) (hWT hy₁) ha' ha k]
@@ -306,14 +308,14 @@ theorem pushUp_exists_mul_t_of_conj_normalizer
     le_antisymm (fun z hz => hTU z (hT₁T (mem_inf.mp hz).1) (mem_inf.mp hz).2)
       (le_inf (szA₁_le _) hUA)
   have hPN : T ⊔ U ≤ normalizer (U : Set G) := sup_le hUT Subgroup.le_normalizer
-  have hgP : g⁻¹ * t * g ∈ T ⊔ U := (mem_normalizer_iff''.mp hg t).mp (mem_sup_left htT)
+  have hgP : g⁻¹ * t * g ∈ T ⊔ U := (mem_normalizer_iff''.mp hg t).mp (Subgroup.mem_sup_left htT)
   have hTle : Nat.card T ≤
       Nat.card ((T ⊔ U) ⊓ centralizer ({g⁻¹ * t * g} : Set G) : Subgroup G) := by
     have hle : T.map (MulAut.conj g⁻¹).toMonoidHom ≤
         (T ⊔ U) ⊓ centralizer ({g⁻¹ * t * g} : Set G) := by
       rintro _ ⟨y, hy, rfl⟩
       simp only [MulEquiv.coe_toMonoidHom, MulAut.conj_apply, inv_inv]
-      refine mem_inf.mpr ⟨(mem_normalizer_iff''.mp hg y).mp (mem_sup_left hy), ?_⟩
+      refine mem_inf.mpr ⟨(mem_normalizer_iff''.mp hg y).mp (Subgroup.mem_sup_left hy), ?_⟩
       rw [mem_centralizer_singleton_iff]
       have hyt := mem_centralizer_singleton_iff.mp (h.le hy)
       calc g⁻¹ * y * g * (g⁻¹ * t * g) = g⁻¹ * (y * t) * g := by group
@@ -395,8 +397,8 @@ theorem pushUp_mem_normalizer_szT₁_of_mem_normalizer
       ∀ y ∈ szT₁ L T, y ^ 2 ≠ 1 → g' * y * g'⁻¹ ∈ szT₁ L T := by
     intro g' hg' y hy hy2
     have hx : g' * y * g'⁻¹ ∈ zpowers w ⊔ szT₁ L T := by
-      rw [sup_comm]; exact (mem_normalizer_iff.mp hg' y).mp (mem_sup_left hy)
-    obtain ⟨a, ha, b, hb, hab⟩ := ncyc_exists_mul_of_mem_sup hzN hx
+      rw [sup_comm]; exact (mem_normalizer_iff.mp hg' y).mp (Subgroup.mem_sup_left hy)
+    obtain ⟨a, ha, b, hb, hab⟩ := gmh_exists_mul_of_mem_sup hzN hx
     have hx4 : (g' * y * g'⁻¹) ^ 4 = 1 := by rw [conj_pow, hy4 y hy]; group
     have hx2 : (g' * y * g'⁻¹) ^ 2 ≠ 1 := by
       rw [conj_pow]
@@ -404,7 +406,7 @@ theorem pushUp_mem_normalizer_szT₁_of_mem_normalizer
       apply hy2
       have := congrArg (fun z => g'⁻¹ * z * g') h1
       simpa [mul_assoc] using this
-    rcases mem_zpowers_involution_eq_one_or_eq hw2 ha with ha1 | ha1
+    rcases mem_zpowers_of_sq hw2 ha with ha1 | ha1
     · rw [← hab, ha1, one_mul]; exact hb
     · exfalso
       have hb' : w * b * w⁻¹ ∈ szT₁ L T := (mem_normalizer_iff.mp (hTN₁ hwT) b).mp hb

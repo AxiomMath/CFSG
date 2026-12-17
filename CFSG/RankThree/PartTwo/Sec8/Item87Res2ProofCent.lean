@@ -33,7 +33,7 @@ theorem isQuasisimple_inSubgroup_perfectResidual_of_projSp {Q : Type} [Group Q] 
     obtain ⟨hq, -⟩ := CFSG.RankThree.PartOne.derived_of_mulEquiv_sympFour
       (ψ.trans (CFSG.RankThree.PartOne.KCSpComm.statedProjEquivSympFour hF2))
     have heq : perfectResidual C = commutator C := by
-      refine le_antisymm ?_ (le_perfectResidual_of_isPerfect hq.1)
+      refine le_antisymm ?_ (Sec4.Res4Seven.le_perfectResidual_of_isPerfect hq.1)
       refine (iInf_le _ 1).trans ?_
       rw [Subgroup.derivedSeries_one]
     exact LocalCores.isQuasisimple_of_mulEquiv
@@ -68,7 +68,7 @@ theorem isQuasisimple_inSubgroup_perfectResidual_of_projSp {Q : Type} [Group Q] 
       rw [hpC.commutator_eq_top] at hc
       exact top_ne_bot hc
     have hqC : IsQuasisimple C := (LocalCores.isQuasisimple_of_isSimpleGroup hnab).1
-    have heq : perfectResidual C = ⊤ := KFacts.perfectResidual_eq_top_of_isPerfect hpC
+    have heq : perfectResidual C = ⊤ := LocalAnalysis.EvenBN.TrialityD4.ProductCase.ProductN1LayerAux.perfectResidual_eq_top_of_perfect hpC
     exact LocalCores.isQuasisimple_of_mulEquiv
       (((MulEquiv.subgroupCongr heq).trans Subgroup.topEquiv).symm.trans ι) hqC
 

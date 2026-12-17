@@ -4,6 +4,8 @@ public import CFSG.LocalAnalysis.RankThreeTheoremC.GenericLayerTwoGroups
 import CFSG.LocalAnalysis.RankThreeEvenClassification.CoprimeAmbientCentralizerGeneration
 import CFSG.LocalAnalysis.RankThreeTheoremC.LayerNormal
 import CFSG.LocalAnalysis.RankThreeUC.TheoremDClauseCCore
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Shared.Mathlib.FieldTheory.Normal.Defs_2
 
 public section
 
@@ -103,7 +105,7 @@ theorem le_centralizer_of_coprime_of_le_normalizer_layer {p : ℕ} [Fact p.Prime
   have hUL : U ≤ normalizer (L : Set G) := hU.le.trans Subgroup.le_normalizer
   have h1 : X ⊓ L = ⊥ := eq_bot_of_coprime_of_le_normalizer_isSylowOf_psl hK e hU inf_le_right
     (fun h => hcop (h.trans (Subgroup.card_dvd_of_le inf_le_left)))
-    (le_normalizer_inf hN hUL)
+    (le_normalizer_inf_of hN hUL)
   have hcomm : ∀ w ∈ X, ∀ u ∈ U, w * u = u * w := by
     intro w hw u hu
     have hwu : w * u * w⁻¹ ∈ L :=

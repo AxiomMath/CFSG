@@ -28,7 +28,7 @@ variable {h : Hyp52 X}
 
 theorem two_le_card_B : 2 ≤ Nat.card h.B := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have hB2 : IsPGroup 2 h.B := (Six.isPGroup_S h).to_le (h.B_le.trans inf_le_left)
+  have hB2 : IsPGroup 2 h.B := (isPGroup_S_aux h).to_le (h.B_le.trans inf_le_left)
   obtain ⟨k, hk⟩ := hB2.exists_card_eq
   have hk0 : k ≠ 0 := by
     rintro rfl
@@ -51,7 +51,7 @@ theorem iso : GSIsoAt h.a h.J := H.setting.2.2.2.2.2.2.2.1
 
 theorem eight_le_card_P : 8 ≤ Nat.card h.P := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have hP2 : IsPGroup 2 h.P := (Six.isPGroup_S h).to_le inf_le_left
+  have hP2 : IsPGroup 2 h.P := (isPGroup_S_aux h).to_le inf_le_left
   obtain ⟨k, hk⟩ := hP2.exists_card_eq
   have hT : Nat.card h.T = 2 * Nat.card h.B := h.card_T H.NP_eq
   have hTP : Nat.card h.T ≤ Nat.card h.P := Subgroup.card_le_of_le inf_le_right

@@ -101,9 +101,9 @@ theorem Full.x_inverts (hf : Full L S t e) (Q : Sylow 2 (centralizer ({t} : Set 
     (sg_le_centralizer_t hf.sector) hord ha1 hgen (fun h hh k hk => hf.Kt_normalized hh hk)
     (fun u hu => hf.U_normalizes_sg Q hSQ hx hx2 hu hsS) hdec huniq
   have hφP : ∀ y : centralizer ({t} : Set G), (y : G) ∈ qg t Q ⊓ L → φ y = 1 := fun y hy =>
-    hφU y (mem_sup_left hy.2)
+    hφU y (Subgroup.mem_sup_left hy.2)
   have hφx : ∀ y : centralizer ({t} : Set G), (y : G) = x → φ y = 1 := fun y hy =>
-    hφU y (by rw [hy]; exact mem_sup_right (mem_zpowers x))
+    hφU y (by rw [hy]; exact Subgroup.mem_sup_right (mem_zpowers x))
   let ψ : qg t Q →* Multiplicative (ZMod 2) := φ.comp (Subgroup.inclusion (qg_le_H t Q))
   refine transfer_fusion_contradiction (Q := qg t Q) (s := s) (a := a) ?_ (hSQ hsS) hord ψ ?_
   · exact Qsyl.not_dvd_index

@@ -11,12 +11,6 @@ section Part3Aux
 
 variable {W : Type} [CommGroup W]
 
-private theorem p3_le_stabSub_of_forall_mem {X : Subgroup (MulAut W)} {U : Subgroup W}
-    (h : ∀ g ∈ X, ∀ u ∈ U, g u ∈ U) : X ≤ stabSub U := by
-  intro g hg u
-  refine ⟨fun hgu => ?_, fun hu => h g hg u hu⟩
-  simpa using h g⁻¹ (X.inv_mem hg) _ hgu
-
 private theorem p3_le_stabSub_commSub_of_forall_mem {X : Subgroup (MulAut W)} {Y : Subgroup W}
     (hY : ∀ y ∈ X, ∀ w ∈ Y, y w ∈ Y) : X ≤ stabSub (commSub Y X) := by
   have key : ∀ y ∈ X, ∀ w ∈ commSub Y X, y w ∈ commSub Y X := by
@@ -35,21 +29,7 @@ private theorem p3_le_stabSub_commSub_of_forall_mem {X : Subgroup (MulAut W)} {Y
     · intro a _ ha
       rw [map_inv]
       exact (commSub Y X).inv_mem ha
-  exact p3_le_stabSub_of_forall_mem key
-
-private theorem p3_forall_mem_orbSup_of_invariant {Mp T : Subgroup (MulAut W)} {V : Subgroup W}
-    (hT : T ≤ Subgroup.normalizer (Mp : Set (MulAut W))) (hV : ∀ g ∈ Mp, ∀ v ∈ V, g v ∈ V) :
-    ∀ g ∈ Mp, ∀ w ∈ orbSup T V, g w ∈ orbSup T V := by
-  intro g hg w hw
-  have h : orbSup T V ≤ (orbSup T V).comap g.toMonoidHom := by
-    refine orbSup_le fun t ht => ?_
-    rintro _ ⟨v, hv, rfl⟩
-    show g (t v) ∈ orbSup T V
-    have hg' : t⁻¹ * g * t ∈ Mp := (Subgroup.mem_normalizer_iff''.mp (hT ht) g).mp hg
-    have e : g (t v) = t ((t⁻¹ * g * t) v) := by simp [MulAut.mul_apply]
-    rw [e]
-    exact map_le_orbSup ht ⟨_, hV _ hg' v hv, rfl⟩
-  exact h hw
+  exact RonanD34.leStab_of_inv key
 
 private theorem p3_isSumMod_map_of_injective {H : Type} [CommGroup H] (f : H →* W)
     (hf : Function.Injective f) {C A B Tot : Subgroup H} (h : IsSumMod C A B Tot) :
@@ -59,29 +39,6 @@ private theorem p3_isSumMod_map_of_injective {H : Type} [CommGroup H] (f : H →
   · rw [h1, Subgroup.map_sup, Subgroup.map_sup]
   · rw [← Subgroup.map_sup, ← Subgroup.map_sup, ← Subgroup.map_inf _ _ f hf]
     exact Subgroup.map_mono h2
-
-private theorem p3_map_eq_of_mem_stabSub {V : Subgroup W} {x : MulAut W} (hx : x ∈ stabSub V) :
-    V.map x.toMonoidHom = V := by
-  ext v
-  constructor
-  · rintro ⟨w, hw, rfl⟩
-    exact (hx w).mpr hw
-  · intro hv
-    refine ⟨x⁻¹ v, (hx _).mp ?_, by simp⟩
-    simpa using hv
-
-private theorem p3_resHom_mem_stabSub_subgroupOf_iff {U V : Subgroup W} (hVU : V ≤ U)
-    (s : stabSub U) :
-    resHom U s ∈ stabSub (V.subgroupOf U) ↔ (s : MulAut W) ∈ stabSub V := by
-  constructor
-  · intro h w
-    by_cases hw : w ∈ U
-    · have := h ⟨w, hw⟩
-      simpa [Subgroup.mem_subgroupOf, resHom_apply] using this
-    · have h1 : s.1 w ∉ U := fun h' => hw ((s.2 w).mp h')
-      exact ⟨fun h' => absurd (hVU h') h1, fun h' => absurd (hVU h') hw⟩
-  · intro h u
-    simpa [Subgroup.mem_subgroupOf, resHom_apply] using h u
 
 private theorem p3_map_subtype_orbSup_autSub {S : Subgroup (MulAut W)} {U V : Subgroup W}
     (hSU : S ≤ stabSub U) (hVU : V ≤ U) :
@@ -144,13 +101,6 @@ private theorem p3_faithful_of_isSimpleGroup {X : Subgroup (MulAut W)} {U : Subg
     rw [MonoidHom.mem_ker] at h1
     exact hgu (congrArg (fun φ : MulAut U => ((φ ⟨u, hu⟩ : U) : W)) h1)
 
-private theorem p3_exists_moved_of_mem_irrPlus {Mp : Subgroup (MulAut W)} {V : Subgroup W}
-    (h : V ∈ IrrPlus Mp (⊤ : Subgroup W)) : ∃ v ∈ V, ∃ g ∈ Mp, g v ≠ v := by
-  by_contra hcon
-  push Not at hcon
-  refine h.2.2.2.1.not_ge fun v hv => ?_
-  exact ⟨hv, fun a => hcon v hv a a.2⟩
-
 private theorem p3_inf_fixV_sup_eq {X Y : Subgroup (MulAut W)} {A : Subgroup W}
     (h : ∀ a ∈ A, ∀ g ∈ Y, g a = a) : A ⊓ fixV (X ⊔ Y) = A ⊓ fixV X := by
   refine le_antisymm (inf_le_inf_left _ (fun v hv g hg => hv g ((le_sup_left : X ≤ X ⊔ Y) hg))) ?_
@@ -193,10 +143,10 @@ theorem d36_part3_of_simple (hS : IsSimpleGroup ↥L) (h35 : D35) (hA38 : D36A38
   have hMpinv : ∀ g ∈ Mp, ∀ v ∈ V, g v ∈ V := fun g hg v hv => n.std.hyp.irr.2.1 ⟨g, hg⟩ v hv
   have hTn : T ≤ Subgroup.normalizer (Mp : Set (MulAut W)) :=
     n.std.hyp.Mp_eq ▸ le_normalizer_conjClosure L T
-  have hVTinv := p3_forall_mem_orbSup_of_invariant hTn hMpinv
+  have hVTinv := yd_forall_mem_orbSup hTn hMpinv
   have hLMp : L ≤ Mp := by rw [n.Mp_eq]; exact le_sup_left
   have hLVT : L ≤ stabSub (orbSup T V) :=
-    hLMp.trans (p3_le_stabSub_of_forall_mem hVTinv)
+    hLMp.trans (RonanD34.leStab_of_inv hVTinv)
   have hLU : L ≤ stabSub (commSub (orbSup T V) L) :=
     p3_le_stabSub_commSub_of_forall_mem fun y hy w hw => hVTinv y (hLMp hy) w hw
   have hUVT : commSub (orbSup T V) L ≤ orbSup T V :=
@@ -211,7 +161,7 @@ theorem d36_part3_of_simple (hS : IsSimpleGroup ↥L) (h35 : D35) (hA38 : D36A38
     rw [n.Mp_eq]
     exact p3_inf_fixV_sup_eq n.triv
   have hne : ∃ g ∈ L, ∃ u ∈ commSub (orbSup T V) L, g u ≠ u := by
-    obtain ⟨v, hv, g, hg, hgv⟩ := p3_exists_moved_of_mem_irrPlus n.std.hyp.irr
+    obtain ⟨v, hv, g, hg, hgv⟩ := yd_exists_moved n.std.hyp.irr
     by_contra hcon
     push Not at hcon
     apply hgv
@@ -240,13 +190,13 @@ theorem d36_part3_of_simple (hS : IsSimpleGroup ↥L) (h35 : D35) (hA38 : D36A38
     rw [← hSdef] at hgS
     refine ⟨g, hgS.1, hgS.2, fun hgV => ht'V ?_⟩
     rw [← hgres]
-    exact (p3_resHom_mem_stabSub_subgroupOf_iff hVle g).mpr hgV
+    exact (yd_resHom_mem_stabSub_iff hVle g).mpr hgV
   · intro s hsT hsN hsV
     have hsS : s ∈ S := hSdef ▸ ⟨hsT, hsN⟩
     have hsU : s ∈ stabSub U := hSU hsS
     have hmem : resHom U ⟨s, hsU⟩ ∈ autSub S U := mem_autSub.mpr ⟨⟨s, hsU⟩, hsS, rfl⟩
     have hnot : resHom U ⟨s, hsU⟩ ∉ stabSub (V.subgroupOf U) := fun h =>
-      hsV ((p3_resHom_mem_stabSub_subgroupOf_iff hVle ⟨s, hsU⟩).mp h)
+      hsV ((yd_resHom_mem_stabSub_iff hVle ⟨s, hsU⟩).mp h)
     obtain ⟨hidx, hsum'⟩ := hsum _ hmem hnot
     refine ⟨?_, ?_⟩
     ·
@@ -255,18 +205,18 @@ theorem d36_part3_of_simple (hS : IsSimpleGroup ↥L) (h35 : D35) (hA38 : D36A38
       have hxU : x ∈ stabSub U := hSU hx
       have hxmem : resHom U ⟨x, hxU⟩ ∈ autSub S U := mem_autSub.mpr ⟨⟨x, hxU⟩, hx, rfl⟩
       rcases hidx _ hxmem with h | h
-      · rw [p3_map_eq_of_mem_stabSub
-          ((p3_resHom_mem_stabSub_subgroupOf_iff hVle ⟨x, hxU⟩).mp h)]
+      · rw [n7_map_eq_of_mem_stabSub
+          ((yd_resHom_mem_stabSub_iff hVle ⟨x, hxU⟩).mp h)]
         exact le_sup_left
       · have h' : s⁻¹ * x ∈ stabSub V := by
           have h1 : resHom U (⟨s, hsU⟩⁻¹ * ⟨x, hxU⟩) ∈ stabSub (V.subgroupOf U) := by
             rw [map_mul, map_inv]
             exact h
-          exact (p3_resHom_mem_stabSub_subgroupOf_iff hVle _).mp h1
+          exact (yd_resHom_mem_stabSub_iff hVle _).mp h1
         have e : x.toMonoidHom = s.toMonoidHom.comp (s⁻¹ * x).toMonoidHom := by
           ext w
           simp
-        rw [e, ← Subgroup.map_map, p3_map_eq_of_mem_stabSub h']
+        rw [e, ← Subgroup.map_map, n7_map_eq_of_mem_stabSub h']
         exact le_sup_right
     · have h2 := p3_isSumMod_map_of_injective _ hinj hsum'
       have hs_map : ((V.subgroupOf U).map (resHom U ⟨s, hsU⟩).toMonoidHom).map U.subtype =

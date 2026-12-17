@@ -7,6 +7,8 @@ import CFSG.LocalAnalysis.RankThreeTheoremC.GL83Generic4_1P3R1P34
 import CFSG.LocalAnalysis.RankThreeTheoremC.GL83Generic4_1P3R1P34c
 import CFSG.LocalAnalysis.RankThreeTheoremC.GL83Generic4_1P3R1P34f
 import CFSG.LocalAnalysis.RankThreeTheoremC.GenericLayerRank
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -88,7 +90,7 @@ theorem p34_inf_data (hS : Setting G) (hU0 : FullCoreLocal G)
       refine p34_mk_inj hOcop hQ'p (Q'.mul_mem (hD'Q a.2) (hD'Q b.2))
         (Q'.mul_mem (hD'Q b.2) (hD'Q a.2)) ?_
       rw [map_mul, map_mul]
-      exact p34_comm_of_isMulCommutative hSLe.1 (hπD a a.2) (hπD b b.2)
+      exact szb_comm_of_isMulComm hSLe.1 (hπD a a.2) (hπD b b.2)
     · refine p34_mk_inj hOcop hQ'p (Q'.pow_mem (hD'Q ha) 3) Q'.one_mem ?_
       rw [map_pow, map_one]
       exact hSLe.2 _ (hπD a ha)
@@ -124,7 +126,7 @@ theorem m11_prop34S (hS : Setting G) (hU0 : FullCoreLocal G) (hD1 : TheoremD1 G)
   have hJC : J ≤ C := hJ.le_centralizer
   have hPab : IsMulCommutative (P : Subgroup G) := h34.1
   have hPc : ∀ a ∈ (P : Subgroup G), ∀ b ∈ (P : Subgroup G), a * b = b * a := fun a ha b hb =>
-    p34_comm_of_isMulCommutative hPab ha hb
+    szb_comm_of_isMulComm hPab ha hb
   have hrank : CFSG.Open.pRank 3 (P : Subgroup G) = 3 := by
     obtain ⟨hxP, -, -, hr⟩ := hgen
     have hPC : (P : Subgroup G) ≤ C := fun y hy => mem_centralizer_singleton_iff.mpr
@@ -138,13 +140,13 @@ theorem m11_prop34S (hS : Setting G) (hU0 : FullCoreLocal G) (hD1 : TheoremD1 G)
     exact (Commute.zpow_right (show Commute k x from
       mem_centralizer_singleton_iff.mp (hJC hk.2)) j).eq
   have hK₀cent : K₀ ≤ centralizer ((zpowers x : Subgroup G) : Set G) := fun k hk => by
-    rw [p34_centralizer_zpowers x]
+    rw [centralizer_zpowers' x]
     exact hJC hk.2
   set E : Subgroup G := K₀ ⊔ zpowers x with hE
   have hEP : E ≤ (P : Subgroup G) := sup_le hK₀P (zpowers_le.mpr hxP)
   have hEel : IsElemAbelian 3 E :=
     CFSG.PreuniquenessRankFour.Helpers.elementary_abelian_sup_of_commuting 3 hKel
-      (CFSG.AGLEmbedding.isElemAbelian_zpowers hx3) hK₀cent
+      (Quasithin.isElemAbelian_zpowers_of_pow_eq_one hx3) hK₀cent
   have hEcard : Nat.card E = 3 ^ 3 := by
     rw [hE, CFSG.RankThree.PartOne.Planes.card_sup_zpowers Nat.prime_three K₀ hx3 hxK
       (fun e he => hK₀x e he x (mem_zpowers x)), hKcard]
@@ -154,10 +156,10 @@ theorem m11_prop34S (hS : Setting G) (hU0 : FullCoreLocal G) (hD1 : TheoremD1 G)
   have hcomm : ∀ e ∈ E, e * y = y * e := fun e he => hPc e (hEP he) y hyP
   have hcard := CFSG.RankThree.PartOne.Planes.card_sup_zpowers Nat.prime_three E hy3 hyE hcomm
   have hcent : E ≤ centralizer ((zpowers y : Subgroup G) : Set G) := fun e he => by
-    rw [p34_centralizer_zpowers y]
+    rw [centralizer_zpowers' y]
     exact mem_centralizer_singleton_iff.mpr (hcomm e he)
   have hel := CFSG.PreuniquenessRankFour.Helpers.elementary_abelian_sup_of_commuting 3 hEel
-    (CFSG.AGLEmbedding.isElemAbelian_zpowers hy3) hcent
+    (Quasithin.isElemAbelian_zpowers_of_pow_eq_one hy3) hcent
   have hle : E ⊔ zpowers y ≤ (P : Subgroup G) := sup_le hEP (zpowers_le.mpr hyP)
   have h4 := le_pRank_of_elemAbelian_card (p := 3) hle hel (k := 4)
     (by rw [hcard, hEcard]; norm_num)

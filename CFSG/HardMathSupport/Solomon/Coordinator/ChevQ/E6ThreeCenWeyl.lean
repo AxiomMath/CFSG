@@ -1,6 +1,7 @@
 module
 
 public import CFSG.HardMathSupport.Solomon.Coordinator.ChevQ.E6ThreeCenReps
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -68,12 +69,6 @@ private theorem e6CenW_g_mem_stab {i j : Fin 3} (hij : i ≠ j) :
 
 private theorem e6CenW_c_mem_stab : cE6 ∈ e6CenW_stab e6CenW_lC :=
   e6CenW_mem_stab fun k => by rw [cE6, CFSG.StandardType.TableBExc.wordProd_smul]; exact e6CenW_lC_fix k
-
-private theorem e6CenW_val0 : (0 : ZMod 3).val = 0 := rfl
-
-private theorem e6CenW_val1 : (1 : ZMod 3).val = 1 := rfl
-
-private theorem e6CenW_val2 : (2 : ZMod 3).val = 2 := rfl
 
 private theorem e6CenW_psi_vec (a b c : ZMod 3) :
     modelN isModel_E6 (.ofAdd ![a, b, c]) = gE6 0 ^ a.val * gE6 1 ^ b.val * gE6 2 ^ c.val := by
@@ -282,21 +277,21 @@ private theorem e6CenW_classify (K : Subgroup V3) (hz : e6CenW_z0 ∈ K) :
 private theorem e6CenW_map_C1 :
     (Subgroup.zpowers e6CenW_z0).map (modelN isModel_E6) = e6CenO1 := by
   rw [MonoidHom.map_zpowers, e6CenW_z0, e6CenW_psi_vec]
-  simp only [e6CenW_val1, pow_one]
+  simp only [CFSG.val_one3, pow_one]
   rfl
 
 private theorem e6CenW_map_P0 : (e6CenW_plane 0).map (modelN isModel_E6) = e6CenOA := by
   rw [e6CenW_plane, MonoidHom.map_closure, Set.image_pair]
   rw [show e6CenW_r 0 = .ofAdd ![1, 0, 0] from rfl, show e6CenW_s 0 = .ofAdd ![0, 1, 1] from rfl,
     e6CenW_psi_vec, e6CenW_psi_vec]
-  simp only [e6CenW_val0, e6CenW_val1, pow_zero, pow_one, mul_one, one_mul]
+  simp only [CFSG.val_zero3, CFSG.val_one3, pow_zero, pow_one, mul_one, one_mul]
   rfl
 
 private theorem e6CenW_map_P3 : (e6CenW_plane 3).map (modelN isModel_E6) = e6CenOB := by
   rw [e6CenW_plane, MonoidHom.map_closure, Set.image_pair]
   rw [show e6CenW_r 3 = .ofAdd ![1, 2, 0] from rfl, show e6CenW_s 3 = .ofAdd ![0, 1, 2] from rfl,
     e6CenW_psi_vec, e6CenW_psi_vec]
-  simp only [e6CenW_val0, e6CenW_val1, e6CenW_val2, pow_zero, pow_one, mul_one, one_mul]
+  simp only [CFSG.val_zero3, CFSG.val_one3, CFSG.val_two3, pow_zero, pow_one, mul_one, one_mul]
   rfl
 
 private theorem e6CenW_conj_c_pow (k : ℕ) (i : Fin 3) :
@@ -314,7 +309,7 @@ private theorem e6CenW_map_P1 :
   rw [Subgroup.map_map, e6CenW_plane, MonoidHom.map_closure, Set.image_pair]
   rw [show e6CenW_r 1 = .ofAdd ![0, 1, 0] from rfl, show e6CenW_s 1 = .ofAdd ![1, 0, 1] from rfl,
     MonoidHom.comp_apply, MonoidHom.comp_apply, e6CenW_psi_vec, e6CenW_psi_vec]
-  simp only [e6CenW_val0, e6CenW_val1, pow_zero, pow_one, mul_one, one_mul,
+  simp only [CFSG.val_zero3, CFSG.val_one3, pow_zero, pow_one, mul_one, one_mul,
     MulEquiv.coe_toMonoidHom, map_mul, e6CenW_conj_c_pow]
   rw [show (piE7 ^ 2) 1 = 0 by decide, show (piE7 ^ 2) 0 = 2 by decide,
     show (piE7 ^ 2) 2 = 1 by decide, gE6_comm 2 1]
@@ -325,7 +320,7 @@ private theorem e6CenW_map_P2 :
   rw [Subgroup.map_map, e6CenW_plane, MonoidHom.map_closure, Set.image_pair]
   rw [show e6CenW_r 2 = .ofAdd ![0, 0, 1] from rfl, show e6CenW_s 2 = .ofAdd ![1, 1, 0] from rfl,
     MonoidHom.comp_apply, MonoidHom.comp_apply, e6CenW_psi_vec, e6CenW_psi_vec]
-  simp only [e6CenW_val0, e6CenW_val1, pow_zero, pow_one, mul_one, one_mul,
+  simp only [CFSG.val_zero3, CFSG.val_one3, pow_zero, pow_one, mul_one, one_mul,
     MulEquiv.coe_toMonoidHom, map_mul, e6CenW_conj_c1]
   rw [show piE7 2 = 0 by decide, show piE7 0 = 1 by decide, show piE7 1 = 2 by decide]
   rfl
@@ -334,7 +329,7 @@ private theorem e6CenW_map_top : e6CenW_top.map (modelN isModel_E6) = e6CenO3 :=
   rw [e6CenW_top, MonoidHom.map_closure, Set.image_insert_eq, Set.image_pair]
   rw [show e6CenW_r 0 = .ofAdd ![1, 0, 0] from rfl, show e6CenW_r 1 = .ofAdd ![0, 1, 0] from rfl,
     show e6CenW_r 2 = .ofAdd ![0, 0, 1] from rfl, e6CenW_psi_vec, e6CenW_psi_vec, e6CenW_psi_vec]
-  simp only [e6CenW_val0, e6CenW_val1, pow_zero, pow_one, mul_one, one_mul]
+  simp only [CFSG.val_zero3, CFSG.val_one3, pow_zero, pow_one, mul_one, one_mul]
   rfl
 
 private theorem e6CenW_map_conj_mul (Ω : Subgroup (WeylGroup Tag.E6)) (a b : WeylGroup Tag.E6) :
@@ -518,7 +513,7 @@ theorem e6Cen_weyl_cases {Ω : Subgroup (WeylGroup Tag.E6)} (hΩS : Ω ≤ model
     · refine Or.inr (Or.inr (Or.inr (Or.inr (Or.inl ?_))))
       rw [hT, MonoidHom.map_closure, Set.image_pair, modelHomE6_c, e6CenW_hom_inl,
         e6CenW_psi_vec]
-      simp only [e6CenW_val1, pow_one]
+      simp only [CFSG.val_one3, pow_one]
       rfl
     · refine Or.inl ⟨e6CenW_lC, e6CenW_lC_ne, ?_⟩
       rintro _ ⟨x, hx, rfl⟩

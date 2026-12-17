@@ -3,6 +3,10 @@ module
 public import CFSG.HardMathSupport.Solomon.Coordinator.ChevQ.E6ThreeTwInnerLineComp
 public import CFSG.HardMathSupport.Solomon.Coordinator.ChevQ.E6ThreeTwCoreDefs
 public import CFSG.HardMathSupport.Lang.SeitzPlane.TwE6FrameLayer
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.Order.Hom.PowersetCard
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Map
 
 public noncomputable section
 
@@ -21,15 +25,6 @@ set_option linter.unusedSectionVars false
 section Abstract
 
 variable {G M : Type*} [Group G] [Group M]
-
-theorem twLine_mem_centralizer_singleton {g x : G} :
-    x ∈ Subgroup.centralizer {g} ↔ g * x = x * g := by
-  simp only [Subgroup.mem_centralizer_iff, Set.mem_singleton_iff, forall_eq]
-
-theorem twLine_map_conj_one (X : Subgroup G) :
-    X.map (MulAut.conj (1 : G)).toMonoidHom = X := by
-  ext x
-  simp [Subgroup.mem_map]
 
 theorem twLine_commute_mul {c d t : G} (hc : d = c * d * c⁻¹) (ht : t * d = d * t) :
     d * (c * t) = c * t * d := by
@@ -74,11 +69,11 @@ theorem twLine_exists_pow {F : Fin 3 → Subgroup M} {m : M}
     decide
   rcases hk with rfl | rfl | rfl
   · refine ⟨0, by norm_num, fun i => ?_⟩
-    rw [pow_zero, add_zero, twLine_map_conj_one]
+    rw [pow_zero, add_zero, map_conj_one']
   · refine ⟨1, by norm_num, fun i => ?_⟩
     rw [pow_one, hm]
   · refine ⟨2, by norm_num, fun i => ?_⟩
-    rw [pow_two, map_conj_mul_aux, hm, hm, add_assoc]
+    rw [pow_two, map_conj_mul_eq, hm, hm, add_assoc]
 
 theorem twLine_comap_commute (ψ : G →* M) (hψ : Function.Injective ψ) (C : Subgroup G)
     {X Y : Subgroup M} (h : ∀ a ∈ X, ∀ b ∈ Y, a * b = b * a) :
@@ -108,15 +103,6 @@ theorem twLine_mul_mem_sup {T : Subgroup G} {L : Fin 3 → Subgroup G} {t l₀ l
     (Subgroup.mem_sup_right (Subgroup.mem_iSup_of_mem 0 h₀)))
     (Subgroup.mem_sup_right (Subgroup.mem_iSup_of_mem 1 h₁)))
     (Subgroup.mem_sup_right (Subgroup.mem_iSup_of_mem 2 h₂))
-
-theorem twLine_exists_ne_comm {P : Subgroup G} (h : CFSG.IsQuasisimple P) :
-    ∃ a ∈ P, ∃ b ∈ P, a * b ≠ b * a := by
-  obtain ⟨-, -, a, b, hab⟩ := h
-  obtain ⟨a, rfl⟩ := QuotientGroup.mk_surjective a
-  obtain ⟨b, rfl⟩ := QuotientGroup.mk_surjective b
-  refine ⟨a, a.2, b, b.2, fun e => hab ?_⟩
-  have e' : a * b = b * a := Subtype.ext e
-  rw [← QuotientGroup.mk_mul, ← QuotientGroup.mk_mul, e']
 
 theorem twLine_map_comap_eq (ψ : G →* M) (C : Subgroup G) (X P : Subgroup M)
     (h1 : ∀ x ∈ C, ψ x ∈ X → ψ x ∈ P) (h2 : P ≤ C.map ψ) (h3 : P ≤ X) :
@@ -174,8 +160,8 @@ theorem twLine_centralizer_mul_comap (ψ : G →* M) (C : Subgroup G) (F : Fin 3
     have h1 : (F i).map (MulAut.conj (ψ n ^ j)⁻¹).toMonoidHom = F (i - k) := by
       have h2 := hpow (i - k)
       rw [sub_add_cancel] at h2
-      rw [← h2, twLine_map_conj_inv_map]
-    rw [map_mul, map_inv, map_pow, map_conj_mul_aux, h1, hk, sub_add_cancel]
+      rw [← h2, conj_conj_inv]
+    rw [map_mul, map_inv, map_pow, map_conj_mul_eq, h1, hk, sub_add_cancel]
   obtain ⟨t, ht, l₀, hl₀, l₁, hl₁, l₂, hl₂, he⟩ :=
     hsplit _ (mul_mem hg (inv_mem (pow_mem hnZ _))) hfix
   exact ⟨t, ht, l₀, hl₀, l₁, hl₁, l₂, hl₂, j, hj3, by rw [← he, inv_mul_cancel_right]⟩
@@ -191,17 +177,17 @@ theorem twLine_centralizer_eq_comap (ψ : G →* M) (hψ : Function.Injective ψ
       (C ⊓ H.comap ψ ⊔ ⨆ i, C ⊓ (F i).comap ψ) ⊔ Subgroup.zpowers n := by
   refine le_antisymm (fun g hg => ?_)
     (sup_le (sup_le (fun t ht => ?_) (iSup_le fun i x hx => ?_))
-      (Subgroup.zpowers_le.2 (Subgroup.mem_inf.2 ⟨hnC, twLine_mem_centralizer_singleton.2 hnh⟩)))
+      (Subgroup.zpowers_le.2 (Subgroup.mem_inf.2 ⟨hnC, zjr_mem_centralizer_singleton.2 hnh⟩)))
   · obtain ⟨t, ht, l₀, hl₀, l₁, hl₁, l₂, hl₂, k, -, rfl⟩ := hmul g hg
     exact mul_mem (Subgroup.mem_sup_left
       (twLine_mul_mem_sup (L := fun i => C ⊓ (F i).comap ψ) ht hl₀ hl₁ hl₂))
       (Subgroup.mem_sup_right (Subgroup.npow_mem_zpowers n k))
   · obtain ⟨htC, htH⟩ := Subgroup.mem_inf.1 ht
-    refine Subgroup.mem_inf.2 ⟨htC, twLine_mem_centralizer_singleton.2 (hψ ?_)⟩
+    refine Subgroup.mem_inf.2 ⟨htC, zjr_mem_centralizer_singleton.2 (hψ ?_)⟩
     rw [map_mul, map_mul]
     exact hH _ hh₀H _ (Subgroup.mem_comap.1 htH)
   · obtain ⟨hxC, hxF⟩ := Subgroup.mem_inf.1 hx
-    refine Subgroup.mem_inf.2 ⟨hxC, twLine_mem_centralizer_singleton.2 (hψ ?_)⟩
+    refine Subgroup.mem_inf.2 ⟨hxC, zjr_mem_centralizer_singleton.2 (hψ ?_)⟩
     rw [map_mul, map_mul]
     exact hcen i _ (Subgroup.mem_comap.1 hxF)
 
@@ -210,7 +196,7 @@ theorem twLine_le_normalizer_iSup {L : Fin 3 → Subgroup G} {Z : Subgroup G}
     Z ≤ Subgroup.normalizer ((⨆ i, L i : Subgroup G) : Set G) := by
   intro g hg
   obtain ⟨k, hk⟩ := hshift g hg
-  refine mem_normalizer_of_map_conj_eq_aux ?_
+  refine mem_normalizer_of_map_conj_eq' ?_
   rw [Subgroup.map_iSup]
   simp_rw [hk]
   exact (Equiv.addRight k).iSup_comp (g := L)
@@ -376,7 +362,7 @@ theorem exists_twE6ThreeA2Line_of_prime {ℓ f : ℕ} (hℓ : ℓ.Prime) (hf : 1
     have h2 : (ℓ ^ f) ^ 2 % 3 = 1 := by rw [Nat.pow_mod, h1]
     rw [hK]
     omega
-  obtain ⟨ωK, hωK3, hωK1⟩ := e6Line_exists_cube_root_unit h3K
+  obtain ⟨ωK, hωK3, hωK1⟩ := exists_prim_three h3K
   obtain ⟨ω, hω⟩ : ∃ ω : Ωˣ, ω = Units.map (algebraMap K Ω).toMonoidHom ωK := ⟨_, rfl⟩
   have hω3 : ω ^ 3 = 1 := by rw [hω, ← map_pow, hωK3, map_one]
   have hω1 : ω ≠ 1 := fun h => hωK1 (Units.map_injective (f := (algebraMap K Ω).toMonoidHom)
@@ -431,7 +417,7 @@ theorem exists_twE6ThreeA2Line_of_prime {ℓ f : ℕ} (hℓ : ℓ.Prime) (hf : 1
       ∃ a ∈ twistedE6RootGroup K σ ⊓ (rootSpan Tag.E6 Ω (twE6FrameS i)).comap ψ,
         ∃ b ∈ twistedE6RootGroup K σ ⊓ (rootSpan Tag.E6 Ω (twE6FrameS i)).comap ψ,
           a * b ≠ b * a := fun i =>
-    twLine_exists_ne_comm (hLqs i)
+    GH74.GLS.Th2.HY.exists_not_commute_of_isQuasisimple (hLqs i)
   obtain ⟨h₀, hh₀C, hh₀⟩ := hPS _ _ (fun α hα => twE6FrameS_root 0 hα)
     (fun α hα => twE6FrameS_stable 0 hα) (twE6FrameS_conj 0)
     (Subgroup.mem_inf.2 ⟨twLine_diag_mem_rootSpan hω3 0, hdθ⟩)
@@ -474,23 +460,23 @@ theorem exists_twE6ThreeA2Line_of_prime {ℓ f : ℕ} (hℓ : ℓ.Prime) (hf : 1
   have hnF : ∀ i : Fin 3, (rootSpan Tag.E6 Ω (twE6FrameS i)).map
       (MulAut.conj (ψ (ν₀ * ν₁))).toMonoidHom = rootSpan Tag.E6 Ω (twE6FrameS (i + 1)) := by
     intro i
-    rw [hψn, map_conj_mul_aux, map_conj_eq_of_mem_normalizer_aux
+    rw [hψn, map_conj_mul_eq, map_conj_eq_of_mem_normalizer'
       (torusGroup_le_normalizer_rootSpan_e6 (fun α hα => twE6FrameS_root i hα) ht₀),
       twLine_weyl_map]
   have hh₀n : h₀ * (ν₀ * ν₁) = ν₀ * ν₁ * h₀ := by
     apply hψinj
     rw [map_mul ψ h₀ (ν₀ * ν₁), map_mul ψ (ν₀ * ν₁) h₀, hh₀, hψn]
     exact twLine_commute_mul (twLine_conj_weyl hω3)
-      (twLine_torusGroup_comm t₀ ht₀ _ (rootDiagUnit_mem_torusGroup _))
+      (RankThree.PartOne.KE6.phi3_torusGroup_comm t₀ ht₀ _ (rootDiagUnit_mem_torusGroup _))
   have hshift : ∀ g ∈ twistedE6RootGroup K σ ⊓ Subgroup.centralizer {h₀}, ∃ k : Fin 3, ∀ i,
       (rootSpan Tag.E6 Ω (twE6FrameS i)).map (MulAut.conj (ψ g)).toMonoidHom =
         rootSpan Tag.E6 Ω (twE6FrameS (i + k)) := fun g hg =>
     twLine_conj_shift hω3 hω1 (hψA g (Subgroup.mem_inf.1 hg).1)
-      (hmd g (twLine_mem_centralizer_singleton.1 (Subgroup.mem_inf.1 hg).2))
+      (hmd g (zjr_mem_centralizer_singleton.1 (Subgroup.mem_inf.1 hg).2))
   have hnc : ∃ a ∈ rootSpan Tag.E6 Ω (twE6FrameS 0), ∃ b ∈ rootSpan Tag.E6 Ω (twE6FrameS 0),
       a * b ≠ b * a := by
     obtain ⟨a, ha, b, hb, hab⟩ :=
-      twLine_exists_ne_comm (CFSG.IsQuasisimple.of_mulEquiv (he 0).some (hqs 0 hq2).1)
+      GH74.GLS.Th2.HY.exists_not_commute_of_isQuasisimple (CFSG.IsQuasisimple.of_mulEquiv (he 0).some (hqs 0 hq2).1)
     exact ⟨a, ha.1, b, hb.1, hab⟩
   have hsplit : ∀ g ∈ twistedE6RootGroup K σ ⊓ Subgroup.centralizer {h₀},
       (∀ i, (rootSpan Tag.E6 Ω (twE6FrameS i)).map (MulAut.conj (ψ g)).toMonoidHom =
@@ -503,7 +489,7 @@ theorem exists_twE6ThreeA2Line_of_prime {ℓ f : ℕ} (hℓ : ℓ.Prime) (hf : 1
     intro g hg hsh
     obtain ⟨hgC, hgZ⟩ := Subgroup.mem_inf.1 hg
     have hm := twLine_shift_zero hω3 hω1 hnc (hψA g hgC)
-      (hmd g (twLine_mem_centralizer_singleton.1 hgZ)) hsh
+      (hmd g (zjr_mem_centralizer_singleton.1 hgZ)) hsh
     obtain ⟨t, htH, -, p₀, hp₀, hp₀θ, p₁, hp₁, hp₁θ, p₂, hp₂, hp₂θ, hgp⟩ :=
       twLine_fixed_split hq hFr hm (hψθ g hgC)
     obtain ⟨l₀, hl₀C, hl₀⟩ := (hLim 0).ge (Subgroup.mem_inf.2 ⟨hp₀, hp₀θ⟩)
@@ -521,7 +507,7 @@ theorem exists_twE6ThreeA2Line_of_prime {ℓ f : ℕ} (hℓ : ℓ.Prime) (hf : 1
   have hmul := fun g (hg : g ∈ twistedE6RootGroup K σ ⊓ Subgroup.centralizer {h₀}) =>
     twLine_centralizer_mul_comap ψ (twistedE6RootGroup K σ)
       (fun i => rootSpan Tag.E6 Ω (twE6FrameS i)) (torusGroup Tag.E6 Ω)
-      (Subgroup.mem_inf.2 ⟨hnC', twLine_mem_centralizer_singleton.2 hh₀n⟩) hnF hshift hsplit hg
+      (Subgroup.mem_inf.2 ⟨hnC', zjr_mem_centralizer_singleton.2 hh₀n⟩) hnF hshift hsplit hg
   subst hψ
   refine ⟨h₀, fun i => twistedE6RootGroup K σ ⊓
       (rootSpan Tag.E6 Ω (twE6FrameS i)).comap (twLinePsi K g₀),
@@ -543,7 +529,7 @@ theorem exists_twE6ThreeA2Line_of_prime {ℓ f : ℕ} (hℓ : ℓ.Prime) (hf : 1
         twLine_comap_commute (twLinePsi K g₀) hψinj (twistedE6RootGroup K σ) (hFc i j hij)
       T_le := inf_le_left
       T_comm := twLine_comap_commute (twLinePsi K g₀) hψinj (twistedE6RootGroup K σ)
-        twLine_torusGroup_comm
+        RankThree.PartOne.KE6.phi3_torusGroup_comm
       h₀_mem_T := Subgroup.mem_inf.2 ⟨hh₀C, Subgroup.mem_comap.2 hh₀H⟩
       T_le_normalizer := fun i => twLine_comap_le_normalizer (twLinePsi K g₀)
         (twistedE6RootGroup K σ)
@@ -553,7 +539,7 @@ theorem exists_twE6ThreeA2Line_of_prime {ℓ f : ℕ} (hℓ : ℓ.Prime) (hf : 1
         twLine_map_conj_comap (twLinePsi K g₀) (twistedE6RootGroup K σ) hnC' (hnF i)
       centralizer_eq := twLine_centralizer_eq_comap (twLinePsi K g₀) hψinj
         (twistedE6RootGroup K σ) (fun i => rootSpan Tag.E6 Ω (twE6FrameS i))
-        (torusGroup Tag.E6 Ω) twLine_torusGroup_comm hh₀H hcen hnC' hh₀n hmul
+        (torusGroup Tag.E6 Ω) RankThree.PartOne.KE6.phi3_torusGroup_comm hh₀H hcen hnC' hh₀n hmul
       centralizer_mul := hmul
       conj_shift := fun g hg => twLine_conj_shift_comap (twLinePsi K g₀)
         (twistedE6RootGroup K σ) (fun i => rootSpan Tag.E6 Ω (twE6FrameS i)) inf_le_left

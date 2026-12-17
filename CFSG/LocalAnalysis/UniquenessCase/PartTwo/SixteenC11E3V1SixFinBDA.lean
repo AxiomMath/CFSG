@@ -4,16 +4,13 @@ public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenC11E3V1SixFinBJ
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenC11E3V1SixFinBI
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenC11E3V1SixFinBU
 public import CFSG.Sporadic.Schreier.J4SSylowBase
+import CFSG.Mathlib.Data.Nat.Basic
 
 public section
 
 namespace CFSG.LocalAnalysis.UniquenessCase.PartTwo
 
 open CFSG.Quasithin CFSG.Quasithin.G6 Equiv
-
-private theorem s1611e3_sixVNat_one :
-    s1611e3_sixVNat (1 : SixE6 × SixE6) = 0 := by
-  simp [s1611e3_sixVNat, s1611e3_sixE6Nat_one]
 
 theorem s1611e3_sixVNat_sq_eq_one (u : SixE6 × SixE6) : u * u = 1 := by
   apply s1611e3_sixVNat_injective
@@ -23,20 +20,9 @@ theorem s1611e3_sixVNat_sq_eq_one (u : SixE6 × SixE6) : u * u = 1 := by
 theorem s1611e3_sixVNat_inv_eq_self (u : SixE6 × SixE6) : u⁻¹ = u :=
   inv_eq_of_mul_eq_one_right (s1611e3_sixVNat_sq_eq_one u)
 
-private theorem s1611e3_testBit_foldl_or_aux (l : List Nat) (a m : Nat) :
-    (l.foldl (fun acc x => acc ||| (1 <<< x)) a).testBit m =
-      (a.testBit m || decide (m ∈ l)) := by
-  induction l generalizing a with
-  | nil => simp
-  | cons b t ih =>
-    rw [List.foldl_cons, ih (a ||| (1 <<< b))]
-    rw [show (1 : Nat) <<< b = 2 ^ b by rw [Nat.shiftLeft_eq, Nat.one_mul]]
-    rw [Nat.testBit_or, Nat.testBit_two_pow]
-    simp [List.mem_cons, eq_comm, Bool.or_assoc]
-
 private theorem s1611e3_testBit_foldl_or (l : List Nat) (m : Nat) :
     (l.foldl (fun acc x => acc ||| (1 <<< x)) 0).testBit m = decide (m ∈ l) := by
-  rw [s1611e3_testBit_foldl_or_aux]
+  rw [testBit_foldl]
   simp
 
 theorem s1611e3_testBit_sixFull (m : Nat) : sixFull.testBit m = decide (m ∈ sixVecs) := by
@@ -46,23 +32,19 @@ theorem s1611e3_testBit_sixFull (m : Nat) : sixFull.testBit m = decide (m ∈ si
 private theorem s1611e3_testBit_sixProf_true {Kb : Bool} {t m : Nat}
     (h : (sixProf Kb t).testBit m = true) :
     m ∈ sixVecs ∧ sixFixes Kb t m = true := by
-  rw [testBit_sixProf] at h
+  rw [CFSG.LocalAnalysis.UniquenessCase.PartTwo.s1611e3_testBit_sixProf] at h
   exact ⟨of_decide_eq_true (Bool.and_eq_true_iff.mp h).1, (Bool.and_eq_true_iff.mp h).2⟩
 
 private theorem s1611e3_sixFixes_false_of_testBit_false {Kb : Bool} {t m : Nat}
     (hm : m ∈ sixVecs) (h : (sixProf Kb t).testBit m = false) : sixFixes Kb t m = false := by
-  rw [testBit_sixProf] at h
+  rw [CFSG.LocalAnalysis.UniquenessCase.PartTwo.s1611e3_testBit_sixProf] at h
   rw [decide_eq_true_eq.mpr hm] at h
   simpa using h
-
-private theorem s1611e3_exists_testBit_ne {P Q : Nat} (h : P ≠ Q) :
-    ∃ m, P.testBit m ≠ Q.testBit m :=
-  Nat.exists_testBit_ne_of_ne h
 
 private theorem s1611e3_exists_profile_diff {P Q : Nat} (h : P ≠ Q) :
     (∃ m, P.testBit m = true ∧ Q.testBit m = false) ∨
       ∃ m, P.testBit m = false ∧ Q.testBit m = true := by
-  obtain ⟨m, hm⟩ := s1611e3_exists_testBit_ne h
+  obtain ⟨m, hm⟩ := Nat.exists_testBit_ne_of_ne h
   cases hP : P.testBit m <;> cases hQ : Q.testBit m
   · exact absurd (by rw [hP, hQ]) hm
   · exact Or.inr ⟨m, hP, hQ⟩
@@ -124,7 +106,7 @@ theorem s1611e3_sixTab_of_mul {c d e : s1611e3_SixCode}
     (h : s1611e3_sixGhatOf e = s1611e3_sixGhatOf c * s1611e3_sixGhatOf d) :
     sixCodeTab e = sixTabComp (sixCodeTab c) (sixCodeTab d) := by
   have hmul : e = s1611e3_sixCodeMul c d := by
-    apply sixGhatOf_injective he (s1611e3_sixCodeValid_mul hc hd)
+    apply CFSG.LocalAnalysis.UniquenessCase.PartTwo.s1611e3_sixGhatOf_injective he (s1611e3_sixCodeValid_mul hc hd)
     rw [h, s1611e3_sixGhatOf_mul hc hd]
   rw [hmul, sixCodeTab_mul]
 
@@ -145,10 +127,10 @@ theorem s1611e3_sixFixes_iff {K : Subgroup (SixE6 × SixE6)} {Kb : Bool}
   have hcode : s1611e3_sixVNat (s1611e3_sixGhatOf c u * u⁻¹) =
       sixTabAct (sixCodeTab c) (s1611e3_sixVNat u) ^^^ s1611e3_sixVNat u := by
     rw [s1611e3_sixVNat_mul, s1611e3_sixVNat_inv_eq_self, sixVNat_act_tab hc]
-  rw [← sixKMem_iff hK, hcode]
+  rw [← CFSG.LocalAnalysis.UniquenessCase.PartTwo.s1611e3_sixKMem_iff hK, hcode]
   rfl
 
-private theorem s1611e3_K_invariant {K : Subgroup (SixE6 × SixE6)}
+public theorem s1611e3_K_invariant {K : Subgroup (SixE6 × SixE6)}
     (hK : K = ⊥ ∨ K = sixDiag) :
     ∀ g ∈ sixGhat, ∀ u ∈ K, (g : MulAut (SixE6 × SixE6)) u ∈ K := by
   intro g hg u hu
@@ -287,7 +269,7 @@ private theorem s1611e3_exists_bit_and_of_ne {e P Q : Nat}
     (hQe : ∀ m, e.testBit m = true → Q.testBit m = true)
     (hne : (P &&& Q) ≠ e) :
     ∃ m, P.testBit m = true ∧ Q.testBit m = true ∧ e.testBit m = false := by
-  obtain ⟨m, hm⟩ := s1611e3_exists_testBit_ne hne
+  obtain ⟨m, hm⟩ := Nat.exists_testBit_ne_of_ne hne
   rw [Nat.testBit_and] at hm
   by_cases he : e.testBit m = true
   · have hP := hPe m he
@@ -327,7 +309,7 @@ theorem s1611e3_sixFin_one_aux {K : Subgroup (SixE6 × SixE6)} {Kb : Bool}
       _ = s1611e3_sixGhatOf s1611e3_sixCodeOne := by rw [h]
       _ = 1 := s1611e3_sixGhatOf_one
   have hca2 : s1611e3_sixCodeMul ca ca = s1611e3_sixCodeOne := by
-    apply sixGhatOf_injective (c := s1611e3_sixCodeMul ca ca) (d := s1611e3_sixCodeOne)
+    apply CFSG.LocalAnalysis.UniquenessCase.PartTwo.s1611e3_sixGhatOf_injective (c := s1611e3_sixCodeMul ca ca) (d := s1611e3_sixCodeOne)
     · exact s1611e3_sixCodeValid_mul hca hca
     · exact s1611e3_sixCodeValid_one
     · rw [s1611e3_sixGhatOf_mul hca hca, hga, ha2, s1611e3_sixGhatOf_one]
@@ -352,7 +334,7 @@ theorem s1611e3_sixFin_one_aux {K : Subgroup (SixE6 × SixE6)} {Kb : Bool}
     exact of_decide_eq_true hF
   have hfix : sixFixes Kb (sixCodeTab ca) m = false :=
     s1611e3_sixFixes_false_of_testBit_false hmvec hP
-  obtain ⟨u, hu⟩ := exists_of_mem_sixVecs hmvec
+  obtain ⟨u, hu⟩ := CFSG.LocalAnalysis.UniquenessCase.PartTwo.s1611e3_exists_of_mem_sixVecs hmvec
   refine ⟨u, ?_⟩
   have h := s1611e3_not_mem_of_fixes_false hKb hca hu hfix
   simpa [hga] using h
@@ -401,17 +383,17 @@ theorem s1611e3_sixFin_two_aux {K : Subgroup (SixE6 × SixE6)} {Kb : Bool}
     calc a * b = s1611e3_sixGhatOf cab := hgcab.symm
       _ = 1 := by rw [h, s1611e3_sixGhatOf_one]
   have hca2 : s1611e3_sixCodeMul ca ca = s1611e3_sixCodeOne := by
-    apply sixGhatOf_injective (c := s1611e3_sixCodeMul ca ca) (d := s1611e3_sixCodeOne)
+    apply CFSG.LocalAnalysis.UniquenessCase.PartTwo.s1611e3_sixGhatOf_injective (c := s1611e3_sixCodeMul ca ca) (d := s1611e3_sixCodeOne)
     · exact s1611e3_sixCodeValid_mul hca hca
     · exact s1611e3_sixCodeValid_one
     · rw [s1611e3_sixGhatOf_mul hca hca, hga, ha2, s1611e3_sixGhatOf_one]
   have hcb2 : s1611e3_sixCodeMul cb cb = s1611e3_sixCodeOne := by
-    apply sixGhatOf_injective (c := s1611e3_sixCodeMul cb cb) (d := s1611e3_sixCodeOne)
+    apply CFSG.LocalAnalysis.UniquenessCase.PartTwo.s1611e3_sixGhatOf_injective (c := s1611e3_sixCodeMul cb cb) (d := s1611e3_sixCodeOne)
     · exact s1611e3_sixCodeValid_mul hcb hcb
     · exact s1611e3_sixCodeValid_one
     · rw [s1611e3_sixGhatOf_mul hcb hcb, hgb, hb2, s1611e3_sixGhatOf_one]
   have hcab2 : s1611e3_sixCodeMul cab cab = s1611e3_sixCodeOne := by
-    apply sixGhatOf_injective (c := s1611e3_sixCodeMul cab cab) (d := s1611e3_sixCodeOne)
+    apply CFSG.LocalAnalysis.UniquenessCase.PartTwo.s1611e3_sixGhatOf_injective (c := s1611e3_sixCodeMul cab cab) (d := s1611e3_sixCodeOne)
     · exact s1611e3_sixCodeValid_mul hcab hcab
     · exact s1611e3_sixCodeValid_one
     · rw [s1611e3_sixGhatOf_mul hcab hcab, hgcab, hab2, s1611e3_sixGhatOf_one]
@@ -441,7 +423,7 @@ theorem s1611e3_sixFin_two_aux {K : Subgroup (SixE6 × SixE6)} {Kb : Bool}
     apply hta_ne_tb
     rw [← hgeta, ← hgetb, h]
   have hadj : (sixInvAdj.getD i 0).testBit j = true := by
-    rw [testBit_sixInvAdj hi hj, hgeta, hgetb]
+    rw [CFSG.LocalAnalysis.UniquenessCase.PartTwo.s1611e3_testBit_sixInvAdj hi hj, hgeta, hgetb]
     simp [sixComm, hcomm_tab]
   have hspec := s1611e3_sixChk2_spec Kb hchk hi hj hij hadj
   have hpa : (sixInvProf Kb).getD i 0 = sixProf Kb (sixCodeTab ca) := by
@@ -461,7 +443,7 @@ theorem s1611e3_sixFin_two_aux {K : Subgroup (SixE6 × SixE6)} {Kb : Bool}
     · have hmvec := (s1611e3_testBit_sixProf_true hpaM).1
       have hfixa := (s1611e3_testBit_sixProf_true hpaM).2
       have hfixb := s1611e3_sixFixes_false_of_testBit_false hmvec hpbM
-      obtain ⟨u, hu⟩ := exists_of_mem_sixVecs hmvec
+      obtain ⟨u, hu⟩ := CFSG.LocalAnalysis.UniquenessCase.PartTwo.s1611e3_exists_of_mem_sixVecs hmvec
       have hua : s1611e3_sixGhatOf ca u * u⁻¹ ∈ K :=
         (s1611e3_sixFixes_iff hKb hca u).mpr (by rw [hu]; exact hfixa)
       have hnb : s1611e3_sixGhatOf cb u * u⁻¹ ∉ K :=
@@ -473,7 +455,7 @@ theorem s1611e3_sixFin_two_aux {K : Subgroup (SixE6 × SixE6)} {Kb : Bool}
     · have hmvec := (s1611e3_testBit_sixProf_true hpbM).1
       have hfixb := (s1611e3_testBit_sixProf_true hpbM).2
       have hfixa := s1611e3_sixFixes_false_of_testBit_false hmvec hpaM
-      obtain ⟨u, hu⟩ := exists_of_mem_sixVecs hmvec
+      obtain ⟨u, hu⟩ := CFSG.LocalAnalysis.UniquenessCase.PartTwo.s1611e3_exists_of_mem_sixVecs hmvec
       have hub : s1611e3_sixGhatOf cb u * u⁻¹ ∈ K :=
         (s1611e3_sixFixes_iff hKb hcb u).mpr (by rw [hu]; exact hfixb)
       have hna : s1611e3_sixGhatOf ca u * u⁻¹ ∉ K :=
@@ -486,7 +468,7 @@ theorem s1611e3_sixFin_two_aux {K : Subgroup (SixE6 × SixE6)} {Kb : Bool}
     · have hmvec := (s1611e3_testBit_sixProf_true hpbM).1
       have hfixb := (s1611e3_testBit_sixProf_true hpbM).2
       have hfixab := s1611e3_sixFixes_false_of_testBit_false hmvec hpabM
-      obtain ⟨u, hu⟩ := exists_of_mem_sixVecs hmvec
+      obtain ⟨u, hu⟩ := CFSG.LocalAnalysis.UniquenessCase.PartTwo.s1611e3_exists_of_mem_sixVecs hmvec
       have hub : s1611e3_sixGhatOf cb u * u⁻¹ ∈ K :=
         (s1611e3_sixFixes_iff hKb hcb u).mpr (by rw [hu]; exact hfixb)
       have hnab : s1611e3_sixGhatOf cab u * u⁻¹ ∉ K :=
@@ -501,7 +483,7 @@ theorem s1611e3_sixFin_two_aux {K : Subgroup (SixE6 × SixE6)} {Kb : Bool}
     · have hmvec := (s1611e3_testBit_sixProf_true hpabM).1
       have hfixab := (s1611e3_testBit_sixProf_true hpabM).2
       have hfixb := s1611e3_sixFixes_false_of_testBit_false hmvec hpbM
-      obtain ⟨u, hu⟩ := exists_of_mem_sixVecs hmvec
+      obtain ⟨u, hu⟩ := CFSG.LocalAnalysis.UniquenessCase.PartTwo.s1611e3_exists_of_mem_sixVecs hmvec
       have huab : s1611e3_sixGhatOf cab u * u⁻¹ ∈ K :=
         (s1611e3_sixFixes_iff hKb hcab u).mpr (by rw [hu]; exact hfixab)
       have hnb : s1611e3_sixGhatOf cb u * u⁻¹ ∉ K :=
@@ -612,32 +594,32 @@ theorem s1611e3_sixFin_three_aux {K : Subgroup (SixE6 × SixE6)} {Kb : Bool}
     calc b * c = s1611e3_sixGhatOf cbc := gccbc.symm
       _ = 1 := by rw [h, s1611e3_sixGhatOf_one]
   have vca2' : s1611e3_sixCodeMul ca ca = s1611e3_sixCodeOne := by
-    apply sixGhatOf_injective (c := s1611e3_sixCodeMul ca ca) (d := s1611e3_sixCodeOne)
+    apply CFSG.LocalAnalysis.UniquenessCase.PartTwo.s1611e3_sixGhatOf_injective (c := s1611e3_sixCodeMul ca ca) (d := s1611e3_sixCodeOne)
     · exact s1611e3_sixCodeValid_mul vca vca
     · exact s1611e3_sixCodeValid_one
     · rw [s1611e3_sixGhatOf_mul vca vca, gca, ha2, s1611e3_sixGhatOf_one]
   have vcb2' : s1611e3_sixCodeMul cb cb = s1611e3_sixCodeOne := by
-    apply sixGhatOf_injective (c := s1611e3_sixCodeMul cb cb) (d := s1611e3_sixCodeOne)
+    apply CFSG.LocalAnalysis.UniquenessCase.PartTwo.s1611e3_sixGhatOf_injective (c := s1611e3_sixCodeMul cb cb) (d := s1611e3_sixCodeOne)
     · exact s1611e3_sixCodeValid_mul vcb vcb
     · exact s1611e3_sixCodeValid_one
     · rw [s1611e3_sixGhatOf_mul vcb vcb, gcb, hb2, s1611e3_sixGhatOf_one]
   have vcc2' : s1611e3_sixCodeMul cc cc = s1611e3_sixCodeOne := by
-    apply sixGhatOf_injective (c := s1611e3_sixCodeMul cc cc) (d := s1611e3_sixCodeOne)
+    apply CFSG.LocalAnalysis.UniquenessCase.PartTwo.s1611e3_sixGhatOf_injective (c := s1611e3_sixCodeMul cc cc) (d := s1611e3_sixCodeOne)
     · exact s1611e3_sixCodeValid_mul vcc vcc
     · exact s1611e3_sixCodeValid_one
     · rw [s1611e3_sixGhatOf_mul vcc vcc, gcc, hc2, s1611e3_sixGhatOf_one]
   have vcab2' : s1611e3_sixCodeMul cab cab = s1611e3_sixCodeOne := by
-    apply sixGhatOf_injective (c := s1611e3_sixCodeMul cab cab) (d := s1611e3_sixCodeOne)
+    apply CFSG.LocalAnalysis.UniquenessCase.PartTwo.s1611e3_sixGhatOf_injective (c := s1611e3_sixCodeMul cab cab) (d := s1611e3_sixCodeOne)
     · exact s1611e3_sixCodeValid_mul vcab vcab
     · exact s1611e3_sixCodeValid_one
     · rw [s1611e3_sixGhatOf_mul vcab vcab, gccab, hab2, s1611e3_sixGhatOf_one]
   have vcac2' : s1611e3_sixCodeMul cac cac = s1611e3_sixCodeOne := by
-    apply sixGhatOf_injective (c := s1611e3_sixCodeMul cac cac) (d := s1611e3_sixCodeOne)
+    apply CFSG.LocalAnalysis.UniquenessCase.PartTwo.s1611e3_sixGhatOf_injective (c := s1611e3_sixCodeMul cac cac) (d := s1611e3_sixCodeOne)
     · exact s1611e3_sixCodeValid_mul vcac vcac
     · exact s1611e3_sixCodeValid_one
     · rw [s1611e3_sixGhatOf_mul vcac vcac, gccac, hac2, s1611e3_sixGhatOf_one]
   have vcbc2' : s1611e3_sixCodeMul cbc cbc = s1611e3_sixCodeOne := by
-    apply sixGhatOf_injective (c := s1611e3_sixCodeMul cbc cbc) (d := s1611e3_sixCodeOne)
+    apply CFSG.LocalAnalysis.UniquenessCase.PartTwo.s1611e3_sixGhatOf_injective (c := s1611e3_sixCodeMul cbc cbc) (d := s1611e3_sixCodeOne)
     · exact s1611e3_sixCodeValid_mul vcbc vcbc
     · exact s1611e3_sixCodeValid_one
     · rw [s1611e3_sixGhatOf_mul vcbc vcbc, gccbc, hbc2, s1611e3_sixGhatOf_one]
@@ -698,13 +680,13 @@ theorem s1611e3_sixFin_three_aux {K : Subgroup (SixE6 × SixE6)} {Kb : Bool}
       _ = s1611e3_sixGhatOf cc := by rw [vcc_eq]
       _ = c := gcc
   have haji : (sixInvAdj.getD i 0).testBit j = true := by
-    rw [testBit_sixInvAdj hi hj, hgeta, hgetb]
+    rw [CFSG.LocalAnalysis.UniquenessCase.PartTwo.s1611e3_testBit_sixInvAdj hi hj, hgeta, hgetb]
     simp [sixComm, hcomm_ab]
   have haki : (sixInvAdj.getD i 0).testBit k = true := by
-    rw [testBit_sixInvAdj hi hk, hgeta, hgetc]
+    rw [CFSG.LocalAnalysis.UniquenessCase.PartTwo.s1611e3_testBit_sixInvAdj hi hk, hgeta, hgetc]
     simp [sixComm, hcomm_ac]
   have hakj : (sixInvAdj.getD j 0).testBit k = true := by
-    rw [testBit_sixInvAdj hj hk, hgetb, hgetc]
+    rw [CFSG.LocalAnalysis.UniquenessCase.PartTwo.s1611e3_testBit_sixInvAdj hj hk, hgetb, hgetc]
     simp [sixComm, hcomm_bc]
   have hspec := s1611e3_sixChk3_spec Kb hchk hi hj hk hij hik hjk haji haki hakj hcomp_ne_c
   have hpa : (sixInvProf Kb).getD i 0 = sixProf Kb (sixCodeTab ca) := by
@@ -762,7 +744,7 @@ theorem s1611e3_sixFin_three_aux {K : Subgroup (SixE6 × SixE6)} {Kb : Bool}
     have hmvec := (s1611e3_testBit_sixProf_true hm1).1
     have hfix1 := (s1611e3_testBit_sixProf_true hm1).2
     have hfix2 := (s1611e3_testBit_sixProf_true hm2).2
-    obtain ⟨u, hu⟩ := exists_of_mem_sixVecs hmvec
+    obtain ⟨u, hu⟩ := CFSG.LocalAnalysis.UniquenessCase.PartTwo.s1611e3_exists_of_mem_sixVecs hmvec
     have hx1fix : x1 u * u⁻¹ ∈ K := by
       have := (s1611e3_sixFixes_iff hKb hc1 u).mpr (by rw [hu]; exact hfix1)
       simpa [hg1] using this
@@ -776,7 +758,7 @@ theorem s1611e3_sixFin_three_aux {K : Subgroup (SixE6 × SixE6)} {Kb : Bool}
       have := (s1611e3_sixFixes_iff hKb (s1611e3_sixCodeValid_mul hc1 hc2) u).mp (by
         simpa [s1611e3_sixGhatOf_mul hc1 hc2, hg1, hg2] using hprod)
       exact this
-    rw [hP12, testBit_sixProf, decide_eq_true_eq.mpr hmvec, ← hu]
+    rw [hP12, CFSG.LocalAnalysis.UniquenessCase.PartTwo.s1611e3_testBit_sixProf, decide_eq_true_eq.mpr hmvec, ← hu]
     simpa using hprodfix
   have hPab' : Pab = sixProf Kb (sixCodeTab (s1611e3_sixCodeMul ca cb)) := by
     rw [hPabDef, vcab_eq]
@@ -806,7 +788,7 @@ theorem s1611e3_sixFin_three_aux {K : Subgroup (SixE6 × SixE6)} {Kb : Bool}
     have hmvec := (s1611e3_testBit_sixProf_true hPxM).1
     have hfixx := (s1611e3_testBit_sixProf_true hPxM).2
     have hfixy := (s1611e3_testBit_sixProf_true hPyM).2
-    obtain ⟨u, hu⟩ := exists_of_mem_sixVecs hmvec
+    obtain ⟨u, hu⟩ := CFSG.LocalAnalysis.UniquenessCase.PartTwo.s1611e3_exists_of_mem_sixVecs hmvec
     have hxfix : x u * u⁻¹ ∈ K := by
       have := (s1611e3_sixFixes_iff hKb hcx u).mpr (by rw [hu]; exact hfixx)
       simpa [hgx] using this
@@ -817,15 +799,15 @@ theorem s1611e3_sixFin_three_aux {K : Subgroup (SixE6 × SixE6)} {Kb : Bool}
     intro ⟨haK, hbK, hcK⟩
     have hPaM : Pa.testBit m = true := by
       have hfixa := (s1611e3_sixFixes_iff hKb vca u).mp (by simpa [gca] using haK)
-      rw [testBit_sixProf, decide_eq_true_eq.mpr hmvec, ← hu]
+      rw [CFSG.LocalAnalysis.UniquenessCase.PartTwo.s1611e3_testBit_sixProf, decide_eq_true_eq.mpr hmvec, ← hu]
       simpa using hfixa
     have hPbM : Pb.testBit m = true := by
       have hfixb := (s1611e3_sixFixes_iff hKb vcb u).mp (by simpa [gcb] using hbK)
-      rw [testBit_sixProf, decide_eq_true_eq.mpr hmvec, ← hu]
+      rw [CFSG.LocalAnalysis.UniquenessCase.PartTwo.s1611e3_testBit_sixProf, decide_eq_true_eq.mpr hmvec, ← hu]
       simpa using hfixb
     have hPcM : Pc.testBit m = true := by
       have hfixc := (s1611e3_sixFixes_iff hKb vcc u).mp (by simpa [gcc] using hcK)
-      rw [testBit_sixProf, decide_eq_true_eq.mpr hmvec, ← hu]
+      rw [CFSG.LocalAnalysis.UniquenessCase.PartTwo.s1611e3_testBit_sixProf, decide_eq_true_eq.mpr hmvec, ← hu]
       simpa using hfixc
     have hEtrue : E.testBit m = true := by simp [hEDef, hPaM, hPbM, hPcM]
     rw [hEM] at hEtrue
@@ -898,7 +880,7 @@ theorem s1611e3_sixFin_four_aux
       _ = a * 1 := by rw [h, s1611e3_sixGhatOf_one]
       _ = a := mul_one a
   have vcab2 : s1611e3_sixCodeMul cab cab = s1611e3_sixCodeOne := by
-    apply sixGhatOf_injective (c := s1611e3_sixCodeMul cab cab) (d := s1611e3_sixCodeOne)
+    apply CFSG.LocalAnalysis.UniquenessCase.PartTwo.s1611e3_sixGhatOf_injective (c := s1611e3_sixCodeMul cab cab) (d := s1611e3_sixCodeOne)
     · exact s1611e3_sixCodeValid_mul vcab vcab
     · exact s1611e3_sixCodeValid_one
     · rw [s1611e3_sixGhatOf_mul vcab vcab, gccab, s1611e3_sixGhatOf_one]
@@ -912,7 +894,7 @@ theorem s1611e3_sixFin_four_aux
     s1611e3_sixTab_mem_invTabs vcab vcab2 vcab_ne
   have hta : sixCodeTab ca ∈ sixInvTabs := by
     apply s1611e3_sixTab_mem_invTabs vca
-    · apply sixGhatOf_injective (c := s1611e3_sixCodeMul ca ca) (d := s1611e3_sixCodeOne)
+    · apply CFSG.LocalAnalysis.UniquenessCase.PartTwo.s1611e3_sixGhatOf_injective (c := s1611e3_sixCodeMul ca ca) (d := s1611e3_sixCodeOne)
       · exact s1611e3_sixCodeValid_mul vca vca
       · exact s1611e3_sixCodeValid_one
       · rw [s1611e3_sixGhatOf_mul vca vca, gca, ha2, s1611e3_sixGhatOf_one]
@@ -922,7 +904,7 @@ theorem s1611e3_sixFin_four_aux
         _ = 1 := by rw [h, s1611e3_sixGhatOf_one]
   have htb : sixCodeTab cb ∈ sixInvTabs := by
     apply s1611e3_sixTab_mem_invTabs vcb
-    · apply sixGhatOf_injective (c := s1611e3_sixCodeMul cb cb) (d := s1611e3_sixCodeOne)
+    · apply CFSG.LocalAnalysis.UniquenessCase.PartTwo.s1611e3_sixGhatOf_injective (c := s1611e3_sixCodeMul cb cb) (d := s1611e3_sixCodeOne)
       · exact s1611e3_sixCodeValid_mul vcb vcb
       · exact s1611e3_sixCodeValid_one
       · rw [s1611e3_sixGhatOf_mul vcb vcb, gcb, hb2, s1611e3_sixGhatOf_one]
@@ -932,7 +914,7 @@ theorem s1611e3_sixFin_four_aux
         _ = 1 := by rw [h, s1611e3_sixGhatOf_one]
   have htc : sixCodeTab cc ∈ sixInvTabs := by
     apply s1611e3_sixTab_mem_invTabs vcc
-    · apply sixGhatOf_injective (c := s1611e3_sixCodeMul cc cc) (d := s1611e3_sixCodeOne)
+    · apply CFSG.LocalAnalysis.UniquenessCase.PartTwo.s1611e3_sixGhatOf_injective (c := s1611e3_sixCodeMul cc cc) (d := s1611e3_sixCodeOne)
       · exact s1611e3_sixCodeValid_mul vcc vcc
       · exact s1611e3_sixCodeValid_one
       · rw [s1611e3_sixGhatOf_mul vcc vcc, gcc, hc2, s1611e3_sixGhatOf_one]
@@ -942,7 +924,7 @@ theorem s1611e3_sixFin_four_aux
         _ = 1 := by rw [h, s1611e3_sixGhatOf_one]
   have htd : sixCodeTab cd ∈ sixInvTabs := by
     apply s1611e3_sixTab_mem_invTabs vcd
-    · apply sixGhatOf_injective (c := s1611e3_sixCodeMul cd cd) (d := s1611e3_sixCodeOne)
+    · apply CFSG.LocalAnalysis.UniquenessCase.PartTwo.s1611e3_sixGhatOf_injective (c := s1611e3_sixCodeMul cd cd) (d := s1611e3_sixCodeOne)
       · exact s1611e3_sixCodeValid_mul vcd vcd
       · exact s1611e3_sixCodeValid_one
       · rw [s1611e3_sixGhatOf_mul vcd vcd, gcd, hd2, s1611e3_sixGhatOf_one]
@@ -987,13 +969,13 @@ theorem s1611e3_sixFin_four_aux
       _ = s1611e3_sixGhatOf cc := by rw [vcc_eq]
       _ = c := gcc
   have haji : (sixInvAdj.getD i 0).testBit j = true := by
-    rw [testBit_sixInvAdj hi hj, hgeta, hgetb]
+    rw [CFSG.LocalAnalysis.UniquenessCase.PartTwo.s1611e3_testBit_sixInvAdj hi hj, hgeta, hgetb]
     simp [sixComm, s1611e3_comm_tab ha hb habc vca vcb gca gcb]
   have haki : (sixInvAdj.getD i 0).testBit k = true := by
-    rw [testBit_sixInvAdj hi hk, hgeta, hgetc]
+    rw [CFSG.LocalAnalysis.UniquenessCase.PartTwo.s1611e3_testBit_sixInvAdj hi hk, hgeta, hgetc]
     simp [sixComm, s1611e3_comm_tab ha hc hac vca vcc gca gcc]
   have hakj : (sixInvAdj.getD j 0).testBit k = true := by
-    rw [testBit_sixInvAdj hj hk, hgetb, hgetc]
+    rw [CFSG.LocalAnalysis.UniquenessCase.PartTwo.s1611e3_testBit_sixInvAdj hj hk, hgetb, hgetc]
     simp [sixComm, s1611e3_comm_tab hb hc hbc vcb vcc gcb gcc]
   have hcomm_ad : sixTabComp (sixCodeTab ca) (sixCodeTab cd) =
       sixTabComp (sixCodeTab cd) (sixCodeTab ca) :=
@@ -1007,7 +989,7 @@ theorem s1611e3_sixFin_four_aux
   have hn : ((sixInvAdj.getD i 0) &&& (sixInvAdj.getD j 0) &&&
       (sixInvAdj.getD k 0)).testBit l = true := by
     rw [Nat.testBit_and, Nat.testBit_and]
-    rw [testBit_sixInvAdj hi hl, testBit_sixInvAdj hj hl, testBit_sixInvAdj hk hl]
+    rw [CFSG.LocalAnalysis.UniquenessCase.PartTwo.s1611e3_testBit_sixInvAdj hi hl, CFSG.LocalAnalysis.UniquenessCase.PartTwo.s1611e3_testBit_sixInvAdj hj hl, CFSG.LocalAnalysis.UniquenessCase.PartTwo.s1611e3_testBit_sixInvAdj hk hl]
     rw [hgeta, hgetb, hgetc, hgetd]
     simp [sixComm, hcomm_ad, hcomm_bd, hcomm_cd]
   have htabc : sixCodeTab cabc =

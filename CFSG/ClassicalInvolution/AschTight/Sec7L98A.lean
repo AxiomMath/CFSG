@@ -1,6 +1,8 @@
 module
 
 public import CFSG.ClassicalInvolution.AschTight.Sec6Gen64I
+import CFSG.Mathlib.Algebra.Ring.Parity
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -10,13 +12,6 @@ open CFSG.Open CFSG.ClassicalInvolution CFSG.ClassicalInvolution.Generic
   CFSG.ClassicalInvolution.Asc77
 
 variable {G : Type} [Group G]
-
-theorem eq_one_of_sq_of_pow_odd {d : G} (hd : d * d = 1) {m : ℕ} (hm : Odd m)
-    (hdm : d ^ m = 1) : d = 1 := by
-  obtain ⟨k, rfl⟩ := hm
-  have h2 : d ^ 2 = 1 := by rw [pow_two]; exact hd
-  rw [pow_succ, pow_mul, h2, one_pow, one_mul] at hdm
-  exact hdm
 
 theorem conj_eq_of_odd {A : Subgroup G} (hAab : ∀ x ∈ A, ∀ y ∈ A, x * y = y * x)
     (hA2 : IsPGroup 2 A) {g : G} (hgA : ∀ a ∈ A, g * a * g⁻¹ ∈ A) (hg : Odd (orderOf g))
@@ -66,7 +61,7 @@ theorem conj_eq_of_odd {A : Subgroup G} (hAab : ∀ x ∈ A, ∀ y ∈ A, x * y 
       have hdm : d ^ orderOf g = 1 := by
         have h' : d ^ orderOf g * a * a⁻¹ = a * a⁻¹ := by rw [← hm]
         simpa using h'
-      have hd1 : d = 1 := eq_one_of_sq_of_pow_odd hd2 hg hdm
+      have hd1 : d = 1 := eq_one_of_sq_of_odd_pow hd2 hg hdm
       rw [hda, hd1, one_mul]
   intro a ha
   obtain ⟨n, hn⟩ := hA2 ⟨a, ha⟩
@@ -259,9 +254,9 @@ theorem isSylow2In_sup_of_sylow [Finite G] {N C Q V : Subgroup G}
   refine ⟨sup_le (hQ.1.trans le_sup_left) (hV.1.trans le_sup_right), hQV2,
     fun T hT hT2 hle => ?_⟩
   have hTN : T ≤ Subgroup.normalizer (N : Set G) := hT.trans (sup_le Subgroup.le_normalizer hCN)
-  have e1 := Sec6Gen.card_sup_mul_card_inf_of_le_normalizer hTN
-  have e2 := Sec6Gen.card_sup_mul_card_inf_of_le_normalizer hCN
-  have e3 := Sec6Gen.card_sup_mul_card_inf_of_le_normalizer hVQ
+  have e1 := nfCard_sup_mul_card_inf hTN
+  have e2 := nfCard_sup_mul_card_inf hCN
+  have e3 := nfCard_sup_mul_card_inf hVQ
   have hdvd : Nat.card ↥(T ⊔ N) ∣ Nat.card ↥(C ⊔ N) :=
     Subgroup.card_dvd_of_le (sup_le (hT.trans (by rw [sup_comm])) le_sup_right)
   have hTNle : Nat.card ↥(T ⊓ N) ≤ Nat.card Q := hQ.natCard_le (hT2.to_le inf_le_left) inf_le_right

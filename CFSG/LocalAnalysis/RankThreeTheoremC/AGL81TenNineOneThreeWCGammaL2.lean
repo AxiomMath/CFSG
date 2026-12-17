@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.RankThreeTheoremC.AGL81TenNineOneThreeWCL2
 public import CFSG.LocalAnalysis.RankThreeTheoremC.AGL81TenNineOneThreeWCCoreGammaAdapt
 public import CFSG.LocalAnalysis.RankThreeTheoremC.AGL81TenNineOneThreeWCCoreGammaMove
 import CFSG.LocalAnalysis.RankThreeTheoremC.GL83Generic4_1P3SylowKleinTools
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
 
 public section
 
@@ -71,7 +72,7 @@ theorem kFactTenNineWCGammaL2 :
       omega
     obtain ⟨l, hl0, hl4⟩ := exists_l h9
     refine ⟨Φ (psl2QuotientMap F (dmat l hl0)), ?_, ?_⟩
-    · refine mem_normalizer_of_conj_mem fun r hr => ?_
+    · refine mem_normalizer_of_forall fun r hr => ?_
       obtain ⟨x, hx, rfl⟩ := Subgroup.mem_map.mp hr
       obtain ⟨c, rfl⟩ := (mem_psl2UpperUnipotentSubgroup_iff x).mp hx
       refine ⟨psl2QuotientMap F (sl2UpperUnipotent (l ^ 2 * c)),

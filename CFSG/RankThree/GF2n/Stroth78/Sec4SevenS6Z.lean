@@ -225,7 +225,7 @@ theorem rhoZ_commutator_Xsub_eq_one_s6 (S : Setting z E F) {a : G} {w : ℕ} (h 
     · left; exact Ψ.injective (by rw [h1, map_one])
     · right; exact Ψ.injective (by rw [h1, hΨα])
   obtain ⟨k, hk, hkle⟩ := card_Lbar_eq_mul_card_map S ψ hψ
-  have h2 := card_inf_centralizer_le_two S h h217
+  have h2 := card_inf_centralizer_Xsub_le_two S h h217
   have hmap : Nat.card ↥((Lbar S a).map ((MonoidHom.fst _ _).comp ψ.toMonoidHom)) ≤ 2 := by
     have hsub : (((Lbar S a).map ((MonoidHom.fst _ _).comp ψ.toMonoidHom) :
         Subgroup ↥(Xsub S a)) : Set ↥(Xsub S a)) ⊆ ({1, d} : Set ↥(Xsub S a)) := by

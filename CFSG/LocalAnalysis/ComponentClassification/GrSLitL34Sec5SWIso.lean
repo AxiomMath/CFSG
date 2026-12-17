@@ -27,7 +27,17 @@ public import CFSG.LocalAnalysis.RankThreeEvenClassification.SignalizerImageComp
 public import CFSG.LocalAnalysis.RankThreeEvenClassification.SignalizerPreimages
 public import CFSG.LocalAnalysis.RankThreeEvenClassification.SignalizerRestrictionCompletion
 public import CFSG.LocalAnalysis.RankTwoShapes.UnitaryFourPresentation
-public import CFSG.LocalAnalysis.SignalizerFunctor
+public import CFSG.LocalAnalysis.SignalizerFunctor.CoprimeElementaryProjectiveRank
+public import CFSG.LocalAnalysis.SignalizerFunctor.ElementaryAutomorphismEnd
+public import CFSG.LocalAnalysis.SignalizerFunctor.FrattiniQuotientActions
+public import CFSG.LocalAnalysis.SignalizerFunctor.LinearPrimeExtension
+public import CFSG.LocalAnalysis.SignalizerFunctor.LinearScalarExtension
+public import CFSG.LocalAnalysis.SignalizerFunctor.MinimalIncomplete
+public import CFSG.LocalAnalysis.SignalizerFunctor.PGroupFrattini
+public import CFSG.LocalAnalysis.SignalizerFunctor.RankTransport
+public import CFSG.LocalAnalysis.SignalizerFunctor.SolvableConjugatePairCore
+public import CFSG.LocalAnalysis.SignalizerFunctor.SurjectiveSylowLifting
+public import CFSG.LocalAnalysis.SignalizerFunctor.TwoQuadraticEigenvectorSpan
 
 public section
 
@@ -73,7 +83,7 @@ theorem mem_of_isolated {a x : G} {J S : Subgroup G} (hset : L34Sec4Setting G a 
   have haK : a ∈ coreActionKernel J := CatFactsSp4.mem_coreActionKernel_of_commute fun j hj =>
     (mem_centralizer_singleton_iff.mp (hJa hj)).symm
   have haa : a * a = 1 := by rw [← pow_two, ← ha2, pow_orderOf_eq_one]
-  exact ⟨hiso a (mem_inf.mpr ⟨haS, mem_sup_right haK⟩) haa fun e he => (hcent e (hES he)).symm,
+  exact ⟨hiso a (mem_inf.mpr ⟨haS, Subgroup.mem_sup_right haK⟩) haa fun e he => (hcent e (hES he)).symm,
     haK⟩
 
 theorem two_lt_card_of_zOne {a x : G} {J S : Subgroup G}
@@ -106,7 +116,7 @@ theorem two_lt_card_of_zOne {a x : G} {J S : Subgroup G}
     apply hTne
     rw [eq_bot_iff]
     intro y hy
-    have h1 : (⟨y, mem_sup_left hy⟩ : P') ∈ T.subgroupOf P' := hy
+    have h1 : (⟨y, Subgroup.mem_sup_left hy⟩ : P') ∈ T.subgroupOf P' := hy
     rw [h, mem_bot] at h1
     rw [mem_bot]
     exact congrArg Subtype.val h1
@@ -116,7 +126,7 @@ theorem two_lt_card_of_zOne {a x : G} {J S : Subgroup G}
   set K := T ⊓ centralizer (E : Set G) with hK
   have hwK : ((w : P') : G) ∈ K := by
     refine mem_inf.mpr ⟨hwT, mem_centralizer_iff.mpr fun e he => ?_⟩
-    have := mem_center_iff.mp hwZ ⟨e, mem_sup_right he⟩
+    have := mem_center_iff.mp hwZ ⟨e, Subgroup.mem_sup_right he⟩
     exact congrArg Subtype.val this
   have hK2 : IsPGroup 2 K := hS2.to_le (inf_le_left.trans inf_le_left)
   have hKnt : Nontrivial K := by
@@ -135,17 +145,17 @@ theorem two_lt_card_of_zOne {a x : G} {J S : Subgroup G}
   have hz2 : (z : G) * (z : G) = 1 := by rw [← pow_two, ← hz', pow_orderOf_eq_one]
   obtain ⟨hzT, hzC⟩ := mem_inf.mp z.2
   have hzE : (z : G) ∈ E := hiso z (mem_inf.mpr ⟨(mem_inf.mp hzT).1,
-    mem_sup_left (mem_inf.mp hzT).2⟩) hz2 fun e he => (mem_centralizer_iff.mp hzC e he).symm
+    Subgroup.mem_sup_left (mem_inf.mp hzT).2⟩) hz2 fun e he => (mem_centralizer_iff.mp hzC e he).symm
   by_contra hle
   push Not at hle
   have hza : (z : G) = a := by
     have hsub : zpowers a ≤ E ⊓ withKernel J :=
-      zpowers_le.mpr (mem_inf.mpr ⟨haE, mem_sup_right haK⟩)
+      zpowers_le.mpr (mem_inf.mpr ⟨haE, Subgroup.mem_sup_right haK⟩)
     have hcard : Nat.card ↥(zpowers a) = 2 := by rw [Nat.card_zpowers, ha2]
     have heq := Subgroup.eq_of_le_of_card_ge hsub (by rw [hcard]; exact hle)
     have hzA : (z : G) ∈ zpowers a := by
       rw [heq]
-      exact mem_inf.mpr ⟨hzE, mem_sup_left (mem_inf.mp hzT).2⟩
+      exact mem_inf.mpr ⟨hzE, Subgroup.mem_sup_left (mem_inf.mp hzT).2⟩
     obtain ⟨k, hk⟩ := mem_zpowers_iff.mp hzA
     rcases Int.even_or_odd' k with ⟨m, rfl | rfl⟩
     · exfalso

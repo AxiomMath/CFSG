@@ -1,6 +1,9 @@
 module
 
 public import CFSG.CGT.PushingUpLit.T2K.FourFourA
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -13,27 +16,17 @@ section Cyclic
 
 variable {G : Type} [Group G] {s : G}
 
-theorem sq_ne_one_of_orderOf_four (hs : orderOf s = 4) : s ^ 2 ≠ 1 := by
-  intro h
-  have := orderOf_dvd_of_pow_eq_one h
-  rw [hs] at this
-  omega
-
-theorem pow_four_eq_one_of_orderOf_four (hs : orderOf s = 4) : s ^ 4 = 1 := by
-  rw [← hs]
-  exact pow_orderOf_eq_one s
-
 theorem zpowers_sq_eq_one (hs : orderOf s = 4) {x : G} (hx : x ∈ Subgroup.zpowers s)
     (hx2 : x ^ 2 = 1) : x = 1 ∨ x = s ^ 2 := by
   obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.1 hx
   have h4 : s ^ (4 : ℤ) = 1 := by simpa using pow_four_eq_one_of_orderOf_four hs
-  have h2ne : s ^ (2 : ℤ) ≠ 1 := by simpa using sq_ne_one_of_orderOf_four hs
+  have h2ne : s ^ (2 : ℤ) ≠ 1 := by simpa using sq_ne_one_of_orderOf_eq_four hs
   have hsq : (s ^ (2 : ℤ)) ^ 2 = 1 := by
     rw [← zpow_natCast, ← zpow_mul]
     simpa using h4
   obtain ⟨m, rfl | rfl⟩ := Int.even_or_odd' k
   · have e : s ^ (2 * m) = (s ^ (2 : ℤ)) ^ m := zpow_mul s 2 m
-    rcases zpow_eq_one_or_self hsq m with h | h
+    rcases rankBound_zpow_cases hsq m with h | h
     · left
       rw [e, h]
     · right
@@ -68,7 +61,7 @@ theorem z4_central {m : G} (hm : m ∈ M) : m * s ^ 2 * m⁻¹ = s ^ 2 := by
     simp [pow_four_eq_one_of_orderOf_four hs]
   have hne : m * s ^ 2 * m⁻¹ ≠ 1 := by
     intro h1
-    apply sq_ne_one_of_orderOf_four hs
+    apply sq_ne_one_of_orderOf_eq_four hs
     have e : s ^ 2 = m⁻¹ * (m * s ^ 2 * m⁻¹) * m := by group
     rw [e, h1]
     group
@@ -80,7 +73,7 @@ theorem z4_cent_le {c : G} (hc : c * s ^ 2 * c⁻¹ = s ^ 2) : c ∈ M := by
   have hz2 : (s ^ 2) ^ 2 = 1 := by
     rw [← pow_mul]
     exact pow_four_eq_one_of_orderOf_four hs
-  have hloc := isPLocal_centralizer_of_sq hz2 (sq_ne_one_of_orderOf_four hs)
+  have hloc := isPLocal_centralizer_of_sq hz2 (sq_ne_one_of_orderOf_eq_four hs)
   have hle : M ≤ Subgroup.centralizer ({s ^ 2} : Set G) := fun m hm =>
     Subgroup.mem_centralizer_singleton_iff.2 (by
       have := h.z4_central hE1 hs hX hm
@@ -128,17 +121,17 @@ theorem z4_TI_conj {g k x : G}
       (Subgroup.centralizer (L : Set G)).map (MulAut.conj k).toMonoidHom := by
   by_cases hgk : g⁻¹ * k ∈ M
   · ext y
-    rw [mem_map_conj_iff, mem_map_conj_iff]
+    rw [mem_conj_map_iff, mem_conj_map_iff]
     have hnorm := Subgroup.mem_normalizer_iff.1 (h.le_normalizer_centralizer hE1 hgk) (k⁻¹ * y * k)
     have e : (g⁻¹ * k) * (k⁻¹ * y * k) * (g⁻¹ * k)⁻¹ = g⁻¹ * y * g := by group
     rw [e] at hnorm
     exact hnorm.symm
   · exfalso
     apply hx1
-    rw [mem_map_conj_iff] at hx hx'
+    rw [mem_conj_map_iff] at hx hx'
     have h1 : g⁻¹ * x * g = 1 := by
       refine h.z4_TI hs hX hgk hx ?_
-      rw [mem_map_conj_iff]
+      rw [mem_conj_map_iff]
       have e : (g⁻¹ * k)⁻¹ * (g⁻¹ * x * g) * (g⁻¹ * k) = k⁻¹ * x * k := by group
       rw [e]
       exact hx'

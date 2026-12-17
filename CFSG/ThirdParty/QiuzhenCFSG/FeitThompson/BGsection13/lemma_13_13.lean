@@ -4,6 +4,7 @@ public import CFSG.ThirdParty.QiuzhenCFSG.FeitThompson.BGsection13.lemma_13_12
 import CFSG.ThirdParty.QiuzhenCFSG.FeitThompson.HallSubgroups.Conjugacy
 import Mathlib.Data.Finset.NatDivisors
 import Mathlib.GroupTheory.Schreier
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 namespace CFSG
 end CFSG
@@ -16,42 +17,6 @@ open scoped Pointwise
 section Section13
 
 variable {G : Type*} [Group G] [Finite G] [IsMinCE G]
-omit [IsMinCE G] in
-private theorem CFSG.section13_primeRank_at_least_two_of_rankTwo
-    {M A : Subgroup G} {p : Nat.Primes}
-    (hA : A ∈ section12RankTwoElementaryAbelianIn p M) :
-    2 ≤ primeRank p.val M := by
-  classical
-  have : Fact p.val.Prime := ⟨p.2⟩
-  have hAM : A ≤ M := hA.1
-  rcases hA.2 with ⟨hAcard, hAelem⟩
-  have : IsElementaryAbelian p.val A := hAelem
-  have hAcomm : IsMulCommutative A := inferInstance
-  let A' : Subgroup M := A.subgroupOf M
-  have hA'p : IsPGroup p.val A' :=
-    (IsElementaryAbelian.isPGroup p.val A).of_equiv
-      (Subgroup.subgroupOfEquivOfLe (H := A) (K := M) hAM).symm
-  have hA'comm : IsMulCommutative A' := by
-    exact Subgroup.subgroupOf_isMulCommutative (H := A) (K := M)
-  have hgenA : 2 ≤ generatorRank A := by
-    let : CommGroup A := IsMulCommutative.instCommGroup
-    have hcard_dvd : Nat.card A ∣ p.val ^ Group.rank A := by
-      simpa using card_dvd_exponent_pow_rank' (G := A) (n := p.val) (fun a =>
-        Monoid.exponent_dvd_iff_forall_pow_eq_one.mp
-          (show Monoid.exponent A ∣ p.val by
-            simpa using IsElementaryAbelian.exponent_dvd_p p.val A) a)
-    rw [hAcard] at hcard_dvd
-    have hle_rank : 2 ≤ Group.rank A := by
-      exact (Nat.pow_dvd_pow_iff_le_right p.2.one_lt).mp hcard_dvd
-    simpa [generatorRank_eq_group_rank] using hle_rank
-  have hgen_eq : generatorRank A' = generatorRank A := by
-    rw [generatorRank_eq_group_rank, generatorRank_eq_group_rank]
-    exact Group.rank_congr (Subgroup.subgroupOfEquivOfLe (H := A) (K := M) hAM)
-  have hgenA' : 2 ≤ generatorRank A' := by
-    simpa [hgen_eq] using hgenA
-  exact hgenA'.trans
-    (section13_generatorRank_le_primeRank_of_subgroup (R := M) (q := p.val)
-      (A := A') hA'p hA'comm)
 
 private theorem CFSG.section13_lemma_13_13_centralizer_prime_le_M_of_tau1
     {M E E₁₂ E₁ E₂ E₃ P Q : Subgroup G} {p q : Nat.Primes}
@@ -73,12 +38,12 @@ private theorem CFSG.section13_lemma_13_13_centralizer_prime_le_M_of_tau1
   have hPπ : IsPiSubgroup (G := G) (section12Tau1Primes M) P := by
     intro r hrP
     have hr_single : r ∈ ({p} : Set Nat.Primes) :=
-      section8_isPiSubgroup_singleton_of_isPGroup hPp r hrP
+      CFSG.isPiSubgroup_singleton_of_isPGroup hPp r hrP
     have hrp : r = p := by simpa using hr_single
     simpa [hrp] using hpτ1
   let Psub : Subgroup E := P.subgroupOf E
   have hPπE : IsPiSubgroup (G := E) (section12Tau1Primes M) Psub := by
-    simpa [Psub] using section13_isPiSubgroup_subgroupOf (G := G) hPπ hPE
+    simpa [Psub] using IsPiSubgroup.subgroupOf (G := G) hPπ hPE
   rcases section12_E1_hall_in_E (G := G) hE.2.1 hE.2.2.1 with
     ⟨_hE₁E, hHallE₁E⟩
   have hEproper : E ≠ ⊤ := by
@@ -129,7 +94,7 @@ private theorem CFSG.section13_lemma_13_13_centralizer_prime_le_M_of_tau1
     change g * u * g⁻¹ ∈ E₁ at hval_E₁
     simpa [hx_eq] using hval_E₁
   have hg_norm_sigma : g ∈ Subgroup.normalizer (section10Msigma M : Set G) :=
-    section13_le_normalizer_msigma (G := G) (M := M) (hE.1.2.1 gE.property)
+    CFSG.section12_le_normalizer_msigma (G := G) (M := M) (hE.1.2.1 gE.property)
   have hQg_le_CPg :
       Q.conjBy g ≤ subgroupCentralizerIn (section10Msigma M) (P.conjBy g) := by
     intro y hy
@@ -141,7 +106,7 @@ private theorem CFSG.section13_lemma_13_13_centralizer_prime_le_M_of_tau1
     rw [hCeq]
     exact Subgroup.map_mono hQleCP hy
   have hQg_card : Nat.card (Q.conjBy g) = q.val := by
-    rw [section13_card_conjBy (G := G) Q g, hQcard]
+    rw [CFSG.section11_card_conjBy (G := G) Q g, hQcard]
   have hQg_prime :
       Q.conjBy g ∈ section10PrimeOrderSubgroupsIn q
         (subgroupCentralizerIn (section10Msigma M) (P.conjBy g)) := by
@@ -154,7 +119,7 @@ private theorem CFSG.section13_lemma_13_13_centralizer_prime_le_M_of_tau1
   let S : Sylow q.val (section10Msigma M) :=
     Classical.choice (Sylow.nonempty (p := q.val) (G := section10Msigma M))
   have hPg_card : Nat.card (P.conjBy g) = p.val := by
-    rw [section13_card_conjBy (G := G) P g, hPcard]
+    rw [CFSG.section11_card_conjBy (G := G) P g, hPcard]
   have hPg_ne : P.conjBy g ≠ ⊥ :=
     section13_ne_bot_of_prime_order (G := G) hPg_card
   have hMaxQg :
@@ -211,12 +176,12 @@ private theorem CFSG.section13_lemma_13_13_centralizer_prime_le_M_of_tau3
   have hPπ : IsPiSubgroup (G := G) (section12Tau3Primes M) P := by
     intro r hrP
     have hr_single : r ∈ ({p} : Set Nat.Primes) :=
-      section8_isPiSubgroup_singleton_of_isPGroup hPp r hrP
+      CFSG.isPiSubgroup_singleton_of_isPGroup hPp r hrP
     have hrp : r = p := by simpa using hr_single
     simpa [hrp] using hpτ3
   let Psub : Subgroup E := P.subgroupOf E
   have hPπE : IsPiSubgroup (G := E) (section12Tau3Primes M) Psub := by
-    simpa [Psub] using section13_isPiSubgroup_subgroupOf (G := G) hPπ hPE
+    simpa [Psub] using IsPiSubgroup.subgroupOf (G := G) hPπ hPE
   rcases hE.2.2.2.2 with ⟨hE₃E, hHallE₃E⟩
   have hEproper : E ≠ ⊤ := by
     intro hEtop
@@ -266,7 +231,7 @@ private theorem CFSG.section13_lemma_13_13_centralizer_prime_le_M_of_tau3
     change g * u * g⁻¹ ∈ E₃ at hval_E₃
     simpa [hx_eq] using hval_E₃
   have hg_norm_sigma : g ∈ Subgroup.normalizer (section10Msigma M : Set G) :=
-    section13_le_normalizer_msigma (G := G) (M := M) (hE.1.2.1 gE.property)
+    CFSG.section12_le_normalizer_msigma (G := G) (M := M) (hE.1.2.1 gE.property)
   have hQg_le_CPg :
       Q.conjBy g ≤ subgroupCentralizerIn (section10Msigma M) (P.conjBy g) := by
     intro y hy
@@ -278,7 +243,7 @@ private theorem CFSG.section13_lemma_13_13_centralizer_prime_le_M_of_tau3
     rw [hCeq]
     exact Subgroup.map_mono hQleCP hy
   have hQg_card : Nat.card (Q.conjBy g) = q.val := by
-    rw [section13_card_conjBy (G := G) Q g, hQcard]
+    rw [CFSG.section11_card_conjBy (G := G) Q g, hQcard]
   have hQg_prime_CPg :
       Q.conjBy g ∈ section10PrimeOrderSubgroupsIn q
         (subgroupCentralizerIn (section10Msigma M) (P.conjBy g)) := by
@@ -289,7 +254,7 @@ private theorem CFSG.section13_lemma_13_13_centralizer_prime_le_M_of_tau3
   have hqσM : q ∈ section10SigmaPrimes M :=
     section13_sigma_of_mem_centralizer_msigma (G := G) hM hqCP
   have hPg_card : Nat.card (P.conjBy g) = p.val := by
-    rw [section13_card_conjBy (G := G) P g, hPcard]
+    rw [CFSG.section11_card_conjBy (G := G) P g, hPcard]
   have hPg_ne : P.conjBy g ≠ ⊥ :=
     section13_ne_bot_of_prime_order (G := G) hPg_card
   have hQg_ne : Q.conjBy g ≠ ⊥ :=
@@ -474,11 +439,11 @@ private theorem CFSG.section13_lemma_13_13_tau2_branch_absurd
     exact (Subgroup.mem_centralizer_iff.mp ((hQleCP hy).2) x hx).symm
   have hPQπσcstar :
       IsPiSubgroup (G := G) (section10SigmaPrimes Mstar)ᶜ (P ⊔ Q) :=
-    section13_isPiSubgroup_sup_of_le_normalizer
+    CFSG.section12_isPiSubgroup_sup_of_le_normalizer_alpha_local
       (G := G) hPπσcstar hQπσcstar hP_norm_Q
   have hPQ_le_Mstar : P ⊔ Q ≤ Mstar := sup_le hP_le_Mstar hQ_le_Mstar
   obtain ⟨Estar, E₁₂star, E₁star, E₂star, E₃star, hEstar, hPQ_le_Estar⟩ :=
-    section13_exists_EData_containing_sigma_compl_piSubgroup
+    CFSG.section12_exists_EData_containing_sigma_compl_piSubgroup
       (G := G) (M := Mstar) (A := P ⊔ Q) hMstar.1 hPQ_le_Mstar hPQπσcstar
   have hP_Estar : P ∈ section10PrimeOrderSubgroupsIn p Estar := by
     simpa [section10PrimeOrderSubgroupsIn] using ⟨le_sup_left.trans hPQ_le_Estar, hPcard⟩
@@ -514,7 +479,7 @@ private theorem CFSG.section13_lemma_13_13_tau2_branch_absurd
     have hA_M : A ∈ section12RankTwoElementaryAbelianIn p M :=
       ⟨hA_le_M, hA.2⟩
     have hge2 : 2 ≤ primeRank p.val M :=
-      section13_primeRank_at_least_two_of_rankTwo (G := G) hA_M
+      CFSG.section12_primeRank_at_least_two_of_rankTwo (G := G) hA_M
     omega
   have hQ_not_le_CEA : ¬ Q ≤ subgroupCentralizerIn Estar A := by
     intro hQ_CEA

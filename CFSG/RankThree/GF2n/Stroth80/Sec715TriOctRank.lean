@@ -74,7 +74,7 @@ private theorem finrank_range_eq_four_of_ker_eq_range {f g : Oct K →ₗ[K] Oct
   have h2 := finrank_le_four_of_octNorm_eq_zero _ hg
   omega
 
-private theorem octConj_ne_zero {y : Oct K} (hy : y ≠ 0) : octConj y ≠ 0 := by
+public theorem octConj_ne_zero {y : Oct K} (hy : y ≠ 0) : octConj y ≠ 0 := by
   intro h
   apply hy
   have h0 : octConj (0 : Oct K) = 0 :=

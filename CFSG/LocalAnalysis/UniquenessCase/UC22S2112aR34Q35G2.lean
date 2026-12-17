@@ -22,7 +22,7 @@ theorem adjoint_g2_five_sylowPQMaximal {K : Type} [Field K] (hK : Nat.card K = 5
   have hodd : Nat.card K % 2 = 1 := by rw [hK]
   have hn : (Nat.card K ^ 2 - 1).factorization 2 = 2 + 1 := by
     rw [hK, show (5 ^ 2 - 1 : ℕ) = 2 ^ 3 * 3 by norm_num,
-      Nat.factorization_mul (by norm_num) (by norm_num), Finsupp.add_apply,
+      Nat.factorization_mul (by norm_num) (by norm_num), add_apply,
       Nat.factorization_pow_self Nat.prime_two,
       Nat.factorization_eq_zero_of_not_dvd (by norm_num : ¬ 2 ∣ 3)]
   obtain ⟨T, A, a, t, y, hT⟩ := exists_sylow_shapeConds_adjointG2 K hodd 2 hn

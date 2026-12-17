@@ -28,12 +28,12 @@ theorem d5Data_of_block {G : Type} [Group G] [Finite G] {L : Subgroup G} (hL : I
   obtain ⟨α, hα, hαk, β, hβ, hβk, hβe⟩ := h5
   have hinj : Function.Injective β := by
     rw [← MonoidHom.ker_eq_bot_iff, hβk, hZ, Subgroup.bot_subgroupOf]
-  refine ⟨blockU L, blockQ L, C1.blockU_le_blockQ hL, C1.blockQ_le L, C1.blockQ_isPGroup L,
+  refine ⟨blockU L, blockQ L, H13.Ch4.G2Ru.blockU_le_blockQ hL, Setup.Campbell.blockQ_le_self L, C1.blockQ_isPGroup L,
     C1.le_normalizer_blockQ L, C1.le_normalizer_blockU L, α, hα, ?_,
     MulEquiv.ofBijective β ⟨hinj, hβ⟩, ?_⟩
   · intro l
     rw [← MonoidHom.mem_ker, hαk]
-    exact AppC.mem_pCore_iff_mem_blockQ l
+    exact ModA5.mem_pCore_iff_mem_blockQ' l
   · intro l v w hw
     apply Subtype.ext
     funext i

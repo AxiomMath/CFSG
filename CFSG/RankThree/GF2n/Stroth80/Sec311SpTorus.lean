@@ -1,6 +1,9 @@
 module
 
 public import CFSG.RankThree.GF2n.Stroth80.Sec310ClPoint
+import CFSG.Mathlib.Algebra.CharP.Invertible
+import CFSG.Mathlib.Data.Nat.Factorial.NatCast
+import CFSG.Shared.Mathlib.Algebra.CharP.Two
 
 public section
 
@@ -101,20 +104,20 @@ theorem hypSwapMap_F_e (F : LinearMap.BilinForm K V) {e f : V} (halt : F.IsAlt)
   rw [hypSwapMap_apply]
   simp only [map_add, map_smul, LinearMap.add_apply, LinearMap.smul_apply, smul_eq_mul,
     form_self halt, hfe]
-  linear_combination F v e * (two_eq_zero_K (K := K))
+  linear_combination F v e * (Smith81.seg_two (K := K))
 
 theorem hypSwapMap_F_f (F : LinearMap.BilinForm K V) {e f : V} (halt : F.IsAlt)
     (hef : F e f = 1) (v : V) : F (hypSwapMap F e f v) f = F v e := by
   rw [hypSwapMap_apply]
   simp only [map_add, map_smul, LinearMap.add_apply, LinearMap.smul_apply, smul_eq_mul,
     form_self halt, hef]
-  linear_combination F v f * (two_eq_zero_K (K := K))
+  linear_combination F v f * (Smith81.seg_two (K := K))
 
 theorem hypSwapMap_invol (F : LinearMap.BilinForm K V) {e f : V} (halt : F.IsAlt)
     (hef : F e f = 1) (v : V) : hypSwapMap F e f (hypSwapMap F e f v) = v := by
   rw [hypSwapMap_apply F e f (hypSwapMap F e f v), hypSwapMap_F_e F halt hef v,
     hypSwapMap_F_f F halt hef v, hypSwapMap_apply F e f v]
-  have h2 : (2 : K) • (e + f) = 0 := by rw [two_eq_zero_K (K := K), zero_smul]
+  have h2 : (2 : K) • (e + f) = 0 := by rw [Smith81.seg_two (K := K), zero_smul]
   linear_combination (norm := module) (F v e + F v f) • h2
 
 @[expose] def hypSwapEquiv (F : LinearMap.BilinForm K V) {e f : V} (halt : F.IsAlt)
@@ -133,8 +136,8 @@ theorem hyp_swap_torus_swap (F : LinearMap.BilinForm K V) {e f : V} (halt : F.Is
     rw [hypTorusMap_F_e F halt hef, hS1]
   have hY2 : F (hypTorusMap F e f b (hypSwapMap F e f v)) f = b * F v e := by
     rw [hypTorusMap_F_f F halt hef, hS2]
-  have h2e : (2 : K) • e = 0 := by rw [two_eq_zero_K (K := K), zero_smul]
-  have h2f : (2 : K) • f = 0 := by rw [two_eq_zero_K (K := K), zero_smul]
+  have h2e : (2 : K) • e = 0 := by rw [Smith81.seg_two (K := K), zero_smul]
+  have h2f : (2 : K) • f = 0 := by rw [Smith81.seg_two (K := K), zero_smul]
   rw [hypSwapMap_apply F e f (hypTorusMap F e f b (hypSwapMap F e f v)), hY1, hY2,
     hypTorusMap_apply F e f b (hypSwapMap F e f v), hS1, hS2, hypSwapMap_apply F e f v,
     hypTorusMap_apply F e f b⁻¹ v, inv_inv]
@@ -160,7 +163,7 @@ theorem polarBilin_isAlt (Qf : QuadraticForm K V) :
     LinearMap.BilinForm.IsAlt Qf.polarBilin := by
   intro v
   rw [QuadraticMap.polarBilin_apply_apply, QuadraticMap.polar_self, two_nsmul,
-    charTwo_add_self]
+    add_self_K]
 
 omit [CharP K 2] in
 theorem hypTorusMap_qf (Qf : QuadraticForm K V) {e f : V} (he : Qf e = 0) (hf : Qf f = 0)
@@ -175,7 +178,7 @@ theorem hypSwapMap_qf (Qf : QuadraticForm K V) {e f : V} (he : Qf e = 0) (hf : Q
     Qf (hypSwapMap Qf.polarBilin e f v) = Qf v := by
   simp only [hypSwapMap_apply, qfPolarAdd, qfSmulMul, map_add, map_smul, smul_eq_mul, he, hf, hef]
   linear_combination ((Qf.polarBilin v e + Qf.polarBilin v f) *
-    (Qf.polarBilin v e + Qf.polarBilin v f)) * (two_eq_zero_K (K := K))
+    (Qf.polarBilin v e + Qf.polarBilin v f)) * (Smith81.seg_two (K := K))
 
 theorem hypSwapEquiv_mem (Qf : QuadraticForm K V) {e f : V} (he : Qf e = 0) (hf : Qf f = 0)
     (hef : Qf.polarBilin e f = 1) :
@@ -190,15 +193,6 @@ theorem hypTorusEquiv_mem (Qf : QuadraticForm K V) {e f : V} (he : Qf e = 0) (hf
   intro v
   rw [hypTorusEquiv_apply]
   exact hypTorusMap_qf Qf he hf hef (mul_inv_cancel₀ hb) v
-
-theorem exists_mul_self_eq_of_charTwo [Finite K] (a : K) : ∃ c : K, c * c = a := by
-  have hinj : Function.Injective (fun x : K => x * x) := by
-    intro x y hxy
-    have hxy' : x * x = y * y := hxy
-    have h0 : (x - y) * (x - y) = 0 := by
-      linear_combination hxy' + (y * (y - x)) * (two_eq_zero_K (K := K))
-    exact sub_eq_zero.mp (mul_self_eq_zero.mp h0)
-  exact Finite.surjective_of_injective hinj a
 
 theorem commutator_of_relations {G : Type*} [Group G] (S B C A : G) (hSS : S * S = 1)
     (hBC : B * C = 1) (hSBS : S * B * S = C) (hCC : C * C = A) :
@@ -263,7 +257,7 @@ theorem torus_fixed_free (F : LinearMap.BilinForm K V) (hnd : F.Nondegenerate)
   have hne : a - a⁻¹ ≠ 0 := by
     intro h0
     have h1 : (a - 1) * (a - 1) = 0 := by
-      linear_combination a * h0 + mul_inv_cancel₀ ha0 + (1 - a) * (two_eq_zero_K (K := K))
+      linear_combination a * h0 + mul_inv_cancel₀ ha0 + (1 - a) * (Smith81.seg_two (K := K))
     exact ha1 (sub_eq_zero.mp (mul_self_eq_zero.mp h1))
   have hd2 : d * (a - a⁻¹) = 0 := by linear_combination hd1
   have hd0 : d = 0 := (mul_eq_zero.mp hd2).resolve_right hne
@@ -299,7 +293,7 @@ theorem exists_torus_orth [Finite K] {Qf : QuadraticForm K V} (hnd : Qf.polarBil
     ∃ τ : V ≃ₗ[K] V, τ ∈ ⁅orthSubgroup Qf, orthSubgroup Qf⁆ ∧ τ e = a • e ∧
       ∀ g ∈ pointRadSubgroup Qf.polarBilin e, τ * g = g * τ → g = 1 := by
   have halt : LinearMap.BilinForm.IsAlt Qf.polarBilin := polarBilin_isAlt Qf
-  obtain ⟨c, hc⟩ := exists_mul_self_eq_of_charTwo a
+  obtain ⟨c, hc⟩ := exists_mul_self_eq a
   have hc0 : c ≠ 0 := by
     intro h
     apply ha0

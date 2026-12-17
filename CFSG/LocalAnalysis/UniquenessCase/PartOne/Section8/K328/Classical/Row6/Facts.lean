@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.UniquenessCase.PartOne.Section8.K328.Matrix
+import CFSG.Mathlib.Algebra.Field.Defs
 
 public section
 
@@ -9,10 +10,6 @@ namespace CFSG.LocalAnalysis.UniquenessCase.PartOne.Section8.K328
 open CFSG.Open
 open Matrix
 open scoped commutatorElement
-
-private lemma k328r6f_omega_cube (F : Type) [Field F] (ω : F)
-    (hω : ω ^ 2 + ω + 1 = 0) : ω ^ 3 = 1 := by
-  linear_combination (ω - 1) * hω
 
 private lemma k328r6f_charP (F : Type) [Field F] [Fintype F]
     (hF : Fintype.card F = 64) : CharP F 2 :=
@@ -44,11 +41,6 @@ private lemma k328r6f_omega_mul_sq (F : Type) [Field F] (ω : F) (hω3 : ω ^ 3 
 private lemma k328r6f_sq_mul_omega (F : Type) [Field F] (ω : F) (hω3 : ω ^ 3 = 1) :
     ω ^ 2 * ω = 1 := by
   rw [mul_comm, k328r6f_omega_mul_sq F ω hω3]
-
-private lemma k328r6f_omega_sq_cube (F : Type) [Field F] (ω : F) (hω3 : ω ^ 3 = 1) :
-    (ω ^ 2) ^ 3 = 1 := by
-  calc (ω ^ 2) ^ 3 = (ω ^ 3) ^ 2 := by ring
-    _ = 1 := by rw [hω3, one_pow]
 
 private lemma k328r6f_omega8 (F : Type) [Field F] (ω : F) (hω3 : ω ^ 3 = 1) :
     ω ^ 8 = ω ^ 2 := by
@@ -374,7 +366,7 @@ private lemma k328r6f_t_pow3 (F : Type) [Field F] (ω : F) (hω3 : ω ^ 3 = 1)
   rw [Units.val_pow_eq_pow_val, ht, Matrix.diagonal_pow]
   rw [show (![ω, ω ^ 2, 1, 1] : Fin 4 → F) ^ 3 = 1 by
     funext i
-    fin_cases i <;> simp [hω3, k328r6f_omega_sq_cube F ω hω3]]
+    fin_cases i <;> simp [hω3, triD4Line_omega_sq_cube_eq_one F ω hω3]]
   simp
 
 private lemma k328r6f_t_ne_one (F : Type) [Field F] [Fintype F]

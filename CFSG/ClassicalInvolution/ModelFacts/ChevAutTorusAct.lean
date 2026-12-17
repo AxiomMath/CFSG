@@ -103,7 +103,7 @@ theorem reflection_mem_roots {γ : Fin D.rank → ℤ} (hγ : γ ∈ D.roots) (i
 theorem torusGen_act (hE : ChevalleyExtras D F x C O) {γ : Fin D.rank → ℤ} (hγ : γ ∈ D.roots)
     (i : Fin D.rank) (s : Fˣ) :
     TAct x (torusGen x i s) γ (s ^ (∑ l, D.cartan i l * γ l)) := by
-  have hii : D.cartan i i = 2 := D.isFiniteType.apply_self i
+  have hii : D.cartan i i = 2 := D.isFiniteType.isGeneralizedCartan.diag i
   have hβ₁ : reflection D.cartan i γ ∈ D.roots := reflection_mem_roots hγ i
   have hrefl : reflection D.cartan i (reflection D.cartan i γ) = γ := by
     have := congrArg (fun f : Module.End ℤ (Fin D.rank → ℤ) => f γ) (reflection_mul_self hii)

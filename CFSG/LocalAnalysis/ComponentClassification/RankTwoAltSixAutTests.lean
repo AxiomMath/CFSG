@@ -1,6 +1,7 @@
 module
 
 public import Mathlib.GroupTheory.Perm.Sign
+public import Mathlib.GroupTheory.Perm.Support.Finset.Basic
 
 public section
 
@@ -62,7 +63,7 @@ instance (y : Perm (Fin 6)) : Decidable (ActsAsC y) := by unfold ActsAsC; infer_
 
 @[expose] def NormThree (y : Perm (Fin 6)) : Prop :=
   (∀ u ∈ v0List, y * u * y⁻¹ ∈ v0List) → y * y * y = 1 → y ≠ 1 → sign y = 1 →
-    y.support.card = 3
+    y.supportFinset.card = 3
 
 instance (y : Perm (Fin 6)) : Decidable (NormThree y) := by unfold NormThree; infer_instance
 

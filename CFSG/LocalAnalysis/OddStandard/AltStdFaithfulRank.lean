@@ -1,20 +1,13 @@
 module
 
 public import CFSG.LocalAnalysis.SectionRank.Framework.SylowRank
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
 
 public section
 
 namespace CFSG.OddStandard.AltStdFaithful
 
 open Subgroup
-
-theorem card_le_two_of_isCyclic_of_sq {H : Type*} [Group H] [Finite H] [IsCyclic H]
-    (h : ∀ a : H, a ^ 2 = 1) : Nat.card H ≤ 2 := by
-  classical
-  let _ := Fintype.ofFinite H
-  have hle := IsCyclic.card_pow_eq_one_le (α := H) (n := 2) (by norm_num)
-  rw [Finset.filter_true_of_mem fun a _ => h a, Finset.card_univ] at hle
-  rwa [Nat.card_eq_fintype_card]
 
 theorem not_isCyclic_sylow_two {H : Type*} [Group H] [Finite H] (S : Sylow 2 H) {x y : H}
     (hx : orderOf x = 2) (hy : orderOf y = 2) (hxy : x ≠ y) (hc : x * y = y * x) :
@@ -102,7 +95,7 @@ theorem pRank_two_eq_one_of_isCyclic {G : Type*} [Group G] [Finite G] {C : Subgr
     have : IsCyclic (S : Subgroup C) := hS
     have : IsCyclic E := Subgroup.isCyclic_of_le hES
     have hsq : ∀ a : E, a ^ 2 = 1 := fun a => Subtype.ext (by simpa using hE.2 a a.2)
-    simpa using card_le_two_of_isCyclic_of_sq hsq
+    simpa using card_le_two_of_isCyclic hsq
   · obtain ⟨u, hu⟩ := exists_prime_orderOf_dvd_card' 2 (even_iff_two_dvd.1 hC)
     have hu' : orderOf (u : G) = 2 := (Subgroup.orderOf_coe u).trans hu
     refine CFSG.SectionRank.le_pRank hp (E := Subgroup.zpowers (u : G))

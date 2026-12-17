@@ -149,16 +149,6 @@ theorem exists_bridge {p : ℕ} {A : Subgroup G} {c : G} {L E : Subgroup G}
 
 
 
-theorem apply_c_of_mem_torusImage' {p : ℕ} {A : Subgroup G} {c : G} {L E : Subgroup G}
-    (h : Sec12Hyp G p A c L E) (hcE : c ∈ E) {g : MulAut E} (hg : g ∈ torusImage E L) :
-    g ⟨c, hcE⟩ = ⟨c, hcE⟩ := by
-  obtain ⟨n, hn, rfl⟩ := Subgroup.mem_map.1 hg
-  have hnL : (n : G) ∈ L := Subgroup.mem_subgroupOf.mp hn
-  apply Subtype.ext
-  rw [Subgroup.normalizerMonoidHom_apply_apply_coe]
-  show (n : G) * c * (n : G)⁻¹ = c
-  rw [← Sec12Three.comm_c_L h (n : G) hnL, mul_inv_cancel_right]
-
 
 @[reducible, expose] def commGroupE {E : Subgroup G} (hEc : ∀ a b : ↥E, a * b = b * a) :
     CommGroup ↥E :=
@@ -186,7 +176,7 @@ theorem fixS_u {p : ℕ} {A : Subgroup G} {c : G} {L E : Subgroup G}
     intro h1
     rw [h1, orderOf_one] at hordc
     exact hp.one_lt.ne hordc
-  have hufix : u ⟨c, hcE⟩ = ⟨c, hcE⟩ := apply_c_of_mem_torusImage' h hcE huL
+  have hufix : u ⟨c, hcE⟩ = ⟨c, hcE⟩ := Sec13Base.fixes_c_of_mem_torusImage h hcE huL
   set B₁ : Subgroup G := (Invol.fixS u).map E.subtype with hB₁
   have hB₁E : B₁ ≤ E := Subgroup.map_subtype_le _
   have hinv : torusInvariant E L B₁ := by
@@ -273,7 +263,7 @@ theorem exists_zstar {p : ℕ} {A : Subgroup G} {c : G} {L E : Subgroup G}
   have hzc : ∀ g : MulAut E, g * z = z * g := fun g => MulEquiv.ext fun e => by
     show g (z e) = z (g e)
     rw [hz.inv, hz.inv, map_inv]
-  have hufix : u ⟨c, hcE⟩ = ⟨c, hcE⟩ := apply_c_of_mem_torusImage' h hcE huL
+  have hufix : u ⟨c, hcE⟩ = ⟨c, hcE⟩ := Sec13Base.fixes_c_of_mem_torusImage h hcE huL
   have hc1 : (⟨c, hcE⟩ : ↥E) ≠ (⟨c, hcE⟩ : ↥E)⁻¹ := by
     intro h1
     have hordc : orderOf (⟨c, hcE⟩ : ↥E) = p := by
@@ -339,7 +329,7 @@ theorem exists_zstar {p : ℕ} {A : Subgroup G} {c : G} {L E : Subgroup G}
     have h3 : autMovedInG E u = (autMoved E u).map E.subtype := rfl
     rw [h1, h2, hfixzu, h3, hmvu]
   · intro hzL
-    have := apply_c_of_mem_torusImage' h hcE hzL
+    have := Sec13Base.fixes_c_of_mem_torusImage h hcE hzL
     apply hc1
     have h4 : (z * u) ⟨c, hcE⟩ = (⟨c, hcE⟩ : ↥E)⁻¹ := by
       show z (u ⟨c, hcE⟩) = (⟨c, hcE⟩ : ↥E)⁻¹
@@ -361,7 +351,7 @@ theorem refl_data {A : Subgroup G} {c : G} {L : Subgroup G} (h : Sec12Hyp G p A 
   have hXx : x ∈ reflectionGroup p E := Subgroup.subset_closure hx
   obtain ⟨g, rfl⟩ := B.surj x hXx
   have hrefl := hx.1
-  have h2 : B.φ g * B.φ g = 1 := RefFacts.mul_self_eq_one hrefl
+  have h2 : B.φ g * B.φ g = 1 := S15K.ReflCtx.mul_self_eq_one_of hrefl
   refine ⟨g, rfl, B.inj (by rw [map_mul, h2, map_one]), ?_, ?_⟩
   · rintro rfl
     have h3 := hrefl.1

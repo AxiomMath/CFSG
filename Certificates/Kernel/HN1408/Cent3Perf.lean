@@ -21,11 +21,11 @@ theorem mg_lt {l : Nat} (hl : l < 2) : MG l < 1440 := Nat.blt_eq.mp (allN_spec c
 theorem mElK_parts {E X : Nat → Nat} {n : Nat} (h : mElK E X n = true) :
     E n < 1440 ∧ (n = 0 → E n = 0) ∧ (∀ n' < n, E n ≠ E n') ∧ E n ≠ X 0 ∧ E n ≠ X 1 := by
   unfold mElK at h
-  simp only [strictB_app] at h
-  obtain ⟨a, h⟩ := mkA h
-  obtain ⟨b, h⟩ := mkA h
-  obtain ⟨c, h⟩ := mkA h
-  obtain ⟨d, f⟩ := mkA h
+  simp only [CFSG.KS.Raw.strictB_eq] at h
+  obtain ⟨a, h⟩ := SporSch.Pf.band_t h
+  obtain ⟨b, h⟩ := SporSch.Pf.band_t h
+  obtain ⟨c, h⟩ := SporSch.Pf.band_t h
+  obtain ⟨d, f⟩ := SporSch.Pf.band_t h
   refine ⟨Nat.blt_eq.mp a, fun h0 => ?_, fun n' hn' e => ?_, bIf_ne_zero' d, bIf_ne_zero' f⟩
   · subst h0
     exact Nat.eq_of_beq_eq_true b
@@ -69,9 +69,9 @@ theorem e_mem : ∀ n < 60, el (E n) ∈ mP := by
       unfold mTreeK at h
       have e0 : Nat.beq n 0 = false := Bool.eq_false_iff.2 fun h' => h0 (Nat.eq_of_beq_eq_true h')
       rw [e0] at h
-      simp only [strictB_app] at h
-      obtain ⟨a, h⟩ := mkA h
-      obtain ⟨b, c⟩ := mkA h
+      simp only [CFSG.KS.Raw.strictB_eq] at h
+      obtain ⟨a, h⟩ := SporSch.Pf.band_t h
+      obtain ⟨b, c⟩ := SporSch.Pf.band_t h
       have hp := Nat.blt_eq.mp a
       have hl := Nat.blt_eq.mp b
       rw [← el_mul hC (mg_lt hl) (e_parts (by omega)).1 (e_parts hn).1 c]
@@ -81,9 +81,9 @@ theorem cl_row {n l : Nat} (hn : n < 60) (hl : l < 2) :
     fd (ECl n) l < 60 ∧ el (MG l) * el (E n) = el (E (fd (ECl n) l)) := by
   have h := allN_spec ch441603_mCl n hn
   unfold mClK at h
-  simp only [strictB_app] at h
+  simp only [CFSG.KS.Raw.strictB_eq] at h
   have h' := allN_spec h l hl
-  obtain ⟨a, b⟩ := mkA h'
+  obtain ⟨a, b⟩ := SporSch.Pf.band_t h'
   have ha := Nat.blt_eq.mp a
   exact ⟨ha, el_mul hC (mg_lt hl) (e_parts hn).1 (e_parts ha).1 b⟩
 
@@ -147,9 +147,9 @@ theorem mCommK_parts {E MC MG : Nat → Nat} {l : Nat} (h : mCommK E MC MG l = t
       base2 (fun p => Nat.beq (ev (E (fd (MC l) 0)) (ev (E (fd (MC l) 1)) p))
         (ev (MG l) (ev (E (fd (MC l) 1)) (ev (E (fd (MC l) 0)) p)))) = true := by
   unfold mCommK at h
-  simp only [strictB_app] at h
-  obtain ⟨a, h⟩ := mkA h
-  obtain ⟨b, c⟩ := mkA h
+  simp only [CFSG.KS.Raw.strictB_eq] at h
+  obtain ⟨a, h⟩ := SporSch.Pf.band_t h
+  obtain ⟨b, c⟩ := SporSch.Pf.band_t h
   exact ⟨Nat.blt_eq.mp a, Nat.blt_eq.mp b, c⟩
 
 theorem gen_comm {l : Nat} (hl : l < 2) : ∃ e ∈ mP, ∃ f ∈ mP, el (MG l) = e * f * e⁻¹ * f⁻¹ := by
@@ -201,11 +201,11 @@ theorem xK_parts {X : Nat → Nat} (h : xK X = true) :
     X 0 < 1440 ∧ X 1 < 1440 ∧ base2 (fun p => Nat.beq (pt (WK fix3.rep) p) (ev (X 0) p)) = true ∧
       mulEq (X 0) (X 0) (X 1) = true ∧ base2 (fun p => Nat.beq (ev (X 0) (ev (X 1) p)) p) = true := by
   unfold xK at h
-  simp only [strictB_app] at h
-  obtain ⟨a, h⟩ := mkA h
-  obtain ⟨b, h⟩ := mkA h
-  obtain ⟨c, h⟩ := mkA h
-  obtain ⟨d, f⟩ := mkA h
+  simp only [CFSG.KS.Raw.strictB_eq] at h
+  obtain ⟨a, h⟩ := SporSch.Pf.band_t h
+  obtain ⟨b, h⟩ := SporSch.Pf.band_t h
+  obtain ⟨c, h⟩ := SporSch.Pf.band_t h
+  obtain ⟨d, f⟩ := SporSch.Pf.band_t h
   exact ⟨Nat.blt_eq.mp a, Nat.blt_eq.mp b, c, d, f⟩
 
 omit hC in

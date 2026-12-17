@@ -4,6 +4,9 @@ public import CFSG.Quasithin.Vol2.Ch4Sec3L4315
 public import CFSG.Quasithin.Background.A3Structure36AList
 public import CFSG.Quasithin.EmptyFaithful.T1515C4Mod
 public import CFSG.Quasithin.Vol2.Ch4Sec3L4312Two
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Shared.LocalAnalysis.ComponentInitial.PGroupRankOneClassification
 
 public section
 
@@ -35,22 +38,6 @@ theorem isSimpleGroup_SL2 {F : Type} [Field F] [CharP F 2] (h4 : 4 ≤ Nat.card 
   have e : SL(2, F) ≃* Matrix.ProjectiveSpecialLinearGroup (Fin 2) F :=
     QuotientGroup.quotientBot.symm.trans (QuotientGroup.quotientMulEquivOfEq hc.symm)
   exact e.isSimpleGroup
-
-theorem subgroupOf_le_normalizer {G : Type} [Group G] {A B C : Subgroup G}
-    (h : A ≤ Subgroup.normalizer (B : Set G)) :
-    A.subgroupOf C ≤ Subgroup.normalizer ((B.subgroupOf C : Subgroup ↥C) : Set ↥C) := by
-  intro g hg
-  rw [Subgroup.mem_normalizer_iff]
-  intro x
-  rw [Subgroup.mem_subgroupOf, Subgroup.mem_subgroupOf]
-  simp only [Subgroup.coe_mul, Subgroup.coe_inv]
-  exact Subgroup.mem_normalizer_iff.mp (h hg) x
-
-theorem subgroupOf_perfect {G : Type} [Group G] {A C : Subgroup G} (hAC : A ≤ C)
-    (hA : ⁅A, A⁆ = A) : ⁅A.subgroupOf C, A.subgroupOf C⁆ = A.subgroupOf C := by
-  apply Subgroup.map_injective C.subtype_injective
-  rw [Subgroup.map_commutator, Subgroup.map_subgroupOf_eq_of_le hAC]
-  exact hA
 
 end L4316
 
@@ -135,7 +122,7 @@ theorem centralizer_star_KZ (hq : CFSG.IsQuasisimple (ModO2 KZ)) :
   rw [Subgroup.mem_centralizer_iff] at hx
   rw [Subgroup.mem_bot]
   apply Subtype.ext
-  refine L4315.eq_one_of_commute_conj hq.1.commutator_eq_top _ fun q => ?_
+  refine eq_one_of_commute_inner hq.1.commutator_eq_top _ fun q => ?_
   obtain ⟨z, hz⟩ := s.mulEquiv_star_KZ.surjective ⟨MulAut.conj q, q, rfl⟩
   have h1 := congrArg (fun w : ↥s.rho.range => (w : MulAut (ModO2 KZ))) (hx _ z.2)
   have hz' : ((z : ↥s.rho.range) : MulAut (ModO2 KZ)) = MulAut.conj q := by
@@ -147,7 +134,7 @@ theorem centralizer_star_KZ (hq : CFSG.IsQuasisimple (ModO2 KZ)) :
 theorem starHom_KZ_eq_one_iff (k : ↥KZ) :
     s.starHom s.KZ_le_G₀ k = 1 ↔
       (QuotientGroup.mk k : ModO2 KZ) ∈ Subgroup.center (ModO2 KZ) := by
-  rw [← L4315.ker_conj, MonoidHom.mem_ker]
+  rw [← qtwoDB40_ker_conj, MonoidHom.mem_ker]
   constructor
   · intro h
     have h1 := congrArg (fun w : ↥(s.star KZ) => ((w : ↥s.rho.range) : MulAut (ModO2 KZ))) h
@@ -195,11 +182,11 @@ theorem star_K₂_le : s.star K₂ ≤ s.star KZ :=
   Subgroup.map_mono fun _ hx => s.K₂_le_KZ hx
 
 theorem star_K₂_perfect : ⁅s.star K₂, s.star K₂⁆ = s.star K₂ := by
-  rw [star, ← Subgroup.map_commutator, L4316.subgroupOf_perfect s.K₂_le_G₀ s.K₂_perfect]
+  rw [star, ← Subgroup.map_commutator, subgroupOf_perfect s.K₂_le_G₀ s.K₂_perfect]
 
 theorem star_K₂_le_normalizer :
     s.star K₂ ≤ Subgroup.normalizer ((s.star R₂ : Subgroup ↥s.rho.range) : Set ↥s.rho.range) :=
-  (Subgroup.map_mono (L4316.subgroupOf_le_normalizer fun _ hk =>
+  (Subgroup.map_mono (subgroupOf_le_normalizer_subgroupOf fun _ hk =>
     s.le_normalizer_R₂ (Subgroup.mem_sup_left hk))).trans (Subgroup.le_normalizer_map _)
 
 theorem normalizer_star_R₂_le (h135 : AsC135Three) (hR : L2RankOneSylowFact)
@@ -240,7 +227,7 @@ theorem levi_eq_one_of_mem_C₀ {k : G} (hk : k ∈ K₂) (hkC : k ∈ s.C₀) :
         group
       rw [e]
       exact Subgroup.mul_mem _ (Subgroup.mem_sup_left ⟨w.2, hw⟩)
-        (Subgroup.mem_sup_right ((mem_pCoreOf_iff' _).mpr hq))
+        (Subgroup.mem_sup_right ((RankThree.PartTwo.Sec15.mem_pCoreOf_iff1523 _).mpr hq))
     have hsolv : Group.IsSolvable ↥(pCoreOf 2 K₂) := by
       have := (pCoreOf_isPGroup 2 K₂).isNilpotent
       infer_instance
@@ -251,7 +238,7 @@ theorem levi_eq_one_of_mem_C₀ {k : G} (hk : k ∈ K₂) (hkC : k ∈ s.C₀) :
       L4315.le_of_perfect_of_le_sup s.K₂_perfect inf_le_left hsolv hOn hle
     apply s.not_K₂_le_pCoreOf_KZ
     refine L4315.le_pCoreOf_of_central s.K₂_le_KZ s.K₂_perfect fun x hx => ?_
-    rw [← L4315.ker_conj, MonoidHom.mem_ker, ← s.rho_KZ (s.K₂_le_KZ hx)]
+    rw [← qtwoDB40_ker_conj, MonoidHom.mem_ker, ← s.rho_KZ (s.K₂_le_KZ hx)]
     exact s.rho_eq_one_of_mem_C₀ _ (hK₂C hx).2
 
 theorem exists_chi :
@@ -312,7 +299,7 @@ theorem prime_cond (hF : A318Facts) (h135 : AsC135Three) (hR : L2RankOneSylowFac
     have hM : CFSG.pRank p ↥KZ ≤ 1 := by
       rw [CFSG.SectionRank.pRank_eq_open_pRank_top, pRank_top_subtype]
       exact hr
-    have h' := L436.pRank_le_one_of_surjective' hp hp2 (s.starHom s.KZ_le_G₀)
+    have h' := RankThree.OddKernel.pRank_le_one_of_surjective hp hp2 (s.starHom s.KZ_le_G₀)
       (s.starHom_surjective s.KZ_le_G₀) hM
     rw [CFSG.SectionRank.pRank_eq_open_pRank_top, pRank_top_subtype] at h'
     exact h'
@@ -354,7 +341,7 @@ theorem prime_cond (hF : A318Facts) (h135 : AsC135Three) (hR : L2RankOneSylowFac
             QuotientGroup.mk_inv, QuotientGroup.mk_inv, ← hz]
           group
         rw [QuotientGroup.eq_one_iff] at h1
-        exact (mem_pCoreOf_iff' _).mpr h1
+        exact (RankThree.PartTwo.Sec15.mem_pCoreOf_iff1523 _).mpr h1
       have hmem : (c : G) * k * (c : G)⁻¹ * (k : G)⁻¹ ∈ KZ :=
         mul_mem (mul_mem (mul_mem c.2 k.2) (inv_mem c.2)) (inv_mem k.2)
       have h1 : π ⟨(c : G) * k * (c : G)⁻¹ * (k : G)⁻¹, hKZGZ hmem⟩ = 1 := hO₂3 ⟨_, hmem⟩ hck

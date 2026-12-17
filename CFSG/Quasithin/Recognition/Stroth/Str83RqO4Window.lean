@@ -135,13 +135,6 @@ private theorem exists_window {a f : ℕ}
     have hP' : P (Nat.find hPex - 1) := ⟨by omega, by rwa [hcast]⟩
     exact Nat.find_min hPex (by omega) hP'
 
-omit [Finite G] in
-private theorem map_Gv_tau_pow (i k : ℤ) :
-    (t.Gv i).map (MulAut.conj ((t.x₂ * t.x₁) ^ k)).toMonoidHom = t.Gv (i + 2 * k) := by
-  have h := map_win_tau_pow (Q₁ := P1 L1 L2 S) (Q₂ := P2 L1 L2 S)
-    (x₁ := t.x₁) (x₂ := t.x₂) i i k
-  simpa [win_self] using h
-
 private theorem window_GT_eq_inf_sup_K {a f : ℕ}
     (hfr : Frame L1 L2 S a f) {v : ℤ} (hv : 0 < v) :
     t.GT = (pCoreOf 2 (t.Gw 0 v) ⊓ t.GT) ⊔ t.K := by
@@ -239,42 +232,6 @@ private theorem window_core_ne {a f : ℕ}
   intro h
   apply hWne
   rw [t.Gw_eq_sup hfr hv, h, ← t.GT_eq_pCoreOf_sup_K hfr]
-
-omit [Finite G] in
-private theorem K_le_normalizer_map_conj {P : Subgroup G} {y : G}
-    (hKP : t.K ≤ normalizer (P : Set G)) (hyK : y ∈ normalizer (t.K : Set G)) :
-    t.K ≤ normalizer ((P.map (MulAut.conj y).toMonoidHom : Subgroup G) : Set G) := by
-  intro k hk
-  have hyK' : y⁻¹ ∈ normalizer (t.K : Set G) :=
-    Subgroup.inv_mem (H := normalizer (t.K : Set G)) hyK
-  have hk' : y⁻¹ * k * y ∈ t.K := by
-    have h := (Subgroup.mem_normalizer_iff.mp hyK' k).mp hk
-    simpa using h
-  have hk'inv : y⁻¹ * k⁻¹ * y ∈ t.K := by
-    have h := (Subgroup.mem_normalizer_iff.mp hyK' k⁻¹).mp (t.K.inv_mem hk)
-    simpa using h
-  rw [Subgroup.mem_normalizer_iff_map_conj_eq]
-  ext z
-  constructor
-  · rintro ⟨p, hp, rfl⟩
-    obtain ⟨q, hq, rfl⟩ := Subgroup.mem_map.mp hp
-    have h1 : y⁻¹ * k * y * q * (y⁻¹ * k * y)⁻¹ ∈ P :=
-      (Subgroup.mem_normalizer_iff.mp (hKP hk') q).mp hq
-    refine Subgroup.mem_map.mpr ⟨y⁻¹ * k * y * q * (y⁻¹ * k * y)⁻¹, h1, ?_⟩
-    show y * (y⁻¹ * k * y * q * (y⁻¹ * k * y)⁻¹) * y⁻¹ =
-      k * (y * q * y⁻¹) * k⁻¹
-    group
-  · rintro ⟨q, hq, rfl⟩
-    have hq' : y⁻¹ * k⁻¹ * y * q * (y⁻¹ * k⁻¹ * y)⁻¹ ∈ P :=
-      (Subgroup.mem_normalizer_iff.mp (hKP hk'inv) q).mp hq
-    refine Subgroup.mem_map.mpr ⟨k⁻¹ * (y * q * y⁻¹) * k, ?_, ?_⟩
-    · refine Subgroup.mem_map.mpr
-        ⟨y⁻¹ * k⁻¹ * y * q * (y⁻¹ * k⁻¹ * y)⁻¹, hq', ?_⟩
-      show y * (y⁻¹ * k⁻¹ * y * q * (y⁻¹ * k⁻¹ * y)⁻¹) * y⁻¹ =
-        k⁻¹ * (y * q * y⁻¹) * k
-      group
-    · show k * (k⁻¹ * (y * q * y⁻¹) * k) * k⁻¹ = y * q * y⁻¹
-      group
 
 omit [Finite G] in
 private theorem mem_normalizer_GT_of_reflection {v : ℤ} {y : G}
@@ -513,7 +470,7 @@ private theorem cosetTrans_shift_tau {v k : ℤ}
     zpow_mem (Subgroup.mul_mem (H := normalizer (t.QT : Set G))
       t.x₂_mem_normalizer_pCoreOf_GT t.x₁_mem_normalizer_pCoreOf_GT) k
   have h' := cosetTrans_map_conj_normalizer t hτ h
-  rw [map_Gv_tau_pow t v k, map_Gv_tau_pow t (v + 1) k] at h'
+  rw [Gv_map_tau t v k, Gv_map_tau t (v + 1) k] at h'
   exact h'
 
 omit [Finite G] in

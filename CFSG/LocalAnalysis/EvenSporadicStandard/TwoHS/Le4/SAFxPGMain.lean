@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.EvenSporadicStandard.TwoHS.Le4.SAFxPGStage
 public import CFSG.LocalAnalysis.EvenSporadicStandard.TwoHS.Le4.SAFyGHWr
+import CFSG.Mathlib.GroupTheory.Perm.Sign
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
 
 public section
 
@@ -94,11 +96,6 @@ theorem mm_eltOf (A : SoMat5) (hA : IsSO5 A) : mm φ (eltOf φ A hA) = A := by
 
 theorem phi_eq_mkPG {x : X} {A : SoMat5} (hA : IsSO5 A) (h : mm φ x = A) : φ x = mkPG A hA :=
   pg_ext h
-
-theorem nat_card_mem_list {α : Type*} [DecidableEq α] (l : List α) (hnd : l.Nodup) :
-    Nat.card {a // a ∈ l} = l.length := by
-  rw [Nat.card_congr (Equiv.subtypeEquivRight (fun a => (List.mem_toFinset (l := l)).symm)),
-    Nat.card_eq_fintype_card, Fintype.card_coe, List.toFinset_card_of_nodup hnd]
 
 variable [Finite X] {τ : X} {D S : Subgroup X} {eD : D ≃* DihedralGroup 4}
   {eS : S ≃* Equiv.Perm (Fin 5)}
@@ -254,11 +251,6 @@ theorem conj_of_mm (hφ : φ τ = mkPG pgTau1 pgTau1_so) {x : X} {F : SoMat5} (h
 
 theorem dihedral_order4_sq : ∀ a : DihedralGroup 4, a ^ 4 = 1 → a ^ 2 ≠ 1 →
     a * a = DihedralGroup.r 2 := by
-  decide
-
-set_option maxRecDepth 100000 in
-theorem perm_five_swap : ∀ σ : Equiv.Perm (Fin 5), σ * σ = 1 → Equiv.Perm.sign σ = -1 →
-    ∃ a b : Fin 5, a ≠ b ∧ σ = Equiv.swap a b := by
   decide
 
 theorem signData_core (hst : PGStage1) (hchi : PGChi) (hco : PGCore) (h : LocalPair τ D S eD eS)

@@ -2,6 +2,8 @@ module
 
 public import CFSG.RankThree.PartOne.KE.PlaneOdd
 public import CFSG.LocalAnalysis.LargeEvenClassification.CoprimeCommutators
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 
@@ -35,25 +37,25 @@ theorem fixes_two_power_of_card_le_four {X : Type*} [Group X] [Finite X]
       ext t
       rw [hσpow, hn]
       rfl
-    have hcard := Equiv.Perm.card_compl_support_modEq hσ
-    have hle : σ.support.card ≤ 4 := by
-      have := Finset.card_le_univ σ.support
+    have hcard := Equiv.Perm.card_compl_supportFinset_modEq hσ
+    have hle : σ.supportFinset.card ≤ 4 := by
+      have := Finset.card_le_univ σ.supportFinset
       have h4 : Fintype.card T ≤ 4 := by rw [← Nat.card_eq_fintype_card]; exact hX
       omega
-    have hsum : σ.supportᶜ.card + σ.support.card = Fintype.card T := Finset.card_compl_add_card _
-    have hmod : σ.support.card ≡ 0 [MOD p] := by
-      have h1 : σ.supportᶜ.card + σ.support.card ≡ Fintype.card T + σ.support.card [MOD p] :=
+    have hsum : σ.supportFinsetᶜ.card + σ.supportFinset.card = Fintype.card T := Finset.card_compl_add_card _
+    have hmod : σ.supportFinset.card ≡ 0 [MOD p] := by
+      have h1 : σ.supportFinsetᶜ.card + σ.supportFinset.card ≡ Fintype.card T + σ.supportFinset.card [MOD p] :=
         Nat.ModEq.add_right _ hcard
       rw [hsum] at h1
-      have h2 : Fintype.card T + 0 ≡ Fintype.card T + σ.support.card [MOD p] := by
+      have h2 : Fintype.card T + 0 ≡ Fintype.card T + σ.supportFinset.card [MOD p] := by
         simpa using h1
       exact (Nat.ModEq.add_left_cancel' _ h2).symm
-    have h0 : σ.support.card = 0 := by
+    have h0 : σ.supportFinset.card = 0 := by
       have := (Nat.modEq_zero_iff_dvd.1 hmod)
-      rcases Nat.eq_zero_or_pos σ.support.card with h | h
+      rcases Nat.eq_zero_or_pos σ.supportFinset.card with h | h
       · exact h
       · exact absurd (Nat.le_of_dvd h this) (by omega)
-    have hσ1 : σ = 1 := Equiv.Perm.support_eq_empty_iff.1 (Finset.card_eq_zero.1 h0)
+    have hσ1 : σ = 1 := Equiv.Perm.supportFinset_eq_empty_iff.1 (Finset.card_eq_zero.1 h0)
     intro z hz
     have := congrArg (fun s : Equiv.Perm T => (s ⟨z, hz⟩ : X)) hσ1
     exact this
@@ -380,7 +382,7 @@ theorem inner_core_abelian_two_of_solvable {C : Type*} [Group C] [Finite C] {p :
         (MulAut.conj : C →* MulAut C).range) // q ^ 2 = 1} ≤ 4 := by
   classical
   have hinj : Function.Injective (MulAut.conj : C →* MulAut C) :=
-    conj_injective_of_center_eq_bot hC
+    conj_injective_of_center_bot hC
   set Int : C →* MulAut C := MulAut.conj with hInt
   obtain ⟨M, hM⟩ : ∃ M : Subgroup (MulAut C), M =
       B ⊓ Subgroup.centralizer ({(MulAut.conj x : MulAut C)} : Set (MulAut C)) := ⟨_, rfl⟩
@@ -538,7 +540,7 @@ theorem native_plane_of_toral_kernels_abstract {C : Type*} [Group C] [Finite C] 
   by_cases htn : t ∈ (MulAut.conj : C →* MulAut C).range
   · obtain ⟨x, rfl⟩ := htn
     have hxp : orderOf x = p :=
-      ((orderOf_injective _ (conj_injective_of_center_eq_bot hC) x).symm).trans htp
+      ((orderOf_injective _ (conj_injective_of_center_bot hC) x).symm).trans htp
     obtain ⟨M, hM⟩ : ∃ M : Subgroup (MulAut C), M =
         B ⊓ Subgroup.centralizer ({(MulAut.conj x : MulAut C)} : Set (MulAut C)) := ⟨_, rfl⟩
     obtain ⟨S, hS⟩ : ∃ S : Subgroup (MulAut C), S = inSubgroup (aschbacherSolvableCore p) M :=
@@ -609,7 +611,7 @@ theorem native_plane_of_toral_kernels_abstract {C : Type*} [Group C] [Finite C] 
         exact hI B hB A hAB hA hcard hnon
     have hplane : autPlaneProduct p B A (MulAut.conj x) = ⁅S, A⁆ ⊔ autThetaT p B A := by
       rw [autPlaneProduct, ← hM, ← hS]
-    have hodd' := odd_card_sup_of_odd ((hIS.trans (le_normalizer_commutator_left S A))) hN hI'
+    have hodd' := odd_card_sup_of_odd ((hIS.trans (Subgroup.normalizer_commutator_ge_left S A))) hN hI'
     rw [hplane]
     exact ⟨hodd'.not_two_dvd_nat, fun h => absurd ⟨x, rfl⟩ h⟩
   · have hθt := hcore B hB t (hAB htA) htn htp

@@ -53,6 +53,6 @@ theorem s21_12aFR34L3PTwo_dataOfSetup
   s21_12aFR34L3PTwo_of_invertSplit (l3InvertSplit_of_frames l3FrameExists_psl l3FrameExists_psu
       l3ThreeNoFive_holds) (r149L3P_dataOfSetup hS hUC hC S)
     (uc22s2112l3p_le_normalizer_three
-      CFSG.HardMathSupport.Foote.FamilyReduction.griessAllModelsStatement hS S)
+      CFSG.Milestones.cl_lit_griess_schur_multipliers_all_models_statement hS S)
 
 end CFSG.LocalAnalysis.UniquenessCase.UC22

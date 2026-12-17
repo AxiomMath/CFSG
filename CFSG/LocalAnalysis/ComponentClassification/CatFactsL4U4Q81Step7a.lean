@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.ComponentClassification.CatFactsL4U4Q81Conj
 public import CFSG.LocalAnalysis.ComponentClassification.HarrisLitCor441
 public import CFSG.LocalAnalysis.ComponentClassification.HarrisLitProperComplete
+import CFSG.Shared.LocalAnalysis.ComponentClassification.GrSLitFixedSimple
 
 public noncomputable section
 
@@ -73,25 +74,6 @@ theorem map_fixedPoints_normal (φ : MulAut Q) :
   simp only [Subgroup.coe_mul, Subgroup.coe_inv]
 
 variable [Finite Q]
-
-theorem isTwoQuasisimple_of_surjective {X Y : Type} [Group X] [Group Y] [Finite X] [Finite Y]
-    (hX : IsTwoQuasisimple X) (f : X →* Y) (hf : Function.Surjective f)
-    (hY : pPrimeCore 2 Y ≠ ⊤) :
-    IsTwoQuasisimple Y ∧ Nonempty (X ⧸ Open.fusionZStar X ≃* Y ⧸ Open.fusionZStar Y) := by
-  have : Group.IsPerfect X := hX.1
-  have hYp : Group.IsPerfect Y := Group.IsPerfect.ofSurjective hf
-  obtain ⟨e⟩ := GrSLit.nonempty_fusionZStar_equiv_of_surjective' f hf hX.2 hY
-  refine ⟨⟨hYp, ?_⟩, ⟨e⟩⟩
-  obtain ⟨eX⟩ := GrSLit.nonempty_quotient_center_equiv_fusionZStar X
-  obtain ⟨eY⟩ := GrSLit.nonempty_quotient_center_equiv_fusionZStar Y
-  let e' : (X ⧸ pPrimeCore 2 X) ⧸ center (X ⧸ pPrimeCore 2 X) ≃*
-      (Y ⧸ pPrimeCore 2 Y) ⧸ center (Y ⧸ pPrimeCore 2 Y) := (eX.trans e).trans eY.symm
-  obtain ⟨-, hsX, a, b, hab⟩ := hX.2
-  have : IsSimpleGroup ((X ⧸ pPrimeCore 2 X) ⧸ center (X ⧸ pPrimeCore 2 X)) := hsX
-  refine ⟨Group.IsPerfect.ofSurjective (QuotientGroup.mk'_surjective _), e'.symm.isSimpleGroup,
-    e' a, e' b, fun h => hab ?_⟩
-  apply e'.injective
-  rw [map_mul, map_mul, h]
 
 theorem subsingleton_of_pPrimeCore_eq_top {Y : Type} [Group Y] [Finite Y]
     (hY : Group.IsPerfect Y) (h : pPrimeCore 2 Y = ⊤) : Subsingleton Y := by

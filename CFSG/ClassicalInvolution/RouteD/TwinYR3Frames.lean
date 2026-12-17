@@ -117,16 +117,6 @@ section Commute
 
 variable {K V : Type} [Field K] [AddCommGroup V] [Module K V] {Q : QuadraticForm K V}
 
-theorem mem_perp_of_fix_span (fr : OFrame Q) {u : V ≃ₗ[K] V}
-    (hu : u ∈ TauCeti.QuadraticMap.orthogonalGroup Q) (hfix : ∀ x ∈ fr.span, u x = x) {r : V}
-    (hr : r ∈ fr.perp) : u r ∈ fr.perp := by
-  rw [Frame.mem_perp_iff_forall_incl] at hr ⊢
-  intro Y
-  have h1 := polar_map_of_mem hu r (fr.incl Y)
-  rw [hfix _ ⟨Y, rfl⟩] at h1
-  rw [h1]
-  exact hr Y
-
 theorem commute_La_of_span_le_fixed (fr : OFrame Q) {u : V ≃ₗ[K] V}
     (hu : u ∈ TauCeti.QuadraticMap.orthogonalGroup Q) (hfix : ∀ x ∈ fr.span, u x = x)
     (A : SL(2, K)) : u * fr.La A = fr.La A * u := by
@@ -136,7 +126,7 @@ theorem commute_La_of_span_le_fixed (fr : OFrame Q) {u : V ≃ₗ[K] V}
     rw [Frame.mem_perp_iff, map_sub, Frame.coords_incl, sub_self]
   set c := fr.coords v with hc
   set r := v - fr.incl c with hr
-  have hur : u r ∈ fr.perp := mem_perp_of_fix_span fr hu hfix hperp
+  have hur : u r ∈ fr.perp := ModelFacts.Orth15.map_mem_perp_of_fix fr hu hfix hperp
   have e1 : u v = fr.incl c + u r := by
     conv_lhs => rw [hdec]
     rw [map_add, hfix _ ⟨c, rfl⟩]

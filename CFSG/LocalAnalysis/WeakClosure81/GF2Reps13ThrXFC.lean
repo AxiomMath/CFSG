@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.WeakClosure81.GF2Reps13ThrXFB
 public import CFSG.LocalAnalysis.WeakClosure81.GF2Reps13ThrXD
+import CFSG.Mathlib.Combinatorics.Additive.FreimanHom
 
 public section
 
@@ -13,15 +14,8 @@ open scoped commutatorElement
 variable {W : Type} [CommGroup W] [Finite W]
 variable {A X Q : Subgroup (MulAut W)} {t : MulAut W} {p : ℕ}
 
-private theorem w16g_odd_card_of_isElemAbelian {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2)
-    {X : Subgroup (MulAut W)} (hX : IsElemAbelian p X) : Odd (Nat.card X) := by
-  have : Fact p.Prime := ⟨hp⟩
-  obtain ⟨n, hn⟩ := IsPGroup.iff_card.mp hX.isPGroup
-  rw [hn]
-  exact (hp.odd_of_ne_two hp2).pow
-
 omit [Finite W] in
-private theorem w16g_stableUnder_zpowers {t : MulAut W} {U : Subgroup W} (htt : t * t = 1)
+public theorem w16g_stableUnder_zpowers {t : MulAut W} {U : Subgroup W} (htt : t * t = 1)
     (hUt : ∀ u ∈ U, t u ∈ U) : StableUnder (Subgroup.zpowers t) U := by
   have ht_stab : t ∈ stabSub U := by
     rw [mem_stabSub]
@@ -60,16 +54,6 @@ private theorem w16g_disjoint_sup_sdiff (hW : ∀ w : W, w * w = 1) {X : Subgrou
       exact le_iSup₂ (f := fun V (_ : V ∈ t₁) => (V : Subgroup W)) ⟨U, hU.1⟩ hU
   simpa only [hA, hB] using h
 
-private theorem w16g_two_ne_zero_zmod {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) :
-    (2 : ZMod p) ≠ 0 := by
-  intro h
-  have h2 : p ∣ 2 := by
-    have h' : ((2 : ℕ) : ZMod p) = 0 := by rw [Nat.cast_ofNat]; exact h
-    rwa [ZMod.natCast_eq_zero_iff] at h'
-  have hle : p ≤ 2 := Nat.le_of_dvd (by norm_num) h2
-  have h2p : 2 ≤ p := hp.two_le
-  omega
-
 private theorem w16g_ncard_one_disjoint_or_eq {α : Type*} {s t : Set α}
     (hs : s.ncard = 1) (ht : t.ncard = 1) : s = t ∨ Disjoint s t := by
   obtain ⟨a, rfl⟩ := Set.ncard_eq_one.mp hs
@@ -99,7 +83,7 @@ theorem saturation (h : HAb A X Q t p) {a : MulAut W} (ha : a ∈ A)
     rcases h.hp with h3 | h7
     · rw [h3]; norm_num
     · rw [h7]; norm_num
-  have hodd : Odd (Nat.card X) := w16g_odd_card_of_isElemAbelian hp hp2 h.hXe
+  have hodd : Odd (Nat.card X) := Inputs1719.SevenFour.h74_odd_card hp hp2 h.hXe
   have hs2 : s * s = 1 := by have := h'.ht2; rwa [pow_two] at this
   have hsA : s ∈ A := by rw [hs]; exact A.mul_mem (A.mul_mem ha h.htA) (A.inv_mem ha)
   have hgs : ∀ x ∈ X, s * x * s⁻¹ ∈ X := fun x hx => h.hXA s hsA x hx
@@ -134,7 +118,7 @@ theorem saturation (h : HAb A X Q t p) {a : MulAut W} (ha : a ∈ A)
   have hBs : ∀ u ∈ B, s u ∈ B := by
     rw [hBdef]
     have hmap : (commSub ⊤ Q').map s.toMonoidHom = commSub ⊤ Q' := by
-      have hcomm := commSub_map_conj s (⊤ : Subgroup W) Q'
+      have hcomm := UniquenessCase.PartTwo.s16e_two_commSub_map_conj s (⊤ : Subgroup W) Q'
       rw [Subgroup.map_top_of_surjective s.toMonoidHom s.surjective, hQ'stab] at hcomm
       exact hcomm.symm
     intro u hu
@@ -143,12 +127,12 @@ theorem saturation (h : HAb A X Q t p) {a : MulAut W} (ha : a ∈ A)
   have hBstab : StableUnder (Subgroup.zpowers s) B := w16g_stableUnder_zpowers h'.ht2 hBs
   have hBsup : B = ⨆ U ∈ s13Supp X Q', U := by
     rw [hBdef]
-    exact commSub_top_eq_iSup_s13Supp h.hW hp hp2 h.hXe h'.hQX
+    exact w16g_commSub_top_eq_iSup_s13Supp h.hW hp hp2 h.hXe h'.hQX
   set C : Subgroup W := ⨆ U ∈ s13IsoComps X \ s13Supp X Q', U with hCdef
   have hSmap : ∀ U : Subgroup W,
       U.map s.toMonoidHom ∈ s13Supp X Q' ↔ U ∈ s13Supp X Q' := by
     intro U
-    have hconj := s13Supp_conj (X := X) (L := Q') (g := s) hgs hgs'
+    have hconj := w16g_s13Supp_conj (X := X) (L := Q') (g := s) hgs hgs'
     rw [hQ'stab] at hconj
     constructor
     · intro hU
@@ -164,7 +148,7 @@ theorem saturation (h : HAb A X Q t p) {a : MulAut W} (ha : a ∈ A)
     simp_rw [Subgroup.map_iSup]
     refine iSup_le fun U => iSup_le fun hU => ?_
     have hUmap : U.map s.toMonoidHom ∈ s13IsoComps X \ s13Supp X Q' :=
-      ⟨map_mem_s13IsoComps hgs hgs' hU.1, fun hcon => hU.2 ((hSmap U).mp hcon)⟩
+      ⟨w16g_map_mem_s13IsoComps hgs hgs' hU.1, fun hcon => hU.2 ((hSmap U).mp hcon)⟩
     exact le_iSup₂ (f := fun V (_ : V ∈ s13IsoComps X \ s13Supp X Q') => V)
       (U.map s.toMonoidHom) hUmap
   have hCmap : C.map s.toMonoidHom = C :=
@@ -264,7 +248,7 @@ theorem exists_of_singleton_supp (h : HAb A X Q t p) {y : MulAut W} (hy : y ∈ 
     · rw [h3]; norm_num
     · rw [h7]; norm_num
   have : Fact p.Prime := ⟨hp⟩
-  have hodd : Odd (Nat.card X) := w16g_odd_card_of_isElemAbelian hp hp2 h.hXe
+  have hodd : Odd (Nat.card X) := Inputs1719.SevenFour.h74_odd_card hp hp2 h.hXe
   set L₀ : Subgroup (MulAut W) := Subgroup.zpowers y with hL₀
   have hL₀X : L₀ ≤ X := by rw [hL₀]; exact Subgroup.zpowers_le.mpr hy
   have hs' : (s13Supp X L₀).ncard = 1 := by rw [hL₀]; exact hs
@@ -309,7 +293,7 @@ theorem exists_of_singleton_supp (h : HAb A X Q t p) {y : MulAut W} (hy : y ∈ 
           rw [two_mul]
           rw [hadd, map_add] at hzero
           exact hzero
-        exact hlamUy ((mul_eq_zero.mp h2).resolve_left (w16g_two_ne_zero_zmod hp hp2))
+        exact hlamUy ((mul_eq_zero.mp h2).resolve_left (two_ne_zero_zmod hp hp2))
       · have hfix' : U.map (a * t * a⁻¹).toMonoidHom = U := by rw [← hsm]; exact hfix
         exact absurd hfix' (not_fixed_comp (h7 ▸ h) haA hUsupp')
     · obtain ⟨σ, c, hσ, hc⟩ := exists_monomial h.hW hp hp2 h.hXe hlam hsmX hsmX'
@@ -334,7 +318,7 @@ theorem exists_of_singleton_supp (h : HAb A X Q t p) {y : MulAut W} (hy : y ∈ 
   have hga' : ∀ x ∈ X, (a⁻¹)⁻¹ * x * a⁻¹ ∈ X := by
     intro x hx; simpa using h.hXA a haA x hx
   have hLsupp_eq : s13Supp X L = {U.map a⁻¹.toMonoidHom} := by
-    have hconj := s13Supp_conj (X := X) (L := L₀) (g := a⁻¹) hga hga'
+    have hconj := w16g_s13Supp_conj (X := X) (L := L₀) (g := a⁻¹) hga hga'
     rw [← hL] at hconj
     rw [hconj, hUeq, Set.image_singleton]
   have hLX : L ≤ X := by
@@ -369,10 +353,10 @@ theorem exists_of_singleton_supp (h : HAb A X Q t p) {y : MulAut W} (hy : y ∈ 
       rw [← hcomm]; group
     exact hxne h2
   have hSupIndep : sSupIndep (conjSubs A (commSub ⊤ L)) := by
-    refine sSupIndep_conjSubs_of_s13Supp h.hW hp hp2 h.hXe h.hXA hLX ?_
+    refine w16g_sSupIndep_conjSubs_of_s13Supp h.hW hp hp2 h.hXe h.hXA hLX ?_
     intro g hg
     have h2 : (s13Supp X (L.map (MulAut.conj g).toMonoidHom)).ncard = 1 := by
-      have hconj := s13Supp_conj (X := X) (L := L) (g := g)
+      have hconj := w16g_s13Supp_conj (X := X) (L := L) (g := g)
         (fun x hx => h.hXA g hg x hx)
         (fun x hx => by simpa using h.hXA g⁻¹ (A.inv_mem hg) x hx)
       rw [hconj]
@@ -380,7 +364,7 @@ theorem exists_of_singleton_supp (h : HAb A X Q t p) {y : MulAut W} (hy : y ∈ 
       exact hLsupp_ncard
     exact w16g_ncard_one_disjoint_or_eq h2 hLsupp_ncard
   have hcommL : commSub ⊤ L = U.map a⁻¹.toMonoidHom := by
-    rw [commSub_top_eq_iSup_s13Supp h.hW hp hp2 h.hXe hLX, hLsupp_eq]
+    rw [w16g_commSub_top_eq_iSup_s13Supp h.hW hp hp2 h.hXe hLX, hLsupp_eq]
     simp
   have hrkL : rk ↥(commSub ⊤ L) = rk ↥U := by
     rw [hcommL]

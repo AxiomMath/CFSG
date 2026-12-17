@@ -40,12 +40,12 @@ theorem residueTypeII_of_ne (hC124 : C124StatementSQTK (G := G)) (h : Hyp27 H R 
     intro hb
     have hL0 : autI hV K = ⊥ := by
       rw [← Subgroup.map_subgroupOf_eq_of_le hLG, hb, Subgroup.map_bot]
-    exact (Subgroup.nontrivial_iff_ne_bot _).1 (FFC.nontrivial_of_isQuasisimple hq) hL0
+    exact (Subgroup.nontrivial_iff_ne_bot _).1 (LocalCores.isQuasisimple_nontrivial hq) hL0
   refine ⟨hV, thompsonJ_le_jPStar hs hV, hall, ?_⟩
   rcases hmod with ⟨n, hn5, hn8, π, hπ⟩ | ⟨F, iF, fF, hF, π, hπ⟩
   · let π' : Equiv.Perm (Fin n) →* ↥(jPStar hV R K) := π
     have hinj : Function.Injective π' :=
-      FFC.injective_of_faithful_sec (FFC.symDn_faithful hn5) hπ
+      FFModel.RealizesVia.injective_of_faithful_on (FFC.symDn_faithful hn5) hπ
     have heq := eq_map_alternatingGroup hn5 π' ⟨hinj, hπ.1⟩ hLn hLperf' hL1
     have hmem : ∀ σ : Equiv.Perm (Fin n),
         ((π' σ : ↥(jPStar hV R K)) : MulAut (IntMod V hV)) ∈ autI hV K ↔
@@ -61,11 +61,11 @@ theorem residueTypeII_of_ne (hC124 : C124StatementSQTK (G := G)) (h : Hyp27 H R 
     · exact Or.inl ⟨6, Or.inl rfl, π, hπ, hmem⟩
     · exact (false_of_autOn_equiv_alt hC124 h hs hnchi hnexc (Or.inr rfl) e.symm).elim
     · exact Or.inl ⟨8, Or.inr rfl, π, hπ, hmem⟩
-  · have : CharP F 2 := FFC.charP_two_of_card_pow hF
+  · have : CharP F 2 := HardMathSupport.Solomon.Coordinator.YS08.LieQ.charP_two_of_card_two_pow' hF
     have hF2 : Nat.card F = 2 := hF.trans (pow_one 2)
     let π' : ↥(quasithinG2 F) →* ↥(jPStar hV R K) := π
     have hinj : Function.Injective π' :=
-      FFC.injective_of_faithful_sec (FFC.zornQ_faithful _ le_rfl) hπ
+      FFModel.RealizesVia.injective_of_faithful_on (FFC.zornQ_faithful _ le_rfl) hπ
     have heq := eq_map_g2Derived hF2 π' ⟨hinj, hπ.1⟩ hLn hLperf' hL1
     refine Or.inr ⟨F, iF, fF, hF2, π', hπ, fun g => ?_⟩
     rw [← Subgroup.mem_subgroupOf, heq, Subgroup.mem_map_iff_mem hinj, Subgroup.mem_subgroupOf]

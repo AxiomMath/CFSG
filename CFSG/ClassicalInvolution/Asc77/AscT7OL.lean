@@ -2,6 +2,7 @@ module
 
 public import CFSG.ClassicalInvolution.Asc77.AscT7OK
 public import CFSG.ClassicalInvolution.Asc77.AscT7OF
+import CFSG.Mathlib.Order.Hom.PowersetCard
 
 public section
 
@@ -38,7 +39,7 @@ theorem alphaOf_spin_twin_pair_sq (hodd : Odd (Nat.card F)) (h5 : 5 ≤ Nat.card
       Set ↥(inducedAutOn ψ.range))) = ⊥ := by
   classical
   have : Nontrivial (ι → F) := Module.nontrivial_of_finrank_pos (R := F) (by omega)
-  have h2 : (2 : F) ≠ 0 := two_ne_zero_of_odd_card hodd
+  have h2 : (2 : F) ≠ 0 := nb_two_ne_zero_of_odd_card hodd
   obtain ⟨F₁, hF₁, hF₁', hθx, -⟩ := swap_of_twin_pair_ord hodd hRp hR'p hR hR' hinj hinj' hne hx
     hx2 hx1 hx' hx'2 hx'1 hord
   have hv' : ∀ s : spinGroup Q, spinAction Q s ∈ F₁.La.range ⊔ F₁.swap.La.range →

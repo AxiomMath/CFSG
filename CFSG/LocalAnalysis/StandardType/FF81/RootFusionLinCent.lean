@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.StandardType.FF81.RootFusionLinDefs
 public import CFSG.LocalAnalysis.ComponentInitial.LinearFlagOrder
 public import Mathlib.NumberTheory.Padics.PadicVal.Basic
+import CFSG.Mathlib.Data.Nat.Choose.Basic
+import CFSG.Shared.Mathlib.Data.Nat.Choose.Basic
 
 public section
 
@@ -423,10 +425,6 @@ theorem padicValNat_card_GL (d : ℕ) :
     Nat.multiplicity_prime_pow, multiplicity_eq_zero_of_not_dvd hodd, add_zero]
   exact (Nat.choose_two_right d).symm
 
-private theorem cent_choose_two_succ (n : ℕ) : (n + 1).choose 2 = n.choose 2 + n := by
-  have := Nat.choose_succ_succ n 1
-  simpa [Nat.choose_one_right, Nat.add_comm] using this
-
 private theorem cent_choose_two_add (a b : ℕ) :
     (a + b).choose 2 = a.choose 2 + a * b + b.choose 2 := by
   induction b with
@@ -469,3 +467,18 @@ theorem padicValNat_card_cent :
 end CFSG.StandardType.FF81.RootFusionLin
 
 end
+
+namespace CFSG.StandardType.FF81.CentA
+open Matrix
+open RootFusionLin
+
+public theorem caTr_jGL_eq_one_add (m : ℕ) :
+    (jGL 1 m : Matrix (BlkIdx 1 m) (BlkIdx 1 m) (ZMod 2)) =
+      1 + Matrix.single (Sum.inl 0) (Sum.inr (Sum.inr 0)) 1 := by
+  ext r s
+  rcases r with r | r | r <;> rcases s with s | s | s
+  all_goals try fin_cases r
+  all_goals try fin_cases s
+  all_goals simp [jGL, coe_uGL, uMat, blk, Matrix.one_apply, Matrix.add_apply]
+
+end CFSG.StandardType.FF81.CentA

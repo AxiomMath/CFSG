@@ -99,11 +99,6 @@ theorem co1_bilin_zero {S : Type*} [Group S] (E : Subgroup S)
   rw [LinearEquiv.apply_symm_apply, LinearEquiv.apply_symm_apply, hB'zero] at this
   exact this.symm
 
-theorem co1_conjExps (i : Fin 2) (j k : Fin 6) :
-    Native.expVec ((Data.conjExps.getD i.val []).getD j.val []) k = (![co1M0, co1M1] i) k j := by
-  revert i j k
-  exact Certificates.certificate6950.1
-
 theorem co1_c_conj_a (i : Fin 2) (j : Fin 6) :
     c i * a j * (c i)⁻¹ = eProd (fun k => (![co1M0, co1M1] i) k j) := by
   have hdE : d i ∈ E := by rw [d_eq]; exact eProd_mem _
@@ -121,7 +116,7 @@ theorem co1_c_conj_a (i : Fin 2) (j : Fin 6) :
         rw [h1]
         congr 1
         funext k
-        exact co1_conjExps i j k
+        exact CertificateChecks.Batch6950.co1_conjExps_0 i j k
 
 theorem co1_conj_eProd_of_basis (x : GL24) (M : Matrix (Fin 6) (Fin 6) (ZMod 3))
     (hx : ∀ j, x * a j * x⁻¹ = eProd (fun k => M k j)) (b : Fin 6 → ZMod 3) :
@@ -220,13 +215,6 @@ theorem co1_c_zero_ne_one : c 0 ≠ 1 := by
 theorem co1_orderOf_c_zero : orderOf (c 0) = 2 :=
   orderOf_eq_prime co1_c_zero_sq co1_c_zero_ne_one
 
-theorem co1_card_fixed :
-    Fintype.card {b : Fin 6 → ZMod 3 // co1M0 *ᵥ b = b} = 3 ^ 4 :=
-  Certificates.certificate6950.2.2.2.1
-
-theorem eProd_injective : Function.Injective eProd := fun _ _ h =>
-  Multiplicative.ofAdd.injective (eHom_injective h)
-
 theorem co1_mem_centralizer_eProd (b : Fin 6 → ZMod 3) :
     eProd b ∈ Subgroup.centralizer ({c 0} : Set GL24) ↔ co1M0 *ᵥ b = b := by
   have hconj : c 0 * eProd b * (c 0)⁻¹ = eProd (co1M0 *ᵥ b) := co1_c_conj_eProd 0 b
@@ -235,7 +223,7 @@ theorem co1_mem_centralizer_eProd (b : Fin 6 → ZMod 3) :
   · intro h
     have h1 : c 0 * eProd b * (c 0)⁻¹ = eProd b := by
       rw [← h, mul_inv_cancel_right]
-    exact (eProd_injective (hconj.symm.trans h1))
+    exact (LocalAnalysis.GLTheoremA.H1017.H1016M3.Co1Sylow.eProd_injective (hconj.symm.trans h1))
   · intro h
     rw [h] at hconj
     calc eProd b * c 0 = (c 0 * eProd b * (c 0)⁻¹) * c 0 := by rw [hconj]
@@ -249,7 +237,7 @@ theorem co1_card_centralizer : Nat.card ↥(E ⊓ Subgroup.centralizer {c 0}) = 
         ⟨eProd_mem _, (co1_mem_centralizer_eProd _).mpr b.2⟩⟩ :
           ↥(E ⊓ Subgroup.centralizer {c 0}))) ⟨?_, ?_⟩)
     · intro b b' h
-      exact Subtype.ext (eProd_injective (by simpa using congrArg Subtype.val h))
+      exact Subtype.ext (LocalAnalysis.GLTheoremA.H1017.H1016M3.Co1Sylow.eProd_injective (by simpa using congrArg Subtype.val h))
     · rintro ⟨x, hxE, hxC⟩
       obtain ⟨bm, hbm⟩ : x ∈ eHom.range := eHom_range ▸ hxE
       refine ⟨⟨bm.toAdd, ?_⟩, Subtype.ext ?_⟩
@@ -258,6 +246,6 @@ theorem co1_card_centralizer : Nat.card ↥(E ⊓ Subgroup.centralizer {c 0}) = 
         rw [hx']
         exact hxC
       · exact hbm
-  rw [← key, Nat.card_eq_fintype_card, co1_card_fixed]
+  rw [← key, Nat.card_eq_fintype_card, CertificateChecks.Batch6950.co1_card_fixed_3]
 
 end CFSG.RankThree.PartOne

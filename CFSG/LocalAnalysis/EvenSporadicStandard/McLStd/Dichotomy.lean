@@ -5,6 +5,7 @@ public import CFSG.LocalAnalysis.ComponentClassification.TBLitComponents
 public import CFSG.LocalAnalysis.ComponentInitial.LocalBMaximalPropagation
 public import CFSG.GH74.GLS.Classes
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Common.Centralizer
+import CFSG.Shared.LocalAnalysis.ComponentInitial.EmptyLayerCharTwo
 
 public section
 
@@ -37,7 +38,7 @@ theorem isTwoComponentIn_centralizer_inf (h : StdHyp G L) {t u : G}
     LocalCores.isQuasisimple_of_mulEquiv (Subgroup.subgroupOfEquivOfLe hBX).symm hB.1
   have hcomp : IsComponent (B.subgroupOf X) := ⟨hq, hnorm.isSubnormal⟩
   have hP : IsPComponent 2 (B.subgroupOf X) :=
-    LocalAnalysis.ComponentInitial.isPComponent_two_of_isComponent hcomp
+    GH74.E2.isPComponent_two_of_component hcomp
   exact (isTwoComponentIn_iff hBX).2
     ((ComponentClassification.CatalogueBAlternating.pComponent_two_iff _).1 hP)
 

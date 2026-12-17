@@ -118,8 +118,8 @@ theorem largeRee_twoGroup_eq_bot
     mul_mem (xUnit_mem_fixedFieldImage _ (map_one σ)) (xUnit_mem_fixedFieldImage _ (map_one σ))
   have hu₁U : xUnit ReeTag.F4.tag K ⟨0, by decide⟩ 1 * xUnit ReeTag.F4.tag K ⟨3, by decide⟩ 1 ∈
       posUnipotent ReeTag.F4.tag K :=
-    mul_mem (LieType.Chevalley.xUnit_mem_posUnipotent _ 1)
-      (LieType.Chevalley.xUnit_mem_posUnipotent _ 1)
+    mul_mem (NonLocalExc.xUnit_mem_posUnipotent _ 1)
+      (NonLocalExc.xUnit_mem_posUnipotent _ 1)
   have hyBΓ : (ReeTag.largeReeCoord a K 1 0 : ModGL ReeTag.F4.tag K) ∈ Γ :=
     (Subgroup.mem_inf.1 ((ReeTag.bijOn_largeReeCoord hK).1 (Set.mem_univ ((1 : K), (0 : K))))).2
   have hyBU : (ReeTag.largeReeCoord a K 1 0 : ModGL ReeTag.F4.tag K) ∈

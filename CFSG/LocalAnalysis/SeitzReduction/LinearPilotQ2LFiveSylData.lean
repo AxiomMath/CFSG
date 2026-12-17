@@ -1,6 +1,14 @@
 module
 
 public import CFSG.LocalAnalysis.SeitzReduction.LinearPilotQ2LFiveSylBasic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Mathlib.GroupTheory.GroupAction.Basic
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.FieldTheory.Normal.Defs_2
 
 public section
 
@@ -16,7 +24,7 @@ theorem relIndex_sup_zpowers_eq_two_of_mul_self_mem {R : Subgroup G} {u : G} (hu
     (huN : u ∈ normalizer (R : Set G)) (huu : u * u ∈ R) :
     R.relIndex (R ⊔ zpowers u) = 2 := by
   rw [relIndex_eq_two_iff]
-  refine ⟨u, mem_sup_right (mem_zpowers u), fun b hb => ?_⟩
+  refine ⟨u, Subgroup.mem_sup_right (mem_zpowers u), fun b hb => ?_⟩
   rcases mem_or_mul_mem_of_mem_sup_zpowers_of_mul_self_mem huN huu hb with h | h
   · refine Or.inr ⟨h, fun h' => huR ?_⟩
     have h1 : b⁻¹ * (b * u) = u := by group
@@ -33,14 +41,6 @@ theorem card_sup_zpowers_eq_two_mul_of_mul_self_mem {R : Subgroup G} {u : G} (hu
   have h := Subgroup.relIndex_mul_card (H := R) (K := R ⊔ zpowers u)
   rw [relIndex_sup_zpowers_eq_two_of_mul_self_mem huR huN huu, inf_of_le_left le_sup_left] at h
   exact h.symm
-
-theorem mul_self_mem_of_mem_sup_zpowers {S₀ : Subgroup G} {t : G} (ht2 : t * t = 1)
-    (htN : t ∈ normalizer (S₀ : Set G)) {a : G} (ha : a ∈ S₀ ⊔ zpowers t) : a * a ∈ S₀ := by
-  rcases CFSG.SeitzReduction.mem_or_mul_mem_of_mem_sup_zpowers ht2 htN ha with h | h
-  · exact mul_mem h h
-  · have h1 : a * a = (a * t) * (t⁻¹ * (a * t) * t) * (t * t)⁻¹ := by group
-    rw [h1, ht2, inv_one, mul_one]
-    exact mul_mem h (inv_mul_mul_mem_of_mem_normalizer htN h)
 
 theorem exists_conj_mem_of_maximal [Finite G] {C R : Subgroup G} (hR : IsPGroup 2 R)
     (hRC : R ≤ C) (hmax : ∀ P : Subgroup G, IsPGroup 2 P → R ≤ P → P ≤ C → P = R) {y : G}
@@ -73,19 +73,6 @@ theorem exists_conj_mem_of_maximal [Finite G] {C R : Subgroup G} (hR : IsPGroup 
     simp
   rw [← h2]
   exact h1
-
-theorem mem_normalizer_inf_of_mem_normalizer {A B : Subgroup G} {g : G}
-    (hA : g ∈ normalizer (A : Set G)) (hB : g ∈ normalizer (B : Set G)) :
-    g ∈ normalizer ((A ⊓ B : Subgroup G) : Set G) := by
-  rw [mem_normalizer_iff]
-  intro x
-  constructor
-  · intro hx
-    exact mem_inf.2 ⟨(mem_normalizer_iff.1 hA x).1 (mem_inf.1 hx).1,
-      (mem_normalizer_iff.1 hB x).1 (mem_inf.1 hx).2⟩
-  · intro hx
-    exact mem_inf.2 ⟨(mem_normalizer_iff.1 hA x).2 (mem_inf.1 hx).1,
-      (mem_normalizer_iff.1 hB x).2 (mem_inf.1 hx).2⟩
 
 @[expose] def IsLFiveFieldSylow (L : Subgroup G) (t : G) (Nt S₀ : Subgroup G) : Prop :=
   IsPGroup 2 S₀ ∧ S₀ ≤ Nt ∧ ¬ 2 ∣ S₀.relIndex Nt ∧ t ∈ normalizer (S₀ : Set G) ∧
@@ -127,7 +114,7 @@ theorem exists_lFiveFieldSylow
       (mem_centralizer_iff.2 fun q hq => mem_centralizer_iff.1 htC q (hQ₀L hq))
   have hP₀ : IsPGroup 2 (Q₀ ⊔ zpowers t : Subgroup G) :=
     isPGroup_sup_zpowers_of_mem_normalizer (IsPGroup.of_card hQ₀c) htQ₀
-      (isPGroup_zpowers_two_of_mul_self ht2)
+      (isPGroup_zpowers_of_mul_self ht2)
   have hP₀M : Q₀ ⊔ zpowers t ≤ M := sup_le (hQ₀Nt.trans le_sup_left) le_sup_right
   have hP' : IsPGroup 2 ((Q₀ ⊔ zpowers t).subgroupOf M) :=
     hP₀.comap_of_injective _ M.subtype_injective
@@ -136,23 +123,23 @@ theorem exists_lFiveFieldSylow
   have hS₁M : S₁ ≤ M := map_subtype_le _
   have hPS₁ : Q₀ ⊔ zpowers t ≤ S₁ := fun x hx =>
     ⟨⟨x, hP₀M hx⟩, hT (mem_subgroupOf.2 hx), rfl⟩
-  have htS₁ : t ∈ S₁ := hPS₁ (mem_sup_right (mem_zpowers t))
+  have htS₁ : t ∈ S₁ := hPS₁ (Subgroup.mem_sup_right (mem_zpowers t))
   have hS₁idx : ¬ 2 ∣ S₁.relIndex M := by
     rw [Subgroup.relIndex, hS₁def, ← Subgroup.comap_subtype,
       Subgroup.comap_map_eq_self_of_injective M.subtype_injective]
     exact T.not_dvd_index
   set S₀ : Subgroup G := S₁ ⊓ Nt with hS₀def
   have htS₀ : t ∈ normalizer (S₀ : Set G) :=
-    mem_normalizer_inf_of_mem_normalizer (le_normalizer htS₁) htNNt
+    LocalAnalysis.WeakClosure81.seven_twelve_root_mem_normalizer_inf (le_normalizer htS₁) htNNt
   have htS₀' : t ∉ S₀ := fun h => htNt (mem_inf.1 h).2
   have hS₁eq : S₁ = S₀ ⊔ zpowers t := by
     refine le_antisymm (fun h hh => ?_) (sup_le inf_le_left ((zpowers_le).2 htS₁))
-    rcases CFSG.SeitzReduction.mem_or_mul_mem_of_mem_sup_zpowers ht2 htNNt (hS₁M hh) with h1 | h1
-    · exact mem_sup_left (mem_inf.2 ⟨hh, h1⟩)
+    rcases diag_mem_sup_zpowers ht2 htNNt (hS₁M hh) with h1 | h1
+    · exact Subgroup.mem_sup_left (mem_inf.2 ⟨hh, h1⟩)
     · have h2 : h = h * t * t := by rw [mul_assoc, ht2, mul_one]
       rw [h2]
-      exact mul_mem (mem_sup_left (mem_inf.2 ⟨mul_mem hh htS₁, h1⟩))
-        (mem_sup_right (mem_zpowers t))
+      exact mul_mem (Subgroup.mem_sup_left (mem_inf.2 ⟨mul_mem hh htS₁, h1⟩))
+        (Subgroup.mem_sup_right (mem_zpowers t))
   have hS₁c : Nat.card S₁ = 2 * Nat.card S₀ := by
     rw [hS₁eq]
     exact card_sup_zpowers_eq_two_mul htS₀' htS₀ ht2
@@ -222,8 +209,8 @@ theorem exists_graph_element
   have ht2 : t * t = 1 := by rw [← sq, ← ht, pow_orderOf_eq_one]
   set S₁ : Subgroup G := S₀ ⊔ zpowers t with hS₁def
   have hS₁p : IsPGroup 2 S₁ :=
-    isPGroup_sup_zpowers_of_mem_normalizer hS₀p htS₀ (isPGroup_zpowers_two_of_mul_self ht2)
-  have htS₁ : t ∈ S₁ := mem_sup_right (mem_zpowers t)
+    isPGroup_sup_zpowers_of_mem_normalizer hS₀p htS₀ (isPGroup_zpowers_of_mul_self ht2)
+  have htS₁ : t ∈ S₁ := Subgroup.mem_sup_right (mem_zpowers t)
   have h2 := two_dvd_index_of_le_seitzTilde_sup_of_graph hset hK e ht hKt hgraph c hW₁c hW₁2
     hW₁t htN hLN hfield hS₁p (sup_le_sup_right hS₀N _)
   obtain ⟨T, hST⟩ := hS₁p.exists_le_sylow
@@ -236,7 +223,7 @@ theorem exists_graph_element
     have h1 := not_conj_mem_seitzTilde hset hK e ht hKt c hW₁c hW₁2 hW₁t htN hLN hfield d₀⁻¹
     rwa [inv_inv] at h1
   have ht't : t' * t ∈ S₀ := by
-    rcases CFSG.SeitzReduction.mem_or_mul_mem_of_mem_sup_zpowers ht2 htS₀ ht'S₁ with h | h
+    rcases diag_mem_sup_zpowers ht2 htS₀ ht'S₁ with h | h
     · exact absurd (hS₀N h) ht'N
     · exact h
   have h3 : t' * t * t = t' := by rw [mul_assoc, ht2, mul_one]
@@ -246,7 +233,7 @@ theorem exists_graph_element
       _ = 1 := by rw [ht2]; group
   obtain ⟨z, hzS₀, hz⟩ := hThom _ ht't ht'2
   rw [h3] at hz
-  have hzS₁ : z ∈ S₁ := mem_sup_left hzS₀
+  have hzS₁ : z ∈ S₁ := Subgroup.mem_sup_left hzS₀
   refine ⟨z⁻¹ * d₀, ?_, mul_mem (inv_mem (le_normalizer hzS₁)) hd₀N, fun h => hd₀S ?_, ?_,
     T.isPGroup.to_le ((zpowers_le).2 (mul_mem (inv_mem (hST hzS₁)) hd₀T))⟩
   · rw [mem_centralizer_singleton_iff]
@@ -276,14 +263,14 @@ theorem graph_element_facts (hset : SeitzSetting G L) {K : Type} [Field K] [Char
   have htC : t ∈ centralizer (L : Set G) := mem_centralizer_of_inf_eq_zpowers hKt
   set S₁ : Subgroup G := S₀ ⊔ zpowers t with hS₁def
   have hS₁p : IsPGroup 2 S₁ :=
-    isPGroup_sup_zpowers_of_mem_normalizer hS₀p htS₀ (isPGroup_zpowers_two_of_mul_self ht2)
-  have htS₁ : t ∈ S₁ := mem_sup_right (mem_zpowers t)
+    isPGroup_sup_zpowers_of_mem_normalizer hS₀p htS₀ (isPGroup_zpowers_of_mul_self ht2)
+  have htS₁ : t ∈ S₁ := Subgroup.mem_sup_right (mem_zpowers t)
   have hS₁L : S₁ ⊓ L = Q₀ := inf_eq_of_le_of_card_eq hK e hQL hQc hS₁p (hQS.trans le_sup_left)
   have hCN : centralizer ({t} : Set G) ≤ normalizer (L : Set G) :=
     CFSG.EvenSmallLie.centralizer_le_normalizer_of_standard hset.standardSetting.standard htC ht
   have hdQ : d ∈ normalizer (Q₀ : Set G) := by
     rw [← hS₁L]
-    exact mem_normalizer_inf_of_mem_normalizer hdN (hCN hdC)
+    exact LocalAnalysis.WeakClosure81.seven_twelve_root_mem_normalizer_inf hdN (hCN hdC)
   have htQ : t ∈ normalizer (Q₀ : Set G) :=
     Subgroup.centralizer_le_normalizer _
       (mem_centralizer_iff.2 fun q hq => mem_centralizer_iff.1 htC q (hQL hq))
@@ -291,16 +278,16 @@ theorem graph_element_facts (hset : SeitzSetting G L) {K : Type} [Field K] [Char
     mem_centralizer_singleton_iff.2 ((mem_centralizer_iff.1 htC) l hl)
   have htNL : t ∈ normalizer (L : Set G) := cKind_mem_normalizer hLt
   refine ⟨hdQ, fun h => hdS ?_, ?_⟩
-  · rcases CFSG.SeitzReduction.mem_or_mul_mem_of_mem_sup_zpowers ht2 htNL h with h1 | h1
-    · exact mem_sup_left (hQS (mem_of_mem_normalizer_of_card_eq hK e hQL hQc h1 hdQ))
+  · rcases diag_mem_sup_zpowers ht2 htNL h with h1 | h1
+    · exact Subgroup.mem_sup_left (hQS (mem_of_mem_normalizer_of_card_eq hK e hQL hQc h1 hdQ))
     · have h2 := mem_of_mem_normalizer_of_card_eq hK e hQL hQc h1 (mul_mem hdQ htQ)
       have h3 : d = d * t * t := by rw [mul_assoc, ht2, mul_one]
       rw [h3]
-      exact mul_mem (mem_sup_left (hQS h2)) htS₁
+      exact mul_mem (Subgroup.mem_sup_left (hQS h2)) htS₁
   · have hddC : d * d ∈ centralizer ({t} : Set G) := mul_mem hdC hdC
     have hddL := sup_inf_centralizer_le_sup hset hK e ht hKt c hW₁t htN Kc
       (mem_inf.2 ⟨sup_le_sup_right hS₀N _ hdd, hddC⟩)
-    rcases CFSG.SeitzReduction.mem_or_mul_mem_of_mem_sup_zpowers ht2 htNL hddL with h1 | h1
+    rcases diag_mem_sup_zpowers ht2 htNL hddL with h1 | h1
     · left
       rw [← hS₁L]
       exact mem_inf.2 ⟨hdd, h1⟩
@@ -332,7 +319,7 @@ theorem maximal_inf_centralizer (hset : SeitzSetting G L) {K : Type} [Field K]
     rw [card_sup_zpowers_eq_two_mul (fun h => htL (hQL h)) htQ ht2, hQc]
     norm_num
   have hdR₀ : d ∈ normalizer ((Q₀ ⊔ zpowers t : Subgroup G) : Set G) :=
-    mem_normalizer_sup_of_mem_of_mem_normalizer hdQ
+    mem_normalizer_sup_of_mem hdQ
       (mem_normalizer_zpowers_of_mul_eq_mul (mem_centralizer_singleton_iff.1 hdC).symm)
   have hR₁ : Nat.card (Q₀ ⊔ zpowers t ⊔ zpowers d : Subgroup G) = 2 ^ 12 := by
     rw [card_sup_zpowers_eq_two_mul_of_mul_self_mem hdQt hdR₀ hdd, hR₀]

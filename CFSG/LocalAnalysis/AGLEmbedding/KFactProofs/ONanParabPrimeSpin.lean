@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.ONanParabPrimeQuot
 public import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.ONanParabThreeSpin
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
 
 public section
 
@@ -26,7 +27,7 @@ theorem parabCore_spinPlus (hn : 3 ≤ n) {Y : Type} [Group Y] [Finite Y]
   have : NeZero n := ⟨by omega⟩
   have : Finite (spinGroup (quadPlus n F)) :=
     finite_spinGroup_of_ker _ (coe_ker_spinMatrix_quadPlus (n := n) (K := F))
-  exact (borelQuotient_spinPlus hn e).parabCore hq4 (sub_one_dvd_sq_sub_one _)
+  exact (borelQuotient_spinPlus hn e).parabCore hq4 (LocalAnalysis.UniquenessCase.PartOne.Theorem82E3.pred_dvd_sq_sub_one _)
     (rankOneNode_spinPlus hn)
 
 end Plus

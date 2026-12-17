@@ -9,6 +9,7 @@ public import CFSG.RankThree.PartTwo.KFacts.KS14Orders
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.Ambient
 public import CFSG.RankThree.PartTwo.KFacts.KS14HJSignalizer
 public import CFSG.RankThree.PartTwo.Sec15.Item1523Res3ProofTools
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
 
 public section
 
@@ -30,7 +31,7 @@ theorem eq_inf_sup_pCoreOf_of_cover_j2 {A L K : Subgroup G}
     L = (L ⊓ K) ⊔ CFSG.Open.pCoreOf 2 L := by
   obtain ⟨φK⟩ := hKJ
   have hs : IsSimpleGroup (↥K ⧸ CFSG.pCore 2 ↥K) :=
-    Proof1515.isSimpleGroup_of_mulEquiv_J2 φK
+    Ronan148J.isSimpleGroup_of_mulEquiv_j2 φK
   have hLK := Proof1515.eq_sup_theta_of_cover (K := K ⊓ L) (L := L) (Y := K)
     inf_le_right inf_le_left hKL hs hK.2.2.2.1 (by
       rw [hLJ, Nat.card_congr φK.toEquiv, KFacts.KS14.card_nativeJ2])
@@ -101,7 +102,7 @@ theorem isType156_of_tripleCover_six {A K : Subgroup G} (hK : K ∈ scriptY4 A (
     rw [card_of_isTripleCover h6, card_alternatingGroup_six]
   have heq := Proof1515.pPrimeCore_three_eq_pCore_two_of_not_sq_dvd hK.2.2.2 hne
     fun p hp hp6 => hc ▸ Proof1515.not_sq_dvd_small (Or.inr rfl) hp hp6
-  exact Or.inr (Or.inl (Proof1515.isTripleCover_congr
+  exact Or.inr (Or.inl (KFacts.KS14.isTripleCover_congr
     (QuotientGroup.quotientMulEquivOfEq heq) h6))
 
 theorem isType156_of_alternating_five {A K : Subgroup G} (hK : K ∈ scriptY4 A (lB A))
@@ -110,7 +111,7 @@ theorem isType156_of_alternating_five {A K : Subgroup G} (hK : K ∈ scriptY4 A 
     IsType156 K := by
   obtain ⟨φ⟩ := h5
   have hc : Nat.card (↥K ⧸ CFSG.pPrimeCore 3 ↥K) = 60 := by
-    rw [Nat.card_congr φ.toEquiv, card_alternatingGroup_five]
+    rw [Nat.card_congr φ.toEquiv, card_alternatingGroup_fin_five]
   have heq := Proof1515.pPrimeCore_three_eq_pCore_two_of_not_sq_dvd hK.2.2.2 hne
     fun p hp hp6 => hc ▸ Proof1515.not_sq_dvd_small (Or.inl rfl) hp hp6
   exact Or.inl ⟨(QuotientGroup.quotientMulEquivOfEq heq).symm.trans φ⟩
@@ -121,8 +122,8 @@ theorem isType156_of_on {A K : Subgroup G} (hK : K ∈ scriptY4 A (lB A))
       CFSG.Blueprint.NativeSporadic.ON) : IsType156 K := by
   have heq := Proof1515.pPrimeCore_three_eq_pCore_two_of hK.2.2.2 hne
     fun Z _ hZc hcop ⟨φ⟩ =>
-      ks1515ONMult _ Z hK.2.2.2.1 hZc hcop (Proof1515.isTripleCover_congr φ.symm hON)
-  exact Or.inr (Or.inr (Proof1515.isTripleCover_congr
+      ks1515ONMult _ Z hK.2.2.2.1 hZc hcop (KFacts.KS14.isTripleCover_congr φ.symm hON)
+  exact Or.inr (Or.inr (KFacts.KS14.isTripleCover_congr
     (QuotientGroup.quotientMulEquivOfEq heq) hON))
 
 theorem hj_read148_of_omegaA_eq (h148 : Item148R) (h134 : Item134) (h48 : Sec4.Item4_8)
@@ -174,7 +175,7 @@ theorem hj_read148_of_omegaA_eq (h148 : Item148R) (h134 : Item134) (h48 : Sec4.I
   ·
     exfalso
     have h1 := Proof1523Res3.card_lA_of_j2 h134 h48 hR hJ hc' hL'
-    rw [Nat.card_congr φ7.toEquiv, card_alternatingGroup_seven] at h1
+    rw [Nat.card_congr φ7.toEquiv, card_alt7] at h1
     omega
   ·
     exact (Proof1515.not_isLThreeEpsAt_of_card_j2
@@ -207,7 +208,7 @@ theorem hj_eq_inf_sup_of_j2Type (h148 : Item148R) (h134 : Item134) (h48 : Sec4.I
     obtain ⟨φ⟩ := hA7
     have h1 : Nat.card (↥K ⧸ CFSG.pCore 2 ↥K) = 2520 := by
       rw [Nat.card_congr ((QuotientGroup.quotientMulEquivOfEq hcore).symm.trans φ).toEquiv,
-        card_alternatingGroup_seven]
+        card_alt7]
     omega
   · exfalso
     obtain ⟨h7, hφ⟩ := hL3

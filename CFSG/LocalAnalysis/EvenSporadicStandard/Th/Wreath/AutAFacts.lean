@@ -205,7 +205,8 @@ theorem ThLocalIn.eq_of_forall_conj_eq (W : ThLocalIn L S A B z) {a a' v : G}
   let M : Matrix (Fin 4) (Fin 4) (ZMod 2) :=
     LinearMap.toMatrix' (g : V4 →ₗ[ZMod 2] V4)
   have hMapply : ∀ x, M.mulVec x = g x := fun x => by
-    rw [← Matrix.toLin'_apply, Matrix.toLin'_toMatrix']
+    rw [← Matrix.mulVecLin_apply, LinearMap.mulVecLin_toMatrix']
+
     rfl
   have hM : Function.Injective M.mulVec := by
     intro x y hxy

@@ -31,7 +31,7 @@ theorem a6l45_eq_top {X : Type} [Group X] [Finite X] (hK2 : KFactA6TwoSignalizer
   have hΓ : rankThreeGamma 1 3 (Qhat : Subgroup (X ⧸ O)) ≤ A.map (QuotientGroup.mk' O) := by
     refine sSup_le ?_
     rintro _ ⟨Rb, hRbQ, hRb1, rfl⟩ nb hnb
-    obtain ⟨t, htR, hto⟩ := GenericShadow3.exists_orderOf_eq_of_one_le_pRank hprime hRb1
+    obtain ⟨t, htR, hto⟩ := GenericShadow.exists_orderOf_eq_of_one_le_pRank hprime hRb1
     have hRbT : Rb ≤ (T : Subgroup X).map (QuotientGroup.mk' O) := hQhat ▸ hRbQ
     have hRmap := CFSG.AGLEmbedding.map_comap_inf_eq (QuotientGroup.mk' O) hRbT
     set R : Subgroup X := Rb.comap (QuotientGroup.mk' O) ⊓ (T : Subgroup X) with hR

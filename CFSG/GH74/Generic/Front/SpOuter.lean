@@ -5,6 +5,7 @@ public import CFSG.GH74.Generic.Front.SpNFb
 public import CFSG.GH74.Generic.Front.SpFld
 public import CFSG.GH74.Generic.Front.Sch
 public import CFSG.GH74.Generic.Front.Transport
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 
@@ -97,7 +98,7 @@ theorem sp_involution_good (hF : Odd (Nat.card F)) (α : MulAut ↥(StatedSp 2 F
     ∃ H : Subgroup ↥(StatedSp 2 F), (∀ h ∈ H, α h = h) ∧
       (∀ z ∈ Subgroup.center ↥(StatedSp 2 F), z ∈ H) ∧
       GoodSub (ThreeModel ↥(StatedSp 2 F)) H := by
-  have h2 : (2 : F) ≠ 0 := CFSG.GH74.L5U5.two_ne_zero_of_odd_card hF
+  have h2 : (2 : F) ≠ 0 := ClassicalInvolution.Models.two_ne_zero_of_odd_natCard hF
   obtain ⟨A, σ, hασ⟩ := aut_statedSp2 hF α
   have hτ2 : ∀ k, (conjSp 2 F A * fieldSp 2 F σ) ((conjSp 2 F A * fieldSp 2 F σ) k) = k := by
     intro k
@@ -220,7 +221,7 @@ theorem spOuterInvolution : SpOuterInvolution := by
       calc ((e.symm h : ↥K) : X) * v = (v * ((e.symm h : ↥K) : X) * v⁻¹) * v := by rw [h3]
         _ = v * ((e.symm h : ↥K) : X) := by group
   · intro z hz
-    refine ⟨e.symm (e z), ⟨e z, hZ (e z) ((mem_center_iff_of_mulEquiv e z).2 hz), rfl⟩, ?_⟩
+    refine ⟨e.symm (e z), ⟨e z, hZ (e z) ((mem_center_iff_equiv e z).2 hz), rfl⟩, ?_⟩
     simp
   · have h1 := goodSub_map e.symm.toMonoidHom (hgood.mono (ThreeModel.of_mulEquiv e.symm))
     exact goodSub_map K.subtype h1

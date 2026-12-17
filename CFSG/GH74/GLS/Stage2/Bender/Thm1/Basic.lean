@@ -4,6 +4,7 @@ public import CFSG.GroupTheory.LocalCores.Components
 public import CFSG.FeitThompson.OddOrderTheorem
 public import CFSG.GH74.GLS.Bg.Statements
 public import CFSG.GH74.GLS.Stage2.Local.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -19,12 +20,6 @@ variable {G : Type} [Group G]
 
 theorem Fm_def (M : Subgroup G) : Fm M = (fittingSubgroup ↥M).map M.subtype := rfl
 
-theorem Fs_def (M : Subgroup G) : Fs M = (generalizedFitting ↥M).map M.subtype := rfl
-
-theorem Em_def (M : Subgroup G) : Em M = (layer ↥M).map M.subtype := rfl
-
-theorem Op_def (p : ℕ) (M : Subgroup G) : Op p M = (pCore p ↥M).map M.subtype := rfl
-
 theorem card_Fm (M : Subgroup G) : Nat.card ↥(Fm M) = Nat.card ↥(fittingSubgroup ↥M) :=
   Subgroup.card_map_of_injective M.subtype_injective
 
@@ -38,35 +33,12 @@ theorem Fm_le (M : Subgroup G) : Fm M ≤ M := Subgroup.map_subtype_le _
 
 theorem Fs_le (M : Subgroup G) : Fs M ≤ M := Subgroup.map_subtype_le _
 
-theorem Em_le (M : Subgroup G) : Em M ≤ M := Subgroup.map_subtype_le _
-
-theorem Op_le (p : ℕ) (M : Subgroup G) : Op p M ≤ M := Subgroup.map_subtype_le _
-
-theorem le_normalizer_map_subtype (M : Subgroup G) (K : Subgroup M) [K.Normal] :
-    M ≤ normalizer ((K.map M.subtype : Subgroup G) : Set G) := by
-  intro m hm
-  rw [mem_normalizer_iff]
-  intro x
-  constructor
-  · rintro ⟨y, hy, rfl⟩
-    exact ⟨⟨m, hm⟩ * y * ⟨m, hm⟩⁻¹, Normal.conj_mem y hy _, rfl⟩
-  · rintro ⟨y, hy, hyx⟩
-    refine ⟨⟨m, hm⟩⁻¹ * y * ⟨m, hm⟩⁻¹⁻¹, Normal.conj_mem y hy _, ?_⟩
-    have h1 : (y : G) = m * x * m⁻¹ := hyx
-    show (m⁻¹ * (y : G) * m⁻¹⁻¹ : G) = x
-    rw [h1]
-    group
-
 theorem le_normalizer_Fm (M : Subgroup G) : M ≤ normalizer ((Fm M : Subgroup G) : Set G) :=
-  le_normalizer_map_subtype M (fittingSubgroup ↥M)
+  uc22s218_le_normalizer_map_subtype M (fittingSubgroup ↥M)
 
 theorem le_normalizer_Fs (M : Subgroup G) : M ≤ normalizer ((Fs M : Subgroup G) : Set G) := by
   have : (generalizedFitting ↥M).Normal := CFSG.LocalCores.generalized_fitting_characteristic.2
-  exact le_normalizer_map_subtype M (generalizedFitting ↥M)
-
-theorem le_normalizer_Op (p : ℕ) (M : Subgroup G) : M ≤ normalizer ((Op p M : Subgroup G) : Set G) :=
-  haveI : (pCore p ↥M).Normal := pCore_normal
-  le_normalizer_map_subtype M (pCore p ↥M)
+  exact uc22s218_le_normalizer_map_subtype M (generalizedFitting ↥M)
 
 theorem Op_le_Fm (p : ℕ) (hp : p.Prime) (M : Subgroup G) [Finite G] : Op p M ≤ Fm M := by
   have : Fact p.Prime := ⟨hp⟩
@@ -136,3 +108,29 @@ theorem fitting_eq_of_odd {G : Type} [Group G] [Finite G] {N : Subgroup G}
 end Odd
 
 end CFSG.GH74.GLS.Stage2.Bender.Thm1
+
+end
+
+namespace CFSG.GH74.GLS.Stage2.Signalizer.Ivk8.P2S3
+open Subgroup
+open CFSG
+open CFSG.GH74
+open CFSG.GH74.GLS
+open CFSG.GH74.GLS.Stage2.Bender.Thm1
+variable {G : Type} [Group G] [Finite G]
+
+public theorem pPrimeCore_eq_center {J : Subgroup G} (hq : IsQuasisimple ↥J)
+    (hZ : Odd (Nat.card ↥(center ↥J))) : pPrimeCore 2 ↥J = center ↥J := by
+  refine le_antisymm ?_ (le_sSup ⟨inferInstance, ?_⟩)
+  · rcases CFSG.LocalCores.quasisimple_normal_subgroups hq (pPrimeCore_normal (p := 2) (G := ↥J))
+      with htop | hle
+    · exfalso
+      have hcop : Nat.Coprime 2 (Nat.card ↥(pPrimeCore 2 ↥J)) := pPrimeCore_coprime_card
+      rw [htop] at hcop
+      have hodd : Odd (Nat.card ↥(⊤ : Subgroup ↥J)) := Nat.coprime_two_left.mp hcop
+      rw [Subgroup.card_top] at hodd
+      exact quasisimple_not_odd hq hodd
+    · exact hle
+  · exact Nat.coprime_two_left.mpr hZ
+
+end CFSG.GH74.GLS.Stage2.Signalizer.Ivk8.P2S3

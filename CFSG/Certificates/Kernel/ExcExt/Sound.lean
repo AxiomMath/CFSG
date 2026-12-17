@@ -2,6 +2,13 @@ module
 
 public import Certificates.Data.CFSGNative.ExcCensus.ExtCore
 public import Certificates.Data.Kernel.ExcExt.TabCheck
+import CFSG.Init.Data.Nat.Fold
+import CFSG.Init.Data.List.Basic
+import CFSG.Init.Data.List.BasicAux
+import CFSG.Init.Data.Nat.Basic
+import CFSG.Init.Data.Nat.Bitwise.Basic
+import CFSG.Init.Prelude
+import CFSG.Shared.Init.Data.Nat.Bitwise.Lemmas
 
 public section
 
@@ -81,15 +88,6 @@ theorem TabsOK.of_bool {m m' : Fin 6} (hm' : pairMode m = m') {K : KT} {fx hx fx
   simp only [tabBool, band_eq_true, Nat.beq_eq] at hb
   obtain ⟨h1, h2, h3, h4, h5, h6, h7, h8, h9, h10, h11, h12, h13, h14⟩ := hb
   exact ⟨h1, h2, h3, h4, h5, h6, h7, h8, h9, h10, h11, h12, hz, h13, h14⟩
-
-theorem nat_all_iff {n : Nat} {f : (i : Nat) → i < n → Bool} :
-    Nat.all n f = true ↔ ∀ i (h : i < n), f i h = true := by
-  rw [Nat.all_eq_finRange_all, List.all_eq_true]
-  constructor
-  · intro h i hi
-    exact h ⟨i, hi⟩ (List.mem_finRange _)
-  · intro h x _
-    exact h x.val x.isLt
 
 theorem getElem!_map_range {α : Type} [Inhabited α] {n i : Nat} (g : Nat → α) (h : i < n) :
     ((Array.range n).map g)[i]! = g i := by
@@ -198,11 +196,6 @@ theorem fold_shift8 (n : Nat) (a b : Nat → Nat) :
     simp only [Int.natCast_add, Int.natCast_mul]
     grind
 
-theorem idx_lt_mul {d r t k : Nat} (ht : t < r) (hk : k < d) : d * t + k < d * r := by
-  have : d * (t + 1) ≤ d * r := Nat.mul_le_mul_left d ht
-  rw [Nat.mul_succ] at this
-  omega
-
 theorem decI_getD {d r x i k : Nat} (hi : i < r) (hk : k < d) :
     ((decI d r x).getD i []).getD k 0 = exI d x i k := by
   simp [decI, List.getD_eq_getElem?_getD, hi, hk]
@@ -231,7 +224,7 @@ theorem hN'_eq {m : Fin 6} {K : KT} {fx hx fx' hx' : Nat} (h : TabsOK m K fx hx 
 
 theorem fK_dvd {m : Fin 6} {K : KT} {fx hx fx' hx' : Nat} (h : TabsOK m K fx hx fx' hx') {t k : Nat}
     (ht : t < nroots m) (hk : k < dim m) : (3 : Int) ∣ (fK K t k : Int) - Chk.fN m t k := by
-  have e := allN_iff.mp h.hf3 (dim m * t + k) (idx_lt_mul ht hk)
+  have e := allN_iff.mp h.hf3 (dim m * t + k) (slj_idx ht hk)
   simp only [Nat.beq_eq] at e
   have e2 : fK K t k = ln2 K.f3 (dim m * t + k) := by
     rw [fK, h.hd]
@@ -243,7 +236,7 @@ theorem fK_dvd {m : Fin 6} {K : KT} {fx hx fx' hx' : Nat} (h : TabsOK m K fx hx 
 
 theorem hK_dvd {m : Fin 6} {K : KT} {fx hx fx' hx' : Nat} (h : TabsOK m K fx hx fx' hx') {t k : Nat}
     (ht : t < nroots m) (hk : k < dim m) : (3 : Int) ∣ (hK K t k : Int) - Chk.hN m t k := by
-  have e := allN_iff.mp h.hh3 (dim m * t + k) (idx_lt_mul ht hk)
+  have e := allN_iff.mp h.hh3 (dim m * t + k) (slj_idx ht hk)
   simp only [Nat.beq_eq] at e
   have e2 : hK K t k = ln2 K.h3 (dim m * t + k) := by
     rw [hK, h.hd]
@@ -553,8 +546,6 @@ theorem ofDigK_ofDigits (d : Nat) (f g : Nat → Nat) (h : ∀ k, f k = g k) :
 theorem combK_eq (d cv cy a b : Nat) : combK d cv cy a b = Chk.combN d cv cy a b :=
   ofDigK_ofDigits d _ _ fun _ => rfl
 
-theorem xk_land (a b : Nat) : Nat.land a b = a &&& b := rfl
-
 theorem xk_pow (a b : Nat) : Nat.pow a b = a ^ b := rfl
 
 theorem band_eq_and (a b : Bool) : band a b = (a && b) := by
@@ -563,20 +554,10 @@ theorem band_eq_and (a b : Bool) : band a b = (a && b) := by
 theorem bnot_eq (a : Bool) : bnot a = !a := by
   cases a <;> rfl
 
-theorem nbeq_eq (a b : Nat) : Nat.beq a b = (a == b) := by
-  cases e : Nat.beq a b
-  · have := Nat.ne_of_beq_eq_false e
-    simp [this]
-  · have := Nat.eq_of_beq_eq_true e
-    simp [this]
-
 theorem nbeq_false {a b : Nat} (h : a ≠ b) : Nat.beq a b = false := by
   cases e : Nat.beq a b
   · rfl
   · exact absurd (Nat.eq_of_beq_eq_true e) h
-
-theorem nblt_eq (a b : Nat) : Nat.blt a b = decide (a < b) := by
-  rw [Bool.eq_iff_iff, Nat.blt_eq, decide_eq_true_eq]
 
 theorem truncK_eq (r c : Nat) : truncK r c = Chk.trunc r c := rfl
 
@@ -589,7 +570,7 @@ theorem bit_eq (x i : Nat) : bit x i = x.testBit i := by
     change x &&& (1 <<< i) = _
     rw [Nat.shiftLeft_eq, Nat.one_mul]
   unfold bit
-  rw [e, nblt_eq]
+  rw [e, blt_eq_decide]
   have hb : ∀ j, (x &&& 2 ^ i).testBit j = (x.testBit i && decide (i = j)) := by
     intro j
     rw [Nat.testBit_and, Nat.testBit_two_pow]
@@ -655,7 +636,7 @@ theorem closedK_eq {m : Fin 6} {K : KT} {fx hx fx' hx' : Nat} (hT : TabsOK m K f
   simp only [closedK]
   rw [hA]
   simp only [Chk.closedOK, band_eq_and, bnot_eq, nbeq_eq, truncK_eq, hT.hr, bne, Bool.and_assoc,
-    xk_land]
+    CFSG.raw_land]
 
 theorem discK_eq {m : Fin 6} {K : KT} {fx hx fx' hx' : Nat} (hT : TabsOK m K fx hx fx' hx')
     (c S : Nat) : discK K c S = Chk.discOK (tabsK m K) (nroots m) c S := by
@@ -673,9 +654,6 @@ theorem offPlaneK_eq (d cv cy w : Nat) : offPlaneK d cv cy w = Chk.offPlane d cv
 theorem xk_div (a b : Nat) : Nat.div a b = a / b := rfl
 
 theorem sumN_succ (n : Nat) (f : Nat → Nat) : sumN (n + 1) f = sumN n f + f n := rfl
-
-theorem nble_eq (a b : Nat) : Nat.ble a b = decide (a ≤ b) := by
-  rw [Bool.eq_iff_iff, Nat.ble_eq, decide_eq_true_eq]
 
 theorem nif_eq (b : Bool) (x y : Nat) : nif b x y = if b then x else y := by
   cases b <;> rfl
@@ -722,12 +700,6 @@ theorem labelOf_lt (T : Chk.Tabs) (m : Fin 6) (c : Nat) :
   · exact labF4N_lt _
   · exact labE6RelN_lt _ _
   · exact labSLN_lt _ _
-
-theorem land_one_bit (c t : Nat) :
-    Nat.land (Nat.shiftRight c t) 1 = if c.testBit t then 1 else 0 := by
-  change c >>> t &&& 1 = _
-  rw [Nat.and_one_is_mod, Nat.shiftRight_eq_div_pow, Nat.testBit_eq_decide_div_mod_eq]
-  rcases Nat.mod_two_eq_zero_or_one (c / 2 ^ t) with h | h <;> simp [h]
 
 theorem cardK_eq (r c : Nat) : cardK r c = Chk.cardN r c := by
   induction r with
@@ -786,14 +758,6 @@ theorem orthK_eq {m : Fin 6} {K : KT} {fx hx fx' hx' : Nat} (hT : TabsOK m K fx 
     rw [nif_eq, band_eq_and, bit_eq, tabsK_pair hi hj, beq8 (prK_eq hT hi hj)]
   rw [nif_eq, bit_eq, sumN_congr hin]
 
-theorem countP_range_congr {r : Nat} {p q : Nat → Bool} (h : ∀ t < r, p t = q t) :
-    (List.range r).countP p = (List.range r).countP q := by
-  induction r with
-  | zero => simp
-  | succ n ih =>
-    simp only [List.range_succ, List.countP_append, List.countP_singleton]
-    rw [ih (fun t ht => h t (by omega)), h n (by omega)]
-
 theorem lg_eq {m : Fin 6} {K : KT} {fx hx fx' hx' : Nat} (hT : TabsOK m K fx hx fx' hx') {t : Nat}
     (ht : t < nroots m) : K.lg.testBit t = tabFix1.getD t false := by
   have := allN_iff.mp hT.hlg t (by rw [hT.hr]; exact ht)
@@ -809,7 +773,7 @@ theorem labK_eq {m : Fin 6} {K : KT} {fx hx fx' hx' : Nat} (hT : TabsOK m K fx h
     rw [hT.hr, cardK_eq, Chk.cardN, Chk.longN]
     apply countP_range_congr
     intro t ht
-    rw [xk_land, Nat.testBit_and, lg_eq hT ht]
+    rw [raw_land, Nat.testBit_and, lg_eq hT ht]
   unfold labK
   rw [hcard, hlong, orthK_eq hT, hT.hm]
   obtain ⟨_ | _ | k, hk⟩ := m
@@ -825,7 +789,7 @@ theorem labC_parts {t r n : Nat} (ht : t < 32) (hr : r < 32) :
 theorem lam2P_eq (t r n : Nat) : lam2P t r n = Chk.lam2N (t, r, n) := by
   simp only [Chk.lam2N]
   unfold lam2P
-  split <;> simp_all [band_eq_and, bor_eq_or, bnot_eq, nbeq_eq, nble_eq, brec_eq, bne, xk_mod,
+  split <;> simp_all [band_eq_and, bor_eq_or, bnot_eq, nbeq_eq, ble_dec, brec_eq, bne, xk_mod,
     Bool.and_assoc]
   all_goals
     intro _
@@ -851,7 +815,7 @@ theorem q2K_labK {m : Fin 6} {K : KT} {fx hx fx' hx' : Nat} (hT : TabsOK m K fx 
   dsimp only at hb ⊢
   obtain ⟨e1, e2, e3⟩ := labC_parts (n := n) hb.1 hb.2
   rw [e1, e2, e3]
-  simp [Chk.q2N, bor_eq_or, band_eq_and, nblt_eq, nbeq_eq, Bool.and_assoc]
+  simp [Chk.q2N, bor_eq_or, band_eq_and, blt_eq_decide, nbeq_eq, Bool.and_assoc]
 
 theorem all_map_range {α : Type} (n : Nat) (f : Nat → α) (p : α → Bool) :
     ((List.range n).map f).all p = allN n (fun i => p (f i)) := by
@@ -934,7 +898,7 @@ theorem refLK_sound {m : Fin 6} {K : KT} {fx hx fx' hx' : Nat} (hT : TabsOK m K 
     refine ⟨.cent w, rfl, ?_⟩
     have h' : band (Nat.blt w (Nat.pow 3 K.d)) (band (subK (truncK K.r (zmK K cv)) (zmK K w))
         (offPlaneK K.d cv 0 w)) = true := h
-    simp only [band_eq_and, nblt_eq, subK_eq, truncK_eq, offPlaneK_eq, zmK_eq hT, hT.hr, hT.hd,
+    simp only [band_eq_and, blt_eq_decide, subK_eq, truncK_eq, offPlaneK_eq, zmK_eq hT, hT.hr, hT.hd,
       xk_pow] at h'
     simp only [Chk.refLOK, Bool.and_assoc]
     exact h'
@@ -964,20 +928,20 @@ theorem refPK_sound {m : Fin 6} {K : KT} {fx hx fx' hx' : Nat} (hT : TabsOK m K 
   | disc S =>
     refine ⟨.disc S, rfl, ?_⟩
     have h' : discK K (Nat.land (zmK K cv) (zmK K cy)) S = true := h
-    rw [discK_eq hT, zmK_eq hT, zmK_eq hT, xk_land] at h'
+    rw [discK_eq hT, zmK_eq hT, zmK_eq hT, raw_land] at h'
     exact h'
   | cent w =>
     refine ⟨.cent w, rfl, ?_⟩
     have h' : band (Nat.blt w (Nat.pow 3 K.d)) (band (subK (truncK K.r (Nat.land (zmK K cv)
         (zmK K cy))) (zmK K w)) (offPlaneK K.d cv cy w)) = true := h
-    simp only [band_eq_and, nblt_eq, subK_eq, truncK_eq, offPlaneK_eq, zmK_eq hT, hT.hr, hT.hd,
-      xk_land, xk_pow] at h'
+    simp only [band_eq_and, blt_eq_decide, subK_eq, truncK_eq, offPlaneK_eq, zmK_eq hT, hT.hr, hT.hd,
+      raw_land, xk_pow] at h'
     simp only [Chk.refPOK, Bool.and_assoc]
     exact h'
   | label =>
     refine ⟨.label, rfl, ?_⟩
     have h' : bnot (lam2K (labK K (Nat.land (zmK K cv) (zmK K cy)))) = true := h
-    rw [bnot_eq, lam2K_labK hT, zmK_eq hT, zmK_eq hT, xk_land] at h'
+    rw [bnot_eq, lam2K_labK hT, zmK_eq hT, zmK_eq hT, raw_land] at h'
     exact h'
 
 theorem refCK_sound {m : Fin 6} {K : KT} {fx hx fx' hx' : Nat} (hT : TabsOK m K fx hx fx' hx')
@@ -997,7 +961,7 @@ theorem refCK_sound {m : Fin 6} {K : KT} {fx hx fx' hx' : Nat} (hT : TabsOK m K 
     have hk : band (Nat.blt (e / 8) (Nat.pow 3 K.d)) (band (subK (truncK K.r (zmK K cz))
         (zmK K (e / 8))) (offPlaneK K.d cz 0 (e / 8))) = true := h'
     refine ⟨.cent (e / 8), by simp [decRefC, h2], ?_⟩
-    simp only [band_eq_and, nblt_eq, subK_eq, truncK_eq, offPlaneK_eq, zmK_eq hT, hT.hr, hT.hd,
+    simp only [band_eq_and, blt_eq_decide, subK_eq, truncK_eq, offPlaneK_eq, zmK_eq hT, hT.hr, hT.hd,
       xk_pow] at hk
     simp only [Chk.refCOK, Bool.and_assoc]
     exact hk
@@ -1061,32 +1025,28 @@ theorem wk_dl_a (w : KLin) : (decLin w).a = w.a := rfl
 theorem wk_dl_b (w : KLin) : (decLin w).b = w.b := rfl
 
 theorem wk_nodeK_lt {w : KLin} {i : Nat} (hi : i < w.nodes.len) : nodeK w i = ln7 w.nodes.P i := by
-  rw [nodeK, nif_eq, nblt_eq, ite_eq_left (decide_eq_true hi)]
+  rw [nodeK, nif_eq, blt_eq_decide, ite_eq_left (decide_eq_true hi)]
 
 theorem wk_nodeN (w : KLin) (i : Nat) : Chk.nodeN (decLin w) i = nodeK w i := by
-  rw [Chk.nodeN, nodeK, nif_eq, nblt_eq]
+  rw [Chk.nodeN, nodeK, nif_eq, blt_eq_decide]
   change ((List.range w.nodes.len).map (ln7 w.nodes.P)).getD i 0 = _
   by_cases hi : i < w.nodes.len <;> simp [List.getD_eq_getElem?_getD, hi]
 
 theorem wk_sgn (w : KLin) (i : Nat) : Chk.sgnN (decLin w) i = if negK w i then -1 else 1 := by
-  rw [Chk.sgnN, negK, band_eq_and, nblt_eq]
+  rw [Chk.sgnN, negK, band_eq_and, blt_eq_decide]
   change (if ((List.range w.nodes.len).map (bit w.neg)).getD i false then (-1 : Int) else 1) = _
   by_cases hi : i < w.nodes.len <;> simp [List.getD_eq_getElem?_getD, hi]
 
-theorem wk_getD_map {n k : Nat} (f : Nat → Nat) (hk : k < n) :
-    ((List.range n).map f).getD k 0 = f k := by
-  simp [List.getD_eq_getElem?_getD, hk]
-
 theorem wk_rk (tc n : Nat) : rkK tc n = Chk.rkN tc n := by
   unfold rkK Chk.rkN
-  rcases tc with _ | _ | _ | _ | _ | _ | _ | _ | tc <;> simp [nif_eq, nblt_eq, nbeq_eq] <;> omega
+  rcases tc with _ | _ | _ | _ | _ | _ | _ | _ | tc <;> simp [nif_eq, blt_eq_decide, nbeq_eq] <;> omega
 
 theorem wk_rkW (w : KLin) : rkW w = Chk.rkN (decLin w).tc (decLin w).n := wk_rk w.tc w.n
 
 theorem wk_valid (tc n : Nat) : validK tc n = Chk.validN tc n := by
   unfold validK Chk.validN
   rcases tc with _ | _ | _ | _ | _ | _ | _ | _ | _ | tc <;>
-    simp [band_eq_and, nble_eq, nbeq_eq]
+    simp [band_eq_and, ble_dec, nbeq_eq]
 
 theorem wk_cart (tc n i j : Nat) : (cartK tc n i j : Int) = Chk.cartanN tc n i j + 8 := by
   unfold cartK Chk.cartanN
@@ -1096,7 +1056,7 @@ theorem wk_cart (tc n i j : Nat) : (cartK tc n i j : Int) = Chk.cartanN tc n i j
   · rw [ite_eq_right hij, wk_nif_neg (b := Nat.beq i j) (nbeq_false hij)]
     unfold cartOff
     rcases tc with _ | _ | _ | _ | _ | _ | _ | _ | tc
-    all_goals simp only [nif_eq, nbeq_eq, bor_eq_or, band_eq_and, eqN, nble_eq, nblt_eq,
+    all_goals simp only [nif_eq, nbeq_eq, bor_eq_or, band_eq_and, eqN, ble_dec, blt_eq_decide,
       Nat.succ_eq_add_one, xk_add, xk_sub]
     all_goals simp
     all_goals (repeat' split) <;> omega
@@ -1117,7 +1077,7 @@ theorem wk_leaf (tc n a : Nat) : leafK tc n a = Chk.leafN tc n a := by
   rfl
 
 theorem wk_inner (tc n : Nat) : innerK tc n = Chk.innerTypeN tc n := by
-  simp only [innerK, Chk.innerTypeN, bor_eq_or, band_eq_and, nbeq_eq, nble_eq, xk_mod,
+  simp only [innerK, Chk.innerTypeN, bor_eq_or, band_eq_and, nbeq_eq, ble_dec, xk_mod,
     Bool.or_assoc, Bool.and_assoc]
 
 theorem wk_notB2 {m : Fin 6} {K : KT} {fx hx fx' hx' : Nat} (hT : TabsOK m K fx hx fx' hx')
@@ -1241,7 +1201,7 @@ theorem wk_nodeList_off (w : KLin) {a : Nat} (ha : a < rkW w) :
   rw [Chk.nodeList, ← wk_rkW, wk_filter_ne ha, List.map_map]
   apply List.map_congr_left
   intro i _
-  simp only [Function.comp, wk_nodeN, offK, nif_eq, nblt_eq, Chk.offN, decide_eq_true_eq]
+  simp only [Function.comp, wk_nodeN, offK, nif_eq, blt_eq_decide, Chk.offN, decide_eq_true_eq]
 
 theorem wk_live : liveBit = 2 ^ 128 := rfl
 
@@ -1738,11 +1698,11 @@ theorem witK_sound {m : Fin 6} {K : KT} {fx hx fx' hx' : Nat} (hT : TabsOK m K f
   cases X
   case twoL =>
     have h' : twoNodeK (labK K (zmK K cv)) (labK K (Nat.land (zmK K cv) (zmK K cy))) = true := h
-    rw [twoNodeK_labK hT, zmK_eq hT, zmK_eq hT, xk_land] at h'
+    rw [twoNodeK_labK hT, zmK_eq hT, zmK_eq hT, raw_land] at h'
     exact h'
   case twoK =>
     have h' : twoNodeK (labK K (zmK K cz)) (labK K (Nat.land (zmK K cv) (zmK K cy))) = true := h
-    rw [twoNodeK_labK hT, zmK_eq hT, zmK_eq hT, zmK_eq hT, xk_land] at h'
+    rw [twoNodeK_labK hT, zmK_eq hT, zmK_eq hT, zmK_eq hT, raw_land] at h'
     exact h'
   case leaf w Ll Lk Bl Bk =>
     have h' : band (commonK K cv cz (zmK K cv) (zmK K cz) w Ll Lk Bl Bk)
@@ -1780,7 +1740,7 @@ theorem witK_sound {m : Fin 6} {K : KT} {fx hx fx' hx' : Nat} (hT : TabsOK m K f
   case d5 w Lk La Bk Bb Lj =>
     have h' : d5K K cv cz (zmK K cv) (Nat.land (zmK K cv) (zmK K cy)) (zmK K cz) w Lk La Bk Bb
         Lj = true := h
-    rw [zmK_eq hT, zmK_eq hT, zmK_eq hT, xk_land] at h'
+    rw [zmK_eq hT, zmK_eq hT, zmK_eq hT, raw_land] at h'
     simp only [decWit, Chk.extWitOK]
     exact wk_d5 hT h'
 

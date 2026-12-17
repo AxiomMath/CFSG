@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Quasithin.H13.GoldschmidtM22CaseBQL
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -9,29 +10,6 @@ namespace CFSG.Quasithin.H13.GM22
 open CFSG.Open CFSG.Blueprint CFSG.Quasithin.E3 CFSG.Quasithin
 
 variable {G : Type} [Group G] [Finite G]
-
-omit [Finite G] in
-theorem mem_sup_zpowers_iff {L : Subgroup G} {a : G} (ha : a ∈ Subgroup.normalizer (L : Set G))
-    (ha2 : a * a = 1) {x : G} : x ∈ L ⊔ Subgroup.zpowers a ↔ x ∈ L ∨ ∃ l ∈ L, x = l * a := by
-  constructor
-  · intro hx
-    obtain ⟨l, hl, b, hb, rfl⟩ := exists_mul_of_mem_sup (Subgroup.zpowers_le.mpr ha) hx
-    obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.mp hb
-    obtain ⟨n, rfl | rfl⟩ := Int.even_or_odd' k
-    · left
-      have : a ^ (2 * n) = 1 := by
-        rw [zpow_mul, show a ^ (2 : ℤ) = 1 by rw [zpow_two]; exact ha2, one_zpow]
-      rw [this, mul_one]
-      exact hl
-    · right
-      have : a ^ (2 * n + 1) = a := by
-        rw [zpow_add, zpow_mul, show a ^ (2 : ℤ) = 1 by rw [zpow_two]; exact ha2, one_zpow,
-          one_mul, zpow_one]
-      exact ⟨l, hl, by rw [this]⟩
-  · rintro (hx | ⟨l, hl, rfl⟩)
-    · exact Subgroup.mem_sup_left hx
-    · exact (L ⊔ Subgroup.zpowers a).mul_mem (Subgroup.mem_sup_left hl)
-        (Subgroup.mem_sup_right (Subgroup.mem_zpowers a))
 
 namespace BCtx
 
@@ -58,7 +36,7 @@ include c in
 theorem NB_inf_Q_le_V {a : G} (haN : a ∈ Subgroup.normalizer (V : Set G))
     (has : Equiv.Perm.sign (c.ρ a) = -1) (ha2 : a * a = 1) {x : G}
     (hx : x ∈ L ⊔ Subgroup.zpowers a) (hxQ : x ∈ Subgroup.centralizer (V : Set G)) : x ∈ V := by
-  rcases (mem_sup_zpowers_iff (c.N_le_normalizer_L haN) ha2).mp hx with hxL | ⟨l, hl, rfl⟩
+  rcases (mem_sup_zpowers_iff_F4 (c.N_le_normalizer_L haN) ha2).mp hx with hxL | ⟨l, hl, rfl⟩
   · exact c.inf_Q_L_le_V hxQ hxL
   · exfalso
     have hxN : l * a ∈ Subgroup.normalizer (V : Set G) :=

@@ -22,10 +22,10 @@ theorem IsConfig.nonadj_subgroupOf {r : ℕ} {adj : Fin r → Fin r → Prop} {A
   obtain ⟨c1, c2, c3, c4⟩ := hX.nonadj i j hij h1 h2
   have hA := fun k => le_sup_left.trans (hle k)
   have hB := fun k => le_sup_right.trans (hle k)
-  exact ⟨(Sec13Restrict.commuting_subgroupOf_iff' (hA i) (hA j)).2 c1,
-    (Sec13Restrict.commuting_subgroupOf_iff' (hA i) (hB j)).2 c2,
-    (Sec13Restrict.commuting_subgroupOf_iff' (hB i) (hA j)).2 c3,
-    (Sec13Restrict.commuting_subgroupOf_iff' (hB i) (hB j)).2 c4⟩
+  exact ⟨(RankThree.PartOne.D4RC.rcs_commuting_subgroupOf (hA i) (hA j)).2 c1,
+    (RankThree.PartOne.D4RC.rcs_commuting_subgroupOf (hA i) (hB j)).2 c2,
+    (RankThree.PartOne.D4RC.rcs_commuting_subgroupOf (hB i) (hA j)).2 c3,
+    (RankThree.PartOne.D4RC.rcs_commuting_subgroupOf (hB i) (hB j)).2 c4⟩
 
 theorem IsConfig.exists_ne_one_subgroupOf (hR : IsRootClass R) {r : ℕ}
     {adj : Fin r → Fin r → Prop} {A B : Fin r → Subgroup G} (hX : IsConfig R adj A B)

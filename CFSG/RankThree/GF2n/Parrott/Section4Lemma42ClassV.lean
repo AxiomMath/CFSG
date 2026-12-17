@@ -147,21 +147,6 @@ theorem centerIn_J_le_of_isSylowOf_centralizer_inf (h : Tim79a.ParrottHyp z)
     (by rw [← hXM]; exact hX)
   exact fun e he => (hZX he).1
 
-omit [Finite G] in
-theorem mem_of_isSylowOf_centralizer_inf {ρ x : G} (hxρ : x ∈ centralizer ({ρ} : Set G))
-    (hxH : x ∈ H z) (hx2 : orderOf x = 2) {X : Subgroup G}
-    (hX : IsSylowOf 2 X (centralizer ({ρ} : Set G) ⊓ H z ⊓ centralizer ({x} : Set G))) :
-    x ∈ X := by
-  have hxM : x ∈ centralizer ({ρ} : Set G) ⊓ H z ⊓ centralizer ({x} : Set G) :=
-    ⟨⟨hxρ, hxH⟩, mem_centralizer_singleton_iff.mpr rfl⟩
-  have hxp : IsPGroup 2 (Subgroup.zpowers x) :=
-    IsPGroup.of_card (n := 1) (by rw [Nat.card_zpowers, hx2, pow_one])
-  have hle : Subgroup.zpowers x ≤ X := le_isSylowOf_of_isPGroup_of_le_normalizer hX
-    (Subgroup.zpowers_le.mpr hxM)
-    (fun c hc => centralizer_le_normalizer (Subgroup.zpowers x)
-      (mem_centralizer_zpowers_iff_singleton.mpr hc.2)) hxp
-  exact hle (Subgroup.mem_zpowers x)
-
 section Certified
 
 variable [hN : ((J z).subgroupOf (H z)).Normal] (D : QuotientData (z := z) hN)
@@ -219,7 +204,7 @@ theorem eq_or_mem_of_isConj_of_mem_X (h : Tim79a.ParrottHyp z)
       exact absurd hz2 (by norm_num)
     have hkz' : k ∉ Subgroup.zpowers z := by
       intro hmem
-      rcases CFSG.GF2Type.Aschbacher1976Full.Z4Q8.mem_zpowers_two hz2 hmem with h1 | h1
+      rcases eq_one_or_eq_of_mem_zpowers_two hz2 hmem with h1 | h1
       · exact hk1 h1
       · exact hkz h1
     exact not_isConj_of_mem_J h hZ hA0J hkJ hkz' hzk

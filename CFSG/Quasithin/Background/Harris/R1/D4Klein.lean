@@ -3,6 +3,7 @@ module
 public import Mathlib.SetTheory.Cardinal.Finite
 public import Mathlib.Tactic.Group
 public import Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
 
 public section
 
@@ -12,12 +13,6 @@ variable {G : Type*} [Group G] {V : Subgroup G}
 
 theorem inv_eq_of_sq (h2 : ∀ v ∈ V, v * v = 1) {v : G} (hv : v ∈ V) : v⁻¹ = v :=
   inv_eq_of_mul_eq_one_right (h2 v hv)
-
-theorem commute_of_sq (h2 : ∀ v ∈ V, v * v = 1) {a b : G} (ha : a ∈ V) (hb : b ∈ V) :
-    a * b = b * a :=
-  calc a * b = (a * b)⁻¹ := (inv_eq_of_sq h2 (V.mul_mem ha hb)).symm
-    _ = b⁻¹ * a⁻¹ := mul_inv_rev a b
-    _ = b * a := by rw [inv_eq_of_sq h2 hb, inv_eq_of_sq h2 ha]
 
 theorem klein_mem_cases [Finite V] (h4 : Nat.card V = 4) (h2 : ∀ v ∈ V, v * v = 1) {a b : G}
     (ha : a ∈ V) (hb : b ∈ V) (ha1 : a ≠ 1) (hb1 : b ≠ 1) (hab : a ≠ b) {c : G} (hc : c ∈ V) :
@@ -187,6 +182,6 @@ theorem exists_mul_conj_eq {h : G} (hh : ∀ v ∈ V, h * v * h⁻¹ ∈ V)
     · exact absurd e hhwc
     · exact absurd e hhw
     · exact e
-  rw [hcw, commute_of_sq h2 hc hw, ← mul_assoc, h2 w hw, one_mul]
+  rw [hcw, comm_of_sq h2 hc hw, ← mul_assoc, h2 w hw, one_mul]
 
 end CFSG.Quasithin.Background.Harris.R1

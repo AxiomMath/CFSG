@@ -3,6 +3,7 @@ module
 public import CFSG.LieType.SpinGeom.Cases
 public import CFSG.LieType.SpinGeom.Count
 public import CFSG.Sporadic.Schreier.J4SProfileNode
+import CFSG.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
 
 public section
 

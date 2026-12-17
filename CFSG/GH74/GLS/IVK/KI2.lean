@@ -3,6 +3,9 @@ module
 public import CFSG.GH74.GLS.IVK.L2.KI2Aux
 public import CFSG.GH74.Uniqueness.SU.KInputs
 public import CFSG.GH74.GLS.IVK.L2.ExistNotation
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.Algebra.Order.Star.Basic
+import CFSG.Shared.Mathlib.RingTheory.RegularLocalRing.Defs_11
 
 public section
 
@@ -192,7 +195,7 @@ theorem ki2_of_psl2_pgl2
     · exact csSup_le ⟨2, hmem2⟩ hbound
     · exact le_csSup ⟨2, hbound⟩ hmem2
   have hcyc : IsCyclic (H ⧸ (generalizedFitting H ⊔ zpowers x)) := by
-    have := ringAut_isCyclic F
+    have := isCyclic_ringEquiv F
     have e1 := QuotientGroup.quotientMulEquivOfEq hker
     exact (e1.trans (QuotientGroup.quotientKerEquivRange _)).isCyclic.mpr (Subgroup.isCyclic _)
   refine ⟨hrank, ⟨hMN, hcyc⟩, ?_⟩
@@ -200,7 +203,7 @@ theorem ki2_of_psl2_pgl2
   have hnorm : ∀ (E : Subgroup H), CFSG.Open.IsElemAbelian 2 E → Nat.card ↥E = 8 →
       IsElementaryAbelian 2 ↥(E.map ρ) ∧ Nat.card ↥(E.map ρ) = 8 := by
     rintro E ⟨hEc, hEs⟩ hE8
-    refine ⟨isElementaryAbelian_two _ ?_ ?_, by rw [Subgroup.card_map_of_injective hρinj]; exact hE8⟩
+    refine ⟨C3.Layer2.L5.isElementaryAbelian_of_comm_sq _ ?_ ?_, by rw [Subgroup.card_map_of_injective hρinj]; exact hE8⟩
     · rintro _ ⟨a, ha, rfl⟩ _ ⟨b, hb, rfl⟩
       rw [← map_mul, ← map_mul]
       congr 1
@@ -224,9 +227,9 @@ theorem ki2_of_psl2_pgl2
   have key : ∀ z : MulAut ↥(generalizedFitting H), z ∈ (E₂.map ρ) ↔ (d₂⁻¹ * d₁)⁻¹ * z * (d₂⁻¹ * d₁) ∈ E₁.map ρ := by
     intro z
     have h1 : ∀ w, w ∈ U ⊔ Subgroup.zpowers (fieldAutHom e σ₁) ↔ d₁⁻¹ * w * d₁ ∈ E₁.map ρ := by
-      intro w; rw [← hdE₁, mem_map_conj]
+      intro w; rw [← hdE₁, ffTorus_mem_map_conj_iff]
     have h2 : ∀ w, w ∈ U ⊔ Subgroup.zpowers (fieldAutHom e σ₁) ↔ d₂⁻¹ * w * d₂ ∈ E₂.map ρ := by
-      intro w; rw [← hdE₂, mem_map_conj]
+      intro w; rw [← hdE₂, ffTorus_mem_map_conj_iff]
     have h3 := h2 (d₂ * z * d₂⁻¹)
     have h4 := h1 (d₂ * z * d₂⁻¹)
     have e1 : d₂⁻¹ * (d₂ * z * d₂⁻¹) * d₂ = z := by group
@@ -235,7 +238,7 @@ theorem ki2_of_psl2_pgl2
     rw [e2] at h4
     exact h3.symm.trans h4
   have hy1 : y ∈ E₂ ↔ ρ y ∈ E₂.map ρ := (Subgroup.mem_map_iff_mem hρinj).symm
-  rw [hy1, key, ← hh, mem_map_conj]
+  rw [hy1, key, ← hh, ffTorus_mem_map_conj_iff]
   have e3 : (ρ h)⁻¹ * ρ y * ρ h = ρ (h⁻¹ * y * h) := by simp [map_mul, map_inv]
   rw [e3, Subgroup.mem_map_iff_mem hρinj]
 

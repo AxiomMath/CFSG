@@ -41,7 +41,7 @@ theorem exists_rootCharHom
       exact rootDiagUnit_mul _ _
     have := hunique (e * e') _ _ hm (hb₀ (e * e'))
     simp only [← this]
-    exact CFSG.RankThree.PartOne.KE.CTTorus.rootChar_mul _ _ _
+    exact ClassicalInvolution.ModelFacts.Levi.rootChar_mul _ _ _
   · intro e b hbe
     have := hunique e b (b₀ e) hbe (hb₀ e)
     simp [this]

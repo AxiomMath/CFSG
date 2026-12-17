@@ -3,6 +3,7 @@ module
 public import CFSG.CGT.PushingUpLit.T2KR.Count4
 public import CFSG.CGT.Timmesfeld75.Involutions
 public import CFSG.CGT.Timmesfeld75.Defs
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -104,7 +105,7 @@ theorem card_CV_of_involution {β : G} (hβM : β ∈ M) (hβ2 : β * β = 1) (h
       rw [← zpow_add, ← two_mul, zpow_mul, zpow_two, hβ2, one_zpow]
     have hne : ¬ Subgroup.zpowers β ≤ QM L M := fun h => hβQ (h (Subgroup.mem_zpowers β))
     have := H.card_CV_eq (Subgroup.zpowers β) hX hX2 hne
-    rwa [centralizer_zpowers_eq] at this
+    rwa [centralizer_zpowers'] at this
   · have hb2 : (⟨β, hβM⟩ : ↥M) * ⟨β, hβM⟩ = 1 := Subtype.ext hβ2
     exact H.card_CV_involution (b := ⟨β, hβM⟩) hb2 (H.chi_ne_one_of_not_mem hb2 hLQ)
 

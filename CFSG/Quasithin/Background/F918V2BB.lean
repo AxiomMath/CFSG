@@ -5,6 +5,7 @@ public import CFSG.Quasithin.Background.F918XN2
 public import CFSG.Quasithin.Background.F918XN3
 public import CFSG.Quasithin.Background.F918XAL2Six
 public import CFSG.Quasithin.Background.FFC2Core
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 
@@ -84,7 +85,7 @@ theorem twoClassMod_a7Four {V : Type} [CommGroup V] [Finite V] {H : Subgroup (Mu
     F918X.AL2.bijective_of_surjective_of_quasisimple (A := ↥(alternatingGroup (Fin 7))) hq π hπ.1
   let e : ↥(alternatingGroup (Fin 7)) ≃* ↥H := MulEquiv.ofBijective π hbij
   have hZ : Subgroup.center ↥H = ⊥ :=
-    F918X.AL2.center_eq_bot_of_mulEquiv e (alternatingGroup.center_eq_bot (by simp))
+    center_eq_bot_congr e (alternatingGroup.center_eq_bot (by simp))
   refine F918X.twoClassMod_of_inner hZ ?_
   have hcard := FFC.card_mulAut_alternating_le (n := 7) (Or.inr le_rfl)
   rwa [← Nat.card_congr (MulAut.congr e).toEquiv, ← Nat.card_congr e.toEquiv]

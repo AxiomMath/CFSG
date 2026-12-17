@@ -214,10 +214,10 @@ theorem nc4_layer_excl {S : Sylow 2 G} {R R' : Subgroup G} {t u₁ u₂ : G}
     exact hzK.conj g₂
   have hzMY₁ : g₁ * z * g₁⁻¹ ∈ Y :=
     ExactLayer.exactCore_le_exactLayer hM₁tq
-      (T7H.isUniqueInvolution_exactCore hΩ hcpg hM₁tq hzM₁).mem
+      (ExactLayer.isUniqueInvolution_exactCore' hΩ hcpg hM₁tq hzM₁).mem
   have hzMY₂ : g₂ * z * g₂⁻¹ ∈ Y :=
     ExactLayer.exactCore_le_exactLayer hM₂tq
-      (T7H.isUniqueInvolution_exactCore hΩ hcpg hM₂tq hzM₂).mem
+      (ExactLayer.isUniqueInvolution_exactCore' hΩ hcpg hM₂tq hzM₂).mem
   have hbar₁ := T7H.exactImg_isUnique hΩ hcpg hM₁tq hzM₁ hzMY₁
   have hbar₂ := T7H.exactImg_isUnique hΩ hcpg hM₂tq hzM₂ hzMY₂
   have hz₂eq : z₂ = T7H.toBar Ω a (g₂ * z * g₂⁻¹) hzMY₂ :=
@@ -298,9 +298,9 @@ theorem nc4_layer_excl {S : Sylow 2 G} {R R' : Subgroup G} {t u₁ u₂ : G}
   have hR2 : IsPGroup 2 (Subgroup.zpowers y₁) :=
     IsPGroup.of_card (n := 2) (by rw [Nat.card_zpowers, hy₁4]; norm_num)
   have hcN : g₂ * z * g₂⁻¹ ∈ Subgroup.normalizer (oddCoreOf Y : Set G) :=
-    T7L.mem_normalizer_oddCoreOf (Subgroup.le_normalizer hzMY₂)
+    Asc77.mem_normalizer_oddCore_of_mem_normalizer (Subgroup.le_normalizer hzMY₂)
   have huN : y₁ ∈ Subgroup.normalizer (oddCoreOf Y : Set G) :=
-    T7L.mem_normalizer_oddCoreOf (Subgroup.le_normalizer hy₁Y)
+    Asc77.mem_normalizer_oddCore_of_mem_normalizer (Subgroup.le_normalizer hy₁Y)
   obtain ⟨n, hn, hncent⟩ := T7L.exists_conj_centralizes hzM₂.sq (oddCoreOf_odd_natCard Y) hR2
     (Subgroup.zpowers_le.mpr huN) hcN (fun r hr => comm_mem_of_mem_zpowers huN hcom hr)
   have hyc : (n * y₁ * n⁻¹) * (g₂ * z * g₂⁻¹) = (g₂ * z * g₂⁻¹) * (n * y₁ * n⁻¹) :=
@@ -481,7 +481,7 @@ theorem zStar_of_connected {S : Sylow 2 G} {R R' : Subgroup G} {t u₁ u₂ : G}
   set Y := ExactLayer.exactLayer Ω a with hY
   have hzH : z ∈ H := ExactLayer.exactLayer_le_centralizer Ω a hzY
   have hBN : ∀ b ∈ H, b ∈ Subgroup.normalizer (oddCoreOf Y : Set G) := fun b hb =>
-    T7L.mem_normalizer_oddCoreOf
+    Asc77.mem_normalizer_oddCore_of_mem_normalizer
       (mem_normalizer_iff_conjSub_eq.mpr (ExactLayer.conjSub_exactLayer hΩ.conjInvariant hb))
   have hOY : oddCoreOf Y ≤ oddCoreOf H :=
     Balance.le_oddCoreIn_of_normalizes
@@ -494,7 +494,7 @@ theorem zStar_of_connected {S : Sylow 2 G} {R R' : Subgroup G} {t u₁ u₂ : G}
       ExactLayer.conjSub_mem_tqMembers hΩ.conjInvariant hc hK₂
     have hzc : IsUniqueInvolution (conjSub c K) (c * z * c⁻¹) := hzK.conj c
     have hz'c : c * z * c⁻¹ ∈ ExactLayer.exactCore a (conjSub c K) :=
-      (T7H.isUniqueInvolution_exactCore hΩ hcpg hKc hzc).mem
+      (ExactLayer.isUniqueInvolution_exactCore' hΩ hcpg hKc hzc).mem
     have hz'Y : c * z * c⁻¹ ∈ Y := ExactLayer.exactCore_le_exactLayer hKc hz'c
     have hbar := T7H.exactImg_isUnique hΩ hcpg hKc hzc hz'Y
     have hmem := T7H.exactImg_mem hKc
@@ -557,12 +557,6 @@ section Final
 variable {G : Type} [Group G] [Finite G] [IsSimpleGroup G] {Ω : Set (Subgroup G)} {K K' W :
     Subgroup G} {z : G}
 
-theorem layer_a_typed_proved (hnc4 : NC4Fact) {S : Sylow 2 G} {R R' : Subgroup G} {t u₁ u₂ : G}
-    (hyp : Hyp25 Ω K K' W S R R' z t u₁ u₂) {a : G} (ha2 : a * a = 1) (ha1 : a ≠ 1)
-    (haR : ∀ x ∈ R, a * x = x * a) (haR' : ∀ x ∈ R', a * x = x * a) :
-    z ∈ zStarOf (Subgroup.centralizer ({a} : Set G)) ∨ LayerOrthType Ω a 5 true ∨
-      LayerOrthType Ω a 6 (!piSign 3 1) :=
-  layer_a_typed hnc4 hyp ha2 ha1 haR haR'
 end Final
 end C25X
 end Asc77
@@ -599,7 +593,7 @@ theorem c25_11E4_of_typed (hnc4 : NC4Fact) (h : C25_11Typed) : T7U.C25_11E4 := b
     (hcent x (Subgroup.mem_sup_left hx)).symm
   have haR' : ∀ x ∈ R', a * x = x * a := fun x hx =>
     (hcent x (Subgroup.mem_sup_right hx)).symm
-  have hty := layer_a_typed_proved hnc4 hyp ha2 ha1 haR haR'
+  have hty := layer_a_typed hnc4 hyp ha2 ha1 haR haR'
   exact h G Ω K K' W S R R' z t u₁ u₂ hyp a haA ha2 ha1 haz hconj (hty.resolve_left hz)
 
 theorem c25_11_of_typed (hnc4 : NC4Fact) (h : C25_11Typed) : C25_11 :=

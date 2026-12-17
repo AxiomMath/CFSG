@@ -3,6 +3,7 @@ module
 public import CFSG.RankThree.PartTwo.KFacts.K71D4G2Intertwiner
 public import CFSG.LieType.Chevalley.GraphFixedF4GroupRestriction
 public import CFSG.LieType.Chevalley.BabyPrereqPerfectAwayFromTwo
+import CFSG.Mathlib.Algebra.Field.Basic
 
 public noncomputable section
 

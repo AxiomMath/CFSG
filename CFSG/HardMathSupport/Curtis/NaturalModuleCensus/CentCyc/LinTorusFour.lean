@@ -2,6 +2,7 @@ module
 
 public import CFSG.HardMathSupport.Curtis.NaturalModuleCensus.CentCyc.LinBar
 public import CFSG.HardMathSupport.Curtis.NaturalModuleCensus.AltIb.LinAux
+import CFSG.Mathlib.Algebra.CharP.Invertible
 
 public section
 
@@ -16,7 +17,7 @@ theorem torusFourCell_proof : TorusFourCell := by
   intro K _ _ _ n I p hn hp hp5 hK hpK hI hne hnb hcyc t ht htp htc
   have hp2 : p ≠ 2 := by omega
   have hpodd : Odd p := hp.odd_of_ne_two hp2
-  have hpK0 : (p : K) ≠ 0 := natCast_ne_zero_of_odd_charTwo hpodd
+  have hpK0 : (p : K) ≠ 0 := cast_ne_zero_of_odd hpodd
   obtain ⟨i₀, hi₀1, hi₀n, hi₀⟩ := hnb
   have huniq : ∀ k, 0 < k → k < n → k ∉ I → k = i₀ := fun k hk0 hkn hk =>
     eq_of_not_mem_of_cyc hI hne hp hK hpK hcyc (by omega) hi₀n hi₀ hk0 hkn hk

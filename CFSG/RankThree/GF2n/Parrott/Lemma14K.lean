@@ -7,6 +7,7 @@ public import CFSG.RankThree.GF2n.Parrott.Lemma16
 public import CFSG.RankThree.GF2n.Parrott.Section2CJSigmaQ8
 import all CFSG.RankThree.GF2n.Parrott.Section2Products
 public import CFSG.RankThree.GF2n.Parrott.A1Section2Lemma14U
+import CFSG.Mathlib.Algebra.Group.Basic
 
 public section
 
@@ -16,26 +17,15 @@ open CFSG CFSG.Open CFSG.ABGLocalTools
 open CFSG.ComponentClassification.CatFactsSmall.PSp43
 open scoped commutatorElement
 
-private theorem commutator_mul_right_left {M : Type*} [Group M] {a b w : M}
-    (hwb : w * b = b * w) : a * w * b * (a * w)⁻¹ * b⁻¹ = a * b * a⁻¹ * b⁻¹ := by
-  calc a * w * b * (a * w)⁻¹ * b⁻¹ = a * (w * b) * w⁻¹ * a⁻¹ * b⁻¹ := by group
-    _ = a * b * a⁻¹ * b⁻¹ := by rw [hwb]; group
-
-private theorem commutator_mul_right_right {M : Type*} [Group M] {a b w : M}
-    (hwa : w * a = a * w) : a * (b * w) * a⁻¹ * (b * w)⁻¹ = a * b * a⁻¹ * b⁻¹ := by
-  have hwa' : w * a⁻¹ = a⁻¹ * w := (show Commute w a from hwa).inv_right.eq
-  calc a * (b * w) * a⁻¹ * (b * w)⁻¹ = a * b * (w * a⁻¹) * w⁻¹ * b⁻¹ := by group
-    _ = a * b * a⁻¹ * b⁻¹ := by rw [hwa']; group
-
 private theorem commutator_eq_of_mul {M : Type*} [Group M] {a b a' b' w : M}
     (hwa : w * a = a * w) (hwb : w * b = b * w) (ha : a' = a ∨ a' = a * w)
     (hb : b' = b ∨ b' = b * w) : a' * b' * a'⁻¹ * b'⁻¹ = a * b * a⁻¹ * b⁻¹ := by
   rcases ha with rfl | rfl <;> rcases hb with rfl | rfl
   · rfl
-  · exact commutator_mul_right_right hwa
-  · exact commutator_mul_right_left hwb
+  · exact comm_mul_central_right hwa
+  · exact comm_mul_central_left hwb
   · have hwbw : w * (b * w) = b * w * w := by rw [← mul_assoc, hwb]
-    rw [commutator_mul_right_left hwbw, commutator_mul_right_right hwa]
+    rw [comm_mul_central_left hwbw, comm_mul_central_right hwa]
 
 variable {G : Type} [Group G] [Finite G] {z : G}
 
@@ -327,17 +317,17 @@ theorem conj_mul_inv_mem_zpowers_of_mem_J0 (h : Tim79a.ParrottHyp z)
   set com : ↥(H z) := uH D * betaH D * (uH D)⁻¹ * (betaH D)⁻¹ with hcom_def
   set gx : ↥(H z) := ⟨x, hxH⟩ with hgx
   have hmodel : u * beta * u⁻¹ * beta⁻¹ = t * u := by
-    have hu' : u⁻¹ = u := inv_eq_of_mul_eq_one_left u_sq
-    have ht' : t⁻¹ = t := inv_eq_of_mul_eq_one_left t_sq
+    have hu' : u⁻¹ = u := inv_eq_of_mul_eq_one_left CertificateChecks.Parrott946.Alg.u_sq
+    have ht' : t⁻¹ = t := inv_eq_of_mul_eq_one_left CertificateChecks.Parrott946.Alg.t_sq
     have h1 : u * beta * u⁻¹ = beta⁻¹ := by
       rw [hu']
       apply eq_inv_of_mul_eq_one_left
       calc u * beta * u * beta = u * (beta * u * beta) := by group
-        _ = u * u := by rw [beta_mul_u_mul_beta]
-        _ = 1 := u_sq
+        _ = u * u := by rw [CertificateChecks.Parrott946.Alg.beta_mul_u_mul_beta]
+        _ = 1 := CertificateChecks.Parrott946.Alg.u_sq
     calc u * beta * u⁻¹ * beta⁻¹ = beta⁻¹ * beta⁻¹ := by rw [h1]
       _ = (beta * beta)⁻¹ := by group
-      _ = (u * t)⁻¹ := by rw [beta_sq]
+      _ = (u * t)⁻¹ := by rw [CertificateChecks.Parrott946.Alg.beta_sq]
       _ = t⁻¹ * u⁻¹ := mul_inv_rev u t
       _ = t * u := by rw [hu', ht']
   have hk : com⁻¹ * gx ∈ (J z).subgroupOf (H z) := by

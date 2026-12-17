@@ -4,6 +4,7 @@ public import CFSG.Sporadic.Co1Block.TwoCCent
 public import Certificates.Certificate129072
 public import Certificates.Certificate129073
 public import CFSG.Sporadic.Co1Block.TwoBCentBase2
+import CFSG.Mathlib.Data.Nat.Factorization.Defs
 
 public section
 
@@ -106,14 +107,6 @@ theorem card_lt_of_sylow
   rw [hc] at this
   omega
 
-theorem factorization_two_pow_mul_odd' {N r : ℕ} (hr : Odd r) : (2 ^ N * r).factorization 2 = N := by
-  have hr2 : ¬ 2 ∣ r := by
-    rintro ⟨k, rfl⟩
-    exact (Nat.not_even_iff_odd.mpr hr) (even_two_mul k)
-  rw [Nat.factorization_mul (by positivity) hr.pos.ne', Finsupp.add_apply,
-    Nat.Prime.factorization_pow Nat.prime_two, Finsupp.single_eq_same,
-    Nat.factorization_eq_zero_of_not_dvd hr2, add_zero]
-
 theorem card_lt_of_B
     {B : Subgroup GL24} (hBGA : B ≤ GA)
     (hcomm : ∀ x ∈ B, ∀ y ∈ B, x * y = y * x) (hsq : ∀ x ∈ B, x * x = 1) (htB : A₁ ∈ B)
@@ -121,7 +114,7 @@ theorem card_lt_of_B
   obtain ⟨hcard, hgens, hS⟩ := Certificates.certificate129072
   refine card_lt_of_sylow (closure_le_inf_cent hgens) ?_ hS hBGA hcomm hsq htB hnonA
   rw [hcard, card_GA_cent_A₁, (by norm_num : (2012774400 : ℕ) = 2 ^ 15 * 61425),
-    factorization_two_pow_mul_odd' (by decide)]
+    factorization_two_pow_mul_odd (by decide)]
 
 theorem card_lt_of_C
     {B : Subgroup GL24}
@@ -130,7 +123,7 @@ theorem card_lt_of_C
   obtain ⟨hcard, hgens, hS⟩ := Certificates.certificate129073
   refine card_lt_of_sylow (t := cG) (closure_le_inf_cent hgens) ?_ hS hBGA hcomm hsq htB hnonA
   rw [hcard, card_cent_cG, (by norm_num : (389283840 : ℕ) = 2 ^ 18 * 1485),
-    factorization_two_pow_mul_odd' (by decide)]
+    factorization_two_pow_mul_odd (by decide)]
 
 theorem noA_rank_GA
     {B : Subgroup GL24} (hBGA : B ≤ GA) (hcomm : ∀ x ∈ B, ∀ y ∈ B, x * y = y * x)

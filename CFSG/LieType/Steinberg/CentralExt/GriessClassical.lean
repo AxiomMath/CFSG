@@ -8,6 +8,7 @@ public import CFSG.LieType.Steinberg.CentralExt.UnitaryTwoMultiplier
 public import CFSG.LieType.Steinberg.CentralExt.SpinMinusFour
 public import CFSG.LieType.Steinberg.CentralExt.SUThreeField
 public import CFSG.LieType.Steinberg.CentralExt.SpThree
+import CFSG.Mathlib.Data.Nat.Prime.Defs
 
 public section
 
@@ -111,15 +112,6 @@ theorem eq_two_one_of_pow_eq_two {p f : ℕ} (hp : p.Prime) (hf : 0 < f) (h : p 
   subst hp2
   exact ⟨rfl, Nat.pow_right_injective (le_refl 2) (h.trans (by norm_num))⟩
 
-theorem eq_three_one_of_pow_eq_three {p f : ℕ} (hp : p.Prime) (hf : 0 < f) (h : p ^ f = 3) :
-    p = 3 ∧ f = 1 := by
-  have hdvd : p ∣ 3 := by
-    rw [← h]
-    exact dvd_pow_self p hf.ne'
-  have hp3 : p = 3 := (Nat.prime_dvd_prime_iff_eq hp Nat.prime_three).1 hdvd
-  subst hp3
-  exact ⟨rfl, Nat.pow_right_injective (by norm_num) (h.trans (by norm_num))⟩
-
 end GriessExceptionalPow
 
 variable {X : Type} [Group X] {n p f : ℕ}
@@ -174,7 +166,7 @@ theorem psu_row
       obtain ⟨r, rfl⟩ := he
       rw [← two_mul]
       exact SUClosed.psu_two_hopfMultiplier hK (by omega)
-    · obtain ⟨rfl, rfl⟩ := GriessExceptionalPow.eq_three_one_of_pow_eq_three hp (by omega) h3
+    · obtain ⟨rfl, rfl⟩ := prime_pow_eq_three hp (by omega) h3
       exact SUClosed.psu_three_hopfMultiplier hK he hn6
   refine of_mulEquiv e (of_mulEquiv_target ?_ hM)
   refine (padOne _).trans (toGenEx (t := .PSU) (n := n) (p := p) (f := f)

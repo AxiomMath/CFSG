@@ -52,8 +52,8 @@ public import CFSG.Quasithin.Vol2.Ch11SecAFacts12b
 public import CFSG.Quasithin.Vol2.Ch11SecQ9bKGC
 public import CFSG.Quasithin.Vol2.Ch9KGFFQR
 public import CFSG.Quasithin.Vol2.Ch9KGFFQRCase
-public import CFSG.Walter.J1Props
 public import Certificates.Kernel.J4Count.Prim
+import CFSG.Mathlib.RingTheory.Algebraic.Defs
 
 public section
 
@@ -138,7 +138,7 @@ private theorem ggTwE6BigThreeA2_rho_eq_neg
         permLattice CFSG.RankThree.E6.e6Rho γ := hρ'
     _ = -γ := by
       rw [CFSG.HardMathSupport.Lang.E6Descent.twE6W0_smul,
-        CFSG.HardMathSupport.Lang.E6Descent.TwistedDiag.permLattice_permLattice']
+        CFSG.RankThree.E6.permLattice_e6Rho_e6Rho]
 
 private theorem ggTwE6BigThreeA2_goodLang_of_lemmaK
     {K : Type} [Field K] [Finite K] (σ : K ≃+* K) (hK : Nat.card K = 4)
@@ -227,7 +227,7 @@ private theorem ggTwE6BigThreeA2_goodLang_of_lemmaK
     ⟨TwistTag.E6, rfl, Fr, (fun c => by rw [hSD]; exact hFr c), (fun g => by rw [hSD]; rfl)⟩
   have hkerp : twE6MatFixDim K σ h = 6 + (kernelRoots (rootCharHom a)).ncard :=
     twE6MatFixDim_eq_of_conj σ h S.D.g0 a hg0p
-  have hTamep := langSetup_hTame_of_prime S Nat.prime_three hL3 (fun hh => absurd hh (by decide))
+  have hTamep := HardMathSupport.Solomon.Coordinator.LieSemisimple.langSetup_tame_of_prime S Nat.prime_three hL3 (fun hh => absurd hh (by decide))
     hT hap h1
   let Dlang : TwE6LineLang K σ 2 h :=
     { e := 1, he := Nat.zero_lt_one, hqe := hqep, hℓ := hRingp,
@@ -236,24 +236,6 @@ private theorem ggTwE6BigThreeA2_goodLang_of_lemmaK
       hap := hap, h1 := h1, hinj := hinj, hrange := hrange, hconj := hconjι,
       hg0 := hg0p, hS := hSp, hker := hkerp, hTame := hTamep }
   exact ⟨Dlang, by rw [hSD]⟩
-
-private theorem ggTwE6BigThreeA2_isAlgebraic_of_ringEquiv_algebraMap
-    {k K Ω : Type*} [Field k] [Field K] [Field Ω] [Algebra K Ω] [Algebra k Ω]
-    (τ : k ≃+* K) (halg : ∀ x, algebraMap k Ω x = algebraMap K Ω (τ x))
-    (h : Algebra.IsAlgebraic K Ω) : Algebra.IsAlgebraic k Ω := by
-  refine Algebra.IsAlgebraic.mk fun ω => ?_
-  obtain ⟨p, hp, hp0⟩ := h.isAlgebraic ω
-  refine ⟨p.map τ.symm.toRingHom, ?_, ?_⟩
-  · rw [Polynomial.map_ne_zero_iff τ.symm.injective]
-    exact hp
-  · rw [Polynomial.aeval_def] at hp0 ⊢
-    rw [Polynomial.eval₂_map]
-    have hcomp : (algebraMap k Ω).comp τ.symm.toRingHom = algebraMap K Ω := by
-      ext x
-      change (algebraMap k Ω) (τ.symm x) = (algebraMap K Ω) x
-      rw [halg (τ.symm x), RingEquiv.apply_symm_apply]
-    rw [hcomp]
-    exact hp0
 
 private theorem ggTwE6BigThreeA2_exists_good_lang
     {K : Type} [Field K] [Finite K] (σ : K ≃+* K) (hK : Nat.card K = 4)
@@ -310,7 +292,7 @@ private theorem ggTwE6BigThreeA2_exists_good_lang
   let : Algebra k Ω := ((algebraMap K Ω).comp τ.toRingHom).toAlgebra
   have : IsAlgClosure k Ω :=
     ⟨IsAlgClosure.isAlgClosed K,
-      ggTwE6BigThreeA2_isAlgebraic_of_ringEquiv_algebraMap τ (fun x => rfl)
+      isAlgebraic_of_ringEquiv_algebraMap τ (fun x => rfl)
         (AlgebraicClosure.isAlgebraic K)⟩
   have h30 : (3 : Ω) ≠ 0 :=
     CFSG.HardMathSupport.Lang.E6Descent.three_ne_zero_of_dvd_card_add_one (ℓ := 2) (f := 1)

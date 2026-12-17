@@ -5,6 +5,10 @@ public import CFSG.ClassicalInvolution.Q3.Q3T7P25YM01
 public import CFSG.ClassicalInvolution.Q3.Q3T7P25YMH02
 public import CFSG.ClassicalInvolution.Asc77.AscC5OM20
 public import CFSG.ClassicalInvolution.Asc77.AscC5OM33
+import CFSG.Mathlib.Algebra.QuadraticAlgebra.Defs
+import CFSG.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
+import CFSG.Shared.Mathlib.RingTheory.RegularLocalRing.Defs_2
 
 public section
 
@@ -73,29 +77,29 @@ open scoped MatrixGroups
 theorem om5Centerless_proved : Om5Centerless := by
   intro Y _ _ Φ A A' z' a₀ b₀ hD y hy
   obtain ⟨fr⟩ := M.exists_frame hD
-  exact M.Frame.centerless fr Q3T7P25.natCard_gf3 hy
+  exact M.Frame.centerless fr CFSG.ClassicalInvolution.Q3.Q3Z.natCard_galoisField_three hy
 
 theorem om5InvFixFour_proved : Om5InvFixFour := by
   intro Y _ _ Φ A A' z' a₀ b₀ hD y hy2 _
   obtain ⟨fr⟩ := M.exists_frame hD
-  exact fr.invFixFour (M.two_ne_zero_gf 1 (by norm_num : (3 : ℕ) ≠ 2)) hy2
+  exact fr.invFixFour (ModelFacts.two_ne_zero_galoisField 1 (by norm_num : (3 : ℕ) ≠ 2)) hy2
 
 theorem om5Interchange_proved : Om5Interchange := by
   intro Y _ _ Φ A A' z' a₀ b₀ hD β t' ht' hne hcomm
   obtain ⟨fr⟩ := M.exists_frame hD
-  exact fr.interchange (M.two_ne_zero_gf 1 (by norm_num : (3 : ℕ) ≠ 2)) Q3T7P25.odd_natCard_gf3
+  exact fr.interchange (ModelFacts.two_ne_zero_galoisField 1 (by norm_num : (3 : ℕ) ≠ 2)) Quasithin.Ch3E213M.OLB.odd_card_gf3
       hD.twin.hzA
     hD.twin.ha₀ hD.twin.hb₀ hD.twin.ha₀sq hD.twin.hb₀sq β t' ht' hne hcomm
 
 theorem om5ZSwap_proved : Om5ZSwap := by
   intro Y _ _ Φ A A' z' a₀ b₀ hD
   obtain ⟨fr⟩ := M.exists_frame hD
-  exact fr.zSwap (M.two_ne_zero_gf 1 (by norm_num : (3 : ℕ) ≠ 2))
+  exact fr.zSwap (ModelFacts.two_ne_zero_galoisField 1 (by norm_num : (3 : ℕ) ≠ 2))
 
 theorem om5USwapNotZ_proved : Om5USwapNotZ := by
   intro Y _ _ Φ A A' z' a₀ b₀ hD s hs hsz β
   obtain ⟨fr⟩ := M.exists_frame hD
-  exact fr.uSwapNotZ (M.two_ne_zero_gf 1 (by norm_num : (3 : ℕ) ≠ 2)) hD.twin.ne hD.twin.hzA
+  exact fr.uSwapNotZ (ModelFacts.two_ne_zero_galoisField 1 (by norm_num : (3 : ℕ) ≠ 2)) hD.twin.ne hD.twin.hzA
       hD.twin.hzA' hs hsz β
 end Asc77.C5O
 
@@ -253,7 +257,7 @@ theorem lift_longInv [Finite F] (h2 : (2 : F) ≠ 0) (h4 : Nat.card F = 3)
       exact Subgroup.mul_mem_sup hl negOne_mem_spScalars
   have hle := Q3T7P25.le_of_le_sup_center3_card h4
     (((longRootSp2 F 2 0).equivMapOfInjective α.toMonoidHom α.injective).symm.trans eL)
-    CFSG.ClassicalInvolution.Asc77.C5O.M.spScalars_le_center
+    TL4.E1521.spScalars_le_center
     (fun z hz => Q3T7P25.mul_self_of_mem_spScalars hz) hHle
   have hi : α (longInv F 2 0) ∈ longRootSp2 F 2 0 :=
     hle ⟨_, longInv_mem_longRootSp2 0, rfl⟩
@@ -261,7 +265,7 @@ theorem lift_longInv [Finite F] (h2 : (2 : F) ≠ 0) (h4 : Nat.card F = 3)
     rw [← map_mul, longInv_mul_self, map_one]
   rcases sq_eq_one_of_mem_L h2 0 hi hsq with h | h
   · exfalso
-    apply longInv_ne_one h2 0
+    apply NDB.Model.longInv_ne_one h2 0
     exact α.injective (by rw [h, map_one])
   · exact h
 end Frame
@@ -312,8 +316,8 @@ theorem hasBigFix_of_plus [Finite F] (h2 : (2 : F) ≠ 0) (h4 : Nat.card F = 3)
     rw [← Matrix.mul_assoc (nPlus (mu M)), ← phiM_mul_nPlus, Matrix.mul_assoc]
   · have : Finite (QuadraticAlgebra F (mu M) 0) := finite_quadAlg _
     have hc := card_range_phiSL (mu M) hodd φ hφ
-    rw [natCard_sl2, card_quadAlg] at hc
-    rw [natCard_sl2]
+    rw [LocalAnalysis.WeakClosure81.CfgLemmaQ.card_specialLinearGroup_two, card_quadAlg] at hc
+    rw [LocalAnalysis.WeakClosure81.CfgLemmaQ.card_specialLinearGroup_two]
     have hq : 2 ≤ Nat.card F := by omega
     have := card_ineq (Nat.card F) hq
     omega
@@ -457,7 +461,7 @@ theorem eq_one_of_odd_normal (h2 : (2 : F) ≠ 0) (h4 : Nat.card F = 3)
     intro h
     rw [← MonoidHom.mem_ker, fr.ker, mem_spScalars_iff] at h
     rcases h with h | h
-    · exact longInv_ne_one h2 0 h
+    · exact NDB.Model.longInv_ne_one h2 0 h
     · exact negOne_not_mem_L h2 0 (h ▸ longInv_mem 0)
   have hz2 : fr.ψ (longInv F 2 0) * fr.ψ (longInv F 2 0) = 1 := by
     rw [← map_mul, longInv_mul_self, map_one]
@@ -579,8 +583,8 @@ theorem exists_setup {Y₁ Y₂ : Type} [Group Y₁] [Finite Y₁] [Group Y₂] 
   obtain ⟨fr₁⟩ := exists_frame hT.data₁
   obtain ⟨fr₂⟩ := exists_frame hT.data₂
   have hp : (3 : ℕ) ≠ 2 := by norm_num
-  have h2 := two_ne_zero_gf 1 hp
-  have h4 : Nat.card (GaloisField 3 1) = 3 := Q3T7P25.natCard_gf3
+  have h2 := ModelFacts.two_ne_zero_galoisField 1 hp
+  have h4 : Nat.card (GaloisField 3 1) = 3 := CFSG.ClassicalInvolution.Q3.Q3Z.natCard_galoisField_three
   have hker : π₁.ker = π₂.ker := le_antisymm
     (Frame.ker_le_ker fr₂ h2 h4 π₁ π₂ hT.range₂ hT.odd₁)
     (Frame.ker_le_ker fr₁ h2 h4 π₂ π₁ hT.range₁ hT.odd₂)
@@ -633,9 +637,9 @@ open CFSG.ClassicalInvolution.Generic
 theorem om5ExcClass_proved : Om5ExcClass := by
   intro Y _ _ Φ A A' z' a₀ b₀ hD β₁ β₂ hβ₁2 hβ₂2 hfix₁ hfix₂ hbig₁ hbig₂
   obtain ⟨fr⟩ := M.exists_frame hD
-  exact M.Frame.excClass fr (by norm_num : (3 : ℕ) ≠ 2) (M.two_ne_zero_gf 1 (by norm_num : (3 : ℕ)
-      ≠ 2)) Q3T7P25.natCard_gf3
-    Q3T7P25.odd_natCard_gf3
+  exact M.Frame.excClass fr (by norm_num : (3 : ℕ) ≠ 2) (ModelFacts.two_ne_zero_galoisField 1 (by norm_num : (3 : ℕ)
+      ≠ 2)) CFSG.ClassicalInvolution.Q3.Q3Z.natCard_galoisField_three
+    Quasithin.Ch3E213M.OLB.odd_card_gf3
     β₁ β₂ hβ₁2 hβ₂2 hfix₁ hfix₂ hbig₁ hbig₂
 
 theorem modelFacts_proved : ModelFacts where
@@ -669,8 +673,8 @@ theorem om5TwinComm_proved : Om5TwinComm := by
     hγ₁A _ hγ₂A _ hδ₁A _ hδ₂A _ hγ hδ
   obtain ⟨fr₁, Φ₂', fr₂, θ, d, -, hθ, hrel⟩ := M.exists_setup hT
   have hp : (3 : ℕ) ≠ 2 := by norm_num
-  have h2 := M.two_ne_zero_gf 1 hp
-  have h4 : Nat.card (GaloisField 3 1) = 3 := Q3T7P25.natCard_gf3
+  have h2 := ModelFacts.two_ne_zero_galoisField 1 hp
+  have h4 : Nat.card (GaloisField 3 1) = 3 := CFSG.ClassicalInvolution.Q3.Q3Z.natCard_galoisField_three
   have hF : ringChar (GaloisField 3 1) ≠ 2 := by
     rw [ringChar.eq (GaloisField 3 1) 3]
     exact hp
@@ -743,7 +747,7 @@ theorem om5TwinComm_proved : Om5TwinComm := by
   have hdc : ∀ k, ((c₁ k : GL (Fin 2) (GaloisField 3 1)) :
       Matrix (Fin 2) (Fin 2) (GaloisField 3 1)).det =
       mu G₁ * σ₁ (mu N₁) * (τ₁ (mu G₁))⁻¹ * (mu N₁)⁻¹ := fun k => by
-    simp only [hc₁def, det_gl_mul, det_gl_inv, det_glm, hdg₁, hdn₁]
+    simp only [hc₁def, det_gl_mul, det_inv_gl, det_glm, hdg₁, hdn₁]
   obtain ⟨w₀, hw₀⟩ := exists_sl_smul hs0 ((hdc 0).trans hs)
   obtain ⟨w₁, hw₁⟩ := exists_sl_smul hs0 ((hdc 1).trans hs)
   have hg₂' : ∀ k, g₂ k = scl (ℓ k) * (d k * g₁ k * (glm σ₁ (d k))⁻¹) := fun k => by
@@ -808,8 +812,8 @@ theorem om5TwinCommSwap_proved : Om5TwinCommSwap := by
     hψA _ hψ'A _ hδ₁A _ hδ₂A _ hψ hδ
   obtain ⟨fr₁, Φ₂', fr₂, θ, d, hker, hθ, hrel⟩ := M.exists_setup hT
   have hp : (3 : ℕ) ≠ 2 := by norm_num
-  have h2 := M.two_ne_zero_gf 1 hp
-  have h4 : Nat.card (GaloisField 3 1) = 3 := Q3T7P25.natCard_gf3
+  have h2 := ModelFacts.two_ne_zero_galoisField 1 hp
+  have h4 : Nat.card (GaloisField 3 1) = 3 := CFSG.ClassicalInvolution.Q3.Q3Z.natCard_galoisField_three
   have hF : ringChar (GaloisField 3 1) ≠ 2 := by
     rw [ringChar.eq (GaloisField 3 1) 3]
     exact hp
@@ -888,7 +892,7 @@ theorem om5TwinCommSwap_proved : Om5TwinCommSwap := by
   have hdc : ∀ k, ((c₂ k : GL (Fin 2) (GaloisField 3 1)) :
       Matrix (Fin 2) (Fin 2) (GaloisField 3 1)).det =
       mu P * π (mu N₁) * (τ₁ (mu P))⁻¹ * (mu N₂)⁻¹ := fun k => by
-    simp only [hc₂def, det_gl_mul, det_gl_inv, det_glm, hdpb, hdn₁, hdn₂]
+    simp only [hc₂def, det_gl_mul, det_inv_gl, det_glm, hdpb, hdn₁, hdn₂]
   obtain ⟨w₀, hw₀⟩ := exists_sl_smul hs0 ((hdc 0).trans hs)
   obtain ⟨w₁, hw₁⟩ := exists_sl_smul hs0 ((hdc 1).trans hs)
   have hp' : ∀ k, pb' k = scl (lam k) * ((d k)⁻¹ * pb k * (glm π (d k))⁻¹) := fun k => by

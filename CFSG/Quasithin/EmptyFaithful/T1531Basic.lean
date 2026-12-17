@@ -13,10 +13,6 @@ section Unique
 
 variable {G : Type} [Group G]
 
-theorem isUniqueM_mono {X X' M : Subgroup G} (hU : IsUniqueM X M) (hXX : X ≤ X') (hX' : X' ≤ M) :
-    IsUniqueM X' M :=
-  ⟨⟨hU.1.1, hX'⟩, fun M' hM' => hU.2 M' ⟨hM'.1, hXX.trans hM'.2⟩⟩
-
 theorem conjSub_inv_eq_conjSubgroup (g : G) (A : Subgroup G) : conjSub g⁻¹ A = conjSubgroup A g := by
   ext x
   rw [mem_conjSub, mem_conjSubgroup_iff]

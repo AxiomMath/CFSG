@@ -9,6 +9,9 @@ import CFSG.SignalizerFunctorTheorem.McBride.Prelim.Generation
 import CFSG.LocalAnalysis.LargeEvenClassification.CoprimeCommutators
 import CFSG.RankThree.PartTwo.Sec14.Item148PointProofPGL
 import CFSG.RankThree.PartTwo.Sec13.Item13Res4ProofAlpha
+import CFSG.Mathlib.GroupTheory.Solvable
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.Topology.EMetricSpace.PairReduction
 
 public section
 
@@ -34,25 +37,6 @@ namespace Res7Sig
 
 variable {G : Type} [Group G] [Finite G]
 
-omit [Finite G] in
-theorem le_normalizer_iSup148 {ι : Sort*} {X : Subgroup G} {S : ι → Subgroup G}
-    (h : ∀ i, X ≤ Subgroup.normalizer (S i : Set G)) :
-    X ≤ Subgroup.normalizer ((⨆ i, S i : Subgroup G) : Set G) := by
-  have key : ∀ g ∈ X, ∀ c ∈ ⨆ i, S i, g * c * g⁻¹ ∈ ⨆ i, S i := by
-    intro g hg c hc
-    have hle : (⨆ i, S i) ≤ (⨆ i, S i).comap (MulAut.conj g).toMonoidHom := by
-      refine iSup_le fun i => ?_
-      intro d hd
-      rw [Subgroup.mem_comap]
-      exact le_iSup S i ((Subgroup.mem_normalizer_iff.mp (h i hg) d).mp hd)
-    exact hle hc
-  intro g hg
-  rw [Subgroup.mem_normalizer_iff]
-  intro c
-  refine ⟨key g hg c, fun hc => ?_⟩
-  have := key g⁻¹ (inv_mem hg) _ hc
-  rwa [show g⁻¹ * (g * c * g⁻¹) * g⁻¹⁻¹ = c by group] at this
-
 theorem mem_centralizer_of_hyperplane148 {A H : Subgroup G} {e q : G} (hA : Late.IsE27 A)
     (hH : IsHyperplane A H) (heA : e ∈ A) (heH : e ∉ H)
     (hqH : q ∈ Subgroup.centralizer (H : Set G)) (hqe : q ∈ Subgroup.centralizer ({e} : Set G)) :
@@ -61,7 +45,7 @@ theorem mem_centralizer_of_hyperplane148 {A H : Subgroup G} {e q : G} (hA : Late
     eq_sup_of_not_le hA hH (Subgroup.zpowers_le.mpr heA)
       fun h => heH (h (Subgroup.mem_zpowers e))
   have hqe' : q ∈ Subgroup.centralizer ((Subgroup.zpowers e : Subgroup G) : Set G) := by
-    rw [centralizer_zpowers148]
+    rw [centralizer_zpowers']
     exact hqe
   have h1 : H ⊔ Subgroup.zpowers e ≤
       Subgroup.centralizer ((Subgroup.zpowers q : Subgroup G) : Set G) :=
@@ -94,8 +78,8 @@ theorem le_iSup_pPrimeCoreOf148 {A Y K : Subgroup G} {e : G} (hA : Late.IsE27 A)
       pPrimeCoreOf 3 (K ⊓ Subgroup.centralizer ({x} : Set G)) ≤ R := fun x hx hxe =>
     le_iSup_of_le x (le_iSup_of_le hx (le_iSup_of_le hxe le_rfl))
   have hAR : A ≤ Subgroup.normalizer (R : Set G) := by
-    refine le_normalizer_iSup148 fun x => le_normalizer_iSup148 fun hx =>
-      le_normalizer_iSup148 fun _ => ?_
+    refine le_normalizer_iSup_of_forall fun x => le_normalizer_iSup_of_forall fun hx =>
+      le_normalizer_iSup_of_forall fun _ => ?_
     intro a ha
     exact normalizer_le_normalizer_pPrimeCoreOf 3 _
       (Subgroup.inf_normalizer_le_normalizer_inf ⟨hAK ha, Subgroup.le_normalizer (hAC x hx ha)⟩)
@@ -110,8 +94,8 @@ theorem le_iSup_pPrimeCoreOf148 {A Y K : Subgroup G} {e : G} (hA : Late.IsE27 A)
       set C₀ := Q ⊓ Subgroup.centralizer (A : Set G) with hC₀def
       have hC₀A : C₀ ≤ Subgroup.centralizer (A : Set G) := inf_le_right
       have hC₀R : C₀ ≤ Subgroup.normalizer (R : Set G) := by
-        refine le_normalizer_iSup148 fun x => le_normalizer_iSup148 fun hx =>
-          le_normalizer_iSup148 fun _ => ?_
+        refine le_normalizer_iSup_of_forall fun x => le_normalizer_iSup_of_forall fun hx =>
+          le_normalizer_iSup_of_forall fun _ => ?_
         have h1 : C₀ ≤ K ⊓ Subgroup.centralizer ({x} : Set G) :=
           le_inf (inf_le_left.trans hQK)
             (inf_le_right.trans (Subgroup.centralizer_le (Set.singleton_subset_iff.mpr hx)))
@@ -206,7 +190,7 @@ theorem sig148_of_isPoint148 {A L : Subgroup G} {c : G} (h : Sec14Std G A c L) {
   have hAe : A ≤ Subgroup.centralizer ({e} : Set G) := fun a ha =>
     Subgroup.mem_centralizer_singleton_iff.mpr (h.toSec13Data.commute ha heA)
   have hAK : A ≤ Subgroup.normalizer (K : Set G) := le_normalizer_of_eq_deltaZero hKΔ
-  have hKq := Sec6.isQuasisimple_of_mem_thetaComponentsIn hK
+  have hKq := Sec18.quasisimple_of_mem_thetaComponentsIn hK
   have hKp := isPerfect_of_mem_thetaComponentsIn hK
   exact
     { isE27 := h.isE27'

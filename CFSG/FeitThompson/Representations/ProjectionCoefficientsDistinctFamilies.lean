@@ -29,11 +29,6 @@ theorem cfInner_eq_zero_of_mem_span {f : α → ℂ} {E : Set (α → ℂ)}
   | add x y _ _ hx hy => rw [cfInner_add_right, hx, hy, add_zero]
   | smul c x _ hx => rw [cfInner_smul_right, hx, mul_zero]
 
-private theorem cfInner_zsmul_right (d : ℤ) (f h : α → ℂ) :
-    cfInner f (d • h) = (d : ℂ) * cfInner f h := by
-  rw [← Int.cast_smul_eq_zsmul ℂ d h, cfInner_smul_right]
-  simp
-
 theorem eq_of_forall_cfInner_sub_eq_zero [Nonempty α] {M : Submodule ℂ (α → ℂ)} {f p q : α → ℂ}
     (hp : p ∈ M) (hq : q ∈ M) (hp' : ∀ h ∈ M, cfInner (f - p) h = 0)
     (hq' : ∀ h ∈ M, cfInner (f - q) h = 0) : p = q := by

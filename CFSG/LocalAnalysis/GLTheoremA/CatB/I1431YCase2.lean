@@ -101,7 +101,7 @@ theorem conj2_of_facts {G : Type} [Group G] [Finite G] (hD4 : I1431YD4Two) (hU5 
   have hQ : CFSG.Open.IsQuasisimple (I2016.PQ 3 J) :=
     isQuasisimple_pQuot_of_glaPComponent Nat.prime_three hctx.hJ
   have hZ : IsPGroup 3 (Subgroup.center (I2016.PQ 3 J)) :=
-    CFSG.LocalAnalysis.GLTheoremA.I2611.isPGroup_center_pQuot' Nat.prime_three J
+    l227_isPGroup_center_pQuot Nat.prime_three J
   have hσ := I2016.sigma_pow_three_eq_one hctx.hyJ hy3
   have hIs := I2016.isSubnormal_image_fixSub hctx.hyJ hy3 hctx.hI.2.1
   have hIt := I2016.config_TC hctx

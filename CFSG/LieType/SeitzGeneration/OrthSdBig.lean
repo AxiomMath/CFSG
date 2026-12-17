@@ -123,9 +123,9 @@ theorem closure_eq_top_of_selfdual_big (hQ : (polarBilin Q).Nondegenerate)
     exact selfDual_of_dvd hx hh (hx₁.dvd_card_pow_add_one hp hh₁ hne₁ hroot)
   obtain ⟨d, hdeg, -⟩ := hx.selfDualModel hodd hh hne1 hself
   have hStL : ∀ s ∈ lineSpace L, x s ∈ lineSpace L := fun s hs => by
-    rw [hxa]; exact lineSpace_stable hK.comm L a hs
+    rw [hxa]; exact RankThree.PartOne.KCOrthogonal.stable_lineSpace hK.comm L a hs
   have hStN : ∀ s ∈ lineSpace N, x s ∈ lineSpace N := fun s hs => by
-    rw [hxa]; exact lineSpace_stable hK.comm N a hs
+    rw [hxa]; exact RankThree.PartOne.KCOrthogonal.stable_lineSpace hK.comm N a hs
   obtain ⟨u₀, hu₀, hQu₀⟩ := exists_map_ne_zero_of_selfdual hx hh hself hStL
     (hK.regular (some ⟨L, hL⟩)) (fun h0 => hv0 (by
       have : v ∈ (⊥ : Submodule K V) := h0 ▸ ⟨hvL, hvh⟩

@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Assembly.LowTwoRankDefs
+import CFSG.Mathlib.Algebra.Group.Basic
 
 public section
 
@@ -10,10 +11,6 @@ private lemma y4_eq_inv_mul_of_mul_eq {Q : Type*} [Group Q] {a b c ε : Q}
     (h : a * b * c = ε) : c = (a * b)⁻¹ * ε := by
   calc c = (a * b)⁻¹ * (a * b * c) := by group
        _ = (a * b)⁻¹ * ε := by rw [h]
-
-private lemma y4_inv_mul_eq {Q : Type*} [Group Q] {a b : Q}
-    (ha : a * a = 1) (hb : b * b = 1) : (a * b)⁻¹ = b * a := by
-  rw [mul_inv_rev, inv_eq_of_mul_eq_one_right ha, inv_eq_of_mul_eq_one_right hb]
 
 private lemma y4_mul_self_central {Q : Type*} [Group Q] {x ε : Q}
     (hε2 : ε * ε = 1) (hεC : ∀ z : Q, ε * z = z * ε) :
@@ -49,9 +46,9 @@ private lemma y4_commute_data {Q : Type*} [Group Q] {t a b c ε : Q}
   have hab : Commute a b := y4_commute_of_sq_one ha hb (by
     have h := hc
     rw [y4_eq_inv_mul_of_mul_eq habc] at h
-    rwa [y4_inv_mul_eq ha hb, y4_mul_self_central hε2 hεC] at h)
+    rwa [dihedral_inv ha hb, y4_mul_self_central hε2 hεC] at h)
   have hc_f : c = (a * b) * ε := by
-    rw [y4_eq_inv_mul_of_mul_eq habc, y4_inv_mul_eq ha hb, ← hab.eq]
+    rw [y4_eq_inv_mul_of_mul_eq habc, dihedral_inv ha hb, ← hab.eq]
   have hac : Commute a c := by
     have h : Commute a ((a * b) * ε) :=
       ((Commute.refl a).mul_right hab).mul_right ((hεC a).symm)
@@ -61,12 +58,6 @@ private lemma y4_commute_data {Q : Type*} [Group Q] {t a b c ε : Q}
       ((hab.symm).mul_right (Commute.refl b)).mul_right ((hεC b).symm)
     rwa [← hc_f] at h
   exact ⟨hab, hac, hbc⟩
-
-private lemma y4_mul_self_eq_one_of_commute {Q : Type*} [Group Q] {x y : Q}
-    (h : Commute x y) (hx : x * x = 1) (hy : y * y = 1) : (x * y) * (x * y) = 1 := by
-  calc (x * y) * (x * y) = (x * y) ^ 2 := by rw [pow_two]
-       _ = x ^ 2 * y ^ 2 := h.mul_pow 2
-       _ = 1 := by rw [pow_two, pow_two, hx, hy, one_mul]
 
 theorem y4_elemab_of_orbit {Q : Type*} [Group Q] {t a b c : Q}
     (ht : t * t = 1) (htc : ∀ x : Q, x * t = t * x)
@@ -136,6 +127,6 @@ theorem y4_elemab_of_orbit {Q : Type*} [Group Q] {t a b c : Q}
   · rw [hxq, hyq']
     exact hcomm_xy
   · rw [hxq]
-    exact y4_mul_self_eq_one_of_commute hpq hp2 (hbase_sq q hqBase)
+    exact mul_self_mul_of_commute hpq hp2 (hbase_sq q hqBase)
 
 end CFSG.OddStandard.HigherRank.YamadaG23

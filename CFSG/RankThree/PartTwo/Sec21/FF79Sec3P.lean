@@ -15,12 +15,6 @@ attribute [-instance] instAddCommGroupOfIsSimpleAddGroupOfIsNilpotent
 
 variable {G : Type} [Group G] [Finite G]
 
-omit [Finite G] in
-theorem isPGroup_zpowers_of_pow {p : ℕ} [hp : Fact p.Prime] {x : G} {m : ℕ}
-    (hx : x ^ (p ^ m) = 1) : IsPGroup p (Subgroup.zpowers x) := by
-  obtain ⟨j, -, hj⟩ := (Nat.dvd_prime_pow hp.out).mp (orderOf_dvd_of_pow_eq_one hx)
-  exact IsPGroup.of_card (n := j) (by rw [Nat.card_zpowers, hj])
-
 namespace Ctx
 
 variable {b : G} {J B : Subgroup G} {u v r₁ r₂ w : G} (C : Ctx b J B u v r₁ r₂ w)
@@ -31,7 +25,7 @@ theorem B_pgroup : IsPGroup 3 B := IsPGroup.of_card (n := 3) C.D.hE.2
 
 theorem exists_P : ∃ P : Subgroup G, IsSylowOf 3 P (Nor B) ∧ B ≤ P := by
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
-  exact exists_sylowOf_le Subgroup.le_normalizer C.B_pgroup
+  exact FF81.exists_isSylowOf_le Subgroup.le_normalizer C.B_pgroup
 
 variable {P : Subgroup G}
 
@@ -87,7 +81,7 @@ theorem θ_surj_P (hP : IsSylowOf 3 P (Nor B)) {t : G} (ht : t ∈ R u v) :
       rw [Nat.pow_mod]; rcases h1 with h | h <;> rw [h]
     rw [this, pow_one]
   obtain ⟨k, hk, hkx⟩ := L41.exists_conj_le_sylowOf_p (C.P_syl_T hP)
-    ((Subgroup.zpowers_le).mpr hx₀T) (isPGroup_zpowers_of_pow hx₀3)
+    ((Subgroup.zpowers_le).mpr hx₀T) (LocalAnalysis.RankThreeTheoremC.RankOneCent.OutFacts.isPGroup_zpowers hx₀3)
   exact ⟨_, hkx _ (Subgroup.mem_zpowers _), by rw [C.θ_conj_T hk hx₀T, hθx₀]⟩
 
 theorem realize (hP : IsSylowOf 3 P (Nor B)) {j : G} (hj : j ∈ Nor B) {n : ℕ}
@@ -95,7 +89,7 @@ theorem realize (hP : IsSylowOf 3 P (Nor B)) {j : G} (hj : j ∈ Nor B) {n : ℕ
     ∃ m ∈ Nor P, m ∈ Nor B ∧ m * b * m⁻¹ = b ^ n ∧
       ∀ x ∈ R u v, m * x * m⁻¹ = j * x * j⁻¹ := by
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
-  have hjT : j ∈ Nor (T b B (R u v)) := L41.mem_nor_of_forall fun y hy => C.T_normal hj hy
+  have hjT : j ∈ Nor (T b B (R u v)) := StandardType.GGFF.mem_nor_of_conj_mem fun y hy => C.T_normal hj hy
   obtain ⟨k, hk, hkj⟩ := exists_frattini (C.P_syl_T hP) hjT
   have e1 : (k * j) * b * (k * j)⁻¹ = θ b k ^ n * b ^ n := by
     calc (k * j) * b * (k * j)⁻¹ = k * (j * b * j⁻¹) * k⁻¹ := by group

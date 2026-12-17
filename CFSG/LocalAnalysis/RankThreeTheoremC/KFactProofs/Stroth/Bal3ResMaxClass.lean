@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.RankThreeTheoremC.KFactProofs.Stroth.Bal3Planes
 public import CFSG.HardMathSupport.Lang.E6Descent.MaxClassRank
 public import CFSG.Assembly.RankThreeEvenDefs
+import CFSG.Shared.LocalAnalysis.SectionRank.PRank
 
 public section
 

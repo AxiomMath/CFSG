@@ -7,6 +7,7 @@ public import CFSG.HardMathSupport.Timmesfeld.LangTorus.CentralizerTrivialOuterP
 public import CFSG.LocalAnalysis.GLTheoremB.MovingAround.Proofs.Inputs256j
 public import CFSG.LocalAnalysis.StandardType.F4ExplicitPos.CommonFactor
 public import CFSG.HardMathSupport.Timmesfeld.LangTorus.CentralizerTrivialOuterQ2Three
+import CFSG.Shared.LieType.Steinberg.Adjoint.Pairs
 
 public section
 namespace CFSG.HardMathSupport.Timmesfeld.LangTorus
@@ -271,7 +272,7 @@ theorem commute_rootSpan_of_commute_component_twoD_four_two
   obtain ⟨hInv,hOrth,hR2,hR3⟩ := hG.root_facts hIso' hPsi hMaps hAdj
   simp only [hDelta] at hInv hOrth hR2 hR3
   have hmem := twoD_four_mem_rationalComponent S hT i hk hs1
-  apply commute_rootSpan_of_commute_component_outer_two_of_tableCheck S hTau hcheck i hs1 hf
+  apply outer_two_assembly_of_tableCheck S hTau hcheck i hs1 hf
     (by simpa only [hs1,hq,pow_one] using hPin) hz0 hPhi1 hInv hOrth hR2 hR3 (fun g hg hm _ => hmem g hg hm) z hComm
 
 end CFSG.HardMathSupport.Timmesfeld.LangTorus

@@ -15,14 +15,6 @@ namespace Setting
 
 namespace AS35T
 
-theorem eq_one_of_pow_odd_of_pow_two_pow {H : Type*} [Group H] {a : H} {m b : ℕ} (hm : Odd m)
-    (h1 : a ^ m = 1) (h2 : a ^ 2 ^ b = 1) : a = 1 := by
-  have hc : Nat.Coprime m (2 ^ b) := (Nat.coprime_two_right.mpr hm).pow_right b
-  have hd : orderOf a ∣ Nat.gcd m (2 ^ b) :=
-    Nat.dvd_gcd (orderOf_dvd_of_pow_eq_one h1) (orderOf_dvd_of_pow_eq_one h2)
-  rw [hc, Nat.dvd_one, orderOf_eq_one_iff] at hd
-  exact hd
-
 theorem commute_of_pow_odd_of_comm_pow_two {H : Type*} [Group H] {a w : H} {m b : ℕ}
     (hm : Odd m) (ha : a ^ m = 1)
     (hc : a * (a * w * a⁻¹ * w⁻¹) = a * w * a⁻¹ * w⁻¹ * a)
@@ -48,7 +40,7 @@ theorem commute_of_pow_odd_of_comm_pow_two {H : Type*} [Group H] {a w : H} {m b 
   have h6 : c ^ m = 1 := by
     have := congrArg (· * w⁻¹) h5
     simpa using this.symm
-  have h7 := AS35T.eq_one_of_pow_odd_of_pow_two_pow hm h6 h2
+  have h7 := eq_one_of_odd_of_two hm h6 h2
   calc a * w = c * (w * a) := by rw [hcdef]; group
     _ = w * a := by rw [h7, one_mul]
 
@@ -109,7 +101,7 @@ theorem eq_one_of_odd_of_commute_pbar (hS : S.SixHyp) {g : G} (ht : g * S.z * g�
     have h1 : S.ρ xM = 1 := by
       rw [show xM = 1 from Subtype.ext hx1, map_one]
     rw [hxM, map_pow] at h1
-    exact AS35T.eq_one_of_pow_odd_of_pow_two_pow hm hσm h1
+    exact eq_one_of_odd_of_two hm hσm h1
   have hρx : ∀ p ∈ ((S.Qa g ⊓ S.M).subgroupOf S.M).map S.ρ, S.ρ xM * p = p * S.ρ xM := by
     intro p hp
     rw [hxM, map_pow]
@@ -191,7 +183,7 @@ theorem eq_one_of_odd_of_commute_pbar (hS : S.SixHyp) {g : G} (ht : g * S.z * g�
     exact hy1
   have hy1' : k⁻¹ * x * k = 1 := by
     obtain ⟨c, hc⟩ := S.isPGroup_QG ⟨_, hyQ⟩
-    refine AS35T.eq_one_of_pow_odd_of_pow_two_pow (b := c) hm ?_ (congrArg Subtype.val hc)
+    refine eq_one_of_odd_of_two (j := c) hm ?_ (congrArg Subtype.val hc)
     rw [show k⁻¹ * x * k = k⁻¹ * x * k⁻¹⁻¹ by rw [inv_inv], conj_pow, hxm]
     group
   calc x = k * (k⁻¹ * x * k) * k⁻¹ := by group

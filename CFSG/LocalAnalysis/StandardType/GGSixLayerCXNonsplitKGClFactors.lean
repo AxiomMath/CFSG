@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.StandardType.GGSixLayerFactsCoresHerm
 public import CFSG.LocalAnalysis.StandardType.GGSixLayerFactsCoresLinear
 public import CFSG.LocalAnalysis.StandardType.GGSixLayerPDivFactors
 public import CFSG.LocalAnalysis.StandardType.GGSixLayerCXNonsplitKGSLBasic
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -26,8 +27,8 @@ theorem not_isQuasisimple_of_le {U S : Subgroup G} (hU : Group.IsSolvable U) (hS
     (hq : CFSG.IsQuasisimple S) : False := by
   obtain ⟨k, hk⟩ := exists_ggDer_eq_bot hU
   have h1 : S ≤ ⊥ :=
-    hk ▸ le_of_ggDer_le (LayerFacts.ggCommutator_eq_of_isQuasisimple hq) hSU le_rfl
-  obtain ⟨a, b, hab⟩ := LayerFacts.exists_mul_ne_of_isQuasisimple hq
+    hk ▸ le_of_ggDer_le (HardMathSupport.Solomon.Coordinator.ChevQ.E6Three.shiftQs_commutator_self hq) hSU le_rfl
+  obtain ⟨a, b, hab⟩ := HardMathSupport.Solomon.Coordinator.ChevQ.E6Three.shiftQs_exists_noncomm hq
   apply hab
   have ha : a = 1 := Subtype.ext (Subgroup.mem_bot.mp (h1 a.2))
   rw [ha, one_mul, mul_one]
@@ -54,7 +55,7 @@ theorem eq_one_of_pow_eq_one_gl {E : Type} [Field E] [Finite E] [CharP E 2] {m :
       CFSG.LocalCores.isQuasisimple_of_mulEquiv
         (MonoidHom.ofInjective SpecialLinearGroup.toGL_injective)
         (CFSG.RankThree.PartOne.KCUnitary.isQuasisimple_SL hgood.1 hgood.2)
-    have hle := le_of_ggDer_le (LayerFacts.ggCommutator_eq_of_isQuasisimple hSLq) le_top hk
+    have hle := le_of_ggDer_le (HardMathSupport.Solomon.Coordinator.ChevQ.E6Three.shiftQs_commutator_self hSLq) le_top hk
     have hpSL : ¬ p ∣ Nat.card (SpecialLinearGroup (Fin m) E) := by
       intro h
       apply hpS
@@ -100,11 +101,11 @@ theorem eq_one_of_pow_eq_one_alt {D : Type} [Field D] [Finite D] [CharP D 2] {d 
     have hU : CFSG.IsQuasisimple (matUnitary hT) :=
       CFSG.LocalCores.isQuasisimple_of_mulEquiv e.symm hqU
     exact eq_one_of_mem_of_not_dvd hp hpS
-      (le_of_ggDer_le (LayerFacts.ggCommutator_eq_of_isQuasisimple hU) le_rfl hk hg) hgp
+      (le_of_ggDer_le (HardMathSupport.Solomon.Coordinator.ChevQ.E6Three.shiftQs_commutator_self hU) le_rfl hk hg) hgp
   obtain ⟨s, hs, -⟩ :=
     CFSG.RankThree.PartOne.KCSpIsotypic.exists_mulEquiv_sesqUnitaryGroup_statedSp hB hn
   rw [hfr] at hs
-  rcases card_eq_two_or_four_le (D := D) with hD2 | hD4
+  rcases spFlag_card_eq_two_or_four_le (K := D) with hD2 | hD4
   · by_cases h6 : 6 ≤ d
     · exact hquasi (CFSG.RankThree.PartOne.KCSpIsotypic.isQuasisimple_sesqUnitaryGroup_of_alt hB hn
         (by omega) (Or.inr (Or.inr ⟨hD2, by omega⟩)))
@@ -124,7 +125,7 @@ theorem eq_one_of_pow_eq_one_alt {D : Type} [Field D] [Finite D] [CharP D 2] {d 
         ((commutator ↥U).equivMapOfInjective U.subtype U.subtype_injective).trans
           (MulEquiv.subgroupCongr (Subgroup.map_subtype_commutator U))
       have hqS : CFSG.IsQuasisimple ↥⁅U, U⁆ := CFSG.LocalCores.isQuasisimple_of_mulEquiv eS hqc
-      have hle := le_of_ggDer_le (LayerFacts.ggCommutator_eq_of_isQuasisimple hqS)
+      have hle := le_of_ggDer_le (HardMathSupport.Solomon.Coordinator.ChevQ.E6Three.shiftQs_commutator_self hqS)
         (Subgroup.commutator_le_self U) hk
       have hgmem : g ∈ ⁅U, U⁆ := by
         rw [← Subgroup.map_subtype_commutator]
@@ -230,7 +231,7 @@ theorem mem_core_of_pow_eq_one_herm {D : Type} [Field D] [Finite D] [CharP D 2] 
         (((gramSU hE G).equivMapOfInjective _ Matrix.GeneralLinearGroup.toLin.injective).trans
           (MulEquiv.subgroupCongr (map_toLin_gramSU hE G))).symm hqSU
     have hSU' : gramSU hE G ≤ matUnitary hT := fun g hg => (hU g).mpr hg.1
-    have hle := le_of_ggDer_le (LayerFacts.ggCommutator_eq_of_isQuasisimple hqG) hSU' hkS
+    have hle := le_of_ggDer_le (HardMathSupport.Solomon.Coordinator.ChevQ.E6Three.shiftQs_commutator_self hqG) hSU' hkS
     exact hle ⟨(hU g).mp hg, hdet⟩
   · by_cases hd1 : d = 1
     · subst hd1

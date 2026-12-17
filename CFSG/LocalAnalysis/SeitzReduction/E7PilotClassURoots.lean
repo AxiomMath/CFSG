@@ -223,7 +223,7 @@ theorem mem_parabolicWeylGroup_of_smul_uOmega :
         conv_lhs => rw [← hw]
         exact iform_smul w _ _
       have hle : iform (w • (Pi.single i 1 : Fin Tag.E7.rank → ℤ)) uOmega ≤ 0 := by
-        rw [iform_comm, F4Pilot.iform_eq_sum_mul_iform_single]
+        rw [iform_comm, HardMathSupport.Foote.Coordinator.SplitFrame.DetectF4.iform_expand_right]
         refine Finset.sum_nonpos fun j _ => mul_nonpos_of_nonpos_of_nonneg (hcoef j) ?_
         rw [iform_comm, iform_single_uOmega]
         split_ifs <;> omega
@@ -242,7 +242,7 @@ theorem mem_parabolicWeylGroup_of_smul_uOmega :
       rw [mul_smul, simple_smul, reflect_uOmega i hiJ, hw]
     have hmem := ih _ (by omega) (w * simple .E7 i) rfl hws
     have := mul_mem hmem hsi
-    rwa [mul_assoc, simple_mul_simple_self, mul_one] at this
+    rwa [mul_assoc, StandardType.GGK0LC.KacPt.lk0xlcrefl_simple_mul_self, mul_one] at this
 
 theorem mem_parabolicWeylGroup_of_smul_uFrame {w : WeylGroup .E7}
     (h : ∀ β ∈ uFrame, w • β ∈ uFrame ∨ w • β ∈ uHigh) :

@@ -23,7 +23,7 @@ theorem conjAct_mem_normalizer_of_le {G : Type} [Group G] {U W Z : Subgroup G} (
       (∀ x ∈ autOn Z U, conjAct U ⟨c, hcU⟩ * x * (conjAct U ⟨c, hcU⟩)⁻¹ ∈ autOn Z U) →
       ∀ x ∈ autOn Z W, conjAct W ⟨c, hcW⟩ * x * (conjAct W ⟨c, hcW⟩)⁻¹ ∈ autOn Z W := by
     intro c hcU hcW hc x hx
-    obtain ⟨y, hyZ, rfl⟩ := Setup.mem_autOn_iff.1 hx
+    obtain ⟨y, hyZ, rfl⟩ := CGT.PushingUpLit.BHS.mem_autOn_iff.1 hx
     have hyU : (y : G) ∈ Subgroup.normalizer (U : Set G) := hZU hyZ
     have hdU : c * y * c⁻¹ ∈ Subgroup.normalizer (U : Set G) :=
       Subgroup.mul_mem _ (Subgroup.mul_mem _ hcU hyU) (Subgroup.inv_mem _ hcU)
@@ -31,7 +31,7 @@ theorem conjAct_mem_normalizer_of_le {G : Type} [Group G] {U W Z : Subgroup G} (
       have e : (⟨c * y * c⁻¹, hdU⟩ : ↥(Subgroup.normalizer (U : Set G))) =
           ⟨c, hcU⟩ * ⟨y, hyU⟩ * (⟨c, hcU⟩)⁻¹ := rfl
       rw [e, map_mul, map_mul, map_inv]
-      exact hc _ (Setup.mem_autOn_iff.2 ⟨⟨y, hyU⟩, hyZ, rfl⟩)
+      exact hc _ (CGT.PushingUpLit.BHS.mem_autOn_iff.2 ⟨⟨y, hyU⟩, hyZ, rfl⟩)
     have h2 := conjAct_mem_autOn_of_le hWU hZW hdU
       (Subgroup.mul_mem _ (Subgroup.mul_mem _ hcW y.2) (Subgroup.inv_mem _ hcW)) h1
     have e : (⟨c * y * c⁻¹, Subgroup.mul_mem _ (Subgroup.mul_mem _ hcW y.2)
@@ -49,7 +49,7 @@ theorem conjAct_mem_normalizer_of_le {G : Type} [Group G] {U W Z : Subgroup G} (
     rw [e, map_inv, inv_inv]
     have h3 := (Subgroup.mem_normalizer_iff.mp (Subgroup.inv_mem _ h) x).mp hx
     rwa [inv_inv] at h3
-  refine B6.mem_normalizer_of_forall_mem (key g hgU hgW hU1) fun x hx => ?_
+  refine r5e_mem_normalizer_of_conj (key g hgU hgW hU1) fun x hx => ?_
   have h4 := key g⁻¹ (Subgroup.inv_mem _ hgU) (Subgroup.inv_mem _ hgW) hU2 x hx
   have e : (⟨g⁻¹, Subgroup.inv_mem _ hgW⟩ : ↥(Subgroup.normalizer (W : Set G))) =
       (⟨g, hgW⟩)⁻¹ := rfl
@@ -94,21 +94,21 @@ theorem HK_le_normalizer_plus (h1222 : Stmt12_2_2)
     refine sup_le (sup_le ?_ ?_) ?_
     · intro k hk
       refine hmem (hHW (hKH hk)) (Subgroup.le_normalizer ?_)
-      exact Setup.mem_autOn_iff.2 ⟨⟨k, hHW (hKH hk)⟩, hk, rfl⟩
+      exact CGT.PushingUpLit.BHS.mem_autOn_iff.2 ⟨⟨k, hHW (hKH hk)⟩, hk, rfl⟩
     · intro l hl
       have hlH : l ∈ S.HK K := (le_sup_right.trans le_sup_left : S.Lv ≤ S.HK K) hl
       refine hmem (hHW hlH) ?_
       have hX := (S.inXz_autOn hK hT).1.2.1
       have hlU : conjAct S.Uv ⟨l, hHU hlH⟩ ∈ Subgroup.normalizer ((autOn K S.Uv :
           Subgroup (MulAut ↥S.Uv)) : Set (MulAut ↥S.Uv)) :=
-        hX (Setup.mem_autOn_iff.2 ⟨⟨l, hHU hlH⟩, Subgroup.mem_sup_left hl, rfl⟩)
+        hX (CGT.PushingUpLit.BHS.mem_autOn_iff.2 ⟨⟨l, hHU hlH⟩, Subgroup.mem_sup_left hl, rfl⟩)
       exact conjAct_mem_normalizer_of_le hWU (hKH.trans hHU) (hKH.trans hHW) _ _ hlU
     · intro t ht
       refine hmem (hHW (S.Tv_le_HK K ht)) ?_
       exact autOn_le_normalizer_autOn hT
-        (Setup.mem_autOn_iff.2 ⟨⟨t, hHW (S.Tv_le_HK K ht)⟩, ht, rfl⟩)
+        (CGT.PushingUpLit.BHS.mem_autOn_iff.2 ⟨⟨t, hHW (S.Tv_le_HK K ht)⟩, ht, rfl⟩)
   intro φ hφ
-  obtain ⟨g, hg, rfl⟩ := Setup.mem_autOn_iff.1 hφ
+  obtain ⟨g, hg, rfl⟩ := CGT.PushingUpLit.BHS.mem_autOn_iff.1 hφ
   obtain ⟨g', hg', hgg⟩ := hHP hg
   have e : g' = g := Subtype.ext hgg
   rw [← e]
@@ -127,11 +127,11 @@ theorem plus_eq_commutator (h1222 : Stmt12_2_2)
   have hJT : thompsonJ S.Tv ≤ S.Tv := iSup₂_le fun _ hA => hA.1
   have hJH : thompsonJ S.Tv ≤ S.HK K := hJT.trans (S.Tv_le_HK K)
   have hX := (S.inXz_autOn hK hT).1.2.2.2.2
-  rw [← autOn_commutator (hKH.trans hHU) (hJH.trans hHU)] at hX
+  rw [← CGT.PushingUpLit.BHS7.autOn_commutator_eq (hKH.trans hHU) (hJH.trans hHU)] at hX
   have hle : autOn K (S.WK K) ≤ autOn ⁅K, thompsonJ S.Tv⁆ (S.WK K) :=
     autOn_le_of_autOn_le hWU (hKH.trans hHU)
       ((Subgroup.commutator_le_of_le hKH hJH).trans hHW) hX.ge
-  rw [autOn_commutator (hKH.trans hHW) (hJH.trans hHW)] at hle
+  rw [CGT.PushingUpLit.BHS7.autOn_commutator_eq (hKH.trans hHW) (hJH.trans hHW)] at hle
   refine le_antisymm ?_ hle
   exact Subgroup.le_normalizer_iff_commutator_le_left.mp
     (autOn_le_normalizer_autOn (hJT.trans hT))

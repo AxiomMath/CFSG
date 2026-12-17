@@ -58,7 +58,7 @@ theorem pComponent_nested_iff (p : ℕ) (Y H L : Subgroup G)
       (pComponent_iff_minimal_image p (Y.subgroupOf H) (L.subgroupOf H) hLinternal).mp hL
     apply (pComponent_iff_minimal_image p Y L hLY).mpr
     refine ⟨?_, ?_, ?_⟩
-    · have h := Components.chain_map H.subtype hchain
+    · have h := LocalAnalysis.GLTheoremA.I142N.isSubnormal_map H.subtype hchain
       simpa only [Subgroup.map_subgroupOf_eq_of_le (hLY.trans hYH),
         Subgroup.map_subgroupOf_eq_of_le hYH] using h
     · have h := (LocalComponents.equiv_iff (nestedQuotientEquiv p Y H hYH)
@@ -93,7 +93,7 @@ theorem pComponent_nested_iff (p : ℕ) (Y H L : Subgroup G)
         rintro x ⟨j, hj, rfl⟩
         exact hJL hj
       have hJGchain : IsSubnormal (J.map H.subtype) Y := by
-        have h := Components.chain_map H.subtype hJ
+        have h := LocalAnalysis.GLTheoremA.I142N.isSubnormal_map H.subtype hJ
         simpa only [Subgroup.map_subgroupOf_eq_of_le hYH] using h
       have hJGmap := congrArg (Subgroup.map (nestedQuotientEquiv p Y H hYH).toMonoidHom) hmap
       rw [quotientImage_nested_map p Y H hYH J hJY,
@@ -108,7 +108,7 @@ theorem pLayer_nested_map (p : ℕ) (Y H : Subgroup G) (hYH : Y ≤ H) :
   · apply Subgroup.map_le_iff_le_comap.mpr
     apply sSup_le
     intro L hL
-    have hLY := subnormal_le hL.1
+    have hLY := IsSubnormal.le hL.1
     have hmapY : L.map H.subtype ≤ Y := by
       rintro x ⟨l, hl, rfl⟩
       exact hLY hl
@@ -119,7 +119,7 @@ theorem pLayer_nested_map (p : ℕ) (Y H : Subgroup G) (hYH : Y ≤ H) :
     exact Subgroup.map_le_iff_le_comap.mp (le_sSup hcomponent)
   · apply sSup_le
     intro L hL
-    have hLY := subnormal_le hL.1
+    have hLY := IsSubnormal.le hL.1
     have hinternal := (pComponent_nested_iff p Y H L hYH hLY).mpr hL
     have hle := Subgroup.map_mono (f := H.subtype)
       (show L.subgroupOf H ≤ lBalancePLayer p (Y.subgroupOf H) from le_sSup hinternal)

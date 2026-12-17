@@ -38,7 +38,8 @@ theorem rt_injective {i j : Fin 3} (h : i ≠ j) : Function.Injective (fun s : K
 
 theorem card_rootGrp {i j : Fin 3} (h : i ≠ j) : Nat.card (rootGrp (K := K) h) = Nat.card K := by
   have hinj : Function.Injective (rtHom (K := K) h) := fun a b hab => by
-    have := rt_injective (K := K) h (by simpa [rtHom] using hab)
+    have := rt_injective (K := K) h
+      (show rt h (Multiplicative.toAdd a) = rt h (Multiplicative.toAdd b) from hab)
     exact Multiplicative.toAdd.injective this
   rw [rootGrp, ← Nat.card_congr (MonoidHom.ofInjective hinj).toEquiv]
   exact Nat.card_congr Multiplicative.toAdd

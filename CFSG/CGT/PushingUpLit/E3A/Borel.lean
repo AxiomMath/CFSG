@@ -3,18 +3,13 @@ module
 public import CFSG.RankThree.PartOne.S12.PushingUp
 public import CFSG.Milestones.OO_odd_order_solvable
 public import CFSG.RankThree.PartOne.Assembly
+import CFSG.Mathlib.LinearAlgebra.Projectivization.PSL.PSL2
 
 public section
 
 namespace CFSG.CGT.PushingUpLit.E3A
 
 open CFSG CFSG.RankThree.PartOne
-
-theorem isPerfect_alternatingGroup_odd {n : ℕ} (hn : 2 ≤ n) :
-    Group.IsPerfect (alternatingGroup (Fin (2 * n + 1))) := by
-  refine ⟨commutator_alternatingGroup_eq_top ?_⟩
-  simp only [Nat.card_eq_fintype_card, Fintype.card_fin]
-  omega
 
 theorem not_isSolvable_of_block {X : Type} [Group X] {n : ℕ} (hn : 2 ≤ n)
     (hnat : IsNaturalAltModule X n) : ¬ Group.IsSolvable X := by
@@ -23,7 +18,7 @@ theorem not_isSolvable_of_block {X : Type} [Group X] {n : ℕ} (hn : 2 ≤ n)
   have hq : Group.IsSolvable (X ⧸ pCore 2 X) := inferInstance
   have hA : Group.IsSolvable (alternatingGroup (Fin (2 * n + 1))) :=
     Group.isSolvable_of_isSolvable_injective (f := f.symm.toMonoidHom) f.symm.injective
-  have := isPerfect_alternatingGroup_odd hn
+  have := isPerfect_alternatingGroup hn
   have hnt : Nontrivial (alternatingGroup (Fin (2 * n + 1))) :=
     alternatingGroup.nontrivial_of_three_le_card (by
       simp only [Nat.card_eq_fintype_card, Fintype.card_fin]

@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.GLTheoremA.S9.ClosingB
 public import CFSG.LocalAnalysis.GLTheoremA.S4S.Prop415Step10
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Finite_2
 
 public section
 
@@ -13,45 +15,6 @@ open CFSG.HardMathSupport.Solomon.LocalBalance (autBar barAut barOf)
 open scoped commutatorElement
 
 variable {G : Type} [Group G] [Finite G]
-
-private theorem closingC_top_eq_bot {Y : Type} [Group Y] (hO : GLAPPrimeCore 3 Y = ⊥) :
-    GLAPPrimeCoreOf 3 (⊤ : Subgroup Y) = ⊥ := by
-  have h5 := glaPPrimeCore_map_iso 3 (Subgroup.topEquiv : (⊤ : Subgroup Y) ≃* Y)
-  rw [hO] at h5
-  have h6 : GLAPPrimeCore 3 ↥(⊤ : Subgroup Y) = ⊥ :=
-    (Subgroup.map_eq_bot_iff_of_injective _ (Subgroup.topEquiv : (⊤ : Subgroup Y) ≃* Y).injective).1 h5
-  unfold GLAPPrimeCoreOf
-  rw [h6, Subgroup.map_bot]
-
-private theorem closingC_fixed_mul_pow {H : Type*} [Group H] {N : Subgroup H} {σ : H →* H}
-    (hσ : ∀ g, σ (σ g) = g) {k : ℕ} (hk : Nat.card N = 2 * k + 1) {g : H}
-    (hg : g⁻¹ * σ g ∈ N) :
-    σ (g * (g⁻¹ * σ g) ^ (k + 1)) = g * (g⁻¹ * σ g) ^ (k + 1) := by
-  have hnN : (g⁻¹ * σ g) ^ (2 * k + 1) = 1 := by
-    have h := pow_card_eq_one' (G := N) (x := ⟨g⁻¹ * σ g, hg⟩)
-    rw [hk] at h
-    simpa using congrArg Subtype.val h
-  have hσn : σ (g⁻¹ * σ g) = (g⁻¹ * σ g)⁻¹ := by
-    rw [map_mul, map_inv, hσ, mul_inv_rev, inv_inv]
-  have hσg : σ g = g * (g⁻¹ * σ g) := by group
-  generalize g⁻¹ * σ g = n at hnN hσn hσg ⊢
-  have key : n ^ (k + 1) * n ^ (k + 1) = n := by
-    rw [← pow_add, show k + 1 + (k + 1) = (2 * k + 1) + 1 by omega, pow_succ, hnN, one_mul]
-  rw [map_mul, map_pow, hσn, hσg, inv_pow, mul_assoc]
-  congr 1
-  rw [mul_inv_eq_iff_eq_mul]
-  exact key.symm
-
-private theorem closingC_exists_fixed_lift {H : Type*} [Group H] {N : Subgroup H} [N.Normal]
-    (hodd : Odd (Nat.card N)) {σ : H →* H} (hσ : ∀ g, σ (σ g) = g) (hN : N ≤ N.comap σ) {x : H ⧸ N}
-    (hx : QuotientGroup.map N N σ hN x = x) : ∃ g : H, σ g = g ∧ (g : H ⧸ N) = x := by
-  obtain ⟨g, rfl⟩ := QuotientGroup.mk_surjective x
-  obtain ⟨k, hk⟩ := hodd
-  have hg : g⁻¹ * σ g ∈ N := by
-    rw [QuotientGroup.map_mk] at hx
-    exact QuotientGroup.eq.mp hx.symm
-  refine ⟨g * (g⁻¹ * σ g) ^ (k + 1), closingC_fixed_mul_pow hσ hk hg, ?_⟩
-  rw [QuotientGroup.mk_mul, (QuotientGroup.eq_one_iff _).mpr (N.pow_mem hg _), mul_one]
 
 theorem normalizes_of_cent_involution {X K : Subgroup G} {z : G} (hK : GLAPComponent 3 X K)
     (hodd : Odd (Nat.card (GLAPPrimeCoreOf 3 X))) (hzK : z ∈ K) (hz2 : z ^ 2 = 1) (hz1 : z ≠ 1) :
@@ -116,7 +79,7 @@ theorem normalizes_of_cent_involution {X K : Subgroup G} {z : G} (hK : GLAPCompo
   have hY : GLAPPrimeCore 3 (↥X ⧸ GLAPPrimeCore 3 ↥X) = ⊥ :=
     CFSG.pPrimeCore_quotient_pPrimeCore_eq_bot 3
   have hzb_one : zb = 1 := by
-    have h := hMO.trans (hKO.trans (le_of_eq (closingC_top_eq_bot hY)))
+    have h := hMO.trans (hKO.trans (le_of_eq (HardMathSupport.Solomon.LocalBalance.Lemma53Ns.A4_core_top hY)))
     exact Subgroup.mem_bot.1 (h (Subgroup.mem_zpowers zb))
   have hzO : (⟨z, hzX⟩ : ↥X) ∈ GLAPPrimeCore 3 ↥X := (QuotientGroup.eq_one_iff _).1 hzb_one
   have hzO' : z ∈ GLAPPrimeCoreOf 3 X := ⟨⟨z, hzX⟩, hzO, rfl⟩
@@ -176,7 +139,7 @@ theorem barX_pCoreOf_two_le {X : Subgroup G} {z : G} (hzX : z ∈ X) (hz2 : z ^ 
         simp only [mul_inv_rev, hz'inv, mul_assoc]
       rw [e]
       exact hxmem
-    obtain ⟨g, hgσ, hgx⟩ := closingC_exists_fixed_lift hoddO hσ hN hfix
+    obtain ⟨g, hgσ, hgx⟩ := Sporadic.Recognition.JankoWong.KleinOrder.exists_fixed_lift hoddO hσ hN hfix
     refine ⟨g, ?_, hgx⟩
     have h1 : z' * g * z'⁻¹ = g := hgσ
     rw [hz'inv] at h1
@@ -467,7 +430,7 @@ theorem K_type (hc : S9Ctx G 3) (h1431 : I1431ClAt G) (hrank : GLATwoLocalRank 3
       le_antisymm (sup_le hJK (Subgroup.map_subtype_le _)) hcov
     obtain ⟨-, ⟨e⟩⟩ := cover_facts hp3 hJK hsup
     obtain ⟨f⟩ := nonempty_pSimple_congr e
-    exact catalogIs_mono (fun i hi => Or.inr (Or.inr (Or.inr (Or.inr (Or.inr hi)))))
+    exact S10.catalogIs_imp (fun i hi => Or.inr (Or.inr (Or.inr (Or.inr (Or.inr hi)))))
       ((catalogIs_congr f).1 hJt)
   · have h := h1431 a x K J ha3 (isKGroup_cx hc ha1) hxa hx3 hxna hK hxK hJ hJt hcov hrank.le
     obtain ⟨i, hi, e⟩ := h
@@ -503,12 +466,6 @@ theorem Z_le_centMod_of_table (htab : U4TableAt G) {q : ℕ} (hq : q.Prime) (hq2
   have hmem := barAut_mem_autBar (p := 3) hZN hw
   rw [hbot, Subgroup.mem_bot] at hmem
   exact centMod_iff.1 (centMod_of_barAut_eq_one (hZN hw) hmem)
-
-omit [Finite G] in
-theorem orderOf_eq_three {D : Subgroup G} (hD : IsElemAbelian 3 D) {a : G} (haD : a ∈ D)
-    (ha1 : a ≠ 1) : orderOf a = 3 := by
-  have : Fact (Nat.Prime 3) := ⟨by norm_num⟩
-  exact orderOf_eq_prime (hD.2 a haD) ha1
 
 theorem not_mem_zpowers_symm {a x : G} (ha3 : orderOf a = 3) (hx3 : orderOf x = 3)
     (hax : a ∉ Subgroup.zpowers x) : x ∉ Subgroup.zpowers a := by
@@ -561,18 +518,18 @@ theorem final_contra (hc : S9Ctx G 3) (hrank : GLATwoLocalRank 3 G = 4) (h183 : 
   obtain ⟨a, haD, ha1, hDa, hax, hS⟩ := exists_a_S hc hq hq2 hcfg hx1 hZne hZq hZz hZD hZO
   have hrk4 : GLATwoLocalRank 3 G ≤ 4 := hrank.le
   have hodd := odd_core_ca hc hrank hcfg haD
-  have ha3 : orderOf a = 3 := orderOf_eq_three hcfg.D_el haD ha1
-  have hx3 : orderOf x = 3 := orderOf_eq_three hcfg.D_el hxD hx1
+  have ha3 : orderOf a = 3 := Prop95Iv.g7_orderOf_eq_three hcfg.D_el haD ha1
+  have hx3 : orderOf x = 3 := Prop95Iv.g7_orderOf_eq_three hcfg.D_el hxD hx1
   have hxna : x ∉ Subgroup.zpowers a := not_mem_zpowers_symm ha3 hx3 hax
   have hxa : x ∈ cx a := by
     refine Subgroup.mem_centralizer_singleton_iff.2 ?_
-    exact isElemAbelian_commute hcfg.D_el hxD haD
+    exact RankThreeUC.S15.tiPair_comm hcfg.D_el hxD haD
   have hDa' : Subgroup.centralizer (D : Set G) = cx a ⊓ cx x := by
     rw [centralizer_eq_inf_of_gen (D := D) (u := a) (v := x) (by rw [← hDa, sup_comm])]
   have hKc := ja_single_cl hc h183 h112 hcfg.bs_bmax hcfg.D_le hcfg.D_el hcfg.D_card haD ha1
     hcfg.J_comp ⟨E₀, hcfg.E₀_le, hcfg.E₀_el, hcfg.E₀_card.ge⟩
   set K : Subgroup G := closureIn J (GLAPLayer 3 (cx a)) with hKdef
-  have hJK : J ≤ K := le_closureIn_self J _
+  have hJK : J ≤ K := T173S.le_closureIn_self J _
   have hzK : z ∈ K := hJK hcfg.z_J
   have hnorm : cx a ⊓ cx z ≤ Subgroup.normalizer (K : Set G) :=
     normalizes_of_cent_involution hKc hodd hzK hcfg.z_sq hcfg.z_ne

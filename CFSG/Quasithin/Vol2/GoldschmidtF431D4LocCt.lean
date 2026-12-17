@@ -2,6 +2,7 @@ module
 
 public import CFSG.LargeExtraspecial.S63CD4Class
 public import CFSG.Quasithin.Vol2.GoldschmidtF431D4LocBase
+import CFSG.Shared.Certificates.Kernel.D4.Card8078
 
 public section
 
@@ -78,7 +79,7 @@ theorem d4Ct_le_centralizer : d4Ct ≤ Subgroup.centralizer ({d4t} : Set D) := b
 
 theorem centralizer_d4t_eq :
     Subgroup.centralizer ({d4t} : Set D) = d4Ct := by
-  have : Finite D := Nat.finite_of_card_ne_zero (by rw [card_trialityGroup8]; norm_num)
+  have : Finite D := Nat.finite_of_card_ne_zero (by rw [CertificateChecks.KernelD4.card8078]; norm_num)
   refine (Subgroup.eq_of_le_of_card_ge d4Ct_le_centralizer ?_).symm
   rw [card_d4Ct]
   exact card_centralizer_d4t_le

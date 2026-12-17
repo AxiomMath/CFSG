@@ -3,7 +3,6 @@ module
 public import Certificates.Kernel.LocalQT.Base.SlpGen
 public meta import CFSG.LocalAnalysis.QuasithinUnique.K1.SporadicHSInputs
 public import CFSG.Assembly.LowTwoRankDefs
-public meta import CFSG.Foundations
 public meta import CFSG.GroupTheory.Fitting.CharacteristicP
 public meta import CFSG.LocalAnalysis.ComponentClassification.DisjointSolvableKernels
 public meta import CFSG.LocalAnalysis.ComponentClassification.LayerMultiplication
@@ -17,6 +16,7 @@ public meta import CFSG.LocalAnalysis.QuasithinUnique.K1.SporadicRep
 public meta import CFSG.Sporadic.HS
 public meta import CFSG.Sporadic.Th.F2Spec
 public meta import Certificates.Certificate113
+public meta import CFSG.Foundations.Catalog
 
 public section
 

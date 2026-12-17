@@ -2,6 +2,10 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.GSThmBCatalog81E6PXS
 public import CFSG.LocalAnalysis.ComponentClassification.CatLeafProofOddTriality
+import CFSG.Mathlib.Data.Nat.Prime.Defs
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
+import CFSG.Mathlib.GroupTheory.IsSubnormal
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -34,7 +38,7 @@ theorem compOrd_D4_outer
     rw [hβdef, ← map_pow, ← hα, pow_orderOf_eq_one, map_one]
   have hβo : β ∉ (MulAut.conj : C →* MulAut C).range := by
     change MulAut.congr e α ∉ OuterAutomorphisms.inner C
-    rw [LocalAnalysis.ComponentInitial.FixedFourGroup.congr_mem_inner_iff]
+    rw [HardMathSupport.Dickson.Sec6.I923.congr_mem_inner_iff_of_equiv]
     exact hαo
   obtain ⟨-, hex, ⟨Θ, hΘ, -, hker, hinv⟩, -⟩ :=
     odd_triality_exact_automorphism_normal_form hp hp2 hf M hM σ hσ
@@ -91,15 +95,15 @@ theorem compOrd_D4_outer
       (fixSubfieldRestrict σ δ).toRingHom) ≃* ↥(trialityFieldImage σ δ) :=
     (graphFixedRootGroup TwistTag.D4 (fixSubfield δ)
       (fixSubfieldRestrict σ δ).toRingHom).equivMapOfInjective _ (baseChangeGL_injective _)
-  have hY := LieType.CurtisTits.lieModel_of_mulEquiv e₁
+  have hY := LieModel.of_mulEquiv e₁
     (CatLeafProof.lieModel_graphFixedRootGroup_trialityD4_odd hp hp2 he1 hk'
       (fixSubfieldRestrict σ δ) (Or.inr hσ₀))
   have hnab' : ∃ a b : trialityFieldImage σ δ, a * b ≠ b * a := by
     obtain ⟨a, ha⟩ := not_forall.mp hnab
     obtain ⟨b, hb⟩ := not_forall.mp ha
     exact ⟨a, b, hb⟩
-  have hZ : center (trialityFieldImage σ δ) = ⊥ := center_eq_bot_of_simple hnab'
-  rw [card_centerQuotient_congr E, Nat.card_congr
+  have hZ : center (trialityFieldImage σ δ) = ⊥ := GorensteinWalter.Helpers.center_eq_bot_of_noncommutative hnab'
+  rw [card_quotient_center_congr E, Nat.card_congr
     ((QuotientGroup.quotientMulEquivOfEq hZ).trans QuotientGroup.quotientBot).toEquiv,
     GH74.card_of_lieModel_trialityD4 hp2 hY]
   exact hQ e' (by omega)
@@ -110,9 +114,9 @@ theorem p211For_D4 :
   intro X _ _ hsimp hC ⟨p', f', hp', hp2', hf', hLie⟩ p f hp hp2 hf a J D _ _ _ _ hJt _ hDJ
     hDsyl hbound b K hb hb1 hKC hK hKt
   exfalso
-  have hmodel := GH74.chevalleyExceptionalModel_of_lieModel (by decide) hLie
+  have hmodel := HarrisLit.T1.F3FG.lieModel_exceptional (by decide) hLie
   have hq'odd : Odd (p' ^ f') := (hp'.odd_of_ne_two hp2').pow
-  have hq'3 := CatLeafProof.three_le_pow_of_odd_prime hp' hp2' hf'
+  have hq'3 := three_le_prime_pow hp' hp2' hf'
   refine p211_of_outer (n := padicValNat 2 ((p' ^ f') ^ 2 - 1)) hC
     (LieType.Chevalley.exceptional_Chevalley_model_Schreier _ .trialityD4 p' f' (by decide)
       hmodel).1
@@ -122,7 +126,7 @@ theorem p211For_D4 :
     hDJ hDsyl hbound hb hb1 hKC hK hKt
   have he1 : 1 ≤ e' := by omega
   have hq0 : Odd (p' ^ e') := (hp'.odd_of_ne_two hp2').pow
-  have hq03 := CatLeafProof.three_le_pow_of_odd_prime hp' hp2' he1
+  have hq03 := three_le_prime_pow hp' hp2' he1
   show padicValNat 2 (Open.ordTrialityD4 (p' ^ e')) < 2 * padicValNat 2 ((p' ^ f') ^ 2 - 1)
   rw [v2_ordTrialityD4 hq0 hq03, he', pow_mul', v2_sq_sq_sub hq0 hq03]
   omega

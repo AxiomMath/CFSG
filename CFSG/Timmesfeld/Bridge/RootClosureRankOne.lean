@@ -7,6 +7,7 @@ public import CFSG.Timmesfeld.Bridge.Asc72Defs
 public import CFSG.Timmesfeld.Exceptional.CaseIThm31
 public import CFSG.Timmesfeld.Bridge.RootSetsSolv
 public import CFSG.Timmesfeld.Closure.MinCex
+import CFSG.Shared.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -17,45 +18,6 @@ open CFSG.Timmesfeld CFSG.Timmesfeld.Bridge
 section TwoQuotient
 
 variable {K : Type*} [Group K]
-
-theorem orderOf_mk_eq_of_odd {P : Subgroup K} [P.Normal] (hP : IsPGroup 2 P) {g : K}
-    (hg : Odd (orderOf g)) : orderOf (QuotientGroup.mk' P g) = orderOf g := by
-  refine Nat.dvd_antisymm (orderOf_map_dvd _ g) ?_
-  set k := orderOf (QuotientGroup.mk' P g)
-  have hk : g ^ k ∈ P := by
-    rw [← QuotientGroup.eq_one_iff, ← QuotientGroup.mk'_apply, map_pow]
-    exact pow_orderOf_eq_one _
-  obtain ⟨n, hn⟩ := hP ⟨g ^ k, hk⟩
-  have hn' : (g ^ k) ^ 2 ^ n = 1 := by simpa using congrArg Subtype.val hn
-  have hodd : Odd (orderOf (g ^ k)) := hg.of_dvd_nat (orderOf_pow_dvd k)
-  have h1 : orderOf (g ^ k) = 1 :=
-    Nat.Coprime.eq_one_of_dvd (Nat.Coprime.pow_right n (Nat.coprime_two_right.2 hodd))
-      (orderOf_dvd_of_pow_eq_one hn')
-  exact orderOf_dvd_of_pow_eq_one (orderOf_eq_one_iff.1 h1)
-
-theorem pCore_quotient_pCore_eq_bot : CFSG.pCore 2 (K ⧸ CFSG.pCore 2 K) = ⊥ := by
-  set N : Subgroup K := CFSG.pCore 2 K with hN
-  set M : Subgroup K := (CFSG.pCore 2 (K ⧸ N)).comap (QuotientGroup.mk' N) with hM
-  have hMp : IsPGroup 2 M := by
-    rintro ⟨k, hk⟩
-    obtain ⟨a, ha⟩ := (CFSG.pCore_isPGroup (G := K ⧸ N) (p := 2)) ⟨_, hk⟩
-    have h1 : k ^ 2 ^ a ∈ N := by
-      have := congrArg Subtype.val ha
-      simp only [Subgroup.coe_pow, Subgroup.coe_one] at this
-      rwa [← map_pow, QuotientGroup.mk'_apply, QuotientGroup.eq_one_iff] at this
-    obtain ⟨b, hb⟩ := (CFSG.pCore_isPGroup (G := K) (p := 2)) ⟨_, h1⟩
-    refine ⟨a + b, Subtype.ext ?_⟩
-    have := congrArg Subtype.val hb
-    simp only [Subgroup.coe_pow, Subgroup.coe_one] at this ⊢
-    rw [pow_add, pow_mul]
-    exact this
-  have hMn : M.Normal := Subgroup.Normal.comap CFSG.pCore_normal _
-  have hMN : M ≤ N := le_sSup ⟨hMn, hMp⟩
-  rw [eq_bot_iff]
-  intro y hy
-  obtain ⟨k, rfl⟩ := QuotientGroup.mk'_surjective N y
-  rw [Subgroup.mem_bot, QuotientGroup.mk'_apply, QuotientGroup.eq_one_iff]
-  exact hMN hy
 
 end TwoQuotient
 
@@ -247,7 +209,7 @@ theorem opposite_mk_iff (hD : IsRootInvolutionSet D) (hN : ∀ g y : G, y ∈ D 
         map_one]
     have hsq : (π (e * f)) ^ 2 = 1 := by
       rw [map_mul]
-      exact (commute_iff_mul_sq_eq_one he2 (by rw [← map_mul, hf2, map_one])).1 hc
+      exact (commute_iff_sq_eq_one he2 (by rw [← map_mul, hf2, map_one])).1 hc
     have hdvd := orderOf_dvd_of_pow_eq_one hsq
     rw [hord] at hdvd
     have h1 : orderOf (e * f) = 1 := Nat.Coprime.eq_one_of_dvd (Nat.coprime_two_right.2 ho) hdvd
@@ -268,27 +230,9 @@ theorem exists_collinear_pair (hclass : ∃ d₀ : K, F = {g | IsConj d₀ g})
     mul_sq_mem_of_orderOf_eq_four hclass hF hd he h4⟩
   have hde : Commute d e := by rw [heq]; exact hew.symm
   have hdvd := orderOf_dvd_of_pow_eq_one
-    ((commute_iff_mul_sq_eq_one (hF.mul_self_eq_one hd) (hF.mul_self_eq_one he)).1 hde)
+    ((commute_iff_sq_eq_one (hF.mul_self_eq_one hd) (hF.mul_self_eq_one he)).1 hde)
   rw [h4] at hdvd
   exact absurd hdvd (by decide)
-
-theorem odd_card_center [Finite K] (h2 : ∀ N : Subgroup K, N.Normal → IsPGroup 2 N → N = ⊥) :
-    Odd (Nat.card (Subgroup.center K)) := by
-  rw [Nat.odd_iff, ← Nat.two_dvd_ne_zero]
-  intro hdvd
-  obtain ⟨z, hz⟩ := exists_prime_orderOf_dvd_card' 2 hdvd
-  have hz' : orderOf (z : K) = 2 := by rwa [Subgroup.orderOf_coe]
-  have hnormal : (Subgroup.zpowers (z : K)).Normal := by
-    refine ⟨fun x hx g => ?_⟩
-    obtain ⟨i, rfl⟩ := Subgroup.mem_zpowers_iff.mp hx
-    rw [Subgroup.mem_center_iff.mp (Subgroup.zpow_mem _ z.2 i) g, mul_inv_cancel_right]
-    exact hx
-  have hp : IsPGroup 2 (Subgroup.zpowers (z : K)) :=
-    IsPGroup.of_card (n := 1) (by rw [Nat.card_zpowers, hz', pow_one])
-  have hbot := h2 _ hnormal hp
-  rw [Subgroup.zpowers_eq_bot] at hbot
-  rw [hbot, orderOf_one] at hz'
-  exact absurd hz' (by decide)
 
 theorem not_mem_center (hclass : ∃ d₀ : K, F = {g | IsConj d₀ g}) (hF : IsRootInvolutionSet F)
     (hnd : ∃ d ∈ F, ∃ e ∈ F, orderOf (d * e) = 4) :
@@ -302,7 +246,7 @@ theorem not_mem_center (hclass : ∃ d₀ : K, F = {g | IsConj d₀ g}) (hF : Is
     exact hdc
   have hde : Commute d' e := (Subgroup.mem_center_iff.mp (hcomm d' hd') e).symm
   have hdvd := orderOf_dvd_of_pow_eq_one
-    ((commute_iff_mul_sq_eq_one (hF.mul_self_eq_one hd') (hF.mul_self_eq_one he)).1 hde)
+    ((commute_iff_sq_eq_one (hF.mul_self_eq_one hd') (hF.mul_self_eq_one he)).1 hde)
   rw [h4] at hdvd
   exact absurd hdvd (by decide)
 
@@ -316,7 +260,7 @@ theorem hyp_quotient_center [Finite K] (hclass : ∃ d₀ : K, F = {g | IsConj d
   have hFZ := not_mem_center hclass hF hnd
   obtain ⟨h1, h2', h3, h4⟩ := Moufang.quotient_rootClass Z hclass hF hgen hnd hFZ
   obtain ⟨u₁, hu₁, u₂, hu₂, hne, hc, hu₃⟩ := exists_collinear_pair hclass hF hnd
-  have hZodd := odd_card_center h2
+  have hZodd := CGT.Timmesfeld75.odd_card_center h2
   have hpre : ∀ N : Subgroup (K ⧸ Z), N.Normal → N.comap π ≤ Z → N = ⊥ := by
     intro N _ hle
     rw [eq_bot_iff]
@@ -396,7 +340,7 @@ theorem opposite_mk_center_iff (hF : IsRootInvolutionSet F) {e f : K} (he : e �
     refine ⟨fun hc => hnc ?_, ho.of_dvd_nat (orderOf_map_dvd π _)⟩
     have hsq : (π (e * f)) ^ 2 = 1 := by
       rw [map_mul]
-      exact (commute_iff_mul_sq_eq_one (by rw [← map_mul, he2, map_one])
+      exact (commute_iff_sq_eq_one (by rw [← map_mul, he2, map_one])
         (by rw [← map_mul, hF.mul_self_eq_one hf, map_one])).1 hc
     have h1 : orderOf (π (e * f)) = 1 :=
       Nat.Coprime.eq_one_of_dvd (Nat.coprime_two_right.2 (ho.of_dvd_nat
@@ -454,7 +398,7 @@ theorem commute_iff_not_opposite {K : Type*} [Group K] {F : Set K} (hF : Asc72.I
     apply hnc
     have ha2 : a * a = 1 := by rw [← sq, ← hF.1 a ha, pow_orderOf_eq_one]
     have hb2 : b * b = 1 := by rw [← sq, ← hF.1 b hb, pow_orderOf_eq_one]
-    exact (commute_iff_mul_sq_eq_one ha2 hb2).2 (orderOf_dvd_iff_pow_eq_one.1 h2)
+    exact (commute_iff_sq_eq_one ha2 hb2).2 (orderOf_dvd_iff_pow_eq_one.1 h2)
   · exact ho
 
 theorem rankOneShape_quotient (h120 : RootGenQuotientStmt) {G : Type} [Group G] {D : Set G}
@@ -486,7 +430,7 @@ theorem rankOneShape_quotient (h120 : RootGenQuotientStmt) {G : Type} [Group G] 
   have hgenB : Subgroup.closure (barClass X x) = ⊤ := by
     rw [barClass, ← MonoidHom.map_closure, hgen,
       Subgroup.map_top_of_surjective _ (QuotientGroup.mk'_surjective _)]
-  have hO2 : CFSG.pCore 2 (X ⧸ CFSG.pCore 2 X) = ⊥ := pCore_quotient_pCore_eq_bot
+  have hO2 : CFSG.pCore 2 (X ⧸ CFSG.pCore 2 X) = ⊥ := RankThree.PartTwo.Sec15.SimsBaumann.sbl2cyc_pCore_quotient
   have hO2' : ∀ N : Subgroup (X ⧸ CFSG.pCore 2 X), N.Normal → IsPGroup 2 N → N = ⊥ :=
     fun N hNn hNp => eq_bot_iff.2 (hO2 ▸ le_sSup ⟨hNn, hNp⟩)
   have hmemS : ∀ s (hs : s ∈ S), (⟨s, hSX s hs⟩ : X) ∈ subClass X x := fun s hs =>

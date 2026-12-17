@@ -6,6 +6,7 @@ public import CFSG.Certificates.Kernel.Griess13.SLPTextSound
 public import CFSG.HardMathSupport.Timmesfeld.SporadicBalance.Fi24SevenInputs
 import all Init.Data.String.Slice
 import all Init.Data.String.Search
+import all Init.Data.String.Slice.Numeric
 
 public section
 
@@ -25,10 +26,6 @@ theorem toNat!_natC (n : Nat) : (String.ofList (natC n)).toNat! = n := by
   apply slice_toNat!_of
   rw [String.toNat?_toSlice]
   exact natC_toNat n
-
-theorem splitOn_comma' (cs : List Char) :
-    (String.ofList cs).splitOn "," = (cs.splitOn ',').map String.ofList :=
-  splitOn_one "," ',' rfl rfl (by decide) rfl (by decide) cs
 
 theorem natC_cons (n : Nat) : ∃ d ds, natC n = d :: ds ∧ d ≠ '-' := by
   obtain ⟨d, ds, e⟩ : ∃ d ds, natC n = d :: ds := by
@@ -131,7 +128,7 @@ theorem parse_wordC (w : List Nat) :
   · have hne : (String.ofList (wordC w)).isEmpty = false := by
       rw [String.isEmpty_eq_false_iff, Ne, String.ofList_eq_empty_iff, wordC_eq_nil]
       exact hw
-    rw [hne, ite_eq_right (by simp), splitOn_comma', wordC, List.splitOn_intercalate ',' (fun l hl => by
+    rw [hne, ite_eq_right (by simp), Co1P.splitOn_comma, wordC, List.splitOn_intercalate ',' (fun l hl => by
         obtain ⟨c, -, rfl⟩ := List.mem_map.1 hl
         exact (codeC_ok c).not_mem (by decide) (by simp)) (by simpa using hw),
       List.map_map, List.map_map]
@@ -179,7 +176,7 @@ theorem parse_pairC (p : Nat × List Nat) :
         cases l with
         | nil => simp [natC_ne_nil] at h
         | cons n' l => simp [List.intercalate_cons_cons, natC_ne_nil] at h
-    rw [hne, ite_eq_right (by simp), splitOn_comma', List.splitOn_intercalate ',' (fun m hm => by
+    rw [hne, ite_eq_right (by simp), Co1P.splitOn_comma, List.splitOn_intercalate ',' (fun m hm => by
         obtain ⟨n, -, rfl⟩ := List.mem_map.1 hm
         exact (natC_ok [] n).not_mem (by decide) (by simp)) (by simpa using hl0),
       List.map_map, List.map_map]

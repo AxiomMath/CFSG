@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.SeitzReduction.OmegaPilotResidualFRRoot
 public import CFSG.LocalAnalysis.SeitzReduction.LinearPilotRigidityStd
 public import CFSG.LocalAnalysis.SeitzReduction.OmegaPilotResidualFRBasic
+import CFSG.Shared.LocalAnalysis.SeitzReduction.LinearPilotRigidityFieldRigid
 
 public section
 
@@ -50,9 +51,9 @@ theorem symmetryCore_eq_and_mulEquiv (hK : Nat.card K = 2 ^ f) (hn : 5 ≤ n)
     (k := K) (by omega) (by omega)
   have e : ↥(autFixSubgroup (symmetryAut (coordinateQuadPlus n K) v)) ≃*
       StatedProj (StatedSp (n - 1) K) :=
-    (MulEquiv.subgroupCongr (autFixSubgroup_eq_fixedSubgroup' _)).trans (ε.trans
+    (MulEquiv.subgroupCongr (LinearPilot.autFixSubgroup_eq_fixedSubgroup _)).trans (ε.trans
       ((QuotientGroup.quotientMulEquivOfEq
-        (CFSG.Timmesfeld.ClassicalOrders.statedScalars_subgroupOf_statedSp_eq_bot
+        (SectionRank.EvenCover.statedScalars_subgroupOf_statedSp_eq_bot
           (n - 1))).trans QuotientGroup.quotientBot).symm)
   have hFperf : Group.IsPerfect ↥(autFixSubgroup (symmetryAut (coordinateQuadPlus n K) v)) :=
     Group.IsPerfect.ofSurjective (f := e.symm.toMonoidHom) e.symm.surjective
@@ -64,13 +65,6 @@ theorem outerCommutative_symmetryCore (hK : Nat.card K = 2 ^ f) (hn : 5 ≤ n)
   obtain ⟨heq, ⟨e⟩⟩ := symmetryCore_eq_and_mulEquiv hK hn hv
   exact outerCommutative_of_mulEquiv ((MulEquiv.subgroupCongr heq).trans e)
     (outerCommutative_statedProj_statedSp (by omega : 3 ≤ n - 1))
-
-omit [Finite K] [CharP K 2] in
-theorem ne_zero_of_quad_eq_one {d : ℕ} {Q : QuadraticForm K (Fin d → K)} {v : Fin d → K}
-    (hv : Q v = 1) : v ≠ 0 := by
-  rintro rfl
-  rw [QuadraticMap.map_zero] at hv
-  exact zero_ne_one hv
 
 omit [CharP K 2] in
 theorem exists_symmetryCore_eq_map (hn : 5 ≤ n) {v₀ v : Fin (2 * n) → K}

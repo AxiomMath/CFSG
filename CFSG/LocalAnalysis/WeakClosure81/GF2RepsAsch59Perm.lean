@@ -9,6 +9,8 @@ import CFSG.LocalAnalysis.RankThreeTheoremC.GL83Generic4_1P3SylowKleinTools
 import CFSG.GF2Type.Smith1979W3.CaseD.Jordan
 import CFSG.LocalAnalysis.OddStandard.Solomon75Sec5OneCount2
 public import CFSG.Sporadic.Schreier.J4SSylowBase
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating.Simple
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.ZGroup
 
 public section
 
@@ -93,7 +95,7 @@ theorem exists_isThreeCycle_mul_ne_mul {Ω : Type*} [Fintype Ω] [DecidableEq Ω
 
 theorem exists_isThreeCycle_support_subset_of_card_four {Ω : Type*} [Fintype Ω] [DecidableEq Ω]
     {B : Finset Ω} (hB : B.card = 4) :
-    ∃ c : Perm Ω, c.IsThreeCycle ∧ c.support ⊆ B := by
+    ∃ c : Perm Ω, c.IsThreeCycle ∧ c.supportFinset ⊆ B := by
   have h0 : 0 < B.card := by omega
   obtain ⟨a, ha⟩ := Finset.card_pos.mp h0
   have h1 : 1 < (B.erase a).card := by
@@ -109,8 +111,8 @@ theorem exists_isThreeCycle_support_subset_of_card_four {Ω : Type*} [Fintype Ω
   have hcb : c ≠ b := (Finset.mem_erase.mp hc).1
   refine ⟨Equiv.swap a b * Equiv.swap a c,
     Equiv.Perm.isThreeCycle_swap_mul_swap_same (Ne.symm hba) (Ne.symm hca) (Ne.symm hcb), ?_⟩
-  refine (Equiv.Perm.support_mul_le _ _).trans ?_
-  rw [Equiv.Perm.support_swap (Ne.symm hba), Equiv.Perm.support_swap (Ne.symm hca)]
+  refine (Equiv.Perm.supportFinset_mul_subset _ _).trans ?_
+  rw [Equiv.Perm.supportFinset_swap (Ne.symm hba), Equiv.Perm.supportFinset_swap (Ne.symm hca)]
   intro x hx
   rw [Finset.mem_union, Finset.mem_insert, Finset.mem_singleton, Finset.mem_insert,
     Finset.mem_singleton] at hx
@@ -139,7 +141,7 @@ theorem exists_sup_eq_of_card {Ω : Type*} [Fintype Ω] [DecidableEq Ω]
   have h4B : ∀ B ∈ ℬ, B.card = 4 := fun B hB => (hB4 B hB).1
   let R : Finset Ω := Finset.univ \ ℬ.biUnion id
   let parts : Finset (Finset Ω) := insert R ℬ
-  let S : Set (Perm Ω) := {g : Perm Ω | g.IsThreeCycle ∧ ∃ P ∈ parts, g.support ⊆ P}
+  let S : Set (Perm Ω) := {g : Perm Ω | g.IsThreeCycle ∧ ∃ P ∈ parts, g.supportFinset ⊆ P}
   let Y : Subgroup (Perm Ω) := Subgroup.closure S ⊔ T
   let X : Subgroup (Perm Ω) := Subgroup.centralizer {σ} ⊓ G
   have hRmod : R.card = Fintype.card Ω % 4 := by
@@ -206,7 +208,7 @@ theorem exists_sup_eq_of_card {Ω : Type*} [Fintype Ω] [DecidableEq Ω]
     have hAsolv : Group.IsSolvable ↥(alternatingGroup Ω) :=
       @Group.isSolvable_of_isSolvable_injective ↥(alternatingGroup Ω) ↥G _
         _ (Subgroup.inclusion hAG) (Subgroup.inclusion_injective hAG) hsol
-    exact CFSG.OddStandard.Solomon75.not_isSolvable_alternatingGroup' (by omega) hAsolv
+    exact GH74.GLS.Stage2.Signalizer.Ivk8.BT.ResA7.not_isSolvable_alternatingGroup_of_card (by omega) hAsolv
   have hYlt : Y < G := by
     refine lt_of_le_of_ne hYG ?_
     intro hYG'
@@ -219,13 +221,13 @@ theorem exists_sup_eq_of_card {Ω : Type*} [Fintype Ω] [DecidableEq Ω]
   obtain ⟨B0, hB0⟩ := hBnonempty
   have hB0card : B0.card = 4 := h4B B0 hB0
   have hB0σ : ∀ x ∈ B0, σ x ∈ B0 := (hB4 B0 hB0).2
-  have hSY : ∀ g : Perm Ω, g.IsThreeCycle → g.support ⊆ B0 → g ∈ Y := by
+  have hSY : ∀ g : Perm Ω, g.IsThreeCycle → g.supportFinset ⊆ B0 → g ∈ Y := by
     intro g hg3 hgsupp
     exact Subgroup.mem_sup_left (Subgroup.subset_closure ⟨hg3, ⟨B0, by
       dsimp only [parts]
       exact Finset.mem_insert_of_mem hB0, hgsupp⟩⟩)
   have hRY : ∀ ω, σ ω = ω → ∃ R' : Finset Ω, ω ∈ R' ∧ R'.card = 3 ∧
-      ∀ g : Perm Ω, g.IsThreeCycle → g.support ⊆ R' → g ∈ Y := by
+      ∀ g : Perm Ω, g.IsThreeCycle → g.supportFinset ⊆ R' → g ∈ Y := by
     intro ω hω
     have hodd := odd_card_of_involution hσ hfix hω
     have hRcard3 : R.card = 3 := by
@@ -295,7 +297,7 @@ theorem exists_isSolvable_two_le_pRank_three {Ω : Type*} [Fintype Ω] [Decidabl
   have h4B : ∀ B ∈ ℬ, B.card = 4 := fun B hB => (hB4 B hB).1
   let R : Finset Ω := Finset.univ \ ℬ.biUnion id
   let parts : Finset (Finset Ω) := insert R ℬ
-  let S : Set (Perm Ω) := {g : Perm Ω | g.IsThreeCycle ∧ ∃ P ∈ parts, g.support ⊆ P}
+  let S : Set (Perm Ω) := {g : Perm Ω | g.IsThreeCycle ∧ ∃ P ∈ parts, g.supportFinset ⊆ P}
   let Y : Subgroup (Perm Ω) := Subgroup.closure S ⊔ T
   have hRmod : R.card = Fintype.card Ω % 4 := by
     dsimp only [R]
@@ -361,7 +363,7 @@ theorem exists_isSolvable_two_le_pRank_three {Ω : Type*} [Fintype Ω] [Decidabl
     have hAsolv : Group.IsSolvable ↥(alternatingGroup Ω) :=
       @Group.isSolvable_of_isSolvable_injective ↥(alternatingGroup Ω) ↥G _
         _ (Subgroup.inclusion hAG) (Subgroup.inclusion_injective hAG) hsol
-    exact CFSG.OddStandard.Solomon75.not_isSolvable_alternatingGroup' (by omega) hAsolv
+    exact GH74.GLS.Stage2.Signalizer.Ivk8.BT.ResA7.not_isSolvable_alternatingGroup_of_card (by omega) hAsolv
   have hYlt : Y < G := by
     refine lt_of_le_of_ne hYG ?_
     intro hYG'
@@ -379,11 +381,11 @@ theorem exists_isSolvable_two_le_pRank_three {Ω : Type*} [Fintype Ω] [Decidabl
   obtain ⟨c₂, hc₂3, hc₂supp⟩ :=
     exists_isThreeCycle_support_subset_of_card_four (h4B B₂ hB₂)
   have hdisjB : Disjoint B₁ B₂ := hBdisj hB₁ hB₂ hBne
-  have hdisjSupp : Disjoint c₁.support c₂.support :=
+  have hdisjSupp : Disjoint c₁.supportFinset c₂.supportFinset :=
     Finset.disjoint_of_subset_left hc₁supp
       (Finset.disjoint_of_subset_right hc₂supp hdisjB)
   have hdisjPerm : c₁.Disjoint c₂ :=
-    Equiv.Perm.disjoint_iff_disjoint_support.mpr hdisjSupp
+    Equiv.Perm.disjoint_iff_disjoint_supportFinset.mpr hdisjSupp
   have hc₁Y : c₁ ∈ Y :=
     Subgroup.mem_sup_left (Subgroup.subset_closure ⟨hc₁3, ⟨B₁, by
       dsimp only [parts]

@@ -1,6 +1,8 @@
 module
 
 public import CFSG.Assembly.OrderReductions.FrattiniAutomorphisms
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Cyclic_2
 
 public section
 
@@ -55,11 +57,6 @@ theorem isSolvable_of_forall_isPerfect {G : Type*} [Group G] [Finite G]
   have h1 := hcard (Nat.card G + 1)
   have h2 := Nat.card_pos (α := ↥(Subgroup.derivedSeries G (Nat.card G + 1)))
   omega
-
-theorem mulAut_comm_of_isCyclic {C : Type*} [Group C] [IsCyclic C] (α β : MulAut C) :
-    α * β = β * α := by
-  apply (IsCyclic.mulAutMulEquiv C).injective
-  rw [map_mul, map_mul, mul_comm]
 
 theorem isSolvable_of_stabilizes {E : Type*} [Group E] (hE : ∀ a b : E, a * b = b * a)
     (L : Subgroup E) [L.Normal] [IsCyclic L] [IsCyclic (E ⧸ L)] (Γ : Subgroup (MulAut E))

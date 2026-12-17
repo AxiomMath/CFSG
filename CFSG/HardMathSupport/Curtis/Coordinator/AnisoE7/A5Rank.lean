@@ -5,6 +5,7 @@ public import CFSG.LieType.SeitzGeneration.Defs
 public import CFSG.LocalAnalysis.ComponentClassification.ClassicalModelStatedBridge
 public import CFSG.LocalAnalysis.QuasithinUnique.SQTK.UnitaryTauCeti
 public import CFSG.RankThree.PartTwo.Census.OddClassical.UnitaryWitness
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
 
 public section
 
@@ -132,15 +133,6 @@ theorem not_dvd_of_dvd_phiSix {p q : ℕ} (hp : p.Prime) (hp3 : p ≠ 3)
   · rw [key _ (Nat.one_le_pow _ _ (Nat.one_le_pow _ _ hqpos))]
     push_cast
     exact hq4
-
-theorem ne_two_of_dvd_phiSix {p q : ℕ} (hpq : p ∣ q ^ 2 - q + 1) : p ≠ 2 := by
-  rintro rfl
-  have hle : q ≤ q ^ 2 := Nat.le_self_pow two_ne_zero q
-  have h0 := (ZMod.natCast_eq_zero_iff _ 2).2 hpq
-  rw [Nat.cast_add, Nat.cast_sub hle, Nat.cast_pow, Nat.cast_one] at h0
-  generalize (q : ZMod 2) = x at h0
-  revert x
-  decide
 
 end Numerics
 

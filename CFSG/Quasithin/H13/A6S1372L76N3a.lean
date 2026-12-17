@@ -3,6 +3,7 @@ module
 public import CFSG.Quasithin.H13.A6S1372L76P2
 public import CFSG.Quasithin.H13.A6S1372L76W
 public import CFSG.Quasithin.H13.A6S1372L76F
+import CFSG.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
 
 public section
 
@@ -43,11 +44,6 @@ open scoped Pointwise IsMulCommutative
             ((fsuV1 T V).subgroupOf (conjClosure S.V3 H)))) 3 1
 
 namespace A6L76N3
-
-theorem card_GL3_two {F : Type} [Field F] [Fintype F] (hF : Fintype.card F = 2) :
-    Nat.card (GL (Fin 3) F) = 168 := by
-  rw [Matrix.card_GL_field, hF, Fin.prod_univ_three]
-  norm_num
 
 theorem pRank_three_le_one {F : Type} [Field F] [Finite F] (hF : Nat.card F = 2)
     (X : Subgroup (GL (Fin 3) F)) : CFSG.Open.pRank 3 (⊤ : Subgroup ↥X) ≤ 1 := by

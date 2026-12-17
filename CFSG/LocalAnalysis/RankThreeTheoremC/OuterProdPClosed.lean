@@ -2,6 +2,9 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.OuterAutomorphisms
 import CFSG.LocalAnalysis.ComponentClassification.AutL2FactsSquareProd
+import CFSG.Shared.LocalAnalysis.ComponentClassification.AutL2FactsSquareProd
+import CFSG.Shared.LocalAnalysis.ComponentClassification.OuterAutomorphisms
+import CFSG.Shared.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -18,30 +21,9 @@ private theorem mem_sylow_of_pow_eq_one {G : Type*} [Group G] {p : ℕ} [Fact p.
   rw [S.maximal_isPGroup.eq_of_le T.isPGroup (S.isPGroup.le_sylow_of_normal T)]
   exact hT (Subgroup.mem_zpowers x)
 
-private theorem exists_pow_eq_one_of_mem {G : Type*} [Group G] {p : ℕ} {H : Subgroup G}
-    (hH : IsPGroup p H) {x : G} (hx : x ∈ H) : ∃ k : ℕ, x ^ p ^ k = 1 := by
-  obtain ⟨k, hk⟩ := hH ⟨x, hx⟩
-  exact ⟨k, by simpa using congrArg Subtype.val hk⟩
-
 variable {L : Type*} [Group L]
 
-private theorem simpleCentreless_of_simple [IsSimpleGroup L] (hLnab : ∃ a b : L, a * b ≠ b * a) :
-    SimpleCentreless L := by
-  obtain ⟨a, b, hab⟩ := hLnab
-  refine ⟨fun N _ => IsSimpleGroup.eq_bot_or_eq_top_of_normal N, fun z hz => ?_, ⟨a, ?_⟩⟩
-  · rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal (Subgroup.center L) with h | h
-    · have hz' : z ∈ Subgroup.center L := Subgroup.mem_center_iff.mpr fun g => (hz g).symm
-      rwa [h, Subgroup.mem_bot] at hz'
-    · have ha : a ∈ Subgroup.center L := h ▸ Subgroup.mem_top a
-      exact absurd (Subgroup.mem_center_iff.mp ha b).symm hab
-  · rintro rfl
-    exact hab (by rw [one_mul, mul_one])
-
 variable [Finite L]
-
-private theorem inner_le_presSub : inner (L × L) ≤ presSub L := by
-  rintro _ ⟨g, rfl⟩
-  exact ⟨fun s => by simp [MulAut.conj_apply], fun t => by simp [MulAut.conj_apply]⟩
 
 private theorem mem_presSub_or_swaps (hS : SimpleCentreless L) (φ : MulAut (L × L)) :
     φ ∈ presSub L ∨ ((∀ s, (φ (s, 1)).1 = 1) ∧ ∀ t, (φ (1, t)).2 = 1) := by
@@ -89,15 +71,6 @@ private theorem mem_presSub_of_pow_mem_inner (hS : SimpleCentreless L) {φ : Mul
   · exact hφ
   · obtain ⟨k, rfl⟩ := hn
     exact (not_swaps_of_mem_presSub hS (inner_le_presSub h) (swaps_pow_odd hφ k)).elim
-
-private theorem mem_inner_of_fstHom_sndHom (φ : presSub L) (h1 : fstHom φ ∈ inner L)
-    (h2 : sndHom φ ∈ inner L) : (φ : MulAut (L × L)) ∈ inner (L × L) := by
-  obtain ⟨a, ha⟩ := h1
-  obtain ⟨b, hb⟩ := h2
-  refine ⟨(a, b), MulEquiv.ext fun x => ?_⟩
-  obtain ⟨s, t⟩ := x
-  rw [presSub_apply, ← ha, ← hb]
-  simp [MulAut.conj_apply]
 
 private theorem fstHom_sndHom_mem_inner {φ : presSub L}
     (h : (φ : MulAut (L × L)) ∈ inner (L × L)) : fstHom φ ∈ inner L ∧ sndHom φ ∈ inner L := by

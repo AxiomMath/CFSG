@@ -164,18 +164,18 @@ theorem component_section (hQ : QuadBestOffendersNormalize k V)
     intro B
     show weight ((MonoidHom.id (V ≃ₗ[k] V)).comp A.subtype) B ≤
       weight ((MonoidHom.id (V ≃ₗ[k] V)).comp A.subtype) ⊤
-    rw [weight_comp_subtype, weight_comp_subtype, map_subtype_top]
+    rw [weight_comp_subtype, weight_comp_subtype, LieType.Chevalley.RootWeightDatum.top_map_subtype_eq]
     exact hmax _ (Subgroup.map_subtype_le B)
   have hstrictρ : ∀ B : Subgroup ↥A, ⊥ < B → B < ⊤ → weight ρA B < weight ρA ⊤ := by
     intro B hB1 hB2
     show weight ((MonoidHom.id (V ≃ₗ[k] V)).comp A.subtype) B <
       weight ((MonoidHom.id (V ≃ₗ[k] V)).comp A.subtype) ⊤
-    rw [weight_comp_subtype, weight_comp_subtype, map_subtype_top]
+    rw [weight_comp_subtype, weight_comp_subtype, LieType.Chevalley.RootWeightDatum.top_map_subtype_eq]
     refine hstrict _ ?_ ?_
     · rw [bot_lt_iff_ne_bot, Ne, Subgroup.map_eq_bot_iff_of_injective B A.subtype_injective]
       exact bot_lt_iff_ne_bot.1 hB1
     · exact ((Subgroup.map_lt_map_iff_of_injective A.subtype_injective).2 hB2).trans_eq
-        (map_subtype_top A)
+        (LieType.Chevalley.RootWeightDatum.top_map_subtype_eq A)
   have hWA : commSub ρA ⊤ I ≠ ⊥ := by
     intro h
     have hAtriv : ∀ a ∈ A, ∀ u ∈ I, a u = u := fun a ha u hu =>
@@ -193,7 +193,7 @@ theorem component_section (hQ : QuadBestOffendersNormalize k V)
     let ρ' : ↥AI →* (↥I ≃ₗ[k] ↥I) := (MonoidHom.id (↥I ≃ₗ[k] ↥I)).comp AI.subtype
     have hρ'w : weight ρ' ⊤ = weight (MonoidHom.id (↥I ≃ₗ[k] ↥I)) AI := by
       show weight ((MonoidHom.id (↥I ≃ₗ[k] ↥I)).comp AI.subtype) ⊤ = _
-      rw [weight_comp_subtype, map_subtype_top]
+      rw [weight_comp_subtype, LieType.Chevalley.RootWeightDatum.top_map_subtype_eq]
     have hZ' : ∀ x : ↥AI, ∀ z ∈ fixIn L I, ρ' x z ∈ fixIn L I := by
       rintro ⟨_, a, rfl⟩ z hz
       exact fixIn_invariant hAL hinvA a z hz

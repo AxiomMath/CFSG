@@ -3,6 +3,8 @@ module
 public import CFSG.Timmesfeld.Bridge.RootSetsConn14
 public import CFSG.Timmesfeld.Bridge.OddTranspQ
 public import CFSG.Timmesfeld.Bridge.RootSetsConn13
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
 
 public section
 
@@ -12,15 +14,6 @@ open CFSG.Timmesfeld CFSG.Timmesfeld.Connectivity
 open scoped commutatorElement
 
 variable {G : Type} [Group G] {D : Set G}
-
-theorem eq_one_or_eq_of_mem_zpowers {K : Type*} [Group K] {t y : K} (ht : t * t = 1)
-    (hy : y ∈ Subgroup.zpowers t) : y = 1 ∨ y = t := by
-  obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.1 hy
-  obtain ⟨m, rfl | rfl⟩ := Int.even_or_odd' k
-  · left
-    rw [zpow_mul, zpow_two, ht, one_zpow]
-  · right
-    rw [zpow_add_one, zpow_mul, zpow_two, ht, one_zpow, one_mul]
 
 namespace Step6
 
@@ -49,7 +42,7 @@ theorem exists_mem_sylow_not_mem (hC : ConnCex D) (h : Step6 D a b c x z P) (S :
   have hc : Commute d e := (Commute.conj_iff g).1
     (h.commute_of_mem hC (hN g d hd) (hN g e he) hdP heP)
   have hdvd : orderOf (d * e) ∣ 2 :=
-    orderOf_dvd_of_pow_eq_one ((commute_iff_mul_sq_eq_one hd2 he2).1 hc)
+    orderOf_dvd_of_pow_eq_one ((commute_iff_sq_eq_one hd2 he2).1 hc)
   rw [h4] at hdvd
   exact absurd (Nat.le_of_dvd two_pos hdvd) (by norm_num)
 
@@ -119,7 +112,7 @@ theorem commutatorElement_eq (hC : ConnCex D) (h : Step6 D a b c x z P) {t : G} 
   have hN := hC.setting.normal
   set tX : lsub D x P := ⟨t, mem_lsub_of_mem ht htP⟩ with htX
   have ht2 : tX * tX = 1 := Subtype.ext (hD.mul_self_eq_one ht)
-  rcases eq_one_or_eq_of_mem_zpowers ht2 hy with rfl | rfl
+  rcases mem_zpowers_involution ht2 hy with rfl | rfl
   · left
     rw [commutatorElement_one_right]
     rfl

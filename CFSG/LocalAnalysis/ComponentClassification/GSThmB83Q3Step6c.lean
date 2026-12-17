@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentClassification.GSThmB83Q3Step6
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -290,13 +291,13 @@ theorem aE_conj (hq : h.IsQ3) (hF : Cat8.Q3Facts) {e : X} (he : e ∈ d.E)
       rwa [mul_inv_cancel_right] at this
     exact H.a_not_mem_K hCF1 hCF2 h4
   have hrm2 : H.rho m * H.rho m = 1 := by rw [← map_mul, hm2, map_one]
-  have hv : IsPGroup 2 (zpowers m) := isPGroup_zpowers_of_mul_self hm2
+  have hv : IsPGroup 2 (zpowers m) := isPGroup_two_zpowers_of_mul_self hm2
   have hcb : ∀ c : ↥h.M3, (c : X)⁻¹ * d.b * c = d.b := fun c => by
     rw [mul_assoc, ← d.b_comm_of_mem_M3 c.2, inv_mul_cancel_left]
   rcases d.c_props.outer_classes _ hrm2 hmout with ⟨y, hy⟩ | ⟨y, hy⟩
   ·
     obtain ⟨y', rfl⟩ := H.rho_surjective hq hCF1 hCF2 hF.out y
-    have hu : IsPGroup 2 (zpowers h.aM) := isPGroup_zpowers_of_mul_self h.aM_mul_self
+    have hu : IsPGroup 2 (zpowers h.aM) := isPGroup_two_zpowers_of_mul_self h.aM_mul_self
     obtain ⟨c, -, hc⟩ := Eight.exists_conj_eq_of_map hker hu hv y'
       (by rw [← hy, d.c_a, H.rho_aM])
     have hc' : h.a * e₀ = (c : X)⁻¹ * h.a * c := congrArg Subtype.val hc
@@ -316,7 +317,7 @@ theorem aE_conj (hq : h.IsQ3) (hF : Cat8.Q3Facts) {e : X} (he : e ∈ d.E)
     set u : ↥h.M3 := ⟨h.a * d.z * d.tau, mul_mem (mul_mem haM d.z_mem_M3) d.tau_mem.2⟩ with hu
     have hzt : u = h.aM * ⟨d.z, d.z_mem_M3⟩ * ⟨d.tau, d.tau_mem.2⟩ := rfl
     have hu' : IsPGroup 2 (zpowers u) :=
-      isPGroup_zpowers_of_mul_self (Subtype.ext (d.azt_sq hCF1 hCF2))
+      isPGroup_two_zpowers_of_mul_self (Subtype.ext (d.azt_sq hCF1 hCF2))
     obtain ⟨c, -, hc⟩ := Eight.exists_conj_eq_of_map hker hu' hv y' (by
       rw [← hy, hzt, map_mul, map_mul, H.rho_aM, ← d.c_a, ← d.c_z, d.rho_tau])
     have hc' : h.a * e₀ = (c : X)⁻¹ * (h.a * d.z * d.tau) * c := congrArg Subtype.val hc
@@ -384,7 +385,7 @@ theorem πa_isSwap (hq : h.IsQ3) (hF : Cat8.Q3Facts)
   · exfalso
     have hc := (L.πN_eq_one_iff ⟨h.a, d.a_mem_NE⟩).mp h1
     have haE := d.mem_E_of_comm hCF1 hCF2
-      (isPGroup_zpowers_of_mul_self (Six.a_mul_a_self h)) fun e he => (hc e he).symm
+      (isPGroup_two_zpowers_of_mul_self (Six.a_mul_a_self h)) fun e he => (hc e he).symm
     exact d.a_not_conj_E hq hF 1 haE (by group)
   · exact Eight.S6M.isSwap_of_mem h1
   · omega

@@ -42,27 +42,9 @@ section Pieces
 
 variable {G : Type} [Group G]
 
-theorem largeEvenRawDatum_elim_const {lab : LargeEvenLabel} {Q : Prop}
-    (h : LargeEvenRawDatum lab (fun (R : Type) [Group R] _ _ => Q)) : Q := by
-  obtain ⟨t, l, n⟩ := lab
-  cases t
-  all_goals dsimp only [LargeEvenRawDatum] at h
-  all_goals try split_ifs at h
-  all_goals first
-    | (obtain ⟨K, i1, i2, hK, b, c, hbc, hq⟩ := h; exact hq)
-    | (obtain ⟨K, i1, i2, hK, hq⟩ := h; exact hq)
-
-theorem largeEvenMarking_elim_const {X : Type*} [Group X] {Q : Prop}
-    (h : LargeEvenMarking X (fun _ _ _ _ _ _ => Q)) : Q := by
-  obtain ⟨-, lab, -, hraw⟩ := h
-  exact largeEvenRawDatum_elim_const
-    (largeEvenRawDatum_mono (fun R _ I F hq => by
-      obtain ⟨-, -, -, hθ⟩ := hq
-      exact hθ) hraw)
-
 theorem GGInnerDiagOn.le_normalizer {Bs X : Subgroup G} (h : GGInnerDiagOn Bs X) :
     Bs ≤ Subgroup.normalizer (X : Set G) :=
-  largeEvenMarking_elim_const (largeEvenMarking_mono (fun _ _ _ _ _ _ hP => hP.1) h)
+  GGDichotomy.marking_elim_const (largeEvenMarking_mono (fun _ _ _ _ _ _ hP => hP.1) h)
 
 variable [Finite G]
 

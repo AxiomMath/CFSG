@@ -12,6 +12,8 @@ import CFSG.RankThree.PartTwo.Sec12.Item128Bar
 import CFSG.RankThree.PartTwo.Sec19.Step1914Tri
 import CFSG.RankThree.PartTwo.KFacts.KS14Orders
 public import CFSG.RankThree.PartTwo.Sec14.Item148Steps
+import CFSG.Mathlib.GroupTheory.Solvable
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -79,36 +81,11 @@ open scoped commutatorElement Pointwise
 variable {G : Type} [Group G] [Finite G]
 
 omit [Finite G] in
-theorem commutator_sup_le148 {M C A : Subgroup G} (hAM : A ≤ Subgroup.normalizer (M : Set G))
-    (hCM : C ≤ Subgroup.normalizer (M : Set G))
-    (hCA : C ≤ Subgroup.centralizer (A : Set G)) : ⁅M ⊔ C, A⁆ ≤ M := by
-  rw [Subgroup.commutator_le]
-  intro g hg a ha
-  have hg' : g ∈ ((M : Set G) * (C : Set G)) := by
-    rw [← Subgroup.coe_mul_of_right_le_normalizer_left M C hCM]
-    exact hg
-  obtain ⟨m, hm, k, hk, rfl⟩ := hg'
-  have hka : k * a = a * k := (Subgroup.mem_centralizer_iff.mp (hCA hk) a ha).symm
-  have key : ⁅m * k, a⁆ = m * (a * m⁻¹ * a⁻¹) := by
-    rw [commutatorElement_def]
-    calc m * k * a * (m * k)⁻¹ * a⁻¹ = m * (k * a) * k⁻¹ * m⁻¹ * a⁻¹ := by group
-      _ = m * (a * k) * k⁻¹ * m⁻¹ * a⁻¹ := by rw [hka]
-      _ = m * (a * m⁻¹ * a⁻¹) := by group
-  rw [key]
-  exact M.mul_mem hm ((Subgroup.mem_normalizer_iff.mp (hAM ha) _).mp (M.inv_mem hm))
-
-omit [Finite G] in
 theorem inf_le_pPrimeCoreOf148 {N X : Subgroup G} (hXN : X ≤ Subgroup.normalizer (N : Set G))
     (hN : Nat.Coprime 3 (Nat.card N)) : N ⊓ X ≤ pPrimeCoreOf 3 X :=
   le_pPrimeCoreOf inf_le_right (fun _ hx => Subgroup.inf_normalizer_le_normalizer_inf
     ⟨hXN hx, Subgroup.le_normalizer hx⟩)
     (Nat.Coprime.coprime_dvd_right (Subgroup.card_dvd_of_le inf_le_left) hN)
-
-omit [Finite G] in
-theorem centralizer_zpowers148 (b : G) :
-    Subgroup.centralizer ((Subgroup.zpowers b : Subgroup G) : Set G) =
-      Subgroup.centralizer ({b} : Set G) := by
-  rw [Subgroup.zpowers_eq_closure, Subgroup.centralizer_closure]
 
 theorem three_dvd_card_of_types148 {L : Subgroup G}
     (hT : Nonempty (↥L ⧸ aschbacherSolvableCore 3 ↥L ≃* CFSG.Blueprint.NativeSporadic.J2) ∨
@@ -159,7 +136,7 @@ theorem exists_isPoint148_of (h422 : Sec4.Item4_22) (h45 : Sec4.Item4_5) (h142 :
     have hS : Sec14Std G A b Lb := { h with zpowers_mem_omegaA := hbΩ, mem_lA := hLbA }
     set H := Subgroup.normalizer (Subgroup.zpowers b : Set G) with hHdef
     have hCH : Subgroup.centralizer ({b} : Set G) ≤ H := by
-      rw [← centralizer_zpowers148]
+      rw [← centralizer_zpowers']
       exact Subgroup.centralizer_le_normalizer _
     have hQH : Q ∈ invariantPiSubgroups H A (piCompl 3) :=
       ⟨hQb'.trans hCH, hQinv.2.1, hQinv.2.2⟩
@@ -216,12 +193,12 @@ theorem exists_isPoint148_of (h422 : Sec4.Item4_22) (h45 : Sec4.Item4_5) (h142 :
       have hLbH : Lb ≤ H := (le_centralizer_of_mem_thetaComponentsAt hLbA.1).trans hCH
       have hM : A ≤ Subgroup.normalizer
           ((Lb ⊔ pPrimeCoreOf 3 H : Subgroup G) : Set G) :=
-        le_normalizer_sup (A := A) hLbN hAH
+        Quasithin.H13.Ch4.CentK.le_normalizer_sup_centKU5 (Bs := A) hLbN hAH
       have hCM : pPrimeCoreOf 3 (Subgroup.centralizer (A : Set G)) ≤ Subgroup.normalizer
           ((Lb ⊔ pPrimeCoreOf 3 H : Subgroup G) : Set G) := by
         have h1 : pPrimeCoreOf 3 (Subgroup.centralizer (A : Set G)) ≤
             Subgroup.centralizer ({b} : Set G) := (pPrimeCoreOf_le 3 _).trans hCA
-        exact le_normalizer_sup (A := pPrimeCoreOf 3 (Subgroup.centralizer (A : Set G)))
+        exact Quasithin.H13.Ch4.CentK.le_normalizer_sup_centKU5 (Bs := pPrimeCoreOf 3 (Subgroup.centralizer (A : Set G)))
           (h1.trans hCLb) ((h1.trans hCH).trans (le_normalizer_pPrimeCoreOf 3 H))
       have hQLb : Q ≤ Lb ⊔ pPrimeCoreOf 3 H := by
         rw [hQA]
@@ -239,7 +216,7 @@ theorem exists_isPoint148_of (h422 : Sec4.Item4_22) (h45 : Sec4.Item4_5) (h142 :
       exfalso
       have hQΔ : Q ≤ delta A (lB A) (Subgroup.centralizer ({b} : Set G)) := le_delta hQ.1 hQb'
       have hcomm := commutator_sup_le_pPrimeCoreOf hAc (Subgroup.zpowers_le.mpr hbA)
-      rw [centralizer_zpowers148] at hcomm
+      rw [centralizer_zpowers'] at hcomm
       refine hcontra (pPrimeCoreOf 3 (Subgroup.centralizer ({b} : Set G)))
         (coprime_card_pPrimeCoreOf 3 _)
         (inf_le_right.trans (le_normalizer_pPrimeCoreOf 3 _)) ?_

@@ -75,10 +75,6 @@ theorem isRoot_edgeRoot
 
 variable {K : Type} [Field K]
 
-theorem simplyLaced_E6 : ∀ i, TwistTag.E6.tag.symmetrizer i i = 1 := fun i => by
-  change (1 : Matrix (Fin 6) (Fin 6) ℤ) i i = 1
-  exact Matrix.one_apply_eq i
-
 theorem commute_pinnedX_of_iform
     {α β : Fin TwistTag.E6.tag.rank → ℤ}
     (hα : IsRoot TwistTag.E6.tag α) (hβ : IsRoot TwistTag.E6.tag β) (hne : α ≠ -β)
@@ -91,7 +87,7 @@ theorem commute_pinnedX_of_iform
   · have hτ : TwistTag.E6.tag = .D4 ∨ TwistTag.E6.tag = .E6 ∨ TwistTag.E6.tag = .E7 ∨
         TwistTag.E6.tag = .E8 := Or.inr (Or.inl rfl)
     exact (simply_laced_root_commutator_unit TwistTag.E6.tag hτ hα hβ hab hne).2
-      (SimplyLacedCover.not_isRoot_add simplyLaced_E6 hα hβ h0) K _
+      (SimplyLacedCover.not_isRoot_add RootTorus.symmetrizer_E6 hα hβ h0) K _
       (Subgroup.subset_closure ⟨c, rfl⟩) _ (Subgroup.subset_closure ⟨d, rfl⟩)
 
 theorem reflect_single_of_cartan {i j : Fin TwistTag.E6.tag.rank}

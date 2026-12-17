@@ -6,6 +6,10 @@ public import CFSG.RankThree.PartOne.S11c.Sec66ClassCommon
 public import CFSG.SignalizerFunctorTheorem.McBride.Models.UnitaryHeisenberg
 public import CFSG.Fischer.Classification.Recognition.PSU6
 public import CFSG.HardMathSupport.Dickson.Sec6.I923Aux.Transfer
+import CFSG.Mathlib.GroupTheory.IsPerfect
+import CFSG.Mathlib.GroupTheory.IsSubnormal
+import CFSG.Shared.CharacterTheory.Burnside
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -73,17 +77,6 @@ theorem commutator_fixed_le_range (h : UnitaryFieldData ℓ f K) {σ : K ≃+* K
   congr 1
   exact Subtype.ext hg₀
 
-theorem range_eq_commutator_of_perfect {A B : Type*} [Group A] [Group B] [Group.IsPerfect A]
-    (j : A →* B) : j.range = ⁅j.range, j.range⁆ := by
-  have htop : (⊤ : Subgroup A) = ⁅(⊤ : Subgroup A), (⊤ : Subgroup A)⁆ := by
-    have := Group.IsPerfect.commutator_eq_top (G := A)
-    rw [commutator_def] at this
-    exact this.symm
-  calc j.range = (⊤ : Subgroup A).map j := MonoidHom.range_eq_map j
-    _ = (⁅(⊤ : Subgroup A), (⊤ : Subgroup A)⁆).map j := by rw [← htop]
-    _ = ⁅(⊤ : Subgroup A).map j, (⊤ : Subgroup A).map j⁆ := Subgroup.map_commutator _ _ _
-    _ = ⁅j.range, j.range⁆ := by rw [← MonoidHom.range_eq_map]
-
 theorem noL2_of_commutator_solvable {P : Type} [Group P] [Finite P] (ψ : MulAut P)
     (S : Subgroup P) (hcomm : ⁅fixSubgroup ψ, fixSubgroup ψ⁆ ≤ S) (hS : Group.IsSolvable ↥S) :
     NoL2Layer ψ := by
@@ -97,7 +90,7 @@ theorem noL2_of_commutator_solvable {P : Type} [Group P] [Finite P] (ψ : MulAut
   have : Group.IsSolvable ↥A :=
     Group.isSolvable_of_isSolvable_injective (Subgroup.inclusion_injective hAS)
   have : Group.IsPerfect ↥A := Subgroup.isPerfect_iff.mpr hperf
-  have : Nontrivial ↥A := (Subgroup.nontrivial_iff_ne_bot A).mpr (glaPComponent_ne_bot hA)
+  have : Nontrivial ↥A := (Subgroup.nontrivial_iff_ne_bot A).mpr (LocalAnalysis.GLTheoremA.cq_glaPComponent_ne_bot hA)
   exact Group.IsPerfect.not_isSolvable ↥A inferInstance
 
 theorem noL2Layer_fieldAut_psu (hO : LieOrderFormulasInput) (h : UnitaryFieldData ℓ f K)
@@ -129,7 +122,7 @@ theorem noL2Layer_fieldAut_psu (hO : LieOrderFormulasInput) (h : UnitaryFieldDat
     have hcard72 := card_primeFormP_three_two h₀ hq2
     have : Group.IsSolvable (primeFormP h₀ ((1 : GL (Fin 3) (fixSubfield σ)) :
         Matrix (Fin 3) (Fin 3) (fixSubfield σ))) :=
-      CFSG.SignalizerFunctorTheorem.McBride.UnitaryHeisenberg.isSolvable_of_card_dvd_seventy_two
+      AGLEmbedding.ToralReduce.isSolvable_of_card_dvd_seventyTwo
         (by rw [hcard72])
     have : Group.IsSolvable ↥j.range :=
       Group.isSolvable_of_isSolvable_injective (f := eJ.symm.toMonoidHom) eJ.symm.injective
@@ -169,6 +162,6 @@ theorem noL2Layer_fieldAut_psu (hO : LieOrderFormulasInput) (h : UnitaryFieldDat
           ⟨(eJ.symm.trans eP).trans (unitaryPSUEquiv h₀ (by omega))⟩⟩
     exact noL2_of_simple_commutator_fixed _ j.range (le_antisymm hJCC hCC) inferInstance hnab
       fun r hr hT => not_typeL2_of_lieModel hO hadm₀ hmodel (by decide) (by simp)
-        (center_eq_bot_of_simple hnab) hr hT
+        (GorensteinWalter.Helpers.center_eq_bot_of_noncommutative hnab) hr hT
 
 end CFSG.HardMathSupport.Dickson.Sec6.I923

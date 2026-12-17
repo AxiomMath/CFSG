@@ -3,6 +3,7 @@ module
 public import CFSG.CGT.PushingUpLit.A78L3.Swap
 public import CFSG.CGT.PushingUpLit.A78S4.Pair
 public import CFSG.CGT.PushingUpLit.A78S4.TJ
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
 
 public section
 
@@ -95,7 +96,7 @@ theorem zc_surj (hZ : Z ≠ ⊥) (r : GaloisField 2 e) : ∃ z ∈ Z, fr₂.c z 
 theorem zc_conj {t : G} (ht : t ∈ T) : ∃ μ : GaloisField 2 e, ∀ z ∈ Z,
     t * z * t⁻¹ ∈ Z ∧ fr₂.c (t * z * t⁻¹) = μ * P.side₂.sig D₂ ⟨t, ht⟩ (fr₂.c z) := by
   obtain ⟨μ, hμ⟩ := fr₂.act_n₀ ht
-  exact ⟨μ, fun z hz => ⟨conj_mem_of_mem_normalizer (P.side₁.T_le_Z ht) hz,
+  exact ⟨μ, fun z hz => ⟨conj_mem_of_mem_normalizer' (P.side₁.T_le_Z ht) hz,
     (fr₂.c_conj ht hμ (P.Z_le_N' hz)).2⟩⟩
 
 end ZCoord
@@ -126,7 +127,7 @@ theorem exists_mul_conj_eq (hZ : Z ≠ ⊥) {a : G} (ha : a ∈ T) (haJ : a ∉ 
   have hσ := P.side₁.exists_sig_ne D ha haJ
   have hcomm : ∀ x ∈ V, ∀ y ∈ V, x * y = y * x := fun x hx y hy =>
     (P.side₁.jst.abelian_V x hx y hy).eq
-  have hconj : ∀ x ∈ V, a * x * a⁻¹ ∈ V := fun x hx => conj_mem_of_mem_normalizer haK.1 hx
+  have hconj : ∀ x ∈ V, a * x * a⁻¹ ∈ V := fun x hx => conj_mem_of_mem_normalizer' haK.1 hx
   have hw : D.act a (D.κ v) = D.κ v := by rw [NatCoordK.act_κ haK hv, hfix]
   obtain ⟨w, hwv⟩ := exists_add_semInv_eq hσ hb hw
   set u₁ := D.sec w with hu₁
@@ -220,7 +221,7 @@ theorem card_CV : Nat.card ↥(V ⊓ Subgroup.centralizer ({f} : Set G)) = 2 ^ (
   have hfi : f⁻¹ = f := inv_eq_of_mul_eq_one_right hff
   have hcomm : ∀ x ∈ V, ∀ y ∈ V, x * y = y * x := fun x hx y hy =>
     (P.side₁.jst.abelian_V x hx y hy).eq
-  have hconj : ∀ x ∈ V, f * x * f⁻¹ ∈ V := fun x hx => conj_mem_of_mem_normalizer hfK.1 hx
+  have hconj : ∀ x ∈ V, f * x * f⁻¹ ∈ V := fun x hx => conj_mem_of_mem_normalizer' hfK.1 hx
   let φ : ↥(V ⊓ Subgroup.centralizer ({f} : Set G)) →* Multiplicative (Fin 2 → GaloisField 2 e) :=
     { toFun := fun v => Multiplicative.ofAdd (D.κ v)
       map_one' := by
@@ -314,8 +315,8 @@ theorem card_CN : Nat.card ↥((V ⊓ W) ⊓ Subgroup.centralizer ({f} : Set G))
         have := Subgroup.mem_centralizer_singleton_iff.1 n.2.2
         rw [← this]
         group
-      have hfz : f * z * f⁻¹ ∈ Z := conj_mem_of_mem_normalizer (P.side₁.T_le_Z hf) hz
-      have hfz₂ : f * z₂ * f⁻¹ ∈ Z₂ := conj_mem_of_mem_normalizer (P.side₂.T_le_Z hf) hz₂
+      have hfz : f * z * f⁻¹ ∈ Z := conj_mem_of_mem_normalizer' (P.side₁.T_le_Z hf) hz
+      have hfz₂ : f * z₂ * f⁻¹ ∈ Z₂ := conj_mem_of_mem_normalizer' (P.side₂.T_le_Z hf) hz₂
       have h3 : (f * z * f⁻¹) * (f * z₂ * f⁻¹) = z * z₂ := by
         rw [hzz, ← hn, ← hzz]
         group

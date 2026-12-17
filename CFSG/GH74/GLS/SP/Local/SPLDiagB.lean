@@ -3,6 +3,7 @@ module
 public import Mathlib.Data.Nat.Factorization.Basic
 public import Mathlib.GroupTheory.Index
 public import Mathlib.Tactic.Ring.RingNF
+import CFSG.Mathlib.GroupTheory.GroupAction.Basic
 
 public section
 
@@ -10,37 +11,11 @@ namespace CFSG.GH74.GLS.SP.Local
 
 open Subgroup
 
-theorem diag_eq_one_or_eq_of_mem_zpowers {X : Type*} [Group X] {g : X} (hg : g * g = 1) {y : X}
-    (hy : y ∈ zpowers g) : y = 1 ∨ y = g := by
-  obtain ⟨k, rfl⟩ := mem_zpowers_iff.mp hy
-  have h2 : g ^ (2 : ℤ) = 1 := by
-    rw [zpow_two]
-    exact hg
-  have hk : g ^ k = g ^ (k % 2) := by
-    conv_lhs => rw [← Int.emod_add_mul_ediv k 2, zpow_add, zpow_mul, h2, one_zpow, mul_one]
-  rcases Int.emod_two_eq_zero_or_one k with h | h
-  · left
-    rw [hk, h]
-    simp
-  · right
-    rw [hk, h]
-    simp
-
-theorem diag_mem_sup_zpowers {X : Type*} [Group X] {N : Subgroup X} {g : X} (hg2 : g * g = 1)
-    (hgN : g ∈ normalizer (N : Set X)) {x : X} (hx : x ∈ N ⊔ zpowers g) :
-    x ∈ N ∨ x * g ∈ N := by
-  have hset := Subgroup.coe_mul_of_right_le_normalizer_left N (zpowers g) ((zpowers_le).2 hgN)
-  rw [← SetLike.mem_coe, hset] at hx
-  obtain ⟨n, hn, y, hy, rfl⟩ := hx
-  rcases diag_eq_one_or_eq_of_mem_zpowers hg2 hy with rfl | rfl
-  · exact Or.inl (by simpa using hn)
-  · exact Or.inr (by rw [mul_assoc, hg2, mul_one]; exact hn)
-
 theorem diag_card_sup_zpowers {X : Type*} [Group X] [Finite X] {N : Subgroup X} {g : X}
     (hg2 : g * g = 1) (hgN : g ∈ normalizer (N : Set X)) (hg : g ∉ N) :
     Nat.card ↥(N ⊔ zpowers g) = 2 * Nat.card ↥N := by
   set K := N ⊔ zpowers g with hK
-  have hgK : g ∈ K := mem_sup_right (mem_zpowers g)
+  have hgK : g ∈ K := Subgroup.mem_sup_right (mem_zpowers g)
   have hidx : N.relIndex K = 2 := by
     rw [Subgroup.relIndex, Subgroup.index_eq_two_iff]
     refine ⟨⟨g, hgK⟩, fun b => ?_⟩

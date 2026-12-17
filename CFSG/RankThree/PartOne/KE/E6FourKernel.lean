@@ -4,6 +4,7 @@ public import CFSG.RankThree.PartOne.KE.E6FourBlock
 public import CFSG.RankThree.PartOne.KE.E6A3Sigma
 public import CFSG.RankThree.PartOne.KE.StabGeneral
 public import CFSG.RankThree.Lattice.SteinbergBTE6GaussianLines
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public noncomputable section
 
@@ -49,7 +50,7 @@ theorem e6Four_kernel_structure {p : ℕ} (hp3 : 3 < p) [Fact p.Prime] {r : ZMod
   by_cases hne : (rootKernel (e6G4Z r a b)).Nonempty
   · right
     have hl := (h4 a b hab0).1 hne
-    have h2ne : (2 : ZMod p) ≠ 0 := e6G4_two_ne_zero hp3
+    have h2ne : (2 : ZMod p) ≠ 0 := natCast_ne_zero_of_two hp3
     obtain ⟨k, hk⟩ : ∃ k : Fin 6, e6G4LineForm r a b k = 0 := by
       rcases hl with h | h | h | h | h | h
       · exact ⟨0, by simp [e6G4LineForm, h]⟩

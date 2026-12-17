@@ -6,6 +6,8 @@ import CFSG.RankThree.PartTwo.Sec21.FF79ThmAOdd
 import CFSG.RankThree.PartTwo.Sec21.FF79Lemma41Base
 import CFSG.GH74.Uniqueness.Bender.Core
 public import CFSG.RankThree.PartTwo.Sec21.FF79Sec3L4Defs
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Simple_2
 
 public section
 
@@ -15,26 +17,6 @@ open CFSG CFSG.RankThree.PartTwo.Sec21
 
 variable {G : Type} [Group G] [Finite G]
 variable {b : G} {J B A P D : Subgroup G}
-
-theorem sec34S_inf_zpowers (hb : orderOf b = 3) {H : Subgroup G} (hbH : b ∉ H) :
-    H ⊓ Subgroup.zpowers b = ⊥ := by
-  rw [eq_bot_iff]
-  intro x hx
-  rw [Subgroup.mem_bot]
-  by_contra hx1
-  obtain ⟨hxH, hxz⟩ := hx
-  have hxo : orderOf x = 3 := by
-    have h1 : orderOf x ∣ 3 := by
-      rw [← hb]; exact orderOf_dvd_of_mem_zpowers hxz
-    rcases (Nat.dvd_prime Nat.prime_three).mp h1 with h | h
-    · exact absurd (orderOf_eq_one_iff.mp h) hx1
-    · exact h
-  have hle : Subgroup.zpowers x ≤ Subgroup.zpowers b := (Subgroup.zpowers_le).mpr hxz
-  have heq : Subgroup.zpowers x = Subgroup.zpowers b := by
-    refine Subgroup.eq_of_le_of_card_ge hle ?_
-    rw [Nat.card_zpowers, Nat.card_zpowers, hxo, hb]
-  have : b ∈ Subgroup.zpowers x := heq ▸ Subgroup.mem_zpowers b
-  exact hbH ((Subgroup.zpowers_le).mpr hxH this)
 
 theorem sec34S_b_not_mem {a : G} (hU : FF79Sec34UFacts b a J A) : b ∉ CenS (U34 b a J A) := by
   intro hb
@@ -71,10 +53,10 @@ theorem sec34_As_syl (_hs : FF79Sec3 b J) (h : FF79Sec34In4 b J B A P D) {a : G}
   have hZAs : Z ≤ Subgroup.normalizer (As : Set G) := (Subgroup.zpowers_le).mpr hbAs
   have hcZ : Nat.card Z = 3 := by rw [hZ, Nat.card_zpowers, hb3]
   have hN : Nat.card ↥(C ⊔ Z) = Nat.card C * 3 := by
-    rw [CFSG.GH74.Uniqueness.Bender.card_sup_eq_mul_of_le_normalizer hZC
+    rw [LocalAnalysis.WeakClosure81.w16g_card_sup_of_inf_eq_bot hZC
       (sec34S_inf_zpowers hb3 hbC), hcZ]
   have hS : Nat.card ↥(As ⊔ Z) = Nat.card As * 3 := by
-    rw [CFSG.GH74.Uniqueness.Bender.card_sup_eq_mul_of_le_normalizer hZAs
+    rw [LocalAnalysis.WeakClosure81.w16g_card_sup_of_inf_eq_bot hZAs
       (sec34S_inf_zpowers hb3 hbAs'), hcZ]
   have hSG : Nat.card ↥(As ⊔ Z) = 3 ^ (Nat.card G).factorization 3 := by
     have := L41.isSylowOf_card_p hTsyl
@@ -88,7 +70,7 @@ theorem sec34_As_syl (_hs : FF79Sec3 b J) (h : FF79Sec34In4 b J B A P D) {a : G}
     (Nat.factorization_le_iff_dvd Nat.card_pos.ne' Nat.card_pos.ne').mpr
       (Subgroup.card_subgroup_dvd_card _) 3
   have hNf : (Nat.card ↥(C ⊔ Z)).factorization 3 = (Nat.card C).factorization 3 + 1 := by
-    rw [hN, Nat.factorization_mul Nat.card_pos.ne' (by norm_num), Finsupp.add_apply]
+    rw [hN, Nat.factorization_mul Nat.card_pos.ne' (by norm_num), add_apply]
     simp [Nat.Prime.factorization Nat.prime_three]
   have hGk : (Nat.card G).factorization 3 = k + 1 := by
     have h1 : 3 ^ (Nat.card G).factorization 3 = 3 ^ (k + 1) := by
@@ -110,13 +92,13 @@ theorem sec34_no27 (_hs : FF79Sec3 b J) (h : FF79Sec34In4 b J B A P D) {a : G}
   set Z : Subgroup G := Subgroup.zpowers b with hZ
   have hZT : Z ≤ Subgroup.normalizer (T : Set G) := by
     rw [hZ, Subgroup.zpowers_le]
-    refine L41.mem_nor_of_forall (fun y hy => ?_)
+    refine StandardType.GGFF.mem_nor_of_conj_mem (fun y hy => ?_)
     have := Subgroup.mem_centralizer_iff.mp (hT hy).1 b (Set.mem_singleton b)
     rw [this]; simpa using hy
   have hcZ : Nat.card Z = 3 := by rw [hZ, Nat.card_zpowers, hb3]
   have hcT : Nat.card T = 27 := by simpa using hE.2
   have h81 : Nat.card ↥(T ⊔ Z) = 3 ^ 4 := by
-    rw [CFSG.GH74.Uniqueness.Bender.card_sup_eq_mul_of_le_normalizer hZT
+    rw [LocalAnalysis.WeakClosure81.w16g_card_sup_of_inf_eq_bot hZT
       (sec34S_inf_zpowers hb3 hbT), hcZ, hcT]
     norm_num
   have hP : IsPGroup 3 ↥(T ⊔ Z) := IsPGroup.of_card h81

@@ -32,7 +32,7 @@ theorem exists_langSetup_of_E8Five
   have hkey : ∀ x : ZMod 5, x * x + 1 = 0 → (-x) * (-x) = -1 ∧ x * (-x) = 1 := by decide
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   have : Fact (Nat.Prime 5) := ⟨Nat.prime_five⟩
-  have : CharP K 2 := charP_two_of_finite_field_card_two_pow hK
+  have : CharP K 2 := HardMathSupport.Solomon.Coordinator.YS08.LieQ.charP_two_of_card_two_pow' hK
   have hperf : commutator ↥(adjointGroup Tag.E8 K) = ⊤ := single_edge_perfect Tag.E8 K (by simp)
   have hf1 : 1 ≤ f := by
     by_contra h
@@ -146,7 +146,7 @@ private theorem exists_uframe_untwE8
       (∀ γ, IsRoot Tag.E8 γ → S.ρ γ = NoOffRest.weylE8W • γ) ∧ fr.BLang ≤ S.D.torus := by
   classical
   obtain ⟨K, instF, instFin, hKcard, ⟨eK⟩⟩ := hmod
-  have : CharP K 2 := charP_two_of_finite_field_card_two_pow hKcard
+  have : CharP K 2 := HardMathSupport.Solomon.Coordinator.YS08.LieQ.charP_two_of_card_two_pow' hKcard
   have hZadj : Subgroup.center ↥(adjointGroup Tag.E8 K) = ⊥ := center_adjointGroup_eq_bot
   let θ : (↥G₀ ⧸ Subgroup.center ↥G₀) ≃* ↥(adjointGroup Tag.E8 K) :=
     eK.trans ((QuotientGroup.quotientMulEquivOfEq hZadj).trans QuotientGroup.quotientBot)

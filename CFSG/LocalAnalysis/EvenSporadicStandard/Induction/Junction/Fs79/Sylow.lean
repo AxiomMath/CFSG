@@ -3,6 +3,8 @@ module
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.DihedralGenerators
 public import CFSG.GroupTheory.CyclicSylowNormalOddComplement
 public import CFSG.Milestones.OO_odd_order_solvable
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Dihedral
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Dihedral
 
 public section
 
@@ -33,11 +35,6 @@ theorem not_isCyclic_sylow_two {Y : Type} [Group Y] [Finite Y] [IsSimpleGroup Y]
       omega
     exact hab ((IsSimpleGroup.comm_iff_isSolvable.mpr
       (CFSG.Milestones.odd_order_solvable hodd)) a b)
-
-theorem r_mem_zpowers_r_one {n : ℕ} [NeZero n] (i : ZMod n) :
-    (DihedralGroup.r i : DihedralGroup n) ∈ Subgroup.zpowers (DihedralGroup.r 1) :=
-  Subgroup.mem_zpowers_iff.2 ⟨i.val, by
-    rw [zpow_natCast, DihedralGroup.r_one_pow, ZMod.natCast_zmod_val]⟩
 
 theorem isCyclic_or_dihedral_of_gen {A B : Type} [Group A] [Group B] [Finite B]
     (hB : IsPGroup 2 B) (g : A →* B) {ρ σ : A}
@@ -93,14 +90,14 @@ theorem isCyclic_or_dihedral_of_dihedral_hom {A B : Type} [Group A] [Group B] [F
     rw [eq_top_iff]
     intro x _
     cases x with
-    | r i => exact Subgroup.mem_sup_left (r_mem_zpowers_r_one i)
+    | r i => exact Subgroup.mem_sup_left (GorensteinWalter.r_mem_zpowers_r_one i)
     | sr i =>
       have : (DihedralGroup.sr i : DihedralGroup (2 ^ k)) =
           DihedralGroup.sr 0 * DihedralGroup.r i := by
         rw [DihedralGroup.sr_mul_r, zero_add]
       rw [this]
       exact Subgroup.mul_mem _ (Subgroup.mem_sup_right (Subgroup.mem_zpowers _))
-        (Subgroup.mem_sup_left (r_mem_zpowers_r_one i))
+        (Subgroup.mem_sup_left (GorensteinWalter.r_mem_zpowers_r_one i))
   have hM : (Subgroup.zpowers ρA ⊔ Subgroup.zpowers σA).map h = ⊤ := by
     rw [Subgroup.map_sup, MonoidHom.map_zpowers, MonoidHom.map_zpowers, hρA, hσA, hD]
   refine isCyclic_or_dihedral_of_gen hB g (map_eq_top_of_ker_le g hg h hM hker) ?_ ?_

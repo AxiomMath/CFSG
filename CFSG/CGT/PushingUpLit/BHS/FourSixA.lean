@@ -312,7 +312,7 @@ theorem four_eighteen_struct {T : Subgroup (MulAut V)} (h : Hyp43 P D T M)
         have hX' := (compOf_subset hA hX).1
         have hY' := (compOf_subset hB hY).1
         have hq6 := (four_six h.toHyp41 hX' hY' hXY.1 hXY.2).2
-        exact (B19.commV_mono le_sup_left).trans (hq6.trans (fixV_anti le_sup_right))
+        exact (H13.Mat.commV_mono_mat le_sup_left).trans (hq6.trans (fixV_anti le_sup_right))
   · intro A hA C hC
     have := commV_iSup_le_fixV (S := compOf P D M A) (S' := ({C} : Set (Subgroup (MulAut V))))
       fun X hX Y hY => by
@@ -322,7 +322,7 @@ theorem four_eighteen_struct {T : Subgroup (MulAut V)} (h : Hyp43 P D T M)
         have hne : X ≠ Y := fun e => hXo.2 (e ▸ hC)
         have hcomm := fun x hx y hy => (h.toHyp41.comm_of_mem_dCore hC hXo y hy x hx).symm
         have hq6 := (four_six h.toHyp41 hXo.1 hC.1 hne hcomm).2
-        exact (B19.commV_mono le_sup_left).trans (hq6.trans (fixV_anti le_sup_right))
+        exact (H13.Mat.commV_mono_mat le_sup_left).trans (hq6.trans (fixV_anti le_sup_right))
     unfold compGen
     simpa using this
 

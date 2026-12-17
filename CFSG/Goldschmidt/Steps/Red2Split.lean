@@ -5,6 +5,7 @@ import CFSG.Goldschmidt.Steps.Components
 import CFSG.Goldschmidt.Steps.Red2
 import CFSG.Goldschmidt.Steps.Red2Basic
 import CFSG.LocalAnalysis.RankThreeCoreUniqueness.LocalCore
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -78,7 +79,7 @@ private theorem N22_layer (h19 : S_N19) {G : Type} [Group G] [Finite G] {S : Syl
   set CE := Subgroup.centralizer (E : Set G) with hCEdef
   have hCEn : CE.Normal := Subgroup.normal_centralizer
   have hcomm : ∀ K ∈ 𝒦, ∀ L ∈ 𝒦, K ≠ L → K ≤ Subgroup.centralizer (L : Set G) :=
-    fun K hK L hL hne => component_le_centralizer hK hL hne
+    fun K hK L hL hne => AGLEmbedding.le_centralizer_of_component_ne hK hL hne
   have hAEC : A ≤ E ⊔ CE := by
     intro a ha
     have hg : ∀ K ∈ 𝒦, ∃ x ∈ K, a * x⁻¹ ∈ Subgroup.centralizer (K : Set G) := by
@@ -139,7 +140,7 @@ private theorem N22_layer (h19 : S_N19) {G : Type} [Group G] [Finite G] {S : Syl
     intro L hL
     exfalso
     have hL' := LocalComponents.of_subnormal_subgroup CE
-      (Components.chain_of_mathlib_subnormal hCEn.isSubnormal) L hL
+      (IsSubnormal.of_mathlib hCEn.isSubnormal) L hL
     have hL'E : L.map CE.subtype ≤ E := Layer.component_le hL'
     have hL'C : L.map CE.subtype ≤ CE := Subgroup.map_subtype_le L
     have : Group.IsPerfect (L.map CE.subtype) := ⟨hL'.2.2.1⟩
@@ -161,7 +162,7 @@ private theorem N22_layer (h19 : S_N19) {G : Type} [Group G] [Finite G] {S : Syl
     have h4 : 0 < E.index := Nat.pos_of_ne_zero Subgroup.index_ne_zero_of_finite
     rw [← Subgroup.index_eq_card]
     nlinarith
-  obtain ⟨hq1, -, -⟩ := hIH (G ⧸ E) hcardq Sb _ hAb (isMulCommutative_map hA.comm _) hclb
+  obtain ⟨hq1, -, -⟩ := hIH (G ⧸ E) hcardq Sb _ hAb (isMulCommutative_map_conjSub hA.comm _) hclb
     (normalClosure_map_eq_top hA.gen _ (QuotientGroup.mk'_surjective E)) hOq
   rw [hlayerq, sup_bot_eq] at hq1
   have hq2 : IsPGroup 2 (⊤ : Subgroup (G ⧸ E)) := hq1 ▸ CFSG.RankThreeCoreUniqueness.Helpers.pCore_isPGroup 2
@@ -186,7 +187,7 @@ private theorem N22_layer (h19 : S_N19) {G : Type} [Group G] [Finite G] {S : Syl
     have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
     have := (CFSG.RankThreeCoreUniqueness.Helpers.pCore_isPGroup (G := G) 2).isNilpotent
     have hsolv := Layer.commutes_with_solvable_subnormal (CFSG.Open.pCore 2 G)
-      (Components.chain_of_mathlib_subnormal (CFSG.RankThreeCoreUniqueness.Helpers.pCore_normal 2).isSubnormal)
+      (IsSubnormal.of_mathlib (CFSG.RankThreeCoreUniqueness.Helpers.pCore_normal 2).isSubnormal)
     rw [Subgroup.commutator_comm] at hsolv
     exact Subgroup.commutator_eq_bot_iff_le_centralizer.mp hsolv
   have hCEeq : CE = CFSG.Open.pCore 2 G := le_antisymm hCEle hle

@@ -32,39 +32,11 @@ private theorem two_lt_card_inf_of_sq_ne_one {M P : Subgroup G} {u : G} (hM : u 
     rw [mul_left_cancel h2, one_mul]
 
 omit [Finite G] in
-private theorem comm_of_mem_uniqueInvolution {K : Subgroup G} {z : G}
-    (hz : IsUniqueInvolution K z) {u : G} (hu : u ∈ K) : u * z = z * u :=
-  mul_inv_eq_iff_eq_mul.mp (hz.conj_eq (conjSub_eq_self_of_mem hu))
-
-omit [Finite G] in
 private theorem comm_of_sq_eq_one {K : Subgroup G} {z : G} (hz : IsUniqueInvolution K z) {x : G}
     (hx : x ∈ K) (hx2 : x * x = 1) {y : G} (hy : y ∈ K) : x * y = y * x := by
   rcases hz.unique x hx hx2 with rfl | rfl
   · rw [one_mul, mul_one]
-  · exact (comm_of_mem_uniqueInvolution hz hy).symm
-
-omit [Finite G] in
-private theorem le_normalizer_of_commutes' {A B : Subgroup G} (hc : Commutes A B) :
-    A ≤ Subgroup.normalizer (B : Set G) := by
-  intro x hx
-  rw [Subgroup.mem_normalizer_iff]
-  intro y
-  have h1 : conjSub x⁻¹ B = B := conjSub_eq_of_mem_of_commutes (A.inv_mem hx) hc
-  have h2 : y ∈ conjSub x⁻¹ B ↔ y ∈ B := by rw [h1]
-  rw [mem_conjSub_iff, inv_inv] at h2
-  exact h2.symm
-
-omit [Finite G] in
-private theorem mem_normalizer_of_conjSub_eq' {K : Subgroup G} {t : G} (h : conjSub t K = K) :
-    t ∈ Subgroup.normalizer (K : Set G) := by
-  rw [Subgroup.mem_normalizer_iff]
-  intro x
-  have h1 : conjSub t⁻¹ K = K := by
-    conv_lhs => rw [← h]
-    exact conjSub_inv_conjSub t K
-  have h2 : x ∈ conjSub t⁻¹ K ↔ x ∈ K := by rw [h1]
-  rw [mem_conjSub_iff, inv_inv] at h2
-  exact h2.symm
+  · exact (comm_uniqueInvolution hz hy).symm
 
 omit [Finite G] in
 theorem exists_comm_of_conj_mod {K : Subgroup G} {z : G} (hz : IsUniqueInvolution K z)
@@ -73,7 +45,7 @@ theorem exists_comm_of_conj_mod {K : Subgroup G} {z : G} (hz : IsUniqueInvolutio
     ∃ u ∈ K, u * u ≠ 1 ∧ t * u = u * t := by
   by_contra hcon
   push Not at hcon
-  have hzc : ∀ k ∈ K, k * z = z * k := fun k hk => comm_of_mem_uniqueInvolution hz hk
+  have hzc : ∀ k ∈ K, k * z = z * k := fun k hk => comm_uniqueInvolution hz hk
   have hact : ∀ x ∈ K, x * x ≠ 1 → t * x * t⁻¹ = x * z := by
     intro x hx hx2
     rcases ht x hx with h1 | h1
@@ -204,7 +176,7 @@ theorem conj_eq_or_of_mem_pCore {L : Subgroup G} (hL : L ∈ Ω) {z : G}
   · right
     rw [mul_inv_eq_iff_eq_mul] at h2
     rw [h2]
-    exact (comm_of_mem_uniqueInvolution hz hk).symm
+    exact (comm_uniqueInvolution hz hk).symm
 
 theorem normalizes_of_comm {K L : Subgroup G} (hK : K ∈ Ω) (hL : L ∈ Ω) (hKL : K ≠ L) {u : G}
     (hu : u ∈ K) (hu2 : u * u ≠ 1) {t : G} (ht : IsUniqueInvolution L t) (hut : u * t = t * u) :
@@ -252,9 +224,9 @@ theorem swap {A B : Subgroup G} (hp : Paired Ω A B) {L : Subgroup G} (hL : L �
     obtain ⟨a, ha⟩ := h.exists_uniqueInvolution hp.1
     obtain ⟨b, hb⟩ := h.exists_uniqueInvolution hp.2.1
     obtain ⟨u, hu, hu2, hut⟩ := exists_comm_of_conj_mod ha (h.nonabelian hp.1)
-      (h.conj_eq_or_of_mem_pCore hp.1 ha htQ (mem_normalizer_of_conjSub_eq' h1))
+      (h.conj_eq_or_of_mem_pCore hp.1 ha htQ (Asc77.ih8_mem_normalizer_of_conjSub_eq h1))
     obtain ⟨u', hu', hu2', hut'⟩ := exists_comm_of_conj_mod hb (h.nonabelian hp.2.1)
-      (h.conj_eq_or_of_mem_pCore hp.2.1 hb htQ (mem_normalizer_of_conjSub_eq' h2'))
+      (h.conj_eq_or_of_mem_pCore hp.2.1 hb htQ (Asc77.ih8_mem_normalizer_of_conjSub_eq h2'))
     have huN := h.normalizes_of_comm hp.1 hL hLA.symm hu hu2 ht hut.symm
     have hu'N := h.normalizes_of_comm hp.2.1 hL hLB.symm hu' hu2' ht hut'.symm
     have hcomm : Commutes (Subgroup.zpowers u) (Subgroup.zpowers u') := by
@@ -265,7 +237,7 @@ theorem swap {A B : Subgroup G} (hp : Paired Ω A B) {L : Subgroup G} (hL : L �
     have hz2 : IsPGroup 2 ↥(Subgroup.zpowers u') :=
       (h.isPGroup hp.2.1).to_le (Subgroup.zpowers_le.mpr hu')
     have hH : IsPGroup 2 ↥(Subgroup.zpowers u ⊔ Subgroup.zpowers u') :=
-      IsPGroup.to_sup_of_normal_right' hz1 hz2 (le_normalizer_of_commutes' hcomm)
+      IsPGroup.to_sup_of_normal_right' hz1 hz2 (AscL62.le_normalizer_of_commutes hcomm)
     have hP : IsPGroup 2 ↥(Subgroup.zpowers u ⊔ Subgroup.zpowers u' ⊔ L) :=
       IsPGroup.to_sup_of_normal_right' hH (h.isPGroup hL)
         (sup_le (Subgroup.zpowers_le.mpr huN) (Subgroup.zpowers_le.mpr hu'N))

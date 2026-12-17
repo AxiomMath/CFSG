@@ -3,6 +3,9 @@ module
 public import CFSG.ClassicalInvolution.Phan.Center
 public import CFSG.LocalAnalysis.StandardType.GGSecFivePhanNSPosDefs
 import CFSG.LocalAnalysis.StandardType.GGSecFivePhanNSPosBlockAux3
+import CFSG.Mathlib.Order.Hom.PowersetCard
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
+import CFSG.Shared.Mathlib.FieldTheory.Finite.Basic_2
 
 public section
 
@@ -26,23 +29,6 @@ variable {F0 : Type} [Field F0] [Finite F0] [CharP F0 2] {m : ℕ}
     refine ⟨Ring.inverse d, ?_⟩
     rw [Subgroup.coe_inv, Matrix.coe_units_inv, hd, Matrix.inv_diagonal]
 
-omit [Field F0] [Finite F0] [CharP F0 2] in
-private theorem qTwoLMDivKindDiag_card_eq_sq (hF : Nat.card F0 = 4) :
-    Nat.card F0 = (2 ^ 1) ^ 2 := by
-  rw [hF]; norm_num
-
-omit [CharP F0 2] in
-private theorem qTwoLMDivKindDiag_card_units (hF : Nat.card F0 = 4) : Nat.card F0ˣ = 3 := by
-  rw [CFSG.ClassicalGroups.Unitary.card_units_of_card (qTwoLMDivKindDiag_card_eq_sq hF)]
-  norm_num
-
-omit [CharP F0 2] in
-private theorem qTwoLMDivKindDiag_pow_three_of_ne_zero (hF : Nat.card F0 = 4) {c : F0}
-    (hc : c ≠ 0) : c ^ 3 = 1 := by
-  have h := @FiniteField.pow_card_sub_one_eq_one F0 _ (Fintype.ofFinite F0) c hc
-  rw [← @Nat.card_eq_fintype_card F0 (Fintype.ofFinite F0), hF] at h
-  simpa using h
-
 private theorem qTwoLMDivKindDiag_unitary_mul_self (c : F0) :
     unitaryInvolution F0 2 1 c * c = c ^ 3 := by
   rw [unitaryInvolution_apply, show (2 : ℕ) ^ 1 = 2 by norm_num,
@@ -50,7 +36,7 @@ private theorem qTwoLMDivKindDiag_unitary_mul_self (c : F0) :
 
 theorem qTwoLMDivKind_norm_eq_one (hF : Nat.card F0 = 4) {c : F0} (hc : c ≠ 0) :
     unitaryInvolution F0 2 1 c * c = 1 := by
-  rw [qTwoLMDivKindDiag_unitary_mul_self, qTwoLMDivKindDiag_pow_three_of_ne_zero hF hc]
+  rw [qTwoLMDivKindDiag_unitary_mul_self, QTwoFrameTorus.frame_pow_three_eq_one hF hc]
 
 private theorem qTwoLMDivKindDiag_prod_eq_one {u : Su F0 2 1 m} {d : Fin m → F0}
     (hd : ((u : GL (Fin m) F0) : Matrix (Fin m) (Fin m) F0) = Matrix.diagonal d) :
@@ -171,7 +157,7 @@ theorem qTwoLMDivKind_card_diag (hF : Nat.card F0 = 4) (hm : 1 ≤ m) :
   rw [Nat.add_sub_cancel,
     Nat.card_congr (qTwoLMDivKindDiag_unitsEquiv (m := n + 1) hF),
     Nat.card_congr (qTwoLMDivKindDiag_prodOneEquiv (F0 := F0) n), Nat.card_fun,
-    Nat.card_fin, qTwoLMDivKindDiag_card_units hF]
+    Nat.card_fin, card_units_three hF]
 
 theorem qTwoLMDivKind_pow_three_of_mem_diag (hF : Nat.card F0 = 4) {u : Su F0 2 1 m}
     (hu : u ∈ qTwoLMDivKind_diag F0 m) : u ^ 3 = 1 := by
@@ -192,13 +178,13 @@ theorem qTwoLMDivKind_center_le_diag (hF : Nat.card F0 = 4) (hm : 3 ≤ m) :
   intro z hz
   obtain ⟨u, hu⟩ := exists_scalar_of_mem_center
     (CFSG.ClassicalGroups.Unitary.isUnitaryInvolution_unitaryInvolution
-      (qTwoLMDivKindDiag_card_eq_sq hF)) hm hz
+      (qTwoNGB_card_eq hF)) hm hz
   exact ⟨fun _ => (u : F0), by rw [hu, Matrix.scalar_apply]⟩
 
 theorem qTwoLMDivKind_card_center_le (hF : Nat.card F0 = 4) (hm : 3 ≤ m) :
     Nat.card (Subgroup.center (Su F0 2 1 m)) ≤ 3 := by
   have hσ := CFSG.ClassicalGroups.Unitary.isUnitaryInvolution_unitaryInvolution
-    (qTwoLMDivKindDiag_card_eq_sq hF)
+    (qTwoNGB_card_eq hF)
   let f : Subgroup.center (Su F0 2 1 m) → F0ˣ := fun z =>
     Classical.choose (exists_scalar_of_mem_center hσ hm z.2)
   have hf : ∀ z : Subgroup.center (Su F0 2 1 m),
@@ -213,7 +199,7 @@ theorem qTwoLMDivKind_card_center_le (hF : Nat.card F0 = 4) (hm : 3 ≤ m) :
     rw [hf z, hf w, hzw]
   calc Nat.card (Subgroup.center (Su F0 2 1 m)) ≤ Nat.card F0ˣ :=
         Nat.card_le_card_of_injective f hinj
-    _ = 3 := qTwoLMDivKindDiag_card_units hF
+    _ = 3 := card_units_three hF
 
 end CFSG.StandardType.QTwo
 

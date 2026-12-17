@@ -4,6 +4,7 @@ public import Mathlib.LinearAlgebra.Projectivization.PSL.PSL2
 public import Mathlib.Algebra.Field.ZMod
 public import Mathlib.GroupTheory.PGroup
 public import Mathlib.GroupTheory.Solvable
+import CFSG.Mathlib.Data.Matrix.Mul
 
 public section
 
@@ -14,10 +15,6 @@ open Matrix
 section Matrix
 
 variable {F : Type} [Field F]
-
-theorem mul_apply_two (m n : Matrix (Fin 2) (Fin 2) F) (i j : Fin 2) :
-    (m * n) i j = m i 0 * n 0 j + m i 1 * n 1 j := by
-  simp [Matrix.mul_apply, Fin.sum_univ_two]
 
 theorem mul_comm_of_commute_nonscalar {a b y : Matrix (Fin 2) (Fin 2) F}
     (hy : y 0 1 ≠ 0 ∨ y 1 0 ≠ 0 ∨ y 0 0 ≠ y 1 1) (ha : a * y = y * a) (hb : b * y = y * b) :
@@ -151,16 +148,6 @@ end PSL
 section Perfect
 
 variable {G : Type*} [Group G]
-
-theorem eq_bot_of_perfect_of_le {H N : Subgroup G} [Group.IsSolvable ↥N] (hHN : H ≤ N)
-    (hH : ⁅H, H⁆ = H) : H = ⊥ := by
-  have hmap : (H.subgroupOf N).map N.subtype = H := by
-    rw [Subgroup.subgroupOf_map_subtype, inf_of_le_left hHN]
-  have hperf : ⁅H.subgroupOf N, H.subgroupOf N⁆ = H.subgroupOf N :=
-    Subgroup.map_injective N.subtype_injective (by rw [Subgroup.map_commutator, hmap, hH])
-  by_contra hne
-  have hne' : H.subgroupOf N ≠ ⊥ := fun h => hne (by rw [← hmap, h, Subgroup.map_bot])
-  exact (Group.IsSolvable.commutator_lt_of_ne_bot hne').ne hperf
 
 end Perfect
 

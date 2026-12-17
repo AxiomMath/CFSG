@@ -17,7 +17,7 @@ include h
 
 omit [Finite G] in
 theorem card_W_eq_two_mul : Nat.card W = 2 * Nat.card ↥(W ⊓ Q) := by
-  obtain ⟨w0, hw0W, hw0Q⟩ := IsConcreteLE.not_le_iff_exists.mp h.vh.wq
+  obtain ⟨w0, hw0W, hw0Q⟩ := not_le_iff_exists_mem_notMem.mp h.vh.wq
   have hw0S : w0 ∈ S := h.vh.ws hw0W
   let H : Subgroup ↥W := (W ⊓ Q).subgroupOf W
   have hidx : H.index = 2 := by
@@ -46,9 +46,9 @@ theorem card_A' (hW : Nat.card W = 32) : Nat.card ↥(conjSub g W ⊓ Q) = 16 :=
   have h1 := h.card_W_eq_two_mul
   have hA : Nat.card ↥(W ⊓ Q) = 16 := by omega
   have e : conjSub g (W ⊓ Q) = conjSub g W ⊓ Q := by
-    rw [conjSub_inf, conjSub_eq_of_mem_normalizer (h.vh.qn h.hg)]
+    rw [conjSub_inf, SzVB.OddAux.conjSub_eq_of_mem_normalizer' (h.vh.qn h.hg)]
   rw [← e]
-  exact (Vert.card_conjSub g _).trans hA
+  exact (Loc442Q.card_conjSub_eq g _).trans hA
 
 end QD
 

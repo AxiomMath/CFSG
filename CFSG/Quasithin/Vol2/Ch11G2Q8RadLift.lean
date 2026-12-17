@@ -57,7 +57,7 @@ theorem commS_eq_vt (hf : IsCoord (lmG K) H Z π f) {c₀ : K} (hc0 : c₀ ≠ 0
     have hs'0 : s' ≠ 0 := by
       rintro rfl
       rw [tL_zero, mul_inv_eq_one, mul_eq_left] at hs'
-      exact tL_one_ne_one hs'
+      exact B42G2F.tL_one_ne_one hs'
     have hkv : psiG hc0 hc1 π g γ v ∈ (commHom (psiG hc0 hc1 π g (tL s'))).range := by
       obtain ⟨w, rfl⟩ := hv
       refine ⟨psiG hc0 hc1 π g γ w, ?_⟩
@@ -99,15 +99,6 @@ end Real
 section Internal
 
 variable {G : Type} [Group G]
-
-theorem commutator_le_of_le_of_normalizer {V U M : Subgroup G} (hUV : U ≤ V)
-    (hMV : M ≤ Subgroup.normalizer (V : Set G)) : ⁅U, M⁆ ≤ V := by
-  rw [Subgroup.commutator_le]
-  intro u hu m hm
-  rw [commutatorElement_def, mul_assoc, mul_assoc]
-  refine V.mul_mem (hUV hu) ?_
-  rw [← mul_assoc]
-  exact (Subgroup.mem_normalizer_iff.mp (hMV hm) _).mp (V.inv_mem (hUV hu))
 
 theorem commS_autOn_eq {V U M : Subgroup G} [IsMulCommutative ↥V] (hUV : U ≤ V)
     (hMV : M ≤ Subgroup.normalizer (V : Set G)) :

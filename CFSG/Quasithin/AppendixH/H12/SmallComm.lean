@@ -2,6 +2,8 @@ module
 
 public import CFSG.Quasithin.AppendixH.H12.Setting
 public import CFSG.Quasithin.Background.HM22KGEMain
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 
@@ -72,7 +74,7 @@ theorem faithIrr12_of_small_comm
   set f : ↥H12Cert.G ≃* ↥L := hatEquivG'.symm.trans f₀ with hfdef
   set z₁ : ↥L := (f zGU)⁻¹ with hz₁def
   have hz₁c : z₁ ∈ Subgroup.center ↥L :=
-    Subgroup.inv_mem _ (mem_center_of_mulEquiv f zGU_mem_center)
+    Subgroup.inv_mem _ (mem_center_map f zGU_mem_center)
   have hz₁1 : z₁ ≠ 1 := by
     intro h
     apply zGU_ne_one
@@ -88,11 +90,11 @@ theorem faithIrr12_of_small_comm
   let e₁ : ↥L ≃* ↥σK.range := MonoidHom.ofInjective hσK
   have he₁ : ∀ k : ↥L, ((e₁ k : ↥σK.range) : MulAut U) = σ (k : G) := fun _ => rfl
   have hL' : IsHat ↥σK.range (CFSG.Blueprint.NativeSporadic.Carrier .M22) :=
-    isHat_of_mulEquiv' e₁ hL
+    H12Pf.isHat_of_mulEquiv e₁ hL
   have hrange : σK.range = L.map σ := by
     rw [MonoidHom.range_comp, Subgroup.range_subtype]
   set zL : ↥σK.range := e₁ z₁ with hzLdef
-  have hzLc : zL ∈ Subgroup.center ↥σK.range := mem_center_of_mulEquiv e₁ hz₁c
+  have hzLc : zL ∈ Subgroup.center ↥σK.range := mem_center_map e₁ hz₁c
   set zW : MulAut U := (zL : MulAut U) with hzWdef
   have hzW : zW = σ (z₁ : G) := rfl
   have hzW3 : zW ^ 3 = 1 := by
@@ -124,7 +126,7 @@ theorem faithIrr12_of_small_comm
         ((φ x : ↥σK.range) : MulAut U) = σ g * (x : MulAut U) * (σ g)⁻¹ :=
       fun x => Subgroup.normalizerMonoidHom_apply_apply_coe σK.range ⟨σ g, hnorm⟩ x
     let z' : ↥σK.range := φ zL
-    have hz'c : z' ∈ Subgroup.center ↥σK.range := mem_center_of_mulEquiv φ hzLc
+    have hz'c : z' ∈ Subgroup.center ↥σK.range := mem_center_map φ hzLc
     have hzL1' : zL ≠ 1 := fun h => hzW1 (congrArg Subtype.val h)
     have hz'1 : z' ≠ 1 := by
       intro h

@@ -1,6 +1,8 @@
 module
 
 public import CFSG.Timmesfeld.Bridge.OddLocalCommonY
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -237,7 +239,7 @@ theorem false_of_thirdKind (h16 : OddTranspZStar) (IH : CNBelow (Nat.card G))
       rw [← hca', hr', Commute.conj_iff] at h
       exact h
   have hord' : orderOf (d * a * r') = 2 * k := by
-    rw [hr', ← hconj, orderOf_conj_eq]
+    rw [hr', ← hconj, Monster.GMS.orderOf_conj_aux]
     exact hordk
   have hpow : (d * a * r') ^ k = c * t * c⁻¹ := by
     rw [hr', ← hconj, conj_pow]

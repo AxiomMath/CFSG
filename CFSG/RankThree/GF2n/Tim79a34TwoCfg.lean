@@ -24,6 +24,7 @@ public import CFSG.RankThree.GF2n.Tim79a34QPConfig
 public import CFSG.RankThree.GF2n.Tim79a34StrothSimple
 public import CFSG.Sporadic.ThSchreier.AutCore
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Section2.Bender1970_18
+import CFSG.Mathlib.FieldTheory.Finite.GaloisField
 
 public section
 
@@ -99,7 +100,7 @@ theorem tiData_of_cfg (L : Lem) (cfg : GCfg M V Q P H Φ ψ a T)
   have haW : ψG a ∈ wOf V H := (Subgroup.mem_inf.mp haK).2
   have hVcomm : ∀ x ∈ V, ∀ y ∈ V, x * y = y * x := fun x hx y hy =>
     elemAbelian_mul_comm hc.elemAb hx hy
-  have hVsq : ∀ x ∈ V, x * x = 1 := fun x hx => elemAbelian_mul_self hc.elemAb hx
+  have hVsq : ∀ x ∈ V, x * x = 1 := fun x hx => Sporadic.Co2Heavy.mul_self_of_isElemAbelian hc.elemAb hx
   have hv1 : v₀ ≠ 1 := fun h => hv₀W (by rw [h]; exact (wOf V H).one_mem)
   have hvz : ψG a ≠ v₀ := fun h => hv₀W (by rw [← h]; exact haW)
   have hvz1 : v₀ * ψG a ≠ 1 := by
@@ -177,13 +178,13 @@ theorem exists_perp_pair {n : ℕ} {a y : Fin n ⊕ Fin n → GaloisField 2 1} (
       _ = a + (a + y) := by rw [add_assoc]
       _ = a := by rw [h, add_zero])
   obtain ⟨v₃, hv₃⟩ := exists_spForm_ne_zero hay
-  have h2 : spForm y v₂ = 1 := (twl_gf2 _).resolve_left hv₂
+  have h2 : spForm y v₂ = 1 := (gf2_eq_zero_or_one _).resolve_left hv₂
   have h3 : spForm a v₃ + spForm y v₃ = 1 := by
     rw [← spForm_add_left]
-    exact (twl_gf2 _).resolve_left hv₃
-  rcases twl_gf2 (spForm a v₂) with h4 | h4
+    exact (gf2_eq_zero_or_one _).resolve_left hv₃
+  rcases gf2_eq_zero_or_one (spForm a v₂) with h4 | h4
   · exact ⟨v₂, h4, h2⟩
-  · rcases twl_gf2 (spForm a v₃) with h5 | h5
+  · rcases gf2_eq_zero_or_one (spForm a v₃) with h5 | h5
     · refine ⟨v₃, h5, ?_⟩
       rw [h5, zero_add] at h3
       exact h3
@@ -218,7 +219,7 @@ theorem trans_not_mem_P (L : Lem) (cfg : GCfg M V Q P H Φ ψ a T)
   have h3 : y = spForm u w₀ • a := by
     have h4 : w₀ + spForm u w₀ • a = w₀ + y := h2
     exact (add_left_cancel h4).symm
-  rcases twl_gf2 (spForm u w₀) with h5 | h5
+  rcases gf2_eq_zero_or_one (spForm u w₀) with h5 | h5
   · rw [h5, zero_smul] at h3
     exact hy0 h3
   · rw [h5, one_smul] at h3

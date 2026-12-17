@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.OddStandard.HigherRank.YamadaG23.YTrCE0
 public import CFSG.LocalAnalysis.OddStandard.HigherRank.YamadaG23.Y56Defs
 public import CFSG.LocalAnalysis.OddStandard.HigherRank.YamadaG23.YF3A1
 public import CFSG.LocalAnalysis.OddStandard.HigherRank.YamadaG23.YFConj
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -14,27 +15,6 @@ open Subgroup CFSG.Open CFSG.OddStandard.HigherRank.G2Three
 open scoped commutatorElement
 
 variable {G : Type} [Group G] [Finite G] {L : Subgroup G}
-
-private theorem card_mul_card_le_sup_mul_inf (A B : Subgroup G) :
-    Nat.card ↥A * Nat.card ↥B ≤ Nat.card ↥(A ⊔ B) * Nat.card ↥(A ⊓ B) := by
-  have e1 : A.relIndex B * Nat.card ↥(A ⊓ B) = Nat.card B := by
-    rw [Subgroup.relIndex_mul_card]
-  have e2 : A.relIndex (A ⊔ B) * Nat.card A = Nat.card ↥(A ⊔ B) := by
-    have h := Subgroup.relIndex_mul_card A (A ⊔ B)
-    rwa [inf_eq_left.mpr le_sup_left] at h
-  have hne0 : A.relIndex (A ⊔ B) ≠ 0 := by
-    intro h
-    rw [h] at e2
-    have : 0 < Nat.card ↥(A ⊔ B) := Nat.card_pos
-    omega
-  have hle : A.relIndex B ≤ A.relIndex (A ⊔ B) :=
-    Subgroup.relIndex_le_of_le_right le_sup_right hne0
-  calc Nat.card A * Nat.card B = Nat.card A * (A.relIndex B * Nat.card ↥(A ⊓ B)) := by rw [e1]
-    _ ≤ Nat.card A * (A.relIndex (A ⊔ B) * Nat.card ↥(A ⊓ B)) := by gcongr
-    _ = Nat.card ↥(A ⊔ B) * Nat.card ↥(A ⊓ B) := by rw [← e2]; ring
-
-theorem y56_E_le_L (s : Setting3 G L) : s.fr.E ≤ L :=
-  (s3_E_le_A s).trans (s3_A_le_L s)
 
 theorem y56_t_comm_E (s : Setting3 G L) : ∀ _f ∈ s.fr.E, _f * s.t = s.t * _f :=
   fun _f hf => s3_comm_t_of_mem_L s (y56_E_le_L s hf)
@@ -59,7 +39,7 @@ theorem y56_E_isE3 {s : Setting3 G L} {e : Setting3.Ext s} (hH : F33Hyp s e) :
       DihedralGroup.card]
   have hcardV : Nat.card ↥(cen s.fr.B) = 4 := by
     simpa using (f3_V_isE2 hH).2
-  have hineq := card_mul_card_le_sup_mul_inf (A := s.fr.E) (B := s.fr.F)
+  have hineq := q13d_card_mul_le_card_sup_mul_card_inf (A := s.fr.E) (B := s.fr.F)
   rw [hsup, hinf, hcardX, hcardV, hcardF] at hineq
   have hle8 : Nat.card ↥s.fr.E ≤ 8 := by omega
   have hge4 : 4 ≤ Nat.card ↥s.fr.E := by

@@ -3,6 +3,14 @@ module
 public import CFSG.RankThree.PartTwo.Sec4.RonanEpsRowU3
 public import CFSG.RankThree.PartTwo.Sec4.RonanEpsRowL3
 public import CFSG.RankThree.PartTwo.KFacts.K71SU3TwoFree
+import CFSG.Mathlib.Algebra.Ring.Parity
+import CFSG.Mathlib.Algebra.Field.Defs
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
+import CFSG.Mathlib.ModelTheory.Algebra.Field.Basic
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Shared.Mathlib.RingTheory.RegularLocalRing.Defs_2
 
 public section
 
@@ -66,7 +74,7 @@ theorem u3OddEps_sigma_mul_self_eq_one_of_diagonal {F : Type} [Field F] (σ : F 
   have hentry : ∀ i j, G i j = σ (d i) * G i j * d j := by
     intro i j
     have := congrFun (congrFun hGD i) j
-    rw [conjTr_diagonal, Matrix.mul_diagonal, Matrix.diagonal_mul] at this
+    rw [LocalAnalysis.UniquenessCase.PartOne.Section8.K328.k328r6g_conjTr_diagonal, Matrix.mul_diagonal, Matrix.diagonal_mul] at this
     exact this.symm
   have hgdet : g.det ≠ 0 := ((Matrix.isUnit_iff_isUnit_det g).mp hg).ne_zero
   have hGdet : G.det ≠ 0 := by
@@ -179,7 +187,7 @@ theorem commutator_le_suCentralizer {n : ℕ} {F : Type} [Field F] {h : UnitaryF
   obtain ⟨zb, hzb, hB⟩ := hfix b hb
   have key : suConj h B ⁅a, b⁆ = ⁅a, b⁆ := by
     rw [map_commutatorElement, hA, hB,
-      commutatorElement_mul_central_eq (unitaryScalars_le_center h 3 hza)
+      commutatorElement_mul_center (unitaryScalars_le_center h 3 hza)
         (unitaryScalars_le_center h 3 hzb)]
   have h1 : ((suConj h B ⁅a, b⁆ : unitarySU 2 n F 3) : GL (Fin 3) F) =
       ((⁅a, b⁆ : unitarySU 2 n F 3) : GL (Fin 3) F) := by rw [key]
@@ -258,14 +266,14 @@ theorem false_of_diagonal_psuConj {n : ℕ} {F : Type} [Field F] [Finite F] [Cha
   have hNC : inSubgroup perfectResidual (autFix (psuConj h B₀)) ≤ autFix (psuConj h B₀) :=
     Subgroup.map_subtype_le _
   have hNq : IsQuasisimple ↥(inSubgroup perfectResidual (autFix (psuConj h B₀))) :=
-    CFSG.LocalCores.isQuasisimple_of_mulEquiv ι'.symm (RonanKChevTwo.SpFour.isQuasisimple_sl2 hF₀4)
+    CFSG.LocalCores.isQuasisimple_of_mulEquiv ι'.symm (LocalAnalysis.UniquenessCase.PartOne.Theorem82E3.weightThree_isQuasisimple_sl2 hF₀4)
   have hZ : Subgroup.center ↥(inSubgroup perfectResidual (autFix (psuConj h B₀))) = ⊥ :=
-    RonanK429.center_eq_bot_of_mulEquiv ι' Sec19.Item19Res2Proof.center_sl2_eq_bot
+    GorensteinWalter.center_eq_bot_of_mulEquiv ι' center_SL2_eq_bot'
   have hcube : IsTypeEpsCube ↥(inSubgroup perfectResidual (autFix (psuConj h B₀))) :=
     hc.isTypeEpsCube_of_le hK' hNC hNq hZ
   have hcard : Nat.card ↥(inSubgroup perfectResidual (autFix (psuConj h B₀))) =
       2 ^ n * ((2 ^ n) ^ 2 - 1) := by
-    rw [Nat.card_congr ι'.toEquiv, card_SL_two F₀, hF₀]
+    rw [Nat.card_congr ι'.toEquiv, LocalAnalysis.WeakClosure81.CfgLemmaQ.card_specialLinearGroup_two F₀, hF₀]
   exact not_isTypeEpsCube_of_card_sl2_even hn1 hcard hcube
 
 
@@ -344,30 +352,6 @@ theorem u3OddEps_false_of_rank_one {n : ℕ} {F : Type} [Field F] [Finite F] [Ch
   rw [hcongr] at hc'
   exact false_of_diagonal_psuConj hn1 hq4 hB₀ hlm hc'
 
-theorem u3OddEps_tau_facts {F : Type} [Field F] {τ : F} (hτ3 : τ ^ 3 = 1) (hτ1 : τ ≠ 1) :
-    τ ≠ 0 ∧ τ ^ 2 ≠ 1 ∧ τ ≠ τ ^ 2 := by
-  have hτ0 : τ ≠ 0 := fun h0 => by rw [h0] at hτ3; norm_num at hτ3
-  refine ⟨hτ0, fun h2 => ?_, fun h2 => ?_⟩
-  · have h3 : τ ^ 3 = τ := by
-      calc τ ^ 3 = τ ^ 2 * τ := by ring
-        _ = τ := by rw [h2, one_mul]
-    exact hτ1 (h3.symm.trans hτ3)
-  · have h3 : τ * (1 - τ) = 0 := by linear_combination h2
-    exact hτ1 (sub_eq_zero.mp ((mul_eq_zero.mp h3).resolve_left hτ0)).symm
-
-theorem u3OddEps_distinct_tau {F : Type} [Field F] {τ : F} (hτ3 : τ ^ 3 = 1) (hτ1 : τ ≠ 1) :
-    ∀ i j : Fin 3, i ≠ j → (![τ, τ ^ 2, 1] : Fin 3 → F) i ≠ ![τ, τ ^ 2, 1] j := by
-  obtain ⟨-, hτ2, hττ2⟩ := u3OddEps_tau_facts hτ3 hτ1
-  have h01 : τ ≠ τ ^ 2 := hττ2
-  have h02 : τ ≠ 1 := hτ1
-  have h12 : τ ^ 2 ≠ 1 := hτ2
-  intro i j hij
-  fin_cases i <;> fin_cases j <;>
-    first
-    | exact absurd rfl hij
-    | exact h01 | exact h02 | exact h12
-    | exact Ne.symm h01 | exact Ne.symm h02 | exact Ne.symm h12
-
 theorem u3OddEps_false_of_inner_odd {n : ℕ} (hodd : Odd n) (hn2 : 2 ≤ n) {F : Type} [Field F] [Finite F]
     [CharP F 2] {h : UnitaryFieldData 2 n F} [Finite (unitaryPSU h 3)]
     {A : Subgroup (MulAut (unitaryPSU h 3))} {B : unitaryIsom3 h} {K : Subgroup (unitaryPSU h 3)}
@@ -380,13 +364,13 @@ theorem u3OddEps_false_of_inner_odd {n : ℕ} (hodd : Odd n) (hn2 : 2 ≤ n) {F 
       rw [← pow_mul, mul_comm]⟩
   have hq : ModThree false (2 ^ n) := by
     change 2 ^ n % 3 = 2
-    exact two_pow_mod_three_of_odd hodd
+    exact two_pow_mod_three_odd hodd
   have hq4 : 4 ≤ 2 ^ n :=
     calc 4 = 2 ^ 2 := by norm_num
       _ ≤ 2 ^ n := Nat.pow_le_pow_right (by norm_num) hn2
   have hn1 : 1 ≤ n := by omega
   obtain ⟨τ, hτ3, hτ1⟩ := KFacts.exists_primitive_cube_root hPi
-  obtain ⟨hτ0, hτ2, -⟩ := u3OddEps_tau_facts hτ3 hτ1
+  obtain ⟨hτ0, hτ2, -⟩ := tau_facts hτ3 hτ1
   have h3 : (3 : F) ≠ 0 := by
     have h2 : (2 : F) = 0 := CharTwo.two_eq_zero
     intro h0
@@ -483,7 +467,7 @@ theorem u3OddEps_false_of_inner_odd {n : ℕ} (hodd : Odd n) (hn2 : 2 ≤ n) {F 
   have hτ3' : (τ ^ 2) ^ 3 = 1 := by rw [← pow_mul, mul_comm, pow_mul, hτ3, one_pow]
   rcases hform with hA | hB' | hC
   ·
-    exact hN0 (u3OddEps_eq_zero_of_regular (u3OddEps_distinct_tau hτ3 hτ1) hgU hA (hNX _) hN2)
+    exact hN0 (u3OddEps_eq_zero_of_regular (tau_entries_ne hτ3 hτ1) hgU hA (hNX _) hN2)
   ·
     rw [hY, smul_smul] at hB'
     have hBg := u3OddEps_mul_eq_diagonal_of_smul he hB'

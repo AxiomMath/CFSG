@@ -31,7 +31,7 @@ theorem exists_orthonormal_eigenbasis_pair (hp : p.Prime) (hpq : p ∣ ℓ ^ f +
   classical
   have : NeZero p := ⟨hp.ne_zero⟩
   have := h.finite
-  obtain ⟨ζ, hζ⟩ := KCUnitaryPlane.exists_primitiveRoot_of_dvd h hp hpq
+  obtain ⟨ζ, hζ⟩ := KFU.exists_isPrimitiveRoot h hp hpq
   let g : Fin 2 → Module.End K (Fin n → K) := ![((toLinU h n A : LinearMap.GeneralLinearGroup K
     (Fin n → K)) : Module.End K (Fin n → K)), ((toLinU h n B : LinearMap.GeneralLinearGroup K
     (Fin n → K)) : Module.End K (Fin n → K))]
@@ -162,13 +162,13 @@ theorem exists_split_pair_element (hp : p.Prime) {A B : primeFormUnitary h (idGr
 
 theorem exists_norm_one_primitiveRoot (hp : p.Prime) (hpq : p ∣ ℓ ^ f + 1) :
     ∃ ζ : Kˣ, IsPrimitiveRoot ζ p ∧ h.norm (ζ : K) = 1 := by
-  obtain ⟨ζ, hζ⟩ := KCUnitaryPlane.exists_primitiveRoot_of_dvd h hp hpq
+  obtain ⟨ζ, hζ⟩ := KFU.exists_isPrimitiveRoot h hp hpq
   have hζu : IsUnit ζ := hζ.isUnit hp.ne_zero
   refine ⟨hζu.unit, ?_, ?_⟩
   · exact IsPrimitiveRoot.coe_units_iff.mp (by simpa using hζ)
   · change ζ * h.bar ζ = 1
     rw [mul_comm]
-    exact bar_eq_inv_of_pow_eq_one h hpq hζ.pow_eq_one
+    exact GH74.GLS.Stage2.Bender.Thm1.uq_norm_of_pow_eq_one h hpq hζ.pow_eq_one
 
 theorem exists_norm_one_ne_one_sq_ne_one (hp : p.Prime) (hp2 : p ≠ 2) (hpq : p ∣ ℓ ^ f + 1) :
     ∃ ζ : Kˣ, h.norm (ζ : K) = 1 ∧ ζ ≠ 1 ∧ ζ ^ 2 ≠ 1 := by
@@ -236,7 +236,7 @@ theorem localDeltaIn_eq_bot_of_unitary_split (hn : 3 ≤ n) (hne : ¬(n = 3 ∧ 
       simpa using this
     have H0 := primaryData_of_pow_eq_scalar hp hpℓ hMs
     have hlamp : ∀ l, lam l ^ p = 1 := fun l => eigenvalue_pow_eq_one hMp (hb0 l) (hMe l)
-    have hμ : h.bar (lam i) * lam i = 1 := bar_eq_inv_of_pow_eq_one h hpq (hlamp i)
+    have hμ : h.bar (lam i) * lam i = 1 := GH74.GLS.Stage2.Bender.Thm1.uq_norm_of_pow_eq_one h hpq (hlamp i)
     have hx₁ := hMe i
     have hx₂ : ((toLinU h n M : LinearMap.GeneralLinearGroup K (Fin n → K)) :
         Module.End K (Fin n → K)) (b j) = lam i • b j := by rw [hlam]; exact hMe j
@@ -307,10 +307,10 @@ theorem localDeltaIn_eq_bot_of_unitary_split (hn : 3 ≤ n) (hne : ¬(n = 3 ∧ 
   have hlin : Matrix.toLin' ((M' : GL (Fin n) K) : Matrix (Fin n) (Fin n) K) =
       d0 • LinearMap.id := by
     refine b.ext fun i => ?_
-    rw [Matrix.toLin'_apply, hall]
+    rw [Matrix.toLin'_apply', Matrix.mulVecLin_apply, hall]
     simp
   exact psi_eq_one_of_scalar hn hne M' d0 fun v => by
     have := LinearMap.congr_fun hlin v
-    simpa [Matrix.toLin'_apply] using this
+    simpa [Matrix.toLin'_apply', Matrix.mulVecLin_apply] using this
 
 end CFSG.HardMathSupport.Timmesfeld.CrossChar

@@ -3,6 +3,7 @@ module
 public import CFSG.RankThree.PartTwo.Sec8.Steps
 public import CFSG.RankThree.PartTwo.KFacts.K72Lift
 public import CFSG.RankThree.PartTwo.Sec12.Item124Bar
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
 
 public section
 
@@ -61,32 +62,21 @@ section Normalizer
 
 variable {G : Type} [Group G] [Finite G]
 
-omit [Finite G] in
-theorem conj_mem_of_mem_normalizer {H : Subgroup G} {g x : G}
-    (hg : g ∈ Subgroup.normalizer (H : Set G)) (hx : x ∈ H) : g * x * g⁻¹ ∈ H :=
-  (Subgroup.mem_normalizer_iff.mp hg x).mp hx
-
 theorem mem_normalizer_sec8B {A X : Subgroup G} {g : G}
     (hgA : g ∈ Subgroup.normalizer (A : Set G)) (hgX : g ∈ Subgroup.normalizer (X : Set G)) :
     g ∈ Subgroup.normalizer ((sec8B A X : Subgroup G) : Set G) := by
   refine Subgroup.mem_normalizer_fintype fun x hx => ?_
   obtain ⟨hxA, hxXC⟩ := Subgroup.mem_inf.mp hx
-  refine Subgroup.mem_inf.mpr ⟨conj_mem_of_mem_normalizer hgA hxA, ?_⟩
+  refine Subgroup.mem_inf.mpr ⟨conj_mem_of_mem_normalizer' hgA hxA, ?_⟩
   have hmap : (X ⊔ Sec4.thetaQuotCentralizer X).map (MulAut.conj g).toMonoidHom ≤
       X ⊔ Sec4.thetaQuotCentralizer X := by
     rw [Subgroup.map_sup]
     refine sup_le_sup ?_ ?_
     · rintro _ ⟨y, hy, rfl⟩
-      exact conj_mem_of_mem_normalizer hgX hy
+      exact conj_mem_of_mem_normalizer' hgX hy
     · rintro _ ⟨y, hy, rfl⟩
       exact Sec12.conj_mem_thetaQuotCentralizer hgX hy
   exact hmap ⟨x, hxXC, rfl⟩
-
-theorem mem_normalizer_inf {H K : Subgroup G} {g : G}
-    (hgH : g ∈ Subgroup.normalizer (H : Set G)) (hgK : g ∈ Subgroup.normalizer (K : Set G)) :
-    g ∈ Subgroup.normalizer ((H ⊓ K : Subgroup G) : Set G) :=
-  Subgroup.mem_normalizer_fintype fun _ hx =>
-    ⟨conj_mem_of_mem_normalizer hgH hx.1, conj_mem_of_mem_normalizer hgK hx.2⟩
 
 theorem mem_normalizer_zpowers_sup {H : Subgroup G} {a g : G}
     (hgH : g ∈ Subgroup.normalizer (H : Set G)) (hga : g * a = a * g) :
@@ -106,7 +96,7 @@ theorem mem_normalizer_zpowers_sup {H : Subgroup G} {a g : G}
       rw [this]
       exact Subgroup.zpow_mem _ (Subgroup.mem_zpowers a) k
     · rintro _ ⟨y, hy, rfl⟩
-      exact conj_mem_of_mem_normalizer hgH hy
+      exact conj_mem_of_mem_normalizer' hgH hy
   exact hmap ⟨x, hx, rfl⟩
 
 end Normalizer

@@ -111,7 +111,7 @@ theorem Ctx.mk_comm_of_mem_D (hc : Ctx M Q Z B) {y : G} (hy : IsLBTorus M Q Z B 
       exact hkl
     rw [map_mul, map_inv, mul_inv_eq_one, map_mul, map_mul] at h1
     exact h1
-  have hpen := commSpace_eq_or_pencil_of_mul (polarBilin_toQuadraticForm_nondegenerate M₀) hTk
+  have hpen := commSpace_eq_or_pencil_of_mul (nondegenerate_polarBilin_of_model M₀) hTk
     hTl hcommT hTka
   have htriv : ∀ w ∈ commSpace (φ ⟨(a : G), haH⟩), φ ⟨(k : G), hkH⟩ w = w := by
     intro w hw
@@ -119,7 +119,7 @@ theorem Ctx.mk_comm_of_mem_D (hc : Ctx M Q Z B) {y : G} (hy : IsLBTorus M Q Z B 
     · rw [← h1] at hw
       exact mem_fixSpace.mp (commSpace_le_fixSpace hTk.mul_self hw)
     · have hw' : w ∈ fixSpace (φ ⟨(k : G), hkH⟩) := by
-        rw [fixSpace_eq_orthogonal_commSpace (polarBilin_toQuadraticForm_nondegenerate M₀)
+        rw [fixSpace_eq_orthogonal_commSpace (nondegenerate_polarBilin_of_model M₀)
           hTk.mem hTk.mul_self, LinearMap.BilinForm.mem_orthogonal_iff]
         intro p hp
         have h3 := h2 (p + w) (Submodule.add_mem_sup hp hw)

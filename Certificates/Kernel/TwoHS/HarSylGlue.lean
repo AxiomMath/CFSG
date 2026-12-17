@@ -6,6 +6,8 @@ public import CFSG.Certificates.Kernel.PosWalkSound
 public import CFSG.Certificates.Kernel.BfsPairsSound
 public import CFSG.LocalAnalysis.EvenSporadicStandard.TwoHS.HarComm
 public import CFSG.LocalAnalysis.EvenSporadicStandard.TwoHS.HarEval
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.Mathlib.Data.Nat.Init
 
 public section
 
@@ -28,11 +30,7 @@ open scoped commutatorElement
 
 @[expose] noncomputable def syH (l : Nat) : Equiv.Perm (Fin 11200) := ((syGet l).map syG).prod
 
-theorem sy_hn : (11200 : Nat) < 2 ^ 32 := by norm_num
-
 theorem sy_cnt : TE.cnt = 1024 := base_parts.2.1
-
-theorem sy_hh : penumHdK idK TE.cnt 2000 TE.T TE.PL = true := base_parts.2.2.1
 
 theorem sy_canon : ∀ q < TE.cnt, Cn (TE.T q) := fun q hq => penumPt_canon (sE q hq)
 
@@ -43,10 +41,10 @@ theorem sy_perm_harU : ∀ g ∈ harU, permOK 11200 g = true := by
   exact h.1
 
 theorem sy_enum : enumOK 11200 2000 1024 harU = true :=
-  CFSG.KS.MulH.enumOK_of hn TE_G TE_tabs TE_inv sy_hh sE sH sCl sy_cnt
+  CFSG.KS.MulH.enumOK_of hn TE_G TE_tabs TE_inv CFSG.KD.TwoHS.harC_b03 sE sH sCl sy_cnt
 
 theorem sy_closure : mulClosureH 11200 harU.toArray 2000 = hRec 11200 14 TE.cnt TE.T TE.PL :=
-  (mulH_sound hn TE_G TE_tabs sy_hh sE sH).1
+  (mulH_sound hn TE_G TE_tabs CFSG.KD.TwoHS.harC_b03 sE sH).1
 
 theorem sy_size : (mulClosureH 11200 harU.toArray 2000).1.size = 1024 := by
   rw [sy_closure, hRec_size, sy_cnt]
@@ -69,13 +67,13 @@ theorem syE_cover {y : Equiv.Perm (Fin 11200)} (hy : y ∈ genOf 11200 harU) :
   obtain ⟨k, hk, hr⟩ := hcov y hy
   rw [sy_size] at hk
   rw [sy_get hk] at hr
-  exact ⟨k, hk, rep_unique (syE_rep hk).1 hr⟩
+  exact ⟨k, hk, EvenSporadicStandard.TwoFi22.DS81.RouteP.Model.rep_unique (syE_rep hk).1 hr⟩
 
 theorem sy_T_inj : ∀ a < TE.cnt, ∀ b < TE.cnt, TE.T a = TE.T b → a = b :=
-  inj_of_sortH (S := r32 TE.SRT) (SI := r32 TE.SRI) fun i hi => (penumPt_specH (sE i hi)).2.2.2
+  inj_of_sort (S := r32 TE.SRT) (SI := r32 TE.SRI) fun i hi => (PEnum.penumPt_spec (sE i hi)).2.2.2
 
 theorem syE_inj {x y : Nat} (hx : x < 1024) (hy : y < 1024) (h : syE x = syE y) : x = y := by
-  have h1 := (tblEq_iff_eq (syE_rep hx).1 (syE_rep hy).1).2 h
+  have h1 := (Tbl.tblEq_iff_eq (syE_rep hx).1 (syE_rep hy).1).2 h
   have hx' : x < TE.cnt := by rw [sy_cnt]; exact hx
   have hy' : y < TE.cnt := by rw [sy_cnt]; exact hy
   unfold syET at h1
@@ -86,7 +84,7 @@ theorem syE_eq_iff {x y : Nat} (hx : x < 1024) (hy : y < 1024) : syE x = syE y �
   ⟨syE_inj hx hy, fun h => by rw [h]⟩
 
 theorem syE_zero : syE 0 = 1 := by
-  have h := sy_hh
+  have h := CFSG.KD.TwoHS.harC_b03
   unfold penumHdK at h
   simp only [bAnd_iff] at h
   have e : TE.T 0 = idK := Nat.eq_of_beq_eq_true h.2.2.1
@@ -94,7 +92,7 @@ theorem syE_zero : syE 0 = 1 := by
     unfold syET
     rw [e, ← idT_eq]
     exact Rep.idT sy_hn
-  exact rep_unique (syE_rep (by norm_num)).1 hr
+  exact EvenSporadicStandard.TwoFi22.DS81.RouteP.Model.rep_unique (syE_rep (by norm_num)).1 hr
 
 theorem sy_T0_set : (genOf 11200 harU : Set (Equiv.Perm (Fin 11200))) = syE '' {x | x < 1024} := by
   ext y
@@ -104,8 +102,6 @@ theorem sy_T0_set : (genOf 11200 harU : Set (Equiv.Perm (Fin 11200))) = syE '' {
     exact ⟨x, hx, rfl⟩
   · rintro ⟨x, hx, rfl⟩
     exact syE_mem hx
-
-theorem syU_len : harU.length = 3 := rfl
 
 theorem syU_getD {j : Nat} (hj : j < 3) :
     harU.getD j (idT 11200) = tabT (unpack 11200 14 (TE.GI j)) ∧ Cn (TE.GI j) := by
@@ -167,7 +163,7 @@ theorem sy_hcl : ∀ x < 1024, ∀ l < 6,
     unfold syET
     rw [h2]
     exact hc
-  exact rep_unique (syE_rep h1).1 hr
+  exact EvenSporadicStandard.TwoFi22.DS81.RouteP.Model.rep_unique (syE_rep h1).1 hr
 
 theorem foldl_mul_eq {M : Type*} [Monoid M] (g : Nat → M) :
     ∀ (wd : List Nat) (a : M), wd.foldl (fun a l => a * g l) a = a * (wd.map g).prod
@@ -184,7 +180,7 @@ theorem sy_tree : ∀ y < 1024, y ≠ 0 → parOf TE.PL y < y ∧ labOf TE.PL y 
     syE y = syE (parOf TE.PL y) * syG (labOf TE.PL y) := by
   intro y hy hy0
   have hy' : y < TE.cnt := by rw [sy_cnt]; exact hy
-  obtain ⟨hp, hl, ht, -⟩ := (penumPt_specH (sE y hy')).2.1 hy0
+  obtain ⟨hp, hl, ht, -⟩ := (PEnum.penumPt_spec (sE y hy')).2.1 hy0
   refine ⟨hp, by omega, ?_⟩
   have hpc : parOf TE.PL y < TE.cnt := by omega
   have e : TE.T y = pc (pc idK (TE.T (parOf TE.PL y))) (TE.GI (labOf TE.PL y)) := by
@@ -200,7 +196,7 @@ theorem sy_tree : ∀ y < 1024, y ≠ 0 → parOf TE.PL y < y ∧ labOf TE.PL y 
     rw [bothK_lt hl] at hg
     exact Rep.compT (Rep.compT (Rep.idT sy_hn) (syE_rep (by omega)).1) hg
   rw [one_mul] at hr
-  exact rep_unique (syE_rep hy).1 hr
+  exact EvenSporadicStandard.TwoFi22.DS81.RouteP.Model.rep_unique (syE_rep hy).1 hr
 
 theorem syMul_eq {x y : Nat} (hx : x < 1024) (hy : y < 1024) :
     syMul x y < 1024 ∧ syE (syMul x y) = syE x * syE y :=
@@ -351,9 +347,9 @@ theorem sy_img {gs : List Table} {H : Nat → Equiv.Perm (Fin 11200)}
   · rintro ⟨g, hg, rfl⟩
     have hg' : g ∈ gs := by simpa using hg
     obtain ⟨j, hj, rfl⟩ := List.getElem_of_mem hg'
-    exact ⟨j, hj, rep_unique (h j hj) (rep_tp (CFSG.KC.BfsPairs.permOK_of_rep (h j hj)))⟩
+    exact ⟨j, hj, EvenSporadicStandard.TwoFi22.DS81.RouteP.Model.rep_unique (h j hj) (rep_tp (CFSG.KC.BfsPairs.permOK_of_rep (h j hj)))⟩
   · rintro ⟨j, hj, rfl⟩
-    exact ⟨gs[j], by simp, rep_unique (rep_tp (CFSG.KC.BfsPairs.permOK_of_rep (h j hj))) (h j hj)⟩
+    exact ⟨gs[j], by simp, EvenSporadicStandard.TwoFi22.DS81.RouteP.Model.rep_unique (rep_tp (CFSG.KC.BfsPairs.permOK_of_rep (h j hj))) (h j hj)⟩
 
 theorem syW_gen : genOf 11200 harWgens = Subgroup.closure (syH '' {l | l < 7}) := by
   unfold genOf
@@ -385,7 +381,7 @@ theorem sy_list_set {P Par Lab PI : Nat → Nat} {ng m : Nat} (hm : 0 < m)
     intro i hi
     have h := allN_spec hcl i hi
     unfold syClosedAt at h
-    simp only [CFSG.KS.PEnum.strictB_app', bAnd_iff] at h
+    simp only [KC.C690.gcSB, bAnd_iff] at h
     obtain ⟨h1, h2, h3⟩ := h
     refine ⟨Nat.le_of_ble_eq_true h1, Nat.eq_of_beq_eq_true h2, fun l hl => ?_⟩
     have h4 := allN_spec h3 l hl
@@ -394,7 +390,7 @@ theorem sy_list_set {P Par Lab PI : Nat → Nat} {ng m : Nat} (hm : 0 < m)
     intro q hq he
     have h := allN_spec hiv q hq
     unfold syInvAt at h
-    simp only [CFSG.KS.PEnum.strictB_app'] at h
+    simp only [KC.C690.gcSB] at h
     have hb : Nat.blt (r32 PI q) m = true := Eq.mpr Nat.blt_eq he
     rw [hb] at h
     exact Nat.eq_of_beq_eq_true h
@@ -408,7 +404,7 @@ theorem sy_list_set {P Par Lab PI : Nat → Nat} {ng m : Nat} (hm : 0 < m)
     unfold syTreeAt at h
     have e : Nat.beq i 0 = false := Bool.eq_false_iff.2 fun h' => hi0 (Nat.eq_of_beq_eq_true h')
     rw [e] at h
-    simp only [CFSG.KS.PEnum.strictB_app', bAnd_iff] at h
+    simp only [KC.C690.gcSB, bAnd_iff] at h
     obtain ⟨h1, h2, h3⟩ := h
     have hp : r32 Par i < i := Nat.le_of_ble_eq_true h1
     refine ⟨r32 Par i, hp, r32 Lab i, Nat.le_of_ble_eq_true h2, ?_⟩
@@ -467,7 +463,7 @@ theorem sy_pts : syT < 1024 ∧ syZ1 < 1024 ∧ syZ2 < 1024 ∧ syMul syT syT = 
     syMul syZ1 syZ1 = 0 ∧ syT ≠ 0 ∧ syZ1 ≠ 0 ∧ syZ2 ≠ 0 ∧ syZ1 ≠ syT ∧ syZ2 ≠ syT ∧
     syZ2 ≠ syZ1 := by
   have h := ch26131_pts
-  simp only [bAnd_iff, bIf_ft, Bool.not_eq_true'] at h
+  simp only [bAnd_iff, KC.TitsDSound.bNotD, Bool.not_eq_true'] at h
   obtain ⟨h1, h2, h3, h4, h5, h6, h7, h8, h9, h10, h11⟩ := h
   exact ⟨Nat.le_of_ble_eq_true h1, Nat.le_of_ble_eq_true h2, Nat.le_of_ble_eq_true h3,
     Nat.eq_of_beq_eq_true h4, Nat.eq_of_beq_eq_true h5, Nat.ne_of_beq_eq_false h6,
@@ -512,7 +508,7 @@ theorem sy_cnt_C {z : Nat} (hz : z < 1024) :
       sySqCnt CPos 128 z :=
   sy_card syC_set (sy_list_inj syCP.1) (fun y => y ^ 2 = syE z)
     (fun i => strictB (r32 CPos i) (fun x => Nat.beq (syMul x x) z)) (fun i hi => by
-    rw [CFSG.KS.PEnum.strictB_app']
+    rw [KC.C690.gcSB]
     exact sy_sq_iff (syCP.1 i hi).1 hz)
 
 theorem sy_cnt_W {z : Nat} (hz : z < 1024) :
@@ -520,7 +516,7 @@ theorem sy_cnt_W {z : Nat} (hz : z < 1024) :
       sySqCnt WPos 512 z :=
   sy_card syW_set (sy_list_inj syWP.1) (fun y => y ^ 2 = syE z)
     (fun i => strictB (r32 WPos i) (fun x => Nat.beq (syMul x x) z)) (fun i hi => by
-    rw [CFSG.KS.PEnum.strictB_app']
+    rw [KC.C690.gcSB]
     exact sy_sq_iff (syWP.1 i hi).1 hz)
 
 theorem mem_centralizer_closure_iff {M : Type*} [Group M] {s : Set M} {g : M} :

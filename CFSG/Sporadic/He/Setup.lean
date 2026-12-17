@@ -3,9 +3,11 @@ module
 public import CFSG.Blueprint.MatrixSeedIdentification
 public import CFSG.Sporadic.He.OrbitSpec
 public import CFSG.Certificates.SchreierStabilizerGenerators
-public import CFSG.Sporadic.He.Certificate
 public import CFSG.Blueprint.NativeSporadic
 import all CFSG.Blueprint.NativeSporadic
+import Certificates.Kernel.Sporadic.HeK.Final
+public import Certificates.Data.CFSGNative.He.Certificate
+public meta import Certificates.Data.CFSGNative.He.Certificate
 
 public section
 
@@ -42,7 +44,7 @@ theorem toMat_matB : toMat 7 50 matB = mB := by
 
 theorem certificate_parts : matrixChecks = true ∧
     vecOrbitOK 7 50 matA matB rootVec orb 3 = true ∧ actionChecks orb 3 = true := by
-  have h := he_certificate
+  have h := CertificateChecks.KernelSpor.HeK.he_cert
   unfold heCertificate at h
   simp only [Bool.and_eq_true] at h
   obtain ⟨h1, h2, h3⟩ := h
@@ -106,7 +108,7 @@ theorem mat_a : mat a = mA := rfl
 theorem mat_b : mat b = mB := rfl
 
 theorem closure_ab : Subgroup.closure ({a, b} : Set J) = ⊤ := by
-  have h := CFSG.Certificates.schreier_subtype_generators_generate
+  have h := Subgroup.closure_preimage_eq_top
     ({gA, gB} : Set (GL (Fin 50) (ZMod 7)))
   convert h using 2
   ext x
@@ -180,3 +182,18 @@ theorem actionFacts : ActionFacts := by
 theorem orb_size : orb.keys.size = 8330 := actionFacts.keys_size
 
 end CFSG.Sporadic.He
+
+end
+
+namespace CFSG.LocalAnalysis.RankFourTheoremC.PEmpty.KD291OL
+
+public theorem E7_zmod7_phi10_ne : ∀ x : ZMod 7, x ^ 4 - x ^ 3 + x ^ 2 - x + 1 ≠ 0 := by
+  decide
+
+end CFSG.LocalAnalysis.RankFourTheoremC.PEmpty.KD291OL
+
+namespace CFSG.LocalAnalysis.RankFourTheoremC.PEmpty.KD291OL
+
+public theorem zmod7_phi5_ne : ∀ x : ZMod 7, x ^ 4 + x ^ 3 + x ^ 2 + x + 1 ≠ 0 := by decide
+
+end CFSG.LocalAnalysis.RankFourTheoremC.PEmpty.KD291OL

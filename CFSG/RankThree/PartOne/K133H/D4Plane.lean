@@ -18,17 +18,10 @@ section Torsion
 
 variable {K : Type} [Field K]
 
-theorem graphFixedRootTorus_comm (σ : K →+* K) {x y : ModGL TwistTag.D4.tag K}
-    (hx : x ∈ graphFixedRootTorus TwistTag.D4 K σ)
-    (hy : y ∈ graphFixedRootTorus TwistTag.D4 K σ) : x * y = y * x :=
-  SteinbergBT.TrialityPlane.mul_comm_of_mem_torusGroup'
-    (Subgroup.mem_inf.1 (Subgroup.mem_inf.1 hx).1).1
-    (Subgroup.mem_inf.1 (Subgroup.mem_inf.1 hy).1).1
-
 @[expose] def d4Torsion (σ : K →+* K) (p : ℕ) : Subgroup (ModGL TwistTag.D4.tag K) where
   carrier := {x | x ∈ graphFixedRootTorus TwistTag.D4 K σ ∧ x ^ p = 1}
   mul_mem' := fun {x y} hx hy => ⟨mul_mem hx.1 hy.1, by
-    rw [(show Commute x y from graphFixedRootTorus_comm σ hx.1 hy.1).mul_pow, hx.2, hy.2,
+    rw [(show Commute x y from LocalAnalysis.GLTheoremA.I2015.td4n_graphFixedRootTorus_comm σ hx.1 hy.1).mul_pow, hx.2, hy.2,
       one_mul]⟩
   one_mem' := ⟨one_mem _, one_pow _⟩
   inv_mem' := fun {x} hx => ⟨inv_mem hx.1, by rw [inv_pow, hx.2, inv_one]⟩

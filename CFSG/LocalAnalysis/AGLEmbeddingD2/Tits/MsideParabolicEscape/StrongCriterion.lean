@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.Escape
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
 
 public section
 
@@ -16,23 +17,6 @@ theorem le_of_inf_ne_bot_of_normalizer_le {p : ℕ} (hp : p.Prime) {M : Subgroup
   have : Fact p.Prime := ⟨hp⟩
   exact le_of_normalizer_inf_le hS fun x hx =>
     hN (S ⊓ M) inf_le_right (hS.to_le inf_le_left) hSM hx.2
-
-omit [Finite G] in
-theorem mem_normalizer_of_map_conj_eq {S : Subgroup G} {h : G}
-    (hS : S.map (MulAut.conj h).toMonoidHom = S) : h ∈ Subgroup.normalizer (S : Set G) := by
-  rw [Subgroup.mem_normalizer_iff]
-  intro s
-  constructor
-  · intro hs
-    rw [← hS]
-    exact ⟨s, hs, by simp⟩
-  · intro hs
-    rw [← hS] at hs
-    obtain ⟨s', hs', hss⟩ := hs
-    have : s' = s := by
-      have h1 : h * s' * h⁻¹ = h * s * h⁻¹ := by simpa using hss
-      simpa using h1
-    exact this ▸ hs'
 
 theorem stronglyEmbedded_of_normalizer_le {p : ℕ} (hp : p.Prime) {M : Subgroup G} (hM : M ≠ ⊤)
     (P : Sylow p G) (hPM : (P : Subgroup G) ≤ M) (hP1 : (P : Subgroup G) ≠ ⊥)
@@ -100,7 +84,7 @@ theorem stronglyEmbedded_of_normalizer_le {p : ℕ} (hp : p.Prime) {M : Subgroup
     have heq : S₃.map (MulAut.conj (c : G)).toMonoidHom = (S₂ : Subgroup G) :=
       Subgroup.eq_of_le_of_card_ge hc (le_of_eq hcard.symm)
     have hnorm : (c : G) * g⁻¹ ∈ Subgroup.normalizer ((S₂ : Subgroup G) : Set G) := by
-      refine mem_normalizer_of_map_conj_eq ?_
+      refine mem_normalizer_of_map_conj_eq_self ?_
       have h1 : (S₂ : Subgroup G).map (MulAut.conj ((c : G) * g⁻¹)).toMonoidHom =
           S₃.map (MulAut.conj (c : G)).toMonoidHom := by
         rw [hS₃, Subgroup.map_map]

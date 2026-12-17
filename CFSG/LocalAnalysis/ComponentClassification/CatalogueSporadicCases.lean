@@ -20,9 +20,6 @@ open CFSG.ComponentClassification.SporadicSchreierDispatch
 theorem sporadicSchreierCase_Fi22 : SporadicSchreierCase .Fi22 :=
   sporadicSchreierCase_of_outer Sporadic.Schreier.Fi22.AT_Fi22_Schreier
 
-theorem sporadicSchreierCase_He : SporadicSchreierCase .He :=
-  sporadicSchreierCase_of_outer Sporadic.Schreier.AT_He_Schreier.2.2
-
 theorem sporadicSchreierCase_McL : SporadicSchreierCase .McL :=
   sporadicSchreierCase_of_outer Sporadic.Schreier.AT_McL_Schreier.2
 

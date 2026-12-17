@@ -9,6 +9,7 @@ public import CFSG.HardMathSupport.Timmesfeld.SporadicBalance.Fi24Three
 public import Certificates.Certificate17565
 public import Certificates.Certificate17566
 public import Certificates.Certificate17567
+import CFSG.Mathlib.GroupTheory.GroupAction.Iwasawa
 
 public section
 
@@ -75,7 +76,7 @@ theorem lv_centShapeRk_J : CentShapeRk 3 LevelTwo (fun _ _ => True) ↥J := by
   have : Finite ↥J :=
     Nat.finite_of_card_ne_zero (by rw [CFSG.Sporadic.Fi24.card_J]; norm_num)
   have hord : orderOf k = 3 := orderOf_eq_prime hkp hk1
-  obtain ⟨i, hconj⟩ := Fi24Sylow.fi24ThreeClasses_holds k hord
+  obtain ⟨i, hconj⟩ := Certificates.certificate13693 k hord
   obtain ⟨c, hc⟩ := isConj_iff.1 hconj
   have h := ShapeRkAt.of_equiv Nat.prime_three levelTwo_of_equiv hRk (MulAut.conj c⁻¹)
     (lv_fi24Rep3 i)
@@ -93,7 +94,7 @@ theorem kdSporRow_Fi24_three
   have hs : IsSimpleGroup ↥J := CFSG.Sporadic.Fi24.isSimpleGroup_J
   have hpr : ¬ (Nat.card ↥J).Prime := by rw [CFSG.Sporadic.Fi24.card_J]; norm_num
   have hnc : ∃ a c : ↥J, a * c ≠ c * a :=
-    @CFSG.LocalAnalysis.GLTheoremA.S8.HNRows.exists_noncomm_of_simple ↥J _ hfin hs hpr
+    @RankThree.PartTwo.Sec4.Census.Karpilovsky.UniversalCoverMonster.PointSig.exists_noncomm_of_card ↥J _ hfin hs hpr
   have b : ↥J ≃* (TauCeti.CFSGIndex.sporadic .Fi24Prime).Group :=
     CFSG.Sporadic.Fi24.fi24EquivJ.symm.trans (hbr .Fi24Prime).some
   exact @kdSporRow_of_centShape .Fi24Prime 3 ↥J _ hfin hs hOut b hnc Nat.prime_three

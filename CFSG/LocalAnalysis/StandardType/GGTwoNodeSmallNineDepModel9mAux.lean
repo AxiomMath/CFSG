@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.StandardType.GGTwoNodeSmallNineDepChart
+import CFSG.Mathlib.Combinatorics.Additive.FreimanHom
 
 public section
 
@@ -170,16 +171,6 @@ lemma pk5_T_fix (du : ZMod 3) (mvT : Fin 9 → ZMod 3) (w : Fin 9 → ZMod 3) (h
   simp only [pk5_Tfun, Pi.add_apply, Pi.zero_apply, hw,
     mul_zero, zero_smul, sub_zero, add_zero]
 
-private lemma pk5_foldl_range_map (p D : ℕ) (F : ℕ → ℕ) :
-    ((((List.range D).map F).foldl (· + ·) 0 : ℕ) : ZMod p) = ∑ i : Fin D, (F i.val : ZMod p) := by
-  induction D with
-  | zero => simp
-  | succ D ih =>
-      rw [List.range_succ, List.map_append, List.foldl_append]
-      simp only [List.map_cons, List.map_nil, List.foldl_cons, List.foldl_nil]
-      rw [Nat.cast_add, ih, Fin.sum_univ_castSucc]
-      simp
-
 lemma pk5_ofFn_mem_allVecs : ∀ (n : ℕ) (f : Fin n → ℕ), (∀ i, f i < 3) → List.ofFn f ∈ allVecs n
   | 0, f, _ => by simp [allVecs]
   | n + 1, f, hf => by
@@ -218,7 +209,7 @@ lemma pk5_dotv_cast (a b : Vec) (ha : a.length = 8) (hb : b.length = 8) :
     ((dotv a b : ℕ) : ZMod 3)
       = ∑ i : Fin 9, (a.getD i.val 0 : ZMod 3) * (b.getD i.val 0 : ZMod 3) := by
   rw [dotv, ZMod.natCast_mod, pk5_zip_map_range a b ha hb]
-  rw [pk5_foldl_range_map 3 8 (fun i => a.getD i 0 * b.getD i 0)]
+  rw [pff_foldl_range_map 3 8 (fun i => a.getD i 0 * b.getD i 0)]
   have hcast : ∑ i : Fin 8, ((a.getD i.val 0 * b.getD i.val 0 : ℕ) : ZMod 3)
       = ∑ i : Fin 8, (a.getD i.val 0 : ZMod 3) * (b.getD i.val 0 : ZMod 3) := by
     apply Finset.sum_congr rfl
@@ -233,11 +224,6 @@ lemma pk5_dotv_cast (a b : Vec) (ha : a.length = 8) (hb : b.length = 8) :
   rw [add_zero]
   rfl
 
-lemma pk5_natCast3_inj {a b : ℕ} (ha : a < 3) (hb : b < 3) (h : (a : ZMod 3) = b) : a = b := by
-  have hh := congrArg (fun z : ZMod 3 => z.val) h
-  simp only [ZMod.val_natCast, Nat.mod_eq_of_lt ha, Nat.mod_eq_of_lt hb] at hh
-  exact hh
-
 lemma pk5_sum9_split (f : Fin 9 → ZMod 3) :
     ∑ j : Fin 9, f j = ∑ j : Fin 8, f (Fin.castSucc j) + f 8 := by
   rw [Fin.sum_univ_castSucc]
@@ -249,9 +235,6 @@ lemma pk5_sum8_split (f : Fin 8 → ZMod 3) :
   rfl
 
 lemma pk5_alpha8_length (k : ℕ) : (alpha8 k).length = 8 := by simp [alpha8]
-
-lemma pk5_hvec8_length (k : ℕ) : (hvec8 k).length = 8 := by
-  unfold hvec8; split <;> simp
 
 lemma pk5_alpha8_getD (i : ℕ) (j : ℕ) (hj : j < 7) : (alpha8 i).getD j 0 = cl i j := by
   have hlen : j < (alpha8 i).length := by rw [pk5_alpha8_length]; omega

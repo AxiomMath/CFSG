@@ -100,9 +100,9 @@ theorem data_of_equiv [Finite V] {L : Subgroup (GLV V)} (θ : ↥L ≃* G) (hL :
       have hTlin : ∀ x, Tlin x = ε (f (ε.symm x)) := fun x => rfl
       have hcomm : ∀ g : G, T * M g = M g * T := by
         intro g
-        refine Matrix.toLin'.injective (LinearMap.ext fun x => ?_)
-        rw [Matrix.toLin'_mul, Matrix.toLin'_mul, LinearMap.comp_apply, LinearMap.comp_apply,
-          Matrix.toLin'_apply, Matrix.toLin'_apply, Matrix.toLin'_apply, Matrix.toLin'_apply]
+        refine Matrix.mulVecLin_injective (LinearMap.ext fun x => ?_)
+        rw [Matrix.mulVecLin_mul, Matrix.mulVecLin_mul, LinearMap.comp_apply, LinearMap.comp_apply,
+          Matrix.mulVecLin_apply, Matrix.mulVecLin_apply, Matrix.mulVecLin_apply, Matrix.mulVecLin_apply]
         rw [LinearMap.toMatrix'_mulVec, LinearMap.toMatrix'_mulVec, hTlin, hTlin]
         have hx : M g *ᵥ x = ε (((θ.symm g : ↥L) : GLV V) (ε.symm x)) := by
           have := equiv_apply e g (ε.symm x)

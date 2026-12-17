@@ -245,9 +245,6 @@ theorem fixB_inducedP (hN : U ≤ Subgroup.normalizer (B : Set G)) :
       _ = (y * u) * (u : G)⁻¹ := by rw [this]
       _ = y := by group
 
-theorem card_subgroupOf_of_le {K : Subgroup G} (h : K ≤ B) : Nat.card ↥(K.subgroupOf B) = Nat.card ↥K :=
-  Nat.card_congr (Subgroup.subgroupOfEquivOfLe h).toEquiv
-
 end Induced
 
 theorem le_of_subgroupOf_le {B K H : Subgroup G} (hK : K ≤ B)
@@ -321,7 +318,7 @@ theorem lemma66v_transport (h65 : Lemma65) (h66 : Lemma66) {m : ℕ} (hS : GLSta
   obtain ⟨-, -, -, ⟨hidx, -⟩, hv⟩ :=
     h66 G m hS hC B hB b L A hw Q hQ hQ8 (inducedP hN) hPW hP3
   have hcard3 : Nat.card ↥(commB (inducedP hN)) = 3 := by
-    rw [commB_inducedP hN, card_subgroupOf_of_le (commutator_le_B hN)]; exact hc
+    rw [commB_inducedP hN, I28_8.card_subgroupOf_of_le (commutator_le_B hN)]; exact hc
   have hv' := hv hcommT hcard3
   have hKB := commutator_le_B hN
   have hcomm' := commB_inducedP hN
@@ -340,7 +337,7 @@ theorem lemma66v_transport (h65 : Lemma65) (h66 : Lemma66) {m : ℕ} (hS : GLSta
       · refine hInfB.trans' (le_of_subgroupOf_le (inf_le_left : B ⊓ L ≤ B) ?_)
         rw [← hfix']; exact h2
   · have h1 := Subgroup.card_mul_index (fixB (inducedP hN))
-    rw [hidx, hcard3, hfix', card_subgroupOf_of_le inf_le_left, h81] at h1
+    rw [hidx, hcard3, hfix', I28_8.card_subgroupOf_of_le inf_le_left, h81] at h1
     omega
 
 theorem lemma66_transport (h66 : Lemma66) {m : ℕ} (hS : GLStanding G m 3) (hC : GLCaseFour G 3)
@@ -356,7 +353,7 @@ theorem lemma66_transport (h66 : Lemma66) {m : ℕ} (hS : GLStanding G m 3) (hC 
   obtain ⟨-, ⟨hcard, -⟩, -, ⟨-, h9⟩, -⟩ :=
     h66 G m hS hC B hB b L A hw Q hQ hQ8 (inducedP hN) (inducedP_le hN) hP3
   have hcomm : Nat.card ↥(commB (inducedP hN)) = Nat.card ↥⁅B₁, B⁆ := by
-    rw [commB_inducedP hN, card_subgroupOf_of_le (commutator_le_B hN)]
+    rw [commB_inducedP hN, I28_8.card_subgroupOf_of_le (commutator_le_B hN)]
   rw [← card_inducedP hN]
   obtain ⟨n, hn⟩ := hP3.exists_card_eq
   rw [hn] at hcard h9 ⊢

@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.OddStandard.Solomon75Sec3Lemma34
 public import CFSG.LocalAnalysis.OddStandard.GH71.Covers
 public import CFSG.GH74.GLS.Stage2.Signalizer.Odd87Tools
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.GH74.GLS.Basic
 
 public section
 
@@ -40,15 +42,15 @@ theorem exists_oddCore_cen_mul_cen {D B : Subgroup X} {s d : X}
       d = q * b := by
   set P : Subgroup X := pPrimeCoreOf 2 D with hP
   have hPn : ∀ g ∈ D, g ∈ normalizer (P : Set X) :=
-    fun g hg => mem_normalizer_pPrimeCoreOf_of_mem hg
+    fun g hg => Stage2.Signalizer.Odd87.mem_normalizer_pPrimeCoreOf_of_mem hg
   have hBP : B ≤ normalizer (P : Set X) := fun g hg => hPn g (hBD hg)
   obtain ⟨o, ho, b, hb, hdob⟩ :=
-    (CFSG.SignalizerFunctor.Helpers.mem_sup_of_normalizing P B hBP d).1 (hDB hd)
+    (mem_sup_of_normalizing P B hBP d).1 (hDB hd)
   set N' : Subgroup X := B ⊓ P with hN'
   have hN'odd : Odd (Nat.card N') :=
     Odd.of_dvd_nat (odd_card_oddCoreOf D) (Subgroup.card_dvd_of_le inf_le_right)
   have hN'norm : ∀ g ∈ B, g ∈ normalizer (N' : Set X) := fun g hg =>
-    mem_normalizer_inf (Subgroup.le_normalizer hg) (hBP hg)
+    LocalAnalysis.WeakClosure81.seven_twelve_root_mem_normalizer_inf (Subgroup.le_normalizer hg) (hBP hg)
   have hsos : s * o * s⁻¹ ∈ P := (Subgroup.mem_normalizer_iff.1 (hPn s (hBD hsB)) o).1 ho
   have h1 : s * (o * b) * s⁻¹ = o * b := by
     have := hds
@@ -86,12 +88,12 @@ theorem cen_oddCoreOf_le_oddCoreOf {C L : Subgroup X} {z₀ : X} (hz2 : z₀ ^ 2
   set O : Subgroup X := pPrimeCoreOf 2 C with hO
   set Q : Subgroup X := pPrimeCoreOf 2 D ⊓ C with hQ
   have hPn : ∀ g ∈ D, g ∈ normalizer (pPrimeCoreOf 2 D : Set X) :=
-    fun g hg => mem_normalizer_pPrimeCoreOf_of_mem hg
+    fun g hg => Stage2.Signalizer.Odd87.mem_normalizer_pPrimeCoreOf_of_mem hg
   have hOC : O ≤ C := oddCoreOf_le C
   have hCO : C ≤ normalizer (O : Set X) := le_normalizer_oddCoreOf C
   have hoddO : Odd (Nat.card O) := odd_card_oddCoreOf C
   have hCLO : C ≤ normalizer (pPrimeCoreOf 2 L : Set X) :=
-    hLn.trans (normalizer_le_normalizer_pPrimeCoreOf L)
+    hLn.trans (RankThree.PartTwo.Sec15.Sylow155R1.normalizer_le_normalizer_pPrimeCoreOf_two L)
   have hOLO : pPrimeCoreOf 2 L ≤ O :=
     le_oddCoreOf_of_normalized ((oddCoreOf_le L).trans hLC) hCLO (odd_card_oddCoreOf L)
   have hLR : ∀ y ∈ L, ∃ o ∈ pPrimeCoreOf 2 L, ∃ r ∈ L ⊓ D, y = o * r :=
@@ -105,7 +107,7 @@ theorem cen_oddCoreOf_le_oddCoreOf {C L : Subgroup X} {z₀ : X} (hz2 : z₀ ^ 2
     · exact Odd.of_dvd_nat (odd_card_oddCoreOf D)
         (Subgroup.card_dvd_of_le (inf_le_left.trans inf_le_left))
     · intro x hx
-      exact mem_normalizer_inf (mem_normalizer_inf (hPn x hx.1)
+      exact LocalAnalysis.WeakClosure81.seven_twelve_root_mem_normalizer_inf (LocalAnalysis.WeakClosure81.seven_twelve_root_mem_normalizer_inf (hPn x hx.1)
         (Subgroup.le_normalizer (hLC hx.2))) (Subgroup.le_normalizer hx.2)
   set Cc : Subgroup X := C ⊓ centralizerSection L O with hCc
   have hCcC : Cc ≤ C := inf_le_left
@@ -136,7 +138,7 @@ theorem cen_oddCoreOf_le_oddCoreOf {C L : Subgroup X} {z₀ : X} (hz2 : z₀ ^ 2
     simpa [mul_assoc] using this
   have hΘ : pPrimeCoreOf 2 Cc ≤ O :=
     le_oddCoreOf_of_normalized ((oddCoreOf_le Cc).trans hCcC)
-      (hCCc.trans (normalizer_le_normalizer_pPrimeCoreOf Cc)) (odd_card_oddCoreOf Cc)
+      (hCCc.trans (RankThree.PartTwo.Sec15.Sylow155R1.normalizer_le_normalizer_pPrimeCoreOf_two Cc)) (odd_card_oddCoreOf Cc)
   have hQCc : Q ≤ Cc := by
     intro q hq
     have hqP : q ∈ pPrimeCoreOf 2 D := hq.1
@@ -175,7 +177,7 @@ theorem cen_oddCoreOf_le_oddCoreOf {C L : Subgroup X} {z₀ : X} (hz2 : z₀ ^ 2
   have hz₀Cc : z₀ ∈ Cc :=
     ⟨hLC hz₀L, hLn (hLC hz₀L), hCO (hLC hz₀L), fun k hk => hOLO (hz₀com k hk)⟩
   have hzCc : z₀ ∈ zStar Cc := by
-    refine ⟨hz₀Cc, Subgroup.le_normalizer hz₀Cc, mem_normalizer_pPrimeCoreOf_of_mem hz₀Cc,
+    refine ⟨hz₀Cc, Subgroup.le_normalizer hz₀Cc, Stage2.Signalizer.Odd87.mem_normalizer_pPrimeCoreOf_of_mem hz₀Cc,
       fun c hc => ?_⟩
     have h1 : ⁅z₀, c⁆ ∈ O := hc.2.2.2 z₀ hz₀L
     have e : ⁅c, z₀⁆ = (⁅z₀, c⁆)⁻¹ := (commutatorElement_inv z₀ c).symm
@@ -189,7 +191,7 @@ theorem cen_oddCoreOf_le_oddCoreOf {C L : Subgroup X} {z₀ : X} (hz2 : z₀ ^ 2
     refine CFSG.OddStandard.GH71.le_pPrimeCoreOf_of_covers hcovCc hQCc ?_ ?_
     · exact Odd.of_dvd_nat (odd_card_oddCoreOf D) (Subgroup.card_dvd_of_le inf_le_left)
     · intro x hx
-      exact mem_normalizer_inf (hPn x hx.1) (Subgroup.le_normalizer (hCcC hx.2))
+      exact LocalAnalysis.WeakClosure81.seven_twelve_root_mem_normalizer_inf (hPn x hx.1) (Subgroup.le_normalizer (hCcC hx.2))
   exact hQCc'.trans hΘ
 
 end Abstract

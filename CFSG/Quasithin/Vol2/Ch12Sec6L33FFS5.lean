@@ -5,6 +5,7 @@ public import CFSG.Quasithin.Vol2.Ch12Sec6L33FFS2
 public import CFSG.Quasithin.Vol2.Ch12Sec6L33FFS3
 public import CFSG.Quasithin.Vol2.Ch12Sec6L33FFS4
 public import CFSG.Quasithin.Vol2.Ch12Sec6L33h
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
 
 public section
 
@@ -94,12 +95,12 @@ theorem ffSteps12633I_of (hA21 : AsA21SQTKSection) (h56 : AsB56) :
     commGroupOfElemAbelian hE2
   obtain ⟨t₀, ht₀, ht₀K⟩ := exists_t_notin_normalizer h2
   have hcomm1 : ∀ b ∈ conjClosure I H, ∀ q ∈ pCoreOf 2 H, q * b * q⁻¹ * b⁻¹ ∈ F.V1 :=
-    fun b hb q hq => comm_flip_mem (HypF91.commutator_conjClosure_le h1 b (hIHU hb) q hq)
+    fun b hb q hq => comm_mem_swap (HypF91.commutator_conjClosure_le h1 b (hIHU hb) q hq)
   have hρ1 : CFSG.pCore 2 ↥H ≤ (actH hAH1 hBH1).ker := fun q hq =>
     MonoidHom.mem_ker.2 (actH_pCore_eq_one hAH1 hBH1 hcomm1 q hq)
   have hcomm2 : ∀ b ∈ conjClosure F.V5 H, ∀ q ∈ pCoreOf 2 H,
       q * b * q⁻¹ * b⁻¹ ∈ conjClosure I H :=
-    fun b hb q hq => hV₁W (comm_flip_mem (HypF91.commutator_conjClosure_le h1 b hb q hq))
+    fun b hb q hq => hV₁W (comm_mem_swap (HypF91.commutator_conjClosure_le h1 b hb q hq))
   have hρ2 : CFSG.pCore 2 ↥H ≤ (actH hAH2 hBH2).ker := fun q hq =>
     MonoidHom.mem_ker.2 (actH_pCore_eq_one hAH2 hBH2 hcomm2 q hq)
   have hnt1 : ∃ k ∈ conjClosure K T, ∃ hk : k ∈ H, actH hAH1 hBH1 ⟨k, hk⟩ ≠ 1 :=

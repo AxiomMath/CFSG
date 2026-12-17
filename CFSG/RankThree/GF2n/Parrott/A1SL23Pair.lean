@@ -11,6 +11,7 @@ import CFSG.LocalAnalysis.RankThreeUC.ModuleRanks
 import CFSG.LocalAnalysis.RankThreeUC.SourceSetting.AschbacherCommon
 import CFSG.LocalAnalysis.RankThreeUC.WeakClosure.WeakClosureSetting
 import CFSG.LocalAnalysis.RankThreeUC.WeakModules
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -38,32 +39,6 @@ theorem fixDimV_inv (hcomm : ⁅J z, J z⁆ = Subgroup.zpowers z) (hJ : IsExtras
   have h1 := card_fix hcomm hJ x⁻¹
   rw [h, card_fix hcomm hJ x] at h1
   exact (Nat.pow_right_injective (le_refl 2) h1).symm
-
-private theorem orderOf_mul_eq_three {M : Type*} [Group M] {a b : M} (ha : orderOf a = 3)
-    (hb : orderOf b = 3) (hab : Commute a b) (hnot : b ∉ Subgroup.zpowers a) :
-    orderOf (a * b) = 3 := by
-  have hp1 : a ^ 3 = 1 := by rw [← ha]; exact pow_orderOf_eq_one a
-  have hp2 : b ^ 3 = 1 := by rw [← hb]; exact pow_orderOf_eq_one b
-  refine orderOf_eq_prime (by rw [hab.mul_pow, hp1, hp2, one_mul]) fun h => hnot ?_
-  rw [eq_inv_of_mul_eq_one_right h]
-  exact Subgroup.inv_mem _ (Subgroup.mem_zpowers a)
-
-omit [Finite G] in
-private theorem mem_normalizer_of_map_conj_eq {g : G} {Q : Subgroup G}
-    (h : Q.map (MulAut.conj g).toMonoidHom = Q) : g ∈ Subgroup.normalizer (Q : Set G) := by
-  rw [Subgroup.mem_normalizer_iff]
-  intro q
-  constructor
-  · intro hq
-    rw [← h]
-    exact ⟨q, hq, rfl⟩
-  · intro hq
-    rw [← h] at hq
-    obtain ⟨q', hq', hqq'⟩ := hq
-    simp only [MulEquiv.coe_toMonoidHom, MulAut.conj_apply] at hqq'
-    have : q' = q := mul_left_cancel (mul_right_cancel hqq')
-    rw [← this]
-    exact hq'
 
 private theorem map_conj_quaternion_pair_eq_of_pow_three {P Q₁ Q₂ : Subgroup G}
     (hsup : Q₁ ⊔ Q₂ = P) (hinf : Q₁ ⊓ Q₂ = ⁅P, P⁆) (hcomm : ∀ a ∈ Q₁, ∀ b ∈ Q₂, a * b = b * a)
@@ -128,23 +103,6 @@ set_option quotPrecheck false in
 local notation "s1A" => (⟨sigma1, sigma1_mem_A⟩ : ↥QA45.originalSubgroup)
 set_option quotPrecheck false in
 local notation "s2A" => (⟨sigma2, sigma2_mem_A⟩ : ↥QA45.originalSubgroup)
-
-omit [Finite G] in
-private theorem orderOf_map_eq_three (hcard : Nat.card (J z) = 2 ^ 9) {Q : Type*} [Group Q]
-    (φ : ↥(H z) →* Q) (hker : φ.ker = (J z).subgroupOf (H z)) {g : ↥(H z)}
-    (hg : orderOf g = 3) : orderOf (φ g) = 3 := by
-  have hdvd : orderOf (φ g) ∣ 3 := hg ▸ orderOf_map_dvd φ g
-  rcases (Nat.dvd_prime Nat.prime_three).mp hdvd with h | h
-  · exfalso
-    rw [orderOf_eq_one_iff] at h
-    have hk : g ∈ φ.ker := h
-    have h2 := isPGroup_ker_of_ker_eq hcard φ hker
-    obtain ⟨n, hn⟩ := h2 ⟨g, hk⟩
-    have hgn : g ^ 2 ^ n = 1 := congrArg Subtype.val hn
-    have h3 : 3 ∣ 2 ^ n := hg ▸ orderOf_dvd_of_pow_eq_one hgn
-    have := Nat.Prime.dvd_of_dvd_pow Nat.prime_three h3
-    norm_num at this
-  · exact h
 
 theorem fixDimV_le_four_of_orderOf_eq_three
     (hJ : IsExtraspecial2 (J z)) (hcard : Nat.card (J z) = 2 ^ 9)
@@ -367,8 +325,8 @@ private theorem false_of_fix_CV_sigma1_mul_sigma2_inv (hJ : IsExtraspecial2 (J z
     exact hg _ hv
   have hw3' : orderOf w⁻¹ = 3 := by rw [orderOf_inv, hw3]
   have hnot' : w⁻¹ ∉ Subgroup.zpowers s := fun h => hnot (by simpa using inv_mem h)
-  have hsw3 : orderOf (s * w) = 3 := orderOf_mul_eq_three hs3 hw3 hsw hnot
-  have hswi3 : orderOf (s * w⁻¹) = 3 := orderOf_mul_eq_three hs3 hw3' hsw.inv_right hnot'
+  have hsw3 : orderOf (s * w) = 3 := orderOf_mul_of_order_three hs3 hw3 hsw hnot
+  have hswi3 : orderOf (s * w⁻¹) = 3 := orderOf_mul_of_order_three hs3 hw3' hsw.inv_right hnot'
   have hf1 := hle w hfix
   have hf2 := hle (s * w) fun v hv => by rw [map_mul, MulAut.mul_apply, hfix v hv, hfixs v hv]
   have hf3 := hle (s * w⁻¹) fun v hv => by
@@ -604,7 +562,7 @@ theorem exists_sl23_pair_generators (hJ : IsExtraspecial2 (J z))
     intro g hg hg3
     obtain ⟨h1, h2⟩ := map_conj_quaternion_pair_eq_of_pow_three hQ hQinf hQc hQ₁ hQ₂ hQne
       (mem_normalizer_CJ_of_commute hg) (by simpa using congrArg Subtype.val hg3)
-    exact ⟨mem_normalizer_of_map_conj_eq h1, mem_normalizer_of_map_conj_eq h2⟩
+    exact ⟨swap_mem_normalizer_of_map_eq h1, swap_mem_normalizer_of_map_eq h2⟩
   obtain ⟨hσN₁, hσN₂⟩ := hnorm ((Commute.refl σ₁).mul_left hc.inv_right.symm) hσ₁3
   obtain ⟨hmN₁, hmN₂⟩ := hnorm (hm₁.mul_left hm₂.inv_left) hm3
   obtain ⟨k₁, hk₁c, hk₁m⟩ := exists_generator_of_pair hJ hcard hcomm hCHJ φ hker hrange hσ₁ hσ₂

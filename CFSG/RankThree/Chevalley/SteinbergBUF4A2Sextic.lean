@@ -3,6 +3,7 @@ module
 public import CFSG.RankThree.Chevalley.SteinbergBUF4A2SexticDescent
 public import CFSG.RankThree.Chevalley.SteinbergBUF4A2SexticCentralizer
 public import CFSG.RankThree.Chevalley.SteinbergBUF4A2SexticRoot
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
 
 public noncomputable section
 
@@ -87,7 +88,7 @@ theorem f4A2_unitary_center_quasisimple (K : Type) [Field K] [Fintype K] [CharP 
     rw [hU, Subgroup.mem_inf, Subgroup.mem_inf]
     constructor
     · rintro ⟨hv, hunit⟩
-      exact ⟨hv, EvenF4QPlus.subsystemGroup_le_adjointGroup' _ hv,
+      exact ⟨hv, subsystemGroup_le_adjointGroup_of_any _ hv,
         (EvenF4QPlus.twistedEntrywise_eq_self_iff_unitary κ (σ₂ : K₂ →+* K₂) hw₀ ⟨v, hv⟩).2
           hunit⟩
     · rintro ⟨hv, -, hfix⟩
@@ -144,17 +145,6 @@ theorem scalar_of_commute_baseChange_unitary {K₂ K₆ : Type} [Field K₂] [Fi
   have hζ2' : algebraMap K₂ K₆ ζ ^ 2 ≠ 1 := fun h =>
     hζ2 ((algebraMap K₂ K₆).injective (by rw [map_pow, h, map_one]))
   exact ⟨X 0 0, (EvenF4QPlus.eq_scalar_of_commute_swapMat hζ0' hζ2' h1 h2 h3).symm⟩
-
-theorem mulEquiv_apply_mem_center_iff {A B : Type*} [Group A] [Group B] (e : A ≃* B) (x : A) :
-    e x ∈ Subgroup.center B ↔ x ∈ Subgroup.center A := by
-  rw [Subgroup.mem_center_iff, Subgroup.mem_center_iff]
-  constructor
-  · intro h y
-    apply e.injective
-    rw [map_mul, map_mul, h]
-  · intro h y
-    obtain ⟨z, rfl⟩ := e.surjective y
-    rw [← map_mul, ← map_mul, h]
 
 theorem even_F4_native_A2_sextic_unitary_permutation_descent
     (K : Type) [Field K] [Fintype K] [CharP K 2] (K₆ : Type) [Field K₆] [Algebra K K₆]
@@ -264,7 +254,7 @@ theorem even_F4_native_A2_sextic_unitary_permutation_descent
   obtain ⟨P, hP⟩ := exists_conjSL_rootSL2_mem K K₂ h2 σ₂ hσ₂' κ hU
   refine ⟨a, ha, hF, ⟨e, fun u => rfl, fun g hg => ?_⟩, fun h4 => ?_, hcent, hcenter, hodd, P,
     fun A => ?_⟩
-  · rw [mulEquiv_apply_mem_center_iff, hcenU g hg]
+  · rw [mem_center_iff_equiv, hcenU g hg]
   · obtain ⟨hq, hp⟩ := hqsU h4
     exact ⟨CFSG.LocalCores.isQuasisimple_of_mulEquiv e hq,
       Group.IsPerfect.ofSurjective (f := e.toMonoidHom) e.surjective⟩

@@ -243,7 +243,7 @@ theorem orderOf_ne_thirteen_of_extraspecial (hV : CFSG.IsExtraspecialPGroup 3 V)
     have h := Subgroup.card_le_of_le hle
     rw [hCcard, hZcard] at h
     norm_num at h
-  obtain ⟨v, hvC, hvnotZ⟩ := IsConcreteLE.not_le_iff_exists.mp hCnotle
+  obtain ⟨v, hvC, hvnotZ⟩ := not_le_iff_exists_mem_notMem.mp hCnotle
   have hcent : ∀ u : V, ⁅u, v⁆ ∈ center V := by
     intro u
     rw [← hV.2.1]

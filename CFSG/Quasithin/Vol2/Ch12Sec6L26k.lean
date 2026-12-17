@@ -5,6 +5,7 @@ public import CFSG.Quasithin.Vol2.Ch12Sec6L26j
 public import CFSG.LocalAnalysis.QuasithinUnique.Ch1.CharTwo
 import CFSG.GroupTheory.PCore.OpenTransport
 public import CFSG.LocalAnalysis.QuasithinUnique.Ch1.Vol2NativeBasicBase
+import CFSG.Mathlib.GroupTheory.Index
 
 public section
 
@@ -19,20 +20,11 @@ namespace S126L26
 variable {G : Type} [Group G] [Finite G]
 
 omit [Finite G] in
-theorem mem_pCore_two_iff {H : Subgroup G} (y : ↥H) :
-    y ∈ CFSG.pCore 2 ↥H ↔ (y : G) ∈ pCoreOf 2 H := (CFSG.mem_openPCoreOf_iff y).symm
-
-omit [Finite G] in
-theorem mk_eq_one_iff {H : Subgroup G} (y : ↥H) :
-    (y : ↥H ⧸ CFSG.pCore 2 ↥H) = 1 ↔ (y : G) ∈ pCoreOf 2 H :=
-  (QuotientGroup.eq_one_iff y).trans (mem_pCore_two_iff y)
-
-omit [Finite G] in
 theorem mk_comm_iff {H : Subgroup G} (a b : ↥H) :
     (a : ↥H ⧸ CFSG.pCore 2 ↥H) * b = b * a ↔
       (a : G) * b * (a : G)⁻¹ * (b : G)⁻¹ ∈ pCoreOf 2 H := by
   have e : ((a * b * a⁻¹ * b⁻¹ : ↥H) : G) = (a : G) * b * (a : G)⁻¹ * (b : G)⁻¹ := rfl
-  rw [← e, ← mk_eq_one_iff, QuotientGroup.mk_mul, QuotientGroup.mk_mul, QuotientGroup.mk_mul,
+  rw [← e, ← He16.mk_eq_one_iff_mem_pCoreOf', QuotientGroup.mk_mul, QuotientGroup.mk_mul, QuotientGroup.mk_mul,
     QuotientGroup.mk_inv, QuotientGroup.mk_inv]
   constructor
   · intro h
@@ -102,7 +94,7 @@ theorem exists_component (h1222 : Stmt12_2_2) (h1224 : Lemma12_6_24)
       rw [e] at h6
       exact h.Vp_le_pCoreOf_and_commutator_le.1 h6
   · intro h1
-    exact hvQ ((mk_eq_one_iff _).mp h1)
+    exact hvQ ((He16.mk_eq_one_iff_mem_pCoreOf' _).mp h1)
   · have hv2 : v ^ 2 = 1 := isElemAbelian_pow_eq_one h.elemAbelian hv
     rw [← QuotientGroup.mk_pow, show (⟨v, hvH⟩ : ↥H) ^ 2 = 1 from Subtype.ext (by simpa using hv2),
       QuotientGroup.mk_one]
@@ -139,7 +131,7 @@ theorem exists_component (h1222 : Stmt12_2_2) (h1224 : Lemma12_6_24)
         have h1 : ((z ^ (q : ℕ) ^ n : ↥H) : ↥H ⧸ CFSG.pCore 2 ↥H) = 1 := by
           rw [QuotientGroup.mk_pow]
           simpa using congrArg Subtype.val hn
-        exact (mk_eq_one_iff _).mp h1
+        exact (He16.mk_eq_one_iff_mem_pCoreOf' _).mp h1
       have hy : (y : G) ∈ X := ⟨y, hf, rfl⟩
       exact ((mk_comm_iff ⟨v, hvH⟩ y).mpr
         (centralizes_of_odd h1222 h1224 F hH hZ hHz hXH hXn hq hq2 hXr v hv y hy)).symm

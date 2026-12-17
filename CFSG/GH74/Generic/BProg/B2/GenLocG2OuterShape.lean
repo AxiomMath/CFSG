@@ -8,6 +8,13 @@ public import CFSG.GroupTheory.LocalCores.Components
 public import CFSG.LinearAlgebra.LinearGroups.TwoQuadraticOddSections
 public import CFSG.LocalAnalysis.ComponentClassification.ClassicalModelStatedBridge
 public import CFSG.LocalAnalysis.RankTwoShapes.UnitaryFour.Bridge
+import CFSG.Mathlib.Algebra.Group.Commutator
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
+import CFSG.Shared.Mathlib.FieldTheory.Normal.Defs
+import CFSG.Shared.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup_3
 
 public section
 
@@ -21,52 +28,10 @@ namespace GenLocG2OuterShape
 section Helpers
 variable {G : Type*} [Group G]
 
-theorem card_sup_mul_card_inf [Finite G] (H N : Subgroup G) [N.Normal] :
-    Nat.card ↥(H ⊔ N) * Nat.card ↥(H ⊓ N) = Nat.card ↥H * Nat.card ↥N := by
-  have h1 := Subgroup.relIndex_mul_card (H := N) (K := N ⊔ H)
-  have h2 := Subgroup.relIndex_mul_card (H := N) (K := H)
-  rw [Subgroup.relIndex_sup_left] at h1
-  rw [inf_eq_left.2 (le_sup_left : N ≤ N ⊔ H)] at h1
-  rw [sup_comm] at h1
-  rw [inf_comm] at h2
-  rw [← h1, ← h2]
-  ring
-
-theorem commutator_mul_of_commute {c₁ c₂ a₁ a₂ : G} (h₁ : Commute c₁ a₁) (h₂ : Commute c₁ a₂)
-    (h₃ : Commute c₂ a₁) (h₄ : Commute c₂ a₂) (h₅ : Commute c₁ c₂) :
-    ⁅c₁ * a₁, c₂ * a₂⁆ = ⁅a₁, a₂⁆ := by
-  have k1 : c₁ * (a₁ * c₂ * a₂) * c₁⁻¹ = a₁ * c₂ * a₂ := by
-    have hc : Commute c₁ (a₁ * c₂ * a₂) := (h₁.mul_right h₅).mul_right h₂
-    rw [hc.eq, mul_assoc, mul_inv_cancel, mul_one]
-  have k2 : c₂ * (a₂ * a₁⁻¹) * c₂⁻¹ = a₂ * a₁⁻¹ := by
-    have hc : Commute c₂ (a₂ * a₁⁻¹) := h₄.mul_right h₃.inv_right
-    rw [hc.eq, mul_assoc, mul_inv_cancel, mul_one]
-  have i1 : (c₁ * a₁)⁻¹ = c₁⁻¹ * a₁⁻¹ := by rw [mul_inv_rev, (h₁.inv_inv).eq]
-  have i2 : (c₂ * a₂)⁻¹ = c₂⁻¹ * a₂⁻¹ := by rw [mul_inv_rev, (h₄.inv_inv).eq]
-  calc ⁅c₁ * a₁, c₂ * a₂⁆ = c₁ * (a₁ * c₂ * a₂) * c₁⁻¹ * (a₁⁻¹ * c₂⁻¹ * a₂⁻¹) := by
-        rw [commutatorElement_def, i1, i2]; group
-    _ = (a₁ * c₂ * a₂) * (a₁⁻¹ * c₂⁻¹ * a₂⁻¹) := by rw [k1]
-    _ = a₁ * (c₂ * (a₂ * a₁⁻¹) * c₂⁻¹) * a₂⁻¹ := by group
-    _ = ⁅a₁, a₂⁆ := by rw [k2, commutatorElement_def]; group
-
 end Helpers
 
 section ShapeLemmas
 variable {Y : Type} [Group Y] {F₁ F₂ : Type} [Field F₁] [Field F₂] (S : Shape Y F₁ F₂)
-
-theorem mem_E_or (y : Y) : y ∈ S.I₁ ⊔ S.I₂ ∨ y * S.t ∈ S.I₁ ⊔ S.I₂ := by
-  have := S.normal₁
-  have := S.normal₂
-  have hy : y ∈ S.I₁ ⊔ S.I₂ ⊔ zpowers S.t := by rw [S.gen]; trivial
-  have h := Subgroup.normal_mul (S.I₁ ⊔ S.I₂) (zpowers S.t)
-  have hy' : y ∈ ((S.I₁ ⊔ S.I₂ : Subgroup Y) : Set Y) * ((zpowers S.t : Subgroup Y) : Set Y) := by
-    rw [← h]; exact hy
-  obtain ⟨e, he, s, hs, rfl⟩ := hy'
-  rcases mem_zpowers_of_sq S.t_sq hs with rfl | rfl
-  · left; simpa using he
-  · right
-    have : e * S.t * S.t = e := by rw [mul_assoc, S.t_sq, mul_one]
-    rw [this]; exact he
 
 theorem t_comm_z : S.t * S.z = S.z * S.t := by
   obtain ⟨y, hy, hey⟩ := S.act₁ ⟨S.z, S.z_mem₁⟩
@@ -134,7 +99,7 @@ theorem cent_E {w : Y} (hw : ∀ x ∈ S.I₁ ⊔ S.I₂, w * x = x * w) : w ∈
   have hw1 : ∀ x ∈ S.I₁, w * x = x * w := fun x hx => hw x (Subgroup.mem_sup_left hx)
   have hw2 : ∀ x ∈ S.I₂, w * x = x * w := fun x hx => hw x (Subgroup.mem_sup_right hx)
   rcases mem_E_or S w with hE | hE
-  · obtain ⟨a, ha, b, hb, rfl⟩ := mem_sup_of_commute S.comm hE
+  · obtain ⟨a, ha, b, hb, rfl⟩ := exists_mul_of_mem_sup' S.comm hE
     have ha' : ∀ x ∈ S.I₁, a * x = x * a := by
       intro x hx
       have h1 := hw1 x hx
@@ -157,7 +122,7 @@ theorem cent_E {w : Y} (hw : ∀ x ∈ S.I₁ ⊔ S.I₂, w * x = x * w) : w ∈
         _ = a * (x * b) := by rw [mul_assoc]
     exact mul_mem (mem_zpowers_z_of_central₁ S ha ha') (mem_zpowers_z_of_central₂ S hb hb')
   · exfalso
-    obtain ⟨a, ha, b, hb, hab⟩ := mem_sup_of_commute S.comm hE
+    obtain ⟨a, ha, b, hb, hab⟩ := exists_mul_of_mem_sup' S.comm hE
     refine false_of_t_inner₁ S ha fun x hx => ?_
     have ht : S.t = w⁻¹ * (a * b) := by rw [hab]; group
     have hb1 : b * x = x * b := (S.comm x hx b hb).symm
@@ -172,14 +137,6 @@ theorem cent_E {w : Y} (hw : ∀ x ∈ S.I₁ ⊔ S.I₂, w * x = x * w) : w ∈
     calc S.t * x * S.t⁻¹ = w⁻¹ * (a * (b * x * b⁻¹) * a⁻¹) * w := by rw [ht]; group
       _ = w⁻¹ * (a * x * a⁻¹) * w := by rw [hbx]
       _ = a * x * a⁻¹ := hwx _ hax
-
-theorem orderOf_four_of_sq {G : Type*} [Group G] {A m : G} (hA : A * A = m) (hm : m * m = 1)
-    (hm1 : m ≠ 1) : orderOf A = 4 := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have h2 : A ^ 2 = m := by rw [sq]; exact hA
-  have h := orderOf_eq_prime_pow (p := 2) (n := 1) (x := A) (by rw [pow_one, h2]; exact hm1)
-    (by rw [show 2 ^ (1 + 1) = 2 * 2 by norm_num, pow_mul, h2, sq]; exact hm)
-  simpa using h
 
 include S in
 theorem two_ne_zero₁ : (2 : F₁) ≠ 0 := by
@@ -223,7 +180,7 @@ theorem sq_cases₁ {a : Y} (ha : a ∈ S.I₁) (h : a * a = 1) : a ∈ zpowers 
       rw [this, map_one]
     have hA1 : S.e₁ ⟨a, ha⟩ ≠ 1 := fun h' =>
       h1 (congrArg Subtype.val (S.e₁.injective (h'.trans (map_one _).symm)))
-    have h4 := CFSG.LinearGroups.SL2_coe_eq_neg_one_of_sq h2 (S.e₁ ⟨a, ha⟩) hA hA1
+    have h4 := SL2_coe_eq_neg_one_of_sq h2 (S.e₁ ⟨a, ha⟩) hA hA1
     have h3 : S.e₁ ⟨a, ha⟩ = S.e₁ ⟨S.z, S.z_mem₁⟩ := by
       rw [S.e₁_z]
       apply Subtype.ext
@@ -241,7 +198,7 @@ theorem sq_cases₂ {a : Y} (ha : a ∈ S.I₂) (h : a * a = 1) : a ∈ zpowers 
       rw [this, map_one]
     have hA1 : S.e₂ ⟨a, ha⟩ ≠ 1 := fun h' =>
       h1 (congrArg Subtype.val (S.e₂.injective (h'.trans (map_one _).symm)))
-    have h4 := CFSG.LinearGroups.SL2_coe_eq_neg_one_of_sq h2 (S.e₂ ⟨a, ha⟩) hA hA1
+    have h4 := SL2_coe_eq_neg_one_of_sq h2 (S.e₂ ⟨a, ha⟩) hA hA1
     have h3 : S.e₂ ⟨a, ha⟩ = S.e₂ ⟨S.z, S.z_mem₂⟩ := by
       rw [S.e₂_z]
       apply Subtype.ext
@@ -271,7 +228,7 @@ theorem exists_cent_not_mem_E
   by_cases hwE : w ∈ S.I₁ ⊔ S.I₂
   swap
   · exact ⟨w, rfl, hwE⟩
-  obtain ⟨a, ha, b, hb, rfl⟩ := mem_sup_of_commute S.comm hwE
+  obtain ⟨a, ha, b, hb, rfl⟩ := exists_mul_of_mem_sup' S.comm hwE
   have hab : a * b = b * a := S.comm a ha b hb
   have hsq : a * a * (b * b) = 1 := by
     calc a * a * (b * b) = a * (a * b) * b := by group
@@ -286,7 +243,7 @@ theorem exists_cent_not_mem_E
     exact (Subgroup.inv_mem_iff _).1 this
   rw [S.inter] at haa_mem
   have hz2 : S.z * S.z = 1 := S.z_sq
-  rcases mem_zpowers_of_sq hz2 haa_mem with h1 | h1
+  rcases zpowers_cases hz2 haa_mem with h1 | h1
   · exfalso
     apply hwz
     have hb1 : b * b = 1 := by rw [hbb, h1]; simp
@@ -306,13 +263,13 @@ theorem exists_cent_not_mem_E
         _ = S.z := by rw [t_comm_z S]; group
     have ord1 : ∀ {c : Y} (hc : c ∈ S.I₁), c * c = S.z → orderOf (S.e₁ ⟨c, hc⟩) = 4 := by
       intro c hc hcc
-      refine orderOf_four_of_sq (m := -1) ?_ (by simp) (neg_one_ne_one₁ S)
+      refine orderOf_y_eq_four (m := -1) ?_ (by simp) (neg_one_ne_one₁ S)
       rw [← map_mul, ← S.e₁_z]
       congr 1
       exact Subtype.ext hcc
     have ord2 : ∀ {c : Y} (hc : c ∈ S.I₂), c * c = S.z → orderOf (S.e₂ ⟨c, hc⟩) = 4 := by
       intro c hc hcc
-      refine orderOf_four_of_sq (m := -1) ?_ (by simp) (neg_one_ne_one₂ S)
+      refine orderOf_y_eq_four (m := -1) ?_ (by simp) (neg_one_ne_one₂ S)
       rw [← map_mul, ← S.e₂_z]
       congr 1
       exact Subtype.ext hcc
@@ -451,7 +408,7 @@ theorem twist_le_aux (τ : MulAut Y) (hτ1 : ∀ x ∈ S.I₁, τ x ∈ S.I₂) 
     have hcc : ⁅S.I₂, Subgroup.zpowers w⁆ ≤ N := by
       rw [Subgroup.commutator_le]
       intro g₁ hg₁ g₂ hg₂
-      rcases mem_zpowers_of_sq hw2 hg₂ with rfl | rfl
+      rcases zpowers_cases hw2 hg₂ with rfl | rfl
       · simp
       · exact Subgroup.subset_closure ⟨g₁, hg₁, rfl⟩
     have hdc : ⁅⁅S.I₂, Subgroup.zpowers w⁆, S.I₂⁆ = ⊥ := by
@@ -463,22 +420,6 @@ theorem twist_le_aux (τ : MulAut Y) (hτ1 : ∀ x ∈ S.I₁, τ x ∈ S.I₂) 
     intro y hy
     have := Subgroup.mem_centralizer_iff.1 (hfin hy) w (Subgroup.mem_zpowers w)
     exact this
-
-theorem eq_top_of_E_le {H : Subgroup Y} (hE : S.I₁ ⊔ S.I₂ ≤ H) {y : Y} (hy : y ∈ H)
-    (hyE : y ∉ S.I₁ ⊔ S.I₂) : H = ⊤ := by
-  have htm : S.t ∈ H := by
-    rcases mem_E_or S y with h | h
-    · exact absurd h hyE
-    · have : S.t = y⁻¹ * (y * S.t) := by group
-      rw [this]
-      exact mul_mem (inv_mem hy) (hE h)
-  rw [eq_top_iff]
-  intro g _
-  rcases mem_E_or S g with h | h
-  · exact hE h
-  · have : g = (g * S.t) * S.t := by rw [mul_assoc, S.t_sq, mul_one]
-    rw [this]
-    exact mul_mem (hE h) htm
 
 theorem twist_gen
     (hL3₁ : ∀ A B : SL(2, F₁), orderOf A = 4 → orderOf B = 4 → IsConj A B)
@@ -492,7 +433,7 @@ theorem twist_gen
     intro h
     apply hwz
     refine cent_E S fun x hx => ?_
-    obtain ⟨a, ha, b, hb, rfl⟩ := mem_sup_of_commute S.comm hx
+    obtain ⟨a, ha, b, hb, rfl⟩ := exists_mul_of_mem_sup' S.comm hx
     have ha' : w * a = a * w := by
       have := h (τ a) (hτ1 a ha)
       have h4 := congrArg τ this
@@ -516,7 +457,7 @@ theorem twist_gen
   have hE : S.I₁ ⊔ S.I₂ ≤ G1 ⊔ G2 ⊔ G3 :=
     sup_le (hI₁.trans le_sup_left) (hI₂.trans le_sup_left)
   obtain ⟨y, hyw, hyE⟩ := exists_cent_not_mem_E S hL3₁ hL3₂ hw2 hwz
-  exact eq_top_of_E_le S hE (Subgroup.mem_sup_right (h3 y hyw)) hyE
+  exact GenLocG2Inner.eq_top_of_N_le S hE (Subgroup.mem_sup_right (h3 y hyw)) hyE
 
 end Twist
 
@@ -526,7 +467,7 @@ variable {Y : Type} [Group Y] {F₁ F₂ : Type} [Field F₁] [Field F₂] (S : 
 
 theorem zpowers_z_comm_E {c : Y} (hc : c ∈ zpowers S.z) {a : Y} (ha : a ∈ S.I₁ ⊔ S.I₂) :
     c * a = a * c := by
-  obtain ⟨a₁, ha₁, a₂, ha₂, rfl⟩ := mem_sup_of_commute S.comm ha
+  obtain ⟨a₁, ha₁, a₂, ha₂, rfl⟩ := exists_mul_of_mem_sup' S.comm ha
   have hc1 : c ∈ S.I₁ := (zpowers_le.2 S.z_mem₁) hc
   have hc2 : c ∈ S.I₂ := (zpowers_le.2 S.z_mem₂) hc
   have e1 : c * a₁ = a₁ * c := (S.comm a₁ ha₁ c hc2).symm
@@ -570,7 +511,7 @@ theorem false_of_stable [Finite Y] (hq₁ : CFSG.IsQuasisimple ↥S.I₁)
       have hu1 : (u : Y) ≠ 1 := fun h1 => by
         have : u = 1 := Subtype.ext h1
         rw [this, orderOf_one] at hu; omega
-      rcases mem_zpowers_of_sq S.z_sq (sq_cases₂ S (hΦI u.2) hu2) with h1 | h1
+      rcases zpowers_cases S.z_sq (sq_cases₂ S (hΦI u.2) hu2) with h1 | h1
       · exact hu1 h1
       · exact hzΦ (h1 ▸ u.2)
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
@@ -578,8 +519,8 @@ theorem false_of_stable [Finite Y] (hq₁ : CFSG.IsQuasisimple ↥S.I₁)
     rw [S.inter]
     have hz2 : orderOf S.z = 2 := orderOf_eq_prime (by rw [sq]; exact S.z_sq) S.z_ne
     rw [Nat.card_zpowers, hz2]
-  have h1 := card_sup_mul_card_inf S.I₁ S.I₂
-  have h2 := card_sup_mul_card_inf Φ S.I₂
+  have h1 := card_sup_mul_card_inf1422 S.I₁ S.I₂
+  have h2 := card_sup_mul_card_inf1422 Φ S.I₂
   rw [hΦI₂, Subgroup.card_bot] at h2
   rw [hcard1] at h1
   have hEq : Φ ⊔ S.I₂ = S.I₁ ⊔ S.I₂ := by
@@ -647,9 +588,9 @@ theorem false_of_stable [Finite Y] (hq₁ : CFSG.IsQuasisimple ↥S.I₁)
       zpowers_z_comm_E S hc (hΦE ha)
     rw [← hperf]
     refine Subgroup.commutator_le.2 fun g₁ hg₁ g₂ hg₂ => ?_
-    obtain ⟨c₁, hc₁, a₁, ha₁, rfl⟩ := mem_sup_of_commute hcomm (hI hg₁)
-    obtain ⟨c₂, hc₂, a₂, ha₂, rfl⟩ := mem_sup_of_commute hcomm (hI hg₂)
-    rw [commutator_mul_of_commute (hcomm c₁ hc₁ a₁ ha₁) (hcomm c₁ hc₁ a₂ ha₂)
+    obtain ⟨c₁, hc₁, a₁, ha₁, rfl⟩ := exists_mul_of_mem_sup' hcomm (hI hg₁)
+    obtain ⟨c₂, hc₂, a₂, ha₂, rfl⟩ := exists_mul_of_mem_sup' hcomm (hI hg₂)
+    rw [commutatorElement_mul_mul_of_commute (hcomm c₁ hc₁ a₁ ha₁) (hcomm c₁ hc₁ a₂ ha₂)
       (hcomm c₂ hc₂ a₁ ha₁) (hcomm c₂ hc₂ a₂ ha₂) (hcommZ c₁ hc₁ c₂ hc₂), commutatorElement_def]
     exact mul_mem (mul_mem (mul_mem ha₁ ha₂) (inv_mem ha₁)) (inv_mem ha₂)
   exact hzΦ (hI₁Φ S.z_mem₁)

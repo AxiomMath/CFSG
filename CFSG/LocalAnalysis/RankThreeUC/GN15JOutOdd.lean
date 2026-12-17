@@ -11,6 +11,8 @@ public import CFSG.RankThree.PartOne.N143.Inspect613Even
 public import CFSG.LocalAnalysis.QuasithinUnique.SQTK.UnitaryTauCeti
 public import CFSG.Adapters.TauCetiExceptional.EvenBridgeG2
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.GN.Covered
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
+import CFSG.Shared.Adapters.LinearCatalogStated
 
 public section
 
@@ -35,7 +37,7 @@ theorem odd_card_commutator_outer_of_psl_two_model {X : Type} [Group X] {m : ℕ
   have : IsCyclic (Outer (CFSG.RankThree.PartOne.KCRootAxis.SL₂ K)) :=
     CFSG.RankThree.PartOne.KCRootAxis.out_sl2_isCyclic
   let : CommGroup (Outer (CFSG.RankThree.PartOne.KCRootAxis.SL₂ K)) := IsCyclic.commGroup
-  exact CFSG.ComponentClassification.RankTwoExceptional.odd_card_commutator_of_comm
+  exact odd_card_commutator_of_comm
     fun a b => mul_comm a b
 
 
@@ -108,7 +110,7 @@ theorem odd_card_commutator_outer_of_psl_two_seven {X : Type} [Group X]
   have : IsCyclic (Outer (PSL2 K)) := isCyclic_of_prime_card hc2
   refine CFSG.ComponentClassification.RankTwoExceptional.odd_card_commutator_outer_of_equiv e' ?_
   let : CommGroup (Outer (PSL2 K)) := IsCyclic.commGroup
-  exact CFSG.ComponentClassification.RankTwoExceptional.odd_card_commutator_of_comm
+  exact odd_card_commutator_of_comm
     fun a b => mul_comm a b
 
 end Small
@@ -178,7 +180,7 @@ theorem odd_card_commutator_outer_of_ffConclusion
       rcases hd with ⟨q, hq, hd1⟩ | ⟨q, hq, hd1⟩
       · simp only at hd1
         subst hd1
-        have h := CFSG.RankThree.PartOne.N143.statedClassicalModel_of_isoLie_A hv e
+        have h := HardMathSupport.Cooperstein.Coordinator.statedClassicalModel_PSL_of_lieA hv e
         have hq' : q.p ^ q.exponent = 7 := by rw [← PrimePower.card_def]; exact hq
         obtain ⟨hp7, he1⟩ := (Nat.Prime.pow_eq_iff (by norm_num : Nat.Prime 7)).mp hq'
         rw [hp7, he1] at h
@@ -202,7 +204,7 @@ theorem outDerivedOdd_of_ffModuleTheorem
   intro X _ _ T hX L hL hne
   have hQ : CFSG.IsQuasisimple L := ((CFSG.isComponent_iff_open L).2 hL).1
   have hJ : ⁅L, gnImg T (thompsonJ T)⁆ = L :=
-    commutator_eq_of_ne_bot hQ (thompsonJ_le_normalizer_of_isComponentOf hX hL) hne
+    QuasithinUnique.Setup.Layer.comm_eq_of_quasisimple hQ (thompsonJ_le_normalizer_of_isComponentOf hX hL) hne
   have hff := CFSG.HardMathSupport.Meierfrankenfeld.AGL81.FF531.gn_ffConclusion hFF X T hX L hL hJ
   have : Group.IsPerfect ↥L := ⟨hL.2.2.1⟩
   exact JOutOdd.odd_card_commutator_outer_of_ffConclusion hff

@@ -2,6 +2,8 @@ module
 
 public import CFSG.RankThree.PartOne.KC.EvenSymplecticFourRootAxisStructure
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.X7bAut
+import CFSG.Mathlib.Algebra.Order.Star.Basic
+import CFSG.Shared.Mathlib.FieldTheory.Finite.Basic_2
 
 public section
 
@@ -65,7 +67,7 @@ theorem toPGL_surjective_of_char_two [Finite K] :
     Function.Surjective (Matrix.ProjectiveSpecialLinearGroup.toPGL : PSL2 K →* PGL2 K) := by
   intro g
   obtain ⟨A, rfl⟩ := Matrix.ProjGenLinGroup.mk_surjective g
-  obtain ⟨d, hd⟩ := exists_sq_eq (A.det : K)
+  obtain ⟨d, hd⟩ := exists_sq_K (A.det : K)
   have hd_ne : d ≠ 0 := by
     intro hd0
     apply Units.ne_zero A.det

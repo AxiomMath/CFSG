@@ -115,7 +115,7 @@ theorem injOn_fund' (hq : 5 ≤ p ^ f) (P : PSULayer p f Φ)
     {R : Subgroup (modelUniv .PSU 4 p f Fact.out).K}
     (hR : R ∈ fundamentalSubgroups .PSU (modelUniv .PSU 4 p f Fact.out).D) :
     ∀ x ∈ R, P.ψ x = 1 → x = 1 := fun x hx hψ =>
-  fund_noncentral_modelUniv (p := p) (e := f) (t := .PSU) (n := 4) (by trivial)
+  S28.fund_noncentral_center (p := p) (f := f) (t := .PSU) (n := 4) (by trivial)
     (admissible_psu4 hq) (by rintro ⟨h, -⟩; cases h) R hR x hx
     (P.ker_le (MonoidHom.mem_ker.mpr hψ))
 

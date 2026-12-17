@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.Vol2.Ch3B513NOff
 public import CFSG.Quasithin.EmptyFaithful.T1515dB
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -42,7 +43,7 @@ theorem card_le_four_of_orderOf {m : ℕ} (hm : Odd m) (hX : Nat.card X = 8 * m)
     have hk3e : k = 3 := le_antisymm hk3 hk3'
     have hm0 : m ≠ 0 := fun h => by simp [h] at hm
     have hfact : (Nat.card X).factorization 2 = 3 := by
-      rw [hX, Nat.factorization_mul (by norm_num) hm0, Finsupp.add_apply,
+      rw [hX, Nat.factorization_mul (by norm_num) hm0, add_apply,
         show (8 : ℕ) = 2 ^ 3 by norm_num, Nat.Prime.factorization_pow Nat.prime_two,
         Finsupp.single_eq_same, Nat.factorization_eq_zero_of_not_dvd (by
           rwa [← even_iff_two_dvd, Nat.not_even_iff_odd])]
@@ -71,7 +72,7 @@ variable {W : Type} [CommGroup W] [Finite W]
 
 theorem hasGood_of_card_le_four (hW : ∀ w : W, w ^ 2 = 1) {G D : Subgroup (MulAut W)}
     (hD : IsFFStarMin G D) (hcard : Nat.card D ≤ 4) : HasGood G :=
-  hasGood_of_isFFStarMin hW hD ((index_fixV_le_card hD.1).trans hcard)
+  hasGood_of_isFFStarMin hW hD ((QuasithinUnique.B42A57.index_fixV_le hD.1).trans hcard)
 
 omit [Finite W] in
 theorem card_le_of_equiv {H D : Subgroup (MulAut W)} (hDH : D ≤ H) {X : Type*} [Group X]
@@ -89,12 +90,6 @@ theorem card_le_of_equiv {H D : Subgroup (MulAut W)} (hDH : D ≤ H) {X : Type*}
     rw [SubgroupClass.coe_pow, OneMemClass.coe_one]
     exact hD2 _ (Subgroup.mem_subgroupOf.1 hd))
   rw [this, map_one]
-
-theorem orderOf_cycle4 :
-    orderOf (Equiv.swap (0 : Fin 5) 1 * Equiv.swap 1 2 * Equiv.swap 2 3) = 4 := by
-  rw [orderOf_eq_iff (by norm_num)]
-  refine ⟨by decide, fun k hk hk0 => ?_⟩
-  interval_cases k <;> decide
 
 theorem card_le_four_perm5 (E : Subgroup (Equiv.Perm (Fin 5))) (hE2 : ∀ e ∈ E, e ^ 2 = 1) :
     Nat.card E ≤ 4 :=
@@ -160,7 +155,7 @@ theorem card_le_four_sl3 {K : Type} [Field K] [Finite K] (hK : Nat.card K = 2)
 theorem card_le_four_sl2 {K : Type} [Field K] [Finite K] {n : ℕ} (hK : Nat.card K = 2 ^ n)
     (hn : n ≤ 2) (E : Subgroup ↥(StatedSL 2 K)) (hE2 : ∀ e ∈ E, e ^ 2 = 1) :
     Nat.card E ≤ 4 := by
-  have hcard := card_statedSL_two1527d (F := K)
+  have hcard := GH74.GLS.Stage4.Rest.ng_card_statedSL (F := K)
   rw [hK] at hcard
   have hpos : 1 ≤ n := by
     by_contra h0

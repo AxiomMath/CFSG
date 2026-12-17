@@ -12,10 +12,6 @@ namespace L246A7
 
 variable {G : Type} [Group G] [Finite G]
 
-theorem isSQTKCat_of_le {H L : Subgroup G} (hLH : L ≤ H) (hH : IsSQTKCat ↥H) :
-    IsSQTKCat ↥L :=
-  CFSG.SectionRank.IsSQTKCat.of_le hLH hH
-
 theorem pushUpObstruction_of_mem_uFamHat_gen {X T M U : Subgroup G} (hX : CharTwo X)
     (hSQ : IsSQTKCat ↥X) (hT : IsSylowTwoOf T X) (hcgs : cgsIn X T ≤ M) (hU : U ∈ uFamHat X T)
     (hUM : ¬ U ≤ M) : PushUpObstruction T U := by
@@ -23,7 +19,7 @@ theorem pushUpObstruction_of_mem_uFamHat_gen {X T M U : Subgroup G} (hX : CharTw
   have hTU : T ≤ U := hU.1.2.1.le
   have hmin := L238.isMinimalParabolic_of_mem_uFamHat hT hU
   refine ⟨C1GN.isSylowTwoOf_of_le hT hTU hUX, C1GN.charTwo_of_le hX hT hTU hUX, hmin,
-    isSQTKCat_of_le hUX hSQ, ?_⟩
+    IsSQTKCat.of_le hUX hSQ, ?_⟩
   intro R hR1 hRT hRc hUN
   apply hUM
   refine le_trans ?_ hcgs

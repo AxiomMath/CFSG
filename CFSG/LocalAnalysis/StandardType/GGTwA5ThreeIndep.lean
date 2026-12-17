@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.StandardType.GGTwoNodeIndepDefs
 public import CFSG.LocalAnalysis.StandardType.GGTBXDatumOfTor
 public import CFSG.LocalAnalysis.StandardType.GGTBTorCartan
+import CFSG.Mathlib.Data.Fin.Parity
 
 public section
 
@@ -63,22 +64,6 @@ private theorem twi1_three_mul_eq_zero {m : ℕ} (hm : Odd m) (h3m : 3 ∣ m) {x
   · rw [← ZMod.natCast_zmod_val x, hxval]
     push_cast
     ring
-
-private theorem twi1_two_mul_eq_zero {m : ℕ} (hm : Odd m) {y : ZMod m}
-    (hy : (2 : ZMod m) * y = 0) : y = 0 := by
-  have hm0 : m ≠ 0 := hm.pos.ne'
-  have : NeZero m := ⟨hm0⟩
-  have hdiv : m ∣ 2 * y.val := by
-    have h1 : ((2 * y.val : ℕ) : ZMod m) = 0 := by
-      rw [Nat.cast_mul, Nat.cast_ofNat, ZMod.natCast_zmod_val]
-      exact hy
-    exact (ZMod.natCast_eq_zero_iff (2 * y.val) m).mp h1
-  have hcop : Nat.Coprime 2 m := Nat.coprime_two_left.mpr hm
-  have hdvd : m ∣ y.val := by
-    refine hcop.symm.dvd_of_dvd_mul_right ?_
-    rwa [mul_comm] at hdiv
-  rw [← ZMod.natCast_zmod_val y]
-  exact (ZMod.natCast_eq_zero_iff y.val m).mpr hdvd
 
 private noncomputable def twi1_corProd {m N : ℕ} {L' : Type} [Group L']
     (cor : Fin N → Multiplicative (ZMod m) →* L')
@@ -263,7 +248,7 @@ theorem ggTorusTorWit_coroot_indep_twA5 {m : ℕ} (hm : Odd m) (h3m : 3 ∣ m)
     have h2y : (2 : ZMod m) * ((3 : ZMod m) * x 0) = 0 := by
       rw [show (2 : ZMod m) * ((3 : ZMod m) * x 0) = 6 * x 0 by ring]
       exact h6x0
-    exact twi1_two_mul_eq_zero hm h2y
+    exact zmod_odd_two_mul_eq_zero hm h2y
   obtain ⟨t, ht3, hxt⟩ := twi1_three_mul_eq_zero hm h3m h3x0
   set P0 : L' := ggTorE h3m w.cor hcomm twi1_c0fun with hP0
   have hP0_eq : P0 = twi1_corProd w.cor hcomm (twi1_c0funM m) := by

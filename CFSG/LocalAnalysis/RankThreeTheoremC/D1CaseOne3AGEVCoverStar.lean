@@ -25,12 +25,4 @@ variable {G : Type} [Group G] [Finite G] {p : ℕ} {P : Sylow p G} {M H R : Subg
   {Rbar : Sylow p (H ⧸ primeComplementCore (G := H) p)}
   {K : Subgroup (H ⧸ primeComplementCore (G := H) p)}
 
-theorem coprime_of_mk_inclusion_eq_one3 {H' W : Subgroup G} (hWH : W ≤ H') (w : W)
-    (hw : QuotientGroup.mk' (primeComplementCore (G := H') p) (Subgroup.inclusion hWH w) = 1) :
-    p.Coprime (orderOf w) := by
-  rw [QuotientGroup.mk'_apply, QuotientGroup.eq_one_iff] at hw
-  have h2 := Subgroup.orderOf_dvd_natCard _ hw
-  rw [orderOf_injective _ (Subgroup.inclusion_injective hWH)] at h2
-  exact (primeComplementCore_coprime (G := H') p).coprime_dvd_right h2
-
 end CFSG.LocalAnalysis.RankThreeTheoremC

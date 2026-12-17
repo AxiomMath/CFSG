@@ -40,13 +40,15 @@ public import Mathlib.Tactic.NormNum.RealSqrt
 public import Mathlib.Tactic.ReduceModChar
 public import Mathlib.Topology.Sheaves.Init
 public import Std.Tactic.BVDecide.Normalize.BitVec
+import CFSG.Init.Data.Array.Basic
+import CFSG.Init.Data.List.BasicAux
+import CFSG.Shared.Init.Data.Array.Lemmas
 
 public section
 
 namespace CFSG.SmithE.K
 
 open CFSG.F4.Native CFSG.SmithE
-open CFSG.SmithL6.Kernel (ofFn_get!)
 
 theorem fld_xor (k a b : Nat) : fld k (a ^^^ b) = fld k a ^^^ fld k b := by
   unfold fld
@@ -128,7 +130,7 @@ theorem atLeast_le : ∀ (a b n : Nat), a ≤ b → atLeast b n = true → atLea
 
 theorem tvArr_get {k : Nat} (hk : k < 693) : tvArr[k]! = tvCols k := by
   unfold tvArr
-  exact ofFn_get! _ hk
+  exact GF2Type.SmithTypeE.LMod.collAux_ofFn_get _ hk
 
 theorem chkT_of (hW : chkW = true)
     (h : ∀ k < 693, ∀ i < 891, applyCols (tvCols k) wtArr[i]! = wtArr[i]! ∨

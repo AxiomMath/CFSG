@@ -78,7 +78,7 @@ theorem mem_torus_sup_rootSpan_of_baseChangeGL_mem {K L : Type} [Field K] [Field
   have huK : u ∈ rootSpan τ K (posRoots (kernelRoots χ)) :=
     mem_rootSpan_of_baseChangeGL_mem ι hPfin
       (fun α (hα : α ∈ posRoots (kernelRoots χ)) => ⟨hα.1.1, hα.2⟩) (fun α hα => hα)
-      posRoots_closed (posRoots_kernelRoots_closed χ) hu (by rw [huu]; exact hu')
+      Ree.posRoots_nsmul_add_nsmul_mem (posRoots_kernelRoots_closed χ) hu (by rw [huu]; exact hu')
   have hvK : v ∈ rootSpan τ K {α | α ∈ posRoots (kernelRoots χ) ∧ height (w • α) < 0} :=
     mem_rootSpan_of_baseChangeGL_mem ι (inversionSet_finite w)
       (fun α (hα : α ∈ {α | α ∈ posRoots (kernelRoots χ) ∧ height (w • α) < 0}) =>

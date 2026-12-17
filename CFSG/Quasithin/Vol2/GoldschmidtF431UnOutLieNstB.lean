@@ -3,6 +3,7 @@ module
 public import CFSG.Quasithin.H13.U4ParCore
 public import CFSG.LocalAnalysis.EvenBN.U4.Model.AutCenter
 public import CFSG.Quasithin.Vol2.GoldschmidtF431UnOutLieLev
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public noncomputable section
 
@@ -66,24 +67,6 @@ theorem I2X_le_Pt : I2X h ≤ Pt h := by
   rw [Pt_eq]
   exact le_sup_left.trans le_sup_right
 
-theorem exists_mul_of_sup {G : Type*} [Group G] {A N : Subgroup G}
-    (hN : N ≤ Subgroup.normalizer (A : Set G)) {x : G} (hx : x ∈ A ⊔ N) :
-    ∃ a ∈ A, ∃ n ∈ N, x = a * n := by
-  have hH : A ⊔ N ≤ Subgroup.normalizer (A : Set G) := sup_le Subgroup.le_normalizer hN
-  have hAH : A ≤ A ⊔ N := le_sup_left
-  have hNH : N ≤ A ⊔ N := le_sup_right
-  have : (A.subgroupOf (A ⊔ N)).Normal :=
-    (Subgroup.normal_subgroupOf_iff_le_normalizer hAH).2 hH
-  have htop : A.subgroupOf (A ⊔ N) ⊔ N.subgroupOf (A ⊔ N) = ⊤ := by
-    rw [← Subgroup.subgroupOf_sup hAH hNH, Subgroup.subgroupOf_self]
-  have hx' : (⟨x, hx⟩ : ↥(A ⊔ N)) ∈ (↑(A.subgroupOf (A ⊔ N) ⊔ N.subgroupOf (A ⊔ N)) :
-      Set ↥(A ⊔ N)) := by
-    rw [htop]
-    exact Subgroup.mem_top _
-  rw [Subgroup.normal_mul] at hx'
-  obtain ⟨a, ha, n, hn, e⟩ := hx'
-  exact ⟨a, ha, n, hn, (congrArg Subtype.val e).symm⟩
-
 theorem centerOf_A2X_sup_N2X (hf : 2 ≤ f) : centerOf (A2X h ⊔ N2X h) = ZX h := by
   apply le_antisymm
   · rintro x ⟨hxH, hxc⟩
@@ -129,7 +112,7 @@ theorem centerOf_A2X_sup_N2X (hf : 2 ≤ f) : centerOf (A2X h ⊔ N2X h) = ZX h 
       · rw [Subgroup.mem_centralizer_singleton_iff]
         exact Subtype.ext (miyamotoA2_commute_Z h ha hz)
       · rw [Subgroup.mem_centralizer_singleton_iff]
-        exact Subtype.ext (miyamotoN2_commute_Z h hn hz)
+        exact Subtype.ext (EvenBN.U4.miyamotoN2_mul_comm_Z h hn hz)
     exact Subgroup.mem_centralizer_singleton_iff.1 (hC hy)
 
 end CFSG.Quasithin.H13.F431.Un.OL

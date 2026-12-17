@@ -3,6 +3,9 @@ module
 public import CFSG.GH74.E2.FrattiniRank
 public import CFSG.GH74.E2.Cl2BPair
 public import CFSG.GH74.E2.Cl2Weights
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Shared.LocalAnalysis.PreuniquenessRankFour.GeneratorRank
+import CFSG.Shared.Mathlib.Algebra.Group.End_3
 
 public section
 
@@ -22,20 +25,8 @@ structure Good (X : Type*) [Group X] [Finite X] (c : MulAut X) : Prop where
 variable {X : Type*} [Group X] [Finite X] {c : MulAut X}
 
 theorem Good.card_V (hg : Good X c) : Nat.card (X ⧸ frattini X) = 4 := by
-  rw [card_frattini_quotient_eq_two_pow_rank hg.pgroup, hg.rank_eq]
+  rw [LocalAnalysis.SymplecticFourRankThompson.card_frattini_quotient_eq hg.pgroup, hg.rank_eq]
   norm_num
-
-theorem V_sq (hX : IsPGroup 2 X) (v : X ⧸ frattini X) : v * v = 1 := by
-  induction v using QuotientGroup.induction_on with
-  | H g =>
-    rw [← QuotientGroup.mk_mul, QuotientGroup.eq_one_iff]
-    exact mul_self_mem_frattini hX g
-
-theorem V_comm (hX : IsPGroup 2 X) (v w : X ⧸ frattini X) : v * w = w * v := by
-  have hi : ∀ z : X ⧸ frattini X, z⁻¹ = z := fun z => inv_eq_of_mul_eq_one_right (V_sq hX z)
-  calc v * w = (v * w)⁻¹ := (hi (v * w)).symm
-    _ = w⁻¹ * v⁻¹ := mul_inv_rev v w
-    _ = w * v := by rw [hi v, hi w]
 
 @[expose] noncomputable def cV (hg : Good X c) : MulAut (X ⧸ frattini X) := aV c hg.cube
 
@@ -47,7 +38,7 @@ theorem cV_pow3 (hg : Good X c) : cV hg ^ 3 = 1 :=
   quotAut_pow_three c (frattini X) (frattini_inv_iff hg.cube) hg.cube
 
 theorem cV_cube (hg : Good X c) (v : X ⧸ frattini X) : cV hg (cV hg (cV hg v)) = v :=
-  Cl2Wt.cube_apply (cV_pow3 hg) v
+  cC_cube (cV_pow3 hg) v
 
 theorem cV_fpf (hg : Good X c) {v : X ⧸ frattini X} (hv : cV hg v = v) : v = 1 := by
   obtain ⟨x, rfl⟩ := QuotientGroup.mk_surjective v

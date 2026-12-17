@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec5S888L515Q
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec5S888Conj
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec5B517Layer
+import CFSG.Init.Core
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -33,7 +35,7 @@ theorem sec5_gamma_eq (h514 : Asc82Lemma514) (hF2 : Asc82FactPocketsTwo) (hb : A
   have hcomm : Commute h'' z := Subgroup.mem_centralizer_singleton_iff.mp c''.h_z
   have hz : h''⁻¹ * z * h'' = z := hcomm.inv_mul_cancel
   have hz' : h'' * z * h''⁻¹ = z := hcomm.mul_inv_cancel
-  have hd'2 : orderOf (h''⁻¹ * d * h'') = 2 := by rw [orderOf_conjugate_eq, hd2]
+  have hd'2 : orderOf (h''⁻¹ * d * h'') = 2 := by rw [GF2Type.CenterFour.orderOf_conj_eq', hd2]
   have hd'z : h''⁻¹ * d * h'' ≠ z := by
     intro heq
     apply hdz

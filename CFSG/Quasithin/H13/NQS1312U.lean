@@ -17,11 +17,6 @@ open scoped IsMulCommutative
 
 variable {G : Type} [Group G] [Finite G]
 
-omit [Finite G] in
-theorem mem_oPrimeResidualOf_of_orderOf_three {X : Subgroup G} {x : G} (hx : x ∈ X)
-    (h3 : orderOf x = 3) : x ∈ oPrimeResidualOf 3 X :=
-  subset_closure ⟨hx, 1, by rw [h3, pow_one]⟩
-
 theorem false_of_exclusion_line (hF318 : A318Facts) (h36 : A36ForSQTK) (h38 : A38ForSQTK)
     {T L V : Subgroup G} {z : G} [IsElementaryAbelian 2 V] (hH : QTH13 G T L)
     (hU3 : LieModel (↥L ⧸ CFSG.pCore 2 ↥L) .PSU 3 3 1) (hF : QTU3InternalFrame T L V z)

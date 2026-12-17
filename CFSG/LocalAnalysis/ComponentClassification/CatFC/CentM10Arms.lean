@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.ComponentClassification.CatFC.CentM10Basic
 public import CFSG.LocalAnalysis.ComponentClassification.CatFC.CentM10Alt
 public import CFSG.LocalAnalysis.ComponentClassification.CatFC.CentM10Spor
 public import CFSG.LocalAnalysis.ComponentClassification.CatFC.A6LieSmall
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -44,11 +45,11 @@ theorem arm_inner (hI : A6InnerLieSmall) {S : Type} [Group S] [Finite S] [IsSimp
     ⟨n, hn, ⟨θ⟩⟩ | hodd | heven | ⟨s, ⟨es⟩⟩
   ·
     have hI' : Function.Injective (MulAut.conj : S →* MulAut S) :=
-      CFSG.ComponentClassification.CatLeaf.mulAut_conj_injective_of_simple hna
+      conj_injective_of_simple hna
     have hσ : orderOf (MulAut.conj z : MulAut S) = 2 :=
       (orderOf_injective (MulAut.conj : S →* MulAut S) hI' z).trans hz
     have hfix : fixedSubgroup (MulAut.conj z : MulAut S) = centralizer ({z} : Set S) :=
-      CFSG.SeitzReduction.SporadicRefine.fixedSubgroup_conj_eq_centralizerOf z
+      AschbacherComponentInvolution.fixed_conjugation_eq_centralizer z
     have hfc : Nat.card ↥(fixedSubgroup (MulAut.conj z : MulAut S)) = 1440 := by
       rw [hfix]
       exact hcard

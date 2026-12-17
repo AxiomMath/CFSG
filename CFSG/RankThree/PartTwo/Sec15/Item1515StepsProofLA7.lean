@@ -8,6 +8,8 @@ import CFSG.RankThree.PartTwo.Sec15.Item156ProofType
 import CFSG.RankThree.PartTwo.KFacts.KS14Orders
 import CFSG.Models.PGLOrders
 public import CFSG.Foundations.FactPrime
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating.KleinFour
 
 public section
 
@@ -50,10 +52,6 @@ open CFSG CFSG.RankThree CFSG.RankThree.PartTwo CFSG.RankThree.PartTwo.Sec13
 
 namespace Proof1515
 
-theorem card_projSU_three_five :
-    Nat.card (CFSG.Assembly.RankThreeEven.projSU 3 5 1) = 126000 :=
-  CFSG.PGLModel.card_projSU_three_five
-
 end Proof1515
 
 open Proof1515
@@ -66,9 +64,9 @@ theorem step1515LA7_of (h148 : Item148R) (hbot : Item145BotS14) (hL325 : Step151
   have hYΔ := eq_deltaZero_of_mem_scriptY4 hbot h hY4
   obtain ⟨φY⟩ := hY7
   have hYc : Nat.card (↥Y ⧸ CFSG.pCore 2 ↥Y) = 2520 := by
-    rw [Nat.card_congr φY.toEquiv, card_alternatingGroup_seven]
+    rw [Nat.card_congr φY.toEquiv, card_alt7]
   have hQs : IsSimpleGroup (↥Y ⧸ CFSG.pCore 2 ↥Y) :=
-    Proof1514.isSimpleGroup_of_mulEquiv_alternating (by norm_num) φY
+    isSimpleGroup_of_alt (by norm_num) φY
   have heq : CFSG.pPrimeCore 3 ↥Y = CFSG.pCore 2 ↥Y :=
     pPrimeCore_three_eq_pCore_two (pPrimeCore_three_eq_bot_of_isSimpleGroup hQs
       (by rw [hYc]; norm_num))
@@ -92,14 +90,14 @@ theorem step1515LA7_of (h148 : Item148R) (hbot : Item145BotS14) (hL325 : Step151
       rcases hcases with hφ | ⟨hL'', -⟩ | ⟨p', f, e', hp', -, -, -, hε⟩ | ⟨⟨φJ⟩, -⟩
       · exfalso
         obtain ⟨φ⟩ := hφ
-        exact Proof1514.not_isoLThreePi_of_card_2520 (by
+        exact Item148Rank.not_isoLThreePi_of_card_2520 (by
           rw [← Nat.card_congr φ.toEquiv, hY7']) p e hiso
       · rcases hL'' with hM | ⟨_, ⟨φ⟩⟩ | hU
         · obtain ⟨φM⟩ := hM
-          exact (KFacts.KS14.not_isoLThreePi_M22 p e (isoLThreePi_congr φM hiso)).elim
+          exact (KFacts.KS14.not_isoLThreePi_M22 p e (isoLThreePi_of_mulEquiv' φM hiso)).elim
         · exact ((hL325 G A c L' h hΩ Y hY hm hYL ⟨φY⟩ inferInstance).false φ).elim
         · exact hU
-      · exact (not_isLThreeEpsAt_of_card_2520 hY7' p' f hε).elim
+      · exact (Item148Rank.not_isLThreeEpsAt_of_card_2520 hY7' p' f hε).elim
       · exact (Proof1514.not_isoLThreePi_of_j2 φJ hiso).elim
     · obtain rfl := hpt c' L' hc' hL'
       exact (Proof1514.not_isoLThreePi_of_j2 φJ hiso).elim
@@ -109,12 +107,12 @@ theorem step1515LA7_of (h148 : Item148R) (hbot : Item145BotS14) (hL325 : Step151
       omega
     · exfalso
       have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-      exact Proof1514.not_isoLThreePi_of_card_2520 hY7' 2 (3 * n) hiso'
+      exact Item148Rank.not_isoLThreePi_of_card_2520 hY7' 2 (3 * n) hiso'
   obtain ⟨_, ⟨φU⟩⟩ := hU
   have hnotY : ¬ L ≤ Y := by
     intro hLY
     have hdvd := Proof1514.card_thetaQuot_dvd hLY
-    rw [Nat.card_congr φU.toEquiv, card_projSU_three_five, hYc] at hdvd
+    rw [Nat.card_congr φU.toEquiv, PGLModel.card_projSU_three_five, hYc] at hdvd
     exact absurd hdvd (by norm_num)
   have hno : ∀ Y₀ ∈ scriptY0Star A (lB A), ¬ L ≤ Y₀ := by
     intro Y₀ hY₀

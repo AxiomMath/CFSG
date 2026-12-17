@@ -2,6 +2,10 @@ module
 
 public import CFSG.LargeExtraspecial.S4SpU
 public import CFSG.LargeExtraspecial.S4Lin
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.FieldTheory.PrimeField
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Mathlib.LinearAlgebra.BilinearForm.Properties_2
 
 public section
 
@@ -15,9 +19,9 @@ open Module Subgroup CFSG.LargeExtraspecial.OrthoF2
 variable {V : Type*} [AddCommGroup V] [Module (ZMod 2) V] {β : LinearMap.BilinForm (ZMod 2) V}
 
 theorem conj_mem_spPointRadical (hβ : β.IsAlt) {g u : V ≃ₗ[ZMod 2] V} {c : V}
-    (hg : g ∈ LinearMap.BilinForm.isometryGroup β) (hu : u ∈ spPointRadical β c) :
+    (hg : g ∈ LinearMap.isometryGroup β) (hu : u ∈ spPointRadical β c) :
     g * u * g⁻¹ ∈ spPointRadical β (g c) := by
-  have hg' := LinearMap.BilinForm.mem_isometryGroup_iff.mp hg
+  have hg' := LinearMap.mem_isometryGroup_iff.mp hg
   have e1 : ∀ x w, β (g⁻¹ x) w = β x (g w) := fun x w => by
     rw [← hg' (g⁻¹ x) w, show g (g⁻¹ x) = x from g.apply_symm_apply x]
   obtain ⟨hu1, hu2, hu3, hu4⟩ := hu
@@ -25,7 +29,7 @@ theorem conj_mem_spPointRadical (hβ : β.IsAlt) {g u : V ≃ₗ[ZMod 2] V} {c :
   · rw [mul_apply_eq_comp, mul_apply_eq_comp, show g⁻¹ (g c) = c from g.symm_apply_apply c,
       hu2]
   · have hx' : β c (g⁻¹ x) = 0 := by
-      rw [isAlt_symm hβ, e1, isAlt_symm hβ, hx]
+      rw [alt_comm hβ, e1, alt_comm hβ, hx]
     obtain ⟨k, hk⟩ := Submodule.mem_span_singleton.mp (hu3 _ hx')
     rw [Submodule.mem_span_singleton]
     refine ⟨k, ?_⟩
@@ -98,8 +102,8 @@ theorem exists_dual_triple (hβ : β.IsAlt) (hnd : β.Nondegenerate) {b c e : V}
   refine ⟨d, ?_, ?_, ?_⟩
   · exact hdP b (Submodule.subset_span (by simp))
   · exact hdP c (Submodule.subset_span (by simp))
-  · rw [isAlt_symm hβ]
-    exact zmod2_eq_one_of_ne_zero hde
+  · rw [alt_comm hβ]
+    exact zmod_two_eq_one hde
 
 omit [FiniteDimensional (ZMod 2) V] in
 theorem spRho_congr (hβ : β.IsAlt) {c c' d d' : V} (hcd : β c d = 0) (hcd' : β c' d' = 0)
@@ -110,14 +114,14 @@ theorem spRho_congr (hβ : β.IsAlt) {c c' d d' : V} (hcd : β c d = 0) (hcd' : 
 
 theorem spTransvection_mem_of_transitive (hβ : β.IsAlt) (hnd : β.Nondegenerate)
     (h6 : 6 ≤ finrank (ZMod 2) V) {X : Subgroup (V ≃ₗ[ZMod 2] V)}
-    (hX : X ≤ LinearMap.BilinForm.isometryGroup β) {a : V} (ha : a ≠ 0)
+    (hX : X ≤ LinearMap.isometryGroup β) {a : V} (ha : a ≠ 0)
     {E : Subgroup (V ≃ₗ[ZMod 2] V)} (hEX : E ≤ X) (hEU : E ≤ spPointRadical β a)
     (hidx : Nat.card (spPointRadical β a) ≤ 2 * Nat.card E)
     (hnorm : ∀ x ∈ X, x a = a → x ∈ normalizer (E : Set (V ≃ₗ[ZMod 2] V)))
     (htr : ∀ v : V, v ≠ 0 → ∃ x ∈ X, x a = v) : spTransvection β hβ a ∈ E := by
   classical
   have : Finite V := Module.finite_of_finite (ZMod 2)
-  have : Finite (V ≃ₗ[ZMod 2] V) := finite_linearEquiv_of_finite
+  have : Finite (V ≃ₗ[ZMod 2] V) := finite_linEquiv
   by_contra hτ
   have hconj : ∀ c : V, c ≠ 0 → ∃ Ec : Subgroup (V ≃ₗ[ZMod 2] V), Ec ≤ X ∧
       Ec ≤ spPointRadical β c ∧ Nat.card (spPointRadical β c) ≤ 2 * Nat.card Ec ∧
@@ -136,7 +140,7 @@ theorem spTransvection_mem_of_transitive (hβ : β.IsAlt) (hnd : β.Nondegenerat
       exact hidx
     · rintro ⟨e, he, hec⟩
       apply hτ
-      have hx' : x⁻¹ ∈ LinearMap.BilinForm.isometryGroup β := inv_mem hxI
+      have hx' : x⁻¹ ∈ LinearMap.isometryGroup β := inv_mem hxI
       have h1 := conj_spTransvection hβ c hx'
       have hxc : x⁻¹ c = a := by rw [← hxa]; exact x.symm_apply_apply a
       rw [hxc] at h1
@@ -161,7 +165,7 @@ theorem spTransvection_mem_of_transitive (hβ : β.IsAlt) (hnd : β.Nondegenerat
   have hfib : ∀ c : V, c ≠ 0 → ∀ d (hcd : β c d = 0),
       spRho hβ hcd 0 ∈ Ec c ∨ spRho hβ hcd 1 ∈ Ec c := by
     intro c hc d hcd
-    rcases mem_or_mul_mem_of_card (hEcU c hc) (hEccard c hc) (spTransvection_mem_U hβ c)
+    rcases mem_or_mul_mem_of_card (hEcU c hc) (hEccard c hc) (spTransvection_mem_spPointRadical hβ c)
       (hEcτ c hc) (spRho_mem_spPointRadical hβ hcd 0) with h | h
     · exact Or.inl h
     · rw [← spRho_one_eq] at h
@@ -172,8 +176,8 @@ theorem spTransvection_mem_of_transitive (hβ : β.IsAlt) (hnd : β.Nondegenerat
     have hb0 : b ≠ 0 := fun h => hbc (h ▸ Submodule.zero_mem _)
     obtain ⟨e, hbe, hce, he⟩ := exists_perp_pair_not_mem hnd (by omega) b c
     obtain ⟨d, hbd, hcd, hed⟩ := exists_dual_triple hβ hnd he
-    have heb : β e b = 0 := by rw [isAlt_symm hβ, hbe]
-    have hbc' : β b c = 0 := by rw [isAlt_symm hβ, hcb]
+    have heb : β e b = 0 := by rw [alt_comm hβ, hbe]
+    have hbc' : β b c = 0 := by rw [alt_comm hβ, hcb]
     obtain ⟨l, hgE⟩ : ∃ l, spRho hβ hbd l ∈ Ec b := by
       rcases hfib b hb0 d hbd with h | h
       · exact ⟨0, h⟩
@@ -190,21 +194,21 @@ theorem spTransvection_mem_of_transitive (hβ : β.IsAlt) (hnd : β.Nondegenerat
     have hconj' : gg * spRho hβ hce μ * gg⁻¹ ∈ Ec c :=
       (mem_normalizer_iff.mp hgN _).mp hhE
     have hceb : β c (e + b) = 0 := by rw [map_add, hce, hcb, add_zero]
-    have hgI : gg ∈ LinearMap.BilinForm.isometryGroup β := hX hgX
+    have hgI : gg ∈ LinearMap.isometryGroup β := hX hgX
     rw [conj_spRho hβ hce μ hgI (by rw [hgc, hge]; exact hceb)] at hconj'
     rw [spRho_congr hβ _ hceb hgc hge rfl] at hconj'
     have hprod := mul_mem hhE hconj'
-    have hd2 : e + (e + b) = b := by rw [← add_assoc, vec_add_self, zero_add]
+    have hd2 : e + (e + b) = b := by rw [← add_assoc, f2_add_self, zero_add]
     have hc2 : β c (e + (e + b)) = 0 := by rw [hd2]; exact hcb
     have hl2 : μ + μ + β e (e + b) = 0 := by
-      rw [map_add, hβ.self_eq_zero, heb, add_zero, zmod2_add_self, add_zero]
+      rw [map_add, hβ.self_eq_zero, heb, add_zero, Quasithin.G11.g12_add_self, add_zero]
     rw [spRho_mul hβ hce hceb μ μ hc2, spRho_congr hβ hc2 hcb rfl hd2 hl2] at hprod
     exact hprod
   obtain ⟨b, hab, -, hbP⟩ := exists_perp_pair_not_mem hnd (by omega) a a
   have hbP' : b ∉ Submodule.span (ZMod 2) {a} := by
     rwa [Set.pair_eq_singleton] at hbP
   obtain ⟨b', hab', -, hbb'⟩ := exists_dual_triple hβ hnd hbP
-  have hba : β b a = 0 := by rw [isAlt_symm hβ, hab]
+  have hba : β b a = 0 := by rw [alt_comm hβ, hab]
   have hb'P : b' ∉ Submodule.span (ZMod 2) {a} := by
     intro hmem
     obtain ⟨k, rfl⟩ := Submodule.mem_span_singleton.mp hmem
@@ -225,10 +229,10 @@ theorem spTransvection_mem_of_transitive (hβ : β.IsAlt) (hnd : β.Nondegenerat
     spRho_congr hβ hab2 hab2 rfl rfl (show (0 : ZMod 2) + 0 + β b b' = 1 by
       rw [hbb', zero_add, zero_add])] at h12
   have h123 := mul_mem h12 h3
-  have h0 : β a (b + b' + (b + b')) = 0 := by rw [vec_add_self]; exact map_zero _
+  have h0 : β a (b + b' + (b + b')) = 0 := by rw [f2_add_self]; exact map_zero _
   have hz : β a 0 = 0 := map_zero _
   rw [spRho_mul hβ hab2 hab2 1 0 h0,
-    spRho_congr hβ h0 hz rfl (vec_add_self _) (show (1 : ZMod 2) + 0 + β (b + b') (b + b') = 1 by
+    spRho_congr hβ h0 hz rfl (f2_add_self _) (show (1 : ZMod 2) + 0 + β (b + b') (b + b') = 1 by
       rw [hβ.self_eq_zero, add_zero, add_zero]), spRho_zero_one] at h123
   exact hEcτ a ha h123
 

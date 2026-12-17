@@ -122,7 +122,7 @@ theorem normalizes_pair_and_centralizes_sections_of_odd_diagonal_commutators
   have hdvd : Nat.card ↥M ∣ Nat.card ↥((pPrimeCoreOf 2 Cu).subgroupOf Cv) :=
     Subgroup.card_map_dvd _ _
   have hModd : Odd (Nat.card ↥M) :=
-    (TwoThin.card_pPrimeCoreOf_odd Cu).of_dvd_nat (hdvd.trans hdvd_sub)
+    (Stage2.Signalizer.L52Two.odd_card_O Cu).of_dvd_nat (hdvd.trans hdvd_sub)
   have hcomm : ∀ q ∈ (swapDiag hAB).range, ⁅q, g⁆ ∈ M := by
     intro q hq
     have hqΔ : q ∈ Δ := by

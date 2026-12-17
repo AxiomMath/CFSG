@@ -1,6 +1,7 @@
 module
 
 public import CFSG.ClassicalInvolution.Asc77.AscT7F2Main
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -66,13 +67,13 @@ theorem Csub_eq_of_11_16 (h : T7F2.Hyp25T p f Ω K K' W S R R' z t u₁ u₂ t')
     have hPN : T7F2.Hyp25T.Psub S R' = T7F2.Nsub S R :=
       Subgroup.eq_of_le_of_card_ge h.P'_le_N (by omega)
     have hcardP : Nat.card ↥(T7F2.Hyp25T.Psub S R) = Nat.card ↥(T7F2.Hyp25T.Psub S R') := by
-      rw [← h.conj_P', AscL62.natCard_conjSub]
+      rw [← h.conj_P', NDB.NDBG.card_conjSub]
     have hPN2 : T7F2.Hyp25T.Psub S R = T7F2.Nsub S R :=
       Subgroup.eq_of_le_of_card_ge h.P_le_N (by omega)
     have hle : T7F2.Csub S R' ≤ R := by
       intro c hc
       have hcN' : c ∈ T7F2.Hyp25T.Psub S R := hPN2 ▸ h.C'_le_N hc
-      obtain ⟨ρ, hρR, y, hy, hcy⟩ := T7F2.Out.exists_mul_of_mem_sup_of_commute
+      obtain ⟨ρ, hρR, y, hy, hcy⟩ := exists_mul_of_mem_sup_of_comm
         (A := R) (B := T7F2.Csub S R)
         (fun x hx y hy => (T7F2.mem_Csub.mp hy).2 x hx) hcN'
       have hyS : y ∈ (S : Subgroup G) := (T7F2.mem_Csub.mp hy).1

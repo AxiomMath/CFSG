@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.EvenSporadicStandard.M24Std.CU43Count
 public import CFSG.LocalAnalysis.EvenSporadicStandard.RuStd.S2.OutU43Main
+import Certificates.Kernel.CU43Aut.CentFacts
+import Certificates.Kernel.CU43Aut.CentGlue
 
 public section
 
@@ -12,10 +14,6 @@ open Subgroup CFSG.Monster.B.Co2 CFSG.LieType.Multipliers.U43 CFSG.Sporadic.Smal
 section AutModel
 
 
-theorem psi_x_mem : psi xElt ∈ P := by
-  rw [P_eq_closure]
-  exact subset_closure (Set.mem_insert _ _)
-
 theorem psi_y_mem : psi yElt ∈ P := by
   rw [P_eq_closure]
   exact subset_closure (Set.mem_insert_of_mem _ rfl)
@@ -23,16 +21,16 @@ theorem psi_y_mem : psi yElt ∈ P := by
 theorem inj_of_comm {x : Equiv.Perm (Fin 820)} (hx : x ∈ R)
     (hcomm : ∀ p ∈ P, x * p = p * x) : x = 1 := by
   obtain ⟨g, hg, k, hk, rfl⟩ := mem_R_iff.1 hx
-  have hcard := card_comm_gens hk
+  have hcard := CertificateChecks.KernelCU43Aut.card_commGens hk
   have hne : Nonempty {g : P // CommGens k g} :=
-    ⟨⟨⟨g, hg⟩, hcomm _ psi_x_mem, hcomm _ psi_y_mem⟩⟩
+    ⟨⟨⟨g, hg⟩, hcomm _ CertificateChecks.KernelCU43Aut.CentG.psi_x_mem, hcomm _ psi_y_mem⟩⟩
   by_cases hk0 : k = 0
   · subst hk0
     have hcard1 : Nat.card {g : P // CommGens 0 g} = 1 := by simpa using hcard
     rw [Nat.card_eq_one_iff_unique] at hcard1
     obtain ⟨hsub, -⟩ := hcard1
     have h1 : CommGens 0 1 := by simp [CommGens, tP_zero]
-    have := hsub.elim ⟨⟨g, hg⟩, hcomm _ psi_x_mem, hcomm _ psi_y_mem⟩ ⟨⟨1, P.one_mem⟩, h1⟩
+    have := hsub.elim ⟨⟨g, hg⟩, hcomm _ CertificateChecks.KernelCU43Aut.CentG.psi_x_mem, hcomm _ psi_y_mem⟩ ⟨⟨1, P.one_mem⟩, h1⟩
     have hg1 : g = 1 := congrArg (fun z : {g : P // CommGens 0 g} => (z.1 : Equiv.Perm (Fin 820)))
       this
     rw [hg1, tP_zero, mul_one]

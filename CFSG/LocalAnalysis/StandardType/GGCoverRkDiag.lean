@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.StandardType.GGL45TGSU
 public import CFSG.LocalAnalysis.StandardType.GGTableBUnitDvdAct
 public import CFSG.LocalAnalysis.StandardType.GGRemTableBLLineUAct
 public import CFSG.LocalAnalysis.StandardType.GGCoverRkFieldFix
+import CFSG.Mathlib.Data.Matrix.Basic
 
 public section
 
@@ -12,15 +13,6 @@ namespace CFSG.StandardType
 open CFSG CFSG.Assembly TableB Matrix
 open CFSG.ClassicalGroups.UnitaryFlag CFSG.StandardType.LineU
 open CFSG.LocalAnalysis.ComponentInitial
-
-private theorem scalar_mul_eq_smul_mat {d : ℕ} {K : Type} [Field K] (c : K)
-    (M : Matrix (Fin d) (Fin d) K) : Matrix.scalar (Fin d) c * M = c • M := by
-  ext i j
-  rw [Matrix.scalar_apply, Matrix.mul_apply]
-  rw [Finset.sum_eq_single i]
-  · simp
-  · intro b _ hb; simp [Matrix.diagonal_apply_ne _ (Ne.symm hb)]
-  · intro h; exact absurd (Finset.mem_univ i) h
 
 private theorem gl_scalar_mul {d : ℕ} {K : Type} [Field K] (a b : Kˣ) :
     Matrix.GeneralLinearGroup.scalar (Fin d) a * Matrix.GeneralLinearGroup.scalar (Fin d) b =

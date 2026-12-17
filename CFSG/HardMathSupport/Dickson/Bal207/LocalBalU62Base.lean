@@ -20,28 +20,9 @@ variable (h : UnitaryFieldData 2 1 K)
 
 include h
 
-theorem u62lb_card_units : Nat.card Kˣ = 3 := by
-  have := h.finite
-  rw [Nat.card_units, h.card]
-  norm_num
-
-theorem u62lb_units_pow_three (a : Kˣ) : a ^ 3 = 1 := by
-  have := h.finite
-  rw [← u62lb_card_units h]
-  exact pow_card_eq_one'
-
 theorem u62lb_two_eq_zero : (2 : K) = 0 := by
   have := h.charP
   exact CharP.cast_eq_zero K 2
-
-theorem u62lb_bar (c : K) : h.bar c = c ^ 2 := by
-  rw [UnitaryFieldData.bar_apply]
-  norm_num
-
-theorem u62lb_norm_unit (c : Kˣ) : h.norm (c : K) = 1 := by
-  rw [UnitaryFieldData.norm, u62lb_bar, ← pow_succ']
-  have := congrArg (fun u : Kˣ => (u : K)) (u62lb_units_pow_three h c)
-  simpa using this
 
 omit h
 
@@ -87,7 +68,7 @@ theorem dmat_mem_primeFormUnitary (μ : Fin 6 → Kˣ) :
   rw [Units.val_one, Matrix.mul_one, diagonal_mul_diagonal, ← diagonal_one]
   congr 1
   funext i
-  have := u62lb_norm_unit h (μ i)
+  have := StandardType.FrameRoute.frameRoutePortSU_norm_unit h (μ i)
   rw [UnitaryFieldData.norm, mul_comm] at this
   exact this
 
@@ -114,9 +95,9 @@ theorem mem_normOneScalars_iff (g : gramSU h (idGram K 6)) :
   · rintro ⟨c, -, -, hc⟩
     exact ⟨c, hc⟩
   · rintro ⟨c, hc⟩
-    refine ⟨c, u62lb_norm_unit h c, ?_, hc⟩
+    refine ⟨c, StandardType.FrameRoute.frameRoutePortSU_norm_unit h c, ?_, hc⟩
     calc c ^ 6 = (c ^ 3) ^ 2 := by rw [← pow_mul]
-      _ = 1 := by rw [u62lb_units_pow_three h, one_pow]
+      _ = 1 := by rw [Foote.E27.Uni.unit_cube h, one_pow]
 
 theorem diagP_mem_fixSub (δ μ : Fin 6 → Kˣ) (hμ : ∏ i, μ i = 1) :
     diagP h μ hμ ∈ fixSub (primeFormConjHom h (idGram K 6) (dmatU h δ)) := by

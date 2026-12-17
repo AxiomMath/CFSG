@@ -77,10 +77,6 @@ theorem neighbour_cartan_E6 (j : Fin (Tag.rank .E6)) : ∃ l, Tag.cartan .E6 j l
   (by decide : ∀ j : Fin (Tag.rank .E6), ∃ l : Fin (Tag.rank .E6),
     (Tag.cartan .E6).transpose l j = -1) j
 
-theorem neighbour_cartan_E7 (j : Fin (Tag.rank .E7)) : ∃ l, Tag.cartan .E7 j l = -1 :=
-  (by decide : ∀ j : Fin (Tag.rank .E7), ∃ l : Fin (Tag.rank .E7),
-    (Tag.cartan .E7).transpose l j = -1) j
-
 theorem fieldOrder_ne_two_iff (q : PrimePower) :
     q.card ≠ 2 ↔ ¬ (q.p = 2 ∧ q.exponent = 1) := by
   rw [PrimePower.card_def]
@@ -130,7 +126,7 @@ theorem four_le_twoLocalOddRank_e7Index (d : TypeE7LieIndex)
     rw [← Nat.card_eq_fintype_card, ValidLieTypeIndex.card_fixedField]
   by_cases hq : d.1.fieldOrder = 2
   · obtain ⟨ρ, hinj, hcomm, hcen⟩ := exists_commuting_minuscule_SL2 e7Data_valid d.1.fixedField
-      neighbour_cartan_E7 ![![0, 1, 0, 0, 0, 0, 0], ![0, 0, 1, 0, 0, 0, 0],
+      StandardType.AutSt.exists_nbr_E7 ![![0, 1, 0, 0, 0, 0, 0], ![0, 0, 1, 0, 0, 0, 0],
         ![0, 0, 0, 0, 1, 0, 0], ![0, 0, 0, 0, 0, 0, 1], ![2, 2, 3, 4, 3, 2, 1]]
       (by decide +kernel)
     refine four_le_twoLocalOddRank_of_five_commuting_SL2 (K := d.1.fixedField) ?_
@@ -141,7 +137,7 @@ theorem four_le_twoLocalOddRank_e7Index (d : TypeE7LieIndex)
       rw [hcard, hq]
     · simp only [MonoidHom.comp_apply, ← map_mul, hcomm i j hij A B]
   · obtain ⟨ρ, hinj, hcomm, hcen⟩ := exists_commuting_minuscule_SL2 e7Data_valid d.1.fixedField
-      neighbour_cartan_E7 ![![0, 1, 0, 0, 0, 0, 0], ![0, 0, 1, 0, 0, 0, 0],
+      StandardType.AutSt.exists_nbr_E7 ![![0, 1, 0, 0, 0, 0, 0], ![0, 0, 1, 0, 0, 0, 0],
         ![0, 0, 0, 0, 1, 0, 0], ![0, 0, 0, 0, 0, 0, 1]] (by decide +kernel)
     refine four_le_twoLocalOddRank_of_four_commuting_SL2 (K := d.1.fixedField) (hcard ▸ hq)
       (fun i => (toQuot (e7Embed d) hC).comp (ρ i))

@@ -109,7 +109,7 @@ theorem le_iSup_hyper_of_normalizing [Finite G] {p r : ℕ} [Fact p.Prime] [Fact
     hpQ (h.trans (index_subgroupOf_dvd_card_of_sup le_sup_left le_sup_right hPQ (sup_comm _ _)))
   have hAxp : IsPGroup p (A.map (MulAut.conj x).toMonoidHom) :=
     (IsElementaryAbelian.isPGroup p A).map _
-  obtain ⟨y, hy, hyA⟩ := exists_conj_le_of_not_dvd_index hAx hAxp hindex
+  obtain ⟨y, hy, hyA⟩ := EvenSmallLie.OmegaEight.Stage2.exists_conj_le_of_not_dvd hAx hAxp hindex
   have hmap : A.map (MulAut.conj (y * x)).toMonoidHom =
       (A.map (MulAut.conj x).toMonoidHom).map (MulAut.conj y).toMonoidHom := by
     rw [Subgroup.map_map, map_mul]

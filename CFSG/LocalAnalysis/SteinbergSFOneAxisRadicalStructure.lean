@@ -1,6 +1,13 @@
 module
 
 public import CFSG.LocalAnalysis.SteinbergSFOneAxisHeisenberg
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Center_3
+import CFSG.Shared.Mathlib.Tactic.Group
 
 public section
 
@@ -163,7 +170,7 @@ theorem coord_mul_conj_inv (hS : TwoCoreSetup L K n t) {g : G} {e f : QGSpace K}
 theorem commutator_t_eq (hS : TwoCoreSetup L K n t) {g : G} {x y d : K}
     (h : HAct φ t g x y d) : g * t * g⁻¹ * t⁻¹ = ((φ.symm (uElt x y 0 0) : L) : G) := by
   have e := (hAct_iff.mp h) 0 0
-  rw [uElt_zero_eq_one, map_one, OneMemClass.coe_one, mul_one, zero_add, mul_zero, add_zero,
+  rw [EvenBN.UnitaryFiveTwo.Gomi1P.uElt_zero_eq_one, map_one, OneMemClass.coe_one, mul_one, zero_add, mul_zero, add_zero,
     zero_add] at e
   rw [e, hS.comm (φ.symm _).2, mul_inv_cancel_right]
 
@@ -238,12 +245,12 @@ local notation "𝐒" => (pull φ (antiUnipotent K) ⊔ TG ⊔ (CFSG.pCore 2 (no
   pull φ (rootA K Axis.two) : Subgroup G) : Set G)).subtype : Subgroup G)
 
 theorem t_mem_Q (hh : HeisHyp L K n φ TG t) : t ∈ 𝐐 :=
-  hh.hyp.B_le_Q Axis.two (mem_sup_left (mem_zpowers t))
+  hh.hyp.B_le_Q Axis.two (Subgroup.mem_sup_left (mem_zpowers t))
 
 theorem B₁_le_D₁ (hh : HeisHyp L K n φ TG t) : 𝐁₁ ≤ 𝐃₁ := fun _ hb => (hh.inf₁.ge hb).1
 
 theorem t_mem_D₁ (hh : HeisHyp L K n φ TG t) : t ∈ 𝐃₁ :=
-  B₁_le_D₁ hh (mem_sup_left (mem_zpowers t))
+  B₁_le_D₁ hh (Subgroup.mem_sup_left (mem_zpowers t))
 
 theorem t_mem_D₂ [Finite K] (hh : HeisHyp L K n φ TG t) : t ∈ 𝐃₂ :=
   hh.sec.B_le_D SecondHyp.t_mem_B
@@ -287,7 +294,7 @@ theorem comm_U₂ [Finite G] [Finite K] (hh : HeisHyp L K n φ TG t) {s : G} (hs
 theorem comm_ZP [Finite G] [Finite K] (hh : HeisHyp L K n φ TG t) {s : G} {y d : K}
     (h : HAct φ t s 0 y d) {z : G} (hz : z ∈ 𝐙) : s * z = z * s := by
   obtain ⟨X, Y, Z, rfl⟩ := exists_coord_zero_eq (t := t)
-    (pull_mono φ (center_le_rootA Axis.two) hz)
+    (pull_mono φ (FullCenter.center_le_rootA Axis.two) hz)
   obtain rfl := coord_zero_mem_center_iff.mp hz
   have e := conj_coord_zero hh.sec.two h X 0 Z
   have e2 : ((0, X + d * 0, 0, Z + 0 * X + (y + d * 0) * 0 + d * 0 ^ 2) : QGSpace K) =
@@ -313,7 +320,7 @@ theorem sq_mem_A₂ [Finite G] [Finite K] (hh : HeisHyp L K n φ TG t) {s : G} (
     have hsq : s * s = coord φ t ((1, X, Y, Z) : QGSpace K) := by
       rw [coord_one_eq, hXYZ, ← mul_assoc, hS.t_mul_t, one_mul]
     obtain ⟨g, hg, hgh⟩ := exists_D_hAct hh.sec Y X
-    have hgS : g ∈ 𝐒 := mem_sup_right hg
+    have hgS : g ∈ 𝐒 := Subgroup.mem_sup_right hg
     have hs'S : g * s * g⁻¹ ∈ 𝐒 := mul_mem (mul_mem hgS hs) (inv_mem hgS)
     set Z' := Z + Y * X + (X + 0 * Y) * Y + 0 * Y ^ 2 + Y * X
     have hu : coord φ t ((0, 0, 0, Z') : QGSpace K) ∈ 𝐔₂ := coord_zero_mem_U₂_iff.mpr ⟨rfl, rfl⟩
@@ -390,24 +397,24 @@ theorem commutator_P (hh : HeisHyp L K n φ TG t) : ⁅𝐏, 𝐏⁆ = 𝐙 := b
 theorem center_R_le [Finite G] [Finite K] (hh : HeisHyp L K n φ TG t) :
     (center 𝐑).map 𝐑.subtype ≤ 𝐙 := by
   intro z hz
-  obtain ⟨hzR, hzc⟩ := mem_center_map_iff.mp hz
-  have htR : t ∈ 𝐑 := mem_sup_left (t_mem_Q hh)
+  obtain ⟨hzR, hzc⟩ := Quasithin.SteinbergBQ.mem_map_center_subtype.mp hz
+  have htR : t ∈ 𝐑 := Subgroup.mem_sup_left (t_mem_Q hh)
   have hzQ := mem_Q_of_comm hh (hh.R_le_S hzR) (hzc t htR).symm
   have hzZQ : z ∈ (center 𝐐).map 𝐐.subtype :=
-    mem_center_map_iff.mpr ⟨hzQ, fun y hy => hzc y (mem_sup_left hy)⟩
+    Quasithin.SteinbergBQ.mem_map_center_subtype.mpr ⟨hzQ, fun y hy => hzc y (Subgroup.mem_sup_left hy)⟩
   obtain ⟨z₀, hz₀, c, hc, rfl⟩ := hh.hyp.setup.exists_of_mem_ZQ hzZQ
   rw [hh.hyp.T_eq] at hc
   have hc' : c = 1 ∨ c = t := by
     obtain ⟨j, rfl⟩ := hc
-    exact zpow_eq_one_or_eq hh.sec.two.t_mul_t j
+    exact ComponentClassification.HarrisLit.Hin.zpow_eq_one_or_eq hh.sec.two.t_mul_t j
   rcases hc' with h1 | h1 <;> subst c
   · rw [mul_one]
     exact hz₀
   · exfalso
     obtain ⟨d, hd, hdt⟩ := exists_D₁_not_comm hh
     apply hdt
-    have e1 := hzc d (mem_sup_right hd)
-    have e2 := comm_ZP_of_mem_R hh (mem_sup_right hd) hz₀
+    have e1 := hzc d (Subgroup.mem_sup_right hd)
+    have e2 := comm_ZP_of_mem_R hh (Subgroup.mem_sup_right hd) hz₀
     have e3 : z₀ * (d * t) = z₀ * (t * d) := by
       calc z₀ * (d * t) = d * (z₀ * t) := by rw [← mul_assoc, ← e2, mul_assoc]
         _ = z₀ * t * d := e1
@@ -423,7 +430,7 @@ theorem part_one [Finite G] [Finite K] (hh : HeisHyp L K n φ TG t) :
   refine ⟨le_antisymm ((commutator_le_closure_sq _).trans hsq) hZ,
     le_antisymm hsq (hZ.trans (commutator_le_closure_sq _)), le_antisymm (center_R_le hh) ?_⟩
   intro z hz
-  exact mem_center_map_iff.mpr ⟨hPR (Setup.ZP_le_PG hz), fun r hr => comm_ZP_of_mem_R hh hr hz⟩
+  exact Quasithin.SteinbergBQ.mem_map_center_subtype.mpr ⟨hPR (Setup.ZP_le_PG hz), fun r hr => comm_ZP_of_mem_R hh hr hz⟩
 
 theorem rootC_le_N₁ [Finite G] [Finite K] (hS : TwoCoreSetup L K n t) :
     pull φ (rootC K Axis.one) ≤ 𝐍₁ := by
@@ -460,11 +467,11 @@ theorem sq_D₁_le_U₁ [Finite G] [Finite K] (hh : HeisHyp L K n φ TG t) :
     closure {x : G | ∃ y ∈ 𝐃₁, x = y * y} ≤ 𝐔₁ := by
   have hS := hh.sec.two
   have hVZ : closure {x : G | ∃ y ∈ 𝐃₁, x = y * y} ≤ 𝐙 :=
-    (closure_le _).mpr (by rintro _ ⟨y, hy, rfl⟩; exact sq_mem_ZP_of_mem_R hh (mem_sup_right hy))
+    (closure_le _).mpr (by rintro _ ⟨y, hy, rfl⟩; exact sq_mem_ZP_of_mem_R hh (Subgroup.mem_sup_right hy))
   by_contra hVU
   have hle := pull_rootA_le_of_normal hS Axis.one
-    (hVZ.trans (pull_mono φ (center_le_rootA Axis.one)))
-    (fun c hc v hv => Setup.conj_mem_closure_sq (le_normalizer_pCore_map (rootC_le_N₁ hS hc)) hv)
+    (hVZ.trans (pull_mono φ (FullCenter.center_le_rootA Axis.one)))
+    (fun c hc v hv => GH74.GLS.Stage2.Signalizer.Odd87.sq_closure_conj (le_normalizer_pCore_map (rootC_le_N₁ hS hc)) hv)
     hVU
   have h1 : ((φ.symm (uElt 0 0 0 1) : L) : G) ∈ 𝐀₁ := symm_mem_pull.mpr ⟨0, 0, 1, rfl⟩
   obtain ⟨b, c, h⟩ := symm_mem_pull.mp (hVZ (hle h1))
@@ -485,19 +492,19 @@ theorem center_D₁ [Finite G] [Finite K] (hh : HeisHyp L K n φ TG t) :
   have hA₁D : 𝐀₁ ≤ 𝐃₁ := le_sup_right.trans (B₁_le_D₁ hh)
   have hle : 𝐀₁ ≤ (center 𝐃₁).map 𝐃₁.subtype ⊓ 𝐀₁ := by
     refine pull_rootA_le_of_normal hS Axis.one inf_le_right (fun c hc v hv => ⟨?_, ?_⟩) ?_
-    · exact Setup.conj_mem_center (le_normalizer_pCore_map (rootC_le_N₁ hS hc)) hv.1
+    · exact conj_mem_center_map (le_normalizer_pCore_map (rootC_le_N₁ hS hc)) hv.1
     · refine hS.conj_mem_A φ Axis.one ?_ hv.2
       rw [hS.centralizer_eq φ Axis.one]
-      exact mem_sup_right hc
+      exact Subgroup.mem_sup_right hc
     · intro hle'
       have hz : ((φ.symm (uElt 0 0 1 0) : L) : G) ∈ 𝐙 := symm_mem_pull.mpr ⟨0, 1, rfl⟩
       have hzA : ((φ.symm (uElt 0 0 1 0) : L) : G) ∈ 𝐀₁ :=
-        pull_mono φ (center_le_rootA Axis.one) hz
-      obtain ⟨b, h⟩ := symm_mem_pull.mp (hle' ⟨mem_center_map_iff.mpr ⟨hA₁D hzA,
-        fun y hy => comm_ZP_of_mem_R hh (mem_sup_right hy) hz⟩, hzA⟩)
+        pull_mono φ (FullCenter.center_le_rootA Axis.one) hz
+      obtain ⟨b, h⟩ := symm_mem_pull.mp (hle' ⟨Quasithin.SteinbergBQ.mem_map_center_subtype.mpr ⟨hA₁D hzA,
+        fun y hy => comm_ZP_of_mem_R hh (Subgroup.mem_sup_right hy) hz⟩, hzA⟩)
       exact one_ne_zero (uElt_inj h).2.2.1
   refine le_antisymm (fun z hz => ?_) (hle.trans inf_le_left)
-  obtain ⟨hzD, hzc⟩ := mem_center_map_iff.mp hz
+  obtain ⟨hzD, hzc⟩ := Quasithin.SteinbergBQ.mem_map_center_subtype.mp hz
   have hzB := hh.mem_B₁ hzD (hzc t (t_mem_D₁ hh)).symm
   rcases (mem_zpowers_sup_iff hS.t_mul_t (TwoCoreSetup.comm_pull φ hS)).mp hzB with h | h
   · exact h
@@ -507,7 +514,7 @@ theorem center_D₁ [Finite G] [Finite K] (hh : HeisHyp L K n φ TG t) :
       have := mul_mem h1 (inv_mem hz)
       rwa [mul_inv_cancel_right] at this
     obtain ⟨d, hd, hdt⟩ := exists_D₁_not_comm hh
-    exact hdt ((mem_center_map_iff.mp h2).2 d hd)
+    exact hdt ((Quasithin.SteinbergBQ.mem_map_center_subtype.mp h2).2 d hd)
 
 theorem part_two [Finite G] [Finite K] (hh : HeisHyp L K n φ TG t) :
     ⁅𝐃₁, 𝐃₁⁆ = 𝐔₁ ∧ closure {x : G | ∃ y ∈ 𝐃₁, x = y * y} = 𝐔₁ ∧
@@ -518,7 +525,7 @@ theorem part_two [Finite G] [Finite K] (hh : HeisHyp L K n φ TG t) :
 
 theorem sq_mem_A₂_of_mem_D₂ [Finite G] [Finite K] (hh : HeisHyp L K n φ TG t) {d : G}
     (hd : d ∈ 𝐃₂) : d * d ∈ 𝐀₂ := by
-  have hdS : d ∈ 𝐒 := mem_sup_right hd
+  have hdS : d ∈ 𝐒 := Subgroup.mem_sup_right hd
   have hdN := hh.S_le_N₂ hdS
   obtain ⟨x, y, h⟩ := hAct_of_mem_D hh.sec hd
   exact sq_mem_A₂ hh hdS (mem_B₂_of_hAct hh (mul_mem hdN hdN)
@@ -557,7 +564,7 @@ theorem mem_U₂_of_comm_D₂ [Finite G] [Finite K] (hh : HeisHyp L K n φ TG t)
   obtain ⟨d₂, hd₂, h₂⟩ := exists_D_hAct hh.sec 0 1
   have hfix : ∀ d ∈ 𝐃₂, d * coord φ t (ε, X, Y, Z) * d⁻¹ = coord φ t (ε, X, Y, Z) :=
     fun d hd => by rw [hc d hd, mul_inv_cancel_right]
-  rcases zmod_two_cases ε with rfl | rfl
+  rcases zmod2_cases ε with rfl | rfl
   · have e1 := hinj ((conj_coord_zero hS h₁ X Y Z).symm.trans (hfix d₁ hd₁))
     have e2 := hinj ((conj_coord_zero hS h₂ X Y Z).symm.trans (hfix d₂ hd₂))
     simp only [Prod.mk.injEq] at e1 e2
@@ -572,12 +579,12 @@ theorem center_D₂ [Finite G] [Finite K] (hh : HeisHyp L K n φ TG t) :
   have hUD : 𝐔₂ ≤ 𝐃₂ := ((pull_mono φ rootU₂_le_radA2).trans le_sup_right).trans hh.sec.B_le_D
   apply le_antisymm
   · intro z hz
-    obtain ⟨hzD, hzc⟩ := mem_center_map_iff.mp hz
+    obtain ⟨hzD, hzc⟩ := Quasithin.SteinbergBQ.mem_map_center_subtype.mp hz
     have hzB : z ∈ 𝐁₂ := hh.sec.inf_eq.le
       ⟨hzD, mem_centralizer_singleton_iff.mpr (hzc t (t_mem_D₂ hh)).symm, SecondHyp.D_le_N hzD⟩
     exact mem_U₂_of_comm_D₂ hh hzB hzc
   · intro u hu
-    exact mem_center_map_iff.mpr ⟨hUD hu, fun d hd => comm_U₂ hh (mem_sup_right hd) hu⟩
+    exact Quasithin.SteinbergBQ.mem_map_center_subtype.mpr ⟨hUD hu, fun d hd => comm_U₂ hh (Subgroup.mem_sup_right hd) hu⟩
 
 theorem hAct_of_commutator_t [Finite G] [Finite K] (hh : HeisHyp L K n φ TG t) {x : G}
     (hx : x ∈ 𝐒) (hxt : x * t * x⁻¹ * t⁻¹ ∈ 𝐔₂) : ∃ d : K, HAct φ t x 0 0 d := by
@@ -601,8 +608,8 @@ theorem upper_D₂ [Finite G] [Finite K] (hh : HeisHyp L K n φ TG t) :
   rw [mem_upperCentralSeries_two_iff, center_D₂ hh]
   constructor
   · rintro ⟨hxD, hx⟩
-    obtain ⟨d, h⟩ := hAct_of_commutator_t hh (mem_sup_right hxD) (hx t (t_mem_D₂ hh))
-    obtain rfl : d = 0 := (hh.mem_D₂_iff (mem_sup_right hxD) h).mp hxD
+    obtain ⟨d, h⟩ := hAct_of_commutator_t hh (Subgroup.mem_sup_right hxD) (hx t (t_mem_D₂ hh))
+    obtain rfl : d = 0 := (hh.mem_D₂_iff (Subgroup.mem_sup_right hxD) h).mp hxD
     have hxB := mem_B₂_of_hAct hh (SecondHyp.D_le_N hxD) h
     rcases (mem_zpowers_sup_iff hS.t_mul_t (TwoCoreSetup.comm_pull φ hS)).mp hxB with h1 | h1
     · exact h1
@@ -640,8 +647,8 @@ theorem center_S [Finite G] [Finite K] (hh : HeisHyp L K n φ TG t) :
   have hS := hh.sec.two
   apply le_antisymm
   · intro z hz
-    obtain ⟨hzS, hzc⟩ := mem_center_map_iff.mp hz
-    have hzQ := mem_Q_of_comm hh hzS (hzc t (mem_sup_left (t_mem_Q hh))).symm
+    obtain ⟨hzS, hzc⟩ := Quasithin.SteinbergBQ.mem_map_center_subtype.mp hz
+    have hzQ := mem_Q_of_comm hh hzS (hzc t (Subgroup.mem_sup_left (t_mem_Q hh))).symm
     obtain ⟨δ, hδ⟩ := hh.hAct_of_mem_Q hzQ
     obtain ⟨s, hs, h1⟩ := hh.exists_mem_S_hAct 1 0 0
     have e1 := hδ.mul h1
@@ -650,9 +657,9 @@ theorem center_S [Finite G] [Finite K] (hh : HeisHyp L K n φ TG t) :
     have e3 := (HAct.unique hS e1 e2).2.1
     obtain rfl : δ = 0 := by linear_combination e3
     exact mem_U₂_of_comm_D₂ hh (mem_B₂_of_hAct hh (hh.S_le_N₂ hzS) hδ)
-      fun d hd => hzc d (mem_sup_right hd)
+      fun d hd => hzc d (Subgroup.mem_sup_right hd)
   · intro u hu
-    exact mem_center_map_iff.mpr ⟨U₂_le_S hh hu, fun s hs => comm_U₂ hh hs hu⟩
+    exact Quasithin.SteinbergBQ.mem_map_center_subtype.mpr ⟨U₂_le_S hh hu, fun s hs => comm_U₂ hh hs hu⟩
 
 theorem upper_S [Finite G] [Finite K] (hh : HeisHyp L K n φ TG t) :
     (Subgroup.upperCentralSeries 𝐒 2).map 𝐒.subtype = 𝐙 := by
@@ -661,11 +668,11 @@ theorem upper_S [Finite G] [Finite K] (hh : HeisHyp L K n φ TG t) :
   rw [mem_upperCentralSeries_two_iff, center_S hh]
   constructor
   · rintro ⟨hxS, hx⟩
-    obtain ⟨d, h⟩ := hAct_of_commutator_t hh hxS (hx t (mem_sup_left (t_mem_Q hh)))
+    obtain ⟨d, h⟩ := hAct_of_commutator_t hh hxS (hx t (Subgroup.mem_sup_left (t_mem_Q hh)))
     obtain ⟨s, hs, h1⟩ := hh.exists_mem_S_hAct 1 0 0
     have hxs := hx s hs
     have e1 := HAct.unique hS (hAct_comm h h1)
-      (hAct_of_mem_B hh.sec (mem_sup_right (pull_mono φ rootU₂_le_radA2 hxs)))
+      (hAct_of_mem_B hh.sec (Subgroup.mem_sup_right (pull_mono φ rootU₂_le_radA2 hxs)))
     obtain rfl : d = 0 := by linear_combination e1.2.1
     have hxB := mem_B₂_of_hAct hh (hh.S_le_N₂ hxS) h
     rcases (mem_zpowers_sup_iff hS.t_mul_t (TwoCoreSetup.comm_pull φ hS)).mp hxB with h2 | h2
@@ -692,7 +699,7 @@ theorem upper_S [Finite G] [Finite K] (hh : HeisHyp L K n φ TG t) :
     refine ⟨(le_sup_left.trans le_sup_left : 𝐏 ≤ 𝐒) (Setup.ZP_le_PG hz), fun s hs => ?_⟩
     obtain ⟨x', y', d', h⟩ := hh.exists_hAct_of_mem_S hs
     obtain ⟨X, Y, Z, rfl⟩ := exists_coord_zero_eq (t := t)
-      (pull_mono φ (center_le_rootA Axis.two) hz)
+      (pull_mono φ (FullCenter.center_le_rootA Axis.two) hz)
     obtain rfl := coord_zero_mem_center_iff.mp hz
     rw [coord_mul_conj_inv hS (conj_coord_zero hS h X 0 Z), coord_mem_U_iff φ hS.t_not_mem]
     refine ⟨rfl, ?_, ?_⟩ <;> simp [CharTwo.add_self_eq_zero]
@@ -710,7 +717,7 @@ theorem normalizer_le_U₁ [Finite G] [Finite K] (hh : HeisHyp L K n φ TG t) {Y
   apply le_antisymm
   · rintro s ⟨hsS, hsN⟩
     obtain ⟨x, y, d, h⟩ := hh.exists_hAct_of_mem_S hsS
-    obtain ⟨u, huY, hu1⟩ := IsConcreteLE.exists_of_lt hY
+    obtain ⟨u, huY, hu1⟩ := exists_mem_notMem_of_lt hY
     obtain ⟨X, Y', Z, rfl⟩ := exists_coord_zero_eq (t := t)
       (pull_mono φ rootU_one_le_rootA_two (hYU huY))
     obtain ⟨rfl, rfl⟩ := coord_zero_mem_U₁_iff.mp (hYU huY)
@@ -721,7 +728,7 @@ theorem normalizer_le_U₁ [Finite G] [Finite K] (hh : HeisHyp L K n φ TG t) {Y
     rw [conj_coord_U₁ hS h, coord_zero_mem_U₁_iff] at h1
     exact (hh.mem_R_iff hsS h).mpr ((mul_eq_zero.mp h1.2).resolve_right hX)
   · intro r hr
-    refine ⟨hh.R_le_S hr, mem_normalizer_of_conj_le fun u hu => ?_⟩
+    refine ⟨hh.R_le_S hr, mem_normalizer_of_forall fun u hu => ?_⟩
     obtain ⟨x, y, d, h⟩ := hh.exists_hAct_of_mem_S (hh.R_le_S hr)
     obtain rfl := (hh.mem_R_iff (hh.R_le_S hr) h).mp hr
     obtain ⟨X, Y', Z, rfl⟩ := exists_coord_zero_eq (t := t)
@@ -737,7 +744,7 @@ theorem normalizer_le_A₁ [Finite G] [Finite K] (hh : HeisHyp L K n φ TG t) {Y
   apply le_antisymm
   · rintro s ⟨hsS, hsN⟩
     obtain ⟨x, y, d, h⟩ := hh.exists_hAct_of_mem_S hsS
-    obtain ⟨a, haY, haZ⟩ := IsConcreteLE.exists_of_lt hY
+    obtain ⟨a, haY, haZ⟩ := exists_mem_notMem_of_lt hY
     have haQ := hA₁Q (hYA haY)
     obtain ⟨δ, hδ⟩ := hh.hAct_of_mem_Q haQ
     have hδ0 : δ ≠ 0 := by
@@ -755,20 +762,20 @@ theorem normalizer_le_A₁ [Finite G] [Finite K] (hh : HeisHyp L K n φ TG t) {Y
         radA1_inf_radA2] at h1
     have hsa : s * a * s⁻¹ ∈ Y := (mem_normalizer_iff.mp hsN a).mp haY
     have hsaQ := hA₁Q (hYA hsa)
-    have e := ((hh.mem_Q_iff (mem_sup_left hsaQ) (hAct_conj h hδ)).mp hsaQ).2
+    have e := ((hh.mem_Q_iff (Subgroup.mem_sup_left hsaQ) (hAct_conj h hδ)).mp hsaQ).2
     have hx : δ * x = 0 := by linear_combination e
     exact (hh.mem_R_iff hsS h).mpr ((mul_eq_zero.mp hx).resolve_left hδ0)
   · intro r hr
     refine ⟨hh.R_le_S hr, (sup_le (fun q hq => ?_) (fun d hd => ?_) : 𝐑 ≤ _) hr⟩
-    · refine mem_normalizer_of_conj_le fun a ha => ?_
+    · refine mem_normalizer_of_forall fun a ha => ?_
       have hqa : q * a * q⁻¹ * a⁻¹ ∈ 𝐙 := by
         rw [← hh.hyp.setup.closure_sq_eq hh.hyp.T_eq, ← commutatorElement_def]
         exact commutator_le_closure_sq _ (commutator_mem_commutator hq (hA₁Q (hYA ha)))
       have e : q * a * q⁻¹ = (q * a * q⁻¹ * a⁻¹) * a := by group
       rw [e]
       exact mul_mem (hY.le hqa) ha
-    · refine mem_normalizer_of_conj_le fun a ha => ?_
-      have hac := (mem_center_map_iff.mp ((center_D₁ hh).ge (hYA ha))).2 d hd
+    · refine mem_normalizer_of_forall fun a ha => ?_
+      have hac := (Quasithin.SteinbergBQ.mem_map_center_subtype.mp ((center_D₁ hh).ge (hYA ha))).2 d hd
       rw [hac, mul_inv_cancel_right]
       exact ha
 

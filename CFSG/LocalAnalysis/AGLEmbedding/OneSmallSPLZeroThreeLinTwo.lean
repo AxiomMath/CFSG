@@ -43,8 +43,8 @@ theorem barM_le_centralizer_pCore_or_four_le_pRank_of_scalar {X : Subgroup G} (h
   have hrank : 4 ≤ CFSG.Open.pRank s Sg := by
     refine CFSG.AGLEmbeddingD2.stmtOddCoreRankScalar hs hs2 hp hp5 hsp Sg (barM M X)
       (QuotientGroup.mk' (CFSG.pCore 2 ↥M) ⟨t, htM⟩) l CFSG.pCore_isPGroup (le_top.trans hSgN)
-      (isElemAbelian_barM_of hXel) hcardXb (hSgN (Subgroup.mem_top _))
-      (mem_normalizer_barM htM htX) ?_ ?_ ?_ hns
+      (isElemAbelian_barM_of_isElemAbelian hXel) hcardXb (hSgN (Subgroup.mem_top _))
+      (LocalAnalysis.RankThreeTheoremC.TenThreeThree.mem_normalizer_barM htM htX) ?_ ?_ ?_ hns
     · intro hdvd
       exact (Nat.Prime.coprime_iff_not_dvd hp).mp (Nat.coprime_comm.mp hlcop) hdvd
     · rintro _ ⟨⟨x, hxM⟩, hxX, rfl⟩

@@ -90,13 +90,6 @@ section Bridge
 
 variable {p f : ℕ} {F : Type} [Field F]
 
-theorem coe_inv_unitary (h : UnitaryFieldData p f F) (c : unitarySU p f F 3) :
-    (((c⁻¹ : unitarySU p f F 3) : GL (Fin 3) F) : Matrix (Fin 3) (Fin 3) F) =
-      ((((c : GL (Fin 3) F) : Matrix (Fin 3) (Fin 3) F)).map h.bar)ᵀ := by
-  have hB := ((mem_unitarySU_iff h).mp c.2).2
-  rw [Subgroup.coe_inv, Matrix.coe_units_inv]
-  exact Matrix.inv_eq_left_inv hB
-
 theorem negNegOneDiag_eq : negNegOneDiag F = D3 F := by
   ext i j
   fin_cases i <;> fin_cases j <;> simp [negNegOneDiag]

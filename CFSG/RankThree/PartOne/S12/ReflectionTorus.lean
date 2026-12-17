@@ -2,6 +2,7 @@ module
 
 public import CFSG.RankThree.PartOne.S12.ReflectionFacts
 public import CFSG.RankThree.PartOne.S12.InputsCT
+import CFSG.Mathlib.GroupTheory.GroupAction.Basic
 
 public section
 
@@ -30,23 +31,6 @@ theorem relIndex_inf_autFixedInG_eq {B : Subgroup G} (hBE : B ≤ E) (t : MulAut
   have h := Subgroup.relIndex_map_map_of_injective (B.subgroupOf E ⊓ autFixed E t)
     (B.subgroupOf E) E.subtype_injective
   rwa [← inf_autFixedInG_eq hBE t, Subgroup.map_subgroupOf_eq_of_le hBE] at h
-
-omit [Finite G] in
-theorem centralizer_sup (H K : Subgroup G) :
-    Subgroup.centralizer ((H ⊔ K : Subgroup G) : Set G) =
-      Subgroup.centralizer (H : Set G) ⊓ Subgroup.centralizer (K : Set G) := by
-  apply le_antisymm
-  · exact le_inf (Subgroup.centralizer_le (SetLike.coe_subset_coe.2 le_sup_left))
-      (Subgroup.centralizer_le (SetLike.coe_subset_coe.2 le_sup_right))
-  · intro x hx
-    have hle : H ⊔ K ≤ Subgroup.centralizer {x} :=
-      sup_le (fun h hh => Subgroup.mem_centralizer_singleton_iff.2
-          ((Subgroup.mem_centralizer_iff.1 hx.1) h hh))
-        (fun k hk => Subgroup.mem_centralizer_singleton_iff.2
-          ((Subgroup.mem_centralizer_iff.1 hx.2) k hk))
-    rw [Subgroup.mem_centralizer_iff]
-    intro y hy
-    exact Subgroup.mem_centralizer_singleton_iff.1 (hle hy)
 
 theorem autMovedInG_le_of_nontrivial (hd : ElemData p E) {t : MulAut E}
     (ht : IsAutReflection p E t) {B : Subgroup G} (hBE : B ≤ E)
@@ -84,7 +68,7 @@ theorem inf_autFixedInG_ne (hd : ElemData p E) {t s : MulAut E} (ht : IsAutRefle
     (Nat.Coprime.eq_one_of_dvd hord (orderOf_dvd_of_pow_eq_one hg))
   apply hts
   rw [mul_eq_one_iff_eq_inv.1 hts1]
-  exact inv_eq_of_mul_eq_one_right (mul_self_eq_one hs)
+  exact inv_eq_of_mul_eq_one_right (S15K.ReflCtx.mul_self_eq_one_of hs)
 
 theorem inf_autFixedInG_sup_autMovedInG (hd : ElemData p E) {t : MulAut E}
     (ht : IsAutReflection p E t) {B : Subgroup G} (hBE : B ≤ E) (hmoved : autMovedInG E t ≤ B) :
@@ -135,7 +119,7 @@ theorem ctTorusCondition_of_reflections {n : ℕ} (hd : ElemData p E) {B : Subgr
     exact relIndex_inf_autFixedInG hd (ht i) hBE (hmovedB i)
   · have h1 : B ⊓ Subgroup.centralizer ((K i ⊔ K j : Subgroup G) : Set G) =
         (B ⊓ autFixedInG E (t i)) ⊓ (B ⊓ autFixedInG E (t j)) := by
-      rw [centralizer_sup, ← hBC i, ← hBC j]
+      rw [LocalAnalysis.UniquenessCase.UC22.InS3.UC49.centralizer_sup_eq_inf, ← hBC i, ← hBC j]
       ext x
       simp only [Subgroup.mem_inf]
       tauto

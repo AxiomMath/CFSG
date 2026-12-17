@@ -6,6 +6,7 @@ import CFSG.Walter.AStar.Basic
 import CFSG.LocalAnalysis.RankTwoShapes.SylowShapes
 import CFSG.Dihedral.GorensteinWalter
 import CFSG.Walter.TwoRank
+import CFSG.Shared.FeitThompson.OddOrderTheorem_3
 
 public section
 

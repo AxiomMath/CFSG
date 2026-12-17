@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentClassification.FooteLitStep
+import CFSG.Shared.ClassicalInvolution.LBalance.Main_2
 
 public section
 
@@ -17,8 +18,8 @@ theorem mem_normalizer_twoLayerIn {Y : Subgroup G} {g : G} (hg : g ∈ normalize
   have : (pLayer ↥Y 2).Characteristic := CatalogueBPrimeJoin.pLayer_characteristic
   rw [mem_normalizer_iff]
   intro x
-  refine ⟨fun hx => Walter.conj_mem_map_of_characteristic hg hx, fun hx => ?_⟩
-  have := Walter.conj_mem_map_of_characteristic (inv_mem hg) hx
+  refine ⟨fun hx => conj_mem_map_of_characteristic' hg hx, fun hx => ?_⟩
+  have := conj_mem_map_of_characteristic' (inv_mem hg) hx
   rwa [show g⁻¹ * (g * x * g⁻¹) * g⁻¹⁻¹ = x by group] at this
 
 theorem le_twoLayerOf_of_isPComponent {a b : G} (ha : orderOf a = 2) (hab : a * b = b * a)
@@ -105,7 +106,7 @@ theorem mem_twoLayerOf_of_mem_sup {a b : G} (ha : orderOf a = 2) (hb : orderOf b
     exact mul_mem (inv_mem hxCb) haCb
   have hmem : a ∈ (Oa ⊓ Cb) ⊔ twoLayerOf b := by
     rw [← hxo]
-    exact mul_mem (mem_sup_right (hTL hx).1) (mem_sup_left (mem_inf.mpr ⟨ho, hoCb⟩))
+    exact mul_mem (Subgroup.mem_sup_right (hTL hx).1) (Subgroup.mem_sup_left (mem_inf.mpr ⟨ho, hoCb⟩))
   have hodd : Odd (Nat.card ↥(Oa ⊓ Cb)) :=
     Odd.of_dvd_nat (odd_card_oddCoreOfCentralizer a) (card_dvd_of_le inf_le_left)
   exact mem_of_two_element_of_mem_sup (fun y hy => mem_normalizer_twoLayerOf (mem_inf.mp hy).2)
@@ -132,7 +133,7 @@ theorem mem_gsFixedLayer_self {z a : G} {A : Subgroup G} (hA : IsTwoComponentAt 
     exact mul_mem (inv_mem (hTle hx).2) (mem_centralizer_singleton_iff.mpr rfl)
   have hmem : a ∈ (oddCoreIn A ⊓ Ca) ⊔ T := by
     rw [← hxo]
-    exact mul_mem (mem_sup_right hx) (mem_sup_left (mem_inf.mpr ⟨ho, hoCa⟩))
+    exact mul_mem (Subgroup.mem_sup_right hx) (Subgroup.mem_sup_left (mem_inf.mpr ⟨ho, hoCa⟩))
   have hodd : Odd (Nat.card ↥(oddCoreIn A ⊓ Ca)) :=
     Odd.of_dvd_nat (odd_card_oddCoreIn A) (card_dvd_of_le inf_le_left)
   have hN : oddCoreIn A ⊓ Ca ≤ normalizer ((T : Subgroup G) : Set G) := fun y hy =>
@@ -170,7 +171,7 @@ theorem footeStep_cases_index_of_maximal (hLB : FooteLBalanceInput) {a b : G}
   · exfalso
     obtain ⟨-, eT, -⟩ := restriction_quotient_mulEquiv hTL
       (gsFixedLayer_sup_map_pPrimeCore hb hLq hbL.1 hbL.2)
-    obtain ⟨eZ⟩ := nonempty_fusionZStar_equiv_of_quotient_equiv eT
+    obtain ⟨eZ⟩ := GSThmB.TwoQuot.nonempty_fusionZStar_equiv_of_pPrimeCore_equiv eT
     exact hiso.false (eZ.trans eLB)
   · exact Or.inr ⟨hBa, hT, hidx⟩
 

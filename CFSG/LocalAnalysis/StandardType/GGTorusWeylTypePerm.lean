@@ -5,16 +5,13 @@ public import CFSG.LocalAnalysis.StandardType.GGStdPosC13PermConv
 
 import CFSG.LocalAnalysis.StandardType.GGTDAutomizer
 import CFSG.LocalAnalysis.StandardType.GGCorFiveTwentyU
+import CFSG.Mathlib.GroupTheory.Coxeter.Matrix
 
 public section
 
 namespace CFSG.StandardType
 
 open CFSG CFSG.Assembly TableB
-
-private lemma ggWTPerm_reindex_refl {ι : Type} (M : CoxeterMatrix ι) :
-    M.reindex (Equiv.refl ι) = M :=
-  CoxeterMatrix.ext (Matrix.ext fun _ _ => rfl)
 
 private lemma ggWTPerm_card_sumZero_le (d p : ℕ) [NeZero p] :
     Nat.card ↥(UCoord.sumZero d p) ≤ p ^ (d - 1) := by
@@ -97,7 +94,7 @@ theorem ggTorusWeylTypeW_of_permEltSC {p r d : ℕ} {R : Type} [Group R] {I : Se
       exact this
     omega
   refine ⟨Fin n, CoxeterMatrix.A n, f,
-    Or.inl ⟨n, Equiv.refl (Fin n), hn1, Or.inl (ggWTPerm_reindex_refl _).symm⟩,
+    Or.inl ⟨n, Equiv.refl (Fin n), hn1, Or.inl (pws_reindex_refl _).symm⟩,
     hcard12, ?_⟩
   intro k
   have hfk : (f ((CoxeterMatrix.A n).simple k) :

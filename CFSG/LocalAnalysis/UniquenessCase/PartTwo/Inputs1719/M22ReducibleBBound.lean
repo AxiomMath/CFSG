@@ -118,7 +118,7 @@ theorem bParam_le_three_of_M22
   set Gb : Subgroup (MulAut U) := autSub (L ⊔ T) U with hGb
   have hGbEq : Lb ⊔ Tb = Gb := by
     rw [hLb, hTb, hGb]
-    exact (CFSG.CGT.PushingUpLit.BHS.autSub_sup hstL hstT).symm
+    exact (SmithD37.autSub_sup_b hstL hstT).symm
   have hbne : bParam L (L ⊔ T) ≤ bParam Lb Gb := by
     rw [hLb, hGb]
     exact bParam_le_autSub hLG₁ hst fun k A hA hne =>
@@ -150,7 +150,7 @@ theorem bParam_le_three_of_M22
     exact autSub_mono hTG₁ U
   have hGbN : Gb ≤ Subgroup.normalizer (Lb : Set (MulAut U)) := by
     rw [hGb, hLb]
-    exact CFSG.CGT.PushingUpLit.BHS.autSub_le_normalizer hG₁N
+    exact s15_T7_autSub_le_normalizer hG₁N
   have hLbN : (Lb.subgroupOf Gb).Normal :=
     Subgroup.normal_subgroupOf_of_le_normalizer hGbN
   have hO2b : O2Trivial Gb := by

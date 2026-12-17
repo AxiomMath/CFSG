@@ -3,6 +3,8 @@ module
 public import CFSG.CGT.Foote81L6.Fusion.CentralizerS
 public import CFSG.CGT.Foote81L6.T0Sylow
 public import CFSG.CGT.Foote81L6.Fusion.FourthPower
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Shared.Mathlib.Data.Fintype.Card
 
 public section
 
@@ -78,17 +80,17 @@ theorem lemma4_two_three (D : FooteCore G (T : Subgroup G) 2 n)
   have hnorm : ∀ x : G, (x * a₁ * x⁻¹ = a₁ ∨ x * a₁ * x⁻¹ = D.a * a₁) →
       x ∈ normalizer (V : Set G) := by
     intro x hxa₁
-    apply TStruct.mem_normalizer_of_forall_conj_mem
+    apply StandardType.GGL48TW.Cent.mem_normalizer_of_conj_mem
     have hle : V.map (MulAut.conj x).toMonoidHom ≤ V := by
       rw [hV, Subgroup.map_sup, MonoidHom.map_zpowers, MonoidHom.map_zpowers]
       refine sup_le (zpowers_le.2 ?_) (zpowers_le.2 ?_)
       · show x * D.a * x⁻¹ ∈ V
         rw [hcen']
-        exact mem_sup_left (mem_zpowers _)
+        exact Subgroup.mem_sup_left (mem_zpowers _)
       · show x * a₁ * x⁻¹ ∈ V
         rcases hxa₁ with h | h <;> rw [h]
-        · exact mem_sup_right (mem_zpowers _)
-        · exact mul_mem (mem_sup_left (mem_zpowers _)) (mem_sup_right (mem_zpowers _))
+        · exact Subgroup.mem_sup_right (mem_zpowers _)
+        · exact mul_mem (Subgroup.mem_sup_left (mem_zpowers _)) (Subgroup.mem_sup_right (mem_zpowers _))
     intro v hv
     exact hle ⟨v, hv, rfl⟩
   have hTN : (T : Subgroup G) ≤ normalizer (V : Set G) := fun τ hτ =>
@@ -112,7 +114,7 @@ theorem lemma4_two_three (D : FooteCore G (T : Subgroup G) 2 n)
     rwa [show c * (g⁻¹ * (β * q' * β⁻¹) * g) * c⁻¹ =
       c * g⁻¹ * (β * q' * β⁻¹) * (c * g⁻¹)⁻¹ by group] at this
   have hkb := D.conj_b_of_pow_four hL3b hkq hq4
-  have ha₁'V : c * a₁ * c⁻¹ ∈ V := (mem_normalizer_iff.1 hcN a₁).1 (mem_sup_right (mem_zpowers _))
+  have ha₁'V : c * a₁ * c⁻¹ ∈ V := (mem_normalizer_iff.1 hcN a₁).1 (Subgroup.mem_sup_right (mem_zpowers _))
   have ha₁'1 : c * a₁ * c⁻¹ ≠ 1 := fun h => ha₁1 (by
     have := congrArg (fun y => c⁻¹ * y * c) h
     simpa [mul_assoc] using this)

@@ -6,6 +6,8 @@ public import CFSG.LocalAnalysis.ComponentClassification.AutL2FactsSylow
 public import CFSG.LocalAnalysis.ComponentClassification.AutL2FactsFooteCore
 public import CFSG.LocalAnalysis.ComponentClassification.AutL2FactsShape
 public import CFSG.LocalAnalysis.ComponentClassification.AutL2FactsSylowModel
+import CFSG.Adapters.QiuzhenLegacy.GorensteinWalter.PGammaL2ProjectiveHilbert90
+import CFSG.Mathlib.GroupTheory.Sylow
 
 public noncomputable section
 
@@ -53,7 +55,7 @@ theorem exists_e8_of_centralizing {G : Type*} [Group G] [Finite G] (V : Subgroup
   · intro v hv
     exact ⟨(⟨v, hv⟩, 1), by simp [φ]⟩
   · rintro _ ⟨⟨a, b⟩, rfl⟩
-    exact mul_mem (mem_sup_left a.2) (mem_sup_right b.2)
+    exact mul_mem (Subgroup.mem_sup_left a.2) (Subgroup.mem_sup_right b.2)
   · rintro _ ⟨⟨a, b⟩, rfl⟩
     show (a : G) * b * ((a : G) * b) = 1
     have hab : (a : G) * b = b * a := comm a b
@@ -122,7 +124,7 @@ theorem fourgroupE8_psl2 {S : Type} [Group S] [Finite S] {p f : ℕ} (hp : p.Pri
   have hK₀odd' : Odd (Nat.card K₀) := by
     rw [hcard] at hFodd
     exact Nat.Odd.of_mul_left (by rwa [← pow_two])
-  have hK₀odd : IsOddPrimePower (Nat.card K₀) := isOddPrimePower_of_odd_card _ hK₀odd'
+  have hK₀odd : IsOddPrimePower (Nat.card K₀) := GH74.GLS.C3.Layer1.Thm1.isOddPrimePower_of_odd _ hK₀odd'
   obtain ⟨j, hj⟩ := hK₀odd'
   have hj1 : 1 ≤ j := by
     have := Finite.one_lt_card (α := K₀)
@@ -195,7 +197,7 @@ theorem fourgroupE8_psl2 {S : Type} [Group S] [Finite S] {p f : ℕ} (hp : p.Pri
     have hvP : ∀ v ∈ V', g⁻¹ * v * g ∈ fieldCent σ := by
       intro v hv
       have h1 : v ∈ ((g • Q₁ : Sylow 2 (PSL2 F)) : Subgroup (PSL2 F)) := by rw [hg]; exact hQ hv
-      rw [mem_smul_sylow_iff_conj] at h1
+      rw [mem_sylow_smul_iff] at h1
       exact hP₁le h1
     set τ' : PGammaL2 F := incl F g * SemidirectProduct.inr σ * (incl F g)⁻¹ with hτ'
     have hσc : ∀ w ∈ fieldCent σ,
@@ -225,7 +227,7 @@ theorem fourgroupE8_psl2 {S : Type} [Group S] [Finite S] {p f : ℕ} (hp : p.Pri
     have hτ'r : τ'.right = σ := by
       rw [hτ', right_conj]
       rfl
-    obtain ⟨C, hC⟩ := exists_conj_inr_of_involution hodd (Φ e₀)
+    obtain ⟨C, hC⟩ := GorensteinWalter.pGammaL2_involution_conj_inr hodd (Φ e₀)
       (orderOf_eq_prime (by rw [pow_two]; exact hg2) (fun h => he₀r (by rw [hσdef, h]; rfl)))
       he₀r
     set c : PGammaL2 F := SemidirectProduct.inl C
@@ -253,9 +255,9 @@ theorem fourgroupE8_psl2 {S : Type} [Group S] [Finite S] {p f : ℕ} (hp : p.Pri
           (Φ.symm (incl F g))⁻¹ := by
         rw [hτ, hτ', hσe, map_mul, map_mul, map_mul, map_inv, MulEquiv.symm_apply_apply]
       rw [hτeq]
-      refine mul_mem (mul_mem (mem_sup_right (hInn _ hgL)) (mul_mem
-        (mem_sup_right (hInn _ hκL)) (mem_sup_left he₀E)))
-        (inv_mem (mem_sup_right (hInn _ hgL)))
+      refine mul_mem (mul_mem (Subgroup.mem_sup_right (hInn _ hgL)) (mul_mem
+        (Subgroup.mem_sup_right (hInn _ hκL)) (Subgroup.mem_sup_left he₀E)))
+        (inv_mem (Subgroup.mem_sup_right (hInn _ hgL)))
     have hconj_inj : Function.Injective (MulAut.conj : S →* MulAut S) := by
       intro a b h
       have h' : autEquiv e (MulAut.conj a) = autEquiv e (MulAut.conj b) := by rw [h]

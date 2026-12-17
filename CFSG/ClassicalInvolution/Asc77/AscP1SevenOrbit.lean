@@ -2,6 +2,7 @@ module
 
 public import CFSG.ClassicalInvolution.Asc77.AscL62Quat
 public import CFSG.ClassicalInvolution.Asc77.ModOApi
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
 
 public section
 
@@ -13,39 +14,11 @@ namespace Thompson
 
 variable {G : Type} [Group G]
 
-theorem eq_of_mem_closure_pair {z j x : G} (hz : z * z = 1) (hj : j * j = 1) (hc : z * j = j * z)
-    (hx : x ∈ Subgroup.closure ({z, j} : Set G)) : x = 1 ∨ x = z ∨ x = j ∨ x = z * j := by
-  have e1 : z * (z * j) = j := by rw [← mul_assoc, hz, one_mul]
-  have e2 : j * z = z * j := hc.symm
-  have e3 : j * (z * j) = z := by rw [← mul_assoc, e2, mul_assoc, hj, mul_one]
-  have e4 : (z * j) * z = j := by rw [mul_assoc, e2, ← mul_assoc, hz, one_mul]
-  have e5 : (z * j) * j = z := by rw [mul_assoc, hj, mul_one]
-  have e6 : (z * j) * (z * j) = 1 := by rw [mul_assoc, e3, hz]
-  have hzi : z⁻¹ = z := inv_eq_of_mul_eq_one_right hz
-  have hji : j⁻¹ = j := inv_eq_of_mul_eq_one_right hj
-  have hzji : (z * j)⁻¹ = z * j := by rw [mul_inv_rev, hji, hzi, e2]
-  induction hx using Subgroup.closure_induction with
-  | mem x hx =>
-    rcases hx with hx | hx
-    · rw [hx]; simp
-    · rw [hx]; simp
-  | one => left; rfl
-  | mul a b _ _ ha hb =>
-    rcases ha with ha | ha | ha | ha <;> rcases hb with hb | hb | hb | hb <;> rw [ha, hb] <;>
-      simp [e1, e2, e3, e4, e5, e6, hz, hj]
-  | inv a _ ha =>
-    rcases ha with ha | ha | ha | ha <;> rw [ha] <;> simp [hzi, hji, hzji]
-
 theorem conjSub_sup_le {A B C : Subgroup G} (g : G) (hA : ∀ a ∈ A, g * a * g⁻¹ ∈ C)
     (hB : ∀ b ∈ B, g * b * g⁻¹ ∈ C) : conjSub g (A ⊔ B) ≤ C := by
   unfold conjSub
   rw [Subgroup.map_le_iff_le_comap]
   exact sup_le (fun a ha => hA a ha) (fun b hb => hB b hb)
-
-theorem mem_normalizer_of_conjSub_le [Finite G] {X : Subgroup G} {g : G} (h : conjSub g X ≤ X) :
-    g ∈ Subgroup.normalizer (X : Set G) :=
-  mem_normalizer_iff_conjSub_eq.mpr
-    (Subgroup.eq_of_le_of_card_ge h (by rw [AscL62.natCard_conjSub]))
 
 theorem exists_mul_of_mem_sup_of_le_normalizer {Γ X P Q : Subgroup G}
     (hΓ : Γ ≤ Subgroup.normalizer (X : Set G))
@@ -220,7 +193,7 @@ theorem exists_mem_closure_conj_eq (hz : IsUniqueInvolution K z) (hj : IsUniqueI
     intro k hk
     have hkj : k * j * k⁻¹ ∈ Subgroup.closure ({z, j} : Set G) :=
       (Subgroup.mem_normalizer_iff.mp hk.2 j).mp (Subgroup.subset_closure (by simp))
-    rcases eq_of_mem_closure_pair hzz hjj hcomm hkj with h | h | h | h
+    rcases fzfus_mem_four hzz hjj hcomm hkj with h | h | h | h
     · exfalso
       apply hj.ne_one
       have := mul_inv_eq_one.mp h
@@ -243,7 +216,7 @@ theorem exists_mem_closure_conj_eq (hz : IsUniqueInvolution K z) (hj : IsUniqueI
     intro y hy
     have hyz : y * z * y⁻¹ ∈ Subgroup.closure ({z, j} : Set G) :=
       (Subgroup.mem_normalizer_iff.mp hy.2 z).mp (Subgroup.subset_closure (by simp))
-    rcases eq_of_mem_closure_pair hzz hjj hcomm hyz with h | h | h | h
+    rcases fzfus_mem_four hzz hjj hcomm hyz with h | h | h | h
     · exfalso
       apply hz.ne_one
       have := mul_inv_eq_one.mp h

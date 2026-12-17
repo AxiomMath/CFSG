@@ -13,11 +13,6 @@ open CFSG Subgroup CFSG.Blueprint CFSG.Assembly.LowTwoRank CFSG.ComponentClassif
 open CFSG.ComponentClassification.UnbalancedLayer
 open CFSG.ComponentClassification.FixedCommutingProduct (fixedSubgroup)
 
-theorem lieModel_card_ne_A7 (hO : LieOrderFormulasInput) {X : Type} [Group X]
-    {t : StatedLieTag} {n p f : ℕ} (hadm : StatedLieAdmissible t n p f)
-    (hX : Blueprint.LieModel X t n p f) : Nat.card X ≠ 2520 :=
-  CFSG.ComponentClassification.SolMax.lieModel_card_ne_alt_seven hO hadm hX
-
 theorem not_A7_of_properFixedComponent_oddLie
     (hGLS : GLS3OddLieAutComponentsInput)
     (hO : LieOrderFormulasInput) {S : Type} [Group S] [Finite S] [IsSimpleGroup S]
@@ -39,30 +34,18 @@ theorem not_A7_of_properFixedComponent_oddLie
   obtain ⟨τ, n, p, f, hp, hp2, hadm, hm⟩ := hodd
   rcases hGLS S τ n p f hp hp2 hadm hm σ hσ2 L hcomp with ⟨τ', n', f', hadm', hm'⟩ |
       ⟨-, -, -, h8⟩
-  · exact lieModel_card_ne_A7 hO hadm' hm' hcard
-  · have h504 := card_of_lieModel_psl_two_eight hO h8
+  · exact SolMax.lieModel_card_ne_alt_seven hO hadm' hm' hcard
+  · have h504 := GSThmB.X10Rec.card_psl_two_eight hO h8
     have hle : Nat.card (L ⧸ center L) ≤ 504 := by
       rw [← h504]
       exact Nat.le_of_dvd Nat.card_pos (Subgroup.card_quotient_dvd_card _)
     omega
 
-theorem fixedSubgroup_conj {X : Type*} [Group X] (t : X) :
-    fixedSubgroup (MulAut.conj t) = centralizer ({t} : Set X) := by
-  ext x
-  change t * x * t⁻¹ = x ↔ x ∈ centralizer ({t} : Set X)
-  rw [mem_centralizer_singleton_iff]
-  constructor
-  · intro h
-    calc x * t = t * x * t⁻¹ * t := by rw [h]
-      _ = t * x := by group
-  · intro h
-    rw [← h, mul_inv_cancel_right]
-
 theorem hs7OddLieFact_of_inputs
     (hGLS : GLS3OddLieAutComponentsInput)
     (hO : LieOrderFormulasInput) : HS7OddLieFact := by
   intro X _ _ _ hna hodd t ht L hLt hL ⟨e7⟩
-  have hfix := fixedSubgroup_conj t
+  have hfix := AschbacherComponentInvolution.fixed_conjugation_eq_centralizer t
   have hσ : ∀ y, MulAut.conj t (MulAut.conj t y) = y := by
     intro y
     change t * (t * y * t⁻¹) * t⁻¹ = y

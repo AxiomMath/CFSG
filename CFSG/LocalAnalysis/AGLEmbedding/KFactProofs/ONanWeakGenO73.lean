@@ -10,6 +10,8 @@ public import CFSG.Certificates.NativeSchreierCard
 public import CFSG.Blueprint.MatrixSeedIdentification
 public import Certificates.Certificate9437
 public import Certificates.Certificate9438
+public import CFSG.Certificates.Kernel.Spor.PK.O73Mat
+import CFSG.Shared.RankThree.PartOne.N143.O7
 
 public section
 
@@ -72,39 +74,13 @@ theorem gB_mem : gB ∈ Om :=
 
 @[expose] def oB : ↥Om := ⟨gB, gB_mem⟩
 
-theorem code_lt (v : Idx → ZMod 3) : code v < 2187 := by
-  have h : ∀ i, (v i).val < 3 := fun i => ZMod.val_lt (v i)
-  have := h (.inl 0); have := h (.inl 1); have := h (.inl 2)
-  have := h (.inr (.inl 0)); have := h (.inr (.inl 1)); have := h (.inr (.inl 2))
-  have := h (.inr (.inr ()))
-  unfold CFSG.LieType.Multipliers.O73.code
-  omega
-
+set_option maxRecDepth 100000 in
 theorem code_dec_all : ∀ x : Fin 2187, code (dec x) = x := by decide +kernel
 
-theorem dec_injective : Function.Injective fun x : Fin 2187 => dec x := by
-  intro x y h
-  have hx := code_dec_all x
-  have hy := code_dec_all y
-  simp only at h
-  rw [h] at hx
-  exact Fin.ext (hx.symm.trans hy)
-
-theorem dec_surjective : Function.Surjective fun x : Fin 2187 => dec x := by
-  have hcard : Nat.card (Idx → ZMod 3) ≤ Nat.card (Fin 2187) := by
-    rw [Nat.card_eq_fintype_card, Nat.card_eq_fintype_card, Fintype.card_fun]
-    simp
-  exact (dec_injective.bijective_of_nat_card_le hcard).2
-
-theorem dec_code (v : Idx → ZMod 3) : dec (code v) = v := by
-  obtain ⟨x, rfl⟩ := dec_surjective v
-  simp only
-  rw [code_dec_all x]
-
 @[expose] noncomputable def cE : (Idx → ZMod 3) ≃ Fin 2187 where
-  toFun v := ⟨code v, code_lt v⟩
+  toFun v := ⟨code v, HardMathSupport.Dickson.I271.TabFi23O7.code_lt v⟩
   invFun x := dec x
-  left_inv v := dec_code v
+  left_inv v := KS.PK.dec_code v
   right_inv x := Fin.ext (code_dec_all x)
 
 @[expose] noncomputable def psi : GL Idx (ZMod 3) →* Equiv.Perm (Fin 2187) :=
@@ -121,23 +97,11 @@ noncomputable def chainQ : RawSchreierDatum 2187 :=
   RawSchreierDatum.ofArrays 2187 (by norm_num) chainS 2 (by decide +kernel) chainBase
     (by decide) chainW
 
-theorem chain_check :
-    rawChainOK 2187 (chainS.extract 0 2) chainS (chainBase.map Fin.val).toArray chainW 4 = true :=
-  Certificates.certificate9437.1
-
-theorem chain_orbits :
-    (rawOrbitSizes 2187 chainS (chainBase.map Fin.val).toArray).prod = 4585351680 :=
-  Certificates.certificate9437.2.1
-
-theorem eq_of_rep {n : ℕ} {t : Array ℕ} {g g' : Equiv.Perm (Fin n)}
-    (h : Rep n t g) (h' : Rep n t g') : g = g' :=
-  Equiv.ext fun i => Fin.ext (by rw [← h i, ← h' i])
-
 theorem card_chainQ :
     Nat.card chainQ.originalSubgroup = 4585351680 := by
   rw [chainQ, card_originalSubgroup_of_chainOK
-    (chainArrays_ofArrays (chainCheckFacts chain_check).strong_inv) (by norm_num) chain_check,
-    chain_orbits]
+    (chainArrays_ofArrays (chainCheckFacts CertificateChecks.Batch9437.chain9437).strong_inv) (by norm_num) CertificateChecks.Batch9437.chain9437,
+    CertificateChecks.Batch9437.orbits9437]
 
 theorem chainQ_eq :
     chainQ.originalSubgroup = Subgroup.closure {psi gA, psi gB} := by
@@ -146,16 +110,16 @@ theorem chainQ_eq :
   ext g
   simp only [chainQ, Set.mem_ofPred_eq, RawSchreierDatum.mem_ofArrays_original, Set.mem_insert_iff,
     Set.mem_singleton_iff]
-  have h0 := (rep_permOfArr ((chainCheckFacts chain_check).strong_inv 0 (by decide))).1
-  have h1 := (rep_permOfArr ((chainCheckFacts chain_check).strong_inv 1 (by decide))).1
+  have h0 := (rep_permOfArr ((chainCheckFacts CertificateChecks.Batch9437.chain9437).strong_inv 0 (by decide))).1
+  have h1 := (rep_permOfArr ((chainCheckFacts CertificateChecks.Batch9437.chain9437).strong_inv 1 (by decide))).1
   have hS0 : chainS[0]! = tabA := by simp [chainS]
   have hS1 : chainS[1]! = tabB := by simp [chainS]
   rw [hS0] at h0
   rw [hS1] at h1
   have e0 : permOfArr 2187 chainS[0]! = psi gA := by
-    rw [hS0]; exact eq_of_rep h0 (rep_tabOf (A := gA) (M := matA) rfl)
+    rw [hS0]; exact Rep.unique h0 (rep_tabOf (A := gA) (M := matA) rfl)
   have e1 : permOfArr 2187 chainS[1]! = psi gB := by
-    rw [hS1]; exact eq_of_rep h1 (rep_tabOf (A := gB) (M := matB) rfl)
+    rw [hS1]; exact Rep.unique h1 (rep_tabOf (A := gB) (M := matB) rfl)
   constructor
   · rintro ⟨i, hi, rfl⟩
     interval_cases i
@@ -168,14 +132,6 @@ theorem chainQ_eq :
 theorem card_closure_psi :
     Nat.card (Subgroup.closure {psi gA, psi gB}) = 4585351680 := by
   rw [← chainQ_eq, card_chainQ]
-
-theorem card_om : Nat.card ↥Om = 4585351680 := by
-  have hK : Nat.card (ZMod 3) = 3 := by rw [Nat.card_eq_fintype_card, ZMod.card]
-  have h := CFSG.ClassicalInvolution.card_statedProj_statedOmega_quadOdd_eq_ordBC (K := ZMod 3)
-    (p := 3) (f := 1) Nat.prime_three (by norm_num) (by rw [hK]; norm_num) (n := 3) le_rfl
-  rw [Nat.card_congr (modelEquiv hK).toEquiv, pow_one] at h
-  rw [h]
-  decide
 
 theorem closure_ab : Subgroup.closure ({oA, oB} : Set ↥Om) = ⊤ := by
   have : Finite ↥Om := Nat.finite_of_card_ne_zero (by rw [card_om]; norm_num)

@@ -41,11 +41,11 @@ theorem rootTorusSL2_eq_thetaDiag_e6 {L : Type} [Field L] {β : Fin Tag.E6.rank 
     rw [rootDiag_rootVec _ (isRoot_single .E6 i), hs]
   rw [h2] at h1
   have hne : rootVec .E6 L (Pi.single i 1) ≠ 0 := by
-    rw [rootVec_eq_single_of_isRoot (isRoot_single .E6 i)]
+    rw [Blueprint.Chevalley.rootVec_eq_basisVec_of_isRoot (isRoot_single .E6 i)]
     exact Finsupp.single_ne_zero.2 one_ne_zero
   have h3 := smul_left_injective L hne h1
   have h4 : 2 * iform β (Pi.single i 1) / iform β β = iform β (Pi.single i 1) := by
-    rw [iform_self_isRoot_E6 hβ]
+    rw [E6ThreeInner.fd_iform_self hβ]
     omega
   rw [h4] at h3
   exact Units.ext h3
@@ -127,7 +127,7 @@ theorem conj_ne_pow_of_mem_rootPair {L : Type} [Field L] [IsAlgClosed L] [CharP 
     {β : Fin Tag.E6.rank → ℤ} (hβ : IsRoot .E6 β) {y : ModGL .E6 L}
     (hy : y ∈ rootSubgroup .E6 L β ⊔ rootSubgroup .E6 L (-β)) (hy9 : orderOf y = 9)
     (x : ModGL .E6 L) {k : ℕ} (hk : k = 4 ∨ k = 7) : x * y * x⁻¹ ≠ y ^ k := by
-  rw [← CFSG.RankThree.Chevalley.range_rootSL2_of_isRoot hβ] at hy
+  rw [← ComponentClassification.ExcSelector.range_rootSL2_eq hβ] at hy
   obtain ⟨A, rfl⟩ := hy
   have hA : orderOf A = 9 := by
     rw [← orderOf_injective (rootSL2 .E6 L β)

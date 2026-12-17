@@ -174,3 +174,14 @@ end Arith
 end CFSG.LieType.SeitzGeneration
 
 end
+
+namespace CFSG.StandardType
+
+public theorem oaG_image_erase_finRotate {k : ℕ} :
+    (Finset.univ.erase (Fin.last (k + 2))).image (finRotate (k + 3)) =
+      Finset.univ.erase (0 : Fin (k + 3)) := by
+  rw [Finset.image_erase (Equiv.injective (finRotate (k + 3)))]
+  rw [Finset.image_univ_equiv]
+  rw [finRotate_last]
+
+end CFSG.StandardType

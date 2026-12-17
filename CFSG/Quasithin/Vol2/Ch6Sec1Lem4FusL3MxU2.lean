@@ -3,6 +3,8 @@ module
 public import CFSG.Quasithin.Vol2.Ch6Sec1Lem4FusL3MxDefs
 public import CFSG.GH74.GLS.IVK.Proofs2.Lemma41aU3
 public import CFSG.LieType.Steinberg.CentralExt.SUTwo
+import CFSG.Mathlib.CategoryTheory.Preadditive.Mat
+import CFSG.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
 
 public section
 
@@ -71,20 +73,8 @@ private theorem isPerfect_sl2_fixedSubfield_l3U {p : ℕ} [Fact p.Prime] [CharP 
   rw [CFSG.LieType.Steinberg.card_fixedSubfield hF, pow_one]
   omega
 
-omit [Finite F] in
-private theorem jL3U_mul_l3U :
-    (!![0, 1; -1, 0] : Matrix (Fin 2) (Fin 2) F) * !![0, -1; 1, 0] = 1 := by
-  ext i j
-  fin_cases i <;> fin_cases j <;> simp [Matrix.mul_apply, Fin.sum_univ_two]
-
-omit [Finite F] in
-private theorem jL3U_mul_l3U' :
-    (!![0, -1; 1, 0] : Matrix (Fin 2) (Fin 2) F) * !![0, 1; -1, 0] = 1 := by
-  ext i j
-  fin_cases i <;> fin_cases j <;> simp [Matrix.mul_apply, Fin.sum_univ_two]
-
 private def jL3U : GL (Fin 2) F :=
-  ⟨!![0, 1; -1, 0], !![0, -1; 1, 0], jL3U_mul_l3U, jL3U_mul_l3U'⟩
+  ⟨!![0, 1; -1, 0], !![0, -1; 1, 0], sMat_mul_sInv, sInv_mul_sMat⟩
 
 omit [Finite F] in
 private theorem coe_jL3U :

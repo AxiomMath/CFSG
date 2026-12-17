@@ -5,6 +5,7 @@ public import CFSG.Quasithin.SteinbergCCLocalSylowAction
 public import CFSG.Quasithin.H13.NQTermPerfectSmallFamily
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.CampbellBasic
 import CFSG.LocalAnalysis.SectionRank.GroupRankTransport
+import CFSG.Mathlib.GroupTheory.Frattini
 
 public section
 
@@ -33,16 +34,6 @@ end Defs
 
 section Tools
 
-theorem map_frattini_mulEquiv {A B : Type*} [Group A] [Group B] (e : A ≃* B) :
-    (frattini A).map e.toMonoidHom = frattini B := by
-  apply le_antisymm
-  · rw [map_le_iff_le_comap]
-    exact frattini_le_comap_frattini_of_surjective e.surjective
-  · intro b hb
-    have h := frattini_le_comap_frattini_of_surjective (φ := e.symm.toMonoidHom)
-      e.symm.surjective hb
-    exact ⟨e.symm b, h, by simp⟩
-
 theorem ker_comp_symm {A B C : Type*} [Group A] [Group B] [Group C] (f : A →* C) (e : A ≃* B) :
     (f.comp e.symm.toMonoidHom).ker = f.ker.map e.toMonoidHom := by
   ext b
@@ -59,15 +50,6 @@ theorem frattini_lt_top {A : Type*} [Group A] [Finite A] [Nontrivial A] : fratti
     · exact absurd h bot_ne_top
     · exact ⟨K, hK⟩
   exact lt_of_le_of_lt (frattini_le_coatom hK) hK.1.lt_top
-
-theorem isPGroup_two_of_card_dvd {A : Type*} [Group A] {k : ℕ} (h : Nat.card A ∣ 2 ^ k) :
-    IsPGroup 2 A := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  obtain ⟨j, -, hj⟩ := (Nat.dvd_prime_pow Nat.prime_two).1 h
-  exact IsPGroup.of_card hj
-
-theorem pRank_congr {p : ℕ} (_hp : 1 < p) {A B : Type*} [Group A] [Group B] [Finite A] [Finite B]
-    (e : A ≃* B) : CFSG.pRank p A = CFSG.pRank p B := CFSG.pRank_congr_of_mulEquiv e p
 
 theorem pow_eq_one_of_mulEquiv {Γ B : Type*} [Group Γ] [Group B] {p : ℕ} {K : Subgroup Γ}
     (e : K ≃* B) (hB : ∀ b : B, b ^ p = 1) : ∀ x ∈ K, x ^ p = 1 := by
@@ -121,18 +103,6 @@ theorem frattini_lattice_irreducible {Γ W : Type*} [Group Γ] [Group W] {P S : 
 
 variable {G : Type*} [Group G]
 
-theorem mem_conjugate_iff {H : Subgroup G} {g z : G} :
-    z ∈ CFSG.conjugate H g ↔ g * z * g⁻¹ ∈ H := by
-  constructor
-  · rintro ⟨h, hh, rfl⟩
-    simpa [MulAut.conj_apply, mul_assoc] using hh
-  · intro hz
-    refine ⟨g * z * g⁻¹, hz, ?_⟩
-    simp [mul_assoc]
-
-theorem card_conjugate (H : Subgroup G) (g : G) : Nat.card (CFSG.conjugate H g) = Nat.card H :=
-  card_map_of_injective (MulAut.conj g⁻¹).injective
-
 noncomputable def conjugateEquiv (H : Subgroup G) (g : G) : H ≃* CFSG.conjugate H g :=
   H.equivMapOfInjective (MulAut.conj g⁻¹).toMonoidHom (MulAut.conj g⁻¹).injective
 
@@ -141,52 +111,11 @@ theorem conjugate_le_normalizer {K M : Subgroup G} (hMK : M ≤ normalizer (K : 
   intro j hj
   rw [mem_normalizer_iff]
   intro z
-  rw [mem_conjugate_iff, mem_conjugate_iff]
-  have hj' := mem_normalizer_iff.mp (hMK (mem_conjugate_iff.mp hj)) (g * z * g⁻¹)
+  rw [ComponentClassification.SolAltLit.mem_conjugate_iff_conj, ComponentClassification.SolAltLit.mem_conjugate_iff_conj]
+  have hj' := mem_normalizer_iff.mp (hMK (ComponentClassification.SolAltLit.mem_conjugate_iff_conj.mp hj)) (g * z * g⁻¹)
   have : g * (j * z * j⁻¹) * g⁻¹ = g * j * g⁻¹ * (g * z * g⁻¹) * (g * j * g⁻¹)⁻¹ := by group
   rw [this]
   exact hj'
-
-theorem normalizer_le_normalizer_map_pCore (p : ℕ) (X : Subgroup G) :
-    normalizer (X : Set G) ≤
-      normalizer (((CFSG.pCore p X).map X.subtype : Subgroup G) : Set G) := by
-  intro n hn
-  rw [mem_normalizer_iff]
-  intro z
-  have hfix := (CFSG.pCore_characteristic (p := p) (G := X)).fixed (X.normalizerMonoidHom ⟨n, hn⟩)
-  have key : ∀ y : X, (y ∈ CFSG.pCore p X ↔ X.normalizerMonoidHom ⟨n, hn⟩ y ∈ CFSG.pCore p X) := by
-    intro y
-    constructor
-    · intro hy
-      have h1 : y ∈ (CFSG.pCore p X).comap (X.normalizerMonoidHom ⟨n, hn⟩).toMonoidHom := by
-        rw [hfix]
-        exact hy
-      exact h1
-    · intro hy
-      have h1 : y ∈ (CFSG.pCore p X).comap (X.normalizerMonoidHom ⟨n, hn⟩).toMonoidHom := hy
-      rwa [hfix] at h1
-  constructor
-  · rintro ⟨y, hy, rfl⟩
-    exact ⟨_, (key y).mp hy, rfl⟩
-  · rintro ⟨y, hy, hyz⟩
-    have hz : z ∈ X := by
-      have h1 : n * z * n⁻¹ ∈ X := by rw [← hyz]; exact y.2
-      exact (mem_normalizer_iff.mp hn z).mpr h1
-    refine ⟨⟨z, hz⟩, (key ⟨z, hz⟩).mpr ?_, rfl⟩
-    have : X.normalizerMonoidHom ⟨n, hn⟩ ⟨z, hz⟩ = y := Subtype.ext (by
-      change n * z * n⁻¹ = (y : G)
-      exact hyz.symm)
-    rw [this]
-    exact hy
-
-theorem isSylowOf_map_conj [Finite G] {p : ℕ} [Fact p.Prime] {P X : Subgroup G}
-    (hP : IsSylowOf p P X) {h : G} (hh : h ∈ normalizer (X : Set G)) :
-    IsSylowOf p (P.map (MulAut.conj h).toMonoidHom) X := by
-  refine isSylowOf_of_card ?_ ?_
-  · rintro _ ⟨y, hy, rfl⟩
-    exact (mem_normalizer_iff.mp hh y).mp (hP.le hy)
-  · rw [card_map_of_injective (MulAut.conj h).injective]
-    exact hP.card_eq
 
 end Tools
 
@@ -254,7 +183,7 @@ theorem irreducible_residual_normalizer_conjugate_uniqueness {p : ℕ} (hp : p.P
   have hAgJ : Ag ≤ J := hAgXg.trans hXgJ
   have hAg2 : IsPGroup 2 Ag := hA2.map _
   have hMX : M ≤ normalizer (X : Set G) := hN.ge
-  have hMA : M ≤ normalizer (A : Set G) := hMX.trans (normalizer_le_normalizer_map_pCore 2 X)
+  have hMA : M ≤ normalizer (A : Set G) := hMX.trans (GH72.G5d.normalizer_le_normalizer_pCore_map 2 X)
   have hJXg : J ≤ normalizer (Xg : Set G) := conjugate_le_normalizer hMX g
   have hJAg : J ≤ normalizer (Ag : Set G) := conjugate_le_normalizer hMA g
   set Ag' : Subgroup J := Ag.subgroupOf J with hAg'
@@ -268,7 +197,7 @@ theorem irreducible_residual_normalizer_conjugate_uniqueness {p : ℕ} (hp : p.P
     exact hp2 ((Nat.prime_dvd_prime_iff_eq hp Nat.prime_two).mp (hp.dvd_of_dvd_pow hdvd))
   have hΓrk : CFSG.pRank p (J ⧸ Ag') ≤ 2 := by
     rw [CFSG.SectionRank.pRank_eq_open_pRank_top, CFSG.SectionRank.pRank_quotient_eq Ag' hpAg',
-      ← CFSG.SectionRank.pRank_eq_open_pRank_top, ← pRank_congr hp1 (conjugateEquiv M g)]
+      ← CFSG.SectionRank.pRank_eq_open_pRank_top, ← RankThree.PartOne.Quotient36.pRank_congr_mulEquiv hp1 (conjugateEquiv M g)]
     exact hMp
   set c : X →* J := ((MulAut.conj g⁻¹).toMonoidHom.comp X.subtype).codRestrict J
     (fun x => mem_map_of_mem _ (hXM x.2)) with hc
@@ -330,8 +259,8 @@ theorem irreducible_residual_normalizer_conjugate_uniqueness {p : ℕ} (hp : p.P
   let eP : (P₀ : Subgroup X) ≃* Pbar :=
     (MonoidHom.ofInjective hψinj).trans (MulEquiv.subgroupCongr hrangeψ)
   have heP : ∀ y : (P₀ : Subgroup X), ((eP y : Pbar) : J ⧸ Ag') = ψ y := fun _ => rfl
-  have hRrk : CFSG.pRank p R = 2 := by rw [← pRank_congr hp1 eR, hrk]
-  have hPrk : CFSG.pRank p Pbar = 2 := by rw [pRank_congr hp1 (eP.symm.trans e₀), hrk]
+  have hRrk : CFSG.pRank p R = 2 := by rw [← RankThree.PartOne.Quotient36.pRank_congr_mulEquiv hp1 eR, hrk]
+  have hPrk : CFSG.pRank p Pbar = 2 := by rw [RankThree.PartOne.Quotient36.pRank_congr_mulEquiv hp1 (eP.symm.trans e₀), hrk]
   have hRexp : ∀ x ∈ R, x ^ p = 1 := pow_eq_one_of_mulEquiv eR.symm hpow
   have hPexp : ∀ x ∈ Pbar, x ^ p = 1 := pow_eq_one_of_mulEquiv (eP.symm.trans e₀) hpow
   have hPnt : Nontrivial Pbar := (eP.symm.trans e₀).toEquiv.nontrivial
@@ -357,8 +286,8 @@ theorem irreducible_residual_normalizer_conjugate_uniqueness {p : ℕ} (hp : p.P
   have hθker : θ.ker = frattini Pbar := by
     rw [hθ, ker_comp_symm]
     have h1 := ker_comp_symm (QuotientGroup.mk' (frattini (X ⧸ CFSG.pCore 2 X))) e₀.symm
-    rw [MulEquiv.symm_symm, QuotientGroup.ker_mk', map_frattini_mulEquiv] at h1
-    rw [h1, map_frattini_mulEquiv]
+    rw [MulEquiv.symm_symm, QuotientGroup.ker_mk', CFSG.map_frattini_mulEquiv] at h1
+    rw [h1, CFSG.map_frattini_mulEquiv]
   have hθψ : ∀ y : (P₀ : Subgroup X), θ (eP y) =
       ((((y : X) : X ⧸ CFSG.pCore 2 X)) :
         (X ⧸ CFSG.pCore 2 X) ⧸ frattini (X ⧸ CFSG.pCore 2 X)) := by
@@ -372,7 +301,7 @@ theorem irreducible_residual_normalizer_conjugate_uniqueness {p : ℕ} (hp : p.P
     intro Y hY
     apply hirr Y
     intro h hhH w hw
-    obtain ⟨x, hxX, hx⟩ := exists_conj_eq_of_isSylowOf hPsyl (isSylowOf_map_conj hPsyl h.2)
+    obtain ⟨x, hxX, hx⟩ := exists_conj_eq_of_isSylowOf hPsyl (ABGTheoremB.isSylowOf_map_conj' hPsyl h.2)
     set n : G := x⁻¹ * h with hn
     have hnH : n ∈ H := H.mul_mem (H.inv_mem (hXH hxX)) hhH
     have hnPeq : P.map (MulAut.conj n).toMonoidHom = P := by
@@ -468,21 +397,21 @@ theorem irreducible_residual_normalizer_conjugate_uniqueness {p : ℕ} (hp : p.P
     intro x hx
     have h1 : (⟨x, hx⟩ : X) ∈ N₀ := by rw [hX2 N₀ hN₀2]; exact mem_top _
     exact h1
-  have hXeq : X = Xg := eq_of_le_of_card_ge hXXg (by rw [card_conjugate])
+  have hXeq : X = Xg := eq_of_le_of_card_ge hXXg (by rw [LocalAnalysis.GorensteinLyons.card_conjugate_wc])
   have hgN : g ∈ normalizer (X : Set G) := by
     rw [mem_normalizer_iff]
     intro z
     constructor
     · intro hz
       have h1 : z ∈ Xg := hXeq ▸ hz
-      exact mem_conjugate_iff.mp h1
+      exact ComponentClassification.SolAltLit.mem_conjugate_iff_conj.mp h1
     · intro hz
-      have h1 : z ∈ Xg := mem_conjugate_iff.mpr hz
+      have h1 : z ∈ Xg := ComponentClassification.SolAltLit.mem_conjugate_iff_conj.mpr hz
       rwa [← hXeq] at h1
   have hgM : g ∈ M := hN ▸ hgN
   refine ⟨hgM, ?_⟩
   ext z
-  rw [mem_conjugate_iff]
+  rw [ComponentClassification.SolAltLit.mem_conjugate_iff_conj]
   constructor
   · intro hz
     have h1 : z = g⁻¹ * (g * z * g⁻¹) * g := by group

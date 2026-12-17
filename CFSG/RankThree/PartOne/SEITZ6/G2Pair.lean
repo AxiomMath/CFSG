@@ -2,6 +2,8 @@ module
 
 public import CFSG.RankThree.PartOne.SEITZ6.G2BigCell
 public import CFSG.RankThree.PartOne.SEITZ2.SL2Line
+import CFSG.Mathlib.Data.Nat.Factorial.NatCast
+import CFSG.Shared.Mathlib.RingTheory.SimpleRing.Principal_2
 
 public section
 
@@ -11,12 +13,6 @@ open CFSG.Blueprint CFSG.Blueprint.Chevalley CFSG.LieType.Chevalley
   CFSG.LieType.Steinberg.Adjoint CFSG.RankThree.PartOne.SEITZ3 CFSG.RankThree.PartOne.CTP
 
 variable {K : Type} [Field K]
-
-theorem sl2Upper_eq_u2 (c : K) : CFSG.LieType.Steinberg.sl2Upper c = u2 c :=
-  Subtype.ext (by rw [u2_coe]; rfl)
-
-theorem sl2Lower_eq_l2 (c : K) : CFSG.LieType.Steinberg.sl2Lower c = l2 c :=
-  Subtype.ext (by rw [l2_coe]; rfl)
 
 @[expose] def dgl (s : K) (hs : s ≠ 0) : Matrix.SpecialLinearGroup (Fin 2) K :=
   ⟨!![s, 0; 0, s⁻¹], by simp [Matrix.det_fin_two, hs]⟩
@@ -36,11 +32,6 @@ theorem dgl_inv_mul_l2_mul_dgl (s : K) (hs : s ≠ 0) (b : K) :
     Matrix.SpecialLinearGroup.coe_inv, l2_coe, l2_coe]
   fin_cases i <;> fin_cases j <;>
     simp [dgl, Matrix.adjugate_fin_two, Matrix.mul_apply, Fin.sum_univ_two] <;> field_simp
-
-theorem exists_sq_eq [Finite K] [CharP K 2] (a : K) : ∃ s : K, s ^ 2 = a := by
-  have : Fintype K := Fintype.ofFinite K
-  obtain ⟨s, hs⟩ := FiniteField.isSquare_of_char_two (ringChar.eq K 2) a
-  exact ⟨s, by rw [sq, hs]⟩
 
 theorem full_seven_of_pair [Finite K] [CharP K 2]
     (k : Subfield K) {d : ℕ} (hd : d.Prime) (hd2 : d ≠ 2) (hK : Nat.card K = Nat.card k ^ d)

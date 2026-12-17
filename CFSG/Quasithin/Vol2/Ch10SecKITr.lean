@@ -31,7 +31,7 @@ theorem concl_of_C2 (hLF : Ch10.A312LeviField) (hK1 : KGRank2ParabolicOrder)
   have hodd := index_odd_of_sl3 (by omega) hY hc
   have hQ := pCore_eq_bot hT hL hX hXL h hA hq hodd
   rcases hY with hY | hY
-  · exact Or.inl (isPSL_of_equiv (equivOfPCoreEqBot hQ) hY)
+  · exact Or.inl (SmithD37.isPSL_transfer (equivOfPCoreEqBot hQ) hY)
   · exact Or.inr (isSL3_of_equiv (equivOfPCoreEqBot hQ) hY)
 
 

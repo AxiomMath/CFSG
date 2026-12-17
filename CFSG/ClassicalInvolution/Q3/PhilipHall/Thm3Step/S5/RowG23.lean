@@ -4,7 +4,6 @@ public import CFSG.ClassicalInvolution.Q3.PhilipHall.Thm3Step.S5.RowsBasic
 public import CFSG.RankThree.PartTwo.Census.Carrier.G2Three
 public import CFSG.HardMathSupport.Timmesfeld.LieRank.Exc3Models
 public import CFSG.LieType.Steinberg.CentralExt.G2ThreeMultiplier
-public import Certificates.Certificate516003
 public import CFSG.ClassicalInvolution.Asc77.AscS22B
 public import CFSG.ClassicalInvolution.Asc77.AscS24Alpha
 public import CFSG.ClassicalInvolution.Asc77.AscT7XFin
@@ -28,7 +27,6 @@ public import CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.FrameAEmptyPf4X
 public import CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.FrameAEmptyPf5Alpha
 public import CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.FrameAEmptyPf6C205
 public import CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.FrameAEmptyPf6Orb
-public import CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.FrameAEmptyPf8Alpha
 public import CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.FrameAEmptyPf9C178
 public import CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.FrameAEmptyPf9C206
 public import CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.LargeFrameExits
@@ -71,7 +69,6 @@ public import CFSG.ClassicalInvolution.Q3.TL4SepAlphaB
 public import CFSG.ClassicalInvolution.SmallCases.Hat2A7S7
 public import CFSG.ClassicalInvolution.SmallCases.Hat2A7S7E0
 public import CFSG.ClassicalInvolution.SmallCases.NobqFinal
-public import CFSG.Foundations
 public import CFSG.Goldschmidt.Steps.G310Core2
 public import CFSG.Goldschmidt.Steps.G37Core
 public import CFSG.Goldschmidt75.TheoremB
@@ -83,14 +80,14 @@ public import CFSG.LocalAnalysis.ComponentClassification.AschbacherStrongEmbeddi
 public import CFSG.LocalAnalysis.ComponentClassification.AschbacherTheorem3WeakClosure
 public import CFSG.LocalAnalysis.ComponentClassification.CatalogueBHigherLinearFieldDeterminant
 public import CFSG.LocalAnalysis.ComponentClassification.GSThmBCatalog7StdOm8Rank
-public import CFSG.LocalAnalysis.EvenSmallLie.OmegaEight.NativeCheckBase
 public import CFSG.LocalAnalysis.ProperTwoGeneratedCore.AschbacherCanonicalRemaining
 public import CFSG.LocalAnalysis.ProperTwoGeneratedCore.ExceptionalEightPlaneCentralizer
-public import CFSG.Permutation.BurnsideSchur
 public import CFSG.SignalizerFunctorTheorem.McBride.Prelim.Basic
-public import CFSG.SignalizerFunctorTheorem.Nonsolvable.SolComponent
 public import CFSG.Sporadic.Schreier.J4SNoCompCover
 public import CFSG.Timmesfeld.Moufang.Three
+import Certificates.Kernel.G2Three.Final
+import Certificates.Kernel.G2Three.RowsFinal
+public import Certificates.Data.S5RowsG23
 
 public section
 
@@ -106,9 +103,6 @@ open CFSG CFSG.Open CFSG.ClassicalInvolution CFSG.ClassicalInvolution.Generic
 
 local notation "M14" => Matrix (Fin 14) (Fin 14) (ZMod 3)
 local notation "GL14" => GL (Fin 14) (ZMod 3)
-
-theorem g23RowsF4_holds : g23RowsF4 () = true :=
-  Certificates.certificate516003
 
 theorem getD_mem_of_lt {es : Array (List ℕ)} {t : ℕ} (ht : t < es.size) : es.getD t [] ∈ es := by
   rw [Array.getD_eq_getD_getElem?, Array.getElem?_eq_getElem ht, Option.getD_some]
@@ -170,11 +164,11 @@ theorem g23_threeCyc {i j : H3} (hi : i ∈ S2H) (hj : j ∈ S2H)
     ∃ y : H3, y⁻¹ * i * y = j ∧ (y⁻¹ * j * y = i * j ∨ y⁻¹ * j * y = j * i) := by
   obtain ⟨ki, hki, hci⟩ := exists_code_S2 (Subgroup.mem_subgroupOf.mp hi)
   obtain ⟨kj, hkj, hcj⟩ := exists_code_S2 (Subgroup.mem_subgroupOf.mp hj)
-  have hcanon := certS.2.2.2
+  have hcanon := KD.G2Three.okS.2.2.2
   have hq : Q8Rel (i : GL14) (j : GL14) :=
     hij.map R3.subtype fun h1 => hij.2.1 (Subtype.ext (by simpa using h1))
   have hqc := q8RelC_of_q8Rel (allCheck_spec hcanon hkj) hci.symm hcj.symm hq
-  have h := g23RowsF4_holds
+  have h := KD.G2Three.ok516003
   simp only [g23RowsF4, Array.all_eq_true', Bool.or_eq_true, Bool.not_eq_true',
     Array.any_eq_true'] at h
   rcases h _ (getD_mem_of_lt hki) _ (getD_mem_of_lt hkj) with h1 | ⟨yc, hyc, hy⟩

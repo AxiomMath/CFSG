@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentClassification.BurgoyneUSplit
+import CFSG.Mathlib.Algebra.Field.MinimalAxioms
 
 public section
 
@@ -108,10 +109,6 @@ end Swap
 
 section Sign
 
-theorem kaUS_eq_zero_of_eq_neg (h2 : (2 : K) ≠ 0) {x : K} (hx : x = -x) : x = 0 := by
-  have : (2 : K) * x = 0 := by linear_combination hx
-  exact (mul_eq_zero.1 this).resolve_left h2
-
 theorem kaUS_coe_uSign_inv (J : Finset (Fin n)) :
     ((((uSign h J : uU h n) : GL (Fin n) K)⁻¹ : GL (Fin n) K) : Matrix (Fin n) (Fin n) K) =
       signMat K J := by
@@ -195,10 +192,10 @@ theorem kaUS_sign_cases (h2 : (2 : K) ≠ 0) (hn : 1 ≤ n) (J : Finset (Fin n))
       by_cases hi : i ∈ J
       · have hj := hij.1 hi
         simp only [hi, hj, ↓reduceIte] at e
-        exact kaUS_eq_zero_of_eq_neg h2 (by linear_combination e)
+        exact zero_of_eq_neg h2 (by linear_combination e)
       · have hj : j ∉ J := fun hj => hi (hij.2 hj)
         simp only [hi, hj, ↓reduceIte] at e
-        exact kaUS_eq_zero_of_eq_neg h2 (by linear_combination e)
+        exact zero_of_eq_neg h2 (by linear_combination e)
     ext i j
     rw [compInd_mul_apply, mul_compInd_apply]
     by_cases hi : i ∈ J <;> by_cases hj : j ∈ J
@@ -300,8 +297,8 @@ theorem kaUS_exists_isotropic {I : Finset (Fin n)} (hI : 2 ≤ I.card) :
       (fun k => h.bar (v k)) ⬝ᵥ v = 0 ∧ h.bar η = -η ∧
       (η • vecMulVec v (fun k => h.bar (v k))) i i ≠ 0 := by
   obtain ⟨i, hi, j, hj, hij⟩ := Finset.one_lt_card.1 hI
-  obtain ⟨μ, hμ⟩ := exists_norm_neg_one h
-  obtain ⟨η, hη0, hη⟩ := exists_skew h
+  obtain ⟨μ, hμ⟩ := OddUnitaryInvolutionSylow.exists_norm_eq_neg_one h
+  obtain ⟨η, hη0, hη⟩ := Generic.S45.Uni.exists_bar_neg h
   set v : Fin n → K := Pi.single i 1 + Pi.single j μ with hv
   have hvI : ∀ x, x ∉ I → v x = 0 := by
     intro x hx

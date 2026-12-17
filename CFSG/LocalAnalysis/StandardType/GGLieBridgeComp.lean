@@ -6,6 +6,7 @@ public import CFSG.LocalAnalysis.StandardType.GGLieBridgeHom
 public import CFSG.Assembly.Subnormal
 public import CFSG.GroupTheory.LocalCores.Layer.CentralExtension
 public import CFSG.GroupTheory.LocalCores.Fitting
+import CFSG.Shared.Assembly.Defs
 
 public section
 
@@ -138,10 +139,6 @@ private theorem l10b2_nonabelian {D : Type} [Group D] (hD : CFSG.Assembly.IsQuas
         exact Subgroup.mem_top _
   exact not_subsingleton _ htriv
 
-private theorem l10b2_isQuasisimple_foundations {D : Type} [Group D]
-    (hD : CFSG.Assembly.IsQuasisimple D) : CFSG.IsQuasisimple D :=
-  ⟨Group.IsPerfect.mk hD.1, hD.2, l10b2_nonabelian hD⟩
-
 private theorem l10b2_quasisimple {G : Type} [Group G] {Y : Type} [Group Y] {G₀ J : Subgroup G}
     {θ : ↥G₀ →* Y} (hJG : J ≤ G₀) (hq : CFSG.Assembly.IsQuasisimple ↥J)
     (hker : θ.ker = Subgroup.center ↥G₀) :
@@ -171,7 +168,7 @@ private theorem l10b2_quasisimple {G : Type} [Group G] {Y : Type} [Group Y] {G�
           exact Subgroup.mem_top _
     have : IsSimpleGroup (↥J' ⧸ Subgroup.center ↥J') := hq'.2
     exact not_subsingleton _ hsub
-  have hqF : CFSG.IsQuasisimple ↥J' := l10b2_isQuasisimple_foundations hq'
+  have hqF : CFSG.IsQuasisimple ↥J' := pzn_native_isQuasisimple hq'
   have hm : CFSG.IsQuasisimple ↥(J'.map θ) := CFSG.LocalCores.isQuasisimple_map hqF θ hne
   show CFSG.Assembly.IsQuasisimple ↥(J'.map θ)
   exact ⟨hm.1.commutator_eq_top, hm.2.1⟩

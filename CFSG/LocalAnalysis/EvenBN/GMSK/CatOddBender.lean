@@ -8,6 +8,7 @@ import CFSG.LocalAnalysis.EvenBN.GMSK.SzFacts
 import CFSG.LocalAnalysis.EvenBN.GMSK.TypeDetBender
 import CFSG.LocalAnalysis.SeitzReduction.CrossChar
 import CFSG.LocalAnalysis.SeitzReduction.F4PilotCatOdd
+import CFSG.Shared.LocalAnalysis.ComponentClassification.CatLeafProofOddInnerPSp
 
 public section
 
@@ -35,7 +36,7 @@ theorem not_lieModel_PSL_two_two_three_of_lieModel_PSU3 {X : Type} [Group X] {n 
   not_two_pow_six_dvd_card_of_lieModel_PSL_two_two_three hL
     (two_pow_dvd_card_of_le_factorization (by
       rw [factorization_two_card_of_lieModel_PSU3 h]
-      have := two_le_of_lieModel_PSU3 h
+      have := UniquenessCase.UC22.InS3.two_le_of_lieModel_psu3 h
       omega))
 
 theorem not_lieModel_PSL_two_two_three_of_lieModel_twistedB2 {X : Type} [Group X] {n : ℕ}
@@ -73,12 +74,12 @@ theorem FixedRootDatumOf.oddLieType_or_exception {T : StdType} {D : Type} [Group
     obtain ⟨a, b, hab⟩ := hS
     exact ⟨e.symm a, e.symm b, fun h => hab (by simpa using congrArg e h)⟩
   obtain ⟨hq, hZ⟩ := CFSG.LocalCores.isQuasisimple_of_isSimpleGroup hnab
-  rcases CatLeafProof.gls3OddLieAutComponentsInput_holds D t m p f hp hp2 hadm hDm α
+  rcases SeitzReduction.gls3OddLieAutComponentsInput D t m p f hp hp2 hadm hDm α
       d.orderOf_eq (S.subgroupOf F) ⟨hq, d.normal.isSubnormal⟩ with
     ⟨τ', n', f', hadm', hm'⟩ | ⟨-, hG2, hout, hL⟩
-  · exact .inl ⟨τ', n', p, f', hp, hp2, hadm', StdType.lieModel_of_mulEquiv
+  · exact .inl ⟨τ', n', p, f', hp, hp2, hadm', LieModel.of_mulEquiv
       ((QuotientGroup.quotientMulEquivOfEq hZ).trans (QuotientGroup.quotientBot.trans e)) hm'⟩
-  · exact .inr ⟨hG2, hout, StdType.lieModel_of_mulEquiv e hL⟩
+  · exact .inr ⟨hG2, hout, LieModel.of_mulEquiv e hL⟩
 
 theorem fixedRootSelectorOf_oddLieType_U3 :
     FixedRootSelectorOf T_U3 SurvU3 (fun D _ => OddLieType D) := by

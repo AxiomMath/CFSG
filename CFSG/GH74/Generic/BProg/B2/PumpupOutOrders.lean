@@ -259,7 +259,7 @@ theorem not_qShapeNS_of_G2 {X : Type} [Group X] {p e : ℕ} (hp : p.Prime) (hp2 
     exact g2_not_shape3 hp hp2 hq5 (r := s ^ g) (by omega) (Or.inr (hcard.symm.trans hc))
   · obtain ⟨k, -, hk⟩ := CFSG.GH74.card_of_lieModel_twistedG2 hf
     rw [hk] at h16
-    exact not_sixteen_dvd_ordRee k h16
+    exact ComponentClassification.GSThmB.P211X.not_sixteen_dvd_ordRee k h16
   · rw [ShapeOrders.qShape5_facts h5] at h16
     exact not_sixteen_dvd_J1 h16
 
@@ -280,7 +280,7 @@ theorem not_qShapeNS_of_D4 {X : Type} [Group X] {p e : ℕ} (hp : p.Prime) (hp2 
     exact d4_not_shape3 hp hp2 hq3 (r := s ^ g) (by omega) (Or.inr (hcard.symm.trans hc))
   · obtain ⟨k, -, hk⟩ := CFSG.GH74.card_of_lieModel_twistedG2 hf
     rw [hk] at h16
-    exact not_sixteen_dvd_ordRee k h16
+    exact ComponentClassification.GSThmB.P211X.not_sixteen_dvd_ordRee k h16
   · rw [ShapeOrders.qShape5_facts h5] at h16
     exact not_sixteen_dvd_J1 h16
 

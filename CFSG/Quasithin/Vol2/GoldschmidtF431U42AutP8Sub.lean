@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Quasithin.Vol2.GoldschmidtF431U42AutP8Mod
+import CFSG.Shared.Quasithin.Vol2.GoldschmidtF431U42AutP7Gen
 
 public section
 
@@ -44,11 +45,6 @@ theorem card_Uh : Nat.card ↥Uh = 8 := by
   rw [card_listSub UL_check.2.2.1 fun l hl => (UL_check.2.2.2.2.1 l hl).1]
   exact UL_check.2.2.2.1
 
-theorem Dl1_complete :
-    ∀ g ∈ P1h ⊓ Subgroup.centralizer ({fhatA} : Set Ah), ∃ l ∈ Dl1, RepL l (g : P45) :=
-  rep_mem_D D1w Dl1 Dl1_eq (fun w hw => mem_P1h_of_repL (repL_aW w) (D1_check.2.2.1 w hw))
-    D1_check.2.2.2 D1_check.1 card_C1 D1_check.2.1
-
 theorem Alt1h_le_C1 : Alt1h ≤ P1h ⊓ Subgroup.centralizer ({fhatA} : Set Ah) := by
   rintro g ⟨l, hl, hrep⟩
   obtain ⟨w, hw, hwl⟩ := List.mem_map.1 (Dl1_eq ▸ Alt1_check.2.2.2.2 l hl)
@@ -58,13 +54,6 @@ theorem Alt1h_le_C1 : Alt1h ≤ P1h ⊓ Subgroup.centralizer ({fhatA} : Set Ah) 
   exact Subgroup.mem_centralizer_singleton_iff.2
     (comm_of_comp_comm (v := fhatA) repL_fhat (repL_aW w)
       (D1_check.2.2.2 _ (Dl1_eq ▸ List.mem_map.2 ⟨w, hw, rfl⟩)))
-
-theorem repL_powL {σ : P45} {l : PL} (h : RepL l σ) (n : ℕ) : RepL (powL l n) (σ ^ n) := by
-  induction n with
-  | zero => exact repL_one 45
-  | succ n ih =>
-    rw [pow_succ']
-    exact repL_mul h ih
 
 theorem mem_Alt1h_of_odd {g : Ah}
     (hg : g ∈ P1h ⊓ Subgroup.centralizer ({fhatA} : Set Ah)) (hodd : Odd (orderOf g)) :

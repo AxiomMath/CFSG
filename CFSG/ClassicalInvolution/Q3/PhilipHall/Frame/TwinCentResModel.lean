@@ -3,6 +3,9 @@ module
 public import CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.TwinCentResComp
 public import CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.Thm1RTwin
 import CFSG.Adapters.LieModelSimple
+import CFSG.Mathlib.GroupTheory.IsSubnormal
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement_3
 
 public section
 
@@ -52,12 +55,12 @@ theorem autOddFree_of_sp62 (hSp : ModelFactSp62) {Q : Type} [Group Q] [Finite Q]
     exact this
   have hodd : ∀ α : MulAut Q, Odd (orderOf α) → α ∈ Q3NM.innSubgroup Q := fun α _ => hall α
   intro 𝒳 hinn' f hf
-  have hf2 := Q3NM.mul_self_eq_one_of_orderOf_eq_two' hf
+  have hf2 := mul_self_eq_one_of_orderOf_eq_two hf
   refine Q3NM.involutionOddCore_eq_bot_of_fixed hZ hodd 𝒳 hinn' f hf2 ?_
   obtain ⟨s, hs⟩ := Q3NM.mem_innSubgroup_iff.mp (hall (f : MulAut Q))
   have hf2' : (f : MulAut Q) * (f : MulAut Q) = 1 := congrArg Subtype.val hf2
   have hss : s * s = 1 := by
-    apply Q3NM.conj_injective_of_center_eq_bot hZ
+    apply conj_inj_of_center_bot hZ
     rw [map_mul, hs, hf2', map_one]
   have hs1 : s ≠ 1 := by
     rintro rfl

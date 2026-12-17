@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HNRecog.Section3.Fusion1.NotConj
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HNRecog.Section3.PerpProof.PerpRows
+import CFSG.Shared.LocalAnalysis.EvenSporadicStandard.HNRecog.Section3.Classes
 
 public section
 
@@ -28,7 +29,7 @@ private lemma perpCover_orderOf_sq_of_six {g : G} (h : orderOf g = 6) :
 
 private lemma perpCover_false_of_conj {a z y : G} (hI : TwoHSInterface) (h : IsF5Type a z)
     (ha : IsConj a y) (hz : IsConj z y) : False :=
-  not_isConj_of_isF5Type hI h (ha.trans hz.symm)
+  not_isConj_of_isF5Type' hI h (ha.trans hz.symm)
 
 private lemma perpCover_exists {a z b c x : G} (h : IsF5Type a z) (hT4 : TableIVFacts a z)
     (hc : c ∈ sBase a b) (hx : x ∈ orb2A a a ∩ orb2A a c) (hord : 3 ≤ orderOf (a * c)) :

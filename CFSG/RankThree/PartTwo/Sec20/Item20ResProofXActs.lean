@@ -5,6 +5,10 @@ public import CFSG.LocalAnalysis.ComponentClassification.ClassicalModelStatedBri
 public import CFSG.RankThree.PartTwo.Sec20.KFactL3OddRank
 public import CFSG.RankThree.PartTwo.Sec20.OneStepsProofX
 public import CFSG.RankThree.PartTwo.Sec20.Step2054Proof
+import CFSG.Mathlib.Algebra.Ring.Parity
+import CFSG.Mathlib.Algebra.Group.Int.Units
+import CFSG.Mathlib.Order.Hom.PowersetCard
+import CFSG.Shared.LieType.BorelTits.Basic_2
 
 public section
 
@@ -18,19 +22,6 @@ open Matrix
 section SL3
 
 variable {F : Type} [Field F] [Finite F] [CharP F 2]
-
-omit [CharP F 2] in
-theorem eq_one_of_pow_three_eq_one_of_card (hq : Nat.card F % 3 = 2) {x : F} (hx : x ^ 3 = 1) :
-    x = 1 := by
-  have hx0 : x ≠ 0 := by
-    rintro rfl
-    norm_num at hx
-  have h3 : ¬ 3 ∣ Nat.card F - 1 := by
-    have : 2 ≤ Nat.card F := by omega
-    omega
-  have hu : (Units.mk0 x hx0) ^ (3 ^ 1) = 1 := Units.ext (by simp [hx])
-  have := units_eq_one_of_pow_three_pow h3 hu
-  simpa using congrArg Units.val this
 
 theorem eq_one_of_mem_upperTriangular_of_pow_three (hq : Nat.card F % 3 = 2)
     {b : SpecialLinearGroup (Fin 3) F} (hb : b ∈ LinearFlag.upperTriangular 3 F)
@@ -46,7 +37,7 @@ theorem eq_one_of_mem_upperTriangular_of_pow_three (hq : Nat.card F % 3 = 2)
       exact this.trans (one_apply_eq i)
     rw [LinearFlag.mul_apply_self_of_isUpperTriangular (hbU.mul hbU) hbU,
       LinearFlag.mul_apply_self_of_isUpperTriangular hbU hbU] at h
-    exact eq_one_of_pow_three_eq_one_of_card hq (by rw [pow_three']; exact h)
+    exact cube_eq_one_imp hq (by rw [pow_three']; exact h)
   have hbu : b ∈ LinearFlag.unitriangular 3 F := ⟨hb, hdiag⟩
   obtain ⟨P, hP⟩ := LinearFlag.exists_sylow_unitriangular (K := F) 2 (n := 3) (by norm_num)
   have h2 : IsPGroup 2 (LinearFlag.unitriangular 3 F) := by
@@ -56,7 +47,7 @@ theorem eq_one_of_mem_upperTriangular_of_pow_three (hq : Nat.card F % 3 = 2)
   have hk' : b ^ (2 ^ k) = 1 := by
     have := congrArg Subtype.val hk
     simpa using this
-  exact Sec18.eq_one_of_pow_three_of_pow_two_pow hb3 hk'
+  exact eq_one_of_pow_three_of_pow_two_pow hb3 hk'
 
 omit [Finite F] [CharP F 2] in
 theorem mem_upperTriangular_of_mem_stabilizer {g : SpecialLinearGroup (Fin 3) F}
@@ -86,7 +77,7 @@ theorem sup_upperTriangular_eq_of_isCoatom (hq : Nat.card F % 3 = 2)
     Y ⊔ LinearFlag.upperTriangular 3 F = P := by
   obtain ⟨hPI, -⟩ := LinearFlag.borel_overgroups P hBP
   obtain ⟨d, hdmem⟩ : (LinearFlag.borelOvergroupCuts P).Nonempty := by
-    rw [Set.nonempty_iff_ne_empty]
+    rw [← Set.ne_empty_iff_nonempty]
     intro h
     apply hP.1
     rw [hPI, h, LinearFlag.flagStabilizer_empty]
@@ -152,7 +143,7 @@ theorem exists_mem_mul_normalizer_of_isMaxParabolic (hq : Nat.card F % 3 = 2)
     exact ⟨hRP, R.isPGroup, fun h => R.not_dvd_index (h.trans
       (Subgroup.relIndex_dvd_index_of_le hRP))⟩
   have hT₀P : (T₀ : Subgroup (SpecialLinearGroup (Fin 3) F)) ≤ P := Subgroup.le_normalizer.trans hT₀
-  obtain ⟨p₀, hp₀, hU₀⟩ := Sec18.exists_map_conj_eq_of_isSylowOf (hsyl T₀ hT₀P) (hsyl U hUP)
+  obtain ⟨p₀, hp₀, hU₀⟩ := Quasithin.SteinbergBS.isSylowOf_exists_map_conj (hsyl T₀ hT₀P) (hsyl U hUP)
   have hNUP : Subgroup.normalizer ((U : Subgroup (SpecialLinearGroup (Fin 3) F)) :
       Set (SpecialLinearGroup (Fin 3) F)) ≤ P := by
     rw [hU₀, ← Subgroup.map_equiv_normalizer_eq]
@@ -165,7 +156,7 @@ theorem exists_mem_mul_normalizer_of_isMaxParabolic (hq : Nat.card F % 3 = 2)
     intro R
     rw [CFSG.ABGLocalTools.isSylowOf_iff, Subgroup.relIndex_top_right]
     exact ⟨le_top, R.isPGroup, R.not_dvd_index⟩
-  obtain ⟨g, -, hg⟩ := Sec18.exists_map_conj_eq_of_isSylowOf (hsylTop U) (hsylTop Ut)
+  obtain ⟨g, -, hg⟩ := Quasithin.SteinbergBS.isSylowOf_exists_map_conj (hsylTop U) (hsylTop Ut)
   rw [hUt] at hg
   set φ := MulAut.conj g with hφ
   have hB : LinearFlag.upperTriangular 3 F =
@@ -208,19 +199,6 @@ theorem exists_mem_mul_normalizer_of_isMaxParabolic (hq : Nat.card F % 3 = 2)
 
 end SL3
 
-theorem isMaxParabolicRankTwo_map {Q S : Type*} [Group Q] [Group S] [Finite Q] (ε : Q ≃* S)
-    {X : Subgroup Q} (h : Sec18.IsMaxParabolicRankTwo X) :
-    Sec18.IsMaxParabolicRankTwo (X.map ε.toMonoidHom) := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  obtain ⟨hX, T, hT⟩ := h
-  have hs : Function.Surjective ε.toMonoidHom := fun y => by
-    obtain ⟨a, ha⟩ := ε.surjective y
-    exact ⟨a, ha⟩
-  refine ⟨(OrderIso.isCoatom_iff (MulEquiv.mapSubgroup ε) X).mpr hX, T.mapSurjective hs, ?_⟩
-  show Subgroup.normalizer (((T : Subgroup Q).map ε.toMonoidHom : Subgroup S) : Set S) ≤ _
-  rw [← Subgroup.map_equiv_normalizer_eq]
-  exact Subgroup.map_mono hT
-
 variable {G : Type} [Group G] [Finite G]
 
 theorem step208S_core (h321 : Sec3.Item321Split) {A M L N : Subgroup G} {c : G}
@@ -251,18 +229,18 @@ theorem step208S_core (h321 : Sec3.Item321Split) {A M L N : Subgroup G} {c : G}
       Subgroup.normalizer (normalClosureIn (kTwenty M c ⊓ N) c : Set G) :=
     le_normalizer_normalClosureIn (kTwenty M c ⊓ N) c
   have hQT : CFSG.Open.pCoreOf 2 (kTwenty M c ⊔ T) ≤ T :=
-    pCoreOf_le_of_isSylowOf (hT.sylow.of_le le_sup_right (sup_le hKM hTM))
+    CGT.PushingUpLit.A78Sp4.pCoreOf_le_of_isSylowOf (hT.sylow.of_le le_sup_right (sup_le hKM hTM))
   have hOT : CFSG.Open.pCoreOf 2 (kTwenty M c) ≤ T :=
     (CFSG.LieType.BorelTits.le_pCoreOf_of_le_normalizer 2
       ((CFSG.LieType.BorelTits.pCoreOf_le 2 _).trans hKM)
       (hMK.trans (CFSG.LieType.BorelTits.normalizer_le_normalizer_pCoreOf 2 _))
-      (CFSG.LieType.BorelTits.pCoreOf_isPGroup 2 _)).trans (pCoreOf_le_of_isSylowOf hT.sylow)
+      (CFSG.LieType.BorelTits.pCoreOf_isPGroup 2 _)).trans (CGT.PushingUpLit.A78Sp4.pCoreOf_le_of_isSylowOf hT.sylow)
   set Fq := GaloisField 2 n with hFq
   have hcardF : Nat.card Fq = 2 ^ n := GaloisField.card 2 n hn.pos.ne'
   have : CharP Fq 2 := inferInstance
   have hq : Nat.card Fq % 3 = 2 := by
     rw [hcardF]
-    exact two_pow_mod_three_of_odd hn
+    exact two_pow_mod_three_odd hn
   set ε : (↥(kTwenty M c) ⧸ CFSG.pCore 2 ↥(kTwenty M c)) ≃*
       Matrix.SpecialLinearGroup (Fin 3) Fq :=
     (e.trans (projSLEquivStatedSL hn)).trans
@@ -281,7 +259,7 @@ theorem step208S_core (h321 : Sec3.Item321Split) {A M L N : Subgroup G} {c : G}
   set P' : Subgroup (Matrix.SpecialLinearGroup (Fin 3) Fq) :=
     ((kTwenty M c ⊓ N).subgroupOf (kTwenty M c)).map φ with hP'
   have hP'par : Sec18.IsMaxParabolicRankTwo P' := by
-    have := isMaxParabolicRankTwo_map ε hpar
+    have := Res7.isMaxParabolicRankTwo_map ε hpar
     rwa [Subgroup.map_map] at this
   have hTKsyl : CFSG.ABGLocalTools.IsSylowOf 2 (T ⊓ kTwenty M c) (kTwenty M c) :=
     hT.sylow.inf_of_le_normalizer hKM hMK
@@ -304,7 +282,7 @@ theorem step208S_core (h321 : Sec3.Item321Split) {A M L N : Subgroup G} {c : G}
   have hP'Y : P' ≤ Subgroup.normalizer (Y : Set (Matrix.SpecialLinearGroup (Fin 3) Fq)) := by
     rintro _ ⟨k, hk, rfl⟩
     have hk' : ((k : ↥(kTwenty M c)) : G) ∈ kTwenty M c ⊓ N := hk
-    apply mem_normalizer_of_map_conj_le
+    apply Sec21.Item2113Proof.mem_normalizer_of_map_le
     rintro _ ⟨_, ⟨x, hx, rfl⟩, rfl⟩
     have hx' : ((x : ↥(kTwenty M c)) : G) ∈ normalClosureIn (kTwenty M c ⊓ N) c := hx
     refine ⟨k * x * k⁻¹, ?_, ?_⟩
@@ -332,7 +310,7 @@ theorem step208S_core (h321 : Sec3.Item321Split) {A M L N : Subgroup G} {c : G}
     rw [hw1] at hw
     have h2' := congrArg (fun B : Matrix.SpecialLinearGroup (Fin 3) Fq =>
       (B : Matrix (Fin 3) (Fin 3) Fq) 0 1) hw
-    simp [Matrix.SpecialLinearGroup.transvection_coe] at h2'
+    simp at h2'
   have hcY : φ ⟨c, hcK⟩ ∈ Y :=
     ⟨⟨c, hcK⟩, Subgroup.mem_subgroupOf.mpr (self_mem_normalClosureIn _ c), rfl⟩
   have hc3' : φ ⟨c, hcK⟩ ^ 3 = 1 := by
@@ -413,10 +391,10 @@ theorem step208S_core (h321 : Sec3.Item321Split) {A M L N : Subgroup G} {c : G}
       exact N.mul_mem hy.2 (N.inv_mem (hTN ht))
     have hkKN : k ∈ kTwenty M c ⊓ N := ⟨hk, hkN⟩
     refine Subgroup.mul_mem _ ?_ (Subgroup.le_normalizer (Subgroup.mem_sup_right ht))
-    apply mem_normalizer_of_map_conj_le
+    apply Sec21.Item2113Proof.mem_normalizer_of_map_le
     rw [Subgroup.map_sup]
     refine sup_le ?_ ?_
-    · rw [map_conj_eq_of_mem_normalizer (hKNX hkKN)]
+    · rw [LocalAnalysis.RankThreeTheoremC.TenThirteen.SolvNone.map_conj_eq_of_mem_normalizer_l28 (hKNX hkKN)]
       exact le_sup_left
     · rintro _ ⟨t₁, ht₁, rfl⟩
       exact hkT k hkKN t₁ ht₁

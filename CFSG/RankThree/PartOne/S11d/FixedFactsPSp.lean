@@ -17,7 +17,6 @@ open CFSG.LocalAnalysis.ComponentInitial.SymplecticHigher
   (spLinearAutGroup spSemilinearAutGroup fieldAut)
 open CFSG.RankThree.CASymplecticSubfield (subfieldFixedGroup)
 open CFSG.ComponentClassification.UnbalancedCatalog (descentField)
-open CFSG.LieType.CurtisTits (lieModel_of_mulEquiv)
 open CFSG.SignalizerFunctorTheorem.CatalogBridge (NonLocalized)
 
 theorem fixedFacts_PSp {T : Type} [Group T] [Finite T] {p f₀ n : ℕ} (hp : p.Prime) (hp5 : 5 ≤ p)

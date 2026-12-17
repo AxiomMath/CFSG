@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Quasithin.Vol2.Ch10SecD12D
+import CFSG.Shared.GroupTheory.ElementaryAbelianTransport_2
 
 public section
 
@@ -62,7 +63,7 @@ theorem exists_not_le_centralizer {m a0 r0 : ℕ} (hD : Data10212 T L I m a0 r0)
       ¬ conjSubgroup X g ⊓ fsuM T L ≤ Subgroup.centralizer (fsuVM T L I : Set G) := by
   have hV := SecA.isElemAbelian_fsuVM h
   have hV2 : IsPGroup 2 (conjSubgroup (fsuVM T L I) g) :=
-    isPGroup_conjSubgroup (B2F.isPGroup_of_isElemAbelian hV) g
+    isPGroup_conjSubgroup (G92.isPGroup_two_of_elem hV) g
   by_contra hall
   push Not at hall
   have hXM : ∀ X : Subgroup G, (X = fsuUL T L I ∨ X = ⁅fsuVM T L I, CFSG.conjugate L t⁆) →
@@ -97,7 +98,7 @@ theorem exists_not_le_centralizer {m a0 r0 : ℕ} (hD : Data10212 T L I m a0 r0)
       have := conjSubgroup_mono_left g⁻¹ (V1_le_V.trans hVa)
       rwa [conjSubgroup_conj_inv, ← hKX] at this
     have hEa : IsElemAbelian 2 E :=
-      isElemAbelian_conjSubgroup (B2F.isElemAbelian_mono V1_le_V hV) g⁻¹
+      isElemAbelian_conjSubgroup (Fan86.Sigma3.elem_mono V1_le_V hV) g⁻¹
     have hr := rank_le_X hD ht hX E hEle hEa
     have hEm : m ≤ mQuot E ⊥ := by
       rw [hE, ← conjSubgroup_bot g⁻¹, mQuot_conjSubgroup]

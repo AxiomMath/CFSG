@@ -8,6 +8,7 @@ public import CFSG.ClassicalGroups.UnitaryFlag.GroupData
 import CFSG.LocalAnalysis.EvenBN.GMSK.U3Perfect
 import CFSG.Mathlib.Arithmetic.TwoPowModThree
 import CFSG.Adapters.StatedClassicalSmallOrders
+import CFSG.Mathlib.Algebra.Group.Nat.Even
 
 public section
 
@@ -77,7 +78,7 @@ theorem exists_unitarySU_model_of_isU3 {X : Type} [Group X] [Finite X] {f : ℕ}
   obtain ⟨-, F, hFld, hFfin, hF, ⟨e0⟩⟩ :=
     CFSG.Blueprint.LieModel.statedClassicalModel hX (by decide)
   have hgcd : Nat.gcd 3 (2 ^ f + 1) = 1 := by
-    have hmod : 2 ^ f % 3 = 1 := CFSG.two_pow_mod_three_of_even heven
+    have hmod : 2 ^ f % 3 = 1 := two_pow_mod_three_even heven
     have hnot : ¬ 3 ∣ 2 ^ f + 1 := by
       rw [Nat.dvd_iff_mod_eq_zero, Nat.add_mod, hmod]
       norm_num

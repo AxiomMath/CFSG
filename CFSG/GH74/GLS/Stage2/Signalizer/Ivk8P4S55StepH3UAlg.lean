@@ -14,11 +14,6 @@ open Matrix Subgroup CFSG CFSG.Assembly.LowTwoRank CFSG.LocalAnalysis.ComponentI
 
 variable {p f : ℕ} {K : Type} [Field K] (h : UnitaryFieldData p f K) {n : ℕ}
 
-theorem stdHermForm_eq_dotProduct (x y : Fin n → K) :
-    stdHermForm h n x y = (fun i => h.bar (x i)) ⬝ᵥ y := by
-  rw [stdHermForm_apply]
-  rfl
-
 theorem stdHermForm_uU {A : GL (Fin n) K} (hA : A ∈ uU h n) (x y : Fin n → K) :
     stdHermForm h n ((A : Matrix (Fin n) (Fin n) K) *ᵥ x) ((A : Matrix (Fin n) (Fin n) K) *ᵥ y) =
       stdHermForm h n x y := by
@@ -27,7 +22,7 @@ theorem stdHermForm_uU {A : GL (Fin n) K} (hA : A ∈ uU h n) (x y : Fin n → K
       ((A : Matrix (Fin n) (Fin n) K).map h.bar) *ᵥ (fun i => h.bar (x i)) := by
     funext i
     simp only [Matrix.mulVec, dotProduct, map_sum, map_mul, Matrix.map_apply]
-  rw [stdHermForm_eq_dotProduct, stdHermForm_eq_dotProduct, hbarmv, Matrix.dotProduct_mulVec,
+  rw [ComponentClassification.Burgoyne.U.stdHermForm_eq_dotProduct, ComponentClassification.Burgoyne.U.stdHermForm_eq_dotProduct, hbarmv, Matrix.dotProduct_mulVec,
     ← Matrix.vecMul_transpose, Matrix.vecMul_vecMul, hAu, Matrix.vecMul_one]
 
 theorem stdHermForm_smul_left (c : K) (x y : Fin n → K) :
@@ -57,7 +52,7 @@ theorem bar_stdHermForm (x y : Fin n → K) :
 theorem utvMat_mulVec (w : Fin n → K) (b : K) (x : Fin n → K) :
     utvMat h w b *ᵥ x = x + (b * stdHermForm h n w x) • w := by
   rw [utvMat, Matrix.add_mulVec, Matrix.one_mulVec, Matrix.smul_mulVec, vecMulVec_mulVec,
-    op_smul_eq_smul, smul_smul, stdHermForm_eq_dotProduct]
+    op_smul_eq_smul, smul_smul, ComponentClassification.Burgoyne.U.stdHermForm_eq_dotProduct]
 
 theorem utvMat_sub_one_mulVec (w : Fin n → K) (b : K) (x : Fin n → K) :
     (utvMat h w b - 1) *ᵥ x = (b * stdHermForm h n w x) • w := by
@@ -81,8 +76,8 @@ theorem utvMat_adj (w : Fin n → K) (b : K) :
 theorem utvMat_unitary {w : Fin n → K} (hw : stdHermForm h n w w = 0) {b : K}
     (hb : h.bar b = -b) : ((utvMat h w b).map h.bar)ᵀ * utvMat h w b = 1 := by
   rw [utvMat_adj, hb]
-  refine Matrix.toLin'.injective (LinearMap.ext fun x => ?_)
-  rw [Matrix.toLin'_apply, Matrix.toLin'_apply, ← Matrix.mulVec_mulVec, utvMat_mulVec,
+  refine Matrix.mulVecLin_injective (LinearMap.ext fun x => ?_)
+  rw [Matrix.mulVecLin_apply, Matrix.mulVecLin_apply, ← Matrix.mulVec_mulVec, utvMat_mulVec,
     utvMat_mulVec, Matrix.one_mulVec]
   rw [map_add, map_smul, hw, smul_eq_mul, mul_zero, add_zero, add_assoc, ← add_smul]
   ring_nf
@@ -96,7 +91,7 @@ theorem utvMat_det {w : Fin n → K} (hw : stdHermForm h n w w = 0) (b : K) :
     ext i j
     simp [vecMulVec_apply, mul_left_comm]
   rw [e, vecMulVec_eq Unit, det_one_add_replicateCol_mul_replicateRow, smul_dotProduct,
-    smul_eq_mul, ← stdHermForm_eq_dotProduct, hw, mul_zero, add_zero]
+    smul_eq_mul, ← ComponentClassification.Burgoyne.U.stdHermForm_eq_dotProduct, hw, mul_zero, add_zero]
 
 @[expose] noncomputable def utvSU {w : Fin n → K} (hw : stdHermForm h n w w = 0) {b : K}
     (hb : h.bar b = -b) : StatedSU n (p ^ f) K :=
@@ -145,7 +140,7 @@ theorem uFieldAut_mem_uElatImage (hn : 1 ≤ n) {w : Fin n → K} (φ : K ≃+* 
     funext i
     rw [hsub]
     have e := RingHom.map_mulVec (φ : K →+* K) (G - 1) (fun j => φ.symm (v j)) i
-    simp only [RingEquiv.coe_toRingHom, Function.comp_def, RingEquiv.apply_symm_apply] at e
+    simp only [RingHom.coe_coe, Function.comp_def, RingEquiv.apply_symm_apply] at e
     exact e.symm
   have hspan : ∀ u ∈ Submodule.span K {w}, (fun i => φ (u i)) ∈ Submodule.span K {w} := by
     intro u hu
@@ -223,11 +218,6 @@ theorem proj_utvSU_ne_one {w : Fin n → K} (hw0 : w ≠ 0) (hw : stdHermForm h 
     have := congrArg h.bar h0
     rwa [UnitaryFieldData.bar_bar, map_zero] at this
   exact (mul_ne_zero (mul_ne_zero hb0 hbw) hi) h5
-
-theorem exists_bar_eq_neg : ∃ b : K, b ≠ 0 ∧ h.bar b = -b := by
-  obtain ⟨c, hc⟩ := h.exists_bar_ne
-  refine ⟨c - h.bar c, sub_ne_zero.mpr (Ne.symm hc), ?_⟩
-  rw [map_sub, UnitaryFieldData.bar_bar, neg_sub]
 
 theorem exists_isotropic_prime (hn : 3 ≤ n) :
     ∃ w : Fin n → K, w ≠ 0 ∧ stdHermForm h n w w = 0 ∧ ∀ φ : K ≃+* K, ∀ i, φ (w i) = w i := by

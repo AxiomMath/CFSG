@@ -107,10 +107,10 @@ theorem vHat_le_fixV (h1222 : Stmt12_2_2) (h1332 : Stmt13_3_2) (h1334 : A6.Stmt1
     (hyN : y ∈ Subgroup.normalizer (C.autTK : Set (MulAut (Hat V H W))))
     (hyV : ∀ v ∈ vHat V H W, y v ∈ vHat V H W) (hfpf : ∀ v ∈ vHat V H W, y v = v → v = 1) :
     vHat V H W ≤ fixV C.autTK := by
-  have : Finite (MulAut (Hat V H W)) := finite_mulAut
+  have : Finite (MulAut (Hat V H W)) := TopW.finite_mulAut
   have hMod := stmtL32NModule_of_inputs h1332 h1334
   have : IsMulCommutative ↥V := (hMod G T L V C.S.hyp.hyp C.S.hyp.fsu).1.1
-  obtain ⟨V₂, hV2⟩ := Hyp147.exists_V2 C.S.hyp (stmt13_3_2_two_of h1332) hMod h1222
+  obtain ⟨V₂, hV2⟩ := Hyp147.exists_V2 C.S.hyp (CFSG.Quasithin.H13.stmt13_3_2_two_of_stmt13_3_2 h1332) hMod h1222
   have S14 := Hyp147.set14 C.S.hyp h1222 h1332 h1334 hV2
   have hP2 : IsPGroup 2 ↥C.autTK := C.isSylowTwoOf_autTK.2.1
   have hPV : ∀ p ∈ C.autTK, ∀ x ∈ vHat V H W, p x ∈ vHat V H W := by
@@ -158,7 +158,7 @@ theorem false_of_l34
     (hP : IsPSL 3 2 2 (cStar K ⧸ Subgroup.center (cStar K))) {B : Subgroup G}
     (hB : QCrit (fsuV1 T V) V H B) (hBT : B ≤ T) : False := by
   classical
-  have : Finite (MulAut (Hat V H W)) := finite_mulAut
+  have : Finite (MulAut (Hat V H W)) := TopW.finite_mulAut
   obtain ⟨hzodd, hcard, hPsl⟩ := C.card_autK_of_isPSL34 h1222 h1332 h1334 hP
   obtain ⟨x, hxK, t, htT, hxN, hxfpf, hxt, hβ⟩ :=
     C.exists_data44 hN1 h29 h1222 h1332 h1334 hn hLie
@@ -215,7 +215,7 @@ theorem false_of_l34
     intro U hU
     refine exists_trivial_not_mem hNV ?_
     rw [relIndex_normalizer_eq_nine hU hPsyl]
-    have := card_mulAut_le_six hcardV
+    have := LocalAnalysis.UniquenessCase.PartTwo.s16h_card_mulAut_le_six hcardV
     omega
   rcases C.irr_or_d310Two h310 h1222 h1332 h1334 hB hBT with hirr | ⟨Vs, h2⟩
   · rcases natural_or_nine C.hexp (C.b4Hyp hA21 h1222 h1332 h1334 hirr) le_rfl hPsl
@@ -268,7 +268,7 @@ theorem lemma14_7_44_of
   · obtain ⟨-, -, -, hF918⟩ := h30 G T L V H S K hK
     have hTK : T ≤ Subgroup.normalizer (K : Set G) := (Setting147.TH' S).trans hKn
     have hHeq' : conjClosure K T ⊔ (l1 T L V ⊔ T) = H := by
-      rw [conjClosure_T_eq_self hTK]
+      rw [L1295B.conjClosure_eq hTK]
       exact hHeq.symm
     rw [hHeq'] at hF918
     obtain ⟨W, hW⟩ := exists_topW S hF918.toHypF98

@@ -40,7 +40,7 @@ public theorem secondCase_linear_conjugate_P_centralizer_FU_eq
       calc
         h * c.t = (h * c.t * h⁻¹) * h := by group
         _ = c.t * h := by rw [hfix]
-    exact (le_normalizer_of_isNormalIn
+    exact (le_normalizer_of_isNormalIn_local
       (centralizerSetup_FU_isNormalIn_H c)) hh
   have hP : (Subgroup.centralizer (od.P : Set G)) ⊓ c.FU =
       od.F ⊔ od.K0 :=

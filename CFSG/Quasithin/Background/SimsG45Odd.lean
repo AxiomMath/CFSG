@@ -1,6 +1,7 @@
 module
 
 public import Mathlib.LinearAlgebra.Semisimple
+import CFSG.Mathlib.LinearAlgebra.AffineSpace.MidpointZero
 
 public section
 
@@ -11,14 +12,6 @@ open Polynomial
 variable {F : Type} [Field F] {V : Type} [AddCommGroup V] [Module F V]
 
 namespace OddAux
-
-theorem bilin_symm [CharP F 2] (B : LinearMap.BilinForm F V) (halt : ∀ x, B x x = 0) (x y : V) :
-    B y x = B x y := by
-  have h := halt (x + y)
-  simp only [map_add, LinearMap.add_apply, halt, zero_add, add_zero] at h
-  have h' : B y x = -B x y := by linear_combination h
-  rw [h']
-  exact CharTwo.neg_eq (B x y)
 
 theorem isSemisimple_transv_mul [CharP F 2] (B : LinearMap.BilinForm F V)
     (halt : ∀ x, B x x = 0) {u w : V} {c d : F} (hc : c ≠ 0) (hd : d ≠ 0)
@@ -126,14 +119,14 @@ theorem odd_orderOf_of_isSemisimple [CharP F 2] [FiniteDimensional F V] [Finite 
     refine ⟨2, ?_⟩
     ext v
     simp only [pow_two, mul_apply_eq_comp, LinearMap.sub_apply, map_sub,
-      one_apply_eq_self, LinearMap.zero_apply, LinearEquiv.coe_coe, hv]
+      one_apply_eq_self, LinearMap.zero_apply, LinearEquiv.coe_toLinearMap, hv]
     linear_combination (norm := module) (h2v v) - (h2v (h v))
   have hzero := Module.End.eq_zero_of_isNilpotent_isSemisimple hnil hH1ss
   apply hne
   ext v
   have := LinearMap.congr_fun hzero v
   simp only [LinearMap.sub_apply, one_apply_eq_self, LinearMap.zero_apply,
-    LinearEquiv.coe_coe] at this
+    LinearEquiv.coe_toLinearMap] at this
   exact sub_eq_zero.mp this
 
 end OddAux

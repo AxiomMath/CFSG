@@ -352,13 +352,6 @@ theorem cyclicGenerator_sq_zpowers_comm {α : CentralExtension F b m hm heven}
   obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.mp hα
   exact (Commute.zpow_left (cyclicGenerator_sq_comm F b m hm heven g) k).eq
 
-theorem unipotentElement_injective :
-    Function.Injective (unipotentElement F b m hm heven) := by
-  intro s t h
-  have h0 := congrArg (fun g : CentralExtension F b m hm heven => g • (some 0 : Omega F)) h
-  simp only [unipotentElement_smul_some, zero_add, Option.some.injEq] at h0
-  exact h0
-
 theorem unipotentElement_pow (s : F) (n : ℕ) :
     unipotentElement F b m hm heven s ^ n = unipotentElement F b m hm heven (n * s) := by
   induction n with

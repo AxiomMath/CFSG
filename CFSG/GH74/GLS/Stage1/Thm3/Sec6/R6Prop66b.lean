@@ -3,6 +3,10 @@ module
 public import CFSG.GH74.GLS.Stage1.Thm3.Sec6.R6Prop66
 public import CFSG.GH74.GLS.Stage1.Thm3.Sec6.R6Quat
 public import CFSG.GH74.GLS.Stage1.Thm3.Sec6.Statements
+import CFSG.Mathlib.Algebra.Group.Defs
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Lattice_2
 
 public section
 
@@ -28,12 +32,12 @@ theorem quat_Q (hII : II4_4_4_center) (hq : II4_4_quat) (hQN : Quat_normal_index
     obtain ⟨n, hn⟩ := hP₂q
     obtain ⟨a, b, hab⟩ := quat_noncomm_group hn
     apply hab
-    have := comm_of_isCyclic hc ⟨a, hP₂Q a.2⟩ ⟨b, hP₂Q b.2⟩
+    have := mulComm_of_isCyclic hc ⟨a, hP₂Q a.2⟩ ⟨b, hP₂Q b.2⟩
     have e : (a : G) * (b : G) = (b : G) * (a : G) := congrArg Subtype.val this
     exact Subtype.ext e
   have hquat : ∃ n, IVK.IsQuaternionTwoGroup ↥(Qof S K₁) n :=
     quat_of_unique_invol hQp (fun a ha ha2 ha1 =>
-      eq_z_of_mem_Qof hM (Or.inl rfl) hb h.orderOf_z ha (orderOf_eq_two_of_mul_self_eq_one ha2 ha1)) hnc
+      eq_z_of_mem_Qof hM (Or.inl rfl) hb h.orderOf_z ha (orderOf_eq_two' ha2 ha1)) hnc
   refine ⟨hquat, ?_⟩
   refine hQN G (Qof S K₁) (Pof S K₂) hP₂Q ?_ hquat hP₂q
   intro x hx y hy
@@ -109,11 +113,11 @@ theorem prop_6_6 (hII : II4_4_4_center) (hq : II4_4_quat) (hQN : Quat_normal_ind
         push Not at hcon
         have hX₁P : Pof S K₁ ⊔ Qof S K₁ ≤ Pz S z := by
           rw [Pz_eq h, Pm_eq_sup hM]
-          exact sup_le le_sup_left (fun x hx => mem_sup_right (hcon x hx))
+          exact sup_le le_sup_left (fun x hx => Subgroup.mem_sup_right (hcon x hx))
         have := Subgroup.relIndex_eq_one.2 hX₁P
         omega
-      have hqX₂ : q ∈ Pof S K₂ ⊔ Qof S K₂ := heq ▸ mem_sup_right hqQ
-      obtain ⟨p₂, hp₂, q₂, hq₂, hq⟩ := Sec4.M.mem_sup_of_commute
+      have hqX₂ : q ∈ Pof S K₂ ⊔ Qof S K₂ := heq ▸ Subgroup.mem_sup_right hqQ
+      obtain ⟨p₂, hp₂, q₂, hq₂, hq⟩ := HardMathSupport.Solomon.Coordinator.i224_mem_sup_of_comm
         (fun a ha c hc => comm_Pof_Qof hM (Or.inr rfl) ha hc) hqX₂
       have hq₂Q₁ : q₂ ∈ Qof S K₁ := by
         have hp₂Q : p₂ ∈ Qof S K₁ := Pof_le_Qof hM (Or.inr ⟨rfl, rfl⟩) hp₂

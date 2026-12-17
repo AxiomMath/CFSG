@@ -2,6 +2,7 @@ module
 
 public import CFSG.LargeExtraspecial.S63CD4At
 public import CFSG.Blueprint.Catalog
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -19,7 +20,7 @@ structure AdmAt {H : Type*} [Group H] (s : H) (N : Subgroup H) : Prop where
 
 theorem AdmAt.map {H H' : Type*} [Group H] [Group H'] (e : H ≃* H') {s : H} {N : Subgroup H}
     (h : AdmAt s N) : AdmAt (e s) (N.map e.toMonoidHom) := by
-  have hC := map_centralizer_singleton e s
+  have hC := map_centralizer_singleton_eq e s
   have hf : Function.Injective e.toMonoidHom := e.injective
   refine ⟨?_, ?_, h.isPGroup.map _, ⟨s, h.mem, rfl⟩, ?_, ?_⟩
   · rw [← hC]

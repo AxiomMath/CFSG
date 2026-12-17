@@ -33,17 +33,7 @@ section Cube
 
 variable {K : Type} [Field K]
 
-theorem d4Graph_zero : d4Graph K 0 = 1 :=
-  MulEquiv.ext fun h => Subtype.ext (by
-    rw [coe_d4Graph, pow_zero, one_mul, inv_one, mul_one]; rfl)
-
-theorem d4Rho_pow_three : d4Rho ^ 3 = 1 := by
-  unfold d4Rho TwistTag.perm
-  decide +kernel
-
 theorem exactPerm_D4 (ε : ℕ) : exactPerm Tag.D4 ε = 1 := rfl
-
-theorem exactQ_D4 (ε : ℕ) : exactQ Tag.D4 K ε = 1 := rfl
 
 theorem exists_pow_adjX [Finite K] (a : Fin Tag.D4.rank → Kˣ) (σ : K ≃+* K) (ε : ℕ) (n : ℕ) :
     ∃ u : Fin Tag.D4.rank → K, ∀ (j : Fin Tag.D4.rank) (c : K),
@@ -84,7 +74,7 @@ theorem cube_normal_form_sigma_cube [Finite K] {g : adjointGroup Tag.D4 K}
   have hβ3 := pow_three_eq_conj_of_conj_mul_pow_three hα
   obtain ⟨b, hb⟩ := exists_conj_eq_exactNormalAut_diag (hβ3 ▸ pow_mem hA 3)
   obtain ⟨u, hu⟩ := exists_pow_adjX a σ ε 3
-  have hπ : (d4Rho ^ ε) ^ 3 = 1 := by rw [pow_right_comm, d4Rho_pow_three, one_pow]
+  have hπ : (d4Rho ^ ε) ^ 3 = 1 := by rw [pow_right_comm, CFSG.HardMathSupport.Lang.D4Three.d4Rho_pow_three', one_pow]
   have hc : ∀ (j : Fin Tag.D4.rank) (c : K), u j * (σ ^ 3) c = (b j : K) * c := by
     intro j c
     have h1 := hu j c
@@ -109,7 +99,7 @@ theorem coe_conj_normal_form_one (g : adjointGroup Tag.D4 K) (a : Fin Tag.D4.ran
     have e1 : (1 : K ≃+* K).toRingHom = RingHom.id K := RingHom.ext fun _ => rfl
     rw [e1]
     exact Units.ext (entrywise_id (R := K) _)
-  rw [d4Graph_zero, MulAut.mul_apply, MulAut.mul_apply, MulAut.conj_apply, MulAut.one_apply,
+  rw [Dickson.LocalTwoBalance.Cross.d4Graph_zero_f, MulAut.mul_apply, MulAut.mul_apply, MulAut.conj_apply, MulAut.one_apply,
     Subgroup.coe_mul, Subgroup.coe_mul, Subgroup.coe_inv, coe_exactNormalAut, exactQ_D4, h1]
   group
 

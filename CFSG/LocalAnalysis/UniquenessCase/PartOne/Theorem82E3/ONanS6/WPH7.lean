@@ -2,7 +2,6 @@ module
 
 public import CFSG.GroupTheory.Frattini.PSubgroupLift
 public import CFSG.GroupTheory.ThreeTranspositions.QuotientLift
-public import CFSG.Mathlib.GroupTheory.ClosureSubgroupOf
 public import CFSG.RankThree.PartTwo.Sec4.HeringK419OneFieldE9
 public import CFSG.LocalAnalysis.UniquenessCase.PartOne.Theorem82E3.ONanS6.WPF9I
 public import CFSG.LocalAnalysis.UniquenessCase.PartOne.Theorem82E3.ONanS6.WPH2
@@ -10,6 +9,11 @@ public import CFSG.LocalAnalysis.UniquenessCase.PartOne.Theorem82E3.ONanS6.WPH6
 import CFSG.LocalAnalysis.UniquenessCase.PartOne.Theorem82.KInputs811K3Holds
 import CFSG.LocalAnalysis.StronglyEmbedded.Normalizer
 public import CFSG.HardMathSupport.Solomon.Coordinator.ONCSylow
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Mathlib.GroupTheory.IsSubnormal
+import CFSG.Shared.LocalAnalysis.SectionRank.PRank_3
+import CFSG.Shared.Mathlib.GroupTheory.Index
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -40,7 +44,7 @@ theorem Step42Opp_holds'
   have hSH : {y : G | y ∈ Ia c x ∧ orderOf y = 3} ⊆ (pH x : Set G) := by
     intro y hy
     exact (Ia_le c x hy.1).2
-  rw [Subgroup.closure_subgroupOf hSH, MonoidHom.map_closure]
+  rw [closure_subgroupOf hSH, MonoidHom.map_closure]
   refine (Subgroup.closure_le (Opp 3 (⊤ : Subgroup (pX x)))).mpr ?_
   rintro z ⟨y, hy, rfl⟩
   rw [Set.mem_preimage] at hy
@@ -142,47 +146,6 @@ theorem frame_commutator_le_Zs_wPH7 (c : Ctx82E3 D)
   have hcommG := congrArg (fun u : ↥c.L => (u : G)) hcommL
   change ⁅x, y⁆ * z = z * ⁅x, y⁆ at hcommG
   exact hcommG.symm
-
-theorem card_inf_L_of_onan_wPH7 (c : Ctx82E3 D)
-    (hON : ThreeCover (fun Y _ => IsSpor Y .ONan) c.Lbar)
-    {P : Subgroup G} (hP : CFSG.ABGLocalTools.IsSylowOf 3 P D.M) :
-    Nat.card ↥(P ⊓ c.L) = 3 ^ 5 := by
-  classical
-  let : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
-  let N : Subgroup ↥c.L := CFSG.Open.pCore 2 ↥c.L
-  let π : ↥c.L →* c.Lbar := QuotientGroup.mk' N
-  let Q : Subgroup G := P ⊓ c.L
-  let Y : Subgroup ↥c.L := Q.subgroupOf c.L
-  have hQsyl : CFSG.ABGLocalTools.IsSylowOf 3 Q c.L :=
-    hP.inf_of_le_normalizer c.hyp81.1 c.le_normalizer_L
-  obtain ⟨Q', hQ'⟩ := hQsyl.exists_sylow_eq_subgroupOf
-  let S : Sylow 3 c.Lbar := Q'.mapSurjective (QuotientGroup.mk'_surjective N)
-  have hScoe : (S : Subgroup c.Lbar) = Y.map π := by
-    rw [Sylow.coe_mapSurjective, hQ']
-  have hQ3 : IsPGroup 3 Q := hQsyl.isPGroup
-  have hQsub3 : IsPGroup 3 Y := hQ3.comap_subtype
-  have hN2 : IsPGroup 2 N := CFSG.pCore_isPGroup
-  have hYdisj : Y ⊓ N = ⊥ :=
-    (IsPGroup.disjoint_of_ne 3 2 (by norm_num) Y N hQsub3 hN2).eq_bot
-  have hHat : CFSG.HardMathSupport.Solomon.LocalBalance.IsHatON c.Lbar := by
-    obtain ⟨hq, hZ, ⟨e⟩⟩ := hON
-    obtain ⟨b⟩ := CFSG.Sporadic.Bridge.ON.nonempty_mulEquiv
-    have b' : CFSG.Blueprint.NativeSporadic.Carrier .ONan ≃*
-        (TauCeti.CFSGIndex.sporadic TauCeti.SporadicName.ONan).Group := b
-    exact ⟨hq.1, hZ, ⟨e.trans b'⟩⟩
-  have hcardS : Nat.card (S : Subgroup c.Lbar) = 3 ^ 5 :=
-    (CFSG.HardMathSupport.Solomon.Coordinator.inputONSylow_holds c.Lbar hHat S).1
-  have h1 : Nat.card ↥Q = Nat.card ↥Y :=
-    (Nat.card_congr (Subgroup.subgroupOfEquivOfLe hQsyl.le).toEquiv).symm
-  have h2 : Nat.card ↥(Y.map π) = Nat.card ↥Y := by
-    apply CFSG.Walter.Suzuki.card_map_of_inf_ker_eq_bot
-    rw [QuotientGroup.ker_mk']
-    exact hYdisj
-  have h3 : Nat.card (S : Subgroup c.Lbar) = Nat.card ↥(Y.map π) := by rw [hScoe]
-  calc Nat.card ↥Q = Nat.card ↥Y := h1
-    _ = Nat.card ↥(Y.map π) := h2.symm
-    _ = Nat.card (S : Subgroup c.Lbar) := h3.symm
-    _ = 3 ^ 5 := hcardS
 
 theorem exists_E27_of_onan_wPH7
     (c : Ctx82E3 D) (hON : ThreeCover (fun Y _ => IsSpor Y .ONan) c.Lbar)
@@ -419,7 +382,7 @@ theorem propositionH_step2'_wPH7
     intro htop
     have : IsSimpleGroup G := D.standing.simple
     have hcenter : Subgroup.center G = ⊥ :=
-      CFSG.AGLEmbedding.center_eq_bot_of_isSimpleGroup_nonabelian D.standing.nonab
+      GorensteinWalter.Helpers.center_eq_bot_of_noncommutative D.standing.nonab
     have hxcenter : x ∈ Subgroup.center G := by
       rw [Subgroup.mem_center_iff]
       intro g
@@ -700,20 +663,6 @@ theorem not_isStronglyPEmbedded_of_normal_pQuotient_wPH7 {Y : Type} [Group Y] [F
   obtain ⟨g, hg⟩ := hS.exists_conj_ge hQsyl
   exact hcore (CFSG.RankThree.PartOne.StrongP.conjSub g S) (hS.conj g) (hEQ.trans hg)
 
-theorem not_isCyclic_of_isElemAbelian_card_nine_wPH7_wPH7 {Q : Type*} [Group Q]
-    {E : Subgroup Q} (hE : IsElemAbelian 3 E) (hcard : Nat.card E = 9) :
-    ¬ IsCyclic ↥E := by
-  intro hCyc
-  obtain ⟨g, hg⟩ := IsCyclic.exists_generator (α := ↥E)
-  have htop : Subgroup.zpowers g = ⊤ := by
-    ext x
-    exact ⟨fun _ => Subgroup.mem_top x, fun _ => hg x⟩
-  have hgen : orderOf g = 9 := by
-    rw [← Nat.card_zpowers, htop, Subgroup.card_top, hcard]
-  have hg3 : g ^ 3 = 1 := Subtype.ext (by simpa using hE.2 (g : Q) g.2)
-  have hle : orderOf g ≤ 3 := orderOf_le_of_pow_eq_one (by norm_num : 0 < 3) hg3
-  omega
-
 theorem exists_elemAbelian_card_nine_of_isTripleCover_wPH7 {Q : Type*} [Group Q] [Finite Q]
     (hT : CFSG.RankThree.PartTwo.Sec4.IsTripleCover Q (alternatingGroup (Fin 6))) :
     ∃ E : Subgroup Q, IsElemAbelian 3 E ∧ Nat.card E = 9 := by
@@ -739,7 +688,7 @@ theorem exists_elemAbelian_card_nine_of_isTripleCover_wPH7 {Q : Type*} [Group Q]
   let R : Subgroup Q := E.comap φ
   have hRmap : R.map φ = E := Subgroup.map_comap_eq_self_of_surjective hφ E
   have hRcard : Nat.card R = 3 * Nat.card E := by
-    have h := CFSG.GroupTheory.card_comap_eq_card_ker_mul_card φ hφ E
+    have h := Semidihedral.FixedFieldCentralizer.preimage_card φ hφ E
     rw [hkerφ, hZcard] at h
     exact h
   have hRp : IsPGroup 3 ↥R := by
@@ -779,7 +728,7 @@ theorem exists_elemAbelian_card_nine_of_isTripleCover_wPH7 {Q : Type*} [Group Q]
         obtain ⟨x, hx, hxy⟩ := Subgroup.mem_map.mp y.2
         exact ⟨⟨x, hx⟩, Subtype.ext hxy⟩)
     rw [hRmap] at hmapcyc
-    exact not_isCyclic_of_isElemAbelian_card_nine_wPH7_wPH7 hEel hEcard hmapcyc
+    exact PartTwo.s15_Three_not_isCyclic_card9 hEel hEcard hmapcyc
   obtain ⟨B, hB, hBel, hBcard⟩ :=
     CFSG.Quasithin.A1c.exists_isElemAbelian_card_sq (p := 3) (by norm_num) hRp hRnc
   exact ⟨B, hBel, hBcard⟩
@@ -838,15 +787,6 @@ theorem exists_elemAbelian_card_nine_of_quotient_wPH7 {Y : Type*} [Group Y] [Fin
     CFSG.GroupTheory.isElemAbelian_sup_zpowers_of_commute (r := 3) hxcard hy hyx hcomm'
   exact ⟨Subgroup.zpowers x ⊔ Subgroup.zpowers y, hel, hcard⟩
 
-theorem map_inf_comap_eq_wPH7_wPH7 {A B : Type*} [Group A] [Group B] (f : A →* B)
-    (W : Subgroup A) (J : Subgroup B) : (W ⊓ J.comap f).map f = W.map f ⊓ J := by
-  ext x
-  constructor
-  · rintro ⟨w, ⟨hw, hwJ⟩, rfl⟩
-    exact ⟨⟨w, hw, rfl⟩, hwJ⟩
-  · rintro ⟨⟨w, hw, rfl⟩, hJ⟩
-    exact ⟨w, ⟨hw, hJ⟩, rfl⟩
-
 theorem map_conjSub_wPH7_wPH7 {A B : Type*} [Group A] [Group B] (f : A →* B) (g : A)
     (T : Subgroup A) :
     (CFSG.RankThree.PartOne.StrongP.conjSub g T).map f =
@@ -871,7 +811,7 @@ theorem stronglyPEmbedded_comap_of_surjective_wPH7 {A B : Type*} [Group A] [Grou
   have himgT : T.map f = S := Subgroup.map_comap_eq_self_of_surjective hf S
   have hcardT : Nat.card T = Nat.card f.ker * Nat.card S := by
     rw [hT]
-    exact CFSG.GroupTheory.card_comap_eq_card_ker_mul_card f hf S
+    exact Semidihedral.FixedFieldCentralizer.preimage_card f hf S
   refine ⟨?_, ?_, ?_⟩
   · intro htop
     apply hS.1
@@ -884,7 +824,7 @@ theorem stronglyPEmbedded_comap_of_surjective_wPH7 {A B : Type*} [Group A] [Grou
         S ⊓ CFSG.RankThree.PartOne.StrongP.conjSub (f g) S := by
       have h1 : (CFSG.RankThree.PartOne.StrongP.conjSub g T).map f =
           CFSG.RankThree.PartOne.StrongP.conjSub (f g) (T.map f) := map_conjSub_wPH7_wPH7 f g T
-      rw [inf_comm, map_inf_comap_eq_wPH7_wPH7 f (CFSG.RankThree.PartOne.StrongP.conjSub g T) S,
+      rw [inf_comm, map_inf_comap_eq f (CFSG.RankThree.PartOne.StrongP.conjSub g T) S,
         hT, h1, himgT, inf_comm]
     let D : Subgroup A := T ⊓ CFSG.RankThree.PartOne.StrongP.conjSub g T
     let I : Subgroup B := S ⊓ CFSG.RankThree.PartOne.StrongP.conjSub (f g) S
@@ -917,7 +857,7 @@ theorem stronglyPEmbedded_comap_of_surjective_wPH7 {A B : Type*} [Group A] [Grou
           exact MonoidHom.mem_ker.mp (Subgroup.mem_subgroupOf.mp hx)
       rw [hkereq, Nat.card_congr (Subgroup.subgroupOfEquivOfLe hker_le_D).toEquiv]
     have hcardD : Nat.card D = Nat.card f.ker * Nat.card I := by
-      have h := CFSG.GroupTheory.card_comap_eq_card_ker_mul_card φ hφ (⊤ : Subgroup ↥I)
+      have h := Semidihedral.FixedFieldCentralizer.preimage_card φ hφ (⊤ : Subgroup ↥I)
       have h' : Nat.card D = Nat.card φ.ker * Nat.card I := by
         simpa [Subgroup.comap_top] using h
       rwa [hkerφ] at h'

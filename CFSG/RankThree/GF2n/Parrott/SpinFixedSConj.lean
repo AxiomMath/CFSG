@@ -1,6 +1,7 @@
 module
 
 public import CFSG.RankThree.GF2n.Parrott.SpinFixedS
+import CFSG.Shared.Certificates.Data.ParrottSpin
 
 public section
 
@@ -37,7 +38,7 @@ private theorem ncard_le_length_of_bitmask {P : V → Prop} (L : List ℕ)
   have hsub : {v : V | P v} ⊆ ((L.toFinset.image vecOfNat : Finset V) : Set V) := by
     intro v hv
     have h1 := hL v hv
-    have h2 : bitmask v < 256 := bitmask_lt v
+    have h2 : bitmask v < 256 := SpinFaithful.bitmask_lt v
     simp only [Finset.coe_image, Set.mem_image, Finset.mem_coe, List.mem_toFinset]
     refine ⟨bitmask v, h1, ?_⟩
     apply bitmask_injective
@@ -171,10 +172,6 @@ private theorem ite_wordElt (c : Prop) [Decidable c] {g : A45} {w : List (Fin 3 
   · exact h
   · rfl
 
-private theorem v_add_self (x : V) : x + x = 0 := by
-  funext i
-  exact CharTwo.add_self_eq_zero (x i)
-
 private theorem q_eq_cast (v : V) : q v = ((qTab.getD (bitmask v) 0 : ℕ) : ZMod 2) := by
   rw [← q_val_eq_qTab, ZMod.natCast_zmod_val]
 
@@ -235,7 +232,7 @@ private theorem ncard_fix_eUV_le : {v : V | ∀ s ∈ eUVQA45, SpinFixes s v}.nc
         (Set.mem_insert_of_mem _ (Set.mem_insert _ _)))
       rw [spinFixes_iff, map_mul, colsOf_mul, cols_uA, cols_vA] at h1
       rw [spinFixes_iff, cols_alA] at h2
-      exact fix_uv_al_check _ (bitmask_lt v) h1 h2)
+      exact fix_uv_al_check _ (SpinFaithful.bitmask_lt v) h1 h2)
   exact h
 
 private theorem ncard_fix_eV_le : {v : V | ∀ s ∈ eVQA45, SpinFixes s v}.ncard ≤ 4 := by
@@ -249,7 +246,7 @@ private theorem ncard_fix_eV_le : {v : V | ∀ s ∈ eVQA45, SpinFixes s v}.ncar
       rw [spinFixes_iff, cols_vA] at h1
       rw [spinFixes_iff, cols_uA] at h2
       rw [spinFixes_iff, cols_tA] at h3
-      exact fix_v_u_t_check _ (bitmask_lt v) ⟨h1, h2, h3⟩)
+      exact fix_v_u_t_check _ (SpinFaithful.bitmask_lt v) ⟨h1, h2, h3⟩)
   exact h
 
 section Fixed16
@@ -503,7 +500,7 @@ private theorem eps_on_C (ε : V → ZMod 2)
   have hw : c + compV k ∈ spinFixS := by
     refine (fixesS_iff _).2 ?_
     rw [bitmask_add, bitmask_compV, ← hk]
-    exact coset_check _ (bitmask_lt c) ((fixesT_iff c).1 hc)
+    exact coset_check _ (SpinFaithful.bitmask_lt c) ((fixesT_iff c).1 hc)
   have hc' : c = (c + compV k) + compV k := by
     rw [add_assoc, v_add_self, add_zero]
   have h1 : ε c = ε (compV k) := by
@@ -546,7 +543,7 @@ theorem exists_conj_cover_of_fixes_tA (ε : V → ZMod 2)
   have hqv : ((qTab.getD (bitmask v) 0 : ℕ) : ZMod 2) =
       epsOf (ε (vecOfNat c1m)) (ε (vecOfNat c2m)) (bitmask v) :=
     (q_eq_cast v).symm.trans (hq.trans (eps_on_C ε hadd hW v hv))
-  obtain ⟨i, hi⟩ := cover_check _ _ (bitmask v) (bitmask_lt v) ((fixesT_iff v).1 hv) hqv
+  obtain ⟨i, hi⟩ := cover_check _ _ (bitmask v) (SpinFaithful.bitmask_lt v) ((fixesT_iff v).1 hv) hqv
   refine ⟨aElt i, aElt_conj_mem i, fun u hu => ?_⟩
   have hx : SpinFixes tA (((rhoA (aElt i) : GL8) : Mat8) *ᵥ u) :=
     spinFixes_mulVec_of_conj ((mem_spinFixS_iff u).1 hu _ (aElt_conj_mem i))
@@ -555,7 +552,7 @@ theorem exists_conj_cover_of_fixes_tA (ε : V → ZMod 2)
     rw [← bapply_colsOf, ← spinMat_apply]
     exact congrArg (fun A => bapply A (bitmask u)) (colsOf_spinMat_word (aWord i))
   rw [eps_on_C ε hadd hW _ hx, b_eq_cast, hbm]
-  exact hi _ ((fixesS_iff_mem_wMasks _ (bitmask_lt u)).1 ((fixesS_iff u).1 hu))
+  exact hi _ ((fixesS_iff_mem_wMasks _ (SpinFaithful.bitmask_lt u)).1 ((fixesS_iff u).1 hu))
 
 end Cover
 

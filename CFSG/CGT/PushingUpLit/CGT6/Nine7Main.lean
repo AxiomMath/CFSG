@@ -1,6 +1,9 @@
 module
 
 public import CFSG.CGT.PushingUpLit.CGT6.Nine7Five
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.FieldTheory.Normal.Defs_2
 
 public section
 
@@ -38,8 +41,8 @@ theorem delta_normalizer_eq_Dgrp {A : Subgroup G} (hA : QS A) (hs : Star A) :
     have hnorm : Subgroup.normalizer (A : Set G) ≤
         Subgroup.normalizer (Subgroup.centralizer (A : Set G) : Set G) := by
       intro g hg
-      apply mem_normalizer_of_conjugate_eq
-      rw [conjugate_centralizer, conjugate_eq_of_mem_normalizer hg]
+      apply Glue.mem_normalizer_of_conjugate_eq'
+      rw [OddStandard.ChengHeld.conjugate_centralizer, conjugate_eq_of_mem_normalizer hg]
     have hN : IsCompIn B (Subgroup.normalizer (A : Set G)) :=
       hC.trans (Subgroup.normal_subgroupOf_of_le_normalizer hnorm).isSubnormal
         (Subgroup.centralizer_le_normalizer _)
@@ -63,21 +66,6 @@ theorem eq_of_card_two {α : Type} [Finite α] (h : Nat.card α = 2) {x y z : α
     simp [hxy, hxz]
   have := Finset.card_le_univ ({x, y, z} : Finset α)
   omega
-
-omit [Finite G] in
-theorem orderOf_mul_involutions {z₁ z₂ : G} (h₁ : orderOf z₁ = 2) (h₂ : orderOf z₂ = 2)
-    (hc : z₁ * z₂ = z₂ * z₁) (hne : z₁ ≠ z₂) : orderOf (z₁ * z₂) = 2 := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have h1 : z₁ ^ 2 = 1 := by rw [← h₁]; exact pow_orderOf_eq_one z₁
-  have h2 : z₂ ^ 2 = 1 := by rw [← h₂]; exact pow_orderOf_eq_one z₂
-  refine orderOf_eq_prime ?_ ?_
-  · rw [(Commute.mul_pow (show Commute z₁ z₂ from hc)), h1, h2, one_mul]
-  · intro h
-    apply hne
-    have h3 : z₁ = z₂⁻¹ := eq_inv_of_mul_eq_one_left h
-    rw [h3]
-    have : z₂ * z₂ = 1 := by rw [← pow_two]; exact h2
-    exact inv_eq_of_mul_eq_one_right this
 
 end Delta
 
@@ -156,7 +144,7 @@ theorem nine_seven_star (h5 : GSThmB.AschbacherTheorem5Input) (hK : AschbacherKn
   · rw [delta_normalizer_eq_Dgrp hA hs, hD, hx]
   · exact le_antisymm hrank.1 (by
       obtain ⟨t, ht, ht2⟩ := hAinv
-      exact one_le_pRank_of_involution ht ht2)
+      exact GrSLit.ASHe.one_le_openPRank_of_mem ht ht2)
   · intro a ha hAa
     rw [← hx, ← hD]
     exact delta_le_Dgrp hA (isCompIn_centralizer_involution hA hs ha hAa)
@@ -183,13 +171,13 @@ theorem nine_seven_star (h5 : GSThmB.AschbacherTheorem5Input) (hK : AschbacherKn
       rw [← hx]
       exact ⟨z₁, hz₁2, hz₁, hz₂, hz₁c, hz₂c⟩
     · exfalso
-      have hc12 : z₁ * z₂ = z₂ * z₁ := mul_comm_of_commutator_eq_bot hcomm hz₁ hz₂
+      have hc12 : z₁ * z₂ = z₂ * z₁ := comm_of_commutator_eq_bot hcomm hz₁ hz₂
       have hZ : z₁ * z₂ ∈ Subgroup.center G := hcen.resolve_left hzz
-      refine h3 (z₁ * z₂) (orderOf_mul_involutions hz₁2 hz₂2 hc12 hzz) ?_ hZ
+      refine h3 (z₁ * z₂) (orderOf_mul_of_commute hz₁2 hz₂2 hc12 hzz) ?_ hZ
       intro y hy
-      rw [mem_centralizer_single]
+      rw [sixK_mem_cent_iff]
       have h1 : y * z₁ = z₁ * y := Subgroup.mem_centralizer_iff.1 hz₁c y hy
-      have h2 : y * z₂ = z₂ * y := mul_comm_of_commutator_eq_bot hcomm hy hz₂
+      have h2 : y * z₂ = z₂ * y := comm_of_commutator_eq_bot hcomm hy hz₂
       calc z₁ * z₂ * y = z₁ * (z₂ * y) := by group
         _ = z₁ * (y * z₂) := by rw [h2]
         _ = (z₁ * y) * z₂ := by group

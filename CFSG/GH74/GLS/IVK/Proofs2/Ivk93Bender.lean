@@ -31,7 +31,7 @@ theorem ivk93_l216 :
 theorem ivk93_u34 :
     Ivk93Empty (fun X _ => LieModel X .PSU 3 2 2) := by
   refine ivk93_empty_of_cfg fun J _ _ hJ x _ q L₁ L₂ hc => ?_
-  have hS := CFSG.GH74.Generic.stated_of_lieModel_PSU hJ
+  have hS := Generic.BProg.B2.T4.T4OutCore.stated_PSU hJ
   obtain ⟨e⟩ := (RankTwoShapes.statedClassicalModel_PSU_three_two_iff J 2 le_rfl).1 hS
   have hB : BenderType J 2 3 _ := .unitary 2 le_rfl e
   have hcard := bender_card_centralizer_involution hB hc.mul_self_eq_one hc.ne_one

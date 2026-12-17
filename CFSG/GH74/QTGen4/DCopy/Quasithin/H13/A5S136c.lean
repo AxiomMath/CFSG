@@ -37,7 +37,7 @@ theorem lemma_13_6_26_one_F4 (h1338 : A6.Stmt13_3_8_F4) (h37 : Vol2Native.A37For
   have hYH : conjClosure K H ≤ H := conjClosure_le fun h hh k hk =>
     H.mul_mem (H.mul_mem hh (hKH hk)) (H.inv_mem hh)
   have hYperf : ⁅conjClosure K H, conjClosure K H⁆ = conjClosure K H :=
-    conjClosure_perfect (perfect_of_mem_cComp hK)
+    L827X.LBCaseBGlue2.conjClosure_commutator_glue2 (perfect_of_mem_cComp hK)
   have hYO2 : oTwoRes (conjClosure K H) = conjClosure K H := by
     rw [oTwoRes_eq_oTwoUpper]
     exact oTwoUpper_eq_of_perfect' hYperf

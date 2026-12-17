@@ -52,7 +52,7 @@ theorem asc_solvable_of_noNormalTwo (hP : S14.Asc512PbarStmt) (h58 : S14.Asc512F
       h58 G S hS g htD htM X hXM hXt hXP (AS35X.oddCore_sup_layer_eq_top hodd)
   exact AS35X.false_of_triality (hDL := subset_closure) Setting.LbarAsc_le_Mbar_X hPM
     (S.ρ_mem_DbarAsc htD htM) (fun m hm d hd => S.conj_mem_DbarAsc_L hm hd)
-    (fun d hd => Setting.mul_self_of_mem_DbarAsc_X hd) Setting.center_noInvol_X hPx.1 hPt
+    (fun d hd => asc_mul_self_of_mem hd) Setting.center_noInvol_X hPx.1 hPt
     hPn h58' hns hno2
 
 theorem asc_orderOf_mul_mem (hS : S.SixHyp) (hst : S.Asc512Standing) {g : G}

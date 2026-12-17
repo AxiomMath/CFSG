@@ -40,24 +40,9 @@ variable (S) in
 @[expose] def No295 : Prop :=
   4 ≤ CFSG.Open.pRank 3 (⊤ : Subgroup S) → ∀ x : S, orderOf x = 3 → Excl295At x
 
-omit [Finite S] in
-theorem map_centralizer_singleton {T : Type} [Group T] (e : S ≃* T) (x : S) :
-    (Subgroup.centralizer ({x} : Set S)).map e.toMonoidHom =
-      Subgroup.centralizer ({e x} : Set T) := by
-  ext y
-  rw [Subgroup.mem_map, Subgroup.mem_centralizer_singleton_iff]
-  constructor
-  · rintro ⟨z, hz, rfl⟩
-    rw [Subgroup.mem_centralizer_singleton_iff] at hz
-    simpa using hz.map e
-  · intro hy
-    refine ⟨e.symm y, ?_, by simp⟩
-    rw [Subgroup.mem_centralizer_singleton_iff]
-    simpa using hy.map e.symm
-
 theorem Excl295At.of_equiv {T : Type} [Group T] [Finite T] (e : S ≃* T) {x : S}
     (h : Excl295At (e x)) : Excl295At x := by
-  have hmap := map_centralizer_singleton e x
+  have hmap := ComponentClassification.HSFLit.map_centralizer_singleton e x
   have hback : (Subgroup.centralizer ({e x} : Set T)).map e.symm.toMonoidHom =
       Subgroup.centralizer ({x} : Set S) := by
     rw [← hmap, Subgroup.map_map]
@@ -117,27 +102,12 @@ theorem excl295At_of_elem {x : S} {E : Subgroup S} (hE : E ≤ Subgroup.centrali
     (hEa : IsElemAbelian 3 E) (hc : Nat.card E = 3 ^ 4) : Excl295At x :=
   Or.inr (Or.inl (CFSG.SectionRank.le_pRank (p := 3) (by norm_num) hE hEa hc))
 
-omit [Finite S] in
-theorem centralizer_pow_two_eq {x : S} (hx : x ^ 3 = 1) :
-    Subgroup.centralizer ({x ^ 2} : Set S) = Subgroup.centralizer ({x} : Set S) := by
-  ext g
-  simp only [Subgroup.mem_centralizer_singleton_iff]
-  have hx4 : (x ^ 2) ^ 2 = x := by
-    rw [← pow_mul, show 2 * 2 = 3 + 1 from rfl, pow_succ, hx, one_mul]
-  constructor
-  · intro h
-    have h2 : Commute g ((x ^ 2) ^ 2) := (show Commute g (x ^ 2) from h).pow_right 2
-    rw [hx4] at h2
-    exact h2
-  · intro h
-    exact (show Commute g x from h).pow_right 2
-
 theorem Excl295At.of_conj_pow {x y : S} (hx : x ^ 3 = 1) {e : ℕ} (he : e = 1 ∨ e = 2)
     (hy : IsConj y (x ^ e)) (h : Excl295At x) : Excl295At y := by
   refine Excl295At.of_isConj hy ?_
   rcases he with rfl | rfl
   · rwa [pow_one]
-  · exact Excl295At.of_centralizer_eq (centralizer_pow_two_eq hx).symm h
+  · exact Excl295At.of_centralizer_eq (cen_sq_eq hx).symm h
 
 theorem excl295At_of_ambient {G : Type} [Group G] {P : Subgroup G} [Finite ↥P] {x : G}
     (hx : x ∈ P) {J : Subgroup G} (hJ : J ≤ Subgroup.centralizer ({x} : Set G) ⊓ P)
@@ -147,13 +117,6 @@ theorem excl295At_of_ambient {G : Type} [Group G] {P : Subgroup G} [Finite ↥P]
     rw [Subgroup.mem_centralizer_singleton_iff]
     exact Subtype.ext (Subgroup.mem_centralizer_singleton_iff.1 (hJ hj).1)
   · rwa [Nat.card_congr (Subgroup.subgroupOfEquivOfLe (hJ.trans inf_le_right)).toEquiv]
-
-theorem exists_noncomm_of_isSimpleGroup {T : Type} [Group T] [Finite T] (hs : IsSimpleGroup T)
-    (hc : ¬ (Nat.card T).Prime) : ∃ a b : T, a * b ≠ b * a := by
-  by_contra h
-  push Not at h
-  let : CommGroup T := { (inferInstance : Group T) with mul_comm := h }
-  exact hc IsSimpleGroup.prime_card
 
 theorem excl295At_of_ambient_simple {G : Type} [Group G] {P : Subgroup G} [Finite ↥P] {x : G}
     (hx : x ∈ P) {J : Subgroup G} (hJ : J ≤ Subgroup.centralizer ({x} : Set G) ⊓ P)
@@ -212,15 +175,6 @@ theorem Excl295At.of_injective {H : Type} [Group H] [Finite H] (f : H →* S)
     Subtype.ext (MonoidHom.ofInjective_apply hf)
   rw [he] at h1
   exact Excl295At.of_subgroup _ h1
-
-omit [Finite S] in
-theorem card_centralizer_eq_of_isConj {x y : S} (h : IsConj x y) :
-    Nat.card (Subgroup.centralizer ({x} : Set S)) =
-      Nat.card (Subgroup.centralizer ({y} : Set S)) := by
-  obtain ⟨c, hc⟩ := isConj_iff.1 h
-  have hm := map_centralizer_singleton (MulAut.conj c) x
-  rw [MulAut.conj_apply, hc] at hm
-  rw [← hm, Subgroup.card_map_of_injective (MulAut.conj c).injective]
 
 theorem excl295At_of_mem_elem {x : S} {A : Subgroup S} (hx : x ∈ A) (hA : IsElemAbelian 3 A)
     (hc : Nat.card A = 3 ^ 4) : Excl295At x := by
@@ -288,13 +242,6 @@ section Reduction
 @[expose] def No295Spor (s : TauCeti.SporadicName) : Prop :=
   ∀ (S : Type) [Group S] [Finite S], Nonempty (S ≃* (TauCeti.CFSGIndex.sporadic s).Group) →
     No295 S
-
-theorem isElemAbelian_comap {G H : Type*} [Group G] [Group H] {f : G →* H}
-    (hf : Function.Injective f) {p : ℕ} {E : Subgroup H} (hE : IsElemAbelian p E) :
-    IsElemAbelian p (E.comap f) := by
-  refine ⟨⟨⟨fun a b => Subtype.ext (hf ?_)⟩⟩, fun y hy => hf (by rw [map_pow, hE.2 _ hy, map_one])⟩
-  have := congrArg Subtype.val (hE.1.is_comm.comm (⟨f a, a.2⟩ : E) ⟨f b, b.2⟩)
-  simpa using this
 
 theorem input29_5'Spor_of (hout : SporadicOuterLeTwo) (h : ∀ s, No295Spor s) :
     InputsMisc8.Input29_5'Spor := by
@@ -373,7 +320,7 @@ theorem input29_5'Spor_of (hout : SporadicOuterLeTwo) (h : ∀ s, No295Spor s) :
       rw [← Subgroup.card_map_of_injective L.subtype_injective, Subgroup.map_comap_eq,
         Subgroup.range_subtype, inf_of_le_right hEL]
     exact hrk.trans (CFSG.SectionRank.le_pRank (p := 3) (by norm_num) le_top
-      (isElemAbelian_comap L.subtype_injective hE) (hcard.trans hEc))
+      (StandardType.ggF4_isElemAbelian_comap L.subtype_injective hE) (hcard.trans hEc))
   have hCle : (Subgroup.centralizer ({x'} : Set ↥L)).map L.subtype ≤
       Subgroup.centralizer ({x} : Set X) := by
     intro z hz

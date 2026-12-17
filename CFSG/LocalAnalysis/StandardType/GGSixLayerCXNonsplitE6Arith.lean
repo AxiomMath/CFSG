@@ -16,14 +16,6 @@ namespace E6Nonsplit
 
 section Row
 
-theorem not_dvd_card_field_of_ne_two {K : Type} [Field K] [Finite K] [CharP K 2] {p : ℕ}
-    (hp : p.Prime) (hp2 : p ≠ 2) : ¬ p ∣ Nat.card K := by
-  have : Fintype K := Fintype.ofFinite K
-  obtain ⟨n, -, hn⟩ := FiniteField.card K 2
-  rw [Nat.card_eq_fintype_card, hn]
-  intro h
-  exact hp2 ((Nat.prime_dvd_prime_iff_eq hp Nat.prime_two).1 (hp.dvd_of_dvd_pow h))
-
 theorem exists_dvd_phi_of_dvd_ordE6 {p q : ℕ} (hp : p.Prime) (hpq : ¬ p ∣ q) (hq : 1 ≤ q)
     (hdvd : p ∣ CFSG.Open.ordE6 q) :
     ∃ m : ℕ, (m = 1 ∨ m = 2 ∨ m = 3 ∨ m = 4 ∨ m = 5 ∨ m = 6 ∨ m = 8 ∨ m = 9 ∨ m = 12) ∧

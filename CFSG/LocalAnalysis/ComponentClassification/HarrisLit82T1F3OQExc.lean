@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.HarrisLit82T1F3OQGen
 public import CFSG.LieType.Chevalley.OddExceptionalOuterTwoRank
+import CFSG.Mathlib.Algebra.Group.Defs
 
 public noncomputable section
 
@@ -32,14 +33,14 @@ theorem outNoA4_adjointGroup_odd_F4_G2 {p f : ℕ} (hp : p.Prime) (hp2 : p ≠ 2
   have : IsCyclic (K ≃+* K) := (card_ringAut_and_isCyclic hp K hK).2
   obtain ⟨-, Θ, -, -, hker, -⟩ :=
     odd_F4_and_nonexceptional_G2_automorphism_normal_form hp hp2 hf K hK τ hτ
-  exact outNoA4_of_ker_le_inner Θ mul_comm_of_isCyclic hker.le
+  exact outNoA4_of_ker_le_inner Θ comm_of_isCyclic hker.le
 
 theorem outNoA4_graphFixedRootGroup_D4 {p f : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) (hf : 1 ≤ f)
     [Finite K] (hK : Nat.card K = (p ^ f) ^ 3) (σ : K ≃+* K) (hσ : ∀ c, σ c = c ^ (p ^ f)) :
     OutNoA4 (graphFixedRootGroup TwistTag.D4 K σ.toRingHom) := by
   obtain ⟨-, -, ⟨Θ, -, -, hker, -⟩, hcyc, -⟩ :=
     odd_triality_exact_automorphism_normal_form hp hp2 hf K hK σ hσ
-  exact outNoA4_of_ker_le_inner Θ mul_comm_of_isCyclic hker.le
+  exact outNoA4_of_ker_le_inner Θ comm_of_isCyclic hker.le
 
 theorem outNoA4_twistedE6RootGroup {p f : ℕ} (hp : p.Prime) (hf : 1 ≤ f) [Finite K]
     (hK : Nat.card K = (p ^ f) ^ 2) (σ : K ≃+* K) (hσ : ∀ c, σ c = c ^ (p ^ f)) :
@@ -48,7 +49,7 @@ theorem outNoA4_twistedE6RootGroup {p f : ℕ} (hp : p.Prime) (hf : 1 ≤ f) [Fi
   have : IsCyclic (K ≃+* K) := (card_ringAut_and_isCyclic hp K hK').2
   obtain ⟨-, -, -, -, -, -, -, -, ⟨Θ, -, -, hker, -, hcube, -⟩, -⟩ :=
     twisted_E6_all_characteristic_exact_automorphism_normal_form hp hf K hK σ hσ
-  exact outNoA4_of_ker_cube Θ mul_comm_of_isCyclic hker hcube
+  exact outNoA4_of_ker_cube Θ comm_of_isCyclic hker hcube
 
 theorem outNoA4_adjointGroup_E {p f : ℕ} (hp : p.Prime) (hK : Nat.card K = p ^ f) {τ : Tag}
     (hτ : τ = .E6 ∨ τ = .E7 ∨ τ = .E8) : OutNoA4 (adjointGroup τ K) := by
@@ -64,7 +65,7 @@ theorem outNoA4_adjointGroup_E {p f : ℕ} (hp : p.Prime) (hK : Nat.card K = p ^
     · rw [det_cartan_E8] at hdvd
       exact isCyclic_of_card_dvd_prime Nat.prime_two
         ((by simpa using hdvd : Nat.card Φ.ker ∣ 1).trans (one_dvd 2))
-  exact outNoA4_of_outer_hom Φ fun a b => Prod.ext (mul_comm_of_isCyclic _ _) (mul_comm _ _)
+  exact outNoA4_of_outer_hom Φ fun a b => Prod.ext (comm_of_isCyclic _ _) (mul_comm _ _)
 
 theorem outNoA4_of_chevalleyExceptionalModel {T : Type} [Group T] {t : StatedLieTag} {p f : ℕ}
     (hT : ChevalleyExceptionalModel T t p f) (hp2 : p ≠ 2) : OutNoA4 T := by

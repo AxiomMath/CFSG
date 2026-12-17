@@ -8,6 +8,7 @@ import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec5Struct
 import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec4Orders
 import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec7Helpers2
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec3Trans
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -48,7 +49,7 @@ theorem m6e8_exists_datum (h63 : Asc82Lemma63) (hF1 : Asc82E8LayerFact)
     · rw [h]
     · rw [h]
       unfold layerCent
-      rw [inf_centralizer_eq_of_mul_centralizer c.y_mem_centralizer_Y]
+      rw [inf_centralizer_mul_of_mem c.y_mem_centralizer_Y]
   have hJ5 : IsOmega5 (layerCent Y r) := by
     rw [hlayer]
     exact hr05
@@ -67,7 +68,7 @@ theorem m6e8_exists_datum (h63 : Asc82Lemma63) (hF1 : Asc82E8LayerFact)
     have h2 := IsComponentIn.of_normal_inf_centralizer
       (L := Y) (N := centralizer ({y} : Set G)) (w := r) (J := layerCent Y r)
       c.hYc.1 hnorm h1
-    rw [centralizer_pair_eq_inf]
+    rw [l5_centralizer_pair]
     exact h2
 
 end CFSG.OddStandard.SmallF3.Omega

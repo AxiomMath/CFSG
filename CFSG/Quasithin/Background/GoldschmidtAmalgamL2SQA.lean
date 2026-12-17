@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Quasithin.Background.GoldschmidtAmalgamL2SKer
+import CFSG.Mathlib.GroupTheory.Index
 
 public section
 
@@ -14,19 +15,6 @@ namespace F6
 namespace GoldAmL2S
 
 variable {D : Type*} [Group D] {A B : Subgroup D} {z : D} {V : Subgroup D}
-
-theorem sq_mem_of_relIndex_two {H K : Subgroup D} (h2 : H.relIndex K = 2) {b : D} (hb : b ∈ K) :
-    b * b ∈ H := by
-  by_cases hbH : b ∈ H
-  · exact H.mul_mem hbH hbH
-  · obtain ⟨a, -, -, hall⟩ := Subgroup.relIndex_eq_two_iff_exists_notMem_and.mp h2
-    have hba : b * a ∈ H := (hall b hb).resolve_right hbH
-    by_contra hbb
-    have hbba : b * b * a ∈ H := (hall (b * b) (K.mul_mem hb hb)).resolve_right hbb
-    apply hbH
-    have := H.mul_mem hbba (H.inv_mem hba)
-    have e : b * b * a * (b * a)⁻¹ = b := by group
-    rwa [e] at this
 
 
 section QA
@@ -73,9 +61,9 @@ theorem Hyp2.mem_V_of_center_QA {e : D} (he : e ∈ centerOf (pCoreOf 2 A)) (he2
   have hrel := h.gold.relIndex_pCoreOf_T_left
   obtain ⟨t, htT, htQ, hall⟩ := Subgroup.relIndex_eq_two_iff_exists_notMem_and.mp hrel
   have hQT : pCoreOf 2 A ≤ A ⊓ B := h.QA_le_T
-  have hsq : t * t ∈ pCoreOf 2 A := sq_mem_of_relIndex_two hrel htT
+  have hsq : t * t ∈ pCoreOf 2 A := mul_self_mem_of_relIndex_eq_two hrel htT
   have hnorm : t ∈ Subgroup.normalizer (pCoreOf 2 A : Set D) := le_normalizer_pCoreOf 2 A htT.1
-  have he' : t * e * t⁻¹ ∈ centerOf (pCoreOf 2 A) := conj_mem_centerOf' hnorm he
+  have he' : t * e * t⁻¹ ∈ centerOf (pCoreOf 2 A) := F112R.St84.conj_mem_centerOf_tor hnorm he
   have hcQ : ∀ {q w : D}, q ∈ pCoreOf 2 A → w ∈ centerOf (pCoreOf 2 A) → q * w = w * q :=
     fun {q w} hq hw => Subgroup.mem_centralizer_iff.mp hw.2 q hq
   have hZT : ∀ {w : D}, w ∈ centerOf (pCoreOf 2 A) → t * w = w * t →

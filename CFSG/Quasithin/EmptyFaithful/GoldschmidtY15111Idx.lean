@@ -2,6 +2,7 @@ module
 
 public import CFSG.ThirdParty.QiuzhenCFSG.FeitThompson.PCore.PCore
 public import CFSG.Quasithin.Recognition.GoldschmidtBasic
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
 
 public section
 
@@ -34,7 +35,7 @@ theorem nonempty_perm_equiv_of_index_three {K : Type*} [Group K] [Finite K] {T :
     rw [← hker, Subgroup.index_ker]
   have hdvd : Nat.card ρ.range ∣ 6 := by
     have := Subgroup.card_subgroup_dvd_card ρ.range
-    rwa [gold_card_perm_fin_three] at this
+    rwa [card_perm_three] at this
   have hrel1 : T.normalCore.relIndex T ≠ 1 := fun h1 => hn (by
     have h2 : T ≤ T.normalCore := Subgroup.relIndex_eq_one.mp h1
     have heq : T.normalCore = T := le_antisymm hcoreT h2
@@ -48,7 +49,7 @@ theorem nonempty_perm_equiv_of_index_three {K : Type*} [Group K] [Finite K] {T :
   have hcard6 : Nat.card ρ.range = 6 := by rw [hrange, hidxcore, hrel2]
   have hρ : Function.Surjective ρ := by
     rw [← MonoidHom.range_eq_top]
-    exact Subgroup.eq_top_of_card_eq _ (by rw [hcard6, gold_card_perm_fin_three])
+    exact Subgroup.eq_top_of_card_eq _ (by rw [hcard6, card_perm_three])
   have hker' : ρ.ker = CFSG.Open.pCore 2 K := by
     rw [hker]
     apply le_antisymm

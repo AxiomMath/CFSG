@@ -74,3 +74,11 @@ open CFSG.KC.Enum CFSG.KS
 end CFSG.KS.SporSch.M24
 
 end
+
+namespace CFSG.KS.SporSch.M24.ActL
+open CFSG.KC.Enum
+open CFSG.KS
+
+public theorem pg_rowK (P i : Nat) : pg 24 (mask 24) P i = rowK P i := rfl
+
+end CFSG.KS.SporSch.M24.ActL

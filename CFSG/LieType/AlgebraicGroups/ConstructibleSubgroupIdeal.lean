@@ -25,7 +25,7 @@ variable {k : Type} [Field k] {A : Type} [CommRing A] [Algebra k A]
 theorem mem_pointsIdeal {S : Set (A →ₐ[k] k)} {a : A} :
     a ∈ pointsIdeal S ↔ ∀ y ∈ S, y a = 0 := by
   rw [pointsIdeal, PrimeSpectrum.mem_vanishingIdeal, Set.forall_mem_image]
-  simp only [pointSpec_asIdeal, RingHom.mem_ker]
+  simp only [pointSpec_asIdeal, RingHom.mem_ker, AlgHom.toRingHom_eq_coe, AlgHom.coe_toRingHom]
 
 theorem isRadical_pointsIdeal (S : Set (A →ₐ[k] k)) : (pointsIdeal S).IsRadical :=
   PrimeSpectrum.isRadical_vanishingIdeal _

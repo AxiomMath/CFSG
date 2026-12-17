@@ -6,6 +6,7 @@ public import CFSG.LieType.Chevalley.G2SolvableNormalTrivial
 public import CFSG.LieType.Chevalley.EvenCanonicalFieldCentralizer
 public import CFSG.LieType.Chevalley.ExceptionalG2F4ModelSchreier
 public import CFSG.Quasithin.EmptyFaithfulMultiple.G2TwoUnitary
+import CFSG.Shared.Mathlib.Algebra.Ring.Aut
 
 public section
 
@@ -109,7 +110,7 @@ theorem rigidInvolution_G2
     CFSG.LocalAnalysis.ComponentInitial.finite_field_automorphism_fixed_field_cardinality
       Nat.prime_two (by omega) hK
   set σ := fr ^ e with hσdef
-  have hσ : ∀ c, σ c = c ^ 2 ^ e := ringAut_pow_apply_of_frobenius hfr e
+  have hσ : ∀ c, σ c = c ^ 2 ^ e := pow_apply_eq_pow_of_frobenius hfr e
   obtain ⟨β, ψ, hβ, hψ, -⟩ := hδ σ.toRingHom fun c => by
     rw [show m / 2 = e by omega]
     exact hσ c

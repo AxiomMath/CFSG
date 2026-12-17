@@ -253,3 +253,18 @@ theorem native_short_stabilizer_simple :
   exact ⟨inferInstance, IsSimpleGroup.toNontrivial, natCard_Kstab_of_short ⟨u, hu, rfl⟩⟩
 
 end CFSG.Monster.B.Co2
+
+end
+
+namespace CFSG.Monster.B.Co2
+open CFSG.Monster
+open CFSG.Monster.Code
+open CFSG.Monster.SpinLattice
+open CFSG.Monster.ScalarKernel
+open CFSG.Monster.VisQuot
+open CFSG.Monster.B.Short
+
+public theorem kOp_injective (g : OLq) : Function.Injective (kOp g) := fun a b h => by
+  rw [← kOp_inv_apply g a, h, kOp_inv_apply]
+
+end CFSG.Monster.B.Co2

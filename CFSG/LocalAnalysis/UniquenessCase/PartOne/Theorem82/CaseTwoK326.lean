@@ -61,7 +61,7 @@ theorem k326_hypotheses {p : ℕ} (hp : p ∈ c.sig)
   have hKH : CFSG.Open.IsKGroup ↥H :=
     CFSG.LocalAnalysis.GLTheoremB.isKGroup_of_isKProper c.standing.kProper hHtop
   have hKX : CFSG.Open.IsKGroup X :=
-    CFSG.LocalAnalysis.GLTheoremB.isKGroup_quotient' hKH O
+    Open.IsKGroup.quotient hKH O
   have hcore : CFSG.pPrimeCore 3 X = ⊥ := CFSG.pPrimeCore_quotient_eq_bot Nat.prime_three
   have hOcop : Nat.Coprime 3 (Nat.card O) := CFSG.pPrimeCore_coprime_card (p := 3) (G := ↥H)
   have hOnotdvd : ¬ 3 ∣ Nat.card O :=
@@ -291,7 +291,7 @@ theorem k326_hypotheses {p : ℕ} (hp : p ∈ c.sig)
     let x : ↥H := ⟨a₀G, hPH ha₀P⟩
     have hx3 : x ^ 3 = 1 := Subtype.ext (by simpa using ha₀3)
     let Q : Subgroup ↥H := Subgroup.zpowers x
-    have hQ3 : IsPGroup 3 Q := (CFSG.Open.isElemAbelian_zpowers (p := 3) hx3).isPGroup
+    have hQ3 : IsPGroup 3 Q := (Quasithin.isElemAbelian_zpowers_of_pow_eq_one (p := 3) hx3).isPGroup
     have hQmap : Q.map π = Subgroup.zpowers a := by
       change (Subgroup.zpowers x).map π = Subgroup.zpowers a
       rw [MonoidHom.map_zpowers]

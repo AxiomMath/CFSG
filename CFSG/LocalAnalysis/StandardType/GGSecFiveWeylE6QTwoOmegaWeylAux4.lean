@@ -11,37 +11,6 @@ namespace CFSG.StandardType.E6QTwo
 
 open Module CFSG.Assembly CFSG.Blueprint.Chevalley
 
-private theorem exists_e6LinearModel' {G : Type} [Group G] [Finite G] {Bs : Subgroup G}
-    (hBs : IsElemAbelian 3 Bs) (hcard : Nat.card Bs = 3 ^ 5)
-    (hNT : GGNoTransvection 3 Bs) {A : Subgroup (MulAut ↥Bs)}
-    (hW : GGWeylOfType 3 CoxeterMatrix.E₆ A)
-    (hA : ∀ φ ∈ A, φ ∈ ggInduced ⊤ Bs) (hWcard : Nat.card CoxeterMatrix.E₆.Group = 51840) :
-    ∃ (V : Type) (_ : AddCommGroup V) (_ : Module (ZMod 3) V) (ι : Additive ↥Bs ≃+ V)
-      (h : Fin 6 → V) (α : Fin 6 → Dual (ZMod 3) V) (hα : ∀ i, α i (h i) = 2)
-      (β : LinearMap.BilinForm (ZMod 3) V),
-      Nat.card V = 3 ^ 5 ∧ A.map (ggLin (p := 3) ι) = e6Weyl hα ∧
-        Nat.card (e6Weyl hα) = 51840 ∧
-        (∀ i j, α i (h j) = (CartanMatrix.E 6 i j : ZMod 3)) ∧
-        (∀ i v, β (h i) v = α i v) := by
-  classical
-  have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
-  obtain ⟨V, hVadd, hVmod, ⟨ι⟩⟩ := CFSG.StandardType.exists_ggLinData (p := 3) hBs
-  let := hVadd
-  let := hVmod
-  have hVcard : Nat.card V = 3 ^ 5 := by
-    rw [← CFSG.StandardType.card_eq_of_ggLin ι]
-    exact hcard
-  have : Finite V := Nat.finite_of_card_ne_zero (by rw [hVcard]; norm_num)
-  obtain ⟨e, h, α, hα, he, hP⟩ := exists_cartan_pairing_E6 hNT hW hA ι
-  obtain ⟨β, hβ⟩ := exists_bilinForm hP hVcard
-  have hmapA : A.map (ggLin (p := 3) ι) = e6Weyl hα :=
-    map_ggLin_eq_e6Weyl ι e hα he
-  have hWcard' : Nat.card (e6Weyl hα) = 51840 := by
-    rw [card_e6Weyl_eq ι e hα he,
-      show Nat.card A = Nat.card (CoxeterMatrix.E₆).Group from (Nat.card_congr e.toEquiv).symm,
-      hWcard]
-  exact ⟨V, hVadd, hVmod, ι, h, α, hα, β, hVcard, hmapA, hWcard', hP, hβ⟩
-
 variable {G : Type} [Group G] [Finite G] {Bs : Subgroup G}
 
 theorem norm_eq_one_of_card_192
@@ -60,7 +29,7 @@ theorem norm_eq_one_of_card_192
         β (ι (Additive.ofMul x)) (ι (Additive.ofMul x)) = 1 := by
   classical
   obtain ⟨V, hVadd, hVmod, ι, h, α, hα, β, hVcard, hmapA, hWcard', hP, hB⟩ :=
-    exists_e6LinearModel' hBs hcard hNT hW hind hWcard
+    exists_e6LinearModel hBs hcard hNT hW hind hWcard
   let := hVadd
   let := hVmod
   have : Finite V := Nat.finite_of_card_ne_zero (by rw [hVcard]; norm_num)

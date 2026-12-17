@@ -8,6 +8,7 @@ import CFSG.LocalAnalysis.GLTheoremA.PartI.ExcBridge
 import CFSG.Adapters.LinearCatalogStated
 import CFSG.Open.StatedCenterThree
 import CFSG.LocalAnalysis.SectionRank.OddCover.DegreeThreeSU
+import CFSG.Shared.HardMathSupport.Solomon.LocalBalance.PartIInputs2
 
 public section
 
@@ -63,19 +64,12 @@ private theorem l227_not_isHatSeven {Y : Type} [Group Y]
   rw [h, Nat.card_eq_fintype_card, card_alternatingGroup] at this
   simp [Nat.factorial] at this
 
-private theorem l227_card_m22 : Nat.card TauCeti.SporadicName.M22.Group = 443520 := by
-  obtain ⟨e⟩ := CFSG.Sporadic.Bridge.M22.nonempty_mulEquiv
-  have h1 := CFSG.Sporadic.Bridge.M22.tauCeti_finite_card_le.2
-  have h2 := CFSG.Sporadic.Bridge.M22.le_card_native
-  rw [Nat.card_congr e.toEquiv] at h2
-  omega
-
 private theorem l227_not_isHatMTwentyTwo {Y : Type} [Group Y]
     (h : Nat.card (Y ⧸ Subgroup.center Y) = 9828) : ¬ IsHatMTwentyTwo Y := by
   rintro ⟨-, -, ⟨e⟩⟩
   have := Nat.card_congr e.toEquiv
   have h22 : Nat.card (TauCeti.CFSGIndex.sporadic TauCeti.SporadicName.M22).Group = 443520 :=
-    l227_card_m22
+    i112d_card_m22
   rw [h, h22] at this
   omega
 
@@ -147,7 +141,7 @@ theorem not_isL227_of_weakExc {Y : Type} [Group Y]
   · exact l227_not_isHatMTwentyTwo h9828 h
   · exact l227_not_isSLThreeExc h9828 h
   · exact l227_not_isSUThreeExc h9828 h
-  · exact l227_not_isSUThreeExc h9828 (isSUThreeExc_of_isSUThreeTwoPow h)
+  · exact l227_not_isSUThreeExc h9828 (IsSUThreeTwoPow.isSUThreeExc h)
 
 
 theorem i112L227At_holds

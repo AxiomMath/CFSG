@@ -1,6 +1,7 @@
 module
 
 public import CFSG.HardMathSupport.Solomon.Coordinator.LieSemisimple.D4Graph.DualOddOne
+import CFSG.Mathlib.Algebra.Group.End
 
 public noncomputable section
 
@@ -217,7 +218,7 @@ theorem minusEll_conj_toral (h : RotLang) {p f : ℕ} (hp : p.Prime) (hp2 : p �
     rw [hψdef, d4MinusPsi_apply] at h1
     calc triEmb K σ L s = g₀ * (g₀⁻¹ * triEmb K σ L s * g₀) * g₀⁻¹ := by group
       _ = _ := by rw [h1]; rfl
-  exact ⟨y₀, s, hsT, conj_twist_eq δ y₀ n⟩
+  exact ⟨y₀, s, hsT, conj_twist δ y₀ n⟩
 
 end EllMinus
 

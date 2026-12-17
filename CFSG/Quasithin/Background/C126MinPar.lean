@@ -41,8 +41,8 @@ theorem exists_minimal_parabolic_over_baum {U T M : Subgroup G} (h : MinParaboli
       have hSO : baum T ≤ pCoreOf 2 U :=
         CFSG.LieType.BorelTits.le_pCoreOf_of_le_normalizer 2 (hST.trans hT.1) hUN
           (hT.2.1.to_le hST)
-      exact hJ ((B6.thompsonJ_le_baum T).trans
-        (hSO.trans (MinParabolic.pCoreOf_le_centralizer hredU)))
+      exact hJ ((C5.thompsonJ_le_baum' T).trans
+        (hSO.trans (A4.pCoreOf_le_centralizer_of_isTwoReducedIn hredU)))
     have hlt : U ⊓ Subgroup.normalizer (baum T : Set G) < U :=
       lt_of_le_of_ne inf_le_left fun he => hUS (he ▸ inf_le_right)
     have hMN : U ⊓ Subgroup.normalizer (baum T : Set G) ≤ M :=

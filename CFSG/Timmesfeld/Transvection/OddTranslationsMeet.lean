@@ -93,7 +93,7 @@ private theorem eq_one_of_mem_map_heis_mul (h : TransvectionHyp H Δ) (hML : Mee
     rw [← conjSub_mul]
     exact conjSub_of_forall_commute fun a ha => hKD _ hzβ a (Subgroup.mem_sup_right ha)
   have hMeq : conjSub (Q i) β = conjSub (Q i) z⁻¹ := by
-    rw [← Aux.conjSub_conjSub_inv (conjSub (Q i) β) z, hQi]
+    rw [← RankThree.PartOne.SEITZ3.conjSub_conjSub_inv' (conjSub (Q i) β) z, hQi]
   have hMline : conjSub (Q i) β ∈ lineOf Δ (P k) (Q i) := by
     rw [hMeq]
     exact (mem_lineStab_iff.1 ((lineStab Δ (P k) (Q i)).inv_mem hz.2) (Q i)).2

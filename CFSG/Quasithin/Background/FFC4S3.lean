@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.Background.B1Coprime
 public import CFSG.Quasithin.Background.D2Fitting
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
 
 public section
 
@@ -134,27 +135,6 @@ theorem conj_eq_inv {a : MulAut V} (ha : a ∈ A) (ha1 : a ≠ 1) {f : MulAut V}
 
 
 end S3Pair
-
-omit [Finite V] in
-theorem eq_of_mul_eq_of_disjoint {V₁ V₂ : Subgroup V} (h : V₁ ⊓ V₂ = ⊥) {y y' z z' : V}
-    (hy : y ∈ V₁) (hy' : y' ∈ V₁) (hz : z ∈ V₂) (hz' : z' ∈ V₂) (hyz : y * z = y' * z') :
-    y = y' ∧ z = z' := by
-  have h1 : y'⁻¹ * y = z' * z⁻¹ := by
-    have : y'⁻¹ * y * z = z' := by
-      calc y'⁻¹ * y * z = y'⁻¹ * (y * z) := by rw [mul_assoc]
-        _ = y'⁻¹ * (y' * z') := by rw [hyz]
-        _ = z' := by rw [inv_mul_cancel_left]
-    rw [eq_mul_inv_iff_mul_eq]
-    exact this
-  have h2 : y'⁻¹ * y ∈ V₁ ⊓ V₂ :=
-    ⟨V₁.mul_mem (V₁.inv_mem hy') hy, h1 ▸ V₂.mul_mem hz' (V₂.inv_mem hz)⟩
-  rw [h, Subgroup.mem_bot] at h2
-  have hyy : y = y' := by
-    calc y = y' * (y'⁻¹ * y) := by rw [mul_inv_cancel_left]
-      _ = y' := by rw [h2, mul_one]
-  refine ⟨hyy, ?_⟩
-  rw [hyy] at hyz
-  exact mul_left_cancel hyz
 
 omit [Finite V] in
 theorem card_fixV_of_decomp {V₁ V₂ : Subgroup V} (hsup : V₁ ⊔ V₂ = ⊤) (hinf : V₁ ⊓ V₂ = ⊥)

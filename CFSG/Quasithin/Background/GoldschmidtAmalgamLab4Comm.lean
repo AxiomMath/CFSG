@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Quasithin.Background.GoldschmidtAmalgamLab4Swap
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -55,7 +56,7 @@ theorem conj_c_mem_centralizer (h2 : OneSide B A c V₂) {k : D} (hk : k ∈ A) 
     k * c * k⁻¹ ∈ Subgroup.centralizer (pCoreOf 2 A : Set D) := by
   have hc : c ∈ Subgroup.centralizer (pCoreOf 2 A : Set D) :=
     Subgroup.centralizer_le (h2.gold.pCoreOf_right_le) h2.nat.z_mem.2
-  exact conj_mem_centralizer' (le_normalizer_pCoreOf 2 A hk) hc
+  exact conj_mem_centralizer_of_mem_normalizer (le_normalizer_pCoreOf 2 A hk) hc
 
 omit [Finite D] in
 theorem V₂_elements (h : OneSide A B z V) (h2 : OneSide B A c V₂) {x : D} (hxB : x ∈ B)
@@ -69,7 +70,7 @@ theorem V₂_elements (h : OneSide A B z V) (h2 : OneSide B A c V₂) {x : D} (h
   have hzz : z * z = 1 := by have := h.nat.z_sq; rwa [pow_two] at this
   have hzinv : z⁻¹ = z := inv_eq_of_mul_eq_one_right hzz
   have hcomm : ∀ u ∈ conjClosure V B, ∀ w ∈ conjClosure V B, u * w = w * u :=
-    fun u hu w hw => isElemAbelian_comm h.abel hu hw
+    fun u hu w hw => StandardType.a8nr_comm_of_mem h.abel hu hw
   have hz1U : x * z * x⁻¹ ∈ conjClosure V B := mem_conjClosure hxB hzV
   have hz2U : x * x * z * (x * x)⁻¹ ∈ conjClosure V B := mem_conjClosure hxxB hzV
   have hzU : z ∈ conjClosure V B := le_conjClosure V B hzV

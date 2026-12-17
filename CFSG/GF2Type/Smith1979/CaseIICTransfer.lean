@@ -3,6 +3,7 @@ module
 public import CFSG.GF2Type.Smith1979.CaseIICParity
 public import CFSG.GF2Type.Smith1979.CaseI25Nu
 public import CFSG.GF2Type.Smith1979.CaseI25Transfer
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
 
 public section
 
@@ -31,7 +32,7 @@ theorem mem_NLbar_of_conj_le (C : Cons311 S g) {x : S.O} (hxM : x ∈ S.Mbar)
     exact hx y hy
   have heq := C.weaklyClosed m m.2 hle
   rw [Lbar_mul S m] at heq
-  have hmn : S.ρ m ∈ normalizer (S.Lbar g : Set S.O) := mem_normalizer_of_map_conj_eq heq
+  have hmn : S.ρ m ∈ normalizer (S.Lbar g : Set S.O) := mem_normalizer_of_map_conj_eq' heq
   rw [hm] at hmn
   simpa using (normalizer (S.Lbar g : Set S.O)).inv_mem hmn
 
@@ -64,7 +65,7 @@ theorem exists_hom_Mbar_of_nu (ν : NLbar S g →* Multiplicative (ZMod 2))
     Subgroup.mem_subgroupOf.mpr ht
   have hLc : ∀ h ∈ (S.Lbar g).subgroupOf S.Mbar,
       h * CaseI25Transfer.tM ht = CaseI25Transfer.tM ht * h := fun h hh =>
-    Subtype.ext (Lbar_comm S H.conj_mem (Subgroup.mem_subgroupOf.mp hh) ht)
+    Subtype.ext (Setting.Lbar_comm S H.conj_mem (Subgroup.mem_subgroupOf.mp hh) ht)
   have hwc : ∀ x : S.Mbar, (∀ h ∈ (S.Lbar g).subgroupOf S.Mbar, x⁻¹ * h * x ∈ N) → x ∈ N :=
     fun x hx => Subgroup.mem_subgroupOf.mpr (mem_NLbar_of_conj_le C x.2 fun h hh =>
       (Subgroup.mem_subgroupOf.mp (hx ⟨h, hLM hh⟩ (Subgroup.mem_subgroupOf.mpr hh))).2)
@@ -118,7 +119,7 @@ theorem exists_functional_of_Kbar (Kb : Subgroup S.O)
       rw [hfnK a ha, hfK b hb, hfnK _ hab, mul_one]
     · have hta : t * (a : S.O) ∈ Kb := (hLK a a.2).resolve_left ha
       have htb : t * (b : S.O) ∈ Kb := (hLK b b.2).resolve_left hb
-      have h1 : (a : S.O) * t = t * (a : S.O) := Lbar_comm S H.conj_mem a.2 ht
+      have h1 : (a : S.O) * t = t * (a : S.O) := Setting.Lbar_comm S H.conj_mem a.2 ht
       have e : (t * (a : S.O)) * (t * (b : S.O)) = (a : S.O) * (b : S.O) := by
         calc (t * (a : S.O)) * (t * (b : S.O)) = t * ((a : S.O) * t) * (b : S.O) := by group
           _ = t * (t * (a : S.O)) * (b : S.O) := by rw [h1]

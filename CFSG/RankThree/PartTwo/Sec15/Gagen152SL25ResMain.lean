@@ -59,7 +59,7 @@ theorem ResCtx.exists_pCoreOf_data
   have hzN : z ∈ CFSG.Open.pCoreOf 2 Lb ⊓ lB A B := ⟨hθeq ▸ hzθ, hzLB⟩
   have hleU : CFSG.Open.pCoreOf 2 Lb ⊓ lB A B ≤ CFSG.Open.pCoreOf 2 (lB A B) :=
     CFSG.LieType.BorelTits.le_pCoreOf_of_le_normalizer 2 inf_le_right
-      (Late.le_normalizer_inf hnormLb Subgroup.le_normalizer)
+      (LocalAnalysis.SteinbergBV.ConstantRank.le_normalizer_inf hnormLb Subgroup.le_normalizer)
       ((CFSG.LieType.BorelTits.pCoreOf_isPGroup 2 Lb).to_le inf_le_left)
   have hzU : z ∈ CFSG.Open.pCoreOf 2 (lB A B) := hleU hzN
   have hz1 : z ≠ 1 := fun h1 => hzO2Odd (h1.symm ▸ (oTwoOddIn X).one_mem)
@@ -96,10 +96,10 @@ theorem ResCtx.exists_K_pCoreOf_data
       (CFSG.LieType.BorelTits.normalizer_le_normalizer_pCoreOf 2 (lB A B))
   have hUQ : CFSG.Open.pCoreOf 2 (lB A B) ∈ scriptQ A (lB A) :=
     Proof15Res7.mem_scriptQ_of_le_pPrimeCoreOf h.sec15R.toSec14Std h.mem_A
-      (hUθK.trans (theta_le_pPrimeCoreOf hK)) hAU
+      (hUθK.trans (Res7MemFix.theta_le_of_mem hK)) hAU
   have hPQ : P ∈ scriptQ A (lB A) :=
     Proof15Res7.mem_scriptQ_of_le_pPrimeCoreOf h.sec15R.toSec14Std h.mem_A
-      (hPθK.trans (theta_le_pPrimeCoreOf hK)) h.pdata.norm_p
+      (hPθK.trans (Res7MemFix.theta_le_of_mem hK)) h.pdata.norm_p
   exact ⟨K, hK, hBK, hKeq, hPθK, hPQ, hUQ, hAU⟩
 
 private theorem ResCtx.le_n155_and_mem_pCoreOf

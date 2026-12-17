@@ -2,6 +2,10 @@ module
 
 public import CFSG.LocalAnalysis.EvenBN.Tits.N.P4Aut
 public import CFSG.LocalAnalysis.EvenBN.Tits.N.P3S17
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
 
 public section
 
@@ -14,30 +18,6 @@ open Subgroup CFSG.Open CFSG.Sporadic.Schreier.Tits
 section Generic
 
 variable {Γ : Type*} [Group Γ]
-
-theorem mem_normalizer_inf' {A B : Subgroup Γ} {g : Γ} (hA : g ∈ normalizer (A : Set Γ))
-    (hB : g ∈ normalizer (B : Set Γ)) : g ∈ normalizer ((A ⊓ B : Subgroup Γ) : Set Γ) := by
-  rw [mem_normalizer_iff] at hA hB ⊢
-  intro h
-  rw [Subgroup.mem_inf, Subgroup.mem_inf, hA h, hB h]
-
-theorem mem_normalizer_centralizer {S : Subgroup Γ} {x : Γ} (hx : x ∈ normalizer (S : Set Γ)) :
-    x ∈ normalizer ((centralizer (S : Set Γ) : Subgroup Γ) : Set Γ) := by
-  have key : ∀ y : Γ, y ∈ normalizer (S : Set Γ) → ∀ c ∈ centralizer (S : Set Γ),
-      y * c * y⁻¹ ∈ centralizer (S : Set Γ) := by
-    intro y hy c hc
-    rw [mem_centralizer_iff] at hc ⊢
-    intro s hs
-    have hs' : y⁻¹ * s * y ∈ S := (mem_normalizer_iff''.1 hy s).1 hs
-    have := hc _ hs'
-    calc s * (y * c * y⁻¹) = y * ((y⁻¹ * s * y) * c) * y⁻¹ := by group
-      _ = y * (c * (y⁻¹ * s * y)) * y⁻¹ := by rw [this]
-      _ = (y * c * y⁻¹) * s := by group
-  rw [mem_normalizer_iff]
-  intro c
-  exact ⟨key x hx c, fun hc => by
-    have := key x⁻¹ (inv_mem hx) _ hc
-    simpa [mul_assoc] using this⟩
 
 theorem mem_centralizer_preIn_iff (S : Subgroup Γ) {K' : Subgroup (MulAut ↥S)}
     (hK' : K' ≤ imgIn S (normalizer (S : Set Γ))) {v : Γ} (hv : v ∈ S) :
@@ -127,7 +107,7 @@ theorem mem_Us_iff (h49 : d.Thm49Statement) (hd : d.Hyp) (hz : d.S56Z0 z₀) (h1
 
 theorem x5_mem_normalizer_Qp (h49 : d.Thm49Statement) (hd : d.Hyp) :
     d.x₅ ∈ normalizer ((Qp d : Subgroup G) : Set G) :=
-  mem_normalizer_inf' (hd.s56_M_le_normalizer_Q h49 hd.s56_x5_mem_M)
+  mem_normalizer_inf_of_mem (hd.s56_M_le_normalizer_Q h49 hd.s56_x5_mem_M)
     (Subgroup.le_normalizer (Xg_le_CMt hd (mem_zpowers d.x₅)))
 
 theorem E_cent_Qp (h49 : d.Thm49Statement) (hd : d.Hyp) (hz : d.S56Z0 z₀) (h10 : Node10 d z₀)
@@ -142,8 +122,8 @@ theorem E_cent_Qp (h49 : d.Thm49Statement) (hd : d.Hyp) (hz : d.S56Z0 z₀) (h10
     exact hd.s56_M_comm_zpowers (Qp_le_M hq) (mem_zpowers d.z)
   have hRE : R ≤ d.E := inf_le_left
   have hxR : d.x₅ ∈ normalizer (R : Set G) :=
-    mem_normalizer_inf' (hd.s56_ME hd.s56_x5_mem_M)
-      (mem_normalizer_centralizer (x5_mem_normalizer_Qp h49 hd))
+    mem_normalizer_inf_of_mem (hd.s56_ME hd.s56_x5_mem_M)
+      (mem_normalizer_centralizer_of_mem (x5_mem_normalizer_Qp h49 hd))
   have heR : e ∈ R := Subgroup.mem_inf.2 ⟨he, mem_centralizer_iff.2 hc⟩
   rcases hd.s56_stable_sub_E hzR hRE hxR with h1 | h1
   · rw [h1] at heR
@@ -176,8 +156,8 @@ theorem V_cent_Qp (h49 : d.Thm49Statement) (hd : d.Hyp) (hz : d.S56Z0 z₀) (h10
     calc q * d.s56Eps v = (q * d.s56Eps v * q⁻¹) * q := by group
       _ = d.s56Eps v * q := by rw [← h1]
   have hεz : d.s56Eps v ∈ zpowers d.z := E_cent_Qp h49 hd hz h10 hU16 hεE hεc
-  rcases eq_one_or_of_mem_zpowers hd.s56_z_sq hεz with h1 | h1
-  · exact mem_sup_left (E_cent_Qp h49 hd hz h10 hU16 ((hd.s56_V_eps_eq_one_iff h49 hv).1 h1) hc)
+  rcases mem_zpowers_involution hd.s56_z_sq hεz with h1 | h1
+  · exact Subgroup.mem_sup_left (E_cent_Qp h49 hd hz h10 hU16 ((hd.s56_V_eps_eq_one_iff h49 hv).1 h1) hc)
   · have hvz : v * z₀ ∈ d.s56V := mul_mem hv hz.mem_V
     have hε1 : d.s56Eps (v * z₀) = 1 := by
       rw [hd.s56_eps_mul_Q2' hv.2 hz.mem_Q2, h1, hz.eps]
@@ -194,7 +174,7 @@ theorem V_cent_Qp (h49 : d.Thm49Statement) (hd : d.Hyp) (hz : d.S56Z0 z₀) (h10
     have hvzz := E_cent_Qp h49 hd hz h10 hU16 hvzE hvzc
     have e : v = (v * z₀) * z₀⁻¹ := by group
     rw [e]
-    exact mul_mem (mem_sup_left hvzz) (inv_mem (mem_sup_right (mem_zpowers z₀)))
+    exact mul_mem (Subgroup.mem_sup_left hvzz) (inv_mem (Subgroup.mem_sup_right (mem_zpowers z₀)))
 
 theorem Zz_le_V (hd : d.Hyp) (h49 : d.Thm49Statement) (hz : d.S56Z0 z₀) : Zz d z₀ ≤ d.s56V :=
   sup_le (zpowers_le.2 (hd.s56_E_le_V h49 hd.s56_z_mem_E)) (zpowers_le.2 hz.mem_V)
@@ -229,8 +209,8 @@ theorem eps_mem_zpowers_iff (h49 : d.Thm49Statement) (hd : d.Hyp) (hz : d.S56Z0 
     d.s56Eps v ∈ zpowers d.z ↔ v ∈ d.E ⊔ zpowers z₀ := by
   constructor
   · intro h
-    rcases eq_one_or_of_mem_zpowers hd.s56_z_sq h with h1 | h1
-    · exact mem_sup_left ((hd.s56_V_eps_eq_one_iff h49 hv).1 h1)
+    rcases mem_zpowers_involution hd.s56_z_sq h with h1 | h1
+    · exact Subgroup.mem_sup_left ((hd.s56_V_eps_eq_one_iff h49 hv).1 h1)
     · have hvz : v * z₀ ∈ d.s56V := mul_mem hv hz.mem_V
       have hε1 : d.s56Eps (v * z₀) = 1 := by
         rw [hd.s56_eps_mul_Q2' hv.2 hz.mem_Q2, h1, hz.eps]
@@ -238,7 +218,7 @@ theorem eps_mem_zpowers_iff (h49 : d.Thm49Statement) (hd : d.Hyp) (hz : d.S56Z0 
       have hvzE : v * z₀ ∈ d.E := (hd.s56_V_eps_eq_one_iff h49 hvz).1 hε1
       have e : v = (v * z₀) * z₀⁻¹ := by group
       rw [e]
-      exact mul_mem (mem_sup_left hvzE) (inv_mem (mem_sup_right (mem_zpowers z₀)))
+      exact mul_mem (Subgroup.mem_sup_left hvzE) (inv_mem (Subgroup.mem_sup_right (mem_zpowers z₀)))
   · intro h
     have hz2 : z₀ * z₀ = 1 := h10.sq_V hz.mem_V
     have hz0c : ∀ e ∈ d.E, e * z₀ = z₀ * e := fun e he => (hz.cen he).symm
@@ -303,10 +283,10 @@ theorem fix_U0s_iff (h49 : d.Thm49Statement) (hd : d.Hyp) (hz : d.S56Z0 z₀) (h
   constructor
   · intro h
     have hvZ : v ∈ Zz d z₀ :=
-      (fix_Us_iff h49 hd hz h10 hU16 hv).1 (fun u hu => h u (mem_sup_left hu))
+      (fix_Us_iff h49 hd hz h10 hU16 hv).1 (fun u hu => h u (Subgroup.mem_sup_left hu))
     have htv : d.t * v = v * d.t :=
       (actFun_fixes_iff d.s56V (t_mem_Hg h49 hd) ⟨v, hv⟩).1
-        (h _ (mem_sup_right (mem_zpowers _)))
+        (h _ (Subgroup.mem_sup_right (mem_zpowers _)))
     have hε : d.s56Eps v = 1 := hd.s56_eps_of_comm htv.symm
     have hvE : v ∈ d.E := (hd.s56_V_eps_eq_one_iff h49 hv).1 hε
     have hz2 : z₀ * z₀ = 1 := h10.sq_V hz.mem_V
@@ -326,7 +306,7 @@ theorem fix_U0s_iff (h49 : d.Thm49Statement) (hd : d.Hyp) (hz : d.S56Z0 z₀) (h
     have hUz : ∀ u ∈ U0s d, u ⟨d.z, hzV⟩ = ⟨d.z, hzV⟩ := by
       have hle : U0s d ≤ MulAction.stabilizer (MulAut ↥d.s56V) (⟨d.z, hzV⟩ : ↥d.s56V) := by
         refine sup_le (fun u hu => ?_) ?_
-        · exact (fix_Us_iff h49 hd hz h10 hU16 hzV).2 (mem_sup_left (mem_zpowers d.z)) u hu
+        · exact (fix_Us_iff h49 hd hz h10 hU16 hzV).2 (Subgroup.mem_sup_left (mem_zpowers d.z)) u hu
         · rw [Subgroup.zpowers_le]
           exact star_t_fixes_z h49 hd
       exact fun u hu => hle hu
@@ -353,7 +333,7 @@ theorem Qp_comm_E0 (h49 : d.Thm49Statement) (hd : d.Hyp) (hz : d.S56Z0 z₀) (h1
     q * e * q⁻¹ * e⁻¹ ∈ zpowers d.z := by
   have hz2 : z₀ * z₀ = 1 := h10.sq_V hz.mem_V
   have hzc : ∀ p ∈ d.E, p * z₀ = z₀ * p := fun p hp => (hz.cen hp).symm
-  have hqQ0 := (hd.s56_mem_Q0_iff h49).1 (Q_le_Q0 hd (Qp_le_Q hq))
+  have hqQ0 := (hd.s56_mem_Q0_iff h49).1 (Data.Hyp.s56_Q_le_Q0 hd (Qp_le_Q hq))
   rcases (Data.mem_sup_zpowers_iff hz2 hzc).1 he with h1 | h1
   · exact hqQ0.2 e h1
   · have e_eq : e = z₀ * (z₀ * e) := by rw [← mul_assoc, hz2, one_mul]
@@ -378,7 +358,7 @@ theorem Qp_comm_E0 (h49 : d.Thm49Statement) (hd : d.Hyp) (hz : d.S56Z0 z₀) (h1
 theorem Z1s_le_E0s (hd : d.Hyp) : Z1s d ≤ E0s d z₀ := by
   intro v hv
   have h1 : (v : G) ∈ zpowers d.z := hv
-  exact mem_sup_left (hd.s56_zpowers_le_E h1)
+  exact Subgroup.mem_sup_left (hd.s56_zpowers_le_E h1)
 
 theorem Us_le_trivOn (h49 : d.Thm49Statement) (hd : d.Hyp) (hz : d.S56Z0 z₀) (h10 : Node10 d z₀) :
     Us d ≤ trivOn (Z1s d) (E0s d z₀) (Z1s_le_E0s hd) := by
@@ -415,7 +395,7 @@ theorem trivial_U0s_iff (h49 : d.Thm49Statement) (hd : d.Hyp) (hz : d.S56Z0 z₀
     (∀ u ∈ U0s d, ((u ⟨v, hv⟩ : ↥d.s56V) : G) * v⁻¹ ∈ zpowers d.z) ↔ v ∈ d.E ⊔ zpowers z₀ := by
   constructor
   · intro h
-    have h1 := h (star d d.t) (mem_sup_right (mem_zpowers _))
+    have h1 := h (star d d.t) (Subgroup.mem_sup_right (mem_zpowers _))
     have h2 : ((star d d.t ⟨v, hv⟩ : ↥d.s56V) : G) * v⁻¹ = d.s56Eps v :=
       star_t_apply h49 hd ⟨v, hv⟩
     rw [h2] at h1

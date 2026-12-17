@@ -89,7 +89,7 @@ theorem PartnerPatternBPair3.of_locAut {m : ℕ} {Ω : Set (Subgroup G)} {z : G}
     exact fixed_of_locAut_pow3 hΩ hP1 hO3 ht hle ((hjpow a).conjSub y) (hfix a ha)
   · intro a b hab hb
     obtain ⟨W, hW⟩ := hjp a b hab hb
-    exact ⟨_, CFSG.ClassicalInvolution.ModelFacts.linearBlockStandardPair_map_conj hW y⟩
+    exact ⟨_, StandardType.ggLinearBlockPair_map_conj hW y⟩
   · intro a b ha hb
     obtain ⟨W, hW⟩ := hjsp a b ha hb
     exact ⟨_, CFSG.ClassicalInvolution.Models.SymplecticPairs.symplecticBlockPair_map hW
@@ -189,7 +189,7 @@ theorem pattern_b3_3 (c : TCtx3 .POmegaOdd 3 Ω K z) {β : Subgroup G} {t : G}
       simp [map_mul, map_inv]
     rw [hu1, ← hαθ, hαs]
   have hn2z : N₀ ∈ centralizingMembers Ω {z} :=
-    mem_centralizingMembers_of_commutes hN₀Ω c.hz.mem (commutes_symm hKN)
+    mem_centralizingMembers_of_commutes hN₀Ω c.hz.mem (Commutes.symm hKN)
   have hr0 : rankOne (modelUniv .POmegaOdd 3 3 1 Nat.prime_three).D.rootGroup
       (⟨0, by norm_num⟩ : Fin 3) =
       rootSL2 (oddFrame 3 𝔽₃).toHypFrame 0 1 (by omega) (by omega) (by omega) true false :=

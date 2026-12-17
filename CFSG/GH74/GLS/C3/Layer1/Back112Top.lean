@@ -2,6 +2,7 @@ module
 
 public import CFSG.GH74.GLS.C3.Layer1.Back112Omega
 public import CFSG.GH74.GLS.C3.Layer1.Back112Count
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -38,11 +39,11 @@ theorem omegaZ_T_of_ne [Finite G] {T P Q : Subgroup G} (hPT : P ≤ T) (hQT : Q 
   have hRT : R ≤ T := sup_le hPT hQT
   have hRn : ∀ t ∈ T, ∀ r ∈ R, t * r * t⁻¹ ∈ R := by
     intro t ht r hr
-    obtain ⟨p, hp, q, hq, rfl⟩ := exists_mul_of_mem_sup_of_commute hcomm hr
+    obtain ⟨p, hp, q, hq, rfl⟩ := exists_mul_of_mem_sup_of_comm hcomm hr
     have e : t * (p * q) * t⁻¹ = (t * p * t⁻¹) * (t * q * t⁻¹) := by group
     rw [e]
     exact R.mul_mem (Subgroup.mem_sup_left (hPn t ht p hp)) (Subgroup.mem_sup_right (hQn t ht q hq))
-  obtain ⟨y, hyT, hyR⟩ := IsConcreteLE.exists_of_lt hlt
+  obtain ⟨y, hyT, hyR⟩ := exists_mem_notMem_of_lt hlt
   have hy2R : y * y ∈ R := sq_mem_of_card_le_two hRT hidx y hyT
   have hno' : ∀ r ∈ R, (y * r) * (y * r) ≠ 1 := by
     intro r hr h1

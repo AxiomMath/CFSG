@@ -1,6 +1,10 @@
 module
 
 public import CFSG.CGT.PushingUpLit.SolKNA.R4.PMData
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -18,42 +22,6 @@ open scoped Pointwise
 
 variable {G : Type} [Group G]
 
-private theorem exists_zpowers_eq_cyc {C : Subgroup G} (hC : IsCyclic ↥C) :
-    ∃ c : G, Subgroup.zpowers c = C := by
-  obtain ⟨g, hg⟩ := IsCyclic.exists_generator (α := ↥C)
-  refine ⟨g, le_antisymm (Subgroup.zpowers_le.mpr g.2) fun y hy => ?_⟩
-  obtain ⟨j, hj⟩ := Subgroup.mem_zpowers_iff.mp (hg ⟨y, hy⟩)
-  exact ⟨j, congrArg Subtype.val hj⟩
-
-private theorem conj_zpow_of_eq' {u y : G} {α : ℤ} (hyu : y * u * y⁻¹ = u ^ α) (k : ℤ) :
-    y * u ^ k * y⁻¹ = (u ^ k) ^ α := by
-  rw [← conj_zpow, hyu, ← zpow_mul, ← zpow_mul, mul_comm]
-
-private theorem forall_zpow_iff' {u y : G} {α : ℤ} (hyu : y * u * y⁻¹ = u ^ α) (ε : ℤ) :
-    (∀ x ∈ Subgroup.zpowers u, y * x * y⁻¹ = x ^ ε) ↔ (orderOf u : ℤ) ∣ α - ε := by
-  have key : (orderOf u : ℤ) ∣ α - ε ↔ u ^ α = u ^ ε := by
-    rw [orderOf_dvd_iff_zpow_eq_one, zpow_sub, mul_inv_eq_one]
-  rw [key]
-  constructor
-  · intro h
-    rw [← hyu]
-    exact h u (Subgroup.mem_zpowers u)
-  · intro h x hx
-    obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.mp hx
-    rw [← conj_zpow, hyu, h, ← zpow_mul, ← zpow_mul, mul_comm]
-
-private theorem orderOf_eq_of_pow_ne_one' {u x : G} {n : ℕ} (hn : 1 ≤ n)
-    (hu : orderOf u = 2 ^ n) (hx : x ∈ Subgroup.zpowers u) (hx1 : x ^ (2 ^ n / 2) ≠ 1) :
-    orderOf x = 2 ^ n := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  obtain ⟨m, rfl⟩ : ∃ m, n = m + 1 := ⟨n - 1, by omega⟩
-  have hhalf : 2 ^ (m + 1) / 2 = 2 ^ m := by rw [pow_succ]; omega
-  rw [hhalf] at hx1
-  refine orderOf_eq_prime_pow hx1 ?_
-  obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.mp hx
-  rw [← zpow_natCast, ← zpow_mul, mul_comm, zpow_mul, zpow_natCast, ← hu, pow_orderOf_eq_one,
-    one_zpow]
-
 private theorem pow_half_eq' {K : Subgroup G} {z c : G} (hI : IsUniqueInvolution K z)
     (hcK : c ∈ K) {N : ℕ} (hN : orderOf c = 2 ^ N) (h2 : 2 ≤ orderOf c) :
     c ^ (orderOf c / 2) = z := by
@@ -70,36 +38,6 @@ private theorem pow_half_eq' {K : Subgroup G} {z c : G} (hI : IsUniqueInvolution
   have hne : c ^ (orderOf c / 2) ≠ 1 := pow_ne_one_of_lt_orderOf (by omega) (by omega)
   exact (hI.unique _ (K.pow_mem hcK _) hsq).resolve_left hne
 
-private theorem eq_left_of_mul_eq' {A B : Subgroup G} (hAB : A ⊓ B = ⊥) {x₁ x₂ y₁ y₂ : G}
-    (hx₁ : x₁ ∈ A) (hx₂ : x₂ ∈ A) (hy₁ : y₁ ∈ B) (hy₂ : y₂ ∈ B) (h : x₁ * y₁ = x₂ * y₂) :
-    x₁ = x₂ := by
-  have e : x₂⁻¹ * x₁ = y₂ * y₁⁻¹ := by
-    calc x₂⁻¹ * x₁ = x₂⁻¹ * (x₁ * y₁) * y₁⁻¹ := by group
-      _ = x₂⁻¹ * (x₂ * y₂) * y₁⁻¹ := by rw [h]
-      _ = y₂ * y₁⁻¹ := by group
-  have hmem : x₂⁻¹ * x₁ ∈ A ⊓ B := by
-    refine ⟨A.mul_mem (A.inv_mem hx₂) hx₁, ?_⟩
-    rw [e]
-    exact B.mul_mem hy₂ (B.inv_mem hy₁)
-  rw [hAB, Subgroup.mem_bot] at hmem
-  calc x₁ = x₂ * (x₂⁻¹ * x₁) := by group
-    _ = x₂ := by rw [hmem, mul_one]
-
-private theorem eq_right_of_mul_eq' {A B : Subgroup G} (hAB : A ⊓ B = ⊥) {x₁ x₂ y₁ y₂ : G}
-    (hx₁ : x₁ ∈ A) (hx₂ : x₂ ∈ A) (hy₁ : y₁ ∈ B) (hy₂ : y₂ ∈ B) (h : x₁ * y₁ = x₂ * y₂) :
-    y₁ = y₂ := by
-  rw [eq_left_of_mul_eq' hAB hx₁ hx₂ hy₁ hy₂ h] at h
-  exact mul_left_cancel h
-
-private theorem exists_mul_of_mem_sup' {H N : Subgroup G}
-    (hLE : H ≤ Subgroup.normalizer (N : Set G)) {x : G} (hx : x ∈ H ⊔ N) :
-    ∃ a ∈ H, ∃ b ∈ N, x = a * b := by
-  have hx' : x ∈ (H : Set G) * (N : Set G) := by
-    rw [← Subgroup.coe_mul_of_left_le_normalizer_right H N hLE]
-    exact hx
-  obtain ⟨a, ha, b, hb, rfl⟩ := hx'
-  exact ⟨a, ha, b, hb, rfl⟩
-
 end Helpers
 
 variable {r : ℕ} {G : Type} [Group G] [Finite G] {K : Subgroup G} {z : G} {S : Sylow 2 G}
@@ -115,8 +53,8 @@ theorem exists_gens :
       orderOf u = 2 ^ n ∧ orderOf v = 2 ^ n ∧ 4 ≤ 2 ^ n ∧
       u ^ (2 ^ n / 2) = z ∧ v ^ (2 ^ n / 2) = t := by
   have hI := hd.tight.isUniqueInvolution
-  obtain ⟨u, hu⟩ := exists_zpowers_eq_cyc hd.isCyclic_inf
-  obtain ⟨v, hv⟩ := exists_zpowers_eq_cyc hd.isCyclic_V
+  obtain ⟨u, hu⟩ := exists_zpowers_eq hd.isCyclic_inf
+  obtain ⟨v, hv⟩ := exists_zpowers_eq hd.isCyclic_V
   have huo : orderOf u = 2 ^ (r - 1) := by rw [← Nat.card_zpowers, hu, hd.natCard_inf_W]
   have hvo : orderOf v = 2 ^ (r - 1) := by rw [← Nat.card_zpowers, hv, hd.natCard_V]
   have h2 : 2 ≤ r - 1 := by
@@ -213,7 +151,7 @@ theorem zpow_iff {y : G} (hyz : y ∈ Subgroup.centralizer ({z} : Set G))
       (Subgroup.mem_centralizer_iff.mpr fun w hw => (hcomm x hx.2 w (hVW hw)).symm)
   have hWsup : W = (K ⊓ W) ⊔ V := hd.sup_eq_inf_sup
   obtain ⟨u₁, hu₁, v₁, hv₁, hv'eq⟩ :=
-    exists_mul_of_mem_sup' hLE (show v' ∈ (K ⊓ W) ⊔ V by rw [← hWsup]; exact hv'W)
+    mem_sup_decomp hLE (show v' ∈ (K ⊓ W) ⊔ V by rw [← hWsup]; exact hv'W)
   have hu₁U : u₁ ∈ Subgroup.zpowers u := by
     rw [hu]
     exact hu₁
@@ -232,8 +170,8 @@ theorem zpow_iff {y : G} (hyz : y ∈ Subgroup.centralizer ({z} : Set G))
   have hVm : ∀ k : ℤ, (v ^ j) ^ k ∈ V := fun k => by
     rw [← hv]
     exact Subgroup.zpow_mem _ (Subgroup.zpow_mem_zpowers v j) k
-  have hαγ := eq_left_of_mul_eq' hbot (hUm α) (hUm γ) (hVm β) (hVm γ) hcmp
-  have hβγ := eq_right_of_mul_eq' hbot (hUm α) (hUm γ) (hVm β) (hVm γ) hcmp
+  have hαγ := eq_left_of_mul_eq hbot (hUm α) (hUm γ) (hVm β) (hVm γ) hcmp
+  have hβγ := proj_unique hbot (hUm α) (hUm γ) (hVm β) (hVm γ) hcmp
   have hm : 1 ≤ n := by
     by_contra h
     rw [show n = 0 by omega] at h4
@@ -269,15 +207,15 @@ theorem zpow_iff {y : G} (hyz : y ∈ Subgroup.centralizer ({z} : Set G))
     have hmem : t ∈ K ⊓ W ⊓ V := ⟨htKW, htV⟩
     rw [hbot, Subgroup.mem_bot] at hmem
     exact hd.invL.ne_one hmem
-  have hu₁o := orderOf_eq_of_pow_ne_one' hm huo (Subgroup.zpow_mem_zpowers u i) hU1
-  have hv₁o := orderOf_eq_of_pow_ne_one' hm hvo (Subgroup.zpow_mem_zpowers v j) hV1
+  have hu₁o := orderOf_eq_of_pow_ne_one hm huo (Subgroup.zpow_mem_zpowers u i) hU1
+  have hv₁o := orderOf_eq_of_pow_ne_one hm hvo (Subgroup.zpow_mem_zpowers v j) hV1
   have hdαγ : ((2 ^ n : ℕ) : ℤ) ∣ α - γ := by
     rw [← hu₁o]
     exact orderOf_dvd_iff_zpow_eq_one.mpr (by rw [zpow_sub, hαγ, mul_inv_cancel])
   have hdβγ : ((2 ^ n : ℕ) : ℤ) ∣ β - γ := by
     rw [← hv₁o]
     exact orderOf_dvd_iff_zpow_eq_one.mpr (by rw [zpow_sub, hβγ, mul_inv_cancel])
-  rw [← hu, ← hv, forall_zpow_iff' hα ε, forall_zpow_iff' hβ ε, huo, hvo]
+  rw [← hu, ← hv, forall_zpow_iff hα ε, forall_zpow_iff hβ ε, huo, hvo]
   constructor
   · intro h
     have := dvd_add (dvd_sub h hdαγ) hdβγ
@@ -329,7 +267,7 @@ theorem exists_scalar {y : G} (hyz : y ∈ Subgroup.centralizer ({z} : Set G))
   have hLE : K ⊓ W ≤ Subgroup.normalizer (V : Set G) := fun x hx =>
     Subgroup.centralizer_le_normalizer (V : Set G)
       (Subgroup.mem_centralizer_iff.mpr fun v hv => (hd.comm_of_mem x hx.2 v (hd.leW hv)).symm)
-  obtain ⟨a, haKW, b, hbV, rfl⟩ := exists_mul_of_mem_sup' hLE hw'
+  obtain ⟨a, haKW, b, hbV, rfl⟩ := mem_sup_decomp hLE hw'
   have hc : Commute a b := hd.comm_of_mem a haKW.2 b (hd.leW hbV)
   rw [show y * (a * b) * y⁻¹ = (y * a * y⁻¹) * (y * b * y⁻¹) by group, hKW a haKW, hV b hbV,
     hc.mul_zpow]

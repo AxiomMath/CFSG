@@ -27,7 +27,7 @@ theorem card_sup_inf_eq (hF : Frame G A A R g E F) (hL : TypeL34 (rankTwoQuot A)
   have hRA1 : R ⊓ A = ⊥ := inf_eq_bot_of_odd_center hRA hR.isPGroup hodd
   obtain ⟨hRD, -, -⟩ := sylow_sup_structure hRA hR.isPGroup hF.sylow
   have hEF : Nat.card (E ⊔ F : Subgroup G) = 256 := by
-    have h := card_sup_mul_card_inf (H := E) (R := F) (hF.F_le_normalizer hL hodd)
+    have h := card_sup_mul_card_inf_ch62 (A := E) (C := F) (hF.F_le_normalizer hL hodd)
     rw [hF.card_inf, hF.cardE, hF.cardF] at h
     omega
   have h := card_eq_card_inf_mul hRA hRD hF.sylow.le hRA1

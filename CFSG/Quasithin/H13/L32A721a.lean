@@ -1,6 +1,9 @@
 module
 
 public import CFSG.Quasithin.H13.L32A720c
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.GroupTheory.SpecificGroups.ZGroup
 
 public section
 
@@ -27,7 +30,7 @@ theorem zpowers_eq_l1dot {x : G} (hxL : x ∈ l1 T L V) (hxH : x ∈ hz T V) (hx
   have h1 : y ≠ 1 := by
     intro h1
     rw [hy, QuotientGroup.mk'_apply, QuotientGroup.eq_one_iff] at h1
-    have hxQ : x ∈ pCoreOf 2 (hz T V) := C2Six.mem_pCore_two_iff.mp h1
+    have hxQ : x ∈ pCoreOf 2 (hz T V) := KGFFZ.mem_pCore_iff'.mp h1
     obtain ⟨n, hn⟩ := (pCoreOf_isPGroup 2 (hz T V)) ⟨x, hxQ⟩
     have hxn : x ^ 2 ^ n = 1 := by simpa using congrArg Subtype.val hn
     have hcop : Nat.Coprime 3 (2 ^ n) := Nat.Coprime.pow_right _ (by norm_num)
@@ -87,12 +90,12 @@ theorem not_isLnBlock : ¬ IsLnBlock L 3 := by
   have hMod := stmtL32NModule_of_inputs E.h1332 E.h1334
   have h := E.S.hyp
   rintro ⟨⟨-, -, ⟨hUQ, hU2⟩, -, -⟩, α, -, -, β, -, hβk, hβe⟩
-  have h13322 := stmt13_3_2_two_of E.h1332
+  have h13322 := CFSG.Quasithin.H13.stmt13_3_2_two_of_stmt13_3_2 E.h1332
   obtain ⟨x, hxL1, hxH, hx3, hx1⟩ := E.exists_three
   have hxL : x ∈ L := ((oTwoUpper_le _).trans inf_le_left) hxL1
   have hUe := isElemAbelian_fsuU_of h hMod
   have hUc : ∀ a ∈ fsuU T V, ∀ b ∈ fsuU T V, a * b = b * a :=
-    fun a ha b hb => F7.isElemAbelian_comm hUe ha hb
+    fun a ha b hb => StandardType.a8nr_comm_of_mem hUe ha hb
   have hU2' : ∀ a ∈ fsuU T V, a * a = 1 := fun a ha => by
     rw [← sq]
     exact F7.isElemAbelian_pow_eq_one hUe ha
@@ -102,7 +105,7 @@ theorem not_isLnBlock : ¬ IsLnBlock L 3 := by
     hUc _ (hVU ((inf_le_left : fsuV1 T V ≤ V) hv)) _ hu
   have hUQH : fsuU T V ≤ pCoreOf 2 (hz T V) :=
     le_pCoreOf_of_le_normalizer 2 hUH (hz_le_normalizer_U h hMod)
-      (B2F.isPGroup_of_isElemAbelian hUe)
+      (G92.isPGroup_two_of_elem hUe)
   have hUT : fsuU T V ≤ T := hUQH.trans
     (EscapingLocal.pCoreOf_le_of_isSylowTwoOf (isSylowTwoOf_of_le h E.t_le_hz))
   have hUC : fsuU T V ≤ Subgroup.centralizer (V : Set G) := fun u hu =>
@@ -113,7 +116,7 @@ theorem not_isLnBlock : ¬ IsLnBlock L 3 := by
   have hTL := h.normalizes h13322
   have hLO : L ⊓ pCoreOf 2 (L ⊔ T) ≤ pCoreOf 2 L :=
     le_pCoreOf_of_le_normalizer 2 inf_le_left
-      (fun l hl => mem_normalizer_inf_of_mem (Subgroup.le_normalizer hl)
+      (fun l hl => mem_normalizer_inf_of (Subgroup.le_normalizer hl)
         ((le_sup_left.trans (le_normalizer_pCoreOf 2 _)) hl))
       ((pCoreOf_isPGroup 2 _).to_le inf_le_right)
   have hψO : ∀ u ∈ fsuU T V, x * u * x⁻¹ * u⁻¹ ∈ pCoreOf 2 L := by
@@ -133,7 +136,7 @@ theorem not_isLnBlock : ¬ IsLnBlock L 3 := by
       (Subgroup.mem_inf.mp (hUQ ha)).1
   have hB2 : ∀ a ∈ blockU L, a * a = 1 := fun a ha => by rw [← sq]; exact hU2 a ha
   have hxB : x ∈ Subgroup.normalizer (blockU L : Set G) :=
-    A3.sup_le_normalizer_commutator (blockQ L) L (Subgroup.mem_sup_right hxL)
+    ProperTwoGeneratedCore.LocalCriterionProperHull.properHull_commutator_normalized (blockQ L) L (Subgroup.mem_sup_right hxL)
   set ψ := commHom hUc hxU with hψ
   set cB := commHom hBc hxB with hcB
   set ψ3 := ψ.comp (ψ.comp ψ) with hψ3
@@ -198,7 +201,7 @@ theorem not_isLnBlock : ¬ IsLnBlock L 3 := by
     have hxw : x * (w : G) * x⁻¹ ∈ blockU L := (Subgroup.mem_normalizer_iff.mp hxB w).mp w.2
     have e1 := hβe ⟨x, hxL⟩ w ⟨_, hxw⟩ rfl
     have hcw : cB w = ⟨_, hxw⟩ * w⁻¹ := Subtype.ext (by rw [hcB, coe_commHom]; simp)
-    rw [hcw, map_mul, map_inv, toAdd_mul, toAdd_inv, e1, f2_neg_eq]
+    rw [hcw, map_mul, map_inv, toAdd_mul, toAdd_inv, e1, neg_vec3]
   have hinj : Function.Injective fun c : ↥cB.range => Multiplicative.toAdd (β c) := by
     rintro ⟨_, ⟨w, rfl⟩⟩ ⟨_, ⟨w', rfl⟩⟩ he
     simp only at he
@@ -232,13 +235,13 @@ theorem normalizer_baum_le (hC137 : U3.C137Statement) :
       Subgroup.normalizer (L : Set G) := by
   have hMod := stmtL32NModule_of_inputs E.h1332 E.h1334
   have h := E.S.hyp
-  have h13322 := stmt13_3_2_two_of E.h1332
+  have h13322 := CFSG.Quasithin.H13.stmt13_3_2_two_of_stmt13_3_2 E.h1332
   have hL1 : L₁Of L (fsuV1 T V) = l1 T L V := oTwoRes_eq_oTwoUpper _
   rw [← hL1]
   rcases U3.stmt13_3_10_L32 E.h1332 E.h1222 E.h1334 hC137 h.hyp.h13 (h.hyp1223 h13322).irrPlus
       (Hyp147.inf_centralizer_eq_bot h h13322 hMod) h.hyp.linear with
     ⟨C, hCB, hC1, hCchar, hLTC⟩ | hblk
-  · refine (normalizer_le_normalizer_of_characteristic hCB hCchar).trans ?_
+  · refine (CFSG.normalizer_le_normalizer_of_characteristic_subgroupOf hCB hCchar).trans ?_
     exact normalizer_le_normalizer_L h h13322 hC1
       ((pCoreOf_isPGroup 2 _).to_le (hCB.trans inf_le_left)) hLTC
   · exact absurd hblk (E.not_isLnBlock hF)

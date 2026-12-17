@@ -123,7 +123,7 @@ theorem invDich_psu3 {R : Subgroup (CompData.model .PSU 3).G}
     statedLieAdmissible_psu3
   obtain ⟨g₀, hg₀⟩ := (mem_longRootSetU_iff (by norm_num)).mp ((he' R).mp hR)
   have hg₀' : R.map e'.toMonoidHom = conjSub g₀ rootSU2₃ := hg₀
-  have h1 := isSylow2In_map e' hL₀
+  have h1 := Q8P.Asc77.P25R.EndL.isSylow2In_map_equiv e' hL₀
   rw [hg₀'] at h1
   have h2 := (invDich_su3 h1).map e'.symm
   have hL : (L₀.map e'.toMonoidHom).map e'.symm.toMonoidHom = L₀ := by

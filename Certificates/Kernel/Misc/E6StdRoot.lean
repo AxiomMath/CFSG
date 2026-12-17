@@ -2,6 +2,7 @@
 module
 
 public import Certificates.Kernel.Misc.E6StdBlow
+import CFSG.Mathlib.Data.Bool.Basic
 
 public section
 
@@ -21,16 +22,10 @@ theorem bit_eq (x k : ℕ) : bit x k = (x.testBit k).toNat := by
 theorem testBit_toNat_mul (b : Bool) (v k : ℕ) : (b.toNat * v).testBit k = (b && v.testBit k) := by
   cases b <;> simp
 
-theorem testBit_toNat (b : Bool) (k : ℕ) : b.toNat.testBit k = (b && decide (k = 0)) := by
-  cases b
-  · simp
-  · rw [Bool.toNat_true, testBit_one]
-    simp
-
 theorem testBit_toNat_shiftLeft (b : Bool) (q p : ℕ) :
     (Nat.shiftLeft b.toNat q).testBit p = (b && decide (p = q)) := by
   change (b.toNat <<< q).testBit p = _
-  rw [Nat.testBit_shiftLeft, testBit_toNat]
+  rw [Nat.testBit_shiftLeft, testBit_toNat2]
   cases b
   · simp
   · by_cases h : p = q
@@ -39,9 +34,6 @@ theorem testBit_toNat_shiftLeft (b : Bool) (q p : ℕ) :
       · have : p - q ≠ 0 := by omega
         simp [h, this]
       · simp [h, h']
-
-theorem toNat_xor (a b : Bool) : Nat.xor a.toNat b.toNat = (xor a b).toNat := by
-  cases a <;> cases b <;> rfl
 
 theorem testBit_of_lt78 {v k : ℕ} (hv : v < 2 ^ 78) (hk : 78 ≤ k) : v.testBit k = false :=
   Nat.testBit_lt_two_pow (lt_of_lt_of_le hv (Nat.pow_le_pow_right (by norm_num) hk))
@@ -56,7 +48,7 @@ theorem testBit_vsmulK (b₀ b₁ : Bool) {v : ℕ} (hv : v < 2 ^ 78) (k : ℕ) 
     change v >>> 78 = 0
     rw [Nat.shiftRight_eq_div_pow, Nat.div_eq_of_lt hv]
   unfold vsmulK
-  rw [letN_eq, hx, letN_eq, hy]
+  rw [KS.PK.letN_val, hx, KS.PK.letN_val, hy]
   change ((b₀.toNat * v ^^^ b₁.toNat * 0) |||
     ((b₀.toNat * 0 ^^^ b₁.toNat * (v ^^^ 0)) <<< 78)).testBit k = _ ∧
     ((b₀.toNat * v ^^^ b₁.toNat * 0) |||
@@ -98,10 +90,6 @@ theorem maskOf_lt {e : ℕ} (he : e < 136) : maskOf e < 2 ^ 78 := by
   · rw [Nat.one_shiftLeft]
     exact Nat.pow_lt_pow_right (by norm_num) (by omega)
 
-theorem testBit_ite_zero (c : Bool) (m k : ℕ) : (if c = true then m else 0).testBit k =
-    (c && m.testBit k) := by
-  cases c <;> simp
-
 theorem testBit_rootColK (codes bits r l : ℕ) (b₀ b₁ : Bool) (hr : r < 78) (hl78 : l < 78)
     (hc : code codes r l < 136) (k : ℕ) (hk : k < 78) :
     (rootColK codes bits r b₀.toNat b₁.toNat l).testBit k =
@@ -125,7 +113,7 @@ theorem testBit_rootColK (codes bits r l : ℕ) (b₀ b₁ : Bool) (hr : r < 78)
     · simp [h]
     · simp [h, Ne.symm h]
   unfold rootColK
-  rw [maskOfK_eq, codeK_eq, bit_eq, toNat_xor, shl_one, shl_one]
+  rw [maskOfK_eq, codeK_eq, bit_eq, xor_toNat, Fi24Oct.shl_one, Fi24Oct.shl_one]
   unfold Native.rootCol Native.vadd Native.vsmul Native.fbit
   simp only [Nat.one_shiftLeft]
   change ((2 ^ l ^^^ vsmulK b₀.toNat b₁.toNat (maskOf (code codes r l))) ^^^
@@ -159,7 +147,7 @@ theorem blowCol_step (l v k acc : ℕ) :
             (Nat.shiftLeft (Nat.xor x₀ x₁)
               (Nat.add (Nat.add (Nat.mul (nat_lit 312) k) 156) (Nat.add (Nat.mul 2 l) 1)))))
         acc (Nat.beq (Nat.lor x₀ x₁) 0)) = Nat.lor acc (blk4 l v k) := by
-  rw [letN_eq, letN_eq]
+  rw [KS.PK.letN_val, KS.PK.letN_val]
   cases h : Nat.beq (Nat.lor (bit v k) (bit v (Nat.add k 78))) 0
   · change (acc ||| _) ||| _ = acc ||| ((_ ||| _) ||| (_ ||| _))
     rw [Nat.lor_assoc]
@@ -206,7 +194,7 @@ theorem rootB_eq (codes bits r c₀ c₁ : ℕ) :
     rootB codes bits r c₀ c₁ = rootRec (rootColK codes bits r c₀ c₁) 78 := by
   have h : (fun l acc => letN acc fun acc => blowCol l (rootColK codes bits r c₀ c₁ l) acc) =
       (fun l acc => orRec (blk4 l (rootColK codes bits r c₀ c₁ l)) acc 78) :=
-    funext fun l => funext fun acc => (letN_eq _ _).trans (blowCol_eq _ _ _)
+    funext fun l => funext fun acc => (KS.PK.letN_val _ _).trans (blowCol_eq _ _ _)
   unfold rootB rootRec
   rw [h]
   rfl
@@ -234,7 +222,7 @@ theorem testBit_blk4 (l v k p : ℕ) : (blk4 l v k).testBit p = true ↔
     (p = 312 * k + 156 + 2 * l ∧ v.testBit (k + 78) = true) ∨
     (p = 312 * k + 156 + 2 * l + 1 ∧ xor (v.testBit k) (v.testBit (k + 78)) = true) := by
   unfold blk4
-  rw [bit_eq, bit_eq, toNat_xor]
+  rw [bit_eq, bit_eq, xor_toNat]
   change (((_ ||| _) ||| (_ ||| _) : ℕ)).testBit p = true ↔ _
   simp only [Nat.testBit_or, testBit_toNat_shiftLeft, Bool.or_eq_true, Bool.and_eq_true,
     decide_eq_true_eq]

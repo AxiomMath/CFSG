@@ -4,6 +4,10 @@ public import CFSG.CharacterTheory.Semidihedral.Principal.LocalParameterSevenReg
 public import CFSG.CharacterTheory.Semidihedral.Principal.FourGroupCosetDegreeBound
 public import CFSG.LocalAnalysis.LyonsUnitaryFour.Cyclotomic.IsolatedCharacterField
 public import CFSG.LocalAnalysis.LyonsUnitaryFour.RationalBound.Schur
+import CFSG.Mathlib.GroupTheory.IsPerfect
+import CFSG.Mathlib.Data.Nat.PadicValNat
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.GroupTheory.IsPerfect
 
 public section
 
@@ -109,15 +113,6 @@ theorem local_parameter_five_rows_of_family {G : Type} [Group G] [Fintype G]
       by exact_mod_cast h3, order_pair_of_identity (C t) ha hb (by norm_num) (by norm_num)
         (by norm_num) hCt hDt horder (by norm_num) (by norm_num)⟩)
 
-theorem isPerfect_of_isSimpleGroup {G : Type*} [Group G] [IsSimpleGroup G]
-    (hnonab : ∃ a b : G, a * b ≠ b * a) : Group.IsPerfect G := by
-  refine ⟨?_⟩
-  rcases (inferInstance : (commutator G).Normal).eq_bot_or_eq_top with h | h
-  · obtain ⟨a, b, hab⟩ := hnonab
-    have hcomm := isMulCommutative_iff.mp ((commutator_eq_bot_iff G).mp h)
-    exact (hab (hcomm a b)).elim
-  · exact h
-
 theorem sum_character_comp_hom_eq {D G : Type} [Group D] [Fintype D] [Group G] (f : D →* G)
     (θ : FiniteComplexRepresentation.{0, 0} G) :
     ∃ m : ℕ, ∑ x : D, θ.character (f x) = (Nat.card D : ℂ) * m := by
@@ -125,7 +120,7 @@ theorem sum_character_comp_hom_eq {D G : Type} [Group D] [Fintype D] [Group G] (
   obtain ⟨p0, hp0⟩ := finiteIrreducibleCharacterBasis_contains_irreducible b
     (principalFiniteComplexRepresentation D) (principalFiniteComplexRepresentation_isIrreducible _)
   rw [principalFiniteComplexRepresentation_character] at hp0
-  obtain ⟨m, hm⟩ := characterPairing_basis_natural b (inflatedFiniteComplexRepresentation f θ) p0
+  obtain ⟨m, hm⟩ := CyclicInversion.character_pairing_nat b (inflatedFiniteComplexRepresentation f θ) p0
   refine ⟨m, ?_⟩
   unfold characterPairing at hm
   rw [hp0] at hm
@@ -506,7 +501,7 @@ theorem local_parameter_five_seventeen_excluded_of_family {G : Type} [Group G] [
     (X = (68400 * a₀ * b₀ ^ 3, 285 * b₀ ^ 2) ∨ X = (126000 * a₀ * b₀ ^ 3, 525 * b₀ ^ 2)) ∧
       Nat.card G ≠ 85680 * a₀ * b₀ ^ 3 := by
   intro CN a₀ b₀ X
-  have : Group.IsPerfect G := isPerfect_of_isSimpleGroup hGnonab
+  have : Group.IsPerfect G := Sporadic.Fi24I301Cover.isPerfect_of_isSimpleGroup hGnonab
   obtain ⟨hn4, hCt, hDt, hrows⟩ := local_parameter_five_rows_of_family n hn S fS t ht hnonab
     hcentral hnc hmodel basis ideal principal hprincipal localBasis localPrincipal q hq e he φ δ₁
     δ₂ δ₃ δ₄ χ₁ χ₂ χ₃ χ₄ ψ ν hfam hdeg hOF
@@ -688,7 +683,7 @@ theorem local_parameter_five_seventeen_excluded_of_family {G : Type} [Group G] [
       nlinarith
     · rw [h, Subgroup.index_top, hP17] at hKidx
       norm_num at hKidx
-  obtain ⟨h, hhN, hhC⟩ := IsConcreteLE.not_le_iff_exists.mp hNC
+  obtain ⟨h, hhN, hhC⟩ := not_le_iff_exists_mem_notMem.mp hNC
   obtain ⟨u, huP, hu1⟩ : ∃ u ∈ (P17 : Subgroup G), u ≠ 1 := by
     by_contra! hall
     have hbot : (P17 : Subgroup G) = ⊥ := (Subgroup.eq_bot_iff_forall _).mpr hall

@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LocalAnalysis.WeakClosure81.GF2Reps13ThrXJ
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Finite_3
 
 public section
 
@@ -21,7 +23,7 @@ theorem w16g_three_Q_eq_XSupp (h : HAb A X Q t 3)
   have hp32 : 3 ≠ 2 := by norm_num
   have hSsub : s13Supp X Q ⊆ s13IsoComps X := fun U hU => hU.1
   have hSne : (s13Supp X Q).Nonempty := by
-    rw [Set.nonempty_iff_ne_empty]
+    rw [← Set.ne_empty_iff_nonempty]
     intro h
     rw [h] at he
     simp at he
@@ -103,7 +105,7 @@ theorem w16g_three_inv_ne_bot (h : HAb A X Q t 3) :
   exact hq1 hq_one
 
 omit [Finite W] in
-private theorem w16g_supp_zpowers_coord {X : Subgroup (MulAut W)} {p : ℕ}
+public theorem w16g_supp_zpowers_coord {X : Subgroup (MulAut W)} {p : ℕ}
     {lam : s13IsoComps X → Additive ↥X →+ ZMod p} (hl : IsCoord X p lam)
     {z : MulAut W} (hz : z ∈ X) (U : s13IsoComps X) :
     (U : Subgroup W) ∈ s13Supp X (Subgroup.zpowers z) ↔
@@ -121,7 +123,7 @@ private theorem w16g_supp_mono {X : Subgroup (MulAut W)} {L L' : Subgroup (MulAu
   exact ⟨hU.1, fun hbot => hU.2 (le_bot_iff.mp (hbot ▸ commSub_mono le_rfl hLL'))⟩
 
 omit [Finite W] in
-private theorem w16g_commSub_zpowers_eq_bot_iff {U : Subgroup W} {z : MulAut W} :
+public theorem w16g_commSub_zpowers_eq_bot_iff {U : Subgroup W} {z : MulAut W} :
     commSub U (Subgroup.zpowers z) = ⊥ ↔ z ∈ centSub U := by
   rw [commSub_eq_bot_iff]
   constructor
@@ -163,7 +165,7 @@ private theorem w16g_eq_one_of_supp_empty {p : ℕ} (h : HAb A X Q t p) {z : Mul
     · rw [h3]; norm_num
     · rw [h7]; norm_num
   have hbot : commSub ⊤ (Subgroup.zpowers z) = ⊥ := by
-    rw [commSub_top_eq_iSup_s13Supp h.hW hp hp2 h.hXe (Subgroup.zpowers_le.mpr hz), hsupp]
+    rw [w16g_commSub_top_eq_iSup_s13Supp h.hW hp hp2 h.hXe (Subgroup.zpowers_le.mpr hz), hsupp]
     simp
   have hfix : ∀ w : W, z w = w := by
     intro w
@@ -181,7 +183,7 @@ private theorem w16g_eq_one_of_supp_ncard_le_one {p : ℕ} (h : HAb A X Q t p)
     hne (w16g_eq_one_of_supp_empty h hz hempty)
   have hpos : 0 < (s13Supp X (Subgroup.zpowers z)).ncard := by
     rw [Set.ncard_pos]
-    exact Set.nonempty_iff_ne_empty.mpr hemp
+    exact Set.ne_empty_iff_nonempty.mp hemp
   exact hH0 z hz hne (by omega)
 
 private theorem w16g_zmod3_eq_one_or_neg_one {a : ZMod 3} (ha : a ≠ 0) : a = 1 ∨ a = -1 := by
@@ -190,8 +192,6 @@ private theorem w16g_zmod3_eq_one_or_neg_one {a : ZMod 3} (ha : a ≠ 0) : a = 1
 
 private theorem w16g_neg_sub_self_zmod3 (b : ZMod 3) : -b - b = b := by
   revert b; decide
-
-private theorem w16g_two_ne_zero_zmod3 : (2 : ZMod 3) ≠ 0 := by decide
 
 private theorem w16g_zmod3_add_eq_zero_or_sub_eq_zero {a b : ZMod 3} (ha : a ≠ 0) (hb : b ≠ 0) :
     a + b = 0 ∨ a - b = 0 := by
@@ -265,7 +265,7 @@ private theorem w16g_three_line_eq_of_supp_eq (h : HAb A X Q t 3)
           lam ⟨U, hUX⟩ (Additive.ofMul ⟨q₂, hq₂X⟩)) =
           2 * lam ⟨U, hUX⟩ (Additive.ofMul ⟨q₁, hq₁X⟩) := by ring
       rwa [this] at hh
-    exact h12.1 ((mul_eq_zero.mp h2a).resolve_left w16g_two_ne_zero_zmod3)
+    exact h12.1 ((mul_eq_zero.mp h2a).resolve_left two_ne_zero_z3)
   have hunion : s13Supp X (Subgroup.zpowers (q₁ * q₂)) ∪
       s13Supp X (Subgroup.zpowers (q₁ * q₂⁻¹)) = s13Supp X Q₁ := by
     apply le_antisymm
@@ -421,7 +421,7 @@ private theorem w16g_three_proj (h : HAb A X Q t 3)
     intro U hU
     have hconj : e = (fun V : Subgroup W => V.map t.toMonoidHom) '' e := by
       rw [hedef]
-      have h1 := s13Supp_conj (X := X) (L := Q) (g := t) htX htX'
+      have h1 := w16g_s13Supp_conj (X := X) (L := Q) (g := t) htX htX'
       rwa [htQ] at h1
     rw [hσ U, hconj]
     exact ⟨U, hU, rfl⟩

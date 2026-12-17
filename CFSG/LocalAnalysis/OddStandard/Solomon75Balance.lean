@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.OddStandard.Solomon75Basic
 public import CFSG.ThirdParty.QiuzhenCFSG.FeitThompson.PCore.PCore
 public import CFSG.LocalAnalysis.SignalizerFunctor.SubgroupProductCardinality
 public import CFSG.Open.LocalVocabulary
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -30,7 +31,7 @@ theorem N_le_normalizer_S {b : G} :
     (oddCoreOf (centralizer (A : Set G)) ⊓ cen b) ≤
       normalizer ((⁅oddCoreOf (cen b), A⁆ : Subgroup G) : Set G) := by
   intro n hn
-  apply mem_normalizer_commutator
+  apply mem_normalizer_commutator_of_mem
   · exact le_normalizer_oddCoreOf (cen b) hn.2
   · exact centralizer_le_normalizer _ (oddCoreOf_le _ hn.1)
 

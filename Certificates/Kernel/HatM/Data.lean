@@ -68,8 +68,6 @@ open CFSG.KC.Misc.ArrEnum (permB arrBind)
 
 @[expose] noncomputable def clsC (i : ℕ) : ℕ := if i < 1024 then pg 6 (mask 6) (CL 0) i else 0
 
-theorem sz5 : CFSG.KS.Raw.szOK 24 5 = true := by quickRfl
-
 theorem nS1 : s1Gens.size = 9 := by decide +kernel
 
 theorem nP1 : p1Gens.size = 10 := by decide +kernel

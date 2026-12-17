@@ -3,6 +3,7 @@ module
 public import CFSG.Quasithin.H13.A6S13821zt
 public import CFSG.Quasithin.H13.A6S13821zq
 public import CFSG.Quasithin.H13.A6S13821zr
+import CFSG.Mathlib.GroupTheory.Index
 
 public section
 
@@ -70,7 +71,7 @@ theorem commutator_le_sup_sl2 (hA21 : AsA21SQTKSection)
   have hirr := isIrrPlusTilde_of_module hF hV₁I hIU hirrT
   rw [hK₀] at hirr
   have hIc : conjSub c I ≤ U := by
-    rw [← conjSub_eq_of_mem_normalizer hcU]
+    rw [← SzVB.OddAux.conjSub_eq_of_mem_normalizer' hcU]
     exact conjSub_mono c hIU
   have hJU : J ≤ U := sup_le hIU hIc
   have hV₁J : V₁ ≤ J := hV₁I.trans le_sup_left
@@ -83,8 +84,8 @@ theorem commutator_le_sup_sl2 (hA21 : AsA21SQTKSection)
   have hJle : J ≤ ⁅U, K⁆ ⊔ V₁ := by
     refine sup_le hIle ?_
     have h2 := conjSub_mono c hIle
-    rwa [conjSub_sup, ← conjSub_commutator, conjSub_eq_of_mem_normalizer hcU,
-      conjSub_eq_of_mem_normalizer hcK, conjSub_eq_of_mem_normalizer hcV₁] at h2
+    rwa [conjSub_sup, ← conjSub_commutator, SzVB.OddAux.conjSub_eq_of_mem_normalizer' hcU,
+      SzVB.OddAux.conjSub_eq_of_mem_normalizer' hcK, SzVB.OddAux.conjSub_eq_of_mem_normalizer' hcV₁] at h2
   have hle1 : tildeOf V₁ J ≤ tildeOf V₁ ⁅U, conjClosure K T⁆ := by
     rw [hK₀]
     exact tildeOf_le_of_le_sup (hcomm.trans hHV₁) hJle
@@ -116,10 +117,10 @@ theorem commutator_le_sup_sl2 (hA21 : AsA21SQTKSection)
     mem_normalizer_conjSub (hTI (hBcQ b hb))
   have hV₁C : V₁ ≤ C := le_centralizerMod hHV₁ hF.K₀_le_H hV₁I
   have hIC : I ≤ Subgroup.normalizer (C : Set G) :=
-    HypF91.le_normalizer_of_isElemAbelian_le (isElemAbelian_mono hUab hIU)
+    HypF91.le_normalizer_of_isElemAbelian_le (RankThree.PartTwo.Sec5.isElemAbelian_of_le hUab hIU)
       (centralizerMod_le_left _ _ _)
   have hI'C' : conjSub c I ≤ Subgroup.normalizer (C' : Set G) :=
-    HypF91.le_normalizer_of_isElemAbelian_le (isElemAbelian_mono hUab hIc)
+    HypF91.le_normalizer_of_isElemAbelian_le (RankThree.PartTwo.Sec5.isElemAbelian_of_le hUab hIc)
       (centralizerMod_le_left _ _ _)
   have hII' : I ⊓ conjSub c I ≤ C' := by
     intro x hx
@@ -130,11 +131,11 @@ theorem commutator_le_sup_sl2 (hA21 : AsA21SQTKSection)
   have hcount := relIndex_mul_le_sup (B := B) hV₁I le_sup_left le_sup_right hJI
     (hBT.trans hTI) hBI' hV₁C hIC hI'C' hII'
   have hCc : conjSub c C = C' := by
-    rw [hC, hC', conjSub_centralizerMod, conjSub_eq_of_mem_normalizer hcV₁,
-      conjSub_eq_of_mem_normalizer (hF.K₀_normal hcH)]
+    rw [hC, hC', conjSub_centralizerMod, SzVB.OddAux.conjSub_eq_of_mem_normalizer' hcV₁,
+      SzVB.OddAux.conjSub_eq_of_mem_normalizer' (hF.K₀_normal hcH)]
   have hV₁c : V₁ ≤ conjSub c I := by
     have h3 := conjSub_mono c hV₁I
-    rwa [conjSub_eq_of_mem_normalizer hcV₁] at h3
+    rwa [SzVB.OddAux.conjSub_eq_of_mem_normalizer' hcV₁] at h3
   have hQc : ∀ q ∈ pCoreOf 2 H, ∀ u ∈ conjSub c I, q * u * q⁻¹ * u⁻¹ ∈ V₁ := by
     intro q hq u hu
     rw [h1.pCoreOf_eq_centralizerMod] at hq
@@ -147,7 +148,7 @@ theorem commutator_le_sup_sl2 (hA21 : AsA21SQTKSection)
   have hlt : (centralizerMod C I B).relIndex I < (B ⊓ pCoreOf 2 H).relIndex B := by
     by_contra hge
     push Not at hge
-    have hβ := relIndex_ne_zero' (B ⊓ pCoreOf 2 H) B
+    have hβ := Stroth.s1_relIndex_ne_zero (B ⊓ pCoreOf 2 H) B
     have hsq : ((B ⊓ pCoreOf 2 H).relIndex B) ^ 2 ≤ (centralizerMod C I B).relIndex I *
         (centralizerMod C I B).relIndex I := by
       rw [sq]

@@ -9,6 +9,7 @@ public import Mathlib.Data.Fintype.BigOperators
 public import Mathlib.Algebra.BigOperators.Intervals
 import CFSG.GH74.BNPair.Defs
 import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.PGL2DihedralSylowParameter
+import CFSG.Shared.LieType.ChevTwo.OppCl.ToolkitAutLift
 
 public section
 
@@ -166,24 +167,6 @@ theorem lre6b_card_linearEquiv {F ι : Type} [Field F] [Finite F] [Fintype ι] [
   rw [hcard, Matrix.card_GL_field]
   simpa only [Nat.card_eq_fintype_card] using lre6blb_card_GL (Fintype.card F) N
 
-private lemma lre6blc_induces_functional {F V H K : Type} [Field F] [AddCommGroup V] [Module F V]
-    [Group H] [Group K] (π : H →* K) (ρ : H →* Module.End F V)
-    (hπ : Function.Surjective π) (hρ : Function.Injective ρ)
-    {r : Equiv.Perm V} {α β : MulAut K} (hα : Induces π ρ r α) (hβ : Induces π ρ r β) :
-    α = β := by
-  apply MulEquiv.ext
-  intro k
-  obtain ⟨h, rfl⟩ := hπ k
-  obtain ⟨h', hh', hα'⟩ := hα.1 h
-  obtain ⟨h'', hh'', hβ'⟩ := hβ.1 h
-  have hρeq : ρ h' = ρ h'' := by
-    apply LinearMap.ext
-    intro v
-    obtain ⟨w, rfl⟩ := r.surjective v
-    rw [← hh' w, ← hh'' w]
-  have hh : h' = h'' := hρ hρeq
-  rw [hα', hβ', hh]
-
 theorem lre6b_factorization_le_of_lift {F V H K : Type} [Field F] [Finite F] [AddCommGroup V]
     [Module F V] [Finite V] [Group H] [Group K] [Finite K] (π : H →* K)
     (hπ : Function.Surjective π) (ρ : H →* Module.End F V) (hρ : Function.Injective ρ)
@@ -200,7 +183,7 @@ theorem lre6b_factorization_le_of_lift {F V H K : Type} [Field F] [Finite F] [Ad
   have hS : Nat.card R = ℓ ^ (Nat.card (MulAut K)).factorization ℓ := by
     simpa only [R] using Sylow.card_eq_multiplicity S
   obtain ⟨Rh, hRh_le, _hRh_P, hRh_p, _hRh_norm, hInd, _hInd'⟩ :=
-    autLift_of_induced (P := P) hP1 hPm hPi ℓ R hR (hind R hR)
+    TK.autLift_of_induced (P := P) hP1 hPm hPi ℓ R hR (hind R hR)
   have : Finite Rh := inferInstance
   have hchoose : ∀ α : R, ∃ r ∈ Rh, Induces π ρ r (α : MulAut K) :=
     fun α => hInd α α.2
@@ -216,7 +199,7 @@ theorem lre6b_factorization_le_of_lift {F V H K : Type} [Field F] [Finite F] [Ad
     have h2 : Induces π ρ (rOf β) (β : MulAut K) := hrOf_spec β
     have hEq : (rOf α : Equiv.Perm V) = (rOf β : Equiv.Perm V) := congrArg Subtype.val hαβ
     rw [← hEq] at h2
-    exact lre6blc_induces_functional π ρ hπ hρ h1 h2
+    exact lr2olb_induces_functional π ρ hπ hρ h1 h2
   have hdvd : Nat.card Rh ∣ Nat.card (semilinGroup F V) := Subgroup.card_dvd_of_le hRh_le
   obtain ⟨m, hm⟩ := IsPGroup.iff_card.mp hRh_p
   have hpow_dvd : ℓ ^ m ∣ Nat.card (semilinGroup F V) := by

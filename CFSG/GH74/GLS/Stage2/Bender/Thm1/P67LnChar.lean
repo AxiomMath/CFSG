@@ -3,6 +3,7 @@ module
 public import CFSG.GH74.GLS.Stage2.Bender.Thm1.P67CoreTools
 public import CFSG.GH74.GLS.Stage2.Bender.Thm1.P67LnAut
 public import CFSG.GH74.GLS.Stage2.OddAut.KerFlag
+import CFSG.Mathlib.Data.Matrix.Mul
 
 public section
 
@@ -86,15 +87,6 @@ section Inv
 
 variable {K : Type} [Field K] {n : ℕ}
 
-theorem map_mul_ringEquiv (σ : K ≃+* K) (L M : Matrix (Fin n) (Fin n) K) :
-    (L * M).map σ = L.map σ * M.map σ :=
-  Matrix.map_mul (f := σ.toRingHom)
-
-theorem map_mulVec_ringEquiv (σ : K ≃+* K) (M : Matrix (Fin n) (Fin n) K) (v : Fin n → K) :
-    M.map σ *ᵥ (σ ∘ v) = σ ∘ (M *ᵥ v) := by
-  funext i
-  exact (RingHom.map_mulVec σ.toRingHom M v i).symm
-
 theorem conj_map_mem_TN {N : Matrix (Fin n) (Fin n) K} {B : GL (Fin n) K} {σ : K ≃+* K}
     (hBN : (B : Matrix (Fin n) (Fin n) K) * N.map σ = N * (B : Matrix (Fin n) (Fin n) K))
     {θ : Matrix (Fin n) (Fin n) K} (hθ : θ ∈ TN N) :
@@ -154,14 +146,14 @@ theorem conj_map_mem_TN {N : Matrix (Fin n) (Fin n) K} {B : GL (Fin n) K} {σ : 
     have hσw : σ ∘ w = y := by
       funext i; simp [hw]
     have hNw : N *ᵥ w = 0 := by
-      have h1 : N.map σ *ᵥ (σ ∘ w) = σ ∘ (N *ᵥ w) := map_mulVec_ringEquiv σ N w
+      have h1 : N.map σ *ᵥ (σ ∘ w) = σ ∘ (N *ᵥ w) := map_mulVec_comp σ N w
       rw [hσw, hNy] at h1
       funext i
       have := congrFun h1 i
       simpa using this.symm
     have hθw : θ *ᵥ w = 0 := hθ.2.2 w hNw
     have hθy : θ.map σ *ᵥ y = 0 := by
-      have h1 : θ.map σ *ᵥ (σ ∘ w) = σ ∘ (θ *ᵥ w) := map_mulVec_ringEquiv σ θ w
+      have h1 : θ.map σ *ᵥ (σ ∘ w) = σ ∘ (θ *ᵥ w) := map_mulVec_comp σ θ w
       rw [hσw, hθw] at h1
       rw [h1]; funext i; simp
     rw [← Matrix.mulVec_mulVec, ← Matrix.mulVec_mulVec]

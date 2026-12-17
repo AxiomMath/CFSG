@@ -3,6 +3,9 @@ module
 public import CFSG.Quasithin.H13.NQS13410C
 public import CFSG.Quasithin.H13.NQS13410E
 public import CFSG.Quasithin.H13.NQS1345
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Mathlib.Algebra.Star.SelfAdjoint
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Pointwise
 
 public section
 
@@ -32,7 +35,7 @@ theorem exists_three_K (h1332 : Stmt13_3_2) (S : A6.Setting134 G T L V) {K W : S
   have hsyl : IsSylowTwoOf (T ⊓ K) K :=
     A4.isSylowTwoOf_inf_normal hTsyl le_sup_left (sup_le le_normalizer hTK)
   have hNL : normalizer (W : Set G) ≤ normalizer (K : Set G) := by
-    obtain ⟨M', hM', hle⟩ := exists_maxTwoLocal_ge
+    obtain ⟨M', hM', hle⟩ := NQBlock.exists_maxTwoLocal_ge_of_isTwoLocal
       (⟨W, hW1, hW2, rfl⟩ : IsTwoLocal (normalizer (W : Set G)))
     have := huniqK M' hM' ((sup_le hKW hTW).trans hle)
     exact this ▸ hle
@@ -54,17 +57,17 @@ theorem mem_centralizer_Z_of {K W : Subgroup G} (hTW : T ≤ normalizer (W : Set
     (hZW : quasithinOmegaOneCenter T ≤ W ⊔ U3.cZ T K) {y : G} (hyK : y ∈ K)
     (hy : ∀ w ∈ W, w ∈ centralizer (T : Set G) → y * w = w * y) :
     y ∈ centralizer (quasithinOmegaOneCenter T : Set G) := by
-  have hZT : quasithinOmegaOneCenter T ≤ T := fun x hx => (U3.s134_Z_le_center T hx).1
+  have hZT : quasithinOmegaOneCenter T ≤ T := fun x hx => (SzF53B2.B2Base.zb_le_S T hx).1
   have hcN : U3.cZ T K ≤ normalizer (W : Set G) := (inf_le_left.trans hZT).trans hTW
   rw [mem_centralizer_iff]
   intro x hx
-  obtain ⟨w, hw, c, hc, rfl⟩ := Vol2.Ch11.SecC.mem_sup_of_le_normalizer hcN (hZW hx)
+  obtain ⟨w, hw, c, hc, rfl⟩ := SBd8.mem_sup_of_le_normalizer hcN (hZW hx)
   have hcZ : c ∈ quasithinOmegaOneCenter T := (mem_inf.1 hc).1
   have hwZ : w ∈ quasithinOmegaOneCenter T := by
     have : w = w * c * c⁻¹ := by group
     rw [this]
     exact mul_mem hx (inv_mem hcZ)
-  have hwT : w ∈ centralizer (T : Set G) := (U3.s134_Z_le_center T hwZ).2
+  have hwT : w ∈ centralizer (T : Set G) := (SzF53B2.B2Base.zb_le_S T hwZ).2
   have h1 := hy w hw hwT
   have h2 : c * y = y * c := (mem_centralizer_iff.mp (mem_inf.1 hc).2 y hyK).symm
   calc w * c * y = w * (y * c) := by rw [mul_assoc, ← h2]
@@ -98,7 +101,7 @@ theorem pow_nine_eq_one {K W : Subgroup G}
   have hm' : (y ^ 3 ^ 2) ^ m = 1 := by
     rw [← pow_mul, mul_comm, pow_mul, hym, one_pow]
   have h3 : y ^ 3 ^ 2 ∈ (⊥ : Subgroup G) :=
-    mem_of_pow_odd_mem hs' hm (by rw [hm']; exact one_mem _)
+    LocalAnalysis.GLTheoremB.MovingAround.Inputs141f.mem_of_two_of_odd_pow_mem hs' hm (by rw [hm']; exact one_mem _)
   exact mem_bot.1 h3
 
 theorem L1_le_of_a6 (h1332 : Stmt13_3_2) (h1228 : Stmt12_2_8) (hC58 : TheoremC58)
@@ -168,7 +171,7 @@ theorem not_isHatA6_of_a6 (h1332 : Stmt13_3_2) (h1228 : Stmt12_2_8) (S : A6.Sett
     have hm' : ((y₀ : G) ^ 3) ^ m₀ = 1 := by
       rw [← pow_mul, mul_comm, pow_mul, hy₀m, one_pow]
     have h3 : (y₀ : G) ^ 3 ∈ (⊥ : Subgroup G) :=
-      mem_of_pow_odd_mem hs' hm₀ (by rw [hm']; exact one_mem _)
+      LocalAnalysis.GLTheoremB.MovingAround.Inputs141f.mem_of_two_of_odd_pow_mem hs' hm₀ (by rw [hm']; exact one_mem _)
     simpa using mem_bot.1 h3
   have hy₀W : (y₀ : G) ∈ centralizer (W : Set G) := by
     rw [ho2Z] at hy₀o2Z

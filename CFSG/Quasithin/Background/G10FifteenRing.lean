@@ -2,6 +2,8 @@ module
 
 public import CFSG.Quasithin.Background.A1cModuleSemisimple
 public import CFSG.Quasithin.Background.G11Basic
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -48,15 +50,13 @@ theorem hRing_le_stabRing {H : Subgroup (GLV V)} {U : Submodule (ZMod 2) V} (hU 
 theorem mem_toR {H : Subgroup (GLV V)} {U : Submodule (ZMod 2) V} (hU : Invariant H U) {v : V} :
     v ∈ toR hU ↔ v ∈ U := Iff.rfl
 
-theorem hc2 : ∀ c : ZMod 2, c = 0 ∨ c = 1 := by decide
-
 @[expose] noncomputable def ofR {H : Subgroup (GLV V)} (N : Submodule (hRing H) V) :
     Submodule (ZMod 2) V where
   carrier := N
   add_mem' := fun {_ _} ha hb => N.add_mem ha hb
   zero_mem' := N.zero_mem
   smul_mem' := fun c v hv => by
-    rcases hc2 c with rfl | rfl
+    rcases zmod2_cases c with rfl | rfl
     · rw [zero_smul]
       exact N.zero_mem
     · rw [one_smul]
@@ -129,7 +129,7 @@ theorem hiso_of_equiv {H : Subgroup (GLV V)} {I J : Submodule (ZMod 2) V} (hI : 
             invFun := fun j => ⟨(e.symm ⟨j.1, j.2⟩).1, (e.symm ⟨j.1, j.2⟩).2⟩
             map_add' := fun a b => Subtype.ext (congrArg Subtype.val (e.map_add ⟨a.1, a.2⟩ ⟨b.1, b.2⟩))
             map_smul' := fun c a => by
-              rcases hc2 c with rfl | rfl
+              rcases zmod2_cases c with rfl | rfl
               · simp only [zero_smul, RingHom.id_apply]
                 exact Subtype.ext (congrArg Subtype.val e.map_zero)
               · simp only [one_smul, RingHom.id_apply]
@@ -251,7 +251,7 @@ theorem centralizerOn_eq_of_hiso {H : Subgroup (GLV V)} {I J : Submodule (ZMod 2
   invFun := g
   map_add' := hadd
   map_smul' := fun c a => by
-    rcases hc2 c with rfl | rfl
+    rcases zmod2_cases c with rfl | rfl
     · simp only [zero_smul, RingHom.id_apply]
       have h0 := hadd 0 0
       rw [add_zero] at h0
@@ -437,10 +437,6 @@ theorem homComp_inf_eq_bot [Finite V] {H : Subgroup (GLV V)} {I : Submodule (ZMo
   exact hSI J hJ (hiso_trans (hS J hJ).1 hK.1 hI.1
     (hiso_symm hK.1 (hS J hJ).1 hKJ) hKI)
 
-theorem add_self_eq_zero_of_zmod2 (v : V) : v + v = 0 := by
-  have h : v + v = (2 : ZMod 2) • v := by rw [two_smul]
-  rw [h, show (2 : ZMod 2) = 0 from rfl, zero_smul]
-
 theorem exists_irr_fixed [Finite V] {Γ H X : Subgroup (GLV V)} (hXΓ : X ≤ Γ)
     (hN : ∀ γ ∈ Γ, ∀ h ∈ H, γ * h * γ⁻¹ ∈ H) (hX2 : ∀ x ∈ X, x * x = 1)
     {J₀ : Submodule (ZMod 2) V} (hJ₀ : IsIrr H J₀) :
@@ -451,7 +447,7 @@ theorem exists_irr_fixed [Finite V] {Γ H X : Subgroup (GLV V)} (hXΓ : X ≤ Γ
   have hsimple : IsSimpleModule (hRing H) ↥(toR hJ₀.1) := (isIrr_iff_simple hJ₀.1).1 hJ₀
   have hodd : Odd (Nat.card {ω : Submodule (hRing H) V //
       ω ≤ toR hcinv ∧ Nonempty (↥ω ≃ₗ[hRing H] ↥(toR hJ₀.1))}) :=
-    @Twist.odd_card_iso_submodules (hRing H) _ V _ _ _ (fun m => add_self_eq_zero_of_zmod2 m)
+    @Twist.odd_card_iso_submodules (hRing H) _ V _ _ _ (fun m => add_self_V m)
       (toR hJ₀.1) (toR hcinv) hsimple ((toR_le_iff hJ₀.1 hcinv).2 (le_homComp hJ₀))
   let Ω := {J : Submodule (ZMod 2) V // IsIrr H J ∧ J ≤ c}
   have hirr : ∀ ω : {ω : Submodule (hRing H) V // ω ≤ toR hcinv ∧
@@ -510,3 +506,33 @@ theorem exists_irr_fixed [Finite V] {Γ H X : Subgroup (GLV V)} (hXΓ : X ≤ Γ
 end G11
 
 end CFSG.Quasithin
+
+end
+
+namespace CFSG.Quasithin.G11
+variable {V : Type} [AddCommGroup V] [Module (ZMod 2) V]
+
+public theorem eq_of_hiso_of_le_sup_aux [Finite V] {H : Subgroup (GLV V)}
+    {I I' J : Submodule (ZMod 2) V} (hI : IsIrr H I) (hI' : IsIrr H I') (hn : ¬ HIso H I' I)
+    (hJ : IsIrr H J) (hJle : J ≤ I ⊔ I') (h : HIso H J I) : J = I := by
+  let S : Set (Submodule (ZMod 2) V) := {K | IsIrr H K ∧ ¬ HIso H K I}
+  have hbot := homComp_inf_eq_bot hI S (fun K hK => hK.1) (fun K hK => hK.2)
+  have hJI : J ≤ I := by
+    intro j hj
+    obtain ⟨a, ha, b, hb, rfl⟩ := Submodule.mem_sup.1 (hJle hj)
+    have hb1 : b ∈ homComp H I := by
+      have h1 : a + b ∈ homComp H I := le_homComp_of_hiso hJ h hj
+      have h2 : a ∈ homComp H I := le_homComp hI ha
+      have : b = (a + b) - a := by abel
+      rw [this]
+      exact (homComp H I).sub_mem h1 h2
+    have hb2 : b ∈ sSup S := le_sSup (show I' ∈ S from ⟨hI', hn⟩) hb
+    have : b ∈ homComp H I ⊓ sSup S := ⟨hb1, hb2⟩
+    rw [hbot, Submodule.mem_bot] at this
+    rw [this, add_zero]
+    exact ha
+  rcases hI.eq_bot_or_eq hJ.1 hJI with h0 | h0
+  · exact absurd h0 hJ.ne_bot
+  · exact h0
+
+end CFSG.Quasithin.G11

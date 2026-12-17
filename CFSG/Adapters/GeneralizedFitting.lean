@@ -62,3 +62,16 @@ theorem generalized_fitting_self_centralizing
   CFSG.ComponentClassification.GeneralizedFitting.centralizer_le G
 
 end CFSG.Adapters
+
+end
+
+namespace CFSG.GH74.GLS.Stage2.Bender.Thm1.BenderProof
+open CFSG
+open CFSG.GorensteinWalter
+open scoped commutatorElement
+
+public theorem gfs_top_eq (Y : Type) [Group Y] [Finite Y] :
+    generalizedFittingSubgroupOf (⊤ : Subgroup Y) = CFSG.generalizedFitting Y :=
+  CFSG.Adapters.generalizedFittingSubgroupOf_top_eq_foundations Y
+
+end CFSG.GH74.GLS.Stage2.Bender.Thm1.BenderProof

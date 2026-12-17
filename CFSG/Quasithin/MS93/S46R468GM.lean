@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.MS93.S46R468GR
 public import CFSG.Quasithin.MS93.S46R468Q2E
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
 
 public section
 
@@ -138,7 +139,7 @@ theorem usup_geo_two_eq_of_comm_le (h43 : S43) (h464 : I464) (h465 : I465) (h466
       Usup (puAmalgam c.pu.le) α n ≠ Usup _ α β → Vv (puAmalgam c.pu.le) n ≤ Qv _ γ := by
     intro n hαn d hd hdp hdn hnβ
     have hn : ¬ IsMVtx (puAmalgam c.pu.le) n := (isMVtx_iff_of_adj _ hαn).mp hα
-    have hVn : Vv (puAmalgam c.pu.le) n ≤ Vv _ α := I466b.vv_le_vv_of_adj c.pu hα hαn
+    have hVn : Vv (puAmalgam c.pu.le) n ≤ Vv _ α := I467.vv_adj_le_vv c.pu hα hαn
     refine le_qv_of_commutator_zm_eq_bot h464 h465 h466a c hγ hβγ.symm (hVn.trans hVαβ) ?_
     have hd2 : (puAmalgam c.pu.le).treeGraph.dist β n ≤ 2 := by
       have h1 := dist_triangle (puAmalgam c.pu.le) β α n
@@ -147,7 +148,7 @@ theorem usup_geo_two_eq_of_comm_le (h43 : S43) (h464 : I464) (h465 : I465) (h466
       exact h1
     have hden := hcardpt hα hαβ hαn (Ne.symm hnβ) hd hdn
     have h2 : ⁅ZM (puAmalgam c.pu.le) γ, Vv _ n⁆ ≤ d := by
-      rw [hden, ← uloc_inf_sup_zloc c hα (inf_le_left.trans (usup_le_uloc' c.pu hfull hα hαβ)),
+      rw [hden, ← uloc_inf_sup_zloc c hα (inf_le_left.trans (S46.usup_le_uloc c.pu hfull hα hαβ)),
         ← zh_inf_zh_eq h464 h465 c hα hαβ hαn]
       exact le_inf ((Subgroup.commutator_mono (zm_le_vv_of_adj hβγ hγ) le_rfl).trans
           (commutator_vv_vv_le_zh_inf h464 c hβ hn hd2))
@@ -161,10 +162,10 @@ theorem usup_geo_two_eq_of_comm_le (h43 : S43) (h464 : I464) (h465 : I465) (h466
   have hdn₀ : d ≤ Usup (puAmalgam c.pu.le) α n₀ := by rw [hde₀]; exact inf_le_right
   have hpt₂ : IsPtOn (puAmalgam c.pu.le) α n₀ d := ⟨β, hαβ, Ne.symm hne₀, by rw [hde₀, inf_comm]⟩
   have hn₀ : ¬ IsMVtx (puAmalgam c.pu.le) n₀ := (isMVtx_iff_of_adj _ hαn₀).mp hα
-  obtain ⟨a₀, ha₀, ha₀B⟩ := IsConcreteLE.not_le_iff_exists.mp
+  obtain ⟨a₀, ha₀, ha₀B⟩ := not_le_iff_exists_mem_notMem.mp
     (not_commutator_vv_ptQ_le h464 h465 h466a c hbad hα₀ hα₀β₀ hα hαn₀ hpt₂)
   have hcrev := ms22_iii _ c.pu.hyp20 c.pu.critDist_pos (centHyp_of_gen23 c.pu hfull) hc
-  obtain ⟨z', hz', hz'α⟩ := IsConcreteLE.not_le_iff_exists.mp hcrev.2.2
+  obtain ⟨z', hz', hz'α⟩ := not_le_iff_exists_mem_notMem.mp hcrev.2.2
   have hz'γ : z' ∈ Vv (puAmalgam c.pu.le) γ := zm_le_vv_of_dist_le_two hα' (by
     rw [hγdef, dist_geo_crit_right hb4 hc (by omega)]) hz'
   have hz'β : z' ∈ Qv (puAmalgam c.pu.le) β :=
@@ -189,10 +190,10 @@ theorem usup_geo_two_eq_of_comm_le (h43 : S43) (h464 : I464) (h465 : I465) (h466
   have hVn₁ : Vv (puAmalgam c.pu.le) (z' • n₀) =
       (Vv (puAmalgam c.pu.le) n₀).map (MulAut.conj z').toMonoidHom := vi_smul _ z' n₀ 2
   have hw'V : z' * a₀ * z'⁻¹ ∈ Vv (puAmalgam c.pu.le) (z' • n₀) := by
-    rw [hVn₁]; exact conj_mem_map_conj ha₀V
+    rw [hVn₁]; exact conj_mem_map ha₀V
   have hVαs : Vv (puAmalgam c.pu.le) α ≤ stab _ α := vv_le_stab_self c α
   have hw's : z' * a₀ * z'⁻¹ ∈ stab (puAmalgam c.pu.le) α :=
-    hVαs (I466b.vv_le_vv_of_adj c.pu hα hαn₁ hw'V)
+    hVαs (I467.vv_adj_le_vv c.pu hα hαn₁ hw'V)
   have hdd : d = Usup (puAmalgam c.pu.le) α n₀ ⊓ Usup _ α (z' • n₀) :=
     hcardpt hα hαn₀ hαn₁ hne₁.symm hpt₂ hdn₁
   have hcomm_pen : ∀ k, (puAmalgam c.pu.le).treeGraph.Adj α k →
@@ -238,7 +239,7 @@ theorem usup_geo_two_eq_of_comm_le (h43 : S43) (h464 : I464) (h465 : I465) (h466
   have hgp : p.map (MulAut.conj g).toMonoidHom ≠ p := by
     intro hgpe
     have hgpN : g ∈ Subgroup.normalizer (p : Set (puAmalgam c.pu.le).Universal) :=
-      mem_normalizer_of_map_conj_eq hgpe
+      mem_normalizer_of_map_conj_eq' hgpe
     have hcen : ∀ u ∈ p, g * u = u * g := by
       intro u hu
       have h1 : ⁅u, g⁆ ∈ d := (mem_ptQ.mp hgd).2.2 u (hpZ hu)
@@ -269,9 +270,9 @@ theorem usup_geo_two_eq_of_comm_le (h43 : S43) (h464 : I464) (h465 : I465) (h466
     have e : Usup (puAmalgam c.pu.le) α (g • β) =
         (Usup (puAmalgam c.pu.le) α β).map (MulAut.conj g).toMonoidHom := by
       rw [← usup_smul, hgx]
-    rw [e, Usup, Subgroup.map_commutator, map_conj_eq_of_mem_normalizer
+    rw [e, Usup, Subgroup.map_commutator, LocalAnalysis.RankThreeTheoremC.TenThirteen.SolvNone.map_conj_eq_of_mem_normalizer_l28
       (stab_le_normalizer_of_smul _ (fun g' δ => zv_smul _ g' δ) α hgs),
-      map_conj_eq_of_mem_normalizer hgN]
+      LocalAnalysis.RankThreeTheoremC.TenThirteen.SolvNone.map_conj_eq_of_mem_normalizer_l28 hgN]
   have hgpt : IsPtOn (puAmalgam c.pu.le) α β (p.map (MulAut.conj g).toMonoidHom) := by
     have h1 := (isPtOn_smul g α β p).mpr hRα
     rw [hgx] at h1
@@ -284,20 +285,20 @@ theorem usup_geo_two_eq_of_comm_le (h43 : S43) (h464 : I464) (h465 : I465) (h466
       (Subgroup.mem_centralizer_iff.mp (zh_le_centralizer _ β
         (h464' α β hα hαβ (hptU hd hu))) z' hz'β).symm)
   have hz'Q : z' ∈ Subgroup.normalizer (ptQ (puAmalgam c.pu.le) α d : Set _) :=
-    mem_normalizer_of_map_conj_eq (by
-      rw [← ptQ_smul, hz'x, map_conj_eq_of_mem_normalizer hz'd])
+    mem_normalizer_of_map_conj_eq' (by
+      rw [← ptQ_smul, hz'x, LocalAnalysis.RankThreeTheoremC.TenThirteen.SolvNone.map_conj_eq_of_mem_normalizer_l28 hz'd])
   have hyC : z' * a₀⁻¹ * z'⁻¹ ∈ ⁅Vv (puAmalgam c.pu.le) (z' • n₀), ptQ _ α d⁆ := by
     have hmap : (⁅Vv (puAmalgam c.pu.le) n₀, ptQ _ α d⁆ : Subgroup _).map
         (MulAut.conj z').toMonoidHom = ⁅Vv (puAmalgam c.pu.le) (z' • n₀), ptQ _ α d⁆ := by
-      rw [Subgroup.map_commutator, ← hVn₁, map_conj_eq_of_mem_normalizer hz'Q]
+      rw [Subgroup.map_commutator, ← hVn₁, LocalAnalysis.RankThreeTheoremC.TenThirteen.SolvNone.map_conj_eq_of_mem_normalizer_l28 hz'Q]
     rw [← hmap]
-    exact conj_mem_map_conj (Subgroup.inv_mem _ ha₀)
+    exact conj_mem_map (Subgroup.inv_mem _ ha₀)
   have hdeq₁ : d = Usup (puAmalgam c.pu.le) α (z' • n₀) ⊓ Usup _ α β := by
     rw [hcardpt hα hαβ hαn₁ (Ne.symm hn₁β) hd hdn₁, inf_comm]
   obtain ⟨α'', hc'', hU'', hZQ'', hidx''⟩ :=
     exists_root_crit h464 h465 h466a c hc hRα hZp hα hαβ hd
   have hVs : Vv (puAmalgam c.pu.le) (z' • n₀) ≤ stab _ α :=
-    (I466b.vv_le_vv_of_adj c.pu hα hαn₁).trans hVαs
+    (I467.vv_adj_le_vv c.pu hα hαn₁).trans hVαs
   have hQ : ∀ v ∈ Vv (puAmalgam c.pu.le) (z' • n₀), ∀ t₁ ∈ ptQ (puAmalgam c.pu.le) α d,
       ∀ t₂ ∈ ptQ (puAmalgam c.pu.le) α d, ⁅⁅v, t₁⁆, t₂⁆ ∈ ZM (puAmalgam c.pu.le) α :=
     fun v hv t₁ ht₁ t₂ ht₂ => commutator_commutator_mem_zm_of_root h464 h465 h466a c hα hαn₁ hαβ
@@ -348,7 +349,7 @@ theorem usup_geo_two_eq_of_comm_le (h43 : S43) (h464 : I464) (h465 : I465) (h466
       simp only [commutatorElement_def]
       group
     rw [e]
-    exact conj_mem_map_conj h3
+    exact conj_mem_map h3
   rw [Subgroup.mem_bot.mp (hpgp.le ⟨h1, h2⟩)]
   exact Subgroup.one_mem _
 

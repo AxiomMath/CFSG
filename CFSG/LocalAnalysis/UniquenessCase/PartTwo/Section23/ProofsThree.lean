@@ -23,10 +23,6 @@ open scoped Pointwise commutatorElement
 variable {G : Type} [Group G] [Finite G]
 variable {D : Data G} {Ch : Choice2011 G}
 
-private theorem U0_le_U (c : Ctx23L D Ch) : c.U0 ≤ D.U := by
-  rw [Ctx23L.U0]
-  exact uc22p22v_conjClosure_le (inf_le_right.trans (le_normalizer_uCore D.M D.T)) (Data.Z_le_U D)
-
 private theorem U0_lt_U (c : Ctx23L D Ch) (hne : c.U0 ≠ D.U) : c.U0 < D.U :=
   lt_of_le_of_ne (U0_le_U c) hne
 
@@ -60,7 +56,7 @@ private theorem normalizer_U0_of_inf (c : Ctx23L D Ch) {L₁' : Subgroup G}
 private theorem lt_rk_U (c : Ctx23L D Ch) {k : ℕ} (hcard : Nat.card c.U0 = 2 ^ k)
     (hlt : c.U0 < D.U) : k < rk ↥D.U := by
   have hU : IsPGroup 2 D.U :=
-    uc22p22e_isPGroup_of_elem
+    RankThreeTheoremC.isPGroup_of_openIsElemAbelian
       (uCore_le_and_isElemAbelian D.standing.charTwo D.maxLocal.1 D.sylowM).2
   obtain ⟨n, hn⟩ := hU.exists_card_eq
   have hrk : rk ↥D.U = n := by
@@ -162,7 +158,7 @@ theorem s23_3_of_conclusions (D : Data G) (Ch : Choice2011 G)
       Subgroup.normalizer (E3.wClos D.U 0 D.T : Set G) :=
     le_inf ((le_sup_left.trans hL0W1).trans
       ((le_inf le_rfl
-        (normalizer_le_normalizer_centralizer (E3.wClos D.U 1 D.T))).trans
+        (normalizer_le_centralizer_normalizer (E3.wClos D.U 1 D.T))).trans
           Subgroup.inf_normalizer_le_normalizer_inf)) (le_sup_left.trans hL0W0)
   exact Ctx23L.L0_not_le_M c (hL012.trans (h2122 h1930 c.toCtx21 _ hH₁ _ hH₂ hL012 hfX))
 

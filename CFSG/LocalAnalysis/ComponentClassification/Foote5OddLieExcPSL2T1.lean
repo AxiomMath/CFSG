@@ -116,7 +116,7 @@ theorem noPSL2Odd_omega_field_ten (hO : LieOrderFormulasInput) {K : Type} [Field
   have hct : ExcCompTag τ' 5 := by
     rcases hτ' with rfl | rfl <;> (unfold ExcCompTag; decide)
   exact noPSL2Odd_of_lieModel hO hp2 hct (fun h => absurd h.2 (by norm_num)) hadm
-    (LieType.CurtisTits.lieModel_of_mulEquiv eTot.symm hlie)
+    (LieModel.of_mulEquiv eTot.symm hlie)
 
 theorem noPSL2Odd_of_root_fixed (hO : LieOrderFormulasInput) {K : Type} [Field K] [Finite K]
     {p f : ℕ} (hp : p.Prime)

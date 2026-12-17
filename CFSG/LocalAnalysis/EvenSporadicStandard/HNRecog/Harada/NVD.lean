@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HNRecog.Harada.NMASetting
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HNRecog.Harada.NVIndex
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -12,24 +13,9 @@ open Subgroup CFSG.EvenSporadicStandard.HNRecog.HaradaLA
 variable {G : Type} [Group G] [Finite G] {t z z₁ : G} {ι : Elem2 6 →* G} {zv : V6}
   {R0 F : Subgroup G}
 
-private lemma add_self_eq_zero_V6 (v : V6) : v + v = 0 := by
-  funext i
-  exact CharTwo.add_self_eq_zero (v i)
-
-omit [Finite G] in
-private lemma conj_fix_zpowers {a z g : G} (ha : a ∈ centralizer ({z} : Set G))
-    (hg : g ∈ zpowers z) : a * g * a⁻¹ = g := by
-  have haz : a * z = z * a := Subgroup.mem_centralizer_singleton_iff.mp ha
-  have hza : z ∈ centralizer ({a} : Set G) :=
-    Subgroup.mem_centralizer_singleton_iff.mpr haz.symm
-  have hle : zpowers z ≤ centralizer ({a} : Set G) := Subgroup.zpowers_le.mpr hza
-  have hcomm : g * a = a * g := Subgroup.mem_centralizer_singleton_iff.mp (hle hg)
-  rw [← hcomm]
-  group
-
 omit [Finite G] in
 theorem Setting25.t_sq (h : Setting25 G t z z₁ ι zv R0 F) : t ^ 2 = 1 := by
-  rw [pow_two, ← h.ι_tv, ← coordElt_add, add_self_eq_zero_V6, coordElt_zero]
+  rw [pow_two, ← h.ι_tv, ← coordElt_add, L27.v6_add_self, coordElt_zero]
 
 omit [Finite G] in
 theorem Setting25.t_mul_z_comm (h : Setting25 G t z z₁ ι zv R0 F) : t * z = z * t := by
@@ -90,7 +76,7 @@ theorem R0_conj_of_mem_normalizer_V (h : Setting25 G t z z₁ ι zv R0 F) (hzt :
     have hb' : b * r * b⁻¹ * r⁻¹ ∈ zpowers z := hb.2.2 r hr
     have ha' : a * r * a⁻¹ * r⁻¹ ∈ zpowers z := ha.2.2 r hr
     have hfix : a * (b * r * b⁻¹ * r⁻¹) * a⁻¹ = b * r * b⁻¹ * r⁻¹ :=
-      conj_fix_zpowers ha.2.1 hb'
+      s888cn_conj_zpow ha.2.1 hb'
     rw [show (a * b) * r * (a * b)⁻¹ * r⁻¹ =
         a * (b * r * b⁻¹ * r⁻¹) * a⁻¹ * (a * r * a⁻¹ * r⁻¹) by group, hfix]
     exact mul_mem hb' ha'
@@ -107,7 +93,7 @@ theorem R0_conj_of_mem_normalizer_V (h : Setting25 G t z z₁ ι zv R0 F) (hzt :
     have ha' : a * r * a⁻¹ * r⁻¹ ∈ zpowers z := ha.2.2 r hr
     have hmem : (a * r * a⁻¹ * r⁻¹)⁻¹ ∈ zpowers z := inv_mem ha'
     have hfix : a⁻¹ * (a * r * a⁻¹ * r⁻¹)⁻¹ * (a⁻¹)⁻¹ = (a * r * a⁻¹ * r⁻¹)⁻¹ :=
-      conj_fix_zpowers (inv_mem ha.2.1) hmem
+      s888cn_conj_zpow (inv_mem ha.2.1) hmem
     rw [show a⁻¹ * r * (a⁻¹)⁻¹ * r⁻¹ =
         a⁻¹ * (a * r * a⁻¹ * r⁻¹)⁻¹ * (a⁻¹)⁻¹ by group, hfix]
     exact hmem
@@ -132,7 +118,7 @@ theorem Dgrp_conj (h : Setting25 G t z z₁ ι zv R0 F) (hzt : ¬ IsConj t z)
     simpa using R0_conj_of_mem_normalizer_V h hzt htz (inv_mem hn) hr
   have hgc : g * (n⁻¹ * r * n) * g⁻¹ * (n⁻¹ * r * n)⁻¹ ∈ zpowers z := hgcomm _ hr'
   have hfix : n * (g * (n⁻¹ * r * n) * g⁻¹ * (n⁻¹ * r * n)⁻¹) * n⁻¹ =
-      g * (n⁻¹ * r * n) * g⁻¹ * (n⁻¹ * r * n)⁻¹ := conj_fix_zpowers hnC hgc
+      g * (n⁻¹ * r * n) * g⁻¹ * (n⁻¹ * r * n)⁻¹ := s888cn_conj_zpow hnC hgc
   rw [show (n * g * n⁻¹) * r * (n * g * n⁻¹)⁻¹ * r⁻¹ =
       n * (g * (n⁻¹ * r * n) * g⁻¹ * (n⁻¹ * r * n)⁻¹) * n⁻¹ by group, hfix]
   exact hgc

@@ -14,7 +14,6 @@ public import CFSG.CharacterTheory.Semidihedral.Principal.DegreeZeroGram
 public import CFSG.CharacterTheory.Semidihedral.Principal.PrimeOrderSylowColumn
 public import CFSG.CharacterTheory.TwoRankLowerBound.BrauerCharacterCriterion
 public import CFSG.CharacterTheory.TwoRankLowerBound.NormalComplementCharacterSpace
-public import CFSG.ClassicalGroups
 public import CFSG.LieType.SteinbergBRTwoRankBound
 public import CFSG.LocalAnalysis.ComponentClassification.BlockCentralSylowEquality
 public import CFSG.LocalAnalysis.ComponentClassification.BlockFourFactorSupport
@@ -55,23 +54,19 @@ public import CFSG.LocalAnalysis.RankThreeEvenClassification.SignalizerImageComp
 public import CFSG.LocalAnalysis.RankThreeEvenClassification.SignalizerPreimages
 public import CFSG.LocalAnalysis.RankThreeEvenClassification.SignalizerRestrictionCompletion
 public import CFSG.LocalAnalysis.RankTwoShapes.UnitaryFourPresentation
-public import CFSG.LocalAnalysis.SignalizerFunctor
 public import CFSG.Open.SplitBNPair
 public import CFSG.Quasithin.Background.A1cA132Action
 public import CFSG.Quasithin.Background.A1cA133Three
 public import CFSG.Quasithin.Background.A3Structure318Red
 public import CFSG.Quasithin.Background.A3Structure36A
-public import CFSG.Quasithin.Background.A3Structure36BBase
 public import CFSG.Quasithin.Background.A3Structure36Base
 public import CFSG.Quasithin.Background.B216Quotient
 public import CFSG.Quasithin.Background.B3Facts
 public import CFSG.Quasithin.Background.B3FourConj
 public import CFSG.Quasithin.Background.C4Statement
-public import CFSG.Quasithin.Background.D2
 public import CFSG.Quasithin.Background.D2Cyclic
 public import CFSG.Quasithin.Background.E2Statements
 public import CFSG.Quasithin.Background.E2TwoLieQuotLift
-public import CFSG.Quasithin.Background.E3
 public import CFSG.Quasithin.Background.E3Uniq
 public import CFSG.Quasithin.Background.E4Solv
 public import CFSG.Quasithin.Background.F918C8
@@ -96,7 +91,6 @@ public import CFSG.Quasithin.Background.SmithB51LnRealB
 public import CFSG.Quasithin.EmptyFaithful.GoldschmidtF112ListC
 public import CFSG.Quasithin.EmptyFaithful.GoldschmidtJ4LocCheck
 public import CFSG.Quasithin.EmptyFaithful.S14110
-public import CFSG.Quasithin.EmptyFaithful.S14117
 public import CFSG.Quasithin.EmptyFaithful.S142Statements
 public import CFSG.Quasithin.EmptyFaithful.T1515Der
 public import CFSG.Quasithin.H13.A5S1326
@@ -131,13 +125,9 @@ public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Section4.SecondCaseEq
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Section4.SecondCaseEquationTenStructuralIdentities
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Section4.SecondCasePSL2FieldProjectionArithmetic
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Section4.SecondCasePSL2OrderPSubgroupCount
-public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Suzuki.OddGraphReconstruction
-public import CFSG.Walter.J1
-public import Certificates.Certificate1
 public import Certificates.Certificate10
 public import Certificates.Certificate11
 public import Certificates.Certificate12
-public import Certificates.Certificate2
 public import Certificates.Certificate3
 public import Certificates.Certificate4
 public import Certificates.Certificate42
@@ -151,8 +141,21 @@ public import Certificates.Data.CFSGNative.MonsterB.Rep4371Model
 public import Certificates.Kernel.J4Count.Cent11Base
 public import Certificates.Kernel.J4Count.Fix5
 public import Certificates.Kernel.J4Count.FixCE
-public import Certificates.Kernel.J4Count.FixCPairBase1
-public import Certificates.Kernel.J4Count.KFactsBase
+import CFSG.Mathlib.Algebra.Group.End
+public import CFSG.ClassicalGroups.SpecialLinear.InvolutionTransvectionClass
+public import CFSG.ClassicalGroups.SpecialLinear.TransvectionConjugacy
+public import CFSG.LocalAnalysis.SignalizerFunctor.CoprimeElementaryProjectiveRank
+public import CFSG.LocalAnalysis.SignalizerFunctor.ElementaryAutomorphismEnd
+public import CFSG.LocalAnalysis.SignalizerFunctor.FrattiniQuotientActions
+public import CFSG.LocalAnalysis.SignalizerFunctor.LinearPrimeExtension
+public import CFSG.LocalAnalysis.SignalizerFunctor.LinearScalarExtension
+public import CFSG.LocalAnalysis.SignalizerFunctor.MinimalIncomplete
+public import CFSG.LocalAnalysis.SignalizerFunctor.PGroupFrattini
+public import CFSG.LocalAnalysis.SignalizerFunctor.RankTransport
+public import CFSG.LocalAnalysis.SignalizerFunctor.SolvableConjugatePairCore
+public import CFSG.LocalAnalysis.SignalizerFunctor.SurjectiveSylowLifting
+public import CFSG.LocalAnalysis.SignalizerFunctor.TwoQuadraticEigenvectorSpan
+import CFSG.Shared.Quasithin.Background.A3StructureDefs_17
 
 public section
 
@@ -168,11 +171,6 @@ theorem L32_forall_entries (Q : M3 → Prop)
     (h : ∀ a b c d e f g h i : ZMod 2, Q !![a, b, c; d, e, f; g, h, i]) (M : M3) : Q M := by
   rw [Matrix.eta_fin_three M]
   exact h _ _ _ _ _ _ _ _ _
-
-theorem L32_det_eq_one (A : GL32) : (A : M3).det = 1 := by
-  have h1 : Matrix.GeneralLinearGroup.det A = 1 := Subsingleton.elim _ _
-  have h2 := congrArg (fun u : (ZMod 2)ˣ => (u : ZMod 2)) h1
-  simpa using h2
 
 instance L32_finite : Finite GL32 :=
   Finite.of_injective (fun g : GL32 => (g : M3)) (fun _a _b h => Units.ext h)
@@ -229,29 +227,12 @@ theorem L32_isSylowTwoOf_U : IsSylowTwoOf L32U ⊤ := by
   have hcard : Nat.card L32U = 8 := L32_card_U
   have hidx : L32U.index = 21 := by
     have h := Subgroup.card_mul_index L32U
-    rw [hcard, card_GL32] at h
+    rw [hcard, LocalAnalysis.RankThreeTheoremC.L32Insp.card_GL] at h
     omega
   unfold IsSylowTwoOf
   refine ⟨le_top, IsPGroup.of_card (n := 3) (hcard.trans (by norm_num)), ?_⟩
   rw [show (L32U.subgroupOf ⊤).index = L32U.index from Subgroup.relIndex_top_right L32U, hidx]
   decide
-
-theorem L32_sylow_conj {G : Type} [Group G] [Finite G] {S₀ S : Subgroup G}
-    (h₀ : IsSylowTwoOf S₀ ⊤) (h : IsSylowTwoOf S ⊤) :
-    ∃ g : G, S = S₀.map (MulAut.conj g).toMonoidHom := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have hsyl : ∀ {T : Subgroup G}, IsSylowTwoOf T ⊤ → ∃ P : Sylow 2 G, (P : Subgroup G) = T := by
-    intro T hT
-    have hi : ¬ 2 ∣ T.index := by
-      have := hT.2.2
-      rwa [show (T.subgroupOf ⊤).index = T.index from Subgroup.relIndex_top_right T] at this
-    exact ⟨hT.2.1.toSylow hi, rfl⟩
-  obtain ⟨P, hP⟩ := hsyl h
-  obtain ⟨P₀, hP₀⟩ := hsyl h₀
-  obtain ⟨g, hg⟩ := MulAction.exists_smul_eq G P₀ P
-  refine ⟨g, ?_⟩
-  rw [← hP, ← hg, ← hP₀]
-  rfl
 
 def L32NoOuterFix (M : M3) : Prop :=
   M.det = 1 →
@@ -277,7 +258,7 @@ theorem L32_core_fix (y : MulAut GL32) (hρ : y (aGL * L32C) = aGL * L32C)
     have m1 := congrArg (fun g : GL32 => (g : M3)) (mul_inv_eq_iff_eq_mul.1 h1)
     have m2 := congrArg (fun g : GL32 => (g : M3)) (mul_inv_eq_iff_eq_mul.1 h2)
     simp only [Units.val_mul, tau_val, L32_rho_inv, L32C_inv] at m1 m2
-    exact L32_noOuterFix (s : M3) (L32_det_eq_one s) m1 m2
+    exact L32_noOuterFix (s : M3) (LocalAnalysis.RankThreeTheoremC.KFactProofs.Lemma2813.kl_det_eq_one s) m1 m2
 
 theorem L32_sylow_fix {S : Subgroup GL32} (hS : IsSylowTwoOf S ⊤) (y : MulAut GL32)
     (hy : ∀ g ∈ S, y g = g) : ∃ x : GL32, y = MulAut.conj x := by
@@ -350,10 +331,6 @@ theorem L32_isSylowTwoOf_map {X Y : Type} [Group X] [Group Y] {S : Subgroup X} (
       Subgroup.relIndex_top_right _, hidx]
     exact h
 
-theorem L32_congr_apply {X Y : Type} [Group X] [Group Y] (e : X ≃* Y) (y : MulAut X) (v : X) :
-    MulAut.congr e y (e v) = e (y v) := by
-  simp [MulAut.congr_apply]
-
 theorem L32_mem_centralizer_inf {X : Type} [Group X] (S : Subgroup X) {b : X} (hb : b ∈ S) :
     b ∈ Subgroup.centralizer ((S ⊓ Subgroup.centralizer (S : Set X) : Subgroup X) : Set X) := by
   rw [Subgroup.mem_centralizer_iff]
@@ -373,14 +350,14 @@ theorem L32_main {X : Type} [Group X] (e : X ≃* GL32) :
       intro g hg
       obtain ⟨b, hb, rfl⟩ := Subgroup.mem_map.1 hg
       show MulAut.congr e y (e b) = e b
-      rw [L32_congr_apply, hy b hb]
+      rw [congr_apply_mk, hy b hb]
     obtain ⟨x0, hx0⟩ := L32_sylow_fix (L32_isSylowTwoOf_map e hS) (MulAut.congr e y) hy'
     refine ⟨e.symm x0, ?_⟩
     apply MulEquiv.ext
     intro v
     apply e.injective
     have h := congrArg (fun φ : MulAut GL32 => φ (e v)) hx0
-    simp only [L32_congr_apply, MulAut.conj_apply] at h
+    simp only [congr_apply_mk, MulAut.conj_apply] at h
     simp only [MulAut.conj_apply, map_mul, map_inv, MulEquiv.apply_symm_apply]
     exact h
   refine ⟨?_, fun S hS => ⟨?_, ?_⟩⟩
@@ -400,9 +377,9 @@ theorem L32_main {X : Type} [Group X] (e : X ≃* GL32) :
 theorem nk_leafL32 : NKLeafL32 := by
   unfold NKLeafL32
   intro X _ h
-  obtain ⟨e0⟩ := CFSG.Quasithin.RonanF918.isPSL_three_equiv_statedSL_zmod_two h
+  obtain ⟨e0⟩ := HSRuLoc.Mod.nonempty_statedSL_of_isPSL h
   have hT : StatedSL 3 (ZMod 2) = ⊤ :=
-    eq_top_iff.2 fun A _ => CFSG.Open.StatedAPI.mem_statedSL_of_det (L32_det_eq_one A)
+    eq_top_iff.2 fun A _ => CFSG.Open.StatedAPI.mem_statedSL_of_det (LocalAnalysis.RankThreeTheoremC.KFactProofs.Lemma2813.kl_det_eq_one A)
   exact L32_main (e0.trans ((MulEquiv.subgroupCongr hT).trans Subgroup.topEquiv))
 
 end CFSG.Quasithin.H13.L829NK

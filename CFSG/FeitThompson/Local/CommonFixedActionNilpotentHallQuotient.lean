@@ -6,6 +6,7 @@ public import CFSG.FeitThompson.Local.CommonPrimeFixedComplementLayout
 import CFSG.FeitThompson.Local.PrimeFixedKernelsEqualFitting
 import CFSG.FeitThompson.Local.FittingSplitsNormalHall
 import CFSG.FeitThompson.Local.HallCoreLargestNilpotentNormalHall
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Basic_2
 
 public section
 
@@ -102,7 +103,7 @@ theorem isPrimeFixedSectionSetup :
     isPGroup_Q := h.isPGroup_pCoreIn
     coe_mul_coe := Subgroup.IsComplement.mul_eq (h.isComplement'_pCoreIn_sup hDS hDhall hDK)
     inf_Q_sup := disjoint_iff.1 (h.isComplement'_pCoreIn_sup hDS hDhall hDK).disjoint
-    normal_D := IsCommonPrimeFixedSetup.normal_subgroupOf_sup hDK
+    normal_D := normal_subgroupOf_sup hDK
     inf_D_K := h.inf_D_K_eq_bot hDS
     coprime_Q := h.coprime_natCard_pCoreIn_sup hDS hDhall hDK
     coprime_D_K := Nat.Coprime.coprime_dvd_left (Subgroup.card_dvd_of_le hDS) h.coprime

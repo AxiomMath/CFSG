@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentInitial.UnitaryHigherPrimeForm
+import CFSG.Mathlib.Algebra.Field.Defs
 
 public section
 
@@ -13,16 +14,6 @@ section Abstract
 
 variable {k : Type*} [Field k] {σ : k →+* k} {M : Type*} [AddCommGroup M] [Module k M]
 
-theorem frame_one_add_add_sq {ω : k} (hω : ω ^ 3 = 1) (hω1 : ω ≠ 1) : 1 + ω + ω ^ 2 = 0 := by
-  have h : (ω - 1) * (1 + ω + ω ^ 2) = 0 := by linear_combination hω
-  exact (mul_eq_zero.1 h).resolve_left (sub_ne_zero.2 hω1)
-
-theorem frame_three_ne_zero {ω : k} (hω : ω ^ 3 = 1) (hω1 : ω ≠ 1) : (3 : k) ≠ 0 := by
-  intro h3
-  have hs := frame_one_add_add_sq hω hω1
-  have h2 : (ω - 1) ^ 2 = 0 := by linear_combination hs - ω * h3
-  exact hω1 (sub_eq_zero.1 ((pow_eq_zero_iff two_ne_zero).1 h2))
-
 @[expose] noncomputable def eigComp (x : M →ₗ[k] M) (c : k) (w : M) : M :=
   (3 : k)⁻¹ • (w + c ^ 2 • x w + c • x (x w))
 
@@ -33,7 +24,7 @@ theorem apply_eigComp {x : M →ₗ[k] M} (hx3 : ∀ v, x (x (x v)) = v) {c : k}
 
 theorem eigComp_add (x : M →ₗ[k] M) {ω : k} (hω : ω ^ 3 = 1) (hω1 : ω ≠ 1) (w : M) :
     eigComp x 1 w + eigComp x ω w + eigComp x (ω ^ 2) w = w := by
-  have hs := frame_one_add_add_sq hω hω1
+  have hs := one_add_add_sq_eq_zero hω hω1
   have h33 : (3 : k)⁻¹ * 3 = 1 := inv_mul_cancel₀ (frame_three_ne_zero hω hω1)
   simp only [eigComp]
   match_scalars <;> first | linear_combination h33 |

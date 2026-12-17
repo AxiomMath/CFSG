@@ -61,7 +61,7 @@ theorem false_of_pair (hFL : FactsL2) (hn : 2 ≤ n) {VH K W : Subgroup G}
   have hcard : Nat.card ↥(commV (autI hVHel (conjSubgroup W g))) = 2 ^ (2 * (2 * n)) := by
     rw [card_commV_autI hVHel hBN, Subgroup.commutator_comm]
     have h2 : IsPGroup 2 ↥⁅conjSubgroup W g, VH⁆ :=
-      (B2F.isPGroup_of_isElemAbelian hVHel).to_le hBVH
+      (G92.isPGroup_two_of_elem hVHel).to_le hBVH
     obtain ⟨m, hm⟩ := IsPGroup.iff_card.mp h2
     have h3 : E3.mQuot ⁅conjSubgroup W g, VH⁆ ⊥ = m := by
       unfold E3.mQuot

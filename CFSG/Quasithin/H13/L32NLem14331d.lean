@@ -1,6 +1,8 @@
 module
 
 public import CFSG.Quasithin.H13.L32NLem14331c
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.GroupTheory.Perm.Sign
 
 public section
 
@@ -26,17 +28,7 @@ theorem perm_six_center : ∀ σ : Equiv.Perm (Fin 6),
     σ = 1 := by
   decide +kernel
 
-theorem sign_of_pow_three {σ : Equiv.Perm (Fin 6)} (h : σ ^ 3 = 1) : Equiv.Perm.sign σ = 1 := by
-  have h1 : Equiv.Perm.sign σ ^ 3 = 1 := by rw [← map_pow, h, map_one]
-  rcases Int.units_eq_one_or (Equiv.Perm.sign σ) with h2 | h2
-  · exact h2
-  · rw [h2] at h1
-    exact absurd h1 (by decide)
-
 variable {W : Type} [Group W]
-
-theorem orderOf_eq_three {x : W} (h3 : x ^ 3 = 1) (h1 : x ≠ 1) : orderOf x = 3 :=
-  orderOf_eq_prime h3 h1
 
 theorem sign_comm (σ τ : Equiv.Perm (Fin 6)) : Equiv.Perm.sign (σ * τ * σ⁻¹ * τ⁻¹) = 1 := by
   simp only [map_mul, map_inv]
@@ -95,10 +87,10 @@ theorem closureProp_of_perm {Γ : Subgroup W} {t : W} (ht : t ∈ Γ) (ht1 : t �
   have hy₂ : φ y₂ = c345 := φ.apply_symm_apply _
   have ho₁ : orderOf (y₁ : W) = 3 := by
     rw [Subgroup.orderOf_coe, ← MulEquiv.orderOf_eq φ, hy₁]
-    exact orderOf_eq_three c1 c11
+    exact orderOf_eq_three_of_ne_one c1 c11
   have ho₂ : orderOf (y₂ : W) = 3 := by
     rw [Subgroup.orderOf_coe, ← MulEquiv.orderOf_eq φ, hy₂]
-    exact orderOf_eq_three c2 c21
+    exact orderOf_eq_three_of_ne_one c2 c21
   refine ⟨y₁, hmemN y₁ (by rw [hy₁]; exact (Equiv.Perm.mem_alternatingGroup).mpr s1),
     y₂, hmemN y₂ (by rw [hy₂]; exact (Equiv.Perm.mem_alternatingGroup).mpr s2), ho₁, ho₂, ?_, ?_⟩
   · have : y₁ * y₂ = y₂ * y₁ := φ.injective (by rw [map_mul, map_mul, hy₁, hy₂, c12])
@@ -147,10 +139,10 @@ theorem closureProp_of_alt {Γ : Subgroup W} {t : W} (ht : t ∈ Γ) (ht1 : t �
   have hy₂ : φ y₂ = a₂ := φ.apply_symm_apply _
   have ho₁ : orderOf (y₁ : W) = 3 := by
     rw [Subgroup.orderOf_coe, ← MulEquiv.orderOf_eq φ, hy₁, Subgroup.orderOf_mk]
-    exact orderOf_eq_three c1 c11
+    exact orderOf_eq_three_of_ne_one c1 c11
   have ho₂ : orderOf (y₂ : W) = 3 := by
     rw [Subgroup.orderOf_coe, ← MulEquiv.orderOf_eq φ, hy₂, Subgroup.orderOf_mk]
-    exact orderOf_eq_three c2 c21
+    exact orderOf_eq_three_of_ne_one c2 c21
   have hval : ∀ {x y : ↥Γ}, φ x = φ y → (x : W) = y := fun h => congrArg Subtype.val
     (φ.injective h)
   refine ⟨y₁, hmemN y₁, y₂, hmemN y₂, ho₁, ho₂, ?_, ?_⟩

@@ -14,6 +14,8 @@ public import CFSG.GroupTheory.IndexThreeCosets
 public import CFSG.GroupTheory.Commutator.JoinNormalizer
 public import CFSG.RankThree.PartTwo.Sec17.Item17ParaTools
 public import CFSG.GroupTheory.ConjugateOrbitThreeCycle
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -372,7 +374,7 @@ theorem three_dvd_card_bar2_of_p19_16 (D : Data G) {Dsub : Subgroup G}
   · obtain ⟨h10, -⟩ := h1
     obtain ⟨e⟩ := h10
     rw [Nat.card_congr e.toEquiv]
-    exact CFSG.Quasithin.Vol2.Ch10.SecB.KRR.three_dvd_card_alt (n := 10) (by norm_num)
+    exact three_dvd_card_alternatingGroup (n := 10) (by norm_num)
   · obtain ⟨⟨⟨-, -⟩, hcent⟩, -⟩ := h2
     have h3 : 3 ∣ Nat.card ↥(Subgroup.center (Bar2 Dsub)) := by
       rw [hcent]
@@ -380,7 +382,7 @@ theorem three_dvd_card_bar2_of_p19_16 (D : Data G) {Dsub : Subgroup G}
   · obtain ⟨h7, -⟩ := h3
     obtain ⟨e⟩ := h7
     rw [Nat.card_congr e.toEquiv]
-    exact CFSG.Quasithin.Vol2.Ch10.SecB.KRR.three_dvd_card_alt (n := 7) (by norm_num)
+    exact three_dvd_card_alternatingGroup (n := 7) (by norm_num)
   · obtain ⟨m, hm34, hdisj⟩ := h4
     rcases hdisj with ⟨ε, -, htrans⟩ | ⟨halt, -⟩
     · obtain ⟨-, -, -, -, horder⟩ := htrans
@@ -390,7 +392,7 @@ theorem three_dvd_card_bar2_of_p19_16 (D : Data G) {Dsub : Subgroup G}
       exact h3.trans (Subgroup.card_subgroup_dvd_card _)
     · obtain ⟨e⟩ := halt
       rw [Nat.card_congr e.toEquiv]
-      exact CFSG.Quasithin.Vol2.Ch10.SecB.KRR.three_dvd_card_alt (n := 2 * m + 2) (by omega)
+      exact three_dvd_card_alternatingGroup (n := 2 * m + 2) (by omega)
   · obtain ⟨hshape, -⟩ := h5
     have h3inf : 3 ∣ Nat.card (BarInf Dsub) := by
       rcases hshape with (⟨m, htag⟩ | ⟨s, hs5, hs7, htag⟩) | hA6 | htag | htag
@@ -402,7 +404,7 @@ theorem three_dvd_card_bar2_of_p19_16 (D : Data G) {Dsub : Subgroup G}
           (CFSG.Blueprint.LieModel.admissible htag) htag (by decide)
       · obtain ⟨e⟩ := hA6
         rw [Nat.card_congr e.toEquiv]
-        exact CFSG.Quasithin.Vol2.Ch10.SecB.KRR.three_dvd_card_alt (n := 6) (by norm_num)
+        exact three_dvd_card_alternatingGroup (n := 6) (by norm_num)
       · exact CFSG.LocalAnalysis.EvenBN.GMSK.three_dvd_card_of_lieModel
           (CFSG.Blueprint.LieModel.admissible htag) htag (by decide)
       · exact CFSG.LocalAnalysis.EvenBN.GMSK.three_dvd_card_of_lieModel
@@ -485,7 +487,7 @@ theorem nineteen_seventeen_of (D : Data G) {V₀ V : Subgroup G} {p : ℕ} {L A 
   have hWN : W ≤ N :=
     (uc22p22v_conjClosure_mono (ctx19_A_le_N h) Dsub).trans
       (TwelveTwentyThree.conjClosure_le hD1N)
-  have hD1W : Dsub ≤ W := TwelveTwentyThree.le_conjClosure A Dsub
+  have hD1W : Dsub ≤ W := InS3.Campbell340.le_conjClosure_self A Dsub
   have hA_norm_W : A ≤ normalizer (W : Set G) := TwelveTwentyThree.le_normalizer_conjClosure A Dsub
   have hR_norm_W : R ≤ normalizer (W : Set G) := hRA.trans hA_norm_W
   have hWnormWR : W ⊔ R ≤ normalizer (W : Set G) :=
@@ -511,7 +513,7 @@ theorem nineteen_seventeen_of (D : Data G) {V₀ V : Subgroup G} {p : ℕ} {L A 
   have hzp3 : IsPGroup 3 (Subgroup.zpowers y₀) := by
     refine IsPGroup.of_card (n := 1) ?_
     rw [Nat.card_zpowers, hy₀ord, pow_one]
-  obtain ⟨w, hwW, hwP⟩ := CFSG.GH74.GLS.C3.Layer2.exists_mem_conj_le_of_isSylowOf
+  obtain ⟨w, hwW, hwP⟩ := EvenBN.TrialityD4.exists_conj_le_of_isSylowOf_D4
     hPinfW (Subgroup.zpowers_le.mpr (hD1W hy₀D)) hzp3
   have hw_norm_D : w ∈ normalizer (Dsub : Set G) := hW_norm_D1 hwW
   have hw_inv_norm_D : w⁻¹ ∈ normalizer (Dsub : Set G) := Subgroup.inv_mem _ hw_norm_D
@@ -737,7 +739,7 @@ theorem nineteen_seventeen_of (D : Data G) {V₀ V : Subgroup G} {p : ℕ} {L A 
         calc z = a⁻¹ * (a * z * a⁻¹) * a := by group
           _ = a⁻¹ * 1 * a := h'
           _ = 1 := by group
-      have h := CFSG.GroupTheory.eq_or_eq_inv_of_mem_zpowers_of_orderOf_eq_three
+      have h := eq_or_eq_inv_of_mem_zpowers_of_orderOf_eq_three
         hzord hza_mem hza_ne
       rcases h with h | h
       · left; exact h

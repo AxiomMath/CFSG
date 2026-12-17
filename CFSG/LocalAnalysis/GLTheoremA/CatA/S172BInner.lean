@@ -13,7 +13,7 @@ namespace CFSG.LocalAnalysis.GLTheoremA.S172B
 open CFSG.Open CFSG.Yardstones.Md0ec50421ce4
 open scoped commutatorElement
 
-private theorem model_centerQuot_of_catalogIs_plus {Ω : Type} [Group Ω] [Finite Ω]
+public theorem model_centerQuot_of_catalogIs_plus {Ω : Type} [Group Ω] [Finite Ω]
     {S : Subgroup Ω} {p n k : ℕ} (hqs : CFSG.Open.IsQuasisimple ↥S) (hn : 4 ≤ n)
     (hS : catalogIs (PSimple p S) (isOmPA n (2 ^ k))) :
     StatedClassicalModel (↥S ⧸ Subgroup.center ↥S) .POmegaPlus n 2 k := by
@@ -57,7 +57,7 @@ private theorem model_centerQuot_of_catalogIs_plus {Ω : Type} [Group Ω] [Finit
     CFSG.LocalAnalysis.GLTheoremA.HSubT.psimple_nonempty_equiv_quotCenter p S hqs hnt
   exact CFSG.Open.StatedAPI.statedClassicalModel_of_mulEquiv ePZ hmodel
 
-private theorem eq_of_ggLabelIso_D {n k : ℕ} (hn : 4 ≤ n) :
+public theorem eq_of_ggLabelIso_D {n k : ℕ} (hn : 4 ≤ n) :
     ∀ lab : CFSG.Assembly.LargeEvenLabel,
       CFSG.StandardType.GGLabelIso lab ⟨.D, n, k⟩ → lab = ⟨.D, n, k⟩ := by
   intro lab h
@@ -72,7 +72,7 @@ theorem mem_sup_centralizer_of_innerDiagMarking_plus (hRig : CFSG.StandardType.G
     ∀ b ∈ B, b ∈ S ⊔ Subgroup.centralizer (S : Set Ω) := by
   have hmodelZ := model_centerQuot_of_catalogIs_plus hqs hn hS
   have hqs' : CFSG.IsQuasisimple ↥S :=
-    CFSG.LocalAnalysis.GLTheoremA.S172X.isQuasisimple_of_open hqs
+    Quasithin.B1Red.isQuasisimple_of_open hqs
   have hHasTarget : CFSG.LocalAnalysis.GLTheoremA.Y10F.HasLabel ↥S (· = ⟨.D, n, k⟩) :=
     CFSG.LocalAnalysis.GLTheoremA.Y10F.hasLabel_of_statedClassicalModel_POmegaPlus hqs' hmodelZ
   obtain ⟨hperf, hraw⟩ :=

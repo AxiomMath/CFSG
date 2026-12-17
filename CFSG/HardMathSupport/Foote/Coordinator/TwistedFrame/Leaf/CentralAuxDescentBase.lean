@@ -219,7 +219,7 @@ theorem pinnedX_mem_CQ {ĝ : ModGL τ L} (hθ : ∀ x ∈ Uθ τ L, ĝ * x = x *
     (hn : ∀ x ∈ Heis.Uneg τ L, ĝ * x = x * ĝ) {β : Fin τ.rank → ℤ} (hβ : β ∈ Deg1 τ) (c : L)
     (hW : (Pi.single β c : (Fin τ.rank → ℤ) → L) ∈ Wsub ĝ hθ hn) :
     pinnedX τ L β c ∈ CQ ĝ :=
-  mem_CQ_of_coord hθ hn (pinnedX_mem_Qθ_of_mem_Deg1 hβ c) (by
+  mem_CQ_of_coord hθ hn (IrredE6Aux.pinnedX_mem_Qθ_of_Deg1 hβ c) (by
     rw [(heisCoord_spec τ L).pinnedX_deg1 β hβ c]
     exact hW)
 

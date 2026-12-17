@@ -5,6 +5,9 @@ public import Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
 import Mathlib.Algebra.Module.ZMod
 import Mathlib.FieldTheory.Finiteness
 import Mathlib.LinearAlgebra.Dimension.DivisionRing
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.RingTheory.ZMod.LocalRing
+import CFSG.Shared.Mathlib.Algebra.Group.Basic
 
 public section
 
@@ -46,35 +49,13 @@ end Quotient
 
 section ElementaryAbelian
 
-private theorem mul_comm_of_mul_self_eq_one {E : Type*} [Group E] (hsq : ∀ e : E, e * e = 1)
-    (a b : E) : a * b = b * a := by
-  have h : ∀ x : E, x⁻¹ = x := fun x => inv_eq_of_mul_eq_one_right (hsq x)
-  calc a * b = (a * b)⁻¹ := (h _).symm
-    _ = b⁻¹ * a⁻¹ := mul_inv_rev a b
-    _ = b * a := by rw [h, h]
-
-private theorem mem_span_singleton_zmod_two {V : Type*} [AddCommGroup V] [Module (ZMod 2) V]
-    {c x : V} : x ∈ ZMod 2 ∙ c ↔ x = 0 ∨ x = c := by
-  have h2 : ∀ a : ZMod 2, a = 0 ∨ a = 1 := by decide
-  rw [Submodule.mem_span_singleton]
-  constructor
-  · rintro ⟨a, rfl⟩
-    rcases h2 a with rfl | rfl
-    · left
-      simp
-    · right
-      simp
-  · rintro (rfl | rfl)
-    · exact ⟨0, by simp⟩
-    · exact ⟨1, by simp⟩
-
 theorem exists_hom_gl_three_of_closure_eq_top {E L : Type*} [Group E] [Group L]
     (hsq : ∀ e : E, e * e = 1) (hcard : Nat.card E = 16) {c v₁ v₂ v₃ : E}
     (hcl : Subgroup.closure ({c, v₁, v₂, v₃} : Set E) = ⊤)
     (σ : L →* Monoid.End E) (hσ : ∀ ℓ, σ ℓ c = c) :
     ∃ ρ : L →* GL (Fin 3) (ZMod 2), ∀ ℓ, ρ ℓ = 1 ↔
       ∀ e : E, σ ℓ e * e⁻¹ = 1 ∨ σ ℓ e * e⁻¹ = c := by
-  let : CommGroup E := { ‹Group E› with mul_comm := mul_comm_of_mul_self_eq_one hsq }
+  let : CommGroup E := { ‹Group E› with mul_comm := Quasithin.SzN31.comm_of_sq_eq_one hsq }
   let : Module (ZMod 2) (Additive E) := AddCommGroup.zmodModule (n := 2) fun x => by
     rw [two_nsmul]
     exact congrArg Additive.ofMul (hsq (Additive.toMul x))
@@ -120,9 +101,9 @@ theorem exists_hom_gl_three_of_closure_eq_top {E L : Type*} [Group E] [Group L]
     rfl
   refine ⟨ρ, fun ℓ => (hρ ℓ).trans ⟨fun h e => ?_, fun h x => ?_⟩⟩
   · have := h (Additive.ofMul e)
-    rwa [mem_span_singleton_zmod_two, hτ, ofMul_eq_zero, Additive.ofMul.apply_eq_iff_eq] at this
+    rwa [mem_span_singleton_iff, hτ, ofMul_eq_zero, Additive.ofMul.apply_eq_iff_eq] at this
   · obtain ⟨e, rfl⟩ := Additive.ofMul.surjective x
-    rw [mem_span_singleton_zmod_two, hτ, ofMul_eq_zero, Additive.ofMul.apply_eq_iff_eq]
+    rw [mem_span_singleton_iff, hτ, ofMul_eq_zero, Additive.ofMul.apply_eq_iff_eq]
     exact h e
 
 end ElementaryAbelian

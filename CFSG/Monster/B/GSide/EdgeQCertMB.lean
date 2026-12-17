@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Monster.B.GSide.EdgeQCertL
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public noncomputable section
 
@@ -148,12 +149,12 @@ theorem mem_edgeMB_iff
       b * cEdgeIncl u * b⁻¹ ∈ ({cEdgeIncl u, cEdgeIncl u * edgeXhat} : Set cEdgeStab) := Iff.rfl
 
 theorem xhat_pow_val_cases (t : ZMod 2) : xhat ^ t.val = 1 ∨ xhat ^ t.val = xhat := by
-  rcases Fischer.zmod2_cases t with rfl | rfl
+  rcases zmod2_cases t with rfl | rfl
   · left; rw [ZMod.val_zero, pow_zero]
   · right; rw [ZMod.val_one, pow_one]
 
 theorem xhat_pow_val_eq_one {t : ZMod 2} (h : xhat ^ t.val = 1) : t = 0 := by
-  rcases Fischer.zmod2_cases t with rfl | rfl
+  rcases zmod2_cases t with rfl | rfl
   · rfl
   · rw [ZMod.val_one, pow_one] at h
     have h2 := orderOf_xhat
@@ -165,7 +166,7 @@ theorem conj_edgeQ
     q * y * q⁻¹ = y ∨ q * y * q⁻¹ = y * edgeXhat := by
   set ey : Ehat := ⟨((y : Shat) : Dfull), mem_edgeQ.1 hy⟩ with hey
   set eq : Ehat := ⟨((q : Shat) : Dfull)⁻¹, Ehat.inv_mem (mem_edgeQ.1 hq)⟩ with heq
-  have hc := conj_Ehat ey eq
+  have hc := TwoA.conj_Ehat ey eq
   have hval : (((q * y * q⁻¹ : cEdgeStab) : Shat) : Dfull) = (eq : Dfull)⁻¹ * ey * eq := by
     show ((q : Shat) : Dfull) * ((y : Shat) : Dfull) * ((q : Shat) : Dfull)⁻¹ =
       ((((q : Shat) : Dfull))⁻¹)⁻¹ * ((y : Shat) : Dfull) * ((q : Shat) : Dfull)⁻¹
@@ -204,8 +205,8 @@ theorem conj_lam_cases
       (b : Shat) * y * (b : Shat)⁻¹ = (lamW0 : Shat)) :
     y = (lamV0 : Shat) ∨ y = (lamW0 : Shat) := by
   have hb := (mem_cvSetStab_pair cgraph_adj_cv0_cw0.ne).1 b.2
-  have e0 := GSide.clabelS_cvMul cv0 (b : Shat)
-  have e1 := GSide.clabelS_cvMul cw0 (b : Shat)
+  have e0 := Amalgam.clabelS_cvMul cv0 (b : Shat)
+  have e1 := Amalgam.clabelS_cvMul cw0 (b : Shat)
   have hl0 : (lamV0 : Shat) = clabelS cv0 := rfl
   have hl1 : (lamW0 : Shat) = clabelS cw0 := rfl
   have key : ∀ z : Shat, (b : Shat) * y * (b : Shat)⁻¹ = z → y = (b : Shat)⁻¹ * z * b :=
@@ -233,7 +234,7 @@ theorem conj_mem_image_edgeL
       (b : Shat) * (u : Shat) * (b : Shat)⁻¹ := rfl
   refine mem_image_edgeL_of (edgeQ_normal.conj_mem _ hQ b) (conj_mem_cEdgeFix b u)
     ⟨cvMul v (b : Shat)⁻¹, ?_⟩ (fun e => ?_) (fun e => ?_)
-  · rw [hyv, GSide.clabelS_cvMul, inv_inv, ← hv]
+  · rw [hyv, Amalgam.clabelS_cvMul, inv_inv, ← hv]
   · rcases conj_lam_cases (Or.inl (hyv.symm.trans e)) with e2 | e2
     · exact h0 (Subtype.ext e2)
     · exact h1 (Subtype.ext e2)
@@ -255,21 +256,12 @@ theorem index_centralizer_edgeL
   rw [index_centralizer_eq_ncard, orbit_conjAct_edgeL hu,
     Set.ncard_image_of_injective _ cEdgeIncl_injective, ncard_edgeL]
 
-theorem exists_bV_eq_one
-    {v : Wv v0} (hv : v ≠ 0) : ∃ y : Ehat, bV v (psiW y) = 1 := by
-  have hz : ∃ z, bV v z ≠ 0 := by
-    by_contra hall
-    push Not at hall
-    exact hv (bV_nondegenerate.1 _ hall)
-  exact hz.elim fun z hz' => (psiW_surjective z).elim fun y hy =>
-    ⟨y, hy ▸ zmod2_eq_one_of_ne_zero hz'⟩
-
 theorem conj_edgeQOf_of_bV
     {u : cEdgeFix} (h : ((u : Shat) : Dfull) ∈ Ehat) (y : Ehat)
     (hb : bV (psiW (toEhat h)) (psiW y) = 1) :
     edgeQOf y.2 * cEdgeIncl u * (edgeQOf y.2)⁻¹ = cEdgeIncl u * edgeXhat := by
   apply cEdgeStab_val_injective
-  have hc := conj_Ehat (toEhat h) y⁻¹
+  have hc := TwoA.conj_Ehat (toEhat h) y⁻¹
   have hb' : bV (psiW (toEhat h)) (psiW y⁻¹) = 1 := by
     rw [psiW_inv, ZModModule.neg_eq_self]
     exact hb
@@ -284,7 +276,7 @@ theorem exists_edgeQ_conj_mul
     {u : cEdgeFix} (hu : u ∈ edgeL) :
     ∃ q ∈ edgeQ, q * cEdgeIncl u * q⁻¹ = cEdgeIncl u * edgeXhat :=
   ((mem_edgeL_iff u).1 hu).elim fun h hΔ =>
-    (exists_bV_eq_one (psiW_ne_zero_of_DeltaW hΔ)).elim fun y hy =>
+    (TwoA.exists_bV_eq_one (psiW_ne_zero_of_DeltaW hΔ)).elim fun y hy =>
       ⟨edgeQOf y.2, edgeQOf_mem y.2, conj_edgeQOf_of_bV h y hy⟩
 
 theorem index_edgeMB
@@ -308,7 +300,7 @@ theorem edgeQOf_comm_of_bV
     (hb : bV (psiW (toEhat h)) (psiW y) = 0) :
     edgeQOf y.2 * cEdgeIncl u = cEdgeIncl u * edgeQOf y.2 := by
   apply cEdgeStab_val_injective
-  have hc := conj_Ehat (toEhat h) y
+  have hc := TwoA.conj_Ehat (toEhat h) y
   rw [hb, ZMod.val_zero, pow_zero, mul_one] at hc
   show (y : Dfull) * ((u : Shat) : Dfull) = ((u : Shat) : Dfull) * y
   calc (y : Dfull) * ((u : Shat) : Dfull) = y * ((y : Dfull)⁻¹ * (toEhat h : Dfull) * y) := by

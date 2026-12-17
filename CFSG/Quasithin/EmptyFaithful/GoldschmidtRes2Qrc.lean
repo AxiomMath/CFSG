@@ -5,6 +5,7 @@ public import CFSG.Quasithin.EmptyFaithful.Gap6R2Red
 public import CFSG.Quasithin.Vol2.Ch3g316Red
 public import CFSG.Quasithin.Vol2.Ch3nCore
 public import CFSG.Quasithin.EmptyFaithfulMultiple.InputD14Proof
+import CFSG.Shared.Quasithin.Background.A4Defs
 
 public section
 
@@ -84,7 +85,7 @@ theorem NonBorelK.outcome5_false (hC58 : TheoremC58) (hB1 : B69One) (h1413 : Sta
         exact inf_le_inf_left T hKV
       have := Ch3n.isSylowTwoOf_sup_of_inf_le hmp.isSylow (twoResidual_le K)
         (le_normalizer_twoResidual K) hRT hTKR
-      rw [F6.twoResidual_eq_oTwoUpper] at this
+      rw [H13.twoResidual_eq_oTwoUpper_bridge] at this
       exact hK.false_of_sylow hC58 h hMf h159 this
     · obtain ⟨hred, hJ'⟩ := Ch3g316.exists_reducedModule hB1 hmp hsq hRT hTR hJR hJH hQnorm h5b
         (le_normalizer_conjClosure V K) hUQ hUC hKU

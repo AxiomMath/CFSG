@@ -32,14 +32,6 @@ theorem isIndiv_of_divisible_eq_empty (hdiv : D.divisible = ∅) {γ : Fin D.ran
     omega
   · exact absurd hi (Set.notMem_empty i)
 
-theorem exists_eq_weylAction_single (hdiv : D.divisible = ∅) {γ : Fin D.rank → ℤ}
-    (hγ : γ ∈ D.roots) : ∃ w i, γ = weylAction D.isFiniteType w (Pi.single i 1) := by
-  have hγ' : γ ∈ CFSG.LieType.RootSystem.roots D.isFiniteType D.divisible := hγ
-  rw [CFSG.LieType.RootSystem.roots, hdiv] at hγ'
-  rcases hγ' with ⟨w, i, rfl⟩ | ⟨w, i, hi, -⟩
-  · exact ⟨w, i, rfl⟩
-  · exact absurd hi (Set.notMem_empty i)
-
 variable (hct : IsCTGroupDatum (coxeterMatrix D.isFiniteType).toCoxeterSystem
     (weylAction D.isFiniteType) D.roots D.rootGroup n H)
 
@@ -48,7 +40,7 @@ theorem map_rootGroup_mem_leviSet (hR : IsRootClass R) {A A₀ : Subgroup G}
     (hdiv : D.divisible = ∅) (Ψ : K →* G) (hΨV : ∀ g, Ψ g ∈ levi R A A₀)
     (hP : ∀ k, (D.rootGroup (Pi.single k 1)).map Ψ ∈ leviSet R A A₀) {γ : Fin D.rank → ℤ}
     (hγ : γ ∈ D.roots) : (D.rootGroup γ).map Ψ ∈ leviSet R A A₀ := by
-  obtain ⟨w, i, rfl⟩ := exists_eq_weylAction_single hdiv hγ
+  obtain ⟨w, i, rfl⟩ := StandardType.exists_eq_weylAction hdiv hγ
   rw [← actsAs_nrep hct w _ ((RootSystem.ofCartan D.isFiniteType D.divisible).single_mem i),
     ← map_conjSub_eq]
   exact Levi.conjSub_mem_leviSet_of_mem_levi hR (hP i) (hΨV _)

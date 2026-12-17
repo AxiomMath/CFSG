@@ -4,6 +4,7 @@ public import CFSG.LieType.SeitzGeneration.OrthEx
 public import CFSG.LieType.SeitzGeneration.OrthLow
 public import CFSG.LieType.SeitzGeneration.InnerSymplecticThree
 public import CFSG.LieType.SeitzGeneration.RegimesExc
+import CFSG.Mathlib.Data.Nat.Prime.Defs
 
 public section
 
@@ -224,7 +225,7 @@ theorem seitzInnerEx_orth_high (d : TauCeti.ValidLieTypeIndex) (hd : IsOrthogona
     let e := CFSG.RankThree.PartTwo.Census.Carrier.SpinB.typeBGroupEquivStatedProj_odd r q hv hq
       hr3
     have : Finite ↥(TauCeti.ValidLieTypeIndex.fixedField ⟨.B r q, hv⟩) :=
-      CFSG.QuasithinUnique.SQTK.finite_validIndex_fixedField _
+      TauCeti.ValidLieTypeIndex.instFiniteSubtypeClosureMemSubfieldFixedField _
     have hcard : Nat.card ↥(TauCeti.ValidLieTypeIndex.fixedField ⟨.B r q, hv⟩) =
         q.p ^ q.exponent := by
       rw [card_fixedField_eq]
@@ -246,7 +247,7 @@ theorem seitzInnerEx_orth_high (d : TauCeti.ValidLieTypeIndex) (hd : IsOrthogona
     have hinj := conj_injective_of_simple_of_range_ne_bot (K := Cat ⟨.B r q, hv⟩)
       (range_conj_ne_bot_of_inner hp hc hinner)
     obtain ⟨E₁, hE₁, hc₁, hgen⟩ := orthogonalOddHigh hr3 hp hp2
-      (by rw [hcard]; exact not_dvd_pow_of_ne hp q.prime_p hq') h2
+      (by rw [hcard]; exact pn_pow hp q.prime_p hq') h2
       (fun h => hrk (RankLE2.of_mulEquiv e.symm h))
     obtain ⟨E', hE', hc', hinn, hPG⟩ := exists_planeGen_of_model hinj e hE₁ hc₁ hgen
     exact ⟨E', hE', hc', hinn, hPG⟩
@@ -256,7 +257,7 @@ theorem seitzInnerEx_orth_high (d : TauCeti.ValidLieTypeIndex) (hd : IsOrthogona
       ((TauCeti.LieTypeIndex.valid_iff _).1 hv).1)
     let e := CFSG.RankThree.PartTwo.Census.Carrier.SpinD.typeDGroupEquivStatedProj_of_valid r q hv
     have : Finite ↥(TauCeti.ValidLieTypeIndex.fixedField ⟨.D r q, hv⟩) :=
-      CFSG.QuasithinUnique.SQTK.finite_validIndex_fixedField _
+      TauCeti.ValidLieTypeIndex.instFiniteSubtypeClosureMemSubfieldFixedField _
     have hcard : Nat.card ↥(TauCeti.ValidLieTypeIndex.fixedField ⟨.D r q, hv⟩) =
         q.p ^ q.exponent := by
       rw [card_fixedField_eq]
@@ -268,7 +269,7 @@ theorem seitzInnerEx_orth_high (d : TauCeti.ValidLieTypeIndex) (hd : IsOrthogona
     have hinj := conj_injective_of_simple_of_range_ne_bot (K := Cat ⟨.D r q, hv⟩)
       (range_conj_ne_bot_of_inner hp hc hinner)
     obtain ⟨E₁, hE₁, hc₁, hgen⟩ := orthogonalPlusHigh hr4 hp hp2
-      (by rw [hcard]; exact not_dvd_pow_of_ne hp q.prime_p hq')
+      (by rw [hcard]; exact pn_pow hp q.prime_p hq')
       (fun h => hrk (RankLE2.of_mulEquiv e.symm h))
     obtain ⟨E', hE', hc', hinn, hPG⟩ := exists_planeGen_of_model hinj e hE₁ hc₁ hgen
     exact ⟨E', hE', hc', hinn, hPG⟩
@@ -280,7 +281,7 @@ theorem seitzInnerEx_orth_high (d : TauCeti.ValidLieTypeIndex) (hd : IsOrthogona
       CFSG.RankThree.PartTwo.Census.Carrier.SpinD.exists_typeTwistedDGroupEquivStatedProj_of_valid
         r q hv
     have : Finite ↥(TauCeti.ValidLieTypeIndex.fixedField ⟨.twistedD r q, hv⟩) :=
-      CFSG.QuasithinUnique.SQTK.finite_validIndex_fixedField _
+      TauCeti.ValidLieTypeIndex.instFiniteSubtypeClosureMemSubfieldFixedField _
     have hcard : Nat.card ↥(TauCeti.ValidLieTypeIndex.fixedField ⟨.twistedD r q, hv⟩) =
         q.p ^ q.exponent := by
       rw [card_fixedField_eq]
@@ -292,7 +293,7 @@ theorem seitzInnerEx_orth_high (d : TauCeti.ValidLieTypeIndex) (hd : IsOrthogona
     have hinj := conj_injective_of_simple_of_range_ne_bot (K := Cat ⟨.twistedD r q, hv⟩)
       (range_conj_ne_bot_of_inner hp hc hinner)
     obtain ⟨E₁, hE₁, hc₁, hgen⟩ := orthogonalMinusHigh b c hr4 hirr hp hp2
-      (by rw [hcard]; exact not_dvd_pow_of_ne hp q.prime_p hq')
+      (by rw [hcard]; exact pn_pow hp q.prime_p hq')
       (fun h => hrk (RankLE2.of_mulEquiv e.symm h))
     obtain ⟨E', hE', hc', hinn, hPG⟩ := exists_planeGen_of_model hinj e hE₁ hc₁ hgen
     exact ⟨E', hE', hc', hinn, hPG⟩

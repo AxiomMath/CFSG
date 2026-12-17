@@ -10,6 +10,8 @@ public import CFSG.Quasithin.Background.B1MoreElevenB
 public import CFSG.Quasithin.Background.B1MoreNineG
 public import CFSG.Quasithin.Background.D2Conj
 public import CFSG.Quasithin.Background.D2Cyclic
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -22,20 +24,6 @@ section Pure
 variable {G : Type} [Group G] [Finite G]
 
 section Helpers
-
-omit [Finite G] in
-private lemma lrg_eq_one_of_mem_centralizer_of_center_eq_bot {X : Subgroup G}
-    (hX : Subgroup.center X = ⊥) {z : G} (hzX : z ∈ X)
-    (hzC : z ∈ Subgroup.centralizer (X : Set G)) : z = 1 := by
-  have hz : (⟨z, hzX⟩ : X) ∈ Subgroup.center X := by
-    rw [Subgroup.mem_center_iff]
-    intro w
-    apply Subtype.ext
-    exact Subgroup.mem_centralizer_iff.mp hzC (w : G) w.2
-  have hz1 : (⟨z, hzX⟩ : X) ∈ (⊥ : Subgroup X) := by
-    rw [← hX]
-    exact hz
-  simpa using Subgroup.mem_bot.mp hz1
 
 private def lrg_prodHom (Bs X : Subgroup G) :
     ↥(Bs ⊓ X) × ↥(Bs ⊓ Subgroup.centralizer (X : Set G)) →* ↥Bs where
@@ -72,7 +60,7 @@ private lemma lrg_prodHom_bijective {p : ℕ} {B Bs X : Subgroup G} (hBs : GGBst
       rw [hz_eq]
       exact (Subgroup.centralizer (X : Set G)).mul_mem hc'C
         ((Subgroup.centralizer (X : Set G)).inv_mem hcC)
-    have hz1 : x'⁻¹ * x = 1 := lrg_eq_one_of_mem_centralizer_of_center_eq_bot hZ hzX hzC
+    have hz1 : x'⁻¹ * x = 1 := thc_eq_one hZ hzX hzC
     have hxeq : x = x' := (inv_mul_eq_one.mp hz1).symm
     have hceq : c = c' := by
       apply mul_left_cancel (a := x)
@@ -97,11 +85,6 @@ private noncomputable def lrg_subgroupOfEquiv (Bs X : Subgroup G) :
   right_inv _x := Subtype.ext rfl
   map_mul' _x _y := Subtype.ext rfl
 
-omit [Finite G] in
-private lemma lrg_card_subgroupOf (Bs X : Subgroup G) :
-    Nat.card ↥((Bs ⊓ X).subgroupOf X) = Nat.card ↥(Bs ⊓ X) :=
-  Nat.card_congr (lrg_subgroupOfEquiv Bs X).toEquiv
-
 private def lrg_SignedData (p : ℕ) (Bs X : Subgroup G) : Prop :=
   ∃ (k : ℕ) (τ : (Fin k → Multiplicative (ZMod p)) →* ↥(Bs ⊓ X)),
     Function.Injective τ ∧ Function.Surjective τ ∧
@@ -123,9 +106,9 @@ private lemma lrg_signedData_of_signedElt {p n : ℕ} {Bs X : Subgroup G}
     lrg_SignedData p Bs X := by
   have hEab' : IsElemAbelian p ((Bs ⊓ X).subgroupOf X) := hEab.subgroupOf X
   have hr' : p ^ n ≤ Nat.card ↥((Bs ⊓ X).subgroupOf X) := by
-    rw [lrg_card_subgroupOf]; exact hr
+    rw [card_subgroupOf_inf]; exact hr
   have h3' : p ^ 3 ≤ Nat.card ↥((Bs ⊓ X).subgroupOf X) := by
-    rw [lrg_card_subgroupOf]; exact h3
+    rw [card_subgroupOf_inf]; exact h3
   obtain ⟨k, τ, hτinj, hτrange, hsgn, hperm, hnorm⟩ :=
     h ((Bs ⊓ X).subgroupOf X) hEab' hr' h3'
   let eτ : (Fin k → Multiplicative (ZMod p)) ≃* ↥(Bs ⊓ X) :=
@@ -169,7 +152,7 @@ private lemma lrg_signedData_of_signedEltSC {p : ℕ} {B Bs X : Subgroup G}
     (h : GGTorusSignedEltSC p ↥X) : lrg_SignedData p Bs X := by
   have hEab' : IsElemAbelian p ((Bs ⊓ X).subgroupOf X) := hEab.subgroupOf X
   have h3' : p ^ 3 ≤ Nat.card ↥((Bs ⊓ X).subgroupOf X) := by
-    rw [lrg_card_subgroupOf]; exact h3
+    rw [card_subgroupOf_inf]; exact h3
   have hsc : ∀ g : ↥X, (∀ e ∈ (Bs ⊓ X).subgroupOf X, g * e = e * g) → g ^ p = 1 →
       g ∈ (Bs ⊓ X).subgroupOf X := by
     intro g hgc hgp
@@ -516,7 +499,7 @@ theorem dvd_card_sub_one_or_add_one_of_planeTorus {F : Type} [Field F] [Finite F
   have hpSL : p ∣ Nat.card (Matrix.SpecialLinearGroup (Fin 2) F) := by
     have h := Subgroup.card_subgroup_dvd_card ζ.range
     rwa [hcardζ] at h
-  rw [CFSG.CGT.PushingUpLit.BHS6.card_SL2_eq] at hpSL
+  rw [card_specialLinearGroup_two] at hpSL
   obtain ⟨k, -, hk⟩ := FiniteField.card F 2
   have hqpow : Nat.card F = 2 ^ (k : ℕ) := by
     rw [Nat.card_eq_fintype_card, hk]

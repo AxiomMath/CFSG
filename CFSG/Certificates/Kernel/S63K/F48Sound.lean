@@ -3,6 +3,10 @@ module
 public import Certificates.Data.D4HexF48Check
 public import CFSG.Certificates.Kernel.S63K.OrbRunSound
 public import CFSG.Monster.B.Co2.PermArr
+import CFSG.Mathlib.Data.Array
+import CFSG.Init.Data.List.Control
+import CFSG.Mathlib.Data.Bool.Basic
+import CFSG.Shared.Certificates.Data.CFSGNative.MonsterB.Co2Chain
 
 public section
 
@@ -96,8 +100,6 @@ theorem tArr_spec (h : TRec r p0) (hp0 : p0 < 819) :
   rw [f48TArr_eq]
   exact tInv_fold h hp0 511 le_rfl
 
-theorem beq_true_nat {a b : ℕ} (e : a = b) : (a == b) = true := beq_iff_eq.2 e
-
 theorem candOK (lay : Array ℕ) (h : TRec r p0) (hp0 : p0 < 819)
     (hlay : ∀ i < 512, ¬ lay[r.ord[i]!]! ≤ 4) :
     f48CandOK lay F r p0 (f48TArr F r p0 k) k = true := by
@@ -154,9 +156,9 @@ theorem iter_comp {b : Array ℕ} (hb : ∀ y < 819, b[y]! < 819) (m z : ℕ) (h
     (fun y => (compA 819 b b)[y]!)^[m] z = (fun y => b[y]!)^[2 * m] z := by
   rw [Function.iterate_mul]
   refine iter_congr (fun y hy => ?_) (fun y hy => ?_) m z hz
-  · rw [compA_get hy]
+  · rw [CertificateChecks.KernelSpor.OddCore.compA_get hy]
     rfl
-  · rw [compA_get hy]
+  · rw [CertificateChecks.KernelSpor.OddCore.compA_get hy]
     exact hb _ (hb y hy)
 
 theorem powLoop_get :
@@ -172,14 +174,14 @@ theorem powLoop_get :
       rfl
     · rw [ite_eq_right (by simpa using h0)]
       have hb2 : ∀ y < 819, (compA 819 b b)[y]! < 819 := fun y hy => by
-        rw [compA_get hy]
+        rw [CertificateChecks.KernelSpor.OddCore.compA_get hy]
         exact hb _ (hb y hy)
       set r' := if (e % 2 == 1) = true then compA 819 b r else r with hr'
       have hr2 : ∀ x < 819, r'[x]! < 819 ∧ r'[x]! = (fun y => b[y]!)^[e % 2] r[x]! := by
         intro x hx
         rw [hr']
         by_cases hm : e % 2 = 1
-        · rw [ite_eq_left (by simpa using hm), compA_get hx, hm]
+        · rw [ite_eq_left (by simpa using hm), CertificateChecks.KernelSpor.OddCore.compA_get hx, hm]
           exact ⟨hb _ (hr x hx), rfl⟩
         · rw [ite_eq_right (by simpa using hm), show e % 2 = 0 by omega]
           exact ⟨hr x hx, rfl⟩

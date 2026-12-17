@@ -13,9 +13,9 @@ theorem oddRow_psu3 {K : Type} [Group K] [Finite K] {y : MulAut K} {L : Subgroup
     (hmodel : StatedClassicalModel (K ⧸ center K) .PSU 3 r f) : False := by
   obtain ⟨yb, Lb, q, hyb, hQ, -⟩ := hyp.quot_data
   obtain ⟨F, _, h, θ, τ, c, hθ, hτ, hc, hord⟩ := psu_fixed_data (n := 3) (by norm_num) hr2 hmodel
-    (fun h A l hAu hAA hNl => Uni.class1b_odd h (by decide) (Uni.two_ne_zero_of_ne h hr2) A l hAu
+    (fun h A l hAu hAA hNl => Uni.class1b_odd h (by decide) (BProg.B3.S45EvenN5D8.two_ne_zero_of_prime_ne_two h hr2) A l hAu
       hAA hNl)
-    (fun h A hAu hAA => Uni.class2alt_odd h (by decide) (Uni.two_ne_zero_of_ne h hr2) A hAu hAA)
+    (fun h A hAu hAA => Uni.class2alt_odd h (by decide) (BProg.B3.S45EvenN5D8.two_ne_zero_of_prime_ne_two h hr2) A hAu hAA)
     hQ.sq
   exact hyp.false_of_su_fixed hyb h hr2 (by norm_num) θ hθ τ hτ c hc hord
 

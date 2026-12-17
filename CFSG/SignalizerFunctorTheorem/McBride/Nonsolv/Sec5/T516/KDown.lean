@@ -11,11 +11,6 @@ namespace CFSG.SignalizerFunctorTheorem.McBride.Nonsolv.T516
 
 variable {Γ : Type*} [Group Γ]
 
-theorem commutator_mem_sol_iff {X : Subgroup Γ} (a b : ↥X) :
-    ⁅(a : Γ), (b : Γ)⁆ ∈ sol X ↔ ⁅a, b⁆ ∈ CFSG.solvableRadical ↥X := by
-  rw [← subgroupOf_sol, Subgroup.mem_subgroupOf]
-  rfl
-
 theorem mcalA_eq_empty_of_kDown_eq_self {G A : Subgroup Γ} (h : kDown G A = G) :
     mcalA G A = ∅ := by
   ext M
@@ -30,7 +25,7 @@ theorem mcalA_eq_empty_of_kDown_eq_self {G A : Subgroup Γ} (h : kDown G A = G) 
     rw [h]
     exact x.2
   have h1 := (mem_kDown_iff.mp hxG).2 (y : Γ) (hMk hy)
-  have h2 : ⁅x, y⁆ ∈ CFSG.solvableRadical ↥G := (commutator_mem_sol_iff x y).mp h1
+  have h2 : ⁅x, y⁆ ∈ CFSG.solvableRadical ↥G := (T515cd.commutator_mem_sol_iff x y).mp h1
   have h3 : QuotientGroup.mk' (CFSG.solvableRadical ↥G) ⁅x, y⁆ = 1 := by
     rw [QuotientGroup.mk'_apply, QuotientGroup.eq_one_iff]
     exact h2

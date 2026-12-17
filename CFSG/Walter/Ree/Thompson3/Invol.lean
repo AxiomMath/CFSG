@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Walter.Ree.Thompson3.Stab
+import CFSG.Mathlib.Algebra.Field.Basic
 
 public section
 
@@ -233,18 +234,18 @@ theorem sigmaTwo_injective
     rw [act_J]
     simp only [neg_zero, ne_eq, Option.some.injEq, Prod.mk.injEq, true_and]
     intro h
-    exact two_ne_zero' (by linear_combination -h)
+    exact two_ne_zero_of_charThree (by linear_combination -h)
   have hfix : R.act (some (0, 0, 1)) (R.ι (ThompsonN.torus σ t)) = some (0, 0, 1) := by
     rw [act_zc_torus, one_mul, mul_comm, ht]
   have hsq := R.sq_eq_one_of_fix_comm_J hJ hfix (R.Jg_comm_torus t).symm
   have htt : t * t = 1 := R.ι_torus_injective (by simpa only [map_mul, map_one] using hsq)
-  rcases units_sq_eq_one htt with h | h
+  rcases GH74.GLS.Stage2.Final.ModelBlock.units_sq_eq_one htt with h | h
   · exact h
   · exfalso
     rw [h] at ht
     simp only [Units.val_neg, Units.val_one, map_neg, map_one, even_two, Even.neg_pow, one_pow,
       mul_one] at ht
-    exact two_ne_zero' (by linear_combination -ht)
+    exact two_ne_zero_of_charThree (by linear_combination -ht)
 
 include R in
 theorem sigmaTwo_surjective

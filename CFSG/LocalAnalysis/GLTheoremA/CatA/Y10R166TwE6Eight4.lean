@@ -199,7 +199,7 @@ theorem twE6BZero_le_thetaFixed [IsAlgClosed Ω] {Fr : Ω →+* Ω} {n : ℕ}
   rw [← hc]
   change rootDiagUnit Tag.E6 (zetaVec ζ hζ (twE6Cast (twE6B0Comb c))) ∈ TwistedDiag.thetaFixed Fr
   rw [TwistedDiag.mem_thetaFixed]
-  refine ⟨rootDiagUnit_mem_adjointGroup_of_isAlgClosed _, ?_⟩
+  refine ⟨StandardType.ExcFrames.rootDiagUnit_mem_adjointGroup _, ?_⟩
   rw [TwistedDiag.theta_rootDiagUnit_eq_iff Fr hFr]
   intro i
   obtain ⟨m, hm⟩ := hqQ
@@ -468,7 +468,7 @@ theorem conj_twE6U_mem_twE6SBar {Fr : Ω →+* Ω} {n : ℕ} (hFr : ∀ c, Fr c 
     refine Subgroup.mul_mem (H := adjointGroup Tag.E6 Ω)
       (Subgroup.mul_mem (H := adjointGroup Tag.E6 Ω) ?_ ?_) ?_
     · exact pinnedX_mem_adjointGroup _ _
-    · exact CFSG.SeitzReduction.EPilot.rootSpan_le_adjointGroup' (radicalRoots Tag.E6 twE6A6)
+    · exact HardMathSupport.Timmesfeld.LangTorus.outer_rootSpan_le_adjoint (radicalRoots Tag.E6 twE6A6)
         (twE6U_mem hγ hdeg e)
     · exact Subgroup.inv_mem _ (pinnedX_mem_adjointGroup _ _)
 

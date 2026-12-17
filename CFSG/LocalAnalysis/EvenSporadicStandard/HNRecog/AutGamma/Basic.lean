@@ -79,13 +79,6 @@ theorem mul_self_of_isConj (hF : IsF5Type a z) {x : G} (hx : IsConj a x) : x * x
 theorem inv_eq_of_isConj (hF : IsF5Type a z) {x : G} (hx : IsConj a x) : x⁻¹ = x :=
   inv_eq_of_mul_eq_one_right (mul_self_of_isConj hF hx)
 
-theorem ne_one_of_isConj (hF : IsF5Type a z) {x : G} (hx : IsConj a x) : x ≠ 1 := by
-  rintro rfl
-  have h1 : a = 1 := isConj_one_left.1 hx
-  have := hF.orderOf_a
-  rw [h1, orderOf_one] at this
-  omega
-
 theorem comm_of_adj (hF : IsF5Type a z) {x y : G} (hx : IsConj a x) (hy : IsConj a y)
     (hxy : IsConj a (x * y)) : x * y = y * x := by
   have h2 : x * y = (x * y)⁻¹ := (inv_eq_of_isConj hF hxy).symm
@@ -125,7 +118,7 @@ theorem act_mul_of_adj (hF : IsF5Type a z) (hlines : LinesFacts a z) (τ : Gamma
   have hne : x ≠ y := by
     rintro rfl
     rw [mul_self_of_isConj hF hx] at hxy
-    exact ne_one_of_isConj hF hxy rfl
+    exact Section3.lines_ne_one_of_isConj_a hF hxy rfl
   have hadj := (adj_act_iff τ hx hy).2 ⟨hne, hxy⟩
   have hxy' : IsConj a (act τ x * act τ y) := hadj.2
   have hu := isConj_act τ hx

@@ -61,3 +61,51 @@ public theorem CFSG.lemma_12_1_b
     infer_instance
 
 end Section12
+
+namespace CFSG.Section8
+universe u
+
+/-- Peterfalvi Definition and Notation `(8.10)`. -/
+
+
+public theorem section8ComplementIn_isComplement'_subgroupOf
+    {G : Type u} [Group G] [Finite G]
+    {M K L : Subgroup G}
+    (hcomp : section12ComplementIn M K L)
+    [hKNormal : (K.subgroupOf M).Normal] :
+    (L.subgroupOf M).IsComplement' (K.subgroupOf M) := by
+  rcases hcomp with ⟨hKM, hLM, hsup, hdisj⟩
+  have hsup_local : L.subgroupOf M ⊔ K.subgroupOf M = ⊤ := by
+    calc
+      L.subgroupOf M ⊔ K.subgroupOf M = (L ⊔ K).subgroupOf M := by
+        symm
+        exact Subgroup.subgroupOf_sup (A := L) (A' := K) (B := M) hLM hKM
+      _ = ⊤ := by
+        rw [sup_comm, hsup]
+        simp
+  refine Subgroup.isComplement'_of_disjoint_and_mul_eq_univ ?_ ?_
+  · rw [Subgroup.disjoint_def]
+    intro x hxL hxK
+    apply Subtype.ext
+    exact hdisj.le_bot ⟨by simpa [Subgroup.mem_subgroupOf] using hxK,
+      by simpa [Subgroup.mem_subgroupOf] using hxL⟩
+  · simpa [hsup_local] using
+      (Subgroup.mul_normal (L.subgroupOf M) (K.subgroupOf M)).symm
+
+end CFSG.Section8
+
+section
+open CFSG
+open scoped Pointwise
+variable {G : Type*} [Group G] [Finite G] [IsMinCE G]
+
+omit [Finite G] [IsMinCE G] in
+public theorem CFSG.section12_normalIn_ambientDerivedSubgroup
+    {E : Subgroup G} :
+    section10NormalIn (ambientDerivedSubgroup E) E := by
+  refine ⟨CFSG.section15_ambientDerived_le, ?_⟩
+  rw [CFSG.section15_ambientDerived_subgroupOf_eq]
+  change (Subgroup.derivedSeries ↑E 1).Normal
+  infer_instance
+
+end

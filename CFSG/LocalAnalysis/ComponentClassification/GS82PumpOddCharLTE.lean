@@ -30,7 +30,7 @@ theorem ordProj_lt_of_even {s x : ℕ} (hs : Odd s) (hx : x ≠ 0) (he : Even x)
 
 theorem ordProj_prod {ι : Type*} {S : Finset ι} {g : ι → ℕ} (hg : ∀ i ∈ S, g i ≠ 0) (s : ℕ) :
     ordProj[s] (∏ i ∈ S, g i) = ∏ i ∈ S, ordProj[s] (g i) := by
-  rw [Nat.factorization_prod hg, _root_.Finsupp.finsetSum_apply, Finset.prod_pow_eq_pow_sum]
+  rw [Nat.factorization_prod hg, sum_apply, Finset.prod_pow_eq_pow_sum]
 
 theorem le_pow_sub_two {q m : ℕ} (hq : 3 ≤ q) (hm : 3 ≤ m) : m ≤ q ^ (m - 2) := by
   obtain ⟨k, rfl⟩ : ∃ k, m = k + 3 := ⟨m - 3, by omega⟩

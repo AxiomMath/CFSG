@@ -89,3 +89,14 @@ theorem fzIdx_bit (b : ZMod 2) (g : FzUT) : bit b.val (fzIdx g) = fzIdx (fzPw b 
     simp [hb, this]
 
 end CFSG.OddStandard.SmallF3.FritzII
+
+end
+
+namespace CFSG.OddStandard.SmallF3.FritzII
+
+public theorem fzrAux_idx_mod16 (x : FzUT) : fzIdx x % 16 = 0 ↔ FzInZ x := by
+  revert x
+  simp only [FzInZ]
+  decide +kernel
+
+end CFSG.OddStandard.SmallF3.FritzII

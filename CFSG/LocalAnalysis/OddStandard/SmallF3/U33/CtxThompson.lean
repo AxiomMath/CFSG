@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.U33.Wreath
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.U33.CtxCommute
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
 
 public section
 
@@ -87,7 +88,7 @@ private theorem card_le_card_sup_baseGrp [Finite G] {P : Subgroup G} (h : Wreath
     intro b hb p hp
     exact (hP_PT p hp b (hB hb)).symm
   have hB'c : IsMulCommutative ↥(B ⊔ P) :=
-    isMulCommutative_sup_of_commute hPB hBc hPc
+    isMulCommutative_sup_of_elementwise_commute hPB hBc hPc
   have hB'le : B ⊔ P ≤ P ⊔ wreathGrp x₁ x₂ lam := sup_le hB le_sup_left
   obtain ⟨-, hcardB', hD16, -⟩ :=
     abelian_le_sup_wreathGrp_decomp (P := P) (C := B ⊔ P) h hcomm hinf le_sup_right hB'le hB'c
@@ -105,7 +106,7 @@ theorem ambientMaxCardThompson_sup_wreathGrp [Finite G] {P : Subgroup G} (h : Wr
   have hPA : ∀ a ∈ P, ∀ b ∈ baseGrp x₁ x₂, a * b = b * a :=
     fun a ha b hb => hcomm a ha b (hAT hb)
   have hWcomm : IsMulCommutative ↥(P ⊔ baseGrp x₁ x₂) :=
-    isMulCommutative_sup_of_commute hPA hPc (h.baseGrp_eq).1
+    isMulCommutative_sup_of_elementwise_commute hPA hPc (h.baseGrp_eq).1
   have hWle : P ⊔ baseGrp x₁ x₂ ≤ P ⊔ wreathGrp x₁ x₂ lam := sup_le_sup_left hAT P
   have hPinfA : P ⊓ baseGrp x₁ x₂ = ⊥ := by
     apply le_antisymm ?_ bot_le
@@ -130,7 +131,7 @@ theorem ambientMaxCardThompson_sup_wreathGrp [Finite G] {P : Subgroup G} (h : Wr
       intro b hb p hp
       exact (commute_sup_wreathGrp (P := P) hPc hcomm p hp b (hBle hb)).symm
     have hB'c : IsMulCommutative ↥(B ⊔ P) :=
-      isMulCommutative_sup_of_commute hPB hBcomm hPc
+      isMulCommutative_sup_of_elementwise_commute hPB hBcomm hPc
     have hB'le : B ⊔ P ≤ P ⊔ wreathGrp x₁ x₂ lam := sup_le hBle le_sup_left
     have hcardB'W : Nat.card ↥(B ⊔ P) ≤ Nat.card ↥(P ⊔ baseGrp x₁ x₂) :=
       card_le_card_sup_baseGrp h hPc hcomm hinf hcardW hB'le hB'c

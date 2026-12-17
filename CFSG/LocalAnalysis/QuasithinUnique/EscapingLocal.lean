@@ -5,6 +5,9 @@ public import CFSG.LocalAnalysis.QuasithinUnique.EscapingLocalAux
 public import CFSG.GroupTheory.LocalCores.Components
 public import CFSG.GroupTheory.PCore.CharacteristicPPrimeCore
 public import CFSG.GroupTheory.Fitting.CharacteristicP
+import CFSG.Shared.LocalAnalysis.QuasithinUnique.CharTwoTransport
+import CFSG.Shared.LocalAnalysis.QuasithinUnique.FusionDatum
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Map_2
 
 public section
 
@@ -38,7 +41,7 @@ variable {T M U : Subgroup G} {z : G}
 private theorem UniqueFusionDatum.z_mem_M (hd : UniqueFusionDatum T M U z) : z ∈ M :=
   hd.setting.le (hd.le_T hd.z_mem)
 
-private theorem UniqueFusionDatum.isPGroup_U (hd : UniqueFusionDatum T M U z) : IsPGroup 2 U :=
+public theorem UniqueFusionDatum.isPGroup_U (hd : UniqueFusionDatum T M U z) : IsPGroup 2 U :=
   fun x => ⟨1, Subtype.ext (by simpa using hd.elem.2 x x.2)⟩
 
 end Datum
@@ -53,7 +56,7 @@ theorem UniqueFusionDatum.normalizer_le_of_mem {T M U : Subgroup G} {z : G}
   have hSM : S ≤ M := by
     by_contra hne
     have hP : S ⊓ M ≠ S := fun h => hne (h ▸ inf_le_right)
-    obtain ⟨x, hx, hxn⟩ := EscapingLocal.exists_mem_inf_normalizer_not_mem hS inf_le_left hP
+    obtain ⟨x, hx, hxn⟩ := Quasithin.A10.exists_mem_inf_normalizer_not_mem hS inf_le_left hP
     have hxz : x * z * x⁻¹ ∈ S ⊓ M :=
       (Subgroup.mem_normalizer_iff.mp hx.2 z).mp ⟨hzS, hd.z_mem_M⟩
     exact hxn ⟨hx.1, hclaim x hxz.2⟩
@@ -170,19 +173,12 @@ private theorem UniqueFusionDatum.charTwo_centralizer_inf (hd : UniqueFusionDatu
   rw [Subgroup.zpowers_eq_closure, Subgroup.centralizer_closure, inf_comm] at h
   exact h
 
-private theorem UniqueFusionDatum.le_centralizer (hd : UniqueFusionDatum T M U z) {u : G}
-    (hu : u ∈ U) : U ≤ Subgroup.centralizer ({u} : Set G) := by
-  intro a ha
-  rw [Subgroup.mem_centralizer_singleton_iff]
-  have := hd.elem.1
-  exact congrArg Subtype.val (this.is_comm.comm (⟨a, ha⟩ : U) ⟨u, hu⟩)
-
 private theorem UniqueFusionDatum.not_charTwo_centralizer (hd : UniqueFusionDatum T M U z)
     {u : G} (hu : u ∈ U) (hH : ¬ Subgroup.centralizer ({u} : Set G) ≤ M) :
     ¬ CharTwo (Subgroup.centralizer ({u} : Set G)) := by
   intro hchar
   have hUH := hd.le_centralizer hu
-  obtain ⟨S, hS, hUS⟩ := EscapingLocal.exists_isSylowTwoOf_ge hUH hd.isPGroup_U
+  obtain ⟨S, hS, hUS⟩ := Quasithin.Loc442Q.exists_sylowTwo_ge hUH hd.isPGroup_U
   obtain ⟨-, -, w, -, hwU, hwS, -, -, hwR⟩ := hd.exists_conj_centralizing hS.2.1 hUS
   have hQS : pCoreOf 2 (Subgroup.centralizer ({u} : Set G)) ≤ S :=
     EscapingLocal.pCoreOf_le_of_isSylowTwoOf hS
@@ -326,7 +322,7 @@ theorem UniqueFusionDatum.escaping_centralizer_odd_core_components {T M U : Subg
   obtain ⟨h4, hCM, hnotchar, -⟩ := hd.escaping_centralizer_local_structure hu hu1 hH
   set H : Subgroup G := Subgroup.centralizer ({u} : Set G)
   have hUH : U ≤ H := hd.le_centralizer hu
-  have hcharC : CFSG.IsCharacteristicP 2 ↥(H ⊓ M) := EscapingLocal.isCharacteristicP_of_charTwo hCM
+  have hcharC : CFSG.IsCharacteristicP 2 ↥(H ⊓ M) := Quasithin.Ch3E213M.isCharacteristicP_of_charTwo hCM
   set R : Subgroup G := (CFSG.oddCore H).map H.subtype with hR
   have hRH : R ≤ H := Subgroup.map_subtype_le _
   have hRnormal : (R.subgroupOf H).Normal := by
@@ -340,7 +336,7 @@ theorem UniqueFusionDatum.escaping_centralizer_odd_core_components {T M U : Subg
     (Subgroup.mem_normalizer_iff.mp (hHN (hUH ha)) r).mp hr
   have hRodd : ¬ 2 ∣ Nat.card R := by
     rw [hR, Subgroup.card_map_of_injective H.subtype_injective]
-    have := Nat.odd_iff.mp (EscapingLocal.odd_card_oddCore H)
+    have := Nat.odd_iff.mp (ClassicalInvolution.QuaternionStructure.odd_natCard_oddCore H)
     omega
   have hRM : R ≤ M := by
     refine EscapingLocal.le_of_forall_hyperplane_centralizer hRU hRodd hd.elem hd.ne_bot ?_
@@ -368,11 +364,11 @@ theorem UniqueFusionDatum.escaping_centralizer_odd_core_components {T M U : Subg
     have hlayer : CFSG.layer H = ⊥ :=
       sSup_eq_bot.mpr fun K hK => absurd ⟨K, hK⟩ hno
     have hcore : CFSG.pPrimeCore 2 H = ⊥ := by
-      rw [← EscapingLocal.oddCore_eq_pPrimeCore]
+      rw [← ComponentClassification.BMCase.gmat_oddCore_eq_pPrimeCore_two]
       exact hodd1
     have hch := CFSG.isCharacteristicP_of_pPrimeCore_eq_bot_of_layer_eq_bot H 2 hcore hlayer
     apply hnotchar
-    rw [charTwo_iff_internal]
+    rw [Quasithin.F6.charTwo_iff_centralizer_le]
     change Subgroup.centralizer (CFSG.pCore 2 H : Set H) ≤ CFSG.pCore 2 H at hch
     exact hch
   · intro L hL hLM

@@ -6,6 +6,8 @@ public import CFSG.Certificates.Kernel.J4.MFixSound
 public import CFSG.Sporadic.J4.Struct.DoubleCoset
 import CFSG.Certificates.Kernel.Co1DceCover
 public import Mathlib.Algebra.Order.Ring.Star
+import CFSG.Init.Core
+import CFSG.Mathlib.Algebra.Group.Basic
 
 public section
 
@@ -27,7 +29,7 @@ theorem psiRel_lets {inv T sw ns pw np r m : ℕ} (hr : r < 256 ^ m) (hT : T < 2
     (hR : ∀ q < m, wLet r q < 5) (h : chkPsiRel inv T sw ns pw np r m = true) :
     ∀ q < ns, wLet sw q < 5 := by
   unfold chkPsiRel at h
-  obtain ⟨h1, h2⟩ := andB_eq_true.1 h
+  obtain ⟨h1, h2⟩ := Certificates.J4Chain.andB_iff.1 h
   have hm : ns + np + 2 = m := Nat.eq_of_beq_eq_true h1
   rw [CFSG.Certificates.J4Words.isRot_eq] at h2
   obtain ⟨s, -, hs⟩ := CFSG.Certificates.DceWord.isRot_spec h2
@@ -69,12 +71,12 @@ theorem psiRel_lets {inv T sw ns pw np r m : ℕ} (hr : r < 256 ^ m) (hT : T < 2
   exact hbW _ hmem
 
 theorem kRange_lets {k : KD} (h : kRange k = true) : ∀ r < 12, ∀ q < wN (k.RT r), wLet (wW (k.RT r)) q < 5 := by
-  obtain ⟨-, h⟩ := andB_eq_true.1 h
-  obtain ⟨-, h⟩ := andB_eq_true.1 h
-  obtain ⟨-, h⟩ := andB_eq_true.1 h
-  obtain ⟨-, h⟩ := andB_eq_true.1 h
-  obtain ⟨-, h⟩ := andB_eq_true.1 h
-  obtain ⟨hl, -⟩ := andB_eq_true.1 h
+  obtain ⟨-, h⟩ := Certificates.J4Chain.andB_iff.1 h
+  obtain ⟨-, h⟩ := Certificates.J4Chain.andB_iff.1 h
+  obtain ⟨-, h⟩ := Certificates.J4Chain.andB_iff.1 h
+  obtain ⟨-, h⟩ := Certificates.J4Chain.andB_iff.1 h
+  obtain ⟨-, h⟩ := Certificates.J4Chain.andB_iff.1 h
+  obtain ⟨hl, -⟩ := Certificates.J4Chain.andB_iff.1 h
   intro r hr
   exact CFSG.Certificates.J4KShape.letsBelow_spec _ (allIn_spec hl hr)
 
@@ -113,7 +115,7 @@ theorem psiGen_lets {k : KD} (o : Ok k) {r sw sn sH h : ℕ} (hr : r < 12) (hsw 
   obtain ⟨hpr, hev, -, -, -⟩ := psiGen_spec hc
   obtain ⟨hg, hM⟩ := word_unit o.hS hev hX
   have hfit : wW (k.RT r) < 256 ^ wN (k.RT r) :=
-    CFSG.Certificates.J4KShape.wFits_spec (andB_eq_true.1 ((kSetup_more o.hS).2.1 r hr)).1
+    CFSG.Certificates.J4KShape.wFits_spec (Certificates.J4Chain.andB_iff.1 ((kSetup_more o.hS).2.1 r hr)).1
   have h5 := psiRel_lets hfit (by norm_num) hsw (kRange_lets o.hR r hr) hpr
   have h4 : ∀ q < sn, wLet sw q < 4 := fun q hq => by
     have := h5 q hq
@@ -131,9 +133,9 @@ theorem psiGen_commN {k : KD} (o : Ok k) {G : Type*} [Group G] {φ : Nhat k.LET 
       Commute t (φ (wordVal (nv k.LET) sw sn)) := by
   obtain ⟨h4, hM⟩ := psiGen_lets o hr hsw hc hX
   obtain ⟨hpr, -, -, -, -⟩ := psiGen_spec hc
-  refine ⟨hM, comm_of_conj ht ?_⟩
+  refine ⟨hM, ye_commute_of_conj ht ?_⟩
   have hfit : wW (k.RT r) < 256 ^ wN (k.RT r) :=
-    CFSG.Certificates.J4KShape.wFits_spec (andB_eq_true.1 ((kSetup_more o.hS).2.1 r hr)).1
+    CFSG.Certificates.J4KShape.wFits_spec (Certificates.J4Chain.andB_iff.1 ((kSetup_more o.hS).2.1 r hr)).1
   have hINV : k.INV = invJ := (kRange_parts o.hR).1
   have hp : ∀ q < sn, lvE (jv x y t 1) (CFSG.KJ4.lInv k.INV (CFSG.KJ4.wLet sw q)) =
       (lvE (jv x y t 1) (CFSG.KJ4.wLet sw q))⁻¹ := by
@@ -261,7 +263,7 @@ theorem psi_of {k : KD} (o : Ok k) (hO : Orb k) {G : Type*} [Group G] {φ : Khat
       rfl
     have hrow := mem_Rsub_iff.1 (hRs (v⁻¹ * u).2)
     rw [hl] at hrow
-    obtain ⟨-, hcol⟩ := andB_eq_true.1 hin
+    obtain ⟨-, hcol⟩ := Certificates.J4Chain.andB_iff.1 hin
     have hcol' : τ &&& colMask = lamT (k.LT e) &&& colMask := beq_eq_true.1 hcol
     refine ⟨⟨trG k e, lam_mem o e he⟩ * (v⁻¹ * u), ?_⟩
     rw [Subgroup.coe_mul, Units.val_mul, hl]
@@ -291,30 +293,30 @@ theorem j4Ok_parts {k : KD} {d : MD} {KW MW MT : List ℕ} {FLs : List (List ℕ
     (h : j4Ok k d KW MW MT FLs = true) :
     runK k KW (mkC 0 1) = mkC k.NF k.ND ∧ mSetup d k = true ∧
       runM d k MW (mkC 0 1) = mkC d.NF d.ND ∧ runT d k MT 0 = 89 := by
-  obtain ⟨-, h⟩ := andB_eq_true.1 h
-  obtain ⟨-, h⟩ := andB_eq_true.1 h
-  obtain ⟨-, h⟩ := andB_eq_true.1 h
-  obtain ⟨-, h⟩ := andB_eq_true.1 h
-  obtain ⟨hK, h⟩ := andB_eq_true.1 h
-  obtain ⟨-, h⟩ := andB_eq_true.1 h
-  obtain ⟨-, h⟩ := andB_eq_true.1 h
-  obtain ⟨-, h⟩ := andB_eq_true.1 h
-  obtain ⟨-, h⟩ := andB_eq_true.1 h
-  obtain ⟨hM, h⟩ := andB_eq_true.1 h
-  obtain ⟨hMW, hMT⟩ := andB_eq_true.1 h
+  obtain ⟨-, h⟩ := Certificates.J4Chain.andB_iff.1 h
+  obtain ⟨-, h⟩ := Certificates.J4Chain.andB_iff.1 h
+  obtain ⟨-, h⟩ := Certificates.J4Chain.andB_iff.1 h
+  obtain ⟨-, h⟩ := Certificates.J4Chain.andB_iff.1 h
+  obtain ⟨hK, h⟩ := Certificates.J4Chain.andB_iff.1 h
+  obtain ⟨-, h⟩ := Certificates.J4Chain.andB_iff.1 h
+  obtain ⟨-, h⟩ := Certificates.J4Chain.andB_iff.1 h
+  obtain ⟨-, h⟩ := Certificates.J4Chain.andB_iff.1 h
+  obtain ⟨-, h⟩ := Certificates.J4Chain.andB_iff.1 h
+  obtain ⟨hM, h⟩ := Certificates.J4Chain.andB_iff.1 h
+  obtain ⟨hMW, hMT⟩ := Certificates.J4Chain.andB_iff.1 h
   exact ⟨beq_eq_true.1 hK, hM, beq_eq_true.1 hMW, beq_eq_true.1 hMT⟩
 
 theorem j4Ok_kRange {k : KD} {d : MD} {KW MW MT : List ℕ} {FLs : List (List ℕ)}
     (h : j4Ok k d KW MW MT FLs = true) : kRange k = true := by
-  obtain ⟨-, h⟩ := andB_eq_true.1 h
-  obtain ⟨-, h⟩ := andB_eq_true.1 h
-  obtain ⟨-, h⟩ := andB_eq_true.1 h
-  obtain ⟨-, h⟩ := andB_eq_true.1 h
-  obtain ⟨-, h⟩ := andB_eq_true.1 h
-  obtain ⟨-, h⟩ := andB_eq_true.1 h
-  obtain ⟨-, h⟩ := andB_eq_true.1 h
-  obtain ⟨-, h⟩ := andB_eq_true.1 h
-  exact (andB_eq_true.1 h).1
+  obtain ⟨-, h⟩ := Certificates.J4Chain.andB_iff.1 h
+  obtain ⟨-, h⟩ := Certificates.J4Chain.andB_iff.1 h
+  obtain ⟨-, h⟩ := Certificates.J4Chain.andB_iff.1 h
+  obtain ⟨-, h⟩ := Certificates.J4Chain.andB_iff.1 h
+  obtain ⟨-, h⟩ := Certificates.J4Chain.andB_iff.1 h
+  obtain ⟨-, h⟩ := Certificates.J4Chain.andB_iff.1 h
+  obtain ⟨-, h⟩ := Certificates.J4Chain.andB_iff.1 h
+  obtain ⟨-, h⟩ := Certificates.J4Chain.andB_iff.1 h
+  exact (Certificates.J4Chain.andB_iff.1 h).1
 
 theorem psi_rel {k : KD} (o : Ok k) {G : Type} [Group G] {φ : Khat k.LET →* G} {x y t z : G}
     (gh : GHyp k φ x y t z) (hPA : wW k.PAW < 256 ^ wN k.PAW)

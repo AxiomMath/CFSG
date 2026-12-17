@@ -17,25 +17,6 @@ section Vectors
 
 variable {m : ℕ} {f : LinearMap.BilinForm (ZMod 3) (Fin m → ZMod 3)}
 
-private theorem nondegOn_perp_three (hf : IsF3Form f) {u v w : Fin m → ZMod 3}
-    (hu : f u u = 1) (hv : f v v = 1) (hw : f w w = 1) (huv : f u v = 0) (huw : f u w = 0)
-    (hvw : f v w = 0) :
-    ∀ y ∈ F3.perpSub f ![u, v, w], y ≠ 0 → ∃ y' ∈ F3.perpSub f ![u, v, w], f y y' ≠ 0 := by
-  have hvu : f v u = 0 := by rw [hf.symm]; exact huv
-  have hwu : f w u = 0 := by rw [hf.symm]; exact huw
-  have hwv : f w v = 0 := by rw [hf.symm]; exact hvw
-  refine F3.nondegOn_of_proj hf (fun y => y - f y u • u - f y v • v - f y w • w)
-    (fun y => F3.mem_perpSub_three.2 ⟨?_, ?_, ?_⟩) fun x hx y => ?_
-  · simp only [LinearMap.BilinForm.sub_left, LinearMap.BilinForm.smul_left, hu, hvu, hwu]
-    ring
-  · simp only [LinearMap.BilinForm.sub_left, LinearMap.BilinForm.smul_left, hv, huv, hwv]
-    ring
-  · simp only [LinearMap.BilinForm.sub_left, LinearMap.BilinForm.smul_left, hw, huw, hvw]
-    ring
-  · obtain ⟨h1, h2, h3⟩ := F3.mem_perpSub_three.1 hx
-    simp only [LinearMap.BilinForm.sub_right, LinearMap.BilinForm.smul_right, h1, h2, h3]
-    ring
-
 private theorem exists_star_vectors (hf : IsF3Form f) (hm : 5 ≤ m) :
     ∃ v e₁ e₂ e₃ : Fin m → ZMod 3, f v v = 1 ∧ f e₁ e₁ = 1 ∧ f e₂ e₂ = 1 ∧ f e₃ e₃ = 1 ∧
       f e₁ e₂ = 0 ∧ f e₁ e₃ = 0 ∧ f e₂ e₃ = 0 ∧ f v e₁ = 1 ∧ f v e₂ = 1 ∧ f v e₃ = 1 := by
@@ -46,7 +27,7 @@ private theorem exists_star_vectors (hf : IsF3Form f) (hm : 5 ≤ m) :
     F3.exists_norm_eq_perp_two hf (by omega) h1 h2 h12 (c := 1) one_ne_zero
   have h13 : f e₁ e₃ = 0 := by rw [hf.symm]; exact h31
   have h23 : f e₂ e₃ = 0 := by rw [hf.symm]; exact h32
-  obtain ⟨y, hy, hyy⟩ := F3.exists_mem_norm_eq hf (nondegOn_perp_three hf h1 h2 h3 h12 h13 h23)
+  obtain ⟨y, hy, hyy⟩ := F3.exists_mem_norm_eq hf (LargeExtraspecial.S12Tri.nondegOn_perp_three hf h1 h2 h3 h12 h13 h23)
     (F3.perpSub_twoDim hf (k := 3) (by omega) ![e₁, e₂, e₃]) (c := 1) one_ne_zero
   obtain ⟨hy1, hy2, hy3⟩ := F3.mem_perpSub_three.1 hy
   have h1y : f e₁ y = 0 := by rw [hf.symm]; exact hy1

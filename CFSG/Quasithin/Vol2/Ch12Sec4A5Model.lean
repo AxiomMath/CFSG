@@ -86,3 +86,14 @@ theorem u5_ne_zero : u5 ≠ 0 := by
   decide
 
 end CFSG.Quasithin.H13.A5Mod
+
+end
+
+namespace CFSG.Quasithin.H13.S126L23b
+open CFSG.Quasithin
+open A5Mod
+
+public theorem card_ev5 : ev5.card = 16 := by
+  decide
+
+end CFSG.Quasithin.H13.S126L23b

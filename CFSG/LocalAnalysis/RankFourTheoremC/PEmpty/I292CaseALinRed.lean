@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.RankFourTheoremC.PEmpty.I292CaseALin
+import CFSG.TauCeti.LinearAlgebra.Matrix.GeneralLinearGroup.InverseTranspose
 
 public section
 
@@ -43,13 +44,6 @@ theorem exists_pow_eq_of_sq_mul_pow {d c : K} (hodd : Odd n) (h : d ^ 2 * c ^ n 
   calc d * (d ^ 2) ^ m * (c ^ n) ^ m = d * ((d ^ 2) ^ m * (c ^ n) ^ m) := by ring
     _ = d := by rw [h4, mul_one]
 
-theorem det_inverseTranspose' (B : GL (Fin n) K) :
-    GeneralLinearGroup.det (GeneralLinearGroup.inverseTranspose B) =
-      (GeneralLinearGroup.det B)⁻¹ := by
-  refine Units.ext ?_
-  rw [GeneralLinearGroup.val_det_apply, GeneralLinearGroup.coe_inverseTranspose, det_transpose,
-    ← GeneralLinearGroup.val_det_apply, map_inv]
-
 theorem not_commute_dual [Finite K] (hn : 3 ≤ n) (hodd : Odd n) (y : GL (Fin n) K)
     (hdet : ∀ b : K, b ^ n ≠ ((y : GL (Fin n) K) : Matrix (Fin n) (Fin n) K).det)
     (A : GL (Fin n) K) :
@@ -71,7 +65,7 @@ theorem not_commute_dual [Finite K] (hn : 3 ≤ n) (hodd : Odd n) (y : GL (Fin n
   obtain ⟨-, c, hc⟩ := eq_one_of_conjAut_mul_fieldAut_eq_one hn _ 1 h4
   have h5 := congrArg GeneralLinearGroup.det hc
   rw [GeneralLinearGroup.det_scalar, map_mul, map_inv, map_mul, map_mul,
-    det_inverseTranspose', Fintype.card_fin] at h5
+    det_inverseTranspose, Fintype.card_fin] at h5
   have h6 : (GeneralLinearGroup.det y) ^ 2 * c ^ n = 1 := by
     rw [h5]
     apply Units.ext

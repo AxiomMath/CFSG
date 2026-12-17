@@ -5,6 +5,7 @@ import CFSG.GroupTheory.OddOrderClosure
 import CFSG.GroupTheory.PCoreOfSubnormal
 import CFSG.GroupTheory.PElementSubgroup
 import CFSG.GH74.GLS.Stage2.Signalizer.Ivk8LiftGen
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -34,20 +35,6 @@ private lemma subgroupOf_oUpperTwo {G : Type} [Group G] [Finite G] (H : Subgroup
     rw [MonoidHom.map_closure, himg]
   rw [← hmap]
   exact Subgroup.comap_map_eq_self_of_injective H.subtype_injective _
-
-private lemma mem_of_odd_of_pow_mem {G : Type*} [Group G] {N : Subgroup G} {o : G}
-    (hodd : Odd (orderOf o)) {k : ℕ} (h : o ^ 2 ^ k ∈ N) : o ∈ N := by
-  have hcop : IsCoprime ((2 ^ k : ℕ) : ℤ) ((orderOf o : ℕ) : ℤ) :=
-    Nat.isCoprime_iff_coprime.2 (Nat.Coprime.pow_left k (Nat.coprime_two_left.2 hodd))
-  obtain ⟨a, b, hab⟩ := hcop
-  have e : o = (o ^ 2 ^ k) ^ a := by
-    calc o = o ^ (1 : ℤ) := (zpow_one o).symm
-      _ = o ^ (a * ((2 ^ k : ℕ) : ℤ) + b * ((orderOf o : ℕ) : ℤ)) := by rw [hab]
-      _ = (o ^ 2 ^ k) ^ a * (o ^ orderOf o) ^ b := by
-          rw [zpow_add, mul_comm a, mul_comm b, zpow_mul, zpow_mul, zpow_natCast, zpow_natCast]
-      _ = (o ^ 2 ^ k) ^ a := by rw [pow_orderOf_eq_one, one_zpow, mul_one]
-  rw [e]
-  exact N.zpow_mem h a
 
 theorem opp_eq_self_of_quot (Y : Subgroup X) {S : Type} [Group S] [Finite S] (φ : ↥Y →* S)
     (hφ : Function.Surjective φ) (hker : IsPGroup 2 φ.ker)
@@ -190,7 +177,7 @@ theorem card_bar2_oUpperTwo_of_quot (Y₀ : Subgroup X) {S : Type} [Group S] [Fi
           ⟨((y ^ 2 ^ k : ↥Y₀) : X), hwJ⟩ : ↥Y₀) = y ^ 2 ^ k :=
         Subtype.ext rfl
       rw [hincl, map_pow, hφy]
-    exact mem_of_odd_of_pow_mem hodd hpow
+    exact mem_of_pow_two_mem hodd hpow
   have hrange_eq : ψ.range = S17.oUpperTwo (⊤ : Subgroup S) :=
     le_antisymm hrange_le hrange_ge
   have hkerψ : ψ.ker = CFSG.pCore 2 ↥J₀ := by

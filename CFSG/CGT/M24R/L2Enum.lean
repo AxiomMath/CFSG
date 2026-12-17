@@ -4,6 +4,8 @@ module
 public import CFSG.CGT.M24R.L2EnumBase
 
 public import CFSG.CGT.M24R.L2Tab
+import CFSG.Init.Data.Array.Basic
+import Certificates.Kernel.M24L2.L2
 
 public section
 
@@ -15,7 +17,7 @@ section Ctx
 
 theorem ctxCheck_spec : (mkCtx ()).ld.size = 65536 ∧ (mkCtx ()).codes.length = 322560 ∧
     ∀ c ∈ (mkCtx ()).codes, codeOf ((mkCtx ()).tab c) = c := by
-  have h := Certificates.certificate21193.2.1
+  have h := CertificateChecks.KernelM24L2.l2_facts.2.1
   simp only [ctxCheck, Bool.and_eq_true, beq_iff_eq, List.all_eq_true] at h
   exact ⟨h.1.1, h.1.2, h.2⟩
 
@@ -23,7 +25,7 @@ theorem ctx_lt {m : ℕ} (hm : m < 65536) :
     (mkCtx ()).lt[m]! = wTab (((mkCtx ()).ld[m]!).getD []) := by
   have hs := ctxCheck_spec.1
   show ((mkCtx ()).ld.map fun o => wTab (o.getD []))[m]! = _
-  exact getElem!_map_of_lt _ _ (by rw [hs]; exact hm)
+  exact getElem!_map_lt _ _ (by rw [hs]; exact hm)
 
 theorem isTab_tab {c : ℕ} (hc : c < 1048576) : IsTab ((mkCtx ()).tab c) (el c) := by
   have h1 := ctx_tt (Nat.mod_lt c (by norm_num : 0 < 16))

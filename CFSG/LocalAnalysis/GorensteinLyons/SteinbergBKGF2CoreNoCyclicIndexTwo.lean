@@ -37,7 +37,7 @@ theorem three_le_pRank_two_of_gf2_witness
 
 end SteinbergBK
 
-open SteinbergBK
+open _root_.CFSG.LocalAnalysis.GorensteinLyons.SteinbergBK
 
 theorem gf2_core_has_no_cyclic_index_two_subgroup
     {G : Type*} [Group G] [Finite G]

@@ -2,6 +2,7 @@ module
 
 public import CFSG.ClassicalInvolution.ModelFacts.FundamentalSL2Main
 public import CFSG.ClassicalInvolution.Q3.Q3WALoc
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 

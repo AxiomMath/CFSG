@@ -3,6 +3,9 @@ module
 public import CFSG.LocalAnalysis.EvenBN.Sp4.BothTrivialProductUnique
 public import CFSG.LocalAnalysis.EvenBN.Common.SL2TorusThree
 import CFSG.LocalAnalysis.ComponentInitial.BasicFacts
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.Algebra.Pointwise.Stabilizer
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -18,56 +21,6 @@ open scoped MatrixGroups
 section Generic
 
 variable {G : Type*} [Group G]
-
-theorem mem_normalizer_of_forall_conj_mem [Finite G] {Q : Subgroup G} {g : G}
-    (h : ∀ q ∈ Q, g * q * g⁻¹ ∈ Q) : g ∈ normalizer (Q : Set G) := by
-  have hle : Q.map (MulAut.conj g).toMonoidHom ≤ Q := by
-    rintro _ ⟨q, hq, rfl⟩
-    exact h q hq
-  have heq : Q.map (MulAut.conj g).toMonoidHom = Q := eq_of_le_of_card_ge hle
-    (by rw [card_map_of_injective (MulAut.conj g).injective])
-  rw [mem_normalizer_iff]
-  intro q
-  refine ⟨h q, fun hq => ?_⟩
-  rw [← heq] at hq
-  obtain ⟨q', hq', hqq⟩ := hq
-  have : q' = q := by
-    have h1 : g * q' * g⁻¹ = g * q * g⁻¹ := hqq
-    simpa using h1
-  rwa [← this]
-
-theorem mem_normalizer_sup [Finite G] {H₁ H₂ : Subgroup G} {y : G}
-    (h₁ : y ∈ normalizer (H₁ : Set G)) (h₂ : y ∈ normalizer (H₂ : Set G)) :
-    y ∈ normalizer ((H₁ ⊔ H₂ : Subgroup G) : Set G) := by
-  have hle : (H₁ ⊔ H₂).map (MulAut.conj y).toMonoidHom ≤ H₁ ⊔ H₂ := by
-    rw [Subgroup.map_sup]
-    refine sup_le_sup ?_ ?_
-    · rintro _ ⟨z, hz, rfl⟩
-      exact (mem_normalizer_iff.1 h₁ z).1 hz
-    · rintro _ ⟨z, hz, rfl⟩
-      exact (mem_normalizer_iff.1 h₂ z).1 hz
-  exact mem_normalizer_of_forall_conj_mem fun q hq => hle ⟨q, hq, rfl⟩
-
-theorem mem_normalizer_inf_centralizer {X Λ : Subgroup G} {y : G}
-    (hX : y ∈ normalizer (X : Set G)) (hΛ : y ∈ normalizer (Λ : Set G)) :
-    y ∈ normalizer ((X ⊓ centralizer (Λ : Set G) : Subgroup G) : Set G) := by
-  rw [mem_normalizer_iff] at hX hΛ ⊢
-  intro z
-  rw [mem_inf, mem_inf]
-  refine and_congr (hX z) ?_
-  rw [mem_centralizer_iff, mem_centralizer_iff]
-  constructor
-  · intro h l hl
-    have hl' : y⁻¹ * l * y ∈ Λ := (hΛ (y⁻¹ * l * y)).2 (by
-      rwa [show y * (y⁻¹ * l * y) * y⁻¹ = l by group])
-    calc l * (y * z * y⁻¹) = y * ((y⁻¹ * l * y) * z) * y⁻¹ := by group
-      _ = y * (z * (y⁻¹ * l * y)) * y⁻¹ := by rw [h _ hl']
-      _ = (y * z * y⁻¹) * l := by group
-  · intro h l hl
-    have hl' : y * l * y⁻¹ ∈ Λ := (hΛ l).1 hl
-    calc l * z = y⁻¹ * ((y * l * y⁻¹) * (y * z * y⁻¹)) * y := by group
-      _ = y⁻¹ * ((y * z * y⁻¹) * (y * l * y⁻¹)) * y := by rw [h _ hl']
-      _ = z * l := by group
 
 end Generic
 
@@ -160,7 +113,7 @@ theorem exists_odd_torus {M : Type*} [Group M] [Finite M] {N V : Subgroup M}
   have hd₀P : d₀ ∈ normalizer (((P : Subgroup N).map ψ.toMonoidHom : Subgroup SL(2, k)) :
       Set SL(2, k)) := by
     rw [hPg]
-    refine mem_normalizer_of_forall_conj_mem ?_
+    refine mem_normalizer_of_forall ?_
     rintro _ ⟨u, hu, rfl⟩
     have hu' : diagSL μ * u * (diagSL μ)⁻¹ ∈ upperSL k :=
       (mem_normalizer_iff.1 (torusSL_le_normalizer_upperSL (diagSL_mem_torusSL μ)) u).1 hu
@@ -182,7 +135,7 @@ theorem exists_odd_torus {M : Type*} [Group M] [Finite M] {N V : Subgroup M}
     rw [h1, h2]
     exact (odd_card_sub_one (k := k)).of_dvd_nat (by
       rw [← Nat.card_units]; exact orderOf_dvd_natCard μ)
-  · refine mem_normalizer_of_forall_conj_mem fun v hv => ?_
+  · refine mem_normalizer_of_forall fun v hv => ?_
     have hvP : v ∈ ((P : Subgroup N).map N.subtype) := hP ▸ hv
     obtain ⟨p, hp, rfl⟩ := hvP
     obtain ⟨p', hp', hp'e⟩ := (mem_normalizer_iff.1 hd₀P (ψ p)).1 ⟨p, hp, rfl⟩
@@ -207,7 +160,7 @@ theorem exists_odd_torus {M : Type*} [Group M] [Finite M] {N V : Subgroup M}
       rw [← hPg]; exact Subgroup.map_mono hH'P
     have hdA₀ : d₀ ∈ normalizer (((H.subgroupOf N).map ψ.toMonoidHom : Subgroup SL(2, k)) :
         Set SL(2, k)) := by
-      refine mem_normalizer_of_forall_conj_mem ?_
+      refine mem_normalizer_of_forall ?_
       rintro _ ⟨x, hx, rfl⟩
       refine ⟨dN * x * dN⁻¹, ?_, ?_⟩
       · have hx' : (x : M) ∈ H := hx
@@ -627,7 +580,7 @@ theorem master {G : Type} [Group G] [Finite G] {K : Type} [Field K] [Finite K] {
     sup_le hYN le_normalizer
   have hyYX' : (y : G) ∈ normalizer ((X ⊓ centralizer ((prodFst ρ : Subgroup G) : Set G) ⊔ X' :
       Subgroup G) : Set G) :=
-    mem_normalizer_sup (mem_normalizer_inf_centralizer hyX hyΛ) hyN
+    conj_sup_mem (mem_normalizer_inf_centralizer_of_mem hyX hyΛ) hyN
   have hyH : barMap X' y ∈ normalizer ((barSub X'
       (X ⊓ centralizer ((prodFst ρ : Subgroup G) : Set G) ⊔ X') : Subgroup (BarM X')) :
         Set (BarM X')) :=
@@ -646,7 +599,7 @@ theorem master {G : Type} [Group G] [Finite G] {K : Type} [Field K] [Finite K] {
     have hgN := hYN hg
     have h1 : barMap X' ⟨g, hgN⟩ ∈ barSub X'
         (X ⊓ centralizer ((prodFst ρ : Subgroup G) : Set G) ⊔ X') :=
-      (mem_barSub_iff le_sup_right ⟨g, hgN⟩).2 (mem_sup_left hg)
+      (mem_barSub_iff le_sup_right ⟨g, hgN⟩).2 (Subgroup.mem_sup_left hg)
     rw [hH0, Subgroup.mem_bot] at h1
     exact hXX'.le ⟨hYX hg, barMap_eq_one_iff.1 h1⟩
   ·
@@ -720,9 +673,9 @@ theorem productAlternative_swap (h : FCHyp L K n φ t)
     (hex' : ExactClosure 𝐊[i.swap] α' (barMap 𝐗[i.swap] ⟨t, t_mem_normalizer_X h i.swap⟩)
       (barSub 𝐗[i.swap] 𝐒) n) :
     ProductAlternative 𝐊[i.swap] α' (barMap 𝐗[i.swap] ⟨t, t_mem_normalizer_X h i.swap⟩) := by
-  have hrM := sup_le_NC (t := t) i (mem_sup_left (s_mem_CU h i (weylSL2 K)))
+  have hrM := sup_le_NC (t := t) i (Subgroup.mem_sup_left (s_mem_CU h i (weylSL2 K)))
   exact SwapAxis.master (t := t) ρ hρ hker (le_sup_right.trans (sup_le_NC i))
-    (SwapAxis.mem_normalizer_of_forall_conj_mem fun z hz =>
+    (mem_normalizer_of_forall fun z hz =>
       conj_mem_NC i (t_mem_normalizer_X h i) hz)
     hswap (t_mem_normalizer_X h i) (H_le_normalizer_F h t_mem_H)
     (fun x hx y hy => comm_of_mul_self (fun _ hz => X_mul_self h hbt i hz) hx hy) le_sup_left

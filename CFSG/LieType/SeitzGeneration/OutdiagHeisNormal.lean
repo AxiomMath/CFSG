@@ -86,7 +86,7 @@ theorem exists_heisenberg_basis_gl {x y : GL (Fin 3) F} {ω α : F} (hω : IsPri
   have hli : LinearIndependent F u :=
     Module.End.eigenvectors_linearIndependent' (Matrix.toLin' Y)
       (fun k : Fin 3 => ω ^ (k : ℕ) * ξ) hinj u
-      (fun k => ⟨by rw [Module.End.mem_eigenspace_iff, Matrix.toLin'_apply]; exact hYu k, hu0 k⟩)
+      (fun k => ⟨by rw [Module.End.mem_eigenspace_iff, Matrix.toLin'_apply', Matrix.mulVecLin_apply]; exact hYu k, hu0 k⟩)
   let b : Basis (Fin 3) F (Fin 3 → F) := basisOfLinearIndependentOfCardEqFinrank' u hli (by simp)
   have hb : ∀ k, b k = u k := fun k => by simp [b]
   set P : GL (Fin 3) F := basisUnit b with hP

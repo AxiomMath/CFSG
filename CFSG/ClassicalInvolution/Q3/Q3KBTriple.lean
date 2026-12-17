@@ -6,6 +6,7 @@ public import CFSG.ClassicalInvolution.Q3.Q3KBPair
 public import CFSG.ClassicalInvolution.Q3.Q3Y2Lift
 public import CFSG.ClassicalInvolution.Q3.Q3YAbs
 public import CFSG.ClassicalInvolution.Q3.RankThreeBootstrap
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -32,8 +33,8 @@ theorem commutes_image_of_mem_inf_centralizer (hΩ : ConjInvariant Ω)
     oddQuotMk a ⟨g, hgC⟩ * d = d * oddQuotMk a ⟨g, hgC⟩ := by
   set C : Subgroup G := Subgroup.centralizer ({a} : Set G) with hC
   have hfA : f ∈ A := hF₀A hfF
-  have hf2 : f * f = 1 := Q3C.elem_sq hA hfA
-  have hfC : f ∈ C := Subgroup.mem_centralizer_singleton_iff.mpr (Q3C.elem_comm hA hfA haA)
+  have hf2 : f * f = 1 := PhilipHall.Frame.FrameAEmptyPf.elem_sq hA hfA
+  have hfC : f ∈ C := Subgroup.mem_centralizer_singleton_iff.mpr (DeltaClosure.comm_of_mem_elemAbelian hA hfA haA)
   have hf'2 : (⟨f, hfC⟩ : ↥C) * ⟨f, hfC⟩ = 1 := Subtype.ext hf2
   have hfb : oddQuotMk a ⟨f, hfC⟩ ∈ modOdd a F₀ := oddQuotMk_mem_modOdd hfF hfC
   have hfb1 : oddQuotMk a ⟨f, hfC⟩ ≠ 1 := fun h =>
@@ -42,7 +43,7 @@ theorem commutes_image_of_mem_inf_centralizer (hΩ : ConjInvariant Ω)
     mem_deltaCore_iff.mp hd _ hfb hfb1
   obtain ⟨R, hRf, hRodd, hRn, d₀, hd₀R, hd₀⟩ := exists_odd_normalized_lift
     (N := componentClassificationOddCore ↥C) (OddCore.odd_card _)
-    (isPGroup_zpowers_of_sq hf'2) hdf
+    (isPGroup_two_zpowers_of_sq hf'2) hdf
   have hR'a : R.map C.subtype ≤ Subgroup.centralizer ({a} : Set G) := Subgroup.map_subtype_le R
   have hR'f : R.map C.subtype ≤ Subgroup.centralizer ({f} : Set G) := by
     rintro _ ⟨r, hr, rfl⟩
@@ -118,7 +119,7 @@ theorem commutes_of_centralizes_bar (hΩ : ConjInvariant Ω) (hO : LocalOddCentr
       intro h
       apply hua
       rw [eq_inv_of_mul_eq_one_left h]
-      exact inv_eq_of_mul_eq_one_right (Q3C.elem_sq hA haA)
+      exact inv_eq_of_mul_eq_one_right (PhilipHall.Frame.FrameAEmptyPf.elem_sq hA haA)
     refine commutes_image_of_mem_inf_centralizer hΩ hO hA haA hnc hAY hF₀A hd hF hfa1
       ⟨hyY, ?_⟩ hyC
     have hya : (y : G) * a = a * y := Subgroup.mem_centralizer_singleton_iff.mp hyC
@@ -296,7 +297,7 @@ theorem deltaCore_modOdd_eq_bot_of_exactTriple (hΩ : InClass3 Ω) (hIH : LocalL
     exact hA.2 f (hF₀E hf)
   have haC : a ∈ Subgroup.centralizer ({a} : Set G) :=
     Subgroup.mem_centralizer_singleton_iff.mpr rfl
-  have ha2 : a * a = 1 := Q3C.elem_sq hA ha
+  have ha2 : a * a = 1 := PhilipHall.Frame.FrameAEmptyPf.elem_sq hA ha
   have hz₁A : z₁ ∈ T.group := Subgroup.subset_closure (by simp)
   have hz₂A : z₂ ∈ T.group := Subgroup.subset_closure (by simp)
   have hz₃A : z₃ ∈ T.group := Subgroup.subset_closure (by simp)
@@ -349,14 +350,14 @@ theorem deltaCore_modOdd_eq_bot_of_exactTriple (hΩ : InClass3 Ω) (hIH : LocalL
             ¬ ∀ y ∈ ((layerQuotientHom hΩ.conjInvariant a).comp (D.hom k)).range,
               oddQuotMk a ⟨f, hfC⟩ * y = y * oddQuotMk a ⟨f, hfC⟩ := by
         intro f hfA hf1 hfa hfC hall
-        have hf2 : f * f = 1 := Q3C.elem_sq hA hfA
+        have hf2 : f * f = 1 := PhilipHall.Frame.FrameAEmptyPf.elem_sq hA hfA
         rcases mem_or_mul_mem_of_card hF₀E hcard ha haF hfA with hF | hF
         · have hfb1 : oddQuotMk a ⟨f, hfC⟩ ≠ 1 := fun h =>
             hf1 (congrArg Subtype.val (eq_one_of_oddQuotMk_eq_one (Subtype.ext hf2) h))
           exact hfaith _ (oddQuotMk_mem_modOdd hF hfC) hfb1 hall
         · have hfaC : f * a ∈ Subgroup.centralizer ({a} : Set G) :=
             Subgroup.mem_centralizer_singleton_iff.mpr (by
-              have hc : f * a = a * f := Q3C.elem_comm hA hfA ha
+              have hc : f * a = a * f := DeltaClosure.comm_of_mem_elemAbelian hA hfA ha
               calc (f * a) * a = (a * f) * a := by rw [hc]
                 _ = a * (f * a) := by group)
           have hfa1 : f * a ≠ 1 := by
@@ -366,7 +367,7 @@ theorem deltaCore_modOdd_eq_bot_of_exactTriple (hΩ : InClass3 Ω) (hIH : LocalL
             exact inv_eq_of_mul_eq_one_right ha2
           have hfb1 : oddQuotMk a ⟨f * a, hfaC⟩ ≠ 1 := fun h =>
             hfa1 (congrArg Subtype.val (eq_one_of_oddQuotMk_eq_one
-              (Subtype.ext (Q3C.elem_sq hA (T.group.mul_mem hfA ha))) h))
+              (Subtype.ext (PhilipHall.Frame.FrameAEmptyPf.elem_sq hA (T.group.mul_mem hfA ha))) h))
           refine hfaith _ (oddQuotMk_mem_modOdd hF hfaC) hfb1 ?_
           intro y hy
           have hmul : oddQuotMk a ⟨f * a, hfaC⟩ =

@@ -29,7 +29,7 @@ theorem conj_mem_sup {k : G} (hk : k ∈ centralizer ({z} : Set G)) {n : G}
   have hkl : k * l * k⁻¹ ∈ L := (Subgroup.mem_normalizer_iff.1 (h.cfg.cent_le hk) l).1 hl
   have : k * (l * w) * k⁻¹ = (k * l * k⁻¹) * (k * w * k⁻¹) := by group
   rw [this, hkw]
-  exact mul_mem (mem_sup_left hkl) (mem_sup_right hw)
+  exact mul_mem (Subgroup.mem_sup_left hkl) (Subgroup.mem_sup_right hw)
 
 include h in
 theorem exists_outer_involution (hsurj : Function.Surjective (thetaH h.cfg.cent_le))

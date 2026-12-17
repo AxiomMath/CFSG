@@ -42,6 +42,7 @@ public import Mathlib.Tactic.NormNum.Prime
 public import Mathlib.Tactic.NormNum.RealSqrt
 public import Mathlib.Tactic.ReduceModChar
 public import Mathlib.Topology.Sheaves.Init
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -63,10 +64,6 @@ theorem not_dvd_card_GL {d : ℕ} (hd : d ≤ 5) :
   interval_cases d <;> simp [Fin.prod_univ_succ]
 
 variable {V : Type*} [AddCommGroup V] [Module (ZMod 2) V] [Module.Finite (ZMod 2) V]
-
-omit [Module.Finite (ZMod 2) V] in
-theorem add_self_zmod2 (w : V) : w + w = 0 := by
-  rw [← two_smul (ZMod 2) w, show (2 : ZMod 2) = 0 by decide, zero_smul]
 
 @[expose] def stabSub (U : Submodule (ZMod 2) V) : Subgroup (V ≃ₗ[ZMod 2] V) where
   carrier := {g | ∀ u ∈ U, g u = u}
@@ -113,7 +110,7 @@ theorem zeta_sq_add_of_card (hdim : Module.finrank (ZMod 2) V = 6) (hcard : Nat.
   have hkr : ∀ u ∈ U, ζ u = u → u = 0 := by
     rintro u ⟨w, rfl⟩ hu
     have h := hgf w
-    rw [hu, hu, add_self_zmod2, zero_add] at h
+    rw [hu, hu, f2_add_self, zero_add] at h
     exact h
   have hxU : ∀ x ∈ X, ∀ u ∈ U, x u ∈ U := by
     rintro x hx u ⟨w, rfl⟩

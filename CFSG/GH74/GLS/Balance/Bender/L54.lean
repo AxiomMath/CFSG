@@ -3,6 +3,9 @@ module
 public import CFSG.GH74.GLS.Balance.Bender.ExtSylow
 public import CFSG.GH74.GLS.Balance.Bender.L53Core
 public import CFSG.GH74.GLS.Balance.PStarComp
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Pointwise
 
 public section
 
@@ -13,27 +16,15 @@ open scoped commutatorElement
 
 variable {G : Type} [Group G] {p : ℕ}
 
-theorem pow_mul_mem_of_mem_normalizer {A : Subgroup G} {a c : G} (ha : a ∈ A)
-    (hc : c ∈ normalizer (A : Set G)) (n : ℕ) : ∃ a' ∈ A, (a * c) ^ n = a' * c ^ n := by
-  induction n with
-  | zero => exact ⟨1, A.one_mem, by simp⟩
-  | succ n ih =>
-    obtain ⟨a', ha', h⟩ := ih
-    have hcn : c ^ n ∈ normalizer (A : Set G) := Subgroup.pow_mem _ hc n
-    have h1 : c ^ n * a * (c ^ n)⁻¹ ∈ A := (mem_normalizer_iff.mp hcn a).mp ha
-    refine ⟨a' * (c ^ n * a * (c ^ n)⁻¹), A.mul_mem ha' h1, ?_⟩
-    rw [pow_succ, h]
-    group
-
 theorem le_sup_oResOf [Finite G] (hp : p.Prime) {X A C : Subgroup G} (hX : oResOf p X = X)
     (hAX : A ≤ X) (hAn : (A.subgroupOf X).Normal) (hCX : C ≤ X) (h : X ≤ A ⊔ C) :
     X ≤ A ⊔ oResOf p C := by
   have hXA : X ≤ normalizer (A : Set G) := Subgroup.le_normalizer_of_normal_subgroupOf hAX
   have key : oResOf p X ≤ A ⊔ oResOf p C := by
     refine oResOf_le_of fun x hx hcop => ?_
-    obtain ⟨a, ha, c, hc, hac⟩ := (mem_sup_of_le_normalizer (hCX.trans hXA)).mp (h hx)
+    obtain ⟨a, ha, c, hc, hac⟩ := (mem_sup_of_le_normalizer_he_kz (hCX.trans hXA)).mp (h hx)
     obtain ⟨e, he⟩ := exists_pow_mem_oResOf hp hc
-    obtain ⟨a', ha', hpow⟩ := pow_mul_mem_of_mem_normalizer ha (hXA (hCX hc)) (p ^ e)
+    obtain ⟨a', ha', hpow⟩ := exists_pow_eq_mul ha (hXA (hCX hc)) (p ^ e)
     have hmem : x ^ (p ^ e) ∈ A ⊔ oResOf p C := by
       rw [← hac, hpow]
       exact Subgroup.mul_mem_sup ha' he
@@ -83,7 +74,7 @@ theorem bender_l54 {p : ℕ} [Fact p.Prime] (h53 : BenderL53 p) : BenderL54 p :=
     intro z
     obtain ⟨w, rfl⟩ := QuotientGroup.mk_surjective z
     have hw : (w : G) ∈ N ⊔ X₀ := hXX₀ w.2
-    obtain ⟨n, hn, x, hx, hnx⟩ := (mem_sup_of_le_normalizer (hX₀X.trans hXN)).mp hw
+    obtain ⟨n, hn, x, hx, hnx⟩ := (mem_sup_of_le_normalizer_he_kz (hX₀X.trans hXN)).mp hw
     refine ⟨⟨x, hx⟩, ?_⟩
     show (QuotientGroup.mk' (N.subgroupOf X)) ⟨x, hX₀X hx⟩ = (w : ↥X ⧸ N.subgroupOf X)
     rw [QuotientGroup.mk'_apply, QuotientGroup.eq]

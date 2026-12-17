@@ -19,10 +19,6 @@ open CFSG.KC.P0Orb MonsterB.P0Rank CFSG.Monster.B.TwoA.Sp8.P0Rank
 @[expose] noncomputable def fixC (BT : ℕ) (W : Finset ℕ) : Finset ℕ :=
   (Finset.range 32).filter fun z => ∀ κ ∈ W, bAct BT κ (emb z) = emb z
 
-theorem emb_zero' : emb 0 = 0 := colsAct_zero embCols
-
-theorem emb_xor' (z z' : ℕ) : emb (z ^^^ z') = emb z ^^^ emb z' := colsAct_xor embCols z z'
-
 theorem lamSpan_spec (h : lamSpan = true) : ∀ τ < 512, lamC τ < 16 ∧ lamZ τ < 32 ∧
     colsAct [1, 2, 12, 48] (lamC τ) ^^^ emb (lamZ τ) = τ := by
   intro τ hτ
@@ -169,14 +165,14 @@ theorem visit_bound {C : Ctx} {RT FA FB YE NY : ℕ} {YC : List (List ℕ)} {YG 
     Finset.mem_range.1 (Finset.mem_filter.1 hz).1
   have h32 : ∀ z, z < 32 → z < 2 ^ 5 := fun z hz => lt_of_lt_of_eq hz (by norm_num)
   have hC'xor : XorClosed (fixC C.BT W) := by
-    refine ⟨Finset.mem_filter.2 ⟨by simp, fun κ hκ => by rw [emb_zero', hB0 κ (hW10 κ hκ)]⟩, ?_⟩
+    refine ⟨Finset.mem_filter.2 ⟨by simp, fun κ hκ => by rw [Monster.B.TwoA.Sp8.P0Rank.emb_zero, hB0 κ (hW10 κ hκ)]⟩, ?_⟩
     intro z hz z' hz'
     obtain ⟨hz32, hzf⟩ := Finset.mem_filter.1 hz
     obtain ⟨hz'32, hz'f⟩ := Finset.mem_filter.1 hz'
     refine Finset.mem_filter.2 ⟨Finset.mem_range.2 ?_, fun κ hκ => ?_⟩
     · exact lt_of_lt_of_eq (Nat.xor_lt_two_pow (h32 z (Finset.mem_range.1 hz32))
         (h32 z' (Finset.mem_range.1 hz'32))) (by norm_num)
-    · rw [emb_xor', hBlin κ (hW10 κ hκ) _ (emb_lt' z) _ (emb_lt' z'), hzf κ hκ, hz'f κ hκ]
+    · rw [Monster.B.TwoA.Sp8.P0Rank.emb_xor, hBlin κ (hW10 κ hκ) _ (Monster.B.TwoA.Sp8.P0Rank.emb_lt z) _ (Monster.B.TwoA.Sp8.P0Rank.emb_lt z'), hzf κ hκ, hz'f κ hκ]
   obtain ⟨i, hi, hiC⟩ := ycOK_cover hyc hNY hC'xor hC'32
   obtain ⟨hYGlen, hYGent, hYGcov⟩ := ygOK_spec hyg
   obtain ⟨s, hs, e, he, hei⟩ := hYGcov i hi
@@ -248,7 +244,7 @@ theorem visit_bound {C : Ctx} {RT FA FB YE NY : ℕ} {YC : List (List ℕ)} {YG 
     rw [Nat.testBit_and, Bool.and_eq_true, hM κ, hcu, testBit_cuOf_fix hfb]
   have hSxor : XorClosed S := by
     refine ⟨(hmemS 0).2 ⟨by norm_num, (hbitM' 0).2 ⟨⟨by norm_num, fun b hb => hA0' b (hbs16 b hb)⟩,
-      ⟨by norm_num, fun z _ _ => by rw [hB 0 (Nat.two_pow_pos 10) _ (emb_lt' z),
+      ⟨by norm_num, fun z _ _ => by rw [hB 0 (Nat.two_pow_pos 10) _ (Monster.B.TwoA.Sp8.P0Rank.emb_lt z),
         actK_zero_left]⟩⟩⟩, ?_⟩
     intro κ hκ μ hμ
     obtain ⟨hκ1, hκb⟩ := (hmemS κ).1 hκ
@@ -261,8 +257,8 @@ theorem visit_bound {C : Ctx} {RT FA FB YE NY : ℕ} {YC : List (List ℕ)} {YG 
     refine (hmemS _).2 ⟨h1024 _ hx10, (hbitM' _).2 ⟨⟨h1024 _ hx10, fun b hb => ?_⟩,
       ⟨h1024 _ hx10, fun z hz hbit => ?_⟩⟩⟩
     · rw [← hc' κ hκ10 μ hμ10 b (hbs16 b hb), hμA b hb, hκA b hb]
-    · rw [hB _ hx10 _ (emb_lt' z), hBc κ hκ10 μ hμ10 _ (emb_lt' z), ← hB μ hμ10 _ (emb_lt' z),
-        hμB z hz hbit, ← hB κ hκ10 _ (emb_lt' z), hκB z hz hbit]
+    · rw [hB _ hx10 _ (Monster.B.TwoA.Sp8.P0Rank.emb_lt z), hBc κ hκ10 μ hμ10 _ (Monster.B.TwoA.Sp8.P0Rank.emb_lt z), ← hB μ hμ10 _ (Monster.B.TwoA.Sp8.P0Rank.emb_lt z),
+        hμB z hz hbit, ← hB κ hκ10 _ (Monster.B.TwoA.Sp8.P0Rank.emb_lt z), hκB z hz hbit]
   have hWS : W ⊆ S := fun κ hκ => (hmemS κ).2 ⟨hW1024 κ hκ, hWM' κ hκ⟩
   have hgS : ∀ x ∈ c.1, x ∈ S := by
     intro x hx

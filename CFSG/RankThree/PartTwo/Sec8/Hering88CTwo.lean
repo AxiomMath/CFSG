@@ -72,7 +72,7 @@ theorem kF88StepDCaseTwo_of
   have hxN : x ∈ Subgroup.normalizer (Y : Set G) := hout.choose
   have hdxc : d * x = x * d := hAc d hdA x hxA
   have hKY : inSubgroup perfectResidual (Y ⊓ Subgroup.centralizer ({d} : Set G)) ≤ Y :=
-    (Item87Proof.residual_le _).trans inf_le_left
+    (PartOne.FieldFix.inSubgroup_perfectResidual_le_self _).trans inf_le_left
   have hqu := Item86ResProof.isoSUThree_quot hm1 eK
   refine ⟨d, hdcl, hdx, ?_, ⟨m, hm1, Or.inl hqu⟩, ?_⟩
   · obtain ⟨F, _, _, hFc, ⟨φ⟩⟩ := hqu
@@ -80,7 +80,7 @@ theorem kF88StepDCaseTwo_of
       (Item87Proof.isQuasisimple_statedSU_three hFc (by omega)).1
   · rw [← hkm] at eK
     exact Item8KFacts2Proof.inducesStdKind_field_of_ree hKY hxN
-      (mem_normalizer_residual_centralizer hxN hdxc) (hA3 x hxA) hout hk1 hKf' e eK
+      (Item8KFactsProof.mem_normalizer_residual_of_commute hxN hdxc) (hA3 x hxA) hout hk1 hKf' e eK
 
 end Hering88C
 

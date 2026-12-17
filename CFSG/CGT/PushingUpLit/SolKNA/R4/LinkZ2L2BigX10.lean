@@ -2,6 +2,7 @@ module
 
 public import CFSG.CGT.PushingUpLit.SolKNA.R4.LinkZ2L2BigX9
 public import CFSG.CGT.PushingUpLit.SolKNA.R4.LinkZ2L2Big31
+import CFSG.Mathlib.Algebra.Group.Basic
 
 public section
 
@@ -41,7 +42,7 @@ theorem z2BigXPlusA_of_hweak (hw : Z2BigHweak r n) : Z2BigXPlusA r n := by
   obtain ⟨k, hk⟩ : ∃ k : Y, k = c * g := ⟨_, rfl⟩
   have hkx : k * x * k⁻¹ = t * u := by
     rw [hk, show c * g * x * (c * g)⁻¹ = c * (g * x * g⁻¹) * c⁻¹ by group, hg,
-      conj_eq_of_comm (Subgroup.mem_centralizer_singleton_iff.mp hc)]
+      conj_of_comm (Subgroup.mem_centralizer_singleton_iff.mp hc)]
   have hkP : ∀ q ∈ (P : Subgroup Y), q * x = x * q → k * q * k⁻¹ ∈ (P : Subgroup Y) := by
     intro q hq hqx
     apply hcQ
@@ -115,12 +116,12 @@ theorem z2BigXPlusA_of_hweak (hw : Z2BigHweak r n) : Z2BigXPlusA r n := by
     group
   rcases hout with hxt | hxu
   · apply hxt
-    rw [innerModOdd_conj_iff x d, hs.conjSub_Λt_fix (conj_eq_of_comm
+    rw [innerModOdd_conj_iff x d, hs.conjSub_Λt_fix (conj_of_comm
       (Subgroup.mem_centralizer_singleton_iff.mp hd.1))]
     rw [← e]
     exact innerModOdd_mul hi1t hi2t (hs.conjSub_Λt_of_mem ht'')
   · apply hxu
-    rw [innerModOdd_conj_iff x d, hs.conjSub_Λu_fix (conj_eq_of_comm
+    rw [innerModOdd_conj_iff x d, hs.conjSub_Λu_fix (conj_of_comm
       (Subgroup.mem_centralizer_singleton_iff.mp hd.2))]
     rw [← e]
     exact innerModOdd_mul hi1u hi2u (hs.conjSub_Λu_of_mem ht'')

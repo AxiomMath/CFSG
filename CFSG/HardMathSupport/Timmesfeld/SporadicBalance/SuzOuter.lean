@@ -5,6 +5,8 @@ public import CFSG.HardMathSupport.Timmesfeld.SporadicBalance.OuterPow
 public import CFSG.HardMathSupport.Timmesfeld.SporadicBalance.Parts
 public import CFSG.LocalAnalysis.SeitzReduction.SporadicRefineSuz
 public import CFSG.RankThree.PartTwo.Sec4.T444.Item434SporSuz27
+import Certificates.Kernel.SporE81.SuzGlue
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
 
 public section
 
@@ -17,7 +19,7 @@ open CFSG.ComponentClassification.FixedCommutingProduct (fixedSubgroup)
 theorem dvd_card_centralizer_suzM
     {s : suzM} (hs : orderOf s = 3) :
     81 ∣ Nat.card ↥(Subgroup.centralizer ({s} : Set suzM)) :=
-  dvd_card_centralizer_of_e81Check suzE81 Certificates.certificate9458 rfl
+  dvd_card_centralizer_of_e81Check suzE81 CertificateChecks.KernelE81.SuzK.e81Check_true rfl
     (by rw [show suzE81.qOrd = 2187 from rfl]; norm_num) Item434SporSuz.pg_mem
     Item434SporSuz.qOrd_eq hs
 
@@ -38,7 +40,7 @@ theorem sporadicOuterHolds_Suz_three :
       exact absurd hdvd (by norm_num)
   · intro s hs
     have e' : S ≃* suzM := e0.trans suzEquivM
-    rw [← card_centralizer_mulEquiv e' s]
+    rw [← card_centralizer_map_equiv e' s]
     exact dvd_card_centralizer_suzM (by rw [MulEquiv.orderOf_eq]; exact hs)
 
 end CFSG.HardMathSupport.Timmesfeld.SporadicBalance

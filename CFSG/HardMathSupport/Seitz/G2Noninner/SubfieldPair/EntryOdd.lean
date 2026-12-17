@@ -3,6 +3,7 @@ module
 public import CFSG.RankThree.PartOne.SEITZ6.G2Entry
 public import CFSG.HardMathSupport.Seitz.G2Noninner.SubfieldPair.FormOdd
 public import CFSG.HardMathSupport.Seitz.G2Noninner.SubfieldPair.WeylOdd
+import CFSG.Mathlib.Algebra.Field.MinimalAxioms
 
 public section
 
@@ -56,20 +57,17 @@ theorem reach_longO : ∀ σ ∈ longPos, ∃ m ∈ R, ∃ ε : K, (ε = 1 ∨ �
   intro σ hσ
   simp only [longPos, Finset.mem_insert, Finset.mem_singleton] at hσ
   rcases hσ with rfl | rfl | rfl | rfl | rfl | rfl
-  · exact ⟨_, R.mul_mem hw1 hw0, _, sign_mul_sign ha2 ha1, smul_chain s73 s30⟩
-  · exact ⟨_, R.mul_mem hw0 (R.mul_mem hw1 hw0), _, sign_mul_sign ha3 (sign_mul_sign ha2 ha1),
+  · exact ⟨_, R.mul_mem hw1 hw0, _, pm_mul ha2 ha1, smul_chain s73 s30⟩
+  · exact ⟨_, R.mul_mem hw0 (R.mul_mem hw1 hw0), _, pm_mul ha3 (pm_mul ha2 ha1),
       smul_chain (smul_chain s73 s30) s02⟩
   · exact ⟨_, hw0, _, ha1, s73⟩
   · exact ⟨_, R.mul_mem hw1 (R.mul_mem hw0 (R.mul_mem hw1 hw0)), _,
-      sign_mul_sign ha4 (sign_mul_sign ha3 (sign_mul_sign ha2 ha1)),
+      pm_mul ha4 (pm_mul ha3 (pm_mul ha2 ha1)),
       smul_chain (smul_chain (smul_chain s73 s30) s02) s26⟩
   · exact ⟨1, R.one_mem, 1, Or.inl rfl, by rw [one_smul, one_smul]⟩
   · exact ⟨_, R.mul_mem hw0 (R.mul_mem hw1 (R.mul_mem hw0 (R.mul_mem hw1 hw0))), _,
-      sign_mul_sign ha5 (sign_mul_sign ha4 (sign_mul_sign ha3 (sign_mul_sign ha2 ha1))),
+      pm_mul ha5 (pm_mul ha4 (pm_mul ha3 (pm_mul ha2 ha1))),
       smul_chain (smul_chain (smul_chain (smul_chain s73 s30) s02) s26) s610⟩
-
-theorem sq_sign {ε : K} (h : ε = 1 ∨ ε = -1) : ε * ε = 1 := by
-  rcases h with rfl | rfl <;> simp
 
 end Entry
 

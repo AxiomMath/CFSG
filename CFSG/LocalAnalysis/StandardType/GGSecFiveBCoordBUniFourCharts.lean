@@ -8,6 +8,8 @@ public import CFSG.ClassicalGroups.Orthogonal.UnitaryOmega.SUGeneration
 public import CFSG.LocalAnalysis.StandardType.GGSuNsRootGenComp
 public import CFSG.LocalAnalysis.StandardType.GGSecFiveBFixLine
 public import CFSG.ClassicalGroups.Orthogonal.UnitaryOmega.BlockCentralizer
+import CFSG.Mathlib.Data.Fin.Basic
+import CFSG.Init.Core
 
 public section
 
@@ -57,11 +59,6 @@ theorem ggConjAut_one : ggConjAut Bs (Subgroup.one_mem (Subgroup.normalizer (Bs 
   ext b
   simp [ggConjAut_apply]
 
-theorem SpCoord.permAut_mul' (σ τ : Equiv.Perm (Fin n)) :
-    (SpCoord.permAut (p := p) (σ * τ)) = SpCoord.permAut σ * SpCoord.permAut τ := by
-  ext a j
-  simp [SpCoord.permAut_apply, MulAut.mul_apply, mul_inv_rev]
-
 theorem SpCoord.permAut_one' : (SpCoord.permAut (p := p) (1 : Equiv.Perm (Fin n))) = 1 := by
   ext a j
   simp [SpCoord.permAut_apply]
@@ -97,7 +94,7 @@ theorem GGSecFiveBPermUniLFrame.permSUHom_mem_normalizer [Finite G] {π : Equiv.
         ggConjAut Bs hv * ggConjAut Bs hu := by
       ext c
       simp [ggConjAut_apply, mul_assoc]
-    rw [hc, map_mul, hvη, hη, ← SpCoord.permAut_mul', Equiv.swap_apply_apply]
+    rw [hc, map_mul, hvη, hη, ← ggWTEven_permAut_mul, Equiv.swap_apply_apply]
     congr 1
     group
 
@@ -203,9 +200,6 @@ private theorem uniFour_blockSU_le_range_uniCast (hK : UnitaryFieldData 2 f K)
     exact Iff.rfl
   rw [hblock]
   exact unitaryBlock_castSucc_le_range_uniCast hK 3
-
-theorem uniFour_exists_ne_ne (a b : Fin 4) : ∃ k : Fin 4, k ≠ a ∧ k ≠ b := by
-  fin_cases a <;> fin_cases b <;> decide
 
 theorem map_blockSU_pair_le_range_uniFourChart (hK : UnitaryFieldData 2 f K)
     {σ : ↥(unitarySU 2 f K 4) →* G} {κ : normOmega E 3 →* G} {L : Subgroup G}
@@ -337,9 +331,6 @@ theorem uniFourChart_map_normBlock_singleton [Finite G] [Fact p.Prime] {Bs L KU 
   rw [hfr.map_normBlock_singleton (by norm_num) hpq hst _ hb,
     uniFourChart_map_normBlock_pair hκ hK hσ hBsC hA hX hxB i hst, ggSingletonFrom]
 
-private theorem uniFour_exists_ne_ne_ne (a b c : Fin 4) : ∃ k : Fin 4, k ≠ a ∧ k ≠ b ∧ k ≠ c := by
-  fin_cases a <;> fin_cases b <;> fin_cases c <;> decide
-
 theorem ggSingletonFrom_eq_of_four_charts {Bs : Subgroup G}
     {eta : ↥Bs ≃* (Fin 4 → Multiplicative (ZMod p))} {π : Equiv.Perm (Fin 4)}
     (a : Fin 4 → (normOmega E 3 →* G))
@@ -348,7 +339,7 @@ theorem ggSingletonFrom_eq_of_four_charts {Bs : Subgroup G}
         ggSingletonFrom Bs eta (π (i.succAbove s)) (π (i.succAbove t)))
     {c d d' : Fin 4} (hd : d ≠ c) (hd' : d' ≠ c) :
     ggSingletonFrom Bs eta (π c) (π d) = ggSingletonFrom Bs eta (π c) (π d') := by
-  obtain ⟨i, hic, hid, hid'⟩ := uniFour_exists_ne_ne_ne c d d'
+  obtain ⟨i, hic, hid, hid'⟩ := exists_fin_four_ne c d d'
   obtain ⟨s, rfl⟩ := Fin.exists_succAbove_eq hic.symm
   obtain ⟨t, rfl⟩ := Fin.exists_succAbove_eq hid.symm
   obtain ⟨t', rfl⟩ := Fin.exists_succAbove_eq hid'.symm

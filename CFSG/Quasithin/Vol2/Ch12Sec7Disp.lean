@@ -14,14 +14,6 @@ namespace S127
 
 variable {G : Type} [Group G] [Finite G]
 
-theorem exists_isHStar_le {T M K : Subgroup G} (hK : InH T K) (hKM : ¬ K ≤ M) :
-    ∃ H : Subgroup G, IsHStar T M H ∧ H ≤ K := by
-  obtain ⟨H, ⟨hH1, hH2, hHK⟩, hmin⟩ := WellFounded.has_min wellFounded_lt
-    {H : Subgroup G | InH T H ∧ ¬ H ≤ M ∧ H ≤ K} ⟨K, hK, hKM, le_rfl⟩
-  refine ⟨H, ⟨hH1, hH2, fun Y hY hYH hYM => ?_⟩, hHK⟩
-  by_contra hne
-  exact hmin Y ⟨hY, hYM, hYH.trans hHK⟩ (lt_of_le_of_ne hYH hne)
-
 theorem not_two_dvd_relIndex {T L V : Subgroup G} (h : Hyp1223 G T L V) {v : G}
     (hv : T ≤ Subgroup.centralizer ({v} : Set G)) :
     ¬ 2 ∣ (Subgroup.centralizer ({v} : Set G)).relIndex L := by
@@ -119,6 +111,6 @@ theorem display12_7_22_of (h4 : Lemma12_7_4_one) (h1213 : Stmt12_2_13) : Display
     refine ⟨hS.T_le_Gz, fun hb => hS.z_ne_one ?_⟩
     have := hS.V_le hzV
     rwa [hb, Subgroup.mem_bot] at this
-  exact exists_isHStar_le hInH hGz
+  exact A5.exists_isHStar_le' hInH hGz
 
 end CFSG.Quasithin.H13

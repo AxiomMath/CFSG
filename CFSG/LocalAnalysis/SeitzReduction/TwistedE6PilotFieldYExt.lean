@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.SeitzReduction.TwistedE6PilotFieldYModel
 public import CFSG.LocalAnalysis.SeitzReduction.TwistedE6PilotFieldNormalizeBasic
 public import CFSG.LocalAnalysis.SeitzReduction.F4PilotFieldNormalizeSp
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Mathlib.FieldTheory.Finite.Basic_2
 
 public section
 
@@ -59,7 +61,7 @@ theorem coordinateQuadMinus_glIncl (hn : 1 ≤ n) (b c : k)
       exact h2.symm)
   have h1 := congrArg (fun F : QuadraticForm K (Fin (2 * n) → K) => F w) h
   simpa only [QuadraticMap.comp_apply, _root_.smul_apply, smul_eq_mul,
-    LinearEquiv.coe_coe, matrixLinearEquiv_apply] using h1
+    LinearEquiv.coe_toLinearMap, matrixLinearEquiv_apply] using h1
 
 theorem autExtensionComm_incl_minus (hn : 4 ≤ n) {σ : K ≃+* K} (hσk : ∀ x, x ∈ k ↔ σ x = x)
     (b c : k) (hirr : ∀ s : k, s ^ 2 + b * s + c ≠ 0)
@@ -69,7 +71,7 @@ theorem autExtensionComm_incl_minus (hn : 4 ≤ n) {σ : K ≃+* K} (hσk : ∀ 
       (fieldAutT (coordinateQuadMinus n K (by omega) (b : K) (c : K)) σ hQσ) := by
   intro δ
   have hn1 : 1 ≤ n := by omega
-  obtain ⟨f₀, hf₀, hk₀⟩ := F4Pilot.exists_natCard_eq_two_pow_of_charTwo (K := k)
+  obtain ⟨f₀, hf₀, hk₀⟩ := spFlag_card_eq_two_pow (K := k)
   have hst : StatedClassicalModel (StatedProj (StatedOmega (StatedQuadMinus n k b c))) .POmegaMinus
       n 2 f₀ := ⟨⟨Nat.prime_two, hf₀, hn⟩, k, inferInstance, inferInstance, hk₀, b, c, hirr,
         ⟨MulEquiv.refl _⟩⟩

@@ -83,9 +83,9 @@ theorem charTwo_normalizer_ZS (h : Hyp611Nat G T M L V n) :
   have hT : IsSylowTwoOf T ⊤ :=
     ⟨le_top, h.sylow.1, by rw [← Subgroup.relIndex, Subgroup.relIndex_top_right]; exact h.sylow.2⟩
   have hZp : IsPGroup 2 ↥(ch6ZS T L V) :=
-    (F7.isPGroup_of_isElemAbelian h.toHyp611.isElemAbelian).to_le inf_le_left
-  refine CT.charTwo_normalizer_of_inf_center h.qtke.2.1 hT hZp ?_
-  have hne := inf_omegaOneCenter_ne_bot h.sylow.1 h.toHyp611.isElemAbelian h.toHyp611.le_T
+    (G92.isPGroup_two_of_elem h.toHyp611.isElemAbelian).to_le inf_le_left
+  refine QuasithinUnique.charTwo_normalizer_of_inf_center h.qtke.2.1 hT hZp ?_
+  have hne := Vol2.Ch11.SecS.inf_omegaOneCenter_ne_bot' h.sylow.1 h.toHyp611.isElemAbelian h.toHyp611.le_T
     h.toHyp611.T_le_normalizer h.toHyp611.ne_bot
   intro h0
   apply hne
@@ -104,7 +104,7 @@ theorem V_le_S (h : Hyp611Nat G T M L V n) : V ≤ ch6S T L V := by
   intro v hv
   rw [Subgroup.mem_centralizer_iff]
   intro z hz
-  exact B2F.isElemAbelian_comm h.toHyp611.isElemAbelian hz.1 hv
+  exact LocalAnalysis.RankThreeTheoremC.parity_comm h.toHyp611.isElemAbelian hz.1 hv
 
 theorem commutator_V_S_le (h : Hyp611Nat G T M L V n) : ⁅V, ch6S T L V⁆ ≤ ch6ZS T L V := by
   obtain ⟨v, hv, hle⟩ := h.exists_line

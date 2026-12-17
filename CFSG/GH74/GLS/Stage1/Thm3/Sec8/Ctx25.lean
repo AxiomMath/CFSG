@@ -3,6 +3,9 @@ module
 public import CFSG.GH74.GLS.Stage1.Thm3.Sec4.Final
 public import CFSG.GH74.GLS.Stage1.Thm3.Sec8.Ctx1
 public import CFSG.GH74.GLS.Stage1.Thm3.Sec8.GrpBasic3
+import CFSG.Mathlib.GroupTheory.Index
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -29,10 +32,10 @@ theorem transfer8 (hII : II4_4_4_center) (hs : Setup8 G z S K₁ K₂ W₁ W₂ 
     rw [e] at hY2
     simp at hY2
   have hYn : ∀ s ∈ S, ∀ q ∈ Y, s * q * s⁻¹ ∈ Y := fun s hs q hq =>
-    Basic.conj_mem_of_relIndex_two hY2 hs hq hYS
+    Sec7.A.conj_mem_of_relIndex_two hY2 hs hq hYS
   have hcyc : ∃ b ∈ S, ∀ t ∈ S, ∃ k : ℤ, (b ^ k)⁻¹ * t ∈ Y := by
     refine ⟨v, hvS, fun s hs => ?_⟩
-    rcases Basic.relIndex_two_pigeon hY2 hvS hs with h1 | h1 | h1
+    rcases relIndex_two_pigeon hY2 hvS hs with h1 | h1 | h1
     · exact absurd h1 hvY
     · exact ⟨0, by simpa using h1⟩
     · exact ⟨1, by simpa using h1⟩
@@ -47,7 +50,7 @@ theorem transfer8 (hII : II4_4_4_center) (hs : Setup8 G z S K₁ K₂ W₁ W₂ 
   have hext : ∀ y ∈ S, (∃ g : G, g⁻¹ * v * g = y) →
       CFSG.GH74.GLS.Stage1.Thm6.Sec12.IsExtremal S y → y ∈ Y ∨ v⁻¹ * y ∈ Y := by
     intro y hyS _ _
-    rcases Basic.relIndex_two_pigeon hY2 hvS hyS with h1 | h1 | h1
+    rcases relIndex_two_pigeon hY2 hvS hyS with h1 | h1 | h1
     · exact absurd h1 hvY
     · exact Or.inl h1
     · exact Or.inr h1
@@ -66,13 +69,6 @@ theorem transfer8 (hII : II4_4_4_center) (hs : Setup8 G z S K₁ K₂ W₁ W₂ 
   · refine ⟨g, hgY, fun x hxS hxv => ?_⟩
     exact (hgC x ⟨hxS, Subgroup.mem_centralizer_singleton_iff.2 hxv⟩).1
 
-omit [Finite G] in
-theorem orderOf_conj' (c w : G) : orderOf (c * w * c⁻¹) = orderOf w := by
-  have h1 := orderOf_injective (MulAut.conj c).toMonoidHom (MulAut.conj c).injective w
-  have e : (MulAut.conj c).toMonoidHom w = c * w * c⁻¹ := by simp
-  rw [e] at h1
-  exact h1
-
 theorem one_class (hII : II4_4_4_center) (h31 : IVK_3_1a_lifted)
     (hs : Setup8 G z S K₁ K₂ W₁ W₂ U u h) (hP2 : (Pz S z).relIndex S = 2) :
     ∀ v : G, orderOf v = 2 → IsConj z v := by
@@ -80,7 +76,7 @@ theorem one_class (hII : II4_4_4_center) (h31 : IVK_3_1a_lifted)
   obtain ⟨u', hu'P, hu'c, hu'z⟩ := hs.fused.fused
   have hord' : orderOf u' = 2 := by
     obtain ⟨c, hc⟩ := isConj_iff.1 hu'c
-    rw [← hc, orderOf_conj', hs.fused.std.orderOf_z]
+    rw [← hc, ClassicalInvolution.Asc77.orderOf_conj_mul_inv_eq, hs.fused.std.orderOf_z]
   have hL := lemma_4_2 hII h31 G z S K₁ K₂ hs.fused.std
     ⟨u', Subgroup.mem_sup_left hu'P, hord', hu'c, hu'z⟩
   have hPz : ∀ w ∈ Pz S z, orderOf w = 2 → IsConj z w := hL.1
@@ -94,7 +90,7 @@ theorem one_class (hII : II4_4_4_center) (h31 : IVK_3_1a_lifted)
         rwa [hw2, pow_two] at this
       obtain ⟨g, hg, -⟩ := hs.transfer8 hII (Pz S z) w hPzS hP2 hwS hwP hwsq
       have hgo : orderOf (g⁻¹ * w * g) = 2 := by
-        have := orderOf_conj' g⁻¹ w
+        have := ClassicalInvolution.Asc77.orderOf_conj_mul_inv_eq g⁻¹ w
         rw [inv_inv] at this
         rw [this, hw2]
       have h1 := hPz _ hg hgo
@@ -106,7 +102,7 @@ theorem one_class (hII : II4_4_4_center) (h31 : IVK_3_1a_lifted)
   obtain ⟨c, -, hc⟩ := hM.S_top.exists_conj hP
   have hvP' : v ∈ P := hvP (Subgroup.mem_zpowers v)
   rw [hc, M.mem_cj] at hvP'
-  have hw := hS _ hvP' (by rw [orderOf_conj', hv])
+  have hw := hS _ hvP' (by rw [ClassicalInvolution.Asc77.orderOf_conj_mul_inv_eq, hv])
   exact hw.trans (isConj_iff.2 ⟨c⁻¹, by group⟩)
 
 end Setup8

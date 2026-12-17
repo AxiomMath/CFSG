@@ -2,6 +2,8 @@ module
 
 public import CFSG.RankThree.PartTwo.Sec11.Item1113
 public import CFSG.RankThree.PartTwo.KFacts.K71bRigidity
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
 
 public section
 
@@ -22,33 +24,6 @@ open CFSG.ClassicalGroups.UnitaryFlag
 section Transport
 
 variable {X X' : Type*} [Group X] [Group X']
-
-theorem fieldCent_nonempty_eqLocus_congr (e : X ≃* X') (α : MulAut X) :
-    Nonempty (α.toMonoidHom.eqLocus (MonoidHom.id X) ≃*
-      (MulAut.congr e α).toMonoidHom.eqLocus (MonoidHom.id X')) := by
-  have hmap : (α.toMonoidHom.eqLocus (MonoidHom.id X)).map e.toMonoidHom =
-      (MulAut.congr e α).toMonoidHom.eqLocus (MonoidHom.id X') := by
-    ext z
-    constructor
-    · rintro ⟨y, hy, rfl⟩
-      have hy' : α y = y := hy
-      show e (α (e.symm (e y))) = e y
-      rw [MulEquiv.symm_apply_apply, hy']
-    · intro hz
-      have hz' : e (α (e.symm z)) = z := hz
-      refine ⟨e.symm z, ?_, e.apply_symm_apply z⟩
-      show α (e.symm z) = e.symm z
-      apply e.injective
-      rw [MulEquiv.apply_symm_apply]
-      exact hz'
-  exact ⟨(e.subgroupMap _).trans (MulEquiv.subgroupCongr hmap)⟩
-
-theorem fieldCent_not_isSolvable {Q : Type*} [Group Q] (hQ : IsQuasisimple Q) :
-    ¬ Group.IsSolvable Q := by
-  obtain ⟨-, hs, a, b, hab⟩ := hQ
-  intro hsol
-  have : Group.IsSolvable (Q ⧸ Subgroup.center Q) := inferInstance
-  exact hab ((IsSimpleGroup.comm_iff_isSolvable).mpr this a b)
 
 theorem fieldCent_isSolvable_psl2 {F : Type*} [Field F] [Finite F] (hF : Nat.card F ≤ 3) :
     Group.IsSolvable (PSL2 F) := by
@@ -84,7 +59,7 @@ theorem fieldCent_facts_psl2 {K : Type} [Field K] [Finite K] (e : X ≃* PSL2 K)
     exact Or.inl ⟨hQ, hZ⟩
   · have : Group.IsSolvable (PSL2 (GH74.GLS.IVK.fixedField σ)) :=
       fieldCent_isSolvable_psl2 (by omega)
-    obtain ⟨f⟩ := fieldCent_nonempty_eqLocus_congr e α
+    obtain ⟨f⟩ := nonempty_eqLocus_congr e α
     exact Or.inr (Group.isSolvable_of_isSolvable_injective (f := (f.trans eC).toMonoidHom)
       (f.trans eC).injective)
 
@@ -239,7 +214,7 @@ theorem fieldCent_fixes {Y K : Subgroup G} {c t : G}
     congrArg Subtype.val hkz
   have hkG : ((k : M) : G) ∈ K'.map M.subtype := ⟨k, hk, rfl⟩
   have hc := htK _ hkG
-  rw [inSubgroup_theta_map_subtype_sub K'] at hc
+  rw [Sec21.inSubgroup_theta_map_subtype K'] at hc
   obtain ⟨m, ⟨y, hy, rfl⟩, hm⟩ := hc
   have hy1 : χ y = 1 := by
     have h1 : χ y ∈ (aschbacherSolvableCore 3 K').map χ := ⟨y, hy, rfl⟩
@@ -277,7 +252,7 @@ theorem exists_mul_pow_mem_thetaQuotCentralizer_of_classical {Y K : Subgroup G} 
     rw [hα, ← map_pow, ← map_pow, h1, map_one, map_one]
   obtain ⟨hF, hrig⟩ := fieldCent_facts_of_classical hY hα3 hαout
   rcases hF with ⟨hQ, hZ⟩ | hsol
-  · obtain ⟨i, hi⟩ := exists_pow_eq_of_mem_zpowers hα3
+  · obtain ⟨i, hi⟩ := mem_zpowers_iff_pow hα3
       (hrig β (fieldCent_fixes hcN hc3 htN hQ hZ hK htK))
     refine ⟨2 * i, ?_⟩
     have hmem : t * c ^ (2 * i) ∈ Subgroup.normalizer (Y : Set G) :=

@@ -103,7 +103,7 @@ theorem ggI1PairRankOn_TypeA_cop
   have hrawLin := tptc_linear_of_typeA_rawDatum hcases hraw
   obtain ⟨K, _, _, hKcard, hQR⟩ := hrawLin
   obtain ⟨-, -, θ, hIndInn⟩ := hQR
-  have : CharP K 2 := CFSG.LargeExtraspecial.DW.charP_two_of_card_eq hKcard
+  have : CharP K 2 := HardMathSupport.Solomon.Coordinator.YS08.LieQ.charP_two_of_card_two_pow' hKcard
   let ψbar : L ⧸ Subgroup.center L ≃* projectiveSL (labL.rank + 1) K :=
     θ.trans (TypeA.recipeEquiv (labL.rank + 1) K)
   let ψ : L →* projectiveSL (labL.rank + 1) K :=

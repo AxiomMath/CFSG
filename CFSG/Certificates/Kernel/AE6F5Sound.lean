@@ -3,6 +3,8 @@ module
 public import Certificates.Data.Kernel.AE6F5K
 public import CFSG.Certificates.Kernel.Enum.ZCSound
 public import CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.TwinPerpV3A6SF
+import Certificates.Data.Kernel.PermCent.CV
+import CFSG.Init.Core
 
 public section
 
@@ -48,7 +50,7 @@ theorem pr_isProd {r p q : Nat} {g h : Equiv.Perm (Fin 12)} (e : isProd r p q = 
     (hp : PR p g) (hq : PR q h) : PR r (g * h) := pr_of_ap fun x => by
   unfold isProd at e
   have := PK.allN_iff.1 e x x.2
-  rw [beq_iff] at this
+  rw [nat_beq_iff] at this
   rw [this, ap_eq hq, ap_eq hp]
   rfl
 
@@ -56,7 +58,7 @@ theorem pr_same {p q : Nat} {g : Equiv.Perm (Fin 12)} (e : same p q = true) (hq 
     PR p g := pr_of_ap fun x => by
   unfold same at e
   have := PK.allN_iff.1 e x x.2
-  rw [beq_iff] at this
+  rw [nat_beq_iff] at this
   rw [this, ap_eq hq]
 
 theorem tree_sound {N T P G NG : Nat} {S : Set (Equiv.Perm (Fin 12))}
@@ -73,7 +75,7 @@ theorem tree_sound {N T P G NG : Nat} {S : Set (Equiv.Perm (Fin 12))}
     rcases Nat.eq_zero_or_pos k with rfl | hpos
     · refine ⟨1, Subgroup.one_mem _, pr_of_ap fun x => ?_⟩
       have := h0 x x.2
-      rw [beq_iff] at this
+      rw [nat_beq_iff] at this
       exact this
     · obtain ⟨j, rfl⟩ : ∃ j, k = j + 1 := ⟨k - 1, by omega⟩
       have h := hk j (by change j < N - 1; omega)
@@ -108,7 +110,7 @@ theorem w1K_spec {T : Nat} {τ : Equiv.Perm (Fin 12)} (hT : PR T τ) (h : w1K T 
   have hτ3 : τ ^ 3 = 1 := by
     ext n
     have := h3 n n.2
-    rw [beq_iff] at this
+    rw [nat_beq_iff] at this
     simp only [pow_succ, pow_zero, one_mul, Equiv.Perm.mul_apply, Equiv.Perm.one_apply]
     rw [hval, hval, hval]
     exact this
@@ -125,7 +127,7 @@ theorem w1K_spec {T : Nat} {τ : Equiv.Perm (Fin 12)} (hT : PR T τ) (h : w1K T 
   · change (τ n).val / 3 = n.val / 3
     rw [hval]
     have := hblk n n.2
-    rw [beq_iff] at this
+    rw [nat_beq_iff] at this
     exact this
   · have hmoved : ∃ n : Fin 12, τ n ≠ n := by
       by_contra hno
@@ -150,25 +152,6 @@ theorem w1K_spec {T : Nat} {τ : Equiv.Perm (Fin 12)} (hT : PR T τ) (h : w1K T 
         · exact h1
         · exact absurd (Fin.ext (by rw [hval]; exact h1)) hn
     rw [hb', Finset.card_singleton]
-
-theorem fld_pmk {n w : Nat} {f : Nat → Nat} (hn : n < 16777216) (hf : ∀ x < n, f x < 2 ^ w) :
-    PF.Fld w (pmk n w f) (fun i => if i < n then f i else 0) := by
-  have hc := PF.clog_spec hn
-  have h := PF.fld_pmkT n w f hf (clog n) 0
-  have e : pmk n w f = pmkT n w f (clog n) 0 := by
-    unfold pmk
-    rw [PF.strictN_eqP]
-  rw [e]
-  refine PF.fld_congr h fun i => ?_
-  by_cases hi : i < n
-  · have h2 : i < 2 ^ clog n := by omega
-    simp [hi, h2]
-  · simp [hi]
-
-theorem pg_pmk {n w i : Nat} {f : Nat → Nat} (hn : n < 16777216) (hf : ∀ x < n, f x < 2 ^ w)
-    (hi : i < n) : pg w (mask w) (pmk n w f) i = f i := by
-  rw [PF.pg_of_fld (fld_pmk hn hf) (by simp only [hi, ↓reduceIte]; exact hf i hi)]
-  simp [hi]
 
 theorem fld3_le (X o : Nat) : fld(X, o, 3) ≤ 3 := Nat.and_le_right
 
@@ -248,7 +231,7 @@ theorem exists_blkS {FP FS : Nat}
   refine ⟨t, ht, r 0 + 6 * r 1 + 36 * r 2 + 216 * r 3, by omega, pr_of_ap fun x => ?_⟩
   have hx := x.isLt
   unfold ap blkS
-  rw [← mask4, pg_pmk (by norm_num) (fun i _ => by
+  rw [← mask4, Certificates.Kernel.PkCV.pg_pmk (by norm_num) (fun i _ => by
     have h1 : fld(FP, Nat.mul 2 (Nat.add (Nat.mul 4 t) (Nat.div i 3)), 3) ≤ 3 := fld3_le _ _
     have h2 : fld(FS, Nat.mul 2 (Nat.add (Nat.mul 3 (Nat.mod (Nat.div
       (r 0 + 6 * r 1 + 36 * r 2 + 216 * r 3) (Nat.pow 6 (Nat.div i 3))) 6)) (Nat.mod i 3)), 3) ≤ 3 :=
@@ -299,7 +282,7 @@ theorem tree_case {GN HT HP s h : Nat} {σ : Equiv.Perm (Fin 12)}
     (hS : PR s σ) (hh : h < 1296) (hsame : same s (el HT h) = true) :
     σ ∈ Subgroup.closure (Set.range ae6LetterHatPerm ∪ Set.range ae6GammaHatPerm) := by
   obtain ⟨g, hg, hgr⟩ := tree_sound hH (fun l hl => ⟨genF l, genF_mem_H l hl, hG l hl⟩) h hh
-  rw [CFSG.KC.EnumSound.prep_unique hS (pr_same hsame hgr)]
+  rw [Suz27216.suzPrep_eq hS (pr_same hsame hgr)]
   exact hg
 
 theorem wit_case {GN CT CP s si x c k : Nat} {σ : Equiv.Perm (Fin 12)}
@@ -311,7 +294,7 @@ theorem wit_case {GN CT CP s si x c k : Nat} {σ : Equiv.Perm (Fin 12)}
       (Finset.univ.filter fun b : Fin 4 => ∃ n, ae6Blk n = b ∧ τ n ≠ n).card = 1 := by
   rw [← mask4] at hperm
   obtain ⟨g', hg'1, hg'2⟩ := permOK_perm hperm
-  have hgσ : g' = σ := CFSG.KC.EnumSound.prep_unique hg'1 hS
+  have hgσ : g' = σ := Suz27216.suzPrep_eq hg'1 hS
   rw [hgσ] at hg'2
   obtain ⟨cc, hccC, hccr⟩ := tree_sound hC (fun l hl => ⟨genF l, genF_mem_C l hl, hG l (by omega)⟩)
     c hc

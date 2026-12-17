@@ -1,7 +1,7 @@
 module
 
 public import CFSG.Foundations.GilmanSolomonGrammar
-
+public import CFSG.Mathlib.GroupTheory.Commutator.Basic
 public section
 
 namespace CFSG.ComponentClassification.UnbalancedLayer
@@ -21,7 +21,7 @@ theorem gsUnbalancingTriple_iff_grammar {a x : G} {J : Subgroup G} :
       a x J :=
   Iff.rfl
 
-alias closure_conj_commutator_eq_commutator := GSGrammar.closure_conj_commutator_eq_commutator
+alias closure_conj_commutator_eq_commutator := CFSG.closure_conj_commutator_eq_commutator
 
 alias closure_elem_commutator_eq_commutator_zpowers :=
   GSGrammar.closure_elem_commutator_eq_commutator_zpowers

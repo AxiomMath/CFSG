@@ -7,6 +7,8 @@ import CFSG.RankThree.PartTwo.Sec13.Item13Sporadic
 import CFSG.RankThree.PartTwo.Sec14.Item142L3Res3ProofTwentySeven
 import CFSG.RankThree.PartTwo.Sec14.Item14Res6ProofSeitzU
 import CFSG.RankThree.PartTwo.Sec16.Item1613StepsProofTrans
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -39,8 +41,8 @@ theorem le_sSup_of_autThetaQuot {A L : Subgroup G}
     refine ⟨Subgroup.map_subtype_le _, ?_, ?_⟩
     · rw [isPiSubgroup_piCompl_iff Nat.prime_three,
         Subgroup.card_map_of_injective L.subtype_injective]
-      exact not_three_dvd_card_comap _ hX3 (by rw [QuotientGroup.ker_mk']; exact hθ3)
-    · refine Item148PtRes2.le_normalizer_of_conj_mem' fun a ha m hm => ?_
+      exact not_dvd_card_comap _ hX3 (by rw [QuotientGroup.ker_mk']; exact hθ3)
+    · refine le_normalizer_of_forall_conj fun a ha m hm => ?_
       obtain ⟨l, hl, rfl⟩ := hm
       have haN := hAN ha
       have hl' : a * (l : G) * a⁻¹ ∈ L := (Subgroup.mem_normalizer_iff.mp haN l).mp l.2

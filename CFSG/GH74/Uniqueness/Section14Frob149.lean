@@ -4,6 +4,7 @@ public import CFSG.GH74.Uniqueness.Section14Defs
 public import CFSG.GH74.Uniqueness.Section14Primary
 public import CFSG.GH74.Uniqueness.Bender.SuzukiOdd
 public import CFSG.Walter.W67.Section5.Prop56N
+import CFSG.Mathlib.Algebra.Group.End
 
 public section
 
@@ -24,9 +25,6 @@ theorem eq_three_of_two_pow_sub_one_le {n : ℕ} (h3 : 3 ≤ n) (h : 2 ^ n - 1 �
       omega
   have := key n h4
   omega
-
-theorem hom_mul_apply {G V : Type*} [Group G] [Group V] (ρ : G →* MulAut V) (a b : G) (v : V) :
-    ρ (a * b) v = ρ a (ρ b v) := by simp
 
 theorem frob149 (hFR : FrobRankStmt) : Frob149Stmt := by
   intro G V _ _ _ _ ρ K u n hGodd hV2 hρ hn hVcard hKcard hu1 hKu hCV hCK hCK' h7 g

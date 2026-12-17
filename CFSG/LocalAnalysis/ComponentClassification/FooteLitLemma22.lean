@@ -4,6 +4,14 @@ public import CFSG.LocalAnalysis.ComponentClassification.FooteLitCoreInner
 public import CFSG.LocalAnalysis.ComponentClassification.FooteLitCoprime
 public import CFSG.LocalAnalysis.ComponentClassification.FooteLitInputs
 public import CFSG.LocalAnalysis.ComponentClassification.UnbalancedCorrTwoLocalOrbits
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.Tactic.Group_2
 
 public section
 
@@ -60,7 +68,7 @@ variable [Finite G]
 theorem eq_one_of_two_element_of_odd {A : Subgroup G} (hA : Odd (Nat.card A)) {g : G}
     (hg : g ∈ A) (h2 : ∃ k : ℕ, orderOf g = 2 ^ k) : g = 1 := by
   obtain ⟨k, hk⟩ := h2
-  have hodd := odd_orderOf_of_mem_of_odd hA hg
+  have hodd := ClassicalInvolution.Q3.PhilipHall.Frame.TwinExitPf12.odd_orderOf_of_mem_odd hA hg
   rw [hk] at hodd
   rcases k with _ | k
   · rw [pow_zero] at hk
@@ -111,19 +119,6 @@ theorem mem_of_two_element_of_mem_sup {A N : Subgroup G} (hAN : A ≤ normalizer
     rw [e]
     exact mul_mem (zpow_mem ham _) (zpow_mem ha2 _)
   exact mul_mem haN hn
-
-theorem odd_card_sup_of_le_normalizer {A N : Subgroup G} (hAN : A ≤ normalizer (N : Set G))
-    (hA : Odd (Nat.card A)) (hN : Odd (Nat.card N)) : Odd (Nat.card ↥(A ⊔ N)) := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  by_contra hev
-  obtain ⟨⟨g, hg⟩, hgo⟩ := exists_prime_orderOf_dvd_card' 2
-    (even_iff_two_dvd.mp (Nat.not_odd_iff_even.mp hev))
-  rw [Subgroup.orderOf_mk] at hgo
-  have hgN := mem_of_two_element_of_mem_sup hAN (by rw [oddResidualIn_eq_bot_of_odd hA]; exact
-    bot_le) hg ⟨1, by rw [hgo, pow_one]⟩
-  have := odd_orderOf_of_mem_of_odd hN hgN
-  rw [hgo] at this
-  exact absurd this (by decide)
 
 omit [Finite G] in
 theorem le_oddCoreIn {Y N : Subgroup G} (hNY : N ≤ Y) (hYN : Y ≤ normalizer (N : Set G))
@@ -184,20 +179,12 @@ theorem exists_mem_inf_centralizer_of_mem_sup {p : ℕ} [Fact p.Prime] {P Y N : 
   · exact mul_mem (inv_mem hym) hgP
 
 omit [Finite G] in
-theorem mem_normalizer_inf' {A B : Subgroup G} {g : G} (hA : g ∈ normalizer (A : Set G))
-    (hB : g ∈ normalizer (B : Set G)) : g ∈ normalizer ((A ⊓ B : Subgroup G) : Set G) := by
-  rw [mem_normalizer_iff]
-  intro z
-  simp only [mem_inf]
-  exact and_congr (mem_normalizer_iff.mp hA z) (mem_normalizer_iff.mp hB z)
-
-omit [Finite G] in
 theorem mem_normalizer_oddCoreIn {L : Subgroup G} {g : G} (hg : g ∈ normalizer (L : Set G)) :
     g ∈ normalizer ((oddCoreIn L : Subgroup G) : Set G) := by
   rw [mem_normalizer_iff]
   intro x
-  refine ⟨fun hx => Walter.conj_mem_map_of_characteristic hg hx, fun hx => ?_⟩
-  have := Walter.conj_mem_map_of_characteristic (inv_mem hg) hx
+  refine ⟨fun hx => conj_mem_map_of_characteristic' hg hx, fun hx => ?_⟩
+  have := conj_mem_map_of_characteristic' (inv_mem hg) hx
   rwa [show g⁻¹ * (g * x * g⁻¹) * g⁻¹⁻¹ = x by group] at this
 
 omit [Finite G] in
@@ -210,11 +197,6 @@ theorem mem_normalizer_oddCoreOfCentralizer {t g : G} (hg : g ∈ centralizer ({
   rwa [show g⁻¹ * (g * x * g⁻¹) * g⁻¹⁻¹ = x by group] at this
 
 omit [Finite G] in
-theorem mem_normalizer_centralizer_singleton {t g : G} (hg : g * t = t * g) :
-    g ∈ normalizer ((centralizer ({t} : Set G) : Subgroup G) : Set G) :=
-  le_normalizer (mem_centralizer_singleton_iff.mpr hg)
-
-omit [Finite G] in
 theorem le_normalizer_sup_of_le_normalizer {U O : Subgroup G} (hUO : U ≤ normalizer (O : Set G)) :
     O ≤ normalizer ((U ⊔ O : Subgroup G) : Set G) := by
   have key : ∀ o ∈ O, ∀ x ∈ U ⊔ O, o * x * o⁻¹ ∈ U ⊔ O := by
@@ -225,18 +207,13 @@ theorem le_normalizer_sup_of_le_normalizer {U O : Subgroup G} (hUO : U ≤ norma
     have h1 : u⁻¹ * o * u ∈ O := by
       have := (mem_normalizer_iff.mp (hUO (inv_mem hu)) o).mp ho
       rwa [inv_inv] at this
-    exact mul_mem (mem_sup_left hu) (mem_sup_right (mul_mem (mul_mem h1 ho') (inv_mem ho)))
+    exact mul_mem (Subgroup.mem_sup_left hu) (Subgroup.mem_sup_right (mul_mem (mul_mem h1 ho') (inv_mem ho)))
   intro o ho
   rw [mem_normalizer_iff]
   intro x
   refine ⟨key o ho x, fun hx => ?_⟩
   have := key o⁻¹ (inv_mem ho) _ hx
   rwa [show o⁻¹ * (o * x * o⁻¹) * o⁻¹⁻¹ = x by group] at this
-
-omit [Finite G] in
-theorem centralizer_zpowers_eq (t : G) :
-    centralizer ((zpowers t : Subgroup G) : Set G) = centralizer ({t} : Set G) := by
-  rw [zpowers_eq_closure, centralizer_closure]
 
 theorem oddCoreOfCentralizer_inf_le_normalizer (hLB : FooteLBalanceInput) {b c : G}
     (hb : orderOf b = 2) (hbc : b * c = c * b) {Y : Subgroup G}
@@ -249,7 +226,7 @@ theorem oddCoreOfCentralizer_inf_le_normalizer (hLB : FooteLBalanceInput) {b c :
   have hN := (hLB _ b' hb' _ hY).1
   intro x hx
   obtain ⟨x', hx', rfl⟩ := mem_map.mp (oddCoreOfCentralizer_inf_le _ b' hx)
-  exact mem_normalizer_of_subgroupOf hYc (hN hx')
+  exact AGLEmbedding.ParabHub.mem_normalizer_of_subgroupOf hYc (hN hx')
 
 omit [Finite G] in
 theorem coreActionKernel_facts {L : Subgroup G} {t : G} (ht : t ∈ coreActionKernel L) :
@@ -293,7 +270,7 @@ theorem footeFixed_le_oddResidualIn_sup (L : Subgroup G) (t : G) :
     footeFixed L t ≤ oddResidualIn (L ⊓ centralizer ({t} : Set G)) ⊔ oddCoreOfCentralizer t := by
   have hA : L ⊓ centralizer ({t} : Set G) ≤ normalizer ((oddResidualIn
       (L ⊓ centralizer ({t} : Set G)) ⊔ oddCoreOfCentralizer t : Subgroup G) : Set G) :=
-    fun u hu => mem_normalizer_sup (mem_normalizer_oddResidualIn (le_normalizer hu))
+    fun u hu => mem_normalizer_sup' (mem_normalizer_oddResidualIn (le_normalizer hu))
       (mem_normalizer_oddCoreOfCentralizer (mem_inf.mp hu).2)
   have hle : (L ⊓ centralizer ({t} : Set G)) ⊔ oddCoreOfCentralizer t ≤
       (L ⊓ centralizer ({t} : Set G)) ⊔
@@ -308,7 +285,7 @@ theorem le_oddResidualIn_sup_oddCoreIn {a : G} {L P : Subgroup G} (hL : IsTwoCom
   obtain ⟨-, hLa, hLc⟩ := hL
   have hA : L ⊓ centralizer (P : Set G) ≤ normalizer ((oddResidualIn
       (L ⊓ centralizer (P : Set G)) ⊔ oddCoreIn L : Subgroup G) : Set G) := fun u hu =>
-    mem_normalizer_sup (mem_normalizer_oddResidualIn (le_normalizer hu))
+    mem_normalizer_sup' (mem_normalizer_oddResidualIn (le_normalizer hu))
       (mem_normalizer_oddCoreIn (le_normalizer (mem_inf.mp hu).1))
   calc L = oddResidualIn L := (oddResidualIn_eq_self_of_isPComponent hLa hLc).symm
     _ ≤ _ := by
@@ -317,7 +294,7 @@ theorem le_oddResidualIn_sup_oddCoreIn {a : G} {L P : Subgroup G} (hL : IsTwoCom
       have hgmem : g ∈ (L ⊓ centralizer (P : Set G)) ⊔
           (oddResidualIn (L ⊓ centralizer (P : Set G)) ⊔ oddCoreIn L) := by
         rw [show g = y * (y⁻¹ * g) by group]
-        exact mul_mem (mem_sup_left hy) (mem_sup_right (mem_sup_right hyg))
+        exact mul_mem (Subgroup.mem_sup_left hy) (Subgroup.mem_sup_right (Subgroup.mem_sup_right hyg))
       exact mem_of_two_element_of_mem_sup hA le_sup_left hgmem hg.2
 
 theorem oddResidualIn_inf_oddCoreIn_le {t : G} {L : Subgroup G}
@@ -336,7 +313,7 @@ theorem oddResidualIn_inf_oddCoreIn_le {t : G} {L : Subgroup G}
   have hUOodd : Odd (Nat.card ↥(U ⊔ Ot)) :=
     odd_card_sup_of_le_normalizer hUOt hUodd (odd_card_oddCoreOfCentralizer t)
   have hMU : M ≤ normalizer ((U ⊔ Ot : Subgroup G) : Set G) := fun m hm =>
-    mem_normalizer_sup (mem_normalizer_inf' (le_normalizer hm)
+    mem_normalizer_sup' (LocalAnalysis.WeakClosure81.seven_twelve_root_mem_normalizer_inf (le_normalizer hm)
       (mem_normalizer_oddCoreIn (le_normalizer (hML hm))))
       (mem_normalizer_oddCoreOfCentralizer (hMC hm))
   have hOU : Ot ≤ normalizer ((U ⊔ Ot : Subgroup G) : Set G) :=
@@ -344,12 +321,12 @@ theorem oddResidualIn_inf_oddCoreIn_le {t : G} {L : Subgroup G}
   have hLtN : Lt ≤ normalizer ((U ⊔ Ot : Subgroup G) : Set G) :=
     (footeFixed_le_oddResidualIn_sup L t).trans (sup_le hMU hOU)
   have hW : (U ⊔ Ot) ⊓ Lt ≤ oddCoreIn Lt :=
-    le_oddCoreIn inf_le_right (fun x hx => mem_normalizer_inf' (hLtN hx) (le_normalizer hx))
+    le_oddCoreIn inf_le_right (fun x hx => LocalAnalysis.WeakClosure81.seven_twelve_root_mem_normalizer_inf (hLtN hx) (le_normalizer hx))
       (Odd.of_dvd_nat hUOodd (card_dvd_of_le inf_le_left))
   have hOLt : oddCoreIn Lt ≤ Ot := UGSChain.map_pPrimeCore_le_of_isPComponent hLt.2.1 hLt.2.2
   have hMLt : M ≤ Lt := oddResidualIn_mono le_sup_left
   intro u hu
-  exact hOLt (hW (mem_inf.mpr ⟨mem_sup_left hu, hMLt (mem_inf.mp hu).1⟩))
+  exact hOLt (hW (mem_inf.mpr ⟨Subgroup.mem_sup_left hu, hMLt (mem_inf.mp hu).1⟩))
 
 theorem footeFixed_footeFixed_le (hLB : FooteLBalanceInput) {b c : G} {L : Subgroup G}
     (hb : orderOf b = 2) (hc : orderOf c = 2) (hbc : b * c = c * b)
@@ -368,11 +345,11 @@ theorem footeFixed_footeFixed_le (hLB : FooteLBalanceInput) {b c : G} {L : Subgr
   have hcp : IsPGroup 2 (zpowers c) :=
     IsPGroup.of_card (n := 1) (by rw [Nat.card_zpowers, hc, pow_one])
   have hAC : A ≤ (L ⊓ centralizer ({c} : Set G)) ⊔ Oc := fun u hu =>
-    mem_sup_left (mem_inf.mpr ⟨(mem_inf.mp (mem_inf.mp hu).1).1, (mem_inf.mp hu).2⟩)
+    Subgroup.mem_sup_left (mem_inf.mpr ⟨(mem_inf.mp (mem_inf.mp hu).1).1, (mem_inf.mp hu).2⟩)
   have hALc : A ≤ normalizer (Lc : Set G) := fun u hu =>
     mem_normalizer_oddResidualIn (le_normalizer (hAC hu))
   have hPY : zpowers c ≤ normalizer ((L ⊓ centralizer ({b} : Set G) : Subgroup G) : Set G) :=
-    zpowers_le.mpr (mem_normalizer_inf' hcL (mem_normalizer_centralizer_singleton hbc.symm))
+    zpowers_le.mpr (LocalAnalysis.WeakClosure81.seven_twelve_root_mem_normalizer_inf hcL (LocalAnalysis.GLTheoremA.S11.cfC_mem_normalizer_centralizer hbc.symm))
   have hPN : zpowers c ≤ normalizer (Ob : Set G) :=
     zpowers_le.mpr (mem_normalizer_oddCoreOfCentralizer hcb)
   have hYN : L ⊓ centralizer ({b} : Set G) ≤ normalizer (Ob : Set G) := fun u hu =>
@@ -382,11 +359,11 @@ theorem footeFixed_footeFixed_le (hLB : FooteLBalanceInput) {b c : G} {L : Subgr
     obtain ⟨hhLb, hhc⟩ := mem_inf.mp hh
     have hh1 : h ∈ (L ⊓ centralizer ({b} : Set G)) ⊔ Ob := oddResidualIn_le _ hhLb
     have hhP : h ∈ centralizer ((zpowers c : Subgroup G) : Set G) := by
-      rw [centralizer_zpowers_eq]; exact hhc
+      rw [centralizer_zpowers']; exact hhc
     obtain ⟨y, hy, hyh⟩ := exists_mem_inf_centralizer_of_mem_sup hcp hObodd hPY hPN hYN hh1 hhP
-    rw [centralizer_zpowers_eq] at hy hyh
+    rw [centralizer_zpowers'] at hy hyh
     rw [show h = y * (y⁻¹ * h) by group]
-    exact mul_mem (mem_sup_left hy) (mem_sup_right hyh)
+    exact mul_mem (Subgroup.mem_sup_left hy) (Subgroup.mem_sup_right hyh)
   refine (closure_le _).mpr fun g hg => ?_
   obtain ⟨hgmem, hg2⟩ := hg
   have hg1 : g ∈ A ⊔ ((Lc ⊔ Oc) ⊔ X) := by
@@ -395,15 +372,15 @@ theorem footeFixed_footeFixed_le (hLB : FooteLBalanceInput) {b c : G} {L : Subgr
         (le_sup_of_le_right (le_sup_of_le_left le_sup_right))
     exact hle hgmem
   have hAN1 : A ≤ normalizer (((Lc ⊔ Oc) ⊔ X : Subgroup G) : Set G) := fun u hu =>
-    mem_normalizer_sup (mem_normalizer_sup (hALc hu)
+    mem_normalizer_sup' (mem_normalizer_sup' (hALc hu)
         (mem_normalizer_oddCoreOfCentralizer (mem_inf.mp hu).2))
-      (mem_normalizer_inf' (mem_normalizer_oddCoreOfCentralizer (mem_inf.mp (mem_inf.mp hu).1).2)
+      (LocalAnalysis.WeakClosure81.seven_twelve_root_mem_normalizer_inf (mem_normalizer_oddCoreOfCentralizer (mem_inf.mp (mem_inf.mp hu).1).2)
         (le_normalizer (mem_inf.mp hu).2))
   have hRA : oddResidualIn A ≤ (Lc ⊔ Oc) ⊔ X :=
     (oddResidualIn_mono hAC).trans (le_sup_of_le_left le_sup_left)
   have hg3 := mem_of_two_element_of_mem_sup hAN1 hRA hg1 hg2
   have hXN : X ≤ normalizer ((Lc ⊔ Oc : Subgroup G) : Set G) := fun u hu =>
-    mem_normalizer_sup (oddCoreOfCentralizer_inf_le_normalizer hLB hb hbc hLc.2.1 hLc.2.2 hu)
+    mem_normalizer_sup' (oddCoreOfCentralizer_inf_le_normalizer hLB hb hbc hLc.2.1 hLc.2.2 hu)
       (mem_normalizer_oddCoreOfCentralizer (mem_inf.mp hu).2)
   have hg4 := mem_of_two_element_of_mem_sup hXN
     (by rw [oddResidualIn_eq_bot_of_odd hXodd]; exact bot_le)
@@ -480,8 +457,8 @@ theorem footeFixed_le_footeFixed_footeFixed {a b c : G} {L : Subgroup G}
     have hoMc : o ∈ Mc := by
       rw [show o = m'⁻¹ * (m' * o) by group]
       exact mul_mem (inv_mem (hMVMc hm')) hm
-    exact mul_mem (mem_sup_left hm')
-      (mem_sup_right (oddResidualIn_inf_oddCoreIn_le hLc (mem_inf.mpr ⟨hoMc, ho⟩)))
+    exact mul_mem (Subgroup.mem_sup_left hm')
+      (Subgroup.mem_sup_right (oddResidualIn_inf_oddCoreIn_le hLc (mem_inf.mpr ⟨hoMc, ho⟩)))
   have hMVLb : MV ≤ footeFixed L b ⊓ centralizer ({c} : Set G) := by
     refine le_inf ?_ ((oddResidualIn_le _).trans (inf_le_right.trans hCVc))
     exact (oddResidualIn_mono (inf_le_inf_left _ hCVb)).trans (oddResidualIn_mono le_sup_left)
@@ -489,7 +466,7 @@ theorem footeFixed_le_footeFixed_footeFixed {a b c : G} {L : Subgroup G}
   rw [SetLike.mem_coe, footeFixed_eq_oddResidualIn]
   apply mem_oddResidualIn _ hg.2
   have hAN : L ⊓ centralizer ({c} : Set G) ≤ normalizer ((Mc ⊔ Oc : Subgroup G) : Set G) :=
-    fun u hu => mem_normalizer_sup (mem_normalizer_oddResidualIn (le_normalizer hu))
+    fun u hu => mem_normalizer_sup' (mem_normalizer_oddResidualIn (le_normalizer hu))
       (mem_normalizer_oddCoreOfCentralizer (mem_inf.mp hu).2)
   have hle : (L ⊓ centralizer ({c} : Set G)) ⊔ Oc ≤ (L ⊓ centralizer ({c} : Set G)) ⊔ (Mc ⊔ Oc) :=
     sup_le_sup_left le_sup_right _
@@ -507,7 +484,7 @@ theorem footeFixed_le_oddResidualIn_sup_oddCoreIn {b : G} {L : Subgroup G}
   set Lb := footeFixed L b with hLbdef
   set Mb := oddResidualIn (L ⊓ centralizer ({b} : Set G)) with hMb
   have hO : Lb ⊓ Ob ≤ oddCoreIn Lb :=
-    le_oddCoreIn inf_le_left (fun x hx => mem_normalizer_inf' (le_normalizer hx)
+    le_oddCoreIn inf_le_left (fun x hx => LocalAnalysis.WeakClosure81.seven_twelve_root_mem_normalizer_inf (le_normalizer hx)
         (mem_normalizer_oddCoreOfCentralizer (hLb.2.1 hx)))
       (Odd.of_dvd_nat (odd_card_oddCoreOfCentralizer b) (card_dvd_of_le inf_le_right))
   have hMbOb : Mb ≤ normalizer (Ob : Set G) := fun m hm =>
@@ -519,7 +496,7 @@ theorem footeFixed_le_oddResidualIn_sup_oddCoreIn {b : G} {L : Subgroup G}
   have hmLb : m ∈ Lb := oddResidualIn_mono le_sup_left hm
   have hoO : o ∈ oddCoreIn Lb := hO (mem_inf.mpr
     ⟨by rw [show o = m⁻¹ * (m * o) by group]; exact mul_mem (inv_mem hmLb) hj, ho⟩)
-  exact mul_mem (mem_sup_left hm) (mem_sup_right hoO)
+  exact mul_mem (Subgroup.mem_sup_left hm) (Subgroup.mem_sup_right hoO)
 
 theorem mem_coreActionKernel_footeFixed {b c : G} {L : Subgroup G} (hbc : b * c = c * b)
     (hcL : c ∈ coreActionKernel L) (hLb : IsTwoComponentAt b (footeFixed L b)) :
@@ -529,9 +506,9 @@ theorem mem_coreActionKernel_footeFixed {b c : G} {L : Subgroup G} (hbc : b * c 
   set Mb := oddResidualIn (L ⊓ centralizer ({b} : Set G)) with hMb
   have hcb : c ∈ centralizer ({b} : Set G) := mem_centralizer_singleton_iff.mpr hbc.symm
   have hcLC : c ∈ normalizer ((L ⊓ centralizer ({b} : Set G) : Subgroup G) : Set G) :=
-    mem_normalizer_inf' hcL.1 (mem_normalizer_centralizer_singleton hbc.symm)
+    LocalAnalysis.WeakClosure81.seven_twelve_root_mem_normalizer_inf hcL.1 (LocalAnalysis.GLTheoremA.S11.cfC_mem_normalizer_centralizer hbc.symm)
   have hcLb : c ∈ normalizer (Lb : Set G) :=
-    mem_normalizer_oddResidualIn (mem_normalizer_sup hcLC (mem_normalizer_oddCoreOfCentralizer hcb))
+    mem_normalizer_oddResidualIn (mem_normalizer_sup' hcLC (mem_normalizer_oddCoreOfCentralizer hcb))
   have hcMb : c ∈ normalizer (Mb : Set G) := mem_normalizer_oddResidualIn hcLC
   obtain ⟨hO, hLbM⟩ := footeFixed_le_oddResidualIn_sup_oddCoreIn hLb
   have hMbOLb : Mb ≤ normalizer ((oddCoreIn Lb : Subgroup G) : Set G) := fun m hm =>
@@ -582,7 +559,7 @@ theorem exists_quotient_mulEquiv_footeFixed {a b : G} {L : Subgroup G}
   have hsup1 : Mb ⊔ oddCoreIn L = L := by
     refine le_antisymm (sup_le hMbL (map_subtype_le _)) ?_
     have h := le_oddResidualIn_sup_oddCoreIn hL hbp (zpowers_le.mpr hbL)
-    rwa [centralizer_zpowers_eq] at h
+    rwa [centralizer_zpowers'] at h
   obtain ⟨-, hLbM⟩ := footeFixed_le_oddResidualIn_sup_oddCoreIn hLb
   have hsup2 : Mb ⊔ oddCoreIn Lb = Lb := le_antisymm (sup_le hMbLb (map_subtype_le _)) hLbM
   obtain ⟨-, e₁, he₁⟩ := restriction_quotient_mulEquiv hMbL hsup1
@@ -597,10 +574,10 @@ theorem exists_quotient_mulEquiv_footeFixed {a b : G} {L : Subgroup G}
   refine ⟨φ, hφ1, ?_⟩
   rintro d ⟨hdL, hdb⟩ x x' y y' hx' hy' hxy
   have hdLC : d ∈ normalizer ((L ⊓ centralizer ({b} : Set G) : Subgroup G) : Set G) :=
-    mem_normalizer_inf' hdL (le_normalizer hdb)
+    LocalAnalysis.WeakClosure81.seven_twelve_root_mem_normalizer_inf hdL (le_normalizer hdb)
   have hdMb : d ∈ normalizer (Mb : Set G) := mem_normalizer_oddResidualIn hdLC
   have hdLb : d ∈ normalizer (Lb : Set G) :=
-    mem_normalizer_oddResidualIn (mem_normalizer_sup hdLC (mem_normalizer_oddCoreOfCentralizer hdb))
+    mem_normalizer_oddResidualIn (mem_normalizer_sup' hdLC (mem_normalizer_oddCoreOfCentralizer hdb))
   have hMbOL : Mb ≤ normalizer ((oddCoreIn L : Subgroup G) : Set G) := fun u hu =>
     mem_normalizer_oddCoreIn (le_normalizer (hMbL hu))
   have hx : (x : G) ∈ Mb ⊔ oddCoreIn L := hsup1.symm.le x.2

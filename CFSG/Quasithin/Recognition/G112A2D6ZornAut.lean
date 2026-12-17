@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Quasithin.Recognition.G112A2D6ZornFin
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -34,18 +35,6 @@ theorem z6_aut_of_mem {g : z6O ≃ₗ[ZMod 2] z6O} (hg : g ∈ quasithinG2 (ZMod
     show g.symm (quasithinZornMul x y) = quasithinZornMul (g.symm x) (g.symm y)
     rw [← h1]
     exact LinearEquiv.symm_apply_apply g _
-
-theorem z6_commutator_le_G2 :
-    ⁅quasithinG2 (ZMod 2), quasithinG2 (ZMod 2)⁆ ≤ quasithinG2 (ZMod 2) := by
-  refine Subgroup.commutator_le.mpr fun a ha b hb => ?_
-  rw [commutatorElement_def]
-  exact (quasithinG2 (ZMod 2)).mul_mem
-    ((quasithinG2 (ZMod 2)).mul_mem ((quasithinG2 (ZMod 2)).mul_mem ha hb)
-      ((quasithinG2 (ZMod 2)).inv_mem ha)) ((quasithinG2 (ZMod 2)).inv_mem hb)
-
-theorem z6_neg_eq (c : ZMod 2) : -c = c := by
-  revert c
-  decide
 
 theorem z6_aut_one {g : z6O ≃ₗ[ZMod 2] z6O} (hg : z6Aut g) : g z6One = z6One := by
   have hL : ∀ w, quasithinZornMul (g z6One) w = w := by
@@ -96,7 +85,7 @@ theorem z6_aut_tr_nrm {g : z6O ≃ₗ[ZMod 2] z6O} (hg : z6Aut g) (x : z6O) :
   have hx := hg x x
   rw [z6_sq', map_add, map_smul, map_smul, hg1, z6_sq'] at hx
   generalize hy : g x = y at hx ⊢
-  rcases z6_zmod2 (z6Tr x) with ht | ht <;> rcases z6_zmod2 (z6Tr y) with ht' | ht'
+  rcases zmod2_cases (z6Tr x) with ht | ht <;> rcases zmod2_cases (z6Tr y) with ht' | ht'
   ·
     rw [ht, ht'] at hx
     simp only [zero_smul, zero_add] at hx

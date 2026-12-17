@@ -45,7 +45,6 @@ public import CFSG.HardMathSupport.Solomon.Coordinator.ChevQ.E6ThreeTwNotAll24Pl
 public import CFSG.HardMathSupport.Solomon.Coordinator.ChevQ.E6ThreeTwNotAll24Red
 public import CFSG.HardMathSupport.Solomon.Coordinator.ChevQ.KS.ExactSU
 public import CFSG.HardMathSupport.Solomon.Coordinator.LieComp.Exc.Basic
-public import CFSG.HardMathSupport.Solomon.Coordinator.LieComp.Exc.Certs
 public import CFSG.HardMathSupport.Solomon.Coordinator.LieComp.Exc.KacDAll
 public import CFSG.LieType.SeitzGeneration.SeitzStatus
 public import CFSG.LocalAnalysis.ComponentClassification.ExcSelectorEvenTriality
@@ -80,7 +79,6 @@ public import CFSG.Quasithin.Background.C1PackS15212C
 public import CFSG.Quasithin.Background.C1PackS1531Top
 public import CFSG.Quasithin.Background.C2PushThree
 public import CFSG.Quasithin.Background.D2Cyclic
-public import CFSG.Quasithin.Background.E3
 public import CFSG.Quasithin.Background.E3Nprime
 public import CFSG.Quasithin.Background.E3Uniq
 public import CFSG.Quasithin.Background.F918H5
@@ -112,9 +110,10 @@ public import CFSG.Quasithin.Vol2.Ch3Sec3Lem3324X
 public import CFSG.Quasithin.Vol2.Ch3Sec3Lem3329
 public import CFSG.Quasithin.Vol2.Ch3Sec3Lem3330
 public import CFSG.RankThree.PartOne.KLR.SL2Gen
-public import Certificates.Certificate10050
 public import Certificates.Certificate8117
 import CFSG.LocalAnalysis.GLTheoremA.CatA.Y10R165ExcTwE6One14
+public import CFSG.RankThree.PartOne.KE.TitsFiveCheckInputs
+import CFSG.Mathlib.Algebra.Field.Defs
 
 public section
 
@@ -424,7 +423,7 @@ private theorem exists_antiIdSL_cocycle_of_conj
   let J : Matrix (Fin 6) (Fin 6) Ω := E6GraphLevi.antiId Ω
   have hJdet : J.det = 1 := by
     dsimp [J]
-    exact eq_one_of_mul_self_eq_one_of_two_eq_zero (CharP.cast_eq_zero Ω 2)
+    exact eq_one_of_mul_self_eq_one_char_two (CharP.cast_eq_zero Ω 2)
       (E6GraphLevi.det_antiId_sq (E := Ω))
   let J6 : SL(6, Ω) := ⟨J, hJdet⟩
   have hJ6coe : (J6 : Matrix (Fin 6) (Fin 6) Ω) = E6GraphLevi.antiId Ω := rfl
@@ -744,7 +743,7 @@ theorem exists_standardSU6Frame_of_original_data {Ω : Type} [Field Ω] [IsAlgCl
     rw [hpow, Units.val_inv_eq_inv_val]
   have hBord : orderOf (Matrix.SpecialLinearGroup.map (algebraMap k F) Q) =
       Nat.card k + 1 := by
-    rw [orderOf_injective _ (CFSG.SeitzReduction.F4Pilot.SL2_map_injective (algebraMap k F)), hQ]
+    rw [orderOf_injective _ (SL2_map_injective (algebraMap k F)), hQ]
   have hlord : orderOf l = Nat.card k + 1 := by
     rw [← CFSG.SeitzReduction.F4Pilot.orderOf_HSL, ← hP]
     have hsem : SemiconjBy P2⁻¹ (Matrix.SpecialLinearGroup.map (algebraMap k F) Q)
@@ -948,8 +947,8 @@ theorem exists_standardSU6Frame_of_original_data {Ω : Type} [Field Ω] [IsAlgCl
     exact (hW Y).trans (congrArg ψ (hWhom_apply Y))
   have hcomp_conj : (conjSLn P6Ω⁻¹).comp (conjSLn P6Ω) = MonoidHom.id _ := by
     ext Y
-    rw [MonoidHom.comp_apply, MonoidHom.id_apply, ← CFSG.HardMathSupport.Solomon.Coordinator.ChevQ.E6Three.KSGen.conjSLn_mul_apply]
-    rw [inv_mul_cancel, CFSG.HardMathSupport.Solomon.Coordinator.ChevQ.E6Three.KSGen.conjSLn_one_apply]
+    rw [MonoidHom.comp_apply, MonoidHom.id_apply, ← RankThree.Classical2.conjSLn_mul]
+    rw [inv_mul_cancel, RankThree.Classical2.conjSLn_one]
   have hmap_id : ∀ (K : Subgroup (SL(6, Ω))),
       K.map (MonoidHom.id _) = K := by
     intro K

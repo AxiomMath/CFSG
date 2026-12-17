@@ -85,7 +85,7 @@ theorem Ctx.card_W₂ [Finite V] (c : Ctx Γ L W₁ W₂ s) : Nat.card W₂ = 16
   norm_num
 
 theorem Ctx.rk_V [Finite V] (c : Ctx Γ L W₁ W₂ s) (hinf : W₁ ⊓ W₂ = ⊥) : rk V = 8 := by
-  have := rk_eq_add_of_decomp c.hsup hinf
+  have := B5.rk_eq_of_direct c.hsup hinf
   have h2 := c.rk_W₂
   have h1 := c.hrk
   omega

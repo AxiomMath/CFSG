@@ -16,7 +16,7 @@ theorem IsInvolutionMember.of_weakMember {F : Type*} [Field F] [Finite F] {G : T
   obtain ⟨e⟩ := h.nonempty_equiv
   have hc := h.isCentralInvolution
   exact ⟨h.perfect.commutator_eq_top,
-    Components.quasisimple_of_equiv e (isQuasisimple_specialLinearGroup_two h4), z, hc.mem, hc.sq,
+    Open.IsQuasisimple.of_mulEquiv e (isQuasisimple_specialLinearGroup_two h4), z, hc.mem, hc.sq,
     hc.central, h.subnormal⟩
 
 section WeakFrame

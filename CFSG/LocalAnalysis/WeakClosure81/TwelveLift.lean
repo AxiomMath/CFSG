@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.WeakClosure81.TwelveRankOne
 public import CFSG.LocalAnalysis.WeakClosure81.TwelveEightA
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -27,12 +28,6 @@ theorem map_odd_part_eq {G Y : Type} [Group G] [Group Y] (π : G →* Y) {c w y 
   have hw1 : π w = 1 := orderOf_eq_one_iff.mp h1
   rw [hc, map_mul, hw1, one_mul]
 
-private theorem b12_TwelveLift_eq_one_of_mul_self_of_odd {Y : Type} [Group Y] {v : Y}
-    (hv : v * v = 1) (hodd : Odd (orderOf v)) : v = 1 := by
-  have hdvd : orderOf v ∣ 2 := orderOf_dvd_of_pow_eq_one (by rw [pow_two]; exact hv)
-  exact orderOf_eq_one_iff.mp
-    (Nat.eq_one_of_dvd_coprimes (Nat.coprime_two_right.mpr hodd) dvd_rfl hdvd)
-
 section PartTwo
 
 variable {G : Type} [Group G] [Finite G] {A M : Subgroup G} {n : ℕ}
@@ -55,12 +50,12 @@ theorem Setting12Two.exists_lift (h : Setting12Two A M n)
   have hu1 : u ≠ 1 := by
     intro hu_eq
     have hoddv : Odd (orderOf v) := by rwa [hu_eq, one_mul] at huv
-    have hv1 : v = 1 := b12_TwelveLift_eq_one_of_mul_self_of_odd hv hoddv
+    have hv1 : v = 1 := eq_one_of_mul_self_of_odd_orderOf hv hoddv
     exact huv1 (by rw [hu_eq, hv1, one_mul])
   have hv1 : v ≠ 1 := by
     intro hv_eq
     have hoddu : Odd (orderOf u) := by rwa [hv_eq, mul_one] at huv
-    have hu1' : u = 1 := b12_TwelveLift_eq_one_of_mul_self_of_odd hu hoddu
+    have hu1' : u = 1 := eq_one_of_mul_self_of_odd_orderOf hu hoddu
     exact huv1 (by rw [hu1', hv_eq, one_mul])
   obtain ⟨xb, hxb⟩ := isConj_iff.mp (rankOne_isConj_of_involutions h.type hu hu1 hpa2 hpa1)
   set v' : G ⧸ CFSG.Quasithin.kerIn M ⊤ := xb * v * xb⁻¹ with hv'def
@@ -117,7 +112,7 @@ theorem Setting12Two.exists_lift (h : Setting12Two A M n)
       simp only [map_mul, map_inv]
       rw [hcc]
       group
-    exact huv1 (b12_TwelveLift_eq_one_of_mul_self_of_odd hsq huv)
+    exact huv1 (eq_one_of_mul_self_of_odd_orderOf hsq huv)
   exact ⟨a, g, x, ha, haK, hgM_not, hmain⟩
 
 theorem Setting12Two.exists_odd_part_lift (h : Setting12Two A M n)

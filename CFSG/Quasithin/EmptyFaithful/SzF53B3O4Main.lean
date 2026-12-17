@@ -16,9 +16,6 @@ namespace F53B3.NoEO
 
 variable {G : Type} [Group G]
 
-theorem oTwoUpper_le_oTwoRes (H : Subgroup G) : oTwoUpper H ≤ oTwoRes H :=
-  Subgroup.closure_mono fun x hx => ⟨hx.1, orderOf x, hx.2, pow_orderOf_eq_one x⟩
-
 variable [Finite G]
 
 theorem pow_mul_card_le_of_between {H U W N : Subgroup G} {n : ℕ}
@@ -42,7 +39,7 @@ theorem no_E_core_orth {H S E V Z : Subgroup G}
     (Subgroup.mem_normalizer_iff.mp (hE.normal hh) e).mp he
   have hEnorm : IsNormalIn H E E := ⟨le_rfl, normE⟩
   have hEab : ∀ x ∈ E, ∀ y ∈ E, x * y = y * x := fun x hx y hy =>
-    isElemAbelian_comm hE.abelian hx hy
+    StandardType.a8nr_comm_of_mem hE.abelian hx hy
   set K : Subgroup G := pCoreOf 2 H ⊓ Subgroup.centralizer (V : Set G) with hKdef
   have hVK : V ≤ K := fun v hv =>
     ⟨hF.V_le_Q hv, Subgroup.mem_centralizer_iff.mpr fun w hw => hF.comm_V w hw v hv⟩
@@ -57,7 +54,7 @@ theorem no_E_core_orth {H S E V Z : Subgroup G}
       _ = (g * k * g⁻¹) * v := by group
   have hK16 : K.relIndex (pCoreOf 2 H) ≤ 16 := hF.relIndex_le_sixteen
   have hcommK : ∀ N : Subgroup G, N ≤ K → ⁅N, oTwoUpper H⁆ ≤ V := fun N hN =>
-    (Subgroup.commutator_mono hN (oTwoUpper_le_oTwoRes H)).trans hK
+    (Subgroup.commutator_mono hN (NoE.oTwoUpper_le_oTwoRes H)).trans hK
   have hcommE : ∀ N : Subgroup G, N ≤ E → ⁅N, oTwoUpper H⁆ ≤ E := fun N hN =>
     (Subgroup.commutator_mono hN le_rfl).trans
       (F112W.commutator_le_self_of_le_normalizer ((oTwoUpper_le H).trans hE.normal))

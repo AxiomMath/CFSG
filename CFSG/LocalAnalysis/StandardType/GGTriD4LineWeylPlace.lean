@@ -101,7 +101,7 @@ theorem triD4Line_mem_of_order_nine
     intro x hx
     exact ((Subgroup.mem_centralizer_iff.mp (hle hx)) D.z₀ (Set.mem_singleton _)).symm
   obtain ⟨hH_elem, hH_card⟩ :=
-    CFSG.StandardType.isElemAbelian_sup_zpowers_of_card (p := 3) Nat.prime_three hE hk2 hzp hzE hz
+    LocalAnalysis.GLTheoremA.isElemAbelian_sup_zpowers_of_card (p := 3) Nat.prime_three hE hk2 hzp hzE hz
   have hH'_elem : CFSG.Open.IsElemAbelian 3
       ((E ⊔ Subgroup.zpowers D.z₀).map e.toMonoidHom) :=
     CFSG.Open.IsElemAbelian.map hH_elem e.toMonoidHom

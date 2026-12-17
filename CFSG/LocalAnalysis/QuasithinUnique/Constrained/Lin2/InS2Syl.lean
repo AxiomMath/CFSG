@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Lin2.InS2Blocks
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Cyclic.Subgroup
 
 public section
 
@@ -53,8 +55,8 @@ theorem R_eq_sup : thompsonJ S = ((thompsonJ S ⊓ L) ⊔ (thompsonJ S ⊓ conjR
       B.R_eq_sup₂ ▸ he.1
     have hN : (thompsonJ S ⊓ Subgroup.centralizer ((conjR L t : Subgroup G) : Set G)) ≤
         Subgroup.normalizer ((thompsonJ S ⊓ conjR L t : Subgroup G) : Set G) :=
-      le_normalizer_of_commute fun a ha b hb => Subgroup.mem_centralizer_iff.1 hb.2 a ha.2
-    obtain ⟨k, hk, e₂, he₂, rfl⟩ := (mem_sup_iff_of_le_normalizer hN).1 heR
+      le_normalizer_of_elementwise_commute fun a ha b hb => Subgroup.mem_centralizer_iff.1 hb.2 a ha.2
+    obtain ⟨k, hk, e₂, he₂, rfl⟩ := (SignalizerFunctorTheorem.McBride.Near.mem_sup_iff_mul_of_le_normalizer' hN).1 heR
     have hkc : ∀ a ∈ L, a * k = k * a := fun a ha => B.comm_elem a ha k hk.2
     have he₂L : ∀ a ∈ L, a * e₂ = e₂ * a := by
       intro a ha
@@ -81,7 +83,7 @@ theorem isSylowTwoOf_R₁R₂ :
     IsSylowTwoOf ((thompsonJ S ⊓ L) ⊔ (thompsonJ S ⊓ conjR L t)) (conjJoin S L) := by
   rw [B.hjoin]
   exact isSylowTwoOf_sup B.L_le_normalizer_L₂ B.L_inf_L₂
-    (le_normalizer_of_commute fun a ha b hb => (B.comm_elem b hb.2 a ha.2).symm)
+    (le_normalizer_of_elementwise_commute fun a ha b hb => (B.comm_elem b hb.2 a ha.2).symm)
     B.isSylowTwoOf_R₁ B.isSylowTwoOf_R₂
 
 theorem isSylowTwoOf_S_inf_L₀ : IsSylowTwoOf (S ⊓ conjJoin S L) (conjJoin S L) :=
@@ -91,8 +93,8 @@ theorem isSylowTwoOf_S_inf_L₀ : IsSylowTwoOf (S ⊓ conjJoin S L) (conjJoin S 
 
 theorem S_inf_L₀_eq : S ⊓ conjJoin S L = (thompsonJ S ⊓ L) ⊔ (thompsonJ S ⊓ conjR L t) := by
   have hle : (thompsonJ S ⊓ L) ⊔ (thompsonJ S ⊓ conjR L t) ≤ S ⊓ conjJoin S L := by
-    refine sup_le (le_inf ((inf_le_left.trans (thompsonJ_le_self S)))
-      (inf_le_right.trans (B.hjoin ▸ le_sup_left))) (le_inf (inf_le_left.trans (thompsonJ_le_self S))
+    refine sup_le (le_inf ((inf_le_left.trans (Setup.Campbell.thompsonJ_le_self' S)))
+      (inf_le_right.trans (B.hjoin ▸ le_sup_left))) (le_inf (inf_le_left.trans (Setup.Campbell.thompsonJ_le_self' S))
       (inf_le_right.trans (B.hjoin ▸ le_sup_right)))
   exact B.isSylowTwoOf_R₁R₂.eq_of_le hle inf_le_right (B.cs.sylow.isPGroup.to_le inf_le_left)
 
@@ -115,7 +117,7 @@ theorem D_le_normalizer_R : D ≤ Subgroup.normalizer (thompsonJ S : Set G) := b
   have hP := conjR_eq_of_mem_normalizer (B.D_le_normalizer_P hd)
   have hDC : D ≤ Subgroup.normalizer
       ((thompsonJ S ⊓ Subgroup.centralizer (conjJoin S L : Set G) : Subgroup G) : Set G) :=
-    le_normalizer_of_commute fun a ha b hb => (B.D_comm_C hb ha.2).symm
+    le_normalizer_of_elementwise_commute fun a ha b hb => (B.D_comm_C hb ha.2).symm
   have hC := conjR_eq_of_mem_normalizer (hDC hd)
   rw [← conjR_eq_self_iff]
   have h1 : conjR (thompsonJ S) d = conjR ((S ⊓ conjJoin S L) ⊔

@@ -178,7 +178,7 @@ private theorem twE6A5_core
       v₀ • permLattice TwistTag.E6.perm δ = -δ := by
     intro δ
     exact (twE6W0_smul (permLattice CFSG.RankThree.E6.e6Rho δ)).trans
-      (congrArg Neg.neg (TwistedDiag.permLattice_permLattice' δ))
+      (congrArg Neg.neg (CFSG.RankThree.E6.permLattice_e6Rho_e6Rho δ))
   let g' : ModGL TwistTag.E6.tag (AlgebraicClosure K) := g
   have hlang : twistHom TwistTag.E6 (AlgebraicClosure K) Fr g' =
       g' * canonicalRep (coxeterSystem TwistTag.E6.tag) (AlgebraicClosure K) v₀ :=

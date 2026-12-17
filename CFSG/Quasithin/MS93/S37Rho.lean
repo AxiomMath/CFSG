@@ -1,6 +1,9 @@
 module
 
 public import CFSG.Quasithin.MS93.S37Lift
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Open.LocalVocabulary_7
 
 public section
 
@@ -39,12 +42,12 @@ theorem hMU : M ≤ Subgroup.normalizer (Uq M T L : Set G) := le_normalizer_Uq C
 
 theorem hMA : M ≤ Subgroup.normalizer
     ((Uq M T L ⊓ Subgroup.centralizer (L : Set G) : Subgroup G) : Set G) :=
-  le_normalizer_inf C.hMU (le_normalizer_centralizer C.h.le_normalizer)
+  le_normalizer_inf' C.hMU (le_normalizer_centralizer_of_le_normalizer C.h.le_normalizer)
 
 noncomputable abbrev act {x : G} (hx : x ∈ M) : V4 F →+ V4 F := C.N.act C.hMU C.hMA hx
 
 theorem act_of_mem_pCore {x : G} (hx : x ∈ pCoreOf 2 M) (v : V4 F) :
-    C.act (pCoreOf_le' M hx) v = v := by
+    C.act (LocalAnalysis.UniquenessCase.UC22.uc22p20b_pCoreOf_le M hx) v = v := by
   obtain ⟨u, rfl⟩ := C.N.co_surj v
   refine C.N.act_co C.hMU C.hMA _ ?_
   have hc := Subgroup.mem_centralizer_iff.1 (Subgroup.centralizer_le (Uq_le_Z0q C.h.L_le)
@@ -52,7 +55,7 @@ theorem act_of_mem_pCore {x : G} (hx : x ∈ pCoreOf 2 M) (v : V4 F) :
   rw [← hc, mul_inv_cancel_right]
 
 theorem le_sup_normalizer : L ≤ Subgroup.normalizer (pCoreOf 2 M : Set G) :=
-  C.h.L_le.trans (le_normalizer_pCoreOf M)
+  C.h.L_le.trans (AGLEmbeddingD2.le_normalizer_twoCore M)
 
 theorem exists_mul_of_mem_sup {x : G} (hx : x ∈ L ⊔ pCoreOf 2 M) :
     ∃ l ∈ L, ∃ q ∈ pCoreOf 2 M, l * q = x := by
@@ -61,16 +64,16 @@ theorem exists_mul_of_mem_sup {x : G} (hx : x ∈ L ⊔ pCoreOf 2 M) :
   obtain ⟨l, hl, q, hq, rfl⟩ := hx
   exact ⟨l, hl, q, hq, rfl⟩
 
-theorem sup_le_M : L ⊔ pCoreOf 2 M ≤ M := sup_le C.h.L_le (pCoreOf_le' M)
+theorem sup_le_M : L ⊔ pCoreOf 2 M ≤ M := sup_le C.h.L_le (LocalAnalysis.UniquenessCase.UC22.uc22p20b_pCoreOf_le M)
 
 theorem exists_act_eq_mat {x : G} (hx : x ∈ L ⊔ pCoreOf 2 M) :
     ∃ g : Sp4 F, ∀ v : V4 F, C.act (C.sup_le_M hx) v = mat g *ᵥ v := by
   obtain ⟨l, hl, q, hq, rfl⟩ := C.exists_mul_of_mem_sup hx
   refine ⟨C.α ⟨l, hl⟩, fun v => ?_⟩
-  have h1 := congrArg (fun f => f v) (C.N.act_mul C.hMU C.hMA (C.h.L_le hl) (pCoreOf_le' M hq))
+  have h1 := congrArg (fun f => f v) (C.N.act_mul C.hMU C.hMA (C.h.L_le hl) (LocalAnalysis.UniquenessCase.UC22.uc22p20b_pCoreOf_le M hq))
   simp only [AddMonoidHom.comp_apply] at h1
   rw [show C.act (C.sup_le_M hx) = C.N.act C.hMU C.hMA (M.mul_mem (C.h.L_le hl)
-      (pCoreOf_le' M hq)) from C.N.act_congr C.hMU C.hMA rfl _ _]
+      (LocalAnalysis.UniquenessCase.UC22.uc22p20b_pCoreOf_le M hq)) from C.N.act_congr C.hMU C.hMA rfl _ _]
   rw [h1, C.act_of_mem_pCore hq, C.N.act_of_mem C.hMU C.hMA (C.h.L_le hl) hl, C.N_α]
 
 noncomputable def rhoFun (x : ↥(L ⊔ pCoreOf 2 M)) : Sp4 F :=

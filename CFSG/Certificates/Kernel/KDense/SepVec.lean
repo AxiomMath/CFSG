@@ -4,6 +4,10 @@ public import CFSG.Certificates.Kernel.KDense.Planes15Sound
 public import CFSG.Certificates.Kernel.KDense.SepSpread
 public import CFSG.YGroups.Y443.Native.Witness
 public import CFSG.Certificates.Kernel.Trace6091.TwinEq
+import CFSG.Init.Data.Nat.Basic
+import CFSG.Init.Prelude
+import CFSG.Mathlib.Data.Bool.Basic
+import CFSG.Shared.Certificates.Kernel.KDense.SepSpread
 
 public section
 
@@ -49,18 +53,6 @@ theorem testBit_rec24 {V : ℕ → ℕ} (hV : ∀ k, V k < 16) {N l i : ℕ} (hl
     rw [testBit_shl4 (hV l) l l i hi]
     simp [h]
 
-theorem blt_t {a b : ℕ} (h : a < b) : Nat.blt a b = true := by simpa using h
-
-theorem blt_f {a b : ℕ} (h : b ≤ a) : Nat.blt a b = false := by
-  cases hc : Nat.blt a b
-  · rfl
-  · have : a < b := by simpa using hc
-    omega
-
-theorem brec_t (a b : ℕ) : Bool.rec (motive := fun _ => ℕ) a b true = b := rfl
-
-theorem brec_f (a b : ℕ) : Bool.rec (motive := fun _ => ℕ) a b false = a := rfl
-
 theorem andB_t (b : Bool) : andB true b = b := rfl
 
 theorem land_low {x k : ℕ} : Nat.land x (2 ^ k - 1) = x % 2 ^ k := by
@@ -79,11 +71,8 @@ theorem shr5 {t i : ℕ} (hi : i < 32) : Nat.shiftRight (32 * t + i) (nat_lit 5)
   rw [e] at h
   exact h.trans (by omega)
 
-theorem beq_dec (a b : ℕ) : Nat.beq a b = decide (a = b) := by
-  rw [Bool.eq_iff_iff, Nat.beq_eq, decide_eq_true_iff]
-
 theorem bitN_dec (x i : ℕ) : Nat.beq (bitN x i) (nat_lit 1) = x.testBit i := by
-  rw [P15.bitN_eq']
+  rw [Trace6091.bitN_eq]
   cases x.testBit i <;> rfl
 
 theorem wordT_testBit (a k : ℕ) : (wordT a).testBit k = (Native.wordN a).testBit k := by
@@ -124,7 +113,7 @@ theorem odd_core {neg : ℕ → ℕ → ℕ} (hneg : negF = neg) {t i N l j : �
     intro k
     have e : Nat.shiftLeft t (nat_lit 1) = 2 * t := by
       rw [nshl, Nat.shiftLeft_eq, pow_one, Nat.mul_comm]
-    rw [negF_eq, bitN_dec, beq_dec, e]
+    rw [negF_eq, bitN_dec, cen_beq, e]
     unfold vOdd
     cases hw : (wordT (2 * t)).testBit k <;> by_cases hk : k = i <;> simp [hk]
   have hV : ∀ k, negF (bitN (wordT (Nat.shiftLeft t (nat_lit 1))) k)
@@ -168,7 +157,7 @@ theorem oct_core {w d N l j : ℕ} (hl : l < N) (hj : j < 4) :
   have key : ∀ k, Nat.mod (Nat.sub (Nat.add (nat_lit 15) (Nat.mul (nat_lit 2) (bitN w k)))
       (Nat.mul (nat_lit 4) (bitN d k))) (nat_lit 15) = vOct w d k := by
     intro k
-    rw [P15.bitN_eq', P15.bitN_eq']
+    rw [Trace6091.bitN_eq, Trace6091.bitN_eq]
     unfold vOct
     cases w.testBit k <;> cases d.testBit k <;> rfl
   have hV : ∀ k, Nat.mod (Nat.sub (Nat.add (nat_lit 15) (Nat.mul (nat_lit 2) (bitN w k)))
@@ -242,7 +231,7 @@ theorem svRec_pair (OCT : ℕ) {e a b : ℕ} (he : e < 2) (hab : a < b) (hb : b 
     have := land31 (t := e) (i := a) (by omega)
     exact this
   have h2 : bitN (32 * (32 * e + a) + b) (nat_lit 10) = e := by
-    rw [P15.bitN_eq', Nat.toNat_testBit]
+    rw [Trace6091.bitN_eq, Nat.toNat_testBit]
     have e1 : (2 : ℕ) ^ 10 = 1024 := by norm_num
     rw [e1]
     omega
@@ -258,9 +247,6 @@ theorem svRec_pair (OCT : ℕ) {e a b : ℕ} (he : e < 2) (hab : a < b) (hb : b 
   rw [h1, land31 (t := 32 * e + a) (i := b) (by omega), h2, hp1]
   rw [blt_t hab, blt_t hb', andB_t, andB_t, brec_t (nat_lit 0)]
   exact pair_core he hab hj
-
-theorem wordT_eqN (a : ℕ) : wordT a = Native.wordN a := by
-  rw [CFSG.KC.Trace6091.wordT_eq, native_wordN]
 
 theorem svRec_entry {OCT : ℕ} (h1 : octOK OCT = true) {q : ℕ}
     (hq : q < 98280) {l : ℕ} (hl : l < 24) :

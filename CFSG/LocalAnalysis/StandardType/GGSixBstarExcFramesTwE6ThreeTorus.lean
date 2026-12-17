@@ -14,8 +14,6 @@ public import CFSG.LieType.Multipliers.U43Action
 public import CFSG.LieType.Multipliers.U43BridgeInputs
 public import CFSG.LieType.Multipliers.U62Action
 public import CFSG.LieType.Multipliers.U62Bridge
-public import CFSG.LieType.Multipliers.U62Kernel
-public import CFSG.LocalAnalysis.EvenSmallLie.OmegaEight.NativeCheckBase
 public import CFSG.LocalAnalysis.EvenSmallLie.OmegaEight.NativeModel
 public import CFSG.LocalAnalysis.EvenSmallLie.Sp6JCondition
 public import CFSG.LocalAnalysis.SectionRank.Sporadic.TitsGen
@@ -25,7 +23,6 @@ public import CFSG.Monster.B.TwoA.Amalgam.Data
 public import CFSG.Monster.B.TwoA.Sp8.Par1
 public import CFSG.Monster.B.TwoA.Unitary.LinThree
 public import CFSG.RankThree.Chevalley.SteinbergBIE7ThreeA1
-public import CFSG.RankThree.PartOne.KD4T.Certs
 public import CFSG.RankThree.Theta.ThreeComponentOrbitCover
 public import CFSG.Sporadic.Presentation.Common
 public import CFSG.Sporadic.SmallOddCore.CheckSpec
@@ -35,23 +32,11 @@ public import Certificates.Certificate10006
 public import Certificates.Certificate10007
 public import Certificates.Certificate10008
 public import Certificates.Certificate10009
-public import Certificates.Certificate10010
 public import Certificates.Certificate10012
-public import Certificates.Certificate10013
-public import Certificates.Certificate10014
-public import Certificates.Certificate10016
 public import Certificates.Certificate10018
-public import Certificates.Certificate12041
 public import Certificates.Certificate12042
-public import Certificates.Certificate12043
-public import Certificates.Certificate12044
-public import Certificates.Certificate12045
-public import Certificates.Certificate12046
 public import Certificates.Certificate16015
 public import Certificates.Certificate16040
-public import Certificates.Certificate2154
-public import Certificates.Certificate2157
-public import Certificates.Certificate2267
 public import Certificates.Certificate2326
 public import Certificates.Certificate3006
 public import Certificates.Certificate3007
@@ -62,6 +47,17 @@ public import Certificates.Certificate3082
 public import Certificates.Certificate3083
 public import Certificates.Certificate8033
 public import Certificates.Certificate9130
+public import CFSG.LieType.Multipliers.F42Data
+public import CFSG.LieType.Multipliers.G24Data
+public import CFSG.LieType.Multipliers.U43Kernel
+public import CFSG.Sporadic.Schreier.Co3FirstCheckInputs
+public import CFSG.Sporadic.Schreier.Co3OrbitZCheckInputs
+public import Certificates.Certificate10017
+public import Certificates.Certificate2264
+public meta import Certificates.Certificate2264
+public meta import Certificates.Data.CFSGNative.SectionRank.TitsChain
+import CFSG.Mathlib.Algebra.Ring.Parity
+import CFSG.Shared.Mathlib.GroupTheory.Perm.Cycle.Type_2
 
 public section
 
@@ -99,7 +95,7 @@ theorem zetaVec_cartanChar {K : Type} [Field K] {ζ : Kˣ} (hζ : ζ ^ 3 = 1)
 private theorem three_dvd_two_pow_sub_one_of_not_dvd_add_one {f : ℕ}
     (h3 : ¬ 3 ∣ 2 ^ f + 1) : 3 ∣ 2 ^ f - 1 := by
   have hfe : Even f := Nat.not_odd_iff_even.mp fun hodd =>
-    h3 (UnitaryCenter.three_dvd_two_pow_add_one_of_odd hodd)
+    h3 (three_dvd_two_pow_add_one hodd)
   obtain ⟨m, rfl⟩ := hfe
   have h4 : 3 ∣ 4 ^ m - 1 := by simpa using Nat.sub_dvd_pow_sub_pow 4 1 m
   have hqeq : 2 ^ (m + m) = 4 ^ m := by
@@ -114,14 +110,9 @@ theorem zeta_pow_frobQ_eq_self {K : Type} [Field K] {ζ : Kˣ} (hζ : ζ ^ 3 = 1
   have hq : 2 ^ f = 3 * k + 1 := by omega
   rw [hq, pow_add, pow_mul, hζ, one_pow, one_mul, pow_one]
 
-private theorem frobQ_apply_e6 {f : ℕ} (c : GaloisField 2 (2 * f)) :
-    frobQ 2 f c = c ^ (2 ^ f) := by
-  rw [frobQ]
-  exact iterateFrobenius_def 2 f c
-
 private theorem frobQ_frobQ_e6 {f : ℕ} (hf : 1 ≤ f) (c : GaloisField 2 (2 * f)) :
     frobQ 2 f (frobQ 2 f c) = c := by
-  rw [frobQ_apply_e6, frobQ_apply_e6, ← pow_mul, ← pow_add]
+  rw [LocalAnalysis.GLTheoremA.Y10F.ExcTwE6One.SplitCentralizer.frobQ_two_pow, LocalAnalysis.GLTheoremA.Y10F.ExcTwE6One.SplitCentralizer.frobQ_two_pow, ← pow_mul, ← pow_add]
   classical
   have : Fintype (GaloisField 2 (2 * f)) := Fintype.ofFinite _
   have h := FiniteField.pow_card c
@@ -141,7 +132,7 @@ theorem rootDiagUnit_compatDiag_mem_compatTorus {q : ℕ} {K : Type} [Field K] [
   obtain ⟨c, hc, hcb⟩ :=
     exists_compat_zpowMatrix_eq hK (σ := σ) hσ h3 (fun i => compatDiag_perm u i)
   rw [← hcb]
-  rw [← CFSG.RankThree.PartOne.TCX.Tri.torusCoordHom_eq_rootDiagUnit
+  rw [← HardMathSupport.Timmesfeld.Tables.T1b.torusCoordHom_eq_rootDiagUnit'
     (τ := TwistTag.E6.tag) (K := K) c]
   exact (mem_compatTorus σ).2 ⟨c, hc, rfl⟩
 
@@ -206,7 +197,7 @@ theorem frameDiag_theta_mem_compatTorus {f : ℕ} (hf : 1 ≤ f) (h3 : ¬ 3 ∣ 
     refine Units.ext ?_
     change (b i : GaloisField 2 (2 * f)) = (frobQ 2 f) ((b i : GaloisField 2 (2 * f)))
     have hq : (frobQ 2 f) ((b i : GaloisField 2 (2 * f))) =
-        (b i : GaloisField 2 (2 * f)) ^ (2 ^ f) := frobQ_apply_e6 _
+        (b i : GaloisField 2 (2 * f)) ^ (2 ^ f) := LocalAnalysis.GLTheoremA.Y10F.ExcTwE6One.SplitCentralizer.frobQ_two_pow _
     rw [hq]
     have hbval : (b i : GaloisField 2 (2 * f)) = ζ ^ ((v i).val) := by
       simp [b, TableBExc.E6Three.zetaVec_apply]
@@ -222,11 +213,11 @@ theorem frameDiag_theta_mem_compatTorus {f : ℕ} (hf : 1 ≤ f) (h3 : ¬ 3 ∣ 
       _ = (↑ζ : GaloisField 2 (2 * f)) ^ (v i).val := by rw [hζq]).symm
   obtain ⟨u, hu⟩ := exists_compatDiag_eq (t := TwistTag.E6) (σ := frobQ 2 f) hbcompat
   have hK : Nat.card (GaloisField 2 (2 * f)) = (2 ^ f) ^ 2 :=
-    TwE6Toral.card_galoisField_two_mul f hf
+    LieKnownR2.ExcPos.excU7Cover_card_field f hf
   have hg : Nat.gcd 3 (2 ^ f + 1) = 1 :=
     Nat.Coprime.gcd_eq_one ((Nat.Prime.coprime_iff_not_dvd Nat.prime_three).mpr h3)
   have hmem := rootDiagUnit_compatDiag_mem_compatTorus (q := 2 ^ f) hK
-    (frobQ_apply_e6) hg u
+    (LocalAnalysis.GLTheoremA.Y10F.ExcTwE6One.SplitCentralizer.frobQ_two_pow) hg u
   rw [hu] at hmem
   change rootDiagUnit TwistTag.E6.tag b ∈ compatTorus (t := TwistTag.E6) (frobQ 2 f)
   exact hmem
@@ -358,7 +349,7 @@ theorem exists_threeFrame {f : ℕ} (hf : 1 ≤ f) (h3 : ¬ 3 ∣ 2 ^ f + 1) :
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
   obtain ⟨ζ, hζo⟩ : ∃ ζ : (GaloisField 2 (2 * f))ˣ, orderOf ζ = 3 := by
     refine TableBSymp.exists_orderOf_eq_of_dvd (K := GaloisField 2 (2 * f)) (p := 3) ?_
-    rw [TwE6Toral.card_galoisField_two_mul f hf]
+    rw [LieKnownR2.ExcPos.excU7Cover_card_field f hf]
     have h4 : 3 ∣ 4 ^ f - 1 := by simpa using Nat.sub_dvd_pow_sub_pow 4 1 f
     convert h4 using 2
     have h2 : (2 ^ f) ^ 2 = 2 ^ (2 * f) := by rw [← pow_mul]; ring_nf
@@ -390,7 +381,7 @@ theorem exists_threeFrame {f : ℕ} (hf : 1 ≤ f) (h3 : ¬ 3 ∣ 2 ^ f + 1) :
         (σ := frobQ 2 f)).1 hHc
     have hroot : (h : ModGL TwistTag.E6.tag (GaloisField 2 (2 * f))) =
         rootDiagUnit TwistTag.E6.tag (cartanChar (τ := TwistTag.E6.tag) c) := by
-      rw [← hct, CFSG.RankThree.PartOne.TCX.Tri.torusCoordHom_eq_rootDiagUnit
+      rw [← hct, HardMathSupport.Timmesfeld.Tables.T1b.torusCoordHom_eq_rootDiagUnit'
         (τ := TwistTag.E6.tag) (K := GaloisField 2 (2 * f)) c]
       rfl
     have hv3 : (rootDiagUnit TwistTag.E6.tag
@@ -401,7 +392,7 @@ theorem exists_threeFrame {f : ℕ} (hf : 1 ≤ f) (h3 : ¬ 3 ∣ 2 ^ f + 1) :
       apply rootDiagUnit_injective
       simpa [rootDiagUnit_pow, rootDiagUnit_one] using hv3
     have hK : Nat.card (GaloisField 2 (2 * f)) = (2 ^ f) ^ 2 :=
-      TwE6Toral.card_galoisField_two_mul f hf
+      LieKnownR2.ExcPos.excU7Cover_card_field f hf
     have hg : Nat.gcd 3 (2 ^ f + 1) = 1 :=
       Nat.Coprime.gcd_eq_one ((Nat.Prime.coprime_iff_not_dvd Nat.prime_three).mpr h3)
     have hc3 : c ^ 3 = 1 := by
@@ -418,7 +409,7 @@ theorem exists_threeFrame {f : ℕ} (hf : 1 ≤ f) (h3 : ¬ 3 ∣ 2 ^ f + 1) :
             (zpowMatrix (G := (GaloisField 2 (2 * f))ˣ) TwistTag.E6.tag.cartan).ker :=
         ⟨pow_mem hc 3, hA⟩
       have hcard := card_compat_inf_ker_E6_of_card (K := GaloisField 2 (2 * f))
-        (q := 2 ^ f) hK (frobQ_apply_e6)
+        (q := 2 ^ f) hK (LocalAnalysis.GLTheoremA.Y10F.ExcTwE6One.SplitCentralizer.frobQ_two_pow)
       have hcard1 : Nat.card ↥(compatSubgroup (t := TwistTag.E6) (frobQ 2 f) ⊓
           (zpowMatrix (G := (GaloisField 2 (2 * f))ˣ) TwistTag.E6.tag.cartan).ker) = 1 := by
         rw [hcard, hg]
@@ -444,7 +435,7 @@ theorem exists_threeFrame {f : ℕ} (hf : 1 ≤ f) (h3 : ¬ 3 ∣ 2 ^ f + 1) :
             ((TableBExc.E6Three.zetaVec (τ := TwistTag.E6.tag) ζ hζ x i :
               GaloisField 2 (2 * f))) =
             ((TableBExc.E6Three.zetaVec (τ := TwistTag.E6.tag) ζ hζ x i :
-              GaloisField 2 (2 * f))) ^ (2 ^ f) := frobQ_apply_e6 _
+              GaloisField 2 (2 * f))) ^ (2 ^ f) := LocalAnalysis.GLTheoremA.Y10F.ExcTwE6One.SplitCentralizer.frobQ_two_pow _
         rw [hq']
         have hval : (TableBExc.E6Three.zetaVec (τ := TwistTag.E6.tag) ζ hζ x i :
             GaloisField 2 (2 * f)) = ζ ^ (x i).val := by

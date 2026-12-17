@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.WeakClosure81.W16Gt2Basic
 public import CFSG.LocalAnalysis.WeakClosure81.W16CBase
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -18,41 +19,12 @@ namespace Cfg1620
 
 variable {M V₀ V U S R H : Subgroup G} {g : G} {B : Subgroup G}
 
-private theorem le_of_isSylowIn_of_le {H S T : Subgroup G} (hS : IsSylowIn 2 S H) (hST : S ≤ T)
-    (hTH : T ≤ H) (hT : IsPGroup 2 T) : T ≤ S := by
-  have h1 : S.relIndex T * T.relIndex H = S.relIndex H :=
-    Subgroup.relIndex_mul_relIndex S T H hST hTH
-  have hodd : ¬ 2 ∣ S.relIndex T := fun hd =>
-    hS.not_dvd_relIndex (h1 ▸ Dvd.dvd.mul_right hd _)
-  obtain ⟨n, hn⟩ := (IsPGroup.iff_card (p := 2)).1 hT
-  have hdvd : S.relIndex T ∣ 2 ^ n := hn ▸ Subgroup.relIndex_dvd_card (H := S) (K := T)
-  obtain ⟨k, -, hk⟩ := (Nat.dvd_prime_pow Nat.prime_two).1 hdvd
-  have hk0 : k = 0 := by
-    by_contra hk0
-    exact hodd (hk ▸ dvd_pow_self 2 hk0)
-  exact Subgroup.relIndex_eq_one.1 (by rw [hk, hk0, pow_zero])
-
-private theorem exists_mem_normalizer_of_lt {S P : Subgroup G} (hP : IsPGroup 2 P) (hSP : S < P) :
-    ∃ x ∈ P, x ∉ S ∧ x ∈ normalizer (S : Set G) := by
-  classical
-  have hIP : S.subgroupOf P < ⊤ := by
-    refine lt_of_le_of_ne le_top fun htop => ?_
-    exact absurd hSP (not_lt_of_ge (Subgroup.subgroupOf_eq_top.mp htop))
-  have : Group.IsNilpotent ↥P := hP.isNilpotent
-  have hnc : NormalizerCondition ↥P := Group.normalizerCondition_of_isNilpotent (G := ↥P)
-  obtain ⟨x, hxN, hxS⟩ := _root_.IsConcreteLE.exists_of_lt (hnc _ hIP)
-  refine ⟨x, x.2, fun hx => hxS (Subgroup.mem_subgroupOf.mpr hx), ?_⟩
-  have hxsub : x ∈ (normalizer (S : Set G)).subgroupOf P := by
-    rw [Subgroup.subgroupOf_normalizer_eq hSP.le]
-    exact hxN
-  exact Subgroup.mem_subgroupOf.mp hxsub
-
 theorem le_M_of_isSylowIn (h1 : W16One G) (h15 : W16Fifteen G) (hS : Std15 G)
     (c : Cfg1620 M V₀ V U S R H g B) {P : Subgroup G} (hP : IsSylowIn 2 P H) (hRP : R ≤ P) :
     P ≤ M := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   by_contra hnot
-  have hRM : R ≤ M := c.sylow.le.trans (cTilde_le_M M V₀ V)
+  have hRM : R ≤ M := c.sylow.le.trans (UniquenessCase.PartTwo.c8_cTilde_le M V₀ V)
   let D : Subgroup G := P ⊓ M
   have hDP : D ≤ P := inf_le_left
   have hDM : D ≤ M := inf_le_right

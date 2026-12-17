@@ -3,6 +3,7 @@ module
 public import CFSG.GroupActions.PrimitiveNormal
 public import CFSG.LocalAnalysis.ProperTwoGeneratedCore.LocalCriterionAffineRankOneAction
 public import CFSG.ThirdParty.QiuzhenCFSG.FeitThompson.PCore.PPrimeCore
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
 
 public section
 
@@ -11,20 +12,6 @@ namespace CFSG.EvenSmallLie.UnitarySix.Yamada
 open MulAction Subgroup
 
 variable {X Ω : Type*} [Group X]
-
-theorem exists_minimal_normal [Finite X] [Nontrivial X] :
-    ∃ N : Subgroup X, N.Normal ∧ N ≠ ⊥ ∧
-      ∀ M : Subgroup X, M.Normal → M ≤ N → M = ⊥ ∨ M = N := by
-  classical
-  have hne : ∃ n, ∃ N : Subgroup X, N.Normal ∧ N ≠ ⊥ ∧ Nat.card N = n :=
-    ⟨_, ⊤, inferInstance, top_ne_bot, rfl⟩
-  obtain ⟨N, hN, hN1, hNn⟩ := Nat.find_spec hne
-  refine ⟨N, hN, hN1, fun M hM hMN => ?_⟩
-  by_cases hMb : M = ⊥
-  · exact Or.inl hMb
-  · right
-    have hle : Nat.find hne ≤ Nat.card M := Nat.find_min' hne ⟨M, hM, hMb, rfl⟩
-    exact eq_of_le_of_card_ge hMN (hNn ▸ hle)
 
 theorem card_mul_card_dvd_of_inf_eq_bot [Finite X] {N M : Subgroup X} [N.Normal]
     (h : N ⊓ M = ⊥) : Nat.card N * Nat.card M ∣ Nat.card X := by
@@ -74,7 +61,7 @@ theorem exists_simple_normal_of_isPreprimitive [Finite X] [Finite Ω] [Nonempty 
     obtain ⟨g, hg⟩ := exists_smul_eq X a b
     refine ⟨⟨g, 1, fun h => hab ?_⟩⟩
     rw [← hg, h, one_smul]
-  obtain ⟨N, hN, hN1, hmin⟩ := exists_minimal_normal (X := X)
+  obtain ⟨N, hN, hN1, hmin⟩ := exists_minimal_normal_ne_bot (X := X)
   have htrans : ∀ M : Subgroup X, M.Normal → M ≠ ⊥ → Nat.card Ω ∣ Nat.card M := by
     intro M hM hM1
     have := GroupActions.isPretransitive_of_normal_of_isPreprimitive (G := X) (X := Ω) hM1

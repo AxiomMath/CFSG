@@ -28,12 +28,6 @@ theorem conjSub_commutator (X Y : Subgroup G) (g : G) :
     conjSub ⁅X, Y⁆ g = ⁅conjSub X g, conjSub Y g⁆ :=
   Subgroup.map_commutator _ _ _
 
-theorem commuting_conjSub_iff' {X Y : Subgroup G} (g : G) :
-    Commuting (conjSub X g) (conjSub Y g) ↔ Commuting X Y := by
-  refine ⟨fun h => ?_, fun h => h.conjSub g⟩
-  have h1 := h.conjSub g⁻¹
-  rwa [← conjSub_mul, ← conjSub_mul, inv_mul_cancel, conjSub_one, conjSub_one] at h1
-
 end Stab
 
 section Parabolic
@@ -48,7 +42,7 @@ theorem borel_le_stabOf {C : Subgroup G}
     (hCU : Commuting C ((posUnipotent D).map Ψ)) : borel D H ≤ stabOf Ψ C := by
   refine sup_le ?_ ?_
   · exact Subgroup.map_le_iff_le_comap.1 hCT
-  · exact Subgroup.map_le_iff_le_comap.1 (le_normalizer_of_commuting hCU)
+  · exact Subgroup.map_le_iff_le_comap.1 (ExclNS.le_normalizer_of_commuting' hCU)
 
 theorem n_mem_stabOf (hF : CompFrame R A A₀ D n H Ψ) {C : Subgroup G} (k : Fin D.rank)
     (hP : Commuting C ((D.rootGroup (Pi.single k 1)).map Ψ))

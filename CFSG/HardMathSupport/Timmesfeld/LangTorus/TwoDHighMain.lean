@@ -70,7 +70,7 @@ end Residuals
 
 theorem twoDHighComponentsT_proved : TwoDHighComponentsT := by
   intro τ L _ _ p S a hTa _ _ i hkind h5 _
-  have hr := le_trans h5 (compRank_le (componentRoots (rootCharHom a) i))
+  have hr := le_trans h5 (compRank_le_rank (componentRoots (rootCharHom a) i))
   have hτ : τ = .E6 ∨ τ = .E7 ∨ τ = .E8 := by
     cases τ <;> simp_all [Tag.rank]
   exact S.isQuasisimple_rationalComponent_twoDT (Or.inr hτ) hTa i hkind h5

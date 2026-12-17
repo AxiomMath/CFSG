@@ -19,9 +19,7 @@ theorem orbit_card_twN0 : (TwistTag.E6.orbit twN0).card = 2 := by decide
 
 theorem orbit_card_twN1 : (TwistTag.E6.orbit twN1).card = 2 := by decide
 
-theorem rank_E6_eq : Tag.E6.rank = 6 := by decide
-
-@[expose] def e6node (i : ℕ) (h : i < 6) : Fin Tag.E6.rank := ⟨i, lt_of_lt_of_eq h rank_E6_eq.symm⟩
+@[expose] def e6node (i : ℕ) (h : i < 6) : Fin Tag.E6.rank := ⟨i, lt_of_lt_of_eq h StandardType.NTPlane.rank_e6.symm⟩
 
 @[expose] def e6n0 : Fin Tag.E6.rank := e6node 0 (by norm_num)
 @[expose] def e6n2 : Fin Tag.E6.rank := e6node 2 (by norm_num)
@@ -191,7 +189,7 @@ theorem ker_eq_hatH {z : ↥(TwistedE6.fixedGroup K σ)} (hz : z ∈ (coverHom h
         Pi.mulSingle e6n4 (v : Kˣ) := by
     funext k
     obtain ⟨kv, hk⟩ := k
-    have hk6 : kv < 6 := by rwa [rank_E6_eq] at hk
+    have hk6 : kv < 6 := by rwa [StandardType.NTPlane.rank_e6] at hk
     obtain ⟨c0, c2, c4, c5, c1, c3⟩ := e6c_vals
     obtain ⟨v0, v1, v2, v3, v4, v5⟩ := e6n_val
     interval_cases kv

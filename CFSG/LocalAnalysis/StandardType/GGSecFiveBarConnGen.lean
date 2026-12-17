@@ -20,24 +20,13 @@ private lemma range_eq_closure_simple {H : Type} [Group H] {ι' : Type} {M : Cox
     MonoidHom.map_closure, ← Set.range_comp]
   congr 1
 
-private lemma ggIsWeylMatrixFixed_of_ggIsWeylMatrix {ι' : Type} {M : CoxeterMatrix ι'}
-    (hM : GGIsWeylMatrix M) : GGIsWeylMatrixFixed M := by
-  rcases hM with ⟨n, e, hn, h | ⟨hn2, h⟩ | ⟨hn4, h⟩⟩ | ⟨e, h⟩ | ⟨e, h⟩ | ⟨e, h⟩ | ⟨e, h⟩ | ⟨e, h⟩
-  · exact Or.inl ⟨n, e, hn, Or.inl h⟩
-  · exact Or.inl ⟨n, e, hn, Or.inr (Or.inl ⟨hn2, h⟩)⟩
-  · exact Or.inl ⟨n, e, hn, Or.inr (Or.inr ⟨hn4, h⟩)⟩
-  · exact Or.inr (Or.inl ⟨e, h⟩)
-  · exact Or.inr (Or.inr (Or.inl ⟨e, h⟩))
-  · exact Or.inr (Or.inr (Or.inr (Or.inl ⟨e, h⟩)))
-  · exact Or.inr (Or.inr (Or.inr (Or.inr (Or.inl ⟨e, h⟩))))
-  · exact Or.inr (Or.inr (Or.inr (Or.inr (Or.inr ⟨e, h⟩))))
-
 private lemma exists_ggIntCartan_of_ggIsWeylMatrix {ι' : Type} {M : CoxeterMatrix ι'}
     (hM : GGIsWeylMatrix M) : ∃ C : Matrix ι' ι' ℤ, GGIntCartan M C := by
   rcases hM with ⟨n, e, hn, h | ⟨hn, h⟩ | ⟨hn, h⟩⟩ | ⟨e, h⟩ | ⟨e, h⟩ | ⟨e, h⟩ | ⟨e, h⟩ | ⟨e, h⟩
   · exact ⟨Matrix.reindex e e (CartanMatrix.A n), by rw [h]; exact (ggIntCartan_A n).reindex e⟩
   · exact ⟨Matrix.reindex e e (CartanMatrix.B n), by rw [h]; exact (ggIntCartan_B n).reindex e⟩
-  · exact ⟨Matrix.reindex e e (CartanMatrix.D n), by rw [h]; exact (ggIntCartan_D n).reindex e⟩
+  · exact ⟨Matrix.reindex e e ((CartanMatrix.D n).submatrix Fin.rev Fin.rev), by
+      rw [h]; exact (ggIntCartan_D n).reindex e⟩
   · exact ⟨Matrix.reindex e e (CartanMatrix.E 6), by rw [h]; exact ggIntCartan_E₆.reindex e⟩
   · exact ⟨Matrix.reindex e e (CartanMatrix.E 7), by rw [h]; exact ggIntCartan_E₇.reindex e⟩
   · exact ⟨Matrix.reindex e e (CartanMatrix.E 8), by rw [h]; exact ggIntCartan_E₈.reindex e⟩

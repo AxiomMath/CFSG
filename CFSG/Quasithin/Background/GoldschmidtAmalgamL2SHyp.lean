@@ -1,6 +1,8 @@
 module
 
 public import CFSG.Quasithin.Background.GoldschmidtAmalgamL2Sq
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Shared.Mathlib.Algebra.Group.Basic
 
 public section
 
@@ -45,11 +47,11 @@ variable {z : D} {V : Subgroup D} (h : Hyp2 A B z V)
 
 include h
 
-theorem z_comm {g : D} (hg : g ∈ B) : g * z = z * g := mul_eq_of_conj_eq (h.central g hg)
+theorem z_comm {g : D} (hg : g ∈ B) : g * z = z * g := CFSG.commute_of_conj_eq (h.central g hg)
 
 theorem mem_zpowers {w : D} (hw : w ∈ Subgroup.zpowers z) : w = 1 ∨ w = z := by
   obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.mp hw
-  exact zpow_eq_one_or_self h.natural.z_sq k
+  exact zpow_sq_eq h.natural.z_sq k
 
 theorem zpowers_comm {g w : D} (hg : g ∈ B) (hw : w ∈ Subgroup.zpowers z) : g * w = w * g := by
   obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.mp hw

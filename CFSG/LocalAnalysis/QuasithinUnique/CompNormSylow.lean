@@ -2,6 +2,7 @@ module
 
 public import Mathlib.GroupTheory.IsSubnormal
 public import Mathlib.GroupTheory.Sylow
+import CFSG.Shared.Mathlib.GroupTheory.Sylow_4
 
 public section
 
@@ -40,11 +41,6 @@ theorem exists_sylow_eq_subgroupOf_of_normal (S : Sylow p G) (N : Subgroup G) [N
     show ((Q : Subgroup G).subgroupOf N) = ((default : Sylow p N) : Subgroup N) from hQ]
   exact Sylow.card_eq_multiplicity _
 
-theorem exists_sylow_map_eq_inf_of_normal (S : Sylow p G) (N : Subgroup G) [N.Normal] :
-    ∃ P : Sylow p N, (P : Subgroup N).map N.subtype = (S : Subgroup G) ⊓ N := by
-  obtain ⟨P, hP⟩ := exists_sylow_eq_subgroupOf_of_normal S N
-  exact ⟨P, by rw [hP, Subgroup.subgroupOf_map_subtype]⟩
-
 theorem exists_sylow_map_eq_inf_of_subnormal (S : Sylow p G) {H : Subgroup G}
     (hH : H.IsSubnormal) :
     ∃ P : Sylow p H, (P : Subgroup H).map H.subtype = (S : Subgroup G) ⊓ H := by
@@ -59,7 +55,7 @@ theorem exists_sylow_map_eq_inf_of_subnormal (S : Sylow p G) {H : Subgroup G}
     rfl
   | step H K hHK hK hN ih =>
     obtain ⟨PK, hPK⟩ := ih
-    obtain ⟨Q, hQ⟩ := exists_sylow_map_eq_inf_of_normal PK (H.subgroupOf K)
+    obtain ⟨Q, hQ⟩ := exists_sylow_inf_normal PK (H.subgroupOf K)
     let e : H.subgroupOf K ≃* H := Subgroup.subgroupOfEquivOfLe hHK
     have he : Function.Surjective e.toMonoidHom := fun y => ⟨e.symm y, e.apply_symm_apply y⟩
     refine ⟨Q.mapSurjective he, ?_⟩

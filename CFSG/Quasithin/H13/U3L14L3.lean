@@ -5,6 +5,7 @@ public import CFSG.Quasithin.H13.U3L14Aut
 public import CFSG.Quasithin.H13.FiveMenu
 import CFSG.GroupTheory.PCore.OpenTransport
 public import CFSG.Quasithin.H13.U3L14G
+import CFSG.Shared.LocalAnalysis.QuasithinUnique.Constrained.Setup.FamilySmall
 
 public section
 
@@ -14,10 +15,6 @@ open Subgroup CFSG.Open CFSG.Blueprint CFSG.Quasithin CFSG.QuasithinUnique
 open scoped commutatorElement
 
 variable {G : Type} [Group G] [Finite G]
-
-omit [Finite G] in
-theorem pCoreOf_subgroupOf_eq (K : Subgroup G) :
-    (pCoreOf 2 K).subgroupOf K = CFSG.pCore 2 ↥K := CFSG.openPCoreOf_subgroupOf 2 K
 
 namespace Set14
 
@@ -55,7 +52,7 @@ theorem sylowImage {K : Subgroup G} (hD : KData14 T L V V₂ Lp K) :
         (QuotientGroup.mk' ((pCoreOf 2 K).subgroupOf K))).index := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   have hsyl : IsSylowTwoOf (T ⊓ K) K :=
-    isSylowTwoOf_inf_of_le_normalizer (S.syl (le_sup_right : T ≤ K ⊔ T)) le_sup_left
+    A4.isSylowTwoOf_inf_normal (S.syl (le_sup_right : T ≤ K ⊔ T)) le_sup_left
       (sup_le le_normalizer hD.T_K)
   refine ⟨IsPGroup.map (hsyl.2.1.of_equiv (subgroupOfEquivOfLe hsyl.1).symm) _, ?_⟩
   have hker : (QuotientGroup.mk' ((pCoreOf 2 K).subgroupOf K)).ker ≤ (T ⊓ K).subgroupOf K := by
@@ -95,9 +92,9 @@ theorem not_L32 {K : Subgroup G} (hD : KData14 T L V V₂ Lp K) (hg : ¬ Lp ≤ 
           (⟨x, hD.Lp_K hx⟩ : ↥(normalizer (K : Set G))) t).symm
     refine Subgroup.eq_of_le_of_card_ge hle ?_
     exact (Subgroup.card_map_of_injective (f := α.toMonoidHom) α.injective).symm.le
-  obtain ⟨e₀⟩ := nonempty_mulEquiv_sl_two_of_lieModel h
+  obtain ⟨e₀⟩ := Vol2.Ch11.OE2.nonempty_sl_of_lieModel h
   let e : (↥K ⧸ (pCoreOf 2 K).subgroupOf K) ≃* GL (Fin 3) (ZMod 2) :=
-    ((QuotientGroup.quotientMulEquivOfEq (pCoreOf_subgroupOf_eq K)).trans e₀).trans
+    ((QuotientGroup.quotientMulEquivOfEq (subgroupOf_pCoreOf_eq K)).trans e₀).trans
       (CFSG.QuasithinUnique.Setup.Family.slEquivGL 3)
   set α' := MulAut.congr e α with hα'
   have hα'3 : α' ^ 3 = 1 := by rw [hα', ← map_pow, hα3, map_one]

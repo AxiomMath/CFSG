@@ -15,6 +15,8 @@ public meta import CFSG.Sporadic.HeldB.OuterArithCheck
 public meta import Certificates.Data.CFSGNative.HeldB.Tests
 public meta import Certificates.Data.CFSGNative.PairSchreier.Core
 public import Certificates.Data.CFSGNative.He.Certificate
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 @[expose] public section
 
@@ -29,7 +31,7 @@ def heThrees : Set (Equiv.Perm (Fin 8330)) := {x | x ∈ heP ∧ orderOf x = 3}
 
 theorem heThrees_conj {x : Equiv.Perm (Fin 8330)} (hx : x ∈ heThrees)
     {h : Equiv.Perm (Fin 8330)} (hh : h ∈ heP) : h * x * h⁻¹ ∈ heThrees :=
-  ⟨heP.mul_mem (heP.mul_mem hh hx.1) (heP.inv_mem hh), by rw [orderOf_conj_eq, hx.2]⟩
+  ⟨heP.mul_mem (heP.mul_mem hh hx.1) (heP.inv_mem hh), by rw [Monster.GMS.orderOf_conj_aux, hx.2]⟩
 
 theorem exists_fix_of_orderOf_three {n : ℕ} (hn : ¬ 3 ∣ n) {x : Equiv.Perm (Fin n)}
     (hx : orderOf x = 3) : ∃ q, x q = q := by
@@ -44,20 +46,6 @@ theorem conjClass_subset_heThrees {t : Equiv.Perm (Fin 8330)} (ht : t ∈ heP)
     (ht3 : orderOf t = 3) : conjClass heP t ⊆ heThrees := by
   rintro x ⟨c, hc, rfl⟩
   exact heThrees_conj ⟨ht, ht3⟩ hc
-
-theorem conjClass_subset_of_mem {s t : Equiv.Perm (Fin 8330)} (h : t ∈ conjClass heP s) :
-    conjClass heP t ⊆ conjClass heP s := by
-  rintro x ⟨c, hc, rfl⟩
-  obtain ⟨d, hd, e⟩ := conj_mem_of_conj hc h
-  exact ⟨d, hd, e⟩
-
-theorem sum_fixCard_conjClass {t : Equiv.Perm (Fin 8330)} (hf : (conjClass heP t).Finite) :
-    ∑ x ∈ hf.toFinset, fixCard x = (conjClass heP t).ncard * fixCard t := by
-  rw [Finset.sum_congr rfl (g := fun _ => fixCard t) fun x hx => ?_]
-  · rw [Finset.sum_const, smul_eq_mul, ← Set.ncard_eq_toFinset_card _ hf]
-  · rw [Set.Finite.mem_toFinset] at hx
-    obtain ⟨c, -, rfl⟩ := hx
-    exact fixCard_conj c t
 
 theorem theta_bot_of_mulEquiv {H K : Type*} [Group H] [Group K] [Finite H] (ψ : H ≃* K)
     (h : aschbacherSolvableCore 3 K = ⊥) : aschbacherSolvableCore 3 H = ⊥ := by

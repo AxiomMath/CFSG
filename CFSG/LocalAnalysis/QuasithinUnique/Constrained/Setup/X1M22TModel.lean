@@ -49,7 +49,7 @@ theorem actS_surjective
     set b' : ↥(L ⊔ E) := ⟨b, Subgroup.mem_sup_right hbE⟩ with hb'
     have hbo : actS hEn e b' ∉ (MulAut.conj : S22 →* MulAut S22).range := fun h =>
       hbL (mem_of_actS_inner hW hperf hirr hEn hEel e hbE h)
-    obtain ⟨s, hs⟩ := inner_of_outer_mul m22_center_eq_bot' m22_mulAut_card hbo hψ
+    obtain ⟨s, hs⟩ := inner_of_outer_mul H13.J4.center_M22 m22_mulAut_card hbo hψ
     obtain ⟨x, hx⟩ := conj_mem_range_actS hEn e s
     refine ⟨b' * x, ?_⟩
     rw [map_mul, hx, hs]

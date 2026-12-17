@@ -277,3 +277,69 @@ theorem exceptional_root_duality (t : ReeTag) :
   · rw [duality_eq_dualRoot (.basis i), dualRoot_single]
 
 end CFSG.LieType.Ree
+
+end
+
+namespace CFSG.RankThree.PartOne.SEITZRF.LeviRat
+open CFSG.LieType.Ree
+open CFSG.LieType.Ree.ReeTag
+variable {K : Type} [Field K] [Finite K] [CharP K F4.prime]
+
+omit [Finite K] in
+public theorem eq_of_map_pow_two_pow_eq (β : K ≃+* K) (n : ℕ) {x : K} (h : β (x ^ 2 ^ n) = x ^ 2 ^ n) :
+    β x = x := by
+  rw [map_pow] at h
+  have hinj : Function.Injective (fun y : K => y ^ 2 ^ n) := by
+    have : CharP K 2 := ‹CharP K F4.prime›
+    intro y z hyz
+    have h' : (y - z) ^ 2 ^ n = 0 := by
+      rw [sub_pow_char_pow, sub_eq_zero]
+      exact hyz
+    exact sub_eq_zero.1 (pow_eq_zero_iff (pow_ne_zero n two_ne_zero) |>.1 h')
+  exact hinj h
+
+end CFSG.RankThree.PartOne.SEITZRF.LeviRat
+
+namespace CFSG.SeitzReduction.F4Pilot
+open CFSG.Blueprint.Chevalley
+open CFSG.LieType
+open CFSG.LieType.Ree (ReeTag)
+open scoped Matrix
+
+public theorem _root_.CFSG.LieType.ChevTwo.Semi.reeDualRoot_neg {t : ReeTag} {γ : Fin t.tag.rank → ℤ} (hγ : IsRoot t.tag γ) :
+    t.dualRoot (-γ) = -t.dualRoot γ := by
+  have hq : t.quadForm (-γ) = t.quadForm γ := by
+    change (-γ) ⬝ᵥ (t.tag.symmetrizedCartan *ᵥ (-γ)) = γ ⬝ᵥ (t.tag.symmetrizedCartan *ᵥ γ)
+    rw [Matrix.mulVec_neg, neg_dotProduct, dotProduct_neg, neg_neg]
+  funext j
+  have hd := (ReeTag.rootDualityCheck_spec hγ).2.1 j
+  have hm : t.dualMapInt (-γ) j = -t.dualMapInt γ j :=
+    mul_neg _ (γ (t.perm.symm j))
+  change 2 * t.dualMapInt (-γ) j / t.quadForm (-γ) = -(2 * t.dualMapInt γ j / t.quadForm γ)
+  rw [hm, hq, mul_neg]
+  exact Int.neg_ediv_of_dvd (Int.dvd_of_emod_eq_zero hd)
+
+end CFSG.SeitzReduction.F4Pilot
+
+namespace CFSG.LieType.Chevalley.F4NativeNormalForm
+open CFSG.Blueprint.Chevalley
+open CFSG.LieType.Ree
+open scoped commutatorElement
+open CFSG.Blueprint
+
+public theorem f4_perm_perm (i : Fin ReeTag.F4.tag.rank) :
+    ReeTag.F4.perm (ReeTag.F4.perm i) = i := by
+  have hsq : (Equiv.swap 0 3 * Equiv.swap 1 2 : Equiv.Perm (Fin 4)) *
+      (Equiv.swap 0 3 * Equiv.swap 1 2 : Equiv.Perm (Fin 4)) = 1 := by
+    ext j
+    fin_cases j <;> rfl
+  have hperm : ReeTag.F4.perm =
+      (Equiv.swap 0 3 * Equiv.swap 1 2 : Equiv.Perm (Fin 4)) := rfl
+  rw [hperm]
+  have hsq' : ∀ j, (Equiv.swap 0 3 * Equiv.swap 1 2 : Equiv.Perm (Fin 4))
+      ((Equiv.swap 0 3 * Equiv.swap 1 2 : Equiv.Perm (Fin 4)) j) = j := by
+    intro j
+    exact congrArg (fun e : Equiv.Perm (Fin 4) => e j) hsq
+  exact hsq' i
+
+end CFSG.LieType.Chevalley.F4NativeNormalForm

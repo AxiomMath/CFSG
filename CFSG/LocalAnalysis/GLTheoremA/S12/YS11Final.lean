@@ -179,7 +179,7 @@ public import CFSG.RankThree.PartOne.N143.HighEvenU
 public import CFSG.RankThree.PartTwo.Sec19.SimsTheoremCTypes
 public import CFSG.SignalizerFunctorTheorem.NearModels.PSLTwo.Arithmetic
 public import Certificates.Certificate17632Base
-public import Certificates.Certificate830101
+public import Certificates.Data.TwE6WKMatrix
 
 public section
 
@@ -248,7 +248,7 @@ theorem ys11_holds
       CanonU3.u3SubcompTorus_holds⟩
     hShape (T171Sh.KExit.t171SizeFact_of_kernel hK hD4) S171.I171ExtremalRankFact_holds hNoAct
     (T171S.t171SmallTypeFact_of_residuals
-      CFSG.HardMathSupport.Foote.FamilyReduction.griessAllModelsStatement
+      CFSG.Milestones.cl_lit_griess_schur_multipliers_all_models_statement
       I1431C2.u42InnField_holds T171S.modelRed_holds T171S.alphaRed_holds T171S.a6InnField_holds
       T171S.excNoSmall_holds
       (T171S.uniHighWit_of_griess

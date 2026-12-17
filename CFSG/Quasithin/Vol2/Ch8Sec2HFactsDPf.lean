@@ -3,6 +3,7 @@ module
 public import CFSG.Quasithin.Vol2.Ch8Sec2HFactsD
 public import CFSG.Quasithin.Background.HF166B
 public import CFSG.Quasithin.Background.HF1607M22B
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
 
 public section
 
@@ -45,7 +46,7 @@ theorem hTab82_of
 
 theorem card_eq_two_pow_rk_of {V : Type} [CommGroup V] [Finite V] {A : Subgroup (MulAut V)}
     (hA : IsElemAbelian2 A) : Nat.card A = 2 ^ rk ↥A := by
-  have : Finite (MulAut V) := finite_mulAut V
+  have : Finite (MulAut V) := finite_mulAut_of_finite V
   exact card_eq_two_pow_of_isPGroup
     (isPGroup_two_of_sq_eq_one fun a => Subtype.ext (hA.2 a a.2))
 

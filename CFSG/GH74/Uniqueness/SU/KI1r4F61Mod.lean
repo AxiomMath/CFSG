@@ -1,6 +1,7 @@
 module
 
 public import CFSG.GH74.Uniqueness.SU.KI1r4F61Lie
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
 
 public section
 
@@ -38,19 +39,6 @@ theorem StrictFix.of_outer {K : Type} [Group K] [Finite K] [IsSimpleGroup K]
 
 theorem mem_fixedSub {K : Type} [Group K] {α : MulAut K} {k : K} :
     k ∈ fixedSub K α ↔ α k = k := Iff.rfl
-
-theorem eq_one_or_eq_of_mem_zpowers_sq {G : Type*} [Group G] {x y : G} (hx : x ^ 2 = 1)
-    (hy : y ∈ zpowers x) : y = 1 ∨ y = x := by
-  obtain ⟨k, rfl⟩ := mem_zpowers_iff.mp hy
-  have hx' : x ^ (2 : ℤ) = 1 := by rw [zpow_two, ← sq, hx]
-  have hk : x ^ k = x ^ (k % 2) := by
-    conv_lhs => rw [← Int.mul_ediv_add_emod k 2]
-    rw [zpow_add, zpow_mul, hx', one_zpow, one_mul]
-  rcases Int.emod_two_eq_zero_or_one k with h | h
-  · left
-    rw [hk, h, zpow_zero]
-  · right
-    rw [hk, h, zpow_one]
 
 theorem ModE4.one {n : ℕ} {P : Subgroup (Equiv.Perm (Fin n))} {g : Equiv.Perm (Fin n)}
     (h : ModE4 P g) : ModE4 P 1 := by
@@ -131,7 +119,7 @@ theorem strictFix_of_model {K : Type} [Group K] [Finite K] {n : ℕ}
     exact huv'
   have hya : y ∉ zpowers x := by
     intro hmem
-    rcases eq_one_or_eq_of_mem_zpowers_sq hxsq hmem with h | h
+    rcases mem_zpowers_of_sq hxsq hmem with h | h
     · apply hv1
       rw [← hyv, h, map_one, Subgroup.coe_one]
     · exact hxy h.symm

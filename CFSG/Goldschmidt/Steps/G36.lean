@@ -2,6 +2,7 @@ module
 
 public import CFSG.Goldschmidt.Steps.G36Setup
 public import CFSG.Goldschmidt.Steps.G36TypeIMain
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
 
 public section
 
@@ -29,7 +30,7 @@ theorem mem_centralizer_of_decomp {c : G} (hcL : c ∈ L) (hc : ∀ b ∈ A ⊓ 
 
 theorem mem_normalizer_of_decomp [Finite G] {n : G} (hnL : n ∈ L)
     (hn : ∀ b ∈ A ⊓ L, n * b * n⁻¹ ∈ A ⊓ L) : n ∈ Subgroup.normalizer (A : Set G) := by
-  apply mem_normalizer_of_conj_mem
+  apply mem_normalizer_of_forall
   intro a ha
   obtain ⟨a₁, ha₁, a₂, ha₂, rfl⟩ := hdecomp a ha
   have h2 := Subgroup.mem_centralizer_iff.mp ha₂.2 n hnL
@@ -78,7 +79,7 @@ theorem G36_of
     · intro hn
       exact mem_normalizer_of_decomp hdecomp n.2 (hconjL n hn)
     · intro hn
-      apply mem_normalizer_of_conj_mem
+      apply mem_normalizer_of_forall
       intro b hb
       exact (Subgroup.mem_normalizer_iff.mp hn b).mp hb
   have hCiff : ∀ c : L, c ∈ Subgroup.centralizer ((A.subgroupOf L : Subgroup L) : Set L) ↔
@@ -173,7 +174,7 @@ theorem G36_of
       rw [inv_inv] at h1 h2
       exact ⟨h1, h2⟩
     have hzN : z ∈ Subgroup.normalizer ((A.subgroupOf L : Subgroup L) : Set L) := by
-      apply mem_normalizer_of_conj_mem
+      apply mem_normalizer_of_forall
       intro b hb
       have h1 := hxconj' _ (hconjL y' hyN _ (hxconj (b : G) ⟨hb, b.2⟩))
       have : ((z * b * z⁻¹ : L) : G) =
@@ -216,7 +217,7 @@ theorem G36_of
       have hyCA : Subgroup.zpowers (y' : G) ≤
           Subgroup.normalizer ((Subgroup.centralizer (A : Set G) : Subgroup G) : Set G) := by
         rw [Subgroup.zpowers_le]
-        apply mem_normalizer_of_conj_mem
+        apply mem_normalizer_of_forall
         intro c hc
         rw [Subgroup.mem_centralizer_iff] at hc ⊢
         intro a ha

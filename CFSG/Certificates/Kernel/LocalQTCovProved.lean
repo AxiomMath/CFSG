@@ -14,15 +14,6 @@ namespace CFSG.KC.LQT.Cov.Pf
 
 open CFSG.KC.LQT.Cov
 
-private theorem syl_eqL_iff : ∀ l m : List ℕ, CFSG.KC.LQT.Syl.eqL l m = true ↔ l = m
-  | [], [] => by simp [CFSG.KC.LQT.Syl.eqL]
-  | [], _ :: _ => by simp [CFSG.KC.LQT.Syl.eqL]
-  | _ :: _, [] => by simp [CFSG.KC.LQT.Syl.eqL]
-  | x :: l, y :: m => by
-    change CFSG.KC.Ord.andB (Nat.beq x y) (CFSG.KC.LQT.Syl.eqL l m) = true ↔ _
-    rw [CFSG.KC.LQT.BW.Pf.andB_eq, Bool.and_eq_true, Nat.beq_eq, syl_eqL_iff l m,
-      List.cons.injEq]
-
 private theorem xorK_eq (F : List ℕ) : ∀ ks : List ℕ,
     xorK F ks = ks.foldr (fun k acc => F.getD k 0 ^^^ acc) 0
   | [] => rfl
@@ -38,7 +29,7 @@ private theorem flags_spec : ∀ Q : List (Bool × ℕ),
   | q :: Q, h, q', hq' => by
     change CFSG.KC.Ord.andB q.1 (List.rec (motive := fun _ => Bool) true
       (fun q _ ih => CFSG.KC.Ord.andB q.1 ih) Q) = true at h
-    rw [CFSG.KC.LQT.BW.Pf.andB_eq, Bool.and_eq_true] at h
+    rw [Misc.E6Std.andB_eq', Bool.and_eq_true] at h
     rcases List.mem_cons.1 hq' with rfl | hq'
     · exact h.1
     · exact flags_spec Q h.2 q' hq'
@@ -77,7 +68,7 @@ theorem cov_sound_proved (cs : List Char) (H : List (List ℕ)) (nV0 : ℕ) (fre
       rw [goodK] at h'
       simp only [CFSG.KC.LQT.BW.Pf.allBs_cons, Bool.and_eq_true, Nat.blt_eq] at h'
       exact h'.1
-    refine ⟨?_, Nat.beq_eq.mp hnv, (syl_eqL_iff _ _).1 hfree⟩
+    refine ⟨?_, Nat.beq_eq.mp hnv, (Eqns.eqL_iff _ _).1 hfree⟩
     rw [covCheck]
     simp only [Bool.and_eq_true]
     refine ⟨⟨⟨CFSG.KC.LQT.Cov.Perm.goodK_sound hA' hB' hxw rfl rfl rfl rfl rfl rfl rfl hgood,
@@ -96,7 +87,7 @@ theorem cov_sound_proved (cs : List Char) (H : List (List ℕ)) (nV0 : ℕ) (fre
         rw [← Eqns.eqnsK_forms hw3, hM]
         intro f hf
         have := (CFSG.KC.LQT.P.allL_iff _ _).1 hforms f hf
-        rw [Nat.blt_eq, CFSG.KC.LQT.Cov.Perm.slenK_eq] at this
+        rw [Nat.blt_eq, Eqns.lenK_eq] at this
         exact this
       have he' : e < 3 * D.nV := by simpa [Eqns.ofCD] using he
       have hh := (CFSG.KC.LQT.Cov.Perm.allLtK_iff _ _).1 hhint e he'

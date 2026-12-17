@@ -4,6 +4,7 @@ public import Certificates.Data.Kernel.Misc.GL4Code
 public import Certificates.Data.A5GL42
 public import CFSG.Certificates.Kernel.Misc.PermClosSound
 public import CFSG.Certificates.Kernel.Misc.GL52MatProved
+import CFSG.Mathlib.Data.Bool.Basic
 
 public section
 
@@ -15,9 +16,6 @@ open Certificates.A5GL42 (Mat4 ofCode)
 @[expose] def code4 (A : Mat4) : ℕ := ∑ i : Fin 4, ∑ j : Fin 4, (A i j).val * 2 ^ (4 * (i : ℕ) + j)
 
 @[expose] def enc4 (g : GL (Fin 4) (ZMod 2)) : ℕ := code4 (g : Mat4)
-
-theorem letN_eq (y : ℕ) (k : ℕ → ℕ) : CFSG.KC.Misc.letN y k = k y := by
-  cases y <;> rfl
 
 theorem code4_eq (A : Mat4) : code4 A =
     ∑ i : Fin 4, (∑ j : Fin 4, (A i j).val * 2 ^ (1 * (j : ℕ))) * 2 ^ (4 * (i : ℕ)) := by
@@ -52,10 +50,6 @@ theorem ofCode_code4 (A : Mat4) : ofCode (code4 A) = A := by
   apply zb_inj
   rw [zb_ofCode, code4_bit]
 
-theorem testBit_ge16 {c q : ℕ} (hc : c < 65536) (hq : 16 ≤ q) : c.testBit q = false :=
-  Nat.testBit_lt_two_pow (lt_of_lt_of_le hc
-    (by simpa using (Nat.pow_le_pow_right (by norm_num) hq : 2 ^ 16 ≤ 2 ^ q)))
-
 theorem code4_ofCode {c : ℕ} (hc : c < 65536) : code4 (ofCode c) = c := by
   apply Nat.eq_of_testBit_eq
   intro q
@@ -66,7 +60,7 @@ theorem code4_ofCode {c : ℕ} (hc : c < 65536) : code4 (ofCode c) = c := by
     change (code4 (ofCode c)).testBit (4 * (q / 4) + q % 4) = c.testBit (4 * (q / 4) + q % 4) at h
     rw [e]
     exact h
-  · rw [testBit_ge16 (code4_lt _) (by omega), testBit_ge16 hc (by omega)]
+  · rw [D4Q2K.pf_tb_hi16 (code4_lt _) (by omega), D4Q2K.pf_tb_hi16 hc (by omega)]
 
 theorem ofCode_inj {a b : ℕ} (ha : a < 65536) (hb : b < 65536) (h : ofCode a = ofCode b) :
     a = b := by
@@ -78,7 +72,7 @@ theorem ofCode_inj {a b : ℕ} (ha : a < 65536) (hb : b < 65536) (h : ofCode a =
 theorem mul4F_eq (a b : ℕ) :
     mul4F a b = term4 a b 0 ^^^ term4 a b 1 ^^^ term4 a b 2 ^^^ term4 a b 3 := by
   unfold mul4F
-  rw [letN_eq, letN_eq]
+  rw [KS.PK.letN_val, KS.PK.letN_val]
   rfl
 
 theorem bit4369 : ∀ i < 4, ∀ j < 4, (4369 : ℕ).testBit (4 * i + j) = decide (j = 0) := by
@@ -110,8 +104,8 @@ theorem land4369 (x : ℕ) :
     · rw [h0]
       rfl
     · simp [h0]
-  · rw [testBit_ge16 (c := 4369) (by norm_num) (by omega), Bool.and_false,
-      testBit_ge16 (by simpa using hlt) (by omega)]
+  · rw [D4Q2K.pf_tb_hi16 (p := 4369) (by norm_num) (by omega), Bool.and_false,
+      D4Q2K.pf_tb_hi16 (by simpa using hlt) (by omega)]
 
 theorem spread_eq (a k : ℕ) : ((a >>> k) &&& 4369) * 15 =
     ∑ i : Fin 4, (a.testBit (4 * (i : ℕ) + k)).toNat * 15 * 2 ^ (4 * (i : ℕ)) := by

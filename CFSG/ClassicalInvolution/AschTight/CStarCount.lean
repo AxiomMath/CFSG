@@ -1,6 +1,7 @@
 module
 
 public import CFSG.ClassicalInvolution.AschTight.CStar
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -42,11 +43,11 @@ theorem twoSubgroupsFourGenerated_of_edgeless_star {K : Subgroup G} {z : G} (hp2
     (hq : 5 ≤ p ^ f) (hz : IsClassicalMember p f K z) (hC : ControlC K) (hE : DeltaEdgeless K)
     (hCSM : CommutingSylowForcesCommuting K) (hE2 : CStarTwoRankOne K)
     (hE3 : NormalizerQuotientTwoGeneratedStar K) : TwoSubgroupsFourGenerated G := by
-  have hKC : K ≤ Subgroup.centralizer ({z} : Set G) := isSubnormal_le hz.subnormal
+  have hKC : K ≤ Subgroup.centralizer ({z} : Set G) := IsSubnormal.le hz.subnormal
   have hzo : orderOf (⟨z, hz.mem⟩ : K) = 2 := by
     rw [Subgroup.orderOf_mk]
     exact hz.orderOf_eq_two
-  obtain ⟨Q, hzQ⟩ := IsPGroup.exists_le_sylow (isPGroup_two_zpowers_of_orderOf_two hzo)
+  obtain ⟨Q, hzQ⟩ := IsPGroup.exists_le_sylow (isPGroup_zpowers_of_two hzo)
   have hQq := quaternion_sylow_of_isClassicalMember hp2 hq hz Q
   have hU := uniqueInvolutionNormal_of_edgeless hz.orderOf_eq_two hz.mem hKC hC hE Q hQq
   have hT : SingleMemberControl K := singleMemberControl_of_controlC hC hE

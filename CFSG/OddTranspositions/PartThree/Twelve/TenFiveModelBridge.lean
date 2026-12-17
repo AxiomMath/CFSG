@@ -52,7 +52,7 @@ theorem fiveQ_nondegenerate (k : ℕ) (ε : Bool) : (fiveQ k ε).Nondegenerate :
   let : Invertible (2 : ZMod 5) :=
     invertibleOfNonzero (show (2 : ZMod 5) ≠ 0 by decide)
   rw [fiveQ]
-  refine QuadraticMap.nondegenerate_weightedSumSquares (w := fiveWeight k ε) fun i => ?_
+  refine (QuadraticMap.nondegenerate_weightedSumSquares_iff (w := fiveWeight k ε)).mpr fun i => ?_
   exact isRegular_iff_ne_zero.mpr (by
     simp only [fiveWeight]
     split_ifs <;> decide)

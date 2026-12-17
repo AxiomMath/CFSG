@@ -23,8 +23,8 @@ theorem kFactBlockFiveHeisParabolic_of (h86 : Asc81bEightSix) (hGA : GriessMulti
   have : Fact (Nat.Prime 5) := ⟨Nat.prime_five⟩
   have hU5 : IsPGroup 5 U := IsPGroup.of_card hU125
   obtain ⟨P, hPJ, hP, hPc⟩ := HeisEngine.exists_nonabelian_of_hasSubquotient hU5 hUnc hQ
-  have hq : CFSG.IsQuasisimple ↥(barM M L) := isQuasisimple_of_open' hL'.component.2.2
-  obtain ⟨T', hT'⟩ := exists_sylow_of_isSylowTwoOf_top hT
+  have hq : CFSG.IsQuasisimple ↥(barM M L) := Quasithin.B1Red.isQuasisimple_of_open hL'.component.2.2
+  obtain ⟨T', hT'⟩ := Quasithin.wj_sylow_of_top hT
   have h5 := three_le_pRank_five_of_classical hGA hL hSp hSU hDp hDm hG2 hq hcl T' J
     (hT' ▸ hNJ) hJtop hPJ hP hPc
   have hcomap : J.comap (QuotientGroup.mk' (Subgroup.center ↥(barM M L))) =

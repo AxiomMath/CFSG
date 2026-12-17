@@ -8,24 +8,6 @@ namespace CFSG.AGLEmbeddingD2.Tits.OrdinaryProofs.CommutingOrderThreeTriple
 
 open Subgroup
 
-theorem nf_mul {L : Type} [Group L] {a b c : L} (hab : Commute a b) (hac : Commute a c)
-    (hbc : Commute b c) (i j k i' j' k' : ℤ) :
-    (a ^ i * b ^ j * c ^ k) * (a ^ i' * b ^ j' * c ^ k') =
-      a ^ (i + i') * b ^ (j + j') * c ^ (k + k') := by
-  have s1 : c ^ k * a ^ i' = a ^ i' * c ^ k := (hac.symm.zpow_zpow k i').eq
-  have s2 : b ^ j * a ^ i' = a ^ i' * b ^ j := (hab.symm.zpow_zpow j i').eq
-  have s3 : c ^ k * b ^ j' = b ^ j' * c ^ k := (hbc.symm.zpow_zpow k j').eq
-  have t1 : ∀ z : L, c ^ k * (a ^ i' * z) = a ^ i' * (c ^ k * z) := fun z => by
-    rw [← mul_assoc, s1, mul_assoc]
-  have t2 : ∀ z : L, b ^ j * (a ^ i' * z) = a ^ i' * (b ^ j * z) := fun z => by
-    rw [← mul_assoc, s2, mul_assoc]
-  have t3 : ∀ z : L, c ^ k * (b ^ j' * z) = b ^ j' * (c ^ k * z) := fun z => by
-    rw [← mul_assoc, s3, mul_assoc]
-  rw [show (a ^ i * b ^ j * c ^ k) * (a ^ i' * b ^ j' * c ^ k') =
-      a ^ i * (b ^ j * (c ^ k * (a ^ i' * (b ^ j' * c ^ k')))) by simp only [mul_assoc]]
-  rw [t1, t2, t3, zpow_add, zpow_add, zpow_add]
-  simp only [mul_assoc]
-
 def normalForm {L : Type} [Group L] {a b c : L} (hab : Commute a b) (hac : Commute a c)
     (hbc : Commute b c) : Subgroup L where
   carrier := {x | ∃ i j k : ℤ, a ^ i * b ^ j * c ^ k = x}

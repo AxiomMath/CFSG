@@ -2,6 +2,7 @@ module
 
 public import CFSG.GH74.GLS.Stage2.OddAut.Lin3Eig
 public import CFSG.GH74.GLS.Stage2.OddAut.Lin3Basic
+import CFSG.Mathlib.Data.Matrix.Mul
 
 public section
 
@@ -14,17 +15,9 @@ section Split
 variable {K : Type} [Field K] [Finite K]
 
 omit [Finite K] in
-theorem mulVec_pow_eigen {A : Matrix (Fin 3) (Fin 3) K} {v : Fin 3 → K} {κ : K}
-    (h : A *ᵥ v = κ • v) (n : ℕ) : (A ^ n) *ᵥ v = κ ^ n • v := by
-  induction n with
-  | zero => simp
-  | succ n ih =>
-    rw [pow_succ', ← Matrix.mulVec_mulVec, ih, Matrix.mulVec_smul, h, smul_smul, pow_succ]
-
-omit [Finite K] in
 theorem unit_pow_eq_of_mulVec {A : Matrix (Fin 3) (Fin 3) K} {v : Fin 3 → K} {κ α : K} (hv : v ≠ 0)
     (h : A *ᵥ v = κ • v) {r : ℕ} (hA : A ^ r = α • (1 : Matrix (Fin 3) (Fin 3) K)) : α = κ ^ r := by
-  have h1 := mulVec_pow_eigen h r
+  have h1 := pow_mulVec_of_eigen h r
   rw [hA, Matrix.smul_mulVec, Matrix.one_mulVec] at h1
   by_contra hne
   apply hv

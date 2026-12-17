@@ -3,6 +3,7 @@ module
 public import CFSG.Permutation.FiveTransitive.Degree25SmallSupport
 public import CFSG.Permutation.FiveTransitive.Degree25ElevenFiniteChecks
 import CFSG.Permutation.FiveTransitive.Degree24SevenCycle
+import CFSG.Mathlib.GroupTheory.Perm.List
 
 public section
 
@@ -40,11 +41,11 @@ private theorem alternatingGroup_le_of_elevenCycle_mem
   have hPprimitive : MulAction.IsPreprimitive P (Fin 25) :=
     MulAction.isPreprimitive_of_is_two_pretransitive hP2
   let s : Set (Fin 25) :=
-    (g.support : Set (Fin 25))ᶜ
+    (g.supportFinset : Set (Fin 25))ᶜ
   have hscard : s.ncard = 14 := by
-    have hcomp : sᶜ = (g.support : Set (Fin 25)) := by
+    have hcomp : sᶜ = (g.supportFinset : Set (Fin 25)) := by
       simp [s]
-    have hgsupport : g.support.card = 11 :=
+    have hgsupport : g.supportFinset.card = 11 :=
       Degree25ElevenFiniteChecks.elevenCycle_card_support
     have htotal := Set.ncard_add_ncard_compl s
     rw [hcomp, Set.ncard_coe_finset, hgsupport,
@@ -188,7 +189,7 @@ private theorem alternatingGroup_le_of_elevenCycle_mem
           Degree25ElevenFiniteChecks.elevenCycle =
         Degree25ElevenFiniteChecks.comparisonCycle x y
     rw [Degree25ElevenFiniteChecks.elevenCycle,
-      Helpers.permCongr_formPerm]
+      permCongr_formPerm]
     simp [Degree25ElevenFiniteChecks.comparisonCycle,
       x, y, hp0, hp1, hp2, hp3, hp4, hp5, hp6,
       hp7, hp8]
@@ -222,7 +223,7 @@ theorem alternatingGroup_le_of_elevenCycle
       Function.Injective b →
       ∃ q : P, ∀ i, q • a i = b i)
     {g : Equiv.Perm X} (hg : g ∈ P)
-    (hgcycle : g.IsCycle) (hgsupport : g.support.card = 11) :
+    (hgcycle : g.IsCycle) (hgsupport : g.supportFinset.card = 11) :
     alternatingGroup X ≤ P := by
   classical
   apply Degree25Seven.alternatingGroup_le_of_cycleType_eq
@@ -230,17 +231,17 @@ theorem alternatingGroup_le_of_elevenCycle
       Degree25ElevenFiniteChecks.elevenCycle
   · calc
       ((Fintype.equivFinOfCardEq hcard).permCongr g).cycleType =
-          {((Fintype.equivFinOfCardEq hcard).permCongr g).support.card} :=
+          {((Fintype.equivFinOfCardEq hcard).permCongr g).supportFinset.card} :=
         (FiveTransitive.Degree24Seven.isCycle_permCongr
           (Fintype.equivFinOfCardEq hcard) hgcycle).cycleType
       _ = {11} := by
         congr 1
         have hsupportMap :
-            ((Fintype.equivFinOfCardEq hcard).permCongr g).support =
-              g.support.map
+            ((Fintype.equivFinOfCardEq hcard).permCongr g).supportFinset =
+              g.supportFinset.map
                 (Fintype.equivFinOfCardEq hcard).toEmbedding := by
           ext y
-          simp [Equiv.Perm.mem_support, Equiv.permCongr_apply]
+          simp [Equiv.Perm.mem_supportFinset_iff, Equiv.permCongr_apply]
           constructor
           · intro h h'
             apply h

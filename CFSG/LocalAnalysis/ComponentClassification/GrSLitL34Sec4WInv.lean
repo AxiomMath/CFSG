@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.ComponentClassification.GrSLitL34Sec4Tools46
 public import CFSG.LocalAnalysis.ComponentClassification.GrSLitSol25
 public import CFSG.LocalAnalysis.ComponentClassification.GrSLitL34Sec4End46R3
 public import CFSG.LocalAnalysis.ComponentClassification.GrSLitL34Sec4InputsFieldW
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
 
 public section
 
@@ -47,7 +48,7 @@ theorem wGroup_eq_of_eight_le (hConn : L34EightsConnectedFact) (hU : L34Unbalanc
   have hZP : S ⊓ J ⊓ zStarIn J = S ⊓ zStarIn J := by
     rw [inf_assoc, inf_of_le_right (show zStarIn J ≤ J from map_subtype_le _)]
   have hxP : x ∈ normalizer ((S ⊓ J : Subgroup G) : Set G) :=
-    inf_mem_normalizer (le_normalizer hxS) (hS.1 hxS)
+    LocalAnalysis.WeakClosure81.seven_twelve_root_mem_normalizer_inf (le_normalizer hxS) (hS.1 hxS)
   obtain ⟨-, h8, -, -, -, hel, -, -⟩ := hC G J (S ⊓ J) x hJ hL34 (hU G a x J hU3 hL34) hP hxP
   have hR : IsEightGroup (S ⊓ J ⊓ centralizer ({x} : Set G)) := ⟨hel (by rwa [hZP]), h8⟩
   have hz4 : ∃ z ∈ S ⊓ J ⊓ zStarIn J, z * z ≠ 1 := by
@@ -81,7 +82,7 @@ theorem exists_eight_le_centralizer (hSqC : L34SquareCenterFact)
       have h1 := card_le_of_le hFV
       omega
     · obtain ⟨w, hwP, hww, hwt, hwZ⟩ := hWit G J (S ⊓ J) t hJ hL hP (hS.1 htS)
-        (inf_mem_normalizer (le_normalizer htS) (hS.1 htS)) htt htK
+        (LocalAnalysis.WeakClosure81.seven_twelve_root_mem_normalizer_inf (le_normalizer htS) (hS.1 htS)) htt htK
       exact ⟨w, hwP, hww, hwt, fun h => hwZ (mem_inf.mp (hV₀Z h)).2⟩
   have heV₀ : ∀ v ∈ V₀, v * e = e * v := fun v hv =>
     mul_comm_of_mem_coreActionKernel hS2 (mem_inf.mp (hV₀Z hv)).1 (hzK (mem_inf.mp (hV₀Z hv)).2)

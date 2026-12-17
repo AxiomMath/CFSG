@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Quasithin.Background.G64RealizeSec
+import CFSG.Mathlib.Order.Hom.PowersetCard
 
 public section
 
@@ -75,24 +76,11 @@ theorem exists_scalar_of_realizes {W : Type*} [CommGroup W] {L : Subgroup (MulAu
     rw [e1, hx0]
     rfl
 
-theorem exists_cube_root {F : Type} [Field F] [Finite F] (h3 : 3 ∣ Nat.card F - 1) :
-    ∃ ω : Fˣ, ω ^ 3 = 1 ∧ ω ≠ 1 := by
-  have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
-  have hcard : Nat.card Fˣ = Nat.card F - 1 := by
-    rw [Nat.card_units]
-  obtain ⟨ω, hω⟩ := exists_prime_orderOf_dvd_card' (G := Fˣ) 3 (hcard ▸ h3)
-  refine ⟨ω, ?_, ?_⟩
-  · rw [← hω]
-    exact pow_orderOf_eq_one ω
-  · intro h1
-    rw [h1, orderOf_one] at hω
-    omega
-
 theorem exists_scalar_su38 {W : Type*} [CommGroup W] {L : Subgroup (MulAut W)}
     {V C : Subgroup W} (h : BinaryNaturalSU3 L V C 3) :
     ∃ z ∈ L, z ^ 3 = 1 ∧ (∀ l ∈ L, z * l = l * z) ∧ ∀ v ∈ V, z v * v⁻¹ ∈ C → v ∈ C := by
   obtain ⟨F, _, _, hF, hR⟩ := h
-  obtain ⟨ω, hω3, hω1⟩ := exists_cube_root (F := F) (by rw [hF]; norm_num)
+  obtain ⟨ω, hω3, hω1⟩ := exists_prim_three (F := F) (by rw [hF]; norm_num)
   have hmem : Matrix.GeneralLinearGroup.scalar (Fin 3) ω ∈
       {A : GL (Fin 3) F | (A : Matrix (Fin 3) (Fin 3) F).det = 1 ∧
         Matrix.transpose ((A : Matrix (Fin 3) (Fin 3) F).map (· ^ (2 ^ 3))) *
@@ -121,7 +109,7 @@ theorem exists_scalar_sl34 {W : Type*} [CommGroup W] {L : Subgroup (MulAut W)}
     {V C : Subgroup W} (h : BinaryNaturalSL L V C 3 2) :
     ∃ z ∈ L, z ^ 3 = 1 ∧ (∀ l ∈ L, z * l = l * z) ∧ ∀ v ∈ V, z v * v⁻¹ ∈ C → v ∈ C := by
   obtain ⟨F, _, _, hF, hR⟩ := h
-  obtain ⟨ω, hω3, hω1⟩ := exists_cube_root (F := F) (by rw [hF]; norm_num)
+  obtain ⟨ω, hω3, hω1⟩ := exists_prim_three (F := F) (by rw [hF]; norm_num)
   have hmem : Matrix.GeneralLinearGroup.scalar (Fin 3) ω ∈
       {A : GL (Fin 3) F | (A : Matrix (Fin 3) (Fin 3) F).det = 1} := by
     show ((Matrix.GeneralLinearGroup.scalar (Fin 3) ω : GL (Fin 3) F) :

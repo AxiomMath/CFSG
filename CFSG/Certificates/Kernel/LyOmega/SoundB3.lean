@@ -4,14 +4,11 @@ public import CFSG.Certificates.Kernel.LyOmega.Defs
 public import Certificates.Data.Kernel.LyOmega.Small
 public import Mathlib.Algebra.Order.Ring.Star
 public import Mathlib.Tactic.Basify
+import CFSG.Shared.Mathlib.Algebra.Group.Nat.Defs_3
 
 public section
 namespace CFSG.KS.LyOm.SB3
 open CFSG.KC.LyOm CFSG.KC.Ord CFSG.KC.LL CFSG.KS.LyOm
-
-private theorem bAnd_true' {a b : Bool} (h : Bool.rec (motive := fun _ => Bool) false b a = true) :
-    a = true ∧ b = true := by
-  cases a <;> simp_all
 
 private theorem recB_spec' {g : Nat → Bool} : ∀ n,
     Nat.rec (motive := fun _ => Bool) true
@@ -19,7 +16,7 @@ private theorem recB_spec' {g : Nat → Bool} : ∀ n,
       ∀ k < n, g k = true
   | 0, _, k, hk => absurd hk (Nat.not_lt_zero k)
   | n + 1, h, k, hk => by
-    obtain ⟨h1, h2⟩ := bAnd_true' h
+    obtain ⟨h1, h2⟩ := SporSch.Pf.band_t h
     rcases Nat.lt_succ_iff_lt_or_eq.1 hk with hk | rfl
     · exact recB_spec' n h2 k hk
     · exact h1
@@ -40,14 +37,9 @@ private theorem allBelow_spec'' {m hi : Nat} {f : Nat → Bool}
   simp only [e, Nat.blt_eq.mpr him] at h2
   exact h2
 
-private theorem fldW_eq' (r o w : ℕ) : fldW r o w = r / 2 ^ o % 2 ^ w := by
-  unfold fldW
-  change (r >>> o) &&& ((1 <<< w) - 1) = _
-  rw [Nat.shiftLeft_eq, Nat.one_mul, Nat.and_two_pow_sub_one_eq_mod, Nat.shiftRight_eq_div_pow]
-
 private theorem sEnt_eq' (X i j : ℕ) : sEnt X i j = X / 2 ^ (77 * i + 11 * j) % 2 ^ 11 := by
   unfold sEnt
-  rw [fldW_eq']
+  rw [SporSch.HNXP.fldW_eq]
   rfl
 
 private theorem key (A B K : ℕ) (h : kronOK A B K = true) :
@@ -55,7 +47,7 @@ private theorem key (A B K : ℕ) (h : kronOK A B K = true) :
       K / 2 ^ (539 * r + 11 * c) % 2 ^ 11 =
         (sEnt A (r / 7) (c / 7) * sEnt B (r % 7) (c % 7)) % 5 := by
   unfold kronOK at h
-  obtain ⟨h1, h2⟩ := bAnd_true' h
+  obtain ⟨h1, h2⟩ := SporSch.Pf.band_t h
   refine ⟨?_, ?_⟩
   · have h1' : K / 2 ^ 26411 = 0 := by
       rw [← Nat.shiftRight_eq_div_pow]
@@ -69,7 +61,7 @@ private theorem key (A B K : ℕ) (h : kronOK A B K = true) :
     have e2 : Nat.mod (49 * r + c) 49 = c := by change (49 * r + c) % 49 = c; omega
     simp only [e1, e2] at this
     have := Nat.eq_of_beq_eq_true this
-    rw [fldW_eq'] at this
+    rw [SporSch.HNXP.fldW_eq] at this
     exact this
 
 set_option exponentiation.threshold 26411 in

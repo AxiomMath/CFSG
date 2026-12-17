@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.SeitzReduction.TwistedE6PilotHR6YWeyl
 public import CFSG.LocalAnalysis.SeitzReduction.TwistedE6PilotHR6X
+import CFSG.Mathlib.GroupTheory.IsPerfect
 
 public section
 
@@ -246,7 +247,7 @@ theorem rootTorusSL2_mul_rootTorusSL2_eq [CharP K 2] (c : Kˣ) :
     CFSG.RankThree.Chevalley.even_Chevalley_pinned_root_SL2_maps Tag.E6 K hU'
   obtain ⟨hhU, hrU⟩ := hvU c
   obtain ⟨hhU', hrU'⟩ := hvU' c
-  refine Units.ext (rootModule_end_ext (fun j => ?_) fun δ hδ => ?_)
+  refine Units.ext (Chevalley.end_ext (fun j => ?_) fun δ hδ => ?_)
   · simp only [Units.val_mul, mul_apply_eq_comp]
     rw [hhU', hhU]
     exact (rootDiag_hVec _ j).symm

@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.AGL81I.Section3.ThreeNineSporReduce
 public import CFSG.LocalAnalysis.AGL81I.Section3.ThreeNineMemberTits
+import CFSG.Mathlib.GroupTheory.Sylow
 
 public section
 

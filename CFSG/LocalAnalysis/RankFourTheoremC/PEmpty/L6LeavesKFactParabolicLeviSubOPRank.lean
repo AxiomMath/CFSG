@@ -2,6 +2,9 @@ module
 
 public import CFSG.LocalAnalysis.AGLEmbedding.LeviBlockOrthPlusFamData
 public import CFSG.LocalAnalysis.SectionRank.TwoGenerators
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
+import CFSG.Shared.LocalAnalysis.SectionRank.CentralLift
 
 public section
 
@@ -17,12 +20,6 @@ instance instFiniteOrthElementaryGroupPlus {r : ℕ} {K : Type} [Field K] [Finit
     Finite ↥(orthElementaryGroup (quadPlus r K)) := finite_orthElementaryGroup
 
 variable {K : Type} [Field K] [CharP K 2]
-
-omit [CharP K 2] in
-theorem orthPlus_sl_mulVec_inv_mulVec (C : SL(2, K)) (p : Fin 2 → K) :
-    (C : Matrix (Fin 2) (Fin 2) K) *ᵥ (((C⁻¹ : SL(2, K)) : Matrix (Fin 2) (Fin 2) K) *ᵥ p) = p := by
-  rw [mulVec_mulVec, ← Matrix.SpecialLinearGroup.coe_mul, mul_inv_cancel,
-    Matrix.SpecialLinearGroup.coe_one, one_mulVec]
 
 theorem commute_plusIotaTwo_plusIotaOne (A B : SL(2, K)) :
     Commute (plusIotaTwo K A) (plusIotaOne K B) := by
@@ -109,18 +106,9 @@ theorem orthPlus_not_dvd_sq_sub_one_of_pRank_le_one [Finite K] (hr : 3 ≤ r) {p
   have := two_le_pRank_plusElementary hr hp h
   omega
 
-theorem orthPlus_three_dvd_card_sq_sub_one [Finite K] : 3 ∣ Nat.card K ^ 2 - 1 := by
-  have : Fintype K := Fintype.ofFinite K
-  obtain ⟨f, hf⟩ : ∃ f : ℕ, Nat.card K = 2 ^ f := by
-    obtain ⟨n, -, hn⟩ := FiniteField.card K 2
-    exact ⟨n, by rw [Nat.card_eq_fintype_card, hn]⟩
-  rw [hf, ← pow_mul, mul_comm, pow_mul]
-  have := Nat.sub_one_dvd_pow_sub_one (2 ^ 2) f
-  simpa using this
-
 theorem two_le_pRank_three_plusElementary [Finite K] (hr : 3 ≤ r) :
     2 ≤ CFSG.Open.pRank 3 (⊤ : Subgroup ↥(orthElementaryGroup (quadPlus r K))) :=
-  two_le_pRank_plusElementary hr Nat.prime_three orthPlus_three_dvd_card_sq_sub_one
+  two_le_pRank_plusElementary hr Nat.prime_three three_dvd_card_sq_sub_one
 
 end KPLeviSub
 

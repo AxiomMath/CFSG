@@ -138,6 +138,7 @@ public import CFSG.RankThree.S4Free.SuzukiEight
 public import Certificates.Certificate14953
 public import Certificates.Certificate41501
 public import Certificates.Certificate8166
+import CFSG.Shared.HardMathSupport.Solomon.Coordinator.LayerCentralFix_3
 
 public section
 
@@ -187,7 +188,7 @@ theorem d4_fieldType_big {K : Type} [Field K] [Finite K] (hK : Nat.card K = 2 ^ 
     show α (ψ⁻¹ (ι v)) = ψ⁻¹ (ι v)
     apply ψ.injective
     rw [h2, MulAut.apply_inv_self]
-  · exact isElemAbelian_map_gen _ (isElemAbelian_map_gen ι hE₀)
+  · exact StandardType.ExcFrames.isElemAbelian_map_frame _ (StandardType.ExcFrames.isElemAbelian_map_frame ι hE₀)
   · rw [Subgroup.card_map_of_injective (ψ⁻¹ : MulAut (adjointGroup Tag.D4 K)).injective,
       Subgroup.card_map_of_injective hιinj]
     exact hcard
@@ -252,7 +253,7 @@ theorem d4_outer_dichotomy {K : Type} [Field K] [Finite K] (hK : Nat.card K = 2 
   obtain ⟨g, a, σ, ε, hε3, hσ3, hαeq⟩ := exists_cube_normal_form_sigma α hα3
   interval_cases ε
   · have hα0 : α = MulAut.conj g * exactNormalAut Tag.D4 K a σ 0 := by
-      rw [hαeq, d4Graph_zero, mul_one]
+      rw [hαeq, HardMathSupport.Dickson.LocalTwoBalance.Cross.d4Graph_zero_f, mul_one]
     by_cases hσ1 : σ = 1
     · exfalso
       subst hσ1

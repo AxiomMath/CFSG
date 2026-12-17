@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.Tits.GN516.GOrbSimpleConcl
 import CFSG.LocalAnalysis.AGLEmbeddingD2.Tits.GN516.GOrbReduceBasic
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.Tits.GN516.GOrbEdge
+import CFSG.Shared.LocalAnalysis.QuasithinUnique.Defs
 
 public section
 

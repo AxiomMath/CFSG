@@ -196,7 +196,7 @@ theorem t5_desc_layerCent_bot_iff (hL : IsOm6Z2 L) {t : G} (ht : t ∈ centerIn 
     have hle : En ≤ (descMk L t).ker := (Subgroup.map_eq_bot_iff (H := En)).mp h
     have hzp : En ≤ Subgroup.zpowers (descT L ht) :=
       hle.trans (descMk_ker_le_zpowers hL ht ht2)
-    have : Group.IsPerfect ↥En := t5_layer_perfect (descCent L hs)
+    have : Group.IsPerfect ↥En := RankThree.PartTwo.Sec21.Item21Res7Proof.isPerfect_inSubgroup_layer (descCent L hs)
     have : IsMulCommutative ↥En := IsMulCommutative.of_comm fun a b => by
       have hx : (⟨(a : ↥(normalizer (L : Set G))), hzp a.2⟩ :
             ↥(Subgroup.zpowers (descT L ht))) *

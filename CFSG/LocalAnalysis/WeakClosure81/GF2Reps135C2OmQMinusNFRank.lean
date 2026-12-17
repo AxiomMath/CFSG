@@ -40,7 +40,7 @@ theorem omqnf_finrank_map_plane {n : ℕ} {K : Type} [Field K] [Finite K] [CharP
     have key : ∀ p, ((T : Vm n K →ₗ[K] Vm n K) - 1) (planeVec n p) =
         (b * p 1) • planeVec n (planeOne : Fin 2 → K) := by
       intro p
-      simp only [LinearMap.sub_apply, LinearEquiv.coe_coe, h.2 p, ite_eq_right hp, one_apply_eq_self]
+      simp only [LinearMap.sub_apply, LinearEquiv.coe_toLinearMap, h.2 p, ite_eq_right hp, one_apply_eq_self]
       rw [← planeVec_sub, omqnfrk_refl_sub, planeVec_smul]
     have himg : Submodule.map ((T : Vm n K →ₗ[K] Vm n K) - 1) (omqnfPlane n K) =
         Submodule.span K {planeVec n (planeOne : Fin 2 → K)} := by
@@ -65,7 +65,7 @@ theorem omqnf_finrank_commSpace {n : ℕ} {K : Type} [Field K] [Finite K] [CharP
     {s : Fin (n - 1) → ℤ} {T : Vm n K ≃ₗ[K] Vm n K} (h : omqnfActs n b c π s T)
     (hσ : spMonoPerm π s * spMonoPerm π s = 1) :
     Module.finrank K (commSpace T) =
-      (spMonoPerm π s).support.card / 2 + if ∏ a, s a = 1 then 0 else 1 := by
+      (spMonoPerm π s).supportFinset.card / 2 + if ∏ a, s a = 1 then 0 else 1 := by
   rw [← omqnf_finrank_map_hyp h hσ, ← omqnf_finrank_map_plane hirr h]
   have hsup : omqnfHyp n K ⊔ omqnfPlane n K = ⊤ := by
     rw [eq_top_iff, ← (Pi.basisFun K (Fin (n - 1) ⊕ Fin (n - 1) ⊕ Fin 2)).span_eq,
@@ -103,13 +103,13 @@ theorem omqnf_finrank_commSpace {n : ℕ} {K : Type} [Field K] [Finite K] [CharP
   have himH : Submodule.map ((T : Vm n K →ₗ[K] Vm n K) - 1) (omqnfHyp n K) ≤ omqnfHyp n K := by
     rw [omqnfHyp, Submodule.map_span, Submodule.span_le]
     rintro _ ⟨_, ⟨x, rfl⟩, rfl⟩
-    simp only [LinearMap.sub_apply, LinearEquiv.coe_coe, h.1 x, one_apply_eq_self]
+    simp only [LinearMap.sub_apply, LinearEquiv.coe_toLinearMap, h.1 x, one_apply_eq_self]
     exact Submodule.sub_mem _ (Submodule.subset_span ⟨_, rfl⟩) (Submodule.subset_span ⟨_, rfl⟩)
   have himP : Submodule.map ((T : Vm n K →ₗ[K] Vm n K) - 1) (omqnfPlane n K) ≤
       omqnfPlane n K := by
     rw [omqnfPlane, Submodule.map_span, Submodule.span_le]
     rintro _ ⟨_, ⟨p, rfl⟩, rfl⟩
-    simp only [LinearMap.sub_apply, LinearEquiv.coe_coe, h.2 p, one_apply_eq_self]
+    simp only [LinearMap.sub_apply, LinearEquiv.coe_toLinearMap, h.2 p, one_apply_eq_self]
     rw [← planeVec_sub]
     exact Submodule.subset_span ⟨_, rfl⟩
   have hdis : Disjoint (omqnfHyp n K) (omqnfPlane n K) := by

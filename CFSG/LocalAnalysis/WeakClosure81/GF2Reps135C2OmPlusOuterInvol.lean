@@ -21,7 +21,7 @@ open CFSG.RankThree.OrthogonalInvolutions Module
 
 private theorem ompoi_finrank_commSpace_funCongrLeft {F : Type} [Field F] {ι : Type} [Fintype ι]
     [DecidableEq ι] (τ : Equiv.Perm ι) (hτ : τ * τ = 1) :
-    finrank F (commSpace (LinearEquiv.funCongrLeft F F τ)) = τ.support.card / 2 := by
+    finrank F (commSpace (LinearEquiv.funCongrLeft F F τ)) = τ.supportFinset.card / 2 := by
   have hττ : ∀ x, τ (τ x) = x := fun x => by
     have := congrArg (fun p : Equiv.Perm ι => p x) hτ
     simpa [Equiv.Perm.mul_apply] using this
@@ -41,7 +41,7 @@ private theorem ompoi_finrank_commSpace_funCongrLeft {F : Type} [Field F] {ι : 
       ← Set.range_comp]
     congr 1
     refine congrArg Set.range (funext fun x => ?_)
-    simp only [Function.comp_apply, Pi.basisFun_apply, LinearMap.sub_apply, LinearEquiv.coe_coe,
+    simp only [Function.comp_apply, Pi.basisFun_apply, LinearMap.sub_apply, LinearEquiv.coe_toLinearMap,
       hsingle, one_apply_eq_self]
   rw [hcs]
   exact omqnf_finrank_span_perm_sub (Pi.basisFun F ι).linearIndependent τ hτ
@@ -145,7 +145,7 @@ theorem exists_conj_graphSpin_eq_nW {n : ℕ} (hn : 3 ≤ n) {F : Type} [Field F
     rw [hsw, Equiv.swap_apply_self]
   have hS1 : finrank F (commSpace S) = 1 := by
     rw [hS, ompoi_finrank_commSpace_funCongrLeft sw (Equiv.swap_mul_self _ _), hsw,
-      Equiv.Perm.card_support_swap Sum.inl_ne_inr]
+      Equiv.Perm.card_supportFinset_swap Sum.inl_ne_inr]
   set A := spinAction (quadPlus n F) h * S with hA
   have hAO : A ∈ TauCeti.QuadraticMap.orthogonalGroup (quadPlus n F) := mul_mem (hspinO h) hSO
   have hAA : A * A = 1 := by
@@ -196,8 +196,8 @@ theorem exists_conj_graphSpin_eq_nW {n : ℕ} (hn : 3 ≤ n) {F : Type} [Field F
       _ = sw * sw * (τ * τ) := by group
       _ = 1 := by rw [hsw, Equiv.swap_mul_self, hττ, one_mul]
   have hMrank : finrank F (commSpace (T * S)) = 2 * m + 1 := by
-    rw [hTS, ompoi_finrank_commSpace_funCongrLeft _ hσσ, hdisj.card_support_mul, hsw,
-      Equiv.Perm.card_support_swap Sum.inl_ne_inr, hτ, hc, omqnf_support_card_C (by omega)]
+    rw [hTS, ompoi_finrank_commSpace_funCongrLeft _ hσσ, hdisj.card_supportFinset_mul, hsw,
+      Equiv.Perm.card_supportFinset_swap Sum.inl_ne_inr, hτ, hc, omqnf_support_card_C (by omega)]
     omega
   have hMO : T * S ∈ TauCeti.QuadraticMap.orthogonalGroup (quadPlus n F) := mul_mem hTO hSO
   have hMM : T * S * (T * S) = 1 := by
@@ -221,10 +221,10 @@ theorem exists_conj_graphSpin_eq_nW {n : ℕ} (hn : 3 ≤ n) {F : Type} [Field F
         Equiv.Perm.permMatrix F (spMonoPerm (1 : Equiv.Perm (Fin n)) c).symm := by
     rw [coe_spinMatrix, key, ← hτ, hτsymm]
     apply Matrix.toLin'.injective
-    rw [Matrix.toLin'_toMatrix']
+    rw [Matrix.toLin'_apply', LinearMap.mulVecLin_toMatrix']
     apply LinearMap.ext
     intro v
-    rw [Matrix.toLin'_apply, Matrix.permMatrix_mulVec]
+    rw [Matrix.toLin'_apply', Matrix.mulVecLin_apply, Matrix.permMatrix_mulVec]
     rfl
   have hprod : ∏ a, c a = 1 := by
     rw [hc, omqnfSignC_prod (by omega), pow_mul]

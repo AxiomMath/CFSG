@@ -1,6 +1,7 @@
 module
 
 public import CFSG.HardMathSupport.Solomon.Coordinator.ChevQ.E6ThreeHeisSL3
+import CFSG.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
 
 public section
 
@@ -122,8 +123,8 @@ theorem planeGen_of_toralPair {K : Type*} [Field K] [Finite K] (h3 : 3 ∣ Nat.c
       ← mul_pow, inv_mul_cancel₀ hμy0, one_pow, one_smul, Units.val_one]
   have hxyn : Commute xn yn := by
     rw [hxn, hyn]
-    exact Commute.mul_left (Commute.mul_right (commute_scalarGL ux _) (commute_scalarGL ux _))
-      (Commute.mul_right (commute_scalarGL uy x).symm hc)
+    exact Commute.mul_left (Commute.mul_right (scalar_commute_n ux _) (scalar_commute_n ux _))
+      (Commute.mul_right (scalar_commute_n uy x).symm hc)
   have hxnc : conjSL xn = conjSL x := by rw [hxn, map_mul, conjSL_scalar, one_mul]
   have hync : conjSL yn = conjSL y := by rw [hyn, map_mul, conjSL_scalar, one_mul]
   have hpair : ({xn, yn} : Set (GL (Fin 3) K)).Pairwise Commute := by

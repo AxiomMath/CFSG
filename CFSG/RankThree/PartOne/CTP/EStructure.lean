@@ -1,38 +1,13 @@
 module
 
 public import CFSG.ThirdParty.QiuzhenCFSG.FeitThompson.ElementaryAbelian
+import CFSG.Mathlib.GroupTheory.GroupAction.Basic
 
 public section
 
 namespace CFSG.RankThree.PartOne.CTP
 
 variable {G : Type*} [Group G]
-
-theorem centralizer_sup_eq (A B : Subgroup G) :
-    Subgroup.centralizer ((A ⊔ B : Subgroup G) : Set G) =
-      Subgroup.centralizer (A : Set G) ⊓ Subgroup.centralizer (B : Set G) := by
-  apply le_antisymm
-  · exact le_inf (Subgroup.centralizer_le (by exact_mod_cast le_sup_left))
-      (Subgroup.centralizer_le (by exact_mod_cast le_sup_right))
-  · intro g hg
-    have h1 := Subgroup.mem_centralizer_iff.mp hg.1
-    have h2 := Subgroup.mem_centralizer_iff.mp hg.2
-    have hle : A ⊔ B ≤ Subgroup.centralizer ({g} : Set G) := by
-      refine sup_le (fun a ha => ?_) (fun b hb => ?_)
-      · rw [Subgroup.mem_centralizer_iff]
-        intro x hx
-        rw [Set.mem_singleton_iff] at hx
-        subst hx
-        exact (h1 a ha).symm
-      · rw [Subgroup.mem_centralizer_iff]
-        intro x hx
-        rw [Set.mem_singleton_iff] at hx
-        subst hx
-        exact (h2 b hb).symm
-    rw [Subgroup.mem_centralizer_iff]
-    intro h hh
-    have := Subgroup.mem_centralizer_iff.mp (hle hh) g rfl
-    exact this.symm
 
 structure EdgeTorus (p : ℕ) (E A B : Subgroup G) : Prop where
   decA : E = (E ⊓ Subgroup.centralizer (A : Set G)) ⊔ (E ⊓ A)
@@ -76,7 +51,7 @@ theorem EdgeTorus.exists_centralizing {p : ℕ} (hp : p.Prime) {E A B : Subgroup
   · by_contra hcon
     push Not at hcon
     apply heAB
-    rw [centralizer_sup_eq]
+    rw [centralizer_sup_eq_inf]
     exact ⟨heA, Subgroup.mem_centralizer_iff.mpr fun y hy => (hcon y hy).symm⟩
   · have := le_normalizer_of_dec h.decB heE
     have h2 := (Subgroup.mem_normalizer_iff.mp this y).mp hy

@@ -4,6 +4,11 @@ public import CFSG.LocalAnalysis.RankFourTheoremC.PEmpty.P64AsmTwoBasic
 public import CFSG.LocalAnalysis.RankFourTheoremC.PEmpty.P64AsmRank1
 public import CFSG.LocalAnalysis.RankFourTheoremC.PEmpty.L6LeavesNSPGroup
 import CFSG.RankThree.PartOne.D4RC.Burnside
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.GroupTheory.ElemAbelianClosure
+import CFSG.Shared.LocalAnalysis.ComponentClassification.LocalComponents
+import CFSG.Shared.Mathlib.GroupTheory.NoncommCoprod
 
 public section
 
@@ -23,11 +28,6 @@ theorem zpowers_eq_of_mem_of_ne_one {X : Type*} [Group X] [Finite X] {p : ℕ} (
   refine Subgroup.eq_of_le_of_card_ge (zpowers_le.mpr hu) ?_
   rw [Nat.card_zpowers, Nat.card_zpowers, hou, hv]
 
-theorem mem_normalizer_of_map_conj_le {G : Type*} [Group G] [Finite G] {H : Subgroup G} {g : G}
-    (h : H.map (MulAut.conj g).toMonoidHom ≤ H) : g ∈ normalizer (H : Set G) :=
-  mem_normalizer_iff_map_conj_eq.mpr (Subgroup.eq_of_le_of_card_ge h
-    (Subgroup.card_map_of_injective (MulAut.conj g).injective).ge)
-
 theorem lines_aux {X : Type*} [Group X] [Finite X] {p : ℕ} (hp : p.Prime) {x a z g : X}
     (hxo : orderOf x = p) (hao : orderOf a = p) (hzo : orderOf z = p) (hxa : x * a = a * x)
     (hzB : z ∈ zpowers x ⊔ zpowers a) (hgx : g * x * g⁻¹ = x)
@@ -38,7 +38,7 @@ theorem lines_aux {X : Type*} [Group X] [Finite X] {p : ℕ} (hp : p.Prime) {x a
     obtain ⟨i, rfl⟩ := mem_zpowers_iff.mp hs
     obtain ⟨j, rfl⟩ := mem_zpowers_iff.mp ht
     exact (Commute.zpow_zpow (show Commute x a from hxa) i j).eq
-  obtain ⟨u, hu, v, hv, huv⟩ := SU1.mem_sup_of_commute hcomm hzB
+  obtain ⟨u, hu, v, hv, huv⟩ := mem_sup_of_comm hcomm hzB
   obtain ⟨i, rfl⟩ := mem_zpowers_iff.mp hu
   obtain ⟨j, rfl⟩ := mem_zpowers_iff.mp hv
   subst huv
@@ -151,7 +151,7 @@ theorem card_plane : Nat.card ↥(zpowers x ⊔ zpowers z) = p ^ 2 := by
     hcomm, Nat.card_zpowers, h.x_order, pow_two]
 
 theorem plane_elem : IsElemAbelian p (zpowers x ⊔ zpowers z) :=
-  SU1.IsElemAbelian.sup (SU1.isElemAbelian_zpowers h.x_pow) (SU1.isElemAbelian_zpowers h.z_pow)
+  IsElemAbelian.sup_of_commute (Quasithin.isElemAbelian_zpowers_of_pow_eq_one h.x_pow) (Quasithin.isElemAbelian_zpowers_of_pow_eq_one h.z_pow)
     h.comm_zpowers
 
 theorem plane_le : zpowers x ⊔ zpowers z ≤ (S : Subgroup Z) :=
@@ -218,7 +218,7 @@ theorem center_component_eq_bot {K : Subgroup Z} (hK : IsComponentOf K ⊤) :
 
 theorem isSimpleGroup_component {K : Subgroup Z} (hK : IsComponentOf K ⊤) :
     IsSimpleGroup ↥K ∧ ∃ a b : ↥K, a * b ≠ b * a :=
-  isSimpleGroup_of_center_eq_bot hK (h.center_component_eq_bot hK)
+  RankThreeTheoremC.isSimpleGroup_of_isComponentOf_of_center_eq_bot hK (h.center_component_eq_bot hK)
 
 theorem x_not_mem_component {K : Subgroup Z} (hK : IsComponentOf K ⊤) : x ∉ K := by
   intro hxK
@@ -246,7 +246,7 @@ theorem card_plane_inf_le {K : Subgroup Z} (hK : IsComponentOf K ⊤) :
     apply h.x_not_mem_component hK
     have : x ∈ (zpowers x ⊔ zpowers z) ⊓ K := by
       rw [heq]
-      exact mem_sup_left (mem_zpowers x)
+      exact Subgroup.mem_sup_left (mem_zpowers x)
     exact this.2
 
 theorem pRank_sylow_component_le_one {K : Subgroup Z} (hK : IsComponentOf K ⊤) (P : Sylow p ↥K)
@@ -260,7 +260,7 @@ theorem pRank_sylow_component_le_one {K : Subgroup Z} (hK : IsComponentOf K ⊤)
   by_contra hk1
   push Not at hk1
   have hEB : E ≤ (zpowers x ⊔ zpowers z) ⊓ K := fun e he =>
-    ⟨h.omega e (hEle he).1 ((SU1.isElemAbelian_iff.mp hE).2 e he), (hEle he).2⟩
+    ⟨h.omega e (hEle he).1 ((EvenSporadicStandard.Solomon78.wsup_isElemAbelian_iff.mp hE).2 e he), (hEle he).2⟩
   have hcard := Subgroup.card_le_of_le hEB
   rw [hk] at hcard
   have hpk : p ^ 2 ≤ p ^ k := Nat.pow_le_pow_right hp.pos hk1
@@ -353,14 +353,14 @@ theorem z_mem_component {K : Subgroup Z} (hK : IsComponentOf K ⊤)
     refine sup_le (zpowers_le.mpr ?_) (zpowers_le.mpr ?_)
     · have : (MulAut.conj (g : Z)).toMonoidHom x = x := hgx
       rw [this]
-      exact mem_sup_left (mem_zpowers x)
+      exact Subgroup.mem_sup_left (mem_zpowers x)
     · have : (MulAut.conj (g : Z)).toMonoidHom (a : Z) ∈ zpowers (a : Z) := hgaB
-      exact mem_sup_right this
+      exact Subgroup.mem_sup_right this
   have hgz : (g : Z) * z * (g : Z)⁻¹ ∈ zpowers z :=
     (mem_normalizer_iff.mp (hNB hgB) z).mp (mem_zpowers z)
   have hzB : z ∈ zpowers x ⊔ zpowers (a : Z) := by
     rw [hBeq]
-    exact mem_sup_right (mem_zpowers z)
+    exact Subgroup.mem_sup_right (mem_zpowers z)
   exact (zpowers_le.mpr haK)
     (lines_aux hp h.x_order hao h.z_order hxa hzB hgx hgaB hne hgz h.x_not_mem)
 
@@ -376,7 +376,7 @@ theorem not_isCyclic_sylow : ¬ IsCyclic (S : Subgroup Z) := by
   have hord : orderOf g = p ^ 2 := by
     rw [orderOf_eq_card_of_forall_mem_zpowers hg, h.card_plane]
   have hgp : g ^ p = 1 :=
-    Subtype.ext (by simpa using (SU1.isElemAbelian_iff.mp h.plane_elem).2 g.1 g.2)
+    Subtype.ext (by simpa using (EvenSporadicStandard.Solomon78.wsup_isElemAbelian_iff.mp h.plane_elem).2 g.1 g.2)
   have hdvd : p ^ 2 ∣ p := hord ▸ orderOf_dvd_of_pow_eq_one hgp
   have := Nat.le_of_dvd hp.pos hdvd
   nlinarith [hp.two_le]
@@ -398,7 +398,7 @@ theorem exists_uncovered_component {Mb : Subgroup Z} (hSM : (S : Subgroup Z) ≤
         (sSup {K : Subgroup Z | IsComponentOf K ⊤}).comap (MulAut.conj g).toMonoidHom := by
       refine sSup_le fun M hM => ?_
       rw [← Subgroup.map_le_iff_le_comap]
-      exact le_sSup (isComponentOf_map_conj hM g)
+      exact le_sSup (RankThreeUC.S15.isComponentOf_conj_aux hM g)
     exact hle hn
   have hzn : (zpowers x).Normal :=
     normal_zpowers_of_central fun g => Subgroup.mem_center_iff.mp h.x_center g
@@ -417,8 +417,8 @@ theorem exists_uncovered_component {Mb : Subgroup Z} (hSM : (S : Subgroup Z) ≤
   obtain ⟨hel, hcard⟩ := SU1.isElemAbelian_card_sup_zpowers hp h.x_pow hyp h.x_ne_one hyx
     (h.abelian x h.x_mem y hyQK.1)
   have hle : zpowers x ⊔ zpowers y ≤ (S : Subgroup Z) ⊓ N :=
-    sup_le (zpowers_le.mpr ⟨h.x_mem, mem_sup_right (mem_zpowers x)⟩)
-      (zpowers_le.mpr ⟨hyQK.1, mem_sup_left ((le_sSup hL₀ : L₀ ≤ _) hyQK.2)⟩)
+    sup_le (zpowers_le.mpr ⟨h.x_mem, Subgroup.mem_sup_right (mem_zpowers x)⟩)
+      (zpowers_le.mpr ⟨hyQK.1, Subgroup.mem_sup_left ((le_sSup hL₀ : L₀ ≤ _) hyQK.2)⟩)
   have h2 : 2 ≤ Open.pRank p ((S : Subgroup Z) ⊓ N) := SU1.le_pRank hp.one_lt hle hel hcard
   exact hMtop (top_le_of_normal hp S hNM h2 hΓ2)
 
@@ -434,7 +434,7 @@ theorem exists_component {Mb : Subgroup Z} (hSM : (S : Subgroup Z) ≤ Mb)
   have hzK := h.z_mem_component hK hNB
   have hother : ∀ K' : Subgroup Z, IsComponentOf K' ⊤ → K' ≠ K → K' ≤ Mb := by
     intro K' hK' hne m hm
-    exact hNz (P64Free.mem_normalizer_zpowers_of_commute (component_commute hK' hK hne hm hzK))
+    exact hNz (UniquenessCase.UC22.R847O3.mem_normalizer_zpowers_of_mul_comm (component_commute hK' hK hne hm hzK))
   refine ⟨K, hK, (h.isSimpleGroup_component hK).1, (h.isSimpleGroup_component hK).2, hzK,
     h.pRank_component_le_one hK, hKM, fun m hm => ?_⟩
   by_cases hKm : K.map (MulAut.conj m).toMonoidHom = K
@@ -442,7 +442,7 @@ theorem exists_component {Mb : Subgroup Z} (hSM : (S : Subgroup Z) ≤ Mb)
   · exfalso
     apply hKM
     intro k hk
-    have hK' : IsComponentOf (K.map (MulAut.conj m).toMonoidHom) ⊤ := isComponentOf_map_conj hK m
+    have hK' : IsComponentOf (K.map (MulAut.conj m).toMonoidHom) ⊤ := RankThreeUC.S15.isComponentOf_conj_aux hK m
     have hmem : m * k * m⁻¹ ∈ K.map (MulAut.conj m).toMonoidHom := ⟨k, hk, by simp⟩
     have h1 := hother _ hK' hKm hmem
     have e : k = m⁻¹ * (m * k * m⁻¹) * m := by group

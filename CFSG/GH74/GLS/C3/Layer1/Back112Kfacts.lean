@@ -2,6 +2,8 @@ module
 
 public import CFSG.GH74.GLS.C3.Layer1.Back113A
 public import CFSG.GH74.GLS.IVK.L2.Lemma19Aux
+import CFSG.Mathlib.Algebra.Group.Conj
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -29,10 +31,10 @@ theorem cycleType_involution_alt7 (σ : alternatingGroup (Fin 7)) (hσ : orderOf
   rw [← hk] at hrep
   have hsum : s.cycleType.sum = 2 * k := by
     rw [hrep]; simp [Multiset.sum_replicate, mul_comm]
-  have hsupp : s.support.card = 2 * k := by
+  have hsupp : s.supportFinset.card = 2 * k := by
     rw [← Perm.sum_cycleType]; exact hsum
-  have hle : s.support.card ≤ 7 := by
-    calc s.support.card ≤ Fintype.card (Fin 7) := Finset.card_le_univ _
+  have hle : s.supportFinset.card ≤ 7 := by
+    calc s.supportFinset.card ≤ Fintype.card (Fin 7) := Finset.card_le_univ _
       _ = 7 := by simp
   have hk3 : k ≤ 3 := by omega
   have hk0 : k ≠ 0 := by
@@ -57,79 +59,9 @@ theorem involutions_conj_alt7 (a b : alternatingGroup (Fin 7)) (ha : orderOf a =
     rw [Perm.isConj_iff_cycleType_eq, cycleType_involution_alt7 a ha, cycleType_involution_alt7 b hb]
   refine alternatingGroup.isConj_of hc ?_
   have h1 : (a : Perm (Fin 7)).cycleType = {2, 2} := cycleType_involution_alt7 a ha
-  have h2 : (a : Perm (Fin 7)).support.card = 4 := by
+  have h2 : (a : Perm (Fin 7)).supportFinset.card = 4 := by
     rw [← Perm.sum_cycleType, h1]; rfl
   rw [h2]; simp
-
-theorem isPGroup_closure_dihedral {H : Type} [Group H] {a b : H} (ha : a * a = 1) (hb : b * b = 1)
-    (hab4 : (a * b) ^ 4 = 1) : IsPGroup 2 ↥(Subgroup.closure {a, b}) := by
-  have hainv : a⁻¹ = a := inv_eq_of_mul_eq_one_right ha
-  have hbinv : b⁻¹ = b := inv_eq_of_mul_eq_one_right hb
-  obtain ⟨r, hr⟩ : ∃ r, r = a * b := ⟨_, rfl⟩
-  have hr4 : r ^ 4 = 1 := by rw [hr]; exact hab4
-  have hinv : r⁻¹ = b * a := by rw [hr, mul_inv_rev, hainv, hbinv]
-  have hconj : a * r * a⁻¹ = r⁻¹ := by
-    rw [hinv, hr, hainv]
-    calc a * (a * b) * a = (a * a) * (b * a) := by group
-      _ = b * a := by rw [ha, one_mul]
-  have hconjz : ∀ j : ℤ, a * r ^ j = r ^ (-j) * a := by
-    intro j
-    have h1 : a * r ^ j * a⁻¹ = (a * r * a⁻¹) ^ j := (conj_zpow).symm
-    rw [hconj, inv_zpow, ← zpow_neg] at h1
-    calc a * r ^ j = (a * r ^ j * a⁻¹) * a := by group
-      _ = r ^ (-j) * a := by rw [h1]
-  have hb' : b = r ^ (-1 : ℤ) * a := by
-    have := hconjz 1
-    rw [zpow_one] at this
-    calc b = a * (a * b) := by rw [← mul_assoc, ha, one_mul]
-      _ = a * r := by rw [hr]
-      _ = r ^ (-1 : ℤ) * a := this
-  have hsq : ∀ i j : ℤ, (r ^ i * a) * (r ^ j * a) = r ^ (i - j) := by
-    intro i j
-    calc (r ^ i * a) * (r ^ j * a) = r ^ i * ((a * r ^ j) * a) := by rw [mul_assoc, mul_assoc]
-      _ = r ^ i * ((r ^ (-j) * a) * a) := by rw [hconjz]
-      _ = r ^ i * (r ^ (-j) * (a * a)) := by rw [mul_assoc (r ^ (-j))]
-      _ = r ^ (i - j) := by rw [ha, mul_one, ← zpow_add, sub_eq_add_neg]
-  have hall : ∀ x ∈ Subgroup.closure ({a, b} : Set H), ∃ i : ℤ, x = r ^ i ∨ x = r ^ i * a := by
-    intro x hx
-    induction hx using Subgroup.closure_induction with
-    | mem x hx =>
-      rcases hx with rfl | hx
-      · exact ⟨0, Or.inr (by simp)⟩
-      · rw [Set.mem_singleton_iff] at hx
-        subst hx
-        exact ⟨-1, Or.inr hb'⟩
-    | one => exact ⟨0, Or.inl (by simp)⟩
-    | mul x y _ _ hx hy =>
-      obtain ⟨i, hi | hi⟩ := hx <;> obtain ⟨j, hj | hj⟩ := hy
-      · exact ⟨i + j, Or.inl (by rw [hi, hj, zpow_add])⟩
-      · exact ⟨i + j, Or.inr (by rw [hi, hj, zpow_add, mul_assoc])⟩
-      · refine ⟨i - j, Or.inr ?_⟩
-        rw [hi, hj]
-        calc r ^ i * a * r ^ j = r ^ i * (a * r ^ j) := mul_assoc _ _ _
-          _ = r ^ i * (r ^ (-j) * a) := by rw [hconjz]
-          _ = (r ^ i * r ^ (-j)) * a := (mul_assoc _ _ _).symm
-          _ = r ^ (i - j) * a := by rw [← zpow_add, sub_eq_add_neg]
-      · exact ⟨i - j, Or.inl (by rw [hi, hj]; exact hsq i j)⟩
-    | inv x _ hx =>
-      obtain ⟨i, hi | hi⟩ := hx
-      · exact ⟨-i, Or.inl (by rw [hi, zpow_neg])⟩
-      · refine ⟨i, Or.inr ?_⟩
-        rw [hi, mul_inv_rev, hainv, ← zpow_neg, hconjz, neg_neg]
-  intro g
-  refine ⟨2, ?_⟩
-  apply Subtype.ext
-  show (g : H) ^ (2 ^ 2) = 1
-  obtain ⟨i, h | h⟩ := hall g g.2
-  · rw [h]
-    have : (r ^ i) ^ 4 = 1 := by rw [← zpow_natCast, ← zpow_mul, mul_comm, zpow_mul]; simp [hr4]
-    simpa using this
-  · rw [h]
-    have h2 : (r ^ i * a) * (r ^ i * a) = 1 := by rw [hsq, sub_self, zpow_zero]
-    have h2' : (r ^ i * a) ^ 2 = 1 := by rw [sq]; exact h2
-    calc (r ^ i * a) ^ (2 ^ 2) = (r ^ i * a) ^ (2 * 2) := by norm_num
-      _ = ((r ^ i * a) ^ 2) ^ 2 := pow_mul _ 2 2
-      _ = 1 := by rw [h2', one_pow]
 
 theorem exists_noncomm_in_sylow {H : Type} [Group H] [Finite H] {a b : H} (ha : orderOf a = 2)
     (hb : orderOf b = 2) (hab4 : (a * b) ^ 4 = 1) (hab2 : (a * b) ^ 2 ≠ 1) (Q : Sylow 2 H) :
@@ -141,7 +73,7 @@ theorem exists_noncomm_in_sylow {H : Type} [Group H] [Finite H] {a b : H} (ha : 
   have hb2 : b * b = 1 := by
     have := pow_orderOf_eq_one b
     rwa [hb, sq] at this
-  have hD := isPGroup_closure_dihedral ha2 hb2 hab4
+  have hD := isPGroup_two_closure_dihedral ha2 hb2 hab4
   obtain ⟨Q₀, hQ₀⟩ := hD.exists_le_sylow
   obtain ⟨g, hg⟩ := MulAction.exists_smul_eq H Q₀ Q
   have hmem : ∀ x ∈ (Q₀ : Subgroup H), g * x * g⁻¹ ∈ (Q : Subgroup H) := by
@@ -224,13 +156,6 @@ theorem exists_psl_model_of_hasL2Model {H : Type} [Group H] {P : ℕ → Prop} (
     exact ⟨p, f, hp, F, hF, hFin, hf, hP, hcard, ⟨e.trans (IVK.L2.equivPSL F)⟩⟩
   all_goals exact absurd h0 (by norm_num)
 
-theorem isConj_of_mulEquiv {H H' : Type} [Group H] [Group H'] (e : H ≃* H') {a b : H}
-    (h : IsConj (e a) (e b)) : IsConj a b := by
-  obtain ⟨c, hc⟩ := isConj_iff.1 h
-  refine isConj_iff.2 ⟨e.symm c, e.injective ?_⟩
-  rw [map_mul, map_mul, map_inv, MulEquiv.apply_symm_apply]
-  exact hc
-
 theorem involutions_conj_of_model {H : Type} [Group H]
     (h : HasL2Model H Odd ∨ Nonempty (H ≃* alternatingGroup (Fin 7))) (a b : H)
     (ha : orderOf a = 2) (hb : orderOf b = 2) : IsConj a b := by
@@ -244,11 +169,11 @@ theorem involutions_conj_of_model {H : Type} [Group H]
     have h1 := CFSG.Walter.psl2_isConj_of_orderOf_eq_two F hcard hpodd hf
       (x := e a) (y := e b) (by rw [MulEquiv.orderOf_eq]; exact ha)
       (by rw [MulEquiv.orderOf_eq]; exact hb)
-    exact isConj_of_mulEquiv e h1
+    exact nk_isConj_of_mulEquiv e h1
   · obtain ⟨e⟩ := h
     have h1 := involutions_conj_alt7 (e a) (e b) (by rw [MulEquiv.orderOf_eq]; exact ha)
       (by rw [MulEquiv.orderOf_eq]; exact hb)
-    exact isConj_of_mulEquiv e h1
+    exact nk_isConj_of_mulEquiv e h1
 
 open CFSG.GorensteinWalter in
 theorem exists_involution_of_model {H : Type} [Group H]
@@ -331,3 +256,16 @@ theorem sylow_noncomm_involutions {H : Type} [Group H] [Finite H]
   exact ⟨x, hx, y, hy, hx2, hy2, hxy⟩
 
 end CFSG.GH74.GLS.C3.Layer1.Back
+
+end
+
+namespace CFSG.GH74.GLS.Th2.L625
+
+public theorem card_of_l2_five {J : Type} [Group J] (hJ : HasL2Model J (fun q => q = 5)) :
+    Nat.card J = 60 := by
+  obtain ⟨p, f, hp, hf, h5, hL⟩ := hJ
+  rw [CFSG.GH74.card_of_lieModel_PSL (n := 2) (by norm_num) hL, h5]
+  have := ClassicalInvolution.Q3.PhilipHall.Thm3Step.S7G23.ordA_one_odd 2
+  simpa using this
+
+end CFSG.GH74.GLS.Th2.L625

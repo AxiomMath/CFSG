@@ -123,28 +123,6 @@ theorem XInv.bot (L A : Subgroup (MulAut V)) : XInv L A (⊥ : Subgroup V) :=
 theorem mem_of_stab {g : MulAut V} {Z : Subgroup V} (hg : g ∈ stabSub Z) {z : V} (hz : z ∈ Z) :
     g z ∈ Z := (hg z).2 hz
 
-theorem mem_stabSub_of_inv {Z : Subgroup V} {g : MulAut V} (h1 : ∀ z ∈ Z, g z ∈ Z)
-    (h2 : ∀ z ∈ Z, g⁻¹ z ∈ Z) : g ∈ stabSub Z := fun u =>
-  ⟨fun hu => by simpa using h2 _ hu, fun hu => h1 _ hu⟩
-
-theorem commV_stab {L : Subgroup (MulAut V)} {g : MulAut V}
-    (hg : g ∈ Subgroup.normalizer (L : Set (MulAut V))) : g ∈ stabSub (commV L) := by
-  have key : ∀ g' ∈ Subgroup.normalizer (L : Set (MulAut V)), ∀ z ∈ commV L, g' z ∈ commV L := by
-    intro g' hg' z hz
-    refine Subgroup.closure_induction (p := fun z _ => g' z ∈ commV L) ?_ ?_ ?_ ?_ hz
-    · rintro _ ⟨x, hx, v, rfl⟩
-      refine Subgroup.subset_closure ⟨g' * x * g'⁻¹, ?_, g' v, ?_⟩
-      · exact (Subgroup.mem_normalizer_iff.mp hg' x).mp hx
-      · simp
-    · simp
-    · intro a b _ _ ha hb
-      rw [map_mul]
-      exact (commV L).mul_mem ha hb
-    · intro a _ ha
-      rw [map_inv]
-      exact (commV L).inv_mem ha
-  exact mem_stabSub_of_inv (key g hg) (key g⁻¹ ((Subgroup.normalizer _).inv_mem hg))
-
 theorem le_normalizer_self (L : Subgroup (MulAut V)) : L ≤ Subgroup.normalizer (L : Set (MulAut V)) :=
   Subgroup.le_normalizer
 

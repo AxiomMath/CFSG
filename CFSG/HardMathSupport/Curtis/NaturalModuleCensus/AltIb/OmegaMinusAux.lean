@@ -2,6 +2,10 @@ module
 
 public import CFSG.HardMathSupport.Curtis.NaturalModuleCensus.AltIb.Sp
 public import CFSG.HardMathSupport.Curtis.NaturalModuleCensus.AltIb.OmegaMinusDefs
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Quasithin.Background.B1MoreElevenD
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
+import CFSG.Shared.Open.Defs
 
 public section
 
@@ -36,17 +40,6 @@ theorem FlagBlocks.false_of_nonsplit' (B : FlagBlocks p J) (hp : p.Prime) [∀ i
 
 end Core
 
-theorem isCyclic_of_le_of_not_sq_dvd {G : Type*} [Group G] [Finite G] {p : ℕ} (hp : p.Prime)
-    {H : Subgroup G} (hH : ¬ p ^ 2 ∣ Nat.card H) {Q : Subgroup G} (hQH : Q ≤ H)
-    (hQ : IsPGroup p Q) : IsCyclic Q := by
-  have hQ' : IsPGroup p (Q.subgroupOf H) := by
-    intro g
-    obtain ⟨n, hn⟩ := hQ (⟨(g.1 : G), g.2⟩ : Q)
-    exact ⟨n, Subtype.ext (Subtype.ext (by simpa using congrArg Subtype.val hn))⟩
-  have hc := isCyclic_of_isPGroup_of_not_sq_dvd hp hH hQ'
-  exact isCyclic_of_surjective (Subgroup.subgroupOfEquivOfLe hQH).toMonoidHom
-    (Subgroup.subgroupOfEquivOfLe hQH).surjective
-
 section GLTwo
 
 variable {F : Type} [Field F] [Finite F]
@@ -71,7 +64,7 @@ theorem isCyclic_of_perfect_gl_two [CharP F 2] (hK : Nat.card F = 2 ∨ 4 ≤ Na
       rw [this]
       infer_instance
     · have h2 : Fintype.card κ = 2 := by omega
-      refine isCyclic_of_le_of_not_sq_dvd hp (H := ⊤) ?_ le_top hQ
+      refine OmegaPlusCell.isCyclic_of_pGroup_le hp (H := ⊤) ?_ le_top hQ
       rw [Subgroup.card_top, card_GL_two_of_card_two h2 hK2]
       intro hd
       have := Nat.le_of_dvd (by norm_num) hd
@@ -92,7 +85,7 @@ theorem not_sq_dvd_card_SL_of_lift {G : Type*} [Group G] {J : Subgroup G} {p : �
     ¬ p ^ 2 ∣ Nat.card (Matrix.SpecialLinearGroup (Fin k) F) := by
   by_cases hc : k = 2 ∧ Nat.card F = 2
   · obtain ⟨rfl, hF⟩ := hc
-    rw [SpCell.card_SL2_eq, hF]
+    rw [card_specialLinearGroup_two, hF]
     intro hd
     have := Nat.le_of_dvd (by norm_num) hd
     rcases hp57 with rfl | rfl <;> omega
@@ -111,7 +104,7 @@ theorem isCyclic_of_perfect_top [CharP F 2] {b c : F} {p : ℕ} (hp57 : p = 5 �
   · have hPΩ : P ≤ Ωm m F b c := by
       rw [← hP]
       exact Subgroup.commutator_mono hPO hPO
-    exact isCyclic_of_le_of_not_sq_dvd hp hm (hQP.trans hPΩ) hQ
+    exact OmegaPlusCell.isCyclic_of_pGroup_le hp hm (hQP.trans hPΩ) hQ
 
 end Orders
 
@@ -125,7 +118,7 @@ theorem isQuasisimple_top {b c : F} (hirr : ∀ s : F, s ^ 2 + b * s + c ≠ 0)
   rcases Nat.lt_or_ge m 3 with hlt | hge
   · have := hSQ (m + 1) F b c hirr (by omega) (by omega)
     exact this
-  · exact SpCell.open_of_isQuasisimple
+  · exact LocalAnalysis.GLTheoremA.T263.DX.open_of_native
       (CFSG.LieType.Universal.Spin.isQuasisimple_statedOmega_quadMinus (n := m + 1) (K := F)
         (b := b) (c := c) (by omega) hirr)
 
@@ -137,7 +130,7 @@ theorem not_sq_dvd_card_top_of_lift {b c : F} (hirr : ∀ s : F, s ^ 2 + b * s +
     ¬ p ^ 2 ∣ Nat.card ↥(Ωm m F b c) := by
   intro hd
   have hX : CFSG.Open.IsQuasisimple ↥φ.range :=
-    CFSG.ComponentClassification.Components.quasisimple_of_equiv
+    Open.IsQuasisimple.of_mulEquiv
       (MonoidHom.ofInjective hφ).symm (isQuasisimple_top hirr hSQ hm)
   exact hA1 φ.range (by rintro _ ⟨A, rfl⟩; exact hφJ A) hX
     (by rw [← Nat.card_congr (MonoidHom.ofInjective hφ).toEquiv]; exact hd)

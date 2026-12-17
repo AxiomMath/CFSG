@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Quasithin.Vol2.Ch9Sec2Z
+import CFSG.Mathlib.GroupTheory.Solvable
 
 public section
 
@@ -105,20 +106,6 @@ theorem eq_ker_of_normal_of_isSimpleGroup [IsSimpleGroup A] [IsSimpleGroup B]
       exact ha (congrArg Prod.fst this)
     exact (eq_of_le_of_isSimpleGroup (MonoidHom.normal_ker _) hle hne).symm
 
-theorem center_eq_bot_of_commutator_eq_top [IsSimpleGroup A]
-    (h : ⁅(⊤ : Subgroup A), (⊤ : Subgroup A)⁆ = ⊤) : Subgroup.center A = ⊥ := by
-  rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal (Subgroup.center A) with h1 | h1
-  · exact h1
-  · exfalso
-    have h0 : ⁅(⊤ : Subgroup A), (⊤ : Subgroup A)⁆ = ⊥ := by
-      rw [Subgroup.commutator_eq_bot_iff_le_centralizer]
-      intro x _
-      rw [Subgroup.mem_centralizer_iff]
-      intro y _
-      exact Subgroup.mem_center_iff.mp (h1 ▸ Subgroup.mem_top x) y
-    rw [h0] at h
-    exact bot_ne_top h
-
 end Prod
 
 variable {G : Type} [Group G] [Finite G] {T L I : Subgroup G} {n : ℕ}
@@ -173,7 +160,7 @@ theorem exists_quot_equiv_sl2 (h37c : Vol2Native.A37ForSQTKCat)
       ← map_inv, ← map_mul, ← map_mul]
     congr 2
   have hker : ψ.ker = CFSG.pCore 2 ↥L := by
-    rw [← Vol2.Ch10.SecA.subgroupOf_pCoreOf]
+    rw [← subgroupOf_pCoreOf_eq]
     ext l
     rw [MonoidHom.mem_ker, Subgroup.mem_subgroupOf, hψ, MulEquiv.map_eq_one_iff,
       A4.conjAct_eq_one_iff]

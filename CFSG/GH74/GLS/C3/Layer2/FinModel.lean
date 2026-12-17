@@ -1,8 +1,11 @@
 module
 
 public import CFSG.GH74.GLS.C3.Layer2.FinModelCentralizer
-public import CFSG.GH74.GLS.C3.Layer2.FinModelClaimCheck
 public import CFSG.GH74.GLS.C3.Layer2.FinModelAssemble
+import Certificates.Kernel.Direct.C5041
+import Certificates.Kernel.GH74Tab.BGlue
+public meta import CFSG.GH74.GLS.C3.Layer2.FinModelClaim
+public import Certificates.Certificate5038
 
 public section
 
@@ -10,25 +13,6 @@ namespace CFSG.GH74.GLS.C3.Layer2.Model
 
 open Equiv Perm Subgroup CFSG.GH74.GLS.C3.Layer2
 open scoped Classical
-
-theorem card_Fgrp (n : ℕ) : Nat.card (Fgrp n) = 4 * n.factorial := card_Fgrp_eq n
-
-theorem card_T0
-    (n : ℕ) [NeZero n] (hn : n = 6 ∨ n = 7) : Nat.card (T0 n) = 64 :=
-  card_T0_eq n hn
-
-theorem isSylow_T0 (n : ℕ) [NeZero n] (hn : n = 6 ∨ n = 7) :
-    ∃ P : Sylow 2 (Fgrp n), (P : Subgroup (Fgrp n)).map (Fgrp n).subtype = T0 n :=
-  isSylow_T0_aux n hn
-
-theorem x0_central (n : ℕ) {g : Amb n} (hg : g ∈ Fgrp n) : g * x0 n = x0 n * g :=
-  x0_central_aux n hg
-
-theorem fgrp_equiv_centralizer (n : ℕ) (hn : n = 6 ∨ n = 7) (y : alternatingGroup (Fin (n + 4)))
-    (hy : orderOf y = 2)
-    (h4 : numMoved ((y : alternatingGroup (Fin (n + 4))) : Perm (Fin (n + 4))) = 4) :
-    Nonempty (↥(Fgrp n) ≃* ↥(Subgroup.centralizer ({y} : Set (alternatingGroup (Fin (n + 4)))))) :=
-  fgrp_equiv_centralizer_aux n hn y hy h4
 
 structure ModelIso (n : ℕ) [NeZero n] (α : T0 n ≃* T0 n) (u : T0 n) (X V : Set (T0 n)) : Prop where
   data : ∃ (φ : T0 n →* alternatingGroup (Fin (n + 4))) (a₀ : alternatingGroup (Fin (n + 4)))
@@ -76,12 +60,12 @@ theorem fin_main
     ModelIso n α u X V := by
   have hvB : (mkTab n).validB = true := by
     rcases hn with rfl | rfl
-    · exact validB6
-    · exact validB7
+    · exact CertificateChecks.KernelDirect.C5041.validB6_0
+    · exact CertificateChecks.KernelDirect.C5041.validB7_1
   have hcB : (mkTab n).claimB = true := by
     rcases hn with rfl | rfl
-    · exact claimB6
-    · exact claimB7
+    · exact KD.GH74Tab.c5038_claimB6
+    · exact KD.GH74Tab.c5038_claimB7
   exact ⟨fin_main_data n hn (mkTab n) (Tab.valid_of_validB _ hvB) hcB (model_facts n hn) α u X V
     hx hu hsq hext hX hV hdisj hclX hclV hQ⟩
 

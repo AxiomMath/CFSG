@@ -3,6 +3,8 @@ module
 public import CFSG.SignalizerFunctorTheorem.NearModels.Suzuki.Model
 public import CFSG.GroupTheory.HyperplaneGeneration
 public import CFSG.Foundations.Basic
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.Shared.LieType.Ree.SuzukiOrder
 
 public section
 
@@ -12,38 +14,11 @@ open CFSG.Blueprint
 open CFSG.ComponentClassification.OuterAutomorphisms (Outer inner)
 open scoped commutatorElement
 
-theorem two_pow_odd_mod_three (a : ℕ) : 2 ^ (2 * a + 1) % 3 = 2 := by
-  rw [pow_succ, pow_mul, Nat.mul_mod, Nat.pow_mod]
-  norm_num
-
-theorem not_three_dvd_order (a : ℕ) :
-    ¬ 3 ∣ (2 ^ (2 * a + 1)) ^ 2 * (2 ^ (2 * a + 1) - 1) * ((2 ^ (2 * a + 1)) ^ 2 + 1) := by
-  have hq := two_pow_odd_mod_three a
-  generalize 2 ^ (2 * a + 1) = q at hq ⊢
-  have hq2 : q ^ 2 % 3 = 1 := by
-    rw [Nat.pow_mod, hq]
-  intro h
-  rcases (Nat.Prime.dvd_mul Nat.prime_three).1 h with h | h
-  · rcases (Nat.Prime.dvd_mul Nat.prime_three).1 h with h | h
-    · have := Nat.prime_three.dvd_of_dvd_pow h
-      omega
-    · omega
-  · omega
-
 variable {H : Type} [Group H] {p f : ℕ}
-
-theorem three_not_dvd_card (h : SuzukiModel H p f) : ¬ 3 ∣ Nat.card H := by
-  obtain ⟨-, a, -, K, _, _, rfl, hK, ⟨e⟩⟩ := h
-  rw [Nat.card_congr e.toEquiv, CFSG.LieType.Ree.suzuki_order hK]
-  exact not_three_dvd_order a
 
 theorem finite_of_suzukiModel (h : SuzukiModel H p f) : Finite H := by
   obtain ⟨-, a, -, K, _, _, -, -, ⟨e⟩⟩ := h
   exact Finite.of_equiv _ e.symm.toEquiv
-
-theorem finite_mulAut (X : Type*) [Group X] [Finite X] : Finite (MulAut X) :=
-  Finite.of_injective (fun α : MulAut X => (α.toEquiv : Equiv.Perm X)) fun _ _ hαβ =>
-    MulEquiv.ext fun x => congrArg (fun e : Equiv.Perm X => e x) hαβ
 
 theorem commutatorElement_mem_inner (h : SuzukiModel H p f) (α β : MulAut H) :
     ⁅α, β⁆ ∈ inner H := by
@@ -127,12 +102,6 @@ theorem card_involutions_suzukiU (hK : Nat.card K = 2 ^ (2 * a + 1)) :
     Nat.card {g : suzukiGroup a K // g ∈ suzukiU a K ∧ orderOf g = 2} = 2 ^ (2 * a + 1) - 1 := by
   rw [← ncard_involutions_suzukiB hK, ← Nat.card_coe_set_eq]
   exact Nat.card_congr (Equiv.subtypeEquivRight fun g => mem_suzukiU_and_orderOf_eq_two_iff hK)
-
-omit [Finite K] in
-theorem mem_smul_sylow_iff {G : Type*} [Group G] {p : ℕ} (x : G) (U : Sylow p G) (g : G) :
-    g ∈ ((x • U : Sylow p G) : Subgroup G) ↔ x⁻¹ * g * x ∈ (U : Subgroup G) := by
-  rw [Sylow.coe_subgroup_smul, Subgroup.mem_pointwise_smul_iff_inv_smul_mem]
-  simp [MulAut.smul_def]
 
 theorem card_involutions_sylow (hK : Nat.card K = 2 ^ (2 * a + 1)) (Q : Sylow 2 (suzukiGroup a K)) :
     Nat.card {g : suzukiGroup a K // g ∈ (Q : Subgroup (suzukiGroup a K)) ∧ orderOf g = 2} =
@@ -332,3 +301,20 @@ theorem not_suzukiModel_section {T : Type} [Group T] [Finite T] (h13 : ¬ 13 ∣
 end Transport
 
 end CFSG.RankThree.PartTwo.KFacts.KP7
+
+end
+
+namespace CFSG.Yardstones.M3f9567aba59d
+open CFSG
+open CFSG.Assembly
+
+public theorem ggRemTableBLExc_ne_two_of_split {p : ℕ} {lab : LargeEvenLabel}
+    (hΛ : LargeEvenInLambda2 lab) (hS : LargeEvenSplit p lab) : p ≠ 2 := by
+  obtain ⟨hn, -⟩ := hΛ
+  rcases hS with ⟨-, h⟩ | ⟨-, -, h⟩ | ⟨-, h⟩ | ⟨-, rfl⟩
+  · exact ggRemTableBLExc_ne_two hn (Or.inl h)
+  · exact ggRemTableBLExc_ne_two hn (Or.inr h)
+  · exact ggRemTableBLExc_ne_two hn (Or.inl h)
+  · norm_num
+
+end CFSG.Yardstones.M3f9567aba59d

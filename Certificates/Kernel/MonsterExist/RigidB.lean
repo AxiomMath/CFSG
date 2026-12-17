@@ -300,17 +300,6 @@ theorem reduceN_size : ∀ (n : ℕ) (v : Native.DVec), (Native.reduceN n v).D.s
       simp
     · rfl
 
-theorem applyGen_size (c : Native.Ctx) (g : Native.Gen) (v : Native.DVec) :
-    (Native.applyGen c g v).D.size = 196884 := by
-  cases g with
-  | tau =>
-    have e : Native.applyGen c .tau v = Native.applyTau c v := rfl
-    rw [e, applyTau_D, Native.scatterAt_size]
-  | _ =>
-    change (Native.scale _ (Native.latA _ v.D) ++ Native.scale _ (Native.scatterAt 300 98280 _ v.D) ++
-      Native.scale _ (Native.scatterAt 0 98304 _ (Native.wMul _ v.D))).size = _
-    simp only [Array.size_append, Native.scale_size, Native.latA_size, Native.scatterAt_size]
-
 theorem evalWordC_size (c : Native.Ctx) :
     ∀ (w : List Native.Gen) (v : Native.DVec), v.D.size = 196884 →
       (Native.evalWordC c w v).D.size = 196884
@@ -318,7 +307,7 @@ theorem evalWordC_size (c : Native.Ctx) :
   | g :: w, v, _ => by
     rw [evalWordC_cons]
     refine evalWordC_size c w _ ?_
-    rw [Native.DVec.reduce, reduceN_size, applyGen_size]
+    rw [Native.DVec.reduce, reduceN_size, KernelKDenseP.size_applyGen]
 
 @[expose] def rigidB (w₁ w₂ : List Native.Gen) : Bool :=
   CFSG.Monster.Existence.Census.rigidKeys.all fun k =>

@@ -4,6 +4,9 @@ public import CFSG.GH74.GLS.C3.Layer1.St1PumpupEq
 public import CFSG.GH74.AS16.Standard
 public import CFSG.GH74.GLS.C3.Layer1.Th2CaseISyl
 public import CFSG.GH74.GLS.C3.Layer1.Th2Cent5
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -14,16 +17,10 @@ open Subgroup CFSG CFSG.ABGLocalTools CFSG.GH74.GLS CFSG.GH74.GLS.TwoThin CFSG.C
 
 variable {G : Type} [Group G] [Finite G]
 
-omit [Finite G] in
-theorem pPrimeCore_eq_bot_of_pPrimeCoreOf_eq_bot {H : Subgroup G} (h : pPrimeCoreOf 2 H = ⊥) :
-    pPrimeCore 2 ↥H = ⊥ := by
-  unfold pPrimeCoreOf at h
-  exact (Subgroup.map_eq_bot_iff_of_injective _ H.subtype_injective).mp h
-
 theorem isQuasisimple_of_isPCompIn {X K : Subgroup G} (hK : IsPCompIn 2 X K)
     (hO : pPrimeCore 2 ↥X = ⊥) : CFSG.IsQuasisimple ↥K := by
   have hsub : (K.subgroupOf X).IsSubnormal :=
-    Components.mathlib_subnormal_of_chain (isPCompIn_two_iff.mp hK).2.1 Subgroup.IsSubnormal.top
+    Open.IsSubnormal.mathlib (isPCompIn_two_iff.mp hK).2.1 Subgroup.IsSubnormal.top
   have hOK : pPrimeCore 2 ↥K = ⊥ := pPrimeCore_eq_bot_of_subnormal hK.1 hsub hO
   have e : ↥K ⧸ pPrimeCore 2 ↥K ≃* ↥K :=
     (QuotientGroup.quotientMulEquivOfEq hOK).trans QuotientGroup.quotientBot
@@ -32,7 +29,7 @@ theorem isQuasisimple_of_isPCompIn {X K : Subgroup G} (hK : IsPCompIn 2 X K)
 theorem isCompIn_of_isPCompIn {X K : Subgroup G} (hK : IsPCompIn 2 X K)
     (hO : pPrimeCore 2 ↥X = ⊥) : IsCompIn X K := by
   have hsub : (K.subgroupOf X).IsSubnormal :=
-    Components.mathlib_subnormal_of_chain (isPCompIn_two_iff.mp hK).2.1 Subgroup.IsSubnormal.top
+    Open.IsSubnormal.mathlib (isPCompIn_two_iff.mp hK).2.1 Subgroup.IsSubnormal.top
   exact ⟨hK.1, CFSG.LocalCores.isQuasisimple_of_mulEquiv
     (Subgroup.subgroupOfEquivOfLe hK.1).symm (isQuasisimple_of_isPCompIn hK hO), hsub⟩
 
@@ -51,7 +48,7 @@ theorem Th2Std.three_le_pRank_centralizer (h : Th2Std x y K T S) (hcen : Centerl
     3 ≤ pRank 2 ↥(centralizer ({u} : Set G)) := by
   obtain ⟨U, hU⟩ := exists_isFourSub_of_rankTwoShape hP
   have hPQ := h.commDisj hcen
-  have hzel := Th2.isElementaryAbelian_zpowers_of_orderOf_two hu2
+  have hzel := isElementaryAbelian_zpowers_of_orderOf_two hu2
   have hzQ : zpowers u ≤ T ⊓ CxK x K := zpowers_le.2 hu
   have hsup := hPQ.pRank_sup hU.2.1 hzel hU.1 hzQ
   have hle : U ⊔ zpowers u ≤ centralizer ({u} : Set G) := by
@@ -85,7 +82,7 @@ theorem sylow_Q_centralizer_of_comp
   have hQs2 : IsPGroup 2 ↥Qs := hQs.isPGroup
   have hCK_cs : centralizer (K : Set G) ≤ centralizerSection K (pPrimeCoreOf 2 K) := fun c hc =>
     C3.Layer1.Back.mem_centralizerSection_of_centralizes
-      (fun k hk => (Subgroup.mem_centralizer_iff.1 hc k hk).symm) (TwoThin.pPrimeCoreOf_le K)
+      (fun k hk => (Subgroup.mem_centralizer_iff.1 hc k hk).symm) (Stage2.Bender.Thm2.L128.pPrimeCoreOf_le K)
   have hxQ : x ∈ T ⊓ CxK x K := ⟨h.x_mem_T, h.x_mem_CxK⟩
   have hxQs : x ∈ Qs := hQQs hxQ
   have hW : Qs ⊓ centralizer ({x} : Set G) = T ⊓ CxK x K :=
@@ -97,7 +94,7 @@ theorem sylow_Q_centralizer_of_comp
     rw [Subgroup.mem_bot] at this
     have := h.orderOf_x
     simp_all
-  obtain ⟨u, huQs, hu2, huc⟩ := Th2.exists_central_involution hQs2 hQsne
+  obtain ⟨u, huQs, hu2, huc⟩ := exists_central_involution_of_isPGroup hQs2 hQsne
   have hux : u ∈ T ⊓ CxK x K := by
     rw [← hW]
     exact ⟨huQs, mem_centralizer_singleton_iff.2 (huc x hxQs)⟩
@@ -137,7 +134,7 @@ theorem isTerminalPair_of_comp_Q (h : Th2Std x y K T S) (hev : 2 ∣ Nat.card �
     IsTerminalPair 2 x K := by
   refine ⟨h.orderOf_x, hcomp x ⟨h.x_mem_T, h.x_mem_CxK⟩ h.orderOf_x, hev, ?_⟩
   intro y' hy2 hyK
-  have hyel := Th2.isElementaryAbelian_zpowers_of_orderOf_two hy2
+  have hyel := isElementaryAbelian_zpowers_of_orderOf_two hy2
   have hyp : IsPGroup 2 ↥(zpowers y') := CFSG.IsElementaryAbelian.isPGroup 2 _
   obtain ⟨g, hgC, hgW⟩ := Th2.exists_cj_le_of_isSylowOf hQ (zpowers_le.2 hyK) hyp
   have hv : g * y' * g⁻¹ ∈ T ⊓ CxK x K := by
@@ -147,11 +144,11 @@ theorem isTerminalPair_of_comp_Q (h : Th2Std x y K T S) (hev : 2 ∣ Nat.card �
     rw [this]
     exact mem_zpowers y'
   have hv2 : orderOf (g * y' * g⁻¹) = 2 := by
-    rw [CFSG.BenderGlauberman.orderOf_conj_eq]; exact hy2
+    rw [Monster.GMS.orderOf_conj_aux]; exact hy2
   have h1 := AS16.isCompIn_conj (hcomp _ hv hv2) g
   have hK : conjugate K g = K := by
     ext k
-    rw [AS16.mem_conjugate_iff']
+    rw [OddStandard.SmallF3.Omega.mem_conjugate_iff]
     constructor
     · intro hk
       have hc := Subgroup.mem_centralizer_iff.1 hgC _ hk

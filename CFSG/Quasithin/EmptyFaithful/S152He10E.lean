@@ -55,7 +55,7 @@ theorem input15204BranchA_of_a314 (h36 : A36ForSQTK)
   have hχ := isChi0Block_of_sylow hK.qtke hK.simple hK.nonabelian h36 (h129 G) tail.hyp
     tail.charTwo tail.ne_bot tail.comp hRL tail.not_le hsyl
   have hχ' : IsChi0Block (g0Of T Mc M K₁) Lc :=
-    ⟨⟨hχ.1.1, hLG, (isSubnormal_iff_subgroupOf hLG).mp (subnormal_of_mem_cComp tail.comp)⟩, hχ.2⟩
+    ⟨⟨hχ.1.1, hLG, (IsSubnormal.iff_subgroupOf hLG).mp (subnormal_of_mem_cComp tail.comp)⟩, hχ.2⟩
   have hB : K₁ ∈ lFamily (sOf T K₁) :=
     cComp_mem_of_le c.wr.comp₁ le_sup_left (sup_le c.wr.le₁ (S_le_T.trans c.hT.1))
   have hKL : K₁ = Lc := hA314 G (g0Of T Mc M K₁) (sOf T K₁) K₁ Lc tail.hyp.sqtk tail.sylow

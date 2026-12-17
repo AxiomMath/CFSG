@@ -24,13 +24,6 @@ theorem comm_mem_center (hE : CFSG.IsExtraspecialPGroup 2 E) (a b : E) :
   rw [← hE.2.1]
   exact Subgroup.commutator_mem_commutator (Subgroup.mem_top a) (Subgroup.mem_top b)
 
-theorem sq_mem_center (hE : CFSG.IsExtraspecialPGroup 2 E) (a : E) :
-    a ^ 2 ∈ Subgroup.center E := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have : Fact (IsPGroup 2 E) := ⟨hE.1⟩
-  rw [← hE.2.2.1]
-  exact CFSG.pth_power_mem_frattini_of_isPGroup (R := E) (p := 2) a
-
 noncomputable instance instAddCommGroup [h : Fact (CFSG.IsExtraspecialPGroup 2 E)] :
     AddCommGroup (QSpace E) :=
   { instAddGroup E with
@@ -54,7 +47,7 @@ theorem two_nsmul_eq_zero [h : Fact (CFSG.IsExtraspecialPGroup 2 E)] (x : QSpace
   show Additive.ofMul (((a : E ⧸ Subgroup.center E)) ^ 2) = Additive.ofMul 1
   congr 1
   rw [← QuotientGroup.mk_pow]
-  exact (QuotientGroup.eq_one_iff _).2 (sq_mem_center h.out a)
+  exact (QuotientGroup.eq_one_iff _).2 (LocalAnalysis.GorensteinLyons.extraspecial_two_sq_mem_center h.out a)
 
 noncomputable instance instModule [h : Fact (CFSG.IsExtraspecialPGroup 2 E)] :
     Module (ZMod 2) (QSpace E) :=

@@ -81,17 +81,6 @@ private theorem mfc_equivariant {G : Type} [Group G] {H E A : Subgroup G} {M : T
   rw [hcoe, map_mul, map_mul, map_inv]
   rfl
 
-private theorem mfc_mulAut_congr_apply {X Y : Type*} [Group X] [Group Y] (e : X ≃* Y)
-    (φ : MulAut X) (y : Y) : (MulAut.congr e φ) y = e (φ (e.symm y)) := by
-  rw [MulAut.congr_apply, MulEquiv.trans_apply, MulEquiv.trans_apply]
-
-private theorem mfc_mulAut_congr_symm {X Y : Type*} [Group X] [Group Y] (e : X ≃* Y)
-    (ψ : MulAut Y) (x : X) : ((MulAut.congr e).symm ψ) x = e.symm (ψ (e x)) := by
-  have h := congrArg (fun f : MulAut Y => f (e x)) (MulEquiv.apply_symm_apply (MulAut.congr e) ψ)
-  rw [mfc_mulAut_congr_apply] at h
-  rw [← h]
-  simp
-
 private theorem mfc_ggLin_coord {G : Type} [Group G] {H E : Subgroup G} {M : Type} [Group M]
     {R : RawFrameData} (hEH : E ≤ H) (π : ↥H →* M) (hker3 : ¬ 3 ∣ Nat.card π.ker)
     (hEab : IsElemAbelian 3 E)
@@ -105,7 +94,7 @@ private theorem mfc_ggLin_coord {G : Type} [Group G] {H E : Subgroup G} {M : Typ
       (MulAut.congr (mfc_cover_equiv hEH π hker3 hEab) φ) = φ from ?_] at h
   · exact h
   · ext a
-    rw [mfc_mulAut_congr_apply, mfc_mulAut_congr_apply]
+    rw [congr_apply', congr_apply']
     simp
 
 private theorem mfc_ggLin_coord_comp {G : Type} [Group G] {H E : Subgroup G} {M : Type} [Group M]
@@ -332,7 +321,7 @@ private theorem mfc_automizer_map_le {G : Type} [Group G] [Finite G] {H E : Subg
       apply Subtype.ext
       change ((φ a : ↥E) : G) = H.subtype x * (a : G) * (H.subtype x)⁻¹
       exact hgφ a
-    rw [mfc_mulAut_congr_apply, MulEquiv.symm_apply_apply, mfc_cover_equiv_apply, hinh,
+    rw [congr_apply', MulEquiv.symm_apply_apply, mfc_cover_equiv_apply, hinh,
       map_mul, map_mul, map_inv, mfc_cover_equiv_apply]
 
 private theorem mfc_automizer_map_ge {G : Type} [Group G] [Finite G] {H E : Subgroup G} {M : Type}

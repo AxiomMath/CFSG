@@ -2,6 +2,7 @@ module
 
 public import CFSG.ClassicalInvolution.Balance.BootstrapBootTripleNine
 public import CFSG.ClassicalInvolution.Balance.BootstrapFrameFactsG2
+import CFSG.Mathlib.GroupTheory.IsSubnormal
 
 public section
 

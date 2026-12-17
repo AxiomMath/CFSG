@@ -2,6 +2,9 @@ module
 
 public import CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.TwinPerp25E5
 public import CFSG.ClassicalInvolution.Q3.Q3T7P25YMB02
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Lattice_2
 
 public section
 
@@ -39,25 +42,6 @@ theorem glm_refl (g : GL (Fin 2) F) : glm (RingEquiv.refl F) g = g := by
   apply Units.ext
   ext i j
   rfl
-
-theorem mem_sup_of_commute {G : Type*} [Group G] {P Q : Subgroup G}
-    (h : ∀ x ∈ P, ∀ y ∈ Q, x * y = y * x) {e : G} (he : e ∈ P ⊔ Q) :
-    ∃ x ∈ P, ∃ y ∈ Q, e = x * y := by
-  rw [Subgroup.sup_eq_closure] at he
-  refine Subgroup.closure_induction ?_ ?_ ?_ ?_ he
-  · rintro x (hx | hx)
-    · exact ⟨x, hx, 1, Q.one_mem, (mul_one x).symm⟩
-    · exact ⟨1, P.one_mem, x, hx, (one_mul x).symm⟩
-  · exact ⟨1, P.one_mem, 1, Q.one_mem, (mul_one 1).symm⟩
-  · rintro _ _ _ _ ⟨y₁, hy₁, z₁, hz₁, rfl⟩ ⟨y₂, hy₂, z₂, hz₂, rfl⟩
-    refine ⟨y₁ * y₂, P.mul_mem hy₁ hy₂, z₁ * z₂, Q.mul_mem hz₁ hz₂, ?_⟩
-    calc y₁ * z₁ * (y₂ * z₂) = y₁ * (z₁ * y₂) * z₂ := by group
-      _ = y₁ * (y₂ * z₁) * z₂ := by rw [← h y₂ hy₂ z₁ hz₁]
-      _ = y₁ * y₂ * (z₁ * z₂) := by group
-  · rintro _ _ ⟨y, hy, z, hz, rfl⟩
-    refine ⟨y⁻¹, P.inv_mem hy, z⁻¹, Q.inv_mem hz, ?_⟩
-    calc (y * z)⁻¹ = z⁻¹ * y⁻¹ := by group
-      _ = y⁻¹ * z⁻¹ := by rw [← h y⁻¹ (P.inv_mem hy) z⁻¹ (Q.inv_mem hz)]
 
 theorem longBlock_mul_eq_one (a b : SL(2, F))
     (h : longBlock F 2 0 a * longBlock F 2 1 b = 1) : a = 1 ∧ b = 1 := by
@@ -124,7 +108,7 @@ theorem exp4_of_twin {Y : Type} [Group Y] {P : Type} [Group P] (ψ : StatedSp 2 
     simp only [MonoidHom.comp_apply]
     rw [← map_mul, ← map_mul, commute_L 0 (⟨b, rfl⟩ : longBlock F 2 0 b ∈ longRootSp2 F 2 0)
       (⟨b', rfl⟩ : longBlock F 2 1 b' ∈ longRootSp2 F 2 (Fin.rev 0))]
-  obtain ⟨x, hx, y, hy, hxe⟩ := mem_sup_of_commute hcomm hm
+  obtain ⟨x, hx, y, hy, hxe⟩ := HardMathSupport.Solomon.Coordinator.i224_mem_sup_of_comm hcomm hm
   rw [hxe]
   have hxy : x * y = y * x := hcomm x hx y hy
   have hx4 : x ^ 4 = 1 := by
@@ -190,8 +174,8 @@ theorem TwinShareQ.setup
   classical
   obtain ⟨fr₁⟩ := Q3T8.Asc77.C5O.M.exists_frame hT.data₁
   obtain ⟨fr₂⟩ := Q3T8.Asc77.C5O.M.exists_frame hT.data₂
-  have h2 : (2 : GaloisField 3 1) ≠ 0 := two_ne_zero_gf 1 (by norm_num)
-  have hF : Nat.card (GaloisField 3 1) = 3 := Q3T7P25.natCard_gf3
+  have h2 : (2 : GaloisField 3 1) ≠ 0 := ModelFacts.two_ne_zero_galoisField 1 (by norm_num)
+  have hF : Nat.card (GaloisField 3 1) = 3 := CFSG.ClassicalInvolution.Q3.Q3Z.natCard_galoisField_three
   have : Finite (GaloisField 3 1) := Nat.finite_of_card_ne_zero (by rw [hF]; norm_num)
   obtain ⟨r⟩ := nonempty_ringEquiv hF
   have hL₁ := sub_eq_map_Qsub r fr₁ h2 0 (H := L.map π₁)
@@ -456,8 +440,8 @@ theorem twinComm
       ∀ y : Y₂, γ₂ (δ₂ (γ₂.symm (δ₂.symm y))) = π₂ w * y * (π₂ w)⁻¹ := by
   obtain ⟨fr₁, fr₂, d, hker, hsurj, hblk₁, hblk₂, hrel⟩ := hT.setup
   have hp : (3 : ℕ) ≠ 2 := by norm_num
-  have h2 : (2 : GaloisField 3 1) ≠ 0 := two_ne_zero_gf 1 hp
-  have h4 : Nat.card (GaloisField 3 1) = 3 := Q3T7P25.natCard_gf3
+  have h2 : (2 : GaloisField 3 1) ≠ 0 := ModelFacts.two_ne_zero_galoisField 1 hp
+  have h4 : Nat.card (GaloisField 3 1) = 3 := CFSG.ClassicalInvolution.Q3.Q3Z.natCard_galoisField_three
   have hF : ringChar (GaloisField 3 1) ≠ 2 := by
     rw [ringChar.eq (GaloisField 3 1) 3]
     exact hp
@@ -517,7 +501,7 @@ theorem twinComm
   have hdc : ∀ k, ((c₁ k : GL (Fin 2) (GaloisField 3 1)) :
       Matrix (Fin 2) (Fin 2) (GaloisField 3 1)).det =
       mu G₁ * σ₁ (mu N₁) * (τ₁ (mu G₁))⁻¹ * (mu N₁)⁻¹ := fun k => by
-    simp only [hc₁def, det_gl_mul, det_gl_inv, det_glm, hdg₁, hdn₁]
+    simp only [hc₁def, det_gl_mul, det_inv_gl, det_glm, hdg₁, hdn₁]
   obtain ⟨w₀, hw₀⟩ := exists_sl_smul hs0 ((hdc 0).trans hs)
   obtain ⟨w₁, hw₁⟩ := exists_sl_smul hs0 ((hdc 1).trans hs)
   have hg₂' : ∀ k, g₂ k = scl (ℓ k) * (d k * g₁ k * (glm σ₁ (d k))⁻¹) := fun k => by
@@ -593,8 +577,8 @@ theorem twinCommSwap
       ∀ y : Y₂, ψ (δ₁ (ψ.symm (δ₂.symm y))) = π₂ w * y * (π₂ w)⁻¹ := by
   obtain ⟨fr₁, fr₂, d, hker, hsurj, hblk₁, hblk₂, hrel⟩ := hT.setup
   have hp : (3 : ℕ) ≠ 2 := by norm_num
-  have h2 : (2 : GaloisField 3 1) ≠ 0 := two_ne_zero_gf 1 hp
-  have h4 : Nat.card (GaloisField 3 1) = 3 := Q3T7P25.natCard_gf3
+  have h2 : (2 : GaloisField 3 1) ≠ 0 := ModelFacts.two_ne_zero_galoisField 1 hp
+  have h4 : Nat.card (GaloisField 3 1) = 3 := CFSG.ClassicalInvolution.Q3.Q3Z.natCard_galoisField_three
   have hF : ringChar (GaloisField 3 1) ≠ 2 := by
     rw [ringChar.eq (GaloisField 3 1) 3]
     exact hp
@@ -660,7 +644,7 @@ theorem twinCommSwap
   have hdc : ∀ k, ((c₂ k : GL (Fin 2) (GaloisField 3 1)) :
       Matrix (Fin 2) (Fin 2) (GaloisField 3 1)).det =
       mu P * π (mu N₁) * (τ₁ (mu P))⁻¹ * (mu N₂)⁻¹ := fun k => by
-    simp only [hc₂def, det_gl_mul, det_gl_inv, det_glm, hdpb, hdn₁, hdn₂]
+    simp only [hc₂def, det_gl_mul, det_inv_gl, det_glm, hdpb, hdn₁, hdn₂]
   obtain ⟨w₀, hw₀⟩ := exists_sl_smul hs0 ((hdc 0).trans hs)
   obtain ⟨w₁, hw₁⟩ := exists_sl_smul hs0 ((hdc 1).trans hs)
   have hp' : ∀ k, pb' k = scl (lam k) * ((d k)⁻¹ * pb k * (glm π (d k))⁻¹) := fun k => by

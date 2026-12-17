@@ -2,6 +2,8 @@ module
 
 public import CFSG.HardMathSupport.Solomon.UniquenessMaximal.Sec6FDefs
 public import CFSG.HardMathSupport.Solomon.UniquenessMaximal.Sec6DBar
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -57,32 +59,6 @@ theorem normalizer_le_normalizer_dQ (K : Subgroup G) :
   refine ⟨fun h => key n hn g h, fun h => ?_⟩
   have := key n⁻¹ (inv_mem hn) _ h
   simpa [mul_assoc] using this
-
-omit [Finite G] in
-theorem exists_mul_of_mem_sup_of_commute {S T : Subgroup G}
-    (hcomm : ∀ s ∈ S, ∀ t ∈ T, s * t = t * s) {x : G} (hx : x ∈ S ⊔ T) :
-    ∃ s ∈ S, ∃ t ∈ T, x = s * t := by
-  let W : Subgroup G :=
-    { carrier := {g | ∃ s ∈ S, ∃ t ∈ T, g = s * t}
-      one_mem' := ⟨1, one_mem _, 1, one_mem _, by simp⟩
-      mul_mem' := by
-        rintro _ _ ⟨s, hs, t, ht, rfl⟩ ⟨s', hs', t', ht', rfl⟩
-        refine ⟨s * s', mul_mem hs hs', t * t', mul_mem ht ht', ?_⟩
-        have h := hcomm s' hs' t ht
-        calc s * t * (s' * t') = s * (t * s') * t' := by group
-          _ = s * (s' * t) * t' := by rw [h]
-          _ = s * s' * (t * t') := by group
-      inv_mem' := by
-        rintro _ ⟨s, hs, t, ht, rfl⟩
-        refine ⟨s⁻¹, inv_mem hs, t⁻¹, inv_mem ht, ?_⟩
-        have h := hcomm s hs t⁻¹ (inv_mem ht)
-        calc (s * t)⁻¹ = t⁻¹ * s⁻¹ := by group
-          _ = s⁻¹ * t⁻¹ := by
-            have h2 := hcomm s⁻¹ (inv_mem hs) t⁻¹ (inv_mem ht)
-            exact h2.symm }
-  have hle : S ⊔ T ≤ W :=
-    sup_le (fun s hs => ⟨s, hs, 1, one_mem _, by simp⟩) (fun t ht => ⟨1, one_mem _, t, ht, by simp⟩)
-  exact hle hx
 
 theorem exists_rStruct {B K : Subgroup G} (hBp : IsPGroup 3 ↥B)
     (hBN : B ≤ Subgroup.normalizer (K : Set G))
@@ -148,11 +124,11 @@ theorem exists_rStruct {B K : Subgroup G} (hBp : IsPGroup 3 ↥B)
   refine ⟨R, hBR, hRp, hRY, hRK, hcomm, ?_, ?_, ?_⟩
   · intro r hr
     have : r ∈ (R ⊓ K) ⊔ (R ⊓ dQ K) := by rw [hSTR]; exact hr
-    exact exists_mul_of_mem_sup_of_commute hcomm this
+    exact exists_mul_of_mem_sup_of_comm hcomm this
   · intro r hr
-    exact mem_normalizer_inf (Subgroup.le_normalizer hr) (hYN (hRY hr))
+    exact i183_mem_normalizer_inf (Subgroup.le_normalizer hr) (hYN (hRY hr))
   · intro r hr
-    exact mem_normalizer_inf (Subgroup.le_normalizer hr) (hYd (hRY hr))
+    exact i183_mem_normalizer_inf (Subgroup.le_normalizer hr) (hYd (hRY hr))
 
 theorem factorization_card_quot_core (K : Subgroup G) :
     (Nat.card (↥K ⧸ GLAPPrimeCore 3 ↥K)).factorization 3 = (Nat.card K).factorization 3 := by
@@ -163,7 +139,7 @@ theorem factorization_card_quot_core (K : Subgroup G) :
   have h0 : Nat.card (↥K ⧸ GLAPPrimeCore 3 ↥K) ≠ 0 := Nat.card_pos.ne'
   have h0' : Nat.card (GLAPPrimeCore 3 ↥K) ≠ 0 := Nat.card_pos.ne'
   rw [h, Nat.factorization_mul h0 h0']
-  simp only [Finsupp.add_apply]
+  simp only [add_apply]
   rw [hc, Nat.factorization_eq_zero_of_not_dvd h3, add_zero]
 
 theorem card_barX_sylow {K P : Subgroup G} (hPK : P ≤ K) (hPp : IsPGroup 3 ↥P)

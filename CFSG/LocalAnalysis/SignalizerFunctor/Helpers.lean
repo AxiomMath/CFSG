@@ -2,6 +2,7 @@ module
 
 public import CFSG.Open.SignalizerFunctorDefs
 public import CFSG.Open.SignalizerFunctorTheoremMilestoneDefs
+import CFSG.Mathlib.Topology.EMetricSpace.PairReduction
 
 public section
 
@@ -13,12 +14,6 @@ namespace CFSG.SignalizerFunctor.Helpers
 
 variable {GroupType : Type groupUniverse} [Group GroupType]
 
-theorem normalizer_iSup_of_le {Index : Sort indexUniverse}
-    (actor : Subgroup GroupType) (family : Index → Subgroup GroupType)
-    (invariant : ∀ index, actor ≤ Subgroup.normalizer (family index : Set GroupType)) :
-    actor ≤ Subgroup.normalizer ((⨆ index, family index : Subgroup GroupType) : Set GroupType) :=
-  (le_iInf invariant).trans (Subgroup.iInf_normalizer_le_normalizer_iSup family)
-
 theorem normalizer_biSup_of_le {Index : Type indexUniverse}
     (actor : Subgroup GroupType) (indices : Set Index)
     (family : Index → Subgroup GroupType)
@@ -26,9 +21,9 @@ theorem normalizer_biSup_of_le {Index : Type indexUniverse}
       actor ≤ Subgroup.normalizer (family index : Set GroupType)) :
     actor ≤ Subgroup.normalizer
       ((⨆ index ∈ indices, family index : Subgroup GroupType) : Set GroupType) := by
-  apply normalizer_iSup_of_le
+  apply normalizes_iSup
   intro index
-  apply normalizer_iSup_of_le
+  apply normalizes_iSup
   intro member
   exact invariant index member
 
@@ -91,14 +86,6 @@ theorem mcBrideHypothesisB_of_solvable [Finite GroupType] (prime : ℕ)
   exact (not_commute
     (solvable_simple_section_commutative numerator_le first second)).elim
 
-theorem elementary_abelian_isPGroup (prime : ℕ) (actor : Subgroup GroupType)
-    (elementary : IsElemAbelian prime actor) : IsPGroup prime actor := by
-  rw [isPGroup_iff_pow_pow_eq_one]
-  intro element
-  refine ⟨1, ?_⟩
-  apply Subtype.ext
-  simpa using elementary.2 element element.property
-
 theorem elementary_abelian_of_le (prime : ℕ)
     {actor subgroup : Subgroup GroupType} (elementary : IsElemAbelian prime actor)
     (contained : subgroup ≤ actor) : IsElemAbelian prime subgroup := by
@@ -118,10 +105,27 @@ theorem signalizerFunctorEk_nonempty [Finite GroupType] (prime rank : ℕ)
     (signalizerFunctorEk prime rank actor).Nonempty := by
   obtain ⟨internal, internal_card⟩ :=
     Sylow.exists_subgroup_card_pow_prime_of_le_card prime_prime
-      (elementary_abelian_isPGroup prime actor elementary) large
+      (RankThreeCoreUniqueness.Helpers.elementary_isPGroup prime actor elementary) large
   refine ⟨internal.map actor.subtype, ?_, ?_⟩
   · rintro element ⟨internal_element, _, rfl⟩
     exact internal_element.property
   · exact (Subgroup.card_map_of_injective actor.subtype_injective).trans internal_card
 
 end CFSG.SignalizerFunctor.Helpers
+
+end
+
+namespace CFSG.LocalAnalysis.UniquenessCase.PartTwo
+
+public theorem k2_isComponentOf_iSup_of_eq_or_comm {A : Type} [Group A] {ι : Type}
+    {T : ι → Subgroup A}
+    (hq : ∀ i, CFSG.Open.IsQuasisimple ↥(T i))
+    (hcomm : ∀ i j, T i = T j ∨ ∀ x ∈ T i, ∀ y ∈ T j, x * y = y * x) (i : ι) :
+    CFSG.Open.IsComponentOf (T i) (⨆ j, T j) := by
+  refine ⟨le_iSup T i, ?_, hq i⟩
+  exact CFSG.Open.IsSubnormal.step (le_iSup T i)
+    ((Subgroup.normal_subgroupOf_iff_le_normalizer (le_iSup T i)).mpr
+      (k2_iSup_le_normalizer_of_eq_or_comm hcomm i))
+    (CFSG.Open.IsSubnormal.refl _)
+
+end CFSG.LocalAnalysis.UniquenessCase.PartTwo

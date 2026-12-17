@@ -174,3 +174,19 @@ theorem cross_zero {c : K} (hc : c ≠ 0) {g : Matrix Ix Ix K}
     first | exact h | exact h.symm
 
 end CFSG.LocalAnalysis.GLTheoremA.LevelLieSp4E
+
+end
+
+namespace CFSG.LocalAnalysis.RankThreeTheoremC.TenNineOneThree.Sp48
+open Matrix
+open CFSG.LocalAnalysis.GLTheoremA.LevelLieSp4E
+variable {K : Type} [Field K] [CharP K 2]
+
+omit [CharP K 2] in
+public theorem planeMat_one_one : planeMat ![(1 : Matrix (Fin 2) (Fin 2) K), 1] = 1 := by
+  rw [planeMat_one]
+  congr 1
+  funext k
+  fin_cases k <;> rfl
+
+end CFSG.LocalAnalysis.RankThreeTheoremC.TenNineOneThree.Sp48

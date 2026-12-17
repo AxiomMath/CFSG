@@ -134,3 +134,54 @@ theorem eq_alpha_union (hC : HypothesisC (G := G) D) :
 end HypothesisC
 
 end CFSG.OddTranspositions
+
+end
+
+namespace CFSG.OddTranspositions.PartThree.Nine
+variable {G : Type} [Group G] [Finite G] {D : Set G}
+
+omit [Finite G] in
+public theorem commute_of_mem_alpha_of_mem_DalphaStar (hC : HypothesisC D) {a e : G}
+    (ha : a ∈ hC.alpha) (he : e ∈ DalphaStar D hC.alpha) : Commute a e := by
+  obtain ⟨γ, hγ, heγ⟩ := he
+  exact (mem_Dalpha_iff.mp hγ).2.2.2 a ha e heγ
+
+end CFSG.OddTranspositions.PartThree.Nine
+
+namespace CFSG.OddTranspositions.PartThree
+variable {G : Type} [Group G] [Finite G] {D : Set G}
+
+public theorem d_not_mem_DalphaStar (hC : HypothesisC D) :
+    hC.d ∉ DalphaStar D hC.alpha := by
+  rintro ⟨β, hβ, hdβ⟩
+  have heq : β = hC.alpha :=
+    eq_of_mem_of_mem_blockClass hC.isBlock_alpha (mem_Dalpha_iff.mp hβ).1
+      (mem_blockClass_self hC.alpha) ⟨hC.d, hdβ, hC.d_mem_alpha⟩
+  exact (mem_Dalpha_iff.mp hβ).2.2.1 heq
+
+end CFSG.OddTranspositions.PartThree
+
+namespace CFSG.OddTranspositions.PartThree.Nine.IsTranslationSubgroup
+open CFSG.Timmesfeld
+open CFSG.Timmesfeld.Bridge
+open CFSG.Timmesfeld.Bridge.Asc72
+variable {G : Type} [Group G] [Finite G] {D : Set G} {hC : HypothesisC D} {S : Sylow 2 G}
+
+omit [Finite G] in
+public theorem _root_.CFSG.OddTranspositions.PartThree.Nine.sylow_le_normalizer_inter' (hC : HypothesisC D) (S : Sylow 2 G) :
+    (S : Subgroup G) ≤ Subgroup.normalizer ((S : Set G) ∩ D) := by
+  intro s hs
+  rw [Subgroup.mem_set_normalizer_iff]
+  intro x
+  constructor
+  · rintro ⟨hxS, hxD⟩
+    exact ⟨(S : Subgroup G).mul_mem ((S : Subgroup G).mul_mem hs hxS)
+      ((S : Subgroup G).inv_mem hs), hC.setup.conj_mem s hxD⟩
+  · rintro ⟨hxS, hxD⟩
+    have e : x = s⁻¹ * (s * x * s⁻¹) * s⁻¹⁻¹ := by group
+    rw [e]
+    exact ⟨(S : Subgroup G).mul_mem ((S : Subgroup G).mul_mem ((S : Subgroup G).inv_mem hs)
+      hxS) ((S : Subgroup G).inv_mem ((S : Subgroup G).inv_mem hs)),
+      hC.setup.conj_mem s⁻¹ hxD⟩
+
+end CFSG.OddTranspositions.PartThree.Nine.IsTranslationSubgroup

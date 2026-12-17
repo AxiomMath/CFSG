@@ -3,6 +3,7 @@ module
 import CFSG.Holt.H78.Sec4KnownKV
 import CFSG.Holt.H78.SEModelFive
 public import CFSG.Holt.H78.Sec4Prop49S4
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
 
 public section
 
@@ -109,7 +110,7 @@ theorem P49Config.exists_mem_longInvAt_smul_eq (C : P49Config G Ω α v) (hS : S
     rfl
   obtain ⟨t, ht, u, -, -, htu, htuv, -⟩ := C.isTypeL
   have htv : t ∈ Subgroup.centralizer ((Subgroup.zpowers v : Subgroup G) : Set G) :=
-    mem_centralizer_zpowers_iff.mpr (by rw [← htuv, mul_assoc t u t, ← htu.eq])
+    Walter.J1Props.mem_centralizer_zpowers_iff.mpr (by rw [← htuv, mul_assoc t u t, ← htu.eq])
   have hV := C.isPGroup_zpowers
   have h3F := three_le_card_fixSet_of_isTypeL hS.star C.isTypeL
   set t₀ := centralizerImageElt (Ω := Ω) htv with ht₀def

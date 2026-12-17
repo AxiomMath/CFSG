@@ -9,6 +9,8 @@ import CFSG.LocalAnalysis.UniquenessCase.Lie.SL3Aut
 public import CFSG.RankThree.PartTwo.KFacts.PSLThreeGraphField
 public import CFSG.RankThree.PartTwo.KFacts.PSLThreeHessian
 import CFSG.Timmesfeld.Orders.BangField
+import CFSG.Mathlib.Algebra.CharP.Invertible
+import CFSG.Mathlib.Algebra.Group.End
 
 public section
 
@@ -28,14 +30,6 @@ open CFSG.InnerNormalizedAutomorphisms
 open Matrix
 
 variable {K : Type} [Field K]
-
-private lemma omega_ne_one_of_char_two [CharP K 2] {ω : K}
-    (hω : ω ^ 2 + ω + 1 = 0) : ω ≠ 1 := by
-  intro h
-  have h2 : (1 : K) + 1 = 0 := CharTwo.add_self_eq_zero 1
-  have h1 : (1 : K) + 1 + 1 = 0 := by simpa [h] using hω
-  rw [h2, zero_add] at h1
-  exact one_ne_zero h1
 
 private lemma proj_diag_ne_one [CharP K 2] {v : Kˣ} (hv : v ≠ 1) :
     proj 3 K (uc22pwI3dSL K v) ≠ 1 := by
@@ -83,7 +77,7 @@ private theorem le_zpowers_of_fixes_hessE9 [Finite K] [CharP K 2] {ω : K}
   have hcomm : Commute (MulAut.conj b) h := by
     rw [Commute]
     have h1 : h * MulAut.conj b * h⁻¹ = MulAut.conj b := by
-      rw [mul_conj_mul_inv_eq h b, hfixb]
+      rw [mul_conj_mul_inv h b, hfixb]
     calc MulAut.conj b * h = (h * MulAut.conj b * h⁻¹) * h := by rw [h1]
       _ = h * MulAut.conj b := by group
   have ht3 : t ^ 3 = h ^ 3 := by
@@ -119,7 +113,7 @@ theorem ks165L : KS165L := by
   have hKcard : Nat.card (GaloisField 2 n) = 2 ^ n :=
     GaloisField.card 2 n (by omega)
   obtain ⟨ω, hω⟩ := exists_omega hn0 hq
-  have hω1 : ω ≠ 1 := omega_ne_one_of_char_two hω
+  have hω1 : ω ≠ 1 := omega_ne_one hω
   obtain ⟨φ⟩ := hiso
   have hZ : Subgroup.center Q = ⊥ := center_eq_bot hn4 hQ hZ3 φ
   let Ψ : Q ≃* CFSG.Assembly.RankThreeEven.projSL 3 (GaloisField 2 n) :=

@@ -19,7 +19,7 @@ variable {K : Type} [Field K]
 
 theorem mem_eigSU {n q : ℕ} {y : StatedSU n q K} {μ : K} {v : Fin n → K} :
     v ∈ eigSU y μ ↔ ((y : GL (Fin n) K) : Matrix (Fin n) (Fin n) K) *ᵥ v = μ • v := by
-  rw [eigSU, Module.End.mem_eigenspace_iff, Matrix.toLin'_apply]
+  rw [eigSU, Module.End.mem_eigenspace_iff, Matrix.toLin'_apply', Matrix.mulVecLin_apply]
 
 @[expose] def stabSU {n : ℕ} (q : ℕ) (W : Submodule K (Fin n → K)) :
     Subgroup (StatedSU n q K) :=

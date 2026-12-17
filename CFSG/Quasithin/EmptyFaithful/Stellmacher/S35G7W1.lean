@@ -83,7 +83,7 @@ theorem exists_wbase (hsec : IsSec X V W) (hWX : W ≤ X) (hVK : V ≤ K) (hKE :
     refine (secModule_isIrred_iff hsE θ hθ hkE (WM.isNormalIn_of_normalizer le_rfl hsec.normN)
       (WM.isNormalIn_of_normalizer hEW hnE)).mpr ⟨WM.isNormalIn_of_normalizer le_rfl hsec.normN,
       WM.isNormalIn_of_normalizer hEW hnE, lt_of_le_of_ne hEW fun h => ?_, fun K' hK' hEK' hK'W =>
-      horth.irred K' hEK' hK'W (EvenMod.le_normalizer_of_isNormalIn hK')⟩
+      horth.irred K' hEK' hK'W (S152Fin.le_normalizer_of_isNormalIn hK')⟩
     have h16 := horth.relIndex_eq
     rw [h, Subgroup.relIndex_self] at h16
     omega

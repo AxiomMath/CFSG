@@ -30,16 +30,11 @@ theorem eq_bot_of_isPGroup_of_odd {A : Subgroup Y} [Finite Y] (hA : IsPGroup 2 A
   rw [hk0, pow_zero] at hk
   exact (Subgroup.eq_bot_iff_card A).2 hk
 
-theorem exists_sylow_eq [Finite Y] {A : Subgroup Y} (hA : IsSylowOf 2 A ⊤) :
-    ∃ S : Sylow 2 Y, (S : Subgroup Y) = A := by
-  rw [isSylowOf_iff, Subgroup.relIndex_top_right] at hA
-  exact ⟨hA.2.1.toSylow hA.2.2, rfl⟩
-
 theorem inf_eq_bot_of_stronglyEmbedded_normalizer [Finite Y] {A B : Subgroup Y}
     (hA : IsSylowOf 2 A ⊤) (hB : IsSylowOf 2 B ⊤) (hAB : A ≠ B)
     (hSE : fusionStronglyEmbedded (Subgroup.normalizer (A : Set Y))) : A ⊓ B = ⊥ := by
-  obtain ⟨SA, rfl⟩ := exists_sylow_eq hA
-  obtain ⟨SB, rfl⟩ := exists_sylow_eq hB
+  obtain ⟨SA, rfl⟩ := LocalAnalysis.RankThreeUC.Section5.NotIsPrimePowTwoPowSubOne.exists_sylow_coe hA
+  obtain ⟨SB, rfl⟩ := LocalAnalysis.RankThreeUC.Section5.NotIsPrimePowTwoPowSubOne.exists_sylow_coe hB
   obtain ⟨c, hc⟩ := MulAction.exists_smul_eq Y SA SB
   have hSB : (SB : Subgroup Y) = (SA : Subgroup Y).map (MulAut.conj c).toMonoidHom := by
     rw [← hc]
@@ -58,18 +53,11 @@ theorem inf_eq_bot_of_stronglyEmbedded_normalizer [Finite Y] {A B : Subgroup Y}
   rw [hSB]
   exact Subgroup.map_mono Subgroup.le_normalizer
 
-theorem fusionIsBenderGroup_of_mulEquiv {K L : Type*} [Group K] [Group L] (e : K ≃* L)
-    (h : fusionIsBenderGroup K) : fusionIsBenderGroup L := by
-  rcases h with ⟨f, hf, ⟨e'⟩⟩ | ⟨f, hf, ⟨e'⟩⟩ | ⟨a, ha, ⟨e'⟩⟩
-  · exact Or.inl ⟨f, hf, ⟨e.symm.trans e'⟩⟩
-  · exact Or.inr (Or.inl ⟨f, hf, ⟨e.symm.trans e'⟩⟩)
-  · exact Or.inr (Or.inr ⟨a, ha, ⟨e.symm.trans e'⟩⟩)
-
 theorem bender_sylow_inf_eq_bot [Finite Y] (hY : fusionIsBenderGroup Y) {A B : Subgroup Y}
     (hA : IsSylowOf 2 A ⊤) (hB : IsSylowOf 2 B ⊤) (hAB : A ≠ B) : A ⊓ B = ⊥ := by
   rcases hY with ⟨f, hf, ⟨e⟩⟩ | ⟨f, hf, ⟨e⟩⟩ | ⟨a, ha, ⟨e⟩⟩
-  · obtain ⟨SA, rfl⟩ := exists_sylow_eq hA
-    obtain ⟨SB, rfl⟩ := exists_sylow_eq hB
+  · obtain ⟨SA, rfl⟩ := LocalAnalysis.RankThreeUC.Section5.NotIsPrimePowTwoPowSubOne.exists_sylow_coe hA
+    obtain ⟨SB, rfl⟩ := LocalAnalysis.RankThreeUC.Section5.NotIsPrimePowTwoPowSubOne.exists_sylow_coe hB
     have hL2 := CFSG.CGT.Timmesfeld75.IsL2Pair.of_psl_sylow (by omega : f ≠ 0) ⟨e⟩ SA
     obtain ⟨g, hg⟩ := hL2.exists_conj_eq_sylow SB
     have hgN : g ∉ Subgroup.normalizer ((SA : Subgroup Y) : Set Y) := by
@@ -81,11 +69,11 @@ theorem bender_sylow_inf_eq_bot [Finite Y] (hY : fusionIsBenderGroup Y) {A B : S
     exact hL2.inf_conj_eq_bot hgN
   · have : Finite (PSU3 2 f) := Finite.of_surjective e e.surjective
     have hbor := (bender_psu3_borel_full f hf).map_mulEquiv e.symm
-    obtain ⟨SA, rfl⟩ := exists_sylow_eq hA
+    obtain ⟨SA, rfl⟩ := LocalAnalysis.RankThreeUC.Section5.NotIsPrimePowTwoPowSubOne.exists_sylow_coe hA
     exact inf_eq_bot_of_stronglyEmbedded_normalizer hA hB hAB (hbor SA).1
   · have : Finite (Sz a) := Finite.of_surjective e e.surjective
     have hbor := (bender_suzuki_borel_full a ha).map_mulEquiv e.symm
-    obtain ⟨SA, rfl⟩ := exists_sylow_eq hA
+    obtain ⟨SA, rfl⟩ := LocalAnalysis.RankThreeUC.Section5.NotIsPrimePowTwoPowSubOne.exists_sylow_coe hA
     exact inf_eq_bot_of_stronglyEmbedded_normalizer hA hB hAB (hbor SA).1
 
 theorem le_of_isPGroup_of_odd_index [Finite Y] {N : Subgroup Y} [N.Normal] (hN : Odd N.index)
@@ -155,7 +143,7 @@ theorem sylow_inf_eq_bot_of_stronglyEmbedded [Finite Y]
   · have hM0 : M = ⊥ := hO M hMn hModd
     subst hM0
     have hBN : fusionIsBenderGroup ↥N := by
-      refine fusionIsBenderGroup_of_mulEquiv ?_ hBend
+      refine QuasithinUnique.RankOneRecog.fusionIsBenderGroup_of_mulEquiv ?_ hBend
       exact (QuotientGroup.quotientMulEquivOfEq (Subgroup.bot_subgroupOf N)).trans
         QuotientGroup.quotientBot
     have hPN : P ≤ N := le_of_isPGroup_of_odd_index hNodd hP.isPGroup

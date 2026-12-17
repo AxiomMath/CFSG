@@ -4,6 +4,9 @@ public import CFSG.LocalAnalysis.GLTheoremA.CatA.Y10GU64Red
 public import CFSG.LieType.SemisimpleCentralizers.HeldLangPSU
 public import CFSG.LieType.SemisimpleCentralizers.HeldLangU64Ord
 public import CFSG.Fischer.Classification.Recognition.Basic
+import CFSG.Mathlib.GroupTheory.IsPerfect
+import CFSG.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
+import CFSG.Shared.LocalAnalysis.ComponentInitial.LinearUnitaryField_2
 
 public section
 
@@ -38,27 +41,6 @@ theorem isQuasisimple_of_simple_perfect {X : Type*} [Group X] [IsSimpleGroup X] 
   exact ⟨hp.commutator_eq_top, ((QuotientGroup.quotientMulEquivOfEq hcen).trans
     QuotientGroup.quotientBot).isSimpleGroup⟩
 
-theorem center_eq_bot_of_simple_perfect {X : Type*} [Group X] [IsSimpleGroup X] (hp : Group.IsPerfect X) :
-    Subgroup.center X = ⊥ := by
-  have hq := isQuasisimple_of_simple_perfect hp
-  rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal (Subgroup.center X) with h | h
-  · exact h
-  · exfalso
-    have hcomm : ∀ a b : X, a * b = b * a := fun a b => (Subgroup.mem_center_iff.1 (h ▸ Subgroup.mem_top b) a)
-    have hbot : commutator X = ⊥ := by
-      rw [commutator_def, eq_bot_iff, Subgroup.commutator_le]
-      intro a _ b _
-      rw [Subgroup.mem_bot, commutatorElement_def]
-      calc a * b * a⁻¹ * b⁻¹ = b * a * a⁻¹ * b⁻¹ := by rw [hcomm a b]
-        _ = 1 := by group
-    have htop : commutator X = ⊤ := hp.commutator_eq_top
-    rw [hbot] at htop
-    obtain ⟨a, b, hab⟩ := exists_pair_ne X
-    apply hab
-    have h1 : a ∈ (⊥ : Subgroup X) := htop ▸ Subgroup.mem_top a
-    have h2 : b ∈ (⊥ : Subgroup X) := htop ▸ Subgroup.mem_top b
-    rw [Subgroup.mem_bot.1 h1, Subgroup.mem_bot.1 h2]
-
 theorem exists_isometry_rep {K : Type} [Field K] {d : ℕ} {bar : K ≃+* K} (hbar : IsUnitaryInvolution bar)
     (A : GL (Fin d) K) {μ : K} (hμ0 : μ ≠ 0) (hμ : bar μ = μ)
     (hA : conjTr bar (A : Matrix (Fin d) (Fin d) K) * (A : Matrix (Fin d) (Fin d) K) = μ • 1) :
@@ -72,7 +54,7 @@ theorem exists_isometry_rep {K : Type} [Field K] {d : ℕ} {bar : K ≃+* K} (hb
   refine ⟨Matrix.GeneralLinearGroup.scalar (Fin d) (Units.mk0 l₁ hl₁0) * A,
     (Units.mk0 l₁ hl₁0)⁻¹, ?_, ?_⟩
   · unfold IsIso
-    rw [coe_scalar_mul, conjTr_smul' bar, Matrix.smul_mul, Matrix.mul_smul, smul_smul, hA, smul_smul,
+    rw [val_scalar_mul_eq_smul, LocalAnalysis.RankThreeUC.qd_conjTr_smul bar, Matrix.smul_mul, Matrix.mul_smul, smul_smul, hA, smul_smul,
       Units.val_mk0, hl₁, inv_mul_cancel₀ hμ0, one_smul]
   · rw [← mul_assoc, ← map_mul, inv_mul_cancel, map_one, one_mul]
 
@@ -224,7 +206,7 @@ theorem u64FieldPiece : U64FieldPiece := by
   have hJY : J ≤ Y :=
     (IsQuasisimple.le_commutator hJq).trans ((Subgroup.commutator_mono hJle hJle).trans hCY)
   have hJYsub : CFSG.Open.IsSubnormal J Y := by
-    have := CFSG.Fischer.Classification.Recognition.IsSubnormal.inf_normal hJsub hYC hYn
+    have := RankThree.PartTwo.Sec20.SimsStep2053.isSubnormal_inf_normal hJsub hYC hYn
     rwa [inf_eq_left.2 hJY] at this
   have hJeq : J = Y := IsComponentOf.eq_of_isQuasisimple ⟨hJY, hJYsub, hJq⟩ hYq
   subst hJeq

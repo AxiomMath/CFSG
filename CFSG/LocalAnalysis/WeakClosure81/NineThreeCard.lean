@@ -26,7 +26,7 @@ theorem Nine3Seed.card (h763 : SevenSixThreeAbelian V) (h : Nine3Seed V T A K S 
   have hY1 : Y ≠ ⊥ := by
     rintro rfl
     exact hY.2.2 bot_le
-  obtain ⟨a, haA, haR⟩ := IsConcreteLE.not_le_iff_exists.1 (h.not_le_pCoreOf hY)
+  obtain ⟨a, haA, haR⟩ := not_le_iff_exists_mem_notMem.1 (h.not_le_pCoreOf hY)
   have hAS : A ≤ S := nineThree_A_le_S h.h9 h.conj h.leT h.tau
   have hAΩ : A ∈ nineOmegaIn V (S ⊔ Y) S :=
     ((nine_two_one h.h9.hyp7 h.h9.rk_gt hyp).2 A h.conj hAS).resolve_right h.ne

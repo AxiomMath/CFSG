@@ -2,6 +2,7 @@ module
 
 public import CFSG.RankThree.PartOne.KC.OrthogonalPrimaryPairing
 public import CFSG.RankThree.PartOne.KC.OrthogonalKernelSectorRigidityDescent
+import CFSG.Mathlib.Algebra.Polynomial.AlgebraMap
 
 public section
 
@@ -47,7 +48,7 @@ theorem exists_polar_ne_zero_of_selfdual (hx : OddOrderIsometry Q p x) {r : K[X]
     have := hnd.1 ⟨u, hu.1⟩ (fun y => by simpa using hcon y y.2)
     exact congrArg Subtype.val this
   refine ⟨primaryProjection x.toLinearMap r y, ⟨?_, ?_⟩, ?_⟩
-  · exact aeval_apply_mem_of_forall_mem (f := x.toLinearMap) hS _ hyS
+  · exact aeval_apply_mem (f := x.toLinearMap) hS _ hyS
   · exact primaryProjection_mem hx.squarefree_minpoly hr y
   · rw [← polar_eq_polar_primaryProjection hx hr hself hu.2 y]
     exact hy

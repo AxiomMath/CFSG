@@ -20,7 +20,7 @@ theorem exists_relIndex_eq_pow (h : PUHyp M T L) (hd : S5.IsSp4Data M T L k F a)
     (hE : E ≤ stab _ δ) :
     ∃ d : ℕ, (Subgroup.centralizer (E : Set (puAmalgam h.le).Universal)).relIndex
       (S5.uSub h.le L δ) = (2 ^ k) ^ d := by
-  obtain ⟨g, rfl⟩ := exists_smul_eq_of_isMVtx _ (isMVtx_baseA _) hδ
+  obtain ⟨g, rfl⟩ := exists_smul_eq_of_isMVtx _ (PU.isMVtx_baseA _) hδ
   obtain ⟨E₀, hE₀M, rfl⟩ := S5B.exists_eq_map_imM h.le g hE
   rw [S5B.relIndex_centralizer_smul h g hE₀M]
   exact ⟨_, relIndex_eq_pow_M h hd hE₀M⟩

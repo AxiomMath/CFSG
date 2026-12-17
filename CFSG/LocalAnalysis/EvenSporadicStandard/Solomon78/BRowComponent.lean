@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Solomon78.CenterAt
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Solomon78.Closing
+import CFSG.Mathlib.GroupTheory.IsSubnormal
 
 public section
 
@@ -259,7 +260,7 @@ theorem centerInvAt_of_simple_subgroup {r s a : Y} (hr1 : r ≠ 1) (hs1 : s ≠ 
   have hTCmem : ∀ w ∈ T, w ∈ C := fun w hw => mem_centralizer_singleton_iff.2 (hTC w hw)
   let ι : F × T → C := fun p =>
     ⟨(p.1 : Y) * (p.2 : Y), C.mul_mem (hFle p.1.2) (hTCmem p.2 p.2.2)⟩
-  have hcenterF : center F = ⊥ := center_eq_bot_of_simple_nonabelian hFnab
+  have hcenterF : center F = ⊥ := center_eq_bot_of_nonabelian hFnab
   have hinj : Function.Injective ι := by
     rintro ⟨f₁, w₁⟩ ⟨f₂, w₂⟩ h
     have h' : (f₁ : Y) * w₁ = f₂ * w₂ := congrArg Subtype.val h
@@ -312,43 +313,5 @@ theorem centerInvAt_of_simple_subgroup {r s a : Y} (hr1 : r ≠ 1) (hs1 : s ≠ 
     _ = g * r * g⁻¹ := by rw [hg]
     _ = s := hgr
 
-
-theorem card_inf_centralizer_mul_ncard_conj {B : Type} [Group B] (H : Subgroup B) (s : B) :
-    Nat.card (H ⊓ centralizer ({s} : Set B) : Subgroup B) *
-      ({y | ∃ h ∈ H, h * s * h⁻¹ = y} : Set B).ncard = Nat.card H := by
-  let _ : MulAction H B := MulAction.compHom B
-    ((ConjAct.toConjAct : B ≃* ConjAct B).toMonoidHom.comp H.subtype)
-  have hsmul : ∀ (h : H) (x : B), h • x = (h : B) * x * (h : B)⁻¹ := fun h x => by
-    show ConjAct.toConjAct (h : B) • x = _
-    rw [ConjAct.smul_def]; simp
-  have horb : MulAction.orbit H s = {y | ∃ h ∈ H, h * s * h⁻¹ = y} := by
-    ext y
-    constructor
-    · rintro ⟨h, rfl⟩
-      exact ⟨h, h.2, (hsmul h s).symm⟩
-    · rintro ⟨h, hh, rfl⟩
-      exact ⟨⟨h, hh⟩, hsmul ⟨h, hh⟩ s⟩
-  have hstab : Nat.card (MulAction.stabilizer H s) =
-      Nat.card (H ⊓ centralizer ({s} : Set B) : Subgroup B) := by
-    refine Nat.card_congr ?_
-    refine
-      { toFun := fun h => ⟨(h.1 : B), h.1.2, ?_⟩
-        invFun := fun x => ⟨⟨x.1, x.2.1⟩, ?_⟩
-        left_inv := fun h => rfl
-        right_inv := fun x => rfl }
-    · have := h.2
-      rw [MulAction.mem_stabilizer_iff, hsmul] at this
-      refine mem_centralizer_singleton_iff.2 ?_
-      calc (h.1 : B) * s = (h.1 : B) * s * (h.1 : B)⁻¹ * h.1 := by group
-        _ = s * h.1 := by rw [this]
-    · rw [MulAction.mem_stabilizer_iff, hsmul]
-      have := mem_centralizer_singleton_iff.1 x.2.2
-      show (x.1 : B) * s * (x.1 : B)⁻¹ = s
-      rw [this]; group
-  have h1 := MulAction.index_stabilizer H s
-  have h2 := Subgroup.index_mul_card (H := MulAction.stabilizer H s)
-  rw [h1, horb, hstab] at h2
-  rw [mul_comm]
-  exact h2
 
 end CFSG.EvenSporadicStandard.Solomon78

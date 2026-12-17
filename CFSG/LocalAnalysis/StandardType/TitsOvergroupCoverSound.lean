@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.StandardType.TitsOvergroupSound
+import CFSG.Mathlib.Algebra.BigOperators.Group.Finset.Defs
 
 public section
 
@@ -51,7 +52,7 @@ theorem conjCount3_eq (hS : Sound D S) (hN : checkN D = true)
     rwa [show (repI D).getD i (idTab D.n) = (repI D)[i]! by simp [hi']] at this
   set g := (pairReps D S).getD i 1 with hg
   unfold conjCount3
-  rw [CFSG.AGLEmbedding.MaxD2.countBelow_getElem! (nEnum D).tabs (fun t => memFp3 D.n D.fpPts
+  rw [KS.MaxD2.countBelow_tabs (nEnum D).tabs (fun t => memFp3 D.n D.fpPts
     (indexOf ((nEnum D).tabs.map (fpTab D.fpPts))) ((nEnum D).tabs.map (fpTab D.fpPts))
     (nEnum D).tabs (repI D)[i]! t (repT D)[i]!)]
   have hfilter := hN'.filter (K := (pairN D S).comap (MulAut.conj g⁻¹).toMonoidHom)
@@ -69,7 +70,7 @@ theorem sum_eq3 (hS : Sound D S) (hN : checkN D = true) (hpts : ∀ x ∈ D.fpPt
       ((nEnum D).tabs.map (fpTab D.fpPts)) (nEnum D).tabs (repT D) (repI D) = D.gOrder) :
     ∑ i ∈ Finset.range (D.repW.length + 1), Nat.card (pairN D S) * Nat.card (pairN D S) /
       Nat.card (conjStab (pairN D S) ((pairReps D S).getD i 1)) = D.gOrder := by
-  rw [← hsum, dcSum3, CFSG.AGLEmbedding.MaxD2.foldl_range_add]
+  rw [← hsum, dcSum3, CFSG.foldl_range_add]
   have hsz : (repT D).size = D.repW.length + 1 := by simp [repT]
   rw [hsz, card_pairN hS hN]
   refine Finset.sum_congr rfl fun i hi => ?_
@@ -85,7 +86,7 @@ theorem exists_dcoset_pair (hS : Sound D S) (hN : checkN D = true) (hCover : che
   have hpts : ∀ x ∈ D.fpPts, x < D.n := by
     intro x hx
     simpa using (List.all_eq_true.1 hfpPts) x hx
-  simp only [dcDisjoint3, allBelow_eq_true, Bool.or_eq_true, Bool.not_eq_true',
+  simp only [dcDisjoint3, KS.BfsReplay.allBelow_iff, Bool.or_eq_true, Bool.not_eq_true',
     decide_eq_false_iff_not] at hdisj
   have hrsz : (repT D).size = D.repW.length + 1 := by simp [repT]
   have hrisz : (repI D).size = D.repW.length + 1 := by simp [repI, repT]

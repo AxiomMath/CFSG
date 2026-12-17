@@ -1,6 +1,8 @@
 module
 
 public import CFSG.Timmesfeld.Transvection.PresSURel
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -82,15 +84,6 @@ theorem of_flip {α : Type*} [Fintype α] (Rel : (α → Fin r ⊕ Fin r) → Pr
           exact hQ y (by simp [hyx, hy])
       · rw [Function.comp_apply, idx_flip, hidxQ]
 
-theorem conj_mul₂ {G : Type*} [Group G] (g x y : G) :
-    g * (x * y) * g⁻¹ = g * x * g⁻¹ * (g * y * g⁻¹) := by
-  group
-
-theorem conj_commutatorElement {G : Type*} [Group G] (g x y : G) :
-    g * ⁅x, y⁆ * g⁻¹ = ⁅g * x * g⁻¹, g * y * g⁻¹⁆ := by
-  simp only [commutatorElement_def]
-  group
-
 theorem conj_one {G : Type*} [Group G] (g : G) : g * 1 * g⁻¹ = 1 := by
   group
 
@@ -160,7 +153,7 @@ theorem shortLong' (hσ : ∀ c, σ (σ c) = c) {a b : Fin r ⊕ Fin r} (hab : i
     (fun k Q hQ hne s t ht => by
       simp only [Function.comp_apply, RelBuild.idx_flip] at hne ⊢
       have h := congrArg (fun g => P.w k * g * (P.w k)⁻¹) (hQ hne s t ht)
-      simp only [RelBuild.conj_commutatorElement, RelBuild.conj_mul₂] at h
+      simp only [conj_commutatorElement_eq, aux_conj_mul] at h
       rwa [P.weyl k _ _ hne, P.weylL k _ _ ht, P.weyl k _ _ (by rwa [idx_swap]),
         P.weylL k _ _ (RelBuild.fixed_norm_mul hσ s ht), RelBuild.flip_swap] at h)
     (P := ![Sum.inl (idx a), Sum.inr (idx b)]) (P' := ![a, b])
@@ -175,7 +168,7 @@ theorem trace' (hσ : ∀ c, σ (σ c) = c) {a b : Fin r ⊕ Fin r} (hab : idx a
     (fun k Q hQ hne s t => by
       simp only [Function.comp_apply, RelBuild.idx_flip] at hne ⊢
       have h := congrArg (fun g => P.w k * g * (P.w k)⁻¹) (hQ hne s t)
-      simp only [RelBuild.conj_commutatorElement] at h
+      simp only [conj_commutatorElement_eq] at h
       rwa [P.weyl k _ _ hne, P.weyl k _ _ (by rwa [idx_swap]),
         P.weylL k _ _ (RelBuild.fixed_trace hσ s t), RelBuild.flip_swap] at h)
     (P := ![Sum.inl (idx a), Sum.inr (idx b)]) (P' := ![a, b])
@@ -195,7 +188,7 @@ theorem commLL' {a c : Fin r ⊕ Fin r} (hac : c ≠ Sum.swap a) {s t : F} (hs :
     (fun k Q hQ hne s t hs ht => by
       simp only [Function.comp_apply, RelBuild.idx_flip] at hne ⊢
       have h := congrArg (fun g => P.w k * g * (P.w k)⁻¹) (hQ hne s t hs ht)
-      simp only [RelBuild.conj_commutatorElement, RelBuild.conj_one] at h
+      simp only [conj_commutatorElement_eq, RelBuild.conj_one] at h
       rwa [P.weylL k _ _ hs, P.weylL k _ _ ht] at h)
     (P := ![Sum.inl (idx a), Sum.inl (idx c)]) (P' := ![a, c])
     (fun x => by fin_cases x <;> simp) (fun x y hxy => by fin_cases x <;> fin_cases y <;> simp_all)
@@ -209,7 +202,7 @@ theorem commLS_self {a d : Fin r ⊕ Fin r} (had : idx a ≠ idx d) {s : F} (hs 
     (fun k Q hQ hne s t hs => by
       simp only [Function.comp_apply, RelBuild.idx_flip] at hne ⊢
       have h := congrArg (fun g => P.w k * g * (P.w k)⁻¹) (hQ hne s t hs)
-      simp only [RelBuild.conj_commutatorElement, RelBuild.conj_one] at h
+      simp only [conj_commutatorElement_eq, RelBuild.conj_one] at h
       rwa [P.weylL k _ _ hs, P.weyl k _ _ hne] at h)
     (P := ![Sum.inl (idx a), Sum.inr (idx d)]) (P' := ![a, d])
     (fun x => by fin_cases x <;> simp) (fun x y hxy => by fin_cases x <;> fin_cases y <;> simp_all)
@@ -224,7 +217,7 @@ theorem commLS_cross {a c d : Fin r ⊕ Fin r} (hcd : idx c ≠ idx d) (hac : id
     (fun k Q hQ hne h1 h2 s t hs => by
       simp only [Function.comp_apply, RelBuild.idx_flip] at hne h1 h2 ⊢
       have h := congrArg (fun g => P.w k * g * (P.w k)⁻¹) (hQ hne h1 h2 s t hs)
-      simp only [RelBuild.conj_commutatorElement, RelBuild.conj_one] at h
+      simp only [conj_commutatorElement_eq, RelBuild.conj_one] at h
       rwa [P.weylL k _ _ hs, P.weyl k _ _ hne] at h)
     (P := ![Sum.inl (idx a), Sum.inl (idx c), Sum.inr (idx d)]) (P' := ![a, c, d])
     (fun x => by fin_cases x <;> simp) (fun x y hxy => by fin_cases x <;> fin_cases y <;> simp_all)
@@ -251,7 +244,7 @@ theorem commSS_shared {a b d : Fin r ⊕ Fin r} (hab : idx a ≠ idx b) (hdb : i
     (fun k Q hQ h1 h2 s t => by
       simp only [Function.comp_apply, RelBuild.idx_flip] at h1 h2 ⊢
       have h := congrArg (fun g => P.w k * g * (P.w k)⁻¹) (hQ h1 h2 s t)
-      simp only [RelBuild.conj_commutatorElement, RelBuild.conj_one] at h
+      simp only [conj_commutatorElement_eq, RelBuild.conj_one] at h
       rwa [P.weyl k _ _ h1, P.weyl k _ _ h2] at h)
     (P := ![Sum.inl (idx a), Sum.inr (idx b), Sum.inl (idx d)]) (P' := ![a, b, d])
     (fun x => by fin_cases x <;> simp) (fun x y hxy => by fin_cases x <;> fin_cases y <;> simp_all)
@@ -267,7 +260,7 @@ theorem commSS_disj {a b c d : Fin r ⊕ Fin r} (hab : idx a ≠ idx b) (hcd : i
     (fun k Q hQ h1 h2 s t => by
       simp only [Function.comp_apply, RelBuild.idx_flip] at h1 h2 ⊢
       have h := congrArg (fun g => P.w k * g * (P.w k)⁻¹) (hQ h1 h2 s t)
-      simp only [RelBuild.conj_commutatorElement, RelBuild.conj_one] at h
+      simp only [conj_commutatorElement_eq, RelBuild.conj_one] at h
       rwa [P.weyl k _ _ h1, P.weyl k _ _ h2] at h)
     (P := ![Sum.inl (idx a), Sum.inr (idx b), Sum.inl (idx c), Sum.inr (idx d)])
     (P' := ![a, b, c, d])
@@ -315,7 +308,7 @@ theorem short_of_base {i j k : Fin r} (hij : i ≠ j) (hjk : j ≠ k) (hik : i �
     (fun k Q hQ h1 h2 h3 s t => by
       simp only [Function.comp_apply, RelBuild.idx_flip] at h1 h2 h3 ⊢
       have h := congrArg (fun g => P.w k * g * (P.w k)⁻¹) (hQ h1 h2 h3 s t)
-      simp only [RelBuild.conj_commutatorElement] at h
+      simp only [conj_commutatorElement_eq] at h
       rwa [P.weyl k _ _ h1, P.weyl k _ _ (by rwa [idx_swap]), P.weyl k _ _ h3,
         RelBuild.flip_swap] at h)
     (P := ![Sum.inr i, Sum.inl j, Sum.inl k]) (P' := ![a, b, d])

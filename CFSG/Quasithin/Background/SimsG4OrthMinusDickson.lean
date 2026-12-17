@@ -8,6 +8,12 @@ import CFSG.HardMathSupport.Solomon.Coordinator.BGLSL2Witness
 import CFSG.Quasithin.Background.SimsG46SL2
 import CFSG.Quasithin.Background.SimsG4OrthURefl
 import CFSG.Timmesfeld.RankOne.SL2
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Mathlib.Algebra.Ring.Parity
+import CFSG.Mathlib.FieldTheory.PrimeField
+import CFSG.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Projective
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
+import CFSG.Shared.Mathlib.RingTheory.RegularLocalRing.Defs_10
 
 public section
 
@@ -319,7 +325,7 @@ theorem eq_top_of_dickson (M : Subgroup (SpecialLinearGroup (Fin 2) F)) (hM : M 
   set f : ℕ := (f' : ℕ) with hfdef
   have hF : Nat.card F = 2 ^ f := by rw [Nat.card_eq_fintype_card, hf']
   have hf1 : 1 ≤ f := f'.pos
-  have hodd1 := CFSG.GH74.Uniqueness.Bender.odd_two_pow_sub_one f hf1
+  have hodd1 := k328dpl2_odd_two_pow_sub_one f hf1
   have hodd2 := CFSG.GH74.Uniqueness.Bender.odd_two_pow_add_one f hf1
   have hg : Nat.gcd (2 ^ f - 1) 2 = 1 :=
     Nat.Coprime.symm ((Nat.Prime.coprime_iff_not_dvd Nat.prime_two).2 hodd1.not_two_dvd_nat)
@@ -327,7 +333,7 @@ theorem eq_top_of_dickson (M : Subgroup (SpecialLinearGroup (Fin 2) F)) (hM : M 
     QuotientGroup.mk' (Subgroup.center _)
   have hε : Function.Injective ε := by
     rw [← MonoidHom.ker_eq_bot_iff, QuotientGroup.ker_mk']
-    exact CFSG.Timmesfeld.RankOne.center_SL2_eq_bot F
+    exact center_sl_eq_bot F
   set H := M.map ε with hH
   let eM : M ≃* H := Subgroup.equivMapOfInjective M ε hε
   have hcardM : Nat.card H = Nat.card M := (Nat.card_congr eM.toEquiv).symm
@@ -382,7 +388,7 @@ theorem eq_top_of_dickson (M : Subgroup (SpecialLinearGroup (Fin 2) F)) (hM : M 
     rw [hx1, orderOf_one] at hx
     exact absurd hx (by norm_num)
   have hsqrt : ∀ (K₀ : Subfield F) (z : F), z ^ 2 ∈ K₀ → z ∈ K₀ := fun K₀ z hz =>
-    CFSG.Quasithin.SimsG4.mem_of_sq_mem_subfield K₀ hz
+    mem_of_sq_mem_subfield K₀ hz
   have htop : ∀ q : ℕ, Nat.card F = q → Nat.card M = q * (q ^ 2 - 1) → M = ⊤ := by
     intro q hq hMq
     apply Subgroup.eq_top_of_card_eq
@@ -484,7 +490,7 @@ theorem eq_top_of_dickson (M : Subgroup (SpecialLinearGroup (Fin 2) F)) (hM : M 
     obtain ⟨a, ha, b, hb, ha2, hb2, hab⟩ := hinv (by rw [h12]; norm_num)
     apply hab
     let ψ : M ≃* alternatingGroup (Fin 4) := eM.trans eA4
-    have h := CFSG.GH74.Uniqueness.Bender.A4_involutions_commute (ψ ⟨a, ha⟩) (ψ ⟨b, hb⟩)
+    have h := commute_altFour (ψ ⟨a, ha⟩) (ψ ⟨b, hb⟩)
       (by rw [← map_mul, show (⟨a, ha⟩ : M) * ⟨a, ha⟩ = 1 from Subtype.ext ha2, map_one])
       (by rw [← map_mul, show (⟨b, hb⟩ : M) * ⟨b, hb⟩ = 1 from Subtype.ext hb2, map_one])
     rw [← map_mul, ← map_mul] at h
@@ -564,7 +570,7 @@ theorem eq_top_of_dickson (M : Subgroup (SpecialLinearGroup (Fin 2) F)) (hM : M 
   ·
     have hm1 : 1 ≤ m := Nat.one_le_iff_ne_zero.mpr hm0
     have hcardP : Nat.card M = 2 ^ m * ((2 ^ m) ^ 2 - 1) := by
-      rw [← hcardM, Nat.card_congr eP.toEquiv, CFSG.BenderSuzuki.External.huppertXI13_card_pgl2,
+      rw [← hcardM, Nat.card_congr eP.toEquiv, huppertXI13_card_pgl2,
         GaloisField.card 2 m hm0]
     have htrW : ∀ x ∈ M, (x : Matrix (Fin 2) (Fin 2) F).trace ∈ Wt.K := fun x hx =>
       hsqrt _ _ (CFSG.HardMathSupport.Solomon.Coordinator.BGL.trace_sq_mem_of_witness H Wt x

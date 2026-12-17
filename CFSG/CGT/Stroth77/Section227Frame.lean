@@ -8,7 +8,6 @@ import CFSG.GroupTheory.ABGLocalTools.CoreLemmas
 import CFSG.GroupTheory.ABGLocalTools.SylowNormalizerGrows
 public import CFSG.Assembly.QuasithinDefs
 public import CFSG.CGT.Stroth77.AmbientSplit
-public import CFSG.Foundations
 public import CFSG.GH74.Defs
 import CFSG.CGT.Stroth77.Extension22FourC4
 import CFSG.CGT.Stroth77.StrothFrameAmbient
@@ -16,6 +15,7 @@ import CFSG.CGT.Stroth77.TorusCard
 import CFSG.GroupTheory.FixedCosetCommutator
 import CFSG.LocalAnalysis.ComponentClassification.TwoLayer
 import CFSG.LocalAnalysis.SectionRank.Ccomm.Supercritical
+public import CFSG.Foundations.Catalog
 
 public section
 

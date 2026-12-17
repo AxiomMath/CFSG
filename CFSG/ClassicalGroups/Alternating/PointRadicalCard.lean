@@ -2,6 +2,7 @@ module
 
 public import CFSG.ClassicalGroups.Alternating.PointRadical
 import Mathlib.FieldTheory.Finiteness
+import CFSG.Mathlib.LinearAlgebra.GeneralLinearGroup.Basic
 
 public section
 
@@ -11,10 +12,6 @@ open LinearMap (BilinForm)
 open CFSG.LocalAnalysis.ComponentInitial
 
 variable {K V : Type*} [Field K] [AddCommGroup V] [Module K V] {B : BilinForm K V}
-
-private theorem gl_ext_card {g h : LinearMap.GeneralLinearGroup K V}
-    (H : ∀ x, (g : V →ₗ[K] V) x = (h : V →ₗ[K] V) x) : g = h :=
-  Units.ext (LinearMap.ext H)
 
 theorem forall_form_apply_siegel_eq_zero_iff [FiniteDimensional K V] (h2 : (2 : K) = 0)
     (hB : B.IsAlt) (hBn : B.Nondegenerate) {u w : V} (hu : u ≠ 0) (huw : B u w = 0) (c : K) :

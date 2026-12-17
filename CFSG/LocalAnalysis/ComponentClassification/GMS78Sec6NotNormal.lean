@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.ComponentClassification.GMS78Sec6Main
 public import CFSG.LocalAnalysis.ComponentClassification.GMS78Sec6Model
 public import CFSG.LocalAnalysis.ComponentClassification.GMS78Sec6Quot
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -13,26 +14,6 @@ open CFSG.ComponentClassification.RankTwoStandard
 open scoped commutatorElement
 
 variable {G : Type} [Group G] [Finite G]
-
-omit [Finite G] in
-theorem mem_normalizer_rightConjugate_iff (H : Subgroup G) (n g : G) :
-    g ∈ normalizer (rightConjugate H n : Set G) ↔ n * g * n⁻¹ ∈ normalizer (H : Set G) := by
-  rw [mem_normalizer_iff, mem_normalizer_iff]
-  constructor
-  · intro h x
-    have h1 := h (n⁻¹ * x * n)
-    rw [mem_rightConjugate_iff, mem_rightConjugate_iff] at h1
-    have e1 : n * (n⁻¹ * x * n) * n⁻¹ = x := by group
-    have e2 : n * (g * (n⁻¹ * x * n) * g⁻¹) * n⁻¹ = n * g * n⁻¹ * x * (n * g * n⁻¹)⁻¹ := by
-      group
-    rw [e1, e2] at h1
-    exact h1
-  · intro h x
-    rw [mem_rightConjugate_iff, mem_rightConjugate_iff]
-    have e2 : n * (g * x * g⁻¹) * n⁻¹ = n * g * n⁻¹ * (n * x * n⁻¹) * (n * g * n⁻¹)⁻¹ := by
-      group
-    rw [e2]
-    exact h _
 
 omit [Finite G] in
 theorem mem_centralizer_rightConjugate_iff (H : Subgroup G) (n g : G) :
@@ -62,23 +43,12 @@ theorem u3X₀_map_conj (L K : Subgroup G) (c : G) :
       Subgroup G) : Set G), L.map (MulAut.conj c).toMonoidHom ⊓
       centralizer ((K.map (MulAut.conj c).toMonoidHom : Subgroup G) : Set G)⁆
   rw [map_commutator, Subgroup.map_inf_eq _ _ _ (MulAut.conj c).injective,
-    centralizer_map_mulEquiv]
+    centralizer_map_mulEquiv_toMonoidHom]
 
 omit [Finite G] in
 theorem nonempty_rankTwoQuot_map_conj (X : Subgroup G) (c : G) :
     Nonempty (rankTwoQuot (X.map (MulAut.conj c).toMonoidHom) ≃* rankTwoQuot X) :=
   ⟨quotCenterCongr (X.equivMapOfInjective _ (MulAut.conj c).injective).symm⟩
-
-omit [Finite G] in
-theorem card_center_map_conj (X : Subgroup G) (c : G) :
-    Nat.card (center (X.map (MulAut.conj c).toMonoidHom)) = Nat.card (center X) :=
-  Nat.card_congr
-    (Subgroup.centerCongr (X.equivMapOfInjective _ (MulAut.conj c).injective).symm).toEquiv
-
-omit [Finite G] in
-theorem mem_map_conj_iff (H : Subgroup G) (g x : G) :
-    x ∈ H.map (MulAut.conj g).toMonoidHom ↔ g⁻¹ * x * g ∈ H := by
-  rw [Subgroup.mem_map_equiv, MulAut.conj_symm_apply]
 
 theorem exists_odd_sup_eq {P D : Subgroup G} (hP : IsSylowOf 2 P D)
     (hDN : D ≤ normalizer (P : Set G)) : ∃ M ≤ D, Odd (Nat.card M) ∧ P ⊔ M = D := by
@@ -119,17 +89,5 @@ theorem isSylowOf_inf_of_sup_eq {P H D : Subgroup G} (hP : IsSylowOf 2 P H)
     Nat.card_congr (QuotientGroup.quotientInfEquivProdNormalizerQuotient D P hDN).toEquiv
   rw [e, hsup]
   exact hndvd
-
-omit [Finite G] in
-theorem eq_one_of_pow_two_pow_of_mem_odd {H : Type*} [Group H] {S : Subgroup H}
-    (hS : Odd (Nat.card S)) {g : H} (hg : g ∈ S) {k : ℕ} (hk : g ^ 2 ^ k = 1) : g = 1 := by
-  have h1 : orderOf g ∣ 2 ^ k := orderOf_dvd_of_pow_eq_one hk
-  have h2 : orderOf g ∣ Nat.card S := Subgroup.orderOf_dvd_natCard S hg
-  obtain ⟨i, -, hi⟩ := (Nat.dvd_prime_pow Nat.prime_two).mp h1
-  rcases i with _ | i
-  · rwa [pow_zero, orderOf_eq_one_iff] at hi
-  · rw [hi, pow_succ] at h2
-    exact absurd (even_iff_two_dvd.mpr ((dvd_mul_left 2 _).trans h2))
-      (Nat.not_even_iff_odd.mpr hS)
 
 end CFSG.ComponentClassification.GMS78

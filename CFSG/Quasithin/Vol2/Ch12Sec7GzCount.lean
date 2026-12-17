@@ -11,11 +11,6 @@ public section
 
 namespace CFSG.Quasithin.H13.I1277
 
-theorem relIndex_ne_zero_of_finite {G : Type*} [Group G] [Finite G] (H K : Subgroup G) :
-    H.relIndex K ≠ 0 := by
-  unfold Subgroup.relIndex
-  exact Subgroup.index_ne_zero_of_finite
-
 theorem relIndex_le_card_of_fiber {G : Type*} [Group G] [Finite G] {H K : Subgroup G}
     {α : Type*} [Finite α] (φ : H → α) (hφ : ∀ x y : H, φ x = φ y ↔ (x : G)⁻¹ * (y : G) ∈ K) :
     K.relIndex H ≤ Nat.card α := by

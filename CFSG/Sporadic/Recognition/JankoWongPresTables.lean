@@ -112,13 +112,6 @@ theorem rep_jwL (neg : Bool) (h : jwTabCheck neg = true) {z : ℤ}
   · rw [show jwL neg (-6) = jwV neg 5 from e12]
     exact Rep.inv_of_invOK (rep_jwT neg 5) (hinv 5 (by norm_num))
 
-theorem eq_of_rep_eq {g h : J} {X : Table} (hg : Rep 275 X g)
-    (hh : Rep 275 X h) : g = h := by
-  refine FaithfulSMul.eq_of_smul_eq_smul (M := J) (α := Fin 275) fun i => ?_
-  apply Fin.ext
-  have e := (hg i.val i.isLt).symm.trans (hh i.val i.isLt)
-  rwa [idx_of_lt g i.isLt, idx_of_lt h i.isLt] at e
-
 theorem rep_wordG_jwImgG (neg : Bool) (h : jwTabCheck neg = true)
     (w : List (Fin 6 × Bool)) :
     Rep 275 (wordT 275 (jwL neg) (w.map jwLetterZ)) (wordG (jwImgG neg) (w.map jwLetterZ)) := by

@@ -8,6 +8,8 @@ public import CFSG.RankThree.GF2n.Tim77.Sec32d
 public import CFSG.CGT.Timmesfeld75.Sec4CaseIGDich
 public import CFSG.SignalizerFunctorTheorem.Nonsolvable.SolComponent.Radical
 public import CFSG.Timmesfeld.Bridge.Asc72NoPolar
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Shared.LocalAnalysis.RankThreeCoreUniqueness.PerfectResiduals
 
 public section
 
@@ -421,7 +423,7 @@ theorem cor2Beta_isComponentOf_map_injective {Q Q' : Type} [Group Q] [Group Q'] 
     exact ⟨x, rfl⟩
   refine (cor2Beta_isComponentOf_iff hle).mpr ?_
   let e : Q ≃* ψ.range := MonoidHom.ofInjective hψ
-  have h := CFSG.LocalAnalysis.ComponentInitial.isComponent_map_of_isComponent e hK
+  have h := LocalCores.isComponent_map_mulEquiv e hK
   convert h using 1
   ext y
   constructor
@@ -545,18 +547,6 @@ theorem cor2Beta_hasNormalTwoComplement_of_split {Y N Z : Subgroup G} [N.Normal]
   rw [Nat.card_congr (Subgroup.subgroupOfEquivOfLe hO'Y).toEquiv]
   exact hodd
 
-theorem cor2Beta_quotient_center_equiv {A B : Type} [Group A] [Group B] [Group.IsPerfect A]
-    (f : A →* B) (hf : Function.Surjective f) (hker : f.ker ≤ Subgroup.center A) :
-    Nonempty (A ⧸ Subgroup.center A ≃* B ⧸ Subgroup.center B) := by
-  let g : A →* B ⧸ Subgroup.center B := (QuotientGroup.mk' (Subgroup.center B)).comp f
-  have hg : Function.Surjective g := (QuotientGroup.mk'_surjective _).comp hf
-  have hgker : g.ker = Subgroup.center A := by
-    rw [← CFSG.ComponentClassification.Quasisimple.center_comap_of_central_kernel f hf hker]
-    ext x
-    simp [g, MonoidHom.mem_ker, QuotientGroup.eq_one_iff]
-  exact ⟨(QuotientGroup.quotientMulEquivOfEq hgker.symm).trans
-    (QuotientGroup.quotientKerEquivOfSurjective g hg)⟩
-
 omit [Finite G] in
 theorem cor2Beta_isCoveringOf_component {H N K : Subgroup G} [N.Normal]
     (hK : IsComponentOf K H) (hKN : ∀ k ∈ K, ∀ n ∈ N, k * n = n * k)
@@ -572,9 +562,9 @@ theorem cor2Beta_isCoveringOf_component {H N K : Subgroup G} [N.Normal]
     rw [Subgroup.mem_center_iff]
     intro g
     exact Subtype.ext (hKN g.1 g.2 x.1 hx)
-  obtain ⟨e⟩ := cor2Beta_quotient_center_equiv (π.subgroupMap K) (π.subgroupMap_surjective K)
+  obtain ⟨e⟩ := LieType.ChevTwo.nonempty_quotCenter_equiv_of_surjective (π.subgroupMap K) (π.subgroupMap_surjective K)
     hker
-  exact sec32d_beta_of_bender (CFSG.Timmesfeld.Bridge.Asc72.isBenderGroup_of_mulEquiv e hB)
+  exact sec32d_beta_of_bender (CGT.Timmesfeld75.isBenderGroup_of_mulEquiv e hB)
 
 theorem cor2Beta_E_shape_of_components {H : Subgroup G}
     (hnormal : ∀ K : Subgroup G, IsComponentOf K H → (K.subgroupOf H).Normal)
@@ -656,13 +646,13 @@ theorem cor2Beta_decomp_of_layer_data {H N : Subgroup G} [hHn : H.Normal] [N.Nor
     by_cases hLK : L = K
     · rw [hLK]
       exact Subgroup.le_normalizer
-    · exact cor2Beta_le_normalizer_of_commute fun a ha b hb =>
+    · exact LocalAnalysis.WeakClosure81.W183K3.w183K3Dyn_le_normalizer_of_comm fun a ha b hb =>
         cor2Beta_components_commute hK hL (fun h => hLK h.symm) a ha b hb
   have hHnorm : ∀ K, IsComponentOf K H → H ≤ normalizer (K : Set G) := by
     intro K hK h hh
     obtain ⟨p, hp, e, he, rfl⟩ := hP1 h hh
     have hPK : P ≤ normalizer (K : Set G) :=
-      cor2Beta_le_normalizer_of_commute fun a ha b hb => hP2 a (hKE K hK ha) b hb
+      LocalAnalysis.WeakClosure81.W183K3.w183K3Dyn_le_normalizer_of_comm fun a ha b hb => hP2 a (hKE K hK ha) b hb
     exact Subgroup.mul_mem _ (hPK hp) (hEnorm K hK he)
   refine ⟨E, Y, ⟨hEH, rfl, inf_le_right, hsup, fun e he y hy => hYc y hy e he, hEn, hYn, hcompl,
     ?_⟩⟩

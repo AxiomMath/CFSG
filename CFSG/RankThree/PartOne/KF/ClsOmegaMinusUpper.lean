@@ -3,6 +3,8 @@ module
 public import CFSG.RankThree.PartOne.KF.ClsAltOdd
 public import CFSG.RankThree.PartOne.KF.ClsOmega
 public import CFSG.RankThree.PartTwo.KFacts.KS21LocalRankOmega
+import CFSG.Mathlib.Data.Nat.Prime.Defs
+import CFSG.Mathlib.Algebra.CharP.Invertible
 
 public section
 
@@ -48,7 +50,7 @@ theorem statedScalars_subgroupOf_statedOmega_quadMinus_eq_bot :
     simp [Matrix.scalar_apply, Matrix.mulVec_diagonal]
   rw [hxz, e] at hv
   have hz1 : (z : K) = 1 := by
-    refine eq_one_of_sq_eq_one_charTwo ?_
+    refine eq_one_of_sq_eq_one ?_
     rw [PartTwo.KFacts.KS21LocalRank.quadMinus_apply, PartTwo.KFacts.KS21LocalRank.quadMinus_apply]
       at hv
     simp at hv
@@ -70,7 +72,7 @@ theorem localRank_statedOmegaMinus_four_le_one (hirr : ∀ s : K, s ^ 2 + b * s 
   have hexp : ∀ g ∈ E, g ^ p = 1 := fun g hg =>
     CFSG.elemPow_eq_one_of_isElementaryAbelian g hg
   have hq : 1 ≤ Nat.card K := Nat.card_pos
-  have hpK : (p : K) ≠ 0 := natCast_ne_zero_of_ne_two hp hp2
+  have hpK : (p : K) ≠ 0 := natCast_ne_zero_of_odd hp hp2
   let Φ := quadMinusForm 4 K b c hirr
   have hρ : IsIsometric Φ.polar (natRep (StatedOmega (StatedQuadMinus 4 K b c))) :=
     isIsometric_natRep_statedOmega Φ
@@ -82,7 +84,7 @@ theorem localRank_statedOmegaMinus_four_le_one (hirr : ∀ s : K, s ^ 2 + b * s 
       intro i hi hid
       interval_cases i
       · simpa using h1
-      · exact not_dvd_sq_sub_one hp hq h1 h2
+      · exact CFSG.not_dvd_sq_sub_one hp hq h1 h2
     let ρ := natRep (StatedOmega (StatedQuadMinus 4 K b c))
     let σ := FlagSplit.repAut ρ
     have hσinj : Function.Injective σ := by
@@ -121,7 +123,7 @@ theorem localRank_statedOmegaMinus_four_le_one (hirr : ∀ s : K, s ^ 2 + b * s 
       (fun i hi hid => by
         interval_cases i
         · simpa using h1
-        · exact not_dvd_sq_sub_one hp hq h1 h2
+        · exact CFSG.not_dvd_sq_sub_one hp hq h1 h2
         · exact h3) hU2 hU0 hEU hcomm hexp
     rw [hdim] at ha2 hcard
     rw [hEc, ← pow_add] at hcard

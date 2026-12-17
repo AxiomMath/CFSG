@@ -5,6 +5,7 @@ public import CFSG.Quasithin.H13.L32NItems144c
 public import CFSG.Quasithin.H13.L32NLem1444a
 public import CFSG.Quasithin.H13.L32NS7Model
 public import CFSG.Quasithin.Vol2.Ch12Sec8OneAbsInst
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -16,12 +17,6 @@ open Mat8Cert S7Cert L1442M
 theorem quadOf_q4 (v : Fin 8 → ZMod 2) : quadOf q4 v = q4V v := by
   simp only [quadOf, q4, q4V, dotProduct, Matrix.mulVec, Fin.sum_univ_eight]
   simp
-
-theorem add_self_zmod2 {M : Type*} [AddCommGroup M] [Module (ZMod 2) M] (v : M) : v + v = 0 := by
-  rw [← two_smul (ZMod 2), show (2 : ZMod 2) = 0 from rfl, zero_smul]
-
-theorem neg_eq_self_zmod2 {M : Type*} [AddCommGroup M] [Module (ZMod 2) M] (v : M) : -v = v := by
-  rw [neg_eq_iff_add_eq_zero, add_self_zmod2]
 
 section Form
 
@@ -69,16 +64,16 @@ theorem form_of_quad {U : Subgroup G} (D : HatModelU U) (e : D.V ≃ₗ[ZMod 2] 
   obtain ⟨v, hv, rfl⟩ := D.π_surj y
   have hsq : ∀ w ∈ U, w * w ∈ centerOf U := fun w hw => by
     rw [← L128A.HatU.π_eq_zero_iff D (U.mul_mem hw hw), D.π_mul w hw w hw]
-    exact add_self_zmod2 _
+    exact f2_add_self _
   have hq' : ∀ w ∈ U, q4V (e (D.π w)) = ind (w * w) := fun w hw =>
-    L128A.HatU.zmod_two_eq_of_iff (by rw [← quadOf_q4, hq w hw, ind_eq_zero])
+    zmod_two_eq_of_iff (by rw [← quadOf_q4, hq w hw, ind_eq_zero])
   have hB : D.B (D.π u) (D.π v) = ind (u * v * u⁻¹ * v⁻¹) :=
-    L128A.HatU.zmod_two_eq_of_iff (by rw [D.B_spec u hu v hv, ind_eq_zero])
+    zmod_two_eq_of_iff (by rw [D.B_spec u hu v hv, ind_eq_zero])
   have hc : u⁻¹ * v * u * v⁻¹ ∈ centerOf U := by
     have := hcomm u⁻¹ (U.inv_mem hu) v hv
     simpa using this
   have hcd : ind (u⁻¹ * v * u * v⁻¹) = ind (u * v * u⁻¹ * v⁻¹) := by
-    apply L128A.HatU.zmod_two_eq_of_iff
+    apply zmod_two_eq_of_iff
     rw [ind_eq_zero, ind_eq_zero]
     constructor
     · intro h
@@ -113,8 +108,11 @@ end Form
     (Fin 8 → ZMod 2) ≃ₗ[ZMod 2] (Fin 8 → ZMod 2) :=
   LinearEquiv.ofLinearMap (Matrix.toLin' (c : Matrix (Fin 8) (Fin 8) (ZMod 2)))
     (Matrix.toLin' ((c⁻¹ : GL (Fin 8) (ZMod 2)) : Matrix (Fin 8) (Fin 8) (ZMod 2)))
-    (by rw [← Matrix.toLin'_mul, Units.mul_inv, Matrix.toLin'_one])
-    (by rw [← Matrix.toLin'_mul, Units.inv_mul, Matrix.toLin'_one])
+    (by rw [Matrix.toLin'_apply', Matrix.toLin'_apply', ← Matrix.mulVecLin_mul, Units.mul_inv,
+      Matrix.mulVecLin_one])
+    (by rw [Matrix.toLin'_apply', Matrix.toLin'_apply', ← Matrix.mulVecLin_mul, Units.inv_mul,
+      Matrix.mulVecLin_one])
+
 
 theorem linOf_apply (c : GL (Fin 8) (ZMod 2)) (x : Fin 8 → ZMod 2) :
     linOf c x = (c : Matrix (Fin 8) (Fin 8) (ZMod 2)).mulVec x := rfl
@@ -170,15 +168,6 @@ theorem le_of_normalizes {Γ : Type*} [Group Γ] [Finite Γ] {T H X : Subgroup �
   have hXT : IsPGroup 2 ↥(X ⊔ T) := hX.to_sup_of_normal_left' hT.2.1 hTX
   exact le_sup_left.trans ((A4.isSylowTwoOf_iff_maximal.mp hT).2.2 (X ⊔ T) (sup_le hXH hT.1) hXT
     le_sup_right)
-
-theorem map_conj_of_mem {Γ : Type*} [Group Γ] {S : Subgroup Γ} {c : Γ} (hc : c ∈ S) :
-    S.map (MulAut.conj c).toMonoidHom = S := by
-  ext y
-  constructor
-  · rintro ⟨x, hx, rfl⟩
-    exact S.mul_mem (S.mul_mem hc hx) (S.inv_mem hc)
-  · intro hy
-    exact ⟨c⁻¹ * y * c, S.mul_mem (S.mul_mem (S.inv_mem hc) hy) hc, by simp [mul_assoc]⟩
 
 structure Ctx0 (G : Type) [Group G] [Finite G] (T L V V₂ : Subgroup G) (g : G)
     (D : HatModelU (fsuU T V)) (e : D.V ≃ₗ[ZMod 2] (Fin 8 → ZMod 2)) : Prop where
@@ -359,3 +348,31 @@ theorem exists_ctx (h1332 : Stmt13_3_2) (h1334 : A6.Stmt13_3_4)
 end Cert
 
 end CFSG.Quasithin.H13.L14411
+
+end
+
+namespace CFSG.Quasithin.H13.L1442E8
+open CFSG.Quasithin
+open L14411
+variable {G : Type} [Group G] [Finite G] {T : Subgroup G} {V : Subgroup G} {D : HatModelU (fsuU T V)}
+
+omit [Finite G] in
+public theorem img8_eq_of_iso {e : D.V ≃ₗ[ZMod 2] (Fin 8 → ZMod 2)}
+    {Q : Matrix (Fin 8) (Fin 8) (ZMod 2)} {Γ : Subgroup (GL (Fin 8) (ZMod 2))}
+    (hiso : IsModelIso D (l32nH T V) e Q Γ) : img8 D e (l32nH T V) = Γ := by
+  ext γ
+  rw [mem_img8]
+  constructor
+  · rintro ⟨y, hy, hyN, rfl⟩
+    obtain ⟨γ', hγ', hγ'e⟩ := (hiso.img _).mp (L128A.HatU.rho_mem_img D hy hyN)
+    rwa [(matOf_eq_iff e _ γ').mpr hγ'e]
+  · intro hγ
+    have hψ : e.trans ((linOf γ).trans e.symm) ∈ D.img (l32nH T V) :=
+      (hiso.img _).mpr ⟨γ, hγ, fun v => by simp [linOf_apply]⟩
+    obtain ⟨y, hy, hyN, hye⟩ := (L128A.HatU.mem_img D).mp hψ
+    refine ⟨y, hy, hyN, ?_⟩
+    rw [hye, matOf_eq_iff]
+    intro v
+    simp [linOf_apply]
+
+end CFSG.Quasithin.H13.L1442E8

@@ -48,7 +48,7 @@ theorem j6_eq : czRelsJW.map encW = CFSG.KBRoute.XGRuJ6.rels := by rfl
 theorem wj6_eq : CFSG.KBRoute.XGRuJ6.T1.words = [] := by rfl
 
 theorem card_J6 : Finite (PG 6 czRelsJW) ∧ Nat.card (PG 6 czRelsJW) ≤ 2048 := by
-  have t := CertificateChecks.KernelMiscCoset.XGRuJ6.t1
+  have t := CFSG.KBRoute.XGRuJ6.t1
   unfold CFSG.KBRoute.XGRuJ6.T1.ok at t
   exact card_le_of_tableOk _ j6_eq t (by decide) CFSG.KBRoute.XGRuJ6.top wj6_eq
 
@@ -69,7 +69,7 @@ theorem wpi0_eq : CFSG.KBRoute.XGRuPi0.T1.words =
 theorem pi0_index :
     (genSub {r : FreeGroup (Fin 10) | r ∈ czRels.map FreeGroup.mk} sub9).FiniteIndex ∧
     (genSub {r : FreeGroup (Fin 10) | r ∈ czRels.map FreeGroup.mk} sub9).index ≤ 5 := by
-  have t := CertificateChecks.KernelMiscCoset.XGRuPi0.t1
+  have t := CFSG.KBRoute.XGRuPi0.t1
   unfold CFSG.KBRoute.XGRuPi0.T1.ok at t
   exact genSub_index_le_of_tableOk _ pi0_eq t (by decide) CFSG.KBRoute.XGRuPi0.top _ wpi0_eq
 

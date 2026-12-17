@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.U33.Sec4B.SbQ13a0
+import CFSG.Shared.LocalAnalysis.OddStandard.SmallF3.U33.Sec4A.S4ADefs
 
 public section
 
@@ -42,7 +43,7 @@ theorem q13d_card_CM_t (h : Q13Om t L S x₁ x₂ lam rho tau om) :
   have hUnion : (conjIn (ctxM t tau x₁ x₂) t).ncard = 8 := by
     rw [h.c11.tM]
     rw [Set.ncard_union_eq hdisj (Set.toFinite _) (Set.toFinite _), hA, hB]
-  have hmain := card_eq_ncard_conjIn_mul (ctxM t tau x₁ x₂) t
+  have hmain := L34Z.card_eq_ncard_conjIn_mul (ctxM t tau x₁ x₂) t
   rw [h.c11.card_M, hUnion] at hmain
   rw [show (3 : ℕ) * 2 ^ 10 = 8 * (3 * 2 ^ 7) by norm_num] at hmain
   exact (Nat.eq_of_mul_eq_mul_left (by norm_num : 0 < 8) hmain).symm

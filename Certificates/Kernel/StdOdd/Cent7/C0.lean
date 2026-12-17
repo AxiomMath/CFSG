@@ -2,6 +2,7 @@ module
 
 public import Certificates.Kernel.StdOdd.Cent7.Glue
 public import CFSG.HardMathSupport.Timmesfeld.SporadicBalance.BSevenSylowPred
+import CFSG.Shared.LieType.Chevalley.C2E6NativeF4Building
 
 public section
 

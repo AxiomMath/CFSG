@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.AschbacherTheorem5InvolutionFiveMain
 public import CFSG.LocalAnalysis.ComponentClassification.AschbacherKnownGroupLemma38
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -26,21 +27,16 @@ structure FieldHyps (D : Subgroup G) (Abar : Fin r → Subgroup (D ⧸ aschbache
     aschbacherThm5Preimage D (Abar k)
 
 omit [Finite G] in
-theorem rightConjugate_rightConjugate_inv (Q : Subgroup G) (g : G) :
-    rightConjugate (rightConjugate Q g) g⁻¹ = Q := by
-  rw [rightConjugate_mul, mul_inv_cancel, rightConjugate_one]
-
-omit [Finite G] in
 theorem preimage_conjFactors_inv (g : G) (k : Fin r) :
     aschbacherThm5Preimage (rightConjugate (rightConjugate D g) g⁻¹)
         (conjFactors (rightConjugate D g) (conjFactors D Abar g) g⁻¹ k) =
       aschbacherThm5Preimage D (Abar k) := by
-  rw [preimage_conjFactors, preimage_conjFactors, rightConjugate_rightConjugate_inv]
+  rw [preimage_conjFactors, preimage_conjFactors, Asc76.L26.rightConjugate_inv]
 
 omit [Finite G] in
 theorem core_conj_inv (g : G) :
     aschbacherThm5Core (rightConjugate (rightConjugate D g) g⁻¹) = aschbacherThm5Core D := by
-  rw [core_conj, core_conj, rightConjugate_rightConjugate_inv]
+  rw [core_conj, core_conj, Asc76.L26.rightConjugate_inv]
 
 omit [Finite G] in
 theorem centralizes_pow {A : Subgroup G} (hAD : A ≤ D) {y : G}

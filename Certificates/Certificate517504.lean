@@ -57,15 +57,4 @@ namespace Certificates
 
 open CertificateChecks
 
-open Certificates.AE6Model CFSG.EvenSmallLie.OmegaEight in
-theorem certificate517504 : ∀ r ∈ Subgroup.closure {g | g ∈ sGens ()}, orderOf r = 2 →
-    ∀ i ∈ omegaT, ∀ j ∈ omegaT, i * i = r → j * j = r → i * j * i = j →
-    (∀ h ∈ omegaT, h * r = r * h →
-      h⁻¹ * i * h ∈ Subgroup.closure {g | g ∈ sGens ()} ∧
-        h⁻¹ * j * h ∈ Subgroup.closure {g | g ∈ sGens ()}) →
-    (∃ c ∈ Subgroup.closure {g | g ∈ sGens ()}, r = c * z0 () * c⁻¹) ∨
-      5 ≤ Set.ncard {J' | ∃ c ∈ omegaT, c * r = r * c ∧
-        (Subgroup.closure {i, j}).map (MulAut.conj c).toMonoidHom = J'} :=
-  CertificateChecks.Batch517504.fact
-
 end Certificates

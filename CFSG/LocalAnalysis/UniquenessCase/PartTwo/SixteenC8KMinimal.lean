@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenC8KSet
 import CFSG.LocalAnalysis.UniquenessCase.PartTwo.TwelveTwentyTwo
 import CFSG.GroupTheory.PCore.InfPCoreOf
 import CFSG.Quasithin.Background.B1MoreTwelveA
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -94,17 +95,6 @@ theorem c8_c0_cent (D : Data G) {V₀ V L K : Subgroup G} (hMs : D.M ≤ stabTil
   exact hfinal.symm
 
 omit [Finite G] in
-private theorem c8k_map_subtype_top (K : Subgroup G) :
-    (⊤ : Subgroup ↥K).map K.subtype = K := by
-  ext x
-  rw [Subgroup.mem_map]
-  constructor
-  · rintro ⟨y, -, rfl⟩
-    exact y.2
-  · rintro hx
-    exact ⟨⟨x, hx⟩, trivial, rfl⟩
-
-omit [Finite G] in
 private theorem c8k_charTwo_of_le {K K₁ : Subgroup G} (hK₁K : K₁ ≤ K)
     (hQ : CFSG.Open.pCoreOf 2 K ≤ CFSG.Open.pCoreOf 2 K₁)
     (hchar : CFSG.QuasithinUnique.CharTwo K) : CFSG.QuasithinUnique.CharTwo K₁ := by
@@ -190,7 +180,7 @@ theorem c8_minimal (D : Data G) {V₀ V L : Subgroup G} {hV : IsElemAbelian 2 V}
     refine Subgroup.map_injective K.subtype_injective ?_
     rw [Subgroup.map_sup, Subgroup.map_subgroupOf_eq_of_le hY₀K]
     show Y₀ ⊔ O.map K.subtype = (⊤ : Subgroup ↥K).map K.subtype
-    rw [c8k_map_subtype_top K]
+    rw [map_top_subtype K]
     exact hK₁eq
   refine ⟨Y, hYle, hsup, ?_⟩
   intro y hyY hyC0 hyodd

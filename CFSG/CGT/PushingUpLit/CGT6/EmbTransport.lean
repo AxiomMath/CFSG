@@ -101,7 +101,7 @@ theorem Trans.oTwo_conj (hYXt : Y ≤ Xt)
     · intro g hg y hy m hm
       have hgG : g ∈ G := hXt hg
       have hQn : G ≤ Subgroup.normalizer (oTwoIn G : Set (MulAut V)) :=
-        Subgroup.le_normalizer.trans (normalizer_le_normalizer_oTwoIn G)
+        Subgroup.le_normalizer.trans (ThreeFromEight.normalizer_le_normalizer_oTwoIn G)
       have hm' : g⁻¹ * m * g ∈ oTwoIn G := by
         have := (Subgroup.mem_normalizer_iff.mp (hQn (G.inv_mem hgG)) m).mp hm
         simpa using this
@@ -185,7 +185,7 @@ theorem BlockHyp.k_sub : ((conjClosure Y (preW T.inv X)).subgroupOf G).IsSubnorm
   have hKXt : conjClosure Y (preW T.inv X) ≤ preW T.inv X := conjClosure_le B.yxt
   have hn : ((conjClosure Y (preW T.inv X)).subgroupOf (preW T.inv X)).Normal :=
     (Subgroup.normal_subgroupOf_iff_le_normalizer hKXt).2 le_normalizer_conjClosure
-  exact CFSG.GroupTheory.isSubnormal_subgroupOf_trans hKXt (preW_le T.inv X) hn.isSubnormal B.xt_sub
+  exact fj_isSubnormal_subgroupOf_trans hKXt (preW_le T.inv X) hn.isSubnormal B.xt_sub
 
 theorem BlockHyp.barK : barW T.inv (conjClosure Y (preW T.inv X)) = X := by
   apply le_antisymm
@@ -261,7 +261,7 @@ theorem Trans.ascent [Finite V] (hV : ∀ v : V, v ^ 2 = 1) (T : Trans G Y W)
       (shortU ↥(yuHol K)).map (yuHol K).subtype := by
     rw [shortU_yuHol_eq_range hV T.uy T.oy, shortU_yuHol_eq_range hV hUKself hOK]
     rintro _ ⟨s, ⟨u, rfl⟩, rfl⟩
-    exact ⟨yuInc K ⟨(u : V), commV_mono le_conjClosure u.2⟩, ⟨_, rfl⟩, rfl⟩
+    exact ⟨yuInc K ⟨(u : V), GroupTheory.commV_mono_g7m le_conjClosure u.2⟩, ⟨_, rfl⟩, rfl⟩
   have heq : yuHol (barW T.inv Y) = yuHol (barW T.inv K) → yuHol Y = yuHol K := by
     intro heq
     have hb : barW T.inv Y = X := by rw [yuHol_inj heq, hbarK]

@@ -5,6 +5,7 @@ public import CFSG.RankThree.Native.Co2FiveCheckInputs
 public import Certificates.Kernel.Misc.Perm.C2P
 public import Certificates.Kernel.Misc.Perm.C2S
 public import Std.Tactic.BVDecide.Normalize.Prop
+import CFSG.Shared.Mathlib.Algebra.Order.Ring.Nat_5
 
 public section
 
@@ -188,7 +189,7 @@ theorem ptailM_root : ptR 6 0 I22 I22 = true := by
   unfold ptR
   rw [ptailM_succ (fuel := 5), hp0, Bool.cond_false]
   apply allN_of_forall
-  exact allN_of_chunks (c := 575) (n := 4) (f := ptBody) ptail_chunks
+  exact CFSG.KD.E27Orth.all_of_blocks (c := 575) (m := 4) (f := ptBody) ptail_chunks
 
 theorem ptail_ok' {c : CFSG.Monster.B.Fischer.ArrCert} (hc : c.pts.size = 3000)
     (hp : ∀ i < 3000, c.pts[i]! = permOfMat 22 co2FiveV (PC0 i)) :

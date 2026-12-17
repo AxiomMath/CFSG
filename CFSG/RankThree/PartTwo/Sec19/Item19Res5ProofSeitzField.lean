@@ -3,6 +3,7 @@ module
 public import CFSG.RankThree.PartTwo.Sec19.Item19Res5ProofSeitzConj
 public import CFSG.RankThree.PartTwo.Sec19.Item19ResProofSeitzInner
 public import CFSG.GroupTheory.ABGLocalTools.SL2FieldAutSemilinear
+import CFSG.Mathlib.Algebra.Star.Rat
 
 public section
 
@@ -150,37 +151,6 @@ section Semilinear
 
 variable {k : Type} [Field k]
 
-theorem ringEquiv_apply_eq_of_pow_three {σ : k ≃+* k} (hσ : σ ^ 3 = 1) {ω : k} (hω3 : ω ^ 3 = 1) :
-    σ ω = ω := by
-  by_cases hω1 : ω = 1
-  · rw [hω1, map_one]
-  have hω : ω ^ 2 + ω + 1 = 0 := by
-    have h1 : (ω - 1) * (ω ^ 2 + ω + 1) = 0 := by linear_combination hω3
-    exact (mul_eq_zero.1 h1).resolve_left (sub_ne_zero.2 hω1)
-  have hy3 : (σ ω) ^ 3 = 1 := by rw [← map_pow, hω3, map_one]
-  have hfac : (σ ω - 1) * ((σ ω - ω) * (σ ω - ω ^ 2)) = 0 := by
-    linear_combination hy3 - (σ ω) ^ 2 * hω + (σ ω) * (hω + hω3) - hω3
-  have hσ3 : ∀ x, σ (σ (σ x)) = x := fun x => by
-    have := congrArg (fun τ : k ≃+* k => τ x) hσ
-    simpa [pow_succ] using this
-  rcases mul_eq_zero.1 hfac with h | h
-  · exact absurd (σ.injective ((sub_eq_zero.1 h).trans (map_one σ).symm)) hω1
-  rcases mul_eq_zero.1 h with h | h
-  · exact sub_eq_zero.1 h
-  · exfalso
-    have h1 : σ ω = ω ^ 2 := sub_eq_zero.1 h
-    have h2 : σ (σ ω) = ω ^ 4 := by rw [h1, map_pow, h1]; ring
-    have h3 : σ (σ (σ ω)) = ω ^ 8 := by rw [h2, map_pow, h1]; ring
-    rw [hσ3] at h3
-    apply hω1
-    have h4 : ω ^ 8 = ω ^ 2 := by
-      calc ω ^ 8 = (ω ^ 3) ^ 2 * ω ^ 2 := by ring
-        _ = ω ^ 2 := by rw [hω3]; ring
-    have h5 : ω = ω ^ 2 := h3.trans h4
-    have hω0 : ω ≠ 0 := by rintro rfl; norm_num at hω3
-    have : ω * (ω - 1) = 0 := by linear_combination h5.symm
-    exact sub_eq_zero.1 ((mul_eq_zero.1 this).resolve_left hω0)
-
 theorem semiBy_scalar_mul {φ : MulAut (SpecialLinearGroup (Fin 3) k)} {σ : k ≃+* k}
     {g : GL (Fin 3) k} (h : SemiBy φ σ g) (d : kˣ) :
     SemiBy φ σ (GeneralLinearGroup.scalar (Fin 3) d * g) := by
@@ -317,8 +287,8 @@ theorem exists_semilinear_basis {σ : k ≃+* k} (hσ3 : σ ^ 3 = 1) {g : GL (Fi
   have hσ3' : ∀ x, σ (σ (σ x)) = x := fun x => by
     have := congrArg (fun τ : k ≃+* k => τ x) hσ3
     simpa [pow_succ] using this
-  have hσz : σ z⁻¹ = z⁻¹ := by rw [map_inv₀, ringEquiv_apply_eq_of_pow_three hσ3 hz3]
-  have hσξ : σ ξ = ξ := ringEquiv_apply_eq_of_pow_three hσ3 hξ3
+  have hσz : σ z⁻¹ = z⁻¹ := by rw [map_inv₀, uni_fix_cube_root hσ3 hz3]
+  have hσξ : σ ξ = ξ := uni_fix_cube_root hσ3 hξ3
   let Φ : (Fin 3 → k) → (Fin 3 → k) := fun w => G *ᵥ (fun i => σ (w i))
   have hSG : S * G = z⁻¹ • (G * S.map σ) := by
     rw [hgs, smul_smul, inv_mul_cancel₀ hz0, one_smul]
@@ -388,7 +358,7 @@ theorem exists_semilinear_basis {σ : k ≃+* k} (hσ3 : σ ^ 3 = 1) {g : GL (Fi
     exact Fin.ext (hzi.pow_inj i.2 j.2 (mul_right_cancel₀ hξ0 h))
   have hli : LinearIndependent k u :=
     Module.End.eigenvectors_linearIndependent' (Matrix.toLin' S) D hinj u
-      (fun i => ⟨by rw [Module.End.mem_eigenspace_iff, Matrix.toLin'_apply]; exact hu i, hu0 i⟩)
+      (fun i => ⟨by rw [Module.End.mem_eigenspace_iff, Matrix.toLin'_apply', Matrix.mulVecLin_apply]; exact hu i, hu0 i⟩)
   let b : Module.Basis (Fin 3) k (Fin 3 → k) :=
     basisOfLinearIndependentOfCardEqFinrank' u hli (by simp)
   have hb : ∀ i, b i = u i := fun i => by simp [b]

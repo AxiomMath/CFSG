@@ -7,6 +7,10 @@ public import CFSG.LocalAnalysis.GLTheoremA.CatA.S265GTE6Mod
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.S265GTE6Rank
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.S265GTE6Out
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.S265GTE6Fix
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Shared.LocalAnalysis.GLTheoremA.CatA.S265QCfg
+import CFSG.Shared.Mathlib.FieldTheory.Normal.Defs_7
 
 public section
 
@@ -15,79 +19,14 @@ namespace CFSG.LocalAnalysis.GLTheoremA.S265G
 open CFSG.Open CFSG.Yardstones.Md0ec50421ce4 CFSG.LocalAnalysis.GLTheoremB
 open CFSG.LocalAnalysis.GLTheoremA CFSG.LocalAnalysis.GLTheoremA.S10 CFSG.LocalAnalysis.GLTheoremA.S265
 open CFSG.Blueprint.Chevalley CFSG.LieType.Chevalley
-open CFSG.HardMathSupport.Solomon.Coordinator (fixSubgroup mem_fixSubgroup
-  commutator_le_left_of_le_normalizer le_normalizer_commutator_right')
+open CFSG.HardMathSupport.Solomon.Coordinator (fixSubgroup mem_fixSubgroup)
 open scoped commutatorElement
 
 set_option linter.unusedSectionVars false
 
 section Helpers
 
-private theorem mem_range_conj_of_congr_twE6 {G H : Type*} [Group G] [Group H] (e : G ≃* H)
-    {α : MulAut G} (h : MulAut.congr e α ∈ (MulAut.conj : H →* MulAut H).range) :
-    α ∈ (MulAut.conj : G →* MulAut G).range := by
-  obtain ⟨c, hc⟩ := h
-  refine ⟨e.symm c, ?_⟩
-  ext g
-  have h1 := congrArg (fun φ : MulAut H => φ (e g)) hc
-  simp only [MulAut.conj_apply, MulAut.congr_apply, MulEquiv.trans_apply,
-    MulEquiv.symm_apply_apply] at h1
-  rw [MulAut.conj_apply]
-  apply e.injective
-  rw [map_mul, map_mul, map_inv, MulEquiv.apply_symm_apply]
-  exact h1
-
-private theorem conj_injective_twE6 {G : Type*} [Group G] (hZ : Subgroup.center G = ⊥) :
-    Function.Injective (MulAut.conj : G →* MulAut G) := by
-  refine (injective_iff_map_eq_one _).2 fun g hg => ?_
-  have hc : g ∈ Subgroup.center G := Subgroup.mem_center_iff.2 fun h => by
-    have h1 : g * h * g⁻¹ = h := by
-      simpa [MulAut.conj_apply] using congrArg (fun φ : MulAut G => φ h) hg
-    calc h * g = g * h * g⁻¹ * g := by rw [h1]
-      _ = g * h := by group
-  rw [hZ] at hc
-  exact Subgroup.mem_bot.1 hc
-
-private theorem apply_eq_of_conj_comm_twE6 {G : Type*} [Group G]
-    (hZ : Function.Injective (MulAut.conj : G →* MulAut G)) {x : G} {g : MulAut G}
-    (h : g * MulAut.conj x = MulAut.conj x * g) : g x = x := by
-  apply hZ
-  have h1 : MulAut.conj (g x) = g * MulAut.conj x * g⁻¹ := by
-    ext y
-    simp [MulAut.conj_apply, MulAut.mul_apply, MulAut.inv_apply, map_mul, map_inv]
-  rw [h1, h, mul_inv_cancel_right]
-
-private theorem card_eq_card_inf_ker_mul_card_map_twE6 {Γ Γ' : Type*} [Group Γ] [Group Γ']
-    (φ : Γ →* Γ') (S : Subgroup Γ) :
-    Nat.card S = Nat.card (S ⊓ φ.ker : Subgroup Γ) * Nat.card (S.map φ) := by
-  have h := Subgroup.card_ker_mul_card_range (φ.comp S.subtype)
-  have hker : (φ.comp S.subtype).ker.map S.subtype = S ⊓ φ.ker := by
-    ext x
-    constructor
-    · rintro ⟨s, hs, rfl⟩
-      exact Subgroup.mem_inf.2 ⟨s.2, hs⟩
-    · intro hx
-      obtain ⟨hxS, hxk⟩ := Subgroup.mem_inf.1 hx
-      exact ⟨⟨x, hxS⟩, hxk, rfl⟩
-  have hrange : (φ.comp S.subtype).range = S.map φ := by
-    rw [MonoidHom.range_comp, Subgroup.range_subtype]
-  rw [← h, hrange, ← hker, Subgroup.card_map_of_injective S.subtype_injective]
-
 variable {Ω : Type} [Group Ω] [Finite Ω] {S B T : Subgroup Ω} {x b : Ω}
-
-private theorem card_le_three_mul_card_map_twE6 (cfg : QUCfg 3 S B T x b) {C : Type} [Group C]
-    {Φ : Ω →* MulAut C} (hker : ∀ c ∈ B, Φ c = 1 → c ∈ Subgroup.zpowers x) :
-    Nat.card B ≤ 3 * Nat.card ↥(B.map Φ) := by
-  have hle : B ⊓ Φ.ker ≤ Subgroup.zpowers x := fun c hc =>
-    hker c (Subgroup.mem_inf.1 hc).1 (MonoidHom.mem_ker.1 (Subgroup.mem_inf.1 hc).2)
-  have hcard : Nat.card ↥(B ⊓ Φ.ker) ≤ 3 := by
-    calc Nat.card ↥(B ⊓ Φ.ker) ≤ Nat.card (Subgroup.zpowers x) := Subgroup.card_le_of_le hle
-      _ = 3 := by
-        have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
-        rw [Nat.card_zpowers]
-        exact orderOf_eq_prime (cfg.elem.2 x cfg.xB) cfg.x1
-  rw [card_eq_card_inf_ker_mul_card_map_twE6 Φ B]
-  exact Nat.mul_le_mul_right _ hcard
 
 end Helpers
 
@@ -109,7 +48,7 @@ theorem qUFamCTE6_holds : S265C.QUFamCTE6 := by
     exists_model_fieldActor_of_fieldOn (isQuasisimple_pQuot_of_glaPComponent hp cfg.comp) hF hL
   have hconj : Function.Injective
       (MulAut.conj : ↥(twistedE6RootGroup K σ) →* MulAut ↥(twistedE6RootGroup K σ)) :=
-    conj_injective_twE6 hZC
+    conj_injective_of_center_bot hZC
   obtain ⟨Φ, hΦ⟩ : ∃ Φ : Ω →* MulAut ↥(twistedE6RootGroup K σ),
       ∀ g, Φ g = MulAut.congr ε.symm (chevAut 3 S ⟨g, hnorm g⟩) :=
     ⟨(MulAut.congr ε.symm).toMonoidHom.comp ((chevAut 3 S).comp
@@ -119,13 +58,13 @@ theorem qUFamCTE6_holds : S265C.QUFamCTE6 := by
       (MulAut.conj : ↥(twistedE6RootGroup K σ) →* MulAut ↥(twistedE6RootGroup K σ)).range := by
     rw [hΦ]
     exact fun h => chevAut_notMem_range_conj_of_fieldOn hp (by norm_num) hF
-      (mem_range_conj_of_congr_twE6 ε.symm h)
+      (mem_range_conj_of_congr ε.symm h)
   have hker : ∀ c ∈ B, Φ c = 1 → c ∈ Subgroup.zpowers x := by
     intro c hcB hc
     refine (cfg.centB c hcB).1 ((chevAut_eq_one_iff hp cfg.comp (hnorm c)).1 ?_)
     apply (MulAut.congr ε.symm).injective
     rw [← hΦ c, hc, map_one]
-  have hBΦ := card_le_three_mul_card_map_twE6 cfg hker
+  have hBΦ := card_le_three_mul_card_map cfg hker
   have hδB : Φ b ∈ B.map Φ := ⟨b, cfg.hb, rfl⟩
   have hΦinn := card_le_three_mul_card_inf_inner_of_fieldActor Nat.prime_two (by norm_num) hK σ hσ
     (by norm_num) hδ (cfg.elem.map Φ) (by rw [← hΦb]; exact hδB)
@@ -150,7 +89,7 @@ theorem qUFamCTE6_holds : S265C.QUFamCTE6 := by
   have hA₀δ : ∀ a ∈ A₀, fieldActor (t := TwistTag.E6) σ δ a = a := by
     intro a ha
     rw [← hΦb]
-    exact apply_eq_of_conj_comm_twE6 hconj ((cfg.elem.map Φ).comm hδB ((hA₀mem a).1 ha))
+    exact apply_eq_of_mul_conj_comm hconj ((cfg.elem.map Φ).comm hδB ((hA₀mem a).1 ha))
   have hfin : ∀ a ∈ A₀, a ≠ 1 →
       GLAPLayer 3 (fixSubgroup (fieldActor (t := TwistTag.E6) σ δ) ⊓
         fixSubgroup (MulAut.conj a)) ≠ ⊥ →

@@ -9,6 +9,7 @@ public import CFSG.LieType.SeitzGeneration.ExcWideThree.G2
 public import CFSG.LocalAnalysis.GL83PartI.I_24_3.CoverTransfer
 public import CFSG.LocalAnalysis.RankTwoShapes.UnitaryFour.Bridge
 public import CFSG.Quasithin.Vol2.Ch10SecKGA318
+import CFSG.Mathlib.Data.Nat.Prime.Defs
 
 public section
 
@@ -22,7 +23,7 @@ theorem seitzPlanes_classical :
     SeitzPlanes fun d p _ => IsClassicalIndex d.1 ∧ ¬ (p = 3 ∧ IsDFourIndex d.1) := by
   intro d p hp hp2 hpd hex E hE hc ⟨hcl, hD4⟩
   by_cases hi : InnerPlane d p E
-  · rcases PrimeRange.eq_three_or_five_le hp hp2 with hp3 | hp5
+  · rcases CFSG.StandardType.tw3f_prime_three_or_five_le hp hp2 with hp3 | hp5
     · exact seitzInnerThreeClassical_holds d p hp hp2 hpd hex E hE hc ⟨hi, hp3, hcl⟩
     · exact seitzInnerClassicalFive_of_lift (seitzInnerClassicalAb_of_leaves unitarySUNontoral
         orthogonalOddPlanes orthogonalPlusPlanes orthogonalMinusPlanes)

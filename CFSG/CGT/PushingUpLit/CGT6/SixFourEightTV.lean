@@ -2,6 +2,7 @@ module
 
 public import CFSG.CGT.PushingUpLit.BHS.OffenderInternal
 import CFSG.GroupTheory.ElementaryAbelianTransport
+import CFSG.Shared.Mathlib.GroupTheory.Index_4
 
 public section
 
@@ -11,10 +12,6 @@ open CFSG.Quasithin CFSG.Open CFSG.CGT.PushingUpLit.BHS
 open scoped commutatorElement
 
 variable {G : Type} [Group G] [Finite G]
-
-omit [Finite G] in
-theorem isElemAbelian_map_conj {E : Subgroup G} (hE : IsElemAbelian 2 E) (g : G) :
-    IsElemAbelian 2 (E.map (MulAut.conj g).toMonoidHom) := CFSG.Open.IsElemAbelian.map hE _
 
 
 theorem exists_isMax_mem_of_conj_transvection
@@ -29,7 +26,7 @@ theorem exists_isMax_mem_of_conj_transvection
   classical
   have hAe : IsElemAbelian 2 A := hA.2.1
   have hAT : A ≤ T := hA.1
-  have hcommA : ∀ a ∈ A, ∀ b ∈ A, a * b = b * a := fun a ha b hb => isElemAbelian_comm' hAe ha hb
+  have hcommA : ∀ a ∈ A, ∀ b ∈ A, a * b = b * a := fun a ha b hb => LocalAnalysis.RankThreeTheoremC.parity_comm hAe ha hb
   have hVT : V ≤ T := hVR.trans hRT
   set AQ : Subgroup G := A ⊓ R with hAQ
   set CVA : Subgroup G := V ⊓ Subgroup.centralizer (A : Set G) with hCVA
@@ -37,7 +34,7 @@ theorem exists_isMax_mem_of_conj_transvection
   have hCVA_le_A : CVA ≤ A := by
     have hcomm : ∀ x ∈ A, ∀ y ∈ CVA, x * y = y * x := fun x hx y hy =>
       Subgroup.mem_centralizer_iff.mp hy.2 x hx
-    have hsup := isElemAbelian_sup' hAe (isElemAbelian_mono' hV inf_le_left) hcomm
+    have hsup := isElemAbelian_sup' hAe (LocalAnalysis.EvenBN.Tits.N.P2b.elemAb_mono hV inf_le_left) hcomm
     have hle : Nat.card ↥(A ⊔ CVA) ≤ Nat.card A :=
       hA.2.2 _ (sup_le hAT (inf_le_left.trans hVT)) hsup
     have : A = A ⊔ CVA := Subgroup.eq_of_le_of_card_ge le_sup_left hle
@@ -82,7 +79,7 @@ theorem exists_isMax_mem_of_conj_transvection
     · rintro ⟨hxV, hx⟩
       have hxA : x ∈ A := hCVA_le_A ⟨hxV, Subgroup.mem_centralizer_iff.mpr hx⟩
       exact ⟨⟨hxV, hx t ht⟩, hxA, hVR hxV⟩
-  have hcard0 := card_sup_mul_card_inf' hCommE0
+  have hcard0 := card_sup_mul_card_inf_of_forall_commute hCommE0
   rw [hCVtAQ] at hcard0
   have hE0t : E0 ≤ Subgroup.centralizer ({t} : Set G) := by
     refine sup_le inf_le_right fun x hx => Subgroup.mem_centralizer_iff.mpr fun y hy => ?_
@@ -93,7 +90,7 @@ theorem exists_isMax_mem_of_conj_transvection
       (Subgroup.mem_centralizer_iff.mp (hE0t hx) t (Set.mem_singleton t)).symm
   have hzc : ∀ x ∈ E0, ∀ y ∈ Subgroup.zpowers t, x * y = y * x := fun x hx y hy =>
     Subgroup.mem_centralizer_iff.mp (Subgroup.zpowers_le.mpr htcE0 hy) x hx
-  have hcard1 := card_sup_mul_card_inf' hzc
+  have hcard1 := card_sup_mul_card_inf_of_forall_commute hzc
   have hz : ∀ x ∈ Subgroup.zpowers t, x = 1 ∨ x = t := by
     intro x hx
     obtain ⟨k, hk⟩ := Subgroup.mem_zpowers_iff.mp hx
@@ -138,13 +135,13 @@ theorem exists_isMax_mem_of_conj_transvection
       simpa using this
     omega
   have hE0e : IsElemAbelian 2 E0 :=
-    isElemAbelian_sup' (isElemAbelian_mono' hV inf_le_left) (isElemAbelian_mono' hAe inf_le_left)
+    isElemAbelian_sup' (LocalAnalysis.EvenBN.Tits.N.P2b.elemAb_mono hV inf_le_left) (LocalAnalysis.EvenBN.Tits.N.P2b.elemAb_mono hAe inf_le_left)
       hCommE0
   have hze : IsElemAbelian 2 (Subgroup.zpowers t) :=
-    isElemAbelian_mono' hAe (Subgroup.zpowers_le.mpr ht)
+    LocalAnalysis.EvenBN.Tits.N.P2b.elemAb_mono hAe (Subgroup.zpowers_le.mpr ht)
   have hE'e : IsElemAbelian 2 E' := isElemAbelian_sup' hE0e hze hzc
   set E : Subgroup G := E'.map (MulAut.conj g).toMonoidHom with hE
-  have hEe : IsElemAbelian 2 E := isElemAbelian_map_conj hE'e g
+  have hEe : IsElemAbelian 2 E := ComponentClassification.GMS78.isElemAbelian_map_mulAutConj hE'e g
   have hEcard : Nat.card E = Nat.card A := by
     rw [hE, Subgroup.card_map_of_injective (MulAut.conj g).injective, hE'card]
   have hET : E ≤ T := by

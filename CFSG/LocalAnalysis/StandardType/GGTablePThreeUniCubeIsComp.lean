@@ -20,7 +20,7 @@ open CFSG.RankThree.PartOne.KCUnitaryModel
 open CFSG.ClassicalGroups.UnitaryFlag
 open CFSG.HardMathSupport.Solomon.Coordinator
 
-private theorem uni_cube_eigBlock_isComponent_aux {K : Type} [Field K] [Finite K] [CharP K 2] {q n : ℕ}
+public theorem uni_cube_eigBlock_isComponent_aux {K : Type} [Field K] [Finite K] [CharP K 2] {q n : ℕ}
     (hK : Nat.card K = q ^ 2) (hq3 : 3 ∣ q + 1) (hn : 4 ≤ n)
     {d : GL (Fin n) K} (hd : IsHermIsometry q (d : Matrix (Fin n) (Fin n) K)) (hd3 : d ^ 3 = 1)
     {δ' : MulAut (PSUg n K q)} (hδ : IsConjBy d δ') {μ : K} (hμ : μ ^ 3 = 1) (hQS : CubeBlockQS q d μ) :
@@ -41,7 +41,7 @@ private theorem uni_cube_eigBlock_isComponent_aux {K : Type} [Field K] [Finite K
     rw [Matrix.GeneralLinearGroup.coe_toLin]
     apply LinearMap.ext
     intro v
-    rw [Matrix.mulVecLin_apply, Matrix.toLin'_apply]
+    rw [Matrix.mulVecLin_apply, Matrix.toLin'_apply', Matrix.mulVecLin_apply]
   have heig : Module.End.HasEigenvalue (Matrix.toLin' (d : Matrix (Fin n) (Fin n) K)) μ := by
     rw [Module.End.hasEigenvalue_iff]
     intro hbot
@@ -99,7 +99,7 @@ private theorem uni_cube_eigBlock_isComponent_aux {K : Type} [Field K] [Finite K
       (fixSubgroup (primeFormConjHom h (idGram K n) ⟨d, hd'⟩)) :=
     uni_cube_primeForm_t6psub_block_isComponent h ⟨d, hd'⟩ H
       ⟨⟨Polynomial.X - Polynomial.C μ, hmem⟩, hgood⟩
-  have hiii := uni_cube_specialBlock_eq_eigBlock h hn1 hd' hd3 hq3 H hμ
+  have hiii := uni_cube_specialBlock_eq_eigBlock_aux h hn1 hd' hd3 hq3 H hμ
   let e := CFSG.StandardType.InndiagSU.projEquiv h hn1
   have hiii' : (eigBlock (2 ^ f) d μ).map e.toMonoidHom =
       ((specialBlock (idForm h n) (Matrix.GeneralLinearGroup.toLin d)
@@ -113,7 +113,7 @@ private theorem uni_cube_eigBlock_isComponent_aux {K : Type} [Field K] [Finite K
         (QuotientGroup.mk' (normOneScalars h (gramSU h (idGram K n)) n))))
       (fixSubgroup (primeFormConjHom h (idGram K n) ⟨d, hd'⟩)) :=
     (CFSG.Assembly.isComponentOf_iff_open).mpr hcompP
-  have htrans := CFSG.StandardType.isComponentOf_map_mulEquiv' e.symm hcompA
+  have htrans := SporadicShape.gk1_isComponentOf_map_mulEquiv e.symm hcompA
   have hfix : ggAutFixedSubgroup δ' =
       (fixSubgroup (primeFormConjHom h (idGram K n) ⟨d, hd'⟩)).comap e.toMonoidHom := by
     ext x
@@ -144,13 +144,6 @@ private theorem uni_cube_eigBlock_isComponent_aux {K : Type} [Field K] [Finite K
   exact htrans
 
 end UniCubeIsComp
-
-theorem uni_cube_eigBlock_isComponent {K : Type} [Field K] [Finite K] [CharP K 2] {q n : ℕ}
-    (hK : Nat.card K = q ^ 2) (hq3 : 3 ∣ q + 1) (hn : 4 ≤ n)
-    {d : GL (Fin n) K} (hd : IsHermIsometry q (d : Matrix (Fin n) (Fin n) K)) (hd3 : d ^ 3 = 1)
-    {δ' : MulAut (PSUg n K q)} (hδ : IsConjBy d δ') {μ : K} (hμ : μ ^ 3 = 1) (hQS : CubeBlockQS q d μ) :
-    IsComponentOf (eigBlock q d μ) (ggAutFixedSubgroup δ') :=
-  uni_cube_eigBlock_isComponent_aux hK hq3 hn hd hd3 hδ hμ hQS
 
 end CFSG.StandardType.TablePThreeKG
 

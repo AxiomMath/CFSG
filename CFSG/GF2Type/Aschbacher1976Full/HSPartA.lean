@@ -2,6 +2,8 @@ module
 
 public import CFSG.GF2Type.Aschbacher1976Full.HSDefs
 public import CFSG.GF2Type.Aschbacher1976Full.WidthFused
+import CFSG.Mathlib.Algebra.Group.Conj
+import CFSG.Shared.GF2Type.Aschbacher1976Full.WidthCore
 
 public section
 
@@ -16,18 +18,6 @@ section Basic
 
 variable {z : G} {Z A : Subgroup G}
 
-theorem ZF_conj_eq (hD : Aschbacher1976Full.Width.Z4Data z 2 Z A) (hz : orderOf z = 2)
-    (hF2 : IsPGroup 2 (Fz z)) (g : G) : ZF (g⁻¹ * z * g) = conjugate Z g := by
-  have hZ : centerAt z = Z :=
-    Subgroup.ext fun x => Aschbacher1976Full.Width.mem_centerAt_iff hD hz hF2
-  show centerAt (g⁻¹ * z * g) = conjugate Z g
-  rw [centerAt_conj z g, hZ]
-
-omit [Finite G] in
-theorem exists_inv_conj {u : G} (h : IsConj z u) : ∃ g : G, u = g⁻¹ * z * g := by
-  obtain ⟨c, hc⟩ := isConj_iff.mp h
-  exact ⟨c⁻¹, by rw [← hc]; simp⟩
-
 theorem mem_Dinv_iff (hD : Aschbacher1976Full.Width.Z4Data z 2 Z A) (hz : orderOf z = 2)
     (hF2 : IsPGroup 2 (Fz z)) (g : G) :
     g⁻¹ * z * g ∈ Dinv z ↔ g⁻¹ * z * g ≠ z ∧ ∀ x ∈ Z, g⁻¹ * x * g ∈ Hz z := by
@@ -35,13 +25,13 @@ theorem mem_Dinv_iff (hD : Aschbacher1976Full.Width.Z4Data z 2 Z A) (hz : orderO
   · rintro ⟨-, hne, hle⟩
     refine ⟨hne, fun x hx => hle ?_⟩
     rw [ZF_conj_eq hD hz hF2 g] at *
-    exact Aschbacher1976Full.Width.mem_conjugate_iff.mpr (by
+    exact ASVolI.ChIJK.burnsideI2BN_mem_conjugate.mpr (by
       rw [show g * (g⁻¹ * x * g) * g⁻¹ = x by group]; exact hx)
   · rintro ⟨hne, hall⟩
     refine ⟨isConj_iff.mpr ⟨g⁻¹, by simp⟩, hne, ?_⟩
     rw [ZF_conj_eq hD hz hF2 g]
     intro y hy
-    have hy' := Aschbacher1976Full.Width.mem_conjugate_iff.mp hy
+    have hy' := ASVolI.ChIJK.burnsideI2BN_mem_conjugate.mp hy
     have := hall _ hy'
     rwa [show g⁻¹ * (g * y * g⁻¹) * g = y by group] at this
 
@@ -98,7 +88,7 @@ theorem hsPartA_holds : HSPartA := by
         omega
     have huZ : g⁻¹ * z * g ∈ Z := by
       have h1 : g⁻¹ * z * g ∈ conjugate Z g := by
-        apply Aschbacher1976Full.Width.mem_conjugate_iff.mpr
+        apply ASVolI.ChIJK.burnsideI2BN_mem_conjugate.mpr
         rw [show g * (g⁻¹ * z * g) * g⁻¹ = z by group]
         exact hD.mem_z
       rw [heq, Aschbacher1976Full.Width.conjugate_one'] at h1
